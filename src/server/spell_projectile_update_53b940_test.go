@@ -14,7 +14,7 @@ func TestSpellProjectileUpdate53B940TracksNativeTarget(t *testing.T) {
 	owner := new(Object)
 	source := new(Object)
 	target := &Object{PosVec: types.Ptf(13, 14)}
-	update := &SpellProjectileUpdateData{Field0: owner, Target: target, Field8: source, Spell12: 42}
+	update := &SpellProjectileUpdateData{Owner: owner, Target: target, Source: source, SpellID: 42}
 	missile := &Object{PosVec: types.Ptf(10, 10), VelVec: types.Ptf(-1, 0), SpeedCur: 10, LifetimeStartFrame: 10, UpdateData: unsafe.Pointer(update)}
 	lifetimeCalls := 0
 	SpellProjectileUpdate53B940(missile, SpellProjectileUpdateRuntime53B940{
@@ -34,8 +34,8 @@ func TestSpellProjectileUpdate53B940TracksNativeTarget(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("target pointer unexpectedly below 4 GiB")
 	}
-	if lifetimeCalls != 1 || update.Field0 != owner || update.Field8 != source || update.Target != target {
-		t.Fatalf("native pointers or lifetime changed: calls=%d owner=%p source=%p target=%p", lifetimeCalls, update.Field0, update.Field8, update.Target)
+	if lifetimeCalls != 1 || update.Owner != owner || update.Source != source || update.Target != target {
+		t.Fatalf("native pointers or lifetime changed: calls=%d owner=%p source=%p target=%p", lifetimeCalls, update.Owner, update.Source, update.Target)
 	}
 	want := types.Ptf(3*10/5.1, 4*10/5.1)
 	if math.Abs(float64(missile.ForceVec.X-want.X)) > 1e-5 || math.Abs(float64(missile.ForceVec.Y-want.Y)) > 1e-5 {
@@ -51,7 +51,7 @@ func TestSpellProjectileUpdate53B940ClearsDestroyedPointersAndRetargets(t *testi
 	source := &Object{ObjFlags: object.FlagDestroyed}
 	deadTarget := &Object{ObjFlags: object.FlagDead}
 	newTarget := &Object{PosVec: types.Ptf(0, 10)}
-	update := &SpellProjectileUpdateData{Field0: owner, Target: deadTarget, Field8: source, Spell12: 31}
+	update := &SpellProjectileUpdateData{Owner: owner, Target: deadTarget, Source: source, SpellID: 31}
 	missile := &Object{VelVec: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 10, StateFrame: 15, UpdateData: unsafe.Pointer(update)}
 	frame := uint32(20)
 	searches := 0
@@ -74,8 +74,8 @@ func TestSpellProjectileUpdate53B940ClearsDestroyedPointersAndRetargets(t *testi
 		Expire:      func(*Object) { t.Fatal("unexpected expiry") },
 	}
 	SpellProjectileUpdate53B940(missile, runtime)
-	if update.Field0 != nil || update.Field8 != nil || update.Target != nil || searches != 0 {
-		t.Fatalf("destroyed pointers/searches = %p/%p/%p/%d", update.Field0, update.Field8, update.Target, searches)
+	if update.Owner != nil || update.Source != nil || update.Target != nil || searches != 0 {
+		t.Fatalf("destroyed pointers/searches = %p/%p/%p/%d", update.Owner, update.Source, update.Target, searches)
 	}
 	if len(lifetimeKeys) != 1 || lifetimeKeys[0] != "TargetedSpellLifetime" {
 		t.Fatalf("first lifetime key = %v", lifetimeKeys)

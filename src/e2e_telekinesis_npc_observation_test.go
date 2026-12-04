@@ -52,7 +52,7 @@ func TestE2ETelekinesisNPCReleasePrecedesImpactObservation(t *testing.T) {
 		}
 		return true
 	})
-	for _, required := range []string{"AIStackHead", "ArgObj", "ArgU32", "AnimationFrame", "AnimationFrameTicks", "MissileAttackFrame216", "UpdateDataSpellProjectile", "Target", "Field0", "Field8", "Spell12", "Level16", "ObjOwner", "LifetimeStartFrame"} {
+	for _, required := range []string{"AIStackHead", "ArgObj", "ArgU32", "AnimationFrame", "AnimationFrameTicks", "MissileAttackFrame216", "UpdateDataSpellProjectile", "Target", "Owner", "Source", "SpellID", "Level", "ObjOwner", "LifetimeStartFrame"} {
 		if !seen[required] {
 			t.Errorf("release omitted live animation/projectile observation %s", required)
 		}

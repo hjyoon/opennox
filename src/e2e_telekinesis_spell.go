@@ -170,17 +170,17 @@ func (f *e2eTelekinesisFixture) observeSound(id sound.ID, kind int, target *serv
 				continue
 			}
 			data := obj.UpdateDataSpellProjectile()
-			if data == nil || data.Spell12 != uint32(spell.SPELL_TELEKINESIS) {
+			if data == nil || data.SpellID != uint32(spell.SPELL_TELEKINESIS) {
 				continue
 			}
 			if obj.ObjOwner != f.caster || obj.LifetimeStartFrame != noxServer.Frame() || data.Target != f.host ||
-				data.Field0 != f.caster || data.Field8 != f.caster || data.Level16 != uint32(f.power) ||
+				data.Owner != f.caster || data.Source != f.caster || data.Level != uint32(f.power) ||
 				unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {
 				e2eError(fmt.Errorf("Telekinesis NPC projectile lost native source/target/power"))
 				return
 			}
 			projectiles++
-			e2eLog.Printf("TELEKINESIS NPC RELEASE: animation=%d frame=%d projectile=%p update=%p caster=%p target=%p power=%d", ud.AnimationFrame, noxServer.Frame(), obj, obj.UpdateData, f.caster, data.Target, data.Level16)
+			e2eLog.Printf("TELEKINESIS NPC RELEASE: animation=%d frame=%d projectile=%p update=%p caster=%p target=%p power=%d", ud.AnimationFrame, noxServer.Frame(), obj, obj.UpdateData, f.caster, data.Target, data.Level)
 		}
 		if projectiles != 1 {
 			e2eError(fmt.Errorf("Telekinesis NPC released %d real Magic projectiles", projectiles))

@@ -22,28 +22,28 @@ type targetSearchTestHooks = targetSearch4E6EA0Hooks[*targetSearchTestObject]
 
 func targetSearchTestArg4E6EA0(source *targetSearchTestObject) *targetSearchTestArg {
 	return &targetSearchTestArg{
-		Field0:          1,
-		Field4:          1,
-		ClassAllow12:    object.ClassMonster,
-		SubClassAllow20: object.SubClass(0x10),
-		FlagsAllow28:    object.FlagActive,
-		Source36:        source,
+		DirectionMask:      1,
+		RequireInteraction: 1,
+		AllowedClasses:     object.ClassMonster,
+		AllowedSubclasses:  object.SubClass(0x10),
+		AllowedFlags:       object.FlagActive,
+		Source:             source,
 	}
 }
 
 func targetSearchTestHooks4E6EA0(each func(types.Pointf, float32, func(*targetSearchTestObject) bool)) targetSearchTestHooks {
 	return targetSearchTestHooks{
-		eachInCircle: each,
-		class:        func(it *targetSearchTestObject) object.Class { return it.ObjClass },
-		subClass:     func(it *targetSearchTestObject) object.SubClass { return it.ObjSubClass },
-		flags:        func(it *targetSearchTestObject) object.Flags { return it.ObjFlags },
-		position:     func(it *targetSearchTestObject) types.Pointf { return it.PosVec },
-		directionInd: func(it *targetSearchTestObject) int16 { return it.Direction1 },
-		sameTeam:     func(*targetSearchTestObject, *targetSearchTestObject) bool { return false },
-		playerStatus: func(*targetSearchTestObject) uint32 { return 0 },
-		isEnemy:      func(*targetSearchTestObject, *targetSearchTestObject) bool { return true },
-		direction:    func(types.Pointf, int16, types.Pointf) uint32 { return 1 },
-		canInteract:  func(*targetSearchTestObject, *targetSearchTestObject, int) bool { return true },
+		eachInCircle:    each,
+		class:           func(it *targetSearchTestObject) object.Class { return it.ObjClass },
+		subClass:        func(it *targetSearchTestObject) object.SubClass { return it.ObjSubClass },
+		flags:           func(it *targetSearchTestObject) object.Flags { return it.ObjFlags },
+		position:        func(it *targetSearchTestObject) types.Pointf { return it.PosVec },
+		facingDirection: func(it *targetSearchTestObject) int16 { return it.Direction1 },
+		sameTeam:        func(*targetSearchTestObject, *targetSearchTestObject) bool { return false },
+		playerStatus:    func(*targetSearchTestObject) uint32 { return 0 },
+		isEnemy:         func(*targetSearchTestObject, *targetSearchTestObject) bool { return true },
+		direction:       func(types.Pointf, int16, types.Pointf) uint32 { return 1 },
+		canInteract:     func(*targetSearchTestObject, *targetSearchTestObject, int) bool { return true },
 	}
 }
 
@@ -78,8 +78,8 @@ func TestTargetSearch4E6EA0ClosestAndFloat32Best(t *testing.T) {
 		if center != source.PosVec || radius != 5 {
 			t.Fatalf("iterator got center/radius %v/%v, want %v/5", center, radius, source.PosVec)
 		}
-		if arg.Source36 != source {
-			t.Fatalf("source was not stored before iteration: %p", arg.Source36)
+		if arg.Source != source {
+			t.Fatalf("source was not stored before iteration: %p", arg.Source)
 		}
 		visit(first)
 		visit(tieAfterFloat32Spill)
@@ -112,7 +112,7 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 	sourceE := &targetSearchTestObject{PosVec: types.Ptf(100, 100), Direction1: 55}
 	candidate := targetSearchTestCandidate4E6EA0(100, 100)
 	arg := targetSearchTestArg4E6EA0(nil)
-	arg.Field8 = 1
+	arg.EnemiesOnly = 1
 	var calls []string
 	h := targetSearchTestHooks4E6EA0(func(_ types.Pointf, _ float32, visit func(*targetSearchTestObject) bool) {
 		visit(candidate)
@@ -122,7 +122,7 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 		if gotCandidate != candidate || gotSource != sourceA {
 			t.Fatalf("team got candidate/source %p/%p", gotCandidate, gotSource)
 		}
-		arg.Source36 = sourceB
+		arg.Source = sourceB
 		return false
 	}
 	h.isEnemy = func(gotSource, gotCandidate *targetSearchTestObject) bool {
@@ -130,7 +130,7 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 		if gotSource != sourceB || gotCandidate != candidate {
 			t.Fatalf("enemy got source/candidate %p/%p", gotSource, gotCandidate)
 		}
-		arg.Source36 = sourceC
+		arg.Source = sourceC
 		return true
 	}
 	h.direction = func(pos types.Pointf, dir int16, target types.Pointf) uint32 {
@@ -138,8 +138,8 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 		if pos != sourceC.PosVec || dir != sourceC.Direction1 || target != candidate.PosVec {
 			t.Fatalf("direction got %v/%d/%v", pos, dir, target)
 		}
-		arg.Source36 = sourceD
-		arg.Field0 = 8
+		arg.Source = sourceD
+		arg.DirectionMask = 8
 		return 8
 	}
 	h.canInteract = func(gotSource, gotCandidate *targetSearchTestObject, flags int) bool {
@@ -147,7 +147,7 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 		if gotSource != sourceD || gotCandidate != candidate || flags != 0 {
 			t.Fatalf("interact got source/candidate/flags %p/%p/%d", gotSource, gotCandidate, flags)
 		}
-		arg.Source36 = sourceE
+		arg.Source = sourceE
 		return true
 	}
 	if got := targetSearch4E6EA0(sourceA, 1, arg, h); got != candidate {
@@ -156,8 +156,8 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 	if want := []string{"team", "enemy", "direction", "interact"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("call order = %v, want %v", calls, want)
 	}
-	if arg.Source36 != sourceE {
-		t.Fatalf("final source = %p, want %p", arg.Source36, sourceE)
+	if arg.Source != sourceE {
+		t.Fatalf("final source = %p, want %p", arg.Source, sourceE)
 	}
 }
 
@@ -182,35 +182,38 @@ func TestTargetSearch4E6EF0Filters(t *testing.T) {
 		{name: "same team", setup: func(_ *targetSearchTestObject, _ *targetSearchTestArg, b *behavior) { b.sameTeam = true }, calls: []string{"team"}},
 		{name: "observing player", setup: func(c *targetSearchTestObject, a *targetSearchTestArg, b *behavior) {
 			c.ObjClass = object.ClassPlayer
-			a.ClassAllow12 = object.ClassPlayer
+			a.AllowedClasses = object.ClassPlayer
 			b.playerStatus = 1
 		}, calls: []string{"team", "player"}},
-		{name: "not enemy", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, b *behavior) { a.Field8 = 1; b.enemy = false }, calls: []string{"team", "enemy"}},
+		{name: "not enemy", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, b *behavior) {
+			a.EnemiesOnly = 1
+			b.enemy = false
+		}, calls: []string{"team", "enemy"}},
 		{name: "outside direction mask", setup: func(_ *targetSearchTestObject, _ *targetSearchTestArg, b *behavior) { b.direction = 2 }, calls: []string{"team", "direction"}},
-		{name: "self", setup: func(c *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) { a.Source36 = c }, calls: []string{"team", "direction"}},
+		{name: "self", setup: func(c *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) { a.Source = c }, calls: []string{"team", "direction"}},
 		{name: "cannot interact", setup: func(_ *targetSearchTestObject, _ *targetSearchTestArg, b *behavior) { b.interact = false }, calls: []string{"team", "direction", "interact"}},
 		{name: "class not allowed", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) {
-			a.ClassAllow12 = object.ClassPlayer
+			a.AllowedClasses = object.ClassPlayer
 		}, calls: []string{"team", "direction", "interact"}},
 		{name: "class disallowed", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) {
-			a.ClassDisallow16 = object.ClassMonster
+			a.ExcludedClasses = object.ClassMonster
 		}, calls: []string{"team", "direction", "interact"}},
 		{name: "flags not allowed", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) {
-			a.FlagsAllow28 = object.FlagEnabled
+			a.AllowedFlags = object.FlagEnabled
 		}, calls: []string{"team", "direction", "interact"}},
 		{name: "flags disallowed", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) {
-			a.FlagsDisallow32 = object.FlagActive
+			a.ExcludedFlags = object.FlagActive
 		}, calls: []string{"team", "direction", "interact"}},
 		{name: "zero subclass bypasses masks", setup: func(c *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) {
 			c.ObjSubClass = 0
-			a.SubClassAllow20 = 0
-			a.SubClassDisallow24 = ^object.SubClass(0)
+			a.AllowedSubclasses = 0
+			a.ExcludedSubclasses = ^object.SubClass(0)
 		}, selectCandidate: true, calls: []string{"team", "direction", "interact"}},
 		{name: "subclass not allowed", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) {
-			a.SubClassAllow20 = object.SubClass(0x20)
+			a.AllowedSubclasses = object.SubClass(0x20)
 		}, calls: []string{"team", "direction", "interact"}},
 		{name: "subclass disallowed", setup: func(_ *targetSearchTestObject, a *targetSearchTestArg, _ *behavior) {
-			a.SubClassDisallow24 = object.SubClass(0x10)
+			a.ExcludedSubclasses = object.SubClass(0x10)
 		}, calls: []string{"team", "direction", "interact"}},
 	}
 	for _, tc := range tests {

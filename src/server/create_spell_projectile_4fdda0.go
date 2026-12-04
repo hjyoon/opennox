@@ -66,9 +66,9 @@ type createSpellProjectileHooks4FDDA0[Object comparable, Update, Player any] str
 	createAt             func(Object, Object, types.Pointf, int32)
 	storeDirection1      func(Object, uint16)
 	storeDirection2      func(Object, uint16)
-	storeField0          func(Update, Object)
+	storeOwner           func(Update, Object)
 	storeTarget          func(Update, Object)
-	storeField8          func(Update, Object)
+	storeSource          func(Update, Object)
 	storeSpell           func(Update, uint32)
 	indexedDirection     func(int16, *types.Pointf)
 	loadSpeed            func(Object) float32
@@ -170,9 +170,9 @@ func createSpellProjectile4FDDA0[Object comparable, Update, Player any](
 	directionBits := uint16(hooks.loadDirection(source))
 	hooks.storeDirection1(projectile, directionBits)
 	hooks.storeDirection2(projectile, directionBits)
-	hooks.storeField0(projectileUpdate, source)
+	hooks.storeOwner(projectileUpdate, source)
 	hooks.storeTarget(projectileUpdate, target)
-	hooks.storeField8(projectileUpdate, source)
+	hooks.storeSource(projectileUpdate, source)
 	hooks.storeSpell(projectileUpdate, uint32(spellID))
 	hooks.indexedDirection(hooks.loadDirection(source), &scratch)
 

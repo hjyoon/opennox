@@ -113,7 +113,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 					for n, words := range i.Updates {
 						updateFrames[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.SpellProjectileUpdateData{}))
 						updates[n] = (*server.SpellProjectileUpdateData)(unsafe.Pointer(&updateFrames[n][32]))
-						*updates[n] = server.SpellProjectileUpdateData{Field0: pointer(words[0]), Target: pointer(words[1]), Field8: pointer(words[2]), Spell12: uint32(words[3]), Level16: uint32(words[4]), Field20: uint32(words[5]), Field24: uint32(words[6])}
+						*updates[n] = server.SpellProjectileUpdateData{Owner: pointer(words[0]), Target: pointer(words[1]), Source: pointer(words[2]), SpellID: uint32(words[3]), Level: uint32(words[4]), ReservedWord20: uint32(words[5]), ReservedWord24: uint32(words[6])}
 						updateBefore[n] = bytes.Clone(updateFrames[n])
 					}
 					missile := objects[0]
@@ -128,7 +128,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 							out.Objects[n] = [11]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y), math.Float32bits(obj.VelVec.X), math.Float32bits(obj.VelVec.Y), math.Float32bits(obj.ForceVec.X), math.Float32bits(obj.ForceVec.Y), math.Float32bits(obj.LinearDrag), obj.LifetimeStartFrame, obj.StateFrame, math.Float32bits(obj.SpeedCur), uint32(obj.ObjFlags)}
 						}
 						for n, update := range updates {
-							out.Updates[n] = [7]int64{index(update.Field0), index(update.Target), index(update.Field8), int64(update.Spell12), int64(update.Level16), int64(update.Field20), int64(update.Field24)}
+							out.Updates[n] = [7]int64{index(update.Owner), index(update.Target), index(update.Source), int64(update.SpellID), int64(update.Level), int64(update.ReservedWord20), int64(update.ReservedWord24)}
 							if missile.UpdateData == unsafe.Pointer(update) {
 								out.Update = n
 							}
@@ -146,13 +146,13 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 						case "replace-update":
 							missile.UpdateData = unsafe.Pointer(updates[1])
 						case "owner":
-							updates[0].Field0 = objects[3]
+							updates[0].Owner = objects[3]
 						case "target":
 							updates[0].Target = objects[3]
 						case "source":
-							updates[0].Field8 = objects[3]
+							updates[0].Source = objects[3]
 						case "spell":
-							updates[0].Spell12 = 0xfedcba98
+							updates[0].SpellID = 0xfedcba98
 						case "position":
 							missile.PosVec = types.Ptf(-20.3, 300.1)
 						case "target-position":
@@ -250,7 +250,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 					for n, update := range updates {
 						want := bytes.Clone(updateBefore[n])
 						words := row.Updates[n]
-						for k, off := range []uintptr{unsafe.Offsetof(update.Field0), unsafe.Offsetof(update.Target), unsafe.Offsetof(update.Field8)} {
+						for k, off := range []uintptr{unsafe.Offsetof(update.Owner), unsafe.Offsetof(update.Target), unsafe.Offsetof(update.Source)} {
 							p := uintptr(unsafe.Pointer(pointer(words[k])))
 							if unsafe.Sizeof(p) == 8 {
 								binary.LittleEndian.PutUint64(want[32+off:], uint64(p))
@@ -258,7 +258,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 								binary.LittleEndian.PutUint32(want[32+off:], uint32(p))
 							}
 						}
-						for k, off := range []uintptr{unsafe.Offsetof(update.Spell12), unsafe.Offsetof(update.Level16), unsafe.Offsetof(update.Field20), unsafe.Offsetof(update.Field24)} {
+						for k, off := range []uintptr{unsafe.Offsetof(update.SpellID), unsafe.Offsetof(update.Level), unsafe.Offsetof(update.ReservedWord20), unsafe.Offsetof(update.ReservedWord24)} {
 							binary.LittleEndian.PutUint32(want[32+off:], uint32(words[k+3]))
 						}
 						if !bytes.Equal(updateFrames[n], want) {

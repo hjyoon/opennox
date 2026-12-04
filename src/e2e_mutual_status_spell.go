@@ -223,10 +223,10 @@ func (f *e2eMutualStatusFixture) observeProjectile() {
 			continue
 		}
 		ud := obj.UpdateDataSpellProjectile()
-		if ud == nil || ud.Spell12 != uint32(f.id) {
+		if ud == nil || ud.SpellID != uint32(f.id) {
 			continue
 		}
-		if f.magic != nil || ud.Target != f.target || ud.Field0 != f.caster || ud.Field8 != f.caster || int(ud.Level16) != f.power ||
+		if f.magic != nil || ud.Target != f.target || ud.Owner != f.caster || ud.Source != f.caster || int(ud.Level) != f.power ||
 			unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {
 			e2eError(fmt.Errorf("status Magic lost target/native owner/power: %s", f.kind))
 			return

@@ -176,9 +176,9 @@ func castDetonateGlyphs(sp spell.ID, a2, a3, caster *server.Object, sa *server.S
 	return 1
 }
 
-func triggerTrap(trap, a2 *server.Object) {
+func triggerTrap(trap, explicitTarget *server.Object) {
 	s := noxServer
-	idata := trap.InitDataGlyph()
+	glyphData := trap.InitDataGlyph()
 	if trap.Flags().Has(object.FlagDestroyed) {
 		return
 	}
@@ -192,32 +192,32 @@ func triggerTrap(trap, a2 *server.Object) {
 			}
 		}
 	}
-	sa := &idata.SpellArg
-	if a2 != nil {
-		idata.SpellArg.Obj = a2
+	castArg := &glyphData.SpellArg
+	if explicitTarget != nil {
+		glyphData.SpellArg.Obj = explicitTarget
 	} else {
-		v10 := float32(s.Balance.Float("GlyphRange"))
-		idata.SpellArg.Obj = sub_4E6EA0(trap, v10, &trapSearchArg{
-			Field0:             15,
-			Field4:             1,
-			Field8:             0,
-			ClassAllow12:       object.MaskUnits,
-			ClassDisallow16:    0,
-			SubClassAllow20:    math.MaxUint32,
-			SubClassDisallow24: 0,
-			FlagsAllow28:       math.MaxUint32,
-			FlagsDisallow32:    object.FlagDead,
+		searchRadius := float32(s.Balance.Float("GlyphRange"))
+		glyphData.SpellArg.Obj = findNearestSpellTarget_4E6EA0(trap, searchRadius, &trapSearchArg{
+			DirectionMask:      15,
+			RequireInteraction: 1,
+			EnemiesOnly:        0,
+			AllowedClasses:     object.MaskUnits,
+			ExcludedClasses:    0,
+			AllowedSubclasses:  math.MaxUint32,
+			ExcludedSubclasses: 0,
+			AllowedFlags:       math.MaxUint32,
+			ExcludedFlags:      object.FlagDead,
 		})
 	}
 
-	for i := 0; i < int(idata.SpellsCnt); i++ {
-		sp := spell.ID(idata.Spells[i])
-		if (!s.Spells.HasFlags(sp, things.SpellFlagUnk1) || a2 != nil) && s.SpellPrecheck4FD0E0(owner, sp) == 0 {
+	for i := 0; i < int(glyphData.SpellsCnt); i++ {
+		spellID := spell.ID(glyphData.Spells[i])
+		if (!s.Spells.HasFlags(spellID, things.SpellFlagUnk1) || explicitTarget != nil) && s.SpellPrecheck4FD0E0(owner, spellID) == 0 {
 			if owner.Class().Has(object.ClassPlayer) {
-				lvl := int(s.Server.SpellPower4FE7B0(sp, owner))
-				s.Nox_xxx_spellAccept4FD400(sp, owner, owner, trap, sa, lvl)
+				level := int(s.Server.SpellPower4FE7B0(spellID, owner))
+				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, trap, castArg, level)
 			} else {
-				s.Nox_xxx_spellAccept4FD400(sp, owner, owner, trap, sa, 2)
+				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, trap, castArg, 2)
 			}
 		}
 	}
@@ -241,30 +241,30 @@ func triggerTrap(trap, a2 *server.Object) {
 
 type trapSearchArg = targetSearchArg4E6EA0[*server.Object]
 
-func sub_4E6EA0(a1 *server.Object, r float32, ta *trapSearchArg) *server.Object {
+func findNearestSpellTarget_4E6EA0(source *server.Object, radius float32, filter *trapSearchArg) *server.Object {
 	s := noxServer
-	return targetSearch4E6EA0(a1, r, ta, targetSearch4E6EA0Hooks[*server.Object]{
-		eachInCircle: s.Map.EachObjInCircle,
-		class:        func(it *server.Object) object.Class { return it.ObjClass },
-		subClass:     func(it *server.Object) object.SubClass { return it.ObjSubClass },
-		flags:        func(it *server.Object) object.Flags { return it.ObjFlags },
-		position:     func(it *server.Object) types.Pointf { return it.PosVec },
-		directionInd: func(it *server.Object) int16 { return int16(it.Direction1) },
-		sameTeam:     legacy.UnitsHaveSameTeam_4EC520,
-		playerStatus: func(it *server.Object) uint32 {
-			return it.ControllingPlayer().StatusFlags
+	return targetSearch4E6EA0(source, radius, filter, targetSearch4E6EA0Hooks[*server.Object]{
+		eachInCircle:    s.Map.EachObjInCircle,
+		class:           func(unit *server.Object) object.Class { return unit.ObjClass },
+		subClass:        func(unit *server.Object) object.SubClass { return unit.ObjSubClass },
+		flags:           func(unit *server.Object) object.Flags { return unit.ObjFlags },
+		position:        func(unit *server.Object) types.Pointf { return unit.PosVec },
+		facingDirection: func(unit *server.Object) int16 { return int16(unit.Direction1) },
+		sameTeam:        legacy.UnitsHaveSameTeam_4EC520,
+		playerStatus: func(unit *server.Object) uint32 {
+			return unit.ControllingPlayer().StatusFlags
 		},
 		isEnemy: s.IsEnemyTo,
-		direction: func(a types.Pointf, dir int16, b types.Pointf) uint32 {
-			return uint32(legacy.Nox_server_testTwoPointsAndDirection_4E6E50(a, dir, b))
+		direction: func(origin types.Pointf, facing int16, target types.Pointf) uint32 {
+			return uint32(legacy.Nox_server_testTwoPointsAndDirection_4E6E50(origin, facing, target))
 		},
 		canInteract: s.CanInteract,
 	})
 }
 
-func expireSpellProjectile_4E71F0(obj *server.Object) {
+func expireSpellProjectile_4E71F0(projectile *server.Object) {
 	s := noxServer
-	spellProjectileExpireObject4E71F0(obj, sub_4E6EA0, s.Nox_xxx_spellAccept4FD400, s.DelayedDelete)
+	spellProjectileExpireObject4E71F0(projectile, findNearestSpellTarget_4E6EA0, s.Nox_xxx_spellAccept4FD400, s.DelayedDelete)
 }
 
 func nox_bomberDead_54A150(u *server.Object) int {

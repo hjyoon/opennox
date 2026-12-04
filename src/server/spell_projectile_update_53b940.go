@@ -54,17 +54,17 @@ func spellProjectileUpdate53B940(missile *Object, update *SpellProjectileUpdateD
 		return
 	}
 
-	if update.Field0 != nil && update.Field0.ObjFlags.Has(object.FlagDestroyed) {
-		update.Field0 = nil
+	if update.Owner != nil && update.Owner.ObjFlags.Has(object.FlagDestroyed) {
+		update.Owner = nil
 	}
-	if update.Field8 != nil && update.Field8.ObjFlags.Has(object.FlagDestroyed) {
-		update.Field8 = nil
+	if update.Source != nil && update.Source.ObjFlags.Has(object.FlagDestroyed) {
+		update.Source = nil
 	}
 	if update.Target != nil && update.Target.ObjFlags.HasAny(object.FlagDestroyed|object.FlagDead) {
 		update.Target = nil
 	}
 	if update.Target == nil && (frame-missile.StateFrame > runtime.TickRate()>>2 || missile.StateFrame == missile.LifetimeStartFrame) {
-		update.Target = runtime.SearchTarget(missile, update.Field0, update.Spell12)
+		update.Target = runtime.SearchTarget(missile, update.Owner, update.SpellID)
 		missile.StateFrame = runtime.Frame()
 	}
 

@@ -244,17 +244,17 @@ func (f *e2eFumbleFixture) observeProjectile() {
 			continue
 		}
 		ud := obj.UpdateDataSpellProjectile()
-		if ud == nil || ud.Spell12 != uint32(spell.SPELL_FUMBLE) {
+		if ud == nil || ud.SpellID != uint32(spell.SPELL_FUMBLE) {
 			continue
 		}
-		if f.magic != nil || ud.Target != f.target || ud.Field0 != f.caster || ud.Field8 != f.caster ||
-			ud.Level16 != uint32(noxServer.Server.SpellPower4FE7B0(spell.SPELL_FUMBLE, f.caster)) ||
+		if f.magic != nil || ud.Target != f.target || ud.Owner != f.caster || ud.Source != f.caster ||
+			ud.Level != uint32(noxServer.Server.SpellPower4FE7B0(spell.SPELL_FUMBLE, f.caster)) ||
 			unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {
 			e2eError(fmt.Errorf("Fumble projectile lost its native source/target or mode-selected power"))
 			return
 		}
 		f.magic, f.magicWire, f.magicScript = obj, obj.NetCode, obj.ScriptIDVal
-		e2eLog.Printf("FUMBLE PROJECTILE: object=%p update=%p target=%p requested-level=%d actual-power=%d", obj, obj.UpdateData, ud.Target, f.level, ud.Level16)
+		e2eLog.Printf("FUMBLE PROJECTILE: object=%p update=%p target=%p requested-level=%d actual-power=%d", obj, obj.UpdateData, ud.Target, f.level, ud.Level)
 	}
 	if f.magic == nil {
 		e2eError(fmt.Errorf("targeted Fumble cast has no real Magic projectile"))

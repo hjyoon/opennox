@@ -131,11 +131,11 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 	if createdAt != (types.Pointf{X: 13.5, Y: 27}) {
 		t.Fatalf("created at = %v", createdAt)
 	}
-	if projectileUpdate.Level16 != 0x80000000 || projectileUpdate.Spell12 != 0x80000000 {
-		t.Fatalf("level/spell bits = %#x/%#x", projectileUpdate.Level16, projectileUpdate.Spell12)
+	if projectileUpdate.Level != 0x80000000 || projectileUpdate.SpellID != 0x80000000 {
+		t.Fatalf("level/spell bits = %#x/%#x", projectileUpdate.Level, projectileUpdate.SpellID)
 	}
-	if projectileUpdate.Field0 != source || projectileUpdate.Target != target || projectileUpdate.Field8 != source {
-		t.Fatalf("projectile pointers = %p/%p/%p", projectileUpdate.Field0, projectileUpdate.Target, projectileUpdate.Field8)
+	if projectileUpdate.Owner != source || projectileUpdate.Target != target || projectileUpdate.Source != source {
+		t.Fatalf("projectile pointers = %p/%p/%p", projectileUpdate.Owner, projectileUpdate.Target, projectileUpdate.Source)
 	}
 	if projectile.Direction1 != 11 || projectile.Direction2 != 11 {
 		t.Fatalf("projectile directions = %d/%d", projectile.Direction1, projectile.Direction2)

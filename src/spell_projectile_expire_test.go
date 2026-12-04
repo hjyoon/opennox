@@ -207,11 +207,11 @@ func TestSpellProjectileExpire4E71F0NilUpdateFaultsOnlyAfterTarget(t *testing.T)
 
 func assertSpellProjectileSearchArg4E71F0[T comparable](t *testing.T, arg *targetSearchArg4E6EA0[T]) {
 	t.Helper()
-	if arg.Field0 != 15 || arg.Field4 != 1 || arg.Field8 != 0 ||
-		arg.ClassAllow12 != object.MaskUnits || arg.ClassDisallow16 != 0 ||
-		arg.SubClassAllow20 != object.SubClass(^uint32(0)) || arg.SubClassDisallow24 != 0 ||
-		arg.FlagsAllow28 != object.Flags(^uint32(0)) ||
-		arg.FlagsDisallow32 != object.FlagDead|object.FlagDestroyed {
+	if arg.DirectionMask != 15 || arg.RequireInteraction != 1 || arg.EnemiesOnly != 0 ||
+		arg.AllowedClasses != object.MaskUnits || arg.ExcludedClasses != 0 ||
+		arg.AllowedSubclasses != object.SubClass(^uint32(0)) || arg.ExcludedSubclasses != 0 ||
+		arg.AllowedFlags != object.Flags(^uint32(0)) ||
+		arg.ExcludedFlags != object.FlagDead|object.FlagDestroyed {
 		t.Fatalf("search arg mismatch: %+v", *arg)
 	}
 }

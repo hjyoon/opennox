@@ -191,15 +191,15 @@ func (f *e2eAIFearFixture) observeMagic() {
 			continue
 		}
 		data := obj.UpdateDataSpellProjectile()
-		if data == nil || data.Spell12 != uint32(spell.SPELL_FEAR) {
+		if data == nil || data.SpellID != uint32(spell.SPELL_FEAR) {
 			continue
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {
 			e2eError(fmt.Errorf("fear Magic object/update below 4 GiB: %p/%p", obj, obj.UpdateData))
 			return
 		}
-		if f.magic != nil || data.Target != f.combat.enemy || data.Field0 != f.combat.host ||
-			data.Field8 != f.combat.host || int(data.Level16) != f.power {
+		if f.magic != nil || data.Target != f.combat.enemy || data.Owner != f.combat.host ||
+			data.Source != f.combat.host || int(data.Level) != f.power {
 			e2eError(fmt.Errorf("fear Magic lost its ordinary target/owner/power"))
 			return
 		}

@@ -163,17 +163,17 @@ func (f *e2ePoisonFixture) observeProjectile() {
 			continue
 		}
 		ud := obj.UpdateDataSpellProjectile()
-		if ud == nil || ud.Spell12 != uint32(spell.SPELL_POISON) {
+		if ud == nil || ud.SpellID != uint32(spell.SPELL_POISON) {
 			continue
 		}
-		if f.magic != nil || ud.Target != f.target || ud.Field0 != f.caster || ud.Field8 != f.caster ||
-			ud.Level16 != uint32(noxServer.Server.SpellPower4FE7B0(spell.SPELL_POISON, f.caster)) ||
-			ud.Level16 == 0 || ud.Level16 > 255 || unsafe.Sizeof(uintptr(0)) == 8 &&
+		if f.magic != nil || ud.Target != f.target || ud.Owner != f.caster || ud.Source != f.caster ||
+			ud.Level != uint32(noxServer.Server.SpellPower4FE7B0(spell.SPELL_POISON, f.caster)) ||
+			ud.Level == 0 || ud.Level > 255 || unsafe.Sizeof(uintptr(0)) == 8 &&
 			(uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {
 			e2eError(fmt.Errorf("Poison projectile lost native pointers or mode-selected power"))
 			return
 		}
-		f.magic, f.magicWire, f.magicScript, f.power = obj, obj.NetCode, obj.ScriptIDVal, uint8(ud.Level16)
+		f.magic, f.magicWire, f.magicScript, f.power = obj, obj.NetCode, obj.ScriptIDVal, uint8(ud.Level)
 		e2eLog.Printf("POISON PROJECTILE: object=%p update=%p target=%p requested-level=%d actual-power=%d", obj, obj.UpdateData, ud.Target, f.level, f.power)
 	}
 	if f.magic == nil {

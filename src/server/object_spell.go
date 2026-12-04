@@ -2,14 +2,16 @@ package server
 
 import "github.com/opennox/opennox/v1/legacy/common/alloc"
 
+// SpellProjectileUpdateData holds the cast state initialized at GAME.EXE
+// 004FDDA0 and consumed by update, collision, and expiry callbacks.
 type SpellProjectileUpdateData struct {
-	Field0  *Object // 0, 0
-	Target  *Object // 1, 4
-	Field8  *Object // 2, 8
-	Spell12 uint32  // 3, 12
-	Level16 uint32  // 4, 16
-	Field20 uint32  // 5, 20
-	Field24 uint32  // 6, 24
+	Owner          *Object // PE32 offset 0x00. Spell-acceptance owner.
+	Target         *Object // PE32 offset 0x04. Current homing target.
+	Source         *Object // PE32 offset 0x08. Source passed to spell acceptance.
+	SpellID        uint32  // PE32 offset 0x0C.
+	Level          uint32  // PE32 offset 0x10.
+	ReservedWord20 uint32  // PE32 offset 0x14. Retained in the original record.
+	ReservedWord24 uint32  // PE32 offset 0x18. Retained in the original record.
 }
 
 func (obj *Object) UpdateDataSpellProjectile() *SpellProjectileUpdateData {

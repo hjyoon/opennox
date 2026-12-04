@@ -234,16 +234,16 @@ func spellProjectileCollideNative4E9500(
 			return update.Target
 		},
 		loadLevel: func(update *SpellProjectileUpdateData) int32 {
-			return int32(update.Level16)
+			return int32(update.Level)
 		},
 		loadOwner: func(update *SpellProjectileUpdateData) *Object {
-			return update.Field0
+			return update.Owner
 		},
 		loadSource: func(update *SpellProjectileUpdateData) *Object {
-			return update.Field8
+			return update.Source
 		},
 		loadSpell: func(update *SpellProjectileUpdateData) int32 {
-			return int32(update.Spell12)
+			return int32(update.SpellID)
 		},
 		spellAccept: func(spellID int32, source, owner, projectile, target *Object, level int32) int32 {
 			arg := SpellAcceptArg{Obj: target}

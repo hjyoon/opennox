@@ -16,29 +16,29 @@ type spellProjectileExpire4E71F0Hooks[T comparable, U any] struct {
 // spellProjectileExpire4E71F0 preserves the observable load and call order of
 // GAME.EXE at 004E71F0. The update-data pointer is cached before target search.
 // If a target is found, level is read first, owner is read once and reused for
-// both owner arguments, then spell and source are read before spell dispatch.
+// the owner and casting-object arguments, then spell and source are read.
 // The spell result is ignored and the projectile is always delayed-delete
 // queued after a normal search or dispatch return.
-func spellProjectileExpire4E71F0[T comparable, U any](obj T, h spellProjectileExpire4E71F0Hooks[T, U]) {
-	ud := h.updateData(obj)
-	target := h.search(obj, 50, &targetSearchArg4E6EA0[T]{
-		Field0:             15,
-		Field4:             1,
-		Field8:             0,
-		ClassAllow12:       object.MaskUnits,
-		ClassDisallow16:    0,
-		SubClassAllow20:    object.SubClass(^uint32(0)),
-		SubClassDisallow24: 0,
-		FlagsAllow28:       object.Flags(^uint32(0)),
-		FlagsDisallow32:    object.FlagDead | object.FlagDestroyed,
+func spellProjectileExpire4E71F0[T comparable, U any](projectile T, h spellProjectileExpire4E71F0Hooks[T, U]) {
+	update := h.updateData(projectile)
+	target := h.search(projectile, 50, &targetSearchArg4E6EA0[T]{
+		DirectionMask:      15,
+		RequireInteraction: 1,
+		EnemiesOnly:        0,
+		AllowedClasses:     object.MaskUnits,
+		ExcludedClasses:    0,
+		AllowedSubclasses:  object.SubClass(^uint32(0)),
+		ExcludedSubclasses: 0,
+		AllowedFlags:       object.Flags(^uint32(0)),
+		ExcludedFlags:      object.FlagDead | object.FlagDestroyed,
 	})
 	var zero T
 	if target != zero {
-		level := h.level(ud)
-		owner := h.owner(ud)
-		spellID := h.spell(ud)
-		source := h.source(ud)
+		level := h.level(update)
+		owner := h.owner(update)
+		spellID := h.spell(update)
+		source := h.source(update)
 		_ = h.accept(spellID, source, owner, owner, target, level)
 	}
-	h.delayedDelete(obj)
+	h.delayedDelete(projectile)
 }

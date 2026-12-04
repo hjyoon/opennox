@@ -19,16 +19,16 @@ func spellProjectileExpireObject4E71F0(
 			return obj.UpdateDataSpellProjectile()
 		},
 		search: search,
-		level:  func(ud *server.SpellProjectileUpdateData) int32 { return int32(ud.Level16) },
-		owner:  func(ud *server.SpellProjectileUpdateData) *server.Object { return ud.Field0 },
-		spell:  func(ud *server.SpellProjectileUpdateData) int32 { return int32(ud.Spell12) },
-		source: func(ud *server.SpellProjectileUpdateData) *server.Object { return ud.Field8 },
-		accept: func(spellID int32, source, owner3, owner4, target *server.Object, level int32) int32 {
+		level:  func(update *server.SpellProjectileUpdateData) int32 { return int32(update.Level) },
+		owner:  func(update *server.SpellProjectileUpdateData) *server.Object { return update.Owner },
+		spell:  func(update *server.SpellProjectileUpdateData) int32 { return int32(update.SpellID) },
+		source: func(update *server.SpellProjectileUpdateData) *server.Object { return update.Source },
+		accept: func(spellID int32, source, owner, castingObject, target *server.Object, level int32) int32 {
 			// GAME.EXE initializes only the target word of this argument. Its
 			// two position words are indeterminate and must not be consumed while
 			// Obj is non-nil; Go zeroes them to avoid propagating undefined data.
-			sa := server.SpellAcceptArg{Obj: target}
-			if accept(spell.ID(spellID), source, owner3, owner4, &sa, int(level)) {
+			arg := server.SpellAcceptArg{Obj: target}
+			if accept(spell.ID(spellID), source, owner, castingObject, &arg, int(level)) {
 				return 1
 			}
 			return 0

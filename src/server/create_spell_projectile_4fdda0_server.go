@@ -101,7 +101,7 @@ func createSpellProjectileNative4FDDA0(
 			return deps.runtime.SpellGetPower(spell.ID(id), source)
 		},
 		storeLevel: func(update unsafe.Pointer, level uint32) {
-			(*SpellProjectileUpdateData)(update).Level16 = level
+			(*SpellProjectileUpdateData)(update).Level = level
 		},
 		createAt: func(projectile, owner *Object, position types.Pointf, reserved int32) {
 			deps.runtime.CreateAt(projectile, owner, position, reserved)
@@ -112,17 +112,17 @@ func createSpellProjectileNative4FDDA0(
 		storeDirection2: func(projectile *Object, direction uint16) {
 			projectile.Direction2 = Dir16(direction)
 		},
-		storeField0: func(update unsafe.Pointer, value *Object) {
-			(*SpellProjectileUpdateData)(update).Field0 = value
+		storeOwner: func(update unsafe.Pointer, value *Object) {
+			(*SpellProjectileUpdateData)(update).Owner = value
 		},
 		storeTarget: func(update unsafe.Pointer, value *Object) {
 			(*SpellProjectileUpdateData)(update).Target = value
 		},
-		storeField8: func(update unsafe.Pointer, value *Object) {
-			(*SpellProjectileUpdateData)(update).Field8 = value
+		storeSource: func(update unsafe.Pointer, value *Object) {
+			(*SpellProjectileUpdateData)(update).Source = value
 		},
 		storeSpell: func(update unsafe.Pointer, id uint32) {
-			(*SpellProjectileUpdateData)(update).Spell12 = id
+			(*SpellProjectileUpdateData)(update).SpellID = id
 		},
 		indexedDirection: deps.indexedDirection,
 		loadSpeed:        func(projectile *Object) float32 { return projectile.SpeedCur },

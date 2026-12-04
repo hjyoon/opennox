@@ -300,7 +300,7 @@ func (w *createSpellProjectileTestWorld4FDDA0) hooks() createSpellProjectileHook
 				w.t.Fatalf("direction 2 store = %d/%04x", projectile, value)
 			}
 		},
-		storeField0: func(update, value int) {
+		storeOwner: func(update, value int) {
 			w.event("store-field-0")
 			if update != createSpellProjectileTestUpdate4FDDA0 || value != createSpellProjectileTestSource4FDDA0 {
 				w.t.Fatalf("field 0 store = %d/%d", update, value)
@@ -312,7 +312,7 @@ func (w *createSpellProjectileTestWorld4FDDA0) hooks() createSpellProjectileHook
 				w.t.Fatalf("target store = %d/%d", update, value)
 			}
 		},
-		storeField8: func(update, value int) {
+		storeSource: func(update, value int) {
 			w.event("store-field-8")
 			if update != createSpellProjectileTestUpdate4FDDA0 || value != createSpellProjectileTestSource4FDDA0 {
 				w.t.Fatalf("field 8 store = %d/%d", update, value)

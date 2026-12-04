@@ -97,7 +97,7 @@ func TestSpellProjectileCollideNative4E9500GreatSwordAndAccept(t *testing.T) {
 	player := &Player{WeaponEquip: 0x400}
 	playerUpdate := &PlayerUpdateData{State: PlayerState13, Player: player}
 	other := &Object{ObjClass: 4, Direction1: 17, UpdateData: unsafe.Pointer(playerUpdate)}
-	update := &SpellProjectileUpdateData{Field0: owner, Target: other, Field8: source, Spell12: 31, Level16: 7}
+	update := &SpellProjectileUpdateData{Owner: owner, Target: other, Source: source, SpellID: 31, Level: 7}
 	projectile := &Object{
 		PosVec:     types.Ptf(3, 4),
 		PrevPos:    types.Ptf(8, 9),

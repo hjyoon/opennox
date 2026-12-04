@@ -187,9 +187,9 @@ func drawBookList(win *gui.Window, _ *gui.WindowData) int {
 			case state.pageMode == 1:
 				page.drawCreature(player, id)
 			case player.PlayerClass() == playerlib.Warrior:
-				Sub_425450(int(id))
+				AbilityFlags_425450(int(id))
 				page.drawTitle(Nox_xxx_abilityGetName_0_425260(int(id)), page.y+53)
-				page.drawDetail(Sub_4252F0(int(id)))
+				page.drawDetail(AbilityDescription_4252F0(int(id)))
 			default:
 				page.drawSpell(player, id)
 			}

@@ -218,7 +218,7 @@ func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
 		initClientGameTime()
 	}
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
-		Sub_470510()
+		ShowRoundEndRankView_470510()
 	}
 	var style int32
 	if op == netmsg.MSG_REPORT_DEATHMATCH_WINNER {

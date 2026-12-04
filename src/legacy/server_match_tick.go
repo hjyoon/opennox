@@ -45,7 +45,7 @@ var matchLimitStateCall5096F0 = func() int32 {
 	srv := outer.S()
 	return srv.MatchLimitState5096F0(server.MatchLimitStateRuntime5096F0{
 		LimitExpired: func() int32 {
-			return int32(Sub_40A1A0())
+			return int32(MatchTimerExpired_40A1A0())
 		},
 		SwitchToNextMap: func() {
 			outer.SwitchMap(alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 1567844))))

@@ -8,11 +8,11 @@ import (
 )
 
 func TestGlyphChainUpdateDispatch(t *testing.T) {
-	detonate := legacy.Nox_xxx___mkgmtime_538280
-	t.Cleanup(func() { legacy.Nox_xxx___mkgmtime_538280 = detonate })
+	detonate := legacy.DetonateGlyphOnUpdate_538280
+	t.Cleanup(func() { legacy.DetonateGlyphOnUpdate_538280 = detonate })
 	var calls int
-	glyph := &server.Object{Update: legacy.Get_nox_xxx___mkgmtime_538280()}
-	legacy.Nox_xxx___mkgmtime_538280 = func(obj *server.Object) {
+	glyph := &server.Object{Update: legacy.GlyphDetonateUpdatePointer_538280()}
+	legacy.DetonateGlyphOnUpdate_538280 = func(obj *server.Object) {
 		if obj != glyph {
 			t.Fatalf("chain detonation received object %p, want %p", obj, glyph)
 		}

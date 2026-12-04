@@ -188,10 +188,10 @@ func nox_xxx_playerGetPossess_4DDF30(cplayer *nox_object_t) *nox_object_t {
 }
 
 //export nox_xxx_playerGoObserver_4E6860
-func nox_xxx_playerGoObserver_4E6860(pl *nox_playerInfo, a2_cgo int32, a3_cgo int32) int32 {
-	a2 := int(a2_cgo)
-	a3 := int(a3_cgo)
-	return int32(Nox_xxx_playerGoObserver_4E6860(asPlayerS(pl), a2, a3))
+func nox_xxx_playerGoObserver_4E6860(player *nox_playerInfo, notify32 int32, keepPlayer32 int32) int32 {
+	notify := int(notify32)
+	keepPlayer := int(keepPlayer32)
+	return int32(Nox_xxx_playerGoObserver_4E6860(asPlayerS(player), notify, keepPlayer))
 }
 
 //export nox_xxx_playerLeaveObserver_0_4E6AA0

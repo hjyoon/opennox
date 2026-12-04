@@ -18,19 +18,19 @@ import (
 
 func init() {
 	legacy.WriteConfigLegacy = nox_common_writecfgfile
-	legacy.Sub_57C490_2 = sub_57C490_2
+	legacy.SetRandomMapNameFromDebugValue_57C490 = setRandomMapNameFromDebugValue_57C490
 	legacy.Nox_thing_debug_draw = nox_thing_debug_draw
 	legacy.Nox_thing_particle_draw = drawParticleDrawable_4AFE80
 	legacy.Sub_4E8290 = sub_4E8290
 	legacy.Sub_4E82C0 = sub_4E82C0
-	legacy.Sub_4E8310 = func() unsafe.Pointer { return unsafe.Pointer(sub_4E8310()) }
-	legacy.Sub_4E8320 = func(teamID uint8) unsafe.Pointer { return unsafe.Pointer(sub_4E8320(teamID)) }
+	legacy.GameBallStatusPointer_4E8310 = func() unsafe.Pointer { return unsafe.Pointer(gameBallStatusPointer_4E8310()) }
+	legacy.TeamFlagStatusPointer_4E8320 = func(teamID uint8) unsafe.Pointer { return unsafe.Pointer(teamFlagStatusPointer_4E8320(teamID)) }
 	legacy.Nox_client_parseConfigHotkeysLine_42CF50 = nox_client_parseConfigHotkeysLine_42CF50
 	legacy.Nox_client_getIntroScreenDuration_44E3B0 = nox_client_getIntroScreenDuration_44E3B0
 	legacy.Nox_client_getBriefDuration = nox_client_getBriefDuration
 	legacy.Nox_game_exit_xxx2 = nox_game_exit_xxx2
-	legacy.Sub_470510 = sub_470510
-	legacy.Sub_4703F0 = sub_4703F0
+	legacy.ShowRoundEndRankView_470510 = showRoundEndRankView_470510
+	legacy.CycleRankView_4703F0 = cycleRankView_4703F0
 	legacy.Nox_xxx_cliDrawConnectedLoop_43B360 = nox_xxx_cliDrawConnectedLoop_43B360
 	legacy.Nox_client_guiXxxDestroy_4A24A0 = nox_client_guiXxxDestroy_4A24A0
 	legacy.RequestClientQuit_4460C0 = requestClientQuit_4460C0
@@ -85,7 +85,7 @@ func init() {
 		asObjectS(a1).SetPos(pos)
 	}
 	legacy.Nox_mapToGameFlags = nox_mapToGameFlags
-	legacy.Sub_40A1A0 = sub_40A1A0
+	legacy.MatchTimerExpired_40A1A0 = matchTimerExpired_40A1A0
 	legacy.PlatformTicks = platformTicks
 	legacy.Nox_ticks_reset_416D40 = nox_ticks_reset_416D40
 	legacy.Nox_xxx_spellAwardAll1_4EFD80 = nox_xxx_spellAwardAll1_4EFD80
@@ -119,7 +119,7 @@ func init() {
 	}
 	legacy.Nox_exit = nox_exit
 	legacy.Nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode = nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode
-	legacy.Sub_4AA9C0 = sub_4AA9C0
+	legacy.StartOptionsMenuSlideOut_4AA9C0 = startOptionsMenuSlideOut_4AA9C0
 	legacy.Nox_server_questNextStageThreshold_4D74F0 = nox_server_questNextStageThreshold_4D74F0
 	legacy.Sub_4D6F30 = sub_4D6F30
 	legacy.GetServerUpdateBytesWritten_4DFB20 = getServerUpdateBytesWritten_4DFB20
@@ -194,18 +194,18 @@ func init() {
 	legacy.SaveMapObjectAndInventory_51DF90 = saveMapObjectAndInventory_51DF90
 	legacy.Nox_xxx_XFer_ReadShopItem_52A840 = nox_xxx_XFer_ReadShopItem_52A840
 	legacy.Nox_xxx_XFer_WriteShopItem_52A5F0 = nox_xxx_XFer_WriteShopItem_52A5F0
-	legacy.Sub_4FC670 = sub_4FC670
+	legacy.SetCoopAbilityState_4FC670 = setCoopAbilityState_4FC670
 	legacy.Nox_xxx_playerExecuteAbil_4FBB70 = nox_xxx_playerExecuteAbil_4FBB70
 	legacy.Sub_4FC0B0 = sub_4FC0B0
 	legacy.Nox_xxx_playerCancelAbils_4FC180 = nox_xxx_playerCancelAbils_4FC180
-	legacy.Sub_4FC300 = sub_4FC300
+	legacy.DisableActiveAbility_4FC300 = disableActiveAbility_4FC300
 	legacy.Nox_xxx_abilityGetName_0_425260 = nox_xxx_abilityGetName_0_425260
 	legacy.Nox_xxx_abilityCooldown_4252D0 = nox_xxx_abilityCooldown_4252D0
-	legacy.Sub_4252F0 = sub_4252F0
+	legacy.AbilityDescription_4252F0 = abilityDescription_4252F0
 	legacy.Nox_xxx_spellGetAbilityIcon_425310 = nox_xxx_spellGetAbilityIcon_425310
 	legacy.Nox_xxx_bookFirstKnownAbil_425330 = nox_xxx_bookFirstKnownAbil_425330
 	legacy.Nox_xxx_bookNextKnownAbil_425350 = nox_xxx_bookNextKnownAbil_425350
-	legacy.Sub_425450 = sub_425450
+	legacy.AbilityFlags_425450 = abilityFlags_425450
 	legacy.Nox_xxx_netAbilRepotState_4D8100 = nox_xxx_netAbilRepotState_4D8100
 	legacy.MergeMapScriptFiles_541670 = mergeMapScriptFiles_541670
 	legacy.Sub_4C26F0 = sub_4C26F0
@@ -226,7 +226,7 @@ func init() {
 	legacy.MapObjectTypeCodeCount_42C300 = mapObjectTypeCodeCount_42C300
 	legacy.BuildMapObjectTypeTOC_42BFE0 = buildMapObjectTypeTOC_42BFE0
 	legacy.ObjectTypeNeedsServerInstance_4E3AD0 = objectTypeNeedsServerInstance_4E3AD0
-	legacy.Sub_4A5E90_A = sub_4A5E90_A
+	legacy.InitCharacterClothingColors_4A5E90 = initCharacterClothingColors_4A5E90
 	legacy.Nox_xxx_fireRingEffect_4E05B0 = nox_xxx_fireRingEffect_4E05B0
 	legacy.Nox_xxx_blueFREffect_4E05F0 = nox_xxx_blueFREffect_4E05F0
 	legacy.ObjectTypeHasIcon_4E3B80 = objectTypeHasIcon_4E3B80
@@ -316,7 +316,7 @@ func init() {
 	legacy.Nox_xxx_netStatsMultiplier_4D9C20 = func(a1p *server.Object) int {
 		return noxServer.NetStatsMultiplier(a1p)
 	}
-	legacy.Sub_554240 = sub_554240
+	legacy.PlayerLatency_554240 = playerLatency_554240
 	legacy.Nox_xxx_netOnPacketRecvCli_48EA70 = nox_xxx_netOnPacketRecvCli_48EA70
 	legacy.DecodeNativeClientPacket = func(op netmsg.Op, data []byte) int {
 		if noxClient != nil {
@@ -326,17 +326,17 @@ func init() {
 		}
 		return -1
 	}
-	legacy.Sub_43C6E0 = sub_43C6E0
-	legacy.Sub_43CF40 = sub_43CF40
-	legacy.Sub_43CF70 = sub_43CF70
+	legacy.ClientConnectionResponsive_43C6E0 = clientConnectionResponsive_43C6E0
+	legacy.FinishClientTimestampResync_43CF40 = finishClientTimestampResync_43CF40
+	legacy.RequestClientTimestampResync_43CF70 = requestClientTimestampResync_43CF70
 	legacy.Nox_xxx_checkSummonedCreaturesLimit_500D70 = nox_xxx_checkSummonedCreaturesLimit_500D70
 	legacy.Nox_xxx_unitDoSummonAt_5016C0 = nox_xxx_unitDoSummonAt_5016C0
-	legacy.Nox_xxx___mkgmtime_538280 = nox_xxx___mkgmtime_538280
-	legacy.Sub_4E71F0 = sub_4E71F0
+	legacy.DetonateGlyphOnUpdate_538280 = detonateGlyphOnUpdate_538280
+	legacy.ExpireSpellProjectile_4E71F0 = expireSpellProjectile_4E71F0
 	legacy.Nox_bomberDead_54A150 = nox_bomberDead_54A150
 	legacy.Nox_xxx_dieGlyph_54DF30 = nox_xxx_dieGlyph_54DF30
 	legacy.Nox_xxx_collideGlyph_4E9A00 = nox_xxx_collideGlyph_4E9A00
-	legacy.Sub_41CC00 = sub_41CC00
+	legacy.SendServerPlayerSave_41CC00 = sendServerPlayerSave_41CC00
 	legacy.Nox_xxx_playerSendMOTD_4DD140 = nox_xxx_playerSendMOTD_4DD140
 	legacy.SelectMapgenWallDefinition_526CA0 = selectMapgenWallDefinition_526CA0
 	legacy.Nox_xxx_playerSetState_4FA020 = nox_xxx_playerSetState_4FA020

@@ -136,7 +136,7 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		case 334:
 			Nox_video_setFullScreen(0)
 		case 341:
-			Sub_4AA9C0()
+			StartOptionsMenuSlideOut_4AA9C0()
 			anim := optionsAnimation
 			anim.SlideOutDoneCallback = shellOptionsIDs.keyboardOut
 			anim.AfterSlideOutCallback = inputBindingIDs.shellEntry

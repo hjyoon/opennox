@@ -7,9 +7,10 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-func sub_57C490_2(key string) {
-	if vals := noxServer.Map.Debug.Get(key); len(vals) > 0 {
-		legacy.Sub_4D42E0(vals[0])
+func setRandomMapNameFromDebugValue_57C490(key string) {
+	// GAME.EXE 004D44F2 looks up the theme and passes the value to 004D42E0.
+	if values := noxServer.Map.Debug.Get(key); len(values) > 0 {
+		legacy.Sub_4D42E0(values[0])
 	}
 }
 

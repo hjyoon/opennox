@@ -52,7 +52,7 @@ func nox_xxx_checkGameFlagPause_413A50() bool {
 	return noxflags.HasGame(noxflags.GamePause)
 }
 
-func sub_40A1A0() int {
+func matchTimerExpired_40A1A0() int {
 	return bool2int((legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) != 0 || noxServer.matchCountdownActive_5D539C) &&
 		memmap.Uint32(0x587000, legacy.MatchTimerStateOffset_588234) != 0 &&
 		platformTicks() > memmap.Uint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320))
@@ -1128,7 +1128,7 @@ func sub_469B90(a1 [3]uint32) {
 	*memmap.PtrUint32(0x587000, 142304) = a1[2]
 }
 
-func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
+func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 	noxflags.SetGame(noxflags.GameFlag20)
 	defer noxflags.UnsetGame(noxflags.GameFlag20)
 
@@ -1148,7 +1148,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	}
 	s.scriptsReset()
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		s.SpellCancellationTraversal4FCEB0(int32(bool2int(a1)))
+		s.SpellCancellationTraversal4FCEB0(int32(bool2int(preservePlayerState)))
 	} else {
 		s.SpellCancellationTraversal4FCEB0(0)
 	}
@@ -1173,7 +1173,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	}
 	for {
 		s.ObjectsAddPending()
-		legacy.Sub_4E5BF0(a1)
+		legacy.Sub_4E5BF0(preservePlayerState)
 		s.spells.duration.process4FEEF0()
 		s.FinalizeDeletingObjects()
 		if s.Objs.Pending == nil {
@@ -1207,8 +1207,8 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	legacy.ClearObjectNetCodeCache_4ECFE0()
 	legacy.ClearScriptObjectCache_511E20()
 	s.Walls.Reset()
-	if a1 {
-		nox_xxx_Fn_4FCAC0(int32(bool2int(a1)), 1)
+	if preservePlayerState {
+		nox_xxx_Fn_4FCAC0(int32(bool2int(preservePlayerState)), 1)
 	} else {
 		nox_xxx_Fn_4FCAC0(0, 0)
 	}

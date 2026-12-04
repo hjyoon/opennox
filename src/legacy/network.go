@@ -84,31 +84,34 @@ func sub_5545A0() C.short { return C.short(GetServer().S().ServerPort()) }
 func sub_554230() *C.char { return internCStr(GetServer().S().GetOwnIP()) }
 
 //export nox_xxx_netStatsMultiplier_4D9C20
-func nox_xxx_netStatsMultiplier_4D9C20(a1p *nox_object_t) int32 {
-	return int32(Nox_xxx_netStatsMultiplier_4D9C20(asObjectS(a1p)))
+func nox_xxx_netStatsMultiplier_4D9C20(unit *nox_object_t) int32 {
+	return int32(Nox_xxx_netStatsMultiplier_4D9C20(asObjectS(unit)))
 }
 
 //export sub_554240
-func sub_554240(a1_cgo int32) int32 { a1 := int(a1_cgo); return int32(Sub_554240(ntype.PlayerInd(a1))) }
+func sub_554240(playerIndex32 int32) int32 {
+	playerIndex := int(playerIndex32)
+	return int32(PlayerLatency_554240(ntype.PlayerInd(playerIndex)))
+}
 
 //export nox_xxx_net_getIP_554200
 func nox_xxx_net_getIP_554200(index int32) uint32 { return connectionIPWord554200(uint32(index)) }
 
 //export nox_xxx_netOnPacketRecvCli_48EA70
-func nox_xxx_netOnPacketRecvCli_48EA70(ind_cgo int32, buf *byte, sz_cgo int32) int32 {
-	ind := int(ind_cgo)
-	sz := int(sz_cgo)
-	return int32(Nox_xxx_netOnPacketRecvCli_48EA70(ntype.PlayerInd(ind), buf, sz))
+func nox_xxx_netOnPacketRecvCli_48EA70(playerIndex32 int32, packet *byte, size32 int32) int32 {
+	playerIndex := int(playerIndex32)
+	size := int(size32)
+	return int32(Nox_xxx_netOnPacketRecvCli_48EA70(ntype.PlayerInd(playerIndex), packet, size))
 }
 
 //export sub_43C6E0
-func sub_43C6E0() int32 { return int32(Sub_43C6E0()) }
+func sub_43C6E0() int32 { return int32(ClientConnectionResponsive_43C6E0()) }
 
 //export sub_43CF40
-func sub_43CF40() { Sub_43CF40() }
+func sub_43CF40() { FinishClientTimestampResync_43CF40() }
 
 //export sub_43CF70
-func sub_43CF70() { Sub_43CF70() }
+func sub_43CF70() { RequestClientTimestampResync_43CF70() }
 
 //export nox_xxx_netInformTextMsg_4DA0F0
 func nox_xxx_netInformTextMsg_4DA0F0(index, code C.int, value *C.int) C.int {

@@ -15,7 +15,7 @@ import (
 
 var modifierColorsOnce sync.Once
 
-func sub_4A5E90_A() {
+func initCharacterClothingColors_4A5E90() {
 	modifierColorsOnce.Do(sub_4A62B0)
 	for it := noxServer.Modif.ArmorDefinitions_611C6C; it != nil; it = it.Next {
 		switch it.Name() {

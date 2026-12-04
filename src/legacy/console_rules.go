@@ -89,7 +89,7 @@ func ConsoleShowMem(_, _ int, _ func(int) *uint16) bool {
 
 func ConsoleShowRank(_, _ int, _ func(int) *uint16) bool {
 	if noxflags.HasGame(noxflags.GameOnline) {
-		Sub_4703F0()
+		CycleRankView_4703F0()
 	}
 	return true
 }

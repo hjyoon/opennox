@@ -17,10 +17,10 @@ func sub_4E82C0(teamID, status, flagIndex uint8, carrierNetCode uint16) int32 {
 
 //export sub_4E8310
 func sub_4E8310() *C.nox_game_ball_status_t {
-	return (*C.nox_game_ball_status_t)(Sub_4E8310())
+	return (*C.nox_game_ball_status_t)(GameBallStatusPointer_4E8310())
 }
 
 //export sub_4E8320
 func sub_4E8320(teamID uint8) *C.nox_team_flag_status_t {
-	return (*C.nox_team_flag_status_t)(Sub_4E8320(teamID))
+	return (*C.nox_team_flag_status_t)(TeamFlagStatusPointer_4E8320(teamID))
 }

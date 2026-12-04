@@ -121,7 +121,7 @@ func showCharacterColor() int32 {
 }
 
 func initColorSelection() int32 {
-	Sub_4A5E90_A()
+	InitCharacterClothingColors_4A5E90()
 	for i := range colorSelectSwatches {
 		win := colorSelectRoot.ChildByID(uint(720 + i))
 		colorSelectSwatches[i] = win

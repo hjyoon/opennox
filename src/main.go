@@ -503,7 +503,7 @@ func videoUpdateGameMode(mode image.Point) {
 	changeWindowedOrFullscreen()
 }
 
-func sub_4AA9C0() int {
+func startOptionsMenuSlideOut_4AA9C0() int {
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	if !env.IsE2E() {
 		videoUpdateGameMode(guiOptionsRes)

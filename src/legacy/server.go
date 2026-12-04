@@ -103,7 +103,7 @@ func nox_mapToGameFlags_4CFF50(v_cgo int32) int32 {
 
 //export sub_40A1A0
 func sub_40A1A0() int32 {
-	return int32(Sub_40A1A0())
+	return int32(MatchTimerExpired_40A1A0())
 }
 
 //export gameFPS

@@ -32,7 +32,7 @@ func nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode(w_cgo, h_cgo, d_cgo *
 }
 
 //export sub_4AA9C0
-func sub_4AA9C0() int32 { return int32(Sub_4AA9C0()) }
+func sub_4AA9C0() int32 { return int32(StartOptionsMenuSlideOut_4AA9C0()) }
 
 //export sub_4D0C80
 func sub_4D0C80(line *C.char) int32 {

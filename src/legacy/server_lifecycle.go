@@ -74,7 +74,7 @@ func ExpireQuestPlayerState_4D7A80() { questPlayerStateExpire4D7A80() }
 func ClearQuestPlayerState_4D7B40()  { questPlayerStateClear4D7B40() }
 func Nox_xxx_netReportAllLatency_4D3050() {
 	GetServer().S().NetReportAllLatency4D3050(func(ind ntype.PlayerInd) int32 {
-		return int32(Sub_554240(ind))
+		return int32(PlayerLatency_554240(ind))
 	})
 }
 

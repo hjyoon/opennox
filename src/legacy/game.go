@@ -257,14 +257,14 @@ func sub_4537F0() {
 }
 
 //export sub_41CC00
-func sub_41CC00(cstr *C.char) {
-	Sub_41CC00(GoString(cstr))
+func sub_41CC00(savePath *C.char) {
+	SendServerPlayerSave_41CC00(GoString(savePath))
 }
 
 //export nox_xxx_playerSendMOTD_4DD140
-func nox_xxx_playerSendMOTD_4DD140(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	Nox_xxx_playerSendMOTD_4DD140(ntype.PlayerInd(a1))
+func nox_xxx_playerSendMOTD_4DD140(playerIndex32 int32) {
+	playerIndex := int(playerIndex32)
+	Nox_xxx_playerSendMOTD_4DD140(ntype.PlayerInd(playerIndex))
 }
 
 //export nox_xxx_unitCanInteractWith_5370E0
@@ -303,9 +303,9 @@ func nox_client_getChatMap_49FF40(pt *C.short) *C.char {
 }
 
 //export nox_xxx_mapSwitchLevel_4D12E0
-func nox_xxx_mapSwitchLevel_4D12E0(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	Nox_xxx_mapSwitchLevel_4D12E0(a1 != 0)
+func nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState32 int32) {
+	preservePlayerState := int(preservePlayerState32)
+	Nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState != 0)
 }
 
 func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {

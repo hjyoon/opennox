@@ -165,7 +165,7 @@ func nox_xxx_updateExpire_53DB00_go(source *nox_object_t) {
 
 //export nox_xxx___mkgmtime_538280
 func nox_xxx___mkgmtime_538280(a1 *nox_object_t) {
-	Nox_xxx___mkgmtime_538280(asObjectS(a1))
+	DetonateGlyphOnUpdate_538280(asObjectS(a1))
 }
 
 func Nox_call_objectType_parseUpdate_go(a1 unsafe.Pointer, a2 string, a3 unsafe.Pointer) int {

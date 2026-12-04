@@ -95,7 +95,7 @@ func Get_nox_xxx_updateLifetime_53B8F0() unsafe.Pointer {
 	return objectUpdateIDs.Lifetime
 }
 
-func Get_nox_xxx___mkgmtime_538280() unsafe.Pointer {
+func GlyphDetonateUpdatePointer_538280() unsafe.Pointer {
 	return objectUpdateIDs.GlyphDetonate
 }
 
@@ -267,7 +267,7 @@ func init() {
 
 	// Chain reactions assign this callback directly to nearby glyphs.
 	server.BindObjectUpdateAddressGo(objectUpdateIDs.GlyphDetonate, func(obj *server.Object) {
-		Nox_xxx___mkgmtime_538280(obj)
+		DetonateGlyphOnUpdate_538280(obj)
 	})
 
 	server.RegisterObjectUpdateParse("PushUpdate", objectUpdateParser(parseUpdatePush))

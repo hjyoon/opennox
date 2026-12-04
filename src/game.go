@@ -598,7 +598,7 @@ func initGameSession435CC0() error {
 	v1 := nox_video_getCutSize()
 	c.nox_draw_setCutSize(v1, 0)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		sub_41CC00(clientCurSave().Path())
+		sendServerPlayerSave_41CC00(clientCurSave().Path())
 	} else if c.srv.nox_xxx_isQuest_4D6F50() || sub_4D6F70() {
 		if c.srv.nox_xxx_isQuest_4D6F50() || sub_4D6F70() {
 			legacy.Sub_460380()
@@ -606,7 +606,7 @@ func initGameSession435CC0() error {
 			legacy.Nox_xxx_cliPrepareGameplay2_4721D0()
 		}
 		if !noxflags.HasGame(noxflags.GameHost) {
-			sub_41CC00(clientCurSave().Path())
+			sendServerPlayerSave_41CC00(clientCurSave().Path())
 		}
 	}
 	if !isServer {
@@ -621,10 +621,10 @@ func initGameSession435CC0() error {
 	return nil
 }
 
-func sub_41CC00(a1 string) {
-	sz := 4 + serverPlayerSaveBufferSize_41CC50(a1)
-	data, _ := alloc.Make([]byte{}, sz)
-	legacy.CopyServerPlayerSaveWire_41CAC0(a1, data)
+func sendServerPlayerSave_41CC00(savePath string) {
+	wireSize := 4 + serverPlayerSaveBufferSize_41CC50(savePath)
+	data, _ := alloc.Make([]byte{}, wireSize)
+	legacy.CopyServerPlayerSaveWire_41CAC0(savePath, data)
 	const act = server.NetXferSaveServer
 	noxServer.NetXferSendHost(netxfer.Data{
 		Action: act,

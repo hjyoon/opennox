@@ -46,12 +46,12 @@ func nox_xxx_netHandleCliPacket_43C860(_ netlib.StreamID, data []byte) int {
 		}
 	}
 	lastCliHandlePackets = platformTicks()
-	if dword_5d4594_815704 {
+	if clientWaitingForPackets_69B7EC {
 		legacy.Sub_4AB4A0(0)
-		dword_5d4594_815704 = false
+		clientWaitingForPackets_69B7EC = false
 	}
-	if dword_5d4594_815708 {
-		sub_43CF40()
+	if clientTimestampResyncPending_69B7F0 {
+		finishClientTimestampResync_43CF40()
 	}
 	return 1
 }

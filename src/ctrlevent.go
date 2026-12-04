@@ -611,7 +611,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 
 func clientToggleRank() {
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
-	sub_4703F0()
+	cycleRankView_4703F0()
 }
 
 func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_C() {

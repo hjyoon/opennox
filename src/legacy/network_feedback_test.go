@@ -90,10 +90,10 @@ func TestLatencyReportNativeRotatesAndSamplesAgain(t *testing.T) {
 	first, second := srv.Players.NewRaw(0x12345), srv.Players.NewRaw(0x23456)
 	host := srv.Players.ListSlots()[server.HostPlayerIndex]
 	*host = server.Player{PlayerInd: byte(server.HostPlayerIndex), NetCodeVal: 0x34567, Active: 1}
-	previous := Sub_554240
-	t.Cleanup(func() { Sub_554240 = previous })
+	previous := PlayerLatency_554240
+	t.Cleanup(func() { PlayerLatency_554240 = previous })
 	var calls []ntype.PlayerInd
-	Sub_554240 = func(index ntype.PlayerInd) int {
+	PlayerLatency_554240 = func(index ntype.PlayerInd) int {
 		calls = append(calls, index)
 		if index == second.PlayerIndex() {
 			if len(calls) == 2 {

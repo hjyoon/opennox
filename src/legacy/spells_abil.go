@@ -14,7 +14,9 @@ func nox_xxx_playerCancelAbils_4FC180(cu *nox_object_t) {
 }
 
 //export sub_4FC300
-func sub_4FC300(cu *nox_object_t, a2_cgo int32) { Sub_4FC300(asObjectS(cu), a2_cgo) }
+func sub_4FC300(unit *nox_object_t, ability int32) {
+	DisableActiveAbility_4FC300(asObjectS(unit), ability)
+}
 
 //export sub_4FC070
 func sub_4FC070(a1 *nox_object_t, a2_cgo, dt_cgo int32) {
@@ -60,7 +62,10 @@ func nox_xxx_abilityCooldown_4252D0(ca_cgo int32) int32 {
 }
 
 //export sub_4252F0
-func sub_4252F0(ca_cgo int32) *wchar2_t { ca := int(ca_cgo); return internWStr(Sub_4252F0(ca)) }
+func sub_4252F0(ability32 int32) *wchar2_t {
+	ability := int(ability32)
+	return internWStr(AbilityDescription_4252F0(ability))
+}
 
 //export nox_xxx_spellGetAbilityIcon_425310
 func nox_xxx_spellGetAbilityIcon_425310(abil_cgo, icon_cgo int32) *nox_video_bag_image_t {
@@ -73,15 +78,18 @@ func nox_xxx_spellGetAbilityIcon_425310(abil_cgo, icon_cgo int32) *nox_video_bag
 func nox_xxx_bookFirstKnownAbil_425330() int32 { return int32(Nox_xxx_bookFirstKnownAbil_425330()) }
 
 //export nox_xxx_bookNextKnownAbil_425350
-func nox_xxx_bookNextKnownAbil_425350(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(Nox_xxx_bookNextKnownAbil_425350(a1))
+func nox_xxx_bookNextKnownAbil_425350(previousAbility32 int32) int32 {
+	previousAbility := int(previousAbility32)
+	return int32(Nox_xxx_bookNextKnownAbil_425350(previousAbility))
 }
 
 //export sub_425450
-func sub_425450(a1_cgo int32) int32 { a1 := int(a1_cgo); return int32(Sub_425450(a1)) }
+func sub_425450(ability32 int32) int32 {
+	ability := int(ability32)
+	return int32(AbilityFlags_425450(ability))
+}
 
 //export nox_xxx_netAbilRepotState_4D8100
-func nox_xxx_netAbilRepotState_4D8100(a1 *nox_object_t, a2, a3 C.char) {
-	Nox_xxx_netAbilRepotState_4D8100(asObjectS(a1), server.Ability(a2), byte(a3))
+func nox_xxx_netAbilRepotState_4D8100(unit *nox_object_t, ability, state C.char) {
+	Nox_xxx_netAbilRepotState_4D8100(asObjectS(unit), server.Ability(ability), byte(state))
 }

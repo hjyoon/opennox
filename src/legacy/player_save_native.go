@@ -1441,7 +1441,7 @@ func playerEnchantmentReadRuntime41B9C0(cf *cryptfile.CryptFile, unit *server.Ob
 			}
 		},
 		stopBerserker: func() {
-			Sub_4FC670(1)
+			SetCoopAbilityState_4FC670(1)
 		},
 		executeAbility: func(unit *server.Object, ability server.Ability) {
 			Nox_xxx_playerExecuteAbil_4FBB70(unit, int(ability))

@@ -70,12 +70,12 @@ func nox_game_exit_xxx2() {
 
 //export sub_470510
 func sub_470510() {
-	Sub_470510()
+	ShowRoundEndRankView_470510()
 }
 
 //export sub_4703F0
 func sub_4703F0() {
-	Sub_4703F0()
+	CycleRankView_4703F0()
 }
 
 //export nox_xxx_cliDrawConnectedLoop_43B360

@@ -50,8 +50,8 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		} else {
 			RequestPlayerSave_41CE00()
 		}
-		if Sub_43C6E0() == 0 {
-			Sub_43CF70()
+		if ClientConnectionResponsive_43C6E0() == 0 {
+			RequestClientTimestampResync_43CF70()
 		}
 	case 9004:
 		menu := escapeMenuWindow_69DF34

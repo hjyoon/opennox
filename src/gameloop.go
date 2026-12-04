@@ -839,8 +839,8 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 		OnJoin:     noxnetJoinCheck,
 		CheckPass:  noxnetCheckPassword,
 	}
-	dword_5d4594_815704 = false
-	dword_5d4594_815708 = false
+	clientWaitingForPackets_69B7EC = false
+	clientTimestampResyncPending_69B7F0 = false
 	s.SetUpdateFunc2(s.checkPingLimits)
 	conn, err := s.NetStr.NewClient(narg)
 	if err != nil {
@@ -1068,20 +1068,20 @@ func nox_xxx_cliSetupSession_437190() {
 	noxWorldClearSelectedServer()
 }
 
-func sub_470510() {
-	if legacy.Get_dword_5d4594_1090048() != nil {
-		if legacy.Get_dword_5d4594_1090120() == 2 {
-			legacy.Set_dword_587000_145664(1)
+func showRoundEndRankView_470510() {
+	if legacy.RankWindow_6DE794() != nil {
+		if legacy.RankViewMode_6DE7DC() == 2 {
+			legacy.SetRankWindowDirty_5AA900(1)
 		} else {
-			legacy.Set_dword_587000_145668(legacy.Get_dword_5d4594_1090120())
-			legacy.Set_dword_5d4594_1090120(0)
-			sub_4703F0()
+			legacy.SetPendingRankViewMode_5AA904(legacy.RankViewMode_6DE7DC())
+			legacy.SetRankViewMode_6DE7DC(0)
+			cycleRankView_4703F0()
 		}
 	}
 }
 
 func sub_470550() {
-	if legacy.Get_dword_5d4594_1090048() != nil && legacy.Get_dword_5d4594_1090120() != 0 {
+	if legacy.RankWindow_6DE794() != nil && legacy.RankViewMode_6DE7DC() != 0 {
 		setRankView(0)
 	}
 }
@@ -1099,31 +1099,31 @@ func nextRankView(current int, quest, westwood bool) int {
 	return next
 }
 
-func sub_4703F0() {
+func cycleRankView_4703F0() {
 	// The Go Westwood browser keeps the transport in Network mode.
 	westwood := connectionMode_59C56C != 0 || noxServer.Announce
-	setRankView(nextRankView(legacy.Get_dword_5d4594_1090120(), noxflags.HasGame(noxflags.GameModeQuest), westwood))
+	setRankView(nextRankView(legacy.RankViewMode_6DE7DC(), noxflags.HasGame(noxflags.GameModeQuest), westwood))
 }
 
 func setRankView(mode int) {
-	legacy.Set_dword_5d4594_1090120(mode)
+	legacy.SetRankViewMode_6DE7DC(mode)
 	switch mode {
 	case 0:
 		noxClient.GUI.Focus(nil)
-		legacy.Get_dword_5d4594_1090048().Hide()
+		legacy.RankWindow_6DE794().Hide()
 		legacy.Get_dword_5d4594_1090100().Hide()
 		legacy.Get_nox_rank_window(1090052).SetEnabled(false)
 		legacy.Get_nox_rank_window(1090056).SetEnabled(false)
 	case 1, 2:
-		legacy.Get_dword_5d4594_1090048().ShowModal()
+		legacy.RankWindow_6DE794().ShowModal()
 		sub := legacy.Get_dword_5d4594_1090100()
 		sub.ShowModal()
 		sub.Show()
 		legacy.Get_nox_rank_window(1090052).SetEnabled(true)
 		legacy.Get_nox_rank_window(1090056).SetEnabled(true)
-		legacy.Set_dword_587000_145664(1)
+		legacy.SetRankWindowDirty_5AA900(1)
 	case 3, 4, 5:
-		legacy.Set_dword_587000_145664(1)
+		legacy.SetRankWindowDirty_5AA900(1)
 	}
 }
 

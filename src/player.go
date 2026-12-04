@@ -34,8 +34,8 @@ func nox_xxx_playerGetPossess_4DDF30(cplayer *server.Object) *server.Object {
 	return cplayer.ControllingPlayer().ObserveTarget()
 }
 
-func nox_xxx_playerGoObserver_4E6860(pl *server.Player, a2 int, a3 int) int {
-	return noxServer.playerGoObserver_4E6860(pl, a2, a3)
+func nox_xxx_playerGoObserver_4E6860(player *server.Player, notify int, keepPlayer int) int {
+	return noxServer.playerGoObserver_4E6860(player, notify, keepPlayer)
 }
 
 func nox_xxx_playerLeaveObserver_0_4E6AA0(pl *server.Player) {

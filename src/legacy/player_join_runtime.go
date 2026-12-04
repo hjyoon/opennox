@@ -99,12 +99,12 @@ func initializeIncomingPlayer4DDF60(player *server.Player, position types.Pointf
 
 func sendIncomingObjectiveStatus4DDF60(world *server.Server, index int32) {
 	if noxflags.HasGame(noxflags.GameModeFlagBall) {
-		status := (*[4]byte)(Sub_4E8310())
+		status := (*[4]byte)(GameBallStatusPointer_4E8310())
 		code, state := binary.NativeEndian.Uint16(status[2:]), status[0]
 		sendGameBallStatus(index, state, code)
 	} else if noxflags.HasGame(noxflags.GameModeCTF) {
 		for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-			status := (*[6]byte)(Sub_4E8320(uint8(team.ID())))
+			status := (*[6]byte)(TeamFlagStatusPointer_4E8320(uint8(team.ID())))
 			code, flagIndex, state, id := binary.NativeEndian.Uint16(status[4:]), status[1], status[2], status[0]
 			sendTeamFlagStatus(index, id, state, flagIndex, code)
 		}

@@ -87,7 +87,7 @@ func clientRankSetModeClosed() {
 		win.Show()
 	}
 	clientRankViewMode = 0
-	Sub_4703F0()
+	CycleRankView_4703F0()
 }
 
 func clientRankSetFlagCarrier(action, team byte, code int16) byte {

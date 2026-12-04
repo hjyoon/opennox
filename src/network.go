@@ -29,10 +29,10 @@ import (
 )
 
 var (
-	lastCliHandlePackets uint64
-	ticks815732          uint64
-	dword_5d4594_815704  bool
-	dword_5d4594_815708  bool
+	lastCliHandlePackets                uint64
+	clientNetworkWaitSince_69B808       uint64
+	clientWaitingForPackets_69B7EC      bool
+	clientTimestampResyncPending_69B7F0 bool
 
 	noxUseMapFrame = 0
 	noxServerHost  = "localhost"
@@ -354,9 +354,9 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	return nil
 }
 
-func sub_554240(pli ntype.PlayerInd) int {
-	if pli != server.HostPlayerIndex {
-		return noxServer.NetStr.GetTimingByInd1(pli)
+func playerLatency_554240(playerIndex ntype.PlayerInd) int {
+	if playerIndex != server.HostPlayerIndex {
+		return noxServer.NetStr.GetTimingByInd1(playerIndex)
 	}
 	return int(nox_ctrlevent_add_ticks_42E630())
 }
@@ -404,20 +404,20 @@ func nox_xxx_playerCantTalkMB_57A160(pl *server.Player) bool {
 	return server.PlayerCantTalkNative57A160(pl)
 }
 
-func sub_43C6E0() int {
-	return bool2int(!dword_5d4594_815704 && !dword_5d4594_815708)
+func clientConnectionResponsive_43C6E0() int {
+	return bool2int(!clientWaitingForPackets_69B7EC && !clientTimestampResyncPending_69B7F0)
 }
 
-func sub_43CF40() {
-	ticks815732 = platformTicks()
-	dword_5d4594_815708 = false
+func finishClientTimestampResync_43CF40() {
+	clientNetworkWaitSince_69B808 = platformTicks()
+	clientTimestampResyncPending_69B7F0 = false
 	legacy.Sub_4AB4D0(0)
 }
 
-func sub_43CF70() {
-	if !dword_5d4594_815708 {
+func requestClientTimestampResync_43CF70() {
+	if !clientTimestampResyncPending_69B7F0 {
 		legacy.Sub_4AB4D0(1)
-		dword_5d4594_815708 = true
+		clientTimestampResyncPending_69B7F0 = true
 		if pl := getCurPlayer(); pl != nil {
 			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 64)
 			var buf [1]byte

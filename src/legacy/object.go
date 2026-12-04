@@ -359,7 +359,7 @@ func sub_57AEE0(sp_cgo int32, u *nox_object_t) int32 {
 
 //export sub_4E71F0
 func sub_4E71F0(a1 *nox_object_t) {
-	Sub_4E71F0(asObjectS(a1))
+	ExpireSpellProjectile_4E71F0(asObjectS(a1))
 }
 
 //export nox_bomberDead_54A150

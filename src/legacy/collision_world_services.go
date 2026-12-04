@@ -157,7 +157,7 @@ var exitCollideCall4E9090 = func(exit, unit *server.Object, collision unsafe.Poi
 				return questMapFileCall4D0F60()
 			},
 			DisableAbility: func(obj *server.Object, ability server.Ability) {
-				Sub_4FC300(obj, int32(ability))
+				DisableActiveAbility_4FC300(obj, int32(ability))
 			},
 			CurrentQuestStage: func() uint32 {
 				return uint32(questStageNative4E3CC0())

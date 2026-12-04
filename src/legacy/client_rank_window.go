@@ -224,11 +224,11 @@ func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
 	return newClientRankWindow().C()
 }
 
-func Get_dword_5d4594_1090048() *gui.Window      { return clientRankRoot }
+func RankWindow_6DE794() *gui.Window             { return clientRankRoot }
 func Get_nox_rank_window(offset int) *gui.Window { return clientRankWindow(offset) }
-func Get_dword_5d4594_1090120() int              { return int(clientRankViewMode) }
+func RankViewMode_6DE7DC() int                   { return int(clientRankViewMode) }
 func Get_dword_5d4594_1090100() *gui.Window      { return clientRankWindow(clientRankPositionOffset) }
 
-func Set_dword_587000_145664(v int)  { clientRankDirty = uint32(v) }
-func Set_dword_587000_145668(v int)  { clientRankPendingMode = uint32(v) }
-func Set_dword_5d4594_1090120(v int) { clientRankViewMode = uint32(v) }
+func SetRankWindowDirty_5AA900(v int)     { clientRankDirty = uint32(v) }
+func SetPendingRankViewMode_5AA904(v int) { clientRankPendingMode = uint32(v) }
+func SetRankViewMode_6DE7DC(v int)        { clientRankViewMode = uint32(v) }

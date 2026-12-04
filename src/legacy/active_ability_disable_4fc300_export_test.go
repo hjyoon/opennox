@@ -16,13 +16,13 @@ func TestActiveAbilityDisableExport4FC300PreservesNativePointerAndSignedInt32(t 
 		gotAbility int32
 		calls      int
 	)
-	old := Sub_4FC300
-	Sub_4FC300 = func(unit *server.Object, ability int32) {
+	old := DisableActiveAbility_4FC300
+	DisableActiveAbility_4FC300 = func(unit *server.Object, ability int32) {
 		gotUnit = unit
 		gotAbility = ability
 		calls++
 	}
-	t.Cleanup(func() { Sub_4FC300 = old })
+	t.Cleanup(func() { DisableActiveAbility_4FC300 = old })
 
 	var pin runtime.Pinner
 	pin.Pin(unit)

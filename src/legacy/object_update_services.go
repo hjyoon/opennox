@@ -336,7 +336,7 @@ var spellProjectileUpdateRuntime53B940 = func() server.SpellProjectileUpdateRunt
 		SendPointFX: func(pos types.Pointf) {
 			world.SendPointFX_522FF0(netmsg.Op(150), pos)
 		},
-		Expire: Sub_4E71F0,
+		Expire: ExpireSpellProjectile_4E71F0,
 	}
 }
 

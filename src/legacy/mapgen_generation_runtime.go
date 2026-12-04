@@ -14,7 +14,7 @@ func mapgenThemeHalfGrid() int32 {
 func runMapgenStep(build func(*mapgenDecorByte) legacyInt32) legacyInt32 {
 	theme := (*mapgenDecorByte)(memmap.PtrOff(0x5D4594, mapgenThemeOffset))
 	mapArchive.roomHead = 0
-	Sub_57C490_2("theme")
+	SetRandomMapNameFromDebugValue_57C490("theme")
 	setMapgenWallMode(0)
 	setMapgenWaypointAutoLink(0)
 	defer mapgenFreeTheme((*legacyUint32)(unsafe.Pointer(theme)))

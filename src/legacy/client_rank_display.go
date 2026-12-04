@@ -20,7 +20,7 @@ func clientRankDraw(win *gui.Window, draw *gui.WindowData) int32 {
 			next = 6
 		}
 		clientRankViewMode = next - 1
-		Sub_4703F0()
+		CycleRankView_4703F0()
 		clientRankPendingMode = 6
 		if clientRankViewMode == 0 {
 			return 1

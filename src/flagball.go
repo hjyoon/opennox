@@ -24,7 +24,7 @@ func gameBallStatusRecord4E8310() *gameBallStatusRecord4E8290 {
 	return memmap.PtrT[gameBallStatusRecord4E8290](gameBallStatusBlob4E8290, gameBallStatusOffset4E8290)
 }
 
-func sub_4E8310() *gameBallStatusRecord4E8290 {
+func gameBallStatusPointer_4E8310() *gameBallStatusRecord4E8290 {
 	return gameBallStatusGetter4E8310(gameBallStatusRecord4E8310())
 }
 
@@ -45,6 +45,6 @@ func teamFlagStatusRecord4E8320(teamID uint8) *teamFlagStatusRecord4E82C0 {
 	return teamFlagStatusGetter4E8320(base, uint32(teamID))
 }
 
-func sub_4E8320(teamID uint8) *teamFlagStatusRecord4E82C0 {
+func teamFlagStatusPointer_4E8320(teamID uint8) *teamFlagStatusRecord4E82C0 {
 	return teamFlagStatusRecord4E8320(teamID)
 }

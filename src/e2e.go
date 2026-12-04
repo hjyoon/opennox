@@ -5489,11 +5489,11 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 }
 
 func e2eCleanupRankWindow() {
-	root := legacy.Get_dword_5d4594_1090048()
-	for i := 0; root != nil && legacy.Get_dword_5d4594_1090120() != 0 && i < 6; i++ {
-		sub_4703F0()
+	root := legacy.RankWindow_6DE794()
+	for i := 0; root != nil && legacy.RankViewMode_6DE7DC() != 0 && i < 6; i++ {
+		cycleRankView_4703F0()
 	}
-	if root != nil && legacy.Get_dword_5d4594_1090120() == 0 {
+	if root != nil && legacy.RankViewMode_6DE7DC() == 0 {
 		root.Hide()
 	}
 	e2e.rankRoot = nil
@@ -5517,7 +5517,7 @@ func e2eRankPlayerName(netCode uint32) (string, bool) {
 func (sc *e2eScenario) ArmRankWindow(name string) {
 	sc.add(0, name, func() {
 		e2eCleanupRankWindow()
-		root := legacy.Get_dword_5d4594_1090048()
+		root := legacy.RankWindow_6DE794()
 		fail := func(err error) {
 			e2eCleanupRankWindow()
 			e2eError(err)
@@ -5577,11 +5577,11 @@ func (sc *e2eScenario) AssertRankWindowAndCleanup(name string) {
 		return e2e.rankRoot != nil && noxServer.Frame() >= e2e.rankFrame+4
 	}, func() {
 		defer e2eCleanupRankWindow()
-		root := legacy.Get_dword_5d4594_1090048()
+		root := legacy.RankWindow_6DE794()
 		if root == nil || root != e2e.rankRoot || root.GetFlags().IsHidden() ||
-			legacy.Get_dword_5d4594_1090120() != 2 {
+			legacy.RankViewMode_6DE7DC() != 2 {
 			e2eError(fmt.Errorf("rank root changed after rendering: got=%p want=%p mode=%d flags=%v",
-				root, e2e.rankRoot, legacy.Get_dword_5d4594_1090120(), func() gui.StatusFlags {
+				root, e2e.rankRoot, legacy.RankViewMode_6DE7DC(), func() gui.StatusFlags {
 					if root == nil {
 						return 0
 					}
@@ -5664,9 +5664,9 @@ func (sc *e2eScenario) AssertRankWindowAndCleanup(name string) {
 			root, e2e.rankFrame, noxServer.Frame(), e2e.rankHostNetCode, playerName, rows, changed, rect)
 
 		e2eCleanupRankWindow()
-		if legacy.Get_dword_5d4594_1090120() != 0 || !root.GetFlags().IsHidden() {
+		if legacy.RankViewMode_6DE7DC() != 0 || !root.GetFlags().IsHidden() {
 			e2eError(fmt.Errorf("rank window did not close cleanly: mode=%d flags=%v",
-				legacy.Get_dword_5d4594_1090120(), root.GetFlags()))
+				legacy.RankViewMode_6DE7DC(), root.GetFlags()))
 		}
 	})
 }

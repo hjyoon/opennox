@@ -105,10 +105,10 @@ func Sub_554290() uint32 {
 	var minimum uint32 = math.MaxUint32
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
-		if player.PlayerInd == byte(server.HostPlayerIndex) || int32(Sub_554240(ntype.PlayerInd(player.PlayerInd))) <= 0 {
+		if player.PlayerInd == byte(server.HostPlayerIndex) || int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd))) <= 0 {
 			continue
 		}
-		minimum = min(minimum, uint32(int32(Sub_554240(ntype.PlayerInd(player.PlayerInd)))))
+		minimum = min(minimum, uint32(int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd)))))
 		recordCount++
 	}
 	if recordCount == 0 {
@@ -121,10 +121,10 @@ func Sub_554300() uint32 {
 	var total, count int32
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
-		if player.PlayerInd == byte(server.HostPlayerIndex) || int32(Sub_554240(ntype.PlayerInd(player.PlayerInd))) <= 0 {
+		if player.PlayerInd == byte(server.HostPlayerIndex) || int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd))) <= 0 {
 			continue
 		}
-		total += int32(Sub_554240(ntype.PlayerInd(player.PlayerInd)))
+		total += int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd)))
 		count++
 	}
 	if count == 0 {

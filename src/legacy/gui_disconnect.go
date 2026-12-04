@@ -97,7 +97,7 @@ func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
 	}
 	switch int32(sender.ID()) {
 	case 576:
-		Sub_43CF40()
+		FinishClientTimestampResync_43CF40()
 	case 577:
 		FinishShutdown_446380()
 		if internetGameFlag_85B7B0 != 0 && WOLState_41E2F0() == 9 {

@@ -62,7 +62,7 @@ func clientQuestPacket(data []byte) int {
 			Sub_460380()
 			Nox_xxx_cliPrepareGameplay1_460E60()
 			path := alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10984)))
-			Sub_41CC00(path)
+			SendServerPlayerSave_41CC00(path)
 			loadClientSaveHeader(path)
 		}
 		setClientTubeVisibility(1)

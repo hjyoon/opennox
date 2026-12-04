@@ -98,20 +98,20 @@ func sub_43CCA0() {
 		return
 	}
 
-	if dt := platformTicks() - lastCliHandlePackets; dt > 2000 && !dword_5d4594_815704 {
-		dword_5d4594_815704 = true
+	if dt := platformTicks() - lastCliHandlePackets; dt > 2000 && !clientWaitingForPackets_69B7EC {
+		clientWaitingForPackets_69B7EC = true
 		legacy.Sub_4AB4A0(1)
-		ticks815732 = platformTicks()
+		clientNetworkWaitSince_69B808 = platformTicks()
 	}
 	if lastCliHandlePackets == 0 {
 		return
 	}
 
-	if dt := platformTicks() - lastCliHandlePackets; dt <= 20000 || dword_5d4594_815708 {
+	if dt := platformTicks() - lastCliHandlePackets; dt <= 20000 || clientTimestampResyncPending_69B7F0 {
 		return
 	}
 
-	if dt := platformTicks() - ticks815732; dt > 20000 {
-		sub_43CF70()
+	if dt := platformTicks() - clientNetworkWaitSince_69B808; dt > 20000 {
+		requestClientTimestampResync_43CF70()
 	}
 }

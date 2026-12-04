@@ -132,8 +132,8 @@ func countBombers(u *server.Object) int {
 	return cnt
 }
 
-func nox_xxx___mkgmtime_538280(obj *server.Object) {
-	triggerTrap(obj, nil)
+func detonateGlyphOnUpdate_538280(glyph *server.Object) {
+	triggerTrap(glyph, nil)
 }
 
 func nox_xxx_dieGlyph_54DF30(obj *server.Object) {
@@ -230,7 +230,7 @@ func triggerTrap(trap, a2 *server.Object) {
 		if it != trap && !it.Flags().Has(object.FlagDestroyed) {
 			if int(it.TypeInd) == s.Types.GlyphID() {
 				if s.MapTraceRayAt(trap.Pos(), it.Pos(), nil, nil, 5) {
-					it.Update = legacy.Get_nox_xxx___mkgmtime_538280()
+					it.Update = legacy.GlyphDetonateUpdatePointer_538280()
 					s.Objs.AddToUpdatable(it)
 				}
 			}
@@ -262,7 +262,7 @@ func sub_4E6EA0(a1 *server.Object, r float32, ta *trapSearchArg) *server.Object 
 	})
 }
 
-func sub_4E71F0(obj *server.Object) {
+func expireSpellProjectile_4E71F0(obj *server.Object) {
 	s := noxServer
 	spellProjectileExpireObject4E71F0(obj, sub_4E6EA0, s.Nox_xxx_spellAccept4FD400, s.DelayedDelete)
 }

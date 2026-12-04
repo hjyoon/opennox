@@ -15,7 +15,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func sub_4FC670(value int32) int32 {
+func setCoopAbilityState_4FC670(value int32) int32 {
 	return noxServer.SetCoopAbilityState4FC670(value)
 }
 
@@ -31,8 +31,8 @@ func nox_xxx_playerCancelAbils_4FC180(cu *server.Object) {
 	noxServer.abilities.CancelAbilities(cu)
 }
 
-func sub_4FC300(cu *server.Object, a2 int32) {
-	noxServer.abilities.DisableAbility(cu, server.Ability(a2))
+func disableActiveAbility_4FC300(unit *server.Object, ability int32) {
+	noxServer.abilities.DisableAbility(unit, server.Ability(ability))
 }
 
 func nox_xxx_abilityGetName_0_425260(ca int) string {
@@ -43,8 +43,8 @@ func nox_xxx_abilityCooldown_4252D0(ca int) int {
 	return noxServer.abilities.getDelay(server.Ability(ca))
 }
 
-func sub_4252F0(ca int) string {
-	return noxServer.abilities.getDesc(server.Ability(ca))
+func abilityDescription_4252F0(ability int) string {
+	return noxServer.abilities.getDesc(server.Ability(ability))
 }
 
 func nox_xxx_spellGetAbilityIcon_425310(abil, icon int) noxrender.ImageHandle {
@@ -69,8 +69,8 @@ func nox_xxx_bookNextKnownAbil_425350(a1 int) int {
 	return 0
 }
 
-func sub_425450(a1 int) int {
-	return noxServer.abilities.defs[a1].field36
+func abilityFlags_425450(ability int) int {
+	return noxServer.abilities.defs[ability].flags
 }
 
 func nox_xxx_netAbilRepotState_4D8100(a1 *server.Object, a2 server.Ability, a3 byte) {
@@ -87,7 +87,7 @@ type AbilityDef struct {
 	field24  uint32           // 6, 24
 	delay    int              // 7, 28
 	duration int              // 8, 32
-	field36  int              // 9, 36
+	flags    int              // PE32 offset 0x24. GAME.EXE 0042543E tests the mask and 0042545A reads it.
 	sound40  sound.ID         // 10, 40
 	sound44  sound.ID         // 11, 44
 	sound48  sound.ID         // 12, 48
@@ -214,7 +214,7 @@ func (a *serverAbilities) thingsRead(f *binfile.MemFile) error {
 	}
 	def := &a.defs[abil]
 	*def = AbilityDef{}
-	def.field36 = int(f.ReadI8())
+	def.flags = int(f.ReadI8())
 	ref, err := readImageRefAbil(f)
 	if err != nil {
 		return fmt.Errorf("cannot read ability: %w", err)

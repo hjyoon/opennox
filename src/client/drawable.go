@@ -682,8 +682,8 @@ type Drawable struct {
 	SightEdgeVisible             uint32            // PE32 offset 0x084.
 	LightFlags                   uint32            // 34, 136, 0
 	LightIntensity               float32           // 35, 140, 1
-	LightRadius                  uint32            // PE32 +0x90. 00484CE0 stores the radius in world pixels.
-	LightIntensityFixed16        uint32            // PE32 +0x94. 00484D70 stores the intensity in 16.16 format.
+	LightRadius                  uint32            // PE32 +0x90. Signed world-pixel radius written by 00484CE0.
+	LightIntensityFixed16        uint32            // PE32 +0x94. Signed 16.16 intensity written by 00484D70.
 	LightColor                   noxrender.RGB     // 38-40, 152-160, 4-6
 	LightDir                     uint16            // 41, 164
 	LightPenumbra                uint16            // 41, 166

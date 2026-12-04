@@ -732,21 +732,24 @@ func (c *Client) applyDrawableLightOverrides_45A840(dr *client.Drawable) bool {
 
 func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	if !(c.applyDrawableLightOverrides_45A840(dr) || dr.Class().Has(object.ClassLight) &&
-		dr.Flags().Has(object.FlagEnabled) && dr.LightRadius > 0 && dr.Flags().Has(object.FlagActive)) {
+		dr.Flags().Has(object.FlagEnabled) && int32(dr.LightRadius) > 0 && dr.Flags().Has(object.FlagActive)) {
 		return
 	}
 	if !(legacy.PauseFXActive_57AF20() == 0 || dr == c.ClientPlayerUnit() || dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_draw()) {
 		return
 	}
-	intensity := int(dr.LightIntensityFixed16)
-	radius := int(dr.LightRadius)
-	if dr.Flags().Has(object.FlagFlicker) {
-		intensity += c.srv.Rand.Other.Int(0, int(dr.LightIntensityFixed16)>>18) << 16
-		radius = client.LightRadius(float32(intensity) / 0x10000)
+	// The map stores raw DWORDs. GAME.EXE 0046917B and 00469213 compare
+	// radius and 16.16 intensity as signed values.
+	intensityFixed := int32(dr.LightIntensityFixed16)
+	radius := int(int32(dr.LightRadius))
+	if dr.Flags().Has(object.FlagFlicker) && intensityFixed >= 0 {
+		intensityFixed += int32(c.srv.Rand.Other.Int(0, int(intensityFixed>>18))) << 16
+		radius = client.LightRadius(float32(intensityFixed) / 0x10000)
 	}
-	if intensity <= int(lightMinIntensity*0x10000) {
+	if intensityFixed <= int32(lightMinIntensity*0x10000) {
 		return
 	}
+	intensity := int(intensityFixed)
 	cappedIntensity := intensity
 	if max := int(memmap.Int32(0x587000, radialLightMaxIntensityOffset_5A9BF0)); cappedIntensity > max {
 		cappedIntensity = max

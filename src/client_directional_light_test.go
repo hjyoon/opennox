@@ -104,3 +104,52 @@ func TestFireplaceLightGridMatchesGAMEEXE(t *testing.T) {
 		})
 	}
 }
+
+func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
+	for offset, value := range map[uintptr]int32{
+		radialLightMaxIntensityOffset_5A9BF0:  0x1f0000,
+		radialLightDistanceScaleOffset_5A9BF4: 961,
+	} {
+		slot := memmap.PtrInt32(0x587000, offset)
+		previous := *slot
+		*slot = value
+		t.Cleanup(func() { *slot = previous })
+	}
+
+	ambient := noxrender.RGB{R: 43 << 16, G: 66 << 16, B: 103 << 16}
+	// GAME.EXE 00469140 skips a negative radius or fixed-point intensity in the map record.
+	for _, tc := range []struct {
+		name      string
+		radius    uint32
+		intensity uint32
+		subtract  uint32
+		centerRed int
+	}{
+		{"positive", 85, 0x001e0000, 0, 255},
+		{"subtract", 85, 0x001e0000, 1, 0},
+		{"negative radius", 0x80000000, 0x001e0000, 0, 43},
+		{"negative intensity", 85, 0xffe20000, 0, 43},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var cl Client
+			cl.tiles.resetLightGrid(ambient)
+			dr := &client.Drawable{
+				PosVec:                image.Pt(12*common.GridStep, 15*common.GridStep),
+				ObjClass:              object.ClassLight,
+				ObjFlags:              object.FlagActive | object.FlagEnabled,
+				LightRadius:           tc.radius,
+				LightIntensityFixed16: tc.intensity,
+				LightDirectionMode:    client.DrawableLightRadialMode,
+				SubtractLight:         tc.subtract,
+			}
+			dr.SetLightColor(255, 0, 0)
+			cl.addDrawableLight_469140(dr)
+
+			want := ambient
+			want.R = tc.centerRed << 16
+			if got := cl.tiles.lightGrid_853BC0[12][15]; got != want {
+				t.Fatalf("light center = %+v, want %+v", got, want)
+			}
+		})
+	}
+}

@@ -101,10 +101,10 @@ func nox_sprintAddrPort_43BC80(addr *C.nox_cgo_const_char, port C.ushort, dst *C
 }
 
 //export sub_43C650
-func sub_43C650() C.int { return C.int(sampleClientFrameTime()) }
+func sub_43C650() C.int { return C.int(recordServerTimestampInterval()) }
 
 //export sub_43CEB0
-func sub_43CEB0() { Sub_43CEB0() }
+func sub_43CEB0() { RecomputeServerTimestampInterval_43CEB0() }
 
 //export sub_43DA80
 func sub_43DA80() C.int { return C.int(pushScriptMusic_43DA80()) }

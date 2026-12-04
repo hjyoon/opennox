@@ -108,7 +108,7 @@ func noxScriptEndGame(campaignIndex int) {
 	endingCampaignIndex_5D304C = campaignIndex
 	campaignProgressFlags_83AB90 |= 1 << campaignIndex
 	nox_xxx_cliPlayMapIntro_44E0B0(1)
-	sub_413960()
+	clearCoopPause_413960()
 	setInGameHUDHidden_477530(false)
 	requestClientQuit_4460C0()
 }

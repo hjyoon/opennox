@@ -32,7 +32,7 @@ func init() {
 	legacy.ShowRoundEndRankView_470510 = showRoundEndRankView_470510
 	legacy.CycleRankView_4703F0 = cycleRankView_4703F0
 	legacy.Nox_xxx_cliDrawConnectedLoop_43B360 = nox_xxx_cliDrawConnectedLoop_43B360
-	legacy.Nox_client_guiXxxDestroy_4A24A0 = nox_client_guiXxxDestroy_4A24A0
+	legacy.Nox_client_guiXxxDestroy_4A24A0 = destroyMenuShell_4A24A0
 	legacy.RequestClientQuit_4460C0 = requestClientQuit_4460C0
 	legacy.CreateMenuSlideAnimation_43C5B0 = createMenuSlideAnimation_43C5B0
 	legacy.SetMenuShellActive_69B5B0 = setMenuShellActive_69B5B0

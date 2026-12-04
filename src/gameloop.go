@@ -644,7 +644,7 @@ func mainloopReset() error {
 		legacy.Nox_xxx_servResetPlayers_4D23C0()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		sub_435EB0()
+		teardownClientSession_435EB0()
 	}
 	if err := gameUpdateVideoMode(true); err != nil {
 		if debugMainloop {
@@ -657,7 +657,7 @@ func mainloopReset() error {
 		noxServer.nox_xxx_servEndSession_4D3200()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		nox_xxx_cliSetupSession_437190()
+		setupClientSession_437190()
 	}
 	clearInputSlotFrames_416190()
 	if noxflags.HasEngine(noxflags.EngineGameLoopMemdump) {
@@ -848,7 +848,7 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 	}
 	c.Conn = conn
 
-	if err := conn.Dial(host, port, clientGetClientPort(), opts); err != nil {
+	if err := conn.Dial(host, port, clientNetworkPort_40A420(), opts); err != nil {
 		return err
 	}
 
@@ -896,7 +896,7 @@ func CONNECT_RESULT_FAIL(err error) {
 		noxServer.nox_xxx_servEndSession_4D3200()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		nox_xxx_cliSetupSession_437190()
+		setupClientSession_437190()
 	}
 	clearInputSlotFrames_416190()
 	if noxflags.HasEngine(noxflags.EngineGameLoopMemdump) {
@@ -1036,7 +1036,7 @@ func nox_xxx_cliWaitForJoinData_43BFE0() bool {
 	return true
 }
 
-func nox_xxx_cliSetupSession_437190() {
+func setupClientSession_437190() {
 	c := noxClient
 	legacy.Sub_473960()
 	noxServer.Players.ResetAll()
@@ -1044,11 +1044,11 @@ func nox_xxx_cliSetupSession_437190() {
 	legacy.DestroyFlagBallHUD_456240()
 	legacy.Sub_48D800()
 	legacy.Sub_49A8C0()
-	sub_470550()
+	resetRankView_470550()
 	c.GUI.DestroyAll()
 	c.r.FadeDisable()
 	if !noxflags.HasGame(noxflags.GameHost) {
-		sub_43CC80()
+		closeClientConnection_43CC80()
 	}
 	gameSetPlayState(0)
 	if !noxflags.HasGame(noxflags.GameHost) {
@@ -1080,7 +1080,7 @@ func showRoundEndRankView_470510() {
 	}
 }
 
-func sub_470550() {
+func resetRankView_470550() {
 	if legacy.RankWindow_6DE794() != nil && legacy.RankViewMode_6DE7DC() != 0 {
 		setRankView(0)
 	}
@@ -1195,7 +1195,7 @@ func (c *Client) finishMapDownload() int {
 	return 1
 }
 
-func sub_435EB0() {
+func teardownClientSession_435EB0() {
 	c := noxClient
 	writeLegacyConfig_433290("nox.cfg")
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -1363,18 +1363,18 @@ func nox_xxx_cliDrawConnectedLoop_43B360() int {
 	}
 	dismissActiveDialog_44A400()
 	legacy.Nox_client_guiXxx_43A9D0()
-	nox_client_guiXxxDestroy_4A24A0()
+	destroyMenuShell_4A24A0()
 	return 1
 }
 
-func nox_client_guiXxxDestroy_4A24A0() int {
-	sub_4A1BD0()
+func destroyMenuShell_4A24A0() int {
+	destroyOptionsBackWindow_4A1BD0()
 	noxClient.GUI.DestroyAll()
 	menuShellActive_69B5B0 = 0
 	return 1
 }
 
-func sub_4A1BD0() {
+func destroyOptionsBackWindow_4A1BD0() {
 	optionsBackWindow_713830.Destroy()
 	optionsBackWindow_713830 = nil
 }
@@ -1400,7 +1400,7 @@ func requestClientQuit_4460C0() {
 	}
 }
 
-func sub_413960() {
+func clearCoopPause_413960() {
 	legacy.SetTimedPauseDeadline_611CF4(0)
 	setCoopPaused_413A00(0)
 }

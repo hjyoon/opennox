@@ -8,7 +8,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
@@ -67,13 +66,13 @@ func sub_43CCA0() {
 		}
 		c.waitForJoinedDraw()
 	}
-	start := s.Frame()
+	beforeReceiveFrame := s.Frame()
 	c.Conn.RecvLoop(false)
-	if start != s.Frame() && legacy.InternetGameFlag_85B7B0() == 1 && !noxflags.HasGame(noxflags.GameHost) {
-		if v1 := legacy.DefaultServerUpdateRate_40A710(1); sub_43C790() > v1 {
-			legacy.Sub_43CEB0()
-			v2 := memmap.Uint64(0x5D4594, 815740) + memmap.Uint64(0x587000, 91880)/uint64(sub_43C790())
-			if platformTicks() >= v2 {
+	if beforeReceiveFrame != s.Frame() && legacy.InternetGameFlag_85B7B0() == 1 && !noxflags.HasGame(noxflags.GameHost) {
+		if defaultUpdateInterval := legacy.DefaultServerUpdateRate_40A710(1); receivedServerUpdateInterval_43C790() > defaultUpdateInterval {
+			legacy.RecomputeServerTimestampInterval_43CEB0()
+			nextSimulatedTimestampTick := legacy.LastServerTimestampTick_69B810() + legacy.MeanServerTimestampInterval_59D6E8()/uint64(receivedServerUpdateInterval_43C790())
+			if platformTicks() >= nextSimulatedTimestampTick {
 				buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 					T: noxnet.Timestamp(s.Frame()) + 1,
 				})
@@ -100,7 +99,7 @@ func sub_43CCA0() {
 
 	if dt := platformTicks() - lastCliHandlePackets; dt > 2000 && !clientWaitingForPackets_69B7EC {
 		clientWaitingForPackets_69B7EC = true
-		legacy.Sub_4AB4A0(1)
+		legacy.ShowDisconnectIndicator_4AB4A0(1)
 		clientNetworkWaitSince_69B808 = platformTicks()
 	}
 	if lastCliHandlePackets == 0 {

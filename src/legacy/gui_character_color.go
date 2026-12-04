@@ -334,14 +334,14 @@ func saveColorSelection() bool {
 }
 
 func colorSelectionEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	a, b := ev.EventArgsC()
-	if result := colorSelectionHandleEvent(ev.EventCode(), a, b); result != 0 {
+	senderWord, packedMousePos := ev.EventArgsC()
+	if result := handleColorSelectionEvent_4A7330(ev.EventCode(), senderWord, packedMousePos); result != 0 {
 		return gui.RawEventResp(result)
 	}
 	return nil
 }
 
-func colorSelectionHandleEvent(event int, first, second uintptr) uintptr {
+func handleColorSelectionEvent_4A7330(event int, senderWord, packedMousePos uintptr) uintptr {
 	if event == 16389 {
 		Nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
 		return 1
@@ -349,7 +349,7 @@ func colorSelectionHandleEvent(event int, first, second uintptr) uintptr {
 	if event != 16391 {
 		return 0
 	}
-	child := (*gui.Window)(alloc.PointerFromNativeWord(first))
+	child := (*gui.Window)(alloc.PointerFromNativeWord(senderWord))
 	id := child.ID()
 	switch {
 	case id >= 720 && id <= 729:
@@ -361,7 +361,7 @@ func colorSelectionHandleEvent(event int, first, second uintptr) uintptr {
 			group = 1
 		}
 		fillColorSelectionPalette(group)
-		showColorSelectionPalette(int32(uint16(second)), int32(second>>16))
+		showColorSelectionPalette(int32(uint16(packedMousePos)), int32(packedMousePos>>16))
 	case id >= 731 && id <= 734:
 		w := colorSelectRoot.ChildByID(id - 20)
 		if w != nil {
@@ -428,12 +428,12 @@ func showColorSelectionPalette(x, y int32) int32 {
 	return 0
 }
 
-func colorSelectionPaletteEvent(win *gui.Window, event int, first, _ uintptr) uintptr {
+func handleColorPalettePress_4A7270(win *gui.Window, event int, packedMousePos, _ uintptr) uintptr {
 	if event != 5 {
 		return 0
 	}
 	pos, size := win.GlobalPos(), win.Size()
-	x, y := int32(uint16(first)), int32(first>>16)
+	x, y := int32(uint16(packedMousePos)), int32(packedMousePos>>16)
 	left, top := int32(pos.X), int32(pos.Y)
 	if x >= left && x <= left+int32(size.X) && y >= top && y <= top+int32(size.Y) {
 		return 0

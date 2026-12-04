@@ -347,7 +347,7 @@ func nox_xxx_serverHost_43B4D0() {
 		}
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.Nox_client_guiXxx_43A9D0()
-		nox_client_guiXxxDestroy_4A24A0()
+		destroyMenuShell_4A24A0()
 		noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(0)
 	} else {
 		// join
@@ -1099,7 +1099,7 @@ func nox_game_guiInit_473680() error {
 	if nox_xxx_wndLoadQuitMenu_445790() == 0 {
 		return errors.New("nox_xxx_wndLoadQuitMenu_445790 failed")
 	}
-	if legacy.Sub_4AB260() == 0 {
+	if legacy.CreateDisconnectWindows_4AB260() == 0 {
 		return errors.New("sub_4AB260 failed")
 	}
 	if legacy.Nox_xxx_guiChatIconLoad_445650() == 0 {
@@ -1112,8 +1112,8 @@ func nox_game_guiInit_473680() error {
 		return errors.New("sub_48C980 failed")
 	}
 	guiCon.Enable(true)
-	legacy.Sub_4AB4A0(0)
-	legacy.Sub_4AB4D0(0)
+	legacy.ShowDisconnectIndicator_4AB4A0(0)
+	legacy.ShowDisconnectDialog_4AB4D0(0)
 	if !nox_client_renderGUI_80828 || noxflags.HasEngine(noxflags.EngineNoRendering) {
 		legacy.Sub_4721A0(0)
 		legacy.Sub_460EA0(0)
@@ -1447,7 +1447,7 @@ func destroyGameplayWindows_473840() {
 	legacy.Sub_49B490()
 	legacy.Sub_478F80()
 	legacy.DestroyNPCDialogWindow_479D10()
-	legacy.Sub_4AB470()
+	legacy.DestroyDisconnectWindows_4AB470()
 	legacy.DestroyVoteIndicator_4C34A0()
 	legacy.Sub_445770()
 	legacy.DestroyFlagBallHUD_456240()

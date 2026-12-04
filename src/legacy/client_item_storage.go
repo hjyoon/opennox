@@ -7,17 +7,17 @@ import (
 )
 
 type clientItemState struct {
-	tradeLocal              unsafe.Pointer
-	tradeRemote             unsafe.Pointer
-	tradeSource             unsafe.Pointer
-	tradeDragged            unsafe.Pointer
-	secondarySelected       uintptr
-	secondaryPrevious       uint32
-	equippedItemCode        uint32
-	shopScroll              uint32
-	lobbyJoinPending_69B558 uint32
-	centerMessageIndex      uint32
-	frameSampleCount        uint32
+	tradeLocal                          unsafe.Pointer
+	tradeRemote                         unsafe.Pointer
+	tradeSource                         unsafe.Pointer
+	tradeDragged                        unsafe.Pointer
+	secondarySelected                   uintptr
+	secondaryPrevious                   uint32
+	equippedItemCode                    uint32
+	shopScroll                          uint32
+	lobbyJoinPending_69B558             uint32
+	centerMessageIndex                  uint32
+	timestampIntervalSampleCount_69B818 uint32 // GAME.EXE 0043C6D3 records the number of timing samples.
 }
 
 var clientItemStorageNative, _ = alloc.New(clientItemState{})

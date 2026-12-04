@@ -10,28 +10,36 @@ import (
 )
 
 var (
-	disconnectDialog, disconnectIndicator             *gui.Window
+	disconnectDialog_7141C8    *gui.Window // GAME.EXE 004AB2D2 stores the discon.wnd root.
+	disconnectIndicator_7141D0 *gui.Window // GAME.EXE 004AB29F stores the connection icon window.
+
 	disconnectKeysC, disconnectProcC, disconnectDrawC unsafe.Pointer
 )
 
-func Sub_4AB260() int {
+const (
+	disconnectIconOffset_7141CC = 1309752 // GAME.EXE 004AB26B stores the DisconnectIcon handle.
+	disconnectWaitButtonID      = 576     // discon.wnd Wait button, handled at 004AB407.
+	disconnectExitButtonID      = 577     // discon.wnd Exit button, handled at 004AB3B7.
+)
+
+func CreateDisconnectWindows_4AB260() int {
 	icon := unsafe.Pointer(Nox_xxx_gLoadImg("DisconnectIcon").C())
-	*memmap.PtrPtr(0x5D4594, 1309752) = icon
+	*memmap.PtrPtr(0x5D4594, disconnectIconOffset_7141CC) = icon
 	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
 	g := GetClient().Cli().GUI
 	indicator := g.NewWindowRaw(nil, gui.StatusEnabled|gui.StatusImage, int(width-50), int(height/2+3), 50, 50, nil)
 	indicator.AnchorToCanvas(gui.CanvasEnd, gui.CanvasCenter)
-	disconnectIndicator = indicator
-	windowFieldImage(indicator, *memmap.PtrPtr(0x5D4594, 1309752), 1)
+	disconnectIndicator_7141D0 = indicator
+	windowFieldImage(indicator, *memmap.PtrPtr(0x5D4594, disconnectIconOffset_7141CC), 1)
 	indicator.SetInputProc(nil)
 	if disconnectDrawC != nil {
 		indicator.SetDrawC(disconnectDrawC)
 	} else {
-		indicator.SetDraw(drawDisconnectIndicator)
+		indicator.SetDraw(drawDisconnectIndicator_4AB420)
 	}
 	indicator.SetTooltipFunc(nil)
 	win := Nox_new_window_from_file("discon.wnd", disconnectWindowProc)
-	disconnectDialog = win
+	disconnectDialog_7141C8 = win
 	if disconnectProcC != nil {
 		win.SetMessageProcC(disconnectProcC)
 		win.SetInputProcC(disconnectKeysC)
@@ -45,7 +53,7 @@ func Sub_4AB260() int {
 	return 1
 }
 
-func drawDisconnectIndicator(win *gui.Window, _ *gui.WindowData) int {
+func drawDisconnectIndicator_4AB420(win *gui.Window, _ *gui.WindowData) int {
 	p, draw := win.GlobalPos(), win.DrawData()
 	x := int(int32(int64(uint32(p.X)) + int64(draw.ImgPtVal.X)))
 	y := int(int32(int64(uint32(p.Y)) + int64(draw.ImgPtVal.Y)))
@@ -54,23 +62,23 @@ func drawDisconnectIndicator(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func disconnectKeyEvent(win *gui.Window, event, key int32) int32 {
+func handleDisconnectKey_4AB340(win *gui.Window, event, keyCode int32) int32 {
 	if event != 21 {
 		return 0
 	}
-	if key == 1 {
+	if keyCode == 1 {
 		return 1
 	}
-	if key == 57 {
-		p := GetClient().GetMousePos()
-		win.DispatchInputEvent(gui.AsWindowEvent(5, uintptr(uint32(p.X)|uint32(p.Y)<<16), 0))
+	if keyCode == 57 {
+		mousePos := GetClient().GetMousePos()
+		win.DispatchInputEvent(gui.AsWindowEvent(5, uintptr(uint32(mousePos.X)|uint32(mousePos.Y)<<16), 0))
 	}
 	return 0
 }
 
 func disconnectWindowKeys(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	a, _ := ev.EventArgsC()
-	if disconnectKeyEvent(win, int32(ev.EventCode()), int32(a)) != 0 {
+	keyWord, _ := ev.EventArgsC()
+	if handleDisconnectKey_4AB340(win, int32(ev.EventCode()), int32(keyWord)) != 0 {
 		return gui.RawEventResp(1)
 	}
 	return nil
@@ -79,16 +87,16 @@ func disconnectWindowKeys(win *gui.Window, ev gui.WindowEvent) gui.WindowEventRe
 func disconnectWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	var sender *gui.Window
 	if ev.EventCode() == 16391 {
-		word, _ := ev.EventArgsC()
-		sender = (*gui.Window)(alloc.PointerFromNativeWord(word))
+		senderWord, _ := ev.EventArgsC()
+		sender = (*gui.Window)(alloc.PointerFromNativeWord(senderWord))
 	}
-	if handleDisconnectWindow(int32(ev.EventCode()), sender) != 0 {
+	if handleDisconnectDialog_4AB390(int32(ev.EventCode()), sender) != 0 {
 		return gui.RawEventResp(1)
 	}
 	return nil
 }
 
-func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
+func handleDisconnectDialog_4AB390(event int32, sender *gui.Window) int32 {
 	if event == 23 {
 		return 1
 	}
@@ -96,9 +104,9 @@ func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
 		return 0
 	}
 	switch int32(sender.ID()) {
-	case 576:
+	case disconnectWaitButtonID:
 		FinishClientTimestampResync_43CF40()
-	case 577:
+	case disconnectExitButtonID:
 		FinishShutdown_446380()
 		if internetGameFlag_85B7B0 != 0 && WOLState_41E2F0() == 9 {
 			ClearWOLGameRecords_41F4B0()
@@ -118,17 +126,17 @@ func MarkWOLConnectionLost_44B000() {
 }
 
 func setDisconnectIndicatorVisible(show bool) int32 {
-	if disconnectIndicator == nil {
+	if disconnectIndicator_7141D0 == nil {
 		return -2
 	}
-	disconnectIndicator.SetHidden(!show)
+	disconnectIndicator_7141D0.SetHidden(!show)
 	return 0
 }
 
-func Sub_4AB4A0(show int) { setDisconnectIndicatorVisible(int32(show) != 0) }
+func ShowDisconnectIndicator_4AB4A0(show int) { setDisconnectIndicatorVisible(int32(show) != 0) }
 
 func setDisconnectDialogVisible(show bool) int32 {
-	win := disconnectDialog
+	win := disconnectDialog_7141C8
 	if show {
 		GetClient().Nox_video_stopAllFades44E040()
 		win.Show()
@@ -143,15 +151,15 @@ func setDisconnectDialogVisible(show bool) int32 {
 	return int32(win.SetEnabled(show))
 }
 
-func Sub_4AB4D0(show int) { setDisconnectDialogVisible(int32(show) != 0) }
+func ShowDisconnectDialog_4AB4D0(show int) { setDisconnectDialogVisible(int32(show) != 0) }
 
-func Sub_4AB470() {
+func DestroyDisconnectWindows_4AB470() {
 	g := GetClient().Cli().GUI
-	if g.OwnsWindow(disconnectDialog) {
-		disconnectDialog.Destroy()
+	if g.OwnsWindow(disconnectDialog_7141C8) {
+		disconnectDialog_7141C8.Destroy()
 	}
-	if g.OwnsWindow(disconnectIndicator) {
-		disconnectIndicator.Destroy()
+	if g.OwnsWindow(disconnectIndicator_7141D0) {
+		disconnectIndicator_7141D0.Destroy()
 	}
-	disconnectIndicator, disconnectDialog = nil, nil
+	disconnectIndicator_7141D0, disconnectDialog_7141C8 = nil, nil
 }

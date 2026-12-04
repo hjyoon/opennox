@@ -47,7 +47,7 @@ func nox_xxx_netHandleCliPacket_43C860(_ netlib.StreamID, data []byte) int {
 	}
 	lastCliHandlePackets = platformTicks()
 	if clientWaitingForPackets_69B7EC {
-		legacy.Sub_4AB4A0(0)
+		legacy.ShowDisconnectIndicator_4AB4A0(0)
 		clientWaitingForPackets_69B7EC = false
 	}
 	if clientTimestampResyncPending_69B7F0 {
@@ -101,11 +101,11 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		if p := getCurPlayer(); p != nil {
 			legacy.Nox_xxx_playerUnsetStatus_417530(p, 64)
 		}
-		legacy.Sub_43C650()
+		legacy.RecordServerTimestampInterval_43C650()
 		return 1 + n
 	case netmsg.MSG_SIMULATED_TIMESTAMP:
 		frame := uint32(*localFrame16)
-		if frame < (c.tsFullPRev + sub_43C790()) {
+		if frame < (c.tsFullPRev + receivedServerUpdateInterval_43C790()) {
 			c.srv.SetFrame(frame)
 		}
 		return 5
@@ -120,7 +120,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		if p := getCurPlayer(); p != nil && p.StatusFlags&0x40 != 0 {
 			return 1 + n
 		}
-		v9 := true
+		acceptTimestamp := true
 		prevFrame := c.srv.Frame()
 		fullFrame := uint32(fr16) + (c.srv.Frame() & 0xFFFF0000)
 		if upper := uint32(fr16) >> 14; upper != c.tsUpperPrev {
@@ -130,30 +130,30 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 					fullFrame += 0x10000
 				}
 			} else {
-				v9 = false
+				acceptTimestamp = false
 			}
 		}
 		if fullFrame < c.srv.Frame() {
-			v9 = false
+			acceptTimestamp = false
 		}
-		if !noxflags.HasGame(noxflags.GameHost) && v9 {
+		if !noxflags.HasGame(noxflags.GameHost) && acceptTimestamp {
 			c.srv.SetFrame(fullFrame)
 			c.tsFullPRev = fullFrame
 		}
 		*localFrame = fullFrame
-		if !noxflags.HasGame(noxflags.GameHost) && !v9 {
+		if !noxflags.HasGame(noxflags.GameHost) && !acceptTimestamp {
 			noxPerfmon.latePackets--
 			*memmap.PtrUint32(0x85B3FC, 120)++
 		} else {
 			if c.srv.Frame() > prevFrame+1 {
 				noxPerfmon.latePackets += int(c.srv.Frame() - prevFrame)
 			}
-			legacy.Sub_43C650()
+			legacy.RecordServerTimestampInterval_43C650()
 		}
 		return 1 + n
 	case netmsg.MSG_RATE_CHANGE:
 		if nox_client_isConnected() {
-			sub_43C7A0(uint32(data[1]))
+			setReceivedServerUpdateInterval_43C7A0(uint32(data[1]))
 		}
 		return 1 + 1
 	case netmsg.MSG_SERVER_QUIT:

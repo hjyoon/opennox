@@ -348,7 +348,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		noxServer.SetServerPort(v)
 	}
 	if v := *fClientPort; v > 0 {
-		nox_xxx_setClientNetPort_40A410(v)
+		setClientNetworkPort_40A410(v)
 	}
 	if *fNoSoft {
 		noxflags.SetEngine(noxflags.EngineNoSoftLights)
@@ -520,7 +520,7 @@ func cleanup() {
 	slog.Info("cleanup")
 	writeLegacyConfig_433290("nox.cfg")
 	freeScreenParticles_4314D0()
-	sub_413960()
+	clearCoopPause_413960()
 	legacy.ReleaseTextInputHelpers_431380()
 	noxServer.Modif.FreeModifierDefinitions_413060()
 	shutdownClientAudio_4311B0()

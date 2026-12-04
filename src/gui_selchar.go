@@ -100,7 +100,7 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 	resetScreenParticles_431510()
 	noxClient.GUI.Draw()
 	if !noxflags.HasGame(noxflags.GameOnline) {
-		nox_client_guiXxxDestroy_4A24A0()
+		destroyMenuShell_4A24A0()
 		return 1
 	}
 	if true {
@@ -161,7 +161,7 @@ func continueOnlineCharacterSelection_43B670() {
 		dismissActiveDialog_44A400()
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.Nox_client_guiXxx_43A9D0()
-		nox_client_guiXxxDestroy_4A24A0()
+		destroyMenuShell_4A24A0()
 		noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold))))
 	} else {
 		legacy.ShowWOLConnectingDialog_43B630()

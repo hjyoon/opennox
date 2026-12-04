@@ -2,36 +2,54 @@ package legacy
 
 import "github.com/opennox/opennox/v1/common/memmap"
 
-func Sub_43C650() { sampleClientFrameTime() }
+const (
+	serverTimestampIntervalsOffset_69B608      = 815220 // GAME.EXE 0043C68F stores a 64-bit interval.
+	lastServerTimestampTickOffset_69B810       = 815740 // GAME.EXE 0043C6C6 stores the latest arrival tick.
+	serverTimestampIntervalCursorOffset_69B820 = 815756 // GAME.EXE 0043C6B5 stores the cursor modulo 60.
+	meanServerTimestampIntervalOffset_59D6E8   = 91880  // GAME.EXE 0043CF18 stores the average interval.
+	serverTimestampIntervalCapacity            = 60
+)
 
-func sampleClientFrameTime() int32 {
-	// The platform C ABI returns a DWORD even when its Go clock is wider.
-	now := uint64(uint32(PlatformTicks()))
-	previous := memmap.Uint64(0x5D4594, 815740)
-	index := memmap.Uint32(0x5D4594, 815756)
-	delta := now
-	if previous != 0 {
-		delta -= previous
-	}
-	*memmap.PtrUint64(0x5D4594, 815220+uintptr(index)*8) = delta
-	*memmap.PtrUint64(0x5D4594, 815756) = (memmap.Uint64(0x5D4594, 815756) + 1) % 60
-	*memmap.PtrUint64(0x5D4594, 815740) = now
-	clientItemStorageNative.frameSampleCount++
-	return int32(clientItemStorageNative.frameSampleCount)
+func LastServerTimestampTick_69B810() uint64 {
+	return memmap.Uint64(0x5D4594, lastServerTimestampTickOffset_69B810)
 }
 
-func Sub_43CEB0() {
-	n := int32(clientItemStorageNative.frameSampleCount)
-	if n >= 60 {
-		n = 60
+func MeanServerTimestampInterval_59D6E8() uint64 {
+	return memmap.Uint64(0x587000, meanServerTimestampIntervalOffset_59D6E8)
+}
+
+func RecordServerTimestampInterval_43C650() { recordServerTimestampInterval() }
+
+func recordServerTimestampInterval() int32 {
+	// The platform C ABI returns a DWORD even when its Go clock is wider.
+	now := uint64(uint32(PlatformTicks()))
+	lastTick := LastServerTimestampTick_69B810()
+	cursor := memmap.Uint32(0x5D4594, serverTimestampIntervalCursorOffset_69B820)
+	interval := now
+	if lastTick != 0 {
+		interval -= lastTick
 	}
-	if n <= 10 {
-		*memmap.PtrUint64(0x587000, 91880) = 33
+	*memmap.PtrUint64(0x5D4594, serverTimestampIntervalsOffset_69B608+uintptr(cursor)*8) = interval
+	cursorWord := memmap.PtrUint64(0x5D4594, serverTimestampIntervalCursorOffset_69B820)
+	*cursorWord = (*cursorWord + 1) % serverTimestampIntervalCapacity
+	*memmap.PtrUint64(0x5D4594, lastServerTimestampTickOffset_69B810) = now
+	clientItemStorageNative.timestampIntervalSampleCount_69B818++
+	return int32(clientItemStorageNative.timestampIntervalSampleCount_69B818)
+}
+
+func RecomputeServerTimestampInterval_43CEB0() {
+	sampleCount := int32(clientItemStorageNative.timestampIntervalSampleCount_69B818)
+	if sampleCount >= serverTimestampIntervalCapacity {
+		sampleCount = serverTimestampIntervalCapacity
+	}
+	average := memmap.PtrUint64(0x587000, meanServerTimestampIntervalOffset_59D6E8)
+	if sampleCount <= 10 {
+		*average = 33
 		return
 	}
 	var sum uint64
-	for i := int32(0); i < n; i++ {
-		sum += memmap.Uint64(0x5D4594, 815220+uintptr(i)*8)
+	for sample := int32(0); sample < sampleCount; sample++ {
+		sum += memmap.Uint64(0x5D4594, serverTimestampIntervalsOffset_69B608+uintptr(sample)*8)
 	}
-	*memmap.PtrUint64(0x587000, 91880) = sum / uint64(n)
+	*average = sum / uint64(sampleCount)
 }

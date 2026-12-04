@@ -23,10 +23,10 @@ func init() {
 	gui.RegisterAnimationProcC(classSelectionIDs.color, showCharacterColor)
 	gui.RegisterAnimationProcC(colorSelectionIDs.startOut, colorSelectionStartOut)
 	gui.RegisterAnimationProcC(colorSelectionIDs.doneOut, colorSelectionDoneOut)
-	gui.RegisterWindowProcC(colorSelectionIDs.event, func(_ *gui.Window, ev int, first, second uintptr) uintptr {
-		return colorSelectionHandleEvent(ev, first, second)
+	gui.RegisterWindowProcC(colorSelectionIDs.event, func(_ *gui.Window, event int, senderWord, packedMousePos uintptr) uintptr {
+		return handleColorSelectionEvent_4A7330(event, senderWord, packedMousePos)
 	})
-	gui.RegisterWindowProcC(colorSelectionIDs.paletteEvent, colorSelectionPaletteEvent)
+	gui.RegisterWindowProcC(colorSelectionIDs.paletteEvent, handleColorPalettePress_4A7270)
 	gui.RegisterWindowDrawC(colorSelectionIDs.swatchDraw, drawColorSelectionSwatch)
 	gui.RegisterWindowDrawC(colorSelectionIDs.modelDraw, drawColorSelectionModel)
 }

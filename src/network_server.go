@@ -143,8 +143,8 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		nox_xxx_playerDisconnFinish_4DE530(pl.PlayerIndex(), 2)
 		return 1, true
 	case netmsg.MSG_REQUEST_TIMER_STATUS:
-		v41 := legacy.MatchTimerState_40A220()
-		Nox_xxx_netTimerStatus_4D8F50(pli, v41)
+		timerState := legacy.MatchTimerState_40A220()
+		sendMatchTimerStatus_4D8F50(pli, timerState)
 		return 1, true
 	case netmsg.MSG_NEW_ALIAS:
 		if len(data) < server.NetworkNewAliasPacketSize51BAD0 {

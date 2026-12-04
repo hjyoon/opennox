@@ -38,6 +38,11 @@ var (
 	noxServerHost  = "localhost"
 )
 
+const (
+	clientNetworkPortOffset_5D535C            = 3528  // GAME.EXE 0040A414 stores the local UDP port.
+	receivedServerUpdateIntervalOffset_59D6E4 = 91876 // GAME.EXE 0049046D sets the interval from MSG_RATE_CHANGE.
+)
+
 func networkLogPrint(str string) {
 	if !noxflags.HasGame(noxflags.GameFlag3) {
 		return
@@ -59,12 +64,12 @@ func clientGetServerHost() string {
 	return noxServerHost
 }
 
-func clientGetClientPort() int {
-	return int(memmap.Uint32(0x5D4594, 3528))
+func clientNetworkPort_40A420() int {
+	return int(memmap.Uint32(0x5D4594, clientNetworkPortOffset_5D535C))
 }
 
-func nox_xxx_setClientNetPort_40A410(a1 int) {
-	*memmap.PtrUint32(0x5D4594, 3528) = uint32(a1)
+func setClientNetworkPort_40A410(port int) {
+	*memmap.PtrUint32(0x5D4594, clientNetworkPortOffset_5D535C) = uint32(port)
 }
 
 func noxGetUseMapFrame() int {
@@ -361,7 +366,7 @@ func playerLatency_554240(playerIndex ntype.PlayerInd) int {
 	return int(inputLatencyCompensation_42E630())
 }
 
-func sub_43CC80() {
+func closeClientConnection_43CC80() {
 	noxClient.Conn.SendClientClose()
 	legacy.SetImportantRecipientMask_85B404(0)
 }
@@ -381,12 +386,12 @@ func (s *Server) checkPingLimits() bool {
 	return true
 }
 
-func sub_43C790() uint32 {
-	return memmap.Uint32(0x587000, 91876)
+func receivedServerUpdateInterval_43C790() uint32 {
+	return memmap.Uint32(0x587000, receivedServerUpdateIntervalOffset_59D6E4)
 }
 
-func sub_43C7A0(v uint32) {
-	*memmap.PtrUint32(0x587000, 91876) = v
+func setReceivedServerUpdateInterval_43C7A0(frameInterval uint32) {
+	*memmap.PtrUint32(0x587000, receivedServerUpdateIntervalOffset_59D6E4) = frameInterval
 }
 
 func getCurPlayer() *server.Player {
@@ -411,12 +416,12 @@ func clientConnectionResponsive_43C6E0() int {
 func finishClientTimestampResync_43CF40() {
 	clientNetworkWaitSince_69B808 = platformTicks()
 	clientTimestampResyncPending_69B7F0 = false
-	legacy.Sub_4AB4D0(0)
+	legacy.ShowDisconnectDialog_4AB4D0(0)
 }
 
 func requestClientTimestampResync_43CF70() {
 	if !clientTimestampResyncPending_69B7F0 {
-		legacy.Sub_4AB4D0(1)
+		legacy.ShowDisconnectDialog_4AB4D0(1)
 		clientTimestampResyncPending_69B7F0 = true
 		if pl := getCurPlayer(); pl != nil {
 			legacy.SetPlayerStatus_4174F0(pl, 64)
@@ -507,14 +512,14 @@ func (s *Server) nox_xxx_netUseMap_4DEE00(mname string, crc uint32) {
 	}
 }
 
-func Nox_xxx_netTimerStatus_4D8F50(a1 ntype.PlayerInd, a2 int) {
+func sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, timerState int) {
 	s := noxServer
 	var buf [13]byte
 	buf[0] = byte(netmsg.MSG_TIMER_STATUS)
-	binary.LittleEndian.PutUint32(buf[1:], uint32(a2))
+	binary.LittleEndian.PutUint32(buf[1:], uint32(timerState))
 	binary.LittleEndian.PutUint32(buf[5:], uint32(legacy.MatchTimerRemainingMillis_40A230()))
 	binary.LittleEndian.PutUint32(buf[9:], s.Frame())
-	s.NetSendPacketXxx1(int(a1), buf[:13], nil, 1)
+	s.NetSendPacketXxx1(int(recipient), buf[:13], nil, 1)
 }
 
 func (s *Server) netSendAudioEvent(u *server.Object, ev *server.AudioEvent, perc int32) bool {

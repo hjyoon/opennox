@@ -101,8 +101,8 @@ func sub_4A6DC0(win *C.nox_window, draw *C.nox_window_data) C.int {
 }
 
 //export sub_4A7270
-func sub_4A7270(win *C.nox_window, event C.int, a3, a4 C.uintptr_t) C.int {
-	return C.int(colorSelectionPaletteEvent(asWindow(win), int(event), uintptr(a3), uintptr(a4)))
+func sub_4A7270(win *C.nox_window, event C.int, packedMousePos, _ C.uintptr_t) C.int {
+	return C.int(handleColorPalettePress_4A7270(asWindow(win), int(event), uintptr(packedMousePos), 0))
 }
 
 //export sub_4A72D0
@@ -121,8 +121,8 @@ func sub_4A7580(x, y C.int) C.int {
 }
 
 //export sub_4A7330
-func sub_4A7330(win *C.nox_window, event C.int, a3, a4 C.uintptr_t) C.uintptr_t {
-	return C.uintptr_t(colorSelectionHandleEvent(int(event), uintptr(a3), uintptr(a4)))
+func sub_4A7330(_ *C.nox_window, event C.int, senderWord, packedMousePos C.uintptr_t) C.uintptr_t {
+	return C.uintptr_t(handleColorSelectionEvent_4A7330(int(event), uintptr(senderWord), uintptr(packedMousePos)))
 }
 
 //export nox_xxx_compassGenStrings_4A9C80
@@ -214,25 +214,25 @@ func init() {
 }
 
 //export sub_4AB260
-func sub_4AB260() C.int { return C.int(Sub_4AB260()) }
+func sub_4AB260() C.int { return C.int(CreateDisconnectWindows_4AB260()) }
 
 //export sub_4AB340
-func sub_4AB340(win *C.nox_window, event, a3, a4 C.int) C.int {
-	return C.int(disconnectKeyEvent(asWindow(win), int32(event), int32(a3)))
+func sub_4AB340(win *C.nox_window, event, keyCode, _ C.int) C.int {
+	return C.int(handleDisconnectKey_4AB340(asWindow(win), int32(event), int32(keyCode)))
 }
 
 //export sub_4AB390
-func sub_4AB390(win *C.nox_window, event C.int, sender *C.nox_window, arg C.int) C.int {
-	return C.int(handleDisconnectWindow(int32(event), asWindow(sender)))
+func sub_4AB390(_ *C.nox_window, event C.int, sender *C.nox_window, _ C.int) C.int {
+	return C.int(handleDisconnectDialog_4AB390(int32(event), asWindow(sender)))
 }
 
 //export sub_4AB420
-func sub_4AB420(win *C.nox_window, draw unsafe.Pointer) C.int {
-	return C.int(drawDisconnectIndicator(asWindow(win), nil))
+func sub_4AB420(win *C.nox_window, _ unsafe.Pointer) C.int {
+	return C.int(drawDisconnectIndicator_4AB420(asWindow(win), nil))
 }
 
 //export sub_4AB470
-func sub_4AB470() C.int { Sub_4AB470(); return 0 }
+func sub_4AB470() C.int { DestroyDisconnectWindows_4AB470(); return 0 }
 
 //export sub_4AB4A0
 func sub_4AB4A0(show C.int) C.int { return C.int(setDisconnectIndicatorVisible(show != 0)) }

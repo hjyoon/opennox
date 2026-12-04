@@ -83,14 +83,14 @@ func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **tileLis
 				freeFloorSubtile(node)
 				return err
 			}
-			node.Value, node.Preserved, node.Edge, node.Variation = int32(row[0]), int32(row[1]), int32(row[2]), int32(row[3])
+			node.TileIndex, node.TileVariant, node.EdgeIndex, node.EdgeVariant = int32(row[0]), int32(row[1]), int32(row[2]), int32(row[3])
 			*tail = node
 			tail = &node.Next
 		}
 		return nil
 	}
 	for node := *head; node != nil; node = node.Next {
-		row := [4]uint32{uint32(node.Value), uint32(node.Preserved), uint32(node.Edge), uint32(node.Variation)}
+		row := [4]uint32{uint32(node.TileIndex), uint32(node.TileVariant), uint32(node.EdgeIndex), uint32(node.EdgeVariant)}
 		if _, err := transfer(cf, row); err != nil {
 			return err
 		}

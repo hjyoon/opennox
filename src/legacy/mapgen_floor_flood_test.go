@@ -98,7 +98,7 @@ func TestFloorFloodNativeCABI(t *testing.T) {
 		{at(9, 10).UpperEdges, 0}, {at(10, 11).UpperEdges, 2}, {at(8, 11).UpperEdges, 5}, {at(9, 12).UpperEdges, 7},
 	} {
 		node := &nodes[i]
-		if node != want.node || node.Value != tile || node.Edge != edgeID || node.Variation != want.kind || node.Next != nil {
+		if node != want.node || node.TileIndex != tile || node.EdgeIndex != edgeID || node.EdgeVariant != want.kind || node.Next != nil {
 			t.Fatalf("flood emission %d = %+v at %p, want edge variation %d at %p", i, node, node, want.kind, want.node)
 		}
 	}

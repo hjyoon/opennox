@@ -207,7 +207,7 @@ func mapgenSetWorkspacePath(offset uintptr, directory, suffix string) *byte {
 func mapgenResetWorkspaceSettings() {
 	*memmap.PtrUint64(0x5D4594, 1549772) = uint64(uint32(PlatformTicks()))
 	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, 35912)), 0x48))
-	legacyWords.dword_5d4594_3835348 = 0
+	legacyWords.mapgenSelectedVariant_97CB68 = 0
 	floorEditorState.brushMode = 0
 	floorEditorState.edgeTile = 255
 	floorEditorState.edgeVariation = 0

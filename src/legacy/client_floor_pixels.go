@@ -153,17 +153,17 @@ func floorImagePixels(handle noxrender.ImageHandle) []byte {
 func drawTexturedFloorEdge(pos *image.Point, edge *tileListNativeNode411350) {
 	tiles := floorTileStorage
 	buffer := floorTileBuffer()
-	if pos == nil || edge == nil || edge.Value < 0 || uint32(edge.Value) >= tiles.count ||
-		edge.Edge < 0 || edge.Edge >= 64 || len(buffer) == 0 {
+	if pos == nil || edge == nil || edge.TileIndex < 0 || uint32(edge.TileIndex) >= tiles.count ||
+		edge.EdgeIndex < 0 || edge.EdgeIndex >= 64 || len(buffer) == 0 {
 		return
 	}
-	tile := &tiles.definitions[edge.Value]
-	images := clientDisplayStorageNative.edgeImages[edge.Edge]
+	tile := &tiles.definitions[edge.TileIndex]
+	images := clientDisplayStorageNative.edgeImages[edge.EdgeIndex]
 	if tile.ImageReferences == nil || images == nil {
 		return
 	}
-	tileIndex := int(edge.Preserved) + int(tile.ImageIndexOffset)
-	edgeIndex := int(edge.Variation) + int(memmap.Uint16(0x85B3FC, 28690+60*uintptr(edge.Edge)))
+	tileIndex := int(edge.TileVariant) + int(tile.ImageIndexOffset)
+	edgeIndex := int(edge.EdgeVariant) + int(memmap.Uint16(0x85B3FC, 28690+60*uintptr(edge.EdgeIndex)))
 	if tileIndex < 0 || edgeIndex < 0 {
 		return
 	}
@@ -177,7 +177,7 @@ func drawTexturedFloorEdge(pos *image.Point, edge *tileListNativeNode411350) {
 		return
 	}
 	commands = commands[2:]
-	*memmap.PtrUint32(0x5D4594, 2523980+4*uintptr(edge.Edge)) = 1
+	*memmap.PtrUint32(0x5D4594, 2523980+4*uintptr(edge.EdgeIndex)) = 1
 	shift := memmap.Uint8(0x973F18, 7696)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
 	tables := memmap.Slice(0x973CE0, 0)

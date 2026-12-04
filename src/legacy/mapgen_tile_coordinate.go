@@ -79,7 +79,7 @@ func mapgenPlaceTileQuarter(x, y, dx, dy int32, brush *mapgenFloorBrush) int32 {
 }
 
 func paintMapgenTile(position *mapgenWorldPoint) int32 {
-	tileID := memmap.Uint32(mapgenTileStateBase, mapgenTileIDOffset)
-	variation := uint32(legacyWords.dword_5d4594_3835348)
+	tileID := memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
+	variation := uint32(legacyWords.mapgenSelectedVariant_97CB68)
 	return mapgenReadTileCoordinate(position, tileID, variation, mapgenPlaceTileQuarter)
 }

@@ -86,7 +86,7 @@ func newFloorSubtile(tile, variation, edge, edgeVariation int32) *tileListNative
 		}
 	}
 	floorEditorState.freeSubtiles = node.Next
-	node.Value, node.Preserved, node.Edge, node.Variation = tile, variation, edge, edgeVariation
+	node.TileIndex, node.TileVariant, node.EdgeIndex, node.EdgeVariant = tile, variation, edge, edgeVariation
 	node.Next = nil
 	return node
 }

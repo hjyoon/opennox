@@ -80,9 +80,9 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 	}
 	if tile.LayerFlags != 7 || tile.UpperTileIndex != 0xa1 || tile.UpperVariantIndex != -1234 ||
 		tile.LowerTileIndex != 0xa2 || tile.LowerVariantIndex != -2222 ||
-		tile.UpperEdges == nil || tile.UpperEdges.Preserved != -42 ||
-		tile.UpperEdges.Next == nil || tile.UpperEdges.Next.Preserved != -84 || tile.UpperEdges.Next.Next != nil ||
-		tile.LowerEdges == nil || tile.LowerEdges.Preserved != -126 || tile.LowerEdges.Next != nil {
+		tile.UpperEdges == nil || tile.UpperEdges.TileVariant != -42 ||
+		tile.UpperEdges.Next == nil || tile.UpperEdges.Next.TileVariant != -84 || tile.UpperEdges.Next.Next != nil ||
+		tile.LowerEdges == nil || tile.LowerEdges.TileVariant != -126 || tile.LowerEdges.Next != nil {
 		t.Fatalf("v3 fields or subtile links differ: %+v", *tile)
 	}
 

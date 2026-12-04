@@ -425,11 +425,11 @@ func TestTileListNativeWorker411350(t *testing.T) {
 	var root uintptr
 	switch in.Entry {
 	case 0x411350:
-		root = reflect.ValueOf(sub411350Native).Pointer()
+		root = reflect.ValueOf(resolveFloorTileAtPoint_411350).Pointer()
 	case 0x4113a0:
-		root = reflect.ValueOf(sub4113A0Native).Pointer()
+		root = reflect.ValueOf(floorEdgeCoversPoint_4113A0).Pointer()
 	case 0x411490:
-		root = reflect.ValueOf(sub411490Native).Pointer()
+		root = reflect.ValueOf(floorEdgeSelector_411490).Pointer()
 	default:
 		t.Fatal("selected root")
 	}
@@ -463,7 +463,7 @@ func TestTileListNativeWorker411350(t *testing.T) {
 		if input.Backend == "C" {
 			result = cfixture.TileListFixtureList411350(head, xy, int32(in.Args[2]))
 		} else {
-			result = sub411350Native(head, xy, int32(in.Args[2]))
+			result = resolveFloorTileAtPoint_411350(head, xy, int32(in.Args[2]))
 		}
 	case 0x4113a0:
 		if len(in.Args) != 2 {
@@ -474,7 +474,7 @@ func TestTileListNativeWorker411350(t *testing.T) {
 		if input.Backend == "C" {
 			result = cfixture.TileListFixturePoint411350(xy, int32(in.Args[1]))
 		} else {
-			result = sub4113A0Native(xy, int32(in.Args[1]))
+			result = floorEdgeCoversPoint_4113A0(xy, int32(in.Args[1]))
 		}
 	case 0x411490:
 		if len(in.Args) != 2 {
@@ -483,7 +483,7 @@ func TestTileListNativeWorker411350(t *testing.T) {
 		if input.Backend == "C" {
 			result = cfixture.TileListFixtureEdge411350(int32(in.Args[0]), int32(in.Args[1]))
 		} else {
-			result = sub411490Native(int32(in.Args[0]), int32(in.Args[1]))
+			result = floorEdgeSelector_411490(int32(in.Args[0]), int32(in.Args[1]))
 		}
 	}
 	must(trace.Sync())

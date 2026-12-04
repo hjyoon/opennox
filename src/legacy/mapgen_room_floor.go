@@ -87,7 +87,7 @@ func generateMapgenRoomFloor(theme, raw *mapgenDecorByte, surface *mapgenWallFlo
 		return 0
 	}
 	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-	selectMapgenTileByName((*byte)(unsafe.Pointer(&surface.floor_name[0])))
+	selectMapgenTileByName_51D4D0((*byte)(unsafe.Pointer(&surface.floor_name[0])))
 	mapgenFillTileRectangle((*mapgenWorldPoint)(unsafe.Pointer(&room.position[0])),
 		int32(room.cellDimensions[0]), int32(room.cellDimensions[1]), mapgenPlaceFillTile)
 

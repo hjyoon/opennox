@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	mapgenTileStateBase  = 0x973F18
-	mapgenTileIDOffset   = 35912
-	mapgenTileModeOffset = 35916
-	floorEdgeNameOffset  = 28644
-	floorEdgeVariations  = 28688
+	mapgenTileStateBase             = 0x973F18
+	mapgenSelectedTileOffset_97CB60 = 35912
+	mapgenVariantModeOffset_97CB64  = 35916
+	floorEdgeNameOffset             = 28644
+	floorEdgeVariations             = 28688
 )
 
 func mapgenTileNamesEqual(a, b string) bool {
@@ -35,8 +35,8 @@ func mapgenTileNamesEqual(a, b string) bool {
 	return true
 }
 
-func selectMapgenTileByName(name *byte) int32 {
-	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenTileIDOffset)
+func selectMapgenTileByName_51D4D0(name *byte) int32 {
+	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 	if name == nil {
 		*selected = 0
 		return 0
@@ -61,8 +61,8 @@ func selectMapgenTileByName(name *byte) int32 {
 	return 0
 }
 
-func selectMapgenTile(index int32) int32 {
-	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenTileIDOffset)
+func selectMapgenTile_51D540(index int32) int32 {
+	selected := memmap.PtrUint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 	if index < 0 || index >= int32(len(floorTileStorage.definitions)) {
 		*selected = 0
 		return 0
@@ -71,29 +71,29 @@ func selectMapgenTile(index int32) int32 {
 	return 1
 }
 
-func selectMapgenTileVariation(variation int32) int32 {
-	index := memmap.Uint32(mapgenTileStateBase, mapgenTileIDOffset)
+func selectMapgenTileVariant_51D570(variation int32) int32 {
+	index := memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 	// The name selector can leave the NONE sentinel in this slot.
 	if index < uint32(len(floorTileStorage.definitions)) {
 		def := &floorTileStorage.definitions[index]
 		if variation < int32(def.VariantColumns)*int32(def.VariantRows) {
-			legacyWords.dword_5d4594_3835348 = legacyUint32(variation)
+			legacyWords.mapgenSelectedVariant_97CB68 = legacyUint32(variation)
 			return 1
 		}
 	}
-	legacyWords.dword_5d4594_3835348 = 0
+	legacyWords.mapgenSelectedVariant_97CB68 = 0
 	return 0
 }
 
-func setMapgenTileMode(mode int32) int32 {
+func setMapgenVariantMode_51D5C0(mode int32) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	*memmap.PtrUint32(mapgenTileStateBase, mapgenTileModeOffset) = uint32(mode)
+	*memmap.PtrUint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64) = uint32(mode)
 	return 1
 }
 
-func findMapgenFloorEdge(name *byte) int32 {
+func findMapgenFloorEdge_543FB0(name *byte) int32 {
 	count := int32(*thingEdgeCountCell411850())
 	if name == nil || count <= 0 {
 		return -1
@@ -108,16 +108,16 @@ func findMapgenFloorEdge(name *byte) int32 {
 	return -1
 }
 
-func selectMapgenFloorEdgeByName(name *byte) int32 {
+func selectMapgenFloorEdgeByName_544020(name *byte) int32 {
 	floorEditorState.selectedEdge = 0
 	if compareLegacyStringBytes(unsafe.Pointer(alloc.InternCString("NONE")), unsafe.Pointer(name), -1) == 0 {
 		floorEditorState.edgeTile = 255
 		return 1
 	}
-	return selectMapgenFloorEdge(findMapgenFloorEdge(name))
+	return selectMapgenFloorEdge_544070(findMapgenFloorEdge_543FB0(name))
 }
 
-func selectMapgenFloorEdge(index int32) int32 {
+func selectMapgenFloorEdge_544070(index int32) int32 {
 	if index < 0 || index >= int32(*thingEdgeCountCell411850()) {
 		return 0
 	}
@@ -126,7 +126,7 @@ func selectMapgenFloorEdge(index int32) int32 {
 	return 1
 }
 
-func selectMapgenFloorEdgeVariation(variation int32) int32 {
+func selectMapgenFloorEdgeVariant_5440A0(variation int32) int32 {
 	if floorEditorState.selectedEdge == 0 {
 		return 1
 	}

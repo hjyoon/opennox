@@ -13,7 +13,7 @@ import (
 )
 
 func TestMapgenTileScratchNativeCEntries(t *testing.T) {
-	data := memmap.PtrT[[73]byte](mapgenTileStateBase, mapgenTileIDOffset)
+	data := memmap.PtrT[[73]byte](mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 	old := *data
 	t.Cleanup(func() { *data = old })
 	data[72] = 0xa9

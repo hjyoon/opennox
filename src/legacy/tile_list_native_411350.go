@@ -7,8 +7,8 @@ import (
 
 // Matches defs.h: four DWORDs, native Next at16; size24 on ARM64.
 type tileListNativeNode411350 struct {
-	Value, Preserved, Edge, Variation int32
-	Next                              *tileListNativeNode411350
+	TileIndex, TileVariant, EdgeIndex, EdgeVariant int32                     // PE32 offsets 0x00, 0x04, 0x08 and 0x0C.
+	Next                                           *tileListNativeNode411350 // PE32 offset 0x10.
 }
 
 type tileListNativeOperand411350 struct {
@@ -48,107 +48,107 @@ type tileListNativeObserver411350 struct {
 // No extra preload; a fault has no fabricated COMPLETE/value/AFTER event.
 // tileListNativeObserveCall411350(event) is optional, serial and LIFO-scoped.
 
-func sub411350Native(head, xy unsafe.Pointer, initial int32) int32 {
-	defer func() { runtime.KeepAlive(head); runtime.KeepAlive(xy) }()
+func resolveFloorTileAtPoint_411350(head, tilePoint unsafe.Pointer, baseTileIndex int32) int32 {
+	defer func() { runtime.KeepAlive(head); runtime.KeepAlive(tilePoint) }()
 	if head == nil {
-		return initial
+		return baseTileIndex
 	} // no eager coordinate/node/EDGE access
-	value := initial
+	tileIndex := baseTileIndex
 	var layout tileListNativeNode411350
 	for node := head; node != nil; {
-		variation := int32(tileListNativeReadWord411350(0x411363, 2, node, unsafe.Offsetof(layout.Variation)))
-		edge := int32(tileListNativeReadWord411350(0x411366, 1, node, unsafe.Offsetof(layout.Edge)))
-		call := tileListNativeCall411350{Site: 0x41136b, Target: 0x411490, Words: [2]uint32{uint32(edge), uint32(variation)}}
+		edgeVariantIndex := int32(tileListNativeReadWord411350(0x411363, 2, node, unsafe.Offsetof(layout.EdgeVariant)))
+		edgeIndex := int32(tileListNativeReadWord411350(0x411366, 1, node, unsafe.Offsetof(layout.EdgeIndex)))
+		call := tileListNativeCall411350{Site: 0x41136b, Target: 0x411490, Words: [2]uint32{uint32(edgeIndex), uint32(edgeVariantIndex)}}
 		tileListNativeObserveCall411350(call)
-		selector := sub411490Native(edge, variation)
-		call.Result, call.Complete = selector, true
+		edgeSelector := floorEdgeSelector_411490(edgeIndex, edgeVariantIndex)
+		call.Result, call.Complete = edgeSelector, true
 		tileListNativeObserveCall411350(call)
-		call = tileListNativeCall411350{Site: 0x411372, Target: 0x4113a0, Words: [2]uint32{0, uint32(selector)}, Pointer: xy}
+		call = tileListNativeCall411350{Site: 0x411372, Target: 0x4113a0, Words: [2]uint32{0, uint32(edgeSelector)}, Pointer: tilePoint}
 		tileListNativeObserveCall411350(call)
-		accepted := sub4113A0Native(xy, selector)
-		call.Result, call.Complete = accepted, true
+		coversPoint := floorEdgeCoversPoint_4113A0(tilePoint, edgeSelector)
+		call.Result, call.Complete = coversPoint, true
 		tileListNativeObserveCall411350(call)
-		if accepted != 0 {
-			value = int32(tileListNativeReadWord411350(0x41137e, 0, node, unsafe.Offsetof(layout.Value)))
+		if coversPoint != 0 {
+			tileIndex = int32(tileListNativeReadWord411350(0x41137e, 0, node, unsafe.Offsetof(layout.TileIndex)))
 		}
-		// Load after both actual calls and the optional lazy value read.
+		// Load after both actual calls and the optional lazy tileIndex read.
 		node = tileListNativeReadPointer411350(0x411380, 3, node, unsafe.Offsetof(layout.Next))
 	}
-	return value
+	return tileIndex
 }
 
-func sub4113A0Native(xy unsafe.Pointer, selector int32) int32 {
-	defer runtime.KeepAlive(xy)
-	x := int32(tileListNativeReadWord411350(0x4113a7, 4, xy, 0))
-	y := int32(tileListNativeReadWord411350(0x4113a9, 5, xy, 4))
-	ge, le := x >= y, x <= y
-	anti := int32(uint32(46) - uint32(y)) // SUB DWORD, then signed comparisons
-	geAnti, leAnti := x >= anti, x <= anti
+func floorEdgeCoversPoint_4113A0(tilePoint unsafe.Pointer, selector int32) int32 {
+	defer runtime.KeepAlive(tilePoint)
+	x := int32(tileListNativeReadWord411350(0x4113a7, 4, tilePoint, 0))
+	y := int32(tileListNativeReadWord411350(0x4113a9, 5, tilePoint, 4))
+	xAtLeastY, xAtMostY := x >= y, x <= y
+	oppositeDiagonalX := int32(uint32(46) - uint32(y)) // SUB DWORD, then signed comparisons
+	xAtLeastOpposite, xAtMostOpposite := x >= oppositeDiagonalX, x <= oppositeDiagonalX
 	if uint32(selector) > 11 {
 		return 0
 	} // after both coordinate loads
-	var accepted bool
+	var coversPoint bool
 	switch selector {
 	case 0:
-		accepted = le && geAnti
+		coversPoint = xAtMostY && xAtLeastOpposite
 	case 1:
-		accepted = le
+		coversPoint = xAtMostY
 	case 2:
-		accepted = le && leAnti
+		coversPoint = xAtMostY && xAtMostOpposite
 	case 3:
-		accepted = geAnti
+		coversPoint = xAtLeastOpposite
 	case 4:
-		accepted = leAnti
+		coversPoint = xAtMostOpposite
 	case 5:
-		accepted = geAnti && ge
+		coversPoint = xAtLeastOpposite && xAtLeastY
 	case 6:
-		accepted = ge
+		coversPoint = xAtLeastY
 	case 7:
-		accepted = ge && leAnti
+		coversPoint = xAtLeastY && xAtMostOpposite
 	case 8:
-		accepted = le || geAnti
+		coversPoint = xAtMostY || xAtLeastOpposite
 	case 9:
-		accepted = le || leAnti
+		coversPoint = xAtMostY || xAtMostOpposite
 	case 10:
-		accepted = ge || leAnti
+		coversPoint = xAtLeastY || xAtMostOpposite
 	case 11:
-		accepted = ge || geAnti
+		coversPoint = xAtLeastY || xAtLeastOpposite
 	}
-	if accepted {
+	if coversPoint {
 		return 1
 	}
 	return 0
 }
 
-func sub411490Native(edge, variation int32) int32 {
-	offset := uint32(28696) + uint32(edge)*uint32(60)
-	a := int32(tileListNativeReadEdgeByte411350(0x4114a2, uint32(edge), offset))
-	b := int32(tileListNativeReadEdgeByte411350(0x4114a8, uint32(edge), offset+uint32(1)))
-	if a == 3 && b == 3 {
-		return variation
+func floorEdgeSelector_411490(edgeIndex, edgeVariantIndex int32) int32 {
+	edgeExtentOffset := uint32(28696) + uint32(edgeIndex)*uint32(60)
+	firstExtent := int32(tileListNativeReadEdgeByte411350(0x4114a2, uint32(edgeIndex), edgeExtentOffset))
+	secondExtent := int32(tileListNativeReadEdgeByte411350(0x4114a8, uint32(edgeIndex), edgeExtentOffset+uint32(1)))
+	if firstExtent == 3 && secondExtent == 3 {
+		return edgeVariantIndex
 	}
-	if variation == 0 {
+	if edgeVariantIndex == 0 {
 		return 0
 	}
-	if variation <= a-2 {
+	if edgeVariantIndex <= firstExtent-2 {
 		return 1
 	}
-	if variation == a-1 {
+	if edgeVariantIndex == firstExtent-1 {
 		return 2
 	}
-	bound := a + 2*b - 4
-	if variation < bound {
-		return int32((uint32(a)^uint32(variation))&1) + 3
+	bound := firstExtent + 2*secondExtent - 4
+	if edgeVariantIndex < bound {
+		return int32((uint32(firstExtent)^uint32(edgeVariantIndex))&1) + 3
 	}
-	if variation == bound {
+	if edgeVariantIndex == bound {
 		return 5
 	}
-	if variation <= 2*(b+a)-6 {
+	if edgeVariantIndex <= 2*(secondExtent+firstExtent)-6 {
 		return 6
 	}
-	if variation == 2*(b+a)-5 {
+	if edgeVariantIndex == 2*(secondExtent+firstExtent)-5 {
 		return 7
 	}
-	delta := 2 * (int32(6) - b - a)
-	return int32(uint32(variation) + uint32(delta)) // full DWORD wrap
+	delta := 2 * (int32(6) - secondExtent - firstExtent)
+	return int32(uint32(edgeVariantIndex) + uint32(delta)) // full DWORD wrap
 }

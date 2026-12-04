@@ -38,8 +38,8 @@ func mapgenBrushVariation(brush *mapgenFloorBrush, x, y, layer int32) int32 {
 	if row < 0 {
 		row += height
 	}
-	if memmap.Uint32(mapgenTileStateBase, mapgenTileModeOffset) == 1 {
-		return int32(legacyWords.dword_5d4594_3835348)
+	if memmap.Uint32(mapgenTileStateBase, mapgenVariantModeOffset_97CB64) == 1 {
+		return int32(legacyWords.mapgenSelectedVariant_97CB68)
 	}
 	return int32(column + row*width)
 }
@@ -87,7 +87,7 @@ func applyMapgenFloorBrush(x, y int32, brush *mapgenFloorBrush, layer, merge int
 }
 
 func sameFloorSubtile(node *tileListNativeNode411350, tile, variation, edge int32) bool {
-	return node.Value == tile && node.Preserved == variation && node.Edge == edge
+	return node.TileIndex == tile && node.TileVariant == variation && node.EdgeIndex == edge
 }
 
 func applyMapgenSubtile(baseTile uint32, head **tileListNativeNode411350, tile, variation, edge, edgeVariation, merge int32) int32 {
@@ -107,7 +107,7 @@ func applyMapgenSubtile(baseTile uint32, head **tileListNativeNode411350, tile, 
 	}
 	if merge == 0 {
 		for node := *link; node != nil; node = *link {
-			if sameFloorSubtile(node, tile, variation, edge) && node.Variation == edgeVariation {
+			if sameFloorSubtile(node, tile, variation, edge) && node.EdgeVariant == edgeVariation {
 				return 0
 			}
 			link = &node.Next
@@ -136,7 +136,7 @@ func applyMapgenSubtile(baseTile uint32, head **tileListNativeNode411350, tile, 
 			}
 			link = &node.Next
 			for other := *link; other != nil; other = *link {
-				if sameFloorSubtile(other, tile, variation, edge) && mergeMapgenSubtileVariation(node, sub411490Native(other.Edge, other.Variation)) != 0 {
+				if sameFloorSubtile(other, tile, variation, edge) && mergeMapgenSubtileVariation(node, floorEdgeSelector_411490(other.EdgeIndex, other.EdgeVariant)) != 0 {
 					removed = true
 					*link = other.Next
 					freeFloorSubtile(other)
@@ -150,13 +150,13 @@ func applyMapgenSubtile(baseTile uint32, head **tileListNativeNode411350, tile, 
 }
 
 func mergeMapgenSubtileVariation(node *tileListNativeNode411350, edgeVariation int32) int32 {
-	index := edgeVariation + 12*sub411490Native(node.Edge, node.Variation)
+	index := edgeVariation + 12*floorEdgeSelector_411490(node.EdgeIndex, node.EdgeVariant)
 	variation := memmap.Uint32(0x587000, uintptr(282736+4*index))
 	if variation == 255 {
 		return 0
 	}
-	if mapped := mapgenEdgeVariation(node.Edge, int32(variation)); mapped != node.Variation {
-		node.Variation = mapped
+	if mapped := mapgenEdgeVariation(node.EdgeIndex, int32(variation)); mapped != node.EdgeVariant {
+		node.EdgeVariant = mapped
 	}
 	return 1
 }

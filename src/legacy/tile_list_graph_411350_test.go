@@ -137,7 +137,7 @@ func tlBuildGraph411350(in *tlInput411350, path string) (g *tlGraph411350, err e
 		return nil, e
 	}
 	var n tileListNativeNode411350
-	g.Meta = tlMeta411350{Page: page, Identities: map[string]uint64{}, CLayout: cfixture.TileListFixtureLayout411350(), GoOffsets: [5]uintptr{unsafe.Offsetof(n.Value), unsafe.Offsetof(n.Preserved), unsafe.Offsetof(n.Edge), unsafe.Offsetof(n.Variation), unsafe.Offsetof(n.Next)}}
+	g.Meta = tlMeta411350{Page: page, Identities: map[string]uint64{}, CLayout: cfixture.TileListFixtureLayout411350(), GoOffsets: [5]uintptr{unsafe.Offsetof(n.TileIndex), unsafe.Offsetof(n.TileVariant), unsafe.Offsetof(n.EdgeIndex), unsafe.Offsetof(n.EdgeVariant), unsafe.Offsetof(n.Next)}}
 	for i, v := range g.Meta.GoOffsets {
 		if g.Meta.CLayout[i] != v {
 			return nil, fmt.Errorf("actual node offset%d", i)

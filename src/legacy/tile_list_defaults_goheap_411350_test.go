@@ -103,11 +103,11 @@ func tlDirectCall411350(in *tlInput411350, backend string, head, xy unsafe.Point
 	}
 	switch in.Entry {
 	case 0x411350:
-		return sub411350Native(head, xy, int32(in.Args[2]))
+		return resolveFloorTileAtPoint_411350(head, xy, int32(in.Args[2]))
 	case 0x4113a0:
-		return sub4113A0Native(xy, int32(in.Args[1]))
+		return floorEdgeCoversPoint_4113A0(xy, int32(in.Args[1]))
 	case 0x411490:
-		return sub411490Native(int32(in.Args[0]), int32(in.Args[1]))
+		return floorEdgeSelector_411490(int32(in.Args[0]), int32(in.Args[1]))
 	}
 	panic("selected root")
 }
@@ -225,10 +225,10 @@ func TestTileListNativePinnedGoHeap411350(t *testing.T) {
 					if e != nil {
 						t.Fatal(e)
 					}
-					n.Value = int32(swWord410550(b[:4]))
-					n.Preserved = int32(swWord410550(b[4:8]))
-					n.Edge = int32(swWord410550(b[8:12]))
-					n.Variation = int32(swWord410550(b[12:16]))
+					n.TileIndex = int32(swWord410550(b[:4]))
+					n.TileVariant = int32(swWord410550(b[4:8]))
+					n.EdgeIndex = int32(swWord410550(b[8:12]))
+					n.EdgeVariant = int32(swWord410550(b[12:16]))
 					next, ok := byToken[swWord410550(b[16:20])]
 					if !ok {
 						t.Fatal("typed known pin Next")

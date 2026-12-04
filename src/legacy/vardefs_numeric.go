@@ -110,7 +110,7 @@ var legacyWords = struct {
 	viewportClipLeft_975D38               legacyUint32
 	viewportClipBottom_975D44             legacyUint32
 	dword_5d4594_3835312                  legacyUint32
-	dword_5d4594_3835348                  legacyUint32
+	mapgenSelectedVariant_97CB68          legacyUint32
 	dword_5d4594_3835364                  legacyUint32
 	dword_5d4594_528252                   legacyUint32
 	dword_5d4594_528256                   legacyUint32

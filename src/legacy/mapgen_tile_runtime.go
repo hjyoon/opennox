@@ -28,7 +28,7 @@ func placeMapgenTile(position *mapgenWorldPoint) int32 {
 	if position == nil {
 		return 0
 	}
-	tileID := memmap.Uint32(mapgenTileStateBase, mapgenTileIDOffset)
+	tileID := memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 	return int32(bool2int(mapgenEmitTile(position, tileID, mapgenTileEmissionAccess{
 		fix: func(input, output *mapgenWorldPoint) {
 			mapgenFixWorldCoords(input, output)

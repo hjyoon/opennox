@@ -495,8 +495,8 @@ func TestWorldPlayerNativeTileOwnership411160(t *testing.T) {
 			}()
 			node := (*tileListNativeNode411350)(worldPlayerFixtureAlloc40A830(unsafe.Sizeof(tileListNativeNode411350{})))
 			defer worldPlayerFixtureFree40A830(unsafe.Pointer(node))
-			node.Value = 9001
-			node.Variation = 6
+			node.TileIndex = 9001
+			node.EdgeVariant = 6
 			for x := int32(0); x < 128; x++ {
 				row := worldTileRow411160(head, x)
 				worldPlayerTestHigh40A830(t, row)

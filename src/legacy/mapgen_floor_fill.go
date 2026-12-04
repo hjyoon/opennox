@@ -108,7 +108,7 @@ func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind 
 	if kind == mapgenFloorIrregular && (area.width < 3 || area.height < 3) {
 		return 0
 	}
-	selectMapgenTileByName((*byte)(unsafe.Pointer(&fill.tile_name[0])))
+	selectMapgenTileByName_51D4D0((*byte)(unsafe.Pointer(&fill.tile_name[0])))
 	rectangle := func(point mapgenWorldPoint, width, height int32) {
 		mapgenFillTileRectangle(&point, width, height, mapgenPlaceFillTile)
 	}
@@ -126,7 +126,7 @@ func mapgenPlaceFloorFill(fill *mapgenDecorFill, area mapgenFloorFillArea, kind 
 	default:
 		rectangle(area.origin, area.width, area.height)
 	}
-	selectMapgenFloorEdgeByName((*byte)(unsafe.Pointer(&fill.object_name[0])))
+	selectMapgenFloorEdgeByName_544020((*byte)(unsafe.Pointer(&fill.object_name[0])))
 	center := area.center()
 	return paintMapgenFloorEdge(&center)
 }

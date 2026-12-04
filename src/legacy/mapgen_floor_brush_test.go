@@ -70,7 +70,7 @@ func TestFloorBrushNativeCABI(t *testing.T) {
 	}
 	second := first.Next
 	brush.edgeVariation = 3
-	if got := game4TilesTestApplyBrush(x, y, 1, 1, &brush); got != 1 || cell.UpperEdges != first || first.Next != nil || first.Variation != 6 || *pool != unsafe.Pointer(second) {
+	if got := game4TilesTestApplyBrush(x, y, 1, 1, &brush); got != 1 || cell.UpperEdges != first || first.Next != nil || first.EdgeVariant != 6 || *pool != unsafe.Pointer(second) {
 		t.Fatalf("merge returned %d, wrote %+v and recycled %p", got, first, *pool)
 	}
 

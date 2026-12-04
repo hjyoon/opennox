@@ -25,12 +25,12 @@ func game4TilesDefaultServices() game4TilesServices {
 			return *mapgenTileInitState()
 		},
 		restore:   func(state *[72]byte) { *mapgenTileInitState() = *state },
-		image:     func(value int32) { selectMapgenTile(value) },
-		variation: func(value int32) { selectMapgenTileVariation(value) },
-		mode:      func(value int32) { setMapgenTileMode(value) },
+		image:     func(value int32) { selectMapgenTile_51D540(value) },
+		variation: func(value int32) { selectMapgenTileVariant_51D570(value) },
+		mode:      func(value int32) { setMapgenVariantMode_51D5C0(value) },
 		base:      func(at *mapgenWaypointPoint) { paintMapgenTile((*mapgenWorldPoint)(unsafe.Pointer(at))) },
-		byte3:     func(value int32) { selectMapgenFloorEdge(value) },
-		byte4:     func(value int32) { selectMapgenFloorEdgeVariation(value) },
+		byte3:     func(value int32) { selectMapgenFloorEdge_544070(value) },
+		byte4:     func(value int32) { selectMapgenFloorEdgeVariant_5440A0(value) },
 		subtile:   func(at *mapgenWaypointPoint) { paintMapgenSubtile(at) },
 	}
 }
@@ -66,10 +66,10 @@ func placeMapgenStagedTiles(x, y int32) int32 {
 				services.base(&at)
 			}
 			for node := entry.layer.subtiles; node != nil; node = node.Next {
-				services.byte3(int32(node.Edge))
-				services.byte4(int32(node.Variation))
-				services.image(int32(node.Value))
-				services.variation(int32(node.Preserved))
+				services.byte3(int32(node.EdgeIndex))
+				services.byte4(int32(node.EdgeVariant))
+				services.image(int32(node.TileIndex))
+				services.variation(int32(node.TileVariant))
 				services.subtile(&at)
 			}
 			entry = entry.prev
@@ -80,7 +80,7 @@ func placeMapgenStagedTiles(x, y int32) int32 {
 }
 
 func mapgenTileInitState() *[72]byte {
-	return memmap.PtrT[[72]byte](mapgenTileStateBase, mapgenTileIDOffset)
+	return memmap.PtrT[[72]byte](mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)
 }
 
 func equalCStrings(first, second unsafe.Pointer) bool {

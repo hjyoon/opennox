@@ -69,8 +69,8 @@ func popMapgenFloodTile(x, y, layer *uint32) int32 {
 
 func selectedFloorEdgeBrush() mapgenFloorBrush {
 	return mapgenFloorBrush{
-		tileID:        uint32(memmap.Uint32(mapgenTileStateBase, mapgenTileIDOffset)),
-		variation:     uint32(legacyWords.dword_5d4594_3835348),
+		tileID:        uint32(memmap.Uint32(mapgenTileStateBase, mapgenSelectedTileOffset_97CB60)),
+		variation:     uint32(legacyWords.mapgenSelectedVariant_97CB68),
 		edgeID:        floorEditorState.edgeTile,
 		edgeVariation: floorEditorState.edgeVariation,
 	}

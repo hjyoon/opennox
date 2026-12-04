@@ -126,7 +126,7 @@ func tlIndependentNativeBefore411350(in *tlInput411350, pages map[uint32][]byte,
 		return nil, fmt.Errorf("independent native page/bank/mode shape")
 	}
 	var named tileListNativeNode411350
-	goOffsets := [5]uintptr{unsafe.Offsetof(named.Value), unsafe.Offsetof(named.Preserved), unsafe.Offsetof(named.Edge), unsafe.Offsetof(named.Variation), unsafe.Offsetof(named.Next)}
+	goOffsets := [5]uintptr{unsafe.Offsetof(named.TileIndex), unsafe.Offsetof(named.TileVariant), unsafe.Offsetof(named.EdgeIndex), unsafe.Offsetof(named.EdgeVariant), unsafe.Offsetof(named.Next)}
 	if goOffsets != [5]uintptr{0, 4, 8, 12, 16} || unsafe.Sizeof(named) != 24 || unsafe.Sizeof(unsafe.Pointer(nil)) != 8 || meta.GoOffsets != goOffsets || meta.CLayout != [7]uintptr{0, 4, 8, 12, 16, 24, 8} || cfixture.TileListFixtureLayout411350() != meta.CLayout {
 		return nil, fmt.Errorf("independent named C/Go layout and widths")
 	}

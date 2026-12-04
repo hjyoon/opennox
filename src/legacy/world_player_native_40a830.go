@@ -341,7 +341,7 @@ func tileFromPointNative411160(point *types.Pointf) int32 {
 		xy = [2]int32{dx, dy + 23}
 	}
 	if list != nil {
-		return sub411350Native(unsafe.Pointer(list), unsafe.Pointer(&xy[0]), initial)
+		return resolveFloorTileAtPoint_411350(unsafe.Pointer(list), unsafe.Pointer(&xy[0]), initial)
 	}
 	return initial
 }

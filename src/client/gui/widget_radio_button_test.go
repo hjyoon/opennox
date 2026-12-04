@@ -29,11 +29,11 @@ func TestRadioButtonNativeSelection(t *testing.T) {
 	c := newRadio(8)
 	c.DrawData().Field0 |= 0x4
 
-	radioButtonProc(a, &WindowMouseEnterLeave{Event: 17, Pos: image.Pt(5, 5)})
+	handleRadioButtonInput_4A84E0(a, &WindowMouseEnterLeave{Event: 17, Pos: image.Pt(5, 5)})
 	if a.DrawData().Field0&0x2 == 0 {
 		t.Fatal("mouse enter did not set the highlight state")
 	}
-	radioButtonProc(a, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(5, 5)})
+	handleRadioButtonInput_4A84E0(a, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(5, 5)})
 	if a.DrawData().Field0&0x4 == 0 {
 		t.Fatal("first radio button was not selected")
 	}
@@ -41,7 +41,7 @@ func TestRadioButtonNativeSelection(t *testing.T) {
 		t.Fatal("selecting a radio button changed another group")
 	}
 
-	radioButtonProc(b, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(5, 5)})
+	handleRadioButtonInput_4A84E0(b, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(5, 5)})
 	if b.DrawData().Field0&0x4 == 0 {
 		t.Fatal("second radio button was not selected")
 	}

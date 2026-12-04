@@ -400,7 +400,7 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		d := p.widgets.radioButton
 		*d = gui.RadioButtonData{}
 		v, buf = gui.ParseNextUintField(buf)
-		d.Field0 = uint32(v)
+		d.CenterLabel = uint32(v)
 		// TODO: is this correct?
 		if p.widgets.staticText == nil {
 			p.widgets.staticText, _ = alloc.New(gui.StaticTextData{})

@@ -129,7 +129,7 @@ func newRadioButton(g *gui.GUI, parent *gui.Window, status gui.StatusFlags, px, 
 	}
 	d, _ := alloc.New(gui.RadioButtonData{})
 	if data != nil {
-		d.Field0 = data.Field0
+		d.CenterLabel = data.CenterLabel
 	}
 	win.WidgetData = unsafe.Pointer(d)
 	win.CopyDrawData(draw)

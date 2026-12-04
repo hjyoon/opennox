@@ -11,8 +11,10 @@ import (
 )
 
 type RadioButtonData struct {
-	Field0 uint32
+	CenterLabel uint32 // PE32 +0x00, tested at 004A8919 and 004A8ADF.
 }
+
+const radioButtonSelectEvent = 0x4008 // Programmatic selection in GAME.EXE 004A93C0.
 
 func (d *RadioButtonData) CWidgetData() unsafe.Pointer {
 	return unsafe.Pointer(d)
@@ -29,17 +31,17 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 		if !e {
 			win.DrawData().Field0 &^= 0x2
 		}
-		a1, _ := e.EventArgsC()
-		radioButtonNotify(win, EventControlFocusChanged, a1, uintptr(win.ID()))
+		focusWord, _ := e.EventArgsC()
+		radioButtonNotify(win, EventControlFocusChanged, focusWord, uintptr(win.ID()))
 		return RawEventResp(1)
 	default:
-		if e.EventCode() != 0x4008 {
+		if e.EventCode() != radioButtonSelectEvent {
 			return RawEventResp(0)
 		}
-		a1, _ := e.EventArgsC()
+		notifyParent, _ := e.EventArgsC()
 		parent := win.Parent()
 		if win.DrawData().Field0&0x4 == 0 {
-			if a1 == 1 {
+			if notifyParent == 1 {
 				radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), 0)
 			}
 			radioButtonSelectParent(win, parent, false)
@@ -55,15 +57,15 @@ func RadioButtonInit(win *Window) {
 		return
 	}
 	if win.Flags.Has(StatusImage) {
-		win.SetAllFuncs(radioButtonProc, radioButtonDrawImg, nil)
+		win.SetAllFuncs(handleRadioButtonInput_4A84E0, drawRadioButtonWithImage_4A8A20, nil)
 	} else {
-		win.SetAllFuncs(radioButtonProc, radioButtonDrawNoImg, nil)
+		win.SetAllFuncs(handleRadioButtonInput_4A84E0, drawRadioButtonWithoutImage_4A8820, nil)
 	}
 }
 
-func radioButtonNotify(win *Window, code int, a1, a2 uintptr) {
+func radioButtonNotify(win *Window, code int, firstArg, secondArg uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.Func94(AsWindowEvent(code, a1, a2))
+		parent.Func94(AsWindowEvent(code, firstArg, secondArg))
 	}
 }
 
@@ -87,7 +89,7 @@ func radioButtonSelectParent(win, parent *Window, toggle bool) {
 	}
 }
 
-func radioButtonProc(win *Window, e WindowEvent) WindowEventResp {
+func handleRadioButtonInput_4A84E0(win *Window, e WindowEvent) WindowEventResp {
 	switch e := e.(type) {
 	case WindowKeyPress:
 		switch e.Key {
@@ -115,13 +117,13 @@ func radioButtonProc(win *Window, e WindowEvent) WindowEventResp {
 				}
 				return RawEventResp(0)
 			}
-			a1, _ := e.EventArgsC()
-			radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), a1)
+			packedMousePosition, _ := e.EventArgsC()
+			radioButtonNotify(win, EventControlActivated, uintptr(unsafe.Pointer(win)), packedMousePosition)
 			radioButtonSelectParent(win, parent, false)
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
-			a1, _ := e.EventArgsC()
-			radioButtonNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), a1)
+			packedMousePosition, _ := e.EventArgsC()
+			radioButtonNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), packedMousePosition)
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
@@ -131,16 +133,16 @@ func radioButtonProc(win *Window, e WindowEvent) WindowEventResp {
 		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 |= 0x2
-				a1, _ := e.EventArgsC()
-				radioButtonNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), a1)
+				packedMousePosition, _ := e.EventArgsC()
+				radioButtonNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedMousePosition)
 				win.Focus()
 			}
 			return RawEventResp(1)
 		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 &^= 0x2
-				a1, _ := e.EventArgsC()
-				radioButtonNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), a1)
+				packedMousePosition, _ := e.EventArgsC()
+				radioButtonNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedMousePosition)
 			}
 			return RawEventResp(1)
 		default:
@@ -151,7 +153,7 @@ func radioButtonProc(win *Window, e WindowEvent) WindowEventResp {
 
 func radioButtonCentered(win *Window) bool {
 	data := (*RadioButtonData)(win.WidgetData)
-	return data != nil && data.Field0 != 0
+	return data != nil && data.CenterLabel != 0
 }
 
 func radioButtonDrawText(win *Window, draw *WindowData, imageMode bool) {
@@ -179,7 +181,7 @@ func radioButtonDrawText(win *Window, draw *WindowData, imageMode bool) {
 	r.DrawStringWrapped(font, draw.Text(), image.Rectangle{Min: pt, Max: pt.Add(image.Pt(win.SizeVal.X, 0))})
 }
 
-func radioButtonDrawNoImg(win *Window, draw *WindowData) int {
+func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
 	borderCl := draw.EnabledColor()
 	backCl := draw.BackgroundColor()
@@ -207,7 +209,7 @@ func radioButtonDrawNoImg(win *Window, draw *WindowData) int {
 	return 1
 }
 
-func radioButtonDrawImg(win *Window, draw *WindowData) int {
+func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
 	fg := r.Bag.AsImage(draw.EnImageHnd)
 	bg := r.Bag.AsImage(draw.BgImageHnd)

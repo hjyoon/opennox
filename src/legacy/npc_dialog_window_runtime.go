@@ -17,15 +17,20 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var npcDialogWindow *gui.Window
+const (
+	NPCDialogVoiceFileOffset_6E4A44 = 1115312 // GAME.EXE 0047A06C passes this slot to string lookup.
+	npcDialogChoiceOffset_6E6A50    = 1123516
+)
+
+var npcDialogWindow_6E6A58 *gui.Window
 var npcDialogProcC, npcDialogTooltipC unsafe.Pointer
 
-func Get_dword_5d4594_1123524() *gui.Window { return npcDialogWindow }
-func Sub_4799A0() int                       { return bool2int(createNPCDialogWindow()) }
-func Sub_479D10()                           { destroyNPCDialogWindow() }
+func NPCDialogWindow_6E6A58() *gui.Window { return npcDialogWindow_6E6A58 }
+func CreateNPCDialogWindow_4799A0() int   { return bool2int(createNPCDialogWindow()) }
+func DestroyNPCDialogWindow_479D10()      { destroyNPCDialogWindow() }
 
 func closeNPCDialogChoice() bool {
-	win := npcDialogWindow
+	win := npcDialogWindow_6E6A58
 	if win == nil || win.GetFlags().IsHidden() {
 		return false
 	}
@@ -36,13 +41,13 @@ func closeNPCDialogChoice() bool {
 func createNPCDialogWindow() bool {
 	*memmap.PtrUint32(0x5D4594, 1107052) = uint32(noxcolor.RGB5551Color(240, 128, 64).Color32())
 	root := Nox_new_window_from_file("Dialog.wnd", npcDialogWindowProc)
-	npcDialogWindow = root
+	npcDialogWindow_6E6A58 = root
 	if root == nil {
 		return false
 	}
 	root.AddCleanup(func() {
-		if npcDialogWindow == root {
-			npcDialogWindow, clientUIWords.dialog_active = nil, 0
+		if npcDialogWindow_6E6A58 == root {
+			npcDialogWindow_6E6A58, clientUIWords.dialog_active = nil, 0
 		}
 	})
 	if npcDialogProcC != nil {
@@ -57,10 +62,10 @@ func createNPCDialogWindow() bool {
 	}
 
 	slider, up, down := root.ChildByID(3904), root.ChildByID(3903), root.ChildByID(3902)
-	list, done := root.ChildByID(3901), root.ChildByID(3906)
+	list, done := root.ChildByID(3901), root.ChildByID(gui.NPCDialogDoneButtonID)
 	if slider == nil || up == nil || down == nil || done == nil || list == nil || list.WidgetData == nil {
 		destroyClientWindow(root)
-		npcDialogWindow = nil
+		npcDialogWindow_6E6A58 = nil
 		return false
 	}
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
@@ -103,8 +108,8 @@ func drawNPCDialogBackground(_ *gui.Window, draw *gui.WindowData) int {
 }
 
 func destroyNPCDialogWindow() {
-	destroyClientWindow(npcDialogWindow)
-	npcDialogWindow, clientUIWords.dialog_active = nil, 0
+	destroyClientWindow(npcDialogWindow_6E6A58)
+	npcDialogWindow_6E6A58, clientUIWords.dialog_active = nil, 0
 }
 
 func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
@@ -115,9 +120,9 @@ func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
 		},
 		Done: func() { closeNPCDialogChoice() },
 		Repeat: func() {
-			// Use the same native pointer slot as guiOpenNPCDialogRaw. The
+			// Use the same native pointer slot as showNPCDialog_479D30. The
 			// packed PE32 DWORD is neither this slot nor a host-width pointer.
-			file := (*byte)(*memmap.PtrPtr(0x5D4594, 1115312))
+			file := (*byte)(*memmap.PtrPtr(0x5D4594, NPCDialogVoiceFileOffset_6E4A44))
 			Dialogs.QueueDialogFile_44D900(alloc.GoString(file), 100)
 		},
 		Answer: npcDialogSendResponse,
@@ -125,7 +130,7 @@ func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {
 }
 
 func npcDialogSendResponse(choice byte) {
-	*memmap.PtrUint8(0x5D4594, 1123516) = choice
+	*memmap.PtrUint8(0x5D4594, npcDialogChoiceOffset_6E6A50) = choice
 	packet := [3]byte{byte(netmsg.MSG_DIALOG), 2, choice}
 	GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind0, packet[:])
 }

@@ -68,7 +68,7 @@ func (sc *e2eScenario) OpenHenrickDialog(name string) {
 		e2eLog.Printf("WOLF PURCHASE DIALOG OPEN: via stock StartDialog service frame=%d", noxServer.Frame())
 	})
 	sc.addWhen(0, name+" wait for stock Yes button", 300, func() bool {
-		dialog := legacy.Get_dword_5d4594_1123524()
+		dialog := legacy.NPCDialogWindow_6E6A58()
 		if dialog == nil || dialog.GetFlags().IsHidden() {
 			return false
 		}
@@ -79,7 +79,7 @@ func (sc *e2eScenario) OpenHenrickDialog(name string) {
 
 func (sc *e2eScenario) ClickNPCDialogYes(name string) {
 	sc.add(0, name, func() {
-		dialog := legacy.Get_dword_5d4594_1123524()
+		dialog := legacy.NPCDialogWindow_6E6A58()
 		if dialog == nil || dialog.GetFlags().IsHidden() {
 			e2eError(fmt.Errorf("NPC Yes/No dialog is not active"))
 			return

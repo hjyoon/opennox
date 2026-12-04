@@ -1063,7 +1063,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Nox_gui_itemAmount_init_4BFEF0() == 0 {
 		return errors.New("nox_gui_itemAmount_init_4BFEF0 failed")
 	}
-	if legacy.Sub_4799A0() == 0 {
+	if legacy.CreateNPCDialogWindow_4799A0() == 0 {
 		return errors.New("sub_4799A0 failed")
 	}
 	if legacy.Nox_xxx_cliPrepareGameplay1_460E60() == 0 {
@@ -1446,7 +1446,7 @@ func destroyGameplayWindows_473840() {
 	legacy.Sub_4BFD10()
 	legacy.Sub_49B490()
 	legacy.Sub_478F80()
-	legacy.Sub_479D10()
+	legacy.DestroyNPCDialogWindow_479D10()
 	legacy.Sub_4AB470()
 	legacy.DestroyVoteIndicator_4C34A0()
 	legacy.Sub_445770()

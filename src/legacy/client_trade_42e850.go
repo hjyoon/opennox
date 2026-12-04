@@ -37,5 +37,5 @@ func Nox_xxx_clientTrade_42E850(dr *client.Drawable) {
 		// not address StatusFlags on 64-bit builds.
 		playerStatus = pl.StatusFlags
 	}
-	clientTrade42E850(dr, playerStatus, Sub_47A260(), EscapeMenuVisible_446360())
+	clientTrade42E850(dr, playerStatus, NPCDialogActive_47A260(), EscapeMenuVisible_446360())
 }

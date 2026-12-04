@@ -25,5 +25,5 @@ func NPCDialogProc479B00() unsafe.Pointer { return C.nox_xxx_guiDialog_479B00 }
 func npcDialogPauseSlot479B00() *uint32 { return &clientBookStateStorage.rewardActive }
 
 func npcDialogWindowSlot479B00() **gui.Window {
-	return &npcDialogWindow
+	return &npcDialogWindow_6E6A58
 }

@@ -1,5 +1,12 @@
 package gui
 
+const (
+	NPCDialogDoneButtonID   = 3906
+	NPCDialogRepeatButtonID = 3907
+	NPCDialogYesButtonID    = 3908
+	NPCDialogNoButtonID     = 3909
+)
+
 // NPCDialogRuntime479B00 supplies the original dialog button side effects.
 // Repeat must load the current filename when invoked, after the click sound;
 // the PE32 file pointer is not a DWORD on native 64-bit hosts.
@@ -24,13 +31,13 @@ func NPCDialogProc479B00(event int, button *Window, r NPCDialogRuntime479B00) in
 	}
 	r.ClickSound()
 	switch id {
-	case 3906:
+	case NPCDialogDoneButtonID:
 		r.Done()
-	case 3907:
+	case NPCDialogRepeatButtonID:
 		r.Repeat()
-	case 3908:
+	case NPCDialogYesButtonID:
 		r.Answer(1)
-	case 3909:
+	case NPCDialogNoButtonID:
 		r.Answer(2)
 	}
 	return 0

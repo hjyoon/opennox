@@ -13,7 +13,7 @@ func updateBookVisibility(show bool) int32 {
 		return 0
 	}
 	if !show {
-		if result := Sub_47A260(); result != 0 {
+		if result := NPCDialogActive_47A260(); result != 0 {
 			return int32(result)
 		}
 	}

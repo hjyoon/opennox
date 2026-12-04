@@ -32,7 +32,11 @@ const (
 	guiDialogHelpID       = 4010
 )
 
-const modalDialogFlagsOffset_69F0B4 = 830240
+const (
+	modalDialogFlagsOffset_69F0B4  = 830240
+	npcDialogSavedHUDOffset_5AC75C = 153436
+	npcDialogSoundIDOffset_6E6A5C  = 1123528
+)
 
 var (
 	activeModalDialog_69F0A4          *gui.Window
@@ -278,8 +282,8 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 			dismissActiveDialog_44A400()
 		case guiDialogDisconnectID: // Disconnect
 			changeWOLState_41E300(9)
-			v5 := legacy.WOLState_41E2F0()
-			legacy.EnqueueWOLStateEvent_41DA70(v5, 8)
+			lobbyState := legacy.WOLState_41E2F0()
+			legacy.EnqueueWOLStateEvent_41DA70(lobbyState, 8)
 			clearModalDialogFlags_44A200(gui.DialogDisconnectButton)
 			dismissActiveDialog_44A400()
 		case guiDialogHelpID: // Help
@@ -314,79 +318,79 @@ func setModalDialogFont_44A360(useLargeFont int) {
 	activeModalDialog_69F0A4.ChildByID(guiDialogTextID).DrawData().SetFont(font)
 }
 
-func guiCloseNPCDialog() {
-	root := legacy.Get_dword_5d4594_1123524()
+func closeNPCDialog_47A1F0() {
+	root := legacy.NPCDialogWindow_6E6A58()
 	sub := root.ChildByID(3901)
 	sub.Func94(gui.AsWindowEvent(0x400F, 0, 0))
 	legacy.Nox_xxx_wnd_46ABB0(root, 0)
 	root.SetHidden(true)
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
-	legacy.Set_dword_5d4594_1123520(0)
-	if !nox_client_renderGUI_80828 && memmap.Uint32(0x587000, 153436) == 1 {
+	legacy.SetNPCDialogActive_6E6A54(0)
+	if !nox_client_renderGUI_80828 && memmap.Uint32(0x587000, npcDialogSavedHUDOffset_5AC75C) == 1 {
 		nox_client_renderGUI_80828 = true
 	}
 }
 
 func guiOpenNPCDialogID(title string, snd sound.ID, str strman.ID, pic string, flags server.DialogFlags) {
-	guiNPCDialogSetTextID(str)
-	guiOpenNPCDialogRaw(title, snd, pic, flags)
+	setNPCDialogTextID_47A020(str)
+	showNPCDialog_479D30(title, snd, pic, flags)
 }
 
 func guiOpenNPCDialog(title string, snd sound.ID, str string, pic string, flags server.DialogFlags) {
-	guiNPCDialogSetText(str)
-	guiOpenNPCDialogRaw(title, snd, pic, flags)
+	setNPCDialogText(str)
+	showNPCDialog_479D30(title, snd, pic, flags)
 }
 
-func guiOpenNPCDialogRaw(title string, snd sound.ID, pic string, flags server.DialogFlags) {
+func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string, flags server.DialogFlags) {
 	c := noxClient
-	root := legacy.Get_dword_5d4594_1123524()
+	root := legacy.NPCDialogWindow_6E6A58()
 	legacy.HideEscapeMenu_445C20()
 	root.SetPos(videoGetWindowSize().Sub(root.Size()))
-	img := nox_xxx_gLoadImg(pic)
-	root.ChildByID(3905).DrawData().SetBackgroundImage(img)
+	portrait := nox_xxx_gLoadImg(portraitName)
+	root.ChildByID(3905).DrawData().SetBackgroundImage(portrait)
 	root.ChildByID(3910).Func94(&gui.StaticTextSetText{Str: title})
-	v8 := root.ChildByID(3908)
-	if flags&0x1 != 0 {
-		legacy.Nox_xxx_wnd_46ABB0(v8, 1)
-		v8.SetHidden(false)
-		v8.Off.Y = 5
+	yesButton := root.ChildByID(gui.NPCDialogYesButtonID)
+	if flags&server.DialogYesNo != 0 {
+		legacy.Nox_xxx_wnd_46ABB0(yesButton, 1)
+		yesButton.SetHidden(false)
+		yesButton.Off.Y = 5
 
-		v9 := root.ChildByID(3909)
-		legacy.Nox_xxx_wnd_46ABB0(v9, 1)
-		v9.SetHidden(false)
-		v9.Off.Y = 35
+		noButton := root.ChildByID(gui.NPCDialogNoButtonID)
+		legacy.Nox_xxx_wnd_46ABB0(noButton, 1)
+		noButton.SetHidden(false)
+		noButton.Off.Y = 35
 	} else {
-		legacy.Nox_xxx_wnd_46ABB0(v8, 0)
-		v8.SetHidden(true)
+		legacy.Nox_xxx_wnd_46ABB0(yesButton, 0)
+		yesButton.SetHidden(true)
 
-		v12 := root.ChildByID(3909)
-		legacy.Nox_xxx_wnd_46ABB0(v12, 0)
-		v12.SetHidden(true)
+		noButton := root.ChildByID(gui.NPCDialogNoButtonID)
+		legacy.Nox_xxx_wnd_46ABB0(noButton, 0)
+		noButton.SetHidden(true)
 	}
-	v10 := root.ChildByID(3906)
-	v11 := c.Strings().GetStringInFile("Dialog.wnd:Done", "GUIDlg.c")
-	sub_46AEE0(v10, v11)
-	legacy.Nox_xxx_wnd_46ABB0(v10, 1)
-	v10.SetHidden(false)
-	setNPCDialogWindowY479D30(v10, 95)
-	v13 := root.ChildByID(3907)
-	legacy.Nox_xxx_wnd_46ABB0(v13, 1)
-	v13.SetHidden(false)
-	setNPCDialogWindowY479D30(v13, 65)
-	if flags&0x2 != 0 {
-		v14 := root.ChildByID(3906)
-		v15 := c.Strings().GetStringInFile("Dialog.wnd:Next", "GUIDlg.c")
-		sub_46AEE0(v14, v15)
+	doneButton := root.ChildByID(gui.NPCDialogDoneButtonID)
+	doneLabel := c.Strings().GetStringInFile("Dialog.wnd:Done", "GUIDlg.c")
+	sub_46AEE0(doneButton, doneLabel)
+	legacy.Nox_xxx_wnd_46ABB0(doneButton, 1)
+	doneButton.SetHidden(false)
+	setNPCDialogWindowY479D30(doneButton, 95)
+	repeatButton := root.ChildByID(gui.NPCDialogRepeatButtonID)
+	legacy.Nox_xxx_wnd_46ABB0(repeatButton, 1)
+	repeatButton.SetHidden(false)
+	setNPCDialogWindowY479D30(repeatButton, 65)
+	if flags&server.DialogNext != 0 {
+		nextButton := root.ChildByID(gui.NPCDialogDoneButtonID)
+		nextLabel := c.Strings().GetStringInFile("Dialog.wnd:Next", "GUIDlg.c")
+		sub_46AEE0(nextButton, nextLabel)
 	}
 	legacy.CloseInventoryTray_467C10()
 	legacy.Nox_xxx_bookHideMB_45ACA0(0)
-	*memmap.PtrUint32(0x587000, 153436) = uint32(nox_client_getRenderGUI())
+	*memmap.PtrUint32(0x587000, npcDialogSavedHUDOffset_5AC75C) = uint32(nox_client_getRenderGUI())
 	nox_client_renderGUI_80828 = false
 	legacy.Nox_xxx_wnd_46ABB0(root, 1)
 	root.ShowModal()
-	*memmap.PtrUint32(0x5D4594, 1123528) = uint32(snd)
-	legacy.Dialogs.QueueDialogFile_44D900(alloc.GoString((*byte)(*memmap.PtrPtr(0x5D4594, 1115312))), 100)
-	legacy.Set_dword_5d4594_1123520(1)
+	*memmap.PtrUint32(0x5D4594, npcDialogSoundIDOffset_6E6A5C) = uint32(voiceSound)
+	legacy.Dialogs.QueueDialogFile_44D900(alloc.GoString((*byte)(*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44))), 100)
+	legacy.SetNPCDialogActive_6E6A54(1)
 }
 
 // setNPCDialogWindowY479D30 preserves the two direct PE32 stores at
@@ -398,89 +402,89 @@ func setNPCDialogWindowY479D30(win *gui.Window, y int) {
 	win.SetOffs(off)
 }
 
-func guiNPCDialogSetTextID(str strman.ID) {
+func setNPCDialogTextID_47A020(str strman.ID) {
 	c := noxClient
-	v, _ := c.Strings().GetVariantInFile(str, "GUIDlg.c")
-	text := v.Str
-	*memmap.PtrPtr(0x5D4594, 1115312) = unsafe.Pointer(alloc.InternCString(v.Str2))
-	guiNPCDialogSetText(text)
+	variant, _ := c.Strings().GetVariantInFile(str, "GUIDlg.c")
+	text := variant.Str
+	*memmap.PtrPtr(0x5D4594, legacy.NPCDialogVoiceFileOffset_6E4A44) = unsafe.Pointer(alloc.InternCString(variant.Str2))
+	setNPCDialogText(text)
 }
 
-func guiNPCDialogSetText(text string) {
+func setNPCDialogText(text string) {
 	c := noxClient
-	root := legacy.Get_dword_5d4594_1123524()
-	win := root.ChildByID(3901)
-	win.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	font := win.DrawData().Font()
+	root := legacy.NPCDialogWindow_6E6A58()
+	textList := root.ChildByID(3901)
+	textList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	font := textList.DrawData().Font()
 	line := ""
-	wd := win.WidgetData
-	winW := win.Size().X - 10
+	listData := textList.WidgetData
+	maxLineWidth := textList.Size().X - 10
 	text = strings.ReplaceAll(text, "\r", "")
-	sub := strings.Split(text, "\n")
-	cur := -1
+	sourceLines := strings.Split(text, "\n")
+	sourceIndex := -1
 	nextLine := func() (string, bool) {
-		cur++
-		if cur >= len(sub) {
+		sourceIndex++
+		if sourceIndex >= len(sourceLines) {
 			return "", false
 		}
-		return sub[cur], true
+		return sourceLines[sourceIndex], true
 	}
-	result, _ := nextLine()
-	v10 := result
-	str1115324 := ""
-	v11 := 0
+	inputLine, _ := nextLine()
+	currentSourceLine := inputLine
+	wrappedLine := ""
+	addedRows := 0
 	for {
 		if line == "" {
-			line = result
+			line = inputLine
 		}
-		v6 := len(line)
-		strW := c.r.GetStringSizeWrapped(font, line, 0).X
-		v7 := v6
-	loopX:
-		for strW > winW {
-			v6 = v7
-			if v7 == 0 {
-				v6 = c.r.GetStringSizeWrapped(font, line, winW).X
+		wrapIndex := len(line)
+		lineWidth := c.r.GetStringSizeWrapped(font, line, 0).X
+		breakSearchStart := wrapIndex
+	findWrap:
+		for lineWidth > maxLineWidth {
+			wrapIndex = breakSearchStart
+			if breakSearchStart == 0 {
+				wrapIndex = c.r.GetStringSizeWrapped(font, line, maxLineWidth).X
 				break
 			}
-			if v6 == len(line) {
-				v6--
+			if wrapIndex == len(line) {
+				wrapIndex--
 			}
-			for line[v6] != ' ' {
-				v6--
-				if v6 == 0 {
-					break loopX
+			for line[wrapIndex] != ' ' {
+				wrapIndex--
+				if wrapIndex == 0 {
+					break findWrap
 				}
 			}
-			if v6 == 0 {
-				v6 = c.r.GetStringSizeWrapped(font, line, winW).X
+			if wrapIndex == 0 {
+				wrapIndex = c.r.GetStringSizeWrapped(font, line, maxLineWidth).X
 				break
 			}
-			v7 = v6 - 1
-			str1115324 = line[:v6]
-			strW = c.r.GetStringSizeWrapped(font, str1115324, 0).X
+			breakSearchStart = wrapIndex - 1
+			wrappedLine = line[:wrapIndex]
+			lineWidth = c.r.GetStringSizeWrapped(font, wrappedLine, 0).X
 		}
-		str1115324 = line[:v6]
-		line = strings.TrimPrefix(line[v6:], " ")
-		if v11 >= int(*(*int16)(wd)) {
+		wrappedLine = line[:wrapIndex]
+		line = strings.TrimPrefix(line[wrapIndex:], " ")
+		if addedRows >= int(*(*int16)(listData)) {
 			break
 		}
-		win.Func94(&WindowListAddText{Text: str1115324, ColorIndex: -1})
+		textList.Func94(&WindowListAddText{Text: wrappedLine, ColorIndex: -1})
 		if len(line) != 0 {
-			result = v10
+			inputLine = currentSourceLine
 		} else {
 			var ok bool
-			result, ok = nextLine()
+			inputLine, ok = nextLine()
 			if !ok {
 				break
 			}
-			v10 = result
-			line = result
+			currentSourceLine = inputLine
+			line = inputLine
 		}
-		v11++
-		//if result == "" {
+		addedRows++
+		//if inputLine == "" {
 		//	break
 		//}
-		result = v10
+		inputLine = currentSourceLine
 	}
 }

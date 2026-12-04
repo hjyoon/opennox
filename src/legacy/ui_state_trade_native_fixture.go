@@ -160,7 +160,7 @@ func uiStateWordPublic(i int) int64 {
 	case 12:
 		return int64(Sub_479590())
 	case 13:
-		return int64(Sub_47A260())
+		return int64(NPCDialogActive_47A260())
 	}
 	panic("invalid getter")
 }

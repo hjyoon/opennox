@@ -65,16 +65,15 @@ func get_dword_5d4594_3799468() int32 {
 }
 
 //export set_dword_5d4594_3799468
-func set_dword_5d4594_3799468(v_cgo int32) {
-	v := int(v_cgo)
-	GetClient().Cli().GUI.ViewportMarginsDirty_973F78 = v
+func set_dword_5d4594_3799468(dirty int32) {
+	GetClient().Cli().GUI.ViewportMarginsDirty_973F78 = int(dirty)
 }
 
 //export nox_window_new
-func nox_window_new(par *nox_window, flags, a3, a4, w, h C.int, fnc C.nox_window_init_proc) *nox_window {
-	win := GetClient().Cli().GUI.NewWindowRaw(asWindow(par), gui.StatusFlags(flags), int(a3), int(a4), int(w), int(h), nil)
-	if fnc != nil {
-		win.SetInitializerC(unsafe.Pointer(fnc))
+func nox_window_new(parent *nox_window, flags, x, y, width, height C.int, initProc C.nox_window_init_proc) *nox_window {
+	win := GetClient().Cli().GUI.NewWindowRaw(asWindow(parent), gui.StatusFlags(flags), int(x), int(y), int(width), int(height), nil)
+	if initProc != nil {
+		win.SetInitializerC(unsafe.Pointer(initProc))
 		win.Func94(gui.WindowInit{})
 	}
 	return (*nox_window)(win.C())
@@ -99,14 +98,14 @@ func nox_xxx_wndSetID_46B080(win *nox_window, id_cgo int32) int32 {
 }
 
 //export nox_window_set_all_funcs
-func nox_window_set_all_funcs(p *nox_window, a2 unsafe.Pointer, draw unsafe.Pointer, tooltip unsafe.Pointer) C.int {
-	if p == nil {
+func nox_window_set_all_funcs(window *nox_window, eventProc, drawProc, tooltipProc unsafe.Pointer) C.int {
+	if window == nil {
 		return -2
 	}
-	win := asWindow(p)
-	win.SetFunc93C(a2)
-	win.SetDrawC(draw)
-	win.SetTooltipFunc(tooltip)
+	win := asWindow(window)
+	win.SetFunc93C(eventProc)
+	win.SetDrawC(drawProc)
+	win.SetTooltipFunc(tooltipProc)
 	return 0
 }
 
@@ -143,57 +142,55 @@ func nox_gui_winSetFunc96_46B070(win *nox_window, fnc unsafe.Pointer) {
 }
 
 //export nox_xxx_wndSetRectColor2MB_46AFE0
-func nox_xxx_wndSetRectColor2MB_46AFE0(win *nox_window, a2_cgo int32) int32 {
-	a2 := int(a2_cgo)
+func nox_xxx_wndSetRectColor2MB_46AFE0(win *nox_window, packedColor int32) int32 {
 	if win == nil {
 		return int32(-2)
 	}
-	// TODO: not sure if the color format is correct
-	asWindow(win).DrawData().SetBackgroundColor(noxcolor.RGBA5551(a2))
+	// GAME.EXE 0046AFF2 stores this color at PE32 Window +0x38.
+	asWindow(win).DrawData().SetBackgroundColor(noxcolor.RGBA5551(int(packedColor)))
 	return int32(0)
 }
 
 //export nox_window_call_field_94_fnc
-func nox_window_call_field_94_fnc(p *nox_window, a2_cgo int32, a3, a4 uintptr, file *C.char, line_cgo int32) uintptr {
-	return callLegacyWindowField94(p, int(a2_cgo), a3, a4, nil, file, int(line_cgo))
+func nox_window_call_field_94_fnc(window *nox_window, eventCode int32, firstWord, secondWord uintptr, file *C.char, line int32) uintptr {
+	return callLegacyWindowField94(window, int(eventCode), firstWord, secondWord, nil, file, int(line))
 }
 
-func callLegacyWindowField94(p *nox_window, event int, a1, a2 uintptr, pointer unsafe.Pointer, file *C.char, line int) uintptr {
-	win := resolveLegacyWindow(p, "field94", file, line)
+func callLegacyWindowField94(window *nox_window, eventCode int, firstWord, secondWord uintptr, pointerArg unsafe.Pointer, file *C.char, line int) uintptr {
+	win := resolveLegacyWindow(window, "field94", file, line)
 	if win == nil {
 		return 0
 	}
 	if guiDebug {
-		if pointer != nil {
-			a1 = uintptr(pointer)
+		if pointerArg != nil {
+			firstWord = uintptr(pointerArg)
 		}
-		guiLog.Printf("nox_window_call_field_94(%p, %x, %x, %x): %s:%d", p, event, a1, a2, GoString(file), line)
+		guiLog.Printf("nox_window_call_field_94(%p, %x, %x, %x): %s:%d", window, eventCode, firstWord, secondWord, GoString(file), line)
 	}
-	var ev gui.WindowEvent
-	if pointer != nil {
-		ev = gui.AsWindowPointerEvent(event, pointer, a2)
+	var event gui.WindowEvent
+	if pointerArg != nil {
+		event = gui.AsWindowPointerEvent(eventCode, pointerArg, secondWord)
 	} else {
-		ev = gui.AsWindowEvent(event, a1, a2)
+		event = gui.AsWindowEvent(eventCode, firstWord, secondWord)
 	}
-	r := win.Func94(ev)
-	if r == nil {
+	result := win.Func94(event)
+	if result == nil {
 		return 0
 	}
-	return r.EventRespC()
+	return result.EventRespC()
 }
 
 //export nox_window_call_field_93
-func nox_window_call_field_93(p *nox_window, a2_cgo int32, a3, a4 uintptr) uintptr {
-	a2 := int(a2_cgo)
-	win := resolveLegacyWindow(p, "field93", nil, 0)
+func nox_window_call_field_93(window *nox_window, eventCode int32, firstWord, secondWord uintptr) uintptr {
+	win := resolveLegacyWindow(window, "field93", nil, 0)
 	if win == nil {
 		return 0
 	}
-	r := win.Func93(gui.AsWindowEvent(a2, a3, a4))
-	if r == nil {
+	result := win.Func93(gui.AsWindowEvent(int(eventCode), firstWord, secondWord))
+	if result == nil {
 		return 0
 	}
-	return r.EventRespC()
+	return result.EventRespC()
 }
 
 //export nox_xxx_wndGetChildByID_46B0C0

@@ -402,7 +402,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			return 135
 		case 4:
 			if nox_client_isConnected() {
-				guiCloseNPCDialog()
+				closeNPCDialog_47A1F0()
 				if pl := getCurPlayer(); pl != nil {
 					legacy.Nox_xxx_playerUnsetStatus_417530(pl, 512)
 				}

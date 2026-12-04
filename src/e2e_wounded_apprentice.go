@@ -101,7 +101,7 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 		ns.StartDialog(ns.toObj(wounded), ns.GetHost())
 	})
 	sc.addWhen(0, name+" stock dialog death", 300, func() bool {
-		root := legacy.Get_dword_5d4594_1123524()
+		root := legacy.NPCDialogWindow_6E6A58()
 		return root != nil && !root.GetFlags().IsHidden() && host.UpdateDataPlayer().DialogWith == wounded
 	}, func() {
 		if corpse.HealthData.Cur != 0 || !corpse.Flags().Has(object.FlagDead) || corpse.PosVec != corpsePos || wounded.HealthData.Cur != woundedHP || wounded.PosVec != woundedPos || !identities() {
@@ -112,7 +112,7 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 	})
 	sc.ClickNPCDialogDone(name + " real Done input")
 	sc.addWhen(0, name+" actual close", 300, func() bool {
-		root := legacy.Get_dword_5d4594_1123524()
+		root := legacy.NPCDialogWindow_6E6A58()
 		return host.UpdateDataPlayer().DialogWith == nil && (root == nil || root.GetFlags().IsHidden())
 	}, func() { closed = noxServer.Frame() })
 	sc.addWhen(0, name+" stock corpse replacement", 300, func() bool {

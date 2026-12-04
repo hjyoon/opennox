@@ -45,7 +45,7 @@ func e2eNPCDialogText479B00(root *gui.Window) (string, error) {
 }
 
 func (f *e2eNPCDialogRepeatFixture479B00) snapshot() error {
-	f.root = legacy.Get_dword_5d4594_1123524()
+	f.root = legacy.NPCDialogWindow_6E6A58()
 	if f.root == nil || f.root.GetFlags().IsHidden() {
 		return fmt.Errorf("stock dialog is not visible")
 	}
@@ -74,7 +74,7 @@ func (f *e2eNPCDialogRepeatFixture479B00) snapshot() error {
 }
 
 func (f *e2eNPCDialogRepeatFixture479B00) surface() error {
-	root := legacy.Get_dword_5d4594_1123524()
+	root := legacy.NPCDialogWindow_6E6A58()
 	if root != f.root || root == nil || root.GetFlags().IsHidden() {
 		return fmt.Errorf("Repeat changed/closed the NPC dialog")
 	}
@@ -163,7 +163,7 @@ func (sc *e2eScenario) CheckNPCDialogRepeat(count int, name string) {
 		}
 	})
 	sc.addWhen(0, name+" stock opening voice", 6000, func() bool {
-		root := legacy.Get_dword_5d4594_1123524()
+		root := legacy.NPCDialogWindow_6E6A58()
 		return root != nil && !root.GetFlags().IsHidden() && legacy.Dialogs != nil && legacy.Dialogs.State() == 3 && legacy.Dialogs.GetStream() != 0 && legacy.Dialogs.RequestedFile() != ""
 	}, func() {
 		if err := f.snapshot(); err != nil {
@@ -189,7 +189,7 @@ func (sc *e2eScenario) CheckNPCDialogRepeat(count int, name string) {
 	}
 	sc.ClickNPCDialogDone(name + " actual Done")
 	sc.addWhen(0, name+" actual close", 1200, func() bool {
-		root := legacy.Get_dword_5d4594_1123524()
+		root := legacy.NPCDialogWindow_6E6A58()
 		return root == f.root && root.GetFlags().IsHidden()
 	}, func() { e2eLog.Printf("NPC REPEAT COMPLETE: replays=%d file=%q Done-closed=true", count, f.file) })
 }

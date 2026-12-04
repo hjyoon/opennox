@@ -57,8 +57,8 @@ func TestClientTrade42E850PreservesNativePointersAndQueuesPacket(t *testing.T) {
 	t.Cleanup(func() { GetServer = oldGetServer })
 
 	oldPlayer := LocalClientPlayer_853BB0()
-	oldDialogState := Sub_47A260()
-	Set_dword_5d4594_1123520(0)
+	oldDialogState := NPCDialogActive_47A260()
+	SetNPCDialogActive_6E6A54(0)
 
 	dr := new(client.Drawable)
 	player := new(server.Player)
@@ -67,7 +67,7 @@ func TestClientTrade42E850PreservesNativePointersAndQueuesPacket(t *testing.T) {
 	pin.Pin(player)
 	t.Cleanup(func() {
 		SetLocalClientPlayer_853BB0(oldPlayer)
-		Set_dword_5d4594_1123520(oldDialogState)
+		SetNPCDialogActive_6E6A54(oldDialogState)
 		pin.Unpin()
 	})
 	dr.NetCode32 = 0x1234

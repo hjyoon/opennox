@@ -18,7 +18,7 @@ func init() {
 func sub_479950() C.int { return C.int(bool2int(closeNPCDialogChoice())) }
 
 //export sub_4799A0
-func sub_4799A0() C.int { return C.int(Sub_4799A0()) }
+func sub_4799A0() C.int { return C.int(CreateNPCDialogWindow_4799A0()) }
 
 //export sub_479BE0
 func sub_479BE0(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
@@ -42,6 +42,6 @@ func sub_479D00() C.int {
 
 //export sub_479D10
 func sub_479D10() C.int {
-	Sub_479D10()
+	DestroyNPCDialogWindow_479D10()
 	return 0
 }

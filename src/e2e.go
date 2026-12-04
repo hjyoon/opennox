@@ -913,7 +913,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 	})
 
 	sc.addWhen(0, name+" wait for Necromancer dialog", 1200, func() bool {
-		dialog := legacy.Get_dword_5d4594_1123524()
+		dialog := legacy.NPCDialogWindow_6E6A58()
 		if dialog == nil || dialog.GetFlags().IsHidden() {
 			return false
 		}
@@ -969,7 +969,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			e2eError(fmt.Errorf("Con02A SummonTrigger was never enabled"))
 			return
 		}
-		if dialog := legacy.Get_dword_5d4594_1123524(); dialog != nil && !dialog.GetFlags().IsHidden() {
+		if dialog := legacy.NPCDialogWindow_6E6A58(); dialog != nil && !dialog.GetFlags().IsHidden() {
 			e2eError(fmt.Errorf("Con02A Necromancer dialog remained visible after NecroDone"))
 			return
 		}
@@ -1019,7 +1019,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			e2eError(fmt.Errorf("Con02A setpiece ended without a real Clyde Sword hit"))
 			return
 		}
-		if dialog := legacy.Get_dword_5d4594_1123524(); dialog != nil && !dialog.GetFlags().IsHidden() {
+		if dialog := legacy.NPCDialogWindow_6E6A58(); dialog != nil && !dialog.GetFlags().IsHidden() {
 			e2eError(fmt.Errorf("Con02A Necromancer dialog remained visible after the setpiece ended"))
 			return
 		}
@@ -8494,7 +8494,7 @@ func (sc *e2eScenario) ClickChapterBriefing(name string) {
 
 func (sc *e2eScenario) ClickNPCDialogDone(name string) {
 	sc.add(0, name, func() {
-		dialog := legacy.Get_dword_5d4594_1123524()
+		dialog := legacy.NPCDialogWindow_6E6A58()
 		if dialog == nil || dialog.GetFlags().IsHidden() {
 			e2eError(fmt.Errorf("NPC dialog is not active"))
 			return
@@ -8913,7 +8913,7 @@ func (sc *e2eScenario) OpenMapShopkeeper(id, name string) {
 			e2eError(fmt.Errorf("map shopkeeper %q wire code resolved to %p, want %p", id, resolved, e2e.shopMerchant))
 			return
 		}
-		if dialogState, inventoryState := legacy.Sub_47A260(), legacy.Sub_478030(); dialogState != 0 || inventoryState != 0 || coopSaveRequested_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.TradeSession != nil {
+		if dialogState, inventoryState := legacy.NPCDialogActive_47A260(), legacy.Sub_478030(); dialogState != 0 || inventoryState != 0 || coopSaveRequested_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.TradeSession != nil {
 			e2eError(fmt.Errorf("map shopkeeper %q request gates are active: cursor=%d client dialog=%d inventory=%d blocked=%t server dialog=%p trade=%p",
 				id, noxClient.Nox_client_getCursorType(), dialogState, inventoryState, coopSaveRequested_4DB1B0(), serverUpdate.DialogWith, serverUpdate.TradeSession))
 			return

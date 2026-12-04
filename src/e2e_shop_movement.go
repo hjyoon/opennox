@@ -24,7 +24,7 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 			return false
 		}
 		if dialog {
-			root := legacy.Get_dword_5d4594_1123524()
+			root := legacy.NPCDialogWindow_6E6A58()
 			return root != nil && !root.GetFlags().IsHidden()
 		}
 		return host.UpdateDataPlayer().TradeSession != nil

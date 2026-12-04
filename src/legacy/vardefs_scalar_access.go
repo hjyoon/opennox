@@ -416,8 +416,8 @@ func ImportantRecipientMaskPtr_85B404() *uint32 {
 	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.importantRecipientMask_85B404))
 }
 
-func Set_dword_5d4594_1123520(v int) {
-	clientUIWords.dialog_active = uint32(v)
+func SetNPCDialogActive_6E6A54(active int) {
+	clientUIWords.dialog_active = uint32(active)
 }
 
 func ClientHighlightColor_853BAC() uint32 {

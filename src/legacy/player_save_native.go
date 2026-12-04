@@ -454,10 +454,10 @@ func playerStatusReadRuntime41AA30(cf *cryptfile.CryptFile, unit *server.Object)
 			Nox_xxx_playerManaRefresh_4EECF0(unit)
 		},
 		storeCurrentHP: func(current uint16) {
-			*memmap.PtrUint32(0x5D4594, 527696) = uint32(current)
+			*memmap.PtrUint32(0x5D4594, playerSaveHealthOffset_6552E4) = uint32(current)
 		},
 		storeCurrentMana: func(current uint16) {
-			*memmap.PtrUint32(0x5D4594, 527700) = uint32(current)
+			*memmap.PtrUint32(0x5D4594, playerSaveManaOffset_6552E8) = uint32(current)
 		},
 		setPoison: func(unit *server.Object, poison byte) {
 			setSomePoisonDataCall4EEA90(unit, int32(poison))

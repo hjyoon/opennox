@@ -13,8 +13,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	CurrentPlayerSaveInfoOffset_85DEE0 = 10980 // GAME.EXE 0x41C44D supplies the file info record.
+)
+
 func clientSaveFileInfo() *server.SaveGameInfo {
-	return memmap.PtrT[server.SaveGameInfo](0x85B3FC, 10980)
+	return memmap.PtrT[server.SaveGameInfo](0x85B3FC, CurrentPlayerSaveInfoOffset_85DEE0)
 }
 
 func saveFileInfoBytes(cf *cryptfile.CryptFile, buf []byte) error {
@@ -108,7 +112,7 @@ func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) err
 	if err := saveFileInfoString(cf, info.PathBuf[:], true); err != nil {
 		return err
 	}
-	if err := saveFileInfoString(cf, info.Field1028[:], false); err != nil {
+	if err := saveFileInfoString(cf, info.FileNameBuf[:], false); err != nil {
 		return err
 	}
 
@@ -144,9 +148,9 @@ func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) err
 		return err
 	}
 	if !cf.ReadOnly() {
-		info.Field1276 = byte(localPlayerSaveLevel())
+		info.PlayerLevel = byte(localPlayerSaveLevel())
 	}
-	info.Field1276, err = cf.ReadWriteU8(info.Field1276)
+	info.PlayerLevel, err = cf.ReadWriteU8(info.PlayerLevel)
 	if err != nil {
 		return err
 	}
@@ -165,7 +169,7 @@ func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) err
 	return err
 }
 
-func Nox_xxx_parseFileInfoData_41C3B0(cf *cryptfile.CryptFile) error {
+func TransferSaveFileInfo_41C3B0(cf *cryptfile.CryptFile) error {
 	return saveFileInfoSection(cf, clientSaveFileInfo())
 }
 

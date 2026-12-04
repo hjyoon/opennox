@@ -292,7 +292,7 @@ func saveColorSelection() bool {
 		Nox_savegame_rm("WORKING", false)
 	}
 	colorSelectionName(&save.Player.NameBuf[0])
-	save.Field1276 = 1
+	save.PlayerLevel = 1
 	save.Player.PlayerClassVal = byte(colorSelectProfile.PlayerClass())
 	*(*[20]byte)(unsafe.Pointer(&save.Player)) = captureColorSelection()
 

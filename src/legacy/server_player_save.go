@@ -15,6 +15,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	playerSaveHealthOffset_6552E4 = 527696 // GAME.EXE 0x41A355 stores health used by the restore pass.
+	playerSaveManaOffset_6552E8   = 527700 // GAME.EXE 0x41A367 stores mana used by the restore pass.
+)
+
 type serverPlayerSaveReader func(*cryptfile.CryptFile, *server.Object, *server.PlayerInfo) error
 
 var serverPlayerSaveReaders = map[uint32]serverPlayerSaveReader{
@@ -50,7 +55,7 @@ var serverPlayerSaveReaders = map[uint32]serverPlayerSaveReader{
 
 func readServerPlayerSave(cf *cryptfile.CryptFile, unit *server.Object, info *server.PlayerInfo) error {
 	for {
-		id, size, err := readClientSaveHeader(cf)
+		id, size, err := readSaveSectionHeader(cf)
 		if err != nil || id == 0 {
 			return err
 		}
@@ -82,10 +87,10 @@ func loadServerPlayerSave(path string, index int32) error {
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		GodModeController4EF500(0)
 	}
-	hp := memmap.PtrUint32(0x5D4594, 527696)
-	mp := memmap.PtrUint32(0x5D4594, 527700)
-	*hp = uint32(uint16(Nox_xxx_unitGetHP_4EE780(unit)))
-	*mp = uint32(uint16(UnitCurrentMana_4EEC80(unit)))
+	savedHealth := memmap.PtrUint32(0x5D4594, playerSaveHealthOffset_6552E4)
+	savedMana := memmap.PtrUint32(0x5D4594, playerSaveManaOffset_6552E8)
+	*savedHealth = uint32(uint16(Nox_xxx_unitGetHP_4EE780(unit)))
+	*savedMana = uint32(uint16(UnitCurrentMana_4EEC80(unit)))
 	playerResetCall4EFF10(unit)
 	players.SetXxx(unit, 1)
 
@@ -102,9 +107,9 @@ func loadServerPlayerSave(path string, index int32) error {
 	cryptfile.Close()
 	playerSyncLevelCall4EF140(unit)
 	maximumHP := uint32(uint16(Nox_xxx_unitGetMaxHP_4EE7A0(unit)))
-	unitDamageClearCall4EE5E0(unit, int32(maximumHP-*hp))
+	unitDamageClearCall4EE5E0(unit, int32(maximumHP-*savedHealth))
 	maximumMana := uint32(uint16(Nox_xxx_playerGetMaxMana_4EECB0(unit)))
-	playerManaSubCall4EEBF0(unit, int32(maximumMana-*mp))
+	playerManaSubCall4EEBF0(unit, int32(maximumMana-*savedMana))
 	playerHPInitCall4EE730(unit)
 	players.SetXxx(unit, 0)
 	return nil
@@ -166,13 +171,13 @@ func serverPlayerSaveWire(path string) ([]byte, error) {
 	}
 }
 
-func Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(a1 string, a2 ntype.PlayerInd) int {
-	return bool2int(loadServerPlayerSave(a1, int32(a2)) == nil)
+func LoadServerPlayerSave_41A2E0(path string, playerIndex ntype.PlayerInd) int {
+	return bool2int(loadServerPlayerSave(path, int32(playerIndex)) == nil)
 }
 
-func Sub_41CAC0(a1 string, data []byte) {
-	wire, err := serverPlayerSaveWire(a1)
-	if err == nil && len(data) >= len(wire) {
-		copy(data, wire)
+func CopyServerPlayerSaveWire_41CAC0(path string, destination []byte) {
+	wire, err := serverPlayerSaveWire(path)
+	if err == nil && len(destination) >= len(wire) {
+		copy(destination, wire)
 	}
 }

@@ -51,14 +51,14 @@ var (
 )
 
 type SaveGameInfo struct {
-	Flags      uint32         // 10980 (+0)
-	PathBuf    [1024]byte     // 10984 (+4)
-	Field1028  [128]byte      // 12008 (+1028)
-	MapNameBuf [32]byte       // 12136 (+1156)
-	Timestamp  SystemTime     // 12168 (+1188)
-	Player     SavePlayerInfo // 12184 (+1204)
-	Field1276  byte           // 12256 (+1276)
-	Stage      byte           // 12257 (+1277)
+	Flags       uint32         // 10980 (+0)
+	PathBuf     [1024]byte     // 10984 (+4)
+	FileNameBuf [128]byte      // 12008 (+1028, PE32 +0x404, GAME.EXE 0x419FA5).
+	MapNameBuf  [32]byte       // 12136 (+1156)
+	Timestamp   SystemTime     // 12168 (+1188)
+	Player      SavePlayerInfo // 12184 (+1204)
+	PlayerLevel byte           // 12256 (+1276, PE32 +0x4FC, GAME.EXE 0x41C6B9).
+	Stage       byte           // 12257 (+1277)
 }
 
 func (s *SaveGameInfo) Path() string {

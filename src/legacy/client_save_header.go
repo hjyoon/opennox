@@ -13,19 +13,22 @@ import (
 )
 
 const (
-	clientSaveHeaderCount   = 3
-	clientSaveHeaderOffset  = 55936
-	clientSaveHeaderStride  = 12
-	clientSaveInfoSectionID = 1
-	clientSaveInfoSize      = int(unsafe.Offsetof(server.SaveGameInfo{}.Stage)) + 1
+	savePreviewFileNameDefaultOffset_655304 = 527728 // GAME.EXE 0x41A006 reads the default first byte of the file name.
+)
+const (
+	clientSaveSectionCount              = 3
+	clientSaveSectionTableOffset_594A80 = 55936 // GAME.EXE 0x41A505 starts the table here.
+	clientSaveSectionDescriptorSize     = 12    // PE32 label +0, section ID +4, transfer function +8.
+	clientSaveInfoSectionID             = 1
+	packedClientSaveInfoSize            = int(unsafe.Offsetof(server.SaveGameInfo{}.Stage)) + 1
 )
 
-func clientSaveHeaderEntry(index int) (id uint32, present bool) {
-	offset := clientSaveHeaderOffset + uintptr(index)*clientSaveHeaderStride
+func clientSaveSectionEntry(index int) (id uint32, present bool) {
+	offset := clientSaveSectionTableOffset_594A80 + uintptr(index)*clientSaveSectionDescriptorSize
 	return memmap.Uint32(0x587000, offset+4), memmap.Uint32(0x587000, offset) != 0
 }
 
-func readClientSaveHeader(cf *cryptfile.CryptFile) (id uint32, size int64, err error) {
+func readSaveSectionHeader(cf *cryptfile.CryptFile) (id uint32, size int64, err error) {
 	id, err = cf.ReadU32()
 	if err != nil || id == 0 {
 		return id, 0, err
@@ -43,16 +46,16 @@ func copyClientSavePath(buf []byte, path string) error {
 }
 
 func readPlayerSavePreview(path string, output unsafe.Pointer) error {
-	record := (*[clientSaveInfoSize]byte)(output)
-	const unknownFieldOffset = 1028
-	record[unknownFieldOffset] = memmap.Uint8(0x5D4594, 527728)
+	record := (*[packedClientSaveInfoSize]byte)(output)
+	const fileNameOffset = 1028 // PE32 save info record +0x404.
+	record[fileNameOffset] = memmap.Uint8(0x5D4594, savePreviewFileNameDefaultOffset_655304)
 	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.SaveKey); err != nil {
 		return err
 	}
 	defer cryptfile.Close()
 	cf := cryptfile.Global()
 	for {
-		id, size, err := readClientSaveHeader(cf)
+		id, size, err := readSaveSectionHeader(cf)
 		if err != nil {
 			return err
 		}
@@ -67,8 +70,8 @@ func readPlayerSavePreview(path string, output unsafe.Pointer) error {
 		}
 
 		info := *clientSaveFileInfo()
-		_, first := clientSaveHeaderEntry(0)
-		_, second := clientSaveHeaderEntry(1)
+		_, first := clientSaveSectionEntry(0)
+		_, second := clientSaveSectionEntry(1)
 		if first && second {
 			if err := saveFileInfoSection(cf, &info); err != nil {
 				return err
@@ -76,7 +79,7 @@ func readPlayerSavePreview(path string, output unsafe.Pointer) error {
 		} else if err := cf.Seek(size, io.SeekCurrent); err != nil {
 			return err
 		}
-		*record = *(*[clientSaveInfoSize]byte)(unsafe.Pointer(&info))
+		*record = *(*[packedClientSaveInfoSize]byte)(unsafe.Pointer(&info))
 	}
 	return copyClientSavePath(record[4:1028], path)
 }
@@ -90,7 +93,7 @@ func loadClientSaveHeader(path string) error {
 	clearQuickbarForSaveLoad()
 
 	for {
-		id, size, err := readClientSaveHeader(cf)
+		id, size, err := readSaveSectionHeader(cf)
 		if err != nil {
 			return err
 		}
@@ -98,13 +101,13 @@ func loadClientSaveHeader(path string) error {
 			break
 		}
 		found := false
-		for index := range clientSaveHeaderCount {
-			section, present := clientSaveHeaderEntry(index)
+		for index := range clientSaveSectionCount {
+			section, present := clientSaveSectionEntry(index)
 			if !present {
 				break
 			}
 			if id == section {
-				if err := clientSaveHeaderIO(cf, index); err != nil {
+				if err := transferClientSaveSection(cf, index); err != nil {
 					return err
 				}
 				found = true
@@ -122,14 +125,14 @@ func loadClientSaveHeader(path string) error {
 
 func writeClientSaveHeader(input unsafe.Pointer, all bool) error {
 	info := clientSaveFileInfo()
-	*(*[clientSaveInfoSize]byte)(unsafe.Pointer(info)) = *(*[clientSaveInfoSize]byte)(input)
+	*(*[packedClientSaveInfoSize]byte)(unsafe.Pointer(info)) = *(*[packedClientSaveInfoSize]byte)(input)
 	if err := cryptfile.OpenGlobal(info.Path(), cryptfile.WriteOnly, crypt.SaveKey); err != nil {
 		return err
 	}
 	defer cryptfile.Close()
 	cf := cryptfile.Global()
-	for index := range clientSaveHeaderCount {
-		id, present := clientSaveHeaderEntry(index)
+	for index := range clientSaveSectionCount {
+		id, present := clientSaveSectionEntry(index)
 		if !present {
 			break
 		}
@@ -140,7 +143,7 @@ func writeClientSaveHeader(input unsafe.Pointer, all bool) error {
 			return err
 		}
 		cf.SectionStart()
-		err := clientSaveHeaderIO(cf, index)
+		err := transferClientSaveSection(cf, index)
 		cf.SectionEnd()
 		if err != nil {
 			return err
@@ -153,10 +156,10 @@ func ReadPlayerSavePreview_41A000(path string, info *server.SaveGameInfo) int {
 	return bool2int(readPlayerSavePreview(path, unsafe.Pointer(info)) == nil)
 }
 
-func Nox_xxx_plrLoad_41A480(a1 string) int {
-	return bool2int(loadClientSaveHeader(a1) == nil)
+func LoadClientPlayerSave_41A480(path string) int {
+	return bool2int(loadClientSaveHeader(path) == nil)
 }
 
-func Sub_41CEE0(p unsafe.Pointer, a2 int) {
-	writeClientSaveHeader(p, a2 != 0)
+func WriteClientPlayerSave_41CEE0(info unsafe.Pointer, includeAllSections int) {
+	writeClientSaveHeader(info, includeAllSections != 0)
 }

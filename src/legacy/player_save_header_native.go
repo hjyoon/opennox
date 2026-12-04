@@ -8,8 +8,8 @@ import "C"
 import "unsafe"
 
 var (
-	_ [clientSaveInfoSize - int(C.sizeof_nox_savegame_xxx)]struct{}
-	_ [int(C.sizeof_nox_savegame_xxx) - clientSaveInfoSize]struct{}
+	_ [packedClientSaveInfoSize - int(C.sizeof_nox_savegame_xxx)]struct{}
+	_ [int(C.sizeof_nox_savegame_xxx) - packedClientSaveInfoSize]struct{}
 )
 
 //export sub_41A000

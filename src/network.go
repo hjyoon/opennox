@@ -115,7 +115,7 @@ func nox_client_joinGame() error {
 	ci := &save.Player
 	alloc.StrCopy16B(buf[4:54], ci.Name())
 	buf[54] = byte(ci.PlayerClass())
-	buf[55] = save.Field1276
+	buf[55] = save.PlayerLevel
 	endianess.PutUint32(buf[80:], uint32(NOX_CLIENT_VERS_CODE))
 	endianess.PutUint32(buf[84:], uint32(legacy.Get_dword_5d4594_2660032()))
 

@@ -338,7 +338,7 @@ func applyPendingQuestHostSave_4DCF20() {
 	if questHostSavePending_751F40 && noxServer.getQuestFlag() == 0 {
 		if pl := noxServer.Players.ByInd(server.HostPlayerIndex); pl != nil && pl.StatusFlags&0x10 != 0 {
 			path := pendingQuestHostSavePath_75172C
-			legacy.Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(path, server.HostPlayerIndex)
+			legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex)
 			questHostSavePending_751F40 = false
 			ifs.Remove(path)
 		}

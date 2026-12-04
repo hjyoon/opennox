@@ -116,7 +116,7 @@ checkWOLLobbyShutdown:
 func finishShutdown_446380() {
 	dismissActiveDialog_44A400()
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !sub4D6F30() {
-		legacy.Sub_41CEE0(unsafe.Pointer(clientCurSave()), 1)
+		legacy.WriteClientPlayerSave_41CEE0(unsafe.Pointer(clientCurSave()), 1)
 	}
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)
 	nox_game_exit_xxx2()

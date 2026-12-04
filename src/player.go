@@ -51,7 +51,7 @@ func clientPlayer() *server.Player {
 }
 
 func clientCurSave() *server.SaveGameInfo {
-	return memmap.PtrT[server.SaveGameInfo](0x85B3FC, 10980)
+	return memmap.PtrT[server.SaveGameInfo](0x85B3FC, legacy.CurrentPlayerSaveInfoOffset_85DEE0)
 }
 
 func clientPlayerInfo() *server.SavePlayerInfo {

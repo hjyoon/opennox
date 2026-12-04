@@ -610,7 +610,7 @@ func initGameSession435CC0() error {
 		}
 	}
 	if !isServer {
-		legacy.Nox_xxx_plrLoad_41A480(clientCurSave().Path())
+		legacy.LoadClientPlayerSave_41A480(clientCurSave().Path())
 	}
 	if isServer && !isDedicatedServer {
 		c.srv.PlayerGoObserver(c.Server.Players.List()[0], false, true)
@@ -622,9 +622,9 @@ func initGameSession435CC0() error {
 }
 
 func sub_41CC00(a1 string) {
-	sz := 4 + nox_xxx_computeServerPlayerDataBufferSize_41CC50(a1)
+	sz := 4 + serverPlayerSaveBufferSize_41CC50(a1)
 	data, _ := alloc.Make([]byte{}, sz)
-	legacy.Sub_41CAC0(a1, data)
+	legacy.CopyServerPlayerSaveWire_41CAC0(a1, data)
 	const act = server.NetXferSaveServer
 	noxServer.NetXferSendHost(netxfer.Data{
 		Action: act,

@@ -420,7 +420,7 @@ func handleReceivedTransfer_40AF90(ind ntype.PlayerInd, data netxfer.Data) {
 			if s.nox_xxx_isQuest_4D6F50() && ind == server.HostPlayerIndex {
 				setPendingQuestHostSavePath_4DCEE0(path)
 			} else {
-				res := legacy.Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(path, ind)
+				res := legacy.LoadServerPlayerSave_41A2E0(path, ind)
 				if noxflags.HasGame(noxflags.GameModeQuest) {
 					if res != 0 {
 						if pl := s.Players.ByInd(ind); pl != nil {
@@ -503,7 +503,7 @@ func loadCoopGame(name string) bool {
 	s.Objs.ResetObjectScriptIDs()
 	setRestoreSoloMapPending_4DB220(1)
 	setUseSoloSaveMap_4DB230(1)
-	if legacy.Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(path, server.HostPlayerIndex) == 0 {
+	if legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex) == 0 {
 		return false
 	}
 	legacy.Nox_xxx_cliPrepareGameplay1_460E60()
@@ -515,7 +515,7 @@ func loadCoopGame(name string) bool {
 	soloSaveMapPath_75132C = datapath.Save(common.SaveTmp, mapName, mapName+".map")
 	s.SwitchMap(mapName + ".map")
 	nox_xxx_cliPlayMapIntro_44E0B0(0)
-	if legacy.Nox_xxx_plrLoad_41A480(path) == 0 {
+	if legacy.LoadClientPlayerSave_41A480(path) == 0 {
 		return false
 	}
 	guiCon.Clear()
@@ -581,19 +581,19 @@ func markQuestDisconnectAfterSave_4D7960(playerIndex int) {
 	*memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0) |= 1 << playerIndex
 }
 
-var playerSaveSects = []struct {
-	name string
-	ind  int
-	fnc  func(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error
+var serverSaveSections = []struct {
+	name      string
+	sectionID int
+	transfer  func(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error
 }{
-	{"Attrib Data", 2, legacy.Sub_41A590},
-	{"Status Data", 3, legacy.Sub_41AA30},
-	{"Inventory Data", 4, legacy.Sub_41AC30},
-	{"FieldGuide Data", 8, legacy.Nox_xxx_guiFieldbook_41B420},
-	{"Spellbook Data", 5, legacy.Nox_xxx_guiSpellbook_41B660},
-	{"Enchantment Data", 6, legacy.Nox_xxx_guiEnchantment_41B9C0},
-	{"Journal Data", 9, legacy.Sub_41BEC0},
-	{"Game Data", 10, legacy.Sub_41C080},
+	{"Attrib Data", 2, legacy.TransferSaveAttributes_41A590},
+	{"Status Data", 3, legacy.TransferSaveStatus_41AA30},
+	{"Inventory Data", 4, legacy.TransferSaveInventory_41AC30},
+	{"FieldGuide Data", 8, legacy.TransferSaveCreatureGuide_41B420},
+	{"Spellbook Data", 5, legacy.TransferSaveSpellbook_41B660},
+	{"Enchantment Data", 6, legacy.TransferSaveEnchantments_41B9C0},
+	{"Journal Data", 9, legacy.TransferSaveJournal_41BEC0},
+	{"Game Data", 10, legacy.TransferSaveGameData_41C080},
 	{"PAD_DATA", 11, func(cf *cryptfile.CryptFile, _ *server.Object, _ *server.PlayerInfo) error {
 		if cf.ReadWriteAlign() == 0 {
 			return errors.New("alignment failed")
@@ -602,17 +602,17 @@ var playerSaveSects = []struct {
 	}},
 }
 
-var playerSaveCliSects = []struct {
-	name string
-	ind  int
-	fnc  func(cf *cryptfile.CryptFile) error
+var clientSaveSections = []struct {
+	name      string
+	sectionID int
+	transfer  func(cf *cryptfile.CryptFile) error
 }{
-	{"GUI Data", 7, legacy.Sub_41C280},
-	{"File Info Data", 1, legacy.Nox_xxx_parseFileInfoData_41C3B0},
+	{"GUI Data", 7, legacy.TransferSaveQuickbar_41C280},
+	{"File Info Data", 1, legacy.TransferSaveFileInfo_41C3B0},
 	{"Music Data", 12, legacy.SaveMusicSection_41C780},
 }
 
-func nox_xxx_computeServerPlayerDataBufferSize_41CC50(path string) int64 {
+func serverPlayerSaveBufferSize_41CC50(path string) int64 {
 	f, err := binfile.BinfileOpen(path, binfile.ReadOnly)
 	if err != nil {
 		networkLogPrintf("computeServerPlayerDataBufferSize: Can't open file '%s': %v\n", path, err)
@@ -623,39 +623,39 @@ func nox_xxx_computeServerPlayerDataBufferSize_41CC50(path string) int64 {
 		networkLogPrintf("computeServerPlayerDataBufferSize: Can't key file '%s': %v\n", path, err)
 		return 0
 	}
-	sz := int64(0)
-	var buf [4]byte
+	wireSize := int64(0)
+	var word [4]byte
 	for {
-		_, err := io.ReadFull(f, buf[:4])
+		_, err := io.ReadFull(f, word[:4])
 		if err != nil {
 			break
 		}
-		id := int(binary.LittleEndian.Uint32(buf[:4]))
-		if id == 0 {
-			sz += 4
+		sectionID := int(binary.LittleEndian.Uint32(word[:4]))
+		if sectionID == 0 {
+			wireSize += 4
 			break
 		}
-		off1, _ := f.Seek(0, io.SeekCurrent)
+		lengthStart, _ := f.Seek(0, io.SeekCurrent)
 
-		_, err = f.ReadAligned(buf[:4])
+		_, err = f.ReadAligned(word[:4])
 		if err != nil {
 			break
 		}
-		ssz := int64(binary.LittleEndian.Uint32(buf[:4]))
-		off2, _ := f.Seek(0, io.SeekCurrent)
-		doff := off2 - off1
-		for _, sec := range playerSaveSects {
-			if id == sec.ind {
-				sz += ssz + doff + 4
+		sectionSize := int64(binary.LittleEndian.Uint32(word[:4]))
+		payloadStart, _ := f.Seek(0, io.SeekCurrent)
+		headerSize := payloadStart - lengthStart
+		for _, sec := range serverSaveSections {
+			if sectionID == sec.sectionID {
+				wireSize += sectionSize + headerSize + 4
 				break
 			}
 		}
-		f.FileSeek(ssz, io.SeekCurrent)
+		f.FileSeek(sectionSize, io.SeekCurrent)
 	}
-	return sz
+	return wireSize
 }
 
-func savePlayerData(path string, ind ntype.PlayerInd) bool {
+func savePlayerData(path string, playerIndex ntype.PlayerInd) bool {
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
 	if err != nil {
 		networkLogPrintf("SavePlayerData: Can't open file '%s': %v\n", path, err)
@@ -663,7 +663,7 @@ func savePlayerData(path string, ind ntype.PlayerInd) bool {
 	}
 	defer cf.Close()
 
-	if !savePlayerServerDataTo(cf, ind) {
+	if !savePlayerServerDataTo(cf, playerIndex) {
 		return false
 	}
 	if !savePlayerClientDataTo(cf) {
@@ -672,7 +672,7 @@ func savePlayerData(path string, ind ntype.PlayerInd) bool {
 	return true
 }
 
-func savePlayerServerData(path string, ind ntype.PlayerInd) bool {
+func savePlayerServerData(path string, playerIndex ntype.PlayerInd) bool {
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
 	if err != nil {
 		networkLogPrintf("SavePlayerData: Can't open file '%s': %v\n", path, err)
@@ -680,29 +680,29 @@ func savePlayerServerData(path string, ind ntype.PlayerInd) bool {
 	}
 	defer cf.Close()
 
-	return savePlayerServerDataTo(cf, ind)
+	return savePlayerServerDataTo(cf, playerIndex)
 }
 
-func savePlayerServerDataTo(cf *cryptfile.CryptFile, ind ntype.PlayerInd) bool {
+func savePlayerServerDataTo(cf *cryptfile.CryptFile, playerIndex ntype.PlayerInd) bool {
 	s := noxServer
-	pl := s.Players.ByInd(ind)
-	if pl == nil {
+	player := s.Players.ByInd(playerIndex)
+	if player == nil {
 		return false
 	}
-	u := pl.PlayerUnit
-	if u == nil {
+	unit := player.PlayerUnit
+	if unit == nil {
 		networkLogPrintf("SaveServerPlayerData: nil player object\n")
 		return false
 	}
-	pinfo := pl.Info()
+	info := player.Info()
 
-	for _, sec := range playerSaveSects {
-		cf.WriteU32(uint32(sec.ind))
+	for _, section := range serverSaveSections {
+		cf.WriteU32(uint32(section.sectionID))
 		cf.SectionStart()
-		err := sec.fnc(cf, u, pinfo)
+		err := section.transfer(cf, unit, info)
 		cf.SectionEnd()
 		if err != nil {
-			networkLogPrintf("SavePlayerData: Error saving player data '%s': %v\n", sec.name, err)
+			networkLogPrintf("SavePlayerData: Error saving player data '%s': %v\n", section.name, err)
 			return false
 		}
 	}
@@ -725,13 +725,13 @@ func savePlayerClientDataTo(cf *cryptfile.CryptFile) bool {
 		legacy.Sub_45D870()
 	}
 
-	for _, sec := range playerSaveCliSects {
-		cf.WriteU32(uint32(sec.ind))
+	for _, section := range clientSaveSections {
+		cf.WriteU32(uint32(section.sectionID))
 		cf.SectionStart()
-		err := sec.fnc(cf)
+		err := section.transfer(cf)
 		cf.SectionEnd()
 		if err != nil {
-			networkLogPrintf("SavePlayerDataClient: Error saving player data '%s': %v\n", sec.name, err)
+			networkLogPrintf("SavePlayerDataClient: Error saving player data '%s': %v\n", section.name, err)
 			return false
 		}
 	}
@@ -743,7 +743,7 @@ func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) boo
 	if characterSaveTransferPending_419EE0(playerIndex) {
 		return false
 	}
-	size := nox_xxx_computeServerPlayerDataBufferSize_41CC50(path)
+	size := serverPlayerSaveBufferSize_41CC50(path)
 	if size == 0 {
 		return false
 	}

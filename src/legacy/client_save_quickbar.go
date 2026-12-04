@@ -64,7 +64,7 @@ func saveClientGUISection(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 	return nil
 }
 
-func Sub_41C280(cf *cryptfile.CryptFile) error { return saveClientGUISection(cf, nil) }
+func TransferSaveQuickbar_41C280(cf *cryptfile.CryptFile) error { return saveClientGUISection(cf, nil) }
 
 func saveQuickbarContent(cf *cryptfile.CryptFile) int32 {
 	if !cf.ReadOnly() && memmap.Int32(0x5D4594, 1049688) == 1 {

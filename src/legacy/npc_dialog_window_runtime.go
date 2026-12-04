@@ -71,7 +71,7 @@ func createNPCDialogWindow() bool {
 	data := (*gui.ScrollListBoxData)(list.WidgetData)
 	lit := Nox_xxx_gLoadImg("UISliderLit").C()
 	normal := Nox_xxx_gLoadImg("UISlider").C()
-	gui.ButtonSetImage(slider, nil, nil, normal, lit, lit)
+	gui.SetChildButtonImages_4B5700(slider, nil, nil, normal, lit, lit)
 	slider.DrawData().Window, up.DrawData().Window, down.DrawData().Window = list, list, list
 	data.ScrollSlider, data.ScrollUpButton, data.ScrollDownButton = slider.C(), up.C(), down.C()
 	gui.SetScrollListBoxTextMode(list)
@@ -97,7 +97,7 @@ func drawNPCDialogDone(win *gui.Window, draw *gui.WindowData) int {
 		origin, size := win.GlobalPos(), win.Size()
 		drawGlowRect(int32(origin.X), int32(origin.Y), int32(size.X), int32(size.Y)-2, memmap.Int32(0x5D4594, 1107052), 4)
 	}
-	return gui.ButtonDrawNoImg(win, draw)
+	return gui.DrawButtonWithoutImage_4A81D0(win, draw)
 }
 
 func drawNPCDialogBackground(_ *gui.Window, draw *gui.WindowData) int {

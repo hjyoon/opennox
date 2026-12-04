@@ -184,7 +184,7 @@ func inventoryThumbPointer(win *gui.Window, event int, a, b uintptr) int32 {
 		return handleInventoryPointer(event, a)
 	}
 	ev := gui.AsWindowEvent(event, uintptr(int32(a)), uintptr(int32(b)))
-	return int32(gui.EventRespInt(gui.ButtonProc2(win, ev)))
+	return int32(gui.EventRespInt(gui.HandleButtonInput_4A7F50(win, ev)))
 }
 
 func inventorySliderPointer(win *gui.Window, event int, a, b uintptr) int32 {
@@ -240,7 +240,7 @@ func createInventoryScroll(parent *gui.Window) bool {
 	thumb.SizeVal = image.Pt(16, 16)
 	windowFieldOffset46AE40(thumb, 0, -15)
 	normal, lit := inventoryImageHandles[inventoryImageSlider], inventoryImageHandles[inventoryImageSliderLit]
-	gui.ButtonSetImage(slider, nil, nil, normal, lit, lit)
+	gui.SetChildButtonImages_4B5700(slider, nil, nil, normal, lit, lit)
 	return true
 }
 

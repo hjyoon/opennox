@@ -55,7 +55,7 @@ func Nox_xxx_guiMotdLoad_4465C0() unsafe.Pointer {
 		return nil
 	}
 	thumb.LastChildPtr.SizeVal = image.Pt(16, 10)
-	gui.ButtonSetImage(thumb, nil, nil, slider, lit, lit)
+	gui.SetChildButtonImages_4B5700(thumb, nil, nil, slider, lit, lit)
 	thumb.DrawData().Window = list
 	down.DrawData().Window = list
 	up.DrawData().Window = list

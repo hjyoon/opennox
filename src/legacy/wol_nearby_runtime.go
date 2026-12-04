@@ -73,7 +73,7 @@ func showNearbyWOLServers(owner *gui.Window, point *uint32, head *intrusiveListN
 		return nil
 	}
 	normal, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
-	gui.ButtonSetImage(slider, nil, nil, normal, lit, lit)
+	gui.SetChildButtonImages_4B5700(slider, nil, nil, normal, lit, lit)
 	for _, control := range [...]*gui.Window{slider, up, down} {
 		control.DrawData().Window = list
 	}

@@ -21,7 +21,7 @@ func configureServerListScrollbar(root, list *gui.Window, thumbID, upID, downID 
 	if button := thumb.LastChild(); button != nil {
 		button.SizeVal = image.Pt(16, 10)
 	}
-	gui.ButtonSetImage(thumb, nil, nil, slider, lit, lit)
+	gui.SetChildButtonImages_4B5700(thumb, nil, nil, slider, lit, lit)
 	thumb.DrawData().Window = list
 	up.DrawData().Window = list
 	down.DrawData().Window = list

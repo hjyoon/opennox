@@ -95,7 +95,7 @@ func Sub_478110() int {
 	*bounds = [4]int32{int32(origin.X), int32(origin.Y), int32(end.X), int32(end.Y)}
 	slider.LastChildPtr.SizeVal = image.Pt(16, 12)
 	slider.LastChildPtr.DrawData().SetImagePoint(image.Pt(0, -15))
-	gui.ButtonSetImage(slider, nil, nil, thumb.C(), thumbPressed.C(), thumbPressed.C())
+	gui.SetChildButtonImages_4B5700(slider, nil, nil, thumb.C(), thumbPressed.C(), thumbPressed.C())
 	shopScrollLimit = (*[2]uint32)(slider.WidgetData)[1]
 	return 1
 }

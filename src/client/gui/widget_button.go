@@ -12,11 +12,11 @@ import (
 )
 
 func NewButtonRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, draw *WindowData) *Window {
-	btn := g.NewWindowRaw(parent, status, px, py, w, h, buttonProc1)
+	btn := g.NewWindowRaw(parent, status, px, py, w, h, handleButtonFocusAndText_4A9250)
 	if btn == nil {
 		return nil
 	}
-	buttonInit(btn)
+	installButtonCallbacks_4A8340(btn)
 	if draw.Window == nil {
 		draw.Window = btn
 	}
@@ -24,15 +24,14 @@ func NewButtonRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, 
 	return btn
 }
 
-func buttonProc1(win *Window, e WindowEvent) WindowEventResp {
+func handleButtonFocusAndText_4A9250(win *Window, e WindowEvent) WindowEventResp {
 	switch e := e.(type) {
 	case WindowFocus:
 		if !e {
 			win.DrawData().Field0 &^= 0x2
 		}
-		// TODO
-		p3, _ := e.EventArgsC()
-		win.DrawData().Window.Func94(AsWindowEvent(EventControlFocusChanged, p3, uintptr(win.ID())))
+		focusWord, _ := e.EventArgsC()
+		win.DrawData().Window.Func94(AsWindowEvent(EventControlFocusChanged, focusWord, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
 		win.DrawData().SetText(e.Str)
@@ -42,29 +41,30 @@ func buttonProc1(win *Window, e WindowEvent) WindowEventResp {
 	}
 }
 
-func buttonInit(win *Window) {
+func installButtonCallbacks_4A8340(win *Window) {
 	if !win.Flags.Has(StatusImage) {
-		win.SetAllFuncs(ButtonProc2, ButtonDrawNoImg, nil)
+		win.SetAllFuncs(HandleButtonInput_4A7F50, DrawButtonWithoutImage_4A81D0, nil)
 	} else {
-		win.SetAllFuncs(ButtonProc2, buttonDrawImg, nil)
+		win.SetAllFuncs(HandleButtonInput_4A7F50, drawButtonWithImage_4A8380, nil)
 	}
 }
 
-func ButtonSetImage(win *Window, bg, dis, en, sel, hl noxrender.ImageHandle) {
-	if win == nil {
+func SetChildButtonImages_4B5700(container *Window, background, disabled, enabled, selected, highlight noxrender.ImageHandle) {
+	if container == nil {
 		return
 	}
-	win2 := win.LastChildPtr
-	win2.Flags |= StatusImage
-	buttonInit(win2)
-	win2.DrawData().BgImageHnd = bg
-	win2.DrawData().EnImageHnd = en
-	win2.DrawData().DisImageHnd = dis
-	win2.DrawData().SelImageHnd = sel
-	win2.DrawData().HlImageHnd = hl
+	button := container.LastChildPtr
+	button.Flags |= StatusImage
+	installButtonCallbacks_4A8340(button)
+	draw := button.DrawData()
+	draw.BgImageHnd = background
+	draw.EnImageHnd = enabled
+	draw.DisImageHnd = disabled
+	draw.SelImageHnd = selected
+	draw.HlImageHnd = highlight
 }
 
-func ButtonProc2(win *Window, e WindowEvent) WindowEventResp {
+func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 	switch e := e.(type) {
 	case WindowKeyPress:
 		switch e.Key {
@@ -92,13 +92,13 @@ func ButtonProc2(win *Window, e WindowEvent) WindowEventResp {
 			if (win.DrawData().Field0 & 4) == 0 {
 				return RawEventResp(0)
 			}
-			a3, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), a3))
+			packedMousePosition, _ := e.EventArgsC()
+			win.DrawData().Window.Func94(AsWindowEvent(EventControlActivated, uintptr(unsafe.Pointer(win)), packedMousePosition))
 			win.DrawData().Field0 &^= 0x4
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
-			a3, _ := e.EventArgsC()
-			win.DrawData().Window.Func94(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), a3))
+			packedMousePosition, _ := e.EventArgsC()
+			win.DrawData().Window.Func94(AsWindowEvent(EventControlHeld, uintptr(unsafe.Pointer(win)), packedMousePosition))
 			return RawEventResp(1)
 		default:
 			return RawEventResp(0)
@@ -108,16 +108,16 @@ func ButtonProc2(win *Window, e WindowEvent) WindowEventResp {
 		case EventMouseEnter:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 |= 0x2
-				a3, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), a3))
+				packedMousePosition, _ := e.EventArgsC()
+				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseEnter, uintptr(unsafe.Pointer(win)), packedMousePosition))
 				win.Focus()
 			}
 			return RawEventResp(1)
 		case EventMouseLeave:
 			if win.DrawData().Style.Has(StyleMouseTrack) {
 				win.DrawData().Field0 &^= 0x2
-				a3, _ := e.EventArgsC()
-				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), a3))
+				packedMousePosition, _ := e.EventArgsC()
+				win.DrawData().Window.Func94(AsWindowEvent(EventControlMouseLeave, uintptr(unsafe.Pointer(win)), packedMousePosition))
 			}
 			if win.DrawData().Field0&0x4 != 0 {
 				win.DrawData().Field0 &^= 0x4
@@ -129,14 +129,14 @@ func ButtonProc2(win *Window, e WindowEvent) WindowEventResp {
 	}
 }
 
-func ButtonDrawNoImg(win *Window, draw *WindowData) int {
+func DrawButtonWithoutImage_4A81D0(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
 	borderCl := draw.EnabledColor()
 	backCl := draw.BackgroundColor()
 	gpos := win.GlobalPos()
 	x, y := gpos.X, gpos.Y
-	if win.Flags&8 != 0 {
+	if win.Flags.IsEnabled() {
 		if draw.Field0&4 != 0 {
 			backCl = draw.SelectedColor()
 		} else if draw.Field0&2 != 0 {
@@ -171,14 +171,14 @@ func ButtonDrawNoImg(win *Window, draw *WindowData) int {
 	return 1
 }
 
-func buttonDrawImg(win *Window, draw *WindowData) int {
+func drawButtonWithImage_4A8380(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
 	fgImg := r.Bag.AsImage(draw.EnImageHnd)
 	bgImg := r.Bag.AsImage(draw.BgImageHnd)
 	pos := win.GlobalPos()
 	x, y := pos.X, pos.Y
-	if win.Flags&8 != 0 {
+	if win.Flags.IsEnabled() {
 		if draw.Field0&4 != 0 {
 			fgImg = r.Bag.AsImage(draw.SelImageHnd)
 		} else if draw.Field0&2 != 0 {
@@ -200,7 +200,7 @@ func buttonDrawImg(win *Window, draw *WindowData) int {
 	}
 	x += win.SizeVal.X / 2
 	y += win.SizeVal.Y / 2
-	if win.Flags&0x2000 != 0 {
+	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
 	defer r.SetTextSmooting(false)

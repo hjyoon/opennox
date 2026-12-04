@@ -32,7 +32,7 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		height:         func(win *gui.Window, height int32) { win.SizeVal.Y = int(height) },
 		loadImage:      func(name string) noxrender.ImageHandle { return nox_xxx_gLoadImg(name).C() },
 		images: func(slider *gui.Window, enabled, selected, highlight noxrender.ImageHandle) {
-			gui.ButtonSetImage(slider, nil, nil, enabled, selected, highlight)
+			gui.SetChildButtonImages_4B5700(slider, nil, nil, enabled, selected, highlight)
 		},
 		event: func(win *gui.Window, event int32, first, second uint32) {
 			win.Func94(gui.AsWindowEvent(int(event), uintptr(first), uintptr(second)))

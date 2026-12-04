@@ -80,7 +80,7 @@ func game3IngameOptionsSlider(w *gui.Window, state unsafe.Pointer, normal, lit n
 		return false
 	}
 	w.LastChildPtr.SizeVal = image.Pt(24, 20)
-	gui.ButtonSetImage(w, nil, nil, normal, lit, lit)
+	gui.SetChildButtonImages_4B5700(w, nil, nil, normal, lit, lit)
 	w.Func94(gui.AsWindowEvent(16395, 0, 0x4000))
 	w.Func94(gui.AsWindowEvent(16394, uintptr(*(*uint32)(unsafe.Add(state, 4))>>16), 0))
 	return true

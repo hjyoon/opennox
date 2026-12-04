@@ -34,18 +34,25 @@ func nox_gui_newButtonOrCheckbox_4A91A0(parent *nox_window, flags, x, y, width, 
 }
 
 //export sub_4B5700
-func sub_4B5700(win *nox_window, bg, dis, en, sel, hl unsafe.Pointer) {
-	gui.ButtonSetImage(asWindow(win), noxrender.ImageHandle(bg), noxrender.ImageHandle(dis), noxrender.ImageHandle(en), noxrender.ImageHandle(sel), noxrender.ImageHandle(hl))
+func sub_4B5700(container *nox_window, background, disabled, enabled, selected, highlight unsafe.Pointer) {
+	gui.SetChildButtonImages_4B5700(
+		asWindow(container),
+		noxrender.ImageHandle(background),
+		noxrender.ImageHandle(disabled),
+		noxrender.ImageHandle(enabled),
+		noxrender.ImageHandle(selected),
+		noxrender.ImageHandle(highlight),
+	)
 }
 
 //export nox_xxx_wndButtonProc_4A7F50
 func nox_xxx_wndButtonProc_4A7F50(win *nox_window, event, arg1Word, arg2Word C.int) C.int {
-	return C.int(gui.EventRespInt(gui.ButtonProc2(asWindow(win), gui.AsWindowEvent(int(event), uintptr(arg1Word), uintptr(arg2Word)))))
+	return C.int(gui.EventRespInt(gui.HandleButtonInput_4A7F50(asWindow(win), gui.AsWindowEvent(int(event), uintptr(arg1Word), uintptr(arg2Word)))))
 }
 
 //export nox_xxx_wndButtonDrawNoImg_4A81D0
 func nox_xxx_wndButtonDrawNoImg_4A81D0(win *nox_window, draw *C.nox_window_data) int32 {
-	return int32(gui.ButtonDrawNoImg(asWindow(win), asWindowData(draw)))
+	return int32(gui.DrawButtonWithoutImage_4A81D0(asWindow(win), asWindowData(draw)))
 }
 
 //export nox_gui_newScrollListBox_4A4310

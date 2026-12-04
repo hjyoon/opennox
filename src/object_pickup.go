@@ -114,7 +114,7 @@ func pickupTreasure_4F3580(owner, item *server.Object, reportPickup, reportEquip
 		reportEquip,
 		server.PickupTreasureRuntime4F3580{
 			DefaultPickup:      pickupDefaultRuntime4F31E0(s),
-			TreasureMax:        legacy.Nox_xxx_scavengerTreasureMax_4D1600,
+			TreasureMax:        legacy.ScavengerTreasureGoal_4D1600,
 			IncrementElimDeath: s.playerIncrementElimDeath4D8D40,
 		},
 	)
@@ -130,7 +130,7 @@ func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 	if class&uint8(object.ClassPlayer) == 0 {
 		return
 	}
-	update.Player.Field2140++
+	update.Player.DeathCount++
 	if !noxflags.HasGame(noxflags.GameModeElimination) {
 		return
 	}

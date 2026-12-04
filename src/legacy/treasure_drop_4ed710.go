@@ -10,7 +10,7 @@ import (
 func treasureDropRuntime4ED710(s *server.Server) server.TreasureDropRuntime4ED710 {
 	return server.TreasureDropRuntime4ED710{
 		DefaultDrop: defaultDropCall4ED290,
-		TreasureMax: Nox_xxx_scavengerTreasureMax_4D1600,
+		TreasureMax: ScavengerTreasureGoal_4D1600,
 		Report:      s.ScavengerHuntReport4D8CD0,
 	}
 }
@@ -23,6 +23,7 @@ func treasureDropCall4ED710(
 	return s.TreasureDrop4ED710(owner, treasure, point, treasureDropRuntime4ED710(s))
 }
 
-func Nox_xxx_scavengerTreasureMax_4D1600() uint32 {
+// ScavengerTreasureGoal_4D1600 reads the original target at 0074E684.
+func ScavengerTreasureGoal_4D1600() uint32 {
 	return memmap.Uint32(0x5d4594, 1548528)
 }

@@ -241,7 +241,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 			return a1, v68, false
 		}
 		v41 := int(legacy.GameModeScoreLimit_40A020(1024))
-		if !noxflags.HasGame(noxflags.GameModeElimination) || (v41 <= 0) || (int(pl.Field2140) < v41) {
+		if !noxflags.HasGame(noxflags.GameModeElimination) || (v41 <= 0) || (int(pl.DeathCount) < v41) {
 			if noxflags.HasGame(noxflags.GameOnline) && (pl.StatusFlags&1 == 0) {
 				cb := s.Players.Control.Player(pl.Index())
 				for it := cb.First(); it != nil; it = cb.Next() {

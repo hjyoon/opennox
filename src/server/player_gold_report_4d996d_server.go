@@ -44,7 +44,7 @@ func playerGoldReportNative4D996D(
 			return update.Player
 		},
 		loadReportedGold: func(player *Player) uint32 {
-			return player.Field2168
+			return player.ReportedGold
 		},
 		loadGold: func(player *Player) uint32 {
 			return player.GoldVal
@@ -56,7 +56,7 @@ func playerGoldReportNative4D996D(
 			goldReportNative4D8870(recipient, unit, deps)
 		},
 		storeReported: func(player *Player, value uint32) {
-			player.Field2168 = value
+			player.ReportedGold = value
 		},
 	})
 }

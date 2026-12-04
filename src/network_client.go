@@ -237,11 +237,11 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		if !noxflags.HasGame(noxflags.GameHost) {
 			pl.NetCodeVal = uint32(playerID)
 			pl.Lessons = int32(int16(binary.LittleEndian.Uint16(data[100:])))
-			pl.Field2140 = uint32(int32(int16(binary.LittleEndian.Uint16(data[102:]))))
+			pl.DeathCount = uint32(int32(int16(binary.LittleEndian.Uint16(data[102:]))))
 			pl.ArmorEquip = binary.LittleEndian.Uint32(data[104:])
 			pl.WeaponEquip = binary.LittleEndian.Uint32(data[108:])
-			pl.Field2152 = uint32(data[116])
-			pl.Field2156 = uint32(data[117])
+			pl.TreasureCount = uint32(data[116])
+			pl.TreasureGoal = uint32(data[117])
 			pl.SetField2096(alloc.GoStringS(data[119:129]))
 			pl.StatusFlags |= binary.LittleEndian.Uint32(data[112:])
 			if err := pl.Info().UnmarshalBinary(data[3 : 3+server.PlayerInfoWireSize]); err != nil {

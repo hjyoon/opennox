@@ -174,7 +174,7 @@ func settingsAcquiredNative4169D0(value int32) int32 {
 func playerForceLessonsNative416E50(send int32) unsafe.Pointer {
 	r := worldPlayerRuntimeCurrent40A830()
 	for p := r.PlayerFirst(); p != nil; p = r.PlayerNext(p) {
-		p.Lessons, p.Field2140 = 0, 0
+		p.Lessons, p.DeathCount = 0, 0
 		if send != 0 && p.PlayerUnit != nil {
 			r.Lesson(p.PlayerUnit)
 		}

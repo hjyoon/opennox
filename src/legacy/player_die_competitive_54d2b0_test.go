@@ -35,7 +35,7 @@ func (s *competitiveDeathLegacyServer54D2B0) S() *server.Server { return s.srv }
 // cleanup remain unchanged. This does not execute a whole competitive match.
 func (s *competitiveDeathLegacyServer54D2B0) PlayerIncrementElimDeath4D8D40(unit *server.Object) {
 	s.deaths = append(s.deaths, unit)
-	unit.UpdateDataPlayer().Player.Field2140++
+	unit.UpdateDataPlayer().Player.DeathCount++
 }
 
 func (s *competitiveDeathLegacyServer54D2B0) DelayedDelete(unit *server.Object) {
@@ -170,7 +170,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 		}
 		units[0].ObjFlags |= object.FlagDead
 		units[0].OwnedFirst = spawned
-		players[0].Field2140 = item.deathsBefore
+		players[0].DeathCount = item.deathsBefore
 		if item.assist {
 			players[0].Field3600, players[0].Field3604 = 0x80000000, 2
 			players[0].SetLastAggressorFrame(srv.Frame())
@@ -204,8 +204,8 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 			if i == 0 {
 				wantDeaths = item.wantDeaths
 			}
-			if p.Lessons != item.wantLessons[i] || p.Field2140 != wantDeaths {
-				t.Fatalf("%s player %d lessons/deaths=%d/%x want=%d/%x", item.name, i, p.Lessons, p.Field2140, item.wantLessons[i], wantDeaths)
+			if p.Lessons != item.wantLessons[i] || p.DeathCount != wantDeaths {
+				t.Fatalf("%s player %d lessons/deaths=%d/%x want=%d/%x", item.name, i, p.Lessons, p.DeathCount, item.wantLessons[i], wantDeaths)
 			}
 		}
 		for _, unit := range bridge.deaths {

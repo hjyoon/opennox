@@ -123,7 +123,7 @@ func homeBaseCollideServerDeps4EBB80(
 		changeScore: func(obj *Object, delta int32) {
 			obj.changeScore(int(delta))
 		},
-		reportLesson: s.Nox_xxx_netReportLesson_4D8EF0,
+		reportLesson: s.ReportPlayerScore_4D8EF0,
 		changeTeamLessons: func(team *Team, lessons int32) {
 			s.TeamChangeLessons(team, int(lessons))
 		},

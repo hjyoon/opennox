@@ -141,7 +141,7 @@ func (obj *Object) ChangeScore(val int) {
 	if tm := obj.Team(); tm != nil {
 		s.TeamChangeLessons(tm, val+int(tm.Lessons))
 	}
-	s.Nox_xxx_netReportLesson_4D8EF0(obj)
+	s.ReportPlayerScore_4D8EF0(obj)
 }
 
 func (obj *Object) changeScore(val int) { // nox_xxx_playerSubLessons_4D8EC0(-v), nox_xxx_changeScore_4D8E90(v)

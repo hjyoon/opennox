@@ -232,7 +232,7 @@ func flagPickupBallServerDeps4EA800(
 		},
 		nextTeam:     s.Teams.Next,
 		firstTeam:    s.Teams.First,
-		reportLesson: s.Nox_xxx_netReportLesson_4D8EF0,
+		reportLesson: s.ReportPlayerScore_4D8EF0,
 		changeTeamScore: func(team *Team, score int32) {
 			s.TeamChangeLessons(team, int(score))
 		},

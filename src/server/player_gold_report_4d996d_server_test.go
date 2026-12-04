@@ -9,8 +9,8 @@ import (
 )
 
 func TestPlayerGoldReportNative4D996DReloadsPlayerAfterReport(t *testing.T) {
-	first := &Player{GoldVal: 37, Field2168: 12, PlayerInd: 7}
-	second := &Player{GoldVal: 91, Field2168: 3, PlayerInd: 9}
+	first := &Player{GoldVal: 37, ReportedGold: 12, PlayerInd: 7}
+	second := &Player{GoldVal: 91, ReportedGold: 3, PlayerInd: 9}
 	update := &PlayerUpdateData{Player: first}
 	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	var calls int
@@ -24,8 +24,8 @@ func TestPlayerGoldReportNative4D996DReloadsPlayerAfterReport(t *testing.T) {
 			return math.MinInt32
 		},
 	})
-	if calls != 1 || first.Field2168 != 12 || second.Field2168 != 91 {
-		t.Fatalf("final state = calls:%d first:%d second:%d, want 1/12/91", calls, first.Field2168, second.Field2168)
+	if calls != 1 || first.ReportedGold != 12 || second.ReportedGold != 91 {
+		t.Fatalf("final state = calls:%d first:%d second:%d, want 1/12/91", calls, first.ReportedGold, second.ReportedGold)
 	}
 }
 

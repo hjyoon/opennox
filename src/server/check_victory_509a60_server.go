@@ -47,7 +47,7 @@ func checkVictoryNative509A60(
 			return player.Lessons
 		},
 		loadPlayerDeaths: func(player *Player) uint32 {
-			return player.Field2140
+			return player.DeathCount
 		},
 		hasTeam: func(unit *Object) bool {
 			return unit.TeamVal.Has()

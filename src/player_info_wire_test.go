@@ -87,15 +87,15 @@ func TestPlayerOptsUsesPackedPlayerInfoWire(t *testing.T) {
 func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
 	field2140 := int32(-2345)
 	pl := &server.Player{
-		NetCodeVal:  0x9234,
-		Lessons:     -1234,
-		Field2140:   uint32(field2140),
-		ArmorEquip:  0x11223344,
-		WeaponEquip: 0x55667788,
-		Field2152:   0x1aa,
-		Field2156:   0x2bb,
-		Field3676:   3,
-		StatusFlags: 0xffffffff,
+		NetCodeVal:    0x9234,
+		Lessons:       -1234,
+		DeathCount:    uint32(field2140),
+		ArmorEquip:    0x11223344,
+		WeaponEquip:   0x55667788,
+		TreasureCount: 0x1aa,
+		TreasureGoal:  0x2bb,
+		Field3676:     3,
+		StatusFlags:   0xffffffff,
 	}
 	*pl.Info() = playerInfoPacketFixture(t)
 	pl.SetField2096("ABCDEFGHIJK")

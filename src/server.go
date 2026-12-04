@@ -245,7 +245,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(a1 uint64) {
 		}
 		if !noxflags.HasGame(noxflags.GameSuddenDeath) && !s.flag3592 {
 			for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-				if int(pl.Field2140) > 0 {
+				if int(pl.DeathCount) > 0 {
 					if legacy.Sub_40AA00() == 0 {
 						break
 					}

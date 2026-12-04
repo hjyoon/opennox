@@ -678,14 +678,14 @@ type Player struct {
 	field2134              byte
 	Field2135              byte
 	Lessons                int32  // 534, 2136
-	Field2140              uint32 // 535, 2140
-	Field2144              uint32 // 536, 2144
-	field2148              uint32 // 537, 2148
-	Field2152              uint32 // 538, 2152
-	Field2156              uint32 // 539, 2156
+	DeathCount             uint32 // PE32 offset 2140. Death counter incremented at 004D8D62.
+	ScoreReportFrame       uint32 // PE32 offset 2144. Frame of the latest score update, stored at 00490A3F.
+	clientLatency          uint32 // PE32 offset 2148. Low word receives the reported ping at 004933E5.
+	TreasureCount          uint32 // PE32 offset 2152. Carried treasure count incremented at 004F35DD.
+	TreasureGoal           uint32 // PE32 offset 2156. Scavenger target from 004D1600, stored at 004F35EF.
 	TreasureReportFrame    uint32 // 540, 2160
 	GoldVal                uint32 // 541, 2164
-	Field2168              uint32 // 542, 2168
+	ReportedGold           uint32 // PE32 offset 2168. Most recently reported gold cached at 004D99A1.
 	EquipmentEnchantCache  byte   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.
 	_                      [3]byte
 	HealthReportFrame      uint32 // 544, 2176
@@ -1449,11 +1449,11 @@ var PlayerWeaponNames = [PlayerWeaponCnt]string{
 }
 
 func (p *Player) ClientLatency() uint16 {
-	return uint16(p.field2148)
+	return uint16(p.clientLatency)
 }
 
 func (p *Player) SetClientLatency(latency uint16) {
-	p.field2148 = p.field2148&0xffff0000 | uint32(latency)
+	p.clientLatency = p.clientLatency&0xffff0000 | uint32(latency)
 }
 
 // ChapterLossSeen addresses the original 43-word client briefing record.

@@ -20,11 +20,11 @@ func applyMatchScore(player *server.Player, winner, elimination bool, limit int3
 	}
 	if elimination {
 		if winner {
-			if player.Field2140 >= uint32(limit) {
-				player.Field2140 = uint32(limit - 1)
+			if player.DeathCount >= uint32(limit) {
+				player.DeathCount = uint32(limit - 1)
 			}
-		} else if player.Field2140 < uint32(limit) {
-			player.Field2140 = uint32(limit)
+		} else if player.DeathCount < uint32(limit) {
+			player.DeathCount = uint32(limit)
 		}
 		return
 	}

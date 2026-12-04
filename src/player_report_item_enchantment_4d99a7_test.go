@@ -161,7 +161,7 @@ func TestPlayerReportItemEnchantmentNative4D99A7ReloadsAfterGoldCallback(t *test
 	s, unit, entry, goldPlayer := playerItemEnchantmentReportFixture4D99A7(t)
 	enchantmentPlayer, freeEnchantmentPlayer := alloc.NewHigh(server.Player{})
 	t.Cleanup(freeEnchantmentPlayer)
-	goldPlayer.PlayerInd, goldPlayer.GoldVal, goldPlayer.Field2168 = 31, 37, 12
+	goldPlayer.PlayerInd, goldPlayer.GoldVal, goldPlayer.ReportedGold = 31, 37, 12
 	enchantmentPlayer.PlayerInd, enchantmentPlayer.EquipmentEnchantCache, unit.EquipmentEnchantFlags = 128, 3, 2
 	var packets [][]byte
 	s.Server.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {

@@ -31,7 +31,7 @@ func (s *elimScoreLegacyServer54D7A0) PlayerIncrementElimDeath4D8D40(unit *serve
 	// Explicit count service boundary; the original count callback has other
 	// game-round services outside this root/CGo fixture's certification.
 	s.deaths = append(s.deaths, unit)
-	unit.UpdateDataPlayer().Player.Field2140++
+	unit.UpdateDataPlayer().Player.DeathCount++
 }
 
 func TestPlayerHandleElimDeath54D7A0RawBodyOnlyABI32(t *testing.T) {
@@ -144,7 +144,7 @@ func TestPlayerHandleElimDeath54D7A0CgoNativeTeamEntry(t *testing.T) {
 		}
 	}
 	units[2].ObjClass = object.ClassMonster
-	players[0].Field2140, players[1].Lessons = math.MaxUint32, math.MaxInt32
+	players[0].DeathCount, players[1].Lessons = math.MaxUint32, math.MaxInt32
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[1])
 	players[0].Lessons = math.MinInt32
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[0])
@@ -168,7 +168,7 @@ func TestPlayerHandleElimDeath54D7A0CgoNativeTeamEntry(t *testing.T) {
 	units[1].TeamVal.ID = 1
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[1])
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[0])
-	if players[0].Lessons != math.MaxInt32-1 || players[0].Field2140 != 6 || players[1].Lessons != math.MinInt32 || first.Lessons != math.MinInt32+2 || second.Lessons != -1 || len(bridge.deaths) != 7 {
+	if players[0].Lessons != math.MaxInt32-1 || players[0].DeathCount != 6 || players[1].Lessons != math.MinInt32 || first.Lessons != math.MinInt32+2 || second.Lessons != -1 || len(bridge.deaths) != 7 {
 		t.Fatal("native score/death/team wrap or unchanged killer team mismatch")
 	}
 	for _, unit := range bridge.deaths {

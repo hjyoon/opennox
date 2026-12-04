@@ -82,15 +82,15 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 
 			setScores := func() {
 				for _, player := range slots[:3] {
-					player.Lessons, player.Field2140 = 22, 2
+					player.Lessons, player.DeathCount = 22, 2
 				}
-				slots[0].Field2140 = 22
+				slots[0].DeathCount = 22
 			}
 			check := func(lessons [3]int32, deaths [3]uint32) {
 				t.Helper()
 				for i, player := range slots[:3] {
-					if player.Lessons != lessons[i] || player.Field2140 != deaths[i] {
-						t.Fatalf("player %d score/deaths = %d/%d, want %d/%d", i, player.Lessons, player.Field2140, lessons[i], deaths[i])
+					if player.Lessons != lessons[i] || player.DeathCount != deaths[i] {
+						t.Fatalf("player %d score/deaths = %d/%d, want %d/%d", i, player.Lessons, player.DeathCount, lessons[i], deaths[i])
 					}
 				}
 			}

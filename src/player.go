@@ -312,9 +312,9 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	s.Players.CheckName(pl)
 	legacy.Nox_xxx_playerInitColors_461460(pl)
 	pl.PlayerUnit = punit
-	pl.Field2152 = 0
+	pl.TreasureCount = 0
 	pl.NetCodeVal = punit.NetCode
-	pl.Field2156 = legacy.Nox_xxx_scavengerTreasureMax_4D1600()
+	pl.TreasureGoal = legacy.ScavengerTreasureGoal_4D1600()
 	udata := punit.UpdateDataPlayer()
 	h := punit.HealthData
 	udata.Player = pl
@@ -532,7 +532,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 				legacy.DropAllItems_4EDA40(pl.PlayerUnit)
 			}
 		}
-		pl.Field2140 = 0
+		pl.DeathCount = 0
 		pl.Lessons = 0
 		*legacy.ImportantRecipientMaskPtr_85B404() &^= 1 << pli
 		pl.Field3676 = 2

@@ -44,7 +44,7 @@ func playerUpdateScoreRuntime54D980(srv Server) server.PlayerUpdateScoreRuntime5
 		SubtractScore: func(unit *server.Object, value uint32) {
 			server.PlayerScoreSubtract4D8EC0(unit, value)
 		},
-		ReportLesson:       s.Nox_xxx_netReportLesson_4D8EF0,
+		ReportLesson:       s.ReportPlayerScore_4D8EF0,
 		IncrementElimDeath: srv.PlayerIncrementElimDeath4D8D40,
 		TeamChangeLessons: func(team *server.Team, value int32) {
 			s.TeamChangeLessons(team, int(value))

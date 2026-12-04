@@ -67,7 +67,7 @@ func playerLessonPacket4D8EF0(unit *server.Object) [11]byte {
 	packet := [11]byte{78}
 	binary.LittleEndian.PutUint16(packet[1:3], uint16(unit.NetCode))
 	binary.LittleEndian.PutUint32(packet[3:7], uint32(player.Lessons))
-	binary.LittleEndian.PutUint32(packet[7:11], player.Field2140)
+	binary.LittleEndian.PutUint32(packet[7:11], player.DeathCount)
 	return packet
 }
 

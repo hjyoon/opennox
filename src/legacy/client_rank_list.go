@@ -233,9 +233,9 @@ func (mode clientRankMode) adjust(player *server.Player, entering bool) {
 	case clientRankElimination:
 		if clientRankObserver(player) {
 			if entering {
-				player.Field2140 += rankObserverPenalty
+				player.DeathCount += rankObserverPenalty
 			} else {
-				player.Field2140 -= rankObserverPenalty
+				player.DeathCount -= rankObserverPenalty
 			}
 		}
 	case clientRankLessons:
@@ -254,7 +254,7 @@ func (mode clientRankMode) sortScore(player *server.Player) int64 {
 	case clientRankLadder:
 		return int64(player.Field2108)
 	case clientRankElimination:
-		return int64(int32(player.Field2140))
+		return int64(int32(player.DeathCount))
 	default:
 		return int64(player.Lessons)
 	}
@@ -273,7 +273,7 @@ func (mode clientRankMode) displayScore(player *server.Player) (uint32, bool) {
 		}
 		return score, true
 	case clientRankElimination:
-		score := player.Field2140
+		score := player.DeathCount
 		if observer {
 			score -= rankObserverPenalty
 		}

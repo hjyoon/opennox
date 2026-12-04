@@ -91,7 +91,7 @@ func TestPlayerSendOrdinaryBindings518C30(t *testing.T) {
 								*recipient = *unit
 								recipient.UpdateData = unsafe.Pointer(ru)
 								target, update, targetPlayer = recipient, ru, rp
-								rp.GoldVal, rp.Field2168 = 37, 12
+								rp.GoldVal, rp.ReportedGold = 37, 12
 							}
 							wantFrames[targetPlayer.PlayerInd] = base.Frame()
 							var reports [][]byte
@@ -128,8 +128,8 @@ func TestPlayerSendOrdinaryBindings518C30(t *testing.T) {
 								t.Fatal("production peer stamp or unrelated state")
 							}
 							if tc.self {
-								if len(reports) != 1 || !bytes.Equal(reports[0], []byte{74, 37, 0, 0, 0}) || rp.Field2168 != 37 {
-									t.Fatalf("actual self report=%x gold cache=%d", reports, rp.Field2168)
+								if len(reports) != 1 || !bytes.Equal(reports[0], []byte{74, 37, 0, 0, 0}) || rp.ReportedGold != 37 {
+									t.Fatalf("actual self report=%x gold cache=%d", reports, rp.ReportedGold)
 								}
 							} else if len(reports) != 0 {
 								t.Fatalf("unexpected self reports=%x", reports)

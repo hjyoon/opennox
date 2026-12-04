@@ -19,7 +19,7 @@ func TestPlayerIncrementElimDeath4D8D40UsesNativePlayerChainAndWraps(t *testing.
 		noxflags.SetGame(oldFlags)
 	})
 
-	player := &server.Player{Field2140: math.MaxUint32}
+	player := &server.Player{DeathCount: math.MaxUint32}
 	update := &server.PlayerUpdateData{Player: player}
 	obj := &server.Object{
 		ObjClass:   object.ClassPlayer | object.Class(0x80000000),
@@ -27,8 +27,8 @@ func TestPlayerIncrementElimDeath4D8D40UsesNativePlayerChainAndWraps(t *testing.
 	}
 	s := &Server{}
 	s.playerIncrementElimDeath4D8D40(obj)
-	if player.Field2140 != 0 {
-		t.Fatalf("wrapped deaths = %08x, want 00000000", player.Field2140)
+	if player.DeathCount != 0 {
+		t.Fatalf("wrapped deaths = %08x, want 00000000", player.DeathCount)
 	}
 
 	nonPlayer := &server.Object{ObjClass: object.Class(0x80000000)}

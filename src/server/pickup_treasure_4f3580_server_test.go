@@ -69,9 +69,9 @@ func TestPickupTreasure4F3580NativeLayoutsAndConstants(t *testing.T) {
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
-		{"Player.Field2140", unsafe.Offsetof(Player{}.Field2140), wantDeaths},
-		{"Player.Field2152", unsafe.Offsetof(Player{}.Field2152), wantCount},
-		{"Player.Field2156", unsafe.Offsetof(Player{}.Field2156), wantMaximum},
+		{"Player.DeathCount", unsafe.Offsetof(Player{}.DeathCount), wantDeaths},
+		{"Player.TreasureCount", unsafe.Offsetof(Player{}.TreasureCount), wantCount},
+		{"Player.TreasureGoal", unsafe.Offsetof(Player{}.TreasureGoal), wantMaximum},
 		{"Team size", unsafe.Sizeof(Team{}), wantTeamSize},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), 57},
 	}
@@ -92,7 +92,7 @@ func TestPickupTreasure4F3580NativeLayoutsAndConstants(t *testing.T) {
 }
 
 func TestPickupTreasureNative4F3580SoloBindsFieldsAndEffects(t *testing.T) {
-	player := &Player{Field2152: 4}
+	player := &Player{TreasureCount: 4}
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	item := &Object{}
@@ -127,8 +127,8 @@ func TestPickupTreasureNative4F3580SoloBindsFieldsAndEffects(t *testing.T) {
 	}
 	deps.report = func(gotOwner *Object) {
 		events = append(events, "report")
-		if gotOwner != owner || player.Field2152 != 5 || player.Field2156 != 5 {
-			t.Fatalf("report owner/counters = %p/%d/%d", gotOwner, player.Field2152, player.Field2156)
+		if gotOwner != owner || player.TreasureCount != 5 || player.TreasureGoal != 5 {
+			t.Fatalf("report owner/counters = %p/%d/%d", gotOwner, player.TreasureCount, player.TreasureGoal)
 		}
 	}
 	deps.setGameFlags = func(flags uint32) {
@@ -178,8 +178,8 @@ func TestPickupTreasureNative4F3580SoloBindsFieldsAndEffects(t *testing.T) {
 	if got := pickupTreasureNative4F3580(owner, item, math.MinInt32, math.MaxInt32, deps); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if player.Field2152 != 5 || player.Field2156 != 5 || maximumCall != 2 {
-		t.Fatalf("counters/calls = %d/%d/%d", player.Field2152, player.Field2156, maximumCall)
+	if player.TreasureCount != 5 || player.TreasureGoal != 5 || maximumCall != 2 {
+		t.Fatalf("counters/calls = %d/%d/%d", player.TreasureCount, player.TreasureGoal, maximumCall)
 	}
 	want := []string{
 		"default", "game-flag", "audio", "maximum", "report", "maximum",
@@ -201,15 +201,15 @@ func TestPickupTreasureNative4F3580TeamUsesNativeLayoutsAndWraps(t *testing.T) {
 	item := &Object{}
 	first := &Object{
 		TeamVal:    ObjectTeam{ID: 7},
-		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{Field2152: math.MaxUint32}}),
+		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{TreasureCount: math.MaxUint32}}),
 	}
 	second := &Object{
 		TeamVal:    ObjectTeam{ID: 9},
-		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{Field2152: 99}}),
+		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{TreasureCount: 99}}),
 	}
 	third := &Object{
 		TeamVal:    ObjectTeam{ID: 7},
-		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{Field2152: 2}}),
+		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{TreasureCount: 2}}),
 	}
 	team := &Team{IDVal: 7}
 	deps := defaultPickupTreasureNativeDeps4F3580()
@@ -253,8 +253,8 @@ func TestPickupTreasureNative4F3580TeamUsesNativeLayoutsAndWraps(t *testing.T) {
 	if got := pickupTreasureNative4F3580(owner, item, 3, 4, deps); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if ownerPlayer.Field2152 != 1 || ownerPlayer.Field2156 != 11 || maxCall != 2 || set != 1 {
-		t.Fatalf("owner counters/max calls/set = %d/%d/%d/%d", ownerPlayer.Field2152, ownerPlayer.Field2156, maxCall, set)
+	if ownerPlayer.TreasureCount != 1 || ownerPlayer.TreasureGoal != 11 || maxCall != 2 || set != 1 {
+		t.Fatalf("owner counters/max calls/set = %d/%d/%d/%d", ownerPlayer.TreasureCount, ownerPlayer.TreasureGoal, maxCall, set)
 	}
 }
 

@@ -30,7 +30,7 @@ func TestPlayerReportSelfNative4D9900CachesQuestUpdateBeforeGoldCallback(t *test
 	t.Cleanup(freeLive)
 	player := native.Players.ByIndRaw(ntype.PlayerInd(31))
 	player.Active, player.PlayerInd, player.PlayerUnit = 1, 31, unit
-	player.GoldVal, player.Field2168 = 37, 12
+	player.GoldVal, player.ReportedGold = 37, 12
 	entry.Player, entry.ExtraLives = player, 2
 	live.Player, live.ExtraLives = player, 7
 	unit.ObjClass, unit.NetCode, unit.UpdateData = object.ClassPlayer, 0x9234, unsafe.Pointer(entry)
@@ -51,8 +51,8 @@ func TestPlayerReportSelfNative4D9900CachesQuestUpdateBeforeGoldCallback(t *test
 		return math.MinInt32
 	}
 	s.playerReportSelfNative4D9900(unit)
-	if !reflect.DeepEqual(packets, [][]byte{{74, 37, 0, 0, 0}, {0xf0, 4, 7, 0x34, 0x92}}) || entry.ExtraLives != 0x105 || entry.RespawnMarkers[31] != 5 || live.RespawnMarkers[31] != 0 || player.Field2168 != 37 {
-		t.Fatalf("reports=%x entry/lives=%d/%d live marker=%d gold cache=%d", packets, entry.ExtraLives, entry.RespawnMarkers[31], live.RespawnMarkers[31], player.Field2168)
+	if !reflect.DeepEqual(packets, [][]byte{{74, 37, 0, 0, 0}, {0xf0, 4, 7, 0x34, 0x92}}) || entry.ExtraLives != 0x105 || entry.RespawnMarkers[31] != 5 || live.RespawnMarkers[31] != 0 || player.ReportedGold != 37 {
+		t.Fatalf("reports=%x entry/lives=%d/%d live marker=%d gold cache=%d", packets, entry.ExtraLives, entry.RespawnMarkers[31], live.RespawnMarkers[31], player.ReportedGold)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(player)) <= math.MaxUint32 || uintptr(unsafe.Pointer(entry)) <= math.MaxUint32 || uintptr(unsafe.Pointer(live)) <= math.MaxUint32) {
 		t.Fatal("native fixture pointers must exceed 4 GiB")

@@ -16,7 +16,7 @@ func defaultScavengerReportNativeDeps4D8CD0() scavengerReportNativeDeps4D8CD0 {
 }
 
 func TestScavengerReportNative4D8CD0BindsFieldsAndPacket(t *testing.T) {
-	player := &Player{Field2152: 0x12345678, Field2156: 0x89abcdef}
+	player := &Player{TreasureCount: 0x12345678, TreasureGoal: 0x89abcdef}
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	events := make([]string, 0, 2)
@@ -47,9 +47,9 @@ func TestScavengerReportNative4D8CD0BindsFieldsAndPacket(t *testing.T) {
 }
 
 func TestScavengerReportNative4D8CD0CachesUpdateAcrossUnitCode(t *testing.T) {
-	oldPlayer := &Player{Field2152: 0x1111, Field2156: 0x2222}
+	oldPlayer := &Player{TreasureCount: 0x1111, TreasureGoal: 0x2222}
 	oldUpdate := &PlayerUpdateData{Player: oldPlayer}
-	newPlayer := &Player{Field2152: 0xaaaa, Field2156: 0xbbbb}
+	newPlayer := &Player{TreasureCount: 0xaaaa, TreasureGoal: 0xbbbb}
 	newUpdate := &PlayerUpdateData{Player: newPlayer}
 	owner := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(oldUpdate)}
 	deps := defaultScavengerReportNativeDeps4D8CD0()

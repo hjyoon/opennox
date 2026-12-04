@@ -1190,9 +1190,9 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			plx := k.ControllingPlayer()
 			plx.Lessons = 0
-			plx.Field2140 = 0
-			plx.Field2144 = s.Frame()
-			s.Nox_xxx_netReportLesson_4D8EF0(k)
+			plx.DeathCount = 0
+			plx.ScoreReportFrame = s.Frame()
+			s.ReportPlayerScore_4D8EF0(k)
 		}
 	}
 	s.AI.Paths.Sub50AFA0()

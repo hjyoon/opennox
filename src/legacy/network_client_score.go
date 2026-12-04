@@ -28,8 +28,8 @@ func clientScoreLesson(data []byte) {
 	deaths := binary.LittleEndian.Uint32(data[7:11])
 	if !noxflags.HasGame(noxflags.GameHost) {
 		player.Lessons = int32(binary.LittleEndian.Uint32(data[3:7]))
-		player.Field2140 = deaths
-		player.Field2144 = gameFrame()
+		player.DeathCount = deaths
+		player.ScoreReportFrame = gameFrame()
 	}
 	if noxflags.HasGame(noxflags.GameModeElimination) && int32(deaths) >= int32(settings.ScoreLimit) {
 		var text [256]uint16
@@ -48,11 +48,11 @@ func clientScoreTreasure(data []byte) {
 		return
 	}
 	if !noxflags.HasGame(noxflags.GameHost) && gameFrame() > player.TreasureReportFrame {
-		player.Field2152 = uint32(binary.LittleEndian.Uint16(data[3:5]))
-		player.Field2156 = uint32(binary.LittleEndian.Uint16(data[5:7]))
+		player.TreasureCount = uint32(binary.LittleEndian.Uint16(data[3:5]))
+		player.TreasureGoal = uint32(binary.LittleEndian.Uint16(data[5:7]))
 		player.TreasureReportFrame = gameFrame()
 	}
-	if player.Field2152 == player.Field2156-1 {
+	if player.TreasureCount == player.TreasureGoal-1 {
 		var text [256]uint16
 		clientAppendScoreFormat(text[:], "SH_NearVictory", &player.NameFinal[0])
 		printCenteredText445490(&text[0])

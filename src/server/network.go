@@ -31,11 +31,11 @@ func (p *Player) EncodeNewPlayerPacket(buf []byte) {
 	buf[0] = byte(netmsg.MSG_NEW_PLAYER)
 	binary.LittleEndian.PutUint16(buf[1:], uint16(p.NetCode()))
 	binary.LittleEndian.PutUint16(buf[100:], uint16(p.Lessons))
-	binary.LittleEndian.PutUint16(buf[102:], uint16(p.Field2140))
+	binary.LittleEndian.PutUint16(buf[102:], uint16(p.DeathCount))
 	binary.LittleEndian.PutUint32(buf[104:], uint32(p.ArmorEquip))
 	binary.LittleEndian.PutUint32(buf[108:], uint32(p.WeaponEquip))
 	binary.LittleEndian.PutUint32(buf[112:], uint32(p.StatusFlags)&0x423)
-	buf[116], buf[117], buf[118] = byte(p.Field2152), byte(p.Field2156), 0
+	buf[116], buf[117], buf[118] = byte(p.TreasureCount), byte(p.TreasureGoal), 0
 	if p.Field3676 == 3 {
 		buf[118] = 1
 	}
@@ -473,14 +473,14 @@ func (s *Server) NetReportSpellStat(a1 int, a2 spell.ID, a3 byte) bool {
 	return s.NetSendPacketXxx0(a1, buf[:], nil, 1) != 0
 }
 
-func (s *Server) Nox_xxx_netReportLesson_4D8EF0(u *Object) {
-	var buf [11]byte
-	buf[0] = byte(netmsg.MSG_REPORT_LESSON)
-	pl := u.ControllingPlayer()
-	binary.LittleEndian.PutUint16(buf[1:], uint16(u.NetCode))
-	binary.LittleEndian.PutUint32(buf[3:], uint32(pl.Lessons))
-	binary.LittleEndian.PutUint32(buf[7:], uint32(pl.Field2140))
-	s.NetSendPacketXxx1(255, buf[:11], nil, 1)
+func (s *Server) ReportPlayerScore_4D8EF0(unit *Object) {
+	var packet [11]byte
+	packet[0] = byte(netmsg.MSG_REPORT_LESSON)
+	player := unit.ControllingPlayer()
+	binary.LittleEndian.PutUint16(packet[1:], uint16(unit.NetCode))
+	binary.LittleEndian.PutUint32(packet[3:], uint32(player.Lessons))
+	binary.LittleEndian.PutUint32(packet[7:], uint32(player.DeathCount))
+	s.NetSendPacketXxx1(255, packet[:11], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netScriptMessageKill_4D9760(u *Object) {

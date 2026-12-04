@@ -49,8 +49,8 @@ func TestTreasureDrop4ED710NativeLayout(t *testing.T) {
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
-		{"Player.Field2152", unsafe.Offsetof(Player{}.Field2152), wantCount},
-		{"Player.Field2156", unsafe.Offsetof(Player{}.Field2156), wantMaximum},
+		{"Player.TreasureCount", unsafe.Offsetof(Player{}.TreasureCount), wantCount},
+		{"Player.TreasureGoal", unsafe.Offsetof(Player{}.TreasureGoal), wantMaximum},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 	}
 	for _, check := range checks {
@@ -61,7 +61,7 @@ func TestTreasureDrop4ED710NativeLayout(t *testing.T) {
 }
 
 func TestTreasureDropNative4ED710BindsFieldsAndServices(t *testing.T) {
-	player := &Player{Field2152: 3, Field2156: 99}
+	player := &Player{TreasureCount: 3, TreasureGoal: 99}
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	treasure := &Object{}
@@ -102,8 +102,8 @@ func TestTreasureDropNative4ED710BindsFieldsAndServices(t *testing.T) {
 	if got := treasureDropNative4ED710(owner, treasure, point, deps); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if player.Field2152 != 2 || player.Field2156 != 0xf1234567 {
-		t.Fatalf("count/max = %#x/%#x", player.Field2152, player.Field2156)
+	if player.TreasureCount != 2 || player.TreasureGoal != 0xf1234567 {
+		t.Fatalf("count/max = %#x/%#x", player.TreasureCount, player.TreasureGoal)
 	}
 	if !reflect.DeepEqual(events, []string{"default", "game", "maximum", "report", "audio"}) {
 		t.Fatalf("events = %#v", events)
@@ -111,12 +111,12 @@ func TestTreasureDropNative4ED710BindsFieldsAndServices(t *testing.T) {
 }
 
 func TestTreasureDropNative4ED710LoadsUpdateAfterGameAndReloadsCachedPlayer(t *testing.T) {
-	oldPlayer := &Player{Field2152: 100}
+	oldPlayer := &Player{TreasureCount: 100}
 	oldUpdate := &PlayerUpdateData{Player: oldPlayer}
-	firstPlayer := &Player{Field2152: 9}
+	firstPlayer := &Player{TreasureCount: 9}
 	cachedUpdate := &PlayerUpdateData{Player: firstPlayer}
-	secondPlayer := &Player{Field2152: 77}
-	replacementUpdate := &PlayerUpdateData{Player: &Player{Field2152: 55}}
+	secondPlayer := &Player{TreasureCount: 77}
+	replacementUpdate := &PlayerUpdateData{Player: &Player{TreasureCount: 55}}
 	owner := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(oldUpdate)}
 	deps := defaultTreasureDropNativeDeps4ED710()
 	deps.defaultDrop = func(*Object, *Object, *types.Pointf) int32 { return 1 }
@@ -133,14 +133,14 @@ func TestTreasureDropNative4ED710LoadsUpdateAfterGameAndReloadsCachedPlayer(t *t
 	if got := treasureDropNative4ED710(owner, &Object{}, &types.Pointf{}, deps); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if oldPlayer.Field2152 != 100 || firstPlayer.Field2152 != 8 {
-		t.Fatalf("old/first count = %d/%d, want 100/8", oldPlayer.Field2152, firstPlayer.Field2152)
+	if oldPlayer.TreasureCount != 100 || firstPlayer.TreasureCount != 8 {
+		t.Fatalf("old/first count = %d/%d, want 100/8", oldPlayer.TreasureCount, firstPlayer.TreasureCount)
 	}
-	if secondPlayer.Field2152 != 77 || secondPlayer.Field2156 != 12 {
-		t.Fatalf("second count/max = %d/%d, want 77/12", secondPlayer.Field2152, secondPlayer.Field2156)
+	if secondPlayer.TreasureCount != 77 || secondPlayer.TreasureGoal != 12 {
+		t.Fatalf("second count/max = %d/%d, want 77/12", secondPlayer.TreasureCount, secondPlayer.TreasureGoal)
 	}
-	if replacementUpdate.Player.Field2156 != 0 {
-		t.Fatalf("replacement owner update was used: max = %d", replacementUpdate.Player.Field2156)
+	if replacementUpdate.Player.TreasureGoal != 0 {
+		t.Fatalf("replacement owner update was used: max = %d", replacementUpdate.Player.TreasureGoal)
 	}
 }
 

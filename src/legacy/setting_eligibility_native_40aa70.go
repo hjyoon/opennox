@@ -197,7 +197,7 @@ func sub40AA70Native(player unsafe.Pointer) int32 {
 	}
 	iterator := settingEligibilityNativeService40AA70(0x40AB94).Pointer
 	for iterator != nil {
-		word := settingEligibilityNativeRead40AA70(0x40AB9D, 3, iterator, unsafe.Offsetof(server.Player{}.Field2140), 4)
+		word := settingEligibilityNativeRead40AA70(0x40AB9D, 3, iterator, unsafe.Offsetof(server.Player{}.DeathCount), 4)
 		// Original TEST ECX/JG is signed. The retained C uint32 comparison
 		// cannot stand in for this predicate on 0x80000000..0xffffffff.
 		if int32(word) > 0 {

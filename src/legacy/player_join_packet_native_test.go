@@ -22,9 +22,9 @@ func TestNewPlayerPacketNativeCEntry4DDA90(t *testing.T) {
 	player, free := alloc.NewHigh(server.Player{})
 	t.Cleanup(free)
 	*player = server.Player{
-		NetCodeVal: 0x9234, Lessons: -1234, Field2140: 0x89abcdef,
+		NetCodeVal: 0x9234, Lessons: -1234, DeathCount: 0x89abcdef,
 		ArmorEquip: 0x11223344, WeaponEquip: 0x55667788,
-		Field2152: 0x1aa, Field2156: 0x2bb, StatusFlags: 0xffffffff,
+		TreasureCount: 0x1aa, TreasureGoal: 0x2bb, StatusFlags: 0xffffffff,
 	}
 	info := make([]byte, server.PlayerInfoWireSize)
 	for i := range info {

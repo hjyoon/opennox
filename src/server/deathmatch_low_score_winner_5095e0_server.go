@@ -38,7 +38,7 @@ func deathmatchLowScoreWinnerNative5095E0(
 				return player.StatusFlags
 			},
 			loadPlayerScore: func(player *Player) int32 {
-				return int32(player.Field2140)
+				return int32(player.DeathCount)
 			},
 			nextPlayer: nextPlayer,
 			setGameFlags: func(flags uint32) {

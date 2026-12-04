@@ -104,7 +104,7 @@ func unitBuffUpdateServerDeps4FF620(
 			return uint8(unit.ObjClass)
 		},
 		incrementElimDeath: runtime.IncrementElimDeath,
-		reportLesson:       s.Nox_xxx_netReportLesson_4D8EF0,
+		reportLesson:       s.ReportPlayerScore_4D8EF0,
 		buffOff: func(unit *Object, buff int32) int32 {
 			runtime.BuffOff(unit, EnchantID(buff))
 			return 0

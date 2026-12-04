@@ -90,7 +90,7 @@ func (s *arenaScoreLegacyServer54D980) S() *server.Server { return s.srv }
 
 func (s *arenaScoreLegacyServer54D980) PlayerIncrementElimDeath4D8D40(unit *server.Object) {
 	s.deaths = append(s.deaths, unit)
-	unit.UpdateDataPlayer().Player.Field2140++
+	unit.UpdateDataPlayer().Player.DeathCount++
 }
 
 func TestPlayerUpdateScore54D980CgoNativeEntry(t *testing.T) {
@@ -139,16 +139,16 @@ func TestPlayerUpdateScore54D980CgoNativeEntry(t *testing.T) {
 	// Uses the actual C->Go export and real native score/report bindings. The
 	// elimination-death and network transport services are explicitly intercepted.
 	Nox_xxx_playerUpdateScoreNative54D980(units[0], units[1], units[2], 0x80000000)
-	if players[0].Lessons != 0 || players[0].Field2140 != 1 || players[1].Lessons != 1 || players[2].Lessons != 1 || len(bridge.deaths) != 1 || bridge.deaths[0] != units[0] {
+	if players[0].Lessons != 0 || players[0].DeathCount != 1 || players[1].Lessons != 1 || players[2].Lessons != 1 || len(bridge.deaths) != 1 || bridge.deaths[0] != units[0] {
 		t.Fatal("native killer/assist score or victim death identity changed")
 	}
 	players[0].Lessons = math.MinInt32
 	Nox_xxx_playerUpdateScoreNative54D980(units[0], units[0], nil, 0)
-	if players[0].Lessons != math.MaxInt32 || players[0].Field2140 != 1 || len(bridge.deaths) != 1 {
+	if players[0].Lessons != math.MaxInt32 || players[0].DeathCount != 1 || len(bridge.deaths) != 1 {
 		t.Fatal("native suicide subtraction/wrap unexpectedly incremented deaths")
 	}
 	Nox_xxx_playerUpdateScoreNative54D980(units[0], nil, nil, 0)
-	if players[0].Lessons != math.MaxInt32-1 || players[0].Field2140 != 1 {
+	if players[0].Lessons != math.MaxInt32-1 || players[0].DeathCount != 1 {
 		t.Fatal("native environmental death penalty changed")
 	}
 	if len(packets) != 5 {

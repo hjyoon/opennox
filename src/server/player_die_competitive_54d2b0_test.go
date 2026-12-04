@@ -88,9 +88,9 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 			*(*uint32)(unsafe.Pointer(&players[i].Active)) = 0
 		}
 		players[i].NetCodeVal = uint32(0x12340001 + i)
-		players[i].Field2140 = uint32(0x11223344 + i)
+		players[i].DeathCount = uint32(0x11223344 + i)
 		if i == 0 {
-			players[i].Field2140 = deaths
+			players[i].DeathCount = deaths
 		}
 		players[i].ProtUnitManaCur = uint32(0x12345678 + i)
 	}
@@ -139,7 +139,7 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 			updates[0].Player = nil
 		}
 		players[0].Field3604 = 0xfedcba98
-		players[2].Field2140 = 1
+		players[2].DeathCount = 1
 		players[2].Info().SetIsFemale(1)
 		flags ^= 0x510
 		limit = 0xffff
@@ -260,7 +260,7 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 		if player.Info().IsFemale() {
 			female = 1
 		}
-		result.Players = append(result.Players, []uint32{player.Field3600, player.Field3604, player.Field2140, player.ProtUnitManaCur, female})
+		result.Players = append(result.Players, []uint32{player.Field3600, player.Field3604, player.DeathCount, player.ProtUnitManaCur, female})
 	}
 	return result
 }

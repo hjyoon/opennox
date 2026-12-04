@@ -28,10 +28,10 @@ func scavengerReportNative4D8CD0(
 			return update.Player
 		},
 		loadCount: func(player *Player) uint16 {
-			return uint16(player.Field2152)
+			return uint16(player.TreasureCount)
 		},
 		loadMaximum: func(player *Player) uint16 {
-			return uint16(player.Field2156)
+			return uint16(player.TreasureGoal)
 		},
 		sendPacket: deps.sendPacket,
 	})

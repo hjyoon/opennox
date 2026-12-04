@@ -36,7 +36,7 @@ func TestCheckVictory509A60NativeLayouts(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.Lessons", unsafe.Offsetof(Player{}.Lessons), wantPlayerLessons},
-		{"Player.Field2140", unsafe.Offsetof(Player{}.Field2140), wantPlayerDeaths},
+		{"Player.DeathCount", unsafe.Offsetof(Player{}.DeathCount), wantPlayerDeaths},
 		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), 52},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), 57},
@@ -81,7 +81,7 @@ func TestCheckVictory509A60PreservesNativePointers(t *testing.T) {
 	unit.TeamVal.ID = 7
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = &players[0]
-	players[0].Field2140 = 2
+	players[0].DeathCount = 2
 
 	var srv Server
 	srv.Teams.Arr = teams

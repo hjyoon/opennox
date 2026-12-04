@@ -57,14 +57,14 @@ func pickupTreasureNative4F3580(
 				return update.Player
 			},
 			loadCount: func(player *Player) uint32 {
-				return player.Field2152
+				return player.TreasureCount
 			},
 			storeCount: func(player *Player, value uint32) {
-				player.Field2152 = value
+				player.TreasureCount = value
 			},
 			treasureMax: deps.treasureMax,
 			storeMax: func(player *Player, value uint32) {
-				player.Field2156 = value
+				player.TreasureGoal = value
 			},
 			report: deps.report,
 			hasTeam: func(obj *Object) int32 {
@@ -126,7 +126,7 @@ func pickupTreasureServerDeps4F3580(
 		changeScore: func(owner *Object, value int32) {
 			owner.changeScore(int(value))
 		},
-		reportLesson:       s.Nox_xxx_netReportLesson_4D8EF0,
+		reportLesson:       s.ReportPlayerScore_4D8EF0,
 		incrementElimDeath: runtime.IncrementElimDeath,
 	}
 }

@@ -90,7 +90,7 @@ type kotrScoreLegacyServer54DC40 struct {
 func (s *kotrScoreLegacyServer54DC40) S() *server.Server { return s.srv }
 func (s *kotrScoreLegacyServer54DC40) PlayerIncrementElimDeath4D8D40(unit *server.Object) {
 	s.deaths = append(s.deaths, unit)
-	unit.UpdateDataPlayer().Player.Field2140++
+	unit.UpdateDataPlayer().Player.DeathCount++
 }
 
 func TestPlayerHandleKotrDeath54DC40CgoNativeCrownTeamEntry(t *testing.T) {
@@ -219,7 +219,7 @@ func TestPlayerHandleKotrDeath54DC40CgoNativeCrownTeamEntry(t *testing.T) {
 		drops = 0
 		for i := range players {
 			players[i].Lessons = math.MaxInt32
-			players[i].Field2140 = math.MaxUint32
+			players[i].DeathCount = math.MaxUint32
 			units[i].OwnedFirst = nil
 		}
 		players[0].Lessons = math.MinInt32

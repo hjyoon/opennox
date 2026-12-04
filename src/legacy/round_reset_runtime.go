@@ -21,7 +21,7 @@ func resetRoundPlayers() int32 {
 		setImportantRecipientMaskC(importantRecipientMaskC() &^ (1 << (uint8(player.PlayerInd) & 31)))
 		player.Field3676 = 2
 		playerMakeDefItemsCall4EF7D0(player.PlayerUnit, 1, 0)
-		player.Field2140 = 0
+		player.DeathCount = 0
 		player.Lessons = 0
 	}
 	world.MapSend.Sub_51A100()

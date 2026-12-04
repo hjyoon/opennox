@@ -36,7 +36,7 @@ func TestDeathmatchLowScoreWinner5095E0NativeLayouts(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.Lessons", unsafe.Offsetof(Player{}.Lessons), wantPlayerLessons},
-		{"Player.Field2140", unsafe.Offsetof(Player{}.Field2140), wantPlayerScore},
+		{"Player.DeathCount", unsafe.Offsetof(Player{}.DeathCount), wantPlayerScore},
 		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), 52},
 		{"Team size", unsafe.Sizeof(Team{}), wantTeamSize},
@@ -76,7 +76,7 @@ func TestDeathmatchLowScoreWinner5095E0ServerPreservesNativePointers(t *testing.
 	players[0].Active = 1
 	players[0].PlayerInd = 0
 	players[0].PlayerUnit = unit
-	players[0].Field2140 = uint32(6)
+	players[0].DeathCount = uint32(6)
 	unit.ObjClass = object.ClassPlayer
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = &players[0]

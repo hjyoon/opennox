@@ -178,7 +178,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 			// 0054D60D is JL: the death DWORD is compared as signed int32,
 			// while the limit is zero-extended from its WORD return.
 			limit := competitive.GameDataLimit(uint16(playerDieElimMode54D2B0))
-			if int32(update.Player.Field2140) >= int32(limit) {
+			if int32(update.Player.DeathCount) >= int32(limit) {
 				competitive.RemoveSpawned(unit)
 			}
 		}

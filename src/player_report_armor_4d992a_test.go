@@ -118,7 +118,7 @@ func TestPlayerReportArmorNative4D992ACachedUpdateAndLivePostSendValue(t *testin
 
 func TestPlayerReportArmorNative4D992ABeforeExistingGoldReport(t *testing.T) {
 	s, unit, update, player := playerArmorReportFixture4D992A(t)
-	player.GoldVal, player.Field2168, player.PlayerInd = 37, 12, 31
+	player.GoldVal, player.ReportedGold, player.PlayerInd = 37, 12, 31
 	update.Field57 = math.Float32bits(0.25)
 	var packets [][]byte
 	s.Server.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
@@ -126,7 +126,7 @@ func TestPlayerReportArmorNative4D992ABeforeExistingGoldReport(t *testing.T) {
 		return 0
 	}
 	s.playerReportSelfNative4D9900(unit)
-	if !reflect.DeepEqual(packets, [][]byte{{73, 0, 0, 0x80, 0x3e}, {74, 37, 0, 0, 0}}) || player.Field2168 != 37 {
-		t.Fatalf("armor/gold order=%x gold cache=%d", packets, player.Field2168)
+	if !reflect.DeepEqual(packets, [][]byte{{73, 0, 0, 0x80, 0x3e}, {74, 37, 0, 0, 0}}) || player.ReportedGold != 37 {
+		t.Fatalf("armor/gold order=%x gold cache=%d", packets, player.ReportedGold)
 	}
 }

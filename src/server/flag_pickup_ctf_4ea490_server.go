@@ -195,7 +195,7 @@ func flagPickupCTFServerDeps4EA490(
 		informReturn: runtime.InformReturn,
 		informFlag:   runtime.InformFlag,
 		flagStatus:   runtime.FlagStatus,
-		reportLesson: s.Nox_xxx_netReportLesson_4D8EF0,
+		reportLesson: s.ReportPlayerScore_4D8EF0,
 		teamByID: func(id uint8) *Team {
 			return s.Teams.ByID(TeamID(id))
 		},

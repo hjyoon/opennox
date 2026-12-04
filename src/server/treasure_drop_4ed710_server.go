@@ -57,14 +57,14 @@ func treasureDropNative4ED710(
 			return update.Player
 		},
 		loadCount: func(player *Player) uint32 {
-			return player.Field2152
+			return player.TreasureCount
 		},
 		storeCount: func(player *Player, value uint32) {
-			player.Field2152 = value
+			player.TreasureCount = value
 		},
 		treasureMax: deps.treasureMax,
 		storeMax: func(player *Player, value uint32) {
-			player.Field2156 = value
+			player.TreasureGoal = value
 		},
 		report: deps.report,
 		audio:  deps.audio,

@@ -129,8 +129,8 @@ func detectBestVideoSettings() {
 	*memmap.PtrUint32(0x587000, 80808) = 1
 	*memmap.PtrUint32(0x587000, 80816) = 1
 	nox_client_showTooltips_80840 = true
-	nox_client_renderGUI_80828 = true
-	nox_xxx_xxxRenderGUI_587000_80832 = true
+	renderGUIEnabled_59ABBC = true
+	renderGUIPreference_59ABC0 = true
 	if cfg == 0 {
 		//v4 = 8
 		cut = 75

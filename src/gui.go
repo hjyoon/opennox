@@ -13,10 +13,10 @@ import (
 )
 
 var (
-	guiLog                            = log.New("gui")
-	nox_xxx_xxxRenderGUI_587000_80832 = true
-	nox_client_renderGUI_80828        = true
-	menuShellActive_69B5B0            int // Set when GAME.EXE 004A2210 loads the shell background.
+	guiLog                     = log.New("gui")
+	renderGUIEnabled_59ABBC    = true // GAME.EXE 004737EF reads the current HUD state.
+	renderGUIPreference_59ABC0 = true // GAME.EXE 004738B8 restores the saved HUD setting.
+	menuShellActive_69B5B0     int    // Set when GAME.EXE 004A2210 loads the shell background.
 )
 
 func init() {
@@ -24,17 +24,15 @@ func init() {
 		Token: "gui", HelpID: "showguihelp",
 		Flags: console.ClientServer,
 		Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
-			v0 := !nox_client_renderGUI_80828
-			nox_client_renderGUI_80828 = v0
-			nox_xxx_xxxRenderGUI_587000_80832 = v0
+			enableGUIDrawing(!renderGUIEnabled_59ABBC)
 			return true
 		},
 	})
 }
 
 func enableGUIDrawing(enable bool) {
-	nox_client_renderGUI_80828 = enable
-	nox_xxx_xxxRenderGUI_587000_80832 = enable
+	renderGUIEnabled_59ABBC = enable
+	renderGUIPreference_59ABC0 = enable
 }
 
 func setMenuShellActive_69B5B0(active int) {
@@ -43,18 +41,18 @@ func setMenuShellActive_69B5B0(active int) {
 
 func nox_client_onClientStatusA(v int) {
 	if v&1 != 0 {
-		nox_client_renderGUI_80828 = false
-	} else if nox_xxx_xxxRenderGUI_587000_80832 {
-		nox_client_renderGUI_80828 = true
+		renderGUIEnabled_59ABBC = false
+	} else if renderGUIPreference_59ABC0 {
+		renderGUIEnabled_59ABBC = true
 	}
 }
 
 func nox_client_setRenderGUI(v int) {
-	nox_client_renderGUI_80828 = v != 0
+	renderGUIEnabled_59ABBC = v != 0
 }
 
 func nox_client_getRenderGUI() int {
-	return bool2int(nox_client_renderGUI_80828)
+	return bool2int(renderGUIEnabled_59ABBC)
 }
 
 func nox_color_rgb_4344A0(r, g, b int) uint32 {
@@ -62,7 +60,7 @@ func nox_color_rgb_4344A0(r, g, b int) uint32 {
 }
 
 func (c *Client) keyBindingsCheckActive() int {
-	if legacy.Sub_46A4A0() != 0 {
+	if legacy.ChatInputActive_46A4A0() != 0 {
 		return 1
 	}
 	for _, key := range c.Inp.KeyboardKeys() {
@@ -79,6 +77,6 @@ func nox_xxx_pointInRect_4281F0(p image.Point, r image.Rectangle) bool {
 	return p.In(r)
 }
 
-func sub_46AEE0(a1 *gui.Window, a2 string) {
-	a1.DispatchWindowMessage(&gui.StaticTextSetText{Str: a2})
+func setWindowText_46AEE0(window *gui.Window, text string) {
+	window.DispatchWindowMessage(&gui.StaticTextSetText{Str: text})
 }

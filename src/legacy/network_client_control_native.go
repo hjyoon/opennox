@@ -77,7 +77,7 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 			RemoveChatBubble(int(code))
 		}
 	case netmsg.MSG_MESSAGES_KILL:
-		Sub_445450()
+		ResetCenterMessages_445450()
 	case netmsg.MSG_TIMER_STATUS:
 		frame := binary.LittleEndian.Uint32(data[9:13])
 		if gameFrame()-frame >= 30 {

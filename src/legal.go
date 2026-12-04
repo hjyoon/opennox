@@ -12,28 +12,28 @@ import (
 )
 
 var (
-	nox_win_legalBg_1522892 *gui.Window
-	nox_win_legalBg_timer   int
+	legalSplashWindow_748260          *gui.Window // GAME.EXE 004CC4FD stores the loaded legal.wnd.
+	legalSplashFramesRemaining_748284 int         // GAME.EXE 004CC6F0 decrements this PE32 WORD each draw.
 )
 
-func sub_4CC6F0(win *gui.Window, draw *gui.WindowData) int {
-	nox_win_legalBg_timer--
-	if nox_win_legalBg_timer < 0 {
-		nox_win_legalBg_1522892.Destroy()
-		nox_win_legalBg_1522892 = nil
+func drawLegalSplashOverlay_4CC6F0(win *gui.Window, draw *gui.WindowData) int {
+	legalSplashFramesRemaining_748284--
+	if legalSplashFramesRemaining_748284 < 0 {
+		legalSplashWindow_748260.Destroy()
+		legalSplashWindow_748260 = nil
 		showMainMenu_4A1C00()
 	}
-	if nox_win_legalBg_timer < 270 {
-		v0 := nox_win_legalBg_1522892.ChildByID(9910)
-		v0.Show()
+	if legalSplashFramesRemaining_748284 < 270 {
+		clickPrompt := legalSplashWindow_748260.ChildByID(9910)
+		clickPrompt.Show()
 	}
 	noxClient.r.Data().SetTextColor(noxcolor.RGB5551Color(150, 150, 150))
 	noxClient.r.DrawString(nil, "TM", image.Pt(500, 150))
 	return 1
 }
 
-func nox_xxx_windowMainBGProc_4CC6A0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if nox_win_legalBg_timer > 270 {
+func handleLegalSplashButton_4CC6A0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if legalSplashFramesRemaining_748284 > 270 {
 		return gui.RawEventResp(1)
 	}
 	switch ev := ev.(type) {
@@ -48,8 +48,8 @@ func nox_xxx_windowMainBGProc_4CC6A0(win *gui.Window, ev gui.WindowEvent) gui.Wi
 	}
 }
 
-func sub_4CC660(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if nox_win_legalBg_timer <= 270 {
+func handleLegalSplashKey_4CC660(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if legalSplashFramesRemaining_748284 <= 270 {
 		ekey, ok := ev.(gui.WindowKeyPress)
 		if !ok {
 			return nil
@@ -63,15 +63,15 @@ func sub_4CC660(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 }
 
 func nox_game_showLegal_4CC4E0() {
-	win := newWindowFromFile(noxClient.GUI, "legal.wnd", nox_xxx_windowMainBGProc_4CC6A0)
-	nox_win_legalBg_1522892 = win
-	win.SetAllFuncs(sub_4CC660, nil, nil)
+	win := newWindowFromFile(noxClient.GUI, "legal.wnd", handleLegalSplashButton_4CC6A0)
+	legalSplashWindow_748260 = win
+	win.SetAllFuncs(handleLegalSplashKey_4CC660, nil, nil)
 	win.ShowModal()
-	v0 := win.ChildByID(9980)
-	v8 := legacy.Sub_46AF00(v0)
-	v1 := noxClient.r.Fonts.AsFont(legacy.Sub_46AF40(v0))
-	v9 := noxClient.r.GetStringSizeWrapped(v1, v8, 640).Y
-	v0.SetPos(image.Pt(0, 477-v9))
+	legalNotice := win.ChildByID(9980)
+	noticeText := legacy.WindowText_46AF00(legalNotice)
+	noticeFont := noxClient.r.Fonts.AsFont(legacy.WindowFontPointer_46AF40(legalNotice))
+	noticeHeight := noxClient.r.GetStringSizeWrapped(noticeFont, noticeText, 640).Y
+	legalNotice.SetPos(image.Pt(0, 477-noticeHeight))
 	vers := version.ClientVersion()
 	versText := win.ChildByID(9999)
 	if !version.IsDev() && !version.IsLatest() {
@@ -80,11 +80,11 @@ func nox_game_showLegal_4CC4E0() {
 	}
 	versText.DispatchWindowMessage(&gui.StaticTextSetText{Str: vers})
 	win.ChildByID(9998).DispatchWindowMessage(&gui.StaticTextSetText{Str: " "})
-	win.ChildByID(9970).SetDraw(sub_4CC6F0)
-	nox_win_legalBg_timer = 300
+	win.ChildByID(9970).SetDraw(drawLegalSplashOverlay_4CC6F0)
+	legalSplashFramesRemaining_748284 = 300
 	if noxflags.HasGame(noxflags.GameFlag26) {
-		v6 := win.ChildByID(9901)
-		win.DispatchWindowMessage(&WindowControlActivated{Control: v6})
+		dismissButton := win.ChildByID(9901)
+		win.DispatchWindowMessage(&WindowControlActivated{Control: dismissButton})
 	}
 	legacy.QueueMusicTrack_43D9B0(14, 100)
 	nox_client_onShowLegal(win)

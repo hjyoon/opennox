@@ -326,8 +326,8 @@ func closeNPCDialog_47A1F0() {
 	root.SetHidden(true)
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
 	legacy.SetNPCDialogActive_6E6A54(0)
-	if !nox_client_renderGUI_80828 && memmap.Uint32(0x587000, npcDialogSavedHUDOffset_5AC75C) == 1 {
-		nox_client_renderGUI_80828 = true
+	if !renderGUIEnabled_59ABBC && memmap.Uint32(0x587000, npcDialogSavedHUDOffset_5AC75C) == 1 {
+		renderGUIEnabled_59ABBC = true
 	}
 }
 
@@ -369,7 +369,7 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	}
 	doneButton := root.ChildByID(gui.NPCDialogDoneButtonID)
 	doneLabel := c.Strings().GetStringInFile("Dialog.wnd:Done", "GUIDlg.c")
-	sub_46AEE0(doneButton, doneLabel)
+	setWindowText_46AEE0(doneButton, doneLabel)
 	legacy.Nox_xxx_wnd_46ABB0(doneButton, 1)
 	doneButton.SetHidden(false)
 	setNPCDialogWindowY479D30(doneButton, 95)
@@ -380,12 +380,12 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	if flags&server.DialogNext != 0 {
 		nextButton := root.ChildByID(gui.NPCDialogDoneButtonID)
 		nextLabel := c.Strings().GetStringInFile("Dialog.wnd:Next", "GUIDlg.c")
-		sub_46AEE0(nextButton, nextLabel)
+		setWindowText_46AEE0(nextButton, nextLabel)
 	}
 	legacy.CloseInventoryTray_467C10()
 	legacy.Nox_xxx_bookHideMB_45ACA0(0)
 	*memmap.PtrUint32(0x587000, npcDialogSavedHUDOffset_5AC75C) = uint32(nox_client_getRenderGUI())
-	nox_client_renderGUI_80828 = false
+	renderGUIEnabled_59ABBC = false
 	legacy.Nox_xxx_wnd_46ABB0(root, 1)
 	root.ShowModal()
 	*memmap.PtrUint32(0x5D4594, npcDialogSoundIDOffset_6E6A5C) = uint32(voiceSound)

@@ -152,7 +152,7 @@ func uiStateWordPublic(i int) int64 {
 	case 8:
 		return int64(Sub_4675B0())
 	case 9:
-		return int64(Sub_46A4A0())
+		return int64(ChatInputActive_46A4A0())
 	case 10:
 		return int64(Nox_xxx_playerGet_470A90())
 	case 11:

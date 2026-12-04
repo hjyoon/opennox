@@ -324,9 +324,9 @@ func scrollListBoxWindow(ptr unsafe.Pointer) *Window {
 	return (*Window)(ptr)
 }
 
-func scrollListBoxNotify(win *Window, code int, a1, a2 uintptr) {
+func scrollListBoxNotify(win *Window, code int, eventArg, eventDetail uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.DispatchWindowMessage(AsWindowEvent(code, a1, a2))
+		parent.DispatchWindowMessage(AsWindowEvent(code, eventArg, eventDetail))
 	}
 }
 
@@ -590,7 +590,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	if d == nil {
 		return RawEventResp(0)
 	}
-	a1, a2 := e.EventArgsC()
+	eventArg, eventDetail := e.EventArgsC()
 	switch e := e.(type) {
 	case WindowDestroy:
 		delete(scrollListBoxExts, win)
@@ -607,7 +607,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	case WindowFocus:
 		win.DrawData().SetStateFlags(0x2, bool(e))
-		scrollListBoxNotify(win, EventControlFocusChanged, a1, uintptr(win.ID()))
+		scrollListBoxNotify(win, EventControlFocusChanged, eventArg, uintptr(win.ID()))
 		return RawEventResp(1)
 	case *StaticTextSetText:
 		win.DrawData().SetText(e.Str)
@@ -617,14 +617,14 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	}
 	switch e.EventCode() {
 	case EventControlHeld, EventControlActivated:
-		ptr := windowEventArg1Pointer(e, a1)
+		ptr := windowEventArg1Pointer(e, eventArg)
 		if ptr != nil && ptr == d.ScrollUpButton && d.ScrollOffset > 0 {
 			scrollListBoxScrollLines(win, -1)
 		} else if ptr != nil && ptr == d.ScrollDownButton && int(d.ScrollOffset)+int(d.ViewportHeight) <= int(d.ContentHeight) {
 			scrollListBoxScrollLines(win, 1)
 		}
 	case 0x4004:
-		scrollListBoxLayoutControls(win, image.Pt(int(a1), int(a2)))
+		scrollListBoxLayoutControls(win, image.Pt(int(eventArg), int(eventDetail)))
 		scrollListBoxReflow(win)
 	case EventSliderChanged:
 		if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
@@ -634,34 +634,34 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 				// clamped offset back into the slider makes the thumb jump away
 				// from either endpoint because its range intentionally includes
 				// a two-pixel overscroll allowance.
-				scrollListBoxSetScrollImpl(win, int(sd.Max)-int(a2), false)
+				scrollListBoxSetScrollImpl(win, int(sd.Max)-int(eventDetail), false)
 			}
 		}
 	case EventListAddText:
-		if scrollListBoxAddLine(win, alloc.GoString16((*uint16)(windowEventArg1Pointer(e, a1))), int(a2)) {
+		if scrollListBoxAddLine(win, alloc.GoString16((*uint16)(windowEventArg1Pointer(e, eventArg))), int(eventDetail)) {
 			return RawEventResp(1)
 		}
 	case EventListDeleteItem:
-		scrollListBoxDelete(win, int(a1))
+		scrollListBoxDelete(win, int(eventArg))
 	case EventListClear:
 		items := scrollListBoxItems(d)
 		for i := range items {
 			items[i] = ScrollListBoxItem{}
 		}
-		if a1 != 1 {
+		if eventArg != 1 {
 			d.ScrollOffset = 0
 		}
 		d.ContentHeight, d.ItemCount, d.InsertIndex = 0, 0, 0
 		scrollListBoxClearSelection(d, win)
 		scrollListBoxReflow(win)
 	case EventListSetInsertIndex:
-		if int(a1) < 0 {
+		if int(eventArg) < 0 {
 			d.InsertIndex = 0
 		} else {
-			d.InsertIndex = uint16(min(int(a1), int(d.ItemCount)))
+			d.InsertIndex = uint16(min(int(eventArg), int(d.ItemCount)))
 		}
 	case EventListSetSelection:
-		ind := int(a1)
+		ind := int(eventArg)
 		if ind < 0 || ind >= int(d.ItemCount) || scrollListBoxItems(d)[ind].Text[0] == 0 {
 			scrollListBoxClearSelection(d, win)
 			return RawEventResp(0)
@@ -685,33 +685,33 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(uintptr(scrollListBoxSelection(win)))
 	case EventListToggleSelection:
 		if d.MultiSelect != 0 {
-			scrollListBoxToggleSelection(d, win, int(a1))
+			scrollListBoxToggleSelection(d, win, int(eventArg))
 		}
 	case EventListGetItemText:
-		ind := int(a1)
+		ind := int(eventArg)
 		if ind >= 0 && ind < int(d.ItemCount) {
 			return RawEventResp(uintptr(unsafe.Pointer(&scrollListBoxItems(d)[ind].Text[0])))
 		}
 	case EventListSetItemText:
-		ind := int(a2)
+		ind := int(eventDetail)
 		if ind >= 0 && ind < int(d.ItemCount) {
-			alloc.StrCopyZero16(scrollListBoxItems(d)[ind].Text[:], alloc.GoString16((*uint16)(windowEventArg1Pointer(e, a1))))
+			alloc.StrCopyZero16(scrollListBoxItems(d)[ind].Text[:], alloc.GoString16((*uint16)(windowEventArg1Pointer(e, eventArg))))
 		}
 	case EventListSetScrollUpButton:
-		d.ScrollUpButton = windowEventArg1Pointer(e, a1)
+		d.ScrollUpButton = windowEventArg1Pointer(e, eventArg)
 	case EventListSetScrollDownButton:
-		d.ScrollDownButton = windowEventArg1Pointer(e, a1)
+		d.ScrollDownButton = windowEventArg1Pointer(e, eventArg)
 	case EventListSetScrollbar:
-		d.ScrollSlider = windowEventArg1Pointer(e, a1)
+		d.ScrollSlider = windowEventArg1Pointer(e, eventArg)
 		scrollListBoxReflow(win)
 	case EventListTrimFirstRows:
-		ind := min(int(a1), int(d.ItemCount))
+		ind := min(int(eventArg), int(d.ItemCount))
 		for ind > 0 {
 			scrollListBoxDelete(win, 0)
 			ind--
 		}
 	case EventListScrollToRow:
-		ind := int(a1)
+		ind := int(eventArg)
 		off := 0
 		if ind > 0 && ind <= int(d.ItemCount) {
 			off = int(scrollListBoxItems(d)[ind-1].ContentBottom) + 1

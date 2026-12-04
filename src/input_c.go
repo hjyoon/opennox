@@ -240,7 +240,7 @@ func (c *CtrlEventHandler) processControlBindings_42D220(inp *input.Handler) {
 }
 
 func (c *CtrlEventHandler) handleRankKey(inp *input.Handler) {
-	if !noxflags.HasGame(noxflags.GameOnline) || noxClient.GUI.Focused() != nil || legacy.Sub_46A4A0() != 0 {
+	if !noxflags.HasGame(noxflags.GameOnline) || noxClient.GUI.Focused() != nil || legacy.ChatInputActive_46A4A0() != 0 {
 		return
 	}
 	for it := c.bindings; it != nil; it = it.next {
@@ -257,7 +257,7 @@ func (c *CtrlEventHandler) collectMatchingControlBindings_42D220(inp *input.Hand
 		matchedKeys := -1
 		for i, key := range binding.keys {
 			if key.IsKeyboard() {
-				if noxClient.GUI.Focused() != nil || legacy.Sub_46A4A0() != 0 {
+				if noxClient.GUI.Focused() != nil || legacy.ChatInputActive_46A4A0() != 0 {
 					break
 				}
 				if inp.IsReleased(key) {
@@ -626,7 +626,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 				continue
 			}
 			if upperWindow.PointIn(mousePos) {
-				tooltipTarget := legacy.Sub_46B630(upperWindow, mousePos.X, mousePos.Y)
+				tooltipTarget := legacy.FindDeepestWindowAt_46B630(upperWindow, mousePos.X, mousePos.Y)
 				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
 					tooltipWindow = tooltipTarget
 				}
@@ -645,7 +645,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 				continue
 			}
 			if regularWindow.PointIn(mousePos) {
-				tooltipTarget := legacy.Sub_46B630(regularWindow, mousePos.X, mousePos.Y)
+				tooltipTarget := legacy.FindDeepestWindowAt_46B630(regularWindow, mousePos.X, mousePos.Y)
 				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
 					tooltipWindow = tooltipTarget
 				}
@@ -667,7 +667,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 				continue
 			}
 			if pointerWindow.PointIn(mousePos) {
-				tooltipTarget := legacy.Sub_46B630(pointerWindow, mousePos.X, mousePos.Y)
+				tooltipTarget := legacy.FindDeepestWindowAt_46B630(pointerWindow, mousePos.X, mousePos.Y)
 				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
 					tooltipWindow = tooltipTarget
 				}

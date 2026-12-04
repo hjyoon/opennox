@@ -135,7 +135,7 @@ func r284LinkedChatChild(t *testing.T, index int) {
 	legacy.Set_nox_color_white_2523948(0x7fff)
 	*memmap.PtrUint32(0x852978, 4) = 0
 	*memmap.PtrUint32(0x85B3FC, 956) = 0
-	nox_client_renderGUI_80828 = false
+	renderGUIEnabled_59ABBC = false
 	noxflags.ResetGame()
 	noxflags.ResetEngine()
 	viewport := c.Viewport()

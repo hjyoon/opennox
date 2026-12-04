@@ -313,7 +313,7 @@ func (c *Client) handleObjectStatePacketNative48EA70(op netmsg.Op, data []byte) 
 				nox_client_onClientStatusA(int(status))
 			},
 			setPoisoned: func(poisoned int) {
-				legacy.Sub_470C40(poisoned)
+				legacy.SetHealthMeterPoisoned_470C40(poisoned)
 			},
 		})
 	default:

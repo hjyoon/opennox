@@ -14,17 +14,17 @@ import (
 )
 
 func init() {
-	RegisterWindowPointerEvent(&StaticTextSetText{}, func(a1 unsafe.Pointer, a2 uintptr) WindowEvent {
-		cstr := (*uint16)(a1)
-		str := alloc.GoString16(cstr)
+	RegisterWindowPointerEvent(&StaticTextSetText{}, func(textAddress unsafe.Pointer, legacyValue uintptr) WindowEvent {
+		cstr := (*uint16)(textAddress)
+		text := alloc.GoString16(cstr)
 		return &StaticTextSetText{
-			Str:  str,
-			Val:  int(a2),
+			Str:  text,
+			Val:  int(legacyValue),
 			cstr: cstr,
 		}
 	})
-	RegisterWindowEvent(StaticTextGetText{}, func(a1, a2 uintptr) WindowEvent {
-		if a1 != 0 || a2 != 0 {
+	RegisterWindowEvent(StaticTextGetText{}, func(reservedArg, reservedDetail uintptr) WindowEvent {
+		if reservedArg != 0 || reservedDetail != 0 {
 			panic("unsupported get text event")
 		}
 		return StaticTextGetText{}

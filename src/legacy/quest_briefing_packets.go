@@ -27,7 +27,7 @@ func questStartBriefingNativeHooks450A30() questStartBriefingHooks450A30[*byte, 
 		storeState:     func(v uint32) { *questStageEndSoundSlot_69F974() = v },
 		resetParticles: func() { ResetScreenParticles_431510() },
 		hideBook:       func(v int32) int32 { return int32(Nox_xxx_bookHideMB_45ACA0(int(v))) },
-		prepare:        Sub_446780,
+		prepare:        CloseMOTDWindow_446780,
 		offset:         func(p *byte, off uintptr) *byte { return (*byte)(unsafe.Add(unsafe.Pointer(p), off)) },
 		loadImage: func(name *byte) unsafe.Pointer {
 			return loadBriefingImage(alloc.GoString(name))

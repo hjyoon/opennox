@@ -572,8 +572,8 @@ func (c *CtrlEventHandler) dispatchLocalControls_42DE76() {
 			event.Active = false
 		case player.CCToggleGUI:
 			if !noxflags.HasEngine(noxflags.EngineNoRendering) {
-				nox_client_renderGUI_80828 = !nox_client_renderGUI_80828
-				nox_xxx_xxxRenderGUI_587000_80832 = nox_client_renderGUI_80828
+				renderGUIEnabled_59ABBC = !renderGUIEnabled_59ABBC
+				renderGUIPreference_59ABC0 = renderGUIEnabled_59ABBC
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			}
 			event.Active = false

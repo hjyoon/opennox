@@ -17,7 +17,9 @@ func NoxInputOnChar(c uint16) {
 	}
 }
 
-func Sub_46B630(root *gui.Window, x, y int) *gui.Window {
+// FindDeepestWindowAt_46B630 follows the last child at PE32 +0x190 and the
+// previous sibling at +0x184. It returns root when no visible child is hit.
+func FindDeepestWindowAt_46B630(root *gui.Window, x, y int) *gui.Window {
 	point := image.Pt(int(int32(x)), int(int32(y)))
 	window := root
 	for window != nil {

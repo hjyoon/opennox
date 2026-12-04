@@ -688,7 +688,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	if noSkip {
 		*memmap.PtrUint32(0x587000, 85724) = 0
 	}
-	*memmap.PtrUint32(0x5D4594, 811064) = uint32(bool2int(nox_client_renderGUI_80828))
+	*memmap.PtrUint32(0x5D4594, 811064) = uint32(bool2int(renderGUIEnabled_59ABBC))
 	noxServer.NetList.ResetAll()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxServer.Players.ResetAll()

@@ -143,9 +143,9 @@ func sliderPositionThumb(win *Window) {
 	}
 }
 
-func sliderNotify(win *Window, code int, a1, a2 uintptr) {
+func sliderNotify(win *Window, code int, eventArg, eventDetail uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.DispatchWindowMessage(AsWindowEvent(code, a1, a2))
+		parent.DispatchWindowMessage(AsWindowEvent(code, eventArg, eventDetail))
 	}
 }
 
@@ -225,7 +225,7 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 	if d == nil {
 		return RawEventResp(0)
 	}
-	a1, a2 := e.EventArgsC()
+	eventArg, eventDetail := e.EventArgsC()
 	switch e := e.(type) {
 	case WindowDestroy:
 		alloc.FreePtr(win.WidgetData)
@@ -233,27 +233,27 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	case WindowFocus:
 		win.DrawData().SetStateFlags(0x2, bool(e))
-		sliderNotify(win, EventControlFocusChanged, a1, uintptr(win.ID()))
+		sliderNotify(win, EventControlFocusChanged, eventArg, uintptr(win.ID()))
 		return RawEventResp(1)
 	}
 	switch e.EventCode() {
 	case EventControlHeld:
 		value := sliderValueFromThumb(win)
-		if !sliderEventFromThumb(win, a1) {
-			sx := uint16(a2)
-			sy := uint16(a2 >> 16)
+		if !sliderEventFromThumb(win, eventArg) {
+			sx := uint16(eventDetail)
+			sy := uint16(eventDetail >> 16)
 			value = sliderValueAt(win, image.Pt(int(sx), int(sy)))
 		}
 		sliderSetValue(win, value, true)
 	case EventControlActivated:
-		if sliderEventFromThumb(win, a1) {
+		if sliderEventFromThumb(win, eventArg) {
 			sliderSetValue(win, sliderValueFromThumb(win), false)
 		}
 		sliderNotify(win, EventSliderCommitted, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
 	case 0x400A:
-		sliderSetValue(win, uint32(a1), false)
+		sliderSetValue(win, uint32(eventArg), false)
 	case 0x400B:
-		d.Min, d.Max = uint32(a1), uint32(a2)
+		d.Min, d.Max = uint32(eventArg), uint32(eventDetail)
 		d.Value = d.Min
 		sliderRecalculate(win)
 	case 0x4004:

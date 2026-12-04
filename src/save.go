@@ -519,7 +519,7 @@ func loadCoopGame(name string) bool {
 		return false
 	}
 	guiCon.Clear()
-	legacy.Sub_445450()
+	legacy.ResetCenterMessages_445450()
 	legacy.Nox_xxx_destroyEveryChatMB_528D60()
 	str := strMan.GetStringInFile("GameLoaded", "C:\\NoxPost\\src\\Server\\Xfer\\SaveGame\\SaveGame.c")
 	legacy.PrintToPlayers(str)

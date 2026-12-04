@@ -14,7 +14,7 @@ import (
 
 func e2eChatInput() string {
 	win := noxClient.GUI.Focused()
-	if win == nil || !win.DrawData().Style.IsEntryField() || legacy.Sub_46A4A0() == 0 {
+	if win == nil || !win.DrawData().Style.IsEntryField() || legacy.ChatInputActive_46A4A0() == 0 {
 		return ""
 	}
 	return alloc.GoString16(&(*gui.EntryFieldData)(win.WidgetData).Text[0])
@@ -32,7 +32,7 @@ func (sc *e2eScenario) CheckMultiplayerChat(role, name string) {
 		lang := noxClient.Inp.Language()
 		if noxflags.HasGame(noxflags.GameHost) != (role == "HOST") ||
 			!nox_client_isConnected() || noxClient.ClientPlayerUnit() == nil ||
-			legacy.Sub_46A4A0() != 0 || e2eConsoleFocused() || lang != 6 && lang != 8 {
+			legacy.ChatInputActive_46A4A0() != 0 || e2eConsoleFocused() || lang != 6 && lang != 8 {
 			e2eError(fmt.Errorf("multiplayer chat requires an active Korean/Chinese client with closed chat/console"))
 		}
 	})
@@ -48,7 +48,7 @@ func (sc *e2eScenario) CheckMultiplayerChat(role, name string) {
 	} {
 		sc.Key(keybind.KeyEnter, "open multiplayer chat")
 		sc.add(2, "verify empty chat modal", func() {
-			if legacy.Sub_46A4A0() == 0 || e2eChatInput() != "" {
+			if legacy.ChatInputActive_46A4A0() == 0 || e2eChatInput() != "" {
 				e2eError(fmt.Errorf("chat did not open with empty input"))
 			}
 		})
@@ -62,7 +62,7 @@ func (sc *e2eScenario) CheckMultiplayerChat(role, name string) {
 			want += "한"
 		}
 		sc.add(2, "verify unsent committed chat text", func() {
-			if legacy.Sub_46A4A0() == 0 || e2eChatInput() != want || strings.Contains(e2eConsoleLines(), "> "+want) {
+			if legacy.ChatInputActive_46A4A0() == 0 || e2eChatInput() != want || strings.Contains(e2eConsoleLines(), "> "+want) {
 				e2eError(fmt.Errorf("chat %s committed text was lost, duplicated or submitted early: %q", tc.name, e2eChatInput()))
 			}
 		})
@@ -70,7 +70,7 @@ func (sc *e2eScenario) CheckMultiplayerChat(role, name string) {
 		sc.addWhen(1, "verify received chat echo", 300, func() bool {
 			return strings.Contains(e2eConsoleLines(), "> "+want)
 		}, func() {
-			if legacy.Sub_46A4A0() != 0 || noxClient.GUI.Focused() != nil ||
+			if legacy.ChatInputActive_46A4A0() != 0 || noxClient.GUI.Focused() != nil ||
 				strings.Count(e2eConsoleLines(), "> "+want) != 1 ||
 				legacy.Nox_xxx_netCode2ChatBubble_48D850(legacy.ClientPlayerNetCode()) == 0 {
 				e2eError(fmt.Errorf("chat %s did not echo once, create a bubble and release input", tc.name))
@@ -88,19 +88,19 @@ func (sc *e2eScenario) CheckMultiplayerChat(role, name string) {
 	sc.consoleTypeKeyboardText("MPCHAT " + role + " CANCELLED")
 	sc.Key(keybind.KeyEsc, "cancel multiplayer chat")
 	sc.add(2, "verify cancelled chat", func() {
-		if legacy.Sub_46A4A0() != 0 || strings.Contains(e2eConsoleLines(), "MPCHAT "+role+" CANCELLED") {
+		if legacy.ChatInputActive_46A4A0() != 0 || strings.Contains(e2eConsoleLines(), "MPCHAT "+role+" CANCELLED") {
 			e2eError(fmt.Errorf("Escape failed to cancel chat"))
 		}
 	})
 	sc.Key(keybind.KeyEnter, "reopen chat after cancellation")
 	sc.add(2, "verify cancellation cleared the reopened input", func() {
-		if legacy.Sub_46A4A0() == 0 || e2eChatInput() != "" {
+		if legacy.ChatInputActive_46A4A0() == 0 || e2eChatInput() != "" {
 			e2eError(fmt.Errorf("cancelled text survived reopening chat"))
 		}
 	})
 	sc.Key(keybind.KeyEnter, "close empty chat")
 	sc.add(4, "verify empty chat releases input", func() {
-		if legacy.Sub_46A4A0() != 0 || noxClient.GUI.Focused() != nil {
+		if legacy.ChatInputActive_46A4A0() != 0 || noxClient.GUI.Focused() != nil {
 			e2eError(fmt.Errorf("empty chat did not close"))
 			return
 		}

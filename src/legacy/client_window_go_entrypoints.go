@@ -2,9 +2,12 @@ package legacy
 
 import "unsafe"
 
-func Sub_446780()         { closeMOTD() }
-func Sub_460660()         { cancelQuickbarInputDrag() }
-func Sub_4AD9B0(skip int) { closeInGameOptions(int32(skip) != 0) }
+func CloseMOTDWindow_446780()    { closeMOTD() }
+func CancelQuickbarDrag_460660() { cancelQuickbarInputDrag() }
+
+func CloseInGameOptions_4AD9B0(skipApply int) {
+	closeInGameOptions(int32(skipApply) != 0)
+}
 
 // ServerOptionsWindow_6D3D70 exposes the window from the original PE32 pointer slot.
 func ServerOptionsWindow_6D3D70() unsafe.Pointer {

@@ -202,7 +202,7 @@ func optionsAuditVideoValue(id uint) bool {
 	case 2052:
 		return noxflags.HasEngine(noxflags.EngineNoSoftLights)
 	case 2040:
-		return nox_client_renderGUI_80828
+		return renderGUIEnabled_59ABBC
 	}
 	panic(fmt.Sprintf("unknown option %d", id))
 }
@@ -376,7 +376,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 				a.check(nox_client_texturedFloors_154956 == live, "floor renderer linked", fmt.Sprintf("draw=%t option=%t", nox_client_texturedFloors_154956, live))
 			}
 			if id == 2040 {
-				a.check(nox_xxx_xxxRenderGUI_587000_80832 == live, "GUI renderer linked", fmt.Sprintf("draw=%t option=%t", nox_xxx_xxxRenderGUI_587000_80832, live))
+				a.check(renderGUIPreference_59ABC0 == live, "GUI renderer linked", fmt.Sprintf("draw=%t option=%t", renderGUIPreference_59ABC0, live))
 			}
 			if id == 2051 || id == 2050 {
 				key := configVideoFiltering

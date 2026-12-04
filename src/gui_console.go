@@ -131,25 +131,30 @@ func (c *guiConsole) Clear() {
 }
 
 func (c *guiConsole) Init(sz image.Point) *gui.Window {
-	*memmap.PtrInt32(0x5D4594, 833704) = int32(sz.X) - 1
-	*memmap.PtrInt32(0x5D4594, 833708) = int32(sz.Y) / 2
+	// GAME.EXE 00450C9B and 00450CA1 store the console window dimensions.
+	const (
+		consoleWidthOffset_69FE3C  = 833704
+		consoleHeightOffset_69FE40 = 833708
+	)
+	*memmap.PtrInt32(0x5D4594, consoleWidthOffset_69FE3C) = int32(sz.X) - 1
+	*memmap.PtrInt32(0x5D4594, consoleHeightOffset_69FE40) = int32(sz.Y) / 2
 	c.root = noxClient.GUI.NewWindowRaw(nil, 0x38, 0, 0, sz.X-1, sz.Y/2, nil)
 	c.root.SetAllFuncs(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return nil
-	}, func(win *gui.Window, a2 *gui.WindowData) int {
+	}, func(win *gui.Window, draw *gui.WindowData) int {
 		r := noxClient.r
 		pos := win.GlobalPos()
 		if win.GetFlags().Has(gui.StatusImage) {
-			r.DrawImageAt(a2.BackgroundImage(), pos)
+			r.DrawImageAt(draw.BackgroundImage(), pos)
 			return 1
 		}
 		wsz := win.Size()
-		if _, _, _, alpha := a2.BackgroundColor().RGBA(); alpha != 0 {
+		if _, _, _, alpha := draw.BackgroundColor().RGBA(); alpha != 0 {
 			if c.translucent {
 				r.DrawRectFilledAlpha(pos.X, pos.Y, wsz.X, wsz.Y)
 				return 1
 			}
-			r.DrawRectFilledOpaque(pos.X, pos.Y, wsz.X, wsz.Y, a2.BackgroundColor())
+			r.DrawRectFilledOpaque(pos.X, pos.Y, wsz.X, wsz.Y, draw.BackgroundColor())
 		}
 		return 1
 	}, nil)
@@ -231,7 +236,7 @@ func (c *guiConsole) Hide() bool {
 	return true
 }
 
-func (c *guiConsole) ReloadColors() {
+func (c *guiConsole) ReloadColors() { // GAME.EXE 00451100.
 	gray := nox_color_gray2
 	black := nox_color_black_2650656
 	white := nox_color_white_2523948
@@ -247,40 +252,40 @@ func (c *guiConsole) ReloadColors() {
 		dd.SetSelectedColor(color.Transparent)
 		dd.SetTextColor(gray)
 
-		scr := (*gui.ScrollListBoxData)(c.scrollbox.WidgetData)
-		if v2 := legacy.AsWindowP(scr.ScrollSlider); v2 != nil {
-			dd2 := v2.DrawData()
-			dd2.SetBackgroundColor(black)
-			dd2.SetDisabledColor(black)
-			dd2.SetEnabledColor(gray)
-			dd2.SetHighlightColor(black)
-			dd2.SetSelectedColor(gray)
-			if v3 := v2.LastChild(); v3 != nil {
-				dd3 := v3.DrawData()
-				dd3.SetBackgroundColor(black)
-				dd3.SetDisabledColor(black)
-				dd3.SetEnabledColor(gray)
-				dd3.SetHighlightColor(black)
-				dd3.SetSelectedColor(black)
+		list := (*gui.ScrollListBoxData)(c.scrollbox.WidgetData)
+		if slider := legacy.AsWindowP(list.ScrollSlider); slider != nil {
+			sliderDraw := slider.DrawData()
+			sliderDraw.SetBackgroundColor(black)
+			sliderDraw.SetDisabledColor(black)
+			sliderDraw.SetEnabledColor(gray)
+			sliderDraw.SetHighlightColor(black)
+			sliderDraw.SetSelectedColor(gray)
+			if thumb := slider.LastChild(); thumb != nil {
+				thumbDraw := thumb.DrawData()
+				thumbDraw.SetBackgroundColor(black)
+				thumbDraw.SetDisabledColor(black)
+				thumbDraw.SetEnabledColor(gray)
+				thumbDraw.SetHighlightColor(black)
+				thumbDraw.SetSelectedColor(black)
 			}
 		}
-		if v4 := legacy.AsWindowP(scr.ScrollUpButton); v4 != nil {
-			dd4 := v4.DrawData()
-			dd4.SetBackgroundColor(black)
-			dd4.SetDisabledColor(black)
-			dd4.SetEnabledColor(gray)
-			dd4.SetHighlightColor(white)
-			dd4.SetSelectedColor(gray)
-			dd4.SetTextColor(gray)
+		if upButton := legacy.AsWindowP(list.ScrollUpButton); upButton != nil {
+			buttonDraw := upButton.DrawData()
+			buttonDraw.SetBackgroundColor(black)
+			buttonDraw.SetDisabledColor(black)
+			buttonDraw.SetEnabledColor(gray)
+			buttonDraw.SetHighlightColor(white)
+			buttonDraw.SetSelectedColor(gray)
+			buttonDraw.SetTextColor(gray)
 		}
-		if v5 := legacy.AsWindowP(scr.ScrollDownButton); v5 != nil {
-			dd5 := v5.DrawData()
-			dd5.SetBackgroundColor(black)
-			dd5.SetDisabledColor(black)
-			dd5.SetEnabledColor(gray)
-			dd5.SetHighlightColor(white)
-			dd5.SetSelectedColor(gray)
-			dd5.SetTextColor(gray)
+		if downButton := legacy.AsWindowP(list.ScrollDownButton); downButton != nil {
+			buttonDraw := downButton.DrawData()
+			buttonDraw.SetBackgroundColor(black)
+			buttonDraw.SetDisabledColor(black)
+			buttonDraw.SetEnabledColor(gray)
+			buttonDraw.SetHighlightColor(white)
+			buttonDraw.SetSelectedColor(gray)
+			buttonDraw.SetTextColor(gray)
 		}
 	}
 	if c.input != nil {

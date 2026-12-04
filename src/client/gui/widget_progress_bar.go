@@ -63,11 +63,12 @@ func progressBarProc(win *Window, ev WindowEvent) WindowEventResp {
 	if ev.EventCode() != progressBarSetValueEvent {
 		return nil
 	}
-	a1, _ := ev.EventArgsC()
-	value := int(a1)
-	if value >= 0 && value <= 100 {
+	// GAME.EXE 004CAF8A accepts a percentage in the first message word.
+	rawPercent, _ := ev.EventArgsC()
+	percent := int(rawPercent)
+	if percent >= 0 && percent <= 100 {
 		if d := progressBarState(win); d != nil {
-			d.value = int32(value)
+			d.value = int32(percent)
 		}
 	}
 	return nil

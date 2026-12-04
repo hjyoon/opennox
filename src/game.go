@@ -530,7 +530,7 @@ func (s *Server) maybeStopRegister() {
 func initGameSession435CC0() error {
 	c := noxClient
 	ctx := context.Background()
-	legacy.Sub_445450()
+	legacy.ResetCenterMessages_445450()
 	legacy.ResetSpellFlashCounters_45DB90()
 	legacy.SetQuestSaveTransferStatus_41D1A0(0)
 	legacy.Nox_xxx_initTime_435570()
@@ -1114,7 +1114,7 @@ func nox_game_guiInit_473680() error {
 	guiCon.Enable(true)
 	legacy.ShowDisconnectIndicator_4AB4A0(0)
 	legacy.ShowDisconnectDialog_4AB4D0(0)
-	if !nox_client_renderGUI_80828 || noxflags.HasEngine(noxflags.EngineNoRendering) {
+	if !renderGUIEnabled_59ABBC || noxflags.HasEngine(noxflags.EngineNoRendering) {
 		legacy.Sub_4721A0(0)
 		legacy.Sub_460EA0(0)
 		legacy.Nox_window_set_visible_unk5(0)
@@ -1459,7 +1459,7 @@ func destroyGameplayWindows_473840() {
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)
 	legacy.Sub_467980()
 	noxClient.GUI.DestroyAll()
-	nox_client_renderGUI_80828 = nox_xxx_xxxRenderGUI_587000_80832
+	renderGUIEnabled_59ABBC = renderGUIPreference_59ABC0
 }
 
 func destroyQuickbarIfInitialized_460E90() {

@@ -42,11 +42,12 @@ func windowFieldFont46AF40(win *gui.Window) unsafe.Pointer {
 	return win.DrawData().FontPtr
 }
 
-func Sub_46AF00(win *gui.Window) string {
+func WindowText_46AF00(win *gui.Window) string {
 	return alloc.GoString16(windowText46AF00(win))
 }
 
-func Sub_46AF40(win *gui.Window) unsafe.Pointer {
+// WindowFontPointer_46AF40 reads the font handle at PE32 Window +0xEC.
+func WindowFontPointer_46AF40(win *gui.Window) unsafe.Pointer {
 	return windowFieldFont46AF40(win)
 }
 

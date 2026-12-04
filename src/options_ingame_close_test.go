@@ -192,10 +192,10 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		}
 		switch phase {
 		case "ingame-cancel":
-			legacy.Sub_4AD9B0(1) // Existing non-saving hide, e.g. observer transition.
+			legacy.CloseInGameOptions_4AD9B0(1) // Existing non-saving hide, e.g. observer transition.
 		case "ingame-hidden":
 			root.Hide()
-			legacy.Sub_4AD9B0(0) // Already hidden is an original no-op.
+			legacy.CloseInGameOptions_4AD9B0(0) // Already hidden is an original no-op.
 		default:
 			close := root.ChildByID(371)
 			if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(close.C())})); got != 1 {

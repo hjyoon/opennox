@@ -21,7 +21,7 @@ func questBriefingDrawNativeHooks44F300(draw *gui.WindowData) questBriefingDrawH
 		initPreviews:   func() { questPreviewCall44E110() },
 		resetParticles: ResetScreenParticles_431510,
 		hideBook:       func(v int32) int32 { return int32(Nox_xxx_bookHideMB_45ACA0(int(v))) },
-		prepare:        Sub_446780,
+		prepare:        CloseMOTDWindow_446780,
 		dimensions: func() (int32, int32) {
 			return int32(clientDisplayStorageNative.width), int32(clientDisplayStorageNative.height)
 		},

@@ -207,17 +207,17 @@ func setInGameHUDHidden_477530(hidden bool) {
 		*memmap.PtrUint32(0x5D4594, hudRestoreSpellbookOffset_6E0160) = uint32(legacy.Nox_xxx_bookHideMB_45ACA0(0))
 		*memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) = uint32(legacy.CloseInventoryTray_467C10())
 		*memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) = uint32(legacy.Nox_xxx_guiServerOptionsTryHide_4574D0())
-		nox_client_renderGUI_80828 = false
+		renderGUIEnabled_59ABBC = false
 		*memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) = uint32(minimapVisible_473670())
 		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) == 1 {
 			toggleMinimap_473610()
 		}
 		guiCon.Hide()
-		legacy.Sub_446780()
-		legacy.Sub_4AD9B0(1)
+		legacy.CloseMOTDWindow_446780()
+		legacy.CloseInGameOptions_4AD9B0(1)
 		legacy.CloseGameInputBindings_4C35B0(1)
 		hideCampaignSaveWindow_46D6F0()
-		legacy.Sub_460660()
+		legacy.CancelQuickbarDrag_460660()
 		*memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174) = 1
 	} else {
 		*memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174) = 0
@@ -233,8 +233,8 @@ func setInGameHUDHidden_477530(hidden bool) {
 		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) != 0 {
 			toggleMinimap_473610()
 		}
-		if nox_xxx_xxxRenderGUI_587000_80832 {
-			nox_client_renderGUI_80828 = true
+		if renderGUIPreference_59ABC0 {
+			renderGUIEnabled_59ABBC = true
 		}
 	}
 }
@@ -308,7 +308,7 @@ func showCharacterSelection_4A4DB0() bool {
 
 		prompt := win.ChildByID(509)
 		loadSaveLabel := c.Strings().GetStringInFile("LoadLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		sub_46AEE0(prompt, loadSaveLabel)
+		setWindowText_46AEE0(prompt, loadSaveLabel)
 	} else {
 		saveLog.Printf("save win mode: char")
 		scrollUp := win.ChildByID(504)
@@ -323,7 +323,7 @@ func showCharacterSelection_4A4DB0() bool {
 
 		prompt := win.ChildByID(509)
 		loadCharacterLabel := c.Strings().GetStringInFile("LoadCharLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		sub_46AEE0(prompt, loadCharacterLabel)
+		setWindowText_46AEE0(prompt, loadCharacterLabel)
 	}
 	populateCharacterSelectionSaves_4A5150()
 	setBackButtonLabel_4A19F0("OptsBack.wnd:Back")
@@ -658,16 +658,16 @@ func showCampaignSaveWindow_46D580() {
 	)
 	if legacy.BriefingActive_450560() != 0 {
 		quitLabel := strMan.GetStringInFile("SaveGUIQuit", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-		sub_46AEE0(campaignSaveCloseButton_6DCB94, quitLabel)
+		setWindowText_46AEE0(campaignSaveCloseButton_6DCB94, quitLabel)
 		prompt = saveWindow.ChildByID(509)
 		promptLabel = strMan.GetStringInFile("LoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
 	} else {
 		cancelLabel := strMan.GetStringInFile("SaveGUICancel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-		sub_46AEE0(campaignSaveCloseButton_6DCB94, cancelLabel)
+		setWindowText_46AEE0(campaignSaveCloseButton_6DCB94, cancelLabel)
 		prompt = saveWindow.ChildByID(509)
 		promptLabel = strMan.GetStringInFile("SaveLoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
 	}
-	sub_46AEE0(prompt, promptLabel)
+	setWindowText_46AEE0(prompt, promptLabel)
 	setCoopPaused_413A00(1)
 }
 
@@ -869,9 +869,9 @@ func initCampaignSaveWindow_46C730() int {
 		}
 	}
 	saveLabel := strMan.GetStringInFile("SaveGUISave", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-	sub_46AEE0(saveButton, saveLabel)
+	setWindowText_46AEE0(saveButton, saveLabel)
 	loadLabel := strMan.GetStringInFile("SaveGUILoad", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-	sub_46AEE0(loadButton, loadLabel)
+	setWindowText_46AEE0(loadButton, loadLabel)
 	campaignSaveWindow_6DCB7C.SetPos(image.Point{
 		X: (nox_win_width - campaignSaveWindow_6DCB7C.Size().X) / 2,
 	})

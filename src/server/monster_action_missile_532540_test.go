@@ -42,7 +42,7 @@ func assertMissileEvents532540(t *testing.T, got, want []string) {
 func TestMonsterActionMissileStart532540AttackStateAndOracleOrder(t *testing.T) {
 	unit := missileMonsterTestObject532540(t)
 	update := unit.UpdateDataMonster()
-	update.Field128 = 100
+	update.NextAttackFrame = 100
 	var sounds [17]uint32
 	sounds[10] = 1010
 	update.SoundSet122 = unsafe.Pointer(&sounds[0])
@@ -80,8 +80,8 @@ func TestMonsterActionMissileStart532540AttackStateAndOracleOrder(t *testing.T) 
 			}
 		},
 		audio: func(id uint32, got *Object) {
-			if id != 1010 || got != unit || unit.Field34 != 101 || update.Field128 != 126 {
-				t.Fatalf("audio state = %d/%p/%d/%d", id, got, unit.Field34, update.Field128)
+			if id != 1010 || got != unit || unit.Field34 != 101 || update.NextAttackFrame != 126 {
+				t.Fatalf("audio state = %d/%p/%d/%d", id, got, unit.Field34, update.NextAttackFrame)
 			}
 			events = append(events, "audio")
 		},
@@ -101,7 +101,7 @@ func TestMonsterActionMissileStart532540CooldownKeepsNativeTarget(t *testing.T) 
 	target := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
 	update.CurrentEnemy = target
-	update.Field128 = 150
+	update.NextAttackFrame = 150
 	var pushed []*AIStackItem
 	handled := monsterActionMissileStart532540(unit, monsterActionMissileStartHooks532540{
 		frame:  func() uint32 { return 100 },

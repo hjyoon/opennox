@@ -38,9 +38,9 @@ func e2eAIRetreatFoodSnapshot(unit, food *server.Object, frame, fps uint32) (e2e
 	}
 	head := &items[len(items)-1]
 	state := e2eAIRetreatFoodState{
-		frame: frame, fps: fps, progressFrame: update.Field124, cornerFrame: update.Field127,
+		frame: frame, fps: fps, progressFrame: update.MoveProgressFrame, cornerFrame: update.MoveAttemptFrame,
 		position: unit.PosVec, target: food.PosVec,
-		progressPosition: types.Ptf(math.Float32frombits(update.Field125), math.Float32frombits(update.Field126)),
+		progressPosition: types.Ptf(math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits)),
 		currentHP:        unit.HealthData.Cur, maximumHP: unit.HealthData.Max,
 		pathCount: update.DetailedPathCount, pathCursor: update.DetailedPathIndex, pathStatus: update.DetailedPathStatus,
 		status: update.StatusFlags, head: head.Type(),

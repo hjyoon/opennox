@@ -130,7 +130,7 @@ func turnUndeadDamageTranscript4E0B30(t *testing.T) []byte {
 						weaponInt = 1
 					}
 					if si == 1 {
-						sourceFrame = source.UpdateDataMonster().Field130
+						sourceFrame = source.UpdateDataMonster().PendingHitFrame
 					}
 					row := []int64{int64(si), int64(ti), int64(di), int64(mode), resultInt,
 						int64(u.Field547), int64(u.Field546), int64(u.StatusFlags), int64(target.Buffs), weaponInt,

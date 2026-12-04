@@ -107,7 +107,7 @@ func TestDefaultDamagePlayerZapRayNative4E0B30HPAndHurt(t *testing.T) {
 					if wantState == server.PlayerState30 && (ud.State2 != state || ud.Field41 != 1400 || target.Field34 != 1400) {
 						t.Fatal("real PlayerSetState animation/frame stores")
 					}
-					if owner == "NPC" && s.IsEnemyTo(target, source) && npcUD.Field130 != 1400 {
+					if owner == "NPC" && s.IsEnemyTo(target, source) && npcUD.PendingHitFrame != 1400 {
 						t.Fatal("native NPC source first-hit latch")
 					}
 					t.Logf("C->DefaultDamage->PlayerSetState/UnitSetHP: target=%p update=%p player=%p source=%p ray=%p owner=%s raw=%d HP=2000->%d state=%d->%d markers=88/77 armor=0.75 carry=0.125", target, ud, player, source, ray, owner, raw, wantHP, state, wantState)

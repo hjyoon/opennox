@@ -45,7 +45,7 @@ func TestMonsterIdleSoundProductionPublicC5469B0(t *testing.T) {
 					set, freeSet := alloc.MakeHigh([]uint32{}, 5)
 					t.Cleanup(freeSet)
 					unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
-					update.Aggression, update.Field131, update.AIStackInd = 0.5, math.Float32bits(300), int8(index)
+					update.Aggression, update.NearestEnemyDistanceBits, update.AIStackInd = 0.5, math.Float32bits(300), int8(index)
 					for i := range update.AIStack {
 						update.AIStack[i] = server.AIStackItem{Action: 4, Args: [4]uintptr{1, 2, 3, 4}}
 					}
@@ -54,7 +54,7 @@ func TestMonsterIdleSoundProductionPublicC5469B0(t *testing.T) {
 					case "external":
 						update.SoundSet122 = unsafe.Pointer(&set[0])
 					case "timer-alias":
-						update.SoundSet122 = unsafe.Pointer(&update.Field128)
+						update.SoundSet122 = unsafe.Pointer(&update.NextAttackFrame)
 					}
 					if unsafe.Sizeof(uintptr(0)) == 8 {
 						for _, ptr := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update), unsafe.Pointer(&set[0])} {
@@ -65,10 +65,10 @@ func TestMonsterIdleSoundProductionPublicC5469B0(t *testing.T) {
 					}
 					control := prand.New(seed)
 					wantUnit, wantUpdate := *unit, *update
-					wantUpdate.Field132 = 100 + uint32(control.IntClamp(20, 60))
+					wantUpdate.IdleSoundFrameOrAction = 100 + uint32(control.IntClamp(20, 60))
 					wantID := uint32(77)
 					if mode == "timer-alias" {
-						wantID = wantUpdate.Field132
+						wantID = wantUpdate.IdleSoundFrameOrAction
 					}
 					wantCalls := 1
 					if mode == "absent" {
@@ -78,7 +78,7 @@ func TestMonsterIdleSoundProductionPublicC5469B0(t *testing.T) {
 					runtime := monsterIdleSoundRuntime5469B0()
 					runtime.Audio = func(id uint32, obj *server.Object, kind, code uint32) {
 						calls++
-						if id != wantID || obj != unit || kind != 0 || code != 0 || update.Field132 != wantUpdate.Field132 {
+						if id != wantID || obj != unit || kind != 0 || code != 0 || update.IdleSoundFrameOrAction != wantUpdate.IdleSoundFrameOrAction {
 							t.Fatal("public C audio service arguments/order")
 						}
 					}

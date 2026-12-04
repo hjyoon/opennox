@@ -114,7 +114,7 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 							t.Fatal("native caster IMPACT marker/status/carry")
 						}
 					}
-					if *w != beforeCaster || (a != nil && *a != beforeSource) || *player != beforePlayer || *playerUD != beforePlayerUD || *victimPlayerUD != beforeVictimPlayerUD || casterUD.Field130 != 0 || casterUD.Field523_2 != 66 || casterUD.Field1 != math.Float32bits(0.375) {
+					if *w != beforeCaster || (a != nil && *a != beforeSource) || *player != beforePlayer || *playerUD != beforePlayerUD || *victimPlayerUD != beforeVictimPlayerUD || casterUD.PendingHitFrame != 0 || casterUD.Field523_2 != 66 || casterUD.Field1 != math.Float32bits(0.375) {
 						t.Fatal("native damage changed the caster/owner or armor carry")
 					}
 					// The caster's update and source class stay distinct: an owned

@@ -263,7 +263,7 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 		d.Field120_1 = byte(repeated)
 		d.Field120_2 = byte(repeated)
 		d.Field120_3 = byte(repeated)
-		d.Field124 = repeated
+		d.MoveProgressFrame = repeated
 		d.Field137 = repeated
 		for j := range d.AIStack {
 			d.AIStack[j].Action = 1
@@ -405,7 +405,7 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 		d.Field120_1 = byte(state.Reset[4])
 		d.Field120_2 = byte(state.Reset[5])
 		d.Field120_3 = byte(state.Reset[6])
-		d.Field124 = state.Reset[7]
+		d.MoveProgressFrame = state.Reset[7]
 		d.Field137 = state.Reset[8]
 		for j, slot := range state.Slots {
 			if len(slot.Args) != 4 {

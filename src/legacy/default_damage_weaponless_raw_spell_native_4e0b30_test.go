@@ -63,8 +63,8 @@ func TestDefaultDamageWorldWeaponlessRawSpellNativeCallback4E0B30(t *testing.T) 
 						if srv.IsEnemyTo(target, source) {
 							wantHitFrame = 1400
 						}
-						if from != "player" && source.UpdateDataMonster().Field130 != wantHitFrame {
-							t.Fatalf("native hostile-hit timestamp=%d want %d", source.UpdateDataMonster().Field130, wantHitFrame)
+						if from != "player" && source.UpdateDataMonster().PendingHitFrame != wantHitFrame {
+							t.Fatalf("native hostile-hit timestamp=%d want %d", source.UpdateDataMonster().PendingHitFrame, wantHitFrame)
 						}
 					}
 					t.Logf("C->DefaultDamage->UnitSetHP %s->%s type=%d target=%p source=%p HP=200->191->182->173", from, to, typ, target, source)

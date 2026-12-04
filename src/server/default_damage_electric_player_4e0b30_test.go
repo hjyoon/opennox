@@ -56,7 +56,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 				},
 				PlayerSetState: func(*Object, PlayerState) bool { t.Fatal("small hit caused hurt state"); return false },
 				DamageClear: func(got *Object, damage int32) {
-					if got != target || damage != 6 || source.UpdateDataMonster().Field130 != 700 {
+					if got != target || damage != 6 || source.UpdateDataMonster().PendingHitFrame != 700 {
 						t.Fatal("damage/monster attack latch")
 					}
 					events = append(events, "damage")
@@ -128,7 +128,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 			return true
 		},
 		ShieldReduce: func(v *Object, damage *int32, typ object.DamageType, attacker *Object) {
-			if v != target || *damage != 32 || typ != object.DamageAirborneElectric || attacker != source || newUpdate.State != PlayerState30 || source.UpdateDataMonster().Field130 != 700 {
+			if v != target || *damage != 32 || typ != object.DamageAirborneElectric || attacker != source || newUpdate.State != PlayerState30 || source.UpdateDataMonster().PendingHitFrame != 700 {
 				t.Fatal("Shield tail order/arguments")
 			}
 			events = append(events, "shield")

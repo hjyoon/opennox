@@ -214,7 +214,7 @@ func (s *Server) MonsterActionDeadStart544D80(unit *Object, runtime MonsterActio
 		}
 		minimum := int(convert(runtime.ZombieDeadDuration(0)))
 		maximum := int(convert(runtime.ZombieDeadDuration(1)))
-		update.Field123 = uint32(runtime.RandomInt(minimum, maximum))
+		update.ZombieReviveDelay = uint32(runtime.RandomInt(minimum, maximum))
 		unit.ObjFlags |= object.FlagShort
 	} else {
 		// The original queries again after a false first result. Both calls can
@@ -246,7 +246,7 @@ func (s *Server) MonsterActionDeadUpdate544EC0(unit *Object, runtime MonsterActi
 			runtime.ZombieBurnDelete(unit)
 			return true
 		}
-		if s.Frame()-update.Field137 > update.Field123 &&
+		if s.Frame()-update.Field137 > update.ZombieReviveDelay &&
 			!status.Has(object.MonStatusStayDead) && update.CurrentEnemy != nil {
 			if runtime.RaiseZombie == nil {
 				return monsterActionDeadUnsupported544D80(runtime, "zombie raise", unit)

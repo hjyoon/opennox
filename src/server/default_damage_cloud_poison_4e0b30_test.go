@@ -121,7 +121,7 @@ func TestDefaultDamageCloudPoison4E0B30Tail(t *testing.T) {
 								return damage
 							},
 							DamageClear: func(target *Object, damage int32) {
-								if target != v || damage != raw || (attacker != nil && enemy && attacker.UpdateDataMonster().Field130 != 1400) {
+								if target != v || damage != raw || (attacker != nil && enemy && attacker.UpdateDataMonster().PendingHitFrame != 1400) {
 									t.Fatal("raw HP/attacker-latch ordering")
 								}
 								events = append(events, "hp")
@@ -351,7 +351,7 @@ func TestDefaultDamageCloudPoison4E0B30LiveDefendAndFrame(t *testing.T) {
 			return 12
 		},
 		DamageClear: func(target *Object, raw int32) {
-			if target != v || raw != 12 || liveSource.Field130 != 1411 || cachedSource.Field130 != 0 {
+			if target != v || raw != 12 || liveSource.PendingHitFrame != 1411 || cachedSource.PendingHitFrame != 0 {
 				t.Fatal("live HP/source latch")
 			}
 			events = append(events, "hp")

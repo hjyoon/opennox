@@ -343,7 +343,7 @@ func (f *animationFixture50A850) lookup(name string) {
 				if err := json.Unmarshal(effect.Value, &text); err != nil {
 					f.t.Fatal(err)
 				}
-				f.updates[0].Value.Field119 = f.animationPointer(text)
+				f.updates[0].Value.AnimationTable = f.animationPointer(text)
 			case "live_update":
 				if err := json.Unmarshal(effect.Value, &text); err != nil {
 					f.t.Fatal(err)
@@ -469,7 +469,7 @@ func (f *animationFixture50A850) prepare(row *animationRow50A850) {
 		}
 		f.updates[i].Value.WeaponEquipFlags = c.Equip
 		f.updates[i].Value.Field517 = uint32(c.Attack)
-		f.updates[i].Value.Field119 = f.animationPointer(c.Animation)
+		f.updates[i].Value.AnimationTable = f.animationPointer(c.Animation)
 		item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&f.updates[i].Value.AIStack[0]), int(c.Head)*int(unsafe.Sizeof(f.updates[i].Value.AIStack[0]))))
 		item.Action = c.Action
 		if enemy {
@@ -489,7 +489,7 @@ func (f *animationFixture50A850) prepare(row *animationRow50A850) {
 		for n := range raw {
 			raw[n] = 0xa5
 		}
-		f.updates[i].Value.Field119 = f.animationPointer(c.Animation)
+		f.updates[i].Value.AnimationTable = f.animationPointer(c.Animation)
 		state := c.State
 		if i == 1 {
 			state = c.OtherState
@@ -579,7 +579,7 @@ func (f *animationFixture50A850) check(control bool) {
 			f.t.Fatal("invalid original scratch record")
 		}
 		copy(f.scratchBefore[32:48], scratch)
-		animationPatchValue50A850(f.t, f.before, f.regions, &f.updates[0].Value.Field119, f.animationPointer(o.AnimationAfter))
+		animationPatchValue50A850(f.t, f.before, f.regions, &f.updates[0].Value.AnimationTable, f.animationPointer(o.AnimationAfter))
 		if !reflect.DeepEqual(f.predicates, o.Predicates) {
 			f.t.Errorf("actual predicate entry/order/state differs: got=%v original=%v", f.predicates, o.Predicates)
 		}

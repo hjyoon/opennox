@@ -21,13 +21,13 @@ func TestMonsterMainProgress547210ActualLegacyBinding(t *testing.T) {
 				unit.Shape.Circle.R = 10 // Original547CA2 reads radius176; speed544 remains the real action input.
 				update.AIStackInd = 1
 				update.AIStack[1].Action = uint32(action)
-				update.Field124 = 1385
-				update.Field125, update.Field126 = math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
+				update.MoveProgressFrame = 1385
+				update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
 				switch mode {
 				case "moved":
-					update.Field125, update.Field126 = math.Float32bits(100), math.Float32bits(100)
+					update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(100), math.Float32bits(100)
 				case "stalled-in-fight":
-					update.Field124 = 1384
+					update.MoveProgressFrame = 1384
 				}
 				before := *update
 				t.Logf("actual common MainAI: unit=%p update=%p action=%v mode=%s", unit, update, action, mode)
@@ -41,11 +41,11 @@ func TestMonsterMainProgress547210ActualLegacyBinding(t *testing.T) {
 					}
 					return
 				}
-				if update.Field124 != 1400 || update.Field125 != math.Float32bits(300) || update.Field126 != math.Float32bits(300) {
+				if update.MoveProgressFrame != 1400 || update.MoveProgressXBits != math.Float32bits(300) || update.MoveProgressYBits != math.Float32bits(300) {
 					t.Fatal("native movement record was not updated")
 				}
 				if mode == "moved" {
-					before.Field124, before.Field125, before.Field126 = update.Field124, update.Field125, update.Field126
+					before.MoveProgressFrame, before.MoveProgressXBits, before.MoveProgressYBits = update.MoveProgressFrame, update.MoveProgressXBits, update.MoveProgressYBits
 					if *update != before || srv.AI.StackChanged {
 						t.Fatal("displacement changed fields outside the three progress DWORDs")
 					}
@@ -60,7 +60,7 @@ func TestMonsterMainProgress547210ActualLegacyBinding(t *testing.T) {
 					position.X != 300 || math.Abs(float64(position.Y-300)) != 15 || head.ArgU32(2) != 0 {
 					t.Fatalf("real frustration services did not schedule lateral dodge: stack=%+v", update.GetAIStack())
 				}
-				if action == ai.ACTION_FLEE && update.Field127 != 1400 {
+				if action == ai.ACTION_FLEE && update.MoveAttemptFrame != 1400 {
 					t.Fatal("live FLEE stack did not update move-attempt frame")
 				}
 			})

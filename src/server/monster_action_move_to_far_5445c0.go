@@ -50,5 +50,5 @@ func (s *Server) MonsterActionFarMoveTo5445C0(unit *Object, findWaypoint func(*O
 	if unit == nil {
 		return false
 	}
-	return monsterActionFarMoveTo5445C0(unit, s.monsterActionMoveToHooks5443F0(unit, findWaypoint, setDetailedPath), unit.Sub_545E60)
+	return monsterActionFarMoveTo5445C0(unit, s.monsterActionMoveToHooks5443F0(unit, findWaypoint, setDetailedPath), unit.ReactToRecentDamage_545E60)
 }

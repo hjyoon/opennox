@@ -123,7 +123,7 @@ func TestPlayerDamageMonsterSelfStrikeRealHPTail4E17B0(t *testing.T) {
 	for _, typ := range []object.DamageType{object.DamageBlade, object.DamageCrush, object.DamageImpale, object.DamageDrain, object.DamageClaw} {
 		v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 		r := damageMeleeRuntimeFixture4E17B0(t)
-		if h, result := PlayerDamageNative4E17B0(v, a, a, 10, typ, r); !h || !result || v.HealthData.Cur != 190 || v.DamageSource != a || v.DamageType != uint32(typ) || a.UpdateDataMonster().Field130 != 1400 {
+		if h, result := PlayerDamageNative4E17B0(v, a, a, 10, typ, r); !h || !result || v.HealthData.Cur != 190 || v.DamageSource != a || v.DamageType != uint32(typ) || a.UpdateDataMonster().PendingHitFrame != 1400 {
 			t.Fatalf("real native HP tail rejected type %d: HP=%d", typ, v.HealthData.Cur)
 		}
 	}

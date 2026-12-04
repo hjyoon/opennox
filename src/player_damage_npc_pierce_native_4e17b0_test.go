@@ -179,7 +179,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 						if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.Field1 != math.Float32bits(carry) || itemUD.Field0 != 0 ||
 							ud.Field547 != 1 || ud.Field546 != uint32(arrow.TypeInd) || ud.Field523_2 != 0x34 || !ud.StatusFlags.Has(object.MonStatusInjured) ||
 							target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos || target.Field38 != math.MaxUint32 ||
-							item.DamageSource != arrow || item.DamageType != 3 || item.DamageFrame != 1400 || (!playerSource && sourceUD.Field130 != 1400) ||
+							item.DamageSource != arrow || item.DamageType != 3 || item.DamageFrame != 1400 || (!playerSource && sourceUD.PendingHitFrame != 1400) ||
 							(playerSource && (*source != beforeSource || *sourcePlayerUD != beforeSourcePlayerUD || *sourcePlayer != beforeSourcePlayer)) ||
 							*arrow != beforeArrow || ud.AIStack[0] != beforeAction || target.Buffs != beforeBuffs || target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || target.ObjOwner != owner || owner.OwnedFirst != target || ownerReports != hit+1 || s.Objs.DeletedList != wantDeleted {
 							t.Fatalf("hit=%d HP=%d armor=%d carry=%g NPC marker=%d/%d item source=%p", hit, npcHP.Cur, itemHP.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546, item.DamageSource)

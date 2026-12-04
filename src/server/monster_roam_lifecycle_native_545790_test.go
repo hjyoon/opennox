@@ -45,7 +45,7 @@ func TestMonsterRoamWaypointLifecycleOrdinaryAdmission545790(t *testing.T) {
 		})
 	}
 	t.Run("cancel-empty-head", func(t *testing.T) {
-		update := MonsterUpdateData{AIStackInd: -1, Field133: 0x12345678}
+		update := MonsterUpdateData{AIStackInd: -1, NextHurtSoundFrame: 0x12345678}
 		unit := Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&update)}
 		before := update
 		s.MonsterActionRoamCancel5457C0(&unit)

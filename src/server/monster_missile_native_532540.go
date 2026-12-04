@@ -12,7 +12,7 @@ import (
 func monsterMissileStartNative532540(unit *Object, hooks monsterActionMissileStartHooks532540) uintptr {
 	frame := hooks.frame()
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	if frame < update.Field128 {
+	if frame < update.NextAttackFrame {
 		item := hooks.push(ai.DEPENDENCY_OBJECT_CLOSER_THAN)
 		if item != nil {
 			rangeValue := pointOnLineSpill57C8A0(float64(update.MonsterDef.MissileAttackRange212) * float64(float32(1.2)))
@@ -21,7 +21,7 @@ func monsterMissileStartNative532540(unit *Object, hooks monsterActionMissileSta
 		}
 		item = hooks.push(ai.ACTION_WAIT)
 		if item != nil {
-			item.Args[0] = uintptr(update.Field128)
+			item.Args[0] = uintptr(update.NextAttackFrame)
 		}
 		return uintptr(unsafe.Pointer(item))
 	}
@@ -32,7 +32,7 @@ func monsterMissileStartNative532540(unit *Object, hooks monsterActionMissileSta
 	unit.Field34 = hooks.frame()
 	definition := update.MonsterDef
 	delay := hooks.random(int(int32(definition.MissileAttackDelayMin220)), int(int32(definition.MissileAttackDelayMax224)))
-	update.Field128 = hooks.frame() + uint32(delay)
+	update.NextAttackFrame = hooks.frame() + uint32(delay)
 	set := monsterMeleeSoundSet424300(unit)
 	if set != nil && hooks.audio != nil {
 		hooks.audio(*(*uint32)(unsafe.Add(set, 10*4)), unit)

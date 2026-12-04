@@ -35,7 +35,7 @@ func monsterMainFearFixture547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(-100, -200)}
 	update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
 	update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3 = 7, 1, 2, 3
-	update.Field124, update.Field137 = 124, 137
+	update.MoveProgressFrame, update.Field137 = 124, 137
 	return s, unit, update
 }
 
@@ -126,7 +126,7 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 				t.Fatal("fear changed motion/enemy state, lost audio, or bypassed ordinary stack services")
 			}
 			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.Field120_0 != 7 ||
-				update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 || update.Field124 != 200 || update.Field137 != 200 {
+				update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 || update.MoveProgressFrame != 200 || update.Field137 != 200 {
 				t.Fatal("fear did not use the real action-reset services")
 			}
 		})
@@ -198,7 +198,7 @@ func TestMonsterMainFear547210DoesNotDuplicateExistingFlee(t *testing.T) {
 			if index == 5 {
 				// An existing moving FLEE skips fear scheduling, but the common
 				// tail still records this tick's displacement in the original.
-				before.Field124, before.Field125, before.Field126 = s.Frame(), math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
+				before.MoveProgressFrame, before.MoveProgressXBits, before.MoveProgressYBits = s.Frame(), math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
 			}
 			calls := 0
 			s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{AudioEvent: func(uint32, *Object) { calls++ }})

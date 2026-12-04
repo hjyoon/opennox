@@ -23,7 +23,7 @@ func TestMonsterMainThreatFlee547210LivePredicatesAndCachedEnemySpellRecord(t *t
 			case "live-cast-head":
 				live.AIStack[0].Action = uint32(ai.ACTION_CAST_DURATION_SPELL)
 			case "live-recent-move":
-				live.Field127 = s.Frame() - 1
+				live.MoveAttemptFrame = s.Frame() - 1
 			}
 			unit.UpdateData = unsafe.Pointer(live)
 			before := *live

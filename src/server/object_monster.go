@@ -122,50 +122,52 @@ type Color3 struct {
 var _ = [1]struct{}{}[3-unsafe.Sizeof(Color3{})]
 
 type MonsterUpdateData struct {
-	Field0                uint32               // 0, 0
-	Field1                uint32               // 1, 4
-	DetailedPathCount     uint32               // PE32 offset 0x08.
-	Path                  [32]types.Pointf     // 3, 12
-	DetailedPathIndex     uint32               // PE32 offset 0x10C.
-	DetailedPathTarget    types.Pointf         // PE32 offset 0x110.
-	DetailedPathFrame     uint32               // PE32 offset 0x118.
-	DetailedPathStatus    uint32               // PE32 offset 0x11C. The low byte holds the path result.
-	Field72               uint32               // 72, 288
-	Field73               uint32               // 73, 292
-	WaypointCount         uint32               // PE32 offset 0x128.
-	Waypoints             [16]*Waypoint        // 75, 300; PE32 pointers expand to native width
-	WaypointIndex         uint32               // PE32 offset 0x16C.
-	WaypointTargetXBits   uint32               // PE32 offset 0x170.
-	WaypointTargetYBits   uint32               // PE32 offset 0x174.
-	Direction94           uint32               // 94, 376
-	Pos95                 types.Pointf         // 95, 380
-	HeardSoundID          uint32               // PE32 offset 0x184.
-	HeardSourceNetCode    uint32               // PE32 offset 0x188.
-	HeardSoundX           float32              // PE32 offset 0x18C.
-	HeardSoundY           float32              // PE32 offset 0x190.
-	HeardSoundFrame       uint32               // PE32 offset 0x194.
-	HeardSoundScore       uint32               // PE32 offset 0x198.
-	HealthGraph103        [32]uint16           // 103, 412
-	Field119              *[16]MonsterAnim     // 119, 476
-	Field120_0            uint8                // 120, 480
-	Field120_1            uint8                // 120, 481
-	Field120_2            uint8                // 120, 482
-	Field120_3            uint8                // 120, 483
-	MonsterDef            *MonsterDef          // 121, 484
-	SoundSet122           unsafe.Pointer       // 122, 488
-	Field123              uint32               // 123, 492
-	Field124              uint32               // 124, 496
-	Field125              uint32               // 125, 500
-	Field126              uint32               // 126, 504
-	Field127              uint32               // 127, 508
-	Field128              uint32               // 128, 512
-	Field129              uint32               // 129, 516, TODO: some timestamp
-	Field130              uint32               // 130, 520
-	Field131              uint32               // 131, 524
-	Field132              uint32               // 132, 528
-	Field133              uint32               // 133, 532
-	Field134              uint32               // 134, 536
-	Field135              uint32               // 135, 540
+	Field0              uint32           // 0, 0
+	Field1              uint32           // 1, 4
+	DetailedPathCount   uint32           // PE32 offset 0x08.
+	Path                [32]types.Pointf // 3, 12
+	DetailedPathIndex   uint32           // PE32 offset 0x10C.
+	DetailedPathTarget  types.Pointf     // PE32 offset 0x110.
+	DetailedPathFrame   uint32           // PE32 offset 0x118.
+	DetailedPathStatus  uint32           // PE32 offset 0x11C. The low byte holds the path result.
+	Field72             uint32           // 72, 288
+	Field73             uint32           // 73, 292
+	WaypointCount       uint32           // PE32 offset 0x128.
+	Waypoints           [16]*Waypoint    // 75, 300; PE32 pointers expand to native width
+	WaypointIndex       uint32           // PE32 offset 0x16C.
+	WaypointTargetXBits uint32           // PE32 offset 0x170.
+	WaypointTargetYBits uint32           // PE32 offset 0x174.
+	Direction94         uint32           // 94, 376
+	Pos95               types.Pointf     // 95, 380
+	HeardSoundID        uint32           // PE32 offset 0x184.
+	HeardSourceNetCode  uint32           // PE32 offset 0x188.
+	HeardSoundX         float32          // PE32 offset 0x18C.
+	HeardSoundY         float32          // PE32 offset 0x190.
+	HeardSoundFrame     uint32           // PE32 offset 0x194.
+	HeardSoundScore     uint32           // PE32 offset 0x198.
+	HealthGraph103      [32]uint16       // 103, 412
+	AnimationTable      *[16]MonsterAnim // PE32 offset 476. Monster animation table read at 00533E43.
+	Field120_0          uint8            // 120, 480
+	Field120_1          uint8            // 120, 481
+	Field120_2          uint8            // 120, 482
+	Field120_3          uint8            // 120, 483
+	MonsterDef          *MonsterDef      // 121, 484
+	SoundSet122         unsafe.Pointer   // 122, 488
+
+	ZombieReviveDelay        uint32 // PE32 offset 492. Delay before a downed zombie can rise, selected at 00544E23.
+	MoveProgressFrame        uint32 // PE32 offset 496. Movement checkpoint frame stored at 00547B51.
+	MoveProgressXBits        uint32 // PE32 offset 500. Binary32 X coordinate of the movement checkpoint, stored at 00547B5A.
+	MoveProgressYBits        uint32 // PE32 offset 504. Binary32 Y coordinate of the movement checkpoint, stored at 00547B63.
+	MoveAttemptFrame         uint32 // PE32 offset 508. Frame of the last movement retry, stored at 00547AC9.
+	NextAttackFrame          uint32 // PE32 offset 512. Melee and missile cooldown deadline used by 00532130 and 00532540.
+	HandledDamageFrame       uint32 // PE32 offset 516. Newest damage frame handled by the threat reaction at 00545E9B.
+	PendingHitFrame          uint32 // PE32 offset 520. Frame of the first queued hit, latched at 0053289A.
+	NearestEnemyDistanceBits uint32 // PE32 offset 524. Binary32 distance to the closest live enemy, stored at 0052848A.
+	IdleSoundFrameOrAction   uint32 // PE32 offset 528. Idle sound deadline at 00546A10, also read as the action for signed stack head -1.
+	NextHurtSoundFrame       uint32 // PE32 offset 532. Hurt sound deadline updated at 0053284B.
+	NextEnemySightSoundFrame uint32 // PE32 offset 536. Enemy sight sound deadline updated at 005288EC.
+	PathRetryFrame           uint32 // PE32 offset 540. Frame of path status 1, used to time retries at 005444C4.
+
 	AIStackInd            int8                 // 136, 544
 	Field136_1            uint8                // 136, 545
 	Field136_2            uint16               // 136, 546

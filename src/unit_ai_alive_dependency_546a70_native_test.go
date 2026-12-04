@@ -53,7 +53,7 @@ func aiAliveDependencyStack546A70(unit, target *server.Object, shape string) *se
 		DetailedPathCount: 71, DetailedPathIndex: 72, WaypointCount: 73, WaypointIndex: 74,
 		HeardSoundID: 75, HeardSourceNetCode: 76, HeardSoundFrame: 77, HeardSoundScore: 78,
 		Field120_0: 81, Field120_1: 82, Field120_2: 83, Field120_3: 84,
-		Field124: 11, Field137: 12, Field136_1: 85, Field136_2: 86,
+		MoveProgressFrame: 11, Field137: 12, Field136_1: 85, Field136_2: 86,
 	}
 	high := uintptr(0x12345678)
 	high <<= 32
@@ -118,11 +118,11 @@ func aiAliveDependencyCheck546A70(t *testing.T, s *Server, unit, target *server.
 			want.AIStackInd = 0
 			want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 			want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
-			want.Field124, want.Field137 = s.Frame(), s.Frame()
+			want.MoveProgressFrame, want.Field137 = s.Frame(), s.Frame()
 		}
 	}
 	if *update != want || s.AI.StackChanged != wantPopped {
-		t.Fatalf("original ALIVE condition/pop prefix differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackInd, want.AIStackInd, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.Field124, update.Field137, want.Field124, want.Field137, s.AI.StackChanged, wantPopped)
+		t.Fatalf("original ALIVE condition/pop prefix differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackInd, want.AIStackInd, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.MoveProgressFrame, update.Field137, want.MoveProgressFrame, want.Field137, s.AI.StackChanged, wantPopped)
 	}
 }
 

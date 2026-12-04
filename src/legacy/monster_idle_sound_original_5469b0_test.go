@@ -144,13 +144,13 @@ func idleWorldNew5469B0(t *testing.T, row idleRow5469B0) *idleWorld5469B0 {
 		w.Enemies[i] = (*server.Object)(take(unsafe.Sizeof(server.Object{})))
 	}
 	w.Sets[0], w.Sets[1] = take(64), take(64)
-	w.Sets[2], w.Sets[3] = unsafe.Pointer(&w.Data[0].Field128), unsafe.Pointer(&w.Data[1].Field128)
+	w.Sets[2], w.Sets[3] = unsafe.Pointer(&w.Data[0].NextAttackFrame), unsafe.Pointer(&w.Data[1].NextAttackFrame)
 	w.Unit.ObjClass = object.Class(row.Input.Cls)
 	w.Unit.UpdateData = unsafe.Pointer(w.data(row.Input.Update))
 	for i, d := range w.Data {
 		d.Aggression = math.Float32frombits(row.Input.Aggression[i])
-		d.Field131 = row.Input.Distance[i]
-		d.Field132 = row.Input.Deadline[i]
+		d.NearestEnemyDistanceBits = row.Input.Distance[i]
+		d.IdleSoundFrameOrAction = row.Input.Deadline[i]
 		d.CurrentEnemy = w.enemy(row.Input.Enemy[i])
 		d.SoundSet122 = w.set(row.Input.Sets[i])
 		d.AIStackInd = row.Input.Indices[i]
@@ -207,7 +207,7 @@ func idleWorldNew5469B0(t *testing.T, row idleRow5469B0) *idleWorld5469B0 {
 			case "class":
 				w.Unit.ObjClass = object.Class(uint32(m.Value))
 			case "timer0", "timer1":
-				w.Data[int(m.Kind[len(m.Kind)-1]-'0')].Field132 = uint32(m.Value)
+				w.Data[int(m.Kind[len(m.Kind)-1]-'0')].IdleSoundFrameOrAction = uint32(m.Value)
 			case "set0", "set1":
 				w.Data[int(m.Kind[len(m.Kind)-1]-'0')].SoundSet122 = w.set(int(m.Value))
 			case "id0", "id1":
@@ -269,8 +269,8 @@ func (w *idleWorld5469B0) state() idleState5469B0 {
 				v.Enemy = j
 			}
 		}
-		v.Distance = d.Field131
-		v.Deadline = d.Field132
+		v.Distance = d.NearestEnemyDistanceBits
+		v.Deadline = d.IdleSoundFrameOrAction
 		v.Aggression = math.Float32bits(d.Aggression)
 		v.Index = d.AIStackInd
 		for j := range d.AIStack {
@@ -357,9 +357,9 @@ func (w *idleWorld5469B0) check(t *testing.T, row idleRow5469B0) {
 			d := w.Data[int(role[4]-'0')]
 			switch field {
 			case "deadline":
-				write(unsafe.Pointer(&d.Field132), uintptr(value), 4)
+				write(unsafe.Pointer(&d.IdleSoundFrameOrAction), uintptr(value), 4)
 			case "distance":
-				write(unsafe.Pointer(&d.Field131), uintptr(value), 4)
+				write(unsafe.Pointer(&d.NearestEnemyDistanceBits), uintptr(value), 4)
 			case "aggression":
 				write(unsafe.Pointer(&d.Aggression), uintptr(value), 4)
 			case "enemy":
@@ -441,11 +441,11 @@ func TestMonsterIdleSoundOriginal5469B0(t *testing.T) {
 func idleLayoutCheck5469B0(t *testing.T) {
 	t.Helper()
 	got := idleOriginalLayout5469B0()
-	want := [11]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet122), unsafe.Offsetof(server.MonsterUpdateData{}.Field128), unsafe.Offsetof(server.MonsterUpdateData{}.Field131), unsafe.Offsetof(server.MonsterUpdateData{}.Field132), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Offsetof(server.MonsterUpdateData{}.CurrentEnemy), unsafe.Offsetof(server.MonsterUpdateData{}.Aggression), unsafe.Sizeof(server.AIStackItem{})}
+	want := [11]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet122), unsafe.Offsetof(server.MonsterUpdateData{}.NextAttackFrame), unsafe.Offsetof(server.MonsterUpdateData{}.NearestEnemyDistanceBits), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Offsetof(server.MonsterUpdateData{}.CurrentEnemy), unsafe.Offsetof(server.MonsterUpdateData{}.Aggression), unsafe.Sizeof(server.AIStackItem{})}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}
-	if unsafe.Offsetof(server.MonsterUpdateData{}.Field132)-unsafe.Offsetof(server.MonsterUpdateData{}.Field128) != 16 {
+	if unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction)-unsafe.Offsetof(server.MonsterUpdateData{}.NextAttackFrame) != 16 {
 		t.Fatal("native timer sound-set alias")
 	}
 }

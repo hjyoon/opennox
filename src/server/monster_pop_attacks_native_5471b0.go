@@ -10,7 +10,7 @@ func (unit *Object) MonsterPopAttackActionsNative5471B0(pop func(*Object) int) {
 		if index == -1 {
 			// Original MUD+528 precedes slot zero by the original 24-byte
 			// stack stride; the widened native layout needs a field projection.
-			action = update.Field132
+			action = update.IdleSoundFrameOrAction
 		} else {
 			action = update.AIStack[index].Action
 		}

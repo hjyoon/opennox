@@ -27,10 +27,10 @@ func monsterAnimationIndex533790(update *MonsterUpdateData, mimic, plant, zombie
 }
 
 func monsterUpdateNonNPCAnim50A850(update *MonsterUpdateData, animInd int) {
-	if update.Field120_3 != 0 || update.Field119 == nil || animInd < 0 || animInd >= len(update.Field119) {
+	if update.Field120_3 != 0 || update.AnimationTable == nil || animInd < 0 || animInd >= len(update.AnimationTable) {
 		return
 	}
-	monsterUpdateAnim50A850(update, &update.Field119[animInd])
+	monsterUpdateAnim50A850(update, &update.AnimationTable[animInd])
 }
 
 func monsterUpdateAnim50A850(update *MonsterUpdateData, anim *MonsterAnim) {

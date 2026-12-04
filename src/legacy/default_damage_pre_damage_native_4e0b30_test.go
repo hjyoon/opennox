@@ -74,8 +74,8 @@ func TestDefaultDamagePreDamageNative4E0B30CDispatcher(t *testing.T) {
 	}
 	if !objectDamageDispatchCallNative(target, source, weapon, 8, object.DamageBlade) || targetHP.Cur != 12 || sourceHP.Cur != 18 ||
 		target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) || target.Field38 != math.MaxUint32 ||
-		monsterUpdate.Field130 != 1400 || playerUpdate.State != server.PlayerState13 {
-		t.Fatalf("actual C pre-Damage: target HP=%d source HP=%d attribution=%p frame=%d source latch=%d", targetHP.Cur, sourceHP.Cur, target.DamageSource, target.DamageFrame, monsterUpdate.Field130)
+		monsterUpdate.PendingHitFrame != 1400 || playerUpdate.State != server.PlayerState13 {
+		t.Fatalf("actual C pre-Damage: target HP=%d source HP=%d attribution=%p frame=%d source latch=%d", targetHP.Cur, sourceHP.Cur, target.DamageSource, target.DamageFrame, monsterUpdate.PendingHitFrame)
 	}
 	t.Logf("C dispatcher retained >4GiB pre-Damage: target=%p source=%p weapon=%p base=%p first=%p second=%p; target HP=20->12, source HP=19->20->18", target, source, weapon, initData, first, second)
 }

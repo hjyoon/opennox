@@ -13,7 +13,7 @@ import (
 func TestMonsterHurtSound532800SchedulesAndPlaysAtNativeWidth(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.Field133 = 100
+	update.NextHurtSoundFrame = 100
 	soundSet, freeSoundSet := alloc.MakeHigh([]uint32{}, 3)
 	defer freeSoundSet()
 	soundSet[2] = 731
@@ -36,8 +36,8 @@ func TestMonsterHurtSound532800SchedulesAndPlaysAtNativeWidth(t *testing.T) {
 			}
 		},
 	})
-	if randomCalls != 1 || playCalls != 1 || update.Field133 != 179 {
-		t.Fatalf("calls/deadline = %d/%d/%d, want 1/1/179", randomCalls, playCalls, update.Field133)
+	if randomCalls != 1 || playCalls != 1 || update.NextHurtSoundFrame != 179 {
+		t.Fatalf("calls/deadline = %d/%d/%d, want 1/1/179", randomCalls, playCalls, update.NextHurtSoundFrame)
 	}
 }
 
@@ -47,7 +47,7 @@ func TestMonsterHurtSound532800Gates(t *testing.T) {
 		setup func(*Object, *MonsterUpdateData)
 	}{
 		{name: "not monster", setup: func(unit *Object, _ *MonsterUpdateData) { unit.ObjClass = object.ClassPlayer }},
-		{name: "before deadline", setup: func(_ *Object, update *MonsterUpdateData) { update.Field133 = 101 }},
+		{name: "before deadline", setup: func(_ *Object, update *MonsterUpdateData) { update.NextHurtSoundFrame = 101 }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			unit := monsterActionTestObject50A910(t)

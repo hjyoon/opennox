@@ -51,14 +51,14 @@ func monsterSeeEnemyNative5287B0(monster, target *server.Object) {
 
 	s := GetServer().S()
 	frame := s.Frame()
-	if frame > ud.Field134 && s.IsEnemyTo(monster, target) && (!s.IsZombie(monster) || !monster.Flags().Has(object.FlagDead)) {
+	if frame > ud.NextEnemySightSoundFrame && s.IsEnemyTo(monster, target) && (!s.IsZombie(monster) || !monster.Flags().Has(object.FlagDead)) {
 		if soundSet := ud.SoundSet122; soundSet != nil {
 			id := *(*uint32)(unsafe.Add(soundSet, 68))
 			if id != 0 {
 				s.Audio.EventObj(sound.ID(int32(id)), monster, 0, 0)
 			}
 		}
-		ud.Field134 = frame + uint32(s.Rand.Logic.IntClamp(int(2*s.TickRate()), int(4*s.TickRate())))
+		ud.NextEnemySightSoundFrame = frame + uint32(s.Rand.Logic.IntClamp(int(2*s.TickRate()), int(4*s.TickRate())))
 	}
 	GetServer().NoxScriptC().ScriptCallback(&ud.ScriptEnemySighted, target, monster, server.NoxEventMonsterSeeEnemy)
 }
@@ -156,8 +156,8 @@ func monsterUpdateSightNative5281F0(monster *server.Object) {
 		return
 	}
 	delayBase := 5 * s.TickRate()
-	distance := s.Sub5336D0(monster)
-	ud.Field131 = math.Float32bits(float32(distance))
+	distance := s.NearestEnemyDistance_5336D0(monster)
+	ud.NearestEnemyDistanceBits = math.Float32bits(float32(distance))
 	switch {
 	case distance < 0:
 		ud.NextEnemyScanFrame = frame + delayBase

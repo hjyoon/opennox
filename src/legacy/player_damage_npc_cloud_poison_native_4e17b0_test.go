@@ -125,7 +125,7 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 								t.Fatalf("native NPC cloud attribution=%p marker=%d/%d", v.DamageSource, ud.Field547, ud.Field546)
 							}
 						}
-						if (owner == "NPC" || owner == "proxy-NPC") && !immune && srv.IsEnemyTo(v, a) && npcUD.Field130 != 1400 {
+						if (owner == "NPC" || owner == "proxy-NPC") && !immune && srv.IsEnemyTo(v, a) && npcUD.PendingHitFrame != 1400 {
 							t.Fatal("NPC owner combat latch")
 						}
 						t.Logf("C->PlayerDamage NPC->DefaultDamage->UnitSetHP: target=%p update=%p source=%p cloud=%p name=%s owner=%s immune=%t raw=%d HP=2000->%d", v, ud, source, w, name, owner, immune, raw, wantHP)

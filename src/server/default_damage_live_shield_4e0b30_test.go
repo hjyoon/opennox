@@ -110,7 +110,7 @@ func TestDefaultDamageWorld4E0B30LiveShieldAfterCallbacks(t *testing.T) {
 					shieldCalls++
 					if got != target || gotSource != attribution || gotType != typ || *damage != beforeShield ||
 						!target.HasEnchant(defaultDamageShieldEnchant4E0B30) || target.DamageSource != attribution || target.DamageFrame != 1400 ||
-						(source.Class().Has(object.ClassMonster) && source.UpdateDataMonster().Field130 != 1400) {
+						(source.Class().Has(object.ClassMonster) && source.UpdateDataMonster().PendingHitFrame != 1400) {
 						t.Fatal("Shield used stale state or ran before attribution/source timestamp")
 					}
 					*damage /= 2

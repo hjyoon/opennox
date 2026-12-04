@@ -64,7 +64,7 @@ func nox_ai_debug_vprintf_5341A0(format *C.nox_format_byte, args *C.nox_format_a
 }
 
 //export sub_545E60
-func sub_545E60(a1c *nox_object_t) int32 { return int32(asObjectS(a1c).Sub_545E60()) }
+func sub_545E60(a1c *nox_object_t) int32 { return int32(asObjectS(a1c).ReactToRecentDamage_545E60()) }
 
 //export nox_xxx_gameSetAudioFadeoutMb_501AC0
 func nox_xxx_gameSetAudioFadeoutMb_501AC0(v_cgo int32) {

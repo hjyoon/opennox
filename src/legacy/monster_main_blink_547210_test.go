@@ -37,7 +37,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				// strictly inside its Blink half-range, exercising real geometry.
 				update.CurrentEnemy, update.Aggression, update.FleeRange = enemy, 0.5, 65
 				update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 0x80000000
-				update.Field127, update.RetreatSpellReadyFrame = 0, 200
+				update.MoveAttemptFrame, update.RetreatSpellReadyFrame = 0, 200
 				update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 7, 7
 				var player *server.PlayerUpdateData
 				if bot {

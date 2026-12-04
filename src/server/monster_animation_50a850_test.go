@@ -53,7 +53,7 @@ func TestMonsterAnimationIndex533790(t *testing.T) {
 func TestMonsterUpdateNonNPCAnim50A850(t *testing.T) {
 	animations := new([16]MonsterAnim)
 	animations[8] = MonsterAnim{frames: 2, field10: 1}
-	update := &MonsterUpdateData{Field119: animations}
+	update := &MonsterUpdateData{AnimationTable: animations}
 
 	monsterUpdateNonNPCAnim50A850(update, 8)
 	if update.Field120_0 != 2 || update.Field120_1 != 0 || update.Field120_2 != 1 || update.Field120_3 != 0 {
@@ -70,7 +70,7 @@ func TestMonsterUpdateNonNPCAnim50A850(t *testing.T) {
 func TestMonsterUpdateNonNPCAnim50A850Loops(t *testing.T) {
 	animations := new([16]MonsterAnim)
 	animations[8] = MonsterAnim{frames: 1, loop: 1}
-	update := &MonsterUpdateData{Field119: animations}
+	update := &MonsterUpdateData{AnimationTable: animations}
 	monsterUpdateNonNPCAnim50A850(update, 8)
 	if update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 {
 		t.Fatalf("loop state = %d/%d/%d, want 0/0/0", update.Field120_1, update.Field120_2, update.Field120_3)
@@ -79,7 +79,7 @@ func TestMonsterUpdateNonNPCAnim50A850Loops(t *testing.T) {
 
 func TestMonsterUpdateNonNPCAnim50A850ZeroFrames(t *testing.T) {
 	animations := new([16]MonsterAnim)
-	update := &MonsterUpdateData{Field119: animations}
+	update := &MonsterUpdateData{AnimationTable: animations}
 	monsterUpdateNonNPCAnim50A850(update, 8)
 	if update.Field120_0 != 0 || update.Field120_3 != 1 {
 		t.Fatalf("zero-frame state = frames:%d done:%d, want 0/1", update.Field120_0, update.Field120_3)

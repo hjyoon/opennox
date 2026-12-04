@@ -267,7 +267,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 						return true
 					}
 					r.ShieldReduce = func(victim *Object, d *int32, typ object.DamageType, attacker *Object) {
-						if victim != target || *d != 31 || typ != object.DamageZapRay || attacker != ray || victim.UpdateDataPlayer().State != PlayerState30 || (owner == "NPC" && source.UpdateDataMonster().Field130 != 1490) {
+						if victim != target || *d != 31 || typ != object.DamageZapRay || attacker != ray || victim.UpdateDataPlayer().State != PlayerState30 || (owner == "NPC" && source.UpdateDataMonster().PendingHitFrame != 1490) {
 							t.Fatal("Shield after hurt/first-hit order")
 						}
 						events = append(events, "shield")

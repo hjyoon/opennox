@@ -18,5 +18,5 @@ func castMeteorNative52D9D0(id spell.ID, second, owner, caster *server.Object, a
 }
 
 // Preserve the public selector signature without entering the six-int C
-// callee, which truncates the ownership root before reading Field129.
+// callee, which truncates the ownership root before reading OwnedFirst.
 var meteorCastCall52D9D0 = castMeteorNative52D9D0

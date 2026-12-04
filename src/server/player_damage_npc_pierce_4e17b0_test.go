@@ -98,7 +98,7 @@ func TestPlayerDamageNPCPierce4E17B0FractionalCarry(t *testing.T) {
 					}
 					if !reflect.DeepEqual(*damages, []int32{2, 2, 2}) || target.HealthData.Cur != 14 ||
 						update.Field523_2 != 0x34 || !update.StatusFlags.Has(object.MonStatusInjured) ||
-						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != wantPos || (!playerSource && source.UpdateDataMonster().Field130 != 700) {
+						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != wantPos || (!playerSource && source.UpdateDataMonster().PendingHitFrame != 700) {
 						t.Fatalf("damage=%v HP=%d position=%v", *damages, target.HealthData.Cur, target.DamageOrigin)
 					}
 				})

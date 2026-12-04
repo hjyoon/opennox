@@ -51,7 +51,7 @@ func TestObjectFieldNativeLayout(t *testing.T) {
 	want := [35]uintptr{
 		pointer, prefix, unsafe.Offsetof(owner.UpdateData), unsafe.Offsetof(owner.Field38), unsafe.Offsetof(owner.Field37), unsafe.Offsetof(owner.Field140), unsafe.Sizeof(owner.Field140),
 		unsafe.Offsetof(owner.Buffs), unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.InvFirstItem), unsafe.Offsetof(owner.InvNextItem), unsafe.Sizeof(owner.Field37),
-		unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(action), unsafe.Offsetof(action.Action), unsafe.Offsetof(action.Args), unsafe.Offsetof(action.Field5), unsafe.Offsetof(update.Field132), unsafe.Sizeof(update.AIStackInd), unsafe.Sizeof(update.AIStack),
+		unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(action), unsafe.Offsetof(action.Action), unsafe.Offsetof(action.Args), unsafe.Offsetof(action.Field5), unsafe.Offsetof(update.IdleSoundFrameOrAction), unsafe.Sizeof(update.AIStackInd), unsafe.Sizeof(update.AIStack),
 		unsafe.Offsetof(drawable.ObjClass), unsafe.Offsetof(drawable.NetCode32), unsafe.Sizeof(drawable.ObjClass), unsafe.Sizeof(drawable.NetCode32), 4, 2, 4, unsafe.Sizeof(owner.Buffs), pointer, pointer, pointer, pointer,
 	}
 	if got := objectFieldNativeLayoutC(); got != want {
@@ -101,7 +101,7 @@ func TestObjectFieldNativeOriginal(t *testing.T) {
 					if owner.UpdateData != unsafe.Pointer(update) || update.AIStackInd != c.Input.Head || owner.Field140 != c.Input.Words || drawable.NetCode32 != c.Input.Code || uint32(drawable.ObjClass) != c.Input.Flags {
 						t.Fatal("actual native C owner seed does not match Go fields")
 					}
-					if (c.Input.Head == -1 && update.Field132 != c.Input.Action) || (c.Input.Head >= 0 && update.AIStack[c.Input.Head].Action != c.Input.Action) {
+					if (c.Input.Head == -1 && update.IdleSoundFrameOrAction != c.Input.Action) || (c.Input.Head >= 0 && update.AIStack[c.Input.Head].Action != c.Input.Action) {
 						t.Fatal("native empty/valid AI head projection")
 					}
 					copy(expected, raw)

@@ -35,7 +35,7 @@ type weaponRollHooks10001EE0[O, D, P comparable] struct {
 // UpdateData is cached for the entry gates and equipped-weapon load. The
 // original reloads Object.UpdateData and UpdateData.Player for every candidate
 // that reaches the class check, so the model does too. A nonzero direction
-// follows InvNextItem; zero follows Field125. If no weapon is equipped, the
+// follows InvNextItem; zero follows InvPrevItem. If no weapon is equipped, the
 // direction is ignored and traversal starts at InvFirstItem using InvNextItem.
 //
 // Flags zero and two are skipped. Once a class-compatible, strong-enough item

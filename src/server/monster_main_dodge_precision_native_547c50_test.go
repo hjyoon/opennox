@@ -226,7 +226,7 @@ func TestMonsterMainDodgePrecision547C50NativeProgressBoundary(t *testing.T) {
 			update.AIStack[0] = AIStackItem{Action: uint32(base)}
 			update.AIStackInd = 1
 			update.AIStack[1].Action = uint32(ai.ACTION_MOVE_TO)
-			update.Field124 = 0
+			update.MoveProgressFrame = 0
 			floats, sides, rays, tiles := 0, 0, 0, 0
 			if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 				RandomFloat: func(min, max float32) float64 {

@@ -118,7 +118,7 @@ func nox_xxx_enemyAggro_5335D0(cobj *nox_object_t, r float32) *nox_object_t {
 
 //export sub_5336D0
 func sub_5336D0(cobj *nox_object_t) C.double {
-	return C.double(GetServer().S().Sub5336D0(asObjectS(cobj)))
+	return C.double(GetServer().S().NearestEnemyDistance_5336D0(asObjectS(cobj)))
 }
 
 //export nox_xxx_updatePlayerObserver_4E62F0

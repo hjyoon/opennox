@@ -273,7 +273,7 @@ func (s *Server) MonsterActionRoam5457E0(unit *Object, interestingSound func(*Ob
 		frame:            s.Frame,
 		tickRate:         s.TickRate,
 		random:           s.Rand.Logic.IntClamp,
-		noticeThreat:     unit.Sub_545E60,
+		noticeThreat:     unit.ReactToRecentDamage_545E60,
 		interestingSound: func() int { return interestingSound(unit) },
 		nearestWaypoint: func(pos types.Pointf, mask byte) *Waypoint {
 			return s.Sub_518460(pos, mask, true)

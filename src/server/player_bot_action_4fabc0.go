@@ -32,7 +32,7 @@ var playerBotActionWords4FABC0 = [92]struct {
 	18: {unsafe.Offsetof(MonsterUpdateData{}.HealthGraph103) + 20, false},
 	19: {unsafe.Offsetof(MonsterUpdateData{}.HealthGraph103) + 44, false},
 	20: {unsafe.Offsetof(MonsterUpdateData{}.Field120_0) + 0, false},
-	21: {unsafe.Offsetof(MonsterUpdateData{}.Field126) + 0, false},
+	21: {unsafe.Offsetof(MonsterUpdateData{}.MoveProgressYBits) + 0, false},
 	47: {unsafe.Offsetof(MonsterUpdateData{}.Stamina) + 0, false},
 	48: {unsafe.Offsetof(MonsterUpdateData{}.SeenEnemies) + 5*unsafe.Sizeof(uintptr(0)), true},
 	49: {unsafe.Offsetof(MonsterUpdateData{}.SeenEnemies) + 11*unsafe.Sizeof(uintptr(0)), true},

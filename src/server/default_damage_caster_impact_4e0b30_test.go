@@ -126,7 +126,7 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 								return damage
 							},
 							DamageClear: func(target *Object, damage int32) {
-								if blocked || target != v || damage != raw || (attacker != nil && enemy && attacker.UpdateDataMonster().Field130 != 1400) {
+								if blocked || target != v || damage != raw || (attacker != nil && enemy && attacker.UpdateDataMonster().PendingHitFrame != 1400) {
 									t.Fatal("caster HP amount/attacker latch")
 								}
 								events = append(events, "hp")

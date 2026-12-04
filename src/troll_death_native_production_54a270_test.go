@@ -211,10 +211,10 @@ func TestTrollDeathActualCProduction54A270(t *testing.T) {
 	// SetOwner legitimately links the new cloud into its owner's child list.
 	// Capture the independently observable owner-link fields changed by the
 	// real world CreateObjectAt, leaving every other source byte guarded.
-	if unit.Field129 != cloud {
+	if unit.OwnedFirst != cloud {
 		t.Fatal("real owner child-list head")
 	}
-	off := unsafe.Offsetof(unit.Field129)
+	off := unsafe.Offsetof(unit.OwnedFirst)
 	n := int(unsafe.Sizeof(uintptr(0)))
 	copy(unitFrame[int(off):int(off)+n], unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(unit), off)), n))
 

@@ -60,7 +60,7 @@ func TestMonsterMainDodge547210EntryOriginalAdmissions(t *testing.T) {
 			case "bot":
 				update.StatusFlags = object.MonStatusBot
 			case "recent-move":
-				update.Field127 = s.Frame()
+				update.MoveAttemptFrame = s.Frame()
 			case "zero-base-speed":
 				unit.SpeedBase = 0
 			case "zero-current-speed":

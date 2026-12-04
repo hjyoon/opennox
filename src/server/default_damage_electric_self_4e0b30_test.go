@@ -91,7 +91,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 							if victim != target || *damage != 8 || gotType != typ || attacker != source {
 								t.Fatal("electric Shield lost the self-weapon")
 							}
-							if !playerSource && source.UpdateDataMonster().Field130 != 702 {
+							if !playerSource && source.UpdateDataMonster().PendingHitFrame != 702 {
 								t.Fatal("monster attack timestamp")
 							}
 							events = append(events, "shield")

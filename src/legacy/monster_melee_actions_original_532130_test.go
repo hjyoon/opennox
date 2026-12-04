@@ -475,11 +475,11 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 		if c.number("sound") != 0 {
 			d.SoundSet122 = unsafe.Pointer(&f.sounds[i].Value[0])
 		}
-		d.Field128 = c.number("deadline")
+		d.NextAttackFrame = c.number("deadline")
 		d.StatusFlags = object.MonsterStatus(c.number("status"))
 		d.Stamina = byte(c.number("stamina"))
 		if i == 1 {
-			d.Field128 = 701
+			d.NextAttackFrame = 701
 			d.StatusFlags = object.MonsterStatus(c.number("alt_status"))
 			d.Stamina = 73
 		}
@@ -491,7 +491,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 		d.DetailedPathIndex = repeated
 		d.WaypointCount = repeated
 		d.WaypointIndex = repeated
-		d.Field124 = repeated
+		d.MoveProgressFrame = repeated
 		d.Field137 = repeated
 		d.Field120_1 = byte(c.number("animation"))
 		d.Field120_2 = byte(c.number("strike_done"))
@@ -650,9 +650,9 @@ func (f *meleeFixture532130) validate(t *testing.T, result uintptr, control bool
 			for j, p := range []*uint8{&d.Field120_1, &d.Field120_2, &d.Field120_3} {
 				f.expect8(expected, unsafe.Pointer(p), byte(state.Reset[4+j]))
 			}
-			f.expect32(expected, unsafe.Pointer(&d.Field124), state.Reset[7])
+			f.expect32(expected, unsafe.Pointer(&d.MoveProgressFrame), state.Reset[7])
 			f.expect32(expected, unsafe.Pointer(&d.Field137), state.Reset[8])
-			f.expect32(expected, unsafe.Pointer(&d.Field128), state.Deadline)
+			f.expect32(expected, unsafe.Pointer(&d.NextAttackFrame), state.Deadline)
 			f.expect8(expected, unsafe.Pointer(&d.Stamina), state.Stamina)
 			f.expect32(expected, unsafe.Pointer(&d.StatusFlags), state.Status)
 			f.expectWord(expected, unsafe.Pointer(&d.SoundSet122), f.word(state.Sound))

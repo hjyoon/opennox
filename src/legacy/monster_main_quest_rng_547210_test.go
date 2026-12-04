@@ -35,7 +35,7 @@ func TestMonsterMainProgress547210QuestGolemCapturedLogicRNG(t *testing.T) {
 			unit.NewPos, unit.PrevPos, unit.SpeedCur = unit.PosVec, unit.PosVec, 10
 			*update = server.MonsterUpdateData{
 				Aggression: 0.5, StatusFlags: object.MonsterStatus(0x1), AIStackInd: 2,
-				Field124: 980, Field125: math.Float32bits(unit.PosVec.X), Field126: math.Float32bits(unit.PosVec.Y),
+				MoveProgressFrame: 980, MoveProgressXBits: math.Float32bits(unit.PosVec.X), MoveProgressYBits: math.Float32bits(unit.PosVec.Y),
 				InversionReadyFrame: frame + 1, // no earlier inversion cast in this isolated tick
 			}
 			for i, action := range []ai.ActionType{ai.ACTION_GUARD, ai.DEPENDENCY_NOT_UNDER_ATTACK, ai.ACTION_MOVE_TO} {
@@ -63,10 +63,10 @@ func TestMonsterMainProgress547210QuestGolemCapturedLogicRNG(t *testing.T) {
 			if update.AIStackInd != 3 || update.AIStackHead().Type() != ai.ACTION_WAIT ||
 				update.AIStackHead().Args != [4]uintptr{uintptr(frame + uint32(duration))} ||
 				update.StatusFlags != beforeUpdate.StatusFlags|object.MonStatusFrustrated || !srv.AI.StackChanged ||
-				update.Field124 != frame || update.Field125 != beforeUpdate.Field125 || update.Field126 != beforeUpdate.Field126 ||
+				update.MoveProgressFrame != frame || update.MoveProgressXBits != beforeUpdate.MoveProgressXBits || update.MoveProgressYBits != beforeUpdate.MoveProgressYBits ||
 				srv.Rand.Logic.Index() != expected.Index() {
 				t.Fatalf("original stalled WAIT/RNG missing: Logic=%d want=%d status=%#x progress=%d stack=%+v",
-					srv.Rand.Logic.Index(), expected.Index(), update.StatusFlags, update.Field124, update.GetAIStack())
+					srv.Rand.Logic.Index(), expected.Index(), update.StatusFlags, update.MoveProgressFrame, update.GetAIStack())
 			}
 			for i := 0; i < 3; i++ {
 				if update.AIStack[i] != beforeUpdate.AIStack[i] {

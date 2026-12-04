@@ -15,7 +15,7 @@ func MonsterHoldPosition534710(unit *Object) bool {
 	}
 	if update.AIStackInd == -1 {
 		// The signed original index reads PE32 field132 before the stack.
-		return update.Field132 == uint32(ai.ACTION_GUARD)
+		return update.IdleSoundFrameOrAction == uint32(ai.ACTION_GUARD)
 	}
 	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
 		return false

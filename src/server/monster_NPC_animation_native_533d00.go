@@ -41,11 +41,11 @@ func MonsterNPCAnimationNative533D00(unit *Object, runtime MonsterNPCAnimationNa
 		*result = MonsterAnim{frames: byte(frames), field10: byte(duration)}
 		return result
 	}
-	if update.Field119 == nil {
+	if update.AnimationTable == nil {
 		return nil
 	}
 	index := runtime.Selector(unit)
-	if table := update.Field119; table != nil {
+	if table := update.AnimationTable; table != nil {
 		return (*MonsterAnim)(unsafe.Add(unsafe.Pointer(table), int(index)*int(unsafe.Sizeof(MonsterAnim{}))))
 	}
 	return monsterNPCAnimationNilTableOffset533D00(index)

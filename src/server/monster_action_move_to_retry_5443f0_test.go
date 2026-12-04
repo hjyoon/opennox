@@ -221,7 +221,7 @@ func TestMonsterActionMoveTo5443F0NativeStatusOneEntryFrame(t *testing.T) {
 		for _, action := range moveToSharedActions5443F0 {
 			t.Run(fmt.Sprintf("elapsed-%d/%s", elapsed, action), func(t *testing.T) {
 				s, unit, update := moveToNativeRetryFixture5443F0(t, action)
-				update.DetailedPathStatus, update.Field135 = 0x123401, s.Frame()-elapsed
+				update.DetailedPathStatus, update.PathRetryFrame = 0x123401, s.Frame()-elapsed
 				var pushed []ai.ActionType
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
 				hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
@@ -239,8 +239,8 @@ func TestMonsterActionMoveTo5443F0NativeStatusOneEntryFrame(t *testing.T) {
 					want = []ai.ActionType{ai.DEPENDENCY_TIME, ai.ACTION_RANDOM_WALK, ai.ACTION_WAIT}
 					wantFrames = 3
 				}
-				if update.Field135 != 1000 || frames != wantFrames || !reflect.DeepEqual(pushed, want) {
-					t.Fatalf("entry frame=%d frame reads=%d actions=%v", update.Field135, frames, pushed)
+				if update.PathRetryFrame != 1000 || frames != wantFrames || !reflect.DeepEqual(pushed, want) {
+					t.Fatalf("entry frame=%d frame reads=%d actions=%v", update.PathRetryFrame, frames, pushed)
 				}
 			})
 		}

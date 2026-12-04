@@ -155,7 +155,7 @@ func TestNPCAnimationOrdinaryBindings533D00(t *testing.T) {
 			default:
 				t.Fatal("unknown original array role")
 			}
-			*update = server.MonsterUpdateData{AIStackInd: 0, WeaponEquipFlags: c.Equip, Field517: uint32(c.Attack), StatusFlags: object.MonsterStatus(c.Status), Field119: array}
+			*update = server.MonsterUpdateData{AIStackInd: 0, WeaponEquipFlags: c.Equip, Field517: uint32(c.Attack), StatusFlags: object.MonsterStatus(c.Status), AnimationTable: array}
 			update.AIStack[0].Action = c.Action
 			*unit = server.Object{TypeInd: typ, ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(c.Subclass), UpdateData: unsafe.Pointer(update)}
 			beforeU, beforeD := *unit, *update

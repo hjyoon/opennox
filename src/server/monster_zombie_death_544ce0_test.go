@@ -67,8 +67,8 @@ func TestMonsterActionDeadStart544D80ZombieDurationNearestControl(t *testing.T) 
 			t.Fatalf("events = %v, want %v", events, wantEvents)
 		}
 	}
-	if update.Field123 != 9 {
-		t.Fatalf("zombie dead duration = %d, want 9", update.Field123)
+	if update.ZombieReviveDelay != 9 {
+		t.Fatalf("zombie dead duration = %d, want 9", update.ZombieReviveDelay)
 	}
 	if !unit.ObjFlags.Has(object.FlagShort) || unit.ObjFlags.Has(object.FlagAllowOverlap) {
 		t.Fatalf("zombie dead flags = %#x, want Short without AllowOverlap", unit.ObjFlags)
@@ -101,7 +101,7 @@ func TestMonsterActionDeadUpdate544EC0BurningZombiePriority(t *testing.T) {
 	unit.PosVec = types.Ptf(321, 654)
 	update := unit.UpdateDataMonster()
 	update.Field137 = 1
-	update.Field123 = 2
+	update.ZombieReviveDelay = 2
 	update.CurrentEnemy = &Object{}
 	update.StatusFlags = object.MonStatusOnFire | object.MonStatusStayDead
 	var events []string
@@ -151,7 +151,7 @@ func TestMonsterActionDeadUpdate544EC0ZombieRaiseGates(t *testing.T) {
 			unit := monsterActionTestObject50A910(t)
 			update := unit.UpdateDataMonster()
 			update.Field137 = test.deadFrame
-			update.Field123 = test.duration
+			update.ZombieReviveDelay = test.duration
 			update.StatusFlags = test.status
 			if test.enemy {
 				update.CurrentEnemy = &Object{}

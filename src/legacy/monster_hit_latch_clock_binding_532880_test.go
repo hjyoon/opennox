@@ -28,7 +28,7 @@ func TestHitLatchProductionClockBinding532880(t *testing.T) {
 		*update = server.MonsterUpdateData{}
 		srv.SetFrame(0x80000004)
 		invoke()
-		if update.Field130 != 0x80000004 {
+		if update.PendingHitFrame != 0x80000004 {
 			t.Fatal("real live server Frame DWORD was not stored")
 		}
 	})
@@ -36,28 +36,28 @@ func TestHitLatchProductionClockBinding532880(t *testing.T) {
 		*update = server.MonsterUpdateData{}
 		srv.SetFrame(0)
 		invoke()
-		if update.Field130 != 0 {
+		if update.PendingHitFrame != 0 {
 			t.Fatal("zero frame must remain zero")
 		}
 		srv.SetFrame(117)
 		invoke()
-		if update.Field130 != 117 {
+		if update.PendingHitFrame != 117 {
 			t.Fatal("zero timestamp must re-read the next frame")
 		}
 		srv.SetFrame(999)
 		invoke()
-		if update.Field130 != 117 {
+		if update.PendingHitFrame != 117 {
 			t.Fatal("nonzero timestamp must stay latched")
 		}
 	})
 	t.Run("nonzero no class gate or server lookup", func(t *testing.T) {
-		*update = server.MonsterUpdateData{Field130: 0xffffffff}
+		*update = server.MonsterUpdateData{PendingHitFrame: 0xffffffff}
 		unit.ObjClass, unit.ObjFlags = 0, object.FlagDead
 		oldServer := GetServer
 		GetServer = func() Server { panic("nonzero hit latch unexpectedly resolved server clock") }
 		defer func() { GetServer = oldServer }()
 		invoke()
-		if update.Field130 != 0xffffffff {
+		if update.PendingHitFrame != 0xffffffff {
 			t.Fatal("original nonzero timestamp changed")
 		}
 	})

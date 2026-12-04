@@ -228,7 +228,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeActualHP4E17B0(t *testing.T) {
 					t.Fatal("NPC actual HP path rejected")
 				}
 				ud := v.UpdateDataMonster()
-				if v.HealthData.Cur != uint16(200-effective) || ud.Field547 != 2 || ud.Field546 != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().Field130 != 1400 {
+				if v.HealthData.Cur != uint16(200-effective) || ud.Field547 != 2 || ud.Field546 != uint32(typ) || !ud.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().PendingHitFrame != 1400 {
 					t.Fatalf("NPC HP/Injured/attribution: type=%d HP=%d want=%d", typ, v.HealthData.Cur, 200-effective)
 				}
 			})

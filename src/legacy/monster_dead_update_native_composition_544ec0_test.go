@@ -128,7 +128,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	update.Field523_2, update.Field523_3 = 0x34, 0xd5
 	update.Stamina, update.Field282_2 = 0xa5, 0xa5a5
 	update.StatusFlags = object.MonsterStatus(status)
-	update.Field137, update.Field123 = deadFrame, duration
+	update.Field137, update.ZombieReviveDelay = deadFrame, duration
 	update.CurrentEnemy = nil
 	if enemy {
 		update.CurrentEnemy = missile

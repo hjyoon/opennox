@@ -38,7 +38,7 @@ func TestUnitHuntRealCWrapper5157A0NativeStack(t *testing.T) {
 	*update = server.MonsterUpdateData{
 		DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
 		Field120_0: 7, Field120_1: 1, Field120_2: 2, Field120_3: 3,
-		Field124: 124, Field137: 137, AIStackInd: 0,
+		MoveProgressFrame: 124, Field137: 137, AIStackInd: 0,
 	}
 	update.AIStack[0] = server.AIStackItem{
 		Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4},
@@ -59,7 +59,7 @@ func TestUnitHuntRealCWrapper5157A0NativeStack(t *testing.T) {
 	}
 	if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
 		update.Field120_0 != 7 || update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 ||
-		update.Field124 != 1400 || update.Field137 != 1400 {
+		update.MoveProgressFrame != 1400 || update.Field137 != 1400 {
 		t.Fatal("Hunt did not use the real action-stack reset services")
 	}
 

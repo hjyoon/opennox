@@ -39,7 +39,7 @@ func TestMonsterMainInversion547210ActualLegacyWrapper(t *testing.T) {
 				}
 				update.StatusFlags = object.MonStatusCanCastSpells
 				update.InversionReadyFrame, update.InversionCooldownMin, update.InversionCooldownMax = 200, 7, 7
-				update.Field124, update.Field137 = 0, 0
+				update.MoveProgressFrame, update.Field137 = 0, 0
 				flags := unsafe.Slice(&update.SpellAnchorFlags, server.SpellsMax-1)
 				flags[int(spell.SPELL_INVERSION)-1] = 0x08000000
 				def := &server.SpellDef{ID: spell.SPELL_INVERSION, Def: things.Spell{Flags: things.SpellMobsCanCast}}

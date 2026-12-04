@@ -577,9 +577,9 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 				ai.Log.Printf("%d: HP = %d/%d\n", s.Frame(), cur, max)
 			}
 		}
-		if v8 := ud.Field130; v8 != 0 && int(s.Frame()-v8) >= int(s.SecToFrames(1)) {
+		if pendingHit := ud.PendingHitFrame; pendingHit != 0 && int(s.Frame()-pendingHit) >= int(s.SecToFrames(1)) {
 			legacy.Nox_xxx_monsterPlayHurtSound_532800(u)
-			ud.Field130 = 0
+			ud.PendingHitFrame = 0
 		}
 		legacy.Nox_xxx_mobAction_5469B0(u)
 	}
@@ -664,7 +664,7 @@ func (AIActionIdle) Update(u *server.Object) {
 			return
 		}
 	}
-	if !u.Flags().Has(object.FlagEnabled) || u.Sub_534440() || u.Sub_545E60() == 0 {
+	if !u.Flags().Has(object.FlagEnabled) || u.Sub_534440() || u.ReactToRecentDamage_545E60() == 0 {
 		if s.IsMimic(u) {
 			if !u.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
 				legacy.Nox_xxx_mobHealSomeone_5411A0(u)

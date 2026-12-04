@@ -200,27 +200,27 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 			return fmt.Errorf("version %d compatibility word: %w", version, err)
 		}
 	}
-	if ud.Field124, err = monsterRWU32(cf, ud.Field124); err != nil {
+	if ud.MoveProgressFrame, err = monsterRWU32(cf, ud.MoveProgressFrame); err != nil {
 		return fmt.Errorf("field124: %w", err)
 	}
-	if err := monsterRWActionWordPair529CE0(cf, &ud.Field125, &ud.Field126); err != nil {
+	if err := monsterRWActionWordPair529CE0(cf, &ud.MoveProgressXBits, &ud.MoveProgressYBits); err != nil {
 		return fmt.Errorf("field125 and field126: %w", err)
 	}
 	if cf.ReadOnly() {
-		ud.Field124 = monsterShiftFrame528DB0(ud.Field124, delta)
+		ud.MoveProgressFrame = monsterShiftFrame528DB0(ud.MoveProgressFrame, delta)
 	}
 	if _, err = monsterRWU32(cf, ud.WaypointCount); err != nil {
 		return fmt.Errorf("waypoint loop scratch: %w", err)
 	}
-	if ud.Field134, err = monsterRWU32(cf, ud.Field134); err != nil {
+	if ud.NextEnemySightSoundFrame, err = monsterRWU32(cf, ud.NextEnemySightSoundFrame); err != nil {
 		return fmt.Errorf("field134: %w", err)
 	}
-	if ud.Field135, err = monsterRWU32(cf, ud.Field135); err != nil {
+	if ud.PathRetryFrame, err = monsterRWU32(cf, ud.PathRetryFrame); err != nil {
 		return fmt.Errorf("field135: %w", err)
 	}
 	if clampDeadlines {
-		ud.Field134 = monsterShiftFrame528DB0(ud.Field134, delta)
-		ud.Field135 = monsterShiftFrame528DB0(ud.Field135, delta)
+		ud.NextEnemySightSoundFrame = monsterShiftFrame528DB0(ud.NextEnemySightSoundFrame, delta)
+		ud.PathRetryFrame = monsterShiftFrame528DB0(ud.PathRetryFrame, delta)
 	}
 	stackInd, err := monsterRWU8(cf, byte(ud.AIStackInd))
 	if err != nil {
@@ -458,7 +458,7 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		refs.HeardSourceScriptID = heardSourceScriptID
 		ud.HeardSourceNetCode = 0
 	}
-	if ud.Field123, err = monsterRWU32(cf, ud.Field123); err != nil {
+	if ud.ZombieReviveDelay, err = monsterRWU32(cf, ud.ZombieReviveDelay); err != nil {
 		return fmt.Errorf("field123: %w", err)
 	}
 	for _, it := range []struct {
@@ -466,13 +466,13 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		p     *uint32
 		frame bool
 	}{
-		{"field127", &ud.Field127, true},
-		{"field128", &ud.Field128, true},
-		{"field129", &ud.Field129, true},
-		{"field130", &ud.Field130, true},
-		{"field132", &ud.Field132, true},
-		{"field133", &ud.Field133, true},
-		{"field131", &ud.Field131, false},
+		{"field127", &ud.MoveAttemptFrame, true},
+		{"field128", &ud.NextAttackFrame, true},
+		{"field129", &ud.HandledDamageFrame, true},
+		{"field130", &ud.PendingHitFrame, true},
+		{"field132", &ud.IdleSoundFrameOrAction, true},
+		{"field133", &ud.NextHurtSoundFrame, true},
+		{"field131", &ud.NearestEnemyDistanceBits, false},
 		{"field137", &ud.Field137, true},
 	} {
 		if *it.p, err = monsterRWU32(cf, *it.p); err != nil {

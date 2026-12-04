@@ -20,7 +20,7 @@ func TestMonsterMainProgress547210AllMovingActions(t *testing.T) {
 			t.Run(fmt.Sprintf("%s/%s", action, mode), func(t *testing.T) {
 				s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
 				update.AIStack[0].Action = uint32(action)
-				update.Field124, update.Field125, update.Field126 = 10, math.Float32bits(100), math.Float32bits(100)
+				update.MoveProgressFrame, update.MoveProgressXBits, update.MoveProgressYBits = 10, math.Float32bits(100), math.Float32bits(100)
 				runtime.TestShield = func(*Object) int { return 0 }
 				switch mode {
 				case "passive":
@@ -36,8 +36,8 @@ func TestMonsterMainProgress547210AllMovingActions(t *testing.T) {
 					unit.Buffs = 1<<ENCHANT_HELD | 1<<ENCHANT_FREEZE
 				}
 				stack := update.AIStack
-				if !s.MonsterMainNativeRuntime547210(unit, runtime) || update.Field124 != 100 || update.Field125 != math.Float32bits(100) || update.Field126 != math.Float32bits(200) || update.AIStack != stack {
-					t.Fatalf("original common movement tracking missing: action=%v frame=%d position=%08x/%08x", action, update.Field124, update.Field125, update.Field126)
+				if !s.MonsterMainNativeRuntime547210(unit, runtime) || update.MoveProgressFrame != 100 || update.MoveProgressXBits != math.Float32bits(100) || update.MoveProgressYBits != math.Float32bits(200) || update.AIStack != stack {
+					t.Fatalf("original common movement tracking missing: action=%v frame=%d position=%08x/%08x", action, update.MoveProgressFrame, update.MoveProgressXBits, update.MoveProgressYBits)
 				}
 			})
 		}
@@ -67,7 +67,7 @@ func TestMonsterMainProgress547210DistanceAndUnsignedTimeout(t *testing.T) {
 			s.SetTickRate(tc.fps)
 			update.InversionReadyFrame = tc.frame + 1
 			update.AIStack[0].Action = uint32(ai.ACTION_MOVE_TO)
-			update.Field124, update.Field125, update.Field126 = tc.previous, math.Float32bits(tc.old.X), math.Float32bits(tc.old.Y)
+			update.MoveProgressFrame, update.MoveProgressXBits, update.MoveProgressYBits = tc.previous, math.Float32bits(tc.old.X), math.Float32bits(tc.old.Y)
 			calls := 0
 			runtime.RandomInt = func(min, max int) int {
 				calls++
@@ -93,10 +93,10 @@ func TestMonsterMainProgress547210DistanceAndUnsignedTimeout(t *testing.T) {
 				t.Fatal("non-stalled branch scheduled an action")
 			}
 			if tc.moved || tc.stalled {
-				if update.Field124 != tc.frame || update.Field125 != math.Float32bits(unit.PosVec.X) || update.Field126 != math.Float32bits(unit.PosVec.Y) {
+				if update.MoveProgressFrame != tc.frame || update.MoveProgressXBits != math.Float32bits(unit.PosVec.X) || update.MoveProgressYBits != math.Float32bits(unit.PosVec.Y) {
 					t.Fatal("progress writeback missing")
 				}
-			} else if update.Field124 != tc.previous || update.Field125 != math.Float32bits(tc.old.X) || update.Field126 != math.Float32bits(tc.old.Y) {
+			} else if update.MoveProgressFrame != tc.previous || update.MoveProgressXBits != math.Float32bits(tc.old.X) || update.MoveProgressYBits != math.Float32bits(tc.old.Y) {
 				t.Fatal("pre-timeout progress changed")
 			}
 		})
@@ -109,7 +109,7 @@ func TestMonsterMainProgress547210EntryCachedHeadAcrossCallback(t *testing.T) {
 			s, unit, cached, runtime := monsterMainDodgeServiceFixture547C50(t)
 			noxflags.SetGame(noxflags.GameModeCoop)
 			cached.AIStack[0].Action = uint32(ai.ACTION_MOVE_TO)
-			live := &MonsterUpdateData{Field127: 160}
+			live := &MonsterUpdateData{MoveAttemptFrame: 160}
 			live.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 			if mode == "cached-wait/live-move" {
 				cached.AIStack[0].Action = uint32(ai.ACTION_WAIT)
@@ -128,13 +128,13 @@ func TestMonsterMainProgress547210EntryCachedHeadAcrossCallback(t *testing.T) {
 				t.Fatal("cached-head tail rejected")
 			}
 			if mode == "cached-move/live-wait" {
-				if cached.Field124 != 160 || cached.Field125 != math.Float32bits(300) || cached.Field126 != math.Float32bits(400) {
+				if cached.MoveProgressFrame != 160 || cached.MoveProgressXBits != math.Float32bits(300) || cached.MoveProgressYBits != math.Float32bits(400) {
 					t.Fatal("cached head and record lost")
 				}
-			} else if cached.Field124 != 0 || cached.Field125 != 0 || cached.Field126 != 0 {
+			} else if cached.MoveProgressFrame != 0 || cached.MoveProgressXBits != 0 || cached.MoveProgressYBits != 0 {
 				t.Fatal("used live head or cached action value instead of entry head pointer")
 			}
-			if live.Field124 != 0 || live.Field125 != 0 || live.Field126 != 0 {
+			if live.MoveProgressFrame != 0 || live.MoveProgressXBits != 0 || live.MoveProgressYBits != 0 {
 				t.Fatal("movement bookkeeping wrote replacement record")
 			}
 		})
@@ -147,10 +147,10 @@ func TestMonsterMainProgress547210FoodAndWeaponTailOrder(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
 			s.SetFrame(160)
 			unit.HealthData.Cur = 50
-			update.Field127 = 160 // no earlier health retreat this tick
+			update.MoveAttemptFrame = 160 // no earlier health retreat this tick
 			update.AIStack[0].Action = uint32(ai.ACTION_FAR_MOVE_TO)
 			if stalled {
-				update.Field125, update.Field126 = math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
+				update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
 			}
 			food := &Object{ObjSubClass: object.SubClass(object.FoodApple)}
 			owner := &Player{}
@@ -165,7 +165,7 @@ func TestMonsterMainProgress547210FoodAndWeaponTailOrder(t *testing.T) {
 				return 20
 			}
 			runtime.SearchEdible = func(*Object, float32) *Object {
-				if update.Field124 != 160 {
+				if update.MoveProgressFrame != 160 {
 					t.Fatal("food must follow movement bookkeeping")
 				}
 				events = append(events, "food")

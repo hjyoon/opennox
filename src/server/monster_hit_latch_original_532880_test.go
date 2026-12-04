@@ -110,8 +110,8 @@ func TestHitLatchOriginalGo532880(t *testing.T) {
 				}
 			}
 			unit.Value = Object{ObjClass: object.Class(row.Input.Class), ObjFlags: object.Flags(row.Input.Flags), UpdateData: unsafe.Pointer(&updates[row.Input.Slot].Value)}
-			updates[row.Input.Slot].Value = MonsterUpdateData{Field130: row.Input.Initial}
-			updates[1-row.Input.Slot].Value = MonsterUpdateData{Field130: row.Input.Other}
+			updates[row.Input.Slot].Value = MonsterUpdateData{PendingHitFrame: row.Input.Initial}
+			updates[1-row.Input.Slot].Value = MonsterUpdateData{PendingHitFrame: row.Input.Other}
 			snapshots := make([][]byte, len(regions))
 			for i, r := range regions {
 				snapshots[i] = append([]byte(nil), unsafe.Slice((*byte)(r.P), int(r.N))...)
@@ -126,10 +126,10 @@ func TestHitLatchOriginalGo532880(t *testing.T) {
 				if !equalHitLatchReads532880(reads, row.Output.Reads) {
 					t.Errorf("conditional frame reads=%v original=%v", reads, row.Output.Reads)
 				}
-				if updates[row.Input.Slot].Value.Field130 != row.Output.Timestamp {
-					t.Errorf("timestamp=%#x original=%#x", updates[row.Input.Slot].Value.Field130, row.Output.Timestamp)
+				if updates[row.Input.Slot].Value.PendingHitFrame != row.Output.Timestamp {
+					t.Errorf("timestamp=%#x original=%#x", updates[row.Input.Slot].Value.PendingHitFrame, row.Output.Timestamp)
 				}
-				offset := unsafe.Offsetof(updates[row.Input.Slot].Value) + unsafe.Offsetof(updates[row.Input.Slot].Value.Field130)
+				offset := unsafe.Offsetof(updates[row.Input.Slot].Value) + unsafe.Offsetof(updates[row.Input.Slot].Value.PendingHitFrame)
 				*(*uint32)(unsafe.Pointer(&snapshots[1+row.Input.Slot][offset])) = row.Output.Timestamp
 			} else if len(reads) != 0 {
 				t.Fatal("control invoked frame service")

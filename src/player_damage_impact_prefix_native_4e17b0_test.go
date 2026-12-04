@@ -80,7 +80,7 @@ func TestPlayerDamageImpactPrefixNative4E17B0(t *testing.T) {
 					}
 				}
 				beforeSource, beforeSourceUD, beforeMissile := *source, *sourceUD, *missile
-				beforeSourceUD.Field130 = 1400
+				beforeSourceUD.PendingHitFrame = 1400
 				wantHP := uint16(200 - int(math.RoundToEven(0.75*float64(raw)+0.5)))
 				if !target.CallDamage(source, missile, raw, object.DamageImpact) {
 					t.Fatal("real native IMPACT dispatcher rejected damage")
@@ -90,7 +90,7 @@ func TestPlayerDamageImpactPrefixNative4E17B0(t *testing.T) {
 					wantStatus, wantUpdate = 0x20, legacy.Get_nox_xxx_updatePlayer_4F8100()
 				}
 				if health.Cur != wantHP || health.Field2 != 200 || health.Max != 200 || ud.Field21 != math.Float32bits(0.25) || ud.Field76 != 1 || ud.Field75 != 801 || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *missile != beforeMissile {
-					t.Fatalf("native IMPACT: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), sourceUD.Field130)
+					t.Fatalf("native IMPACT: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), sourceUD.PendingHitFrame)
 				}
 				t.Logf("real C->IMPACT: target=%p update=%p player=%p source=%p missile=%p raw=%d HP=200->%d observe=%t carry=0.25 marker=1/801 status=%x", target, ud, player, source, missile, raw, wantHP, observe, player.StatusFlags)
 			})

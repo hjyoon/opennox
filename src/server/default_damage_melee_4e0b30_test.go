@@ -101,7 +101,7 @@ func TestDefaultDamageWorld4E0B30UnitMeleeMatrix(t *testing.T) {
 							t.Fatalf("NPC injured attribution: %d/%d flags=%x", ud.Field547, ud.Field546, ud.StatusFlags)
 						}
 					}
-					if !fromPlayer && source.UpdateDataMonster().Field130 != 1400 {
+					if !fromPlayer && source.UpdateDataMonster().PendingHitFrame != 1400 {
 						t.Fatal("NPC successful-hit timestamp was not updated")
 					}
 					t.Logf("native melee pointers target=%p source=%p weapon=%p HP=200->175", target, source, weapon)
@@ -194,7 +194,7 @@ func TestDefaultDamageWorld4E0B30PlayerMeleeTailOrder(t *testing.T) {
 		return true
 	}
 	r.ShieldReduce = func(got *Object, damage *int32, typ object.DamageType, gotSource *Object) {
-		if got != target || gotSource != weapon || *damage != 31 || typ != object.DamageBlade || source.UpdateDataMonster().Field130 != 1400 {
+		if got != target || gotSource != weapon || *damage != 31 || typ != object.DamageBlade || source.UpdateDataMonster().PendingHitFrame != 1400 {
 			t.Fatal("Shield/timestamp order is incorrect")
 		}
 		events = append(events, "shield")

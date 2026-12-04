@@ -257,7 +257,7 @@ func TestPlayerDamageMonsterSelfImpactActualHP4E17B0(t *testing.T) {
 					t.Fatal("actual HP path rejected")
 				}
 				ud := v.UpdateDataPlayer()
-				if v.HealthData.Cur != 200-uint16(effective) || ud.Field76 != 2 || ud.Field75 != 11 || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().Field130 != 1400 || (effective >= 20 && ud.State != PlayerState30) {
+				if v.HealthData.Cur != 200-uint16(effective) || ud.Field76 != 2 || ud.Field75 != 11 || v.DamageSource != a || v.DamageFrame != 1400 || a.UpdateDataMonster().PendingHitFrame != 1400 || (effective >= 20 && ud.State != PlayerState30) {
 					t.Fatal("HP/attribution/hurt/source combat latch")
 				}
 			})

@@ -73,8 +73,8 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 						events = append(events, "sound")
 					},
 					DamageClear: func(got *Object, damage int32) {
-						if got != target || damage != 19 || sourceUpdate.Field130 != 1401 {
-							t.Fatalf("DamageClear(%p,%d), source frame=%d", got, damage, sourceUpdate.Field130)
+						if got != target || damage != 19 || sourceUpdate.PendingHitFrame != 1401 {
+							t.Fatalf("DamageClear(%p,%d), source frame=%d", got, damage, sourceUpdate.PendingHitFrame)
 						}
 						got.HealthData.Cur -= uint16(damage)
 						events = append(events, "damage")

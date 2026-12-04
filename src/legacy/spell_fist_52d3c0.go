@@ -17,5 +17,5 @@ func castFistNative52D3C0(id spell.ID, second, owner, caster *server.Object, arg
 }
 
 // Keep the existing Go selector signature without invoking the old six-int C
-// function, which truncated the ownership root before reading Field129.
+// function, which truncated the ownership root before reading OwnedFirst.
 var fistCastCall52D3C0 = castFistNative52D3C0

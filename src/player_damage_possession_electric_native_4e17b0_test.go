@@ -99,7 +99,7 @@ func TestPlayerDamagePossessionElectricNative4E17B0(t *testing.T) {
 					if !playerSource {
 						// The real DefaultDamage tail latches the hostile NPC's
 						// first successful-hit frame at 00532880.
-						beforeSourceUD.Field130 = 1400
+						beforeSourceUD.PendingHitFrame = 1400
 					}
 					// Startup truncation: 1*5 + live carry .5 gives 5/.5.
 					wantHP, wantCarry := uint16(55), float32(0.5)

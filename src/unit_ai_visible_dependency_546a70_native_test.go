@@ -127,7 +127,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 							t.Fatalf("native wall ray clear=%t want=%t", got, !blocked)
 						}
 						update := unit.UpdateDataMonster()
-						*update = server.MonsterUpdateData{Field124: 11, Field137: 12}
+						*update = server.MonsterUpdateData{MoveProgressFrame: 11, Field137: 12}
 						base := server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{7, 8, 9, 10}}
 						update.AIStack[0] = base
 						conditionIndex := 1
@@ -153,11 +153,11 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 						// with no target. Expectations are not derived from Go.
 						wantRetained := blocked || mode == "ordinary-target"
 						if wantRetained {
-							if int(update.AIStackInd) != headIndex || update.AIStack[headIndex] != head || s.AI.StackChanged || update.Field124 != 11 || update.Field137 != 12 {
-								t.Fatalf("original retained condition popped/reset the action: index=%d head=%+v changed=%t reset=%d/%d", update.AIStackInd, update.AIStackHead(), s.AI.StackChanged, update.Field124, update.Field137)
+							if int(update.AIStackInd) != headIndex || update.AIStack[headIndex] != head || s.AI.StackChanged || update.MoveProgressFrame != 11 || update.Field137 != 12 {
+								t.Fatalf("original retained condition popped/reset the action: index=%d head=%+v changed=%t reset=%d/%d", update.AIStackInd, update.AIStackHead(), s.AI.StackChanged, update.MoveProgressFrame, update.Field137)
 							}
-						} else if update.AIStackInd != 0 || !s.AI.StackChanged || update.Field124 != 702 || update.Field137 != 702 {
-							t.Fatalf("failed condition did not perform real native stack pop/reset: index=%d changed=%t reset=%d/%d", update.AIStackInd, s.AI.StackChanged, update.Field124, update.Field137)
+						} else if update.AIStackInd != 0 || !s.AI.StackChanged || update.MoveProgressFrame != 702 || update.Field137 != 702 {
+							t.Fatalf("failed condition did not perform real native stack pop/reset: index=%d changed=%t reset=%d/%d", update.AIStackInd, s.AI.StackChanged, update.MoveProgressFrame, update.Field137)
 						}
 						if *condition != before || update.AIStack[0] != base {
 							t.Fatal("condition payload or preceding action was damaged")

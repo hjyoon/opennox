@@ -191,7 +191,7 @@ func TestAnimationUpdateOrdinaryBindings50A850(t *testing.T) {
 					for n := range raw {
 						raw[n] = 0xa5
 					}
-					d.Field119 = arrayPointer(c.Animation)
+					d.AnimationTable = arrayPointer(c.Animation)
 					*(*[4]uint8)(unsafe.Pointer(&d.Field120_0)) = state
 					item := (*server.AIStackItem)(unsafe.Add(unsafe.Pointer(&d.AIStack[0]), int(c.Head)*int(unsafe.Sizeof(d.AIStack[0]))))
 					item.Action = c.Action

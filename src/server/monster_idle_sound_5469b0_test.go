@@ -16,8 +16,8 @@ func TestMonsterIdleSound5469B0SchedulesAndPlays(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
 	update.Aggression = 0.5
-	update.Field131 = math.Float32bits(300)
-	update.Field132 = 100
+	update.NearestEnemyDistanceBits = math.Float32bits(300)
+	update.IdleSoundFrameOrAction = 100
 	update.AIStackInd = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	soundSet, freeSoundSet := alloc.MakeHigh([]uint32{}, 5)
@@ -42,8 +42,8 @@ func TestMonsterIdleSound5469B0SchedulesAndPlays(t *testing.T) {
 			}
 		},
 	})
-	if randomCalls != 1 || playCalls != 1 || update.Field132 != 1000 {
-		t.Fatalf("calls/deadline = %d/%d/%d, want 1/1/1000", randomCalls, playCalls, update.Field132)
+	if randomCalls != 1 || playCalls != 1 || update.IdleSoundFrameOrAction != 1000 {
+		t.Fatalf("calls/deadline = %d/%d/%d, want 1/1/1000", randomCalls, playCalls, update.IdleSoundFrameOrAction)
 	}
 }
 
@@ -55,17 +55,17 @@ func TestMonsterIdleSound5469B0Gates(t *testing.T) {
 		{name: "not monster", setup: func(unit *Object, _ *MonsterUpdateData) { unit.ObjClass = object.ClassPlayer }},
 		{name: "attacks at will", setup: func(_ *Object, update *MonsterUpdateData) { update.Aggression = 0.7 }},
 		{name: "has enemy", setup: func(_ *Object, update *MonsterUpdateData) { update.CurrentEnemy = &Object{} }},
-		{name: "far player", setup: func(_ *Object, update *MonsterUpdateData) { update.Field131 = math.Float32bits(301) }},
+		{name: "far player", setup: func(_ *Object, update *MonsterUpdateData) { update.NearestEnemyDistanceBits = math.Float32bits(301) }},
 		{name: "active action", setup: func(_ *Object, update *MonsterUpdateData) { update.AIStack[0].Action = uint32(ai.ACTION_MOVE_TO) }},
-		{name: "before deadline", setup: func(_ *Object, update *MonsterUpdateData) { update.Field132 = 101 }},
+		{name: "before deadline", setup: func(_ *Object, update *MonsterUpdateData) { update.IdleSoundFrameOrAction = 101 }},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			unit := monsterActionTestObject50A910(t)
 			update := unit.UpdateDataMonster()
 			update.Aggression = 0.5
-			update.Field131 = math.Float32bits(100)
-			update.Field132 = 100
+			update.NearestEnemyDistanceBits = math.Float32bits(100)
+			update.IdleSoundFrameOrAction = 100
 			update.AIStackInd = 0
 			update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 			tc.setup(unit, update)

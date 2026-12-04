@@ -189,7 +189,7 @@ func TestPlayerDamageOwnedMonsterImmunityNative4E17B0(t *testing.T) {
 				target.Damage = callback
 				target.Buffs = 0
 				player.UpdateDataPlayer().Player.PlayerUnit = player
-				weapon.UpdateDataMonster().Field130 = 0
+				weapon.UpdateDataMonster().PendingHitFrame = 0
 				player.PrevPos = types.Ptf(-25, 4)
 				weapon.PrevPos = types.Ptf(32.5, -18.25)
 				target.TeamVal.ID, player.TeamVal.ID = 2, 1
@@ -215,7 +215,7 @@ func TestPlayerDamageOwnedMonsterImmunityNative4E17B0(t *testing.T) {
 				if result != (row.Return != 0) || !hpOK || ud.Field1 != row.Carry || ud.Field547 != row.Marker || ud.Field546 != row.Kind || ud.StatusFlags != row.Status || ud.Field523_2 != row.Electric[0] || ud.Field523_3 != row.Electric[1] {
 					t.Fatalf("C NPC result=%t HP-valid=%t want=%d carry=%x/%x marker=%d/%d kind=%d/%d status=%x/%x electric=%x,%x", result, hpOK, wantHP, ud.Field1, row.Carry, ud.Field547, row.Marker, ud.Field546, row.Kind, ud.StatusFlags, row.Status, ud.Field523_2, ud.Field523_3)
 				}
-				if weapon.UpdateDataMonster().Field130 != row.SourceLatch {
+				if weapon.UpdateDataMonster().PendingHitFrame != row.SourceLatch {
 					t.Fatal("source monster hit timestamp")
 				}
 				if len(row.Forward) == 0 {

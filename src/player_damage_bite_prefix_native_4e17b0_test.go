@@ -79,7 +79,7 @@ func TestPlayerDamageBitePrefixNative4E17B0(t *testing.T) {
 					}
 				}
 				beforeSource, beforeSourceUD := *source, *sourceUD
-				beforeSourceUD.Field130 = 1400
+				beforeSourceUD.PendingHitFrame = 1400
 				wantHP := uint16(200 - int(math.RoundToEven(0.75*float64(raw)+0.5)))
 				if !target.CallDamage(source, source, raw, object.DamageBite) {
 					t.Fatal("real native BITE dispatcher rejected damage")
@@ -89,7 +89,7 @@ func TestPlayerDamageBitePrefixNative4E17B0(t *testing.T) {
 					wantStatus, wantUpdate = 0x20, legacy.Get_nox_xxx_updatePlayer_4F8100()
 				}
 				if health.Cur != wantHP || health.Field2 != 200 || health.Max != 200 || ud.Field21 != math.Float32bits(0.25) || ud.Field76 != 2 || ud.Field75 != uint32(object.DamageBite) || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD {
-					t.Fatalf("native BITE: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), sourceUD.Field130)
+					t.Fatalf("native BITE: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), sourceUD.PendingHitFrame)
 				}
 				t.Logf("real C->BITE: target=%p update=%p player=%p source=%p raw=%d HP=200->%d observe=%t carry=0.25 marker=2/8 status=%x", target, ud, player, source, raw, wantHP, observe, player.StatusFlags)
 			})

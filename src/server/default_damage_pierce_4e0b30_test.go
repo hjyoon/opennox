@@ -75,7 +75,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 			}
 			r.PlayerDamageSound, r.DefaultDamageSound = sound, sound
 			r.DamageClear = func(v *Object, damage int32) {
-				if v != target || damage != 3 || source.UpdateDataMonster().Field130 != 700 {
+				if v != target || damage != 3 || source.UpdateDataMonster().PendingHitFrame != 700 {
 					t.Fatal("HP/attacker latch order")
 				}
 				v.HealthData.Cur -= uint16(damage)
@@ -185,7 +185,7 @@ func TestDefaultDamageWorld4E0B30PiercePlayerDefenseTail(t *testing.T) {
 		return true
 	}
 	r.ShieldReduce = func(v *Object, d *int32, typ object.DamageType, w *Object) {
-		if v != target || *d != 31 || typ != object.DamageImpale || w != arrow || live.State != PlayerState30 || source.UpdateDataMonster().Field130 != 700 {
+		if v != target || *d != 31 || typ != object.DamageImpale || w != arrow || live.State != PlayerState30 || source.UpdateDataMonster().PendingHitFrame != 700 {
 			t.Fatal("Shield order/arguments")
 		}
 		events = append(events, "shield")
@@ -273,7 +273,7 @@ func TestDefaultDamageWorld4E0B30PierceMissingServicesBeforeMutation(t *testing.
 			if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageImpale, r) || reason == "" {
 				t.Fatal("missing service was not rejected")
 			}
-			if *v != before || *v.UpdateDataPlayer() != beforeUpdate || v.HealthData.Cur != 20 || a.UpdateDataMonster().Field130 != 0 {
+			if *v != before || *v.UpdateDataPlayer() != beforeUpdate || v.HealthData.Cur != 20 || a.UpdateDataMonster().PendingHitFrame != 0 {
 				t.Fatal("missing service mutated target/source")
 			}
 		})
@@ -318,7 +318,7 @@ func TestDefaultDamageWorld4E0B30PierceAdmissionBoundary(t *testing.T) {
 				if a.Class().Has(object.ClassMonster) {
 					wantLatch = 700
 				}
-				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageFrame != 700 || v.DamageType != uint32(tc.typ) || u.Field75 != beforeKind || u.Field76 != beforeMarker || sourceUpdate.Field130 != wantLatch {
+				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageFrame != 700 || v.DamageType != uint32(tc.typ) || u.Field75 != beforeKind || u.Field76 != beforeMarker || sourceUpdate.PendingHitFrame != wantLatch {
 					t.Fatal("original mixed-missile positive control changed")
 				}
 				return

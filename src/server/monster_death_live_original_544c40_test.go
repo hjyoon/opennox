@@ -82,9 +82,9 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 			setFn(b, fn["B"])
 			setFn(c, fn["C"])
 			entry.MonsterDef, replacement.MonsterDef = a, c
-			entry.Field123, replacement.Field123 = 0xcccc1111, 0xdddd2222
+			entry.ZombieReviveDelay, replacement.ZombieReviveDelay = 0xcccc1111, 0xdddd2222
 			if row.Input.EntryDuration != nil {
-				entry.Field123 = *row.Input.EntryDuration
+				entry.ZombieReviveDelay = *row.Input.EntryDuration
 			}
 			unit.ObjFlags = object.Flags(0x12000004)
 			if row.Input.Flags != nil {
@@ -243,8 +243,8 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 					}
 				}
 			}
-			if handled != (len(row.Faults) == 0) || !sameStrings(events, row.Events) || !sameStrings(called, row.Called) || unit.ObjFlags != row.Flags || entry.Field123 != row.EntryDuration || replacement.Field123 != row.ReplacementDuration || current != row.Update || !reflect.DeepEqual(motion, row.Motion) || zombieCalls != row.ZombieQueries || !sameInts {
-				t.Fatalf("handled=%t faults=%v reason=%q events=%v/%v called=%v/%v flags=%x/%x durations=%x/%x,%x/%x update=%s/%s motion=%v/%v queries=%d/%d random=%v/%v", handled, row.Faults, reason, events, row.Events, called, row.Called, unit.ObjFlags, row.Flags, entry.Field123, row.EntryDuration, replacement.Field123, row.ReplacementDuration, current, row.Update, motion, row.Motion, zombieCalls, row.ZombieQueries, randomArgs, row.RandomArgs)
+			if handled != (len(row.Faults) == 0) || !sameStrings(events, row.Events) || !sameStrings(called, row.Called) || unit.ObjFlags != row.Flags || entry.ZombieReviveDelay != row.EntryDuration || replacement.ZombieReviveDelay != row.ReplacementDuration || current != row.Update || !reflect.DeepEqual(motion, row.Motion) || zombieCalls != row.ZombieQueries || !sameInts {
+				t.Fatalf("handled=%t faults=%v reason=%q events=%v/%v called=%v/%v flags=%x/%x durations=%x/%x,%x/%x update=%s/%s motion=%v/%v queries=%d/%d random=%v/%v", handled, row.Faults, reason, events, row.Events, called, row.Called, unit.ObjFlags, row.Flags, entry.ZombieReviveDelay, row.EntryDuration, replacement.ZombieReviveDelay, row.ReplacementDuration, current, row.Update, motion, row.Motion, zombieCalls, row.ZombieQueries, randomArgs, row.RandomArgs)
 			}
 			if len(row.Faults) == 0 {
 				if reason != "" {

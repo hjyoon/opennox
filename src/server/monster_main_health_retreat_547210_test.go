@@ -151,10 +151,10 @@ func TestMonsterMainHealthRetreat547210OriginalRejections(t *testing.T) {
 			case "NaN-speed":
 				unit.SpeedBase = float32(math.NaN())
 			case "recent-move":
-				update.Field127 = s.Frame() - 89
+				update.MoveAttemptFrame = s.Frame() - 89
 			case "wrapped-recent-move":
 				s.SetFrame(2)
-				update.Field127 = ^uint32(0) - 2
+				update.MoveAttemptFrame = ^uint32(0) - 2
 			case "flee-below-head", "retreat-below-head", "master-below-head":
 				update.AIStack[0].Action = uint32(map[string]ai.ActionType{
 					"flee-below-head": ai.ACTION_FLEE, "retreat-below-head": ai.ACTION_RETREAT, "master-below-head": ai.ACTION_RETREAT_TO_MASTER}[mode])

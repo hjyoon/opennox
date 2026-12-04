@@ -77,7 +77,7 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 					unit.NewPos, unit.PrevPos, unit.SpeedCur = unit.PosVec, unit.PosVec, 10
 					*update = server.MonsterUpdateData{
 						Aggression: 0.5, AIStackInd: 0,
-						Field124: frame - elapsed, Field125: vector.oldX, Field126: vector.oldY,
+						MoveProgressFrame: frame - elapsed, MoveProgressXBits: vector.oldX, MoveProgressYBits: vector.oldY,
 						InversionReadyFrame: frame + 1,
 					}
 					update.AIStack[0].Action = uint32(action)
@@ -120,14 +120,14 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 						beforeUpdate.AIStackInd = 1
 						beforeUpdate.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{uintptr(frame + uint32(duration))}}
 						if action == ai.ACTION_FLEE {
-							beforeUpdate.Field127 = frame
+							beforeUpdate.MoveAttemptFrame = frame
 						}
 					}
 					if vector.moved || stalled {
-						beforeUpdate.Field124, beforeUpdate.Field125, beforeUpdate.Field126 = frame, vector.liveX, vector.liveY
+						beforeUpdate.MoveProgressFrame, beforeUpdate.MoveProgressXBits, beforeUpdate.MoveProgressYBits = frame, vector.liveX, vector.liveY
 					}
 					if *update != beforeUpdate || srv.AI.StackChanged != stalled {
-						t.Fatalf("original progress/WAIT branch differs: moved=%t stalled=%t status=%#x progress=%d stack=%+v", vector.moved, stalled, update.StatusFlags, update.Field124, update.GetAIStack())
+						t.Fatalf("original progress/WAIT branch differs: moved=%t stalled=%t status=%#x progress=%d stack=%+v", vector.moved, stalled, update.StatusFlags, update.MoveProgressFrame, update.GetAIStack())
 					}
 				})
 			}

@@ -53,9 +53,9 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 	if hooks.setMovePath(unit, target) {
 		status := byte(update.DetailedPathStatus)
 		frame := hooks.frame()
-		retry := status == 2 || status == 1 && frame-update.Field135 < 5*hooks.tickRate()
+		retry := status == 2 || status == 1 && frame-update.PathRetryFrame < 5*hooks.tickRate()
 		if status == 1 {
-			update.Field135 = frame
+			update.PathRetryFrame = frame
 		}
 		pathReset := false
 		if status == 0 && hooks.pathReset != nil {

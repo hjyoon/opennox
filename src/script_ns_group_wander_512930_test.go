@@ -57,7 +57,7 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 		unit.Extent = 0xe1234500 + uint32(i)
 		unit.UpdateData = unsafe.Pointer(update)
 		*update = server.MonsterUpdateData{
-			AIStackInd: 0, Field333: flag, Field124: 51, Field137: 93,
+			AIStackInd: 0, Field333: flag, MoveProgressFrame: 51, Field137: 93,
 			Aggression: .01, RetreatLevel: .98, ResumeLevel: 1,
 			DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
 			Field120_1: 21, Field120_2: 22, Field120_3: 23,
@@ -219,7 +219,7 @@ func TestScriptNSObjectGroupWander512930MatchesClassicBuiltin(t *testing.T) {
 							expected.AIStack[1].Args[2] = expected.AIStack[1].Args[2]&^uintptr(0xff) | uintptr(uint8(flag))
 							expected.DetailedPathCount, expected.DetailedPathIndex, expected.WaypointCount, expected.WaypointIndex = 0, 0, 0, 0
 							expected.Field120_1, expected.Field120_2, expected.Field120_3 = 0, 0, 0
-							expected.Field124, expected.Field137 = 0xffffffff, 0xffffffff
+							expected.MoveProgressFrame, expected.Field137 = 0xffffffff, 0xffffffff
 						}
 						want[i] = scriptNSRoamFlagBytes515C80(unsafe.Pointer(&expected), unsafe.Sizeof(expected))
 					}

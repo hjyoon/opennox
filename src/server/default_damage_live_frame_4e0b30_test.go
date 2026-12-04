@@ -194,7 +194,7 @@ func TestDefaultDamageWorld4E0B30LiveFrameMonsterHit(t *testing.T) {
 						source = damageMeleeUnitFixture4E17B0(t, true)
 						source.ObjOwner = monster
 					}
-					monster.UpdateDataMonster().Field130 = latch
+					monster.UpdateDataMonster().PendingHitFrame = latch
 					weapon := &Object{TypeInd: 777, ObjClass: object.ClassWand, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{defaultDamagePreEffectFixture4E0B30()}})}
 					r, frame, reads := damageMeleeWorldRuntime4E0B30(t), uint32(1400), 0
 					r.Frame = func() uint32 { reads++; return frame }
@@ -229,8 +229,8 @@ func TestDefaultDamageWorld4E0B30LiveFrameMonsterHit(t *testing.T) {
 					if latch == 0 {
 						wantLatch, wantReads = math.MaxUint32, 2
 					}
-					if !changed || target.DamageFrame != 1401 || monster.UpdateDataMonster().Field130 != wantLatch || reads != wantReads || target.HealthData.Cur != 197 {
-						t.Fatalf("hit frame: changed=%t target=%#x hit=%#x want=%#x reads=%d want=%d HP=%d", changed, target.DamageFrame, monster.UpdateDataMonster().Field130, wantLatch, reads, wantReads, target.HealthData.Cur)
+					if !changed || target.DamageFrame != 1401 || monster.UpdateDataMonster().PendingHitFrame != wantLatch || reads != wantReads || target.HealthData.Cur != 197 {
+						t.Fatalf("hit frame: changed=%t target=%#x hit=%#x want=%#x reads=%d want=%d HP=%d", changed, target.DamageFrame, monster.UpdateDataMonster().PendingHitFrame, wantLatch, reads, wantReads, target.HealthData.Cur)
 					}
 				})
 			}
@@ -276,7 +276,7 @@ func TestDefaultDamageWorld4E0B30LiveFrameMonsterHitFaultPrefix(t *testing.T) {
 		if reads == 1 {
 			return 0x80000004
 		}
-		if !sound || !guide || target.DamageSource != source || target.DamageFrame != 0x80000004 || source.UpdateDataMonster().Field130 != 0 || target.HealthData.Cur != 200 {
+		if !sound || !guide || target.DamageSource != source || target.DamageFrame != 0x80000004 || source.UpdateDataMonster().PendingHitFrame != 0 || target.HealthData.Cur != 200 {
 			t.Error("successful-hit Frame read preceded its original callback/metadata prefix")
 		}
 		panic("hit frame fault")
@@ -285,8 +285,8 @@ func TestDefaultDamageWorld4E0B30LiveFrameMonsterHitFaultPrefix(t *testing.T) {
 	r.AdjustFieldGuide = func(_, _ *Object, d int32) int32 { guide = true; return d }
 	r.DamageClear = func(*Object, int32) { t.Error("HP after successful-hit Frame fault") }
 	defer func() {
-		if v := recover(); v != "hit frame fault" || reads != 2 || source.UpdateDataMonster().Field130 != 0 || target.DamageFrame != 0x80000004 || target.HealthData.Cur != 200 {
-			t.Fatalf("hit Frame fault=%v reads=%d target=%#x hit=%#x HP=%d", v, reads, target.DamageFrame, source.UpdateDataMonster().Field130, target.HealthData.Cur)
+		if v := recover(); v != "hit frame fault" || reads != 2 || source.UpdateDataMonster().PendingHitFrame != 0 || target.DamageFrame != 0x80000004 || target.HealthData.Cur != 200 {
+			t.Fatalf("hit Frame fault=%v reads=%d target=%#x hit=%#x HP=%d", v, reads, target.DamageFrame, source.UpdateDataMonster().PendingHitFrame, target.HealthData.Cur)
 		}
 	}()
 	DefaultDamageWorld4E0B30(target, source, nil, 3, object.DamageClaw, r)
@@ -297,7 +297,7 @@ func TestDefaultDamageWorld4E0B30LiveFrameNilService(t *testing.T) {
 	r := damageMeleeWorldRuntime4E0B30(t)
 	r.Frame = nil
 	DefaultDamageWorld4E0B30(target, source, nil, 3, object.DamageClaw, r)
-	if target.DamageFrame != 0 || source.UpdateDataMonster().Field130 != 0 || target.HealthData.Cur != 197 {
+	if target.DamageFrame != 0 || source.UpdateDataMonster().PendingHitFrame != 0 || target.HealthData.Cur != 197 {
 		t.Fatal("nil Frame service must retain the native-runtime default of zero")
 	}
 }

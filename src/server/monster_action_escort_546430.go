@@ -248,7 +248,7 @@ func (s *Server) MonsterActionEscort546430(unit *Object, interestingSound func(*
 		resolveTarget:    func() *Object { return s.MonsterGetObjEscortName546600(unit) },
 		canAttackAtWill:  unit.Nox_xxx_monsterCanAttackAtWill_534390,
 		mediumAggression: unit.Sub_5343C0,
-		noticeThreat:     unit.Sub_545E60,
+		noticeThreat:     unit.ReactToRecentDamage_545E60,
 		lookAtDamager:    unit.MonsterLookAtDamager,
 		interestingSound: func() int { return interestingSound(unit) },
 		hasAntiMagic:     func() bool { return unit.HasEnchant(ENCHANT_ANTI_MAGIC) },

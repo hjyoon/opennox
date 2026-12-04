@@ -127,7 +127,7 @@ func newPopWorld5471B0(t *testing.T, row popRow5471B0) *popWorld5471B0 {
 	w.Unit.UpdateData = w.pointer(row.Input.Update)
 	for n, d := range w.Data {
 		d.AIStackInd = row.Input.Data[n].Index
-		d.Field132 = row.Input.Data[n].Prefix
+		d.IdleSoundFrameOrAction = row.Input.Data[n].Prefix
 		for i := range d.AIStack {
 			d.AIStack[i].Action = row.Input.Data[n].Actions[i]
 			for j := range d.AIStack[i].Args {
@@ -169,7 +169,7 @@ func (w *popWorld5471B0) snapshot() popState5471B0 {
 	}
 	for n, d := range w.Data {
 		s.Data[n].Index = d.AIStackInd
-		s.Data[n].Prefix = d.Field132
+		s.Data[n].Prefix = d.IdleSoundFrameOrAction
 		for i := range d.AIStack {
 			s.Data[n].Actions[i] = d.AIStack[i].Action
 		}
@@ -198,7 +198,7 @@ func (w *popWorld5471B0) service(t *testing.T, row popRow5471B0, obj *server.Obj
 		write(base+552+24**step.Slot, step.Action, 4)
 	}
 	if step.Prefix != nil {
-		d.Field132 = *step.Prefix
+		d.IdleSoundFrameOrAction = *step.Prefix
 		write(base+528, *step.Prefix, 4)
 	}
 	if step.Update != nil {
@@ -253,7 +253,7 @@ func (w *popWorld5471B0) expected(t *testing.T, row popRow5471B0) []byte {
 			case off == 544:
 				address = unsafe.Pointer(&d.AIStackInd)
 			case off == 528:
-				address = unsafe.Pointer(&d.Field132)
+				address = unsafe.Pointer(&d.IdleSoundFrameOrAction)
 			case off >= 552 && (off-552)%24 == 0 && (off-552)/24 < 24:
 				address = unsafe.Pointer(&d.AIStack[(off-552)/24].Action)
 			default:
@@ -275,7 +275,7 @@ func TestMonsterPopAttacksNativeLayout5471B0(t *testing.T) {
 		t.Fatal("C prefix / two Go EXT handles")
 	}
 	got := popOriginalLayout5471B0()
-	want := [8]uintptr{unsafe.Offsetof(server.Object{}.ScriptPickup) + unsafe.Sizeof(server.Object{}.ScriptPickup), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.Field132), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
+	want := [8]uintptr{unsafe.Offsetof(server.Object{}.ScriptPickup) + unsafe.Sizeof(server.Object{}.ScriptPickup), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
 	if got != want {
 		t.Fatal("independent C/Go native layout", got, want)
 	}
@@ -351,7 +351,7 @@ func TestMonsterPopAttacksNativeCBefore5471B0(t *testing.T) {
 	w := newPopWorld5471B0(t, row)
 	w.Data[0].AIStackInd = 0
 	w.Data[0].AIStack[0].Action = 0
-	w.Data[0].SoundSet122 = unsafe.Pointer(&w.Data[1].Field128)
+	w.Data[0].SoundSet122 = unsafe.Pointer(&w.Data[1].NextAttackFrame)
 	before := bytes.Clone(w.Heap)
 	if popOriginalControl5471B0(w.Unit) != uintptr(w.Data[0].SoundSet122) || popOriginalAction5471B0(w.Unit) != 0 || !bytes.Equal(before, w.Heap) {
 		t.Fatal("actual typed getter/full record controls")

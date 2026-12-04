@@ -240,7 +240,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30OriginalTranscript(t *testing.T)
 		}
 		hitFrame := uint32(0)
 		if si == 1 {
-			hitFrame = a.UpdateDataMonster().Field130
+			hitFrame = a.UpdateDataMonster().PendingHitFrame
 		}
 		row := []int64{int64(si), int64(ti), int64(wi), 7, int64(di), int64(pi), int64(mode), bit(result), int64(u.Field76), int64(u.Field75), int64(v.Buffs), bit(v.DamageSource == w), int64(math.Float32bits(v.DamageOrigin.X)), int64(math.Float32bits(v.DamageOrigin.Y)), int64(v.DamageType), int64(v.DamageFrame), int64(u.State), int64(u.Field21), int64(amount), calls, int64(hitFrame)}
 		line, err := json.Marshal(append(row, events...))

@@ -461,8 +461,8 @@ func TestPlayerDamageNative4E17B0MonsterMissileImpact(t *testing.T) {
 		t.Fatalf("IMPACT metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
 			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
-	if source.UpdateDataMonster().Field130 != 700 || soundCalls != 1 {
-		t.Fatalf("source combat state = frame:%d sound calls:%d", source.UpdateDataMonster().Field130, soundCalls)
+	if source.UpdateDataMonster().PendingHitFrame != 700 || soundCalls != 1 {
+		t.Fatalf("source combat state = frame:%d sound calls:%d", source.UpdateDataMonster().PendingHitFrame, soundCalls)
 	}
 }
 

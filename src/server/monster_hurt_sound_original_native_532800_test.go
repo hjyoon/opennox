@@ -86,7 +86,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 				checks = append(checks, check)
 			}
 			for i := 0; i < 2; i++ {
-				updates[i].Field133, updates[i].Field137 = c.Deadlines[i], 0x12345678
+				updates[i].NextHurtSoundFrame, updates[i].Field137 = c.Deadlines[i], 0x12345678
 				if ref := c.SoundSets[i]; ref >= 0 {
 					updates[i].SoundSet122 = unsafe.Pointer(sounds[ref])
 				}
@@ -103,7 +103,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 					if unit.UpdateData == unsafe.Pointer(update) {
 						v.Update = i
 					}
-					v.Deadlines[i], v.SoundSets[i], v.SoundIDs[i] = update.Field133, -1, sounds[i][2]
+					v.Deadlines[i], v.SoundSets[i], v.SoundIDs[i] = update.NextHurtSoundFrame, -1, sounds[i][2]
 					for j, set := range sounds {
 						if update.SoundSet122 == unsafe.Pointer(set) {
 							v.SoundSets[i] = j
@@ -162,7 +162,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 					unit.ObjClass &^= object.ClassMonster
 				}
 				if mode == "deadlines" {
-					updates[0].Field133, updates[1].Field133 = 0x11223344, 0xaabbccdd
+					updates[0].NextHurtSoundFrame, updates[1].NextHurtSoundFrame = 0x11223344, 0xaabbccdd
 				}
 				if mode == "ids" {
 					sounds[0][2], sounds[1][2] = 0, 777
@@ -204,7 +204,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 			want := row.Result.State
 			beforeUnit.ObjClass, beforeUnit.UpdateData = object.Class(want.Cls), unsafe.Pointer(updates[want.Update])
 			for i := 0; i < 2; i++ {
-				beforeUpdates[i].Field133 = want.Deadlines[i]
+				beforeUpdates[i].NextHurtSoundFrame = want.Deadlines[i]
 				beforeUpdates[i].SoundSet122 = nil
 				if ref := want.SoundSets[i]; ref >= 0 {
 					beforeUpdates[i].SoundSet122 = unsafe.Pointer(sounds[ref])

@@ -180,7 +180,7 @@ func (s *Server) MonsterActionGuard546010(unit *Object, interestingSound func(*O
 	monsterActionGuard546010(unit, monsterActionGuardHooks546010{
 		frame:            s.Frame,
 		tickRate:         s.TickRate,
-		noticeThreat:     func() int { return unit.Sub_545E60() },
+		noticeThreat:     func() int { return unit.ReactToRecentDamage_545E60() },
 		lookAtDamager:    unit.MonsterLookAtDamager,
 		interestingSound: func() int { return interestingSound(unit) },
 		random:           s.Rand.Logic.IntClamp,

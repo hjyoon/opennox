@@ -73,7 +73,7 @@ func TestPlayerDamageNPCZapRayNativeCallback4E17B0CRecords(t *testing.T) {
 				if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 || ud.Field547 != wantMarker || ud.Field546 != wantKind || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.Field1 != math.Float32bits(0.125) || ud.Field518 != math.Float32bits(0.75) || ud.Field523_2 != 88 || *ray != beforeRay || *unit != beforeUnit || *playerUD != beforePlayerUD || *player != beforePlayer || npcUD.Field1 != math.Float32bits(0.25) || npcUD.Field523_2 != 66 {
 					t.Fatalf("native NPC ZAP_RAY HP=%d want=%d marker=%d/%d state=%d carry=%g", health.Cur, wantHP, ud.Field547, ud.Field546, ud.Field523_2, math.Float32frombits(ud.Field1))
 				}
-				if owner == "NPC" && srv.IsEnemyTo(target, source) && npcUD.Field130 != 1400 {
+				if owner == "NPC" && srv.IsEnemyTo(target, source) && npcUD.PendingHitFrame != 1400 {
 					t.Fatal("native NPC ray source first-hit latch")
 				}
 				t.Logf("C->PlayerDamage NPC->DefaultDamage->UnitSetHP: target=%p update=%p source=%p ray=%p owner=%s raw=%d HP=2000->%d carry=0.125 state=88 marker=%d/%d", target, ud, source, ray, owner, raw, wantHP, wantMarker, wantKind)

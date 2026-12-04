@@ -47,7 +47,7 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
 							unit.PosVec = types.Ptf(12.5, -6.25)
 							update.Aggression = 0.5
-							update.Field131 = math.Float32bits(300)
+							update.NearestEnemyDistanceBits = math.Float32bits(300)
 							update.AIStackInd = int8(index)
 							for i := range update.AIStack {
 								update.AIStack[i] = AIStackItem{Action: 4, Args: [4]uintptr{1, 2, 3, 4}}
@@ -59,14 +59,14 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							case "external":
 								update.SoundSet122 = unsafe.Pointer(&set[0])
 							case "timer-alias":
-								update.SoundSet122 = unsafe.Pointer(&update.Field128)
+								update.SoundSet122 = unsafe.Pointer(&update.NextAttackFrame)
 							}
 							control := prand.New(seed)
 							wantUpdate, wantUnit := *update, *unit
-							wantUpdate.Field132 = 100 + uint32(control.IntClamp(20, 60))
+							wantUpdate.IdleSoundFrameOrAction = 100 + uint32(control.IntClamp(20, 60))
 							wantID := uint32(77)
 							if mode == "timer-alias" {
-								wantID = wantUpdate.Field132
+								wantID = wantUpdate.IdleSoundFrameOrAction
 							}
 							wantEvents := 1
 							if mode == "absent" {

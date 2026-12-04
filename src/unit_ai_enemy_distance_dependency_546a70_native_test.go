@@ -105,7 +105,7 @@ func TestAIEnemyDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testin
 						want.AIStackInd = 0
 						want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 						want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
-						want.Field124, want.Field137 = 702, 702
+						want.MoveProgressFrame, want.Field137 = 702, 702
 					}
 					if *update != want || s.AI.StackChanged != wantPopped {
 						t.Fatalf("original enemy distance condition/pop differs: index=%d/%d changed=%t/%t condition=%s radius=%08x enemy=%p", update.AIStackInd, want.AIStackInd, s.AI.StackChanged, wantPopped, typ, tc.radius, before.CurrentEnemy)

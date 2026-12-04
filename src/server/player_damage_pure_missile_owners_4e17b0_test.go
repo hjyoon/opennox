@@ -527,7 +527,7 @@ func TestPlayerDamagePureMissileOwnersDefaultQueryOrder4E0B30(t *testing.T) {
 			if result != (row.Return != 0) || fmt.Sprint(events) != fmt.Sprint(row.Events) || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || u.Field547 != row.Marker || u.Field546 != row.Kind {
 				t.Fatalf("original query result=%t events=%v/%v HP=%v/%v marker=%d/%d kind=%d/%d", result, events, row.Events, forward, row.Forward, u.Field547, row.Marker, u.Field546, row.Kind)
 			}
-			if row.Input.SourceKind == "monster" && source.UpdateDataMonster().Field130 != row.SourceLatch {
+			if row.Input.SourceKind == "monster" && source.UpdateDataMonster().PendingHitFrame != row.SourceLatch {
 				t.Fatal("original source timestamp")
 			}
 			if row.Input.NoUpdate {

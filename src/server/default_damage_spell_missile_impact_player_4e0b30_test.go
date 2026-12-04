@@ -76,7 +76,7 @@ func TestDefaultDamagePlayerSpellMissileImpact4E0B30(t *testing.T) {
 						if target != v || amount != raw {
 							t.Fatal("raw signed damage changed")
 						}
-						if owner == "NPC" && enemy && a.UpdateDataMonster().Field130 != 1400 {
+						if owner == "NPC" && enemy && a.UpdateDataMonster().PendingHitFrame != 1400 {
 							t.Fatal("source combat latch not stored before HP")
 						}
 						events = append(events, "hp")
@@ -210,7 +210,7 @@ func TestDefaultDamagePlayerSpellMissileImpactLateDefend4E0B30(t *testing.T) {
 	}
 	r.PlayerSetState = func(*Object, PlayerState) bool { events = append(events, "hurt"); return true }
 	r.DamageClear = func(target *Object, amount int32) {
-		if target != v || amount != 33 || a.UpdateDataMonster().Field130 != 1407 {
+		if target != v || amount != 33 || a.UpdateDataMonster().PendingHitFrame != 1407 {
 			t.Fatal("live damage/latch")
 		}
 		events = append(events, "hp")

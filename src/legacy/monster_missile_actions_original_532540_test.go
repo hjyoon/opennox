@@ -192,9 +192,9 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 		if c.number("sound") != 0 {
 			d.SoundSet122 = unsafe.Pointer(&f.sounds[i].Value[0])
 		}
-		d.Field128 = c.number("deadline")
+		d.NextAttackFrame = c.number("deadline")
 		if i == 1 {
-			d.Field128 = 701
+			d.NextAttackFrame = 701
 		}
 		d.CurrentEnemy = target
 		repeated := uint32(0x71717171) + uint32(i)*0x01010101
@@ -202,7 +202,7 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 		d.DetailedPathIndex = repeated
 		d.WaypointCount = repeated
 		d.WaypointIndex = repeated
-		d.Field124 = repeated
+		d.MoveProgressFrame = repeated
 		d.Field137 = repeated
 		d.Field120_1 = byte(c.number("animation"))
 		d.Field120_2 = byte(c.number("strike_done"))
@@ -482,14 +482,14 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 			f.expect8(expected, unsafe.Pointer(&d.AIStackInd), byte(state.Head))
 			f.expectWord(expected, unsafe.Pointer(&d.MonsterDef), f.word(state.Definition))
 			f.expectWord(expected, unsafe.Pointer(&d.SoundSet122), f.word(state.Sound))
-			f.expect32(expected, unsafe.Pointer(&d.Field128), state.Deadline)
+			f.expect32(expected, unsafe.Pointer(&d.NextAttackFrame), state.Deadline)
 			for j, p := range []*uint32{&d.DetailedPathCount, &d.DetailedPathIndex, &d.WaypointCount, &d.WaypointIndex} {
 				f.expect32(expected, unsafe.Pointer(p), state.Reset[j])
 			}
 			for j, p := range []*byte{&d.Field120_1, &d.Field120_2, &d.Field120_3} {
 				f.expect8(expected, unsafe.Pointer(p), byte(state.Reset[j+4]))
 			}
-			f.expect32(expected, unsafe.Pointer(&d.Field124), state.Reset[7])
+			f.expect32(expected, unsafe.Pointer(&d.MoveProgressFrame), state.Reset[7])
 			f.expect32(expected, unsafe.Pointer(&d.Field137), state.Reset[8])
 			for j, slot := range state.Slots {
 				if len(slot.Args) != 4 {

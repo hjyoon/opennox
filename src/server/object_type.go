@@ -550,8 +550,8 @@ func (s *serverObjTypes) Free() {
 		if typ.UpdateData != nil {
 			if typ.Class().Has(object.ClassMonster) {
 				ud := typ.UpdateDataMonster()
-				if ud.Field119 != nil {
-					alloc.Free(ud.Field119)
+				if ud.AnimationTable != nil {
+					alloc.Free(ud.AnimationTable)
 				}
 			}
 			alloc.FreePtr(typ.UpdateData)
@@ -1239,7 +1239,7 @@ func (t *ObjectType) parseDraw(d things.Draw) error {
 			return errors.New("no monster update data")
 		}
 		anims, _ := serverNativeMake(t.s != nil && t.s.highAddresses, []MonsterAnim{}, 16)
-		ud.Field119 = (*[16]MonsterAnim)(anims)
+		ud.AnimationTable = (*[16]MonsterAnim)(anims)
 		for _, st := range d.Anims {
 			if int(st.Type) >= len(anims) {
 				return errors.New("unexpected animation index")

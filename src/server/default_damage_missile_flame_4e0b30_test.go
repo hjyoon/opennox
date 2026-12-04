@@ -45,7 +45,7 @@ func TestDefaultDamageWorld4E0B30MissileFlameMatrix(t *testing.T) {
 							t.Fatalf("FLAME NPC marker=%d/%d flags=%x", ud.Field547, ud.Field546, ud.StatusFlags)
 						}
 					}
-					if !fromPlayer && source.FindOwnerChainPlayer().UpdateDataMonster().Field130 != 1400 {
+					if !fromPlayer && source.FindOwnerChainPlayer().UpdateDataMonster().PendingHitFrame != 1400 {
 						t.Fatal("FLAME NPC owner successful-hit timestamp missing")
 					}
 				})

@@ -152,7 +152,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 								StatusFlags: object.MonsterStatus(0x80000085), Aggression: .875, Aggression2: 9.25, SightRange: 321.5,
 								DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
 								Field120_0: 0xa5, Field120_1: 21, Field120_2: 22, Field120_3: 23,
-								Field124: 51, Field137: 93, Field333: 0xdeadbeef,
+								MoveProgressFrame: 51, Field137: 93, Field333: 0xdeadbeef,
 							}
 							f.update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_IDLE), Args: [4]uintptr{0x11223344, 0x55667788, 0x9abcdef0, 0x76543210}}
 							if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -181,7 +181,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 								for _, offset := range []uintptr{unsafe.Offsetof(f.update.Field120_1), unsafe.Offsetof(f.update.Field120_2), unsafe.Offsetof(f.update.Field120_3)} {
 									want[offset] = 0
 								}
-								word(unsafe.Offsetof(f.update.Field124), 37)
+								word(unsafe.Offsetof(f.update.MoveProgressFrame), 37)
 								word(unsafe.Offsetof(f.update.Field137), 37)
 								stack := unsafe.Offsetof(f.update.AIStack)
 								word(stack+unsafe.Offsetof(f.update.AIStack[0].Action), 4)

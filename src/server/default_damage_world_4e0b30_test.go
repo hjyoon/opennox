@@ -972,11 +972,11 @@ func TestDefaultDamageWorld4E0B30MonsterFiredMissileImpactMonster(t *testing.T) 
 	if target.HealthData.Cur != 29 || target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
 		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1241 ||
 		!targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.Field546 != uint32(missile.TypeInd) ||
-		targetUpdate.Field547 != 1 || sourceUpdate.Field130 != 1241 ||
+		targetUpdate.Field547 != 1 || sourceUpdate.PendingHitFrame != 1241 ||
 		enemyChecks != 1 || hitSounds != 1 || damaged != 1 {
 		t.Fatalf("missile impact state = health:%d pos:%+v source:%p type:%d frame:%d status:%#x hit type:%d latch:%d source frame:%d enemy checks:%d hit sounds:%d damage calls:%d",
 			target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
-			targetUpdate.StatusFlags, targetUpdate.Field546, targetUpdate.Field547, sourceUpdate.Field130,
+			targetUpdate.StatusFlags, targetUpdate.Field546, targetUpdate.Field547, sourceUpdate.PendingHitFrame,
 			enemyChecks, hitSounds, damaged)
 	}
 }
@@ -1282,8 +1282,8 @@ func TestDefaultDamageWorld4E0B30SpiderBitesAirshipCaptain(t *testing.T) {
 	if !targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.Field546 != uint32(object.DamageBite) || targetUpdate.Field547 != 2 {
 		t.Fatalf("target hit state = status:%#x field546:%d field547:%d", targetUpdate.StatusFlags, targetUpdate.Field546, targetUpdate.Field547)
 	}
-	if sourceUpdate.Field130 != 863 {
-		t.Fatalf("source combat timestamp = %d, want 863", sourceUpdate.Field130)
+	if sourceUpdate.PendingHitFrame != 863 {
+		t.Fatalf("source combat timestamp = %d, want 863", sourceUpdate.PendingHitFrame)
 	}
 	want := []string{"buff-off", "hit-sound", "field-guide", "damage"}
 	if len(events) != len(want) {

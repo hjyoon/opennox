@@ -39,7 +39,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpact4E17B0Carry(t *testing.T) {
 	}
 	// The real DefaultDamage enemy-hit tail records the attacking monster's
 	// successful-hit frame. All other source/update/projectile fields stay put.
-	beforeSourceUD.Field130 = 1400
+	beforeSourceUD.PendingHitFrame = 1400
 	if *a != beforeSource || *a.UpdateDataMonster() != beforeSourceUD || *w != beforeWeapon {
 		t.Fatal("NPC stone damage changed source/projectile fields beyond the original hit timestamp")
 	}

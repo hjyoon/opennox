@@ -71,7 +71,7 @@ func TestDefaultDamageMonsterSelfImpact4E0B30(t *testing.T) {
 					// Zero/signed tests record the original HP service argument;
 					// only positive damage uses this fixture's HP subtraction.
 					r.DamageClear = func(target *Object, amount int32) {
-						if target != v || amount != raw || a.UpdateDataMonster().Field130 != 1400 {
+						if target != v || amount != raw || a.UpdateDataMonster().PendingHitFrame != 1400 {
 							t.Fatal("damage/source combat latch order")
 						}
 						if amount > 0 {
@@ -120,7 +120,7 @@ func TestDefaultDamageMonsterSelfImpactFriendlyGates4E0B30(t *testing.T) {
 				r.IsEnemy = func(*Object, *Object) bool { return false }
 				r.BuffOff = func(*Object, EnchantID) { t.Fatal("friendly hit reached BuffOff") }
 				r.DamageClear = func(*Object, int32) { t.Fatal("friendly hit damaged HP") }
-				if !DefaultDamageWorld4E0B30(v, a, a, 40, object.DamageImpact, r) || v.HealthData.Cur != 200 || v.DamageSource != nil || a.UpdateDataMonster().Field130 != 0 {
+				if !DefaultDamageWorld4E0B30(v, a, a, 40, object.DamageImpact, r) || v.HealthData.Cur != 200 || v.DamageSource != nil || a.UpdateDataMonster().PendingHitFrame != 0 {
 					t.Fatal("friendly IMPACT mutated hit metadata")
 				}
 			})
@@ -152,7 +152,7 @@ func TestDefaultDamageMonsterSelfImpactShockShield4E0B30(t *testing.T) {
 					return true
 				}
 				r.ShieldReduce = func(target *Object, amount *int32, typ object.DamageType, weapon *Object) {
-					if target != v || weapon != a || typ != object.DamageImpact || *amount != 40 || shock != 1 || a.UpdateDataMonster().Field130 != 1400 {
+					if target != v || weapon != a || typ != object.DamageImpact || *amount != 40 || shock != 1 || a.UpdateDataMonster().PendingHitFrame != 1400 {
 						t.Fatal("Shield lost self-weapon or post-Shock order")
 					}
 					shield++

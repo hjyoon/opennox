@@ -63,7 +63,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 		t.Cleanup(free)
 		sounds[i][2] = uint32(sound.SoundHammerMissing)
 		updates[i].SoundSet122 = unsafe.Pointer(sounds[i])
-		updates[i].Field133 = 0xcafe1313
+		updates[i].NextHurtSoundFrame = 0xcafe1313
 	}
 	update := updates[slot]
 	unit.UpdateData = unsafe.Pointer(update)
@@ -83,7 +83,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 		t.Fatal("HurtSound branch")
 	}
 	s.SetFrame(frame)
-	update.Field133 = deadline
+	update.NextHurtSoundFrame = deadline
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, p := range []unsafe.Pointer{unit.CObj(), unsafe.Pointer(first), unsafe.Pointer(second), unsafe.Pointer(sounds[0]), unsafe.Pointer(sounds[1])} {
 			if uintptr(p) <= 0xffffffff {
@@ -113,7 +113,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 	beforeUnit, beforeHealth, beforeOther := *unit, *unit.HealthData, *other
 	beforeUpdates := [2]server.MonsterUpdateData{*first, *second}
 	beforeSounds := [2][32]uint32{*sounds[0], *sounds[1]}
-	beforeUpdates[slot].Field133 = wantDeadline
+	beforeUpdates[slot].NextHurtSoundFrame = wantDeadline
 	check := func() {
 		t.Helper()
 		queued := 0
@@ -123,8 +123,8 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 			}
 			queued++
 		})
-		if count != wantSounds || queued != wantSounds || update.Field133 != wantDeadline {
-			t.Fatalf("actual hurt audio events=%d queued=%d deadline=%#x want=%d/%#x", count, queued, update.Field133, wantSounds, wantDeadline)
+		if count != wantSounds || queued != wantSounds || update.NextHurtSoundFrame != wantDeadline {
+			t.Fatalf("actual hurt audio events=%d queued=%d deadline=%#x want=%d/%#x", count, queued, update.NextHurtSoundFrame, wantSounds, wantDeadline)
 		}
 		if next := s.Rand.Logic.IntClamp(0, math.MaxInt32); next != wantNext {
 			t.Fatalf("real hurt RNG next=%d want=%d", next, wantNext)
@@ -148,9 +148,9 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 	s.Rand.Logic = prand.New(seed)
 	s.MonsterHurtSound532800(unit)
 	check()
-	t.Logf("HURT SOUND CONTROL COMPLETED: mode=%s unit=%p update=%p sound=%p deadline=%#x real-audio-events=%d", mode, unit, update, update.SoundSet122, update.Field133, count)
+	t.Logf("HURT SOUND CONTROL COMPLETED: mode=%s unit=%p update=%p sound=%p deadline=%#x real-audio-events=%d", mode, unit, update, update.SoundSet122, update.NextHurtSoundFrame, count)
 	count = 0
-	update.Field133 = deadline
+	update.NextHurtSoundFrame = deadline
 	s.Audio.Reset()
 	s.Rand.Logic = prand.New(seed)
 	ccall.CallVoidPtr(monsterHurtSoundPublicC532800(), unit.CObj())

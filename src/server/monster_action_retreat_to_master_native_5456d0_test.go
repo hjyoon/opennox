@@ -121,7 +121,7 @@ func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Objec
 		before.AIStack[1], before.AIStack[2] = update.AIStack[1], update.AIStack[2]
 		before.DetailedPathCount, before.DetailedPathIndex, before.WaypointCount, before.WaypointIndex = 0, 0, 0, 0
 		before.Field120_1, before.Field120_2, before.Field120_3 = 0, 0, 0
-		before.Field124, before.Field137 = s.Frame(), s.Frame()
+		before.MoveProgressFrame, before.Field137 = s.Frame(), s.Frame()
 	}
 	if !bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update)),
 		monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&before), unsafe.Sizeof(before))) {

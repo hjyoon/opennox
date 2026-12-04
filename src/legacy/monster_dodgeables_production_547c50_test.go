@@ -65,7 +65,7 @@ func TestMonsterDodgeablesProduction547C50(t *testing.T) {
 					want.AIStackInd = 1 // Actual Push replaces the initial IDLE.
 					want.AIStack[0] = server.AIStackItem{Action: uint32(ai.DEPENDENCY_TIME), Args: [4]uintptr{uintptr(row.Output.State.Pushes[0][1])}}
 					want.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_DODGE), Args: [4]uintptr{uintptr(row.Output.Ray[2]), uintptr(row.Output.Ray[3]), 0}}
-					want.Field124, want.Field137 = row.Input.Frame, row.Input.Frame
+					want.MoveProgressFrame, want.Field137 = row.Input.Frame, row.Input.Frame
 					oldServer := GetServer
 					GetServer = func() Server { return dodgeProductionServer547C50{core: s} }
 					defer func() { GetServer = oldServer }()

@@ -96,10 +96,10 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 						!v.HasEnchant(22) || !v.HasEnchant(26) {
 						t.Fatalf("native cloud poison HP=%d want=%d", health.Cur, wantHP)
 					}
-					if owner == "NPC" && subclass&0x200 == 0 && srv.IsEnemyTo(v, a) && npcUD.Field130 != 1400 {
+					if owner == "NPC" && subclass&0x200 == 0 && srv.IsEnemyTo(v, a) && npcUD.PendingHitFrame != 1400 {
 						t.Fatal("native source combat latch")
 					}
-					if (owner != "NPC" || subclass&0x200 != 0) && npcUD.Field130 != 0 {
+					if (owner != "NPC" || subclass&0x200 != 0) && npcUD.PendingHitFrame != 0 {
 						t.Fatal("unrelated source combat latch")
 					}
 					t.Logf("C->DefaultDamage->UnitSetHP: target=%p update=%p source=%p cloud=%p owner=%s subclass=%x raw=%d HP=2000->%d", v, ud, a, w, owner, subclass, raw, wantHP)

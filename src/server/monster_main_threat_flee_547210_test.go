@@ -69,8 +69,8 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 			u.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 		}, 20, blink},
 		{"confused", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.Buffs = 1 << ENCHANT_CONFUSED }, 20, reject},
-		{"move-attempt-recent", func(s *Server, _ *Object, u *MonsterUpdateData) { u.Field127 = s.Frame() - 1 }, 20, reject},
-		{"move-attempt-expiry", func(s *Server, _ *Object, u *MonsterUpdateData) { u.Field127 = s.Frame() - 3*s.TickRate() }, 20, blink},
+		{"move-attempt-recent", func(s *Server, _ *Object, u *MonsterUpdateData) { u.MoveAttemptFrame = s.Frame() - 1 }, 20, reject},
+		{"move-attempt-expiry", func(s *Server, _ *Object, u *MonsterUpdateData) { u.MoveAttemptFrame = s.Frame() - 3*s.TickRate() }, 20, blink},
 		{"no-enemy", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.CurrentEnemy = nil }, 20, reject},
 		{"existing-flee-blocks-only-fallback", func(_ *Server, _ *Object, u *MonsterUpdateData) {
 			u.AIStack[0].Action = uint32(ai.ACTION_FLEE)

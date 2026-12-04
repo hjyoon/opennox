@@ -119,7 +119,7 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 				if update.AIStackInd != 1 || update.AIStack[0] != before || update.AIStack[1].Type() != ai.ACTION_FACE_LOCATION || update.AIStack[1].Args != want {
 					t.Fatalf("script LookAt stack index=%d head=%+v want %08x", update.AIStackInd, update.AIStackHead(), want)
 				}
-				if update.Field124 != 702 || update.Field137 != 702 || selected.Direction1 != 13 || selected.Direction2 != 29 {
+				if update.MoveProgressFrame != 702 || update.Field137 != 702 || selected.Direction1 != 13 || selected.Direction2 != 29 {
 					t.Fatal("script LookAt skipped reset services or assigned facing immediately")
 				}
 				if other.UpdateDataMonster().AIStackInd != 0 || other.UpdateDataMonster().AIStack[0] != before {

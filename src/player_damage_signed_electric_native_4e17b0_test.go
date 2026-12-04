@@ -107,7 +107,7 @@ func TestPlayerDamageSignedElectricNative4E17B0(t *testing.T) {
 							}
 							beforeSource, beforeSourceUD, beforePlayerUD, beforePlayer := *source, *sourceUD, *sourcePlayerUD, *sourcePlayer
 							if !playerSource {
-								beforeSourceUD.Field130 = 1400
+								beforeSourceUD.PendingHitFrame = 1400
 							}
 							var wantUpdate unsafe.Pointer
 							if observed {

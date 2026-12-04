@@ -109,7 +109,7 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 	defer freeDef()
 	*def = server.MonsterDef{}
 	update.MonsterDef = def
-	update.Field123 = 0xcccc1111
+	update.ZombieReviveDelay = 0xcccc1111
 	unit.ObjFlags = object.Flags(low)
 	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 	dir := t.TempDir()
@@ -204,7 +204,7 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 	wantUnit.VelVec = types.Ptf(math.Float32frombits(motion[0]), math.Float32frombits(motion[1]))
 	wantUnit.ForceVec = types.Ptf(math.Float32frombits(motion[2]), math.Float32frombits(motion[3]))
 	wantUnit.ExternalAccel = types.Ptf(math.Float32frombits(motion[4]), math.Float32frombits(motion[5]))
-	wantUpdate.Field123 = ref.Result.State.Durations[0]
+	wantUpdate.ZombieReviveDelay = ref.Result.State.Durations[0]
 	rawUnit := func(v *server.Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 	rawUpdate := func(v *server.MonsterUpdateData) []byte {
 		return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v)))
@@ -222,7 +222,7 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 	s.Rand.Logic.Reset(seed)
 	a.Start(unit)
 	ordinaryMatch := matches()
-	t.Logf("DEAD START COMPOSITION ORDINARY COMPLETED: mode=%s original-match=%t duration=%d want=%d rng-index=%d want-index=%d unit=%p update=%p def=%p", mode, ordinaryMatch, update.Field123, wantUpdate.Field123, s.Rand.Logic.Index(), predict.Index(), unit, update, def)
+	t.Logf("DEAD START COMPOSITION ORDINARY COMPLETED: mode=%s original-match=%t duration=%d want=%d rng-index=%d want-index=%d unit=%p update=%p def=%p", mode, ordinaryMatch, update.ZombieReviveDelay, wantUpdate.ZombieReviveDelay, s.Rand.Logic.Index(), predict.Index(), unit, update, def)
 	*unit, *update, *def, *missile = beforeUnit, beforeUpdate, beforeDef, beforeMissile
 	s.AI.StackChanged = beforeChanged
 	s.Rand.Logic.Reset(seed)
@@ -231,7 +231,7 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 		t.Error("ordinary production path differs from frozen original startup context")
 	}
 	if got != ref.Result.ReturnByte || !matches() {
-		t.Fatalf("actual C DeadStart differs:char=%d want%d duration=%d want%d rng-index=%d want%d", got, ref.Result.ReturnByte, update.Field123, wantUpdate.Field123, s.Rand.Logic.Index(), predict.Index())
+		t.Fatalf("actual C DeadStart differs:char=%d want%d duration=%d want%d rng-index=%d want%d", got, ref.Result.ReturnByte, update.ZombieReviveDelay, wantUpdate.ZombieReviveDelay, s.Rand.Logic.Index(), predict.Index())
 	}
-	t.Logf("DEAD START COMPOSITION NATIVE C PASS: mode=%s original-char=%d duration=%d real-balance=true real-RNG=true real-IsZombie=true native-soul-allocation-boundary=%t full-records=true", mode, got, update.Field123, kind == "soul")
+	t.Logf("DEAD START COMPOSITION NATIVE C PASS: mode=%s original-char=%d duration=%d real-balance=true real-RNG=true real-IsZombie=true native-soul-allocation-boundary=%t full-records=true", mode, got, update.ZombieReviveDelay, kind == "soul")
 }

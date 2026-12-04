@@ -67,7 +67,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 	// This entry's original record read has no class admission. Keep the
 	// global typed UpdateDataMonster invariant separate from this raw access.
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	if frame < update.Field128 {
+	if frame < update.NextAttackFrame {
 		item := hooks.push(ai.DEPENDENCY_OBJECT_CLOSER_THAN)
 		if item != nil {
 			rangeValue := pointOnLineSpill57C8A0(float64(update.MonsterDef.MeleeAttackRange112) * float64(float32(1.2)))
@@ -76,7 +76,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 		}
 		item = hooks.push(ai.ACTION_WAIT)
 		if item != nil {
-			item.Args[0] = uintptr(update.Field128)
+			item.Args[0] = uintptr(update.NextAttackFrame)
 		}
 		return uintptr(unsafe.Pointer(item))
 	}
@@ -133,7 +133,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 	unit.Field34 = hooks.frame()
 	definition := update.MonsterDef
 	delay := hooks.random(int(int32(definition.MeleeAttackDelayMin128)), int(int32(definition.MeleeAttackDelayMax132)))
-	update.Field128 = hooks.frame() + uint32(delay)
+	update.NextAttackFrame = hooks.frame() + uint32(delay)
 	set := monsterMeleeSoundSet424300(unit)
 	if set != nil && hooks.audio != nil {
 		hooks.audio(*(*uint32)(unsafe.Add(set, 6*4)), unit)

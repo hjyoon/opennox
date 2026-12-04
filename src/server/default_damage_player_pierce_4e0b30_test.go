@@ -160,14 +160,14 @@ func TestDefaultDamageWorld4E0B30PlayerPierceOrderedNPCTail(t *testing.T) {
 				events = append(events, "vamp-fx")
 			}
 			r.AdjustFieldGuide = func(source, target *Object, d int32) int32 {
-				if source != a || target != v || d != 33 || owner.UpdateDataMonster().Field130 != 0 {
+				if source != a || target != v || d != 33 || owner.UpdateDataMonster().PendingHitFrame != 0 {
 					t.Fatal("field guide before owner latch")
 				}
 				events = append(events, "guide")
 				return 7
 			}
 			r.ShieldReduce = func(target *Object, d *int32, typ object.DamageType, weapon *Object) {
-				if target != v || *d != 7 || typ != object.DamageImpale || weapon != w || owner.UpdateDataMonster().Field130 != 700 {
+				if target != v || *d != 7 || typ != object.DamageImpale || weapon != w || owner.UpdateDataMonster().PendingHitFrame != 700 {
 					t.Fatal("Shield order/actual missile")
 				}
 				events = append(events, "shield")

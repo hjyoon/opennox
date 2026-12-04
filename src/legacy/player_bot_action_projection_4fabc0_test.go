@@ -30,7 +30,7 @@ func playerBotActionProjection4FABC0() []playerBotActionWord4FABC0 {
 		{-5, 432, unsafe.Offsetof(m.HealthGraph103) + 20, false},
 		{-4, 456, unsafe.Offsetof(m.HealthGraph103) + 44, false},
 		{-3, 480, unsafe.Offsetof(m.Field120_0) + 0, false},
-		{-2, 504, unsafe.Offsetof(m.Field126) + 0, false},
+		{-2, 504, unsafe.Offsetof(m.MoveProgressYBits) + 0, false},
 		{0, 552, unsafe.Offsetof(m.AIStack) + 0*unsafe.Sizeof(m.AIStack[0]), false},
 		{1, 576, unsafe.Offsetof(m.AIStack) + 1*unsafe.Sizeof(m.AIStack[0]), false},
 		{2, 600, unsafe.Offsetof(m.AIStack) + 2*unsafe.Sizeof(m.AIStack[0]), false},

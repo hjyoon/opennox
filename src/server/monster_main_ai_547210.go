@@ -219,7 +219,7 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 // WAIT inserted when ROAM cannot find a waypoint). In 00547210, aggression
 // below 0.08 disables threat and food reactions, while the retained RETREAT
 // entry suppresses a duplicate retreat. Moving heads are left to the tracking
-// routine above because they also update Field124..126.
+// routine above because they also update the movement checkpoint frame and position.
 func (s *Server) monsterMainPassiveRetreatStackNoop547210(unit *Object, update *MonsterUpdateData) bool {
 	if update.AIStackInd < 0 || !update.HasAction(ai.ACTION_RETREAT) ||
 		unit.Buffs != 0 || update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
@@ -271,15 +271,15 @@ func (s *Server) monsterMainPassiveRetreatRoamTrackingRuntime547210(unit *Object
 	if health == nil || health.Cur < health.Field2 {
 		return false
 	}
-	dx := float64(math.Float32frombits(update.Field125)) - float64(unit.PosVec.X)
-	dy := float64(math.Float32frombits(update.Field126)) - float64(unit.PosVec.Y)
+	dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
+	dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
 	if dx*dx+dy*dy > 225.0 {
-		update.Field124 = s.Frame()
-		update.Field125 = math.Float32bits(unit.PosVec.X)
-		update.Field126 = math.Float32bits(unit.PosVec.Y)
+		update.MoveProgressFrame = s.Frame()
+		update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+		update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 		return true
 	}
-	if s.Frame()-update.Field124 <= s.TickRate()/2 {
+	if s.Frame()-update.MoveProgressFrame <= s.TickRate()/2 {
 		return true
 	}
 	return s.monsterMainFrustrated547210(unit, update, runtime)
@@ -302,7 +302,7 @@ func (s *Server) monsterMainFrustrated547210(unit *Object, update *MonsterUpdate
 	// counters and status bit below belong to the entry-cached record.
 	if unit.UpdateDataMonster().HasAction(ai.ACTION_RETREAT) || unit.UpdateDataMonster().HasAction(ai.ACTION_RETREAT_TO_MASTER) ||
 		unit.UpdateDataMonster().HasAction(ai.ACTION_FLEE) {
-		update.Field127 = s.Frame()
+		update.MoveAttemptFrame = s.Frame()
 	}
 
 	if unit.UpdateDataMonster().HasAction(ai.ACTION_FIGHT) {
@@ -318,9 +318,9 @@ func (s *Server) monsterMainFrustrated547210(unit *Object, update *MonsterUpdate
 			wait.SetArgs(s.Frame() + uint32(duration))
 		}
 	}
-	update.Field124 = s.Frame()
-	update.Field125 = math.Float32bits(unit.PosVec.X)
-	update.Field126 = math.Float32bits(unit.PosVec.Y)
+	update.MoveProgressFrame = s.Frame()
+	update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+	update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 	return true
 }
 
@@ -383,7 +383,7 @@ func (s *Server) monsterMainRetreat547210(unit *Object, update *MonsterUpdateDat
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
 		unit.HealthData == nil || unit.HealthData.Max == 0 || unit.SpeedBase < 0.0099999998 ||
-		s.Frame()-update.Field127 < 3*s.TickRate() ||
+		s.Frame()-update.MoveAttemptFrame < 3*s.TickRate() ||
 		update.HasAction(ai.ACTION_FLEE) || update.HasAction(ai.ACTION_RETREAT) ||
 		update.HasAction(ai.ACTION_RETREAT_TO_MASTER) ||
 		float64(unit.HealthData.Cur)/float64(unit.HealthData.Max) > float64(update.RetreatLevel) {
@@ -449,15 +449,15 @@ func (s *Server) monsterMainActiveCombatStable547210(unit *Object, update *Monst
 	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime, head)
 	switch head {
 	case ai.ACTION_MOVE_TO, ai.ACTION_FAR_MOVE_TO, ai.ACTION_MOVE_TO_HOME, ai.ACTION_ROAM, ai.ACTION_FLEE:
-		dx := float64(math.Float32frombits(update.Field125)) - float64(unit.PosVec.X)
-		dy := float64(math.Float32frombits(update.Field126)) - float64(unit.PosVec.Y)
+		dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
+		dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
 		if dx*dx+dy*dy > 225.0 {
-			update.Field124 = s.Frame()
-			update.Field125 = math.Float32bits(unit.PosVec.X)
-			update.Field126 = math.Float32bits(unit.PosVec.Y)
+			update.MoveProgressFrame = s.Frame()
+			update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+			update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 			return true
 		}
-		if s.Frame()-update.Field124 <= s.TickRate()/2 {
+		if s.Frame()-update.MoveProgressFrame <= s.TickRate()/2 {
 			return true
 		}
 		return s.monsterMainFrustrated547210(unit, update, runtime)
@@ -534,7 +534,7 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 		return false
 	}
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
-		s.Frame()-update.Field127 >= 3*s.TickRate() &&
+		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
@@ -557,15 +557,15 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 
 	switch head {
 	case ai.ACTION_MOVE_TO, ai.ACTION_FAR_MOVE_TO, ai.ACTION_MOVE_TO_HOME, ai.ACTION_ROAM, ai.ACTION_FLEE:
-		dx := float64(math.Float32frombits(update.Field125)) - float64(unit.PosVec.X)
-		dy := float64(math.Float32frombits(update.Field126)) - float64(unit.PosVec.Y)
+		dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
+		dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
 		if dx*dx+dy*dy > 225.0 {
-			update.Field124 = s.Frame()
-			update.Field125 = math.Float32bits(unit.PosVec.X)
-			update.Field126 = math.Float32bits(unit.PosVec.Y)
+			update.MoveProgressFrame = s.Frame()
+			update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+			update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 			return true
 		}
-		return s.Frame()-update.Field124 <= s.TickRate()/2
+		return s.Frame()-update.MoveProgressFrame <= s.TickRate()/2
 	default:
 		return true
 	}
@@ -600,7 +600,7 @@ func (s *Server) monsterMainPassiveCasterNoop547210(unit *Object, update *Monste
 		return false
 	}
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
-		s.Frame()-update.Field127 >= 3*s.TickRate() &&
+		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
@@ -683,7 +683,7 @@ func (s *Server) monsterMainScriptedFaceNoop547210(unit *Object, update *Monster
 		return false
 	}
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
-		s.Frame()-update.Field127 >= 3*s.TickRate() &&
+		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
@@ -712,7 +712,7 @@ func (s *Server) monsterMainAmbientIdleNoop547210(unit *Object, update *MonsterU
 	if health == nil {
 		return false
 	}
-	moveCooldown := s.Frame()-update.Field127 < 3*s.TickRate()
+	moveCooldown := s.Frame()-update.MoveAttemptFrame < 3*s.TickRate()
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 && !moveCooldown &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
@@ -750,7 +750,7 @@ func (s *Server) monsterMainLowAggressionRandomWalkNoop547210(unit *Object, upda
 	if health == nil || health.Max == 0 {
 		return false
 	}
-	if s.Frame()-update.Field127 >= 3*s.TickRate() &&
+	if s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
@@ -812,7 +812,7 @@ func (s *Server) monsterMainWaitNoop547210(unit *Object, update *MonsterUpdateDa
 	// attempt. This is the state used by newly loaded War01A NPCs whose current
 	// health has not yet been raised from zero to Max.
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
-		s.Frame()-update.Field127 >= 3*s.TickRate() &&
+		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
 		return false
 	}
@@ -857,15 +857,15 @@ func (s *Server) monsterMainRoamTracking547210(unit *Object, update *MonsterUpda
 			return false
 		}
 	}
-	dx := float64(math.Float32frombits(update.Field125)) - float64(unit.PosVec.X)
-	dy := float64(math.Float32frombits(update.Field126)) - float64(unit.PosVec.Y)
+	dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
+	dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
 	if dx*dx+dy*dy > 225.0 {
-		update.Field124 = s.Frame()
-		update.Field125 = math.Float32bits(unit.PosVec.X)
-		update.Field126 = math.Float32bits(unit.PosVec.Y)
+		update.MoveProgressFrame = s.Frame()
+		update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+		update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 		return true
 	}
-	return s.Frame()-update.Field124 <= s.TickRate()/2
+	return s.Frame()-update.MoveProgressFrame <= s.TickRate()/2
 }
 
 // monsterMainQuiescentNoop547210 covers an IDLE/GUARD monster for which all
@@ -887,7 +887,7 @@ func (s *Server) monsterMainQuiescentNoop547210(unit *Object, update *MonsterUpd
 		return false
 	}
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
-		s.Frame()-update.Field127 >= 3*s.TickRate() &&
+		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
 		return false
 	}
@@ -980,7 +980,7 @@ func (s *Server) monsterMainPassiveNoopCore547210(unit *Object, update *MonsterU
 		return false
 	}
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
-		s.Frame()-update.Field127 >= 3*s.TickRate() &&
+		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {

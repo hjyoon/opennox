@@ -97,7 +97,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			data.AIStack[i.Index].Action = 31
 			cache := i.Cache
 			state := func() zombieStackState534AB0 {
-				out := zombieStackState534AB0{Cache: cache, Type: unit.TypeInd, Class: uint32(unit.ObjClass), Flags: uint32(unit.ObjFlags), Done: data.Field120_3, Index: data.AIStackInd, ResetWords: [6]uint32{data.DetailedPathCount, data.DetailedPathIndex, data.WaypointCount, data.WaypointIndex, data.Field124, data.Field137}, ResetBytes: [3]byte{data.Field120_1, data.Field120_2, data.Field120_3}}
+				out := zombieStackState534AB0{Cache: cache, Type: unit.TypeInd, Class: uint32(unit.ObjClass), Flags: uint32(unit.ObjFlags), Done: data.Field120_3, Index: data.AIStackInd, ResetWords: [6]uint32{data.DetailedPathCount, data.DetailedPathIndex, data.WaypointCount, data.WaypointIndex, data.MoveProgressFrame, data.Field137}, ResetBytes: [3]byte{data.Field120_1, data.Field120_2, data.Field120_3}}
 				if srv.AI.StackChanged {
 					out.Changed = 1
 				}
@@ -151,7 +151,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			// Preserve every native object/update byte outside the original write set.
 			binary.LittleEndian.PutUint32(beforeObject[32+unsafe.Offsetof(unit.ObjFlags):], row.Flags)
 			beforeData[32+unsafe.Offsetof(data.AIStackInd)] = byte(row.Index)
-			for offset, value := range map[uintptr]uint32{unsafe.Offsetof(data.DetailedPathCount): row.ResetWords[0], unsafe.Offsetof(data.DetailedPathIndex): row.ResetWords[1], unsafe.Offsetof(data.WaypointCount): row.ResetWords[2], unsafe.Offsetof(data.WaypointIndex): row.ResetWords[3], unsafe.Offsetof(data.Field124): row.ResetWords[4], unsafe.Offsetof(data.Field137): row.ResetWords[5]} {
+			for offset, value := range map[uintptr]uint32{unsafe.Offsetof(data.DetailedPathCount): row.ResetWords[0], unsafe.Offsetof(data.DetailedPathIndex): row.ResetWords[1], unsafe.Offsetof(data.WaypointCount): row.ResetWords[2], unsafe.Offsetof(data.WaypointIndex): row.ResetWords[3], unsafe.Offsetof(data.MoveProgressFrame): row.ResetWords[4], unsafe.Offsetof(data.Field137): row.ResetWords[5]} {
 				binary.LittleEndian.PutUint32(beforeData[32+offset:], value)
 			}
 			for n, value := range row.ResetBytes {

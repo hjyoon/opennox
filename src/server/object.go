@@ -1808,26 +1808,26 @@ func (s *Server) AttachPending() {
 	}
 }
 
-func (s *Server) Sub5336D0(obj *Object) float64 {
+func (s *Server) NearestEnemyDistance_5336D0(origin *Object) float64 {
 	var (
-		found *Object
-		minR2 = float32(math.MaxFloat32)
+		nearest                *Object
+		nearestDistanceSquared = float32(math.MaxFloat32)
 	)
-	s.Map.EachObjInCircle(obj.Pos(), 1000.0, func(it *Object) bool {
-		if it.Class().HasAny(object.MaskUnits) && s.IsEnemyTo(obj, it) && !it.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
-			vec := obj.Pos().Sub(it.Pos())
-			r2 := vec.X*vec.X + vec.Y*vec.Y
-			if r2 < minR2 {
-				minR2 = r2
-				found = it
+	s.Map.EachObjInCircle(origin.Pos(), 1000.0, func(enemy *Object) bool {
+		if enemy.Class().HasAny(object.MaskUnits) && s.IsEnemyTo(origin, enemy) && !enemy.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
+			delta := origin.Pos().Sub(enemy.Pos())
+			distanceSquared := delta.X*delta.X + delta.Y*delta.Y
+			if distanceSquared < nearestDistanceSquared {
+				nearestDistanceSquared = distanceSquared
+				nearest = enemy
 			}
 		}
 		return true
 	})
-	if found == nil {
+	if nearest == nil {
 		return -1.0
 	}
-	return math.Sqrt(float64(minR2))
+	return math.Sqrt(float64(nearestDistanceSquared))
 }
 
 func (obj *Object) GetOwnerUnit() *Object {

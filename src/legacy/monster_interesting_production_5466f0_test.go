@@ -91,7 +91,7 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 	if accepted > 0 {
 		wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
 		wantUpdate.Field120_1, wantUpdate.Field120_2, wantUpdate.Field120_3 = 0, 0, 0
-		wantUpdate.Field124, wantUpdate.Field137 = 100, 100
+		wantUpdate.MoveProgressFrame, wantUpdate.Field137 = 100, 100
 	}
 	for _, action := range actions[:accepted] {
 		wantUpdate.AIStackInd++

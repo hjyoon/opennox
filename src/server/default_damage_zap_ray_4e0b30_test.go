@@ -409,7 +409,7 @@ func TestDefaultDamageWorld4E0B30ZapRayUsesLiveMetadata(t *testing.T) {
 			if calls != 1 || cached.Field547 != wantMarker || cached.StatusFlags.Has(object.MonStatusInjured) || live.Field547 != 31 || live.Field546 != 33 || !live.StatusFlags.Has(object.MonStatusInjured) || live.Field1 != math.Float32bits(0.25) || target.DamageFrame != 1470 {
 				t.Fatalf("live ray replayed/lost metadata: HP calls=%d cached=%d live=%d/%d frame=%d", calls, cached.Field547, live.Field547, live.Field546, target.DamageFrame)
 			}
-			if owner == "NPC" && source.UpdateDataMonster().Field130 != 1500 {
+			if owner == "NPC" && source.UpdateDataMonster().PendingHitFrame != 1500 {
 				t.Fatal("ray source first-hit frame is not live")
 			}
 		})

@@ -2744,10 +2744,10 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		update.RetreatLevel = 0
 		update.FleeRange = 0
 		update.SightRange = 300
-		update.Field124 = noxServer.Frame()
-		update.Field125 = math.Float32bits(pos.X)
-		update.Field126 = math.Float32bits(pos.Y)
-		update.Field127 = noxServer.Frame()
+		update.MoveProgressFrame = noxServer.Frame()
+		update.MoveProgressXBits = math.Float32bits(pos.X)
+		update.MoveProgressYBits = math.Float32bits(pos.Y)
+		update.MoveAttemptFrame = noxServer.Frame()
 		update.Field137 = uint32(byte(monster.NetCode))
 		update.StatusFlags = object.MonStatusAlert | object.MonStatusRunning | object.MonStatusInjured
 		update.CurrentEnemy = player
@@ -2828,9 +2828,9 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 				noxServer.S().CanInteract(monster, food, 0)))
 			return
 		}
-		update.Field124 = noxServer.Frame()
-		update.Field125 = math.Float32bits(pos.X)
-		update.Field126 = math.Float32bits(pos.Y)
+		update.MoveProgressFrame = noxServer.Frame()
+		update.MoveProgressXBits = math.Float32bits(pos.X)
+		update.MoveProgressYBits = math.Float32bits(pos.Y)
 		e2e.foodItem = food
 		e2e.foodItemTypeID = foodTypeID
 		e2e.foodItemIsMushroom = food.SubClass().AsFood().Has(object.FoodMushroom)
@@ -2879,7 +2879,7 @@ func (sc *e2eScenario) AssertMonsterFoodConsumed(name string) {
 				e2e.foodPoisonBefore, poisonAfter, e2e.foodFrameBefore, noxServer.Frame(), listed, monster.PosVec.X, monster.PosVec.Y,
 				food.PosVec.X, food.PosVec.Y, nearest, canInteract, update.AIStackInd,
 				update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy,
-				update.Field124, math.Float32frombits(update.Field125), math.Float32frombits(update.Field126)))
+				update.MoveProgressFrame, math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits)))
 			return
 		}
 		// DelayedDelete marks the food destroyed immediately, but final object
@@ -7037,9 +7037,9 @@ func (sc *e2eScenario) PrepareUrchinFlee(name string) {
 		monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		update.CurrentEnemy, update.PreferredEnemy = player, player
 		if cooldown := 3 * noxServer.TickRate(); noxServer.Frame() >= cooldown {
-			update.Field127 = noxServer.Frame() - cooldown
+			update.MoveAttemptFrame = noxServer.Frame() - cooldown
 		} else {
-			update.Field127 = 0
+			update.MoveAttemptFrame = 0
 		}
 		direction := server.DirFromVec(player.PosVec.Sub(monster.PosVec))
 		monster.Direction1, monster.Direction2 = direction, direction
@@ -7526,13 +7526,13 @@ func (sc *e2eScenario) ArmZombieRaise(name string) {
 			!monster.Flags().Has(object.FlagShort) || monster.Flags().Has(object.FlagAllowOverlap) ||
 			update.StatusFlags.HasAny(object.MonStatusOnFire|object.MonStatusStayDead) {
 			e2eError(fmt.Errorf("zombie dead state = player:%p health:%d flags:%#x duration:%d status:%#x",
-				player, monster.HealthData.Cur, uint32(monster.Flags()), update.Field123, uint32(update.StatusFlags)))
+				player, monster.HealthData.Cur, uint32(monster.Flags()), update.ZombieReviveDelay, uint32(update.StatusFlags)))
 			return
 		}
-		originalDuration := update.Field123
+		originalDuration := update.ZombieReviveDelay
 		frame := noxServer.Frame()
 		update.CurrentEnemy = player
-		update.Field123 = 0
+		update.ZombieReviveDelay = 0
 		update.Field137 = frame - 1
 		e2eLog.Printf("ZOMBIE RAISE ARMED: object=%p frame=%d original_duration=%d dead_frame=%d enemy=%p flags=%#x",
 			monster, frame, originalDuration, update.Field137, update.CurrentEnemy, uint32(monster.Flags()))
@@ -7640,7 +7640,7 @@ func (sc *e2eScenario) AssertMonsterWorldDamage(name string) {
 				uint32(update.StatusFlags), update.Field546, update.Field547))
 			return
 		}
-		// The attacker's Field130 combat timestamp is likewise cleared by the
+		// The attacker's pending hit frame is likewise cleared by the
 		// AI after one second. Its exact immediate value and mutation order are
 		// covered by TestDefaultDamageWorld4E0B30SpiderBitesAirshipCaptain.
 		e2eLog.Printf("MONSTER WORLD DAMAGE: attacker=Spider(%p) target=AirshipCaptain(%p) health=%d->%d damage=%d hits=%d type=%d frame=%d status=%#x",

@@ -20,7 +20,7 @@ func TestMonsterMoveAttemptRecent534810(t *testing.T) {
 		t.Fatal("90-frame move attempt remained recent")
 	}
 
-	update.Field127 = math.MaxUint32 - 2
+	update.MoveAttemptFrame = math.MaxUint32 - 2
 	s.SetFrame(5)
 	if !s.MonsterMoveAttemptRecent534810(unit) {
 		t.Fatal("wrapped seven-frame move attempt was not recent")

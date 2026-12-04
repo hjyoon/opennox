@@ -314,7 +314,7 @@ func TestPlayerDamageNative4E17B0PierceAdmissionBeforeMutation(t *testing.T) {
 				if h, result := PlayerDamageNative4E17B0(target, source, arrow, 8, object.DamageImpale, r); h || result || reason == "" {
 					t.Fatalf("admission = %t/%t reason=%q", h, result, reason)
 				}
-				if *target != before || *update != beforeUpdate || target.HealthData.Cur != 20 || len(*damages) != 0 || source.Class().Has(object.ClassMonster) && source.UpdateData != nil && source.UpdateDataMonster().Field130 != 0 {
+				if *target != before || *update != beforeUpdate || target.HealthData.Cur != 20 || len(*damages) != 0 || source.Class().Has(object.ClassMonster) && source.UpdateData != nil && source.UpdateDataMonster().PendingHitFrame != 0 {
 					t.Fatal("unsupported PIERCE mutated player/source")
 				}
 			})

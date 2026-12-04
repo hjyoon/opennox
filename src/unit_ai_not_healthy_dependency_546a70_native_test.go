@@ -34,7 +34,7 @@ func aiNotHealthyDependencyCheck546A70(t *testing.T, s *Server, unit *server.Obj
 		want.AIStackInd = 0
 		want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 		want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
-		want.Field124, want.Field137 = 702, 702
+		want.MoveProgressFrame, want.Field137 = 702, 702
 	}
 	// NaN != itself in a Go struct comparison. Check its raw DWORD first,
 	// then normalize only the local comparison copies, not native memory.

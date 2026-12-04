@@ -89,7 +89,7 @@ func animationOriginalFaultDiagnostics50A850(t *testing.T, actualC bool) {
 			if !reflect.DeepEqual(f.children, []animationUpdateNativeChild50A850{{Call: 0, Pointer: 0x80}}) || !reflect.DeepEqual(f.predicates, row.Output.Predicates) || !reflect.DeepEqual(f.lookups, row.Output.Lookups) || !reflect.DeepEqual(f.mutations, row.Output.Mutations) || !reflect.DeepEqual(f.helpers, row.Output.Helpers) || f.caches() != row.Output.Caches {
 				t.Fatal("native fault did not follow original actual child/predicate/lookup path")
 			}
-			animationPatchValue50A850(t, f.before, f.regions, &f.updates[0].Value.Field119, (*[16]server.MonsterAnim)(nil))
+			animationPatchValue50A850(t, f.before, f.regions, &f.updates[0].Value.AnimationTable, (*[16]server.MonsterAnim)(nil))
 			for i := range f.cache.Value {
 				animationPatchValue50A850(t, f.before, f.regions, &f.cache.Value[i], row.Output.Caches[i+1])
 			}

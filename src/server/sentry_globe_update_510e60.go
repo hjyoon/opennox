@@ -37,7 +37,7 @@ func (st *sentryGlobeState510E60) listRuntime510E60() SentryGlobeListRuntime510E
 }
 
 // update restores GAME.EXE 00510E60 and its scan callback 00511020 without
-// storing native pointers in the PE32 sentry list. InvNextItem and Field125
+// storing native pointers in the PE32 sentry list. InvNextItem and InvPrevItem
 // retain the original next/previous roles, but are native-width Go pointers.
 func (st *sentryGlobeState510E60) update(source *Object, deps sentryGlobeUpdateDeps510E60) {
 	if source == nil {

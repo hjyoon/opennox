@@ -68,7 +68,7 @@ func e2eCombatTraceSnapshot(unit *server.Object) (e2eCombatTraceUnit, bool) {
 		update := unit.UpdateDataMonster()
 		state.Animation = update.Field120_1
 		state.AnimationFlags = [3]uint8{update.Field120_0, update.Field120_2, update.Field120_3}
-		state.AttackDeadline, state.Status, state.Stamina = update.Field128, uint32(update.StatusFlags), update.Stamina
+		state.AttackDeadline, state.Status, state.Stamina = update.NextAttackFrame, uint32(update.StatusFlags), update.Stamina
 		state.Current, state.Preferred = uintptr(unsafe.Pointer(update.CurrentEnemy)), uintptr(unsafe.Pointer(update.PreferredEnemy))
 		state.Equipment, state.StackIndex, state.Seen = update.WeaponEquipFlags, update.AIStackInd, update.SeenEnemyCount
 		if state.StackIndex >= 0 && int(state.StackIndex) < len(update.AIStack) {

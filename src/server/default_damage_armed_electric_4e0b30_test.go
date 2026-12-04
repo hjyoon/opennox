@@ -214,7 +214,7 @@ func armedElectricTranscript4E0B30(t *testing.T) []byte {
 		}
 		latch := uint32(0)
 		if si == 1 {
-			latch = source.UpdateDataMonster().Field130
+			latch = source.UpdateDataMonster().PendingHitFrame
 		}
 		row := []int64{int64(si), int64(ti), int64(wi), int64(typ), int64(di), int64(pi), int64(mode), ret,
 			int64(ud.Field547), int64(ud.Field546), int64(ud.StatusFlags), int64(target.Buffs), attribution,

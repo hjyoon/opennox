@@ -138,7 +138,7 @@ func TestMonsterMainNative547210LoadedLowAggressionNPC(t *testing.T) {
 	update.AIStack[0].Args[0] = 1
 	update.AIStack[0].Field5 = 1
 	update.Field137 = 1
-	update.Field127 = 1
+	update.MoveAttemptFrame = 1
 	update.WeaponEquipFlags = 0x800
 	update.ArmorEquipFlags = 0x22a8a
 	update.CurrentEnemy = &Object{}
@@ -286,7 +286,7 @@ func TestMonsterMainNative547210QuiescentRetreatCooldown(t *testing.T) {
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{}
-	update.Field127 = 0
+	update.MoveAttemptFrame = 0
 	before := *update
 
 	if !s.monsterMainPassiveNoop547210(unit, update) {
@@ -328,7 +328,7 @@ func TestMonsterMainNative547210RetreatTransition(t *testing.T) {
 	update.Aggression = 0
 	update.RetreatLevel = 0.07
 	update.StatusFlags = 0
-	update.Field127 = 0
+	update.MoveAttemptFrame = 0
 	sounds := [14]uint32{}
 	sounds[13] = 773
 	update.SoundSet122 = unsafe.Pointer(&sounds[0])
@@ -384,7 +384,7 @@ func newMonsterMainFleeTest547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	update.Aggression = 0.5
 	update.FleeRange = 65
-	update.Field127 = 0
+	update.MoveAttemptFrame = 0
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{}
 	enemy := &Object{PosVec: types.Ptf(120, 100)}
@@ -455,7 +455,7 @@ func TestMonsterMainNative547210FleeTransitionGates(t *testing.T) {
 		setup func(*Server, *Object, *MonsterUpdateData, *Object)
 	}{
 		{name: "move attempt cooldown", setup: func(s *Server, _ *Object, update *MonsterUpdateData, _ *Object) {
-			update.Field127 = s.Frame() - 1
+			update.MoveAttemptFrame = s.Frame() - 1
 		}},
 		{name: "enemy at flee boundary", setup: func(_ *Server, unit *Object, update *MonsterUpdateData, enemy *Object) {
 			enemy.PosVec = unit.PosVec.Add(types.Ptf(update.FleeRange, 0))
@@ -516,7 +516,7 @@ func TestMonsterMainNative547210MaidenScriptedMoveRetreat(t *testing.T) {
 	update.Aggression = 0
 	update.RetreatLevel = 0.5
 	update.StatusFlags = object.MonStatusCanSeeFriends | object.MonStatusRunning | object.MonStatusAlwaysRun
-	update.Field127 = 0
+	update.MoveAttemptFrame = 0
 	update.MonsterDef = &MonsterDef{}
 	before := update.AIStack
 
@@ -588,7 +588,7 @@ func TestMonsterMainNative547210ConjurerModerateRetreat(t *testing.T) {
 	update.Aggression = 0.5
 	update.RetreatLevel = 0.5
 	update.StatusFlags = 0
-	update.Field127 = 0
+	update.MoveAttemptFrame = 0
 	update.Field137 = 1
 	update.MonsterDef = &MonsterDef{}
 	sounds := [14]uint32{}
@@ -650,7 +650,7 @@ func TestMonsterMainNative547210ModerateMeleeCombat(t *testing.T) {
 	update.RetreatLevel = 0
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{MeleeAttackRange112: 15}
-	update.Field127 = 662
+	update.MoveAttemptFrame = 662
 	update.Field137 = 662
 	player := &Object{PosVec: types.Ptf(4404.5, 2104.5)}
 	update.CurrentEnemy = player
@@ -688,9 +688,9 @@ func TestMonsterMainNative547210ModerateMeleeCombat(t *testing.T) {
 	update.StatusFlags = object.MonStatusAlert | object.MonStatusRunning
 	update.AIStackInd = 7
 	update.AIStack[7] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO)}
-	update.Field124 = s.Frame()
-	update.Field125 = math.Float32bits(unit.PosVec.X)
-	update.Field126 = math.Float32bits(unit.PosVec.Y)
+	update.MoveProgressFrame = s.Frame()
+	update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+	update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 	before = *update
 	if !s.MonsterMainNative547210(unit) {
 		t.Fatal("active moderate melee pursuit was not handled")
@@ -813,8 +813,8 @@ func TestMonsterMainNative547210WizardModerateScriptedFace(t *testing.T) {
 	update.RetreatLevel = 0.07
 	update.StatusFlags = object.MonStatusCanDodge | object.MonStatusCanCastSpells |
 		object.MonStatusHoldYourGround | object.MonStatusCanSeeFriends
-	update.Field124 = 13
-	update.Field127 = 0
+	update.MoveProgressFrame = 13
+	update.MoveAttemptFrame = 0
 	update.Field137 = 13
 	update.InversionReadyFrame = 15
 	update.MonsterDef = &MonsterDef{StatusFlags92: object.MonStatusCanDodge | object.MonStatusCanCastSpells}
@@ -860,9 +860,9 @@ func TestMonsterMainNative547210GuardMoveNearbyEnemyStimulus(t *testing.T) {
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Field5: 1}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_NOT_UNDER_ATTACK), Field5: 1}
 	update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Field5: 1}
-	update.Field124 = 671
-	update.Field125 = math.Float32bits(4504.5)
-	update.Field126 = math.Float32bits(2104.5)
+	update.MoveProgressFrame = 671
+	update.MoveProgressXBits = math.Float32bits(4504.5)
+	update.MoveProgressYBits = math.Float32bits(2104.5)
 	update.Field137 = 670
 	update.Aggression = 0.5
 	update.MonsterDef = &MonsterDef{}
@@ -888,18 +888,18 @@ func TestMonsterMainNative547210GuardMoveNearbyEnemyStimulus(t *testing.T) {
 		t.Fatalf("nearby-enemy stimulus = status:%#x source:%p type:%d frame:%d",
 			uint32(update.StatusFlags), unit.DamageSource, unit.DamageType, unit.DamageFrame)
 	}
-	if update.Field124 != 671 || math.Float32frombits(update.Field125) != 4504.5 ||
-		math.Float32frombits(update.Field126) != 2104.5 {
-		t.Fatalf("movement tracking changed = %d/{%g %g}", update.Field124,
-			math.Float32frombits(update.Field125), math.Float32frombits(update.Field126))
+	if update.MoveProgressFrame != 671 || math.Float32frombits(update.MoveProgressXBits) != 4504.5 ||
+		math.Float32frombits(update.MoveProgressYBits) != 2104.5 {
+		t.Fatalf("movement tracking changed = %d/{%g %g}", update.MoveProgressFrame,
+			math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits))
 	}
 
 	s.SetFrame(688)
 	update.StatusFlags = 0
 	update.CurrentEnemy = found
-	update.Field124 = 687
-	update.Field125 = math.Float32bits(unit.PosVec.X)
-	update.Field126 = math.Float32bits(unit.PosVec.Y)
+	update.MoveProgressFrame = 687
+	update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+	update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 	unit.DamageSource = nil
 	unit.DamageType = 0
 	unit.DamageFrame = 0
@@ -937,7 +937,7 @@ func TestMonsterMainNative547210RetreatAllowsMovementStatus(t *testing.T) {
 	unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 75}
 	update := unit.UpdateDataMonster()
 	update.MonsterDef = &MonsterDef{}
-	update.Field127 = 0
+	update.MoveAttemptFrame = 0
 	if !s.MonsterMainNative547210(unit) {
 		t.Fatal("eligible retreat with movement status was not handled")
 	}
@@ -976,7 +976,7 @@ func TestMonsterMainNative547210PassiveCaster(t *testing.T) {
 	update.RetreatLevel = 0.25
 	update.ArmorEquipFlags = 0x84848
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(130, 130)}
-	update.Field127 = 15
+	update.MoveAttemptFrame = 15
 	// The active inversion predicate short-circuits on its exact cooldown,
 	// allowing this test to remain independent of an on-disk balance table.
 	update.InversionReadyFrame = 16
@@ -1004,7 +1004,7 @@ func TestMonsterMainNative547210FullHealthWaitCadence(t *testing.T) {
 	update.RetreatLevel = 0.5
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{}
-	update.Field127 = 16
+	update.MoveAttemptFrame = 16
 	before := *update
 
 	if !s.MonsterMainNative547210(unit) {
@@ -1036,7 +1036,7 @@ func TestMonsterMainNative547210AmbientIdle(t *testing.T) {
 	update.FleeRange = 50
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{}
-	update.Field127 = 43
+	update.MoveAttemptFrame = 43
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(310, 100)}
 	before := *update
 
@@ -1049,7 +1049,7 @@ func TestMonsterMainNative547210AmbientIdle(t *testing.T) {
 
 	s.SetFrame(100)
 	unit.NetCode = 12
-	update.Field127 = 0
+	update.MoveAttemptFrame = 0
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(120, 100)}
 	if s.monsterMainAmbientIdleNoop547210(unit, update) {
 		t.Fatal("nearby enemy flee branch was handled after cooldown")
@@ -1081,7 +1081,7 @@ func TestMonsterMainNative547210LowAggressionRandomWalk(t *testing.T) {
 	update.RetreatLevel = 0.5
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{}
-	update.Field127 = 662
+	update.MoveAttemptFrame = 662
 	update.Field137 = 662
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(4404.5, 2104.5)}
 	before := *update
@@ -1233,8 +1233,8 @@ func TestMonsterMainNative547210LoadedScriptedFaceLocation(t *testing.T) {
 	update.RetreatLevel = 0.5
 	update.StatusFlags = object.MonStatusCanSeeFriends
 	update.MonsterDef = &MonsterDef{}
-	update.Field124 = 1479
-	update.Field127 = 1
+	update.MoveProgressFrame = 1479
+	update.MoveAttemptFrame = 1
 	beforeUnit := *unit
 	beforeUpdate := *update
 
@@ -1282,14 +1282,14 @@ func TestMonsterMainNative547210RoamTracking(t *testing.T) {
 		if !s.MonsterMainNative547210(unit) {
 			t.Fatal("ambient roam movement was not handled")
 		}
-		if update.Field124 != 1 || math.Float32frombits(update.Field125) != 100 || math.Float32frombits(update.Field126) != 200 {
-			t.Fatalf("tracking = %d/%g/%g, want 1/100/200", update.Field124, math.Float32frombits(update.Field125), math.Float32frombits(update.Field126))
+		if update.MoveProgressFrame != 1 || math.Float32frombits(update.MoveProgressXBits) != 100 || math.Float32frombits(update.MoveProgressYBits) != 200 {
+			t.Fatalf("tracking = %d/%g/%g, want 1/100/200", update.MoveProgressFrame, math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits))
 		}
 	})
 	t.Run("stationary before frustration deadline", func(t *testing.T) {
 		s, unit, update := newFish()
-		update.Field125 = math.Float32bits(unit.PosVec.X)
-		update.Field126 = math.Float32bits(unit.PosVec.Y)
+		update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+		update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 		if !s.MonsterMainNative547210(unit) {
 			t.Fatal("pre-deadline ambient roam was not handled")
 		}
@@ -1306,15 +1306,15 @@ func TestMonsterMainNative547210RoamTracking(t *testing.T) {
 		s, unit, update := newFish()
 		update.FleeRange = 50
 		update.CurrentEnemy = &Object{PosVec: types.Ptf(120, 200)}
-		if !s.MonsterMainNative547210(unit) || update.Field124 != 1 || update.Field125 != math.Float32bits(100) ||
-			update.Field126 != math.Float32bits(200) || update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_ROAM {
+		if !s.MonsterMainNative547210(unit) || update.MoveProgressFrame != 1 || update.MoveProgressXBits != math.Float32bits(100) ||
+			update.MoveProgressYBits != math.Float32bits(200) || update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_ROAM {
 			t.Fatal("original move-attempt cooldown must suppress FLEE, not movement tracking")
 		}
 	})
 	t.Run("rejects frustration branch", func(t *testing.T) {
 		s, unit, update := newFish()
-		update.Field125 = math.Float32bits(unit.PosVec.X)
-		update.Field126 = math.Float32bits(unit.PosVec.Y)
+		update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+		update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 		s.SetFrame(16)
 		if s.MonsterMainNative547210(unit) {
 			t.Fatal("randomized frustration branch was handled")
@@ -1347,13 +1347,13 @@ func TestMonsterMainNative547210PassiveRetreatRoamTracking(t *testing.T) {
 	if !s.MonsterMainNative547210(unit) {
 		t.Fatal("passive retreat ROAM was not handled")
 	}
-	if update.Field124 != 91 || math.Float32frombits(update.Field125) != 400 || math.Float32frombits(update.Field126) != 500 {
-		t.Fatalf("tracking = %d/%g/%g", update.Field124, math.Float32frombits(update.Field125), math.Float32frombits(update.Field126))
+	if update.MoveProgressFrame != 91 || math.Float32frombits(update.MoveProgressXBits) != 400 || math.Float32frombits(update.MoveProgressYBits) != 500 {
+		t.Fatalf("tracking = %d/%g/%g", update.MoveProgressFrame, math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits))
 	}
 	update.AIStack[5].Action = uint32(ai.ACTION_MOVE_TO)
 	unit.PosVec = types.Ptf(440, 500)
 	s.SetFrame(92)
-	if !s.MonsterMainNative547210(unit) || update.Field124 != 92 || math.Float32frombits(update.Field125) != 440 {
+	if !s.MonsterMainNative547210(unit) || update.MoveProgressFrame != 92 || math.Float32frombits(update.MoveProgressXBits) != 440 {
 		t.Fatal("MOVE_TO above passive RETREAT was not tracked")
 	}
 	s.SetFrame(106)
@@ -1396,9 +1396,9 @@ func TestMonsterMainNative547210MaidenFrustrationWait(t *testing.T) {
 	update.RetreatLevel = 0.5
 	update.StatusFlags = object.MonStatusCanSeeFriends | object.MonStatusRunning | object.MonStatusAlwaysRun
 	update.MonsterDef = &MonsterDef{}
-	update.Field124 = 800
-	update.Field125 = math.Float32bits(unit.PosVec.X)
-	update.Field126 = math.Float32bits(unit.PosVec.Y)
+	update.MoveProgressFrame = 800
+	update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
+	update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
 
 	var randomCalls [][2]int
 	runtime := MonsterMainRuntime547210{
@@ -1421,11 +1421,11 @@ func TestMonsterMainNative547210MaidenFrustrationWait(t *testing.T) {
 	if !update.StatusFlags.Has(object.MonStatusFrustrated) {
 		t.Fatal("frustrated status was not set")
 	}
-	if update.Field127 != 842 || update.Field124 != 842 ||
-		math.Float32frombits(update.Field125) != unit.PosVec.X ||
-		math.Float32frombits(update.Field126) != unit.PosVec.Y {
+	if update.MoveAttemptFrame != 842 || update.MoveProgressFrame != 842 ||
+		math.Float32frombits(update.MoveProgressXBits) != unit.PosVec.X ||
+		math.Float32frombits(update.MoveProgressYBits) != unit.PosVec.Y {
 		t.Fatalf("frustration tracking = field127 %d field124 %d pos (%g,%g)",
-			update.Field127, update.Field124, math.Float32frombits(update.Field125), math.Float32frombits(update.Field126))
+			update.MoveAttemptFrame, update.MoveProgressFrame, math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits))
 	}
 	if update.AIStackInd != 7 || update.AIStack[7].Type() != ai.ACTION_WAIT ||
 		update.AIStack[7].ArgU32(0) != 889 {

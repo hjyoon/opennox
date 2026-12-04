@@ -60,7 +60,7 @@ func scriptNSGroupDeleteNew(t *testing.T, class object.Class, frame uint32) *scr
 		update, free := alloc.NewHigh(server.MonsterUpdateData{})
 		t.Cleanup(free)
 		unit.UpdateData = unsafe.Pointer(update)
-		update.AIStackInd, update.Field333, update.Field124 = -1, 0xdeadbeef, 0xabcdef01
+		update.AIStackInd, update.Field333, update.MoveProgressFrame = -1, 0xdeadbeef, 0xabcdef01
 		snapshot(fmt.Sprintf("update-%d", i), unsafe.Pointer(update), unsafe.Sizeof(*update))
 		if i != 0 {
 			f.units[i-1].ObjNext = unit

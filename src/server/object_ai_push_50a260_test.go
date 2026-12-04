@@ -36,7 +36,7 @@ func TestMonsterPushAction50A260PreservesReusedSlotArguments(t *testing.T) {
 			before := update.AIStack
 			update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 91, 92, 93, 94
 			update.Field120_1, update.Field120_2, update.Field120_3 = 1, 2, 3
-			update.Field124, update.Field137 = 95, 96
+			update.MoveProgressFrame, update.Field137 = 95, 96
 			want := before
 			want[index+1].Action = uint32(ai.DEPENDENCY_NOT_CORNERED)
 			want[index+1].Field5 = 0
@@ -47,7 +47,7 @@ func TestMonsterPushAction50A260PreservesReusedSlotArguments(t *testing.T) {
 			}
 			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
 				update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 ||
-				update.Field124 != s.Frame() || update.Field137 != s.Frame() || !s.AI.StackChanged {
+				update.MoveProgressFrame != s.Frame() || update.Field137 != s.Frame() || !s.AI.StackChanged {
 				t.Fatal("original action reset/stack-changed contract was lost")
 			}
 			runtime.KeepAlive(target)

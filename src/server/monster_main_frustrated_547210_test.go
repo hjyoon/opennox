@@ -62,8 +62,8 @@ func TestMonsterMainFrustrated547210PostPushClock(t *testing.T) {
 			}
 			if !s.monsterMainFrustrated547210(unit, update, runtime) ||
 				!reflect.DeepEqual(events, []string{"admit", "cancel", "duration"}) ||
-				update.AIStackHead().ArgU32(0) != frame+uint32(duration) || update.Field124 != frame ||
-				update.Field125 != 0x80000000 || update.Field126 != math.Float32bits(-123) ||
+				update.AIStackHead().ArgU32(0) != frame+uint32(duration) || update.MoveProgressFrame != frame ||
+				update.MoveProgressXBits != 0x80000000 || update.MoveProgressYBits != math.Float32bits(-123) ||
 				!update.StatusFlags.Has(object.MonStatusFrustrated) {
 				t.Fatalf("post-push clock/bookkeeping lost: events=%v update=%+v", events, update)
 			}
@@ -97,7 +97,7 @@ func TestMonsterMainFrustrated547210RejectedPushSkipsDurationRNG(t *testing.T) {
 				return 33
 			}
 			if !s.monsterMainFrustrated547210(unit, update, runtime) || calls != 1 || update.AIStack != stack ||
-				update.Field124 != s.Frame() || update.Field125 != math.Float32bits(unit.PosVec.X) {
+				update.MoveProgressFrame != s.Frame() || update.MoveProgressXBits != math.Float32bits(unit.PosVec.X) {
 				t.Fatal("original failed-push return/bookkeeping changed")
 			}
 		})
@@ -110,7 +110,7 @@ func TestMonsterMainFrustrated547210LiveRetreatAndFightQueries(t *testing.T) {
 			t.Run(fmt.Sprintf("cached-%s/live-%s", cachedAction, liveAction), func(t *testing.T) {
 				s, unit, cached, runtime := monsterMainDodgeServiceFixture547C50(t)
 				cached.AIStack[0].Action = uint32(cachedAction)
-				live := &MonsterUpdateData{AIStackInd: 1, Field127: 99}
+				live := &MonsterUpdateData{AIStackInd: 1, MoveAttemptFrame: 99}
 				live.AIStack[0].Action = uint32(liveAction)
 				live.AIStack[1].Action = uint32(ai.ACTION_MOVE_TO)
 				unit.UpdateData = unsafe.Pointer(live)
@@ -150,7 +150,7 @@ func TestMonsterMainFrustrated547210LiveRetreatAndFightQueries(t *testing.T) {
 				if liveAction == ai.ACTION_RETREAT || liveAction == ai.ACTION_RETREAT_TO_MASTER || liveAction == ai.ACTION_FLEE {
 					wantRetreatFrame = s.Frame()
 				}
-				if cached.Field127 != wantRetreatFrame || live.Field127 != 99 ||
+				if cached.MoveAttemptFrame != wantRetreatFrame || live.MoveAttemptFrame != 99 ||
 					!cached.StatusFlags.Has(object.MonStatusFrustrated) || live.StatusFlags.Has(object.MonStatusFrustrated) ||
 					cached.AIStackInd != 0 || cached.AIStack[0].Type() != cachedAction {
 					t.Fatal("queries must use live stack, bookkeeping must use entry-cached record")

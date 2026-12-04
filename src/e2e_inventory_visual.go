@@ -50,7 +50,7 @@ func (sc *e2eScenario) CheckInventoryClipping(mode int, name string) {
 				}
 			}
 		}
-		if outside != 0 || bands[0] == 0 || bands[1] == 0 || bands[2] == 0 || data.Clip() != before.Clip() || data.ClipRect() != before.ClipRect() || data.ClipRect2() != before.ClipRect2() {
+		if outside != 0 || bands[0] == 0 || bands[1] == 0 || bands[2] == 0 || data.Clip() != before.Clip() || data.ImageClipBounds() != before.ImageClipBounds() || data.PrimitiveClipBounds() != before.PrimitiveClipBounds() {
 			e2eError(fmt.Errorf("inventory tray pixel/restore contract failed: rect=%v rowPixels=%v outside=%d", clip, bands, outside))
 			return
 		}
@@ -305,7 +305,7 @@ func (sc *e2eScenario) CheckItemDescriptionClipping(mode int, name string) {
 				}
 			}
 		}
-		if outside != 0 || inside == 0 || data.Clip() != before.Clip() || data.ClipRect() != before.ClipRect() || data.ClipRect2() != before.ClipRect2() {
+		if outside != 0 || inside == 0 || data.Clip() != before.Clip() || data.ImageClipBounds() != before.ImageClipBounds() || data.PrimitiveClipBounds() != before.PrimitiveClipBounds() {
 			e2eError(fmt.Errorf("description pixel/restore contract failed: rect=%v inside=%d outside=%d", clip, inside, outside))
 			return
 		}

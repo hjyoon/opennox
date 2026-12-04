@@ -7,7 +7,7 @@ import (
 func newRenderData(w, h int) *RenderData {
 	p := new(RenderData)
 	p.Reset()
-	p.SetClipRect(image.Rect(0, 0, w, h))
+	p.SetImageClipBounds(image.Rect(0, 0, w, h))
 	p.colorMult = RGB{0xff, 0xff, 0xff}
 	return p
 }

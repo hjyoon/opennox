@@ -303,8 +303,8 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 				clear(pix.Pix)
 				*draw = noxrender.RenderData{}
 				draw.SetClip(true)
-				draw.SetClipRect(pix.Rect)
-				draw.SetClipRect2(pix.Rect)
+				draw.SetImageClipBounds(pix.Rect)
+				draw.SetPrimitiveClipBounds(pix.Rect)
 				s.SetFrame(tick.Frame)
 				if got := dr.CallDraw(vp); got != tick.Returned {
 					t.Fatalf("actual registered generator callback result=%d original=%d", got, tick.Returned)

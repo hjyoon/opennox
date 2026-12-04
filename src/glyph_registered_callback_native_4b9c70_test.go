@@ -133,7 +133,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	t.Cleanup(freeData)
 	r.SetData(d)
 	oldRenderDataC := *legacy.VideoModeRenderDataC
-	legacy.Set_nox_draw_curDrawData_3799572(d)
+	legacy.SetCurrentRenderData_973FA8(d)
 	t.Cleanup(func() { *legacy.VideoModeRenderDataC = oldRenderDataC })
 	pix := noximage.NewImage16(image.Rect(0, 0, 144, 144))
 	r.SetPixBuffer(pix)
@@ -255,8 +255,8 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		// Prime the real C previous-drawable/negative-height clip cache
 		// identically for each route with an actual off-screen image draw.
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		if legacy.Nox_thing_animate_draw(vp, primer) != 1 {
 			t.Fatal("actual image cache primer failed")
 		}
@@ -267,8 +267,8 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		d.SetAlpha(33)
 		d.SetAlphaEnabled(true)
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		for i := range pix.Pix {
 			pix.Pix[i] = 0x2104
 		}

@@ -161,8 +161,8 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 		d.SetAlpha(64)
 		d.SetAlphaEnabled(false)
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		pos := image.Pt(164, 280)
 		switch style {
 		case "left-edge":

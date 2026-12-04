@@ -21,11 +21,11 @@ import (
 // same software renderer to the owning GUI and client on both architectures.
 // Unused root-renderer extensions still fail if unexpectedly called.
 type widgetCallbackUnusedRender interface {
-	SetRectFullScreen()
+	SetFullRenderClip_437290()
 	SetColorMultAndIntensityRGB(cr, cg, cb byte) byte
 	DrawCircleSegment(cx, cy, rad, ang int, cl color.Color)
 	DrawImageAt(img *noxrender.Image, pos image.Point)
-	Sub_49F7C0_def_go()
+	ClipToCroppedSpriteBottom_49F7C0()
 }
 
 type widgetCallbackRender struct {

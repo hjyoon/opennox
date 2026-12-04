@@ -170,8 +170,8 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		d.SetAlpha(64)
 		d.SetAlphaEnabled(false)
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		pos := image.Pt(164, 280)
 		z2 := int16(3)
 		switch style {

@@ -436,8 +436,8 @@ func verifyHeadlessVideoFrame(t *testing.T, c *Client, sc *headless.Seat, label 
 		t.Fatalf("%s: actual C backbuffer pitch = %d, want %d", label, pitch, 2*want.X)
 	}
 	d := c.r.Data()
-	if d.Rect3() != pix.Rect || d.ClipRect() != pix.Rect || d.ClipRect2() != image.Rect(0, 0, want.X-1, want.Y-1) {
-		t.Fatalf("%s: stale full-screen clipping: %v / %v / %v", label, d.Rect3(), d.ClipRect(), d.ClipRect2())
+	if d.RenderBounds() != pix.Rect || d.ImageClipBounds() != pix.Rect || d.PrimitiveClipBounds() != image.Rect(0, 0, want.X-1, want.Y-1) {
+		t.Fatalf("%s: stale full-screen clipping: %v / %v / %v", label, d.RenderBounds(), d.ImageClipBounds(), d.PrimitiveClipBounds())
 	}
 	c.r.ClearScreen(color.Black)
 	c.r.DrawRectFilledOpaque(0, 0, want.X/2, want.Y/2, color.RGBA{R: 255, A: 255})

@@ -26,7 +26,7 @@ func TestEntryFieldDrawShowsIMEComposition(t *testing.T) {
 			f.win.DrawData().SetTextColor(color.White)
 			f.win.DrawData().SetFont(r.Fonts.FontPtrByName("default"))
 			draw := func() []uint16 {
-				pix := noximage.NewImage16(r.Data().Rect3())
+				pix := noximage.NewImage16(r.Data().RenderBounds())
 				r.SetPixBuffer(pix)
 				f.win.Draw()
 				return pix.Pix
@@ -72,7 +72,7 @@ func TestEntryFieldDrawKeepsCaptionOutsideBox(t *testing.T) {
 		{label: "Password", password: 1, focus: true},
 	} {
 		t.Run(tc.label, func(t *testing.T) {
-			pix := noximage.NewImage16(r.Data().Rect3())
+			pix := noximage.NewImage16(r.Data().RenderBounds())
 			r.SetPixBuffer(pix)
 			draw := WindowData{Style: StyleEntryField}
 			draw.SetText(tc.label)

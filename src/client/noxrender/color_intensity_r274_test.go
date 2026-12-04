@@ -57,7 +57,7 @@ func TestColorIntensityAllLowBitAliasesAndImmutableStateR274(t *testing.T) {
 	}
 	r.p.materials[3] = RenderMat{Color: RGB{R: 53, G: 59, B: 61}, Color32: 67}
 	r.interlacing, r.interlacingY = true, 1
-	r.dword_5d4594_3799476, r.dword_5d4594_3799484 = 71, 73
+	r.croppedSpriteBottom_973F48, r.spriteBottomCrop_973F50 = 71, 73
 	beforeData, beforeRenderer := *r.p, *r
 	beforeTable := append([]byte(nil), r.colors.revTable...)
 	checked := 0

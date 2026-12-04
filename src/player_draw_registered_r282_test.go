@@ -226,9 +226,9 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	previousFade := legacy.Get_nox_client_fadeObjects_80836()
 	legacy.Set_nox_client_fadeObjects_80836(0)
 	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(previousFade) })
-	previousWindowClip := legacy.Get_dword_5d4594_3799452()
-	legacy.Set_dword_5d4594_3799452(0)
-	t.Cleanup(func() { legacy.Set_dword_5d4594_3799452(previousWindowClip) })
+	previousWindowClip := legacy.HorizontalSpriteClipPending_973F30()
+	legacy.SetHorizontalSpriteClipPending_973F30(0)
+	t.Cleanup(func() { legacy.SetHorizontalSpriteClipPending_973F30(previousWindowClip) })
 
 	// Use the real native-width server player registry; no player-info service
 	// is stubbed. ResetInd initializes its C-owned record explicitly.
@@ -301,8 +301,8 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	}
 	clear(pix.Pix)
 	draw.SetClip(true)
-	draw.SetClipRect(pix.Rect)
-	draw.SetClipRect2(pix.Rect)
+	draw.SetImageClipBounds(pix.Rect)
+	draw.SetPrimitiveClipBounds(pix.Rect)
 	draw.SetAlpha(tc.alpha)
 	draw.SetAlphaEnabled(tc.enabled)
 	s.SetFrame(200)

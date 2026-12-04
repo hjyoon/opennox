@@ -183,7 +183,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 	// Real image clipping saves/restores this C renderer pointer, independently
 	// of the Go Render.SetData slot. Initialize both to the same C-owned data.
 	oldRenderDataC := *legacy.VideoModeRenderDataC
-	legacy.Set_nox_draw_curDrawData_3799572(d)
+	legacy.SetCurrentRenderData_973FA8(d)
 	t.Cleanup(func() { *legacy.VideoModeRenderDataC = oldRenderDataC })
 	pix := noximage.NewImage16(image.Rect(0, 0, 144, 144))
 	r.SetPixBuffer(pix)
@@ -248,8 +248,8 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		// after pool deletion. Prime that cache with the same real zero-Z,
 		// clipped image draw before each independent route comparison.
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		primer := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("Arrow"), image.Pt(400, 280))
 		if primer == nil {
 			t.Fatal("actual renderer-cache primer allocation failed")
@@ -268,8 +268,8 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		d.SetAlpha(64)
 		d.SetAlphaEnabled(false)
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		pos := image.Pt(164, 280)
 		switch style {
 		case "clip-corner":

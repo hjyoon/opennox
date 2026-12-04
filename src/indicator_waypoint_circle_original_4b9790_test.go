@@ -149,10 +149,10 @@ func TestPlayerWaypointCircleOriginal4B9790NativeHeadless(t *testing.T) {
 						d.SetAlpha(alpha)
 						d.SetAlphaEnabled(false)
 						d.SetClip(true)
-						d.SetClipRect(pix.Rect)
-						d.SetClipRect2(image.Rect(0, 0, 31, 31))
+						d.SetImageClipBounds(pix.Rect)
+						d.SetPrimitiveClipBounds(image.Rect(0, 0, 31, 31))
 						if clipped {
-							d.SetClipRect2(image.Rect(14, 8, 23, 21))
+							d.SetPrimitiveClipBounds(image.Rect(14, 8, 23, 21))
 						}
 						d.SetColor2(noxcolor.RGBA5551(0x001f))
 						c := &Client{Client: &client.Client{Server: s}, srv: &Server{Server: s}, r: NewNoxRender(r)}

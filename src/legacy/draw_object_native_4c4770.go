@@ -207,17 +207,17 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 		drawObjectSetTint(memmap.Int32(0x85B3FC, 956))
 	}
 	if restoreClip {
-		saveRenderClip49F7F0()
-		render.Sub_49F7C0_def_go()
+		saveRenderClip_49F7F0()
+		render.ClipToCroppedSpriteBottom_49F7C0()
 	} else {
-		render.Set_dword_5d4594_3799484(int(max(0, -z)))
+		render.SetSpriteBottomCrop_47D370(int(max(0, -z)))
 	}
 	render.DrawImageAt(render.GetBag().AsImage(img), image.Pt(int(screenX), int(screenY)))
 	render.Data().SetColorMultiplication_4345F0(0)
 	render.Data().SetAlphaEnabled(false)
 	render.Data().SetColorization_434600(0)
 	if restoreClip {
-		restoreRenderClip49F860()
+		restoreRenderClip_49F860()
 	}
 	dr.Field_0 = dr.Field_0&0xffff | 1<<16
 	dr.Field_1 = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16

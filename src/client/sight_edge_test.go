@@ -45,7 +45,7 @@ func TestSightSoftEdgeAcrossDirections(t *testing.T) {
 			data, free := noxrender.NewRenderData()
 			defer free()
 			data.SetClip(true)
-			data.SetClipRect2(image.Rect(0, 0, 63, 63))
+			data.SetPrimitiveClipBounds(image.Rect(0, 0, 63, 63))
 			r.SetData(data)
 
 			got, want := noximage.NewImage16(bounds), noximage.NewImage16(bounds)

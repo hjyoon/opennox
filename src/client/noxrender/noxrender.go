@@ -54,9 +54,9 @@ type RenderMat struct {
 
 type RenderData struct {
 	useClip                  int32           // 0, 0
-	clip                     image.Rectangle // 1, 4
-	clip2                    image.Rectangle // 5, 20; is usually set to [0,w-1] as opposed to clip, which is [0,w]
-	rect3                    image.Rectangle // 9, 36
+	imageClipBounds          image.Rectangle // PE32 offset 4. Half-open bounds for sprites and text.
+	primitiveClipBounds      image.Rectangle // PE32 offset 20. Inclusive bounds for raster primitives.
+	renderBounds             image.Rectangle // PE32 offset 36. Surface bounds used to limit clip rectangles.
 	useAlpha                 uint32          // 13, 52
 	multiplyColor            uint32          // PE32 offset 56.
 	field_15                 uint32          // 15, 60
@@ -165,28 +165,28 @@ func (p *RenderData) SetClip(v bool) {
 	}
 }
 
-func (p *RenderData) ClipRect() image.Rectangle {
-	return p.clip
+func (p *RenderData) ImageClipBounds() image.Rectangle {
+	return p.imageClipBounds
 }
 
-func (p *RenderData) SetClipRect(r image.Rectangle) {
-	p.clip = r
+func (p *RenderData) SetImageClipBounds(r image.Rectangle) {
+	p.imageClipBounds = r
 }
 
-func (p *RenderData) ClipRect2() image.Rectangle {
-	return p.clip2
+func (p *RenderData) PrimitiveClipBounds() image.Rectangle {
+	return p.primitiveClipBounds
 }
 
-func (p *RenderData) SetClipRect2(r image.Rectangle) {
-	p.clip2 = r
+func (p *RenderData) SetPrimitiveClipBounds(r image.Rectangle) {
+	p.primitiveClipBounds = r
 }
 
-func (p *RenderData) Rect3() image.Rectangle {
-	return p.rect3
+func (p *RenderData) RenderBounds() image.Rectangle {
+	return p.renderBounds
 }
 
-func (p *RenderData) SetRect3(r image.Rectangle) {
-	p.rect3 = r
+func (p *RenderData) SetRenderBounds(r image.Rectangle) {
+	p.renderBounds = r
 }
 
 func (p *RenderData) Reset() {
@@ -395,10 +395,10 @@ type NoxRender struct {
 	text   noxRenderText
 	fade   noxRenderFade
 
-	dword_5d4594_3799476 int
-	dword_5d4594_3799484 uint32
-	interlacingY         int
-	interlacing          bool
+	croppedSpriteBottom_973F48 int
+	spriteBottomCrop_973F50    uint32
+	interlacingY               int
+	interlacing                bool
 
 	HookImageDrawXxx func(pos image.Point, sz image.Point)
 }
@@ -455,11 +455,11 @@ func (r *NoxRender) ClearScreen(cl color.Color) {
 	fillPackedPixels(r.pix.Pix, noxcolor.ModelRGBA5551.Convert16(cl).Color16())
 }
 
-func (r *NoxRender) Set_dword_5d4594_3799484(v int) { // sub_47D370
-	if v < 0 {
-		v = 0
+func (r *NoxRender) SetSpriteBottomCrop_47D370(rows int) {
+	if rows < 0 {
+		rows = 0
 	}
-	r.dword_5d4594_3799484 = uint32(v)
+	r.spriteBottomCrop_973F50 = uint32(rows)
 }
 
 func (r *NoxRender) SetInterlacing(enable bool, y int) {
@@ -467,10 +467,10 @@ func (r *NoxRender) SetInterlacing(enable bool, y int) {
 	r.interlacingY = y & 0x1
 }
 
-func (r *NoxRender) Reset_dword_5d4594_3799476() {
-	r.dword_5d4594_3799476 = 0
+func (r *NoxRender) ResetCroppedSpriteBottom_973F48() {
+	r.croppedSpriteBottom_973F48 = 0
 }
 
-func (r *NoxRender) Get_dword_5d4594_3799476() int {
-	return r.dword_5d4594_3799476
+func (r *NoxRender) CroppedSpriteBottom_973F48() int {
+	return r.croppedSpriteBottom_973F48
 }

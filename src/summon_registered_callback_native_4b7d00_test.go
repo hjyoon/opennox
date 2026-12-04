@@ -166,7 +166,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 	t.Cleanup(freeData)
 	r.SetData(d)
 	oldRenderDataC := *legacy.VideoModeRenderDataC
-	legacy.Set_nox_draw_curDrawData_3799572(d)
+	legacy.SetCurrentRenderData_973FA8(d)
 	t.Cleanup(func() { *legacy.VideoModeRenderDataC = oldRenderDataC })
 	pix := noximage.NewImage16(image.Rect(0, 0, 144, 144))
 	r.SetPixBuffer(pix)
@@ -255,8 +255,8 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 	run := func(direct bool) observation {
 		d.Reset()
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		for i := range pix.Pix {
 			pix.Pix[i] = 0x2104
 		}

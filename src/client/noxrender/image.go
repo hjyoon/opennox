@@ -124,19 +124,19 @@ func (r *NoxRender) nox_client_drawImg_bbb_4C7860(img Image16, pos image.Point) 
 
 	data = data[1:] // unused
 
-	if r.dword_5d4594_3799484 != 0 {
-		crop := int(r.dword_5d4594_3799484)
+	if r.spriteBottomCrop_973F50 != 0 {
+		crop := int(r.spriteBottomCrop_973F50)
 		if crop >= height {
 			return
 		}
 		height -= crop
-		r.dword_5d4594_3799476 = pos.Y + int(height)
+		r.croppedSpriteBottom_973F48 = pos.Y + int(height)
 	}
 
 	wsz := width
 	if r.p.Clip() {
 		rc := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, height))}
-		a1a := rc.Intersect(r.p.ClipRect())
+		a1a := rc.Intersect(r.p.ImageClipBounds())
 		if a1a.Empty() {
 			return
 		}
@@ -182,20 +182,20 @@ func (r *NoxRender) nox_client_drawImg_aaa_4C79F0(ops *drawOps, img Image16, pos
 
 	src = src[1:] // unused
 
-	if r.dword_5d4594_3799484 != 0 {
-		crop := int(r.dword_5d4594_3799484)
+	if r.spriteBottomCrop_973F50 != 0 {
+		crop := int(r.spriteBottomCrop_973F50)
 		if crop >= height {
 			return
 		}
 		height -= crop
-		r.dword_5d4594_3799476 = pos.Y + int(height)
+		r.croppedSpriteBottom_973F48 = pos.Y + int(height)
 	}
 	if r.HookImageDrawXxx != nil {
 		r.HookImageDrawXxx(pos, image.Point{X: width, Y: height})
 	}
 	if r.p.Clip() {
 		rc := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, height))}
-		a1a := rc.Intersect(r.p.ClipRect())
+		a1a := rc.Intersect(r.p.ImageClipBounds())
 		if a1a.Empty() {
 			return
 		}
@@ -270,12 +270,12 @@ func (r *NoxRender) nox_client_drawXxx_4C7C80(ops *drawOps, pix []byte, pos imag
 	right := clip.Max.X
 	dy := clip.Min.Y - pos.Y
 	height := clip.Dy()
-	if r.dword_5d4594_3799484 != 0 {
-		height -= int(r.dword_5d4594_3799484)
+	if r.spriteBottomCrop_973F50 != 0 {
+		height -= int(r.spriteBottomCrop_973F50)
 		if height <= 0 {
 			return
 		}
-		r.dword_5d4594_3799476 = pos.Y + height
+		r.croppedSpriteBottom_973F48 = pos.Y + height
 	}
 	if height == 0 {
 		return

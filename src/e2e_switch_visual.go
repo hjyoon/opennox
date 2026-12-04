@@ -220,7 +220,7 @@ func e2eMinimapWallRaster(grid image.Point, direction byte, visible bool, label 
 	if visible {
 		want = len(points)
 	}
-	if count != want || data.Clip() != before.Clip() || data.ClipRect() != before.ClipRect() || data.ClipRect2() != before.ClipRect2() {
+	if count != want || data.Clip() != before.Clip() || data.ImageClipBounds() != before.ImageClipBounds() || data.PrimitiveClipBounds() != before.PrimitiveClipBounds() {
 		return fmt.Errorf("minimap wall pixels: %s grid=%v dir=%d color=%#x count=%d want=%d", label, grid, direction, color, count, want)
 	}
 	path, err := e2eWriteMagicFrame("", pix.SubImage(image.Rect(0, (live.Rect.Dy()-live.Rect.Dx()/6)/2, live.Rect.Dx()/6, (live.Rect.Dy()+live.Rect.Dx()/6)/2)))

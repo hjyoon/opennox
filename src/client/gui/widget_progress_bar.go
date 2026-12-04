@@ -116,25 +116,25 @@ func progressBarDrawImage(win *Window, draw *WindowData) int {
 	}
 
 	data := r.Data()
-	oldClip := data.ClipRect()
-	oldClip2 := data.ClipRect2()
+	oldClip := data.ImageClipBounds()
+	oldClip2 := data.PrimitiveClipBounds()
 	oldUseClip := data.Clip()
 	defer func() {
 		data.SetClip(oldUseClip)
-		data.SetClipRect(oldClip)
-		data.SetClipRect2(oldClip2)
+		data.SetImageClipBounds(oldClip)
+		data.SetPrimitiveClipBounds(oldClip2)
 	}()
 
 	pos := win.GlobalPos()
-	clip := image.Rect(pos.X, pos.Y, pos.X+width, pos.Y+win.Size().Y).Intersect(data.Rect3())
+	clip := image.Rect(pos.X, pos.Y, pos.X+width, pos.Y+win.Size().Y).Intersect(data.RenderBounds())
 	if clip.Empty() {
 		return 1
 	}
 	data.SetClip(true)
-	data.SetClipRect(clip)
+	data.SetImageClipBounds(clip)
 	clip2 := clip
 	clip2.Max = clip2.Max.Sub(image.Pt(1, 1))
-	data.SetClipRect2(clip2)
+	data.SetPrimitiveClipBounds(clip2)
 	r.DrawImage16(img, pos)
 	return 1
 }

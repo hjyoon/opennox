@@ -188,7 +188,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 	t.Cleanup(freeData)
 	r.SetData(d)
 	oldRenderDataC := *legacy.VideoModeRenderDataC
-	legacy.Set_nox_draw_curDrawData_3799572(d)
+	legacy.SetCurrentRenderData_973FA8(d)
 	t.Cleanup(func() { *legacy.VideoModeRenderDataC = oldRenderDataC })
 	pix := noximage.NewImage16(image.Rect(0, 0, 144, 144))
 	r.SetPixBuffer(pix)
@@ -242,8 +242,8 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 		// Prime the real C previous-drawable/height cache identically before
 		// either route. This is a real clipped image draw, not a renderer hook.
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		primer := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("ShieldImagePrimer"), image.Pt(400, 280))
 		if primer == nil || legacy.Nox_thing_animate_draw(vp, primer) != 1 {
 			t.Fatal("actual image cache primer failed")
@@ -256,8 +256,8 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 		d.SetAlpha(64)
 		d.SetAlphaEnabled(false)
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		*connected = 1
 		if style == "disconnected" {
 			*connected = 0

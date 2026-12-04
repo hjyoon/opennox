@@ -40,10 +40,10 @@ func drawInventoryAlternateMiniature(r *noxrender.NoxRender, item *client.Drawab
 		item.PosVec = previousPos
 	}()
 	r.SetPixBuffer(source)
-	data.SetRect3(source.Rect)
+	data.SetRenderBounds(source.Rect)
 	data.SetClip(true)
-	data.SetClipRect(source.Rect)
-	data.SetClipRect2(image.Rectangle{Max: source.Rect.Max.Sub(image.Pt(1, 1))})
+	data.SetImageClipBounds(source.Rect)
+	data.SetPrimitiveClipBounds(image.Rectangle{Max: source.Rect.Max.Sub(image.Pt(1, 1))})
 	data.SetAlphaEnabled(false)
 	item.PosVec = source.Rect.Size().Div(2)
 	view := noxrender.Viewport{Screen: source.Rect, World: source.Rect, Size: source.Rect.Size()}
@@ -69,7 +69,7 @@ func drawInventoryAlternateMiniature(r *noxrender.NoxRender, item *client.Drawab
 	origin := area.Min.Add(area.Size().Sub(image.Pt(w, h)).Div(2))
 	dest := image.Rectangle{Min: origin, Max: origin.Add(image.Pt(w, h))}.Intersect(live.Rect)
 	if previous.Clip() {
-		dest = dest.Intersect(previous.ClipRect())
+		dest = dest.Intersect(previous.ImageClipBounds())
 	}
 	for y := dest.Min.Y; y < dest.Max.Y; y++ {
 		sy := icon.Min.Y + (y-origin.Y)*icon.Dy()/h

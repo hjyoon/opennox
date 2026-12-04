@@ -261,8 +261,8 @@ func testRegisteredTriggerChild4BB9D0(t *testing.T, name string) {
 		d.SetAlpha(def.alpha)
 		d.SetAlphaEnabled(def.enabled)
 		d.SetClip(true)
-		d.SetClipRect(pix.Rect)
-		d.SetClipRect2(clip)
+		d.SetImageClipBounds(pix.Rect)
+		d.SetPrimitiveClipBounds(clip)
 		d.SetColor2(noxcolor.RGBA5551(0x001f))
 	}
 	frame, logic, other := s.Frame(), s.Rand.Logic.Index(), s.Rand.Other.Index()

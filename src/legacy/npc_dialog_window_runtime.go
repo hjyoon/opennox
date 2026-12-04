@@ -138,7 +138,7 @@ func drawGlowRect(x, y, width, height, color, level int32) {
 	draw := r.Data()
 	right, bottom := x+width, y+height
 	if draw.Clip() {
-		clip := draw.ClipRect()
+		clip := draw.ImageClipBounds()
 		if max(int(x), clip.Min.X) >= min(int(right), clip.Max.X) ||
 			max(int(y), clip.Min.Y) >= min(int(bottom), clip.Max.Y) {
 			return

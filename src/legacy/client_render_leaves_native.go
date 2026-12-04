@@ -17,7 +17,7 @@ func sub_476080(record *C.uchar) C.int { return C.int(Sub_476080(unsafe.Pointer(
 
 //export sub_47D380
 func sub_47D380(a, b C.int) C.int {
-	return C.int(bool2int(setHorizontalSpriteClip47D380(int32(a), int32(b))))
+	return C.int(bool2int(setHorizontalSpriteClip_47D380(int32(a), int32(b))))
 }
 
 //export sub_47DBC0

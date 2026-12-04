@@ -258,14 +258,14 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	}
 	if legacy.Get_nox_client_gui_flag_1556112() != 0 || disableDraw {
 		r.ClearScreen(color.Black)
-		r.SetRectFullScreen()
+		r.SetFullRenderClip_437290()
 		c.GUI.ViewportMarginsDirty_973F78 = 1
 		return
 	}
 	if memmap.Uint32(0x5D4594, 1096520) != 0 {
 		r.ClearScreen(color.White)
 		*memmap.PtrUint32(0x5D4594, 1096520) = 0
-		r.SetRectFullScreen()
+		r.SetFullRenderClip_437290()
 		c.GUI.ViewportMarginsDirty_973F78 = 1
 		return
 	}
@@ -296,7 +296,7 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 		c.DrawDebugSight(vp)
 	}
 	c.sub_45AB40()
-	r.SetRectFullScreen()
+	r.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, 68) = 1
 	c.restoreDrawQuality_476680()
 }
@@ -674,7 +674,7 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 		c.GUI.ViewportInset_973F40 = 1
 		x := vp.Screen.Max.X + 1
 		y := vp.Screen.Max.Y
-		r.SetRectFullScreen()
+		r.SetFullRenderClip_437290()
 		if c.GUI.ViewportMarginsDirty_973F78 != 0 {
 			rect := r.PixBufferRect()
 			cl := color.Black
@@ -688,7 +688,7 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 	} else {
 		c.GUI.ViewportInset_973F40 = 0
 	}
-	r.setClipRects(vp.Screen.Min, vp.Size)
+	r.setRenderClipRect_49F6F0(vp.Screen.Min, vp.Size)
 }
 
 const (

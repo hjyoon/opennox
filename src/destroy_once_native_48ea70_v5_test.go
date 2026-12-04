@@ -307,8 +307,8 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 				clear(pix.Pix)
 				*draw = noxrender.RenderData{}
 				draw.SetClip(true)
-				draw.SetClipRect(pix.Rect)
-				draw.SetClipRect2(pix.Rect)
+				draw.SetImageClipBounds(pix.Rect)
+				draw.SetPrimitiveClipBounds(pix.Rect)
 				s.SetFrame(tick.Frame)
 				if got := dr.CallDraw(vp); got != tick.Returned {
 					t.Fatalf("actual C animation result at %d = %d original=%d", tick.Elapsed, got, tick.Returned)

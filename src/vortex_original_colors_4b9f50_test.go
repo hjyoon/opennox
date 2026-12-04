@@ -114,10 +114,10 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 					d.SetAlpha(128)
 					d.SetAlphaEnabled(index&1 != 0)
 					d.SetClip(true)
-					d.SetClipRect(pix.Rect)
-					d.SetClipRect2(pix.Rect)
+					d.SetImageClipBounds(pix.Rect)
+					d.SetPrimitiveClipBounds(pix.Rect)
 					if index&2 != 0 {
-						d.SetClipRect2(image.Rect(63, 51, 79, 83))
+						d.SetPrimitiveClipBounds(image.Rect(63, 51, 79, 83))
 					}
 					r.ClearPoints()
 					r.AddPoint(seed)

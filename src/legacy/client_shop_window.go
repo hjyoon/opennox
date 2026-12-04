@@ -244,10 +244,10 @@ func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int
 
 func drawShopStock() int32 {
 	gold := clientUIWords.player_gold
-	saveRenderClip49F7F0()
+	saveRenderClip_49F7F0()
 	bounds := memmap.PtrT[[4]int32](0x5D4594, 1098380)
 	x0, y0, x1, y1 := int(bounds[0]), int(bounds[1]), int(bounds[2]), int(bounds[3])
-	applyCurrentDrawClip(int32(x0), int32(y0), int32(x1-x0), int32(y1-y0))
+	applyCurrentRenderClip_49F6F0(int32(x0), int32(y0), int32(x1-x0), int32(y1-y0))
 	render := GetClient().R2()
 	fontHeight := render.FontHeight(nil)
 	y := y0 - int(int32(clientItemStorageNative.shopScroll))
@@ -276,7 +276,7 @@ func drawShopStock() int32 {
 			render.DrawStringWrapped(nil, strconv.Itoa(int(int32(cell.price))), image.Rect(x, lineY, x+320, lineY))
 		}
 	}
-	return restoreRenderClip49F860()
+	return restoreRenderClip_49F860()
 }
 
 func shopTooltip(_ *gui.Window, _ *gui.WindowData, packed uintptr) {

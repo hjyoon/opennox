@@ -174,7 +174,7 @@ func sub_4349C0(color *C.uint) {
 //export sub_47D370
 func sub_47D370(a1_cgo int32) {
 	a1 := int(a1_cgo)
-	GetClient().R2().Set_dword_5d4594_3799484(a1)
+	GetClient().R2().SetSpriteBottomCrop_47D370(a1)
 }
 
 //export sub_47D400
@@ -185,7 +185,7 @@ func sub_47D400(a1_cgo int32, a2 C.char) {
 
 //export sub_49F7C0_def
 func sub_49F7C0_def() {
-	GetClient().R2().Sub_49F7C0_def_go()
+	GetClient().R2().ClipToCroppedSpriteBottom_49F7C0()
 }
 
 //export nox_client_drawSetAlpha_434580
@@ -265,7 +265,7 @@ func nox_draw_setColorMultAndIntensity_433E40(cl_cgo int32) int32 {
 
 //export sub_437290
 func sub_437290() {
-	GetClient().R2().SetRectFullScreen()
+	GetClient().R2().SetFullRenderClip_437290()
 }
 
 //export nox_client_drawRectFilledOpaque_49CE30

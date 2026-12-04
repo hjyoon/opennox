@@ -310,7 +310,7 @@ func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {
 	dy := fnt.Metrics().CapHeight.Round()
 	r.text.face.f = fnt
 	r.text.src.C = r.p.TextColor()
-	r.text.dst.Image16 = *r.pix.SubImage(r.p.ClipRect())
+	r.text.dst.Image16 = *r.pix.SubImage(r.p.ImageClipBounds())
 	r.text.Dot = fixed.P(pos.X, pos.Y+dy)
 	r.text.DrawString(s)
 	return r.text.Dot.X.Round()

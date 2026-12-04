@@ -21,7 +21,7 @@ func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 	layer := int32(Sub_472540(drawable))
 	*memmap.PtrInt32(0x5D4594, 1096316) = layer
 	drawClientMinimap(layer)
-	GetClient().R2().SetRectFullScreen()
+	GetClient().R2().SetFullRenderClip_437290()
 }
 
 func Nox_xxx_drawMinimapAndLines_4738E0() { drawMinimapAndMessageLines() }
@@ -184,7 +184,7 @@ func (m clientMinimapView) projectDebug(x, y float32) [2]int32 {
 }
 
 func drawClientMinimapBackground(top, size int32) {
-	applyCurrentDrawClip(0, 0, clientDisplayStorageNative.width, clientDisplayStorageNative.height)
+	applyCurrentRenderClip_49F6F0(0, 0, clientDisplayStorageNative.width, clientDisplayStorageNative.height)
 	viewportX := int32(GetClient().Viewport().Screen.Min.X)
 	if viewportX == 0 {
 		fillMinimapAlpha(0, top, size, size)
@@ -204,7 +204,7 @@ func drawClientMinimapBackground(top, size int32) {
 		drawMinimapBorder(-extra, int32(top)-extra, int32(size)+2*extra, int32(size)+2*extra)
 	}
 	GetClient().R2().Data().SetAlphaEnabled(false)
-	applyCurrentDrawClip(0, int32(top), int32(size), int32(size))
+	applyCurrentRenderClip_49F6F0(0, int32(top), int32(size), int32(size))
 }
 
 func minimapWallVisible(tile *server.Wall) bool {
@@ -439,7 +439,7 @@ func drawClientMinimap(layer int32) int32 {
 		top:     top, worldSize: worldSize, zoom: zoom, layer: int32(layer),
 	}
 	GetClient().R2().Data().SetAlphaEnabled(false)
-	saveRenderClip49F7F0()
+	saveRenderClip_49F7F0()
 	drawClientMinimapBackground(top, size)
 	view.drawWalls()
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
@@ -449,5 +449,5 @@ func drawClientMinimap(layer int32) int32 {
 	team := teamObjectByNetCode418C80(clientPlayerNetCode)
 	view.drawTrackedObjects(local)
 	view.drawPlayers(local, team)
-	return restoreRenderClip49F860()
+	return restoreRenderClip_49F860()
 }

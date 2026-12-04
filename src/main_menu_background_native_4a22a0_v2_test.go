@@ -34,8 +34,8 @@ func mainMenuBackgroundFixture4A22A0(t *testing.T) (*Client, *gui.Window, *noxim
 	pix := noximage.NewImage16(image.Rect(0, 0, 24, 20))
 	r.SetPixBuffer(pix)
 	d.SetClip(true)
-	d.SetClipRect(pix.Rect)
-	d.SetClipRect2(image.Rect(0, 0, 23, 19))
+	d.SetImageClipBounds(pix.Rect)
+	d.SetPrimitiveClipBounds(image.Rect(0, 0, 23, 19))
 	d.SetColor2(noxcolor.RGBA5551(0x001f))
 	g := gui.NewHigh(r)
 	t.Cleanup(g.DestroyAll)
@@ -70,7 +70,7 @@ func TestMainMenuBackgroundOriginal4A22A0OpaqueColorState(t *testing.T) {
 						win.SizeVal.X = 0
 					}
 					if clipped {
-						c.r.Data().SetClipRect(image.Rect(10, 12, 12, 14))
+						c.r.Data().SetImageClipBounds(image.Rect(10, 12, 12, 14))
 					}
 					beforeWindow := *win
 					beforeDraw := *draw

@@ -241,7 +241,7 @@ func (r *NoxRender) FadeOutScreen(t int, menu bool, done func()) int {
 func (r *NoxRender) drawFadeScreen(rc image.Rectangle, bc int) {
 	d := r.Data()
 	if d.Clip() {
-		rc = rc.Intersect(d.ClipRect())
+		rc = rc.Intersect(d.ImageClipBounds())
 		if rc.Empty() {
 			return
 		}

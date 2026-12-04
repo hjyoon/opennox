@@ -92,7 +92,7 @@ func TestScrollListBoxDrawKeepsPerRowColors(t *testing.T) {
 				// A later style update must not recolor previously inserted rows.
 				win.DrawData().SetTextColor(noxcolor.RGB5551Color(255, 0, 255))
 				scrollListBoxSetSelection(win, selected)
-				pix := noximage.NewImage16(r.Data().Rect3())
+				pix := noximage.NewImage16(r.Data().RenderBounds())
 				r.SetPixBuffer(pix)
 				win.Draw()
 				// TTF edge coverage blends glyphs with the selected background.

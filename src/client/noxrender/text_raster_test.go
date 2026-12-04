@@ -61,7 +61,7 @@ func TestDrawStringUsesCurrentCanvasAndColor(t *testing.T) {
 	for i, clip := range []image.Rectangle{image.Rect(0, 0, 18, 8), image.Rect(4, 2, 16, 5)} {
 		pix, want := noximage.NewImage16(image.Rect(0, 0, 18, 8)), noximage.NewImage16(image.Rect(0, 0, 18, 8))
 		r.SetPixBuffer(pix)
-		data.SetClipRect(clip)
+		data.SetImageClipBounds(clip)
 		fill := noxcolor.RGB5551Color(byte(255*i), 75, byte(255*(1-i)))
 		data.SetTextColor(fill)
 		pos := image.Pt(1, 3)

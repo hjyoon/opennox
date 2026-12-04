@@ -87,7 +87,7 @@ func TestProgressBarTextUsesOriginalCenterAndSmoothing(t *testing.T) {
 	}
 	following := image.Rect(20, 90, 140, 90)
 
-	expected := noximage.NewImage16(r.Data().Rect3())
+	expected := noximage.NewImage16(r.Data().RenderBounds())
 	r.SetPixBuffer(expected)
 	r.Data().SetTextColor(draw.TextColor())
 	r.SetTextSmooting(true)
@@ -97,7 +97,7 @@ func TestProgressBarTextUsesOriginalCenterAndSmoothing(t *testing.T) {
 	r.SetTextSmooting(false)
 	r.DrawStringWrapped(font, text, following)
 
-	actual := noximage.NewImage16(r.Data().Rect3())
+	actual := noximage.NewImage16(r.Data().RenderBounds())
 	r.SetPixBuffer(actual)
 	r.SetTextSmooting(true)
 	win.Draw()

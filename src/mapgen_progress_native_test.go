@@ -122,7 +122,7 @@ func mapGenActualChild201(t *testing.T, mode string, lang int) {
 	legacy.Set_nox_win_width(640)
 	legacy.Set_nox_win_height(480)
 	oldRender := *legacy.VideoModeRenderDataC
-	legacy.Set_nox_draw_curDrawData_3799572(d)
+	legacy.SetCurrentRenderData_973FA8(d)
 	t.Cleanup(func() { *legacy.VideoModeRenderDataC = oldRender })
 	*legacy.Get_nox_color_white_2523948_ptr() = 0x7fff
 	*memmap.PtrUint32(0x852978, 4) = 0x03e0
@@ -174,10 +174,10 @@ func mapGenActualChild201(t *testing.T, mode string, lang int) {
 	}
 	reset := func() {
 		*d = noxrender.RenderData{}
-		d.SetRect3(pix.Rect)
+		d.SetRenderBounds(pix.Rect)
 		d.SetClip(true)
-		d.SetClipRect(pix.Rect)
-		d.SetClipRect2(image.Rect(0, 0, 639, 479))
+		d.SetImageClipBounds(pix.Rect)
+		d.SetPrimitiveClipBounds(image.Rect(0, 0, 639, 479))
 		d.SetSelectColor(0)
 		c.r.ClearScreen(d.BgColor())
 	}

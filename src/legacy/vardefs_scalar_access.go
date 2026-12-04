@@ -199,8 +199,8 @@ func Get_dword_5d4594_1049844() int {
 	return int(legacyWords.dword_5d4594_1049844)
 }
 
-func Get_dword_5d4594_3799452() int {
-	return int(legacyWords.dword_5d4594_3799452)
+func HorizontalSpriteClipPending_973F30() int {
+	return int(legacyWords.horizontalSpriteClipPending_973F30)
 }
 
 func Get_dword_5d4594_1548524() int {
@@ -323,8 +323,8 @@ func Set_dword_5d4594_3798840(v int) {
 	legacyWords.dword_5d4594_3798840 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_3799452(v int) {
-	legacyWords.dword_5d4594_3799452 = legacyUint32(v)
+func SetHorizontalSpriteClipPending_973F30(v int) {
+	legacyWords.horizontalSpriteClipPending_973F30 = legacyUint32(v)
 }
 
 func SetTimedPauseDeadline_611CF4(v int) {

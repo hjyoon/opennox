@@ -12,14 +12,14 @@ func sub_49F6D0(flag C.int) C.int { return C.int(SwapRenderClipFlag_49F6D0(int(f
 
 //export sub_49F780
 func sub_49F780(left, right C.int) C.int {
-	return C.int(clipRenderHorizontal(int32(left), int32(right)))
+	return C.int(clipRenderHorizontally_49F780(int32(left), int32(right)))
 }
 
 //export nox_xxx_wndDraw_49F7F0
-func nox_xxx_wndDraw_49F7F0() { Nox_xxx_wndDraw_49F7F0() }
+func nox_xxx_wndDraw_49F7F0() { SaveRenderClip_49F7F0() }
 
 //export sub_49F860
-func sub_49F860() C.int { return C.int(restoreRenderClip49F860()) }
+func sub_49F860() C.int { return C.int(restoreRenderClip_49F860()) }
 
 //export nox_xxx_utilRect_49F930
 func nox_xxx_utilRect_49F930(out, a, b *C.int4) *C.int4 {

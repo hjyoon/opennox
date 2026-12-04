@@ -121,8 +121,8 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		d.SetAlpha(64)
 		d.SetAlphaEnabled(false)
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		dr := cl.Objs.New()
 		if dr == nil {
 			t.Fatal("real native drawable pool exhausted")

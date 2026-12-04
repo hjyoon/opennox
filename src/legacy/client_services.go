@@ -60,7 +60,7 @@ type Client interface {
 
 type Render2 interface {
 	Data() *noxrender.RenderData
-	SetRectFullScreen()
+	SetFullRenderClip_437290()
 	SetInterlacing(enable bool, y int)
 	SetTextSmooting(enabled bool)
 	SetColorMultAndIntensityRGB(cr, cg, cb byte) byte
@@ -94,8 +94,8 @@ type Render2 interface {
 	FadeInScreen(t int, menu bool, done func()) bool
 	FadeOutScreen(t int, menu bool, done func()) int
 	GetBag() *noxrender.RenderSprites
-	Set_dword_5d4594_3799484(v int)
-	Sub_49F7C0_def_go()
+	SetSpriteBottomCrop_47D370(v int)
+	ClipToCroppedSpriteBottom_49F7C0()
 }
 
 var (

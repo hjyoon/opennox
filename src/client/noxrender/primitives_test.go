@@ -33,7 +33,7 @@ func TestDrawCircle(t *testing.T) {
 	cl3 := noxcolor.RGB5551Color(0, 0, 255)
 	cl4 := noxcolor.RGB5551Color(255, 255, 0)
 	d.SetClip(true)
-	d.SetClipRect(image.Rect(20, 20, 70, 70))
+	d.SetImageClipBounds(image.Rect(20, 20, 70, 70))
 	for i := 0; i < 5; i++ {
 		r.DrawCircleOpaque(70, 20, 10+10*i, cl3)
 		r.DrawCircleAlpha(20, 70, 10+10*i, cl4)
@@ -105,8 +105,8 @@ func TestOpaqueSpansClipToTheVisibleImage(t *testing.T) {
 			}
 			d := newRenderData(8, 6)
 			d.SetClip(true)
-			d.SetClipRect(image.Rect(5, 5, 9, 7))
-			d.SetClipRect2(image.Rect(5, 5, 9, 7))
+			d.SetImageClipBounds(image.Rect(5, 5, 9, 7))
+			d.SetPrimitiveClipBounds(image.Rect(5, 5, 9, 7))
 			r := NewRender(slog.Default(), nil)
 			r.SetData(d)
 			r.SetPixBuffer(pix.SubImage(image.Rect(6, 4, 10, 8)))

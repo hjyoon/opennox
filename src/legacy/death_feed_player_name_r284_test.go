@@ -37,7 +37,7 @@ func TestDeathFeed495500NativeWordThroughC(t *testing.T) {
 	defer g.DestroyAll()
 	data := GetClient().R2().Data()
 	data.SetClip(true)
-	data.SetClipRect(image.Rect(0, 0, 640, 480))
+	data.SetImageClipBounds(image.Rect(0, 0, 640, 480))
 
 	oldWidth, oldRow, oldIcon := clientDisplayStorage.width, legacyWords.dword_5d4594_1203832, deathFeedFallbackIcon
 	clientDisplayStorage.width, legacyWords.dword_5d4594_1203832, deathFeedFallbackIcon = -50, 0, nil

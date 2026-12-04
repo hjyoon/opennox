@@ -29,12 +29,12 @@ var inventoryFont unsafe.Pointer
 
 func InventoryDrawTrayClipped(pos image.Point) bool {
 	x, y := int32(pos.X), int32(pos.Y)
-	saveRenderClip49F7F0()
-	clipped := applyCurrentDrawClip(x, y, 260, 150) != 0
+	saveRenderClip_49F7F0()
+	clipped := applyCurrentRenderClip_49F6F0(x, y, 260, 150) != 0
 	if clipped {
 		drawInventoryTray(x, y)
 	}
-	restoreRenderClip49F860()
+	restoreRenderClip_49F860()
 	return clipped
 }
 

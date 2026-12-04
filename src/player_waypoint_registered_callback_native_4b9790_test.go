@@ -186,8 +186,8 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 		d.SetAlpha(def.alpha)
 		d.SetAlphaEnabled(false)
 		d.SetClip(true)
-		d.SetClipRect(pix.Rect)
-		d.SetClipRect2(clip)
+		d.SetImageClipBounds(pix.Rect)
+		d.SetPrimitiveClipBounds(clip)
 		d.SetColor2(noxcolor.RGBA5551(0x001f))
 	}
 	for _, row := range oracle.Rows {

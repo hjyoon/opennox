@@ -9,9 +9,9 @@ import (
 )
 
 func drawClipRectCEntry49F6F0(data *noxrender.RenderData, x, y, w, h int32) int32 {
-	saved := currentDrawData
-	Set_nox_draw_curDrawData_3799572(data)
-	defer func() { currentDrawData = saved }()
+	saved := currentRenderData_973FA8
+	SetCurrentRenderData_973FA8(data)
+	defer func() { currentRenderData_973FA8 = saved }()
 	return int32(C.nox_client_copyRect_49F6F0(C.int(x), C.int(y), C.int(w), C.int(h)))
 }
 
@@ -20,13 +20,13 @@ func drawClipHorizontalCEntry49F780(left, right int32) int32 {
 }
 
 func useDrawClipTestData(data *noxrender.RenderData) func() {
-	savedData, savedFlag := currentDrawData, drawClipSaved
+	savedData, savedFlag := currentRenderData_973FA8, renderClipSnapshotActive_713228
 	words := (*[11]uint32)(g2ServerMem(1305732))
 	savedWords := *words
-	Set_nox_draw_curDrawData_3799572(data)
-	drawClipSaved = 0
+	SetCurrentRenderData_973FA8(data)
+	renderClipSnapshotActive_713228 = 0
 	return func() {
-		currentDrawData, drawClipSaved = savedData, savedFlag
+		currentRenderData_973FA8, renderClipSnapshotActive_713228 = savedData, savedFlag
 		*words = savedWords
 	}
 }

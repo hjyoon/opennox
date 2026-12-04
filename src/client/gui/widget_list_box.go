@@ -841,11 +841,11 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 	pos := win.GlobalPos()
 	w, h := win.Size().X, win.Size().Y
 	data := r.Data()
-	clip, clip2, enabled := data.ClipRect(), data.ClipRect2(), data.Clip()
+	clip, clip2, enabled := data.ImageClipBounds(), data.PrimitiveClipBounds(), data.Clip()
 	defer func() {
 		data.SetClip(enabled)
-		data.SetClipRect(clip)
-		data.SetClipRect2(clip2)
+		data.SetImageClipBounds(clip)
+		data.SetPrimitiveClipBounds(clip2)
 	}()
 	if d.OwnsScrollbar != 0 {
 		w -= 10
@@ -891,10 +891,10 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 	// 004A3DA1/004A40F1 clip the rows to fixed content bounds, not
 	// to the scrolled row positions. Empty intersections leave the caller
 	// state intact, as in 0049F6F0; clip setup does not enable clipping.
-	content := (image.Rectangle{Min: image.Pt(pos.X, top), Max: image.Pt(pos.X+w, top+h)}).Intersect(data.Rect3())
+	content := (image.Rectangle{Min: image.Pt(pos.X, top), Max: image.Pt(pos.X+w, top+h)}).Intersect(data.RenderBounds())
 	if !content.Empty() {
-		data.SetClipRect(content)
-		data.SetClipRect2(image.Rectangle{Min: content.Min, Max: content.Max.Sub(image.Pt(1, 1))})
+		data.SetImageClipBounds(content)
+		data.SetPrimitiveClipBounds(image.Rectangle{Min: content.Min, Max: content.Max.Sub(image.Pt(1, 1))})
 	}
 	items := scrollListBoxItems(d)
 	for i := 0; i < int(d.ItemCount); i++ {

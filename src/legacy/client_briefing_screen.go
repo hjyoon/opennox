@@ -210,7 +210,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 		*pos = float32(float64(*pos) - 1)
 	}
 	win.SetPos(image.Pt(0, int(server.X87TruncateSignedDWORD419A70(*pos))))
-	applyCurrentDrawClip(memmap.Int32(0x5D4594, 831284), memmap.Int32(0x5D4594, 831288), 640, 480)
+	applyCurrentRenderClip_49F6F0(memmap.Int32(0x5D4594, 831284), memmap.Int32(0x5D4594, 831288), 640, 480)
 	flags := memmap.Uint8(0x5D4594, 832472)
 	switch {
 	case flags&1 != 0:
@@ -222,7 +222,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 	default:
 		gui.StaticTextDrawNoImage(win, draw)
 	}
-	applyCurrentDrawClip(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
+	applyCurrentRenderClip_49F6F0(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
 	if int64(*pos) <= int64(memmap.Int32(0x5D4594, 831280)) && briefingStorage.readyForDialogEnd == 1 &&
 		!Dialogs.DialogAudioActive_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, 831292) > uint64(int32(Nox_client_getBriefDuration())) &&
 		(memmap.Uint32(0x5D4594, 832488) == 1 || flags&5 == 0) {

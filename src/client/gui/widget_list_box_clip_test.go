@@ -36,10 +36,10 @@ func listBoxTestRender(t *testing.T) *noxrender.NoxRender {
 	t.Cleanup(r.Fonts.Free)
 	data, free := noxrender.NewRenderDataHigh()
 	t.Cleanup(free)
-	data.SetRect3(image.Rect(0, 0, 320, 160))
+	data.SetRenderBounds(image.Rect(0, 0, 320, 160))
 	data.SetClip(true)
-	data.SetClipRect(image.Rect(1, 1, 319, 159))
-	data.SetClipRect2(image.Rect(1, 1, 318, 158))
+	data.SetImageClipBounds(image.Rect(1, 1, 319, 159))
+	data.SetPrimitiveClipBounds(image.Rect(1, 1, 318, 158))
 	r.SetData(data)
 	return r
 }
@@ -118,20 +118,20 @@ func TestScrollListBoxDrawClipsRows(t *testing.T) {
 			if tc.scrollbar {
 				clip.Max.X -= 10
 			}
-			clip = clip.Intersect(r.Data().Rect3())
-			beforeClip, beforeClip2, enabled := r.Data().ClipRect(), r.Data().ClipRect2(), r.Data().Clip()
+			clip = clip.Intersect(r.Data().RenderBounds())
+			beforeClip, beforeClip2, enabled := r.Data().ImageClipBounds(), r.Data().PrimitiveClipBounds(), r.Data().Clip()
 			// The title/background belong outside the row content clip. Use
 			// the same window without populated rows as their pixel baseline.
-			baseline := noximage.NewImage16(r.Data().Rect3())
+			baseline := noximage.NewImage16(r.Data().RenderBounds())
 			r.SetPixBuffer(baseline)
 			count := d.ItemCount
 			d.ItemCount = 0
 			win.Draw()
 			d.ItemCount = count
-			pix := noximage.NewImage16(r.Data().Rect3())
+			pix := noximage.NewImage16(r.Data().RenderBounds())
 			r.SetPixBuffer(pix)
 			win.Draw()
-			if r.Data().Clip() != enabled || r.Data().ClipRect() != beforeClip || r.Data().ClipRect2() != beforeClip2 {
+			if r.Data().Clip() != enabled || r.Data().ImageClipBounds() != beforeClip || r.Data().PrimitiveClipBounds() != beforeClip2 {
 				t.Fatal("listbox did not restore caller clip state")
 			}
 			changed := 0

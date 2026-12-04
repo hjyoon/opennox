@@ -226,13 +226,13 @@ func videoInit(sz image.Point, flags int) error {
 		renderData2, _ = alloc.New(noxrender.RenderData{})
 	}
 	noxClient.r.SetData(renderData1)
-	legacy.Set_nox_draw_curDrawData_3799572(noxClient.r.Data())
+	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
 	if err := drawInitAll(sz, flags); err != nil {
 		videoLog.Println("init:", err)
 		return err
 	}
 	noxClient.r.SetData(renderData2)
-	legacy.Set_nox_draw_curDrawData_3799572(noxClient.r.Data())
+	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
 	*renderData2 = *renderData1
 	legacy.Set_dword_5d4594_823776(1)
 	videoInitDone = true
@@ -241,7 +241,7 @@ func videoInit(sz image.Point, flags int) error {
 
 func videoInitStub() {
 	noxClient.r.SetData(renderData2)
-	legacy.Set_nox_draw_curDrawData_3799572(noxClient.r.Data())
+	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
 	legacy.Set_dword_5d4594_823776(1)
 	legacy.Set_nox_win_width(noxDefaultWidth)
 	legacy.Set_nox_win_height(noxDefaultHeight)
@@ -251,7 +251,7 @@ func drawInitAll(sz image.Point, flags int) error {
 	if err := nox_client_drawXxx_444AC0(sz.X, sz.Y, flags); err != nil {
 		return err
 	}
-	sub_47D200()
+	resetSpriteRenderState_47D200()
 	if err := nox_video_initPixbuffer_486090(sz); err != nil {
 		return err
 	}
@@ -343,7 +343,7 @@ func recreateRenderTarget(sz image.Point) error {
 	c.r.ClearScreen(c.r.Data().BgColor())
 	nox_xxx_setupSomeVideo_47FEF0()
 	legacy.SwapRenderClipFlag_49F6D0(1)
-	c.r.SetRectFullScreen()
+	c.r.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, 6060) = uint32(2 * sz.X * sz.Y)
 	*memmap.PtrUint32(0x973F18, 7696) = 1
 	legacy.Sub_430B50(0, 0, noxDefaultWidth-1, noxDefaultHeight-1)
@@ -414,10 +414,10 @@ func sub_4AE520() {
 func sub_49F610(sz image.Point) {
 	p := noxClient.r.Data()
 	p.SetClip(false)
-	p.SetClipRect(image.Rectangle{Max: sz})
-	p.SetClipRect2(image.Rectangle{Max: image.Pt(sz.X-1, sz.Y-1)})
-	p.SetRect3(image.Rectangle{Max: sz})
-	legacy.Set_dword_5d4594_1305748(0)
+	p.SetImageClipBounds(image.Rectangle{Max: sz})
+	p.SetPrimitiveClipBounds(image.Rectangle{Max: image.Pt(sz.X-1, sz.Y-1)})
+	p.SetRenderBounds(image.Rectangle{Max: sz})
+	legacy.SetRenderClipSnapshotActive_713228(0)
 }
 
 func nox_client_clearScreen_440900() {

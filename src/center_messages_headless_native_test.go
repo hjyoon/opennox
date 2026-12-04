@@ -86,7 +86,7 @@ func centerMessagesActualChild202(t *testing.T, lang int) {
 	t.Cleanup(window.Close)
 	c.Win = window
 	oldRender := *legacy.VideoModeRenderDataC
-	legacy.Set_nox_draw_curDrawData_3799572(d)
+	legacy.SetCurrentRenderData_973FA8(d)
 	t.Cleanup(func() { *legacy.VideoModeRenderDataC = oldRender })
 	legacy.Set_nox_win_width(640)
 	legacy.Set_nox_win_height(480)
@@ -128,10 +128,10 @@ func centerMessagesActualChild202(t *testing.T, lang int) {
 	}
 	resetRaster := func() {
 		*d = noxrender.RenderData{}
-		d.SetRect3(pix.Rect)
+		d.SetRenderBounds(pix.Rect)
 		d.SetClip(true)
-		d.SetClipRect(pix.Rect)
-		d.SetClipRect2(image.Rect(0, 0, 639, 479))
+		d.SetImageClipBounds(pix.Rect)
+		d.SetPrimitiveClipBounds(image.Rect(0, 0, 639, 479))
 		d.SetSelectColor(0x4210)
 		c.r.ClearScreen(d.BgColor())
 	}

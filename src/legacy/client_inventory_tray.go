@@ -32,15 +32,15 @@ func drawInventoryWindow(win *gui.Window) int {
 	if Nox_client_inventoryAnimationState() != 0 {
 		if y+163 > 0 {
 			left, top := x+254, y+13
-			saveRenderClip49F7F0()
-			applyCurrentDrawClip(left, top, 260, 150)
+			saveRenderClip_49F7F0()
+			applyCurrentRenderClip_49F6F0(left, top, 260, 150)
 			switch memmap.Uint8(0x5D4594, 1049869) {
 			case 0:
 				drawInventoryTray(left, top)
 			case 1:
 				drawClientJournal(left, top, int32(legacyWords.dword_5d4594_1062512))
 			}
-			restoreRenderClip49F860()
+			restoreRenderClip_49F860()
 		}
 		if inventoryOwner.mode == 5 {
 			drawInventoryIdentify(int(x), int(y))

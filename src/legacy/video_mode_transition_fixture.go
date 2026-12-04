@@ -15,6 +15,6 @@ import (
 
 // Test access to the live render-data slot and the C pitch entry.
 var (
-	VideoModeRenderDataC = (**noxrender.RenderData)(unsafe.Pointer(&currentDrawData))
+	VideoModeRenderDataC = (**noxrender.RenderData)(unsafe.Pointer(&currentRenderData_973FA8))
 	VideoModePitchCEntry = C.nox_getBackbufferPitch
 )

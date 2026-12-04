@@ -19,7 +19,7 @@ func fillPackedPixels(dst []uint16, color uint16) {
 
 func (r *NoxRender) DrawPixel(pos image.Point, cl color.Color) {
 	d := r.Data()
-	if d.Clip() && !pos.In(d.ClipRect2()) {
+	if d.Clip() && !pos.In(d.PrimitiveClipBounds()) {
 		return
 	}
 	cl16 := noxcolor.ToRGBA5551Color(cl)
@@ -33,7 +33,7 @@ func (r *NoxRender) DrawLineHorizontal(x1, y, x2 int, cl color.Color) {
 	}
 	d := r.Data()
 	if d.Clip() {
-		rect := d.ClipRect2()
+		rect := d.PrimitiveClipBounds()
 		if xmin > rect.Max.X {
 			return
 		}
@@ -80,7 +80,7 @@ func (r *NoxRender) drawLineVertical(x, y1, y2 int, cl color.Color) {
 	}
 	d := r.Data()
 	if d.Clip() {
-		rect := d.ClipRect2()
+		rect := d.PrimitiveClipBounds()
 		if ymin > rect.Max.Y {
 			return
 		}
@@ -147,7 +147,7 @@ func (r *NoxRender) DrawBorder(x, y, w, h int, cl color.Color) {
 	}
 	d := r.Data()
 	if d.Clip() {
-		rc := image.Rect(x, y, x+w, y+h).Intersect(d.ClipRect())
+		rc := image.Rect(x, y, x+w, y+h).Intersect(d.ImageClipBounds())
 		if rc.Empty() {
 			return
 		}
@@ -381,7 +381,7 @@ func clipToRect(r image.Rectangle, p1 *image.Point, p2 image.Point, side bool) b
 
 func (r *NoxRender) clipToRect2(p1, p2 *image.Point) bool {
 	d := r.Data()
-	rect := d.ClipRect2()
+	rect := d.PrimitiveClipBounds()
 	flag1 := clipFlags(*p1, rect)
 	flag2 := clipFlags(*p2, rect)
 	if flag1|flag2 == 0 {
@@ -413,7 +413,7 @@ func (r *NoxRender) DrawRectFilledOpaque(x, y, w, h int, cl color.Color) {
 	rw, rh := w, h
 	if d.Clip() {
 		rc := image.Rect(x, y, x+w, y+h)
-		out := rc.Intersect(d.ClipRect())
+		out := rc.Intersect(d.ImageClipBounds())
 		if out.Empty() {
 			return
 		}
@@ -476,7 +476,7 @@ func (r *NoxRender) DrawRectFilledAlpha(x, y, w, h int) {
 		return
 	}
 	rc := image.Rect(x, y, x+w, y+h)
-	if rc := rc.Intersect(d.ClipRect()); !rc.Empty() {
+	if rc := rc.Intersect(d.ImageClipBounds()); !rc.Empty() {
 		r.drawRectFilledAlpha(rc.Min.X, rc.Min.Y, rc.Dx(), rc.Dy())
 	}
 }
@@ -555,7 +555,7 @@ func (r *NoxRender) drawCircleWith(cx, cy, rad int, pixel func(x, y int)) {
 }
 
 func (r *NoxRender) circleClipped(x, y, rad int) bool {
-	rect := r.Data().ClipRect()
+	rect := r.Data().ImageClipBounds()
 	return x-rad < rect.Min.X || x+rad >= rect.Max.X || y-rad < rect.Min.Y || y+rad >= rect.Max.Y
 }
 
@@ -564,7 +564,7 @@ func (r *NoxRender) DrawCircleOpaque(cx, cy, rad int, cl color.Color) {
 	pix := r.PixBuffer()
 	cl16 := noxcolor.ToRGBA5551Color(cl)
 	if d.Clip() && r.circleClipped(cx, cy, rad) {
-		clip := d.ClipRect()
+		clip := d.ImageClipBounds()
 		r.drawCircleWith(cx, cy, rad, func(x, y int) {
 			if !image.Pt(x, y).In(clip) {
 				return
@@ -584,7 +584,7 @@ func (r *NoxRender) DrawCircleAlpha(cx, cy, rad int, cl color.Color) {
 	pix := r.PixBuffer()
 	clip := pix.Rect
 	if d.Clip() && r.circleClipped(cx, cy, rad) {
-		clip = d.ClipRect()
+		clip = d.ImageClipBounds()
 	}
 	r.drawCircleWith(cx, cy, rad, func(x, y int) {
 		if !image.Pt(x, y).In(clip) {

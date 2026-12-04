@@ -157,8 +157,8 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 			}
 			*draw = noxrender.RenderData{}
 			draw.SetClip(true)
-			draw.SetClipRect(pix.Rect)
-			draw.SetClipRect2(pix.Rect)
+			draw.SetImageClipBounds(pix.Rect)
+			draw.SetPrimitiveClipBounds(pix.Rect)
 			s.SetFrame(tc.frame)
 			beforeAni, beforeDR := *ani, *dr
 			beforeFrames := slices.Clone(frames)

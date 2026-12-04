@@ -104,7 +104,7 @@ var legacyWords = struct {
 	dword_5d4594_3798832                  legacyUint32
 	dword_5d4594_3798836                  legacyUint32
 	dword_5d4594_3798840                  legacyUint32
-	dword_5d4594_3799452                  legacyUint32
+	horizontalSpriteClipPending_973F30    legacyUint32
 	dword_5d4594_3807116                  legacyUint32
 	dword_5d4594_3807136                  legacyUint32
 	dword_5d4594_3807140                  legacyUint32

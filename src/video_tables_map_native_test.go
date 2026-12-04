@@ -207,8 +207,8 @@ func TestVideoCompassActualCGoHandlesHeadless4A9C80(t *testing.T) {
 		}
 		*d = noxrender.RenderData{}
 		d.SetClip(true)
-		d.SetClipRect(pix.Rect)
-		d.SetClipRect2(pix.Rect)
+		d.SetImageClipBounds(pix.Rect)
+		d.SetPrimitiveClipBounds(pix.Rect)
 	}
 	for frame := 0; frame < 32; frame++ {
 		reset()
@@ -264,12 +264,12 @@ func TestVideoTrigActualCircleSegmentHeadless4AEE30(t *testing.T) {
 		}
 		*d = noxrender.RenderData{}
 		d.SetClip(true)
-		d.SetClipRect(pix.Rect)
-		d.SetClipRect2(pix.Rect)
-		d.SetRect3(pix.Rect)
+		d.SetImageClipBounds(pix.Rect)
+		d.SetPrimitiveClipBounds(pix.Rect)
+		d.SetRenderBounds(pix.Rect)
 		if clipped {
-			d.SetClipRect(image.Rect(24, 21, 47, 46))
-			d.SetClipRect2(image.Rect(24, 21, 47, 46))
+			d.SetImageClipBounds(image.Rect(24, 21, 47, 46))
+			d.SetPrimitiveClipBounds(image.Rect(24, 21, 47, 46))
 		}
 	}
 	frames := 0

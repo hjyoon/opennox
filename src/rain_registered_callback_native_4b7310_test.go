@@ -202,8 +202,8 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 		}
 		*d = noxrender.RenderData{}
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 		typeName := map[string]string{"blue": "RainSourceBlue", "level": "RainSourceLevel", "oblivion": "RainSourceOblivion", "white": "RainOrbWhite", "orb-blue": "RainOrbBlue"}[kind]
 		pos := image.Pt(164, 280)
 		if style == "below" {

@@ -134,8 +134,8 @@ func TestFXPaletteActualMagicTailFrames4B5E10(t *testing.T) {
 		}
 		*d = noxrender.RenderData{}
 		d.SetClip(true)
-		d.SetClipRect(vp.Screen)
-		d.SetClipRect2(vp.Screen)
+		d.SetImageClipBounds(vp.Screen)
+		d.SetPrimitiveClipBounds(vp.Screen)
 	}
 	seat := headless.New(pix.Size())
 	t.Cleanup(func() { _ = seat.Close() })

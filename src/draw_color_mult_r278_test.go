@@ -55,9 +55,9 @@ func newColorMultFixtureR278(t *testing.T) *colorMultFixtureR278 {
 		colorMultDataBytesR278(data)[i] = byte(0x59 + i*37)
 	}
 	data.SetClip(true)
-	data.SetClipRect(image.Rect(2, 3, 13, 17))
-	data.SetClipRect2(image.Rect(2, 3, 12, 16))
-	data.SetRect3(image.Rect(-3, -5, 23, 29))
+	data.SetImageClipBounds(image.Rect(2, 3, 13, 17))
+	data.SetPrimitiveClipBounds(image.Rect(2, 3, 12, 16))
+	data.SetRenderBounds(image.Rect(-3, -5, 23, 29))
 	data.SetAlphaEnabled(true)
 	data.SetAlpha(113)
 	data.SetColorMultiplication_4345F0(1)

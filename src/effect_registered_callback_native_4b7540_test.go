@@ -104,8 +104,8 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 		d.SetAlpha(128)
 		d.SetAlphaEnabled(false)
 		d.SetClip(true)
-		d.SetClipRect(pix.Rect)
-		d.SetClipRect2(pix.Rect)
+		d.SetImageClipBounds(pix.Rect)
+		d.SetPrimitiveClipBounds(pix.Rect)
 		dr := cl.Objs.New()
 		if dr == nil {
 			t.Fatal("real native drawable pool exhausted")

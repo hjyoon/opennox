@@ -141,7 +141,7 @@ func (sc *e2eScenario) CheckMinimapClipping(name string) {
 			e2eError(fmt.Errorf("minimap pixel clipping failed: inside=%d outside=%d first=%v", inside, outside, firstOutside))
 			return
 		}
-		if data.Clip() != beforeData.Clip() || data.ClipRect() != beforeData.ClipRect() || data.ClipRect2() != beforeData.ClipRect2() {
+		if data.Clip() != beforeData.Clip() || data.ImageClipBounds() != beforeData.ImageClipBounds() || data.PrimitiveClipBounds() != beforeData.PrimitiveClipBounds() {
 			e2eError(fmt.Errorf("minimap pass did not restore the previous clip state"))
 			return
 		}

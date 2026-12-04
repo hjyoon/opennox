@@ -607,7 +607,7 @@ func TestDrawImageCropPastHeight(t *testing.T) {
 			r := NewRender(slog.Default(), nil)
 			r.SetPixBuffer(pix)
 			r.SetData(d)
-			r.Set_dword_5d4594_3799484(2)
+			r.SetSpriteBottomCrop_47D370(2)
 
 			require.NotPanics(t, func() {
 				r.DrawImage16(NewRawImage16(typ, data), image.Point{})
@@ -642,7 +642,7 @@ func TestDrawImageRejectsMalformedPixdata(t *testing.T) {
 			d := newRenderData(4, 4)
 			d.SetClip(tc.clip)
 			if tc.clip {
-				d.SetClipRect(image.Rect(0, 1, 4, 4))
+				d.SetImageClipBounds(image.Rect(0, 1, 4, 4))
 			}
 			r := NewRender(slog.Default(), nil)
 			r.SetPixBuffer(pix)
@@ -675,7 +675,7 @@ func TestDrawImageRejectsRunPastClippedRow(t *testing.T) {
 	pix := noximage.NewImage16(image.Rect(0, 0, 4, 4))
 	d := newRenderData(4, 4)
 	d.SetClip(true)
-	d.SetClipRect(image.Rect(1, 0, 4, 4))
+	d.SetImageClipBounds(image.Rect(1, 0, 4, 4))
 	r := NewRender(slog.Default(), nil)
 	r.SetPixBuffer(pix)
 	r.SetData(d)
@@ -697,7 +697,7 @@ func TestDrawImageSkipsClippedPixdataRows(t *testing.T) {
 	pix := noximage.NewImage16(image.Rect(0, 0, 4, 4))
 	d := newRenderData(4, 4)
 	d.SetClip(true)
-	d.SetClipRect(image.Rect(0, 1, 4, 4))
+	d.SetImageClipBounds(image.Rect(0, 1, 4, 4))
 	r := NewRender(slog.Default(), nil)
 	r.SetPixBuffer(pix)
 	r.SetData(d)

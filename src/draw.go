@@ -106,7 +106,7 @@ func get_nox_client_texturedFloors_154956() bool {
 
 func sub_437260() {
 	vp := noxClient.Viewport()
-	noxClient.r.setClipRects(vp.Screen.Min, vp.Size)
+	noxClient.r.setRenderClipRect_49F6F0(vp.Screen.Min, vp.Size)
 }
 
 func sub_437180() {
@@ -280,30 +280,30 @@ func (r *NoxRender) SetColorMultAndIntensityRGB(cr, cg, cb byte) byte {
 	return v
 }
 
-func (r *NoxRender) Sub_49F7C0_def_go() {
-	ymax := r.Get_dword_5d4594_3799476()
-	cr := r.Data().ClipRect()
-	if ymax > cr.Max.Y {
-		ymax = cr.Max.Y
+func (r *NoxRender) ClipToCroppedSpriteBottom_49F7C0() {
+	bottom := r.CroppedSpriteBottom_973F48()
+	clipBounds := r.Data().ImageClipBounds()
+	if bottom > clipBounds.Max.Y {
+		bottom = clipBounds.Max.Y
 	}
-	r.setClipRects(cr.Min, image.Pt(cr.Dx(), ymax-cr.Min.Y))
+	r.setRenderClipRect_49F6F0(clipBounds.Min, image.Pt(clipBounds.Dx(), bottom-clipBounds.Min.Y))
 }
 
-func (r *NoxRender) setClipRects(p, sz image.Point) { // nox_client_copyRect_49F6F0
-	rc := image.Rectangle{Min: p, Max: p.Add(sz)}
-	d := r.Data()
-	rect := rc.Intersect(d.Rect3())
+func (r *NoxRender) setRenderClipRect_49F6F0(origin, size image.Point) {
+	requested := image.Rectangle{Min: origin, Max: origin.Add(size)}
+	data := r.Data()
+	rect := requested.Intersect(data.RenderBounds())
 	if !rect.Empty() {
-		d.SetClipRect(rect)
+		data.SetImageClipBounds(rect)
 		rect.Max.X--
 		rect.Max.Y--
-		d.SetClipRect2(rect)
+		data.SetPrimitiveClipBounds(rect)
 	}
 }
 
-func (r *NoxRender) SetRectFullScreen() { // sub_437290
-	sz := r.PixBufferRect().Size()
-	r.setClipRects(image.Pt(0, 0), sz)
+func (r *NoxRender) SetFullRenderClip_437290() {
+	size := r.PixBufferRect().Size()
+	r.setRenderClipRect_49F6F0(image.Pt(0, 0), size)
 }
 
 type NoxRender struct {
@@ -535,9 +535,9 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 			panic(fmt.Errorf("panic drawing image %v: %v", img, r))
 		}
 	}()
-	if legacy.Get_dword_5d4594_3799452() != 0 {
-		legacy.Nox_xxx_wndDraw_49F7F0()
-		legacy.Sub_49F780(int(memmap.Int32(0x973F18, 52)), int(memmap.Int32(0x973F18, 12)))
+	if legacy.HorizontalSpriteClipPending_973F30() != 0 {
+		legacy.SaveRenderClip_49F7F0()
+		legacy.ClipRenderHorizontally_49F780(int(memmap.Int32(0x973F18, legacy.SpriteClipLeftOffset_973F4C)), int(memmap.Int32(0x973F18, legacy.SpriteClipRightOffset_973F24)))
 		r.Data().SetClip(true)
 	}
 	r.HookImageDrawXxx = func(pos image.Point, sz image.Point) {
@@ -549,11 +549,11 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 	if img != nil {
 		r.DrawImage16(img, pos)
 	}
-	if legacy.Get_dword_5d4594_3799452() != 0 {
-		legacy.Sub_49F860()
-		legacy.Set_dword_5d4594_3799452(0)
+	if legacy.HorizontalSpriteClipPending_973F30() != 0 {
+		legacy.RestoreRenderClip_49F860()
+		legacy.SetHorizontalSpriteClipPending_973F30(0)
 	}
-	r.Set_dword_5d4594_3799484(0)
+	r.SetSpriteBottomCrop_47D370(0)
 	*memmap.PtrUint32(0x973F18, 120) = 0
 	if memmap.Uint32(0x973F18, 68) != 0 && img != nil {
 		if memmap.Uint32(0x973F18, 92) != uint32(img.Field_1_0) || memmap.Uint32(0x973F18, 84) != uint32(img.Field_1_1) {
@@ -564,12 +564,12 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 	}
 }
 
-func sub_47D200() {
-	noxClient.r.Set_dword_5d4594_3799484(0)
-	*memmap.PtrUint32(0x973F18, 52) = 0
-	*memmap.PtrUint32(0x973F18, 12) = 0
-	noxClient.r.Reset_dword_5d4594_3799476()
-	legacy.Set_dword_5d4594_3799452(0)
+func resetSpriteRenderState_47D200() {
+	noxClient.r.SetSpriteBottomCrop_47D370(0)
+	*memmap.PtrUint32(0x973F18, legacy.SpriteClipLeftOffset_973F4C) = 0
+	*memmap.PtrUint32(0x973F18, legacy.SpriteClipRightOffset_973F24) = 0
+	noxClient.r.ResetCroppedSpriteBottom_973F48()
+	legacy.SetHorizontalSpriteClipPending_973F30(0)
 	*memmap.PtrUint32(0x973F18, 44) = 0
 	*memmap.PtrUint32(0x973F18, 104) = 0
 	*memmap.PtrUint32(0x973F18, 8) = 0
@@ -869,7 +869,7 @@ func (c *circleSegments) Reset() {
 func (r *NoxRender) circleSegClip(p1, p2 *image.Point) bool {
 	var ys, ye int
 	if p := r.Data(); p.Clip() {
-		rect2 := p.ClipRect2()
+		rect2 := p.PrimitiveClipBounds()
 		ys = rect2.Min.Y
 		ye = rect2.Max.Y
 	} else {

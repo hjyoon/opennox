@@ -15,7 +15,7 @@ func Sub_437180() { drawClientChatBubbles(GetClient().Viewport()) }
 func drawClientChatBubbles(view *noxrender.Viewport) {
 	fontHeight := chatBubbleDefaultFontHeight()
 	Sub_437260()
-	defer GetClient().R2().SetRectFullScreen()
+	defer GetClient().R2().SetFullRenderClip_437290()
 	layoutChatBubbles(view)
 	for bubble := chatBubbleHead; bubble != nil; bubble = bubble.next {
 		if bubble.visible != 0 {

@@ -77,7 +77,7 @@ func Nox_xxx_drawWalls_473C10(view *noxrender.Viewport, wall *server.Wall) {
 	if gradient && !seeThrough {
 		sprite := noxrender.ImageHandle(definition.Sprite(int(spriteShape), variation, int(variant)))
 		drawWallEdge(sprite, x, y, (*[3]uint32)(first), (*[3]uint32)(last), clientDisplayStorageNative.height, left, right, 0)
-	} else if setHorizontalSpriteClip47D380(left, right) {
+	} else if setHorizontalSpriteClip_47D380(left, right) {
 		if seeThrough {
 			render.Data().SetAlphaEnabled(true)
 			render.Data().SetAlpha(0x80)

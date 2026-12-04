@@ -48,9 +48,9 @@ func magicOrbFixture416090(t *testing.T, glow bool) (*Client, *client.Drawable, 
 	r.SetData(data)
 	r.Part.RenderGlow = glow
 	data.SetClip(true)
-	data.SetClipRect(image.Rect(2, 3, 62, 63))
-	data.SetClipRect2(image.Rect(2, 3, 61, 62))
-	data.SetRect3(image.Rect(2, 3, 62, 63))
+	data.SetImageClipBounds(image.Rect(2, 3, 62, 63))
+	data.SetPrimitiveClipBounds(image.Rect(2, 3, 61, 62))
+	data.SetRenderBounds(image.Rect(2, 3, 62, 63))
 	pix := noximage.NewImage16(image.Rect(0, 0, 64, 64))
 	r.SetPixBuffer(pix)
 	dr, freeDrawable := alloc.NewHigh(client.Drawable{})

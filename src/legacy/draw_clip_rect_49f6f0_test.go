@@ -41,12 +41,12 @@ func TestDrawClipRect49F6F0CEntry(t *testing.T) {
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(data.C()) <= 0xFFFFFFFF {
 					t.Fatal("fixture must exercise a C-owned pointer above 4 GiB")
 				}
-				data.SetRect3(tc.bounds)
+				data.SetRenderBounds(tc.bounds)
 				data.SetClip(enabled)
 				oldClip := image.Rect(2, 3, 8, 9)
 				oldClip2 := image.Rect(2, 3, 7, 8)
-				data.SetClipRect(oldClip)
-				data.SetClipRect2(oldClip2)
+				data.SetImageClipBounds(oldClip)
+				data.SetPrimitiveClipBounds(oldClip2)
 				before := *data
 				got := drawClipRectCEntry49F6F0(data, tc.x, tc.y, tc.w, tc.h)
 				if tc.want.Empty() {
@@ -55,11 +55,11 @@ func TestDrawClipRect49F6F0CEntry(t *testing.T) {
 					}
 					return
 				}
-				if got != 1 || data.ClipRect() != tc.want || data.ClipRect2() != (image.Rectangle{Min: tc.want.Min, Max: tc.want.Max.Sub(image.Pt(1, 1))}) {
-					t.Fatalf("result=%d clip=%v inclusive=%v; want success=1 clip=%v", got, data.ClipRect(), data.ClipRect2(), tc.want)
+				if got != 1 || data.ImageClipBounds() != tc.want || data.PrimitiveClipBounds() != (image.Rectangle{Min: tc.want.Min, Max: tc.want.Max.Sub(image.Pt(1, 1))}) {
+					t.Fatalf("result=%d clip=%v inclusive=%v; want success=1 clip=%v", got, data.ImageClipBounds(), data.PrimitiveClipBounds(), tc.want)
 				}
-				data.SetClipRect(oldClip)
-				data.SetClipRect2(oldClip2)
+				data.SetImageClipBounds(oldClip)
+				data.SetPrimitiveClipBounds(oldClip2)
 				if *data != before {
 					t.Fatal("clip setup changed the enable flag, render bounds, or other render state")
 				}
@@ -76,20 +76,20 @@ func TestDrawClipRestoreKeepsSignedBounds(t *testing.T) {
 
 	clip := image.Rect(-18, -4, 103, 140)
 	secondary := image.Rect(-27, -5, 177, 202)
-	data.SetClipRect(clip)
-	data.SetClipRect2(secondary)
+	data.SetImageClipBounds(clip)
+	data.SetPrimitiveClipBounds(secondary)
 	sub_49F6D0(3)
 	nox_xxx_wndDraw_49F7F0()
 
-	data.SetClipRect(image.Rect(11, 12, 13, 14))
-	data.SetClipRect2(image.Rect(21, 22, 23, 24))
+	data.SetImageClipBounds(image.Rect(11, 12, 13, 14))
+	data.SetPrimitiveClipBounds(image.Rect(21, 22, 23, 24))
 	sub_49F6D0(0)
 	nox_xxx_wndDraw_49F7F0()
 	if got := sub_49F860(); got != 177 {
 		t.Fatalf("saved secondary right edge = %d, want 177", got)
 	}
-	if data.ClipRect() != clip || data.ClipRect2() != secondary {
-		t.Fatalf("restored rectangles = %v, %v, want %v, %v", data.ClipRect(), data.ClipRect2(), clip, secondary)
+	if data.ImageClipBounds() != clip || data.PrimitiveClipBounds() != secondary {
+		t.Fatalf("restored rectangles = %v, %v, want %v, %v", data.ImageClipBounds(), data.PrimitiveClipBounds(), clip, secondary)
 	}
 	if got := sub_49F6D0(0); got != 3 || sub_49F860() != 0 {
 		t.Fatalf("restored clip flag = %d, want 3 and an empty save", got)
@@ -101,7 +101,7 @@ func TestDrawClipHorizontal49F780CEntry(t *testing.T) {
 	defer free()
 	restore := useDrawClipTestData(data)
 	defer restore()
-	data.SetRect3(image.Rect(-20, -25, 40, 50))
+	data.SetRenderBounds(image.Rect(-20, -25, 40, 50))
 	before := image.Rect(-8, -5, 13, 21)
 	inclusive := image.Rect(-8, -5, 12, 20)
 	for _, tc := range []struct {
@@ -116,8 +116,8 @@ func TestDrawClipHorizontal49F780CEntry(t *testing.T) {
 		{"inverted", 10, -10, image.Rectangle{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			data.SetClipRect(before)
-			data.SetClipRect2(inclusive)
+			data.SetImageClipBounds(before)
+			data.SetPrimitiveClipBounds(inclusive)
 			saved := *data
 			got := drawClipHorizontalCEntry49F780(tc.left, tc.right)
 			if tc.want.Empty() {
@@ -127,8 +127,8 @@ func TestDrawClipHorizontal49F780CEntry(t *testing.T) {
 				return
 			}
 			end := image.Rectangle{Min: tc.want.Min, Max: tc.want.Max.Sub(image.Pt(1, 1))}
-			if got != 1 || data.ClipRect() != tc.want || data.ClipRect2() != end {
-				t.Fatalf("horizontal clip returned %d with bounds %v and %v, want 1 with %v and %v", got, data.ClipRect(), data.ClipRect2(), tc.want, end)
+			if got != 1 || data.ImageClipBounds() != tc.want || data.PrimitiveClipBounds() != end {
+				t.Fatalf("horizontal clip returned %d with bounds %v and %v, want 1 with %v and %v", got, data.ImageClipBounds(), data.PrimitiveClipBounds(), tc.want, end)
 			}
 		})
 	}
@@ -138,10 +138,10 @@ func TestDrawClipRect49F6F0MinimapPixels(t *testing.T) {
 	data, free := noxrender.NewRenderDataHigh()
 	defer free()
 	bounds := image.Rect(0, 0, 320, 240)
-	data.SetRect3(bounds)
+	data.SetRenderBounds(bounds)
 	data.SetClip(true)
-	data.SetClipRect(bounds)
-	data.SetClipRect2(image.Rect(0, 0, 319, 239))
+	data.SetImageClipBounds(bounds)
+	data.SetPrimitiveClipBounds(image.Rect(0, 0, 319, 239))
 	clip := image.Rect(0, 93, 53, 146)
 	if got := drawClipRectCEntry49F6F0(data, 0, 93, 53, 53); got != 1 {
 		t.Fatalf("minimap clip setup returned %d, want 1", got)

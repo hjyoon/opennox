@@ -41,7 +41,7 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 			if tc.hover {
 				win.Func93(&WindowMouseUnk{Event: 17})
 			}
-			pix := noximage.NewImage16(r.Data().Rect3())
+			pix := noximage.NewImage16(r.Data().RenderBounds())
 			r.SetPixBuffer(pix)
 			g.Draw()
 

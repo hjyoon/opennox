@@ -151,7 +151,7 @@ func r284LinkedChatChild(t *testing.T, index int) {
 	if tc.player {
 		dr.ObjClass = object.ClassPlayer
 	}
-	c.Objs.Count, c.Objs.List1 = 1, dr
+	c.Objs.Count, c.Objs.DrawableHead_6D3DC0 = 1, dr
 	pl := c.Server.Players.ResetInd(0)
 	pl.NetCodeVal = 10
 	pl.SetName(tc.name)

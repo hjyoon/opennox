@@ -167,20 +167,20 @@ func finishRainOrb4B7310(source *client.Drawable, whiteRainOrbType int, hooks ra
 func (c *Client) rainSpawnHooks4B7310() rainSpawnHooks4B7310 {
 	return rainSpawnHooks4B7310{
 		typeID:   c.Things.IndByID,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		activate: c.Objs.List34Add,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	}
 }
 
 func (c *Client) rainOrbMoveHooks4B7310() rainOrbMoveHooks4B7310 {
 	return rainOrbMoveHooks4B7310{
 		typeID:   c.Things.IndByID,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		random:   c.srv.Rand.Other.Int,
-		activate: c.Objs.List34Add,
-		delete:   c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
+		delete:   c.DeleteDrawable_45A4E0,
 		direction: func(vector types.Pointf) byte {
 			return byte(server.DirFromVec(vector))
 		},

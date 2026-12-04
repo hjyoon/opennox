@@ -25,12 +25,12 @@ func (c *Client) cloudDrawableHooks4CE200() cloudDrawableHooks4CE200 {
 		frame:        c.srv.Frame,
 		typeID:       c.Things.IndByID,
 		random:       c.srv.Rand.Other.Int,
-		spawn:        c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate:     c.Objs.List34Add,
+		spawn:        c.LoadAndLinkDrawable_45A360,
+		activate:     c.Objs.LinkEvictableDrawable_45A110,
 		riseUpdate:   legacy.Get_sub_4CE340(),
-		decay:        c.Objs.TransparentDecay,
-		updateList:   c.Objs.List5Add,
-		sightDestroy: c.Objs.List6Add,
+		decay:        c.Objs.ScheduleDrawableExpiry_49B950,
+		updateList:   c.Objs.LinkUpdatingDrawable_49BC80,
+		sightDestroy: c.Objs.LinkOffscreenCleanupDrawable_49BAB0,
 	}
 }
 
@@ -65,7 +65,7 @@ func spawnCloudParticles4CE200(source *client.Drawable, count, radius int, hooks
 		hooks.activate(particle)
 		effect := particle.UnionEffect()
 		effect.Field_108 = effect.Field_108&^0xff | uint32(byte(hooks.random(1, 3)))
-		particle.Field_115 = hooks.riseUpdate
+		particle.SecondaryClientUpdateFuncPtr = hooks.riseUpdate
 		hooks.decay(particle, hooks.random(10, 32))
 		hooks.updateList(particle)
 		hooks.sightDestroy(particle)

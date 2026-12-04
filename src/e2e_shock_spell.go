@@ -299,7 +299,7 @@ func (f *e2eShockFixture) particles() (alive, pixels int, newest uint32) {
 	typeID := noxClient.Things.IndByID("WhiteSpark")
 	vp, pix := noxClient.Viewport(), noxClient.r.PixBuffer()
 	frame := noxServer.Frame()
-	for _, dr := range noxClient.Objs.AllList1() {
+	for _, dr := range noxClient.Objs.AllDrawables() {
 		if int(dr.TypeIDVal) != typeID || math.Abs(float64(dr.PosVec.X)-float64(f.target.PosVec.X)) > 40 || math.Abs(float64(dr.PosVec.Y)-float64(f.target.PosVec.Y)) > 40 {
 			continue
 		}

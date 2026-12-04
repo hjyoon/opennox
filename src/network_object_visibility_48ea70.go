@@ -136,10 +136,10 @@ func handleObjectInShadowsNative48EA70(data []byte, hooks objectInShadowsHooks48
 func (c *Client) handleObjectOutOfSightPacketNative48EA70(data []byte) int {
 	return handleObjectOutOfSightNative48EA70(data, objectOutOfSightHooks48EA70{
 		connected:       nox_client_isConnected,
-		firstDrawable:   c.Objs.FirstList1,
+		firstDrawable:   c.Objs.FirstDrawable_45A060,
 		localDrawable:   c.ClientPlayerUnit,
-		deactivate:      c.Nox_xxx_cliDestroyObj_45A9A0,
-		deleteDrawable:  c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		deactivate:      c.DeactivateDrawable_45A9A0,
+		deleteDrawable:  c.DeleteDrawable_45A4E0,
 		animateDrawFunc: legacy.Get_nox_thing_animate_draw(),
 		animationKind:   animateDrawKindNative48EA70,
 	})
@@ -148,13 +148,13 @@ func (c *Client) handleObjectOutOfSightPacketNative48EA70(data []byte) int {
 func (c *Client) handleObjectInShadowsPacketNative48EA70(data []byte) int {
 	return handleObjectInShadowsNative48EA70(data, objectInShadowsHooks48EA70{
 		connected:       nox_client_isConnected,
-		firstDrawable:   c.Objs.FirstList1,
+		firstDrawable:   c.Objs.FirstDrawable_45A060,
 		localDrawable:   c.ClientPlayerUnit,
 		fadeObjects:     func() bool { return legacy.Get_nox_client_fadeObjects_80836() != 0 },
 		tickRate:        c.Server.TickRate,
-		transparentFade: c.Objs.TransparentDecay,
-		deactivate:      c.Nox_xxx_cliDestroyObj_45A9A0,
-		deleteDrawable:  c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		transparentFade: c.Objs.ScheduleDrawableExpiry_49B950,
+		deactivate:      c.DeactivateDrawable_45A9A0,
+		deleteDrawable:  c.DeleteDrawable_45A4E0,
 		animateDrawFunc: legacy.Get_nox_thing_animate_draw(),
 		animationKind:   animateDrawKindNative48EA70,
 	})

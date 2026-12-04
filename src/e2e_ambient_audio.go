@@ -97,7 +97,7 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 			e2eAmbientFixture.queued, e2eAmbientFixture.processed = stats.SampleBuffersQueued, stats.SampleBuffersProcessed
 			listener := noxClient.ClientPlayerUnit()
 			for _, id := range []string{"AmbBrook1", "AmbBird1"} {
-				dr := noxClient.Nox_xxx_spriteLoadAdd_45A360_drawable(noxClient.Things.IndByID(id), listener.PosVec)
+				dr := noxClient.LoadAndLinkDrawable_45A360(noxClient.Things.IndByID(id), listener.PosVec)
 				if dr == nil {
 					e2eError(fmt.Errorf("create stock ambient %s", id))
 					return
@@ -118,7 +118,7 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 			}
 			nativeAudioFX.mu.Unlock()
 			for _, dr := range e2eAmbientFixture.sources {
-				noxClient.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+				noxClient.DeleteDrawable_45A4E0(dr)
 			}
 			e2eAmbientFixture.sources = nil
 			e2eAmbientFixture.seen = nil

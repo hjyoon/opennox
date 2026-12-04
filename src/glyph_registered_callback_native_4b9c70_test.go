@@ -178,7 +178,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	anim := (*summonAnimateDrawData4B7D00)(typ.DrawData)
 	vp := cl.Viewport()
 	vp.Screen, vp.World, vp.Size = image.Rect(8, 9, 136, 137), image.Rect(100, 200, 228, 328), pix.Size()
-	dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(typ.Index(), image.Pt(164, 280))
+	dr := c.LoadAndLinkDrawable_45A360(typ.Index(), image.Pt(164, 280))
 	if dr == nil {
 		t.Fatal("actual native glyph creation failed")
 	}
@@ -309,7 +309,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	if style == "near" && slices.Equal(got.Pixels, slices.Repeat([]uint16{0x2104}, len(got.Pixels))) {
 		t.Fatal("visible glyph image was not actually rasterized")
 	}
-	c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+	c.DeleteDrawable_45A4E0(dr)
 	if cl.Objs.Count != 0 {
 		t.Fatal("native glyph cleanup incomplete")
 	}

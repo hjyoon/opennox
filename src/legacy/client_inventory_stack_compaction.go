@@ -45,7 +45,7 @@ func compactClientInventory() {
 				}
 			}
 			if source.count == 0 {
-				GetClient().Nox_xxx_spriteDelete_45A4B0(source.drawable)
+				GetClient().FreeDrawable_45A4B0(source.drawable)
 				source.drawable = nil
 				continue
 			}
@@ -68,7 +68,7 @@ func removeInventoryStackEntry(cell *inventoryCell, stackIndex uint32) {
 	copy(codes[stackIndex:count-1], codes[stackIndex+1:count])
 	cell.count--
 	if cell.count == 0 {
-		GetClient().Nox_xxx_spriteDelete_45A4B0(cell.drawable)
+		GetClient().FreeDrawable_45A4B0(cell.drawable)
 		cell.drawable = nil
 	}
 	if cell.alternate != 0 {

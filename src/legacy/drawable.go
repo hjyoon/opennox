@@ -28,7 +28,7 @@ type nox_drawable = C.nox_drawable
 
 //export nox_xxx_sprite_49AA00_drawable
 func nox_xxx_sprite_49AA00_drawable(d *nox_drawable) {
-	GetClient().Cli().Objs.AddIndex2D(asDrawable(d))
+	GetClient().Cli().Objs.UpdateDrawableSpatialCell_49AA00(asDrawable(d))
 }
 
 //export nox_xxx_forEachSprite_49AB00
@@ -37,7 +37,7 @@ func nox_xxx_forEachSprite_49AB00(a1 *C.int4, cfnc unsafe.Pointer, data unsafe.P
 		return
 	}
 	rect := image.Rect(int(a1.field_0), int(a1.field_4), int(a1.field_8), int(a1.field_C))
-	GetClient().Cli().Objs.EachInRect(rect, func(dr *client.Drawable) {
+	GetClient().Cli().Objs.ForEachDrawableInRect_49AB00(rect, func(dr *client.Drawable) {
 		callDrawableVisitor(cfnc, (*nox_drawable)(dr.C()), data)
 	})
 }
@@ -53,12 +53,12 @@ func nox_xxx_spriteLoadAdd_45A360_drawable(id_cgo, x_cgo, y_cgo int32) *nox_draw
 	id := int(id_cgo)
 	x := int(x_cgo)
 	y := int(y_cgo)
-	return (*nox_drawable)(GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(id, image.Pt(x, y)).C())
+	return (*nox_drawable)(GetClient().LoadAndLinkDrawable_45A360(id, image.Pt(x, y)).C())
 }
 
 //export nox_xxx_sprite_45A110_drawable
 func nox_xxx_sprite_45A110_drawable(dr *nox_drawable) {
-	GetClient().Cli().Objs.List34Add(asDrawable(dr))
+	GetClient().Cli().Objs.LinkEvictableDrawable_45A110(asDrawable(dr))
 }
 
 //export nox_xxx_netSpriteByCodeStatic_45A720
@@ -75,74 +75,74 @@ func nox_xxx_netSpriteByCodeDynamic_45A6F0(id_cgo int32) *nox_drawable {
 
 //export nox_xxx_cliRemoveHealthbar_459E30
 func nox_xxx_cliRemoveHealthbar_459E30(dr *nox_drawable, v uint8) {
-	GetClient().Cli().Objs.RemoveHealthBar(asDrawable(dr), v)
+	GetClient().Cli().Objs.RemoveMinimapReasons_459E30(asDrawable(dr), v)
 }
 
 //export sub_45A670
 func sub_45A670(a1 uint32) {
-	GetClient().Sub_45A670(a1)
+	GetClient().DeleteStaleDrawables_45A670(a1)
 }
 
 //export nox_xxx_spriteTransparentDecay_49B950
 func nox_xxx_spriteTransparentDecay_49B950(dr *nox_drawable, a2_cgo int32) {
 	a2 := int(a2_cgo)
-	GetClient().Cli().Objs.TransparentDecay(asDrawable(dr), a2)
+	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(asDrawable(dr), a2)
 }
 
 //export sub_459DD0
 func sub_459DD0(dr *nox_drawable, a2 uint8) {
-	GetClient().Cli().Objs.MinimapAdd(asDrawable(dr), a2)
+	GetClient().Cli().Objs.AddMinimapReasons_459DD0(asDrawable(dr), a2)
 }
 
 //export nox_xxx_spriteToList_49BC80_drawable
 func nox_xxx_spriteToList_49BC80_drawable(dr *nox_drawable) {
-	GetClient().Cli().Objs.List5Add(asDrawable(dr))
+	GetClient().Cli().Objs.LinkUpdatingDrawable_49BC80(asDrawable(dr))
 }
 
 //export nox_xxx_spriteDelete_45A4B0
 func nox_xxx_spriteDelete_45A4B0(dr *nox_drawable) int32 {
-	return int32(GetClient().Nox_xxx_spriteDelete_45A4B0(asDrawable(dr)))
+	return int32(GetClient().FreeDrawable_45A4B0(asDrawable(dr)))
 }
 
 //export nox_new_drawable_for_thing
 func nox_new_drawable_for_thing(i_cgo int32) *nox_drawable {
 	i := int(i_cgo)
-	return (*nox_drawable)(GetClient().Nox_new_drawable_for_thing(i).C())
+	return (*nox_drawable)(GetClient().NewDrawableForThing_45A240(i).C())
 }
 
 //export nox_xxx_spriteDeleteStatic_45A4E0_drawable
 func nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr *nox_drawable) {
-	GetClient().Nox_xxx_spriteDeleteStatic_45A4E0_drawable(asDrawable(dr))
+	GetClient().DeleteDrawable_45A4E0(asDrawable(dr))
 }
 
 //export nox_xxx_cliDestroyObj_45A9A0
 func nox_xxx_cliDestroyObj_45A9A0(dr *nox_drawable) {
-	GetClient().Cli().Nox_xxx_cliDestroyObj_45A9A0(asDrawable(dr))
+	GetClient().Cli().DeactivateDrawable_45A9A0(asDrawable(dr))
 }
 
 //export nox_xxx_spriteToSightDestroyList_49BAB0_drawable
 func nox_xxx_spriteToSightDestroyList_49BAB0_drawable(dr *nox_drawable) {
-	GetClient().Cli().Objs.List6Add(asDrawable(dr))
+	GetClient().Cli().Objs.LinkOffscreenCleanupDrawable_49BAB0(asDrawable(dr))
 }
 
 //export sub_45A060
 func sub_45A060() *nox_drawable {
-	return (*nox_drawable)(GetClient().Cli().Objs.FirstList1().C())
+	return (*nox_drawable)(GetClient().Cli().Objs.FirstDrawable_45A060().C())
 }
 
 //export nox_xxx_cliFirstMinimapObj_459EB0
 func nox_xxx_cliFirstMinimapObj_459EB0() *nox_drawable {
-	return (*nox_drawable)(GetClient().Cli().Objs.FirstMinimapList().C())
+	return (*nox_drawable)(GetClient().Cli().Objs.FirstMinimapDrawable_459EB0().C())
 }
 
 //export nox_xxx_cliGetSpritePlayer_45A000
 func nox_xxx_cliGetSpritePlayer_45A000() *nox_drawable {
-	return (*nox_drawable)(GetClient().Cli().Objs.FirstPlayerList().C())
+	return (*nox_drawable)(GetClient().Cli().Objs.FirstPlayerDrawable_45A000().C())
 }
 
 //export sub_49BCD0
 func sub_49BCD0(dr *nox_drawable) {
-	GetClient().Cli().Objs.List5Delete(asDrawable(dr))
+	GetClient().Cli().Objs.UnlinkUpdatingDrawable_49BCD0(asDrawable(dr))
 }
 
 //export nox_xxx_client_4984B0_drawable
@@ -183,7 +183,7 @@ func sub_499290(a1_cgo int32) C.nox_point {
 func nox_xxx_updateSpritePosition_49AA90(dr *nox_drawable, x_cgo, y_cgo int32) {
 	x := int(x_cgo)
 	y := int(y_cgo)
-	GetClient().Cli().Nox_xxx_updateSpritePosition_49AA90(asDrawable(dr), x, y)
+	GetClient().Cli().SetDrawablePosition_49AA90(asDrawable(dr), x, y)
 }
 
 //export nox_xxx_spriteCreate_48E970
@@ -191,12 +191,12 @@ func nox_xxx_spriteCreate_48E970(typeID_cgo int32, code uint16, x_cgo, y_cgo int
 	typeID := int(typeID_cgo)
 	x := int(x_cgo)
 	y := int(y_cgo)
-	return (*nox_drawable)(GetClient().Nox_xxx_spriteCreate_48E970(typeID, code, x, y).C())
+	return (*nox_drawable)(GetClient().CreateNetworkDrawable_48E970(typeID, code, x, y).C())
 }
 
 //export nox_xxx_spriteLoadError_4356E0
 func nox_xxx_spriteLoadError_4356E0() {
-	GetClient().Cli().Nox_xxx_spriteLoadError_4356E0()
+	GetClient().Cli().MarkDrawableLoadError_4356E0()
 }
 
 func Sub_4523D0(p unsafe.Pointer) {

@@ -70,9 +70,9 @@ func (c *Client) handleTurnUndeadFXPacketNative48EA70(data []byte) int {
 		},
 		frame:           c.srv.Frame,
 		directionVector: server.SinCosDir,
-		spawn:           c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:           c.LoadAndLinkDrawable_45A360,
 		secondaryUpdate: legacy.Get_nox_xxx_sprite_4CA540(),
-		activate:        c.Objs.List5Add,
-		sightDestroy:    c.Objs.List6Add,
+		activate:        c.Objs.LinkUpdatingDrawable_49BC80,
+		sightDestroy:    c.Objs.LinkOffscreenCleanupDrawable_49BAB0,
 	})
 }

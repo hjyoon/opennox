@@ -7,7 +7,7 @@ func spawnQuestBurstSparks(pos image.Point, typeID int32, intensity byte) {
 	maxSpeed := 2400*value/255 + 200
 	minLifetime := 10*value/255 + 5
 	for range 180*value/255 + 10 {
-		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), pos)
+		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), pos)
 		if d == nil {
 			continue
 		}
@@ -19,6 +19,6 @@ func spawnQuestBurstSparks(pos image.Point, typeID int32, intensity byte) {
 		d.ZVal = uint16(drawFXRandom(5, 15, 834))
 		d.ZVal2 = 0
 		d.VelZ = int8(drawFXRandom(0, 8, 836))
-		GetClient().Cli().Objs.List34Add(d)
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 	}
 }

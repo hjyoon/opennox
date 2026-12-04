@@ -129,8 +129,8 @@ func TestHandleClientPredictLinearNative48EA70HighAddress(t *testing.T) {
 	if got := math.Float32frombits(dr.Field_119); got != 0.25 {
 		t.Fatalf("damping = %g, want 0.25", got)
 	}
-	if dr.Field_115 != unsafe.Pointer(secondaryMarker) {
-		t.Fatalf("secondary callback = %p, want %p", dr.Field_115, secondaryMarker)
+	if dr.SecondaryClientUpdateFuncPtr != unsafe.Pointer(secondaryMarker) {
+		t.Fatalf("secondary callback = %p, want %p", dr.SecondaryClientUpdateFuncPtr, secondaryMarker)
 	}
 	if dr.DrawFuncPtr != unsafe.Pointer(drawMarker) || dr.ClientUpdateFuncPtr != unsafe.Pointer(updateMarker) {
 		t.Fatalf("draw/update callbacks were corrupted: draw=%p update=%p", dr.DrawFuncPtr, dr.ClientUpdateFuncPtr)

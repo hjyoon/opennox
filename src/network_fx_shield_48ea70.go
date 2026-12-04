@@ -79,7 +79,7 @@ func (c *Client) handleShieldFXPacketNative48EA70(data []byte) int {
 		typeID: func(_ int, name string) int {
 			return c.Things.IndByID(name)
 		},
-		eachNear: c.Objs.EachInRect,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		eachNear: c.Objs.ForEachDrawableInRect_49AB00,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 	})
 }

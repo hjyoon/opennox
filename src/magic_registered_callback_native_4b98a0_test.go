@@ -127,7 +127,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		if dr == nil {
 			t.Fatal("real native drawable pool exhausted")
 		}
-		cl.Objs.Count, cl.Objs.List1 = 1, dr
+		cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 		dr.ObjFlags = 0x1000000
 		dr.PosVec = image.Pt(164, 280)
 		dr.ZVal, dr.ZVal2 = 8, 3
@@ -194,7 +194,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 				t.Fatalf("magic callback changed unrelated drawable byte%d", i)
 			}
 		}
-		if result != 1 || cl.Objs.Count != 1 || cl.Objs.List1 != dr || cl.Objs.DeadlineList != nil || !bytes.Equal(initialVP, registeredEffectBytes4B7540(vp)) || s.Frame() != frame || s.TickRate() != 60 || s.Rand.Logic.Index() != logic {
+		if result != 1 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr || cl.Objs.ExpiryHead_712940 != nil || !bytes.Equal(initialVP, registeredEffectBytes4B7540(vp)) || s.Frame() != frame || s.TickRate() != 60 || s.Rand.Logic.Index() != logic {
 			t.Fatal("callback mutated viewport/frame/tick-rate/Logic-RNG/pool/lifetime or return")
 		}
 		wantOther := seed
@@ -205,8 +205,8 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 			t.Fatalf("callback consumed incorrect RNG steps: %d, want %d", s.Rand.Other.Index(), wantOther)
 		}
 		got := observation{result: result, logic: s.Rand.Logic.Index(), other: s.Rand.Other.Index(), drawable: after, drawData: registeredEffectBytes4B7540(d), pixels: slices.Clone(pix.Pix)}
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
-		if cl.Objs.Count != 0 || cl.Objs.List1 != nil || cl.Objs.DeadlineList != nil {
+		c.DeleteDrawable_45A4E0(dr)
+		if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("real native pool cleanup incomplete")
 		}
 		return got

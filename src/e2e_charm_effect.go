@@ -66,14 +66,14 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 			return false
 		}
 		orbType := uint32(noxClient.Things.IndByID("CharmOrb"))
-		for dr := noxClient.Objs.FirstList2(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstSightOccluder_45A030(); dr != nil; dr = dr.Next() {
 			if dr.TypeIDVal == orbType {
 				observed = true
 				e2eLog.Printf("CHARM VISIBLE: ray-kind=2 CharmRay=true CharmOrb=%p position=%v elapsed=%d", dr, dr.PosVec, noxServer.Frame()-frame)
 				return true
 			}
 		}
-		for _, dr := range noxClient.Objs.AllList1() {
+		for _, dr := range noxClient.Objs.AllDrawables() {
 			if dr.TypeIDVal == orbType {
 				observed = true
 				e2eLog.Printf("CHARM VISIBLE: ray-kind=2 CharmRay=true CharmOrb=%p position=%v elapsed=%d", dr, dr.PosVec, noxServer.Frame()-frame)

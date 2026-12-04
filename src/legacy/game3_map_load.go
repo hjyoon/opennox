@@ -37,7 +37,7 @@ type game3MapServices struct {
 var game3MapFactory = game3MapRuntime
 
 func game3MapLoadError() {
-	GetClient().Cli().Nox_xxx_spriteLoadError_4356E0()
+	GetClient().Cli().MarkDrawableLoadError_4356E0()
 }
 func game3MapFloatInt(v float32) int32 { return server.X87TruncateSignedDWORD419A70(v) }
 func game3MapTOC(v uint16) uint16      { return uint16(MapObjectTypeIndexForCode_42C2B0(v)) }
@@ -74,7 +74,7 @@ func game3MapRuntime() game3MapServices {
 		rw: func(p []byte) { _, _ = cryptfile.Global().ReadWrite(p) }, crc: func(p []byte) { _ = cryptfile.Global().ReadMaybeAlign(p) },
 		seek: func(n int32) { _ = cryptfile.Global().Seek(int64(n), io.SeekCurrent) },
 		sprite: func(id int32, p image.Point) *client.Drawable {
-			return GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(id), p)
+			return GetClient().LoadAndLinkDrawable_45A360(int(id), p)
 		},
 		failed: game3MapLoadError,
 		typeID: func(name string) uint32 { return uint32(GetClient().Cli().Things.IndByID(name)) },
@@ -305,7 +305,7 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 		if version >= 61 {
 			_ = s.u32()
 			if s.u8() == 1 {
-				GetClient().Cli().Objs.MinimapAdd(d, 1)
+				GetClient().Cli().Objs.AddMinimapReasons_459DD0(d, 1)
 			}
 		}
 	}

@@ -168,7 +168,7 @@ func (sc *e2eScenario) checkPlayerStatusAnimation(kind, name, screenPrefix strin
 func e2eVisibleSlowParticles() int {
 	typeID := noxClient.Things.IndByID("YellowBubbleParticle")
 	visible := 0
-	for _, particle := range noxClient.Objs.AllList1() {
+	for _, particle := range noxClient.Objs.AllDrawables() {
 		if int(particle.TypeIDVal) == typeID && noxClient.Viewport().ToScreenPos(particle.Pos()).In(noxClient.Viewport().Screen) {
 			visible++
 		}

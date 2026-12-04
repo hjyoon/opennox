@@ -13,8 +13,9 @@ import (
 )
 
 const (
-	Nox_drawable_2d_index_cap = 47
-	Nox_drawable_2d_div       = 128
+	// GAME.EXE 0049A8E0 allocates the grid and 0049AA00 indexes its 128-pixel cells.
+	drawableSpatialGridSide = 47
+	DrawableSpatialCellSize = 128
 )
 
 const (
@@ -57,29 +58,29 @@ func (c *Client) DrawableLinkThing(dr *Drawable, typeID int) int {
 	}
 	dr.LinkType(typeID, typ)
 	if typ.Lifetime != 0 {
-		c.Objs.TransparentDecay(dr, int(typ.Lifetime))
+		c.Objs.ScheduleDrawableExpiry_49B950(dr, int(typ.Lifetime))
 	}
 	return 1
 }
 
-func (c *Client) Nox_xxx_updateSpritePosition_49AA90(dr *Drawable, x, y int) {
+func (c *Client) SetDrawablePosition_49AA90(dr *Drawable, x, y int) {
 	dr.PreviousPositionX = uint32(dr.PosVec.X)
 	dr.PreviousPositionY = uint32(dr.PosVec.Y)
 	if x < 0 || x >= 5888 || y < 0 || y >= 5888 {
 		x = 50
 		y = 50
 		if (dr.ObjFlags & 0x400000) == 0 {
-			c.Objs.List34Add(dr)
+			c.Objs.LinkEvictableDrawable_45A110(dr)
 		}
 	}
 	dr.PosVec.X = x
 	dr.PosVec.Y = y
 	dr.PreviousPositionFrame = dr.PositionUpdateFrame
 	dr.PositionUpdateFrame = c.Server.Frame()
-	c.Objs.AddIndex2D(dr)
+	c.Objs.UpdateDrawableSpatialCell_49AA00(dr)
 }
 
-func (c *Client) Nox_xxx_cliDestroyObj_45A9A0(dr *Drawable) {
+func (c *Client) DeactivateDrawable_45A9A0(dr *Drawable) {
 	//c.Objs.Ext.Delete(dr)
 	dr.ObjFlags &= 0xFFFFFFFB
 }
@@ -88,21 +89,21 @@ type clientDrawables struct {
 	c   *Client
 	Ext clientDrawablesExt
 
-	Alloc        alloc.ClassT[Drawable]
-	Count        int
-	List1        *Drawable
-	List2        *Drawable
-	list3        *Drawable
-	List4        *Drawable
-	list5        *Drawable
-	playerList   *Drawable
-	minimapList  *Drawable
-	List6        *Drawable
-	DeadlineList *Drawable
-	List8        *Drawable
-	Index2D      [][]*Drawable
-	Index2DSize  int
-	LoadError    bool
+	Alloc                       alloc.ClassT[Drawable] // GAME.EXE 006D3DD4.
+	Count                       int                    // GAME.EXE 006D3DD0.
+	DrawableHead_6D3DC0         *Drawable
+	SightOccluderHead_6D3DBC    *Drawable
+	evictableHead_6D3DC8        *Drawable
+	EvictableTail_6D3DCC        *Drawable
+	updateHead_712984           *Drawable
+	playerHead_6D3DDC           *Drawable
+	minimapHead_6D3DD8          *Drawable
+	OffscreenCleanupHead_712944 *Drawable
+	ExpiryHead_712940           *Drawable
+	AudioLoopHead_6D3DC4        *Drawable
+	Index2D                     [][]*Drawable // GAME.EXE 007122AC.
+	Index2DSize                 int           // GAME.EXE 007122B0.
+	LoadError                   bool
 }
 
 func (c *clientDrawables) New() *Drawable {
@@ -139,19 +140,19 @@ func (c *clientDrawables) Free() {
 	c.Ext.free()
 	c.freeIndex2D()
 	c.Alloc.Free()
-	c.List1 = nil
-	c.List2 = nil
-	c.list3 = nil
-	c.List4 = nil
+	c.DrawableHead_6D3DC0 = nil
+	c.SightOccluderHead_6D3DBC = nil
+	c.evictableHead_6D3DC8 = nil
+	c.EvictableTail_6D3DCC = nil
 	c.Count = 0
 }
 
-func (c *Client) Nox_xxx_spriteLoadError_4356E0() {
+func (c *Client) MarkDrawableLoadError_4356E0() {
 	c.Objs.LoadError = true
 }
 
 func (c *clientDrawables) initIndex2D() {
-	c.Index2DSize = Nox_drawable_2d_index_cap
+	c.Index2DSize = drawableSpatialGridSide
 	c.Index2D = make([][]*Drawable, c.Index2DSize)
 	for i := 0; i < c.Index2DSize; i++ {
 		c.Index2D[i] = make([]*Drawable, c.Index2DSize)
@@ -163,215 +164,215 @@ func (c *clientDrawables) freeIndex2D() {
 	c.Index2DSize = 0
 }
 
-func (c *clientDrawables) FirstList1() *Drawable {
-	return c.List1
+func (c *clientDrawables) FirstDrawable_45A060() *Drawable {
+	return c.DrawableHead_6D3DC0
 }
 
-func (c *clientDrawables) AllList1() []*Drawable {
+func (c *clientDrawables) AllDrawables() []*Drawable {
 	var out []*Drawable
-	for dr := c.List1; dr != nil; dr = dr.NextDrawable {
+	for dr := c.DrawableHead_6D3DC0; dr != nil; dr = dr.NextDrawable {
 		out = append(out, dr)
 	}
 	return out
 }
 
-func (c *clientDrawables) FirstList2() *Drawable {
-	return c.List2
+func (c *clientDrawables) FirstSightOccluder_45A030() *Drawable {
+	return c.SightOccluderHead_6D3DBC
 }
 
-func (c *clientDrawables) FirstList5() *Drawable {
-	return c.list5
+func (c *clientDrawables) FirstUpdatingDrawable_49BD40() *Drawable {
+	return c.updateHead_712984
 }
 
-func (c *clientDrawables) FirstList8() *Drawable {
-	return c.List8
+func (c *clientDrawables) FirstAudioLoopDrawable_45A090() *Drawable {
+	return c.AudioLoopHead_6D3DC4
 }
 
-func (c *clientDrawables) FirstMinimapList() *Drawable {
-	return c.minimapList
+func (c *clientDrawables) FirstMinimapDrawable_459EB0() *Drawable {
+	return c.minimapHead_6D3DD8
 }
 
-func (c *clientDrawables) FirstPlayerList() *Drawable {
-	return c.playerList
+func (c *clientDrawables) FirstPlayerDrawable_45A000() *Drawable {
+	return c.playerHead_6D3DDC
 }
 
-func (c *clientDrawables) List34Add(dr *Drawable) {
-	dr.Field_98 = nil
-	dr.Field_97 = c.list3
-	if c.list3 != nil {
-		c.list3.Field_98 = dr
+func (c *clientDrawables) LinkEvictableDrawable_45A110(dr *Drawable) {
+	dr.PreviousEvictableDrawable = nil
+	dr.NextEvictableDrawable = c.evictableHead_6D3DC8
+	if c.evictableHead_6D3DC8 != nil {
+		c.evictableHead_6D3DC8.PreviousEvictableDrawable = dr
 	} else {
-		c.List4 = dr
+		c.EvictableTail_6D3DCC = dr
 	}
-	c.list3 = dr
+	c.evictableHead_6D3DC8 = dr
 	dr.ObjFlags |= 0x400000
 }
 
-func (c *clientDrawables) List34Delete(dr *Drawable) {
+func (c *clientDrawables) UnlinkEvictableDrawable_45A160(dr *Drawable) {
 	if (dr.Flags() & 0x400000) == 0 {
 		return
 	}
-	if dr2 := dr.Field_98; dr2 != nil {
-		dr2.Field_97 = dr.Field_97
+	if previous := dr.PreviousEvictableDrawable; previous != nil {
+		previous.NextEvictableDrawable = dr.NextEvictableDrawable
 	} else {
-		c.list3 = dr.Field_97
+		c.evictableHead_6D3DC8 = dr.NextEvictableDrawable
 	}
-	if dr2 := dr.Field_97; dr2 != nil {
-		dr2.Field_98 = dr.Field_98
+	if next := dr.NextEvictableDrawable; next != nil {
+		next.PreviousEvictableDrawable = dr.PreviousEvictableDrawable
 	} else {
-		c.List4 = dr.Field_98
+		c.EvictableTail_6D3DCC = dr.PreviousEvictableDrawable
 	}
 	dr.ObjFlags &= 0xFFBFFFFF
 }
 
-func (c *clientDrawables) List5Add(dr *Drawable) {
+func (c *clientDrawables) LinkUpdatingDrawable_49BC80(dr *Drawable) {
 	if dr.InClientUpdateList != 0 {
 		return
 	}
 	dr.PreviousUpdatingDrawable = nil
-	dr.NextUpdatingDrawable = c.list5
-	if c.list5 != nil {
-		c.list5.PreviousUpdatingDrawable = dr
+	dr.NextUpdatingDrawable = c.updateHead_712984
+	if c.updateHead_712984 != nil {
+		c.updateHead_712984.PreviousUpdatingDrawable = dr
 	}
-	c.list5 = dr
+	c.updateHead_712984 = dr
 	dr.InClientUpdateList = 1
 }
 
-func (c *clientDrawables) List5Delete(dr *Drawable) {
+func (c *clientDrawables) UnlinkUpdatingDrawable_49BCD0(dr *Drawable) {
 	if dr.InClientUpdateList == 0 {
 		return
 	}
-	if v2 := dr.PreviousUpdatingDrawable; v2 != nil {
-		v2.NextUpdatingDrawable = dr.NextUpdatingDrawable
-		if v3 := dr.NextUpdatingDrawable; v3 != nil {
-			v3.PreviousUpdatingDrawable = dr.PreviousUpdatingDrawable
+	if previous := dr.PreviousUpdatingDrawable; previous != nil {
+		previous.NextUpdatingDrawable = dr.NextUpdatingDrawable
+		if next := dr.NextUpdatingDrawable; next != nil {
+			next.PreviousUpdatingDrawable = dr.PreviousUpdatingDrawable
 			dr.InClientUpdateList = 0
 			return
 		}
 	} else {
-		c.list5 = dr.NextUpdatingDrawable
-		if v4 := dr.NextUpdatingDrawable; v4 != nil {
-			v4.PreviousUpdatingDrawable = nil
+		c.updateHead_712984 = dr.NextUpdatingDrawable
+		if next := dr.NextUpdatingDrawable; next != nil {
+			next.PreviousUpdatingDrawable = nil
 		}
 	}
 	dr.InClientUpdateList = 0
 }
 
-func (c *clientDrawables) List6Add(dr *Drawable) {
-	dr.Field_84 = nil
-	dr.Field_83 = c.List6
-	if c.List6 != nil {
-		c.List6.Field_84 = dr
+func (c *clientDrawables) LinkOffscreenCleanupDrawable_49BAB0(dr *Drawable) {
+	dr.PreviousOffscreenCleanup = nil
+	dr.NextOffscreenCleanup = c.OffscreenCleanupHead_712944
+	if c.OffscreenCleanupHead_712944 != nil {
+		c.OffscreenCleanupHead_712944.PreviousOffscreenCleanup = dr
 	}
-	c.List6 = dr
+	c.OffscreenCleanupHead_712944 = dr
 	dr.ObjFlags |= 0x200000
 }
 
-func (c *clientDrawables) List6Delete(dr *Drawable) {
+func (c *clientDrawables) UnlinkOffscreenCleanupDrawable_49BAF0(dr *Drawable) {
 	if dr.Flags()&0x200000 == 0 {
 		return
 	}
-	if v2 := dr.Field_84; v2 != nil {
-		v2.Field_83 = dr.Field_83
+	if previous := dr.PreviousOffscreenCleanup; previous != nil {
+		previous.NextOffscreenCleanup = dr.NextOffscreenCleanup
 	} else {
-		c.List6 = dr.Field_83
+		c.OffscreenCleanupHead_712944 = dr.NextOffscreenCleanup
 	}
-	if v3 := dr.Field_83; v3 != nil {
-		v3.Field_84 = dr.Field_84
+	if next := dr.NextOffscreenCleanup; next != nil {
+		next.PreviousOffscreenCleanup = dr.PreviousOffscreenCleanup
 	}
 	dr.ObjFlags &= 0xFFDFFFFF
 }
 
-func (c *clientDrawables) List8Add(dr *Drawable) {
-	dr.NextAudioDrawable = c.List8
+func (c *clientDrawables) LinkAudioLoopDrawable_459F40(dr *Drawable) {
+	dr.NextAudioDrawable = c.AudioLoopHead_6D3DC4
 	dr.PreviousAudioDrawable = nil
-	if c.List8 != nil {
-		c.List8.PreviousAudioDrawable = dr
+	if c.AudioLoopHead_6D3DC4 != nil {
+		c.AudioLoopHead_6D3DC4.PreviousAudioDrawable = dr
 	}
-	c.List8 = dr
+	c.AudioLoopHead_6D3DC4 = dr
 }
 
-func (c *clientDrawables) RemoveHealthBar(dr *Drawable, a2 uint8) {
+func (c *clientDrawables) RemoveMinimapReasons_459E30(dr *Drawable, reasons uint8) {
 	if dr.Flags()&0x80000000 == 0 {
 		return
 	}
-	set := (^a2 & dr.MinimapReasons) == 0
-	dr.MinimapReasons &= ^a2
-	if !set {
+	removeFromList := (^reasons & dr.MinimapReasons) == 0
+	dr.MinimapReasons &= ^reasons
+	if !removeFromList {
 		return
 	}
-	if v4 := dr.NextMinimapDrawable; v4 != nil {
-		v4.PreviousMinimapDrawable = dr.PreviousMinimapDrawable
+	if next := dr.NextMinimapDrawable; next != nil {
+		next.PreviousMinimapDrawable = dr.PreviousMinimapDrawable
 	}
-	if v5 := dr.PreviousMinimapDrawable; v5 != nil {
-		v5.NextMinimapDrawable = dr.NextMinimapDrawable
+	if previous := dr.PreviousMinimapDrawable; previous != nil {
+		previous.NextMinimapDrawable = dr.NextMinimapDrawable
 	} else {
-		c.minimapList = dr.NextMinimapDrawable
+		c.minimapHead_6D3DD8 = dr.NextMinimapDrawable
 	}
 	dr.ObjFlags &^= 0x80000000
 }
 
-func (c *clientDrawables) MinimapAdd(dr *Drawable, a2 uint8) {
+func (c *clientDrawables) AddMinimapReasons_459DD0(dr *Drawable, reasons uint8) {
 	if dr == nil {
 		return
 	}
-	dr.MinimapReasons |= a2
+	dr.MinimapReasons |= reasons
 	if dr.Flags()&0x80000000 != 0 {
 		return
 	}
-	for it := c.FirstMinimapList(); it != nil; it = it.Nox_xxx_cliNextMinimapObj_459EC0(it) {
+	for it := c.FirstMinimapDrawable_459EB0(); it != nil; it = it.NextMinimapDrawable_459EC0(it) {
 		// TODO: this happens when hosting a Solo map in Arena game mode and leads to an infinite loop, so we prevent it
 		if dr == it {
 			return
 		}
 	}
-	v4 := c.minimapList
+	oldHead := c.minimapHead_6D3DD8
 	dr.PreviousMinimapDrawable = nil
-	dr.NextMinimapDrawable = v4
-	if c.minimapList != nil {
-		c.minimapList.PreviousMinimapDrawable = dr
+	dr.NextMinimapDrawable = oldHead
+	if c.minimapHead_6D3DD8 != nil {
+		c.minimapHead_6D3DD8.PreviousMinimapDrawable = dr
 	}
-	c.minimapList = dr
+	c.minimapHead_6D3DD8 = dr
 	dr.ObjFlags |= 0x80000000
 }
 
-func (c *clientDrawables) DeadlineRemove(dr *Drawable) {
+func (c *clientDrawables) CancelDrawableExpiry_49BA10(dr *Drawable) {
 	if dr.Deadline == 0 {
 		return
 	}
-	if v2 := dr.PreviousExpiringDrawable; v2 != nil {
-		v2.NextExpiringDrawable = dr.NextExpiringDrawable
+	if previous := dr.PreviousExpiringDrawable; previous != nil {
+		previous.NextExpiringDrawable = dr.NextExpiringDrawable
 	} else {
-		c.DeadlineList = dr.NextExpiringDrawable
+		c.ExpiryHead_712940 = dr.NextExpiringDrawable
 	}
-	if v3 := dr.NextExpiringDrawable; v3 != nil {
-		v3.PreviousExpiringDrawable = dr.PreviousExpiringDrawable
+	if next := dr.NextExpiringDrawable; next != nil {
+		next.PreviousExpiringDrawable = dr.PreviousExpiringDrawable
 	}
 	dr.Deadline = 0
 }
 
-func (c *clientDrawables) TransparentDecay(dr *Drawable, lifetime int) {
+func (c *clientDrawables) ScheduleDrawableExpiry_49B950(dr *Drawable, lifetime int) {
 	if dr.Deadline != 0 {
-		c.DeadlineRemove(dr)
+		c.CancelDrawableExpiry_49BA10(dr)
 	}
-	v2 := c.c.Server.Frame() + uint32(lifetime)
-	dr.Deadline = v2
-	if c.DeadlineList == nil {
+	expireAt := c.c.Server.Frame() + uint32(lifetime)
+	dr.Deadline = expireAt
+	if c.ExpiryHead_712940 == nil {
 		dr.NextExpiringDrawable = nil
 		dr.PreviousExpiringDrawable = nil
-		c.DeadlineList = dr
+		c.ExpiryHead_712940 = dr
 		return
 	}
 
 	var last *Drawable
-	for it := c.DeadlineList; it != nil; it = it.NextExpiringDrawable {
-		if it.Deadline >= v2 {
+	for it := c.ExpiryHead_712940; it != nil; it = it.NextExpiringDrawable {
+		if it.Deadline >= expireAt {
 			dr.NextExpiringDrawable = it
 			dr.PreviousExpiringDrawable = it.PreviousExpiringDrawable
-			if v5 := it.PreviousExpiringDrawable; v5 != nil {
-				v5.NextExpiringDrawable = dr
+			if previous := it.PreviousExpiringDrawable; previous != nil {
+				previous.NextExpiringDrawable = dr
 			} else {
-				c.DeadlineList = dr
+				c.ExpiryHead_712940 = dr
 			}
 			it.PreviousExpiringDrawable = dr
 			return
@@ -396,7 +397,7 @@ func (c *clientDrawables) ByNetCode32(code uint32) *Drawable {
 }
 
 func (c *clientDrawables) ByNetCodeStatic(id int) *Drawable {
-	for dr := c.List1; dr != nil; dr = dr.NextDrawable {
+	for dr := c.DrawableHead_6D3DC0; dr != nil; dr = dr.NextDrawable {
 		if dr.Class()&0x20400000 != 0 && dr.NetCode32 == uint32(id) {
 			return dr
 		}
@@ -405,7 +406,7 @@ func (c *clientDrawables) ByNetCodeStatic(id int) *Drawable {
 }
 
 func (c *clientDrawables) ByNetCodeDynamic(id int) *Drawable {
-	for dr := c.List1; dr != nil; dr = dr.NextDrawable {
+	for dr := c.DrawableHead_6D3DC0; dr != nil; dr = dr.NextDrawable {
 		if dr.Class()&0x20400000 == 0 && dr.NetCode32 == uint32(id) {
 			return dr
 		}
@@ -422,46 +423,46 @@ func (c *clientDrawables) IsPlayer(dr *Drawable) bool {
 	return false
 }
 
-func (c *clientDrawables) PlayerListAdd(dr *Drawable) {
-	dr.NextPlayer = c.playerList
+func (c *clientDrawables) LinkPlayerDrawable_459ED0(dr *Drawable) {
+	dr.NextPlayer = c.playerHead_6D3DDC
 	dr.PreviousPlayer = nil
-	if c.playerList != nil {
-		c.playerList.PreviousPlayer = dr
+	if c.playerHead_6D3DDC != nil {
+		c.playerHead_6D3DDC.PreviousPlayer = dr
 	}
-	c.playerList = dr
+	c.playerHead_6D3DDC = dr
 }
 
-func (c *clientDrawables) PlayerListDelete(dr *Drawable) {
-	if v2 := dr.NextPlayer; v2 != nil {
-		v2.PreviousPlayer = dr.PreviousPlayer
+func (c *clientDrawables) UnlinkPlayerDrawable_459F00(dr *Drawable) {
+	if next := dr.NextPlayer; next != nil {
+		next.PreviousPlayer = dr.PreviousPlayer
 	}
-	if v3 := dr.PreviousPlayer; v3 != nil {
-		v3.NextPlayer = dr.NextPlayer
+	if previous := dr.PreviousPlayer; previous != nil {
+		previous.NextPlayer = dr.NextPlayer
 	} else {
-		c.playerList = dr.NextPlayer
+		c.playerHead_6D3DDC = dr.NextPlayer
 	}
 }
 
-func (c *clientDrawables) Index2DRemove(dr *Drawable, ext *DrawableExt) {
-	if v := dr.PreviousInSpatialCell; v != nil {
-		v.NextInSpatialCell = dr.NextInSpatialCell
-	} else if ext.Field99 != nil {
-		*ext.Field99 = dr.NextSpatialDrawable()
+func (c *clientDrawables) UnlinkDrawableSpatialCell_49A9B0(dr *Drawable, ext *DrawableExt) {
+	if previous := dr.PreviousInSpatialCell; previous != nil {
+		previous.NextInSpatialCell = dr.NextInSpatialCell
+	} else if ext.SpatialCellHeadSlot != nil {
+		*ext.SpatialCellHeadSlot = dr.NextSpatialDrawable()
 	}
-	if v := dr.NextInSpatialCell; v != nil {
-		v.PreviousInSpatialCell = dr.PreviousInSpatialCell
+	if next := dr.NextInSpatialCell; next != nil {
+		next.PreviousInSpatialCell = dr.PreviousInSpatialCell
 	}
-	ext.Field99 = nil
+	ext.SpatialCellHeadSlot = nil
 }
 
-func (c *clientDrawables) AddIndex2D(dr *Drawable) {
+func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(dr *Drawable) {
 	pos := dr.Pos()
-	xi := pos.X / Nox_drawable_2d_div
-	yi := pos.Y / Nox_drawable_2d_div
+	xi := pos.X / DrawableSpatialCellSize
+	yi := pos.Y / DrawableSpatialCellSize
 
 	ext := dr.SetExt()
-	if ext.Field99 != nil {
-		c.Index2DRemove(dr, ext)
+	if ext.SpatialCellHeadSlot != nil {
+		c.UnlinkDrawableSpatialCell_49A9B0(dr, ext)
 	}
 
 	dr.PreviousInSpatialCell = nil
@@ -473,33 +474,33 @@ func (c *clientDrawables) AddIndex2D(dr *Drawable) {
 	if yi < 0 || yi >= len(index) {
 		return
 	}
-	v4 := index[yi]
-	dr.NextInSpatialCell = v4
-	if v4 != nil {
-		v4.PreviousInSpatialCell = dr
+	oldCellHead := index[yi]
+	dr.NextInSpatialCell = oldCellHead
+	if oldCellHead != nil {
+		oldCellHead.PreviousInSpatialCell = dr
 	}
 	c.Index2D[xi][yi] = dr
 
-	ext.Field99 = &c.Index2D[xi][yi]
+	ext.SpatialCellHeadSlot = &c.Index2D[xi][yi]
 }
 
-func (c *clientDrawables) EachInRect(rect image.Rectangle, fnc func(dr *Drawable)) {
+func (c *clientDrawables) ForEachDrawableInRect_49AB00(rect image.Rectangle, fnc func(dr *Drawable)) {
 	if fnc == nil {
 		return
 	}
-	xs := rect.Min.X / Nox_drawable_2d_div
+	xs := rect.Min.X / DrawableSpatialCellSize
 	if xs < 0 {
 		xs = 0
 	}
-	ys := rect.Min.Y / Nox_drawable_2d_div
+	ys := rect.Min.Y / DrawableSpatialCellSize
 	if ys < 0 {
 		ys = 0
 	}
-	xe := rect.Max.X / Nox_drawable_2d_div
+	xe := rect.Max.X / DrawableSpatialCellSize
 	if xe >= c.Index2DSize {
 		xe = c.Index2DSize - 1
 	}
-	ye := rect.Max.Y / Nox_drawable_2d_div
+	ye := rect.Max.Y / DrawableSpatialCellSize
 	if ye >= c.Index2DSize {
 		ye = c.Index2DSize - 1
 	}
@@ -570,106 +571,106 @@ type DrawableUnionDoor struct {
 }
 
 type Drawable struct {
-	Field_0                  uint32            // 0, 0
-	Field_1                  uint32            // 1, 4
-	Field_2                  unsafe.Pointer    // 2, 8
-	PosVec                   image.Point       // 3, 12
-	PositionUpdateFrame      uint32            // PE32 offset 0x014.
-	TeamVal                  server.ObjectTeam // 6, 24
-	PreviousPositionX        uint32            // PE32 offset 0x020.
-	PreviousPositionY        uint32            // PE32 offset 0x024.
-	PreviousPositionFrame    uint32            // PE32 offset 0x028.
-	Shape                    server.Shape      // 11, 44
-	ZSizeMin                 float32           // 24, 96
-	ZSizeMax                 float32           // 25, 100
-	ZVal                     uint16            // 26, 104
-	ZVal2                    uint16            // 26, 106
-	TypeIDVal                uint32            // 27, 108, thing ID? pointer? union?
-	ObjClass                 object.Class      // 28, 112
-	ObjSubClass              object.SubClass   // 29, 116
-	ObjFlags                 object.Flags      // 30, 120
-	Buffs                    uint32            // 31, 124
-	NetCode32                uint32            // 32, 128, npc ID?
-	SightEdgeVisible         uint32            // PE32 offset 0x084.
-	LightFlags               uint32            // 34, 136, 0
-	LightIntensity           float32           // 35, 140, 1
-	LightIntensityRad        uint32            // 36, 144, 2
-	LightIntensityU16        uint32            // 37, 148, 3
-	LightColor               noxrender.RGB     // 38-40, 152-160, 4-6
-	LightDir                 uint16            // 41, 164
-	LightPenumbra            uint16            // 41, 166
-	Field_42                 uint32            // 42, 168
-	SubtractLight            uint32            // PE32 offset 0x0AC.
-	Field_44                 uint32            // 44, 176
-	data_45                  [5]uint32
-	data_50                  [10]uint32
-	data_60                  [5]uint32
-	Field_65                 uint32         // 65, 260
-	Field_66                 uint32         // 66, 264
-	Field_67                 uint32         // 67, 268
-	Field_68                 uint32         // 68, 272
-	AnimInd                  uint32         // 69, 276
-	XStatusFlags             uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
-	MinimapReasons           uint8          // PE32 offset 0x11C.
-	Field_71_1               uint8          // 71, 285
-	Field_71_2               uint16         // 71, 286
-	LastNetworkUpdateFrame   uint32         // PE32 offset 0x120.
-	Field_73_1               uint16         // 73, 292
-	Field_73_2               uint16         // 73, 294
-	VelZ                     int8           // 74, 296
-	AnimDir                  byte           // 74, 297
-	Weight                   byte           // 74, 298
-	Field_74_4               byte           // 74, 299
-	DrawFuncPtr              unsafe.Pointer // 75, 300, (*DrawFuncPtr)(uint32_t*, nox_drawable*) same as CObjectType->draw_func
-	DrawData                 unsafe.Pointer // 76, 304
-	AnimFrameSlave           uint32         // 77, 308
-	Field_78                 uint32         // 78, 312
-	AnimStart                uint32         // 79, 316
-	Field_80                 uint32         // 80, 320
-	Field_81                 uint32         // 81, 324
-	Field_82                 uint32         // 82, 328
-	Field_83                 *Drawable      // 83, 332
-	Field_84                 *Drawable      // 84, 336
-	LastVisibleDrawFrame     uint32         // PE32 offset 0x154.
-	FloorStampPass           uint32         // PE32 offset 0x158. Pass marker checked before stamping sprites at 00476953.
-	NextExpiringDrawable     *Drawable      // PE32 offset 0x15C.
-	PreviousExpiringDrawable *Drawable      // PE32 offset 0x160.
-	Deadline                 uint32         // 89, 356
-	NextSightOccluder        *Drawable      // PE32 offset 0x168.
-	PreviousSightOccluder    *Drawable      // PE32 offset 0x16C.
-	NextDrawable             *Drawable      // PE32 offset 0x170.
-	PreviousDrawable         *Drawable      // PE32 offset 0x174.
-	NextUpdatingDrawable     *Drawable      // PE32 offset 0x178.
-	PreviousUpdatingDrawable *Drawable      // PE32 offset 0x17C.
-	InClientUpdateList       uint32         // 96, 384
-	Field_97                 *Drawable      // 97, 388
-	Field_98                 *Drawable      // 98, 392
-	SpatialCellHeadSlot      **Drawable     // PE32 offset 0x18C.
-	NextInSpatialCell        *Drawable      // PE32 offset 0x190.
-	PreviousInSpatialCell    *Drawable      // PE32 offset 0x194.
-	NextMinimapDrawable      *Drawable      // PE32 offset 0x198.
-	PreviousMinimapDrawable  *Drawable      // PE32 offset 0x19C.
-	NextPlayer               *Drawable      // PE32 offset 0x1A0.
-	PreviousPlayer           *Drawable      // PE32 offset 0x1A4.
-	NextAudioDrawable        *Drawable      // PE32 offset 0x1A8.
-	PreviousAudioDrawable    *Drawable      // PE32 offset 0x1AC.
-	Union                    DrawableUnion  // 108, 432
-	Field_113                uint32         // 113, 452
-	EffectListHead           *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
-	Field_115                unsafe.Pointer // 115, 460
-	ClientUpdateFuncPtr      unsafe.Pointer // 116, 464
-	Field_117                uint32         // 117, 468
-	Field_118                uint32         // 118, 472
-	Field_119                uint32         // 119, 476
-	FadingOut                uint32         // PE32 offset 0x1E0.
-	WasVisible               uint32         // PE32 offset 0x1E4.
-	HiddenByServer           uint32         // PE32 offset 0x1E8.
-	AudioLoop                uint32         // 123, 492
-	Field_124                unsafe.Pointer // 124, 496
-	Field_125                uint32         // 125, 500
-	Field_126                uint32         // 126, 504
-	Field_127                uint32         // 127, 508
-	clientHandle             uintptr        // EXT
+	Field_0                      uint32            // 0, 0
+	Field_1                      uint32            // 1, 4
+	Field_2                      unsafe.Pointer    // 2, 8
+	PosVec                       image.Point       // 3, 12
+	PositionUpdateFrame          uint32            // PE32 offset 0x014.
+	TeamVal                      server.ObjectTeam // 6, 24
+	PreviousPositionX            uint32            // PE32 offset 0x020.
+	PreviousPositionY            uint32            // PE32 offset 0x024.
+	PreviousPositionFrame        uint32            // PE32 offset 0x028.
+	Shape                        server.Shape      // 11, 44
+	ZSizeMin                     float32           // 24, 96
+	ZSizeMax                     float32           // 25, 100
+	ZVal                         uint16            // 26, 104
+	ZVal2                        uint16            // 26, 106
+	TypeIDVal                    uint32            // 27, 108, thing ID? pointer? union?
+	ObjClass                     object.Class      // 28, 112
+	ObjSubClass                  object.SubClass   // 29, 116
+	ObjFlags                     object.Flags      // 30, 120
+	Buffs                        uint32            // 31, 124
+	NetCode32                    uint32            // 32, 128, npc ID?
+	SightEdgeVisible             uint32            // PE32 offset 0x084.
+	LightFlags                   uint32            // 34, 136, 0
+	LightIntensity               float32           // 35, 140, 1
+	LightIntensityRad            uint32            // 36, 144, 2
+	LightIntensityU16            uint32            // 37, 148, 3
+	LightColor                   noxrender.RGB     // 38-40, 152-160, 4-6
+	LightDir                     uint16            // 41, 164
+	LightPenumbra                uint16            // 41, 166
+	Field_42                     uint32            // 42, 168
+	SubtractLight                uint32            // PE32 offset 0x0AC.
+	Field_44                     uint32            // 44, 176
+	data_45                      [5]uint32
+	data_50                      [10]uint32
+	data_60                      [5]uint32
+	Field_65                     uint32         // 65, 260
+	Field_66                     uint32         // 66, 264
+	Field_67                     uint32         // 67, 268
+	Field_68                     uint32         // 68, 272
+	AnimInd                      uint32         // 69, 276
+	XStatusFlags                 uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
+	MinimapReasons               uint8          // PE32 offset 0x11C.
+	Field_71_1                   uint8          // 71, 285
+	Field_71_2                   uint16         // 71, 286
+	LastNetworkUpdateFrame       uint32         // PE32 offset 0x120.
+	Field_73_1                   uint16         // 73, 292
+	Field_73_2                   uint16         // 73, 294
+	VelZ                         int8           // 74, 296
+	AnimDir                      byte           // 74, 297
+	Weight                       byte           // 74, 298
+	Field_74_4                   byte           // 74, 299
+	DrawFuncPtr                  unsafe.Pointer // 75, 300, (*DrawFuncPtr)(uint32_t*, nox_drawable*) same as CObjectType->draw_func
+	DrawData                     unsafe.Pointer // 76, 304
+	AnimFrameSlave               uint32         // 77, 308
+	Field_78                     uint32         // 78, 312
+	AnimStart                    uint32         // 79, 316
+	LastActivationFrame          uint32         // PE32 +0x140. Set by 0045A360 and refreshed by 0048E970.
+	Field_81                     uint32         // 81, 324
+	Field_82                     uint32         // 82, 328
+	NextOffscreenCleanup         *Drawable      // PE32 +0x14C. Linked by 0049BAB0.
+	PreviousOffscreenCleanup     *Drawable      // PE32 +0x150. Linked by 0049BAB0.
+	LastVisibleDrawFrame         uint32         // PE32 offset 0x154.
+	FloorStampPass               uint32         // PE32 offset 0x158. Pass marker checked before stamping sprites at 00476953.
+	NextExpiringDrawable         *Drawable      // PE32 offset 0x15C.
+	PreviousExpiringDrawable     *Drawable      // PE32 offset 0x160.
+	Deadline                     uint32         // PE32 +0x164. Expiry frame set by 0049B950.
+	NextSightOccluder            *Drawable      // PE32 offset 0x168.
+	PreviousSightOccluder        *Drawable      // PE32 offset 0x16C.
+	NextDrawable                 *Drawable      // PE32 offset 0x170.
+	PreviousDrawable             *Drawable      // PE32 offset 0x174.
+	NextUpdatingDrawable         *Drawable      // PE32 offset 0x178.
+	PreviousUpdatingDrawable     *Drawable      // PE32 offset 0x17C.
+	InClientUpdateList           uint32         // 96, 384
+	NextEvictableDrawable        *Drawable      // PE32 +0x184. Linked by 0045A110.
+	PreviousEvictableDrawable    *Drawable      // PE32 +0x188. Linked by 0045A110.
+	SpatialCellHeadSlot          **Drawable     // PE32 offset 0x18C.
+	NextInSpatialCell            *Drawable      // PE32 offset 0x190.
+	PreviousInSpatialCell        *Drawable      // PE32 offset 0x194.
+	NextMinimapDrawable          *Drawable      // PE32 offset 0x198.
+	PreviousMinimapDrawable      *Drawable      // PE32 offset 0x19C.
+	NextPlayer                   *Drawable      // PE32 offset 0x1A0.
+	PreviousPlayer               *Drawable      // PE32 offset 0x1A4.
+	NextAudioDrawable            *Drawable      // PE32 offset 0x1A8.
+	PreviousAudioDrawable        *Drawable      // PE32 offset 0x1AC.
+	Union                        DrawableUnion  // 108, 432
+	Field_113                    uint32         // 113, 452
+	EffectListHead               *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
+	SecondaryClientUpdateFuncPtr unsafe.Pointer // PE32 +0x1CC. Dispatched by 0049BD70.
+	ClientUpdateFuncPtr          unsafe.Pointer // 116, 464
+	Field_117                    uint32         // 117, 468
+	Field_118                    uint32         // 118, 472
+	Field_119                    uint32         // 119, 476
+	FadingOut                    uint32         // PE32 offset 0x1E0.
+	WasVisible                   uint32         // PE32 offset 0x1E4.
+	HiddenByServer               uint32         // PE32 offset 0x1E8.
+	AudioLoop                    uint32         // 123, 492
+	Field_124                    unsafe.Pointer // 124, 496
+	Field_125                    uint32         // 125, 500
+	Field_126                    uint32         // 126, 504
+	Field_127                    uint32         // 127, 508
+	clientHandle                 uintptr        // EXT
 }
 
 func (s *Drawable) C() unsafe.Pointer {
@@ -732,7 +733,7 @@ func (s *Drawable) Next() *Drawable {
 	return s.NextDrawable
 }
 
-func (s *Drawable) Nox_xxx_cliNextMinimapObj_459EC0(dr *Drawable) *Drawable {
+func (s *Drawable) NextMinimapDrawable_459EC0(dr *Drawable) *Drawable {
 	next := dr.NextMinimapDrawable
 	if dr != nil && dr == next {
 		panic("infinite loop!")

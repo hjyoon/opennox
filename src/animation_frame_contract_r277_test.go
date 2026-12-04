@@ -123,7 +123,7 @@ func frameRemoveFixtureR277(t *testing.T) (*Client, *client.Drawable, *client.An
 	if dr == nil {
 		t.Fatal("real isolated drawable pool allocation failed")
 	}
-	cl.Objs.List1, cl.Objs.Count = dr, 1
+	cl.Objs.DrawableHead_6D3DC0, cl.Objs.Count = dr, 1
 	ani, freeAnim := alloc.NewHigh(client.AnimationVector{})
 	t.Cleanup(freeAnim)
 	ani.Size = uint32(unsafe.Sizeof(*ani))
@@ -155,11 +155,11 @@ func TestAnimationFrameRemoveSignedBoundaryR277(t *testing.T) {
 			dr.AnimStart, ani.Val42 = spec.start, spec.delay
 			beforeDraw, beforeAnim := *dr, *ani
 			got := c.getAnimFrameInd(dr, ani)
-			alive := c.Objs.Count == 1 && c.Objs.List1 == dr
+			alive := c.Objs.Count == 1 && c.Objs.DrawableHead_6D3DC0 == dr
 			if int64(got) != spec.want || alive != spec.alive || c.Objs.Count != boolToFrameCountR277(spec.alive) {
 				t.Fatalf("Remove frame=%#x start=%#x delay=%d: result=%d count=%d alive=%t, want=%d/%t", spec.frame, spec.start, spec.delay, got, c.Objs.Count, alive, spec.want, spec.alive)
 			}
-			if !spec.alive && c.Objs.List1 != nil {
+			if !spec.alive && c.Objs.DrawableHead_6D3DC0 != nil {
 				t.Fatal("expired drawable still linked")
 			}
 			// Never dereference a record after it was returned to its real pool.

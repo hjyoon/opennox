@@ -73,8 +73,8 @@ func (s *Drawable) SetExt() *DrawableExt {
 }
 
 type DrawableExt struct {
-	Field99 **Drawable
-	Data    *DrawableExtData
+	SpatialCellHeadSlot **Drawable // Native slot corresponding to PE32 drawable +0x18C.
+	Data                *DrawableExtData
 }
 
 type DrawableExtData struct {

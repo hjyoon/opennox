@@ -74,8 +74,8 @@ func (c *Client) handleSmokeBlastPacketNative48EA70(data []byte) int {
 				c.Things.IndByID,
 			)
 		},
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		random:   c.srv.Rand.Other.Int,
-		activate: c.Objs.List34Add,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

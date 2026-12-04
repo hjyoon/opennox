@@ -65,7 +65,7 @@ func resetShopStock() {
 		for col := range shopCols {
 			cell := &shopInventoryRuntime[row+shopRows*col]
 			if cell.drawable != nil {
-				GetClient().Nox_xxx_spriteDelete_45A4B0(cell.drawable)
+				GetClient().FreeDrawable_45A4B0(cell.drawable)
 			}
 			*cell = shopStockCell{}
 		}
@@ -180,7 +180,7 @@ func addShopStock(typeID, code, price uint32, durability uint16, modifiers *[4]b
 		return 0
 	}
 	if cell.drawable == nil {
-		dr := GetClient().Nox_new_drawable_for_thing(int(int32(typeID)))
+		dr := GetClient().NewDrawableForThing_45A240(int(int32(typeID)))
 		if dr == nil {
 			return 0
 		}
@@ -237,7 +237,7 @@ func removeShopStock(code uint32) uint32 {
 	removeShopStockCode(cell, code)
 	cell.count--
 	if cell.count == 0 {
-		GetClient().Nox_xxx_spriteDelete_45A4B0(cell.drawable)
+		GetClient().FreeDrawable_45A4B0(cell.drawable)
 		cell.drawable, cell.price = nil, 0
 	}
 	return cell.count

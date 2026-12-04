@@ -92,7 +92,7 @@ func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, po
 			if cell.count != 0 {
 				continue
 			}
-			drawable := GetClient().Nox_new_drawable_for_thing(int(int32(typeID)))
+			drawable := GetClient().NewDrawableForThing_45A240(int(int32(typeID)))
 			cell.drawable = drawable
 			if drawable == nil {
 				printInventoryMessage("DrawablesExhausted")

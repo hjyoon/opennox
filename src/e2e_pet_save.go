@@ -196,7 +196,7 @@ func (sc *e2eScenario) AssertCampaignPetsReloaded(name string) {
 			return
 		}
 		minimap := make(map[uint32]bool)
-		for dr := noxClient.Objs.FirstMinimapList(); dr != nil; dr = dr.Nox_xxx_cliNextMinimapObj_459EC0(dr) {
+		for dr := noxClient.Objs.FirstMinimapDrawable_459EB0(); dr != nil; dr = dr.NextMinimapDrawable_459EC0(dr) {
 			minimap[dr.NetCode32] = true
 		}
 		e2eTransitionPets.pets, e2eTransitionPets.pixies = nil, nil

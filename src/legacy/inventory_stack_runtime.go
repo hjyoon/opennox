@@ -72,7 +72,7 @@ func inventoryDrawableItemData(drawable *client.Drawable) *client.DrawableUnionI
 }
 
 func cloneInventoryDrawable(source *client.Drawable) *client.Drawable {
-	drawable := GetClient().Nox_new_drawable_for_thing(int(int32(source.TypeIDVal)))
+	drawable := GetClient().NewDrawableForThing_45A240(int(int32(source.TypeIDVal)))
 	if drawable != nil {
 		drawable.ObjFlags |= 0x40000000
 		*inventoryDrawableItemData(drawable) = *inventoryDrawableItemData(source)

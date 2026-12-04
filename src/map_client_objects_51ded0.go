@@ -57,7 +57,7 @@ func saveClientObjectsNative51DED0(h saveClientObjectsHooks51DED0) error {
 
 func (s *Server) saveClientObjects51DED0(cf *cryptfile.CryptFile) error {
 	return saveClientObjectsNative51DED0(saveClientObjectsHooks51DED0{
-		first: noxClient.Objs.FirstList1,
+		first: noxClient.Objs.FirstDrawable_45A060,
 		serverVisible: func(typeInd int) bool {
 			return objectTypeNeedsServerInstance_4E3AD0(typeInd) != 0
 		},

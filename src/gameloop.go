@@ -1176,7 +1176,7 @@ func (c *Client) finishMapDownload() int {
 	if err != nil {
 		gameLog.Println("read downloaded map:", err)
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
-		c.Nox_xxx_spriteLoadError_4356E0()
+		c.MarkDrawableLoadError_4356E0()
 		return 0
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -1275,7 +1275,7 @@ func changeClientMap_43DEB0() error {
 			if err := nox_xxx_mapCliReadAll_4AC2B0(mapPath); err != nil {
 				err = fmt.Errorf("change map failed: %w", err)
 				gameLog.Println("client read map:", err)
-				c.Nox_xxx_spriteLoadError_4356E0()
+				c.MarkDrawableLoadError_4356E0()
 				return err
 			}
 			serviceDigitalAudio_43F1A0()

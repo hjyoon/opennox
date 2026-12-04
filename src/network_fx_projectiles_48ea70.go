@@ -222,9 +222,9 @@ func (c *Client) handleSentryRayFXPacketNative48EA70(data []byte) int {
 				&c.fxPointSparkTypes[3], "VioletSpark", c.Things.IndByID,
 			)
 		},
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		frame:    c.srv.Frame,
-		activate: c.Objs.List34Add,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }
 
@@ -236,10 +236,10 @@ func (c *Client) handleRicochetFXPacketNative48EA70(data []byte) int {
 				&c.fxPointSparkTypes[0], "BlueSpark", c.Things.IndByID,
 			)
 		},
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		activate: c.Objs.List34Add,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }
 
@@ -251,6 +251,6 @@ func (c *Client) handleGreenBoltFXPacketNative48EA70(data []byte) int {
 				&c.fxGreenBoltType, "GreenZap", c.Things.IndByID,
 			)
 		},
-		spawn: c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn: c.LoadAndLinkDrawable_45A360,
 	})
 }

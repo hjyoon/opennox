@@ -75,7 +75,7 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 				} else {
 					drawable := &client.Drawable{NetCode32: player.NetCodeVal}
 					drawable.TeamVal.ID = id
-					front.Cli().Objs.PlayerListAdd(drawable)
+					front.Cli().Objs.LinkPlayerDrawable_459ED0(drawable)
 				}
 			}
 			slots[2].StatusFlags = 1

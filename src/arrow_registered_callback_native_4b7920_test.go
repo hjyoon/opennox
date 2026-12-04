@@ -250,15 +250,15 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		d.SetClip(true)
 		d.SetImageClipBounds(vp.Screen)
 		d.SetPrimitiveClipBounds(vp.Screen)
-		primer := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("Arrow"), image.Pt(400, 280))
+		primer := c.LoadAndLinkDrawable_45A360(c.Things.IndByID("Arrow"), image.Pt(400, 280))
 		if primer == nil {
 			t.Fatal("actual renderer-cache primer allocation failed")
 		}
 		if legacy.Nox_thing_slave_draw(vp, primer) != 1 {
 			t.Fatal("actual renderer-cache primer image draw failed")
 		}
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(primer)
-		if cl.Objs.Count != 0 || cl.Objs.List1 != nil || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		c.DeleteDrawable_45A4E0(primer)
+		if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual renderer-cache primer cleanup incomplete")
 		}
 		for i := range pix.Pix {
@@ -280,7 +280,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 			pos.X = 400
 		}
 		typeName := map[string]string{"arrow": "Arrow", "weak-arrow": "WeakArrow", "tail": "ArrowTailLink", "weak-tail": "WeakArrowTailLink"}[kind]
-		dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID(typeName), pos)
+		dr := c.LoadAndLinkDrawable_45A360(c.Things.IndByID(typeName), pos)
 		if dr == nil {
 			t.Fatal("actual native drawable allocation failed")
 		}
@@ -325,8 +325,8 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 			case "clamp-life":
 				lifetime = 30
 			}
-			c.Objs.List34Add(dr)
-			c.Objs.TransparentDecay(dr, lifetime)
+			c.Objs.LinkEvictableDrawable_45A110(dr)
+			c.Objs.ScheduleDrawableExpiry_49B950(dr, lifetime)
 		} else {
 			if style == "nil-data" {
 				dr.DrawData = nil
@@ -348,8 +348,8 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		}
 		var tail *client.Drawable
 		if spawned {
-			tail = cl.Objs.List1
-			if tail == dr || tail == nil || tail.NextDrawable != dr || cl.Objs.Count != 2 || cl.Objs.List4 != tail || cl.Objs.DeadlineList != tail || tail.Deadline != frame+20 || tail.PosVec != previous || tail.UnionEffect().Field_108 != uint32(pos.X) || tail.UnionEffect().Field_109 != uint32(pos.Y) {
+			tail = cl.Objs.DrawableHead_6D3DC0
+			if tail == dr || tail == nil || tail.NextDrawable != dr || cl.Objs.Count != 2 || cl.Objs.EvictableTail_6D3DCC != tail || cl.Objs.ExpiryHead_712940 != tail || tail.Deadline != frame+20 || tail.PosVec != previous || tail.UnionEffect().Field_108 != uint32(pos.X) || tail.UnionEffect().Field_109 != uint32(pos.Y) {
 				t.Fatalf("actual tail spawn/position/activation/decay/native endpoint differs: direct=%t", direct)
 			}
 			tailName := "ArrowTailLink"
@@ -361,10 +361,10 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 			}
 			// Only the real list insertion and two position-cache fields may change.
 			expectedDR.PreviousDrawable = tail
-			if previous.X/client.Nox_drawable_2d_div == pos.X/client.Nox_drawable_2d_div && previous.Y/client.Nox_drawable_2d_div == pos.Y/client.Nox_drawable_2d_div {
+			if previous.X/client.DrawableSpatialCellSize == pos.X/client.DrawableSpatialCellSize && previous.Y/client.DrawableSpatialCellSize == pos.Y/client.DrawableSpatialCellSize {
 				expectedDR.PreviousInSpatialCell = tail
 			}
-		} else if cl.Objs.Count != 1 || cl.Objs.List1 != dr {
+		} else if cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 			t.Fatalf("callback mutated native pool/list count: direct=%t", direct)
 		}
 		if !isTail && dr.DrawData != nil && dr.AnimFrameSlave < uint32((*nativeStaticRandomDrawData)(dr.DrawData).count) {
@@ -414,10 +414,10 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 				}
 			}
 		}
-		for cl.Objs.List1 != nil {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(cl.Objs.List1)
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
 		}
-		if cl.Objs.Count != 0 || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		if cl.Objs.Count != 0 || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual pool/activation/deadline cleanup incomplete")
 		}
 		return got

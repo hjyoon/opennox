@@ -23,13 +23,13 @@ func (c *clientDrawInfo) Init(cl *Client) {
 
 func (c *clientDrawInfo) Free() {
 	if c.skull != nil {
-		c.c.Nox_xxx_spriteDelete_45A4B0(c.skull)
+		c.c.FreeDrawable_45A4B0(c.skull)
 	}
 	if c.crown != nil {
-		c.c.Nox_xxx_spriteDelete_45A4B0(c.crown)
+		c.c.FreeDrawable_45A4B0(c.crown)
 	}
 	if c.flag != nil {
-		c.c.Nox_xxx_spriteDelete_45A4B0(c.flag)
+		c.c.FreeDrawable_45A4B0(c.flag)
 	}
 	c.skull = nil
 	c.crown = nil
@@ -42,7 +42,7 @@ func (c *Client) DrawSpinningSkull(vp *noxrender.Viewport, dr *client.Drawable) 
 	vp2.Size = videoGetWindowSize()
 	obj := c.info.skull
 	if obj == nil {
-		obj = c.Nox_new_drawable_for_thing(c.Things.TypeByID("SpinningSkull").Index())
+		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("SpinningSkull").Index())
 		obj.ObjFlags |= 0x1000000
 		c.info.skull = obj
 	}
@@ -60,7 +60,7 @@ func (c *Client) DrawSpinningCrown(vp *noxrender.Viewport, dr *client.Drawable) 
 	vp2.Size = videoGetWindowSize()
 	obj := c.info.crown
 	if obj == nil {
-		obj = c.Nox_new_drawable_for_thing(c.Things.TypeByID("SpinningCrown").Index())
+		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("SpinningCrown").Index())
 		obj.ObjFlags |= 0x1000000
 		c.info.crown = obj
 	}
@@ -78,7 +78,7 @@ func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons
 	vp2.Size = videoGetWindowSize()
 	obj := c.info.flag
 	if obj == nil {
-		obj = c.Nox_new_drawable_for_thing(c.Things.TypeByID("Flag").Index())
+		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("Flag").Index())
 		c.info.flag = obj
 	}
 	if obj == nil {

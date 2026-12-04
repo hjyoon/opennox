@@ -87,8 +87,8 @@ func (c *Client) updateMagicMissileDrawable4CD9E0(missile *client.Drawable) int 
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
 		fps:      c.srv.TickRate,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
-		decay:    c.Objs.TransparentDecay,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
+		decay:    c.Objs.ScheduleDrawableExpiry_49B950,
 	})
 }

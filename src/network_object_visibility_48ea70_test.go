@@ -55,7 +55,7 @@ func TestHandleObjectOutOfSightNative48EA70OrderAndAction(t *testing.T) {
 		},
 		deactivate: func(got *client.Drawable) {
 			calls = append(calls, "deactivate")
-			cli.Nox_xxx_cliDestroyObj_45A9A0(got)
+			cli.DeactivateDrawable_45A9A0(got)
 		},
 		deleteDrawable: func(*client.Drawable) {
 			calls = append(calls, "delete")

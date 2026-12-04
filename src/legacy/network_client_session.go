@@ -68,7 +68,7 @@ func clientSessionPacket(op netmsg.Op, data []byte) int {
 	}
 	if op == netmsg.MSG_FORGET_DRAWABLES {
 		if noxflags.HasGame(noxflags.GameOnline) {
-			GetClient().Sub_45A670(binary.LittleEndian.Uint32(data[1:5]))
+			GetClient().DeleteStaleDrawables_45A670(binary.LittleEndian.Uint32(data[1:5]))
 		}
 		return size
 	}
@@ -97,7 +97,7 @@ func clientSessionPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_PLAYER_RESPAWN:
 		code := binary.LittleEndian.Uint16(data[1:3])
 		if noxflags.HasGame(noxflags.GameOnline) && int(code) == ClientPlayerNetCode() {
-			GetClient().Sub_45A670(binary.LittleEndian.Uint32(data[3:7]))
+			GetClient().DeleteStaleDrawables_45A670(binary.LittleEndian.Uint32(data[3:7]))
 		}
 		if data[8]&1 != 0 {
 			GetServer().S().ClientPlayerRespawn417680(lookupPlayerByNetCode417040(uint32(code)), data[7])

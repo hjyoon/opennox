@@ -87,14 +87,14 @@ func (c *Client) summonFXHooksNative48EA70() summonFXHooks48EA70 {
 	return summonFXHooks48EA70{
 		connected:   nox_client_isConnected,
 		typeID:      c.Things.IndByID,
-		spawnParent: c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		newChild:    c.Nox_new_drawable_for_thing,
+		spawnParent: c.LoadAndLinkDrawable_45A360,
+		newChild:    c.NewDrawableForThing_45A240,
 		direction: func(v byte) byte {
 			return byte(legacy.Nox_xxx_math_509EA0(int(v)))
 		},
 		frame: c.srv.Frame,
 		each: func(fnc func(*client.Drawable)) {
-			for _, dr := range c.Objs.AllList1() {
+			for _, dr := range c.Objs.AllDrawables() {
 				fnc(dr)
 			}
 		},
@@ -102,9 +102,9 @@ func (c *Client) summonFXHooksNative48EA70() summonFXHooks48EA70 {
 			c.spawnPointSparkFXNative48EA70(pointSparkFXSpec48EA70{cache: 0, name: "BlueSpark", count: 50, speed: 1000, minLife: 30}, pos)
 		},
 		deleteChild: func(child *client.Drawable) {
-			c.Nox_xxx_spriteDelete_45A4B0(child)
+			c.FreeDrawable_45A4B0(child)
 		},
-		deleteParent: c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		deleteParent: c.DeleteDrawable_45A4E0,
 	}
 }
 

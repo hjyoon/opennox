@@ -39,7 +39,7 @@ func spawnBubbleParticle(typeID, x, y int32, z int16, radius, interval, mode, fa
 			types[i] = uint32(GetClient().Cli().Things.IndByID(entry.name))
 		}
 	}
-	d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
+	d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
 	if d == nil {
 		return
 	}
@@ -60,7 +60,7 @@ func spawnBubbleParticle(typeID, x, y int32, z int16, radius, interval, mode, fa
 	payload[10], payload[11] = interval, interval
 	payload[12], payload[13], payload[14] = fade, extra, mode
 	objects := &GetClient().Cli().Objs
-	objects.List6Add(d)
-	objects.TransparentDecay(d, int(lifetime))
-	objects.List34Add(d)
+	objects.LinkOffscreenCleanupDrawable_49BAB0(d)
+	objects.ScheduleDrawableExpiry_49B950(d, int(lifetime))
+	objects.LinkEvictableDrawable_45A110(d)
 }

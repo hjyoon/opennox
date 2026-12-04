@@ -99,7 +99,7 @@ type Client struct {
 	fxLegacyRayTypes              [12]int
 	fxTurnUndeadType              int
 	fxDurationRays                [96]clientDurationRay48EA70
-	dword_5d4594_1046604          int
+	summonEffectType_6D3DE0       int
 	tsFullPRev                    uint32
 	tsUpperPrev                   uint32
 }

@@ -31,8 +31,8 @@ func (c *Client) manaBombDrawableHooks4CCAC0() manaBombDrawableHooks4CCAC0 {
 		typeID:   c.Things.IndByID,
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	}
 }
 
@@ -72,7 +72,7 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 	}
 
 	frame := hooks.frame()
-	if frame&1 != 0 && frame-dr.Field_80 < 10 {
+	if frame&1 != 0 && frame-dr.LastActivationFrame < 10 {
 		orbType := hooks.typeID("ManaBombOrb")
 		start := image.Pt(int(uint16(dr.PosVec.X)), int(uint16(dr.PosVec.Y)))
 		for angle := int(frame % 51); angle < 256; angle += 51 {
@@ -147,10 +147,10 @@ func manaBombOrbStep4CA720(dr *client.Drawable, frame uint32) (image.Point, bool
 func (c *Client) updateManaBombOrb4CA720(dr *client.Drawable) int {
 	next, done := manaBombOrbStep4CA720(dr, c.srv.Frame())
 	if done {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
-	c.Nox_xxx_updateSpritePosition_49AA90(dr, next.X, next.Y)
+	c.SetDrawablePosition_49AA90(dr, next.X, next.Y)
 	dr.PreviousPositionX, dr.PreviousPositionY = uint32(next.X), uint32(next.Y)
 	return 1
 }

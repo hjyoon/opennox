@@ -84,9 +84,9 @@ func (c *Client) callArrowDraw4B7920(dr *client.Drawable, vp *noxrender.Viewport
 	}
 	return drawArrow4B7920(dr, vp, tailType, arrowDrawHooks4B7920{
 		typeID:    c.Things.IndByID,
-		spawn:     c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate:  c.Objs.List34Add,
-		decay:     c.Objs.TransparentDecay,
+		spawn:     c.LoadAndLinkDrawable_45A360,
+		activate:  c.Objs.LinkEvictableDrawable_45A110,
+		decay:     c.Objs.ScheduleDrawableExpiry_49B950,
 		slaveDraw: legacy.Nox_thing_slave_draw,
 		decayTime: int(c.srv.TickRate() / 3),
 	}), true

@@ -80,7 +80,7 @@ func handleClientPredictLinearNative48EA70(data []byte, hooks clientPredictLinea
 	dr.AnimStart = hooks.frame()
 	dr.Field_81 = uint32(state.Pos.X)
 	dr.Field_82 = uint32(state.Pos.Y)
-	dr.Field_115 = hooks.secondaryUpdate
+	dr.SecondaryClientUpdateFuncPtr = hooks.secondaryUpdate
 	hooks.activate(dr)
 	return clientPredictLinearPacketSize48EA70
 }
@@ -88,10 +88,10 @@ func handleClientPredictLinearNative48EA70(data []byte, hooks clientPredictLinea
 func (c *Client) handleClientPredictLinearPacketNative48EA70(data []byte) int {
 	return handleClientPredictLinearNative48EA70(data, clientPredictLinearHooks48EA70{
 		connected:       nox_client_isConnected,
-		create:          c.Nox_xxx_spriteCreate_48E970,
+		create:          c.CreateNetworkDrawable_48E970,
 		frame:           c.Server.Frame,
 		secondaryUpdate: legacy.Get_nox_xxx_sprite_4CA540(),
-		activate:        c.Objs.List5Add,
+		activate:        c.Objs.LinkUpdatingDrawable_49BC80,
 	})
 }
 
@@ -159,8 +159,8 @@ func updateClientPredictLinearNative4CA540(vp *noxrender.Viewport, dr *client.Dr
 func (c *Client) updateClientPredictLinear4CA540(vp *noxrender.Viewport, dr *client.Drawable) int {
 	return updateClientPredictLinearNative4CA540(vp, dr, clientPredictLinearUpdateHooks4CA540{
 		frame:   c.Server.Frame,
-		move:    c.Nox_xxx_updateSpritePosition_49AA90,
+		move:    c.SetDrawablePosition_49AA90,
 		visible: c.Sight.SightContainsPoint_4992B0,
-		remove:  c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		remove:  c.DeleteDrawable_45A4E0,
 	})
 }

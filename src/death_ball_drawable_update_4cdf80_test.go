@@ -156,8 +156,8 @@ func TestLinearOrbStep4CA650HighAddress(t *testing.T) {
 func TestDrawableUpdateRejectsUnknownLegacyCallbacks(t *testing.T) {
 	marker := new(byte)
 	dr := &client.Drawable{
-		ClientUpdateFuncPtr: unsafe.Pointer(marker),
-		Field_115:           unsafe.Pointer(marker),
+		ClientUpdateFuncPtr:          unsafe.Pointer(marker),
+		SecondaryClientUpdateFuncPtr: unsafe.Pointer(marker),
 	}
 	c := new(Client)
 

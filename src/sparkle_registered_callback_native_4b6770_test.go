@@ -178,7 +178,7 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 		if kind == "pixie" {
 			typeName = "PixieDust"
 		}
-		dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID(typeName), pos)
+		dr := c.LoadAndLinkDrawable_45A360(c.Things.IndByID(typeName), pos)
 		if dr == nil {
 			t.Fatal("actual native allocation failed")
 		}
@@ -219,7 +219,7 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 		if result != wantResult || cl.Objs.Count != wantCount || s.Rand.Other.Index() != seed+steps {
 			t.Fatalf("real return/lifetime/RNG differs: result=%d count=%d Other=%d want=%d/%d/%d", result, cl.Objs.Count, s.Rand.Other.Index(), wantResult, wantCount, seed+steps)
 		}
-		if result == 0 && slices.Contains(cl.Objs.AllList1(), dr) {
+		if result == 0 && slices.Contains(cl.Objs.AllDrawables(), dr) {
 			t.Fatal("naturally deleted sparkle remains in actual live list")
 		}
 		if result != 0 && !bytes.Equal(beforeDR, registeredEffectBytes4B7540(dr)) {
@@ -239,10 +239,10 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 				t.Fatal("callback mutated shared type metadata")
 			}
 		}
-		for cl.Objs.List1 != nil {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(cl.Objs.List1)
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
 		}
-		if cl.Objs.Count != 0 || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		if cl.Objs.Count != 0 || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual pool/list cleanup incomplete")
 		}
 		return got

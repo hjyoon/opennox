@@ -21,7 +21,7 @@ func (c *Client) drainHealRayHooks4CD450() drainHealRayHooks4CD450 {
 		typeID: c.Things.IndByID,
 		random: c.srv.Rand.Other.Int,
 		byCode: c.Objs.ByNetCode,
-		spawn:  c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:  c.LoadAndLinkDrawable_45A360,
 	}
 }
 

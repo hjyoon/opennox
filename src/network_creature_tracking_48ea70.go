@@ -199,10 +199,10 @@ func (c *Client) creatureTrackingHooksNative48EA70() creatureTrackingHooks48EA70
 			return c.Objs.ByNetCodeDynamic(int(code))
 		},
 		create: func(typeID, code uint16) *client.Drawable {
-			return c.Nox_xxx_spriteCreate_48E970(int(typeID), code, 0, 0)
+			return c.CreateNetworkDrawable_48E970(int(typeID), code, 0, 0)
 		},
-		minimapAdd:    c.Objs.MinimapAdd,
-		minimapRemove: c.Objs.RemoveHealthBar,
+		minimapAdd:    c.Objs.AddMinimapReasons_459DD0,
+		minimapRemove: c.Objs.RemoveMinimapReasons_459E30,
 		summonAcquire: func(code, typeID uint16, silent bool) {
 			legacy.Nox_xxx_cliSummonCreat_4C2E50(int(code), int(typeID), silent)
 		},

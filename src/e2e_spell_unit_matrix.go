@@ -405,9 +405,9 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 		if !p.reported {
 			p.reported = true
 			pl := f.host.ControllingPlayer()
-			e2eLog.Printf("SPELL MATRIX DEATH RAY CLIENT DIAGNOSTIC: cast-frame=%d server=%d client=%d type=%d cast-audio=%d camera-extent=%d/%d list4=%p", p.frame, noxServer.Frame(), noxClient.srv.Frame(), typ, p.castAudio, pl.ViewportHalfWidth, pl.ViewportHalfHeight, noxClient.Objs.List4)
+			e2eLog.Printf("SPELL MATRIX DEATH RAY CLIENT DIAGNOSTIC: cast-frame=%d server=%d client=%d type=%d cast-audio=%d camera-extent=%d/%d list4=%p", p.frame, noxServer.Frame(), noxClient.srv.Frame(), typ, p.castAudio, pl.ViewportHalfWidth, pl.ViewportHalfHeight, noxClient.Objs.EvictableTail_6D3DCC)
 		}
-		for dr := noxClient.Objs.List4; dr != nil; dr = dr.Field_98 {
+		for dr := noxClient.Objs.EvictableTail_6D3DCC; dr != nil; dr = dr.PreviousEvictableDrawable {
 			effect := dr.UnionEffect()
 			if dr.TypeIDVal != typ || effect.Field_111 < p.frame {
 				continue
@@ -468,7 +468,7 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 	// expires. A recycled address with a different birth frame is not the
 	// original ray. No FX packet or drawable is constructed by this test.
 	for spark, born := range p.sparks {
-		for live := noxClient.Objs.List4; live != nil; live = live.Field_98 {
+		for live := noxClient.Objs.EvictableTail_6D3DCC; live != nil; live = live.PreviousEvictableDrawable {
 			if live == spark && live.UnionEffect().Field_111 == born {
 				return false
 			}

@@ -244,11 +244,11 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 		d.SetClip(true)
 		d.SetImageClipBounds(vp.Screen)
 		d.SetPrimitiveClipBounds(vp.Screen)
-		primer := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("ShieldImagePrimer"), image.Pt(400, 280))
+		primer := c.LoadAndLinkDrawable_45A360(c.Things.IndByID("ShieldImagePrimer"), image.Pt(400, 280))
 		if primer == nil || legacy.Nox_thing_animate_draw(vp, primer) != 1 {
 			t.Fatal("actual image cache primer failed")
 		}
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(primer)
+		c.DeleteDrawable_45A4E0(primer)
 		for i := range pix.Pix {
 			pix.Pix[i] = 0x2104
 		}
@@ -271,7 +271,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 		case "outside":
 			pos.X = 400
 		}
-		target := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("ShieldTarget"), pos)
+		target := c.LoadAndLinkDrawable_45A360(c.Things.IndByID("ShieldTarget"), pos)
 		if target == nil {
 			t.Fatal("actual native target allocation failed")
 		}
@@ -301,23 +301,23 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 		}
 		var shield *client.Drawable
 		if noSpawn {
-			if cl.Objs.Count != 1 || cl.Objs.List1 != target {
+			if cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != target {
 				t.Fatal("actual packet guard spawned an effect")
 			}
 		} else {
-			shield = cl.Objs.List1
+			shield = cl.Objs.DrawableHead_6D3DC0
 			if shield == nil || shield == target || cl.Objs.Count != 2 || shield.NextDrawable != target || shield.TypeIDVal != uint32(c.Things.IndByID(typeName)) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() || shield.DrawData != c.Things.TypeByID(typeName).DrawData || shield.PosVec != pos.Add(image.Pt(0, 3)) || shield.UnionEffect().Field_108 != uint32(code) {
 				t.Fatal("actual 8-direction shield packet/type/native endpoint differs")
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(shield.C()) <= 0xffffffff || uintptr(target.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 				t.Fatal("actual native records must be above 4 GiB")
 			}
-			if style == "duplicate" && (c.handleShieldFXPacketNative48EA70(packet) != 4 || cl.Objs.Count != 2 || cl.Objs.List1 != shield || !bytes.Equal(packet, beforePacket)) {
+			if style == "duplicate" && (c.handleShieldFXPacketNative48EA70(packet) != 4 || cl.Objs.Count != 2 || cl.Objs.DrawableHead_6D3DC0 != shield || !bytes.Equal(packet, beforePacket)) {
 				t.Fatal("actual duplicate packet did not preserve effect identity")
 			}
-			c.Objs.TransparentDecay(shield, 50)
+			c.Objs.ScheduleDrawableExpiry_49B950(shield, 50)
 			if style == "moved" {
-				c.Nox_xxx_updateSpritePosition_49AA90(target, 218, 220)
+				c.SetDrawablePosition_49AA90(target, 218, 220)
 			}
 			if style == "negative-z" {
 				shield.ZVal, shield.ZVal2 = 0xfffe, 0xfffd
@@ -329,7 +329,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 				shield.DrawData = nil
 			}
 			if style == "missing-target" {
-				c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(target)
+				c.DeleteDrawable_45A4E0(target)
 				target = nil
 			}
 		}
@@ -346,10 +346,10 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 				if target == nil {
 					wantCount = 0
 				}
-				if got.Returned != 0 || cl.Objs.Count != wantCount || cl.Objs.List1 != target || cl.Objs.DeadlineList != nil {
+				if got.Returned != 0 || cl.Objs.Count != wantCount || cl.Objs.DrawableHead_6D3DC0 != target || cl.Objs.ExpiryHead_712940 != nil {
 					t.Fatalf("actual target/animation-end removal differs: direct=%t", direct)
 				}
-			} else if got.Returned != 1 || cl.Objs.Count != 2 || cl.Objs.List1 != shield || shield.PosVec != target.PosVec.Add(image.Pt(0, 3)) || shield.Deadline != frame+50 || cl.Objs.DeadlineList != shield || shield.UnionEffect().Field_108 != uint32(code) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() {
+			} else if got.Returned != 1 || cl.Objs.Count != 2 || cl.Objs.DrawableHead_6D3DC0 != shield || shield.PosVec != target.PosVec.Add(image.Pt(0, 3)) || shield.Deadline != frame+50 || cl.Objs.ExpiryHead_712940 != shield || shield.UnionEffect().Field_108 != uint32(code) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() {
 				t.Fatalf("actual native target position/image callback/lifetime differs: direct=%t", direct)
 			}
 		}
@@ -372,10 +372,10 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 				}
 			}
 		}
-		for cl.Objs.List1 != nil {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(cl.Objs.List1)
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
 		}
-		if cl.Objs.Count != 0 || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		if cl.Objs.Count != 0 || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual pool/activation/deadline cleanup incomplete")
 		}
 		return got

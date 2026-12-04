@@ -115,7 +115,7 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 	if w1 == nil || w2 == nil || dr1 == nil || dr2 == nil {
 		t.Fatal("native fixture allocation failed")
 	}
-	dr1.NextDrawable, cl.Objs.List1 = dr2, dr1
+	dr1.NextDrawable, cl.Objs.DrawableHead_6D3DC0 = dr2, dr1
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = &Client{Client: cl, srv: s}, s
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
@@ -160,7 +160,7 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 		{"walls-invalid-fallback", "/debug/nox/walls?x=bad&y=14", func() any { return s.Walls.All() }},
 		{"walls-partial-fallback", "/debug/nox/walls?x=12", func() any { return s.Walls.All() }},
 		{"waypoints", "/debug/nox/waypoints", func() any { return s.WPs.All() }},
-		{"drawables", "/debug/nox/drawable", func() any { return cl.Objs.AllList1() }},
+		{"drawables", "/debug/nox/drawable", func() any { return cl.Objs.AllDrawables() }},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			reset()

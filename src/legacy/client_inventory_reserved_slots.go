@@ -28,7 +28,7 @@ func clientInventoryInitializeReservedCells() {
 			*entry.id = uint32(things.IndByID(entry.name))
 		}
 		cell := saveInventoryCell(inventoryRows-1, column)
-		cell.drawable = front.Nox_new_drawable_for_thing(int(int32(*entry.id)))
+		cell.drawable = front.NewDrawableForThing_45A240(int(int32(*entry.id)))
 		if cell.drawable != nil {
 			cell.count = 1
 		}

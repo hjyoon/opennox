@@ -41,7 +41,7 @@ func resetClientInventory() int32 {
 		for column := range inventoryColumns {
 			cell := saveInventoryCell(row, column)
 			if cell.drawable != nil {
-				GetClient().Nox_xxx_spriteDelete_45A4B0(cell.drawable)
+				GetClient().FreeDrawable_45A4B0(cell.drawable)
 				cell.drawable = nil
 			}
 			cell.count, cell.equipped, cell.alternate = 0, 0, 0

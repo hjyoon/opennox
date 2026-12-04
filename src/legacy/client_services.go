@@ -44,14 +44,14 @@ type Client interface {
 	NewGUIAdvOptsOn(par *gui.Window)
 	GUIAdvVideoOptsLoad()
 	Nox_drawable_find(pt image.Point, r int) *client.Drawable
-	Nox_xxx_spriteLoadAdd_45A360_drawable(thingInd int, pos image.Point) *client.Drawable
-	Sub_45A670(a1 uint32)
-	Nox_xxx_spriteDelete_45A4B0(dr *client.Drawable) int
-	Nox_new_drawable_for_thing(i int) *client.Drawable
-	Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr *client.Drawable)
-	Nox_xxx_spriteDeleteAll_45A5E0(a1 bool)
+	LoadAndLinkDrawable_45A360(thingInd int, pos image.Point) *client.Drawable
+	DeleteStaleDrawables_45A670(a1 uint32)
+	FreeDrawable_45A4B0(dr *client.Drawable) int
+	NewDrawableForThing_45A240(i int) *client.Drawable
+	DeleteDrawable_45A4E0(dr *client.Drawable)
+	DeleteAllDrawables_45A5E0(a1 bool)
 	DrawableInSight_4984B0(dr *client.Drawable) bool
-	Nox_xxx_spriteCreate_48E970(typeID int, code uint16, x, y int) *client.Drawable
+	CreateNetworkDrawable_48E970(typeID int, code uint16, x, y int) *client.Drawable
 	AddLegacyDurationRay(packet [7]byte) *client.Drawable
 	RemoveLegacyDurationRay(packet [7]byte)
 	ClearDurationRays()

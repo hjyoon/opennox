@@ -197,7 +197,7 @@ func drawLightningRay(vp *noxrender.Viewport, dr *client.Drawable, kind lightnin
 			ticks--
 			binary.LittleEndian.PutUint32(ray[1:5], ticks)
 			if ticks == 0 {
-				GetClient().Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+				GetClient().DeleteDrawable_45A4E0(dr)
 				return 0
 			}
 		}

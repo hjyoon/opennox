@@ -192,7 +192,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 	}
 	for _, row := range oracle.Rows {
 		s.SetFrame(row.Frame)
-		dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("PlayerWaypoint"), vp.World.Min.Add(center))
+		dr := c.LoadAndLinkDrawable_45A360(c.Things.IndByID("PlayerWaypoint"), vp.World.Min.Add(center))
 		if dr == nil || dr.DrawFuncPtr != typ.DrawFunc || !client.IsRegisteredDrawFunc(dr.DrawFuncPtr) {
 			t.Fatal("real type/pool/spawn did not retain registered callback")
 		}
@@ -201,7 +201,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 		}
 		dr.ZVal, dr.VelZ = 17, -3
 		dr.UnionEffect().Field_108, dr.UnionEffect().Field_109 = 0x12345678, 0x90abcdef
-		c.Objs.TransparentDecay(dr, 30)
+		c.Objs.ScheduleDrawableExpiry_49B950(dr, 30)
 		beforeDR := registeredEffectBytes4B7540(dr)
 		beforeGraph := registeredRainGraph4B7310(t, c)
 		logic, other := s.Rand.Logic.Index(), s.Rand.Other.Index()
@@ -209,7 +209,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 			if !bytes.Equal(beforeDR, registeredEffectBytes4B7540(dr)) || !bytes.Equal(beforeType, registeredEffectBytes4B7540(typ)) || !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || !reflect.DeepEqual(beforeGraph, registeredRainGraph4B7310(t, c)) {
 				t.Fatalf("%s mutated native drawable/type/viewport/whole graph frame=%08x", route, row.Frame)
 			}
-			if c.Objs.Count != 1 || c.Objs.List1 != dr || c.Objs.DeadlineList != dr || s.Frame() != row.Frame || s.TickRate() != 60 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other || memmap.Uint32(0x85B3FC, 940) != uint32(def.color) {
+			if c.Objs.Count != 1 || c.Objs.DrawableHead_6D3DC0 != dr || c.Objs.ExpiryHead_712940 != dr || s.Frame() != row.Frame || s.TickRate() != 60 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other || memmap.Uint32(0x85B3FC, 940) != uint32(def.color) {
 				t.Fatalf("%s changed lifetime/frame/RNG/palette frame=%08x", route, row.Frame)
 			}
 			if d.IsAlphaEnabled() || d.Alpha() != def.alpha || d.Color2() != color {
@@ -249,8 +249,8 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 			t.Fatalf("whole render state/raster differs from original ordered endpoints frame=%08x", row.Frame)
 		}
 		presentParticleRegistration4B01B0(t, pix, output, sc, worldPixels, int(row.Frame))
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
-		if c.Objs.Count != 0 || c.Objs.List1 != nil || c.Objs.DeadlineList != nil {
+		c.DeleteDrawable_45A4E0(dr)
+		if c.Objs.Count != 0 || c.Objs.DrawableHead_6D3DC0 != nil || c.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("real drawable/deadline cleanup failed")
 		}
 		t.Logf("REGISTERED WAYPOINT FRAME PASS: %s frame=%08x", name, row.Frame)

@@ -28,7 +28,7 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 			legacy.Sub_478000()
 		}
 		if drawable := c.Objs.ByNetCodeDynamic(int(netCode)); drawable != nil {
-			c.Objs.RemoveHealthBar(drawable, 3)
+			c.Objs.RemoveMinimapReasons_459E30(drawable, 3)
 		}
 		if !noxflags.HasGame(noxflags.GameModeQuest) {
 			clearClientPlayerEquipmentOnDeath48EA70(player)

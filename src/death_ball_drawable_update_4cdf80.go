@@ -78,8 +78,8 @@ func (c *Client) deathBallDrawableHooks4CDF80() deathBallDrawableHooks4CDF80 {
 		typeID:   c.Things.IndByID,
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	}
 }
 
@@ -140,10 +140,10 @@ func updateDeathBallCharge4CE0C0(dr *client.Drawable, hooks deathBallDrawableHoo
 func (c *Client) updateLinearOrb4CA650(dr *client.Drawable) int {
 	next, done := linearOrbStep4CA650(dr)
 	if done {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
-	c.Nox_xxx_updateSpritePosition_49AA90(dr, next.X, next.Y)
+	c.SetDrawablePosition_49AA90(dr, next.X, next.Y)
 	return 1
 }
 
@@ -211,7 +211,7 @@ func (c *Client) callDrawableUpdate49BD70(vp *noxrender.Viewport, dr *client.Dra
 }
 
 func (c *Client) callDrawableSecondaryUpdate49BD70(vp *noxrender.Viewport, dr *client.Drawable) {
-	switch fn := dr.Field_115; fn {
+	switch fn := dr.SecondaryClientUpdateFuncPtr; fn {
 	case nil:
 		return
 	case legacy.Get_sub_4CE340():

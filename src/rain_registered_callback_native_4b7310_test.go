@@ -103,7 +103,7 @@ func registeredRainTypes4B7310(t *testing.T, c *Client) {
 // union, callback/type pointer and padding bytes are compared unchanged.
 func registeredRainGraph4B7310(t *testing.T, c *Client) [][]byte {
 	t.Helper()
-	nodes := c.Objs.AllList1()
+	nodes := c.Objs.AllDrawables()
 	if len(nodes) != c.Objs.Count {
 		t.Fatal("real drawable list/count differs")
 	}
@@ -209,7 +209,7 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 		if style == "below" {
 			pos.Y = 180
 		}
-		source := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID(typeName), pos)
+		source := c.LoadAndLinkDrawable_45A360(c.Things.IndByID(typeName), pos)
 		wantCallback := map[string]unsafe.Pointer{
 			"blue": legacy.Get_nox_thing_blue_rain_draw(), "level": legacy.Get_nox_thing_levelup_draw(),
 			"oblivion": legacy.Get_nox_thing_oblivion_up_draw(), "white": legacy.Get_nox_thing_rain_orb_draw(), "orb-blue": legacy.Get_nox_thing_rain_orb_draw(),
@@ -259,14 +259,14 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 		if result != wantResult || cl.Objs.Count != count || s.Rand.Other.Index() != 17+steps {
 			t.Fatalf("actual callback spawn/lifetime/RNG differs: result=%d count=%d Other=%d want=%d/%d/%d", result, cl.Objs.Count, s.Rand.Other.Index(), wantResult, count, 17+steps)
 		}
-		if result == 0 && slices.Contains(cl.Objs.AllList1(), source) {
+		if result == 0 && slices.Contains(cl.Objs.AllDrawables(), source) {
 			t.Fatal("naturally landed source remains in real live list")
 		}
 		got := observation{Result: result, Count: cl.Objs.Count, Initial: registeredRainGraph4B7310(t, c)}
 		// Render the real emitted particles via their existing native world
 		// callbacks. Snapshot before any landing can free a spawned record.
 		if spawner {
-			for _, dr := range cl.Objs.AllList1() {
+			for _, dr := range cl.Objs.AllDrawables() {
 				if dr != source {
 					c.callDrawableDraw4B6B80(dr, vp)
 				}
@@ -282,10 +282,10 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 				t.Fatal("actual callback mutated shared type metadata")
 			}
 		}
-		for cl.Objs.List1 != nil {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(cl.Objs.List1)
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
 		}
-		if cl.Objs.Count != 0 || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		if cl.Objs.Count != 0 || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("real native pool/list/lifetime cleanup incomplete")
 		}
 		return got

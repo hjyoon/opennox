@@ -57,7 +57,7 @@ func drawAnimatedThing(viewport *noxrender.Viewport, drawable *client.Drawable) 
 	case client.AnimOneShotRemove:
 		frame = int32((gameFrame() - uint32(drawable.AnimStart)) / delay)
 		if frame >= count {
-			GetClient().Nox_xxx_spriteDeleteStatic_45A4E0_drawable(drawable)
+			GetClient().DeleteDrawable_45A4E0(drawable)
 			return 0
 		}
 	case client.AnimLoop:
@@ -73,7 +73,7 @@ func drawAnimatedThing(viewport *noxrender.Viewport, drawable *client.Drawable) 
 		GetClient().R2().Data().SetAlphaEnabled(true)
 		frame = int32((gameFrame() - uint32(drawable.AnimStart)) / delay)
 		if frame >= 2*count {
-			GetClient().Nox_xxx_spriteDeleteStatic_45A4E0_drawable(drawable)
+			GetClient().DeleteDrawable_45A4E0(drawable)
 			return 0
 		}
 		GetClient().R2().Data().SetAlpha(byte(-56 - 200*frame/(2*count)))

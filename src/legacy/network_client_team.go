@@ -59,7 +59,7 @@ func clientTeamAddMemberPacket(data []byte) {
 	drawable := GetClient().Cli().Objs.ByNetCode(rawCode)
 	if drawable == nil {
 		id := binary.LittleEndian.Uint16(data[8:10])
-		drawable = GetClient().Nox_xxx_spriteCreate_48E970(int(id), rawCode&0x7fff, 0, 0)
+		drawable = GetClient().CreateNetworkDrawable_48E970(int(id), rawCode&0x7fff, 0, 0)
 	}
 	if drawable == nil {
 		return

@@ -78,7 +78,7 @@ func (c *Client) handlePointSpriteFXPacketNative48EA70(op netmsg.Op, data []byte
 				c.Things.IndByID,
 			)
 		},
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

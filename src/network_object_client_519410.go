@@ -94,7 +94,7 @@ func (c *Client) handleSimpleObjectPacketNative519410(data []byte) int {
 		return -1
 	}
 	if nox_client_isConnected() {
-		if dr := c.Nox_xxx_spriteCreate_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
+		if dr := c.CreateNetworkDrawable_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
 			dr.LastNetworkUpdateFrame = c.srv.Frame()
 		}
 	}
@@ -110,7 +110,7 @@ func (c *Client) handleComplexObjectPacketNative519410(data []byte) int {
 		return 11
 	}
 	if state.Code != 0 || state.TypeID != 0 {
-		if dr := c.Nox_xxx_spriteCreate_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
+		if dr := c.CreateNetworkDrawable_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
 			applyComplexObjectVisualState519410(dr, state, c.srv.Frame())
 		}
 		if nox_xxx_netClearHighBit_578B30(state.Code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(9) {

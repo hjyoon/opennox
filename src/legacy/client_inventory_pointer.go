@@ -373,7 +373,7 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 func clientInventoryFinishDrag(dragged *client.Drawable) {
 	Nox_xxx_cursorResetDraggedItem_4776A0()
 	if legacyWords.dword_5d4594_1049856 == 0 {
-		GetClient().Nox_xxx_spriteDelete_45A4B0(dragged)
+		GetClient().FreeDrawable_45A4B0(dragged)
 	}
 	setInventoryDragged(nil)
 	legacyWords.dword_5d4594_1049856 = 0

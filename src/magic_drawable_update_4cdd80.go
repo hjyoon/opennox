@@ -78,9 +78,9 @@ func (c *Client) updateMagicDrawable4CDD80(magic *client.Drawable) int {
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
 		fps:      c.srv.TickRate,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		drawFunc: legacy.Get_nox_thing_magic_sparkle_draw(),
-		activate: c.Objs.List34Add,
-		decay:    c.Objs.TransparentDecay,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
+		decay:    c.Objs.ScheduleDrawableExpiry_49B950,
 	})
 }

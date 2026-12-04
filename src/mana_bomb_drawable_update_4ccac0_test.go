@@ -10,7 +10,7 @@ import (
 )
 
 func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(100, 200), Field_80: 547}
+	source := &client.Drawable{PosVec: image.Pt(100, 200), LastActivationFrame: 547}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", source)
 	}
@@ -85,7 +85,7 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 	if sparks != 20 || orbs != 10 {
 		t.Fatalf("spark count = %d, orb count = %d", sparks, orbs)
 	}
-	source.Field_80 = frame - 10
+	source.LastActivationFrame = frame - 10
 	updateManaBombCharge4CCAC0(source, hooks)
 	if orbs != 10 {
 		t.Fatalf("old charge spawned %d more orbs", orbs-10)

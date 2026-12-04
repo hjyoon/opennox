@@ -110,7 +110,7 @@ func dequipClientInventoryCode(code uint32) int {
 	}
 	source, _ := findInventoryCode(code)
 	if source == nil {
-		return GetClient().Nox_xxx_spriteDelete_45A4B0(equipped)
+		return GetClient().FreeDrawable_45A4B0(equipped)
 	}
 	source.equipped = 0
 	if weaponAwaitingDequip_6D7BF0 != equipped {
@@ -120,7 +120,7 @@ func dequipClientInventoryCode(code uint32) int {
 			alternate.alternate = 0
 			setInventoryAlternate(nil)
 		}
-		return GetClient().Nox_xxx_spriteDelete_45A4B0(equipped)
+		return GetClient().FreeDrawable_45A4B0(equipped)
 	}
 	weaponAwaitingDequip_6D7BF0 = nil
 	if alternate := savedAlternateWeaponCell(); alternate != nil && alternate.drawable != nil {
@@ -131,7 +131,7 @@ func dequipClientInventoryCode(code uint32) int {
 		setInventoryAlternate(source)
 		source.alternate = 1
 	}
-	return GetClient().Nox_xxx_spriteDelete_45A4B0(equipped)
+	return GetClient().FreeDrawable_45A4B0(equipped)
 }
 
 func dropClientInventoryCode(code uint32) {
@@ -147,7 +147,7 @@ func dropClientInventoryCode(code uint32) {
 		cell.equipped = 0
 		compactClientInventory()
 		if drawable := detachEquippedInventoryDrawable(code); drawable != nil {
-			GetClient().Nox_xxx_spriteDelete_45A4B0(drawable)
+			GetClient().FreeDrawable_45A4B0(drawable)
 		}
 		if refresh {
 			refreshQuickPotionItems()
@@ -162,7 +162,7 @@ func dropClientInventoryCode(code uint32) {
 	if uint32(dragged.ObjClass)&0x10 != 0 {
 		refreshQuickPotionItems()
 	}
-	GetClient().Nox_xxx_spriteDelete_45A4B0(dragged)
+	GetClient().FreeDrawable_45A4B0(dragged)
 	setInventoryDragged(nil)
 	legacyWords.dword_5d4594_1049856 = 0
 	Nox_xxx_cursorResetDraggedItem_4776A0()

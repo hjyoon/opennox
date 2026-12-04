@@ -14,27 +14,27 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func (c *Client) Nox_xxx_spriteCreate_48E970(typeID int, code uint16, x, y int) *client.Drawable {
+func (c *Client) CreateNetworkDrawable_48E970(typeID int, code uint16, x, y int) *client.Drawable {
 	netcode := nox_xxx_netClearHighBit_578B30(code)
 	dr := c.Objs.ByNetCode(code)
 	if dr != nil {
-		c.Nox_xxx_updateSpritePosition_49AA90(dr, x, y)
+		c.SetDrawablePosition_49AA90(dr, x, y)
 	} else {
 		c.Log.Debug("new object", "type", typeID, "netcode", netcode)
-		dr = c.Nox_xxx_spriteLoadAdd_45A360_drawable(typeID, image.Pt(x, y))
+		dr = c.LoadAndLinkDrawable_45A360(typeID, image.Pt(x, y))
 		if dr == nil {
-			c.Nox_xxx_spriteLoadError_4356E0()
+			c.MarkDrawableLoadError_4356E0()
 			return nil
 		}
 		dr.NetCode32 = uint32(netcode)
 		if typeID == c.Things.IndByID("Crown") || typeID == c.Things.IndByID("GameBall") || dr.Class().Has(object.ClassFlag) {
-			c.Objs.MinimapAdd(dr, 1)
+			c.Objs.AddMinimapReasons_459DD0(dr, 1)
 		}
 	}
 	dr.SetActive()
-	c.Objs.DeadlineRemove(dr)
+	c.Objs.CancelDrawableExpiry_49BA10(dr)
 	c.Objs.Ext.Attach(dr)
-	dr.Field_80 = c.Server.Frame()
+	dr.LastActivationFrame = c.Server.Frame()
 	dr.HiddenByServer = 0
 	return dr
 }
@@ -63,10 +63,10 @@ func staticRandomDrawImage(data unsafe.Pointer, index int) (noxrender.ImageHandl
 	return img, img != nil
 }
 
-func (c *Client) Nox_new_drawable_for_thing(typeID int) *client.Drawable {
+func (c *Client) NewDrawableForThing_45A240(typeID int) *client.Drawable {
 	dr := c.Objs.New()
 	if dr == nil {
-		dr = c.nox_xxx_spriteFromCache_45A330_drawable()
+		dr = c.reclaimEvictableDrawable_45A330()
 	}
 	if dr == nil {
 		return nil
@@ -76,8 +76,8 @@ func (c *Client) Nox_new_drawable_for_thing(typeID int) *client.Drawable {
 	}
 	draw := dr.DrawFuncPtr
 	if draw == legacy.Get_nox_thing_static_random_draw() {
-		v4 := c.srv.Rand.Other.Int(0, staticRandomDrawFrameCount(dr.DrawData)-1)
-		dr.SetFrameMB(v4)
+		initialFrame := c.srv.Rand.Other.Int(0, staticRandomDrawFrameCount(dr.DrawData)-1)
+		dr.SetFrameMB(initialFrame)
 	} else if draw == legacy.Get_nox_thing_red_spark_draw() || draw == legacy.Get_nox_thing_blue_spark_draw() ||
 		draw == legacy.Get_nox_thing_yellow_spark_draw() || draw == legacy.Get_nox_thing_green_spark_draw() ||
 		draw == legacy.Get_nox_thing_cyan_spark_draw() {
@@ -94,45 +94,45 @@ func (c *Client) Nox_new_drawable_for_thing(typeID int) *client.Drawable {
 	return dr
 }
 
-func (c *Client) Nox_xxx_spriteLoadAdd_45A360_drawable(typeID int, pos image.Point) *client.Drawable {
-	dr := c.Nox_new_drawable_for_thing(typeID)
+func (c *Client) LoadAndLinkDrawable_45A360(typeID int, pos image.Point) *client.Drawable {
+	dr := c.NewDrawableForThing_45A240(typeID)
 	if dr == nil {
 		return nil
 	}
 	dr.Buffs = 0
 	dr.NetCode32 = 0
 	if dr.ClientUpdateFuncPtr != nil {
-		c.Objs.List5Add(dr)
+		c.Objs.LinkUpdatingDrawable_49BC80(dr)
 	}
 	if dr.Flags()&0x200000 != 0 {
-		c.Objs.List6Add(dr)
+		c.Objs.LinkOffscreenCleanupDrawable_49BAB0(dr)
 	}
 	if dr.AudioLoop != 0 {
-		c.Objs.List8Add(dr)
+		c.Objs.LinkAudioLoopDrawable_459F40(dr)
 	}
 	dr.PosVec.X = pos.X
 	dr.PreviousPositionX = uint32(pos.X)
 	dr.PosVec.Y = pos.Y
 	dr.PreviousPositionY = uint32(pos.Y)
-	dr.Field_80 = c.srv.Frame()
-	dr.NextDrawable = c.Objs.List1
+	dr.LastActivationFrame = c.srv.Frame()
+	dr.NextDrawable = c.Objs.DrawableHead_6D3DC0
 	dr.PreviousDrawable = nil
-	if c.Objs.List1 != nil {
-		c.Objs.List1.PreviousDrawable = dr
+	if c.Objs.DrawableHead_6D3DC0 != nil {
+		c.Objs.DrawableHead_6D3DC0.PreviousDrawable = dr
 	}
-	c.Objs.List1 = dr
-	c.Objs.AddIndex2D(dr)
+	c.Objs.DrawableHead_6D3DC0 = dr
+	c.Objs.UpdateDrawableSpatialCell_49AA00(dr)
 	if dr.Flags()&0x10000 != 0 {
-		v6 := c.Objs.List2
+		oldSightHead := c.Objs.SightOccluderHead_6D3DBC
 		dr.PreviousSightOccluder = nil
-		dr.NextSightOccluder = v6
-		if v6 != nil {
-			v6.PreviousSightOccluder = dr
+		dr.NextSightOccluder = oldSightHead
+		if oldSightHead != nil {
+			oldSightHead.PreviousSightOccluder = dr
 		}
-		c.Objs.List2 = dr
+		c.Objs.SightOccluderHead_6D3DBC = dr
 	}
 	if dr.Class()&0x4 != 0 {
-		c.Objs.PlayerListAdd(dr)
+		c.Objs.LinkPlayerDrawable_459ED0(dr)
 	}
 	dr.ObjFlags |= 0x1000000
 	dr.SetActive()
@@ -155,9 +155,9 @@ func (c *Client) DestroyDrawable(code uint16) {
 		}
 	}
 	if !nox_xxx_netTestHighBit_578B70(code) {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 	} else {
-		c.Nox_xxx_cliDestroyObj_45A9A0(dr)
+		c.DeactivateDrawable_45A9A0(dr)
 	}
 }
 
@@ -203,103 +203,106 @@ func attachSpriteTrail_495F70(dr *client.Drawable) {
 	}
 }
 
-func (c *Client) Nox_xxx_spriteDeleteAll_45A5E0(a1 bool) {
+func (c *Client) DeleteAllDrawables_45A5E0(preservePlayers bool) {
 	var next *client.Drawable
-	for dr := c.Objs.List1; dr != nil; dr = next {
+	for dr := c.Objs.DrawableHead_6D3DC0; dr != nil; dr = next {
 		next = dr.NextDrawable
-		if dr.Class()&0x4 == 0 || !a1 || !c.Objs.IsPlayer(dr) {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		if dr.Class()&0x4 == 0 || !preservePlayers || !c.Objs.IsPlayer(dr) {
+			c.DeleteDrawable_45A4E0(dr)
 		}
 	}
 }
 
-func (c *Client) nox_xxx_spriteFromCache_45A330_drawable() *client.Drawable {
-	if c.Objs.List4 == nil {
+func (c *Client) reclaimEvictableDrawable_45A330() *client.Drawable {
+	if c.Objs.EvictableTail_6D3DCC == nil {
 		return nil
 	}
-	c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(c.Objs.List4)
+	c.DeleteDrawable_45A4E0(c.Objs.EvictableTail_6D3DCC)
 	return c.Objs.New()
 }
 
-func (c *Client) Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr *client.Drawable) {
+func (c *Client) DeleteDrawable_45A4E0(dr *client.Drawable) {
 	//c.Objs.Ext.Delete(dr)
 	if dr.PreviousDrawable != nil {
 		dr.PreviousDrawable.NextDrawable = dr.NextDrawable
 	} else {
-		c.Objs.List1 = dr.NextDrawable
+		c.Objs.DrawableHead_6D3DC0 = dr.NextDrawable
 	}
 	if dr.NextDrawable != nil {
 		dr.NextDrawable.PreviousDrawable = dr.PreviousDrawable
 	}
-	c.Objs.Index2DRemove(dr, dr.SetExt())
-	c.nox_xxx_clientDeleteSprite_476F10_drawable(dr)
+	c.Objs.UnlinkDrawableSpatialCell_49A9B0(dr, dr.SetExt())
+	c.clearDrawableCursorReferences_476F10(dr)
 	if dr.Flags()&0x10000 != 0 {
 		if dr.PreviousSightOccluder != nil {
 			dr.PreviousSightOccluder.NextSightOccluder = dr.NextSightOccluder
 		} else {
-			c.Objs.List2 = dr.NextSightOccluder
+			c.Objs.SightOccluderHead_6D3DBC = dr.NextSightOccluder
 		}
 		if dr.NextSightOccluder != nil {
 			dr.NextSightOccluder.PreviousSightOccluder = dr.PreviousSightOccluder
 		}
 	}
-	c.Objs.List34Delete(dr)
-	c.Objs.List5Delete(dr)
-	c.Objs.List6Delete(dr)
-	c.Objs.DeadlineRemove(dr)
-	c.Objs.RemoveHealthBar(dr, 3)
-	c.sub_459F70(dr)
+	c.Objs.UnlinkEvictableDrawable_45A160(dr)
+	c.Objs.UnlinkUpdatingDrawable_49BCD0(dr)
+	c.Objs.UnlinkOffscreenCleanupDrawable_49BAF0(dr)
+	c.Objs.CancelDrawableExpiry_49BA10(dr)
+	c.Objs.RemoveMinimapReasons_459E30(dr, 3)
+	c.unlinkAudioLoopDrawable_459F70(dr)
 	if dr.Class()&0x4 != 0 {
-		c.Objs.PlayerListDelete(dr)
+		c.Objs.UnlinkPlayerDrawable_459F00(dr)
 	}
 	if dr.HasTeam() {
 		legacy.Nox_xxx_netChangeTeamMb_419570(dr.TeamPtr(), dr.NetCode32)
 	}
-	c.Nox_xxx_spriteDelete_45A4B0(dr)
+	c.FreeDrawable_45A4B0(dr)
 }
 
-func (c *Client) sub_459F70(dr *client.Drawable) {
+func (c *Client) unlinkAudioLoopDrawable_459F70(dr *client.Drawable) {
 	nativeAudioFX.stopDrawableLoop(dr)
-	if v2 := dr.NextAudioDrawable; v2 != nil {
-		v2.PreviousAudioDrawable = dr.PreviousAudioDrawable
-	} else if dr.PreviousAudioDrawable == nil && c.Objs.List8 != dr {
+	if next := dr.NextAudioDrawable; next != nil {
+		next.PreviousAudioDrawable = dr.PreviousAudioDrawable
+	} else if dr.PreviousAudioDrawable == nil && c.Objs.AudioLoopHead_6D3DC4 != dr {
 		return
 	}
-	if v3 := dr.PreviousAudioDrawable; v3 != nil {
-		v3.NextAudioDrawable = dr.NextAudioDrawable
+	if previous := dr.PreviousAudioDrawable; previous != nil {
+		previous.NextAudioDrawable = dr.NextAudioDrawable
 	} else {
-		c.Objs.List8 = dr.NextAudioDrawable
+		c.Objs.AudioLoopHead_6D3DC4 = dr.NextAudioDrawable
 	}
 	dr.NextAudioDrawable = nil
 	dr.PreviousAudioDrawable = nil
 }
 
-func (c *Client) sub_49BA70() {
+func (c *Client) deleteExpiredDrawables_49BA70() {
 	var next *client.Drawable
-	for dr := c.Objs.DeadlineList; dr != nil; dr = next {
+	for dr := c.Objs.ExpiryHead_712940; dr != nil; dr = next {
 		next = dr.NextExpiringDrawable
 		if dr.Deadline > c.srv.Frame() {
 			break
 		}
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 	}
 }
 
-func sub_435590() uint32 {
-	return memmap.Uint32(0x5D4594, 811916)
+// GAME.EXE 004361B3 records the scene's game frame at 0069A920.
+const lastSceneDrawFrameOffset_69A920 = 811916
+
+func lastSceneDrawFrame_435590() uint32 {
+	return memmap.Uint32(0x5D4594, lastSceneDrawFrameOffset_69A920)
 }
 
-func (c *Client) sub_49BB40() {
+func (c *Client) deleteOffscreenDrawables_49BB40() {
 	var next *client.Drawable
-	for dr := c.Objs.List6; dr != nil; dr = next {
-		next = dr.Field_83
-		if dr.LastVisibleDrawFrame < sub_435590() {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+	for dr := c.Objs.OffscreenCleanupHead_712944; dr != nil; dr = next {
+		next = dr.NextOffscreenCleanup
+		if dr.LastVisibleDrawFrame < lastSceneDrawFrame_435590() {
+			c.DeleteDrawable_45A4E0(dr)
 		}
 	}
 }
 
-func (c *Client) nox_xxx_clientDeleteSprite_476F10_drawable(dr *client.Drawable) {
+func (c *Client) clearDrawableCursorReferences_476F10(dr *client.Drawable) {
 	if legacy.CursorHighlight_6E0154() == dr {
 		legacy.SetCursorHighlight_6E0154(nil)
 	}
@@ -308,7 +311,7 @@ func (c *Client) nox_xxx_clientDeleteSprite_476F10_drawable(dr *client.Drawable)
 	}
 }
 
-func (c *Client) Nox_xxx_spriteDelete_45A4B0(dr *client.Drawable) int {
+func (c *Client) FreeDrawable_45A4B0(dr *client.Drawable) int {
 	nativeAudioFX.stopDrawableLoop(dr)
 	c.freeDrawableEffects_495B00(dr)
 	c.Objs.Alloc.FreeObjectFirst(dr)
@@ -332,33 +335,33 @@ func (c *Client) freeDrawableEffects_495B00(dr *client.Drawable) {
 	dr.EffectListHead = nil
 }
 
-func (c *Client) Sub_45A670(a1 uint32) {
-	if c.dword_5d4594_1046604 == 0 {
-		c.dword_5d4594_1046604 = c.Things.IndByID("SummonEffect")
+func (c *Client) DeleteStaleDrawables_45A670(cutoffFrame uint32) {
+	if c.summonEffectType_6D3DE0 == 0 {
+		c.summonEffectType_6D3DE0 = c.Things.IndByID("SummonEffect")
 	}
 	var next *client.Drawable
-	for dr := c.Objs.List1; dr != nil; dr = next {
+	for dr := c.Objs.DrawableHead_6D3DC0; dr != nil; dr = next {
 		next = dr.NextDrawable
 		if dr.Class()&0x20400006 == 0 {
 			if !c.IsDurationRayDrawable(dr) && !legacy.ClientTransientRayContains(dr) {
-				if int(dr.TypeIDVal) != c.dword_5d4594_1046604 && dr.Field_80 < a1 {
-					c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+				if int(dr.TypeIDVal) != c.summonEffectType_6D3DE0 && dr.LastActivationFrame < cutoffFrame {
+					c.DeleteDrawable_45A4E0(dr)
 				}
 			}
 		}
 	}
 }
 
-func (c *Client) sub_45AB40() {
-	nativeAudioFX.updateDrawableLoops(c.Objs.FirstList8(), c.ClientPlayerUnit(), c.Viewport(), nox_win_width)
+func (c *Client) updateDrawableAudioLoops_45AB40() {
+	nativeAudioFX.updateDrawableLoops(c.Objs.FirstAudioLoopDrawable_45A090(), c.ClientPlayerUnit(), c.Viewport(), nox_win_width)
 }
 
-func (c *Client) sub_49BD70(vp *noxrender.Viewport) {
+func (c *Client) updateClientDrawables_49BD70(vp *noxrender.Viewport) {
 	if nox_xxx_checkGameFlagPause_413A50() {
 		return
 	}
 	var next *client.Drawable
-	for it := c.Objs.FirstList5(); it != nil; it = next {
+	for it := c.Objs.FirstUpdatingDrawable_49BD40(); it != nil; it = next {
 		next = it.NextUpdatingDrawable
 		if c.callDrawableUpdate49BD70(vp, it) != 0 {
 			c.callDrawableSecondaryUpdate49BD70(vp, it)

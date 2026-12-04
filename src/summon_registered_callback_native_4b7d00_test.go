@@ -101,7 +101,7 @@ func registeredSummonType4B7D00(t *testing.T, c *Client, name, draw string) *cli
 // unlinked child. Scalar, image/type/callback and padding bytes stay exact.
 func registeredSummonGraph4B7D00(t *testing.T, c *Client, parent, child *client.Drawable) [][]byte {
 	t.Helper()
-	nodes := append(c.Objs.AllList1(), child)
+	nodes := append(c.Objs.AllDrawables(), child)
 	if len(nodes) != c.Objs.Count {
 		t.Fatal("summon graph/count differs")
 	}
@@ -267,7 +267,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 		if got := c.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, packet); got != 1 {
 			t.Fatalf("real summon packet result=%d", got)
 		}
-		parent := cl.Objs.List1
+		parent := cl.Objs.DrawableHead_6D3DC0
 		if parent == nil || parent.TypeIDVal != uint32(parentType.Index()) || cl.Objs.Count != 2 {
 			t.Fatal("real summon parent/child creation failed")
 		}
@@ -289,7 +289,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 		} else {
 			result = c.callDrawableDraw4B6B80(parent, vp)
 		}
-		got := observation{Returned: result, Count: cl.Objs.Count, ListLength: len(cl.Objs.AllList1()), Pixels: slices.Clone(pix.Pix), Alpha: d.Alpha(), Data: registeredEffectBytes4B7540(anim), Draw: registeredEffectBytes4B7540(d), OtherRNG: int(s.Rand.Other.Index())}
+		got := observation{Returned: result, Count: cl.Objs.Count, ListLength: len(cl.Objs.AllDrawables()), Pixels: slices.Clone(pix.Pix), Alpha: d.Alpha(), Data: registeredEffectBytes4B7540(anim), Draw: registeredEffectBytes4B7540(d), OtherRNG: int(s.Rand.Other.Index())}
 		live := elapsed < uint32(lifetime)
 		if live {
 			if result != 1 || parent.PosVec != pos || parent.AnimFrameSlave != 17 || anim.animationKind != 2 || parent.UnionSummon().Child != child || d.IsAlphaEnabled() || d.Alpha() != byte(elapsed*255/uint32(lifetime)) {
@@ -320,8 +320,8 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 				t.Fatal("real summon expiry cleanup failed")
 			}
 		}
-		for cl.Objs.List1 != nil {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(cl.Objs.List1)
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
 		}
 		if cl.Objs.Count != 0 {
 			t.Fatal("native drawable cleanup incomplete")

@@ -90,7 +90,7 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				if dr == nil {
 					t.Fatal("native drawable allocation")
 				}
-				cl.Objs.Count, cl.Objs.List1 = 1, dr
+				cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 				dr.ObjFlags, dr.DrawFuncPtr = 0x1000000, legacy.Get_nox_thing_vortex_draw()
 				inp := row.Input
 				dr.PosVec, dr.ZVal = image.Pt(inp.X, inp.Y), uint16(inp.Z)
@@ -151,9 +151,9 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 					if !bytes.Equal(registeredEffectBytes4B7540(dr), wantDR) {
 						t.Error("original complete live drawable state differs")
 					}
-					c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+					c.DeleteDrawable_45A4E0(dr)
 				}
-				if cl.Objs.Count != 0 || cl.Objs.List1 != nil {
+				if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil {
 					t.Error("real native drawable cleanup incomplete")
 				}
 				if !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || s.Frame() != 7 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other {

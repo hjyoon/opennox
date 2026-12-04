@@ -112,7 +112,7 @@ func (c *Client) handleSparkExplosionFXPacketNative48EA70(data []byte) int {
 		},
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

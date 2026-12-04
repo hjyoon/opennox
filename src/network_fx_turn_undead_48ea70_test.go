@@ -115,8 +115,8 @@ func TestHandleTurnUndeadFXNative48EA70HighAddress(t *testing.T) {
 			t.Errorf("direction %d state = damping:%#x frame:%#x origin:(%#x,%#x)",
 				direction, dr.Field_119, dr.AnimStart, dr.Field_81, dr.Field_82)
 		}
-		if dr.Field_115 != unsafe.Pointer(secondaryMarker) {
-			t.Errorf("direction %d secondary update = %p, want %p", direction, dr.Field_115, secondaryMarker)
+		if dr.SecondaryClientUpdateFuncPtr != unsafe.Pointer(secondaryMarker) {
+			t.Errorf("direction %d secondary update = %p, want %p", direction, dr.SecondaryClientUpdateFuncPtr, secondaryMarker)
 		}
 		if dr.DrawFuncPtr != unsafe.Pointer(drawMarker) || dr.ClientUpdateFuncPtr != unsafe.Pointer(updateMarker) {
 			t.Errorf("direction %d callbacks corrupted: draw=%p update=%p", direction, dr.DrawFuncPtr, dr.ClientUpdateFuncPtr)

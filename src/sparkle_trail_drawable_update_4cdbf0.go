@@ -55,8 +55,8 @@ func (c *Client) updateSparkleTrailDrawable4CDBF0(trail *client.Drawable) int {
 		typeID:   c.Things.IndByID,
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		drawFunc: legacy.Get_nox_thing_pixie_dust_draw(),
-		activate: c.Objs.List34Add,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

@@ -190,8 +190,8 @@ func (c *Client) handleArrowTrapFXPacketNative48EA70(data []byte) int {
 			}
 			return c.fxArrowTrapTypes
 		},
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }
 
@@ -204,7 +204,7 @@ func (c *Client) handleVampirismFXPacketNative48EA70(data []byte) int {
 			)
 		},
 		random:   c.srv.Rand.Other.Int,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

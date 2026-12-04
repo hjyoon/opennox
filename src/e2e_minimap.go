@@ -169,7 +169,7 @@ func (sc *e2eScenario) CheckMinimapClipping(name string) {
 }
 
 func e2eMinimapContains(want *client.Drawable) bool {
-	for dr := noxClient.Objs.FirstMinimapList(); dr != nil; dr = dr.Nox_xxx_cliNextMinimapObj_459EC0(dr) {
+	for dr := noxClient.Objs.FirstMinimapDrawable_459EB0(); dr != nil; dr = dr.NextMinimapDrawable_459EC0(dr) {
 		if dr == want {
 			return true
 		}

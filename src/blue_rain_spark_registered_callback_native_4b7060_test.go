@@ -164,7 +164,7 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 		} else if name == "left-edge" {
 			pos.X = 110
 		}
-		source := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("BlueRainSpark"), pos)
+		source := c.LoadAndLinkDrawable_45A360(c.Things.IndByID("BlueRainSpark"), pos)
 		if source == nil {
 			t.Fatal("actual native source allocation failed")
 		}
@@ -208,26 +208,26 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 		if result != wantResult || cl.Objs.Count != wantCount || s.Rand.Other.Index() != 17+steps {
 			t.Fatalf("real return/spawn/lifetime/RNG differs: result=%d count=%d Other=%d want=%d/%d/%d", result, cl.Objs.Count, s.Rand.Other.Index(), wantResult, wantCount, 17+steps)
 		}
-		if result == 0 && slices.Contains(cl.Objs.AllList1(), source) {
+		if result == 0 && slices.Contains(cl.Objs.AllDrawables(), source) {
 			t.Fatal("naturally deleted source remains in actual live list")
 		}
 		if replacement {
-			spark := cl.Objs.List1
-			if spark == nil || int(spark.TypeIDVal) != c.Things.IndByID("WhiteSpark") || spark.DrawFuncPtr != legacy.Get_nox_thing_white_spark_draw() || cl.Objs.List4 != spark || spark.ObjFlags&0x400000 == 0 || spark.PosVec != pos.Add(image.Pt(1, 0)) {
+			spark := cl.Objs.DrawableHead_6D3DC0
+			if spark == nil || int(spark.TypeIDVal) != c.Things.IndByID("WhiteSpark") || spark.DrawFuncPtr != legacy.Get_nox_thing_white_spark_draw() || cl.Objs.EvictableTail_6D3DCC != spark || spark.ObjFlags&0x400000 == 0 || spark.PosVec != pos.Add(image.Pt(1, 0)) {
 				t.Fatal("replacement type/callback/activation/native movement differs")
 			}
 			data := spark.UnionEffect()
 			if data.Field_108 != uint32(spark.PosVec.X)<<12 || data.Field_109 != uint32(spark.PosVec.Y)<<12 || data.Field_111 != frame || int32(data.Field_112-frame) < 10 || int32(data.Field_112-frame) > 96 || data.Field_110 < 1 || data.Field_110 > 1611 || spark.ZVal < 5 || spark.ZVal > 15 || spark.ZVal2 != 0 || spark.VelZ < 0 || spark.VelZ > 8 {
 				t.Fatal("real replacement native union/altitude initialization differs")
 			}
-		} else if wantCount != 0 && (cl.Objs.List1 != source || source.PosVec != pos.Add(image.Pt(1, 0)) || cl.Objs.List4 != nil) {
+		} else if wantCount != 0 && (cl.Objs.DrawableHead_6D3DC0 != source || source.PosVec != pos.Add(image.Pt(1, 0)) || cl.Objs.EvictableTail_6D3DCC != nil) {
 			t.Fatal("unconverted source movement/list changed")
 		}
 		got := observation{Result: result, Count: cl.Objs.Count, Initial: registeredRainGraph4B7310(t, c)}
 		// Render the actual replacement through the existing native world route
 		// and snapshot again after its natural movement/altitude update.
 		if replacement {
-			if c.callDrawableDraw4B6B80(cl.Objs.List1, vp) != 1 || cl.Objs.Count != 1 || s.Rand.Other.Index() != 22 {
+			if c.callDrawableDraw4B6B80(cl.Objs.DrawableHead_6D3DC0, vp) != 1 || cl.Objs.Count != 1 || s.Rand.Other.Index() != 22 {
 				t.Fatal("real emitted WhiteSpark did not render without extra RNG")
 			}
 		}
@@ -246,10 +246,10 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 				t.Fatal("callback mutated shared type metadata")
 			}
 		}
-		for cl.Objs.List1 != nil {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(cl.Objs.List1)
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
 		}
-		if cl.Objs.Count != 0 || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		if cl.Objs.Count != 0 || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual pool/list cleanup incomplete")
 		}
 		return got

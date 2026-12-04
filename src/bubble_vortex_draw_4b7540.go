@@ -161,10 +161,10 @@ func advanceBubbleDraw4B7540(dr *client.Drawable, frame uint32) (remove bool) {
 func (c *Client) drawBubble4B7540(dr *client.Drawable, vp *noxrender.Viewport) int {
 	startDecay, remove := prepareBubbleDraw4B7540(dr, c.srv.Frame())
 	if startDecay {
-		c.Objs.TransparentDecay(dr, int(c.srv.TickRate()))
+		c.Objs.ScheduleDrawableExpiry_49B950(dr, int(c.srv.TickRate()))
 	}
 	if remove {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 
@@ -174,7 +174,7 @@ func (c *Client) drawBubble4B7540(dr *client.Drawable, vp *noxrender.Viewport) i
 	c.r.DrawGlow_4B6720(visual.point, glowColor, int(visual.baseRadius), int(visual.baseRadius)+3)
 	c.r.DrawPoint(visual.point, int(visual.baseRadius>>1), centerColor)
 	if advanceBubbleDraw4B7540(dr, c.srv.Frame()) {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 	return 1
@@ -264,7 +264,7 @@ func applyVortexDrawState4B9F50(dr *client.Drawable, state vortexDrawState4B9F50
 func (c *Client) drawVortex4B9F50(dr *client.Drawable, vp *noxrender.Viewport) int {
 	state := vortexDrawStateFor4B9F50(dr, vp)
 	if !state.inside {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 	// The existing state colors describe the glow's first color slot. The
@@ -290,7 +290,7 @@ func (c *Client) drawVortex4B9F50(dr *client.Drawable, vp *noxrender.Viewport) i
 	c.r.DrawLineFromPoints(tailColor)
 	applyVortexDrawState4B9F50(dr, state)
 	if !state.alive {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 	return 1

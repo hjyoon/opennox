@@ -30,7 +30,7 @@ func Get_dword_5d4594_831236() *gui.Window { return briefingStorage.outer }
 
 func Sub_4505E0() {
 	closeClientBriefingScreen(func(drawable *client.Drawable) int32 {
-		return int32(GetClient().Nox_xxx_spriteDelete_45A4B0(drawable))
+		return int32(GetClient().FreeDrawable_45A4B0(drawable))
 	})
 }
 

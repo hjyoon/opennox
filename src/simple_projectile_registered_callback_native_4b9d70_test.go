@@ -168,7 +168,7 @@ func testRegisteredSimpleProjectileChild4B9D70(t *testing.T, name string) {
 		if kind == "powder" {
 			typeName = "BlackPowder"
 		}
-		dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID(typeName), pos)
+		dr := c.LoadAndLinkDrawable_45A360(c.Things.IndByID(typeName), pos)
 		if dr == nil {
 			t.Fatal("actual native allocation failed")
 		}
@@ -207,7 +207,7 @@ func testRegisteredSimpleProjectileChild4B9D70(t *testing.T, name string) {
 		} else {
 			result = c.callDrawableDraw4B6B80(dr, vp)
 		}
-		if result != 1 || cl.Objs.Count != 1 || cl.Objs.List1 != dr || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil || !bytes.Equal(beforeDR, registeredEffectBytes4B7540(dr)) {
+		if result != 1 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil || !bytes.Equal(beforeDR, registeredEffectBytes4B7540(dr)) {
 			t.Fatal("draw callback mutated native drawable/lifetime/pool/list or return")
 		}
 		got := observation{Result: result, Count: cl.Objs.Count, Graph: registeredRainGraph4B7310(t, c), Draw: registeredEffectBytes4B7540(d), Pixels: slices.Clone(pix.Pix)}
@@ -224,8 +224,8 @@ func testRegisteredSimpleProjectileChild4B9D70(t *testing.T, name string) {
 				t.Fatal("callback mutated shared type metadata")
 			}
 		}
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
-		if cl.Objs.Count != 0 || cl.Objs.List1 != nil || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		c.DeleteDrawable_45A4E0(dr)
+		if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual pool/list cleanup incomplete")
 		}
 		return got

@@ -143,9 +143,9 @@ func TestManaBombOriginal499520(t *testing.T) {
 			if in.Start != nil {
 				source.AnimStart = *in.Start
 			}
-			source.Field_80 = 500
+			source.LastActivationFrame = 500
 			if in.Field80 != nil {
-				source.Field_80 = *in.Field80
+				source.LastActivationFrame = *in.Field80
 			}
 			e := source.UnionEffect()
 			e.Field_108 = uint32(uint16(in.Path[0])) | uint32(uint16(in.Path[1]))<<16

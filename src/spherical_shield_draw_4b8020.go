@@ -39,11 +39,11 @@ func drawSphericalShield4B8020(dr *client.Drawable, hooks sphericalShieldDrawHoo
 func (c *Client) drawSphericalShield4B8020(dr *client.Drawable, vp *noxrender.Viewport) int {
 	return drawSphericalShield4B8020(dr, sphericalShieldDrawHooks4B8020{
 		byCode: c.Objs.ByNetCode,
-		move:   c.Nox_xxx_updateSpritePosition_49AA90,
+		move:   c.SetDrawablePosition_49AA90,
 		animate: func(got *client.Drawable) int {
 			return legacy.Nox_thing_animate_draw(vp, got)
 		},
-		delete: c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		delete: c.DeleteDrawable_45A4E0,
 	})
 }
 

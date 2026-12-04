@@ -37,12 +37,12 @@ func game3EffectsRuntime() game3EffectServices {
 	return game3EffectServices{
 		frame: func() uint32 { return GetServer().S().Frame() }, typeID: func(s string) uint32 { return uint32(c.Things.IndByID(s)) },
 		load: func(id uint32, p image.Point) *client.Drawable {
-			return cl.Nox_xxx_spriteLoadAdd_45A360_drawable(int(id), p)
-		}, newChild: func(id uint16) *client.Drawable { return cl.Nox_new_drawable_for_thing(int(id)) },
-		deleteSelf: cl.Nox_xxx_spriteDeleteStatic_45A4E0_drawable, deleteChild: func(d *client.Drawable) { cl.Nox_xxx_spriteDelete_45A4B0(d) },
-		update: func(d *client.Drawable, p image.Point) { c.Nox_xxx_updateSpritePosition_49AA90(d, p.X, p.Y) }, first: c.Objs.FirstList1,
+			return cl.LoadAndLinkDrawable_45A360(int(id), p)
+		}, newChild: func(id uint16) *client.Drawable { return cl.NewDrawableForThing_45A240(int(id)) },
+		deleteSelf: cl.DeleteDrawable_45A4E0, deleteChild: func(d *client.Drawable) { cl.FreeDrawable_45A4B0(d) },
+		update: func(d *client.Drawable, p image.Point) { c.SetDrawablePosition_49AA90(d, p.X, p.Y) }, first: c.Objs.FirstDrawable_45A060,
 		byCode: c.Objs.ByNetCode32,
-		each:   c.Objs.EachInRect, pointFX: func(id uint32, p image.Point) {
+		each:   c.Objs.ForEachDrawableInRect_49AB00, pointFX: func(id uint32, p image.Point) {
 			makePointFX499610(int32(id), 50, 1000, 30, int32(p.X), int32(p.Y))
 		},
 		direction: func(v byte) byte { return byte(server.DirectionOctant509EA0(int32(v))) }, render: cl.R2(), distance: approximateDistance32,
@@ -186,7 +186,7 @@ func drawFXRandom(min, max, _ int32) int32 {
 
 func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
 	for ; count > 0; count-- {
-		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
+		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
 		if d == nil {
 			continue
 		}
@@ -197,7 +197,7 @@ func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
 		setBallisticFX(d, speed, frame, end, angle)
 		d.ZVal = 0
 		d.VelZ = int8(drawFXRandom(2, 10, 239))
-		GetClient().Cli().Objs.List34Add(d)
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 	}
 	return count
 }
@@ -213,14 +213,14 @@ func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32
 
 func spawnEnergyBoltSparks_499710(x, y int32, z int16, typeID int32) int32 {
 	for range 2 {
-		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
+		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
 		if d == nil {
 			continue
 		}
 		setElectricSparkTrajectory(d, x, y, 268)
 		d.ZVal = uint16(int32(z) + drawFXRandom(0, 20, 279))
 		d.VelZ = int8(drawFXRandom(0, 4, 280))
-		GetClient().Cli().Objs.List34Add(d)
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 	}
 	return 0
 }
@@ -237,12 +237,12 @@ func spawnLightningSparks_4999D0(typeID int32, from, to *rayPoint) int32 {
 	for at <= length {
 		x := from.x + dx*at/length
 		y := from.y + dy*at/length
-		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
+		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
 		if d != nil {
 			setElectricSparkTrajectory(d, x, y, 458)
 			d.ZVal = uint16(drawFXRandom(15, 30, 471))
 			d.VelZ = int8(drawFXRandom(-4, 4, 472))
-			GetClient().Cli().Objs.List34Add(d)
+			GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 		}
 		step = drawFXRandom(8, 100, 439)
 		at += step

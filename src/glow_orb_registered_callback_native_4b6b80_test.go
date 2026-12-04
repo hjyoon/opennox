@@ -159,7 +159,7 @@ func testRegisteredGlowOrbChild4B6B80(t *testing.T, name string) {
 		if style == "outside" {
 			pos.X = 400
 		}
-		dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID(typeName), pos)
+		dr := c.LoadAndLinkDrawable_45A360(c.Things.IndByID(typeName), pos)
 		if dr == nil {
 			t.Fatal("actual native allocation failed")
 		}
@@ -189,7 +189,7 @@ func testRegisteredGlowOrbChild4B6B80(t *testing.T, name string) {
 		if result != wantResult || cl.Objs.Count != wantCount {
 			t.Fatalf("real return/lifetime differs: result=%d count=%d want=%d/%d", result, cl.Objs.Count, wantResult, wantCount)
 		}
-		if result == 0 && slices.Contains(cl.Objs.AllList1(), dr) {
+		if result == 0 && slices.Contains(cl.Objs.AllDrawables(), dr) {
 			t.Fatal("naturally deleted orb remains in actual live list")
 		}
 		got := observation{Result: result, Count: cl.Objs.Count, Graph: registeredRainGraph4B7310(t, c), Draw: registeredEffectBytes4B7540(d), Pixels: slices.Clone(pix.Pix)}
@@ -201,10 +201,10 @@ func testRegisteredGlowOrbChild4B6B80(t *testing.T, name string) {
 				t.Fatal("callback mutated shared type metadata")
 			}
 		}
-		for cl.Objs.List1 != nil {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(cl.Objs.List1)
+		for cl.Objs.DrawableHead_6D3DC0 != nil {
+			c.DeleteDrawable_45A4E0(cl.Objs.DrawableHead_6D3DC0)
 		}
-		if cl.Objs.Count != 0 || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		if cl.Objs.Count != 0 || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual pool/list cleanup incomplete")
 		}
 		return got

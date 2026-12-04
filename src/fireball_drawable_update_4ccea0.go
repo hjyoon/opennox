@@ -64,7 +64,7 @@ func (c *Client) updateFireballDrawable4CCE70(ball *client.Drawable, power int) 
 		direction: func(v image.Point) int {
 			return int(server.DirFromVec(types.Pointf{X: float32(v.X), Y: float32(v.Y)}))
 		},
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

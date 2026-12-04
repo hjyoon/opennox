@@ -157,7 +157,7 @@ func (c *Client) getAnimFrameInd(dr *client.Drawable, ani *client.AnimationVecto
 	case client.AnimOneShotRemove:
 		ind := int(int32((c.Server.Frame() - dr.AnimStart) / (uint32(ani.Val42) + 1)))
 		if ind >= int(ani.Cnt40) {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+			c.DeleteDrawable_45A4E0(dr)
 			return -1
 		}
 		return ind

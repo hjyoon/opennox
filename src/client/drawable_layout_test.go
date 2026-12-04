@@ -12,7 +12,7 @@ func TestDrawableNetCode32PreservesHighBits(t *testing.T) {
 	dynamic := &Drawable{NetCode32: 0x80001234}
 	static := &Drawable{NetCode32: 0x80001234, ObjClass: 0x20000000, NextDrawable: dynamic}
 	low := &Drawable{NetCode32: 0x1234, NextDrawable: static}
-	drawables := clientDrawables{List1: low}
+	drawables := clientDrawables{DrawableHead_6D3DC0: low}
 	if got := drawables.ByNetCode32(0x80001234); got != dynamic {
 		t.Fatalf("dynamic DWORD code returned %p, want %p", got, dynamic)
 	}
@@ -214,8 +214,8 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_74_4", unsafe.Offsetof(dr.Field_74_4)},
 		{"DrawFuncPtr", unsafe.Offsetof(dr.DrawFuncPtr)},
 		{"DrawData", unsafe.Offsetof(dr.DrawData)},
-		{"Field_83", unsafe.Offsetof(dr.Field_83)},
-		{"Field_84", unsafe.Offsetof(dr.Field_84)},
+		{"NextOffscreenCleanup", unsafe.Offsetof(dr.NextOffscreenCleanup)},
+		{"PreviousOffscreenCleanup", unsafe.Offsetof(dr.PreviousOffscreenCleanup)},
 		{"Field_85", unsafe.Offsetof(dr.LastVisibleDrawFrame)},
 		{"Field_87", unsafe.Offsetof(dr.NextExpiringDrawable)},
 		{"Field_88", unsafe.Offsetof(dr.PreviousExpiringDrawable)},
@@ -224,7 +224,7 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_94", unsafe.Offsetof(dr.NextUpdatingDrawable)},
 		{"Field_95", unsafe.Offsetof(dr.PreviousUpdatingDrawable)},
 		{"InClientUpdateList", unsafe.Offsetof(dr.InClientUpdateList)},
-		{"Field_97", unsafe.Offsetof(dr.Field_97)},
+		{"NextEvictableDrawable", unsafe.Offsetof(dr.NextEvictableDrawable)},
 		{"Field_99", unsafe.Offsetof(dr.SpatialCellHeadSlot)},
 		{"Field_100", unsafe.Offsetof(dr.NextInSpatialCell)},
 		{"Field_102", unsafe.Offsetof(dr.NextMinimapDrawable)},

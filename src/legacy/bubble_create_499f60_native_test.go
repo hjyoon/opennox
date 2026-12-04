@@ -26,7 +26,7 @@ type bubbleCreateClient499F60 struct {
 
 func (c *bubbleCreateClient499F60) Cli() *client.Client { return c.cli }
 
-func (c *bubbleCreateClient499F60) Nox_xxx_spriteLoadAdd_45A360_drawable(typ int, pos image.Point) *client.Drawable {
+func (c *bubbleCreateClient499F60) LoadAndLinkDrawable_45A360(typ int, pos image.Point) *client.Drawable {
 	c.typ, c.pos = typ, pos
 	c.calls++
 	return c.dr
@@ -83,7 +83,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			dr.UnionEffect().Field_111 = 0xA5000000
 			dr.UnionEffect().Field_112 = 0x11223344
 			c.dr = dr
-			c.cli.Objs.List1 = dr
+			c.cli.Objs.DrawableHead_6D3DC0 = dr
 			sentinel.NetCode32 = 0x1234
 			sentinel.ObjClass = object.ClassMonster
 
@@ -114,10 +114,10 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			if got := *dr.UnionEffect(); got != want {
 				t.Fatalf("effect payload = %+v; want %+v", got, want)
 			}
-			if c.cli.Objs.List6 != dr || c.cli.Objs.DeadlineList != dr || c.cli.Objs.List4 != dr ||
+			if c.cli.Objs.OffscreenCleanupHead_712944 != dr || c.cli.Objs.ExpiryHead_712940 != dr || c.cli.Objs.EvictableTail_6D3DCC != dr ||
 				dr.Deadline != 107 || dr.ObjFlags != 0x600000 {
 				t.Fatalf("native list insertion failed: sight=%p decay=%p update=%p deadline=%d flags=%#x",
-					c.cli.Objs.List6, c.cli.Objs.DeadlineList, c.cli.Objs.List4, dr.Deadline, dr.ObjFlags)
+					c.cli.Objs.OffscreenCleanupHead_712944, c.cli.Objs.ExpiryHead_712940, c.cli.Objs.EvictableTail_6D3DCC, dr.Deadline, dr.ObjFlags)
 			}
 			if got := c.cli.Objs.ByNetCodeDynamic(0x1234); got != sentinel {
 				t.Fatalf("dynamic list lookup = %p; want unmodified next sprite %p", got, sentinel)
@@ -132,7 +132,7 @@ func TestBubbleCreate499F60AllocationFailure(t *testing.T) {
 	if c.calls != 1 || c.typ != 104 || c.pos != image.Pt(23, 45) {
 		t.Fatalf("allocation calls=%d type=%d position=%v", c.calls, c.typ, c.pos)
 	}
-	if c.cli.Objs.List6 != nil || c.cli.Objs.DeadlineList != nil || c.cli.Objs.List4 != nil {
+	if c.cli.Objs.OffscreenCleanupHead_712944 != nil || c.cli.Objs.ExpiryHead_712940 != nil || c.cli.Objs.EvictableTail_6D3DCC != nil {
 		t.Fatal("failed allocation inserted a sprite into a client list")
 	}
 }

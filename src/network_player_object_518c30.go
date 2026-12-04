@@ -58,7 +58,7 @@ func (c *Client) handlePlayerObjectPacketNative518C30(data []byte) int {
 	code := binary.LittleEndian.Uint16(data[1:])
 	typeID := binary.LittleEndian.Uint16(data[3:])
 	if code != 0 || typeID != 0 {
-		dr := c.Nox_xxx_spriteCreate_48E970(int(typeID), code, int(state.X), int(state.Y))
+		dr := c.CreateNetworkDrawable_48E970(int(typeID), code, int(state.X), int(state.Y))
 		if dr != nil {
 			applyPlayerObjectVisualState518C30(dr, state, c.srv.Frame())
 		}

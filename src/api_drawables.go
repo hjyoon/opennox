@@ -12,7 +12,7 @@ var _ json.Marshaler = &client.Drawable{}
 func init() {
 	http.HandleFunc("/debug/nox/drawable", func(w http.ResponseWriter, r *http.Request) {
 		writeJSONRespInLoop(w, r, noxServer.QueueInLoop, func() any {
-			return noxClient.Objs.AllList1()
+			return noxClient.Objs.AllDrawables()
 		})
 	})
 }

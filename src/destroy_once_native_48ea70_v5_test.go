@@ -217,10 +217,10 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 		if dr == nil {
 			t.Fatal("actual drawable pool exhausted")
 		}
-		cl.Objs.Count, cl.Objs.List1 = 1, dr
+		cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 		t.Cleanup(func() {
-			if cl.Objs.List1 == dr {
-				c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+			if cl.Objs.DrawableHead_6D3DC0 == dr {
+				c.DeleteDrawable_45A4E0(dr)
 			}
 		})
 		dr.NetCode32, dr.TypeIDVal = 0x1234, uint32(typ.Index())
@@ -261,15 +261,15 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 		}
 		deleted := len(row.Actions) != 0 && !p.Static
 		if deleted {
-			if cl.Objs.Count != 0 || cl.Objs.List1 != nil || cl.Objs.ByNetCode(code) != nil {
+			if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil || cl.Objs.ByNetCode(code) != nil {
 				t.Fatal("original dynamic delete did not clean actual pool/list")
 			}
 		} else {
-			if cl.Objs.Count != 1 || cl.Objs.List1 != dr {
-				t.Fatalf("original packet lifetime mismatch: count=%d list=%p; freed records are not read", cl.Objs.Count, cl.Objs.List1)
+			if cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
+				t.Fatalf("original packet lifetime mismatch: count=%d list=%p; freed records are not read", cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0)
 			}
 			if uint32(dr.ObjFlags) != row.Flags || [3]uint32{dr.FadingOut, dr.WasVisible, dr.HiddenByServer} != row.Counters {
-				t.Fatalf("original packet lifetime/flags/counters mismatch: count=%d list=%p flags=%x want=%x counters=%v want=%v", cl.Objs.Count, cl.Objs.List1, uint32(dr.ObjFlags), row.Flags, [3]uint32{dr.FadingOut, dr.WasVisible, dr.HiddenByServer}, row.Counters)
+				t.Fatalf("original packet lifetime/flags/counters mismatch: count=%d list=%p flags=%x want=%x counters=%v want=%v", cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0, uint32(dr.ObjFlags), row.Flags, [3]uint32{dr.FadingOut, dr.WasVisible, dr.HiddenByServer}, row.Counters)
 			}
 			after := registeredEffectBytes4B7540(dr)
 			for i := range beforeDR {
@@ -292,7 +292,7 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 		t.Run(fmt.Sprintf("packet-%03d", i), func(t *testing.T) {
 			dr, alive := packet(t, row)
 			if alive {
-				c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+				c.DeleteDrawable_45A4E0(dr)
 			}
 		})
 	}
@@ -325,10 +325,10 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 							want[y*64+x] = color
 						}
 					}
-					if cl.Objs.Count != 1 || cl.Objs.List1 != dr {
+					if cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 						t.Fatal("actual one-shot expired before original boundary")
 					}
-				} else if cl.Objs.Count != 0 || cl.Objs.List1 != nil || cl.Objs.DeadlineList != nil {
+				} else if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil || cl.Objs.ExpiryHead_712940 != nil {
 					t.Fatal("natural expiry did not clean actual drawable pool/list")
 				}
 				presentParticleRegistration4B01B0(t, pix, output, sc, want, tick.Elapsed)

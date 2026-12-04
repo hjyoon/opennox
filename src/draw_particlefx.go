@@ -437,12 +437,12 @@ func (pfx *partFXes) sub_4AF4C0(t *particlefxType) bool {
 func (p *particleFx) loadParticle(typ string) {
 	c := noxClient
 	id := c.Things.IndByID(typ)
-	dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(id, image.Pt(p.x16>>16, p.y16>>16))
+	dr := c.LoadAndLinkDrawable_45A360(id, image.Pt(p.x16>>16, p.y16>>16))
 	if dr != nil {
 		p.drawable12 = dr
 		dr.Field_124 = p.C()
-		c.Objs.TransparentDecay(dr, p.ticksTotal)
-		c.Objs.List34Add(dr)
+		c.Objs.ScheduleDrawableExpiry_49B950(dr, p.ticksTotal)
+		c.Objs.LinkEvictableDrawable_45A110(dr)
 	}
 	p.flags |= 8
 }

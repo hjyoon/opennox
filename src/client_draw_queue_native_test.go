@@ -130,7 +130,7 @@ func TestGroundCrownWorldDraw(t *testing.T) {
 			if tc.crowned {
 				carrier.Buffs = 1 << server.ENCHANT_CROWN
 			}
-			cl.Objs.PlayerListAdd(carrier)
+			cl.Objs.LinkPlayerDrawable_459ED0(carrier)
 			crown := &client.Drawable{TypeIDVal: crownType}
 			cl.DrawableQueue = []*client.Drawable{crown}
 

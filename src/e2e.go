@@ -4848,7 +4848,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 		pos.X = max(64, min(5824, pos.X))
 		pos.Y = max(64, min(5824, pos.Y))
 		typeInd := noxClient.Things.IndByID("ColorLight")
-		dr := noxClient.Nox_xxx_spriteLoadAdd_45A360_drawable(typeInd, pos)
+		dr := noxClient.LoadAndLinkDrawable_45A360(typeInd, pos)
 		if dr == nil {
 			e2eError(fmt.Errorf("COLOR LIGHT could not create client drawable type %d", typeInd))
 			return
@@ -4856,7 +4856,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 		cleanup := true
 		defer func() {
 			if cleanup {
-				noxClient.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+				noxClient.DeleteDrawable_45A4E0(dr)
 			}
 		}()
 
@@ -4902,7 +4902,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 
 		existing, mapMaxChannel := 0, 0
 		mapMaxIntensity := float32(0)
-		for cur := noxClient.Objs.FirstList1(); cur != nil; cur = cur.Next() {
+		for cur := noxClient.Objs.FirstDrawable_45A060(); cur != nil; cur = cur.Next() {
 			if cur != dr && int(cur.TypeIDVal) == typeInd {
 				existing++
 				if cur.ClientUpdateFuncPtr != legacy.Get_nox_xxx_updDrawColorlight_4CE390() ||
@@ -4942,7 +4942,7 @@ func (sc *e2eScenario) AssertColorLightRenderedAndCleanup(name string) {
 		baseline := e2e.colorLightBaseline
 		defer func() {
 			if dr != nil {
-				noxClient.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+				noxClient.DeleteDrawable_45A4E0(dr)
 			}
 			e2e.colorLightDrawable = nil
 			e2e.colorLightBaseline = nil
@@ -5759,7 +5759,7 @@ func e2eNewSmokeBlastDrawables() (smokes, puffs []*client.Drawable) {
 	}
 	smokeType := uint32(noxClient.Things.IndByID("Smoke"))
 	puffType := uint32(noxClient.Things.IndByID("Puff"))
-	for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+	for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 		if _, ok := e2e.smokeBlastBaseline[dr]; ok {
 			continue
 		}
@@ -5810,7 +5810,7 @@ func (sc *e2eScenario) SmokeBlast(name string) {
 			return
 		}
 		e2e.smokeBlastBaseline = make(map[*client.Drawable]struct{}, noxClient.Objs.Count)
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			e2e.smokeBlastBaseline[dr] = struct{}{}
 		}
 		pos := noxServer.Players.HostUnit().Pos()
@@ -5847,7 +5847,7 @@ func (sc *e2eScenario) DamagePoof(name string) {
 			return
 		}
 		baseline := make(map[*client.Drawable]struct{}, noxClient.Objs.Count)
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			baseline[dr] = struct{}{}
 		}
 		pos := noxServer.Players.HostUnit().Pos()
@@ -5866,7 +5866,7 @@ func (sc *e2eScenario) DamagePoof(name string) {
 			return
 		}
 		var created []*client.Drawable
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			if _, ok := baseline[dr]; !ok && dr.TypeIDVal == typeInd {
 				created = append(created, dr)
 			}
@@ -5904,7 +5904,7 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 			return
 		}
 		baseline := make(map[*client.Drawable]struct{}, noxClient.Objs.Count)
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			baseline[dr] = struct{}{}
 		}
 		pos := noxServer.Players.HostUnit().Pos()
@@ -5923,7 +5923,7 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 			return
 		}
 		var created []*client.Drawable
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			if _, ok := baseline[dr]; !ok && dr.TypeIDVal == typeInd {
 				created = append(created, dr)
 			}
@@ -5975,7 +5975,7 @@ func (sc *e2eScenario) TurnUndeadFX(name string) {
 			return
 		}
 		baseline := make(map[*client.Drawable]struct{}, noxClient.Objs.Count)
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			baseline[dr] = struct{}{}
 		}
 		pos := noxServer.Players.HostUnit().Pos()
@@ -5995,7 +5995,7 @@ func (sc *e2eScenario) TurnUndeadFX(name string) {
 			return
 		}
 		var created []*client.Drawable
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			if _, ok := baseline[dr]; !ok && dr.TypeIDVal == uint32(typeInd) {
 				created = append(created, dr)
 			}
@@ -6023,9 +6023,9 @@ func (sc *e2eScenario) TurnUndeadFX(name string) {
 					i, dr.PosVec, dr.Field_81, dr.Field_82, dr.AnimStart, packetPos, frame))
 				return
 			}
-			if dr.DrawFuncPtr != typ.DrawFunc || dr.ClientUpdateFuncPtr != typ.ClientUpdate || dr.Field_115 != legacy.Get_nox_xxx_sprite_4CA540() {
+			if dr.DrawFuncPtr != typ.DrawFunc || dr.ClientUpdateFuncPtr != typ.ClientUpdate || dr.SecondaryClientUpdateFuncPtr != legacy.Get_nox_xxx_sprite_4CA540() {
 				e2eError(fmt.Errorf("turn-undead drawable %d callbacks = draw:%p update:%p secondary:%p, want draw:%p update:%p secondary:%p",
-					i, dr.DrawFuncPtr, dr.ClientUpdateFuncPtr, dr.Field_115, typ.DrawFunc, typ.ClientUpdate, legacy.Get_nox_xxx_sprite_4CA540()))
+					i, dr.DrawFuncPtr, dr.ClientUpdateFuncPtr, dr.SecondaryClientUpdateFuncPtr, typ.DrawFunc, typ.ClientUpdate, legacy.Get_nox_xxx_sprite_4CA540()))
 				return
 			}
 			if dr.InClientUpdateList == 0 || uint32(dr.Flags())&0x200000 == 0 || !dr.Flags().Has(object.FlagActive) {
@@ -6055,7 +6055,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 			}
 		}
 		baseline := make(map[*client.Drawable]struct{}, noxClient.Objs.Count)
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			baseline[dr] = struct{}{}
 		}
 
@@ -6109,7 +6109,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 		}
 
 		created := make(map[uint32][]*client.Drawable, len(typesByName))
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			if _, existed := baseline[dr]; !existed {
 				created[dr.TypeIDVal] = append(created[dr.TypeIDVal], dr)
 			}
@@ -6167,7 +6167,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 			e2eError(fmt.Errorf("projectile FX GreenZap fixture was not created"))
 			return
 		}
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			if dr == greenBolt {
 				e2eError(fmt.Errorf("GreenZap did not expire after rendering: drawable=%p", greenBolt))
 				return
@@ -6235,7 +6235,7 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 			}
 		}
 		baseline := make(map[*client.Drawable]struct{}, noxClient.Objs.Count)
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			baseline[dr] = struct{}{}
 		}
 
@@ -6271,7 +6271,7 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 		}
 
 		created := make(map[uint32][]*client.Drawable, len(typeIDs))
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.Next() {
+		for dr := noxClient.Objs.FirstDrawable_45A060(); dr != nil; dr = dr.Next() {
 			if _, existed := baseline[dr]; !existed {
 				created[dr.TypeIDVal] = append(created[dr.TypeIDVal], dr)
 			}

@@ -21,19 +21,19 @@ import (
 )
 
 func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
-	xs := (pt.X - r) / client.Nox_drawable_2d_div
+	xs := (pt.X - r) / client.DrawableSpatialCellSize
 	if xs < 0 {
 		xs = 0
 	}
-	ys := (pt.Y - r) / client.Nox_drawable_2d_div
+	ys := (pt.Y - r) / client.DrawableSpatialCellSize
 	if ys < 0 {
 		ys = 0
 	}
-	xe := (pt.X + r) / client.Nox_drawable_2d_div
+	xe := (pt.X + r) / client.DrawableSpatialCellSize
 	if xe >= c.Objs.Index2DSize {
 		xe = c.Objs.Index2DSize - 1
 	}
-	ye := (pt.Y + r) / client.Nox_drawable_2d_div
+	ye := (pt.Y + r) / client.DrawableSpatialCellSize
 	if ye >= c.Objs.Index2DSize {
 		ye = c.Objs.Index2DSize - 1
 	}
@@ -127,15 +127,15 @@ func (c *Client) runClientFrame_435F80() bool {
 	} else {
 		sub_43CCA0()
 	}
-	c.sub_49BD70(vp)
+	c.updateClientDrawables_49BD70(vp)
 	legacy.Sub_49BBC0()
 	legacy.UpdateCameraPolygonLightingAndAudio_421B80()
 	if nox_client_isConnected() {
 		legacy.Nox_xxx_cliToggleObsWindow_4357A0()
 	}
 	c.drawClientScene_436100()
-	c.sub_49BB40()
-	c.sub_49BA70()
+	c.deleteOffscreenDrawables_49BB40()
+	c.deleteExpiredDrawables_49BA70()
 	c.maybeScreenshot()
 	if memmap.Uint32(0x5D4594, 826068) != 0 {
 		legacy.Nox_xxx_motd_4467F0()
@@ -164,7 +164,7 @@ func (c *Client) drawClientScene_436100() {
 	}
 	noxflags.UnsetEngine(noxflags.EnginePause)
 	*memmap.PtrUint64(0x5D4594, 814532) = frameTicks
-	*memmap.PtrUint32(0x5D4594, 811916) = c.srv.Frame()
+	*memmap.PtrUint32(0x5D4594, lastSceneDrawFrameOffset_69A920) = c.srv.Frame()
 	vp := c.Viewport()
 	if memmap.Uint32(0x587000, 85744) != 0 {
 		vp.Size.Y = vp.Size.X * nox_win_height / nox_win_width
@@ -235,7 +235,7 @@ func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
 		Min: vp.World.Min.Sub(padd),
 		Max: vp.World.Min.Add(vp.Size).Add(padd),
 	}
-	c.Objs.EachInRect(rect, c.addDrawableLight_469140)
+	c.Objs.ForEachDrawableInRect_49AB00(rect, c.addDrawableLight_469140)
 }
 
 func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
@@ -295,7 +295,7 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	if c.Debug.ShowSight {
 		c.DrawDebugSight(vp)
 	}
-	c.sub_45AB40()
+	c.updateDrawableAudioLoops_45AB40()
 	r.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, 68) = 1
 	c.restoreDrawQuality_476680()
@@ -543,7 +543,7 @@ LOOP:
 		// Each team has its own crown. GAME.EXE only hides the ground sprite
 		// in free-for-all games when a crown is already held.
 		if dr.TypeIDVal == memmap.Uint32(0x5D4594, 1096448) && c.srv.Teams.First() == nil {
-			for player := c.Objs.FirstPlayerList(); player != nil; player = player.NextPlayerDrawable_45A010() {
+			for player := c.Objs.FirstPlayerDrawable_45A000(); player != nil; player = player.NextPlayerDrawable_45A010() {
 				if player.HasEnchant(server.ENCHANT_CROWN) {
 					continue LOOP
 				}
@@ -577,7 +577,7 @@ LOOP:
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 		if legacy.Sub_459DB0(dr) != 0 {
-			c.Objs.MinimapAdd(dr, 1)
+			c.Objs.AddMinimapReasons_459DD0(dr, 1)
 		}
 		if dr.Class()&0x20006 != 0 {
 			legacy.Sub_49A6A0(vp, dr)
@@ -597,7 +597,7 @@ func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {
 	c.OverlayDrawables = c.OverlayDrawables[:0]
 	c.BackWalls = c.BackWalls[:0]
 	c.FrontWalls = c.FrontWalls[:0]
-	c.Objs.EachInRect(rect, c.queueWorldDrawable_475560)
+	c.Objs.ForEachDrawableInRect_49AB00(rect, c.queueWorldDrawable_475560)
 }
 
 func (c *Client) queueWorldDrawable_475560(dr *client.Drawable) {

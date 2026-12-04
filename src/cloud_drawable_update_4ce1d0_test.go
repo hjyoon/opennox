@@ -117,8 +117,8 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 			if got := updateCloudDrawable4CE1D0(source, tc.radius, hooks); got != 1 {
 				t.Fatalf("update = %d, want 1", got)
 			}
-			if particle.ZVal != 0 || particle.UnionEffect().Field_108 != 0xaabbcc03 || particle.Field_115 != riseUpdate {
-				t.Fatalf("particle state = z %d, union %#x, update %p", particle.ZVal, particle.UnionEffect().Field_108, particle.Field_115)
+			if particle.ZVal != 0 || particle.UnionEffect().Field_108 != 0xaabbcc03 || particle.SecondaryClientUpdateFuncPtr != riseUpdate {
+				t.Fatalf("particle state = z %d, union %#x, update %p", particle.ZVal, particle.UnionEffect().Field_108, particle.SecondaryClientUpdateFuncPtr)
 			}
 			if randomCall != 5 {
 				t.Fatalf("random calls = %d, want 5", randomCall)

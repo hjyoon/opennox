@@ -40,7 +40,7 @@ func UpdateCursorTargetsAt(screenPos image.Point) {
 	*memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148) = 0
 	legacyWords.interactionDepth_6E0150 = 0
 	bounds := image.Rect(pos.X-96, pos.Y-96, pos.X+96, pos.Y+96)
-	cli.Cli().Objs.EachInRect(bounds, func(dr *client.Drawable) {
+	cli.Cli().Objs.ForEachDrawableInRect_49AB00(bounds, func(dr *client.Drawable) {
 		considerCursorDrawable_477050(dr, &pos)
 	})
 }

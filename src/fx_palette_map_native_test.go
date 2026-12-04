@@ -150,7 +150,7 @@ func TestFXPaletteActualMagicTailFrames4B5E10(t *testing.T) {
 			if dr == nil {
 				t.Fatal("native pool exhausted")
 			}
-			cl.Objs.Count, cl.Objs.List1 = 1, dr
+			cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 			dr.ObjFlags = 0x1000000
 			dr.PosVec = image.Pt(164, 280)
 			dr.ZVal, dr.ZVal2 = 8, 1
@@ -183,12 +183,12 @@ func TestFXPaletteActualMagicTailFrames4B5E10(t *testing.T) {
 			if result != 1 || !slices.Equal(pix.Pix, want) {
 				t.Fatalf("actual initialized palette tail differs from original RGB primitive raster: remaining=%d index=%d direct=%t", remaining, state.colorIndex, direct)
 			}
-			if !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || dr.PosVec != image.Pt(164, 280) || dr.ZVal != 8 || dr.ZVal2 != 1 || dr.Deadline != 100+remaining || dr.UnionEffect().Field_108 != 140 || dr.UnionEffect().Field_109 != 250 || s.Frame() != 100 || s.TickRate() != 60 || s.Rand.Logic.Index() != 93 || s.Rand.Other.Index() != 17 || cl.Objs.Count != 1 || cl.Objs.List1 != dr {
+			if !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || dr.PosVec != image.Pt(164, 280) || dr.ZVal != 8 || dr.ZVal2 != 1 || dr.Deadline != 100+remaining || dr.UnionEffect().Field_108 != 140 || dr.UnionEffect().Field_109 != 250 || s.Frame() != 100 || s.TickRate() != 60 || s.Rand.Logic.Index() != 93 || s.Rand.Other.Index() != 17 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 				t.Fatal("tail changed non-light inputs/frame/RNG/native pool")
 			}
 			presentParticleRegistration4B01B0(t, pix, output, seat, want, 0)
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
-			if cl.Objs.Count != 0 || cl.Objs.List1 != nil {
+			c.DeleteDrawable_45A4E0(dr)
+			if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil {
 				t.Fatal("actual pool cleanup incomplete")
 			}
 			frames++

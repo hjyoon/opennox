@@ -137,12 +137,12 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 			if dr == nil {
 				t.Fatal("real drawable pool exhausted")
 			}
-			cl.Objs.Count, cl.Objs.List1 = 1, dr
+			cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 			defer func() {
 				// A failed baseline Remove comparison may already have freed dr.
 				// Compare only the opaque pointer; never inspect a freed record.
-				if cl.Objs.List1 == dr {
-					c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+				if cl.Objs.DrawableHead_6D3DC0 == dr {
+					c.DeleteDrawable_45A4E0(dr)
 				}
 			}()
 			dr.ObjFlags = 0x01000004
@@ -174,8 +174,8 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 			}
 			// FIRST post-callback check: baseline high-bit Remove incorrectly
 			// deletes. Fatal here before any post-call dr dereference.
-			if cl.Objs.Count != wantCount || (tc.wantKeep && cl.Objs.List1 != dr) || (!tc.wantKeep && cl.Objs.List1 != nil) {
-				t.Fatalf("registered callback pool: count=%d list=%p; want keep=%t count=%d", cl.Objs.Count, cl.Objs.List1, tc.wantKeep, wantCount)
+			if cl.Objs.Count != wantCount || (tc.wantKeep && cl.Objs.DrawableHead_6D3DC0 != dr) || (!tc.wantKeep && cl.Objs.DrawableHead_6D3DC0 != nil) {
+				t.Fatalf("registered callback pool: count=%d list=%p; want keep=%t count=%d", cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0, tc.wantKeep, wantCount)
 			}
 			wantReturn := 0
 			if tc.wantFrame >= 0 {

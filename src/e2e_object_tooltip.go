@@ -155,7 +155,7 @@ func e2eVisibleHoverType(typeID string) *client.Drawable {
 	if typ == nil {
 		return nil
 	}
-	for _, dr := range noxClient.Objs.AllList1() {
+	for _, dr := range noxClient.Objs.AllDrawables() {
 		if int(dr.TypeIDVal) == typ.Index() && noxClient.Viewport().ToScreenPos(dr.Pos()).In(noxClient.Viewport().Screen) {
 			return dr
 		}

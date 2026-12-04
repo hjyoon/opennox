@@ -21,7 +21,7 @@ func (c *Client) colorLightDrawableHooks4CE390() colorLightDrawableHooks4CE390 {
 		gameFlag22: func() bool { return noxflags.HasGame(noxflags.GameFlag22) },
 		frame:      c.srv.Frame,
 		fps:        c.srv.TickRate,
-		delete:     c.Objs.List5Delete,
+		delete:     c.Objs.UnlinkUpdatingDrawable_49BCD0,
 		byStaticCode: func(code int) *client.Drawable {
 			return c.Objs.ByNetCodeStatic(code)
 		},

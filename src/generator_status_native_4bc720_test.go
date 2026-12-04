@@ -229,10 +229,10 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 		if dr == nil {
 			t.Fatal("real drawable pool exhausted")
 		}
-		cl.Objs.Count, cl.Objs.List1 = 1, dr
+		cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 		t.Cleanup(func() {
-			if cl.Objs.List1 == dr {
-				c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+			if cl.Objs.DrawableHead_6D3DC0 == dr {
+				c.DeleteDrawable_45A4E0(dr)
 			}
 		})
 		dr.NetCode32, dr.TypeIDVal = 0x1234, uint32(typ.Index())
@@ -285,7 +285,7 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 				t.Fatalf("actual packet changed unrelated drawable byte%d", i)
 			}
 		}
-		if !bytes.Equal(beforePacket, payload) || !bytes.Equal(beforeType, registeredEffectBytes4B7540(typ)) || !bytes.Equal(beforeData, unsafe.Slice((*byte)(typ.DrawData), len(beforeData))) || !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || s.Frame() != 100 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other || cl.Objs.Count != 1 || cl.Objs.List1 != dr {
+		if !bytes.Equal(beforePacket, payload) || !bytes.Equal(beforeType, registeredEffectBytes4B7540(typ)) || !bytes.Equal(beforeData, unsafe.Slice((*byte)(typ.DrawData), len(beforeData))) || !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || s.Frame() != 100 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 			t.Fatal("actual packet mutated input/parser/type/viewport/frame/RNG/pool")
 		}
 		return dr, typ
@@ -323,7 +323,7 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 					}
 				}
 				presentParticleRegistration4B01B0(t, pix, output, sc, want, int(tick.Frame))
-				if !bytes.Equal(beforeData, unsafe.Slice((*byte)(typ.DrawData), len(beforeData))) || !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || s.Frame() != tick.Frame || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other || cl.Objs.Count != 1 || cl.Objs.List1 != dr {
+				if !bytes.Equal(beforeData, unsafe.Slice((*byte)(typ.DrawData), len(beforeData))) || !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || s.Frame() != tick.Frame || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 					t.Fatal("actual generator callback changed shared data/viewport/frame/RNG/pool")
 				}
 				t.Logf("GENERATOR ORIGINAL FRAME: case=%d frame=%d timer=%d actual-C-entry/native-parser/full-packet/full-raster/headless-upload", i, tick.Frame, tick.Timer)

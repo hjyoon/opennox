@@ -407,7 +407,7 @@ func buildMapObjectTypeTOC_42BFE0() {
 	}
 	if !noxflags.HasGame(noxflags.GameFlag22) && noxflags.HasGame(noxflags.GameHost) &&
 		noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameFlag23) {
-		for drawable := noxClient.Objs.FirstList1(); drawable != nil; drawable = drawable.Next() {
+		for drawable := noxClient.Objs.FirstDrawable_45A060(); drawable != nil; drawable = drawable.Next() {
 			typeIndex := int(drawable.TypeIDVal)
 			if objectTypeNeedsServerInstance_4E3AD0(typeIndex) == 0 && objectTypeHasIcon_4E3B80(typeIndex) {
 				registerType(uint16(typeIndex))

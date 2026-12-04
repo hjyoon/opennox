@@ -124,7 +124,7 @@ func (c *Client) drawSoftSightEdge_498B50(edgeColor color.Color, edgeStart, edge
 }
 
 func (c *Client) collectDrawableOccluders_497260(vp *noxrender.Viewport) {
-	for dr := c.Objs.FirstList2(); dr != nil; dr = dr.NextSightOccluder {
+	for dr := c.Objs.FirstSightOccluder_45A030(); dr != nil; dr = dr.NextSightOccluder {
 		dr.SightEdgeVisible = 0
 		if dr.HasEnchant(server.ENCHANT_INVISIBLE) {
 			continue

@@ -127,7 +127,7 @@ func (c *Client) handleDurationRayPacketNative48EA70(data []byte) int {
 		typeID: func(index int, name string) int {
 			return resolvePointSpriteFXTypeNative48EA70(&c.fxDurationRayTypes[index], name, c.Things.IndByID)
 		},
-		spawn:  c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		remove: c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		spawn:  c.LoadAndLinkDrawable_45A360,
+		remove: c.DeleteDrawable_45A4E0,
 	})
 }

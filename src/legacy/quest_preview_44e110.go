@@ -78,7 +78,7 @@ func questPreviewNativeHooks44E110() questPreviewHooks44E110[*client.Drawable, u
 			return int32(GetClient().Cli().Things.IndByID(name))
 		},
 		create: func(typ int32) *client.Drawable {
-			return GetClient().Nox_new_drawable_for_thing(int(typ))
+			return GetClient().NewDrawableForThing_45A240(int(typ))
 		},
 		store: func(slot int, dr *client.Drawable) { *slots[slot] = dr },
 		mark:  func(dr *client.Drawable) { dr.ObjFlags |= object.Flags(0x1000000) },

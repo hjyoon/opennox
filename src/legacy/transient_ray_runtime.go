@@ -57,7 +57,7 @@ func clearTransientRayRegistry_49C4DB() {
 func ClearTransientRays_49C4B0() {
 	for i := range transientRayCount_712C88() {
 		if dr := transientRays.drawables_712988[i]; dr != nil {
-			GetClient().Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+			GetClient().DeleteDrawable_45A4E0(dr)
 		}
 	}
 	clearTransientRayRegistry_49C4DB()
@@ -89,9 +89,9 @@ func setOrbPayload(dr *client.Drawable, destination *[2]uint16, radius, fade, mo
 
 func addRouteOrb(typeID int32, points *[4]uint16, dx, dy int32, radius, mode byte) {
 	pos := image.Pt(int(dx+int32(points[2])), int(dy+int32(points[3])))
-	if dr := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), pos); dr != nil {
+	if dr := GetClient().LoadAndLinkDrawable_45A360(int(typeID), pos); dr != nil {
 		setOrbPayload(dr, (*[2]uint16)(points[:2]), radius, byte(commonRandomIntMinMax(3, 10)), mode)
-		GetClient().Cli().Objs.List34Add(dr)
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(dr)
 	}
 }
 
@@ -172,13 +172,13 @@ func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 	default:
 		return nil
 	}
-	dr := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(midpointX), int(midpointY)))
+	dr := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(midpointX), int(midpointY)))
 	if dr == nil {
 		return nil
 	}
 	setTransientRayPayload(dr, (*[8]byte)(packet[1:]))
 	if !appendTransientRay_49C10B(dr) {
-		GetClient().Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		GetClient().DeleteDrawable_45A4E0(dr)
 		return nil
 	}
 	return dr

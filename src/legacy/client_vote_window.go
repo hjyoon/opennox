@@ -46,7 +46,7 @@ func setClientVoteTitle(root *gui.Window, key string, line int32) {
 type voteNames [32][28]uint16
 
 var voteWindow struct {
-	root, playerList, topicList *gui.Window // Original globals 006F8A94, 006F8A98, and 006F8A9C.
+	root, playerHead_6D3DDC, topicList *gui.Window // Original globals 006F8A94, 006F8A98, and 006F8A9C.
 }
 
 func voteNameIn(name *uint16, names [][28]uint16) bool {
@@ -85,7 +85,7 @@ func InitVoteWindow_48D000() int {
 	if voteWindowProcC != nil {
 		root.SetFunc94C(voteWindowProcC)
 	}
-	storeGUIWindowReference(&voteWindow.playerList, root.ChildByID(4320))
+	storeGUIWindowReference(&voteWindow.playerHead_6D3DDC, root.ChildByID(4320))
 	storeGUIWindowReference(&voteWindow.topicList, root.ChildByID(4321))
 	root.SetPos(image.Pt(int((clientDisplayStorageNative.width-int32(root.Size().X))/2), int(int32(root.Offs().Y))))
 	root.Hide()
@@ -128,7 +128,7 @@ func submitPlayerVoteSelection_48D120() int32 {
 	legacyWords.previousVotePlayerCount_6F8AA4 = legacyWords.selectedVotePlayerCount_6F8AA0
 	*previous = *live
 	legacyWords.selectedVotePlayerCount_6F8AA0 = 0
-	win := voteWindow.playerList
+	win := voteWindow.playerHead_6D3DDC
 	selected := ownedServerWindowEvent(win, 16404, 0, 0)
 	if data := voteWindowListData(win); selected != 0 && data != nil && data.MultiSelect != 0 {
 		indices := unsafe.Slice((*uint32)(alloc.PointerFromNativeWord(selected)), int(data.Capacity))
@@ -213,7 +213,7 @@ func DestroyVoteWindow_48D450() {
 	root.StackPop()
 	root.Capture(false)
 	destroyClientWindow(root)
-	voteWindow.root, voteWindow.playerList, voteWindow.topicList = nil, nil, nil
+	voteWindow.root, voteWindow.playerHead_6D3DDC, voteWindow.topicList = nil, nil, nil
 	legacyWords.selectedVotePlayerCount_6F8AA0, legacyWords.previousVotePlayerCount_6F8AA4 = 0, 0
 	resetClientQuestVoteChoice_48D4A0()
 }
@@ -266,7 +266,7 @@ func addVotePlayers(win *gui.Window) {
 
 func openClientVoteWindow_48CB10(mode int32) uintptr {
 	root := voteWindow.root
-	players, topics := voteWindow.playerList, voteWindow.topicList
+	players, topics := voteWindow.playerHead_6D3DDC, voteWindow.topicList
 	ownedServerWindowEvent(players, 16399, 0, 0)
 	ownedServerWindowEvent(topics, 16399, 0, 0)
 	legacyWords.voteWindowMode_6F8A90 = legacyUint32(mode)

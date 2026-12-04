@@ -29,7 +29,7 @@ func obeliskXferRuntimeDeps4F6F60() obeliskXferNativeDeps4F6F60 {
 			return GetClient().Cli().Objs.ByNetCodeStatic(int(code))
 		},
 		firstMinimap: func() *client.Drawable {
-			return GetClient().Cli().Objs.FirstMinimapList()
+			return GetClient().Cli().Objs.FirstMinimapDrawable_459EB0()
 		},
 		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
 			return xferInventoryCall4F3E30(object, version, count)
@@ -82,7 +82,7 @@ func obeliskXferNative4F6F60(
 			staticDrawable: deps.staticDrawable,
 			firstMinimap:   deps.firstMinimap,
 			nextMinimap: func(drawable *client.Drawable) *client.Drawable {
-				return drawable.Nox_xxx_cliNextMinimapObj_459EC0(drawable)
+				return drawable.NextMinimapDrawable_459EC0(drawable)
 			},
 			rwMinimapPresent: func(value uint8) uint8 {
 				return objectReadOldRWU8Native4F4170(cf, value)

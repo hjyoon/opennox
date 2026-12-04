@@ -280,7 +280,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	dr.PreviousPositionX, dr.PreviousPositionY, dr.PositionUpdateFrame = 20, 20, 1
 	dr.DrawData, dr.DrawFuncPtr = unsafe.Pointer(dd), legacy.Get_nox_thing_player_draw()
 	dr.AnimInd, dr.AnimDir, dr.AnimFrameSlave = 1, tc.dir, 1
-	cl.Objs.Count, cl.Objs.List1 = 1, dr
+	cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 	if !client.IsRegisteredDrawFunc(dr.DrawFuncPtr) || s.Players.ByID(10) != pl || dr.Client() != cl {
 		t.Fatal("fixture did not establish actual callback/player/drawable ownership")
 	}
@@ -315,7 +315,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	// Exactly one registered C bridge call: no pre-selection, alternate Go
 	// DrawPlayer invocation, hook, replay, Random case, or expected-frame probe.
 	got := dr.CallDraw(vp)
-	if cl.Objs.Count != 1 || cl.Objs.List1 != dr {
+	if cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 		t.Fatal("registered player draw changed the real drawable pool")
 	}
 	if got != 1 {

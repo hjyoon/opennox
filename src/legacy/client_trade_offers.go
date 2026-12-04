@@ -80,7 +80,7 @@ func addTradeOffer(pointer unsafe.Pointer) *tradeOfferSlot {
 		return nil
 	}
 	if slot.drawable == nil {
-		slot.drawable = GetClient().Nox_new_drawable_for_thing(int(int32(thing)))
+		slot.drawable = GetClient().NewDrawableForThing_45A240(int(int32(thing)))
 		if slot.drawable == nil {
 			return nil
 		}
@@ -137,7 +137,7 @@ func resetTradeOfferSlots() {
 		for index := range tradeClientStorage[side] {
 			slot := &tradeClientStorage[side][index]
 			if slot.drawable != nil {
-				GetClient().Nox_xxx_spriteDelete_45A4B0(slot.drawable)
+				GetClient().FreeDrawable_45A4B0(slot.drawable)
 			}
 			*slot = tradeOfferSlot{}
 		}
@@ -160,7 +160,7 @@ func removeTradeOffer(pointer unsafe.Pointer) int32 {
 			removeTradeSlotID(slot, id)
 			slot.count--
 			if slot.count == 0 {
-				GetClient().Nox_xxx_spriteDelete_45A4B0(slot.drawable)
+				GetClient().FreeDrawable_45A4B0(slot.drawable)
 				slot.drawable, slot.total = nil, 0
 			}
 			return int32(slot.count)

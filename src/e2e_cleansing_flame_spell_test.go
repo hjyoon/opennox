@@ -223,14 +223,14 @@ func TestE2ECleansingFlameObserversNeverSupplyResults(t *testing.T) {
 		"Cur": true, "Buffs": true, "ObjClass": true, "ObjSubClass": true, "ObjFlags": true,
 		"ObjOwner": true, "DamageSource": true, "Field131": true, "DamageType": true, "Field34": true, "Field32": true,
 		"Update": true, "ManaCur": true, "ManaMax": true, "Field120_1": true, "Field120_2": true,
-		"Field_115": true, "Field_117": true, "Field_118": true, "Field_119": true,
+		"SecondaryClientUpdateFuncPtr": true, "Field_117": true, "Field_118": true, "Field_119": true,
 		"Field_81": true, "Field_82": true, "AnimStart": true, "InClientUpdateList": true,
 		"nox_input_seq": true, "nox_input_seq_prev": true,
 	}
 	calls := map[string]bool{
 		"CallDamage": true, "FlameCleanseUpdate53D510": true, "CastCleansingFlame52D5C0": true,
 		"CastCleansingFlame_52D5C0": true, "MonsterActionCast5413B0": true,
-		"NetClientPredictLinear523530": true, "AddToMsgListCli": true, "List5Add": true,
+		"NetClientPredictLinear523530": true, "AddToMsgListCli": true, "LinkUpdatingDrawable_49BC80": true,
 		"handleClientPredictLinearPacketNative48EA70": true, "Seed": true, "IntClamp": true,
 		"SetHealth": true, "SetMaxHealth": true, "SetMana": true, "DelayedDelete": true,
 		"SetPos": true, "ResetInput": true,

@@ -44,7 +44,7 @@ func (c *Client) updateTeleportWakeDrawable4CD8D0(wake *client.Drawable) int {
 		},
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		activate: c.Objs.List34Add,
+		spawn:    c.LoadAndLinkDrawable_45A360,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
 	})
 }

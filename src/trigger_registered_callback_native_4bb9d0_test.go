@@ -268,7 +268,7 @@ func testRegisteredTriggerChild4BB9D0(t *testing.T, name string) {
 	frame, logic, other := s.Frame(), s.Rand.Logic.Index(), s.Rand.Other.Index()
 	for tick, row := range oracle.Rows {
 		rowBase := image.Pt(row.Base[0], row.Base[1])
-		dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("Trigger"), vp.World.Min.Add(center).Add(rowBase))
+		dr := c.LoadAndLinkDrawable_45A360(c.Things.IndByID("Trigger"), vp.World.Min.Add(center).Add(rowBase))
 		if dr == nil || dr.DrawFuncPtr != typ.DrawFunc {
 			t.Fatal("real type/pool/spawn lost trigger callback")
 		}
@@ -277,13 +277,13 @@ func testRegisteredTriggerChild4BB9D0(t *testing.T, name string) {
 		}
 		applyTriggerOriginalRow4BB9D0(dr, row)
 		dr.ZVal, dr.VelZ = 17, -3
-		c.Objs.TransparentDecay(dr, 30)
+		c.Objs.ScheduleDrawableExpiry_49B950(dr, 30)
 		beforeDR, beforeGraph := registeredEffectBytes4B7540(dr), registeredRainGraph4B7310(t, c)
 		assertInputs := func(route string) {
 			if !bytes.Equal(beforeDR, registeredEffectBytes4B7540(dr)) || !bytes.Equal(beforeType, registeredEffectBytes4B7540(typ)) || !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || !reflect.DeepEqual(beforeGraph, registeredRainGraph4B7310(t, c)) {
 				t.Fatalf("%s mutated native drawable/type/viewport/whole graph case=%s", route, row.Name)
 			}
-			if c.Objs.Count != 1 || c.Objs.List1 != dr || c.Objs.DeadlineList != dr || s.Frame() != frame || s.TickRate() != 60 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other {
+			if c.Objs.Count != 1 || c.Objs.DrawableHead_6D3DC0 != dr || c.Objs.ExpiryHead_712940 != dr || s.Frame() != frame || s.TickRate() != 60 || s.Rand.Logic.Index() != logic || s.Rand.Other.Index() != other {
 				t.Fatalf("%s changed lifetime/frame/RNG case=%s", route, row.Name)
 			}
 			if d.IsAlphaEnabled() || d.Alpha() != def.alpha || d.Color2() != noxcolor.RGBA5551(0) || legacy.Get_nox_color_black_2650656() != 0 || reflect.ValueOf(r).Elem().FieldByName("points").Len() != 0 {
@@ -329,8 +329,8 @@ func testRegisteredTriggerChild4BB9D0(t *testing.T, name string) {
 			presentParticleRegistration4B01B0(t, pix, output, sc, wantPixels, tick)
 			t.Logf("REGISTERED TRIGGER FRAME PASS: %s case=%s", name, row.Name)
 		}
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
-		if c.Objs.Count != 0 || c.Objs.List1 != nil || c.Objs.DeadlineList != nil {
+		c.DeleteDrawable_45A4E0(dr)
+		if c.Objs.Count != 0 || c.Objs.DrawableHead_6D3DC0 != nil || c.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual drawable/deadline cleanup failed")
 		}
 	}

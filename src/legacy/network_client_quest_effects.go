@@ -22,7 +22,7 @@ func clientQuestGreenZap(data []byte) {
 	}
 	x := binary.LittleEndian.Uint16(data[6:8])
 	y := binary.LittleEndian.Uint16(data[8:10])
-	drawable := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
+	drawable := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
 	if drawable == nil {
 		return
 	}
@@ -31,7 +31,7 @@ func clientQuestGreenZap(data []byte) {
 	duration := binary.LittleEndian.Uint16(data[10:12])
 	binary.LittleEndian.PutUint32(payload[1:5], uint32(duration))
 	copy(payload[5:13], data[2:10])
-	GetClient().Cli().Objs.TransparentDecay(drawable, int(duration))
+	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(drawable, int(duration))
 }
 
 func clientQuestFireBurst(data []byte) {
@@ -42,8 +42,8 @@ func clientQuestFireBurst(data []byte) {
 	x := int16(binary.LittleEndian.Uint16(data[2:4]))
 	y := int16(binary.LittleEndian.Uint16(data[4:6]))
 	pos := image.Pt(int(x), int(y))
-	if drawable := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(memmap.Int32(0x5D4594, 1200912)), pos); drawable != nil {
-		GetClient().Cli().Objs.List34Add(drawable)
+	if drawable := GetClient().LoadAndLinkDrawable_45A360(int(memmap.Int32(0x5D4594, 1200912)), pos); drawable != nil {
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(drawable)
 	}
 	if Nox_client_isConnected() {
 		spawnQuestBurstSparks(pos, memmap.Int32(0x5D4594, 1200908), data[6])

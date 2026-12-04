@@ -311,7 +311,7 @@ func minimapCrownShown() bool {
 	if GetServer().S().Teams.First() != nil {
 		return true
 	}
-	for player := GetClient().Cli().Objs.FirstPlayerList(); player != nil; player = player.NextPlayerDrawable_45A010() {
+	for player := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); player != nil; player = player.NextPlayerDrawable_45A010() {
 		if player.HasEnchant(30) {
 			return false
 		}
@@ -326,7 +326,7 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 		*crown = uint32(GetClient().Cli().Things.IndByID("Crown"))
 		*ball = uint32(GetClient().Cli().Things.IndByID("GameBall"))
 	}
-	for item := GetClient().Cli().Objs.FirstMinimapList(); item != nil; item = item.Nox_xxx_cliNextMinimapObj_459EC0(item) {
+	for item := GetClient().Cli().Objs.FirstMinimapDrawable_459EB0(); item != nil; item = item.NextMinimapDrawable_459EC0(item) {
 		position := [2]int32{int32(item.PosVec.X), int32(item.PosVec.Y)}
 		layer := int32(1)
 		if polygon := findMapPolygonAt(&position, 0, false); polygon != nil {
@@ -391,7 +391,7 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 
 func (m clientMinimapView) drawPlayers(local *client.Drawable, localTeam *server.ObjectTeam) {
 	playerColor := int32(worldWordStorage.local_player_color)
-	for drawable := GetClient().Cli().Objs.FirstPlayerList(); drawable != nil; drawable = drawable.NextPlayerDrawable_45A010() {
+	for drawable := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); drawable != nil; drawable = drawable.NextPlayerDrawable_45A010() {
 		crowned := drawable.HasEnchant(30)
 		member := teamObjectByNetCode418C80(drawable.NetCode32)
 		player := lookupPlayerByNetCode417040(drawable.NetCode32)

@@ -188,7 +188,7 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		case "negative-z":
 			z2 = -3
 		}
-		dr := c.Nox_xxx_spriteLoadAdd_45A360_drawable(c.Things.IndByID("Pixie"), pos)
+		dr := c.LoadAndLinkDrawable_45A360(c.Things.IndByID("Pixie"), pos)
 		if dr == nil {
 			t.Fatal("actual native allocation failed")
 		}
@@ -221,7 +221,7 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		} else {
 			result = c.callDrawableDraw4B6B80(dr, vp)
 		}
-		if result != 1 || cl.Objs.Count != 1 || cl.Objs.List1 != dr || s.Rand.Other.Index() != seed+1 || dr.ZVal != uint16(wantZ) {
+		if result != 1 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr || s.Rand.Other.Index() != seed+1 || dr.ZVal != uint16(wantZ) {
 			t.Fatalf("real altitude/return/lifetime/RNG differs: Z=%d result=%d count=%d Other=%d want=%d/1/1/%d", int16(dr.ZVal), result, cl.Objs.Count, s.Rand.Other.Index(), wantZ, seed+1)
 		}
 		afterDR := registeredEffectBytes4B7540(dr)
@@ -240,8 +240,8 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		if !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || !bytes.Equal(beforeType, registeredEffectBytes4B7540(typ)) || s.Frame() != frame || s.TickRate() != 60 || s.Rand.Logic.Index() != 93 {
 			t.Fatal("callback mutated viewport/type/frame/tick-rate/Logic RNG")
 		}
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
-		if cl.Objs.Count != 0 || cl.Objs.List1 != nil || cl.Objs.List4 != nil || cl.Objs.DeadlineList != nil {
+		c.DeleteDrawable_45A4E0(dr)
+		if cl.Objs.Count != 0 || cl.Objs.DrawableHead_6D3DC0 != nil || cl.Objs.EvictableTail_6D3DCC != nil || cl.Objs.ExpiryHead_712940 != nil {
 			t.Fatal("actual pool/list cleanup incomplete")
 		}
 		return got

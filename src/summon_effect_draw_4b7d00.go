@@ -106,9 +106,9 @@ func (c *Client) drawSummonEffect4B7D00(dr *client.Drawable, vp *noxrender.Viewp
 			)
 		},
 		deleteChild: func(child *client.Drawable) {
-			c.Nox_xxx_spriteDelete_45A4B0(child)
+			c.FreeDrawable_45A4B0(child)
 		},
-		deleteSelf: c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		deleteSelf: c.DeleteDrawable_45A4E0,
 	})
 }
 

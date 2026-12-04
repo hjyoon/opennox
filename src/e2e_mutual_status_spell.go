@@ -285,7 +285,7 @@ func (f *e2eMutualStatusFixture) sample(label string) {
 	}
 	if f.buff == server.ENCHANT_SLOWED {
 		count, typ := 0, noxClient.Things.IndByID("YellowBubbleParticle")
-		for _, p := range noxClient.Objs.AllList1() {
+		for _, p := range noxClient.Objs.AllDrawables() {
 			delta := p.Pos().Sub(dr.Pos())
 			if int(p.TypeIDVal) == typ && delta.X*delta.X+delta.Y*delta.Y <= 64*64 && noxClient.Viewport().ToScreenPos(p.Pos()).In(noxClient.Viewport().Screen) {
 				count++

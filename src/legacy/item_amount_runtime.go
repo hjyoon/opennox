@@ -259,7 +259,7 @@ func Sub_4C01C0(_ *gui.Window, event int, control *gui.Window, _ uintptr) {
 
 func deleteItemAmountDrawable() {
 	if dr := itemAmountDialog.drawable; dr != nil {
-		GetClient().Nox_xxx_spriteDelete_45A4B0(dr)
+		GetClient().FreeDrawable_45A4B0(dr)
 	}
 	itemAmountDialog.drawable = nil
 }
@@ -274,7 +274,7 @@ func Nox_gui_itemAmount_free_4C03E0() {
 
 func openItemAmount(title *uint16, x, y int32, id, thing uint32, attrs *itemAmountAttributes, maximum, extra uint32, accept, cancel itemAmountAction) {
 	setItemAmountText(itemAmountDialog.root.ChildByID(3606), title)
-	item := GetClient().Nox_new_drawable_for_thing(int(int32(thing)))
+	item := GetClient().NewDrawableForThing_45A240(int(int32(thing)))
 	itemAmountDialog.drawable = item
 	item.ObjFlags |= 0x40000000
 	copyItemAmountAttributes(item, attrs)

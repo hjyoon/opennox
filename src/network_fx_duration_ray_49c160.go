@@ -66,7 +66,7 @@ func (c *Client) AddLegacyDurationRay(packet [7]byte) *client.Drawable {
 		return nil
 	}
 	return addLegacyDurationRay49C160(packet, &c.fxDurationRays, &c.fxLegacyRayTypes, memmap.Int32(0x5D4594, 1304312),
-		c.Things.IndByID, c.Objs.ByNetCode, c.Nox_xxx_spriteLoadAdd_45A360_drawable)
+		c.Things.IndByID, c.Objs.ByNetCode, c.LoadAndLinkDrawable_45A360)
 }
 
 func removeLegacyDurationRay49C450(packet [7]byte, slots *[96]clientDurationRay48EA70, remove func(*client.Drawable)) {
@@ -88,7 +88,7 @@ func removeLegacyDurationRay49C450(packet [7]byte, slots *[96]clientDurationRay4
 
 func (c *Client) RemoveLegacyDurationRay(packet [7]byte) {
 	if c != nil {
-		removeLegacyDurationRay49C450(packet, &c.fxDurationRays, c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable)
+		removeLegacyDurationRay49C450(packet, &c.fxDurationRays, c.DeleteDrawable_45A4E0)
 	}
 }
 
@@ -103,6 +103,6 @@ func clearDurationRays49C4F0(slots *[96]clientDurationRay48EA70, remove func(*cl
 
 func (c *Client) ClearDurationRays() {
 	if c != nil {
-		clearDurationRays49C4F0(&c.fxDurationRays, c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable)
+		clearDurationRays49C4F0(&c.fxDurationRays, c.DeleteDrawable_45A4E0)
 	}
 }

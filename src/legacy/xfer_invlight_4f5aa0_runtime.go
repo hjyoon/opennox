@@ -26,7 +26,7 @@ func invLightXferRuntimeDeps4F5AA0() invLightXferNativeDeps4F5AA0 {
 			return 0
 		},
 		firstDrawable: func() *client.Drawable {
-			return GetClient().Cli().Objs.FirstList1()
+			return GetClient().Cli().Objs.FirstDrawable_45A060()
 		},
 		staticDrawable: func(code uint32) *client.Drawable {
 			return GetClient().Cli().Objs.ByNetCodeStatic(int(code))

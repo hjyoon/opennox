@@ -24,7 +24,7 @@ func Nox_xxx_loadReflSheild_499360() int {
 		var shield *client.Drawable
 		if name != "" {
 			cl := GetClient()
-			shield = cl.Nox_new_drawable_for_thing(int(int32(cl.Cli().Things.IndByID(name))))
+			shield = cl.NewDrawableForThing_45A240(int(int32(cl.Cli().Things.IndByID(name))))
 			if shield == nil {
 				return 0
 			}
@@ -41,7 +41,7 @@ func releaseReflectiveShields() int32 {
 	for direction := range reflectiveShieldTypes {
 		slot := shieldDrawableSlot(direction)
 		if shield := *slot; shield != nil {
-			result = int32(GetClient().Nox_xxx_spriteDelete_45A4B0(shield))
+			result = int32(GetClient().FreeDrawable_45A4B0(shield))
 		}
 		*slot = nil
 	}

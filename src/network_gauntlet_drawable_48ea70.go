@@ -110,8 +110,8 @@ func (c *Client) handleGauntletPacketNative48EA70(data []byte) (int, bool) {
 				&c.fxGauntletGreenZapType, "GreenZap", c.Things.IndByID,
 			)
 		},
-		spawn: c.Nox_xxx_spriteLoadAdd_45A360_drawable,
-		decay: c.Objs.TransparentDecay,
+		spawn: c.LoadAndLinkDrawable_45A360,
+		decay: c.Objs.ScheduleDrawableExpiry_49B950,
 		loadString: func(key, source string) string {
 			return c.Strings().GetStringInFile(strman.ID(key), source)
 		},

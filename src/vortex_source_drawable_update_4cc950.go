@@ -48,10 +48,10 @@ func (c *Client) updateVortexSourceDrawable4CC950(source *client.Drawable) int {
 	return updateVortexSourceDrawable4CC950(source, vortexSourceDrawableHooks4CC950{
 		typeID:       c.Things.IndByID,
 		random:       c.srv.Rand.Other.Int,
-		spawn:        c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:        c.LoadAndLinkDrawable_45A360,
 		dimColor:     nox_color_rgb_4344A0(200, 200, 200),
 		brightColor:  nox_color_rgb_4344A0(255, 255, 255),
-		activate:     c.Objs.List34Add,
-		sightDestroy: c.Objs.List6Add,
+		activate:     c.Objs.LinkEvictableDrawable_45A110,
+		sightDestroy: c.Objs.LinkOffscreenCleanupDrawable_49BAB0,
 	})
 }

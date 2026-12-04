@@ -286,7 +286,7 @@ func sparkleLifetime4B6770(dr *client.Drawable, frame uint32) (remaining, durati
 func (c *Client) drawSparkle4B6770(dr *client.Drawable, vp *noxrender.Viewport, bright, dim noxcolor.RGBA5551) int {
 	remaining, duration, alive := sparkleLifetime4B6770(dr, c.srv.Frame())
 	if !alive {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-int(int16(dr.ZVal))))
@@ -381,11 +381,11 @@ func (c *Client) drawBlueRainSpark4B7060(dr *client.Drawable, vp *noxrender.View
 	result := c.drawSpark4B6970(dr, vp, manaBombOrbBright4B6B80, blueSparkBright4B6880)
 	return finishBlueRainSparkDraw4B7060(dr, result, blueRainSparkDrawHooks4B7060{
 		typeID:   c.Things.IndByID,
-		spawn:    c.Nox_xxx_spriteLoadAdd_45A360_drawable,
+		spawn:    c.LoadAndLinkDrawable_45A360,
 		random:   c.srv.Rand.Other.Int,
 		frame:    c.srv.Frame,
-		activate: c.Objs.List34Add,
-		delete:   c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
+		activate: c.Objs.LinkEvictableDrawable_45A110,
+		delete:   c.DeleteDrawable_45A4E0,
 	})
 }
 
@@ -428,10 +428,10 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 	if dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_move_draw() {
 		next, done := movingGlowOrbStep4B6B80(dr)
 		if done {
-			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+			c.DeleteDrawable_45A4E0(dr)
 			return 0
 		}
-		c.Nox_xxx_updateSpritePosition_49AA90(dr, next.X, next.Y)
+		c.SetDrawablePosition_49AA90(dr, next.X, next.Y)
 	}
 	radius, tick, countdown := charmOrbFields4B6B80(dr)
 	pos := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -22))
@@ -457,7 +457,7 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 	radius--
 	setCharmOrbRadiusAndCountdown4B6B80(dr, radius, countdown)
 	if radius == 0 {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 	return 1
@@ -517,7 +517,7 @@ func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport)
 	radius--
 	setCharmOrbRadiusAndCountdown4B6B80(dr, radius, countdown)
 	if radius == 0 {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 	return 1
@@ -560,9 +560,9 @@ func (c *Client) drawDeathBallSpark4B6970(dr *client.Drawable, vp *noxrender.Vie
 func (c *Client) drawSpark4B6970(dr *client.Drawable, vp *noxrender.Viewport, bright, dim noxcolor.RGBA5551) int {
 	frame := c.srv.Frame()
 	pos, remaining, duration := advanceDeathBallSpark4B6970(dr, frame)
-	c.Nox_xxx_updateSpritePosition_49AA90(dr, pos.X, pos.Y)
+	c.SetDrawablePosition_49AA90(dr, pos.X, pos.Y)
 	if remaining <= 0 || duration <= 0 {
-		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
+		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
 	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-int(int16(dr.ZVal))))

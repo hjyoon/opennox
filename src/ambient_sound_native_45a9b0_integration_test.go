@@ -94,7 +94,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	source.AudioLoop = uint32(sound.SoundLoopAmbBrook2)
 	source.ObjFlags = object.Flags(0x1000000)
 	source.PosVec, listener.PosVec = image.Pt(320, 200), image.Pt(320, 200)
-	c.Objs.List8Add(source)
+	c.Objs.LinkAudioLoopDrawable_459F40(source)
 	legacy.Sub_45A9B0(source, listener)
 	until := time.Now().Add(250 * time.Millisecond)
 	for time.Now().Before(until) {
@@ -151,8 +151,8 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	second := plasmaNativeAllocation531580[client.Drawable](t)
 	second.AudioLoop, second.ObjFlags = source.AudioLoop, source.ObjFlags
 	second.PosVec = image.Pt(360, 200)
-	c.Objs.List8Add(second)
-	c.sub_45AB40()
+	c.Objs.LinkAudioLoopDrawable_459F40(second)
+	c.updateDrawableAudioLoops_45AB40()
 	firstLoop := nativeAudioFX.ambient[source]
 	secondLoop := nativeAudioFX.ambient[second]
 	if firstLoop == nil || secondLoop == nil || firstLoop.event == nil || secondLoop.event == nil {
@@ -165,19 +165,19 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	secondVoice := secondEvent.voices[0]
 	secondGain := secondEvent.volume
 	second.PosVec = image.Pt(500, 200)
-	c.sub_45AB40()
+	c.updateDrawableAudioLoops_45AB40()
 	if nativeAudioFX.ambient[source].event != firstEvent || secondLoop.event != secondEvent ||
 		secondVoice.Status() != 4 || secondEvent.volume == 0 || secondEvent.volume >= secondGain {
 		t.Fatal("updating nearby emitters did not attenuate the moved emitter in place")
 	}
 	second.PosVec = image.Pt(5000, 5000)
-	c.sub_45AB40()
+	c.updateDrawableAudioLoops_45AB40()
 	if nativeAudioFX.ambient[second] != nil || secondVoice.Status() == 4 ||
 		nativeAudioFX.ambient[source].event != firstEvent || firstEvent.voices[0].Status() != 4 {
 		t.Fatal("the frame did not stop only the out-of-range emitter")
 	}
-	c.sub_459F70(second)
-	c.sub_459F70(source)
+	c.unlinkAudioLoopDrawable_459F70(second)
+	c.unlinkAudioLoopDrawable_459F70(source)
 	for _, v := range nativeAudioFX.voices {
 		if v.Status() == 4 {
 			t.Fatal("drawable unlink retained an ambient voice")

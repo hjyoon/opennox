@@ -62,7 +62,7 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 					var carry, marker, kind *uint32
 					if playerTarget {
 						u := target.UpdateDataPlayer()
-						u.DamageCarryBits, u.LastHitKind, u.LastHitCode, u.Field40_1 = math.Float32bits(.75), 99, 77, 0xabcd
+						u.DamageCarryBits, u.LastHitKind, u.LastHitCode, u.ElectricZapPadding = math.Float32bits(.75), 99, 77, 0xabcd
 						carry, marker, kind = &u.DamageCarryBits, &u.LastHitKind, &u.LastHitCode
 					} else {
 						u := target.UpdateDataMonster()
@@ -81,7 +81,7 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 							t.Fatalf("real C hit=%d result=%t HP=%d carry=%08x marker=%d/%d", hit, ok, target.HealthData.Cur, *carry, *marker, *kind)
 						}
 					}
-					if playerTarget && target.UpdateDataPlayer().Field40_1 != 0xabcd {
+					if playerTarget && target.UpdateDataPlayer().ElectricZapPadding != 0xabcd {
 						t.Fatal("electric low WORD store overwrote adjacent state")
 					}
 				})

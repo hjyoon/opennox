@@ -15,7 +15,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 			target, source, _ := playerDamageFixture4E17B0(t)
 			target.DamageSound = nil
 			update := target.UpdateDataPlayer()
-			update.ElectricZapFrames, update.Field40_1 = 0x1122, 0xabcd
+			update.ElectricZapFrames, update.ElectricZapPadding = 0x1122, 0xabcd
 			update.LastHitKind, update.LastHitCode = 2, math.Float32bits(float32(typ))
 			var events []string
 			r := DefaultDamageWorldRuntime4E0B30{
@@ -72,8 +72,8 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 			want := []string{"protection", "protection-sound", "buff-off", "hit-sound", "damage-sound", "damage"}
 			if !reflect.DeepEqual(events, want) || target.HealthData.Cur != 14 ||
 				target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 700 ||
-				update.ElectricZapFrames != 2 || update.Field40_1 != 0xabcd || update.LastHitKind != 2 || update.LastHitCode != math.Float32bits(float32(typ)) {
-				t.Fatalf("events=%v HP=%d source=%p position=%+v electric=%#x/%#x marker=%#x/%d", events, target.HealthData.Cur, target.DamageSource, target.DamageOrigin, update.ElectricZapFrames, update.Field40_1, update.LastHitCode, update.LastHitKind)
+				update.ElectricZapFrames != 2 || update.ElectricZapPadding != 0xabcd || update.LastHitKind != 2 || update.LastHitCode != math.Float32bits(float32(typ)) {
+				t.Fatalf("events=%v HP=%d source=%p position=%+v electric=%#x/%#x marker=%#x/%d", events, target.HealthData.Cur, target.DamageSource, target.DamageOrigin, update.ElectricZapFrames, update.ElectricZapPadding, update.LastHitCode, update.LastHitKind)
 			}
 		})
 	}

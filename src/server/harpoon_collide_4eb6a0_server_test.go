@@ -23,7 +23,7 @@ func TestHarpoonCollide4EB6A0NativeLayouts(t *testing.T) {
 		{"collide owner", unsafe.Offsetof(HarpoonCollideData{}.Owner), 4, 8},
 		{"player harpoon target", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarg), 132, 152},
 		{"player harpoon bolt", unsafe.Offsetof(PlayerUpdateData{}.HarpoonBolt), 136, 160},
-		{"player harpoon field 35", unsafe.Offsetof(PlayerUpdateData{}.Harpoon35), 140, 168},
+		{"player harpoon reserved word", unsafe.Offsetof(PlayerUpdateData{}.HarpoonReservedWord), 140, 168},
 		{"player harpoon target X", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTargX), 144, 172},
 		{"player harpoon target Y", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTargY), 148, 176},
 		{"player harpoon frame", unsafe.Offsetof(PlayerUpdateData{}.HarpoonFrame), 152, 180},

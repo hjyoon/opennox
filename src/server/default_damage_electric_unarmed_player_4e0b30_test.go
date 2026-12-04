@@ -37,7 +37,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 							t.Fatal("nil-weapon electric must only clear invisibility")
 						}
 						if playerTarget {
-							if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
+							if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().ElectricZapPadding != 0xabcd {
 								t.Fatal("electric low-word store")
 							}
 						} else if got.UpdateDataMonster().ElectricHitTicks != 2 || got.UpdateDataMonster().LastHitKind != 0 {

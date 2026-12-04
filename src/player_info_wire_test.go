@@ -35,7 +35,7 @@ func playerInfoPacketFixture(t *testing.T) server.PlayerInfo {
 		Shoes1:   19,
 		Shoes2:   20,
 	}
-	info.Field2273 = 21
+	info.AppearanceReservedByte = 21
 	info.SetNameSuff(" 2")
 	return info
 }

@@ -131,10 +131,10 @@ func TestPlayerReportVitalsNative4D9900ReportsChangesAndReloadsCaches(t *testing
 	first := &server.Player{PlayerInd: 7}
 	second := &server.Player{PlayerInd: 9}
 	update := &server.PlayerUpdateData{
-		ManaCur:  75,
-		ManaPrev: 74,
-		Field2_1: 38,
-		Player:   first,
+		ManaCur:        75,
+		ManaPrev:       74,
+		ReportedHealth: 38,
+		Player:         first,
 	}
 	unit := &server.Object{
 		ObjClass:   object.ClassPlayer,
@@ -159,8 +159,8 @@ func TestPlayerReportVitalsNative4D9900ReportsChangesAndReloadsCaches(t *testing
 	if len(calls) != 2 || calls[0] != "health" || calls[1] != "mana" {
 		t.Fatalf("report order = %v, want [health mana]", calls)
 	}
-	if update.Field2_1 != 36 || update.ManaPrev != 77 {
-		t.Fatalf("reported caches = health:%d mana:%d, want 36/77", update.Field2_1, update.ManaPrev)
+	if update.ReportedHealth != 36 || update.ManaPrev != 77 {
+		t.Fatalf("reported caches = health:%d mana:%d, want 36/77", update.ReportedHealth, update.ManaPrev)
 	}
 }
 
@@ -173,7 +173,7 @@ func TestPlayerReportVitalsNative4D9900SkipsUnchangedAndInvalidObjects(t *testin
 	playerReportVitalsNative4D9900(&server.Object{ObjClass: object.ClassPlayer}, report, report)
 
 	player := &server.Player{PlayerInd: 4}
-	update := &server.PlayerUpdateData{ManaCur: 75, ManaPrev: 75, Field2_1: 37, Player: player}
+	update := &server.PlayerUpdateData{ManaCur: 75, ManaPrev: 75, ReportedHealth: 37, Player: player}
 	unit := &server.Object{
 		ObjClass:   object.ClassPlayer,
 		HealthData: &server.HealthData{Cur: 37, Max: 75},

@@ -23,7 +23,7 @@ func defaultDamagePlayerZapRayFixture4E0B30(t *testing.T, owner string) (target,
 	target.HealthData = &HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 	ud := target.UpdateDataPlayer()
 	ud.LastHitCode, ud.LastHitKind = 77, 88
-	ud.ElectricZapFrames, ud.Field40_1 = 0x1122, 0xabcd
+	ud.ElectricZapFrames, ud.ElectricZapPadding = 0x1122, 0xabcd
 	ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(0.75), math.Float32bits(0.125)
 	ud.Player.ArmorEquip, ud.Player.WeaponEquip = 0x405, 0x400
 	return

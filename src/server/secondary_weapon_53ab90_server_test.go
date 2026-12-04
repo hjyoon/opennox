@@ -23,7 +23,7 @@ func TestSecondaryWeaponReport53AB90NativePointersAndSidecar(t *testing.T) {
 	playerValue, freePlayer := alloc.NewHigh(Player{})
 	defer freePlayer()
 	owner.ObjClass = object.ClassPlayer
-	update.Field27 = 0xA5A5A5A5
+	update.SecondaryWeaponPE32 = 0xA5A5A5A5
 	playerValue.PlayerInd = 6
 	playerValue.Info().SetPlayerClass(player.Warrior)
 	update.Player = playerValue
@@ -60,16 +60,16 @@ func TestSecondaryWeaponReport53AB90NativePointersAndSidecar(t *testing.T) {
 	if got := srv.SecondaryWeapon53AB90(owner); got != item {
 		t.Fatalf("native secondary weapon = %p, want %p", got, item)
 	}
-	if unsafe.Sizeof(uintptr(0)) == 8 && update.Field27 != 0xA5A5A5A5 {
-		t.Fatalf("64-bit ABI32 slot = %#x, want unchanged sentinel", update.Field27)
+	if unsafe.Sizeof(uintptr(0)) == 8 && update.SecondaryWeaponPE32 != 0xA5A5A5A5 {
+		t.Fatalf("64-bit ABI32 slot = %#x, want unchanged sentinel", update.SecondaryWeaponPE32)
 	}
 
 	srv.SecondaryWeaponReport53AB90(owner, nil, nil, nil, func(byte) { t.Fatal("nil item cleared client selection") })
 	if got := srv.SecondaryWeapon53AB90(owner); got != nil {
 		t.Fatalf("cleared secondary weapon = %p, want nil", got)
 	}
-	if unsafe.Sizeof(uintptr(0)) == 4 && update.Field27 != 0 {
-		t.Fatalf("32-bit ABI slot after clear = %#x, want zero", update.Field27)
+	if unsafe.Sizeof(uintptr(0)) == 4 && update.SecondaryWeaponPE32 != 0 {
+		t.Fatalf("32-bit ABI slot after clear = %#x, want zero", update.SecondaryWeaponPE32)
 	}
 	runtime.KeepAlive(owner)
 	runtime.KeepAlive(item)

@@ -101,7 +101,7 @@ func TestQuestRecordDeath4D6130NilAndDestroyedReturnInput(t *testing.T) {
 
 func TestQuestRecordDeath4D6130NativePointersAndUntouchedFields(t *testing.T) {
 	for _, deaths := range []uint32{0, 1, 0x80000000, math.MaxUint32} {
-		p := &Player{field4656: 0x11223344, questAnkhsUsed: deaths, questMonsterKills: 0x55667788, questStatsChanged: 0x80000021, QuestStage: 0xaabbccdd}
+		p := &Player{questReportReservedWord: 0x11223344, questAnkhsUsed: deaths, questMonsterKills: 0x55667788, questStatsChanged: 0x80000021, QuestStage: 0xaabbccdd}
 		update := &PlayerUpdateData{Player: p, ExtraLives: 17, QuestEliminationFrame: 0x76543210}
 		u := &Object{ObjFlags: object.FlagDead | object.FlagActive, UpdateData: unsafe.Pointer(update)}
 		beforeUnit, beforeUpdate, wantPlayer := *u, *update, *p

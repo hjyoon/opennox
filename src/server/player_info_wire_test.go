@@ -30,7 +30,7 @@ func playerInfoWireFixture(t *testing.T) PlayerInfo {
 		Shoes1:   19,
 		Shoes2:   20,
 	}
-	info.Field2273 = 21
+	info.AppearanceReservedByte = 21
 	info.SetNameSuff(" IV")
 	return info
 }

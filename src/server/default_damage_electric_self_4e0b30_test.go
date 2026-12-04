@@ -18,7 +18,7 @@ func defaultDamageElectricSelfFixture4E0B30(t *testing.T, playerTarget, playerSo
 	target.HealthData.Cur, target.HealthData.Max = 60, 60
 	if playerTarget {
 		update := target.UpdateDataPlayer()
-		update.ElectricZapFrames, update.Field40_1 = 0x1122, 0xabcd
+		update.ElectricZapFrames, update.ElectricZapPadding = 0x1122, 0xabcd
 		update.LastHitKind, update.LastHitCode = 2, 9
 	} else {
 		target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x11012
@@ -57,7 +57,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 								t.Fatal("invisibility arguments")
 							}
 							if playerTarget {
-								if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().Field40_1 != 0xabcd {
+								if got.UpdateDataPlayer().ElectricZapFrames != 2 || got.UpdateDataPlayer().ElectricZapPadding != 0xabcd {
 									t.Fatal("electric low-word store")
 								}
 							} else if got.UpdateDataMonster().ElectricHitTicks != 2 || got.UpdateDataMonster().LastHitKind != 0 {

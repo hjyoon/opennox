@@ -55,7 +55,7 @@ var (
 	_ = [1]struct{}{}[4984-unsafe.Offsetof(Player{}.ObserverMovePressed)]
 	_ = [1]struct{}{}[4988-unsafe.Offsetof(Player{}.ObserverMoveWasPressed)]
 	_ = [1]struct{}{}[5956-unsafe.Offsetof(Player{}.questStagesCleared)]
-	_ = [1]struct{}{}[5960-unsafe.Offsetof(Player{}.field4656)]
+	_ = [1]struct{}{}[5960-unsafe.Offsetof(Player{}.questReportReservedWord)]
 	_ = [1]struct{}{}[5964-unsafe.Offsetof(Player{}.questAnkhsUsed)]
 	_ = [1]struct{}{}[5968-unsafe.Offsetof(Player{}.questMonsterKills)]
 	_ = [1]struct{}{}[5972-unsafe.Offsetof(Player{}.questGeneratorsDestroyed)]

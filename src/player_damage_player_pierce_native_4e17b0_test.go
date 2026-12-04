@@ -90,7 +90,7 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 						t.Cleanup(free)
 					}
 					*player = server.Player{PlayerInd: 7, ArmorEquip: 0x405, WeaponEquip: 0x100}
-					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), LastHitKind: 99, LastHitCode: 77, ElectricZapFrames: 0x1234, Field40_1: 0xabcd}
+					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), LastHitKind: 99, LastHitCode: 77, ElectricZapFrames: 0x1234, ElectricZapPadding: 0xabcd}
 					*sourceUD, *initData, *itemUD = server.MonsterUpdateData{}, server.ModifierInitData{}, server.WeaponArmorUpdateData{}
 					*sourcePlayer = server.Player{PlayerInd: 8}
 					*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.125)}
@@ -159,7 +159,7 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 							}
 						}
 						if hp.Cur != expectedHP[hit] || itemHP.Cur != expectedArmor[hit] || ud.DamageCarryBits != math.Float32bits(carries[hit]) || itemUD.Field0 != 0 || ud.LastHitKind != 1 || ud.LastHitCode != 529 ||
-							ud.ElectricZapFrames != 0x1234 || ud.Field40_1 != 0xabcd || ud.State != wantState || *player != beforePlayer || target.Buffs != beforeBuffs ||
+							ud.ElectricZapFrames != 0x1234 || ud.ElectricZapPadding != 0xabcd || ud.State != wantState || *player != beforePlayer || target.Buffs != beforeBuffs ||
 							target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || *arrow != beforeArrow ||
 							(playerSource && (*source != beforeSource || *sourcePlayerUD != beforeSourcePlayerUD || *sourcePlayer != beforeSourcePlayer)) || s.Objs.DeletedList != wantDeleted {
 							t.Fatalf("hit=%d raw=%d HP=%d armor=%d carry=%g marker=%d/%d", hit, damage, hp.Cur, itemHP.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode)

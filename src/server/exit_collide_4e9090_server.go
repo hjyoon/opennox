@@ -119,7 +119,7 @@ func (s *Server) resetQuestPlayerStats4D6000(unit *Object, currentQuestStage fun
 	}
 	update := (*PlayerUpdateData)(unit.UpdateData)
 	update.Player.questStagesCleared = 0
-	update.Player.field4656 = 0
+	update.Player.questReportReservedWord = 0
 	update.Player.questAnkhsUsed = 0
 	update.Player.questMonsterKills = 0
 	update.Player.questGeneratorsDestroyed = 0

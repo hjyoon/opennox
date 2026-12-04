@@ -44,7 +44,7 @@ func TestPlayerAttackThrown538960InitializesPlayerAnimation(t *testing.T) {
 			}
 			update := &server.PlayerUpdateData{
 				Player: player, EquippedWeapon: weapon,
-				Field59_1: 0x65, Field59_2: 0x9876,
+				AnimationPaddingByte: 0x65, AnimationPaddingWord: 0x9876,
 			}
 			unit.UpdateData = unsafe.Pointer(update)
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
@@ -66,7 +66,7 @@ func TestPlayerAttackThrown538960InitializesPlayerAnimation(t *testing.T) {
 			if got := playerAttackNativeEntry538960(unit); got != 0 {
 				t.Fatalf("native throw finish = %d, want 0", got)
 			}
-			if update.NextAttackFrame != 4 || update.AnimationFrame != 3 || update.Field59_1 != 0x65 || update.Field59_2 != 0x9876 {
+			if update.NextAttackFrame != 4 || update.AnimationFrame != 3 || update.AnimationPaddingByte != 0x65 || update.AnimationPaddingWord != 0x9876 {
 				t.Fatalf("throw finish changed deadline/frame/neighbors: %+v", *update)
 			}
 		})
@@ -98,7 +98,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 			TypeInd: 0x3211, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(flag),
 		},
 		projectile: &server.Object{SpeedCur: 7},
-		update:     &server.PlayerUpdateData{AnimationFrame: 1, Field59_1: 0x65, Field59_2: 0x9876},
+		update:     &server.PlayerUpdateData{AnimationFrame: 1, AnimationPaddingByte: 0x65, AnimationPaddingWord: 0x9876},
 		player:     &server.Player{WeaponEquip: uint32(flag), PlayerInd: 3},
 		attrs:      &server.ModifierInitData{},
 		ammo:       &server.AmmoUseData{Charge0: 40, Charge1: 20},
@@ -275,8 +275,8 @@ func TestPlayerAttackThrown538960NativeChakramCachesUpdateAndReadsFreshFields(t 
 		f.weapon.InvHolder != f.projectile {
 		t.Fatalf("chakram motion/holder = %v/%#x/%#x/%p", f.projectile.VelVec, f.projectile.Direction1, f.projectile.Direction2, f.weapon.InvHolder)
 	}
-	if f.update.NextAttackFrame != 6 || f.update.AnimationFrame != 2 || f.update.Field59_1 != 0x65 || f.update.Field59_2 != 0x9876 {
-		t.Fatalf("chakram deadline/frame/neighbors = %d/%d/%#x/%#x", f.update.NextAttackFrame, f.update.AnimationFrame, f.update.Field59_1, f.update.Field59_2)
+	if f.update.NextAttackFrame != 6 || f.update.AnimationFrame != 2 || f.update.AnimationPaddingByte != 0x65 || f.update.AnimationPaddingWord != 0x9876 {
+		t.Fatalf("chakram deadline/frame/neighbors = %d/%d/%#x/%#x", f.update.NextAttackFrame, f.update.AnimationFrame, f.update.AnimationPaddingByte, f.update.AnimationPaddingWord)
 	}
 	if want := []string{"trace", "new", "detach", "create", "put", "attrs", "audio"}; !reflect.DeepEqual(f.order, want) {
 		t.Fatalf("chakram order = %v, want %v", f.order, want)

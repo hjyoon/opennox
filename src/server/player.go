@@ -672,7 +672,7 @@ type Player struct {
 	UnarmedAttackAnimationWord uint16                 // PE32 offset 0x08. 00538996 reads the low byte for the unarmed attack animation.
 	ViewportHalfWidth          uint16                 // PE32 offset 0x0A. Set from the negotiated screen width in 004DD466–004DD48C.
 	ViewportHalfHeight         uint16                 // PE32 offset 0x0C. Set from the negotiated screen height in 004DD481–004DD495.
-	field14                    uint16                 // 3, 14
+	viewportPadding            uint16                 // PE32 +0x0E. Alignment between ViewportHalfHeight and ObjectAliases.
 	ObjectAliases              [255]PlayerObjectAlias // PE32 offset 0x10. Table selected for the outgoing stream at 004DF652.
 	PlayerUnit                 *Object                // 514, 2056
 	NetCodeVal                 uint32                 // 515, 2060
@@ -759,7 +759,7 @@ type Player struct {
 	StatsRecordIndex           int32        // PE32 offset 0x1228. 0042604F saves the report record index; 004DD6FB initializes it to -1.
 
 	questStagesCleared       uint32 // PE32 offset 4652. Incremented at 004D6110 on a stage exit or the timed exit.
-	field4656                uint32 // PE32 offset 4656. Cleared by 004D6000 and read as a word at 004D62CD for the full Quest report.
+	questReportReservedWord  uint32 // PE32 +0x1230. Cleared at 004D6027 and read as a word at 004D62CD for the full Quest report.
 	questAnkhsUsed           uint32 // PE32 offset 4660. Incremented at 004D6156 when death consumes a life. Report tag ANKS.
 	questMonsterKills        uint32 // PE32 offset 4664. Incremented at 004D6196. Report tag MKLS.
 	questGeneratorsDestroyed uint32 // PE32 offset 4668. Incremented at 004D61D6. Report tag GNDS.
@@ -1138,16 +1138,16 @@ type PlayerColors struct {
 }
 
 type PlayerInfo struct {
-	name        [50]byte     // 2185 (+0) // TODO: size is a guess
-	speedStat   [4]byte      // PlayerInfo +0x32, PE32 Player +0x8BB. GAME.EXE 004EEE83 stores the speed stat.
-	strength    [4]byte      // PlayerInfo +0x36, PE32 Player +0x8BF. GAME.EXE 004EEE5E stores strength.
-	maxMana     [4]byte      // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
-	maxHealth   [4]byte      // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
-	playerClass byte         // 562, 2251 (+66)
-	isFemale    byte         // 562, 2252 (+67)
-	Colors      PlayerColors // 2253 (+68)
-	Field2273   byte         // 2273 (+88)
-	nameSuff    [8]byte      // 2274 (+89)
+	name                   [50]byte     // 2185 (+0) // TODO: size is a guess
+	speedStat              [4]byte      // PlayerInfo +0x32, PE32 Player +0x8BB. GAME.EXE 004EEE83 stores the speed stat.
+	strength               [4]byte      // PlayerInfo +0x36, PE32 Player +0x8BF. GAME.EXE 004EEE5E stores strength.
+	maxMana                [4]byte      // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
+	maxHealth              [4]byte      // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
+	playerClass            byte         // 562, 2251 (+66)
+	isFemale               byte         // 562, 2252 (+67)
+	Colors                 PlayerColors // 2253 (+68)
+	AppearanceReservedByte byte         // PE32 Player +0x8E1, or +0x58 in the packed PlayerInfo record.
+	nameSuff               [8]byte      // 2274 (+89)
 }
 
 // PlayerInfoWireSize is the packed nox_playerInfo2 size used by the original
@@ -1181,7 +1181,7 @@ func (p *PlayerInfo) MarshalBinaryTo(data []byte) error {
 	data[85] = p.Colors.Shirt2
 	data[86] = p.Colors.Shoes1
 	data[87] = p.Colors.Shoes2
-	data[88] = p.Field2273
+	data[88] = p.AppearanceReservedByte
 	copy(data[89:97], p.nameSuff[:])
 	return nil
 }
@@ -1220,7 +1220,7 @@ func (p *PlayerInfo) UnmarshalBinary(data []byte) error {
 	p.Colors.Shirt2 = data[85]
 	p.Colors.Shoes1 = data[86]
 	p.Colors.Shoes2 = data[87]
-	p.Field2273 = data[88]
+	p.AppearanceReservedByte = data[88]
 	copy(p.nameSuff[:], data[89:97])
 	return nil
 }

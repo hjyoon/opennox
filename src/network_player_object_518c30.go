@@ -157,9 +157,9 @@ func playerReportVitalsNative4D9900(
 	if update.Player == nil {
 		return
 	}
-	if health := unit.HealthData; health != nil && health.Cur != update.Field2_1 {
+	if health := unit.HealthData; health != nil && health.Cur != update.ReportedHealth {
 		reportHealth(update.Player.PlayerInd, unit)
-		update.Field2_1 = health.Cur
+		update.ReportedHealth = health.Cur
 	}
 	if update.ManaCur != update.ManaPrev {
 		if update.Player == nil {

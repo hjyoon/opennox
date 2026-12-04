@@ -162,7 +162,7 @@ func TestPlayerVitalsThrottledNative528030(t *testing.T) {
 				defer func() { *player = server.Player{} }()
 				update := game4ConsumerValue(t, server.PlayerUpdateData{Player: player,
 					ManaCur: uint16(in.Mana[0]), ManaPrev: uint16(in.Mana[1]), ManaMax: uint16(in.Mana[2]),
-					Field2_1: uint16(in.Health[1])})
+					ReportedHealth: uint16(in.Health[1])})
 				unit.UpdateData = unsafe.Pointer(update)
 				var got uint16
 				if variant < 2 {
@@ -203,7 +203,7 @@ func TestPlayerVitalsThrottledNative528030(t *testing.T) {
 						t.Fatalf("report callbacks %v, want %v", events, expected)
 					}
 				}
-				hp := [4]uint32{uint32(health.Cur), uint32(update.Field2_1), uint32(health.Max), player.HealthReportFrame}
+				hp := [4]uint32{uint32(health.Cur), uint32(update.ReportedHealth), uint32(health.Max), player.HealthReportFrame}
 				mana := [4]uint32{uint32(update.ManaCur), uint32(update.ManaPrev), uint32(update.ManaMax), player.ManaReportFrame}
 				if hp != want.Health || mana != want.Mana || world.Frame() != want.Frame || uint32(got) != want.ReturnWord {
 					t.Fatalf("vitals %v/%v frame %#x result %#x, want %v/%v frame %#x result %#x",

@@ -6,9 +6,8 @@ import (
 )
 
 // SecondaryWeaponReport53AB90 binds GAME.EXE 0053AB90 to native Object,
-// PlayerUpdateData, Player, and secondary-weapon pointers. Field27 remains the
-// exact fixed-width PE32 storage; the server sidecar owns the lossless pointer
-// on wider targets.
+// PlayerUpdateData, Player, and secondary-weapon pointers. SecondaryWeaponPE32
+// stores the original 32-bit word. The server stores the native pointer separately on wider targets.
 func (s *Server) SecondaryWeaponReport53AB90(
 	owner, item *Object,
 	classCanUseItem func(*Object, player.Class) bool,

@@ -57,7 +57,7 @@ type PlayerUpdateData struct {
 	ManaCur                     uint16       // 1, 4
 	ManaPrev                    uint16       // 1, 6
 	ManaMax                     uint16       // 2, 8
-	Field2_1                    uint16       // 2, 10
+	ReportedHealth              uint16       // PE32 +0x0A. Last health value reported to the client, cached at 004D9BE8 and 005280D7.
 	HealthSamples               [32]uint16   // 3..18, 12..75; initialized by GAME.EXE 004EE730
 	HealthSampleCur             uint16       // 19, 76; separately reloaded trailing sample
 	HealthSampleCooldown        uint16       // PE32 offset 78. Set to seven after a positive damage sample at 004F8200.
@@ -72,27 +72,27 @@ type PlayerUpdateData struct {
 	Field24                     uint32       // 24, 96
 	Field25                     uint32       // 25, 100
 	EquippedWeapon              *Object      // 26, 104; current player weapon
-	Field27                     uint32       // 27, 108
+	SecondaryWeaponPE32         uint32       // PE32 +0x6C. Secondary weapon pointer word stored at 0053ABEE.
 	Field28                     uint32       // 28, 112
 	TeleportMarkers             [4]*Object   // PE32 offset 116. Four marker objects populated by 0052CA80.
 	HarpoonTarg                 *Object      // 33, 132
 	HarpoonBolt                 *Object      // 34, 136
-	Harpoon35                   uint32       // 35, 140
+	HarpoonReservedWord         uint32       // PE32 +0x8C. Cleared during harpoon creation at 0053893E and activation at 00540098.
 	HarpoonTargX                float32      // 36, 144
 	HarpoonTargY                float32      // 37, 148
 	HarpoonFrame                uint32       // 38, 152
 	TeleportMarkerCharges       uint32       // PE32 offset 156. One byte per marker, set at 0052CB83.
 	ElectricZapFrames           uint16       // PE32 offset 0xA0. Set by electric damage at 004E0E6D and decremented at 004F8263.
-	Field40_1                   uint16       // 40, 162
+	ElectricZapPadding          uint16       // PE32 +0xA2. Alignment before RecoilStartFrame.
 	RecoilStartFrame            uint32       // PE32 offset 0xA4. Set on entry to recoil at 004FA235 and read by MSG_PLAYER_OBJ at 00518DE1.
 	CustomWaypoints             [3]*Object   // 42..44, 168; PlayerWaypoint objects
 	CustomWaypointWrite         uint8        // 45, 180
 	CustomWaypointRead          uint8        // 45, 181
-	Field45_2                   uint16       // 45, 182
+	CustomWaypointPadding       uint16       // PE32 +0xB6. Alignment before SpellPhonemeLeaf.
 	SpellPhonemeLeaf            *PhonemeLeaf // 46, 184
 	BookCasting                 uint8        // PE32 offset 188. Set during a queued book cast.
-	Field47_1                   uint8        // 47, 189
-	Field47_2                   uint16       // 47, 190
+	BookCastingPaddingByte      uint8        // PE32 +0xBD. First byte of the alignment gap before TrapSpells.
+	BookCastingPaddingWord      uint16       // PE32 +0xBE. Last two bytes of the alignment gap before TrapSpells.
 	TrapSpells                  [5]uint32    // 48, 192
 	TrapSpellsCnt               uint32       // 53, 212
 	SpellCastStart              uint32       // 54, 216
@@ -101,8 +101,8 @@ type PlayerUpdateData struct {
 	ArmorAbsorptionBits         uint32       // PE32 offset 0xE4. Binary32 damage absorption from equipped armor, read at 004E185F.
 	ReportedArmorAbsorptionBits uint32       // PE32 offset 0xE8. Binary32 armor value last reported by 004D9900.
 	AnimationFrame              uint8        // PE32 offset 236.
-	Field59_1                   uint8        // 59, 237
-	Field59_2                   uint16       // 59, 238
+	AnimationPaddingByte        uint8        // PE32 +0xED. First byte of the alignment gap before MovementFlags.
+	AnimationPaddingWord        uint16       // PE32 +0xEE. Last two bytes of the alignment gap before MovementFlags.
 	MovementFlags               uint32       // 60, 240; movement modifier and direction bits
 	CurTraps                    uint32       // 61, 244
 	CampPreviousXBits           uint32       // PE32 offset 0xF8. Binary32 X coordinate sampled at 004D7D5F.

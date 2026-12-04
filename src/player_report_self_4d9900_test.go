@@ -91,7 +91,7 @@ func TestPlayerReportSelfNative4D9900SelectsOriginalVitalsMode(t *testing.T) {
 	defer func() { player.PlayerUnit = nil }()
 	update, freeUpdate := alloc.NewHigh(server.PlayerUpdateData{})
 	t.Cleanup(freeUpdate)
-	update.Player, update.Field2_1 = player, 4
+	update.Player, update.ReportedHealth = player, 4
 	unit.UpdateData = unsafe.Pointer(update)
 	packets := 0
 	native.NetSendPacketXxx = func(index int, payload []byte, related *server.Object, remove, sequence int) int {
@@ -103,12 +103,12 @@ func TestPlayerReportSelfNative4D9900SelectsOriginalVitalsMode(t *testing.T) {
 	}
 	setConnectionMode_43AF50(1)
 	s.playerReportSelfNative4D9900(unit)
-	if packets != 0 || update.Field2_1 != 4 {
-		t.Fatalf("mode 1 produced %d packets and cached %d, want zero packets and 4", packets, update.Field2_1)
+	if packets != 0 || update.ReportedHealth != 4 {
+		t.Fatalf("mode 1 produced %d packets and cached %d, want zero packets and 4", packets, update.ReportedHealth)
 	}
 	setConnectionMode_43AF50(2)
 	s.playerReportSelfNative4D9900(unit)
-	if packets != 1 || update.Field2_1 != 5 {
-		t.Fatalf("startup mode produced %d packets and cached %d, want one packet and 5", packets, update.Field2_1)
+	if packets != 1 || update.ReportedHealth != 5 {
+		t.Fatalf("startup mode produced %d packets and cached %d, want one packet and 5", packets, update.ReportedHealth)
 	}
 }

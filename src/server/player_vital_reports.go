@@ -52,11 +52,11 @@ func (s *Server) ReportPlayerVitalsThrottled528030(unit *Object, reportHealth fu
 	player := update.Player
 	recipient := player.PlayerInd
 	frame, fps := s.Frame(), s.TickRate()
-	if health.Cur != update.Field2_1 &&
-		(vitalDelta(health.Cur, update.Field2_1) >= health.Max/10 || frame-player.HealthReportFrame > fps>>2) {
+	if health.Cur != update.ReportedHealth &&
+		(vitalDelta(health.Cur, update.ReportedHealth) >= health.Max/10 || frame-player.HealthReportFrame > fps>>2) {
 		reportHealth(recipient)
 		player := update.Player
-		update.Field2_1 = unit.HealthData.Cur
+		update.ReportedHealth = unit.HealthData.Cur
 		frame, fps = s.Frame(), s.TickRate()
 		player.HealthReportFrame = frame
 	}

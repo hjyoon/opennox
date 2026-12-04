@@ -50,7 +50,7 @@ func TestExitCollideUnitPacket4E9090MatchesInform18(t *testing.T) {
 
 func TestExitCollideResetQuestPlayer4D6000UsesNativePlayer(t *testing.T) {
 	first := &Player{
-		questStagesCleared: 1, field4656: 2, questAnkhsUsed: 3, questMonsterKills: 4, questGeneratorsDestroyed: 5,
+		questStagesCleared: 1, questReportReservedWord: 2, questAnkhsUsed: 3, questMonsterKills: 4, questGeneratorsDestroyed: 5,
 		questSecretsFound: 6, questStageSecrets: 7, questScoreboardSecrets: 8, questBonusPoints: 9, questScoreStage: 10,
 		questStatsChanged: 11,
 	}
@@ -66,7 +66,7 @@ func TestExitCollideResetQuestPlayer4D6000UsesNativePlayer(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("current stage calls = %d, want 1", calls)
 	}
-	if first.questStagesCleared != 0 || first.field4656 != 0 || first.questAnkhsUsed != 0 ||
+	if first.questStagesCleared != 0 || first.questReportReservedWord != 0 || first.questAnkhsUsed != 0 ||
 		first.questMonsterKills != 0 || first.questGeneratorsDestroyed != 0 || first.questSecretsFound != 0 ||
 		first.questStageSecrets != 0 || first.questScoreboardSecrets != 0 || first.questBonusPoints != 0 ||
 		first.questScoreStage != 10 || first.questStatsChanged != 11 {

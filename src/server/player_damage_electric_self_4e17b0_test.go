@@ -129,7 +129,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricArmorAndDefault(t *testing.T)
 						t.Fatalf("events=%v damage=%v HP=%d armor-carry=%g source=%p", events, damages, target.HealthData.Cur, *carry, target.DamageSource)
 					}
 					if playerTarget {
-						if ud := target.UpdateDataPlayer(); ud.ElectricZapFrames != 2 || ud.Field40_1 != 0xabcd {
+						if ud := target.UpdateDataPlayer(); ud.ElectricZapFrames != 2 || ud.ElectricZapPadding != 0xabcd {
 							t.Fatal("electric low WORD overwrote adjacent state")
 						}
 					} else if ud := target.UpdateDataMonster(); ud.ElectricHitTicks != 2 || !ud.StatusFlags.Has(object.MonStatusInjured) {

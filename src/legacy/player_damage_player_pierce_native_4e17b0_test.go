@@ -27,7 +27,7 @@ func TestPlayerDamagePlayerPierceNativeCallback4E17B0(t *testing.T) {
 				var pin runtime.Pinner
 				defer pin.Unpin()
 				targetPlayer, sourcePlayer := &server.Player{PlayerInd: 7}, &server.Player{PlayerInd: 8}
-				ud := &server.PlayerUpdateData{Player: targetPlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), ElectricZapFrames: 0x1234, Field40_1: 0xabcd}
+				ud := &server.PlayerUpdateData{Player: targetPlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), ElectricZapFrames: 0x1234, ElectricZapPadding: 0xabcd}
 				sourceUD := &server.MonsterUpdateData{}
 				sourcePlayerUD := &server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
 				target := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ud), HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
@@ -50,7 +50,7 @@ func TestPlayerDamagePlayerPierceNativeCallback4E17B0(t *testing.T) {
 					// Actual C dispatcher -> registered PlayerDamage -> DefaultDamage
 					// -> UnitSetHP. No HP or damage callback is replaced.
 					if !objectDamageDispatchCallNative(target, source, arrow, 3, object.DamageImpale) || target.HealthData.Cur != []uint16{58, 56, 54}[hit] ||
-						ud.DamageCarryBits != math.Float32bits(carry) || ud.LastHitKind != 1 || ud.LastHitCode != 529 || ud.ElectricZapFrames != 0x1234 || ud.Field40_1 != 0xabcd || ud.State != server.PlayerState13 ||
+						ud.DamageCarryBits != math.Float32bits(carry) || ud.LastHitKind != 1 || ud.LastHitCode != 529 || ud.ElectricZapFrames != 0x1234 || ud.ElectricZapPadding != 0xabcd || ud.State != server.PlayerState13 ||
 						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() || target.PendingSyncMask != math.MaxUint32 ||
 						(playerSource && (*source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer)) || *arrow != beforeArrow {
 						t.Fatalf("C entry hit=%d HP=%d marker=%d/%d carry=%g", hit, target.HealthData.Cur, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits))

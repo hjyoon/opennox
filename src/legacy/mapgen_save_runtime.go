@@ -56,7 +56,7 @@ func writeGeneratedMap51E140() bool {
 	_, _ = cryptfile.Global().ReadWrite(memmap.Slice(0x5D4594, mapgenMinWallY)[:4])
 	SetMapWallOffset(*minX, *minY)
 	ApplySavedWallDirections_5004D0()
-	if int32(Nox_xxx_mapWriteSectionsMB_426E20(nil)) == 0 {
+	if int32(WriteMapSections_426E20(nil)) == 0 {
 		_ = cryptfile.Close()
 		return false
 	}

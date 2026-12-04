@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	mapWallOffsetX = 739980
-	mapWallOffsetY = 739984
+	mapWallOffsetX = 0x689020 - 0x5D4594
+	mapWallOffsetY = 0x689024 - 0x5D4594
 	mapWallFlags   = 739992
 	mapgenMinWallX = 2487252
 	mapgenMinWallY = 2487256
@@ -83,6 +83,7 @@ func MapRegionBounds_428170(region, bounds unsafe.Pointer) {
 	*(*[4]int32)(bounds) = mapWallRegionBounds((*[8]int32)(region))
 }
 
+// SetMapWallOffset publishes the two header words written by GAME.EXE at 00426A80.
 func SetMapWallOffset(x, y uint32) {
 	*memmap.PtrUint32(0x5D4594, mapWallOffsetX) = x
 	*memmap.PtrUint32(0x5D4594, mapWallOffsetY) = y

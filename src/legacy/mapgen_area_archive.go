@@ -298,7 +298,7 @@ func loadMapgenAreaRecord(index int32) int32 {
 	}
 	GetServer().FreeMapStaging_503F40()
 	*memmap.PtrUint32(0x5D4594, 1599572) = math.MaxUint32
-	mapArchive.objectsPlaced = 0
+	mapArchive.compiledScriptSize_75AE30 = 0
 	if openMapgenArchive((*byte)(mapStaging.archivePath)) == 0 || seekMapgenArchiveRecord(index) == nil || !mapgenLoadCurrent503830() {
 		closeMapgenArchive()
 		return 0

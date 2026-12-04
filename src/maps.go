@@ -35,34 +35,35 @@ var (
 )
 
 type mapSection struct {
-	Name string
-	Fnc  mapSectionFunc
+	Name     string
+	Transfer mapSectionFunc
 }
 
-type mapSectionFunc func(cf *cryptfile.CryptFile, a1 unsafe.Pointer) error
+type mapSectionFunc func(cf *cryptfile.CryptFile, region unsafe.Pointer) error
 
 var (
-	noxMapSections = []mapSection{
-		{Name: "MapInfo", Fnc: legacy.Nox_server_mapRWMapInfo_42A6E0},
-		{Name: "WallMap", Fnc: legacy.ReadWriteMapWallGrid_429B20},
-		{Name: "FloorMap", Fnc: legacy.Nox_server_mapRWFloorMap_422230},
-		{Name: "SecretWalls", Fnc: legacy.Nox_server_mapRWSecretWalls_4297C0},
-		{Name: "DestructableWalls", Fnc: legacy.Nox_server_mapRWDestructableWalls_429530},
-		{Name: "WayPoints", Fnc: legacy.Nox_server_mapRWWaypoints_506260},
-		{Name: "DebugData", Fnc: nox_server_mapRWDebugData_5060D0},
-		{Name: "WindowWalls", Fnc: legacy.Nox_server_mapRWWindowWalls_4292C0},
-		{Name: "GroupData", Fnc: legacy.ReadWriteMapGroups_505C30},
-		{Name: "ScriptObject", Fnc: nox_server_mapRWScriptObject_505A40},
-		{Name: "AmbientData", Fnc: legacy.Nox_server_mapRWAmbientData_429200},
-		{Name: "Polygons", Fnc: legacy.Nox_server_mapRWPolygons_428CD0},
-		{Name: "MapIntro", Fnc: legacy.Nox_server_mapRWMapIntro_505080},
-		{Name: "ScriptData", Fnc: func(cf *cryptfile.CryptFile, a1 unsafe.Pointer) error {
-			return noxServer.Nox_server_mapRWScriptData_504F90(cf, a1)
+	// GAME.EXE dispatches map sections from the name/function table at 0x598218.
+	mapSections = []mapSection{
+		{Name: "MapInfo", Transfer: legacy.Nox_server_mapRWMapInfo_42A6E0},
+		{Name: "WallMap", Transfer: legacy.ReadWriteMapWallGrid_429B20},
+		{Name: "FloorMap", Transfer: legacy.Nox_server_mapRWFloorMap_422230},
+		{Name: "SecretWalls", Transfer: legacy.Nox_server_mapRWSecretWalls_4297C0},
+		{Name: "DestructableWalls", Transfer: legacy.Nox_server_mapRWDestructableWalls_429530},
+		{Name: "WayPoints", Transfer: legacy.Nox_server_mapRWWaypoints_506260},
+		{Name: "DebugData", Transfer: nox_server_mapRWDebugData_5060D0},
+		{Name: "WindowWalls", Transfer: legacy.Nox_server_mapRWWindowWalls_4292C0},
+		{Name: "GroupData", Transfer: legacy.ReadWriteMapGroups_505C30},
+		{Name: "ScriptObject", Transfer: readWriteMapScriptObject_505A40},
+		{Name: "AmbientData", Transfer: legacy.Nox_server_mapRWAmbientData_429200},
+		{Name: "Polygons", Transfer: legacy.Nox_server_mapRWPolygons_428CD0},
+		{Name: "MapIntro", Transfer: legacy.Nox_server_mapRWMapIntro_505080},
+		{Name: "ScriptData", Transfer: func(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+			return noxServer.Nox_server_mapRWScriptData_504F90(cf, region)
 		}},
-		{Name: "ObjectTOC", Fnc: legacy.Nox_server_mapRWObjectTOC_428B30},
-		{Name: "ObjectData", Fnc: readWriteMapObjectSection_504CF0},
+		{Name: "ObjectTOC", Transfer: legacy.Nox_server_mapRWObjectTOC_428B30},
+		{Name: "ObjectData", Transfer: readWriteMapObjectSection_504CF0},
 	}
-	noxMapSectByName = make(map[string]*mapSection)
+	mapSectionsByName = make(map[string]*mapSection)
 )
 
 const mapCRCOffset_5D53A8 = 0x5D53A8 - 0x5D4594
@@ -77,25 +78,25 @@ func setCurrentMapCRC_409B10(crc uint32) {
 	}
 }
 
-func nox_server_mapRWScriptObject_505A40(cf *cryptfile.CryptFile, a1 unsafe.Pointer) (gout error) {
+func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, _ unsafe.Pointer) (resultErr error) {
 	defer func() {
-		if gout != nil {
-			log.Printf("nox_server_mapRWScriptObject_505A40: %v (%s)", gout, caller(1))
+		if resultErr != nil {
+			log.Printf("nox_server_mapRWScriptObject_505A40: %v (%s)", resultErr, caller(1))
 		}
 	}()
 	s := noxServer
-	fname := datapath.Data(asm.NCobjName)
+	scriptPath := datapath.Data(asm.NCobjName)
 	// 00505A40 also publishes this path for native prefab qualification and
 	// merging. The Go file operations alone leave that native buffer empty.
-	nativePath := unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, 30760)), 1024)
-	if len(fname) >= len(nativePath) {
-		return fmt.Errorf("compiled script path too long: %d", len(fname))
+	nativePath := unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, 0x97B740-0x973F18)), 1024)
+	if len(scriptPath) >= len(nativePath) {
+		return fmt.Errorf("compiled script path too long: %d", len(scriptPath))
 	}
-	alloc.StrCopy(nativePath, fname)
-	legacy.Set_dword_5d4594_1599644(0)
+	alloc.StrCopy(nativePath, scriptPath)
+	legacy.SetMapCompiledScriptSize_75AE30(0)
 	if cf.File.Mode() != binfile.ReadOnly {
 		cf.WriteU16(1)
-		f, err := ifs.Open(fname)
+		f, err := ifs.Open(scriptPath)
 		if os.IsNotExist(err) {
 			cf.WriteU32(0)
 			return nil
@@ -105,45 +106,45 @@ func nox_server_mapRWScriptObject_505A40(cf *cryptfile.CryptFile, a1 unsafe.Poin
 		}
 		defer f.Close()
 		fi, _ := f.Stat()
-		sz := fi.Size()
-		cf.WriteU32(uint32(sz))
-		if sz == 0 {
+		scriptSize := fi.Size()
+		cf.WriteU32(uint32(scriptSize))
+		if scriptSize == 0 {
 			return nil
 		}
-		_, err = io.CopyN(cf, f, sz)
+		_, err = io.CopyN(cf, f, scriptSize)
 		if err != nil {
 			mapLog.Println(err)
 			return err
 		}
 		return nil
 	}
-	v10, _ := cf.ReadU16()
-	if int16(v10) < 1 {
-		return fmt.Errorf("unsupported version: %d", v10)
+	sectionVersion, _ := cf.ReadU16()
+	if int16(sectionVersion) < 1 {
+		return fmt.Errorf("unsupported version: %d", sectionVersion)
 	}
 	if !cf.ReadOnly() {
 		return fmt.Errorf("unexpected crypt file state")
 	}
-	f, err := ifs.Create(fname)
+	f, err := ifs.Create(scriptPath)
 	if err != nil {
 		mapLog.Println(err)
 		return err
 	}
 	defer f.Close()
-	sz, err := cf.ReadU32()
+	scriptSize, err := cf.ReadU32()
 	if err != nil {
 		mapLog.Println(err)
 		return err
 	}
-	legacy.Set_dword_5d4594_1599644(int(sz))
-	if sz > 0 {
-		_, err = io.CopyN(f, cf, int64(sz))
+	legacy.SetMapCompiledScriptSize_75AE30(int(scriptSize))
+	if scriptSize > 0 {
+		_, err = io.CopyN(f, cf, int64(scriptSize))
 		if err != nil {
 			mapLog.Println(err)
 			return err
 		}
 	}
-	if sz <= 0 || noxflags.HasGame(noxflags.GameFlag22|noxflags.GameFlag23) {
+	if scriptSize <= 0 || noxflags.HasGame(noxflags.GameFlag22|noxflags.GameFlag23) {
 		return nil
 	}
 	_, err = f.Seek(0, io.SeekStart)
@@ -158,9 +159,9 @@ func nox_server_mapRWScriptObject_505A40(cf *cryptfile.CryptFile, a1 unsafe.Poin
 }
 
 func init() {
-	for i := range noxMapSections {
-		sect := &noxMapSections[i]
-		noxMapSectByName[sect.Name] = sect
+	for i := range mapSections {
+		sect := &mapSections[i]
+		mapSectionsByName[sect.Name] = sect
 	}
 }
 
@@ -196,11 +197,11 @@ func nox_common_checkMapFile(name string) error {
 	return nil
 }
 
-func (s *Server) nox_xxx_serverParseEntireMap_4CFCE0(cf *cryptfile.CryptFile) error {
+func (s *Server) readServerMap_4CFCE0(cf *cryptfile.CryptFile) error {
 	mapLog.Printf("server reading map sections")
-	v5a, _ := cf.ReadU32()
-	v5b, _ := cf.ReadU32()
-	legacy.SetMapWallOffset(v5a, v5b)
+	wallOffsetX, _ := cf.ReadU32()
+	wallOffsetY, _ := cf.ReadU32()
+	legacy.SetMapWallOffset(wallOffsetX, wallOffsetY)
 	for {
 		sect, err := cf.ReadString8()
 		if err != nil {
@@ -211,7 +212,7 @@ func (s *Server) nox_xxx_serverParseEntireMap_4CFCE0(cf *cryptfile.CryptFile) er
 			break
 		}
 		_, _ = cf.ReadAlignedU32() // skip size
-		if ok, err := nox_xxx_mapReadSection(cf, nil, sect); !ok {
+		if ok, err := readMapSection_426EA0(cf, nil, sect); !ok {
 			if err != nil {
 				return err
 			}
@@ -236,30 +237,30 @@ func (s *Server) nox_xxx_serverParseEntireMap_4CFCE0(cf *cryptfile.CryptFile) er
 	return nil
 }
 
-func nox_xxx_mapReadSection(cf *cryptfile.CryptFile, a1 unsafe.Pointer, name string) (bool, error) {
-	sect, ok := noxMapSectByName[name]
+func readMapSection_426EA0(cf *cryptfile.CryptFile, region unsafe.Pointer, name string) (bool, error) {
+	sect, ok := mapSectionsByName[name]
 	if !ok {
 		mapLog.Printf("unsupported map section: %q", name)
 		return false, nil
 	}
-	if err := sect.Fnc(cf, a1); err != nil {
+	if err := sect.Transfer(cf, region); err != nil {
 		return false, fmt.Errorf("cannot parse map section: %q: %w", name, err)
 	}
 	return true, nil
 }
 
-func nox_xxx_mapWriteSectionsMB_426E20(a1 unsafe.Pointer) int {
+func writeMapSections_426E20(region unsafe.Pointer) int {
 	cf := cryptfile.Global()
-	for _, sect := range noxMapSections {
-		buf := make([]byte, 1+len(sect.Name)+1)
-		buf[0] = byte(len(sect.Name)) + 1
-		copy(buf[1:], sect.Name)
+	for _, sect := range mapSections {
+		sectionNameRecord := make([]byte, 1+len(sect.Name)+1)
+		sectionNameRecord[0] = byte(len(sect.Name)) + 1
+		copy(sectionNameRecord[1:], sect.Name)
 		// The original writer checksums the length and name as separate I/O
 		// items; combining them changes its per-call CRC inversion.
-		cf.Write(buf[:1])
-		cf.Write(buf[1:])
+		cf.Write(sectionNameRecord[:1])
+		cf.Write(sectionNameRecord[1:])
 		cf.SectionStart()
-		if err := sect.Fnc(cf, a1); err != nil {
+		if err := sect.Transfer(cf, region); err != nil {
 			gameLog.Printf("failed to write section: %q: %v", sect.Name, err)
 			return 0
 		}
@@ -268,22 +269,23 @@ func nox_xxx_mapWriteSectionsMB_426E20(a1 unsafe.Pointer) int {
 	return 1
 }
 
-func nox_xxx_mapReadSectionSpecial_426F40(name string, fnc func() int32) error {
-	if fnc == nil {
+func readMapSectionWithOverride_426F40(name string, readOverride func() int32) error {
+	if readOverride == nil {
 		return errors.New("empty map section function")
 	}
-	_, ok := noxMapSectByName[name]
+	_, ok := mapSectionsByName[name]
 	if !ok {
 		mapLog.Printf("unsupported map section: %q", name)
-		return nil // TODO: why is returns true here?
+		return nil // GAME.EXE leaves the error flag clear when the name is absent.
 	}
-	if fnc() == 0 {
+	if readOverride() == 0 {
 		return fmt.Errorf("cannot parse map section: %q", name)
 	}
 	return nil
 }
 
-func nox_xxx_mapCliReadAllA(path string) error {
+// readClientMapFile reads the archive portion of GAME.EXE's 004AC2B0 loader.
+func readClientMapFile(path string) error {
 	mapLog.Printf("client reading map: %q", path)
 	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.MapKey); err != nil {
 		return err
@@ -293,9 +295,9 @@ func nox_xxx_mapCliReadAllA(path string) error {
 	if _, err := mapReadCryptHeader(cf); err != nil {
 		return err
 	}
-	v9a, _ := cf.ReadU32()
-	v9b, _ := cf.ReadU32()
-	legacy.SetMapWallOffset(v9a, v9b)
+	wallOffsetX, _ := cf.ReadU32()
+	wallOffsetY, _ := cf.ReadU32()
+	legacy.SetMapWallOffset(wallOffsetX, wallOffsetY)
 	for {
 		sect, err := cf.ReadString8()
 		if err != nil {
@@ -305,23 +307,23 @@ func nox_xxx_mapCliReadAllA(path string) error {
 		if sect == "" {
 			break
 		}
-		sz, _ := cf.ReadAlignedU32()
-		var berr error
+		sectionSize, _ := cf.ReadAlignedU32()
+		var sectionErr error
 		if sect == "ObjectData" {
-			berr = nox_xxx_mapReadSectionSpecial_426F40(sect, legacy.Nox_client_mapSpecialRWObjectData_4AC610)
+			sectionErr = readMapSectionWithOverride_426F40(sect, legacy.Nox_client_mapSpecialRWObjectData_4AC610)
 		} else if noxflags.HasGame(noxflags.GameHost) {
-			cf.Seek(int64(sz), io.SeekCurrent) // skip section
+			cf.Seek(int64(sectionSize), io.SeekCurrent) // skip section
 		} else {
-			_, berr = nox_xxx_mapReadSection(cf, nil, sect)
+			_, sectionErr = readMapSection_426EA0(cf, nil, sect)
 		}
-		if berr != nil {
-			return berr
+		if sectionErr != nil {
+			return sectionErr
 		}
 	}
 	return nil
 }
 
-func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
+func loadClientMap_4AC2B0(path string) error {
 	if path == "" {
 		return errors.New("empty map name")
 	}
@@ -348,7 +350,7 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 	} else if err != nil {
 		return err
 	}
-	if err := nox_xxx_mapCliReadAllA(fpath); err != nil {
+	if err := readClientMapFile(fpath); err != nil {
 		return err
 	}
 	legacy.InitLightningEffects_4BAB30()
@@ -360,10 +362,10 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 	legacy.Sub_470680()
 	legacy.Sub_461520()
 	legacy.Nox_xxx_tile_486060()
-	v2 := noxServer.Players.ByID(int(legacy.ClientPlayerNetCode()))
-	v2.ResetPolygonTracking_422140()
+	localPlayer := noxServer.Players.ByID(int(legacy.ClientPlayerNetCode()))
+	localPlayer.ResetPolygonTracking_422140()
 	if noxflags.HasGame(noxflags.GameHost) {
-		noxClient.preloadLocalPlayerSprites(v2)
+		noxClient.preloadLocalPlayerSprites(localPlayer)
 	}
 	setUseSoloSaveMap_4DB230(0)
 	if *memmap.PtrInt32(0x973F18, 3800) < 0 {

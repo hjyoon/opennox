@@ -34,22 +34,22 @@ func nox_common_checkMapFile_4CFE10(name *C.char) int32 {
 }
 
 //export nox_xxx_mapReadSection_426EA0
-func nox_xxx_mapReadSection_426EA0(a1 unsafe.Pointer, cname *C.char, cerr *C.uint) int32 {
-	if cerr != nil {
-		*cerr = 0
+func nox_xxx_mapReadSection_426EA0(region unsafe.Pointer, sectionName *C.char, sectionError *C.uint) int32 {
+	if sectionError != nil {
+		*sectionError = 0
 	}
-	if Nox_xxx_mapReadSection_426EA0 == nil {
-		if cerr != nil {
-			*cerr = 1
+	if ReadMapSection_426EA0 == nil {
+		if sectionError != nil {
+			*sectionError = 1
 		}
 		_ = cryptfile.Close()
 		return 0
 	}
-	ok, err := Nox_xxx_mapReadSection_426EA0(a1, GoString(cname))
+	ok, err := ReadMapSection_426EA0(region, GoString(sectionName))
 	if err != nil {
 		mapLog.Println(err)
-		if cerr != nil {
-			*cerr = 1
+		if sectionError != nil {
+			*sectionError = 1
 		}
 		_ = cryptfile.Close()
 		return 0
@@ -58,8 +58,8 @@ func nox_xxx_mapReadSection_426EA0(a1 unsafe.Pointer, cname *C.char, cerr *C.uin
 }
 
 //export nox_xxx_mapWriteSectionsMB_426E20
-func nox_xxx_mapWriteSectionsMB_426E20(a1 unsafe.Pointer) int32 {
-	return int32(Nox_xxx_mapWriteSectionsMB_426E20(a1))
+func nox_xxx_mapWriteSectionsMB_426E20(region unsafe.Pointer) int32 {
+	return int32(WriteMapSections_426E20(region))
 }
 
 func Get_nox_xxx_mapWriteSectionsMB_426E20() unsafe.Pointer {

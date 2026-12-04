@@ -1174,7 +1174,7 @@ func (c *Client) finishMapDownload() int {
 		err = checkMapFileCRC(path, crc)
 	}
 	if err == nil {
-		err = nox_xxx_mapCliReadAll_4AC2B0(path)
+		err = loadClientMap_4AC2B0(path)
 	}
 	if err != nil {
 		gameLog.Println("read downloaded map:", err)
@@ -1275,7 +1275,7 @@ func changeClientMap_43DEB0() error {
 		gameLog.Println("nox_xxx_mapValidateMB_4CF470:", uint32(mapStatus))
 		if mapStatus&2 != 0 && mapStatus&4 != 0 {
 			serviceAudioDuringBlockingWork_43F140(500)
-			if err := nox_xxx_mapCliReadAll_4AC2B0(mapPath); err != nil {
+			if err := loadClientMap_4AC2B0(mapPath); err != nil {
 				err = fmt.Errorf("change map failed: %w", err)
 				gameLog.Println("client read map:", err)
 				c.MarkDrawableLoadError_4356E0()

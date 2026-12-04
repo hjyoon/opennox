@@ -884,7 +884,7 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 	// This is done because object section will need to bind to script function names.
 	// Doing VMs init after map load is too late in this case.
 	s.vmsInitMap()
-	if err := s.nox_xxx_serverParseEntireMap_4CFCE0(cf); err != nil {
+	if err := s.readServerMap_4CFCE0(cf); err != nil {
 		cryptfile.Close()
 		gameLog.Println("server read map:", err)
 		return err

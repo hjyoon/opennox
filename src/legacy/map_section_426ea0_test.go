@@ -10,19 +10,19 @@ import (
 )
 
 func TestMapSection426EA0ViaC(t *testing.T) {
-	oldHandler := Nox_xxx_mapReadSection_426EA0
+	oldHandler := ReadMapSection_426EA0
 	oldFile := cryptfile.Global()
 	defer func() {
-		Nox_xxx_mapReadSection_426EA0 = oldHandler
+		ReadMapSection_426EA0 = oldHandler
 		cryptfile.SetGlobal(oldFile)
 	}()
 	var seenName string
 	var seenContext uintptr
 	var seenByte byte
-	Nox_xxx_mapReadSection_426EA0 = func(a1 unsafe.Pointer, name string) (bool, error) {
+	ReadMapSection_426EA0 = func(region unsafe.Pointer, name string) (bool, error) {
 		seenName = name
-		seenContext = uintptr(a1)
-		seenByte = *(*byte)(a1)
+		seenContext = uintptr(region)
+		seenByte = *(*byte)(region)
 		switch name {
 		case "Known":
 			return true, nil

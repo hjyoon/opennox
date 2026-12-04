@@ -215,7 +215,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			mapStaging.placementFlag = 1
 		},
 		hasScriptPayload: func() bool {
-			return mapArchive.objectsPlaced != 0
+			return mapArchive.compiledScriptSize_75AE30 != 0
 		},
 		finishScriptPayload: mapgenFinishScriptPayload503B30,
 		advancePlacementIndex: func() {

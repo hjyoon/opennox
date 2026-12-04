@@ -71,10 +71,10 @@ func init() {
 	legacy.LoadCoopAutosave_445B40 = loadCoopAutosave_445B40
 	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0 = nox_xxx_mapGenMakeInfo_4D5DB0
 	legacy.Nox_common_checkMapFile = nox_common_checkMapFile
-	legacy.Nox_xxx_mapReadSection_426EA0 = func(a1 unsafe.Pointer, name string) (bool, error) {
-		return nox_xxx_mapReadSection(cryptfile.Global(), a1, name)
+	legacy.ReadMapSection_426EA0 = func(region unsafe.Pointer, name string) (bool, error) {
+		return readMapSection_426EA0(cryptfile.Global(), region, name)
 	}
-	legacy.Nox_xxx_mapWriteSectionsMB_426E20 = nox_xxx_mapWriteSectionsMB_426E20
+	legacy.WriteMapSections_426E20 = writeMapSections_426E20
 	legacy.NetworkLogPrint = networkLogPrint
 	legacy.ClientSetServerHost = clientSetServerHost
 	legacy.Nox_client_joinGame_438A90 = nox_client_joinGame_438A90

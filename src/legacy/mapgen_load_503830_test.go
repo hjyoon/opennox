@@ -81,14 +81,14 @@ func mapgenLoadSetup503830(t *testing.T) *int {
 	t.Helper()
 	initMapgenReaderHandles502B10(t)
 	oldGetServer := GetServer
-	oldSection := Nox_xxx_mapReadSection_426EA0
+	oldSection := ReadMapSection_426EA0
 	oldLoadObject := mapgenLoadPlaceObject503830
 	oldCrypt := cryptfile.Global()
 	freed := new(int)
 	GetServer = func() Server { return mapgenLoadServer503830{freed: freed} }
 	t.Cleanup(func() {
 		GetServer = oldGetServer
-		Nox_xxx_mapReadSection_426EA0 = oldSection
+		ReadMapSection_426EA0 = oldSection
 		mapgenLoadPlaceObject503830 = oldLoadObject
 		cryptfile.SetGlobal(oldCrypt)
 	})
@@ -99,7 +99,7 @@ func TestMapgenLoad503830KnownSection(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
 	var seenName string
 	var seenContext uintptr
-	Nox_xxx_mapReadSection_426EA0 = func(context unsafe.Pointer, name string) (bool, error) {
+	ReadMapSection_426EA0 = func(context unsafe.Pointer, name string) (bool, error) {
 		seenContext = uintptr(context)
 		seenName = name
 		buf := make([]byte, 2)
@@ -186,7 +186,7 @@ func TestMapgenBounds503830ClampsOriginalAxes(t *testing.T) {
 
 func TestMapgenLoad503830UnknownObjectUsesNativeBounds(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	Nox_xxx_mapReadSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
+	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
 	var seenName string
 	var seenBounds [4]int32
 	var seenPtr uintptr
@@ -207,7 +207,7 @@ func TestMapgenLoad503830UnknownObjectUsesNativeBounds(t *testing.T) {
 
 func TestMapgenLoad503830UnknownObjectXferThenPlace(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	Nox_xxx_mapReadSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
+	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
 	mapgenTestXferReset503830()
 	obj := &server.Object{Xfer: mapgenTestXferFunc503830()}
 	var events []string
@@ -259,7 +259,7 @@ func TestMapgenLoad503830MixedSectionsKeepCryptPosition(t *testing.T) {
 	obj := &server.Object{Xfer: mapgenTestXferFunc503830()}
 	var events []string
 	var context unsafe.Pointer
-	Nox_xxx_mapReadSection_426EA0 = func(gotContext unsafe.Pointer, name string) (bool, error) {
+	ReadMapSection_426EA0 = func(gotContext unsafe.Pointer, name string) (bool, error) {
 		events = append(events, "dispatch:"+name)
 		if context == nil {
 			context = gotContext
@@ -369,7 +369,7 @@ func TestMapgenLoad503830ObjectLifecycleFailures(t *testing.T) {
 
 func TestMapgenLoad503830OptionalAttachment(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	Nox_xxx_mapReadSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) {
+	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) {
 		t.Fatal("zero-section record invoked a section handler")
 		return false, nil
 	}
@@ -389,7 +389,7 @@ func TestMapgenLoad503830OptionalAttachment(t *testing.T) {
 
 func TestMapgenLoad503830UnknownObjectFailure(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	Nox_xxx_mapReadSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
+	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return false, nil }
 	mapgenLoadPlaceObject503830 = func(_ string, _ unsafe.Pointer) bool { return false }
 	got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, mapgenLoadWire503830("Target", "Missing", nil)))
 	if got.loaded || !got.fileClosed || *freed != 1 {
@@ -437,7 +437,7 @@ func TestMapgenLoad503830RejectsMalformedRecords(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			freed := mapgenLoadSetup503830(t)
-			Nox_xxx_mapReadSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return true, nil }
+			ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) { return true, nil }
 			got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, tc.wire()))
 			if got.loaded || !got.fileClosed || *freed != 1 {
 				t.Fatalf("malformed record = %+v, frees=%d", got, *freed)
@@ -448,7 +448,7 @@ func TestMapgenLoad503830RejectsMalformedRecords(t *testing.T) {
 
 func TestMapgenLoad503830SectionFailureClosesFile(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	Nox_xxx_mapReadSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) {
+	ReadMapSection_426EA0 = func(_ unsafe.Pointer, _ string) (bool, error) {
 		return false, errors.New("broken section")
 	}
 	got := mapgenLoadViaC503830(mapgenLoadWrite503830(t, mapgenLoadWire503830("Target", "Broken", nil)))
@@ -459,7 +459,7 @@ func TestMapgenLoad503830SectionFailureClosesFile(t *testing.T) {
 
 func TestMapgenLoad503830RejectsSectionHandlerOverread(t *testing.T) {
 	freed := mapgenLoadSetup503830(t)
-	Nox_xxx_mapReadSection_426EA0 = func(_ unsafe.Pointer, name string) (bool, error) {
+	ReadMapSection_426EA0 = func(_ unsafe.Pointer, name string) (bool, error) {
 		if name != "Known" {
 			t.Fatalf("unexpected section %q", name)
 		}

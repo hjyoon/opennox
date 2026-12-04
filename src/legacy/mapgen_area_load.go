@@ -236,11 +236,11 @@ func mapgenLoadCurrent503830() bool {
 			return false
 		}
 
-		if Nox_xxx_mapReadSection_426EA0 == nil {
+		if ReadMapSection_426EA0 == nil {
 			return false
 		}
 		name := mapgenCString503830(sectionName)
-		handled, err := Nox_xxx_mapReadSection_426EA0(unsafe.Pointer(&corners[0]), name)
+		handled, err := ReadMapSection_426EA0(unsafe.Pointer(&corners[0]), name)
 		if err != nil {
 			mapLog.Println(err)
 			return false

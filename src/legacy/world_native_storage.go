@@ -34,7 +34,7 @@ var (
 )
 
 var (
-	_ [unsafe.Sizeof(mapArchiveState{})]byte                 = [C.sizeof_nox_archive_mapgen_state_t]byte{}
-	_ [unsafe.Offsetof(mapArchiveState{}.objectsPlaced)]byte = [unsafe.Offsetof(C.nox_archive_mapgen_state_t{}.objects_placed)]byte{}
-	_ [unsafe.Offsetof(mapArchiveState{}.northPrefab)]byte   = [unsafe.Offsetof(C.nox_archive_mapgen_state_t{}.north_prefab)]byte{}
+	_ [unsafe.Sizeof(mapArchiveState{})]byte                             = [C.sizeof_nox_archive_mapgen_state_t]byte{}
+	_ [unsafe.Offsetof(mapArchiveState{}.compiledScriptSize_75AE30)]byte = [unsafe.Offsetof(C.nox_archive_mapgen_state_t{}.objects_placed)]byte{}
+	_ [unsafe.Offsetof(mapArchiveState{}.northPrefab)]byte               = [unsafe.Offsetof(C.nox_archive_mapgen_state_t{}.north_prefab)]byte{}
 )

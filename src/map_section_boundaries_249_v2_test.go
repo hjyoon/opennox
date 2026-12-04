@@ -119,10 +119,10 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 		}
 	}
 	cf.SetXOR(xor)
-	oldFile, oldSections := cryptfile.Global(), noxMapSections
+	oldFile, oldSections := cryptfile.Global(), mapSections
 	cryptfile.SetGlobal(cf)
 	defer cryptfile.SetGlobal(oldFile)
-	defer func() { noxMapSections = oldSections }()
+	defer func() { mapSections = oldSections }()
 	wantCRC := uint32(0xffffffff)
 	seedData := []byte{1, 2, 3, 4, 5, 6, 7}
 	if seed {
@@ -133,9 +133,9 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 	}
 	var callbacks []string
 	fault := errors.New("controlled section failure")
-	noxMapSections = make([]mapSection, len(mapSectionNames249))
+	mapSections = make([]mapSection, len(mapSectionNames249))
 	for index, name := range mapSectionNames249 {
-		noxMapSections[index] = mapSection{Name: name, Fnc: func(actual *cryptfile.CryptFile, context unsafe.Pointer) error {
+		mapSections[index] = mapSection{Name: name, Transfer: func(actual *cryptfile.CryptFile, context unsafe.Pointer) error {
 			if actual != cf || context != arg {
 				t.Errorf("native file/context identity changed: file=%p/%p context=%p/%p", actual, cf, context, arg)
 			}
@@ -155,7 +155,7 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 	if cEntry {
 		result = ccall.CallIntPtr(legacy.Get_nox_xxx_mapWriteSectionsMB_426E20(), arg)
 	} else {
-		result = nox_xxx_mapWriteSectionsMB_426E20(arg)
+		result = writeMapSections_426E20(arg)
 	}
 	position := cf.File.Written()
 	if xor {

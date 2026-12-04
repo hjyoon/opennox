@@ -126,7 +126,7 @@ func TestScriptPrefabFilesR318(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = nox_server_mapRWScriptObject_505A40(cf, nil)
+			err = readWriteMapScriptObject_505A40(cf, nil)
 			closeErr := cf.Close()
 			if err != nil || closeErr != nil {
 				t.Fatalf("section operation/close: %v / %v", err, closeErr)

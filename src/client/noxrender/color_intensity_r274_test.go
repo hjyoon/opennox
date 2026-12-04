@@ -52,7 +52,7 @@ func TestColorIntensityAllLowBitAliasesAndImmutableStateR274(t *testing.T) {
 	r.initColorTablesRev()
 	r.p = &RenderData{
 		useClip: 1, useAlpha: 3, multiplyColor: 5, colorMultiplierIsWhite: 7, colorize: 11,
-		colorMult: RGB{R: 13, G: 17, B: 19}, lightColor: RGB{R: 23, G: 29, B: 31},
+		spriteColorMultiplier: RGB{R: 13, G: 17, B: 19}, lightColor: RGB{R: 23, G: 29, B: 31},
 		alpha: 37, alphaLanesLow: 41, alphaLanesHigh: 43, particleRadius: 47,
 	}
 	r.p.materials[3] = RenderMat{Color: RGB{R: 53, G: 59, B: 61}, Color32: 67}

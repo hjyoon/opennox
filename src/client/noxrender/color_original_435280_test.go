@@ -135,7 +135,7 @@ func originalMaterialData() *RenderData {
 		d.materials[i] = RenderMat{
 			redLanesLow: 0x11223344, redLanesHigh: 0x55667788, greenLanesLow: 0x99aabbcc,
 			greenLanesHigh: 0xddeeff00, blueLanesLow: 0x5a5a5a5a, blueLanesHigh: uint32(i),
-			Color: RGB{90, 90, 90}, field9: 0xa5a5a5a5, Color32: 0x5a5a5a5a, field11: 0x12345678,
+			Color: RGB{90, 90, 90}, colorPadding: 0xa5a5a5a5, Color32: 0x5a5a5a5a, stridePadding: 0x12345678,
 		}
 	}
 	return d

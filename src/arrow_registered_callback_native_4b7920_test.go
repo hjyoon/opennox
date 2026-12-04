@@ -371,7 +371,8 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 			// Real image rendering records its image identity and clipping cache.
 			// Account for that documented 4C4770 service, not a no-op substitute.
 			expectedDR.ImageAnchorAndBoundsFlag = expectedDR.ImageAnchorAndBoundsFlag&0x0000ffff | 0x00010000
-			expectedDR.ImageBoundsSize = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
+			expectedDR.ImageBoundsSize = uint32(memmap.Uint16(0x973F18, legacy.DrawnImageWidthOffset_973F70)) |
+				uint32(memmap.Uint16(0x973F18, legacy.DrawnImageHeightOffset_973F64))<<16
 			expectedDR.LastDrawnImage = unsafe.Pointer(c.r.GetBag().ImageByIndex(int(dr.AnimationFrame)).C())
 		}
 		if result != 1 || !bytes.Equal(registeredEffectBytes4B7540(&expectedDR), registeredEffectBytes4B7540(dr)) {

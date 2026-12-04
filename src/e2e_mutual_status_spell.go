@@ -347,7 +347,7 @@ func e2eMutualStatusBirdiesPixels(ref *legacy.ImageRef, dr *client.Drawable) (be
 	render := *noxClient.r.NoxRender
 	data := *render.Data()
 	render.SetData(&data)
-	render.HookImageDrawXxx = nil
+	render.OnImageDrawBounds = nil
 	data.SetAlphaEnabled(false)
 	data.SetColorMultiplication_4345F0(0)
 	data.SetColorization_434600(0)

@@ -78,9 +78,9 @@ type Client struct {
 	dragndrapSpell                uint32
 	dragndropSpellType            int
 	dragndropItem                 *client.Drawable
-	pos1097204                    image.Point
-	pos1097212                    image.Point
-	flag3798728                   bool
+	cursorTooltipOffset_6E0388    image.Point
+	cursorDrawOrigin_6E0390       image.Point
+	drawingCursor_973C5C          bool
 	previousQualityViewX_6E0100   int
 	previousQualityViewY_6E0104   int
 	savedHighResFloors_6E008C     int

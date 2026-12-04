@@ -297,7 +297,7 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	}
 	c.updateDrawableAudioLoops_45AB40()
 	r.SetFullRenderClip_437290()
-	*memmap.PtrUint32(0x973F18, 68) = 1
+	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 1
 	c.restoreDrawQuality_476680()
 }
 
@@ -667,8 +667,8 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 	if *memmap.PtrUint32(0x5D4594, 1096448) == 0 {
 		*memmap.PtrUint32(0x5D4594, 1096448) = uint32(c.Things.IndByID("Crown"))
 	}
-	c.sub_477F80()
-	*memmap.PtrUint32(0x973F18, 68) = 0
+	c.clearCursorOutsideViewport_477F80()
+	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 0
 	r := c.r
 	if vp.Screen.Min.X != 0 {
 		c.GUI.ViewportInset_973F40 = 1

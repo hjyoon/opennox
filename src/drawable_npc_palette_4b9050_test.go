@@ -169,7 +169,7 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 		t.Helper()
 		assertNPCPaletteNativeAddress(t, got.C())
 		for slot, word := range want {
-			if color := got.ColorMultOp(slot); color != npcPaletteReferenceColor(word) {
+			if color := got.MaterialRGB(slot); color != npcPaletteReferenceColor(word) {
 				t.Errorf("%s material %d: got %+v, want word=%04x RGB=%+v", label, slot, color, word, npcPaletteReferenceColor(word))
 			}
 		}

@@ -9,8 +9,13 @@ import (
 
 // Offsets in the original 0x973F18 region.
 const (
-	SpriteClipRightOffset_973F24 = 12
-	SpriteClipLeftOffset_973F4C  = 52
+	SpriteClipRightOffset_973F24     = 12
+	SpriteClipLeftOffset_973F4C      = 52
+	RecordImagePositionOffset_973F5C = 68 // Read by original 0047D31B before updating the image's position.
+	DrawnImageHeightOffset_973F64    = 76
+	DrawnImageYOffset_973F6C         = 84
+	DrawnImageWidthOffset_973F70     = 88
+	DrawnImageXOffset_973F74         = 92
 )
 
 // Offsets in the original 0x5D4594 region.

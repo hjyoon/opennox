@@ -44,15 +44,15 @@ const (
 )
 
 var (
-	nox_win_width        int = noxDefaultWidth
-	nox_win_height       int = noxDefaultHeight
-	dword_5d4594_805860  bool
-	nox_enable_threads   = true
-	noxPixBuffer         videoPixelBuffers
-	videoCopyMode        videoBackBufferCopyMode
-	dword_5d4594_1311936 bool
-	func_5d4594_1311924  func()
-	dword_5d4594_1193672 bool
+	nox_win_width                int = noxDefaultWidth
+	nox_win_height               int = noxDefaultHeight
+	dword_5d4594_805860          bool
+	nox_enable_threads           = true
+	noxPixBuffer                 videoPixelBuffers
+	videoCopyMode                videoBackBufferCopyMode
+	dword_5d4594_1311936         bool
+	func_5d4594_1311924          func()
+	softwareCursorVisible_6F7C5C bool
 
 	nox_win_width_game  = noxDefaultWidth
 	nox_win_height_game = noxDefaultHeight
@@ -78,10 +78,10 @@ var (
 	drawColorDarkPurple      = noxcolor.RGB5551Color(255, 180, 255)
 )
 
-func sub_48B3E0(v bool) bool {
-	prev := dword_5d4594_1193672
-	dword_5d4594_1193672 = v
-	return prev
+func setSoftwareCursorVisible_48B3E0(visible bool) bool {
+	previous := softwareCursorVisible_6F7C5C
+	softwareCursorVisible_6F7C5C = visible
+	return previous
 }
 
 func nox_video_getCutSize_4766D0() int {
@@ -213,34 +213,35 @@ func nox_video_callCopyBackBuffer_4AD170() {
 	noxClient.copyPixBuffer()
 }
 
+// GAME.EXE 00444930 initializes the first block and copies it into the active one.
 var (
-	videoInitDone = false
-	renderData1   *noxrender.RenderData
-	renderData2   *noxrender.RenderData
+	videoInitDone            = false
+	startupRenderData_974000 *noxrender.RenderData
+	activeRenderData_974420  *noxrender.RenderData
 )
 
 func videoInit(sz image.Point, flags int) error {
 	legacy.Set_dword_5d4594_823776(0)
-	if renderData1 == nil {
-		renderData1, _ = alloc.New(noxrender.RenderData{})
-		renderData2, _ = alloc.New(noxrender.RenderData{})
+	if startupRenderData_974000 == nil {
+		startupRenderData_974000, _ = alloc.New(noxrender.RenderData{})
+		activeRenderData_974420, _ = alloc.New(noxrender.RenderData{})
 	}
-	noxClient.r.SetData(renderData1)
+	noxClient.r.SetData(startupRenderData_974000)
 	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
 	if err := drawInitAll(sz, flags); err != nil {
 		videoLog.Println("init:", err)
 		return err
 	}
-	noxClient.r.SetData(renderData2)
+	noxClient.r.SetData(activeRenderData_974420)
 	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
-	*renderData2 = *renderData1
+	*activeRenderData_974420 = *startupRenderData_974000
 	legacy.Set_dword_5d4594_823776(1)
 	videoInitDone = true
 	return nil
 }
 
 func videoInitStub() {
-	noxClient.r.SetData(renderData2)
+	noxClient.r.SetData(activeRenderData_974420)
 	legacy.SetCurrentRenderData_973FA8(noxClient.r.Data())
 	legacy.Set_dword_5d4594_823776(1)
 	legacy.Set_nox_win_width(noxDefaultWidth)
@@ -327,9 +328,9 @@ func recreateRenderTarget(sz image.Point) error {
 	c := noxClient
 	legacy.Nox_xxx_setSomeFunc_48A210(legacy.Get_sub_47FCE0()) // TODO: another callback
 
-	v1 := c.Nox_client_getCursorType()
+	previousCursor := c.Nox_client_getCursorType()
 	c.Nox_client_setCursorType(gui.CursorSelect)
-	v2 := sub_48B3E0(false)
+	wasCursorVisible := setSoftwareCursorVisible_48B3E0(false)
 	if err := videoInit(videoGetWindowSize(), int(flags)); err != nil {
 		v9 := c.Strings().GetStringInFile("result:ERROR", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
 		v4 := c.Strings().GetStringInFile("gfxDdraw.c:DXWarning", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
@@ -338,8 +339,8 @@ func recreateRenderTarget(sz image.Point) error {
 		return err
 	}
 	nox_xxx_cursorLoadAll_477710()
-	c.Nox_client_setCursorType(v1)
-	sub_48B3E0(v2)
+	c.Nox_client_setCursorType(previousCursor)
+	setSoftwareCursorVisible_48B3E0(wasCursorVisible)
 	c.r.ClearScreen(c.r.Data().BgColor())
 	nox_xxx_setupSomeVideo_47FEF0()
 	legacy.SwapRenderClipFlag_49F6D0(1)
@@ -499,9 +500,9 @@ func publishVideoPixBuffer() {
 	legacy.Set_nox_pixbuffer_rows_3798784(rows)
 }
 
-func (r *NoxRender) noxDrawCursor(a1 *noxrender.Image, pos image.Point) int {
-	if dword_5d4594_1193672 && a1 != nil {
-		r.DrawImageAt(a1, pos)
+func (r *NoxRender) drawSoftwareCursor_48B3F0(img *noxrender.Image, pos image.Point) int {
+	if softwareCursorVisible_6F7C5C && img != nil {
+		r.DrawImageAt(img, pos)
 	}
 	return 1
 }
@@ -589,36 +590,38 @@ func nox_client_drawXxx_444AC0(w, h int, flags int) error {
 	return nil
 }
 
-func sub_48B680(a1 int) {
-	p := noxClient.r.Data()
-	if a1 != p.Field15() {
-		p.SetColorMultiplication_4345F0(a1)
+func setCursorColorMultiplication_48B680(mode int) {
+	data := noxClient.r.Data()
+	if mode != data.CursorColorMultiplication() {
+		data.SetColorMultiplication_4345F0(mode)
 	}
 }
 
+const cursorDrawCounterOffset_6E03DC = 1097288 // Original 00477A75, relative to 0x5D4594.
+
 func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
-	v18 := memmap.Uint32(0x973F18, 68)
+	previousRecordPosition := memmap.Uint32(0x973F18, legacy.RecordImagePositionOffset_973F5C)
 	pos = pos.Sub(image.Point{X: 64, Y: 64})
-	*memmap.PtrUint32(0x973F18, 68) = 0
-	c.flag3798728 = true
+	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 0
+	c.drawingCursor_973C5C = true
 	defer func() {
-		c.flag3798728 = false
+		c.drawingCursor_973C5C = false
 	}()
-	c.pos1097212 = pos
+	c.cursorDrawOrigin_6E0390 = pos
 	if c.srv.Frame()&1 != 0 {
-		*memmap.PtrUint32(0x5D4594, 1097288)++
+		*memmap.PtrUint32(0x5D4594, cursorDrawCounterOffset_6E03DC)++
 	}
 	c.r.Data().SetTextColor(nox_color_yellow_2589772)
 	fh := c.r.FontHeight(nil)
 	if legacy.Nox_xxx_guiSpell_460650() != 0 || legacy.Sub_4611A0() != 0 {
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.Target, pos)
 		c.CursorPrev = gui.CursorTarget
-		*memmap.PtrUint32(0x973F18, 68) = v18
+		*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = previousRecordPosition
 		return
 	}
 
 	if c.Cursor != c.CursorPrev && c.Cursor != 14 {
-		sub_48B680(0)
+		setCursorColorMultiplication_48B680(0)
 	}
 	switch typ := c.Nox_client_getCursorType(); typ {
 	case gui.CursorGrab:
@@ -629,7 +632,7 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 		str := c.Strings().GetStringInFile("PICKUP", "C:\\NoxPost\\src\\Client\\Gui\\guicurs.c")
 		c.r.DrawString(nil, str, pos.Add(image.Point{X: 49, Y: 64 + fh}))
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.Pickup, pos)
-		c.pos1097204.Y = -2 * fh
+		c.cursorTooltipOffset_6E0388.Y = -2 * fh
 	case gui.CursorShop:
 		str := c.Strings().GetStringInFile("SHOPKEEPER", "C:\\NoxPost\\src\\Client\\Gui\\guicurs.c")
 		c.r.DrawString(nil, str, pos.Add(image.Point{X: 39, Y: 64 - fh}))
@@ -650,7 +653,7 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 		str := c.Strings().GetStringInFile("REPAIR", "C:\\NoxPost\\src\\Client\\Gui\\guicurs.c")
 		c.r.DrawString(nil, str, pos.Add(image.Point{X: 49, Y: 64 - fh}))
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.Repair, pos)
-		c.pos1097204.Y = 2*fh + 4
+		c.cursorTooltipOffset_6E0388.Y = 2*fh + 4
 	case gui.CursorCreateGame:
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.CreateGame, pos)
 	case gui.CursorBusy:
@@ -663,44 +666,44 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 		str := c.Strings().GetStringInFile("USE", "C:\\NoxPost\\src\\Client\\Gui\\guicurs.c")
 		c.r.DrawString(nil, str, pos.Add(image.Point{X: 54, Y: 64 + fh}))
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.Use, pos)
-		c.pos1097204.Y = -2 * fh
+		c.cursorTooltipOffset_6E0388.Y = -2 * fh
 	case gui.CursorMoveArrow:
 		mpos := c.Inp.GetMousePos()
-		v19 := types.Pointf{
+		fromCenter := types.Pointf{
 			X: float32(mpos.X - nox_win_width/2),
 			Y: float32(mpos.Y - nox_win_height/2),
 		}
-		v15 := server.DirFromVec(v19) / 8
-		if v19.X*v19.X+v19.Y*v19.Y > 100*100 || c.ClientPlayerUnit() != nil && c.ClientPlayerUnit().AnimationState == 6 {
-			v15 += 32
+		frameIndex := server.DirFromVec(fromCenter) / 8
+		if fromCenter.X*fromCenter.X+fromCenter.Y*fromCenter.Y > 100*100 || c.ClientPlayerUnit() != nil && c.ClientPlayerUnit().AnimationState == 6 {
+			frameIndex += 32
 		}
-		if v16 := legacy.HighlightedDrawable_476F80(); v16 != nil {
-			sub_48B680(1)
-			if v16.Class()&6 == 0 || legacy.Sub_495A80(v16.RawNetCode()) != 0 {
+		if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
+			setCursorColorMultiplication_48B680(1)
+			if highlighted.Class()&6 == 0 || legacy.Sub_495A80(highlighted.RawNetCode()) != 0 {
 				c.r.SetColorMultAndIntensity(nox_color_blue_2650684)
 			} else {
 				c.r.SetColorMultAndIntensity(nox_color_red)
 			}
 		} else {
-			sub_48B680(0)
+			setCursorColorMultiplication_48B680(0)
 		}
-		c.sub_4BE710(noxCursors.Move, pos, int(v15))
+		c.drawImageAnimationFrame_4BE710(noxCursors.Move, pos, int(frameIndex))
 		c.r.Data().SetColorMultiplication_4345F0(0)
 	case gui.CursorPickupFar:
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.PickupFar, pos)
-		c.pos1097204.Y = -2 * fh
+		c.cursorTooltipOffset_6E0388.Y = -2 * fh
 	case gui.CursorCaution:
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.Caution, pos)
-		c.pos1097204.Y = -fh
+		c.cursorTooltipOffset_6E0388.Y = -fh
 	default:
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.Select, pos)
 	}
 	c.CursorPrev = c.Cursor
-	*memmap.PtrUint32(0x973F18, 68) = v18
+	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = previousRecordPosition
 }
 
-func nox_xxx_bookSaveSpellForDragDrop_477640(a1, a2 int) {
-	noxClient.dragndropSpellSet(uint32(a1), a2)
+func nox_xxx_bookSaveSpellForDragDrop_477640(spellID, spellType int) {
+	noxClient.dragndropSpellSet(uint32(spellID), spellType)
 }
 
 func nox_xxx_bookSpellDnDclear_477660() {
@@ -725,8 +728,8 @@ func (c *Client) dragndropGetItem() *client.Drawable {
 	return c.dragndropItem
 }
 
-func nox_xxx_cursorSetDraggedItem_477690(a1 *client.Drawable) {
-	noxClient.dragndropItem = a1
+func nox_xxx_cursorSetDraggedItem_477690(item *client.Drawable) {
+	noxClient.dragndropItem = item
 }
 
 func nox_xxx_cursorResetDraggedItem_4776A0() {
@@ -743,8 +746,8 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 	vp.Screen = image.Rect(0, 0, nox_win_width, nox_win_height)
 	vp.World.Min = image.Pt(0, 0)
 	vp.Size = image.Pt(nox_win_width, nox_win_height)
-	c.pos1097204.X = 0
-	c.pos1097204.Y = c.r.FontHeight(nil) + 4
+	c.cursorTooltipOffset_6E0388.X = 0
+	c.cursorTooltipOffset_6E0388.Y = c.r.FontHeight(nil) + 4
 	if c.dragndropItem != nil { // Dragging item
 		c.dragndropItem.SetPos(mpos)
 		legacy.CallDrawFunc(c.dragndropItem, vp)
@@ -766,8 +769,8 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 	c.nox_video_cursorDrawImpl_477A30(mpos)
 	if str := alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1096676))); str != "" && nox_client_showTooltips_80840 {
 		sz := c.r.GetStringSizeWrapped(nil, str, 0)
-		px := mpos.X - c.pos1097204.X
-		py := mpos.Y - c.pos1097204.Y
+		px := mpos.X - c.cursorTooltipOffset_6E0388.X
+		py := mpos.Y - c.cursorTooltipOffset_6E0388.Y
 		sz.X += 4
 		sz.Y += 4
 		if px+sz.X >= nox_win_width {
@@ -794,12 +797,12 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 	}
 }
 
-func (c *Client) sub_477F80() {
+func (c *Client) clearCursorOutsideViewport_477F80() {
 	if c.GUI.ViewportInset_973F40 != 0 {
 		vp := c.Viewport()
-		if c.pos1097212.X < vp.Screen.Min.X || c.pos1097212.X+cursorSize >= vp.Screen.Max.X ||
-			c.pos1097212.Y < vp.Screen.Min.Y || c.pos1097212.Y+cursorSize >= vp.Screen.Max.Y {
-			c.r.DrawRectFilledOpaque(c.pos1097212.X+cursorSize/2, c.pos1097212.Y+cursorSize/2, cursorSize, cursorSize, color.Black)
+		if c.cursorDrawOrigin_6E0390.X < vp.Screen.Min.X || c.cursorDrawOrigin_6E0390.X+cursorSize >= vp.Screen.Max.X ||
+			c.cursorDrawOrigin_6E0390.Y < vp.Screen.Min.Y || c.cursorDrawOrigin_6E0390.Y+cursorSize >= vp.Screen.Max.Y {
+			c.r.DrawRectFilledOpaque(c.cursorDrawOrigin_6E0390.X+cursorSize/2, c.cursorDrawOrigin_6E0390.Y+cursorSize/2, cursorSize, cursorSize, color.Black)
 		}
 	}
 }

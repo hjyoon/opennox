@@ -35,14 +35,14 @@ func (c *Client) DrawGeneral(a1 bool) error {
 	for legacy.MusicModule.MusicStreamActive_43DC40() || legacy.Dialogs.DialogAudioActive_44D930() {
 		c.sub4312C0()
 	}
-	v12 := sub_48B3E0(false)
+	wasCursorVisible := setSoftwareCursorVisible_48B3E0(false)
 	//inpHandler.UnacquireMouse()
 
 	c.playMovieFile(movieFilesStack[0])
 
 	legacy.MusicModule.PopMusicPause_43DBE0()
 	//inpHandler.AcquireMouse()
-	sub_48B3E0(v12)
+	setSoftwareCursorVisible_48B3E0(wasCursorVisible)
 	sub_4B05D0()
 	return nil
 }
@@ -137,7 +137,7 @@ func (c *Client) sub_43C060() bool {
 	c.guiLoadBorderImages()
 	c.loadMainMenuBackground_4A2210()
 	c.Nox_client_setCursorType(gui.CursorSelect)
-	sub_48B3E0(true)
+	setSoftwareCursorVisible_48B3E0(true)
 	c.Nox_video_stopAllFades44E040()
 	legacy.SetMouseSparksDisabled_43E8C0(0)
 	return legacy.LoadMapgenCompassImages_4A9C80() != 0

@@ -8,7 +8,7 @@ func newRenderData(w, h int) *RenderData {
 	p := new(RenderData)
 	p.Reset()
 	p.SetImageClipBounds(image.Rect(0, 0, w, h))
-	p.colorMult = RGB{0xff, 0xff, 0xff}
+	p.spriteColorMultiplier = RGB{0xff, 0xff, 0xff}
 	return p
 }
 

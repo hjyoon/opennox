@@ -33,12 +33,12 @@ func (c *Client) getCursorAnimFrame(ref *legacy.ImageRef, dt int) *noxrender.Ima
 	}
 }
 
-func (c *Client) sub_4BE710(ref *legacy.ImageRef, pos image.Point, ind int) {
+func (c *Client) drawImageAnimationFrame_4BE710(ref *legacy.ImageRef, pos image.Point, frameIndex int) {
 	anim := ref.Field24ptr()
 	imgs := anim.Images()
-	img := c.r.Bag.AsImage(imgs[ind])
-	if c.flag3798728 {
-		c.r.noxDrawCursor(img, pos)
+	img := c.r.Bag.AsImage(imgs[frameIndex])
+	if c.drawingCursor_973C5C {
+		c.r.drawSoftwareCursor_48B3F0(img, pos)
 	} else {
 		c.r.DrawImageAt(img, pos)
 	}

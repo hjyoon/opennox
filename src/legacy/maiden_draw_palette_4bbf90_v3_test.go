@@ -173,7 +173,7 @@ func TestMaidenDraw4BBF90MatchesGAMEEXE(t *testing.T) {
 			check := func(label string) {
 				t.Helper()
 				for slot, color := range want {
-					if got := renderData.ColorMultOp(slot); got != color {
+					if got := renderData.MaterialRGB(slot); got != color {
 						t.Fatalf("%s material %d=%+v, want %+v", label, slot, got, color)
 					}
 				}

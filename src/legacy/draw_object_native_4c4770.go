@@ -220,7 +220,8 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 		restoreRenderClip_49F860()
 	}
 	dr.ImageAnchorAndBoundsFlag = dr.ImageAnchorAndBoundsFlag&0xffff | 1<<16
-	dr.ImageBoundsSize = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
+	dr.ImageBoundsSize = uint32(memmap.Uint16(0x973F18, DrawnImageWidthOffset_973F70)) |
+		uint32(memmap.Uint16(0x973F18, DrawnImageHeightOffset_973F64))<<16
 	dr.LastDrawnImage = unsafe.Pointer(img)
 }
 

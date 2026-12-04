@@ -276,7 +276,7 @@ func (r *NoxRender) SetColorMultAndIntensity(cl color.Color) {
 func (r *NoxRender) SetColorMultAndIntensityRGB(cr, cg, cb byte) byte {
 	d := r.Data()
 	d.SetColorMultiplierIsWhite(cr == 0xFF && cg == 0xFF && cb == 0xFF)
-	d.SetColorMultA(noxrender.Color16{R: uint16(cr), G: uint16(cg), B: uint16(cb)})
+	d.SetSpriteColorMultiplier(noxrender.Color16{R: uint16(cr), G: uint16(cg), B: uint16(cb)})
 	v := r.ColorIntensity(cr, cg, cb)
 	d.ColorMultiplierIntensity = uint32(v)
 	return v
@@ -331,8 +331,8 @@ func NewNoxRender(cr *noxrender.NoxRender) *NoxRender {
 
 func (c *Client) Nox_video_drawAnimatedImageOrCursorAt(ref *legacy.ImageRef, pos image.Point) {
 	if fr := c.getCursorAnimFrame(ref, 0); fr != nil {
-		if c.flag3798728 {
-			c.r.noxDrawCursor(fr, pos)
+		if c.drawingCursor_973C5C {
+			c.r.drawSoftwareCursor_48B3F0(fr, pos)
 		} else {
 			c.r.DrawImageAt(fr, pos)
 		}
@@ -542,11 +542,11 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 		legacy.ClipRenderHorizontally_49F780(int(memmap.Int32(0x973F18, legacy.SpriteClipLeftOffset_973F4C)), int(memmap.Int32(0x973F18, legacy.SpriteClipRightOffset_973F24)))
 		r.Data().SetClip(true)
 	}
-	r.HookImageDrawXxx = func(pos image.Point, sz image.Point) {
-		*memmap.PtrInt32(0x973F18, 92) = int32(pos.X)
-		*memmap.PtrInt32(0x973F18, 84) = int32(pos.Y)
-		*memmap.PtrUint32(0x973F18, 88) = uint32(sz.X)
-		*memmap.PtrUint32(0x973F18, 76) = uint32(sz.Y)
+	r.OnImageDrawBounds = func(pos image.Point, sz image.Point) {
+		*memmap.PtrInt32(0x973F18, legacy.DrawnImageXOffset_973F74) = int32(pos.X)
+		*memmap.PtrInt32(0x973F18, legacy.DrawnImageYOffset_973F6C) = int32(pos.Y)
+		*memmap.PtrUint32(0x973F18, legacy.DrawnImageWidthOffset_973F70) = uint32(sz.X)
+		*memmap.PtrUint32(0x973F18, legacy.DrawnImageHeightOffset_973F64) = uint32(sz.Y)
 	}
 	if img != nil {
 		r.DrawImage16(img, pos)
@@ -557,12 +557,13 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 	}
 	r.SetSpriteBottomCrop_47D370(0)
 	*memmap.PtrUint32(0x973F18, 120) = 0
-	if memmap.Uint32(0x973F18, 68) != 0 && img != nil {
-		if memmap.Uint32(0x973F18, 92) != uint32(img.Field_1_0) || memmap.Uint32(0x973F18, 84) != uint32(img.Field_1_1) {
+	if memmap.Uint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) != 0 && img != nil {
+		if memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74) != uint32(img.Field_1_0) ||
+			memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C) != uint32(img.Field_1_1) {
 			noxClient.GUI.ViewportMarginsDirty_973F78 = 1
 		}
-		img.Field_1_0 = uint16(memmap.Uint32(0x973F18, 92))
-		img.Field_1_1 = uint16(memmap.Uint32(0x973F18, 84))
+		img.Field_1_0 = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74))
+		img.Field_1_1 = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C))
 	}
 }
 
@@ -580,7 +581,7 @@ func resetSpriteRenderState_47D200() {
 	*memmap.PtrUint32(0x973F18, 100) = 0
 	*memmap.PtrUint32(0x973F18, 20) = 0
 	*memmap.PtrUint32(0x973F18, 120) = 0
-	*memmap.PtrUint32(0x973F18, 68) = 0
+	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 0
 	noxClient.GUI.ViewportMarginsDirty_973F78 = 0
 	noxClient.GUI.ViewportInset_973F40 = 0
 	noxClient.r.SetInterlacing(false, 0)

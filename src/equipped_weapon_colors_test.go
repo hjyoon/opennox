@@ -209,7 +209,7 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 					}
 					def.TypeInd = originalType
 					for i, cl := range want {
-						got := d.ColorMultOp(i)
+						got := d.MaterialRGB(i)
 						if got != (noxrender.Color16{R: uint16(cl.R), G: uint16(cl.G), B: uint16(cl.B)}) {
 							t.Errorf("material %d: got %+v, want %+v", i, got, cl)
 						}

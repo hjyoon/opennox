@@ -534,7 +534,7 @@ func TestDrawImage(t *testing.T) {
 					}
 					b.conf.SetTo(d)
 					if b.mult != (Color16{}) {
-						d.SetColorMultA(b.mult)
+						d.SetSpriteColorMultiplier(b.mult)
 					}
 
 					r := NewRender(slog.Default(), nil)

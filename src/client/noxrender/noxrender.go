@@ -46,69 +46,69 @@ type RenderMat struct {
 	greenLanesHigh uint32 // PE32 offset 12.
 	blueLanesLow   uint32 // PE32 offset 16.
 	blueLanesHigh  uint32 // PE32 offset 20.
-	Color          RGB    // 6, 24
-	field9         uint32 // 9, 36
-	Color32        uint32 // 10, 40
-	field11        uint32 // 11, 44
+	Color          RGB    // PE32 offset 24. Scalar color components.
+	colorPadding   uint32 // PE32 offset 36.
+	Color32        uint32 // PE32 offset 40. Packed RGB5551 material color.
+	stridePadding  uint32 // PE32 offset 44. The original material stride is 48 bytes.
 }
 
 type RenderData struct {
-	useClip                  int32           // 0, 0
-	imageClipBounds          image.Rectangle // PE32 offset 4. Half-open bounds for sprites and text.
-	primitiveClipBounds      image.Rectangle // PE32 offset 20. Inclusive bounds for raster primitives.
-	renderBounds             image.Rectangle // PE32 offset 36. Surface bounds used to limit clip rectangles.
-	useAlpha                 uint32          // 13, 52
-	multiplyColor            uint32          // PE32 offset 56.
-	field_15                 uint32          // 15, 60
-	colorMultiplierIsWhite   uint32          // PE32 offset 64.
-	colorize                 uint32          // PE32 offset 68.
-	field_18                 uint32          // 18, 72
-	field_19                 uint32          // 19, 76
-	field_20                 uint32          // 20, 80
-	field_21                 uint32          // 21, 84
-	field_22                 uint32          // 22, 88
-	field_23                 uint32          // 23, 92
-	colorMult                RGB             // 24, 96
-	field_27                 uint32          // 27, 108
-	field_28                 uint32          // 28, 112
-	field_29                 uint32          // 29, 116
-	field_30                 uint32          // 30, 120
-	field_31                 uint32          // 31, 124
-	field_32                 uint32          // 32, 128
-	field_33                 uint32          // 33, 132
-	field_34                 uint32          // 34, 136
-	field_35                 uint32          // 35, 140
-	field_36                 uint32          // 36, 144
-	field_37                 uint32          // 37, 148
-	field_38                 uint32          // 38, 152
-	field_39                 uint32          // 39, 156
-	field_40                 uint32          // 40, 160
-	field_41                 uint32          // 41, 164
-	field_42                 uint32          // 42, 168
-	field_43                 uint32          // 43, 172
-	color44                  RGB             // 44, 176
-	field_47                 uint32          // 47, 188
-	field_48                 uint32          // 48, 192
-	field_49                 uint32          // 49, 196
-	field_50                 uint32          // 50, 200
-	field_51                 uint32          // 51, 204
-	field_52                 uint32          // 52, 208
-	field_53                 uint32          // 53, 212
-	particleColor            RGB             // PE32 offset 216.
-	field_57                 uint32          // 57, 228
-	selColor                 uint32          // 58, 232
-	textColor                uint32          // 59, 236
-	color1                   uint32          // 60, 240
-	color2                   uint32          // 61, 244
-	lightColor               RGB             // 62, 248
-	field_65                 uint32          // 65, 260
-	materials                [16]RenderMat   // 66, 264
-	ColorMultiplierIntensity uint32          // PE32 offset 1032. Original 00433CD0 writes the full word.
-	alpha                    uint32          // 259, 1036
-	alphaLanesLow            uint32          // PE32 offset 1040.
-	alphaLanesHigh           uint32          // PE32 offset 1044.
-	particleRadius           uint32          // PE32 offset 1048.
-	field_263                uint32          // 263, 1052
+	useClip                   int32           // PE32 offset 0.
+	imageClipBounds           image.Rectangle // PE32 offset 4. Half-open bounds for sprites and text.
+	primitiveClipBounds       image.Rectangle // PE32 offset 20. Inclusive bounds for raster primitives.
+	renderBounds              image.Rectangle // PE32 offset 36. Surface bounds used to limit clip rectangles.
+	useAlpha                  uint32          // PE32 offset 52.
+	multiplyColor             uint32          // PE32 offset 56.
+	cursorColorMultiplication uint32          // PE32 offset 60. Original threaded cursor flag, written at 0048B69A.
+	colorMultiplierIsWhite    uint32          // PE32 offset 64.
+	colorize                  uint32          // PE32 offset 68.
+	multiplyRedLanesLow       uint32          // PE32 offset 72. Original 00433D74.
+	multiplyRedLanesHigh      uint32          // PE32 offset 76. Original 00433D81.
+	multiplyGreenLanesLow     uint32          // PE32 offset 80. Original 00433DB6.
+	multiplyGreenLanesHigh    uint32          // PE32 offset 84. Original 00433DC3.
+	multiplyBlueLanesLow      uint32          // PE32 offset 88. Original 00433DF9.
+	multiplyBlueLanesHigh     uint32          // PE32 offset 92. Original 00433E05.
+	spriteColorMultiplier     RGB             // PE32 offset 96. Scalar RGB written by 00433CD0.
+	spriteColorPadding        uint32          // PE32 offset 108.
+	cursorRedLanesLow         uint32          // PE32 offset 112. Original 0048B745.
+	cursorRedLanesHigh        uint32          // PE32 offset 116. Original 0048B752.
+	cursorGreenLanesLow       uint32          // PE32 offset 120. Original 0048B787.
+	cursorGreenLanesHigh      uint32          // PE32 offset 124. Original 0048B794.
+	cursorBlueLanesLow        uint32          // PE32 offset 128. Original 0048B7CA.
+	cursorBlueLanesHigh       uint32          // PE32 offset 132. Original 0048B7D7.
+	cursorRed                 uint32          // PE32 offset 136. Original 0048B6DC.
+	cursorGreen               uint32          // PE32 offset 140. Original 0048B6EE.
+	cursorBlue                uint32          // PE32 offset 144. Original 0048B6FA.
+	cursorColorPadding        uint32          // PE32 offset 148.
+	reservedColorWord_98      uint32          // PE32 offset 152.
+	reservedColorWord_9C      uint32          // PE32 offset 156.
+	reservedColorWord_A0      uint32          // PE32 offset 160.
+	reservedColorWord_A4      uint32          // PE32 offset 164.
+	reservedColorWord_A8      uint32          // PE32 offset 168.
+	reservedColorWord_AC      uint32          // PE32 offset 172.
+	secondaryRGB              RGB             // PE32 offset 176. Written by original 00433E80.
+	secondaryRGBPadding       uint32          // PE32 offset 188.
+	particleRedLanesLow       uint32          // PE32 offset 192. Original 00433F98.
+	particleRedLanesHigh      uint32          // PE32 offset 196. Original 00433FA8.
+	particleGreenLanesLow     uint32          // PE32 offset 200. Original 00433FE0.
+	particleGreenLanesHigh    uint32          // PE32 offset 204. Original 00433FF0.
+	particleBlueLanesLow      uint32          // PE32 offset 208. Original 00434029.
+	particleBlueLanesHigh     uint32          // PE32 offset 212. Original 00434035.
+	particleColor             RGB             // PE32 offset 216. Scalar RGB written by 00433F10.
+	particleColorPadding      uint32          // PE32 offset 228.
+	selectionColor            uint32          // PE32 offset 232.
+	textColor                 uint32          // PE32 offset 236.
+	primitiveColor            uint32          // PE32 offset 240.
+	secondaryPrimitiveColor   uint32          // PE32 offset 244.
+	lightColor                RGB             // PE32 offset 248.
+	lightColorPadding         uint32          // PE32 offset 260.
+	materials                 [16]RenderMat   // PE32 offset 264. Original 004340CF indexes by the material stride.
+	ColorMultiplierIntensity  uint32          // PE32 offset 1032. Original 00433CD0 writes the full word.
+	alpha                     uint32          // PE32 offset 1036.
+	alphaLanesLow             uint32          // PE32 offset 1040.
+	alphaLanesHigh            uint32          // PE32 offset 1044.
+	particleRadius            uint32          // PE32 offset 1048.
+	stridePadding             uint32          // PE32 offset 1052. Original 00444983 copies all 1056 bytes.
 }
 
 func (p *RenderData) C() unsafe.Pointer {
@@ -193,13 +193,13 @@ func (p *RenderData) Reset() {
 	p.useAlpha = 0
 	p.multiplyColor = 0
 	p.colorize = 0
-	p.colorMult = RGB{}
-	p.color44 = RGB{}
+	p.spriteColorMultiplier = RGB{}
+	p.secondaryRGB = RGB{}
 	p.particleColor = RGB{}
-	p.selColor = 0
+	p.selectionColor = 0
 	p.textColor = 0
-	p.color1 = 0
-	p.color2 = 0
+	p.primitiveColor = 0
+	p.secondaryPrimitiveColor = 0
 	p.lightColor = RGB{R: 25, G: 25, B: 25}
 	p.alpha = 0xFF
 	p.alphaLanesLow = 0xFF00FF
@@ -223,8 +223,8 @@ func (p *RenderData) ColorMultiplicationEnabled() bool {
 	return p.multiplyColor != 0
 }
 
-func (p *RenderData) Field15() int {
-	return int(p.field_15)
+func (p *RenderData) CursorColorMultiplication() int {
+	return int(p.cursorColorMultiplication)
 }
 
 func (p *RenderData) ColorMultiplierIsWhite() bool {
@@ -243,16 +243,16 @@ func (p *RenderData) ColorizationEnabled() bool {
 	return p.colorize != 0
 }
 
-func (p *RenderData) SetColorMultiplication_4345F0(v int) { // sub_4345F0
-	p.multiplyColor = uint32(v)
+func (p *RenderData) SetColorMultiplication_4345F0(mode int) {
+	p.multiplyColor = uint32(mode)
 }
 
-func (p *RenderData) SetColorization_434600(v int) { // nox_xxx_draw_434600
-	p.colorize = uint32(v)
+func (p *RenderData) SetColorization_434600(mode int) {
+	p.colorize = uint32(mode)
 }
 
-func (p *RenderData) SetColorInt44(c RGB) {
-	p.color44 = c
+func (p *RenderData) SetSecondaryRGB_433E80(value RGB) {
+	p.secondaryRGB = value
 }
 
 func (p *RenderData) ParticleColor() RGB {
@@ -264,35 +264,35 @@ func (p *RenderData) SetParticleColor_433F10(color RGB) { // nox_draw_set54RGB_4
 }
 
 func (p *RenderData) BgColor() color.Color {
-	return noxcolor.RGBA5551(p.selColor)
+	return noxcolor.RGBA5551(p.selectionColor)
 }
 
-func (p *RenderData) SetSelectColor(a1 uint32) {
-	p.selColor = a1
+func (p *RenderData) SetSelectColor(packed uint32) {
+	p.selectionColor = packed
 }
 
 func (p *RenderData) TextColor() color.Color {
 	return noxcolor.RGBA5551(p.textColor)
 }
 
-func (p *RenderData) SetTextColor(a1 color.Color) { // nox_xxx_drawSetTextColor_434390
-	p.textColor = noxcolor.ToRGBA5551Color(a1).Color32()
+func (p *RenderData) SetTextColor(value color.Color) { // nox_xxx_drawSetTextColor_434390
+	p.textColor = noxcolor.ToRGBA5551Color(value).Color32()
 }
 
 func (p *RenderData) Color() color.Color {
-	return noxcolor.RGBA5551(p.color1)
+	return noxcolor.RGBA5551(p.primitiveColor)
 }
 
 func (p *RenderData) Color2() color.Color {
-	return noxcolor.RGBA5551(p.color2)
+	return noxcolor.RGBA5551(p.secondaryPrimitiveColor)
 }
 
-func (p *RenderData) SetColor(a1 color.Color) { // nox_xxx_drawSetColor_4343E0
-	p.color1 = noxcolor.ToRGBA5551Color(a1).Color32()
+func (p *RenderData) SetColor(value color.Color) { // nox_xxx_drawSetColor_4343E0
+	p.primitiveColor = noxcolor.ToRGBA5551Color(value).Color32()
 }
 
-func (p *RenderData) SetColor2(a1 color.Color) { // nox_client_drawSetColor_434460
-	p.color2 = noxcolor.ToRGBA5551Color(a1).Color32()
+func (p *RenderData) SetColor2(value color.Color) { // nox_client_drawSetColor_434460
+	p.secondaryPrimitiveColor = noxcolor.ToRGBA5551Color(value).Color32()
 }
 
 func (p *RenderData) SetLightColor(c RGB) {
@@ -321,20 +321,20 @@ func (p *RenderData) SetMaterial(ind int, cl color.Color) {
 	m.Color = RGB{R: int(c.R), G: int(c.G), B: int(c.B)}
 }
 
-func (p *RenderData) ColorMultA() Color16 {
+func (p *RenderData) SpriteColorMultiplier() Color16 {
 	return Color16{
-		R: uint16(p.colorMult.R),
-		G: uint16(p.colorMult.G),
-		B: uint16(p.colorMult.B),
+		R: uint16(p.spriteColorMultiplier.R),
+		G: uint16(p.spriteColorMultiplier.G),
+		B: uint16(p.spriteColorMultiplier.B),
 	}
 }
 
-func (p *RenderData) SetColorMultA(c Color16) {
-	p.colorMult = RGB{R: int(c.R), G: int(c.G), B: int(c.B)}
+func (p *RenderData) SetSpriteColorMultiplier(value Color16) {
+	p.spriteColorMultiplier = RGB{R: int(value.R), G: int(value.G), B: int(value.B)}
 }
 
-func (p *RenderData) ColorMultOp(op int) Color16 {
-	m := p.material(op)
+func (p *RenderData) MaterialRGB(index int) Color16 {
+	m := p.material(index)
 	return Color16{
 		R: uint16(m.Color.R),
 		G: uint16(m.Color.G),
@@ -400,7 +400,8 @@ type NoxRender struct {
 	interlacingY               int
 	interlacing                bool
 
-	HookImageDrawXxx func(pos image.Point, sz image.Point)
+	// OnImageDrawBounds receives sprite bounds after bottom cropping and before surface clipping.
+	OnImageDrawBounds func(pos, size image.Point)
 }
 
 func (r *NoxRender) ColorIntensity(cr, cg, cb byte) byte {

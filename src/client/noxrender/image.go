@@ -190,8 +190,8 @@ func (r *NoxRender) nox_client_drawImg_aaa_4C79F0(ops *drawOps, img Image16, pos
 		height -= crop
 		r.croppedSpriteBottom_973F48 = pos.Y + int(height)
 	}
-	if r.HookImageDrawXxx != nil {
-		r.HookImageDrawXxx(pos, image.Point{X: width, Y: height})
+	if r.OnImageDrawBounds != nil {
+		r.OnImageDrawBounds(pos, image.Point{X: width, Y: height})
 	}
 	if r.p.Clip() {
 		rc := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, height))}
@@ -498,7 +498,7 @@ func pixOpSrc(dst []uint16, src []byte, n int) (_ []uint16, _ []byte) {
 }
 
 func (r *NoxRender) pixOpOverMultiplyAlpha50(dst []uint16, src []byte, sz int) (_ []uint16, _ []byte) {
-	mul := r.p.ColorMultA()
+	mul := r.p.SpriteColorMultiplier()
 
 	return r.drawOpU16(dst, src, sz, func(old uint16, src uint16) uint16 {
 		c1 := SplitColor16(src)
@@ -516,7 +516,7 @@ func (r *NoxRender) pixOpOver4444(dst []uint16, src []byte, sz int) (_ []uint16,
 }
 
 func (r *NoxRender) pixOpOver4444Multiply(dst []uint16, src []byte, sz int) (_ []uint16, _ []byte) {
-	mul := r.p.ColorMultA()
+	mul := r.p.SpriteColorMultiplier()
 
 	return r.drawOpU16(dst, src, sz, func(c1 uint16, c2 uint16) uint16 {
 		cc1 := SplitColor16(c1)
@@ -542,7 +542,7 @@ func (r *NoxRender) pixOpSrcMultiply(dst []uint16, src []byte, sz int) (_ []uint
 	}
 	out, rest := dst[:sz], dst[sz:]
 	input, tail := src[:2*sz], src[2*sz:]
-	mul := r.p.ColorMultA()
+	mul := r.p.SpriteColorMultiplier()
 	red, green, blue := uint32(mul.R), uint32(mul.G), uint32(mul.B)
 	for i := range out {
 		pixel := binary.LittleEndian.Uint16(input[2*i:])
@@ -576,7 +576,7 @@ func (r *NoxRender) pixOpOverAlpha(dst []uint16, src []byte, sz int) (_ []uint16
 
 func (r *NoxRender) pixOpOverMultiplyAlpha(dst []uint16, src []byte, sz int) (_ []uint16, _ []byte) {
 	a := uint16(r.p.Alpha())
-	mul := r.p.ColorMultA()
+	mul := r.p.SpriteColorMultiplier()
 
 	return r.drawOpU16(dst, src, sz, func(c1 uint16, c2 uint16) uint16 {
 		cc1 := SplitColor16(c1)
@@ -586,7 +586,7 @@ func (r *NoxRender) pixOpOverMultiplyAlpha(dst []uint16, src []byte, sz int) (_ 
 }
 
 func (r *NoxRender) pixOpSrcColorize(dst []uint16, src []byte, sz int) (_ []uint16, _ []byte) {
-	mul := r.p.ColorMultA()
+	mul := r.p.SpriteColorMultiplier()
 
 	return r.drawOpU16(dst, src, sz, func(_ uint16, ci uint16) uint16 {
 		var c uint16
@@ -608,8 +608,8 @@ func (r *NoxRender) pixBlendPremult(dst []uint16, src []byte, sz int) (_ []uint1
 }
 
 func (r *NoxRender) pixOpSrcMultiplyIndexed(dst []uint16, src []byte, op byte, sz int) (_ []uint16, _ []byte) {
-	mul := r.p.ColorMultA()
-	pmul := r.p.ColorMultOp(int(op))
+	mul := r.p.SpriteColorMultiplier()
+	pmul := r.p.MaterialRGB(int(op))
 
 	return r.drawOpU8(dst, src, sz, func(_ uint16, c byte) uint16 {
 		return mul.Mult(pmul.MultI(uint16(c))).Make16()
@@ -617,7 +617,7 @@ func (r *NoxRender) pixOpSrcMultiplyIndexed(dst []uint16, src []byte, op byte, s
 }
 
 func (r *NoxRender) pixOpSrcIndexed(dst []uint16, src []byte, op byte, sz int) (_ []uint16, _ []byte) {
-	pmul := r.p.ColorMultOp(int(op))
+	pmul := r.p.MaterialRGB(int(op))
 
 	return r.drawOpU8(dst, src, sz, func(_ uint16, c byte) uint16 {
 		return pmul.MultI(uint16(c)).Make16()
@@ -625,7 +625,7 @@ func (r *NoxRender) pixOpSrcIndexed(dst []uint16, src []byte, op byte, sz int) (
 }
 
 func (r *NoxRender) pixOpOverAlpha50Indexed(dst []uint16, src []byte, op byte, sz int) (_ []uint16, _ []byte) {
-	pmul := r.p.ColorMultOp(int(op))
+	pmul := r.p.MaterialRGB(int(op))
 
 	return r.drawOpU8(dst, src, sz, func(c1 uint16, c2 byte) uint16 {
 		cc1 := SplitColor16(c1)
@@ -635,7 +635,7 @@ func (r *NoxRender) pixOpOverAlpha50Indexed(dst []uint16, src []byte, op byte, s
 
 func (r *NoxRender) pixOpOverAlphaIndexed(dst []uint16, src []byte, op byte, sz int) (_ []uint16, _ []byte) {
 	a := uint16(r.p.Alpha())
-	pmul := r.p.ColorMultOp(int(op))
+	pmul := r.p.MaterialRGB(int(op))
 
 	return r.drawOpU8(dst, src, sz, func(c1 uint16, c2 byte) uint16 {
 		cc1 := SplitColor16(c1)
@@ -644,8 +644,8 @@ func (r *NoxRender) pixOpOverAlphaIndexed(dst []uint16, src []byte, op byte, sz 
 }
 
 func (r *NoxRender) pixOpOverMultiplyAlpha50Indexed(dst []uint16, src []byte, op byte, sz int) (_ []uint16, _ []byte) {
-	mul := r.p.ColorMultA()
-	pmul := r.p.ColorMultOp(int(op))
+	mul := r.p.SpriteColorMultiplier()
+	pmul := r.p.MaterialRGB(int(op))
 
 	return r.drawOpU8(dst, src, sz, func(c1 uint16, c2 byte) uint16 {
 		cc1 := SplitColor16(c1)
@@ -655,8 +655,8 @@ func (r *NoxRender) pixOpOverMultiplyAlpha50Indexed(dst []uint16, src []byte, op
 
 func (r *NoxRender) pixOpOverMultiplyAlphaIndexed(dst []uint16, src []byte, op byte, sz int) (_ []uint16, _ []byte) {
 	a := uint16(r.p.Alpha())
-	mul := r.p.ColorMultA()
-	pmul := r.p.ColorMultOp(int(op))
+	mul := r.p.SpriteColorMultiplier()
+	pmul := r.p.MaterialRGB(int(op))
 
 	return r.drawOpU8(dst, src, sz, func(c1 uint16, c2 byte) uint16 {
 		cc1 := SplitColor16(c1)

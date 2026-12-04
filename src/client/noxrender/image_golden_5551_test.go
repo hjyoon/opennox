@@ -23,7 +23,7 @@ func TestRGB555MultiplySpanMatchesChannelArithmetic(t *testing.T) {
 		{}, {183, 201, 251}, {255, 255, 255}, {256, 511, 65535},
 	} {
 		r := NoxRender{p: &RenderData{}}
-		r.p.SetColorMultA(mul)
+		r.p.SetSpriteColorMultiplier(mul)
 		dst[count] = 0x8000
 		rest, tail := r.pixOpSrcMultiply(dst, src[1:], count)
 		if len(rest) != 1 || len(tail) != 1 || rest[0] != 0x8000 {

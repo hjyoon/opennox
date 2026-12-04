@@ -63,7 +63,7 @@ func newColorMultFixtureR278(t *testing.T) *colorMultFixtureR278 {
 	data.SetColorMultiplication_4345F0(1)
 	data.SetColorization_434600(1)
 	data.SetColorMultiplierIsWhite(true)
-	data.SetColorMultA(core.Color16{R: 19, G: 71, B: 137})
+	data.SetSpriteColorMultiplier(core.Color16{R: 19, G: 71, B: 137})
 	for i := 0; i < 16; i++ {
 		data.SetMaterialRGB(i, 17+i*11, 251-i*13, 29+i*7)
 	}
@@ -95,7 +95,7 @@ func (f *colorMultFixtureR278) reset() {
 func (f *colorMultFixtureR278) stateDifference(rgb [3]byte) string {
 	var want core.RenderData
 	copy(colorMultDataBytesR278(&want), f.seed)
-	want.SetColorMultA(core.Color16{R: uint16(rgb[0]), G: uint16(rgb[1]), B: uint16(rgb[2])})
+	want.SetSpriteColorMultiplier(core.Color16{R: uint16(rgb[0]), G: uint16(rgb[1]), B: uint16(rgb[2])})
 	want.SetColorMultiplierIsWhite(rgb == [3]byte{255, 255, 255})
 	binary.LittleEndian.PutUint32(colorMultDataBytesR278(&want)[f.dword:f.dword+4], uint32(colorMultIntensityReferenceR278(rgb)))
 	gotBytes, wantBytes := colorMultDataBytesR278(f.data), colorMultDataBytesR278(&want)
@@ -125,7 +125,7 @@ func checkPackedColorMultAllWordsR278(t *testing.T, f *colorMultFixtureR278, cal
 		f.reset()
 		rgb := colorMultPackedReferenceR278(uint16(word))
 		gotReturn, hasReturn := call(uint16(word)) // exactly one actual adapter call
-		gotRGB := f.data.ColorMultA()
+		gotRGB := f.data.SpriteColorMultiplier()
 		wantRGB := core.Color16{R: uint16(rgb[0]), G: uint16(rgb[1]), B: uint16(rgb[2])}
 		if gotRGB != wantRGB {
 			badRGB++
@@ -198,7 +198,7 @@ func TestColorMultRGBWholeDWORDR278(t *testing.T) {
 		if diff := f.stateDifference(rgb); diff != "" {
 			t.Errorf("direct RGB=%v: %s", rgb, diff)
 		}
-		if rgb == [3]byte{255, 255, 255} && (!f.data.ColorMultiplierIsWhite() || f.data.ColorMultA() != (core.Color16{R: 255, G: 255, B: 255})) {
+		if rgb == [3]byte{255, 255, 255} && (!f.data.ColorMultiplierIsWhite() || f.data.SpriteColorMultiplier() != (core.Color16{R: 255, G: 255, B: 255})) {
 			t.Error("direct full-byte white must retain255 multipliers and white flag")
 		}
 		f.assertSurfaceAndOwner(t)

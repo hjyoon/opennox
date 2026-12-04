@@ -253,7 +253,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 			c.DrawArmor(vp, dr, bit, armor, panim, frame)
 		}
 		for slot, color := range want {
-			if got := data.ColorMultOp(slot); got != color {
+			if got := data.MaterialRGB(slot); got != color {
 				return fmt.Errorf("equipment colors: %s bit=%#x slot=%d got=%v want=%v", def.Name(), bit, slot, got, color)
 			}
 		}

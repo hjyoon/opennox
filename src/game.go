@@ -573,7 +573,7 @@ func initGameSession435CC0() error {
 		return errors.New("nox_xxx_allocArrayDrawableFX_495AB0 failed")
 	}
 
-	if legacy.Nox_xxx_allocClassListFriends_495980() == 0 {
+	if legacy.InitClientFriendList_495980() == 0 {
 		return errors.New("nox_xxx_allocClassListFriends_495980 failed")
 	}
 	legacy.InitDeathFeed_4958F0()

@@ -78,11 +78,11 @@ func clientSessionPacket(op netmsg.Op, data []byte) int {
 	}
 	switch op {
 	case netmsg.MSG_OBJECT_FRIEND_ADD:
-		Nox_xxx_cliAddObjFriend_4959F0(uint32(binary.LittleEndian.Uint16(data[1:3]) & 0x7fff))
+		AddClientFriend_4959F0(uint32(binary.LittleEndian.Uint16(data[1:3]) & 0x7fff))
 	case netmsg.MSG_OBJECT_FRIEND_REMOVE:
-		Sub_495A20(uint32(binary.LittleEndian.Uint16(data[1:3]) & 0x7fff))
+		RemoveClientFriend_495A20(uint32(binary.LittleEndian.Uint16(data[1:3]) & 0x7fff))
 	case netmsg.MSG_RESET_FRIENDS:
-		Sub_4959B0()
+		ResetClientFriendList_4959B0()
 	case netmsg.MSG_REPORT_ITEM_ENCHANTMENT:
 		clientItemEnchantPacket(data[1])
 	case netmsg.MSG_FX_WHITE_FLASH:

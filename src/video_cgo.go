@@ -677,7 +677,7 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 		}
 		if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
 			setCursorColorMultiplication_48B680(1)
-			if highlighted.Class()&6 == 0 || legacy.Sub_495A80(highlighted.RawNetCode()) != 0 {
+			if highlighted.Class()&6 == 0 || legacy.ClientFriendListed_495A80(highlighted.RawNetCode()) != 0 {
 				c.r.SetColorMultAndIntensity(nox_color_blue_2650684)
 			} else {
 				c.r.SetColorMultAndIntensity(nox_color_red)

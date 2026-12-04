@@ -117,7 +117,7 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if plt != nil {
 		drawDot := false
 		ptm := c.Server.Teams.ByID(plt.ID)
-		if ptm != nil && legacy.Sub_495A80(dr.NetCode32) != 0 {
+		if ptm != nil && legacy.ClientFriendListed_495A80(dr.NetCode32) != 0 {
 			drawDot = true
 		}
 		// Looks like shopkeepers are in the player's team in Quest, so they are excluded here explicitly.

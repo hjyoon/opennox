@@ -1206,7 +1206,7 @@ func sub_435EB0() {
 	legacy.Sub_499450()
 	c.clearClientMapState_467DF0(false)
 	freeDrawableEffectPool_495AE0()
-	legacy.Sub_4959D0()
+	legacy.FreeClientFriendList_4959D0()
 	c.FreeDrawableLists()
 	c.Sight.Free()
 	destroyGameplayWindows_473840()

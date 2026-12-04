@@ -208,18 +208,18 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 	case 10173:
 		name := encodeRuleListFilename(title, 191592)
 		game2ServerApply459AA0(unsafe.Pointer(settings))
-		saveMapRules(name, settings, nil)
+		saveMapRuleFile_57AAA0(name, settings, nil)
 		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
 	case 10174:
 		name := alloc.InternCString(encodeRuleListFilename(title, 191608))
-		readMapRuleDefaults(settings, name, nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.GameFlags)
+		loadMapRuleDefaults_57A1E0(settings, name, nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
 		applyServerFilterSettings(settings)
 		applyServerOptionLabels(settings)
 		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
 		SetServerOptionsDirty_459D50(1)
 	case 10175:
 		name := encodeRuleListFilename(title, 191624)
-		removeMapRuleFile(settings.MapName(), name)
+		removeMapRuleFile_57A9F0(settings.MapName(), name)
 		ownedServerWindowEvent(s.list, 16398, uintptr(index), 0)
 	}
 	return 1
@@ -238,7 +238,7 @@ func saveServerRuleListEntry(s *ruleListControls) {
 	}
 	name := encodeRuleListFilename(title, 191640)
 	game2ServerApply459AA0(unsafe.Pointer(settings))
-	saveMapRules(name, settings, nil)
+	saveMapRuleFile_57AAA0(name, settings, nil)
 	if data := (*gui.ScrollListBoxData)(s.list.WidgetData); data != nil {
 		for i := range int(data.ItemCount) {
 			if item := ruleListRow(s.list, uintptr(i)); item != nil && compareLegacyStringWide(title, item) == 0 {

@@ -64,7 +64,7 @@ func nox_xxx_guiServerOptionsHide_4597E0(save C.int) *C.int {
 }
 
 //export sub_459870
-func sub_459870() *C.char { return (*C.char)(unsafe.Pointer(serverOptionsRules_6D3B58)) }
+func sub_459870() *C.char { return (*C.char)(unsafe.Pointer(serverOptionsRuleNotes_6D3B58)) }
 
 //export sub_459A40
 func sub_459A40(name *C.char) C.int {

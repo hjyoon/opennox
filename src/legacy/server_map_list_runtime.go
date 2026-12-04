@@ -18,8 +18,8 @@ func serverOptionMapRowColor(lookup *ifs.PathLookup, name string, mode uint16) u
 	var standard server.Settings2
 	standard.SetMapName(name)
 	user := standard
-	readMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, ruleSourceMap, mode)
-	readMapRuleDefaultsWith(lookup.Open, &user, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser, mode)
+	loadMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, MapRulesFromMap, mode)
+	loadMapRuleDefaultsWith(lookup.Open, &user, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser, mode)
 	if standard.AllowedSpellMask != user.AllowedSpellMask || standard.AllowedWeaponMask != user.AllowedWeaponMask || standard.AllowedArmorMask != user.AllowedArmorMask {
 		return 6
 	}
@@ -76,7 +76,7 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 		name = readServerOptionMapName((*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(list, 16406, selected, 0))))
 	}
 	settings.SetMapName(name)
-	readMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, uint16(mode))
+	loadMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, uint16(mode))
 	applyServerOptionLabels(settings)
 }
 

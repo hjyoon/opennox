@@ -37,7 +37,7 @@ func TestMapRuleSaveSkipsUnknownWeaponName(t *testing.T) {
 	settings.AllowedWeaponMask = [4]byte{0xef, 0xff, 0xff, 0xff}
 	settings.AllowedArmorMask = ^uint32(0)
 	settings.GameFlags = 0x110
-	Sub_57AAA0("user.rul", &settings, nil)
+	SaveMapRuleFile_57AAA0("user.rul", &settings, nil)
 	got, err := os.ReadFile(filepath.Join(dir, "user.rul"))
 	if err != nil {
 		t.Fatal(err)

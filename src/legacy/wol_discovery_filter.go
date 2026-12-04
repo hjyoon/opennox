@@ -14,7 +14,7 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 	}
 	var rules server.Settings2
 	copy(rules.MapAndServerName[:], record.MapNameText[:])
-	readMapRuleDefaults(&rules, nil, nil, ruleSourceMap|ruleSourceInternet, uint16(record.Flags()))
+	loadMapRuleDefaults_57A1E0(&rules, nil, nil, MapRulesFromMap|MapRulesFromInternet, uint16(record.Flags()))
 	for i, value := range rules.AllowedSpellMask.Words {
 		if value != binary.LittleEndian.Uint32(record.AllowedSpellMask[i*4:]) {
 			return false

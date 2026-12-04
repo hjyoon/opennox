@@ -16,6 +16,6 @@ import (
 
 //export sub_57AAA0
 func sub_57AAA0(filename *C.nox_cgo_const_char, data *C.char, ruleList *C.int) C.char {
-	return C.char(saveMapRules(GoString((*C.char)(filename)), (*server.Settings2)(unsafe.Pointer(data)),
+	return C.char(saveMapRuleFile_57AAA0(GoString((*C.char)(filename)), (*server.Settings2)(unsafe.Pointer(data)),
 		(*intrusiveListNode425760)(unsafe.Pointer(ruleList))))
 }

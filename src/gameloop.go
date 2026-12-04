@@ -1251,7 +1251,7 @@ func changeClientMap_43DEB0() error {
 			}
 			mapPath = remoteMapPath(filename)
 		}
-		mapStatus := legacy.Nox_xxx_mapValidateMB_4CF470(mapPath, expectedCRC)
+		mapStatus := legacy.ValidateMapCRC_4CF470(mapPath, expectedCRC)
 		if remote {
 			// A zero CRC leaves the version unspecified, so require a readable map header.
 			if expectedCRC == 0 && checkMapFileCRC(mapPath, expectedCRC) != nil {

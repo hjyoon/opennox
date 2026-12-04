@@ -13,7 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func removeMapRuleFile(mapName, filename string) bool {
+func removeMapRuleFile_57A9F0(mapName, filename string) bool {
 	return ifs.Remove("maps\\"+mapName+"\\"+filename) == nil
 }
 
@@ -36,8 +36,8 @@ func resetSelectedServerRules() int32 {
 	serverOptionEvent(serverOptionChildren.mapList, 16402, row, 0)
 	serverOptionText(serverOptionChildren.mapList, 16397, unsafe.Pointer(&text[0]), ^uintptr(0))
 	serverOptionEvent(serverOptionChildren.mapList, 16403, row, 0)
-	removeMapRuleFile(settings.MapName(), "user.rul")
-	readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceInternet, settings.GameFlags)
+	removeMapRuleFile_57A9F0(settings.MapName(), "user.rul")
+	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromInternet, settings.GameFlags)
 	applyServerOptionLabels(settings)
 	SetServerOptionsDirty_459D50(1)
 	return 1
@@ -66,7 +66,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		name := readServerOptionMapName(serverOptionListRow(win, row))
 		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 		settings.SetMapName(name)
-		readMapRuleDefaults(settings, alloc.InternCString("user.rul"), nil, ruleSourceMap|ruleSourceUser|ruleSourceInternet, settings.GameFlags)
+		loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
 		applyServerOptionLabels(settings)
 		SetServerOptionsDirty_459D50(1)
 	case 10120:

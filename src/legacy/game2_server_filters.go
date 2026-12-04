@@ -93,7 +93,7 @@ func sub_453F90() *C.char { return (*C.char)(g2ServerMem(serverSpellFilterMaskOf
 
 //export sub_453FA0
 func sub_453FA0(p unsafe.Pointer, index, set C.int) C.int {
-	return C.int(setMapRuleSpellBit(p, int32(index), set != 0))
+	return C.int(setMapRuleSpellAllowed_453FA0(p, int32(index), set != 0))
 }
 
 //export sub_454040

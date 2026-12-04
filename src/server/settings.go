@@ -15,9 +15,9 @@ const SettingsMapNameSize = 9
 // Settings2 retains the map rule record used by GAME.EXE 0057AAA0 and 00554040.
 type Settings2 struct {
 	MapAndServerName  [24]byte  // PE32 offset 0. Map name followed by server name.
-	AllowedSpellMask  Settings3 // PE32 offset 24.
-	AllowedWeaponMask [4]byte   // PE32 offset 44.
-	AllowedArmorMask  uint32    // PE32 offset 48.
+	AllowedSpellMask  Settings3 // PE32 +0x18. 0057A21D locates the five spell-allowance words.
+	AllowedWeaponMask [4]byte   // PE32 +0x2C. 0057A220 locates the weapon allowance bits.
+	AllowedArmorMask  uint32    // PE32 +0x30. 0057A242 initializes the armor allowance bits.
 	GameFlags         uint16    // PE32 offset 52.
 	ScoreLimit        uint16    // PE32 offset 54.
 	TimeLimitMinutes  uint8     // PE32 offset 56.

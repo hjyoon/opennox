@@ -1160,10 +1160,10 @@ func (s *Server) loadNextServerMap_4D1860() error {
 				rulesSnapshot, freeRulesSnapshot := alloc.New(server.Settings2{})
 				defer freeRulesSnapshot()
 				rulesSnapshot.MapAndServerName = selectedSettings.MapAndServerName
-				readRulesList := legacy.ServerOptionsRuleList_459870()
-				legacy.Sub_57A1E0(rulesSnapshot, "user.rul", readRulesList, 3, noxflags.GameFlag(selectedSettings.GameFlags))
-				writeRulesList := legacy.ServerOptionsRuleList_459870()
-				legacy.Sub_57AAA0("user.rul", selectedSettings, writeRulesList)
+				readRulesList := legacy.ServerOptionsRuleNotes_459870()
+				legacy.LoadMapRuleDefaults_57A1E0(rulesSnapshot, "user.rul", readRulesList, legacy.MapRulesFromMap|legacy.MapRulesFromUser, noxflags.GameFlag(selectedSettings.GameFlags))
+				writeRulesList := legacy.ServerOptionsRuleNotes_459870()
+				legacy.SaveMapRuleFile_57AAA0("user.rul", selectedSettings, writeRulesList)
 			}
 			s.Spells.EnableAll()
 			s.EnableAllEquipmentTypes_4537F0()
@@ -1181,9 +1181,9 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			legacy.SetMatchTimerState_40A1F0(enableMatchTimer)
 			legacy.ResetMatchTimerFromModeLimit_40A250()
 			modeFlags := noxflags.GetGame()
-			rulesList := legacy.ServerOptionsRuleList_459870()
+			rulesList := legacy.ServerOptionsRuleNotes_459870()
 			liveSettings := getSettings2ByInd(0)
-			legacy.Sub_57A1E0(liveSettings, "user.rul", rulesList, 3, modeFlags)
+			legacy.LoadMapRuleDefaults_57A1E0(liveSettings, "user.rul", rulesList, legacy.MapRulesFromMap|legacy.MapRulesFromUser, modeFlags)
 			ensureDefaultScoreLimit_4D2230()
 		}
 	}

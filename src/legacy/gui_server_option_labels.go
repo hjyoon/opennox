@@ -98,10 +98,12 @@ func Sub_459CD0() { updateServerTeamCountLabel() }
 func Sub_4573B0() { *memmap.PtrUint32(0x5D4594, 1045696) = 0 }
 
 // The head is returned by address at the native settings boundary.
-var serverOptionsRules_6D3B58 = func() *intrusiveListNode425760 {
+var serverOptionsRuleNotes_6D3B58 = func() *intrusiveListNode425760 {
 	head, _ := alloc.New(intrusiveListNode425760{})
 	intrusiveListClear425760(head)
 	return head
 }()
 
-func ServerOptionsRuleList_459870() unsafe.Pointer { return unsafe.Pointer(serverOptionsRules_6D3B58) }
+func ServerOptionsRuleNotes_459870() unsafe.Pointer {
+	return unsafe.Pointer(serverOptionsRuleNotes_6D3B58)
+}

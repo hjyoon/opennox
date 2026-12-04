@@ -134,13 +134,13 @@ func setAllServerSpellFilters(names *gui.Window, enabled bool) {
 			}
 			id := int32(GetServer().S().Spells.ByTitle(alloc.GoString16(&items[i].Text[0])))
 			if id != 0 && (!enabled || !serverSpellUnavailableInFlagBall(settings, id)) {
-				setMapRuleSpellBit(unsafe.Pointer(mask), id, enabled)
+				setMapRuleSpellAllowed_453FA0(unsafe.Pointer(mask), id, enabled)
 			}
 		}
 	}
 	if internetGameFlag_85B7B0 != 0 {
 		var online server.Settings2
-		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
+		loadMapRuleDefaults_57A1E0(&online, nil, nil, MapRulesFromInternet, 6128)
 		for i := range mask.Words {
 			mask.Words[i] &= online.AllowedSpellMask.Words[i]
 		}
@@ -172,7 +172,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 	}
 	if internetGameFlag_85B7B0 != 0 {
 		var online server.Settings2
-		readMapRuleDefaults(&online, nil, nil, ruleSourceInternet, 6128)
+		loadMapRuleDefaults_57A1E0(&online, nil, nil, MapRulesFromInternet, 6128)
 		if !serverSpellFilterHas(unsafe.Pointer(&online.AllowedSpellMask), id) {
 			serverSpellFilterNotice(root, control, "NotInternet")
 			return
@@ -182,7 +182,7 @@ func setServerSpellFilter(root, names, control *gui.Window, row int) {
 		serverSpellFilterNotice(root, control, "plyrspel.c:Illegal")
 		return
 	}
-	setMapRuleSpellBit(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), id, control.DrawData().StateFlags&4 == 0)
+	setMapRuleSpellAllowed_453FA0(memmap.PtrOff(0x5D4594, serverSpellFilterMaskOffset_6D3984), id, control.DrawData().StateFlags&4 == 0)
 	SetServerOptionsDirty_459D50(1)
 }
 

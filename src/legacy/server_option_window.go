@@ -33,7 +33,7 @@ func openServerOptionsWindow_457500() int {
 	if noxflags.HasGame(noxflags.GameHost) {
 		SetServerOptionsDirty_459D50(1)
 		if legacyWords.serverOptionRulesNeedInit_5A6A78 != 0 {
-			intrusiveListClear425760(serverOptionsRules_6D3B58)
+			intrusiveListClear425760(serverOptionsRuleNotes_6D3B58)
 		}
 	}
 	render := GetClient().R2()

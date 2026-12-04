@@ -10,12 +10,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func loadSelectedMapRules(filename string) bool {
-	if len(filename) < 4 {
+func applySelectedMapRules_57A950(mapFilename string) bool {
+	if len(mapFilename) < 4 {
 		return false
 	}
-	path := "maps\\" + filename[:len(filename)-4] + "\\" + filename
-	return loadMapRules4D0550(path, readMapRuleFile4D0670)
+	path := "maps\\" + mapFilename[:len(mapFilename)-4] + "\\" + mapFilename
+	return applyMapRuleFiles_4D0550(path, applyMapRuleConsoleFile_4D0670)
 }
 
 func finishServerOptionApply_459150() int8 {
@@ -68,19 +68,19 @@ func finishServerOptionApply_459150() int8 {
 	settings.NewGame = 0
 	if different {
 		suffix := memmap.PtrT[[5]byte](0x587000, 131668)
-		filename := current + alloc.GoStringS(suffix[:])
-		GetServer().SwitchMap(filename)
+		mapFilename := current + alloc.GoStringS(suffix[:])
+		GetServer().SwitchMap(mapFilename)
 		PublishUpdatedWOLRules_416690()
 		selectGameSettingsRecord_4165D0(1)
 	} else {
 		GetServer().S().Spells.EnableAll()
 		GetServer().S().EnableAllEquipmentTypes_4537F0()
 		current := (*server.Settings2)(cliGamedataNative416590(1))
-		saveMapRules("user.rul", current, serverOptionsRules_6D3B58)
-		loadSelectedMapRules(alloc.GoString((*byte)(headSettingsPath409470())))
+		saveMapRuleFile_57AAA0("user.rul", current, serverOptionsRuleNotes_6D3B58)
+		applySelectedMapRules_57A950(alloc.GoString((*byte)(headSettingsPath409470())))
 		mode := uint16(noxflags.GetGame())
-		readMapRuleDefaults((*server.Settings2)(cliGamedataNative416590(0)), alloc.InternCString("user.rul"),
-			serverOptionsRules_6D3B58, ruleSourceMap|ruleSourceUser, mode)
+		loadMapRuleDefaults_57A1E0((*server.Settings2)(cliGamedataNative416590(0)), alloc.InternCString("user.rul"),
+			serverOptionsRuleNotes_6D3B58, MapRulesFromMap|MapRulesFromUser, mode)
 	}
 	closeServerOptionsWindow_4597E0(false)
 	return 0

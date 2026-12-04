@@ -57,7 +57,7 @@ func TestMapValidationNative4CF470ChecksAlignedCRC(t *testing.T) {
 		{"absent.map", 0, 6},
 		{"absent.map", expected, 0},
 	} {
-		if got := validateMapFile4CF470(row.name, row.expected); got != row.status {
+		if got := validateMapCRC_4CF470(row.name, row.expected); got != row.status {
 			t.Errorf("map %q CRC %#08x returned %d, want %d", row.name, row.expected, got, row.status)
 		}
 	}
@@ -82,10 +82,10 @@ func TestMapRuleFileNative4D0670KeepsModesAndNarrowBytes(t *testing.T) {
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if !readMapRuleFile4D0670(path) || !slices.Equal(got, []string{"first", "name é", "last"}) {
+	if !applyMapRuleConsoleFile_4D0670(path) || !slices.Equal(got, []string{"first", "name é", "last"}) {
 		t.Fatalf("map rule commands = %q", got)
 	}
-	if readMapRuleFile4D0670(path + ".missing") {
+	if applyMapRuleConsoleFile_4D0670(path + ".missing") {
 		t.Fatal("missing map rules reported success")
 	}
 }

@@ -13,48 +13,48 @@ import (
 )
 
 const (
-	ruleSourceMap      = 1
-	ruleSourceUser     = 2
-	ruleSourceInternet = 4
+	MapRulesFromMap      = 1 // 0057A352 tests this bit for the map-specific fallback.
+	MapRulesFromUser     = 2 // 0057A29A tests this bit before trying user rules.
+	MapRulesFromInternet = 4 // 0057A3A3 tests this bit when the Internet flag is set.
 )
 
-func Sub_57A1E0(settings *server.Settings2, filename string, notes unsafe.Pointer, sources int, mode noxflags.GameFlag) {
-	readMapRuleDefaults(settings, alloc.InternCString(filename), (*intrusiveListNode425760)(notes), uint8(sources), uint16(mode))
+func LoadMapRuleDefaults_57A1E0(settings *server.Settings2, userRuleFilename string, notes unsafe.Pointer, sources int, gameFlags noxflags.GameFlag) {
+	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString(userRuleFilename), (*intrusiveListNode425760)(notes), uint8(sources), uint16(gameFlags))
 }
 
-func readMapRuleDefaults(settings *server.Settings2, filename *byte, list *intrusiveListNode425760, sources uint8, mode uint16) int8 {
-	return readMapRuleDefaultsWith(ifs.Open, settings, filename, list, sources, mode)
+func loadMapRuleDefaults_57A1E0(settings *server.Settings2, userRuleFilename *byte, notes *intrusiveListNode425760, sources uint8, gameFlags uint16) int8 {
+	return loadMapRuleDefaultsWith(ifs.Open, settings, userRuleFilename, notes, sources, gameFlags)
 }
 
-func readMapRuleDefaultsWith(open func(string) (*os.File, error), settings *server.Settings2, filename *byte, list *intrusiveListNode425760, sources uint8, mode uint16) int8 {
-	clearMapRuleNotes(list)
+func loadMapRuleDefaultsWith(open func(string) (*os.File, error), settings *server.Settings2, userRuleFilename *byte, notes *intrusiveListNode425760, sources uint8, gameFlags uint16) int8 {
+	clearMapRuleNotes_57ADF0(notes)
 	for i := range settings.AllowedSpellMask.Words {
 		settings.AllowedSpellMask.Words[i] = 0xffffffff
 	}
 	settings.AllowedWeaponMask = [4]byte{0xff, 0xff, 0xff, 0xff}
 	settings.AllowedArmorMask = 0xffffffff
 
-	selection := noxflags.GameFlag(mode) & noxflags.GameModeMask
-	if sources&(ruleSourceMap|ruleSourceUser) != 0 {
+	selectedMode := noxflags.GameFlag(gameFlags) & noxflags.GameModeMask
+	if sources&(MapRulesFromMap|MapRulesFromUser) != 0 {
 		mapName := settings.MapName()
-		prefix := "maps\\" + mapName + "\\"
+		mapDirectory := "maps\\" + mapName + "\\"
 		userLoaded := false
-		if sources&ruleSourceUser != 0 {
+		if sources&MapRulesFromUser != 0 {
 			name := "user.rul"
-			if filename != nil {
-				name = alloc.GoString(filename)
+			if userRuleFilename != nil {
+				name = alloc.GoString(userRuleFilename)
 			}
-			userLoaded = readMapRuleFileWith(open, prefix+name, settings, list, selection)
+			userLoaded = loadMapRuleFileWith(open, mapDirectory+name, settings, notes, selectedMode)
 		}
-		if sources&ruleSourceMap != 0 && !userLoaded {
-			readMapRuleFileWith(open, prefix+mapName+".rul", settings, list, selection)
+		if sources&MapRulesFromMap != 0 && !userLoaded {
+			loadMapRuleFileWith(open, mapDirectory+mapName+".rul", settings, notes, selectedMode)
 		}
 	}
-	if sources&ruleSourceInternet != 0 && internetGameFlag_85B7B0 != 0 {
-		readMapRuleFileWith(open, "internet.rul", settings, list, selection)
+	if sources&MapRulesFromInternet != 0 && internetGameFlag_85B7B0 != 0 {
+		loadMapRuleFileWith(open, "internet.rul", settings, notes, selectedMode)
 	}
-	if noxflags.GameFlag(mode)&noxflags.GameModeFlagBall != 0 {
-		return int8(setMapRuleSpellBit(unsafe.Pointer(&settings.AllowedSpellMask), int32(spell.SPELL_WALL), false))
+	if noxflags.GameFlag(gameFlags)&noxflags.GameModeFlagBall != 0 {
+		return int8(setMapRuleSpellAllowed_453FA0(unsafe.Pointer(&settings.AllowedSpellMask), int32(spell.SPELL_WALL), false))
 	}
-	return int8(mode)
+	return int8(gameFlags)
 }

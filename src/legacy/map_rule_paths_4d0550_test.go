@@ -45,7 +45,7 @@ func TestMapRulePaths4D0550(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var paths []string
-			valid := loadMapRules4D0550(test.mapFile, func(path string) bool {
+			valid := applyMapRuleFiles_4D0550(test.mapFile, func(path string) bool {
 				paths = append(paths, path)
 				return test.firstExists && len(paths) == 1
 			})

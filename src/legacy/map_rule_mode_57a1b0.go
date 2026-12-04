@@ -12,7 +12,7 @@ import (
 
 //export sub_57A1B0
 func sub_57A1B0(mode C.short) *C.char {
-	name := mapRuleModeName57A1B0(noxflags.GameFlag(uint16(mode)))
+	name := mapRuleHeaderForMode_57A1B0(noxflags.GameFlag(uint16(mode)))
 	if name == "" {
 		return nil
 	}
@@ -21,10 +21,10 @@ func sub_57A1B0(mode C.short) *C.char {
 
 //export sub_57AE30
 func sub_57AE30(name *C.nox_cgo_const_char) C.int {
-	return C.int(mapRuleModeByName(GoString((*C.char)(name))))
+	return C.int(mapRuleModeFromHeader_57AE30(GoString((*C.char)(name))))
 }
 
 //export sub_57A9F0
 func sub_57A9F0(mapName, filename *C.nox_cgo_const_char) C.int {
-	return C.int(bool2int(removeMapRuleFile(GoString((*C.char)(mapName)), GoString((*C.char)(filename)))))
+	return C.int(bool2int(removeMapRuleFile_57A9F0(GoString((*C.char)(mapName)), GoString((*C.char)(filename)))))
 }

@@ -114,7 +114,7 @@ func closeServerOptionsWindow_4597E0(save bool) *intrusiveListNode425760 {
 		serverOptionsNameEntry_6D3D84 = nil
 	}
 	if save {
-		result := clearMapRuleNotes(serverOptionsRules_6D3B58)
+		result := clearMapRuleNotes_57ADF0(serverOptionsRuleNotes_6D3B58)
 		legacyWords.serverOptionRulesNeedInit_5A6A78 = 1
 		return result
 	}
@@ -128,7 +128,7 @@ func setServerOptionsHidden(hidden bool) int32 {
 	return 0
 }
 
-func clearMapRuleNotes(notes *intrusiveListNode425760) *intrusiveListNode425760 {
+func clearMapRuleNotes_57ADF0(notes *intrusiveListNode425760) *intrusiveListNode425760 {
 	first := intrusiveListFirstSafe425890(notes)
 	for item := first; item != nil; {
 		next := intrusiveListNextSafe4258A0(item)

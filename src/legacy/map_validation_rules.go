@@ -29,27 +29,27 @@ func fsAccess(path string) int32 {
 	return int32(0)
 }
 
-func validateMapFile4CF470(name string, expected uint32) uint32 {
-	if expected == 0 {
+func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
+	if expectedCRC == 0 {
 		return 6
 	}
-	if end := strings.IndexByte(name, 0); end >= 0 {
-		name = name[:end]
+	if end := strings.IndexByte(mapFilename, 0); end >= 0 {
+		mapFilename = mapFilename[:end]
 	}
-	path := name
-	if !strings.ContainsAny(name, "/\\") {
-		prefix := "maps\\" + name[:min(len(name), 1018)]
+	mapPath := mapFilename
+	if !strings.ContainsAny(mapFilename, "/\\") {
+		prefix := "maps\\" + mapFilename[:min(len(mapFilename), 1018)]
 		separator := memmap.Slice(0x587000, 191672)[:2]
-		path = prefix[:len(prefix)-4] + alloc.GoStringS(separator) + name
+		mapPath = prefix[:len(prefix)-4] + alloc.GoStringS(separator) + mapFilename
 	}
-	if fsAccess(path) == -1 {
+	if fsAccess(mapPath) == -1 {
 		return 0
 	}
 	var status uint32
-	if fsAccess(path) == -1 {
+	if fsAccess(mapPath) == -1 {
 		status = 1
 	}
-	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.MapKey); err != nil {
+	if err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
 		if !os.IsNotExist(err) {
 			binfile.Log.Println(err)
 		}
@@ -58,21 +58,21 @@ func validateMapFile4CF470(name string, expected uint32) uint32 {
 	defer cryptfile.Close()
 	status |= 2
 	if magic, err := cryptfile.Global().ReadU32(); err == nil && magic == maps.Magic {
-		if crc, err := cryptfile.Global().ReadAlignedU32(); err == nil && crc == expected {
+		if crc, err := cryptfile.Global().ReadAlignedU32(); err == nil && crc == expectedCRC {
 			status |= 4
 		}
 	}
 	return status
 }
 
-func readMapRuleFile4D0670(path string) bool {
-	in, err := ifs.Open(path)
+func applyMapRuleConsoleFile_4D0670(rulePath string) bool {
+	in, err := ifs.Open(rulePath)
 	if err != nil {
 		return false
 	}
 	file := binfile.NewTextFile(in)
 	defer file.Close()
-	mode := noxflags.GameModeMask
+	ruleMode := noxflags.GameModeMask
 	ctx := context.Background()
 	for {
 		line, readErr := file.ReadString()
@@ -84,9 +84,9 @@ func readMapRuleFile4D0670(path string) bool {
 			line = line[:end]
 		}
 		if len(line) != 0 {
-			if section := mapRuleModeByName(string(line)); section != 0 {
-				mode = section
-			} else if noxflags.HasGame(mode) {
+			if section := mapRuleModeFromHeader_57AE30(string(line)); section != 0 {
+				ruleMode = section
+			} else if noxflags.HasGame(ruleMode) {
 				// Legacy wide printf %S widens each byte before passing the
 				// command to the Go console.
 				command := make([]rune, len(line))
@@ -102,35 +102,36 @@ func readMapRuleFile4D0670(path string) bool {
 	}
 }
 
-func Nox_xxx_mapValidateMB_4CF470(name string, expectedCRC uint32) int {
-	return int(validateMapFile4CF470(name, expectedCRC))
+func ValidateMapCRC_4CF470(mapFilename string, expectedCRC uint32) int {
+	return int(validateMapCRC_4CF470(mapFilename, expectedCRC))
 }
 
-func loadMapRules4D0550(filename string, readRules func(string) bool) bool {
-	if nul := strings.IndexByte(filename, 0); nul >= 0 {
-		filename = filename[:nul]
+func applyMapRuleFiles_4D0550(mapFilename string, readRules func(string) bool) bool {
+	if nul := strings.IndexByte(mapFilename, 0); nul >= 0 {
+		mapFilename = mapFilename[:nul]
 	}
-	if len(filename) < 4 {
+	if len(mapFilename) < 4 {
 		return false
 	}
-	stem := filename[:len(filename)-4]
-	userPrefix := stem
-	if slash := strings.LastIndexByte(stem, '\\'); slash > 0 {
-		userPrefix = stem[:slash+1]
+	mapPathWithoutExtension := mapFilename[:len(mapFilename)-4]
+	userRulePrefix := mapPathWithoutExtension
+	if slash := strings.LastIndexByte(mapPathWithoutExtension, '\\'); slash > 0 {
+		userRulePrefix = mapPathWithoutExtension[:slash+1]
 	}
-	if !readRules(userPrefix + "user.rul") {
-		readRules(stem + ".rul")
+	if !readRules(userRulePrefix + "user.rul") {
+		readRules(mapPathWithoutExtension + ".rul")
 	}
 	return true
 }
 
-func LoadMapRules_4D0550(filename string) {
-	loadMapRules4D0550(filename, readMapRuleFile4D0670)
+func LoadMapRules_4D0550(mapFilename string) {
+	applyMapRuleFiles_4D0550(mapFilename, applyMapRuleConsoleFile_4D0670)
 }
 
-var mapRuleModes = [...]struct {
-	mode  noxflags.GameFlag
-	token string
+// GAME.EXE 0057AE30 scans the seven PE32 header records at 005D3390.
+var mapRuleHeaders_5D3390 = [...]struct {
+	mode   noxflags.GameFlag // PE32 +0x04.
+	header string            // PE32 +0x00, a narrow string pointer.
 }{
 	{noxflags.GameModeElimination, "[ELIMINATION]"},
 	{noxflags.GameModeArena, "[DEATHMATCH]"},
@@ -141,19 +142,19 @@ var mapRuleModes = [...]struct {
 	{noxflags.GameModeQuest, "[QUEST]"},
 }
 
-func mapRuleModeName57A1B0(mode noxflags.GameFlag) string {
+func mapRuleHeaderForMode_57A1B0(mode noxflags.GameFlag) string {
 	mode &= noxflags.GameModeMask
-	for _, row := range mapRuleModes {
+	for _, row := range mapRuleHeaders_5D3390 {
 		if row.mode == mode {
-			return row.token
+			return row.header
 		}
 	}
 	return ""
 }
 
-func mapRuleModeByName(token string) noxflags.GameFlag {
-	for _, row := range mapRuleModes {
-		if token == row.token {
+func mapRuleModeFromHeader_57AE30(header string) noxflags.GameFlag {
+	for _, row := range mapRuleHeaders_5D3390 {
+		if header == row.header {
 			return row.mode
 		}
 	}

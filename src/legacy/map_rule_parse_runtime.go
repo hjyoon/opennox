@@ -18,15 +18,15 @@ import (
 const mapRuleLineWidth = 256
 
 type mapRuleNote struct {
-	link intrusiveListNode425760
-	text [mapRuleLineWidth]uint16
+	link          intrusiveListNode425760  // PE32 +0x00.
+	preservedLine [mapRuleLineWidth]uint16 // PE32 +0x0C. 0057A5F7 copies the original line here.
 }
 
-func readMapRuleFile(path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
-	return readMapRuleFileWith(ifs.Open, path, settings, notes, mode)
+func loadMapRuleFile_57A3F0(path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
+	return loadMapRuleFileWith(ifs.Open, path, settings, notes, mode)
 }
 
-func readMapRuleFileWith(open func(string) (*os.File, error), path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
+func loadMapRuleFileWith(open func(string) (*os.File, error), path string, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) bool {
 	legacyWords.mapRuleSectionMode_83C808 = legacyUint32(noxflags.GameModeMask)
 	r, err := open(path)
 	if err != nil {
@@ -44,7 +44,7 @@ func readMapRuleFileWith(open func(string) (*os.File, error), path string, setti
 			wide[i] = uint16(b)
 		}
 		if len(data) != 0 {
-			readMapRuleLine(wide[:len(data)], settings, notes, mode)
+			parseMapRuleLine_57A4D0(wide[:len(data)], settings, notes, mode)
 		}
 		if err != nil {
 			return true
@@ -52,17 +52,17 @@ func readMapRuleFileWith(open func(string) (*os.File, error), path string, setti
 	}
 }
 
-func readMapRuleLine(line []uint16, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) {
+func parseMapRuleLine_57A4D0(line []uint16, settings *server.Settings2, notes *intrusiveListNode425760, mode noxflags.GameFlag) {
 	activeGameSettingsIndex_416580()
 	tokens := splitMapRuleLine(line)
-	if len(tokens) == 0 || applyMapRuleTokens(tokens, settings, mode) || notes == nil {
+	if len(tokens) == 0 || applyMapRuleTokens_57A620(tokens, settings, mode) || notes == nil {
 		return
 	}
 	note, _ := alloc.New(mapRuleNote{})
 	if note == nil {
 		return
 	}
-	copy(note.text[:mapRuleLineWidth-1], line)
+	copy(note.preservedLine[:mapRuleLineWidth-1], line)
 	intrusiveListBefore4258E0(notes, &note.link)
 }
 
@@ -143,11 +143,11 @@ func mapRuleNarrow(token []uint16) string {
 	return string(narrow)
 }
 
-func applyMapRuleTokens(tokens [][]uint16, settings *server.Settings2, mode noxflags.GameFlag) bool {
+func applyMapRuleTokens_57A620(tokens [][]uint16, settings *server.Settings2, mode noxflags.GameFlag) bool {
 	if len(tokens) == 0 {
 		return false
 	}
-	if section := mapRuleModeByName(mapRuleNarrow(tokens[0])); section != 0 {
+	if section := mapRuleModeFromHeader_57AE30(mapRuleNarrow(tokens[0])); section != 0 {
 		legacyWords.mapRuleSectionMode_83C808 = legacyUint32(section)
 		return mode == section
 	}
@@ -184,7 +184,7 @@ func applyMapRuleSpell(settings *server.Settings2, token []uint16, off bool) boo
 		return false
 	}
 	if GetServer().S().Spells.Flags(spellID)&0x7000000 != 0 && off {
-		setMapRuleSpellBit(unsafe.Pointer(&settings.AllowedSpellMask), int32(spellID), false)
+		setMapRuleSpellAllowed_453FA0(unsafe.Pointer(&settings.AllowedSpellMask), int32(spellID), false)
 	}
 	return true
 }
@@ -232,14 +232,14 @@ func applyMapRuleArmor(settings *server.Settings2, token []uint16, off bool) boo
 	return true
 }
 
-func setMapRuleSpellBit(data unsafe.Pointer, index int32, enabled bool) int32 {
-	word := uint8(index / 32)
-	mask := uint32(1) << (uint32(index) & 31)
-	slot := (*uint32)(unsafe.Add(data, uintptr(word)*4))
-	if enabled {
-		*slot |= mask
-		return int32(mask)
+func setMapRuleSpellAllowed_453FA0(allowedSpellMask unsafe.Pointer, spellIndex int32, allowed bool) int32 {
+	wordIndex := uint8(spellIndex / 32)
+	spellBit := uint32(1) << (uint32(spellIndex) & 31)
+	maskWord := (*uint32)(unsafe.Add(allowedSpellMask, uintptr(wordIndex)*4))
+	if allowed {
+		*maskWord |= spellBit
+		return int32(spellBit)
 	}
-	*slot &^= mask
-	return int32(^mask)
+	*maskWord &^= spellBit
+	return int32(^spellBit)
 }

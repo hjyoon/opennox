@@ -14,8 +14,8 @@ import (
 
 func TestGame2ServerNativeRulesHead(t *testing.T) {
 	head := cfixture.Game2RulesHead()
-	if head != unsafe.Pointer(serverOptionsRules_6D3B58) {
-		t.Fatalf("rules head = %p, want %p", head, serverOptionsRules_6D3B58)
+	if head != unsafe.Pointer(serverOptionsRuleNotes_6D3B58) {
+		t.Fatalf("rules head = %p, want %p", head, serverOptionsRuleNotes_6D3B58)
 	}
 	runtime.GC()
 	if got := cfixture.Game2RulesHead(); got != head {

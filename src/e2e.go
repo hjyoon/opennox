@@ -2372,7 +2372,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			return false
 		}
 		dr := noxClient.Objs.ByNetCode(wireCode)
-		npc := noxServer.NPCs.ByID(int(wireCode))
+		npc := noxServer.NPCs.ByNetCode_49A340(int(wireCode))
 		if dr == nil || npc == nil || !noxClient.Viewport().ToScreenPos(dr.Pos()).In(noxClient.Viewport().Screen) {
 			return false
 		}
@@ -2382,7 +2382,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 	}, nil)
 
 	sc.addWhen(0, name+" client equipment replay", 1200, func() bool {
-		return clientNPC != nil && clientNPC.WeaponEquip == expectedWeapon && clientNPC.ArmorEquip == expectedArmor
+		return clientNPC != nil && clientNPC.WeaponEquipMask == expectedWeapon && clientNPC.ArmorEquipMask == expectedArmor
 	}, func() {
 		if drawable == nil || noxClient.Objs.ByNetCode(wireCode) != drawable {
 			e2eError(fmt.Errorf("equipped NPC %#x lost its client drawable", wireCode))
@@ -2397,7 +2397,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			bit := uint32(1) << i
 			if expectedWeapon&bit != 0 {
 				found := false
-				for _, entry := range clientNPC.Weapon {
+				for _, entry := range clientNPC.WeaponSlots {
 					if entry.AppearanceBit == bit {
 						found = true
 						break
@@ -2410,7 +2410,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			}
 			if expectedArmor&bit != 0 {
 				found := false
-				for _, entry := range clientNPC.Armor {
+				for _, entry := range clientNPC.ArmorSlots {
 					if entry.AppearanceBit == bit {
 						found = true
 						break
@@ -2429,7 +2429,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			return
 		}
 		probe := *drawable
-		animation := noxClient.nox_xxx_spriteNPCInfo_49A4B0(&probe, clientNPC.WeaponEquip, clientNPC.ArmorEquip)
+		animation := noxClient.selectNPCAnimation_49A4B0(&probe, clientNPC.WeaponEquipMask, clientNPC.ArmorEquipMask)
 		drawData := (*client.PlayerDrawData)(playerDrawable.DrawData)
 		if animation < 0 || animation >= len(drawData.Anim) {
 			e2eError(fmt.Errorf("equipped NPC %#x selected animation %d", wireCode, animation))
@@ -2444,13 +2444,13 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 		var renderableWeapon, renderableArmor uint32
 		for i, layer := range panim.Weapon {
 			bit := uint32(1) << i
-			if clientNPC.WeaponEquip&bit != 0 && layer != nil && layer.Frames[direction] != nil {
+			if clientNPC.WeaponEquipMask&bit != 0 && layer != nil && layer.Frames[direction] != nil {
 				renderableWeapon |= bit
 			}
 		}
 		for i, layer := range panim.Armor {
 			bit := uint32(1) << i
-			if clientNPC.ArmorEquip&bit != 0 && layer != nil && layer.Frames[direction] != nil {
+			if clientNPC.ArmorEquipMask&bit != 0 && layer != nil && layer.Frames[direction] != nil {
 				renderableArmor |= bit
 			}
 		}
@@ -2465,7 +2465,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			return
 		}
 		e2eLog.Printf("NPC EQUIPMENT VISIBLE: object=%p id=%q wire=%#x drawable=%p client_weapon=%#x client_armor=%#x renderable_weapon=%#x renderable_armor=%#x animation=%d direction=%d",
-			target, target.ID(), wireCode, drawable, clientNPC.WeaponEquip, clientNPC.ArmorEquip,
+			target, target.ID(), wireCode, drawable, clientNPC.WeaponEquipMask, clientNPC.ArmorEquipMask,
 			renderableWeapon, renderableArmor, animation, direction)
 	})
 }

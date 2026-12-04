@@ -69,24 +69,24 @@ func ClientEquipNPCNative49A3D0(npc *NPC, weapon bool, appearanceBit uint32, mod
 		return nil
 	}
 	if weapon {
-		for i := range npc.Weapon {
-			if npc.Weapon[i].AppearanceBit != 0 {
+		for i := range npc.WeaponSlots {
+			if npc.WeaponSlots[i].AppearanceBit != 0 {
 				continue
 			}
-			npc.Weapon[i].AppearanceBit = appearanceBit
-			npc.Weapon[i].ModifierEffects = modifierEffects
-			npc.WeaponEquip |= appearanceBit
+			npc.WeaponSlots[i].AppearanceBit = appearanceBit
+			npc.WeaponSlots[i].ModifierEffects = modifierEffects
+			npc.WeaponEquipMask |= appearanceBit
 			return npc
 		}
 		return npc
 	}
-	for i := range npc.Armor {
-		if npc.Armor[i].AppearanceBit != 0 {
+	for i := range npc.ArmorSlots {
+		if npc.ArmorSlots[i].AppearanceBit != 0 {
 			continue
 		}
-		npc.Armor[i].AppearanceBit = appearanceBit
-		npc.Armor[i].ModifierEffects = modifierEffects
-		npc.ArmorEquip |= appearanceBit
+		npc.ArmorSlots[i].AppearanceBit = appearanceBit
+		npc.ArmorSlots[i].ModifierEffects = modifierEffects
+		npc.ArmorEquipMask |= appearanceBit
 		return npc
 	}
 	return npc

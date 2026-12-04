@@ -64,7 +64,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 		}
 		frameCount, duration = noxServer.PlayerAnimFrames(animation)
 		dd := (*client.PlayerDrawData)(noxClient.ClientPlayerUnit().DrawData)
-		if sub_4FA280(f.enemy.UpdateDataMonster().WeaponEquipFlags&0xfffffffc) != animation || frameCount <= 1 || frameCount > 63 || duration < 0 || dd == nil || dd.Anim[animation].Base.Kind != client.AnimSlave || int(dd.Anim[animation].Base.FrameCount) != frameCount || int(dd.Anim[animation].Base.FrameDelay) != duration {
+		if weaponAttackAnimationIndex_4FA280(f.enemy.UpdateDataMonster().WeaponEquipFlags&0xfffffffc) != animation || frameCount <= 1 || frameCount > 63 || duration < 0 || dd == nil || dd.Anim[animation].Base.Kind != client.AnimSlave || int(dd.Anim[animation].Base.FrameCount) != frameCount || int(dd.Anim[animation].Base.FrameDelay) != duration {
 			e2eError(fmt.Errorf("stock NPC animation data mismatch: %s count=%d duration=%d", item, frameCount, duration))
 			return
 		}

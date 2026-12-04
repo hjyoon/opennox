@@ -82,7 +82,7 @@ func dequipClientPlayerItem(opcode byte, playerID int, item uint32) *server.Play
 }
 
 func equipClientNPCItem(opcode byte, npcID int, item uint32, ids *[4]byte) *server.NPC {
-	npc := GetServer().S().NPCs.ByID(npcID)
+	npc := GetServer().S().NPCs.ByNetCode_49A340(npcID)
 	if npc == nil {
 		return nil
 	}

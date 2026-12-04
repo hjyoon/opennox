@@ -93,7 +93,7 @@ func (c *Client) handleEquipmentPacketNative48EA70(op netmsg.Op, data []byte) in
 	return handleEquipmentNative48EA70(op, data, equipmentPacketHooks48EA70{
 		connected:  nox_client_isConnected,
 		playerByID: c.srv.Players.ByID,
-		npcByID:    c.srv.NPCs.ByID,
+		npcByID:    c.srv.NPCs.ByNetCode_49A340,
 		modifierByID: func(id byte) *server.ModifierEff {
 			return c.srv.Modif.ModifierEffectByIndex_413330(int(id))
 		},

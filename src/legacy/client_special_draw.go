@@ -29,11 +29,11 @@ func init() {
 
 func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	if !noxflags.HasGame(noxflags.GameFlag22) {
-		npc := GetServer().S().NPCs.ByID(int(int32(drawable.NetCode32)))
+		npc := GetServer().S().NPCs.ByNetCode_49A340(int(int32(drawable.NetCode32)))
 		if npc == nil {
 			return 1
 		}
-		colors := &npc.Color8
+		colors := &npc.MaterialColors
 		for i := range colors {
 			GetClient().R2().Data().SetMaterial(i+1, noxcolor.RGBA5551(int(int32(colors[i]))))
 		}

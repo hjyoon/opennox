@@ -6,12 +6,15 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const playerWeaponUseFlagsOffset4FA2B0 = uintptr(96)
+const (
+	playerWeaponUseFlagsOffset4FA2B0        = uintptr(96)
+	weaponAttackAnimationTableOffset_5BBB10 = 215824
+)
 
-// PlayerWeaponAnimation returns the attack animation for the equipped weapon.
-func PlayerWeaponAnimation(equip uint32) int32 {
-	return playerWeaponAnimation4FA280(equip, func(bit int) uint32 {
-		return memmap.Uint32(0x587000, uintptr(215824+4*bit))
+// PlayerWeaponAnimation selects a weapon attack animation from GAME.EXE 004FA280.
+func PlayerWeaponAnimation(weaponMask uint32) int32 {
+	return playerWeaponAnimation4FA280(weaponMask, func(weaponBit int) uint32 {
+		return memmap.Uint32(0x587000, weaponAttackAnimationTableOffset_5BBB10+4*uintptr(weaponBit))
 	})
 }
 

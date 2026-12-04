@@ -8,9 +8,9 @@ import "unsafe"
 // by object_npc_layout_32.go and by the legacy C ABI assertions.
 var (
 	_ = [1]struct{}{}[2592-unsafe.Sizeof(NPC{})]
-	_ = [1]struct{}{}[32-unsafe.Offsetof(NPC{}.Weapon)]
-	_ = [1]struct{}{}[1328-unsafe.Offsetof(NPC{}.Armor)]
-	_ = [1]struct{}{}[2576-unsafe.Offsetof(NPC{}.WeaponEquip)]
-	_ = [1]struct{}{}[2580-unsafe.Offsetof(NPC{}.ArmorEquip)]
-	_ = [1]struct{}{}[2584-unsafe.Offsetof(NPC{}.Field1312)]
+	_ = [1]struct{}{}[32-unsafe.Offsetof(NPC{}.WeaponSlots)]
+	_ = [1]struct{}{}[1328-unsafe.Offsetof(NPC{}.ArmorSlots)]
+	_ = [1]struct{}{}[2576-unsafe.Offsetof(NPC{}.WeaponEquipMask)]
+	_ = [1]struct{}{}[2580-unsafe.Offsetof(NPC{}.ArmorEquipMask)]
+	_ = [1]struct{}{}[2584-unsafe.Offsetof(NPC{}.PoisonFlag)]
 )

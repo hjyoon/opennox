@@ -367,11 +367,11 @@ func (f *e2eFumbleFixture) complete() bool {
 			}
 			clientWeapon, clientArmor = player.WeaponEquip, player.ArmorEquip
 		} else {
-			npc := noxClient.Server.NPCs.ByID(noxServer.GetUnitNetCode(f.target))
+			npc := noxClient.Server.NPCs.ByNetCode_49A340(noxServer.GetUnitNetCode(f.target))
 			if npc == nil {
 				return false
 			}
-			clientWeapon, clientArmor = npc.WeaponEquip, npc.ArmorEquip
+			clientWeapon, clientArmor = npc.WeaponEquipMask, npc.ArmorEquipMask
 		}
 		if clientWeapon&^1 != weapon&^1 || clientArmor != armor {
 			return f.waitFor(fmt.Sprintf("target wire=%#x equipment client=%#x/%#x server=%#x/%#x", noxServer.GetUnitNetCode(f.target), clientWeapon, clientArmor, weapon, armor))

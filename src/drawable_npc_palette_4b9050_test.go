@@ -109,7 +109,7 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 	noxClient = c
 	t.Cleanup(func() { noxClient = previousClient })
 	s.NPCs.InitHigh()
-	npc := s.NPCs.New(0x1234)
+	npc := s.NPCs.Allocate_49A300(0x1234)
 	if npc == nil {
 		t.Fatal("native NPC allocation failed")
 	}
@@ -203,9 +203,9 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 			for slot, word := range oracle.Initial {
 				d.SetMaterial(slot, noxcolor.RGBA5551(word))
 			}
-			npc.Color8, npc.Field1312, npc.LiveVal = oracle.Colors, tc.Poison, 1
+			npc.MaterialColors, npc.PoisonFlag, npc.InUse = oracle.Colors, tc.Poison, 1
 			if tc.MissingNPC {
-				npc.LiveVal = 0
+				npc.InUse = 0
 			}
 			s.SetFrame(tc.Frame)
 			dr.Buffs, dr.AnimationDirection = tc.Buffs, tc.Direction

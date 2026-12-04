@@ -92,14 +92,14 @@ func TestMaidenDraw4BBF90MatchesGAMEEXE(t *testing.T) {
 			}
 			srv := new(server.Server)
 			srv.NPCs.InitHigh()
-			npc := srv.NPCs.New(int(int32(tc.ID)))
+			npc := srv.NPCs.Allocate_49A300(int(int32(tc.ID)))
 			if npc == nil {
 				t.Fatal("native NPC allocation failed")
 			}
 			t.Cleanup(func() { alloc.FreePtr(npc.C()) })
-			npc.Color8 = tc.Colors
+			npc.MaterialColors = tc.Colors
 			if !tc.NPCPresent {
-				npc.LiveVal = 0
+				npc.InUse = 0
 			}
 			vp, freeVP := alloc.NewHigh(noxrender.Viewport{})
 			dr, freeDR := alloc.NewHigh(client.Drawable{})
@@ -194,7 +194,7 @@ func TestMaidenDraw4BBF90MatchesGAMEEXE(t *testing.T) {
 						if tc.Preview {
 							ud.Color[setters] = server.Color3{R: byte(setters * 31), G: byte(setters*31 + 79), B: byte(setters*31 + 158)}
 						} else {
-							npc.Color8[setters] = 0xaabb0000 + uint32(setters)*0x101
+							npc.MaterialColors[setters] = 0xaabb0000 + uint32(setters)*0x101
 						}
 					}
 					if tc.Preview {

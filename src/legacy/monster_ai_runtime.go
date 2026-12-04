@@ -279,15 +279,6 @@ func canCollideExcludedTeam54E6F0(first, second *server.Object) bool {
 		(!server.UnitsHaveSameTeam4EC520(first, second) || noxflags.HasGamePlay(1))
 }
 
-func weaponAnimation4FA280(mask uint32) int32 {
-	for bit := uint(2); bit < 27; bit++ {
-		if mask&(1<<bit) != 0 {
-			return int32(memmap.Uint32(0x587000, uintptr(215824+4*bit)))
-		}
-	}
-	return 0
-}
-
 func forgetMonsterTarget(monster, target *server.Object) bool {
 	if monster == nil || target == nil || !monster.Class().Has(object.ClassMonster) {
 		return false

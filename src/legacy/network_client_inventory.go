@@ -130,7 +130,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 		if IsAllyHealthTracked_4951F0(int(code)) {
 			setAllyPoisonFlag_4950F0(code, data[3])
 		}
-		GetServer().S().NPCs.Set328(int(code), int(data[3]))
+		GetServer().S().NPCs.SetPoisonFlag_49A3B0(int(code), int(data[3]))
 	case netmsg.MSG_REPORT_TOTAL_HEALTH:
 		if int(code) == ClientPlayerNetCode() {
 			guiBarStateNative(1, int32(word(3)), int32(word(5)))

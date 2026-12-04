@@ -39,4 +39,6 @@ func nox_xxx_playerCanAttack_4F9C40(unit *C.nox_object_t) C.int {
 }
 
 //export sub_4FA280
-func sub_4FA280(mask C.int) C.int { return C.int(weaponAnimation4FA280(uint32(mask))) }
+func sub_4FA280(weaponMask C.int) C.int {
+	return C.int(server.PlayerWeaponAnimation(uint32(weaponMask)))
+}

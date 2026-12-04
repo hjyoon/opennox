@@ -40,11 +40,11 @@ type objectStatusPacketHooks48EA70 struct {
 }
 
 type npcReportPacketHooks48EA70 struct {
-	connected func() bool
-	byID      func(int) *server.NPC
-	newNPC    func(int) *server.NPC
-	resetNPC  func(*server.NPC, int)
-	color     func(byte, byte, byte) uint32
+	connected       func() bool
+	lookupByNetCode func(int) *server.NPC
+	allocateNPC     func(int) *server.NPC
+	resetNPC        func(*server.NPC, int)
+	packColor       func(byte, byte, byte) uint32
 }
 
 type clientStatusPacketHooks48EA70 struct {
@@ -184,6 +184,7 @@ func handleObjectStatusNative48EA70(op netmsg.Op, data []byte, hooks objectStatu
 	return size
 }
 
+// handleNPCReportNative48EA70 applies MSG_REPORT_NPC at GAME.EXE 004933F4.
 func handleNPCReportNative48EA70(data []byte, hooks npcReportPacketHooks48EA70) int {
 	if len(data) < npcReportPacketSize48EA70 {
 		return -1
@@ -192,30 +193,30 @@ func handleNPCReportNative48EA70(data []byte, hooks npcReportPacketHooks48EA70) 
 		return npcReportPacketSize48EA70
 	}
 	rawCode := binary.LittleEndian.Uint16(data[1:3])
-	id := int(rawCode & 0x7fff)
+	netCode := int(rawCode & 0x7fff)
 	var npc *server.NPC
-	if hooks.byID != nil {
-		npc = hooks.byID(id)
+	if hooks.lookupByNetCode != nil {
+		npc = hooks.lookupByNetCode(netCode)
 	}
 	if npc != nil {
 		if hooks.resetNPC != nil {
-			hooks.resetNPC(npc, id)
+			hooks.resetNPC(npc, netCode)
 		}
-	} else if hooks.newNPC != nil {
-		npc = hooks.newNPC(id)
+	} else if hooks.allocateNPC != nil {
+		npc = hooks.allocateNPC(netCode)
 	}
 	if npc == nil {
 		return npcReportPacketSize48EA70
 	}
-	for i := range npc.Color8 {
-		off := 3 + 3*i
-		if hooks.color != nil {
-			npc.Color8[i] = hooks.color(data[off], data[off+1], data[off+2])
+	for i := range npc.MaterialColors {
+		colorOffset := 3 + 3*i
+		if hooks.packColor != nil {
+			npc.MaterialColors[i] = hooks.packColor(data[colorOffset], data[colorOffset+1], data[colorOffset+2])
 		} else {
-			npc.Color8[i] = 0
+			npc.MaterialColors[i] = 0
 		}
 	}
-	npc.Field1312 = uint32(rawCode >> 15)
+	npc.PoisonFlag = uint32(rawCode >> 15)
 	return npcReportPacketSize48EA70
 }
 
@@ -282,11 +283,11 @@ func (c *Client) handleObjectStatePacketNative48EA70(op netmsg.Op, data []byte) 
 		return handleObjectStatusNative48EA70(op, data, c.objectStatusHooksNative48EA70())
 	case netmsg.MSG_REPORT_NPC:
 		return handleNPCReportNative48EA70(data, npcReportPacketHooks48EA70{
-			connected: nox_client_isConnected,
-			byID:      c.srv.NPCs.ByID,
-			newNPC:    c.srv.NPCs.New,
-			resetNPC:  c.srv.NPCs.Set,
-			color: func(r, g, b byte) uint32 {
+			connected:       nox_client_isConnected,
+			lookupByNetCode: c.srv.NPCs.ByNetCode_49A340,
+			allocateNPC:     c.srv.NPCs.Allocate_49A300,
+			resetNPC:        c.srv.NPCs.ResetRecord_49A380,
+			packColor: func(r, g, b byte) uint32 {
 				return nox_color_rgb_4344A0(int(r), int(g), int(b))
 			},
 		})

@@ -266,7 +266,7 @@ func TestHandleObjectStatusNative48EA70DisconnectedConsumesWithoutMutation(t *te
 	}
 	if got := handleNPCReportNative48EA70(make([]byte, npcReportPacketSize48EA70), npcReportPacketHooks48EA70{
 		connected: func() bool { return false },
-		byID: func(int) *server.NPC {
+		lookupByNetCode: func(int) *server.NPC {
 			t.Fatal("NPC lookup while disconnected")
 			return nil
 		},
@@ -278,7 +278,7 @@ func TestHandleObjectStatusNative48EA70DisconnectedConsumesWithoutMutation(t *te
 func TestHandleNPCReportNative48EA70ResetsAndColorsHighAddressRecord(t *testing.T) {
 	npc := new(server.NPC)
 	requireObjectStatusHighAddress48EA70(t, npc.C())
-	npc.WeaponEquip = 0xffffffff
+	npc.WeaponEquipMask = 0xffffffff
 	packet := objectStatusTestPacket48EA70(netmsg.MSG_REPORT_NPC, npcReportPacketSize48EA70)
 	binary.LittleEndian.PutUint16(packet[1:3], 0x9234)
 	for i := 0; i < 18; i++ {
@@ -288,22 +288,22 @@ func TestHandleNPCReportNative48EA70ResetsAndColorsHighAddressRecord(t *testing.
 	var events []string
 	hooks := npcReportPacketHooks48EA70{
 		connected: func() bool { return true },
-		byID: func(id int) *server.NPC {
+		lookupByNetCode: func(id int) *server.NPC {
 			events = append(events, "lookup")
 			if id != 0x1234 {
 				t.Fatalf("NPC ID = %#x, want 0x1234", id)
 			}
 			return npc
 		},
-		newNPC: func(int) *server.NPC {
+		allocateNPC: func(int) *server.NPC {
 			t.Fatal("allocated an existing NPC")
 			return nil
 		},
 		resetNPC: func(got *server.NPC, id int) {
 			events = append(events, "reset")
-			*got = server.NPC{LiveVal: 1, IDVal: int32(id)}
+			*got = server.NPC{InUse: 1, NetCode: int32(id)}
 		},
-		color: func(r, g, b byte) uint32 {
+		packColor: func(r, g, b byte) uint32 {
 			events = append(events, "color")
 			return uint32(r)<<16 | uint32(g)<<8 | uint32(b)
 		},
@@ -311,10 +311,10 @@ func TestHandleNPCReportNative48EA70ResetsAndColorsHighAddressRecord(t *testing.
 	if got := handleNPCReportNative48EA70(packet, hooks); got != npcReportPacketSize48EA70 {
 		t.Fatalf("consumed bytes = %d", got)
 	}
-	if npc.IDVal != 0x1234 || npc.LiveVal != 1 || npc.Field1312 != 1 || npc.WeaponEquip != 0 {
-		t.Fatalf("NPC identity/state = live %d id %#x high %d weapon %#x", npc.LiveVal, npc.IDVal, npc.Field1312, npc.WeaponEquip)
+	if npc.NetCode != 0x1234 || npc.InUse != 1 || npc.PoisonFlag != 1 || npc.WeaponEquipMask != 0 {
+		t.Fatalf("NPC identity/state = live %d id %#x poison %d weapon %#x", npc.InUse, npc.NetCode, npc.PoisonFlag, npc.WeaponEquipMask)
 	}
-	for i, got := range npc.Color8 {
+	for i, got := range npc.MaterialColors {
 		off := 3 * i
 		want := uint32(packet[3+off])<<16 | uint32(packet[4+off])<<8 | uint32(packet[5+off])
 		if got != want {
@@ -336,18 +336,18 @@ func TestHandleNPCReportNative48EA70AllocatesMissingRecord(t *testing.T) {
 	binary.LittleEndian.PutUint16(packet[1:3], 0x4321)
 	created := 0
 	if got := handleNPCReportNative48EA70(packet, npcReportPacketHooks48EA70{
-		connected: func() bool { return true },
-		byID:      func(int) *server.NPC { return nil },
-		newNPC: func(id int) *server.NPC {
+		connected:       func() bool { return true },
+		lookupByNetCode: func(int) *server.NPC { return nil },
+		allocateNPC: func(id int) *server.NPC {
 			created++
-			*npc = server.NPC{LiveVal: 1, IDVal: int32(id)}
+			*npc = server.NPC{InUse: 1, NetCode: int32(id)}
 			return npc
 		},
 	}); got != npcReportPacketSize48EA70 {
 		t.Fatalf("consumed bytes = %d", got)
 	}
-	if created != 1 || npc.IDVal != 0x4321 || npc.Field1312 != 0 {
-		t.Fatalf("created NPC = calls %d id %#x high %d", created, npc.IDVal, npc.Field1312)
+	if created != 1 || npc.NetCode != 0x4321 || npc.PoisonFlag != 0 {
+		t.Fatalf("created NPC = calls %d id %#x poison %d", created, npc.NetCode, npc.PoisonFlag)
 	}
 }
 

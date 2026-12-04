@@ -71,7 +71,7 @@ func e2eEquipmentColorTarget(mode int) *e2eEquipmentColorSubject {
 		if mode == 0 && dr.DrawFuncPtr == legacy.Get_nox_thing_player_draw() {
 			holder = noxClient.Server.Players.ByID(int(dr.NetCode32))
 		} else if mode == 1 && dr.DrawFuncPtr == legacy.Get_nox_thing_npc_draw() {
-			holder = noxClient.Server.NPCs.ByID(int(dr.NetCode32))
+			holder = noxClient.Server.NPCs.ByNetCode_49A340(int(dr.NetCode32))
 		} else {
 			continue
 		}
@@ -97,7 +97,7 @@ func e2eEquipmentColorTarget(mode int) *e2eEquipmentColorSubject {
 				continue
 			}
 			probe := *dr
-			animation = noxClient.nox_xxx_spriteNPCInfo_49A4B0(&probe, weapon, armor)
+			animation = noxClient.selectNPCAnimation_49A4B0(&probe, weapon, armor)
 		}
 		if animation < 0 || animation >= len(drawData.Anim) {
 			continue

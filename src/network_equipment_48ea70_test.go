@@ -141,7 +141,7 @@ func TestHandleEquipmentNative48EA70RoutesModifiablePlayerWeapon(t *testing.T) {
 func TestHandleEquipmentNative48EA70RoutesMundaneNPCArmor(t *testing.T) {
 	npc := new(server.NPC)
 	requireEquipmentHighAddress48EA70(t, unsafe.Pointer(npc))
-	npc.WeaponEquip = 0x20
+	npc.WeaponEquipMask = 0x20
 	packet := equipmentTestPacket48EA70(netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP, 0x2345, 0x800000)
 	var modifierIDs []byte
 	hooks := equipmentPacketHooks48EA70{
@@ -164,11 +164,11 @@ func TestHandleEquipmentNative48EA70RoutesMundaneNPCArmor(t *testing.T) {
 	if got := handleEquipmentNative48EA70(netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP, packet, hooks); got != 7 {
 		t.Fatalf("consumed bytes = %d, want 7", got)
 	}
-	if npc.ArmorEquip != 0x800000 || npc.Armor[0].AppearanceBit != 0x800000 || npc.Armor[0].ModifierEffects != [4]unsafe.Pointer{} {
-		t.Fatalf("NPC armor state = mask:%#x slot:%#v", npc.ArmorEquip, npc.Armor[0])
+	if npc.ArmorEquipMask != 0x800000 || npc.ArmorSlots[0].AppearanceBit != 0x800000 || npc.ArmorSlots[0].ModifierEffects != [4]unsafe.Pointer{} {
+		t.Fatalf("NPC armor state = mask:%#x slot:%#v", npc.ArmorEquipMask, npc.ArmorSlots[0])
 	}
-	if npc.WeaponEquip != 0x20 {
-		t.Fatalf("adjacent weapon mask = %#x, want 0x20", npc.WeaponEquip)
+	if npc.WeaponEquipMask != 0x20 {
+		t.Fatalf("adjacent weapon mask = %#x, want 0x20", npc.WeaponEquipMask)
 	}
 	if want := []byte{0xff, 0xff, 0xff, 0xff}; !reflect.DeepEqual(modifierIDs, want) {
 		t.Fatalf("mundane modifier IDs = %v, want %v", modifierIDs, want)

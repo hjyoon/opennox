@@ -258,28 +258,23 @@ func nox_xxx_unitIsHostileMimic_4E7F90(obj1, obj2 *nox_object_t) int32 {
 }
 
 //export nox_new_npc
-func nox_new_npc(id_cgo int32) unsafe.Pointer {
-	id := int(id_cgo)
-	return GetServer().S().NPCs.New(id).C()
+func nox_new_npc(netCode int32) unsafe.Pointer {
+	return GetServer().S().NPCs.Allocate_49A300(int(netCode)).C()
 }
 
 //export nox_npc_by_id
-func nox_npc_by_id(id_cgo int32) unsafe.Pointer {
-	id := int(id_cgo)
-	return GetServer().S().NPCs.ByID(id).C()
+func nox_npc_by_id(netCode int32) unsafe.Pointer {
+	return GetServer().S().NPCs.ByNetCode_49A340(int(netCode)).C()
 }
 
 //export nox_init_npc
-func nox_init_npc(npc unsafe.Pointer, id_cgo int32) {
-	id := int(id_cgo)
-	GetServer().S().NPCs.Set((*server.NPC)(npc), id)
+func nox_init_npc(record unsafe.Pointer, netCode int32) {
+	GetServer().S().NPCs.ResetRecord_49A380((*server.NPC)(record), int(netCode))
 }
 
 //export nox_npc_set_328
-func nox_npc_set_328(id_cgo, val_cgo int32) {
-	id := int(id_cgo)
-	val := int(val_cgo)
-	GetServer().S().NPCs.Set328(id, val)
+func nox_npc_set_328(netCode, poisonFlag int32) {
+	GetServer().S().NPCs.SetPoisonFlag_49A3B0(int(netCode), int(poisonFlag))
 }
 
 func AsPoint(p unsafe.Pointer) image.Point {

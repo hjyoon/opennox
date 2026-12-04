@@ -81,7 +81,7 @@ func nsTeamClearRun419570(t *testing.T, tc nsTeamClearCase419570, route string) 
 		t.Fatal(err)
 	}
 	team, second := s.Teams.Create(7), s.Teams.Create(9)
-	team.SetNameAnd68("original team", 0x10203040)
+	team.SetNameAndMode_418800("original team", 0x10203040)
 	team.Lessons = 0x7654321
 	team.ChatSpawnFlag = nil
 	type record struct {
@@ -163,9 +163,9 @@ func nsTeamClearRun419570(t *testing.T, tc nsTeamClearCase419570, route string) 
 	if unit != nil {
 		switch {
 		case tc.Stale:
-			unit.TeamVal = server.ObjectTeam{Field0: 0xabcdef12, ID: 199}
+			unit.TeamVal = server.ObjectTeam{NextMemberPE32: 0xabcdef12, ID: 199}
 		case tc.Unteamed:
-			unit.TeamVal = server.ObjectTeam{Field0: 0xabcdef12}
+			unit.TeamVal = server.ObjectTeam{NextMemberPE32: 0xabcdef12}
 		default:
 			if s.Teams.AttachObject(unit.TeamPtr(), team.ID()) != team {
 				t.Fatal("real team attachment failed")

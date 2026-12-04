@@ -73,7 +73,7 @@ func teamMembershipRunOwnerCase(t *testing.T, c teamMembershipOwnerCase, parentR
 	var nodes [4]*server.ObjectTeam
 	for i := range nodes {
 		nodes[i] = (*server.ObjectTeam)(unsafe.Pointer(&buffer[0x2000+0x100*i]))
-		nodes[i].Field0 = 0
+		nodes[i].NextMemberPE32 = 0
 		nodes[i].ID = 0
 	}
 	team := func(role int) *server.Team {
@@ -108,7 +108,7 @@ func teamMembershipRunOwnerCase(t *testing.T, c teamMembershipOwnerCase, parentR
 		var IDs [4]byte
 		for i, n := range nodes {
 			IDs[i] = byte(n.ID)
-			if n.Field0 != 0 {
+			if n.NextMemberPE32 != 0 {
 				t.Fatal("native pointer entered fixed PE32 slot", c.Input.Name, op, i)
 			}
 		}

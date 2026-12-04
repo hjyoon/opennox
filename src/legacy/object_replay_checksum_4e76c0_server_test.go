@@ -89,7 +89,7 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 	before := ObjectReplayChecksum_4E7700(obj)
 	obj.ObjClass = object.Class(0xffffffff)
 	obj.ObjSubClass = object.SubClass(0xffffffff)
-	obj.TeamVal.Field0 = 0xffffffff
+	obj.TeamVal.NextMemberPE32 = 0xffffffff
 	obj.Material = 0xffff
 	obj.Experience = float32FromBits4E7700(0xffffffff)
 	obj.Worth = 0xffffffff

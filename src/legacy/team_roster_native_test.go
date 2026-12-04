@@ -43,13 +43,13 @@ func TestTeamKeyLookup418AE0ComparesWholeWord(t *testing.T) {
 		if got := cfixture.TeamLookupWord418AE0(tc.word); got != tc.want.C() {
 			t.Errorf("C team lookup %#08x = %p, want %p", tc.word, got, tc.want.C())
 		}
-		if got := world.Teams.ByXxx(int(tc.word)); got != tc.want {
+		if got := world.Teams.ByPrivateTeamID_418AE0(int(tc.word)); got != tc.want {
 			t.Errorf("Go team lookup %#08x = %p, want %p", tc.word, got, tc.want)
 		}
 	}
 	if unsafe.Sizeof(int(0)) == 8 {
 		widerWord := (uint64(1) << 32) | uint64(tests[0].word)
-		if got := world.Teams.ByXxx(int(widerWord)); got != nil {
+		if got := world.Teams.ByPrivateTeamID_418AE0(int(widerWord)); got != nil {
 			t.Errorf("team lookup %#x narrowed to team %p", widerWord, got)
 		}
 	}

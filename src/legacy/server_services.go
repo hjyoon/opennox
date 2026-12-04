@@ -34,8 +34,8 @@ type Server interface {
 	ObjectDeleteLast(obj *server.Object)
 	ObjectsAddPending()
 	FinalizeDeletingObjects()
-	TeamsResetYyy() int
-	TeamsRemoveActive(hooks bool) int
+	ResetTeamScores_417D00() int
+	TeamsRemoveActive(notifyReset bool) int
 	TeamRemove(t *server.Team, netUpd bool)
 	DelayedDelete(obj *server.Object)
 	PublishStagedMapGroups_504720(a1, a2 uint32) int32

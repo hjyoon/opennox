@@ -40,7 +40,7 @@ func TestTeamMembershipNativeLayout(t *testing.T) {
 	var team server.Team
 	var node server.ObjectTeam
 	word := unsafe.Sizeof(uintptr(0))
-	want := [13]uintptr{word, unsafe.Sizeof(team), unsafe.Alignof(team), 44, 4, unsafe.Sizeof(node), unsafe.Alignof(node), unsafe.Offsetof(node.Field0), unsafe.Sizeof(node.Field0), unsafe.Offsetof(node.ID), unsafe.Sizeof(node.ID), word, word}
+	want := [13]uintptr{word, unsafe.Sizeof(team), unsafe.Alignof(team), 44, 4, unsafe.Sizeof(node), unsafe.Alignof(node), unsafe.Offsetof(node.NextMemberPE32), unsafe.Sizeof(node.NextMemberPE32), unsafe.Offsetof(node.ID), unsafe.Sizeof(node.ID), word, word}
 	if got := teamMembershipNativeLayoutC(); got != want || got[5] != 8 || got[9] != 4 {
 		t.Fatal("native public function types and fixed record", got, want)
 	}
@@ -120,7 +120,7 @@ func TestTeamMembershipNativeOriginalQueries(t *testing.T) {
 					teamMembershipNativeSeedC(srv.Teams.Arr[0].C())
 					srv.Teams.ActiveCnt = 2
 					for _, n := range nodes {
-						n.Field0 = 0
+						n.NextMemberPE32 = 0
 						n.ID = 0
 					}
 					for i, list := range c.Input.Lists {

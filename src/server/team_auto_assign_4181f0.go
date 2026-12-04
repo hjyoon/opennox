@@ -123,7 +123,7 @@ func (s *Server) TeamAutoAssign4181F0(resetTeams bool, runtime TeamAutoAssignRun
 		randomInt:            s.Rand.Logic.IntClamp,
 		preferConfiguredTeam: runtime.PreferConfiguredTeam,
 		configuredTeam: func(player *Player) *Team {
-			return s.Teams.ByXxx(int(player.PrivateTeamID))
+			return s.Teams.ByPrivateTeamID_418AE0(int(player.PrivateTeamID))
 		},
 		firstTeam:       s.Teams.First,
 		nextTeam:        s.Teams.Next,

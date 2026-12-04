@@ -107,7 +107,7 @@ func Nox_xxx_netChangeTeamMb_419570(member *server.ObjectTeam, code uint32) {
 	if (sub40A740Native() != 0 || noxflags.HasGame(noxflags.GameFlag16)) && countTeamPlayers418BC0(world, team) == 0 {
 		if noxflags.HasGame(noxflags.GameModeCTF|noxflags.GameModeFlagBall) ||
 			(noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4)) {
-			team.SetInd60(0)
+			team.SetPrivateTeamID(0)
 			team.SetNameUTF16((*uint16)(memmap.PtrOff(0x5D4594, 527664)), 0)
 		} else {
 			GetServer().TeamRemove(team, true)

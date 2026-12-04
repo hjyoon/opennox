@@ -1259,7 +1259,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	}
 
 	if noxflags.HasGamePlay(noxflags.GameplayFlag4) || noxflags.HasGame(noxflags.GameFlag16) {
-		s.Teams.ResetYyy()
+		s.Teams.ResetScores()
 	}
 	s.Map.Debug.Each([]string{"spring", "SentryGlobe"}, func(key, val string) {
 		switch key {

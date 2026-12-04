@@ -29,7 +29,7 @@ func (s *Server) createCoopTeam() {
 	}
 	if t != nil {
 		text := s.Strings().GetStringInFile("COOP", "C:\\NoxPost\\src\\common\\System\\team.c")
-		t.SetNameAnd68(text, 0)
+		t.SetNameAndMode_418800(text, 0)
 	}
 	noxflags.UnsetGamePlay(noxflags.GameplayFlag1)
 }
@@ -58,7 +58,7 @@ func (s *Server) TeamRemove(t *server.Team, netUpd bool) {
 	}
 }
 
-func (s *Server) TeamsRemoveActive(hooks bool) int {
+func (s *Server) TeamsRemoveActive(notifyReset bool) int {
 	noxflags.UnsetGamePlay(noxflags.GameplayFlag4)
 	for i := 1; i < len(s.Teams.Arr); i++ {
 		t := &s.Teams.Arr[i]
@@ -66,7 +66,7 @@ func (s *Server) TeamsRemoveActive(hooks bool) int {
 			s.TeamRemove(t, false)
 		}
 	}
-	if !hooks {
+	if !notifyReset {
 		return 0
 	}
 	legacy.Sub_456FA0() // TODO: GUI callback?

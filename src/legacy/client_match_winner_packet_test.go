@@ -38,7 +38,7 @@ func TestClientScorePacketsMatchWinnerReports(t *testing.T) {
 	*player = server.Player{Active: 1, NetCodeVal: local}
 	player.SetName("전사🚀")
 	team := world.Teams.Create(1)
-	team.SetNameAnd68("청군🚀", 0)
+	team.SetNameAndMode_418800("청군🚀", 0)
 
 	path := filepath.Join(t.TempDir(), "strings.json")
 	const localized = `{"lang":8,"entries":[

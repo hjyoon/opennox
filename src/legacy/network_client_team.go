@@ -35,7 +35,7 @@ func clientTeamCreatePacket(data []byte) {
 		}
 	}
 	team.SetNameUTF16(&name[0], 0)
-	team.SetInd60(binary.LittleEndian.Uint32(data[6:10]))
+	team.SetPrivateTeamID(binary.LittleEndian.Uint32(data[6:10]))
 	setTeamLessons(team, int32(binary.LittleEndian.Uint32(data[10:14])))
 	team.SetDefaultIndex(color)
 	addServerRosterTeam(&name[0])
@@ -137,7 +137,7 @@ func clientTeamPacket(data []byte) int {
 		GetServer().TeamsRemoveActive(false)
 		resetServerRosterTeams()
 	case 9:
-		GetServer().TeamsResetYyy()
+		GetServer().ResetTeamScores_417D00()
 	case 12:
 		code := binary.LittleEndian.Uint16(data[2:4])
 		if player := lookupPlayerByNetCode417040(uint32(code)); player != nil {

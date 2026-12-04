@@ -54,7 +54,7 @@ func disconnectPlayer4DE7C0(index int32) {
 	} else {
 		setMatchTimerStateNative_40A1F0(0)
 		resetPlayerScoresNative416E50(1)
-		world.TeamsResetYyy()
+		world.ResetTeamScores_417D00()
 		resetSuddenDeathNative40A970()
 	}
 	cleanupImportantPlayerPackets(uint8(index))

@@ -32,15 +32,13 @@ func asTeamP(p unsafe.Pointer) *server.Team {
 }
 
 //export nox_server_teamByXxx_418AE0
-func nox_server_teamByXxx_418AE0(a1_cgo int32) *nox_team_t {
-	a1 := int(a1_cgo)
-	return (*nox_team_t)(GetServer().S().Teams.ByXxx(a1).C())
+func nox_server_teamByXxx_418AE0(privateTeamID int32) *nox_team_t {
+	return (*nox_team_t)(GetServer().S().Teams.ByPrivateTeamID_418AE0(int(privateTeamID)).C())
 }
 
 //export nox_xxx_getTeamByID_418AB0
-func nox_xxx_getTeamByID_418AB0(a1_cgo int32) *nox_team_t {
-	a1 := int(a1_cgo)
-	return (*nox_team_t)(GetServer().S().Teams.ByID(server.TeamID(a1)).C())
+func nox_xxx_getTeamByID_418AB0(teamID int32) *nox_team_t {
+	return (*nox_team_t)(GetServer().S().Teams.ByID(server.TeamID(teamID)).C())
 }
 
 //export nox_server_teamSetFlagObject_4180D0
@@ -64,14 +62,13 @@ func nox_server_teamNext_418B60(t *nox_team_t) *nox_team_t {
 }
 
 //export nox_server_teamTitle_418C20
-func nox_server_teamTitle_418C20(a1_cgo int32) *wchar2_t {
-	a1 := int(a1_cgo)
-	return internWStr(GetServer().S().Teams.TeamTitle(server.TeamColor(a1)))
+func nox_server_teamTitle_418C20(colorIndex int32) *wchar2_t {
+	return internWStr(GetServer().S().Teams.TeamTitle(server.TeamColor(colorIndex)))
 }
 
 //export nox_xxx_teamCreate_4186D0
-func nox_xxx_teamCreate_4186D0(a1 C.char) *nox_team_t {
-	return (*nox_team_t)(GetServer().S().Teams.Create(server.TeamID(a1)).C())
+func nox_xxx_teamCreate_4186D0(teamID C.char) *nox_team_t {
+	return (*nox_team_t)(GetServer().S().Teams.Create(server.TeamID(teamID)).C())
 }
 
 //export nox_xxx_materialGetTeamColor_418D50
@@ -90,7 +87,7 @@ func nox_server_team_attach_object_native(value *C.nox_object_team_t, id C.uchar
 	if value == nil {
 		return 0
 	}
-	// The PE32 caller publishes Team.field_48 later in 004191D0. Keep this
+	// The PE32 caller publishes the team member count later in 004191D0. Keep this
 	// export as the link-only half so the 32-bit path retains that ordering.
 	tm := GetServer().S().Teams.LinkObject((*server.ObjectTeam)(unsafe.Pointer(value)), server.TeamID(id))
 	if tm == nil {
@@ -118,17 +115,15 @@ func nox_server_team_detach_object_native(value *C.nox_object_team_t) *nox_team_
 
 //export nox_server_teamsResetYyy_417D00
 func nox_server_teamsResetYyy_417D00() int32 {
-	return int32(GetServer().TeamsResetYyy())
+	return int32(GetServer().ResetTeamScores_417D00())
 }
 
 //export nox_server_teamsZzz_419030
-func nox_server_teamsZzz_419030(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	return int32(GetServer().TeamsRemoveActive(a1 != 0))
+func nox_server_teamsZzz_419030(notifyReset int32) int32 {
+	return int32(GetServer().TeamsRemoveActive(notifyReset != 0))
 }
 
 //export sub_418F20
-func sub_418F20(t *nox_team_t, a2_cgo int32) {
-	a2 := int(a2_cgo)
-	GetServer().TeamRemove(asTeam(t), a2 != 0)
+func sub_418F20(team *nox_team_t, notifyClients int32) {
+	GetServer().TeamRemove(asTeam(team), notifyClients != 0)
 }

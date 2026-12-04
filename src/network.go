@@ -285,7 +285,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 			if byte(observerCount) >= settings.PrivateObserverLimit {
 				return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 			}
-		} else if s.Teams.ByXxx(int(privateTeamID)) != nil {
+		} else if s.Teams.ByPrivateTeamID_418AE0(int(privateTeamID)) != nil {
 			if observerCount > 0 {
 				canReplaceObserver = true
 			}

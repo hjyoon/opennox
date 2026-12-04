@@ -30,7 +30,7 @@ type teamPredicateNativeCase struct {
 func TestTeamPredicateNativeLayout(t *testing.T) {
 	var value server.ObjectTeam
 	word := unsafe.Sizeof(uintptr(0))
-	want := [11]uintptr{word, unsafe.Sizeof(value), unsafe.Alignof(value), unsafe.Offsetof(value.Field0), unsafe.Offsetof(value.ID), unsafe.Offsetof(value.ID) + 1, unsafe.Sizeof(value.Field0), unsafe.Sizeof(value.ID), 3, word, word}
+	want := [11]uintptr{word, unsafe.Sizeof(value), unsafe.Alignof(value), unsafe.Offsetof(value.NextMemberPE32), unsafe.Offsetof(value.ID), unsafe.Offsetof(value.ID) + 1, unsafe.Sizeof(value.NextMemberPE32), unsafe.Sizeof(value.ID), 3, word, word}
 	got := teamPredicateNativeLayoutC()
 	if got != want || got[1] != 8 || got[4] != 4 {
 		t.Fatal("native C/Go record and both public function types", got, want)

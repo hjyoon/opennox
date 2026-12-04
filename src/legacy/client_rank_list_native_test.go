@@ -59,8 +59,8 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 	}
 	alpha, beta := world.Teams.Create(5), world.Teams.Create(7)
 	alpha.Lessons, beta.Lessons = 10, -2
-	alpha.SetNameAnd68("Alpha", 0)
-	beta.SetNameAnd68("Beta", 0)
+	alpha.SetNameAndMode_418800("Alpha", 0)
+	beta.SetNameAndMode_418800("Beta", 0)
 
 	cases := []struct {
 		name    string

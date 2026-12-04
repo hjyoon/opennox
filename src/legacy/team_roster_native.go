@@ -22,9 +22,9 @@ func sub_418800(name, source *C.wchar2_t, mode C.int) {
 }
 
 //export sub_418830
-func sub_418830(team *nox_team_t, id C.int) {
+func sub_418830(team *nox_team_t, privateTeamID C.int) {
 	if team != nil {
-		asTeam(team).SetInd60(uint32(id))
+		asTeam(team).SetPrivateTeamID(uint32(privateTeamID))
 	}
 }
 
@@ -35,7 +35,7 @@ func sub_4189D0() *nox_team_t {
 
 //export sub_418A10
 func sub_418A10() *nox_team_t {
-	return (*nox_team_t)(teamWithoutInd60418A10().C())
+	return (*nox_team_t)(teamWithoutPrivateID_418A10().C())
 }
 
 //export sub_418A40

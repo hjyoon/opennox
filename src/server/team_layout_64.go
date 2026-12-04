@@ -12,5 +12,5 @@ var (
 	_ = [1]struct{}{}[52-unsafe.Offsetof(Team{}.Lessons)]
 	_ = [1]struct{}{}[57-unsafe.Offsetof(Team{}.IDVal)]
 	_ = [1]struct{}{}[72-unsafe.Offsetof(Team{}.ChatSpawnFlag)]
-	_ = [1]struct{}{}[80-unsafe.Offsetof(Team{}.field_76)]
+	_ = [1]struct{}{}[80-unsafe.Offsetof(Team{}.kotrFlagPE32)]
 )

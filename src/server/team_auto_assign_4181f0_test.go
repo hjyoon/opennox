@@ -173,7 +173,7 @@ func TestTeamAutoAssign4181F0ResetsTeamsBeforeFilteringPlayers(t *testing.T) {
 }
 
 func TestServerTeamsMemberCountPrefersNativeSidecar(t *testing.T) {
-	team := &Team{field_48: 9}
+	team := &Team{memberCount: 9}
 	teams := &serverTeams{}
 	if got := teams.MemberCount(team); got != 9 {
 		t.Fatalf("legacy member count = %d, want 9", got)

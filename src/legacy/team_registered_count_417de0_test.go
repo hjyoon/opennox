@@ -96,9 +96,9 @@ func TestRegisteredTeamCount417DE0CGoUsesNativeServerTeams(t *testing.T) {
 				} else if mode == 3 {
 					value = 0xffffffff
 				}
-				// Fixed scalar ABI input at byte60, also read through Team.Ind60.
+				// Fixed scalar ABI input at byte60, also read through Team.PrivateTeamID.
 				*(*uint32)(unsafe.Add(teams[i].C(), 60)) = value
-				if teams[i].Ind60() != 0 {
+				if teams[i].PrivateTeamID() != 0 {
 					want++
 				}
 			}

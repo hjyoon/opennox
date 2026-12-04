@@ -12,7 +12,7 @@ import (
 
 func teamDescriptorHeader(team *server.Team, coopTeam func() bool) (header [18]byte, size int) {
 	// GAME.EXE reads these fields before checking the mode and scanning the name.
-	binary.LittleEndian.PutUint32(header[6:10], uint32(team.Ind60()))
+	binary.LittleEndian.PutUint32(header[6:10], uint32(team.PrivateTeamID()))
 	binary.LittleEndian.PutUint32(header[2:6], uint32(team.ID()))
 	header[0] = byte(netmsg.MSG_TEAM_MSG)
 	binary.LittleEndian.PutUint32(header[10:14], uint32(team.Lessons))

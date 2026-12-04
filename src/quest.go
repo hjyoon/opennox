@@ -285,7 +285,7 @@ func (s *Server) setupQuestGame() {
 	t := s.Teams.Create(0)
 	t.ColorInd = server.TeamOrange
 	if title := s.Teams.TeamTitle(server.TeamOrange); title != "" {
-		t.SetNameAnd68(title, 1)
+		t.SetNameAndMode_418800(title, 1)
 	}
 	legacy.SendTeamDescriptor_4184D0(t.C())
 	for _, u := range s.Players.ListUnits() {

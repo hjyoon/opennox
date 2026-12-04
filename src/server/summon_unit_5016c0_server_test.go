@@ -83,7 +83,7 @@ func TestSummonUnitNative5016C0PreservesCachedUpdatesAndReloadsPlayer(t *testing
 	replacementOwnerUpdate := &PlayerUpdateData{Player: &Player{PlayerInd: 0x77}}
 	owner := &Object{
 		ObjClass:   object.ClassPlayer,
-		TeamVal:    ObjectTeam{Field0: 0x12345678, ID: 0x7e},
+		TeamVal:    ObjectTeam{NextMemberPE32: 0x12345678, ID: 0x7e},
 		UpdateData: unsafe.Pointer(ownerUpdate),
 	}
 

@@ -69,10 +69,10 @@ func teamWithFewestPlayers4189D0() *server.Team {
 	return selected
 }
 
-func teamWithoutInd60418A10() *server.Team {
+func teamWithoutPrivateID_418A10() *server.Team {
 	world := GetServer().S()
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		if team.Ind60() == 0 {
+		if team.PrivateTeamID() == 0 {
 			return team
 		}
 	}
@@ -98,7 +98,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 		return
 	}
 
-	team := world.Teams.ByXxx(int(int32(player.PrivateTeamID)))
+	team := world.Teams.ByPrivateTeamID_418AE0(int(int32(player.PrivateTeamID)))
 	if team == nil {
 		maximum := *(*byte)(unsafe.Add(settings, 52))
 		objective := noxflags.GameModeCTF | noxflags.GameModeFlagBall
@@ -110,12 +110,12 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 			noxflags.HasGame(objective) && int32(sub417DE0Native()) >= mapFlagObjectCount_417DC0() {
 			return
 		}
-		record := teamWithoutInd60418A10()
+		record := teamWithoutPrivateID_418A10()
 		if record == nil {
 			return
 		}
 		record.SetNameUTF16(&player.PrivateTeamName[0], 0)
-		record.SetInd60(uint32(player.PrivateTeamID))
+		record.SetPrivateTeamID(uint32(player.PrivateTeamID))
 		team = record
 		sendTeamDescriptor_4184D0(team)
 	}

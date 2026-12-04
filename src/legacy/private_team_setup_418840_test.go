@@ -154,7 +154,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 				copy(want[:], names[index])
 				want[21] = 0xc120
 				raw := unsafe.Slice((*uint16)(team.C()), len(want))
-				if record.team != team.C() || uint32(team.Ind60()) != uint32(record.id) || !slices.Equal(raw, want[:]) {
+				if record.team != team.C() || uint32(team.PrivateTeamID()) != uint32(record.id) || !slices.Equal(raw, want[:]) {
 					t.Errorf("descriptor team %d has wrong record, ID or UTF-16 units", team.ID())
 				}
 				events = append(events, fmt.Sprintf("descriptor:%d", team.ID()))

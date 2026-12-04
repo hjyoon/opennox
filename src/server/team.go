@@ -28,10 +28,8 @@ type serverTeams struct {
 	ActiveCnt     int
 	teamFlags     map[*Team]*Object
 
-	// GAME.EXE linked ObjectTeam records through two PE32 uint32 fields:
-	// Team.field_44 was the head and ObjectTeam.Field0 was next. Keep those
-	// ABI fields intact for map/save compatibility and retain native pointers
-	// here instead.
+	// Native membership links correspond to GAME.EXE's two PE32 pointer words
+	// at Team +0x2C and ObjectTeam +0x00.
 	members     map[*Team]map[*ObjectTeam]struct{}
 	membership  map[*ObjectTeam]*Team
 	memberHeads map[*Team]*ObjectTeam
@@ -147,14 +145,14 @@ func (s *serverTeams) Teams() []*Team {
 	return out
 }
 
-func (s *serverTeams) ByXxx(key int) *Team { // nox_server_teamByXxx_418AE0
+func (s *serverTeams) ByPrivateTeamID_418AE0(privateTeamID int) *Team {
 	// The C entry supplies an int32, while Go callers also pass uint32 keys.
-	word := uint32(key)
-	if key != int(int32(word)) && key != int(word) {
+	word := uint32(privateTeamID)
+	if privateTeamID != int(int32(word)) && privateTeamID != int(word) {
 		return nil
 	}
 	for it := s.First(); it != nil; it = s.Next(it) {
-		if it.field_60 == word {
+		if it.privateTeamID == word {
 			return it
 		}
 	}
@@ -184,8 +182,8 @@ func (s *serverTeams) Reset() {
 		t := &s.Arr[i]
 		t.IDVal = 0
 		t.ChatSpawnFlag = nil
-		t.field_76 = 0
-		t.field_60 = 0
+		t.kotrFlagPE32 = 0
+		t.privateTeamID = 0
 	}
 	s.teamsReloadTitles()
 }
@@ -241,7 +239,7 @@ func (s *serverTeams) unlinkObjectTeam(team *Team, value *ObjectTeam) {
 }
 
 // LinkObject records native team membership without placing a native pointer
-// in ObjectTeam.Field0. It intentionally leaves the public member count
+// in ObjectTeam.NextMemberPE32. It intentionally leaves the public member count
 // untouched: GAME.EXE 004191D0 publishes that count only after its team/UI
 // notifications. Call CommitObjectAttach after those notifications.
 func (s *serverTeams) LinkObject(value *ObjectTeam, id TeamID) *Team {
@@ -255,7 +253,7 @@ func (s *serverTeams) LinkObject(value *ObjectTeam, id TeamID) *Team {
 	s.ensureMembership()
 	if old := s.membership[value]; old != nil {
 		if old == tm {
-			value.Field0 = 0
+			value.NextMemberPE32 = 0
 			value.ID = tm.ID()
 			return tm
 		}
@@ -275,9 +273,9 @@ func (s *serverTeams) LinkObject(value *ObjectTeam, id TeamID) *Team {
 		s.memberPrev[head] = value
 	}
 	s.memberHeads[tm] = value
-	value.Field0 = 0
+	value.NextMemberPE32 = 0
 	value.ID = tm.ID()
-	tm.field_44 = 0
+	tm.memberHeadPE32 = 0
 	return tm
 }
 
@@ -288,8 +286,8 @@ func (s *serverTeams) CommitObjectAttach(tm *Team) {
 		return
 	}
 	s.ensureMembership()
-	tm.field_44 = 0
-	tm.field_48 = uint32(len(s.members[tm]))
+	tm.memberHeadPE32 = 0
+	tm.memberCount = uint32(len(s.members[tm]))
 }
 
 // AttachObject is the immediate form used outside the restored 004191D0
@@ -326,16 +324,16 @@ func (s *serverTeams) DetachObject(value *ObjectTeam) *Team {
 			if len(set) == 0 {
 				delete(s.members, tm)
 			}
-			tm.field_48 = uint32(len(set))
-		} else if tm.field_48 != 0 {
+			tm.memberCount = uint32(len(set))
+		} else if tm.memberCount != 0 {
 			// Compatibility for an object linked by the original loader before
 			// native sidecar registration.
-			tm.field_48--
+			tm.memberCount--
 		}
-		tm.field_44 = 0
+		tm.memberHeadPE32 = 0
 	}
 	delete(s.membership, value)
-	value.Field0 = 0
+	value.NextMemberPE32 = 0
 	value.ID = 0
 	return tm
 }
@@ -349,13 +347,13 @@ func (s *serverTeams) DetachAllObjects(tm *Team) {
 		delete(s.membership, value)
 		delete(s.memberNext, value)
 		delete(s.memberPrev, value)
-		value.Field0 = 0
+		value.NextMemberPE32 = 0
 		value.ID = 0
 	}
 	delete(s.members, tm)
 	delete(s.memberHeads, tm)
-	tm.field_44 = 0
-	tm.field_48 = 0
+	tm.memberHeadPE32 = 0
+	tm.memberCount = 0
 }
 
 func (s *serverTeams) GetTeamColor(t *Team) color.Color {
@@ -388,7 +386,7 @@ func (s *serverTeams) MemberCount(t *Team) int {
 	if members := s.members[t]; members != nil {
 		return len(members)
 	}
-	return int(t.field_48)
+	return int(t.memberCount)
 }
 
 func (s *serverTeams) Max() int {
@@ -429,10 +427,10 @@ func (s *serverTeams) create(id TeamID) *Team {
 	t.ColorInd = TeamColor(ind)
 	t.ind = byte(ind)
 	t.active = 1
-	t.field_44 = 0
-	t.field_48 = 0
-	t.field_60 = 0
-	t.field_68 = 0
+	t.memberHeadPE32 = 0
+	t.memberCount = 0
+	t.privateTeamID = 0
+	t.nameMode = 0
 	if id == 0 {
 		id = s.getFreeID()
 	}
@@ -487,7 +485,8 @@ func (s *serverTeams) Create(id TeamID) *Team {
 	return t
 }
 
-func (s *serverTeams) ResetYyy() {
+// ResetScores clears team scores in slot order starting at index 1, as at 00417D06.
+func (s *serverTeams) ResetScores() {
 	for i := 1; i < len(s.Arr); i++ {
 		t := &s.Arr[i]
 		t.Lessons = 0
@@ -512,8 +511,8 @@ func (s *Server) TeamChangeLessons(tm *Team, val int) { // nox_xxx_netChangeTeam
 	s.NetTeamChangeLessons(tm, val)
 }
 
-func (s *Server) TeamsResetYyy() int {
-	s.Teams.ResetYyy()
+func (s *Server) ResetTeamScores_417D00() int {
+	s.Teams.ResetScores()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		return 0
 	}
@@ -521,13 +520,14 @@ func (s *Server) TeamsResetYyy() int {
 }
 
 type ObjectTeam struct {
-	Field0 uint32
-	ID     TeamID
-	_      [3]byte
+	NextMemberPE32 uint32 // PE32 +0x00. Original next-member pointer written at 00419247.
+	ID             TeamID
+	_              [3]byte
 }
 
 var (
 	_ = [1]struct{}{}[8-unsafe.Sizeof(ObjectTeam{})]
+	_ = [1]struct{}{}[0-unsafe.Offsetof(ObjectTeam{}.NextMemberPE32)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(ObjectTeam{}.ID)]
 )
 
@@ -554,30 +554,37 @@ type TeamID byte
 type TeamColor byte
 
 type Team struct {
-	name          [22]uint16 // 0, 0
-	field_44      uint32     // 11, 44
-	field_48      uint32     // 12, 48
-	Lessons       int32      // 13, 52
-	ColorInd      TeamColor  // 14, 56
-	IDVal         TeamID     // 14, 57 TODO: team def code?
-	ind           byte       // 14, 58
-	_             byte       // 14, 59
-	field_60      uint32     // 15, 60 TODO: id? net code?
-	active        uint32     // 16, 64
-	field_68      uint32     // 17, 68
-	ChatSpawnFlag *Object    // Map flag used for manual team spawns in Chat.
-	field_76      uint32     // 19, 76
+	name           [22]uint16 // PE32 +0x00. UTF-16 name and the reserved word at +0x2A.
+	memberHeadPE32 uint32     // PE32 +0x2C. Original member-list head written at 00419249.
+	memberCount    uint32     // PE32 +0x30. Published member count for team selection.
+	Lessons        int32      // PE32 +0x34. Team score.
+	ColorInd       TeamColor  // PE32 +0x38. Team color definition.
+	IDVal          TeamID     // PE32 +0x39. The team ID used by object membership.
+	ind            byte       // PE32 +0x3A. Team array index used by 00418B60.
+	_              byte       // PE32 +0x3B. Alignment before privateTeamID.
+	privateTeamID  uint32     // PE32 +0x3C. Private roster ID set at 0041883C.
+	active         uint32     // PE32 +0x40. Active-team gate read by 00418B10.
+	nameMode       uint32     // PE32 +0x44. Name mode stored at 00418823.
+	ChatSpawnFlag  *Object    // PE32 +0x48. Map flag for manual team spawns in Chat.
+	kotrFlagPE32   uint32     // PE32 +0x4C. Original KotR flag pointer. Go stores the pointer in serverTeams.teamFlags.
 }
+
+var (
+	_ = [1]struct{}{}[44-unsafe.Offsetof(Team{}.memberHeadPE32)]
+	_ = [1]struct{}{}[48-unsafe.Offsetof(Team{}.memberCount)]
+	_ = [1]struct{}{}[60-unsafe.Offsetof(Team{}.privateTeamID)]
+	_ = [1]struct{}{}[68-unsafe.Offsetof(Team{}.nameMode)]
+)
 
 func (t *Team) Reset() {
 	t.name[0] = 0
-	t.field_44 = 0
-	t.field_48 = 0
+	t.memberHeadPE32 = 0
+	t.memberCount = 0
 	t.active = 0
-	t.field_60 = 0
-	t.field_68 = 0
+	t.privateTeamID = 0
+	t.nameMode = 0
 	t.ChatSpawnFlag = nil
-	t.field_76 = 0
+	t.kotrFlagPE32 = 0
 	t.IDVal = 0
 }
 
@@ -609,15 +616,15 @@ func (t *Team) SetNameUTF16(source *uint16, mode uint32) {
 		t.name[i] = unit
 	}
 	clear(t.name[i:21])
-	t.field_68 = mode
+	t.nameMode = mode
 }
 
 // NameMode returns the original mode word stored alongside the team name.
 func (t *Team) NameMode() uint32 {
-	return t.field_68
+	return t.nameMode
 }
 
-func (t *Team) SetNameMode(mode uint32) { t.field_68 = mode }
+func (t *Team) SetNameMode(mode uint32) { t.nameMode = mode }
 
 func (t *Team) ID() TeamID {
 	return t.IDVal
@@ -631,21 +638,21 @@ func (t *Team) Ind() int {
 	return int(t.ind)
 }
 
-func (t *Team) Ind60() int {
+func (t *Team) PrivateTeamID() int {
 	if t == nil {
 		return 0
 	}
-	return int(t.field_60)
+	return int(t.privateTeamID)
 }
 
-func (t *Team) SetInd60(value uint32) {
-	t.field_60 = value
+func (t *Team) SetPrivateTeamID(value uint32) {
+	t.privateTeamID = value
 }
 
 // DecrementMemberCount updates the published word before the membership unlink.
 func (t *Team) DecrementMemberCount() {
-	if t.field_48 != 0 {
-		t.field_48--
+	if t.memberCount != 0 {
+		t.memberCount--
 	}
 }
 
@@ -656,18 +663,18 @@ func (t *Team) Active() bool {
 	return t.active != 0
 }
 
-func (t *Team) SetNameAnd68(name string, a3 int) { // sub_418800
+func (t *Team) SetNameAndMode_418800(name string, mode int) {
 	alloc.StrCopy16(t.name[:20], name)
 	t.name[20] = 0
-	t.field_68 = uint32(a3)
+	t.nameMode = uint32(mode)
 }
 
 type debugTeamInfo struct {
-	Ind   int       `json:"ind"`
-	Color TeamColor `json:"color"`
-	ID    TeamID    `json:"id"`
-	Ind60 int       `json:"ind_60"`
-	Name  string    `json:"name"`
+	Ind           int       `json:"ind"`
+	Color         TeamColor `json:"color"`
+	ID            TeamID    `json:"id"`
+	PrivateTeamID int       `json:"ind_60"`
+	Name          string    `json:"name"`
 }
 
 func (t *Team) dump() *debugTeamInfo {
@@ -675,11 +682,11 @@ func (t *Team) dump() *debugTeamInfo {
 		return nil
 	}
 	return &debugTeamInfo{
-		Ind:   t.Ind(),
-		Color: t.ColorInd,
-		ID:    t.ID(),
-		Ind60: t.Ind60(),
-		Name:  t.Name(),
+		Ind:           t.Ind(),
+		Color:         t.ColorInd,
+		ID:            t.ID(),
+		PrivateTeamID: t.PrivateTeamID(),
+		Name:          t.Name(),
 	}
 }
 

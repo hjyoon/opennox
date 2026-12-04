@@ -64,7 +64,7 @@ func sub417DE0Native() byte {
 	rt := teamEntriesCurrent417CF0()
 	var count byte
 	for team := rt.FirstTeam(); team != nil; team = rt.NextTeam(team) {
-		if team.Ind60() != 0 {
+		if team.PrivateTeamID() != 0 {
 			count++ // original char result wraps at eight bits.
 		}
 	}

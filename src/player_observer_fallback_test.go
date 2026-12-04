@@ -83,7 +83,7 @@ func TestPlayerObserverFallback4E6150StartsAfterCameraPlayer(t *testing.T) {
 	good := &server.Object{ObjClass: object.ClassPlayer, NetCode: 3}
 	pl := &server.Player{CameraFollowObj: camera}
 	players := map[uint32]*server.Player{
-		2: {Field3680: 1},
+		2: {StatusFlags: 1},
 		3: {},
 	}
 	next := map[*server.Object]*server.Object{camera: dead, dead: observing, observing: good}

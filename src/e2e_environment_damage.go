@@ -256,7 +256,7 @@ func (f *e2eEnvironmentFixture) logContactGeometry() {
 	e2eLog.Printf("ENVIRONMENT GEOMETRY: kind=%s target=%s elapsed=%d position=%v next=%v previous=%v bounds=%v flags=%x HP=%d source=%p type=%d hit-frame=%d", f.kind, f.victim, noxServer.Frame()-f.start, u.PosVec, u.NewPos, u.PrevPos, u.CollideP1, uint32(u.Flags()), u.HealthData.Cur, u.Obj130, u.Field131, u.Frame134)
 	if f.victim == "player" {
 		ud := u.UpdateDataPlayer()
-		e2eLog.Printf("ENVIRONMENT PLAYER GEOMETRY: marker=%x/%x carry=%x state=%d flags3680=%x equipment=%x/%x buffs=%x", ud.Field76, ud.Field75, ud.Field21, ud.State, ud.Player.Field3680, ud.Player.WeaponEquip, ud.Player.ArmorEquip, u.Buffs)
+		e2eLog.Printf("ENVIRONMENT PLAYER GEOMETRY: marker=%x/%x carry=%x state=%d flags3680=%x equipment=%x/%x buffs=%x", ud.Field76, ud.Field75, ud.Field21, ud.State, ud.Player.StatusFlags, ud.Player.WeaponEquip, ud.Player.ArmorEquip, u.Buffs)
 	}
 	if f.hazard != nil {
 		h := f.hazard

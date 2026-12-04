@@ -118,11 +118,11 @@ func checkTradeCancelNative(t *testing.T, route int, row tradeCancelCacheCase, h
 	session := world.NewTradeSessionNative50E870()
 	defer world.ReleaseTradeSessionNative510000(session)
 	session.Active, session.FirstTrader, session.ShopMode = 1, first, row.Input.Shop
-	first.UpdateDataPlayer().Trade70 = session
+	first.UpdateDataPlayer().TradeSession = session
 	second, _ := game4ConsumerPlayer(t, 179)
 	if row.Observed.Child == "p2p" {
 		session.SecondTrader = second
-		second.UpdateDataPlayer().Trade70 = session
+		second.UpdateDataPlayer().TradeSession = session
 	} else {
 		session.SecondTrader = game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster})
 	}
@@ -140,7 +140,7 @@ func checkTradeCancelNative(t *testing.T, route int, row tradeCancelCacheCase, h
 		want = [][2]byte{{0xc9, 0x01}, {0xc9, 0x01}}
 	}
 	if host.cancelled != session || !reflect.DeepEqual(host.packets, want) || world.IsTradeSessionNative(session) ||
-		first.UpdateDataPlayer().Trade70 != nil || second.UpdateDataPlayer().Trade70 != nil {
+		first.UpdateDataPlayer().TradeSession != nil || second.UpdateDataPlayer().TradeSession != nil {
 		t.Fatalf("cancellation callback or released session state differs: packets %v, want %v", host.packets, want)
 	}
 }

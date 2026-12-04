@@ -182,7 +182,7 @@ func TestImportantResendMatchesGAMEEXEContract(t *testing.T) {
 			{name: "present-host-active-is-blocked", player: &server.Player{}, host: true, wantEvents: "[lookup host]"},
 			{name: "missing-player-processes", wantEvents: "[lookup send:aa]"},
 			{name: "non-host-processes", player: &server.Player{}, wantEvents: "[lookup host send:aa]"},
-			{name: "status-bit-processes", player: &server.Player{Field3680: 0x10}, host: true, wantEvents: "[lookup host send:aa]"},
+			{name: "status-bit-processes", player: &server.Player{StatusFlags: 0x10}, host: true, wantEvents: "[lookup host send:aa]"},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				_, packets, _ := setupImportantResendContract(t, 7, []importantResendPacketSpec{{recipient: 7, payload: []byte{0x40}}})

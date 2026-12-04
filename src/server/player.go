@@ -282,7 +282,7 @@ func (s *serverPlayers) EachReplaceable(fnc func(it *Player) bool) {
 
 func (s *serverPlayers) firstReplaceablePlayer() *Player {
 	for it := s.First(); it != nil; it = s.Next(it) {
-		if it.Field3680&1 != 0 && it.Index() != -1 {
+		if it.StatusFlags&1 != 0 && it.Index() != -1 {
 			return it
 		}
 	}
@@ -291,7 +291,7 @@ func (s *serverPlayers) firstReplaceablePlayer() *Player {
 
 func (s *serverPlayers) nextReplaceablePlayer(it *Player) *Player {
 	for ; it != nil; it = s.Next(it) {
-		if it.Field3680&1 != 0 && it.Index() != -1 {
+		if it.StatusFlags&1 != 0 && it.Index() != -1 {
 			return it
 		}
 	}
@@ -720,7 +720,7 @@ type Player struct {
 	Field3672           uint32 // 3672
 	Field3676           byte   // 3676, TODO: status?
 	_                   [3]byte
-	Field3680           uint32 // 920, 3680, TODO: some flags?
+	StatusFlags         uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
 	Level               uint8  // 921, 3684
 	_                   [3]byte
 	Field3688           uint32
@@ -1039,7 +1039,7 @@ func (p *Player) ObserveTarget() *Object { // nox_xxx_playerGetPossess_4DDF30
 	if p == nil {
 		return nil
 	}
-	if p.Field3680&2 == 0 {
+	if p.StatusFlags&2 == 0 {
 		return nil
 	}
 	return p.CameraFollowObj

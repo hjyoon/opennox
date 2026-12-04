@@ -714,7 +714,7 @@ func (f *e2eSpellUnitMatrixFixture) beginCast() {
 		if f.caster == f.host {
 			// Normal player cursor/aim, not a manufactured missile target.
 			ud := f.host.UpdateDataPlayer()
-			ud.CursorObj, ud.Player.SpellTarget = f.target, f.target
+			ud.CursorTarget, ud.Player.SpellTarget = f.target, f.target
 			ud.SpellTargetX, ud.SpellTargetY = int(f.target.PosVec.X), int(f.target.PosVec.Y)
 			ud.Player.CursorVec = image.Pt(int(f.target.PosVec.X), int(f.target.PosVec.Y))
 			mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)
@@ -817,7 +817,7 @@ func (f *e2eSpellUnitMatrixFixture) completePoison() bool {
 	}
 	if f.target == f.host {
 		meter, ready := e2eClientHUDMeter(0)
-		if !ready || !meter.Poisoned || !meter.PoisonTubeReady || meter.Current != uint32(p.health-1) || meter.Maximum != uint32(f.hostMax) || f.host.UpdateDataPlayer().Player.Field3680&0x400 == 0 {
+		if !ready || !meter.Poisoned || !meter.PoisonTubeReady || meter.Current != uint32(p.health-1) || meter.Maximum != uint32(f.hostMax) || f.host.UpdateDataPlayer().Player.StatusFlags&0x400 == 0 {
 			return false
 		}
 		if _, err := e2eAssertHUDMeterPixels(noxClient.r.CopyPixBuffer(), meter, 'g', "spell matrix Poison"); err != nil {
@@ -928,7 +928,7 @@ func (sc *e2eScenario) CheckSpellUnitMatrix(kind, name string) {
 				return true
 			}
 			meter, ready := e2eClientHUDMeter(0)
-			return ready && !meter.Poisoned && f.host.UpdateDataPlayer().Player.Field3680&0x400 == 0
+			return ready && !meter.Poisoned && f.host.UpdateDataPlayer().Player.StatusFlags&0x400 == 0
 		}, func() {})
 	}
 }

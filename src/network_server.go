@@ -122,7 +122,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		if len(data) < 2 {
 			return 0, false
 		}
-		if !noxflags.HasGame(noxflags.GameModeChat) && pl.Field3680&0x3 == 0 {
+		if !noxflags.HasGame(noxflags.GameModeChat) && pl.StatusFlags&0x3 == 0 {
 			s.abilities.Do(u, server.Ability(data[1]))
 		}
 		return 2, true
@@ -189,7 +189,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		}
 		text := msg.Text()
 		msz := 1 + n
-		if pl != nil && (pl.Field3680>>2)&0x1 != 0 {
+		if pl != nil && (pl.StatusFlags>>2)&0x1 != 0 {
 			return msz, true
 		}
 		var pu *server.Object
@@ -367,7 +367,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		}
 		switch data[1] {
 		case 0x0e:
-			session := u.UpdateDataPlayer().Trade70
+			session := u.UpdateDataPlayer().TradeSession
 			if s.Server.IsTradeSessionNative(session) {
 				if session.ShopMode == 0 {
 					s.Server.CancelP2PTradeNative50F3A0(session, s.tradeP2PRuntime50F3A0())
@@ -378,7 +378,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			if len(data) < 4 {
 				return 0, false
 			}
-			session := u.UpdateDataPlayer().Trade70
+			session := u.UpdateDataPlayer().TradeSession
 			if s.Server.IsTradeSessionNative(session) {
 				if session.ShopMode == 0 {
 					wireCode := binary.LittleEndian.Uint16(data[2:4])
@@ -394,7 +394,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			if len(data) < 4 {
 				return 0, false
 			}
-			session := u.UpdateDataPlayer().Trade70
+			session := u.UpdateDataPlayer().TradeSession
 			if s.Server.IsTradeSessionNative(session) {
 				if session.ShopMode == 0 {
 					wireCode := binary.LittleEndian.Uint16(data[2:4])
@@ -404,7 +404,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			}
 			return 4, true
 		case 0x11:
-			session := u.UpdateDataPlayer().Trade70
+			session := u.UpdateDataPlayer().TradeSession
 			if s.Server.IsTradeSessionNative(session) {
 				if session.ShopMode == 0 {
 					s.Server.AcceptP2PTradeNative50F5A0(session, u, s.tradeP2PRuntime50F3A0())
@@ -502,7 +502,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			if nox_xxx_gameGet_4DB1B0() {
 				return 4, true
 			}
-			if pl.Field3680&0x3 != 0 {
+			if pl.StatusFlags&0x3 != 0 {
 				return 4, true
 			}
 			id := binary.LittleEndian.Uint16(data[2:])

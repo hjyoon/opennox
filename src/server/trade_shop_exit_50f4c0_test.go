@@ -127,7 +127,7 @@ func checkShopExitOriginal50F4C0(t *testing.T, row originalShopExitCase) {
 			t.Fatal("unfreeze order or participant")
 		}
 		for i, update := range updates {
-			if update.Trade70 != role(want.Links[i]) {
+			if update.TradeSession != role(want.Links[i]) {
 				t.Fatalf("participant %d link not cleared", i)
 			}
 		}
@@ -164,7 +164,7 @@ func shopExitActorFixture(t *testing.T, class object.Class, index uint8, session
 	player.PlayerInd = index
 	t.Cleanup(freePlayer)
 	update, freeUpdate := alloc.NewHigh(PlayerUpdateData{})
-	update.Player, update.Trade70 = player, session
+	update.Player, update.TradeSession = player, session
 	t.Cleanup(freeUpdate)
 	unit, freeUnit := alloc.NewHigh(Object{})
 	unit.ObjClass, unit.UpdateData = class, unsafe.Pointer(update)
@@ -191,7 +191,7 @@ func TestShopExitKeepsReplacementSession50F4C0(t *testing.T) {
 		return 1
 	}
 	if !s.CloseShopNative50F4C0(session, nil) || s.tradeNative.sessions[session] != replacement ||
-		s.tradeNative.questShopSession[3] != nil || update.Trade70 != nil {
+		s.tradeNative.questShopSession[3] != nil || update.TradeSession != nil {
 		t.Fatal("closing notification changed a replacement session")
 	}
 }

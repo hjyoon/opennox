@@ -112,7 +112,7 @@ func playerObserverMustLeaveForGameState_4E62F0(
 	anyPlayers func() bool,
 	allow func(*server.Player) bool,
 ) bool {
-	if stateRestricted() || flag16() || pl.Field3680&0x100 != 0 && anyPlayers() {
+	if stateRestricted() || flag16() || pl.StatusFlags&0x100 != 0 && anyPlayers() {
 		return !allow(pl)
 	}
 	return false

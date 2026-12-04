@@ -54,9 +54,9 @@ func MarkerDieNative54E460(source *Object, runtime MarkerDeathRuntime54E460) {
 	if player != nil {
 		update := (*PlayerUpdateData)(player.UpdateData)
 		if update != nil {
-			for index, marker := range update.Field29 {
+			for index, marker := range update.TeleportMarkers {
 				if marker == source {
-					update.Field29[index] = nil
+					update.TeleportMarkers[index] = nil
 					break
 				}
 			}

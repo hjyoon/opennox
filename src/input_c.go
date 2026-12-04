@@ -374,7 +374,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		if sprite.Class()&0x80000000 == 0 || c.dragndropGetItem() != nil {
 			if distanceSquared < 125*125 {
 				if p := getCurPlayer(); p != nil {
-					if p.Field3680&0x200 == 0 && legacy.Sub_478030() == 0 {
+					if p.StatusFlags&0x200 == 0 && legacy.Sub_478030() == 0 {
 						if sprite.Class()&2 != 0 && sprite.Flags70()&0x10 != 0 {
 							c.Nox_client_setCursorType(gui.CursorTalk)
 						} else if sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 {

@@ -83,7 +83,7 @@ var playerBotActionWords4FABC0 = [92]struct {
 // PlayerBotActionToState4FABC0 implements the raw public entry. Selected nil
 // records fault before any stores, just as they do in the original function.
 func (unit *Object) PlayerBotActionToState4FABC0() byte {
-	monster := (*PlayerUpdateData)(unit.UpdateData).Field73
+	monster := (*PlayerUpdateData)(unit.UpdateData).BotMonsterUpdate
 	index := monster.AIStackInd
 	if index == -1 {
 		return 13

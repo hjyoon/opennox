@@ -287,7 +287,7 @@ func (f *meleeFixture532130) mutate(effect string, cached *server.MonsterUpdateD
 	case "advance-frame":
 		f.srv.SetFrame(f.srv.Frame() + 3)
 	case "change-player-link":
-		f.player.Value.Field73 = &f.updates[1].Value
+		f.player.Value.BotMonsterUpdate = &f.updates[1].Value
 	case "complete-cached":
 		cached.Field120_3 = 0x81
 	case "cap-cached-head":
@@ -532,7 +532,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 	f.player.Value = server.PlayerUpdateData{}
 	f.playerInfo.Value = server.Player{}
 	f.player.Value.Player = &f.playerInfo.Value
-	f.player.Value.Field73 = &f.updates[0].Value
+	f.player.Value.BotMonsterUpdate = &f.updates[0].Value
 	for i := range f.candidateMonster {
 		f.candidateMonster[i].Value = server.MonsterUpdateData{}
 		f.candidatePlayer[i].Value = server.PlayerUpdateData{}
@@ -668,7 +668,7 @@ func (f *meleeFixture532130) validate(t *testing.T, result uintptr, control bool
 				}
 			}
 		}
-		f.expectWord(expected, unsafe.Pointer(&f.player.Value.Field73), f.word(w.PlayerLink))
+		f.expectWord(expected, unsafe.Pointer(&f.player.Value.BotMonsterUpdate), f.word(w.PlayerLink))
 		want := f.word(w.Returned)
 		if f.row.Entry == 0x532440 {
 			result &= 255

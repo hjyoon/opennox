@@ -651,7 +651,7 @@ func TestImportantRateAdjustmentMatchesGAMEEXEContract(t *testing.T) {
 		record.UpdateRate = 3
 		record.Threshold = 0
 		record.LowerThreshold = 0
-		player := &server.Player{Field3680: 0x10}
+		player := &server.Player{StatusFlags: 0x10}
 		var events []string
 		importantPlayerByIndHook = func(ind ntype.PlayerInd) *server.Player {
 			events = append(events, fmt.Sprintf("lookup:%d", ind))
@@ -662,10 +662,10 @@ func TestImportantRateAdjustmentMatchesGAMEEXEContract(t *testing.T) {
 			return 3
 		}
 		importantPlayerPacketCleanupHook = func(ind uint8) {
-			events = append(events, fmt.Sprintf("cleanup:%d:%t", ind, player.Field3680&0x80 != 0))
+			events = append(events, fmt.Sprintf("cleanup:%d:%t", ind, player.StatusFlags&0x80 != 0))
 		}
 		importantGameHostHook = func() bool {
-			events = append(events, fmt.Sprintf("host:%t", player.Field3680&0x80 != 0))
+			events = append(events, fmt.Sprintf("host:%t", player.StatusFlags&0x80 != 0))
 			return false
 		}
 		gameFPSHook = func() uint32 {
@@ -685,7 +685,7 @@ func TestImportantRateAdjustmentMatchesGAMEEXEContract(t *testing.T) {
 		if got, wantEvents := fmt.Sprint(events), "[lookup:7 rate lookup:7 cleanup:7:false host:true rate fps fps]"; got != wantEvents {
 			t.Errorf("events: got %s, want %s", got, wantEvents)
 		}
-		if got := player.Field3680; got != 0x90 {
+		if got := player.StatusFlags; got != 0x90 {
 			t.Errorf("player status: got %#x, want %#x", got, uint32(0x90))
 		}
 		verify(want)
@@ -1456,7 +1456,7 @@ func TestImportantPacketAllocationRecoveryMatchesGAMEEXEContract(t *testing.T) {
 			t.Fatalf("replacement packet is inconsistent: head %p, tail %p, record %p, frame %d, payload %#x",
 				first, last, oldest, record.CreatedFrame, record.Payload[0])
 		}
-		if player.Field3680&importantRateKickStatus == 0 {
+		if player.StatusFlags&importantRateKickStatus == 0 {
 			t.Fatal("player did not receive the rate-kick status")
 		}
 		if unexpected := pool.NewObject(); unexpected != nil {
@@ -1694,24 +1694,24 @@ func TestImportantPlayerKickDueToRateMatchesGAMEEXEContract(t *testing.T) {
 		{name: "host", host: true, wantReturn: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			player := &server.Player{Field3680: 0x40000020}
+			player := &server.Player{StatusFlags: 0x40000020}
 			var events []string
 			importantPlayerByIndHook = func(ind ntype.PlayerInd) *server.Player {
 				events = append(events, fmt.Sprintf("lookup:%d", ind))
 				return player
 			}
 			importantPlayerPacketCleanupHook = func(ind uint8) {
-				events = append(events, fmt.Sprintf("cleanup:%d:%t", ind, player.Field3680&0x80 != 0))
+				events = append(events, fmt.Sprintf("cleanup:%d:%t", ind, player.StatusFlags&0x80 != 0))
 			}
 			importantGameHostHook = func() bool {
-				events = append(events, fmt.Sprintf("host:%t", player.Field3680&0x80 != 0))
+				events = append(events, fmt.Sprintf("host:%t", player.StatusFlags&0x80 != 0))
 				return tc.host
 			}
 
 			if got := kickPlayerDueToRateC(7); got != tc.wantReturn {
 				t.Errorf("return value: got %d, want %d", got, tc.wantReturn)
 			}
-			if got, want := player.Field3680, uint32(0x400000A0); got != want {
+			if got, want := player.StatusFlags, uint32(0x400000A0); got != want {
 				t.Errorf("player status: got %#x, want %#x", got, want)
 			}
 			if got, want := fmt.Sprint(events), "[lookup:7 cleanup:7:false host:true]"; got != want {
@@ -1734,7 +1734,7 @@ func TestImportantPlayerKickDueToRateMatchesGAMEEXEContract(t *testing.T) {
 		setImportantPacketNextC(packet, nil)
 		setImportantNativeListC(packet, packet)
 
-		player := &server.Player{Field3680: 0x10}
+		player := &server.Player{StatusFlags: 0x10}
 		importantPlayerByIndHook = func(ind ntype.PlayerInd) *server.Player {
 			if ind != 4 {
 				t.Fatalf("lookup index: got %d, want 4", ind)
@@ -1747,7 +1747,7 @@ func TestImportantPlayerKickDueToRateMatchesGAMEEXEContract(t *testing.T) {
 		if got := kickPlayerDueToRateC(4); got != 0 {
 			t.Errorf("return value: got %d, want 0", got)
 		}
-		if got := player.Field3680; got != 0x90 {
+		if got := player.StatusFlags; got != 0x90 {
 			t.Errorf("player status: got %#x, want %#x", got, uint32(0x90))
 		}
 		if first, last := importantNativeListC(); first != nil || last != nil {

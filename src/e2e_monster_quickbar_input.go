@@ -153,7 +153,7 @@ func e2eReadMonsterQuickbarSample(typeID string, offset image.Point, selection *
 	if dr := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90(); dr != nil && !target.hovered {
 		sample.competing = true
 	}
-	if cursor := unit.UpdateDataPlayer().CursorObj; cursor != nil {
+	if cursor := unit.UpdateDataPlayer().CursorTarget; cursor != nil {
 		sample.competing = sample.competing || noxServer.GetUnitNetCode(cursor) != int(selection.identity.wire) ||
 			cursor.Extent != selection.identity.extent || cursor.ScriptIDVal != selection.identity.scriptID
 	}

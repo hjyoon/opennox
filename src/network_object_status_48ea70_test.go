@@ -352,7 +352,7 @@ func TestHandleNPCReportNative48EA70AllocatesMissingRecord(t *testing.T) {
 }
 
 func TestHandleClientStatusNative48EA70AppliesMaskBeforeGUI(t *testing.T) {
-	player := &server.Player{NetCodeVal: 0x1234, Field3680: 0x80000423}
+	player := &server.Player{NetCodeVal: 0x1234, StatusFlags: 0x80000423}
 	requireObjectStatusHighAddress48EA70(t, player.C())
 	packet := objectStatusTestPacket48EA70(netmsg.MSG_REPORT_CLIENT_STATUS, clientStatusReportPacketSize48EA70)
 	binary.LittleEndian.PutUint16(packet[1:3], 0x1234)
@@ -376,14 +376,14 @@ func TestHandleClientStatusNative48EA70AppliesMaskBeforeGUI(t *testing.T) {
 			if got != player || mask != clientStatusReportClearMask48EA70 {
 				t.Fatalf("unset args = %p/%#x", got, mask)
 			}
-			got.Field3680 &^= mask
+			got.StatusFlags &^= mask
 		},
 		needStatus: func(got *server.Player, mask uint32) {
 			events = append(events, "need")
 			if got != player || mask != wantMask {
 				t.Fatalf("need args = %p/%#x, want mask %#x", got, mask, wantMask)
 			}
-			got.Field3680 |= mask
+			got.StatusFlags |= mask
 		},
 		renderingDisabled: func() bool { return false },
 		localNetCode:      func() uint32 { return 0x1234 },
@@ -401,8 +401,8 @@ func TestHandleClientStatusNative48EA70AppliesMaskBeforeGUI(t *testing.T) {
 	if got := handleClientStatusNative48EA70(packet, hooks); got != clientStatusReportPacketSize48EA70 {
 		t.Fatalf("consumed bytes = %d", got)
 	}
-	if player.Field3680 != wantStatus || poisoned != int((wantStatus>>10)&1) {
-		t.Fatalf("final status/poison = %#x/%d, want %#x/%d", player.Field3680, poisoned, wantStatus, (wantStatus>>10)&1)
+	if player.StatusFlags != wantStatus || poisoned != int((wantStatus>>10)&1) {
+		t.Fatalf("final status/poison = %#x/%d, want %#x/%d", player.StatusFlags, poisoned, wantStatus, (wantStatus>>10)&1)
 	}
 	if want := []string{"lookup", "unset", "need", "gui", "poison"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
@@ -413,7 +413,7 @@ func TestHandleClientStatusNative48EA70AppliesMaskBeforeGUI(t *testing.T) {
 }
 
 func TestHandleClientStatusNative48EA70HostAndRenderGates(t *testing.T) {
-	player := &server.Player{Field3680: 0x401}
+	player := &server.Player{StatusFlags: 0x401}
 	packet := objectStatusTestPacket48EA70(netmsg.MSG_REPORT_CLIENT_STATUS, clientStatusReportPacketSize48EA70)
 	binary.LittleEndian.PutUint16(packet[1:3], 7)
 	hooks := clientStatusPacketHooks48EA70{
@@ -433,8 +433,8 @@ func TestHandleClientStatusNative48EA70HostAndRenderGates(t *testing.T) {
 	if got := handleClientStatusNative48EA70(packet, hooks); got != clientStatusReportPacketSize48EA70 {
 		t.Fatalf("consumed bytes = %d", got)
 	}
-	if player.Field3680 != 0x401 {
-		t.Fatalf("host status changed to %#x", player.Field3680)
+	if player.StatusFlags != 0x401 {
+		t.Fatalf("host status changed to %#x", player.StatusFlags)
 	}
 
 	lookedUp := 0

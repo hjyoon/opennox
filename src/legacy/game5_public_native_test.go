@@ -49,8 +49,8 @@ type game5PublicOriginalCase struct {
 
 func TestGame5PublicNativePlayerLayoutCABI(t *testing.T) {
 	size, offset := cfixture.Game5PublicPlayerLayoutC()
-	if size != unsafe.Sizeof(server.Player{}) || offset != unsafe.Offsetof(server.Player{}.Field3680) || unsafe.Sizeof(server.Player{}.Field3680) != 4 {
-		t.Fatalf("native Player layout C=%d/%d Go=%d/%d", size, offset, unsafe.Sizeof(server.Player{}), unsafe.Offsetof(server.Player{}.Field3680))
+	if size != unsafe.Sizeof(server.Player{}) || offset != unsafe.Offsetof(server.Player{}.StatusFlags) || unsafe.Sizeof(server.Player{}.StatusFlags) != 4 {
+		t.Fatalf("native Player layout C=%d/%d Go=%d/%d", size, offset, unsafe.Sizeof(server.Player{}), unsafe.Offsetof(server.Player{}.StatusFlags))
 	}
 }
 
@@ -159,10 +159,10 @@ func TestGame5PublicNativeOriginalCABI(t *testing.T) {
 					case "chat":
 						noxflags.ResetGame()
 						noxflags.SetGame(noxflags.GameFlag(c.Flags))
-						if unsafe.Offsetof(player.Field3680) != 3680 {
+						if unsafe.Offsetof(player.StatusFlags) != 3680 {
 							binary.LittleEndian.PutUint32(playerBytes[start+3680:], c.Field^8)
 						}
-						player.Field3680 = c.Field
+						player.StatusFlags = c.Field
 						before := append([]byte(nil), playerBytes...)
 						var arg unsafe.Pointer
 						if c.Present {

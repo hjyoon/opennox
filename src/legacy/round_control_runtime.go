@@ -86,7 +86,7 @@ func Nox_xxx_countObserverPlayers_425BF0() int {
 	players := &GetServer().S().Players
 	var count int
 	for player := players.First(); player != nil; player = players.Next(player) {
-		if player.Field3680&1 != 0 && player.Field3680&0x20 == 0 && player.PlayerInd != 31 {
+		if player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0 && player.PlayerInd != 31 {
 			count++
 		}
 	}

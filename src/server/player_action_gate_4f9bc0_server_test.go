@@ -28,14 +28,14 @@ func TestPlayerCanMoveNative4F9BC0(t *testing.T) {
 	}
 	unit.Buffs = 0
 
-	update.Trade70 = &TradeSession{}
+	update.TradeSession = &TradeSession{}
 	if got := playerCanMoveNative4F9BC0(unit, true); got != 0 {
 		t.Fatalf("quest trader can move = %d, want 0", got)
 	}
 	if got := playerCanMoveNative4F9BC0(unit, false); got != 1 {
 		t.Fatalf("arena trader can move = %d, want 1", got)
 	}
-	update.Trade70 = nil
+	update.TradeSession = nil
 
 	update.State = PlayerState1
 	update.EquippedWeapon = &Object{ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(object.WeaponCrossbow)}

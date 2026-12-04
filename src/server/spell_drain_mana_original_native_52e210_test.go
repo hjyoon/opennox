@@ -220,7 +220,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						md(i).StatusFlags = object.MonsterStatus(in.MonsterStatus[i])
 						od(i).Mana = in.ObeliskMana[i]
 						infos[i].Info().SetPlayerClass(playerlib.Class(in.PlayerClasses[i]))
-						infos[i].Field3680 = in.PlayerFlags[i]
+						infos[i].StatusFlags = in.PlayerFlags[i]
 					}
 					*r = DurSpell{Caster16: obj(in.Caster), Obj12: obj(in.Source), Flag20: in.Glyph, Target48: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, Frame68: in.Expiry, Pos: plasmaOriginalPoint531580(in.Position)}
 					ray, selected := obj(in.Ray), obj(in.Selected)
@@ -277,7 +277,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 							s.MonsterStatus[i] = uint32(md(i).StatusFlags)
 							s.Players[i] = pi(pd(i).Player)
 							s.PlayerClasses[i] = uint8(infos[i].PlayerClass())
-							s.PlayerFlags[i] = infos[i].Field3680
+							s.PlayerFlags[i] = infos[i].StatusFlags
 						}
 						return s
 					}
@@ -363,7 +363,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						case "candidate-status-zero":
 							md(3).StatusFlags = 0
 						case "candidate-flags-one":
-							infos[2].Field3680 = 1
+							infos[2].StatusFlags = 1
 						case "candidate-class-zero":
 							objs[2].ObjClass = 0
 						case "caster-mana-full":

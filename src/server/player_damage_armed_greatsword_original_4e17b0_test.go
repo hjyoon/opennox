@@ -66,7 +66,7 @@ func armedGreatSwordFixtureR84(t *testing.T, p [6]int) (
 		(*PlayerUpdateData)(entry).State = PlayerState(states[ti][st])
 		(*PlayerUpdateData)(live).State = PlayerState0
 		if mode == 14 {
-			(*PlayerUpdateData)(entry).Player.Field3680 = 2
+			(*PlayerUpdateData)(entry).Player.StatusFlags = 2
 			(*PlayerUpdateData)(entry).Player.CameraFollowObj = a
 		}
 	} else {

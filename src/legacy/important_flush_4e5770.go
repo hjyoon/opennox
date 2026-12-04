@@ -14,7 +14,7 @@ func sendQueuedImportant(index uint8, messageKind int32) {
 		return
 	}
 	player := importantPlayerByIndHook(ntype.PlayerInd(index))
-	if player != nil && importantGameHostHook() && player.Field3680&0x10 == 0 {
+	if player != nil && importantGameHostHook() && player.StatusFlags&0x10 == 0 {
 		return
 	}
 

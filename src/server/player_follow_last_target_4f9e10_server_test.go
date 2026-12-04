@@ -32,7 +32,7 @@ func TestPlayerFollowLastTargetNative4F9E10Layouts(t *testing.T) {
 		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantLast},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
-		{"Player.Field3680", unsafe.Offsetof(Player{}.Field3680), wantPlayerStatus},
+		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerStatus},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -42,7 +42,7 @@ func TestPlayerFollowLastTargetNative4F9E10Layouts(t *testing.T) {
 }
 
 func TestPlayerFollowLastTargetNative4F9E10PreservesPointers(t *testing.T) {
-	pl := &Player{Field3680: 0x80000000}
+	pl := &Player{StatusFlags: 0x80000000}
 	update := &PlayerUpdateData{Player: pl}
 	target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	leaf := &Object{ObjOwner: target}
@@ -67,7 +67,7 @@ func TestPlayerFollowLastTargetNative4F9E10RejectsObserverAndMonster(t *testing.
 	follow := PlayerFollowLastTargetRuntime4F9E10{
 		CameraFollow: func(*Object, *Object) { called = true },
 	}
-	pl := &Player{Field3680: playerFollowObserverBit4F9E10}
+	pl := &Player{StatusFlags: playerFollowObserverBit4F9E10}
 	update := &PlayerUpdateData{Player: pl}
 	playerTarget := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	if got := playerFollowLastTargetNative4F9E10(&Object{Obj130: playerTarget}, follow); got != 0 {

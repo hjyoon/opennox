@@ -10,7 +10,7 @@ func pointerChainAttach50F370(session *server.TradeSession, owner *server.Object
 	session.Active = 1
 	if owner.ObjClass&4 != 0 {
 		update := (*server.PlayerUpdateData)(owner.UpdateData)
-		storeForeignPointer(unsafe.Pointer(&update.Trade70), unsafe.Pointer(session))
+		storeForeignPointer(unsafe.Pointer(&update.TradeSession), unsafe.Pointer(session))
 	}
 	return session
 }
@@ -21,8 +21,8 @@ func pointerChainDetach50F490(session *server.TradeSession, owner *server.Object
 		return unsafe.Pointer(owner)
 	}
 	update := (*server.PlayerUpdateData)(owner.UpdateData)
-	if update.Trade70 == session {
-		storeForeignPointer(unsafe.Pointer(&update.Trade70), nil)
+	if update.TradeSession == session {
+		storeForeignPointer(unsafe.Pointer(&update.TradeSession), nil)
 	}
 	return unsafe.Pointer(update)
 }
@@ -47,10 +47,10 @@ func pointerChainKill4D6170(owner *server.Object) unsafe.Pointer {
 
 func pointerChainLookup510DE0(owner *server.Object, code uint32) *server.Object {
 	update := (*server.PlayerUpdateData)(owner.UpdateData)
-	if update.Trade70 == nil {
+	if update.TradeSession == nil {
 		return nil
 	}
-	if node := game4TradeFindItem50FFE0(update.Trade70.ShopItems, code); node != nil {
+	if node := game4TradeFindItem50FFE0(update.TradeSession.ShopItems, code); node != nil {
 		return node.Item
 	}
 	return nil

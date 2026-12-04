@@ -57,7 +57,7 @@ func TestMarkNative52CA80SharesLiveGlyphCacheNotRetiredBlob(t *testing.T) {
 			t.Cleanup(freeCaster)
 			data, freeData := alloc.NewHigh(server.PlayerUpdateData{})
 			t.Cleanup(freeData)
-			*data = server.PlayerUpdateData{Field39: 0x10203040}
+			*data = server.PlayerUpdateData{TeleportMarkerCharges: 0x10203040}
 			*caster = server.Object{ObjClass: class, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(300, 500)}
 			cache, retired := Get_dword_5d4594_2487712_ptr(), memmap.PtrUint32(0x5D4594, 2487712)
 			if cache == retired {
@@ -88,17 +88,17 @@ func TestMarkNative52CA80MoveBindingAndPackedRecharge(t *testing.T) {
 			t.Cleanup(freeAim)
 			data, freeData := alloc.NewHigh(server.PlayerUpdateData{})
 			t.Cleanup(freeData)
-			*data = server.PlayerUpdateData{Field39: 0x10203040}
+			*data = server.PlayerUpdateData{TeleportMarkerCharges: 0x10203040}
 			*caster = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(300, 500)}
 			*aim = server.Object{TypeInd: 321, PosVec: types.Ptf(330, 520)}
-			for i := range data.Field29 {
+			for i := range data.TeleportMarkers {
 				marker, free := alloc.NewHigh(server.Object{})
 				t.Cleanup(free)
 				*marker = server.Object{Field34: uint32(i + 20), PosVec: types.Ptf(100, 200)}
-				data.Field29[i] = marker
+				data.TeleportMarkers[i] = marker
 			}
 			if immobile {
-				data.Field29[0].ObjClass = object.ClassImmobile
+				data.TeleportMarkers[0].ObjClass = object.ClassImmobile
 			}
 			cache := Get_dword_5d4594_2487712_ptr()
 			previousCache, previousServer, previousMove := *cache, GetServer, Nox_xxx_unitMove_4E7010
@@ -110,20 +110,20 @@ func TestMarkNative52CA80MoveBindingAndPackedRecharge(t *testing.T) {
 			calls := 0
 			Nox_xxx_unitMove_4E7010 = func(marker *server.Object, point types.Pointf) {
 				calls++
-				if marker != data.Field29[0] || point != aim.PosVec {
+				if marker != data.TeleportMarkers[0] || point != aim.PosVec {
 					t.Fatal("native movement bridge changed marker/position")
 				}
 				marker.PosVec = point
 			}
-			if got := Sub_52CA80(spell.SPELL_MARK, nil, caster, aim, nil, math.MinInt32); got != 1 || data.Field39 != 0x10203003 || data.Field29[0].Field34 != 100 {
-				t.Fatalf("native move result/charges/frame=%d/%08x/%d", got, data.Field39, data.Field29[0].Field34)
+			if got := Sub_52CA80(spell.SPELL_MARK, nil, caster, aim, nil, math.MinInt32); got != 1 || data.TeleportMarkerCharges != 0x10203003 || data.TeleportMarkers[0].Field34 != 100 {
+				t.Fatalf("native move result/charges/frame=%d/%08x/%d", got, data.TeleportMarkerCharges, data.TeleportMarkers[0].Field34)
 			}
 			wantCalls, wantPoint := 1, aim.PosVec
 			if immobile {
 				wantCalls, wantPoint = 0, types.Ptf(100, 200)
 			}
-			if calls != wantCalls || data.Field29[0].PosVec != wantPoint || *cache != 321 {
-				t.Fatalf("native immobile gate calls/point/cache=%d/%v/%d", calls, data.Field29[0].PosVec, *cache)
+			if calls != wantCalls || data.TeleportMarkers[0].PosVec != wantPoint || *cache != 321 {
+				t.Fatalf("native immobile gate calls/point/cache=%d/%v/%d", calls, data.TeleportMarkers[0].PosVec, *cache)
 			}
 		})
 	}

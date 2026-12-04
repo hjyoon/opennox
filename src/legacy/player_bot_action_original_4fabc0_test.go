@@ -124,7 +124,7 @@ func playerBotActionNew4FABC0(t *testing.T, row playerBotActionRow4FABC0) *playe
 	}
 	w.Unit.ObjClass = object.Class(0x81220004)
 	w.Unit.UpdateData = unsafe.Pointer(w.PUD)
-	w.PUD.Field73 = w.MUD
+	w.PUD.BotMonsterUpdate = w.MUD
 	w.MUD.AIStackInd = row.Input.Index
 	w.MUD.StatusFlags = object.MonsterStatus(row.Input.Status)
 	if row.Input.Index != -1 {
@@ -149,7 +149,7 @@ func playerBotActionNew4FABC0(t *testing.T, row playerBotActionRow4FABC0) *playe
 		w.Unit.UpdateData = nil
 	}
 	if row.Input.Nil == "bot" {
-		w.PUD.Field73 = nil
+		w.PUD.BotMonsterUpdate = nil
 	}
 	for _, raw := range w.Records {
 		w.Before = append(w.Before, bytes.Clone(raw))

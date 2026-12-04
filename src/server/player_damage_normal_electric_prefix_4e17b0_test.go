@@ -18,7 +18,7 @@ func normalElectricPrefixFixture4E17B0(t *testing.T, playerSource, selfWeapon bo
 	t.Helper()
 	target, source, weapon = possessionElectricFixture4E17B0(t, playerSource, selfWeapon)
 	cached = target.UpdateDataPlayer()
-	cached.Player.Field3680, cached.Player.CameraFollowObj = 0, nil
+	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 0, nil
 	cached.Field21 = math.Float32bits(0.5)
 	r = playerDamageRuntime4E17B0(t, nil, damages)
 	// A normal target does not require or invoke ObserveClear.
@@ -143,7 +143,7 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 					live := &PlayerUpdateData{State: PlayerState16, Field21: math.Float32bits(-0.5), Field76: 31, Field75: 33}
 					if marker != 99 {
 						// A replacement observer must not restart an already consumed prefix.
-						live.Player = &Player{Field3680: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
+						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
 					}
 					previous := source.PrevPos
 					swap := func() {
@@ -264,7 +264,7 @@ func TestPlayerDamageNormalElectricPrefixEarly4E17B0(t *testing.T) {
 				case "dead":
 					target.ObjFlags |= object.FlagDead
 				case "observer":
-					cached.Player.Field3680 = 1
+					cached.Player.StatusFlags = 1
 				case "Coop":
 					r.CoopMode, source.ObjOwner = func() bool { return true }, target
 					if playerSource {

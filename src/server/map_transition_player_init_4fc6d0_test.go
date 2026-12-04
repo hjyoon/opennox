@@ -169,7 +169,7 @@ func (w *mapTransitionPlayerInitTestWorld4FC6D0) hooks() mapTransitionPlayerInit
 			w.record(fmt.Sprintf("index:%s:%d", player, value))
 			return value
 		},
-		loadPlayerField3680: func(player string) uint8 {
+		loadPlayerStatusLowByte: func(player string) uint8 {
 			value := w.playerField3680[player]
 			w.record(fmt.Sprintf("field3680:%s:%d", player, value))
 			return value

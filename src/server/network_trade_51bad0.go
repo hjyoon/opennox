@@ -92,7 +92,7 @@ func networkTradeBuy51BAD0[U, T any](update U, hooks networkTradeBuyHooks51BAD0[
 func NetworkTradeBuy51BAD0(update *PlayerUpdateData, packet *[networkTradeBuyPacketSize51BAD0]byte, buy func(*TradeSession, uint16)) int32 {
 	return networkTradeBuy51BAD0(update, networkTradeBuyHooks51BAD0[*PlayerUpdateData, TradeSession]{
 		loadSession: func(update *PlayerUpdateData) *TradeSession {
-			return update.Trade70
+			return update.TradeSession
 		},
 		loadNetCode: func() uint16 {
 			return uint16(packet[2]) | uint16(packet[3])<<8
@@ -129,7 +129,7 @@ func NetworkTradeBuyByType51BAD0(
 ) int32 {
 	return networkTradeBuyByType51BAD0(update, networkTradeBuyByTypeHooks51BAD0[*PlayerUpdateData, TradeSession]{
 		loadSession: func(update *PlayerUpdateData) *TradeSession {
-			return update.Trade70
+			return update.TradeSession
 		},
 		loadTypeInd: func() uint16 {
 			return uint16(packet[2]) | uint16(packet[3])<<8
@@ -169,7 +169,7 @@ func NetworkTradeSellByType51BAD0(
 ) int32 {
 	return networkTradeSellByType51BAD0(update, networkTradeSellByTypeHooks51BAD0[*PlayerUpdateData, TradeSession]{
 		loadSession: func(update *PlayerUpdateData) *TradeSession {
-			return update.Trade70
+			return update.TradeSession
 		},
 		loadTypeInd: func() uint16 {
 			return uint16(packet[2]) | uint16(packet[3])<<8
@@ -206,7 +206,7 @@ func networkTradeItemPacket51BAD0(
 ) int32 {
 	return networkTradeItem51BAD0(update, packetSize, networkTradeItemHooks51BAD0[*PlayerUpdateData, TradeSession]{
 		loadSession: func(update *PlayerUpdateData) *TradeSession {
-			return update.Trade70
+			return update.TradeSession
 		},
 		loadNetCode: func() uint16 {
 			return uint16(packet[2]) | uint16(packet[3])<<8

@@ -62,7 +62,7 @@ func playerDamageArmedExplosion4E17B0(
 		armorFlags, weaponFlags = u.Player.ArmorEquip, u.Player.WeaponEquip
 		absorption = math.Float32frombits(u.Field57)
 		marker, markerType, cachedState = &u.Field76, &u.Field75, &u.State
-		if u.Player.Field3680&1 != 0 {
+		if u.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
 	} else {

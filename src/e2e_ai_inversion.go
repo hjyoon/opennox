@@ -145,7 +145,7 @@ func (f *e2eAIInversionFixture) fire() {
 	// An ordinary script attack supplies the threat, not the monster's choice
 	// of spell, self-cast action, animation frame or the projectile's result.
 	ud := f.host.UpdateDataPlayer()
-	ud.CursorObj, ud.Player.SpellTarget = f.defender, f.defender
+	ud.CursorTarget, ud.Player.SpellTarget = f.defender, f.defender
 	ud.SpellTargetX, ud.SpellTargetY = int(f.defender.PosVec.X), int(f.defender.PosVec.Y)
 	ud.Player.CursorVec = image.Pt(int(f.defender.PosVec.X), int(f.defender.PosVec.Y))
 	mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)

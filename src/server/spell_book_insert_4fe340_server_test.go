@@ -67,7 +67,7 @@ func TestSpellBookInsertNative4FE340Layouts(t *testing.T) {
 		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantCastStart},
 		{"PlayerUpdateData.CurTraps", unsafe.Offsetof(PlayerUpdateData{}.CurTraps), wantCurTraps},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
-		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.Trade70), wantUpdateTrade},
+		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.TradeSession), wantUpdateTrade},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
 		{"MagicEntityClass size", unsafe.Sizeof(MagicEntityClass{}), wantEntitySize},

@@ -159,7 +159,7 @@ func TestPlayerBotMorphOriginalNative4FAAC0(t *testing.T) {
 					unit.ObjClass = object.Class(row.Input.Class)
 					unit.ObjSubClass = object.SubClass(row.Input.Subclass)
 					unit.UpdateData = ptrs[row.Input.Update]
-					pud.Field73 = (*server.MonsterUpdateData)(ptrs[row.Input.Bot])
+					pud.BotMonsterUpdate = (*server.MonsterUpdateData)(ptrs[row.Input.Bot])
 					mud.Field545 = (*server.PlayerUpdateData)(ptrs[row.Input.Player])
 					wantUnit, wantPlayer, wantMonster := bytes.Clone(ub), bytes.Clone(pb), bytes.Clone(mb)
 					putWord := func(off uintptr, value uint32) { binary.LittleEndian.PutUint32(wantUnit[off:], value) }

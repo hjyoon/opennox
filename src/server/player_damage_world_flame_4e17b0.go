@@ -70,7 +70,7 @@ func playerDamageWorldFlame4E17B0(
 			weaponFlags: update.Player.WeaponEquip, armorFlags: update.Player.ArmorEquip,
 			state: &update.State, marker: &update.Field76, markerType: &update.Field75,
 		}
-		if update.Player.Field3680&1 != 0 {
+		if update.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
 	} else {

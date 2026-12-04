@@ -173,7 +173,7 @@ func (sp *spellWall) replicateMagicWallsToPlayer_4FF7B0(player *server.Player) {
 	}
 	recipientBit := uint32(1) << player.PlayerInd
 	for record := sp.list; record != nil; record = record.Next {
-		if player.Field3680&0x10 != 0 {
+		if player.StatusFlags&0x10 != 0 {
 			if record.ReplicatedPlayers&recipientBit == 0 {
 				wallTile := record.Wall
 				var buf [6]byte

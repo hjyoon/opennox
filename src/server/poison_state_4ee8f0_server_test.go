@@ -231,11 +231,11 @@ func TestPoisonState4EE8F0ServerUsesNativePlayerStatus(t *testing.T) {
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player}),
 	}
 	s.SetPoison4EEA90(unit, 3)
-	if player.Field3680&poisonClearPlayerStatus4EE8F0 == 0 {
-		t.Fatalf("player status = %#x, want poison bit", player.Field3680)
+	if player.StatusFlags&poisonClearPlayerStatus4EE8F0 == 0 {
+		t.Fatalf("player status = %#x, want poison bit", player.StatusFlags)
 	}
 	s.RemovePoison4EE9D0(unit)
-	if player.Field3680&poisonClearPlayerStatus4EE8F0 != 0 {
-		t.Fatalf("player status = %#x, want poison bit cleared", player.Field3680)
+	if player.StatusFlags&poisonClearPlayerStatus4EE8F0 != 0 {
+		t.Fatalf("player status = %#x, want poison bit cleared", player.StatusFlags)
 	}
 }

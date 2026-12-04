@@ -152,7 +152,7 @@ func kickPlayerDueToRate(playerIndex int32) int32 {
 		return 0
 	}
 	importantPlayerPacketCleanupHook(uint8(playerIndex))
-	player.Field3680 |= importantRateKickStatus
+	player.StatusFlags |= importantRateKickStatus
 	// The original calls 0x004174F0 with 0x80. That mask cannot enter its
 	// 0x423 reporting branch, so its exact return is the GameHost check.
 	return int32(bool2int(importantGameHostHook()))

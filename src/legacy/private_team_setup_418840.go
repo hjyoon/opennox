@@ -41,7 +41,7 @@ func nox_xxx_unused_418840() C.int {
 
 		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
 			player := (*server.PlayerUpdateData)(unit.UpdateData).Player
-			if privateTeamSetupSkipLocal418840(player) || (player.Field3680&1 != 0 && player.Field3680&0x20 == 0) {
+			if privateTeamSetupSkipLocal418840(player) || (player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0) {
 				continue
 			}
 			if player.Field2068 != 0 && player.Field2068 == uint32(record.id) {
@@ -56,7 +56,7 @@ func nox_xxx_unused_418840() C.int {
 			continue
 		}
 		player := (*server.PlayerUpdateData)(unit.UpdateData).Player
-		if !privateTeamSetupSkipLocal418840(player) && player.Field3680&1 == 0 {
+		if !privateTeamSetupSkipLocal418840(player) && player.StatusFlags&1 == 0 {
 			Nox_xxx_playerGoObserver_4E6860(player, 0, 0)
 		}
 	}

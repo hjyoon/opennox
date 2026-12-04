@@ -172,7 +172,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 		wantTypes = append(wantTypes, 11)
 	case "cursor-acquire":
 		r.Target48 = nil
-		update.CursorObj = target
+		update.CursorTarget = target
 		if !s.IsEnemyTo(source, target) {
 			t.Fatal("cursor enemy prerequisite")
 		}

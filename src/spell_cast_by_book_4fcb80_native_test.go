@@ -104,7 +104,7 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 		{"PlayerUpdateData.SpellTargetX", unsafe.Offsetof(server.PlayerUpdateData{}.SpellTargetX), wantUpdateCastX},
 		{"PlayerUpdateData.SpellTargetY", unsafe.Offsetof(server.PlayerUpdateData{}.SpellTargetY), wantUpdateCastY},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(server.PlayerUpdateData{}.Player), wantUpdatePlayer},
-		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(server.PlayerUpdateData{}.CursorObj), wantUpdateCursorObject},
+		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(server.PlayerUpdateData{}.CursorTarget), wantUpdateCursorObject},
 		{"Player.PlayerInd", unsafe.Offsetof(server.Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.CursorVec", unsafe.Offsetof(server.Player{}.CursorVec), wantPlayerCursor},
 		{"Player.SpellTarget", unsafe.Offsetof(server.Player{}.SpellTarget), wantPlayerTarget},
@@ -297,7 +297,7 @@ func TestSpellCastByBookNative4FCB80FinalPlayerAndUnlink(t *testing.T) {
 	}
 	update := &server.PlayerUpdateData{
 		Player:         player,
-		CursorObj:      target,
+		CursorTarget:   target,
 		SpellCastStart: 0xaabbccdd,
 		BookCasting:    0xee,
 		TrapSpellsCnt:  0x55667788,

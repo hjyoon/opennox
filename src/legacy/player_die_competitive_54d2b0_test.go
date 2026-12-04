@@ -219,7 +219,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 			}
 		}
 		update := updates[0]
-		if units[0].ObjFlags != object.FlagEnabled|object.FlagDead|object.FlagShort || update.State != server.PlayerState3 || update.ManaCur != 0 || update.TrapSpells != [5]uint32{} || update.TrapSpellsCnt != 0xaabbcc00 || players[0].Field3600 != 0 || update.Trade70 != nil {
+		if units[0].ObjFlags != object.FlagEnabled|object.FlagDead|object.FlagShort || update.State != server.PlayerState3 || update.ManaCur != 0 || update.TrapSpells != [5]uint32{} || update.TrapSpellsCnt != 0xaabbcc00 || players[0].Field3600 != 0 || update.TradeSession != nil {
 			t.Fatal("common death tail did not finish")
 		}
 		totalPackets += len(packets)

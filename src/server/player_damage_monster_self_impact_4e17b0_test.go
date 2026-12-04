@@ -83,7 +83,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				cached.Field57, cached.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 99, 77
 				if observe {
-					cached.Player.Field3680, cached.Player.CameraFollowObj = 2, a
+					cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, a
 				}
 				live := cached
 				armor := damageMeleeArmorFixture4E17B0(v, 0.25, 0.125)

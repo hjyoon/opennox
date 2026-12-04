@@ -59,7 +59,7 @@ func playerSpellNativeHooks4FB2A0(deps playerSpellNativeDeps4FB2A0) playerSpellH
 		},
 		hasGameFlag: deps.hasGameFlag,
 		loadCursorObj: func(update *server.PlayerUpdateData) *server.Object {
-			return update.CursorObj
+			return update.CursorTarget
 		},
 		hasSpellFlags: func(id int32, flags uint32) bool {
 			return deps.hasSpellFlags(spell.ID(id), things.SpellFlags(flags))

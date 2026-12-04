@@ -131,7 +131,7 @@ func weaponRollNative10001EE0(
 			return update.Player
 		},
 		loadPlayerStatus: func(playerData *server.Player) uint32 {
-			return playerData.Field3680
+			return playerData.StatusFlags
 		},
 		loadState: func(update *server.PlayerUpdateData) server.PlayerState {
 			return update.State

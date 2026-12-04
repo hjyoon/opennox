@@ -153,7 +153,7 @@ func TestPlayerDamageSourceLessPhysical4E17B0Gates(t *testing.T) {
 				case "invulnerable":
 					v.Buffs = 1 << playerDamageInvulnerableEnchant4E17B0
 				case "observer":
-					v.UpdateDataPlayer().Player.Field3680 = 1
+					v.UpdateDataPlayer().Player.StatusFlags = 1
 				case "reflect":
 					v.Buffs = 1 << playerDamageReflectEnchant4E17B0
 				}
@@ -191,7 +191,7 @@ func TestPlayerDamageSourceLessPhysical4E17B0CachedArmorAndLiveCarry(t *testing.
 	v := damageMeleeUnitFixture4E17B0(t, true)
 	armor := damageMeleeArmorFixture4E17B0(v, .5, .125)
 	cached := v.UpdateDataPlayer()
-	cached.Player.Field3680, cached.Player.CameraFollowObj = 2, v
+	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, v
 	cached.Field76, cached.Field75 = 99, 77
 	live := &PlayerUpdateData{Player: &Player{}, Field57: math.Float32bits(.9), Field21: math.Float32bits(.25), Field76: 71, Field75: 73}
 	r := damageMeleeRuntimeFixture4E17B0(t)

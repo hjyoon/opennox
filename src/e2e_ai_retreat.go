@@ -136,7 +136,7 @@ func (f *e2eAIRetreatFixture) fire() {
 	// selects RETREAT, its self-buff, native target and cast animation.
 	host, target := f.combat.host, f.combat.enemy
 	ud := host.UpdateDataPlayer()
-	ud.CursorObj, ud.Player.SpellTarget = target, target
+	ud.CursorTarget, ud.Player.SpellTarget = target, target
 	ud.SpellTargetX, ud.SpellTargetY = int(target.PosVec.X), int(target.PosVec.Y)
 	ud.Player.CursorVec = image.Pt(int(target.PosVec.X), int(target.PosVec.Y))
 	mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)

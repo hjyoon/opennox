@@ -125,7 +125,7 @@ func nsTeamClearRun419570(t *testing.T, tc nsTeamClearCase419570, route string) 
 		if player == nil {
 			t.Fatal("real player registry allocation failed")
 		}
-		player.Field3680 = 0x10
+		player.StatusFlags = 0x10
 		records["player"] = record{unsafe.Pointer(player), unsafe.Sizeof(*player)}
 		newPlayerUpdate := func(name string) unsafe.Pointer {
 			p, free := alloc.NewHigh(server.PlayerUpdateData{})

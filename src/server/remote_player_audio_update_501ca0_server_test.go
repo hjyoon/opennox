@@ -58,7 +58,7 @@ func TestRemotePlayerAudioNativeLayout501CA0(t *testing.T) {
 		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.Pos3632Vec), wantPlayerPosition},
 		{"Player.field3664", unsafe.Offsetof(Player{}.field3664), wantCurrentPolygon},
 		{"Player.field3668", unsafe.Offsetof(Player{}.field3668), wantPlayerZone},
-		{"Player.Field3680", unsafe.Offsetof(Player{}.Field3680), wantPlayerFlags},
+		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"AudioEvent size", unsafe.Sizeof(AudioEvent{}), wantAudioEventSize},
 		{"AudioEvent.Sound", unsafe.Offsetof(AudioEvent{}.Sound), wantAudioEventSound},
 		{"AudioEvent.Pos", unsafe.Offsetof(AudioEvent{}.Pos), wantAudioEventPosition},

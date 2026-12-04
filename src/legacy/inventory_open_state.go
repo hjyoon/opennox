@@ -12,7 +12,7 @@ import (
 func Nox_xxx_clientIsObserver_4372E0() int {
 	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word))
 	// The original reads the whole active word, including three reserved bytes.
-	return bool2int(player != nil && *(*uint32)(unsafe.Pointer(&player.Active)) == 1 && player.Field3680&3 != 0)
+	return bool2int(player != nil && *(*uint32)(unsafe.Pointer(&player.Active)) == 1 && player.StatusFlags&3 != 0)
 }
 
 func Nox_xxx_playerAnimCheck_4372B0() int {

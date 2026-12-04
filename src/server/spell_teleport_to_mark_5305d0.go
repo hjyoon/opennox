@@ -47,7 +47,7 @@ func SpellTeleportToMarkCreate5305D0(record *DurSpell, rt SpellTeleportToMarkRun
 	}
 	if source.ObjClass.Has(object.ClassPlayer) {
 		index, ok := teleportMarkIndex530650(spell.ID(record.Spell))
-		if !ok || source.UpdateData == nil || source.UpdateDataPlayer().Field29[index] == nil {
+		if !ok || source.UpdateData == nil || source.UpdateDataPlayer().TeleportMarkers[index] == nil {
 			return 1
 		}
 	}
@@ -84,7 +84,7 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 			return 1
 		}
 		data := source.UpdateDataPlayer()
-		marker := data.Field29[index]
+		marker := data.TeleportMarkers[index]
 		if marker == nil {
 			return 1
 		}
@@ -102,7 +102,7 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 			rt.Audio(onSound, unit, kind, code)
 		}
 		play(record.Target48, 0, 0)
-		rt.Teleport(record.Target48, &data.Field29[index].PosVec)
+		rt.Teleport(record.Target48, &data.TeleportMarkers[index].PosVec)
 		if !record.Target48.HasEnchant(ENCHANT_INVISIBLE) {
 			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, origin)
 			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
@@ -110,16 +110,16 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 		} else if target = record.Target48; target.ObjClass.Has(object.ClassPlayer) {
 			play(target, 2, target.NetCode)
 		}
-		marker = data.Field29[index]
+		marker = data.TeleportMarkers[index]
 		marker.Field34 = rt.Frame()
 		shift := uint(index * 8)
-		charge := byte(data.Field39 >> shift)
+		charge := byte(data.TeleportMarkerCharges >> shift)
 		charge--
-		data.Field39 = data.Field39&^(uint32(0xff)<<shift) | uint32(charge)<<shift
+		data.TeleportMarkerCharges = data.TeleportMarkerCharges&^(uint32(0xff)<<shift) | uint32(charge)<<shift
 		if charge == 0 {
-			rt.SendPointFX(netmsg.MSG_FX_BLUE_SPARKS, data.Field29[index].PosVec)
-			rt.DelayedDelete(data.Field29[index])
-			data.Field29[index] = nil
+			rt.SendPointFX(netmsg.MSG_FX_BLUE_SPARKS, data.TeleportMarkers[index].PosVec)
+			rt.DelayedDelete(data.TeleportMarkers[index])
+			data.TeleportMarkers[index] = nil
 		}
 	}
 	caster := record.Caster16

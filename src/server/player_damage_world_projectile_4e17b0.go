@@ -50,7 +50,7 @@ func playerDamageWorldProjectile4E17B0(
 		if ud.Player == nil {
 			return reject("missing world projectile player info")
 		}
-		if ud.Player.Field3680&1 != 0 {
+		if ud.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
 		absorption = math.Float32frombits(ud.Field57)

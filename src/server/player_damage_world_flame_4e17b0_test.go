@@ -248,7 +248,7 @@ func TestPlayerDamageWorldFlame4E17B0EarlyGates(t *testing.T) {
 				case "coop":
 					a = v
 				case "observer-disabled":
-					v.UpdateDataPlayer().Player.Field3680 |= 1
+					v.UpdateDataPlayer().Player.StatusFlags |= 1
 				}
 				calls, audio := 0, 0
 				r := PlayerDamageRuntime4E17B0{

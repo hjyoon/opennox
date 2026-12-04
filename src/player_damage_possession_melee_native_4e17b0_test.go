@@ -85,7 +85,7 @@ func TestPlayerDamagePossessionMeleeNative4E17B0(t *testing.T) {
 				for _, free := range []func(){freeUD, freePlayer, freeSourceUD, freeSourcePlayerUD, freeSourcePlayer, freeHealth, freeInit} {
 					t.Cleanup(free)
 				}
-				*player = server.Player{PlayerInd: 7, Field3680: 0x22, CameraFollowObj: source}
+				*player = server.Player{PlayerInd: 7, StatusFlags: 0x22, CameraFollowObj: source}
 				*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field57: math.Float32bits(0.25), Field21: math.Float32bits(0.5), Field76: 88, Field75: 77}
 				*sourcePlayer = server.Player{PlayerInd: 8}
 				*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
@@ -118,8 +118,8 @@ func TestPlayerDamagePossessionMeleeNative4E17B0(t *testing.T) {
 				if kind.class == object.ClassSimple {
 					wantPos = item.PrevPos // 004E0EA7: SIMPLE records its own position.
 				}
-				if !target.CallDamage(source, weapon, 5, kind.typ) || health.Cur != wantHP || player.Field3680 != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.Field76 != 1 || ud.Field75 != uint32(attack.TypeInd) || ud.Field21 != math.Float32bits(carry) || target.Obj130 != attack || target.Pos132 != wantPos || target.Field131 != uint32(kind.typ) || target.Frame134 != 1400 || *source != beforeSource || *item != beforeItem || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
-					t.Fatalf("native melee possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p position=%v want=%v", health.Cur, player.Field3680, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), target.Obj130, target.Pos132, wantPos)
+				if !target.CallDamage(source, weapon, 5, kind.typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.Field76 != 1 || ud.Field75 != uint32(attack.TypeInd) || ud.Field21 != math.Float32bits(carry) || target.Obj130 != attack || target.Pos132 != wantPos || target.Field131 != uint32(kind.typ) || target.Frame134 != 1400 || *source != beforeSource || *item != beforeItem || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
+					t.Fatalf("native melee possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p position=%v want=%v", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), target.Obj130, target.Pos132, wantPos)
 				}
 				t.Logf("C->possessed melee: target=%p update=%p player=%p source=%p item=%p HP=60->%d status=0x22->0x20 camera cleared, normal update restored", target, ud, player, source, item, wantHP)
 			})

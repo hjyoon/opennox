@@ -150,7 +150,7 @@ func suddenDeathNativeReadWord40A970(address unsafe.Pointer) uint32 {
 }
 
 func suddenDeathNativeReadStatus40A970(player unsafe.Pointer) uint32 {
-	offset := unsafe.Offsetof(server.Player{}.Field3680)
+	offset := unsafe.Offsetof(server.Player{}.StatusFlags)
 	address := player
 	if player != nil {
 		address = unsafe.Add(player, offset)

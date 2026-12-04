@@ -246,10 +246,10 @@ func handleClientStatusNative48EA70(data []byte, hooks clientStatusPacketHooks48
 		return clientStatusReportPacketSize48EA70
 	}
 	if hooks.onClientStatus != nil {
-		hooks.onClientStatus(player.Field3680)
+		hooks.onClientStatus(player.StatusFlags)
 	}
 	if hooks.setPoisoned != nil {
-		hooks.setPoisoned(int((player.Field3680 >> 10) & 1))
+		hooks.setPoisoned(int((player.StatusFlags >> 10) & 1))
 	}
 	return clientStatusReportPacketSize48EA70
 }

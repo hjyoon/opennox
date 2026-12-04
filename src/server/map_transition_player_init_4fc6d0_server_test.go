@@ -47,7 +47,7 @@ func TestMapTransitionPlayerInitNative4FC6D0LayoutAndWidths(t *testing.T) {
 		updatePlayer:     unsafe.Offsetof(PlayerUpdateData{}.Player),
 		updateField138:   unsafe.Offsetof(PlayerUpdateData{}.Field138),
 		playerIndex:      unsafe.Offsetof(Player{}.PlayerInd),
-		playerField3680:  unsafe.Offsetof(Player{}.Field3680),
+		playerField3680:  unsafe.Offsetof(Player{}.StatusFlags),
 		playerField4792:  unsafe.Offsetof(Player{}.Field4792),
 		updateSize:       unsafe.Sizeof(PlayerUpdateData{}),
 		playerSize:       unsafe.Sizeof(Player{}),
@@ -56,7 +56,7 @@ func TestMapTransitionPlayerInitNative4FC6D0LayoutAndWidths(t *testing.T) {
 		t.Fatalf("native layout = %+v, want %+v", got, want)
 	}
 	if unsafe.Sizeof(PlayerUpdateData{}.Field138) != 4 ||
-		unsafe.Sizeof(Player{}.Field3680) != 4 ||
+		unsafe.Sizeof(Player{}.StatusFlags) != 4 ||
 		unsafe.Sizeof(Player{}.Field4792) != 4 ||
 		unsafe.Sizeof(Player{}.PlayerInd) != 1 {
 		t.Fatal("map-transition fields lost their original scalar widths")
@@ -185,7 +185,7 @@ func TestMapTransitionPlayerInitNative4FC6D0OnlineUsesLowBytesAndNativeEnchant(t
 	data := make([]PlayerUpdateData, len(fields))
 	for i, field := range fields {
 		player := &s.Players.list[field.index]
-		*player = Player{Active: 1, PlayerInd: field.index, Field3680: field.field3680}
+		*player = Player{Active: 1, PlayerInd: field.index, StatusFlags: field.field3680}
 		unit := &Object{ObjClass: object.ClassPlayer}
 		units[field.index] = unit
 		player.PlayerUnit = unit

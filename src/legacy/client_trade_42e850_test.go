@@ -87,7 +87,7 @@ func TestClientTrade42E850PreservesNativePointersAndQueuesPacket(t *testing.T) {
 		t.Fatalf("queued packet = % X, want % X", got, want)
 	}
 
-	player.Field3680 = 2
+	player.StatusFlags = 2
 	Nox_xxx_clientTrade_42E850(dr)
 	if got := list.CopyPacketsA(ntype.PlayerInd(31), netlist.Kind0); len(got) != 0 {
 		t.Fatalf("status-gated queue = % X, want empty", got)

@@ -234,7 +234,7 @@ func (v *monsterCastArena) state() monsterCastState {
 		}
 		s.Updates[i] = monsterCastUpdateState{Flags: uint32(u.StatusFlags), Accuracy: math.Float32bits(u.Field330), Frame: u.Field120_1, Ready: u.Field120_2, Index: u.AIStackInd, HeadSpell: h.ArgU32(0), HeadArg2: arg2, HeadArg3: h.ArgU32(3), Definition: def}
 		for j, m := range v.updates {
-			if m == v.players[i].Field73 {
+			if m == v.players[i].BotMonsterUpdate {
 				s.PlayerLinks[i] = j
 			}
 		}
@@ -273,7 +273,7 @@ func (v *monsterCastArena) prepare(c monsterCastCase) {
 		u.MonsterDef = v.definitions[i]
 		u.SoundSet122 = v.voice
 		u.Field545 = v.players[i]
-		v.players[i].Field73 = u
+		v.players[i].BotMonsterUpdate = u
 		v.definitions[i].MissileAttackFrame216 = s.DefinitionFrame
 		for j := range u.AIStack {
 			h := &u.AIStack[j]
@@ -390,7 +390,7 @@ func (v *monsterCastArena) run(t *testing.T, route int, c monsterCastCase) {
 			case "unit-update":
 				v.objects[0].UpdateData = v.updatePointer(int(m.Value))
 			case "player-link":
-				v.players[0].Field73 = v.updates[m.Value]
+				v.players[0].BotMonsterUpdate = v.updates[m.Value]
 			case "unit-position":
 				v.objects[0].PosVec = types.Pointf{X: 81.1, Y: -29.3}
 			case "target-position":
@@ -438,7 +438,7 @@ func (v *monsterCastArena) run(t *testing.T, route int, c monsterCastCase) {
 			if index < 2 {
 				unit.UpdateData = unsafe.Pointer(v.updates[index])
 			} else {
-				unit.UpdateData = unsafe.Pointer(v.players[index-2].Field73)
+				unit.UpdateData = unsafe.Pointer(v.players[index-2].BotMonsterUpdate)
 			}
 			unit.ObjClass = unit.ObjClass&^object.ClassPlayer | object.ClassMonster
 			unit.ObjSubClass = 16
@@ -523,7 +523,7 @@ func TestMonsterCastNativeLayoutCABI(t *testing.T) {
 	u := server.MonsterUpdateData{}
 	a := server.AIStackItem{}
 	arg := server.SpellAcceptArg{}
-	want := [24]uintptr{v[0], unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.VelVec), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Sizeof(a), unsafe.Offsetof(a.Args), unsafe.Offsetof(a.Field5), unsafe.Offsetof(u.Field120_1), unsafe.Offsetof(u.Field120_2), unsafe.Offsetof(u.MonsterDef), unsafe.Offsetof(u.SoundSet122), unsafe.Offsetof(u.AIStackInd), unsafe.Offsetof(u.AIStack), unsafe.Offsetof(u.Field330), unsafe.Offsetof(u.StatusFlags), unsafe.Offsetof(server.PlayerUpdateData{}.Field73), unsafe.Offsetof(server.MonsterDef{}.MissileAttackFrame216)}
+	want := [24]uintptr{v[0], unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.VelVec), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Sizeof(a), unsafe.Offsetof(a.Args), unsafe.Offsetof(a.Field5), unsafe.Offsetof(u.Field120_1), unsafe.Offsetof(u.Field120_2), unsafe.Offsetof(u.MonsterDef), unsafe.Offsetof(u.SoundSet122), unsafe.Offsetof(u.AIStackInd), unsafe.Offsetof(u.AIStack), unsafe.Offsetof(u.Field330), unsafe.Offsetof(u.StatusFlags), unsafe.Offsetof(server.PlayerUpdateData{}.BotMonsterUpdate), unsafe.Offsetof(server.MonsterDef{}.MissileAttackFrame216)}
 	if v != want || v[0] > unsafe.Sizeof(o) {
 		t.Fatal("independent native C/Go layouts differ", v, want)
 	}

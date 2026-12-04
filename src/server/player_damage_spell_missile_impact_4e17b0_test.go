@@ -88,7 +88,7 @@ func TestPlayerDamageSpellMissileImpactEarly4E17B0(t *testing.T) {
 				v, a, w := spellMissileImpactFixture4E17B0(t, owner)
 				ud := v.UpdateDataPlayer()
 				ud.Field76, ud.Field75 = 88, 77
-				ud.Player.Field3680, ud.Player.CameraFollowObj = 2, w
+				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, w
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				switch gate {
 				case "no-update":
@@ -104,7 +104,7 @@ func TestPlayerDamageSpellMissileImpactEarly4E17B0(t *testing.T) {
 						return 1400
 					}
 				case "observer":
-					ud.Player.Field3680 |= 1
+					ud.Player.StatusFlags |= 1
 				case "Coop-self":
 					w.ObjOwner, a = v, v
 					r.CoopMode = func() bool { return true }
@@ -140,7 +140,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 			t.Run(owner+"/"+defense, func(t *testing.T) {
 				v, a, w := spellMissileImpactFixture4E17B0(t, owner)
 				cached := v.UpdateDataPlayer()
-				cached.Player.Field3680, cached.Player.CameraFollowObj = 2, w
+				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, w
 				cached.Field57, cached.Field21 = math.Float32bits(.25), math.Float32bits(.125)
 				cached.Field76, cached.Field75 = 88, 77
 				if defense == "shield" || defense == "excluded" {
@@ -149,7 +149,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 				if defense == "GreatSword" {
 					cached.Player.WeaponEquip = 0x400
 				}
-				live := &PlayerUpdateData{Player: &Player{Field3680: 2, CameraFollowObj: a}, State: PlayerState13,
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: a}, State: PlayerState13,
 					Field57: math.Float32bits(.5), Field21: math.Float32bits(.5), Field76: 31, Field75: 33}
 				item := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 30}}
 				if defense == "GreatSword" {
@@ -395,7 +395,7 @@ func TestPlayerDamageSpellMissileImpactUseBoundaries4E17B0(t *testing.T) {
 				ud.Player = nil
 				marker = 88
 			case "observe":
-				ud.Player.Field3680 = 2
+				ud.Player.StatusFlags = 2
 				ud.Player.CameraFollowObj = w
 				r.ObserveClear = nil
 			case "exclude":

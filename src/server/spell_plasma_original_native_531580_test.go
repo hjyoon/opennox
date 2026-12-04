@@ -166,7 +166,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				objs[i] = Object{TypeInd: in.Types[i], ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.ObjectFlags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Direction1: Dir16(in.Directions[i]), UpdateData: unsafe.Pointer(&updates[in.Updates[i]])}
 				objs[i].UseData.Ptr = unsafe.Pointer(&wands[in.UseData[i]])
 				updates[i].EquippedWeapon = obj(in.Equipped[i])
-				updates[i].CursorObj = obj(in.Cursors[i])
+				updates[i].CursorTarget = obj(in.Cursors[i])
 				updates[i].Player = &players[in.PlayerLinks[i]]
 				players[i].PlayerInd = in.PlayerIndices[i]
 				wands[i] = WandUseData{Flags: in.Wands[i][0], Charge: uint8(in.Wands[i][1]), MaxCharge: uint8(in.Wands[i][2]), Progress: in.Wands[i][3]}
@@ -212,7 +212,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 					s.Updates[i] = ui(o.UpdateData)
 					s.UseData[i] = wi(o.UseData.Ptr)
 					s.Equipped[i] = idx(d.EquippedWeapon)
-					s.Cursors[i] = idx(d.CursorObj)
+					s.Cursors[i] = idx(d.CursorTarget)
 					s.PlayerLinks[i] = pi(d.Player)
 					s.PlayerIndices[i] = players[i].PlayerInd
 					s.Wands[i] = [4]uint32{w.Flags, uint32(w.Charge), uint32(w.MaxCharge), w.Progress}
@@ -281,7 +281,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				case "equipped-b":
 					updates[0].EquippedWeapon = obj(7)
 				case "cursor-b":
-					updates[0].CursorObj = obj(3)
+					updates[0].CursorTarget = obj(3)
 				case "player-b":
 					updates[0].Player = &players[1]
 				case "caster-position":

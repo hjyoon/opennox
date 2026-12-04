@@ -129,9 +129,9 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 		data.Before[i], data.After[i] = byte(0x71+i), byte(0xa7-i)
 	}
 	source.Object = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&data.Data), PosVec: types.Ptf(110, 210)}
-	data.Data.Field29[slot] = marker
+	data.Data.TeleportMarkers[slot] = marker
 	shift := uint(slot * 8)
-	data.Data.Field39 = uint32(0xfedcba98)&^(uint32(255)<<shift) | uint32(charges)<<shift
+	data.Data.TeleportMarkerCharges = uint32(0xfedcba98)&^(uint32(255)<<shift) | uint32(charges)<<shift
 	id := spell.SPELL_TELEPORT_POP
 	create, update := legacy.Get_nox_xxx_castTele_530820(), legacy.Get_sub_530880()
 	if family == "mark" || family == "other" {
@@ -148,10 +148,10 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	raw := func(p unsafe.Pointer, size uintptr) []byte { return unsafe.Slice((*byte)(p), size) }
 	sourceBefore := append([]byte(nil), raw(unsafe.Pointer(source), unsafe.Sizeof(*source))...)
 	expectedData := append([]byte(nil), raw(unsafe.Pointer(data), unsafe.Sizeof(*data))...)
-	chargeOffset := unsafe.Offsetof(dataFrame{}.Data) + unsafe.Offsetof(server.PlayerUpdateData{}.Field39)
-	binary.NativeEndian.PutUint32(expectedData[chargeOffset:], data.Data.Field39&^(uint32(255)<<shift)|uint32(charges-1)<<shift)
+	chargeOffset := unsafe.Offsetof(dataFrame{}.Data) + unsafe.Offsetof(server.PlayerUpdateData{}.TeleportMarkerCharges)
+	binary.NativeEndian.PutUint32(expectedData[chargeOffset:], data.Data.TeleportMarkerCharges&^(uint32(255)<<shift)|uint32(charges-1)<<shift)
 	if charges == 1 {
-		offset := unsafe.Offsetof(dataFrame{}.Data) + unsafe.Offsetof(server.PlayerUpdateData{}.Field29) + uintptr(slot)*unsafe.Sizeof(uintptr(0))
+		offset := unsafe.Offsetof(dataFrame{}.Data) + unsafe.Offsetof(server.PlayerUpdateData{}.TeleportMarkers) + uintptr(slot)*unsafe.Sizeof(uintptr(0))
 		for i := uintptr(0); i < unsafe.Sizeof(uintptr(0)); i++ {
 			expectedData[offset+i] = 0
 		}

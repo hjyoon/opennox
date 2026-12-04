@@ -36,7 +36,7 @@ func TestShopExitNativeCABI50F4C0(t *testing.T) {
 				session := world.NewShopSessionNative50E8F0(unit, merchant)
 				session.Active = 1
 				update := unit.UpdateDataPlayer()
-				update.Trade70 = session
+				update.TradeSession = session
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(session)) <= 0xffffffff {
 					t.Fatal("session must exercise high addresses")
 				}
@@ -44,13 +44,13 @@ func TestShopExitNativeCABI50F4C0(t *testing.T) {
 				world.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 					sends++
 					if sends != 1 || index != 31 || related != nil || remove != 1 || sequence != 1 ||
-						!bytes.Equal(packet, []byte{0xc9, 0x02}) || session.Active != 0 || update.Trade70 != nil {
+						!bytes.Equal(packet, []byte{0xc9, 0x02}) || session.Active != 0 || update.TradeSession != nil {
 						t.Fatal("shop close state or packet")
 					}
 					return 0
 				}
 				cfixture.ShopExitFixtureCall(route, session)
-				if sends != 1 || world.IsTradeSessionNative(session) != quest || update.Trade70 != nil {
+				if sends != 1 || world.IsTradeSessionNative(session) != quest || update.TradeSession != nil {
 					t.Fatal("shop close did not establish the expected ownership")
 				}
 				if got := world.ClearQuestShopSessionNative510E20(31); got != quest {

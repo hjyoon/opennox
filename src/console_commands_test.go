@@ -190,7 +190,7 @@ func TestConsoleMuteUsesNativePlayersAndBothMasks(t *testing.T) {
 	p := s.Players.ByIndRaw(1)
 	p.Active, p.PlayerInd = 1, 1
 	p.SetName("Red Dragon")
-	p.Field3680 = 0x100
+	p.StatusFlags = 0x100
 	for _, tt := range []struct {
 		input string
 		want  uint32
@@ -198,19 +198,19 @@ func TestConsoleMuteUsesNativePlayersAndBothMasks(t *testing.T) {
 		{`MUTE "red dragon"`, 0x108}, {`MUTE ALL "Red Dragon"`, 0x10C},
 		{`UNMUTE "Red Dragon"`, 0x104}, {`UNMUTE ALL "Red Dragon"`, 0x100},
 	} {
-		if !consoleCommandTestExec(c, tt.input) || p.Field3680 != tt.want {
-			t.Fatalf("%s: status %#x want %#x", tt.input, p.Field3680, tt.want)
+		if !consoleCommandTestExec(c, tt.input) || p.StatusFlags != tt.want {
+			t.Fatalf("%s: status %#x want %#x", tt.input, p.StatusFlags, tt.want)
 		}
 	}
 	host := s.Players.ByIndRaw(server.HostPlayerIndex)
 	host.Active, host.PlayerInd = 1, server.HostPlayerIndex
 	host.SetName("Host")
 	consoleCommandTestExec(c, "mute Host")
-	if host.Field3680&8 != 0 {
+	if host.StatusFlags&8 != 0 {
 		t.Fatal("host muted itself locally")
 	}
 	consoleCommandTestExec(c, "mute all Host")
-	if host.Field3680&4 == 0 {
+	if host.StatusFlags&4 == 0 {
 		t.Fatal("global mute did not include host")
 	}
 	consoleCommandTestExec(c, "list users")

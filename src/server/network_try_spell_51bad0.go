@@ -30,11 +30,11 @@ func (s *Server) NetworkTrySpell51BAD0(data []byte, pl *Player, u *Object, updat
 		return 0, false
 	}
 	allowed := true
-	if pl.Field3680&0x1 != 0 {
+	if pl.StatusFlags&0x1 != 0 {
 		s.NetPriMsgToPlayer(u, "GeneralPrint:NoSpellWarningGeneral", 0)
 		allowed = false
 	}
-	if pl.Field3680&0x2 != 0 {
+	if pl.StatusFlags&0x2 != 0 {
 		s.NetPriMsgToPlayer(u, "GeneralPrint:ConjureNoSpellWarning1", 0)
 		allowed = false
 	}
@@ -56,8 +56,8 @@ func (s *Server) NetworkTrySpell51BAD0(data []byte, pl *Player, u *Object, updat
 	first := spell.ID(spells[0])
 	shouldInsert := count != 1 ||
 		!s.Spells.HasFlags(first, things.SpellOffensive) ||
-		update.CursorObj == nil ||
-		s.IsEnemyTo(u, update.CursorObj) ||
+		update.CursorTarget == nil ||
+		s.IsEnemyTo(u, update.CursorTarget) ||
 		noxflags.HasGame(noxflags.GameModeQuest)
 	if shouldInsert && insert(u, &spells[0], count, 3, int32(targetMode)) == 0 && count == 1 {
 		for _, raw := range spells {

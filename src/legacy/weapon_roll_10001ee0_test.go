@@ -267,7 +267,7 @@ func TestWeaponRoll10001EE0UnequippedIgnoresDirectionAndStopsAfterEquip(t *testi
 }
 
 func TestWeaponRollNative10001EE0KeepsNativeObjectLinks(t *testing.T) {
-	playerData := &server.Player{Field3680: 0}
+	playerData := &server.Player{StatusFlags: 0}
 	playerData.Info().SetPlayerClass(player.Warrior)
 	update := &server.PlayerUpdateData{State: server.PlayerState2, Player: playerData}
 	owner := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}

@@ -63,7 +63,7 @@ func TestActivatePoison4EE7E0NativeLayouts(t *testing.T) {
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
-		{"Player.Field3680", unsafe.Offsetof(Player{}.Field3680), wantPlayerFlags},
+		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
 		{"HealthData.Field16", unsafe.Offsetof(HealthData{}.Field16), 16},
 		{"poison argument width", unsafe.Sizeof(int32(0)), 4},
@@ -137,7 +137,7 @@ func TestActivatePoisonNative4EE7E0PlayerAndMonsterGates(t *testing.T) {
 		return 0
 	}
 
-	player := &Player{Field3680: 1}
+	player := &Player{StatusFlags: 1}
 	playerUnit := &Object{
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player}),

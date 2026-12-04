@@ -75,7 +75,7 @@ func nox_xxx_useLesserFireballStaff_53F290(owner, wand *server.Object) bool {
 }
 
 // nox_xxx_useWandCastSpell_53F4F0 restores WandCastUse with a native
-// SpellAcceptArg. In particular, CursorObj remains a full-width Object pointer.
+// SpellAcceptArg. In particular, CursorTarget remains a full-width Object pointer.
 func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
 	data := wand.UseData.AsWand()
 	s := noxServer
@@ -92,8 +92,8 @@ func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
 	if owner.Class().Has(object.ClassPlayer) {
 		update := owner.UpdateDataPlayer()
 		arg.Pos = types.Point2f(update.Player.CursorVec)
-		if update.CursorObj != nil {
-			arg.Obj = update.CursorObj
+		if update.CursorTarget != nil {
+			arg.Obj = update.CursorTarget
 		}
 	}
 	data.Flags |= 4

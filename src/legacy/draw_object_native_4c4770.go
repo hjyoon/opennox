@@ -104,7 +104,7 @@ func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Pla
 		!(dr.Field27() == uint32(legacyWords.dword_5d4594_1321520) && local.HasEnchant(server.ENCHANT_INFRAVISION)) {
 		return true
 	}
-	if player != nil && player.Field3680&1 != 0 {
+	if player != nil && player.StatusFlags&1 != 0 {
 		drawObjectSetAlpha(0x80)
 		return true
 	}
@@ -157,7 +157,7 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 	if dr.Class().Has(object.ClassPlayer) {
 		localCode := uint32(ClientPlayerNetCode())
 		info := lookupPlayerByNetCode417040(dr.Field32())
-		if info != nil && info.Field3680&1 != 0 {
+		if info != nil && info.StatusFlags&1 != 0 {
 			if localCode != dr.Field32() {
 				return
 			}

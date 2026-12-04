@@ -76,7 +76,7 @@ func playerDamageWeaponlessRawSpell4E17B0(
 			return reject("missing raw spell player info")
 		}
 		armorFlags = ud.Player.ArmorEquip
-		if ud.Player.Field3680&1 != 0 {
+		if ud.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
 	} else {

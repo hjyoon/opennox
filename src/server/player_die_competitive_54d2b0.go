@@ -105,7 +105,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 			return playerDieUnsupported54D2B0(runtime, "competitive scoring", unit)
 		}
 	}
-	if update.Trade70 != nil && runtime.CancelTrade == nil {
+	if update.TradeSession != nil && runtime.CancelTrade == nil {
 		return playerDieUnsupported54D2B0(runtime, "missing shop death service", unit)
 	}
 
@@ -203,10 +203,10 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 		unit.BuffsDur[i] = 0
 		unit.BuffsPower[i] = 0
 	}
-	if update.Trade70 != nil {
-		runtime.CancelTrade(update.Trade70)
+	if update.TradeSession != nil {
+		runtime.CancelTrade(update.TradeSession)
 	}
-	update.Trade70 = nil
+	update.TradeSession = nil
 	playerDieQuestNative54D2B0(unit, update, runtime)
 	return true
 }

@@ -93,7 +93,7 @@ func TestE2EMarkFixtureDoesNotSupplyResults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	protected := map[string]bool{"ObjOwner": true, "Field29": true, "Field34": true, "Field32": true, "Field39": true, "Cur": true, "ManaCur": true, "Buffs": true, "BuffsDur": true, "BuffsPower": true, "NetCode": true, "ScriptIDVal": true}
+	protected := map[string]bool{"ObjOwner": true, "Field29": true, "TeleportMarkers": true, "Field34": true, "Field32": true, "Field39": true, "TeleportMarkerCharges": true, "Cur": true, "ManaCur": true, "Buffs": true, "BuffsDur": true, "BuffsPower": true, "NetCode": true, "ScriptIDVal": true}
 	ast.Inspect(file, func(n ast.Node) bool {
 		if assignment, ok := n.(*ast.AssignStmt); ok {
 			for _, lhs := range assignment.Lhs {

@@ -209,7 +209,7 @@ func monsterGeneratorPick54EBA0(
 			continue
 		}
 		player := unit.UpdateDataPlayer().Player
-		if player == nil || byte(player.Field3680)&1 != 0 {
+		if player == nil || byte(player.StatusFlags)&1 != 0 {
 			continue
 		}
 		distance := generator.PosVec.Sub(unit.PosVec).Len()

@@ -149,10 +149,10 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 	if record.Target48 == nil {
 		caster = record.Caster16
 		var cursor *Object
-		// +288 is CursorObj only in PlayerUpdateData; the monster DWORD at
+		// +288 is CursorTarget only in PlayerUpdateData; the monster DWORD at
 		// the same PE32 offset is not a pointer in the native monster record.
 		if uint8(caster.ObjClass)&4 != 0 {
-			cursor = caster.UpdateDataPlayer().CursorObj
+			cursor = caster.UpdateDataPlayer().CursorTarget
 		}
 		rt.Selection.Target = nil
 		// FCOMP tests C0|C3: unordered accepts the cursor, too. The enemy

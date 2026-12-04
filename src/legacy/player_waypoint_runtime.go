@@ -12,7 +12,7 @@ func setPlayerWaypoint(o *server.Object, x, y float32) {
 		return
 	}
 	u := (*server.PlayerUpdateData)(o.UpdateData)
-	if u.Player == nil || u.Player.Field3680&3 != 0 || int(u.CustomWaypointWrite) >= len(u.CustomWaypoints) {
+	if u.Player == nil || u.Player.StatusFlags&3 != 0 || int(u.CustomWaypointWrite) >= len(u.CustomWaypoints) {
 		return
 	}
 	i := u.CustomWaypointWrite

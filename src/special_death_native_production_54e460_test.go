@@ -120,9 +120,9 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 	t.Cleanup(freePlayer)
 	update := (*server.PlayerUpdateData)(parent.UpdateData)
 	update.Player = player
-	update.Field29 = [4]*server.Object{unit, nil, parent, nil}
+	update.TeleportMarkers = [4]*server.Object{unit, nil, parent, nil}
 	if mode == "marker-duplicate" {
-		update.Field29[2] = unit
+		update.TeleportMarkers[2] = unit
 	}
 	if entry == 0 && mode != "marker-no-owner" {
 		unit.ObjOwner = parent
@@ -228,7 +228,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 		t.Fatal("complete actual source/parent native guards outside exact lifecycle writes")
 	}
 	if entry == 0 && mode != "marker-no-owner" {
-		off := int(unsafe.Offsetof(update.Field29))
+		off := int(unsafe.Offsetof(update.TeleportMarkers))
 		clear(updateFrame[off : off+int(unsafe.Sizeof(uintptr(0)))])
 	}
 	if !bytes.Equal(updateFrame, unsafe.Slice((*byte)(parent.UpdateData), int(unsafe.Sizeof(*update)))) {

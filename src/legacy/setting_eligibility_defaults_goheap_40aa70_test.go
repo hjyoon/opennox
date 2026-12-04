@@ -272,9 +272,9 @@ func seExtraInitializePlayer40AA70(t *testing.T, p *server.Player, in *seExtraIn
 	p.ArmorEquip, p.WeaponEquip, p.NetCodeVal = 0xa5a50001, 0x5a5a0002, 0x87654321
 	// Only the argument role has a status field in the original narrow input.
 	// Other complete Go Player allocations retain an unrelated scalar canary.
-	p.Field3680 = 0xa5b60100
+	p.StatusFlags = 0xa5b60100
 	if token == in.Args[0] {
-		p.Field3680 = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 3680, 4))
+		p.StatusFlags = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 3680, 4))
 	}
 	p.Field2068 = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 2068, 4))
 	p.Field2140 = binary.LittleEndian.Uint32(seExtraBytes40AA70(t, in, token, 2140, 4))
@@ -451,7 +451,7 @@ func TestSettingEligibilityPinnedGoHeap40AA70(t *testing.T) {
 			*(*uint32)(cell) = in.InitialWords["005d5348"]
 			defer func() { *(*uint32)(cell) = oldGlobal }()
 			layout := cfixture.SettingEligibilityFixtureCLayout40AA70()
-			named := [3]uintptr{unsafe.Offsetof(server.Player{}.Field3680), unsafe.Offsetof(server.Player{}.Field2068), unsafe.Offsetof(server.Player{}.Field2140)}
+			named := [3]uintptr{unsafe.Offsetof(server.Player{}.StatusFlags), unsafe.Offsetof(server.Player{}.Field2068), unsafe.Offsetof(server.Player{}.Field2140)}
 			for i, f := range layout {
 				if f.Offset != named[i] || f.Width != 4 {
 					t.Fatal("actual C/Go named DWORD layout")

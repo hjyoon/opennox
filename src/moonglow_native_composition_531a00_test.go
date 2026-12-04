@@ -124,7 +124,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 	data.Data.Player = &info.Player
 	source.Object = server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(&data.Data), PosVec: types.Ptf(100, 200)}
 	if mode == "player-cursor" {
-		info.Player.Field3680 = 0x10
+		info.Player.StatusFlags = 0x10
 	}
 	if mode == "nonplayer-light" {
 		source.Object.ObjClass = object.ClassSimple | object.ClassClientPersist

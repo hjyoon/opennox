@@ -137,7 +137,7 @@ func (s *Server) playerIncrementElimDeath4D8D40(obj *server.Object) {
 
 	if legacy.Sub_40AA00() != 0 && legacy.Sub_40AA20() == 0 {
 		for current := s.Players.First(); current != nil; current = s.Players.Next(current) {
-			if current.Field3680&1 != 0 {
+			if current.StatusFlags&1 != 0 {
 				s.NeedPlayerStatus4174F0(current, 256)
 			}
 		}

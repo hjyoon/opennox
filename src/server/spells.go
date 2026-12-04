@@ -419,7 +419,7 @@ func (sp *serverSpells) RefreshLocalizedText() {
 func (s *Server) Nox_xxx_spellFlySearchTarget(pos *types.Pointf, mslo Obj, sflags things.SpellFlags, dist float32, a5 int, self *Object) *Object {
 	msl := ToObject(mslo)
 	if self != nil && self.Class().Has(object.ClassPlayer) && sflags.Has(things.SpellOffensive) {
-		if curTarg := self.UpdateDataPlayer().CursorObj; curTarg != nil {
+		if curTarg := self.UpdateDataPlayer().CursorTarget; curTarg != nil {
 			if s.IsEnemyTo(self, curTarg) && ((a5 == 1) || (a5 == 0) && msl != curTarg) {
 				return curTarg
 			}
@@ -461,7 +461,7 @@ func (s *Server) Nox_xxx_spellFlySearchTarget(pos *types.Pointf, mslo Obj, sflag
 		if it.Class().Has(object.ClassMonster) && (it.SubClass()&0x8000 != 0) {
 			return true
 		}
-		if it.Class().Has(object.ClassPlayer) && it.ControllingPlayer().Field3680&0x1 != 0 {
+		if it.Class().Has(object.ClassPlayer) && it.ControllingPlayer().StatusFlags&0x1 != 0 {
 			return true
 		}
 		if it.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {

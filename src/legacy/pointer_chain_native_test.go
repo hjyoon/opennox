@@ -62,7 +62,7 @@ func TestPointerChainNativeLayout(t *testing.T) {
 	objectPrefix := unsafe.Offsetof(obj.ScriptPickup) + unsafe.Sizeof(obj.ScriptPickup)
 	updatePrefix := unsafe.Offsetof(update.QuestWarpGate) + unsafe.Sizeof(update.QuestWarpGate)
 	pointer := unsafe.Sizeof(uintptr(0))
-	want := [38]uintptr{pointer, objectPrefix, unsafe.Offsetof(obj.ObjClass), 4, unsafe.Offsetof(obj.ObjFlags), 4, unsafe.Offsetof(obj.UpdateData), pointer, updatePrefix, unsafe.Offsetof(update.Player), pointer, unsafe.Offsetof(update.Trade70), pointer, unsafe.Sizeof(player), unsafe.Offsetof(player.Lessons), 4, pointerChainNativePlayerField("field4652"), 4, pointerChainNativePlayerField("field4664"), 4, pointerChainNativePlayerField("field4692"), 4, unsafe.Offsetof(player.Field4792), 4, unsafe.Sizeof(session), unsafe.Offsetof(session.Active), 4, unsafe.Offsetof(session.ShopItems), pointer, unsafe.Sizeof(node), unsafe.Offsetof(node.Item), pointer, unsafe.Offsetof(node.Next), pointer, unsafe.Offsetof(obj.NetCode), 4, 4, pointer}
+	want := [38]uintptr{pointer, objectPrefix, unsafe.Offsetof(obj.ObjClass), 4, unsafe.Offsetof(obj.ObjFlags), 4, unsafe.Offsetof(obj.UpdateData), pointer, updatePrefix, unsafe.Offsetof(update.Player), pointer, unsafe.Offsetof(update.TradeSession), pointer, unsafe.Sizeof(player), unsafe.Offsetof(player.Lessons), 4, pointerChainNativePlayerField("field4652"), 4, pointerChainNativePlayerField("field4664"), 4, pointerChainNativePlayerField("field4692"), 4, unsafe.Offsetof(player.Field4792), 4, unsafe.Sizeof(session), unsafe.Offsetof(session.Active), 4, unsafe.Offsetof(session.ShopItems), pointer, unsafe.Sizeof(node), unsafe.Offsetof(node.Item), pointer, unsafe.Offsetof(node.Next), pointer, unsafe.Offsetof(obj.NetCode), 4, 4, pointer}
 	if got := pointerChainNativeLayoutC(); got != want {
 		t.Fatal("native pointer chain layouts", got, want)
 	}
@@ -132,7 +132,7 @@ func (a *pointerChainNativeArena) expectWord(t *testing.T, address, value uint32
 	case 0x21006000:
 		field = unsafe.Pointer(&a.session.Active)
 	case 0x21002000 + 280:
-		field = unsafe.Pointer(&a.update.Trade70)
+		field = unsafe.Pointer(&a.update.TradeSession)
 		pointer = true
 	case 0x21003000 + 2136:
 		field = unsafe.Pointer(&a.player.Lessons)
@@ -185,7 +185,7 @@ func (a *pointerChainNativeArena) run(t *testing.T, route int, c pointerChainNat
 	} else if c.Input.TradeRole == 2 {
 		active = a.other
 	}
-	storeForeignPointer(unsafe.Pointer(&a.update.Trade70), unsafe.Pointer(active))
+	storeForeignPointer(unsafe.Pointer(&a.update.TradeSession), unsafe.Pointer(active))
 	a.session.Active = c.Input.Value
 	pointerChainNativeSeedPlayer(a.player, c.Input.Value, c.Input.Counter, c.Input.StatusBits, c.Input.Gate)
 	var head *server.TradeItem

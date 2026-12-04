@@ -248,8 +248,8 @@ func (s *Server) startTradeNative50EF10(
 	if starterPlayer && starterUpdate == nil || otherPlayer && otherUpdate == nil {
 		return nil, TradeP2PStartInvalid50EF10
 	}
-	if starterUpdate != nil && starterUpdate.Trade70 != nil {
-		active := starterUpdate.Trade70
+	if starterUpdate != nil && starterUpdate.TradeSession != nil {
+		active := starterUpdate.TradeSession
 		// The original start routine quietly ignores another request for the
 		// participant already attached to this session. Only a different
 		// target produces StarterAlreadyTrading feedback.
@@ -259,7 +259,7 @@ func (s *Server) startTradeNative50EF10(
 		}
 		return nil, TradeP2PStartStarterBusy50EF10
 	}
-	if otherUpdate != nil && otherUpdate.Trade70 != nil {
+	if otherUpdate != nil && otherUpdate.TradeSession != nil {
 		return nil, TradeP2PStartOtherBusy50EF10
 	}
 
@@ -284,10 +284,10 @@ func (s *Server) startTradeNative50EF10(
 	session.Active = 1
 	session.StartFrame = frame
 	if starterUpdate != nil {
-		starterUpdate.Trade70 = session
+		starterUpdate.TradeSession = session
 	}
 	if otherUpdate != nil {
-		otherUpdate.Trade70 = session
+		otherUpdate.TradeSession = session
 	}
 	if sendStart != nil {
 		for _, unit := range [...]*Object{starter, other} {
@@ -335,8 +335,8 @@ func tradeP2PSendClose50F450(runtime TradeP2PRuntime50F3A0, unit *Object, packet
 }
 
 func tradeP2PClearPlayer50F490(session *TradeSession, unit *Object) {
-	if update, _, ok := tradeP2PPlayer50EF10(unit); ok && update.Trade70 == session {
-		update.Trade70 = nil
+	if update, _, ok := tradeP2PPlayer50EF10(unit); ok && update.TradeSession == session {
+		update.TradeSession = nil
 	}
 }
 

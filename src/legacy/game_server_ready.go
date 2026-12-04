@@ -36,7 +36,7 @@ func gameServerReady4DD180(index int32) int {
 			}
 		}
 	}
-	if player.Field3680&1 != 0 && player.PlayerUnit != nil {
+	if player.StatusFlags&1 != 0 && player.PlayerUnit != nil {
 		player.SetPos3632(player.PlayerUnit.PosVec)
 		if noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)

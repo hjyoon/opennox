@@ -99,7 +99,7 @@ func TestSourceLessPlayerElectricReloadsCarryAfterScale4E17B0(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, true)
 			armor := damageMeleeArmorFixture4E17B0(v, .5, .125)
 			cached := v.UpdateDataPlayer()
-			cached.Player.Field3680, cached.Player.CameraFollowObj = 2, v
+			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, v
 			first := &PlayerUpdateData{Player: &Player{}, Field21: math.Float32bits(.5), Field76: 71, Field75: 73}
 			last := &PlayerUpdateData{Player: &Player{}, Field57: math.Float32bits(.75), Field21: math.Float32bits(.25), Field76: 81, Field75: 83}
 			r := damageMeleeRuntimeFixture4E17B0(t)

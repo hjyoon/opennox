@@ -7,10 +7,10 @@ import "math"
 // unit's live record. Nil selected records preserve the original faults.
 func (unit *Object) PlayerBotCreate4FA700(rt PlayerBotCreateRuntime4FA700) uint32 {
 	player := (*PlayerUpdateData)(unit.UpdateData)
-	if player.Field73 == nil {
-		player.Field73 = rt.Allocate()
+	if player.BotMonsterUpdate == nil {
+		player.BotMonsterUpdate = rt.Allocate()
 	}
-	monster := player.Field73
+	monster := player.BotMonsterUpdate
 	if monster == nil {
 		return 0
 	}

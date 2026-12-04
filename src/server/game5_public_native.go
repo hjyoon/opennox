@@ -10,7 +10,7 @@ import (
 // PlayerCantTalkNative57A160 reads the native player record's chat restriction.
 // The original public name says CanTalk, but bit 3 means chat is restricted.
 func PlayerCantTalkNative57A160(pl *Player) bool {
-	return pl != nil && noxflags.HasGame(noxflags.GameClient) && (pl.Field3680>>3)&1 != 0
+	return pl != nil && noxflags.HasGame(noxflags.GameClient) && (pl.StatusFlags>>3)&1 != 0
 }
 
 // ReflectVelocityNative57B810 shares the original wall-normal reflection with

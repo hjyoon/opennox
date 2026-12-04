@@ -217,7 +217,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 		wantRayTypes = append(wantRayTypes, 8)
 	case "cursor-acquire":
 		r.Target48 = nil
-		update.CursorObj = target
+		update.CursorTarget = target
 		if !s.IsEnemyTo(source, target) {
 			t.Fatal("production cursor enemy prerequisite")
 		}

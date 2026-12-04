@@ -33,9 +33,9 @@ func magicWallReadyPlayerR281(t *testing.T, index byte, flags uint32, oldByte by
 		copy(unsafe.Slice((*byte)(unsafe.Pointer(pl)), int(unsafe.Sizeof(*pl))), original)
 	})
 	// alloc.New's argument supplies the type, not the initializer.
-	*pl = server.Player{PlayerInd: index, Field3680: flags}
+	*pl = server.Player{PlayerInd: index, StatusFlags: flags}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
-		if unsafe.Offsetof(server.Player{}.Field3680) != 4976 ||
+		if unsafe.Offsetof(server.Player{}.StatusFlags) != 4976 ||
 			unsafe.Offsetof(server.Player{}.Armor)+unsafe.Sizeof(server.EquipmentData{}) != 3680 ||
 			unsafe.Pointer(&pl.Armor[1].Field0) != unsafe.Add(unsafe.Pointer(pl), 3680) {
 			t.Fatal("native Player status/old-offset control layout differs")
@@ -43,11 +43,11 @@ func magicWallReadyPlayerR281(t *testing.T, index byte, flags uint32, oldByte by
 		// Only a C-owned record is poisoned. The typed scalar also proves this
 		// fixture does not fabricate a Go pointer in a scanned Player object.
 		pl.Armor[1].Field0 = uint32(oldByte)
-		if *(*byte)(unsafe.Add(unsafe.Pointer(pl), 3680)) != oldByte || pl.Field3680 != flags {
+		if *(*byte)(unsafe.Add(unsafe.Pointer(pl), 3680)) != oldByte || pl.StatusFlags != flags {
 			t.Fatal("legacy-offset byte and native status were not independently initialized")
 		}
 	} else if unsafe.Sizeof(uintptr(0)) == 4 {
-		if unsafe.Offsetof(server.Player{}.Field3680) != 3680 {
+		if unsafe.Offsetof(server.Player{}.StatusFlags) != 3680 {
 			t.Fatal("PE32 Player status layout differs")
 		}
 		// The two addresses alias on32. Do not poison the actual status field;
@@ -174,7 +174,7 @@ func TestMagicWallReadyReadRemainsLiveR281(t *testing.T) {
 	sp, packets := magicWallSenderR281(1, func() {
 		calls++
 		if calls == 1 {
-			pl.Field3680 = 0
+			pl.StatusFlags = 0
 		}
 	})
 	sp.list = first
@@ -183,7 +183,7 @@ func TestMagicWallReadyReadRemainsLiveR281(t *testing.T) {
 	if calls != 1 || !reflect.DeepEqual(*packets, want) || first.ReplicatedPlayers != 9 || last.ReplicatedPlayers != 2 {
 		t.Errorf("live readiness reload differs: calls=%d packets=%+v masks=%#x,%#x", calls, *packets, first.ReplicatedPlayers, last.ReplicatedPlayers)
 	}
-	status := int(unsafe.Offsetof(server.Player{}.Field3680))
+	status := int(unsafe.Offsetof(server.Player{}.StatusFlags))
 	wantPlayer := append([]byte(nil), before...)
 	clear(wantPlayer[status : status+4])
 	if !bytes.Equal(magicWallPlayerBytesR281(pl), wantPlayer) {

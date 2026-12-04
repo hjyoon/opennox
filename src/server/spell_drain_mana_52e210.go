@@ -148,7 +148,7 @@ func spellDrainManaClosestPoint52E610(point *types.Pointf, caster *Object, rt Sp
 			if caster != nil && !rt.IsEnemy(caster, target) {
 				return true
 			}
-			if rt.SameTeam(target, caster) || data.Player.Field3680&1 != 0 {
+			if rt.SameTeam(target, caster) || data.Player.StatusFlags&1 != 0 {
 				return true
 			}
 			weight = .5

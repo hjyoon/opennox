@@ -113,7 +113,7 @@ func (s *Server) TeamAutoAssign4181F0(resetTeams bool, runtime TeamAutoAssignRun
 			return player.NetCodeVal
 		},
 		loadStatus: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		hasTeam: func(unit *Object) bool {
 			return unit.TeamVal.Has()

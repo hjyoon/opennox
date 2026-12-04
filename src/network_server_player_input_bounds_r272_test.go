@@ -43,7 +43,7 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 		unit.UpdateData = nil
 		update.Player = nil
 	})
-	pl.Field3680 = 0x10
+	pl.StatusFlags = 0x10
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(pl)) <= math.MaxUint32 ||
 		uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(update)) <= math.MaxUint32) {
 		t.Fatalf("receive fixture did not exercise native high pointers: player=%p unit=%p update=%p", pl, unit, update)
@@ -179,9 +179,9 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 	})
 
 	t.Run("inactive player bounded body skip", func(t *testing.T) {
-		defer func() { pl.Field3680 = 0x10 }()
+		defer func() { pl.StatusFlags = 0x10 }()
 		for _, flags := range []uint32{0, 1, 0xffffffef} {
-			pl.Field3680 = flags
+			pl.StatusFlags = flags
 			for declared := 0; declared <= 255; declared++ {
 				reset()
 				beforeQueue := *queue

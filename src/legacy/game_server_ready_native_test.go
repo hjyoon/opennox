@@ -66,7 +66,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 	s.Objs.SetObjects(flag)
 	const index = 7
 	player := s.Players.ByIndRaw(index)
-	player.Active, player.PlayerInd, player.PlayerUnit, player.Field3680 = 1, index, initial, 1
+	player.Active, player.PlayerInd, player.PlayerUnit, player.StatusFlags = 1, index, initial, 1
 	t.Cleanup(func() { s.Players.Nox_xxx_netUnmarkMinimapObj_417300(index, flag, ^uint32(0)) })
 
 	var trace []string
@@ -74,7 +74,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 	GetServer = func() Server { return fixture }
 	fixture.walls = func(got int) {
 		trace = append(trace, "walls")
-		if got != index || player.Field3680 != 0x11 || player.Pos3632Vec != live.PosVec ||
+		if got != index || player.StatusFlags != 0x11 || player.Pos3632Vec != live.PosVec ||
 			!player.MinimapTracks(flag) || player.MinimapTracks(other) {
 			t.Fatal("wall notification preceded the timestamp, observer position, or flag update")
 		}

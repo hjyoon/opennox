@@ -72,7 +72,7 @@ func countNonEliminatedNative40A830(team *server.Team) int32 {
 	for unit := r.UnitFirst(); unit != nil; unit = r.UnitNext(unit) {
 		if r.TeamContains(&unit.TeamVal, team.IDVal) {
 			player := worldPlayerForUnit40A830(unit)
-			if player.Field3680&1 == 0 && (player.PlayerInd != 31 || !r.EngineNoRendering()) {
+			if player.StatusFlags&1 == 0 && (player.PlayerInd != 31 || !r.EngineNoRendering()) {
 				count++
 			}
 		}
@@ -86,7 +86,7 @@ func gamePlayAnyNative40A8A0() int32 {
 	if !r.GameplayTeams() {
 		for p := r.PlayerFirst(); p != nil; p = r.PlayerNext(p) {
 			if p.PlayerUnit != nil {
-				flags := p.Field3680
+				flags := p.StatusFlags
 				if flags&1 == 0 || flags&0x20 != 0 {
 					count++
 				}
@@ -97,7 +97,7 @@ func gamePlayAnyNative40A8A0() int32 {
 			unit := r.UnitFirst()
 			for unit != nil {
 				if r.TeamContains(&unit.TeamVal, team.IDVal) {
-					flags := worldPlayerForUnit40A830(unit).Field3680
+					flags := worldPlayerForUnit40A830(unit).StatusFlags
 					if flags&1 == 0 || flags&0x20 != 0 {
 						break
 					}
@@ -204,7 +204,7 @@ func minimapAllNative417470(object *server.Object, flags uint32, mark bool) unsa
 }
 func playerUnsetNative417530(player *server.Player, mask uint32) byte {
 	r := worldPlayerRuntimeCurrent40A830()
-	player.Field3680 &^= mask // before every service
+	player.StatusFlags &^= mask // before every service
 	result := r.GameFlag(1)
 	if result != 0 {
 		if mask&1 != 0 {
@@ -239,7 +239,7 @@ func sendAllStatusNative4175C0(recipient *server.Player) unsafe.Pointer {
 		packet[0] = 106
 		binary.LittleEndian.PutUint16(packet[1:], uint16(p.NetCodeVal))
 		index := recipient.PlayerInd // live recipient read between NetCode and flags
-		binary.LittleEndian.PutUint32(packet[3:], p.Field3680&0x423)
+		binary.LittleEndian.PutUint32(packet[3:], p.StatusFlags&0x423)
 		r.Send(int32(index), packet[:])
 	}
 	return nil
@@ -248,7 +248,7 @@ func netReportStatusNative417630(player *server.Player) int32 {
 	r := worldPlayerRuntimeCurrent40A830()
 	defer runtime.KeepAlive(player)
 	code := uint16(player.NetCodeVal)
-	flags := player.Field3680 & 0x423
+	flags := player.StatusFlags & 0x423
 	var packet [7]byte
 	packet[0] = 106
 	binary.LittleEndian.PutUint16(packet[1:], code)

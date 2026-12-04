@@ -25,7 +25,7 @@ func TestPlayerTargetObservationCopiesLiveRecordsWithoutMutation(t *testing.T) {
 		PosVec: types.Ptf(927, 1149), HealthData: &monsterHP}
 	weapon := server.Object{ObjClass: object.ClassWand, ObjFlags: object.FlagEquipped, TypeInd: 221, ScriptIDVal: 1000003083}
 	ud := server.PlayerUpdateData{Player: &pl, State: server.PlayerState13, ManaCur: 71, ManaMax: 78,
-		Stamina: 45, CursorObj: &monster, EquippedWeapon: &weapon}
+		Stamina: 45, CursorTarget: &monster, EquippedWeapon: &weapon}
 	player := server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001,
 		PosVec: types.Ptf(902, 1065), HealthData: &hp, Poison540: 3, UpdateData: unsafe.Pointer(&ud)}
 	sd := server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_CHARM), Level: 2, Caster16: &player,

@@ -279,7 +279,7 @@ func (m *specialDeathMemory54E460) readParentSlot(index int) (out *uint32) {
 		}
 	}()
 	d := (*server.PlayerUpdateData)(m.parent.UpdateData)
-	v := m.toPE(uintptr(unsafe.Pointer(d.Field29[index])))
+	v := m.toPE(uintptr(unsafe.Pointer(d.TeleportMarkers[index])))
 	return &v
 }
 

@@ -18,15 +18,15 @@ func TestOnPacketTradeDoesNotFallbackToLegacyDecoder51BAD0(t *testing.T) {
 
 	player := &server.Player{}
 	update := &server.PlayerUpdateData{
-		Player:  player,
-		Trade70: &server.TradeSession{},
+		Player:       player,
+		TradeSession: &server.TradeSession{},
 	}
 	unit := &server.Object{
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(update),
 	}
 	player.PlayerUnit = unit
-	if s.Server.IsTradeSessionNative(update.Trade70) {
+	if s.Server.IsTradeSessionNative(update.TradeSession) {
 		t.Fatal("unregistered trade session unexpectedly has native ownership")
 	}
 
@@ -53,8 +53,8 @@ func TestOnPacketTradeDoesNotFallbackToLegacyDecoder51BAD0(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 ||
 			uintptr(unsafe.Pointer(update)) <= math.MaxUint32 ||
-			uintptr(unsafe.Pointer(update.Trade70)) <= math.MaxUint32) {
-		t.Fatalf("trade identities did not exercise high halves: unit=%p update=%p session=%p", unit, update, update.Trade70)
+			uintptr(unsafe.Pointer(update.TradeSession)) <= math.MaxUint32) {
+		t.Fatalf("trade identities did not exercise high halves: unit=%p update=%p session=%p", unit, update, update.TradeSession)
 	}
 }
 

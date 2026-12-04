@@ -262,7 +262,7 @@ func (f *e2ePoisonFixture) complete() bool {
 	if f.fromNPC {
 		meter, ready := e2eClientHUDMeter(0)
 		if !ready || !meter.Poisoned || !meter.PoisonTubeReady || meter.Current != uint32(f.health-1) ||
-			meter.Maximum != uint32(f.target.HealthData.Max) || f.target.UpdateDataPlayer().Player.Field3680&0x400 == 0 {
+			meter.Maximum != uint32(f.target.HealthData.Max) || f.target.UpdateDataPlayer().Player.StatusFlags&0x400 == 0 {
 			return false
 		}
 		pixels, err := e2eAssertHUDMeterPixels(noxClient.r.CopyPixBuffer(), meter, 'g', "natural Poison health")
@@ -270,7 +270,7 @@ func (f *e2ePoisonFixture) complete() bool {
 			e2eError(err)
 			return true
 		}
-		e2eLog.Printf("POISON PLAYER HUD: HP=%d/%d poisoned=%t green-pixels=%d status=%#x", meter.Current, meter.Maximum, meter.Poisoned, pixels.Filled, f.target.UpdateDataPlayer().Player.Field3680)
+		e2eLog.Printf("POISON PLAYER HUD: HP=%d/%d poisoned=%t green-pixels=%d status=%#x", meter.Current, meter.Maximum, meter.Poisoned, pixels.Filled, f.target.UpdateDataPlayer().Player.StatusFlags)
 	} else if delta, ok := legacy.HealthChangeForDrawable(drawable.NetCode32); !ok || delta != -1 {
 		return false
 	}
@@ -312,6 +312,6 @@ func (sc *e2eScenario) CheckPoisonSpell(level int, direction, name string) {
 			return true
 		}
 		meter, ready := e2eClientHUDMeter(0)
-		return ready && !meter.Poisoned && f.host.UpdateDataPlayer().Player.Field3680&0x400 == 0
+		return ready && !meter.Poisoned && f.host.UpdateDataPlayer().Player.StatusFlags&0x400 == 0
 	}, func() { e2eLog.Printf("POISON CLEANUP: direction=%s player-status=cleared", f.direction) })
 }

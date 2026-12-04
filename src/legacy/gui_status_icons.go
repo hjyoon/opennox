@@ -54,7 +54,7 @@ func Nox_xxx_cliToggleObsWindow_4357A0() { toggleObserverStatusIcon() }
 
 func toggleObserverStatusIcon() int32 {
 	player := Get_dword_8531A0_2576()
-	return setStatusHidden(observerStatusIcon, player == nil || player.Field3680&1 == 0)
+	return setStatusHidden(observerStatusIcon, player == nil || player.StatusFlags&1 == 0)
 }
 
 func setStatusHidden(win *gui.Window, hidden bool) int32 {

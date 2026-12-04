@@ -88,7 +88,7 @@ func TestPlayerDamageWorldImpaleEarly4E17B0(t *testing.T) {
 				v, a, w := worldImpaleFixture4E17B0(t, owner)
 				ud := v.UpdateDataPlayer()
 				ud.Field76, ud.Field75 = 88, 77
-				ud.Player.Field3680, ud.Player.CameraFollowObj = 2, w
+				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, w
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				switch gate {
 				case "no-update":
@@ -104,7 +104,7 @@ func TestPlayerDamageWorldImpaleEarly4E17B0(t *testing.T) {
 						return 1400
 					}
 				case "observer":
-					ud.Player.Field3680 |= 1
+					ud.Player.StatusFlags |= 1
 				case "Coop-self":
 					w.ObjOwner, a = v, v
 					r.CoopMode = func() bool { return true }
@@ -210,7 +210,7 @@ func TestPlayerDamageWorldImpalePossession4E17B0(t *testing.T) {
 			t.Run(owner+"/"+defense, func(t *testing.T) {
 				v, a, w := worldImpaleFixture4E17B0(t, owner)
 				cached := v.UpdateDataPlayer()
-				cached.Player.Field3680, cached.Player.CameraFollowObj = 2, w
+				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, w
 				cached.Field57, cached.Field21 = math.Float32bits(.25), math.Float32bits(.125)
 				cached.Field76, cached.Field75 = 88, 77
 				if defense == "shield" || defense == "excluded" || defense == "rear-shield" {
@@ -411,7 +411,7 @@ func TestPlayerDamageWorldImpaleUseBoundaries4E17B0(t *testing.T) {
 				ud.Player = nil
 				marker = 88
 			case "observe":
-				ud.Player.Field3680, ud.Player.CameraFollowObj = 2, w
+				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, w
 				r.ObserveClear = nil
 			case "exclude":
 				r.BlockSourceExcluded = nil
@@ -426,7 +426,7 @@ func TestPlayerDamageWorldImpaleUseBoundaries4E17B0(t *testing.T) {
 				marker, markerType = 2, 3
 				r.DefaultDamage = nil
 			case "live-projectile":
-				ud.Player.Field3680, ud.Player.CameraFollowObj = 2, w
+				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, w
 				r.ObserveClear = func(*Object) {
 					events = append(events, "observe")
 					v.Buffs |= 1 << 27

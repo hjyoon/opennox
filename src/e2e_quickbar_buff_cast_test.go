@@ -143,7 +143,7 @@ func TestE2EQuickbarBuffObservesInsteadOfSupplyingResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	protected := map[string]bool{
-		"CursorObj": true, "CursorVec": true, "SpellTarget": true, "SpellCastStart": true, "SpellPhonemeLeaf": true,
+		"CursorTarget": true, "CursorVec": true, "SpellTarget": true, "SpellCastStart": true, "SpellPhonemeLeaf": true,
 		"ManaCur": true, "ManaPrev": true, "ManaMax": true, "ProtUnitManaCur": true,
 		"Buffs": true, "BuffsDur": true, "BuffsPower": true, "Cur": true, "NetCode": true,
 		"SpellIDs": true, "SpellIndex": true, "PhonemeNode": true, "PhonemeIndex": true, "NextGestureFrame": true, "TargetMode": true,

@@ -11,7 +11,7 @@ func playerCanMoveNative4F9BC0(unit *Object, quest bool) int32 {
 		return 0
 	}
 	update := unit.UpdateDataPlayer()
-	if quest && update.Trade70 != nil {
+	if quest && update.TradeSession != nil {
 		return 0
 	}
 	if update.State == PlayerState1 {

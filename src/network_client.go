@@ -117,7 +117,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		}
 		fr16 := p.T
 		*localFrame16 = fr16
-		if p := getCurPlayer(); p != nil && p.Field3680&0x40 != 0 {
+		if p := getCurPlayer(); p != nil && p.StatusFlags&0x40 != 0 {
 			return 1 + n
 		}
 		v9 := true
@@ -243,7 +243,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			pl.Field2152 = uint32(data[116])
 			pl.Field2156 = uint32(data[117])
 			pl.SetField2096(alloc.GoStringS(data[119:129]))
-			pl.Field3680 |= binary.LittleEndian.Uint32(data[112:])
+			pl.StatusFlags |= binary.LittleEndian.Uint32(data[112:])
 			if err := pl.Info().UnmarshalBinary(data[3 : 3+server.PlayerInfoWireSize]); err != nil {
 				return -1
 			}

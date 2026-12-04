@@ -37,7 +37,7 @@ func (s *Server) NetworkTryCreatureCommand51BAD0(
 			return update.Player
 		},
 		loadPlayerStatus: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		objectFromNetCode: s.ObjectFromNetCode4ECCB0,
 		loadOrder: func() uint8 {

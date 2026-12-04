@@ -108,17 +108,17 @@ func init() {
 				return true
 			}
 			update := (*server.PlayerUpdateData)(host.UpdateData)
-			oldSlots := update.Field29
-			defer func() { update.Field29 = oldSlots }()
-			update.Field29[0], update.Field29[2] = marker, marker
+			oldSlots := update.TeleportMarkers
+			defer func() { update.TeleportMarkers = oldSlots }()
+			update.TeleportMarkers[0], update.TeleportMarkers[2] = marker, marker
 			if !call(0, marker, "marker") {
 				return true
 			}
-			if !marker.Flags().Has(object.FlagDestroyed) || update.Field29[0] != nil || update.Field29[1] != oldSlots[1] || update.Field29[2] != marker || update.Field29[3] != oldSlots[3] {
+			if !marker.Flags().Has(object.FlagDestroyed) || update.TeleportMarkers[0] != nil || update.TeleportMarkers[1] != oldSlots[1] || update.TeleportMarkers[2] != marker || update.TeleportMarkers[3] != oldSlots[3] {
 				fail("first matching native marker slot only and actual delayed delete")
 				return true
 			}
-			update.Field29 = oldSlots
+			update.TeleportMarkers = oldSlots
 			e2eLog.Printf("SPECIAL DEATH NATIVE MARKER: first-slot-cleared=true duplicate-slot-preserved=true neighboring-slots-preserved=true deleted=true original-slots-restored=true")
 			index := legacy.BoulderDeathIndex54E4B0()
 			oldIndex := *index

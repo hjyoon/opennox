@@ -15,7 +15,7 @@ func playerAimsAtEnemyNative4F9DC0(s *Server, unit *Object) int32 {
 			return (*PlayerUpdateData)(unit.UpdateData)
 		},
 		loadCursor: func(update *PlayerUpdateData) *Object {
-			return update.CursorObj
+			return update.CursorTarget
 		},
 		isEnemy: s.IsEnemyTo,
 		questMode: func() bool {

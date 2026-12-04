@@ -73,7 +73,7 @@ func consoleRemoteAuthorized(pl *server.Player) bool {
 }
 
 func consolePlayerObserve(pl *server.Player, text string) {
-	if noxflags.HasGame(noxflags.GameFlag4|noxflags.GameModeQuest) || pl.Field3680&1 != 0 {
+	if noxflags.HasGame(noxflags.GameFlag4|noxflags.GameModeQuest) || pl.StatusFlags&1 != 0 {
 		return
 	}
 	forced := text == "\uf00d\uf0ad"
@@ -118,7 +118,7 @@ func consoleRunScript(pl *server.Player, text string) {
 }
 
 func consoleCameraFollow(pl *server.Player, text *uint16) {
-	if pl.Field3680&1 == 0 && !noxflags.HasEngine(noxflags.EngineReplayRead) {
+	if pl.StatusFlags&1 == 0 && !noxflags.HasEngine(noxflags.EngineReplayRead) {
 		if noxflags.HasGame(noxflags.GameHost) {
 			printConsoleCommand(consoleCommandString("notinobserver"))
 		}

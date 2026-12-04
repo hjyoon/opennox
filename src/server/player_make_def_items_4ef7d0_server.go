@@ -101,7 +101,7 @@ func playerMakeDefItemsNative4EF7D0(
 			update.Field21 = value
 		},
 		storeUpdateField19: func(update *PlayerUpdateData, value uint16) {
-			update.Field19_1 = value
+			update.HealthSampleCooldown = value
 		},
 		storeHealthCursor: func(update *PlayerUpdateData, value uint16) {
 			update.HealthSampleCur = value

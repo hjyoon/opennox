@@ -54,7 +54,7 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 				for _, free := range []func(){freeCaster, freeAim, freeMarker, freeData} {
 					t.Cleanup(free)
 				}
-				*data = server.PlayerUpdateData{Field39: 0x10203040}
+				*data = server.PlayerUpdateData{TeleportMarkerCharges: 0x10203040}
 				*caster = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(300, 500)}
 				*aim = server.Object{TypeInd: 321, PosVec: types.Ptf(330, 520)}
 				*marker = server.Object{Field34: 99, PosVec: types.Ptf(100, 200)}
@@ -68,7 +68,7 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 				if mode == "monster" {
 					caster.ObjClass, caster.UpdateData = object.ClassMonster, nil
 				} else if mode == "move" || mode == "immobile" {
-					data.Field29[index] = marker
+					data.TeleportMarkers[index] = marker
 					if mode == "immobile" {
 						marker.ObjClass = object.ClassImmobile
 					}
@@ -109,8 +109,8 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 				if mode == "immobile" {
 					wantCalls, wantPoint = 0, types.Ptf(100, 200)
 				}
-				if calls != wantCalls || marker.PosVec != wantPoint || marker.Field34 != 100 || data.Field39 != wantCharges {
-					t.Fatalf("move/position/stamp/charges=%d/%v/%d/%08x", calls, marker.PosVec, marker.Field34, data.Field39)
+				if calls != wantCalls || marker.PosVec != wantPoint || marker.Field34 != 100 || data.TeleportMarkerCharges != wantCharges {
+					t.Fatalf("move/position/stamp/charges=%d/%v/%d/%08x", calls, marker.PosVec, marker.Field34, data.TeleportMarkerCharges)
 				}
 			})
 		}

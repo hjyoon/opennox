@@ -41,10 +41,10 @@ func (s *Server) NetworkTryCollide51BAD0(
 			return update.Player
 		},
 		loadPlayerStatus: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		loadTradeActive: func(update *PlayerUpdateData) bool {
-			return update.Trade70 != nil
+			return update.TradeSession != nil
 		},
 		loadDialogActive: func(update *PlayerUpdateData) bool {
 			return update.DialogWith != nil

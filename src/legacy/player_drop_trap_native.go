@@ -22,7 +22,7 @@ func playerDropATrapNative10002030(
 		return false
 	}
 	pos := player.Pos3632()
-	if player.Field3680&3 != 0 || update.State == server.PlayerState1 {
+	if player.StatusFlags&3 != 0 || update.State == server.PlayerState1 {
 		return false
 	}
 	for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {

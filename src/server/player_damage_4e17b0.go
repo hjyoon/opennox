@@ -1205,7 +1205,7 @@ func PlayerDamageNative4E17B0(
 	if player == nil {
 		return playerDamageUnsupported4E17B0(runtime, "nil player info", target, source, weapon, damage, typ)
 	}
-	if player.Field3680&1 != 0 {
+	if player.StatusFlags&1 != 0 {
 		return true, false
 	}
 	if runtime.CoopMode != nil && runtime.CoopMode() && source != nil &&

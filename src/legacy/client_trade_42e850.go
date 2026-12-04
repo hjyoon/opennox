@@ -34,8 +34,8 @@ func Nox_xxx_clientTrade_42E850(dr *client.Drawable) {
 	if pl := Get_dword_8531A0_2576(); pl != nil {
 		// The legacy C implementation read the original Win32 byte offset 3680
 		// directly. Player contains native-width pointers, so that offset does
-		// not address Field3680 on 64-bit builds.
-		playerStatus = pl.Field3680
+		// not address StatusFlags on 64-bit builds.
+		playerStatus = pl.StatusFlags
 	}
 	clientTrade42E850(dr, playerStatus, Sub_47A260(), Nox_gui_xxx_check_446360())
 }

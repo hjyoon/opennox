@@ -156,7 +156,7 @@ func (s *Server) playerObserverFindGameBall_4E6230() *server.Object {
 
 func (obj *Object) observeClear() {
 	pl := obj.ControllingPlayer()
-	if pl.Field3680&2 != 0 {
+	if pl.StatusFlags&2 != 0 {
 		legacy.Nox_xxx_playerUnsetStatus_417530(pl, 2)
 		pl.CameraUnlock()
 		_ = nox_xxx_updatePlayer_4F8100
@@ -304,7 +304,7 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	}
 	pl.Frame3596 = s.Frame()
 	pl.Field3676 = 2
-	pl.Field3680 = 0
+	pl.StatusFlags = 0
 	info := pl.Info()
 	*info = opts.Info
 	info.SetNameSuff("")
@@ -394,7 +394,7 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 		}
 	}
 	if noxflags.HasGame(noxflags.GameFlag15 | noxflags.GameFlag16) {
-		if (pl.Field3680 & 1) == 0 {
+		if (pl.StatusFlags & 1) == 0 {
 			legacy.Sub_509C30(pl)
 		}
 	}
@@ -450,10 +450,10 @@ func nox_xxx_playerObserveMonster_4DDE80(cplayer, cunit *server.Object) {
 
 	targ := cunit
 
-	if pl.Field3680&0x1 != 0 {
+	if pl.StatusFlags&0x1 != 0 {
 		legacy.Nox_xxx_playerLeaveObserver_0_4E6AA0(pl)
 	}
-	if pl.Field3680&0x2 != 0 {
+	if pl.StatusFlags&0x2 != 0 {
 		pu.observeClear()
 	}
 	legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 2)

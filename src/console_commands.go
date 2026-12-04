@@ -238,10 +238,10 @@ func consoleListUsers(ctx context.Context, c *console.Console, _ []string) bool 
 	if noxServer != nil {
 		for _, p := range noxServer.Players.List() {
 			name := p.Name()
-			if !console.IsClient(ctx) && p.Field3680&4 != 0 {
+			if !console.IsClient(ctx) && p.StatusFlags&4 != 0 {
 				name += ", " + c.Strings().GetStringInFile("SysMuted", "parsecmd.c")
 			}
-			if p.Field3680&8 != 0 {
+			if p.StatusFlags&8 != 0 {
 				name += ", " + c.Strings().GetStringInFile("ClientMuted", "parsecmd.c")
 			}
 			c.Print(console.ColorRed, name)

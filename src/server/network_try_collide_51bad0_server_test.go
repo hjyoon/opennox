@@ -28,11 +28,11 @@ func TestNetworkTryCollideNativePointersAndLayout51BAD0(t *testing.T) {
 		{"Object.Collide", unsafe.Offsetof(Object{}.Collide), wantCollide},
 		{"Object.Collide width", unsafe.Sizeof(Object{}.Collide), unsafe.Sizeof(uintptr(0))},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
-		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.Trade70), wantUpdateTrade},
+		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.TradeSession), wantUpdateTrade},
 		{"PlayerUpdateData.DialogWith", unsafe.Offsetof(PlayerUpdateData{}.DialogWith), wantUpdateDialog},
 		{"PlayerUpdateData.Player width", unsafe.Sizeof(PlayerUpdateData{}.Player), unsafe.Sizeof(uintptr(0))},
-		{"Player.Field3680", unsafe.Offsetof(Player{}.Field3680), wantPlayerStatus},
-		{"Player.Field3680 width", unsafe.Sizeof(Player{}.Field3680), 4},
+		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerStatus},
+		{"Player.Field3680 width", unsafe.Sizeof(Player{}.StatusFlags), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -101,9 +101,9 @@ func TestNetworkTryCollideNativeGates51BAD0(t *testing.T) {
 		{name: "dialog", dialog: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			update := &PlayerUpdateData{Player: &Player{Field3680: tc.status}}
+			update := &PlayerUpdateData{Player: &Player{StatusFlags: tc.status}}
 			if tc.trade {
-				update.Trade70 = &TradeSession{}
+				update.TradeSession = &TradeSession{}
 			}
 			if tc.dialog {
 				update.DialogWith = &Object{}

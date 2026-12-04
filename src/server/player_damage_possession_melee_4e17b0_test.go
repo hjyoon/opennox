@@ -47,7 +47,7 @@ func possessionMeleeFixture4E17B0(t *testing.T, playerSource bool, kind possessi
 		attack = source
 	}
 	ud := target.UpdateDataPlayer()
-	ud.Player.Field3680, ud.Player.CameraFollowObj = 2, source
+	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
 	ud.Field57, ud.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
 	ud.Field76, ud.Field75 = 88, 77
 	return
@@ -70,7 +70,7 @@ func TestPlayerDamagePossessionMelee4E17B0(t *testing.T) {
 				} else if defense == "staff" {
 					cached.Player.WeaponEquip = 0x8000
 				}
-				live := &PlayerUpdateData{Player: &Player{Field3680: 3, CameraFollowObj: attack}, State: PlayerState30, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: attack}, State: PlayerState30, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				var events []string
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				r.ObserveClear = func(v *Object) {
@@ -426,7 +426,7 @@ func TestPlayerDamagePossessionMeleeEarlyGates4E17B0(t *testing.T) {
 				case "invulnerable":
 					target.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 				case "observer":
-					ud.Player.Field3680 |= 1
+					ud.Player.StatusFlags |= 1
 				case "Coop self":
 					source = target
 					r.CoopMode = func() bool { return true }

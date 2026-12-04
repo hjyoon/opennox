@@ -359,7 +359,7 @@ func TestPlayerDamageSentryPrefixMissingServices4E17B0(t *testing.T) {
 						beforeCached.Field76, beforeCached.Field75 = 1, 71
 					}
 					if observe && missing != "observe" {
-						beforePlayer.Field3680 &^= 2
+						beforePlayer.StatusFlags &^= 2
 						beforePlayer.CameraFollowObj = nil
 					}
 					if h || result || hp != 0 || reason != wantReason || *target != before || *cached != beforeCached || *cached.Player != beforePlayer {

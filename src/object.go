@@ -734,7 +734,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	}
 	if obj.Class().Has(object.ClassPlayer) {
 		pl := obj.UpdateDataPlayer().Player
-		if pl.CameraFollowObj == nil && pl.Field3680&0x3 == 0 {
+		if pl.CameraFollowObj == nil && pl.StatusFlags&0x3 == 0 {
 			pl.Pos3632Vec = obj.PosVec
 		}
 	}

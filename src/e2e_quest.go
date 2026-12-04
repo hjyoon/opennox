@@ -53,7 +53,7 @@ func e2eReadQuestPlayer() (e2eQuestPlayerState, error) {
 		loading:    legacy.Get_dword_5d4594_1548524() != 0,
 		briefing:   sub_450560() || noxClient.GUI.Captured() != nil,
 		serverCode: host.NetCode, clientCode: uint32(legacy.ClientPlayerNetCode()), drawCode: drawable.NetCode32,
-		phase: player.Field3676, status: player.Field3680, flags: host.Flags(),
+		phase: player.Field3676, status: player.StatusFlags, flags: host.Flags(),
 		health: host.HealthData.Cur, maxHealth: host.HealthData.Max, position: host.PosVec,
 	}, nil
 }

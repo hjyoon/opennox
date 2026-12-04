@@ -84,7 +84,7 @@ func TestPoisonCastGoEntryRecordsPlayerAttributionAfterRejection52C720(t *testin
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
 	sourcePlayer.PlayerInd = 0xfe
-	targetPlayer.Field3680 = 1 // the original observer gate rejects activation
+	targetPlayer.StatusFlags = 1 // the original observer gate rejects activation
 	sourceUpdate.Player, targetUpdate.Player = sourcePlayer, targetPlayer
 	*source = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(sourceUpdate)}
 	*target = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(targetUpdate), Poison540: 7}

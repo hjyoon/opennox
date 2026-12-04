@@ -57,11 +57,11 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 	asObjectS(b.host).SetPos(point)
 	b.host.VelVec, b.host.ForceVec, b.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	data := b.host.UpdateDataPlayer()
-	before, charges, frame := data.Field29, data.Field39, noxServer.Frame()
+	before, charges, frame := data.TeleportMarkers, data.TeleportMarkerCharges, noxServer.Frame()
 	f.expectedSound = noxServer.Spells.DefByInd(spell.ID(46 + index)).GetCastSound()
 	api := noxServer.noxScriptP()
 	api.CastSpellLvl(nsp.Spell(fmt.Sprintf("SPELL_MARK_%d", index+1)), b.level, api.toObj(b.host), api.toObj(b.host))
-	marker := data.Field29[index]
+	marker := data.TeleportMarkers[index]
 	if marker == nil || marker.ObjectTypeC() == nil || marker.ObjectTypeC().ID() != fmt.Sprintf("TeleportGlyph%d", index+1) ||
 		marker.ObjOwner != b.host || marker.PosVec != point || marker.Field34 != frame ||
 		unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(marker)) <= math.MaxUint32 {
@@ -78,14 +78,14 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 		return
 	}
 	for i := 0; i < 4; i++ {
-		if i != index && (data.Field29[i] != before[i] || before[i] != nil && (before[i].PosVec != b.points[i] || before[i].Field34 != b.stamps[i])) {
+		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].PosVec != b.points[i] || before[i].Field34 != b.stamps[i])) {
 			e2eError(fmt.Errorf("Mark slots cast changed unrelated slot %d", i))
 			return
 		}
 	}
 	shift := uint(index * 8)
 	wantCharges := charges&^(uint32(0xff)<<shift) | uint32(3)<<shift
-	if data.Field39 != wantCharges {
+	if data.TeleportMarkerCharges != wantCharges {
 		e2eError(fmt.Errorf("Mark slots cast changed unrelated packed charge bytes"))
 		return
 	}
@@ -93,14 +93,14 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 	b.wires[index], b.scriptIDs[index], b.charges = marker.NetCode, marker.ScriptIDVal, wantCharges
 	b.clientCodes[index] = uint16(noxServer.GetUnitNetCode(marker))
 	b.unchangedUnits()
-	e2eLog.Printf("MARK SLOTS CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", b.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.PosVec, frame, data.Field39, ordinal >= 4)
+	e2eLog.Printf("MARK SLOTS CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", b.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.PosVec, frame, data.TeleportMarkerCharges, ordinal >= 4)
 }
 
 func (f *e2eMarkSlotsFixture) published(casts int) bool {
 	b := &f.base
 	b.unchangedUnits()
 	data := b.host.UpdateDataPlayer()
-	if data.Field29 != b.markers || data.Field39 != b.charges {
+	if data.TeleportMarkers != b.markers || data.TeleportMarkerCharges != b.charges {
 		e2eError(fmt.Errorf("Mark named slots/charges changed between normal script casts"))
 		return false
 	}
@@ -158,7 +158,7 @@ func (f *e2eMarkSlotsFixture) cleanup() {
 	for _, marker := range b.markers {
 		server.CallObjectDeath(marker.Death, marker)
 	}
-	if b.host.UpdateDataPlayer().Field29 != [4]*server.Object{} || b.host.UpdateDataPlayer().Field39 != b.charges {
+	if b.host.UpdateDataPlayer().TeleportMarkers != [4]*server.Object{} || b.host.UpdateDataPlayer().TeleportMarkerCharges != b.charges {
 		e2eError(fmt.Errorf("Mark slots registered death failed to release the actual marker slots"))
 		return
 	}

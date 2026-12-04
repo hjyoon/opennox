@@ -94,8 +94,8 @@ func specialDeathParentUpdate54E460(unit *Object) *PlayerUpdateData {
 //go:noinline
 func specialDeathMarkerSlot54E460(data *PlayerUpdateData, unit *Object) {
 	for i := 0; i < 4; i++ {
-		if data.Field29[i] == unit {
-			data.Field29[i] = nil
+		if data.TeleportMarkers[i] == unit {
+			data.TeleportMarkers[i] = nil
 			return
 		}
 	}

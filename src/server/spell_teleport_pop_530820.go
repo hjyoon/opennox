@@ -63,7 +63,7 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 		}
 		data := caster.UpdateDataPlayer()
 		var available bool
-		for _, marker := range data.Field29 {
+		for _, marker := range data.TeleportMarkers {
 			available = available || marker != nil
 		}
 		if !available {
@@ -73,13 +73,13 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 		// the wake still receives the current target's live position address.
 		origin := record.Target48.PosVec
 		index := rt.RandomIndex()
-		for index >= 0 && index < len(data.Field29) && data.Field29[index] == nil {
+		for index >= 0 && index < len(data.TeleportMarkers) && data.TeleportMarkers[index] == nil {
 			index = rt.RandomIndex()
 		}
-		if index < 0 || index >= len(data.Field29) {
+		if index < 0 || index >= len(data.TeleportMarkers) {
 			return 1
 		}
-		marker := data.Field29[index]
+		marker := data.TeleportMarkers[index]
 		target = record.Target48
 		if rt.Wake != nil {
 			rt.Wake(target, &target.PosVec, &marker.PosVec)
@@ -89,7 +89,7 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 			})
 		}
 		// GAME.EXE reloads the live marker position after creating the wake.
-		rt.Teleport(record.Target48, &data.Field29[index].PosVec)
+		rt.Teleport(record.Target48, &data.TeleportMarkers[index].PosVec)
 		if !record.Target48.HasEnchant(ENCHANT_INVISIBLE) {
 			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, origin)
 			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
@@ -99,13 +99,13 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 		castSound := rt.CastSound(spell.ID(record.Spell))
 		rt.Audio(castSound, target, 0, 0)
 		shift := uint(index * 8)
-		charge := byte(data.Field39 >> shift)
+		charge := byte(data.TeleportMarkerCharges >> shift)
 		charge--
-		data.Field39 = data.Field39&^(uint32(0xff)<<shift) | uint32(charge)<<shift
+		data.TeleportMarkerCharges = data.TeleportMarkerCharges&^(uint32(0xff)<<shift) | uint32(charge)<<shift
 		if charge == 0 {
-			rt.SendPointFX(netmsg.MSG_FX_BLUE_SPARKS, data.Field29[index].PosVec)
-			rt.DelayedDelete(data.Field29[index])
-			data.Field29[index] = nil
+			rt.SendPointFX(netmsg.MSG_FX_BLUE_SPARKS, data.TeleportMarkers[index].PosVec)
+			rt.DelayedDelete(data.TeleportMarkers[index])
+			data.TeleportMarkers[index] = nil
 		}
 	}
 	rt.Attribution(record.Caster16, record.Target48)

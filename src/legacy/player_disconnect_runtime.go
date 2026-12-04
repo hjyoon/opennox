@@ -29,10 +29,10 @@ func disconnectPlayer4DE7C0(index int32) {
 	}
 
 	update := player.PlayerUnit.UpdateDataPlayer()
-	if update.Trade70 != nil {
-		Nox_xxx_shopCancelSession_510DC0(update.Trade70)
+	if update.TradeSession != nil {
+		Nox_xxx_shopCancelSession_510DC0(update.TradeSession)
 	}
-	update.Trade70 = nil
+	update.TradeSession = nil
 	Sub_510E20(int(player.Index()))
 	ClearMagicWallRecipientBits_4FF990(uint32(1) << (player.PlayerInd & 31))
 	if disconnectDedicatedBuild || !noxflags.HasGame(noxflags.GameClient) {

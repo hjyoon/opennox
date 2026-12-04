@@ -63,7 +63,7 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0EarlyGates(t *testing.T) {
 				target.UpdateData = nil
 				r.CoopMode = func() bool { return true }
 			case "status":
-				ud.Player.Field3680 |= 1
+				ud.Player.StatusFlags |= 1
 			}
 			r.DefaultDamage = func(_, _, _ *Object, _ int32, _ object.DamageType) bool {
 				t.Fatal("early world explosion reached HP")

@@ -247,7 +247,7 @@ func TestPlayerDieNative54D2B0OnlinePlayerAttribution(t *testing.T) {
 func TestPlayerDieNative54D2B0CancelsActiveShop(t *testing.T) {
 	unit, update, _ := playerDieFixture54D2B0()
 	session := &TradeSession{}
-	update.Trade70 = session
+	update.TradeSession = session
 	var events []string
 	runtime := playerDieRuntime54D2B0(t, &events)
 	var canceled *TradeSession
@@ -255,8 +255,8 @@ func TestPlayerDieNative54D2B0CancelsActiveShop(t *testing.T) {
 	if !PlayerDieNative54D2B0(unit, runtime) {
 		t.Fatal("death with an active shop was not handled")
 	}
-	if canceled != session || update.Trade70 != nil {
-		t.Fatalf("canceled/current trade = %p/%p, want %p/nil", canceled, update.Trade70, session)
+	if canceled != session || update.TradeSession != nil {
+		t.Fatalf("canceled/current trade = %p/%p, want %p/nil", canceled, update.TradeSession, session)
 	}
 }
 
@@ -291,7 +291,7 @@ func TestPlayerDieNative54D2B0RejectsBeforeMutation(t *testing.T) {
 			r.GameplayHasRivals = func() bool { return true }
 		}, want: "competitive scoring"},
 		{name: "missing shop service", mutate: func(_ *Object, u *PlayerUpdateData, _ *Player, r *PlayerDieRuntime54D2B0) {
-			u.Trade70 = &TradeSession{}
+			u.TradeSession = &TradeSession{}
 			r.CancelTrade = nil
 		}, want: "missing shop death service"},
 	} {

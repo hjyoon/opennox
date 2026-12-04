@@ -296,7 +296,7 @@ func (s *Server) sub_4D2FF0() {
 		return
 	}
 	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-		if pl.Field3680&1 != 0 {
+		if pl.StatusFlags&1 != 0 {
 			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 256)
 		}
 	}
@@ -466,7 +466,7 @@ func (s *Server) updateRemotePlayers() error {
 			continue
 		}
 		sec := 30
-		if pl.Field3680&0x10 != 0 {
+		if pl.StatusFlags&0x10 != 0 {
 			sec = 90
 		}
 		if s.Frame()-uint32(pl.Frame3596) > s.SecToFrames(sec) {
@@ -478,10 +478,10 @@ func (s *Server) updateRemotePlayers() error {
 			s.NetStr.ByPlayer(pl).SendReliable(buf[:])
 			s.PlayerDisconnect(pl, 3)
 		}
-		if pl.Field3680&0x80 != 0 {
+		if pl.StatusFlags&0x80 != 0 {
 			s.PlayerDisconnect(pl, 4)
 		}
-		if (pl.Field3676 != 3) || (pl.Field3680&0x10 == 0) {
+		if (pl.Field3676 != 3) || (pl.StatusFlags&0x10 == 0) {
 			buf, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
 				T: uint16(s.Frame()),
 			})
@@ -526,7 +526,7 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 		s.netReportUnitHeightNative4D9020(pind, u)
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
-		if pl.Field3680&0x40 != 0 {
+		if pl.StatusFlags&0x40 != 0 {
 			buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 				T: noxnet.Timestamp(s.Frame()),
 			})
@@ -546,7 +546,7 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 		}
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || u == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameFlag4) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
-		if pl.Field3680&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
+		if pl.StatusFlags&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
 			if !s.nox_xxx_netPlayerObjSendCamera_519330(u) {
 				return
 			}
@@ -680,7 +680,7 @@ func (s *Server) nox_xxx_unitAroundPlayerFn_5193B0(it, u *server.Object) {
 	pl := ud.Player
 	if u == it {
 		s.netUpdateObjectSpecialNative527E50(u, it)
-		if pl.Field3680&0x1 == 0 {
+		if pl.StatusFlags&0x1 == 0 {
 			return
 		}
 	}
@@ -1159,14 +1159,14 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 		ud.CollisionWall = nil
 		asObjectS(pu).Freeze(false)
 		ud.Field40_0 = 0
-		if ud.Trade70 != nil {
-			if s.Server.IsTradeSessionNative(ud.Trade70) {
-				s.tradeExitNative50F4C0(ud.Trade70)
+		if ud.TradeSession != nil {
+			if s.Server.IsTradeSessionNative(ud.TradeSession) {
+				s.tradeExitNative50F4C0(ud.TradeSession)
 			} else {
-				legacy.Nox_xxx_shopCancelSession_510DC0(ud.Trade70)
+				legacy.Nox_xxx_shopCancelSession_510DC0(ud.TradeSession)
 			}
 		}
-		ud.Trade70 = nil
+		ud.TradeSession = nil
 		if pu.Update == legacy.Get_nox_xxx_updatePlayerMonsterBot_4FAB20() {
 			legacy.Nox_xxx_playerBotCreate_4FA700(pu)
 		}

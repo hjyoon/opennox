@@ -96,7 +96,7 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 					u.State, u.Player.ArmorEquip = PlayerState16, 0x1000000
 				}
 				if row.Gate == "observer-disabled" {
-					u.Player.Field3680 = 1
+					u.Player.StatusFlags = 1
 				}
 			} else {
 				u := v.UpdateDataMonster()

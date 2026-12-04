@@ -187,7 +187,7 @@ func (f *e2eShockFixture) prepare() {
 func (f *e2eShockFixture) begin() {
 	if f.target.Buffs != 0 || f.target.HasEnchant(server.ENCHANT_INVULNERABLE) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
-		e2eError(fmt.Errorf("Shock placement/protection/client publication did not settle: mode=%s buffs=%#x flags=%#x status=%#x drawable=%p", f.mode, f.target.Buffs, f.target.ObjFlags, f.host.ControllingPlayer().Field3680, noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target)))))
+		e2eError(fmt.Errorf("Shock placement/protection/client publication did not settle: mode=%s buffs=%#x flags=%#x status=%#x drawable=%p", f.mode, f.target.Buffs, f.target.ObjFlags, f.host.ControllingPlayer().StatusFlags, noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target)))))
 		return
 	}
 	f.frame, f.health, f.active = noxServer.Frame(), f.target.HealthData.Cur, true

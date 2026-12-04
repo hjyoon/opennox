@@ -18,14 +18,14 @@ func TestPlayerDamageExplosionPrefixLiveTail4E17B0(t *testing.T) {
 				t.Run(fmt.Sprintf("player-source-%t/splash-%t/%s", playerSource, splash, markerAction), func(t *testing.T) {
 					target, source, weapon, missile := damageExplosionFixture4E17B0(t, playerSource, true, splash)
 					cached := target.UpdateDataPlayer()
-					cached.Player.Field3680, cached.Player.CameraFollowObj = 2, source
+					cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 					cached.Field57, cached.Field21 = math.Float32bits(0.9), math.Float32bits(0.125)
 					cached.Field76, cached.Field75 = 1, 777
 					if splash {
 						cached.Field76, cached.Field75 = 0, 77
 					}
 					marker, markerType := cached.Field76, cached.Field75
-					live := &PlayerUpdateData{Player: &Player{Field3680: 2, CameraFollowObj: missile}, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					target.UpdateData = unsafe.Pointer(live)
 					carry := damageArmorCarryFixture4E17B0(0.5)
 					armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, Damage: unsafe.Pointer(new(byte)), HealthData: &HealthData{Cur: 30}, UpdateData: unsafe.Pointer(carry), InitData: unsafe.Pointer(&ModifierInitData{})}
@@ -84,12 +84,12 @@ func TestPlayerDamageExplosionPrefixWrapper4E17B0(t *testing.T) {
 			t.Run(fmt.Sprintf("player-source-%t/splash-%t", playerSource, splash), func(t *testing.T) {
 				target, source, weapon, missile := damageExplosionFixture4E17B0(t, playerSource, true, splash)
 				cached := target.UpdateDataPlayer()
-				cached.Player.Field3680, cached.Player.CameraFollowObj = 2, source
+				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 				cached.Field21, cached.Field76, cached.Field75 = math.Float32bits(0.125), 1, 777
 				if splash {
 					cached.Field76, cached.Field75 = 0, 77
 				}
-				live := &PlayerUpdateData{Player: &Player{Field3680: 2, CameraFollowObj: missile, ArmorEquip: 0x1000000}, State: PlayerState16, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile, ArmorEquip: 0x1000000}, State: PlayerState16, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				target.UpdateData = unsafe.Pointer(live)
 				r := damageFlameRuntime4E17B0(t, 0)
 				r.playerPrefix = &playerDamagePrefix4E17B0{update: cached}

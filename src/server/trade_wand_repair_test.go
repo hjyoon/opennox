@@ -25,7 +25,7 @@ func shopWandRepairFixture(t *testing.T, health uint16, charge, maximum uint8, p
 	item.InvHolder = unit
 	s := &Server{}
 	session := s.NewShopSessionNative50E8F0(unit, merchant)
-	update.Trade70 = session
+	update.TradeSession = session
 	t.Cleanup(func() {
 		if !s.ReleaseTradeSessionNative510000(session) {
 			t.Error("native shop session was not released")

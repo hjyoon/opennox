@@ -88,7 +88,7 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9), ObjOwner: source}
 			*entry = PlayerUpdateData{Player: info, State: PlayerState13, Field76: 99, Field75: 77}
 			*live = PlayerUpdateData{Player: info, Field76: 31, Field75: 33}
-			info.Field3680 = 2
+			info.StatusFlags = 2
 			info.CameraFollowObj = source
 			type frame struct {
 				p       unsafe.Pointer
@@ -164,9 +164,9 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 						t.Fatal("observer prefix/cached marker")
 					}
 					add(cloudReflectServiceR79{Service: "observe-clear"})
-					permit(unsafe.Pointer(&info.Field3680), 4)
+					permit(unsafe.Pointer(&info.StatusFlags), 4)
 					permit(unsafe.Pointer(&info.CameraFollowObj), unsafe.Sizeof(info.CameraFollowObj))
-					info.Field3680 = 0
+					info.StatusFlags = 0
 					info.CameraFollowObj = nil
 					if mode != "observe-nonmissile" {
 						setClass(cloud.ObjClass | object.ClassMissile)
@@ -306,7 +306,7 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 				t.Fatal("unexpected owner")
 			}
 			got.Buffs = uint32(target.Buffs)
-			got.InfoFlags = info.Field3680
+			got.InfoFlags = info.StatusFlags
 			got.ObserverCleared = info.CameraFollowObj == nil
 			got.TargetLiveUpdate = target.UpdateData == unsafe.Pointer(live)
 			if !reflect.DeepEqual(got, want) {

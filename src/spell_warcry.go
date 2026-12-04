@@ -38,7 +38,7 @@ func nox_xxx_warriorWarcry_53FF40(u *server.Object) {
 			if pl.PlayerClass() == player.Warrior {
 				return true
 			}
-			if pl.Field3680&0x1 != 0 {
+			if pl.StatusFlags&0x1 != 0 {
 				return true
 			}
 		} else if u2.Class().Has(object.ClassMonster) {

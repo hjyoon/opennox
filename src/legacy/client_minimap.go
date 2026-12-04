@@ -398,13 +398,13 @@ func (m clientMinimapView) drawPlayers(local *client.Drawable, localTeam *server
 		sameTeam := localTeam.SameAs(member)
 		if !sameTeam && !crowned && drawable != local {
 			observer := Get_dword_8531A0_2576()
-			if observer == nil || observer.Field3680&1 == 0 {
+			if observer == nil || observer.StatusFlags&1 == 0 {
 				continue
 			}
 		}
 		position := [2]int32{int32(drawable.PosVec.X), int32(drawable.PosVec.Y)}
 		polygon := findMapPolygonAt(&position, 0, false)
-		if player == nil || player.Field3680&1 != 0 || polygon != nil && int32(polygon.AudioZone) != m.layer {
+		if player == nil || player.StatusFlags&1 != 0 || polygon != nil && int32(polygon.AudioZone) != m.layer {
 			continue
 		}
 		at := m.project(position[0], position[1])

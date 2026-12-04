@@ -26,7 +26,7 @@ func TestPlayerDamagePossessionPierceNativeCallback4E17B0(t *testing.T) {
 			t.Run(fmt.Sprintf("player-source-%t/pure-%t", playerSource, pure), func(t *testing.T) {
 				var pin runtime.Pinner
 				defer pin.Unpin()
-				targetPlayer, newPlayer, sourcePlayer := &server.Player{PlayerInd: 7, Field3680: 2}, &server.Player{PlayerInd: 7, Field3680: 2}, &server.Player{PlayerInd: 8}
+				targetPlayer, newPlayer, sourcePlayer := &server.Player{PlayerInd: 7, StatusFlags: 2}, &server.Player{PlayerInd: 7, StatusFlags: 2}, &server.Player{PlayerInd: 8}
 				cached := &server.PlayerUpdateData{Player: targetPlayer, State: server.PlayerState13, Field57: math.Float32bits(0.25), Field21: math.Float32bits(0.125), Field76: 88, Field75: 77}
 				live := &server.PlayerUpdateData{Player: newPlayer, State: server.PlayerState13, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				sourceUD, sourcePlayerUD := &server.MonsterUpdateData{}, &server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}

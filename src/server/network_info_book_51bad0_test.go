@@ -139,7 +139,7 @@ func TestNetworkInfoBookNativeTradeAndUseDataPointers51BAD0(t *testing.T) {
 	other := &TradeItem{Item: &Object{NetCode: 7}}
 	node := &TradeItem{Item: item}
 	other.Next = node
-	update := &PlayerUpdateData{Player: &Player{PlayerInd: 6}, Trade70: &TradeSession{ShopItems: other}}
+	update := &PlayerUpdateData{Player: &Player{PlayerInd: 6}, TradeSession: &TradeSession{ShopItems: other}}
 	s := &Server{}
 	s.Objs.List = item
 	packet := &[NetworkInfoBookPacketSize51BAD0]byte{0: 0xe2, 3: 2}

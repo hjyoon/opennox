@@ -43,7 +43,7 @@ func TestSpellGrant4FB550NativeLayout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
-		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.Trade70), wantUpdateTrade},
+		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.TradeSession), wantUpdateTrade},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{"Player.PlayerUnit", unsafe.Offsetof(Player{}.PlayerUnit), 2056},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
@@ -66,7 +66,7 @@ func TestSpellGrantToPlayerNative4FB550PreservesNativePointersAndArguments(t *te
 	override := int32(-0x1234567)
 	trade := new(TradeSession)
 	player := &Player{Prot4636: 0x89abcdef, Field4792: 0x10203040}
-	update := &PlayerUpdateData{Player: player, Trade70: trade}
+	update := &PlayerUpdateData{Player: player, TradeSession: trade}
 	unit := &Object{ObjClass: 4, UpdateData: unsafe.Pointer(update)}
 
 	var (

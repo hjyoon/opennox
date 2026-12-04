@@ -167,7 +167,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return 1
 	}
 	v30 := false
-	if pl2 := getCurPlayer(); pl2 != nil && pl2.Field3680&0x1 != 0 {
+	if pl2 := getCurPlayer(); pl2 != nil && pl2.StatusFlags&0x1 != 0 {
 		v30 = true
 	}
 	var (
@@ -179,7 +179,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 			tm = c.Server.Teams.ByID(t.ID)
 		}
 	} else {
-		if pl.Field3680&0x1 != 0 {
+		if pl.StatusFlags&0x1 != 0 {
 			return 1
 		}
 		if t1 := nox_xxx_objGetTeamByNetCode_418C80(legacy.ClientPlayerNetCode()); t1 != nil {
@@ -199,7 +199,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	} {
 		colors[i] = noxcolor.RGBA5551(v)
 	}
-	c.EnchantColorize(dr, pl.Field3680&0x400 != 0, colors[:])
+	c.EnchantColorize(dr, pl.StatusFlags&0x400 != 0, colors[:])
 	for i, cl := range colors {
 		c.r.Data().SetMaterial(i+1, cl)
 	}
@@ -221,7 +221,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return 1
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		c.drawOtherPlayerHP(vp, dr, int(pl.Field2282&0xff), (pl.Field3680>>10)&1 != 0)
+		c.drawOtherPlayerHP(vp, dr, int(pl.Field2282&0xff), (pl.StatusFlags>>10)&1 != 0)
 	}
 	return 1
 }

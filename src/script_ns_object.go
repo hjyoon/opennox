@@ -274,7 +274,7 @@ func (obj nsObj) CursorObj() ns4.Obj {
 		return nil
 	}
 	ud := obj.Object.UpdateDataPlayer()
-	return obj.s.noxScriptP().toObj(ud.CursorObj)
+	return obj.s.noxScriptP().toObj(ud.CursorTarget)
 }
 
 func (obj nsObj) ScriptID() int {

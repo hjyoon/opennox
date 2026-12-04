@@ -150,7 +150,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						if in.Health[i] != 0 {
 							objs[i].HealthData = &health[i]
 						}
-						updates[i].CursorObj = obj(in.Cursors[i])
+						updates[i].CursorTarget = obj(in.Cursors[i])
 						updates[i].ManaCur = in.Mana[i]
 					}
 					r := &DurSpell{Caster16: obj(in.Caster), Obj12: obj(in.Source), Flag20: in.Flag20, Target48: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, Frame68: in.Expiry, Frame60: in.Start, Pos: plasmaOriginalPoint531580(in.Position)}
@@ -202,7 +202,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 							}
 							s.DamageFrames[i] = o.Frame134
 							s.Updates[i] = ui(o.UpdateData)
-							s.Cursors[i] = idx(d.CursorObj)
+							s.Cursors[i] = idx(d.CursorTarget)
 							s.Mana[i] = d.ManaCur
 						}
 						return s
@@ -270,7 +270,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						case "caster-update-b":
 							objs[0].UpdateData = unsafe.Pointer(&updates[1])
 						case "cursor-b":
-							updates[0].CursorObj = obj(3)
+							updates[0].CursorTarget = obj(3)
 						case "caster-position":
 							objs[0].PosVec = types.Ptf(3, 4)
 						case "target-position":

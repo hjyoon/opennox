@@ -362,9 +362,9 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 			seed = append(seed, server.PlayerCtrl{Code: player.CCJump, Data: uint32(i), Active: true})
 		}
 		queue.Append(seed)
-		pl.Field3680 = 0
+		pl.StatusFlags = 0
 		if spec.ready {
-			pl.Field3680 = 0x10
+			pl.StatusFlags = 0x10
 		}
 		pl.SetCursorPos(image.Pt(1, 2))
 		pl.Frame3596 = 1

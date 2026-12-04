@@ -102,7 +102,7 @@ func (s *Server) playerSetCustomWaypointNative4F79A0(unit *server.Object, positi
 		return
 	}
 	update := unit.UpdateDataPlayer()
-	if update.Player == nil || update.Player.Field3680&3 != 0 {
+	if update.Player == nil || update.Player.StatusFlags&3 != 0 {
 		return
 	}
 	index := int(update.CustomWaypointWrite)

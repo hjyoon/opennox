@@ -42,12 +42,12 @@ func TestPlayerDropATrapNative10002030Gates(t *testing.T) {
 	owner := &server.Object{UpdateData: unsafe.Pointer(update), InvFirstItem: trap}
 	failDrop := func(*server.Object, *server.Object, *types.Pointf) { t.Fatal("unexpected drop") }
 	for _, status := range []uint32{1, 2, 3} {
-		player.Field3680 = status
+		player.StatusFlags = status
 		if playerDropATrapNative10002030(owner, failDrop) {
 			t.Fatalf("status %d permitted drop", status)
 		}
 	}
-	player.Field3680 = 0
+	player.StatusFlags = 0
 	update.State = server.PlayerState1
 	if playerDropATrapNative10002030(owner, failDrop) {
 		t.Fatal("state 1 permitted drop")

@@ -92,7 +92,7 @@ func TestPolypDieNative54CB10AllocationFailureStillFinishesDeath(t *testing.T) {
 func TestMarkerDieNative54E460ClearsOnlyFirstSlotBeforeEffects(t *testing.T) {
 	source := &Object{PosVec: types.Pointf{X: 4, Y: 8}}
 	other := new(Object)
-	update := &PlayerUpdateData{Field29: [4]*Object{other, source, source, other}}
+	update := &PlayerUpdateData{TeleportMarkers: [4]*Object{other, source, source, other}}
 	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	var events []string
 
@@ -109,8 +109,8 @@ func TestMarkerDieNative54E460ClearsOnlyFirstSlotBeforeEffects(t *testing.T) {
 			if op != netmsg.MSG_FX_SMOKE_BLAST || position != source.PosVec {
 				t.Fatalf("effect = %v/%+v", op, position)
 			}
-			if update.Field29 != [4]*Object{other, nil, source, other} {
-				t.Fatalf("marker slots at effect = %v", update.Field29)
+			if update.TeleportMarkers != [4]*Object{other, nil, source, other} {
+				t.Fatalf("marker slots at effect = %v", update.TeleportMarkers)
 			}
 		},
 		DelayedDelete: func(got *Object) {

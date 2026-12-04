@@ -44,8 +44,8 @@ func TestPlayerRespawnStateReset4EF660NativeLayout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantAttribution},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
-		{"PlayerUpdateData.Field29", unsafe.Offsetof(PlayerUpdateData{}.Field29), wantPending},
-		{"PlayerUpdateData.Field29 size", unsafe.Sizeof(PlayerUpdateData{}.Field29), 4 * unsafe.Sizeof(uintptr(0))},
+		{"PlayerUpdateData.Field29", unsafe.Offsetof(PlayerUpdateData{}.TeleportMarkers), wantPending},
+		{"PlayerUpdateData.Field29 size", unsafe.Sizeof(PlayerUpdateData{}.TeleportMarkers), 4 * unsafe.Sizeof(uintptr(0))},
 		{"PlayerUpdateData.CurTraps", unsafe.Offsetof(PlayerUpdateData{}.CurTraps), wantCurTraps},
 		{"PlayerUpdateData.Field66", unsafe.Offsetof(PlayerUpdateData{}.Field66), wantField66},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
@@ -75,8 +75,8 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 		CurTraps: 0xa1b2c3dd,
 		Field66:  0xffffffff,
 	}
-	for index := range update.Field29 {
-		update.Field29[index] = value
+	for index := range update.TeleportMarkers {
+		update.TeleportMarkers[index] = value
 	}
 	unit := &Object{UpdateData: unsafe.Pointer(update), Obj130: value}
 
@@ -87,8 +87,8 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 	if got != player {
 		t.Fatalf("result = %p, want %p", got, player)
 	}
-	if update.Field29 != [4]*Object{} || update.SoulGate != nil || player.QuestAnkhs != [5]*Object{} {
-		t.Fatalf("pointer reset = pending %v soul %p ankhs %v", update.Field29, update.SoulGate, player.QuestAnkhs)
+	if update.TeleportMarkers != [4]*Object{} || update.SoulGate != nil || player.QuestAnkhs != [5]*Object{} {
+		t.Fatalf("pointer reset = pending %v soul %p ankhs %v", update.TeleportMarkers, update.SoulGate, player.QuestAnkhs)
 	}
 	if update.CurTraps != 0xa1b2c323 || update.Field66 != 0 || unit.Obj130 != nil {
 		t.Fatalf("fixed fields = traps %#x field66 %#x attribution %p", update.CurTraps, update.Field66, unit.Obj130)

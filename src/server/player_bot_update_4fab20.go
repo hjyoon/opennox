@@ -11,9 +11,9 @@ import (
 // and monster AI may replace the unit's live player or monster records.
 func (unit *Object) PlayerBotUpdate4FAB20(rt PlayerBotRuntime4FAB20) uint32 {
 	player := (*PlayerUpdateData)(unit.UpdateData)
-	if player.Field73 == nil {
+	if player.BotMonsterUpdate == nil {
 		unit.PlayerBotCreate4FA700(rt.Create)
-		if player.Field73 == nil {
+		if player.BotMonsterUpdate == nil {
 			unit.Update = rt.RegularPlayerUpdate
 			return 0
 		}
@@ -21,7 +21,7 @@ func (unit *Object) PlayerBotUpdate4FAB20(rt PlayerBotRuntime4FAB20) uint32 {
 	if result := unit.PlayerBotRespawn4FAC70(rt); result != 0 {
 		return result
 	}
-	monster := player.Field73
+	monster := player.BotMonsterUpdate
 	monster.StatusFlags |= 0x100
 	unit.MorphPlayerBotFromPlayer4FAAC0()
 	rt.UpdateMonster(unit)
@@ -40,7 +40,7 @@ func (unit *Object) PlayerBotUpdate4FAB20(rt PlayerBotRuntime4FAB20) uint32 {
 // Only a dead player reads the cached bot's unsigned frame timer. A failed
 // constructor does not suppress the original default-item and respawn tail.
 func (unit *Object) PlayerBotRespawn4FAC70(rt PlayerBotRuntime4FAB20) uint32 {
-	monster := (*PlayerUpdateData)(unit.UpdateData).Field73
+	monster := (*PlayerUpdateData)(unit.UpdateData).BotMonsterUpdate
 	settings := rt.LoadSettings()
 	if unit.HealthData.Cur != 0 {
 		return 0

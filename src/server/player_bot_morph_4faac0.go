@@ -12,7 +12,7 @@ import (
 func (unit *Object) MorphPlayerBotFromPlayer4FAAC0() byte {
 	class := unit.ObjClass
 	if class.Has(object.ClassPlayer) {
-		monster := (*PlayerUpdateData)(unit.UpdateData).Field73
+		monster := (*PlayerUpdateData)(unit.UpdateData).BotMonsterUpdate
 		class = class&^object.ClassPlayer | object.ClassMonster
 		unit.ObjClass = class
 		unit.UpdateData = unsafe.Pointer(monster)

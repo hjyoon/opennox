@@ -54,13 +54,13 @@ func TestPlayerInfoGetByID417040RawBitsAndOriginalIndex(t *testing.T) {
 						*p = server.Player{}
 					}
 					first := slots[index]
-					*first = server.Player{NetCodeVal: raw, PlayerInd: 99, Active: active, Field3680: 0x76543210}
+					*first = server.Player{NetCodeVal: raw, PlayerInd: 99, Active: active, StatusFlags: 0x76543210}
 					duplicateIndex := 31
 					if index == 31 {
 						duplicateIndex = 0
 					}
 					duplicate := slots[duplicateIndex]
-					*duplicate = server.Player{NetCodeVal: raw, PlayerInd: 98, Active: 1, Field3680: 0x12345678}
+					*duplicate = server.Player{NetCodeVal: raw, PlayerInd: 98, Active: 1, StatusFlags: 0x12345678}
 					expectedIndex := -1
 					for i, p := range slots {
 						if p.Active != 0 && p.NetCodeVal == raw {
@@ -99,7 +99,7 @@ func TestPlayerInfoGetByID417040RawBitsAndOriginalIndex(t *testing.T) {
 		for _, p := range slots {
 			*p = server.Player{}
 		}
-		*slots[17] = server.Player{NetCodeVal: 0xffffffff, PlayerInd: 99, Active: 0, Field3680: 0x76543210}
+		*slots[17] = server.Player{NetCodeVal: 0xffffffff, PlayerInd: 99, Active: 0, StatusFlags: 0x76543210}
 		before := playerIDBytes417040(slots[17])
 		for _, raw := range []uint32{0, 0x1337, 0x80000000, 0xffffffff} {
 			if got := nox_common_playerInfoGetByID_417040(int32(raw)); got != nil {

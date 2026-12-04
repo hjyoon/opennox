@@ -66,7 +66,7 @@ func TestPlayerDamageBitePrefixNative4E17B0(t *testing.T) {
 				}
 				*player = server.Player{PlayerInd: 7}
 				if observe {
-					player.Field3680, player.CameraFollowObj = 0x22, source
+					player.StatusFlags, player.CameraFollowObj = 0x22, source
 				}
 				*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field57: math.Float32bits(0.25), Field21: math.Float32bits(0.5), Field76: 88, Field75: 77}
 				*health = server.HealthData{Cur: 200, Field2: 200, Max: 200}
@@ -88,10 +88,10 @@ func TestPlayerDamageBitePrefixNative4E17B0(t *testing.T) {
 				if observe {
 					wantStatus, wantUpdate = 0x20, legacy.Get_nox_xxx_updatePlayer_4F8100()
 				}
-				if health.Cur != wantHP || health.Field2 != 200 || health.Max != 200 || ud.Field21 != math.Float32bits(0.25) || ud.Field76 != 2 || ud.Field75 != uint32(object.DamageBite) || player.Field3680 != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(object.DamageBite) || target.Frame134 != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD {
-					t.Fatalf("native BITE: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.Field3680, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), sourceUD.Field130)
+				if health.Cur != wantHP || health.Field2 != 200 || health.Max != 200 || ud.Field21 != math.Float32bits(0.25) || ud.Field76 != 2 || ud.Field75 != uint32(object.DamageBite) || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(object.DamageBite) || target.Frame134 != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD {
+					t.Fatalf("native BITE: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), sourceUD.Field130)
 				}
-				t.Logf("real C->BITE: target=%p update=%p player=%p source=%p raw=%d HP=200->%d observe=%t carry=0.25 marker=2/8 status=%x", target, ud, player, source, raw, wantHP, observe, player.Field3680)
+				t.Logf("real C->BITE: target=%p update=%p player=%p source=%p raw=%d HP=200->%d observe=%t carry=0.25 marker=2/8 status=%x", target, ud, player, source, raw, wantHP, observe, player.StatusFlags)
 			})
 		}
 	}

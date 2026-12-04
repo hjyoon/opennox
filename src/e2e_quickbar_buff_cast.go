@@ -122,10 +122,10 @@ func (f *e2eQuickbarBuffCast) begin(self bool) {
 	if !self {
 		want[f.row*5+f.slot][1] ^= 1
 	}
-	if !ok || row != f.row || entries != want || f.host.UpdateDataPlayer().CursorObj != f.npc ||
+	if !ok || row != f.row || entries != want || f.host.UpdateDataPlayer().CursorTarget != f.npc ||
 		f.host.UpdateDataPlayer().ManaCur < uint16(f.cost) || spellGestureQueueHead_75391C != nil {
 		e2eError(fmt.Errorf("quickbar buff cast not ready: spell=%s self=%t row=%d cursor=%p want=%p mana=%d cost=%d entries=%v want=%v", f.id, self,
-			row, f.host.UpdateDataPlayer().CursorObj, f.npc, f.host.UpdateDataPlayer().ManaCur, f.cost, entries, want))
+			row, f.host.UpdateDataPlayer().CursorTarget, f.npc, f.host.UpdateDataPlayer().ManaCur, f.cost, entries, want))
 		return
 	}
 	f.self, f.active = self, true
@@ -260,7 +260,7 @@ func (sc *e2eScenario) CheckQuickbarBuffCast(id spell.ID, awardVariant *int, cas
 		}
 		sc.add(1, label+" aim by seat mouse input", f.aim)
 		sc.addWhen(0, label+" observe natural cursor selection", 120, func() bool {
-			return f.host.UpdateDataPlayer().CursorObj == f.npc
+			return f.host.UpdateDataPlayer().CursorTarget == f.npc
 		}, func() { f.begin(self) })
 		sc.add(1, label+" release real spell shortcut", func() {
 			if len(castVariants) != 0 {

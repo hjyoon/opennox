@@ -78,7 +78,7 @@ func spellBookInsertNative4FE340(
 			return (*PlayerUpdateData)(unit.UpdateData)
 		},
 		loadTrade: func(update *PlayerUpdateData) *TradeSession {
-			return update.Trade70
+			return update.TradeSession
 		},
 		loadPlayer: func(update *PlayerUpdateData) *Player {
 			return update.Player

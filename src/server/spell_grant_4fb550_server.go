@@ -96,7 +96,7 @@ func spellGrantToPlayerNative4FB550(
 				return player.PlayerUnit
 			},
 			loadTrade: func(update *PlayerUpdateData) *TradeSession {
-				return update.Trade70
+				return update.TradeSession
 			},
 			shopExit:         deps.shopExit,
 			reportSpellAward: deps.reportSpellAward,

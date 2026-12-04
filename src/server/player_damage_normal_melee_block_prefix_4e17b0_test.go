@@ -291,7 +291,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
 					cached, position := target.UpdateDataPlayer(), attack.PrevPos
-					live := &PlayerUpdateData{Player: &Player{Field3680: 3, CameraFollowObj: source}, State: PlayerState30, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState30, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					liveItem := &Object{ObjSubClass: item.ObjSubClass, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{})}
 					replace := func() {
 						cached.Field57, cached.State = math.Float32bits(0.8), normalMeleeBlockState4E17B0(defense)
@@ -607,7 +607,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixEarly4E17B0(t *testing.T) {
 				case "invulnerable":
 					target.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 				case "observer":
-					ud.Player.Field3680 |= 1
+					ud.Player.StatusFlags |= 1
 				case "Coop self":
 					source = target
 					r.CoopMode = func() bool { return true }

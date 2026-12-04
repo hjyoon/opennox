@@ -45,7 +45,7 @@ func TestClientIsObserver4372E0UsesNativePlayerLayout(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			player.Active = test.active
-			player.Field3680 = test.flags
+			player.StatusFlags = test.flags
 			if got := Nox_xxx_clientIsObserver_4372E0(); got != test.want {
 				t.Fatalf("observer state = %d, want %d (active=%d flags=%#x)", got, test.want, test.active, test.flags)
 			}

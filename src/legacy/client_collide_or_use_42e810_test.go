@@ -100,7 +100,7 @@ func TestClientCollideOrUse42E810PreservesNativePointerAndQueuesPacket(t *testin
 		t.Fatalf("queued packet = % X, want % X", got, want)
 	}
 
-	player.Field3680 = 2
+	player.StatusFlags = 2
 	Set_dword_8531A0_2576(player)
 	Nox_xxx_clientCollideOrUse_42E810(dr)
 	if got := list.CopyPacketsA(ntype.PlayerInd(31), netlist.Kind0); len(got) != 0 {

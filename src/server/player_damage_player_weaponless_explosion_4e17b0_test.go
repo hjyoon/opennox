@@ -124,7 +124,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionEarly(t *testing.T) {
 				source = target
 				target.UpdateData = nil // Owner gate must precede the cached player record.
 			case "player-status":
-				ud.Player.Field3680 |= 1
+				ud.Player.StatusFlags |= 1
 			}
 			r.BlockSourceOnlyExcluded = func(*Object) bool { t.Fatal("early gate reached exclusions"); return false }
 			r.ObserveClear = func(*Object) { t.Fatal("early gate cleared possession") }
@@ -153,7 +153,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			cached := target.UpdateDataPlayer()
 			cached.Field76, cached.Field75 = 99, 77
-			cached.Player.Field3680, cached.Player.CameraFollowObj = 2, source
+			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 			live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, Field57: math.Float32bits(0.25), Field21: math.Float32bits(0.25), Field76: 33, Field75: 44}
 			pos := source.PrevPos
 			r := damageMeleeRuntimeFixture4E17B0(t)
@@ -473,7 +473,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLiveRecordGuard(t *tes
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			cached := target.UpdateDataPlayer()
 			cached.Field76, cached.Field75 = 99, 77
-			cached.Player.Field3680, cached.Player.CameraFollowObj = 2, source
+			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 			live := &MonsterUpdateData{Field547: 33, Field546: 44}
 			change := func() { target.ObjClass = object.ClassMonster; target.UpdateData = unsafe.Pointer(live) }
 			r := damageMeleeRuntimeFixture4E17B0(t)
@@ -522,7 +522,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionMissingServices(t *tes
 			case "player":
 				ud.Player = nil
 			case "observe":
-				ud.Player.Field3680, ud.Player.CameraFollowObj = 2, source
+				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
 				r.ObserveClear = nil
 			case "exclude":
 				r.BlockSourceOnlyExcluded = nil

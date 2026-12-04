@@ -176,7 +176,7 @@ func TestPlayerObserverPanCamera4E62F0SpillsYDelta(t *testing.T) {
 }
 
 func TestPlayerObserverMustLeaveForGameState4E62F0Order(t *testing.T) {
-	pl := &server.Player{Field3680: 0x100}
+	pl := &server.Player{StatusFlags: 0x100}
 	tests := []struct {
 		name       string
 		restricted bool

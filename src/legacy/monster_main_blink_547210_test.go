@@ -44,7 +44,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 					var freePlayer func()
 					player, freePlayer = alloc.NewHigh(server.PlayerUpdateData{})
 					t.Cleanup(freePlayer)
-					player.Field73 = update
+					player.BotMonsterUpdate = update
 					update.StatusFlags |= object.MonStatusBot
 					update.Field545 = player
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(player)) <= 0xffffffff {
@@ -61,7 +61,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 						t.Fatal("actual legacy binding lost immediate cast arguments/direction")
 					}
 					if bot && (!unit.ObjClass.Has(object.ClassPlayer) || unit.ObjClass.Has(object.ClassMonster) ||
-						unit.UpdateData != unsafe.Pointer(player) || player.Field73 != update) {
+						unit.UpdateData != unsafe.Pointer(player) || player.BotMonsterUpdate != update) {
 						t.Fatal("bot did not use its native player record during casting")
 					}
 					if !bot && (!unit.ObjClass.Has(object.ClassMonster) || unit.UpdateData != unsafe.Pointer(update)) {

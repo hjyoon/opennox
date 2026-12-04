@@ -154,7 +154,7 @@ func sdBuildGraph40A970(in *sdInput40A970, path string) (g *sdGraph40A970, err e
 		return nil, fmt.Errorf("native guard page geometry")
 	}
 	offset, width := cfixture.SuddenDeathFixtureCPlayerLayout40A970()
-	named := unsafe.Offsetof(server.Player{}.Field3680)
+	named := unsafe.Offsetof(server.Player{}.StatusFlags)
 	if offset != named || width != 4 {
 		return nil, fmt.Errorf("actual compiled C/Go status DWORD layout")
 	}

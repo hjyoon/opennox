@@ -37,7 +37,7 @@ func TestDeathmatchLowScoreWinner5095E0NativeLayouts(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.Lessons", unsafe.Offsetof(Player{}.Lessons), wantPlayerLessons},
 		{"Player.Field2140", unsafe.Offsetof(Player{}.Field2140), wantPlayerScore},
-		{"Player.Field3680", unsafe.Offsetof(Player{}.Field3680), wantPlayerFlags},
+		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), 52},
 		{"Team size", unsafe.Sizeof(Team{}), wantTeamSize},
 	}

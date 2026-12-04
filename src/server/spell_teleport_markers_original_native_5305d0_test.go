@@ -91,8 +91,8 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		var block *tagOriginalBlock530160
 		updates[i], block = tagOriginalAllocate530160[PlayerUpdateData](t, &blocks)
 		if strings.HasSuffix(input.Kind, "update") {
-			block.allow(unsafe.Pointer(&updates[i].Field29), unsafe.Sizeof(updates[i].Field29))
-			block.allow(unsafe.Pointer(&updates[i].Field39), unsafe.Sizeof(updates[i].Field39))
+			block.allow(unsafe.Pointer(&updates[i].TeleportMarkers), unsafe.Sizeof(updates[i].TeleportMarkers))
+			block.allow(unsafe.Pointer(&updates[i].TeleportMarkerCharges), unsafe.Sizeof(updates[i].TeleportMarkerCharges))
 		}
 	}
 	obj := func(i int) *Object {
@@ -115,9 +115,9 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		}
 	}
 	for i, data := range updates {
-		data.Field39 = input.Charges[i]
+		data.TeleportMarkerCharges = input.Charges[i]
 		for j, n := range input.Markers[i] {
-			data.Field29[j] = obj(n)
+			data.TeleportMarkers[j] = obj(n)
 		}
 	}
 	*record = DurSpell{ID: 0xabcd, Spell: input.Spell, Level: input.Level, Obj12: obj(input.Source), Caster16: obj(input.Caster), Target48: obj(input.Target),
@@ -184,8 +184,8 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 			}
 		}
 		for i, d := range updates {
-			charges[i] = d.Field39
-			for j, o := range d.Field29 {
+			charges[i] = d.TeleportMarkerCharges
+			for j, o := range d.TeleportMarkers {
 				markers[i][j] = index(o)
 			}
 		}
@@ -232,9 +232,9 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		case "netcode-target":
 			objects[2].NetCode = 0xdeadbeef
 		case "marker-b":
-			ownerData().Field29[selected()] = objects[7]
+			ownerData().TeleportMarkers[selected()] = objects[7]
 		case "charge":
-			ownerData().Field39 = 0xfedcba01
+			ownerData().TeleportMarkerCharges = 0xfedcba01
 		case "update-owner":
 			objects[owner].UpdateData = unsafe.Pointer(updates[3])
 		case "frame":
@@ -338,7 +338,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 			t.Fatal("wake type")
 		}
 		target := obj(input.Target)
-		marker := ownerData().Field29[selected()]
+		marker := ownerData().TeleportMarkers[selected()]
 		f, d := words(target.PosVec), words(marker.PosVec)
 		event("wake", []any{index(target), index(marker), f[0], f[1], d[0], d[1]})
 		return nil

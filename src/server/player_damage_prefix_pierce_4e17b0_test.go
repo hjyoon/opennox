@@ -15,7 +15,7 @@ func TestPlayerDamagePiercePrefixLiveTail4E17B0(t *testing.T) {
 			t.Run(map[bool]string{false: "retain missile marker", true: "armor clears marker before fallback"}[clearMarker], func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
-				cached.Player.Field3680, cached.Player.CameraFollowObj = 2, source
+				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 				cached.Field57, cached.Field21 = math.Float32bits(0.9), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 1, uint32(arrow.TypeInd)
 				live := &PlayerUpdateData{Player: &Player{}, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}

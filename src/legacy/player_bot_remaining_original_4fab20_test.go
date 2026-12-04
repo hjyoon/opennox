@@ -71,7 +71,7 @@ func playerBotRemainingWorldNew4FAB20(t *testing.T, row playerBotRemainingRow4FA
 	t.Helper()
 	w := &playerBotRemainingWorld4FAB20{playerBotCreateWorld4FA700: playerBotCreateWorldNew4FA700(t, row.Base, rng)}
 	if row.Base.Input.Nil == "bot" {
-		w.PUD.Field73 = nil
+		w.PUD.BotMonsterUpdate = nil
 		binary.LittleEndian.PutUint32(w.Original["pud"][292:], 0)
 	}
 	if row.Base.Input.Nil == "health" {
@@ -122,7 +122,7 @@ func playerBotRemainingWorldNew4FAB20(t *testing.T, row playerBotRemainingRow4FA
 				w.Unit.UpdateData = unsafe.Pointer(w.PUD2)
 			}
 			if row.Base.Input.World == "settings-clear-bot" {
-				w.PUD.Field73 = nil
+				w.PUD.BotMonsterUpdate = nil
 			}
 			return w.Settings
 		}, NetworkMode: func() uint32 { return row.Gate },
@@ -241,7 +241,7 @@ func (w *playerBotRemainingWorld4FAB20) compare(t *testing.T, row playerBotRemai
 			scalar(88, unsafe.Offsetof(server.PlayerUpdateData{}.State), 1)
 			scalar(236, unsafe.Offsetof(server.PlayerUpdateData{}.AnimationFrame), 1)
 			pointer(276, unsafe.Offsetof(server.PlayerUpdateData{}.Player))
-			pointer(292, unsafe.Offsetof(server.PlayerUpdateData{}.Field73))
+			pointer(292, unsafe.Offsetof(server.PlayerUpdateData{}.BotMonsterUpdate))
 		case "mud", "mud2":
 			if binary.LittleEndian.Uint32(after) == 0xdeadface {
 				copy(expected[name][32:], playerBotCreateExpandOriginal4FA700(t, after, w.Roles))

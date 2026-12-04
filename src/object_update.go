@@ -29,15 +29,15 @@ func nox_xxx_updatePlayer_4F8100(u *server.Object) {
 	ud := u.UpdateDataPlayer()
 	h := u.HealthData
 	for i := 0; i < 4; i++ {
-		p := asObjectS(ud.Field29[i])
+		p := asObjectS(ud.TeleportMarkers[i])
 		if p != nil && p.Flags().Has(object.FlagDestroyed) {
-			ud.Field29[i] = nil
+			ud.TeleportMarkers[i] = nil
 		}
 	}
 	if u.Flags().Has(object.FlagDestroyed) {
 		return
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) && ud.Trade70 != nil {
+	if noxflags.HasGame(noxflags.GameModeQuest) && ud.TradeSession != nil {
 		u.ForceVec = types.Pointf{}
 		u.VelVec = types.Pointf{}
 	}
@@ -46,15 +46,15 @@ func nox_xxx_updatePlayer_4F8100(u *server.Object) {
 		return
 	}
 	v2 := 0
-	if ud.Field19_1 != 0 {
-		ud.Field19_1--
+	if ud.HealthSampleCooldown != 0 {
+		ud.HealthSampleCooldown--
 	} else {
 		if ud.HealthSampleCur != 0 {
 			v2 = 1000 * (int(ud.HealthSampleCur) - int(h.Cur)) / int(ud.HealthSampleCur)
 		}
 		ud.HealthSampleCur = h.Cur
 		if v2 > 0 {
-			ud.Field19_1 = 7
+			ud.HealthSampleCooldown = 7
 		}
 	}
 	if noxflags.HasGame(noxflags.GameSuddenDeath) {
@@ -242,7 +242,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		}
 		v41 := int(legacy.GameModeScoreLimit_40A020(1024))
 		if !noxflags.HasGame(noxflags.GameModeElimination) || (v41 <= 0) || (int(pl.Field2140) < v41) {
-			if noxflags.HasGame(noxflags.GameOnline) && (pl.Field3680&1 == 0) {
+			if noxflags.HasGame(noxflags.GameOnline) && (pl.StatusFlags&1 == 0) {
 				cb := s.Players.Control.Player(pl.Index())
 				for it := cb.First(); it != nil; it = cb.Next() {
 					if it.Code == player.CCAction {
@@ -258,12 +258,12 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 			legacy.Nox_xxx_playerRespawn_4F7EF0(u)
 			return a1, v68, true
 		}
-		if pl.Field3680&1 != 0 {
+		if pl.StatusFlags&1 != 0 {
 			a1 = pl.CameraTarget() != nil
 			pl.CameraUnlock()
 			for _, it := range s.Players.ListUnits() {
 				pl2 := s.Players.ByID(int(it.NetCode))
-				if !it.Flags().Has(object.FlagDead) && (pl2.Field3680&1 == 0) {
+				if !it.Flags().Has(object.FlagDead) && (pl2.StatusFlags&1 == 0) {
 					pl.CameraToggle(it)
 				}
 			}
@@ -277,7 +277,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 			}) == 0 {
 				for _, it := range s.Players.ListUnits() {
 					pl2 := s.Players.ByID(int(it.NetCode))
-					if !it.Flags().Has(object.FlagDead) && (pl2.Field3680&1 == 0) {
+					if !it.Flags().Has(object.FlagDead) && (pl2.StatusFlags&1 == 0) {
 						pl.CameraToggle(it)
 					}
 				}
@@ -476,7 +476,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 		u.Field34 = s.Frame()
 	}
 	ud.MovementFlags &^= 0x2 | 0x4 | 0x8 | 0x10
-	if pl.Field3680&3 != 0 {
+	if pl.StatusFlags&3 != 0 {
 		goto LABEL_247
 	}
 	orientationOnly = s.Spells.Dur.SpellDurationDuplicate4FEE50(int32(spell.SPELL_FORCE_OF_NATURE), u) != 0
@@ -487,7 +487,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 		switch it.Code {
 		case player.CCOrientation:
 			if !u.HasEnchant(server.ENCHANT_FREEZE) &&
-				(!noxflags.HasGame(noxflags.GameModeQuest) || ud.Trade70 == nil) &&
+				(!noxflags.HasGame(noxflags.GameModeQuest) || ud.TradeSession == nil) &&
 				!s.Abils.IsActive(u, server.AbilityBerserk) {
 				u.Direction2 = server.Dir16(it.Uint16())
 			}
@@ -770,7 +770,7 @@ func nox_xxx_updatePlayerObserver_4E62F0(a1p *server.Object) {
 	ud := (*server.PlayerUpdateData)(u.UpdateData)
 	pl := ud.Player
 	playerObserverPrepare_4E62F0(
-		&ud.Field29,
+		&ud.TeleportMarkers,
 		u.NeedSync,
 		noxflags.HasEngine(noxflags.EngineReplayRead),
 		func() *server.Object { return pl.CameraFollowObj },
@@ -822,7 +822,7 @@ func nox_xxx_updatePlayerObserver_4E62F0(a1p *server.Object) {
 			it.Active = false
 			continue
 		}
-		if pl.Field3680&0x20 != 0 {
+		if pl.StatusFlags&0x20 != 0 {
 			s.PlayerLeaveMonsterObserver(pl)
 			it.Active = false
 			continue

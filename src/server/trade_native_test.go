@@ -90,7 +90,7 @@ func TestBuyShopItemsByTypeNative510640StopsAfterRemovalReplacesSession(t *testi
 	allocation.freeSession = func() {}
 	defer freeSession()
 	defer srv.ReleaseTradeSessionNative510000(session)
-	update.Trade70 = session
+	update.TradeSession = session
 	first := nativeTradeTestValue(t, Object{TypeInd: 7, NetCode: 123, Worth: 40})
 	second := nativeTradeTestValue(t, Object{TypeInd: 7, NetCode: 124, Worth: 50})
 	addTestNativeTradeItem(t, srv, session, first, 40)
@@ -105,11 +105,11 @@ func TestBuyShopItemsByTypeNative510640StopsAfterRemovalReplacesSession(t *testi
 			moved++
 		},
 		SendItemRemoved: func(recipient *Player, item *Object) {
-			if recipient != player || item != first || update.Trade70 != session {
+			if recipient != player || item != first || update.TradeSession != session {
 				t.Fatal("unexpected removal report")
 			}
 			removed++
-			update.Trade70 = nil
+			update.TradeSession = nil
 			if !srv.ReleaseTradeSessionNative510000(session) {
 				t.Fatal("session teardown during removal report failed")
 			}
@@ -120,7 +120,7 @@ func TestBuyShopItemsByTypeNative510640StopsAfterRemovalReplacesSession(t *testi
 				items:       make(map[*TradeItem]nativeTradeItemAllocation),
 			}
 			srv.tradeNative.head = session
-			update.Trade70 = session
+			update.TradeSession = session
 			addTestNativeTradeItem(t, srv, session, replacement, 30)
 		},
 		ReportGold: func(recipient *Player, owner *Object) {
@@ -741,7 +741,7 @@ func TestBuyShopItemNative5100C0TransfersOwnershipAndGold(t *testing.T) {
 	playerUnit := nativeTradeTestValue(t, Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)})
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(playerUnit, merchant)
-	update.Trade70 = session
+	update.TradeSession = session
 	item := nativeTradeTestValue(t, Object{ObjClass: object.ClassFood, TypeInd: 7, NetCode: 0x1234, Worth: 40})
 	other := nativeTradeTestValue(t, Object{ObjClass: object.ClassFood, TypeInd: 7, NetCode: 0x1235, Worth: 40})
 	targetNode := addTestNativeTradeItem(t, s, session, item, 40)
@@ -893,7 +893,7 @@ func TestBuyShopItemsByTypeNative510640UsesStartingGoldAndNativePointers(t *test
 	playerUnit := nativeTradeTestValue(t, Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)})
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(playerUnit, merchant)
-	update.Trade70 = session
+	update.TradeSession = session
 	first := nativeTradeTestValue(t, Object{ObjClass: object.ClassFood, TypeInd: 7, NetCode: 0x1234, Worth: 40})
 	other := nativeTradeTestValue(t, Object{ObjClass: object.ClassFood, TypeInd: 8, NetCode: 0x1235, Worth: 40})
 	second := nativeTradeTestValue(t, Object{ObjClass: object.ClassFood, TypeInd: 7, NetCode: 0x1236, Worth: 40})
@@ -995,7 +995,7 @@ func TestBuyShopItemsByTypeNative510640ClonesQuestAnkhAndStopsAtLimit(t *testing
 	playerUnit := nativeTradeTestValue(t, Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)})
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(playerUnit, merchant)
-	update.Trade70 = session
+	update.TradeSession = session
 	original := nativeTradeTestValue(t, Object{ObjClass: object.ClassPickup, TypeInd: 7, NetCode: 0x2222, Worth: 10})
 	node := addTestNativeTradeItem(t, s, session, original, 10)
 	clone := nativeTradeTestValue(t, Object{ObjClass: object.ClassPickup, TypeInd: 7, NetCode: 0x3333, Worth: 10})
@@ -1163,7 +1163,7 @@ func TestShopSellQuoteAndCompletion5109C0(t *testing.T) {
 	other.InvHolder = playerUnit
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(playerUnit, merchant)
-	update.Trade70 = session
+	update.TradeSession = session
 
 	events := make([]string, 0, 8)
 	runtime := ShopSellRuntime5109C0{
@@ -1291,7 +1291,7 @@ func TestSellShopItemsByTypeNative510D10UsesNativePointers(t *testing.T) {
 	}
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(playerUnit, merchant)
-	update.Trade70 = session
+	update.TradeSession = session
 	events := make([]string, 0, 9)
 	runtime := ShopSellRuntime5109C0{
 		ItemIsQuest: func(*Object) bool {
@@ -1426,7 +1426,7 @@ func TestShopRepairQuoteAndCompletion5108D0(t *testing.T) {
 	item.InvHolder = playerUnit
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(playerUnit, merchant)
-	update.Trade70 = session
+	update.TradeSession = session
 	events := make([]string, 0, 7)
 	runtime := ShopRepairRuntime5108D0{
 		RepairCoefficient: 0.5,

@@ -39,7 +39,7 @@ func SpellMoonglowCreate531A00(record *DurSpell, runtime SpellMoonglowRuntime531
 	target = record.Target48
 	player := target.ControllingPlayer()
 	point := types.Pointf{X: 2944, Y: 2944}
-	if player.Field3680&0x10 != 0 {
+	if player.StatusFlags&0x10 != 0 {
 		point.X = shapeBoxSpill428270(float64(int32(player.CursorVec.X)))
 		point.Y = shapeBoxSpill428270(float64(int32(player.CursorVec.Y)))
 	}

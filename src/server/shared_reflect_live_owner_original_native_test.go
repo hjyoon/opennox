@@ -96,7 +96,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			*cloud = Object{TypeInd: 1174, ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(want.Input.Subclass), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9), ObjOwner: source}
 			*entry = PlayerUpdateData{Player: info, State: PlayerState13, Field76: 99, Field75: 77}
 			*live = PlayerUpdateData{Player: info, Field76: 31, Field75: 33}
-			info.Field3680 = 0
+			info.StatusFlags = 0
 			info.CameraFollowObj = nil
 			type frame struct {
 				p       unsafe.Pointer
@@ -296,7 +296,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 				t.Fatal("unexpected owner")
 			}
 			got.Buffs = uint32(target.Buffs)
-			got.InfoFlags = info.Field3680
+			got.InfoFlags = info.StatusFlags
 			got.ObserverCleared = info.CameraFollowObj == nil
 			got.TargetLiveUpdate = target.UpdateData == unsafe.Pointer(live)
 			if !reflect.DeepEqual(got, want) {

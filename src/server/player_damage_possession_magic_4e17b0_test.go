@@ -31,7 +31,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				target, source, weapon, missile := damageFlameFixture4E17B0(t, playerSource, true, splash)
 				missile.ObjSubClass = 0x10 // Ordinary shield absorbs; GreatSword still reflects.
 				cached := target.UpdateDataPlayer()
-				cached.Player.Field3680, cached.Player.CameraFollowObj = 2, source
+				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 				cached.Field57, cached.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 88, 77
 				if defense == "ordinary shield" || defense == "excluded shield" {
@@ -40,7 +40,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				if defense == "GreatSword" {
 					cached.Player.WeaponEquip = 0x400
 				}
-				live := &PlayerUpdateData{Player: &Player{Field3680: 2, CameraFollowObj: missile}, State: PlayerState13, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, State: PlayerState13, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				previousPosition, missileType := missile.PrevPos, uint32(missile.TypeInd)
 				prefixMarker, prefixType := uint32(1), missileType
 				if splash {
@@ -205,7 +205,7 @@ func TestPlayerDamagePossessionMagicAdmission4E17B0(t *testing.T) {
 			t.Run(service, func(t *testing.T) {
 				target, source, weapon, missile := damageFlameFixture4E17B0(t, playerSource, true, splash)
 				ud := target.UpdateDataPlayer()
-				ud.Player.Field3680, ud.Player.CameraFollowObj = 2, missile
+				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, missile
 				ud.Field76, ud.Field75 = 88, 77
 				r := damageFlameRuntime4E17B0(t, 0)
 				r.ObserveClear = func(*Object) { t.Fatal("missing service reached ObserveClear") }
@@ -245,7 +245,7 @@ func TestPlayerDamagePossessionMagicEarlyGates4E17B0(t *testing.T) {
 			t.Run(gate, func(t *testing.T) {
 				target, source, weapon, missile := damageFlameFixture4E17B0(t, playerSource, true, splash)
 				ud := target.UpdateDataPlayer()
-				ud.Player.Field3680, ud.Player.CameraFollowObj = 2, missile
+				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, missile
 				ud.Field76, ud.Field75 = 88, 77
 				r := damageFlameRuntime4E17B0(t, 0)
 				switch gate {
@@ -256,7 +256,7 @@ func TestPlayerDamagePossessionMagicEarlyGates4E17B0(t *testing.T) {
 				case "invulnerable":
 					target.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 				case "observer":
-					ud.Player.Field3680 |= 1
+					ud.Player.StatusFlags |= 1
 				case "Coop self":
 					missile.ObjOwner = target
 					if !splash {

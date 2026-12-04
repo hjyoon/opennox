@@ -27,7 +27,7 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 			root := legacy.Get_dword_5d4594_1123524()
 			return root != nil && !root.GetFlags().IsHidden()
 		}
-		return host.UpdateDataPlayer().Trade70 != nil
+		return host.UpdateDataPlayer().TradeSession != nil
 	}, func() {
 		unit = noxServer.Players.HostUnit()
 		original, start = unit.PosVec, unit.PosVec
@@ -53,7 +53,7 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 			return
 		}
 		mouse = noxClient.Viewport().ToScreenPos(image.Pt(int(destination.X), int(destination.Y)))
-		e2eLog.Printf("CONVERSATION LOCK PREPARED: dialog=%t player=%p flags=%x client-flags=%x pos=%v trade=%p dialog-with=%p", dialog, unit, unit.ObjFlags, noxClient.ClientPlayerUnit().ObjFlags, start, unit.UpdateDataPlayer().Trade70, unit.UpdateDataPlayer().DialogWith)
+		e2eLog.Printf("CONVERSATION LOCK PREPARED: dialog=%t player=%p flags=%x client-flags=%x pos=%v trade=%p dialog-with=%p", dialog, unit, unit.ObjFlags, noxClient.ClientPlayerUnit().ObjFlags, start, unit.UpdateDataPlayer().TradeSession, unit.UpdateDataPlayer().DialogWith)
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 	})
 	sc.add(30, name+" movement remains blocked", func() {
@@ -75,7 +75,7 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 		sc.Click(image.Pt(786, 752), seat.MouseButtonLeft, name+" actual shop exit")
 	}
 	sc.addWhen(0, name+" ordinary close acknowledgement", 1200, func() bool {
-		return !unit.Flags().Has(object.FlagNoUpdate) && !noxClient.ClientPlayerUnit().Flags().Has(object.FlagNoUpdate) && unit.UpdateDataPlayer().Trade70 == nil && unit.UpdateDataPlayer().DialogWith == nil
+		return !unit.Flags().Has(object.FlagNoUpdate) && !noxClient.ClientPlayerUnit().Flags().Has(object.FlagNoUpdate) && unit.UpdateDataPlayer().TradeSession == nil && unit.UpdateDataPlayer().DialogWith == nil
 	}, func() {})
 	sc.Wait(10, name+" settle closed UI")
 	sc.add(0, name+" same movement input after conversation", func() {

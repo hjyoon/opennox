@@ -97,7 +97,7 @@ func sub4183C0Native() int32 {
 		if ud != nil {
 			player := ud.Player
 			if !((player.NetCodeVal != rt.ClientCode() || !rt.NoRendering()) &&
-				(player.Field3680&1 == 0 || player.Field3680&0x20 != 0)) {
+				(player.StatusFlags&1 == 0 || player.StatusFlags&0x20 != 0)) {
 				continue
 			}
 		}

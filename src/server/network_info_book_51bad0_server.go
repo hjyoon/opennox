@@ -13,10 +13,10 @@ type NetworkInfoBookRuntime51BAD0 struct {
 }
 
 func tradeItemByCode510DE0(update *PlayerUpdateData, code uint32) *Object {
-	if update.Trade70 == nil {
+	if update.TradeSession == nil {
 		return nil
 	}
-	for node := update.Trade70.ShopItems; node != nil; node = node.Next {
+	for node := update.TradeSession.ShopItems; node != nil; node = node.Next {
 		if node.Item.NetCode == code {
 			return node.Item
 		}

@@ -84,8 +84,8 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			marker := &Object{PosVec: types.Ptf(30, 40)}
 			data := &PlayerUpdateData{}
-			data.Field29[2] = marker
-			data.Field39 = uint32(tc.charges) << 16
+			data.TeleportMarkers[2] = marker
+			data.TeleportMarkerCharges = uint32(tc.charges) << 16
 			caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data)}
 			target := &Object{PosVec: types.Ptf(10, 20)}
 			if tc.invisible {
@@ -171,11 +171,11 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 			}
 			if got := SpellTeleportPopUpdate530880(record, rt); got != 1 || target.PosVec != marker.PosVec ||
 				wakeData.Destination != marker.PosVec || wake.Field34 != 130 ||
-				byte(data.Field39>>16) != tc.charges-1 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
-				t.Fatalf("result = %d, target = %v, charge = %#x", got, target.PosVec, data.Field39)
+				byte(data.TeleportMarkerCharges>>16) != tc.charges-1 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
+				t.Fatalf("result = %d, target = %v, charge = %#x", got, target.PosVec, data.TeleportMarkerCharges)
 			}
-			if tc.charges == 1 && data.Field29[2] != nil || tc.charges > 1 && data.Field29[2] != marker {
-				t.Fatalf("marker after use = %p", data.Field29[2])
+			if tc.charges == 1 && data.TeleportMarkers[2] != nil || tc.charges > 1 && data.TeleportMarkers[2] != marker {
+				t.Fatalf("marker after use = %p", data.TeleportMarkers[2])
 			}
 			if !reflect.DeepEqual(events, tc.wantEvents) {
 				t.Fatalf("events = %v, want %v", events, tc.wantEvents)

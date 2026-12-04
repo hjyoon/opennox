@@ -36,7 +36,7 @@ func (s *Server) NetworkTryDequip51BAD0(
 			return update.Player
 		},
 		loadPlayerStatus: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		findItemByCode: EquippedItemByCode4F7920,
 		loadState: func(update *PlayerUpdateData) uint8 {

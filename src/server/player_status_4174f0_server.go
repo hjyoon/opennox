@@ -33,10 +33,10 @@ func playerNeedStatusNative4174F0(player *Player, mask uint32, deps playerStatus
 			return mask
 		},
 		loadFlags: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		storeFlags: func(player *Player, flags uint32) {
-			player.Field3680 = flags
+			player.StatusFlags = flags
 		},
 		gameFlag:     deps.gameFlag,
 		reportStatus: deps.reportStatus,
@@ -52,10 +52,10 @@ func playerUnsetStatusNative417530(player *Player, mask uint32, deps playerStatu
 			return player
 		},
 		loadFlags: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		storeFlags: func(player *Player, flags uint32) {
-			player.Field3680 = flags
+			player.StatusFlags = flags
 		},
 		gameFlag:       deps.gameFlag,
 		anyPlayers:     deps.anyPlayers,
@@ -80,7 +80,7 @@ func playerStatusReportNative417630(
 			return uint16(player.NetCodeVal)
 		},
 		loadFlags: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		send: send,
 	})

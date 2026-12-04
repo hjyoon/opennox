@@ -88,7 +88,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 	v, a, w := worldFlameFixture4E17B0(t, "NPC", "player")
 	w.ObjClass, w.TypeInd = 0x190008, 1221
 	old := v.UpdateDataPlayer()
-	old.Player.Field3680, old.Player.CameraFollowObj = 2, a
+	old.Player.StatusFlags, old.Player.CameraFollowObj = 2, a
 	live, free := alloc.NewHigh(PlayerUpdateData{})
 	t.Cleanup(free)
 	*live = PlayerUpdateData{Player: old.Player, State: PlayerState16, Field76: 67, Field75: 68, Field21: math.Float32bits(-0.5)}
@@ -162,7 +162,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0Guards(t *testing.T) {
 			case "invulnerable":
 				v.Buffs |= 1 << 23
 			case "disabled-player":
-				ud.Player.Field3680 |= 1
+				ud.Player.StatusFlags |= 1
 			case "coop-self":
 				w.ObjOwner = v
 			}

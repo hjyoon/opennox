@@ -69,7 +69,7 @@ func TestNetSendFxAllCliEntry523030KeepsNativePlayerPointers(t *testing.T) {
 	t.Cleanup(freeCamera)
 	follow.camera = camera
 	follow.camera.PosVec = types.Ptf(100, 100)
-	follow.player.Field3680 = 1
+	follow.player.StatusFlags = 1
 	follow.player.CameraFollowObj = follow.camera
 	distant := newPlayer(1003, types.Ptf(1000, 1000))
 

@@ -15,11 +15,11 @@ func signedElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon, observe
 	t.Helper()
 	target, source, weapon = possessionElectricFixture4E17B0(t, playerSource, selfWeapon)
 	cached = target.UpdateDataPlayer()
-	cached.Player.Field3680, cached.Player.CameraFollowObj = 0, nil
+	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 0, nil
 	cached.Field21 = math.Float32bits(carry)
 	live = cached
 	if observed {
-		cached.Player.Field3680, cached.Player.CameraFollowObj = 2, source
+		cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 		cached.Field21 = math.Float32bits(0.125)
 		live = &PlayerUpdateData{Player: &Player{}, State: PlayerState21, Field21: math.Float32bits(carry), Field76: 31, Field75: 33, Field40_0: 0x1122, Field40_1: 0xabcd}
 	}

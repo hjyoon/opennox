@@ -133,7 +133,7 @@ func TestPlayerDamageChargePrefixLiveRecord4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, cached, r := chargePrefixFixture4E17B0(t, observe)
 					cached.Player.ArmorEquip = 0x1000000
-					live := &PlayerUpdateData{Player: &Player{Field3680: 3, CameraFollowObj: source}, State: PlayerState13, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					oldShield, shield := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}, &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}
 					target.InvFirstItem = oldShield
 					mutate := func() {
@@ -188,7 +188,7 @@ func TestPlayerDamageChargePrefixLiveRecord4E17B0(t *testing.T) {
 							t.Fatalf("charge live guard=%t/%t reason=%q events=%v", h, result, reason, events)
 						}
 					}
-					if cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || live.Player.Field3680 != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
+					if cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
 						t.Fatal("charge cached marker/live carry or single ObserveClear lost")
 					}
 				})
@@ -342,7 +342,7 @@ func TestPlayerDamageChargePrefixEarlyGate4E17B0(t *testing.T) {
 				case "invulnerable":
 					target.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 				case "observer-bit":
-					cached.Player.Field3680 |= 1
+					cached.Player.StatusFlags |= 1
 				case "coop-self":
 					source = target
 					r.CoopMode = func() bool { return true }

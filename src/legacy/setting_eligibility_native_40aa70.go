@@ -154,7 +154,7 @@ func sub40AA70Native(player unsafe.Pointer) int32 {
 			}
 			return 0
 		}
-		status := settingEligibilityNativeRead40AA70(0x40AAA8, 1, player, unsafe.Offsetof(server.Player{}.Field3680), 4)
+		status := settingEligibilityNativeRead40AA70(0x40AAA8, 1, player, unsafe.Offsetof(server.Player{}.StatusFlags), 4)
 		if status&0x100 != 0 && settingEligibilityNativeReadGlobal40AA70() == 0 {
 			return 0
 		}

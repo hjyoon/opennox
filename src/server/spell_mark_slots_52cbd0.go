@@ -27,18 +27,18 @@ func markSlotCast52CBD0(id int32, caster, aim *Object, h markCastHooks52CA80) in
 	position := &positionObject.PosVec
 	data := (*PlayerUpdateData)(caster.UpdateData)
 	index := int(id - int32(spell.SPELL_MARK_1))
-	marker := data.Field29[index]
+	marker := data.TeleportMarkers[index]
 	if marker != nil {
 		h.move(marker, position)
 		// 0052CC31 reloads from the entry-cached player record before the
 		// 0052CC35 frame read, even if movement replaced the live record.
-		marker = data.Field29[index]
+		marker = data.TeleportMarkers[index]
 		frame := h.frame()
 		marker.Field34 = frame
 	} else {
 		names := [4]string{"TeleportGlyph1", "TeleportGlyph2", "TeleportGlyph3", "TeleportGlyph4"}
 		marker = h.newObject(names[index])
-		data.Field29[index] = marker
+		data.TeleportMarkers[index] = marker
 		if marker == nil {
 			h.audio(h.castSound(id), caster, 0, 0)
 			return 1 // failed allocation sounds but does not recharge
@@ -49,7 +49,7 @@ func markSlotCast52CBD0(id int32, caster, aim *Object, h markCastHooks52CA80) in
 		h.createAt(marker, caster, types.Ptf(x, y))
 	}
 	shift := uint(index * 8)
-	data.Field39 = data.Field39&^(uint32(0xff)<<shift) | uint32(3)<<shift
+	data.TeleportMarkerCharges = data.TeleportMarkerCharges&^(uint32(0xff)<<shift) | uint32(3)<<shift
 	h.audio(h.castSound(id), caster, 0, 0)
 	return 1
 }

@@ -13,12 +13,12 @@ func TestPlayerDamagePiercePrefixGreatSword4E17B0(t *testing.T) {
 		t.Run(map[bool]string{false: "live player nil", true: "live player still observing"}[livePlayer], func(t *testing.T) {
 			target, source, weapon, missile, _, cached, r, events := damageGreatSwordFixture4E17B0(t, true, false)
 			entry := target.UpdateDataPlayer()
-			entry.Player.Field3680, entry.Player.CameraFollowObj = 2, source
+			entry.Player.StatusFlags, entry.Player.CameraFollowObj = 2, source
 			entry.Field76, entry.Field75 = 1, uint32(missile.TypeInd)
 			beforeEntry := *entry
 			live := &PlayerUpdateData{State: PlayerState16, Field76: 31, Field75: 33}
 			if livePlayer {
-				live.Player = &Player{Field3680: 2, CameraFollowObj: missile}
+				live.Player = &Player{StatusFlags: 2, CameraFollowObj: missile}
 			}
 			target.UpdateData = unsafe.Pointer(live)
 			r.playerPrefix = &playerDamagePrefix4E17B0{update: entry, weaponFlags: 0x400}

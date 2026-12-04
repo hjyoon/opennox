@@ -141,7 +141,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		target := f.targetPlayer.PlayerUnit
 		if target == nil || target.HealthData == nil || target.UpdateData == nil ||
 			target.Flags().HasAny(object.FlagNoUpdate|object.FlagNoCollide|object.FlagDead|object.FlagDestroyed) ||
-			f.targetPlayer.Field3680&1 != 0 || !noxServer.IsEnemyTo(target, unit) {
+			f.targetPlayer.StatusFlags&1 != 0 || !noxServer.IsEnemyTo(target, unit) {
 			e2eError(fmt.Errorf("charge target player is not a live enemy"))
 			return
 		}

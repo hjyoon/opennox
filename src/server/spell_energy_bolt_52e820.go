@@ -190,7 +190,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	if record.Target48 == nil {
 		caster = record.Caster16
 		if uint8(caster.ObjClass)&4 != 0 {
-			if cursor := caster.UpdateDataPlayer().CursorObj; cursor != nil && rt.IsEnemy(caster, cursor) && !(energyBoltDistance52E850(record.Caster16, cursor, rt) > float64(radius)) {
+			if cursor := caster.UpdateDataPlayer().CursorTarget; cursor != nil && rt.IsEnemy(caster, cursor) && !(energyBoltDistance52E850(record.Caster16, cursor, rt) > float64(radius)) {
 				record.Target48 = cursor
 			}
 		}

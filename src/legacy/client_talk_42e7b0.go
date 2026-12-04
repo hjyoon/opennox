@@ -32,7 +32,7 @@ func clientTalk42E7B0(dr *client.Drawable, playerStatus uint32, inventoryState, 
 func Nox_xxx_clientTalk_42E7B0(dr *client.Drawable) {
 	var playerStatus uint32
 	if pl := Get_dword_8531A0_2576(); pl != nil {
-		playerStatus = pl.Field3680
+		playerStatus = pl.StatusFlags
 	}
 	clientTalk42E7B0(dr, playerStatus, Sub_478030(), Nox_gui_xxx_check_446360())
 }

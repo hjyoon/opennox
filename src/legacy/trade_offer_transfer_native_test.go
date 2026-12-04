@@ -74,7 +74,7 @@ func newTradeOfferFixture(t *testing.T, players [2]bool) (*server.Server, *serve
 		unit, player := game4ConsumerPlayer(t, 0)
 		player.PlayerInd = byte(side + 1)
 		if isPlayer {
-			unit.UpdateDataPlayer().Trade70 = session
+			unit.UpdateDataPlayer().TradeSession = session
 		} else {
 			unit.ObjClass = object.ClassMonster
 			unit.InitData = unsafe.Pointer(game4ConsumerValue(t, server.ShopkeeperInitData{
@@ -357,7 +357,7 @@ func checkTradeOfferAcceptCase(t *testing.T, route int, row tradeOfferAcceptCase
 		t.Fatalf("session ownership did not match close=%t", closed)
 	}
 	for index, player := range in.Players {
-		if player && (parties[index].UpdateDataPlayer().Trade70 == session) == closed {
+		if player && (parties[index].UpdateDataPlayer().TradeSession == session) == closed {
 			t.Fatalf("participant %d link did not match close=%t", index, closed)
 		}
 		if gold[index].Amount != expected.Gold[index] {

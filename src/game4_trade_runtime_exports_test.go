@@ -15,7 +15,7 @@ import (
 func TestGame4TradePacketNativeAllThirteenWidthsAndTail(t *testing.T) {
 	s := NewServer(nil, nil, strman.New())
 	t.Cleanup(s.Close)
-	player := &server.Player{Field3680: 3}
+	player := &server.Player{StatusFlags: 3}
 	update := &server.PlayerUpdateData{Player: player}
 	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	player.PlayerUnit = unit

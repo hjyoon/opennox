@@ -43,7 +43,7 @@ func TestGame1PublicEntriesNativeCABI(t *testing.T) {
 
 			const code = 0x9234
 			player := world.Players.ByIndRaw(19)
-			*player = server.Player{Active: 1, NetCodeVal: code, Field3680: 0x200}
+			*player = server.Player{Active: 1, NetCodeVal: code, StatusFlags: 0x200}
 			defer func() { *player = server.Player{} }()
 			if cgoABIPointerSize == 8 && uintptr(player.C()) <= 0xffffffff {
 				t.Fatal("C calls need a native player above 4 GiB")
@@ -52,7 +52,7 @@ func TestGame1PublicEntriesNativeCABI(t *testing.T) {
 			noxflags.SetGame(noxflags.GameHost)
 			world.NetSendPacketXxx = func(index int, data []byte, related *server.Object, remove, sequence int) int {
 				if index != 255 || !bytes.Equal(data, []byte{106, 0x34, 0x92, 0, 4, 0, 0}) ||
-					related != nil || remove != 0 || sequence != 1 || player.Field3680 != 0x600 {
+					related != nil || remove != 0 || sequence != 1 || player.StatusFlags != 0x600 {
 					t.Fatal("C player status changed the order or bytes of the report")
 				}
 				return -17

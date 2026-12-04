@@ -38,7 +38,7 @@ func markCast52CA80(id int32, caster, aim *Object, h markCastHooks52CA80) int32 
 	position := &positionObject.PosVec
 	data := (*PlayerUpdateData)(caster.UpdateData)
 	index := 0
-	for index < 4 && data.Field29[index] != nil {
+	for index < 4 && data.TeleportMarkers[index] != nil {
 		index++
 	}
 	if index == 4 {
@@ -46,24 +46,24 @@ func markCast52CA80(id int32, caster, aim *Object, h markCastHooks52CA80) int32 
 		// An out-of-range index preserves the original fault when every mark
 		// is at least as recent as the current frame.
 		for i := 0; i < 4; i++ {
-			stamp := data.Field29[i].Field34
+			stamp := data.TeleportMarkers[i].Field34
 			if stamp < oldest {
 				oldest, index = stamp, i
 			}
 		}
 	}
-	marker := data.Field29[index]
+	marker := data.TeleportMarkers[index]
 	if marker != nil {
 		h.move(marker, position)
 		// Reload the selected pointer from the cached update record,
 		// before the frame read, after the movement callback returns.
-		marker = data.Field29[index]
+		marker = data.TeleportMarkers[index]
 		frame := h.frame()
 		marker.Field34 = frame
 	} else {
 		names := [4]string{"TeleportGlyph1", "TeleportGlyph2", "TeleportGlyph3", "TeleportGlyph4"}
 		marker = h.newObject(names[index])
-		data.Field29[index] = marker
+		data.TeleportMarkers[index] = marker
 		if marker == nil {
 			h.audio(h.castSound(id), caster, 0, 0)
 			return 1 // failed allocation still sounds, but does not recharge
@@ -74,7 +74,7 @@ func markCast52CA80(id int32, caster, aim *Object, h markCastHooks52CA80) int32 
 		h.createAt(marker, caster, types.Ptf(x, y))
 	}
 	shift := uint(index * 8)
-	data.Field39 = data.Field39&^(uint32(0xff)<<shift) | uint32(3)<<shift
+	data.TeleportMarkerCharges = data.TeleportMarkerCharges&^(uint32(0xff)<<shift) | uint32(3)<<shift
 	h.audio(h.castSound(id), caster, 0, 0)
 	return 1
 }

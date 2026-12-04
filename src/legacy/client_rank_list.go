@@ -169,7 +169,7 @@ func clientRankStorePlayer(row *clientRankPlayerRow, player *server.Player, scor
 	row.NetCode, row.Score = player.NetCodeVal, score
 	row.Ping = uint32(player.ClientLatency())
 	row.Objective = uint32(clientRankObjective(player))
-	row.Status = player.Field3680
+	row.Status = player.StatusFlags
 	alloc.StrCopyZero16S(row.Name[:], player.NameFinal[:])
 	clientRankClipName((*uint16)(&row.Name[0]))
 }
@@ -213,7 +213,7 @@ const (
 )
 
 func clientRankObserver(player *server.Player) bool {
-	return player.Field3680&1 != 0 && player.Field3680&0x20 == 0
+	return player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0
 }
 
 func (mode clientRankMode) adjust(player *server.Player, entering bool) {

@@ -81,7 +81,7 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 
 func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *testing.T) {
 	unit, entry, first := playerDieFixture54D2B0()
-	entry.ExtraLives, entry.Trade70 = 3, &TradeSession{}
+	entry.ExtraLives, entry.TradeSession = 3, &TradeSession{}
 	female := &Player{PlayerUnit: unit, ProtUnitManaCur: 11, Field3600: 0}
 	female.Info().SetIsFemale(1)
 	mana := &Player{PlayerUnit: unit, ProtUnitManaCur: 0xabcdef12, Field3600: 8}
@@ -105,7 +105,7 @@ func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *
 	}
 	r.CancelAbilities = func(*Object) { entry.Player = abs }
 	r.CancelTrade = func(session *TradeSession) {
-		if session != entry.Trade70 || abs.Field3600 != 0 {
+		if session != entry.TradeSession || abs.Field3600 != 0 {
 			t.Fatal("cached trade/common clear")
 		}
 	}
@@ -115,7 +115,7 @@ func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *
 	if len(events) == 0 || events[0] != "audio:"+string(rune(playerDieFemaleSound54D2B0)) || first.Field3600 != 44 || mana.Field3600 != 8 || abs.Field3600 != 0 {
 		t.Fatalf("fresh common players = %v/%d/%d/%d", events, first.Field3600, mana.Field3600, abs.Field3600)
 	}
-	if entry.ExtraLives != 2 || entry.Trade70 != nil || live.ExtraLives != 99 || final.field4660 != 22 || final.field4692 != 0x82 || live.BookCasting != 3 || live.SpellCastStart != 17 {
+	if entry.ExtraLives != 2 || entry.TradeSession != nil || live.ExtraLives != 99 || final.field4660 != 22 || final.field4692 != 0x82 || live.BookCasting != 3 || live.SpellCastStart != 17 {
 		t.Fatalf("entry/fresh-helper updates = %+v/%+v player=%+v", entry, live, final)
 	}
 }

@@ -65,7 +65,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellEarlyGates(t *testing.T) {
 						target.ObjFlags |= object.FlagNoUpdate
 						target.UpdateData = nil
 					case "player-disabled":
-						target.UpdateDataPlayer().Player.Field3680 = 1
+						target.UpdateDataPlayer().Player.StatusFlags = 1
 					default:
 						target.Buffs = 1 << ENCHANT_INVULNERABLE
 						target.UpdateData = nil // Buff gate is before update admission.
@@ -284,7 +284,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellCachedAndLive(t *testing.T) {
 				var events []string
 				if to == "player" {
 					old := target.UpdateDataPlayer()
-					old.Player.Field3680, old.Player.CameraFollowObj = 2, source
+					old.Player.StatusFlags, old.Player.CameraFollowObj = 2, source
 					r.ObserveClear = func(*Object) {
 						if old.Field76 != 0 {
 							t.Fatal("observer preceded marker clear")

@@ -135,7 +135,7 @@ func TestMonsterCastNativeDefaultComposition(t *testing.T) {
 					}
 					pl := resourceSpellCompositionOwner(t, server.Player{})
 					pl.SpellLvl[41] = 4
-					*v.players[i] = server.PlayerUpdateData{Field73: u, Player: pl}
+					*v.players[i] = server.PlayerUpdateData{BotMonsterUpdate: u, Player: pl}
 				}
 				if c.Input.BuffReturn != 0 {
 					v.objects[0].Buffs = 1 << server.ENCHANT_ANTI_MAGIC

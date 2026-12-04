@@ -115,7 +115,7 @@ func TestNetworkPlayerInputDecoderTruncationAtomicR272(t *testing.T) {
 func TestNetworkPlayerInputEnvelopeBoundsR272(t *testing.T) {
 	for _, flags := range []uint32{0, 0x10} {
 		s := new(Server)
-		pl := &Player{PlayerInd: 3, Field3680: flags}
+		pl := &Player{PlayerInd: 3, StatusFlags: flags}
 		queue := s.Players.Control.Player(pl.Index())
 		queue.Append([]PlayerCtrl{{Code: player.CCJump, Active: true}})
 		beforeQueue := *queue
@@ -140,7 +140,7 @@ func TestNetworkPlayerInputEnvelopeBoundsR272(t *testing.T) {
 func TestNetworkPlayerInputInactiveGateR272(t *testing.T) {
 	for _, flags := range []uint32{0, 1, 8, 0xffffffef} {
 		s := new(Server)
-		pl := &Player{PlayerInd: 3, Field3680: flags}
+		pl := &Player{PlayerInd: 3, StatusFlags: flags}
 		queue := s.Players.Control.Player(pl.Index())
 		queue.Append([]PlayerCtrl{{Code: player.CCJump, Active: true}})
 		beforeQueue := *queue
@@ -162,7 +162,7 @@ func TestNetworkPlayerInputInactiveGateR272(t *testing.T) {
 
 func TestNetworkPlayerInputAcceptedOrderAndTailR272(t *testing.T) {
 	s := new(Server)
-	pl := &Player{PlayerInd: 3, Field3680: 0x10}
+	pl := &Player{PlayerInd: 3, StatusFlags: 0x10}
 	queue := s.Players.Control.Player(pl.Index())
 	seed := PlayerCtrl{Code: player.CCJump, Data: 0x76543210, Active: true}
 	queue.Append([]PlayerCtrl{seed})
@@ -209,7 +209,7 @@ func TestNetworkPlayerInputAcceptedOrderAndTailR272(t *testing.T) {
 
 func TestNetworkPlayerInputDispatchBoundsR272(t *testing.T) {
 	s := new(Server)
-	pl := &Player{PlayerInd: 3, Field3680: 0x10}
+	pl := &Player{PlayerInd: 3, StatusFlags: 0x10}
 	queue := s.Players.Control.Player(pl.Index())
 	queue.Append([]PlayerCtrl{{Code: player.CCJump, Active: true}})
 	beforeQueue := *queue

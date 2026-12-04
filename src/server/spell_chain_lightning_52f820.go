@@ -147,7 +147,7 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 	var targets [5]*Object
 	if uint8(caster.ObjClass)&4 != 0 {
 		if update := caster.UpdateDataPlayer(); update != nil {
-			if cursor := update.CursorObj; cursor != nil && rt.IsEnemy(caster, cursor) {
+			if cursor := update.CursorTarget; cursor != nil && rt.IsEnemy(caster, cursor) {
 				dx := cursor.PosVec.X - caster.PosVec.X
 				dy := cursor.PosVec.Y - caster.PosVec.Y
 				if dx*dx+dy*dy <= radius*radius {

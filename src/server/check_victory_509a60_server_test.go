@@ -37,7 +37,7 @@ func TestCheckVictory509A60NativeLayouts(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.Lessons", unsafe.Offsetof(Player{}.Lessons), wantPlayerLessons},
 		{"Player.Field2140", unsafe.Offsetof(Player{}.Field2140), wantPlayerDeaths},
-		{"Player.Field3680", unsafe.Offsetof(Player{}.Field3680), wantPlayerFlags},
+		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), 52},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), 57},
 	}

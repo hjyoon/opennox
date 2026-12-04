@@ -194,7 +194,7 @@ func TestSuddenDeathDefaultLinked40A970(t *testing.T) {
 						if p == nil {
 							t.Fatal("real default player iterator slot")
 						}
-						p.Field3680 = status
+						p.StatusFlags = status
 						players = append(players, p)
 					}
 				}
@@ -208,7 +208,7 @@ func TestSuddenDeathDefaultLinked40A970(t *testing.T) {
 					// These are the linked417530 helper's clear-bit controls, not
 					// claimed observations of its excluded original helper body.
 					for i, want := range []uint32{1, 0, 0x80000000} {
-						if players[i].Field3680 != want {
+						if players[i].StatusFlags != want {
 							t.Fatal("actual linked status helper DWORD mask0x100")
 						}
 					}
@@ -250,7 +250,7 @@ func TestSuddenDeathPinnedGoHeap40A970(t *testing.T) {
 					if len(initial) != 3684 {
 						t.Fatal("selected full distinct player input")
 					}
-					p := &server.Player{Field3680: sdWord40A970(initial[3680:3684]), PlayerInd: byte(i), Field3688: 0xa0b0c000 + uint32(i), Level: 0x5a + uint8(i)}
+					p := &server.Player{StatusFlags: sdWord40A970(initial[3680:3684]), PlayerInd: byte(i), Field3688: 0xa0b0c000 + uint32(i), Level: 0x5a + uint8(i)}
 					players[i] = p
 					pin.Pin(p)
 					ptr := unsafe.Pointer(p)
@@ -276,7 +276,7 @@ func TestSuddenDeathPinnedGoHeap40A970(t *testing.T) {
 						for i, p := range players {
 							base := in.Roles[fmt.Sprintf("player%d", i)] + 3680
 							if w.Address >= base && uint64(w.Address)+uint64(len(data)) <= uint64(base)+4 {
-								dst = unsafe.Add(unsafe.Pointer(p), unsafe.Offsetof(server.Player{}.Field3680)+uintptr(w.Address-base))
+								dst = unsafe.Add(unsafe.Pointer(p), unsafe.Offsetof(server.Player{}.StatusFlags)+uintptr(w.Address-base))
 								break
 							}
 						}
@@ -301,7 +301,7 @@ func TestSuddenDeathPinnedGoHeap40A970(t *testing.T) {
 							break
 						}
 					}
-					if token == 0 || e.Offset != unsafe.Offsetof(server.Player{}.Field3680) || e.Address != unsafe.Add(e.Base, e.Offset) {
+					if token == 0 || e.Offset != unsafe.Offsetof(server.Player{}.StatusFlags) || e.Address != unsafe.Add(e.Base, e.Offset) {
 						t.Fatal("actual full Go player field address")
 					}
 					reads = append(reads, e.Value)
@@ -427,7 +427,7 @@ func TestSuddenDeathPinnedGoHeap40A970(t *testing.T) {
 					if len(field) != 4 {
 						t.Fatal("authentic original whole selected status")
 					}
-					offset := int(unsafe.Offsetof(server.Player{}.Field3680))
+					offset := int(unsafe.Offsetof(server.Player{}.StatusFlags))
 					copy(want[offset:offset+4], field)
 					if !bytes.Equal(want, unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p)))) {
 						t.Fatal("whole typed Go allocation/canary changed outside actual selected status")

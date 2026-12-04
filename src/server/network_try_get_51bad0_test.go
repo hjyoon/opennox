@@ -208,9 +208,9 @@ func TestNetworkTryGetNativeGates51BAD0(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			unit := &Object{CarryCapacity: 1, ObjFlags: test.flags}
-			update := &PlayerUpdateData{Player: &Player{Field3680: test.status}}
+			update := &PlayerUpdateData{Player: &Player{StatusFlags: test.status}}
 			if test.trade {
-				update.Trade70 = &TradeSession{}
+				update.TradeSession = &TradeSession{}
 			}
 			if test.dialog {
 				update.DialogWith = &Object{}

@@ -30,7 +30,7 @@ func (s *Server) NetworkTradeStart51BAD0(
 			return update.Player
 		},
 		loadPlayerStatus: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		loadWireCode: func() uint16 {
 			return binary.LittleEndian.Uint16(packet[2:4])
@@ -52,7 +52,7 @@ const NetworkTradeExitPacketSize51BAD0 = networkTradeExitPacketSize51BAD0
 func NetworkTradeExit51BAD0(update *PlayerUpdateData, exitSession func(*TradeSession)) int32 {
 	return networkTradeExit51BAD0(update, networkTradeExitHooks51BAD0[*PlayerUpdateData, TradeSession]{
 		loadSession: func(update *PlayerUpdateData) *TradeSession {
-			return update.Trade70
+			return update.TradeSession
 		},
 		exitSession: exitSession,
 	})

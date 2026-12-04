@@ -16,8 +16,8 @@ func (s *Server) NotifyShopExit50F4C0(session *TradeSession, unfreeze func(*Obje
 			continue
 		}
 		update := unit.UpdateDataPlayer()
-		if update != nil && update.Trade70 == session {
-			update.Trade70 = nil
+		if update != nil && update.TradeSession == session {
+			update.TradeSession = nil
 		}
 		if player == nil {
 			player = unit

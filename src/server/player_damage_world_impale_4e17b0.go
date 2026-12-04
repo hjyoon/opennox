@@ -56,7 +56,7 @@ func playerDamagePlayerWorldImpale4E17B0(
 	}
 	weaponFlags, armorFlags := update.Player.WeaponEquip, update.Player.ArmorEquip
 	absorption := math.Float32frombits(update.Field57)
-	if update.Player.Field3680&1 != 0 {
+	if update.Player.StatusFlags&1 != 0 {
 		return true, false
 	}
 	update.Field76 = 0

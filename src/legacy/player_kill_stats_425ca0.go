@@ -126,7 +126,7 @@ func statsTrackPlayer425F10(player *server.Player) {
 	}
 	*memmap.PtrUint32(0x5D4594, base+12) = bits.ReverseBytes32(connectionIPWord554200(uint32(connection)))
 	dedicatedHost := player.PlayerInd == 31 && noxflags.HasEngine(noxflags.EngineNoRendering)
-	observer := player.Field3680&1 != 0 && player.Field3680&0x20 == 0
+	observer := player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0
 	*memmap.PtrUint8(0x5D4594, base+28) = byte(bool2int(!dedicatedHost && !observer))
 	*memmap.PtrUint32(0x5D4594, base+16) = player.Field2068
 	*memmap.PtrUint8(0x5D4594, base+20) = byte(player.Info().PlayerClass())

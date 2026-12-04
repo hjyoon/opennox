@@ -57,7 +57,7 @@ func TestPlayerSpellNative4FB2A0Layouts(t *testing.T) {
 		{"PlayerUpdateData.State", unsafe.Offsetof(server.PlayerUpdateData{}.State), 88},
 		{"PlayerUpdateData.SpellPhonemeLeaf", unsafe.Offsetof(server.PlayerUpdateData{}.SpellPhonemeLeaf), wantLeaf},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(server.PlayerUpdateData{}.Player), wantPlayer},
-		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(server.PlayerUpdateData{}.CursorObj), wantCursorObj},
+		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(server.PlayerUpdateData{}.CursorTarget), wantCursorObj},
 		{"Player.PlayerInd", unsafe.Offsetof(server.Player{}.PlayerInd), wantPlayerInd},
 		{"Player.CursorVec", unsafe.Offsetof(server.Player{}.CursorVec), wantCursor},
 		{"Player.SpellTarget", unsafe.Offsetof(server.Player{}.SpellTarget), wantTarget},

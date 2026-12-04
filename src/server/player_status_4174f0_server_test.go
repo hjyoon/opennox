@@ -38,9 +38,9 @@ func TestPlayerStatus4174F0NativeLayouts(t *testing.T) {
 	}{
 		{"Player size", unsafe.Sizeof(Player{}), wantSize},
 		{"Player.NetCodeVal", unsafe.Offsetof(Player{}.NetCodeVal), wantNetCode},
-		{"Player.Field3680", unsafe.Offsetof(Player{}.Field3680), wantFlags},
+		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantFlags},
 		{"Player.NetCodeVal width", unsafe.Sizeof(Player{}.NetCodeVal), 4},
-		{"Player.Field3680 width", unsafe.Sizeof(Player{}.Field3680), 4},
+		{"Player.Field3680 width", unsafe.Sizeof(Player{}.StatusFlags), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -50,20 +50,20 @@ func TestPlayerStatus4174F0NativeLayouts(t *testing.T) {
 }
 
 func TestPlayerNeedStatusNative4174F0StoresBeforeReport(t *testing.T) {
-	player := &Player{Field3680: 0x20}
+	player := &Player{StatusFlags: 0x20}
 	var events []string
 	deps := defaultPlayerStatusNativeDeps4174F0()
 	deps.gameFlag = func(flag uint32) int32 {
 		events = append(events, "host")
-		if flag != 1 || player.Field3680 != 0x420 {
-			t.Fatalf("host observed flag/state = %#x/%#x, want 1/0x420", flag, player.Field3680)
+		if flag != 1 || player.StatusFlags != 0x420 {
+			t.Fatalf("host observed flag/state = %#x/%#x, want 1/0x420", flag, player.StatusFlags)
 		}
 		return 1
 	}
 	deps.reportStatus = func(got *Player) int32 {
 		events = append(events, "report")
-		if got != player || got.Field3680 != 0x420 {
-			t.Fatalf("report player/state = %p/%#x, want %p/0x420", got, got.Field3680, player)
+		if got != player || got.StatusFlags != 0x420 {
+			t.Fatalf("report player/state = %p/%#x, want %p/0x420", got, got.StatusFlags, player)
 		}
 		return 77
 	}
@@ -76,11 +76,11 @@ func TestPlayerNeedStatusNative4174F0StoresBeforeReport(t *testing.T) {
 }
 
 func TestPlayerUnsetStatusNative417530PoisonMaskSkipsObserverServices(t *testing.T) {
-	player := &Player{Field3680: 0x420}
+	player := &Player{StatusFlags: 0x420}
 	deps := defaultPlayerStatusNativeDeps4174F0()
 	deps.gameFlag = func(flag uint32) int32 {
-		if flag != 1 || player.Field3680 != 0x20 {
-			t.Fatalf("host observed flag/state = %#x/%#x, want 1/0x20", flag, player.Field3680)
+		if flag != 1 || player.StatusFlags != 0x20 {
+			t.Fatalf("host observed flag/state = %#x/%#x, want 1/0x20", flag, player.StatusFlags)
 		}
 		return 1
 	}
@@ -91,8 +91,8 @@ func TestPlayerUnsetStatusNative417530PoisonMaskSkipsObserverServices(t *testing
 	deps.startTimer = func() { t.Fatal("poison mask reached observer timer start") }
 	deps.setTimerStatus = func(int32) int32 { t.Fatal("poison mask reached observer timer state"); return 0 }
 	deps.reportStatus = func(got *Player) int32 {
-		if got != player || got.Field3680 != 0x20 {
-			t.Fatalf("report player/state = %p/%#x, want %p/0x20", got, got.Field3680, player)
+		if got != player || got.StatusFlags != 0x20 {
+			t.Fatalf("report player/state = %p/%#x, want %p/0x20", got, got.StatusFlags, player)
 		}
 		return -9
 	}
@@ -102,7 +102,7 @@ func TestPlayerUnsetStatusNative417530PoisonMaskSkipsObserverServices(t *testing
 }
 
 func TestPlayerUnsetStatusNative417530BindsObserverChain(t *testing.T) {
-	player := &Player{Field3680: 1}
+	player := &Player{StatusFlags: 1}
 	var events []string
 	deps := defaultPlayerStatusNativeDeps4174F0()
 	deps.gameFlag = func(flag uint32) int32 {
@@ -141,7 +141,7 @@ func TestPlayerUnsetStatusNative417530BindsObserverChain(t *testing.T) {
 }
 
 func TestPlayerStatusReportNative417630Packet(t *testing.T) {
-	player := &Player{NetCodeVal: 0x1234abcd, Field3680: 0xffffffff}
+	player := &Player{NetCodeVal: 0x1234abcd, StatusFlags: 0xffffffff}
 	got := playerStatusReportNative417630(player, func(recipient byte, packet []byte, remove int32) int32 {
 		if recipient != 255 || remove != 0 {
 			t.Fatalf("send args = (%d,%d), want (255,0)", recipient, remove)
@@ -166,17 +166,17 @@ func TestPlayerStatus4174F0ServerMethodsWithoutHost(t *testing.T) {
 	}()
 
 	s := new(Server)
-	player := &Player{Field3680: 0x20}
+	player := &Player{StatusFlags: 0x20}
 	if got := s.NeedPlayerStatus4174F0(player, 0x400); got != 0 {
 		t.Fatalf("need result = %d, want 0", got)
 	}
-	if player.Field3680 != 0x420 {
-		t.Fatalf("needed flags = %#x, want 0x420", player.Field3680)
+	if player.StatusFlags != 0x420 {
+		t.Fatalf("needed flags = %#x, want 0x420", player.StatusFlags)
 	}
 	if got := s.UnsetPlayerStatus417530(player, 0x400, PlayerUnsetStatusRuntime417530{}); got != 0 {
 		t.Fatalf("unset result = %d, want 0", got)
 	}
-	if player.Field3680 != 0x20 {
-		t.Fatalf("unset flags = %#x, want 0x20", player.Field3680)
+	if player.StatusFlags != 0x20 {
+		t.Fatalf("unset flags = %#x, want 0x20", player.StatusFlags)
 	}
 }

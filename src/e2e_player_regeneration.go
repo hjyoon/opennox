@@ -106,13 +106,13 @@ func (f *e2ePlayerRegenerationFixture) observeHealing() bool {
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 		f.keepaliveFrame, f.keepalivePressed = now, true
 		e2eLog.Printf("PLAYER REGEN ACTIVE INPUT: elapsed=%d health=%d/%d status=%#x pos=%v mouse=%v", elapsed,
-			f.unit.HealthData.Cur, f.unit.HealthData.Max, f.unit.ControllingPlayer().Field3680, f.unit.PosVec, mouse)
+			f.unit.HealthData.Cur, f.unit.HealthData.Max, f.unit.ControllingPlayer().StatusFlags, f.unit.PosVec, mouse)
 	}
 	if elapsed < f.window {
 		return false
 	}
 	if f.unit != noxServer.Players.HostUnit() || f.unit.HealthData == nil || f.unit.HealthData.Max != f.maximum ||
-		f.unit.Frame134 != f.frame || f.unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || f.unit.ControllingPlayer().Field3680&1 != 0 ||
+		f.unit.Frame134 != f.frame || f.unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || f.unit.ControllingPlayer().StatusFlags&1 != 0 ||
 		f.item.InvHolder != f.unit || !f.item.Flags().Has(object.FlagEquipped) || f.unit.UpdateDataPlayer().EquippedWeapon != f.item {
 		e2eError(fmt.Errorf("regeneration owner, injury timestamp or equipped item changed during observation"))
 		return true

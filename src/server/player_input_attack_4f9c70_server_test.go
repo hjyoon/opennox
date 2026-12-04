@@ -33,7 +33,7 @@ func TestPlayerInputAttackNative4F9C70Layouts(t *testing.T) {
 		{"PlayerUpdateData.EquippedWeapon", unsafe.Offsetof(PlayerUpdateData{}.EquippedWeapon), 104},
 		{"PlayerUpdateData.AnimationFrame", unsafe.Offsetof(PlayerUpdateData{}.AnimationFrame), wantAnim},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
-		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(PlayerUpdateData{}.CursorObj), wantCursor},
+		{"PlayerUpdateData.CursorObj", unsafe.Offsetof(PlayerUpdateData{}.CursorTarget), wantCursor},
 		{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
 		{"WandUseData.Flags", unsafe.Offsetof(WandUseData{}.Flags), 96},
 		{"WandUseData.Charge", unsafe.Offsetof(WandUseData{}.Charge), 108},

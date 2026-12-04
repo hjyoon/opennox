@@ -96,7 +96,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 	}
 	for i := range updates {
 		updates[i].Player = players[input.Players[i]]
-		players[i].Field3680 = input.PlayerFlags[i]
+		players[i].StatusFlags = input.PlayerFlags[i]
 		players[i].CursorVec = image.Pt(int(input.Cursors[i][0]), int(input.Cursors[i][1]))
 	}
 	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: input.Level, Target48: obj(input.Target), Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
@@ -151,7 +151,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		}
 		for i, o := range updates {
 			playerRefs[i] = plIndex(o.Player)
-			playerFlags[i] = players[i].Field3680
+			playerFlags[i] = players[i].StatusFlags
 			cursors[i] = [2]int32{int32(players[i].CursorVec.X), int32(players[i].CursorVec.Y)}
 		}
 		return map[string]any{"target": index(record.Target48), "level": record.Level, "visual": index(stored), "classes": classes, "flags": flags, "positions": positions, "object_updates": objectUpdates, "players": playerRefs, "player_flags": playerFlags, "cursors": cursors}
@@ -171,7 +171,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 	case "player-b":
 		ub[0].allow(unsafe.Pointer(&updates[0].Player), unsafe.Sizeof(updates[0].Player))
 	case "cursor-mode":
-		pb[0].allow(unsafe.Pointer(&players[0].Field3680), unsafe.Sizeof(players[0].Field3680))
+		pb[0].allow(unsafe.Pointer(&players[0].StatusFlags), unsafe.Sizeof(players[0].StatusFlags))
 	case "cursor":
 		pb[0].allow(unsafe.Pointer(&players[0].CursorVec), unsafe.Sizeof(players[0].CursorVec))
 	case "", "visual-b", "visual-nil":
@@ -210,7 +210,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		case "player-b":
 			updates[0].Player = players[1]
 		case "cursor-mode":
-			players[0].Field3680 ^= 0x10
+			players[0].StatusFlags ^= 0x10
 		case "cursor":
 			players[0].CursorVec = image.Pt(16777219, -16777219)
 		default:

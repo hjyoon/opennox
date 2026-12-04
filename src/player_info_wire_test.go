@@ -95,7 +95,7 @@ func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
 		Field2152:   0x1aa,
 		Field2156:   0x2bb,
 		Field3676:   3,
-		Field3680:   0xffffffff,
+		StatusFlags: 0xffffffff,
 	}
 	*pl.Info() = playerInfoPacketFixture(t)
 	pl.SetField2096("ABCDEFGHIJK")

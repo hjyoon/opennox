@@ -39,7 +39,7 @@ func TestMarkSlotCast52CBD0SelectsNamedSlotNotEmptyOrOldest(t *testing.T) {
 					id := int32(spell.SPELL_MARK_1) + int32(index)
 					for i := range w.markers {
 						if mask&(1<<i) != 0 {
-							w.data.Field29[i] = w.markers[i]
+							w.data.TeleportMarkers[i] = w.markers[i]
 						}
 						// Deliberately future/equal stamps: named slots never
 						// scan oldest timestamps, even with all slots occupied.
@@ -56,7 +56,7 @@ func TestMarkSlotCast52CBD0SelectsNamedSlotNotEmptyOrOldest(t *testing.T) {
 					case "wide-cache":
 						w.cache = 0x1002a
 					}
-					beforeSlots, beforeCharges := w.data.Field29, w.data.Field39
+					beforeSlots, beforeCharges := w.data.TeleportMarkers, w.data.TeleportMarkerCharges
 					beforeObjects := [4]Object{*w.markers[0], *w.markers[1], *w.markers[2], *w.markers[3]}
 					if got := markSlotCast52CBD0(id, w.caster, aim, markSlotTestHooks52CBD0(t, w, id)); got != 1 {
 						t.Fatalf("slot result=%d", got)
@@ -81,8 +81,8 @@ func TestMarkSlotCast52CBD0SelectsNamedSlotNotEmptyOrOldest(t *testing.T) {
 					}
 					shift := uint(index * 8)
 					wantCharges := beforeCharges&^(uint32(0xff)<<shift) | uint32(3)<<shift
-					if w.data.Field29 != beforeSlots || w.data.Field39 != wantCharges || w.audioObject != w.caster || !reflect.DeepEqual(w.events, wantEvents) {
-						t.Fatalf("slots/charges/audio/events=%v/%08x/%p/%v", w.data.Field29, w.data.Field39, w.audioObject, w.events)
+					if w.data.TeleportMarkers != beforeSlots || w.data.TeleportMarkerCharges != wantCharges || w.audioObject != w.caster || !reflect.DeepEqual(w.events, wantEvents) {
+						t.Fatalf("slots/charges/audio/events=%v/%08x/%p/%v", w.data.TeleportMarkers, w.data.TeleportMarkerCharges, w.audioObject, w.events)
 					}
 				})
 			}
@@ -150,7 +150,7 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 					w.allocated = nil
 				}
 				if mode == "move" || mode == "immobile" {
-					w.data.Field29 = w.markers
+					w.data.TeleportMarkers = w.markers
 					if mode == "immobile" {
 						w.markers[index].ObjClass = object.ClassImmobile
 					}
@@ -160,29 +160,29 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 					switch stage {
 					case "new":
 						w.caster.UpdateData = unsafe.Pointer(w.replacementData)
-						w.data.Field29[index] = w.replacement
+						w.data.TeleportMarkers[index] = w.replacement
 						point.PosVec = types.Ptf(901, 902)
 						w.aim.TypeInd = 41
 					case "create":
-						if w.data.Field29[index] != w.allocated {
+						if w.data.TeleportMarkers[index] != w.allocated {
 							t.Fatal("allocation pointer must be stored before creation")
 						}
-						w.data.Field29[index] = w.replacement
-						w.data.Field39 = 0x10203040
+						w.data.TeleportMarkers[index] = w.replacement
+						w.data.TeleportMarkerCharges = 0x10203040
 					case "move":
 						w.caster.UpdateData = unsafe.Pointer(w.replacementData)
-						w.data.Field29[index] = w.replacement
-						w.data.Field39, w.frame = 0x10203040, 123
+						w.data.TeleportMarkers[index] = w.replacement
+						w.data.TeleportMarkerCharges, w.frame = 0x10203040, 123
 					case "frame":
-						w.data.Field29[index] = w.allocated // after pointer reload
+						w.data.TeleportMarkers[index] = w.allocated // after pointer reload
 					}
 				}
 				got := markSlotCast52CBD0(id, w.caster, w.aim, markSlotTestHooks52CBD0(t, w, id))
-				if got != 1 || w.audioObject != w.caster || w.replacementData.Field29 != [4]*Object{} || w.replacementData.Field39 != 0xa1b2c3d4 {
+				if got != 1 || w.audioObject != w.caster || w.replacementData.TeleportMarkers != [4]*Object{} || w.replacementData.TeleportMarkerCharges != 0xa1b2c3d4 {
 					t.Fatal("cached record or caster sound changed")
 				}
 				if mode == "allocation-fails" {
-					if w.data.Field29[index] != nil || w.data.Field39 != 0xa1b2c3d4 || w.created != nil ||
+					if w.data.TeleportMarkers[index] != nil || w.data.TeleportMarkerCharges != 0xa1b2c3d4 || w.created != nil ||
 						!reflect.DeepEqual(w.events, []string{"cache", "new", "sound", "audio"}) {
 						t.Fatal("failed allocation recharged or failed to overwrite the callback slot")
 					}
@@ -190,8 +190,8 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 				}
 				shift := uint(index * 8)
 				wantCharges := uint32(0x10203040)&^(uint32(0xff)<<shift) | uint32(3)<<shift
-				if w.data.Field39 != wantCharges {
-					t.Fatalf("packed charge=%08x want=%08x", w.data.Field39, wantCharges)
+				if w.data.TeleportMarkerCharges != wantCharges {
+					t.Fatalf("packed charge=%08x want=%08x", w.data.TeleportMarkerCharges, wantCharges)
 				}
 				if mode == "move" || mode == "immobile" {
 					wantPosition := point.PosVec
@@ -199,11 +199,11 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 						wantPosition = beforePosition
 					}
 					if w.moved != w.markers[index] || w.moved.PosVec != wantPosition || w.moved.Field34 != beforeStamp ||
-						w.replacement.Field34 != 123 || w.allocated.Field34 != 0 || w.data.Field29[index] != w.allocated ||
+						w.replacement.Field34 != 123 || w.allocated.Field34 != 0 || w.data.TeleportMarkers[index] != w.allocated ||
 						!reflect.DeepEqual(w.events, []string{"cache", "move", "frame", "sound", "audio"}) {
 						t.Fatal("move did not reload the slot before frame or preserve the immobile gate")
 					}
-				} else if w.createPosition != types.Ptf(901, 902) || w.created != w.allocated || w.data.Field29[index] != w.replacement ||
+				} else if w.createPosition != types.Ptf(901, 902) || w.created != w.allocated || w.data.TeleportMarkers[index] != w.replacement ||
 					w.created.Field34 != w.createdStamp || !reflect.DeepEqual(w.events, []string{"cache", "new", "create", "sound", "audio"}) {
 					t.Fatal("new marker lost entry-selected live point, cached data, or creation-owned timestamp")
 				}
@@ -224,16 +224,16 @@ func TestMarkSlotCast52CBD0RequiredFaultPrefixes(t *testing.T) {
 			case "nil-player-data":
 				caster.UpdateData = nil
 			case "slot-cleared-by-move":
-				w.data.Field29[2] = w.markers[2]
+				w.data.TeleportMarkers[2] = w.markers[2]
 				w.after = func(stage string) {
 					if stage == "move" {
-						w.data.Field29[2] = nil
+						w.data.TeleportMarkers[2] = nil
 					}
 				}
 				want = append(want, "move", "frame")
 			}
 			defer func() {
-				if recover() == nil || w.data.Field39 != 0xa1b2c3d4 || !reflect.DeepEqual(w.events, want) {
+				if recover() == nil || w.data.TeleportMarkerCharges != 0xa1b2c3d4 || !reflect.DeepEqual(w.events, want) {
 					t.Fatalf("required fault prefix=%v want=%v", w.events, want)
 				}
 			}()

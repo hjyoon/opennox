@@ -190,7 +190,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeGates(t *testing.T) {
 				target.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 			}
 			if tc.blockedPlayer {
-				update.Player.Field3680 = 1
+				update.Player.StatusFlags = 1
 			}
 			if tc.state != 0 {
 				update.State = tc.state

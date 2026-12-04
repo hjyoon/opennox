@@ -137,7 +137,7 @@ func TestGame4WaypointCEntryCallbackOrderAndNativeLinks(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"delete-a", "delete-c", "new", "create", "move"}) {
 		t.Fatal(events)
 	}
-	p.Field3680 = 3
+	p.StatusFlags = 3
 	cfixture.Game4WaypointC(o, 1, 1.25, -2.5)
 	if len(events) != 5 {
 		t.Fatal("observer created/moved waypoint")

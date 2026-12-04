@@ -17,7 +17,7 @@ func TestMonsterCastDirect541300NativeRecordsAndCastResult(t *testing.T) {
 			t.Run(fmt.Sprintf("bot-%t/result-%d", bot, result), func(t *testing.T) {
 				unit := monsterActionTestObject50A910(t)
 				update := unit.UpdateDataMonster()
-				player := &PlayerUpdateData{Field73: update}
+				player := &PlayerUpdateData{BotMonsterUpdate: update}
 				update.Field545 = player
 				if bot {
 					update.StatusFlags = object.MonStatusBot
@@ -70,9 +70,9 @@ func TestMonsterCastDirect541300CachedBotFlagAndLiveReverseLink(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			unit := monsterActionTestObject50A910(t)
 			cached := unit.UpdateDataMonster()
-			originalPlayer := &PlayerUpdateData{Field73: cached}
+			originalPlayer := &PlayerUpdateData{BotMonsterUpdate: cached}
 			replacementMonster := new(MonsterUpdateData)
-			replacementPlayer := &PlayerUpdateData{Field73: replacementMonster}
+			replacementPlayer := &PlayerUpdateData{BotMonsterUpdate: replacementMonster}
 			cached.Field545, cached.StatusFlags = originalPlayer, object.MonStatusBot
 			if mode == "set cached bot" {
 				cached.StatusFlags = 0

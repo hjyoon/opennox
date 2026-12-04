@@ -73,7 +73,7 @@ func TestPlayerDamagePossessionMagicNative4E17B0(t *testing.T) {
 					for _, free := range []func(){freeUD, freePlayer, freeSourceUD, freeSourcePlayerUD, freeSourcePlayer, freeHealth} {
 						t.Cleanup(free)
 					}
-					*player = server.Player{PlayerInd: 7, Field3680: 0x22, CameraFollowObj: source}
+					*player = server.Player{PlayerInd: 7, StatusFlags: 0x22, CameraFollowObj: source}
 					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field57: math.Float32bits(0.25), Field21: math.Float32bits(0.5), Field76: 88, Field75: 77}
 					*sourceUD = server.MonsterUpdateData{}
 					*sourcePlayer = server.Player{PlayerInd: 8}
@@ -104,8 +104,8 @@ func TestPlayerDamagePossessionMagicNative4E17B0(t *testing.T) {
 					if splash {
 						attack, weapon, marker, markerType = missile, nil, 2, uint32(typ)
 					}
-					if !target.CallDamage(attack, weapon, 5, typ) || health.Cur != wantHP || player.Field3680 != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.Field76 != marker || ud.Field75 != markerType || ud.Field21 != math.Float32bits(carry) || target.Obj130 != missile || target.Pos132 != missile.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 1400 || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *missile != beforeMissile {
-						t.Fatalf("native magic possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g", health.Cur, player.Field3680, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21))
+					if !target.CallDamage(attack, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.Field76 != marker || ud.Field75 != markerType || ud.Field21 != math.Float32bits(carry) || target.Obj130 != missile || target.Pos132 != missile.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 1400 || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *missile != beforeMissile {
+						t.Fatalf("native magic possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21))
 					}
 					t.Logf("C->possessed player magic: target=%p update=%p player=%p source=%p missile=%p HP=60->%d status=0x22->0x20 camera cleared, normal player update restored", target, ud, player, source, missile, wantHP)
 				})

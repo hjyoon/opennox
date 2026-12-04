@@ -245,7 +245,7 @@ func PlayerDamageMeleeNative4E17B0(
 		if ud.Player == nil {
 			return playerDamageUnsupported4E17B0(r, "nil player info", target, source, weapon, damage, typ)
 		}
-		if ud.Player.Field3680&1 != 0 {
+		if ud.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
 		carry, marker, markerType = &ud.Field21, &ud.Field76, &ud.Field75

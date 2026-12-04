@@ -62,7 +62,7 @@ func playerDamageSourceLessPlayer4E17B0(
 		return reject("missing source-less physical player info")
 	}
 	absorption := math.Float32frombits(cached.Field57)
-	if cached.Player.Field3680&1 != 0 {
+	if cached.Player.StatusFlags&1 != 0 {
 		return true, false
 	}
 	if r.DefaultDamage == nil {

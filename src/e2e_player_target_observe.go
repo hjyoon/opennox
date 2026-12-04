@@ -106,7 +106,7 @@ func e2eReadPlayerTarget(frame uint32, player *server.Object, durations *server.
 	out := e2ePlayerTargetObservation{
 		Frame: frame, Player: e2eReadTargetObject(player), State: uint32(ud.State),
 		Mana: ud.ManaCur, MaximumMana: ud.ManaMax, Poison: player.Poison540, Stamina: ud.Stamina,
-		EquippedWeapon: e2eReadTargetObject(ud.EquippedWeapon), CursorTarget: e2eReadTargetObject(ud.CursorObj),
+		EquippedWeapon: e2eReadTargetObject(ud.EquippedWeapon), CursorTarget: e2eReadTargetObject(ud.CursorTarget),
 	}
 	if pl := ud.Player; pl != nil {
 		out.ServerGuidePresent, out.ServerGuideLevels = true, pl.BeastScrollLvl

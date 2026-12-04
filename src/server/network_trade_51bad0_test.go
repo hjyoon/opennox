@@ -142,14 +142,14 @@ func TestNetworkTradeStartNativePointers51BAD0(t *testing.T) {
 func TestNetworkTradeExitContract51BAD0(t *testing.T) {
 	events := make([]string, 0, 2)
 	session := &TradeSession{}
-	update := &PlayerUpdateData{Trade70: session}
+	update := &PlayerUpdateData{TradeSession: session}
 	got := networkTradeExit51BAD0(update, networkTradeExitHooks51BAD0[*PlayerUpdateData, TradeSession]{
 		loadSession: func(got *PlayerUpdateData) *TradeSession {
 			events = append(events, "load-session")
 			if got != update {
 				t.Fatalf("update = %p, want %p", got, update)
 			}
-			return got.Trade70
+			return got.TradeSession
 		},
 		exitSession: func(got *TradeSession) {
 			events = append(events, "exit-session")
@@ -182,7 +182,7 @@ func TestNetworkTradeExitWithoutSessionStillConsumes51BAD0(t *testing.T) {
 func TestNetworkTradeBuyContract51BAD0(t *testing.T) {
 	events := make([]string, 0, 3)
 	session := &TradeSession{}
-	update := &PlayerUpdateData{Trade70: session}
+	update := &PlayerUpdateData{TradeSession: session}
 	packet := &[networkTradeBuyPacketSize51BAD0]byte{0xc9, 0x16, 0x34, 0x12}
 	got := NetworkTradeBuy51BAD0(update, packet, func(gotSession *TradeSession, netCode uint16) {
 		events = append(events, "buy")
@@ -227,7 +227,7 @@ func TestNetworkTradeBuyWithoutSessionStillConsumes51BAD0(t *testing.T) {
 
 func TestNetworkTradeBuyByTypeContract51BAD0(t *testing.T) {
 	session := &TradeSession{}
-	update := &PlayerUpdateData{Trade70: session}
+	update := &PlayerUpdateData{TradeSession: session}
 	packet := &[NetworkTradeBuyByTypePacketSize51BAD0]byte{0xc9, 0x17, 0x34, 0x12, 3}
 	calls := 0
 	got := NetworkTradeBuyByType51BAD0(update, packet, func(gotSession *TradeSession, typeInd uint16, count uint8) {
@@ -275,7 +275,7 @@ func TestNetworkTradeBuyByTypeWithoutSessionStillConsumes51BAD0(t *testing.T) {
 
 func TestNetworkTradeSellByTypeContract51BAD0(t *testing.T) {
 	session := &TradeSession{}
-	update := &PlayerUpdateData{Trade70: session}
+	update := &PlayerUpdateData{TradeSession: session}
 	packet := &[NetworkTradeSellByTypePacketSize51BAD0]byte{0xc9, 0x19, 0x34, 0x12, 3}
 	calls := 0
 	got := NetworkTradeSellByType51BAD0(update, packet, func(gotSession *TradeSession, typeInd uint16, count uint8) {
@@ -336,7 +336,7 @@ func TestNetworkTradeSingleItemContracts51BAD0(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			session := &TradeSession{}
-			update := &PlayerUpdateData{Trade70: session}
+			update := &PlayerUpdateData{TradeSession: session}
 			packet := &[4]byte{0xc9, test.opcode, 0x34, 0x12}
 			calls := 0
 			got := test.call(update, packet, func(gotSession *TradeSession, gotCode uint16) {

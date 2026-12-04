@@ -234,7 +234,7 @@ func TestSpellPlasmaUpdate531600DamageRayChargeOrder(t *testing.T) {
 	caster := w.unit("caster", object.ClassPlayer, 0, 0)
 	target := w.unit("target", object.ClassMonster, 100, 0)
 	wand, data := w.staff(caster, 2)
-	caster.UpdateDataPlayer().CursorObj = target
+	caster.UpdateDataPlayer().CursorTarget = target
 	r := &DurSpell{Caster16: caster, Field36: 0x12345678, Spell: 59, Frame68: 444}
 	rt := w.runtime()
 	SpellPlasmaCreate531580(r, rt)
@@ -325,7 +325,7 @@ func TestSpellPlasmaUpdate531600CursorUsesSurfaceDistanceWithoutLOS(t *testing.T
 	w := newPlasmaTestWorld531580()
 	caster := w.unit("caster", object.ClassPlayer, 0, 0)
 	target := w.unit("large", object.ClassMonster, 410, 0)
-	caster.UpdateDataPlayer().CursorObj = target
+	caster.UpdateDataPlayer().CursorTarget = target
 	r := &DurSpell{Caster16: caster}
 	rt := w.runtime()
 	rt.Distance = func(a, b *Object) float64 {

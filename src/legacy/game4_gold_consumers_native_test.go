@@ -125,7 +125,7 @@ func TestGame4GoldConsumersActualCShopSaleRepairAndBulk(t *testing.T) {
 	merchant := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(idata)})
 	session := world.NewShopSessionNative50E8F0(owner, merchant)
 	t.Cleanup(func() { world.ReleaseTradeSessionNative510000(session) })
-	owner.UpdateDataPlayer().Trade70 = session
+	owner.UpdateDataPlayer().TradeSession = session
 	previousSale := game4ConsumerValue(t, server.AudioEvent{Sound: sound.SoundInventoryPickup})
 	previousRepair := game4ConsumerValue(t, server.AudioEvent{Sound: sound.SoundNoCanDo})
 	saleWord := uintptr(unsafe.Pointer(previousSale))
@@ -324,8 +324,8 @@ func TestGame4GoldConsumersActualCCancelAndPacketHandoff(t *testing.T) {
 	session := world.NewTradeSessionNative50E870()
 	session.FirstTrader = a
 	session.SecondTrader = b
-	a.UpdateDataPlayer().Trade70 = session
-	b.UpdateDataPlayer().Trade70 = session
+	a.UpdateDataPlayer().TradeSession = session
+	b.UpdateDataPlayer().TradeSession = session
 	var packets [][]byte
 	game4ConsumerServices(t, game4TradeServices{world: world, p2p: func() server.TradeP2PRuntime50F3A0 {
 		return server.TradeP2PRuntime50F3A0{SendClose: func(p *server.Player, d []byte) {
@@ -341,7 +341,7 @@ func TestGame4GoldConsumersActualCCancelAndPacketHandoff(t *testing.T) {
 		return 5
 	}})
 	game4ConsumerFixtureCancel(session)
-	if world.IsTradeSessionNative(session) || a.UpdateDataPlayer().Trade70 != nil || b.UpdateDataPlayer().Trade70 != nil || !reflect.DeepEqual(packets, [][]byte{{0xc9, 1}, {0xc9, 1}}) {
+	if world.IsTradeSessionNative(session) || a.UpdateDataPlayer().TradeSession != nil || b.UpdateDataPlayer().TradeSession != nil || !reflect.DeepEqual(packets, [][]byte{{0xc9, 1}, {0xc9, 1}}) {
 		t.Fatalf("cancel packets=%x", packets)
 	}
 	packet := []byte{0xc9, 0x19, 0x34, 0x12, 2, 0xa5}

@@ -87,10 +87,10 @@ func Sub_4D22B0() {
 			continue
 		}
 		update := (*server.PlayerUpdateData)(unit.UpdateData)
-		if update.Trade70 != nil {
-			Nox_xxx_shopCancelSession_510DC0(update.Trade70)
+		if update.TradeSession != nil {
+			Nox_xxx_shopCancelSession_510DC0(update.TradeSession)
 		}
-		update.Trade70 = nil
+		update.TradeSession = nil
 		players.Control.Player(int(player.PlayerInd)).Reset()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			player.StoreQuestStageSecrets()
@@ -102,7 +102,7 @@ func Sub_4D22B0() {
 			restoreStats := !Nox_xxx_gameIsSwitchToSolo_4DB240()
 			playerMakeDefItemsCall4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(keepItems))
 		}
-		if uint32(player.Field3680)&0x20 != 0 {
+		if uint32(player.StatusFlags)&0x20 != 0 {
 			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
 			Nox_xxx_playerCameraUnlock_4E6040(player.PlayerUnit)
 		}

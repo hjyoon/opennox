@@ -191,7 +191,7 @@ func sub40A770Native() int32 {
 			for unit != nil {
 				update := twoSettingsPointerNativeReadPointer40A740(0x40A7A3, 1, unit, unsafe.Offsetof(server.Object{}.UpdateData))
 				player := twoSettingsPointerNativeReadPointer40A740(0x40A7A9, 2, update, unsafe.Offsetof(server.PlayerUpdateData{}.Player))
-				status := twoSettingsPointerNativeReadByte40A740(0x40A7AF, 3, player, unsafe.Offsetof(server.Player{}.Field3680))
+				status := twoSettingsPointerNativeReadByte40A740(0x40A7AF, 3, player, unsafe.Offsetof(server.Player{}.StatusFlags))
 				if status&1 == 0 {
 					index := twoSettingsPointerNativeReadByte40A740(0x40A7B7, 4, player, unsafe.Offsetof(server.Player{}.PlayerInd))
 					if index != 31 || twoSettingsPointerNativeReadEngine40A740(0x40A7C0)&0x40000 == 0 {
@@ -207,7 +207,7 @@ func sub40A770Native() int32 {
 	}
 	player := twoSettingsPointerNativeService40A740(0x40A7EE).Pointer
 	for player != nil {
-		status := twoSettingsPointerNativeReadByte40A740(0x40A7FE, 3, player, unsafe.Offsetof(server.Player{}.Field3680))
+		status := twoSettingsPointerNativeReadByte40A740(0x40A7FE, 3, player, unsafe.Offsetof(server.Player{}.StatusFlags))
 		if status&1 == 0 {
 			index := twoSettingsPointerNativeReadByte40A740(0x40A806, 4, player, unsafe.Offsetof(server.Player{}.PlayerInd))
 			if index != 31 || twoSettingsPointerNativeReadEngine40A740(0x40A80F)&0x40000 == 0 {

@@ -55,7 +55,7 @@ func clientOnCursorHover(dr *client.Drawable, mouse *image.Point) {
 	}
 	if class&4 != 0 {
 		info := lookupPlayerByNetCode417040(dr.NetCode32)
-		if info == nil || info.Field3680&1 != 0 {
+		if info == nil || info.StatusFlags&1 != 0 {
 			return
 		}
 	}

@@ -119,7 +119,7 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 		return previous[*name]
 	}
 	for i, link := range in.OldLinks {
-		updates[i].Trade70 = findLink(link)
+		updates[i].TradeSession = findLink(link)
 	}
 	unitIndex := func(unit *server.Object) int {
 		pos := slices.Index(units[:], unit)
@@ -176,13 +176,13 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 		if index == int(indices[1]) {
 			party = 1
 		}
-		session := updates[party].Trade70
+		session := updates[party].TradeSession
 		if index != int(indices[party]) || len(packet) < 2 || packet[0] != 0xc9 || related != nil || remove != 1 || sequence != 1 ||
 			session == nil || !world.IsTradeSessionNative(session) || session.Active != 1 || session.StartFrame != in.Frame {
 			t.Fatalf("invalid queue call for participant %d", party)
 		}
 		for i, isPlayer := range in.Players {
-			if isPlayer && updates[i].Trade70 != session {
+			if isPlayer && updates[i].TradeSession != session {
 				t.Fatalf("participant %d was not linked before the first packet", i)
 			}
 		}
@@ -236,8 +236,8 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 		previous["session"] = session
 	}
 	for i, link := range want.Links {
-		if updates[i].Trade70 != findLink(link) {
-			t.Fatalf("participant %d link %p, want %p", i, updates[i].Trade70, findLink(link))
+		if updates[i].TradeSession != findLink(link) {
+			t.Fatalf("participant %d link %p, want %p", i, updates[i].TradeSession, findLink(link))
 		}
 	}
 	if oldStarter.StartFrame != 0x9b5290c1 || oldTarget.StartFrame != 0x8c4489d4 {
@@ -261,11 +261,11 @@ func TestTradeStartDispatchNativeSendCanClose50EF10(t *testing.T) {
 			t.Fatalf("send after session release: %x", packet)
 		}
 		firstUpdate, secondUpdate := first.UpdateDataPlayer(), second.UpdateDataPlayer()
-		session := firstUpdate.Trade70
-		if session == nil || secondUpdate.Trade70 != session {
+		session := firstUpdate.TradeSession
+		if session == nil || secondUpdate.TradeSession != session {
 			t.Fatal("session was not bound to both participants")
 		}
-		firstUpdate.Trade70, secondUpdate.Trade70 = nil, nil
+		firstUpdate.TradeSession, secondUpdate.TradeSession = nil, nil
 		if !world.ReleaseTradeSessionNative510000(session) {
 			t.Fatal("session release failed")
 		}

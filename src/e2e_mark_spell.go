@@ -40,7 +40,7 @@ func (f *e2eMarkFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
 	if f.host == nil || f.host.HealthData == nil || f.host.ControllingPlayer() == nil || f.host.HealthData.Cur == 0 ||
 		f.host.Buffs != 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoUpdate) ||
-		f.host.UpdateDataPlayer().Field29 != [4]*server.Object{} {
+		f.host.UpdateDataPlayer().TeleportMarkers != [4]*server.Object{} {
 		e2eError(fmt.Errorf("Mark requires a live unenchanted host with four naturally empty marker slots"))
 		return
 	}
@@ -140,10 +140,10 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 	asObjectS(f.host).SetPos(point)
 	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	data := f.host.UpdateDataPlayer()
-	before, charges, frame := data.Field29, data.Field39, noxServer.Frame()
+	before, charges, frame := data.TeleportMarkers, data.TeleportMarkerCharges, noxServer.Frame()
 	api := noxServer.noxScriptP()
 	api.CastSpellLvl(nsp.Spell("SPELL_MARK"), f.level, api.toObj(f.host), api.toObj(f.host))
-	marker := data.Field29[index]
+	marker := data.TeleportMarkers[index]
 	if marker == nil || marker.ObjectTypeC() == nil || marker.ObjectTypeC().ID() != fmt.Sprintf("TeleportGlyph%d", index+1) ||
 		marker.ObjOwner != f.host || marker.PosVec != point || marker.Field34 != frame ||
 		unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(marker)) <= math.MaxUint32 {
@@ -160,14 +160,14 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 		return
 	}
 	for i := 0; i < 4; i++ {
-		if i != index && (data.Field29[i] != before[i] || before[i] != nil && (before[i].PosVec != f.points[i] || before[i].Field34 != f.stamps[i])) {
+		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].PosVec != f.points[i] || before[i].Field34 != f.stamps[i])) {
 			e2eError(fmt.Errorf("Mark changed an unrelated marker slot %d", i))
 			return
 		}
 	}
 	shift := uint(index * 8)
 	wantCharges := charges&^(uint32(0xff)<<shift) | uint32(3)<<shift
-	if data.Field39 != wantCharges || *legacy.Get_dword_5d4594_2487712_ptr() != uint32(noxServer.Types.IndByID("Glyph")) {
+	if data.TeleportMarkerCharges != wantCharges || *legacy.Get_dword_5d4594_2487712_ptr() != uint32(noxServer.Types.IndByID("Glyph")) {
 		e2eError(fmt.Errorf("Mark live packed recharge/shared Glyph cache mismatch"))
 		return
 	}
@@ -175,13 +175,13 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 	f.wires[index], f.scriptIDs[index], f.charges = marker.NetCode, marker.ScriptIDVal, wantCharges
 	f.clientCodes[index] = uint16(noxServer.GetUnitNetCode(marker))
 	f.unchangedUnits()
-	e2eLog.Printf("MARK CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", f.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.PosVec, frame, data.Field39, ordinal == 4)
+	e2eLog.Printf("MARK CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", f.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.PosVec, frame, data.TeleportMarkerCharges, ordinal == 4)
 }
 
 func (f *e2eMarkFixture) published(ordinal int) bool {
 	f.unchangedUnits()
 	data := f.host.UpdateDataPlayer()
-	if data.Field29 != f.markers || data.Field39 != f.charges {
+	if data.TeleportMarkers != f.markers || data.TeleportMarkerCharges != f.charges {
 		e2eError(fmt.Errorf("Mark slots/charges changed between normal casts"))
 		return false
 	}
@@ -241,11 +241,11 @@ func (f *e2eMarkFixture) cleanup() {
 		server.CallObjectDeath(marker.Death, marker)
 	}
 	data := f.host.UpdateDataPlayer()
-	if data.Field29 != [4]*server.Object{} || data.Field39 != f.charges {
+	if data.TeleportMarkers != [4]*server.Object{} || data.TeleportMarkerCharges != f.charges {
 		e2eError(fmt.Errorf("Mark registered MarkerDie failed to clear exactly the live slots"))
 		return
 	}
-	e2eLog.Printf("MARK COMPLETE: level=%d audio=%d oldest-reused=true registered-death-cleared=4 HP=%d mana=%d NPC-HP=%d charges=%08x", f.level, f.audio, f.health, f.mana, f.npcHP, data.Field39)
+	e2eLog.Printf("MARK COMPLETE: level=%d audio=%d oldest-reused=true registered-death-cleared=4 HP=%d mana=%d NPC-HP=%d charges=%08x", f.level, f.audio, f.health, f.mana, f.npcHP, data.TeleportMarkerCharges)
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
 	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}

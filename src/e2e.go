@@ -2558,7 +2558,7 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		damageTypeBeforeRestore := player.Field131
 		playerStateBeforeRestore := uint32(0)
 		if update.Player != nil {
-			playerStateBeforeRestore = update.Player.Field3680
+			playerStateBeforeRestore = update.Player.StatusFlags
 		}
 		asObjectS(player).SetPos(e2e.lavaOriginalPos)
 		player.NewPos = e2e.lavaOriginalPos
@@ -3229,7 +3229,7 @@ func (sc *e2eScenario) CurePlayerPoison(method, name string) {
 				return
 			}
 		}
-		status := player.UpdateDataPlayer().Player.Field3680
+		status := player.UpdateDataPlayer().Player.StatusFlags
 		if player.Poison540 != 0 || status&0x400 != 0 {
 			e2eError(fmt.Errorf("POISON CURE %s left poison active: poison=%d status=%#x", method, player.Poison540, status))
 			return
@@ -3868,7 +3868,7 @@ func (sc *e2eScenario) ArmChainLightning(name string) {
 		update := player.UpdateDataPlayer()
 		update.ManaCur = update.ManaMax
 		update.ManaPrev = update.ManaCur
-		update.CursorObj = target
+		update.CursorTarget = target
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_CHAIN_LIGHTNING, player, player, player, arg, 1,
 			legacy.Get_nox_xxx_onStartLightning_52F820(), legacy.Get_nox_xxx_onFrameLightning_52F8A0(),
@@ -3967,13 +3967,13 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 		update := player.UpdateDataPlayer()
 		update.ManaCur = update.ManaMax
 		update.ManaPrev = update.ManaCur
-		update.CursorObj = target
+		update.CursorTarget = target
 		direction := server.DirFromVec(target.PosVec.Sub(player.PosVec))
 		player.Direction1, player.Direction2 = direction, direction
 		rt := noxServer.spells.duration.energyBoltRuntime52E820()
 		e2eLog.Printf("ENERGY BOLT FIXTURE: enemy=%t front=%t interact=%t cursor=%p range=%g player=%v target=%v",
 			rt.IsEnemy(player, target), rt.InFront(player, target), rt.CanInteract(player, target),
-			update.CursorObj, rt.Balance("LightningRange"), player.PosVec, target.PosVec)
+			update.CursorTarget, rt.Balance("LightningRange"), player.PosVec, target.PosVec)
 		arg := &server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_LIGHTNING, player, player, player, arg, 1,
 			legacy.Get_nox_xxx_spellEnergyBoltStop_52E820(),
@@ -4093,7 +4093,7 @@ func (sc *e2eScenario) AssertEnergyBoltUpdateAndCancel(name string) {
 		rt := noxServer.spells.duration.energyBoltRuntime52E820()
 		e2eLog.Printf("ENERGY BOLT CHECK: spell=%d caster=%p flags=%#x expiry=%d cursor=%p enemy=%t front=%t interact=%t target_flags=%#x player=%v target=%v",
 			record.Spell, record.Caster16, record.Flag20, record.Frame68,
-			player.UpdateDataPlayer().CursorObj, rt.IsEnemy(player, target), rt.InFront(player, target),
+			player.UpdateDataPlayer().CursorTarget, rt.IsEnemy(player, target), rt.InFront(player, target),
 			rt.CanInteract(player, target), uint32(target.ObjFlags), player.PosVec, target.PosVec)
 		if !linked || record.Target48 != target || noxServer.spells.duration.durationRayTargets[record] != target ||
 			target.HealthData.Cur >= e2e.energyBoltHealth {
@@ -4540,12 +4540,12 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 		noxServer.CreateObjectAt(marker, player, markerPos)
 		noxServer.ObjectsAddPending()
 		data := player.UpdateDataPlayer()
-		if data.Field29[0] != nil {
-			e2eError(fmt.Errorf("TELEPORT POP marker slot already occupied: %p", data.Field29[0]))
+		if data.TeleportMarkers[0] != nil {
+			e2eError(fmt.Errorf("TELEPORT POP marker slot already occupied: %p", data.TeleportMarkers[0]))
 			return
 		}
-		data.Field29[0] = marker
-		data.Field39 = data.Field39&^uint32(0xff) | 1
+		data.TeleportMarkers[0] = marker
+		data.TeleportMarkerCharges = data.TeleportMarkerCharges&^uint32(0xff) | 1
 		origin := player.PosVec
 		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_POP, player, player, player, arg, 1,
@@ -4582,8 +4582,8 @@ func (sc *e2eScenario) AssertTeleportPopCompleted(name string) {
 		}
 		player := e2e.teleportPopPlayer
 		data := player.UpdateDataPlayer()
-		if data.Field29[0] != nil || byte(data.Field39) != 0 {
-			e2eError(fmt.Errorf("TELEPORT POP marker not consumed: marker=%p charge=%d", data.Field29[0], byte(data.Field39)))
+		if data.TeleportMarkers[0] != nil || byte(data.TeleportMarkerCharges) != 0 {
+			e2eError(fmt.Errorf("TELEPORT POP marker not consumed: marker=%p charge=%d", data.TeleportMarkers[0], byte(data.TeleportMarkerCharges)))
 			return
 		}
 		wakeType := uint16(noxServer.Types.IndByID("TeleportWake"))
@@ -4623,12 +4623,12 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 		noxServer.CreateObjectAt(marker, player, markerPos)
 		noxServer.ObjectsAddPending()
 		data := player.UpdateDataPlayer()
-		if data.Field29[1] != nil {
-			e2eError(fmt.Errorf("TELEPORT TO MARK slot already occupied: %p", data.Field29[1]))
+		if data.TeleportMarkers[1] != nil {
+			e2eError(fmt.Errorf("TELEPORT TO MARK slot already occupied: %p", data.TeleportMarkers[1]))
 			return
 		}
-		data.Field29[1] = marker
-		data.Field39 = data.Field39&^(uint32(0xff)<<8) | 1<<8
+		data.TeleportMarkers[1] = marker
+		data.TeleportMarkerCharges = data.TeleportMarkerCharges&^(uint32(0xff)<<8) | 1<<8
 		origin := player.PosVec
 		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_TO_MARK_2, player, player, player, arg, 1,
@@ -4665,8 +4665,8 @@ func (sc *e2eScenario) AssertTeleportToMarkCompleted(name string) {
 		}
 		player := e2e.teleportMarkPlayer
 		data := player.UpdateDataPlayer()
-		if data.Field29[1] != nil || byte(data.Field39>>8) != 0 {
-			e2eError(fmt.Errorf("TELEPORT TO MARK glyph not consumed: marker=%p charge=%d", data.Field29[1], byte(data.Field39>>8)))
+		if data.TeleportMarkers[1] != nil || byte(data.TeleportMarkerCharges>>8) != 0 {
+			e2eError(fmt.Errorf("TELEPORT TO MARK glyph not consumed: marker=%p charge=%d", data.TeleportMarkers[1], byte(data.TeleportMarkerCharges>>8)))
 			return
 		}
 		wakeType := uint16(noxServer.Types.IndByID("TeleportWake"))
@@ -6557,24 +6557,24 @@ func (sc *e2eScenario) ObjectDeathSpawns(name string) {
 		}
 		playerUpdate := player.UpdateDataPlayer()
 		markerSlot := -1
-		for index, value := range playerUpdate.Field29 {
+		for index, value := range playerUpdate.TeleportMarkers {
 			if value == nil {
 				markerSlot = index
 				break
 			}
 		}
 		if markerSlot < 0 {
-			e2eError(fmt.Errorf("host player has no free marker slot: %v", playerUpdate.Field29))
+			e2eError(fmt.Errorf("host player has no free marker slot: %v", playerUpdate.TeleportMarkers))
 			return
 		}
 		marker.ObjOwner = player
-		playerUpdate.Field29[markerSlot] = marker
+		playerUpdate.TeleportMarkers[markerSlot] = marker
 		markerPos := player.Pos().Add(types.Ptf(0, -48))
 		noxServer.CreateObjectAt(marker, player, markerPos)
 		noxServer.ObjectsAddPending()
 		server.CallObjectDeath(marker.Death, marker)
-		if !marker.Flags().Has(object.FlagDestroyed) || playerUpdate.Field29[markerSlot] != nil {
-			e2eError(fmt.Errorf("MarkerDie result = flags:%#x slot:%d value:%p", uint32(marker.Flags()), markerSlot, playerUpdate.Field29[markerSlot]))
+		if !marker.Flags().Has(object.FlagDestroyed) || playerUpdate.TeleportMarkers[markerSlot] != nil {
+			e2eError(fmt.Errorf("MarkerDie result = flags:%#x slot:%d value:%p", uint32(marker.Flags()), markerSlot, playerUpdate.TeleportMarkers[markerSlot]))
 			return
 		}
 
@@ -6741,7 +6741,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 			if playerInfo != nil {
 				armorEquip = playerInfo.ArmorEquip
 				weaponEquip = playerInfo.WeaponEquip
-				playerStatus = playerInfo.Field3680
+				playerStatus = playerInfo.StatusFlags
 			}
 			items := make([]string, 0)
 			for item := player.InvFirstItem; item != nil; item = item.InvNextItem {
@@ -7169,7 +7169,7 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		monsterUpdate.CurrentEnemy, monsterUpdate.PreferredEnemy = player, player
 		asObjectS(monster).SetHealth(int(monster.HealthData.Max))
 		playerUpdate.ManaCur, playerUpdate.ManaPrev = playerUpdate.ManaMax, playerUpdate.ManaMax
-		playerUpdate.CursorObj = monster
+		playerUpdate.CursorTarget = monster
 		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.PosVec.X), int(monster.PosVec.Y)
 		playerInfo.SpellTarget = monster
 		playerInfo.CursorVec = image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y))
@@ -7345,7 +7345,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 		monsterUpdate.CurrentEnemy, monsterUpdate.PreferredEnemy = player, player
 		asObjectS(player).SetHealth(int(player.HealthData.Max))
 		playerUpdate.ManaCur, playerUpdate.ManaPrev = playerUpdate.ManaMax, playerUpdate.ManaMax
-		playerUpdate.CursorObj = monster
+		playerUpdate.CursorTarget = monster
 		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.PosVec.X), int(monster.PosVec.Y)
 		playerInfo.SpellTarget = monster
 		playerInfo.CursorVec = image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y))
@@ -8913,9 +8913,9 @@ func (sc *e2eScenario) OpenMapShopkeeper(id, name string) {
 			e2eError(fmt.Errorf("map shopkeeper %q wire code resolved to %p, want %p", id, resolved, e2e.shopMerchant))
 			return
 		}
-		if dialogState, inventoryState := legacy.Sub_47A260(), legacy.Sub_478030(); dialogState != 0 || inventoryState != 0 || nox_xxx_gameGet_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.Trade70 != nil {
+		if dialogState, inventoryState := legacy.Sub_47A260(), legacy.Sub_478030(); dialogState != 0 || inventoryState != 0 || nox_xxx_gameGet_4DB1B0() || serverUpdate.DialogWith != nil || serverUpdate.TradeSession != nil {
 			e2eError(fmt.Errorf("map shopkeeper %q request gates are active: cursor=%d client dialog=%d inventory=%d blocked=%t server dialog=%p trade=%p",
-				id, noxClient.Nox_client_getCursorType(), dialogState, inventoryState, nox_xxx_gameGet_4DB1B0(), serverUpdate.DialogWith, serverUpdate.Trade70))
+				id, noxClient.Nox_client_getCursorType(), dialogState, inventoryState, nox_xxx_gameGet_4DB1B0(), serverUpdate.DialogWith, serverUpdate.TradeSession))
 			return
 		}
 		e2eLog.Printf("MAP SHOPKEEPER CLICK: id=%q target=%p wire=%#x cursor=%d class=%v subclass=%v flags70=%#x",
@@ -9021,7 +9021,7 @@ func (sc *e2eScenario) AssertServerShop(active bool, typeID string, count int, n
 			e2eError(fmt.Errorf("server shop assertion has no host player unit"))
 			return
 		}
-		session := player.UpdateDataPlayer().Trade70
+		session := player.UpdateDataPlayer().TradeSession
 		if active {
 			if session == nil || !noxServer.Server.IsTradeSessionNative(session) {
 				e2eError(fmt.Errorf("server shop session = %p native=%t, want active native session", session, noxServer.Server.IsTradeSessionNative(session)))
@@ -9094,7 +9094,7 @@ func (sc *e2eScenario) AssertServerShopFieldGuide(creature string, count int, na
 			e2eError(fmt.Errorf("server field-guide shop assertion has no host player unit"))
 			return
 		}
-		session := player.UpdateDataPlayer().Trade70
+		session := player.UpdateDataPlayer().TradeSession
 		if session == nil || !noxServer.Server.IsTradeSessionNative(session) {
 			e2eError(fmt.Errorf("server shop session = %p native=%t, want active native session", session, noxServer.Server.IsTradeSessionNative(session)))
 			return
@@ -9124,7 +9124,7 @@ func (sc *e2eScenario) ClickShopFieldGuide(creature, name string) {
 			e2eError(fmt.Errorf("shop purchase has no host player"))
 			return
 		}
-		session := player.UpdateDataPlayer().Trade70
+		session := player.UpdateDataPlayer().TradeSession
 		active, mode, _ := legacy.Nox_gui_shopState()
 		if session == nil || !noxServer.Server.IsTradeSessionNative(session) || !active || mode != 2 {
 			e2eError(fmt.Errorf("field-guide purchase requires an active native shop in buy mode"))
@@ -9340,7 +9340,7 @@ func (sc *e2eScenario) Screen(name string) {
 			update := unit.UpdateDataPlayer()
 			dialogActive = update.DialogWith != nil
 			if player := unit.ControllingPlayer(); player != nil {
-				playerStatus = player.Field3680
+				playerStatus = player.StatusFlags
 				playerPhase = player.Field3676
 			}
 		}

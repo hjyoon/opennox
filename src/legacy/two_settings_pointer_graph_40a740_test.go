@@ -157,7 +157,7 @@ func tspBuildGraph40A740(in *tspInput40A740, path string) (g *tspGraph40A740, er
 	if page < 8192 || page&(page-1) != 0 {
 		return nil, fmt.Errorf("native guard page geometry")
 	}
-	g.Meta = tspMeta40A740{Page: page, Identities: map[string]uint64{}, CLayout: twoSettingsPointerFixtureCLayout40A740(), GoOffsets: [4]uintptr{unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.PlayerUpdateData{}.Player), unsafe.Offsetof(server.Player{}.Field3680), unsafe.Offsetof(server.Player{}.PlayerInd)}}
+	g.Meta = tspMeta40A740{Page: page, Identities: map[string]uint64{}, CLayout: twoSettingsPointerFixtureCLayout40A740(), GoOffsets: [4]uintptr{unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.PlayerUpdateData{}.Player), unsafe.Offsetof(server.Player{}.StatusFlags), unsafe.Offsetof(server.Player{}.PlayerInd)}}
 	for i, w := range []uintptr{unsafe.Sizeof(unsafe.Pointer(nil)), unsafe.Sizeof(unsafe.Pointer(nil)), 4, 1} {
 		if g.Meta.CLayout[i].Offset != g.Meta.GoOffsets[i] || g.Meta.CLayout[i].Width != w {
 			return nil, fmt.Errorf("actual named C/Go field layout %d", i)

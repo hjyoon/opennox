@@ -46,8 +46,8 @@ func TestTradeReleaseNativeCABI510000(t *testing.T) {
 			if got := cfixture.TradeOfferReleaseFixtureCall(route, nil); got != 0 {
 				t.Fatalf("empty offers returned %d", got)
 			}
-			a.UpdateDataPlayer().Trade70 = nil
-			b.UpdateDataPlayer().Trade70 = nil
+			a.UpdateDataPlayer().TradeSession = nil
+			b.UpdateDataPlayer().TradeSession = nil
 			cfixture.TradeReleaseFixtureCall(route, session)
 			if world.IsTradeSessionNative(session) || !world.IsTradeSessionNative(older) ||
 				older.Prev != nil || first.NetCode != 0x1acb || second.NetCode != 0xb78d {

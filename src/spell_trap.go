@@ -252,7 +252,7 @@ func sub_4E6EA0(a1 *server.Object, r float32, ta *trapSearchArg) *server.Object 
 		directionInd: func(it *server.Object) int16 { return int16(it.Direction1) },
 		sameTeam:     legacy.Nox_xxx_unitsHaveSameTeam_4EC520,
 		playerStatus: func(it *server.Object) uint32 {
-			return it.ControllingPlayer().Field3680
+			return it.ControllingPlayer().StatusFlags
 		},
 		isEnemy: s.IsEnemyTo,
 		direction: func(a types.Pointf, dir int16, b types.Pointf) uint32 {

@@ -60,7 +60,7 @@ func activatePoisonNative4EE7E0(
 			return update.Player
 		},
 		loadPlayerFlags: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		loadSubClass: func(unit *Object) uint32 {
 			return uint32(unit.ObjSubClass)

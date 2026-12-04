@@ -18,7 +18,7 @@ func normalMeleePrefixFixture4E17B0(t *testing.T, playerSource bool, kind posses
 	t.Helper()
 	target, source, weapon, attack = possessionMeleeFixture4E17B0(t, playerSource, kind)
 	ud := target.UpdateDataPlayer()
-	ud.Player.Field3680, ud.Player.CameraFollowObj = 0, nil
+	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 0, nil
 	attack.PrevPos, attack.PosVec = types.Ptf(20, 0), types.Ptf(-20, 0)
 	return
 }
@@ -103,7 +103,7 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack := normalMeleePrefixFixture4E17B0(t, playerSource, kind)
 					cached := target.UpdateDataPlayer()
-					live := &PlayerUpdateData{Player: &Player{Field3680: 3, CameraFollowObj: source}, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					changeRecord := func() {
 						switch change {
 						case "replacement":
@@ -330,7 +330,7 @@ func TestPlayerDamageNormalMeleePrefixEarly4E17B0(t *testing.T) {
 				case "invulnerable":
 					target.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 				case "observer":
-					ud.Player.Field3680 |= 1
+					ud.Player.StatusFlags |= 1
 				case "Coop self":
 					source = target
 					r.CoopMode = func() bool { return true }

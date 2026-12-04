@@ -155,7 +155,7 @@ func TestMonsterMainProgress547210FoodAndWeaponTailOrder(t *testing.T) {
 			food := &Object{ObjSubClass: object.SubClass(object.FoodApple)}
 			owner := &Player{}
 			owner.Info().SetPlayerClass(player.Warrior)
-			pud := &PlayerUpdateData{Player: owner, Field73: update}
+			pud := &PlayerUpdateData{Player: owner, BotMonsterUpdate: update}
 			weapon := &Object{ObjClass: object.ClassWeapon}
 			events := []string{}
 			runtime.RandomInt = func(min, max int) int {

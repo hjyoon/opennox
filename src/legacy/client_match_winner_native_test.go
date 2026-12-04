@@ -78,7 +78,7 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 					front.Cli().Objs.PlayerListAdd(drawable)
 				}
 			}
-			slots[2].Field3680 = 1
+			slots[2].StatusFlags = 1
 
 			setScores := func() {
 				for _, player := range slots[:3] {

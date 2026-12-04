@@ -233,7 +233,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	// Use the real native-width server player registry; no player-info service
 	// is stubbed. ResetInd initializes its C-owned record explicitly.
 	pl := s.Players.ResetInd(0)
-	pl.NetCodeVal, pl.Field3680 = 10, 0x10
+	pl.NetCodeVal, pl.StatusFlags = 10, 0x10
 	pl.ArmorEquip, pl.WeaponEquip = 1, 4
 	pl.Colors = server.PlayerUnitColors{Skin: 0x7fff, Hair: 0x7fff, Mustache: 0x7fff, Goatee: 0x7fff, Beard: 0x7fff, UnkColor: 0x7fff}
 	previousPlayer := legacy.Get_dword_8531A0_2576()

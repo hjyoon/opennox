@@ -117,7 +117,7 @@ func TestPlayerDamagePlayerZapRaySignedQuest4E17B0(t *testing.T) {
 							if !h || result != god || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.125) || cached.Field57 != math.Float32bits(0.25) || *target.HealthData != beforeHP || *source != beforeSource || *ray != beforeRay {
 								t.Fatalf("ray=%t/%t order=%v want=%v marker=%d/%d", h, result, events, want, cached.Field76, cached.Field75)
 							}
-							if observe && (cached.Player.Field3680 != 0x20 || cached.Player.ObserveTarget() != nil) {
+							if observe && (cached.Player.StatusFlags != 0x20 || cached.Player.ObserveTarget() != nil) {
 								t.Fatal("possession not returned by the executed prefix")
 							}
 						})
@@ -419,7 +419,7 @@ func TestPlayerDamagePlayerZapRayEntryGates4E17B0(t *testing.T) {
 				case "invulnerable":
 					target.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 				case "player-disabled":
-					cached.Player.Field3680 |= 1
+					cached.Player.StatusFlags |= 1
 				case "coop-self":
 					if owner == "Player" {
 						// A player is already the terminal player owner; its

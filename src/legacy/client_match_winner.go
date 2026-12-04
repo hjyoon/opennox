@@ -15,7 +15,7 @@ func matchScoreLimit(host bool) int32 {
 }
 
 func applyMatchScore(player *server.Player, winner, elimination bool, limit int32) {
-	if player == nil || player.Field3680&1 != 0 {
+	if player == nil || player.StatusFlags&1 != 0 {
 		return
 	}
 	if elimination {

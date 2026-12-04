@@ -36,7 +36,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 	if update.Player == nil {
 		return reject("missing player cloud POISON player info")
 	}
-	if update.Player.Field3680&1 != 0 {
+	if update.Player.StatusFlags&1 != 0 {
 		return true, false
 	}
 	armorFlags, weaponFlags := update.Player.ArmorEquip, update.Player.WeaponEquip

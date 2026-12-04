@@ -21,7 +21,7 @@ func playerRespawnStateResetNative4EF660(
 			return (*PlayerUpdateData)(unit.UpdateData)
 		},
 		storePendingObject: func(update *PlayerUpdateData, index int, value *Object) {
-			update.Field29[index] = value
+			update.TeleportMarkers[index] = value
 		},
 		storeSoulGate: func(update *PlayerUpdateData, value *Object) {
 			update.SoulGate = value

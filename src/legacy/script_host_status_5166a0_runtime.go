@@ -48,11 +48,11 @@ func NoxScriptIsTalkingNative5166A0(s *server.Server) bool {
 }
 
 // NoxScriptPlayerIsTradingNative5166E0 reports the original host-player
-// Trade70 state through native-width Player, Object, and PlayerUpdateData
+// TradeSession state through native-width Player, Object, and PlayerUpdateData
 // pointers.
 func NoxScriptPlayerIsTradingNative5166E0(s *server.Server) bool {
 	return scriptHostStatusBoolNative5166A0(s,
-		func(update *server.PlayerUpdateData) bool { return update.Trade70 != nil },
+		func(update *server.PlayerUpdateData) bool { return update.TradeSession != nil },
 	)
 }
 
@@ -69,7 +69,7 @@ func noxScriptPlayerIsTradingBuiltin5166E0(vm noxscript.VM) int {
 	s := GetServer().S()
 	return int(scriptHostStatusNative5166A0(
 		func() *server.Player { return s.Players.ByInd(server.HostPlayerIndex) },
-		func(update *server.PlayerUpdateData) bool { return update.Trade70 != nil },
+		func(update *server.PlayerUpdateData) bool { return update.TradeSession != nil },
 		vm.PushI32,
 	))
 }

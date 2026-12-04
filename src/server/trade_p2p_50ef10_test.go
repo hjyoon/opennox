@@ -86,7 +86,7 @@ func TestP2PTradeNativeLifecycle50EF10(t *testing.T) {
 	if session.FirstTrader != first || session.SecondTrader != second || session.StartFrame != 0x12345678 || session.ShopMode != 0 || session.Active != 1 {
 		t.Fatalf("session fields = %+v", session)
 	}
-	if firstUpdate.Trade70 != session || secondUpdate.Trade70 != session || !s.IsTradeSessionNative(session) {
+	if firstUpdate.TradeSession != session || secondUpdate.TradeSession != session || !s.IsTradeSessionNative(session) {
 		t.Fatal("native session was not attached to both players")
 	}
 	if len(packets) != 2 || packets[0].player != firstPlayer || packets[1].player != secondPlayer {
@@ -140,7 +140,7 @@ func TestP2PTradeNativeLifecycle50EF10(t *testing.T) {
 	if got := puts[first]; !reflect.DeepEqual(got, []*Object{secondItem}) {
 		t.Fatalf("first inventory additions = %p, want second item", got)
 	}
-	if firstUpdate.Trade70 != nil || secondUpdate.Trade70 != nil || s.IsTradeSessionNative(session) {
+	if firstUpdate.TradeSession != nil || secondUpdate.TradeSession != nil || s.IsTradeSessionNative(session) {
 		t.Fatal("completed P2P trade remained active")
 	}
 	if len(packets) != 6 || packets[4].data[1] != 0x01 || packets[5].data[1] != 0x01 {
@@ -176,8 +176,8 @@ func TestP2PTradeRemoveAndCancel50FE20(t *testing.T) {
 	if !s.CancelP2PTradeNative50F3A0(session, runtime) {
 		t.Fatal("trade cancellation failed")
 	}
-	if !reflect.DeepEqual(puts[second], []*Object{secondItem}) || firstUpdate.Trade70 != nil || secondUpdate.Trade70 != nil {
-		t.Fatalf("cancel state = first %p second %p links %p/%p", puts[first], puts[second], firstUpdate.Trade70, secondUpdate.Trade70)
+	if !reflect.DeepEqual(puts[second], []*Object{secondItem}) || firstUpdate.TradeSession != nil || secondUpdate.TradeSession != nil {
+		t.Fatalf("cancel state = first %p second %p links %p/%p", puts[first], puts[second], firstUpdate.TradeSession, secondUpdate.TradeSession)
 	}
 	if len(packets) != 2 || packets[0].data[1] != 0x01 || packets[1].data[1] != 0x01 {
 		t.Fatalf("cancel packets = %+v", packets)
@@ -188,12 +188,12 @@ func TestP2PTradeStartBusy50EF10(t *testing.T) {
 	first, firstUpdate, _ := newTradeP2PTestPlayer50EF10(t, "First", 1)
 	second, secondUpdate, _ := newTradeP2PTestPlayer50EF10(t, "Second", 2)
 	s := &Server{}
-	firstUpdate.Trade70 = nativeTradeTestValue(t, TradeSession{})
+	firstUpdate.TradeSession = nativeTradeTestValue(t, TradeSession{})
 	if session, result := s.StartP2PTradeNative50EF10(first, second, 1, nil); session != nil || result != TradeP2PStartStarterBusy50EF10 {
 		t.Fatalf("starter-busy result = %p/%d", session, result)
 	}
-	firstUpdate.Trade70 = nil
-	secondUpdate.Trade70 = nativeTradeTestValue(t, TradeSession{})
+	firstUpdate.TradeSession = nil
+	secondUpdate.TradeSession = nativeTradeTestValue(t, TradeSession{})
 	if session, result := s.StartP2PTradeNative50EF10(first, second, 1, nil); session != nil || result != TradeP2PStartOtherBusy50EF10 {
 		t.Fatalf("other-busy result = %p/%d", session, result)
 	}
@@ -215,7 +215,7 @@ func TestP2PTradeStartSamePartnerIsQuiet50EF10(t *testing.T) {
 	if again != nil || result != TradeP2PStartSamePartner50EF10 {
 		t.Fatalf("same-partner start = %p/%d, want quiet refusal", again, result)
 	}
-	if firstUpdate.Trade70 != session || secondUpdate.Trade70 != session || len(packets) != 2 {
-		t.Fatalf("existing session changed: links %p/%p packets %d", firstUpdate.Trade70, secondUpdate.Trade70, len(packets))
+	if firstUpdate.TradeSession != session || secondUpdate.TradeSession != session || len(packets) != 2 {
+		t.Fatalf("existing session changed: links %p/%p packets %d", firstUpdate.TradeSession, secondUpdate.TradeSession, len(packets))
 	}
 }

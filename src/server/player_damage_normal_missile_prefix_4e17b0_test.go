@@ -44,7 +44,7 @@ func normalMissilePrefixFixture4E17B0(t *testing.T, playerSource bool, kind stri
 		r = playerDamageRuntime4E17B0(t, nil, new([]int32))
 	}
 	cached = target.UpdateDataPlayer()
-	cached.Player.Field3680, cached.Player.CameraFollowObj = 0, nil
+	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 0, nil
 	cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
 	cached.State = PlayerState13
 	cached.Field57, cached.Field21 = math.Float32bits(0.25), math.Float32bits(0.5)
@@ -246,7 +246,7 @@ func TestPlayerDamageNormalMissilePrefixLive4E17B0(t *testing.T) {
 					cached.Field21 = math.Float32bits(0.125)
 					live := &PlayerUpdateData{State: PlayerState16, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					if marker != 99 {
-						live.Player = &Player{Field3680: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
+						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
 					}
 					var events []string
 					previous := missile.PrevPos
@@ -360,7 +360,7 @@ func TestPlayerDamageNormalMissilePrefixEarly4E17B0(t *testing.T) {
 				case "dead":
 					target.ObjFlags |= object.FlagDead
 				case "observer":
-					cached.Player.Field3680 = 1
+					cached.Player.StatusFlags = 1
 				case "Coop":
 					r.CoopMode = func() bool { return true }
 					if weapon != nil && playerSource {

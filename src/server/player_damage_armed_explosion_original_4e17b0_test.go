@@ -99,13 +99,13 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 			a.ObjOwner = v
 		}
 		if mode == 6 && player {
-			(*PlayerUpdateData)(entry).Player.Field3680 = 1
+			(*PlayerUpdateData)(entry).Player.StatusFlags = 1
 		}
 		if mode == 13 || mode == 23 || mode == 25 {
 			v.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 		}
 		if mode == 14 || mode == 23 || mode == 25 {
-			(*PlayerUpdateData)(entry).Player.Field3680 = 2
+			(*PlayerUpdateData)(entry).Player.StatusFlags = 2
 			(*PlayerUpdateData)(entry).Player.CameraFollowObj = a
 		}
 		var events []uint64

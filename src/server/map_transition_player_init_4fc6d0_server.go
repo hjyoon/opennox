@@ -50,8 +50,8 @@ func mapTransitionPlayerInitNative4FC6D0(s *Server, deps mapTransitionPlayerInit
 		loadPlayerIndex: func(player *Player) uint8 {
 			return player.PlayerInd
 		},
-		loadPlayerField3680: func(player *Player) uint8 {
-			return uint8(player.Field3680)
+		loadPlayerStatusLowByte: func(player *Player) uint8 {
+			return uint8(player.StatusFlags)
 		},
 
 		savePlayerData:    runtime.SavePlayerData,

@@ -56,7 +56,7 @@ func playerObserverUsableUnit_4E6150(
 ) *server.Object {
 	for unit != nil {
 		pl := playerByNetCode(unit.NetCode)
-		if unit.ObjFlags&object.FlagDead == 0 && pl.Field3680&1 == 0 {
+		if unit.ObjFlags&object.FlagDead == 0 && pl.StatusFlags&1 == 0 {
 			return unit
 		}
 		unit = nextPlayerUnit(unit)

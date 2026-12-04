@@ -34,7 +34,7 @@ func (p *Player) EncodeNewPlayerPacket(buf []byte) {
 	binary.LittleEndian.PutUint16(buf[102:], uint16(p.Field2140))
 	binary.LittleEndian.PutUint32(buf[104:], uint32(p.ArmorEquip))
 	binary.LittleEndian.PutUint32(buf[108:], uint32(p.WeaponEquip))
-	binary.LittleEndian.PutUint32(buf[112:], uint32(p.Field3680)&0x423)
+	binary.LittleEndian.PutUint32(buf[112:], uint32(p.StatusFlags)&0x423)
 	buf[116], buf[117], buf[118] = byte(p.Field2152), byte(p.Field2156), 0
 	if p.Field3676 == 3 {
 		buf[118] = 1
@@ -266,7 +266,7 @@ func (s *Server) netOnPlayerInput(pl *Player, data []byte) (int, error) {
 		return 0, io.ErrUnexpectedEOF
 	}
 	data = data[1 : 1+sz]
-	if pl.Field3680&0x10 == 0 {
+	if pl.StatusFlags&0x10 == 0 {
 		return 1 + sz, nil
 	}
 	buf, err := netDecodePlayerInput(data, nil)
@@ -608,7 +608,7 @@ func (s *Server) Nox_xxx_netSendFxAllCli_523030(pos types.Pointf, data []byte) {
 	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
 		pl := it.UpdateDataPlayer().Player
 		var pos2 types.Pointf
-		if pl.Field3680&0x3 != 0 && pl.CameraFollowObj != nil {
+		if pl.StatusFlags&0x3 != 0 && pl.CameraFollowObj != nil {
 			pos2 = pl.CameraFollowObj.PosVec
 		} else {
 			pos2 = it.PosVec
@@ -710,7 +710,7 @@ func (s *Server) Nox_xxx_servCode_523340(a1a, a1b image.Point, a2 []byte) {
 	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
 		pl := it.UpdateDataPlayer().Player
 		var pos2 types.Pointf
-		if pl.Field3680&3 != 0 && pl.CameraFollowObj != nil {
+		if pl.StatusFlags&3 != 0 && pl.CameraFollowObj != nil {
 			pos2 = pl.CameraFollowObj.PosVec
 		} else {
 			pos2 = it.PosVec

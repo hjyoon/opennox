@@ -53,7 +53,7 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 	var players []*server.Player
 	for i, entry := range input {
 		player := world.Players.NewRaw(101 + i)
-		player.Lessons, player.Field2140, player.Field2108, player.Field3680 = entry.lessons, entry.deaths, entry.ladder, entry.status
+		player.Lessons, player.Field2140, player.Field2108, player.StatusFlags = entry.lessons, entry.deaths, entry.ladder, entry.status
 		player.SetName("Håna")
 		players = append(players, player)
 	}

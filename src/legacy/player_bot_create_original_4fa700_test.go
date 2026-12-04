@@ -190,8 +190,8 @@ func playerBotCreateWorldNew4FA700(t *testing.T, row playerBotCreateRow4FA700, r
 	w.Unit.UpdateData = unsafe.Pointer(w.PUD)
 	w.PUD.Player = w.Player
 	w.PUD2.Player = w.Player2
-	w.PUD.Field73 = w.MUD
-	w.PUD2.Field73 = w.MUD2
+	w.PUD.BotMonsterUpdate = w.MUD
+	w.PUD2.BotMonsterUpdate = w.MUD2
 	w.MUD.Field545 = w.PUD
 	w.MUD2.Field545 = w.PUD2
 	w.Player.Info().SetPlayerClass(player.Class(row.Input.Class))
@@ -243,7 +243,7 @@ func playerBotCreateWorldNew4FA700(t *testing.T, row playerBotCreateRow4FA700, r
 	put16("health", 0, row.Input.Health)
 	put("settings", 58, row.Input.Setting)
 	if row.Input.Bot == "nil" {
-		w.PUD.Field73 = nil
+		w.PUD.BotMonsterUpdate = nil
 		put("pud", 292, 0)
 	}
 	if row.Input.Nil == "pud" {
@@ -387,7 +387,7 @@ func (w *playerBotCreateWorld4FA700) compare(t *testing.T, row playerBotCreateRo
 			if !ok {
 				t.Fatal("unknown original bot link", value)
 			}
-			playerBotCreatePutNativeWord4FA700(expected[name][32:], unsafe.Offsetof(server.PlayerUpdateData{}.Field73), pointer)
+			playerBotCreatePutNativeWord4FA700(expected[name][32:], unsafe.Offsetof(server.PlayerUpdateData{}.BotMonsterUpdate), pointer)
 		}
 		if !bytes.Equal(allowed, after) {
 			t.Fatal("unclassified original changed bytes", name)
@@ -457,7 +457,7 @@ func TestPlayerBotCreateOriginalNative4FA700(t *testing.T) {
 				t.Run(row.Input.Name, func(t *testing.T) {
 					w := playerBotCreateWorldNew4FA700(t, row, rng)
 					cpud, cmud, width := playerBotCreateOriginalControls4FA700(w.Unit, w.PUD)
-					if cpud != uintptr(w.Unit.UpdateData) || cmud != uintptr(unsafe.Pointer(w.PUD.Field73)) || width != unsafe.Sizeof(uintptr(0)) {
+					if cpud != uintptr(w.Unit.UpdateData) || cmud != uintptr(unsafe.Pointer(w.PUD.BotMonsterUpdate)) || width != unsafe.Sizeof(uintptr(0)) {
 						t.Fatal("typed C native record controls or bot link width", cpud, cmud, width)
 					}
 					if got := playerBotCreateCall4FA700(path, w.Unit, w.Runtime); got != row.Output.Result {

@@ -37,7 +37,7 @@ func TestGlobalStateNativeLayout(t *testing.T) {
 	if pointer == 8 {
 		cellSize = 152
 	}
-	want := [17]uintptr{pointer, unsafe.Sizeof(player), unsafe.Offsetof(player.Active), 1, 3, unsafe.Offsetof(player.Field3680), 4, unsafe.Offsetof(player.Level), 1, cellSize, pointer, 4, pointer + 16, pointer, pointer + 4, 4, 4}
+	want := [17]uintptr{pointer, unsafe.Sizeof(player), unsafe.Offsetof(player.Active), 1, 3, unsafe.Offsetof(player.StatusFlags), 4, unsafe.Offsetof(player.Level), 1, cellSize, pointer, 4, pointer + 16, pointer, pointer + 4, 4, 4}
 	if got := globalStateNativeLayoutC(); got != want {
 		t.Fatal("native global/player/inventory/window layouts", got, want)
 	}
@@ -113,7 +113,7 @@ func TestGlobalStateNativeOriginal(t *testing.T) {
 					storeForeignPointer(globalStateNativeSlot(0), playerPtr)
 					storeForeignPointer(globalStateNativeSlot(2), cellPtr)
 					*(*uint32)(unsafe.Pointer(&player.Active)) = c.Input.ActiveWord
-					player.Field3680 = c.Input.Flags
+					player.StatusFlags = c.Input.Flags
 					player.Level = c.Input.Level
 					globalStateNativeSeedCell(cell, c.Input.Word)
 					if !globalStateNativePointerSlot(i) {

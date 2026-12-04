@@ -123,7 +123,7 @@ func TestNetworkTryDropNativePointersAndLayout51BAD0(t *testing.T) {
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantInventoryFirst},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
-		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.Trade70), wantTrade},
+		{"PlayerUpdateData.Trade70", unsafe.Offsetof(PlayerUpdateData{}.TradeSession), wantTrade},
 		{"PlayerUpdateData.DialogWith", unsafe.Offsetof(PlayerUpdateData{}.DialogWith), wantDialog},
 	}
 	for _, check := range checks {
@@ -194,9 +194,9 @@ func TestNetworkTryDropNativeGates51BAD0(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			unit := &Object{InvFirstItem: item, ObjFlags: object.Flags(test.flags)}
-			update := &PlayerUpdateData{Player: &Player{Field3680: test.status}}
+			update := &PlayerUpdateData{Player: &Player{StatusFlags: test.status}}
 			if test.trade {
-				update.Trade70 = &TradeSession{}
+				update.TradeSession = &TradeSession{}
 			}
 			if test.dialog {
 				update.DialogWith = &Object{}

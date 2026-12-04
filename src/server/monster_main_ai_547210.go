@@ -208,7 +208,7 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 	unit.MonsterPushAction(ai.ACTION_WAIT_RELATIVE, 999999)
 	unit.MonsterPushAction(ai.ACTION_FACE_OBJECT, host)
 
-	if runtime.AudioEvent != nil && update.SoundSet122 != nil && hostUpdate.Trade70 == nil && hostUpdate.DialogWith == nil {
+	if runtime.AudioEvent != nil && update.SoundSet122 != nil && hostUpdate.TradeSession == nil && hostUpdate.DialogWith == nil {
 		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet122, 4)), unit)
 	}
 	return true

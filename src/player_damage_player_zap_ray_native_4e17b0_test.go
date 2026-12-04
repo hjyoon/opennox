@@ -86,7 +86,7 @@ func TestPlayerDamagePlayerZapRayNative4E17B0HPAndHurt(t *testing.T) {
 							source, ray.ObjOwner = unit, unit
 						}
 						if observe {
-							player.Field3680, player.CameraFollowObj = 0x22, source
+							player.StatusFlags, player.CameraFollowObj = 0x22, source
 						}
 						for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(unit), unsafe.Pointer(ray), unsafe.Pointer(ud), unsafe.Pointer(player), unsafe.Pointer(sourceUD), unsafe.Pointer(sourcePlayer), unsafe.Pointer(npcUD), unsafe.Pointer(health)} {
 							if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
@@ -111,7 +111,7 @@ func TestPlayerDamagePlayerZapRayNative4E17B0HPAndHurt(t *testing.T) {
 						if health.Cur != wantHP || health.Max != 2000 || health.Field2 != 2000 || target.Field38 != math.MaxUint32 || target.Obj130 != ray || target.Pos132 != ray.PrevPos || target.Field131 != 16 || target.Frame134 != 1400 || ud.State != wantState || ud.Field75 != markerType || ud.Field76 != marker || ud.Field40_0 != 0x1122 || ud.Field40_1 != 0xabcd || ud.Field57 != math.Float32bits(0.75) || ud.Field21 != math.Float32bits(0.125) || player.ArmorEquip != 0x405 || player.WeaponEquip != 0x400 || *unit != beforeUnit || *ray != beforeRay || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || npcUD.Field523_2 != 66 || npcUD.Field1 != math.Float32bits(0.25) {
 							t.Fatalf("native Player ray HP=%d want=%d state=%d want=%d marker=%d/%d want=%d/%d", health.Cur, wantHP, ud.State, wantState, ud.Field76, ud.Field75, marker, markerType)
 						}
-						if observe && (player.Field3680 != 0x20 || player.ObserveTarget() != nil) {
+						if observe && (player.StatusFlags != 0x20 || player.ObserveTarget() != nil) {
 							t.Fatal("real ObserveClear did not return possession")
 						}
 						if wantState == server.PlayerState30 && (ud.State2 != state || ud.Field41 != 1400 || target.Field34 != 1400) {

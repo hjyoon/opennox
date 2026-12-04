@@ -38,10 +38,10 @@ func TestScriptHostStatusNativeLayout5166A0(t *testing.T) {
 		{"Player size", unsafe.Sizeof(server.Player{}), wantPlayerSize},
 		{"Player.PlayerUnit", unsafe.Offsetof(server.Player{}.PlayerUnit), 2056},
 		{"PlayerUpdateData size", unsafe.Sizeof(server.PlayerUpdateData{}), wantUpdateSize},
-		{"PlayerUpdateData.Trade70", unsafe.Offsetof(server.PlayerUpdateData{}.Trade70), wantTrade},
+		{"PlayerUpdateData.Trade70", unsafe.Offsetof(server.PlayerUpdateData{}.TradeSession), wantTrade},
 		{"PlayerUpdateData.DialogWith", unsafe.Offsetof(server.PlayerUpdateData{}.DialogWith), wantDialog},
 		{"Player pointer width", unsafe.Sizeof(server.Player{}.PlayerUnit), unsafe.Sizeof(uintptr(0))},
-		{"Trade pointer width", unsafe.Sizeof(server.PlayerUpdateData{}.Trade70), unsafe.Sizeof(uintptr(0))},
+		{"Trade pointer width", unsafe.Sizeof(server.PlayerUpdateData{}.TradeSession), unsafe.Sizeof(uintptr(0))},
 		{"Dialog pointer width", unsafe.Sizeof(server.PlayerUpdateData{}.DialogWith), unsafe.Sizeof(uintptr(0))},
 	} {
 		if tc.got != tc.want {
@@ -53,7 +53,7 @@ func TestScriptHostStatusNativeLayout5166A0(t *testing.T) {
 func TestScriptHostStatusNative5166A0PreservesHighPointers(t *testing.T) {
 	dialog := &server.Object{}
 	trade := &server.TradeSession{}
-	update := &server.PlayerUpdateData{DialogWith: dialog, Trade70: trade}
+	update := &server.PlayerUpdateData{DialogWith: dialog, TradeSession: trade}
 	unit := &server.Object{UpdateData: unsafe.Pointer(update)}
 	player := &server.Player{PlayerUnit: unit}
 
@@ -89,10 +89,10 @@ func TestScriptHostStatusNative5166A0PreservesHighPointers(t *testing.T) {
 		{
 			name: "trading",
 			loadState: func(got *server.PlayerUpdateData) bool {
-				if got != update || got.Trade70 != trade {
-					t.Fatalf("trading update/trade = %p/%p, want %p/%p", got, got.Trade70, update, trade)
+				if got != update || got.TradeSession != trade {
+					t.Fatalf("trading update/trade = %p/%p, want %p/%p", got, got.TradeSession, update, trade)
 				}
-				return got.Trade70 != nil
+				return got.TradeSession != nil
 			},
 			want: 1,
 		},
@@ -128,7 +128,7 @@ func TestScriptHostStatusNative5166A0ServerQueries(t *testing.T) {
 	update, freeUpdate := alloc.NewHigh(server.PlayerUpdateData{})
 	t.Cleanup(freeUpdate)
 	update.DialogWith = dialog
-	update.Trade70 = trade
+	update.TradeSession = trade
 	unit, freeUnit := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeUnit)
 	unit.UpdateData = unsafe.Pointer(update)
@@ -141,7 +141,7 @@ func TestScriptHostStatusNative5166A0ServerQueries(t *testing.T) {
 	}
 
 	update.DialogWith = nil
-	update.Trade70 = nil
+	update.TradeSession = nil
 	if NoxScriptIsTalkingNative5166A0(s) || NoxScriptPlayerIsTradingNative5166E0(s) {
 		t.Fatal("native status remained active after both live pointers were cleared")
 	}
@@ -166,7 +166,7 @@ func TestScriptHostStatusNative5166A0RetainsEagerFaults(t *testing.T) {
 				defer func() { recovered = recover() }()
 				_ = scriptHostStatusNative5166A0(
 					func() *server.Player { return tc.player },
-					func(update *server.PlayerUpdateData) bool { return update.Trade70 != nil },
+					func(update *server.PlayerUpdateData) bool { return update.TradeSession != nil },
 					func(int32) {},
 				)
 			}()

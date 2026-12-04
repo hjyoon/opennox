@@ -40,7 +40,7 @@ func game5CursorScan(obj *server.Object, cursor *types.Pointf) {
 			return
 		}
 		player := GetServer().S().Players.ByID(int(obj.NetCode))
-		if player == nil || player.Field3680&1 != 0 {
+		if player == nil || player.StatusFlags&1 != 0 {
 			return
 		}
 	}

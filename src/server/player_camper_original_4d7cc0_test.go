@@ -100,7 +100,7 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 			indices := map[*Object]int{}
 			for i, c := range row.Input.Units {
 				units[i] = Object{ObjClass: object.ClassPlayer, ObjFlags: c.Flags, PosVec: types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1])), UpdateData: unsafe.Pointer(&entries[i])}
-				infos[i].Field3680 = c.Role
+				infos[i].StatusFlags = c.Role
 				infos[i].WeaponEquip = c.Equip
 				infos2[i].WeaponEquip = 1
 				entries[i] = PlayerUpdateData{Player: &infos[i], Field62: c.Previous[0], Field63: c.Previous[1], Field64: c.Stamp, IsCamping: c.Marker, CurTraps: 0xabab0000 + uint32(i), Field66: 0xcdcd0000 + uint32(i)}
@@ -155,7 +155,7 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 					case "next-unit-dead":
 						units[1].ObjFlags = object.FlagDead
 					case "next-role":
-						infos[1].Field3680 = 1
+						infos[1].StatusFlags = 1
 					default:
 						t.Fatal("unreviewed mutation", a.Kind)
 					}

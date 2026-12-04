@@ -57,7 +57,7 @@ func TestSpellMoonglowCreateAndDestroy531A00PlayerVisual(t *testing.T) {
 		{"cursor", 0x10, types.Pointf{X: -123, Y: 456}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			player := &Player{Field3680: tc.status, CursorVec: image.Point{X: -123, Y: 456}}
+			player := &Player{StatusFlags: tc.status, CursorVec: image.Point{X: -123, Y: 456}}
 			update := &PlayerUpdateData{Player: player}
 			target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 			visual := &Object{}

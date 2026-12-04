@@ -111,7 +111,7 @@ func TestMonsterMainWeaponTail547210OriginalGates(t *testing.T) {
 			s.SetFrame(160)
 			owner := &Player{}
 			owner.Info().SetPlayerClass(player.Warrior)
-			pud := &PlayerUpdateData{Player: owner, Field73: update}
+			pud := &PlayerUpdateData{Player: owner, BotMonsterUpdate: update}
 			update.StatusFlags, update.Field545 = object.MonStatusBot, pud
 			weapon := &Object{ObjClass: object.ClassWeapon}
 			searches, places, wantSearch, wantPlace, wantHandled := 0, 0, 1, 1, true
@@ -179,7 +179,7 @@ func TestMonsterMainWeaponTail547210CachedAdmissionLiveMorphLinks(t *testing.T) 
 	cached.Field545 = &PlayerUpdateData{Player: owner}
 	cached.StatusFlags = object.MonStatusBot
 	live, reverse := &MonsterUpdateData{}, &MonsterUpdateData{}
-	pud := &PlayerUpdateData{Field73: live}
+	pud := &PlayerUpdateData{BotMonsterUpdate: live}
 	live.Field545 = pud
 	unit.UpdateData = unsafe.Pointer(live)
 	weapon := &Object{ObjClass: object.ClassWeapon}
@@ -197,7 +197,7 @@ func TestMonsterMainWeaponTail547210CachedAdmissionLiveMorphLinks(t *testing.T) 
 				t.Fatal("morph used cached link instead of live unit")
 			}
 			events = append(events, "place")
-			pud.Field73 = reverse
+			pud.BotMonsterUpdate = reverse
 			return false
 		},
 	}) || unit.UpdateData != unsafe.Pointer(reverse) || unit.ObjSubClass != 16 || !unit.ObjClass.Has(object.ClassMonster) || !reflect.DeepEqual(events, []string{"search", "place"}) {

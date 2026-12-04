@@ -440,14 +440,14 @@ func TestPlayerDamageMeleeNative4E17B0EarlyGatesAndReflect(t *testing.T) {
 		{"invulnerable", func(o, _ *Object, _ *PlayerDamageRuntime4E17B0) {
 			o.Buffs |= 1 << playerDamageInvulnerableEnchant4E17B0
 		}, true, true, 71},
-		{"observer", func(o, _ *Object, _ *PlayerDamageRuntime4E17B0) { o.UpdateDataPlayer().Player.Field3680 |= 1 }, true, false, 0},
+		{"observer", func(o, _ *Object, _ *PlayerDamageRuntime4E17B0) { o.UpdateDataPlayer().Player.StatusFlags |= 1 }, true, false, 0},
 		{"Coop owned source", func(o, s *Object, r *PlayerDamageRuntime4E17B0) {
 			s.ObjOwner = o
 			r.CoopMode = func() bool { return true }
 		}, true, false, 0},
 		{"possession missing services", func(o, _ *Object, _ *PlayerDamageRuntime4E17B0) {
 			p := o.UpdateDataPlayer().Player
-			p.Field3680 |= 2
+			p.StatusFlags |= 2
 			p.CameraFollowObj = &Object{}
 		}, false, false, 0},
 	} {

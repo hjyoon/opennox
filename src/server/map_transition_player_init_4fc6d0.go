@@ -30,12 +30,12 @@ type mapTransitionPlayerInitHooks4FC6D0[Unit comparable, UpdateData, Player any]
 	formatTempSavePath func(string) string
 	loadDeleteTempFile func() func(string)
 
-	loadUpdateData      func(Unit) UpdateData
-	loadPlayer          func(UpdateData) Player
-	loadPlayerField4792 func(Player) int32
-	loadUpdateField138  func(UpdateData) int32
-	loadPlayerIndex     func(Player) uint8
-	loadPlayerField3680 func(Player) uint8
+	loadUpdateData          func(Unit) UpdateData
+	loadPlayer              func(UpdateData) Player
+	loadPlayerField4792     func(Player) int32
+	loadUpdateField138      func(UpdateData) int32
+	loadPlayerIndex         func(Player) uint8
+	loadPlayerStatusLowByte func(Player) uint8
 
 	savePlayerData    func(string, uint8) int32
 	preparePlayerData func(uint8) int32
@@ -135,7 +135,7 @@ func mapTransitionPlayerInit4FC6D0[Unit comparable, UpdateData, Player any](hook
 	for unit := hooks.firstPlayerUnit(); unit != nilUnit; unit = hooks.nextPlayerUnit(unit) {
 		ud := hooks.loadUpdateData(unit)
 		player := hooks.loadPlayer(ud)
-		if hooks.loadPlayerIndex(player) != mapTransitionHostIndex4FC6D0 && hooks.loadPlayerField3680(player)&1 == 0 {
+		if hooks.loadPlayerIndex(player) != mapTransitionHostIndex4FC6D0 && hooks.loadPlayerStatusLowByte(player)&1 == 0 {
 			hooks.applyEnchant(unit, mapTransitionInvuln4FC6D0, 0, 5)
 		}
 	}

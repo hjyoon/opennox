@@ -32,7 +32,7 @@ func playerFollowLastTargetNative4F9E10(
 			return update.Player
 		},
 		loadPlayerStatus: func(player *Player) uint32 {
-			return player.Field3680
+			return player.StatusFlags
 		},
 		cameraFollow: runtime.CameraFollow,
 	})

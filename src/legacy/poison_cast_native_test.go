@@ -342,7 +342,7 @@ func TestPoisonNativeDefaultBindings(t *testing.T) {
 						a.zero(unsafe.Pointer(sourcePlayer), unsafe.Sizeof(*sourcePlayer))
 						a.zero(unsafe.Pointer(targetPlayer), unsafe.Sizeof(*targetPlayer))
 						sourcePlayer.PlayerInd = 0xfe
-						targetPlayer.Field3680 = 1
+						targetPlayer.StatusFlags = 1
 						sourceUpdate.Player = sourcePlayer
 						targetUpdate.Player = targetPlayer
 						owner.ObjClass, owner.UpdateData = object.ClassPlayer, unsafe.Pointer(sourceUpdate)

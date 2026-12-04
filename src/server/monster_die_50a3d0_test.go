@@ -99,7 +99,7 @@ func TestMonsterDieNative50A3D0PreflightsObservedMonster(t *testing.T) {
 	update := &MonsterUpdateData{AIStackInd: 0}
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: s.handle}
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-	player := Player{Active: 1, PlayerInd: 7, CameraFollowObj: unit, Field3680: 2}
+	player := Player{Active: 1, PlayerInd: 7, CameraFollowObj: unit, StatusFlags: 2}
 	playerUpdate := &PlayerUpdateData{Player: &player}
 	playerUnit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUpdate), serverHandle: s.handle}
 	player.PlayerUnit = playerUnit
@@ -150,7 +150,7 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 	}
 	unit.BuffsDur[0], unit.BuffsPower[0] = 12, 3
 
-	observer := Player{Active: 1, PlayerInd: 7, CameraFollowObj: unit, Field3680: 2}
+	observer := Player{Active: 1, PlayerInd: 7, CameraFollowObj: unit, StatusFlags: 2}
 	observerUnit := &Object{ObjClass: object.ClassPlayer, serverHandle: s.handle}
 	observer.PlayerUnit = observerUnit
 	observerUnit.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &observer})

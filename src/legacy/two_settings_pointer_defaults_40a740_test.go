@@ -122,9 +122,9 @@ func TestTwoSettingsPointerDefaultIterators40A740(t *testing.T) {
 				*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 				*update = server.PlayerUpdateData{Player: p}
 				p.PlayerUnit = unit
-				p.Field3680 = 0xffff0000
+				p.StatusFlags = 0xffff0000
 				if i == 1 {
-					p.Field3680 |= 1
+					p.StatusFlags |= 1
 				}
 				if i == 2 {
 					p.PlayerInd = 31
@@ -155,7 +155,7 @@ func TestTwoSettingsPointerDefaultIterators40A740(t *testing.T) {
 			}
 			check("each-team-scans-global-unit-list", 2)
 			for _, p := range players {
-				p.Field3680 |= 1
+				p.StatusFlags |= 1
 			}
 			check("all-global-units-eliminated", 0)
 			if calls != 5 {
@@ -176,7 +176,7 @@ func TestTwoSettingsPointerPinnedGoHeap40A740(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/team-%t/engine-%08x", backend, teamMode, c.word), func(t *testing.T) {
 					twoSettingsPointerExtraSaveFlags40A740(t)
 					noxflags.SetEngine(noxflags.EngineFlag(c.word))
-					player := &server.Player{PlayerInd: 31, Field3680: 0xffff0000}
+					player := &server.Player{PlayerInd: 31, StatusFlags: 0xffff0000}
 					update := &server.PlayerUpdateData{Player: player}
 					unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 					teamOwner := new([32]byte)

@@ -124,7 +124,7 @@ func assignServerRosterPlayers(root, teams *gui.Window) {
 			for sel := selections; sel != nil && *sel >= 0; sel = (*int32)(unsafe.Add(unsafe.Pointer(sel), 4)) {
 				name := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(players, 16406, uintptr(*sel), 0)))
 				player := serverAccessPlayerByName(name)
-				if player == nil || player.Field3680&1 != 0 || player.WeaponEquip&1 != 0 {
+				if player == nil || player.StatusFlags&1 != 0 || player.WeaponEquip&1 != 0 {
 					continue
 				}
 				member := teamObjectByNetCode418C80(player.NetCodeVal)

@@ -156,7 +156,7 @@ func seBuildGraph40AA70(in *seInput40AA70, path string) (g *seGraph40AA70, err e
 	if page < 8192 || page&(page-1) != 0 {
 		return nil, fmt.Errorf("native guard page geometry")
 	}
-	g.Meta = seMeta40AA70{Page: page, Identities: map[string]uint64{}, CLayout: cfixture.SettingEligibilityFixtureCLayout40AA70(), GoOffsets: [3]uintptr{unsafe.Offsetof(server.Player{}.Field3680), unsafe.Offsetof(server.Player{}.Field2068), unsafe.Offsetof(server.Player{}.Field2140)}}
+	g.Meta = seMeta40AA70{Page: page, Identities: map[string]uint64{}, CLayout: cfixture.SettingEligibilityFixtureCLayout40AA70(), GoOffsets: [3]uintptr{unsafe.Offsetof(server.Player{}.StatusFlags), unsafe.Offsetof(server.Player{}.Field2068), unsafe.Offsetof(server.Player{}.Field2140)}}
 	for i, w := range []uintptr{4, 4, 4} {
 		if g.Meta.CLayout[i].Offset != g.Meta.GoOffsets[i] || g.Meta.CLayout[i].Width != w {
 			return nil, fmt.Errorf("actual named C/Go field layout %d", i)

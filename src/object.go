@@ -746,7 +746,7 @@ func (obj *Object) breakHarpoonsTargetingObject_537540() {
 	}
 	s := obj.getServer()
 	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
-		if it.UpdateDataPlayer().HarpoonTarg == obj.SObj() {
+		if it.UpdateDataPlayer().HarpoonTarget == obj.SObj() {
 			s.abilities.harpoon.breakForOwner(it, true)
 		}
 	}
@@ -845,7 +845,7 @@ func (obj *Object) CallUpdate() {
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()):
 		updatePlayerObserver_4E62F0(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updateHarpoon_54F380()):
-		nox_xxx_updateHarpoon_54F380(obj.SObj())
+		updateHarpoonBolt_54F380(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePixie_53CD20()):
 		updatePixie_53CD20(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updateLifetime_53B8F0()):

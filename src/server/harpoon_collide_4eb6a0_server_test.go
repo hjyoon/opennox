@@ -19,14 +19,16 @@ func TestHarpoonCollide4EB6A0NativeLayouts(t *testing.T) {
 	}
 	cases := []layoutCase{
 		{"collide size", unsafe.Sizeof(HarpoonCollideData{}), 8, 16},
-		{"collide field zero", unsafe.Offsetof(HarpoonCollideData{}.Field0), 0, 0},
+		{"collide reserved word", unsafe.Offsetof(HarpoonCollideData{}.Reserved00), 0, 0},
 		{"collide owner", unsafe.Offsetof(HarpoonCollideData{}.Owner), 4, 8},
-		{"player harpoon target", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarg), 132, 152},
+		{"bolt update size", unsafe.Sizeof(HarpoonBoltUpdateData{}), 4, 8},
+		{"bolt homing target", unsafe.Offsetof(HarpoonBoltUpdateData{}.HomingTarget), 0, 0},
+		{"player harpoon target", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarget), 132, 152},
 		{"player harpoon bolt", unsafe.Offsetof(PlayerUpdateData{}.HarpoonBolt), 136, 160},
-		{"player harpoon reserved word", unsafe.Offsetof(PlayerUpdateData{}.HarpoonReservedWord), 140, 168},
-		{"player harpoon target X", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTargX), 144, 172},
-		{"player harpoon target Y", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTargY), 148, 176},
-		{"player harpoon frame", unsafe.Offsetof(PlayerUpdateData{}.HarpoonFrame), 152, 180},
+		{"player harpoon first report frame", unsafe.Offsetof(PlayerUpdateData{}.HarpoonFirstReportFrame), 140, 168},
+		{"player harpoon sampled target X", unsafe.Offsetof(PlayerUpdateData{}.HarpoonSampledTargetX), 144, 172},
+		{"player harpoon sampled target Y", unsafe.Offsetof(PlayerUpdateData{}.HarpoonSampledTargetY), 148, 176},
+		{"player harpoon last motion check frame", unsafe.Offsetof(PlayerUpdateData{}.HarpoonLastMotionCheckFrame), 152, 180},
 	}
 	for _, tc := range cases {
 		want := tc.w64
@@ -92,10 +94,10 @@ func TestHarpoonCollideNative4EB6A0UsesCachedNativePlayerData(t *testing.T) {
 		},
 	})
 
-	if oldData.HarpoonTarg != target || oldData.HarpoonTargX != 19.5 || oldData.HarpoonTargY != -8.75 || oldData.HarpoonFrame != 9876 {
+	if oldData.HarpoonTarget != target || oldData.HarpoonSampledTargetX != 19.5 || oldData.HarpoonSampledTargetY != -8.75 || oldData.HarpoonLastMotionCheckFrame != 9876 {
 		t.Fatalf("cached player data = %+v", oldData)
 	}
-	if replacement.HarpoonTarg != nil {
+	if replacement.HarpoonTarget != nil {
 		t.Fatalf("replacement player data was modified: %+v", replacement)
 	}
 	if source.ObjFlags != object.Flags(uint32(object.FlagDead)|harpoonNoCollideFlag4EB6A0) {

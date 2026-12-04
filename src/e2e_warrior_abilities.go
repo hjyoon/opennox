@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image"
 	"math"
+	"strconv"
 	"time"
 
 	"github.com/opennox/libs/client/keybind"
@@ -377,14 +378,19 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 			return false
 		}
 		update := f.unit.UpdateDataPlayer()
-		if update.HarpoonTarg == f.targets[0] && update.HarpoonBolt != nil && f.targets[0].HealthData.Cur < f.health {
+		if update.HarpoonTarget == f.targets[0] && update.HarpoonBolt != nil && f.targets[0].HealthData.Cur < f.health {
 			if !f.harpoonSeen {
+				updateSize := update.HarpoonBolt.ObjectTypeC().UpdateDataSize
+				if want := uintptr(strconv.IntSize / 8); updateSize != want {
+					e2eError(fmt.Errorf("HarpoonBolt update record size = %d, want %d", updateSize, want))
+					return true
+				}
 				if f.npcHarpoon {
 					target, bolt := f.targets[0], update.HarpoonBolt
 					ud := target.UpdateDataMonster()
 					if target.HealthData.Cur != f.health-f.harpoonDamage || target.DamageSource != bolt ||
 						target.DamageType != uint32(object.DamageImpact) || target.DamageFrame < f.startFrame ||
-						update.HarpoonFrame != target.DamageFrame || ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) ||
+						update.HarpoonLastMotionCheckFrame != target.DamageFrame || ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) ||
 						math.Float32frombits(ud.DamageCarryBits) != f.harpoonCarry || !bolt.Class().Has(object.ClassMissile) ||
 						bolt.Class().HasAny(object.MaskUnits|object.ClassWand) ||
 						bolt.ObjOwner != f.unit || bolt.ObjectTypeC().ID() != "HarpoonBolt" || f.unit.HealthData.Cur != f.playerHealth {
@@ -396,7 +402,7 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 						f.health, target.HealthData.Cur, f.harpoonDamage, f.playerHealth, f.unit.HealthData.Cur, bolt, uint32(bolt.Class()), target.DamageType, target.DamageFrame)
 				}
 				f.harpoonSeen = true
-				e2eLog.Printf("WARRIOR HARPOON ATTACHED: owner=%p bolt=%p target=%p health=%d->%d frame=%d", f.unit, update.HarpoonBolt, update.HarpoonTarg, f.health, f.targets[0].HealthData.Cur, noxServer.Frame())
+				e2eLog.Printf("WARRIOR HARPOON ATTACHED: owner=%p bolt=%p target=%p health=%d->%d frame=%d", f.unit, update.HarpoonBolt, update.HarpoonTarget, f.health, f.targets[0].HealthData.Cur, noxServer.Frame())
 			}
 		}
 		return f.harpoonSeen && math.Hypot(float64(f.targets[0].PosVec.X-f.targetOrigin.X), float64(f.targets[0].PosVec.Y-f.targetOrigin.Y)) > 8
@@ -422,7 +428,7 @@ func (f *e2eWarriorAbilityFixture) ended() bool {
 	switch f.ability {
 	case server.AbilityHarpoon:
 		update := f.unit.UpdateDataPlayer()
-		return update.HarpoonTarg == nil && update.HarpoonBolt == nil
+		return update.HarpoonTarget == nil && update.HarpoonBolt == nil
 	case server.AbilityTreadLightly:
 		return !f.unit.HasEnchant(server.ENCHANT_SNEAK) && client != nil && !client.HasEnchant(server.ENCHANT_SNEAK) &&
 			len(f.targets) == 1 && noxServer.CanSee(f.targets[0], f.unit, 0)

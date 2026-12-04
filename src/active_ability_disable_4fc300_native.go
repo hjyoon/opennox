@@ -75,7 +75,7 @@ func activeAbilityDisableNative4FC300(
 //go:noinline
 func (a *serverAbilities) DisableAbility(unit *server.Object, ability server.Ability) {
 	activeAbilityDisableNative4FC300(unit, ability, activeAbilityDisableNativeDeps4FC300{
-		breakHarpoon: a.harpoon.netHarpoonBreak,
+		breakHarpoon: a.s.NetHarpoonBreak,
 		disableEnchant: func(unit *server.Object, enchant server.EnchantID) {
 			asObjectS(unit).DisableEnchant(enchant)
 		},

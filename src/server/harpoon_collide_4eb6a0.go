@@ -12,36 +12,36 @@ const (
 )
 
 type harpoonCollideHooks4EB6A0[O, D any] struct {
-	loadDamage         func() int32
-	loadOwner          func(O) O
-	loadPlayerData     func(O) D
-	loadBalanceDamage  func() float32
-	floatToInt         func(float32) int32
-	storeDamage        func(int32)
-	loadTargetFlags    func(O) uint32
-	findParentPlayer   func(O) O
-	targetDamage       func(O, O, O, int32, uint32) int32
-	isEnemy            func(O, O) bool
-	gameplayFlag       func(uint32) bool
-	loadClassLo        func(O) uint8
-	loadNewPosY        func(O) float32
-	loadNewPosX        func(O) float32
-	damageMap          func(int32, int32, int32, uint32, O)
-	defaultDamageSound func(O, O)
-	storeTarget        func(D, O)
-	disableAbility     func(O, int32)
-	delayedDelete      func(O)
-	storeBolt          func(D, O)
-	loadPosX           func(O) float32
-	loadPosY           func(O) float32
-	loadFrame          func() uint32
-	storeTargetX       func(D, float32)
-	storeTargetY       func(D, float32)
-	storeFrame         func(D, uint32)
-	loadSourceFlags    func(O) uint32
-	storeSourceFlags   func(O, uint32)
-	markRelation       func(O, O)
-	audio              func(uint32, O)
+	loadDamage            func() int32
+	loadOwner             func(O) O
+	loadPlayerData        func(O) D
+	loadBalanceDamage     func() float32
+	floatToInt            func(float32) int32
+	storeDamage           func(int32)
+	loadTargetFlags       func(O) uint32
+	findParentPlayer      func(O) O
+	targetDamage          func(O, O, O, int32, uint32) int32
+	isEnemy               func(O, O) bool
+	gameplayFlag          func(uint32) bool
+	loadClassLo           func(O) uint8
+	loadNewPosY           func(O) float32
+	loadNewPosX           func(O) float32
+	damageMap             func(int32, int32, int32, uint32, O)
+	defaultDamageSound    func(O, O)
+	storeTarget           func(D, O)
+	disableAbility        func(O, int32)
+	delayedDelete         func(O)
+	storeBolt             func(D, O)
+	loadPosX              func(O) float32
+	loadPosY              func(O) float32
+	loadFrame             func() uint32
+	storeSampledTargetX   func(D, float32)
+	storeSampledTargetY   func(D, float32)
+	storeMotionCheckFrame func(D, uint32)
+	loadSourceFlags       func(O) uint32
+	storeSourceFlags      func(O, uint32)
+	markRelation          func(O, O)
+	audio                 func(uint32, O)
 }
 
 // harpoonCollide4EB6A0 preserves GAME.EXE 004EB6A0. The damage cache,
@@ -96,9 +96,9 @@ func harpoonCollide4EB6A0[O, D comparable](
 	}
 
 	hooks.storeTarget(data, target)
-	hooks.storeTargetX(data, hooks.loadPosX(target))
-	hooks.storeTargetY(data, hooks.loadPosY(target))
-	hooks.storeFrame(data, hooks.loadFrame())
+	hooks.storeSampledTargetX(data, hooks.loadPosX(target))
+	hooks.storeSampledTargetY(data, hooks.loadPosY(target))
+	hooks.storeMotionCheckFrame(data, hooks.loadFrame())
 	flags := hooks.loadSourceFlags(source)
 	liveOwner := hooks.loadOwner(source)
 	hooks.storeSourceFlags(source, flags|harpoonNoCollideFlag4EB6A0)

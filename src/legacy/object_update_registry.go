@@ -257,7 +257,7 @@ func init() {
 	}, 0)
 	server.RegisterObjectUpdateGo("HarpoonUpdate", objectUpdateIDs.Harpoon, func(obj *server.Object) {
 		Nox_xxx_updateHarpoon_54F380(obj)
-	}, 4)
+	}, unsafe.Sizeof(server.HarpoonBoltUpdateData{}))
 	server.RegisterObjectUpdateGo(
 		"MonsterGeneratorUpdate",
 		objectUpdateIDs.MonsterGenerator,

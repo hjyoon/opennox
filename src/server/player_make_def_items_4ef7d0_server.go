@@ -139,7 +139,7 @@ func playerMakeDefItemsNative4EF7D0(
 			update.HarpoonBolt = value
 		},
 		storeHarpoonTarget: func(update *PlayerUpdateData, value *Object) {
-			update.HarpoonTarg = value
+			update.HarpoonTarget = value
 		},
 		storeTrackedRefreshFrame: func(update *PlayerUpdateData, value uint32) {
 			update.LastTrackedObjectRefreshFrame = value

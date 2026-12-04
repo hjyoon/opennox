@@ -423,26 +423,28 @@ func (s *Server) NetMusicEvent() {
 	s.NetSendPacketXxx1(255, buf[:3], nil, 1)
 }
 
-func (s *Server) NetHarpoonAttach(u1, u2 *Object) {
-	if u1 != nil && u2 != nil {
+// NetHarpoonAttach sends the rope event at GAME.EXE 004D9840.
+func (s *Server) NetHarpoonAttach(owner, bolt *Object) {
+	if owner != nil && bolt != nil {
 		var buf [7]byte
 		buf[0] = byte(netmsg.MSG_FX_DURATION_SPELL)
 		buf[1] = 7
 		buf[2] = 0
-		binary.LittleEndian.PutUint16(buf[3:], uint16(s.GetUnitNetCode(u1)))
-		binary.LittleEndian.PutUint16(buf[5:], uint16(s.GetUnitNetCode(u2)))
+		binary.LittleEndian.PutUint16(buf[3:], uint16(s.GetUnitNetCode(owner)))
+		binary.LittleEndian.PutUint16(buf[5:], uint16(s.GetUnitNetCode(bolt)))
 		s.NetSendPacketXxx1(255, buf[:7], nil, 1)
 	}
 }
 
-func (s *Server) NetHarpoonBreak(u1 *Object, u2 *Object) {
-	if u1 != nil && u2 != nil {
+// NetHarpoonBreak sends the rope removal event at GAME.EXE 004D98A0.
+func (s *Server) NetHarpoonBreak(owner, bolt *Object) {
+	if owner != nil && bolt != nil {
 		var buf [7]byte
 		buf[0] = byte(netmsg.MSG_FX_DURATION_SPELL)
 		buf[1] = 14
 		buf[2] = 0
-		binary.LittleEndian.PutUint16(buf[3:], uint16(s.GetUnitNetCode(u1)))
-		binary.LittleEndian.PutUint16(buf[5:], uint16(s.GetUnitNetCode(u2)))
+		binary.LittleEndian.PutUint16(buf[3:], uint16(s.GetUnitNetCode(owner)))
+		binary.LittleEndian.PutUint16(buf[5:], uint16(s.GetUnitNetCode(bolt)))
 		s.NetSendPacketXxx1(255, buf[:7], nil, 1)
 	}
 }

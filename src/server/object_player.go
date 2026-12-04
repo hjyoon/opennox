@@ -75,12 +75,12 @@ type PlayerUpdateData struct {
 	SecondaryWeaponPE32         uint32       // PE32 +0x6C. Secondary weapon pointer word stored at 0053ABEE.
 	Field28                     uint32       // 28, 112
 	TeleportMarkers             [4]*Object   // PE32 offset 116. Four marker objects populated by 0052CA80.
-	HarpoonTarg                 *Object      // 33, 132
-	HarpoonBolt                 *Object      // 34, 136
-	HarpoonReservedWord         uint32       // PE32 +0x8C. Cleared during harpoon creation at 0053893E and activation at 00540098.
-	HarpoonTargX                float32      // 36, 144
-	HarpoonTargY                float32      // 37, 148
-	HarpoonFrame                uint32       // 38, 152
+	HarpoonTarget               *Object      // PE32 +0x84. The tethered target stored by 004EB742.
+	HarpoonBolt                 *Object      // PE32 +0x88. The fired bolt stored by 00538938.
+	HarpoonFirstReportFrame     uint32       // PE32 +0x8C. 0054F707 records the first rope report. 0054F570 checks the lifetime from it.
+	HarpoonSampledTargetX       float32      // PE32 +0x90. 0054F5FC stores the target X for the next motion check.
+	HarpoonSampledTargetY       float32      // PE32 +0x94. 0054F605 stores the target Y for the next motion check.
+	HarpoonLastMotionCheckFrame uint32       // PE32 +0x98. Initialized at 004EB760 and renewed at 0054F5B5.
 	TeleportMarkerCharges       uint32       // PE32 offset 156. One byte per marker, set at 0052CB83.
 	ElectricZapFrames           uint16       // PE32 offset 0xA0. Set by electric damage at 004E0E6D and decremented at 004F8263.
 	ElectricZapPadding          uint16       // PE32 +0xA2. Alignment before RecoilStartFrame.

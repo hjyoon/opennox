@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
@@ -11,40 +9,25 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_harpoonBreakForPlr_537520(u *server.Object) {
-	noxServer.abilities.harpoon.breakForOwner(u, true)
+func breakPlayerHarpoon_537520(player *server.Object) {
+	noxServer.abilities.harpoon.breakForOwner(player, true)
 }
 
-func nox_xxx_collideHarpoon_4EB6A0(a1c *server.Object, a2c *server.Object, collision *types.Pointf) {
-	noxServer.abilities.harpoon.Collide(a1c, a2c, collision)
+func collideHarpoonBolt_4EB6A0(bolt, target *server.Object, collision *types.Pointf) {
+	noxServer.abilities.harpoon.Collide(bolt, target, collision)
 }
 
-func nox_xxx_updateHarpoon_54F380(a1c *server.Object) {
-	noxServer.abilities.harpoon.Update(a1c)
-}
-
-type harpoonData struct {
-	*harpoonPtr
-	getAim func() types.Pointf
-}
-
-var _ = [1]struct{}{}[16+2*unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(harpoonPtr{})]
-
-type harpoonPtr struct {
-	target  *server.Object // 33, 132
-	bolt    *server.Object // 34, 136
-	frame35 uint32         // 35, 140
-	targPos types.Pointf   // 36, 144
-	frame38 uint32         // 38, 152
+func updateHarpoonBolt_54F380(bolt *server.Object) {
+	noxServer.abilities.harpoon.Update(bolt)
 }
 
 type abilityHarpoon struct {
-	s         *Server
-	damage    int32
-	maxDist   float32
-	minDist   float32
-	maxFlight float32
-	lifetime  float32
+	s                  *Server
+	damage             int32
+	maxTetherDistance  float32
+	minTetherDistance  float32
+	maxFlightDistance  float32
+	maxExistenceFrames float32
 }
 
 func (a *abilityHarpoon) Init(s *Server) {
@@ -54,73 +37,38 @@ func (a *abilityHarpoon) Init(s *Server) {
 func (a *abilityHarpoon) Free() {
 }
 
-func (a *abilityHarpoon) getHarpoonData(u *server.Object) *harpoonData {
-	if u == nil {
-		return nil
+func (a *abilityHarpoon) activate_540070(owner *server.Object) {
+	nox_xxx_playerSetState_4FA020(owner, server.PlayerState32)
+	if owner == nil {
+		return
 	}
-	switch {
-	case u.Class().Has(object.ClassPlayer):
-		ud := u.UpdateDataPlayer()
-		pl := ud.Player
-		p := (*harpoonPtr)(unsafe.Pointer(&ud.HarpoonTarg))
-		return &harpoonData{harpoonPtr: p, getAim: func() types.Pointf {
-			return pl.CursorPos()
-		}}
-	default:
-		panic(u.Class().String())
-	}
+	update := owner.UpdateDataPlayer()
+	a.createBolt_538890(owner, update)
+	update.HarpoonFirstReportFrame = 0
 }
 
-func (a *abilityHarpoon) Do(u *server.Object) {
-	nox_xxx_playerSetState_4FA020(u, server.PlayerState32)
-	if u == nil {
-		return
-	}
-	d := a.getHarpoonData(u)
-	if d == nil {
-		return
-	}
-	a.createBolt(u)
-	d.frame35 = 0
-}
-
-func (a *abilityHarpoon) createBolt(u *server.Object) {
-	if u == nil {
-		return
-	}
-	d := a.getHarpoonData(u)
-	if d == nil {
-		return
-	}
+func (a *abilityHarpoon) createBolt_538890(owner *server.Object, update *server.PlayerUpdateData) {
 	bolt := a.s.NewObjectByTypeID("HarpoonBolt")
 	if bolt == nil {
 		return
 	}
-	r := u.Shape.Circle.R + 1.0
-	(*server.HarpoonCollideData)(bolt.CollideData).Owner = u
-	dv := u.Direction1.Vec()
-	hpos := u.Pos().Add(dv.Mul(r))
-	a.s.CreateObjectAt(bolt, u, hpos)
-	bolt.VelVec = dv.Mul(bolt.SpeedCur)
-	dir := u.Direction1
-	bolt.Direction1 = dir
-	bolt.Direction2 = dir
-	d.bolt = bolt
-	d.frame35 = 0
+	spawnDistance := owner.Shape.Circle.R + 1.0
+	(*server.HarpoonCollideData)(bolt.CollideData).Owner = owner
+	directionVector := owner.Direction1.Vec()
+	spawnPosition := owner.Pos().Add(directionVector.Mul(spawnDistance))
+	a.s.CreateObjectAt(bolt, owner, spawnPosition)
+	bolt.VelVec = directionVector.Mul(bolt.SpeedCur)
+	direction := owner.Direction1
+	bolt.Direction1 = direction
+	bolt.Direction2 = direction
+	update.HarpoonBolt = bolt
+	update.HarpoonFirstReportFrame = 0
 }
 
-func (a *abilityHarpoon) netHarpoonAttach(u1, u2 *server.Object) {
-	a.s.NetHarpoonAttach(u1, u2)
-}
-
-func (a *abilityHarpoon) netHarpoonBreak(u1 *server.Object, u2 *server.Object) {
-	a.s.NetHarpoonBreak(u1, u2)
-}
-
-func (a *abilityHarpoon) updatePlayer4F8100(u *server.Object, ud *server.PlayerUpdateData) {
+func (a *abilityHarpoon) updatePlayer4F8100(owner *server.Object, update *server.PlayerUpdateData) {
 	playerUpdateHarpoon4F8100(playerUpdateHarpoonHooks4F8100[*server.Object]{
 		loadTarget: func() *server.Object {
-			return ud.HarpoonTarg
+			return update.HarpoonTarget
 		},
 		loadForce: func() float64 {
 			return a.s.Balance.Float("HarpoonForce")
@@ -131,38 +79,35 @@ func (a *abilityHarpoon) updatePlayer4F8100(u *server.Object, ud *server.PlayerU
 			return uint8(target.ObjFlags)&uint8(object.FlagDestroyed) != 0
 		},
 		breakOwner: func() {
-			a.breakForOwner(u, true)
+			a.breakForOwner(owner, true)
 		},
 		attribution: func(target *server.Object) {
-			recordPlayerAttribution_4E7540(u, target)
+			recordPlayerAttribution_4E7540(owner, target)
 		},
 		applyForce: func(target *server.Object, force float64) {
-			asObjectS(target).applyForce(u.PosVec, force)
+			asObjectS(target).applyForce(owner.PosVec, force)
 		},
 	})
 }
 
-func (a *abilityHarpoon) breakForOwner(u *server.Object, emitSound bool) {
-	if u == nil {
+func (a *abilityHarpoon) breakForOwner(owner *server.Object, emitSound bool) {
+	if owner == nil {
 		return
 	}
-	d := a.getHarpoonData(u)
-	if d == nil {
-		return
-	}
-	if d.bolt != nil {
-		d.target = nil
-		a.s.abilities.DisableAbility(u, server.AbilityHarpoon)
-		asObjectS(d.bolt).Delete()
-		d.bolt = nil
+	update := owner.UpdateDataPlayer()
+	if update.HarpoonBolt != nil {
+		update.HarpoonTarget = nil
+		a.s.abilities.DisableAbility(owner, server.AbilityHarpoon)
+		asObjectS(update.HarpoonBolt).Delete()
+		update.HarpoonBolt = nil
 	}
 	if emitSound {
-		a.s.Audio.EventObj(sound.SoundHarpoonBroken, u, 0, 0)
+		a.s.Audio.EventObj(sound.SoundHarpoonBroken, owner, 0, 0)
 	}
 }
 
-func (a *abilityHarpoon) Collide(bolt *server.Object, targ *server.Object, collision *types.Pointf) {
-	a.s.HarpoonCollide4EB6A0(bolt, targ, collision, server.HarpoonCollideRuntime4EB6A0{
+func (a *abilityHarpoon) Collide(bolt, target *server.Object, collision *types.Pointf) {
+	a.s.HarpoonCollide4EB6A0(bolt, target, collision, server.HarpoonCollideRuntime4EB6A0{
 		LoadDamage:  func() int32 { return a.damage },
 		StoreDamage: func(value int32) { a.damage = value },
 		DamageMap: func(x, y, damage int32, typ object.DamageType, source *server.Object) {
@@ -181,89 +126,85 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 		return
 	}
 
-	if a.maxDist == 0 {
-		a.maxDist = float32(a.s.Balance.Float("MaxHarpoonDistance"))
-		a.minDist = float32(a.s.Balance.Float("MinHarpoonDistance"))
-		a.maxFlight = float32(a.s.Balance.Float("MaxHarpoonFlightDistance"))
-		a.lifetime = float32(a.s.Balance.Float("MaxHarpoonExistence"))
+	if a.maxTetherDistance == 0 {
+		a.maxTetherDistance = float32(a.s.Balance.Float("MaxHarpoonDistance"))
+		a.minTetherDistance = float32(a.s.Balance.Float("MinHarpoonDistance"))
+		a.maxFlightDistance = float32(a.s.Balance.Float("MaxHarpoonFlightDistance"))
+		a.maxExistenceFrames = float32(a.s.Balance.Float("MaxHarpoonExistence"))
 	}
 	owner := bolt.Owner()
 	if owner.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {
 		a.breakForOwner(owner, true)
 		return
 	}
-	bud := bolt.UpdateData
-	obj4 := asObjectS(*(**server.Object)(bud))
-	if obj4 != nil && obj4.Flags().HasAny(object.FlagDestroyed|object.FlagDead) {
+	flight := (*server.HarpoonBoltUpdateData)(bolt.UpdateData)
+	homingTarget := flight.HomingTarget
+	if homingTarget != nil && homingTarget.Flags().HasAny(object.FlagDestroyed|object.FlagDead) {
 		a.breakForOwner(owner, true)
 		return
 	}
-	d := a.getHarpoonData(owner)
-	if d == nil {
-		return
-	}
-	if d.target == nil {
-		if obj4 == nil {
-			aim := d.getAim()
-			obj6 := a.s.FindSpellProjectileTarget_540610(&aim, bolt, 32, a.maxDist, 0, owner)
-			*(**server.Object)(bud) = obj6
-			if obj6 != nil {
-				if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(bolt.Pos(), int16(bolt.Direction1), obj6.Pos())&0x1 == 0 {
-					*(**server.Object)(bud) = nil
-				}
+	update := owner.UpdateDataPlayer()
+	if update.HarpoonTarget == nil {
+		if homingTarget == nil {
+			aim := update.Player.CursorPos()
+			acquiredTarget := a.s.FindSpellProjectileTarget_540610(&aim, bolt, 32, a.maxTetherDistance, 0, owner)
+			flight.HomingTarget = acquiredTarget
+			if acquiredTarget != nil && legacy.Nox_server_testTwoPointsAndDirection_4E6E50(bolt.Pos(), int16(bolt.Direction1), acquiredTarget.Pos())&0x1 == 0 {
+				flight.HomingTarget = nil
 			}
 		} else {
-			vel := obj4.Pos().Sub(bolt.Pos())
-			bolt.VelVec = vel.Normalize().Mul(bolt.SpeedCur)
+			towardTarget := homingTarget.Pos().Sub(bolt.Pos())
+			bolt.VelVec = towardTarget.Normalize().Mul(bolt.SpeedCur)
 		}
 	}
-	dist := nox_xxx_calcDistance_4E6C00(bolt, owner)
-	if targ := asObjectS(d.target); targ != nil {
-		if dist > a.maxDist {
+	distance := nox_xxx_calcDistance_4E6C00(bolt, owner)
+	if target := update.HarpoonTarget; target != nil {
+		if distance > a.maxTetherDistance {
 			a.breakForOwner(owner, true)
 			return
 		}
-		if dist < a.minDist {
+		if distance < a.minTetherDistance {
 			a.breakForOwner(owner, false)
 			return
 		}
 
-		if df := a.s.Frame() - d.frame35; float32(df) > a.lifetime {
+		if elapsedFrames := a.s.Frame() - update.HarpoonFirstReportFrame; float32(elapsedFrames) > a.maxExistenceFrames {
 			a.breakForOwner(owner, true)
 			return
 		}
-		tpos := targ.Pos()
-		if a.s.Frame()-d.frame38 > 30 {
-			d.frame38 = a.s.Frame()
-			dx := d.targPos.X - tpos.X
-			dy := d.targPos.Y - tpos.Y
+		targetPosition := target.Pos()
+		if a.s.Frame()-update.HarpoonLastMotionCheckFrame > 30 {
+			update.HarpoonLastMotionCheckFrame = a.s.Frame()
+			dx := update.HarpoonSampledTargetX - targetPosition.X
+			dy := update.HarpoonSampledTargetY - targetPosition.Y
 			if dx*dx+dy*dy < 1.0 {
 				a.breakForOwner(owner, true)
 				return
 			}
-			d.targPos = tpos
+			update.HarpoonSampledTargetX = targetPosition.X
+			update.HarpoonSampledTargetY = targetPosition.Y
 		}
-		if !a.s.MapTraceRayAt(owner.Pos(), tpos, nil, nil, 9) {
+		if !a.s.MapTraceRayAt(owner.Pos(), targetPosition, nil, nil, 9) {
 			a.breakForOwner(owner, true)
 			return
 		}
-		if targ.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {
+		if target.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {
 			a.breakForOwner(owner, true)
 			return
 		}
-		bolt.NewPos = tpos
-		bolt.PosVec = tpos
-		bolt.PrevPos = tpos
+		bolt.NewPos = targetPosition
+		bolt.PosVec = targetPosition
+		bolt.PrevPos = targetPosition
 		bolt.VelVec = types.Pointf{}
 		bolt.ForceVec = types.Pointf{}
-		bolt.Direction1 = targ.Direction1
+		bolt.Direction1 = target.Direction1
 		a.s.nox_xxx_moveUpdateSpecial_517970(bolt)
-	} else if dist > a.maxFlight {
+	} else if distance > a.maxFlightDistance {
 		a.breakForOwner(owner, true)
 		return
 	}
-	if d.frame35 == 0 {
-		a.netHarpoonAttach(owner, bolt)
-		d.frame35 = a.s.Frame()
+	if update.HarpoonFirstReportFrame == 0 {
+		a.s.NetHarpoonAttach(owner, bolt)
+		update.HarpoonFirstReportFrame = a.s.Frame()
 	}
 }

@@ -294,7 +294,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		harpooned := false
 		for _, candidateUnit := range s.Players.ListUnits() {
 			candidateUpdate := candidateUnit.UpdateDataPlayer()
-			if candidateUpdate.HarpoonTarg == unit {
+			if candidateUpdate.HarpoonTarget == unit {
 				harpooned = true
 				break
 			}

@@ -11,12 +11,16 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-// HarpoonCollideData is the native-pointer form of HarpoonCollide's
-// registered eight-byte ABI32 record. The callback itself does not read the
-// record, but the HarpoonBolt producer stores its owner in the second field.
+// HarpoonCollideData is the native-pointer form of the eight-byte PE32 collision record.
 type HarpoonCollideData struct {
-	Field0 uint32
-	Owner  *Object
+	Reserved00 uint32  // PE32 +0x00.
+	Owner      *Object // PE32 +0x04. GAME.EXE 005388CF stores the firing player.
+}
+
+// HarpoonBoltUpdateData holds the target selected during flight. GAME.EXE
+// 0054F42A reads the pointer at PE32 +0x00 and 0054F488 stores it after aiming.
+type HarpoonBoltUpdateData struct {
+	HomingTarget *Object
 }
 
 // HarpoonCollideRuntime4EB6A0 supplies state and effects that intentionally
@@ -91,7 +95,7 @@ func harpoonCollideNative4EB6A0(
 		},
 		defaultDamageSound: deps.defaultSound,
 		storeTarget: func(data *PlayerUpdateData, target *Object) {
-			data.HarpoonTarg = target
+			data.HarpoonTarget = target
 		},
 		disableAbility: func(owner *Object, ability int32) {
 			deps.disableAbility(owner, Ability(ability))
@@ -107,14 +111,14 @@ func harpoonCollideNative4EB6A0(
 			return obj.PosVec.Y
 		},
 		loadFrame: deps.frame,
-		storeTargetX: func(data *PlayerUpdateData, value float32) {
-			data.HarpoonTargX = value
+		storeSampledTargetX: func(data *PlayerUpdateData, value float32) {
+			data.HarpoonSampledTargetX = value
 		},
-		storeTargetY: func(data *PlayerUpdateData, value float32) {
-			data.HarpoonTargY = value
+		storeSampledTargetY: func(data *PlayerUpdateData, value float32) {
+			data.HarpoonSampledTargetY = value
 		},
-		storeFrame: func(data *PlayerUpdateData, value uint32) {
-			data.HarpoonFrame = value
+		storeMotionCheckFrame: func(data *PlayerUpdateData, value uint32) {
+			data.HarpoonLastMotionCheckFrame = value
 		},
 		loadSourceFlags: func(obj *Object) uint32 {
 			return uint32(obj.ObjFlags)
@@ -181,4 +185,5 @@ func (s *Server) HarpoonCollide4EB6A0(
 var (
 	_ = [1]struct{}{}[2*unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(HarpoonCollideData{})]
 	_ = [1]struct{}{}[unsafe.Sizeof(uintptr(0))-unsafe.Offsetof(HarpoonCollideData{}.Owner)]
+	_ = [1]struct{}{}[unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(HarpoonBoltUpdateData{})]
 )

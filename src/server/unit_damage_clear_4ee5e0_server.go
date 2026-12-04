@@ -72,7 +72,7 @@ func unitDamageClearNative4EE5E0(
 			return uint8(player.Info().PlayerClass())
 		},
 		loadHarpoonTarget: func(update *PlayerUpdateData) *Object {
-			return update.HarpoonTarg
+			return update.HarpoonTarget
 		},
 		breakHarpoon: deps.breakHarpoon,
 		loadDamageArg: func() int32 {

@@ -67,7 +67,7 @@ func TestUnitDamageClear4EE5E0NativeLayouts(t *testing.T) {
 		{"HealthData.Cur", unsafe.Offsetof(HealthData{}.Cur), 0},
 		{"HealthData.Max", unsafe.Offsetof(HealthData{}.Max), 4},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
-		{"PlayerUpdateData.HarpoonTarg", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarg), wantHarpoon},
+		{"PlayerUpdateData.HarpoonTarget", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarget), wantHarpoon},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{
@@ -91,7 +91,7 @@ func TestUnitDamageClearNative4EE5E0BindsHarpoonAndLiveHealth(t *testing.T) {
 	harpoon := &Object{}
 	pl := &Player{}
 	pl.Info().SetPlayerClass(player.Warrior)
-	update := &PlayerUpdateData{Player: pl, HarpoonTarg: harpoon}
+	update := &PlayerUpdateData{Player: pl, HarpoonTarget: harpoon}
 	unit := &Object{
 		ObjClass:   object.ClassPlayer,
 		HealthData: entryHealth,
@@ -108,7 +108,7 @@ func TestUnitDamageClearNative4EE5E0BindsHarpoonAndLiveHealth(t *testing.T) {
 	}
 	deps.breakHarpoon = func(got *Object) {
 		events = append(events, "break")
-		if got != unit || update.Player != pl || update.HarpoonTarg != harpoon {
+		if got != unit || update.Player != pl || update.HarpoonTarget != harpoon {
 			t.Fatalf("harpoon binding lost native identity")
 		}
 		unit.HealthData = liveHealth

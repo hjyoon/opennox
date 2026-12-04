@@ -163,16 +163,16 @@ func (f *harpoonCollideTestFixture4EB6A0) hooks() harpoonCollideHooks4EB6A0[
 			f.event("frame=%d", f.frame)
 			return f.frame
 		},
-		storeTargetX: func(data *harpoonCollideTestData4EB6A0, value float32) {
+		storeSampledTargetX: func(data *harpoonCollideTestData4EB6A0, value float32) {
 			f.event("storeX:%s=%g", harpoonDataName4EB6A0(data), value)
 			data.x = value
 		},
-		storeTargetY: func(data *harpoonCollideTestData4EB6A0, value float32) {
+		storeSampledTargetY: func(data *harpoonCollideTestData4EB6A0, value float32) {
 			f.event("storeY:%s=%g", harpoonDataName4EB6A0(data), value)
 			data.y = value
 		},
-		storeFrame: func(data *harpoonCollideTestData4EB6A0, value uint32) {
-			f.event("storeFrame:%s=%d", harpoonDataName4EB6A0(data), value)
+		storeMotionCheckFrame: func(data *harpoonCollideTestData4EB6A0, value uint32) {
+			f.event("storeMotionCheckFrame:%s=%d", harpoonDataName4EB6A0(data), value)
 			data.frame = value
 		},
 		loadSourceFlags: func(obj *harpoonCollideTestObject4EB6A0) uint32 {
@@ -346,7 +346,7 @@ func TestHarpoonCollide4EB6A0SuccessUsesCachedAndLiveOwners(t *testing.T) {
 		"damage:load=22", "owner:source=owner", "data:owner=old-data", "targetFlags:target=0x0",
 		"parent:source", "hit:target:owner:source:22:11", "enemy:owner:target=true",
 		"target:old-data=target", "posX:target=19.5", "storeX:old-data=19.5",
-		"posY:target=-8.75", "storeY:old-data=-8.75", "frame=9876", "storeFrame:old-data=9876",
+		"posY:target=-8.75", "storeY:old-data=-8.75", "frame=9876", "storeMotionCheckFrame:old-data=9876",
 		"sourceFlags:source=0x21", "owner:source=live-owner", "sourceFlags:store:source=0x61",
 		"relation:live-owner:target", "audio:999:owner",
 	})

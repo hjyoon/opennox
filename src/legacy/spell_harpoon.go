@@ -12,18 +12,18 @@ import (
 )
 
 //export nox_xxx_harpoonBreakForPlr_537520
-func nox_xxx_harpoonBreakForPlr_537520(u *nox_object_t) {
-	Nox_xxx_harpoonBreakForPlr_537520(asObjectS(u))
+func nox_xxx_harpoonBreakForPlr_537520(player *nox_object_t) {
+	Nox_xxx_harpoonBreakForPlr_537520(asObjectS(player))
 }
 
 //export nox_xxx_collideHarpoon_4EB6A0
-func nox_xxx_collideHarpoon_4EB6A0(a1c *nox_object_t, a2c *nox_object_t, collision *C.float) {
+func nox_xxx_collideHarpoon_4EB6A0(bolt, target *nox_object_t, collision *C.float) {
 	harpoonCollideCall4EB6A0(
-		asObjectS(a1c),
-		asObjectS(a2c),
+		asObjectS(bolt),
+		asObjectS(target),
 		unsafe.Pointer(collision),
 	)
 }
 
 //export nox_xxx_updateHarpoon_54F380
-func nox_xxx_updateHarpoon_54F380(a1c *nox_object_t) { Nox_xxx_updateHarpoon_54F380(asObjectS(a1c)) }
+func nox_xxx_updateHarpoon_54F380(bolt *nox_object_t) { Nox_xxx_updateHarpoon_54F380(asObjectS(bolt)) }

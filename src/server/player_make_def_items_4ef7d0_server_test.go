@@ -82,7 +82,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.HealthSampleCur", unsafe.Offsetof(PlayerUpdateData{}.HealthSampleCur), 76},
 		{"PlayerUpdateData.Field19_1", unsafe.Offsetof(PlayerUpdateData{}.HealthSampleCooldown), 78},
 		{"PlayerUpdateData.DamageCarryBits", unsafe.Offsetof(PlayerUpdateData{}.DamageCarryBits), 84},
-		{"PlayerUpdateData.HarpoonTarg", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarg), wantHarpoonTarget},
+		{"PlayerUpdateData.HarpoonTarget", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarget), wantHarpoonTarget},
 		{"PlayerUpdateData.HarpoonBolt", unsafe.Offsetof(PlayerUpdateData{}.HarpoonBolt), wantHarpoonBolt},
 		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(PlayerUpdateData{}.BookCastInProgress), wantUpdateField47},
 		{"PlayerUpdateData.PreparedSpellIDs", unsafe.Offsetof(PlayerUpdateData{}.PreparedSpellIDs), wantTrapSpells},
@@ -229,7 +229,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 		PreparedSpellIDs:              [5]uint32{6, 7, 8, 9, 10},
 		PreparedSpellCount:            0xaabbccdd,
 		HarpoonBolt:                   &Object{},
-		HarpoonTarg:                   &Object{},
+		HarpoonTarget:                 &Object{},
 		LastTrackedObjectRefreshFrame: 11,
 	}
 	otherUpdate := &PlayerUpdateData{DamageCarryBits: 0xfeedbeef}
@@ -261,7 +261,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	}
 	if update.QuestExit != nil || update.QuestWarpGate != nil || update.DamageCarryBits != 0 || update.HealthSampleCooldown != 0 ||
 		update.HealthSampleCur != 0 || update.BookCastInProgress != 0 || update.SpellCastStartFrame != 0 || update.PreparedSpellIDs != [5]uint32{} ||
-		update.PreparedSpellCount != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarg != nil || update.LastTrackedObjectRefreshFrame != 0 {
+		update.PreparedSpellCount != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarget != nil || update.LastTrackedObjectRefreshFrame != 0 {
 		t.Fatalf("cached update was not reset exactly: %#v", update)
 	}
 	for i, sample := range update.HealthSamples {

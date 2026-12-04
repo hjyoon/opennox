@@ -55,15 +55,15 @@ func TestMoverXferNativeLayout4F5730(t *testing.T) {
 		want uintptr
 	}{
 		{name: "size", got: unsafe.Sizeof(server.MoverUpdateData{}), want: 36},
-		{name: "Field_0", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_0), want: 0},
-		{name: "Field_1", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_1), want: 4},
-		{name: "Field_2", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_2), want: 8},
-		{name: "Field_3", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_3), want: 12},
-		{name: "Field_4", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_4), want: 16},
-		{name: "Field_5", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_5), want: 20},
-		{name: "Field_6", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_6), want: 24},
-		{name: "Field_7", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_7), want: 28},
-		{name: "Field_8", got: unsafe.Offsetof(server.MoverUpdateData{}.Field_8), want: 32},
+		{name: "MovementState", got: unsafe.Offsetof(server.MoverUpdateData{}.MovementState), want: 0},
+		{name: "SpeedUnitsBits", got: unsafe.Offsetof(server.MoverUpdateData{}.SpeedUnitsBits), want: 4},
+		{name: "StartWaypointIndex", got: unsafe.Offsetof(server.MoverUpdateData{}.StartWaypointIndex), want: 8},
+		{name: "DestinationWaypointPointerPE32", got: unsafe.Offsetof(server.MoverUpdateData{}.DestinationWaypointPointerPE32), want: 12},
+		{name: "DestinationWaypointIndex", got: unsafe.Offsetof(server.MoverUpdateData{}.DestinationWaypointIndex), want: 16},
+		{name: "PreviousWaypointPointerPE32", got: unsafe.Offsetof(server.MoverUpdateData{}.PreviousWaypointPointerPE32), want: 20},
+		{name: "PreviousWaypointIndex", got: unsafe.Offsetof(server.MoverUpdateData{}.PreviousWaypointIndex), want: 24},
+		{name: "TargetObjectPointerPE32", got: unsafe.Offsetof(server.MoverUpdateData{}.TargetObjectPointerPE32), want: 28},
+		{name: "TargetExtent", got: unsafe.Offsetof(server.MoverUpdateData{}.TargetExtent), want: 32},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -116,12 +116,12 @@ func TestMoverXferNativeWrite4F5730UsesCachedRecordAndNativeWaypointIndexes(t *t
 		speedCur     = float32(6.5)
 	)
 	*data = server.MoverUpdateData{
-		Field_0: field0, Field_1: field1, Field_2: field2,
-		Field_3: field3PE32, Field_4: field4,
-		Field_5: field5PE32, Field_6: field6,
-		Field_7: field7PE32, Field_8: field8,
+		MovementState: field0, SpeedUnitsBits: field1, StartWaypointIndex: field2,
+		DestinationWaypointPointerPE32: field3PE32, DestinationWaypointIndex: field4,
+		PreviousWaypointPointerPE32: field5PE32, PreviousWaypointIndex: field6,
+		TargetObjectPointerPE32: field7PE32, TargetExtent: field8,
 	}
-	liveData.Field_8 = 0x44556677
+	liveData.TargetExtent = 0x44556677
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
@@ -219,12 +219,12 @@ func TestMoverXferNativeWrite4F5730UsesCachedRecordAndNativeWaypointIndexes(t *t
 			object.UpdateData, object.StateFrame, liveData, objectFrame)
 	}
 	wantData := server.MoverUpdateData{
-		Field_0: field0, Field_1: field1, Field_2: field2,
-		Field_3: field3PE32, Field_4: field4,
-		Field_5: field5PE32, Field_6: field6,
-		Field_7: field7PE32, Field_8: field8,
+		MovementState: field0, SpeedUnitsBits: field1, StartWaypointIndex: field2,
+		DestinationWaypointPointerPE32: field3PE32, DestinationWaypointIndex: field4,
+		PreviousWaypointPointerPE32: field5PE32, PreviousWaypointIndex: field6,
+		TargetObjectPointerPE32: field7PE32, TargetExtent: field8,
 	}
-	if *data != wantData || liveData.Field_8 != 0x44556677 {
+	if *data != wantData || liveData.TargetExtent != 0x44556677 {
 		t.Fatalf("cached/live update records = %+v/%+v, want %+v/live extent unchanged", *data, *liveData, wantData)
 	}
 }
@@ -303,12 +303,12 @@ func TestMoverXferNativeRead4F5730WritesCachedRecordAndRestoresCount(t *testing.
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
 	*data = server.MoverUpdateData{
-		Field_0: 0x22, Field_1: 1.5, Field_2: 7,
-		Field_3: 0x89abcdef, Field_4: 0x11111111,
-		Field_5: 0x76543210, Field_6: 0x22222222,
-		Field_7: 0xa5b6c7d8, Field_8: 0x33333333,
+		MovementState: 0x22, SpeedUnitsBits: 1.5, StartWaypointIndex: 7,
+		DestinationWaypointPointerPE32: 0x89abcdef, DestinationWaypointIndex: 0x11111111,
+		PreviousWaypointPointerPE32: 0x76543210, PreviousWaypointIndex: 0x22222222,
+		TargetObjectPointerPE32: 0xa5b6c7d8, TargetExtent: 0x33333333,
 	}
-	liveData.Field_8 = 0x44444444
+	liveData.TargetExtent = 0x44444444
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
@@ -355,21 +355,21 @@ func TestMoverXferNativeRead4F5730WritesCachedRecordAndRestoresCount(t *testing.
 	if !reflect.DeepEqual(inventoryCalls, wantInventory) {
 		t.Fatalf("inventory calls = %#v, want %#v", inventoryCalls, wantInventory)
 	}
-	if data.Field_0 != serializedField0 || data.Field_1 != serializedField1 ||
-		data.Field_2 != serializedField2 || data.Field_4 != serializedField4 ||
-		data.Field_6 != serializedField6 || data.Field_8 != serializedField8 {
+	if data.MovementState != serializedField0 || data.SpeedUnitsBits != serializedField1 ||
+		data.StartWaypointIndex != serializedField2 || data.DestinationWaypointIndex != serializedField4 ||
+		data.PreviousWaypointIndex != serializedField6 || data.TargetExtent != serializedField8 {
 		t.Fatalf("cached update record = %+v", *data)
 	}
-	if data.Field_3 != 0x89abcdef || data.Field_5 != 0x76543210 || data.Field_7 != 0xa5b6c7d8 {
-		t.Fatalf("transient PE32 slots changed on read: %#x/%#x/%#x", data.Field_3, data.Field_5, data.Field_7)
+	if data.DestinationWaypointPointerPE32 != 0x89abcdef || data.PreviousWaypointPointerPE32 != 0x76543210 || data.TargetObjectPointerPE32 != 0xa5b6c7d8 {
+		t.Fatalf("transient PE32 slots changed on read: %#x/%#x/%#x", data.DestinationWaypointPointerPE32, data.PreviousWaypointPointerPE32, data.TargetObjectPointerPE32)
 	}
 	if object.SpeedBase != serializedBase || object.SpeedCur != serializedCur {
 		t.Fatalf("speeds = %v/%v, want base/current %v/%v",
 			object.SpeedBase, object.SpeedCur, serializedBase, serializedCur)
 	}
-	if liveData.Field_8 != 0x44444444 || object.UpdateData != unsafe.Pointer(liveData) {
+	if liveData.TargetExtent != 0x44444444 || object.UpdateData != unsafe.Pointer(liveData) {
 		t.Fatalf("live extent/UpdateData = %#x/%p, want 0x44444444/%p",
-			liveData.Field_8, object.UpdateData, liveData)
+			liveData.TargetExtent, object.UpdateData, liveData)
 	}
 	if object.StateFrame != originalCount {
 		t.Fatalf("Field34 = %#x, want entry %#x", object.StateFrame, originalCount)

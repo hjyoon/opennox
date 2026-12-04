@@ -123,8 +123,8 @@ func TestScriptMoveNative5123C0PartialStoresPreserveUpperBits(t *testing.T) {
 
 func TestScriptMoveNative5123C0DirectMoverUsesCachedUpdate(t *testing.T) {
 	s := newMoverStateServer(t)
-	entry := &MoverUpdateData{Field_0: 9, Field_2: -1}
-	replacement := &MoverUpdateData{Field_0: 7, Field_2: -2}
+	entry := &MoverUpdateData{MovementState: 9, StartWaypointIndex: -1}
+	replacement := &MoverUpdateData{MovementState: 7, StartWaypointIndex: -2}
 	unit := &Object{
 		TypeInd:      0x1234,
 		VelVec:       types.Pointf{X: 12.5, Y: -7.25},
@@ -151,10 +151,10 @@ func TestScriptMoveNative5123C0DirectMoverUsesCachedUpdate(t *testing.T) {
 	if unit.VelVec != (types.Pointf{}) {
 		t.Fatalf("velocity = %+v, want zero", unit.VelVec)
 	}
-	if entry.Field_0 != 0 || uint32(entry.Field_2) != 0xa1b2c3d4 {
-		t.Fatalf("entry update = state %d/index %#x", entry.Field_0, uint32(entry.Field_2))
+	if entry.MovementState != 0 || uint32(entry.StartWaypointIndex) != 0xa1b2c3d4 {
+		t.Fatalf("entry update = state %d/index %#x", entry.MovementState, uint32(entry.StartWaypointIndex))
 	}
-	if replacement.Field_0 != 7 || replacement.Field_2 != -2 {
+	if replacement.MovementState != 7 || replacement.StartWaypointIndex != -2 {
 		t.Fatalf("replacement update was modified: %+v", *replacement)
 	}
 	if unit.IsUpdatable != 1 || s.Objs.UpdatableList != unit {
@@ -167,9 +167,9 @@ func TestScriptMoveNative5123C0FindsMoversBySourceExtent(t *testing.T) {
 	const moverType = uint16(0x1234)
 	source := &Object{TypeInd: 1, Extent: 0xaabbccdd}
 	plain := &Object{TypeInd: 2}
-	matchingData := &MoverUpdateData{Field_0: 9, Field_8: source.Extent}
+	matchingData := &MoverUpdateData{MovementState: 9, TargetExtent: source.Extent}
 	matching := &Object{TypeInd: moverType, UpdateData: unsafe.Pointer(matchingData)}
-	otherData := &MoverUpdateData{Field_0: 8, Field_8: 0x11223344}
+	otherData := &MoverUpdateData{MovementState: 8, TargetExtent: 0x11223344}
 	other := &Object{TypeInd: moverType, UpdateData: unsafe.Pointer(otherData)}
 	plain.ObjNext = matching
 	matching.ObjNext = other
@@ -191,10 +191,10 @@ func TestScriptMoveNative5123C0FindsMoversBySourceExtent(t *testing.T) {
 	if len(setOn) != 1 || setOn[0] != matching {
 		t.Fatalf("SetOn objects = %p, want only %p", setOn, matching)
 	}
-	if matchingData.Field_0 != 0 || matchingData.Field_2 != 73 || matching.IsUpdatable != 1 {
+	if matchingData.MovementState != 0 || matchingData.StartWaypointIndex != 73 || matching.IsUpdatable != 1 {
 		t.Fatalf("matching mover = %+v/updatable %d", *matchingData, matching.IsUpdatable)
 	}
-	if otherData.Field_0 != 8 || otherData.Field_2 != 0 || other.IsUpdatable != 0 {
+	if otherData.MovementState != 8 || otherData.StartWaypointIndex != 0 || other.IsUpdatable != 0 {
 		t.Fatalf("nonmatching mover changed = %+v/updatable %d", *otherData, other.IsUpdatable)
 	}
 }
@@ -245,9 +245,9 @@ func TestScriptMoveNativeLayout5123C0(t *testing.T) {
 		{"Waypoint.PosVec", unsafe.Offsetof(Waypoint{}.PosVec), 8},
 		{"Waypoint.LinkCount", unsafe.Offsetof(Waypoint{}.LinkCount), wantWaypointPoints},
 		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.RoamFlags), map[bool]uintptr{false: 1332, true: 2072}[unsafe.Sizeof(uintptr(0)) == 8]},
-		{"MoverUpdateData.Field_0", unsafe.Offsetof(MoverUpdateData{}.Field_0), 0},
-		{"MoverUpdateData.Field_2", unsafe.Offsetof(MoverUpdateData{}.Field_2), 8},
-		{"MoverUpdateData.Field_8", unsafe.Offsetof(MoverUpdateData{}.Field_8), 32},
+		{"MoverUpdateData.MovementState", unsafe.Offsetof(MoverUpdateData{}.MovementState), 0},
+		{"MoverUpdateData.StartWaypointIndex", unsafe.Offsetof(MoverUpdateData{}.StartWaypointIndex), 8},
+		{"MoverUpdateData.TargetExtent", unsafe.Offsetof(MoverUpdateData{}.TargetExtent), 32},
 		{"AIStackItem.Args", unsafe.Offsetof(AIStackItem{}.Args), wantActionArgs},
 	}
 	for _, check := range checks {

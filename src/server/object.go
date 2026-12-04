@@ -635,10 +635,10 @@ type ObjectExt struct {
 	// mover pointers widen the three transient PE32 pointer slots in the
 	// fixed 36-byte MoverUpdate record. The data identity preserves the
 	// entry-time UpdateData cache used by MoverXfer.
-	moverUpdateData *MoverUpdateData
-	moverWaypoint3  *Waypoint
-	moverWaypoint5  *Waypoint
-	moverTarget     *Object
+	moverUpdateData          *MoverUpdateData
+	moverDestinationWaypoint *Waypoint
+	moverPreviousWaypoint    *Waypoint
+	moverTarget              *Object
 
 	HealthRegenToMax    time.Duration
 	HealthRegenPerFrame float32

@@ -56,17 +56,17 @@ func moverXferNative4F5730(
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
 				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
 			},
-			rwField1: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.Field_1), 4)
+			rwSpeedUnitsBits: func(data *server.MoverUpdateData) {
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.SpeedUnitsBits), 4)
 			},
-			rwField2: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.Field_2), 4)
+			rwStartWaypointIndex: func(data *server.MoverUpdateData) {
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.StartWaypointIndex), 4)
 			},
-			rwField8: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.Field_8), 4)
+			rwTargetExtent: func(data *server.MoverUpdateData) {
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.TargetExtent), 4)
 			},
-			rwField0: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.Field_0), 1)
+			rwMovementState: func(data *server.MoverUpdateData) {
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.MovementState), 1)
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {
@@ -74,11 +74,11 @@ func moverXferNative4F5730(
 				}
 				return 0
 			},
-			rwField4: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.Field_4), 4)
+			rwDestinationWaypointIndex: func(data *server.MoverUpdateData) {
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.DestinationWaypointIndex), 4)
 			},
-			rwField6: func(data *server.MoverUpdateData) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.Field_6), 4)
+			rwPreviousWaypointIndex: func(data *server.MoverUpdateData) {
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.PreviousWaypointIndex), 4)
 			},
 			waypointIndex: func(object *server.Object, data *server.MoverUpdateData, slot int) uint32 {
 				return deps.waypointIndex(object, data, slot)

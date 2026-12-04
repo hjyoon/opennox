@@ -95,8 +95,8 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 				PosVec: moverPrecisionPointR85(want.Input.PositionBits), VelVec: moverPrecisionPointR85(want.Input.VelocityBits),
 				SpeedCur: math.Float32frombits(want.Input.SpeedBits), SpeedBase: 1, UpdateData: unsafe.Pointer(update)}
 			*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(want.Input.TargetFlags), PosVec: types.Pointf{X: 30, Y: 40}}
-			*update = MoverUpdateData{Field_0: want.Input.State, Field_1: math.Float32frombits(uint32(want.Input.SpeedUnits)),
-				Field_2: int32(want.Input.WaypointID), Field_8: want.Input.Extent}
+			*update = MoverUpdateData{MovementState: want.Input.State, SpeedUnitsBits: math.Float32frombits(uint32(want.Input.SpeedUnits)),
+				StartWaypointIndex: int32(want.Input.WaypointID), TargetExtent: want.Input.Extent}
 			*current = Waypoint{Index: 7, PosVec: moverPrecisionPointR85(want.Input.WaypointBits), LinkCount: want.Input.Links}
 			*next = Waypoint{Index: 8, PosVec: types.Pointf{X: 13, Y: 24}}
 			*alternate = Waypoint{Index: 9, PosVec: types.Pointf{X: -7, Y: 9}}
@@ -108,7 +108,7 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 				source.SetMoverTargetFor(update, target)
 			}
 			if want.Input.ResolveWaypoint {
-				update.Field_4 = 7
+				update.DestinationWaypointIndex = 7
 			} else {
 				source.SetMoverWaypointFor(update, 3, current)
 			}
@@ -143,7 +143,7 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 					case 1:
 						copyOutput(unsafe.Offsetof(target.PosVec), unsafe.Sizeof(target.PosVec))
 					case 2:
-						copyOutput(unsafe.Offsetof(update.Field_0), 1)
+						copyOutput(unsafe.Offsetof(update.MovementState), 1)
 					}
 					if !reflect.DeepEqual(actual, expected) {
 						preserved = false
@@ -197,8 +197,8 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 			if len(events) != len(want.Events) || len(events) != 0 && !reflect.DeepEqual(events, want.Events) {
 				t.Errorf("services = %+v, want %+v", events, want.Events)
 			}
-			if update.Field_0 != want.State || math.Float32bits(source.SpeedCur) != want.Speed || math.Float32bits(source.SpeedBase) != want.SpeedBase || moverPrecisionBitsR85(source.VelVec) != want.Velocity {
-				t.Errorf("state/speed/base/velocity = %d/%08x/%08x/%08x, want %d/%08x/%08x/%08x", update.Field_0, math.Float32bits(source.SpeedCur), math.Float32bits(source.SpeedBase), moverPrecisionBitsR85(source.VelVec), want.State, want.Speed, want.SpeedBase, want.Velocity)
+			if update.MovementState != want.State || math.Float32bits(source.SpeedCur) != want.Speed || math.Float32bits(source.SpeedBase) != want.SpeedBase || moverPrecisionBitsR85(source.VelVec) != want.Velocity {
+				t.Errorf("state/speed/base/velocity = %d/%08x/%08x/%08x, want %d/%08x/%08x/%08x", update.MovementState, math.Float32bits(source.SpeedCur), math.Float32bits(source.SpeedBase), moverPrecisionBitsR85(source.VelVec), want.State, want.Speed, want.SpeedBase, want.Velocity)
 			}
 			if moverPrecisionBitsR85(source.PosVec) != want.SourcePosition || moverPrecisionBitsR85(target.PosVec) != want.TargetPosition {
 				t.Error("original service position outputs differ")

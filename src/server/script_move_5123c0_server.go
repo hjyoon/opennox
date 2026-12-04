@@ -46,13 +46,13 @@ func (s *Server) moverGoToNative5124C0(unit *Object, waypoint *Waypoint, runtime
 			unit.VelVec.Y = math.Float32frombits(bits)
 		},
 		storeStateLow: func(update *MoverUpdateData, value uint8) {
-			update.Field_0 = value
+			update.MovementState = value
 		},
 		loadWaypointIndex: func(waypoint *Waypoint) uint32 {
 			return waypoint.Index
 		},
 		storeWaypointIndex: func(update *MoverUpdateData, value uint32) {
-			update.Field_2 = int32(value)
+			update.StartWaypointIndex = int32(value)
 		},
 		addToUpdatable: s.Objs.AddToUpdatable,
 	})
@@ -115,7 +115,7 @@ func (s *Server) ScriptMoveTo5123C0(unit *Object, waypoint *Waypoint, runtime Sc
 			return unit.Extent
 		},
 		loadMoverTargetExtent: func(update *MoverUpdateData) uint32 {
-			return update.Field_8
+			return update.TargetExtent
 		},
 		nextObject: func(unit *Object) *Object {
 			return unit.Next()
@@ -133,7 +133,7 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Waypoint{}.PosVec.X)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Waypoint{}.LinkCount)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.RoamFlags)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MoverUpdateData{}.Field_2)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MoverUpdateData{}.Field_8)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MoverUpdateData{}.StartWaypointIndex)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MoverUpdateData{}.TargetExtent)]
 	_ = [1]struct{}{}[unsafe.Sizeof(uintptr(0))-unsafe.Sizeof(AIStackItem{}.Args[0])]
 )

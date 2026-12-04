@@ -32,7 +32,7 @@ func TestMoverUpdateNativeBookcase6AxisAlignedWaypoints54F740(t *testing.T) {
 					data := playerCloudGreatSwordAllocateR78[MoverUpdateData](t)
 					*source = Object{serverHandle: s.handle, ObjFlags: object.Flags(moverUpdateActiveFlag54F740), UpdateData: unsafe.Pointer(data)}
 					*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(moverUpdateTargetRequiredFlag54F740), PosVec: point(1554, 4746)}
-					*data = MoverUpdateData{Field_1: math.Float32frombits(20), Field_2: 137, Field_8: 1974}
+					*data = MoverUpdateData{SpeedUnitsBits: math.Float32frombits(20), StartWaypointIndex: 137, TargetExtent: 1974}
 					positions := []types.Pointf{point(1554, 4747), point(1566, 4759), point(1591, 4734)}
 					waypoints := make(map[uint32]*Waypoint)
 					for i, pos := range positions {
@@ -68,20 +68,20 @@ func TestMoverUpdateNativeBookcase6AxisAlignedWaypoints54F740(t *testing.T) {
 						},
 					}
 					var visited []uint32
-					for tick := 0; tick < 120 && data.Field_0 != 3; tick++ {
+					for tick := 0; tick < 120 && data.MovementState != 3; tick++ {
 						moverUpdateNative54F740(source, deps)
 						if wp := source.MoverWaypointFor(data, 3); wp != nil && (len(visited) == 0 || visited[len(visited)-1] != wp.Index) {
 							visited = append(visited, wp.Index)
 						}
-						if data.Field_0 == 1 {
+						if data.MovementState == 1 {
 							source.PosVec = source.PosVec.Add(source.VelVec)
 						}
-						if data.Field_3 != 0 || data.Field_5 != 0 || data.Field_7 != 0 || data.Field_8 != 1974 {
+						if data.DestinationWaypointPointerPE32 != 0 || data.PreviousWaypointPointerPE32 != 0 || data.TargetObjectPointerPE32 != 0 || data.TargetExtent != 1974 {
 							t.Fatal("native movement corrupted the fixed PE32 record")
 						}
 					}
-					if data.Field_0 != 3 || target.PosVec != positions[2] || !reflect.DeepEqual(visited, []uint32{137, 138, 139}) {
-						t.Fatalf("state/position/path = %d/%v/%v; want stopped at %v through [137 138 139]", data.Field_0, target.PosVec, visited, positions[2])
+					if data.MovementState != 3 || target.PosVec != positions[2] || !reflect.DeepEqual(visited, []uint32{137, 138, 139}) {
+						t.Fatalf("state/position/path = %d/%v/%v; want stopped at %v through [137 138 139]", data.MovementState, target.PosVec, visited, positions[2])
 					}
 					moverUpdateNative54F740(source, deps)
 					if removed != 1 || target.PosVec != positions[2] {

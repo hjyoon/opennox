@@ -130,15 +130,15 @@ func interestingXferNative4D0010(
 
 		case deps.moverXfer:
 			data := (*server.MoverUpdateData)(obj.UpdateData)
-			if waypoint := deps.findPendingWaypoint(uint32(data.Field_2)); waypoint != nil {
-				data.Field_2 = int32(waypoint.Index)
+			if waypoint := deps.findPendingWaypoint(uint32(data.StartWaypointIndex)); waypoint != nil {
+				data.StartWaypointIndex = int32(waypoint.Index)
 			} else {
-				data.Field_2 = 0
+				data.StartWaypointIndex = 0
 			}
-			if target := deps.findPendingObject(data.Field_8); target != nil {
-				data.Field_8 = target.Extent
+			if target := deps.findPendingObject(data.TargetExtent); target != nil {
+				data.TargetExtent = target.Extent
 			} else {
-				data.Field_8 = 0
+				data.TargetExtent = 0
 			}
 
 		case deps.glyphXfer:

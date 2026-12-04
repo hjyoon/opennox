@@ -1123,9 +1123,9 @@ func (obj *Object) CreateMover(wp ns4.WaypointObj, speed float32) *server.Object
 
 	ud := mv.UpdateDataMover()
 	mv.SetMoverTarget(obj.SObj())
-	ud.Field_2 = int32(wp.WaypointScriptID())
-	ud.Field_1 = speed
-	ud.Field_0 = 0
+	ud.StartWaypointIndex = int32(wp.WaypointScriptID())
+	ud.SpeedUnitsBits = speed
+	ud.MovementState = 0
 
 	asObjectS(mv).Enable(true)
 	s.Objs.AddToUpdatable(mv)

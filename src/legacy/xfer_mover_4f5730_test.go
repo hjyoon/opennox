@@ -108,10 +108,10 @@ func (w *moverXferTestWorld4F5730) deps() moverXferDeps4F5730[
 			w.event("map-read-write")
 			return w.mapResult
 		},
-		rwField1: func(data *moverXferTestData4F5730) { w.transfer("field1", data) },
-		rwField2: func(data *moverXferTestData4F5730) { w.transfer("field2", data) },
-		rwField8: func(data *moverXferTestData4F5730) { w.transfer("field8", data) },
-		rwField0: func(data *moverXferTestData4F5730) { w.transfer("field0", data) },
+		rwSpeedUnitsBits:     func(data *moverXferTestData4F5730) { w.transfer("field1", data) },
+		rwStartWaypointIndex: func(data *moverXferTestData4F5730) { w.transfer("field2", data) },
+		rwTargetExtent:       func(data *moverXferTestData4F5730) { w.transfer("field8", data) },
+		rwMovementState:      func(data *moverXferTestData4F5730) { w.transfer("field0", data) },
 		readOnly: func() int32 {
 			call := w.readOnlyCalls
 			w.readOnlyCalls++
@@ -121,8 +121,8 @@ func (w *moverXferTestWorld4F5730) deps() moverXferDeps4F5730[
 			}
 			return w.readOnlyValues[call]
 		},
-		rwField4: func(data *moverXferTestData4F5730) { w.transfer("field4", data) },
-		rwField6: func(data *moverXferTestData4F5730) { w.transfer("field6", data) },
+		rwDestinationWaypointIndex: func(data *moverXferTestData4F5730) { w.transfer("field4", data) },
+		rwPreviousWaypointIndex:    func(data *moverXferTestData4F5730) { w.transfer("field6", data) },
 		waypointIndex: func(object *moverXferTestObject4F5730, data *moverXferTestData4F5730, slot int) uint32 {
 			w.waypointCalls = append(w.waypointCalls, moverXferWaypointCall4F5730{object: object, data: data, slot: slot})
 			w.event(fmt.Sprintf("waypoint-index:%d", slot))

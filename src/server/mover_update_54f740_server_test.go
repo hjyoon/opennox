@@ -13,20 +13,20 @@ func TestMoverUpdateNativeState0KeepsTransientPointersOutOfPE32Record54F740(t *t
 	s := newMoverStateServer(t)
 	units := int32(-7)
 	data := &MoverUpdateData{
-		Field_0: 0,
-		Field_1: math.Float32frombits(uint32(units)),
-		Field_2: 0x101,
-		Field_3: 0xfefefefe,
-		Field_4: 0x102,
-		Field_5: 0xedededed,
-		Field_6: 0x103,
-		Field_7: 0xdcdcdcdc,
-		Field_8: 0xabcdef81,
+		MovementState:                  0,
+		SpeedUnitsBits:                 math.Float32frombits(uint32(units)),
+		StartWaypointIndex:             0x101,
+		DestinationWaypointPointerPE32: 0xfefefefe,
+		DestinationWaypointIndex:       0x102,
+		PreviousWaypointPointerPE32:    0xedededed,
+		PreviousWaypointIndex:          0x103,
+		TargetObjectPointerPE32:        0xdcdcdcdc,
+		TargetExtent:                   0xabcdef81,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		// PE32 uses these fields as live pointer slots, so poison values are
 		// invalid inputs there. The 64-bit sidecar path must ignore them.
-		data.Field_3, data.Field_5, data.Field_7 = 0, 0, 0
+		data.DestinationWaypointPointerPE32, data.PreviousWaypointPointerPE32, data.TargetObjectPointerPE32 = 0, 0, 0
 	}
 	source := &Object{
 		ObjFlags:     object.Flags(moverUpdateActiveFlag54F740),
@@ -53,8 +53,8 @@ func TestMoverUpdateNativeState0KeepsTransientPointersOutOfPE32Record54F740(t *t
 
 	moverUpdateNative54F740(source, moverUpdateNativeDeps54F740{
 		objectByExtent: func(extent uint32) *Object {
-			if extent != data.Field_8 {
-				t.Fatalf("target extent = %#x, want %#x", extent, data.Field_8)
+			if extent != data.TargetExtent {
+				t.Fatalf("target extent = %#x, want %#x", extent, data.TargetExtent)
 			}
 			return target
 		},
@@ -74,9 +74,9 @@ func TestMoverUpdateNativeState0KeepsTransientPointersOutOfPE32Record54F740(t *t
 		t.Fatalf("remove/move = %v/%d/%p/%+v, want false/1/%p/%+v",
 			removed, moves, movedObject, movedPosition, source, target.PosVec)
 	}
-	if data.Field_0 != 1 || source.SpeedBase != -1.75 || source.SpeedCur != -1.75 {
+	if data.MovementState != 1 || source.SpeedBase != -1.75 || source.SpeedCur != -1.75 {
 		t.Fatalf("state/speed = %d/%g/%g, want 1/-1.75/-1.75",
-			data.Field_0, source.SpeedBase, source.SpeedCur)
+			data.MovementState, source.SpeedBase, source.SpeedCur)
 	}
 	if got := source.MoverTargetFor(data); got != target {
 		t.Fatalf("native target = %p, want %p", got, target)
@@ -87,18 +87,18 @@ func TestMoverUpdateNativeState0KeepsTransientPointersOutOfPE32Record54F740(t *t
 	if got := source.MoverWaypointFor(data, 5); got != nil {
 		t.Fatalf("native waypoint 5 = %p, want nil", got)
 	}
-	if data.Field_3 != 0 || data.Field_5 != 0 || data.Field_7 != 0 {
+	if data.DestinationWaypointPointerPE32 != 0 || data.PreviousWaypointPointerPE32 != 0 || data.TargetObjectPointerPE32 != 0 {
 		t.Fatalf("PE32 pointer slots = %#x/%#x/%#x, want zero",
-			data.Field_3, data.Field_5, data.Field_7)
+			data.DestinationWaypointPointerPE32, data.PreviousWaypointPointerPE32, data.TargetObjectPointerPE32)
 	}
-	if data.Field_2 != 0x101 || data.Field_4 != 0x102 || data.Field_6 != 0x103 || data.Field_8 != 0xabcdef81 {
+	if data.StartWaypointIndex != 0x101 || data.DestinationWaypointIndex != 0x102 || data.PreviousWaypointIndex != 0x103 || data.TargetExtent != 0xabcdef81 {
 		t.Fatalf("fixed IDs changed: %+v", *data)
 	}
 }
 
 func TestMoverUpdateNativeState1UsesNativeWaypointGraph54F740(t *testing.T) {
 	s := newMoverStateServer(t)
-	data := &MoverUpdateData{Field_0: 1, Field_8: 44}
+	data := &MoverUpdateData{MovementState: 1, TargetExtent: 44}
 	source := &Object{
 		ObjFlags:     object.Flags(moverUpdateActiveFlag54F740),
 		PosVec:       types.Pointf{X: 10, Y: 20},
@@ -156,8 +156,8 @@ func TestMoverUpdateNativeState1UsesNativeWaypointGraph54F740(t *testing.T) {
 	if source.VelVec.X == 0 || source.VelVec.Y == 0 {
 		t.Fatalf("steering velocity = %+v, want both components", source.VelVec)
 	}
-	if data.Field_3 != 0 || data.Field_5 != 0 || data.Field_7 != 0 {
+	if data.DestinationWaypointPointerPE32 != 0 || data.PreviousWaypointPointerPE32 != 0 || data.TargetObjectPointerPE32 != 0 {
 		t.Fatalf("PE32 pointer slots = %#x/%#x/%#x, want zero",
-			data.Field_3, data.Field_5, data.Field_7)
+			data.DestinationWaypointPointerPE32, data.PreviousWaypointPointerPE32, data.TargetObjectPointerPE32)
 	}
 }

@@ -28,7 +28,7 @@ func moverUpdateNative54F740(source *Object, deps moverUpdateNativeDeps54F740) {
 			return obj.UpdateDataMover()
 		},
 		loadTargetExtent: func(data *MoverUpdateData) uint32 {
-			return data.Field_8
+			return data.TargetExtent
 		},
 		loadTarget: func(data *MoverUpdateData) *Object {
 			return source.MoverTargetFor(data)
@@ -40,11 +40,11 @@ func moverUpdateNative54F740(source *Object, deps moverUpdateNativeDeps54F740) {
 		loadWaypointID: func(data *MoverUpdateData, slot int) uint32 {
 			switch slot {
 			case 2:
-				return uint32(data.Field_2)
+				return uint32(data.StartWaypointIndex)
 			case 3:
-				return data.Field_4
+				return data.DestinationWaypointIndex
 			case 5:
-				return data.Field_6
+				return data.PreviousWaypointIndex
 			default:
 				panic("Mover waypoint ID slot must be 2, 3, or 5")
 			}
@@ -60,15 +60,15 @@ func moverUpdateNative54F740(source *Object, deps moverUpdateNativeDeps54F740) {
 			return uint32(obj.ObjFlags)
 		},
 		loadState: func(data *MoverUpdateData) uint8 {
-			return data.Field_0
+			return data.MovementState
 		},
 		storeState: func(data *MoverUpdateData, state uint8) {
-			data.Field_0 = state
+			data.MovementState = state
 		},
 		loadSpeedUnits: func(data *MoverUpdateData) int32 {
 			// GAME.EXE uses FILD on the raw dword at offset 4 even though the
 			// serialized declaration names this field as float.
-			return int32(math.Float32bits(data.Field_1))
+			return int32(math.Float32bits(data.SpeedUnitsBits))
 		},
 		storeSpeedBase: func(obj *Object, speed float32) {
 			obj.SpeedBase = speed

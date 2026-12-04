@@ -12,16 +12,16 @@ type moverXferDeps4F5730[O comparable, D any] struct {
 	rwVersion      func(uint16) uint16
 	mapReadWrite   func(O, int32) int32
 
-	rwField1 func(D)
-	rwField2 func(D)
-	rwField8 func(D)
-	rwField0 func(D)
+	rwSpeedUnitsBits     func(D)
+	rwStartWaypointIndex func(D)
+	rwTargetExtent       func(D)
+	rwMovementState      func(D)
 
-	readOnly        func() int32
-	rwField4        func(D)
-	rwField6        func(D)
-	waypointIndex   func(O, D, int) uint32
-	rwWaypointIndex func(uint32)
+	readOnly                   func() int32
+	rwDestinationWaypointIndex func(D)
+	rwPreviousWaypointIndex    func(D)
+	waypointIndex              func(O, D, int) uint32
+	rwWaypointIndex            func(uint32)
 
 	rwSpeedBase func(O)
 	rwSpeedCur  func(O)
@@ -51,14 +51,14 @@ func moverXfer4F5730[O comparable, D any](
 		return 0
 	}
 
-	deps.rwField1(data)
-	deps.rwField2(data)
-	deps.rwField8(data)
+	deps.rwSpeedUnitsBits(data)
+	deps.rwStartWaypointIndex(data)
+	deps.rwTargetExtent(data)
 	if version >= 41 {
-		deps.rwField0(data)
+		deps.rwMovementState(data)
 		if deps.readOnly() != 0 {
-			deps.rwField4(data)
-			deps.rwField6(data)
+			deps.rwDestinationWaypointIndex(data)
+			deps.rwPreviousWaypointIndex(data)
 		} else {
 			deps.rwWaypointIndex(deps.waypointIndex(object, data, 3))
 			deps.rwWaypointIndex(deps.waypointIndex(object, data, 5))

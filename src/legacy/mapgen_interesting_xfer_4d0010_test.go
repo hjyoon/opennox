@@ -210,9 +210,9 @@ func TestInterestingXfer4D0010UsesNativeMoverAndGlyphLayouts(t *testing.T) {
 	exitData := &server.ExitCollideData{DestinationX: 1.25, DestinationY: -2.5}
 	const moverTargetPE32Sentinel = uint32(0xdecafbad)
 	moverData := &server.MoverUpdateData{
-		Field_2: 77,
-		Field_7: moverTargetPE32Sentinel,
-		Field_8: 11,
+		StartWaypointIndex:      77,
+		TargetObjectPointerPE32: moverTargetPE32Sentinel,
+		TargetExtent:            11,
 	}
 	glyphObjectSentinel := &server.Object{}
 	glyphData := &server.GlyphInitData{}
@@ -256,13 +256,13 @@ func TestInterestingXfer4D0010UsesNativeMoverAndGlyphLayouts(t *testing.T) {
 		t.Fatalf("exit destination = %v/%v, want 771.25/1537.5",
 			exitData.DestinationX, exitData.DestinationY)
 	}
-	if moverData.Field_2 != 900 || moverData.Field_8 != hole.Extent {
+	if moverData.StartWaypointIndex != 900 || moverData.TargetExtent != hole.Extent {
 		t.Fatalf("mover waypoint/object = %d/%d, want 900/%d",
-			moverData.Field_2, moverData.Field_8, hole.Extent)
+			moverData.StartWaypointIndex, moverData.TargetExtent, hole.Extent)
 	}
-	if moverData.Field_7 != moverTargetPE32Sentinel {
+	if moverData.TargetObjectPointerPE32 != moverTargetPE32Sentinel {
 		t.Fatalf("mover target PE32 slot changed: got %#x, want %#x",
-			moverData.Field_7, moverTargetPE32Sentinel)
+			moverData.TargetObjectPointerPE32, moverTargetPE32Sentinel)
 	}
 	if glyphData.SpellArg.Obj != glyphObjectSentinel {
 		t.Fatalf("glyph native object pointer changed: got %p, want %p",
@@ -325,9 +325,9 @@ func TestInterestingXfer4D0010NativeRecordLayouts(t *testing.T) {
 		want uintptr
 	}{
 		{"MoverUpdateData size", unsafe.Sizeof(server.MoverUpdateData{}), wantMoverSize},
-		{"MoverUpdateData.Field_2", unsafe.Offsetof(server.MoverUpdateData{}.Field_2), 8},
-		{"MoverUpdateData.Field_7", unsafe.Offsetof(server.MoverUpdateData{}.Field_7), wantMoverObject},
-		{"MoverUpdateData.Field_8", unsafe.Offsetof(server.MoverUpdateData{}.Field_8), wantMoverExtent},
+		{"MoverUpdateData.StartWaypointIndex", unsafe.Offsetof(server.MoverUpdateData{}.StartWaypointIndex), 8},
+		{"MoverUpdateData.TargetObjectPointerPE32", unsafe.Offsetof(server.MoverUpdateData{}.TargetObjectPointerPE32), wantMoverObject},
+		{"MoverUpdateData.TargetExtent", unsafe.Offsetof(server.MoverUpdateData{}.TargetExtent), wantMoverExtent},
 		{"GlyphInitData point", unsafe.Offsetof(server.GlyphInitData{}.SpellArg) + unsafe.Offsetof(server.SpellAcceptArg{}.Pos), wantGlyphPoint},
 	}
 	for _, check := range checks {

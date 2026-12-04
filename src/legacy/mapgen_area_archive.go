@@ -26,9 +26,9 @@ func game4MapRecord(index int32) unsafe.Pointer {
 	return unsafe.Add(mapArchive.archiveRecords, uintptr(index)*game4MapRecordBytes)
 }
 
-func Sub_502DF0() { closeMapgenArchive() }
+func CloseMapgenArchive_502DF0() { closeMapgenArchive() }
 
-func Sub_4D39F0(directory string) { mapgenInitializeAreaArchive(directory) }
+func InitializeMapgenAreaArchive_4D39F0(directory string) { mapgenInitializeAreaArchive(directory) }
 
 func writeGame4MapPath(dst unsafe.Pointer, name *byte) {
 	// The final byte of the path slot is reserved by the original setters.
@@ -106,11 +106,11 @@ func readMapgenArchive() int32 {
 		return 0
 	}
 	defer closeMapgenArchive()
-	if magic, ok := readAreaArchiveWord(mapStaging.archive); !ok || magic != mapgenMagic502ED0 {
+	if magic, ok := readAreaArchiveWord(mapStaging.archiveHandle); !ok || magic != mapgenMagic502ED0 {
 		return 0
 	}
 	for {
-		word, ok := readAreaArchiveWord(mapStaging.archive)
+		word, ok := readAreaArchiveWord(mapStaging.archiveHandle)
 		if !ok {
 			return 0
 		}
@@ -121,7 +121,7 @@ func readMapgenArchive() int32 {
 		if mapArchive.archiveRecordCount >= 2048 || length < 11 {
 			return 0
 		}
-		afterLength, err := nativeFileByHandle(mapStaging.archive).Seek(0, io.SeekCurrent)
+		afterLength, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(0, io.SeekCurrent)
 		if err != nil {
 			return 0
 		}
@@ -130,23 +130,23 @@ func readMapgenArchive() int32 {
 			return 0
 		}
 		var one [1]byte
-		if !readAreaArchiveExact(mapStaging.archive, one[:]) || one[0] >= 64 || length < 11+int32(one[0]) {
+		if !readAreaArchiveExact(mapStaging.archiveHandle, one[:]) || one[0] >= 64 || length < 11+int32(one[0]) {
 			return 0
 		}
 		nameLength := int(one[0])
 		var name [64]byte
-		if !readAreaArchiveExact(mapStaging.archive, name[:nameLength]) {
+		if !readAreaArchiveExact(mapStaging.archiveHandle, name[:nameLength]) {
 			return 0
 		}
 		var flags [2]byte
-		if !readAreaArchiveExact(mapStaging.archive, flags[:]) {
+		if !readAreaArchiveExact(mapStaging.archiveHandle, flags[:]) {
 			return 0
 		}
-		x, ok := readAreaArchiveWord(mapStaging.archive)
+		x, ok := readAreaArchiveWord(mapStaging.archiveHandle)
 		if !ok {
 			return 0
 		}
-		y, ok := readAreaArchiveWord(mapStaging.archive)
+		y, ok := readAreaArchiveWord(mapStaging.archiveHandle)
 		if !ok {
 			return 0
 		}
@@ -159,14 +159,14 @@ func readMapgenArchive() int32 {
 		binary.LittleEndian.PutUint32(record[68:], y)
 		binary.LittleEndian.PutUint32(record[72:], uint32(afterLength-4))
 		mapArchive.archiveRecordCount++
-		if _, err := nativeFileByHandle(mapStaging.archive).Seek(int64(length-11-int32(nameLength)), io.SeekCurrent); err != nil {
+		if _, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(int64(length-11-int32(nameLength)), io.SeekCurrent); err != nil {
 			return 0
 		}
 	}
 }
 
 func openMapgenArchive(name *byte) int32 {
-	file := mapStaging.archive
+	file := mapStaging.archiveHandle
 	if file == nil {
 		if err := cryptfile.OpenGlobal(alloc.GoString(name), cryptfile.ReadOnly, -1); err != nil {
 			if !os.IsNotExist(err) {
@@ -175,7 +175,7 @@ func openMapgenArchive(name *byte) int32 {
 			return 0
 		}
 		file = scriptFile4F5540()
-		mapStaging.archive = file
+		mapStaging.archiveHandle = file
 		if file == nil {
 			return 0
 		}
@@ -185,10 +185,10 @@ func openMapgenArchive(name *byte) int32 {
 }
 
 func closeMapgenArchive() unsafe.Pointer {
-	file := mapStaging.archive
+	file := mapStaging.archiveHandle
 	if file != nil {
 		_ = cryptfile.Close()
-		mapStaging.archive = nil
+		mapStaging.archiveHandle = nil
 	}
 	return file
 }
@@ -233,7 +233,7 @@ func mapgenInitializeAreaArchive(directory string) int32 {
 	ifs.Remove(alloc.GoString(oldObjects))
 	ifs.Remove(alloc.GoString(blendObjects))
 
-	GetServer().Nox_xxx_mapReset5028E0()
+	GetServer().ResetMapStaging_5028E0()
 	archivePath, release := alloc.CString(directory + archive)
 	defer release()
 	setMapgenArchivePath(archivePath)
@@ -276,12 +276,12 @@ func selectMapgenArchiveRecord(index int32) int32 {
 }
 
 func seekMapgenArchiveRecord(index int32) unsafe.Pointer {
-	if mapStaging.archive == nil || index < 0 || index >= int32(mapArchive.archiveRecordCount) {
+	if mapStaging.archiveHandle == nil || index < 0 || index >= int32(mapArchive.archiveRecordCount) {
 		return nil
 	}
 	offset := binary.LittleEndian.Uint32(unsafe.Slice((*byte)(game4MapRecord(index)), game4MapRecordBytes)[72:])
-	_, _ = nativeFileByHandle(mapStaging.archive).Seek(mapgenArchiveNativeLong(int64(offset)), io.SeekStart)
-	return mapStaging.archive
+	_, _ = nativeFileByHandle(mapStaging.archiveHandle).Seek(mapgenArchiveNativeLong(int64(offset)), io.SeekStart)
+	return mapStaging.archiveHandle
 }
 
 func mapgenArchiveCoordinate(index int32, offset int) float64 {
@@ -296,15 +296,15 @@ func loadMapgenAreaRecord(index int32) int32 {
 	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
 		return 0
 	}
-	GetServer().Nox_xxx_free503F40()
+	GetServer().FreeMapStaging_503F40()
 	*memmap.PtrUint32(0x5D4594, 1599572) = math.MaxUint32
 	mapArchive.objectsPlaced = 0
 	if openMapgenArchive((*byte)(mapStaging.archivePath)) == 0 || seekMapgenArchiveRecord(index) == nil || !mapgenLoadCurrent503830() {
 		closeMapgenArchive()
 		return 0
 	}
-	mapStaging.loadedIndex = uint32(index)
-	mapStaging.tilesPlaced = 0
+	mapStaging.loadedArchiveIndex = uint32(index)
+	mapStaging.placementFlag = 0
 	mapArchive.selectedArchiveIndex = uint32(index)
 	closeMapgenArchive()
 	return 1

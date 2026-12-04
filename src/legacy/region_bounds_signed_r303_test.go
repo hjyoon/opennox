@@ -107,7 +107,7 @@ func TestRegionBoundsSignedCGoR303(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(region) <= 1<<32-1 || uintptr(bounds) <= 1<<32-1) {
 				t.Fatalf("native C allocations must exceed 4GiB: region=%p bounds=%p", region, bounds)
 			}
-			Sub_428170(region, bounds)
+			MapRegionBounds_428170(region, bounds)
 			if output.Bounds != tc.want {
 				t.Errorf("original signed bounds=%v, want %v", output.Bounds, tc.want)
 			}

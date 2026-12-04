@@ -618,7 +618,7 @@ func mainloopConnectOrHost() (again bool, _ error) {
 		return false, nil
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameFlag23) && noxflags.HasEngine(noxflags.EngineFlag1) {
-		legacy.Sub_4D39F0(datapath.Data())
+		legacy.InitializeMapgenAreaArchive_4D39F0(datapath.Data())
 		if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
 			noxServer.nox_xxx_mapSwitchLevel_4D12E0(false)
 			return false, nil

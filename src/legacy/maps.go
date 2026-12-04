@@ -73,12 +73,12 @@ func nox_xxx_nxzCompressFile_57BDD0(a1, a2 *C.char) int32 {
 
 //export nox_xxx_mapReset_5028E0
 func nox_xxx_mapReset_5028E0() {
-	GetServer().Nox_xxx_mapReset5028E0()
+	GetServer().ResetMapStaging_5028E0()
 }
 
 //export nox_xxx_free_503F40
 func nox_xxx_free_503F40() {
-	GetServer().Nox_xxx_free503F40()
+	GetServer().FreeMapStaging_503F40()
 }
 
 //export sub_51A100

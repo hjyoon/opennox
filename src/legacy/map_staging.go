@@ -12,15 +12,15 @@ import (
 )
 
 type mapStagingState struct {
-	loadedIndex  uint32
-	tilesPlaced  uint32
-	archive      unsafe.Pointer
-	archivePath  unsafe.Pointer
-	stagingPath  unsafe.Pointer
-	objectHead   *mapStagedObject
-	wallHead     *mapStagedWall
-	waypointHead *mapStagedWaypoint
-	tileHead     *mapStagedFloorTile
+	loadedArchiveIndex uint32              // GAME.EXE 0075AD8C. The loaded archive record index, reset at 005028E7.
+	placementFlag      uint32              // GAME.EXE 0075AD88. 00503DFD sets this after the placement pipeline.
+	archiveHandle      unsafe.Pointer      // GAME.EXE 0075ADF4. The open file handle stored at 00502DC6.
+	archivePath        unsafe.Pointer      // GAME.EXE 0075ADF8. Archive path buffer allocated at 0050296E.
+	stagingPath        unsafe.Pointer      // GAME.EXE 0075ADFC. Staging path buffer allocated at 0050298B.
+	objectHead         *mapStagedObject    // GAME.EXE 0075ADC8. Head of staged objects, published at 005048D2.
+	wallHead           *mapStagedWall      // GAME.EXE 0075ADC0. Head of staged walls, published at 005042C2.
+	waypointHead       *mapStagedWaypoint  // GAME.EXE 0075ADD0. Head of staged waypoints, read during cleanup at 00503F73.
+	tileHead           *mapStagedFloorTile // GAME.EXE 0075ADD8. Head of staged floor tiles, published at 005040F5.
 }
 
 type mapStagedObject struct {
@@ -168,66 +168,66 @@ func mapAdjustStagedWaypoint(bounds *[8]int32, pos types.Pointf) types.Pointf {
 	return types.Ptf(x, y)
 }
 
-func Get_dword_5d4594_1599480() uint32 {
-	return mapStaging.loadedIndex
+func GetLoadedMapgenArchiveIndex_75AD8C() uint32 {
+	return mapStaging.loadedArchiveIndex
 }
 
-func Set_dword_5d4594_1599480(v uint32) {
-	mapStaging.loadedIndex = v
+func SetLoadedMapgenArchiveIndex_75AD8C(index uint32) {
+	mapStaging.loadedArchiveIndex = index
 }
 
-func Get_dword_5d4594_1599476() int {
-	return int(mapStaging.tilesPlaced)
+func GetMapStagingPlacementFlag_75AD88() int {
+	return int(mapStaging.placementFlag)
 }
 
-func Set_dword_5d4594_1599476(v int) {
-	mapStaging.tilesPlaced = uint32(v)
+func SetMapStagingPlacementFlag_75AD88(flag int) {
+	mapStaging.placementFlag = uint32(flag)
 }
 
-func Get_dword_5d4594_1599588() unsafe.Pointer {
+func GetMapgenArchivePathBuffer_75ADF8() unsafe.Pointer {
 	return mapStaging.archivePath
 }
 
-func Set_dword_5d4594_1599588(v unsafe.Pointer) {
-	mapStaging.archivePath = v
+func SetMapgenArchivePathBuffer_75ADF8(path unsafe.Pointer) {
+	mapStaging.archivePath = path
 }
 
-func Get_dword_5d4594_1599592() unsafe.Pointer {
+func GetMapgenStagingPathBuffer_75ADFC() unsafe.Pointer {
 	return mapStaging.stagingPath
 }
 
-func Set_dword_5d4594_1599592(v unsafe.Pointer) {
-	mapStaging.stagingPath = v
+func SetMapgenStagingPathBuffer_75ADFC(path unsafe.Pointer) {
+	mapStaging.stagingPath = path
 }
 
-func Get_dword_5d4594_1599540() unsafe.Pointer {
+func GetStagedMapObjectHead_75ADC8() unsafe.Pointer {
 	return unsafe.Pointer(mapStaging.objectHead)
 }
 
-func Set_dword_5d4594_1599540(v unsafe.Pointer) {
-	mapStaging.objectHead = (*mapStagedObject)(v)
+func SetStagedMapObjectHead_75ADC8(head unsafe.Pointer) {
+	mapStaging.objectHead = (*mapStagedObject)(head)
 }
 
-func Get_dword_5d4594_1599532() unsafe.Pointer {
+func GetStagedMapWallHead_75ADC0() unsafe.Pointer {
 	return unsafe.Pointer(mapStaging.wallHead)
 }
 
-func Set_dword_5d4594_1599532(v unsafe.Pointer) {
-	mapStaging.wallHead = (*mapStagedWall)(v)
+func SetStagedMapWallHead_75ADC0(head unsafe.Pointer) {
+	mapStaging.wallHead = (*mapStagedWall)(head)
 }
 
-func Get_dword_5d4594_1599548() unsafe.Pointer {
+func GetStagedMapWaypointHead_75ADD0() unsafe.Pointer {
 	return unsafe.Pointer(mapStaging.waypointHead)
 }
 
-func Set_dword_5d4594_1599548(v unsafe.Pointer) {
-	mapStaging.waypointHead = (*mapStagedWaypoint)(v)
+func SetStagedMapWaypointHead_75ADD0(head unsafe.Pointer) {
+	mapStaging.waypointHead = (*mapStagedWaypoint)(head)
 }
 
-func Get_dword_5d4594_1599556() unsafe.Pointer {
+func GetStagedMapFloorTileHead_75ADD8() unsafe.Pointer {
 	return unsafe.Pointer(mapStaging.tileHead)
 }
 
-func Set_dword_5d4594_1599556(v unsafe.Pointer) {
-	mapStaging.tileHead = (*mapStagedFloorTile)(v)
+func SetStagedMapFloorTileHead_75ADD8(head unsafe.Pointer) {
+	mapStaging.tileHead = (*mapStagedFloorTile)(head)
 }

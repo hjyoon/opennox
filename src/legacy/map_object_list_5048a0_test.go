@@ -10,24 +10,24 @@ import (
 )
 
 func TestMapObjectList5048A0PreservesNativePointersAndBothLinkSets(t *testing.T) {
-	oldHead := Get_dword_5d4594_1599540()
-	Set_dword_5d4594_1599540(nil)
+	oldHead := GetStagedMapObjectHead_75ADC8()
+	SetStagedMapObjectHead_75ADC8(nil)
 	first, freeFirst := alloc.NewHigh(server.Object{})
 	second, freeSecond := alloc.NewHigh(server.Object{})
 	t.Cleanup(func() {
-		for node := Get_dword_5d4594_1599540(); node != nil; {
+		for node := GetStagedMapObjectHead_75ADC8(); node != nil; {
 			next := MapObjectListNodeNext5048A0(node)
 			FreeMapObjectListNode5048A0(node)
 			node = next
 		}
-		Set_dword_5d4594_1599540(oldHead)
+		SetStagedMapObjectHead_75ADC8(oldHead)
 		freeSecond()
 		freeFirst()
 	})
 
 	firstNode := mapObjectListAdd5048A0(first)
-	if firstNode == nil || Get_dword_5d4594_1599540() != firstNode {
-		t.Fatalf("first node/head = %p/%p", firstNode, Get_dword_5d4594_1599540())
+	if firstNode == nil || GetStagedMapObjectHead_75ADC8() != firstNode {
+		t.Fatalf("first node/head = %p/%p", firstNode, GetStagedMapObjectHead_75ADC8())
 	}
 	if got := MapObjectListNodeObject5048A0(firstNode); got != first {
 		t.Fatalf("first object = %p, want %p", got, first)
@@ -40,8 +40,8 @@ func TestMapObjectList5048A0PreservesNativePointersAndBothLinkSets(t *testing.T)
 	}
 
 	secondNode := mapObjectListAdd5048A0(second)
-	if secondNode == nil || Get_dword_5d4594_1599540() != secondNode {
-		t.Fatalf("second node/head = %p/%p", secondNode, Get_dword_5d4594_1599540())
+	if secondNode == nil || GetStagedMapObjectHead_75ADC8() != secondNode {
+		t.Fatalf("second node/head = %p/%p", secondNode, GetStagedMapObjectHead_75ADC8())
 	}
 	if got := MapObjectListNodeObject5048A0(secondNode); got != second {
 		t.Fatalf("second object = %p, want %p", got, second)

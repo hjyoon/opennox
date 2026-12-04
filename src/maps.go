@@ -60,7 +60,7 @@ var (
 			return noxServer.Nox_server_mapRWScriptData_504F90(cf, a1)
 		}},
 		{Name: "ObjectTOC", Fnc: legacy.Nox_server_mapRWObjectTOC_428B30},
-		{Name: "ObjectData", Fnc: nox_server_mapRWObjectData_504CF0},
+		{Name: "ObjectData", Fnc: readWriteMapObjectSection_504CF0},
 	}
 	noxMapSectByName = make(map[string]*mapSection)
 )
@@ -376,7 +376,7 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 	return nil
 }
 
-func nox_server_mapRWObjectData_504CF0_Read(cf *cryptfile.CryptFile, a2 unsafe.Pointer, v16 unsafe.Pointer) error {
+func readMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer, regionBounds unsafe.Pointer) error {
 	s := noxServer
 	typeCode, _ := cf.ReadU16()
 	if typeCode == 0 {
@@ -384,18 +384,18 @@ func nox_server_mapRWObjectData_504CF0_Read(cf *cryptfile.CryptFile, a2 unsafe.P
 	}
 	for {
 		_, _ = cf.ReadAlignedU32()
-		typInd := mapObjectTypeIndexForCode_42C2B0(typeCode)
-		typ := s.Types.ByInd(typInd)
+		typeIndex := mapObjectTypeIndexForCode_42C2B0(typeCode)
+		typ := s.Types.ByInd(typeIndex)
 		if typ == nil {
 			cf.Close()
-			return fmt.Errorf("cannot find object with type: %d", typInd)
+			return fmt.Errorf("cannot find object with type: %d", typeIndex)
 		}
 		obj := s.Objs.NewObject(typ)
-		var xferArg unsafe.Pointer
-		if a2 != nil {
-			xferArg = v16
+		var transferBounds unsafe.Pointer
+		if region != nil {
+			transferBounds = regionBounds
 		}
-		if err := obj.CallXfer(xferArg); err != nil {
+		if err := obj.CallXfer(transferBounds); err != nil {
 			cf.Close()
 			return fmt.Errorf("xfer decode failed for %s: %w", typ.String(), err)
 		}
@@ -408,8 +408,8 @@ func nox_server_mapRWObjectData_504CF0_Read(cf *cryptfile.CryptFile, a2 unsafe.P
 			restoreDecay = true
 		}
 		var placementOffset *ntype.Point32
-		if a2 != nil {
-			placementOffset = (*ntype.Point32)(v16)
+		if region != nil {
+			placementOffset = (*ntype.Point32)(regionBounds)
 		}
 		if legacy.Nox_xxx_servMapLoadPlaceObj_4F3F50(obj, nil, placementOffset) == 1 && restoreDecay {
 			legacy.Nox_xxx_unitSetDecayTime_511660(obj, decayFrames)
@@ -421,28 +421,28 @@ func nox_server_mapRWObjectData_504CF0_Read(cf *cryptfile.CryptFile, a2 unsafe.P
 	}
 }
 
-func nox_server_mapRWObjectData_504CF0_Write(cf *cryptfile.CryptFile, a2 unsafe.Pointer) error {
+func writeMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	s := noxServer
 	for it := s.Objs.First(); it != nil; it = it.Next() {
 		pos := it.Pos()
-		if a2 == nil || sub_4280E0(image.Point{X: int(pos.X), Y: int(pos.Y)}, a2) {
+		if region == nil || mapRegionContainsPoint_4280E0(image.Point{X: int(pos.X), Y: int(pos.Y)}, region) {
 			if objectTypeHasIcon_4E3B80(int(it.TypeInd)) && saveMapObjectAndInventory_51DF90(cf, it) == 0 {
 				return fmt.Errorf("cannot write object %s", it.String())
 			}
 		}
 	}
 	for obj := s.Objs.MissileList; obj != nil; obj = obj.Next() {
-		if a2 != nil {
+		if region != nil {
 			pos := obj.Pos()
-			if !sub_4280E0(image.Point{X: int(pos.X), Y: int(pos.Y)}, a2) {
+			if !mapRegionContainsPoint_4280E0(image.Point{X: int(pos.X), Y: int(pos.Y)}, region) {
 				continue
 			}
 		}
 		if obj.Class().Has(object.ClassWeapon) && obj.SubClass()&0x40 != 0 {
 			pos := obj.Pos()
-			v6 := obj.FirstItem()
-			v6.PosVec = pos
-			saveMapObjectAndInventory_51DF90(cf, v6)
+			item := obj.FirstItem()
+			item.PosVec = pos
+			saveMapObjectAndInventory_51DF90(cf, item)
 		} else if objectTypeHasIcon_4E3B80(int(obj.TypeInd)) && saveMapObjectAndInventory_51DF90(cf, obj) == 0 {
 			return fmt.Errorf("cannot write upd object %s", obj.String())
 		}
@@ -458,57 +458,57 @@ func nox_server_mapRWObjectData_504CF0_Write(cf *cryptfile.CryptFile, a2 unsafe.
 	return nil
 }
 
-func sub_4280E0(pt image.Point, a2p unsafe.Pointer) bool {
-	a2 := unsafe.Slice((*int32)(a2p), 8)
-	if pt.X < int(a2[2]) || pt.X > int(a2[4]) {
+func mapRegionContainsPoint_4280E0(pt image.Point, region unsafe.Pointer) bool {
+	corners := unsafe.Slice((*int32)(region), 8)
+	if pt.X < int(corners[2]) || pt.X > int(corners[4]) {
 		return false
 	}
-	if pt.Y < int(a2[1]) || pt.Y > int(a2[7]) {
+	if pt.Y < int(corners[1]) || pt.Y > int(corners[7]) {
 		return false
 	}
-	if pt.Y > int(a2[3]) {
-		if pt.X < int(a2[2])+pt.Y-int(a2[3]) {
+	if pt.Y > int(corners[3]) {
+		if pt.X < int(corners[2])+pt.Y-int(corners[3]) {
 			return false
 		}
-	} else if pt.X < int(a2[0])+int(a2[1])-pt.Y {
+	} else if pt.X < int(corners[0])+int(corners[1])-pt.Y {
 		return false
 	}
-	if pt.Y > int(a2[5]) {
-		if pt.X > int(a2[4])+int(a2[5])-pt.Y {
+	if pt.Y > int(corners[5]) {
+		if pt.X > int(corners[4])+int(corners[5])-pt.Y {
 			return false
 		}
-	} else if pt.X > int(a2[0])+pt.Y-int(a2[1]) {
+	} else if pt.X > int(corners[0])+pt.Y-int(corners[1]) {
 		return false
 	}
 	return true
 }
 
-func nox_server_mapRWObjectData_504CF0(cf *cryptfile.CryptFile, ptr unsafe.Pointer) error {
+func readWriteMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	if vers, _ := cf.ReadWriteU16(1); vers > 1 {
 		return fmt.Errorf("wrong section version: %d", int(vers))
 	}
-	v16p, free := alloc.Malloc(16)
+	regionBounds, free := alloc.Malloc(16)
 	defer free()
-	if ptr != nil {
-		legacy.Sub_428170(ptr, v16p)
+	if region != nil {
+		legacy.MapRegionBounds_428170(region, regionBounds)
 	}
 	if cf.ReadOnly() {
-		return nox_server_mapRWObjectData_504CF0_Read(cf, ptr, v16p)
+		return readMapObjectSection_504CF0(cf, region, regionBounds)
 	}
-	return nox_server_mapRWObjectData_504CF0_Write(cf, ptr)
+	return writeMapObjectSection_504CF0(cf, region)
 }
 
-func (s *Server) Nox_xxx_mapReset5028E0() {
-	legacy.Set_dword_5d4594_1599480(math.MaxUint32)
+func (s *Server) ResetMapStaging_5028E0() {
+	legacy.SetLoadedMapgenArchiveIndex_75AD8C(math.MaxUint32)
 	*memmap.PtrUint32(0x5D4594, 1599572) = math.MaxUint32
-	legacy.Set_dword_5d4594_1599476(0)
-	legacy.Set_dword_5d4594_1599540(nil)
+	legacy.SetMapStagingPlacementFlag_75AD88(0)
+	legacy.SetStagedMapObjectHead_75ADC8(nil)
 	*memmap.PtrUint32(0x5D4594, 1599544) = 0
-	legacy.Set_dword_5d4594_1599532(nil)
+	legacy.SetStagedMapWallHead_75ADC0(nil)
 	*memmap.PtrUint32(0x5D4594, 1599536) = 0
-	legacy.Set_dword_5d4594_1599556(nil)
+	legacy.SetStagedMapFloorTileHead_75ADD8(nil)
 	*memmap.PtrUint32(0x5D4594, 1599560) = 0
-	legacy.Set_dword_5d4594_1599548(nil)
+	legacy.SetStagedMapWaypointHead_75ADD0(nil)
 	*memmap.PtrUint32(0x5D4594, 1599552) = 0
 	s.MapGroups.Refs = nil
 	*memmap.PtrUint32(0x5D4594, 1599568) = 0
@@ -517,30 +517,30 @@ func (s *Server) Nox_xxx_mapReset5028E0() {
 	*memmap.PtrUint32(0x5D4594, 1599492) = 0
 	*memmap.PtrUint32(0x5D4594, 1599496) = 0
 	alloc.Memset(memmap.PtrOff(0x5D4594, 1599500), 0, 32)
-	if legacy.Get_dword_5d4594_1599588() == nil {
+	if legacy.GetMapgenArchivePathBuffer_75ADF8() == nil {
 		p, _ := alloc.Malloc(2048)
-		legacy.Set_dword_5d4594_1599588(p)
+		legacy.SetMapgenArchivePathBuffer_75ADF8(p)
 	}
-	if legacy.Get_dword_5d4594_1599592() == nil {
+	if legacy.GetMapgenStagingPathBuffer_75ADFC() == nil {
 		p, _ := alloc.Malloc(2048)
-		legacy.Set_dword_5d4594_1599592(p)
+		legacy.SetMapgenStagingPathBuffer_75ADFC(p)
 	}
 }
 
-func (s *Server) Nox_xxx_free503F40() {
+func (s *Server) FreeMapStaging_503F40() {
 	{
 		var next unsafe.Pointer
-		for v0 := legacy.Get_dword_5d4594_1599540(); v0 != nil; v0 = next {
-			next = legacy.MapObjectListNodeNext5048A0(v0)
-			if legacy.Get_dword_5d4594_1599476() == 0 {
-				s.Objs.FreeObject(legacy.MapObjectListNodeObject5048A0(v0))
+		for node := legacy.GetStagedMapObjectHead_75ADC8(); node != nil; node = next {
+			next = legacy.MapObjectListNodeNext5048A0(node)
+			if legacy.GetMapStagingPlacementFlag_75AD88() == 0 {
+				s.Objs.FreeObject(legacy.MapObjectListNodeObject5048A0(node))
 			}
-			legacy.FreeMapObjectListNode5048A0(v0)
+			legacy.FreeMapObjectListNode5048A0(node)
 		}
-		legacy.Set_dword_5d4594_1599540(nil)
+		legacy.SetStagedMapObjectHead_75ADC8(nil)
 	}
 
-	freePayloads := legacy.Get_dword_5d4594_1599476() == 0
+	freePayloads := legacy.GetMapStagingPlacementFlag_75AD88() == 0
 	legacy.FreeMapgenWaypointList503F40(freePayloads)
 	legacy.FreeMapgenTileList503F40()
 	legacy.FreeMapgenWallList503F40(freePayloads)
@@ -549,7 +549,7 @@ func (s *Server) Nox_xxx_free503F40() {
 		var next *server.MapGroupRef
 		for it := s.MapGroups.Refs; it != nil; it = next {
 			next = it.Next4
-			if legacy.Get_dword_5d4594_1599476() == 0 {
+			if legacy.GetMapStagingPlacementFlag_75AD88() == 0 {
 				var next2 *server.MapGroupItem
 				for it2 := it.Field0.List; it2 != nil; it2 = next2 {
 					next2 = it2.Next8
@@ -562,7 +562,7 @@ func (s *Server) Nox_xxx_free503F40() {
 	}
 	*memmap.PtrUint32(0x5D4594, 1599568) = 0
 	s.MapGroups.Refs = nil
-	s.Nox_xxx_mapReset5028E0()
+	s.ResetMapStaging_5028E0()
 }
 
 func nox_xxx_mapSetDataDefault_416500() {

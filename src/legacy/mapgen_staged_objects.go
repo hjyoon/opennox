@@ -8,8 +8,8 @@ import (
 )
 
 func firstMapgenStagedObject() *server.Object {
-	loaded := mapStaging.loadedIndex
-	ready := loaded == mapArchive.selectedArchiveIndex && int32(loaded) != -1 && mapStaging.tilesPlaced != 1
+	loaded := mapStaging.loadedArchiveIndex
+	ready := loaded == mapArchive.selectedArchiveIndex && int32(loaded) != -1 && mapStaging.placementFlag != 1
 	if !ready && loadMapgenAreaRecord(int32(mapArchive.selectedArchiveIndex)) == 0 {
 		return nil
 	}
@@ -27,7 +27,7 @@ func nextMapgenStagedObject(object *server.Object) *server.Object {
 }
 
 func positionMapgenStagedObject(object *server.Object, out *mapgenWorldPoint) bool {
-	if mapStaging.loadedIndex != mapArchive.selectedArchiveIndex || int32(mapStaging.loadedIndex) == -1 || mapStaging.tilesPlaced == 1 {
+	if mapStaging.loadedArchiveIndex != mapArchive.selectedArchiveIndex || int32(mapStaging.loadedArchiveIndex) == -1 || mapStaging.placementFlag == 1 {
 		return false
 	}
 	origin := mapgenWorldPoint{

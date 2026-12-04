@@ -27,28 +27,28 @@ func TestMapReset5028E0ClearsOriginalSlotsAndPreservesLazyBuffers(t *testing.T) 
 	oldLastID := *memmap.PtrUint32(blob, 1599572)
 	oldLegacyGroupRef := *memmap.PtrUint32(blob, 1599564)
 	oldAdjacent := *memmap.PtrUint32(blob, 1599576)
-	oldIndex := legacy.Get_dword_5d4594_1599480()
-	oldFlag := legacy.Get_dword_5d4594_1599476()
-	oldListA := legacy.Get_dword_5d4594_1599540()
-	oldListB := legacy.Get_dword_5d4594_1599532()
-	oldListC := legacy.Get_dword_5d4594_1599556()
-	oldListD := legacy.Get_dword_5d4594_1599548()
-	oldBufferA := legacy.Get_dword_5d4594_1599588()
-	oldBufferB := legacy.Get_dword_5d4594_1599592()
+	oldIndex := legacy.GetLoadedMapgenArchiveIndex_75AD8C()
+	oldFlag := legacy.GetMapStagingPlacementFlag_75AD88()
+	oldListA := legacy.GetStagedMapObjectHead_75ADC8()
+	oldListB := legacy.GetStagedMapWallHead_75ADC0()
+	oldListC := legacy.GetStagedMapFloorTileHead_75ADD8()
+	oldListD := legacy.GetStagedMapWaypointHead_75ADD0()
+	oldBufferA := legacy.GetMapgenArchivePathBuffer_75ADF8()
+	oldBufferB := legacy.GetMapgenStagingPathBuffer_75ADFC()
 
 	list, freeList := alloc.MallocHigh(16)
 	bufferA, freeBufferA := alloc.MallocHigh(2048)
 	bufferB, freeBufferB := alloc.MallocHigh(2048)
 	var newBufferA, newBufferB unsafe.Pointer
 	t.Cleanup(func() {
-		legacy.Set_dword_5d4594_1599480(oldIndex)
-		legacy.Set_dword_5d4594_1599476(oldFlag)
-		legacy.Set_dword_5d4594_1599540(oldListA)
-		legacy.Set_dword_5d4594_1599532(oldListB)
-		legacy.Set_dword_5d4594_1599556(oldListC)
-		legacy.Set_dword_5d4594_1599548(oldListD)
-		legacy.Set_dword_5d4594_1599588(oldBufferA)
-		legacy.Set_dword_5d4594_1599592(oldBufferB)
+		legacy.SetLoadedMapgenArchiveIndex_75AD8C(oldIndex)
+		legacy.SetMapStagingPlacementFlag_75AD88(oldFlag)
+		legacy.SetStagedMapObjectHead_75ADC8(oldListA)
+		legacy.SetStagedMapWallHead_75ADC0(oldListB)
+		legacy.SetStagedMapFloorTileHead_75ADD8(oldListC)
+		legacy.SetStagedMapWaypointHead_75ADD0(oldListD)
+		legacy.SetMapgenArchivePathBuffer_75ADF8(oldBufferA)
+		legacy.SetMapgenStagingPathBuffer_75ADFC(oldBufferB)
 		*memmap.PtrUint32(blob, 1599572) = oldLastID
 		*memmap.PtrUint32(blob, 1599564) = oldLegacyGroupRef
 		*memmap.PtrUint32(blob, 1599576) = oldAdjacent
@@ -66,14 +66,14 @@ func TestMapReset5028E0ClearsOriginalSlotsAndPreservesLazyBuffers(t *testing.T) 
 		freeList()
 	})
 
-	legacy.Set_dword_5d4594_1599480(17)
-	legacy.Set_dword_5d4594_1599476(1)
-	legacy.Set_dword_5d4594_1599540(list)
-	legacy.Set_dword_5d4594_1599532(list)
-	legacy.Set_dword_5d4594_1599556(list)
-	legacy.Set_dword_5d4594_1599548(list)
-	legacy.Set_dword_5d4594_1599588(bufferA)
-	legacy.Set_dword_5d4594_1599592(bufferB)
+	legacy.SetLoadedMapgenArchiveIndex_75AD8C(17)
+	legacy.SetMapStagingPlacementFlag_75AD88(1)
+	legacy.SetStagedMapObjectHead_75ADC8(list)
+	legacy.SetStagedMapWallHead_75ADC0(list)
+	legacy.SetStagedMapFloorTileHead_75ADD8(list)
+	legacy.SetStagedMapWaypointHead_75ADD0(list)
+	legacy.SetMapgenArchivePathBuffer_75ADF8(bufferA)
+	legacy.SetMapgenStagingPathBuffer_75ADFC(bufferB)
 	*memmap.PtrUint32(blob, 1599572) = 17
 	*memmap.PtrUint32(blob, 1599564) = 0x12345678
 	*memmap.PtrUint32(blob, 1599576) = 0x12345678
@@ -82,19 +82,19 @@ func TestMapReset5028E0ClearsOriginalSlotsAndPreservesLazyBuffers(t *testing.T) 
 	}
 	s := &Server{Server: &server.Server{}}
 	s.MapGroups.Refs = &server.MapGroupRef{}
-	s.Nox_xxx_mapReset5028E0()
+	s.ResetMapStaging_5028E0()
 
-	if got := legacy.Get_dword_5d4594_1599480(); got != math.MaxUint32 {
+	if got := legacy.GetLoadedMapgenArchiveIndex_75AD8C(); got != math.MaxUint32 {
 		t.Fatalf("map index = %#x, want -1", got)
 	}
 	if got := *memmap.PtrUint32(blob, 1599572); got != math.MaxUint32 {
 		t.Fatalf("last map ID = %#x, want -1", got)
 	}
-	if got := legacy.Get_dword_5d4594_1599476(); got != 0 {
+	if got := legacy.GetMapStagingPlacementFlag_75AD88(); got != 0 {
 		t.Fatalf("map flag = %d, want 0", got)
 	}
-	if legacy.Get_dword_5d4594_1599540() != nil || legacy.Get_dword_5d4594_1599532() != nil ||
-		legacy.Get_dword_5d4594_1599556() != nil || legacy.Get_dword_5d4594_1599548() != nil || s.MapGroups.Refs != nil {
+	if legacy.GetStagedMapObjectHead_75ADC8() != nil || legacy.GetStagedMapWallHead_75ADC0() != nil ||
+		legacy.GetStagedMapFloorTileHead_75ADD8() != nil || legacy.GetStagedMapWaypointHead_75ADD0() != nil || s.MapGroups.Refs != nil {
 		t.Fatal("map list head retained after reset")
 	}
 	for _, off := range zeroSlots {
@@ -109,15 +109,15 @@ func TestMapReset5028E0ClearsOriginalSlotsAndPreservesLazyBuffers(t *testing.T) 
 	if got := *memmap.PtrUint32(blob, 1599576); got != 0x12345678 {
 		t.Fatalf("adjacent map slot = %#x, want unchanged value", got)
 	}
-	if legacy.Get_dword_5d4594_1599588() != bufferA || legacy.Get_dword_5d4594_1599592() != bufferB {
+	if legacy.GetMapgenArchivePathBuffer_75ADF8() != bufferA || legacy.GetMapgenStagingPathBuffer_75ADFC() != bufferB {
 		t.Fatal("reset replaced existing map buffers")
 	}
 
-	legacy.Set_dword_5d4594_1599588(nil)
-	legacy.Set_dword_5d4594_1599592(nil)
-	s.Nox_xxx_mapReset5028E0()
-	newBufferA = legacy.Get_dword_5d4594_1599588()
-	newBufferB = legacy.Get_dword_5d4594_1599592()
+	legacy.SetMapgenArchivePathBuffer_75ADF8(nil)
+	legacy.SetMapgenStagingPathBuffer_75ADFC(nil)
+	s.ResetMapStaging_5028E0()
+	newBufferA = legacy.GetMapgenArchivePathBuffer_75ADF8()
+	newBufferB = legacy.GetMapgenStagingPathBuffer_75ADFC()
 	if newBufferA == nil || newBufferB == nil || newBufferA == newBufferB {
 		t.Fatal("reset did not allocate two distinct map buffers")
 	}

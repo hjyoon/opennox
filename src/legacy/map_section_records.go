@@ -79,7 +79,7 @@ func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ unsafe.Pointer)
 	return readWriteMapObjectTypeTOC_428B30(cf)
 }
 
-func Sub_428170(region, bounds unsafe.Pointer) {
+func MapRegionBounds_428170(region, bounds unsafe.Pointer) {
 	*(*[4]int32)(bounds) = mapWallRegionBounds((*[8]int32)(region))
 }
 

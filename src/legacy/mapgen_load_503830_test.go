@@ -22,7 +22,7 @@ type mapgenLoadServer503830 struct {
 	freed *int
 }
 
-func (s mapgenLoadServer503830) Nox_xxx_free503F40() { *s.freed++ }
+func (s mapgenLoadServer503830) FreeMapStaging_503F40() { *s.freed++ }
 
 type mapgenWireSection503830 struct {
 	name    string

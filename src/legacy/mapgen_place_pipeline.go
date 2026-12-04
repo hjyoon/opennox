@@ -151,9 +151,9 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			return mapgenPlacePoint503B30{x: fixed.x, y: fixed.y}, ok
 		},
 		placementReady: func() bool {
-			loaded := mapStaging.loadedIndex
+			loaded := mapStaging.loadedArchiveIndex
 			return loaded == mapArchive.selectedArchiveIndex && int32(loaded) != -1 &&
-				mapStaging.tilesPlaced != 1
+				mapStaging.placementFlag != 1
 		},
 		loadSelected: func() bool {
 			return loadMapgenAreaRecord(int32(mapArchive.selectedArchiveIndex)) != 0
@@ -212,7 +212,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			GetServer().S().Objs.ObjectsClearPending()
 		},
 		markPlaced: func() {
-			mapStaging.tilesPlaced = 1
+			mapStaging.placementFlag = 1
 		},
 		hasScriptPayload: func() bool {
 			return mapArchive.objectsPlaced != 0

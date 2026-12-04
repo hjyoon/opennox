@@ -814,9 +814,9 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 }
 
 func sub_4D3C30() {
-	noxServer.Nox_xxx_free503F40()
+	noxServer.FreeMapStaging_503F40()
 	legacy.ClearLastGeneratedWaypoint_51D0E0()
-	legacy.Sub_502DF0()
+	legacy.CloseMapgenArchive_502DF0()
 }
 
 func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error {
@@ -832,7 +832,7 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 		mname = alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 1523080)))
 	} else if strings.HasPrefix(mname, "#") {
 		v3 := datapath.Data()
-		legacy.Sub_4D39F0(v3)
+		legacy.InitializeMapgenAreaArchive_4D39F0(v3)
 		v13 := mname[1:]
 		if i := strings.IndexByte(mname, '.'); i > 0 {
 			v13 = mname[1:i]

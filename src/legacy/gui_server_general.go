@@ -44,7 +44,7 @@ func refreshServerGeneral4AD840() int32 {
 	if Get_nox_server_sendMotd_108752() != 0 {
 		markServerGeneralChoice(root, 10302)
 	}
-	if Sub_4D0D70() != 0 {
+	if MapCycleEnabled_4D0D70() != 0 {
 		markServerGeneralChoice(root, 10304)
 	}
 	if ServerSettingFlagEnabled_409F40(2) != 0 {
@@ -199,7 +199,7 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 		case 10302:
 			legacyWords.nox_server_sendMotd_108752 ^= 1
 		case 10304:
-			setMapCycleEnabled(int32(bool2int(Sub_4D0D70() == 0)))
+			setMapCycleEnabled_4D0D90(int32(bool2int(MapCycleEnabled_4D0D70() == 0)))
 		case 10305:
 			sub409EF0Native(2)
 		case 10306:

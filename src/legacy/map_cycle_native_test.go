@@ -26,20 +26,20 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 	}
 
 	for _, region := range [][]byte{
-		memmap.Slice(0x5d4594, mapCyclePathOff)[:mapCyclePathSize],
-		memmap.Slice(0x5d4594, mapCycleEntriesOff)[:mapCycleModes*mapCycleMapLimit*mapCycleRecordSize],
-		memmap.Slice(0x5d4594, mapCycleCountOff)[:4*mapCycleModes],
+		memmap.Slice(0x5d4594, mapCyclePathOffset_748720)[:mapCyclePathSize],
+		memmap.Slice(0x5d4594, mapCycleEntriesOffset_749B20)[:mapCycleModes*mapCycleMapLimit*mapCycleRecordSize],
+		memmap.Slice(0x5d4594, mapCycleCountsOffset_74E620)[:4*mapCycleModes],
 	} {
 		before := bytes.Clone(region)
 		t.Cleanup(func() { copy(region, before) })
 	}
-	wordA := memmap.PtrUint32(0x587000, 191836+8)
-	wordB := memmap.PtrUint32(0x587000, 191836+8*2)
-	header := memmap.PtrPtr(0x587000, 191832+8*2)
+	wordA := memmap.PtrUint32(0x587000, mapCycleModeFlagsOffset_5B5D5C+mapCycleModeRecordSize)
+	wordB := memmap.PtrUint32(0x587000, mapCycleModeFlagsOffset_5B5D5C+mapCycleModeRecordSize*2)
+	header := memmap.PtrPtr(0x587000, mapCycleSectionNamesOffset_5B5D58+mapCycleModeRecordSize*2)
 	mode, freeMode := alloc.CStringHigh("ModeB")
 	t.Cleanup(freeMode)
-	enabled := memmap.PtrUint32(0x5d4594, mapCycleEnabledOff)
-	mapFlags := memmap.PtrUint32(0x973f18, 2408+1392)
+	enabled := memmap.PtrUint32(0x5d4594, mapCycleEnabledOffset_74E658)
+	mapFlags := memmap.PtrUint32(0x973f18, MapMetadataModeFlagsOffset_974DF0)
 	oldWordA, oldWordB, oldHeader, oldMode, oldMapFlags := *wordA, *wordB, *header, *enabled, *mapFlags
 	t.Cleanup(func() {
 		*wordA, *wordB, *header, *enabled, *mapFlags = oldWordA, oldWordB, oldHeader, oldMode, oldMapFlags
@@ -76,11 +76,11 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		{1, []string{"unchecked.map", "Good.map"}},
 		{2, []string{"Other.map"}},
 	} {
-		if count := *mapCycleModeCount(tc.mode); int(count) != len(tc.want) {
+		if count := *mapCycleEntryCount(tc.mode); int(count) != len(tc.want) {
 			t.Fatalf("mode %d count = %d, want %d", tc.mode, count, len(tc.want))
 		}
 		for n, name := range tc.want {
-			offset := mapCycleEntriesOff + uintptr(int(tc.mode)*mapCycleMapLimit+n)*mapCycleRecordSize
+			offset := mapCycleEntriesOffset_749B20 + uintptr(int(tc.mode)*mapCycleMapLimit+n)*mapCycleRecordSize
 			if got := alloc.GoStringS(memmap.Slice(0x5d4594, offset)[:mapCycleRecordSize]); got != name {
 				t.Fatalf("mode %d map %d = %q, want %q", tc.mode, n, got, name)
 			}
@@ -90,21 +90,21 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		t.Fatal(err)
 	}
 	nox_xxx_loadMapCycle_4D0A30()
-	if *enabled != 0 || *mapCycleModeCount(1) != 0 || *mapCycleModeCount(2) != 0 {
-		t.Fatalf("missing cycle kept mode %d and counts %d, %d", *enabled, *mapCycleModeCount(1), *mapCycleModeCount(2))
+	if *enabled != 0 || *mapCycleEntryCount(1) != 0 || *mapCycleEntryCount(2) != 0 {
+		t.Fatalf("missing cycle kept mode %d and counts %d, %d", *enabled, *mapCycleEntryCount(1), *mapCycleEntryCount(2))
 	}
 }
 
 func TestQuestMapPoolNativePreservesSortedNamesGroupsAndHistory(t *testing.T) {
-	head := (*nativeListItem)(Get_nox_common_maplist())
+	head := (*intrusiveListNode425760)(Get_nox_common_maplist())
 	previous := *head
-	*head = nativeListItem{next: head, prev: head, head: head}
+	intrusiveListClear425760(head)
 	t.Cleanup(func() { *head = previous })
 	count, clock := questMapHistoryWords_4D0F60()
 	oldCount, oldClock := *count, *clock
 	oldFlags := Nox_mapToGameFlags
 	Nox_mapToGameFlags = func(mask int) noxflags.GameFlag { return noxflags.GameFlag(mask) }
-	suffix := memmap.Slice(0x587000, 192000)[:5]
+	suffix := memmap.Slice(0x587000, questMapExtensionOffset_5B5E00)[:5]
 	oldSuffix := bytes.Clone(suffix)
 	copy(suffix, ".map\x00")
 	for i := int32(0); i < 3; i++ {
@@ -128,7 +128,7 @@ func TestQuestMapPoolNativePreservesSortedNamesGroupsAndHistory(t *testing.T) {
 		item, free := alloc.NewHigh(Nox_map_list_item{})
 		t.Cleanup(free)
 		copy(item.Name[:], tc.name)
-		item.Field_6, item.Field_7 = tc.show, uint32(tc.flags)
+		item.Available, item.MapModeFlags = tc.show, uint32(tc.flags)
 		Nox_common_maplist_add_4D0760(item)
 	}
 	if got := ConsoleMapNames4D09B0(); !slices.Equal(got, []string{"Arena", "G_Root01", "Hidden", "Zeta", "g_Root02"}) {

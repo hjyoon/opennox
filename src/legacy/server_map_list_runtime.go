@@ -44,14 +44,14 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 	row := uintptr(0)
 	var title [100]uint16
 	var lookup ifs.PathLookup
-	for mapInfo := firstMapListItem(); mapInfo != nil; mapInfo = nextMapListItem(mapInfo) {
-		if mapInfo.Field_6 == 0 || mapListGameFlags4CFFC0(mapInfo)&mode == 0 {
+	for mapInfo := firstMapListEntry_4D09B0(); mapInfo != nil; mapInfo = nextMapListEntry_4D09C0(mapInfo) {
+		if mapInfo.Available == 0 || mapListGameModeFlags_4CFFC0(mapInfo)&mode == 0 {
 			continue
 		}
 		name := &mapInfo.Name[0]
 		color := serverOptionMapRowColor(&lookup, alloc.GoString(name), uint16(mode))
 		format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
-		formatServerOptionLabel(&title[0], format, formatValue{text: unsafe.Pointer(name)}, formatValue{number: int32(mapInfo.Field_8_0)}, formatValue{number: int32(mapInfo.Field_8_1)})
+		formatServerOptionLabel(&title[0], format, formatValue{text: unsafe.Pointer(name)}, formatValue{number: int32(mapInfo.MinRecommendedPlayers)}, formatValue{number: int32(mapInfo.MaxRecommendedPlayers)})
 		serverOptionText(list, 16397, unsafe.Pointer(&title[0]), color)
 		if compareLegacyStringBytes(unsafe.Pointer(current), unsafe.Pointer(name), -1) == 0 {
 			matched = true

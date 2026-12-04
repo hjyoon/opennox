@@ -368,7 +368,7 @@ func loadClientMap_4AC2B0(path string) error {
 		noxClient.preloadLocalPlayerSprites(localPlayer)
 	}
 	setUseSoloSaveMap_4DB230(0)
-	if *memmap.PtrInt32(0x973F18, 3800) < 0 {
+	if *memmap.PtrInt32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 {
 		if legacy.Sub_461450() == 1 {
 			legacy.Sub_461400()
 			legacy.Sub_461440(0)

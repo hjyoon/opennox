@@ -244,7 +244,7 @@ func TestNetworkTables256V2LiveCgoSettingsAndModes(t *testing.T) {
 					binary.LittleEndian.PutUint32(live[4*index:], 0x12345670+uint32(index))
 				}
 				for _, pair := range row.Cases {
-					if got, want := uint32(Sub_4D0DE0(pair[0])), 0x12345670+pair[1]; got != want {
+					if got, want := uint32(MapCycleIndex_4D0DE0(pair[0])), 0x12345670+pair[1]; got != want {
 						t.Fatalf("mode %#x value = %#x, original slot = %d", pair[0], got, pair[1])
 					}
 				}

@@ -73,7 +73,7 @@ func noxLoadMap(name string, opts mapLoadOptions) error {
 			return fmt.Errorf("Error checking map file %q: %w", name, err)
 		}
 	}
-	mode := mapMetadataGameFlags_4CFFA0(memmap.PtrOff(0x973F18, 2408))
+	mode := mapMetadataGameFlags_4CFFA0(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880))
 	if noxflags.HasGame(noxflags.GameOnline) {
 		if !ignoreMode && (mode == 0 || mode.Has(noxflags.GameModeCoopTeam)) {
 			return errors.New("Switching maps to Solo is not allowed")

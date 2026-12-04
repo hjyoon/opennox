@@ -23,10 +23,10 @@ func TestMapTypeQueriesNativeCEntries(t *testing.T) {
 		calls = append(calls, int32(value))
 		return noxflags.GameFlag(uint32(value) ^ 0x1210)
 	}
-	origin[348], entry.Field_7 = 0x87654321, 0xfedcba98
+	origin[348], entry.MapModeFlags = 0x87654321, 0xfedcba98
 	first, second := mapTypeQueriesC(unsafe.Pointer(origin), entry)
-	if first != int32(origin[348]^0x1210) || second != int32(entry.Field_7^0x1210) ||
-		!slices.Equal(calls, []int32{int32(origin[348]), int32(entry.Field_7)}) {
+	if first != int32(origin[348]^0x1210) || second != int32(entry.MapModeFlags^0x1210) ||
+		!slices.Equal(calls, []int32{int32(origin[348]), int32(entry.MapModeFlags)}) {
 		t.Fatalf("map flags returned %08x and %08x with inputs %v", uint32(first), uint32(second), calls)
 	}
 }

@@ -12,7 +12,7 @@ import (
 )
 
 func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
-	metadata := memmap.PtrT[[1462]byte](0x973F18, 2408)
+	metadata := memmap.PtrT[[1462]byte](0x973F18, MapMetadataOffset_974880)
 	fallback1, fallback2 := memmap.PtrUint8(0x5D4594, 741376), memmap.PtrUint8(0x5D4594, 741380)
 	original, old1, old2 := *metadata, *fallback1, *fallback2
 	t.Cleanup(func() { *metadata, *fallback1, *fallback2 = original, old1, old2 })

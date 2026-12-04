@@ -426,7 +426,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		return fmt.Errorf("failed to init tiles")
 	}
 	legacy.Nox_xxx_initSinCosTables_414C90()
-	legacy.Nox_xxx_loadMapCycle_4D0A30()
+	legacy.LoadMapCycle_4D0A30()
 	platform.RandSeedTime()
 	legacy.BuildQuestMapHistory_4D0E00()
 	noxServer.NetList.Init()

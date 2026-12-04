@@ -16,22 +16,22 @@ type nox_map_list_item = C.nox_map_list_item
 
 //export nox_xxx_mapGetTypeMB_4CFFA0
 func nox_xxx_mapGetTypeMB_4CFFA0(record unsafe.Pointer) C.int {
-	return C.int(mapMetadataFlags4CFFA0(record))
+	return C.int(mapMetadataGameModeFlags_4CFFA0(record))
 }
 
 //export sub_4CFFC0
 func sub_4CFFC0(entry *C.nox_map_list_item) C.int {
-	return C.int(mapListGameFlags4CFFC0((*Nox_map_list_item)(unsafe.Pointer(entry))))
+	return C.int(mapListGameModeFlags_4CFFC0((*Nox_map_list_item)(unsafe.Pointer(entry))))
 }
 
 //export nox_common_maplist_first_4D09B0
 func nox_common_maplist_first_4D09B0() *C.nox_map_list_item {
-	return (*C.nox_map_list_item)(unsafe.Pointer(firstMapListItem()))
+	return (*C.nox_map_list_item)(unsafe.Pointer(firstMapListEntry_4D09B0()))
 }
 
 //export nox_common_maplist_next_4D09C0
 func nox_common_maplist_next_4D09C0(entry *C.nox_map_list_item) *C.nox_map_list_item {
-	return (*C.nox_map_list_item)(unsafe.Pointer(nextMapListItem((*Nox_map_list_item)(unsafe.Pointer(entry)))))
+	return (*C.nox_map_list_item)(unsafe.Pointer(nextMapListEntry_4D09C0((*Nox_map_list_item)(unsafe.Pointer(entry)))))
 }
 
 //export nox_common_maplist_add_4D0760

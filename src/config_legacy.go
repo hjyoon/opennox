@@ -319,7 +319,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacy.Sub_4D0D90(bool2int(v != 0))
+			legacy.SetMapCycleEnabled_4D0D90(bool2int(v != 0))
 		case "LANFilters":
 			err := sub_432E50(kv.Value, 0)
 			if err != nil {
@@ -537,7 +537,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 					if err != nil {
 						return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 					}
-					legacy.Sub_4D0DC0(ci.Flags, v)
+					legacy.SetMapCycleIndex_4D0DC0(ci.Flags, v)
 					break
 				}
 			}
@@ -729,7 +729,7 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("SanctuaryHelp", strconv.Itoa(int(legacy.Get_nox_server_sanctuaryHelp_54276())))
 	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Uint32(0x587000, 81280))))
 	sect.Set("SendMessageOfTheDay", strconv.Itoa(int(legacy.Get_nox_server_sendMotd_108752())))
-	sect.Set("MapCycle", strconv.Itoa(legacy.Sub_4D0D70()))
+	sect.Set("MapCycle", strconv.Itoa(legacy.MapCycleEnabled_4D0D70()))
 	sect.Set("ConnectionType", strconv.Itoa(int(legacy.ServerConnectionType_5D53A0())))
 	sect.Set("InternetUpdateRate", strconv.Itoa(serverUpdateRate_40A6C0()))
 	sect.Set("LessonLimit", sub_4337B0())
@@ -759,7 +759,7 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 		int(v16), arr[0], arr[1], arr[2], arr[3], arr[4], arr[5], arr[6], arr[7], arr[8], arr[9], arr[10],
 	))
 	for _, ci := range configCycleIndexes {
-		sect.Set(ci.Name, strconv.Itoa(legacy.Sub_4D0DE0(ci.Flags)))
+		sect.Set(ci.Name, strconv.Itoa(legacy.MapCycleIndex_4D0DE0(ci.Flags)))
 	}
 }
 

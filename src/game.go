@@ -862,8 +862,8 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 		requestedMapPath := legacy.Sub_409B80() + ".map"
 		s.nox_xxx_gameSetMapPath_409D70(requestedMapPath)
 		liveSettings.NewGame = 0
-	} else if legacy.Sub_4D0D70() != 0 {
-		legacy.Nox_xxx_loadMapCycle_4D0A30()
+	} else if legacy.MapCycleEnabled_4D0D70() != 0 {
+		legacy.LoadMapCycle_4D0A30()
 		nextMapPath := legacy.NextMapCycleName_4D0CF0()
 		if nextMapPath != "" {
 			currentMapPath := s.nox_server_currentMapGetFilename_409B30()

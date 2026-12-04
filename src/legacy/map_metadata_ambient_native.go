@@ -10,6 +10,16 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const (
+	MapMetadataOffset_974880               = 2408
+	MapMetadataModeFlagsFieldOffset_4CFFA4 = 0x570
+	mapMetadataMinPlayersFieldOffset       = 0x574
+	mapMetadataMaxPlayersFieldOffset       = 0x575
+	MapMetadataModeFlagsOffset_974DF0      = MapMetadataOffset_974880 + MapMetadataModeFlagsFieldOffset_4CFFA4
+	MapMetadataMinPlayersOffset_974DF4     = MapMetadataOffset_974880 + mapMetadataMinPlayersFieldOffset
+	MapMetadataMaxPlayersOffset_974DF5     = MapMetadataOffset_974880 + mapMetadataMaxPlayersFieldOffset
+)
+
 func mapSectionTransfer(cf *cryptfile.CryptFile, field []byte) error {
 	if cf.ReadOnly() {
 		_, err := io.ReadFull(cf, field)
@@ -50,7 +60,7 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 	if version > 3 {
 		return fmt.Errorf("unsupported map metadata version %d", version)
 	}
-	dst := memmap.PtrT[[1462]byte](0x973F18, 2408)
+	dst := memmap.PtrT[[1462]byte](0x973F18, MapMetadataOffset_974880)
 	buf := *dst
 	if version >= 1 {
 		offset := 0
@@ -61,13 +71,13 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 			offset += size
 		}
 		if version == 2 {
-			for i := range 2 {
-				if err := mapSectionTransfer(cf, buf[1396+i:1397+i]); err != nil {
+			for i := mapMetadataMinPlayersFieldOffset; i <= mapMetadataMaxPlayersFieldOffset; i++ {
+				if err := mapSectionTransfer(cf, buf[i:i+1]); err != nil {
 					return err
 				}
 			}
 		} else if cf.ReadOnly() {
-			buf[1396], buf[1397] = 2, 16
+			buf[mapMetadataMinPlayersFieldOffset], buf[mapMetadataMaxPlayersFieldOffset] = 2, 16
 		}
 	}
 	if version < 3 {

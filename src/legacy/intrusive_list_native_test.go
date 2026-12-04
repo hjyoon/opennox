@@ -294,8 +294,8 @@ func TestIntrusiveListNativeMapListCABI(t *testing.T) {
 				mp := (*Nox_map_list_item)(p)
 				*mp = Nox_map_list_item{}
 				copy(mp.Name[:], name)
-				mp.Field_6, mp.Field_7, mp.Field_8_0, mp.Field_8_1, mp.Field_8_2 = -10-int32(i), 0xdeadface+uint32(i), 0xe1, 0xf2, 0xa55a
-				Sub_425770(mp)
+				mp.Available, mp.MapModeFlags, mp.MinRecommendedPlayers, mp.MaxRecommendedPlayers, mp.ReservedTail = -10-int32(i), 0xdeadface+uint32(i), 0xe1, 0xf2, 0xa55a
+				InitMapListEntry_425770(mp)
 				goInitialized := bytes.Clone(unsafe.Slice((*byte)(p), int(unsafe.Sizeof(*mp))))
 				if intrusiveListCallC(1, p, nil, 0) != uintptr(p) || !bytes.Equal(goInitialized, unsafe.Slice((*byte)(p), len(goInitialized))) {
 					t.Fatal("existing Go wrapper and actual public C initializer disagree")

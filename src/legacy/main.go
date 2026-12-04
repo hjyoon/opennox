@@ -39,5 +39,5 @@ func sub_4D0C80(line *C.char) int32 {
 	if line == nil {
 		return -1
 	}
-	return mapCycleModeIndex(GoString(line))
+	return mapCycleSectionMode_4D0C80(GoString(line))
 }

@@ -148,8 +148,8 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 		sc.consoleCommand("SET "+setting.name+" OFF", "", func() bool { return legacy.Nox_xxx_getServerSubFlags_409E60()&setting.mask == 0 })
 		sc.consoleCommand("SET "+setting.name+" ON", "", func() bool { return legacy.Nox_xxx_getServerSubFlags_409E60()&setting.mask != 0 })
 	}
-	sc.consoleCommand("SET CYCLE OFF", "", func() bool { return legacy.Sub_4D0D70() == 0 })
-	sc.consoleCommand("SET CYCLE ON", "", func() bool { return legacy.Sub_4D0D70() != 0 })
+	sc.consoleCommand("SET CYCLE OFF", "", func() bool { return legacy.MapCycleEnabled_4D0D70() == 0 })
+	sc.consoleCommand("SET CYCLE ON", "", func() bool { return legacy.MapCycleEnabled_4D0D70() != 0 })
 	sc.consoleCommand("SET PLAYERS 7", "", func() bool { return legacy.Nox_xxx_servGetPlrLimit_409FA0() == 7 })
 	sc.consoleCommand("SET QUALITY lan", "", func() bool { return legacy.ServerConnectionType_5D53A0() == 1 })
 	sc.consoleCommand("SET FRAMERATELIMITER", "", func() bool { return useFrameLimit })

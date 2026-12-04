@@ -42,14 +42,14 @@ func nox_common_scanAddMap(filename string) {
 		gameLog.Println("map list:", err)
 		return
 	}
-	mp, _ := alloc.New(legacy.Nox_map_list_item{})
-	legacy.Sub_425770(mp)
-	alloc.StrCopyZero(mp.Name[:], name)
-	mp.Field_6 = 1
-	mp.Field_7 = memmap.Uint32(0x973F18, 3800)
-	mp.Field_8_0 = memmap.Uint8(0x973F18, 3804)
-	mp.Field_8_1 = memmap.Uint8(0x973F18, 3805)
-	legacy.Nox_common_maplist_add_4D0760(mp)
+	entry, _ := alloc.New(legacy.Nox_map_list_item{})
+	legacy.InitMapListEntry_425770(entry)
+	alloc.StrCopyZero(entry.Name[:], name)
+	entry.Available = 1
+	entry.MapModeFlags = memmap.Uint32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0)
+	entry.MinRecommendedPlayers = memmap.Uint8(0x973F18, legacy.MapMetadataMinPlayersOffset_974DF4)
+	entry.MaxRecommendedPlayers = memmap.Uint8(0x973F18, legacy.MapMetadataMaxPlayersOffset_974DF5)
+	legacy.Nox_common_maplist_add_4D0760(entry)
 }
 
 func nox_xxx_checkHasSoloMaps() bool {

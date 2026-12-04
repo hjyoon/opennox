@@ -9,17 +9,17 @@ import (
 )
 
 func TestConsoleMapNamesUseNativeListLinksAndBoundedNames(t *testing.T) {
-	head := (*nativeListItem)(Get_nox_common_maplist())
+	head := (*intrusiveListNode425760)(Get_nox_common_maplist())
 	oldHead := *head
 	t.Cleanup(func() { *head = oldHead })
-	head.next, head.prev, head.head = head, head, head
+	intrusiveListClear425760(head)
 	names := []string{"war03b", "con02a", "012345678901"}
 	for _, name := range names {
 		mp, free := alloc.NewHigh(Nox_map_list_item{})
 		t.Cleanup(free)
 		copy(mp.Name[:], name)
-		it := (*nativeListItem)(unsafe.Pointer(mp))
-		it.next, it.prev, it.head = head, head.prev, head
+		it := &mp.list
+		it.next, it.prev, it.tag = head, head.prev, uintptr(unsafe.Pointer(head))
 		head.prev.next, head.prev = it, it
 	}
 	if got := ConsoleMapNames4D09B0(); !reflect.DeepEqual(got, names) {

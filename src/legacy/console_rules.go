@@ -219,10 +219,10 @@ func ConsoleSetCycle(index, count int, token func(int) *uint16) bool {
 	}
 	switch strings.ToLower(alloc.GoString16(token(index))) {
 	case "on":
-		setMapCycleEnabled(1)
+		setMapCycleEnabled_4D0D90(1)
 		printConsoleCommand(consoleCommandString("MapCycleOn"))
 	case "off":
-		setMapCycleEnabled(0)
+		setMapCycleEnabled_4D0D90(0)
 		printConsoleCommand(consoleCommandString("MapCycleOff"))
 	default:
 		return false

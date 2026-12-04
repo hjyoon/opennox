@@ -13,7 +13,9 @@ import (
 )
 
 //export nox_xxx_getSomeMapName_4D0CF0
-func nox_xxx_getSomeMapName_4D0CF0() *C.char { return (*C.char)(unsafe.Pointer(nextMapCycleName())) }
+func nox_xxx_getSomeMapName_4D0CF0() *C.char {
+	return (*C.char)(unsafe.Pointer(nextMapCycleEntry_4D0CF0()))
+}
 
 //export sub_4D10F0
 func sub_4D10F0(name *C.char) {

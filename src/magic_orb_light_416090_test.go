@@ -81,6 +81,45 @@ func magicOrbCallback416090(missile bool) unsafe.Pointer {
 	return legacy.Get_nox_thing_magic_draw()
 }
 
+func TestMagicTailLightMatchesGAMEEXE(t *testing.T) {
+	// GAME.EXE 004B5E10 and 004B5F30, with the gameplay x87 control word.
+	cases := []struct {
+		name      string
+		tickRate  uint32
+		remaining uint32
+		missile   bool
+		intensity uint32
+		fixed     uint32
+		radius    uint32
+		color     noxrender.RGB
+	}{
+		{"magic at 30 ticks", 30, 2, false, 0x3faaaaaa, 87381, 1, noxrender.RGB{R: 128, G: 128, B: 255}},
+		{"magic at 45 ticks", 45, 40, false, 0x418e38e3, 1165084, 41, noxrender.RGB{R: 128, G: 128, B: 255}},
+		{"missile at 29 ticks", 29, 8, true, 0x418e38e3, 1165084, 41, noxrender.RGB{R: 255, G: 128, B: 50}},
+		{"missile at 30 ticks", 30, 1, true, 0x40000000, 131072, 3, noxrender.RGB{R: 255, G: 128, B: 50}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c, dr, vp, _ := magicOrbFixture416090(t, false)
+			c.srv.SetTickRate(tc.tickRate)
+			c.srv.SetFrame(100)
+			dr.Deadline = c.srv.Frame() + tc.remaining
+			dr.UnionTrail().AnchorX, dr.UnionTrail().AnchorY = 120, 230
+			dr.DrawFuncPtr = legacy.Get_nox_thing_magic_tail_link_draw()
+			if tc.missile {
+				dr.DrawFuncPtr = legacy.Get_nox_thing_magic_missle_tail_link_draw()
+			}
+			if got, handled := c.callMagicDrawableDraw4B98A0(dr, vp); !handled || got != 1 {
+				t.Fatalf("draw tail = %d, handled = %t", got, handled)
+			}
+			if got := math.Float32bits(dr.LightIntensity); got != tc.intensity || dr.LightIntensityFixed16 != tc.fixed || dr.LightRadius != tc.radius || dr.LightColor != tc.color {
+				t.Fatalf("light = %08x/%d/%d/%+v, GAME.EXE = %08x/%d/%d/%+v",
+					got, dr.LightIntensityFixed16, dr.LightRadius, dr.LightColor, tc.intensity, tc.fixed, tc.radius, tc.color)
+			}
+		})
+	}
+}
+
 func TestMagicOrb416090ActualCallbackWholeTable(t *testing.T) {
 	for _, missile := range []bool{false, true} {
 		for _, glow := range []bool{false, true} {

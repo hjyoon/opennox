@@ -132,7 +132,7 @@ func magicTailDrawStateFor4B5E10(dr *client.Drawable, vp *noxrender.Viewport, fr
 		point:      point,
 		tail:       tail,
 		colorIndex: index,
-		intensity:  float32(float64(remaining) * 20 / float64(span)),
+		intensity:  magicDrawSpill32_4B98A0(float64(remaining) * 20 / float64(span)),
 		alive:      true,
 	}
 }

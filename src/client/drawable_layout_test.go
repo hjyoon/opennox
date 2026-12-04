@@ -231,12 +231,12 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_104", unsafe.Offsetof(dr.NextPlayer)},
 		{"Field_106", unsafe.Offsetof(dr.NextAudioDrawable)},
 		{"Union", unsafe.Offsetof(dr.Union)},
-		{"Field_113", unsafe.Offsetof(dr.Field_113)},
+		{"InventoryCopyTail", unsafe.Offsetof(dr.InventoryCopyTail)},
 		{"EffectListHead", unsafe.Offsetof(dr.EffectListHead)},
 		{"ClientUpdateFuncPtr", unsafe.Offsetof(dr.ClientUpdateFuncPtr)},
 		{"PredictionVelocityXBits", unsafe.Offsetof(dr.PredictionVelocityXBits)},
 		{"ParticleEffectHandle", unsafe.Offsetof(dr.ParticleEffectHandle)},
-		{"Field_125", unsafe.Offsetof(dr.Field_125)},
+		{"ReservedTailAt1F4", unsafe.Offsetof(dr.ReservedTailAt1F4)},
 		{"clientHandle", unsafe.Offsetof(dr.clientHandle)},
 	}
 	for _, check := range checks {

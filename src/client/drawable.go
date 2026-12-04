@@ -520,15 +520,17 @@ type DrawableUnion struct {
 	_ [unsafe.Sizeof(DrawableUnionDoor{})]byte
 }
 
+// DrawableUnionMonster holds the turn-delay state used by GAME.EXE 004BC180.
+// The remaining bytes retain the shape of the shared payload.
 type DrawableUnionMonster struct {
-	AcceptedDirection        uint8 // PE32 drawable +0x1B0. Updated by 004BC1FE after the turn delay.
-	Field_108_1              uint8 // 108, 433
-	Field_108_2              uint16
+	AcceptedDirection        uint8  // PE32 drawable +0x1B0. Updated by 004BC1FE after the turn delay.
+	DirectionPaddingByte     uint8  // PE32 drawable +0x1B1.
+	DirectionPaddingWord     uint16 // PE32 drawable +0x1B2.
 	LastDirectionChangeFrame uint32 // PE32 drawable +0x1B4. Updated by 004BC1F2.
-	Field_110                uint32 // 110, 440
-	Field_111                uint32 // 111, 444
-	Field_112_0              int16  // 112, 448
-	Field_112_2              int16  // 112, 450
+	SharedPayloadWordAt1B8   uint32 // PE32 drawable +0x1B8.
+	SharedPayloadWordAt1BC   uint32 // PE32 drawable +0x1BC.
+	SharedPayloadHalfAt1C0   int16  // PE32 drawable +0x1C0.
+	SharedPayloadHalfAt1C2   int16  // PE32 drawable +0x1C2.
 }
 
 // DrawableUnionItem holds the item modifiers in their native slot order.
@@ -649,7 +651,7 @@ type DrawableUnionSummon struct {
 type DrawableUnionDoor struct {
 	LockOverlayState  uint8                 // PE32 drawable +0x1B0. State 1 shows the lock in Quest.
 	LockKind          uint8                 // PE32 drawable +0x1B1. Kind 1 selects the silver lock.
-	Field_108_2       uint16                // PE32 drawable +0x1B2.
+	LockImagePadding  uint16                // PE32 drawable +0x1B2. Padding before the handle read at 004BCA30.
 	SilverLockSEImage noxrender.ImageHandle // PE32 drawable +0x1B4.
 	SilverLockSWImage noxrender.ImageHandle // PE32 drawable +0x1B8.
 	GoldLockSWImage   noxrender.ImageHandle // PE32 drawable +0x1BC.
@@ -697,9 +699,9 @@ type Drawable struct {
 	ColorLightRotationEnd        uint32         // PE32 +0x110. The low WORD is the bounded rotation end angle.
 	AnimationState               uint32         // PE32 +0x114. Selects the animation data.
 	XStatusFlags                 uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
-	MinimapReasons               uint8          // PE32 offset 0x11C.
-	Field_71_1                   uint8          // 71, 285
-	Field_71_2                   uint16         // 71, 286
+	MinimapReasons               uint8          // PE32 +0x11C. GAME.EXE 00459DE3 and 00459E4B write only this byte.
+	MinimapPaddingByte           uint8          // PE32 +0x11D.
+	MinimapPaddingWord           uint16         // PE32 +0x11E.
 	LastNetworkUpdateFrame       uint32         // PE32 offset 0x120.
 	ItemDurability               uint16         // PE32 +0x124. Updated by 004675E0.
 	ItemMaxDurability            uint16         // PE32 +0x126. Updated by 004675E0.
@@ -741,7 +743,7 @@ type Drawable struct {
 	NextAudioDrawable            *Drawable      // PE32 offset 0x1A8.
 	PreviousAudioDrawable        *Drawable      // PE32 offset 0x1AC.
 	Union                        DrawableUnion  // 108, 432
-	Field_113                    uint32         // 113, 452
+	InventoryCopyTail            uint32         // PE32 +0x1C4. Sixth word of the item payload copied by GAME.EXE 00464A84 and 00465B20.
 	EffectListHead               *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
 	SecondaryClientUpdateFuncPtr unsafe.Pointer // PE32 +0x1CC. Dispatched by 0049BD70.
 	ClientUpdateFuncPtr          unsafe.Pointer // 116, 464
@@ -753,8 +755,8 @@ type Drawable struct {
 	HiddenByServer               uint32         // PE32 offset 0x1E8.
 	AudioLoop                    uint32         // 123, 492
 	ParticleEffectHandle         unsafe.Pointer // Go particle backlink in the PE32 layout at +0x1F0. 004AFE50 stored the original backlink at +0x1B0.
-	Field_125                    uint32         // 125, 500
-	Field_126                    uint32         // 126, 504
+	ReservedTailAt1F4            uint32         // PE32 +0x1F4. Within the record cleared by GAME.EXE 0044D0EA.
+	ReservedTailAt1F8            uint32         // PE32 +0x1F8. Within the record cleared by GAME.EXE 0044D0EA.
 	EffectDirectionWord          uint32         // PE32 +0x1FC. 0048F175, 004995EE and 004998C8 write the direction in the low WORD.
 	clientHandle                 uintptr        // EXT
 }

@@ -76,7 +76,7 @@ func cloneInventoryDrawable(source *client.Drawable) *client.Drawable {
 	if drawable != nil {
 		drawable.ObjFlags |= 0x40000000
 		*inventoryDrawableItemData(drawable) = *inventoryDrawableItemData(source)
-		drawable.Field_113 = source.Field_113
+		drawable.InventoryCopyTail = source.InventoryCopyTail
 		drawable.ItemDurability, drawable.ItemMaxDurability = source.ItemDurability, source.ItemMaxDurability
 	}
 	return drawable

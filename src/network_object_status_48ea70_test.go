@@ -144,7 +144,7 @@ func TestHandlePlayerStatusNative48EA70UsesNativeDrawable(t *testing.T) {
 func TestHandleObjectModifierNative48EA70PreservesPointers(t *testing.T) {
 	dr := new(client.Drawable)
 	requireObjectStatusHighAddress48EA70(t, unsafe.Pointer(dr))
-	dr.Field_113 = 0xaabbccdd
+	dr.InventoryCopyTail = 0xaabbccdd
 	mods := [4]*server.ModifierEff{new(server.ModifierEff), nil, new(server.ModifierEff), new(server.ModifierEff)}
 	for _, mod := range mods {
 		if mod != nil {
@@ -183,8 +183,8 @@ func TestHandleObjectModifierNative48EA70PreservesPointers(t *testing.T) {
 	if item.EffectivenessModifier != mods[0].C() || item.MaterialModifier != nil || item.FirstEnchantment != mods[2].C() || item.SecondEnchantment != mods[3].C() {
 		t.Fatalf("modifier pointers = [%p %p %p %p]", item.EffectivenessModifier, item.MaterialModifier, item.FirstEnchantment, item.SecondEnchantment)
 	}
-	if item.CurrentCharges != -1 || item.MaxCharges != -1 || dr.Field_113 != 0xaabbccdd {
-		t.Fatalf("modifier cache/adjacent field = %d/%d/%#x", item.CurrentCharges, item.MaxCharges, dr.Field_113)
+	if item.CurrentCharges != -1 || item.MaxCharges != -1 || dr.InventoryCopyTail != 0xaabbccdd {
+		t.Fatalf("modifier cache/inventory copy tail = %d/%d/%#x", item.CurrentCharges, item.MaxCharges, dr.InventoryCopyTail)
 	}
 	if !reflect.DeepEqual(ids, []byte{7, 0xff, 9, 10}) {
 		t.Fatalf("modifier IDs = %v", ids)

@@ -81,9 +81,9 @@ func TestExportBackedObjectUpdatesDispatchDirectlyInGo(t *testing.T) {
 			name: "PlayerUpdate",
 			size: unsafe.Sizeof(server.PlayerUpdateData{}),
 			install: func(call func(*server.Object)) func() {
-				old := Nox_xxx_updatePlayer_4F8100
-				Nox_xxx_updatePlayer_4F8100 = call
-				return func() { Nox_xxx_updatePlayer_4F8100 = old }
+				old := UpdatePlayer_4F8100
+				UpdatePlayer_4F8100 = call
+				return func() { UpdatePlayer_4F8100 = old }
 			},
 		},
 		{

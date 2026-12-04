@@ -159,7 +159,7 @@ func (obj *Object) observeClear() {
 	if pl.StatusFlags&2 != 0 {
 		legacy.Nox_xxx_playerUnsetStatus_417530(pl, 2)
 		pl.CameraUnlock()
-		_ = nox_xxx_updatePlayer_4F8100
+		_ = updatePlayer_4F8100
 		obj.Update = legacy.Get_nox_xxx_updatePlayer_4F8100()
 	}
 }

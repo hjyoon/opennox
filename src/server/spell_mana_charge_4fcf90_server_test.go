@@ -63,8 +63,8 @@ func TestSpellManaChargeNative4FCF90PreservesPointersAndCachedUpdate(t *testing.
 }
 
 func TestSpellManaChargeNative4FCF90InsufficientSummonStoresCachedUpdate(t *testing.T) {
-	update1 := &PlayerUpdateData{ManaCur: 9, Field20_0: 1, Field20_1: 2}
-	update2 := &PlayerUpdateData{ManaCur: 100, Field20_0: 3, Field20_1: 4}
+	update1 := &PlayerUpdateData{ManaCur: 9, InsufficientManaCost: 1, InsufficientManaFrames: 2}
+	update2 := &PlayerUpdateData{ManaCur: 100, InsufficientManaCost: 3, InsufficientManaFrames: 4}
 	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update1)}
 	ordinaryCalls := 0
 
@@ -88,8 +88,8 @@ func TestSpellManaChargeNative4FCF90InsufficientSummonStoresCachedUpdate(t *test
 			t.Fatal("insufficient mana subtracted mana")
 		},
 		loadTickRate: func() uint32 {
-			if update1.Field20_0 != 0x2345 || update1.Field20_1 != 2 {
-				t.Fatalf("state before tick = %#x/%#x, want 0x2345/2", update1.Field20_0, update1.Field20_1)
+			if update1.InsufficientManaCost != 0x2345 || update1.InsufficientManaFrames != 2 {
+				t.Fatalf("state before tick = %#x/%#x, want 0x2345/2", update1.InsufficientManaCost, update1.InsufficientManaFrames)
 			}
 			return 0xffff8001
 		},
@@ -97,11 +97,11 @@ func TestSpellManaChargeNative4FCF90InsufficientSummonStoresCachedUpdate(t *test
 	if got != -1 || ordinaryCalls != 1 {
 		t.Fatalf("result/ordinary calls = %d/%d, want -1/1", got, ordinaryCalls)
 	}
-	if update1.Field20_0 != 0x2345 || update1.Field20_1 != 0x8001 {
-		t.Fatalf("cached update recharge = %#x/%#x, want 0x2345/0x8001", update1.Field20_0, update1.Field20_1)
+	if update1.InsufficientManaCost != 0x2345 || update1.InsufficientManaFrames != 0x8001 {
+		t.Fatalf("cached update recharge = %#x/%#x, want 0x2345/0x8001", update1.InsufficientManaCost, update1.InsufficientManaFrames)
 	}
-	if update2.Field20_0 != 3 || update2.Field20_1 != 4 {
-		t.Fatalf("replacement update changed: %#x/%#x", update2.Field20_0, update2.Field20_1)
+	if update2.InsufficientManaCost != 3 || update2.InsufficientManaFrames != 4 {
+		t.Fatalf("replacement update changed: %#x/%#x", update2.InsufficientManaCost, update2.InsufficientManaFrames)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update1)
@@ -236,8 +236,8 @@ func TestSpellManaCharge4FCF90NativeLayouts(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData.ManaCur", unsafe.Offsetof(PlayerUpdateData{}.ManaCur), 4},
-		{"PlayerUpdateData.Field20_0", unsafe.Offsetof(PlayerUpdateData{}.Field20_0), 80},
-		{"PlayerUpdateData.Field20_1", unsafe.Offsetof(PlayerUpdateData{}.Field20_1), 82},
+		{"PlayerUpdateData.InsufficientManaCost", unsafe.Offsetof(PlayerUpdateData{}.InsufficientManaCost), 80},
+		{"PlayerUpdateData.InsufficientManaFrames", unsafe.Offsetof(PlayerUpdateData{}.InsufficientManaFrames), 82},
 	}
 	for _, check := range checks {
 		if check.got != check.want {

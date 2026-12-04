@@ -101,7 +101,7 @@ func Get_nox_xxx___mkgmtime_538280() unsafe.Pointer {
 
 func init() {
 	server.RegisterObjectUpdateGo("PlayerUpdate", objectUpdateIDs.Player, func(obj *server.Object) {
-		Nox_xxx_updatePlayer_4F8100(obj)
+		UpdatePlayer_4F8100(obj)
 	}, unsafe.Sizeof(server.PlayerUpdateData{}))
 	server.RegisterObjectUpdateGo("ProjectileUpdate", objectUpdateIDs.Projectile, func(obj *server.Object) {
 		UpdateProjectileLifetime_53AC10(obj)

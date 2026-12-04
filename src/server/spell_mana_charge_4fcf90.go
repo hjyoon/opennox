@@ -7,19 +7,19 @@ const (
 )
 
 type spellManaChargeHooks4FCF90[Unit, Update any] struct {
-	loadUnitArg        func() Unit
-	loadClassLow       func(Unit) uint8
-	loadUpdateData     func(Unit) Update
-	loadSpellArg       func() int32
-	loadGodMode        func() bool
-	loadCostTypeArg    func() int32
-	summonCost         func(int32, Unit) int32
-	spellManaCost      func(int32, int32) int32
-	loadCurrentMana    func(Update) uint16
-	subtractMana       func(Unit, int32)
-	storeRechargeCost  func(Update, uint16)
-	loadTickRate       func() uint32
-	storeRechargeFrame func(Update, uint16)
+	loadUnitArg                 func() Unit
+	loadClassLow                func(Unit) uint8
+	loadUpdateData              func(Unit) Update
+	loadSpellArg                func() int32
+	loadGodMode                 func() bool
+	loadCostTypeArg             func() int32
+	summonCost                  func(int32, Unit) int32
+	spellManaCost               func(int32, int32) int32
+	loadCurrentMana             func(Update) uint16
+	subtractMana                func(Unit, int32)
+	storeInsufficientManaCost   func(Update, uint16)
+	loadTickRate                func() uint32
+	storeInsufficientManaFrames func(Update, uint16)
 }
 
 // spellManaCharge4FCF90 preserves GAME.EXE 004FCF90's observation and
@@ -65,8 +65,8 @@ func spellManaCharge4FCF90[Unit, Update any](
 	}
 
 	rechargeCost := hooks.spellManaCost(spellID, 1)
-	hooks.storeRechargeCost(update, uint16(rechargeCost))
+	hooks.storeInsufficientManaCost(update, uint16(rechargeCost))
 	frames := hooks.loadTickRate()
-	hooks.storeRechargeFrame(update, uint16(frames))
+	hooks.storeInsufficientManaFrames(update, uint16(frames))
 	return -1
 }

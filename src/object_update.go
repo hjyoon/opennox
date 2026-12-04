@@ -24,509 +24,509 @@ func init() {
 	configBoolPtr("game.extensions.reset_countdown_per_phoneme", "", false, &resetCountdownPerPhoneme)
 }
 
-func nox_xxx_updatePlayer_4F8100(u *server.Object) {
+func updatePlayer_4F8100(unit *server.Object) {
 	s := noxServer
-	ud := u.UpdateDataPlayer()
-	h := u.HealthData
+	update := unit.UpdateDataPlayer()
+	health := unit.HealthData
 	for i := 0; i < 4; i++ {
-		p := asObjectS(ud.TeleportMarkers[i])
-		if p != nil && p.Flags().Has(object.FlagDestroyed) {
-			ud.TeleportMarkers[i] = nil
+		marker := asObjectS(update.TeleportMarkers[i])
+		if marker != nil && marker.Flags().Has(object.FlagDestroyed) {
+			update.TeleportMarkers[i] = nil
 		}
 	}
-	if u.Flags().Has(object.FlagDestroyed) {
+	if unit.Flags().Has(object.FlagDestroyed) {
 		return
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) && ud.TradeSession != nil {
-		u.ForceVec = types.Pointf{}
-		u.VelVec = types.Pointf{}
+	if noxflags.HasGame(noxflags.GameModeQuest) && update.TradeSession != nil {
+		unit.ForceVec = types.Pointf{}
+		unit.VelVec = types.Pointf{}
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) && ud.QuestEliminationFrame != 0 && ud.Player.Index() != server.HostPlayerIndex && (s.Frame()-ud.QuestEliminationFrame > s.SecToFrames(30)) {
-		sub_4DCFB0(u)
+	if noxflags.HasGame(noxflags.GameModeQuest) && update.QuestEliminationFrame != 0 && update.Player.Index() != server.HostPlayerIndex && (s.Frame()-update.QuestEliminationFrame > s.SecToFrames(30)) {
+		sub_4DCFB0(unit)
 		return
 	}
-	v2 := 0
-	if ud.HealthSampleCooldown != 0 {
-		ud.HealthSampleCooldown--
+	healthLossPermille := 0
+	if update.HealthSampleCooldown != 0 {
+		update.HealthSampleCooldown--
 	} else {
-		if ud.HealthSampleCur != 0 {
-			v2 = 1000 * (int(ud.HealthSampleCur) - int(h.Cur)) / int(ud.HealthSampleCur)
+		if update.HealthSampleCur != 0 {
+			healthLossPermille = 1000 * (int(update.HealthSampleCur) - int(health.Cur)) / int(update.HealthSampleCur)
 		}
-		ud.HealthSampleCur = h.Cur
-		if v2 > 0 {
-			ud.HealthSampleCooldown = 7
+		update.HealthSampleCur = health.Cur
+		if healthLossPermille > 0 {
+			update.HealthSampleCooldown = 7
 		}
 	}
 	if noxflags.HasGame(noxflags.GameSuddenDeath) {
-		playerSuddedDeath4F9E70(u)
+		drainPlayerHealthInSuddenDeath_4F9E70(unit)
 	}
-	sub_4F9ED0(u)
-	pl := ud.Player
-	u2 := pl.CameraTarget()
-	if u2 == nil {
-		u2 = pl.PlayerUnit
+	regeneratePlayerVitals_4F9ED0(unit)
+	playerData := update.Player
+	cameraTarget := playerData.CameraTarget()
+	if cameraTarget == nil {
+		cameraTarget = playerData.PlayerUnit
 	}
-	pl.SetViewCenter(u2.Pos())
-	if ud.ElectricZapFrames != 0 {
-		ud.ElectricZapFrames--
+	playerData.SetViewCenter(cameraTarget.Pos())
+	if update.ElectricZapFrames != 0 {
+		update.ElectricZapFrames--
 	}
-	u.NeedSync()
-	if ud.Field20_1 != 0 {
-		ud.Field20_1--
+	unit.NeedSync()
+	if update.InsufficientManaFrames != 0 {
+		update.InsufficientManaFrames--
 	}
-	if !u.Flags().Has(object.FlagDead) {
-		playerUpdateHurt4F8100(int32(v2), playerUpdateHurtHooks4F8100[*server.Player]{
+	if !unit.Flags().Has(object.FlagDead) {
+		playerUpdateHurt4F8100(int32(healthLossPermille), playerUpdateHurtHooks4F8100[*server.Player]{
 			loadPlayer: func() *server.Player {
-				return ud.Player
+				return update.Player
 			},
 			isFemale: func(player *server.Player) bool {
 				return player.Info().IsFemale()
 			},
 			loadDamageType: func() uint32 {
-				return u.DamageType
+				return unit.DamageType
 			},
 			audio: func(id sound.ID) {
-				s.Audio.EventObj(id, u, 0, 0)
+				s.Audio.EventObj(id, unit, 0, 0)
 			},
 		})
-		if ud.Stamina < 100 {
-			ud.Stamina += uint8(100 / s.TickRate())
+		if update.Stamina < 100 {
+			update.Stamina += uint8(100 / s.TickRate())
 		}
 	}
-	if ud.SpellCastStart != 0 && ud.BookCasting == 0 && (s.Frame()-ud.SpellCastStart) > spellTimeout {
-		s.PlayerSpell(u) // (manual?) spell casting
-		ud.SpellCastStart = 0
+	if update.SpellCastStart != 0 && update.BookCasting == 0 && (s.Frame()-update.SpellCastStart) > spellTimeout {
+		s.PlayerSpell(unit) // (manual?) spell casting
+		update.SpellCastStart = 0
 	}
-	s.nox_xxx_playerInventory_4F8420(u)
-	if oa1, ov68, ok := s.unitUpdatePlayerImplA(u); ok {
-		s.unitUpdatePlayerImplB(u, oa1, ov68)
+	s.nox_xxx_playerInventory_4F8420(unit)
+	if runMovement, movedThisTick, processControls := s.updatePlayerActionState_4F8100(unit); processControls {
+		s.processPlayerControls_4F8100(unit, runMovement, movedThisTick)
 	}
-	if u.HasEnchant(server.ENCHANT_RUN) && ud.State != server.PlayerState1 {
-		nox_xxx_playerSetState_4FA020(u, server.PlayerState5)
+	if unit.HasEnchant(server.ENCHANT_RUN) && update.State != server.PlayerState1 {
+		nox_xxx_playerSetState_4FA020(unit, server.PlayerState5)
 	}
-	s.questCheckSecretAreaNative421C70(u)
-	s.abilities.harpoon.updatePlayer4F8100(u, ud)
+	s.questCheckSecretAreaNative421C70(unit)
+	s.abilities.harpoon.updatePlayer4F8100(unit, update)
 }
 
-func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) {
-	ud := u.UpdateDataPlayer()
-	pl := ud.Player
-	switch ud.State {
+func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovement, movedThisTick bool, _ bool) {
+	update := unit.UpdateDataPlayer()
+	playerData := update.Player
+	switch update.State {
 	default:
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState0, server.PlayerState5:
-		if legacy.PlayerCanMove_4F9BC0(u) == 0 {
-			return a1, v68, true
+		if legacy.PlayerCanMove_4F9BC0(unit) == 0 {
+			return runMovement, movedThisTick, true
 		}
-		if pl.InventoryOverweight != 0 {
-			if pl.Info().IsFemale() {
-				s.Audio.EventObj(sound.SoundHumanFemaleExertionHeavy, u, 0, 0)
+		if playerData.InventoryOverweight != 0 {
+			if playerData.Info().IsFemale() {
+				s.Audio.EventObj(sound.SoundHumanFemaleExertionHeavy, unit, 0, 0)
 			} else {
-				s.Audio.EventObj(sound.SoundHumanMaleExertionHeavy, u, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanMaleExertionHeavy, unit, 0, 0)
 			}
-			s.NetInformTextMsg(pl.PlayerIndex(), 13, 3)
-			return a1, v68, true
+			s.NetInformTextMsg(playerData.PlayerIndex(), 13, 3)
+			return runMovement, movedThisTick, true
 		}
-		v68 = true
-		dp := pl.CursorPos().Sub(u.Pos())
-		dx := float64(dp.X)
-		dy := float64(dp.Y)
-		a1 = false
+		movedThisTick = true
+		cursorDelta := playerData.CursorPos().Sub(unit.Pos())
+		dx := float64(cursorDelta.X)
+		dy := float64(cursorDelta.Y)
+		runMovement = false
 		const runCursorDist = 100
-		if !(ud.State != server.PlayerState5 && (dy*dy+dx*dx <= runCursorDist*runCursorDist) || s.Abils.IsActive(u, server.AbilityTreadLightly)) {
+		if !(update.State != server.PlayerState5 && (dy*dy+dx*dx <= runCursorDist*runCursorDist) || s.Abils.IsActive(unit, server.AbilityTreadLightly)) {
 			// switch from walking to running
-			a1 = true
-			u.SpeedCur *= 2
-			v67, v69 := s.PlayerAnimFrames(6)
-			v25a := int(u.NetCode) + int(noxServer.Frame())
-			v25 := v25a / (v69 + 1) % v67
-			if !(v25 <= ((v25a-1)/(v69+1)%v67) || v25 != 2 && v25 != 8) {
+			runMovement = true
+			unit.SpeedCur *= 2
+			frameCount, frameDelay := s.PlayerAnimFrames(6)
+			runAnimationClock := int(unit.NetCode) + int(noxServer.Frame())
+			runFrame := runAnimationClock / (frameDelay + 1) % frameCount
+			if !(runFrame <= ((runAnimationClock-1)/(frameDelay+1)%frameCount) || runFrame != 2 && runFrame != 8) {
 				tiles := legacy.Get_nox_tile_defs_arr()
-				if ti := legacy.Nox_xxx_tileNFromPoint_411160(u.Pos()); ti >= 0 && ti < len(tiles) {
+				if ti := legacy.Nox_xxx_tileNFromPoint_411160(unit.Pos()); ti >= 0 && ti < len(tiles) {
 					// emit sound based on the tile material
 					switch tiles[ti].Field36 {
 					case 2:
 						// nop
 					case 8:
-						s.Audio.EventObj(sound.SoundRunOnWood, u, 0, 0)
+						s.Audio.EventObj(sound.SoundRunOnWood, unit, 0, 0)
 					case 64:
-						s.Audio.EventObj(sound.SoundRunOnDirt, u, 0, 0)
+						s.Audio.EventObj(sound.SoundRunOnDirt, unit, 0, 0)
 					case 128:
-						s.Audio.EventObj(sound.SoundRunOnWater, u, 0, 0)
+						s.Audio.EventObj(sound.SoundRunOnWater, unit, 0, 0)
 					case 0x400:
-						s.Audio.EventObj(sound.SoundRunOnSnow, u, 0, 0)
+						s.Audio.EventObj(sound.SoundRunOnSnow, unit, 0, 0)
 					case 0x800:
-						s.Audio.EventObj(sound.SoundRunOnMud, u, 0, 0)
+						s.Audio.EventObj(sound.SoundRunOnMud, unit, 0, 0)
 					case 0x4000:
 						// nop
 					default:
-						s.Audio.EventObj(sound.SoundRunOnStone, u, 0, 0)
+						s.Audio.EventObj(sound.SoundRunOnStone, unit, 0, 0)
 					}
 				}
 			}
 			if s.Rand.Logic.IntClamp(0, 100) <= 1 {
-				s.Audio.EventObj(sound.SoundHumanMaleExertionLight, u, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanMaleExertionLight, unit, 0, 0)
 			}
 		}
-		if legacy.Sub_4F9AB0(u) == 0 {
-			if u.HasEnchant(server.ENCHANT_CONFUSED) {
-				u.Direction2 = s.PlayerConfusedDirection4F7A40(u)
+		if legacy.Sub_4F9AB0(unit) == 0 {
+			if unit.HasEnchant(server.ENCHANT_CONFUSED) {
+				unit.Direction2 = s.PlayerConfusedDirection4F7A40(unit)
 			}
 			// update force based on direction, speed, etc
-			u.ForceVec = u.ForceVec.Add(u.Direction2.Vec().Mul(u.SpeedCur))
+			unit.ForceVec = unit.ForceVec.Add(unit.Direction2.Vec().Mul(unit.SpeedCur))
 		}
-		if ud.State == server.PlayerState0 {
-			v67, v69 := s.PlayerAnimFrames(4)
-			v31 := int(u.NetCode) + int(noxServer.Frame())
-			v32 := (v31 - 1) / (v69 + 1) % v67
-			v33 := v31 / (v69 + 1) % v67
-			if (!s.Abils.IsActive(u, server.AbilityTreadLightly) || a1) && v33 != v32 && (v33 == 3 || v33 == 9) {
+		if update.State == server.PlayerState0 {
+			frameCount, frameDelay := s.PlayerAnimFrames(4)
+			walkAnimationClock := int(unit.NetCode) + int(noxServer.Frame())
+			previousWalkFrame := (walkAnimationClock - 1) / (frameDelay + 1) % frameCount
+			walkFrame := walkAnimationClock / (frameDelay + 1) % frameCount
+			if (!s.Abils.IsActive(unit, server.AbilityTreadLightly) || runMovement) && walkFrame != previousWalkFrame && (walkFrame == 3 || walkFrame == 9) {
 				tiles := legacy.Get_nox_tile_defs_arr()
-				if ti := legacy.Nox_xxx_tileNFromPoint_411160(u.Pos()); ti >= 0 && ti < len(tiles) {
+				if ti := legacy.Nox_xxx_tileNFromPoint_411160(unit.Pos()); ti >= 0 && ti < len(tiles) {
 					switch tiles[ti].Field36 {
 					case 2:
 						// nop
 					case 8:
-						s.Audio.EventObj(sound.SoundWalkOnWood, u, 0, 0)
+						s.Audio.EventObj(sound.SoundWalkOnWood, unit, 0, 0)
 					case 64:
-						s.Audio.EventObj(sound.SoundWalkOnDirt, u, 0, 0)
+						s.Audio.EventObj(sound.SoundWalkOnDirt, unit, 0, 0)
 					case 128:
-						s.Audio.EventObj(sound.SoundWalkOnWater, u, 0, 0)
+						s.Audio.EventObj(sound.SoundWalkOnWater, unit, 0, 0)
 					case 0x400:
-						s.Audio.EventObj(sound.SoundWalkOnSnow, u, 0, 0)
+						s.Audio.EventObj(sound.SoundWalkOnSnow, unit, 0, 0)
 					case 0x800:
-						s.Audio.EventObj(sound.SoundWalkOnMud, u, 0, 0)
+						s.Audio.EventObj(sound.SoundWalkOnMud, unit, 0, 0)
 					case 0x4000:
 						// nop
 					default:
-						s.Audio.EventObj(sound.SoundWalkOnStone, u, 0, 0)
+						s.Audio.EventObj(sound.SoundWalkOnStone, unit, 0, 0)
 					}
 				}
 			}
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState1:
-		if legacy.UpdateWeaponAttack_538960(u) == 0 {
-			if pl.WeaponEquip&4 != 0 {
-				nox_xxx_playerSetState_4FA020(u, server.PlayerState14)
-				u.StateFrame = s.Frame()
+		if legacy.UpdateWeaponAttack_538960(unit) == 0 {
+			if playerData.WeaponEquip&4 != 0 {
+				nox_xxx_playerSetState_4FA020(unit, server.PlayerState14)
+				unit.StateFrame = s.Frame()
 			} else {
-				nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
-				pl.UnarmedAttackAnimationWord &^= 0xff
+				nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
+				playerData.UnarmedAttackAnimationWord &^= 0xff
 			}
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState2:
-		v67, v69 := s.PlayerAnimFrames(21)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			ud.AnimationFrame = uint8(v67 - 1)
+		frameCount, frameDelay := s.PlayerAnimFrames(21)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			update.AnimationFrame = uint8(frameCount - 1)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState3:
-		if (int(s.Frame()) - int(u.StateFrame)) > int(s.TickRate()) {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState4)
-			ud.MovementFlags &^= 0x20
-			u.StateFrame = s.Frame()
-			u.ObjFlags |= object.FlagShort | object.FlagAllowOverlap
-			u.VelVec = types.Pointf{}
-			u.ForceVec = types.Pointf{}
-			u.ExternalAccel = types.Pointf{}
-			s.CallOnPlayerDeath(u.ControllingPlayer(), nil) // TODO: set the killer
+		if (int(s.Frame()) - int(unit.StateFrame)) > int(s.TickRate()) {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState4)
+			update.MovementFlags &^= 0x20
+			unit.StateFrame = s.Frame()
+			unit.ObjFlags |= object.FlagShort | object.FlagAllowOverlap
+			unit.VelVec = types.Pointf{}
+			unit.ForceVec = types.Pointf{}
+			unit.ExternalAccel = types.Pointf{}
+			s.CallOnPlayerDeath(unit.ControllingPlayer(), nil) // TODO: set the killer
 			s.scriptOnEvent(script.EventPlayerDeath)
 		}
-		return a1, v68, false
+		return runMovement, movedThisTick, false
 	case server.PlayerState4:
-		if (int(s.Frame()) - int(u.StateFrame)) <= int(s.TickRate())/2 {
-			return a1, v68, false
+		if (int(s.Frame()) - int(unit.StateFrame)) <= int(s.TickRate())/2 {
+			return runMovement, movedThisTick, false
 		}
-		v41 := int(legacy.GameModeScoreLimit_40A020(1024))
-		if !noxflags.HasGame(noxflags.GameModeElimination) || (v41 <= 0) || (int(pl.DeathCount) < v41) {
-			if noxflags.HasGame(noxflags.GameOnline) && (pl.StatusFlags&1 == 0) {
-				cb := s.Players.Control.Player(pl.Index())
-				for it := cb.First(); it != nil; it = cb.Next() {
-					if it.Code == player.CCAction {
-						cb.Reset()
-						legacy.Nox_xxx_playerRespawn_4F7EF0(u)
-						return a1, v68, true
+		eliminationDeathLimit := int(legacy.GameModeScoreLimit_40A020(1024))
+		if !noxflags.HasGame(noxflags.GameModeElimination) || (eliminationDeathLimit <= 0) || (int(playerData.DeathCount) < eliminationDeathLimit) {
+			if noxflags.HasGame(noxflags.GameOnline) && (playerData.StatusFlags&1 == 0) {
+				controls := s.Players.Control.Player(playerData.Index())
+				for event := controls.First(); event != nil; event = controls.Next() {
+					if event.Code == player.CCAction {
+						controls.Reset()
+						legacy.Nox_xxx_playerRespawn_4F7EF0(unit)
+						return runMovement, movedThisTick, true
 					}
 				}
 			}
 			if legacy.Nox_server_doPlayersAutoRespawn_40A5F0() == 0 {
-				return a1, v68, false
+				return runMovement, movedThisTick, false
 			}
-			legacy.Nox_xxx_playerRespawn_4F7EF0(u)
-			return a1, v68, true
+			legacy.Nox_xxx_playerRespawn_4F7EF0(unit)
+			return runMovement, movedThisTick, true
 		}
-		if pl.StatusFlags&1 != 0 {
-			a1 = pl.CameraTarget() != nil
-			pl.CameraUnlock()
-			for _, it := range s.Players.ListUnits() {
-				pl2 := s.Players.ByID(int(it.NetCode))
-				if !it.Flags().Has(object.FlagDead) && (pl2.StatusFlags&1 == 0) {
-					pl.CameraToggle(it)
+		if playerData.StatusFlags&1 != 0 {
+			runMovement = playerData.CameraTarget() != nil
+			playerData.CameraUnlock()
+			for _, candidateUnit := range s.Players.ListUnits() {
+				candidatePlayer := s.Players.ByID(int(candidateUnit.NetCode))
+				if !candidateUnit.Flags().Has(object.FlagDead) && (candidatePlayer.StatusFlags&1 == 0) {
+					playerData.CameraToggle(candidateUnit)
 				}
 			}
 		} else {
-			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 32)
-			s.PlayerGoObserver(pl, false, false)
-			pl.CameraUnlock()
-			s.nox_xxx_playerLeaveObsByObserved_4E60A0(u)
-			if s.PlayerFollowLastTarget4F9E10(u, server.PlayerFollowLastTargetRuntime4F9E10{
+			legacy.Nox_xxx_netNeedTimestampStatus_4174F0(playerData, 32)
+			s.PlayerGoObserver(playerData, false, false)
+			playerData.CameraUnlock()
+			s.nox_xxx_playerLeaveObsByObserved_4E60A0(unit)
+			if s.PlayerFollowLastTarget4F9E10(unit, server.PlayerFollowLastTargetRuntime4F9E10{
 				CameraFollow: playerCameraFollow_4E6060,
 			}) == 0 {
-				for _, it := range s.Players.ListUnits() {
-					pl2 := s.Players.ByID(int(it.NetCode))
-					if !it.Flags().Has(object.FlagDead) && (pl2.StatusFlags&1 == 0) {
-						pl.CameraToggle(it)
+				for _, candidateUnit := range s.Players.ListUnits() {
+					candidatePlayer := s.Players.ByID(int(candidateUnit.NetCode))
+					if !candidateUnit.Flags().Has(object.FlagDead) && (candidatePlayer.StatusFlags&1 == 0) {
+						playerData.CameraToggle(candidateUnit)
 					}
 				}
 			}
 		}
-		return a1, v68, false
+		return runMovement, movedThisTick, false
 	case server.PlayerState10:
-		ud.AnimationFrame = 0
-		return a1, v68, true
+		update.AnimationFrame = 0
+		return runMovement, movedThisTick, true
 	case server.PlayerState12:
-		v67, v69 := s.PlayerAnimFrames(3)
-		v49 := (int(s.Frame()) - int(u.StateFrame)) / (v69 + 1)
+		frameCount, frameDelay := s.PlayerAnimFrames(3)
+		jumpFrame := (int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1)
 
-		found := false
-		for _, it := range s.Players.ListUnits() {
-			ud2 := it.UpdateDataPlayer()
-			if ud2.HarpoonTarg == u {
-				found = true
+		harpooned := false
+		for _, candidateUnit := range s.Players.ListUnits() {
+			candidateUpdate := candidateUnit.UpdateDataPlayer()
+			if candidateUpdate.HarpoonTarg == unit {
+				harpooned = true
 				break
 			}
 		}
-		if !found {
-			u.ForceVec = u.Direction1.Vec().Mul(2 * u.SpeedCur)
+		if !harpooned {
+			unit.ForceVec = unit.Direction1.Vec().Mul(2 * unit.SpeedCur)
 		}
-		if v49 >= v67 {
+		if jumpFrame >= frameCount {
 			// stop hovering after a jump?
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState0)
-			u.ObjFlags &= 0xFFFFBFFF
-			u.StateFrame = s.Frame()
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState0)
+			unit.ObjFlags &= 0xFFFFBFFF
+			unit.StateFrame = s.Frame()
 		}
-		a1 = v69 != 0
-		return a1, v68, false
+		runMovement = frameDelay != 0
+		return runMovement, movedThisTick, false
 	case server.PlayerState13:
-		u.ObjFlags &= 0xFFFFBFFE
-		if legacy.Sub_4F9A80(u) != 0 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState0)
+		unit.ObjFlags &= 0xFFFFBFFE
+		if legacy.Sub_4F9A80(unit) != 0 {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState0)
 		}
-		if noxflags.HasGame(noxflags.GameModeChat) || (pl.ArmorEquip&0x3000000 == 0) || legacy.Nox_xxx_monsterTestBlockShield_533E70(u) == 0 &&
-			(int(s.Frame())-int(u.StateFrame)) <= int(s.TickRate())/4 {
-			return a1, v68, true
+		if noxflags.HasGame(noxflags.GameModeChat) || (playerData.ArmorEquip&0x3000000 == 0) || legacy.Nox_xxx_monsterTestBlockShield_533E70(unit) == 0 &&
+			(int(s.Frame())-int(unit.StateFrame)) <= int(s.TickRate())/4 {
+			return runMovement, movedThisTick, true
 		}
-		nox_xxx_playerSetState_4FA020(u, server.PlayerState15)
-		ud.AnimationFrame = 0
-		return a1, v68, true
+		nox_xxx_playerSetState_4FA020(unit, server.PlayerState15)
+		update.AnimationFrame = 0
+		return runMovement, movedThisTick, true
 	case server.PlayerState14:
-		v69, _ := s.PlayerAnimFrames(33)
-		ud.AnimationFrame = uint8(v69 - 1)
-		if int(s.Frame())-int(u.StateFrame) > int(s.TickRate()) {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, _ := s.PlayerAnimFrames(33)
+		update.AnimationFrame = uint8(frameCount - 1)
+		if int(s.Frame())-int(unit.StateFrame) > int(s.TickRate()) {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState15:
-		v67, v69 := s.PlayerAnimFrames(40)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState16)
-			ud.AnimationFrame = uint8(v67 - 1)
+		frameCount, frameDelay := s.PlayerAnimFrames(40)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState16)
+			update.AnimationFrame = uint8(frameCount - 1)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState16:
-		v69, _ := s.PlayerAnimFrames(40)
-		ud.AnimationFrame = uint8(v69 - 1)
-		return a1, v68, true
+		frameCount, _ := s.PlayerAnimFrames(40)
+		update.AnimationFrame = uint8(frameCount - 1)
+		return runMovement, movedThisTick, true
 	case server.PlayerState17:
-		v67, v69 := s.PlayerAnimFrames(40)
-		v11 := v67 - (int(s.Frame())-int(u.StateFrame))/(v69+1)
-		if v11 >= v67 {
-			ud.AnimationFrame = uint8(v67 - 1)
+		frameCount, frameDelay := s.PlayerAnimFrames(40)
+		loweringFrame := frameCount - (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1)
+		if loweringFrame >= frameCount {
+			update.AnimationFrame = uint8(frameCount - 1)
 		} else {
-			if v11 <= 0 {
-				v11 = 0
-				nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+			if loweringFrame <= 0 {
+				loweringFrame = 0
+				nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 			}
-			ud.AnimationFrame = uint8(v11)
+			update.AnimationFrame = uint8(loweringFrame)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState18:
-		v67, v69 := s.PlayerAnimFrames(48)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(48)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState19:
-		v67, v69 := s.PlayerAnimFrames(49)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(49)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState20:
-		v67, v69 := s.PlayerAnimFrames(47)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(47)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState21:
-		v69, v67 := s.PlayerAnimFrames(30)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v67 + 1))
-		if int(ud.AnimationFrame) >= v69 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(30)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState22:
-		v69, _ := s.PlayerAnimFrames(31)
-		ud.AnimationFrame = uint8(v69 - 1)
-		return a1, v68, true
+		frameCount, _ := s.PlayerAnimFrames(31)
+		update.AnimationFrame = uint8(frameCount - 1)
+		return runMovement, movedThisTick, true
 	case server.PlayerState23:
-		v67, v69 := s.PlayerAnimFrames(50)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(50)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState24:
-		v67, v69 := s.PlayerAnimFrames(19)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(19)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerStateShakeFist:
-		v67, v69 := s.PlayerAnimFrames(20)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(20)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerStateLaugh:
-		v67, v69 := s.PlayerAnimFrames(15)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(15)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState27:
-		v67, v69 := s.PlayerAnimFrames(16)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67/2 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerStatePoint)
-			ud.AnimationFrame = uint8(v67 / 2)
+		frameCount, frameDelay := s.PlayerAnimFrames(16)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount/2 {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerStatePoint)
+			update.AnimationFrame = uint8(frameCount / 2)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerStatePoint:
-		v67, _ := s.PlayerAnimFrames(16)
-		ud.AnimationFrame = uint8(v67 / 2)
-		if (int(s.Frame()) - int(u.StateFrame)) > 0x14 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState29)
-			ud.AnimationFrame = uint8(v67 / 2)
+		frameCount, _ := s.PlayerAnimFrames(16)
+		update.AnimationFrame = uint8(frameCount / 2)
+		if (int(s.Frame()) - int(unit.StateFrame)) > 0x14 {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState29)
+			update.AnimationFrame = uint8(frameCount / 2)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState29:
-		v67, v69 := s.PlayerAnimFrames(16)
-		ud.AnimationFrame = uint8(v67/2 + (int(s.Frame())-int(u.StateFrame))/(v69+1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(16)
+		update.AnimationFrame = uint8(frameCount/2 + (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerStateRecoil:
-		v67, v69 := s.PlayerAnimFrames(52)
-		ud.AnimationFrame = uint8((int(s.Frame()) - int(u.StateFrame)) / (v69 + 1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
-			ud.RecoilStartFrame = 0
+		frameCount, frameDelay := s.PlayerAnimFrames(52)
+		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
+			update.RecoilStartFrame = 0
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState32:
-		v67, _ := s.PlayerAnimFrames(54)
-		ud.AnimationFrame = uint8(v67 / 2)
-		if (int(s.Frame()) - int(u.StateFrame)) > 0x14 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState33)
-			ud.AnimationFrame = uint8(v67 / 2)
+		frameCount, _ := s.PlayerAnimFrames(54)
+		update.AnimationFrame = uint8(frameCount / 2)
+		if (int(s.Frame()) - int(unit.StateFrame)) > 0x14 {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState33)
+			update.AnimationFrame = uint8(frameCount / 2)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	case server.PlayerState33:
-		v67, v69 := s.PlayerAnimFrames(54)
-		ud.AnimationFrame = uint8(v67/2 + (int(s.Frame())-int(u.StateFrame))/(v69+1))
-		if int(ud.AnimationFrame) >= v67 {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+		frameCount, frameDelay := s.PlayerAnimFrames(54)
+		update.AnimationFrame = uint8(frameCount/2 + (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1))
+		if int(update.AnimationFrame) >= frameCount {
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 		}
-		return a1, v68, true
+		return runMovement, movedThisTick, true
 	}
 }
 
-func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
-	ud := u.UpdateDataPlayer()
-	pl := ud.Player
+func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, movedThisTick bool) {
+	update := unit.UpdateDataPlayer()
+	playerData := update.Player
 	orientationOnly := false
-	cb := s.Players.Control.Player(pl.Index())
-	if cb.IsEmpty() {
-		goto LABEL_247
+	controls := s.Players.Control.Player(playerData.Index())
+	if controls.IsEmpty() {
+		goto finishControls
 	}
-	if (ud.State == server.PlayerState0 || ud.State == server.PlayerState5) && legacy.Sub_4F9A80(u) == 0 {
-		nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
-		u.StateFrame = s.Frame()
+	if (update.State == server.PlayerState0 || update.State == server.PlayerState5) && legacy.Sub_4F9A80(unit) == 0 {
+		nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
+		unit.StateFrame = s.Frame()
 	}
-	ud.MovementFlags &^= 0x2 | 0x4 | 0x8 | 0x10
-	if pl.StatusFlags&3 != 0 {
-		goto LABEL_247
+	update.MovementFlags &^= 0x2 | 0x4 | 0x8 | 0x10
+	if playerData.StatusFlags&3 != 0 {
+		goto finishControls
 	}
-	orientationOnly = s.Spells.Dur.SpellDurationDuplicate4FEE50(int32(spell.SPELL_FORCE_OF_NATURE), u) != 0
-	for it := cb.First(); it != nil; it = cb.Next() {
-		if orientationOnly && it.Code != player.CCOrientation {
+	orientationOnly = s.Spells.Dur.SpellDurationDuplicate4FEE50(int32(spell.SPELL_FORCE_OF_NATURE), unit) != 0
+	for event := controls.First(); event != nil; event = controls.Next() {
+		if orientationOnly && event.Code != player.CCOrientation {
 			continue
 		}
-		switch it.Code {
+		switch event.Code {
 		case player.CCOrientation:
-			if !u.HasEnchant(server.ENCHANT_FREEZE) &&
-				(!noxflags.HasGame(noxflags.GameModeQuest) || ud.TradeSession == nil) &&
-				!s.Abils.IsActive(u, server.AbilityBerserk) {
-				u.Direction2 = server.Dir16(it.Uint16())
+			if !unit.HasEnchant(server.ENCHANT_FREEZE) &&
+				(!noxflags.HasGame(noxflags.GameModeQuest) || update.TradeSession == nil) &&
+				!s.Abils.IsActive(unit, server.AbilityBerserk) {
+				unit.Direction2 = server.Dir16(event.Uint16())
 			}
 		case player.CCMoveForward, player.CCMoveBackward, player.CCMoveLeft, player.CCMoveRight:
-			if legacy.PlayerCanMove_4F9BC0(u) != 0 {
-				s.Spells.Dur.SpellDurationCancelSelected4FEE90(u)
-				if !s.Abils.IsActive(u, server.AbilityBerserk) &&
-					(ud.State != server.PlayerState1 || (pl.WeaponEquip&0x47F0000 != 0) && s.PlayerActionState4FA2B0(u) != 29) {
-					if ud.State == server.PlayerState16 {
-						nox_xxx_playerSetState_4FA020(u, server.PlayerState17)
+			if legacy.PlayerCanMove_4F9BC0(unit) != 0 {
+				s.Spells.Dur.SpellDurationCancelSelected4FEE90(unit)
+				if !s.Abils.IsActive(unit, server.AbilityBerserk) &&
+					(update.State != server.PlayerState1 || (playerData.WeaponEquip&0x47F0000 != 0) && s.PlayerActionState4FA2B0(unit) != 29) {
+					if update.State == server.PlayerState16 {
+						nox_xxx_playerSetState_4FA020(unit, server.PlayerState17)
 					} else {
-						if a1 {
-							nox_xxx_playerSetState_4FA020(u, server.PlayerState5)
+						if runMovement {
+							nox_xxx_playerSetState_4FA020(unit, server.PlayerState5)
 						} else {
-							nox_xxx_playerSetState_4FA020(u, server.PlayerState0)
+							nox_xxx_playerSetState_4FA020(unit, server.PlayerState0)
 						}
-						if it.Uint8()&2 != 0 {
-							ud.MovementFlags |= 0x1
+						if event.Uint8()&2 != 0 {
+							update.MovementFlags |= 0x1
 						} else {
-							ud.MovementFlags &^= 0x1
+							update.MovementFlags &^= 0x1
 						}
-						switch it.Code {
+						switch event.Code {
 						case player.CCMoveForward:
-							ud.MovementFlags |= 0x8
+							update.MovementFlags |= 0x8
 						case player.CCMoveBackward:
-							ud.MovementFlags |= 0x10
+							update.MovementFlags |= 0x10
 						case player.CCMoveLeft:
-							ud.MovementFlags |= 0x4
+							update.MovementFlags |= 0x4
 						case player.CCMoveRight:
-							ud.MovementFlags |= 0x2
+							update.MovementFlags |= 0x2
 						}
-						u.StateFrame = s.Frame()
+						unit.StateFrame = s.Frame()
 					}
 				}
 			}
 		case player.CCAction:
-			if legacy.PlayerCanAttack_4F9C40(u) != 0 {
-				if !noxflags.HasGame(noxflags.GameModeChat) && legacy.Nox_xxx_checkWinkFlags_4F7DF0(u) == 0 {
-					s.PlayerInputAttack4F9C70(u, server.PlayerInputAttackRuntime4F9C70{
+			if legacy.PlayerCanAttack_4F9C40(unit) != 0 {
+				if !noxflags.HasGame(noxflags.GameModeChat) && legacy.Nox_xxx_checkWinkFlags_4F7DF0(unit) == 0 {
+					s.PlayerInputAttack4F9C70(unit, server.PlayerInputAttackRuntime4F9C70{
 						SetState: nox_xxx_playerSetState_4FA020,
 						BuffOff: func(unit *server.Object, buff int32) int32 {
 							return s.SpellBuffOff4FF5B0(unit, buff, server.SpellBuffOffRuntime4FF5B0{
@@ -537,30 +537,30 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 						},
 					})
 				}
-				if ud.State == server.PlayerState10 {
-					nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+				if update.State == server.PlayerState10 {
+					nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 				}
 			}
 		case player.CCJump:
-			if legacy.PlayerCanMove_4F9BC0(u) == 0 || s.Abils.IsActive(u, server.AbilityBerserk) ||
-				s.Abils.IsActiveVal(u, server.AbilityWarcry) {
+			if legacy.PlayerCanMove_4F9BC0(unit) == 0 || s.Abils.IsActive(unit, server.AbilityBerserk) ||
+				s.Abils.IsActiveVal(unit, server.AbilityWarcry) {
 				break
 			}
-			s.Spells.Dur.SpellDurationCancelSelected4FEE90(u)
-			if pl.InventoryOverweight != 0 {
-				if pl.Info().IsFemale() {
-					s.Audio.EventObj(sound.SoundHumanFemaleExertionHeavy, u, 0, 0)
+			s.Spells.Dur.SpellDurationCancelSelected4FEE90(unit)
+			if playerData.InventoryOverweight != 0 {
+				if playerData.Info().IsFemale() {
+					s.Audio.EventObj(sound.SoundHumanFemaleExertionHeavy, unit, 0, 0)
 				} else {
-					s.Audio.EventObj(sound.SoundHumanMaleExertionHeavy, u, 0, 0)
+					s.Audio.EventObj(sound.SoundHumanMaleExertionHeavy, unit, 0, 0)
 				}
-				s.NetInformTextMsg(pl.PlayerIndex(), 13, 3)
-			} else if legacy.SpendPlayerStamina_4F7D30(u, 90) != 0 {
-				if u.HasEnchant(server.ENCHANT_CONFUSED) {
-					u.Direction2 = s.PlayerConfusedDirection4F7A40(u)
+				s.NetInformTextMsg(playerData.PlayerIndex(), 13, 3)
+			} else if legacy.SpendPlayerStamina_4F7D30(unit, 90) != 0 {
+				if unit.HasEnchant(server.ENCHANT_CONFUSED) {
+					unit.Direction2 = s.PlayerConfusedDirection4F7A40(unit)
 				}
-				u.ObjFlags |= 0x4000
-				nox_xxx_playerSetState_4FA020(u, server.PlayerState12)
-				u.StateFrame = s.Frame()
+				unit.ObjFlags |= 0x4000
+				nox_xxx_playerSetState_4FA020(unit, server.PlayerState12)
+				unit.StateFrame = s.Frame()
 				return
 			}
 		case player.CCSpellGestureUp, player.CCSpellGestureDown,
@@ -569,48 +569,48 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 			player.CCSpellGestureLowerRight, player.CCSpellGestureLowerLeft:
 			// If the appropriate flag is set, reset countdown for manual casting
 			// every phoneme press
-			u.PlayerActionPhoneme(it.Code, resetCountdownPerPhoneme)
+			unit.PlayerActionPhoneme(event.Code, resetCountdownPerPhoneme)
 		case player.CCSpellPatternEnd:
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
-				if ud.SpellCastStart != 0 {
-					s.PlayerSpell(u)
-					ud.SpellCastStart = 0
+				if update.SpellCastStart != 0 {
+					s.PlayerSpell(unit)
+					update.SpellCastStart = 0
 				} else {
-					targ := s.getObjectFromNetCode(int(it.Uint32()))
-					legacy.Nox_xxx_playerDoSchedSpell_4FB0E0(u, targ)
+					spellTarget := s.getObjectFromNetCode(int(event.Uint32()))
+					legacy.Nox_xxx_playerDoSchedSpell_4FB0E0(unit, spellTarget)
 				}
 			}
 		case player.CCCastQueuedSpell:
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
+			nox_xxx_playerSetState_4FA020(unit, server.PlayerState13)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
-				if ud.SpellCastStart != 0 {
-					s.PlayerSpell(u)
-					ud.SpellCastStart = 0
+				if update.SpellCastStart != 0 {
+					s.PlayerSpell(unit)
+					update.SpellCastStart = 0
 				}
-				ud.SpellTargetX = pl.CursorVec.X
-				ud.SpellTargetY = pl.CursorVec.Y
-				targ := s.getObjectFromNetCode(int(it.Uint32()))
-				legacy.Nox_xxx_playerDoSchedSpell_4FB0E0(u, targ)
+				update.SpellTargetX = playerData.CursorVec.X
+				update.SpellTargetY = playerData.CursorVec.Y
+				spellTarget := s.getObjectFromNetCode(int(event.Uint32()))
+				legacy.Nox_xxx_playerDoSchedSpell_4FB0E0(unit, spellTarget)
 			}
 		case player.CCCastMostRecentSpell:
 			if !noxflags.HasGame(noxflags.GameModeChat) {
-				if ud.SpellCastStart != 0 {
-					s.PlayerSpell(u)
-					ud.SpellCastStart = 0
+				if update.SpellCastStart != 0 {
+					s.PlayerSpell(unit)
+					update.SpellCastStart = 0
 				}
-				ud.SpellTargetX = pl.CursorVec.X
-				ud.SpellTargetY = pl.CursorVec.Y
-				targ := s.getObjectFromNetCode(int(it.Uint32()))
-				legacy.Nox_xxx_playerDoSchedSpellQueue_4FB1D0(u, targ)
+				update.SpellTargetX = playerData.CursorVec.X
+				update.SpellTargetY = playerData.CursorVec.Y
+				spellTarget := s.getObjectFromNetCode(int(event.Uint32()))
+				legacy.Nox_xxx_playerDoSchedSpellQueue_4FB1D0(unit, spellTarget)
 			}
 		}
 	}
 
-LABEL_247:
-	if v68 && ud.State != server.PlayerState0 && ud.State != server.PlayerState5 {
-		if s.Abils.IsActive(u, server.AbilityTreadLightly) {
-			s.abilities.DisableAbility(u, server.AbilityTreadLightly)
+finishControls:
+	if movedThisTick && update.State != server.PlayerState0 && update.State != server.PlayerState5 {
+		if s.Abils.IsActive(unit, server.AbilityTreadLightly) {
+			s.abilities.DisableAbility(unit, server.AbilityTreadLightly)
 		}
 	}
 }
@@ -640,39 +640,39 @@ func (obj *Object) applyForce(vec types.Pointf, force float64) { // nox_xxx_obje
 	}
 }
 
-func playerSuddedDeath4F9E70(u *server.Object) {
-	v1 := memmap.Uint32(0x5D4594, 1392)
-	h := u.HealthData
-	if !u.Flags().Has(object.FlagDead) && h != nil && h.Cur != 0 && (noxServer.Frame()%(v1*noxServer.TickRate()/uint32(h.Max))) == 0 {
-		legacy.ApplyDirectDamage_4EE5E0(u, 1)
+func drainPlayerHealthInSuddenDeath_4F9E70(unit *server.Object) {
+	lifetimeSeconds := memmap.Uint32(0x5D4594, 1392) // 005D4B04, loaded by GAME.EXE 0040AA50.
+	health := unit.HealthData
+	if !unit.Flags().Has(object.FlagDead) && health != nil && health.Cur != 0 && (noxServer.Frame()%(lifetimeSeconds*noxServer.TickRate()/uint32(health.Max))) == 0 {
+		legacy.ApplyDirectDamage_4EE5E0(unit, 1)
 	}
 }
 
-func sub_4F9ED0(u *server.Object) {
-	s := u.Server()
-	ud := u.UpdateDataPlayer()
-	h := u.HealthData
-	if u.Flags().Has(object.FlagDead) {
+func regeneratePlayerVitals_4F9ED0(unit *server.Object) {
+	s := unit.Server()
+	update := unit.UpdateDataPlayer()
+	health := unit.HealthData
+	if unit.Flags().Has(object.FlagDead) {
 		return
 	}
-	if h != nil && (s.Frame()-u.DamageFrame) > s.TickRate() {
-		if h.Cur < h.Max && h.Max != 0 {
-			div := 300 * s.TickRate() / uint32(h.Max)
-			if div == 0 {
-				div = 1
+	if health != nil && (s.Frame()-unit.DamageFrame) > s.TickRate() {
+		if health.Cur < health.Max && health.Max != 0 {
+			ticksPerPoint := 300 * s.TickRate() / uint32(health.Max)
+			if ticksPerPoint == 0 {
+				ticksPerPoint = 1
 			}
-			if s.Frame()%div == 0 {
-				legacy.AdjustUnitHP_4EE460(u, 1)
+			if s.Frame()%ticksPerPoint == 0 {
+				legacy.AdjustUnitHP_4EE460(unit, 1)
 			}
 		}
 	}
-	if ud.ManaCur < ud.ManaMax && ud.ManaMax != 0 {
-		div := 300 * s.TickRate() / uint32(ud.ManaMax)
-		if div == 0 {
-			div = 1
+	if update.ManaCur < update.ManaMax && update.ManaMax != 0 {
+		ticksPerPoint := 300 * s.TickRate() / uint32(update.ManaMax)
+		if ticksPerPoint == 0 {
+			ticksPerPoint = 1
 		}
-		if s.Frame()%div == 0 {
-			legacy.Nox_xxx_playerManaAdd_4EEB80(u, 1)
+		if s.Frame()%ticksPerPoint == 0 {
+			legacy.Nox_xxx_playerManaAdd_4EEB80(unit, 1)
 		}
 	}
 }

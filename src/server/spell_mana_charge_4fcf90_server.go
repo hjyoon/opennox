@@ -43,12 +43,12 @@ func spellManaChargeNative4FCF90(
 			return update.ManaCur
 		},
 		subtractMana: deps.subtractMana,
-		storeRechargeCost: func(update *PlayerUpdateData, value uint16) {
-			update.Field20_0 = value
+		storeInsufficientManaCost: func(update *PlayerUpdateData, value uint16) {
+			update.InsufficientManaCost = value
 		},
 		loadTickRate: deps.loadTickRate,
-		storeRechargeFrame: func(update *PlayerUpdateData, value uint16) {
-			update.Field20_1 = value
+		storeInsufficientManaFrames: func(update *PlayerUpdateData, value uint16) {
+			update.InsufficientManaFrames = value
 		},
 	})
 }

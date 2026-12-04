@@ -374,7 +374,7 @@ func e2eSpellUnitMatrixRayHealth(health, maximum, damage uint16, hitFrame, curre
 	if fps == 0 || maximum == 0 || currentFrame <= first {
 		return uint16(hp)
 	}
-	interval := 300 * fps // sub_4F9ED0: player baseline
+	interval := 300 * fps // regeneratePlayerVitals_4F9ED0: player baseline
 	if monster {
 		interval = 180 * fps // monsterRegenerateHP, including NPC
 	}

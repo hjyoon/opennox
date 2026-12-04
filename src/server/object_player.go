@@ -61,8 +61,8 @@ type PlayerUpdateData struct {
 	HealthSamples               [32]uint16   // 3..18, 12..75; initialized by GAME.EXE 004EE730
 	HealthSampleCur             uint16       // 19, 76; separately reloaded trailing sample
 	HealthSampleCooldown        uint16       // PE32 offset 78. Set to seven after a positive damage sample at 004F8200.
-	Field20_0                   uint16       // 20, 80
-	Field20_1                   uint16       // 20, 82
+	InsufficientManaCost        uint16       // PE32 offset 0x50. Type 1 spell cost stored on insufficient mana at 004FD005.
+	InsufficientManaFrames      uint16       // PE32 offset 0x52. Initialized from the tick rate at 004FD014 and decremented at 004F827D.
 	DamageCarryBits             uint32       // PE32 offset 0x54. Binary32 fractional damage carried across hits at 004E2113 and 004E2157.
 	State                       PlayerState  // 22, 88
 	PreviousState               PlayerState  // PE32 offset 0x59. Saved during a state change at 004FA212.

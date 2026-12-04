@@ -14,7 +14,7 @@ import (
 )
 
 // A generous phase-independent bound on the ordinary player regeneration in
-// sub_4F9ED0. Exceeding this bound proves the equipped modifier contributed;
+// regeneratePlayerVitals_4F9ED0. Exceeding this bound proves the equipped modifier contributed;
 // merely seeing any HP increase would also pass with a broken item callback.
 func e2ePlayerPassiveHealingBound(elapsed, fps, interval uint32) uint32 {
 	if elapsed <= fps {

@@ -841,7 +841,7 @@ func (obj *Object) CallUpdate() {
 	}
 	switch obj.Update {
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePlayer_4F8100()):
-		nox_xxx_updatePlayer_4F8100(obj.SObj())
+		updatePlayer_4F8100(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()):
 		updatePlayerObserver_4E62F0(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updateHarpoon_54F380()):

@@ -82,7 +82,7 @@ var (
 	PickupSpellBook_4F3C60                                func(*server.Object, *server.Object, int32, int32) int32
 	PickupAbilityBook_4F3CE0                              func(*server.Object, *server.Object, int32, int32) int32
 	ItemAllowedClassMask_57B370                           func(itemClass object.Class, itemSubclass object.SubClass, typeIndex int) byte
-	Nox_xxx_updatePlayer_4F8100                           func(up *server.Object)
+	UpdatePlayer_4F8100                                   func(up *server.Object)
 	Nox_xxx_updatePixie_53CD20                            func(cobj *server.Object)
 	Nox_xxx_updatePlayerObserver_4E62F0                   func(a1p *server.Object)
 	UpdateProjectileLifetime_53AC10                       func(a1 *server.Object)

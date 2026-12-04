@@ -119,7 +119,7 @@ func (w *spellManaChargeTestWorld4FCF90) hooks() spellManaChargeHooks4FCF90[uint
 		subtractMana: func(unit uint64, cost int32) {
 			w.record(fmt.Sprintf("subtract:%016x:%d", unit, cost))
 		},
-		storeRechargeCost: func(update uint64, value uint16) {
+		storeInsufficientManaCost: func(update uint64, value uint16) {
 			w.record(fmt.Sprintf("store-cost:%016x=%d", update, value))
 			w.updateState(update).rechargeCost = value
 		},
@@ -128,7 +128,7 @@ func (w *spellManaChargeTestWorld4FCF90) hooks() spellManaChargeHooks4FCF90[uint
 			w.record(fmt.Sprintf("tick=%d", value))
 			return value
 		},
-		storeRechargeFrame: func(update uint64, value uint16) {
+		storeInsufficientManaFrames: func(update uint64, value uint16) {
 			w.record(fmt.Sprintf("store-frame:%016x=%d", update, value))
 			w.updateState(update).rechargeFrame = value
 		},

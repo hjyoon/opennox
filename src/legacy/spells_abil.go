@@ -6,7 +6,7 @@ import (
 )
 
 //export sub_4FC0B0
-func sub_4FC0B0(a1 *nox_object_t, a2_cgo int32) { Sub_4FC0B0(asObjectS(a1), a2_cgo) }
+func sub_4FC0B0(unit *nox_object_t, ability int32) { ResetUnitAbility_4FC0B0(asObjectS(unit), ability) }
 
 //export nox_xxx_playerCancelAbils_4FC180
 func nox_xxx_playerCancelAbils_4FC180(cu *nox_object_t) {

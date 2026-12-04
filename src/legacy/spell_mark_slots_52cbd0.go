@@ -11,7 +11,7 @@ import (
 func castMarkSlotNative52CBD0(id spell.ID, second, caster, aim *server.Object, arg *server.SpellAcceptArg, level int) int {
 	outer := GetServer()
 	return int(outer.S().CastMarkSlot52CBD0(int32(id), second, caster, aim, arg, int32(level), server.MarkCastRuntime52CA80{
-		GlyphTypeCache: Get_dword_5d4594_2487712_ptr(),
+		GlyphTypeCache: GlyphSpellTypeCache_833B34(),
 		Move: func(marker *server.Object, position *types.Pointf) {
 			// Match 004E7010's nil/Immobile return before reading the point.
 			if marker == nil || marker.ObjClass&object.ClassImmobile != 0 {

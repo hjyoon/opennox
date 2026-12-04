@@ -23,8 +23,8 @@ func nox_xxx_playerExecuteAbil_4FBB70(cu *server.Object, a2 int) {
 	noxServer.abilities.Do(cu, server.Ability(a2))
 }
 
-func sub_4FC0B0(a1 *server.Object, a2 int32) {
-	noxServer.abilities.ResetAbility(a1, server.Ability(a2))
+func resetUnitAbility_4FC0B0(unit *server.Object, ability int32) {
+	noxServer.abilities.ResetAbility(unit, server.Ability(ability))
 }
 
 func nox_xxx_playerCancelAbils_4FC180(cu *server.Object) {

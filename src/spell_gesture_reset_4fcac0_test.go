@@ -43,7 +43,7 @@ func TestSpellGestureReset4FCAC0OrderPointersAndLiveIteration(t *testing.T) {
 			events = append(events, fmt.Sprintf("load-update:%#x", unit))
 			return updates[unit]
 		},
-		storeField47LowByte: func(update uint64, value uint8) {
+		storeBookCasting: func(update uint64, value uint8) {
 			events = append(events, fmt.Sprintf("field47:%#x:%d", update, value))
 		},
 		storeSpellCastStart: func(update uint64, value uint32) {
@@ -219,7 +219,7 @@ func TestSpellGestureReset4FCAC0FaultPrefixes(t *testing.T) {
 						observe("load-update")
 						return 0x300000003
 					},
-					storeField47LowByte: func(update uint64, value uint8) {
+					storeBookCasting: func(update uint64, value uint8) {
 						if update != 0x300000003 || value != 0 {
 							t.Fatalf("field47 args = (%#x, %d)", update, value)
 						}

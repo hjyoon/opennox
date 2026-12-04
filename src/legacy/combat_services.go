@@ -12,10 +12,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// GolemDeathIndex549E90 is the actual extracted C cache shared by ordinary
-// Golem callbacks. The old blob address is separate, retired scalar storage.
+// GolemDeathIndex549E90 returns the shared Golem debris index.
 func GolemDeathIndex549E90() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2491580))
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.golemDebrisIndex_834A50))
 }
 
 var objectFallRuntime51B870 = server.ObjectFallRuntime51B870{
@@ -29,7 +28,7 @@ var objectFallRuntime51B870 = server.ObjectFallRuntime51B870{
 	},
 }
 
-func Sub_51B810(obj *server.Object) {
+func IntegrateObjectMotion_51B810(obj *server.Object) {
 	server.IntegrateObjectMotion51B810(obj)
 }
 
@@ -153,16 +152,14 @@ func ReportPlayerVitalsThrottled528030(s *server.Server, unit *server.Object) in
 	})
 }
 
-// SkeletonDeathIndex54A310 is the extracted C DWORD shared with the ordinary
-// monster callback. Its former blob slot is separate storage.
+// SkeletonDeathIndex54A310 returns the shared Skeleton debris index.
 func SkeletonDeathIndex54A310() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2491588))
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.skeletonDebrisIndex_834A58))
 }
 
-// BoulderDeathIndex54E4B0 is the actual extracted C cache also shared by the
-// ordinary Boulder dispatcher. It is distinct from the Golem debris cache.
+// BoulderDeathIndex54E4B0 returns the shared Boulder debris index.
 func BoulderDeathIndex54E4B0() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2491704))
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.boulderDebrisIndex_834ACC))
 }
 
 func winkGameBallReleaseCall4F7DF0(player *server.Object) int32 {

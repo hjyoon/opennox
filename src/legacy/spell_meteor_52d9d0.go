@@ -10,7 +10,7 @@ import (
 func castMeteorNative52D9D0(id spell.ID, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int) int {
 	outer := GetServer()
 	return int(outer.S().CastMeteor52D9D0(int32(id), second, owner, caster, arg, int32(level), server.MeteorCastRuntime52D9D0{
-		TypeCache: Get_dword_5d4594_2487804_ptr(),
+		TypeCache: MeteorTypeCache_833B90(),
 		CreateAt: func(meteor, owner *server.Object, position types.Pointf) {
 			outer.CreateObjectAt(meteor, owner, position)
 		},

@@ -8,7 +8,7 @@ import "C"
 
 //export sub_51B810
 func sub_51B810(obj *C.nox_object_t) {
-	Sub_51B810(asObjectS(obj))
+	IntegrateObjectMotion_51B810(asObjectS(obj))
 }
 
 //export nox_xxx_updateFallLogic_51B870

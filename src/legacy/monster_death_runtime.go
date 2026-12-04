@@ -222,16 +222,16 @@ func monsterActionDeadRuntime544D80() server.MonsterActionDeadRuntime544D80 {
 				BalanceFloat: s.Balance.Float,
 				DropItem:     monsterDieDropNative54A390,
 				GolemPartIndex: func() uint32 {
-					return uint32(legacyAddressableWords.dword_5d4594_2491580)
+					return uint32(legacyAddressableWords.golemDebrisIndex_834A50)
 				},
 				SetGolemPartIndex: func(index uint32) {
-					legacyAddressableWords.dword_5d4594_2491580 = uint32(index)
+					legacyAddressableWords.golemDebrisIndex_834A50 = uint32(index)
 				},
 				SkeletonPartIndex: func() uint32 {
-					return uint32(legacyAddressableWords.dword_5d4594_2491588)
+					return uint32(legacyAddressableWords.skeletonDebrisIndex_834A58)
 				},
 				SetSkeletonPartIndex: func(index uint32) {
-					legacyAddressableWords.dword_5d4594_2491588 = uint32(index)
+					legacyAddressableWords.skeletonDebrisIndex_834A58 = uint32(index)
 				},
 			}) {
 				if s.Log != nil {

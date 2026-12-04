@@ -108,7 +108,7 @@ var castStunCall52C2C0 = func(caster *server.Object, arg *server.SpellAcceptArg,
 
 var castShockCall52C5A0 = func(caster, context *server.Object, arg *server.SpellAcceptArg, power int32) int32 {
 	return server.CastShock52C5A0(caster, context, arg, power, server.CastShockRuntime52C5A0{
-		GlyphTypeCache: Get_dword_5d4594_2487712_ptr(),
+		GlyphTypeCache: GlyphSpellTypeCache_833B34(),
 		LookupTypeID: func(name string) uint32 {
 			return uint32(GetServer().S().Types.IndByID(name))
 		},

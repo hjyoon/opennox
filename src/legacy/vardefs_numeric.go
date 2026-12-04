@@ -73,7 +73,7 @@ var legacyWords = struct {
 	playerJoinFlagType_752020                 legacyUint32 // GAME.EXE 004DDE35 caches the Flag type for the join state packets.
 
 	respawnCrownType_7532B0              legacyUint32 // GAME.EXE 004EC73A caches the Crown type for item respawn.
-	dword_5d4594_1569672                 legacyUint32
+	spellGestureQueueHeadPE32_75391C     legacyUint32 // PE32 gesture list head cleared by GAME.EXE 004FCADC.
 	moverTypeIndex_81B128                legacyUint32 // GAME.EXE 0x511E60 caches the Mover object type.
 	coopPickupCount_81B134               legacyInt32  // GAME.EXE 00513AD3 counts co-op pickups in the current frame.
 	coopCarryLimitWarned_81B138          legacyUint32 // GAME.EXE 00513BF0 records that the carry warning was sent.
@@ -142,7 +142,7 @@ var legacyWords = struct {
 	doubleOneBits_583978                legacyUint64
 	doubleHalfBits_583998               legacyUint64
 	fixedPointScaleBits_5839A0          legacyUint64
-	qword_5d4594_1567940                legacyUint64
+	collisionFeedbackTicks_753258       legacyUint64 // GAME.EXE 004EC0B5 and 004EC0BA save both words of the shared collision feedback timestamp.
 }{
 	serverOptionRulesNeedInit_5A6A78:    0x1,
 	inventoryTrayOffsetY_5A83F8:         0xffffff1f,

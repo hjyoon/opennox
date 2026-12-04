@@ -462,7 +462,7 @@ func TestBurnNativePublicPointers(t *testing.T) {
 }
 func TestBurnNativeDefaultBindings(t *testing.T) {
 	oldServer, oldCast := GetServer, burnCastCall52C3E0
-	glyph, flame := Get_dword_5d4594_2487712_ptr(), memmap.PtrUint32(0x5d4594, 2487732)
+	glyph, flame := GlyphSpellTypeCache_833B34(), memmap.PtrUint32(0x5d4594, 2487732)
 	oldGlyph, oldFlame := *glyph, *flame
 	t.Cleanup(func() { GetServer, burnCastCall52C3E0 = oldServer, oldCast; *glyph, *flame = oldGlyph, oldFlame })
 	burnCastCall52C3E0 = castBurnNative52C3E0

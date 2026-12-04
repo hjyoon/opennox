@@ -21,12 +21,12 @@ type legacyAddressableWordState struct {
 	mapgenSecondPrefabStartYBits_833ADC     uint32 // GAME.EXE 0x525F54 writes the second start's Y coordinate.
 	mapgenThirdPrefabStartXBits_833AE0      uint32 // GAME.EXE 0x526034 writes the third start's X coordinate.
 	mapgenThirdPrefabStartYBits_833AE4      uint32 // GAME.EXE 0x525FF6 writes the third start's Y coordinate.
-	dword_5d4594_2487712                    uint32
-	dword_5d4594_2487804                    uint32
-	dword_5d4594_2491580                    uint32
-	dword_5d4594_2491588                    uint32
-	dword_5d4594_2491676                    uint32
-	dword_5d4594_2491704                    uint32
+	glyphSpellTypeIndex_833B34              uint32 // GAME.EXE 0052C3F9 caches the Glyph type used by Burn and other spells.
+	meteorTypeIndex_833B90                  uint32 // GAME.EXE 0052D9E9 caches the Meteor type.
+	golemDebrisIndex_834A50                 uint32 // GAME.EXE 0054A132 advances the Golem debris sequence.
+	skeletonDebrisIndex_834A58              uint32 // GAME.EXE 0054A72D advances the Skeleton debris sequence.
+	questDiamondTypeIndex_834AB0            uint32 // GAME.EXE 0054D0AF caches the Diamond type for Quest losses.
+	boulderDebrisIndex_834ACC               uint32 // GAME.EXE 0054E5FD advances the Boulder debris sequence.
 	startupCDNotificationPending_611CD0     uint32
 	startupCDOpenNotification_611CD4        uint32
 	startupWasUnpaused_611CD8               uint32
@@ -73,12 +73,12 @@ var legacyAddressableWords = func() *legacyAddressableWordState {
 	return state
 }()
 
-// Glyph casts share the live glyph type word.
-func Get_dword_5d4594_2487712_ptr() *uint32 {
-	return &legacyAddressableWords.dword_5d4594_2487712
+// GlyphSpellTypeCache_833B34 returns the shared Glyph type word.
+func GlyphSpellTypeCache_833B34() *uint32 {
+	return &legacyAddressableWords.glyphSpellTypeIndex_833B34
 }
 
-// Meteor casts share the live meteor type word.
-func Get_dword_5d4594_2487804_ptr() *uint32 {
-	return &legacyAddressableWords.dword_5d4594_2487804
+// MeteorTypeCache_833B90 returns the shared Meteor type word.
+func MeteorTypeCache_833B90() *uint32 {
+	return &legacyAddressableWords.meteorTypeIndex_833B90
 }

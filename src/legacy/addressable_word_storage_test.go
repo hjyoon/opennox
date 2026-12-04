@@ -13,11 +13,11 @@ func TestAddressableWordsNativeLayout(t *testing.T) {
 	if collisionPushScaleNative550F80() != 40 || collisionSpringNative5488B0() != 100 {
 		t.Fatal("initial float coefficient bits changed")
 	}
-	cache := Get_dword_5d4594_2487712_ptr()
+	cache := GlyphSpellTypeCache_833B34()
 	before := *cache
 	defer func() { *cache = before }()
 	*cache = math.MaxUint32
-	if legacyAddressableWords.dword_5d4594_2487712 != math.MaxUint32 || Get_dword_5d4594_2487712_ptr() != cache {
+	if legacyAddressableWords.glyphSpellTypeIndex_833B34 != math.MaxUint32 || GlyphSpellTypeCache_833B34() != cache {
 		t.Fatal("glyph readers must share one unsigned DWORD")
 	}
 }

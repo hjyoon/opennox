@@ -161,10 +161,10 @@ func boulderDeathRuntime54E4B0() server.BoulderDeathRuntime54E4B0 {
 		},
 		TickRate: s.TickRate,
 		PartIndex: func() uint32 {
-			return uint32(legacyAddressableWords.dword_5d4594_2491704)
+			return uint32(legacyAddressableWords.boulderDebrisIndex_834ACC)
 		},
 		SetPartIndex: func(index uint32) {
-			legacyAddressableWords.dword_5d4594_2491704 = uint32(index)
+			legacyAddressableWords.boulderDebrisIndex_834ACC = uint32(index)
 		},
 		DelayedDelete: outer.DelayedDelete,
 	}
@@ -275,7 +275,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 			Nox_xxx_netInformTextMsg2_4DA180(code, unsafe.Pointer(&packet[0]))
 		},
 		ResetAbility: func(obj *server.Object, ability int32) {
-			Sub_4FC0B0(obj, ability)
+			ResetUnitAbility_4FC0B0(obj, ability)
 		},
 		GameplayHasRivals: func() bool {
 			return Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0

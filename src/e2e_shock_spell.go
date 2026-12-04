@@ -284,8 +284,8 @@ func (f *e2eShockFixture) observe() {
 	}
 	if f.target.PosVec.Sub(f.walkFrom).Len() < 8 || f.target.HealthData.Cur != f.health-f.damage || f.target.Buffs != 0 ||
 		f.target.DamageSource != f.caster || f.target.DamageType != uint32(object.DamageElectric) ||
-		marker != 2 || typ != uint32(object.DamageElectric) || *legacy.Get_dword_5d4594_2487712_ptr() != uint32(f.glyphType) {
-		e2eError(fmt.Errorf("Shock Glyph damage mismatch mode=%s HP=%d->%d expected=%d marker=%d/%d source=%p expected=%p cache=%d", f.mode, f.health, f.target.HealthData.Cur, f.damage, marker, typ, f.target.DamageSource, f.caster, *legacy.Get_dword_5d4594_2487712_ptr()))
+		marker != 2 || typ != uint32(object.DamageElectric) || *legacy.GlyphSpellTypeCache_833B34() != uint32(f.glyphType) {
+		e2eError(fmt.Errorf("Shock Glyph damage mismatch mode=%s HP=%d->%d expected=%d marker=%d/%d source=%p expected=%p cache=%d", f.mode, f.health, f.target.HealthData.Cur, f.damage, marker, typ, f.target.DamageSource, f.caster, *legacy.GlyphSpellTypeCache_833B34()))
 		return
 	}
 	f.hit = true

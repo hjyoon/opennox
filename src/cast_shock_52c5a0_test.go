@@ -41,7 +41,7 @@ func TestCastShockRoot52C5A0AppliesNativeBuffThroughActualSelector(t *testing.T)
 			}
 		}
 	}
-	cache := legacy.Get_dword_5d4594_2487712_ptr()
+	cache := legacy.GlyphSpellTypeCache_833B34()
 	oldCache, oldServer := *cache, legacy.GetServer
 	t.Cleanup(func() { *cache, legacy.GetServer = oldCache, oldServer })
 	*cache = 123

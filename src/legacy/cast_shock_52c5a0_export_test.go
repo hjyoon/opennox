@@ -37,7 +37,7 @@ func TestCastShockRealCWrapper52C5A0GlyphAndDamagePointers(t *testing.T) {
 			}
 		}
 	}
-	cache := Get_dword_5d4594_2487712_ptr()
+	cache := GlyphSpellTypeCache_833B34()
 	oldCache, oldServer := *cache, GetServer
 	t.Cleanup(func() { *cache, GetServer = oldCache, oldServer })
 	*cache = 0x8123
@@ -85,7 +85,7 @@ func TestCastShockCEntry52C5A0NilTargetSkipsServerLookup(t *testing.T) {
 	context, freeContext := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeArg)
 	t.Cleanup(freeContext)
-	cache := Get_dword_5d4594_2487712_ptr()
+	cache := GlyphSpellTypeCache_833B34()
 	oldCache, oldServer := *cache, GetServer
 	t.Cleanup(func() { *cache, GetServer = oldCache, oldServer })
 	*cache = 0
@@ -114,7 +114,7 @@ func TestCastShockRealCWrapper52C5A0PreservesTarget(t *testing.T) {
 		}
 	}
 	t.Logf("real C Shock: target=%p arg=%p", target, arg)
-	cache := Get_dword_5d4594_2487712_ptr()
+	cache := GlyphSpellTypeCache_833B34()
 	oldCache, oldServer, oldApply := *cache, GetServer, buffApplyExportImpl4FF380
 	t.Cleanup(func() { *cache, GetServer, buffApplyExportImpl4FF380 = oldCache, oldServer, oldApply })
 	*cache = 123

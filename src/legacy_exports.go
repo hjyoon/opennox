@@ -196,7 +196,7 @@ func init() {
 	legacy.Nox_xxx_XFer_WriteShopItem_52A5F0 = nox_xxx_XFer_WriteShopItem_52A5F0
 	legacy.SetCoopAbilityState_4FC670 = setCoopAbilityState_4FC670
 	legacy.Nox_xxx_playerExecuteAbil_4FBB70 = nox_xxx_playerExecuteAbil_4FBB70
-	legacy.Sub_4FC0B0 = sub_4FC0B0
+	legacy.ResetUnitAbility_4FC0B0 = resetUnitAbility_4FC0B0
 	legacy.Nox_xxx_playerCancelAbils_4FC180 = nox_xxx_playerCancelAbils_4FC180
 	legacy.DisableActiveAbility_4FC300 = disableActiveAbility_4FC300
 	legacy.Nox_xxx_abilityGetName_0_425260 = nox_xxx_abilityGetName_0_425260

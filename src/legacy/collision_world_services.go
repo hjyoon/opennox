@@ -17,10 +17,10 @@ func ankhCollideRuntime4EBF40() server.AnkhCollideRuntime4EBF40 {
 	return server.AnkhCollideRuntime4EBF40{
 		Ticks: PlatformTicks,
 		LoadFeedbackTicks: func() uint64 {
-			return uint64(legacyWords.qword_5d4594_1567940)
+			return uint64(legacyWords.collisionFeedbackTicks_753258)
 		},
 		StoreFeedbackTicks: func(value uint64) {
-			legacyWords.qword_5d4594_1567940 = legacyUint64(value)
+			legacyWords.collisionFeedbackTicks_753258 = legacyUint64(value)
 		},
 		LoadResetName: func() string {
 			ptr := memmap.PtrOff(0x5D4594, 1568012)
@@ -96,10 +96,10 @@ var chestCollideCall4E9C40 = func(source, target *server.Object, collision unsaf
 		server.ChestCollideRuntime4E9C40{
 			Ticks: PlatformTicks,
 			LoadFeedbackTicks: func() uint64 {
-				return uint64(legacyWords.qword_5d4594_1567940)
+				return uint64(legacyWords.collisionFeedbackTicks_753258)
 			},
 			StoreFeedbackTicks: func(value uint64) {
-				legacyWords.qword_5d4594_1567940 = legacyUint64(value)
+				legacyWords.collisionFeedbackTicks_753258 = legacyUint64(value)
 			},
 			DelayedDelete: srv.DelayedDelete,
 			ChestOpen:     chestOpenCall4EDF00,
@@ -118,10 +118,10 @@ var doorCollideCall4E8AC0 = func(door, unit *server.Object, collision unsafe.Poi
 		server.DoorCollideRuntime4E8AC0{
 			Ticks: PlatformTicks,
 			LoadFeedbackTicks: func() uint64 {
-				return uint64(legacyWords.qword_5d4594_1567940)
+				return uint64(legacyWords.collisionFeedbackTicks_753258)
 			},
 			StoreFeedbackTicks: func(value uint64) {
-				legacyWords.qword_5d4594_1567940 = legacyUint64(value)
+				legacyWords.collisionFeedbackTicks_753258 = legacyUint64(value)
 			},
 			StoreQuestFrame: func(frame uint32) {
 				SetQuestExitCountdownStart_4D71E0(int(frame))

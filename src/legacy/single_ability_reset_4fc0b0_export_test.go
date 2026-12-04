@@ -16,13 +16,13 @@ func TestSingleAbilityResetExport4FC0B0PreservesNativePointerAndSignedInt32(t *t
 		gotAbility int32
 		calls      int
 	)
-	old := Sub_4FC0B0
-	Sub_4FC0B0 = func(unit *server.Object, ability int32) {
+	old := ResetUnitAbility_4FC0B0
+	ResetUnitAbility_4FC0B0 = func(unit *server.Object, ability int32) {
 		gotUnit = unit
 		gotAbility = ability
 		calls++
 	}
-	t.Cleanup(func() { Sub_4FC0B0 = old })
+	t.Cleanup(func() { ResetUnitAbility_4FC0B0 = old })
 
 	var pin runtime.Pinner
 	pin.Pin(unit)

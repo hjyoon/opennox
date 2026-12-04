@@ -21,12 +21,12 @@ type spellGestureResetNativeDeps4FCAC0 struct {
 }
 
 func spellGestureResetNative4FCAC0(
-	a1, a2 int32,
+	preservePlayerDurations, createImaginaryCaster int32,
 	deps spellGestureResetNativeDeps4FCAC0,
 ) int32 {
 	return spellGestureReset4FCAC0(
-		a1,
-		a2,
+		preservePlayerDurations,
+		createImaginaryCaster,
 		spellGestureResetHooks4FCAC0[
 			alloc.ClassT[server.MagicEntityClass],
 			*server.Object,
@@ -39,7 +39,7 @@ func spellGestureResetNative4FCAC0(
 			clearMagicEntityHead: deps.clearMagicEntityHead,
 			firstPlayerUnit:      deps.firstPlayerUnit,
 			loadPlayerUpdate:     deps.loadPlayerUpdate,
-			storeField47LowByte: func(update *server.PlayerUpdateData, value uint8) {
+			storeBookCasting: func(update *server.PlayerUpdateData, value uint8) {
 				update.BookCasting = value
 			},
 			storeSpellCastStart: func(update *server.PlayerUpdateData, value uint32) {
@@ -61,12 +61,10 @@ func spellGestureResetNative4FCAC0(
 	)
 }
 
-// nox_xxx_Fn_4FCAC0 is the sole active native-width spell-gesture reset.
-// Its only decoded GAME.EXE caller is the Go-owned map-switch cleanup, so the
-// obsolete C body and CGo entrypoint are intentionally absent.
-func nox_xxx_Fn_4FCAC0(a1, a2 int32) int32 {
+// resetSpellGestures_4FCAC0 clears pending gestures and resets player spell state during map switches.
+func resetSpellGestures_4FCAC0(preservePlayerDurations, createImaginaryCaster int32) int32 {
 	s := noxServer
-	return spellGestureResetNative4FCAC0(a1, a2, spellGestureResetNativeDeps4FCAC0{
+	return spellGestureResetNative4FCAC0(preservePlayerDurations, createImaginaryCaster, spellGestureResetNativeDeps4FCAC0{
 		resetDurations: func(value int32) {
 			s.Spells.Dur.SpellResetDurations4FE8A0(value)
 		},

@@ -167,7 +167,7 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 	}
 	shift := uint(index * 8)
 	wantCharges := charges&^(uint32(0xff)<<shift) | uint32(3)<<shift
-	if data.TeleportMarkerCharges != wantCharges || *legacy.Get_dword_5d4594_2487712_ptr() != uint32(noxServer.Types.IndByID("Glyph")) {
+	if data.TeleportMarkerCharges != wantCharges || *legacy.GlyphSpellTypeCache_833B34() != uint32(noxServer.Types.IndByID("Glyph")) {
 		e2eError(fmt.Errorf("Mark live packed recharge/shared Glyph cache mismatch"))
 		return
 	}

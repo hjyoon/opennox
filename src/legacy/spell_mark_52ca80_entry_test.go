@@ -54,7 +54,7 @@ func TestMarkCastNativeEntry52CA80(t *testing.T) {
 			}
 		}
 	}
-	cache := Get_dword_5d4594_2487712_ptr()
+	cache := GlyphSpellTypeCache_833B34()
 	previousCache := *cache
 	defer func() { *cache = previousCache }()
 	*cache = 0x5678

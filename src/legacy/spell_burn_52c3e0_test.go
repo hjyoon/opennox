@@ -76,7 +76,7 @@ func TestBurnCastNativeMissingFlameAndSharedGlyphCache52C3E0(t *testing.T) {
 				arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 				t.Cleanup(freeArg)
 				*arg = server.SpellAcceptArg{Obj: owner, Pos: types.Ptf(330, 300)}
-				glyphCache := Get_dword_5d4594_2487712_ptr()
+				glyphCache := GlyphSpellTypeCache_833B34()
 				retiredGlyph := memmap.PtrUint32(0x5D4594, 2487712)
 				flameCache := memmap.PtrUint32(0x5D4594, 2487732)
 				if glyphCache == retiredGlyph {
@@ -114,7 +114,7 @@ func TestBurnCastNativeNilGuards52C3E0(t *testing.T) {
 			case "both":
 				caster, arg = nil, nil
 			}
-			glyphCache := Get_dword_5d4594_2487712_ptr()
+			glyphCache := GlyphSpellTypeCache_833B34()
 			flameCache := memmap.PtrUint32(0x5D4594, 2487732)
 			previousGlyph, previousFlame, previousServer := *glyphCache, *flameCache, GetServer
 			t.Cleanup(func() { *glyphCache, *flameCache, GetServer = previousGlyph, previousFlame, previousServer })

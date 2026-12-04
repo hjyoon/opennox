@@ -1208,9 +1208,9 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 	legacy.ClearScriptObjectCache_511E20()
 	s.Walls.Reset()
 	if preservePlayerState {
-		nox_xxx_Fn_4FCAC0(int32(bool2int(preservePlayerState)), 1)
+		resetSpellGestures_4FCAC0(int32(bool2int(preservePlayerState)), 1)
 	} else {
-		nox_xxx_Fn_4FCAC0(0, 0)
+		resetSpellGestures_4FCAC0(0, 0)
 	}
 	legacy.Nox_xxx_mapSwitchLevel_4D12E0_tileFree()
 	legacy.Sub_410730()

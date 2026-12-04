@@ -73,7 +73,7 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 						marker.ObjClass = object.ClassImmobile
 					}
 				}
-				cache, retired := Get_dword_5d4594_2487712_ptr(), memmap.PtrUint32(0x5D4594, 2487712)
+				cache, retired := GlyphSpellTypeCache_833B34(), memmap.PtrUint32(0x5D4594, 2487712)
 				if cache == retired {
 					t.Fatal("Mark slot must use shared live Glyph cache, not retired PE blob")
 				}

@@ -43,7 +43,7 @@ func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
 	*owner = server.Object{OwnedFirst: first}
 	*caster = server.Object{PosVec: types.Ptf(10, 20)}
 	*arg = server.SpellAcceptArg{Obj: first, Pos: types.Ptf(30, 40)}
-	cache := Get_dword_5d4594_2487804_ptr()
+	cache := MeteorTypeCache_833B90()
 	retired := retiredMeteorTypeCache52D9D0()
 	if cache == retired {
 		t.Fatal("C-owned cache incorrectly aliases the retired PE32 blob")
@@ -123,7 +123,7 @@ func TestMeteorCastGoEntryWalksNativeOwnedPointers52D9D0(t *testing.T) {
 			}
 		}
 	}
-	cache := Get_dword_5d4594_2487804_ptr()
+	cache := MeteorTypeCache_833B90()
 	previousCache, previousServer := *cache, GetServer
 	t.Cleanup(func() { *cache, GetServer = previousCache, previousServer })
 	*cache = 321

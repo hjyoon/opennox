@@ -392,8 +392,8 @@ func SetClientNameChangeNoticePending_6F9854(v int) {
 	legacyWords.clientNameChangeNoticePending_6F9854 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_1569672(v int) {
-	legacyWords.dword_5d4594_1569672 = legacyUint32(v)
+func SetSpellGestureQueueHeadPE32_75391C(headWord int) {
+	legacyWords.spellGestureQueueHeadPE32_75391C = legacyUint32(headWord)
 }
 
 func FloorStampPass_5ACD44() uint32 {

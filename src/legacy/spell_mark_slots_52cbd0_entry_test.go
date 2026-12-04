@@ -46,7 +46,7 @@ func TestMarkSlotCastNativeEntry52CBD0(t *testing.T) {
 			}
 		}
 	}
-	cache := Get_dword_5d4594_2487712_ptr()
+	cache := GlyphSpellTypeCache_833B34()
 	previousCache, previousServer := *cache, GetServer
 	t.Cleanup(func() { *cache, GetServer = previousCache, previousServer })
 	*cache = 0x5678

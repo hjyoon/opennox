@@ -30,7 +30,7 @@ func TestMeteorCastRootInstantSelectorUsesNativeEntry52D9D0(t *testing.T) {
 		t.Fatalf("Meteor selector pointers owner=%p owned=%p, want >4 GiB", owner, owned)
 	}
 	s := &Server{Server: new(server.Server)}
-	cache := legacy.Get_dword_5d4594_2487804_ptr()
+	cache := legacy.MeteorTypeCache_833B90()
 	previousCache, previousServer := *cache, legacy.GetServer
 	t.Cleanup(func() { *cache, legacy.GetServer = previousCache, previousServer })
 	*cache = 321

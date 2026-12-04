@@ -59,7 +59,7 @@ func TestMarkNative52CA80SharesLiveGlyphCacheNotRetiredBlob(t *testing.T) {
 			t.Cleanup(freeData)
 			*data = server.PlayerUpdateData{TeleportMarkerCharges: 0x10203040}
 			*caster = server.Object{ObjClass: class, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(300, 500)}
-			cache, retired := Get_dword_5d4594_2487712_ptr(), memmap.PtrUint32(0x5D4594, 2487712)
+			cache, retired := GlyphSpellTypeCache_833B34(), memmap.PtrUint32(0x5D4594, 2487712)
 			if cache == retired {
 				t.Fatal("live C-owned Glyph cache must not alias the retired PE32 blob")
 			}
@@ -100,7 +100,7 @@ func TestMarkNative52CA80MoveBindingAndPackedRecharge(t *testing.T) {
 			if immobile {
 				data.TeleportMarkers[0].ObjClass = object.ClassImmobile
 			}
-			cache := Get_dword_5d4594_2487712_ptr()
+			cache := GlyphSpellTypeCache_833B34()
 			previousCache, previousServer, previousMove := *cache, GetServer, Nox_xxx_unitMove_4E7010
 			t.Cleanup(func() { *cache, GetServer, Nox_xxx_unitMove_4E7010 = previousCache, previousServer, previousMove })
 			*cache = 321

@@ -7,7 +7,7 @@ type spellGestureResetHooks4FCAC0[Allocator, Unit comparable, Update any, Object
 	clearMagicEntityHead       func()
 	firstPlayerUnit            func() Unit
 	loadPlayerUpdate           func(Unit) Update
-	storeField47LowByte        func(Update, uint8)
+	storeBookCasting           func(Update, uint8)
 	storeSpellCastStart        func(Update, uint32)
 	storeTrapSpell             func(Update, int, uint32)
 	storeTrapSpellCountLowByte func(Update, uint8)
@@ -22,10 +22,10 @@ type spellGestureResetHooks4FCAC0[Allocator, Unit comparable, Update any, Object
 // The allocator is deliberately forwarded even when nil, and only the low byte
 // of the player's trap-spell count is cleared.
 func spellGestureReset4FCAC0[Allocator, Unit comparable, Update any, Object comparable](
-	a1, a2 int32,
+	preservePlayerDurations, createImaginaryCaster int32,
 	hooks spellGestureResetHooks4FCAC0[Allocator, Unit, Update, Object],
 ) int32 {
-	hooks.resetDurations(a1)
+	hooks.resetDurations(preservePlayerDurations)
 	magicClass := hooks.loadMagicClass()
 	hooks.freeAllMagicObjects(magicClass)
 	hooks.clearMagicEntityHead()
@@ -33,7 +33,7 @@ func spellGestureReset4FCAC0[Allocator, Unit comparable, Update any, Object comp
 	var nilUnit Unit
 	for unit := hooks.firstPlayerUnit(); unit != nilUnit; unit = hooks.nextPlayerUnit(unit) {
 		update := hooks.loadPlayerUpdate(unit)
-		hooks.storeField47LowByte(update, 0)
+		hooks.storeBookCasting(update, 0)
 		hooks.storeSpellCastStart(update, 0)
 		for i := 0; i < 5; i++ {
 			hooks.storeTrapSpell(update, i, 0)
@@ -41,7 +41,7 @@ func spellGestureReset4FCAC0[Allocator, Unit comparable, Update any, Object comp
 		hooks.storeTrapSpellCountLowByte(update, 0)
 	}
 
-	if a2 == 0 {
+	if createImaginaryCaster == 0 {
 		return 1
 	}
 	caster := hooks.newObjectByTypeID(spellRuntimeCasterType4FC9B0)

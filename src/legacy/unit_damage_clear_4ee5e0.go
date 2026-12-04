@@ -54,7 +54,7 @@ func unitDamageClearMonsterDie4EE5E0(unit *server.Object) {
 			dropAllItemsCall4EDA40(obj)
 		},
 		AwardSoloKill: func(killer *server.Object) {
-			Sub_4FC0B0(killer, 1)
+			ResetUnitAbility_4FC0B0(killer, 1)
 		},
 		CreditQuestKill: func(killer *server.Object) {
 			killer.RecordMonsterKilled4D6170()
@@ -85,4 +85,4 @@ var Nox_xxx_harpoonBreakForPlr_537520 func(u *server.Object)
 
 var Nox_xxx_playerObserveClear_4DDEF0 func(cplayer *server.Object)
 
-var Sub_4FC0B0 func(a1 *server.Object, a2 int32)
+var ResetUnitAbility_4FC0B0 func(unit *server.Object, ability int32)

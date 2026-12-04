@@ -180,8 +180,8 @@ func TestDrawableFXNativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Owner", unsafe.Offsetof(fx.Owner), wantOwner},
-		{"Next", unsafe.Offsetof(fx.Next), wantNext},
-		{"Prev", unsafe.Offsetof(fx.Prev), wantPrev},
+		{"NextOnDrawable", unsafe.Offsetof(fx.NextOnDrawable), wantNext},
+		{"PreviousOnDrawable", unsafe.Offsetof(fx.PreviousOnDrawable), wantPrev},
 		{"GlobalNext", unsafe.Offsetof(fx.GlobalNext), wantGlobalNext},
 		{"GlobalPrev", unsafe.Offsetof(fx.GlobalPrev), wantGlobalPrev},
 		{"size", unsafe.Sizeof(fx), wantSize},
@@ -232,7 +232,7 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_106", unsafe.Offsetof(dr.NextAudioDrawable)},
 		{"Union", unsafe.Offsetof(dr.Union)},
 		{"Field_113", unsafe.Offsetof(dr.Field_113)},
-		{"Field_114", unsafe.Offsetof(dr.Field_114)},
+		{"EffectListHead", unsafe.Offsetof(dr.EffectListHead)},
 		{"ClientUpdateFuncPtr", unsafe.Offsetof(dr.ClientUpdateFuncPtr)},
 		{"Field_117", unsafe.Offsetof(dr.Field_117)},
 		{"Field_124", unsafe.Offsetof(dr.Field_124)},

@@ -7,16 +7,16 @@ import (
 )
 
 type DrawableFX struct {
-	Field0     uint32
-	Field4     uint32
-	Trail      [6][2]int32
-	Count      uint8
-	_          [3]byte
-	Owner      *Drawable
-	Next       *DrawableFX
-	Prev       *DrawableFX
-	GlobalNext *DrawableFX
-	GlobalPrev *DrawableFX
+	Kind               uint32      // PE32 offset 0. Selects the trail renderer.
+	ReservedWord       uint32      // PE32 offset 4. Cleared by both original trail constructors.
+	TrailPoints        [6][2]int32 // PE32 offset 8. Stored world coordinates.
+	TrailPointCount    uint8       // PE32 offset 56.
+	_                  [3]byte
+	Owner              *Drawable   // PE32 offset 60.
+	NextOnDrawable     *DrawableFX // PE32 offset 64.
+	PreviousOnDrawable *DrawableFX // PE32 offset 68.
+	GlobalNext         *DrawableFX // PE32 offset 72.
+	GlobalPrev         *DrawableFX // PE32 offset 76.
 }
 
 func (fx *DrawableFX) C() unsafe.Pointer {

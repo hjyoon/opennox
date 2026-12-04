@@ -72,10 +72,10 @@ func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 		dr.WasVisible = 1
 		legacy.Sub_476AE0(vp, dr)
 		if dr.XStatus()&0x40 != 0 {
-			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
+			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects(vp, dr)
-		legacy.Sub_495BB0(dr, vp)
+		legacy.DrawDrawableTrails_495BB0(dr, vp)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
@@ -399,10 +399,10 @@ func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
 		dr.WasVisible = 1
 		c.callDrawableDraw4B6B80(dr, vp)
 		if dr.XStatus()&0x40 != 0 {
-			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
+			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects(vp, dr)
-		legacy.Sub_495BB0(dr, vp)
+		legacy.DrawDrawableTrails_495BB0(dr, vp)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
@@ -569,10 +569,10 @@ LOOP:
 		}
 		dr.SightEdgeVisible = 0
 		if dr.XStatus()&0x40 != 0 {
-			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
+			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects(vp, dr)
-		legacy.Sub_495BB0(dr, vp)
+		legacy.DrawDrawableTrails_495BB0(dr, vp)
 		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}

@@ -25,5 +25,5 @@ func sub_4C4EC0(vp *nox_draw_viewport_t, dr *nox_drawable) C.char {
 
 //export nox_xxx_drawShinySpot_4C4F40
 func nox_xxx_drawShinySpot_4C4F40(vp *nox_draw_viewport_t, dr *nox_drawable) C.short {
-	return C.short(drawShinySpot4C4F40((*noxrender.Viewport)(unsafe.Pointer(vp)), asDrawable(dr)))
+	return C.short(drawShinySpot_4C4F40((*noxrender.Viewport)(unsafe.Pointer(vp)), asDrawable(dr)))
 }

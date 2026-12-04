@@ -63,7 +63,7 @@ func intAngle(val, min, max int) int {
 
 func (c *Client) drawProtectEffect(vp *noxrender.Viewport, pos image.Point, dr *Drawable, opts ProtectEffect, back bool) { // nox_client_drawXxxProtect
 	frame := c.r.Frame()
-	phi := opts.Phase + opts.Speed*int(byte(frame)+byte(dr.Field32()))
+	phi := opts.Phase + opts.Speed*int(byte(frame)+byte(dr.RawNetCode()))
 	for i := 0; i < opts.Cnt; i++ {
 		// Calculate positions of two points on a (possibly inclined) orbit.
 		// These two points are used to draw a tiny vector, where the head is the particle, and the line is a tail.

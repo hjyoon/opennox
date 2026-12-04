@@ -48,14 +48,14 @@ func TestDrawableLineTrailPreservesAlphaStepsAndCoordinates(t *testing.T) {
 
 	dr := &client.Drawable{PosVec: image.Pt(140, 160), ZVal: 3, ZVal2: 65534}
 	fx := &client.DrawableFX{
-		Count: 5,
-		Trail: [6][2]int32{{135, 158}, {132, 150}, {128, 145}, {122, 141}, {120, 139}, {115, 132}},
+		TrailPointCount: 5,
+		TrailPoints:     [6][2]int32{{135, 158}, {132, 150}, {128, 145}, {122, 141}, {120, 139}, {115, 132}},
 	}
 	view := &noxrender.Viewport{
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 100, 740, 580),
 	}
-	if got := drawLineTrail(dr, fx, view); got != 1 {
+	if got := drawLineTrail_495D00(dr, fx, view); got != 1 {
 		t.Fatalf("line trail result = %d, want 1", got)
 	}
 	if want := []byte{192, 129, 66, 3, 196}; !slices.Equal(render.alpha, want) || state.IsAlphaEnabled() {
@@ -71,8 +71,8 @@ func TestDrawableLineTrailPreservesAlphaStepsAndCoordinates(t *testing.T) {
 	if !slices.Equal(render.points, want) {
 		t.Fatalf("line endpoints = %v, want %v", render.points, want)
 	}
-	if trail := ([6][2]int32{{140, 160}, {135, 158}, {132, 150}, {128, 145}, {122, 141}, {120, 139}}); fx.Trail != trail || fx.Count != 5 {
-		t.Fatalf("line history = %v count %d, want %v count 5", fx.Trail, fx.Count, trail)
+	if trail := ([6][2]int32{{140, 160}, {135, 158}, {132, 150}, {128, 145}, {122, 141}, {120, 139}}); fx.TrailPoints != trail || fx.TrailPointCount != 5 {
+		t.Fatalf("line history = %v count %d, want %v count 5", fx.TrailPoints, fx.TrailPointCount, trail)
 	}
 }
 

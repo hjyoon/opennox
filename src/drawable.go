@@ -138,7 +138,7 @@ func (c *Client) Nox_xxx_spriteLoadAdd_45A360_drawable(typeID int, pos image.Poi
 	dr.SetActive()
 	dr.FadingOut = 0
 	dr.WasVisible = 0
-	nox_xxx_sprite_45A480_drawable(dr)
+	maybeAttachSpriteTrail_45A480(dr)
 	return dr
 }
 
@@ -161,10 +161,10 @@ func (c *Client) DestroyDrawable(code uint16) {
 	}
 }
 
-func nox_xxx_sprite_45A480_drawable(dr *client.Drawable) {
+func maybeAttachSpriteTrail_45A480(dr *client.Drawable) {
 	if dr.Class()&0x1000000 != 0 && dr.SubClass()&0xC0 != 0 {
 		if dr.Flags()&0x4000 != 0 {
-			sub_495F70(dr)
+			attachSpriteTrail_495F70(dr)
 		}
 	}
 }
@@ -173,31 +173,32 @@ const drawableFXNativeSize = 80 + 6*(unsafe.Sizeof(uintptr(0))-4)
 
 var _ = [1]struct{}{}[drawableFXNativeSize-unsafe.Sizeof(client.DrawableFX{})]
 
-func nox_xxx_allocArrayDrawableFX_495AB0() int32 {
-	cl := alloc.NewClassT("DrawableFX", client.DrawableFX{}, 128)
-	*memmap.PtrPtr(0x5D4594, 1203868) = cl.UPtr()
-	if cl.Class == nil {
+func initDrawableEffectPool_495AB0() int32 {
+	// GAME.EXE uses 006FA430 for the effect pool and 006FA434 for the global list head.
+	pool := alloc.NewClassT("DrawableFX", client.DrawableFX{}, 128)
+	*memmap.PtrPtr(0x5D4594, 1203868) = pool.UPtr()
+	if pool.Class == nil {
 		return 0
 	}
 	*memmap.PtrPtr(0x5D4594, 1203872) = nil
 	return 1
 }
 
-func sub_495AE0() {
-	aclass := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
-	aclass.Free()
+func freeDrawableEffectPool_495AE0() {
+	pool := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
+	pool.Free()
 	*memmap.PtrPtr(0x5D4594, 1203868) = nil
 	*memmap.PtrPtr(0x5D4594, 1203872) = nil
 }
 
-func sub_495F70(dr *client.Drawable) {
-	aclass := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
-	if dr != nil && !dr.HasFX(1) {
-		p := aclass.NewObject()
-		if p != nil {
-			p.Field0 = 1
-			p.Field4 = 0
-			legacy.Sub_495FC0(p, dr)
+func attachSpriteTrail_495F70(dr *client.Drawable) {
+	pool := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
+	if dr != nil && !dr.HasEffect_496020(1) {
+		effect := pool.NewObject()
+		if effect != nil {
+			effect.Kind = 1
+			effect.ReservedWord = 0
+			legacy.LinkDrawableEffect_495FC0(effect, dr)
 		}
 	}
 }
@@ -309,26 +310,26 @@ func (c *Client) nox_xxx_clientDeleteSprite_476F10_drawable(dr *client.Drawable)
 
 func (c *Client) Nox_xxx_spriteDelete_45A4B0(dr *client.Drawable) int {
 	nativeAudioFX.stopDrawableLoop(dr)
-	c.sub_495B00(dr)
+	c.freeDrawableEffects_495B00(dr)
 	c.Objs.Alloc.FreeObjectFirst(dr)
 	c.Objs.Count--
 	return c.Objs.Count
 }
 
-func (c *Client) sub_495B00(dr *client.Drawable) {
+func (c *Client) freeDrawableEffects_495B00(dr *client.Drawable) {
 	var next *client.DrawableFX
-	aclass := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
-	for p := dr.Field_114; p != nil; p = next {
-		next = p.Next
+	pool := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
+	for effect := dr.EffectListHead; effect != nil; effect = next {
+		next = effect.NextOnDrawable
 		if uintptr(next.C()) < math.MaxUint16 {
 			// FIXME: Sometimes this pointer contains garbage.
 			//        Equip throwable like shuriken or chakram and fire it. Once it hits, this will eventually trigger.
 			next = nil
 		}
-		legacy.Sub_495B50(p)
-		aclass.FreeObjectFirst(p)
+		legacy.UnlinkDrawableEffect_495B50(effect)
+		pool.FreeObjectFirst(effect)
 	}
-	dr.Field_114 = nil
+	dr.EffectListHead = nil
 }
 
 func (c *Client) Sub_45A670(a1 uint32) {

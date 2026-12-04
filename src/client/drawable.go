@@ -655,7 +655,7 @@ type Drawable struct {
 	PreviousAudioDrawable    *Drawable      // PE32 offset 0x1AC.
 	Union                    DrawableUnion  // 108, 432
 	Field_113                uint32         // 113, 452
-	Field_114                *DrawableFX    // 114, 456
+	EffectListHead           *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
 	Field_115                unsafe.Pointer // 115, 460
 	ClientUpdateFuncPtr      unsafe.Pointer // 116, 464
 	Field_117                uint32         // 117, 468
@@ -782,12 +782,12 @@ func (s *Drawable) XStatus() uint {
 	return uint(s.XStatusFlags)
 }
 
-func (s *Drawable) Field27() uint32 {
-	return s.TypeIDVal // TODO: Thing ID?
+func (s *Drawable) ThingTypeIndex() uint32 {
+	return s.TypeIDVal
 }
 
-func (s *Drawable) Field32() uint32 {
-	return s.NetCode32 // TODO: NPC ID?
+func (s *Drawable) RawNetCode() uint32 {
+	return s.NetCode32
 }
 
 func (s *Drawable) NextSpatialDrawable() *Drawable {
@@ -836,9 +836,9 @@ func (s *Drawable) CallDrawUnchecked(vp *noxrender.Viewport) int {
 	return callForeignDrawableDraw(s.DrawFuncPtr, vp, s)
 }
 
-func (s *Drawable) HasFX(id int) bool {
-	for fx := s.Field_114; fx != nil; fx = fx.Next {
-		if fx.Field0 == uint32(id) {
+func (s *Drawable) HasEffect_496020(kind int) bool {
+	for effect := s.EffectListHead; effect != nil; effect = effect.NextOnDrawable {
+		if effect.Kind == uint32(kind) {
 			return true
 		}
 	}

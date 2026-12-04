@@ -55,9 +55,9 @@ func (sc *e2eScenario) CheckP2PTradePreview(name string) {
 				return
 			}
 			wantPos := cell.GlobalPos().Add(image.Pt(25, 25))
-			if dr.Pos() != wantPos || dr.Field27() != uint32(kind) || count != wantCount || cost != wantCost {
+			if dr.Pos() != wantPos || dr.ThingTypeIndex() != uint32(kind) || count != wantCount || cost != wantCost {
 				e2eError(fmt.Errorf("trade offer %d at %v type=%d count=%d cost=%d, want %v type=%d count=%d cost=%d",
-					control, dr.Pos(), dr.Field27(), count, cost, wantPos, kind, wantCount, wantCost))
+					control, dr.Pos(), dr.ThingTypeIndex(), count, cost, wantPos, kind, wantCount, wantCost))
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 				e2eError(fmt.Errorf("trade preview %d did not exercise a native-width address: %p", control, dr))

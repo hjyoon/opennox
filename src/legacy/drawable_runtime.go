@@ -21,8 +21,10 @@ func SetCursorHighlight_6E0154(dr *client.Drawable)           { highlightedDrawa
 func CursorInteractionDrawable_6E0158() *client.Drawable      { return interactionDrawable_6E0158 }
 func SetCursorInteractionDrawable_6E0158(dr *client.Drawable) { interactionDrawable_6E0158 = dr }
 
-func Sub_495B50(fx *client.DrawableFX)                      { unlinkDrawableFX(fx) }
-func Sub_495FC0(fx *client.DrawableFX, dr *client.Drawable) { linkDrawableFX(fx, dr) }
+func UnlinkDrawableEffect_495B50(fx *client.DrawableFX) { unlinkDrawableEffect_495B50(fx) }
+func LinkDrawableEffect_495FC0(fx *client.DrawableFX, dr *client.Drawable) {
+	linkDrawableEffect_495FC0(fx, dr)
+}
 
 func Sub_45A9B0(source, listener *client.Drawable) {
 	if UpdateDrawableAudioLoop45A9B0 != nil {
@@ -30,29 +32,29 @@ func Sub_45A9B0(source, listener *client.Drawable) {
 	}
 }
 
-func drawableFXHead() **client.DrawableFX {
+func drawableEffectListHead_6FA434() **client.DrawableFX {
 	return (**client.DrawableFX)(unsafe.Pointer(memmap.PtrPtr(0x5D4594, 1203872)))
 }
 
-func linkDrawableFX(fx *client.DrawableFX, dr *client.Drawable) {
+func linkDrawableEffect_495FC0(fx *client.DrawableFX, dr *client.Drawable) {
 	if fx == nil || dr == nil {
 		return
 	}
-	head := drawableFXHead()
+	globalHead := drawableEffectListHead_6FA434()
 	fx.Owner = dr
-	fx.GlobalNext, fx.GlobalPrev = *head, nil
+	fx.GlobalNext, fx.GlobalPrev = *globalHead, nil
 	if fx.GlobalNext != nil {
 		fx.GlobalNext.GlobalPrev = fx
 	}
-	*head = fx
-	fx.Next, fx.Prev = dr.Field_114, nil
-	if fx.Next != nil {
-		fx.Next.Prev = fx
+	*globalHead = fx
+	fx.NextOnDrawable, fx.PreviousOnDrawable = dr.EffectListHead, nil
+	if fx.NextOnDrawable != nil {
+		fx.NextOnDrawable.PreviousOnDrawable = fx
 	}
-	dr.Field_114 = fx
+	dr.EffectListHead = fx
 }
 
-func unlinkDrawableFX(fx *client.DrawableFX) {
+func unlinkDrawableEffect_495B50(fx *client.DrawableFX) {
 	if fx == nil {
 		return
 	}
@@ -62,57 +64,57 @@ func unlinkDrawableFX(fx *client.DrawableFX) {
 	if fx.GlobalPrev != nil {
 		fx.GlobalPrev.GlobalNext = fx.GlobalNext
 	} else {
-		*drawableFXHead() = fx.GlobalNext
+		*drawableEffectListHead_6FA434() = fx.GlobalNext
 	}
-	if fx.Next != nil {
-		fx.Next.Prev = fx.Prev
+	if fx.NextOnDrawable != nil {
+		fx.NextOnDrawable.PreviousOnDrawable = fx.PreviousOnDrawable
 	}
-	if fx.Prev != nil {
-		fx.Prev.Next = fx.Next
+	if fx.PreviousOnDrawable != nil {
+		fx.PreviousOnDrawable.NextOnDrawable = fx.NextOnDrawable
 	} else if fx.Owner != nil {
-		fx.Owner.Field_114 = fx.Next
+		fx.Owner.EffectListHead = fx.NextOnDrawable
 	}
-	fx.Owner, fx.Next, fx.Prev, fx.GlobalNext, fx.GlobalPrev = nil, nil, nil, nil, nil
+	fx.Owner, fx.NextOnDrawable, fx.PreviousOnDrawable, fx.GlobalNext, fx.GlobalPrev = nil, nil, nil, nil, nil
 }
 
-func drawDrawableTrails(dr *client.Drawable, vp *noxrender.Viewport) {
+func drawDrawableTrails_495BB0(dr *client.Drawable, vp *noxrender.Viewport) {
 	if dr == nil || vp == nil {
 		return
 	}
-	for fx := dr.Field_114; fx != nil; {
-		next := fx.Next
-		switch fx.Field0 {
+	for fx := dr.EffectListHead; fx != nil; {
+		next := fx.NextOnDrawable
+		switch fx.Kind {
 		case 1:
-			drawSpriteTrail(dr, fx, vp)
+			drawSpriteTrail_495BF0(dr, fx, vp)
 		case 2:
-			drawLineTrail(dr, fx, vp)
+			drawLineTrail_495D00(dr, fx, vp)
 		}
 		fx = next
 	}
 }
 
 func drawableTrailLength(dr *client.Drawable, fx *client.DrawableFX) (int, bool) {
-	count := min(int(fx.Count), len(fx.Trail)-1)
+	count := min(int(fx.TrailPointCount), len(fx.TrailPoints)-1)
 	for i := range count {
 		// Axis-aligned pairs count as collapsed in GAME.EXE.
-		if fx.Trail[i][0] != fx.Trail[i+1][0] && fx.Trail[i][1] != fx.Trail[i+1][1] {
+		if fx.TrailPoints[i][0] != fx.TrailPoints[i+1][0] && fx.TrailPoints[i][1] != fx.TrailPoints[i+1][1] {
 			return count, true
 		}
 	}
 	if int32(dr.PosVec.X) != int32(dr.PreviousPositionX) || int32(dr.PosVec.Y) != int32(dr.PreviousPositionY) {
 		return count, true
 	}
-	fx.Count = 0
+	fx.TrailPointCount = 0
 	return count, false
 }
 
 func advanceDrawableTrail(fx *client.DrawableFX, point image.Point, count int) {
-	copy(fx.Trail[1:count+1], fx.Trail[:count])
-	fx.Trail[0] = [2]int32{int32(point.X), int32(point.Y)}
-	fx.Count = uint8(min(count+1, len(fx.Trail)-1))
+	copy(fx.TrailPoints[1:count+1], fx.TrailPoints[:count])
+	fx.TrailPoints[0] = [2]int32{int32(point.X), int32(point.Y)}
+	fx.TrailPointCount = uint8(min(count+1, len(fx.TrailPoints)-1))
 }
 
-func drawSpriteTrail(dr *client.Drawable, fx *client.DrawableFX, vp *noxrender.Viewport) int {
+func drawSpriteTrail_495BF0(dr *client.Drawable, fx *client.DrawableFX, vp *noxrender.Viewport) int {
 	if dr == nil || fx == nil || vp == nil {
 		return 0
 	}
@@ -127,7 +129,7 @@ func drawSpriteTrail(dr *client.Drawable, fx *client.DrawableFX, vp *noxrender.V
 		alpha -= 42
 		data.SetAlphaEnabled(true)
 		data.SetAlpha(alpha)
-		dr.SetPos(image.Pt(int(fx.Trail[i][0]), int(fx.Trail[i][1])))
+		dr.SetPos(image.Pt(int(fx.TrailPoints[i][0]), int(fx.TrailPoints[i][1])))
 		dr.CallDraw(vp)
 	}
 	dr.SetPos(position)
@@ -136,7 +138,7 @@ func drawSpriteTrail(dr *client.Drawable, fx *client.DrawableFX, vp *noxrender.V
 	return 1
 }
 
-func drawLineTrail(dr *client.Drawable, fx *client.DrawableFX, vp *noxrender.Viewport) int {
+func drawLineTrail_495D00(dr *client.Drawable, fx *client.DrawableFX, vp *noxrender.Viewport) int {
 	if dr == nil || fx == nil || vp == nil {
 		return 0
 	}
@@ -157,7 +159,7 @@ func drawLineTrail(dr *client.Drawable, fx *client.DrawableFX, vp *noxrender.Vie
 		alpha -= 63
 		data.SetAlphaEnabled(true)
 		data.SetAlpha(alpha)
-		current := image.Pt(int(fx.Trail[i][0]+dx), int(fx.Trail[i][1]+dy))
+		current := image.Pt(int(fx.TrailPoints[i][0]+dx), int(fx.TrailPoints[i][1]+dy))
 		data.SetColor2(color)
 		r.AddPoint(previous)
 		r.AddPoint(current)

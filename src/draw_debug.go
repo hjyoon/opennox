@@ -81,8 +81,8 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 			},
 			cl,
 		)
-		r.DrawString(nil, strconv.Itoa(int(dr.Field32())), image.Pt(p.X, p.Y-10))
-		r.DrawString(nil, getThingName(int(dr.Field27())), p)
+		r.DrawString(nil, strconv.Itoa(int(dr.RawNetCode())), image.Pt(p.X, p.Y-10))
+		r.DrawString(nil, getThingName(int(dr.ThingTypeIndex())), p)
 		r.DrawString(nil, debugStateStr2(int(dr.AnimInd)), image.Pt(p.X, p.Y+10))
 	} else if dr.Class()&0x4 != 0 {
 		debugDrawShape(r, dr, p, cl)
@@ -94,14 +94,14 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 			},
 			cl,
 		)
-		r.DrawString(nil, strconv.Itoa(int(dr.Field32())), image.Pt(p.X, p.Y-10))
-		r.DrawString(nil, getThingName(int(dr.Field27())), p)
+		r.DrawString(nil, strconv.Itoa(int(dr.RawNetCode())), image.Pt(p.X, p.Y-10))
+		r.DrawString(nil, getThingName(int(dr.ThingTypeIndex())), p)
 		r.DrawString(nil, debugStateStr(int(dr.AnimInd)), image.Pt(p.X, p.Y+10))
 	} else {
 		debugDrawShape(r, dr, p, cl)
 	}
-	r.DrawString(nil, strconv.Itoa(int(dr.Field32())), image.Pt(p.X, p.Y-10))
-	r.DrawString(nil, getThingName(int(dr.Field27())), p)
+	r.DrawString(nil, strconv.Itoa(int(dr.RawNetCode())), image.Pt(p.X, p.Y-10))
+	r.DrawString(nil, getThingName(int(dr.ThingTypeIndex())), p)
 	return 1
 }
 

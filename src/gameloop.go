@@ -1202,7 +1202,7 @@ func sub_435EB0() {
 	}
 	legacy.Sub_499450()
 	c.nox_xxx_gameClearAll_467DF0(false)
-	sub_495AE0()
+	freeDrawableEffectPool_495AE0()
 	legacy.Sub_4959D0()
 	c.FreeDrawableLists()
 	c.Sight.Free()

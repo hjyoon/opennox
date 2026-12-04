@@ -10,33 +10,33 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-func Nox_xxx_drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) {
-	drawShinySpot4C4F40(vp, dr)
+func DrawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) {
+	drawShinySpot_4C4F40(vp, dr)
 }
 
-func Sub_495BB0(dr *client.Drawable, vp *noxrender.Viewport) {
-	drawDrawableTrails(dr, vp)
+func DrawDrawableTrails_495BB0(dr *client.Drawable, vp *noxrender.Viewport) {
+	drawDrawableTrails_495BB0(dr, vp)
 }
 
-func drawShinySpot4C4F40(vp *noxrender.Viewport, dr *client.Drawable) int16 {
-	slot := memmap.PtrPtr(0x5D4594, 1321524)
-	ref := AsImageRefP(*slot)
+func drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) int16 {
+	animationCache := memmap.PtrPtr(0x5D4594, 1321524) // GAME.EXE 00716FC8.
+	ref := AsImageRefP(*animationCache)
 	if ref == nil {
 		ref = Nox_xxx_gLoadAnim("ShinySpot")
-		*slot = ref.C()
+		*animationCache = ref.C()
 	}
 	anim := ref.Field24ptr()
 	count := uint32(anim.ImagesSz)
 	period := 8 * count
-	elapsed := gameFrame() + dr.Field32()
-	frame := (elapsed % period) >> 1
+	animationTick := gameFrame() + dr.RawNetCode()
+	frame := (animationTick % period) >> 1
 	if frame < count {
 		screen := vp.ToScreenPos(dr.Pos())
 		pos := image.Pt(int(int32(screen.X)-64), int(int32(screen.Y)-int32(dr.ZVal2)-int32(dr.Z())-64))
 		render := GetClient().R2()
 		render.DrawImageAt(render.GetBag().AsImage(anim.Images()[frame]), pos)
 	}
-	return int16(elapsed / period)
+	return int16(animationTick / period)
 }
 
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {

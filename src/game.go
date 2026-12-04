@@ -568,7 +568,7 @@ func initGameSession435CC0() error {
 
 	c.InitDrawableLists()
 
-	if nox_xxx_allocArrayDrawableFX_495AB0() == 0 {
+	if initDrawableEffectPool_495AB0() == 0 {
 		return errors.New("nox_xxx_allocArrayDrawableFX_495AB0 failed")
 	}
 

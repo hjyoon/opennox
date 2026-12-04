@@ -79,7 +79,7 @@ func drawObjectSetTint(color int32) {
 }
 
 func drawObjectFade4C4770(vp *noxrender.Viewport, dr *client.Drawable) {
-	ghost := dr.Field27() == uint32(legacyWords.dword_5d4594_1321520)
+	ghost := dr.ThingTypeIndex() == uint32(legacyWords.dword_5d4594_1321520)
 	if dr.FadingOut != 0 {
 		alpha := 1 - float64(gameFrame()-dr.LastVisibleDrawFrame)/float64(int32(gameFPS()))
 		if alpha < 0 {
@@ -101,7 +101,7 @@ func drawObjectFade4C4770(vp *noxrender.Viewport, dr *client.Drawable) {
 
 func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Player, sameTeam, observer bool) bool {
 	if !dr.HasEnchant(server.ENCHANT_INVISIBLE) && !observer &&
-		!(dr.Field27() == uint32(legacyWords.dword_5d4594_1321520) && local.HasEnchant(server.ENCHANT_INFRAVISION)) {
+		!(dr.ThingTypeIndex() == uint32(legacyWords.dword_5d4594_1321520) && local.HasEnchant(server.ENCHANT_INFRAVISION)) {
 		return true
 	}
 	if player != nil && player.StatusFlags&1 != 0 {
@@ -156,17 +156,17 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 	var sameTeam, observer bool
 	if dr.Class().Has(object.ClassPlayer) {
 		localCode := uint32(ClientPlayerNetCode())
-		info := lookupPlayerByNetCode417040(dr.Field32())
+		info := lookupPlayerByNetCode417040(dr.RawNetCode())
 		if info != nil && info.StatusFlags&1 != 0 {
-			if localCode != dr.Field32() {
+			if localCode != dr.RawNetCode() {
 				return
 			}
 			observer = true
 		}
 		local := teamObjectByNetCode418C80(localCode)
-		team := teamObjectByNetCode418C80(dr.Field32())
+		team := teamObjectByNetCode418C80(dr.RawNetCode())
 		sameTeam = local != nil && team != nil &&
-			(localCode == dr.Field32() || local.SameAs(team))
+			(localCode == dr.RawNetCode() || local.SameAs(team))
 	}
 
 	pos := dr.Pos()

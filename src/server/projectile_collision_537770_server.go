@@ -81,7 +81,7 @@ func (s *Server) projectileSampleObjectNative54E810(
 			return s.projectileCanCollideNative54E730(first, second)
 		},
 		intersects: func(obj *Object, point *types.Pointf) bool {
-			return obj.Sub547DB0(point)
+			return obj.PointInShapeNative547DB0(point)
 		},
 	})
 }

@@ -140,7 +140,7 @@ func (s *Server) ObjectDeleteLast(obj *server.Object) {
 	asObjectS(obj).SetOwner(nil)
 	unitRemoveChild4EC470(obj)
 	s.sub_517870(obj)
-	s.sub_4DAE50(obj)
+	s.unlinkObjectLists_4DAE50(obj)
 	legacy.RemoveObjectFromNetCodeCache_4ECFA0(obj)
 	legacy.ForgetCachedScriptObject_511DE0(obj)
 	if obj.Class().HasAny(object.MaskUnits) {
@@ -202,17 +202,17 @@ func (s *Server) ObjectsAddPending() {
 			legacy.QueueUnitCollision_5117F0(it)
 		}
 		it.CallInit()
-		var v6 bool
+		var startsUnseen bool
 		if it.Class().Has(object.ClassImmobile) {
 			if it.SubClass()&0x18 != 0 {
-				v6 = false
+				startsUnseen = false
 			} else {
-				v6 = (^it.SubClass() >> 7) != 0
+				startsUnseen = (^it.SubClass() >> 7) != 0
 			}
 		} else {
-			v6 = ((uint32(it.Class()) >> 29) & 1) != 0
+			startsUnseen = ((uint32(it.Class()) >> 29) & 1) != 0
 		}
-		if it.Class().Has(object.ClassVisibleEnable) || !v6 {
+		if it.Class().Has(object.ClassVisibleEnable) || !startsUnseen {
 			it.NeedSync()
 			if !it.Class().HasAny(object.ClassClientPersist | object.ClassImmobile) {
 				it.KnownPlayerMask = 0
@@ -231,7 +231,7 @@ func (s *Server) ObjectsAddPending() {
 	s.Objs.PendingActions = nil
 }
 
-func (s *Server) sub_4DAE50(obj *server.Object) {
+func (s *Server) unlinkObjectLists_4DAE50(obj *server.Object) {
 	legacy.RemoveObjectShadow_4DA9F0(obj)
 	if obj.Class().Has(object.ClassMissile) {
 		prev := obj.ObjPrev
@@ -719,10 +719,10 @@ func (obj *Object) SetPos(pos types.Pointf) {
 		legacy.QueueObjectCollision_537610(obj.SObj())
 	}
 	if obj.ObjClass&6 != 0 {
-		obj.sub_537540()
+		obj.breakHarpoonsTargetingObject_537540()
 	}
 	if obj.Class().Has(object.ClassMonster) {
-		obj.Sub5346D0()
+		obj.ClearMonsterPaths_5346D0()
 	}
 	ss.nox_xxx_teleportAllPixies_4FD090(obj.SObj())
 	if obj.ObjClass&6 != 0 {
@@ -740,7 +740,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	}
 }
 
-func (obj *Object) sub_537540() {
+func (obj *Object) breakHarpoonsTargetingObject_537540() {
 	if obj == nil {
 		return
 	}
@@ -752,8 +752,8 @@ func (obj *Object) sub_537540() {
 	}
 }
 
-func (obj *Object) Sub5346D0() {
-	obj.SObj().Sub5346D0()
+func (obj *Object) ClearMonsterPaths_5346D0() {
+	obj.SObj().ClearMonsterPaths_5346D0()
 }
 
 // ApplyForce adds a new force vector to the object. If another force in effect, it will adds up.
@@ -855,20 +855,20 @@ func (obj *Object) CallUpdate() {
 	}
 }
 
-func (obj *Object) CallXfer(a2 unsafe.Pointer) error {
+func (obj *Object) CallXfer(transferContext unsafe.Pointer) error {
 	switch obj.Xfer {
 	case unsafe.Pointer(legacy.Get_nox_xxx_XFerDefault_4F49A0()):
-		return nox_xxx_XFerDefault4F49A0(cryptfile.Global(), obj.SObj(), a2)
+		return nox_xxx_XFerDefault4F49A0(cryptfile.Global(), obj.SObj(), transferContext)
 	}
-	return obj.SObj().CallXfer(a2)
+	return obj.SObj().CallXfer(transferContext)
 }
 
-func (obj *Object) CallDamage(who, a3 server.Obj, dmg int, typ object.DamageType) bool {
-	return obj.SObj().CallDamage(who, a3, dmg, typ)
+func (obj *Object) CallDamage(source, weapon server.Obj, damage int, damageType object.DamageType) bool {
+	return obj.SObj().CallDamage(source, weapon, damage, damageType)
 }
 
-func (obj *Object) CallCollide(a2, a3 int) {
-	obj.SObj().CallCollide(a2, a3)
+func (obj *Object) CallCollide(otherAddress, collisionAddress int) {
+	obj.SObj().CallCollide(otherAddress, collisionAddress)
 }
 
 func (obj *Object) CallPickup(item server.Obj, reportPickup, reportEquip int) bool {
@@ -1328,8 +1328,8 @@ func (obj *Object) SetTrapSpells(spells ...spell.ID) {
 	setBomberSpells(obj.SObj(), spells...)
 }
 
-func nox_xxx_unitIsUnitTT_4E7C80(a1 *server.Object, a2 int32) int32 {
-	return a1.CountSubOfType(a2)
+func countOwnedObjectsOfType_4E7C80(owner *server.Object, typeIndex int32) int32 {
+	return owner.CountSubOfType(typeIndex)
 }
 
 func nox_xxx_script_forcedialog_548CD0(obj, obj2 *server.Object) {
@@ -1367,8 +1367,8 @@ func nox_xxx_startShopDialog_548DE0(player, npc *server.Object, snd sound.ID, st
 	buf[0] = byte(netmsg.MSG_DIALOG)
 	buf[1] = 3
 	copy(buf[2:34], str)
-	v7 := s.ShopObjectName4E39F0(npc)
-	alloc.StrCopy16B(buf[34:96], v7)
+	shopkeeperName := s.ShopObjectName4E39F0(npc)
+	alloc.StrCopy16B(buf[34:96], shopkeeperName)
 	buf[96] = 0
 	buf[97] = 0
 	binary.LittleEndian.PutUint32(buf[98:], uint32(snd))
@@ -1397,10 +1397,6 @@ func (obj *Object) SetColor(ind int, cl color.Color) {
 
 func (obj *Object) SetShopText(id strman.ID) {
 	obj.SObj().SetShopText(id)
-}
-
-func sub_534020(a1 *server.Object) int32 {
-	return int32((a1.ObjSubClass >> 10) & 1)
 }
 
 func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerState) bool {

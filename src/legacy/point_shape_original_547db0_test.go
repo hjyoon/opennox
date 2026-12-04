@@ -106,7 +106,7 @@ func TestPointShapeOriginal547DB0(t *testing.T) {
 						defer func() { fault = recover() }()
 						if path == "C" {
 							result = cfixture.PointShapeOriginalC547DB0(unit, point)
-						} else if unit.Sub547DB0(point) {
+						} else if unit.PointInShapeNative547DB0(point) {
 							result = 1
 						}
 					}()

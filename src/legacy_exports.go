@@ -178,7 +178,7 @@ func init() {
 	legacy.AudioBankCloseReadNative = closeAudioBankRead_486E00
 	legacy.AudioBankRemainingNative = audioBankRemainingNative
 	legacy.Nox_xxx_updateSprings_5113A0 = nox_xxx_updateSprings_5113A0
-	legacy.Nox_xxx_unitIsUnitTT_4E7C80 = nox_xxx_unitIsUnitTT_4E7C80
+	legacy.Nox_xxx_unitIsUnitTT_4E7C80 = countOwnedObjectsOfType_4E7C80
 	legacy.Nox_xxx_inventoryCountObjects_4E7D30 = nox_xxx_inventoryCountObjects_4E7D30
 	legacy.UpdatePlayer_4F8100 = updatePlayer_4F8100
 	legacy.Nox_xxx_updatePixie_53CD20 = nox_xxx_updatePixie_53CD20

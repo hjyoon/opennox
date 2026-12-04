@@ -443,11 +443,11 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 	} else if obj.Class().Has(object.ClassImmobile) {
 		s.CreatedImmobile++
 	}
-	v8 := s.Alive + 1
+	aliveAfterCreate := s.Alive + 1
 	s.Created++
 	s.Alive++
 	if s.Alive > s.MaxAlive {
-		s.MaxAlive = v8
+		s.MaxAlive = aliveAfterCreate
 	}
 	return obj
 }
@@ -741,12 +741,12 @@ type Object struct {
 	RecipientSyncFlags [32]uint32     // PE32 offset 560. Per-recipient baseline and pending field masks, updated by 004E4500.
 	Init               unsafe.Pointer // 172, 688
 	InitData           unsafe.Pointer // 173, 692
-	Collide            unsafe.Pointer // 174, 696; func(*Object, *Object, int)
+	Collide            unsafe.Pointer // PE32 +0x2B8. func(obj, other *Object, collision unsafe.Pointer)
 	CollideData        unsafe.Pointer // 175, 700
 	Xfer               unsafe.Pointer // 176, 704; func(*Object, int) int
 	Pickup             PickupFuncPtr  // PE32 offset 708. Pickup callback loaded at 004F374B.
 	Drop               DropFuncPtr    // 178, 712
-	Damage             unsafe.Pointer // 179, 716; func(target, source, attacker *Object, damage int32, damageType uint32) int32
+	Damage             unsafe.Pointer // PE32 +0x2CC. func(target, source, weapon *Object, damage int32, damageType uint32) int32
 	DamageSound        unsafe.Pointer // 180, 720
 	Death              unsafe.Pointer // 181, 724
 	DeathData          unsafe.Pointer // 182, 728
@@ -1493,12 +1493,12 @@ func (obj *Object) CallUpdate() {
 	CallObjectUpdate(obj.Update, obj)
 }
 
-func (obj *Object) CallCollide(a2, a3 int) {
+func (obj *Object) CallCollide(otherAddress, collisionAddress int) {
 	CallObjectCollide(
 		obj.Collide,
 		obj,
-		(*Object)(unsafe.Pointer(uintptr(a2))),
-		unsafe.Pointer(uintptr(a3)),
+		(*Object)(unsafe.Pointer(uintptr(otherAddress))),
+		unsafe.Pointer(uintptr(collisionAddress)),
 	)
 }
 
@@ -1513,9 +1513,9 @@ func (obj *Object) CallPickup(owner *Object, reportPickup, reportEquip int) bool
 	return obj.Pickup.Get()(owner, obj, reportPickup, reportEquip)
 }
 
-func (obj *Object) CallDamage(who Obj, a3 Obj, dmg int, typ object.DamageType) bool {
+func (obj *Object) CallDamage(source, weapon Obj, damage int, damageType object.DamageType) bool {
 	return CallObjectDamage(
-		obj.Damage, obj, ToObject(who), ToObject(a3), int32(dmg), typ,
+		obj.Damage, obj, ToObject(source), ToObject(weapon), int32(damage), damageType,
 	)
 }
 
@@ -1756,10 +1756,6 @@ func (obj *Object) CanSee(obj2 *Object) bool {
 		return false
 	}
 	return obj.Server().CanInteract(obj, obj2, 0)
-}
-
-func (obj *Object) Sub547DB0(p *types.Pointf) bool {
-	return obj.PointInShapeNative547DB0(p)
 }
 
 func (s *Server) MarkObjectsForPlayerResync_4DE4D0(recipientIndex int) {
@@ -2031,7 +2027,9 @@ func (obj *Object) SetModifierAttrs(attrs *ModifierInitData, teamBase uint32) bo
 	return true
 }
 
-func (obj *Object) Sub5346D0() {
+// ClearMonsterPaths_5346D0 clears the detailed and waypoint path counts at
+// PE32 MonsterUpdateData offsets +0x08 and +0x128.
+func (obj *Object) ClearMonsterPaths_5346D0() {
 	ud := obj.UpdateDataMonster()
 	ud.DetailedPathCount = 0
 	ud.WaypointCount = 0
@@ -2142,7 +2140,7 @@ type debugObject struct {
 	Team         *debugTeamInfo      `json:"team,omitempty"`
 	Inventory    []*debugObject      `json:"inventory,omitempty"`
 	Equipment    []*debugObject      `json:"equipment,omitempty"`
-	Field516     []*debugObject      `json:"field_516,omitempty"`
+	OwnedObjects []*debugObject      `json:"field_516,omitempty"` // The legacy JSON key uses the PE32 owned-list offset.
 }
 
 func (obj *Object) dump() *debugObject {
@@ -2157,9 +2155,9 @@ func (obj *Object) dump() *debugObject {
 	for _, it := range obj.Equipment() {
 		euip = append(euip, it.dump())
 	}
-	var f516 []*debugObject
+	var ownedObjects []*debugObject
 	for _, it := range obj.OwnedObjects() {
-		f516 = append(f516, it.dump())
+		ownedObjects = append(ownedObjects, it.dump())
 	}
 	return &debugObject{
 		Ind:          obj.Ind(),
@@ -2184,7 +2182,7 @@ func (obj *Object) dump() *debugObject {
 		Team:         obj.Team().dump(),
 		Inventory:    inv,
 		Equipment:    euip,
-		Field516:     f516,
+		OwnedObjects: ownedObjects,
 	}
 }
 

@@ -75,7 +75,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	}
 	before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))))
 	set, action := dodgeOriginalControls547C50(unit)
-	if set != uintptr(update.SoundSet) || action != 0 || !unit.Sub547DB0(point) || !bytes.Equal(before, unsafe.Slice((*byte)(unsafe.Pointer(unit)), len(before))) {
+	if set != uintptr(update.SoundSet) || action != 0 || !unit.PointInShapeNative547DB0(point) || !bytes.Equal(before, unsafe.Slice((*byte)(unsafe.Pointer(unit)), len(before))) {
 		t.Fatal("typed native getter, positive geometry and whole initial object controls")
 	}
 	if occupancyOriginalCandidateABI54EF60() != 32 || occupancyOriginalParentABI54EF00() != 32 {

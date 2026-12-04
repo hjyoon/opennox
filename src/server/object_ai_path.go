@@ -325,7 +325,7 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 					X: float32(x)*23 + sample.X,
 					Y: float32(y)*23 + sample.Y,
 				}
-				if !obj.Sub547DB0(&point) {
+				if !obj.PointInShapeNative547DB0(&point) {
 					continue
 				}
 				cell.ObstacleGeneration = s.obstacleGeneration_81AE88
@@ -582,7 +582,7 @@ func (s *serverAIPaths) Sub50AFA0() {
 							X: float32(cx)*23 + sample.X,
 							Y: float32(cy)*23 + sample.Y,
 						}
-						if !it.Sub547DB0(&point) {
+						if !it.PointInShapeNative547DB0(&point) {
 							continue
 						}
 						cell.Flags |= AIIndexOccupied

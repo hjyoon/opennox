@@ -546,7 +546,7 @@ func aiPathPreCheckWallStep50C8D0(obj *server.Object, gpos *ntype.Point32) {
 }
 
 func pathCellTerrainAllowed_50C830(creature *server.Object, x, y int32) int32 {
-	if creature.ObjFlags&0x4000 != 0 || sub_534020(creature) != 0 {
+	if creature.ObjFlags&0x4000 != 0 || server.MonsterFlying534020(creature) {
 		return 1
 	}
 	return aiPathTileProbe50C830(x, y, legacy.Nox_xxx_tileNFromPoint_411160)

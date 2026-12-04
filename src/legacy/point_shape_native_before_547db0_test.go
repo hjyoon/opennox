@@ -47,7 +47,7 @@ func TestPointShapeNativeCBefore547DB0(t *testing.T) {
 	}
 	before := bytes.Clone(w.Heap)
 	set, action := dodgeOriginalControls547C50(w.Unit)
-	if set != uintptr(w.Data.SoundSet) || action != 0 || !w.Unit.Sub547DB0(point) || !bytes.Equal(before, w.Heap) {
+	if set != uintptr(w.Data.SoundSet) || action != 0 || !w.Unit.PointInShapeNative547DB0(point) || !bytes.Equal(before, w.Heap) {
 		t.Fatal("actual typed getter, positive native geometry and complete initial allocation controls")
 	}
 	if cfixture.PointShapeOriginalABI547DB0() != 32 {

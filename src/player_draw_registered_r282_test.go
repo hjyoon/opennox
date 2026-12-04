@@ -335,7 +335,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 		last = frames[7] // weapon frame 1
 	}
 	wantDR := beforeDR
-	wantDR.Field_0, wantDR.Field_1, wantDR.Field_2 = 1<<16, 10|(2<<16), unsafe.Pointer(last)
+	wantDR.ImageAnchorAndBoundsFlag, wantDR.ImageBoundsSize, wantDR.LastDrawnImage = 1<<16, 10|(2<<16), unsafe.Pointer(last)
 	if *dr != wantDR {
 		t.Fatal("registered PlayerDraw changed drawable state beyond actual last-image bookkeeping")
 	}

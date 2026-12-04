@@ -572,9 +572,9 @@ type DrawableUnionDoor struct {
 }
 
 type Drawable struct {
-	Field_0                      uint32            // 0, 0
-	Field_1                      uint32            // 1, 4
-	Field_2                      unsafe.Pointer    // 2, 8
+	ImageAnchorAndBoundsFlag     uint32            // PE32 +0x000. X/Y anchors in bytes 0 and 1. 004C4E8E sets the upper WORD when bounds are valid.
+	ImageBoundsSize              uint32            // PE32 +0x004. Width in the low WORD and height in the high WORD, stored by 004C4E9A and 004C4EA5.
+	LastDrawnImage               unsafe.Pointer    // PE32 +0x008. Image handle stored by 004C4EA9 and read by 004AF8C0.
 	PosVec                       image.Point       // 3, 12
 	PositionUpdateFrame          uint32            // PE32 offset 0x014.
 	TeamVal                      server.ObjectTeam // 6, 24
@@ -857,7 +857,7 @@ func (s *Drawable) SetAnimationFrame_45AB80(frame int) {
 func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	*s = Drawable{clientHandle: s.clientHandle}
 	s.TypeIDVal = uint32(typeID)
-	s.Field_0 = uint32(typ.HWidth) | uint32(typ.HHeight)<<8
+	s.ImageAnchorAndBoundsFlag = uint32(typ.HalfWidth) | uint32(typ.HalfHeight)<<8
 	s.ZVal2 = typ.Z // TODO: shouldn't it put this in dr.z?
 	s.ObjClass = typ.ObjClass
 	s.ObjSubClass = typ.ObjSubClass

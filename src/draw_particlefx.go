@@ -588,15 +588,17 @@ func (pfx *partFXes) onParticleFx(code byte, dr *client.Drawable, cnt int, flag 
 	}
 }
 
-func (fx *packetParticleFx) setImage() {
-	fx.img = noxClient.r.Bag.AsImage(noxrender.ImageHandle(fx.dr.Field_2)) // TODO: +8 or +32?
+func (fx *packetParticleFx) loadSourceImage_4AF8C0() {
+	fx.img = noxClient.r.Bag.AsImage(noxrender.ImageHandle(fx.dr.LastDrawnImage))
 }
 
-func (fx *packetParticleFx) updatePos() {
+// GAME.EXE 004AF890 subtracts the anchor bytes at drawable +0x00 and +0x01.
+// The Go packet path currently subtracts the packed header words.
+func (fx *packetParticleFx) setSourceImagePosition_4AF890() {
 	dr := fx.dr
 	fx.pos = dr.Pos().Sub(image.Pt(
-		int(dr.Field_0),
-		int(dr.Field_1)+int(dr.ZVal2)+int(dr.ZVal),
+		int(dr.ImageAnchorAndBoundsFlag),
+		int(dr.ImageBoundsSize)+int(dr.ZVal2)+int(dr.ZVal),
 	))
 }
 
@@ -633,11 +635,11 @@ func (pfx *partFXes) randI32(a1, a2 int) int {
 
 func (pfx *partFXes) newPartfxT0(fx *packetParticleFx) {
 	r := pfx.r
-	fx.setImage()
+	fx.loadSourceImage_4AF8C0()
 	if fx.img == nil {
 		return
 	}
-	fx.updatePos()
+	fx.setSourceImagePosition_4AF890()
 	fx.nox_xxx_partfxSwitch_4AF690(func(pt image.Point) {
 		r.Data().SetParticleColor_433F10(noxrender.RGB{
 			R: 0xFF, G: 0x80, B: 0x20,
@@ -719,11 +721,11 @@ func (pfx *partFXes) newPartfxT1(fx *packetParticleFx) {
 }
 
 func (pfx *partFXes) newPartfxT2(fx *packetParticleFx) {
-	fx.setImage()
+	fx.loadSourceImage_4AF8C0()
 	if fx.img == nil {
 		return
 	}
-	fx.updatePos()
+	fx.setSourceImagePosition_4AF890()
 	off, sz, _ := fx.img.Meta()
 	pos := fx.pos.Add(off)
 	for v7 := fx.cnt - 1; v7 >= 0; v7-- {
@@ -783,11 +785,11 @@ func (p *particleFx) updateRelPos(pt image.Point) {
 }
 
 func (pfx *partFXes) newPartfxT3(fx *packetParticleFx) {
-	fx.setImage()
+	fx.loadSourceImage_4AF8C0()
 	if fx.img == nil {
 		return
 	}
-	fx.updatePos()
+	fx.setSourceImagePosition_4AF890()
 	r := pfx.r
 	cl1 := noxcolor.RGB5551Color(64, 200, 64)
 	cl2 := noxcolor.RGB5551Color(64, 64, 255)

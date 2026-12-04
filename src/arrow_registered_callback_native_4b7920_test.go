@@ -370,9 +370,9 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		if !isTail && dr.DrawData != nil && dr.AnimationFrame < uint32((*nativeStaticRandomDrawData)(dr.DrawData).count) {
 			// Real image rendering records its image identity and clipping cache.
 			// Account for that documented 4C4770 service, not a no-op substitute.
-			expectedDR.Field_0 = expectedDR.Field_0&0x0000ffff | 0x00010000
-			expectedDR.Field_1 = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
-			expectedDR.Field_2 = unsafe.Pointer(c.r.GetBag().ImageByIndex(int(dr.AnimationFrame)).C())
+			expectedDR.ImageAnchorAndBoundsFlag = expectedDR.ImageAnchorAndBoundsFlag&0x0000ffff | 0x00010000
+			expectedDR.ImageBoundsSize = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
+			expectedDR.LastDrawnImage = unsafe.Pointer(c.r.GetBag().ImageByIndex(int(dr.AnimationFrame)).C())
 		}
 		if result != 1 || !bytes.Equal(registeredEffectBytes4B7540(&expectedDR), registeredEffectBytes4B7540(dr)) {
 			t.Fatalf("callback mutated unrelated drawable fields/callback or return: direct=%t", direct)

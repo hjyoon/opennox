@@ -205,8 +205,8 @@ type ObjectType struct {
 	Name                *byte           // 0, 0x0
 	PrettyName          *uint16         // 1, 0x4, 4
 	Desc                *uint16         // 2, 0x8, 8
-	HWidth              uint8           // 3, 0xc, 12
-	HHeight             uint8           // 3, 0xd, 13
+	HalfWidth           uint8           // PE32 +0x0C. Half of the SIZE width, used as the drawable X anchor.
+	HalfHeight          uint8           // PE32 +0x0D. Half of the SIZE height, used as the drawable Y anchor.
 	Weight              uint8           // 3, 0xe, 14
 	LightFlags          uint8           // 3, 0xf, 15
 	Field_10            uint32          // 4, 0x10, 16
@@ -364,8 +364,8 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 		if err != nil {
 			return err
 		}
-		typ.HWidth = uint8(w / 2)
-		typ.HHeight = uint8(h / 2)
+		typ.HalfWidth = uint8(w / 2)
+		typ.HalfHeight = uint8(h / 2)
 		return nil
 	},
 	"MENUICON": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {

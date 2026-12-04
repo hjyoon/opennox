@@ -199,8 +199,8 @@ func TestDrawableNativeLayout(t *testing.T) {
 		name string
 		off  uintptr
 	}{
-		{"Field_0", unsafe.Offsetof(dr.Field_0)},
-		{"Field_2", unsafe.Offsetof(dr.Field_2)},
+		{"Field_0", unsafe.Offsetof(dr.ImageAnchorAndBoundsFlag)},
+		{"Field_2", unsafe.Offsetof(dr.LastDrawnImage)},
 		{"PosVec", unsafe.Offsetof(dr.PosVec)},
 		{"Field_5", unsafe.Offsetof(dr.PositionUpdateFrame)},
 		{"TeamVal", unsafe.Offsetof(dr.TeamVal)},

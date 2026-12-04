@@ -171,9 +171,9 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 
 	pos := dr.Pos()
 	worldDX := int32(pos.X) - int32(vp.World.Min.X)
-	screenX := worldDX + int32(vp.Screen.Min.X) - int32(byte(dr.Field_0))
+	screenX := worldDX + int32(vp.Screen.Min.X) - int32(byte(dr.ImageAnchorAndBoundsFlag))
 	screenY := int32(vp.Screen.Min.Y) + int32(pos.Y) - int32(int16(dr.ZVal)) -
-		int32(byte(dr.Field_0>>8)) - int32(int16(dr.ZVal2)) - int32(vp.World.Min.Y)
+		int32(byte(dr.ImageAnchorAndBoundsFlag>>8)) - int32(int16(dr.ZVal2)) - int32(vp.World.Min.Y)
 	if !drawObjectWallVisible4C4770(vp, dr, worldDX) {
 		return
 	}
@@ -219,9 +219,9 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 	if restoreClip {
 		restoreRenderClip_49F860()
 	}
-	dr.Field_0 = dr.Field_0&0xffff | 1<<16
-	dr.Field_1 = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
-	dr.Field_2 = unsafe.Pointer(img)
+	dr.ImageAnchorAndBoundsFlag = dr.ImageAnchorAndBoundsFlag&0xffff | 1<<16
+	dr.ImageBoundsSize = uint32(memmap.Uint16(0x973F18, 88)) | uint32(memmap.Uint16(0x973F18, 76))<<16
+	dr.LastDrawnImage = unsafe.Pointer(img)
 }
 
 func Nox_xxx_drawObject_4C4770_draw(vp *noxrender.Viewport, dr *client.Drawable, img noxrender.ImageHandle) {

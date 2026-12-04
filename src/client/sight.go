@@ -694,8 +694,8 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 	}
 	// The drawable header stores the image-bounds flag, width, and height
 	// in successive 16-bit halves of the first two words.
-	hasImageBounds := dr.Field_0>>16 != 0
-	imageWidth, imageHeight := int(uint16(dr.Field_1)), int(dr.Field_1>>16)
+	hasImageBounds := dr.ImageAnchorAndBoundsFlag>>16 != 0
+	imageWidth, imageHeight := int(uint16(dr.ImageBoundsSize)), int(dr.ImageBoundsSize>>16)
 	var boundsMin, boundsMax image.Point
 	if dr.Shape.Kind == 2 {
 		radius := int(dr.Shape.Circle.R)

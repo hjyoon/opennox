@@ -797,23 +797,23 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 			(offsetY<<16)/common.GridStep,
 		)
 		radiusFixed := (radius << 16) / common.GridStep
-		axisDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(uint16(dr.LightDir+0x4000)>>4))))
-		axisDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(uint16(dr.LightDir)>>4))))
-
-		firstEdgeAngle := uint16(dr.LightDir) + uint16(dr.LightPenumbra)
-		axisEnd := coneOrigin.Add(image.Pt(axisDX, axisDY))
-		firstEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr((firstEdgeAngle+0x4000)>>4))))
-		firstEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(firstEdgeAngle>>4))))
-
-		secondEdgeAngle := uint16(dr.LightDir) + uint16(dr.LightPenumbra)
-		firstEdgeEnd := coneOrigin.Add(image.Pt(firstEdgeDX, firstEdgeDY))
-		secondEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr((secondEdgeAngle+0x4000)>>4))))
-		secondEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(secondEdgeAngle>>4))))
-
-		secondEdgeEnd := coneOrigin.Add(image.Pt(secondEdgeDX, secondEdgeDY))
+		axisEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir))
+		firstEdgeEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir+dr.LightPenumbra))
+		// GAME.EXE 00469520 subtracts the penumbra angle for the opposite edge.
+		secondEdgeEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir-dr.LightPenumbra))
 		c.rasterizeLightTriangle_4696B0(coneOrigin, firstEdgeEnd, axisEnd, gridOffset, intensity, dr.LightColor)
 		c.rasterizeLightTriangle_4696B0(coneOrigin, axisEnd, secondEdgeEnd, gridOffset, intensity, dr.LightColor)
 	}
+}
+
+func coneLightVector(radiusFixed int, angle uint16) image.Point {
+	// GAME.EXE 004C1C60 multiplies signed fixed-point operands.
+	cosine := memmap.Int32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr((angle+0x4000)>>4))
+	sine := memmap.Int32(0x85B3FC, lightSineTableOffset_85E3E0+4*uintptr(angle>>4))
+	return image.Pt(
+		mulFixed16_4C1C60(radiusFixed, int(cosine)<<4),
+		mulFixed16_4C1C60(radiusFixed, int(sine)<<4),
+	)
 }
 
 func mulFixed16_4C1C60(lhs, rhs int) int {

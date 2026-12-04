@@ -35,7 +35,7 @@ func (sc *e2eScenario) CheckClothingDeath(player bool, id, name string) {
 		}
 		if player {
 			for _, typeID := range []string{"MedievalPants", "MedievalShirt"} {
-				item := legacy.Nox_xxx_playerRespawnItem_4EF750(owner, typeID, nil, 1, 0)
+				item := legacy.CreatePlayerInventoryItem_4EF750(owner, typeID, nil, 1, 0)
 				if item == nil || !owner.HasItem(item) || !item.Flags().Has(object.FlagEquipped) && !asObjectS(owner).Equip(item) {
 					e2eError(fmt.Errorf("normal player clothing equip failed: %s", typeID))
 					return
@@ -56,7 +56,7 @@ func (sc *e2eScenario) CheckClothingDeath(player bool, id, name string) {
 			return
 		}
 		for _, typeID := range []string{"LeatherArmor", "RedApple"} {
-			item := legacy.Nox_xxx_playerRespawnItem_4EF750(owner, typeID, nil, 1, 0)
+			item := legacy.CreatePlayerInventoryItem_4EF750(owner, typeID, nil, 1, 0)
 			if item == nil || !owner.HasItem(item) || item.Flags().Has(object.FlagNoAutoDrop) ||
 				typeID == "LeatherArmor" && !item.Flags().Has(object.FlagEquipped) && !asObjectS(owner).Equip(item) {
 				e2eError(fmt.Errorf("death positive drop control setup failed: %s item=%p", typeID, item))

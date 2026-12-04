@@ -114,7 +114,7 @@ var bombCollideCall4E96F0 = func(bomb, other *server.Object, collision unsafe.Po
 		server.BombCollideRuntime4E96F0{
 			ScriptCallback: srv.NoxScriptC().ScriptCallback,
 			DamageClear: func(obj *server.Object, damage int32) {
-				Nox_xxx_unitDamageClear_4EE5E0(obj, int(damage))
+				ApplyDirectDamage_4EE5E0(obj, int(damage))
 			},
 		},
 	)
@@ -439,7 +439,7 @@ var playerCollideCall4E8460 = func(player, other *server.Object, collision unsaf
 				srv.DamageWallAt_534BC0(int(x), int(y), int(damage), damageType, source)
 			},
 			DamageClear: func(obj *server.Object, damage int32) {
-				Nox_xxx_unitDamageClear_4EE5E0(obj, int(damage))
+				ApplyDirectDamage_4EE5E0(obj, int(damage))
 			},
 			Move: Nox_xxx_unitMove_4E7010,
 			DisableEnchant: func(obj *server.Object, enchant server.EnchantID) {

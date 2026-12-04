@@ -24,7 +24,7 @@ func sub_53AB90(owner, item *C.nox_object_t) {
 		func(item *server.Object, class player.Class) bool {
 			return Nox_xxx_playerClassCanUseItem_57B3D0(item, class)
 		},
-		Nox_xxx_playerCheckStrength_4F3180,
+		PlayerMeetsItemStrength_4F3180,
 		func(index byte) {
 			C.nox_xxx_netSendSecondaryWeapon_4D9670(C.int(index), (*C.uint)(nil), 1)
 		},

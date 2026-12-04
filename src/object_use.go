@@ -79,7 +79,7 @@ func nox_xxx_useConsume_53EE10(obj, item *server.Object) bool {
 	}
 	use := item.UseDataConsume()
 	dhp := int(use.Value)
-	legacy.Nox_xxx_unitAdjustHP_4EE460(obj, dhp)
+	legacy.AdjustUnitHP_4EE460(obj, dhp)
 	if obj.Class().Has(object.ClassPlayer) {
 		ud := obj.UpdateDataPlayer()
 		if ud.Player.Info().IsFemale() {
@@ -187,7 +187,7 @@ func nox_xxx_usePotion_53EF70(obj, potion *server.Object) bool {
 				dhp = int(float64(dhp) * float64(mult.Health))
 			}
 		}
-		legacy.Nox_xxx_unitAdjustHP_4EE460(obj, dhp)
+		legacy.AdjustUnitHP_4EE460(obj, dhp)
 		s.Audio.EventObj(sound.SoundRestoreHealth, obj, 0, 0)
 		consumed = true
 	}

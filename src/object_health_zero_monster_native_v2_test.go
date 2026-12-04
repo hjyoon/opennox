@@ -79,7 +79,7 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 							}
 							// Actual registered native lethal damage is the independent
 							// lifecycle control, including its whole-record side effects.
-							legacy.Nox_xxx_unitDamageClear_4EE5E0(unit, int(initialHealth.Cur))
+							legacy.ApplyDirectDamage_4EE5E0(unit, int(initialHealth.Cur))
 							if health.Cur != 0 || !unit.Flags().Has(object.FlagDead) || s.Objs.DeletedList != nil {
 								t.Fatal("native lethal control did not enter monster death")
 							}

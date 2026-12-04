@@ -110,7 +110,7 @@ func castLesserHeal52DD50(
 		},
 		floatToInt: lesserHealFloatToInt52DD50,
 		adjustHP: func(target *server.Object, amount int32) {
-			legacy.Nox_xxx_unitAdjustHP_4EE460(target, int(amount))
+			legacy.AdjustUnitHP_4EE460(target, int(amount))
 		},
 		audio: func(id spell.ID, target *server.Object) {
 			s.Audio.EventObj(s.Spells.DefByInd(id).GetOnSound(), target, 0, 0)

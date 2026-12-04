@@ -30,8 +30,8 @@ func playerRespawnItemNative4EF750(
 	player *Object,
 	typeID string,
 	attrs *ModifierInitData,
-	a4 int32,
-	a5 int32,
+	pickupReport int32,
+	equipReport int32,
 	deps playerRespawnItemNativeDeps4EF750,
 ) *Object {
 	return playerRespawnItem4EF750(playerRespawnItemHooks4EF750[
@@ -53,16 +53,16 @@ func playerRespawnItemNative4EF750(
 		},
 		applyAttrs: deps.applyAttrs,
 		loadPlaceA5Arg: func() int32 {
-			return a5
+			return equipReport
 		},
 		loadPlaceA4Arg: func() int32 {
-			return a4
+			return pickupReport
 		},
 		loadPlayerArg: func() *Object {
 			return player
 		},
-		placeInventory: func(player, item *Object, a4, a5 int32) {
-			_ = deps.placeInventory(player, item, a4, a5)
+		placeInventory: func(player, item *Object, pickupReport, equipReport int32) {
+			_ = deps.placeInventory(player, item, pickupReport, equipReport)
 		},
 		loadFlags: func(item *Object) uint32 {
 			return uint32(item.ObjFlags)
@@ -111,16 +111,16 @@ func (s *Server) PlayerRespawnItem4EF750(
 	player *Object,
 	typeID string,
 	attrs *ModifierInitData,
-	a4 int32,
-	a5 int32,
+	pickupReport int32,
+	equipReport int32,
 	runtime PlayerRespawnItemRuntime4EF750,
 ) *Object {
 	return playerRespawnItemNative4EF750(
 		player,
 		typeID,
 		attrs,
-		a4,
-		a5,
+		pickupReport,
+		equipReport,
 		playerRespawnItemServerDeps4EF750(s, runtime),
 	)
 }

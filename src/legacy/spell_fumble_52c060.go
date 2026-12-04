@@ -10,7 +10,7 @@ func castFumbleNative52C060(id spell.ID, second, owner, caster *server.Object, a
 	s := GetServer()
 	return int(s.S().CastFumble52C060(int32(id), second, owner, caster, arg, int32(level), server.FumbleCastRuntime52C060{
 		ForceDrop:  objectForceDropCall4ED930,
-		DropAll:    Nox_xxx_dropAllItems_4EDA40,
+		DropAll:    DropAllItems_4EDA40,
 		ApplyForce: s.ApplyForce,
 	}))
 }

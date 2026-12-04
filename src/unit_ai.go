@@ -542,7 +542,7 @@ func monsterRegenerateHP(u *server.Object) {
 		eachFrame = 1 // every frame
 	}
 	if regen != 0 && s.Frame()%eachFrame == 0 {
-		legacy.Nox_xxx_unitAdjustHP_4EE460(u, regen)
+		legacy.AdjustUnitHP_4EE460(u, regen)
 	}
 }
 

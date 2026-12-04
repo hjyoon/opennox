@@ -118,7 +118,7 @@ func (f *e2eAIFirstAttackFixture) prepare() {
 		// NPC is a stock configurable unit. Use the normal map/script property
 		// for a hostile NPC, without selecting an enemy or scheduling combat.
 		asObjectS(f.enemy).SetAggression(0.83)
-		item := legacy.Nox_xxx_playerRespawnItem_4EF750(f.enemy, "LongSword", nil, 1, 0)
+		item := legacy.CreatePlayerInventoryItem_4EF750(f.enemy, "LongSword", nil, 1, 0)
 		if item == nil || item.InvHolder != f.enemy || !f.enemy.HasItem(item) || !item.Flags().Has(object.FlagEquipped) && !asObjectS(f.enemy).Equip(item) {
 			e2eError(fmt.Errorf("hostile NPC normal equipment setup failed"))
 			return

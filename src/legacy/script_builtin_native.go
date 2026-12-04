@@ -124,7 +124,7 @@ func nox_script_OblivionGive_516890() C.int {
 	server.ScriptSetHalberd516890(host, upgrade, server.ScriptSetHalberdRuntime516890{
 		DelayedDelete: runtime.DelayedDelete,
 		Respawn: func(owner *server.Object, typeID string) *server.Object {
-			return Nox_xxx_playerRespawnItem_4EF750(owner, typeID, nil, 1, 1)
+			return CreatePlayerInventoryItem_4EF750(owner, typeID, nil, 1, 1)
 		},
 		TryEquip: func(owner, item *server.Object) {
 			Nox_xxx_playerTryEquip_4F2F70(owner, item)

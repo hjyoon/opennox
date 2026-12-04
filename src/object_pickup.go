@@ -271,7 +271,7 @@ func nox_xxx_pickupPotion_4F37D0(obj *server.Object, potion *server.Object, a3, 
 				return 0
 			},
 			AdjustHealth: func(owner *server.Object, amount int32) {
-				legacy.Nox_xxx_unitAdjustHP_4EE460(owner, int(amount))
+				legacy.AdjustUnitHP_4EE460(owner, int(amount))
 			},
 			AddMana: func(owner *server.Object, amount int32) {
 				legacy.Nox_xxx_playerManaAdd_4EEB80(owner, int(amount))

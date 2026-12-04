@@ -303,7 +303,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 			s.NetSendPacketXxx1(255, packet[:], nil, 0)
 		},
 		ProtectMana: func(token uint32, delta int16) {
-			Nox_xxx_protectMana_56F9E0(int(token), delta)
+			AdjustProtectedMana_56F9E0(int(token), delta)
 		},
 		SetBuffFlags: func(obj *server.Object, flags uint32) {
 			obj.SetBuffFlags(flags, func(player *server.Player, flags uint32) {

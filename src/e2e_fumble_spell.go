@@ -90,7 +90,7 @@ type e2eFumbleFixture struct {
 }
 
 func (f *e2eFumbleFixture) grant(typeID string, equip bool) {
-	item := legacy.Nox_xxx_playerRespawnItem_4EF750(f.target, typeID, nil, 1, 0)
+	item := legacy.CreatePlayerInventoryItem_4EF750(f.target, typeID, nil, 1, 0)
 	if item == nil {
 		e2eError(fmt.Errorf("Fumble stock item %s was not created", typeID))
 		return

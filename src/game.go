@@ -833,7 +833,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_A2(v2 bool) {
 	noxflags.UnsetGame(noxflags.GameFlag4)
 	for _, u := range s.Players.ListUnits() {
 		asObjectS(u).dropAllItems()
-		legacy.Nox_xxx_playerMakeDefItems_4EF7D0(u, 1, 0)
+		legacy.MakePlayerDefaultItems_4EF7D0(u, 1, 0)
 	}
 	s.ObjectsAddPending()
 	if noxflags.HasGame(noxflags.GameModeCoopTeam) {
@@ -1299,7 +1299,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	if sub_4DCC00() {
 		for _, m := range s.Players.ListUnits() {
 			for _, np := range m.OwnedObjects() {
-				if legacy.Nox_xxx_isUnit_4E5B50(np) != 0 {
+				if legacy.IsUnit_4E5B50(np) != 0 {
 					ud := np.UpdateDataMonster()
 					v61 := s.RandomReachablePointAround(50.0, m.Pos())
 					asObjectS(np).SetPos(v61)
@@ -1314,8 +1314,8 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 					if np.Class().Has(object.ClassMonster) && np.SubClass().AsMonster().HasAny(object.MonsterNPC|object.MonsterFemaleNPC) {
 						np.Nox_xxx_setNPCColor_4E4A90(0, &ud.Color[0])
 					}
-				} else if m.Class().Has(1) && legacy.Sub_4E5B80(m) != 0 {
-					legacy.Sub_4E81D0(m)
+				} else if m.Class().Has(1) && legacy.IsCoopPlayerPixie_4E5B80(m) != 0 {
+					legacy.ClearPixieTarget_4E81D0(m)
 				}
 			}
 		}
@@ -1403,7 +1403,7 @@ func (s *Server) sub_417160() {
 }
 
 func nox_xxx_calcDistance_4E6C00(obj1, obj2 server.Obj) float32 {
-	return legacy.Nox_xxx_calcDistance_4E6C00(server.ToObject(obj1), server.ToObject(obj2))
+	return legacy.ObjectDistance_4E6C00(server.ToObject(obj1), server.ToObject(obj2))
 }
 
 var doDamageWalls = true

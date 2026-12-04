@@ -106,7 +106,7 @@ func (s *Server) objectDeleteFinish(obj *server.Object) {
 			obj.SetOwner(nil)
 		},
 		clearActivators: s.Activators.ClearOnObject,
-		decay:           legacy.Nox_xxx_decay_5116F0,
+		decay:           legacy.CancelObjectDecay_5116F0,
 		dropAllItems: func(obj *server.Object) {
 			asObjectS(obj).dropAllItems()
 		},
@@ -141,7 +141,7 @@ func (s *Server) ObjectDeleteLast(obj *server.Object) {
 	unitRemoveChild4EC470(obj)
 	s.sub_517870(obj)
 	s.sub_4DAE50(obj)
-	legacy.Sub_4ECFA0(obj)
+	legacy.RemoveObjectFromNetCodeCache_4ECFA0(obj)
 	legacy.Sub_511DE0(obj)
 	if obj.Class().HasAny(object.MaskUnits) {
 		legacy.Sub_528990(obj)
@@ -413,7 +413,7 @@ func (obj *Object) SetHealth(v int) {
 	}
 	legacy.Nox_xxx_unitSetHP_4E4560(obj.SObj(), uint16(v))
 	if obj.Class().Has(object.ClassMonster) {
-		legacy.Nox_xxx_mobInformOwnerHP_4EE4C0(obj.SObj())
+		legacy.ReportMonsterHealthToOwner_4EE4C0(obj.SObj())
 	}
 }
 
@@ -460,7 +460,7 @@ func (obj *Object) SetMana(v int) {
 		p.ManaPrev = uint16(cur)
 		p.ManaCur = uint16(v)
 		pt := p.Player
-		legacy.Nox_xxx_protectMana_56F9E0(int(pt.ProtUnitManaCur), int16(v-cur))
+		legacy.AdjustProtectedMana_56F9E0(int(pt.ProtUnitManaCur), int16(v-cur))
 	} else if obj.Class().Has(object.ClassImmobile) && obj.SubClass().AsOther().HasAny(object.OtherVisibleObelisk|object.OtherInvisibleObelisk) {
 		ud := obj.UpdateDataObelisk()
 		if ud == nil {
@@ -780,7 +780,7 @@ func (obj *Object) IsEnabled() bool {
 // Toggle the object's enable state.
 // The returning boolean represents the enabled state of the object before toggled.
 func (obj *Object) Toggle() bool {
-	_, wasEnabled := legacy.Nox_xxx_objectToggle_4E7650(obj.SObj())
+	_, wasEnabled := legacy.ToggleObject_4E7650(obj.SObj())
 	return wasEnabled
 }
 
@@ -789,9 +789,9 @@ func (obj *Object) Enable(enable bool) {
 		return
 	}
 	if enable {
-		legacy.Nox_xxx_objectSetOn_4E75B0(obj.SObj())
+		legacy.TurnObjectOn_4E75B0(obj.SObj())
 	} else {
-		legacy.Nox_xxx_objectSetOff_4E7600(obj.SObj())
+		legacy.TurnObjectOff_4E7600(obj.SObj())
 	}
 }
 
@@ -876,7 +876,7 @@ func (obj *Object) CallPickup(it server.Obj, a3, a4 int) bool {
 }
 
 func (obj *Object) CallDrop(it server.Obj, pos types.Pointf) bool {
-	return legacy.Nox_xxx_drop_4ED790(obj.SObj(), server.ToObject(it), pos) != 0
+	return legacy.DropObject_4ED790(obj.SObj(), server.ToObject(it), pos) != 0
 }
 
 func (obj *Object) forceDrop(item *server.Object) int { // nox_xxx_invForceDropItem_4ED930
@@ -884,7 +884,7 @@ func (obj *Object) forceDrop(item *server.Object) int { // nox_xxx_invForceDropI
 }
 
 func (obj *Object) forceDropAt(item *server.Object, pos types.Pointf) int { // nox_xxx_drop_4ED790
-	return legacy.Nox_xxx_drop_4ED790(obj.SObj(), item, pos)
+	return legacy.DropObject_4ED790(obj.SObj(), item, pos)
 }
 
 func (obj *Object) CanSee(obj2 *server.Object) bool {
@@ -900,7 +900,7 @@ func (obj *Object) HasOwner(owner *server.Object) bool {
 }
 
 func (obj *Object) dropAllItems() {
-	legacy.Nox_xxx_dropAllItems_4EDA40(obj.SObj())
+	legacy.DropAllItems_4EDA40(obj.SObj())
 }
 
 func (obj *Object) MoveTo(p types.Pointf) {
@@ -1072,7 +1072,7 @@ func (obj *Object) DoDamage(source *server.Object, amount int, typ object.Damage
 		return false
 	}
 	if typ == object.DamageTrue {
-		legacy.Nox_xxx_unitDamageClear_4EE5E0(obj.SObj(), amount)
+		legacy.ApplyDirectDamage_4EE5E0(obj.SObj(), amount)
 		return true
 	}
 	owner := source.FindOwnerChainPlayer()
@@ -1241,7 +1241,7 @@ func (obj *Object) RestoreHealth(amount int) {
 	if amount <= 0 {
 		return
 	}
-	legacy.Nox_xxx_unitAdjustHP_4EE460(obj.SObj(), amount)
+	legacy.AdjustUnitHP_4EE460(obj.SObj(), amount)
 }
 
 func (obj *Object) SetHealthRegenToMaxDur(t time.Duration) {

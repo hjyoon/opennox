@@ -172,7 +172,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 						owner,
 						item,
 						nox_xxx_playerClassCanUseItem_57B3D0,
-						legacy.Nox_xxx_playerCheckStrength_4F3180,
+						legacy.PlayerMeetsItemStrength_4F3180,
 						func(index byte) {
 							response := [4]byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 0, 0, 1}
 							s.NetSendPacketXxx1(int(index), response[:], nil, 0)
@@ -506,7 +506,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 				return 4, true
 			}
 			id := binary.LittleEndian.Uint16(data[2:])
-			if obj := legacy.Nox_server_getObjectFromNetCode_4ECCB0(int(id)); obj != nil {
+			if obj := legacy.ObjectFromNetCode_4ECCB0(int(id)); obj != nil {
 				nox_xxx_script_forcedialog_548CD0(u, obj)
 			}
 			return 4, true

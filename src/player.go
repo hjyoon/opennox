@@ -529,7 +529,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 			if noxflags.HasGame(noxflags.GameModeQuest) {
 				s.delayedDeleteAllItems(pl.PlayerUnit)
 			} else {
-				legacy.Nox_xxx_dropAllItems_4EDA40(pl.PlayerUnit)
+				legacy.DropAllItems_4EDA40(pl.PlayerUnit)
 			}
 		}
 		pl.Field2140 = 0

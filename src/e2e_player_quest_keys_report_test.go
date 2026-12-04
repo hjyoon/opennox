@@ -145,7 +145,7 @@ func TestE2EPlayerQuestKeysReportDoesNotSupplyKeyOrPacketResults(t *testing.T) {
 			"PlayerQuestKeysReport4D9A3F": true, "QuestKeyReport4D9DF0": true, "NetSendPacketXxx0": true, "NetSendPacketXxx": true,
 			"ClientSetPlayerNetCode": true, "SetFlags": true, "SetGame": true, "UnsetGame": true,
 			"Sub_4ED0C0": true, "DelayedDelete": true, "Delete": true, "Nox_xxx_inventoryPutImpl_4F3070": true,
-			"Nox_xxx_playerRespawnItem_4EF750": true, "Uint8Ptr": true, "Uint32Ptr": true, "PtrOff": true, "PtrT": true,
+			"CreatePlayerInventoryItem_4EF750": true, "Uint8Ptr": true, "Uint32Ptr": true, "PtrOff": true, "PtrT": true,
 		}
 		var inspectWrite func(ast.Expr)
 		inspectWrite = func(expr ast.Expr) {

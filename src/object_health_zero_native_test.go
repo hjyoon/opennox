@@ -217,7 +217,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 								// not used as an oracle for the direct setter's assignment.
 								if mode == "normal" && wanted == 0 && initialUnit.HealthData != nil && initialHealth.Cur != 0 && initialHealth.Max != 0 {
 									reset()
-									legacy.Nox_xxx_unitDamageClear_4EE5E0(unit, int(initialHealth.Cur))
+									legacy.ApplyDirectDamage_4EE5E0(unit, int(initialHealth.Cur))
 									check("actual native lethal control")
 								}
 							})

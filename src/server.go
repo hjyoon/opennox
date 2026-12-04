@@ -157,7 +157,7 @@ func (s *Server) updateUnits() { // nox_xxx_updateUnits_51B100
 	s.updateCollide()
 	s.updateUnitsCCC()
 	legacy.Nox_xxx_updateUnits_51B100_D()
-	legacy.Nox_xxx_decay_511750()
+	legacy.ProcessObjectDecay_511750()
 	legacy.Nox_server_checkVictory_509A60()
 }
 
@@ -198,13 +198,13 @@ func (s *Server) updateUnitsCCC() {
 						obj.Field541--
 					}
 					if obj.Poison540 != 0 && !obj.Flags().Has(object.FlagDead) {
-						legacy.Nox_xxx_updatePoison_4EE8F0(obj, 1)
+						legacy.UpdatePoison_4EE8F0(obj, 1)
 					}
 					obj.Field542 = 1000
 				}
 			}
 		}
-		legacy.Nox_xxx_updateUnitBuffs_4FF620(obj)
+		legacy.UpdateUnitBuffs_4FF620(obj)
 		if v31 := obj.Poison540; v31 != 0 {
 			if h := obj.HealthData; h != nil && h.Max > 0 && h.Cur > 0 {
 				dmg := 1
@@ -601,7 +601,7 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
 		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(pl)
-		legacy.Sub_511100(pl.Index())
+		legacy.SendSentryGlobesToPlayer_511100(pl.Index())
 	}
 	s.netUpdateRemotePlayerNative501CA0(u)
 }
@@ -1182,7 +1182,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	}
 	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
 		obj.DamageSource = nil
-		if legacy.Nox_xxx_isUnit_4E5B50(obj) != 0 && obj.Class().Has(object.ClassMonster) {
+		if legacy.IsUnit_4E5B50(obj) != 0 && obj.Class().Has(object.ClassMonster) {
 			ud := obj.UpdateDataMonster()
 			ud.ScriptEnemySighted.Func = -1
 			ud.ScriptLookingForEnemy.Func = -1
@@ -1200,11 +1200,11 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	}
 	s.ai.Reset()
 	for obj := s.Objs.MissileList; obj != nil; obj = obj.Next() {
-		if legacy.Sub_4E5B80(obj) != 0 {
-			legacy.Sub_4E81D0(obj)
+		if legacy.IsCoopPlayerPixie_4E5B80(obj) != 0 {
+			legacy.ClearPixieTarget_4E81D0(obj)
 		}
 	}
-	legacy.Sub_4ECFE0()
+	legacy.ClearObjectNetCodeCache_4ECFE0()
 	legacy.Sub_511E20()
 	s.Walls.Reset()
 	if a1 {
@@ -1217,11 +1217,11 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	s.Walls.ClearBreakable()
 	s.Nox_xxx_waypointDeleteAll_579DD0()
 	legacy.Nox_xxx_j_allocHitArray_511840()
-	legacy.Nox_xxx_decayDestroy_5117B0()
+	legacy.ClearObjectDecayQueue_5117B0()
 	s.springs.Reset()
 	s.Map.Debug.Reset()
 	s.MapGroups.Reset()
-	legacy.Sub_510E50()
+	legacy.ResetSentryGlobeList_510E50()
 	legacy.Sub_4D1610()
 	legacy.Sub_4EC5B0()
 	s.S().TradeReset50E360()

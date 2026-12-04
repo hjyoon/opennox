@@ -280,7 +280,7 @@ func (sp *spellsDuration) blinkRuntime530310() server.SpellBlinkRuntime530310 {
 			sp.s.Audio.EventObj(id, obj, kind, code)
 		},
 		Teleport:    legacy.TeleportToMB4E7190,
-		Attribution: legacy.Sub_4E7540,
+		Attribution: legacy.RecordPlayerAttribution_4E7540,
 	}
 }
 
@@ -306,7 +306,7 @@ func (sp *spellsDuration) swapRuntime530CA0() server.SpellSwapRuntime530CA0 {
 			sp.s.Audio.EventObj(id, obj, kind, code)
 		},
 		Teleport:    legacy.TeleportToMB4E7190,
-		Attribution: legacy.Sub_4E7540,
+		Attribution: legacy.RecordPlayerAttribution_4E7540,
 	}
 }
 
@@ -346,7 +346,7 @@ func (sp *spellsDuration) teleportToTargetRuntime530A30() server.SpellTeleportTo
 			sp.s.Audio.EventObj(id, obj, kind, code)
 		},
 		Teleport:    legacy.TeleportToMB4E7190,
-		Attribution: legacy.Sub_4E7540,
+		Attribution: legacy.RecordPlayerAttribution_4E7540,
 	}
 }
 
@@ -374,7 +374,7 @@ func (sp *spellsDuration) teleportPopRuntime530820() server.SpellTeleportPopRunt
 		},
 		Teleport:      legacy.TeleportToMBPoint4E7190,
 		DelayedDelete: sp.s.DelayedDelete,
-		Attribution:   legacy.Sub_4E7540,
+		Attribution:   legacy.RecordPlayerAttribution_4E7540,
 	}
 }
 
@@ -401,7 +401,7 @@ func (sp *spellsDuration) teleportToMarkRuntime5305D0() server.SpellTeleportToMa
 		},
 		Teleport:      legacy.TeleportToMBPoint4E7190,
 		DelayedDelete: sp.s.DelayedDelete,
-		Attribution:   legacy.Sub_4E7540,
+		Attribution:   legacy.RecordPlayerAttribution_4E7540,
 	}
 }
 

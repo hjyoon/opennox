@@ -247,7 +247,7 @@ func (s *Server) setupQuestGame() {
 		if pl.QuestParticipation == 1 {
 			legacy.Sub_4D9D20(255, u)
 		}
-		legacy.Nox_xxx_unitInitPlayer_4EFE80(u)
+		legacy.InitPlayerUnit_4EFE80(u)
 		asObjectS(u).AddGold(-int(pl.GoldVal))
 
 		var next *server.Object
@@ -265,9 +265,9 @@ func (s *Server) setupQuestGame() {
 		}
 		switch pl.PlayerClass() {
 		case player.Warrior:
-			legacy.Nox_xxx_playerRespawnItem_4EF750(u, "Sword", nil, 1, 1)
+			legacy.CreatePlayerInventoryItem_4EF750(u, "Sword", nil, 1, 1)
 		case player.Wizard:
-			item := legacy.Nox_xxx_playerRespawnItem_4EF750(u, "SulphorousFlareWand", nil, 1, 1)
+			item := legacy.CreatePlayerInventoryItem_4EF750(u, "SulphorousFlareWand", nil, 1, 1)
 
 			opt, freeOpt := alloc.New(server.ModifierInitData{})
 			mod := s.Modif.Nox_xxx_modifGetIdByName413290("Replenishment1")
@@ -275,7 +275,7 @@ func (s *Server) setupQuestGame() {
 			legacy.Nox_xxx_modifSetItemAttrs_4E4990(item, opt)
 			freeOpt()
 		case player.Conjurer:
-			legacy.Nox_xxx_playerRespawnItem_4EF750(u, "Bow", nil, 1, 1)
+			legacy.CreatePlayerInventoryItem_4EF750(u, "Bow", nil, 1, 1)
 		}
 		if pl.QuestParticipation == 0 {
 			s.PlayerGoObserver(pl, false, false)

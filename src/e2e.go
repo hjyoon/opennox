@@ -2201,7 +2201,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 	// settle, then exercise the same public ObjectOn path used by map scripts so
 	// the real update and collision schedulers own the complete ride.
 	sc.add(30, name+" activate", func() {
-		legacy.Nox_xxx_objectSetOn_4E75B0(elevator)
+		legacy.TurnObjectOn_4E75B0(elevator)
 		e2eLog.Printf("ELEVATOR RIDE ACTIVATED: frame=%d state=%d height=%d flags=%#x",
 			noxServer.Frame(), elevator.UpdateDataElevator().Field_3,
 			elevator.UpdateDataElevator().Field_4, uint32(elevator.ObjFlags))
@@ -2224,7 +2224,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 	// The story callback switches the platform off at the upper stop. A second
 	// script activation is the normal return-trip command.
 	sc.add(30, name+" activate descent", func() {
-		legacy.Nox_xxx_objectSetOn_4E75B0(elevator)
+		legacy.TurnObjectOn_4E75B0(elevator)
 		e2eLog.Printf("ELEVATOR DESCENT ACTIVATED: frame=%d state=%d height=%d flags=%#x",
 			noxServer.Frame(), elevator.UpdateDataElevator().Field_3,
 			elevator.UpdateDataElevator().Field_4, uint32(elevator.ObjFlags))
@@ -7496,7 +7496,7 @@ func (sc *e2eScenario) KillZombieForRaise(name string) {
 		update := monster.UpdateDataMonster()
 		update.CurrentEnemy = player
 		update.PreferredEnemy = player
-		legacy.Nox_xxx_unitDamageClear_4EE5E0(monster, int(before))
+		legacy.ApplyDirectDamage_4EE5E0(monster, int(before))
 		head := update.AIStackHead()
 		if monster.HealthData.Cur != 0 || !monster.Flags().Has(object.FlagDead) ||
 			head == nil || head.Type() != ai.ACTION_DYING {
@@ -7822,7 +7822,7 @@ func (sc *e2eScenario) GrantInventoryItems(typeID string, count int, name string
 		}
 		unit := noxServer.Players.HostUnit()
 		for i := 0; i < count; i++ {
-			if item := legacy.Nox_xxx_playerRespawnItem_4EF750(unit, typeID, nil, 1, 0); item == nil {
+			if item := legacy.CreatePlayerInventoryItem_4EF750(unit, typeID, nil, 1, 0); item == nil {
 				e2eError(fmt.Errorf("failed to grant inventory fixture %q at index %d", typeID, i))
 				return
 			}
@@ -7879,7 +7879,7 @@ func (sc *e2eScenario) GrantEngageItem(typeID, modifierName string, mask uint32,
 			return
 		}
 		attrs := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{nil, nil, modifier, nil}}
-		item := legacy.Nox_xxx_playerRespawnItem_4EF750(owner, typeID, attrs, 1, 0)
+		item := legacy.CreatePlayerInventoryItem_4EF750(owner, typeID, attrs, 1, 0)
 		if item == nil || !owner.HasItem(item) || item.InvHolder != owner || item.Flags().Has(object.FlagEquipped) {
 			e2eError(fmt.Errorf("engage item %q was not placed unequipped: item=%p holder=%p flags=%v", typeID, item, func() *server.Object {
 				if item == nil {

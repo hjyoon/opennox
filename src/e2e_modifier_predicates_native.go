@@ -114,7 +114,7 @@ func init() {
 				return true
 			}
 			attrs := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{nil, nil, stockInversion, stockGrip}}
-			item = legacy.Nox_xxx_playerRespawnItem_4EF750(host, "Sword", attrs, 1, 0)
+			item = legacy.CreatePlayerInventoryItem_4EF750(host, "Sword", attrs, 1, 0)
 			if item == nil || item.InitData == nil || item.InitDataModifier().Modifiers != attrs.Modifiers || item.Flags().Has(object.FlagEquipped) {
 				fail("actual respawn/init/modifier/placement services must preserve both original placeholder slots")
 				return true

@@ -11,7 +11,7 @@ func (s *Server) SpellChannelLifeUpdate52F460(record *server.DurSpell) int32 {
 			legacy.Nox_xxx_playerManaAdd_4EEB80(target, int(amount))
 		},
 		ClearDamage: func(target *server.Object, amount int32) {
-			legacy.Nox_xxx_unitDamageClear_4EE5E0(target, int(amount))
+			legacy.ApplyDirectDamage_4EE5E0(target, int(amount))
 		},
 		Coefficient: func(index uint32) float64 {
 			return s.Balance.FloatInd("ChannelLifeCoeff", int(int32(index)))

@@ -82,7 +82,7 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 	if caught != nil {
 		// Send the secondary selection after the inventory and equip reports.
 		srv.S().SelectReturnedWeaponAsSecondary(catcher, caught,
-			Nox_xxx_playerClassCanUseItem_57B3D0, Nox_xxx_playerCheckStrength_4F3180,
+			Nox_xxx_playerClassCanUseItem_57B3D0, PlayerMeetsItemStrength_4F3180,
 			func(index byte) bool { return sendSavedSecondaryWeapon(int32(index), caught, 0) != 0 })
 	}
 }
@@ -104,7 +104,7 @@ var chestCollideCall4E9C40 = func(source, target *server.Object, collision unsaf
 			DelayedDelete: srv.DelayedDelete,
 			ChestOpen:     chestOpenCall4EDF00,
 			// This effect remains a separately tracked restored dependency.
-			DropAllItems: Nox_xxx_dropAllItems_4EDA40,
+			DropAllItems: DropAllItems_4EDA40,
 		},
 	)
 }

@@ -56,7 +56,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 				return
 			}
 			noxServer.DelayedDelete(f.weapon)
-			f.weapon = legacy.Nox_xxx_playerRespawnItem_4EF750(f.enemy, item, nil, 1, 0)
+			f.weapon = legacy.CreatePlayerInventoryItem_4EF750(f.enemy, item, nil, 1, 0)
 			if f.weapon == nil || f.weapon.InvHolder != f.enemy || !f.weapon.Flags().Has(object.FlagEquipped) && !asObjectS(f.enemy).Equip(f.weapon) {
 				e2eError(fmt.Errorf("ordinary NPC equip failed: %s", item))
 				return

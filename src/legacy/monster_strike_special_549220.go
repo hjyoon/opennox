@@ -50,7 +50,7 @@ func monsterStrikeNativeSpecialRuntime549220() server.MonsterStrikeSpecialRuntim
 			return *(*types.Pointf)(memmap.PtrOff(0x587000, uintptr(194136+int(int16(dir))*8)))
 		},
 		Facing:         Nox_server_testTwoPointsAndDirection_4E6E50,
-		Distance:       Nox_xxx_calcDistance_4E6C00,
+		Distance:       ObjectDistance_4E6C00,
 		ActivatePoison: Nox_xxx_activatePoison_4EE7E0,
 		PriorityMessage: func(target *server.Object, id strman.ID, value byte) {
 			GetServer().S().NetPriMsgToPlayer(target, id, value)

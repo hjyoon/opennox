@@ -452,14 +452,14 @@ func (s *Server) sub_4DB9C0() {
 	var next *server.Object
 	for it := s.Objs.First(); it != nil; it = next {
 		next = it.Next()
-		if legacy.Nox_xxx_isUnit_4E5B50(it) != 0 {
+		if legacy.IsUnit_4E5B50(it) != 0 {
 			asObjectS(it).Delete()
 		}
 	}
 	next = nil
 	for it := s.Objs.MissileList; it != nil; it = next {
 		next = it.Next()
-		if legacy.Sub_4E5B80(it) != 0 {
+		if legacy.IsCoopPlayerPixie_4E5B80(it) != 0 {
 			asObjectS(it).Delete()
 		}
 	}

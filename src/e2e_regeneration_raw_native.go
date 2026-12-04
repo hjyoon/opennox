@@ -141,8 +141,8 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 		return fmt.Errorf("stock rates cannot provide bounded on/off interval controls: rate=%d FPS=%d MaxHP=%d intervals=%d/%d", rate, f.fps, f.maximum, f.interval, f.robeInterval)
 	}
 	attrs := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{nil, nil, f.modifier, nil}}
-	f.leather = legacy.Nox_xxx_playerRespawnItem_4EF750(f.host, "LeatherArmor", attrs, 1, 0)
-	f.robe = legacy.Nox_xxx_playerRespawnItem_4EF750(f.robeOwner, "WizardRobe", attrs, 1, 0)
+	f.leather = legacy.CreatePlayerInventoryItem_4EF750(f.host, "LeatherArmor", attrs, 1, 0)
+	f.robe = legacy.CreatePlayerInventoryItem_4EF750(f.robeOwner, "WizardRobe", attrs, 1, 0)
 	if f.sword.Class().Has(object.ClassArmor) || f.leather == nil || f.robe == nil || !f.leather.Class().Has(object.ClassArmor) || !f.robe.Class().Has(object.ClassArmor) {
 		return fmt.Errorf("actual Sword/LeatherArmor/WizardRobe constructor classes required")
 	}

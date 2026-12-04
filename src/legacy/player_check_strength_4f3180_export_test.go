@@ -69,7 +69,7 @@ func TestPlayerCheckStrengthExport4F3180PreservesNativePointersAndIgnoresCheat(t
 	if got := playerCheckStrengthExportCall4F3180(player, item); got != 0 {
 		t.Fatalf("CGo result with allow-all cheat = %d, want original result 0", got)
 	}
-	if got := Nox_xxx_playerCheckStrength_4F3180(player, item); got {
+	if got := PlayerMeetsItemStrength_4F3180(player, item); got {
 		t.Fatal("native wrapper accepted an item above the player's strength")
 	}
 
@@ -77,7 +77,7 @@ func TestPlayerCheckStrengthExport4F3180PreservesNativePointersAndIgnoresCheat(t
 	if got := playerCheckStrengthExportCall4F3180(player, item); got != 1 {
 		t.Fatalf("CGo equality result = %d, want 1", got)
 	}
-	if got := Nox_xxx_playerCheckStrength_4F3180(player, item); !got {
+	if got := PlayerMeetsItemStrength_4F3180(player, item); !got {
 		t.Fatal("native wrapper rejected exact required strength")
 	}
 	runtime.KeepAlive(player)

@@ -55,7 +55,7 @@ func Nox_server_scriptMoveTo_5123C0(a1 *server.Object, a2 *server.Waypoint) {
 		MoverTypeID: func() uint32 {
 			return uint32(Get_dword_5d4594_2386836())
 		},
-		SetOn: Nox_xxx_objectSetOn_4E75B0,
+		SetOn: TurnObjectOn_4E75B0,
 	})
 }
 

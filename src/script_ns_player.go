@@ -131,7 +131,7 @@ func (s noxScriptNS) SetHalberd(upgrade ns.HalberdLevel) {
 		server.ScriptSetHalberdRuntime516890{
 			DelayedDelete: s.s.DelayedDelete,
 			Respawn: func(owner *server.Object, typeID string) *server.Object {
-				return legacy.Nox_xxx_playerRespawnItem_4EF750(owner, typeID, nil, 1, 1)
+				return legacy.CreatePlayerInventoryItem_4EF750(owner, typeID, nil, 1, 1)
 			},
 			TryEquip: func(owner, item *server.Object) {
 				legacy.Nox_xxx_playerTryEquip_4F2F70(owner, item)

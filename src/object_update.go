@@ -115,7 +115,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 	default:
 		return a1, v68, true
 	case server.PlayerState0, server.PlayerState5:
-		if legacy.Nox_xxx_playerCanMove_4F9BC0(u) == 0 {
+		if legacy.PlayerCanMove_4F9BC0(u) == 0 {
 			return a1, v68, true
 		}
 		if pl.Field3656 != 0 {
@@ -492,7 +492,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 				u.Direction2 = server.Dir16(it.Uint16())
 			}
 		case player.CCMoveForward, player.CCMoveBackward, player.CCMoveLeft, player.CCMoveRight:
-			if legacy.Nox_xxx_playerCanMove_4F9BC0(u) != 0 {
+			if legacy.PlayerCanMove_4F9BC0(u) != 0 {
 				s.Spells.Dur.SpellDurationCancelSelected4FEE90(u)
 				if !s.Abils.IsActive(u, server.AbilityBerserk) &&
 					(ud.State != server.PlayerState1 || (pl.WeaponEquip&0x47F0000 != 0) && s.PlayerActionState4FA2B0(u) != 29) {
@@ -524,7 +524,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 				}
 			}
 		case player.CCAction:
-			if legacy.Nox_xxx_playerCanAttack_4F9C40(u) != 0 {
+			if legacy.PlayerCanAttack_4F9C40(u) != 0 {
 				if !noxflags.HasGame(noxflags.GameModeChat) && legacy.Nox_xxx_checkWinkFlags_4F7DF0(u) == 0 {
 					s.PlayerInputAttack4F9C70(u, server.PlayerInputAttackRuntime4F9C70{
 						SetState: nox_xxx_playerSetState_4FA020,
@@ -542,7 +542,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 				}
 			}
 		case player.CCJump:
-			if legacy.Nox_xxx_playerCanMove_4F9BC0(u) == 0 || s.Abils.IsActive(u, server.AbilityBerserk) ||
+			if legacy.PlayerCanMove_4F9BC0(u) == 0 || s.Abils.IsActive(u, server.AbilityBerserk) ||
 				s.Abils.IsActiveVal(u, server.AbilityWarcry) {
 				break
 			}
@@ -554,7 +554,7 @@ func (s *Server) unitUpdatePlayerImplB(u *server.Object, a1, v68 bool) {
 					s.Audio.EventObj(sound.SoundHumanMaleExertionHeavy, u, 0, 0)
 				}
 				s.NetInformTextMsg(pl.PlayerIndex(), 13, 3)
-			} else if legacy.Nox_xxx_playerSubStamina_4F7D30(u, 90) != 0 {
+			} else if legacy.SpendPlayerStamina_4F7D30(u, 90) != 0 {
 				if u.HasEnchant(server.ENCHANT_CONFUSED) {
 					u.Direction2 = s.PlayerConfusedDirection4F7A40(u)
 				}
@@ -616,7 +616,7 @@ LABEL_247:
 }
 
 func sub_4E7540(a1, a2 server.Obj) {
-	legacy.Sub_4E7540(server.ToObject(a1), server.ToObject(a2))
+	legacy.RecordPlayerAttribution_4E7540(server.ToObject(a1), server.ToObject(a2))
 }
 
 func (s *Server) nox_xxx_playerInventory_4F8420(u *server.Object) {
@@ -644,7 +644,7 @@ func playerSuddedDeath4F9E70(u *server.Object) {
 	v1 := memmap.Uint32(0x5D4594, 1392)
 	h := u.HealthData
 	if !u.Flags().Has(object.FlagDead) && h != nil && h.Cur != 0 && (noxServer.Frame()%(v1*noxServer.TickRate()/uint32(h.Max))) == 0 {
-		legacy.Nox_xxx_unitDamageClear_4EE5E0(u, 1)
+		legacy.ApplyDirectDamage_4EE5E0(u, 1)
 	}
 }
 
@@ -662,7 +662,7 @@ func sub_4F9ED0(u *server.Object) {
 				div = 1
 			}
 			if s.Frame()%div == 0 {
-				legacy.Nox_xxx_unitAdjustHP_4EE460(u, 1)
+				legacy.AdjustUnitHP_4EE460(u, 1)
 			}
 		}
 	}

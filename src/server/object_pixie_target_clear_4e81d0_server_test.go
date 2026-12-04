@@ -19,9 +19,9 @@ func TestObjectPixieTargetClearNative4E81D0UsesNamedUpdateFields(t *testing.T) {
 	update := PixieUpdateData{
 		Owner:                 owner,
 		Target:                target,
-		Field8:                0x11223344,
+		Reserved08:            0x11223344,
 		SpellID:               -17,
-		Field16:               0x55667788,
+		Reserved10:            0x55667788,
 		Deadline:              0x99aabbcc,
 		LastOwnerVisibleFrame: 0xddeeff00,
 	}
@@ -30,8 +30,8 @@ func TestObjectPixieTargetClearNative4E81D0UsesNamedUpdateFields(t *testing.T) {
 	if !got.returnsUpdate || got.updateData != &update || update.Target != nil {
 		t.Fatalf("result/target = (%#v, %p), want matched nil target", got, update.Target)
 	}
-	if update.Owner != owner || update.Field8 != 0x11223344 || update.SpellID != -17 ||
-		update.Field16 != 0x55667788 || update.Deadline != 0x99aabbcc || update.LastOwnerVisibleFrame != 0xddeeff00 {
+	if update.Owner != owner || update.Reserved08 != 0x11223344 || update.SpellID != -17 ||
+		update.Reserved10 != 0x55667788 || update.Deadline != 0x99aabbcc || update.LastOwnerVisibleFrame != 0xddeeff00 {
 		t.Fatalf("adjacent update fields changed: %#v", update)
 	}
 }

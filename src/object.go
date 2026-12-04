@@ -724,7 +724,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	if obj.Class().Has(object.ClassMonster) {
 		obj.ClearMonsterPaths_5346D0()
 	}
-	ss.nox_xxx_teleportAllPixies_4FD090(obj.SObj())
+	ss.teleportOwnedPixies_4FD090(obj.SObj())
 	if obj.ObjClass&6 != 0 {
 		legacy.Nox_xxx_frameCounterSetCopyToNextFrame_5281D0()
 	}
@@ -847,7 +847,7 @@ func (obj *Object) CallUpdate() {
 	case unsafe.Pointer(legacy.Get_nox_xxx_updateHarpoon_54F380()):
 		nox_xxx_updateHarpoon_54F380(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePixie_53CD20()):
-		nox_xxx_updatePixie_53CD20(obj.SObj())
+		updatePixie_53CD20(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updateLifetime_53B8F0()):
 		noxServer.updateLifetimeNative53B8F0(obj.SObj())
 	default:

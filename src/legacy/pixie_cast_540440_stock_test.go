@@ -89,7 +89,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 	caster.Shape.Circle.R = f32(in.Radius)
 	owner, target := game4ConsumerValue(t, server.Object{}), game4ConsumerValue(t, server.Object{})
 	ignored := game4ConsumerValue(t, server.SpellAcceptArg{})
-	guard := server.PixieUpdateData{Field8: 0xcafeb109, Field16: 0x98310765}
+	guard := server.PixieUpdateData{Reserved08: 0xcafeb109, Reserved10: 0x98310765}
 	alt := game4ConsumerValue(t, guard)
 	var pixies [4]*server.Object
 	var updates [4]*server.PixieUpdateData
@@ -233,7 +233,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 			Velocity: [2]uint32{bits(pixie.VelVec.X), bits(pixie.VelVec.Y)},
 			Origin:   [2]uint32{bits(pixie.ReferencePos.X), bits(pixie.ReferencePos.Y)},
 		}
-		if got != want.Pixies[i] || u.Field8 != guard.Field8 || u.Field16 != guard.Field16 {
+		if got != want.Pixies[i] || u.Reserved08 != guard.Reserved08 || u.Reserved10 != guard.Reserved10 {
 			t.Fatalf("Pixie %d %+v; original %+v", i, got, want.Pixies[i])
 		}
 	}

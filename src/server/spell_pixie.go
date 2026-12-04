@@ -8,44 +8,43 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
-// PixieUpdateData is the native-pointer form of the original seven-word
-// Win32 Pixie update record. Owner and Target occupy words 0 and 1 on 32-bit
-// targets and widen naturally on 64-bit targets.
+// PixieUpdateData is the native-pointer form of the original seven-DWORD
+// Pixie update record. The original cast at 00540440 preserves the reserved words.
 type PixieUpdateData struct {
-	Owner                 *Object
-	Target                *Object
-	Field8                uint32
-	SpellID               int32
-	Field16               uint32
-	Deadline              uint32
-	LastOwnerVisibleFrame uint32
+	Owner                 *Object // PE32 +0x00. GAME.EXE 0054058A records the owner.
+	Target                *Object // PE32 +0x04. GAME.EXE 00540587 records the selected target.
+	Reserved08            uint32  // PE32 +0x08.
+	SpellID               int32   // PE32 +0x0C. GAME.EXE 0054058C records the casting spell.
+	Reserved10            uint32  // PE32 +0x10.
+	Deadline              uint32  // PE32 +0x14. GAME.EXE 005405C6 sets the lifetime deadline.
+	LastOwnerVisibleFrame uint32  // PE32 +0x18. GAME.EXE 0053CF4C updates it on a clear line of sight.
 }
 
 func (obj *Object) UpdateDataPixie() *PixieUpdateData {
 	return updateDataAs[PixieUpdateData](obj)
 }
 
-func (s *Server) PixieFindTarget(u *Object) *Object {
-	r := float32(640.0)
+func (s *Server) PixieFindTarget(pixie *Object) *Object {
+	radius := float32(640.0)
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
-		r = 250.0
+		radius = 250.0
 	}
-	return s.EnemyAggroXxx(u, r, math.MaxFloat32)
+	return s.EnemyAggroXxx(pixie, radius, math.MaxFloat32)
 }
 
-func PixieIdleAnimate(obj *Object, vec types.Pointf, ddir int) {
-	dv := obj.Direction2.Vec()
-	dir := int(obj.Direction2)
-	if dv.X*vec.Y-dv.Y*vec.X >= 0.0 {
-		dir += ddir
-		for dir >= 256 {
-			dir -= 256
+func TurnPixieToward_53CF90(pixie *Object, targetDelta types.Pointf, turnStep int) {
+	directionVector := pixie.Direction2.Vec()
+	direction := int(pixie.Direction2)
+	if directionVector.X*targetDelta.Y-directionVector.Y*targetDelta.X >= 0.0 {
+		direction += turnStep
+		for direction >= 256 {
+			direction -= 256
 		}
 	} else {
-		dir -= ddir
-		for dir < 0 {
-			dir += 256
+		direction -= turnStep
+		for direction < 0 {
+			direction += 256
 		}
 	}
-	obj.Direction2 = Dir16(dir)
+	pixie.Direction2 = Dir16(direction)
 }

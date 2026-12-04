@@ -10,82 +10,81 @@ import (
 )
 
 type spellMissiles struct {
-	s    *Server
-	proj map[spell.ID]int // map[spellID]typeID, 0x5D4594, 2489136
+	server                *Server
+	projectileTypeBySpell map[spell.ID]int // GAME.EXE 00540191 caches the MagicMissile type at 008340C4.
 }
 
-func (sp *spellMissiles) Init(s *Server) {
-	sp.s = s
-	sp.proj = make(map[spell.ID]int)
+func (sp *spellMissiles) Init(gameServer *Server) {
+	sp.server = gameServer
+	sp.projectileTypeBySpell = make(map[spell.ID]int)
 }
 
 func (sp *spellMissiles) Free() {
-	sp.proj = nil
+	sp.projectileTypeBySpell = nil
 }
 
-func (sp *spellMissiles) Cast(spellID spell.ID, a2, owner, caster *server.Object, a5 *server.SpellAcceptArg, lvl int) int {
-	spl := sp.s.Spells.DefByInd(spellID)
-	opts := spl.Def.Missiles.Level(lvl)
-	typ, ok := sp.proj[spellID]
+func (sp *spellMissiles) castSpellMissiles_540160(spellID spell.ID, _, owner, caster *server.Object, _ *server.SpellAcceptArg, level int) int {
+	spellDef := sp.server.Spells.DefByInd(spellID)
+	options := spellDef.Def.Missiles.Level(level)
+	projectileType, ok := sp.projectileTypeBySpell[spellID]
 	if !ok {
-		typ = sp.s.Types.IndByID(opts.Projectile)
-		sp.proj[spellID] = typ
+		projectileType = sp.server.Types.IndByID(options.Projectile)
+		sp.projectileTypeBySpell[spellID] = projectileType
 	}
-	curCnt := int(owner.CountSubOfType(int32(typ)))
-	var cnt, maxCnt int
-	if opts.Count <= 0 {
-		// it's intentionally loading this variable twice
-		// looks previously there were two separate config values for it
-		cnt = int(sp.s.Balance.FloatInd("MagicMissileCount", lvl-1))
-		maxCnt = int(sp.s.Balance.FloatInd("MagicMissileCount", lvl-1))
+	activeCount := int(owner.CountSubOfType(int32(projectileType)))
+	var spawnCount, maxActiveCount int
+	if options.Count <= 0 {
+		// GAME.EXE 005401A3 and 005401D1 each fetch MagicMissileCount.
+		spawnCount = int(sp.server.Balance.FloatInd("MagicMissileCount", level-1))
+		maxActiveCount = int(sp.server.Balance.FloatInd("MagicMissileCount", level-1))
 	} else {
-		cnt, maxCnt = opts.Count, opts.Count
+		spawnCount, maxActiveCount = options.Count, options.Count
 	}
-	if curCnt+cnt > maxCnt {
-		cnt = maxCnt - curCnt
+	if activeCount+spawnCount > maxActiveCount {
+		spawnCount = maxActiveCount - activeCount
 	}
-	if cnt <= 0 {
-		sp.s.NetPriMsgToPlayer(owner, "mmissile.c:TooManyMissiles", 0)
+	if spawnCount <= 0 {
+		sp.server.NetPriMsgToPlayer(owner, "mmissile.c:TooManyMissiles", 0)
 		return 0
 	}
-	opts.Count = cnt
-	sp.CastCustom(spellID, owner, caster, opts)
+	options.Count = spawnCount
+	sp.castMissileVolley(spellID, owner, caster, options)
 	return 1
 }
 
-func (sp *spellMissiles) CastCustom(spellID spell.ID, owner, caster *server.Object, opts things.MissilesSpell) {
-	cpos := caster.Pos()
-	cvel := caster.Vel()
-	rdist := caster.Shape.Circle.R + opts.Offset
-	for i := 0; i < opts.Count; i++ {
-		doff := int16(opts.Spread * uint16((i+1)/2))
-		if i%2 == 1 {
-			doff = -doff
+func (sp *spellMissiles) castMissileVolley(spellID spell.ID, owner, caster *server.Object, options things.MissilesSpell) {
+	casterPosition := caster.Pos()
+	casterVelocity := caster.Vel()
+	spawnDistance := caster.Shape.Circle.R + options.Offset
+	for index := 0; index < options.Count; index++ {
+		directionOffset := int16(options.Spread * uint16((index+1)/2))
+		if index%2 == 1 {
+			directionOffset = -directionOffset
 		}
-		dir := server.RoundDir(int(int16(caster.Direction1) + doff))
-		dv := dir.Vec()
-		p2 := cpos.Add(cvel).Add(dv.Mul(rdist))
-		if !sp.s.MapTraceRay(cpos, p2, server.MapTraceFlag1|server.MapTraceFlag3) {
+		direction := server.RoundDir(int(int16(caster.Direction1) + directionOffset))
+		directionVector := direction.Vec()
+		spawnPosition := casterPosition.Add(casterVelocity).Add(directionVector.Mul(spawnDistance))
+		if !sp.server.MapTraceRay(casterPosition, spawnPosition, server.MapTraceFlag1|server.MapTraceFlag3) {
 			continue
 		}
-		msl := sp.s.NewObjectByTypeID(opts.Projectile)
-		mud := msl.UpdateDataMissile()
-		sp.s.CreateObjectAt(msl, owner, p2)
-		mspeed := float32(sp.s.Rand.Logic.FloatClamp(opts.SpeedRndMin, opts.SpeedRndMax) * float64(msl.Speed()))
-		msl.SpeedCur = mspeed
-		msl.SetDir(dir)
-		msl.VelVec = cvel.Add(dv.Mul(mspeed * opts.VelMult))
-		var ppos *types.Pointf
+		missile := sp.server.NewObjectByTypeID(options.Projectile)
+		update := missile.UpdateDataMissile()
+		sp.server.CreateObjectAt(missile, owner, spawnPosition)
+		speed := float32(sp.server.Rand.Logic.FloatClamp(options.SpeedRndMin, options.SpeedRndMax) * float64(missile.Speed()))
+		missile.SpeedCur = speed
+		missile.SetDir(direction)
+		missile.VelVec = casterVelocity.Add(directionVector.Mul(speed * options.VelMult))
+		var aimPosition *types.Pointf
 		if caster.Class().Has(object.ClassPlayer) {
-			pl := caster.ControllingPlayer()
-			cur := pl.CursorPos()
-			ppos = &cur
+			player := caster.ControllingPlayer()
+			cursor := player.CursorPos()
+			aimPosition = &cursor
 		}
-		targ := sp.s.FindSpellProjectileTarget_540610(ppos, msl, 0x20, opts.SearchDist, 0, owner)
-		mud.Owner = owner
-		mud.Target = targ
-		mud.SpellID = int32(spellID)
+		target := sp.server.FindSpellProjectileTarget_540610(aimPosition, missile, 0x20, options.SearchDist, 0, owner)
+		update.Owner = owner
+		update.Target = target
+		update.SpellID = int32(spellID)
 	}
-	aud := sp.s.Spells.DefByInd(spellID).GetCastSound()
-	sp.s.Audio.EventObj(aud, caster, 0, 0)
+	castSound := sp.server.Spells.DefByInd(spellID).GetCastSound()
+	sp.server.Audio.EventObj(castSound, caster, 0, 0)
 }

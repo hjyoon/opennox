@@ -141,7 +141,7 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 					for n, w := range i.Updates {
 						uframes[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.MissileUpdateData{}))
 						updates[n] = (*server.MissileUpdateData)(unsafe.Pointer(&uframes[n][32]))
-						*updates[n] = server.MissileUpdateData{Owner: pointer(w[0]), Target: pointer(w[1]), Field_8: uint32(w[2]), SpellID: int32(w[3]), Field_16: uint32(w[4]), Field_20: uint32(w[5]), Field_24: uint32(w[6])}
+						*updates[n] = server.MissileUpdateData{Owner: pointer(w[0]), Target: pointer(w[1]), Reserved08: uint32(w[2]), SpellID: int32(w[3]), Reserved10: uint32(w[4]), Reserved14: uint32(w[5]), Reserved18: uint32(w[6])}
 						ubefore[n] = bytes.Clone(uframes[n])
 					}
 					objects[0].UpdateData = unsafe.Pointer(updates[i.UpdateRef])
@@ -157,7 +157,7 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 							s.Owners[n] = index(o.ObjOwner)
 						}
 						for n, u := range updates {
-							s.Updates[n] = [7]int64{index(u.Owner), index(u.Target), int64(u.Field_8), int64(uint32(u.SpellID)), int64(u.Field_16), int64(u.Field_20), int64(u.Field_24)}
+							s.Updates[n] = [7]int64{index(u.Owner), index(u.Target), int64(u.Reserved08), int64(uint32(u.SpellID)), int64(u.Reserved10), int64(u.Reserved14), int64(u.Reserved18)}
 						}
 						if objects[0].UpdateData == unsafe.Pointer(updates[0]) {
 							s.UpdateRef = 0

@@ -338,7 +338,7 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_MARK_1, spell.SPELL_MARK_2, spell.SPELL_MARK_3, spell.SPELL_MARK_4:
 		cast = legacy.CastMarkSlot_52CBD0
 	case spell.SPELL_MAGIC_MISSILE:
-		cast = s.spells.missiles.Cast
+		cast = s.spells.missiles.castSpellMissiles_540160
 	case spell.SPELL_METEOR:
 		cast = legacy.CastMeteor_52D9D0
 	case spell.SPELL_METEOR_SHOWER:

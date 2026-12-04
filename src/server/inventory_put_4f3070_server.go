@@ -60,7 +60,7 @@ func inventoryPutNative4F3070(
 		},
 		reportPickup: deps.report,
 		loadPlayerProtect: func(player *Player) uint32 {
-			return player.Prot4632
+			return player.ProtInventoryItems
 		},
 		protectItem: deps.protect,
 		loadItemWeight: func(item *Object) uint8 {

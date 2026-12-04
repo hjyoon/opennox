@@ -18,7 +18,7 @@ type playerProtectionRecord struct {
 
 var playerProtectionState struct {
 	head, tail               *playerProtectionRecord
-	checksum, key, nextToken uint32
+	checksum, key, nextToken uint32 // GAME.EXE 0x83AAFC, 0x83AB10 and 0x83AB18.
 }
 
 func playerProtectionCount() *uint16 {
@@ -116,11 +116,13 @@ func createPlayerProtectionInt(value int32) int32 {
 	return int32(token)
 }
 
-func Get_dword_5d4594_2516356() int {
+// NextPlayerProtectionToken_83AB18 reads the token loaded at GAME.EXE 0056F404.
+func NextPlayerProtectionToken_83AB18() int {
 	return int(playerProtectionState.nextToken)
 }
 
-func Inc_dword_5d4594_2516356() {
+// AdvancePlayerProtectionToken_83AB18 mirrors the store at GAME.EXE 0056F421.
+func AdvancePlayerProtectionToken_83AB18() {
 	playerProtectionState.nextToken++
 }
 

@@ -154,12 +154,12 @@ func serverSetAllBeastScrolls(p *Player, enable bool) {
 	if enable {
 		lvl = 1
 	}
-	legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(p.Prot4640, 0)
+	legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(p.ProtBeastGuides, 0)
 	for i := 1; i < len(p.BeastScrollLvl); i++ {
 		p.BeastScrollLvl[i] = uint32(lvl)
-		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.Prot4640, i, lvl)
+		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.ProtBeastGuides, i, lvl)
 	}
-	legacy.Nox_xxx_playerApplyProtectionCRC_56FD50(p.Prot4640, unsafe.Pointer(&p.BeastScrollLvl[0]), len(p.BeastScrollLvl))
+	legacy.Nox_xxx_playerApplyProtectionCRC_56FD50(p.ProtBeastGuides, unsafe.Pointer(&p.BeastScrollLvl[0]), len(p.BeastScrollLvl))
 }
 
 func serverSetAllSpells(p *Player, enable bool, max int) {
@@ -170,12 +170,12 @@ func serverSetAllSpells(p *Player, enable bool, max int) {
 			lvl = 3
 		}
 	}
-	legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(p.Prot4636, 0)
+	legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(p.ProtSpellLevels, 0)
 	// set max level for all possible spells
 	// the engine will automatically allow only ones that have WIS_USE, CON_USE or COMMON_USE set
 	for i := 1; i < len(p.SpellLvl); i++ {
 		p.SpellLvl[i] = uint32(lvl)
-		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.Prot4636, i, lvl)
+		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.ProtSpellLevels, i, lvl)
 	}
 	if !enable && noxflags.HasGame(noxflags.GameModeQuest) {
 		u := p.PlayerUnit
@@ -188,23 +188,23 @@ func serverSetAllSpells(p *Player, enable bool, max int) {
 			legacy.Nox_xxx_spellGrantToPlayer_4FB550(u, spell.SPELL_LESSER_HEAL, 1, 1, 1)
 		}
 	}
-	legacy.Nox_xxx_playerApplyProtectionCRC_56FD50(p.Prot4636, unsafe.Pointer(&p.SpellLvl[0]), len(p.SpellLvl))
+	legacy.Nox_xxx_playerApplyProtectionCRC_56FD50(p.ProtSpellLevels, unsafe.Pointer(&p.SpellLvl[0]), len(p.SpellLvl))
 }
 
 func serverSetSpell(p *Player, sp spell.ID, lvl int) {
 	if sp == spell.SPELL_INVALID {
 		return
 	}
-	legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(p.Prot4636, 0)
+	legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(p.ProtSpellLevels, 0)
 	for i := 1; i < len(p.SpellLvl); i++ {
 		cur := int(p.SpellLvl[i])
 		if sp == spell.ID(i) {
 			p.SpellLvl[i] = uint32(lvl)
 			cur = lvl
 		}
-		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.Prot4636, i, cur)
+		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.ProtSpellLevels, i, cur)
 	}
-	legacy.Nox_xxx_playerApplyProtectionCRC_56FD50(p.Prot4636, unsafe.Pointer(&p.SpellLvl[0]), len(p.SpellLvl))
+	legacy.Nox_xxx_playerApplyProtectionCRC_56FD50(p.ProtSpellLevels, unsafe.Pointer(&p.SpellLvl[0]), len(p.SpellLvl))
 }
 
 func serverSetAllWarriorAbilities(p *Player, enable bool, max int) {
@@ -220,7 +220,7 @@ func serverSetAllWarriorAbilities(p *Player, enable bool, max int) {
 	}
 	for i := 1; i < 6; i++ {
 		p.SpellLvl[i] = uint32(lvl)
-		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.Prot4636, i, lvl)
+		legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(p.ProtSpellLevels, i, lvl)
 	}
 }
 

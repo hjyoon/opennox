@@ -165,6 +165,6 @@ func Nox_xxx_polygonGetAngle_421030(index uint32) *Nox_polygon_angle_data {
 	return mapAngleByIndex(index)
 }
 
-func Sub_421F10(a1 unsafe.Pointer, a2 int) *Nox_player_polygon_check_data {
-	return (*Nox_player_polygon_check_data)(unsafe.Pointer(findMapPolygonAt((*[2]int32)(a1), uint32(a2), true)))
+func FindScriptedPolygonAt_421F10(point unsafe.Pointer, previousID int) *Nox_player_polygon_check_data {
+	return (*Nox_player_polygon_check_data)(unsafe.Pointer(findMapPolygonAt((*[2]int32)(point), uint32(previousID), true)))
 }

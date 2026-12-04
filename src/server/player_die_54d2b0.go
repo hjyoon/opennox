@@ -82,15 +82,15 @@ func playerDieOnlineRuntimeReady54D2B0(runtime PlayerDieRuntime54D2B0) bool {
 }
 
 func playerDieRecentAggressor54D2B0(player *Player, primary, victim *Object, runtime PlayerDieRuntime54D2B0) *Object {
-	if player.Field3600 == 0 {
+	if player.LastAggressorPending == 0 {
 		return nil
 	}
 	frame := runtime.Frame()
-	elapsed := frame - player.field3608
+	elapsed := frame - player.lastAggressorFrame
 	if elapsed >= 10*runtime.TickRate() {
 		return nil
 	}
-	aggressor := runtime.PlayerByIndex(player.Field3604)
+	aggressor := runtime.PlayerByIndex(player.LastAggressorPlayerIndex)
 	if aggressor == nil || aggressor.Active == 0 || aggressor.PlayerUnit == nil {
 		return nil
 	}

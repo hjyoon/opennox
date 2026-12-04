@@ -636,7 +636,7 @@ func TestPlayerFieldbookReadNative41B420RestoresNamedGuides(t *testing.T) {
 }
 
 func TestPlayerFieldbookAwardLoadNative41B420UsesNativePlayerLink(t *testing.T) {
-	player := &server.Player{PlayerInd: 7, Prot4640: 0x12345678}
+	player := &server.Player{PlayerInd: 7, ProtBeastGuides: 0x12345678}
 	update := &server.PlayerUpdateData{Player: player}
 	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	var events []string

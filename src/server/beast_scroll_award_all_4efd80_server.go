@@ -28,7 +28,7 @@ func beastScrollAwardAllNative4EFD80(player *Player, deps beastScrollAwardAllNat
 			return player
 		},
 		loadProtection: func(player *Player) uint32 {
-			return player.Prot4640
+			return player.ProtBeastGuides
 		},
 		resetProtection: deps.resetProtection,
 		loadEngineFlags: deps.loadEngineFlags,
@@ -66,5 +66,5 @@ func (s *Server) BeastScrollAwardAll4EFD80(player *Player, runtime BeastScrollAw
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.BeastScrollLvl[0])]
 	_ = [1]struct{}{}[41-len(Player{}.BeastScrollLvl)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Prot4640)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtBeastGuides)]
 )

@@ -1050,13 +1050,13 @@ func playerFieldbookAwardLoadNative41B420(unit *server.Object, guide int, h play
 		return false
 	}
 	player.BeastScrollLvl[guide] = 1
-	h.awardProtection(player.Prot4640, guide, int(player.BeastScrollLvl[guide]))
+	h.awardProtection(player.ProtBeastGuides, guide, int(player.BeastScrollLvl[guide]))
 	for _, related := range h.relatedGuides(guide) {
 		if related <= 0 || related >= len(player.BeastScrollLvl) {
 			continue
 		}
 		player.BeastScrollLvl[related] = 1
-		h.awardProtection(player.Prot4640, related, int(player.BeastScrollLvl[related]))
+		h.awardProtection(player.ProtBeastGuides, related, int(player.BeastScrollLvl[related]))
 	}
 	h.reportAward(unit, player, guide)
 	return true

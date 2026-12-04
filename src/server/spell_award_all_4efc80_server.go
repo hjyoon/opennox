@@ -31,7 +31,7 @@ func spellAwardAllNative4EFC80(player *Player, deps spellAwardAllNativeDeps4EFC8
 			return player
 		},
 		loadProtection: func(player *Player) uint32 {
-			return player.Prot4636
+			return player.ProtSpellLevels
 		},
 		resetProtection: deps.resetProtection,
 		loadEngineFlags: deps.loadEngineFlags,
@@ -84,5 +84,5 @@ func (s *Server) SpellAwardAll4EFC80(player *Player, runtime SpellAwardAllRuntim
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SpellLvl[0])]
 	_ = [1]struct{}{}[137-len(Player{}.SpellLvl)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Prot4636)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtSpellLevels)]
 )

@@ -21,7 +21,7 @@ func (obj *Object) SetHP4E4560(amount uint16, rt UnitSetHPRuntime4E4560) uintptr
 	}
 	obj.NeedSync()
 	if holder := obj.InvHolder; holder != nil && holder.Class().Has(object.ClassPlayer) {
-		rt.CheckHeld(holder.UpdateDataPlayer().Player.Prot4632, obj)
+		rt.CheckHeld(holder.UpdateDataPlayer().Player.ProtInventoryItems, obj)
 	}
 
 	obj.HealthData.Cur = amount
@@ -42,7 +42,7 @@ func (obj *Object) SetHP4E4560(amount uint16, rt UnitSetHPRuntime4E4560) uintptr
 
 	holder := obj.InvHolder
 	if holder != nil && holder.Class().Has(object.ClassPlayer) {
-		status := rt.ProtectHeld(holder.UpdateDataPlayer().Player.Prot4632, obj)
+		status := rt.ProtectHeld(holder.UpdateDataPlayer().Player.ProtInventoryItems, obj)
 		return uintptr(int64(status))
 	}
 	return uintptr(unsafe.Pointer(holder))

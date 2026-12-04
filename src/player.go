@@ -329,9 +329,9 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	pl.ProtPlayerField2235 = protectUint32(pl.Info().Field2235())
 	pl.ProtPlayerField2239 = protectUint32(pl.Info().Field2239())
 	pl.ProtPlayerOrigName = protectUint32(protectWStr(pl.OrigName()))
-	pl.Prot4632 = protectInt(0)
-	pl.Prot4636 = protectInt(0)
-	pl.Prot4640 = protectInt(0)
+	pl.ProtInventoryItems = protectInt(0)
+	pl.ProtSpellLevels = protectInt(0)
+	pl.ProtBeastGuides = protectInt(0)
 	pl.ProtPlayerGold = protectInt(int(pl.GoldVal))
 	pl.ProtPlayerLevel = protectInt(int(pl.Level)) // level
 	pl.StatsRecordIndex = -1
@@ -381,7 +381,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 		start = s.nox_xxx_mapFindPlayerStart_4F7AB0(punit)
 	}
 	asObjectS(punit).SetPos(start)
-	pl.Sub422140()
+	pl.ResetPolygonTracking_422140()
 	if playerIndex != server.HostPlayerIndex {
 		if sub_459D70() == 2 {
 			storedSettings := getSettings2ByInd(1)

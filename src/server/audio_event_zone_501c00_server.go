@@ -44,7 +44,7 @@ func audioEventZoneNative501C00(
 			return (*PlayerUpdateData)(update).Player
 		},
 		loadPlayerZone: func(player *Player) uint8 {
-			return uint8(player.field3668)
+			return uint8(player.audioZoneWord)
 		},
 		loadMonsterPolygonID: func(update unsafe.Pointer) uint32 {
 			return (*MonsterUpdateData)(update).CurrentPolygonID

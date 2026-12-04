@@ -57,11 +57,11 @@ func (s *Server) UpdateRemotePlayerAudio501CA0(unit *Object, runtime RemotePlaye
 		polygonAtPoint:  runtime.PolygonAtPoint,
 		loadPolygonZone: runtime.PolygonZone,
 		loadCurrentPolygonID: func(player *Player) uint32 {
-			return player.field3664
+			return player.currentPolygonID
 		},
 		questCheckSecretArea: runtime.QuestCheckSecretArea,
 		loadPlayerAudioZone: func(player *Player) uint8 {
-			return uint8(player.field3668)
+			return uint8(player.audioZoneWord)
 		},
 		resetBitmap: s.Audio.resetBitmapForRemotePlayer501CA0,
 		hasTeam: func(object *Object) bool {

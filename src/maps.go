@@ -361,7 +361,7 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 	legacy.Sub_461520()
 	legacy.Nox_xxx_tile_486060()
 	v2 := noxServer.Players.ByID(int(legacy.ClientPlayerNetCode()))
-	v2.Sub422140()
+	v2.ResetPolygonTracking_422140()
 	if noxflags.HasGame(noxflags.GameHost) {
 		noxClient.preloadLocalPlayerSprites(v2)
 	}

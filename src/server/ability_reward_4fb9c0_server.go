@@ -64,7 +64,7 @@ func abilityRewardServNative4FB9C0(
 				player.SpellLvl[ability] = level
 			},
 			loadProtection: func(player *Player) uint32 {
-				return player.Prot4636
+				return player.ProtSpellLevels
 			},
 			loadString:       deps.loadString,
 			sendLineMessage:  deps.sendLineMessage,
@@ -162,6 +162,6 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.NetCode)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SpellLvl[0])]
 	_ = [1]struct{}{}[137-len(Player{}.SpellLvl)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Prot4636)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtSpellLevels)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]
 )

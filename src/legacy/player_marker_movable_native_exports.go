@@ -14,7 +14,7 @@ import (
 
 //export sub_422140
 func sub_422140(player *C.nox_playerInfo) *C.nox_playerInfo {
-	(*server.Player)(unsafe.Pointer(player)).Sub422140()
+	(*server.Player)(unsafe.Pointer(player)).ResetPolygonTracking_422140()
 	return player
 }
 

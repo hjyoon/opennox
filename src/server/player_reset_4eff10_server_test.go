@@ -60,8 +60,8 @@ func TestPlayerReset4EFF10NativeLayout(t *testing.T) {
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.Level", unsafe.Offsetof(Player{}.Level), wantPlayerLevel},
-		{"Player.field3660", unsafe.Offsetof(Player{}.field3660), wantMarker3660},
-		{"Player.field3664", unsafe.Offsetof(Player{}.field3664), wantMarker3664},
+		{"Player.field3660", unsafe.Offsetof(Player{}.localPolygonID), wantMarker3660},
+		{"Player.field3664", unsafe.Offsetof(Player{}.currentPolygonID), wantMarker3664},
 		{"Player.ProtUnitManaCur", unsafe.Offsetof(Player{}.ProtUnitManaCur), wantManaToken},
 	}
 	for _, check := range checks {
@@ -182,8 +182,8 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 	if got != playerResetResult4EFF10 || unit.DamageSource != nil {
 		t.Fatalf("result/DamageSource = %#x/%p", uint32(got), unit.DamageSource)
 	}
-	if players[8].field3664 != playerResetMarker4EFF10 || players[8].field3660 != playerResetMarker4EFF10 {
-		t.Fatalf("markers = %#x/%#x", players[8].field3664, players[8].field3660)
+	if players[8].currentPolygonID != playerResetMarker4EFF10 || players[8].localPolygonID != playerResetMarker4EFF10 {
+		t.Fatalf("markers = %#x/%#x", players[8].currentPolygonID, players[8].localPolygonID)
 	}
 }
 

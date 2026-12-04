@@ -615,8 +615,8 @@ finishControls:
 	}
 }
 
-func sub_4E7540(a1, a2 server.Obj) {
-	legacy.RecordPlayerAttribution_4E7540(server.ToObject(a1), server.ToObject(a2))
+func recordPlayerAttribution_4E7540(source, target server.Obj) {
+	legacy.RecordPlayerAttribution_4E7540(server.ToObject(source), server.ToObject(target))
 }
 
 func (s *Server) nox_xxx_playerInventory_4F8420(u *server.Object) {

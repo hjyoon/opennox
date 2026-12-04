@@ -97,8 +97,8 @@ func TestUnitSyncSetterFrozenOriginal4E4560(t *testing.T) {
 		in, want := row.Input, row.Observed
 		t.Run(in.Name, func(t *testing.T) {
 			selfInfo := &Player{ProtUnitHPCur: 0xa0000001}
-			holderInfo := &Player{Prot4632: 0xa0000012}
-			replaceInfo := &Player{Prot4632: 0xa0000013}
+			holderInfo := &Player{ProtInventoryItems: 0xa0000012}
+			replaceInfo := &Player{ProtInventoryItems: 0xa0000013}
 			holderClass := object.ClassMonster
 			if in.HolderPlayer {
 				holderClass = object.ClassPlayer

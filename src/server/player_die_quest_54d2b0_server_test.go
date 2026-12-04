@@ -82,10 +82,10 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *testing.T) {
 	unit, entry, first := playerDieFixture54D2B0()
 	entry.ExtraLives, entry.TradeSession = 3, &TradeSession{}
-	female := &Player{PlayerUnit: unit, ProtUnitManaCur: 11, Field3600: 0}
+	female := &Player{PlayerUnit: unit, ProtUnitManaCur: 11, LastAggressorPending: 0}
 	female.Info().SetIsFemale(1)
-	mana := &Player{PlayerUnit: unit, ProtUnitManaCur: 0xabcdef12, Field3600: 8}
-	abs := &Player{PlayerUnit: unit, Field3600: 12}
+	mana := &Player{PlayerUnit: unit, ProtUnitManaCur: 0xabcdef12, LastAggressorPending: 8}
+	abs := &Player{PlayerUnit: unit, LastAggressorPending: 12}
 	final := &Player{PlayerUnit: unit, questAnkhsUsed: 21, questStatsChanged: 0x80}
 	live := &PlayerUpdateData{Player: final, ManaCur: 59, ExtraLives: 99, BookCasting: 3, SpellCastStart: 17}
 	var events []string
@@ -105,15 +105,15 @@ func TestPlayerDieNative54D2B0QuestRetainsEntryUpdateAndReloadsCommonPlayers(t *
 	}
 	r.CancelAbilities = func(*Object) { entry.Player = abs }
 	r.CancelTrade = func(session *TradeSession) {
-		if session != entry.TradeSession || abs.Field3600 != 0 {
+		if session != entry.TradeSession || abs.LastAggressorPending != 0 {
 			t.Fatal("cached trade/common clear")
 		}
 	}
 	if !PlayerDieNative54D2B0(unit, r) {
 		t.Fatal("Quest death rejected")
 	}
-	if len(events) == 0 || events[0] != "audio:"+string(rune(playerDieFemaleSound54D2B0)) || first.Field3600 != 44 || mana.Field3600 != 8 || abs.Field3600 != 0 {
-		t.Fatalf("fresh common players = %v/%d/%d/%d", events, first.Field3600, mana.Field3600, abs.Field3600)
+	if len(events) == 0 || events[0] != "audio:"+string(rune(playerDieFemaleSound54D2B0)) || first.LastAggressorPending != 44 || mana.LastAggressorPending != 8 || abs.LastAggressorPending != 0 {
+		t.Fatalf("fresh common players = %v/%d/%d/%d", events, first.LastAggressorPending, mana.LastAggressorPending, abs.LastAggressorPending)
 	}
 	if entry.ExtraLives != 2 || entry.TradeSession != nil || live.ExtraLives != 99 || final.questAnkhsUsed != 22 || final.questStatsChanged != 0x82 || live.BookCasting != 3 || live.SpellCastStart != 17 {
 		t.Fatalf("entry/fresh-helper updates = %+v/%+v player=%+v", entry, live, final)
@@ -191,11 +191,11 @@ func TestPlayerDieQuestNative54D2B0PreservesMissingPlayerFault(t *testing.T) {
 
 func TestPlayerDieNative54D2B0OfflineAttributionReadsIndexAfterFrame(t *testing.T) {
 	unit, _, p := playerDieFixture54D2B0()
-	p.Field3600, p.Field3604 = 1, 4
+	p.LastAggressorPending, p.LastAggressorPlayerIndex = 1, 4
 	p.SetLastAggressorFrame(980)
 	var events []string
 	r := playerDieRuntime54D2B0(t, &events)
-	r.Frame = func() uint32 { p.Field3604 = 7; return 1000 }
+	r.Frame = func() uint32 { p.LastAggressorPlayerIndex = 7; return 1000 }
 	var index uint32
 	r.PlayerByIndex = func(got uint32) *Player { index = got; return nil }
 	if !PlayerDieNative54D2B0(unit, r) || index != 7 {

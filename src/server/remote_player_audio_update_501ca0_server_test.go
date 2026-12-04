@@ -56,8 +56,8 @@ func TestRemotePlayerAudioNativeLayout501CA0(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.CameraFollowObj", unsafe.Offsetof(Player{}.CameraFollowObj), wantCameraTarget},
 		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.ViewCenterPos), wantPlayerPosition},
-		{"Player.field3664", unsafe.Offsetof(Player{}.field3664), wantCurrentPolygon},
-		{"Player.field3668", unsafe.Offsetof(Player{}.field3668), wantPlayerZone},
+		{"Player.field3664", unsafe.Offsetof(Player{}.currentPolygonID), wantCurrentPolygon},
+		{"Player.field3668", unsafe.Offsetof(Player{}.audioZoneWord), wantPlayerZone},
 		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"AudioEvent size", unsafe.Sizeof(AudioEvent{}), wantAudioEventSize},
 		{"AudioEvent.Sound", unsafe.Offsetof(AudioEvent{}.Sound), wantAudioEventSound},
@@ -76,9 +76,9 @@ func TestRemotePlayerAudioNativeLayout501CA0(t *testing.T) {
 func TestRemotePlayerAudioNative501CA0PreservesPointers(t *testing.T) {
 	listenerPosition := types.Ptf(11, 22)
 	player := &Player{
-		ViewCenterPos: listenerPosition,
-		field3664:     1,
-		field3668:     0xe7,
+		ViewCenterPos:    listenerPosition,
+		currentPolygonID: 1,
+		audioZoneWord:    0xe7,
 	}
 	update := &PlayerUpdateData{BookCasting: 1, Player: player}
 	unit := &Object{
@@ -162,8 +162,8 @@ func TestRemotePlayerAudioNative501CA0PreservesPointers(t *testing.T) {
 }
 
 func TestRemotePlayerAudioNative501CA0ReloadsPlayerAfterQuest(t *testing.T) {
-	oldPlayer := &Player{field3664: remotePlayerAudioUninitialized501CA0, field3668: 1}
-	newPlayer := &Player{field3664: 7, field3668: 0xd5}
+	oldPlayer := &Player{currentPolygonID: remotePlayerAudioUninitialized501CA0, audioZoneWord: 1}
+	newPlayer := &Player{currentPolygonID: 7, audioZoneWord: 0xd5}
 	update := &PlayerUpdateData{Player: oldPlayer}
 	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	srv := &Server{}

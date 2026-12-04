@@ -76,7 +76,7 @@ func spellGrantToPlayerNative4FB550(
 				player.SpellLvl[spellID] = level
 			},
 			loadProtection: func(player *Player) uint32 {
-				return player.Prot4636
+				return player.ProtSpellLevels
 			},
 			gameFlagsCheck:  deps.gameFlagsCheck,
 			loadString:      deps.loadString,
@@ -233,7 +233,7 @@ func (s *Server) SpellGrantToPlayer4FB550(
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SpellLvl[0])]
 	_ = [1]struct{}{}[137-len(Player{}.SpellLvl)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Prot4636)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtSpellLevels)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.QuestParticipation)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]
 )

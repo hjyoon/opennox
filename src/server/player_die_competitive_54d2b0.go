@@ -35,15 +35,15 @@ func PlayerDieCompetitiveNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2
 // not the assisting object. A duplicate killer/victim or failed net-code lookup
 // clears the object but does not clear a valid active aggressor record.
 func playerDieTrackedAggressor54D2B0(player *Player, primary, victim *Object, runtime PlayerDieRuntime54D2B0) (*Object, uint32) {
-	if player.Field3600 == 0 {
+	if player.LastAggressorPending == 0 {
 		return nil, 0
 	}
 	frame := runtime.Frame()
-	elapsed := frame - player.field3608
+	elapsed := frame - player.lastAggressorFrame
 	if elapsed >= 10*runtime.TickRate() {
 		return nil, 0
 	}
-	aggressor := runtime.PlayerByIndex(player.Field3604)
+	aggressor := runtime.PlayerByIndex(player.LastAggressorPlayerIndex)
 	if aggressor == nil || *(*uint32)(unsafe.Pointer(&aggressor.Active)) == 0 || aggressor.PlayerUnit == nil {
 		return nil, 0
 	}
@@ -196,7 +196,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 	runtime.ProtectMana(player.ProtUnitManaCur, 0)
 	runtime.SetBuffFlags(unit, 0)
 	runtime.CancelAbilities(unit)
-	update.Player.Field3600 = 0
+	update.Player.LastAggressorPending = 0
 	runtime.CancelSpells(unit)
 	runtime.SetBuffFlags(unit, 0)
 	for i := range unit.BuffsDur {

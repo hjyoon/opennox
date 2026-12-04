@@ -74,11 +74,11 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 	}
 	for i := range players {
 		players[i].PlayerUnit = &units[i]
-		players[i].Field3600 = 0x80000000
+		players[i].LastAggressorPending = 0x80000000
 		if trackingMode == 0 && i == 0 {
-			players[i].Field3600 = 0
+			players[i].LastAggressorPending = 0
 		}
-		players[i].Field3604 = 0x81234567
+		players[i].LastAggressorPlayerIndex = 0x81234567
 		players[i].SetLastAggressorFrame(frame - 256)
 		if trackingMode == 1 {
 			players[i].SetLastAggressorFrame(frame - 300)
@@ -138,7 +138,7 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 		if invalid != 0 {
 			updates[0].Player = nil
 		}
-		players[0].Field3604 = 0xfedcba98
+		players[0].LastAggressorPlayerIndex = 0xfedcba98
 		players[2].DeathCount = 1
 		players[2].Info().SetIsFemale(1)
 		flags ^= 0x510
@@ -260,7 +260,7 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 		if player.Info().IsFemale() {
 			female = 1
 		}
-		result.Players = append(result.Players, []uint32{player.Field3600, player.Field3604, player.DeathCount, player.ProtUnitManaCur, female})
+		result.Players = append(result.Players, []uint32{player.LastAggressorPending, player.LastAggressorPlayerIndex, player.DeathCount, player.ProtUnitManaCur, female})
 	}
 	return result
 }

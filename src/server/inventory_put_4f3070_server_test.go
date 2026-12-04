@@ -32,7 +32,7 @@ func TestInventoryPut4F3070NativeLayout(t *testing.T) {
 		{"Player.size", unsafe.Sizeof(Player{}), 4828},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2064},
 		{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 3656},
-		{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 4632},
+		{"Player.Prot4632", unsafe.Offsetof(Player{}.ProtInventoryItems), 4632},
 	}
 	checks64 := []struct {
 		name string
@@ -55,7 +55,7 @@ func TestInventoryPut4F3070NativeLayout(t *testing.T) {
 		{"Player.size", unsafe.Sizeof(Player{}), 6160},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2068},
 		{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 4952},
-		{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 5936},
+		{"Player.Prot4632", unsafe.Offsetof(Player{}.ProtInventoryItems), 5936},
 	}
 	checks := checks64
 	if unsafe.Sizeof(uintptr(0)) == 4 {
@@ -69,8 +69,8 @@ func TestInventoryPut4F3070NativeLayout(t *testing.T) {
 }
 
 func TestInventoryPutNative4F3070PreservesPointersAndLiveState(t *testing.T) {
-	initialPlayer := &Player{PlayerInd: 7, Prot4632: 77}
-	replacementPlayer := &Player{PlayerInd: 9, Prot4632: 1234}
+	initialPlayer := &Player{PlayerInd: 7, ProtInventoryItems: 77}
+	replacementPlayer := &Player{PlayerInd: 9, ProtInventoryItems: 1234}
 	update := &PlayerUpdateData{Player: initialPlayer}
 	staleHead := &Object{}
 	owner := &Object{InvFirstItem: staleHead}
@@ -112,7 +112,7 @@ func TestInventoryPutNative4F3070PreservesPointersAndLiveState(t *testing.T) {
 			if index != initialPlayer.PlayerInd || gotItem != item {
 				t.Fatalf("report args = %d/%p, want %d/%p", index, gotItem, initialPlayer.PlayerInd, item)
 			}
-			initialPlayer.Prot4632 = 99
+			initialPlayer.ProtInventoryItems = 99
 			update.Player = replacementPlayer
 		},
 		protect: func(value uint32, gotItem *Object) {

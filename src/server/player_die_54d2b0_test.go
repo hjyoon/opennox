@@ -10,7 +10,7 @@ import (
 )
 
 func playerDieFixture54D2B0() (*Object, *PlayerUpdateData, *Player) {
-	player := &Player{Field3600: 44, ProtUnitManaCur: 0x12345678}
+	player := &Player{LastAggressorPending: 44, ProtUnitManaCur: 0x12345678}
 	update := &PlayerUpdateData{
 		ManaCur:        17,
 		BookCasting:    9,
@@ -104,8 +104,8 @@ func TestPlayerDieNative54D2B0SoloCoopOrderAndState(t *testing.T) {
 	}
 	if update.State != PlayerState3 || update.ManaCur != 0 || update.BookCasting != 0 ||
 		update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
-		update.TrapSpellsCnt != 0xaabbcc00 || player.Field3600 != 0 {
-		t.Fatalf("cleared update/player = %#v, field3600=%d", *update, player.Field3600)
+		update.TrapSpellsCnt != 0xaabbcc00 || player.LastAggressorPending != 0 {
+		t.Fatalf("cleared update/player = %#v, field3600=%d", *update, player.LastAggressorPending)
 	}
 	wantFlags := object.FlagDead | object.FlagShort
 	if unit.ObjFlags&wantFlags != wantFlags || unit.ObjFlags.Has(object.FlagShadow) ||
@@ -191,8 +191,8 @@ func TestPlayerDieNative54D2B0OnlinePlayerAttribution(t *testing.T) {
 	unit.DamageSource = &Object{ObjOwner: killer}
 	update.Field75 = 2
 	update.Field76 = 2
-	player.Field3600 = 1
-	player.Field3604 = 7
+	player.LastAggressorPending = 1
+	player.LastAggressorPlayerIndex = 7
 	player.SetLastAggressorFrame(950)
 	assistUnit := &Object{ObjClass: object.ClassPlayer, NetCode: 202}
 	aggressor := &Player{Active: 1, PlayerUnit: assistUnit, NetCodeVal: 202}

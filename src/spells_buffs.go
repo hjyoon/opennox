@@ -47,7 +47,7 @@ func castBuffSpell(spellID spell.ID, enc server.EnchantID, lvl int, targ *server
 	}
 	asObjectS(targ).ApplyEnchant(enc, dur, lvl)
 	if opts.Orig != nil && opts.Offensive {
-		sub_4E7540(opts.Orig, targ)
+		recordPlayerAttribution_4E7540(opts.Orig, targ)
 	}
 	if opts.PointFX != 0 {
 		s.SendPointFX_522FF0(opts.PointFX, targ.Pos())

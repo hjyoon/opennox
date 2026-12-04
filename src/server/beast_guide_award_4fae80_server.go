@@ -65,7 +65,7 @@ func beastGuideAwardNative4FAE80(
 				player.BeastScrollLvl[guide] = level
 			},
 			loadProtection: func(player *Player) uint32 {
-				return player.Prot4640
+				return player.ProtBeastGuides
 			},
 			loadString:      deps.loadString,
 			sendLineMessage: deps.sendLineMessage,
@@ -150,6 +150,6 @@ func (s *Server) AwardBeastGuide4FAE80(
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.BeastScrollLvl[0])]
 	_ = [1]struct{}{}[41-len(Player{}.BeastScrollLvl)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Prot4640)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtBeastGuides)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]
 )

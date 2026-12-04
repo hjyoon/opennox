@@ -705,9 +705,9 @@ type Player struct {
 	Weapon                     EquipWeaponData  // 581, 2324
 	Armor                      EquipArmorData   // 743, 2972
 	LastPacketFrame            uint32           // PE32 offset 0xE0C. 0051CE56 records the packet frame; 004DECAD reads it for the timeout.
-	Field3600                  uint32           // 900, 3600
-	Field3604                  uint32           // 901, 3604
-	field3608                  uint32           // 902, 3608
+	LastAggressorPending       uint32           // PE32 offset 0xE10. 004E75A1 marks a pending attacker; 0054D674 clears it on death.
+	LastAggressorPlayerIndex   uint32           // PE32 offset 0xE14. 004E7583 stores the source player's slot.
+	lastAggressorFrame         uint32           // PE32 offset 0xE18. 004E7595 stores the frame; 0054D32A reads it for the ten-second assist window.
 	field3612                  uint32           // 903, 3612
 	field3616                  uint32           // 904, 3616
 	field3620                  uint32           // 905, 3620
@@ -719,11 +719,11 @@ type Player struct {
 	SummonOrderAll             uint32           // 912, 3648
 	carryCapacity              uint32           // PE32 offset 3652. Low word holds the capacity stored at 004EF029.
 	InventoryOverweight        uint32           // PE32 offset 3656. Inventory weight flag stored at 004ED26A and 004ED279.
-	field3660                  uint32
-	field3664                  uint32
-	field3668                  uint32
-	ObserverFreeCamera         uint32 // PE32 offset 3672. Mode 1 pans with the cursor, as selected at 004E6696.
-	JoinPhase                  byte   // PE32 offset 0xE5C. 004DED37 checks the phase before sending world updates.
+	localPolygonID             uint32           // PE32 offset 0xE4C. 00421C41 stores the polygon selected by the local client's camera.
+	currentPolygonID           uint32           // PE32 offset 0xE50. 00421E69 stores the polygon processed by the server.
+	audioZoneWord              uint32           // PE32 offset 0xE54. 00421E75 stores the zone byte; 00501C22 reads it for positional audio.
+	ObserverFreeCamera         uint32           // PE32 offset 3672. Mode 1 pans with the cursor, as selected at 004E6696.
+	JoinPhase                  byte             // PE32 offset 0xE5C. 004DED37 checks the phase before sending world updates.
 	_                          [3]byte
 	StatusFlags                uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
 	Level                      uint8  // 921, 3684
@@ -747,9 +747,9 @@ type Player struct {
 	ProtPlayerField2235        uint32       // 1155, 4620
 	ProtPlayerField2239        uint32       // 1156, 4624
 	ProtPlayerOrigName         uint32       // 1157, 4628
-	Prot4632                   uint32       // 1158, 4632
-	Prot4636                   uint32       // 1159, 4636
-	Prot4640                   uint32       // 1160, 4640
+	ProtInventoryItems         uint32       // PE32 offset 0x1218. 004F3109 reads the protection token when an item enters the inventory.
+	ProtSpellLevels            uint32       // PE32 offset 0x121C. 004EFC89 reads the token for the spell and warrior ability level table.
+	ProtBeastGuides            uint32       // PE32 offset 0x1220. 004EFD89 reads the token for the beast guide level table.
 	ProtPlayerLevel            uint32       // 1161, 4644
 	StatsRecordIndex           int32        // PE32 offset 0x1228. 0042604F saves the report record index; 004DD6FB initializes it to -1.
 
@@ -859,12 +859,12 @@ func (p *Player) LocalPolygonID() uint32 {
 	if p == nil {
 		return 0
 	}
-	return p.field3660
+	return p.localPolygonID
 }
 
 func (p *Player) SetLocalPolygonID(id uint32) {
 	if p != nil {
-		p.field3660 = id
+		p.localPolygonID = id
 	}
 }
 
@@ -874,12 +874,12 @@ func (p *Player) CurrentPolygonID() uint32 {
 	if p == nil {
 		return 0
 	}
-	return p.field3664
+	return p.currentPolygonID
 }
 
 func (p *Player) SetCurrentPolygonID(id uint32) {
 	if p != nil {
-		p.field3664 = id
+		p.currentPolygonID = id
 	}
 }
 
@@ -889,12 +889,12 @@ func (p *Player) AudioZone() byte {
 	if p == nil {
 		return 0
 	}
-	return byte(p.field3668)
+	return byte(p.audioZoneWord)
 }
 
 func (p *Player) SetAudioZone(zone byte) {
 	if p != nil {
-		p.field3668 = p.field3668&^0xff | uint32(zone)
+		p.audioZoneWord = p.audioZoneWord&^0xff | uint32(zone)
 	}
 }
 
@@ -1052,10 +1052,11 @@ func (p *Player) ObserveTarget() *Object { // nox_xxx_playerGetPossess_4DDF30
 	return p.CameraFollowObj
 }
 
-func (p *Player) Sub422140() {
+// ResetPolygonTracking_422140 sets both polygon IDs to the sentinel stored at 0042214D and 00422153.
+func (p *Player) ResetPolygonTracking_422140() {
 	if p != nil {
-		p.field3660 = 0xDEADFACE
-		p.field3664 = 0xDEADFACE
+		p.localPolygonID = 0xDEADFACE
+		p.currentPolygonID = 0xDEADFACE
 	}
 }
 

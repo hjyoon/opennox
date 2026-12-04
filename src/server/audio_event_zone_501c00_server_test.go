@@ -33,7 +33,7 @@ func TestAudioEventZoneNativeLayout501C00(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerUpdatePlayer},
 		{"MonsterUpdateData.Field0", unsafe.Offsetof(MonsterUpdateData{}.CurrentPolygonID), 0},
-		{"Player.field3668", unsafe.Offsetof(Player{}.field3668), wantPlayerZone},
+		{"Player.field3668", unsafe.Offsetof(Player{}.audioZoneWord), wantPlayerZone},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 		{"Pointf.X", unsafe.Offsetof(types.Pointf{}.X), 0},
 		{"Pointf.Y", unsafe.Offsetof(types.Pointf{}.Y), 4},
@@ -46,7 +46,7 @@ func TestAudioEventZoneNativeLayout501C00(t *testing.T) {
 }
 
 func TestAudioEventZoneNative501C00PreservesPointersAndUnsignedZone(t *testing.T) {
-	player := &Player{field3668: 0xffffffe7}
+	player := &Player{audioZoneWord: 0xffffffe7}
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{
 		ObjClass:   object.ClassPlayer | object.ClassMonster,

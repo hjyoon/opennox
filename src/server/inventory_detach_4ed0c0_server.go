@@ -71,7 +71,7 @@ func detachInventoryNative4ED0C0(
 		},
 		netReportDrop: deps.netReportDrop,
 		loadPlayerProtect: func(player *Player) uint32 {
-			return player.Prot4632
+			return player.ProtInventoryItems
 		},
 		protectItem:     deps.protectItem,
 		npcSetItemEquip: deps.npcSetItemEquip,

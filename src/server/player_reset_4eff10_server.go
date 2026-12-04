@@ -79,10 +79,10 @@ func playerResetNative4EFF10(unit *Object, runtime PlayerResetRuntime4EFF10) int
 			unit.DamageSource = value
 		},
 		storePlayerMarker3664: func(player *Player, value uint32) {
-			player.field3664 = value
+			player.currentPolygonID = value
 		},
 		storePlayerMarker3660: func(player *Player, value uint32) {
-			player.field3660 = value
+			player.localPolygonID = value
 		},
 	})
 }
@@ -98,6 +98,6 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.TrapSpells[0])]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.TrapSpellsCnt)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtUnitManaCur)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.field3660)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.field3664)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.localPolygonID)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.currentPolygonID)]
 )

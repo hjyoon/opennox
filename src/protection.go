@@ -7,30 +7,30 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-func protectInt(v int) uint32 { // nox_xxx_protectionCreateInt_56F400
-	if legacy.Nox_xxx_protectionCreateStructForInt_56F280(legacy.Get_dword_5d4594_2516356(), v) != 0 {
-		cur := uint32(legacy.Get_dword_5d4594_2516356())
-		legacy.Inc_dword_5d4594_2516356()
-		return cur
+func protectInt(value int) uint32 { // nox_xxx_protectionCreateInt_56F400
+	if legacy.Nox_xxx_protectionCreateStructForInt_56F280(legacy.NextPlayerProtectionToken_83AB18(), value) != 0 {
+		token := uint32(legacy.NextPlayerProtectionToken_83AB18())
+		legacy.AdvancePlayerProtectionToken_83AB18()
+		return token
 	}
 	return 0
 }
 
-func protectFloat32(v float32) uint32 { // nox_xxx_protectionCreateFloat_56F440
-	if legacy.Nox_xxx_protectionCreateStructForFloat_56F480(legacy.Get_dword_5d4594_2516356(), v) != 0 {
-		cur := uint32(legacy.Get_dword_5d4594_2516356())
-		legacy.Inc_dword_5d4594_2516356()
-		return cur
+func protectFloat32(value float32) uint32 { // nox_xxx_protectionCreateFloat_56F440
+	if legacy.Nox_xxx_protectionCreateStructForFloat_56F480(legacy.NextPlayerProtectionToken_83AB18(), value) != 0 {
+		token := uint32(legacy.NextPlayerProtectionToken_83AB18())
+		legacy.AdvancePlayerProtectionToken_83AB18()
+		return token
 	}
 	return 0
 }
 
-func protectUint16(v uint16) uint32 {
-	return protectInt(int(v))
+func protectUint16(value uint16) uint32 {
+	return protectInt(int(value))
 }
 
-func protectUint32(v uint32) uint32 {
-	return protectInt(int(v))
+func protectUint32(value uint32) uint32 {
+	return protectInt(int(value))
 }
 
 func protectBytes(data []byte) uint32 { // nox_xxx_protectionStringCRC_56FAC0 or nox_xxx_protectionStringCRCLen_56FAE0

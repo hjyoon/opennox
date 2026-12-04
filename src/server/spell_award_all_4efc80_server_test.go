@@ -36,11 +36,11 @@ func TestSpellAwardAll4EFC80NativeLayout(t *testing.T) {
 		{"Player.info", unsafe.Offsetof(Player{}.info), wantInfo},
 		{"Player.info.playerClass", unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass), wantClass},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
-		{"Player.Prot4636", unsafe.Offsetof(Player{}.Prot4636), wantProtection},
+		{"Player.Prot4636", unsafe.Offsetof(Player{}.ProtSpellLevels), wantProtection},
 		{"PlayerInfo.playerClass", unsafe.Offsetof(PlayerInfo{}.playerClass), 66},
 		{"spell level width", unsafe.Sizeof(Player{}.SpellLvl[0]), 4},
 		{"spell level count", uintptr(len(Player{}.SpellLvl)), 137},
-		{"protection width", unsafe.Sizeof(Player{}.Prot4636), 4},
+		{"protection width", unsafe.Sizeof(Player{}.ProtSpellLevels), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -52,7 +52,7 @@ func TestSpellAwardAll4EFC80NativeLayout(t *testing.T) {
 func TestSpellAwardAllNative4EFC80BindsLivePlayerFields(t *testing.T) {
 	firstUnit := &Object{}
 	secondUnit := &Object{}
-	player := &Player{PlayerUnit: firstUnit, Prot4636: 0x100}
+	player := &Player{PlayerUnit: firstUnit, ProtSpellLevels: 0x100}
 	player.Info().SetPlayerClass(playerlib.Wizard)
 	for index := range player.SpellLvl {
 		player.SpellLvl[index] = uint32(0x1000 + index)
@@ -66,12 +66,12 @@ func TestSpellAwardAllNative4EFC80BindsLivePlayerFields(t *testing.T) {
 			if token != 0x100 || value != 0 {
 				t.Fatalf("reset args = %#x/%d, want 0x100/0", token, value)
 			}
-			player.Prot4636 = 0x200
+			player.ProtSpellLevels = 0x200
 		},
 		loadEngineFlags: func() uint8 {
 			events = append(events, "flags")
-			if player.Prot4636 != 0x200 {
-				t.Fatalf("engine flags loaded before reset mutation: token=%#x", player.Prot4636)
+			if player.ProtSpellLevels != 0x200 {
+				t.Fatalf("engine flags loaded before reset mutation: token=%#x", player.ProtSpellLevels)
 			}
 			return 0
 		},
@@ -86,7 +86,7 @@ func TestSpellAwardAllNative4EFC80BindsLivePlayerFields(t *testing.T) {
 			if player.SpellLvl[index] != 0 {
 				t.Fatalf("award %d observed level %d before store", index, player.SpellLvl[index])
 			}
-			player.Prot4636++
+			player.ProtSpellLevels++
 		},
 		gameFlagsCheck: func(mask uint32) int32 {
 			events = append(events, fmt.Sprintf("game:%x", mask))
@@ -164,7 +164,7 @@ func TestSpellAwardAll4EFC80ServerReadsFlagsAfterReset(t *testing.T) {
 	noxflags.SetEngine(noxflags.EngineAdmin)
 
 	unit := &Object{}
-	player := &Player{PlayerUnit: unit, Prot4636: 0x12345678}
+	player := &Player{PlayerUnit: unit, ProtSpellLevels: 0x12345678}
 	player.Info().SetPlayerClass(playerlib.Wizard)
 	awards := 0
 	grants := 0

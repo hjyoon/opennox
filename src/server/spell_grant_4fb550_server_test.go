@@ -48,7 +48,7 @@ func TestSpellGrant4FB550NativeLayout(t *testing.T) {
 		{"Player.PlayerUnit", unsafe.Offsetof(Player{}.PlayerUnit), 2056},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
-		{"Player.Prot4636", unsafe.Offsetof(Player{}.Prot4636), wantProtection},
+		{"Player.Prot4636", unsafe.Offsetof(Player{}.ProtSpellLevels), wantProtection},
 		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantNotifyField},
 		{"TradeSession size", unsafe.Sizeof(TradeSession{}), wantTradeSize},
 		{"spell level width", unsafe.Sizeof(Player{}.SpellLvl[0]), 4},
@@ -65,7 +65,7 @@ func TestSpellGrantToPlayerNative4FB550PreservesNativePointersAndArguments(t *te
 	const spellID = int32(10)
 	override := int32(-0x1234567)
 	trade := new(TradeSession)
-	player := &Player{Prot4636: 0x89abcdef, QuestParticipation: 0x10203040}
+	player := &Player{ProtSpellLevels: 0x89abcdef, QuestParticipation: 0x10203040}
 	update := &PlayerUpdateData{Player: player, TradeSession: trade}
 	unit := &Object{ObjClass: 4, UpdateData: unsafe.Pointer(update)}
 
@@ -174,7 +174,7 @@ func TestSpellGrantToPlayerNative4FB550PreservesNativePointersAndArguments(t *te
 	if got := player.SpellLvl[spellID]; got != uint32(override) {
 		t.Fatalf("spell level = %#x, want override bits %#x", got, uint32(override))
 	}
-	if protectedToken != player.Prot4636 || protectedSpell != spellID || protectedLevel != override {
+	if protectedToken != player.ProtSpellLevels || protectedSpell != spellID || protectedLevel != override {
 		t.Fatalf("protection = %#x/%d/%d", protectedToken, protectedSpell, protectedLevel)
 	}
 	if audioUnit != unit || rewardRecipient != unit || rewardSource != unit {

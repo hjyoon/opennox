@@ -141,7 +141,7 @@ func TestFieldGuideUse53F930NativeLayout(t *testing.T) {
 		{"FieldGuideUseData.CreatureBuf", unsafe.Offsetof(FieldGuideUseData{}.CreatureBuf), 0},
 		{"beast guide level width", unsafe.Sizeof(Player{}.BeastScrollLvl[0]), 4},
 		{"beast guide level count", uintptr(len(Player{}.BeastScrollLvl)), 41},
-		{"protection width", unsafe.Sizeof(Player{}.Prot4640), 4},
+		{"protection width", unsafe.Sizeof(Player{}.ProtBeastGuides), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {

@@ -25,7 +25,7 @@ func defaultBeastGuideAwardNativeDeps4FAE80() beastGuideAwardNativeDeps4FAE80 {
 }
 
 func TestBeastGuideAwardNative4FAE80PreservesPointersAndScalars(t *testing.T) {
-	player := &Player{Prot4640: 0x89abcdef}
+	player := &Player{ProtBeastGuides: 0x89abcdef}
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{ObjClass: 0xf4, UpdateData: unsafe.Pointer(update)}
 	player.PlayerUnit = unit

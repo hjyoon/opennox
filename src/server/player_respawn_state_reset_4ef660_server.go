@@ -44,7 +44,7 @@ func playerRespawnStateResetNative4EF660(
 			unit.DamageSource = value
 		},
 		resetPlayerMarkers: func(player *Player) *Player {
-			player.Sub422140()
+			player.ResetPolygonTracking_422140()
 			return player
 		},
 	})

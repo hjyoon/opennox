@@ -73,7 +73,7 @@ func (s *Server) MonsterPolygonEnterNative421FF0(unit *server.Object) {
 			if previous == playerPolygonUninitialized421C70 {
 				return polygonAtIntPointNative4217B0(point, 0)
 			}
-			return legacy.Sub_421F10(unsafe.Pointer(&point[0]), int(int32(previous)))
+			return legacy.FindScriptedPolygonAt_421F10(unsafe.Pointer(&point[0]), int(int32(previous)))
 		},
 		ByID:     polygonByIDNative4214A0,
 		Callback: s.polygonScriptCallbackNative421C70,

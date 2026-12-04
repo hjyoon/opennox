@@ -34,11 +34,11 @@ func TestWarriorAbilityAwardAll4EFE10NativeLayout(t *testing.T) {
 		{"Player.info", unsafe.Offsetof(Player{}.info), wantInfo},
 		{"Player.info.playerClass", unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass), wantClass},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantAbilities},
-		{"Player.Prot4636", unsafe.Offsetof(Player{}.Prot4636), wantProtection},
+		{"Player.Prot4636", unsafe.Offsetof(Player{}.ProtSpellLevels), wantProtection},
 		{"PlayerInfo.playerClass", unsafe.Offsetof(PlayerInfo{}.playerClass), 66},
 		{"ability level width", unsafe.Sizeof(Player{}.SpellLvl[0]), 4},
 		{"ability level count", uintptr(len(Player{}.SpellLvl)), 137},
-		{"protection width", unsafe.Sizeof(Player{}.Prot4636), 4},
+		{"protection width", unsafe.Sizeof(Player{}.ProtSpellLevels), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -48,7 +48,7 @@ func TestWarriorAbilityAwardAll4EFE10NativeLayout(t *testing.T) {
 }
 
 func TestWarriorAbilityAwardAllNative4EFE10BindsLivePlayerFields(t *testing.T) {
-	player := &Player{Prot4636: 0x100}
+	player := &Player{ProtSpellLevels: 0x100}
 	player.Info().SetPlayerClass(playerlib.Warrior)
 	for index := range player.SpellLvl {
 		player.SpellLvl[index] = uint32(0x1000 + index)
@@ -73,7 +73,7 @@ func TestWarriorAbilityAwardAllNative4EFE10BindsLivePlayerFields(t *testing.T) {
 			if player.SpellLvl[index] != 5 {
 				t.Fatalf("award %d observed level %d before store", index, player.SpellLvl[index])
 			}
-			player.Prot4636++
+			player.ProtSpellLevels++
 			events = append(events, fmt.Sprintf("award:%d", index))
 		},
 	})
@@ -95,7 +95,7 @@ func TestWarriorAbilityAwardAllNative4EFE10BindsLivePlayerFields(t *testing.T) {
 }
 
 func TestWarriorAbilityAwardAllNative4EFE10NonWarriorSkipsDependencies(t *testing.T) {
-	player := &Player{Prot4636: 0x12345678}
+	player := &Player{ProtSpellLevels: 0x12345678}
 	player.Info().SetPlayerClass(playerlib.Wizard)
 	player.SpellLvl[1] = 11
 	calls := 0
@@ -127,7 +127,7 @@ func TestWarriorAbilityAwardAll4EFE10ServerReadsLiveFlags(t *testing.T) {
 	noxflags.ResetEngine()
 	noxflags.SetEngine(noxflags.EngineAdmin)
 
-	player := &Player{Prot4636: 0x12345678}
+	player := &Player{ProtSpellLevels: 0x12345678}
 	player.Info().SetPlayerClass(playerlib.Warrior)
 	awards := 0
 	new(Server).WarriorAbilityAwardAll4EFE10(player, WarriorAbilityAwardAllRuntime4EFE10{

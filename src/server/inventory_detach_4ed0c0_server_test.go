@@ -32,7 +32,7 @@ func TestInventoryDetach4ED0C0NativeLayout(t *testing.T) {
 			{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
 			{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2064},
 			{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 3656},
-			{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 4632},
+			{"Player.Prot4632", unsafe.Offsetof(Player{}.ProtInventoryItems), 4632},
 		} {
 			if tc.got != tc.want {
 				t.Errorf("%s = %d, want %d", tc.name, tc.got, tc.want)
@@ -62,7 +62,7 @@ func TestInventoryDetach4ED0C0NativeLayout(t *testing.T) {
 		{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), 2068},
 		{"Player.InventoryOverweight", unsafe.Offsetof(Player{}.InventoryOverweight), 4952},
-		{"Player.Prot4632", unsafe.Offsetof(Player{}.Prot4632), 5936},
+		{"Player.Prot4632", unsafe.Offsetof(Player{}.ProtInventoryItems), 5936},
 	} {
 		if tc.got != tc.want {
 			t.Errorf("%s = %d, want %d", tc.name, tc.got, tc.want)
@@ -71,7 +71,7 @@ func TestInventoryDetach4ED0C0NativeLayout(t *testing.T) {
 }
 
 func TestInventoryDetachNative4ED0C0UsesNativePointersAndLivePostClearState(t *testing.T) {
-	initialPlayer := &Player{WeaponEquip: 7, PlayerInd: 3, Prot4632: 91}
+	initialPlayer := &Player{WeaponEquip: 7, PlayerInd: 3, ProtInventoryItems: 91}
 	initialUpdate := &PlayerUpdateData{Player: initialPlayer}
 	postPlayer := &Player{}
 	postUpdate := &PlayerUpdateData{Player: postPlayer}

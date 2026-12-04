@@ -51,8 +51,8 @@ func TestPlayerRespawnStateReset4EF660NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"PlayerUpdateData.SoulGate", unsafe.Offsetof(PlayerUpdateData{}.SoulGate), wantSoulGate},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
-		{"Player.field3660", unsafe.Offsetof(Player{}.field3660), wantMarker0},
-		{"Player.field3664", unsafe.Offsetof(Player{}.field3664), wantMarker1},
+		{"Player.field3660", unsafe.Offsetof(Player{}.localPolygonID), wantMarker0},
+		{"Player.field3664", unsafe.Offsetof(Player{}.currentPolygonID), wantMarker1},
 		{"Player.QuestAnkhs", unsafe.Offsetof(Player{}.QuestAnkhs), wantQuestAnkhs},
 		{"Player.QuestAnkhs size", unsafe.Sizeof(Player{}.QuestAnkhs), 5 * unsafe.Sizeof(uintptr(0))},
 	}
@@ -65,7 +65,7 @@ func TestPlayerRespawnStateReset4EF660NativeLayout(t *testing.T) {
 
 func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 	value := &Object{}
-	player := &Player{field3660: 1, field3664: 2}
+	player := &Player{localPolygonID: 1, currentPolygonID: 2}
 	for index := range player.QuestAnkhs {
 		player.QuestAnkhs[index] = value
 	}
@@ -93,8 +93,8 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 	if update.CurTraps != 0xa1b2c323 || update.Field66 != 0 || unit.DamageSource != nil {
 		t.Fatalf("fixed fields = traps %#x field66 %#x attribution %p", update.CurTraps, update.Field66, unit.DamageSource)
 	}
-	if player.field3660 != 0xdeadface || player.field3664 != 0xdeadface {
-		t.Fatalf("markers = %#x/%#x", player.field3660, player.field3664)
+	if player.localPolygonID != 0xdeadface || player.currentPolygonID != 0xdeadface {
+		t.Fatalf("markers = %#x/%#x", player.localPolygonID, player.currentPolygonID)
 	}
 }
 
@@ -121,11 +121,11 @@ func TestPlayerRespawnStateReset4EF660NativeCallbacksKeepCachedUpdate(t *testing
 			return -1
 		},
 	})
-	if got != livePlayer || livePlayer.field3660 != 0xdeadface || livePlayer.field3664 != 0xdeadface {
-		t.Fatalf("live player/result = %p/%#x/%#x", got, livePlayer.field3660, livePlayer.field3664)
+	if got != livePlayer || livePlayer.localPolygonID != 0xdeadface || livePlayer.currentPolygonID != 0xdeadface {
+		t.Fatalf("live player/result = %p/%#x/%#x", got, livePlayer.localPolygonID, livePlayer.currentPolygonID)
 	}
-	if entryPlayer.field3660 != 0 || entryPlayer.field3664 != 0 {
-		t.Fatalf("entry player markers changed = %#x/%#x", entryPlayer.field3660, entryPlayer.field3664)
+	if entryPlayer.localPolygonID != 0 || entryPlayer.currentPolygonID != 0 {
+		t.Fatalf("entry player markers changed = %#x/%#x", entryPlayer.localPolygonID, entryPlayer.currentPolygonID)
 	}
 	if cached.CurTraps != 0x112233ff || cached.Field66 != 0 {
 		t.Fatalf("cached update = traps %#x field66 %#x", cached.CurTraps, cached.Field66)

@@ -27,10 +27,10 @@ func TestBeastScrollAwardAll4EFD80NativeLayout(t *testing.T) {
 	}{
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{"Player.BeastScrollLvl", unsafe.Offsetof(Player{}.BeastScrollLvl), wantScrollLevels},
-		{"Player.Prot4640", unsafe.Offsetof(Player{}.Prot4640), wantProtection},
+		{"Player.Prot4640", unsafe.Offsetof(Player{}.ProtBeastGuides), wantProtection},
 		{"beast-scroll level width", unsafe.Sizeof(Player{}.BeastScrollLvl[0]), 4},
 		{"beast-scroll level count", uintptr(len(Player{}.BeastScrollLvl)), 41},
-		{"protection width", unsafe.Sizeof(Player{}.Prot4640), 4},
+		{"protection width", unsafe.Sizeof(Player{}.ProtBeastGuides), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -40,7 +40,7 @@ func TestBeastScrollAwardAll4EFD80NativeLayout(t *testing.T) {
 }
 
 func TestBeastScrollAwardAllNative4EFD80BindsLivePlayerFields(t *testing.T) {
-	player := &Player{Prot4640: 0x100}
+	player := &Player{ProtBeastGuides: 0x100}
 	for index := range player.BeastScrollLvl {
 		player.BeastScrollLvl[index] = uint32(0x1000 + index)
 	}
@@ -53,12 +53,12 @@ func TestBeastScrollAwardAllNative4EFD80BindsLivePlayerFields(t *testing.T) {
 			if token != 0x100 || value != 0 {
 				t.Fatalf("reset args = %#x/%d, want 0x100/0", token, value)
 			}
-			player.Prot4640 = 0x200
+			player.ProtBeastGuides = 0x200
 		},
 		loadEngineFlags: func() uint8 {
 			events = append(events, "flags")
-			if player.Prot4640 != 0x200 {
-				t.Fatalf("engine flags loaded before reset mutation: token=%#x", player.Prot4640)
+			if player.ProtBeastGuides != 0x200 {
+				t.Fatalf("engine flags loaded before reset mutation: token=%#x", player.ProtBeastGuides)
 			}
 			return 0x10
 		},
@@ -73,7 +73,7 @@ func TestBeastScrollAwardAllNative4EFD80BindsLivePlayerFields(t *testing.T) {
 			if player.BeastScrollLvl[index] != 1 {
 				t.Fatalf("award %d observed level %d before store", index, player.BeastScrollLvl[index])
 			}
-			player.Prot4640++
+			player.ProtBeastGuides++
 		},
 		applyProtection: func(token uint32, levels *[41]uint32, count int32) {
 			events = append(events, fmt.Sprintf("apply:%x:%d", token, count))
@@ -111,7 +111,7 @@ func TestBeastScrollAwardAll4EFD80ServerReadsFlagsAfterReset(t *testing.T) {
 	noxflags.ResetEngine()
 	noxflags.SetEngine(noxflags.EngineAdmin)
 
-	player := &Player{Prot4640: 0x12345678}
+	player := &Player{ProtBeastGuides: 0x12345678}
 	awards := 0
 	applies := 0
 	new(Server).BeastScrollAwardAll4EFD80(player, BeastScrollAwardAllRuntime4EFD80{

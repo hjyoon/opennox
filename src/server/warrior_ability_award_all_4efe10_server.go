@@ -31,7 +31,7 @@ func warriorAbilityAwardAllNative4EFE10(player *Player, deps warriorAbilityAward
 			player.SpellLvl[index] = value
 		},
 		loadProtection: func(player *Player) uint32 {
-			return player.Prot4636
+			return player.ProtSpellLevels
 		},
 		awardProtection: deps.awardProtection,
 	})
@@ -62,5 +62,5 @@ func (s *Server) WarriorAbilityAwardAll4EFE10(
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SpellLvl[0])]
 	_ = [1]struct{}{}[137-len(Player{}.SpellLvl)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.Prot4636)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.ProtSpellLevels)]
 )

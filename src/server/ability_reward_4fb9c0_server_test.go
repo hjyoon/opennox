@@ -69,7 +69,7 @@ func TestAbilityReward4FB9C0NativeLayouts(t *testing.T) {
 		{"Player.info", unsafe.Offsetof(Player{}.info), wantPlayerInfo},
 		{"Player class byte", unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass), wantPlayerInfo + 66},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
-		{"Player.Prot4636", unsafe.Offsetof(Player{}.Prot4636), wantProtection},
+		{"Player.Prot4636", unsafe.Offsetof(Player{}.ProtSpellLevels), wantProtection},
 		{"AbilityRewardUseData size", unsafe.Sizeof(AbilityRewardUseData{}), 1},
 		{"AbilityRewardUseData.Ability", unsafe.Offsetof(AbilityRewardUseData{}.Ability), 0},
 		{"ability level width", unsafe.Sizeof(Player{}.SpellLvl[0]), 4},
@@ -83,7 +83,7 @@ func TestAbilityReward4FB9C0NativeLayouts(t *testing.T) {
 }
 
 func TestAbilityRewardServNative4FB9C0PreservesPointersAndScalars(t *testing.T) {
-	player := &Player{Prot4636: 0x89abcdef}
+	player := &Player{ProtSpellLevels: 0x89abcdef}
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{ObjClass: 0xf4, NetCode: 0x10203040, UpdateData: unsafe.Pointer(update)}
 	other := &Object{ObjClass: 4}

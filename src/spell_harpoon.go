@@ -134,7 +134,7 @@ func (a *abilityHarpoon) updatePlayer4F8100(u *server.Object, ud *server.PlayerU
 			a.breakForOwner(u, true)
 		},
 		attribution: func(target *server.Object) {
-			sub_4E7540(u, target)
+			recordPlayerAttribution_4E7540(u, target)
 		},
 		applyForce: func(target *server.Object, force float64) {
 			asObjectS(target).applyForce(u.PosVec, force)
@@ -171,7 +171,7 @@ func (a *abilityHarpoon) Collide(bolt *server.Object, targ *server.Object, colli
 		DisableAbility: a.s.abilities.DisableAbility,
 		DelayedDelete:  a.s.DelayedDelete,
 		MarkRelation: func(owner, target *server.Object) {
-			sub_4E7540(owner, target)
+			recordPlayerAttribution_4E7540(owner, target)
 		},
 	})
 }

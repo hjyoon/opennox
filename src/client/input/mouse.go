@@ -405,7 +405,9 @@ func (h *mouseHandler) noxResetMouseBuffer(cseq uint) {
 func (h *mouseHandler) nox_client_mouseBtnStateReset(btn MouseButton) {
 	cur := &h.cur.btn[btn]
 	prev := &h.prev.btn[btn]
-	if cur.pressed && (prev.state == ToMouseState(btn, NOX_MOUSE_DOWN) || prev.state == ToMouseState(btn, NOX_MOUSE_PRESSED)) {
+	// A later motion or other button event can share a tick with a fresh edge.
+	// Synthesize a held state only when the current batch has no state yet.
+	if cur.state == 0 && cur.pressed && (prev.state == ToMouseState(btn, NOX_MOUSE_DOWN) || prev.state == ToMouseState(btn, NOX_MOUSE_PRESSED)) {
 		cur.state = ToMouseState(btn, NOX_MOUSE_PRESSED)
 	}
 }

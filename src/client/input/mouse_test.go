@@ -255,6 +255,8 @@ func TestWorldTapsRetainPressPositionsWithoutReleaseFrames(t *testing.T) {
 		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
 		&seat.MouseMoveEvent{Pos: second},
 		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+		// The windowed SDL backend reports the button position before each edge.
+		&seat.MouseMoveEvent{Pos: second},
 		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
 	)
 	for _, pos := range []image.Point{first, second} {

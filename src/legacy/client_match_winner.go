@@ -73,7 +73,7 @@ func applyTeamMatchWinner(winner *server.Team) {
 			report(&unit.TeamVal, unit.NetCode)
 		}
 	} else {
-		for dr := GetClient().Cli().Objs.FirstPlayerList(); dr != nil; dr = dr.Field104() {
+		for dr := GetClient().Cli().Objs.FirstPlayerList(); dr != nil; dr = dr.NextPlayerDrawable_45A010() {
 			report(&dr.TeamVal, dr.NetCode32)
 		}
 	}

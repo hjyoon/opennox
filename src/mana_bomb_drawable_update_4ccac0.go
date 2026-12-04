@@ -151,6 +151,6 @@ func (c *Client) updateManaBombOrb4CA720(dr *client.Drawable) int {
 		return 0
 	}
 	c.Nox_xxx_updateSpritePosition_49AA90(dr, next.X, next.Y)
-	dr.Field_8, dr.Field_9 = uint32(next.X), uint32(next.Y)
+	dr.PreviousPositionX, dr.PreviousPositionY = uint32(next.X), uint32(next.Y)
 	return 1
 }

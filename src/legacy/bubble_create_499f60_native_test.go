@@ -79,7 +79,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			dr.ObjClass = object.ClassMonster
 			dr.ZVal, dr.ZVal2 = 17, 0xCAFE
 			dr.LightColor = noxrender.RGB{R: 0x1AB, G: -2, B: 0x345}
-			dr.NextPtr, dr.Field_94 = sentinel, sentinel
+			dr.NextDrawable, dr.NextUpdatingDrawable = sentinel, sentinel
 			dr.UnionEffect().Field_111 = 0xA5000000
 			dr.UnionEffect().Field_112 = 0x11223344
 			c.dr = dr
@@ -92,8 +92,8 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			Sub_499F60(tc.typ, dr.PosVec, -123, -2, 0x180, -5, 0x1AB, -1, 7)
 
 			// Check the vulnerable native links before following the list.
-			if dr.NextPtr != sentinel || dr.Field_94 != sentinel {
-				t.Fatalf("particle initialization corrupted native links: next=%p field94=%p; want %p", dr.NextPtr, dr.Field_94, sentinel)
+			if dr.NextDrawable != sentinel || dr.NextUpdatingDrawable != sentinel {
+				t.Fatalf("particle initialization corrupted native links: next=%p field94=%p; want %p", dr.NextDrawable, dr.NextUpdatingDrawable, sentinel)
 			}
 			if c.calls != 1 || c.typ != tc.typ || c.pos != dr.PosVec {
 				t.Fatalf("allocation calls=%d type=%d position=%v", c.calls, c.typ, c.pos)

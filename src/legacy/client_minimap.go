@@ -311,7 +311,7 @@ func minimapCrownShown() bool {
 	if GetServer().S().Teams.First() != nil {
 		return true
 	}
-	for player := GetClient().Cli().Objs.FirstPlayerList(); player != nil; player = player.Field104() {
+	for player := GetClient().Cli().Objs.FirstPlayerList(); player != nil; player = player.NextPlayerDrawable_45A010() {
 		if player.HasEnchant(30) {
 			return false
 		}
@@ -391,7 +391,7 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 
 func (m clientMinimapView) drawPlayers(local *client.Drawable, localTeam *server.ObjectTeam) {
 	playerColor := int32(worldWordStorage.local_player_color)
-	for drawable := GetClient().Cli().Objs.FirstPlayerList(); drawable != nil; drawable = drawable.Field104() {
+	for drawable := GetClient().Cli().Objs.FirstPlayerList(); drawable != nil; drawable = drawable.NextPlayerDrawable_45A010() {
 		crowned := drawable.HasEnchant(30)
 		member := teamObjectByNetCode418C80(drawable.NetCode32)
 		player := lookupPlayerByNetCode417040(drawable.NetCode32)

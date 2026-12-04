@@ -76,9 +76,9 @@ func TestHandlePentagramActivateNative48EA70PreservesHighAddressDrawable(t *test
 		t.Fatalf("active consumed bytes = %d, want %d", got, len(active))
 	}
 	if !dr.ObjClass.Has(object.ClassLight) || dr.LightIntensity != float32(41.958) ||
-		dr.AnimFrameSlave != 1 || dr.Field_72 != 0x89abcdef {
+		dr.AnimFrameSlave != 1 || dr.LastNetworkUpdateFrame != 0x89abcdef {
 		t.Fatalf("active pentagram state = class %#x, intensity %v, frame %d, tick %#x",
-			dr.ObjClass, dr.LightIntensity, dr.AnimFrameSlave, dr.Field_72)
+			dr.ObjClass, dr.LightIntensity, dr.AnimFrameSlave, dr.LastNetworkUpdateFrame)
 	}
 
 	inactive := []byte{byte(netmsg.MSG_PENTAGRAM_ACTIVATE), 0x34, 0x92, 0}

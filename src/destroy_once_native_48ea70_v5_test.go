@@ -268,12 +268,12 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 			if cl.Objs.Count != 1 || cl.Objs.List1 != dr {
 				t.Fatalf("original packet lifetime mismatch: count=%d list=%p; freed records are not read", cl.Objs.Count, cl.Objs.List1)
 			}
-			if uint32(dr.ObjFlags) != row.Flags || [3]uint32{dr.Field_120, dr.Field_121, dr.Field_122} != row.Counters {
-				t.Fatalf("original packet lifetime/flags/counters mismatch: count=%d list=%p flags=%x want=%x counters=%v want=%v", cl.Objs.Count, cl.Objs.List1, uint32(dr.ObjFlags), row.Flags, [3]uint32{dr.Field_120, dr.Field_121, dr.Field_122}, row.Counters)
+			if uint32(dr.ObjFlags) != row.Flags || [3]uint32{dr.FadingOut, dr.WasVisible, dr.HiddenByServer} != row.Counters {
+				t.Fatalf("original packet lifetime/flags/counters mismatch: count=%d list=%p flags=%x want=%x counters=%v want=%v", cl.Objs.Count, cl.Objs.List1, uint32(dr.ObjFlags), row.Flags, [3]uint32{dr.FadingOut, dr.WasVisible, dr.HiddenByServer}, row.Counters)
 			}
 			after := registeredEffectBytes4B7540(dr)
 			for i := range beforeDR {
-				flag, counter := int(unsafe.Offsetof(dr.ObjFlags)), int(unsafe.Offsetof(dr.Field_120))
+				flag, counter := int(unsafe.Offsetof(dr.ObjFlags)), int(unsafe.Offsetof(dr.FadingOut))
 				if (i >= flag && i < flag+4) || (i >= counter && i < counter+12) {
 					continue
 				}

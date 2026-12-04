@@ -35,7 +35,7 @@ func (c *Client) Nox_xxx_spriteCreate_48E970(typeID int, code uint16, x, y int) 
 	c.Objs.DeadlineRemove(dr)
 	c.Objs.Ext.Attach(dr)
 	dr.Field_80 = c.Server.Frame()
-	dr.Field_122 = 0
+	dr.HiddenByServer = 0
 	return dr
 }
 
@@ -87,10 +87,10 @@ func (c *Client) Nox_new_drawable_for_thing(typeID int) *client.Drawable {
 		dr.SetFrameMB(0)
 	}
 	dr.AnimStart = c.srv.Frame()
-	dr.Field_85 = c.srv.Frame()
+	dr.LastVisibleDrawFrame = c.srv.Frame()
 	c.Objs.Count++
-	dr.Field_120 = 0
-	dr.Field_121 = 0
+	dr.FadingOut = 0
+	dr.WasVisible = 0
 	return dr
 }
 
@@ -111,23 +111,23 @@ func (c *Client) Nox_xxx_spriteLoadAdd_45A360_drawable(typeID int, pos image.Poi
 		c.Objs.List8Add(dr)
 	}
 	dr.PosVec.X = pos.X
-	dr.Field_8 = uint32(pos.X)
+	dr.PreviousPositionX = uint32(pos.X)
 	dr.PosVec.Y = pos.Y
-	dr.Field_9 = uint32(pos.Y)
+	dr.PreviousPositionY = uint32(pos.Y)
 	dr.Field_80 = c.srv.Frame()
-	dr.NextPtr = c.Objs.List1
-	dr.Field_93 = nil
+	dr.NextDrawable = c.Objs.List1
+	dr.PreviousDrawable = nil
 	if c.Objs.List1 != nil {
-		c.Objs.List1.Field_93 = dr
+		c.Objs.List1.PreviousDrawable = dr
 	}
 	c.Objs.List1 = dr
 	c.Objs.AddIndex2D(dr)
 	if dr.Flags()&0x10000 != 0 {
 		v6 := c.Objs.List2
-		dr.Field_91 = nil
-		dr.Field_90 = v6
+		dr.PreviousSightOccluder = nil
+		dr.NextSightOccluder = v6
 		if v6 != nil {
-			v6.Field_91 = dr
+			v6.PreviousSightOccluder = dr
 		}
 		c.Objs.List2 = dr
 	}
@@ -136,8 +136,8 @@ func (c *Client) Nox_xxx_spriteLoadAdd_45A360_drawable(typeID int, pos image.Poi
 	}
 	dr.ObjFlags |= 0x1000000
 	dr.SetActive()
-	dr.Field_120 = 0
-	dr.Field_121 = 0
+	dr.FadingOut = 0
+	dr.WasVisible = 0
 	nox_xxx_sprite_45A480_drawable(dr)
 	return dr
 }
@@ -205,7 +205,7 @@ func sub_495F70(dr *client.Drawable) {
 func (c *Client) Nox_xxx_spriteDeleteAll_45A5E0(a1 bool) {
 	var next *client.Drawable
 	for dr := c.Objs.List1; dr != nil; dr = next {
-		next = dr.NextPtr
+		next = dr.NextDrawable
 		if dr.Class()&0x4 == 0 || !a1 || !c.Objs.IsPlayer(dr) {
 			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
 		}
@@ -222,24 +222,24 @@ func (c *Client) nox_xxx_spriteFromCache_45A330_drawable() *client.Drawable {
 
 func (c *Client) Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr *client.Drawable) {
 	//c.Objs.Ext.Delete(dr)
-	if dr.Field_93 != nil {
-		dr.Field_93.NextPtr = dr.NextPtr
+	if dr.PreviousDrawable != nil {
+		dr.PreviousDrawable.NextDrawable = dr.NextDrawable
 	} else {
-		c.Objs.List1 = dr.NextPtr
+		c.Objs.List1 = dr.NextDrawable
 	}
-	if dr.NextPtr != nil {
-		dr.NextPtr.Field_93 = dr.Field_93
+	if dr.NextDrawable != nil {
+		dr.NextDrawable.PreviousDrawable = dr.PreviousDrawable
 	}
 	c.Objs.Index2DRemove(dr, dr.SetExt())
 	c.nox_xxx_clientDeleteSprite_476F10_drawable(dr)
 	if dr.Flags()&0x10000 != 0 {
-		if dr.Field_91 != nil {
-			dr.Field_91.Field_90 = dr.Field_90
+		if dr.PreviousSightOccluder != nil {
+			dr.PreviousSightOccluder.NextSightOccluder = dr.NextSightOccluder
 		} else {
-			c.Objs.List2 = dr.Field_90
+			c.Objs.List2 = dr.NextSightOccluder
 		}
-		if dr.Field_90 != nil {
-			dr.Field_90.Field_91 = dr.Field_91
+		if dr.NextSightOccluder != nil {
+			dr.NextSightOccluder.PreviousSightOccluder = dr.PreviousSightOccluder
 		}
 	}
 	c.Objs.List34Delete(dr)
@@ -259,24 +259,24 @@ func (c *Client) Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr *client.Drawable)
 
 func (c *Client) sub_459F70(dr *client.Drawable) {
 	nativeAudioFX.stopDrawableLoop(dr)
-	if v2 := dr.Field_106; v2 != nil {
-		v2.Field_107 = dr.Field_107
-	} else if dr.Field_107 == nil && c.Objs.List8 != dr {
+	if v2 := dr.NextAudioDrawable; v2 != nil {
+		v2.PreviousAudioDrawable = dr.PreviousAudioDrawable
+	} else if dr.PreviousAudioDrawable == nil && c.Objs.List8 != dr {
 		return
 	}
-	if v3 := dr.Field_107; v3 != nil {
-		v3.Field_106 = dr.Field_106
+	if v3 := dr.PreviousAudioDrawable; v3 != nil {
+		v3.NextAudioDrawable = dr.NextAudioDrawable
 	} else {
-		c.Objs.List8 = dr.Field_106
+		c.Objs.List8 = dr.NextAudioDrawable
 	}
-	dr.Field_106 = nil
-	dr.Field_107 = nil
+	dr.NextAudioDrawable = nil
+	dr.PreviousAudioDrawable = nil
 }
 
 func (c *Client) sub_49BA70() {
 	var next *client.Drawable
 	for dr := c.Objs.DeadlineList; dr != nil; dr = next {
-		next = dr.Field_87
+		next = dr.NextExpiringDrawable
 		if dr.Deadline > c.srv.Frame() {
 			break
 		}
@@ -292,7 +292,7 @@ func (c *Client) sub_49BB40() {
 	var next *client.Drawable
 	for dr := c.Objs.List6; dr != nil; dr = next {
 		next = dr.Field_83
-		if dr.Field_85 < sub_435590() {
+		if dr.LastVisibleDrawFrame < sub_435590() {
 			c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
 		}
 	}
@@ -337,7 +337,7 @@ func (c *Client) Sub_45A670(a1 uint32) {
 	}
 	var next *client.Drawable
 	for dr := c.Objs.List1; dr != nil; dr = next {
-		next = dr.NextPtr
+		next = dr.NextDrawable
 		if dr.Class()&0x20400006 == 0 {
 			if !c.IsDurationRayDrawable(dr) && !legacy.ClientTransientRayContains(dr) {
 				if int(dr.TypeIDVal) != c.dword_5d4594_1046604 && dr.Field_80 < a1 {
@@ -358,7 +358,7 @@ func (c *Client) sub_49BD70(vp *noxrender.Viewport) {
 	}
 	var next *client.Drawable
 	for it := c.Objs.FirstList5(); it != nil; it = next {
-		next = it.Field_94
+		next = it.NextUpdatingDrawable
 		if c.callDrawableUpdate49BD70(vp, it) != 0 {
 			c.callDrawableSecondaryUpdate49BD70(vp, it)
 		}

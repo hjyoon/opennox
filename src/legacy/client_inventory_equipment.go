@@ -12,24 +12,24 @@ func clientInventoryAmmo(typeID uint32) uint32 {
 func detachEquippedInventoryDrawable(code uint32) *client.Drawable {
 	heads := inventoryStateNativeHeads()
 	for slot, head := range heads {
-		for item := head; item != nil; item = item.NextPtr {
+		for item := head; item != nil; item = item.NextDrawable {
 			if item.NetCode32 != code {
 				continue
 			}
-			prev, next := item.Field_93, item.NextPtr
+			prev, next := item.PreviousDrawable, item.NextDrawable
 			if prev != nil {
-				prev.NextPtr = next
+				prev.NextDrawable = next
 			} else {
 				heads[slot] = next
 			}
 			if next != nil {
-				next.Field_93 = prev
+				next.PreviousDrawable = prev
 			}
 			if uint32(item.ObjClass)&0x1000 != 0 || clientInventoryAmmo(item.TypeIDVal) == 2 ||
 				clientInventoryAmmo(item.TypeIDVal) == 128 {
 				hideClientCharges()
 			}
-			item.NextPtr, item.Field_93 = nil, nil
+			item.NextDrawable, item.PreviousDrawable = nil, nil
 			return item
 		}
 	}
@@ -77,27 +77,27 @@ func insertEquippedInventoryDrawable(item *client.Drawable, slot int) *client.Dr
 	head := heads[slot]
 	var previous *client.Drawable
 	if uint32(item.ObjClass)&0x2000000 != 0 && uint32(item.SubClass())&0x150 != 0 {
-		for tail := head; tail != nil; tail = tail.NextPtr {
+		for tail := head; tail != nil; tail = tail.NextDrawable {
 			previous = tail
 		}
 		if previous != nil && uint32(item.SubClass())&0x40 != 0 &&
 			uint32(previous.ObjClass)&0x2000000 != 0 && uint32(previous.SubClass())&0x100 != 0 {
-			previous = previous.Field_93
+			previous = previous.PreviousDrawable
 		}
 	}
 	if previous != nil {
-		item.NextPtr = previous.NextPtr
-		if item.NextPtr != nil {
-			item.NextPtr.Field_93 = item
+		item.NextDrawable = previous.NextDrawable
+		if item.NextDrawable != nil {
+			item.NextDrawable.PreviousDrawable = item
 		}
-		previous.NextPtr = item
-		item.Field_93 = previous
+		previous.NextDrawable = item
+		item.PreviousDrawable = previous
 		return previous
 	}
-	item.Field_93 = nil
-	item.NextPtr = head
+	item.PreviousDrawable = nil
+	item.NextDrawable = head
 	if head != nil {
-		head.Field_93 = item
+		head.PreviousDrawable = item
 	}
 	heads[slot] = item
 	return head

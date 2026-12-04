@@ -44,7 +44,7 @@ func inventoryStateNativeHeads() *[9]*client.Drawable {
 
 func inventoryStateFindType461600(thingType uint32) *client.Drawable {
 	for _, head := range inventoryStateNativeHeads() {
-		for drawable := head; drawable != nil; drawable = drawable.NextPtr {
+		for drawable := head; drawable != nil; drawable = drawable.NextDrawable {
 			if drawable.TypeIDVal == thingType {
 				return drawable
 			}
@@ -55,7 +55,7 @@ func inventoryStateFindType461600(thingType uint32) *client.Drawable {
 
 func inventoryStateHasClass461930() int32 {
 	for _, head := range inventoryStateNativeHeads() {
-		for drawable := head; drawable != nil; drawable = drawable.NextPtr {
+		for drawable := head; drawable != nil; drawable = drawable.NextDrawable {
 			if uint32(drawable.ObjClass)&0x01001000 != 0 {
 				return 1
 			}
@@ -160,7 +160,7 @@ func inventoryEquippedWeaponDrawable() *client.Drawable {
 		*bow = uint32(GetClient().Cli().Things.IndByID("Bow"))
 	}
 	equipped := inventoryStateNativeHeads()
-	for item := equipped[8]; item != nil; item = item.NextPtr {
+	for item := equipped[8]; item != nil; item = item.NextDrawable {
 		if item.TypeIDVal == *bow {
 			return equipped[8]
 		}
@@ -169,7 +169,7 @@ func inventoryEquippedWeaponDrawable() *client.Drawable {
 }
 
 func inventoryEquippedShieldDrawable() *client.Drawable {
-	for item := inventoryStateNativeHeads()[8]; item != nil; item = item.NextPtr {
+	for item := inventoryStateNativeHeads()[8]; item != nil; item = item.NextDrawable {
 		if inventoryShieldDrawable(item) {
 			return item
 		}

@@ -26,7 +26,7 @@ func (sc *e2eScenario) OpenPeerShop(typeID, name string) {
 		player := noxClient.ClientPlayerUnit().Pos()
 		merchant = nil
 		best := int64(1 << 62)
-		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.NextPtr {
+		for dr := noxClient.Objs.FirstList1(); dr != nil; dr = dr.NextDrawable {
 			if dr.TypeIDVal != uint32(typ.Index()) || !noxClient.Viewport().ToScreenPos(dr.Pos()).In(noxClient.Viewport().Screen) {
 				continue
 			}

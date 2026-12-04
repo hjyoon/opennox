@@ -270,11 +270,11 @@ func TestSparkleLifetime4B6770HighAddress(t *testing.T) {
 
 func TestPixieDrawState4B6E80HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:  image.Pt(130, 250),
-		Field_8: 90,
-		Field_9: 245,
-		ZVal:    10,
-		ZVal2:   5,
+		PosVec:            image.Pt(130, 250),
+		PreviousPositionX: 90,
+		PreviousPositionY: 245,
+		ZVal:              10,
+		ZVal2:             5,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)

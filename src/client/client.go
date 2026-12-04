@@ -97,14 +97,14 @@ type Client struct {
 
 	Conn *netstr.Client
 
-	DrawableQueue []*Drawable
-	DrawableList3 []*Drawable
-	DrawableList2 []*Drawable
-	DrawableList4 []*Drawable
+	DrawableQueue     []*Drawable
+	PreWallDrawables  []*Drawable
+	PreFloorDrawables []*Drawable
+	OverlayDrawables  []*Drawable
 
-	BackWalls  []*server.Wall
-	FrontWalls []*server.Wall
-	WallsYyy   []*server.Wall
+	BackWalls        []*server.Wall
+	FrontWalls       []*server.Wall
+	DepthSortedWalls []*server.Wall
 
 	Debug struct {
 		DrawCnt       int

@@ -25,9 +25,9 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissi
 	_ = hooks.typeID("Puff")
 	tailType := hooks.typeID("MagicMissileTailLink")
 
-	prev := image.Pt(int(int32(missile.Field_8)), int(int32(missile.Field_9)))
-	dx := int(int32(uint32(missile.PosVec.X) - missile.Field_8))
-	dy := int(int32(uint32(missile.PosVec.Y) - missile.Field_9))
+	prev := image.Pt(int(int32(missile.PreviousPositionX)), int(int32(missile.PreviousPositionY)))
+	dx := int(int32(uint32(missile.PosVec.X) - missile.PreviousPositionX))
+	dy := int(int32(uint32(missile.PosVec.Y) - missile.PreviousPositionY))
 	count := hooks.sparkCount()
 	if uint32(count) != 0 {
 		for i := int32(0); ; {

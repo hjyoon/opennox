@@ -55,8 +55,8 @@ func TestInventoryStateNativeLayout(t *testing.T) {
 	align := unsafe.Alignof(drawable)
 	drawablePrefix := (unsafe.Offsetof(drawable.Field_127) + unsafe.Sizeof(drawable.Field_127) + align - 1) &^ (align - 1)
 	want := [20]uintptr{
-		pointer, drawablePrefix, unsafe.Offsetof(drawable.TypeIDVal), unsafe.Offsetof(drawable.ObjClass), unsafe.Offsetof(drawable.NextPtr),
-		unsafe.Sizeof(drawable.TypeIDVal), unsafe.Sizeof(drawable.ObjClass), unsafe.Sizeof(drawable.NextPtr),
+		pointer, drawablePrefix, unsafe.Offsetof(drawable.TypeIDVal), unsafe.Offsetof(drawable.ObjClass), unsafe.Offsetof(drawable.NextDrawable),
+		unsafe.Sizeof(drawable.TypeIDVal), unsafe.Sizeof(drawable.ObjClass), unsafe.Sizeof(drawable.NextDrawable),
 		prefix, unsafe.Offsetof(owner.InvFirstItem), unsafe.Sizeof(owner.InvFirstItem), unsafe.Sizeof(window),
 		unsafe.Sizeof(*inventoryStateNativeHeads()), pointer, 9, 4, 4, pointer, 4, 4,
 	}
@@ -90,8 +90,8 @@ func TestEquippedInventoryZoneNative465990(t *testing.T) {
 	items[2].ObjSubClass = object.SubClass(object.ArmorShield)
 	items[3].ObjClass = object.ClassWeapon
 	items[3].ObjSubClass = object.SubClass(object.ArmorShield)
-	items[0].NextPtr = &items[1]
-	items[1].NextPtr = &items[2]
+	items[0].NextDrawable = &items[1]
+	items[1].NextDrawable = &items[2]
 
 	heads := inventoryStateNativeHeads()
 	saved := *heads
@@ -206,7 +206,7 @@ func TestInventoryStateNativeOriginal(t *testing.T) {
 						if node.Next >= 0 {
 							next = nodes[node.Next]
 						}
-						if nodes[j].TypeIDVal != node.Type || uint32(nodes[j].ObjClass) != node.Class || nodes[j].NextPtr != next {
+						if nodes[j].TypeIDVal != node.Type || uint32(nodes[j].ObjClass) != node.Class || nodes[j].NextDrawable != next {
 							t.Fatal("actual C-seeded native Drawable fields differ")
 						}
 					}

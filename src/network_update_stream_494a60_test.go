@@ -107,10 +107,10 @@ func TestHandleUpdateStreamNative494A60PreservesHighAddressPlayer(t *testing.T) 
 	if entries[0x34] != sent[0].entry {
 		t.Fatalf("stored alias = %+v, want %+v", entries[0x34], sent[0].entry)
 	}
-	if dr.PosVec.X != 1005 || dr.PosVec.Y != 1197 || dr.Field_72 != frame ||
+	if dr.PosVec.X != 1005 || dr.PosVec.Y != 1197 || dr.LastNetworkUpdateFrame != frame ||
 		dr.AnimDir != 2 || dr.AnimFrameSlave != 11 || dr.AnimInd != 4 || dr.AnimStart != frame {
 		t.Fatalf("final player drawable = pos %v, tick %d, dir %d, frame %d, anim %d, start %d",
-			dr.PosVec, dr.Field_72, dr.AnimDir, dr.AnimFrameSlave, dr.AnimInd, dr.AnimStart)
+			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimDir, dr.AnimFrameSlave, dr.AnimInd, dr.AnimStart)
 	}
 }
 
@@ -138,10 +138,10 @@ func TestHandleUpdateStreamNative494A60FullComplexRecordWithoutFrame(t *testing.
 	if got := handleUpdateStreamNative494A60(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
-	if dr.PosVec.X != 300 || dr.PosVec.Y != 400 || dr.Field_72 != 91 ||
+	if dr.PosVec.X != 300 || dr.PosVec.Y != 400 || dr.LastNetworkUpdateFrame != 91 ||
 		dr.AnimDir != 7 || dr.AnimFrameSlave != 99 || dr.AnimInd != 5 || dr.AnimStart != 91 {
 		t.Fatalf("complex drawable = pos %v, tick %d, dir %d, frame %d, anim %d, start %d",
-			dr.PosVec, dr.Field_72, dr.AnimDir, dr.AnimFrameSlave, dr.AnimInd, dr.AnimStart)
+			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimDir, dr.AnimFrameSlave, dr.AnimInd, dr.AnimStart)
 	}
 }
 
@@ -170,8 +170,8 @@ func TestHandleUpdateStreamNative494A60SimpleDeltaRecord(t *testing.T) {
 	if got := handleUpdateStreamNative494A60(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
-	if indexed != dr || dr.Field_72 != 123 {
-		t.Fatalf("simple drawable index/tick = %p/%d, want %p/123", indexed, dr.Field_72, dr)
+	if indexed != dr || dr.LastNetworkUpdateFrame != 123 {
+		t.Fatalf("simple drawable index/tick = %p/%d, want %p/123", indexed, dr.LastNetworkUpdateFrame, dr)
 	}
 }
 

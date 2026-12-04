@@ -23,7 +23,7 @@ void drawTexturedFloor_481C20(nox_draw_viewport_t* vp, int v72, int v78);
 void  addDrawableLight_469140(nox_drawable* dr, nox_draw_viewport_t* vp);
 void nox_xxx_clientDrawAll_436100_draw_A();
 void nox_xxx_clientDrawAll_436100_draw_B();
-void nox_xxx_drawAllMB_475810_draw_A(nox_draw_viewport_t* vp);
+void prepareWorldViewport_475810(nox_draw_viewport_t* vp);
 int nox_xxx_drawAllMB_475810_draw_B(nox_draw_viewport_t* vp);
 void nox_xxx_drawAllMB_475810_draw_C(nox_draw_viewport_t* vp, int v36, int v7);
 int sub_436F50();

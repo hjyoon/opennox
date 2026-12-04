@@ -193,7 +193,7 @@ func testRegisteredSimpleProjectileChild4B9D70(t *testing.T, name string) {
 		case "clip-corner":
 			dr.ZVal, dr.ZVal2 = 0, 0
 		}
-		dr.Field_8, dr.Field_9 = uint32(int32(previous.X)), uint32(int32(previous.Y))
+		dr.PreviousPositionX, dr.PreviousPositionY = uint32(int32(previous.X)), uint32(int32(previous.Y))
 		dr.Deadline = frame + 30
 		if style == "expired-deadline" {
 			// Like the original, these draw callbacks do not own deadline removal.

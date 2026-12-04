@@ -43,7 +43,7 @@ func TestGame3DoorByteAndPressurePlateReadOrder(t *testing.T) {
 			}
 			reference, actual := game3TestDrawable(t), game3TestDrawable(t)
 			for _, d := range []*client.Drawable{reference, actual} {
-				d.Field_72 = 0x12345678
+				d.LastNetworkUpdateFrame = 0x12345678
 				d.Shape.Box.W = 9
 				if tc.kind == 0 {
 					d.ObjClass = object.Class(0x80)
@@ -55,7 +55,7 @@ func TestGame3DoorByteAndPressurePlateReadOrder(t *testing.T) {
 			observed := [][7]uint32{}
 			h.rw = func(p []byte) {
 				u := (*[2]byte)(unsafe.Pointer(&actual.Union))
-				observed = append(observed, [7]uint32{uint32(*cursor), uint32(len(p)), actual.Field_72, uint32(actual.ObjFlags), math.Float32bits(actual.Shape.Box.W), uint32(u[0]), uint32(u[1])})
+				observed = append(observed, [7]uint32{uint32(*cursor), uint32(len(p)), actual.LastNetworkUpdateFrame, uint32(actual.ObjFlags), math.Float32bits(actual.Shape.Box.W), uint32(u[0]), uint32(u[1])})
 				rw(p)
 			}
 			h.attachWall = func(*client.Drawable, int32, int32) {}

@@ -109,7 +109,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 			pattern := uint32(in.Fill) * 0x01010101
 			marker := new(byte)
 			makeDr := func() *client.Drawable {
-				d := &client.Drawable{ZVal: uint16(pattern), VelZ: int8(in.Fill), Field_74_4: in.Fill, Field_127: pattern, Field_8: pattern, Field_9: pattern, AnimStart: in.Frame}
+				d := &client.Drawable{ZVal: uint16(pattern), VelZ: int8(in.Fill), Field_74_4: in.Fill, Field_127: pattern, PreviousPositionX: pattern, PreviousPositionY: pattern, AnimStart: in.Frame}
 				e := d.UnionEffect()
 				e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112 = pattern, pattern, pattern, pattern, pattern
 				if in.Fill != 0 {
@@ -132,7 +132,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 					t.Fatal("unexpected update pointer")
 				}
 				e := d.UnionEffect()
-				return manaBombOriginalState499520{Pos: [2]int{d.PosVec.X, d.PosVec.Y}, Effect: [5]uint32{e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112}, Z: int16(d.ZVal), VelZ: d.VelZ, Aux: d.Field_74_4, Field127: d.Field_127, Update: update, Field8: d.Field_8, Field9: d.Field_9}
+				return manaBombOriginalState499520{Pos: [2]int{d.PosVec.X, d.PosVec.Y}, Effect: [5]uint32{e.Field_108, e.Field_109, e.Field_110, e.Field_111, e.Field_112}, Z: int16(d.ZVal), VelZ: d.VelZ, Aux: d.Field_74_4, Field127: d.Field_127, Update: update, Field8: d.PreviousPositionX, Field9: d.PreviousPositionY}
 			}
 			source := makeDr()
 			source.PosVec = image.Pt(100, 200)

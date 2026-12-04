@@ -99,7 +99,7 @@ func drawableTrailLength(dr *client.Drawable, fx *client.DrawableFX) (int, bool)
 			return count, true
 		}
 	}
-	if int32(dr.PosVec.X) != int32(dr.Field_8) || int32(dr.PosVec.Y) != int32(dr.Field_9) {
+	if int32(dr.PosVec.X) != int32(dr.PreviousPositionX) || int32(dr.PosVec.Y) != int32(dr.PreviousPositionY) {
 		return count, true
 	}
 	fx.Count = 0

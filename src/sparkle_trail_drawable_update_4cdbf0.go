@@ -20,7 +20,7 @@ type sparkleTrailDrawableHooks4CDBF0 struct {
 // updateSparkleTrailDrawable4CDBF0 replaces the PE32 callback that stored the
 // spriteLoadAdd result in an int before initializing each BlueSpark.
 func updateSparkleTrailDrawable4CDBF0(trail *client.Drawable, hooks sparkleTrailDrawableHooks4CDBF0) int {
-	prev := image.Pt(int(int32(trail.Field_8)), int(int32(trail.Field_9)))
+	prev := image.Pt(int(int32(trail.PreviousPositionX)), int(int32(trail.PreviousPositionY)))
 	delta := trail.PosVec.Sub(prev)
 	typ := hooks.typeID("BlueSpark")
 	offset := image.Point{}

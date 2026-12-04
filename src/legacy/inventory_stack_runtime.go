@@ -85,7 +85,7 @@ func cloneInventoryDrawable(source *client.Drawable) *client.Drawable {
 func markInventoryEquipped(cell *inventoryCell, code uint32) {
 	cell.equipped = 0
 	for _, head := range inventoryStateNativeHeads() {
-		for equipped := head; equipped != nil; equipped = equipped.NextPtr {
+		for equipped := head; equipped != nil; equipped = equipped.NextDrawable {
 			if equipped.NetCode32 != code {
 				continue
 			}

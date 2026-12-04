@@ -56,7 +56,7 @@ func decodeComplexObjectVisualState519410(data []byte) (complexObjectVisualState
 }
 
 func applyComplexObjectVisualState519410(dr *client.Drawable, state complexObjectVisualState519410, frame uint32) {
-	dr.Field_72 = frame
+	dr.LastNetworkUpdateFrame = frame
 	dr.SetFrameMB(int(state.Frame))
 	dr.AnimDir = state.Direction
 	if dr.AnimInd != uint32(state.Animation) {
@@ -95,7 +95,7 @@ func (c *Client) handleSimpleObjectPacketNative519410(data []byte) int {
 	}
 	if nox_client_isConnected() {
 		if dr := c.Nox_xxx_spriteCreate_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
-			dr.Field_72 = c.srv.Frame()
+			dr.LastNetworkUpdateFrame = c.srv.Frame()
 		}
 	}
 	return 9

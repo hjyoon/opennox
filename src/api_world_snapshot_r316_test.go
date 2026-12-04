@@ -115,7 +115,7 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 	if w1 == nil || w2 == nil || dr1 == nil || dr2 == nil {
 		t.Fatal("native fixture allocation failed")
 	}
-	dr1.NextPtr, cl.Objs.List1 = dr2, dr1
+	dr1.NextDrawable, cl.Objs.List1 = dr2, dr1
 	oldClient, oldServer := noxClient, noxServer
 	noxClient, noxServer = &Client{Client: cl, srv: s}, s
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })

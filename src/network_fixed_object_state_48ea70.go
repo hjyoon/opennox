@@ -46,7 +46,7 @@ func handleFixedObjectStateNative48EA70(op netmsg.Op, data []byte, hooks fixedOb
 			dr.SetLightIntensity(0)
 		}
 		dr.SetFrameMB(int(value))
-		dr.Field_72 = hooks.frame()
+		dr.LastNetworkUpdateFrame = hooks.frame()
 	default:
 		return -1
 	}

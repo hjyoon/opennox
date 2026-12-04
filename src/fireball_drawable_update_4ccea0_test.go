@@ -10,9 +10,9 @@ import (
 
 func TestUpdateFireballDrawable4CCE70NativeWidth(t *testing.T) {
 	ball := &client.Drawable{
-		PosVec:  image.Pt(108, 206),
-		Field_8: 100,
-		Field_9: 200,
+		PosVec:            image.Pt(108, 206),
+		PreviousPositionX: 100,
+		PreviousPositionY: 200,
 	}
 	spark := &client.Drawable{ZVal2: 99}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
@@ -104,7 +104,7 @@ func TestUpdateFireballDrawable4CCE70NativeWidth(t *testing.T) {
 
 func TestUpdateFireballDrawable4CCE70Guards(t *testing.T) {
 	t.Run("field 120 short circuits pause", func(t *testing.T) {
-		ball := &client.Drawable{Field_120: 1}
+		ball := &client.Drawable{FadingOut: 1}
 		pauseCalls := 0
 		got := updateFireballDrawable4CCE70(ball, 5, fireballDrawableHooks4CCEA0{
 			paused: func() bool {
@@ -118,7 +118,7 @@ func TestUpdateFireballDrawable4CCE70Guards(t *testing.T) {
 	})
 
 	t.Run("pause suppresses sparks", func(t *testing.T) {
-		ball := &client.Drawable{PosVec: image.Pt(20, 20), Field_8: 10, Field_9: 10}
+		ball := &client.Drawable{PosVec: image.Pt(20, 20), PreviousPositionX: 10, PreviousPositionY: 10}
 		typeCalls := 0
 		got := updateFireballDrawable4CCE70(ball, 5, fireballDrawableHooks4CCEA0{
 			paused: func() bool { return true },
@@ -134,7 +134,7 @@ func TestUpdateFireballDrawable4CCE70Guards(t *testing.T) {
 }
 
 func TestUpdateFireballDrawable4CCE70Stationary(t *testing.T) {
-	ball := &client.Drawable{PosVec: image.Pt(20, 30), Field_8: 20, Field_9: 30}
+	ball := &client.Drawable{PosVec: image.Pt(20, 30), PreviousPositionX: 20, PreviousPositionY: 30}
 	typeCalls := 0
 	spawned := false
 	got := updateFireballDrawable4CCE70(ball, 1, fireballDrawableHooks4CCEA0{

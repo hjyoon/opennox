@@ -235,7 +235,7 @@ func TestParticleMulDivOriginal4B0020RealDefaultUpdates(t *testing.T) {
 				}
 				p.setDrawable8(dr)
 				// Point8 equals current position so attachment does not add motion.
-				dr.Field_8, dr.Field_9 = 135, 131
+				dr.PreviousPositionX, dr.PreviousPositionY = 135, 131
 				before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(dr)), int(unsafe.Sizeof(*dr))))
 				for tick := 0; tick < 8; tick++ {
 					r.step()

@@ -41,7 +41,7 @@ func decodePlayerObjectVisualState518C30(data []byte) (playerObjectVisualState51
 }
 
 func applyPlayerObjectVisualState518C30(dr *client.Drawable, state playerObjectVisualState518C30, frame uint32) {
-	dr.Field_72 = frame
+	dr.LastNetworkUpdateFrame = frame
 	dr.SetFrameMB(int(state.Frame))
 	dr.AnimDir = state.Direction
 	if dr.AnimInd != uint32(state.Animation) {

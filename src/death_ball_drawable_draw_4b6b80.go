@@ -317,7 +317,7 @@ func advancePixieZ4B6E80(dr *client.Drawable, roll int) {
 func pixieDrawPoints4B6E80(dr *client.Drawable, vp *noxrender.Viewport) (point, tail image.Point) {
 	z := int(int16(dr.ZVal))
 	point = vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-z))
-	previous := image.Pt(int(int32(dr.Field_8)), int(int32(dr.Field_9)))
+	previous := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 	tail = vp.ToScreenPos(previous).Add(image.Pt(0, -z))
 	dx, dy := point.X-tail.X, point.Y-tail.Y
 	distanceSquared := int64(dx)*int64(dx) + int64(dy)*int64(dy)
@@ -443,7 +443,7 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 	c.r.DrawGlow(pos, dim, r, 5)
 	c.r.Data().SetColor2(bright)
 	c.r.DrawPoint(pos, r>>1, bright)
-	old := image.Pt(int(int32(dr.Field_8)), int(int32(dr.Field_9)))
+	old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 	c.r.DrawLine(pos, pos.Add(old.Sub(dr.PosVec)), bright)
 	if tick == 0 {
 		return 1
@@ -475,7 +475,7 @@ func (c *Client) drawManaBombOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewpo
 		c.r.DrawGlow(pos, manaBombOrbDim4B6B80, r, 5)
 		c.r.Data().SetColor2(manaBombOrbBright4B6B80)
 		c.r.DrawPoint(pos, r>>1, manaBombOrbBright4B6B80)
-		old := image.Pt(int(int32(dr.Field_8)), int(int32(dr.Field_9)))
+		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 		c.r.DrawLine(pos, pos.Add(old.Sub(dr.PosVec)), manaBombOrbBright4B6B80)
 	}
 	// sub_499520 creates these orbs with zero fade rate; sub_4CA720 owns
@@ -502,7 +502,7 @@ func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport)
 		c.r.DrawGlow(pos, charmOrbDim4B6B80, r, 5)
 		c.r.Data().SetColor2(charmOrbBright4B6B80)
 		c.r.DrawPoint(pos, r>>1, charmOrbBright4B6B80)
-		old := image.Pt(int(int32(dr.Field_8)), int(int32(dr.Field_9)))
+		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 		c.r.DrawLine(pos, pos.Add(old.Sub(dr.PosVec)), charmOrbBright4B6B80)
 	}
 	if tick == 0 {

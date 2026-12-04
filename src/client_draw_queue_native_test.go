@@ -35,7 +35,7 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 		c.setClientPlayerUnit(player)
 		for _, count := range []int{0, 1, 12, 13, 200, 1024, 8} {
 			c.DrawableQueue = make([]*client.Drawable, count)
-			c.WallsYyy = make([]*server.Wall, count)
+			c.DepthSortedWalls = make([]*server.Wall, count)
 			for i := range c.DrawableQueue {
 				dr := &client.Drawable{
 					PosVec:     image.Pt(random.Intn(256), random.Intn(16)),
@@ -46,14 +46,14 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 					dr.ObjClass = object.ClassDoor
 				}
 				c.DrawableQueue[i] = dr
-				c.WallsYyy[i] = &server.Wall{
+				c.DepthSortedWalls[i] = &server.Wall{
 					Dir0: byte(random.Intn(13)),
 					X5:   byte(random.Intn(16)),
 					Y6:   byte(random.Intn(6)),
 				}
 			}
 			objects := slices.Clone(c.DrawableQueue)
-			walls := slices.Clone(c.WallsYyy)
+			walls := slices.Clone(c.DepthSortedWalls)
 			sort.Slice(objects, func(i, j int) bool {
 				return drawableSortKey476160(objects[i], player)-drawableSortKey476160(objects[j], player) < 0
 			})
@@ -61,7 +61,7 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 				return legacy.Sub_476080(walls[i].C()) < legacy.Sub_476080(walls[j].C())
 			})
 			c.sortWorldDrawQueues()
-			if !slices.Equal(c.DrawableQueue, objects) || !slices.Equal(c.WallsYyy, walls) {
+			if !slices.Equal(c.DrawableQueue, objects) || !slices.Equal(c.DepthSortedWalls, walls) {
 				t.Fatalf("draw order changed for %d entries, player=%v", count, player != nil)
 			}
 		}
@@ -134,9 +134,9 @@ func TestGroundCrownWorldDraw(t *testing.T) {
 			crown := &client.Drawable{TypeIDVal: crownType}
 			cl.DrawableQueue = []*client.Drawable{crown}
 
-			cl.nox_xxx_drawAllMB_475810_draw_E(&noxrender.Viewport{})
+			cl.drawDepthSortedWorld_475810(&noxrender.Viewport{})
 			// The world draw pass records its frame after processing the drawable.
-			if drew := crown.Field_85 == world.Frame(); drew != tc.wantDraw {
+			if drew := crown.LastVisibleDrawFrame == world.Frame(); drew != tc.wantDraw {
 				t.Fatalf("ground crown drawn = %t, want %t", drew, tc.wantDraw)
 			}
 		})

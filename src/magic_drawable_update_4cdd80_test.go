@@ -11,11 +11,11 @@ import (
 
 func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 	magic := &client.Drawable{
-		PosVec:  image.Pt(140, 240),
-		Field_8: 100,
-		Field_9: 200,
-		ZVal:    5,
-		ZVal2:   6,
+		PosVec:            image.Pt(140, 240),
+		PreviousPositionX: 100,
+		PreviousPositionY: 200,
+		ZVal:              5,
+		ZVal2:             6,
 	}
 	magicEffect := magic.UnionEffect()
 	magicEffect.Field_108 = 110

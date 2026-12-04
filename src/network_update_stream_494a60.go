@@ -113,7 +113,7 @@ func applyFirstUpdateStreamDrawable494A60(
 	control, frame, animation byte,
 	hooks updateStreamHooks494A60,
 ) {
-	dr.Field_72 = hooks.frame()
+	dr.LastNetworkUpdateFrame = hooks.frame()
 	dr.AnimDir = updateStreamDirection494A60(control)
 	if dr.AnimInd != uint32(animation) {
 		dr.AnimInd = uint32(animation)
@@ -211,7 +211,7 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 			return r.off
 		}
 		if !dr.Class().Has(object.ClassComplex) {
-			dr.Field_72 = hooks.frame()
+			dr.LastNetworkUpdateFrame = hooks.frame()
 			hooks.addToIndex2D(dr)
 			curX, curY = dr.PosVec.X, dr.PosVec.Y
 			continue
@@ -236,7 +236,7 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 				return 0
 			}
 		}
-		dr.Field_72 = hooks.frame()
+		dr.LastNetworkUpdateFrame = hooks.frame()
 		dr.AnimDir = updateStreamDirection494A60(control)
 		if hasFrame {
 			dr.SetFrameMB(int(drawableFrame))

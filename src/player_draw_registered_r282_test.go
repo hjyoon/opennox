@@ -277,7 +277,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	dr.ObjClass, dr.ObjFlags = object.ClassPlayer, 0x01000004
 	dr.TypeIDVal, dr.NetCode32 = 0x7ffffffe, 10
 	dr.PosVec = image.Pt(20, 20)
-	dr.Field_8, dr.Field_9, dr.Field_5 = 20, 20, 1
+	dr.PreviousPositionX, dr.PreviousPositionY, dr.PositionUpdateFrame = 20, 20, 1
 	dr.DrawData, dr.DrawFuncPtr = unsafe.Pointer(dd), legacy.Get_nox_thing_player_draw()
 	dr.AnimInd, dr.AnimDir, dr.AnimFrameSlave = 1, tc.dir, 1
 	cl.Objs.Count, cl.Objs.List1 = 1, dr

@@ -92,7 +92,7 @@ func TestManaBombCancelProductionReceiveStartupContextV1(t *testing.T) {
 				t.Fatalf("actual packet branch consumed %d", got)
 			}
 			var positions [][2]int
-			for dr := cli.Objs.List1; dr != nil; dr = dr.NextPtr {
+			for dr := cli.Objs.List1; dr != nil; dr = dr.NextDrawable {
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 					t.Fatal("native drawable did not exceed4GiB")
 				}

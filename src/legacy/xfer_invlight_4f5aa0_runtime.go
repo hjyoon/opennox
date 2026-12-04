@@ -66,7 +66,7 @@ func invLightXferNative4F5AA0(
 			gameFlags:     deps.gameFlags,
 			firstDrawable: deps.firstDrawable,
 			nextDrawable: func(drawable *client.Drawable) *client.Drawable {
-				return drawable.NextPtr
+				return drawable.NextDrawable
 			},
 			loadDrawableCode: func(drawable *client.Drawable) uint32 {
 				return drawable.NetCode32

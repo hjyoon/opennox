@@ -152,7 +152,7 @@ func game3GlowDraw(vp *noxrender.Viewport, d *client.Drawable, moving bool, h ga
 	h.render.DrawPoint(pos, r>>1, noxcolor.RGBA5551(bright))
 	h.render.Data().SetColor2(noxcolor.RGBA5551(bright))
 	h.render.AddPoint(pos)
-	h.render.AddPointRel(image.Pt(int(int32(d.Field_8)-int32(d.PosVec.X)), int(int32(d.Field_9)-int32(d.PosVec.Y))))
+	h.render.AddPointRel(image.Pt(int(int32(d.PreviousPositionX)-int32(d.PosVec.X)), int(int32(d.PreviousPositionY)-int32(d.PosVec.Y))))
 	h.render.DrawLineFromPoints(noxcolor.RGBA5551(bright))
 	if data[13] != 0 {
 		data[14]--

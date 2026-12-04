@@ -67,7 +67,7 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 		LightDir:          0x99aa,
 		LightPenumbra:     0xbbcc,
 		Field_42:          0xddeeff01,
-		Field_43:          0x23456789,
+		SubtractLight:     0x23456789,
 		Field_44:          0xabcdef01,
 		Field_65:          0x10203040,
 		Field_66:          0x50607080,

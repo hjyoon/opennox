@@ -10,11 +10,11 @@ import (
 
 func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 	trail := &client.Drawable{
-		PosVec:  image.Pt(120, 220),
-		Field_8: 100,
-		Field_9: 200,
-		ZVal:    11,
-		ZVal2:   12,
+		PosVec:            image.Pt(120, 220),
+		PreviousPositionX: 100,
+		PreviousPositionY: 200,
+		ZVal:              11,
+		ZVal2:             12,
 	}
 	spawnedDrawables := make([]client.Drawable, 5)
 	if unsafe.Sizeof(uintptr(0)) == 8 &&

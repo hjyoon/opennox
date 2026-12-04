@@ -11,9 +11,9 @@ import (
 
 func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 	missile := &client.Drawable{
-		PosVec:  image.Pt(130, 240),
-		Field_8: 100,
-		Field_9: 200,
+		PosVec:            image.Pt(130, 240),
+		PreviousPositionX: 100,
+		PreviousPositionY: 200,
 	}
 	missileEffect := missile.UnionEffect()
 	missileEffect.Field_108 = 110

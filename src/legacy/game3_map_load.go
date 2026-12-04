@@ -277,7 +277,7 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 	case 1:
 		game3ColorLight(d, version, s)
 	case 2: // four modifier addresses use the native pointer-bearing union
-		d.Field_72 = 0
+		d.LastNetworkUpdateFrame = 0
 		d.SetActive()
 		data := (*client.DrawableUnionItem)(unsafe.Pointer(&d.Union))
 		slots := []*unsafe.Pointer{&data.EffectivenessModifier, &data.MaterialModifier, &data.FirstEnchantment, &data.SecondEnchantment}
@@ -288,7 +288,7 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 		}
 		return int32(count)
 	case 3:
-		d.Field_72 = 0
+		d.LastNetworkUpdateFrame = 0
 		d.SetActive()
 		d.Shape.Box.W = float32(int32(s.u32()))
 		d.Shape.Box.H = float32(int32(s.u32()))
@@ -309,7 +309,7 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 			}
 		}
 	}
-	d.Field_72 = 0
+	d.LastNetworkUpdateFrame = 0
 	d.SetActive()
 	return int32(count)
 }

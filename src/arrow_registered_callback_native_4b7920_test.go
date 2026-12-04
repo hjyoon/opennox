@@ -349,7 +349,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		var tail *client.Drawable
 		if spawned {
 			tail = cl.Objs.List1
-			if tail == dr || tail == nil || tail.NextPtr != dr || cl.Objs.Count != 2 || cl.Objs.List4 != tail || cl.Objs.DeadlineList != tail || tail.Deadline != frame+20 || tail.PosVec != previous || tail.UnionEffect().Field_108 != uint32(pos.X) || tail.UnionEffect().Field_109 != uint32(pos.Y) {
+			if tail == dr || tail == nil || tail.NextDrawable != dr || cl.Objs.Count != 2 || cl.Objs.List4 != tail || cl.Objs.DeadlineList != tail || tail.Deadline != frame+20 || tail.PosVec != previous || tail.UnionEffect().Field_108 != uint32(pos.X) || tail.UnionEffect().Field_109 != uint32(pos.Y) {
 				t.Fatalf("actual tail spawn/position/activation/decay/native endpoint differs: direct=%t", direct)
 			}
 			tailName := "ArrowTailLink"
@@ -360,9 +360,9 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 				t.Fatal("actual spawned tail type/callback differs")
 			}
 			// Only the real list insertion and two position-cache fields may change.
-			expectedDR.Field_93 = tail
+			expectedDR.PreviousDrawable = tail
 			if previous.X/client.Nox_drawable_2d_div == pos.X/client.Nox_drawable_2d_div && previous.Y/client.Nox_drawable_2d_div == pos.Y/client.Nox_drawable_2d_div {
-				expectedDR.Field_101 = tail
+				expectedDR.PreviousInSpatialCell = tail
 			}
 		} else if cl.Objs.Count != 1 || cl.Objs.List1 != dr {
 			t.Fatalf("callback mutated native pool/list count: direct=%t", direct)

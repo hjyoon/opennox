@@ -278,7 +278,7 @@ func TestHandleGreenBoltFXNative48EA70HighAddress(t *testing.T) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
 	sentinel := new(client.Drawable)
-	dr.NextPtr = sentinel
+	dr.NextDrawable = sentinel
 	payload := unsafe.Slice((*byte)(unsafe.Pointer(&dr.Union)), 20)
 	for i := range payload {
 		payload[i] = 0xa5
@@ -312,8 +312,8 @@ func TestHandleGreenBoltFXNative48EA70HighAddress(t *testing.T) {
 			t.Fatalf("payload tail byte %d = %#x, want %#x", i+13, got, 0xa5)
 		}
 	}
-	if dr.NextPtr != sentinel {
-		t.Fatalf("native pointer field was corrupted: got %p, want %p", dr.NextPtr, sentinel)
+	if dr.NextDrawable != sentinel {
+		t.Fatalf("native pointer field was corrupted: got %p, want %p", dr.NextDrawable, sentinel)
 	}
 	if typeCalls != 1 || spawnCalls != 1 || !reflect.DeepEqual(data, before) {
 		t.Fatalf("type/spawn/packet = %d/%d/%x, want 1/1/%x", typeCalls, spawnCalls, data, before)

@@ -241,7 +241,7 @@ func TestObeliskXferNativeRead4F6F60UsesNativeDrawablesAndRestoresCount(t *testi
 
 	first := new(client.Drawable)
 	target := new(client.Drawable)
-	first.Field_102 = target
+	first.NextMinimapDrawable = target
 
 	var inventoryCalls []obeliskXferNativeInventoryCall4F6F60
 	var syncCalls int

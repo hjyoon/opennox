@@ -13,14 +13,14 @@ import (
 
 func TestSaveClientObjectsNative51DED0OrderAndFields(t *testing.T) {
 	third := &client.Drawable{TypeIDVal: 33}
-	second := &client.Drawable{TypeIDVal: 22, NextPtr: third}
+	second := &client.Drawable{TypeIDVal: 22, NextDrawable: third}
 	first := &client.Drawable{
-		TypeIDVal:  11,
-		PosVec:     image.Pt(-7, 19),
-		NetCode32:  0x81234567,
-		ObjFlags:   object.Flags(0x10203040),
-		Flags70Val: 0x50607080,
-		NextPtr:    second,
+		TypeIDVal:    11,
+		PosVec:       image.Pt(-7, 19),
+		NetCode32:    0x81234567,
+		ObjFlags:     object.Flags(0x10203040),
+		Flags70Val:   0x50607080,
+		NextDrawable: second,
 	}
 	var events []string
 	temp := &server.Object{NetCode: 0x99}

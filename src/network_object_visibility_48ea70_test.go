@@ -23,7 +23,7 @@ func TestDecodeObjectOutOfSightState48EA70PacketWidth(t *testing.T) {
 func TestFindObjectOutOfSightDrawable48EA70SelectsCodeNamespace(t *testing.T) {
 	dynamic := &client.Drawable{NetCode32: 0x1234, ObjClass: object.ClassMonster}
 	static := &client.Drawable{NetCode32: 0x1234, ObjClass: 0x20400000}
-	dynamic.NextPtr = static
+	dynamic.NextDrawable = static
 
 	if got := findObjectOutOfSightDrawable48EA70(dynamic, 0x1234); got != dynamic {
 		t.Fatalf("dynamic lookup = %p, want %p", got, dynamic)
@@ -134,8 +134,8 @@ func TestHandleObjectInShadowsNative48EA70Fade(t *testing.T) {
 	if got := handleObjectInShadowsNative48EA70([]byte{0x33, 0x34, 0x12}, hooks); got != 3 {
 		t.Fatalf("consumed bytes = %d, want 3", got)
 	}
-	if dr.Field_120 != 1 || dr.Field_121 != 1 || dr.Field_122 != 1 {
-		t.Fatalf("visibility counters = (%d, %d, %d), want all one", dr.Field_120, dr.Field_121, dr.Field_122)
+	if dr.FadingOut != 1 || dr.WasVisible != 1 || dr.HiddenByServer != 1 {
+		t.Fatalf("visibility counters = (%d, %d, %d), want all one", dr.FadingOut, dr.WasVisible, dr.HiddenByServer)
 	}
 	if want := []string{"connected", "first", "fade-enabled", "local", "tick-rate", "transparent-fade"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("callback order = %v, want %v", calls, want)
@@ -145,7 +145,7 @@ func TestHandleObjectInShadowsNative48EA70Fade(t *testing.T) {
 func TestHandleObjectInShadowsNative48EA70ImmediateRemoval(t *testing.T) {
 	dynamic := &client.Drawable{NetCode32: 0x1234, ObjClass: object.ClassMonster}
 	static := &client.Drawable{NetCode32: 0x1234, ObjClass: 0x20400000}
-	dynamic.NextPtr = static
+	dynamic.NextDrawable = static
 	var calls []string
 	hooks := objectInShadowsHooks48EA70{
 		connected:     func() bool { return true },

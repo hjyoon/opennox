@@ -42,7 +42,7 @@ func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4
 		}
 	}
 
-	prev := image.Pt(int(int32(magic.Field_8)), int(int32(magic.Field_9)))
+	prev := image.Pt(int(int32(magic.PreviousPositionX)), int(int32(magic.PreviousPositionY)))
 	delta := magic.PosVec.Sub(prev)
 	sparkType := hooks.typeID("BlueSpark")
 	offset := image.Point{}

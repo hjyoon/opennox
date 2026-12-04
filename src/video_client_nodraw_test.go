@@ -61,7 +61,7 @@ func TestClientDrawNoRenderingAllowsNilInput(t *testing.T) {
 	})
 
 	noxflags.SetEngine(noxflags.EngineNoRendering)
-	if !(&Client{Client: &client.Client{}}).nox_xxx_client_435F80_draw() {
+	if !(&Client{Client: &client.Client{}}).runClientFrame_435F80() {
 		t.Fatal("headless draw stopped client update")
 	}
 }

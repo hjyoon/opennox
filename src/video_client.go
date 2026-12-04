@@ -67,7 +67,7 @@ func (c *Client) playMovieFile(name string) {
 }
 
 func (c *Client) clientDraw() bool {
-	return c.nox_xxx_client_435F80_draw()
+	return c.runClientFrame_435F80()
 }
 
 func (c *Client) copyPixBuffer() {

@@ -38,10 +38,10 @@ func TestSimpleProjectileDrawKindFor4B9D70(t *testing.T) {
 
 func TestSimpleProjectileDrawGeometryHighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:  image.Pt(150, 260),
-		Field_8: uint32(120),
-		Field_9: uint32(240),
-		ZVal:    12,
+		PosVec:            image.Pt(150, 260),
+		PreviousPositionX: uint32(120),
+		PreviousPositionY: uint32(240),
+		ZVal:              12,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
@@ -67,8 +67,8 @@ func TestSimpleProjectileDrawGeometryHighAddress(t *testing.T) {
 		t.Fatalf("horizontal state = %+v, want %+v", state, wantHorizontal)
 	}
 
-	dr.Field_8 = uint32(155)
-	dr.Field_9 = uint32(200)
+	dr.PreviousPositionX = uint32(155)
+	dr.PreviousPositionY = uint32(200)
 	state = spiderSpitDrawStateFor4B9D70(dr, vp)
 	wantVertical := spiderSpitDrawState4B9D70{
 		point: image.Pt(60, 68),

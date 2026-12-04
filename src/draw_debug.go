@@ -40,7 +40,7 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	r := c.r
 
 	cl := nox_color_green
-	if dr.Field_72 >= c.srv.Frame() {
+	if dr.LastNetworkUpdateFrame >= c.srv.Frame() {
 		cl = nox_color_yellow_2589772
 	}
 	r.Data().SetColor2(cl)

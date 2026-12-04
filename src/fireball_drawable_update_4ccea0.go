@@ -23,18 +23,18 @@ type fireballDrawableHooks4CCEA0 struct {
 // legacy helper indexed the native-width drawable as uint32_t[], so PosVec and
 // every field after the first widened pointer were read from the wrong bytes.
 func updateFireballDrawable4CCE70(ball *client.Drawable, power int, hooks fireballDrawableHooks4CCEA0) int {
-	if ball.Field_120 != 0 || hooks.paused() {
+	if ball.FadingOut != 0 || hooks.paused() {
 		return 1
 	}
 	sparkType := hooks.typeID("Spark")
-	dx := int(int32(uint32(ball.PosVec.X) - ball.Field_8))
-	dy := int(int32(uint32(ball.PosVec.Y) - ball.Field_9))
+	dx := int(int32(uint32(ball.PosVec.X) - ball.PreviousPositionX))
+	dy := int(int32(uint32(ball.PosVec.Y) - ball.PreviousPositionY))
 	count := (abs(dx) + abs(dy)) / 7
 	for range count {
 		fraction := hooks.random(0, 100)
 		pos := image.Pt(
-			int(int32(ball.Field_8+uint32(dx*fraction/100))),
-			int(int32(ball.Field_9+uint32(dy*fraction/100))),
+			int(int32(ball.PreviousPositionX+uint32(dx*fraction/100))),
+			int(int32(ball.PreviousPositionY+uint32(dy*fraction/100))),
 		)
 		spark := hooks.spawn(sparkType, pos)
 		if spark == nil {

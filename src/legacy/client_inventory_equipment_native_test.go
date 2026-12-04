@@ -27,15 +27,15 @@ func TestClientInventoryEquippedListKeepsLayerOrderAndNativeLinks(t *testing.T) 
 		t.Fatalf("armor layer = %d", got)
 	}
 	if sub_4623E0(a, layer) != nil || sub_4623E0(b, layer) != a || sub_4623E0(c, layer) != a ||
-		heads[layer] != first || first.NextPtr != middle || middle.Field_93 != first ||
-		middle.NextPtr != last || last.Field_93 != middle {
-		t.Fatalf("equipped layer links differ: head %p, first next %p, middle next %p, last prev %p", heads[layer], first.NextPtr, middle.NextPtr, last.Field_93)
+		heads[layer] != first || first.NextDrawable != middle || middle.PreviousDrawable != first ||
+		middle.NextDrawable != last || last.PreviousDrawable != middle {
+		t.Fatalf("equipped layer links differ: head %p, first next %p, middle next %p, last prev %p", heads[layer], first.NextDrawable, middle.NextDrawable, last.PreviousDrawable)
 	}
-	if got := sub_461F90(0x900003); got != c || first.NextPtr != last || last.Field_93 != first ||
-		middle.NextPtr != nil || middle.Field_93 != nil {
-		t.Fatalf("middle unlink = %p, list %p/%p", got, first.NextPtr, last.Field_93)
+	if got := sub_461F90(0x900003); got != c || first.NextDrawable != last || last.PreviousDrawable != first ||
+		middle.NextDrawable != nil || middle.PreviousDrawable != nil {
+		t.Fatalf("middle unlink = %p, list %p/%p", got, first.NextDrawable, last.PreviousDrawable)
 	}
-	if got := sub_461F90(0x900001); got != a || heads[layer] != last || last.Field_93 != nil {
+	if got := sub_461F90(0x900001); got != a || heads[layer] != last || last.PreviousDrawable != nil {
 		t.Fatalf("head unlink = %p, head %p", got, heads[layer])
 	}
 	if sub_461F90(0x900002) != b || heads[layer] != nil || sub_461F90(0x900002) != nil {

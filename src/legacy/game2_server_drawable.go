@@ -27,7 +27,7 @@ func nox_xxx_cliNextMinimapObj_459EC0(p *C.nox_drawable) *C.nox_drawable {
 
 //export sub_45A010
 func sub_45A010(p *C.nox_drawable) *C.nox_drawable {
-	return (*C.nox_drawable)((*client.Drawable)(unsafe.Pointer(p)).Field104().C())
+	return (*C.nox_drawable)((*client.Drawable)(unsafe.Pointer(p)).NextPlayerDrawable_45A010().C())
 }
 
 //export nox_drawable_next_45A070

@@ -35,7 +35,7 @@ func (s *Drawable) LightXferData() [DrawableLightXferSize]byte {
 	putU16(28, s.LightDir)
 	putU16(30, s.LightPenumbra)
 	putU32(32, s.Field_42)
-	putU32(36, s.Field_43)
+	putU32(36, s.SubtractLight)
 	putU32(40, s.Field_44)
 	for i, v := range s.data_45 {
 		putU32(44+4*i, v)
@@ -77,7 +77,7 @@ func (s *Drawable) ApplyLightXferData(in *[DrawableLightXferSize]byte) {
 	s.LightDir = u16(28)
 	s.LightPenumbra = u16(30)
 	s.Field_42 = u32(32)
-	s.Field_43 = u32(36)
+	s.SubtractLight = u32(36)
 	s.Field_44 = u32(40)
 	for i := range s.data_45 {
 		s.data_45[i] = u32(44 + 4*i)

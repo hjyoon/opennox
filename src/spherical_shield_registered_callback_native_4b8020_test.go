@@ -306,7 +306,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 			}
 		} else {
 			shield = cl.Objs.List1
-			if shield == nil || shield == target || cl.Objs.Count != 2 || shield.NextPtr != target || shield.TypeIDVal != uint32(c.Things.IndByID(typeName)) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() || shield.DrawData != c.Things.TypeByID(typeName).DrawData || shield.PosVec != pos.Add(image.Pt(0, 3)) || shield.UnionEffect().Field_108 != uint32(code) {
+			if shield == nil || shield == target || cl.Objs.Count != 2 || shield.NextDrawable != target || shield.TypeIDVal != uint32(c.Things.IndByID(typeName)) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() || shield.DrawData != c.Things.TypeByID(typeName).DrawData || shield.PosVec != pos.Add(image.Pt(0, 3)) || shield.UnionEffect().Field_108 != uint32(code) {
 				t.Fatal("actual 8-direction shield packet/type/native endpoint differs")
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(shield.C()) <= 0xffffffff || uintptr(target.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {

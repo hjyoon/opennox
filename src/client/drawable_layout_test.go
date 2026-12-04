@@ -10,8 +10,8 @@ import (
 
 func TestDrawableNetCode32PreservesHighBits(t *testing.T) {
 	dynamic := &Drawable{NetCode32: 0x80001234}
-	static := &Drawable{NetCode32: 0x80001234, ObjClass: 0x20000000, NextPtr: dynamic}
-	low := &Drawable{NetCode32: 0x1234, NextPtr: static}
+	static := &Drawable{NetCode32: 0x80001234, ObjClass: 0x20000000, NextDrawable: dynamic}
+	low := &Drawable{NetCode32: 0x1234, NextDrawable: static}
 	drawables := clientDrawables{List1: low}
 	if got := drawables.ByNetCode32(0x80001234); got != dynamic {
 		t.Fatalf("dynamic DWORD code returned %p, want %p", got, dynamic)
@@ -202,9 +202,9 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_0", unsafe.Offsetof(dr.Field_0)},
 		{"Field_2", unsafe.Offsetof(dr.Field_2)},
 		{"PosVec", unsafe.Offsetof(dr.PosVec)},
-		{"Field_5", unsafe.Offsetof(dr.Field_5)},
+		{"Field_5", unsafe.Offsetof(dr.PositionUpdateFrame)},
 		{"TeamVal", unsafe.Offsetof(dr.TeamVal)},
-		{"Field_8", unsafe.Offsetof(dr.Field_8)},
+		{"Field_8", unsafe.Offsetof(dr.PreviousPositionX)},
 		{"Shape", unsafe.Offsetof(dr.Shape)},
 		{"ZSizeMin", unsafe.Offsetof(dr.ZSizeMin)},
 		{"TypeIDVal", unsafe.Offsetof(dr.TypeIDVal)},
@@ -216,20 +216,20 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"DrawData", unsafe.Offsetof(dr.DrawData)},
 		{"Field_83", unsafe.Offsetof(dr.Field_83)},
 		{"Field_84", unsafe.Offsetof(dr.Field_84)},
-		{"Field_85", unsafe.Offsetof(dr.Field_85)},
-		{"Field_87", unsafe.Offsetof(dr.Field_87)},
-		{"Field_88", unsafe.Offsetof(dr.Field_88)},
+		{"Field_85", unsafe.Offsetof(dr.LastVisibleDrawFrame)},
+		{"Field_87", unsafe.Offsetof(dr.NextExpiringDrawable)},
+		{"Field_88", unsafe.Offsetof(dr.PreviousExpiringDrawable)},
 		{"Deadline", unsafe.Offsetof(dr.Deadline)},
-		{"Field_90", unsafe.Offsetof(dr.Field_90)},
-		{"Field_94", unsafe.Offsetof(dr.Field_94)},
-		{"Field_95", unsafe.Offsetof(dr.Field_95)},
+		{"Field_90", unsafe.Offsetof(dr.NextSightOccluder)},
+		{"Field_94", unsafe.Offsetof(dr.NextUpdatingDrawable)},
+		{"Field_95", unsafe.Offsetof(dr.PreviousUpdatingDrawable)},
 		{"InClientUpdateList", unsafe.Offsetof(dr.InClientUpdateList)},
 		{"Field_97", unsafe.Offsetof(dr.Field_97)},
-		{"Field_99", unsafe.Offsetof(dr.Field_99)},
-		{"Field_100", unsafe.Offsetof(dr.Field_100)},
-		{"Field_102", unsafe.Offsetof(dr.Field_102)},
-		{"Field_104", unsafe.Offsetof(dr.Field_104)},
-		{"Field_106", unsafe.Offsetof(dr.Field_106)},
+		{"Field_99", unsafe.Offsetof(dr.SpatialCellHeadSlot)},
+		{"Field_100", unsafe.Offsetof(dr.NextInSpatialCell)},
+		{"Field_102", unsafe.Offsetof(dr.NextMinimapDrawable)},
+		{"Field_104", unsafe.Offsetof(dr.NextPlayer)},
+		{"Field_106", unsafe.Offsetof(dr.NextAudioDrawable)},
 		{"Union", unsafe.Offsetof(dr.Union)},
 		{"Field_113", unsafe.Offsetof(dr.Field_113)},
 		{"Field_114", unsafe.Offsetof(dr.Field_114)},

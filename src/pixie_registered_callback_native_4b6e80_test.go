@@ -207,7 +207,7 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		case "negative-prev":
 			previous = image.Pt(-5, -10)
 		}
-		dr.Field_8, dr.Field_9 = uint32(int32(previous.X)), uint32(int32(previous.Y))
+		dr.PreviousPositionX, dr.PreviousPositionY = uint32(int32(previous.X)), uint32(int32(previous.Y))
 		dr.Deadline = frame + 30
 		if style == "expired-deadline" {
 			// Original PixieDraw does not own the update-time deadline removal.

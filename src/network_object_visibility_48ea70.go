@@ -47,7 +47,7 @@ func decodeObjectOutOfSightState48EA70(data []byte) (objectOutOfSightState48EA70
 func findObjectOutOfSightDrawable48EA70(first *client.Drawable, code uint16) *client.Drawable {
 	wantStatic := nox_xxx_netTestHighBit_578B70(code)
 	wantID := uint32(nox_xxx_netClearHighBit_578B30(code))
-	for dr := first; dr != nil; dr = dr.NextPtr {
+	for dr := first; dr != nil; dr = dr.NextDrawable {
 		isStatic := dr.Class()&0x20400000 != 0
 		if isStatic == wantStatic && dr.NetCode32 == wantID {
 			return dr
@@ -112,9 +112,9 @@ func handleObjectInShadowsNative48EA70(data []byte, hooks objectInShadowsHooks48
 	// GAME.EXE writes all three visibility counters before selecting the fade
 	// or immediate-removal path. These are native fields 120..122, not byte
 	// offsets 480..488 in a widened Drawable.
-	dr.Field_121 = 1
-	dr.Field_120 = 1
-	dr.Field_122 = 1
+	dr.WasVisible = 1
+	dr.FadingOut = 1
+	dr.HiddenByServer = 1
 
 	if hooks.fadeObjects() {
 		if dr != hooks.localDrawable() {

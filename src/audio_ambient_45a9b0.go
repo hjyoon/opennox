@@ -156,7 +156,7 @@ func (s *nativeAudioEffectsState) updateDrawableLoops(first, listener *client.Dr
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	pruned := false
-	for source := first; source != nil; source = source.Field_106 {
+	for source := first; source != nil; source = source.NextAudioDrawable {
 		if source.AudioLoop == 0 {
 			continue
 		}

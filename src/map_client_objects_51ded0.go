@@ -27,7 +27,7 @@ func saveClientObjectsNative51DED0(h saveClientObjectsHooks51DED0) error {
 		h.newObject == nil || h.saveObject == nil || h.freeObject == nil {
 		return fmt.Errorf("incomplete client-object save hooks")
 	}
-	for dr := h.first(); dr != nil; dr = dr.NextPtr {
+	for dr := h.first(); dr != nil; dr = dr.NextDrawable {
 		typeInd := int(dr.TypeIDVal)
 		if h.serverVisible(typeInd) || !h.saveable(typeInd) {
 			continue

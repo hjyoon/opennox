@@ -44,7 +44,7 @@ func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
 	)
 	for y := ys; y <= ye; y++ {
 		for x := xs; x <= xe; x++ {
-			for dr := c.Objs.Index2D[x][y]; dr != nil; dr = dr.Field100() {
+			for dr := c.Objs.Index2D[x][y]; dr != nil; dr = dr.NextSpatialDrawable() {
 				if !c.DrawableInSight_4984B0(dr) {
 					continue
 				}
@@ -64,12 +64,12 @@ func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
 }
 
 func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
-	for _, dr := range c.DrawableList2 {
+	for _, dr := range c.PreFloorDrawables {
 		c.drawCreatureBackEffects(vp, dr)
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
-		dr.Field_121 = 1
+		dr.WasVisible = 1
 		legacy.Sub_476AE0(vp, dr)
 		if dr.Flags70()&0x40 != 0 {
 			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
@@ -79,15 +79,15 @@ func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.Field_33 = 0
-		if dr.Field_120 == 0 && dr.Field_122 == 0 {
-			dr.Field_85 = c.srv.Frame()
+		dr.SightEdgeVisible = 0
+		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 	}
-	c.DrawableList2 = c.DrawableList2[:0]
+	c.PreFloorDrawables = c.PreFloorDrawables[:0]
 }
 
-func (c *Client) nox_xxx_client_435F80_draw() bool {
+func (c *Client) runClientFrame_435F80() bool {
 	if c.Inp == nil && noxflags.HasEngine(noxflags.EngineNoRendering) {
 		return true
 	}
@@ -133,7 +133,7 @@ func (c *Client) nox_xxx_client_435F80_draw() bool {
 	if nox_client_isConnected() {
 		legacy.Nox_xxx_cliToggleObsWindow_4357A0()
 	}
-	c.nox_xxx_clientDrawAll_436100_draw()
+	c.drawClientScene_436100()
 	c.sub_49BB40()
 	c.sub_49BA70()
 	c.maybeScreenshot()
@@ -148,11 +148,11 @@ func (c *Client) nox_xxx_client_435F80_draw() bool {
 	return !c.Objs.LoadError
 }
 
-func (c *Client) nox_xxx_clientDrawAll_436100_draw() {
+func (c *Client) drawClientScene_436100() {
 	c.Debug.DrawCnt++
-	v0 := platformTicks()
+	frameTicks := platformTicks()
 	isTick := false
-	if int(v0-memmap.Uint64(0x5D4594, 814532)) >= int(memmap.Int32(0x587000, 85748)) {
+	if int(frameTicks-memmap.Uint64(0x5D4594, 814532)) >= int(memmap.Int32(0x587000, 85748)) {
 		isTick = true
 		nox_ticks_reset_416D40()
 	}
@@ -163,7 +163,7 @@ func (c *Client) nox_xxx_clientDrawAll_436100_draw() {
 		return
 	}
 	noxflags.UnsetEngine(noxflags.EnginePause)
-	*memmap.PtrUint64(0x5D4594, 814532) = v0
+	*memmap.PtrUint64(0x5D4594, 814532) = frameTicks
 	*memmap.PtrUint32(0x5D4594, 811916) = c.srv.Frame()
 	vp := c.Viewport()
 	if memmap.Uint32(0x587000, 85744) != 0 {
@@ -189,7 +189,7 @@ func (c *Client) nox_xxx_clientDrawAll_436100_draw() {
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		legacy.Nox_xxx_clientDrawAll_436100_draw_A()
 	} else if c.ClientPlayerUnit() != nil && nox_client_isConnected() {
-		c.nox_xxx_drawAllMB_475810_draw(vp)
+		c.drawWorldScene_475810(vp)
 		legacy.Nox_xxx_drawMinimapAndLines_4738E0()
 	} else {
 		c.r.ClearScreen(color.Black)
@@ -199,8 +199,8 @@ func (c *Client) nox_xxx_clientDrawAll_436100_draw() {
 		legacy.Sub_436F50()
 	}
 	if noxflags.HasGame(noxflags.GameFlag4) {
-		v13 := platformTicks() - memmap.Uint64(0x5D4594, 811908)
-		if v13 > 10000 && !noxflags.HasGame(noxflags.GameHost) {
+		disconnectElapsed := platformTicks() - memmap.Uint64(0x5D4594, 811908)
+		if disconnectElapsed > 10000 && !noxflags.HasGame(noxflags.GameHost) {
 			noxflags.UnsetGame(noxflags.GameFlag4)
 		}
 	}
@@ -238,9 +238,9 @@ func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
 	c.Objs.EachInRect(rect, c.addDrawableLight_469140)
 }
 
-func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
+func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	r := c.r
-	c.nox_xxx_drawAllMB_475810_draw_A(vp)
+	c.prepareWorldViewport_475810(vp)
 	if vp.Jiggle12 < 0 {
 		vp.Jiggle12 = -1 - vp.Jiggle12
 	} else if vp.Jiggle12 > 0 {
@@ -249,7 +249,7 @@ func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
 	partViewportOff = vp.ToWorldPos(image.Pt(0, 0))
 	xmin := int(vp.World.Min.X) / common.GridStep
 	ymin := int(vp.World.Min.Y) / common.GridStep
-	c.WallsYyy = c.WallsYyy[:0]
+	c.DepthSortedWalls = c.DepthSortedWalls[:0]
 	c.BuildSightPolygon_496150(vp)
 	c.drawSightMask_496150()
 	disableDraw := false
@@ -270,21 +270,21 @@ func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
 		return
 	}
 	c.updateVisibleLightGrid_468F80(vp)
-	v10 := legacy.Nox_xxx_drawAllMB_475810_draw_B(vp) != 0
-	c.sub_4765F0(vp)
-	c.sub_4754F0(vp)
-	if v10 {
+	floorReady := legacy.Nox_xxx_drawAllMB_475810_draw_B(vp) != 0
+	c.applyMotionDrawQuality_4765F0(vp)
+	c.buildWorldDrawQueues_4754F0(vp)
+	if floorReady {
 		c.drawFloor_481C20(vp)
 		c.drawOutsideSightScanlines_4C5500(vp)
 	} else {
 		r.ClearScreen(color.Black)
 	}
-	c.sub_475F10(vp)
-	c.nox_client_queueWallsDraw(vp, xmin, ymin)
+	c.drawPreWallSprites_475F10(vp)
+	c.queueWorldWalls_475810(vp, xmin, ymin)
 	c.nox_client_drawBackWalls(vp)
-	c.sub_475FE0(vp)
+	c.drawOverlaySprites_475FE0(vp)
 	c.drawSelection(vp)
-	c.nox_xxx_drawAllMB_475810_draw_E(vp)
+	c.drawDepthSortedWorld_475810(vp)
 	r.partfx.Draw()
 	legacy.Sub_4C5060(vp)
 	c.nox_client_maybeDrawFrontWalls(vp)
@@ -298,26 +298,26 @@ func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
 	c.sub_45AB40()
 	r.SetRectFullScreen()
 	*memmap.PtrUint32(0x973F18, 68) = 1
-	c.sub_476680()
+	c.restoreDrawQuality_476680()
 }
 
-func (c *Client) sub_4765F0(vp *noxrender.Viewport) {
-	c.savedHighResFloors = legacy.Get_nox_client_highResFloors_154952()
-	c.savedHighResFrontWalls = legacy.Get_nox_client_highResFrontWalls_80820()
+func (c *Client) applyMotionDrawQuality_4765F0(vp *noxrender.Viewport) {
+	c.savedHighResFloors_6E008C = legacy.Get_nox_client_highResFloors_154952()
+	c.savedHighResFrontWalls_6E0090 = legacy.Get_nox_client_highResFrontWalls_80820()
 	if dr := c.ClientPlayerUnit(); dr != nil && !nox_client_lockHighResFloors_1193152 {
-		v2 := dr.AnimInd
-		if (v2 == 3 || v2 == 6 || v2 == 45) && (vp.World.Min.X-c.val1096556 >= 4 || vp.World.Min.Y-c.val1096560 >= 4) {
+		animation := dr.AnimInd
+		if (animation == 3 || animation == 6 || animation == 45) && (vp.World.Min.X-c.previousQualityViewX_6E0100 >= 4 || vp.World.Min.Y-c.previousQualityViewY_6E0104 >= 4) {
 			legacy.Set_nox_client_highResFloors_154952(0)
 			legacy.Set_nox_client_highResFrontWalls_80820(0)
 		}
-		c.val1096556 = vp.World.Min.X
-		c.val1096560 = vp.World.Min.Y
+		c.previousQualityViewX_6E0100 = vp.World.Min.X
+		c.previousQualityViewY_6E0104 = vp.World.Min.Y
 	}
 }
 
-func (c *Client) sub_476680() {
-	legacy.Set_nox_client_highResFloors_154952(c.savedHighResFloors)
-	legacy.Set_nox_client_highResFrontWalls_80820(c.savedHighResFrontWalls)
+func (c *Client) restoreDrawQuality_476680() {
+	legacy.Set_nox_client_highResFloors_154952(c.savedHighResFloors_6E008C)
+	legacy.Set_nox_client_highResFrontWalls_80820(c.savedHighResFrontWalls_6E0090)
 }
 
 func (c *Client) drawOutsideSightScanlines_4C5500(vp *noxrender.Viewport) {
@@ -354,7 +354,7 @@ func (c *Client) drawOutsideSightScanlines_4C5500(vp *noxrender.Viewport) {
 	}
 }
 
-func (c *Client) nox_client_queueWallsDraw(vp *noxrender.Viewport, xmin, ymin int) { // nox_xxx_drawAllMB_475810_draw_C
+func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) { // nox_xxx_drawAllMB_475810_draw_C
 	xend := xmin + vp.Size.X/common.GridStep + 3
 	yend := ymin + vp.Size.Y/common.GridStep + 5
 	c.srv.Walls.EachMapWallInGridRect(image.Rect(xmin, ymin, xend, yend), func(wl *server.Wall) {
@@ -370,8 +370,8 @@ func (c *Client) nox_client_queueWallsDraw(vp *noxrender.Viewport, xmin, ymin in
 }
 
 func (c *Client) nox_client_drawBackWalls(vp *noxrender.Viewport) {
-	for _, v20 := range c.BackWalls {
-		legacy.Nox_xxx_drawWalls_473C10(vp, v20)
+	for _, wall := range c.BackWalls {
+		legacy.Nox_xxx_drawWalls_473C10(vp, wall)
 	}
 	c.BackWalls = c.BackWalls[:0]
 }
@@ -390,13 +390,13 @@ func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox
 	c.FrontWalls = c.FrontWalls[:0]
 }
 
-func (c *Client) sub_475F10(vp *noxrender.Viewport) {
-	for _, dr := range c.DrawableList3 {
+func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
+	for _, dr := range c.PreWallDrawables {
 		c.drawCreatureBackEffects(vp, dr)
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
-		dr.Field_121 = 1
+		dr.WasVisible = 1
 		c.callDrawableDraw4B6B80(dr, vp)
 		if dr.Flags70()&0x40 != 0 {
 			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
@@ -406,30 +406,30 @@ func (c *Client) sub_475F10(vp *noxrender.Viewport) {
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.Field_33 = 0
-		if dr.Field_120 == 0 && dr.Field_122 == 0 {
-			dr.Field_85 = c.srv.Frame()
+		dr.SightEdgeVisible = 0
+		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 	}
-	c.DrawableList3 = c.DrawableList3[:0]
+	c.PreWallDrawables = c.PreWallDrawables[:0]
 }
 
-func (c *Client) sub_475FE0(vp *noxrender.Viewport) {
-	for _, dr := range c.DrawableList4 {
+func (c *Client) drawOverlaySprites_475FE0(vp *noxrender.Viewport) {
+	for _, dr := range c.OverlayDrawables {
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
-		dr.Field_121 = 1
+		dr.WasVisible = 1
 		c.callDrawableDraw4B6B80(dr, vp)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.Field_33 = 0
-		if dr.Field_120 == 0 && dr.Field_122 == 0 {
-			dr.Field_85 = c.srv.Frame()
+		dr.SightEdgeVisible = 0
+		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 	}
-	c.DrawableList4 = c.DrawableList4[:0]
+	c.OverlayDrawables = c.OverlayDrawables[:0]
 }
 
 func drawableSortKey4761B0(dr, player *client.Drawable) int32 {
@@ -482,7 +482,7 @@ func (s drawDepthOrder[T]) Swap(i, j int) {
 }
 
 func (c *Client) sortWorldDrawQueues() {
-	objects, walls := c.DrawableQueue, c.WallsYyy
+	objects, walls := c.DrawableQueue, c.DepthSortedWalls
 	n := max(len(objects), len(walls))
 	if n < 2 {
 		return
@@ -503,57 +503,57 @@ func (c *Client) sortWorldDrawQueues() {
 	}
 }
 
-func (c *Client) nox_xxx_drawAllMB_475810_draw_E(vp *noxrender.Viewport) {
+func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
 	c.sortWorldDrawQueues()
 	objects := c.DrawableQueue
-	walls := c.WallsYyy
-	sy := math.MaxInt32
+	walls := c.DepthSortedWalls
+	spriteDepthY := math.MaxInt32
 	if len(objects) > 0 {
-		sy = objects[0].Pos().Y
+		spriteDepthY = objects[0].Pos().Y
 	}
-	wy := math.MaxInt32
+	wallDepthY := math.MaxInt32
 	if len(walls) > 0 {
-		wy = legacy.Sub_476080(walls[0].C())
+		wallDepthY = legacy.Sub_476080(walls[0].C())
 	}
 LOOP:
 	for len(objects) > 0 || len(walls) > 0 {
-		if sy >= wy {
+		if spriteDepthY >= wallDepthY {
 			if len(walls) != 0 {
 				legacy.Nox_xxx_drawWalls_473C10(vp, walls[0])
 				walls = walls[1:]
 				if len(walls) != 0 {
-					wy = legacy.Sub_476080(walls[0].C())
+					wallDepthY = legacy.Sub_476080(walls[0].C())
 					continue
 				}
 			}
-			wy = math.MaxInt32
+			wallDepthY = math.MaxInt32
 			continue
 		}
 		if len(objects) == 0 {
-			sy = math.MaxInt32
+			spriteDepthY = math.MaxInt32
 			continue
 		}
 		dr := objects[0]
 		objects = objects[1:]
 		if len(objects) > 0 {
-			sy = objects[0].Pos().Y
+			spriteDepthY = objects[0].Pos().Y
 		} else {
-			sy = math.MaxInt32
+			spriteDepthY = math.MaxInt32
 		}
 		// Each team has its own crown. GAME.EXE only hides the ground sprite
 		// in free-for-all games when a crown is already held.
 		if dr.TypeIDVal == memmap.Uint32(0x5D4594, 1096448) && c.srv.Teams.First() == nil {
-			for v25 := c.Objs.FirstPlayerList(); v25 != nil; v25 = v25.Field104() {
-				if v25.HasEnchant(server.ENCHANT_CROWN) {
+			for player := c.Objs.FirstPlayerList(); player != nil; player = player.NextPlayerDrawable_45A010() {
+				if player.HasEnchant(server.ENCHANT_CROWN) {
 					continue LOOP
 				}
 			}
 		}
-		v26 := dr.Class()
-		if !((v26&6 == 0) || c.srv.Frame()-dr.Field_72 <= 5) {
-			if v26&2 != 0 {
-				v27 := dr.AnimInd
-				if !(v27 == 9 || v27 == 10) {
+		class := dr.Class()
+		if !((class&6 == 0) || c.srv.Frame()-dr.LastNetworkUpdateFrame <= 5) {
+			if class&2 != 0 {
+				animation := dr.AnimInd
+				if !(animation == 9 || animation == 10) {
 					continue
 				}
 			} else if c.ClientPlayerUnit() != dr {
@@ -567,14 +567,14 @@ LOOP:
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.Field_33 = 0
+		dr.SightEdgeVisible = 0
 		if dr.Flags70()&0x40 != 0 {
 			legacy.Nox_xxx_drawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects(vp, dr)
 		legacy.Sub_495BB0(dr, vp)
-		if dr.Field_120 == 0 && dr.Field_122 == 0 {
-			dr.Field_85 = c.srv.Frame()
+		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 		if legacy.Sub_459DB0(dr) != 0 {
 			c.Objs.MinimapAdd(dr, 1)
@@ -586,48 +586,48 @@ LOOP:
 	c.DrawableQueue = c.DrawableQueue[:0]
 }
 
-func (c *Client) sub_4754F0(vp *noxrender.Viewport) {
+func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {
 	rect := image.Rectangle{
 		Min: vp.World.Min,
 		Max: vp.World.Min.Add(vp.Size).Add(image.Pt(0, 128)),
 	}
 	c.DrawableQueue = c.DrawableQueue[:0]
-	c.DrawableList3 = c.DrawableList3[:0]
-	c.DrawableList2 = c.DrawableList2[:0]
-	c.DrawableList4 = c.DrawableList4[:0]
+	c.PreWallDrawables = c.PreWallDrawables[:0]
+	c.PreFloorDrawables = c.PreFloorDrawables[:0]
+	c.OverlayDrawables = c.OverlayDrawables[:0]
 	c.BackWalls = c.BackWalls[:0]
 	c.FrontWalls = c.FrontWalls[:0]
-	c.Objs.EachInRect(rect, c.nox_xxx_spriteAddQueue_475560_draw)
+	c.Objs.EachInRect(rect, c.queueWorldDrawable_475560)
 }
 
-func (c *Client) nox_xxx_spriteAddQueue_475560_draw(dr *client.Drawable) {
+func (c *Client) queueWorldDrawable_475560(dr *client.Drawable) {
 	if spriteBackWallQueueNative4756E0(dr) {
-		c.DrawableList2 = append(c.DrawableList2, dr)
+		c.PreFloorDrawables = append(c.PreFloorDrawables, dr)
 		return
 	}
 	if spriteFrontQueueNative475740(dr) {
-		c.DrawableList3 = append(c.DrawableList3, dr)
+		c.PreWallDrawables = append(c.PreWallDrawables, dr)
 		return
 	}
 	if spriteOverlayQueueNative4757A0(dr) {
-		c.DrawableList4 = append(c.DrawableList4, dr)
+		c.OverlayDrawables = append(c.OverlayDrawables, dr)
 		return
 	}
 	if spriteWorldQueueNative4757D0(dr) {
 		if legacy.Get_nox_client_fadeObjects_80836() != 0 || dr == c.ClientPlayerUnit() || c.DrawableInSight_4984B0(dr) {
-			if dr.Field_122 == 0 {
+			if dr.HiddenByServer == 0 {
 				if c.DrawableInSight_4984B0(dr) {
-					dr.Field_121 = 1
-					dr.Field_120 = 0
+					dr.WasVisible = 1
+					dr.FadingOut = 0
 				} else {
-					if dr.Field_121 == 0 || (dr.ObjClass&0x6 != 0) {
+					if dr.WasVisible == 0 || (dr.ObjClass&0x6 != 0) {
 						return
 					}
-					dr.Field_120 = 1
+					dr.FadingOut = 1
 				}
 			}
-			if (dr.Field_120 != 0 || dr.Field_122 != 0) && (c.srv.Frame()-dr.Field_85) > c.srv.TickRate() {
-				dr.Field_120 = 0
+			if (dr.FadingOut != 0 || dr.HiddenByServer != 0) && (c.srv.Frame()-dr.LastVisibleDrawFrame) > c.srv.TickRate() {
+				dr.FadingOut = 0
 			} else {
 				c.DrawableQueue = append(c.DrawableQueue, dr)
 			}
@@ -663,7 +663,7 @@ func spriteWorldQueueNative4757D0(dr *client.Drawable) bool {
 	return client.DrawableWorldQueue(dr)
 }
 
-func (c *Client) nox_xxx_drawAllMB_475810_draw_A(vp *noxrender.Viewport) {
+func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 	if *memmap.PtrUint32(0x5D4594, 1096448) == 0 {
 		*memmap.PtrUint32(0x5D4594, 1096448) = uint32(c.Things.IndByID("Crown"))
 	}
@@ -779,7 +779,7 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 				if dist := dx2 + dy2; dist <= dlimit {
 					intens3 := divFixed16_4C1C70(intens2+radialLightBias_5A9BF8, 66*dist*int(memmap.Uint32(0x587000, 142324))/intensitySquared+0x10000)
 					if intens3 > radialLightBias_5A9BF8 {
-						c.accumulateLightCell_4695E0(x, y, dr.LightColor, 8*(intens3-radialLightBias_5A9BF8), dr.Field_43 != 0)
+						c.accumulateLightCell_4695E0(x, y, dr.LightColor, 8*(intens3-radialLightBias_5A9BF8), dr.SubtractLight != 0)
 					}
 					xx = gridOffset.X
 					yy = gridOffset.Y

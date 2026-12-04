@@ -80,8 +80,8 @@ func drawObjectSetTint(color int32) {
 
 func drawObjectFade4C4770(vp *noxrender.Viewport, dr *client.Drawable) {
 	ghost := dr.Field27() == uint32(legacyWords.dword_5d4594_1321520)
-	if dr.Field_120 != 0 {
-		alpha := 1 - float64(gameFrame()-dr.Field_85)/float64(int32(gameFPS()))
+	if dr.FadingOut != 0 {
+		alpha := 1 - float64(gameFrame()-dr.LastVisibleDrawFrame)/float64(int32(gameFPS()))
 		if alpha < 0 {
 			alpha = 0.001
 		}
@@ -109,13 +109,13 @@ func drawObjectInvisibility4C4770(dr, local *client.Drawable, player *server.Pla
 		return true
 	}
 	pos := dr.Pos()
-	dx, dy := int32(pos.X)-int32(dr.Field_8), int32(pos.Y)-int32(dr.Field_9)
+	dx, dy := int32(pos.X)-int32(dr.PreviousPositionX), int32(pos.Y)-int32(dr.PreviousPositionY)
 	if dx > -4 && dx < 4 && dy > -4 && dy < 4 && local != nil && !local.HasEnchant(server.ENCHANT_INFRAVISION) && !sameTeam {
 		return false
 	}
 	var distance int32
 	if dx != 0 || dy != 0 {
-		scale := int32(dr.Field_5) - int32(dr.Field_10)
+		scale := int32(dr.PositionUpdateFrame) - int32(dr.PreviousPositionFrame)
 		if scale == 0 {
 			scale = 1
 		}

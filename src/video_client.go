@@ -29,7 +29,7 @@ func (c *Client) DrawGeneral(a1 bool) error {
 		sub_4B05D0()
 		return nil
 	}
-	legacy.Sub_431290()
+	legacy.StopPlaybackAudioVoices_431290()
 	legacy.MusicModule.Sub_43DBD0()
 	legacy.Dialogs.Sub_44D8F0()
 	for legacy.MusicModule.Sub_43DC40() || legacy.Dialogs.Sub_44D930() {

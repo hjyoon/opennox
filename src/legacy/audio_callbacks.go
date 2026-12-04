@@ -22,7 +22,7 @@ func audioNativeCall(callback, object unsafe.Pointer) int32 {
 	case audioCallbackIdentities[2]:
 		return sub_4BD9B0Native(object)
 	case audioCallbackIdentities[3]:
-		return sub_4873C0Native(object)
+		return refreshAudioContext_4873C0(object)
 	}
 	if fn := audioDeviceCallbacks[callback]; fn != nil {
 		return fn(object)

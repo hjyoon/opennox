@@ -38,7 +38,7 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 			ctx := &contexts[0]
 			ctx.Group.Init()
 			ctx.Methods = legacy.AudioMethodsFixtureClass().Methods
-			ctx.Format60 = [7]uint32{4, 2, 22050, 2, 2, 0, 256}
+			ctx.PlaybackFormat = [7]uint32{4, 2, 22050, 2, 2, 0, 256}
 			if result := legacy.AudioMethodsFixtureContextCreate(ctx); result != 0 || audioDev == 0 || ctx.Limit != 24 {
 				t.Fatalf("real C context creation: %d / %x / limit%d", result, audioDev, ctx.Limit)
 			}
@@ -72,7 +72,7 @@ func TestAudioDefaultMethodsNativeCABI(t *testing.T) {
 			b.Data, b.Size = &data[0], uint32(len(data))
 			var expectedFormat unsafe.Pointer
 			if fallback {
-				expectedFormat = unsafe.Pointer(&ctx.Format60[0])
+				expectedFormat = unsafe.Pointer(&ctx.PlaybackFormat[0])
 			} else {
 				b.Format = &format[0]
 				expectedFormat = unsafe.Pointer(b.Format)

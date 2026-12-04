@@ -248,7 +248,7 @@ func sub_4BD9B0Native(p unsafe.Pointer) int32 {
 
 func sub_4BDA60Native(p unsafe.Pointer) {
 	sub_4BDA80Native(p)
-	sub_486E90Native(p)
+	unlinkAudioVoice_486E90(p)
 	sub_4BD7A0Native(p)
 }
 

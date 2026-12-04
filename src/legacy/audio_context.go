@@ -9,16 +9,16 @@ import (
 
 var audioGlobalOwner *audioGlobalNative
 
-func sub_431270Native() {
-	if p := audioPointers.audioPlaybackContext; p != nil {
-		sub_487680Native(p)
-		audioPointers.audioPlaybackContext = nil
+func releasePlaybackAudioContext_431270() {
+	if context := audioPointers.playbackContext_6991F4; context != nil {
+		destroyAudioContext_487680(context)
+		audioPointers.playbackContext_6991F4 = nil
 	}
 }
 
-func sub_431290Native() {
-	if p := audioPointers.audioPlaybackContext; p != nil {
-		sub_487970Native(p, -1)
+func stopPlaybackAudioVoices_431290() {
+	if context := audioPointers.playbackContext_6991F4; context != nil {
+		stopAudioVoicesByKind_487970(context, -1)
 	}
 }
 
@@ -78,128 +78,128 @@ func audioBusyEnd(busy *int32) int32 {
 	return result
 }
 
-func sub_486E30Native(p, voice unsafe.Pointer) int32 {
-	ctx, v := (*AudioContextNative)(p), (*AudioVoiceNative)(voice)
-	v.Context = ctx
+func linkAudioVoice_486E30(contextPtr, voicePtr unsafe.Pointer) int32 {
+	ctx, voice := (*AudioContextNative)(contextPtr), (*AudioVoiceNative)(voicePtr)
+	voice.Context = ctx
 	ctx.Count++
 	ctx.Busy++
-	ctx.Voices.append(&v.Link)
+	ctx.Voices.append(&voice.Link)
 	return int32(audioBusyEnd(&ctx.Busy))
 }
 
-func sub_486E90Native(p unsafe.Pointer) int32 {
-	v := (*AudioVoiceNative)(p)
-	ctx := v.Context
-	v.Link.remove()
+func unlinkAudioVoice_486E90(voicePtr unsafe.Pointer) int32 {
+	voice := (*AudioVoiceNative)(voicePtr)
+	ctx := voice.Context
+	voice.Link.remove()
 	ctx.Count--
 	ctx.Busy++
-	v.Link.remove()
+	voice.Link.remove()
 	return int32(audioBusyEnd(&ctx.Busy))
 }
 
-func sub_486FA0Native(p unsafe.Pointer) unsafe.Pointer {
-	result := sub_486FE0Native(p)
-	if result != nil {
-		class := (*AudioClassNative)(p)
+func registerAudioDevice_486FA0(classPtr unsafe.Pointer) unsafe.Pointer {
+	device := createAudioDevice_486FE0(classPtr)
+	if device != nil {
+		class := (*AudioClassNative)(classPtr)
 		class.State |= 1
-		sub_487050Native(result)
+		linkAudioDevice_487050(device)
 		if class.Flags&2 != 0 {
 			*memmap.PtrUint32(0x5D4594, 1193332) = 1
 		}
 	}
-	return result
+	return device
 }
 
-func sub_486FE0Native(p unsafe.Pointer) unsafe.Pointer {
-	d := (*AudioDeviceNative)(audioNativeAlloc(unsafe.Sizeof(AudioDeviceNative{})))
-	if d == nil {
+func createAudioDevice_486FE0(classPtr unsafe.Pointer) unsafe.Pointer {
+	device := (*AudioDeviceNative)(audioNativeAlloc(unsafe.Sizeof(AudioDeviceNative{})))
+	if device == nil {
 		return nil
 	}
-	d.Link.init()
-	d.Class = (*AudioClassNative)(p)
-	if audioNativeCall(d.Class.Create, unsafe.Pointer(d)) == 0 {
-		return unsafe.Pointer(d)
+	device.Link.init()
+	device.Class = (*AudioClassNative)(classPtr)
+	if audioNativeCall(device.Class.Create, unsafe.Pointer(device)) == 0 {
+		return unsafe.Pointer(device)
 	}
-	sub_487030Native(unsafe.Pointer(d))
+	freeAudioDevice_487030(unsafe.Pointer(device))
 	return nil
 }
 
-func sub_487030Native(p unsafe.Pointer) {
-	d := (*AudioDeviceNative)(p)
-	audioNativeVoid(d.Class.Destroy, p)
-	d.Class.State &^= 1
-	audioNativeFree(p)
+func freeAudioDevice_487030(devicePtr unsafe.Pointer) {
+	device := (*AudioDeviceNative)(devicePtr)
+	audioNativeVoid(device.Class.Destroy, devicePtr)
+	device.Class.State &^= 1
+	audioNativeFree(devicePtr)
 }
 
-func sub_487050Native(p unsafe.Pointer) {
-	audioNativeGlobal().Devices.append(&(*AudioDeviceNative)(p).Link)
+func linkAudioDevice_487050(device unsafe.Pointer) {
+	audioNativeGlobal().Devices.append(&(*AudioDeviceNative)(device).Link)
 }
 
-func sub_487070Native(p unsafe.Pointer) {
-	sub_487090Native(p)
-	sub_487030Native(p)
+func destroyAudioDevice_487070(device unsafe.Pointer) {
+	unlinkAudioDevice_487090(device)
+	freeAudioDevice_487030(device)
 	*memmap.PtrUint32(0x5D4594, 1193332) = 0
 }
 
-func sub_487090Native(p unsafe.Pointer) { (*AudioDeviceNative)(p).Link.remove() }
+func unlinkAudioDevice_487090(device unsafe.Pointer) { (*AudioDeviceNative)(device).Link.remove() }
 
-func sub_4870A0Native() {
+func destroyAllAudioDevices_4870A0() {
 	for n := audioNativeGlobal().Devices.first(); n != nil; {
 		next := n.next()
-		sub_487070Native(unsafe.Pointer(n))
+		destroyAudioDevice_487070(unsafe.Pointer(n))
 		n = next
 	}
 }
 
-func sub_4870E0Native(out unsafe.Pointer) unsafe.Pointer {
-	n := audioNativeGlobal().Devices.first()
-	*(*unsafe.Pointer)(out) = unsafe.Pointer(n)
-	return unsafe.Pointer(n)
+func firstAudioDevice_4870E0(cursor unsafe.Pointer) unsafe.Pointer {
+	firstDevice := audioNativeGlobal().Devices.first()
+	*(*unsafe.Pointer)(cursor) = unsafe.Pointer(firstDevice)
+	return unsafe.Pointer(firstDevice)
 }
 
-func sub_487100Native(out unsafe.Pointer) unsafe.Pointer {
-	p := (*unsafe.Pointer)(out)
-	if *p != nil {
-		*p = unsafe.Pointer((*AudioDeviceNative)(*p).Link.next())
+func nextAudioDevice_487100(cursor unsafe.Pointer) unsafe.Pointer {
+	device := (*unsafe.Pointer)(cursor)
+	if *device != nil {
+		*device = unsafe.Pointer((*AudioDeviceNative)(*device).Link.next())
 	}
-	return *p
+	return *device
 }
 
-func sub_487150Native(index int32, format unsafe.Pointer) unsafe.Pointer {
-	requested := int32(index)
-	if requested == -1 {
-		requested = 0
+func acquireAudioContext_487150(contextIndex int32, format unsafe.Pointer) unsafe.Pointer {
+	requestedIndex := int32(contextIndex)
+	if requestedIndex == -1 {
+		requestedIndex = 0
 	}
-	if requested < 0 {
+	if requestedIndex < 0 {
 		return nil
 	}
 	var device unsafe.Pointer
 	var slot int32
-	sub_487360Native(int32(requested), unsafe.Pointer(&device), (*int32)(unsafe.Pointer(&slot)))
+	resolveAudioContextSlot_487360(int32(requestedIndex), unsafe.Pointer(&device), (*int32)(unsafe.Pointer(&slot)))
 	if device == nil {
 		return nil
 	}
-	d := (*AudioDeviceNative)(device)
-	if slot < 0 || slot >= int32(len(d.Contexts)) {
+	audioDevice := (*AudioDeviceNative)(device)
+	if slot < 0 || slot >= int32(len(audioDevice.Contexts)) {
 		return nil
 	}
-	v := d.Contexts[slot]
-	if v == nil {
-		v = (*AudioContextNative)(sub_4871C0Native(device, int32(slot), format))
-		if v == nil {
+	ctx := audioDevice.Contexts[slot]
+	if ctx == nil {
+		ctx = (*AudioContextNative)(createAudioDeviceContext_4871C0(device, int32(slot), format))
+		if ctx == nil {
 			return nil
 		}
-		v.Priority = requested
-		sub_487310Native(unsafe.Pointer(v))
+		ctx.Priority = requestedIndex
+		linkAudioContext_487310(unsafe.Pointer(ctx))
 	}
-	v.Users++
-	return unsafe.Pointer(v)
+	ctx.Users++
+	return unsafe.Pointer(ctx)
 }
 
-func sub_4871C0Native(device unsafe.Pointer, index int32, format unsafe.Pointer) unsafe.Pointer {
-	d := (*AudioDeviceNative)(device)
-	// Native arrays have sixteen slots, matching the original device owner.
-	if index < 0 || index >= int32(len(d.Contexts)) {
+func createAudioDeviceContext_4871C0(devicePtr unsafe.Pointer, slot int32, format unsafe.Pointer) unsafe.Pointer {
+	device := (*AudioDeviceNative)(devicePtr)
+	// Native arrays have sixteen slots, matching the original devicePtr owner.
+	if slot < 0 || slot >= int32(len(device.Contexts)) {
 		return nil
 	}
 	ctx := (*AudioContextNative)(audioNativeAlloc(unsafe.Sizeof(AudioContextNative{})))
@@ -207,66 +207,66 @@ func sub_4871C0Native(device unsafe.Pointer, index int32, format unsafe.Pointer)
 		return nil
 	}
 	ctx.Link.init()
-	ctx.Index, ctx.Device = int32(index), d
-	d.Count++
-	d.Contexts[index] = ctx
-	ctx.Methods = d.Class.Methods
+	ctx.Index, ctx.Device = int32(slot), device
+	device.Count++
+	device.Contexts[slot] = ctx
+	ctx.Methods = device.Class.Methods
 	ctx.Voices.init()
 	ctx.Group.Init()
 	ctx.Interval = 33
 	ctx.Update = audioCallbackIdentities[3]
 	if format != nil {
-		sub_487590Native(unsafe.Pointer(ctx), format)
+		setAudioContextFormat_487590(unsafe.Pointer(ctx), format)
 	}
-	if audioNativeCall(d.Class.ContextCreate, unsafe.Pointer(ctx)) == 0 {
+	if audioNativeCall(device.Class.ContextCreate, unsafe.Pointer(ctx)) == 0 {
 		return unsafe.Pointer(ctx)
 	}
-	sub_4872C0Native(unsafe.Pointer(ctx))
+	freeAudioDeviceContext_4872C0(unsafe.Pointer(ctx))
 	return nil
 }
 
-func sub_4872C0Native(p unsafe.Pointer) {
-	ctx := (*AudioContextNative)(p)
-	sub_487910Native(p, -1)
-	d := ctx.Device
-	audioNativeVoid(d.Class.ContextDestroy, p)
-	d.Contexts[ctx.Index] = nil
-	d.Count--
-	if int32(d.Count) < 0 {
-		d.Count = 0
+func freeAudioDeviceContext_4872C0(contextPtr unsafe.Pointer) {
+	ctx := (*AudioContextNative)(contextPtr)
+	destroyAudioVoicesByKind_487910(contextPtr, -1)
+	device := ctx.Device
+	audioNativeVoid(device.Class.ContextDestroy, contextPtr)
+	device.Contexts[ctx.Index] = nil
+	device.Count--
+	if int32(device.Count) < 0 {
+		device.Count = 0
 	}
-	audioNativeFree(p)
+	audioNativeFree(contextPtr)
 }
 
-func sub_487310Native(p unsafe.Pointer) int32 {
+func linkAudioContext_487310(context unsafe.Pointer) int32 {
 	g := audioNativeGlobal()
 	g.Busy++
-	g.Contexts.append(&(*AudioContextNative)(p).Link)
+	g.Contexts.append(&(*AudioContextNative)(context).Link)
 	return int32(audioBusyEnd(&g.Busy))
 }
 
-func sub_487360Native(index int32, device unsafe.Pointer, slot *int32) unsafe.Pointer {
-	remaining := int32(index)
-	n := audioNativeGlobal().Devices.first()
-	for n != nil {
-		d := (*AudioDeviceNative)(unsafe.Pointer(n))
-		if remaining < int32(d.Limit) {
+func resolveAudioContextSlot_487360(contextIndex int32, deviceOut unsafe.Pointer, slotOut *int32) unsafe.Pointer {
+	remaining := int32(contextIndex)
+	node := audioNativeGlobal().Devices.first()
+	for node != nil {
+		device := (*AudioDeviceNative)(unsafe.Pointer(node))
+		if remaining < int32(device.Limit) {
 			break
 		}
-		remaining -= int32(d.Limit)
-		n = n.next()
+		remaining -= int32(device.Limit)
+		node = node.next()
 	}
-	*(*unsafe.Pointer)(device) = unsafe.Pointer(n)
-	if n != nil {
-		*slot = int32(remaining)
-		return unsafe.Pointer(slot)
+	*(*unsafe.Pointer)(deviceOut) = unsafe.Pointer(node)
+	if node != nil {
+		*slotOut = int32(remaining)
+		return unsafe.Pointer(slotOut)
 	}
-	*slot = -1
+	*slotOut = -1
 	return nil
 }
 
-func sub_4873C0Native(p unsafe.Pointer) int32 {
-	ctx := (*AudioContextNative)(p)
+func refreshAudioContext_4873C0(contextPtr unsafe.Pointer) int32 {
+	ctx := (*AudioContextNative)(contextPtr)
 	if ctx.Busy != 0 {
 		return -2146304000
 	}
@@ -288,17 +288,17 @@ func sub_4873C0Native(p unsafe.Pointer) int32 {
 	}
 	updated := ctx.Master != nil && ctx.Master.IsUpdated() || ctx.Group.IsUpdated()
 	ctx.Last = now
-	for n := ctx.Voices.first(); n != nil; {
-		next := n.next()
-		v := (*AudioVoiceNative)(unsafe.Pointer(n))
-		if v.Flags&1 != 0 && v.Buffer != nil {
-			v.Group.Update()
-			if updated || v.Group.IsUpdated() || v.Master != nil && v.Master.IsUpdated() || v.OwnerGroup != nil && v.OwnerGroup.IsUpdated() {
-				sub_4BD840Native(unsafe.Pointer(v))
-				audioNativeVoid(v.Methods.Refresh, unsafe.Pointer(v))
+	for node := ctx.Voices.first(); node != nil; {
+		next := node.next()
+		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
+		if voice.Flags&1 != 0 && voice.Buffer != nil {
+			voice.Group.Update()
+			if updated || voice.Group.IsUpdated() || voice.Master != nil && voice.Master.IsUpdated() || voice.OwnerGroup != nil && voice.OwnerGroup.IsUpdated() {
+				sub_4BD840Native(unsafe.Pointer(voice))
+				audioNativeVoid(voice.Methods.Refresh, unsafe.Pointer(voice))
 			}
 		}
-		n = next
+		node = next
 	}
 	if ctx.Master != nil {
 		ctx.Master.ClearUpdated()
@@ -307,109 +307,109 @@ func sub_4873C0Native(p unsafe.Pointer) int32 {
 	return 0
 }
 
-func sub_487590Native(p unsafe.Pointer, format unsafe.Pointer) unsafe.Pointer {
-	(*AudioContextNative)(p).Format60 = *(*[7]uint32)(unsafe.Pointer(format))
-	return p
+func setAudioContextFormat_487590(context unsafe.Pointer, format unsafe.Pointer) unsafe.Pointer {
+	(*AudioContextNative)(context).PlaybackFormat = *(*[7]uint32)(unsafe.Pointer(format))
+	return context
 }
 
-func sub_4875B0Native(out unsafe.Pointer) unsafe.Pointer {
-	n := audioNativeGlobal().Contexts.first()
-	*(*unsafe.Pointer)(out) = unsafe.Pointer(n)
-	return unsafe.Pointer(n)
+func firstAudioContext_4875B0(cursor unsafe.Pointer) unsafe.Pointer {
+	firstContext := audioNativeGlobal().Contexts.first()
+	*(*unsafe.Pointer)(cursor) = unsafe.Pointer(firstContext)
+	return unsafe.Pointer(firstContext)
 }
 
-func sub_4875D0Native(out unsafe.Pointer) unsafe.Pointer {
-	p := (*unsafe.Pointer)(out)
-	if *p != nil {
-		*p = unsafe.Pointer((*AudioContextNative)(*p).Link.next())
+func nextAudioContext_4875D0(cursor unsafe.Pointer) unsafe.Pointer {
+	ctx := (*unsafe.Pointer)(cursor)
+	if *ctx != nil {
+		*ctx = unsafe.Pointer((*AudioContextNative)(*ctx).Link.next())
 	}
-	return *p
+	return *ctx
 }
 
-func sub_4875F0Native() int32 {
+func destroyAllAudioContexts_4875F0() int32 {
 	g := audioNativeGlobal()
 	g.Busy++
 	for n := g.Contexts.first(); n != nil; {
 		next := n.next()
-		sub_487680Native(unsafe.Pointer(n))
+		destroyAudioContext_487680(unsafe.Pointer(n))
 		n = next
 	}
 	return int32(audioBusyEnd(&g.Busy))
 }
 
-func sub_487680Native(p unsafe.Pointer) {
-	sub_4876A0Native(p)
-	sub_4872C0Native(p)
+func destroyAudioContext_487680(context unsafe.Pointer) {
+	unlinkAudioContext_4876A0(context)
+	freeAudioDeviceContext_4872C0(context)
 }
 
-func sub_4876A0Native(p unsafe.Pointer) unsafe.Pointer {
+func unlinkAudioContext_4876A0(context unsafe.Pointer) unsafe.Pointer {
 	g := audioNativeGlobal()
 	g.Busy++
-	(*AudioContextNative)(p).Link.remove()
+	(*AudioContextNative)(context).Link.remove()
 	audioBusyEnd(&g.Busy)
 	// The historical mixed pointer/status return is ignored by every caller.
 	return nil
 }
 
-func sub_487750Native(p unsafe.Pointer) unsafe.Pointer {
-	ctx := (*AudioContextNative)(p)
+func createAudioContextVoice_487750(contextPtr unsafe.Pointer) unsafe.Pointer {
+	ctx := (*AudioContextNative)(contextPtr)
 	if ctx.Count >= ctx.Limit {
 		return nil
 	}
-	v := sub_4BD720Native(p)
-	if v != nil {
-		sub_486E30Native(p, v)
+	voice := sub_4BD720Native(contextPtr)
+	if voice != nil {
+		linkAudioVoice_486E30(contextPtr, voice)
 	}
-	return v
+	return voice
 }
 
-func sub_487790Native(p unsafe.Pointer, count int32) int32 {
-	var n int32
-	if sub_487750Native(p) != nil {
-		n++
-		for left := int32(count) - 1; left != 0 && sub_487750Native(p) != nil; left-- {
-			n++
+func allocateAudioContextVoices_487790(context unsafe.Pointer, count int32) int32 {
+	var created int32
+	if createAudioContextVoice_487750(context) != nil {
+		created++
+		for left := int32(count) - 1; left != 0 && createAudioContextVoice_487750(context) != nil; left-- {
+			created++
 		}
 	}
-	return int32(n)
+	return int32(created)
 }
 
-func sub_4877D0Native(p, out unsafe.Pointer) unsafe.Pointer {
-	n := (*AudioContextNative)(p).Voices.first()
-	*(*unsafe.Pointer)(out) = unsafe.Pointer(n)
-	return unsafe.Pointer(n)
+func firstAudioVoice_4877D0(context, cursor unsafe.Pointer) unsafe.Pointer {
+	firstVoice := (*AudioContextNative)(context).Voices.first()
+	*(*unsafe.Pointer)(cursor) = unsafe.Pointer(firstVoice)
+	return unsafe.Pointer(firstVoice)
 }
 
-func sub_4877F0Native(out unsafe.Pointer) unsafe.Pointer {
-	p := (*unsafe.Pointer)(out)
-	if *p != nil {
-		*p = unsafe.Pointer((*AudioVoiceNative)(*p).Link.next())
+func nextAudioVoice_4877F0(cursor unsafe.Pointer) unsafe.Pointer {
+	voice := (*unsafe.Pointer)(cursor)
+	if *voice != nil {
+		*voice = unsafe.Pointer((*AudioVoiceNative)(*voice).Link.next())
 	}
-	return *p
+	return *voice
 }
 
-func sub_487810Native(p unsafe.Pointer, kind int32) unsafe.Pointer {
+func selectAudioVoice_487810(context unsafe.Pointer, kind int32) unsafe.Pointer {
 	if kind == -1 {
 		kind = 1
 	}
-	level := uint32(0xffffffff)
+	selectedGain := uint32(0xffffffff)
 	activePriority, idlePriority := int32(127), int32(127)
 	var active, idle *AudioVoiceNative
-	for n := (*AudioContextNative)(p).Voices.first(); n != nil; n = n.next() {
-		v := (*AudioVoiceNative)(unsafe.Pointer(n))
-		if v.Kind != int32(kind) {
+	for node := (*AudioContextNative)(context).Voices.first(); node != nil; node = node.next() {
+		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
+		if voice.Kind != int32(kind) {
 			continue
 		}
-		if v.Flags&0x15 == 0 {
-			return unsafe.Pointer(v)
+		if voice.Flags&0x15 == 0 {
+			return unsafe.Pointer(voice)
 		}
-		if v.Flags&1 != 0 {
-			gain := v.Mixed.Timers[0].Current
-			if v.Priority < activePriority || v.Priority == activePriority && gain < level && level-gain >= 0x666 {
-				active, activePriority, level = v, v.Priority, gain
+		if voice.Flags&1 != 0 {
+			gain := voice.Mixed.Timers[0].Current
+			if voice.Priority < activePriority || voice.Priority == activePriority && gain < selectedGain && selectedGain-gain >= 0x666 {
+				active, activePriority, selectedGain = voice, voice.Priority, gain
 			}
-		} else if v.Priority < idlePriority {
-			idle, idlePriority = v, v.Priority
+		} else if voice.Priority < idlePriority {
+			idle, idlePriority = voice, voice.Priority
 		}
 	}
 	if idle != nil && idlePriority <= activePriority {
@@ -418,67 +418,67 @@ func sub_487810Native(p unsafe.Pointer, kind int32) unsafe.Pointer {
 	return unsafe.Pointer(active)
 }
 
-func sub_487910Native(p unsafe.Pointer, kind int32) int32 {
-	for n := (*AudioContextNative)(p).Voices.first(); n != nil; {
-		next := n.next()
-		v := (*AudioVoiceNative)(unsafe.Pointer(n))
-		if kind == -1 || v.Kind == int32(kind) {
-			sub_4BDA60Native(unsafe.Pointer(v))
+func destroyAudioVoicesByKind_487910(context unsafe.Pointer, kind int32) int32 {
+	for node := (*AudioContextNative)(context).Voices.first(); node != nil; {
+		next := node.next()
+		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
+		if kind == -1 || voice.Kind == int32(kind) {
+			sub_4BDA60Native(unsafe.Pointer(voice))
 		}
-		n = next
+		node = next
 	}
 	return 0
 }
 
-func sub_487970Native(p unsafe.Pointer, kind int32) unsafe.Pointer {
-	for n := (*AudioContextNative)(p).Voices.first(); n != nil; {
-		next := n.next()
-		v := (*AudioVoiceNative)(unsafe.Pointer(n))
-		if kind == -1 || v.Kind == int32(kind) {
-			sub_4BDA80Native(unsafe.Pointer(v))
+func stopAudioVoicesByKind_487970(context unsafe.Pointer, kind int32) unsafe.Pointer {
+	for node := (*AudioContextNative)(context).Voices.first(); node != nil; {
+		next := node.next()
+		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
+		if kind == -1 || voice.Kind == int32(kind) {
+			sub_4BDA80Native(unsafe.Pointer(voice))
 		}
-		n = next
+		node = next
 	}
 	return nil // discarded historical callback/status residue
 }
 
-func sub_487C30Native(p unsafe.Pointer) {
-	b := (*AudioBufferNative)(p)
-	b.Data, b.Size, b.Format, b.Field24 = nil, 0, nil, 0
-	b.Chunks.init()
+func initAudioBuffer_487C30(bufferPtr unsafe.Pointer) {
+	buffer := (*AudioBufferNative)(bufferPtr)
+	buffer.Data, buffer.Size, buffer.Format, buffer.Field24 = nil, 0, nil, 0
+	buffer.Chunks.init()
 }
 
-func sub_487C50Native(p, chunk unsafe.Pointer) int32 {
-	b, c := (*AudioBufferNative)(p), (*AudioChunkNative)(chunk)
-	b.Chunks.append(&c.Link)
-	b.Size += c.Size
-	c.Buffer = b
-	return int32(b.Size)
+func appendAudioChunk_487C50(bufferPtr, chunkPtr unsafe.Pointer) int32 {
+	buffer, chunk := (*AudioBufferNative)(bufferPtr), (*AudioChunkNative)(chunkPtr)
+	buffer.Chunks.append(&chunk.Link)
+	buffer.Size += chunk.Size
+	chunk.Buffer = buffer
+	return int32(buffer.Size)
 }
 
-func sub_487C80Native(p unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Pointer((*AudioBufferNative)(p).Chunks.first())
+func firstAudioBufferChunk_487C80(buffer unsafe.Pointer) unsafe.Pointer {
+	return unsafe.Pointer((*AudioBufferNative)(buffer).Chunks.first())
 }
 
-func sub_487D00Native(p *uint32) int32 {
-	v := (*[6]uint32)(unsafe.Pointer(p))
-	result := v[2] * v[3] * v[4]
-	if v[1] == 1 {
-		result >>= 2
+func computeAudioFormatRate_487D00(formatPtr *uint32) int32 {
+	format := (*[6]uint32)(unsafe.Pointer(formatPtr))
+	byteRate := format[2] * format[3] * format[4]
+	if format[1] == 1 {
+		byteRate >>= 2
 	}
-	v[5] = result
-	return int32(result)
+	format[5] = byteRate
+	return int32(byteRate)
 }
 
-func sub_487D30Native(p, data unsafe.Pointer, size int32) unsafe.Pointer {
-	c := (*AudioChunkNative)(p)
-	c.Size, c.Data = uint32(size), (*byte)(data)
-	c.Link.init()
-	c.Buffer = nil
-	return p
+func initAudioChunk_487D30(chunkPtr, data unsafe.Pointer, size int32) unsafe.Pointer {
+	chunk := (*AudioChunkNative)(chunkPtr)
+	chunk.Size, chunk.Data = uint32(size), (*byte)(data)
+	chunk.Link.init()
+	chunk.Buffer = nil
+	return chunkPtr
 }
 
-func sub_487D60Native(p unsafe.Pointer) unsafe.Pointer {
-	(*AudioChunkNative)(p).Buffer = nil
-	return p
+func clearAudioChunkBuffer_487D60(chunk unsafe.Pointer) unsafe.Pointer {
+	(*AudioChunkNative)(chunk).Buffer = nil
+	return chunk
 }

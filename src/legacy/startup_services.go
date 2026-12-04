@@ -18,13 +18,13 @@ func Sub_42EDC0() { resetFocusCallbacks() }
 
 func Sub_451970() { Game2AudioShutdownNative() }
 
-func Sub_431270() { sub_431270Native() }
+func ReleasePlaybackAudioContext_431270() { releasePlaybackAudioContext_431270() }
 
-func Sub_431290() { sub_431290Native() }
+func StopPlaybackAudioVoices_431290() { stopPlaybackAudioVoices_431290() }
 
-func Sub_4875F0() { sub_4875F0Native() }
+func Sub_4875F0() { destroyAllAudioContexts_4875F0() }
 
-func Sub_4870A0() { sub_4870A0Native() }
+func Sub_4870A0() { destroyAllAudioDevices_4870A0() }
 
 func Sub_431370() int {
 	// The original initializes a four-byte text-input helper and stores its

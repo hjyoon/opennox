@@ -340,7 +340,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	if screen == 255 {
 		legacyAddressableWords.dword_5d4594_831276 = 1140457472
 	}
-	sub_431290Native()
+	stopPlaybackAudioVoices_431290()
 	legacyWords.dword_5d4594_831224 = 0
 	if mode != 0 || screen == 255 {
 		if screen != 254 {

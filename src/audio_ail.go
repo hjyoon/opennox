@@ -153,7 +153,7 @@ func sub_43EA20(a1 unsafe.Pointer) int {
 	//char v2[16]; // [esp+4h] [ebp-10h]
 
 	ctx := (*legacy.AudioContextNative)(a1)
-	v2 := sub_43EA90(unsafe.Pointer(&ctx.Format60[0]))
+	v2 := sub_43EA90(unsafe.Pointer(&ctx.PlaybackFormat[0]))
 	audioDev = sub_43EAD0(v2)
 	if audioDev == 0 {
 		return -2147221504 // 0x80040000
@@ -210,7 +210,7 @@ func sub_43ED00(a1p unsafe.Pointer) int {
 	smp.Init()
 	s.Field4 = unsafe.Pointer(v.Buffer.Format)
 	if s.Field4 == nil {
-		s.Field4 = unsafe.Pointer(&v.Context.Format60[0])
+		s.Field4 = unsafe.Pointer(&v.Context.PlaybackFormat[0])
 	}
 	v3 := int32(legacy.Sub_43F0E0(s.Field4))
 	smp.SetType(v3, 0)
@@ -300,7 +300,7 @@ func sub_4311F0() int {
 	}
 	audioMaster, _ = alloc.New(timer.TimerGroup{})
 	audioMaster.Init()
-	legacy.Set_dword_5d4594_805984(nil)
+	legacy.SetPlaybackAudioContext_6991F4(nil)
 	return 1
 }
 

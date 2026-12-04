@@ -9,8 +9,8 @@ import (
 
 func TestAudioSourceNativeDeviceContextLifecycleCABI(t *testing.T) {
 	a, _ := asnOwnedFixture(t)
-	oldTarget := Get_dword_5d4594_805984()
-	t.Cleanup(func() { Set_dword_5d4594_805984(oldTarget) })
+	oldTarget := PlaybackAudioContext_6991F4()
+	t.Cleanup(func() { SetPlaybackAudioContext_6991F4(oldTarget) })
 	class := (*AudioClassNative)(a.take(unsafe.Sizeof(AudioClassNative{})))
 	methods := (*AudioMethodsNative)(a.take(unsafe.Sizeof(AudioMethodsNative{})))
 	class.Name, class.Flags, class.State, class.Methods = a.take(16), 2, 0x80, methods
@@ -88,7 +88,7 @@ func TestAudioSourceNativeDeviceContextLifecycleCABI(t *testing.T) {
 	}
 	contextFailure = false
 	ctx := (*AudioContextNative)(asnPointer(7, nil, unsafe.Pointer(format), 0, 0, 0))
-	if ctx == nil || ctx.Format60 != *format || ctx.Users != 1 || d.Count != 1 {
+	if ctx == nil || ctx.PlaybackFormat != *format || ctx.Users != 1 || d.Count != 1 {
 		t.Fatal("context format/refcount")
 	}
 	if asnPointer(7, nil, nil, 0, 0, 0) != unsafe.Pointer(ctx) || asnPointer(7, nil, nil, -1, 0, 0) != unsafe.Pointer(ctx) || ctx.Users != 3 || counts[12] != 2 {
@@ -140,13 +140,13 @@ func TestAudioSourceNativeDeviceContextLifecycleCABI(t *testing.T) {
 	if asnScalar(8, unsafe.Pointer(ctx), nil, 0) != 0 || counts[7] != 1 {
 		t.Fatal("interval gate")
 	}
-	Set_dword_5d4594_805984(unsafe.Pointer(ctx))
+	SetPlaybackAudioContext_6991F4(unsafe.Pointer(ctx))
 	asnPointer(25, nil, nil, 0, 0, 0)
-	if first.Buffer != nil || counts[8] != 1 || Get_dword_5d4594_805984() != unsafe.Pointer(ctx) {
+	if first.Buffer != nil || counts[8] != 1 || PlaybackAudioContext_6991F4() != unsafe.Pointer(ctx) {
 		t.Fatal("public ordinary-context stop wrapper")
 	}
 	asnPointer(24, nil, nil, 0, 0, 0)
-	if Get_dword_5d4594_805984() != nil || d.Count != 1 {
+	if PlaybackAudioContext_6991F4() != nil || d.Count != 1 {
 		t.Fatal("public ordinary-context destroy/clear wrapper")
 	}
 	asnPointer(25, nil, nil, 0, 0, 0)

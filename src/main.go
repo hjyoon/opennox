@@ -550,7 +550,7 @@ func sub_4311B0() {
 		dword_5d4594_805980 = nil
 	}
 	shutdownNativeAudio()
-	legacy.Sub_431270()
+	legacy.ReleasePlaybackAudioContext_431270()
 	if dword_5d4594_1193336 != 0 {
 		legacy.Sub_4875F0()
 		legacy.Sub_4870A0()
@@ -559,7 +559,7 @@ func sub_4311B0() {
 }
 
 func sub_4312B0() {
-	legacy.Sub_431290()
+	legacy.StopPlaybackAudioVoices_431290()
 	legacy.Dialogs.Sub_44D8F0()
 	legacy.Sub_43D990()
 }

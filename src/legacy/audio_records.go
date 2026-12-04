@@ -109,7 +109,7 @@ type AudioContextNative struct {
 	Device                      *AudioDeviceNative
 	Index                       int32
 	Field28                     uint32
-	Format32, Format60          [7]uint32
+	Format32, PlaybackFormat    [7]uint32 // PE32 offsets 0x20 and 0x3C.
 	Group                       timer.TimerGroup
 	Master                      *timer.TimerGroup
 	Priority, Count, Limit      int32
@@ -158,10 +158,10 @@ func Sub_486640(a1 unsafe.Pointer, a2 int) int {
 }
 
 var audioPointers, _ = alloc.New(struct {
-	audioGlobal          unsafe.Pointer
-	dialogTimer          unsafe.Pointer
-	ordinaryMusicTimer   unsafe.Pointer
-	audioPlaybackContext unsafe.Pointer
+	audioGlobal            unsafe.Pointer
+	dialogTimer            unsafe.Pointer
+	ordinaryMusicTimer     unsafe.Pointer
+	playbackContext_6991F4 unsafe.Pointer
 }{})
 
 func Get_dword_587000_122852() unsafe.Pointer {
@@ -184,32 +184,32 @@ func Sub_43EDB0(v ail.Sample) {
 	sub_43EDB0Native(v)
 }
 
-func Get_dword_5d4594_805984() unsafe.Pointer {
-	return audioPointers.audioPlaybackContext
+func PlaybackAudioContext_6991F4() unsafe.Pointer {
+	return audioPointers.playbackContext_6991F4
 }
 
-func Set_dword_5d4594_805984(v unsafe.Pointer) {
-	audioPointers.audioPlaybackContext = v
+func SetPlaybackAudioContext_6991F4(context unsafe.Pointer) {
+	audioPointers.playbackContext_6991F4 = context
 }
 
 func Set_dword_587000_81128(v unsafe.Pointer) {
 	audioPointers.ordinaryMusicTimer = v
 }
 
-func Sub_486FA0(a1 unsafe.Pointer) {
-	sub_486FA0Native(a1)
+func RegisterAudioDevice_486FA0(class unsafe.Pointer) {
+	registerAudioDevice_486FA0(class)
 }
 
-func Sub_487D00(a1 unsafe.Pointer) {
-	sub_487D00Native((*uint32)(a1))
+func ComputeAudioFormatRate_487D00(format unsafe.Pointer) {
+	computeAudioFormatRate_487D00((*uint32)(format))
 }
 
-func Sub_487150(a1 int, a2 unsafe.Pointer) unsafe.Pointer {
-	return sub_487150Native(int32(a1), a2)
+func AcquireAudioContext_487150(index int, format unsafe.Pointer) unsafe.Pointer {
+	return acquireAudioContext_487150(int32(index), format)
 }
 
-func Sub_487790(a1 unsafe.Pointer, a2 int) int {
-	return int(sub_487790Native(a1, int32(a2)))
+func AllocateAudioContextVoices_487790(context unsafe.Pointer, count int) int {
+	return int(allocateAudioContextVoices_487790(context, int32(count)))
 }
 
 func audioFormatFlags43F0E0(raw *uint32) int32 {

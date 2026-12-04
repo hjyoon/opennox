@@ -11,7 +11,7 @@ import (
 var menuCallbackTokens [11]byte
 
 func init() {
-	gui.RegisterAnimationProcC(Get_nox_game_switchStates_43C0A0(), switchMenuState)
+	gui.RegisterAnimationProcC(ShowCurrentMenuStateCallback_43C0A0(), showCurrentMenuState_43C0A0)
 	gui.RegisterAnimationProcC(Get_nox_game_showOptions_4AA6B0(), showOptionsAnimation)
 	gui.RegisterAnimationProcC(ShowMainMenuCallback_4A1C00(), func() int32 { return int32(ShowMainMenu_4A1C00()) })
 	gui.RegisterAnimationProcC(Get_nox_game_showGameSel_4379F0(), showGameSelectionAnimation)
@@ -24,7 +24,9 @@ func init() {
 	gui.RegisterWindowProcC(MenuEscapeCallback_4A18E0(), dispatchMenuEscape_4A18E0)
 }
 
-func Get_nox_game_switchStates_43C0A0() unsafe.Pointer { return unsafe.Pointer(&menuCallbackTokens[0]) }
+func ShowCurrentMenuStateCallback_43C0A0() unsafe.Pointer {
+	return unsafe.Pointer(&menuCallbackTokens[0])
+}
 
 func Get_nox_game_showOptions_4AA6B0() unsafe.Pointer { return unsafe.Pointer(&menuCallbackTokens[1]) }
 

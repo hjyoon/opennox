@@ -57,7 +57,7 @@ func noxGameShowOptionsNative() int {
 func closeOptionsNative() {
 	// The restored constructor owns an animation. Back must use its original
 	// state-switch callbacks instead of destroying a still-animated window.
-	noxClient.nox_game_checkStateSwitch_43C1E0()
+	noxClient.returnToPreviousMenu_43C1E0()
 }
 
 func getResolutionOptions() []image.Point {
@@ -301,7 +301,7 @@ func sub_4AAA10() int {
 	v0p.Free()
 	legacy.Get_dword_5d4594_1309720().Destroy()
 	setOptionsButtonEnabled_4A1A40(1)
-	v0.Func13()
+	v0.RunAfterSlideOut()
 	return 1
 }
 

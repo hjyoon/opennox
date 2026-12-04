@@ -85,7 +85,7 @@ func startCharacterSelectionSlideOut_4A50A0() int {
 }
 
 func finishCharacterSelectionSlideOut_4A50D0() int {
-	onSlideOutComplete := characterSelectionAnimation_7139F8.Func13Ptr
+	onSlideOutComplete := characterSelectionAnimation_7139F8.AfterSlideOutCallback
 	characterSelectionAnimation_7139F8.Free()
 	characterSelectionAnimation_7139F8 = nil
 	characterSelectionWindow_713A08.Destroy()
@@ -278,14 +278,14 @@ func showCharacterSelection_4A4DB0() bool {
 		return false
 	}
 	win.SetFunc93(gui.WrapFuncC(legacy.MenuEscapeCallback_4A18E0()))
-	anim := nox_gui_makeAnimation(win, 0, 0, 0, -440, 0, 20, 0, -40)
+	anim := createMenuSlideAnimation_43C5B0(win, 0, 0, 0, -440, 0, 20, 0, -40)
 	characterSelectionAnimation_7139F8 = anim
 	if anim == nil {
 		return false
 	}
 	anim.StateID = client.StateCharSelect
-	anim.Func12Ptr = legacy.GetCharacterSelectionSlideOutCallback_4A50A0()
-	anim.FncDoneOutPtr = legacy.GetCharacterSelectionSlideOutDoneCallback_4A50D0()
+	anim.SlideOutStartCallback = legacy.GetCharacterSelectionSlideOutCallback_4A50A0()
+	anim.SlideOutDoneCallback = legacy.GetCharacterSelectionSlideOutDoneCallback_4A50D0()
 	characterList := win.ChildByID(510)
 	saveDetailColumn := win.ChildByID(511)
 	descriptionColumn := win.ChildByID(512)
@@ -697,7 +697,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 		case 501:
 			noxServer.Objs.SetFirstObjectScriptID(1000000000)
 			startCharacterSelectionSlideOut_4A50A0()
-			characterSelectionAnimation_7139F8.Func13Ptr = legacy.Get_nox_game_showSelClass_4A4840()
+			characterSelectionAnimation_7139F8.AfterSlideOutCallback = legacy.Get_nox_game_showSelClass_4A4840()
 		case 502:
 			slotIndex, selected := saveListSelectedSlot(characterSelectionDetailColumn_713A14, len(characterSelectionSaves_713A18))
 			if !selected {
@@ -749,7 +749,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 				}
 				setMainMenuLoadingTextHidden_4A24C0(false)
 				startCharacterSelectionSlideOut_4A50A0()
-				characterSelectionAnimation_7139F8.Func13Ptr = nil
+				characterSelectionAnimation_7139F8.AfterSlideOutCallback = nil
 			}
 		case 503:
 			slotIndex, selected := saveListSelectedSlot(characterSelectionDetailColumn_713A14, len(characterSelectionSaves_713A18))

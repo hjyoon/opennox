@@ -32,7 +32,7 @@ func asWindowData(data *C.nox_window_data) *gui.WindowData {
 }
 
 //export nox_client_gui_set_flag_815132
-func nox_client_gui_set_flag_815132(v_cgo int32) { v := int(v_cgo); Nox_client_gui_set_flag_815132(v) }
+func nox_client_gui_set_flag_815132(v_cgo int32) { v := int(v_cgo); SetMenuShellActive_69B5B0(v) }
 
 //export nox_client_onClientStatusA
 func nox_client_onClientStatusA(v_cgo int32) { v := int(v_cgo); Nox_client_onClientStatusA(v) }

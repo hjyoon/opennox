@@ -28,7 +28,7 @@ func init() {
 	gui.RegisterState(client.StateXxx, "StateXxx", showServerList)
 }
 
-func switchMenuState() int32 {
+func showCurrentMenuState_43C0A0() int32 {
 	return int32(bool2int(GetClient().GameStateSwitch()))
 }
 

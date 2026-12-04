@@ -138,8 +138,8 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		case 341:
 			Sub_4AA9C0()
 			anim := optionsAnimation
-			anim.FncDoneOutPtr = shellOptionsIDs.keyboardOut
-			anim.Func13Ptr = inputBindingIDs.shellEntry
+			anim.SlideOutDoneCallback = shellOptionsIDs.keyboardOut
+			anim.AfterSlideOutCallback = inputBindingIDs.shellEntry
 		case 361:
 			if Sub_453070() == 1 {
 				Sub_453050()
@@ -213,7 +213,7 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 }
 
 func shellOptionsKeyboardOut() int32 {
-	done := optionsAnimation.Func13Ptr
+	done := optionsAnimation.AfterSlideOutCallback
 	optionsAnimation.Free()
 	if GetClient().Cli().GUI.OwnsWindow(optionsRoot) {
 		optionsRoot.Destroy()

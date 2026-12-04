@@ -24,9 +24,9 @@ func TestAnimationDispatchKeepsSignedResultAndCachedCallback(t *testing.T) {
 
 	anim := NewAnim(win, image.Point{}, image.Pt(4, 6), image.Point{}, image.Pt(4, 6))
 	defer func() { anim.Free() }()
-	anim.Func12Ptr, anim.Func13Ptr, anim.FncDoneOutPtr = next, next, done
+	anim.SlideOutStartCallback, anim.AfterSlideOutCallback, anim.SlideOutDoneCallback = next, next, done
 	RegisterAnimationProcC(next, func() int32 { return -2 })
-	if got := anim.Func12(); got != -2 {
+	if got := anim.StartSlideOut(); got != -2 {
 		t.Fatalf("signed callback returned %d, want -2", got)
 	}
 
@@ -35,7 +35,7 @@ func TestAnimationDispatchKeepsSignedResultAndCachedCallback(t *testing.T) {
 		if anim.State() != AnimOutDone || AnimGlobalState() != AnimOutDone || win.Offs() != image.Pt(4, 6) {
 			t.Fatal("completion callback ran before the final position and state were stored")
 		}
-		saved := anim.Func13Ptr
+		saved := anim.AfterSlideOutCallback
 		anim.Free()
 		anim = nil
 		result = CallAnimationProc(saved)

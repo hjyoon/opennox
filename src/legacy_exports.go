@@ -34,8 +34,8 @@ func init() {
 	legacy.Nox_xxx_cliDrawConnectedLoop_43B360 = nox_xxx_cliDrawConnectedLoop_43B360
 	legacy.Nox_client_guiXxxDestroy_4A24A0 = nox_client_guiXxxDestroy_4A24A0
 	legacy.Nox_client_quit_4460C0 = nox_client_quit_4460C0
-	legacy.Nox_gui_makeAnimation_43C5B0 = nox_gui_makeAnimation
-	legacy.Nox_client_gui_set_flag_815132 = setMenuShellActive_69B5B0
+	legacy.CreateMenuSlideAnimation_43C5B0 = createMenuSlideAnimation_43C5B0
+	legacy.SetMenuShellActive_69B5B0 = setMenuShellActive_69B5B0
 	legacy.Nox_client_onClientStatusA = nox_client_onClientStatusA
 	legacy.Nox_client_setRenderGUI = nox_client_setRenderGUI
 	legacy.Nox_client_getRenderGUI = nox_client_getRenderGUI

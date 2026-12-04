@@ -28,8 +28,8 @@ func (c *Client) guiLoadBorderImages() {
 	})
 }
 
-func nox_gui_makeAnimation(win *gui.Window, x1, y1, x2, y2, inDx, inDy, outDx, outDy int) *gui.Anim {
-	a := gui.NewAnim(win, image.Pt(x1, y1), image.Pt(x2, y2), image.Pt(inDx, inDy), image.Pt(outDx, outDy))
+func createMenuSlideAnimation_43C5B0(window *gui.Window, shownX, shownY, hiddenX, hiddenY, slideInX, slideInY, slideOutX, slideOutY int) *gui.Anim {
+	animation := gui.NewAnim(window, image.Pt(shownX, shownY), image.Pt(hiddenX, hiddenY), image.Pt(slideInX, slideInY), image.Pt(slideOutX, slideOutY))
 	clientPlaySoundSpecial(sound.SoundShellSlideIn, 100)
-	return a
+	return animation
 }

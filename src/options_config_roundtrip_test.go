@@ -147,7 +147,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		root.SetID(300)
 		animation = gui.NewAnim(root, image.Point{}, image.Pt(0, -480), image.Pt(0, 40), image.Pt(0, -40))
 		animation.StateID = 300
-		animation.Func12Ptr = legacy.OptionsStartOut4AA6B0()
+		animation.SlideOutStartCallback = legacy.OptionsStartOut4AA6B0()
 		animation.SetState(gui.AnimInDone)
 		gui.SetAnimGlobalState(gui.AnimInDone)
 		legacy.OptionsStoreRoot4AA6B0(root)
@@ -305,7 +305,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	if phase == "e2e" {
 		write("nox.cfg", "private legacy sentinel\n")
 		write("opennox.yml", "private yaml sentinel\n")
-		if got := animation.Func12(); got != 1 {
+		if got := animation.StartSlideOut(); got != 1 {
 			t.Fatalf("C options close returned %d", got)
 		}
 		if sc.ScreenSize() != image.Pt(640, 480) || c.videoGetGameMode() != image.Pt(640, 480) {
@@ -402,7 +402,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		if sc.ScreenSize() != image.Pt(640, 480) || c.videoGetGameMode() != image.Pt(640, 480) {
 			t.Fatal("resolution changed before options close/apply")
 		}
-		if got := animation.Func12(); got != 1 {
+		if got := animation.StartSlideOut(); got != 1 {
 			t.Fatalf("C options close returned %d", got)
 		}
 		if sc.ScreenSize() != image.Pt(640, 480) || c.videoGetGameMode() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {

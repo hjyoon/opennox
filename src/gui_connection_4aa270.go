@@ -109,8 +109,8 @@ func showConnection4AA270(services connectionServices4AA270) int {
 	st.top = gui.NewAnim(top, image.Pt(0, 0), image.Pt(0, -240), image.Pt(0, 20), image.Pt(0, -40))
 	services.playSound(sound.SoundShellSlideIn, 100)
 	st.top.StateID = connectionState4AA270
-	st.top.Func12Ptr = legacy.GetConnectionOutStart4AA450()
-	st.top.FncDoneOutPtr = legacy.GetConnectionOutDone4AA490()
+	st.top.SlideOutStartCallback = legacy.GetConnectionOutStart4AA450()
+	st.top.SlideOutDoneCallback = legacy.GetConnectionOutDone4AA490()
 	bottom.SetFunc94(st.proc4AA4D0)
 	st.bottom = gui.NewAnim(bottom, image.Pt(0, 240), image.Pt(0, 480), image.Pt(0, -20), image.Pt(0, 40))
 	services.playSound(sound.SoundShellSlideIn, 100)
@@ -150,7 +150,7 @@ func connectionOutDone4AA490() int {
 	if st == nil || st.top == nil {
 		return 0
 	}
-	next := st.top.Func13Ptr
+	next := st.top.AfterSlideOutCallback
 	winConnection4AA270 = nil
 	st.free()
 	if st.openOnline {
@@ -186,7 +186,7 @@ func (st *connectionScreen4AA270) proc4AA4D0(_ *gui.Window, ev gui.WindowEvent) 
 				if id == 411 {
 					st.openOnline = true
 				} else {
-					st.top.Func13Ptr = legacy.Get_nox_game_showGameSel_4379F0()
+					st.top.AfterSlideOutCallback = legacy.Get_nox_game_showGameSel_4379F0()
 					st.services.setMode(0)
 					st.services.selectLAN()
 				}

@@ -10,10 +10,10 @@ import (
 var (
 	AnimSpeed = 1
 
-	animList                  *Anim
+	menuAnimationHead_69B600  *Anim
 	menuAnimationState_69B5F8 AnimState
 	animationProcs            = make(map[unsafe.Pointer]func() int32)
-	animDoneOut               = make(map[*Anim]func())
+	slideOutDoneHandlers      = make(map[*Anim]func())
 )
 
 // RegisterAnimationProcC associates a legacy signed-int animation callback
@@ -48,69 +48,73 @@ const (
 	AnimIn      = AnimState(3)
 )
 
+// AnimTick advances the linked menu animations at GAME.EXE 0043C380.
 func AnimTick() {
-	var next *Anim
-	for a := animList; a != nil; a = next {
-		next = a.next
-		if a.State() == AnimOut {
-			a.doOut()
-		} else if a.State() == AnimIn {
-			a.doIn()
+	var nextAnimation *Anim
+	for animation := menuAnimationHead_69B600; animation != nil; animation = nextAnimation {
+		nextAnimation = animation.next
+		if animation.State() == AnimOut {
+			animation.advanceSlideOut()
+		} else if animation.State() == AnimIn {
+			animation.advanceSlideIn()
 		}
 	}
 }
 
-func FindAnimForStateID(dest StateID) *Anim {
-	for p := animList; p != nil; p = p.next {
-		if p.StateID == dest {
-			return p
+// FindAnimForStateID finds the first animation for a menu at GAME.EXE 0043C520.
+func FindAnimForStateID(stateID StateID) *Anim {
+	for animation := menuAnimationHead_69B600; animation != nil; animation = animation.next {
+		if animation.StateID == stateID {
+			return animation
 		}
 	}
 	return nil
 }
 
-func NewAnim(win *Window, p1, p2, dpIn, dpOut image.Point) *Anim {
-	a := newAnim(win)
-	win.SetPos(p2)
-	a.p1 = p1
-	a.p2 = p2
-	a.dpIn = dpIn
-	a.dpOut = dpOut
-	a.Func12Ptr = nil
-	a.FncDoneOutPtr = nil
-	a.FncDoneInPtr = nil
+// NewAnim initializes the window positions and slide steps from GAME.EXE 0043C5B0.
+func NewAnim(win *Window, shownPosition, hiddenPosition, slideInStep, slideOutStep image.Point) *Anim {
+	a := allocateMenuAnimation_43C540(win)
+	win.SetPos(hiddenPosition)
+	a.shownPosition = shownPosition
+	a.hiddenPosition = hiddenPosition
+	a.slideInStep = slideInStep
+	a.slideOutStep = slideOutStep
+	a.SlideOutStartCallback = nil
+	a.SlideOutDoneCallback = nil
+	a.SlideInDoneCallback = nil
 	a.SetState(AnimIn)
 	SetAnimGlobalState(AnimIn)
 	return a
 }
 
-func newAnim(win *Window) *Anim {
+func allocateMenuAnimation_43C540(win *Window) *Anim {
 	a, _ := alloc.New(Anim{})
 	a.win = win
-	a.next = animList
-	if animList != nil {
-		animList.prev = a
+	a.next = menuAnimationHead_69B600
+	if menuAnimationHead_69B600 != nil {
+		menuAnimationHead_69B600.prev = a
 	}
-	animList = a
+	menuAnimationHead_69B600 = a
 	return a
 }
 
 type Anim struct {
-	StateID       StateID        // 0, 0
-	win           *Window        // 1, 4
-	p2            image.Point    // 2, 8
-	p1            image.Point    // 4, 16
-	dpOut         image.Point    // 6, 24
-	dpIn          image.Point    // 8, 32
-	next          *Anim          // 10, 40
-	prev          *Anim          // 11, 44
-	Func12Ptr     unsafe.Pointer // // 12, 48; func() int
-	Func13Ptr     unsafe.Pointer // 13, 52; func() int
-	FncDoneOutPtr unsafe.Pointer // 14, 56; func() int
-	FncDoneInPtr  unsafe.Pointer // 15, 60; func()
-	state         AnimState      // 16, 64
+	StateID               StateID        // PE32 offset 0x00.
+	win                   *Window        // PE32 offset 0x04.
+	hiddenPosition        image.Point    // PE32 offset 0x08.
+	shownPosition         image.Point    // PE32 offset 0x10.
+	slideOutStep          image.Point    // PE32 offset 0x18.
+	slideInStep           image.Point    // PE32 offset 0x20.
+	next                  *Anim          // PE32 offset 0x28.
+	prev                  *Anim          // PE32 offset 0x2C.
+	SlideOutStartCallback unsafe.Pointer // PE32 offset 0x30. Called by 0043C205 to start the slide.
+	AfterSlideOutCallback unsafe.Pointer // PE32 offset 0x34. Retained at 004A1D87 for the next screen.
+	SlideOutDoneCallback  unsafe.Pointer // PE32 offset 0x38. Called at 0043C4DE when the window is hidden.
+	SlideInDoneCallback   unsafe.Pointer // PE32 offset 0x3C. Called at 0043C442 when the window is shown.
+	state                 AnimState      // PE32 offset 0x40. The original updates a byte.
 }
 
+// Free unlinks the animation before freeing it, as at GAME.EXE 0043C570.
 func (a *Anim) Free() {
 	if a == nil {
 		return
@@ -121,15 +125,15 @@ func (a *Anim) Free() {
 	if prev := a.prev; prev != nil {
 		prev.next = a.next
 	} else {
-		animList = a.next
+		menuAnimationHead_69B600 = a.next
 	}
-	delete(animDoneOut, a)
+	delete(slideOutDoneHandlers, a)
 	alloc.Free(a)
 }
 
 // SetDoneOut sets a Go completion callback without changing the animation ABI.
 func (a *Anim) SetDoneOut(fn func()) {
-	animDoneOut[a] = fn
+	slideOutDoneHandlers[a] = fn
 }
 
 func (a *Anim) State() AnimState {
@@ -150,90 +154,90 @@ func (a *Anim) Window() *Window {
 	return a.win
 }
 
-func (a *Anim) Func12() int {
-	return CallAnimationProc(a.Func12Ptr)
+func (a *Anim) StartSlideOut() int {
+	return CallAnimationProc(a.SlideOutStartCallback)
 }
 
-func (a *Anim) Func13() int {
-	return CallAnimationProc(a.Func13Ptr)
+func (a *Anim) RunAfterSlideOut() int {
+	return CallAnimationProc(a.AfterSlideOutCallback)
 }
 
-func (a *Anim) doOut() {
+func (a *Anim) advanceSlideOut() {
 	p := a.Window().Offs()
-	p = p.Add(a.dpOut.Mul(AnimSpeed))
+	p = p.Add(a.slideOutStep.Mul(AnimSpeed))
 
-	maxed := 0
+	axesAtDestination := 0
 
-	if mx := a.p2.X; a.dpOut.X >= 0 {
-		if p.X >= mx {
-			p.X = mx
-			maxed++
+	if destinationX := a.hiddenPosition.X; a.slideOutStep.X >= 0 {
+		if p.X >= destinationX {
+			p.X = destinationX
+			axesAtDestination++
 		}
 	} else {
-		if p.X <= mx {
-			p.X = mx
-			maxed++
+		if p.X <= destinationX {
+			p.X = destinationX
+			axesAtDestination++
 		}
 	}
-	if my := a.p2.Y; a.dpOut.Y >= 0 {
-		if p.Y >= my {
-			p.Y = my
-			maxed++
+	if destinationY := a.hiddenPosition.Y; a.slideOutStep.Y >= 0 {
+		if p.Y >= destinationY {
+			p.Y = destinationY
+			axesAtDestination++
 		}
 	} else {
-		if p.Y <= my {
-			p.Y = my
-			maxed++
+		if p.Y <= destinationY {
+			p.Y = destinationY
+			axesAtDestination++
 		}
 	}
 
 	a.Window().SetPos(p)
-	if maxed == 2 {
+	if axesAtDestination == 2 {
 		a.SetState(AnimOutDone)
 		SetAnimGlobalState(AnimOutDone)
-		if fn := animDoneOut[a]; fn != nil {
+		if fn := slideOutDoneHandlers[a]; fn != nil {
 			fn()
-		} else if a.FncDoneOutPtr != nil {
-			CallAnimationProc(a.FncDoneOutPtr)
+		} else if a.SlideOutDoneCallback != nil {
+			CallAnimationProc(a.SlideOutDoneCallback)
 		}
 	}
 }
 
-func (a *Anim) doIn() {
+func (a *Anim) advanceSlideIn() {
 	p := a.Window().Offs()
-	p = p.Add(a.dpIn.Mul(AnimSpeed))
+	p = p.Add(a.slideInStep.Mul(AnimSpeed))
 
-	maxed := 0
+	axesAtDestination := 0
 
-	if mx := a.p1.X; a.dpIn.X >= 0 {
-		if p.X >= mx {
-			p.X = mx
-			maxed++
+	if destinationX := a.shownPosition.X; a.slideInStep.X >= 0 {
+		if p.X >= destinationX {
+			p.X = destinationX
+			axesAtDestination++
 		}
 	} else {
-		if p.X <= mx {
-			p.X = mx
-			maxed++
+		if p.X <= destinationX {
+			p.X = destinationX
+			axesAtDestination++
 		}
 	}
-	if my := a.p1.Y; a.dpIn.Y >= 0 {
-		if p.Y >= my {
-			p.Y = my
-			maxed++
+	if destinationY := a.shownPosition.Y; a.slideInStep.Y >= 0 {
+		if p.Y >= destinationY {
+			p.Y = destinationY
+			axesAtDestination++
 		}
 	} else {
-		if p.Y <= my {
-			p.Y = my
-			maxed++
+		if p.Y <= destinationY {
+			p.Y = destinationY
+			axesAtDestination++
 		}
 	}
 
 	a.Window().SetPos(p)
-	if maxed == 2 {
+	if axesAtDestination == 2 {
 		a.SetState(AnimInDone)
 		SetAnimGlobalState(AnimInDone)
-		if a.FncDoneInPtr != nil {
-			callForeignAnimationDoneIn(a.FncDoneInPtr)
+		if a.SlideInDoneCallback != nil {
+			callForeignAnimationDoneIn(a.SlideInDoneCallback)
 		}
 		FocusMainBg()
 	}

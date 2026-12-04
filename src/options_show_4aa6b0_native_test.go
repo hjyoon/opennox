@@ -91,7 +91,7 @@ func TestOptionsShow4AA6B0CEntryNativeWidgetsAndAnimation(t *testing.T) {
 	if anim == nil || anim.Window() != root || anim.StateID != 300 || anim.State() != gui.AnimIn || root.Offs() != image.Pt(0, -480) {
 		t.Fatalf("native animation=%p root=%p", anim, root)
 	}
-	if anim.Func12Ptr != legacy.OptionsStartOut4AA6B0() || anim.FncDoneOutPtr != legacy.OptionsDoneOut4AA6B0() {
+	if anim.SlideOutStartCallback != legacy.OptionsStartOut4AA6B0() || anim.SlideOutDoneCallback != legacy.OptionsDoneOut4AA6B0() {
 		t.Fatal("animation callback identities were lost")
 	}
 	if legacy.Get_dword_5d4594_1309720() != root {

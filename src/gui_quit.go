@@ -69,7 +69,7 @@ func sub_446190() {
 		legacy.Nox_xxx____setargv_4_44B000()
 	} else if s.nox_xxx_isQuest_4D6F50() {
 		if sub4D6F30() {
-			noxClient.nox_game_checkStateMenu_43C2F0()
+			noxClient.returnToMainMenu_43C2F0()
 		}
 		legacy.Sub_4D70B0()
 		sub4D6F40(false)

@@ -37,14 +37,14 @@ func showCharacterClass() int32 {
 	}
 	root.SetFunc94C(classSelectionIDs.event)
 	root.SetFunc93C(MenuEscapeCallback_4A18E0())
-	animation := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -460, 0, 20, 0, -40)
+	animation := CreateMenuSlideAnimation_43C5B0(root, 0, 0, 0, -460, 0, 20, 0, -40)
 	classSelectAnimation = animation
 	if animation == nil {
 		return 0
 	}
 	animation.StateID = client.StateClassSelect
-	animation.Func12Ptr = classSelectionIDs.startOut
-	animation.FncDoneOutPtr = classSelectionIDs.doneOut
+	animation.SlideOutStartCallback = classSelectionIDs.startOut
+	animation.SlideOutDoneCallback = classSelectionIDs.doneOut
 	for _, id := range [...]uint{601, 603, 602} {
 		root.ChildByID(id).SetDrawC(classSelectionIDs.draw)
 	}
@@ -63,7 +63,7 @@ func classSelectionStartOut() int32 {
 }
 
 func classSelectionDoneOut() int32 {
-	done := classSelectAnimation.Func13Ptr
+	done := classSelectAnimation.AfterSlideOutCallback
 	classSelectAnimation.Free()
 	classSelectRoot.Destroy()
 	classSelectAnimation = nil
@@ -120,7 +120,7 @@ func classSelectionHandleEvent(event int, source *gui.Window) int32 {
 				classSelectionInitialQuickbar(int32(bool2int(quest)))
 			}
 			classSelectionStartOut()
-			classSelectAnimation.Func13Ptr = classSelectionIDs.color
+			classSelectAnimation.AfterSlideOutCallback = classSelectionIDs.color
 		}
 		Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
 		return 1

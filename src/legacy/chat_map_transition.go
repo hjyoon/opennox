@@ -11,7 +11,7 @@ import (
 )
 
 func Nox_client_xxx_switchChatMap_43B510() {
-	Nox_client_gui_set_flag_815132(0)
+	SetMenuShellActive_69B5B0(0)
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameFlag3)
 	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
 	GetClient().SetMouseBounds(image.Rect(0, 0, int(width-1), int(height-1)))

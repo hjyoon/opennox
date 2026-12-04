@@ -688,7 +688,7 @@ func (st *noxWorldNativeState) renderRows() {
 
 func (st *noxWorldNativeState) startSlideIn() {
 	// GAME.EXE 437AD8 creates the same vertical slide for both Games and Network.
-	st.anim = nox_gui_makeAnimation(st.root, 0, 0, 0, -480, 0, 20, 0, -40)
+	st.anim = createMenuSlideAnimation_43C5B0(st.root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.root.AddCleanup(st.freeAnimation)
 	st.nextRefresh = platformTicks() + noxWorldInitialRefreshDelay // GAME.EXE 438013
 }
@@ -1542,7 +1542,7 @@ func sub_4373A0() {
 			legacy.Get_dword_5d4594_814996().Func94(&gui.StaticTextSetText{Str: v2})
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 		} else {
-			c.nox_game_checkStateSwitch_43C1E0()
+			c.returnToPreviousMenu_43C1E0()
 			legacy.Sub_49FF20()
 			setOptionsBackEnabled_4A1BE0(1)
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
@@ -1557,6 +1557,6 @@ func sub_4373A0() {
 		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 	} else {
 		legacy.Sub_49FF20()
-		c.nox_game_checkStateSwitch_43C1E0()
+		c.returnToPreviousMenu_43C1E0()
 	}
 }

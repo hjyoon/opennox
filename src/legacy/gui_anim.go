@@ -16,7 +16,7 @@ import (
 )
 
 func init() {
-	registerAnimationProc(Get_nox_game_switchStates_43C0A0(), nox_game_switchStates_43C0A0)
+	registerAnimationProc(ShowCurrentMenuStateCallback_43C0A0(), nox_game_switchStates_43C0A0)
 	registerAnimationProc(Get_nox_game_showOptions_4AA6B0(), nox_game_showOptions_native)
 	registerAnimationProc(ShowMainMenuCallback_4A1C00(), nox_game_showMainMenu_4A1C00)
 	registerAnimationProc(GetNoxGameShowConnection4AA270(), nox_game_showConnection_4AA270_native)
@@ -54,10 +54,10 @@ var (
 	_ = [1]struct{}{}[unsafe.Sizeof(C.nox_gui_animation{})-unsafe.Sizeof(gui.Anim{})]
 	_ = [1]struct{}{}[unsafe.Alignof(C.nox_gui_animation{})-unsafe.Alignof(gui.Anim{})]
 	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.field_0)-unsafe.Offsetof(gui.Anim{}.StateID)]
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.field_12)-unsafe.Offsetof(gui.Anim{}.Func12Ptr)]
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.field_13)-unsafe.Offsetof(gui.Anim{}.Func13Ptr)]
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.fnc_done_out)-unsafe.Offsetof(gui.Anim{}.FncDoneOutPtr)]
-	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.fnc_done_in)-unsafe.Offsetof(gui.Anim{}.FncDoneInPtr)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.field_12)-unsafe.Offsetof(gui.Anim{}.SlideOutStartCallback)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.field_13)-unsafe.Offsetof(gui.Anim{}.AfterSlideOutCallback)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.fnc_done_out)-unsafe.Offsetof(gui.Anim{}.SlideOutDoneCallback)]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.nox_gui_animation{}.fnc_done_in)-unsafe.Offsetof(gui.Anim{}.SlideInDoneCallback)]
 )
 
 func asGUIAnim(p *C.nox_gui_animation) *gui.Anim {
@@ -71,14 +71,14 @@ func nox_gui_freeAnimation_43C570(a *C.nox_gui_animation) {
 
 //export nox_gui_makeAnimation_43C5B0
 func nox_gui_makeAnimation_43C5B0(win *nox_window, x1_cgo, y1_cgo, x2_cgo, y2_cgo, in_dx_cgo, in_dy_cgo, out_dx_cgo, out_dy_cgo int32) *C.nox_gui_animation {
-	x1 := int(x1_cgo)
-	y1 := int(y1_cgo)
-	x2 := int(x2_cgo)
-	y2 := int(y2_cgo)
-	in_dx := int(in_dx_cgo)
-	in_dy := int(in_dy_cgo)
-	out_dx := int(out_dx_cgo)
-	out_dy := int(out_dy_cgo)
-	a := Nox_gui_makeAnimation_43C5B0(asWindow(win), x1, y1, x2, y2, in_dx, in_dy, out_dx, out_dy)
-	return (*C.nox_gui_animation)(unsafe.Pointer(a))
+	shownX := int(x1_cgo)
+	shownY := int(y1_cgo)
+	hiddenX := int(x2_cgo)
+	hiddenY := int(y2_cgo)
+	slideInX := int(in_dx_cgo)
+	slideInY := int(in_dy_cgo)
+	slideOutX := int(out_dx_cgo)
+	slideOutY := int(out_dy_cgo)
+	animation := CreateMenuSlideAnimation_43C5B0(asWindow(win), shownX, shownY, hiddenX, hiddenY, slideInX, slideInY, slideOutX, slideOutY)
+	return (*C.nox_gui_animation)(unsafe.Pointer(animation))
 }

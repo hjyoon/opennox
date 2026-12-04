@@ -91,7 +91,7 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 			"legacy.Get_dword_5d4594_815000()",
 			"legacy.Get_nox_game_createOrJoin_815048()==1",
 			"legacy.Sub_4375C0(1)",
-			"c.nox_game_checkStateSwitch_43C1E0()",
+			"c.returnToPreviousMenu_43C1E0()",
 		} {
 			if !strings.Contains(body, original) {
 				t.Errorf("original legacy Back branch lost: %s", original)

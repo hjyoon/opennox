@@ -249,7 +249,7 @@ func nox_game_decStateInd_43BDC0() {
 }
 
 //export nox_game_switchStates_43C0A0
-func nox_game_switchStates_43C0A0() int32 { return switchMenuState() }
+func nox_game_switchStates_43C0A0() int32 { return showCurrentMenuState_43C0A0() }
 
 //export sub_4537F0
 func sub_4537F0() {
@@ -312,7 +312,7 @@ func Nox_xxx_mapFindPlayerStart_4F7AB0(a2 *server.Object) types.Pointf {
 	return GetServer().S().MapFindPlayerStart4F7AB0(a2)
 }
 
-func Get_nox_game_switchStates_43C0A0() unsafe.Pointer {
+func ShowCurrentMenuStateCallback_43C0A0() unsafe.Pointer {
 	return C.nox_game_switchStates_43C0A0
 }
 func Get_nox_game_showOptions_4AA6B0() unsafe.Pointer {

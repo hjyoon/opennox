@@ -162,14 +162,14 @@ func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.W
 						if noxClient.GameGetStateCode() == client.StateColorSelect {
 							legacy.Sub_4A7A60(1)
 						}
-						noxClient.nox_game_checkStateSwitch_43C1E0()
+						noxClient.returnToPreviousMenu_43C1E0()
 					}
 				}
 			} else {
 				if noxClient.GameGetStateCode() == client.StateColorSelect {
 					legacy.Sub_4A7A60(0)
 				}
-				noxClient.nox_game_checkStateOptions_43C220()
+				noxClient.openOptionsAfterSlideOut_43C220()
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return nil
@@ -336,7 +336,7 @@ func finishMainMenuSlideOut_4A1D80() int {
 	mainMenuBottomAnimation_71383C = nil
 	mainMenuWindow_713834.Destroy()
 	mainMenuWindow_713834 = nil
-	ani.Func13()
+	ani.RunAfterSlideOut()
 	return 1
 }
 
@@ -376,18 +376,18 @@ func showMainMenu_4A1C00() bool {
 	menuWin.SetFunc93(handleMenuEscape_4A18E0)
 	topMenu := menuWin.ChildByID(110)
 	topMenu.SetFunc94(handleMainMenuEvent_4A1DC0)
-	mainMenuTopAnimation_713840 = nox_gui_makeAnimation(topMenu, 0, 0, 0, -270, 0, 20, 0, -40)
+	mainMenuTopAnimation_713840 = createMenuSlideAnimation_43C5B0(topMenu, 0, 0, 0, -270, 0, 20, 0, -40)
 	if mainMenuTopAnimation_713840 == nil {
 		return false
 	}
 	mainMenuTopAnimation_713840.StateID = client.StateMainMenu
 	_ = startMainMenuSlideOut_4A1D40
-	mainMenuTopAnimation_713840.Func12Ptr = legacy.MainMenuSlideOutStartCallback_4A1D40()
+	mainMenuTopAnimation_713840.SlideOutStartCallback = legacy.MainMenuSlideOutStartCallback_4A1D40()
 	_ = finishMainMenuSlideOut_4A1D80
-	mainMenuTopAnimation_713840.FncDoneOutPtr = legacy.MainMenuSlideOutDoneCallback_4A1D80()
+	mainMenuTopAnimation_713840.SlideOutDoneCallback = legacy.MainMenuSlideOutDoneCallback_4A1D80()
 	bottomMenu := menuWin.ChildByID(120)
 	bottomMenu.SetFunc94(handleMainMenuEvent_4A1DC0)
-	mainMenuBottomAnimation_71383C = nox_gui_makeAnimation(bottomMenu, 0, 270, 0, 510, 0, -20, 0, 40)
+	mainMenuBottomAnimation_71383C = createMenuSlideAnimation_43C5B0(bottomMenu, 0, 270, 0, 510, 0, -20, 0, 40)
 	if mainMenuBottomAnimation_71383C == nil {
 		return false
 	}
@@ -453,7 +453,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 				if noxClient.GameGetStateCode() == client.StateColorSelect {
 					legacy.Sub_4A7A60(1)
 				}
-				noxClient.nox_game_checkStateSwitch_43C1E0()
+				noxClient.returnToPreviousMenu_43C1E0()
 			}
 			if sub4D6F30() {
 				sub_4D6F90(2)
@@ -504,10 +504,10 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				if legacy.Nox_client_countSaveFiles_4DC550() != 0 {
 					legacy.Sub_4A7A70(1)
 					_ = showCharacterSelectionLegacy_4A4DB0
-					mainMenuTopAnimation_713840.Func13Ptr = unsafe.Pointer(legacy.Get_nox_game_showSelChar_4A4DB0())
+					mainMenuTopAnimation_713840.AfterSlideOutCallback = unsafe.Pointer(legacy.Get_nox_game_showSelChar_4A4DB0())
 				} else {
 					legacy.Sub_4A7A70(0)
-					mainMenuTopAnimation_713840.Func13Ptr = unsafe.Pointer(legacy.Get_nox_game_showSelClass_4A4840())
+					mainMenuTopAnimation_713840.AfterSlideOutCallback = unsafe.Pointer(legacy.Get_nox_game_showSelClass_4A4840())
 				}
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			} else {
@@ -542,7 +542,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				menuShellActive_69B5B0 = 0
 				return nil
 			}
-			mainMenuTopAnimation_713840.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
+			mainMenuTopAnimation_713840.AfterSlideOutCallback = legacy.GetNoxGameShowConnection4AA270()
 			legacy.ResetInternetGameFlag_43AF50()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		case 121:
@@ -556,7 +556,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			sub4B0640(func() {
 				noxClient.GameStateSwitch()
 			})
-			mainMenuTopAnimation_713840.Func13Ptr = legacy.DrawGeneralCallback_4A2200()
+			mainMenuTopAnimation_713840.AfterSlideOutCallback = legacy.DrawGeneralCallback_4A2200()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return gui.RawEventResp(1)
 		case 122:
@@ -585,7 +585,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				menuShellActive_69B5B0 = 0
 				return nil
 			}
-			mainMenuTopAnimation_713840.Func13Ptr = legacy.GetNoxGameShowConnection4AA270()
+			mainMenuTopAnimation_713840.AfterSlideOutCallback = legacy.GetNoxGameShowConnection4AA270()
 			legacy.ResetInternetGameFlag_43AF50()
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		default:

@@ -102,7 +102,7 @@ func showWestwoodOnline() bool {
 		return gui.EntryFieldProcPre(win, ev)
 	})
 	root.AddCleanup(st.release)
-	st.anim = nox_gui_makeAnimation(root, 0, 0, 0, -480, 0, 20, 0, -40)
+	st.anim = createMenuSlideAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	st.anim.StateID = westwoodOnlineState
 	winWestwoodOnline = st
 	noxClient.GameAddStateCode(westwoodOnlineState)

@@ -407,14 +407,14 @@ func showShellInputBindings() int32 {
 		return 0
 	}
 	root.SetFunc93C(MenuEscapeCallback_4A18E0())
-	anim := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
+	anim := CreateMenuSlideAnimation_43C5B0(root, 0, 0, 0, -480, 0, 20, 0, -40)
 	shellInputAnimation = anim
 	if anim == nil {
 		return 0
 	}
 	anim.StateID = 900
-	anim.Func12Ptr = inputBindingIDs.shellStartOut
-	anim.FncDoneOutPtr = inputBindingIDs.shellDoneOut
+	anim.SlideOutStartCallback = inputBindingIDs.shellStartOut
+	anim.SlideOutDoneCallback = inputBindingIDs.shellDoneOut
 	if !p.attachLists(inputBindingIDs.shellList, inputBindingIDs.shellListKey) {
 		return 0
 	}
@@ -442,7 +442,7 @@ func shellInputStartOut() int32 {
 }
 
 func shellInputDoneOut() int32 {
-	next := shellInputAnimation.Func13Ptr
+	next := shellInputAnimation.AfterSlideOutCallback
 	shellInputAnimation.Free()
 	shellInputAnimation = nil
 	shellInputBindings.destroy()

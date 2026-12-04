@@ -1467,41 +1467,41 @@ func (s *Server) nox_xxx_netlist_4DEB50() {
 	}
 }
 
-func (c *Client) nox_game_checkStateSwitch_43C1E0() {
+func (c *Client) returnToPreviousMenu_43C1E0() {
 	if c.GameGetStateCode() < 0 {
 		return
 	}
-	p := gui.FindAnimForStateID(c.GameGetStateCode())
-	if p != nil {
-		p.Func12()
-		p.Func13Ptr = legacy.Get_nox_game_switchStates_43C0A0()
+	animation := gui.FindAnimForStateID(c.GameGetStateCode())
+	if animation != nil {
+		animation.StartSlideOut()
+		animation.AfterSlideOutCallback = legacy.ShowCurrentMenuStateCallback_43C0A0()
 		c.GamePopState()
 	}
 }
 
-func (c *Client) nox_game_checkStateOptions_43C220() {
+func (c *Client) openOptionsAfterSlideOut_43C220() {
 	if c.GameGetStateCode() < 0 {
 		return
 	}
-	p := gui.FindAnimForStateID(c.GameGetStateCode())
-	if p != nil {
-		p.Func12()
-		p.Func13Ptr = legacy.Get_nox_game_showOptions_4AA6B0()
+	animation := gui.FindAnimForStateID(c.GameGetStateCode())
+	if animation != nil {
+		animation.StartSlideOut()
+		animation.AfterSlideOutCallback = legacy.Get_nox_game_showOptions_4AA6B0()
 	}
 }
 
-func (c *Client) nox_game_checkStateMenu_43C2F0() {
+func (c *Client) returnToMainMenu_43C2F0() {
 	if c.GameGetStateCode() < 0 {
 		return
 	}
-	p := gui.FindAnimForStateID(c.GameGetStateCode())
-	if p != nil {
+	animation := gui.FindAnimForStateID(c.GameGetStateCode())
+	if animation != nil {
 		if c.GameGetStateCode() == client.StateMainMenu {
 			showMainMenuLegacy_4A1C00()
 		} else {
-			p.Func12()
+			animation.StartSlideOut()
 			_ = showMainMenuLegacy_4A1C00
-			p.Func13Ptr = legacy.ShowMainMenuCallback_4A1C00()
+			animation.AfterSlideOutCallback = legacy.ShowMainMenuCallback_4A1C00()
 		}
 	}
 	c.GamePopStateUntil(client.StateMainMenu)

@@ -19,13 +19,13 @@ func optionsShowNativeHooks4AA6B0() optionsShowHooks4AA6B0[*gui.Window, *gui.Ani
 		setProc:   func(win *gui.Window) { win.SetFunc93C(legacy.MenuEscapeCallback_4A18E0()) },
 		tabWidth:  func(width int32) { noxClient.r.SetTabWidth(int(width)) },
 		newAnimation: func(win *gui.Window, args [8]int32) *gui.Anim {
-			return nox_gui_makeAnimation(win, int(args[0]), int(args[1]), int(args[2]), int(args[3]), int(args[4]), int(args[5]), int(args[6]), int(args[7]))
+			return createMenuSlideAnimation_43C5B0(win, int(args[0]), int(args[1]), int(args[2]), int(args[3]), int(args[4]), int(args[5]), int(args[6]), int(args[7]))
 		},
 		storeAnimation: legacy.OptionsStoreAnimation4AA6B0,
 		animation:      legacy.Get_nox_wnd_xxx_1309740,
 		stateID:        func(anim *gui.Anim, id int32) { anim.StateID = gui.StateID(id) },
-		startOut:       func(anim *gui.Anim) { anim.Func12Ptr = legacy.OptionsStartOut4AA6B0() },
-		doneOut:        func(anim *gui.Anim) { anim.FncDoneOutPtr = legacy.OptionsDoneOut4AA6B0() },
+		startOut:       func(anim *gui.Anim) { anim.SlideOutStartCallback = legacy.OptionsStartOut4AA6B0() },
+		doneOut:        func(anim *gui.Anim) { anim.SlideOutDoneCallback = legacy.OptionsDoneOut4AA6B0() },
 		child:          func(win *gui.Window, id int32) *gui.Window { return win.ChildByID(uint(id)) },
 		thumb:          func(slider *gui.Window) *gui.Window { return slider.LastChildPtr },
 		width:          func(win *gui.Window, width int32) { win.SizeVal.X = int(width) },

@@ -92,14 +92,14 @@ func showCharacterColor() int32 {
 	}
 	root.SetFunc94C(colorSelectionIDs.event)
 	root.SetFunc93C(MenuEscapeCallback_4A18E0())
-	animation := Nox_gui_makeAnimation_43C5B0(root, 0, 0, 0, -440, 0, 20, 0, -40)
+	animation := CreateMenuSlideAnimation_43C5B0(root, 0, 0, 0, -440, 0, 20, 0, -40)
 	colorSelectAnimation = animation
 	if animation == nil {
 		return 0
 	}
 	animation.StateID = client.StateColorSelect
-	animation.Func12Ptr = colorSelectionIDs.startOut
-	animation.FncDoneOutPtr = colorSelectionIDs.doneOut
+	animation.SlideOutStartCallback = colorSelectionIDs.startOut
+	animation.SlideOutDoneCallback = colorSelectionIDs.doneOut
 	initColorSelection()
 	for _, ids := range [...][2]uint{{720, 729}, {761, 792}} {
 		for id := ids[0]; id <= ids[1]; id++ {
@@ -194,7 +194,7 @@ func colorSelectionStartOut() int32 {
 }
 
 func colorSelectionDoneOut() int32 {
-	done := colorSelectAnimation.Func13Ptr
+	done := colorSelectAnimation.AfterSlideOutCallback
 	colorSelectAnimation.Free()
 	colorSelectRoot.Destroy()
 	colorSelectPalette.Destroy()
@@ -372,7 +372,7 @@ func colorSelectionHandleEvent(event int, first, second uintptr) uintptr {
 			}
 			SetMainMenuLoadingTextHidden_4A24C0(0)
 			colorSelectionStartOut()
-			colorSelectAnimation.Func13Ptr = nil
+			colorSelectAnimation.AfterSlideOutCallback = nil
 		}
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)

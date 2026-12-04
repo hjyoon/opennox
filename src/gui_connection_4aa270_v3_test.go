@@ -154,7 +154,7 @@ func TestConnectionSelector4AA270MainMenuRoute(t *testing.T) {
 						return true
 					}
 					lhs, ok := a.Lhs[0].(*ast.SelectorExpr)
-					if !ok || lhs.Sel.Name != "Func13Ptr" {
+					if !ok || lhs.Sel.Name != "AfterSlideOutCallback" {
 						return true
 					}
 					call, ok := a.Rhs[0].(*ast.CallExpr)
@@ -195,7 +195,7 @@ func TestConnectionSelector4AA270Construction(t *testing.T) {
 	if st.top.Window().Offs() != image.Pt(0, -240) || st.bottom.Window().Offs() != image.Pt(0, 480) || st.top.State() != gui.AnimIn || st.bottom.State() != gui.AnimIn {
 		t.Fatal("original off-screen positions and slide-in states not retained")
 	}
-	if st.top.Func12Ptr != legacy.GetConnectionOutStart4AA450() || st.top.FncDoneOutPtr != legacy.GetConnectionOutDone4AA490() || st.top.Func13Ptr != nil {
+	if st.top.SlideOutStartCallback != legacy.GetConnectionOutStart4AA450() || st.top.SlideOutDoneCallback != legacy.GetConnectionOutDone4AA490() || st.top.AfterSlideOutCallback != nil {
 		t.Fatal("animation C callback wiring differs")
 	}
 	if gui.EventRespInt(f.root.Func93(gui.WindowFocus(true))) != 123 {
@@ -267,12 +267,12 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 				}
 				mode := uint32(2)
 				if tc.want == "WOL" {
-					if !st.openOnline || st.top.Func13Ptr != nil || len(f.routes) != 0 {
+					if !st.openOnline || st.top.AfterSlideOutCallback != nil || len(f.routes) != 0 {
 						t.Fatal("WOL should queue the login screen without starting server discovery")
 					}
 				} else {
 					mode = 0
-					if st.openOnline || st.top.Func13Ptr != legacy.Get_nox_game_showGameSel_4379F0() || !reflect.DeepEqual(f.routes, []string{"LAN"}) {
+					if st.openOnline || st.top.AfterSlideOutCallback != legacy.Get_nox_game_showGameSel_4379F0() || !reflect.DeepEqual(f.routes, []string{"LAN"}) {
 						t.Fatal("LAN should queue the native browser")
 					}
 				}
@@ -294,11 +294,11 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 					t.Fatal("network entry repeated after released animation")
 				}
 			case "Back":
-				if f.back != 1 || len(f.routes) != 0 || st.top.Func13Ptr != nil {
+				if f.back != 1 || len(f.routes) != 0 || st.top.AfterSlideOutCallback != nil {
 					t.Fatal("request2 did not dispatch only shared Back")
 				}
 			case "wait":
-				if f.back != 0 || len(f.routes) != 0 || st.top.Func13Ptr != nil || st.top.State() != gui.AnimIn {
+				if f.back != 0 || len(f.routes) != 0 || st.top.AfterSlideOutCallback != nil || st.top.State() != gui.AnimIn {
 					t.Fatal("ordinary selection was not left pending")
 				}
 			}
@@ -334,10 +334,10 @@ func TestConnectionSelector4AA270ClickGuard(t *testing.T) {
 				t.Fatal("click result differs")
 			}
 			if tc.allowed {
-				if st.top.Func13Ptr == nil || noxflags.HasGame(noxflags.GameFlag25) {
+				if st.top.AfterSlideOutCallback == nil || noxflags.HasGame(noxflags.GameFlag25) {
 					t.Fatal("eligible LAN click was not handled")
 				}
-			} else if st.top.State() != tc.state || st.top.Func13Ptr != nil || !noxflags.HasGame(noxflags.GameFlag25) {
+			} else if st.top.State() != tc.state || st.top.AfterSlideOutCallback != nil || !noxflags.HasGame(noxflags.GameFlag25) {
 				t.Fatal("blocked click changed mode/animation")
 			}
 			if f.sounds[len(f.sounds)-1] != sound.SoundShellClick {
@@ -382,8 +382,8 @@ func TestConnectionSelector4AA270NativeStartAndBackCallbacks(t *testing.T) {
 	for range 12 {
 		gui.AnimTick()
 	}
-	st.top.Func13Ptr = legacy.Get_nox_game_showGameSel_4379F0()
-	if st.top.Func12() != 1 {
+	st.top.AfterSlideOutCallback = legacy.Get_nox_game_showGameSel_4379F0()
+	if st.top.StartSlideOut() != 1 {
 		t.Fatal("native out-start C callback failed")
 	}
 	for i := 1; i <= 5; i++ {

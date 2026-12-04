@@ -24,11 +24,11 @@ var (
 	Get_nox_client_texturedFloors_154956     func() bool
 	ViewportScreenToWorld_473970             func(screenPos image.Point) image.Point
 	Nox_client_isConnected                   func() bool
-	Nox_client_gui_set_flag_815132           func(v int)
+	SetMenuShellActive_69B5B0                func(active int)
 	Nox_client_onClientStatusA               func(v int)
 	Nox_client_setRenderGUI                  func(v int)
 	Nox_client_getRenderGUI                  func() int
-	Nox_gui_makeAnimation_43C5B0             func(win *gui.Window, x1, y1, x2, y2, in_dx, in_dy, out_dx, out_dy int) *gui.Anim
+	CreateMenuSlideAnimation_43C5B0          func(window *gui.Window, shownX, shownY, hiddenX, hiddenY, slideInX, slideInY, slideOutX, slideOutY int) *gui.Anim
 	Nox_gui_console_flagXxx_451410           func() int
 	Nox_gui_console_Hide_4512B0              func() int
 	HasModalDialog_44A4A0                    func() int

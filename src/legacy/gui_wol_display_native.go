@@ -32,7 +32,7 @@ func sub_4379C0() { Sub_4379C0() }
 //export sub_438330
 func sub_438330() C.int {
 	anim := asGUIAnim(legacyPointers.wolWindowAnimation)
-	callback := anim.Func13Ptr
+	callback := anim.AfterSlideOutCallback
 	anim.Free()
 	if !noxflags.HasGame(noxflags.GameFlag29) {
 		nox_client_guiXxx_43A9D0()

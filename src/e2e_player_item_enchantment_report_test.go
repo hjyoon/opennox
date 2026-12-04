@@ -107,7 +107,7 @@ func TestE2EPlayerItemEnchantmentReportPublicScenario(t *testing.T) {
 			checks++
 		case "inventory":
 			inventories++
-		case "click", "wait", "slow", "quit":
+		case "click", "open-multiplayer", "wait", "slow", "quit":
 		default:
 			t.Fatalf("unapproved scenario action: %s", step.Action)
 		}
@@ -137,7 +137,7 @@ func TestE2EPlayerItemEnchantmentReportDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	forbiddenFields := map[string]bool{
-		"Field110": true, "Field2172": true, "Poison540": true, "Buffs": true, "ObjFlags": true,
+		"EquipmentEnchantFlags": true, "EquipmentEnchantCache": true, "Poison540": true, "Buffs": true, "ObjFlags": true,
 		"InvHolder": true, "UpdateData": true, "Player": true, "EquippedWeapon": true,
 	}
 	forbiddenCalls := map[string]bool{

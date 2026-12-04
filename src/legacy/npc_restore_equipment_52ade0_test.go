@@ -100,8 +100,8 @@ func TestNPCRestoreEquipped52ADE0RestoresClothingProtectionAndEngage(t *testing.
 			if !item.Flags().Has(object.FlagEquipped) || item.Flags().Has(object.FlagNoAutoDrop) != tc.noDrop {
 				t.Fatalf("restored %s flags=%#x, want equipped and no-auto-drop=%t", tc.name, item.ObjFlags, tc.noDrop)
 			}
-			if update.ArmorEquipFlags != srv.Armor.Sub_415DF0(tc.name) || update.Field518 != math.Float32bits(tc.armor) || owner.Field110 != 1 {
-				t.Fatalf("restore skipped real equip services: appearance=%#x armor=%g engage=%#x", update.ArmorEquipFlags, math.Float32frombits(update.Field518), owner.Field110)
+			if update.ArmorEquipFlags != srv.Armor.Sub_415DF0(tc.name) || update.Field518 != math.Float32bits(tc.armor) || owner.EquipmentEnchantFlags != 1 {
+				t.Fatalf("restore skipped real equip services: appearance=%#x armor=%g engage=%#x", update.ArmorEquipFlags, math.Float32frombits(update.Field518), owner.EquipmentEnchantFlags)
 			}
 			if tc.noDrop {
 				// The production death drop loop must not dispatch this item.

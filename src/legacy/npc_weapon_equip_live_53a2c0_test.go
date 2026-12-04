@@ -106,7 +106,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			if row.NPC {
 				owner.ObjSubClass = object.SubClass(object.MonsterNPC)
 			}
-			owner.UpdateData, owner.Field110 = unsafe.Pointer(update), 9
+			owner.UpdateData, owner.EquipmentEnchantFlags = unsafe.Pointer(update), 9
 			owner.KnownPlayerMask, owner.PendingSyncMask = 0x80000015, 0x11223344
 			for index := range owner.RecipientSyncFlags {
 				owner.RecipientSyncFlags[index] = 0xA1000000 | uint32(index<<12) | uint32(index&3)
@@ -212,7 +212,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			}
 
 			wantOwner, wantUpdate := beforeOwner, beforeUpdate
-			wantOwner.Field110 = row.Effects
+			wantOwner.EquipmentEnchantFlags = row.Effects
 			if row.NPC {
 				wantOwner.PendingSyncMask = math.MaxUint32
 				for index := range wantOwner.RecipientSyncFlags {
@@ -232,7 +232,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 				t.Fatal("unknown frozen compatibility role")
 			}
 			if *owner != wantOwner {
-				t.Errorf("owner differs from the frozen original effects/sync contract: effects=%#x, original=%#x", owner.Field110, row.Effects)
+				t.Errorf("owner differs from the frozen original effects/sync contract: effects=%#x, original=%#x", owner.EquipmentEnchantFlags, row.Effects)
 			}
 			if *update != wantUpdate {
 				t.Errorf("update differs: equip=%#x word=%#x animation=%#x; original=%#x %#x %#x",

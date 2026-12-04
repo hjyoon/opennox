@@ -61,9 +61,9 @@ func TestItemApplyDisengageExport4F3030InvokesNativeCallbacks(t *testing.T) {
 		}
 	}
 
-	owner.Field110 = 9
+	owner.EquipmentEnchantFlags = 9
 	itemApplyDisengageExportCall4F3030(item, owner)
-	if got := owner.Field110; got != 0 {
+	if got := owner.EquipmentEnchantFlags; got != 0 {
 		t.Fatalf("owner disengage mask = %#x, want 0 after Brilliance|FireProtect removal", got)
 	}
 	runtime.KeepAlive(item)

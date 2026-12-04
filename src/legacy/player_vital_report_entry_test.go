@@ -76,7 +76,7 @@ func TestVitalReportEntryFrozenOriginalC(t *testing.T) {
 			if !known || input.NullUnit {
 				t.Fatalf("unexpected stock input %+v", input)
 			}
-			*unit = server.Object{ObjClass: object.Class(input.UnitClass), Field110: input.Enchantment,
+			*unit = server.Object{ObjClass: object.Class(input.UnitClass), EquipmentEnchantFlags: input.Enchantment,
 				NetCode: input.NetCode, Extent: input.Extent}
 			*update = server.PlayerUpdateData{Stamina: input.Stamina, ManaCur: input.Current, ManaMax: input.Maximum}
 			info.GoldVal = input.Gold

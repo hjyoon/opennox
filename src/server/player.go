@@ -657,96 +657,96 @@ var (
 )
 
 type Player struct {
-	ArmorEquip          uint32             // 0, 0
-	WeaponEquip         uint32             // 1, 4
-	Field8              uint16             // 2, 8
-	Field10             uint16             // 2, 10
-	Field12             uint16             // 3, 12
-	field14             uint16             // 3, 14
-	NetData16           [255]PlayerNetData // 4, 16
-	PlayerUnit          *Object            // 514, 2056
-	NetCodeVal          uint32             // 515, 2060
-	PlayerInd           byte               // 516, 2064
-	_                   [3]byte            // 516, 2065
-	Field2068           uint32             // 517, 2068
-	Field2072           [10]uint16         // 518, 2072
-	Active              byte               // 523, 2092
-	_                   [3]byte            // 523, 2093
-	Field2096Buf        [12]byte           // 524, 2096
-	Field2108           uint32             // 527, 2108
-	SerialBuf           [22]byte           // 528, 2112
-	field2134           byte
-	Field2135           byte
-	Lessons             int32  // 534, 2136
-	Field2140           uint32 // 535, 2140
-	Field2144           uint32 // 536, 2144
-	field2148           uint32 // 537, 2148
-	Field2152           uint32 // 538, 2152
-	Field2156           uint32 // 539, 2156
-	TreasureReportFrame uint32 // 540, 2160
-	GoldVal             uint32 // 541, 2164
-	Field2168           uint32 // 542, 2168
-	Field2172           byte   // 543, 2172
-	_                   [3]byte
-	HealthReportFrame   uint32 // 544, 2176
-	ManaReportFrame     uint32 // 545, 2180
-	StatsReportPending  byte
-	info                [97]byte         // 2185
-	Field2282           uint16           // 2282
-	CursorVec           image.Point      // 2284
-	Colors              PlayerUnitColors // 573, 2292
-	Field2316           uint32           // 579, 2316
-	Field2320           uint32           // 580, 2320
-	Weapon              EquipWeaponData  // 581, 2324
-	Armor               EquipArmorData   // 743, 2972
-	Frame3596           uint32
-	Field3600           uint32         // 900, 3600
-	Field3604           uint32         // 901, 3604
-	field3608           uint32         // 902, 3608
-	field3612           uint32         // 903, 3612
-	field3616           uint32         // 904, 3616
-	field3620           uint32         // 905, 3620
-	field3624           uint32         // 906, 3624
-	CameraFollowObj     *Object        // 907, 3628
-	Pos3632Vec          types.Pointf   // 908, 3632
-	SpellTarget         *Object        // PE32 offset 3640.
-	Journal             *PlayerJournal // 911, 3644, pointer to journal
-	SummonOrderAll      uint32         // 912, 3648
-	field3652           uint32
-	Field3656           uint32
-	field3660           uint32
-	field3664           uint32
-	field3668           uint32
-	Field3672           uint32 // 3672
-	Field3676           byte   // 3676, TODO: status?
-	_                   [3]byte
-	StatusFlags         uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
-	Level               uint8  // 921, 3684
-	_                   [3]byte
-	Field3688           uint32
-	Field3692           uint32
-	SpellLvl            [137]uint32 // 3696
-	BeastScrollLvl      [41]uint32  // 4244
-	chapterLossSeen     [11]uint32
-	PeerUpdateFrames    [32]uint32   `json:"-"` // original4452; recipient cache indexed by the reported player slot
-	Field4580           *MinimapItem // 1145, 4580
-	ProtUnitHPCur       uint32       // 1146, 4584
-	ProtPlayerGold      uint32       // 1147, 4588
-	ProtUnitHPMax       uint32       // 1148, 4592
-	ProtUnitManaCur     uint32       // 1149, 4596
-	ProtUnitManaMax     uint32       // 1150, 4600
-	ProtUnitExperience  uint32       // 1151, 4604
-	ProtUnitMass        uint32       // 1152, 4608
-	ProtUnitBuffs       uint32       // 1153, 4612
-	ProtPlayerClass     uint32       // 1154, 4616
-	ProtPlayerField2235 uint32       // 1155, 4620
-	ProtPlayerField2239 uint32       // 1156, 4624
-	ProtPlayerOrigName  uint32       // 1157, 4628
-	Prot4632            uint32       // 1158, 4632
-	Prot4636            uint32       // 1159, 4636
-	Prot4640            uint32       // 1160, 4640
-	ProtPlayerLevel     uint32       // 1161, 4644
-	Field4648           int32        // 1162, 4648
+	ArmorEquip            uint32             // 0, 0
+	WeaponEquip           uint32             // 1, 4
+	Field8                uint16             // 2, 8
+	Field10               uint16             // 2, 10
+	Field12               uint16             // 3, 12
+	field14               uint16             // 3, 14
+	NetData16             [255]PlayerNetData // 4, 16
+	PlayerUnit            *Object            // 514, 2056
+	NetCodeVal            uint32             // 515, 2060
+	PlayerInd             byte               // 516, 2064
+	_                     [3]byte            // 516, 2065
+	Field2068             uint32             // 517, 2068
+	Field2072             [10]uint16         // 518, 2072
+	Active                byte               // 523, 2092
+	_                     [3]byte            // 523, 2093
+	Field2096Buf          [12]byte           // 524, 2096
+	Field2108             uint32             // 527, 2108
+	SerialBuf             [22]byte           // 528, 2112
+	field2134             byte
+	Field2135             byte
+	Lessons               int32  // 534, 2136
+	Field2140             uint32 // 535, 2140
+	Field2144             uint32 // 536, 2144
+	field2148             uint32 // 537, 2148
+	Field2152             uint32 // 538, 2152
+	Field2156             uint32 // 539, 2156
+	TreasureReportFrame   uint32 // 540, 2160
+	GoldVal               uint32 // 541, 2164
+	Field2168             uint32 // 542, 2168
+	EquipmentEnchantCache byte   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.
+	_                     [3]byte
+	HealthReportFrame     uint32 // 544, 2176
+	ManaReportFrame       uint32 // 545, 2180
+	StatsReportPending    byte
+	info                  [97]byte         // 2185
+	Field2282             uint16           // 2282
+	CursorVec             image.Point      // 2284
+	Colors                PlayerUnitColors // 573, 2292
+	Field2316             uint32           // 579, 2316
+	Field2320             uint32           // 580, 2320
+	Weapon                EquipWeaponData  // 581, 2324
+	Armor                 EquipArmorData   // 743, 2972
+	Frame3596             uint32
+	Field3600             uint32         // 900, 3600
+	Field3604             uint32         // 901, 3604
+	field3608             uint32         // 902, 3608
+	field3612             uint32         // 903, 3612
+	field3616             uint32         // 904, 3616
+	field3620             uint32         // 905, 3620
+	field3624             uint32         // 906, 3624
+	CameraFollowObj       *Object        // 907, 3628
+	Pos3632Vec            types.Pointf   // 908, 3632
+	SpellTarget           *Object        // PE32 offset 3640.
+	Journal               *PlayerJournal // 911, 3644, pointer to journal
+	SummonOrderAll        uint32         // 912, 3648
+	field3652             uint32
+	Field3656             uint32
+	field3660             uint32
+	field3664             uint32
+	field3668             uint32
+	Field3672             uint32 // 3672
+	Field3676             byte   // 3676, TODO: status?
+	_                     [3]byte
+	StatusFlags           uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
+	Level                 uint8  // 921, 3684
+	_                     [3]byte
+	Field3688             uint32
+	Field3692             uint32
+	SpellLvl              [137]uint32 // 3696
+	BeastScrollLvl        [41]uint32  // 4244
+	chapterLossSeen       [11]uint32
+	PeerUpdateFrames      [32]uint32   `json:"-"` // original4452; recipient cache indexed by the reported player slot
+	Field4580             *MinimapItem // 1145, 4580
+	ProtUnitHPCur         uint32       // 1146, 4584
+	ProtPlayerGold        uint32       // 1147, 4588
+	ProtUnitHPMax         uint32       // 1148, 4592
+	ProtUnitManaCur       uint32       // 1149, 4596
+	ProtUnitManaMax       uint32       // 1150, 4600
+	ProtUnitExperience    uint32       // 1151, 4604
+	ProtUnitMass          uint32       // 1152, 4608
+	ProtUnitBuffs         uint32       // 1153, 4612
+	ProtPlayerClass       uint32       // 1154, 4616
+	ProtPlayerField2235   uint32       // 1155, 4620
+	ProtPlayerField2239   uint32       // 1156, 4624
+	ProtPlayerOrigName    uint32       // 1157, 4628
+	Prot4632              uint32       // 1158, 4632
+	Prot4636              uint32       // 1159, 4636
+	Prot4640              uint32       // 1160, 4640
+	ProtPlayerLevel       uint32       // 1161, 4644
+	Field4648             int32        // 1162, 4648
 
 	questStagesCleared       uint32 // PE32 offset 4652. Incremented at 004D6110 on a stage exit or the timed exit.
 	field4656                uint32 // PE32 offset 4656. Cleared by 004D6000 and read as a word at 004D62CD for the full Quest report.

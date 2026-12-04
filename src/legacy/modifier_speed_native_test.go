@@ -130,7 +130,7 @@ func TestModifierSpeedOriginalNativeC(t *testing.T) {
 		t.Run(row.Function+"/"+row.Name, func(t *testing.T) {
 			in := row.Inputs
 			*owner = server.Object{
-				ObjClass: in.ClassWord, NetCode: 0x2357, Field110: in.InitialFlags,
+				ObjClass: in.ClassWord, NetCode: 0x2357, EquipmentEnchantFlags: in.InitialFlags,
 				SpeedBonus: math.Float32frombits(in.ValueBits), SpeedBase: 18.25,
 				UpdateData: unsafe.Pointer(update), InvFirstItem: item,
 			}
@@ -158,8 +158,8 @@ func TestModifierSpeedOriginalNativeC(t *testing.T) {
 			sounds = sounds[:0]
 			oldPacket, _ := importantNativeListC()
 			ccall.CallVoidPtr3(callback, modifier.C(), arg, item.CObj())
-			if got := math.Float32bits(owner.SpeedBonus); got != row.ValueBits || owner.Field110 != row.FlagsWord || owner.SpeedBase != 18.25 {
-				t.Errorf("speed bits %08x flags %08x base %v, want %08x %08x 18.25", got, owner.Field110, owner.SpeedBase, row.ValueBits, row.FlagsWord)
+			if got := math.Float32bits(owner.SpeedBonus); got != row.ValueBits || owner.EquipmentEnchantFlags != row.FlagsWord || owner.SpeedBase != 18.25 {
+				t.Errorf("speed bits %08x flags %08x base %v, want %08x %08x 18.25", got, owner.EquipmentEnchantFlags, owner.SpeedBase, row.ValueBits, row.FlagsWord)
 			}
 			packet, _ := importantNativeListC()
 			if len(row.Services) == 0 {

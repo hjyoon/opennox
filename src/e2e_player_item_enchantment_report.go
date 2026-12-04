@@ -46,7 +46,7 @@ func (f *e2ePlayerItemEnchantmentReportFixture) read() (e2ePlayerItemEnchantment
 		return e2ePlayerItemEnchantmentReportOutcome{}, fmt.Errorf("item enchantment report lost its live player/item binding")
 	}
 	return e2ePlayerItemEnchantmentReportOutcome{
-		current: f.unit.Field110, cached: f.unit.ControllingPlayer().Field2172,
+		current: f.unit.EquipmentEnchantFlags, cached: f.unit.ControllingPlayer().EquipmentEnchantCache,
 		client:   memmap.Uint8(0x5D4594, 1062536), // The real opcode 91 client receiver, never an injected packet.
 		equipped: f.item.Flags().Has(object.FlagEquipped), held: f.item.InvHolder == f.unit,
 		weapon: f.unit.UpdateDataPlayer().EquippedWeapon == f.item,

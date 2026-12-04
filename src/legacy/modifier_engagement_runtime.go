@@ -104,12 +104,12 @@ func applySpeedEngagement(engage bool, effect *server.ModifierEff, owner *server
 		delta = effect.EngageFloat120
 	}
 	if engage {
-		owner.Field110 |= uint32(rule.flag)
+		owner.EquipmentEnchantFlags |= uint32(rule.flag)
 		applyModifierSpeed(owner, player, delta, rule.onSound)
 		return
 	}
 	if !enchantItemTestInventoryNative4DFBB0(owner, rule.flag) {
-		owner.Field110 &^= uint32(rule.flag)
+		owner.EquipmentEnchantFlags &^= uint32(rule.flag)
 	}
 	applyModifierSpeed(owner, player, -delta, rule.offSound)
 }
@@ -164,7 +164,7 @@ func activateModifierFlag(owner *server.Object, flag byte, audio sound.ID) {
 	if owner == nil {
 		return
 	}
-	owner.Field110 |= uint32(flag)
+	owner.EquipmentEnchantFlags |= uint32(flag)
 	GetServer().S().Audio.EventObj(audio, owner, 0, 0)
 }
 
@@ -173,7 +173,7 @@ func deactivateModifierFlag(owner *server.Object, flag byte, audio sound.ID) {
 		return
 	}
 	if !enchantItemTestInventoryNative4DFBB0(owner, flag) {
-		owner.Field110 &^= uint32(flag)
+		owner.EquipmentEnchantFlags &^= uint32(flag)
 	}
 	GetServer().S().Audio.EventObj(audio, owner, 0, 0)
 }

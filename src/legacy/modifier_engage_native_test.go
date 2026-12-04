@@ -68,29 +68,29 @@ func TestEquipmentProtectionDisengageKeepsRemainingModifiers(t *testing.T) {
 		on := modifierEngagePointerNative4DFBB0(flag)
 		off := modifierDisengagePointerNative4DFBB0(flag)
 		remaining.Engage112 = on
-		owner.Field110 = otherFlags
+		owner.EquipmentEnchantFlags = otherFlags
 		ccall.CallVoidPtr3(on, nil, owner.CObj(), item.CObj())
 		wantSet := otherFlags | uint32(flag)
-		if owner.Field110 != wantSet {
-			t.Fatalf("engaging %#x produced %#x, want %#x", flag, owner.Field110, wantSet)
+		if owner.EquipmentEnchantFlags != wantSet {
+			t.Fatalf("engaging %#x produced %#x, want %#x", flag, owner.EquipmentEnchantFlags, wantSet)
 		}
 		item.ObjFlags = object.FlagEquipped
 		ccall.CallVoidPtr3(off, nil, owner.CObj(), item.CObj())
-		if owner.Field110 != wantSet {
-			t.Fatalf("disengaging %#x with an equipped modifier produced %#x, want %#x", flag, owner.Field110, wantSet)
+		if owner.EquipmentEnchantFlags != wantSet {
+			t.Fatalf("disengaging %#x with an equipped modifier produced %#x, want %#x", flag, owner.EquipmentEnchantFlags, wantSet)
 		}
 		item.ObjFlags = 0
 		ccall.CallVoidPtr3(off, nil, owner.CObj(), item.CObj())
-		if owner.Field110 != otherFlags {
-			t.Fatalf("disengaging the last %#x modifier produced %#x, want %#x", flag, owner.Field110, otherFlags)
+		if owner.EquipmentEnchantFlags != otherFlags {
+			t.Fatalf("disengaging the last %#x modifier produced %#x, want %#x", flag, owner.EquipmentEnchantFlags, otherFlags)
 		}
 	}
-	owner.Field110 = 1 | 32
+	owner.EquipmentEnchantFlags = 1 | 32
 	ccall.CallVoidPtr3(modifierDisengagePointerNative4DFBB0(1), nil, owner.CObj(), nil)
 	owner.ObjClass = object.ClassMonster
 	ccall.CallVoidPtr3(modifierDisengagePointerNative4DFBB0(32), nil, owner.CObj(), item.CObj())
-	if owner.Field110 != 1|32 {
-		t.Fatalf("guarded fire and regeneration callbacks wrote flags %#x", owner.Field110)
+	if owner.EquipmentEnchantFlags != 1|32 {
+		t.Fatalf("guarded fire and regeneration callbacks wrote flags %#x", owner.EquipmentEnchantFlags)
 	}
 }
 
@@ -104,20 +104,20 @@ func TestEquipmentProtectionGoHeapEngageAndDisengage(t *testing.T) {
 	attrs := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{2: effect}}
 	second := &server.Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(attrs)}
 	first := &server.Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(attrs), InvNextItem: second}
-	owner := &server.Object{ObjClass: object.ClassPlayer, InvFirstItem: first, Field110: 0x40000000}
+	owner := &server.Object{ObjClass: object.ClassPlayer, InvFirstItem: first, EquipmentEnchantFlags: 0x40000000}
 
 	server.ItemApplyEngageEffect4F2FF0(first, owner)
-	if owner.Field110 != 0x40000000|flag {
-		t.Fatalf("engage flags=%#x", owner.Field110)
+	if owner.EquipmentEnchantFlags != 0x40000000|flag {
+		t.Fatalf("engage flags=%#x", owner.EquipmentEnchantFlags)
 	}
 	first.ObjFlags &^= object.FlagEquipped
 	server.ItemApplyDisengageEffect4F3030(first, owner)
-	if owner.Field110 != 0x40000000|flag {
-		t.Fatalf("remaining item flags=%#x", owner.Field110)
+	if owner.EquipmentEnchantFlags != 0x40000000|flag {
+		t.Fatalf("remaining item flags=%#x", owner.EquipmentEnchantFlags)
 	}
 	second.ObjFlags &^= object.FlagEquipped
 	server.ItemApplyDisengageEffect4F3030(second, owner)
-	if owner.Field110 != 0x40000000 {
-		t.Fatalf("final disengage flags=%#x", owner.Field110)
+	if owner.EquipmentEnchantFlags != 0x40000000 {
+		t.Fatalf("final disengage flags=%#x", owner.EquipmentEnchantFlags)
 	}
 }

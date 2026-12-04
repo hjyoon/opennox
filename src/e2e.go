@@ -7873,7 +7873,7 @@ func (sc *e2eScenario) GrantEngageItem(typeID, modifierName string, mask uint32,
 			return
 		}
 		owner := noxServer.Players.HostUnit()
-		beforeMask := owner.Field110
+		beforeMask := owner.EquipmentEnchantFlags
 		if beforeMask&mask != 0 {
 			e2eError(fmt.Errorf("engage owner mask %#x already contains fixture mask %#x", beforeMask, mask))
 			return
@@ -7966,12 +7966,12 @@ func (sc *e2eScenario) AssertEngageItemEquipped(name string) {
 			return
 		}
 		wantMask := e2e.engageOwnerMaskBefore | e2e.engageOwnerMask
-		if owner.Field110 != wantMask {
-			e2eError(fmt.Errorf("engage owner mask = %#x, want %#x after native callback", owner.Field110, wantMask))
+		if owner.EquipmentEnchantFlags != wantMask {
+			e2eError(fmt.Errorf("engage owner mask = %#x, want %#x after native callback", owner.EquipmentEnchantFlags, wantMask))
 			return
 		}
 		e2eLog.Printf("ENGAGE ITEM EQUIPPED: item=%s object=%p modifier=%s modifier_object=%p callback=%p owner=%p equipped_weapon=%p mask=%#x",
-			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Engage112, owner, update.EquippedWeapon, owner.Field110)
+			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Engage112, owner, update.EquippedWeapon, owner.EquipmentEnchantFlags)
 	})
 }
 
@@ -8020,12 +8020,12 @@ func (sc *e2eScenario) AssertEngageItemDequipped(name string) {
 			}()))
 			return
 		}
-		if owner.Field110 != e2e.engageOwnerMaskBefore {
-			e2eError(fmt.Errorf("disengage owner mask = %#x, want original %#x after native callback", owner.Field110, e2e.engageOwnerMaskBefore))
+		if owner.EquipmentEnchantFlags != e2e.engageOwnerMaskBefore {
+			e2eError(fmt.Errorf("disengage owner mask = %#x, want original %#x after native callback", owner.EquipmentEnchantFlags, e2e.engageOwnerMaskBefore))
 			return
 		}
 		e2eLog.Printf("ENGAGE ITEM DEQUIPPED: item=%s object=%p modifier=%s modifier_object=%p callback=%p owner=%p equipped_weapon=%p mask=%#x",
-			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Disengage116, owner, update.EquippedWeapon, owner.Field110)
+			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Disengage116, owner, update.EquippedWeapon, owner.EquipmentEnchantFlags)
 	})
 }
 

@@ -104,7 +104,7 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 	f.host, f.sword, f.modifier = noxServer.Players.HostUnit(), e2e.engageItem, e2e.engageModifier
 	if f.host == nil || f.host.HealthData == nil || f.host.HealthData.Cur == 0 || f.host.HealthData.Max < 3 ||
 		f.host != e2e.engageOwner || f.sword == nil || f.modifier == nil || f.modifier.Name() != "Regeneration1" ||
-		f.modifier.Update100.Fnc == nil || f.modifier.Update100.Val <= 0 || f.host.Field110&0x20 == 0 {
+		f.modifier.Update100.Fnc == nil || f.modifier.Update100.Val <= 0 || f.host.EquipmentEnchantFlags&0x20 == 0 {
 		return fmt.Errorf("actual stock Regeneration1 grant and real UI equipment required; disabled descriptors are not substituted")
 	}
 	if noxflags.HasGame(noxflags.GameFlag(0x04000000)) {

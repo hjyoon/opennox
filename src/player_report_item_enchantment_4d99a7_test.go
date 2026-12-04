@@ -56,7 +56,7 @@ func TestPlayerReportItemEnchantmentNative4D99A7AllBytePairs(t *testing.T) {
 	}
 	for previous := 0; previous < 256; previous++ {
 		for current := 0; current < 256; current++ {
-			player.Field2172, unit.Field110 = byte(previous), 0x8abcde00|uint32(current)
+			player.EquipmentEnchantCache, unit.EquipmentEnchantFlags = byte(previous), 0x8abcde00|uint32(current)
 			packet, sends = nil, 0
 			s.playerReportSelfNative4D9900(unit)
 			wantSends := 0
@@ -64,10 +64,10 @@ func TestPlayerReportItemEnchantmentNative4D99A7AllBytePairs(t *testing.T) {
 			if previous != current {
 				wantSends, want = 1, []byte{91, byte(current)}
 			}
-			if sends != wantSends || !reflect.DeepEqual(packet, want) || player.Field2172 != byte(current) ||
-				unit.Field110 != 0x8abcde00|uint32(current) || unit.Poison540 != 0xa7 || unit.Field542 != 1000 {
+			if sends != wantSends || !reflect.DeepEqual(packet, want) || player.EquipmentEnchantCache != byte(current) ||
+				unit.EquipmentEnchantFlags != 0x8abcde00|uint32(current) || unit.Poison540 != 0xa7 || unit.Field542 != 1000 {
 				t.Fatalf("previous=%d current=%d sends=%d want=%d packet=%x want=%x cache=%d poison=%d timer=%d",
-					previous, current, sends, wantSends, packet, want, player.Field2172, unit.Poison540, unit.Field542)
+					previous, current, sends, wantSends, packet, want, player.EquipmentEnchantCache, unit.Poison540, unit.Field542)
 			}
 			packet, sends = nil, 0
 			s.playerReportSelfNative4D9900(unit)
@@ -90,11 +90,11 @@ func TestPlayerReportItemEnchantmentNative4D99A7UnsignedRecipients(t *testing.T)
 		return 0
 	}
 	for recipient = 0; recipient < 256; recipient++ {
-		player.PlayerInd, player.Field2172, unit.Field110 = byte(recipient), 0, 0xabcde7
+		player.PlayerInd, player.EquipmentEnchantCache, unit.EquipmentEnchantFlags = byte(recipient), 0, 0xabcde7
 		packets = nil
 		s.playerReportSelfNative4D9900(unit)
-		if !reflect.DeepEqual(packets, [][]byte{{91, 0xe7}}) || player.Field2172 != 0xe7 {
-			t.Fatalf("recipient=%d packets=%x cache=%d", recipient, packets, player.Field2172)
+		if !reflect.DeepEqual(packets, [][]byte{{91, 0xe7}}) || player.EquipmentEnchantCache != 0xe7 {
+			t.Fatalf("recipient=%d packets=%x cache=%d", recipient, packets, player.EquipmentEnchantCache)
 		}
 	}
 }
@@ -106,20 +106,20 @@ func TestPlayerReportItemEnchantmentNative4D99A7ReportsOnlyTheLowItemEnchantment
 		packets = append(packets, append([]byte(nil), packet...))
 		return 0
 	}
-	unit.Poison540, unit.Field110 = 2, 0x12345600
+	unit.Poison540, unit.EquipmentEnchantFlags = 2, 0x12345600
 	s.playerReportSelfNative4D9900(unit)
-	if len(packets) != 0 || player.Field2172 != 0 {
-		t.Fatalf("poison or high mask bits reported as item enchantment: packets=%x cache=%d", packets, player.Field2172)
+	if len(packets) != 0 || player.EquipmentEnchantCache != 0 {
+		t.Fatalf("poison or high mask bits reported as item enchantment: packets=%x cache=%d", packets, player.EquipmentEnchantCache)
 	}
-	unit.Field110 = 0xffffffff
+	unit.EquipmentEnchantFlags = 0xffffffff
 	s.playerReportSelfNative4D9900(unit)
-	if !reflect.DeepEqual(packets, [][]byte{{91, 255}}) || player.Field2172 != 255 || unit.Field110 != 0xffffffff || unit.Poison540 != 2 {
-		t.Fatalf("low byte report changed source: packets=%x cache=%d mask=%08x poison=%d", packets, player.Field2172, unit.Field110, unit.Poison540)
+	if !reflect.DeepEqual(packets, [][]byte{{91, 255}}) || player.EquipmentEnchantCache != 255 || unit.EquipmentEnchantFlags != 0xffffffff || unit.Poison540 != 2 {
+		t.Fatalf("low byte report changed source: packets=%x cache=%d mask=%08x poison=%d", packets, player.EquipmentEnchantCache, unit.EquipmentEnchantFlags, unit.Poison540)
 	}
 	packets = nil
-	unit.Field110 = 0xaabbccff
+	unit.EquipmentEnchantFlags = 0xaabbccff
 	s.playerReportSelfNative4D9900(unit)
-	if len(packets) != 0 || player.Field2172 != 255 {
+	if len(packets) != 0 || player.EquipmentEnchantCache != 255 {
 		t.Fatal("unchanged low byte repeated after only high mask bits changed")
 	}
 }
@@ -133,20 +133,20 @@ func TestPlayerReportItemEnchantmentNative4D99A7CachedUpdateAndPostSendPlayerAnd
 	t.Cleanup(freeAfter)
 	t.Cleanup(freeForeign)
 	live.Player = foreign
-	before.PlayerInd, before.Field2172, unit.Field110 = 31, 1, 2
-	after.Field2172, foreign.Field2172 = 88, 99
+	before.PlayerInd, before.EquipmentEnchantCache, unit.EquipmentEnchantFlags = 31, 1, 2
+	after.EquipmentEnchantCache, foreign.EquipmentEnchantCache = 88, 99
 	var packets [][]byte
 	s.Server.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 		if index != 31 || related != nil || remove != 1 || sequence != 0 {
 			t.Fatal("pre-call recipient or transport changed")
 		}
 		packets = append(packets, append([]byte(nil), packet...))
-		unit.UpdateData, entry.Player, unit.Field110 = unsafe.Pointer(live), after, 0xabcdf1
+		unit.UpdateData, entry.Player, unit.EquipmentEnchantFlags = unsafe.Pointer(live), after, 0xabcdf1
 		return -1
 	}
 	s.playerReportSelfNative4D9900(unit)
-	if !reflect.DeepEqual(packets, [][]byte{{91, 2}}) || before.Field2172 != 1 || after.Field2172 != 0xf1 || foreign.Field2172 != 99 {
-		t.Fatalf("packets=%x before=%d after=%d foreign=%d", packets, before.Field2172, after.Field2172, foreign.Field2172)
+	if !reflect.DeepEqual(packets, [][]byte{{91, 2}}) || before.EquipmentEnchantCache != 1 || after.EquipmentEnchantCache != 0xf1 || foreign.EquipmentEnchantCache != 99 {
+		t.Fatalf("packets=%x before=%d after=%d foreign=%d", packets, before.EquipmentEnchantCache, after.EquipmentEnchantCache, foreign.EquipmentEnchantCache)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(live), unsafe.Pointer(after), unsafe.Pointer(foreign)} {
@@ -162,7 +162,7 @@ func TestPlayerReportItemEnchantmentNative4D99A7ReloadsAfterGoldCallback(t *test
 	enchantmentPlayer, freeEnchantmentPlayer := alloc.NewHigh(server.Player{})
 	t.Cleanup(freeEnchantmentPlayer)
 	goldPlayer.PlayerInd, goldPlayer.GoldVal, goldPlayer.Field2168 = 31, 37, 12
-	enchantmentPlayer.PlayerInd, enchantmentPlayer.Field2172, unit.Field110 = 128, 3, 2
+	enchantmentPlayer.PlayerInd, enchantmentPlayer.EquipmentEnchantCache, unit.EquipmentEnchantFlags = 128, 3, 2
 	var packets [][]byte
 	s.Server.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 		if related != nil || remove != 1 || sequence != 0 {
@@ -174,7 +174,7 @@ func TestPlayerReportItemEnchantmentNative4D99A7ReloadsAfterGoldCallback(t *test
 			if index != 31 {
 				t.Fatal("gold recipient changed")
 			}
-			entry.Player, unit.Field110 = enchantmentPlayer, 4
+			entry.Player, unit.EquipmentEnchantFlags = enchantmentPlayer, 4
 		case 2:
 			if index != 128 {
 				t.Fatal("item-enchantment recipient was not reloaded after gold callback")
@@ -185,7 +185,7 @@ func TestPlayerReportItemEnchantmentNative4D99A7ReloadsAfterGoldCallback(t *test
 		return -1
 	}
 	s.playerReportSelfNative4D9900(unit)
-	if !reflect.DeepEqual(packets, [][]byte{{74, 37, 0, 0, 0}, {91, 4}}) || enchantmentPlayer.Field2172 != 4 || goldPlayer.Field2172 != 0 {
-		t.Fatalf("gold/item-enchantment order=%x item-enchantment cache=%d entry cache=%d", packets, enchantmentPlayer.Field2172, goldPlayer.Field2172)
+	if !reflect.DeepEqual(packets, [][]byte{{74, 37, 0, 0, 0}, {91, 4}}) || enchantmentPlayer.EquipmentEnchantCache != 4 || goldPlayer.EquipmentEnchantCache != 0 {
+		t.Fatalf("gold/item-enchantment order=%x item-enchantment cache=%d entry cache=%d", packets, enchantmentPlayer.EquipmentEnchantCache, goldPlayer.EquipmentEnchantCache)
 	}
 }

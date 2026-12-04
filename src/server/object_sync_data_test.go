@@ -68,16 +68,16 @@ func TestObjectSyncDataMatchesGAMEEXEContract(t *testing.T) {
 				health: typeHealth,
 			}
 			obj := &Object{
-				TypeInd:    1,
-				ObjClass:   object.ClassMissile,
-				ObjFlags:   object.FlagEnabled,
-				Field5:     typ.Field9,
-				Field32:    0x11223344,
-				Field34:    0x55667788,
-				Field110:   0xA5A5A5A5,
-				HealthData: objHealth,
-				InitData:   unsafe.Pointer(typeHealth),
-				UpdateData: unsafe.Pointer(objHealth),
+				TypeInd:               1,
+				ObjClass:              object.ClassMissile,
+				ObjFlags:              object.FlagEnabled,
+				Field5:                typ.Field9,
+				Field32:               0x11223344,
+				Field34:               0x55667788,
+				EquipmentEnchantFlags: 0xA5A5A5A5,
+				HealthData:            objHealth,
+				InitData:              unsafe.Pointer(typeHealth),
+				UpdateData:            unsafe.Pointer(objHealth),
 			}
 			bindSyncDataTestType(t, obj, typ)
 			if tc.setup != nil {

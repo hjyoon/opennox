@@ -404,8 +404,8 @@ func TestObjectGetBuffsCMatchesGAMEEXEContract(t *testing.T) {
 	for _, want := range []uint32{0, 1, 0x55555555, 0x80000000, 0xFFFFFFFF} {
 		t.Run(fmt.Sprintf("%08x", want), func(t *testing.T) {
 			obj := &server.Object{
-				Buffs:    want,
-				Field110: 0x13579BDF,
+				Buffs:                 want,
+				EquipmentEnchantFlags: 0x13579BDF,
 			}
 			for i := range obj.BuffsDur {
 				obj.BuffsDur[i] = uint16(0x1000 + i)
@@ -417,7 +417,7 @@ func TestObjectGetBuffsCMatchesGAMEEXEContract(t *testing.T) {
 			if got := objectBuffsC(obj); got != want {
 				t.Fatalf("buff flags: C = %#08x, want %#08x", got, want)
 			}
-			if obj.Buffs != want || obj.BuffsDur != beforeDur || obj.BuffsPower != beforePower || obj.Field110 != 0x13579BDF {
+			if obj.Buffs != want || obj.BuffsDur != beforeDur || obj.BuffsPower != beforePower || obj.EquipmentEnchantFlags != 0x13579BDF {
 				t.Fatal("buff getter modified the object or an adjacent field")
 			}
 		})

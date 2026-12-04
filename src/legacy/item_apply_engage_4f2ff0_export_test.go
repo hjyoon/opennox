@@ -62,7 +62,7 @@ func TestItemApplyEngageExport4F2FF0InvokesNativeCallbacks(t *testing.T) {
 	}
 
 	itemApplyEngageExportCall4F2FF0(item, owner)
-	if got := owner.Field110; got != 9 {
+	if got := owner.EquipmentEnchantFlags; got != 9 {
 		t.Fatalf("owner engage mask = %#x, want Brilliance|FireProtect %#x", got, uint32(9))
 	}
 	runtime.KeepAlive(item)

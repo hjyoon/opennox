@@ -2,23 +2,23 @@ package server
 
 // PlayerItemEnchantmentReport4D99A7 restores the item-enchantment byte slice of 004D9900
 // and the reliable two-byte sender at 004D8840. The update pointer stays
-// entry-cached, but Player and the low Field110 byte are reloaded after the send,
-// even when it fails. Original object +440 is Field110, not Poison540 (+540).
+// entry-cached. The sender reloads Player and the low EquipmentEnchantFlags
+// byte after every send attempt, including failures.
 func (s *Server) PlayerItemEnchantmentReport4D99A7(unit *Object, update *PlayerUpdateData) {
 	player := update.Player
-	current := byte(unit.Field110)
-	if player.Field2172 == current {
+	currentFlags := byte(unit.EquipmentEnchantFlags)
+	if player.EquipmentEnchantCache == currentFlags {
 		return
 	}
 	recipient := int(player.PlayerInd)
 	s.NetReportItemEnchantment4D8840(recipient, unit)
 
 	player = update.Player
-	current = byte(unit.Field110)
-	player.Field2172 = current
+	currentFlags = byte(unit.EquipmentEnchantFlags)
+	player.EquipmentEnchantCache = currentFlags
 }
 
 func (s *Server) NetReportItemEnchantment4D8840(recipient int, unit *Object) int {
-	packet := [2]byte{91, byte(unit.Field110)}
+	packet := [2]byte{91, byte(unit.EquipmentEnchantFlags)}
 	return s.NetSendPacketXxx0(recipient, packet[:], nil, 1)
 }

@@ -37,7 +37,7 @@ func (f *e2ePlayerRegenerationFixture) prepare() {
 	f.unit, f.item, f.modifier = noxServer.Players.HostUnit(), e2e.engageItem, e2e.engageModifier
 	if f.unit == nil || f.unit != e2e.engageOwner || f.unit.HealthData == nil || f.unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 		f.item == nil || f.item.InvHolder != f.unit || !f.item.Flags().Has(object.FlagEquipped) || f.unit.UpdateDataPlayer().EquippedWeapon != f.item ||
-		f.modifier == nil || f.modifier.Name() != "Regeneration1" || f.modifier.Update100.Fnc == nil || f.unit.Field110&0x20 == 0 {
+		f.modifier == nil || f.modifier.Name() != "Regeneration1" || f.modifier.Update100.Fnc == nil || f.unit.EquipmentEnchantFlags&0x20 == 0 {
 		e2eError(fmt.Errorf("regeneration requires the live stock Regeneration1 sword equipped through actual UI input"))
 		return
 	}

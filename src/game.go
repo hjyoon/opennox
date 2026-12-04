@@ -991,7 +991,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	mapCRC := currentMapCRC_409B00()
 	s.nox_xxx_netUseMap_4DEE00(mapName+".map", mapCRC)
 	if false {
-		legacy.Sub_416690()
+		legacy.PublishUpdatedWOLRules_416690()
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			if noxflags.HasGame(noxflags.GameFlag16) {
 				s.TeamsRemoveActive(true)
@@ -1152,7 +1152,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	var mapLoadErr error
 	if restoreSoloMap_4DB240() {
 		savedMapPath := getSoloSaveMapPath_4DB260()
-		mapLoadErr = s.nox_server_loadMapFile_4CF5F0(savedMapPath, false)
+		mapLoadErr = s.loadMapFile_4CF5F0(savedMapPath, false)
 	} else {
 		selectedSettings := getCurrentSettings2()
 		if noxflags.HasGame(noxflags.GameOnline) {
@@ -1169,7 +1169,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			s.EnableAllEquipmentTypes_4537F0()
 		}
 		nextMapPath := s.nox_server_currentMapGetFilename_409B30()
-		mapLoadErr = s.nox_server_loadMapFile_4CF5F0(nextMapPath, false)
+		mapLoadErr = s.loadMapFile_4CF5F0(nextMapPath, false)
 		if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 			enableMatchTimer := 0
 			if legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0 {

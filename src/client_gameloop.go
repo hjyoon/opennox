@@ -47,7 +47,7 @@ func (c *Client) drawAndPresent() {
 }
 
 func (c *Client) startMapDownload() {
-	c.nox_xxx_gameClearAll_467DF0(true)
+	c.clearClientMapState_467DF0(true)
 	c.ShowMapDownload()
 	c.mapsend.setDownloading(true)
 	c.mapsend.setDownloadOK(true)

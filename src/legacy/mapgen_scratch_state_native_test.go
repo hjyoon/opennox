@@ -36,7 +36,7 @@ func TestMapgenTileScratchNativeCEntries(t *testing.T) {
 }
 
 func TestRandomMapNameNativeCEntries(t *testing.T) {
-	data := memmap.Slice(0x587000, randomMapNameOffset)[:24]
+	data := memmap.Slice(0x587000, mapgenAreaNameOffset_5B74E4)[:24]
 	old := bytes.Clone(data)
 	t.Cleanup(func() { copy(data, old) })
 	for i := range data {
@@ -50,7 +50,7 @@ func TestRandomMapNameNativeCEntries(t *testing.T) {
 	if ptr != &data[0] || !bytes.Equal(data[:5], name[:5]) || data[5] != 0xcc {
 		t.Fatalf("random map name address or copy differs: % x", data[:7])
 	}
-	Sub_4D42E0("go\x00later")
+	SetMapgenAreaName_4D42E0("go\x00later")
 	if got := cfixture.RandomMapNameC(); got != ptr || !bytes.Equal(data[:6], []byte{'g', 'o', 0, 0xfe, 0, 0xcc}) {
 		t.Fatalf("Go write did not update the same C name slot: % x", data[:7])
 	}

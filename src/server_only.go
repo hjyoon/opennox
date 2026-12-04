@@ -2,11 +2,11 @@
 
 package opennox
 
-func sub_4349C0(cl [3]uint32) {
+func setRenderAmbientColor_4349C0(rgb [3]uint32) {
 
 }
 
-func (c *Client) nox_xxx_gameClearAll_467DF0(a1 bool) {
+func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 
 }
 

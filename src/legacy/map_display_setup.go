@@ -213,7 +213,7 @@ func Sub_445FF0() {
 	refreshQuitMenuColors445FF0()
 }
 
-func Sub_470680() {
+func ClearRankColorState_470680() {
 	clearRankColorState470680()
 }
 

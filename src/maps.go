@@ -359,7 +359,7 @@ func loadClientMap_4AC2B0(path string) error {
 	legacy.Nox_xxx_colorInit_4C4FD0()
 	guiCon.ReloadColors()
 	legacy.Sub_445FF0()
-	legacy.Sub_470680()
+	legacy.ClearRankColorState_470680()
 	legacy.Sub_461520()
 	legacy.Nox_xxx_tile_486060()
 	localPlayer := noxServer.Players.ByID(int(legacy.ClientPlayerNetCode()))

@@ -623,7 +623,7 @@ func mainloopConnectOrHost() (again bool, _ error) {
 			noxServer.nox_xxx_mapSwitchLevel_4D12E0(false)
 			return false, nil
 		}
-		sub_4D3C30()
+		releaseMapgenStaging_4D3C30()
 		noxflags.UnsetGame(noxflags.GameFlag23)
 	}
 	err := CONNECT_OR_HOST()
@@ -1004,7 +1004,7 @@ func mainloopMaybeSwitchMapXXX() {
 	}
 	if noxServer.Frame() >= memmap.Uint32(0x5D4594, 816400) {
 		legacy.RefreshGameSettings_4161E0()
-		legacy.Sub_416690()
+		legacy.PublishUpdatedWOLRules_416690()
 		*memmap.PtrUint32(0x5D4594, 816400) = noxServer.Frame() + noxServer.SecToFrames(60)
 	}
 }
@@ -1204,7 +1204,7 @@ func sub_435EB0() {
 		c.Nox_xxx_cliSendOutgoingClient_43CB50()
 	}
 	legacy.Sub_499450()
-	c.nox_xxx_gameClearAll_467DF0(false)
+	c.clearClientMapState_467DF0(false)
 	freeDrawableEffectPool_495AE0()
 	legacy.Sub_4959D0()
 	c.FreeDrawableLists()

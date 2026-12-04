@@ -170,7 +170,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		}
 		if mapFrame := uint32(useMap.T); mapFrame > uint32(legacy.MapChangeFrame_6F9838()) {
 			noxSetUseMapFrame(int(mapFrame))
-			c.nox_xxx_gameClearAll_467DF0(true)
+			c.clearClientMapState_467DF0(true)
 			c.srv.nox_xxx_gameSetMapPath_409D70(useMap.MapName.Value)
 			setCurrentMapCRC_409B10(useMap.CRC)
 			if !noxflags.HasGame(noxflags.GameHost) {

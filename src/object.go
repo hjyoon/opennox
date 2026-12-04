@@ -139,7 +139,7 @@ func (s *Server) ObjectDeleteLast(obj *server.Object) {
 	legacy.RemoveUnitCollision_511810(obj)
 	asObjectS(obj).SetOwner(nil)
 	unitRemoveChild4EC470(obj)
-	s.sub_517870(obj)
+	s.removeObjectFromIndex_517870(obj)
 	s.unlinkObjectLists_4DAE50(obj)
 	legacy.RemoveObjectFromNetCodeCache_4ECFA0(obj)
 	legacy.ForgetCachedScriptObject_511DE0(obj)

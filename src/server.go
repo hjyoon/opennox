@@ -205,14 +205,14 @@ func (s *Server) updateUnitsCCC() {
 			}
 		}
 		legacy.UpdateUnitBuffs_4FF620(obj)
-		if v31 := obj.PoisonLevel; v31 != 0 {
+		if poisonLevel := obj.PoisonLevel; poisonLevel != 0 {
 			if h := obj.HealthData; h != nil && h.Max > 0 && h.Cur > 0 {
 				dmg := 1
 				if noxflags.HasGame(noxflags.GameModeQuest) {
 					dmg += 1
 				}
 				if h.PoisonAppliedFrame == 0 || (noxServer.Frame()-h.PoisonAppliedFrame) > 60 {
-					if v31 > 8 || noxServer.Frame()%uint32(128>>(v31-1)) == 0 {
+					if poisonLevel > 8 || noxServer.Frame()%uint32(128>>(poisonLevel-1)) == 0 {
 						obj.CallDamage(nil, nil, dmg, object.DamagePoison)
 					}
 				}
@@ -813,63 +813,63 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	_ = ifs.Remove(datapath.Save("_temp_.dat"))
 }
 
-func sub_4D3C30() {
+func releaseMapgenStaging_4D3C30() {
 	noxServer.FreeMapStaging_503F40()
 	legacy.ClearLastGeneratedWaypoint_51D0E0()
 	legacy.CloseMapgenArchive_502DF0()
 }
 
-func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error {
-	gameLog.Printf("loading map %q", mname)
-	cntGameMap.WithLabelValues(filepath.Base(mname)).Inc()
+func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
+	gameLog.Printf("loading map %q", mapName)
+	cntGameMap.WithLabelValues(filepath.Base(mapName)).Inc()
 	legacy.ResetFloorStampPass_481410()
 	s.ObjectsAddPending()
 	s.PublishPendingWaypoints_5799C0()
-	if mname == "" {
+	if mapName == "" {
 		return errors.New("empty map name")
 	}
-	if strings.ToLower(mname) == "#return" {
-		mname = alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 1523080)))
-	} else if strings.HasPrefix(mname, "#") {
-		v3 := datapath.Data()
-		legacy.InitializeMapgenAreaArchive_4D39F0(v3)
-		v13 := mname[1:]
-		if i := strings.IndexByte(mname, '.'); i > 0 {
-			v13 = mname[1:i]
+	if strings.ToLower(mapName) == "#return" {
+		mapName = alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 1523080)))
+	} else if strings.HasPrefix(mapName, "#") {
+		dataDir := datapath.Data()
+		legacy.InitializeMapgenAreaArchive_4D39F0(dataDir)
+		areaName := mapName[1:]
+		if i := strings.IndexByte(mapName, '.'); i > 0 {
+			areaName = mapName[1:i]
 		}
-		legacy.Sub_4D42E0(v13)
-		v12 := fmt.Sprintf("$%s.map", v13)
-		s.nox_xxx_gameSetMapPath_409D70(v12)
+		legacy.SetMapgenAreaName_4D42E0(areaName)
+		generatedMapName := fmt.Sprintf("$%s.map", areaName)
+		s.nox_xxx_gameSetMapPath_409D70(generatedMapName)
 		if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
 			s.nox_xxx_mapSwitchLevel_4D12E0(true)
 			return errors.New("nox_xxx_mapGenStart_4D4320 failed")
 		}
-		sub_4D3C30()
-		mname = v12
+		releaseMapgenStaging_4D3C30()
+		mapName = generatedMapName
 	}
-	var fname string
-	if strings.ContainsAny(mname, "\\/") {
-		fname = mname
+	var mapPath string
+	if strings.ContainsAny(mapName, "\\/") {
+		mapPath = mapName
 	} else {
-		dir := strings.TrimSuffix(mname, filepath.Ext(mname))
-		fname = filepath.Join("maps", dir, mname)
+		dir := strings.TrimSuffix(mapName, filepath.Ext(mapName))
+		mapPath = filepath.Join("maps", dir, mapName)
 	}
-	if _, err := ifs.Stat(fname); err != nil {
-		zname := strings.TrimSuffix(fname, filepath.Ext(mname)) + ".nxz"
+	if _, err := ifs.Stat(mapPath); err != nil {
+		zname := strings.TrimSuffix(mapPath, filepath.Ext(mapName)) + ".nxz"
 		if _, err := ifs.Stat(zname); err != nil {
 			return err
 		}
-		if err := cnxz.DecompressFile(zname, fname); err != nil {
+		if err := cnxz.DecompressFile(zname, mapPath); err != nil {
 			return fmt.Errorf("cannot decompress map %q: %w", zname, err)
 		}
 	}
-	v8 := s.getServerMap()
-	nox_common_checkMapFile(v8)
-	ckey := crypt.MapKey
+	activeMapName := s.getServerMap()
+	nox_common_checkMapFile(activeMapName)
+	cryptKey := crypt.MapKey
 	if noCrypt {
-		ckey = -1
+		cryptKey = -1
 	}
-	err := cryptfile.OpenGlobal(fname, cryptfile.ReadOnly, ckey)
+	err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, cryptKey)
 	if err != nil {
 		return err
 	}
@@ -894,18 +894,18 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 	if !noxflags.HasGame(noxflags.GameFlag22) {
 		s.nox_xxx_mapReadSetFlags_4CF990()
 		if false {
-			legacy.Sub_416690()
+			legacy.PublishUpdatedWOLRules_416690()
 		}
 		noxflags.UnsetGame(noxflags.GameSuddenDeath)
-		legacy.Sub_470680()
-		legacy.Sub_4D0550(fname)
+		legacy.ClearRankColorState_470680()
+		legacy.LoadMapRules_4D0550(mapPath)
 		legacy.RefreshGameSettings_4161E0()
 		if !noxflags.HasGame(noxflags.GameModeChat) {
 			legacy.CopyGameSettingsRecord_4165F0(0, 1)
 		}
 	}
-	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1523080)), 1024), mname)
-	s.MapSend.SetMapFile(fname)
+	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1523080)), 1024), mapName)
+	s.MapSend.SetMapFile(mapPath)
 	return nil
 }
 
@@ -1093,7 +1093,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 }
 
 func (s *Server) nox_xxx_moveUpdateSpecial_517970(u *server.Object) {
-	s.sub_517870(u)
+	s.removeObjectFromIndex_517870(u)
 	if s.Map.ValidIndexPos(u.NewPos) {
 		s.Map.AddObjectToIndex(u)
 	} else {
@@ -1106,7 +1106,7 @@ func (s *Server) nox_xxx_moveUpdateSpecial_517970(u *server.Object) {
 	}
 }
 
-func (s *Server) sub_517870(obj *server.Object) {
+func (s *Server) removeObjectFromIndex_517870(obj *server.Object) {
 	s.Map.RemoveObjectFromIndex(obj)
 }
 
@@ -1125,12 +1125,6 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 	questHostSavePending_751F40 = false
 }
 
-func sub_469B90(a1 [3]uint32) {
-	*memmap.PtrUint32(0x587000, 142296) = a1[0]
-	*memmap.PtrUint32(0x587000, 142300) = a1[1]
-	*memmap.PtrUint32(0x587000, 142304) = a1[2]
-}
-
 func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 	noxflags.SetGame(noxflags.GameFlag20)
 	defer noxflags.UnsetGame(noxflags.GameFlag20)
@@ -1142,12 +1136,12 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 
 	legacy.ClearPendingOwnership_516F30()
 	legacy.ResetMapPolygons_421B10()
-	acl := [3]uint32{
+	ambientColor := [3]uint32{
 		25, 25, 25,
 	}
-	sub_469B90(acl)
+	legacy.SetMapAmbientColor_469B90(ambientColor)
 	if noxflags.HasGame(noxflags.GameClient) {
-		sub_4349C0(acl)
+		setRenderAmbientColor_4349C0(ambientColor)
 	}
 	s.scriptsReset()
 	if noxflags.HasGame(noxflags.GameModeCoop) {
@@ -1176,7 +1170,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 	}
 	for {
 		s.ObjectsAddPending()
-		legacy.Sub_4E5BF0(preservePlayerState)
+		legacy.CleanupObjectsForMapLoad_4E5BF0(preservePlayerState)
 		s.spells.duration.process4FEEF0()
 		s.FinalizeDeletingObjects()
 		if s.Objs.Pending == nil {
@@ -1216,7 +1210,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 		resetSpellGestures_4FCAC0(0, 0)
 	}
 	legacy.Nox_xxx_mapSwitchLevel_4D12E0_tileFree()
-	legacy.Sub_410730()
+	legacy.ClearSecretWalls_410730()
 	s.Walls.ClearBreakable()
 	s.Nox_xxx_waypointDeleteAll_579DD0()
 	legacy.Nox_xxx_j_allocHitArray_511840()

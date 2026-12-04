@@ -159,7 +159,7 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 	case 0x416650:
 		return uint32(wolGameListingUpdatePending_416650()), nil
 	case 0x416690:
-		sub416690Native()
+		PublishUpdatedWOLRules_416690()
 		return 0, nil
 	case 0x4169c0:
 		return uint32(clientGameSettingsAcquired_4169C0()), nil

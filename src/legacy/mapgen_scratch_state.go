@@ -27,11 +27,11 @@ func sub_4D3C70() *C.uchar {
 func sub_4D42E0(name *C.nox_cgo_const_char) C.uint {
 	src := (*byte)(unsafe.Pointer(name))
 	size := C.uint(alloc.StrLen(src) + 1)
-	copy(memmap.Slice(0x587000, randomMapNameOffset)[:int(size)], unsafe.Slice(src, int(size)))
+	copy(memmap.Slice(0x587000, mapgenAreaNameOffset_5B74E4)[:int(size)], unsafe.Slice(src, int(size)))
 	return size
 }
 
 //export nox_xxx_getRandMapName_4D4310
 func nox_xxx_getRandMapName_4D4310() *C.char {
-	return (*C.char)(memmap.PtrOff(0x587000, randomMapNameOffset))
+	return (*C.char)(memmap.PtrOff(0x587000, mapgenAreaNameOffset_5B74E4))
 }

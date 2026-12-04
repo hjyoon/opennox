@@ -62,7 +62,6 @@ func CopyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int) {
 	copyGameSettingsRecord_4165F0(int32(sourceIndex), int32(destinationIndex))
 }
 func WOLGameListingUpdatePending_416650() int { return int(wolGameListingUpdatePending_416650()) }
-func Sub_416690()                             { sub416690Native() }
 func Sub_4D15C0()                             { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }
 func ResetScavengerTreasureGoal_4D1610() {
 	*memmap.PtrUint32(0x5d4594, ScavengerTreasureGoalOffset_74E684) = 0

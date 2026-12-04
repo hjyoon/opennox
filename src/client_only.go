@@ -14,15 +14,15 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func sub_4349C0(cl [3]uint32) {
+func setRenderAmbientColor_4349C0(rgb [3]uint32) {
 	noxClient.R2().Data().SetLightColor(noxrender.RGB{
-		R: int(cl[0]),
-		G: int(cl[1]),
-		B: int(cl[2]),
+		R: int(rgb[0]),
+		G: int(rgb[1]),
+		B: int(rgb[2]),
 	})
 }
 
-func (c *Client) nox_xxx_gameClearAll_467DF0(a1 bool) {
+func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	setQuestQuitSaveRequested_4460A0(0)
 	if legacy.NPCDialogActive_47A260() == 1 {
 		closeNPCDialog_47A1F0()
@@ -34,19 +34,19 @@ func (c *Client) nox_xxx_gameClearAll_467DF0(a1 bool) {
 	c.info.Free()
 	c.Server.NPCs.Init()
 	legacy.Sub_4573B0()
-	acl := [3]uint32{
+	ambientColor := [3]uint32{
 		25, 25, 25,
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
-		sub_469B90(acl)
-		sub_4349C0(acl)
+		legacy.SetMapAmbientColor_469B90(ambientColor)
+		setRenderAmbientColor_4349C0(ambientColor)
 		legacy.ResetMapPolygons_421B10()
 	}
 	legacy.ClearTransientRays_49C4B0()
 	legacy.Sub_49A630()
 	legacy.Sub_49BBB0()
 	resetScreenParticles_431510()
-	c.DeleteAllDrawables_45A5E0(a1)
+	c.DeleteAllDrawables_45A5E0(preservePlayers)
 	c.fxDurationRays = [96]clientDurationRay48EA70{}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.srv.Walls.Reset()

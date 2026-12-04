@@ -36,7 +36,7 @@ func sub_416640() unsafe.Pointer { return serverSettingsAddress_416640() }
 func sub_416650() C.int { return C.int(wolGameListingUpdatePending_416650()) }
 
 //export sub_416690
-func sub_416690() { sub416690Native() }
+func sub_416690() { PublishUpdatedWOLRules_416690() }
 
 //export sub_4169C0
 func sub_4169C0() C.int { return C.int(clientGameSettingsAcquired_4169C0()) }

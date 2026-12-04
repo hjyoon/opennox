@@ -102,8 +102,8 @@ func readMapRuleFile4D0670(path string) bool {
 	}
 }
 
-func Nox_xxx_mapValidateMB_4CF470(a1 string, a2 uint32) int {
-	return int(validateMapFile4CF470(a1, a2))
+func Nox_xxx_mapValidateMB_4CF470(name string, expectedCRC uint32) int {
+	return int(validateMapFile4CF470(name, expectedCRC))
 }
 
 func loadMapRules4D0550(filename string, readRules func(string) bool) bool {
@@ -124,7 +124,7 @@ func loadMapRules4D0550(filename string, readRules func(string) bool) bool {
 	return true
 }
 
-func Sub_4D0550(filename string) {
+func LoadMapRules_4D0550(filename string) {
 	loadMapRules4D0550(filename, readMapRuleFile4D0670)
 }
 

@@ -70,7 +70,7 @@ func finishServerOptionApply_459150() int8 {
 		suffix := memmap.PtrT[[5]byte](0x587000, 131668)
 		filename := current + alloc.GoStringS(suffix[:])
 		GetServer().SwitchMap(filename)
-		sub416690Native()
+		PublishUpdatedWOLRules_416690()
 		selectGameSettingsRecord_4165D0(1)
 	} else {
 		GetServer().S().Spells.EnableAll()

@@ -85,7 +85,12 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 }
 
 func ambientMapColor() *[3]uint32 {
-	return memmap.PtrT[[3]uint32](0x587000, 142296)
+	return memmap.PtrT[[3]uint32](0x587000, 0x5A9BD8-0x587000)
+}
+
+// SetMapAmbientColor_469B90 stores the three channels at GAME.EXE 005A9BD8.
+func SetMapAmbientColor_469B90(rgb [3]uint32) {
+	*ambientMapColor() = rgb
 }
 
 func mapRWAmbientColor(cf *cryptfile.CryptFile) error {
@@ -111,7 +116,7 @@ func mapRWAmbientColor(cf *cryptfile.CryptFile) error {
 		color[i] = value
 	}
 	if cf.ReadOnly() {
-		*ambientMapColor() = color
+		SetMapAmbientColor_469B90(color)
 		if noxflags.HasGame(noxflags.GameClient | noxflags.GameFlag22) {
 			setRenderLightColor4349C0(&color)
 		}

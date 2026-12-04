@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	randomMapNameOffset                  = 197860
+	mapgenAreaNameOffset_5B74E4          = 0x5B74E4 - 0x587000
 	polygonDraftVertexCountOffset_663EBC = 588072 // GAME.EXE 00420E2C grows the current editor vertex list.
 )
 
@@ -26,18 +26,18 @@ func ResetFloorStampPass_481410() {
 	legacyAddressableWords.floorStampPass_5ACD44 = ^uint32(0)
 }
 
-func Sub_4D42E0(name string) {
+func SetMapgenAreaName_4D42E0(name string) {
 	if index := strings.IndexByte(name, 0); index >= 0 {
 		name = name[:index]
 	}
-	dst := memmap.Slice(0x587000, randomMapNameOffset)[:len(name)+1]
+	dst := memmap.Slice(0x587000, mapgenAreaNameOffset_5B74E4)[:len(name)+1]
 	copy(dst, name)
 	dst[len(name)] = 0
 }
 
-func Sub_410730() { secretWallClearNative410730() }
+func ClearSecretWalls_410730() { secretWallClearNative410730() }
 
-func Sub_4E5BF0(keepOwned bool) {
+func CleanupObjectsForMapLoad_4E5BF0(keepOwned bool) {
 	cleanupObjectsForMapLoadRuntime_4E5BF0(bool2int(keepOwned))
 }
 

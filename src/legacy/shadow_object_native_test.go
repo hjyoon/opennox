@@ -21,14 +21,14 @@ func TestShadowObjectNativeCEntries(t *testing.T) {
 		t.Cleanup(free)
 		objs[i] = obj
 		obj.ObjFlags = object.FlagActive
-		obj.Field117, obj.Field118 = 17, 18
+		obj.ShadowNextPE32, obj.ShadowPrevPE32 = 17, 18
 	}
 	first, middle, last, skipped := objs[0], objs[1], objs[2], objs[3]
 	check := func(obj *server.Object, flags object.Flags, a, b uint32) {
 		t.Helper()
-		if obj.ObjFlags != flags || obj.Field117 != a || obj.Field118 != b {
+		if obj.ObjFlags != flags || obj.ShadowNextPE32 != a || obj.ShadowPrevPE32 != b {
 			t.Fatalf("object %p holds flags %#x and fields %d/%d, want %#x and %d/%d",
-				obj, obj.ObjFlags, obj.Field117, obj.Field118, flags, a, b)
+				obj, obj.ObjFlags, obj.ShadowNextPE32, obj.ShadowPrevPE32, flags, a, b)
 		}
 	}
 	order := func(want ...*server.Object) {
@@ -57,8 +57,8 @@ func TestShadowObjectNativeCEntries(t *testing.T) {
 		check(obj, object.FlagActive|object.FlagShadow, 0, 0)
 	}
 	order(last, middle, first)
-	middle.Field117, middle.Field118 = 23, 24
-	Nox_xxx_unitNewAddShadow_4DA9A0(middle)
+	middle.ShadowNextPE32, middle.ShadowPrevPE32 = 23, 24
+	AddObjectShadow_4DA9A0(middle)
 	check(middle, object.FlagActive|object.FlagShadow, 23, 24)
 	order(last, middle, first)
 	for _, obj := range []*server.Object{middle, first, last} {
@@ -76,9 +76,9 @@ func TestShadowObjectNativeCEntries(t *testing.T) {
 		}
 	}
 	skipped.ObjFlags |= object.FlagShadow
-	Nox_xxx_action_4DA9F0(skipped)
+	RemoveObjectShadow_4DA9F0(skipped)
 	check(skipped, object.FlagActive|object.FlagTransient, 0, 0)
-	skipped.Field117, skipped.Field118 = 31, 32
+	skipped.ShadowNextPE32, skipped.ShadowPrevPE32 = 31, 32
 	removeObjectShadowC(skipped)
 	check(skipped, object.FlagActive|object.FlagTransient, 31, 32)
 	order()

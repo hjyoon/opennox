@@ -23,16 +23,16 @@ func collideBoxWithWall(obj *server.Object) {
 
 func collideDoorWithBox(door, box *server.Object, moveBox int32) {
 	GetServer().S().DoorBoxCollision551250(door, box, moveBox, collisionSpringNative5488B0,
-		addPairCollision, Nox_xxx_unitHasCollideOrUpdateFn_537610, game5EnqueueDoor)
+		addPairCollision, QueueObjectCollision_537610, game5EnqueueDoor)
 }
 
 func collideDoorWithCircle(door, circle *server.Object, moveCircle int32) {
 	GetServer().S().DoorCircleCollision5488B0(door, circle, moveCircle, collisionSpringNative5488B0,
-		addPairCollision, Nox_xxx_unitHasCollideOrUpdateFn_537610, game5EnqueueDoor)
+		addPairCollision, QueueObjectCollision_537610, game5EnqueueDoor)
 }
 
 func collideBoxes(first, second *server.Object) {
-	GetServer().S().BoxBoxCollision550F80(first, second, collisionPushScaleNative550F80, addPairCollision, Nox_xxx_unitHasCollideOrUpdateFn_537610)
+	GetServer().S().BoxBoxCollision550F80(first, second, collisionPushScaleNative550F80, addPairCollision, QueueObjectCollision_537610)
 }
 
 func collideElevator(elevator, candidate *server.Object, candidateMoves bool) {
@@ -78,7 +78,7 @@ func circleCollisionRuntimeNative550D00() server.CircleCollisionRuntime550D00 {
 		AddCollision: func(first, second *server.Object, normal types.Pointf) {
 			Nox_xxx_collSysAddCollision_548630(first, uintptr(second.CObj()), normal)
 		},
-		Wake: Nox_xxx_unitHasCollideOrUpdateFn_537610,
+		Wake: QueueObjectCollision_537610,
 	}
 }
 

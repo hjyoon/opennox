@@ -143,7 +143,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 	}
 	asObjectS(f.unit).SetPos(pos)
 	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.unit)
+	legacy.QueueObjectCollision_537610(f.unit)
 	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.DamageFrame
 	noxServer.TickHook(f.observe)
 }
@@ -200,7 +200,7 @@ func (f *e2eEnvironmentFixture) startContact() {
 	asObjectS(f.unit).SetPos(f.contact)
 	f.unit.NewPos, f.unit.PrevPos = f.contact, f.contact
 	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.unit)
+	legacy.QueueObjectCollision_537610(f.unit)
 	e2eLog.Printf("ENVIRONMENT CONTACT: kind=%s target=%s unit=%p update=%p collider=%p type=%d stock-byte=%d incoming=%d armor=%g carry=%g expected=%d HP=%d safe/disabled-baseline=passed", f.kind, f.victim, f.unit, f.unit.UpdateData, f.hazard, f.typ, f.data.Damage, f.raw, armor, carry, f.damage, f.health)
 	f.logContactGeometry()
 }

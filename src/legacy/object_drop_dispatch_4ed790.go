@@ -9,7 +9,7 @@ import (
 func objectDropDispatchRuntime4ED790() server.ObjectDropRuntime4ED790 {
 	return server.ObjectDropRuntime4ED790{
 		DefaultDrop: defaultDropCall4ED290,
-		RefreshUnit: Nox_xxx_unit_511810,
+		RefreshUnit: RemoveUnitCollision_511810,
 	}
 }
 

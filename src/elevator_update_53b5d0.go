@@ -12,7 +12,7 @@ func (s *Server) elevatorRuntime53B5D0() server.ElevatorUpdateRuntime53B5D0 {
 		Move: func(unit *server.Object, position types.Pointf) {
 			asObjectS(unit).SetPos(position)
 		},
-		QueueCollision: legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610,
+		QueueCollision: legacy.QueueObjectCollision_537610,
 	}
 }
 

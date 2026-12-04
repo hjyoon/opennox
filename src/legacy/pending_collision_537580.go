@@ -39,7 +39,7 @@ func nox_xxx_unitHasCollideOrUpdateFn_537610(o *nox_object_t) C.char {
 
 //export sub_537700
 func sub_537700() *nox_object_t {
-	return asObjectC(Sub_537700())
+	return asObjectC(PopPendingCollision_537700())
 }
 
 //export sub_537740

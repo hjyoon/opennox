@@ -6,7 +6,7 @@ import (
 )
 
 func mapPushRuntime52E040(callback, arg int) server.MapPushUnitsAroundRuntime52E040 {
-	runtime := server.MapPushUnitsAroundRuntime52E040{Wake: Nox_xxx_unitHasCollideOrUpdateFn_537610}
+	runtime := server.MapPushUnitsAroundRuntime52E040{Wake: QueueObjectCollision_537610}
 	if callback != 0 {
 		runtime.BeforeForce = func(p *server.Object, distance float32) {
 			mapPushForeignBefore52E040(uintptr(callback), p, distance, uintptr(arg))

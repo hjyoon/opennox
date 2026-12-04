@@ -46,7 +46,7 @@ type pendingMachine537580 struct {
 
 func pendingProbeMachine537580(fist, undead unsafe.Pointer) pendingMachine537580 {
 	oldQueue, oldRuntime := pendingCollisionQueue537580, pendingCollisionRuntime537610
-	oldHead, oldTail := pendingCollisionWords.head, pendingCollisionWords.tail
+	oldHead, oldTail := pendingCollisionPresence.headPresent, pendingCollisionPresence.tailPresent
 	pendingCollisionQueue537580 = server.PendingCollisionQueue537580{}
 	pendingCollisionRuntime537610 = server.PendingCollisionRuntime537610{Fist: fist, UndeadKiller: undead,
 		TypeByName:  func(name string) uint32 { return pendingProbeLookup537610(name) },
@@ -68,14 +68,14 @@ func pendingProbeMachine537580(fist, undead unsafe.Pointer) pendingMachine537580
 			if next, known := pendingCollisionQueue537580.Next(o); known {
 				return uintptr(unsafe.Pointer(next))
 			}
-			return uintptr(o.Field115)
+			return uintptr(o.CollisionNextPE32)
 		},
 		compat: func() [2]uint32 {
-			return [2]uint32{uint32(pendingCollisionWords.head), uint32(pendingCollisionWords.tail)}
+			return [2]uint32{uint32(pendingCollisionPresence.headPresent), uint32(pendingCollisionPresence.tailPresent)}
 		},
 		close: func() {
 			pendingCollisionQueue537580, pendingCollisionRuntime537610 = oldQueue, oldRuntime
-			pendingCollisionWords.head, pendingCollisionWords.tail = oldHead, oldTail
+			pendingCollisionPresence.headPresent, pendingCollisionPresence.tailPresent = oldHead, oldTail
 		},
 	}
 }

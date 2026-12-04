@@ -2178,7 +2178,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		player.ForceVec = types.Pointf{}
 		player.ExternalAccel = types.Pointf{}
 		player.VerticalSpeed = 0
-		legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(player)
+		legacy.QueueObjectCollision_537610(player)
 		e2eLog.Printf("ELEVATOR RIDE ARMED: frame=%d player=%p elevator=%p shaft=%p state=%d height=%d flags=%#x pos=%v z=%g",
 			noxServer.Frame(), player, elevator, shaft, elevator.UpdateDataElevator().Field_3,
 			elevator.UpdateDataElevator().Field_4, uint32(elevator.ObjFlags), player.PosVec, player.ZVal)
@@ -2512,7 +2512,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		e2e.lavaHealthBefore = player.HealthData.Cur
 		e2e.lavaFrameBefore = noxServer.Frame()
 		flagsBefore := player.ObjFlags
-		queuedBefore := player.Field116
+		queuedBefore := player.CollisionQueueFlags
 		asObjectS(player).SetPos(pos)
 		player.NewPos = pos
 		player.PrevPos = pos
@@ -2523,7 +2523,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		// the ordinary movement scheduler does before 005118A0, so this fixture
 		// exercises the real 005118A0 -> 00548630 -> 00548740 collision dispatch
 		// instead of calling the damage callback directly.
-		legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(player)
+		legacy.QueueObjectCollision_537610(player)
 		tileName := ""
 		if tiles := legacy.Get_nox_tile_defs_arr(); len(tiles) > 6 {
 			tileName = tiles[6].Name()
@@ -2531,7 +2531,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		e2eLog.Printf("LAVA CONTACT ARMED: map=%q tile=6/%q pos=(%.3f,%.3f) player=%p update=%p collide=%p damage=%p health=%d/%d frame=%d flags=%#x->%#x buffs=%#x active=%d queue=%#x->%#x pending=%d tiles=%d/%d",
 			legacy.Nox_xxx_mapGetMapName_409B40(), tileName, pos.X, pos.Y, player, player.Update, player.Collide, player.Damage,
 			player.HealthData.Cur, player.HealthData.Max, e2e.lavaFrameBefore, uint32(flagsBefore), uint32(player.ObjFlags),
-			player.Buffs, player.IsUpdatable, queuedBefore, player.Field116, legacy.Get_dword_5d4594_2488604(),
+			player.Buffs, player.IsUpdatable, queuedBefore, player.CollisionQueueFlags, legacy.PendingCollisionHeadWord_833EB0(),
 			legacy.Nox_xxx_tileNFromPoint_411160(player.PosVec), legacy.Nox_xxx_tileNFromPoint_411160(player.NewPos))
 	})
 }
@@ -2548,8 +2548,8 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		posBeforeRestore := player.PosVec
 		newPosBeforeRestore := player.NewPos
 		flagsBeforeRestore := player.ObjFlags
-		queuedBeforeRestore := player.Field116
-		pendingBeforeRestore := legacy.Get_dword_5d4594_2488604()
+		queuedBeforeRestore := player.CollisionQueueFlags
+		pendingBeforeRestore := legacy.PendingCollisionHeadWord_833EB0()
 		tilePosBeforeRestore := legacy.Nox_xxx_tileNFromPoint_411160(posBeforeRestore)
 		tileNewBeforeRestore := legacy.Nox_xxx_tileNFromPoint_411160(newPosBeforeRestore)
 		update := player.UpdateDataPlayer()
@@ -2626,7 +2626,7 @@ func (sc *e2eScenario) ArmPlayerFlameDamage(name string) {
 		// Movement normally queues a creature for collision processing. This
 		// fixture changes no input position, so explicitly enqueue the player
 		// while leaving collision detection and callback dispatch untouched.
-		legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(player)
+		legacy.QueueObjectCollision_537610(player)
 		e2eLog.Printf("FLAME CONTACT ARMED: player=%p flame=%p type=%s pos=(%.3f,%.3f) health=%d/%d frame=%d class=%#x flags=%#x collide=%p damage=%p update=%p",
 			player, flame, typ.ID(), pos.X, pos.Y, player.HealthData.Cur, player.HealthData.Max,
 			e2e.flameFrameBefore, uint32(flame.Class()), uint32(flame.Flags()), flame.Collide, flame.Damage, flame.Update)
@@ -5691,7 +5691,7 @@ func (sc *e2eScenario) PlaceGroundItemOnLava(name string) {
 		e2e.lavaGroundOriginalPos = item.PosVec
 		e2e.lavaGroundHealth = item.HealthData.Cur
 		e2e.lavaGroundFrame = noxServer.Frame()
-		queuedBefore := item.Field116
+		queuedBefore := item.CollisionQueueFlags
 		asObjectS(item).SetPos(pos)
 		item.NewPos = pos
 		item.PrevPos = pos
@@ -5701,7 +5701,7 @@ func (sc *e2eScenario) PlaceGroundItemOnLava(name string) {
 		e2eLog.Printf("GROUND ITEM LAVA CONTACT ARMED: item=%s object=%p class=%#x damage=%p health=%d/%d frame=%d pos=(%.3f,%.3f) queue=%#x pending=%d tile=%d",
 			e2e.groundItemTypeID, item, uint32(item.ObjClass), item.Damage, item.HealthData.Cur,
 			item.HealthData.Max, e2e.lavaGroundFrame, pos.X, pos.Y, queuedBefore,
-			legacy.Get_dword_5d4594_2488604(), legacy.Nox_xxx_tileNFromPoint_411160(item.PosVec))
+			legacy.PendingCollisionHeadWord_833EB0(), legacy.Nox_xxx_tileNFromPoint_411160(item.PosVec))
 		// Weapons have neither Update nor Collide callbacks, so the movement
 		// scheduler does not admit them to its pending-object queue. Exercise
 		// the exact production hit allocator and 00548740 dispatcher directly;
@@ -5724,8 +5724,8 @@ func (sc *e2eScenario) AssertGroundItemLavaDamage(name string) {
 		posBeforeRestore := item.PosVec
 		newPosBeforeRestore := item.NewPos
 		flagsBeforeRestore := item.ObjFlags
-		queuedBeforeRestore := item.Field116
-		pendingBeforeRestore := legacy.Get_dword_5d4594_2488604()
+		queuedBeforeRestore := item.CollisionQueueFlags
+		pendingBeforeRestore := legacy.PendingCollisionHeadWord_833EB0()
 		asObjectS(item).SetPos(e2e.lavaGroundOriginalPos)
 		item.NewPos = e2e.lavaGroundOriginalPos
 		item.PrevPos = e2e.lavaGroundOriginalPos

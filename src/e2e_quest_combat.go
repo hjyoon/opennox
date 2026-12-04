@@ -100,7 +100,7 @@ func e2eQuestPlacePlayer(unit *server.Object, pos types.Pointf) {
 	asObjectS(unit).SetPos(pos)
 	unit.NewPos, unit.PrevPos = pos, pos
 	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(unit)
+	legacy.QueueObjectCollision_537610(unit)
 }
 
 func (f *e2eQuestCombatFixture) prepare() error {

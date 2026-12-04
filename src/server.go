@@ -167,8 +167,8 @@ func (s *Server) updateCollide() {
 		legacy.Nox_xxx_updateObjectsVelocity_5118A0(0.2)
 		legacy.Sub_548B60()
 	}
-	for legacy.Get_dword_5d4594_2488604() != 0 {
-		obj := legacy.Sub_537700()
+	for legacy.PendingCollisionHeadWord_833EB0() != 0 {
+		obj := legacy.PopPendingCollision_537700()
 		if int8(uint8(obj.Class())) >= 0 {
 			s.Objs.AddToUpdatable(obj)
 		}

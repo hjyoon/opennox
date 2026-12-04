@@ -14,7 +14,7 @@ func sub_5117F0(obj *C.nox_object_t) C.char {
 
 //export nox_xxx_unit_511810
 func nox_xxx_unit_511810(obj *C.nox_object_t) {
-	Nox_xxx_unit_511810(asObjectS(obj))
+	RemoveUnitCollision_511810(asObjectS(obj))
 }
 
 //export sub_51B860

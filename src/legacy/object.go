@@ -472,13 +472,13 @@ func Sub_50E210(a1 *server.Object) {
 
 //export nox_xxx_unitNewAddShadow_4DA9A0
 func nox_xxx_unitNewAddShadow_4DA9A0(obj *nox_object_t) *C.uint32_t {
-	Nox_xxx_unitNewAddShadow_4DA9A0(asObjectS(obj))
+	AddObjectShadow_4DA9A0(asObjectS(obj))
 	return (*C.uint32_t)(unsafe.Pointer(obj))
 }
 
 //export nox_xxx_action_4DA9F0
 func nox_xxx_action_4DA9F0(obj *nox_object_t) *C.uint32_t {
-	Nox_xxx_action_4DA9F0(asObjectS(obj))
+	RemoveObjectShadow_4DA9F0(asObjectS(obj))
 	return (*C.uint32_t)(unsafe.Pointer(obj))
 }
 func objectRaiseC(a1 *server.Object, a2 float32) {

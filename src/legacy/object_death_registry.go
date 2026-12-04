@@ -293,7 +293,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 		},
 		SetPlayerState: Nox_xxx_playerSetState_4FA020,
 		RemoveActionShadow: func(obj *server.Object) {
-			Nox_xxx_action_4DA9F0(obj)
+			RemoveObjectShadow_4DA9F0(obj)
 		},
 		DropAllItems: dropAllItemsCall4EDA40,
 		NotifyPlayerDied: func(obj *server.Object) {

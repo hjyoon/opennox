@@ -636,7 +636,7 @@ func (obj *Object) applyForce(vec types.Pointf, force float64) { // nox_xxx_obje
 		return
 	}
 	if !obj.Class().Has(object.ClassMissile) {
-		legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(obj.SObj())
+		legacy.QueueObjectCollision_537610(obj.SObj())
 	}
 }
 

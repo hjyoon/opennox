@@ -39,7 +39,7 @@ func nox_xxx_unitPushAroundFn_52E0E0(candidate *nox_object_t, args *C.nox_map_pu
 				mapPushForeignBefore52E040(uintptr(callback), p, distance, uintptr(args.callback_arg))
 			}
 		},
-		Wake: Nox_xxx_unitHasCollideOrUpdateFn_537610,
+		Wake: QueueObjectCollision_537610,
 	})
 }
 

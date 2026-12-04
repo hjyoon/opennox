@@ -25,7 +25,7 @@ var sparkTrailPushRawRuntime = func() sparkTrailPushRuntime {
 		},
 		PushUnits: func(p *types.Pointf, outer, inner, force float32) {
 			GetServer().S().MapPushUnitsAroundPtr52E040(p, outer, inner, force, server.MapPushUnitsAroundRuntime52E040{
-				Wake: Nox_xxx_unitHasCollideOrUpdateFn_537610,
+				Wake: QueueObjectCollision_537610,
 			})
 		},
 	}

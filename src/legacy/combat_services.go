@@ -23,7 +23,7 @@ var objectFallRuntime51B870 = server.ObjectFallRuntime51B870{
 	Move: func(obj *server.Object, pos types.Pointf) {
 		unitMovePoint4E7010(obj, &pos)
 	},
-	Enqueue: Nox_xxx_unitHasCollideOrUpdateFn_537610,
+	Enqueue: QueueObjectCollision_537610,
 	LandingSound: func(obj *server.Object) {
 		GetServer().S().Audio.EventObj(sound.SoundPlayerFallThud, obj, 0, 0)
 	},

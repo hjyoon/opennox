@@ -136,7 +136,7 @@ func (s *Server) ObjectDeleteLast(obj *server.Object) {
 	if !noxflags.HasGame(noxflags.GameFlag20) {
 		legacy.Nox_xxx_netReportDestroyObject_5289D0(obj)
 	}
-	legacy.Nox_xxx_unit_511810(obj)
+	legacy.RemoveUnitCollision_511810(obj)
 	asObjectS(obj).SetOwner(nil)
 	unitRemoveChild4EC470(obj)
 	s.sub_517870(obj)
@@ -182,7 +182,7 @@ func (s *Server) ObjectsAddPending() {
 		} else {
 			if it.Flags().Has(object.FlagShadow) {
 				it.ObjFlags &^= object.FlagShadow
-				legacy.Nox_xxx_unitNewAddShadow_4DA9A0(it)
+				legacy.AddObjectShadow_4DA9A0(it)
 			}
 			if it.Flags().Has(object.FlagRespawn) && !noxflags.HasGame(noxflags.GameModeQuest) {
 				legacy.Nox_xxx_respawnAdd_4EC5E0(it)
@@ -199,7 +199,7 @@ func (s *Server) ObjectsAddPending() {
 		}
 		s.Map.AddObjectToIndex(it)
 		if it.Collide != nil {
-			legacy.Sub_5117F0(it)
+			legacy.QueueUnitCollision_5117F0(it)
 		}
 		it.CallInit()
 		var v6 bool
@@ -232,7 +232,7 @@ func (s *Server) ObjectsAddPending() {
 }
 
 func (s *Server) sub_4DAE50(obj *server.Object) {
-	legacy.Nox_xxx_action_4DA9F0(obj)
+	legacy.RemoveObjectShadow_4DA9F0(obj)
 	if obj.Class().Has(object.ClassMissile) {
 		prev := obj.ObjPrev
 		if prev != nil {
@@ -716,7 +716,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	obj.PrevPos = pos
 	ss.nox_xxx_moveUpdateSpecial_517970(obj.SObj())
 	if obj.Collide != nil {
-		legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(obj.SObj())
+		legacy.QueueObjectCollision_537610(obj.SObj())
 	}
 	if obj.ObjClass&6 != 0 {
 		obj.sub_537540()

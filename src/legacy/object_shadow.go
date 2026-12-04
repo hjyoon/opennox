@@ -8,18 +8,19 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// shadowObjects tracks the list headed by GAME.EXE global 0075070C.
 var shadowObjects = list.New()
 
-func Nox_xxx_unitNewAddShadow_4DA9A0(obj *server.Object) {
+func AddObjectShadow_4DA9A0(obj *server.Object) {
 	if obj.ObjFlags.HasAny(object.FlagShadow | object.FlagTransient) {
 		return
 	}
 	shadowObjects.PushFront(obj)
-	obj.Field117, obj.Field118 = 0, 0
+	obj.ShadowNextPE32, obj.ShadowPrevPE32 = 0, 0
 	obj.ObjFlags |= object.FlagShadow
 }
 
-func Nox_xxx_action_4DA9F0(obj *server.Object) {
+func RemoveObjectShadow_4DA9F0(obj *server.Object) {
 	if !obj.ObjFlags.Has(object.FlagShadow) {
 		return
 	}
@@ -30,5 +31,5 @@ func Nox_xxx_action_4DA9F0(obj *server.Object) {
 			break
 		}
 	}
-	obj.Field117, obj.Field118 = 0, 0
+	obj.ShadowNextPE32, obj.ShadowPrevPE32 = 0, 0
 }

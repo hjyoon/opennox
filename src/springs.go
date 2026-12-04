@@ -111,9 +111,9 @@ func (s *serverSprings) Update() {
 			}
 			dv := dp.Div(dist).Mul(dl * it.force)
 			obj1.ApplyExternalForce_548600(dv.Mul(+1))
-			legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(obj1)
+			legacy.QueueObjectCollision_537610(obj1)
 			obj2.ApplyExternalForce_548600(dv.Mul(-1))
-			legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(obj2)
+			legacy.QueueObjectCollision_537610(obj2)
 			it.prevLen = dist
 		}
 	}

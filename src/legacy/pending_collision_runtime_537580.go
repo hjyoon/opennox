@@ -14,22 +14,23 @@ var pendingCollisionRuntime537610 = server.PendingCollisionRuntime537610{
 	PreparePath: func() { GetServer().S().AI.Paths.Sub_50B500() },
 }
 
-var pendingCollisionWords struct {
-	head, tail uint32
+// pendingCollisionPresence mirrors original head and tail globals 00833EB0 and 00833EB4.
+var pendingCollisionPresence struct {
+	headPresent, tailPresent uint32
 }
 
-func Get_dword_5d4594_2488604() int {
-	return int(pendingCollisionWords.head)
+func PendingCollisionHeadWord_833EB0() int {
+	return int(pendingCollisionPresence.headPresent)
 }
 
 func pendingCollisionSync537580() {
-	pendingCollisionWords.head = 0
-	pendingCollisionWords.tail = 0
+	pendingCollisionPresence.headPresent = 0
+	pendingCollisionPresence.tailPresent = 0
 	if pendingCollisionQueue537580.Head() != nil {
-		pendingCollisionWords.head = 1
+		pendingCollisionPresence.headPresent = 1
 	}
 	if pendingCollisionQueue537580.Tail() != nil {
-		pendingCollisionWords.tail = 1
+		pendingCollisionPresence.tailPresent = 1
 	}
 }
 func pendingCollisionEnqueue537610(o *server.Object) byte {
@@ -50,7 +51,7 @@ func pendingCollisionRemove5375A0(o *server.Object) {
 	pendingCollisionSync537580()
 }
 
-func Sub_537700() *server.Object {
+func PopPendingCollision_537700() *server.Object {
 	o := pendingCollisionQueue537580.Pop()
 	pendingCollisionSync537580()
 	return o
@@ -67,11 +68,11 @@ func enqueueUnitCollision5117F0(obj *server.Object) byte {
 	return pendingCollisionEnqueue537610(obj)
 }
 
-func Sub_5117F0(obj *server.Object) {
+func QueueUnitCollision_5117F0(obj *server.Object) {
 	enqueueUnitCollision5117F0(obj)
 }
 
-func Nox_xxx_unit_511810(obj *server.Object) {
+func RemoveUnitCollision_511810(obj *server.Object) {
 	if obj == nil || obj.ObjClass.Has(object.ClassMissile) || pendingCollisionQueue537580.Contains(obj) == 0 {
 		return
 	}

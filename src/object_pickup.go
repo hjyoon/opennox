@@ -37,7 +37,7 @@ func nox_xxx_inventoryServPlaceRaw_4F36F0(
 		server.InventoryServPlaceRuntime4F36F0{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 			RefreshCollide: func(item *server.Object) {
-				legacy.Sub_5117F0(item)
+				legacy.QueueUnitCollision_5117F0(item)
 			},
 			ScriptPickup: func(callback *server.ScriptCallback, owner, item *server.Object) {
 				s.noxScript.ScriptCallback(callback, owner, item, server.NoxEventInventoryPlace)

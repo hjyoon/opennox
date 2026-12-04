@@ -89,7 +89,7 @@ func pendingCompare537580(t *testing.T, in pendingInput537580, wantSteps []pendi
 		o := (*server.Object)(unsafe.Pointer(&frames[n][32]))
 		objects[n] = o
 		data := in.Objects[n]
-		*o = server.Object{TypeInd: uint16(data[0]), ObjClass: object.Class(data[1]), ObjFlags: object.Flags(data[2]), Field116: data[3], Update: callbacks[data[4]], Collide: callbacks[data[5]], Field115: 0xffffffff, Field37: 0x55667788, Field38: 0x11223344}
+		*o = server.Object{TypeInd: uint16(data[0]), ObjClass: object.Class(data[1]), ObjFlags: object.Flags(data[2]), CollisionQueueFlags: data[3], Update: callbacks[data[4]], Collide: callbacks[data[5]], CollisionNextPE32: 0xffffffff, Field37: 0x55667788, Field38: 0x11223344}
 	}
 	machine := pendingProbeMachine537580(callbacks[0x4eadf0], callbacks[0x4ebd40])
 	t.Cleanup(machine.close)
@@ -121,7 +121,7 @@ func pendingCompare537580(t *testing.T, in pendingInput537580, wantSteps []pendi
 	state := func() pendingState537580 {
 		out := pendingState537580{Objects: make([][6]uint32, 5), Links: make([]int, 5), Head: ref(uintptr(unsafe.Pointer(machine.head()))), Tail: ref(machine.tail()), Path: path}
 		for n, o := range objects {
-			out.Objects[n] = [6]uint32{uint32(o.TypeInd), uint32(o.ObjClass), uint32(o.ObjFlags), o.Field116, callbackWord(o.Update), callbackWord(o.Collide)}
+			out.Objects[n] = [6]uint32{uint32(o.TypeInd), uint32(o.ObjClass), uint32(o.ObjFlags), o.CollisionQueueFlags, callbackWord(o.Update), callbackWord(o.Collide)}
 			out.Links[n] = ref(machine.link(o))
 		}
 		return out
@@ -150,9 +150,9 @@ func pendingCompare537580(t *testing.T, in pendingInput537580, wantSteps []pendi
 		case "nocollide":
 			o.ObjFlags |= 0x40
 		case "marked":
-			o.Field116 |= 1
+			o.CollisionQueueFlags |= 1
 		case "status-high":
-			o.Field116 = 0xfedcba80
+			o.CollisionQueueFlags = 0xfedcba80
 		case "type-spike":
 			o.TypeInd = uint16(in.Lookup[0])
 		case "type-periodic":
@@ -240,14 +240,14 @@ func pendingCompare537580(t *testing.T, in pendingInput537580, wantSteps []pendi
 			data := want.Objects[n]
 			// Write through byte slices, never install pointers in the Go-owned copy.
 			binary.LittleEndian.PutUint16(expected[32+unsafe.Offsetof(obj.TypeInd):], uint16(data[0]))
-			for offset, value := range map[uintptr]uint32{unsafe.Offsetof(obj.ObjClass): data[1], unsafe.Offsetof(obj.ObjFlags): data[2], unsafe.Offsetof(obj.Field116): data[3]} {
+			for offset, value := range map[uintptr]uint32{unsafe.Offsetof(obj.ObjClass): data[1], unsafe.Offsetof(obj.ObjFlags): data[2], unsafe.Offsetof(obj.CollisionQueueFlags): data[3]} {
 				binary.LittleEndian.PutUint32(expected[32+offset:], value)
 			}
 			link := uint32(0)
 			if want.Links[n] == -2 {
 				link = 0xffffffff
 			}
-			binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(obj.Field115):], link)
+			binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(obj.CollisionNextPE32):], link)
 			for offset, word := range map[uintptr]uint32{unsafe.Offsetof(obj.Update): data[4], unsafe.Offsetof(obj.Collide): data[5]} {
 				value := uintptr(callbacks[word])
 				if unsafe.Sizeof(value) == 8 {
@@ -329,7 +329,7 @@ func TestPendingCollisionActualNativeCallbackIdentities(t *testing.T) {
 			frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 			o := (*server.Object)(unsafe.Pointer(&frame[32]))
 			identityFrame := radialCFrameOriginal(t, 256)
-			*o = server.Object{TypeInd: 100, ObjClass: object.Class(0x400000), ObjFlags: 4, Field115: 0xffffffff, Field116: 0x112233e0, Update: unsafe.Pointer(&identityFrame[32]), Collide: callback}
+			*o = server.Object{TypeInd: 100, ObjClass: object.Class(0x400000), ObjFlags: 4, CollisionNextPE32: 0xffffffff, CollisionQueueFlags: 0x112233e0, Update: unsafe.Pointer(&identityFrame[32]), Collide: callback}
 			before := bytes.Clone(frame)
 			oldLookup, oldPrepare := pendingProbeLookup537610, pendingProbePrepare537610
 			defer func() { pendingProbeLookup537610, pendingProbePrepare537610 = oldLookup, oldPrepare }()
@@ -353,8 +353,8 @@ func TestPendingCollisionActualNativeCallbackIdentities(t *testing.T) {
 				t.Fatal("native callback queue identity")
 			}
 			expected := bytes.Clone(before)
-			binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(o.Field115):], 0)
-			binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(o.Field116):], 0x112233e1)
+			binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(o.CollisionNextPE32):], 0)
+			binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(o.CollisionQueueFlags):], 0x112233e1)
 			if !bytes.Equal(frame, expected) {
 				t.Fatal("callback object record or canary changed")
 			}

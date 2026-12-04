@@ -7,6 +7,6 @@ import (
 
 func (s *Server) updateSwitchNative53B320(unit *server.Object) {
 	s.SwitchUpdate53B320(unit, server.SwitchUpdateRuntime53B320{
-		QueueCollision: legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610,
+		QueueCollision: legacy.QueueObjectCollision_537610,
 	})
 }

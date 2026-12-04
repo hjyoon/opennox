@@ -51,7 +51,7 @@ func updateSwitch53B320(unit *server.Object) int8 {
 func elevatorRuntimeNative53B5D0() server.ElevatorUpdateRuntime53B5D0 {
 	return server.ElevatorUpdateRuntime53B5D0{
 		Move:           Nox_xxx_unitMove_4E7010,
-		QueueCollision: Nox_xxx_unitHasCollideOrUpdateFn_537610,
+		QueueCollision: QueueObjectCollision_537610,
 	}
 }
 

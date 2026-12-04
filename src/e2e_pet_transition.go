@@ -270,7 +270,7 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 			asObjectS(host).SetPos(pos)
 			host.NewPos, host.PrevPos = pos, pos
 			host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-			legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(host)
+			legacy.QueueObjectCollision_537610(host)
 			e2eLog.Printf("PET TRANSITION CONTACT ARMED: %s -> %s exit=%p player=%p pos=%v frame=%d",
 				e2eTransitionPets.from, e2eTransitionPets.to, exit, host, pos, noxServer.Frame())
 		} else {

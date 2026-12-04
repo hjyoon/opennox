@@ -188,15 +188,15 @@ func Nox_xxx_collide_548740() {
 			if first.Damage != nil {
 				first.CallDamage(nil, nil, 2, object.DamageType(12))
 			}
-			Nox_xxx_unitHasCollideOrUpdateFn_537610(first)
+			QueueObjectCollision_537610(first)
 		} else if second != nil {
 			reverse := types.Ptf(-hit.normal.X, -hit.normal.Y)
 			server.CallObjectCollide(second.Collide, second, first, unsafe.Pointer(&reverse))
 			Nox_xxx_collide_4FDF90(second, first)
 			if first.Flags()&8 != 0 {
-				Nox_xxx_unitHasCollideOrUpdateFn_537610(second)
+				QueueObjectCollision_537610(second)
 			} else if second.Flags()&8 != 0 {
-				Nox_xxx_unitHasCollideOrUpdateFn_537610(first)
+				QueueObjectCollision_537610(first)
 			}
 		}
 	}

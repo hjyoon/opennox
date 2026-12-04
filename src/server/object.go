@@ -708,57 +708,59 @@ type Object struct {
 	ObjPrev        *Object                    // 112, 448
 	DeletedNext    *Object                    // 113, 452
 	DeletedAt      uint32                     // 114, 456
-	Field115       uint32                     // 115, 460
-	Field116       uint32                     // 116, 464
-	Field117       uint32                     // 117, 468
-	Field118       uint32                     // 118, 472
-	UpdatableNext  *Object                    // 119, 476
-	UpdatablePrev  *Object                    // 120, 480
-	IsUpdatable    uint32                     // 121, 484
-	Weight         uint8                      // 122, 488
-	Field122_1     uint8                      // 122, 489
-	CarryCapacity  uint16                     // 122, 490
-	InvHolder      *Object                    // 123, 492
-	InvNextItem    *Object                    // 124, 496
-	InvPrevItem    *Object                    // PE32 offset 500. Previous inventory item, relinked at 004ED213.
-	InvFirstItem   *Object                    // 126, 504
-	ObjOwner       *Object                    // 127, 508
-	OwnedNext      *Object                    // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
-	OwnedFirst     *Object                    // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
-	DamageSource   *Object                    // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
-	DamageType     uint32                     // PE32 offset 524. Raw damage type written at 004E0F94.
-	DamageOrigin   types.Pointf               // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
-	DamageFrame    uint32                     // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
-	Poison540      byte                       // 135, 540
-	Field541       byte                       // 135, 541
-	Field542       uint16                     // 135, 542
-	SpeedCur       float32                    // 136, 544
-	SpeedBase      float32                    // 137, 548
-	SpeedBonus     float32                    // 138, 552
-	HealthData     *HealthData                // 139, 556
-	Field140       [32]uint32                 // 140, 560
-	Init           unsafe.Pointer             // 172, 688
-	InitData       unsafe.Pointer             // 173, 692
-	Collide        unsafe.Pointer             // 174, 696; func(*Object, *Object, int)
-	CollideData    unsafe.Pointer             // 175, 700
-	Xfer           unsafe.Pointer             // 176, 704; func(*Object, int) int
-	Pickup         PickupFuncPtr              // 177, 708
-	Drop           DropFuncPtr                // 178, 712
-	Damage         unsafe.Pointer             // 179, 716; func(target, source, attacker *Object, damage int32, damageType uint32) int32
-	DamageSound    unsafe.Pointer             // 180, 720
-	Death          unsafe.Pointer             // 181, 724
-	DeathData      unsafe.Pointer             // 182, 728
-	Use            UseFuncPtr                 // 183, 732
-	UseData        UseDataPtr                 // 184, 736
-	Field185       uint32                     // 185, 740
-	Update         unsafe.Pointer             // 186, 744; func(*Object)
-	UpdateData     unsafe.Pointer             // 187, 748
-	Field188       uint32                     // 188, 752
-	Field189       unsafe.Pointer             // 189, 756
-	ScriptVars     unsafe.Pointer             // 190, 760; []uint32
-	ScriptPickup   ScriptCallback             // 191, 764
-	serverHandle   uintptr                    // EXT
-	objectHandle   uintptr                    // EXT
+
+	CollisionNextPE32   uint32 // PE32 offset 460. Original collision link, with the removal marker set by 005375F8.
+	CollisionQueueFlags uint32 // PE32 offset 464. Bit 0 indicates queue membership at 00537584.
+	ShadowNextPE32      uint32 // PE32 offset 468. Original shadow successor stored by 004DA9C8.
+	ShadowPrevPE32      uint32 // PE32 offset 472. Original shadow predecessor stored by 004DA9D8.
+
+	UpdatableNext *Object        // 119, 476
+	UpdatablePrev *Object        // 120, 480
+	IsUpdatable   uint32         // 121, 484
+	Weight        uint8          // 122, 488
+	Field122_1    uint8          // 122, 489
+	CarryCapacity uint16         // 122, 490
+	InvHolder     *Object        // 123, 492
+	InvNextItem   *Object        // 124, 496
+	InvPrevItem   *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
+	InvFirstItem  *Object        // 126, 504
+	ObjOwner      *Object        // 127, 508
+	OwnedNext     *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
+	OwnedFirst    *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
+	DamageSource  *Object        // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
+	DamageType    uint32         // PE32 offset 524. Raw damage type written at 004E0F94.
+	DamageOrigin  types.Pointf   // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
+	DamageFrame   uint32         // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
+	Poison540     byte           // 135, 540
+	Field541      byte           // 135, 541
+	Field542      uint16         // 135, 542
+	SpeedCur      float32        // 136, 544
+	SpeedBase     float32        // 137, 548
+	SpeedBonus    float32        // 138, 552
+	HealthData    *HealthData    // 139, 556
+	Field140      [32]uint32     // 140, 560
+	Init          unsafe.Pointer // 172, 688
+	InitData      unsafe.Pointer // 173, 692
+	Collide       unsafe.Pointer // 174, 696; func(*Object, *Object, int)
+	CollideData   unsafe.Pointer // 175, 700
+	Xfer          unsafe.Pointer // 176, 704; func(*Object, int) int
+	Pickup        PickupFuncPtr  // 177, 708
+	Drop          DropFuncPtr    // 178, 712
+	Damage        unsafe.Pointer // 179, 716; func(target, source, attacker *Object, damage int32, damageType uint32) int32
+	DamageSound   unsafe.Pointer // 180, 720
+	Death         unsafe.Pointer // 181, 724
+	DeathData     unsafe.Pointer // 182, 728
+	Use           UseFuncPtr     // 183, 732
+	UseData       UseDataPtr     // 184, 736
+	Field185      uint32         // 185, 740
+	Update        unsafe.Pointer // 186, 744; func(*Object)
+	UpdateData    unsafe.Pointer // 187, 748
+	Field188      uint32         // 188, 752
+	Field189      unsafe.Pointer // 189, 756
+	ScriptVars    unsafe.Pointer // 190, 760; []uint32
+	ScriptPickup  ScriptCallback // 191, 764
+	serverHandle  uintptr        // EXT
+	objectHandle  uintptr        // EXT
 }
 
 func (obj *Object) CObj() unsafe.Pointer {

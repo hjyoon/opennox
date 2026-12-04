@@ -53,7 +53,7 @@ func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
 			obj.VelVec.X <= -dpos || obj.VelVec.X >= dpos || obj.VelVec.Y <= -dpos || obj.VelVec.Y >= dpos ||
 			dxr <= -dpos || dxr >= dpos || dyr <= -dpos || dyr >= dpos ||
 			obj.ZVal <= -dpos || obj.ZVal >= dpos || obj.VerticalSpeed <= -dpos || obj.VerticalSpeed >= dpos {
-			legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(obj.SObj())
+			legacy.QueueObjectCollision_537610(obj.SObj())
 			obj.ObjFlags &^= object.FlagStill
 		} else {
 			obj.ForceVec = types.Pointf{}

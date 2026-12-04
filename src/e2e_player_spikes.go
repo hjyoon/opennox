@@ -151,7 +151,7 @@ func (f *e2ePlayerSpikeFixture) prepare() {
 		offset = 6
 	}
 	asObjectS(f.host).SetPos(f.origin.Add(f.direction.Mul(offset)))
-	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.host)
+	legacy.QueueObjectCollision_537610(f.host)
 	f.health, f.baselineFrame = f.host.HealthData.Cur, f.host.DamageFrame
 	e2eLog.Printf("SPIKE PREPARED: type=%s hazard=%p collide=%p player=%p HP=%d data=%+v switched=%t", f.typeID, f.hazard, f.hazard.Collide, f.host, f.health, f.data, f.switched)
 }
@@ -168,7 +168,7 @@ func (f *e2ePlayerSpikeFixture) start() {
 		asObjectS(f.host).SetPos(f.origin.Add(f.direction.Mul(6)))
 	}
 	f.health, f.frame = f.host.HealthData.Cur, noxServer.Frame()
-	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.host)
+	legacy.QueueObjectCollision_537610(f.host)
 	e2eLog.Printf("SPIKE CONTACT: type=%s HP=%d frame=%d safe-baseline=passed enabled=%t", f.typeID, f.health, f.frame, f.hazard.IsEnabled())
 }
 

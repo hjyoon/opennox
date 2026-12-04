@@ -55,5 +55,5 @@ func nox_xxx_unitFreezeGateRef_4E79B0() *C.uint32_t {
 
 //export sub_4E79B0
 func sub_4E79B0(value C.uint32_t) C.uint32_t {
-	return C.uint32_t(Sub_4E79B0(uint32(value)))
+	return C.uint32_t(SetUnitFreezeGate_4E79B0(uint32(value)))
 }

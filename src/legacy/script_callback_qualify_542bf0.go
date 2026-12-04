@@ -66,18 +66,18 @@ func scriptNameWithinLimit(name string, limit int) string {
 	return name
 }
 
-func scriptCallbackQualifyName542BF0(name string, a1, a2, a3 int32) string {
-	return scriptNameWithinLimit(scriptNameWithQualifiers(name, a1, a2, a3), scriptCallbackNameLimit)
+func scriptCallbackQualifyName542BF0(name string, placementOrdinal, offsetX, offsetY int32) string {
+	return scriptNameWithinLimit(scriptNameWithQualifiers(name, placementOrdinal, offsetX, offsetY), scriptCallbackNameLimit)
 }
 
-func scriptObjectQualifyName542BF0(name string, value int32) string {
-	return scriptNameWithinLimit(scriptNameWithQualifiers(name, value), scriptObjectNameLimit)
+func scriptObjectQualifyName542BF0(name string, placementOrdinal int32) string {
+	return scriptNameWithinLimit(scriptNameWithQualifiers(name, placementOrdinal), scriptObjectNameLimit)
 }
 
 func scriptCallbackQualifyEvents542BF0[Object comparable](
 	object Object,
 	events []int,
-	a1, a2, a3 int32,
+	placementOrdinal, offsetX, offsetY int32,
 	nilAllowed bool,
 	load func(Object, int) (string, bool),
 	store func(Object, int, string),
@@ -91,7 +91,7 @@ func scriptCallbackQualifyEvents542BF0[Object comparable](
 			panic("sub_542BF0: required callback name is nil")
 		}
 		if name != "" {
-			store(object, event, scriptCallbackQualifyName542BF0(name, a1, a2, a3))
+			store(object, event, scriptCallbackQualifyName542BF0(name, placementOrdinal, offsetX, offsetY))
 		}
 	}
 }
@@ -101,7 +101,7 @@ func scriptCallbackQualifyEvents542BF0[Object comparable](
 // and monster-generator callbacks accept a nil name; trigger, monster, and
 // hole callback slots retain the original required-name contract.
 func scriptCallbackQualify542BF0[Object, Waypoint comparable](
-	a1, a2, a3 int32,
+	placementOrdinal, offsetX, offsetY int32,
 	hooks scriptCallbackQualifyHooks542BF0[Object, Waypoint],
 ) {
 	var zeroObject Object
@@ -110,11 +110,11 @@ func scriptCallbackQualify542BF0[Object, Waypoint comparable](
 			continue
 		}
 		if id, ok := hooks.loadObjectID(object); ok {
-			hooks.storeObjectID(object, scriptObjectQualifyName542BF0(id, a1))
+			hooks.storeObjectID(object, scriptObjectQualifyName542BF0(id, placementOrdinal))
 		}
 
 		if name, ok := hooks.loadCallbackName(object, 14); ok && name != "" {
-			hooks.storeCallbackName(object, 14, scriptCallbackQualifyName542BF0(name, a1, a2, a3))
+			hooks.storeCallbackName(object, 14, scriptCallbackQualifyName542BF0(name, placementOrdinal, offsetX, offsetY))
 		}
 
 		var events []int
@@ -131,7 +131,7 @@ func scriptCallbackQualify542BF0[Object, Waypoint comparable](
 			nilAllowed = true
 		}
 		scriptCallbackQualifyEvents542BF0(
-			object, events, a1, a2, a3, nilAllowed,
+			object, events, placementOrdinal, offsetX, offsetY, nilAllowed,
 			hooks.loadCallbackName, hooks.storeCallbackName,
 		)
 		hooks.storeObjectFlags(object, hooks.loadObjectFlags(object)&scriptCallbackLiveFlags542BF0)
@@ -143,7 +143,7 @@ func scriptCallbackQualify542BF0[Object, Waypoint comparable](
 			continue
 		}
 		if name := hooks.loadWaypointName(waypoint); name != "" {
-			hooks.storeWaypointName(waypoint, scriptObjectQualifyName542BF0(name, a1))
+			hooks.storeWaypointName(waypoint, scriptObjectQualifyName542BF0(name, placementOrdinal))
 		}
 		hooks.storeWaypointFlags(waypoint, hooks.loadWaypointFlags(waypoint)&scriptCallbackLiveFlags542BF0)
 	}

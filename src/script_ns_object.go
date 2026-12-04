@@ -201,7 +201,7 @@ func (s noxScriptNS) BecomeEnemy(obj ns4.Obj) {
 		return
 	}
 	if host := s.s.Players.HostUnit(); host != nil {
-		legacy.Nox_xxx_monsterRemoveMonitors_4E7B60(host, unit)
+		legacy.UnitBecomeEnemy_4E7B60(host, unit)
 	}
 }
 

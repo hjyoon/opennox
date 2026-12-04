@@ -67,7 +67,7 @@ func initializeScriptObjectCache() {
 	for i := range scriptObjectCache.nodes {
 		scriptObjectCache.free.prepend(&scriptObjectCache.nodes[i])
 	}
-	legacyWords.dword_587000_237036 = 0
+	legacyWords.scriptObjectCacheNeedsInit_5C0DEC = 0
 }
 
 func scriptObjectCachePopFree() *scriptObjectCacheNode {
@@ -79,7 +79,7 @@ func scriptObjectCachePopFree() *scriptObjectCacheNode {
 }
 
 func findScriptObjectCacheNode(id int32, nativeOnly bool) *scriptObjectCacheNode {
-	if legacyWords.dword_587000_237036 != 0 {
+	if legacyWords.scriptObjectCacheNeedsInit_5C0DEC != 0 {
 		initializeScriptObjectCache()
 	}
 	for node := scriptObjectCache.used.first; node != nil; node = node.next {
@@ -100,7 +100,7 @@ func rememberScriptObject(object *server.Object, native unsafe.Pointer) *scriptO
 	if object == nil {
 		return nil
 	}
-	if legacyWords.dword_587000_237036 != 0 || scriptObjectCache.nodes == nil {
+	if legacyWords.scriptObjectCacheNeedsInit_5C0DEC != 0 || scriptObjectCache.nodes == nil {
 		initializeScriptObjectCache()
 	}
 	node := scriptObjectCachePopFree()
@@ -117,7 +117,7 @@ func rememberScriptObject(object *server.Object, native unsafe.Pointer) *scriptO
 }
 
 func forgetCachedScriptObject(object *server.Object) uintptr {
-	if flag := legacyWords.dword_587000_237036; flag != 0 {
+	if flag := legacyWords.scriptObjectCacheNeedsInit_5C0DEC; flag != 0 {
 		return uintptr(flag)
 	}
 	if scriptObjectCache.used.first == nil {
@@ -135,7 +135,7 @@ func forgetCachedScriptObject(object *server.Object) uintptr {
 }
 
 func clearScriptObjectCache() uintptr {
-	if flag := legacyWords.dword_587000_237036; flag != 0 {
+	if flag := legacyWords.scriptObjectCacheNeedsInit_5C0DEC; flag != 0 {
 		return uintptr(flag)
 	}
 	var last *scriptObjectCacheNode

@@ -2,11 +2,11 @@ package legacy
 
 import "github.com/opennox/opennox/v1/legacy/music"
 
-func Sub_43DA80() {
+func PushScriptMusic_43DA80() {
 	pushScriptMusic_43DA80()
 }
 
-func Sub_43DAD0() {
+func RestoreScriptMusic_43DAD0() {
 	restoreScriptMusic_43DAD0()
 }
 

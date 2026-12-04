@@ -153,8 +153,8 @@ func (s noxScriptNS) StartupScreen(which int) {
 }
 
 func (s noxScriptNS) DeathScreen(which int) {
-	*memmap.PtrUint32(0x5D4594, 2386832) = 0
-	sub5165D0(which)
+	*memmap.PtrUint32(0x5D4594, legacy.ChapterEndTransitionFlagOffset_81B124) = 0
+	fadeForScriptStartupScreen_5165D0(which)
 }
 
 func (s noxScriptNS) OnPlayerJoin(fnc ns.PlayerJoinFunc) {

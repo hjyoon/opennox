@@ -41,16 +41,16 @@ import (
 )
 
 var (
-	useXWIS                   = true
-	gameLog                   = log.New("game")
-	nox_game_playState_811372 int
-	movieFilesStackCur        int
-	movieFilesStack           [2]string
-	dword_587000_311372       = -1
-	dword_5d4594_2516476      byte
-	gameIsNotMultiplayer      bool
-	gameIsSwitchToSolo        bool
-	defaultChatMap            string
+	useXWIS                      = true
+	gameLog                      = log.New("game")
+	nox_game_playState_811372    int
+	movieFilesStackCur           int
+	movieFilesStack              [2]string
+	endingCampaignIndex_5D304C   = -1 // GAME.EXE 0x578C98 selects the ending's campaign.
+	campaignProgressFlags_83AB90 byte // GAME.EXE 0x578C9E reads the completion and intro bits.
+	gameIsNotMultiplayer         bool
+	gameIsSwitchToSolo           bool
+	defaultChatMap               string
 )
 
 func init() {
@@ -138,62 +138,62 @@ func pushMovieFile(path string) {
 	}
 }
 
-func sub_578E00() {
-	dword_587000_311372 = -1
+func clearEndingCampaignIndex_578E00() {
+	endingCampaignIndex_5D304C = -1
 }
 
-func sub_578DF0() byte {
-	return dword_5d4594_2516476
+func getCampaignProgressFlags_578DF0() byte {
+	return campaignProgressFlags_83AB90
 }
 
-func sub_578DE0(v byte) {
-	dword_5d4594_2516476 = v
+func setCampaignProgressFlags_578DE0(flags byte) {
+	campaignProgressFlags_83AB90 = flags
 }
 func nox_xxx_GetEndgameDialog() string {
-	if dword_587000_311372 == 0 {
-		if dword_5d4594_2516476&2 == 0 {
+	if endingCampaignIndex_5D304C == 0 {
+		if campaignProgressFlags_83AB90&2 == 0 {
 			return "gmcap14e.wav"
 		}
-		if dword_5d4594_2516476&4 == 0 {
+		if campaignProgressFlags_83AB90&4 == 0 {
 			return "gmcap13e.wav"
 		}
-	} else if dword_587000_311372 == 1 {
-		if dword_5d4594_2516476&1 == 0 {
+	} else if endingCampaignIndex_5D304C == 1 {
+		if campaignProgressFlags_83AB90&1 == 0 {
 			return "gmcap17e.wav"
 		}
-		if dword_5d4594_2516476&4 == 0 {
+		if campaignProgressFlags_83AB90&4 == 0 {
 			return "gmcap18e.wav"
 		}
-	} else if dword_587000_311372 == 2 {
-		if dword_5d4594_2516476&2 == 0 {
+	} else if endingCampaignIndex_5D304C == 2 {
+		if campaignProgressFlags_83AB90&2 == 0 {
 			return "gmcap16e.wav"
 		}
-		if dword_5d4594_2516476&1 == 0 {
+		if campaignProgressFlags_83AB90&1 == 0 {
 			return "gmcap15e.wav"
 		}
 	}
 	return ""
 }
 
-func sub_578CD0() {
-	if dword_587000_311372 != -1 {
+func playCampaignEndingMovie_578CD0() {
+	if endingCampaignIndex_5D304C != -1 {
 		names := []string{
 			"warrior", "wizard", "conjurer",
 		}
-		name := names[dword_587000_311372] + ".vqa"
+		name := names[endingCampaignIndex_5D304C] + ".vqa"
 		if path, ok := nox_game_setMovieFile_4CB230(name); ok {
 			pushMovieFile(path)
-			sub4B0640(sub_578C60)
+			sub4B0640(showEndingBriefing_578C60)
 			if err := noxClient.DrawGeneral(true); err != nil {
 				videoLog.Println(err)
 			}
 		} else {
-			sub_578C60()
+			showEndingBriefing_578C60()
 		}
 	}
 }
 
-func sub_578C60() {
+func showEndingBriefing_578C60() {
 	if legacy.Sub_44E560() != nil {
 		legacy.Nox_client_lockScreenBriefing_450160(255, 1, 0)
 		hideMainMenuWindows_4A2530()
@@ -224,7 +224,7 @@ func nox_game_rollLogoAndStart_4AB1F0() bool {
 }
 
 func nox_game_rollIntroAndStart_4AB170() {
-	if sub_578DF0()&0x80 != 0 || noxflags.HasGame(noxflags.GameFlag26) {
+	if getCampaignProgressFlags_578DF0()&0x80 != 0 || noxflags.HasGame(noxflags.GameFlag26) {
 		nox_game_rollNoxLogoAndStart_4AB0F0()
 		return
 	}
@@ -238,7 +238,7 @@ func nox_game_rollIntroAndStart_4AB170() {
 	if err := noxClient.DrawGeneral(true); err != nil {
 		videoLog.Println(err)
 	}
-	sub_578DE0(sub_578DF0() | 0x80)
+	setCampaignProgressFlags_578DE0(getCampaignProgressFlags_578DF0() | 0x80)
 }
 
 func nox_game_rollNoxLogoAndStart_4AB0F0() {
@@ -745,7 +745,7 @@ func nox_client_getChatMap_49FF40() string {
 }
 
 func (s *Server) InitialMapLoad() error {
-	legacy.Sub_4E79B0(0)
+	legacy.SetUnitFreezeGate_4E79B0(0)
 	if s.nox_server_currentMapGetFilename_409B30() == "" {
 		s.nox_xxx_gameSetMapPath_409D70("tutorial.map")
 	}

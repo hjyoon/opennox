@@ -9,7 +9,7 @@ import (
 
 func (s noxScriptNS) Unused5e(id string) int {
 	str := s.s.Strings().GetStringInFile(strman.ID(id), "CScrFunc.c")
-	return legacy.Sub_512E80(str)
+	return legacy.StoreLegacyScriptString_512E80(str)
 }
 
 func (s noxScriptNS) Unused74(arg1 int, arg2 int) {}

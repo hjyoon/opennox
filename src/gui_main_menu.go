@@ -213,7 +213,7 @@ func finishBriefingFadeIn_44E320() {
 		if menuShellActive_69B5B0 == 1 {
 			legacy.Sub_4505E0()
 			showMainMenuWindows_4A2500()
-			sub_578E00()
+			clearEndingCampaignIndex_578E00()
 		}
 	} else if memmap.Uint8(0x5D4594, 832472)&0x5 != 0 {
 		legacy.Nox_client_lockScreenBriefing_450160(254, 1, 2)
@@ -393,7 +393,7 @@ func showMainMenu_4A1C00() bool {
 	}
 	setBackButtonLabel_4A19F0("OptsBack.wnd:Quit")
 	freeGameBalanceAndMonsterList_4D1650()
-	sub_578CD0()
+	playCampaignEndingMovie_578CD0()
 	legacy.QueueMusicTrack_43D9B0(25, 100)
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		mpBtn := menuWin.ChildByID(112)

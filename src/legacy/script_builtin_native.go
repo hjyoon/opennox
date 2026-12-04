@@ -48,7 +48,7 @@ func nox_script_GiveExp_516190() C.int {
 
 //export nox_script_StartupScreen_516600_A
 func nox_script_StartupScreen_516600_A() {
-	Nox_script_StartupScreen_516600_A()
+	PrepareScriptStartupScreen_516600()
 }
 
 func scriptBuiltinHostUnit(s *server.Server) *server.Object {

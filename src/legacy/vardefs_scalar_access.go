@@ -211,20 +211,20 @@ func Get_nox_client_gui_flag_1556112() int {
 	return int(legacyWords.nox_client_gui_flag_1556112)
 }
 
-func Set_dword_5d4594_1599628(v int) {
-	worldWordStorage.script_pointer_word = uint32(v)
+func SetScriptWideStringCount_75AE20(count int) {
+	worldWordStorage.scriptWideStringCount_75AE20 = uint32(count)
 }
 
 func Sub_41E2F0() int {
 	return int(clientUIWords.wol_status)
 }
 
-func Get_dword_5d4594_2386836() int {
-	return int(legacyWords.dword_5d4594_2386836)
+func GetMoverTypeIndex_81B128() int {
+	return int(legacyWords.moverTypeIndex_81B128)
 }
 
-func Set_dword_5d4594_2386836(v int) {
-	legacyWords.dword_5d4594_2386836 = legacyUint32(v)
+func SetMoverTypeIndex_81B128(typeIndex int) {
+	legacyWords.moverTypeIndex_81B128 = legacyUint32(typeIndex)
 }
 
 func Set_dword_5d4594_2386848(v int) {

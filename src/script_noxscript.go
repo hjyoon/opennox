@@ -22,8 +22,8 @@ import (
 func (s *Server) scriptsReset() {
 	s.VMsShutdown()
 	s.ClearScriptTriggers()
-	if legacy.Get_dword_5d4594_2386836() == 0 {
-		legacy.Set_dword_5d4594_2386836(s.Types.IndByID("Mover"))
+	if legacy.GetMoverTypeIndex_81B128() == 0 {
+		legacy.SetMoverTypeIndex_81B128(s.Types.IndByID("Mover"))
 	}
 	s.noxScript.Reset()
 	s.Activators.CancelAll()
@@ -34,7 +34,7 @@ func (s *Server) scriptsReset() {
 
 func (s *noxScript) Reset() {
 	s.NoxScriptVM.Reset()
-	legacy.Set_dword_5d4594_1599628(0)
+	legacy.SetScriptWideStringCount_75AE20(0)
 }
 
 var (
@@ -85,44 +85,44 @@ func (s *noxScript) ScriptToObject(val int) *server.Object {
 
 	for obj := s.s.Objs.List; obj != nil; obj = obj.Next() {
 		if !obj.Flags().Has(object.FlagDestroyed) && int(obj.ScriptIDVal) == val {
-			legacy.Nox_xxx_scriptPrepareFoundUnit_511D70(obj)
+			legacy.CacheScriptObject_511D70(obj)
 			return obj
 		}
 		for sub := obj.FirstItem(); sub != nil; sub = sub.NextItem() {
 			if !sub.Flags().Has(object.FlagDestroyed) && int(sub.ScriptIDVal) == val {
-				legacy.Nox_xxx_scriptPrepareFoundUnit_511D70(sub)
+				legacy.CacheScriptObject_511D70(sub)
 				return sub
 			}
 		}
 	}
 	for obj := s.s.Objs.Pending; obj != nil; obj = obj.Next() {
 		if !obj.Flags().Has(object.FlagDestroyed) && int(obj.ScriptIDVal) == val {
-			legacy.Nox_xxx_scriptPrepareFoundUnit_511D70(obj)
+			legacy.CacheScriptObject_511D70(obj)
 			return obj
 		}
 	}
 	return nil
 }
 
-func noxScriptEndGame(v int) {
-	dword_587000_311372 = v
-	dword_5d4594_2516476 |= 1 << v
+func noxScriptEndGame(campaignIndex int) {
+	endingCampaignIndex_5D304C = campaignIndex
+	campaignProgressFlags_83AB90 |= 1 << campaignIndex
 	nox_xxx_cliPlayMapIntro_44E0B0(1)
 	sub_413960()
 	setInGameHUDHidden_477530(false)
 	nox_client_quit_4460C0()
 }
 
-func noxScriptStartupScreen(v int) {
-	legacy.Nox_script_StartupScreen_516600_A()
-	sub5165D0(v)
+func noxScriptStartupScreen(screenNumber int) {
+	legacy.PrepareScriptStartupScreen_516600()
+	fadeForScriptStartupScreen_5165D0(screenNumber)
 }
 
-func sub5165D0(which int) {
-	*memmap.PtrUint32(0x5D4594, 2386828) = uint32(which - 1)
+func fadeForScriptStartupScreen_5165D0(screenNumber int) {
+	*memmap.PtrUint32(0x5D4594, legacy.ChapterEndScreenIndexOffset_81B120) = uint32(screenNumber - 1)
 	setCoopPaused_413A00(1)
 	noxClient.r.FadeInScreen(25, true, func() {
-		legacy.Sub_516570()
+		legacy.FinishChapter_516570()
 	})
 }
 

@@ -41,7 +41,7 @@ func FindCachedScriptObject_511C50(scriptID int) *server.Object {
 	return nil
 }
 
-func Nox_xxx_scriptPrepareFoundUnit_511D70(unit *server.Object) {
+func CacheScriptObject_511D70(unit *server.Object) {
 	rememberScriptObject(unit, nil)
 }
 
@@ -53,7 +53,7 @@ func Nox_xxx_getObjectByScrName_4DA4F0(name string) *server.Object {
 func Nox_server_scriptMoveTo_5123C0(unit *server.Object, waypoint *server.Waypoint) {
 	GetServer().S().ScriptMoveTo5123C0(unit, waypoint, server.ScriptMoveRuntime5123C0{
 		MoverTypeID: func() uint32 {
-			return uint32(Get_dword_5d4594_2386836())
+			return uint32(GetMoverTypeIndex_81B128())
 		},
 		SetOn: TurnObjectOn_4E75B0,
 	})

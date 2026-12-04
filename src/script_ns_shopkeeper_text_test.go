@@ -72,8 +72,8 @@ func shopkeeperTextRuntime(t *testing.T) *Server {
 	t.Cleanup(func() { ns4.SetRuntime(previous) })
 	// Do not retain a native cache entry after its C-owned fixture is freed.
 	_ = legacy.FindCachedScriptObject_511C50(0x41234567)
-	legacy.Sub_511E20()
-	t.Cleanup(legacy.Sub_511E20)
+	legacy.ClearScriptObjectCache_511E20()
+	t.Cleanup(legacy.ClearScriptObjectCache_511E20)
 	return s
 }
 
@@ -129,7 +129,7 @@ func TestScriptNSSetShopkeeperTextNativeRecordsAndClassicBuiltin(t *testing.T) {
 					oldList := s.Objs.List
 					s.Objs.List = unit
 					// This cleanup runs before the three backing allocations are freed.
-					t.Cleanup(func() { legacy.Sub_511E20(); s.Objs.List = oldList })
+					t.Cleanup(func() { legacy.ClearScriptObjectCache_511E20(); s.Objs.List = oldList })
 					api := s.noxScriptP().toObj(unit)
 					unitBefore := scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 					updateBefore := scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))

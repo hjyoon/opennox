@@ -13,13 +13,13 @@ func TestScriptObjectCachePreservesNativePointersAndLRUCapacity(t *testing.T) {
 	// A lookup initializes the historical lazy cache. Keep this test isolated
 	// from any entries installed by another legacy test.
 	_ = FindCachedScriptObject_511C50(int(firstID))
-	Sub_511E20()
-	defer Sub_511E20()
+	ClearScriptObjectCache_511E20()
+	defer ClearScriptObjectCache_511E20()
 
 	objects := make([]*server.Object, 17)
 	for i := range objects {
 		objects[i] = &server.Object{ScriptIDVal: firstID + int32(i)}
-		Nox_xxx_scriptPrepareFoundUnit_511D70(objects[i])
+		CacheScriptObject_511D70(objects[i])
 	}
 
 	if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(objects[16])) <= uintptr(^uint32(0)) {

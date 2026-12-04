@@ -1205,7 +1205,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 		}
 	}
 	legacy.ClearObjectNetCodeCache_4ECFE0()
-	legacy.Sub_511E20()
+	legacy.ClearScriptObjectCache_511E20()
 	s.Walls.Reset()
 	if a1 {
 		nox_xxx_Fn_4FCAC0(int32(bool2int(a1)), 1)

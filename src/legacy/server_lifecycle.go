@@ -70,7 +70,7 @@ func Sub_56F1C0() {
 	initPlayerProtection()
 }
 
-func Sub_511E20() {
+func ClearScriptObjectCache_511E20() {
 	clearScriptObjectCache()
 }
 

@@ -9,6 +9,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	qualifiedScriptNameBufferOffset_8340E0 = 2489164
+)
+
 var scriptCallbackQualifyCall542BF0 = scriptCallbackQualifyNative542BF0
 
 var scriptCallbackSetCall509120 = func(object *server.Object, event int, name string) {
@@ -18,7 +22,7 @@ var scriptCallbackSetCall509120 = func(object *server.Object, event int, name st
 func writeQualifiedScriptName(name string, limit int) *byte {
 	// Both entries use the same 256-byte C return buffer. Keep the bytes
 	// written after the error string's NUL within that buffer.
-	buf := memmap.Slice(0x5D4594, 2489164)[:256]
+	buf := memmap.Slice(0x5D4594, qualifiedScriptNameBufferOffset_8340E0)[:256]
 	alloc.StrCopyZero(buf, name)
 	if len(name) >= limit {
 		alloc.StrCopy(buf, scriptCallbackError542BF0)
@@ -53,9 +57,9 @@ func scriptCallbackStoreObjectID542BF0(object *server.Object, value string) {
 	dst[len(value)] = 0
 }
 
-func scriptCallbackQualifyNative542BF0(a1, a2, a3 int32) {
+func scriptCallbackQualifyNative542BF0(placementOrdinal, offsetX, offsetY int32) {
 	srv := GetServer().S()
-	scriptCallbackQualify542BF0(a1, a2, a3, scriptCallbackQualifyHooks542BF0[
+	scriptCallbackQualify542BF0(placementOrdinal, offsetX, offsetY, scriptCallbackQualifyHooks542BF0[
 		*mapStagedObject,
 		*server.Waypoint,
 	]{

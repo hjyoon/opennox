@@ -9,6 +9,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	ChapterEndScreenIndexOffset_81B120    = 2386828 // GAME.EXE 0x5165A9 reads the screen index for the chapter-end packet.
+	ChapterEndTransitionFlagOffset_81B124 = 2386832 // GAME.EXE 0x5165A3 reads the startup-screen transition flag.
+)
+
 var sendChapterEndPacket4D9560 = func(recipient int32, packet [3]byte) int32 {
 	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 0)
 }
@@ -43,8 +48,8 @@ func finishChapter() int32 {
 			break
 		}
 	}
-	stage := memmap.Uint8(0x5D4594, 2386828)
-	endState := memmap.Int32(0x5D4594, 2386832)
+	stage := memmap.Uint8(0x5D4594, ChapterEndScreenIndexOffset_81B120)
+	endState := memmap.Int32(0x5D4594, ChapterEndTransitionFlagOffset_81B124)
 	Set_nox_gameDisableMapDraw_5d4594_2650672(1)
 	if player == nil {
 		return 0
@@ -52,10 +57,10 @@ func finishChapter() int32 {
 	return sendChapterEnd(int32(player.PlayerInd), stage, endState)
 }
 
-func Sub_516570() {
+func FinishChapter_516570() {
 	finishChapter()
 }
-func Nox_script_StartupScreen_516600_A() {
+func PrepareScriptStartupScreen_516600() {
 	runtime := GetServer()
 	s := runtime.S()
 	var host *server.Object
@@ -74,10 +79,10 @@ func Nox_script_StartupScreen_516600_A() {
 		}
 		item = next
 	}
-	*memmap.PtrUint32(0x5D4594, 2386832) = 1
+	*memmap.PtrUint32(0x5D4594, ChapterEndTransitionFlagOffset_81B124) = 1
 }
-func Nox_xxx_netSendChat_528AC0(a1 *server.Object, a2 string, a3 uint16) {
-	GetServer().S().NetSendChat528AC0(a1, a2, a3)
+func Nox_xxx_netSendChat_528AC0(speaker *server.Object, message string, duration uint16) {
+	GetServer().S().NetSendChat528AC0(speaker, message, duration)
 }
 
 func PrintToPlayers(text string) {

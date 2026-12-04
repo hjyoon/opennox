@@ -11,7 +11,9 @@ import (
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
-func Sub_512E80(value string) int {
+const scriptWideStringTableOffset_97A740 = 26664 // GAME.EXE 0x512E90 writes four-byte pointer slots here.
+
+func StoreLegacyScriptString_512E80(value string) int {
 	words := utf16.Encode([]rune(value))
 	stringBuffer, _ := alloc.Make([]uint16{}, len(words)+1)
 	copy(stringBuffer, words)
@@ -36,10 +38,10 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 }
 
 func storeScriptWideString(value *uint16) int32 {
-	count := uint32(worldWordStorage.script_pointer_word)
+	count := uint32(worldWordStorage.scriptWideStringCount_75AE20)
 	result := count
 	if int32(count) < 1024 {
-		offset := uint32(26664) + 4*count
+		offset := uint32(scriptWideStringTableOffset_97A740) + 4*count
 		slot := memmap.PtrPtr(0x973F18, uintptr(offset))
 		if unsafe.Sizeof(uintptr(0)) == 4 {
 			// Packed C slots may contain uninitialized bytes. Store the native
@@ -50,7 +52,7 @@ func storeScriptWideString(value *uint16) int32 {
 			*slot = unsafe.Pointer(value)
 		}
 		result = count + 1
-		worldWordStorage.script_pointer_word = uint32(result)
+		worldWordStorage.scriptWideStringCount_75AE20 = uint32(result)
 	}
 	return int32(result - 1)
 }

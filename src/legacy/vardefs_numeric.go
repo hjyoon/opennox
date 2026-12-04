@@ -9,7 +9,7 @@ var legacyWords = struct {
 	plasmaSquaredStepBits_5B3100                      legacyUint32
 	dword_587000_183456                               legacyUint32
 	dword_587000_183460                               legacyUint32
-	dword_587000_237036                               legacyUint32
+	scriptObjectCacheNeedsInit_5C0DEC                 legacyUint32 // GAME.EXE 0x511C50 checks it, 0x511D5A clears it.
 	lobbyListMode_59C570                              legacyUint32
 	lobbySelectedRegion_59C574                        legacyInt32
 	dword_5d4594_1045460                              legacyUint32
@@ -72,27 +72,27 @@ var legacyWords = struct {
 	dword_5d4594_1556144                              legacyUint32
 	dword_5d4594_1563276                              legacyUint32
 
-	dword_5d4594_1568028 legacyUint32
-	dword_5d4594_1569672 legacyUint32
-	dword_5d4594_2386836 legacyUint32
-	dword_5d4594_2386848 legacyInt32
-	dword_5d4594_2386852 legacyUint32
-	dword_5d4594_2487532 legacyUint32
-	dword_5d4594_2487536 legacyUint32
-	dword_5d4594_2487540 legacyUint32
-	dword_5d4594_2487556 legacyUint32
-	dword_5d4594_2487560 legacyUint32
-	dword_5d4594_2487580 legacyUint32
-	dword_5d4594_2487652 legacyUint32
-	dword_5d4594_2488720 legacyUint32
-	dword_5d4594_2488724 legacyUint32
-	dword_5d4594_2489420 legacyUint32
-	dword_5d4594_2489424 legacyUint32
-	dword_5d4594_2489428 legacyUint32
-	dword_5d4594_2490508 legacyUint32
-	dword_5d4594_2491544 legacyUint32
-	dword_5d4594_2491552 legacyUint32
-	dword_5d4594_2523764 legacyUint32
+	dword_5d4594_1568028  legacyUint32
+	dword_5d4594_1569672  legacyUint32
+	moverTypeIndex_81B128 legacyUint32 // GAME.EXE 0x511E60 caches the Mover object type.
+	dword_5d4594_2386848  legacyInt32
+	dword_5d4594_2386852  legacyUint32
+	dword_5d4594_2487532  legacyUint32
+	dword_5d4594_2487536  legacyUint32
+	dword_5d4594_2487540  legacyUint32
+	dword_5d4594_2487556  legacyUint32
+	dword_5d4594_2487560  legacyUint32
+	dword_5d4594_2487580  legacyUint32
+	dword_5d4594_2487652  legacyUint32
+	dword_5d4594_2488720  legacyUint32
+	dword_5d4594_2488724  legacyUint32
+	dword_5d4594_2489420  legacyUint32
+	dword_5d4594_2489424  legacyUint32
+	dword_5d4594_2489428  legacyUint32
+	dword_5d4594_2490508  legacyUint32
+	dword_5d4594_2491544  legacyUint32
+	dword_5d4594_2491552  legacyUint32
+	dword_5d4594_2523764  legacyUint32
 
 	lightGridOriginX_85B7C8               legacyUint32
 	lightGridOriginY_85B7CC               legacyUint32
@@ -149,7 +149,7 @@ var legacyWords = struct {
 	dword_587000_171388:                   0x1,
 	dword_587000_183456:                   0x67,
 	dword_587000_183460:                   0x26,
-	dword_587000_237036:                   0x1,
+	scriptObjectCacheNeedsInit_5C0DEC:     0x1,
 	lobbyListMode_59C570:                  0x1,
 	lobbySelectedRegion_59C574:            -1,
 	nox_server_sanctuaryHelp_54276:        0x1,

@@ -239,7 +239,7 @@ func TestWideScriptPointerNativeWrapper(t *testing.T) {
 	wantRaw, wantBlob, wantShadow := append([]byte(nil), raw...), append([]byte(nil), s.blob...), append([]byte(nil), s.shadow...)
 	for i, text := range []string{"", "CScrFunc.c", "환경음과 상점", "Nox 🧙", "a\x00b", "0123456789abcdefghijklmnopqrstuvwxyz"} {
 		c := byCount[uint32(i)]
-		if got := Sub_512E80(text); uint32(got) != c.ReturnWord {
+		if got := StoreLegacyScriptString_512E80(text); uint32(got) != c.ReturnWord {
 			t.Fatal("existing Go wrapper signed return", i, got, c.ReturnWord)
 		}
 		pointer := *s.slots[i]
@@ -290,7 +290,7 @@ func TestWideScriptPointerNativeCounterReset(t *testing.T) {
 				if step == 2 {
 					// This is the existing setter used by noxScript.Reset. Reset
 					// retains the table; it does not reset all memmap side slots.
-					Set_dword_5d4594_1599628(0)
+					SetScriptWideStringCount_75AE20(0)
 					s.verify(t, wideScriptPointerNativeCase{CounterAfter: 0}, pointers, raw, wantRaw, wantBlob, wantShadow)
 				}
 				if wideScriptPointerNativeCounterC(false, 0) != c.Input.Count {

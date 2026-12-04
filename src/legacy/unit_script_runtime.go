@@ -8,7 +8,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Sub_4E79B0(value uint32) uint32 {
+const (
+	unitFreezeGateOffset_753174 = 1567712
+)
+
+func SetUnitFreezeGate_4E79B0(value uint32) uint32 {
 	return unitFreezeGateSet4E79B0(value, func(value uint32) {
 		*unitFreezeGateRuntimeRef4E79B0() = value
 	})
@@ -24,36 +28,36 @@ var monsterWanderCall512930 = func(unit *server.Object) {
 	GetServer().S().ScriptMonsterRoam512930(unit)
 }
 
-func Nox_xxx_monsterRemoveMonitors_4E7B60(a1 *server.Object, a2 *server.Object) {
-	unitBecomeEnemyRuntime4E7B60(a1, a2)
+func UnitBecomeEnemy_4E7B60(owner *server.Object, pet *server.Object) {
+	unitBecomeEnemyRuntime4E7B60(owner, pet)
 }
 
-func Nox_xxx_monsterWalkTo_514110(a1 *server.Object, a2 float32, a3 float32) {
-	monsterWalkToCall514110(a1, a2, a3)
+func Nox_xxx_monsterWalkTo_514110(unit *server.Object, x float32, y float32) {
+	monsterWalkToCall514110(unit, x, y)
 }
 
-func Nox_xxx_monsterLookAt_5125A0(a1 *server.Object, a2 int) {
-	monsterLookAtCall5125A0(a1, int32(a2))
+func Nox_xxx_monsterLookAt_5125A0(unit *server.Object, direction int) {
+	monsterLookAtCall5125A0(unit, int32(direction))
 }
 
-func Nox_xxx_unitFreeze_4E79C0(a1 *server.Object, a2 int) {
-	unitFreezeRuntime4E79C0(a1, uint32(a2))
+func Nox_xxx_unitFreeze_4E79C0(unit *server.Object, source int) {
+	unitFreezeRuntime4E79C0(unit, uint32(source))
 }
 
-func Nox_xxx_unitUnFreeze_4E7A60(a1 *server.Object, a2 int) {
-	unitUnfreezeRuntime4E7A60(a1, uint32(a2))
+func Nox_xxx_unitUnFreeze_4E7A60(unit *server.Object, force int) {
+	unitUnfreezeRuntime4E7A60(unit, uint32(force))
 }
 
-func Nox_xxx_scriptMonsterRoam_512930(a1 *server.Object) {
-	monsterWanderCall512930(a1)
+func Nox_xxx_scriptMonsterRoam_512930(unit *server.Object) {
+	monsterWanderCall512930(unit)
 }
 
-func Nox_xxx_unitIdle_515820(a1 *server.Object) {
-	unitIdleCall515820(a1)
+func Nox_xxx_unitIdle_515820(unit *server.Object) {
+	unitIdleCall515820(unit)
 }
 
-func Nox_xxx_unitSetFollow_5158C0(a1 *server.Object, a2 *server.Object) {
-	unitFollowCall5158C0(a1, a2)
+func Nox_xxx_unitSetFollow_5158C0(unit *server.Object, target *server.Object) {
+	unitFollowCall5158C0(unit, target)
 }
 
 func monsterSightKillable528190(obj *server.Object) bool {
@@ -63,8 +67,8 @@ func monsterSightKillable528190(obj *server.Object) bool {
 	return server.ObjectKillableNative528190(obj) != 0
 }
 
-func Nox_xxx_checkIsKillable_528190(a1 *server.Object) int {
-	return bool2int(monsterSightKillable528190(a1))
+func Nox_xxx_checkIsKillable_528190(unit *server.Object) int {
+	return bool2int(monsterSightKillable528190(unit))
 }
 
 var unitBanishCall5017F0 = func(unit *server.Object) {
@@ -84,7 +88,7 @@ var unitFollowCall5158C0 = func(unit, target *server.Object) {
 }
 
 func unitFreezeGateRuntimeRef4E79B0() *uint32 {
-	return memmap.PtrUint32(0x5D4594, 1567712)
+	return memmap.PtrUint32(0x5D4594, unitFreezeGateOffset_753174)
 }
 
 func unitFreezeRuntime4E79C0(obj *server.Object, source uint32) byte {

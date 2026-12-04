@@ -250,7 +250,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sub_578DE0(byte(v))
+			setCampaignProgressFlags_578DE0(byte(v))
 		case "RenderBubbles":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -722,7 +722,7 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("RenderGUI", strconv.Itoa(bool2int(nox_client_renderGUI_80828)))
 	sect.Set("FadeObjects", strconv.Itoa(int(legacy.Get_nox_client_fadeObjects_80836())))
 	sect.Set("RenderBubbles", strconv.Itoa(int(legacy.Get_nox_client_renderBubbles_80844())))
-	sect.Set("TrackData", strconv.Itoa(int(sub_578DF0())))
+	sect.Set("TrackData", strconv.Itoa(int(getCampaignProgressFlags_578DF0())))
 	sect.Set("SysopPassword", legacy.Nox_xxx_sysopGetPass_40A630())
 	sect.Set("ServerPassword", alloc.GoString16S(sst.ServerPass78[:]))
 	sect.Set("Profiled", strconv.Itoa(bool2int(legacyProfiled != 0)))

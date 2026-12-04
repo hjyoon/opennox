@@ -73,9 +73,9 @@ func sub_499520(typeID C.int, path *C.short, angle C.short, reverse, mode C.char
 }
 
 //export nox_client_ballistic_fx_set_state_499610
-func nox_client_ballistic_fx_set_state_499610(dr *nox_drawable, speed, start, end C.uint32_t, angle C.uint8_t) {
+func nox_client_ballistic_fx_set_state_499610(dr *nox_drawable, speed, startFrame, expireFrame C.uint32_t, angle C.uint8_t) {
 	if dr != nil {
-		setBallisticFX(asDrawable(dr), uint32(speed), uint32(start), uint32(end), byte(angle))
+		setSparkMotion_499610(asDrawable(dr), uint32(speed), uint32(startFrame), uint32(expireFrame), byte(angle))
 	}
 }
 

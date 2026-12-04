@@ -55,9 +55,9 @@ func TestHandlePointSparkFXNative48EA70(t *testing.T) {
 				t.Fatalf("random bounds = %v, want %v", randomCalls[:4], want)
 			}
 			for _, dr := range drawables {
-				effect := dr.UnionEffect()
-				if effect.Field_108 != uint32(pos.X)<<12 || effect.Field_109 != uint32(pos.Y)<<12 ||
-					effect.Field_110 != 1 || effect.Field_111 != 100 || effect.Field_112 != 100+uint32(tc.minLife) ||
+				effect := dr.UnionSpark()
+				if effect.PositionXFixed12 != uint32(pos.X)<<12 || effect.PositionYFixed12 != uint32(pos.Y)<<12 ||
+					effect.Speed != 1 || effect.StartFrame != 100 || effect.ExpireFrame != 100+uint32(tc.minLife) ||
 					dr.AngleOrIdleState != 0 || dr.ZVal != 0 || dr.VelZ != 2 {
 					t.Fatalf("spark = %+v, effect = %+v", dr, effect)
 				}

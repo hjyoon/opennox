@@ -118,11 +118,11 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 
 	for index, lifetime := range map[int]uint32{1: 11, 2: 12, 4: 13} {
 		spark := &spawnedDrawables[index]
-		effect := spark.UnionEffect()
+		effect := spark.UnionSpark()
 		if spark.DrawFuncPtr != drawFunc || spark.LightFlags != 2 ||
 			spark.LightColor.R != 128 || spark.LightColor.G != 128 || spark.LightColor.B != 255 ||
-			effect.Field_108 != uint32(140)<<12 || effect.Field_109 != uint32(240)<<12 ||
-			effect.Field_110 != 0 || effect.Field_111 != 700 || effect.Field_112 != 700+lifetime ||
+			effect.PositionXFixed12 != uint32(140)<<12 || effect.PositionYFixed12 != uint32(240)<<12 ||
+			effect.Speed != 0 || effect.StartFrame != 700 || effect.ExpireFrame != 700+lifetime ||
 			spark.AngleOrIdleState != 0 || spark.ZVal != 5 || spark.ZVal2 != 6 || spark.VelZ != 0 {
 			t.Fatalf("spark %d not initialized: %+v, %+v", index, spark, effect)
 		}

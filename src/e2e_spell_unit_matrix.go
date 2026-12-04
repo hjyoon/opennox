@@ -408,17 +408,17 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 			e2eLog.Printf("SPELL MATRIX DEATH RAY CLIENT DIAGNOSTIC: cast-frame=%d server=%d client=%d type=%d cast-audio=%d camera-extent=%d/%d list4=%p", p.frame, noxServer.Frame(), noxClient.srv.Frame(), typ, p.castAudio, pl.ViewportHalfWidth, pl.ViewportHalfHeight, noxClient.Objs.EvictableTail_6D3DCC)
 		}
 		for dr := noxClient.Objs.EvictableTail_6D3DCC; dr != nil; dr = dr.PreviousEvictableDrawable {
-			effect := dr.UnionEffect()
-			if dr.TypeIDVal != typ || effect.Field_111 < p.frame {
+			effect := dr.UnionSpark()
+			if dr.TypeIDVal != typ || effect.StartFrame < p.frame {
 				continue
 			}
-			life := effect.Field_112 - effect.Field_111
-			if !dr.Flags().Has(object.FlagActive) || dr.DrawFuncPtr == nil || effect.Field_111 > p.frame+15 || life < 20 || life > 40 ||
+			life := effect.ExpireFrame - effect.StartFrame
+			if !dr.Flags().Has(object.FlagActive) || dr.DrawFuncPtr == nil || effect.StartFrame > p.frame+15 || life < 20 || life > 40 ||
 				unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 				e2eError(fmt.Errorf("spell matrix Death Ray native FX is invalid: drawable=%p active=%t life=%d", dr, dr.Flags().Has(object.FlagActive), life))
 				return true
 			}
-			p.sparks[dr] = effect.Field_111
+			p.sparks[dr] = effect.StartFrame
 			count++
 		}
 		if count == 0 {
@@ -469,7 +469,7 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 	// original ray. No FX packet or drawable is constructed by this test.
 	for spark, born := range p.sparks {
 		for live := noxClient.Objs.EvictableTail_6D3DCC; live != nil; live = live.PreviousEvictableDrawable {
-			if live == spark && live.UnionEffect().Field_111 == born {
+			if live == spark && live.UnionSpark().StartFrame == born {
 				return false
 			}
 		}

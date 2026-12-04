@@ -33,13 +33,13 @@ func updateSparkleTrailDrawable4CDBF0(trail *client.Drawable, hooks sparkleTrail
 		if spark != nil {
 			spark.DrawFuncPtr = hooks.drawFunc
 			spark.SetLightColor(255, 200, 75)
-			effect := spark.UnionEffect()
-			effect.Field_108 = uint32(pos.X) << 12
-			effect.Field_109 = uint32(pos.Y) << 12
+			effect := spark.UnionSpark()
+			effect.PositionXFixed12 = uint32(pos.X) << 12
+			effect.PositionYFixed12 = uint32(pos.Y) << 12
 			spark.AngleOrIdleState = 0
-			effect.Field_110 = 0
-			effect.Field_112 = hooks.frame() + uint32(hooks.random(2, 10))
-			effect.Field_111 = hooks.frame()
+			effect.Speed = 0
+			effect.ExpireFrame = hooks.frame() + uint32(hooks.random(2, 10))
+			effect.StartFrame = hooks.frame()
 			spark.ZVal = trail.ZVal
 			spark.ZVal2 = trail.ZVal2
 			spark.VelZ = 0

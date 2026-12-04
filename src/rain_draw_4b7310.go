@@ -76,13 +76,13 @@ func spawnBlueRain4B7810(source *client.Drawable, vp *noxrender.Viewport, disabl
 		if spark == nil {
 			continue
 		}
-		effect := spark.UnionEffect()
-		effect.Field_108 = uint32(pos.X) << 12
-		effect.Field_109 = uint32(pos.Y) << 12
+		effect := spark.UnionSpark()
+		effect.PositionXFixed12 = uint32(pos.X) << 12
+		effect.PositionYFixed12 = uint32(pos.Y) << 12
 		spark.AngleOrIdleState = 0
-		effect.Field_110 = 0
-		effect.Field_112 = hooks.frame() + uint32(hooks.random(90, 120))
-		effect.Field_111 = hooks.frame()
+		effect.Speed = 0
+		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(90, 120))
+		effect.StartFrame = hooks.frame()
 		spark.ZVal2 = 0
 		spark.VelZ = -5
 		spark.ZVal = uint16(pos.Y - vp.World.Min.Y)

@@ -170,9 +170,9 @@ func TestHandleSparkExplosionFXNative48EA70HighAddress(t *testing.T) {
 		t.Fatalf("packet mutated: got %x, want %x", data, before)
 	}
 	for i, dr := range drawables[:10] {
-		effect := dr.UnionEffect()
-		if effect.Field_108 != uint32(pos.X)<<12 || effect.Field_109 != uint32(pos.Y)<<12 ||
-			effect.Field_110 != 1 || effect.Field_111 != 100 || effect.Field_112 != 105 ||
+		effect := dr.UnionSpark()
+		if effect.PositionXFixed12 != uint32(pos.X)<<12 || effect.PositionYFixed12 != uint32(pos.Y)<<12 ||
+			effect.Speed != 1 || effect.StartFrame != 100 || effect.ExpireFrame != 105 ||
 			dr.AngleOrIdleState != 0 || dr.ZVal != 5 || dr.ZVal2 != 0 || dr.VelZ != 0 {
 			t.Fatalf("spark %d = %+v, effect = %+v", i, dr, effect)
 		}

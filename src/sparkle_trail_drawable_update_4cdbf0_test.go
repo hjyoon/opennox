@@ -66,12 +66,12 @@ func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 		drawFunc: drawFunc,
 		activate: func(spark *client.Drawable) {
 			activated++
-			effect := spark.UnionEffect()
+			effect := spark.UnionSpark()
 			if spark.DrawFuncPtr != drawFunc || spark.LightFlags != 2 ||
 				spark.LightColor.R != 255 || spark.LightColor.G != 200 || spark.LightColor.B != 75 ||
-				effect.Field_108 != uint32(spark.PosVec.X)<<12 ||
-				effect.Field_109 != uint32(spark.PosVec.Y)<<12 ||
-				effect.Field_110 != 0 || effect.Field_111 != 500 || effect.Field_112 != 507 ||
+				effect.PositionXFixed12 != uint32(spark.PosVec.X)<<12 ||
+				effect.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 ||
+				effect.Speed != 0 || effect.StartFrame != 500 || effect.ExpireFrame != 507 ||
 				spark.AngleOrIdleState != 0 || spark.ZVal != 11 || spark.ZVal2 != 12 || spark.VelZ != 0 {
 				t.Fatalf("spark %d not initialized: %+v, %+v", activated, spark, effect)
 			}

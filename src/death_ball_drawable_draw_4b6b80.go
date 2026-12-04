@@ -271,9 +271,9 @@ func sparkleDrawColors4B6770(fn unsafe.Pointer, random func(min, max int) int) (
 }
 
 func sparkleLifetime4B6770(dr *client.Drawable, frame uint32) (remaining, duration int32, alive bool) {
-	effect := dr.UnionEffect()
-	duration = int32(effect.Field_112 - effect.Field_111)
-	remaining = int32(effect.Field_112 - frame)
+	effect := dr.UnionSpark()
+	duration = int32(effect.ExpireFrame - effect.StartFrame)
+	remaining = int32(effect.ExpireFrame - frame)
 	if remaining == duration {
 		remaining--
 	}
@@ -358,13 +358,13 @@ func finishBlueRainSparkDraw4B7060(source *client.Drawable, result int, hooks bl
 	typ := hooks.typeID("WhiteSpark")
 	spark := hooks.spawn(typ, source.PosVec)
 	if spark != nil {
-		effect := spark.UnionEffect()
-		effect.Field_108 = uint32(source.PosVec.X) << 12
-		effect.Field_109 = uint32(source.PosVec.Y) << 12
+		effect := spark.UnionSpark()
+		effect.PositionXFixed12 = uint32(source.PosVec.X) << 12
+		effect.PositionYFixed12 = uint32(source.PosVec.Y) << 12
 		spark.AngleOrIdleState = byte(hooks.random(0, 255))
-		effect.Field_110 = uint32(hooks.random(1, 1611))
-		effect.Field_112 = hooks.frame() + uint32(hooks.random(10, 96))
-		effect.Field_111 = hooks.frame()
+		effect.Speed = uint32(hooks.random(1, 1611))
+		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 96))
+		effect.StartFrame = hooks.frame()
 		spark.ZVal = uint16(hooks.random(5, 15))
 		spark.ZVal2 = 0
 		spark.VelZ = int8(hooks.random(0, 8))
@@ -524,12 +524,12 @@ func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport)
 }
 
 func advanceDeathBallSpark4B6970(dr *client.Drawable, frame uint32) (image.Point, int32, int32) {
-	effect := dr.UnionEffect()
+	effect := dr.UnionSpark()
 	direction := sincosTable16[dr.AngleOrIdleState]
-	speed := int32(effect.Field_110)
-	effect.Field_108 += uint32(speed * int32(direction.X))
-	effect.Field_109 += uint32(speed * int32(direction.Y))
-	pos := image.Pt(int(int32(effect.Field_108)>>12), int(int32(effect.Field_109)>>12))
+	speed := int32(effect.Speed)
+	effect.PositionXFixed12 += uint32(speed * int32(direction.X))
+	effect.PositionYFixed12 += uint32(speed * int32(direction.Y))
+	pos := image.Pt(int(int32(effect.PositionXFixed12)>>12), int(int32(effect.PositionYFixed12)>>12))
 	velocity := dr.VelZ
 	z := int16(dr.ZVal) + int16(velocity)
 	if z >= 0 {
@@ -545,8 +545,8 @@ func advanceDeathBallSpark4B6970(dr *client.Drawable, frame uint32) (image.Point
 			dr.VelZ = 0
 		}
 	}
-	duration := int32(effect.Field_112 - effect.Field_111)
-	remaining := int32(effect.Field_112 - frame)
+	duration := int32(effect.ExpireFrame - effect.StartFrame)
+	remaining := int32(effect.ExpireFrame - frame)
 	if remaining == duration {
 		remaining--
 	}

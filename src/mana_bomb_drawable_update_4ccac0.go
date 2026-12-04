@@ -58,14 +58,14 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 		if spark == nil {
 			continue
 		}
-		effect := spark.UnionEffect()
-		effect.Field_108 = uint32(spark.PosVec.X) << 12
-		effect.Field_109 = uint32(spark.PosVec.Y) << 12
+		effect := spark.UnionSpark()
+		effect.PositionXFixed12 = uint32(spark.PosVec.X) << 12
+		effect.PositionYFixed12 = uint32(spark.PosVec.Y) << 12
 		spark.AngleOrIdleState = 0
-		effect.Field_110 = 0
+		effect.Speed = 0
 		lifetime := hooks.random(10, 30)
-		effect.Field_112 = hooks.frame() + uint32(lifetime)
-		effect.Field_111 = hooks.frame()
+		effect.ExpireFrame = hooks.frame() + uint32(lifetime)
+		effect.StartFrame = hooks.frame()
 		spark.ZVal = 0
 		spark.VelZ = int8(hooks.random(2, 8))
 		hooks.activate(spark)

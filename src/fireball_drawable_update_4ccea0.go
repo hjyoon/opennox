@@ -40,13 +40,13 @@ func updateFireballDrawable4CCE70(ball *client.Drawable, power int, hooks fireba
 		if spark == nil {
 			continue
 		}
-		effect := spark.UnionEffect()
-		effect.Field_108 = uint32(pos.X) << 12
-		effect.Field_109 = uint32(pos.Y) << 12
+		effect := spark.UnionSpark()
+		effect.PositionXFixed12 = uint32(pos.X) << 12
+		effect.PositionYFixed12 = uint32(pos.Y) << 12
 		spark.AngleOrIdleState = byte(hooks.direction(image.Pt(-dx, -dy)) + hooks.random(-25, 25))
-		effect.Field_110 = uint32(power * hooks.random(100, 300))
-		effect.Field_112 = hooks.frame() + uint32(hooks.random(30, 45))
-		effect.Field_111 = hooks.frame()
+		effect.Speed = uint32(power * hooks.random(100, 300))
+		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(30, 45))
+		effect.StartFrame = hooks.frame()
 		spark.ZVal = 28
 		spark.ZVal2 = 0
 		spark.VelZ = int8(hooks.random(-2, 4))

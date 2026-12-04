@@ -113,12 +113,12 @@ func TestUpdateDeathBallSparks4CDF80HighAddress(t *testing.T) {
 		},
 		activate: func(spark *client.Drawable) {
 			activated++
-			effect := spark.UnionEffect()
+			effect := spark.UnionSpark()
 			wantFrame := uint32(500 + 2*(activated-1))
-			if effect.Field_108 != uint32(source.PosVec.X)<<12 ||
-				effect.Field_109 != uint32(source.PosVec.Y)<<12 ||
-				effect.Field_110 != 1500 || effect.Field_111 != wantFrame+1 ||
-				effect.Field_112 != wantFrame+25 || spark.AngleOrIdleState != 41 ||
+			if effect.PositionXFixed12 != uint32(source.PosVec.X)<<12 ||
+				effect.PositionYFixed12 != uint32(source.PosVec.Y)<<12 ||
+				effect.Speed != 1500 || effect.StartFrame != wantFrame+1 ||
+				effect.ExpireFrame != wantFrame+25 || spark.AngleOrIdleState != 41 ||
 				spark.ZVal != 22 || spark.VelZ != 3 {
 				t.Fatalf("spark %d is not initialized: %+v, %+v", activated, spark, effect)
 			}

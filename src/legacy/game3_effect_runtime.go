@@ -74,9 +74,9 @@ func game3Bounce(d *client.Drawable, frame func() uint32) int16 {
 }
 
 func game3SparkDraw(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint32, h game3EffectServices) int32 {
-	e := d.UnionEffect()
-	duration := int32(e.Field_112 - e.Field_111)
-	remain := int32(e.Field_112 - h.frame())
+	e := d.UnionSpark()
+	duration := int32(e.ExpireFrame - e.StartFrame)
+	remain := int32(e.ExpireFrame - h.frame())
 	if remain == duration {
 		remain--
 	}
@@ -97,12 +97,12 @@ func game3SparkDraw(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint
 
 func drawMovingSpark(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint32) int32 {
 	h := game3EffectsFactory()
-	e := d.UnionEffect()
-	speed := int32(e.Field_110)
+	e := d.UnionSpark()
+	speed := int32(e.Speed)
 	off := uintptr(192088 + 8*uint32(d.AngleOrIdleState))
-	e.Field_108 += uint32(speed * memmap.Int32(0x587000, off))
-	e.Field_109 += uint32(speed * memmap.Int32(0x587000, off+4))
-	h.update(d, image.Pt(int(e.Field_108>>12), int(int32(e.Field_109)>>12)))
+	e.PositionXFixed12 += uint32(speed * memmap.Int32(0x587000, off))
+	e.PositionYFixed12 += uint32(speed * memmap.Int32(0x587000, off+4))
+	h.update(d, image.Pt(int(e.PositionXFixed12>>12), int(int32(e.PositionYFixed12)>>12)))
 	game3Bounce(d, h.frame)
 	return game3SparkDraw(vp, d, bright, dim, h)
 }
@@ -186,12 +186,12 @@ func approximateDistance32(dx, dy int32) uint32 {
 	return blobdata.ApproxSqrt32(uint32(dx*dx + dy*dy))
 }
 
-func setBallisticFX(dr *client.Drawable, speed, start, end uint32, angle byte) {
-	state := dr.UnionEffect()
+func setSparkMotion_499610(dr *client.Drawable, speed, startFrame, expireFrame uint32, angle byte) {
+	state := dr.UnionSpark()
 	pos := dr.Pos()
-	state.Field_108, state.Field_109 = uint32(pos.X)<<12, uint32(pos.Y)<<12
+	state.PositionXFixed12, state.PositionYFixed12 = uint32(pos.X)<<12, uint32(pos.Y)<<12
 	dr.AngleOrIdleState = angle
-	state.Field_110, state.Field_111, state.Field_112 = speed, start, end
+	state.Speed, state.StartFrame, state.ExpireFrame = speed, startFrame, expireFrame
 }
 
 func drawFXRandom(min, max, _ int32) int32 {
@@ -208,7 +208,7 @@ func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
 		angle := byte(drawFXRandom(0, 255, 227))
 		speed := uint32(drawFXRandom(1, int32(maxSpeed), 230))
 		end := frame + uint32(drawFXRandom(int32(minLifetime), 64, 233))
-		setBallisticFX(d, speed, frame, end, angle)
+		setSparkMotion_499610(d, speed, frame, end, angle)
 		d.ZVal = 0
 		d.VelZ = int8(drawFXRandom(2, 10, 239))
 		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
@@ -217,12 +217,12 @@ func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
 }
 
 func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32) {
-	state := dr.UnionEffect()
-	state.Field_108, state.Field_109 = uint32(x)<<12, uint32(y)<<12
+	state := dr.UnionSpark()
+	state.PositionXFixed12, state.PositionYFixed12 = uint32(x)<<12, uint32(y)<<12
 	dr.AngleOrIdleState = byte(drawFXRandom(0, 255, angleLine))
-	state.Field_110 = uint32(drawFXRandom(1, 3000, angleLine+3))
-	state.Field_112 = gameFrame() + uint32(drawFXRandom(5, 20, angleLine+6))
-	state.Field_111 = gameFrame()
+	state.Speed = uint32(drawFXRandom(1, 3000, angleLine+3))
+	state.ExpireFrame = gameFrame() + uint32(drawFXRandom(5, 20, angleLine+6))
+	state.StartFrame = gameFrame()
 }
 
 func spawnEnergyBoltSparks_499710(x, y int32, z int16, typeID int32) int32 {

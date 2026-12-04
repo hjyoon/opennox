@@ -94,9 +94,9 @@ func TestUpdateFireballDrawable4CCE70NativeWidth(t *testing.T) {
 	if spawned != 2 || randomIndex != len(randomValues) || frames != 2 || !activated {
 		t.Fatalf("spawned=%d random=%d frames=%d activated=%t", spawned, randomIndex, frames, activated)
 	}
-	effect := spark.UnionEffect()
-	if effect.Field_108 != uint32(102)<<12 || effect.Field_109 != uint32(201)<<12 ||
-		effect.Field_110 != 450 || effect.Field_111 != 1001 || effect.Field_112 != 1035 ||
+	effect := spark.UnionSpark()
+	if effect.PositionXFixed12 != uint32(102)<<12 || effect.PositionYFixed12 != uint32(201)<<12 ||
+		effect.Speed != 450 || effect.StartFrame != 1001 || effect.ExpireFrame != 1035 ||
 		spark.AngleOrIdleState != 4 || spark.ZVal != 28 || spark.ZVal2 != 0 || spark.VelZ != -2 {
 		t.Fatalf("spark not initialized: %+v, %+v", spark, effect)
 	}

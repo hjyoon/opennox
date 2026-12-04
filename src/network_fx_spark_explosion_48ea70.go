@@ -81,13 +81,13 @@ func handleSparkExplosionFXNative48EA70(data []byte, hooks sparkExplosionFXHooks
 		if dr == nil {
 			continue
 		}
-		effect := dr.UnionEffect()
-		effect.Field_108 = uint32(dr.PosVec.X) << 12
-		effect.Field_109 = uint32(dr.PosVec.Y) << 12
+		effect := dr.UnionSpark()
+		effect.PositionXFixed12 = uint32(dr.PosVec.X) << 12
+		effect.PositionYFixed12 = uint32(dr.PosVec.Y) << 12
 		dr.AngleOrIdleState = byte(hooks.random(0, 255))
-		effect.Field_110 = uint32(hooks.random(1, speed))
-		effect.Field_112 = hooks.frame() + uint32(hooks.random(minLife, 96))
-		effect.Field_111 = hooks.frame()
+		effect.Speed = uint32(hooks.random(1, speed))
+		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(minLife, 96))
+		effect.StartFrame = hooks.frame()
 		dr.ZVal = uint16(hooks.random(5, 15))
 		dr.ZVal2 = 0
 		dr.VelZ = int8(hooks.random(0, 8))

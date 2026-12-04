@@ -5946,13 +5946,13 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 				e2eError(fmt.Errorf("mana-bomb-cancel spark %d position = %v delta:%v radius:%d", i, dr.PosVec, delta, radius))
 				return
 			}
-			effect := dr.UnionEffect()
-			if effect.Field_108 != uint32(dr.PosVec.X)<<12 || effect.Field_109 != uint32(dr.PosVec.Y)<<12 || effect.Field_110 != 0 {
+			effect := dr.UnionSpark()
+			if effect.PositionXFixed12 != uint32(dr.PosVec.X)<<12 || effect.PositionYFixed12 != uint32(dr.PosVec.Y)<<12 || effect.Speed != 0 {
 				e2eError(fmt.Errorf("mana-bomb-cancel spark %d fixed state = (%#x, %#x, %#x)", i,
-					effect.Field_108, effect.Field_109, effect.Field_110))
+					effect.PositionXFixed12, effect.PositionYFixed12, effect.Speed))
 				return
 			}
-			duration := effect.Field_112 - effect.Field_111
+			duration := effect.ExpireFrame - effect.StartFrame
 			if duration < 30 || duration > 40 || dr.AngleOrIdleState != 0 || dr.ZVal != 0 || dr.VelZ < 4 || dr.VelZ > 10 {
 				e2eError(fmt.Errorf("mana-bomb-cancel spark %d effect = duration:%d angle:%d Z:%d VelZ:%d", i,
 					duration, dr.AngleOrIdleState, dr.ZVal, dr.VelZ))

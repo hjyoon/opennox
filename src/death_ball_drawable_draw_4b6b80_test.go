@@ -246,9 +246,9 @@ func TestSparkleLifetime4B6770HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
-	effect := dr.UnionEffect()
-	effect.Field_111 = 100
-	effect.Field_112 = 125
+	effect := dr.UnionSpark()
+	effect.StartFrame = 100
+	effect.ExpireFrame = 125
 	remaining, duration, alive := sparkleLifetime4B6770(dr, 100)
 	if remaining != 24 || duration != 25 || !alive {
 		t.Fatalf("first frame lifetime = (%d, %d, %t)", remaining, duration, alive)
@@ -261,8 +261,8 @@ func TestSparkleLifetime4B6770HighAddress(t *testing.T) {
 	if remaining != 0 || duration != 25 || alive {
 		t.Fatalf("expired lifetime = (%d, %d, %t)", remaining, duration, alive)
 	}
-	effect.Field_111 = 200
-	effect.Field_112 = 200
+	effect.StartFrame = 200
+	effect.ExpireFrame = 200
 	if _, _, alive := sparkleLifetime4B6770(dr, 199); alive {
 		t.Fatal("zero-duration sparkle reported alive")
 	}
@@ -368,11 +368,11 @@ func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
 	if got := finishBlueRainSparkDraw4B7060(source, 1, hooks); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
-	effect := spark.UnionEffect()
+	effect := spark.UnionSpark()
 	if spawned != 1 || activated != 1 || deleted != 1 || frames != 2 ||
-		effect.Field_108 != uint32(source.PosVec.X)<<12 ||
-		effect.Field_109 != uint32(source.PosVec.Y)<<12 || effect.Field_110 != 1200 ||
-		effect.Field_111 != 701 || effect.Field_112 != 730 || spark.AngleOrIdleState != 41 ||
+		effect.PositionXFixed12 != uint32(source.PosVec.X)<<12 ||
+		effect.PositionYFixed12 != uint32(source.PosVec.Y)<<12 || effect.Speed != 1200 ||
+		effect.StartFrame != 701 || effect.ExpireFrame != 730 || spark.AngleOrIdleState != 41 ||
 		spark.ZVal != 12 || spark.ZVal2 != 0 || spark.VelZ != 7 {
 		t.Fatalf("replacement not initialized: spawned=%d activated=%d deleted=%d frames=%d spark=%+v effect=%+v",
 			spawned, activated, deleted, frames, spark, effect)
@@ -427,15 +427,15 @@ func TestAdvanceDeathBallSpark4B6970HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
-	effect := dr.UnionEffect()
-	effect.Field_108 = 100 << 12
-	effect.Field_109 = 200 << 12
-	effect.Field_110 = 1500
-	effect.Field_111 = 100
-	effect.Field_112 = 125
+	effect := dr.UnionSpark()
+	effect.PositionXFixed12 = 100 << 12
+	effect.PositionYFixed12 = 200 << 12
+	effect.Speed = 1500
+	effect.StartFrame = 100
+	effect.ExpireFrame = 125
 	pos, remaining, duration := advanceDeathBallSpark4B6970(dr, 100)
 	if pos != image.Pt(105, 200) || remaining != 24 || duration != 25 ||
-		effect.Field_108 != (100<<12)+1500*16 || effect.Field_109 != 200<<12 ||
+		effect.PositionXFixed12 != (100<<12)+1500*16 || effect.PositionYFixed12 != 200<<12 ||
 		dr.ZVal != 25 || dr.VelZ != 3 {
 		t.Fatalf("spark after first frame: pos=%v remaining=%d duration=%d fields=%+v z=%d vz=%d",
 			pos, remaining, duration, effect, dr.ZVal, dr.VelZ)

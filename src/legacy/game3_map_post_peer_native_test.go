@@ -77,12 +77,12 @@ func TestGame3DoorByteAndPressurePlateReadOrder(t *testing.T) {
 func TestGame3MovingSparkMixedSignedCoordinates(t *testing.T) {
 	actual, reference := game3TestDrawable(t), game3TestDrawable(t)
 	for _, d := range []*client.Drawable{actual, reference} {
-		e := d.UnionEffect()
-		e.Field_108 = 0xfffff000
-		e.Field_109 = 0xfffff000
-		e.Field_110 = 0
-		e.Field_111 = 0
-		e.Field_112 = 1
+		e := d.UnionSpark()
+		e.PositionXFixed12 = 0xfffff000
+		e.PositionYFixed12 = 0xfffff000
+		e.Speed = 0
+		e.StartFrame = 0
+		e.ExpireFrame = 1
 	}
 	old := game3EffectsFactory
 	defer func() { game3EffectsFactory = old }()

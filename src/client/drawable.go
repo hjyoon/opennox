@@ -550,6 +550,16 @@ type DrawableUnionEffect struct {
 	Field_112 uint32 // 112, 448
 }
 
+// DrawableUnionSpark holds the shared spark trajectory and lifetime state.
+// Each offset is relative to the PE32 Drawable.
+type DrawableUnionSpark struct {
+	PositionXFixed12 uint32 // PE32 +0x1B0. GAME.EXE 004B6995 advances the fixed-point X coordinate.
+	PositionYFixed12 uint32 // PE32 +0x1B4. GAME.EXE 004B69B5 advances the fixed-point Y coordinate.
+	Speed            uint32 // PE32 +0x1B8. GAME.EXE 004B697D loads the multiplier for the angle vector.
+	StartFrame       uint32 // PE32 +0x1BC. GAME.EXE 004CD04B stores the spark's starting frame.
+	ExpireFrame      uint32 // PE32 +0x1C0. GAME.EXE 004B677A reads the expiration frame.
+}
+
 // DrawableUnionSummon is the pointer-bearing view used by SummonEffect.
 // The original client stored Child in field 108 and packed Lifetime/ID into
 // field 109. Keeping those values as typed fields lets Child grow to native
@@ -698,6 +708,10 @@ func (s *Drawable) UnionMonster() *DrawableUnionMonster {
 
 func (s *Drawable) UnionEffect() *DrawableUnionEffect {
 	return (*DrawableUnionEffect)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionSpark() *DrawableUnionSpark {
+	return (*DrawableUnionSpark)(unsafe.Pointer(&s.Union))
 }
 
 func (s *Drawable) PrepareMonsterGeneratorStatus() unsafe.Pointer {

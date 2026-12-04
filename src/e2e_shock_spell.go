@@ -303,13 +303,13 @@ func (f *e2eShockFixture) particles() (alive, pixels int, newest uint32) {
 		if int(dr.TypeIDVal) != typeID || math.Abs(float64(dr.PosVec.X)-float64(f.target.PosVec.X)) > 40 || math.Abs(float64(dr.PosVec.Y)-float64(f.target.PosVec.Y)) > 40 {
 			continue
 		}
-		effect := dr.UnionEffect()
-		if effect.Field_111 >= frame || int32(effect.Field_112-frame) <= 0 {
+		effect := dr.UnionSpark()
+		if effect.StartFrame >= frame || int32(effect.ExpireFrame-frame) <= 0 {
 			continue
 		}
 		alive++
-		if effect.Field_111 > newest {
-			newest = effect.Field_111
+		if effect.StartFrame > newest {
+			newest = effect.StartFrame
 		}
 		point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-int(int16(dr.ZVal))))
 		if e2eShockWhitePixel(pix, point, vp.Screen) {

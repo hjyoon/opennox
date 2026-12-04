@@ -177,16 +177,16 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 			if dr != drawables[i] {
 				t.Fatalf("activated spark %d = %p, want native pointer %p", i, dr, drawables[i])
 			}
-			effect := dr.UnionEffect()
-			if effect.Field_108 != uint32(dr.PosVec.X)<<12 || effect.Field_109 != uint32(dr.PosVec.Y)<<12 {
+			effect := dr.UnionSpark()
+			if effect.PositionXFixed12 != uint32(dr.PosVec.X)<<12 || effect.PositionYFixed12 != uint32(dr.PosVec.Y)<<12 {
 				t.Fatalf("spark %d fixed position = (%#x, %#x), want (%#x, %#x)", i,
-					effect.Field_108, effect.Field_109, uint32(dr.PosVec.X)<<12, uint32(dr.PosVec.Y)<<12)
+					effect.PositionXFixed12, effect.PositionYFixed12, uint32(dr.PosVec.X)<<12, uint32(dr.PosVec.Y)<<12)
 			}
 			wantExpire := uint32(1000 + 2*i + 35)
 			wantStart := uint32(1001 + 2*i)
-			if effect.Field_110 != 0 || effect.Field_111 != wantStart || effect.Field_112 != wantExpire {
+			if effect.Speed != 0 || effect.StartFrame != wantStart || effect.ExpireFrame != wantExpire {
 				t.Fatalf("spark %d timing = (%d, %d, %d), want (0, %d, %d)", i,
-					effect.Field_110, effect.Field_111, effect.Field_112, wantStart, wantExpire)
+					effect.Speed, effect.StartFrame, effect.ExpireFrame, wantStart, wantExpire)
 			}
 			if dr.AngleOrIdleState != 0 || dr.ZVal != 0 || dr.VelZ != 7 {
 				t.Fatalf("spark %d state = angle:%d Z:%d VelZ:%d, want 0/0/7", i, dr.AngleOrIdleState, dr.ZVal, dr.VelZ)

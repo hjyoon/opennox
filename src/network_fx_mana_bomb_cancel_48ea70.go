@@ -69,14 +69,14 @@ func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA
 			continue
 		}
 
-		effect := dr.UnionEffect()
-		effect.Field_108 = uint32(dr.PosVec.X) << 12
-		effect.Field_109 = uint32(dr.PosVec.Y) << 12
+		effect := dr.UnionSpark()
+		effect.PositionXFixed12 = uint32(dr.PosVec.X) << 12
+		effect.PositionYFixed12 = uint32(dr.PosVec.Y) << 12
 		dr.AngleOrIdleState = 0
-		effect.Field_110 = 0
+		effect.Speed = 0
 		lifetime := hooks.random(30, 40)
-		effect.Field_112 = hooks.frame() + uint32(lifetime)
-		effect.Field_111 = hooks.frame()
+		effect.ExpireFrame = hooks.frame() + uint32(lifetime)
+		effect.StartFrame = hooks.frame()
 		dr.ZVal = 0
 		dr.VelZ = int8(hooks.random(4, 10))
 		hooks.activate(dr)

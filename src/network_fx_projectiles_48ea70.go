@@ -81,13 +81,13 @@ func handleSentryRayFXNative48EA70(data []byte, hooks sentryRayFXHooks48EA70) in
 	if dr == nil {
 		return 9
 	}
-	effect := dr.UnionEffect()
-	effect.Field_108 = uint32(pos.X) << 12
-	effect.Field_109 = uint32(pos.Y) << 12
+	effect := dr.UnionSpark()
+	effect.PositionXFixed12 = uint32(pos.X) << 12
+	effect.PositionYFixed12 = uint32(pos.Y) << 12
 	dr.AngleOrIdleState = byte(hooks.random(0, 255))
-	effect.Field_110 = uint32(hooks.random(1, 1500))
-	effect.Field_112 = hooks.frame() + uint32(hooks.random(5, 20))
-	effect.Field_111 = hooks.frame()
+	effect.Speed = uint32(hooks.random(1, 1500))
+	effect.ExpireFrame = hooks.frame() + uint32(hooks.random(5, 20))
+	effect.StartFrame = hooks.frame()
 	dr.ZVal = 22
 	dr.VelZ = int8(hooks.random(-4, 4))
 	hooks.activate(dr)
@@ -127,13 +127,13 @@ func handleRicochetFXNative48EA70(data []byte, hooks ricochetFXHooks48EA70) int 
 		if dr == nil {
 			continue
 		}
-		effect := dr.UnionEffect()
-		effect.Field_108 = uint32(dr.PosVec.X) << 12
-		effect.Field_109 = uint32(dr.PosVec.Y) << 12
+		effect := dr.UnionSpark()
+		effect.PositionXFixed12 = uint32(dr.PosVec.X) << 12
+		effect.PositionYFixed12 = uint32(dr.PosVec.Y) << 12
 		dr.AngleOrIdleState = byte(hooks.random(0, 255))
-		effect.Field_110 = uint32(hooks.random(1333, 4000))
-		effect.Field_112 = hooks.frame() + uint32(hooks.random(5, 20))
-		effect.Field_111 = hooks.frame()
+		effect.Speed = uint32(hooks.random(1333, 4000))
+		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(5, 20))
+		effect.StartFrame = hooks.frame()
 		dr.ZVal = 20
 		dr.VelZ = int8(hooks.random(-5, 5))
 		hooks.activate(dr)

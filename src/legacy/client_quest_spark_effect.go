@@ -15,7 +15,7 @@ func spawnQuestBurstSparks(pos image.Point, typeID int32, intensity byte) {
 		angle := byte(drawFXRandom(0, 255, 822))
 		speed := uint32(drawFXRandom(1, maxSpeed, 825))
 		end := frame + uint32(drawFXRandom(minLifetime, 96, 828))
-		setBallisticFX(d, speed, frame, end, angle)
+		setSparkMotion_499610(d, speed, frame, end, angle)
 		d.ZVal = uint16(drawFXRandom(5, 15, 834))
 		d.ZVal2 = 0
 		d.VelZ = int8(drawFXRandom(0, 8, 836))

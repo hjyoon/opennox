@@ -37,13 +37,13 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissi
 			)
 			spark := hooks.spawn(sparkType, pos)
 			if spark != nil {
-				effect := spark.UnionEffect()
-				effect.Field_108 = uint32(pos.X) << 12
-				effect.Field_109 = uint32(pos.Y) << 12
+				effect := spark.UnionSpark()
+				effect.PositionXFixed12 = uint32(pos.X) << 12
+				effect.PositionYFixed12 = uint32(pos.Y) << 12
 				spark.AngleOrIdleState = byte(hooks.random(0, 255))
-				effect.Field_110 = 0
-				effect.Field_112 = hooks.frame() + uint32(hooks.random(3, 10))
-				effect.Field_111 = hooks.frame()
+				effect.Speed = 0
+				effect.ExpireFrame = hooks.frame() + uint32(hooks.random(3, 10))
+				effect.StartFrame = hooks.frame()
 				spark.ZVal = 20
 				spark.VelZ = int8(hooks.random(0, 6))
 				hooks.activate(spark)

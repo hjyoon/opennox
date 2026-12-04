@@ -67,13 +67,13 @@ func spawnPointSparkFXNative48EA70(spec pointSparkFXSpec48EA70, pos image.Point,
 		if dr == nil {
 			continue
 		}
-		effect := dr.UnionEffect()
-		effect.Field_108 = uint32(dr.PosVec.X) << 12
-		effect.Field_109 = uint32(dr.PosVec.Y) << 12
+		effect := dr.UnionSpark()
+		effect.PositionXFixed12 = uint32(dr.PosVec.X) << 12
+		effect.PositionYFixed12 = uint32(dr.PosVec.Y) << 12
 		dr.AngleOrIdleState = byte(hooks.random(0, 255))
-		effect.Field_110 = uint32(hooks.random(1, spec.speed))
-		effect.Field_112 = hooks.frame() + uint32(hooks.random(spec.minLife, 64))
-		effect.Field_111 = hooks.frame()
+		effect.Speed = uint32(hooks.random(1, spec.speed))
+		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(spec.minLife, 64))
+		effect.StartFrame = hooks.frame()
 		dr.ZVal = 0
 		dr.VelZ = int8(hooks.random(2, 10))
 		hooks.activate(dr)

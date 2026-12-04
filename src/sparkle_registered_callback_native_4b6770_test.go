@@ -186,20 +186,20 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 			t.Fatal("actual native records must be above 4 GiB")
 		}
 		dr.ZVal, dr.ZVal2 = 8, 3
-		effect := dr.UnionEffect()
-		effect.Field_108, effect.Field_109, effect.Field_110 = 0xaabbccdd, 0xabcddcba, 0x01020304
-		effect.Field_111, effect.Field_112 = frame-10, frame+10
+		effect := dr.UnionSpark()
+		effect.PositionXFixed12, effect.PositionYFixed12, effect.Speed = 0xaabbccdd, 0xabcddcba, 0x01020304
+		effect.StartFrame, effect.ExpireFrame = frame-10, frame+10
 		switch style {
 		case "spawn":
-			effect.Field_111, effect.Field_112 = frame, frame+20
+			effect.StartFrame, effect.ExpireFrame = frame, frame+20
 		case "last-positive":
-			effect.Field_111, effect.Field_112 = frame-19, frame+1
+			effect.StartFrame, effect.ExpireFrame = frame-19, frame+1
 		case "expired":
-			effect.Field_111, effect.Field_112 = frame-20, frame
+			effect.StartFrame, effect.ExpireFrame = frame-20, frame
 		case "zero-life":
-			effect.Field_111, effect.Field_112 = frame, frame
+			effect.StartFrame, effect.ExpireFrame = frame, frame
 		case "negative-life":
-			effect.Field_111, effect.Field_112 = frame+20, frame+5
+			effect.StartFrame, effect.ExpireFrame = frame+20, frame+5
 		case "negative-z":
 			dr.ZVal, dr.ZVal2 = 0xfffe, 0xfffd
 		}

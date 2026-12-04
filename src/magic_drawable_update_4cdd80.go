@@ -55,13 +55,13 @@ func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4
 		if spark != nil {
 			spark.DrawFuncPtr = hooks.drawFunc
 			spark.SetLightColor(128, 128, 255)
-			sparkEffect := spark.UnionEffect()
-			sparkEffect.Field_108 = uint32(magic.PosVec.X) << 12
-			sparkEffect.Field_109 = uint32(magic.PosVec.Y) << 12
+			sparkEffect := spark.UnionSpark()
+			sparkEffect.PositionXFixed12 = uint32(magic.PosVec.X) << 12
+			sparkEffect.PositionYFixed12 = uint32(magic.PosVec.Y) << 12
 			spark.AngleOrIdleState = 0
-			sparkEffect.Field_110 = 0
-			sparkEffect.Field_112 = hooks.frame() + uint32(hooks.random(10, 20))
-			sparkEffect.Field_111 = hooks.frame()
+			sparkEffect.Speed = 0
+			sparkEffect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 20))
+			sparkEffect.StartFrame = hooks.frame()
 			spark.ZVal = magic.ZVal
 			spark.ZVal2 = magic.ZVal2
 			spark.VelZ = 0

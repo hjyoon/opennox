@@ -62,20 +62,20 @@ func (c *Client) clientFXDeathRay(p1, p2 image.Point) {
 		if dr == nil {
 			continue
 		}
-		r1 := c.srv.Rand.Other.Int(0, 255)
-		r2 := c.srv.Rand.Other.Int(1, 200)
-		expire := c.srv.Rand.Other.Int(20, 40)
-		z := c.srv.Rand.Other.Int(15, 30)
-		vz := c.srv.Rand.Other.Int(-4, 4)
-		dr.AngleOrIdleState = byte(r1)
-		d := dr.UnionEffect()
-		d.Field_108 = uint32(pos.X) << 12
-		d.Field_109 = uint32(pos.Y) << 12
-		d.Field_110 = uint32(r2)
-		d.Field_111 = c.srv.Frame()
-		d.Field_112 = c.srv.Frame() + uint32(expire)
-		dr.ZVal = uint16(z)
-		dr.VelZ = int8(vz)
+		direction := c.srv.Rand.Other.Int(0, 255)
+		speed := c.srv.Rand.Other.Int(1, 200)
+		lifetime := c.srv.Rand.Other.Int(20, 40)
+		height := c.srv.Rand.Other.Int(15, 30)
+		verticalVelocity := c.srv.Rand.Other.Int(-4, 4)
+		dr.AngleOrIdleState = byte(direction)
+		spark := dr.UnionSpark()
+		spark.PositionXFixed12 = uint32(pos.X) << 12
+		spark.PositionYFixed12 = uint32(pos.Y) << 12
+		spark.Speed = uint32(speed)
+		spark.StartFrame = c.srv.Frame()
+		spark.ExpireFrame = c.srv.Frame() + uint32(lifetime)
+		dr.ZVal = uint16(height)
+		dr.VelZ = int8(verticalVelocity)
 		c.Objs.LinkEvictableDrawable_45A110(dr)
 	}
 }

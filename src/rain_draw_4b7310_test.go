@@ -104,10 +104,10 @@ func TestSpawnBlueRain4B7810HighAddress(t *testing.T) {
 		{image.Pt(302, 397), 197, 703, 812},
 	}
 	for i, spark := range sparks {
-		effect := spark.UnionEffect()
+		effect := spark.UnionSpark()
 		want := checks[i]
-		if effect.Field_108 != uint32(want.pos.X)<<12 || effect.Field_109 != uint32(want.pos.Y)<<12 ||
-			effect.Field_110 != 0 || effect.Field_111 != want.start || effect.Field_112 != want.expires ||
+		if effect.PositionXFixed12 != uint32(want.pos.X)<<12 || effect.PositionYFixed12 != uint32(want.pos.Y)<<12 ||
+			effect.Speed != 0 || effect.StartFrame != want.start || effect.ExpireFrame != want.expires ||
 			spark.AngleOrIdleState != 0 || spark.ZVal != want.z || spark.ZVal2 != 0 || spark.VelZ != -5 {
 			t.Fatalf("spark %d not initialized: drawable=%+v effect=%+v", i, spark, effect)
 		}

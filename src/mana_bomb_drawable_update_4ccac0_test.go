@@ -51,17 +51,18 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 			return &client.Drawable{TypeIDVal: uint32(typ), PosVec: pos, AnimationStartFrame: frame}
 		},
 		activate: func(dr *client.Drawable) {
-			effect := dr.UnionEffect()
 			switch dr.TypeIDVal {
 			case 1:
+				effect := dr.UnionSpark()
 				sparks++
-				if dr.PosVec != image.Pt(124, 200) || effect.Field_108 != 124<<12 ||
-					effect.Field_109 != 200<<12 || effect.Field_110 != 0 ||
-					effect.Field_111 != frame || effect.Field_112 != frame+20 ||
+				if dr.PosVec != image.Pt(124, 200) || effect.PositionXFixed12 != 124<<12 ||
+					effect.PositionYFixed12 != 200<<12 || effect.Speed != 0 ||
+					effect.StartFrame != frame || effect.ExpireFrame != frame+20 ||
 					dr.VelZ != 4 || dr.ZVal != 0 {
 					t.Fatalf("spark %d not initialized: %+v, %+v", sparks, dr, effect)
 				}
 			case 2:
+				effect := dr.UnionEffect()
 				orbs++
 				if dr.ClientUpdateFuncPtr != legacy.Get_sub_4CA720() ||
 					effect.Field_108 != 100|200<<16 || effect.Field_111 != 5 {

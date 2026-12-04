@@ -22,13 +22,13 @@ func updateTeleportWakeDrawable4CD8D0(wake *client.Drawable, hooks teleportWakeD
 	if spark == nil {
 		return 1
 	}
-	effect := spark.UnionEffect()
-	effect.Field_108 = uint32(spark.PosVec.X) << 12
-	effect.Field_109 = uint32(spark.PosVec.Y) << 12
+	effect := spark.UnionSpark()
+	effect.PositionXFixed12 = uint32(spark.PosVec.X) << 12
+	effect.PositionYFixed12 = uint32(spark.PosVec.Y) << 12
 	spark.AngleOrIdleState = byte(hooks.random(0, 255))
-	effect.Field_110 = uint32(hooks.random(1, 100))
-	effect.Field_112 = hooks.frame() + uint32(hooks.random(10, 32))
-	effect.Field_111 = hooks.frame()
+	effect.Speed = uint32(hooks.random(1, 100))
+	effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 32))
+	effect.StartFrame = hooks.frame()
 	spark.ZVal = 0
 	spark.VelZ = int8(hooks.random(3, 8))
 	hooks.activate(spark)

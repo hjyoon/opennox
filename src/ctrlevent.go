@@ -5,16 +5,19 @@ import (
 	"encoding/binary"
 	"image"
 	"math"
+	"slices"
 	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/cfg"
 	"github.com/opennox/libs/client/keybind"
+	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/player"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
@@ -33,7 +36,8 @@ func init() {
 const ctrlEventCap = 128
 
 type noxCtrlEvent struct {
-	tick uint64
+	tick          uint64
+	newMousePress bool // A physical Action press remains distinct across consecutive ticks.
 	server.PlayerCtrl
 }
 
@@ -164,7 +168,9 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 					v12 := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
 					legacy.Nox_xxx_clientCollideOrUse_42E810(v12)
 				default:
-					c.nox_ctrlevent_action_42E670(player.CCAction, 0) // regular attack?
+					newMousePress := cl.Inp.GetMouseState(seat.MouseButtonLeft) == input.NOX_MOUSE_LEFT_DOWN &&
+						slices.Contains(it.keys, keybind.KeyLeftMouse)
+					c.enqueueControl(player.CCAction, 0, newMousePress)
 				}
 			case keybind.EventMoveForward:
 				var flags uint32
@@ -629,7 +635,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_C() {
 			for j := 0; j < v23; j++ {
 				p2 := &c.bufB[j]
 				if p1.Code == p2.Code {
-					if p1.Code.CanPauseMode() {
+					if p1.Code.CanPauseMode() && !p1.newMousePress {
 						p1.Active = false
 					}
 					v23 = c.indC
@@ -647,7 +653,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_C() {
 			for j := 0; j < c.indC; j++ {
 				p2 := &c.bufB[j]
 				if p1.Code == p2.Code {
-					if p1.Code.CanPauseMode() {
+					if p1.Code.CanPauseMode() && !p1.newMousePress {
 						p1.Active = false
 					}
 					break
@@ -661,6 +667,10 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_C() {
 }
 
 func (c *CtrlEventHandler) nox_ctrlevent_action_42E670(code player.CtrlCode, data uint32) {
+	c.enqueueControl(code, data, false)
+}
+
+func (c *CtrlEventHandler) enqueueControl(code player.CtrlCode, data uint32, newMousePress bool) {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		if c.indA >= cap(c.bufA) {
 			return
@@ -679,10 +689,10 @@ func (c *CtrlEventHandler) nox_ctrlevent_action_42E670(code player.CtrlCode, dat
 				}
 			}
 		}
-		p := &c.bufA[j]
-		p.tick = c.ticks
-		p.PlayerCtrl = server.PlayerCtrl{
-			Code: code, Data: data, Active: true,
+		c.bufA[j] = noxCtrlEvent{
+			tick:          c.ticks,
+			newMousePress: newMousePress,
+			PlayerCtrl:    server.PlayerCtrl{Code: code, Data: data, Active: true},
 		}
 		c.indA = j + 1
 		if noxflags.HasGame(noxflags.GameHost) {

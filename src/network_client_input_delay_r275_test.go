@@ -275,3 +275,36 @@ func TestClientInputNonHostIgnoresTickGateR275(t *testing.T) {
 // uint32 timestamp wrap and the original owner's higher-word arithmetic are
 // explicitly outside R275. These tests assert only cursor retention and the
 // modulo full guard; no 64-bit timing equivalence is claimed.
+
+func TestConsecutiveMouseActionPressesReachTheWire(t *testing.T) {
+	for _, mode := range []struct {
+		name string
+		host bool
+	}{
+		{name: "local host", host: true},
+		{name: "joined client"},
+	} {
+		t.Run(mode.name, func(t *testing.T) {
+			c, clock := inputDelayFixtureR275(t, mode.host)
+			const action = player.CCAction
+			want := []byte{byte(netmsg.MSG_PLAYER_INPUT), 4, byte(action), 0, 0, 0}
+			for _, press := range []bool{true, true, false} {
+				if !mode.host {
+					c.ctrl.indA = 0
+				}
+				c.ctrl.ticks = uint64(clock.now)
+				c.ctrl.enqueueControl(action, 0, press)
+				c.ctrl.nox_xxx_clientControl_42D6B0_C()
+				c.ctrl.writeToNetBuffer()
+				var expected []byte
+				if press {
+					expected = want
+				}
+				if !bytes.Equal(c.ctrl.netBuf, expected) {
+					t.Fatalf("new press=%t, frame=%d, input packet=%x, want %x", press, clock.now, c.ctrl.netBuf, expected)
+				}
+				clock.now += 33
+			}
+		})
+	}
+}

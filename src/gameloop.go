@@ -1197,7 +1197,7 @@ func (c *Client) finishMapDownload() int {
 
 func sub_435EB0() {
 	c := noxClient
-	writeConfigLegacy("nox.cfg")
+	writeLegacyConfig_433290("nox.cfg")
 	if noxflags.HasGame(noxflags.GameHost) {
 		nox_xxx_playerDisconnFinish_4DE530(server.HostPlayerIndex, 2)
 	} else {
@@ -1352,7 +1352,7 @@ func nox_xxx_cliDrawConnectedLoop_43B360() int {
 		legacy.StoreClientServerEndpoint_431790(serverEndpoint)
 		clientSetServerHost(serverHost)
 	}
-	writeConfigLegacy("nox.cfg")
+	writeLegacyConfig_433290("nox.cfg")
 	resolutionAndFlags := *(*int8)(unsafe.Add(legacy.GetSelectedLobbyServer_69B3B4(), 102))
 	if resolutionAndFlags >= 0 {
 		videoSetMaxSize(noxVideoMax)

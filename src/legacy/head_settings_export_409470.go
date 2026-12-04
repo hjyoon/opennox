@@ -24,7 +24,7 @@ func nox_xxx_gameSetMapPath_409D70(p *C.char) *C.char {
 }
 
 //export nox_xxx_getServerSubFlags_409E60
-func nox_xxx_getServerSubFlags_409E60() C.int { return C.int(headSettingsSubflags409470()) }
+func nox_xxx_getServerSubFlags_409E60() C.int { return C.int(serverRuleFlags_409E60()) }
 
 //export nox_xxx_servSetPlrLimit_409F80
 func nox_xxx_servSetPlrLimit_409F80(v C.int) C.int {

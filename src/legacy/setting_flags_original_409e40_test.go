@@ -253,13 +253,13 @@ func flagsCompareNative409E40(record *flagsActualRecord409E40, reference *flagsR
 func flagsCallGo409E40(entry uint32, word int32) int32 {
 	switch entry {
 	case 0x409e40:
-		return sub409E40Native(word)
+		return replaceServerRuleFlags_409E40(word)
 	case 0x409e70:
-		return sub409E70Native(word)
+		return enableServerRuleFlags_409E70(word)
 	case 0x409ec0:
-		return sub409EC0Native(word)
+		return disableServerRuleFlags_409EC0(word)
 	case 0x409ef0:
-		return sub409EF0Native(word)
+		return toggleServerRuleFlags_409EF0(word)
 	case 0x409f40:
 		return ServerSettingFlagEnabled_409F40(word)
 	}

@@ -214,7 +214,7 @@ func Sub_4EC720() {
 			if mask == 0x2000 && noxflags.HasGame(1056) {
 				return 1
 			}
-			return uint32(bool2int(mask&Nox_xxx_getServerSubFlags_409E60() != 0))
+			return uint32(bool2int(mask&ServerRuleFlags_409E60() != 0))
 		},
 		FPS:   gameFPSHook,
 		Frame: gameFrameHook,

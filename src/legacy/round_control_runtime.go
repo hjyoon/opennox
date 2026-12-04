@@ -36,7 +36,7 @@ func SetQuestSaveTransferStatus_41D1A0(status int) {
 	*memmap.PtrInt32(0x5D4594, questSaveTransferStatusOffset_6552FC) = int32(status)
 }
 
-func Sub_409FB0_settings(mode, limit uint16) {
+func SetGameModeScoreLimit_409FB0(mode, limit uint16) {
 	setGameModeScoreLimit_409FB0(int16(mode), limit)
 }
 

@@ -19,14 +19,16 @@ import "C"
 import "unsafe"
 
 //export nox_settings_dirty_cell_409E40
-func nox_settings_dirty_cell_409E40() *C.int { return (*C.int)(unsafe.Pointer(settingsDirtyWord)) }
+func nox_settings_dirty_cell_409E40() *C.int {
+	return (*C.int)(unsafe.Pointer(serverRuleFlagsDirty_5D5360))
+}
 
 func settingFlagsNativeCellWidth409E40(field int) uintptr {
 	switch field {
-	case 0:
+	case serverRuleFlagsCell_5D5330:
 		return uintptr(C.setting_flags_subflags_width_409e40())
-	case 1:
-		return unsafe.Sizeof(*settingsDirtyWord)
+	case serverRuleDirtyCell_5D5360:
+		return unsafe.Sizeof(*serverRuleFlagsDirty_5D5360)
 	default:
 		panic("unknown setting flags field")
 	}
@@ -34,10 +36,10 @@ func settingFlagsNativeCellWidth409E40(field int) uintptr {
 
 func settingFlagsNativeCellAlign409E40(field int) uintptr {
 	switch field {
-	case 0:
+	case serverRuleFlagsCell_5D5330:
 		return uintptr(C.setting_flags_subflags_align_409e40())
-	case 1:
-		return unsafe.Alignof(*settingsDirtyWord)
+	case serverRuleDirtyCell_5D5360:
+		return unsafe.Alignof(*serverRuleFlagsDirty_5D5360)
 	default:
 		panic("unknown setting flags field")
 	}

@@ -145,8 +145,8 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 		name string
 		mask uint32
 	}{{"MONSTERS", 4}, {"WEAPONS", 1}, {"STAFFS", 16}} {
-		sc.consoleCommand("SET "+setting.name+" OFF", "", func() bool { return legacy.Nox_xxx_getServerSubFlags_409E60()&setting.mask == 0 })
-		sc.consoleCommand("SET "+setting.name+" ON", "", func() bool { return legacy.Nox_xxx_getServerSubFlags_409E60()&setting.mask != 0 })
+		sc.consoleCommand("SET "+setting.name+" OFF", "", func() bool { return legacy.ServerRuleFlags_409E60()&setting.mask == 0 })
+		sc.consoleCommand("SET "+setting.name+" ON", "", func() bool { return legacy.ServerRuleFlags_409E60()&setting.mask != 0 })
 	}
 	sc.consoleCommand("SET CYCLE OFF", "", func() bool { return legacy.MapCycleEnabled_4D0D70() == 0 })
 	sc.consoleCommand("SET CYCLE ON", "", func() bool { return legacy.MapCycleEnabled_4D0D70() != 0 })

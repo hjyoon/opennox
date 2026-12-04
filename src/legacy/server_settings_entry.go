@@ -48,8 +48,8 @@ func Nox_xxx_ruleSetNoRespawn_40A5E0(value int) { headSettingsSetRespawn409470(i
 
 func Nox_server_doPlayersAutoRespawn_40A5F0() int { return int(headSettingsRespawn409470()) }
 
-func Nox_xxx_getServerSubFlags_409E60() uint32 { return uint32(headSettingsSubflags409470()) }
+func ServerRuleFlags_409E60() uint32 { return uint32(serverRuleFlags_409E60()) }
 
 func SetServerUpdateRate_40A6D0(value int) { setServerUpdateRate_40A6D0(int32(value)) }
 
-func Sub_409EC0(value int) { sub409EC0Native(int32(value)) }
+func DisableServerRuleFlags_409EC0(value int) { disableServerRuleFlags_409EC0(int32(value)) }

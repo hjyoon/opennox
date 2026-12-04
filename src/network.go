@@ -453,7 +453,7 @@ func (s *Server) sendSettings(u *server.Object) {
 	settings := getSettings2ByInd(0)
 	timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(settings.GameFlags))
 	packet := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
-		legacy.Nox_xxx_getServerSubFlags_409E60(), byte(s.getServerMaxPlayers()),
+		legacy.ServerRuleFlags_409E60(), byte(s.getServerMaxPlayers()),
 		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)), byte(timeLimit))
 	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, packet[:])
 

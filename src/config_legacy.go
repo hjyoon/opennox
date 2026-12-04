@@ -20,6 +20,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	legacyConfigMaxPacketLossOffset_59AD80 = 0x59AD80 - 0x587000 // 004325F5 stores MaxPacketLossPct.
+	legacyConfigVersionOffset_59AD84       = 0x59AD84 - 0x587000 // 0043192A passes the legacy Version slot to the parser.
+	legacyConfigLastServerOffset_699240    = 0x699240 - 0x5D4594 // 00431FF2 writes the last server address.
+	legacyConfigLastServerSize             = 22
+)
+
 var (
 	legacyUnlockSurface = false
 	legacyGamma2Set     = false
@@ -28,13 +35,13 @@ var (
 	legacyProfiled      = 0
 )
 
-func nox_common_writecfgfile(str string) {
-	if err := writeConfigLegacy(str); err != nil {
+func writeLegacyConfigOrLog(path string) {
+	if err := writeLegacyConfig_433290(path); err != nil {
 		configLog.Printf("%s", err)
 	}
 }
 
-func noxConfigRead(path string, skip bool) error {
+func readLegacyConfigFile(path string, bindingsOnly bool) error {
 	c := noxClient
 	configLog.Printf("reading legacy: %q", path)
 	c.ctrl.Reset()
@@ -43,19 +50,19 @@ func noxConfigRead(path string, skip bool) error {
 		return err
 	}
 	defer f.Close()
-	if err := parseLegacyConfig(f, skip); err != nil {
+	if err := parseLegacyConfig(f, bindingsOnly); err != nil {
 		return err
 	}
 	return nil
 }
 
-func nox_common_readcfgfile(path string, skip bool) error {
+func readLegacyConfig_4317B0(path string, bindingsOnly bool) error {
 	c := noxClient
 	if env.IsE2E() {
 		c.ctrl.Reset()
-		return parseLegacyConfig(strings.NewReader(e2eInputConf), skip)
+		return parseLegacyConfig(strings.NewReader(e2eInputConf), bindingsOnly)
 	}
-	err := noxConfigRead(path, skip)
+	err := readLegacyConfigFile(path, bindingsOnly)
 	if err == nil {
 		return nil
 	} else if !os.IsNotExist(err) {
@@ -63,27 +70,27 @@ func nox_common_readcfgfile(path string, skip bool) error {
 	}
 	// not found: read default and write config back
 	orig := err
-	err = noxConfigRead("default.cfg", skip)
+	err = readLegacyConfigFile("default.cfg", bindingsOnly)
 	if os.IsNotExist(err) {
 		return orig
 	} else if err != nil {
 		return err
 	}
-	writeConfigLegacy("nox.cfg")
+	writeLegacyConfig_433290("nox.cfg")
 	return nil
 }
 
-func parseLegacyConfig(r io.Reader, skip bool) error {
+func parseLegacyConfig(r io.Reader, bindingsOnly bool) error {
 	file, err := cfg.Parse(r)
 	if err != nil {
 		return fmt.Errorf("config parsing failed: %w", err)
 	}
-	if !skip {
+	if !bindingsOnly {
 		var sect cfg.Section
 		if len(file.Sections) > 0 {
 			sect = file.Sections[0]
 		}
-		if err := nox_common_parsecfg_all(sect); err != nil {
+		if err := parseLegacyConfigSettings_431890(sect); err != nil {
 			return err
 		}
 	}
@@ -91,58 +98,58 @@ func parseLegacyConfig(r io.Reader, skip bool) error {
 	if len(file.Sections) > 1 {
 		sect = file.Sections[1]
 	}
-	if err := nox_common_skipcfgfile_4331E0(sect, skip); err != nil {
+	if err := parseLegacyConfigHotkeys_4331E0(sect); err != nil {
 		return err
 	}
 	return nil
 }
 
-func nox_common_parsecfg_all(sect cfg.Section) error {
+func parseLegacyConfigSettings_431890(sect cfg.Section) error {
 	configSetVolume(VolumeMax, VolumeFX)
 	configSetVolume(VolumeMax, VolumeDialog)
 	configSetVolume(VolumeMax, VolumeMusic)
 	for _, kv := range sect {
 		switch kv.Key {
 		case "Version":
-			v, err := strconv.ParseUint(kv.Value, 10, 32)
+			version, err := strconv.ParseUint(kv.Value, 10, 32)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			*memmap.PtrUint32(0x587000, 81284) = uint32(v)
+			*memmap.PtrUint32(0x587000, legacyConfigVersionOffset_59AD84) = uint32(version)
 		case "VideoMode":
-			sub := strings.SplitN(kv.Value, " ", 3)
-			if len(sub) < 2 {
+			resolutionFields := strings.SplitN(kv.Value, " ", 3)
+			if len(resolutionFields) < 2 {
 				return fmt.Errorf("cannot parse %s: %q", kv.Key, kv.Value)
 			}
-			w, err := strconv.Atoi(sub[0])
+			width, err := strconv.Atoi(resolutionFields[0])
 			if err != nil {
 				return fmt.Errorf("cannot parse %s width: %w", kv.Key, err)
 			}
-			h, err := strconv.Atoi(sub[1])
+			height, err := strconv.Atoi(resolutionFields[1])
 			if err != nil {
 				return fmt.Errorf("cannot parse %s height: %w", kv.Key, err)
 			}
 			// TODO: should set resolution in the new config if it's not set
-			_, _ = w, h
+			_, _ = width, height
 		case "VideoSize":
-			v, err := strconv.Atoi(kv.Value)
+			viewSize, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			nox_video_setCutSize(v)
+			nox_video_setCutSize(viewSize)
 		case "Gamma":
-			v, err := strconv.Atoi(kv.Value)
+			gammaSlider, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacyGamma = v
+			legacyGamma = gammaSlider
 		case "Gamma2":
-			v, err := strconv.ParseFloat(kv.Value, 64)
+			gammaGain, err := strconv.ParseFloat(kv.Value, 64)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			legacyGamma2Set = true
-			legacyGamma2 = v
+			legacyGamma2 = gammaGain
 		case "FXVolume":
 			if err := configParseVolume(kv.Value, VolumeFX); err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
@@ -156,10 +163,10 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 		case "LastServer":
-			alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 806060)), 22), kv.Value)
+			alloc.StrCopy(memmap.PtrT[[legacyConfigLastServerSize]byte](0x5D4594, legacyConfigLastServerOffset_699240)[:], kv.Value)
 		case "ServerName":
 			name := kv.Value
-			if memmap.Uint32(0x587000, 81284) == 0x10000 && name == "NoxWorld" {
+			if memmap.Uint32(0x587000, legacyConfigVersionOffset_59AD84) == 0x10000 && name == "NoxWorld" {
 				name = "User_Game"
 			}
 			name = strings.ReplaceAll(name, "_", " ")
@@ -260,8 +267,8 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 		case "SysopPassword":
 			legacy.Nox_xxx_sysopSetPass_40A610(kv.Value)
 		case "ServerPassword":
-			sst := getServerSettings()
-			alloc.StrCopyZero16(sst.JoinPassword[:], kv.Value)
+			settings := getServerSettings()
+			alloc.StrCopyZero16(settings.JoinPassword[:], kv.Value)
 		case "Profiled":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -275,12 +282,12 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			}
 			legacy.Set_nox_server_sanctuaryHelp_54276(bool2int(v != 0))
 		case "MaxPacketLossPct":
-			v, err := strconv.ParseUint(kv.Value, 10, 32)
+			lossPercent, err := strconv.ParseUint(kv.Value, 10, 32)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			*memmap.PtrUint32(0x587000, 81280) = uint32(v)
-			noxServer.NetStr.MaxPacketLoss = int(float64(v) * 0.0099999998 * 10.0)
+			*memmap.PtrUint32(0x587000, legacyConfigMaxPacketLossOffset_59AD80) = uint32(lossPercent)
+			noxServer.NetStr.MaxPacketLoss = int(float64(lossPercent) * 0.0099999998 * 10.0)
 		case "SendMessageOfTheDay":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -288,31 +295,31 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			}
 			legacy.Set_nox_server_sendMotd_108752(bool2int(v != 0))
 		case "InternetUpdateRate":
-			v, err := strconv.Atoi(kv.Value)
+			updateRate, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacy.SetServerUpdateRate_40A6D0(v)
+			legacy.SetServerUpdateRate_40A6D0(updateRate)
 			if serverUpdateRate_40A6C0() <= 0 || serverUpdateRate_40A6C0() > 4 {
 				legacy.SetServerUpdateRate_40A6D0(1)
 			}
 		case "ConnectionType":
-			v, err := strconv.Atoi(kv.Value)
+			connectionType, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			found := false
-			for _, t := range configConnTypes {
-				if t.Val == v {
+			for _, knownType := range configConnTypes {
+				if knownType.Val == connectionType {
 					found = true
 					break
 				}
 			}
 			if found {
-				if v < 0 || v > 4 {
-					v = 4
+				if connectionType < 0 || connectionType > 4 {
+					connectionType = 4
 				}
-				legacy.SetServerConnectionType_5D53A0(v)
+				legacy.SetServerConnectionType_5D53A0(connectionType)
 			}
 		case "MapCycle":
 			v, err := strconv.Atoi(kv.Value)
@@ -321,92 +328,92 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			}
 			legacy.SetMapCycleEnabled_4D0D90(bool2int(v != 0))
 		case "LANFilters":
-			err := sub_432E50(kv.Value, 0)
+			err := parseLegacyConfigServerFilter_432E50(kv.Value, 0)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 		case "INETFilters":
-			err := sub_432E50(kv.Value, 1)
+			err := parseLegacyConfigServerFilter_432E50(kv.Value, 1)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 		case "LessonLimit":
-			max := len(configModeCodes)
-			sub := strings.SplitN(kv.Value, ",", max)
-			if len(sub) != max {
+			modeCount := len(configLimitModeOrder_59AD48)
+			limitFields := strings.SplitN(kv.Value, ",", modeCount)
+			if len(limitFields) != modeCount {
 				return fmt.Errorf("invalid lessons value: %q", kv.Value)
 			}
-			for i, s := range sub {
-				v, err := strconv.Atoi(s)
+			for modeIndex, field := range limitFields {
+				scoreLimit, err := strconv.Atoi(field)
 				if err != nil {
 					return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 				}
-				legacy.Sub_409FB0_settings(uint16(configModeCodes[i]), uint16(v))
+				legacy.SetGameModeScoreLimit_409FB0(uint16(configLimitModeOrder_59AD48[modeIndex]), uint16(scoreLimit))
 			}
 		case "TimeLimit":
-			max := len(configModeCodes)
-			sub := strings.SplitN(kv.Value, ",", max)
-			if len(sub) != max {
+			modeCount := len(configLimitModeOrder_59AD48)
+			limitFields := strings.SplitN(kv.Value, ",", modeCount)
+			if len(limitFields) != modeCount {
 				return fmt.Errorf("invalid time limit value: %q", kv.Value)
 			}
-			for i, s := range sub {
-				v, err := strconv.Atoi(s)
+			for modeIndex, field := range limitFields {
+				timeLimit, err := strconv.Atoi(field)
 				if err != nil {
 					return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 				}
-				noxServer.SetGameModeTimeLimit_40A040(int(configModeCodes[i]), v)
+				noxServer.SetGameModeTimeLimit_40A040(int(configLimitModeOrder_59AD48[modeIndex]), timeLimit)
 			}
 		case "PlayerSkeletons":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
-			*(*uint32)(unsafe.Pointer(&sst.PlayerSkeletons)) = uint32(bool2int(v > 0))
+			settings := getServerSettings()
+			*(*uint32)(unsafe.Pointer(&settings.PlayerSkeletons)) = uint32(bool2int(v > 0))
 		case "BroadcastGestures":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
-			*(*uint32)(unsafe.Pointer(&sst.BroadcastGestures)) = uint32(bool2int(v > 0))
+			settings := getServerSettings()
+			*(*uint32)(unsafe.Pointer(&settings.BroadcastGestures)) = uint32(bool2int(v > 0))
 		case "LatencyCompensation":
-			sub := strings.SplitN(kv.Value, " ", 2)
-			if len(sub) != 2 {
+			latencyFields := strings.SplitN(kv.Value, " ", 2)
+			if len(latencyFields) != 2 {
 				return fmt.Errorf("invalid lattency compensation value: %q", kv.Value)
 			}
-			n1, err := strconv.Atoi(sub[0])
+			compensationMode, err := strconv.Atoi(latencyFields[0])
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			n2, err := strconv.Atoi(sub[1])
+			compensationDelay, err := strconv.Atoi(latencyFields[1])
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
-			*(*uint32)(unsafe.Pointer(&sst.LatencyCompensationMode)) = uint32(n1)
-			*(*uint32)(unsafe.Pointer(&sst.LatencyCompensationDelay)) = uint32(n2)
+			settings := getServerSettings()
+			*(*uint32)(unsafe.Pointer(&settings.LatencyCompensationMode)) = uint32(compensationMode)
+			*(*uint32)(unsafe.Pointer(&settings.LatencyCompensationDelay)) = uint32(compensationDelay)
 		case "Closed":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
+			settings := getServerSettings()
 			if v > 0 {
-				sst.AccessFlags |= server.ServerClosed
+				settings.AccessFlags |= server.ServerClosed
 			} else {
-				sst.AccessFlags &^= server.ServerClosed
+				settings.AccessFlags &^= server.ServerClosed
 			}
 		case "Private":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
+			settings := getServerSettings()
 			if v > 0 {
-				sst.AccessFlags |= server.ServerPrivate
+				settings.AccessFlags |= server.ServerPrivate
 			} else {
-				sst.AccessFlags &^= server.ServerPrivate
+				settings.AccessFlags &^= server.ServerPrivate
 			}
 		case "AudioThreshold":
 			v, err := strconv.Atoi(kv.Value)
@@ -419,55 +426,55 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			if v > 100 {
 				v = 100
 			}
-			sst := getServerSettings()
-			*(*uint32)(unsafe.Pointer(&sst.AudioThreshold)) = uint32(v)
+			settings := getServerSettings()
+			*(*uint32)(unsafe.Pointer(&settings.AudioThreshold)) = uint32(v)
 		case "MaxPlayers":
-			v, err := strconv.Atoi(kv.Value)
+			maxPlayers, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			if v < 1 {
-				v = 1
+			if maxPlayers < 1 {
+				maxPlayers = 1
 			}
-			if v > common.MaxPlayers {
-				v = common.MaxPlayers
+			if maxPlayers > common.MaxPlayers {
+				maxPlayers = common.MaxPlayers
 			}
-			sst := getServerSettings()
-			sst.MaxPlayerCount = byte(v)
-			legacy.Nox_xxx_servSetPlrLimit_409F80(v)
+			settings := getServerSettings()
+			settings.MaxPlayerCount = byte(maxPlayers)
+			legacy.Nox_xxx_servSetPlrLimit_409F80(maxPlayers)
 		case "RestrictedClasses":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
-			sst.AccessFlags |= server.ServerFlags(v) & server.ServerRestrictClasses
+			settings := getServerSettings()
+			settings.AccessFlags |= server.ServerFlags(v) & server.ServerRestrictClasses
 		case "RestrictedPing":
-			sub := strings.SplitN(kv.Value, " ", 2)
-			if len(sub) != 2 {
+			pingFields := strings.SplitN(kv.Value, " ", 2)
+			if len(pingFields) != 2 {
 				return fmt.Errorf("invalid ping limit value: %q", kv.Value)
 			}
-			n1, err := strconv.Atoi(sub[0])
+			minPing, err := strconv.Atoi(pingFields[0])
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			n2, err := strconv.Atoi(sub[1])
+			maxPing, err := strconv.Atoi(pingFields[1])
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
-			*(*uint16)(unsafe.Pointer(&sst.RestrictedPingMin)) = uint16(n1)
-			*(*uint16)(unsafe.Pointer(&sst.RestrictedPingMax)) = uint16(n2)
+			settings := getServerSettings()
+			*(*uint16)(unsafe.Pointer(&settings.RestrictedPingMin)) = uint16(minPing)
+			*(*uint16)(unsafe.Pointer(&settings.RestrictedPingMax)) = uint16(maxPing)
 		case "LimitMaxRes":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			sst := getServerSettings()
+			settings := getServerSettings()
 			if v > 0 {
-				sst.DisplayModeAndFlags |= server.ServerLimitMaxRes
+				settings.DisplayModeAndFlags |= server.ServerLimitMaxRes
 			} else {
-				sst.DisplayModeAndFlags &^= server.ServerLimitMaxRes
+				settings.DisplayModeAndFlags &^= server.ServerLimitMaxRes
 			}
 		case "ItemRespawn":
 			v, err := strconv.Atoi(kv.Value)
@@ -475,9 +482,9 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			if v != 0 {
-				legacy.Sub_409E70(2)
+				legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
 			} else {
-				legacy.Sub_409EC0(2)
+				legacy.DisableServerRuleFlags_409EC0(legacy.ServerRuleItemRespawn)
 			}
 		case "CamperAlarm":
 			v, err := strconv.Atoi(kv.Value)
@@ -485,16 +492,16 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			if v != 0 {
-				legacy.Sub_409E70(0x2000)
+				legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleCamperAlarm)
 			} else {
-				legacy.Sub_409EC0(0x2000)
+				legacy.DisableServerRuleFlags_409EC0(legacy.ServerRuleCamperAlarm)
 			}
 		case "MinKickVotes":
-			v, err := strconv.Atoi(kv.Value)
+			minimumVotes, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			*memmap.PtrUint32(0x587000, 229980) = uint32(v)
+			*memmap.PtrUint32(0x587000, legacy.KickVoteMinimumOffset_5BF25C) = uint32(minimumVotes)
 		case "ResetQuestMinVotes":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -531,7 +538,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 			}
 			noxClient.SetSensitivity(float32(v))
 		default:
-			for _, ci := range configCycleIndexes {
+			for _, ci := range configMapCycleKeys {
 				if ci.Name == kv.Key {
 					v, err := strconv.Atoi(kv.Value)
 					if err != nil {
@@ -546,7 +553,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 	return nil
 }
 
-var configCycleIndexes = []struct {
+var configMapCycleKeys = []struct {
 	Name  string
 	Flags uint32
 }{
@@ -558,7 +565,8 @@ var configCycleIndexes = []struct {
 	{Name: "QuestMapCycleIndex", Flags: 0x1000},
 }
 
-var configModeCodes = []uint32{
+// GAME.EXE 004337B0 and 00433820 format the limits in this PE32 table order.
+var configLimitModeOrder_59AD48 = []uint32{
 	0x100,
 	0x400,
 	0x20,
@@ -630,25 +638,25 @@ func configGetVolumeGain(ind VolumeControl) float32 {
 	return float32(configGetVolume(ind)) / float32(VolumeMax)
 }
 
-func sub_432E50(val string, ind int) error {
-	sub := strings.SplitN(val, ",", 12)
-	if len(sub) > 12 {
-		return fmt.Errorf("invalid filter values: %q", val)
+func parseLegacyConfigServerFilter_432E50(value string, filterSetIndex int) error {
+	fields := strings.SplitN(value, ",", 12)
+	if len(fields) > 12 {
+		return fmt.Errorf("invalid filter values: %q", value)
 	}
-	arr, freeArr := alloc.Make([]int32{}, 12)
-	defer freeArr()
-	for i, s := range sub {
-		v, err := strconv.Atoi(s)
+	filterWords, freeFilterWords := alloc.Make([]int32{}, 12)
+	defer freeFilterWords()
+	for index, field := range fields {
+		word, err := strconv.Atoi(field)
 		if err != nil {
 			return err
 		}
-		arr[i] = int32(v)
+		filterWords[index] = int32(word)
 	}
-	legacy.Sub_489FF0(ind, int(arr[0]), unsafe.Pointer(&arr[1]))
+	legacy.StoreServerBrowserFilter_489FF0(filterSetIndex, int(filterWords[0]), unsafe.Pointer(&filterWords[1]))
 	return nil
 }
 
-func nox_common_skipcfgfile_4331E0(sect cfg.Section, skip bool) error {
+func parseLegacyConfigHotkeys_4331E0(sect cfg.Section) error {
 	for _, kv := range sect {
 		if parseConfigHotkeyBinding(kv.Key, kv.Value) == 0 {
 			return fmt.Errorf("cannot parse binding %s: %q", kv.Key, kv.Value)
@@ -657,7 +665,7 @@ func nox_common_skipcfgfile_4331E0(sect cfg.Section, skip bool) error {
 	return nil
 }
 
-func writeConfigLegacy(path string) error {
+func writeLegacyConfig_433290(path string) error {
 	if env.IsE2E() {
 		return nil
 	}
@@ -674,7 +682,7 @@ func writeConfigLegacy(path string) error {
 }
 
 func writeConfigLegacyMain(sect *cfg.Section) {
-	sst := getServerSettings()
+	settings := getServerSettings()
 	if _, ok := sect.Get("Version"); !ok {
 		sect.Set("Version", "65540")
 	}
@@ -707,8 +715,8 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	}
 	sect.Set("MusicVolume", strconv.Itoa(v))
 
-	sect.Set("LastServer", alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 806060))))
-	sect.Set("ServerName", sub_433890())
+	sect.Set("LastServer", alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, legacyConfigLastServerOffset_699240))))
+	sect.Set("ServerName", encodeLegacyConfigServerName_433890())
 	sect.Set("UnlockSurface", strconv.Itoa(bool2int(legacyUnlockSurface)))
 	sect.Set("SoftShadowEdge", strconv.Itoa(bool2int(noxflags.HasEngine(noxflags.EngineSoftShadowEdge))))
 	sect.Set("DrawFrontWalls", strconv.Itoa(bool2int(nox_client_drawFrontWalls_80812)))
@@ -724,69 +732,61 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("RenderBubbles", strconv.Itoa(int(legacy.Get_nox_client_renderBubbles_80844())))
 	sect.Set("TrackData", strconv.Itoa(int(getCampaignProgressFlags_578DF0())))
 	sect.Set("SysopPassword", legacy.Nox_xxx_sysopGetPass_40A630())
-	sect.Set("ServerPassword", alloc.GoString16S(sst.JoinPassword[:]))
+	sect.Set("ServerPassword", alloc.GoString16S(settings.JoinPassword[:]))
 	sect.Set("Profiled", strconv.Itoa(bool2int(legacyProfiled != 0)))
 	sect.Set("SanctuaryHelp", strconv.Itoa(int(legacy.Get_nox_server_sanctuaryHelp_54276())))
-	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Uint32(0x587000, 81280))))
+	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Uint32(0x587000, legacyConfigMaxPacketLossOffset_59AD80))))
 	sect.Set("SendMessageOfTheDay", strconv.Itoa(int(legacy.Get_nox_server_sendMotd_108752())))
 	sect.Set("MapCycle", strconv.Itoa(legacy.MapCycleEnabled_4D0D70()))
 	sect.Set("ConnectionType", strconv.Itoa(int(legacy.ServerConnectionType_5D53A0())))
 	sect.Set("InternetUpdateRate", strconv.Itoa(serverUpdateRate_40A6C0()))
-	sect.Set("LessonLimit", sub_4337B0())
-	sect.Set("TimeLimit", sub_433820())
-	sect.Set("PlayerSkeletons", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&sst.PlayerSkeletons)))))
-	sect.Set("BroadcastGestures", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&sst.BroadcastGestures)))))
-	sect.Set("LatencyCompensation", fmt.Sprintf("%d %d", *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationMode)), *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationDelay))))
-	sect.Set("Closed", strconv.Itoa(bool2int(sst.AccessFlags.Has(server.ServerClosed))))
-	sect.Set("Private", strconv.Itoa(bool2int(sst.AccessFlags.Has(server.ServerPrivate))))
-	sect.Set("AudioThreshold", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold)))))
+	sect.Set("LessonLimit", formatLegacyConfigScoreLimits_4337B0())
+	sect.Set("TimeLimit", formatLegacyConfigTimeLimits_433820())
+	sect.Set("PlayerSkeletons", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&settings.PlayerSkeletons)))))
+	sect.Set("BroadcastGestures", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&settings.BroadcastGestures)))))
+	sect.Set("LatencyCompensation", fmt.Sprintf("%d %d", *(*uint32)(unsafe.Pointer(&settings.LatencyCompensationMode)), *(*uint32)(unsafe.Pointer(&settings.LatencyCompensationDelay))))
+	sect.Set("Closed", strconv.Itoa(bool2int(settings.AccessFlags.Has(server.ServerClosed))))
+	sect.Set("Private", strconv.Itoa(bool2int(settings.AccessFlags.Has(server.ServerPrivate))))
+	sect.Set("AudioThreshold", strconv.Itoa(int(*(*uint32)(unsafe.Pointer(&settings.AudioThreshold)))))
 	sect.Set("MaxPlayers", strconv.Itoa(noxServer.getServerMaxPlayers()))
-	sect.Set("RestrictedClasses", strconv.Itoa(int(sst.AccessFlags&server.ServerRestrictClasses)))
-	sect.Set("RestrictedPing", fmt.Sprintf("%d %d", *(*uint16)(unsafe.Pointer(&sst.RestrictedPingMin)), *(*uint16)(unsafe.Pointer(&sst.RestrictedPingMax))))
-	sect.Set("LimitMaxRes", strconv.Itoa(bool2int(sst.DisplayModeAndFlags.Has(server.ServerLimitMaxRes))))
-	sect.Set("CamperAlarm", strconv.Itoa(bool2int((legacy.Nox_xxx_getServerSubFlags_409E60()>>13)&0x1 != 0)))
-	sect.Set("ItemRespawn", strconv.Itoa(int(legacy.ServerSettingFlagEnabled_409F40(2))))
-	sect.Set("MinKickVotes", strconv.Itoa(int(memmap.Uint32(0x587000, 229980))))
+	sect.Set("RestrictedClasses", strconv.Itoa(int(settings.AccessFlags&server.ServerRestrictClasses)))
+	sect.Set("RestrictedPing", fmt.Sprintf("%d %d", *(*uint16)(unsafe.Pointer(&settings.RestrictedPingMin)), *(*uint16)(unsafe.Pointer(&settings.RestrictedPingMax))))
+	sect.Set("LimitMaxRes", strconv.Itoa(bool2int(settings.DisplayModeAndFlags.Has(server.ServerLimitMaxRes))))
+	sect.Set("CamperAlarm", strconv.Itoa(bool2int(legacy.ServerRuleFlags_409E60()&legacy.ServerRuleCamperAlarm != 0)))
+	sect.Set("ItemRespawn", strconv.Itoa(int(legacy.ServerSettingFlagEnabled_409F40(legacy.ServerRuleItemRespawn))))
+	sect.Set("MinKickVotes", strconv.Itoa(int(memmap.Uint32(0x587000, legacy.KickVoteMinimumOffset_5BF25C))))
 	sect.Set("ResetQuestMinVotes", strconv.Itoa(int(legacy.QuestResetVoteMinimum_5BF264())))
 	sect.Set("KickQuestPlayerMinVotes", strconv.Itoa(int(legacy.QuestKickVoteMinimum_5BF268())))
 
-	v16, arr := sub_48A020(0)
+	lanFilterMode, lanFilterValues := legacy.ServerBrowserFilter_48A020(0)
 	sect.Set("LANFilters", fmt.Sprintf("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
-		v16, arr[0], arr[1], arr[2], arr[3], arr[4], arr[5], arr[6], arr[7], arr[8], arr[9], arr[10],
+		lanFilterMode, lanFilterValues[0], lanFilterValues[1], lanFilterValues[2], lanFilterValues[3], lanFilterValues[4], lanFilterValues[5], lanFilterValues[6], lanFilterValues[7], lanFilterValues[8], lanFilterValues[9], lanFilterValues[10],
 	))
-	v16, arr = sub_48A020(1)
+	internetFilterMode, internetFilterValues := legacy.ServerBrowserFilter_48A020(1)
 	sect.Set("INETFilters", fmt.Sprintf("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d",
-		int(v16), arr[0], arr[1], arr[2], arr[3], arr[4], arr[5], arr[6], arr[7], arr[8], arr[9], arr[10],
+		internetFilterMode, internetFilterValues[0], internetFilterValues[1], internetFilterValues[2], internetFilterValues[3], internetFilterValues[4], internetFilterValues[5], internetFilterValues[6], internetFilterValues[7], internetFilterValues[8], internetFilterValues[9], internetFilterValues[10],
 	))
-	for _, ci := range configCycleIndexes {
+	for _, ci := range configMapCycleKeys {
 		sect.Set(ci.Name, strconv.Itoa(legacy.MapCycleIndex_4D0DE0(ci.Flags)))
 	}
 }
 
-func sub_48A020(ind int) (int, []int32) {
-	v := int(memmap.Uint32(0x5D4594, 1193372+4*uintptr(ind)))
-	arr := unsafe.Slice((*int32)(memmap.PtrOff(0x5D4594, 1193388+44*uintptr(ind))), 11)
-	return v, arr
-}
-
-func sub_4337B0() string {
-	var arr []string
-	for _, m := range configModeCodes {
-		arr = append(arr, strconv.Itoa(legacy.GameModeScoreLimit_40A020(uint16(m))))
+func formatLegacyConfigScoreLimits_4337B0() string {
+	var limits []string
+	for _, mode := range configLimitModeOrder_59AD48 {
+		limits = append(limits, strconv.Itoa(legacy.GameModeScoreLimit_40A020(uint16(mode))))
 	}
-	return strings.Join(arr, ",")
+	return strings.Join(limits, ",")
 }
 
-func sub_433820() string {
-	var arr []string
-	for _, m := range configModeCodes {
-		arr = append(arr, strconv.Itoa(legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(m))))
+func formatLegacyConfigTimeLimits_433820() string {
+	var limits []string
+	for _, mode := range configLimitModeOrder_59AD48 {
+		limits = append(limits, strconv.Itoa(legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(mode))))
 	}
-	return strings.Join(arr, ",")
+	return strings.Join(limits, ",")
 }
 
-func sub_433890() string {
-	name := noxServer.getServerName()
-	name = strings.ReplaceAll(name, " ", "_")
-	return name
+func encodeLegacyConfigServerName_433890() string {
+	return strings.ReplaceAll(noxServer.getServerName(), " ", "_")
 }

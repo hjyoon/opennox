@@ -34,7 +34,7 @@ func sendGameSettings() int32 {
 	settings := (*server.Settings2)(cliGamedataNative416590(0))
 	frame := gameFrameHook()
 	flags := uint32(noxflags.GetGame())
-	subflags := uint32(headSettingsSubflags409470())
+	subflags := uint32(serverRuleFlags_409E60())
 	limit := byte(headSettingsGetLimit409470())
 	game := server.GameSettingsPacket(frame, legacyProtocolVersion, flags, subflags, limit,
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimit_40A180(int16(settings.GameFlags)))

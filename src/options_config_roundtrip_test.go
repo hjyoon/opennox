@@ -176,7 +176,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	read := func(path string, skip bool) {
 		t.Helper()
-		if err := nox_common_readcfgfile(path, skip); err != nil {
+		if err := readLegacyConfig_4317B0(path, skip); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -263,7 +263,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		if phase == "malformed" {
 			write("nox.cfg", "Gamma = not-a-number\n---\nF9 = Jump\n")
 		}
-		err := nox_common_readcfgfile("nox.cfg", false)
+		err := readLegacyConfig_4317B0("nox.cfg", false)
 		if phase == "fallback" {
 			if err != nil {
 				t.Fatal(err)
@@ -377,7 +377,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		// The existing writer deliberately saves Current (+4), not Target
 		// (+8). Record this boundary before advancing the production timers;
 		// an unserviced fixture is not evidence of a broken save operation.
-		if err := writeConfigLegacy("pending.cfg"); err != nil {
+		if err := writeLegacyConfig_433290("pending.cfg"); err != nil {
 			t.Fatal(err)
 		}
 		pendingData, err := os.ReadFile("pending.cfg")

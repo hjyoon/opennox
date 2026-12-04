@@ -17,8 +17,8 @@ func TestWorldWordStatePackedABI(t *testing.T) {
 	}
 	if &raw[2] != &worldWordStorage.wolServiceCallsDisabled_5D707C ||
 		&raw[11] != &worldWordStorage.serverGameplayRules_5D5330 ||
-		unsafe.Pointer(&raw[11]) != settingFlagsNativeCell409E40(0) ||
-		unsafe.Pointer(settingsDirtyWord) != settingFlagsNativeCell409E40(1) {
+		unsafe.Pointer(&raw[11]) != settingFlagsNativeCell409E40(serverRuleFlagsCell_5D5330) ||
+		unsafe.Pointer(serverRuleFlagsDirty_5D5360) != settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360) {
 		t.Fatal("the settings paths do not share their live storage")
 	}
 }

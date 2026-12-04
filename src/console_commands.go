@@ -116,13 +116,13 @@ func consoleSetMonsters(_ context.Context, c *console.Console, args []string) bo
 	}
 	switch strings.ToLower(state) {
 	case "on":
-		legacy.Sub_409E70(mask)
+		legacy.EnableServerRuleFlags_409E70(mask)
 	case "off":
 		if respawn {
 			// GAME.EXE 00442A9C also sets bit eight for respawn off.
-			legacy.Sub_409E70(mask)
+			legacy.EnableServerRuleFlags_409E70(mask)
 		} else {
-			legacy.Sub_409EC0(mask)
+			legacy.DisableServerRuleFlags_409EC0(mask)
 		}
 	default:
 		return false

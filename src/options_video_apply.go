@@ -81,7 +81,7 @@ func (c *Client) applyPendingGameVideoMode() error {
 	}
 	storeOptionsResolution(mode)
 	cfgUpdateFullScreen()
-	if err := writeConfigLegacy("nox.cfg"); err != nil {
+	if err := writeLegacyConfig_433290("nox.cfg"); err != nil {
 		configLog.Printf("cannot save game resolution: %v", err)
 	}
 	return nil

@@ -6,7 +6,7 @@ import (
 )
 
 func equipmentDropServerSubFlag53AB10(flag uint32) int32 {
-	if Nox_xxx_getServerSubFlags_409E60()&flag != 0 {
+	if ServerRuleFlags_409E60()&flag != 0 {
 		return 1
 	}
 	return 0

@@ -148,10 +148,10 @@ func TestConsoleSetNameAndQuotedMacro(t *testing.T) {
 func TestConsoleSetMonstersAndOriginalModeFlags(t *testing.T) {
 	consoleCommandTestFlags(t)
 	c, _ := consoleCommandTestConsole(t)
-	oldSub := legacy.Nox_xxx_getServerSubFlags_409E60()
+	oldSub := legacy.ServerRuleFlags_409E60()
 	t.Cleanup(func() {
-		legacy.Sub_409EC0(4 | 8)
-		legacy.Sub_409E70(int(oldSub & (4 | 8)))
+		legacy.DisableServerRuleFlags_409EC0(4 | 8)
+		legacy.EnableServerRuleFlags_409E70(int(oldSub & (4 | 8)))
 	})
 	for _, tt := range []struct {
 		input string
@@ -161,8 +161,8 @@ func TestConsoleSetMonstersAndOriginalModeFlags(t *testing.T) {
 		{"SET MONSTERS ON", 4, true}, {"set monsters off", 4, false},
 		{"set monsters respawn on", 8, true}, {"set monsters respawn off", 8, true},
 	} {
-		if !consoleCommandTestExec(c, tt.input) || (legacy.Nox_xxx_getServerSubFlags_409E60()&tt.mask != 0) != tt.on {
-			t.Fatalf("%s: flags %#x", tt.input, legacy.Nox_xxx_getServerSubFlags_409E60())
+		if !consoleCommandTestExec(c, tt.input) || (legacy.ServerRuleFlags_409E60()&tt.mask != 0) != tt.on {
+			t.Fatalf("%s: flags %#x", tt.input, legacy.ServerRuleFlags_409E60())
 		}
 	}
 	if consoleSetMonsters(context.Background(), c, []string{"respawn"}) || consoleSetMonsters(context.Background(), c, []string{"invalid"}) {

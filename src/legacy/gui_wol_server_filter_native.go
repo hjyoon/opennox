@@ -41,5 +41,5 @@ func sub_489FB0() C.int { return C.int(DestroyWOLFilter()) }
 
 //export sub_489FF0
 func sub_489FF0(index, mode C.int, setup C.nox_wol_filter_const_data) C.int {
-	return C.int(writeWOLServerFilter(int32(index), uint32(mode), unsafe.Pointer(setup)))
+	return C.int(storeServerBrowserFilter_489FF0(int32(index), uint32(mode), unsafe.Pointer(setup)))
 }

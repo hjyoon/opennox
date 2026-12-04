@@ -29,7 +29,7 @@ func TestVote5066D0PreservesNativeAllocatorRecordsLinksAndPlayerPointers(t *test
 	update2, freeUpdate2 := alloc.NewHigh(server.PlayerUpdateData{})
 	player2, freePlayer2 := alloc.NewHigh(server.Player{})
 	oldFrameHook := gameFrameHook
-	minimumVotes := memmap.PtrUint32(0x587000, 229980)
+	minimumVotes := memmap.PtrUint32(0x587000, KickVoteMinimumOffset_5BF25C)
 	oldMinimumVotes := *minimumVotes
 	t.Cleanup(func() {
 		FreeVotePool_506720()

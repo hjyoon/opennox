@@ -231,7 +231,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {
 		legacy.ProcessBanExpirations_416720()
-		if !noxflags.HasGame(noxflags.GameModeChat) && legacy.ServerSettingFlagEnabled_409F40(0x2000) != 0 {
+		if !noxflags.HasGame(noxflags.GameModeChat) && legacy.ServerSettingFlagEnabled_409F40(legacy.ServerRuleCamperAlarm) != 0 {
 			s.Players.Camper.Update()
 		}
 	}

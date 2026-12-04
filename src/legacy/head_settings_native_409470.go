@@ -10,12 +10,16 @@ import (
 // Pointers always originate in a real owner. The packed settings storage is
 // unchanged; the two independent C globals are not memmap shadows or a struct.
 func headSettingsCell409470(base, off uintptr) unsafe.Pointer { return memmap.PtrOff(base, off) }
-func headSettingsDirty409470(v int32)                         { *(*int32)(settingFlagsNativeCell409E40(1)) = v }
-func headSettingsDirtyGet409470() int32                       { return *(*int32)(settingFlagsNativeCell409E40(1)) }
-func headSettingsPath409470() unsafe.Pointer                  { return headSettingsCell409470(0x5d4594, 2598188) }
-func headSettingsMap409470() unsafe.Pointer                   { return headSettingsCell409470(0x85b3fc, 36) }
-func headSettingsName409470() unsafe.Pointer                  { return headSettingsCell409470(0x5d4594, 1324) }
-func headSettingsPass409470() unsafe.Pointer                  { return headSettingsCell409470(0x5d4594, 3540) }
+func headSettingsDirty409470(v int32) {
+	*(*int32)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360)) = v
+}
+func headSettingsDirtyGet409470() int32 {
+	return *(*int32)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360))
+}
+func headSettingsPath409470() unsafe.Pointer { return headSettingsCell409470(0x5d4594, 2598188) }
+func headSettingsMap409470() unsafe.Pointer  { return headSettingsCell409470(0x85b3fc, 36) }
+func headSettingsName409470() unsafe.Pointer { return headSettingsCell409470(0x5d4594, 1324) }
+func headSettingsPass409470() unsafe.Pointer { return headSettingsCell409470(0x5d4594, 3540) }
 
 // This ABI supplies no destination length. As in the old C entry, the caller
 // owns sufficient token storage. EOF leaves the exact partial bytes unclosed.
@@ -123,7 +127,9 @@ func headSettingsSetPath409470(src unsafe.Pointer) unsafe.Pointer {
 	return name
 }
 
-func headSettingsSubflags409470() int32 { return int32(*(*uint32)(settingFlagsNativeCell409E40(0))) }
+func serverRuleFlags_409E60() int32 {
+	return int32(*(*uint32)(settingFlagsNativeCell409E40(serverRuleFlagsCell_5D5330)))
+}
 func headSettingsSetLimit409470(v int32) int32 {
 	p := (*uint32)(headSettingsCell409470(0x5d4594, 3464))
 	if *p != uint32(v) {

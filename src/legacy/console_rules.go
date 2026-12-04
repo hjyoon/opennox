@@ -166,10 +166,10 @@ func setConsoleEquipmentRule(token *uint16, bit int32, label string) bool {
 	var state string
 	switch strings.ToLower(alloc.GoString16(token)) {
 	case "on":
-		sub409E70Native(bit)
+		enableServerRuleFlags_409E70(bit)
 		state = "cmd_token:on"
 	case "off":
-		sub409EC0Native(bit)
+		disableServerRuleFlags_409EC0(bit)
 		state = "cmd_token:off"
 	default:
 		return false

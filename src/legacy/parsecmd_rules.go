@@ -6,8 +6,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func Sub_409E70(value int) {
-	sub409E70Native(int32(value))
+func EnableServerRuleFlags_409E70(value int) {
+	enableServerRuleFlags_409E70(int32(value))
 }
 
 func WeaponEquipBitForTitle_415960(name string) uint32 {

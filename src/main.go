@@ -373,7 +373,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	}
 	keyBinding = keybind.New(noxClient.Strings())
 	nox_xxx_mapSetDataDefault_416500()
-	if err := nox_common_readcfgfile("nox.cfg", false); err != nil {
+	if err := readLegacyConfig_4317B0("nox.cfg", false); err != nil {
 		return fmt.Errorf("failed to load config file: %w", err)
 	}
 	if env.IsE2E() {
@@ -508,7 +508,7 @@ func startOptionsMenuSlideOut_4AA9C0() int {
 	if !env.IsE2E() {
 		videoUpdateGameMode(guiOptionsRes)
 	}
-	writeConfigLegacy("nox.cfg")
+	writeLegacyConfig_433290("nox.cfg")
 	legacy.ShellOptionsAnimation_7141C0().SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
@@ -517,7 +517,7 @@ func startOptionsMenuSlideOut_4AA9C0() int {
 
 func cleanup() {
 	slog.Info("cleanup")
-	writeConfigLegacy("nox.cfg")
+	writeLegacyConfig_433290("nox.cfg")
 	freeScreenParticles_4314D0()
 	sub_413960()
 	legacy.Sub_431380()

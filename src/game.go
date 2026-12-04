@@ -1382,11 +1382,11 @@ func ensureDefaultScoreLimit_4D2230() {
 	if noxflags.HasGame(0xC000) {
 		if legacy.GameModeScoreLimit_40A020(uint16(noxflags.GetGame())) == 0 {
 			if legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) == 0 {
-				legacy.Sub_409FB0_settings(uint16(noxflags.GetGame()), 0xF)
+				legacy.SetGameModeScoreLimit_409FB0(uint16(noxflags.GetGame()), 0xF)
 			}
 		}
 	} else if noxflags.HasGame(1024) && legacy.GameModeScoreLimit_40A020(1024) == 0 {
-		legacy.Sub_409FB0_settings(1024, 0xF)
+		legacy.SetGameModeScoreLimit_409FB0(1024, 0xF)
 	}
 }
 

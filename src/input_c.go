@@ -103,13 +103,13 @@ func nox_xxx_bindevent_bindNameByTitle_42EA40(title string) *keybind.BindEvent {
 
 func restoreDefaultGameInputBindings_4C3CB0() {
 	noxClient.ctrl.Reset()
-	nox_common_readcfgfile("default.cfg", true)
+	readLegacyConfig_4317B0("default.cfg", true)
 	refreshGameInputBindingLists_4C3B70()
 }
 
 func restoreDefaultMenuInputBindings_4CBF40() {
 	noxClient.ctrl.Reset()
-	nox_common_readcfgfile("default.cfg", true)
+	readLegacyConfig_4317B0("default.cfg", true)
 	refreshMenuInputBindingLists_4CBBF0()
 }
 

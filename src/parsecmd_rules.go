@@ -115,13 +115,13 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 	if strings.ToLower(id) == "respawn" {
 		switch sw := strings.ToLower(tokens[1]); sw {
 		case "on":
-			legacy.Sub_409E70(2)
+			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
 			str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
 			c.Printf(console.ColorRed, str, sw)
 			legacy.Sub_4AD840()
 			return true
 		case "off":
-			legacy.Sub_409E70(2)
+			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
 			str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
 			c.Printf(console.ColorRed, str, sw)
 			legacy.Sub_4AD840()

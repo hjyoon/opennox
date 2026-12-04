@@ -323,7 +323,7 @@ func handleGameInputOptionsEvent_4C3A90(windowWord, event int, sender unsafe.Poi
 	switch button.ID() {
 	case 931:
 		c.ctrl.Reset()
-		nox_common_readcfgfile("nox.cfg", true)
+		readLegacyConfig_4317B0("nox.cfg", true)
 		refreshGameInputBindingLists_4C3B70()
 		syncInputPickupButton(button.Parent())
 	case 932:
@@ -350,7 +350,7 @@ func handleMenuInputOptionsEvent_4CBE70(windowWord, event int, sender unsafe.Poi
 	switch button.ID() {
 	case 931:
 		c.ctrl.Reset()
-		nox_common_readcfgfile("nox.cfg", true)
+		readLegacyConfig_4317B0("nox.cfg", true)
 		refreshMenuInputBindingLists_4CBBF0()
 		syncInputPickupButton(button.Parent())
 	case 932:

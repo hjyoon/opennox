@@ -17,7 +17,7 @@ import (
 )
 
 func init() {
-	legacy.WriteConfigLegacy = nox_common_writecfgfile
+	legacy.WriteConfigLegacy = writeLegacyConfigOrLog
 	legacy.SetRandomMapNameFromDebugValue_57C490 = setRandomMapNameFromDebugValue_57C490
 	legacy.Nox_thing_debug_draw = nox_thing_debug_draw
 	legacy.Nox_thing_particle_draw = drawParticleDrawable_4AFE80

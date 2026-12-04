@@ -47,10 +47,10 @@ func refreshServerGeneral4AD840() int32 {
 	if MapCycleEnabled_4D0D70() != 0 {
 		markServerGeneralChoice(root, 10304)
 	}
-	if ServerSettingFlagEnabled_409F40(2) != 0 {
+	if ServerSettingFlagEnabled_409F40(ServerRuleItemRespawn) != 0 {
 		markServerGeneralChoice(root, 10305)
 	}
-	if ServerSettingFlagEnabled_409F40(0x2000) != 0 {
+	if ServerSettingFlagEnabled_409F40(ServerRuleCamperAlarm) != 0 {
 		markServerGeneralChoice(root, 10306)
 	}
 	if !usesInternetServerControls() {
@@ -201,10 +201,10 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 		case 10304:
 			setMapCycleEnabled_4D0D90(int32(bool2int(MapCycleEnabled_4D0D70() == 0)))
 		case 10305:
-			sub409EF0Native(2)
+			toggleServerRuleFlags_409EF0(ServerRuleItemRespawn)
 		case 10306:
-			sub409EF0Native(0x2000)
-			if ServerSettingFlagEnabled_409F40(0x2000) == 0 {
+			toggleServerRuleFlags_409EF0(ServerRuleCamperAlarm)
+			if ServerSettingFlagEnabled_409F40(ServerRuleCamperAlarm) == 0 {
 				GetServer().S().ResetAllPlayerCamping_4D7EA0()
 			}
 		case 10316:

@@ -39,7 +39,7 @@ func clientGameSettingsPacket(data []byte) {
 	}
 	noxflags.UnsetGame(noxflags.GameFlag(524272))
 	noxflags.SetGame(noxflags.GameFlag(binary.LittleEndian.Uint32(data[9:13])))
-	sub409E40Native(int32(binary.LittleEndian.Uint32(data[13:17])))
+	replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[13:17])))
 	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[5:9]))
 	headSettingsSetLimit409470(int32(data[17]))
 

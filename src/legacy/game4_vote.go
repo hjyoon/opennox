@@ -11,6 +11,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 00506A7A reads the minimum number of kick votes from 005BF25C.
+const KickVoteMinimumOffset_5BF25C = 0x5BF25C - 0x587000
+
 type gameVote struct {
 	voteType                     uint32 // PE32 offset 0. Vote type stored by 00506A20.
 	voterCount                   byte   // PE32 offset 4. Count incremented at 00506B7B.
@@ -230,7 +233,7 @@ func submitVote506870(voteType int32, voterUnit *server.Object, targetName *uint
 }
 
 func submitArenaKickVote5068E0(voteType int32, voterUnit *server.Object, targetName *uint16) byte {
-	minimum := *memmap.PtrUint32(0x587000, 229980)
+	minimum := *memmap.PtrUint32(0x587000, KickVoteMinimumOffset_5BF25C)
 	if minimum == 0 || minimum > 32 || targetName == nil {
 		return byte(minimum)
 	}
@@ -284,7 +287,7 @@ func createVote506A20(voteType int32, voterUnit *server.Object) *gameVote {
 	vote.eligibleTeam = game4VoteTeam(voterUnit)
 	switch voteType {
 	case 0, 1:
-		vote.voteThreshold = byte(*memmap.PtrUint8(0x587000, 229980))
+		vote.voteThreshold = byte(*memmap.PtrUint8(0x587000, KickVoteMinimumOffset_5BF25C))
 	case 2, 3:
 		vote.voteThreshold = 6
 	default:

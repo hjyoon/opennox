@@ -84,6 +84,8 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 				}
 			}
 		} else {
+			// GAME.EXE 004C76FA keeps command 5 on the alpha path even when
+			// the global alpha is 255 and color multiplication is enabled.
 			ops.drawColorAlpha = r.pixOpOver4444Alpha
 			alpha := r.Data().Alpha()
 			if r.p.ColorMultiplicationEnabled() {
@@ -92,7 +94,6 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 						ops.drawPackedColor = pixOpSrc
 						ops.drawMaterialIntensity = r.pixOpSrcIndexed
 					} else {
-						ops.drawColorAlpha = r.pixOpOver4444Multiply
 						ops.drawPackedColor = r.pixOpSrcMultiply
 						ops.drawMaterialIntensity = r.pixOpSrcMultiplyIndexed
 					}
@@ -669,7 +670,14 @@ func (r *NoxRender) pixOpOverMultiplyAlpha50Indexed(dst []uint16, src []byte, ma
 
 	return r.blendMaterialRun(dst, src, pixelCount, func(destinationPixel uint16, intensity byte) uint16 {
 		destinationColor := SplitColor16(destinationPixel)
-		return destinationColor.Over(materialColor.MultI(uint16(intensity)).Mult(multiplier)).Make16()
+		sourceColor := materialColor.MultI(uint16(intensity))
+		// GAME.EXE 004C94D0 multiplies the blended channels by the light.
+		blended := Color16{
+			R: (destinationColor.R + sourceColor.R) >> 1,
+			G: (destinationColor.G + sourceColor.G) >> 1,
+			B: (destinationColor.B + sourceColor.B) >> 1,
+		}
+		return blended.Mult(multiplier).Make16()
 	})
 }
 

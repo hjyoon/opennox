@@ -19,8 +19,8 @@ type pngPixelGolden struct {
 	RGBA16SHA256 string `json:"rgba16be_sha256"`
 }
 
-// These pixels come from PNGs that first matched every pre-existing MD5.
-// See testdata/png_golden_pixels.md; compressed bytes vary with Go's encoder.
+// These references use decoded PNG pixels because compressed bytes vary with
+// Go's encoder. See testdata/png_golden_pixels.md for the reference sources.
 //
 //go:embed testdata/png_golden_pixels.json
 var pngPixelGoldenJSON []byte

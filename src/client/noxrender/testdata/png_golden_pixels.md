@@ -1,8 +1,7 @@
 # Pixel references for the existing PNG goldens
 
-`png_golden_pixels.json` preserves the pixels identified by the existing
-276 PNG MD5 expectations: six particle cases and 270 sprite/blend cases,
-with 225 distinct hashes. The existing MD5 strings are unchanged.
+`png_golden_pixels.json` covers six particle cases and 270 sprite and
+blending cases. The original table used 225 distinct PNG MD5 hashes.
 
 Go 1.27 changes DEFLATE output, so comparing compressed PNG bytes no longer
 tests the renderer consistently. Before changing those comparisons, a
@@ -12,15 +11,20 @@ PNG is then decoded with the standard library. The table records its width,
 height and SHA-256 of every pixel's `RGBA()` channels as big-endian uint16s
 in row order. The MD5 of the original encoded PNG is the table key.
 
-This derives no replacement golden from a newly accepted renderer output:
-every input PNG first matches its pre-existing encoded-byte expectation.
+For the original table, each input PNG matched its encoded-byte expectation.
 The same retained test main records the standard encoder failures and all
-historical encoder successes. Production raster/color code is unchanged.
-Original encoded PNGs, temporary encoder sources, provenance, both actual
-producer mains and complete results are retained in the port artifacts;
-the temporary encoder is not part of the final test implementation.
+historical encoder successes.
+The port artifacts retain the original encoded PNGs, temporary encoder
+sources, provenance, both producer mains and complete results.
 
 Evidence directory: `go1273-toolchain-transition` under the retained
 `opennox-port-20261105` artifacts. See
 `Go1273-historical-PNG-existing-hash-reference-qualified-v1.json` and
 `PNG-existing-goldens-pixel-reference-frozen-v2.json`.
+
+The 20 updated lighting cases use RGB555 pixels verified by running
+GAME.EXE `004C7670` against the same encoded sprite data and background.
+This covers the half-alpha material operation at `004C94D0` and the
+RGBA4444 alpha operation at `004C97F0`. The reference comparison matched
+all 1,236,940 framebuffer pixels. These cases use the MD5 keys of the
+matched Go 1.27.4 PNGs.

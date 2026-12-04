@@ -18,7 +18,7 @@ func TestPlayerDropATrapNative10002030UsesNativeLinksAndFirstMatchingItem(t *tes
 	trap.InvNextItem = later
 	player := &server.Player{}
 	wantPos := types.Ptf(124.5, 87.25)
-	player.SetPos3632(wantPos)
+	player.SetViewCenter(wantPos)
 	update := &server.PlayerUpdateData{Player: player}
 	owner := &server.Object{UpdateData: unsafe.Pointer(update), InvFirstItem: wrong}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(owner)) <= 0xffffffff {

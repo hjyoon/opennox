@@ -120,7 +120,7 @@ func TestSentryGlobeSendToPlayer511100PacketAndDisabledReset(t *testing.T) {
 	player.PlayerInd = byte(index)
 	player.Field10 = 20
 	player.Field12 = 20
-	player.Pos3632Vec = types.Ptf(100, 100)
+	player.ViewCenterPos = types.Ptf(100, 100)
 	s.sentryGlobe510E60.head = visible
 
 	s.SentryGlobeSendToPlayer511100(int(index))

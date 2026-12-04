@@ -532,7 +532,7 @@ func (s *Server) nox_xxx_netPlayerObjSendCamera_519330(u *server.Object) bool {
 	buf[0] = byte(netmsg.MSG_PLAYER_OBJ)
 	binary.LittleEndian.PutUint16(buf[1:], 0)
 	binary.LittleEndian.PutUint16(buf[3:], 0)
-	pos := pl.Pos3632()
+	pos := pl.ViewCenter()
 	binary.LittleEndian.PutUint16(buf[5:], uint16(pos.X))
 	binary.LittleEndian.PutUint16(buf[7:], uint16(pos.Y))
 	buf[9] = 0

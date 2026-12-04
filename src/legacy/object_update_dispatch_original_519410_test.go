@@ -278,8 +278,8 @@ func (f *dispatchFixture519410) reset(input dispatchInput519410) {
 	f.otherUpdate.Value.Player = &f.otherPlayer.Value
 	f.player.Value.PlayerInd = input.Index
 	f.otherPlayer.Value.PlayerInd = 11
-	f.player.Value.Pos3632Vec = types.Pointf{X: math.Float32frombits(input.Camera[0]), Y: math.Float32frombits(input.Camera[1])}
-	f.otherPlayer.Value.Pos3632Vec = types.Pointf{X: math.Float32frombits(0x43aa0000), Y: math.Float32frombits(0x43880000)}
+	f.player.Value.ViewCenterPos = types.Pointf{X: math.Float32frombits(input.Camera[0]), Y: math.Float32frombits(input.Camera[1])}
+	f.otherPlayer.Value.ViewCenterPos = types.Pointf{X: math.Float32frombits(0x43aa0000), Y: math.Float32frombits(0x43880000)}
 	for field, value := range map[string]uint32{"object_class": input.Class, "flags": input.Flags, "field5": input.Field5, "friend_pending": input.FriendPending, "friend_value": input.FriendValue, "seen": input.Seen, "pending": input.Pending, "state": input.State} {
 		f.change(field, value)
 	}

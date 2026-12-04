@@ -67,7 +67,7 @@ func (s *Server) unitClearOwner4EC300(obj *Object) {
 			s.Nox_xxx_netFxShield_0_4D9200(int(ind), obj)
 		},
 		unmarkMinimap: func(ind uint8, obj *Object, flags uint32) {
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(ind), obj, flags)
+			s.Players.UnmarkMinimapObject_417300(ntype.PlayerInd(ind), obj, flags)
 		},
 		resetMonster: func(obj *Object) {
 			obj.Nox_xxx_monsterResetEnemy_5346F0()

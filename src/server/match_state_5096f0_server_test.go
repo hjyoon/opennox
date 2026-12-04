@@ -39,7 +39,7 @@ func TestMatchState5096F0NativeLayouts(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"PlayerUpdateData.QuestExit", unsafe.Offsetof(PlayerUpdateData{}.QuestExit), wantUpdateQuestExit},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
-		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.Pos3632Vec), wantPlayerPosition},
+		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.ViewCenterPos), wantPlayerPosition},
 		{"Player.Field4792", unsafe.Offsetof(Player{}.QuestParticipation), wantPlayerQuestState},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), 57},
 	}
@@ -81,8 +81,8 @@ func TestMatchState509xServerPreservesNativePointers(t *testing.T) {
 	players[0].PlayerInd = 0
 	players[0].PlayerUnit = unit
 	players[0].Lessons = 11
-	players[0].Pos3632Vec.X = -2.9
-	players[0].Pos3632Vec.Y = 65537.9
+	players[0].ViewCenterPos.X = -2.9
+	players[0].ViewCenterPos.Y = 65537.9
 	unit.ObjClass = object.ClassPlayer
 	unit.NetCode = 0x12345678
 	unit.UpdateData = unsafe.Pointer(update)

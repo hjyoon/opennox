@@ -27,7 +27,7 @@ func TestPlayerIncomingNative4DDF60KeepsPreInitPosition(t *testing.T) {
 		position := types.Pointf{X: 123.5, Y: -45.25}
 		oldPosition := types.Pointf{X: 1, Y: 2}
 		unit := &server.Object{PosVec: position}
-		player := &server.Player{PlayerUnit: unit, Field3676: 2, Field4700: 19, Pos3632Vec: oldPosition}
+		player := &server.Player{PlayerUnit: unit, Field3676: 2, Field4700: 19, ViewCenterPos: oldPosition}
 		initializeIncomingPlayer4DDF60(player, position, func() {
 			if player.Field4700 != 0 || player.Field3676 != 2 {
 				t.Fatalf("fields at initialization = %d/%d", player.Field4700, player.Field3676)
@@ -39,8 +39,8 @@ func TestPlayerIncomingNative4DDF60KeepsPreInitPosition(t *testing.T) {
 		if coop {
 			want = oldPosition
 		}
-		if player.Field4700 != 1 || player.Field3676 != 3 || player.Pos3632Vec != want {
-			t.Fatalf("incoming state with coop=%v = %d/%d/%v, want position %v", coop, player.Field4700, player.Field3676, player.Pos3632Vec, want)
+		if player.Field4700 != 1 || player.Field3676 != 3 || player.ViewCenterPos != want {
+			t.Fatalf("incoming state with coop=%v = %d/%d/%v, want position %v", coop, player.Field4700, player.Field3676, player.ViewCenterPos, want)
 		}
 	}
 }

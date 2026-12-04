@@ -182,7 +182,7 @@ func init() {
 	legacy.Nox_xxx_inventoryCountObjects_4E7D30 = nox_xxx_inventoryCountObjects_4E7D30
 	legacy.Nox_xxx_updatePlayer_4F8100 = nox_xxx_updatePlayer_4F8100
 	legacy.Nox_xxx_updatePixie_53CD20 = nox_xxx_updatePixie_53CD20
-	legacy.Nox_xxx_updatePlayerObserver_4E62F0 = nox_xxx_updatePlayerObserver_4E62F0
+	legacy.Nox_xxx_updatePlayerObserver_4E62F0 = updatePlayerObserver_4E62F0
 	legacy.Nox_xxx_updateProjectile_53AC10 = nox_xxx_updateProjectile_53AC10
 	legacy.Nox_xxx_updateDeathBall_53D080 = nox_xxx_updateDeathBall_53D080
 	legacy.Nox_xxx_collideDeathBall_4E9E90 = nox_xxx_collideDeathBall_4E9E90

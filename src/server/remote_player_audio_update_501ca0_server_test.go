@@ -55,7 +55,7 @@ func TestRemotePlayerAudioNativeLayout501CA0(t *testing.T) {
 		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantPhonemeState},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.CameraFollowObj", unsafe.Offsetof(Player{}.CameraFollowObj), wantCameraTarget},
-		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.Pos3632Vec), wantPlayerPosition},
+		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.ViewCenterPos), wantPlayerPosition},
 		{"Player.field3664", unsafe.Offsetof(Player{}.field3664), wantCurrentPolygon},
 		{"Player.field3668", unsafe.Offsetof(Player{}.field3668), wantPlayerZone},
 		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
@@ -76,9 +76,9 @@ func TestRemotePlayerAudioNativeLayout501CA0(t *testing.T) {
 func TestRemotePlayerAudioNative501CA0PreservesPointers(t *testing.T) {
 	listenerPosition := types.Ptf(11, 22)
 	player := &Player{
-		Pos3632Vec: listenerPosition,
-		field3664:  1,
-		field3668:  0xe7,
+		ViewCenterPos: listenerPosition,
+		field3664:     1,
+		field3668:     0xe7,
 	}
 	update := &PlayerUpdateData{BookCasting: 1, Player: player}
 	unit := &Object{
@@ -103,7 +103,7 @@ func TestRemotePlayerAudioNative501CA0PreservesPointers(t *testing.T) {
 			"event":             unsafe.Pointer(event),
 			"event object":      unsafe.Pointer(eventObject),
 			"event position":    unsafe.Pointer(&event.Pos),
-			"listener position": unsafe.Pointer(&player.Pos3632Vec),
+			"listener position": unsafe.Pointer(&player.ViewCenterPos),
 		} {
 			if uintptr(pointer) <= math.MaxUint32 {
 				t.Fatalf("%s pointer = %p, want native address above 4 GiB", name, pointer)
@@ -133,8 +133,8 @@ func TestRemotePlayerAudioNative501CA0PreservesPointers(t *testing.T) {
 		},
 		Fade: func(id sound.ID, eventPosition, gotListenerPosition *types.Pointf) int32 {
 			fadeCalls++
-			if id != event.Sound || eventPosition != &event.Pos || gotListenerPosition != &player.Pos3632Vec {
-				t.Fatalf("fade args = %d/%p/%p, want %d/%p/%p", id, eventPosition, gotListenerPosition, event.Sound, &event.Pos, &player.Pos3632Vec)
+			if id != event.Sound || eventPosition != &event.Pos || gotListenerPosition != &player.ViewCenterPos {
+				t.Fatalf("fade args = %d/%p/%p, want %d/%p/%p", id, eventPosition, gotListenerPosition, event.Sound, &event.Pos, &player.ViewCenterPos)
 			}
 			return 11
 		},

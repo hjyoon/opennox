@@ -40,17 +40,17 @@ func TestJoinMinimapRevealNativeCEntry4DE380(t *testing.T) {
 	const index = 7
 	t.Cleanup(func() {
 		for i := range objs {
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(index, &objs[i], ^uint32(0))
+			s.Players.UnmarkMinimapObject_417300(index, &objs[i], ^uint32(0))
 		}
 	})
-	s.Players.Nox_xxx_netMarkMinimapObject_417190(index, ball, 2)
+	s.Players.MarkMinimapObject_417190(index, ball, 2)
 	if got := callJoinMinimapRevealC(index); got != 0 {
 		t.Fatalf("minimap reveal returned %d, want 0", got)
 	}
 	player := s.Players.ByIndRaw(index)
-	head := player.Field4580
-	if player.MinimapTrackCount() != 2 || head == nil || head.Field4 != crown || head.Field0 != 1 ||
-		head.Field8.Field4 != ball || head.Field8.Field0 != 3 {
+	head := player.MinimapTrackHead
+	if player.MinimapTrackCount() != 2 || head == nil || head.Object != crown || head.Reasons != 1 ||
+		head.Next.Object != ball || head.Next.Reasons != 3 {
 		t.Fatal("minimap did not reveal the two active objectives in order")
 	}
 }

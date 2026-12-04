@@ -227,8 +227,8 @@ func SentryGlobeSendRaw511100(index int32, h SentryGlobeRawRuntime510E60) {
 	width, height := float64(player.Field10), float64(player.Field12)
 	head := h.List.Head()
 	view := types.Rectf{
-		Min: types.Ptf(experienceSpill32TowardZero(objectForceSub53_52DF80(float64(player.Pos3632Vec.X), width)), experienceSpill32TowardZero(objectForceSub53_52DF80(float64(player.Pos3632Vec.Y), height))),
-		Max: types.Ptf(experienceSpill32TowardZero(objectForceAdd53_52DF80(width, objectForceMemory32_52DF80(player.Pos3632Vec.X))), experienceSpill32TowardZero(objectForceAdd53_52DF80(height, objectForceMemory32_52DF80(player.Pos3632Vec.Y)))),
+		Min: types.Ptf(experienceSpill32TowardZero(objectForceSub53_52DF80(float64(player.ViewCenterPos.X), width)), experienceSpill32TowardZero(objectForceSub53_52DF80(float64(player.ViewCenterPos.Y), height))),
+		Max: types.Ptf(experienceSpill32TowardZero(objectForceAdd53_52DF80(width, objectForceMemory32_52DF80(player.ViewCenterPos.X))), experienceSpill32TowardZero(objectForceAdd53_52DF80(height, objectForceMemory32_52DF80(player.ViewCenterPos.Y)))),
 	}
 	for source := head; source != nil; source = source.InvNextItem {
 		if !source.ObjFlags.Has(object.FlagEnabled) {

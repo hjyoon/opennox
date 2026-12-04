@@ -187,7 +187,7 @@ func TestLuaCompatAudioEffectNativeQueueAndPackets(t *testing.T) {
 						if position == "destroyed-object" {
 							unit.ObjFlags |= object.FlagDestroyed
 						}
-						*player = server.Player{PlayerInd: 17, Pos3632Vec: types.Ptf(17.25, 20)}
+						*player = server.Player{PlayerInd: 17, ViewCenterPos: types.Ptf(17.25, 20)}
 						*update = server.PlayerUpdateData{Player: player}
 						*listener = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 						s.Objs.List = unit
@@ -305,7 +305,7 @@ func TestLuaCompatAudioEffectNativeQueueAndPackets(t *testing.T) {
 							}
 							packet := list.CopyPacketsA(ntype.PlayerInd(player.PlayerInd), netlist.Kind1)
 							var wantPacket []byte
-							distance := int32(math.Trunc(float64(point.X - player.Pos3632Vec.X)))
+							distance := int32(math.Trunc(float64(point.X - player.ViewCenterPos.X)))
 							pan := byte(distance * 50 / 320)
 							packed := uint16(item.id) | uint16(50<<10)
 							for i := 0; i < wantCount; i++ {

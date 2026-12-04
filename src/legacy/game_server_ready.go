@@ -32,12 +32,12 @@ func gameServerReady4DD180(index int32) int {
 		}
 		for obj := world.Objs.First(); obj != nil; obj = obj.Next() {
 			if obj.Class().Has(object.ClassFlag) {
-				world.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(index), obj, 1)
+				world.Players.MarkMinimapObject_417190(ntype.PlayerInd(index), obj, 1)
 			}
 		}
 	}
 	if player.StatusFlags&1 != 0 && player.PlayerUnit != nil {
-		player.SetPos3632(player.PlayerUnit.PosVec)
+		player.SetViewCenter(player.PlayerUnit.PosVec)
 		if noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			Nox_xxx_playerLeaveObserver_0_4E6AA0(player)
 		}

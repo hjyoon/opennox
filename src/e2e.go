@@ -886,7 +886,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 		}
 		pos := start.PosVec
 		asObjectS(host).SetPos(pos)
-		player.SetPos3632(pos)
+		player.SetViewCenter(pos)
 		drawable.SetPos(image.Pt(int(pos.X), int(pos.Y)))
 		noxClient.Viewport().World.Max = image.Pt(int(pos.X), int(pos.Y))
 		startFrame = noxServer.Frame()
@@ -1155,7 +1155,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 		}
 		pos := start.PosVec
 		asObjectS(host).SetPos(pos)
-		player.SetPos3632(pos)
+		player.SetViewCenter(pos)
 		drawable.SetPos(image.Pt(int(pos.X), int(pos.Y)))
 		noxClient.Viewport().World.Max = image.Pt(int(pos.X), int(pos.Y))
 		startFrame = noxServer.Frame()
@@ -1552,7 +1552,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 		// collapse polygon and let the normal server callback start the timers.
 		outsidePos := types.Ptf(float32(outside[0]), float32(outside[1]))
 		asObjectS(host).SetPos(outsidePos)
-		player.SetPos3632(outsidePos)
+		player.SetViewCenter(outsidePos)
 		drawable.SetPos(image.Pt(int(outside[0]), int(outside[1])))
 		noxClient.Viewport().World.Max = image.Pt(int(outside[0]), int(outside[1]))
 		player.SetLocalPolygonID(playerPolygonUninitialized421C70)
@@ -1579,7 +1579,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 		}
 		insidePos := types.Ptf(float32(inside[0]), float32(inside[1]))
 		asObjectS(host).SetPos(insidePos)
-		player.SetPos3632(insidePos)
+		player.SetViewCenter(insidePos)
 		drawable.SetPos(image.Pt(int(inside[0]), int(inside[1])))
 		noxClient.Viewport().World.Max = image.Pt(int(inside[0]), int(inside[1]))
 		player.SetLocalPolygonID(playerPolygonUninitialized421C70)
@@ -8237,7 +8237,7 @@ func (sc *e2eScenario) DropGroundTrapByGameEx(name string) {
 	}, func() {
 		player := noxServer.Players.HostUnit()
 		item := e2e.groundItem
-		e2eLog.Printf("TRAP GAMEEX DROP: owner=%p item=%p class=%#x player_pos=%v", player, item, uint32(item.ObjClass), player.UpdateDataPlayer().Player.Pos3632())
+		e2eLog.Printf("TRAP GAMEEX DROP: owner=%p item=%p class=%#x player_pos=%v", player, item, uint32(item.ObjClass), player.UpdateDataPlayer().Player.ViewCenter())
 		legacy.PlayerDropATrap(player)
 	})
 }

@@ -547,11 +547,11 @@ func TestObjectEnchantVisualStateNative48EA70(t *testing.T) {
 
 func TestPlayerMapTracksObjectNative519410CircularList(t *testing.T) {
 	want := &server.Object{}
-	first := &server.MinimapItem{Field4: &server.Object{}}
-	second := &server.MinimapItem{Field4: want}
-	first.Field8 = second
-	second.Field8 = first
-	pl := &server.Player{Field4580: first}
+	first := &server.MinimapItem{Object: &server.Object{}}
+	second := &server.MinimapItem{Object: want}
+	first.Next = second
+	second.Next = first
+	pl := &server.Player{MinimapTrackHead: first}
 	if !playerMapTracksObjectNative519410(pl, want) {
 		t.Fatal("tracked object was not found")
 	}

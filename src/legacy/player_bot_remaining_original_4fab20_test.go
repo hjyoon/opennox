@@ -255,7 +255,7 @@ func (w *playerBotRemainingWorld4FAB20) compare(t *testing.T, row playerBotRemai
 				}
 			}
 		case "player", "player2":
-			scalar(3632, unsafe.Offsetof(server.Player{}.Pos3632Vec), 8)
+			scalar(3632, unsafe.Offsetof(server.Player{}.ViewCenterPos), 8)
 		case "health":
 			scalar(0, unsafe.Offsetof(server.HealthData{}.Cur), 2)
 		}

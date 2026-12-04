@@ -21,7 +21,7 @@ func playerDropATrapNative10002030(
 	if player == nil {
 		return false
 	}
-	pos := player.Pos3632()
+	pos := player.ViewCenter()
 	if player.StatusFlags&3 != 0 || update.State == server.PlayerState1 {
 		return false
 	}

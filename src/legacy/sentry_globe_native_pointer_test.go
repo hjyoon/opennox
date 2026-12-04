@@ -47,7 +47,7 @@ func TestSentryGlobeCNativePointers(t *testing.T) {
 		if kind == 5 {
 			pf := radialCFrameOriginal(t, unsafe.Sizeof(server.Player{}))
 			player := (*server.Player)(unsafe.Pointer(&pf[32]))
-			*player = server.Player{Field10: 20, Field12: 20, Pos3632Vec: types.Ptf(100, 100)}
+			*player = server.Player{Field10: 20, Field12: 20, ViewCenterPos: types.Ptf(100, 100)}
 			h.Player = func(int32) *server.Player { return player }
 		}
 		old := sentryGlobeRawRuntime510E60

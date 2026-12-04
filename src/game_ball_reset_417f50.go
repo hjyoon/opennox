@@ -53,7 +53,7 @@ func (s *Server) GameBallReset417F50(old *server.Object) int {
 	update.ResetVelocity = float32(srv.Balance.Float("FlagballResetVel"))
 
 	for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
-		srv.Players.Nox_xxx_netMarkMinimapObject_417190(player.PlayerIndex(), ball, 1)
+		srv.Players.MarkMinimapObject_417190(player.PlayerIndex(), ball, 1)
 	}
 	s.CreateObjectAt(ball, nil, types.Pointf{})
 	srv.ObjClearOwner(ball)

@@ -50,7 +50,7 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 	// reloaded here. Copy every ray scalar before Tracks or Ray can mutate it.
 	player := update.Player
 	ray := [4]uint32{
-		math.Float32bits(player.Pos3632Vec.X), math.Float32bits(player.Pos3632Vec.Y),
+		math.Float32bits(player.ViewCenterPos.X), math.Float32bits(player.ViewCenterPos.Y),
 		math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y),
 	}
 	word := uint32(unit.ObjClass)

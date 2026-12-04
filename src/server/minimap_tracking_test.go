@@ -4,14 +4,14 @@ import "testing"
 
 func TestPlayerMinimapTrackingNativePointers(t *testing.T) {
 	want := &Object{}
-	first := &MinimapItem{Field4: &Object{}}
-	second := &MinimapItem{Field4: want}
-	third := &MinimapItem{Field4: &Object{}}
-	first.Field8 = second
-	second.Field8 = third
-	third.Field8 = first
+	first := &MinimapItem{Object: &Object{}}
+	second := &MinimapItem{Object: want}
+	third := &MinimapItem{Object: &Object{}}
+	first.Next = second
+	second.Next = third
+	third.Next = first
 
-	pl := &Player{Field4580: first}
+	pl := &Player{MinimapTrackHead: first}
 	if !pl.MinimapTracks(want) {
 		t.Fatal("tracked object was not found")
 	}
@@ -33,10 +33,10 @@ func TestPlayerMinimapTrackingGuardsAndBrokenTail(t *testing.T) {
 	}
 
 	want := &Object{}
-	first := &MinimapItem{Field4: want}
-	second := &MinimapItem{Field4: &Object{}}
-	first.Field8 = second
-	pl := &Player{Field4580: first}
+	first := &MinimapItem{Object: want}
+	second := &MinimapItem{Object: &Object{}}
+	first.Next = second
+	pl := &Player{MinimapTrackHead: first}
 	if !pl.MinimapTracks(want) {
 		t.Fatal("object in nil-terminated list was not found")
 	}

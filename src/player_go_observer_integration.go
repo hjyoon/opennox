@@ -66,7 +66,7 @@ func (s *Server) playerGoObserver_4E6860(pl *server.Player, notify, keep int) in
 		leaveObserver: s.PlayerLeaveMonsterObserver,
 		removeSpawned: legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0,
 		setObserverUpdate: func(unit *server.Object) {
-			_ = nox_xxx_updatePlayerObserver_4E62F0
+			_ = updatePlayerObserver_4E62F0
 			unit.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()
 		},
 		resetCamping: s.Sub_4D7E50,

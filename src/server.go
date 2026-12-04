@@ -559,8 +559,8 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 			}
 		}
 		dp := types.Ptf(float32(pl.Field10), float32(pl.Field12)).Add(types.Ptf(100, 100))
-		p1 := pl.Pos3632().Sub(dp)
-		p2 := pl.Pos3632().Add(dp)
+		p1 := pl.ViewCenter().Sub(dp)
+		p2 := pl.ViewCenter().Add(dp)
 		rect := types.RectFromPointsf(p1, p2)
 		s.Map.EachObjAndMissileInRect(rect, func(it *server.Object) bool {
 			s.nox_xxx_unitAroundPlayerFn_5193B0(it, u)
@@ -568,8 +568,8 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 		})
 
 		dp = types.Ptf(float32(pl.Field10), float32(pl.Field12)).Add(types.Ptf(128, 128))
-		p1 = pl.Pos3632().Sub(dp)
-		p2 = pl.Pos3632().Add(dp)
+		p1 = pl.ViewCenter().Sub(dp)
+		p2 = pl.ViewCenter().Add(dp)
 		rect = types.RectFromPointsf(p1, p2)
 		s.nox_xxx_secretWallCheckUnits_517F00(rect, func(it *server.SecretWall) {
 			s.sub_519660(it, u)
@@ -610,12 +610,12 @@ func (s *Server) sub_519760(u *server.Object, rect types.Rectf) {
 	ud := u.UpdateDataPlayer()
 	pl := ud.Player
 	pind := pl.PlayerIndex()
-	obj := s.Players.Sub_4172C0(pind)
+	obj := s.Players.NextMinimapObject_4172C0(pind)
 	if obj == nil {
 		return
 	}
 	if obj.Flags().Has(object.FlagDestroyed) {
-		s.Players.Nox_xxx_netMinimapUnmark4All_417430(obj)
+		s.Players.UnmarkMinimapObjectForAll_417430(obj)
 	} else if float64(obj.PosVec.X) < float64(rect.Min.X) || float64(obj.PosVec.X) > float64(rect.Max.X) || float64(obj.PosVec.Y) < float64(rect.Min.Y) || float64(obj.PosVec.Y) > float64(rect.Max.Y) {
 		obj.PendingSyncMask |= uint32(1 << pind)
 		s.netSendObjects2PlayerNative519410(u, obj)

@@ -250,7 +250,7 @@ func TestSuddenDeathPinnedGoHeap40A970(t *testing.T) {
 					if len(initial) != 3684 {
 						t.Fatal("selected full distinct player input")
 					}
-					p := &server.Player{StatusFlags: sdWord40A970(initial[3680:3684]), PlayerInd: byte(i), Field3688: 0xa0b0c000 + uint32(i), Level: 0x5a + uint8(i)}
+					p := &server.Player{StatusFlags: sdWord40A970(initial[3680:3684]), PlayerInd: byte(i), ObserverMovePressed: 0xa0b0c000 + uint32(i), Level: 0x5a + uint8(i)}
 					players[i] = p
 					pin.Pin(p)
 					ptr := unsafe.Pointer(p)

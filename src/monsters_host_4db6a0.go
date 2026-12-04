@@ -103,7 +103,7 @@ func (s *Server) monstersAllBelongToHost4DB6A0() {
 		},
 		reportAcquire: legacy.Nox_xxx_netReportAcquireCreature_4D91A0,
 		markMinimap: func(ind ntype.PlayerInd, obj *server.Object, flags uint32) {
-			s.Players.Nox_xxx_netMarkMinimapObject_417190(ind, obj, flags)
+			s.Players.MarkMinimapObject_417190(ind, obj, flags)
 		},
 		clearScriptID: func(obj *server.Object) {
 			obj.ScriptIDVal = 0

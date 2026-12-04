@@ -115,11 +115,11 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 				other.PlayerInd = 8
 				target.UpdateData = unsafe.Pointer(tagNativeCompositionAlloc530160(t, server.PlayerUpdateData{Player: other}))
 			}
-			if info.Field4580 != nil {
+			if info.MinimapTrackHead != nil {
 				t.Fatal("prior native minimap ring not released")
 			}
 			if test.initial != 0 {
-				if s.Players.Nox_xxx_netMarkMinimapObject_417190(7, target, test.initial) != 1 {
+				if s.Players.MarkMinimapObject_417190(7, target, test.initial) != 1 {
 					t.Fatal("real existing marker")
 				}
 			}
@@ -135,8 +135,8 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 			if *record != before {
 				t.Fatal("original directed spill/FISTP frame wrap or native record changed", record.Frame68)
 			}
-			item := info.Field4580
-			if item == nil || item.Field4 != target || item.Field0 != test.initial|1 || item.Field8 != item || item.Field12 != item || target.XStatusFlags != 0x81 {
+			item := info.MinimapTrackHead
+			if item == nil || item.Object != target || item.Reasons != test.initial|1 || item.Next != item || item.Prev != item || target.XStatusFlags != 0x81 {
 				t.Fatal("actual native minimap mark/ring")
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(item)) <= 0xffffffff {
@@ -155,19 +155,19 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 				t.Fatal("update/destroy changed native duration bytes")
 			}
 			if test.class == object.ClassPlayer {
-				if info.Field4580 != item || item.Field0 != 1 || target.XStatusFlags != 0x81 {
+				if info.MinimapTrackHead != item || item.Reasons != 1 || target.XStatusFlags != 0x81 {
 					t.Fatal("original player-target marker must remain")
 				}
-				s.Players.Nox_xxx_netUnmarkMinimapObj_417300(7, target, 1)
+				s.Players.UnmarkMinimapObject_417300(7, target, 1)
 			} else if test.initial != 0 {
-				if info.Field4580 != item || item.Field0 != 2 || target.XStatusFlags != 0x81 {
+				if info.MinimapTrackHead != item || item.Reasons != 2 || target.XStatusFlags != 0x81 {
 					t.Fatal("unrelated marker must survive Tag destroy")
 				}
-				s.Players.Nox_xxx_netUnmarkMinimapObj_417300(7, target, 2)
-			} else if info.Field4580 != nil || target.XStatusFlags != 0x80 {
+				s.Players.UnmarkMinimapObject_417300(7, target, 2)
+			} else if info.MinimapTrackHead != nil || target.XStatusFlags != 0x80 {
 				t.Fatal("real Tag minimap unmark/release")
 			}
-			if info.Field4580 != nil || target.XStatusFlags != 0x80 {
+			if info.MinimapTrackHead != nil || target.XStatusFlags != 0x80 {
 				t.Fatal("actual minimap cleanup")
 			}
 			if len(packets)-start != 2 {

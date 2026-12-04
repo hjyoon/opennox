@@ -58,7 +58,7 @@ func (sc *e2eScenario) CheckMinimapClipping(name string) {
 			item.ObjFlags |= object.FlagNoCollide
 			noxServer.ObjectsAddPending()
 			code := noxServer.GetUnitNetCode(item)
-			if code <= 0 || code > 0xFFFF || noxServer.Players.Nox_xxx_netMarkMinimapObject_417190(player.ControllingPlayer().PlayerIndex(), item, 1) == 0 {
+			if code <= 0 || code > 0xFFFF || noxServer.Players.MarkMinimapObject_417190(player.ControllingPlayer().PlayerIndex(), item, 1) == 0 {
 				e2eError(fmt.Errorf("cannot mark minimap fixture %p with code %#x", item, code))
 				return
 			}

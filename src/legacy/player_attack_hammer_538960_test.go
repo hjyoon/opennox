@@ -120,7 +120,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	}
 	f.player.WeaponEquip, f.player.Field8 = uint32(object.WeaponHammer), 0xaa17
 	f.player.Info().SetField2239(37)
-	f.player.PlayerUnit, f.player.Pos3632Vec = f.unit, f.unit.PosVec
+	f.player.PlayerUnit, f.player.ViewCenterPos = f.unit, f.unit.PosVec
 	t.Cleanup(func() { f.player.PlayerUnit = nil })
 	f.unit.UpdateData = unsafe.Pointer(f.update)
 	f.update.Player, f.update.EquippedWeapon = f.player, f.weapon

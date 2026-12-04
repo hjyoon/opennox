@@ -105,10 +105,10 @@ func spellTagServerHooks530160(s *Server) spellTagHooks530160[*DurSpell, *Object
 		loadBalance: s.Balance.Float,
 		floatToInt:  playerReadValuesRound4EEDC0,
 		mark: func(index int32, obj *Object, flags uint32) {
-			s.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(index), obj, flags)
+			s.Players.MarkMinimapObject_417190(ntype.PlayerInd(index), obj, flags)
 		},
 		unmark: func(index int32, obj *Object, flags uint32) {
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(index), obj, flags)
+			s.Players.UnmarkMinimapObject_417300(ntype.PlayerInd(index), obj, flags)
 		},
 		unitCode:   func(obj *Object) uint16 { return uint16(s.GetUnitNetCode(obj)) },
 		objectType: func(obj *Object) uint16 { return obj.TypeInd },

@@ -46,7 +46,7 @@ func durationRayStartServerDeps4FF130(s *Server) durationRayStartNativeDeps4FF13
 		sendPacket: func(recipient int32, packet [7]byte, related *Object, remove int32) int32 {
 			return int32(s.NetSendPacketXxx1(int(recipient), packet[:], related, int(remove)))
 		},
-		unmarkMinimap: s.Players.Nox_xxx_netUnmarkMinimapSpec_417470,
+		unmarkMinimap: s.Players.UnmarkMinimapReasonsForAll_417470,
 	}
 }
 

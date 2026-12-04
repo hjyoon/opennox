@@ -61,7 +61,7 @@ func unitPetRuntimeDeps4E7B00(s *server.Server) unitPetNativeDeps4E7B00 {
 			netMonitorCreatureNative4D9250(s, playerInd, obj)
 		},
 		mark: func(playerInd byte, obj *server.Object, flags uint32) {
-			s.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, flags)
+			s.Players.MarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, flags)
 		},
 		setOwner: func(owner, obj *server.Object) {
 			s.ObjSetOwner(owner, obj)
@@ -70,7 +70,7 @@ func unitPetRuntimeDeps4E7B00(s *server.Server) unitPetNativeDeps4E7B00 {
 			netUnmonitorCreatureNative4D92A0(s, playerInd, obj)
 		},
 		unmark: func(playerInd byte, obj *server.Object, flags uint32) {
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(playerInd), obj, flags)
+			s.Players.UnmarkMinimapObject_417300(ntype.PlayerInd(playerInd), obj, flags)
 		},
 		clearOwner: func(obj *server.Object) {
 			s.ObjClearOwner(obj)

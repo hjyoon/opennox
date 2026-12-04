@@ -298,7 +298,7 @@ func zombieBurnDeleteRuntime544CE0() server.ZombieBurnDeleteRuntime544CE0 {
 			s.Nox_xxx_netFxShield_0_4D9200(playerIndex, unit)
 		},
 		UnmarkMinimap: func(playerIndex int, unit *server.Object, flags uint32) {
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(playerIndex), unit, flags)
+			s.Players.UnmarkMinimapObject_417300(ntype.PlayerInd(playerIndex), unit, flags)
 		},
 		SoloMonsterKillReward: soloMonsterKillRewardCall4EE500,
 		MakeScorch:            Nox_xxx_sMakeScorch_537AF0,

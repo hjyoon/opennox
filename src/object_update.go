@@ -66,7 +66,7 @@ func nox_xxx_updatePlayer_4F8100(u *server.Object) {
 	if u2 == nil {
 		u2 = pl.PlayerUnit
 	}
-	pl.SetPos3632(u2.Pos())
+	pl.SetViewCenter(u2.Pos())
 	if ud.Field40_0 != 0 {
 		ud.Field40_0--
 	}
@@ -764,75 +764,75 @@ func (s *Server) nox_xxx_teleportAllPixies_4FD090(u *server.Object) {
 	)
 }
 
-func nox_xxx_updatePlayerObserver_4E62F0(a1p *server.Object) {
+func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 	s := noxServer
-	u := asObjectS(a1p)
-	ud := (*server.PlayerUpdateData)(u.UpdateData)
-	pl := ud.Player
+	unit := asObjectS(playerUnit)
+	update := (*server.PlayerUpdateData)(unit.UpdateData)
+	observer := update.Player
 	playerObserverPrepare_4E62F0(
-		&ud.TeleportMarkers,
-		u.NeedSync,
+		&update.TeleportMarkers,
+		unit.NeedSync,
 		noxflags.HasEngine(noxflags.EngineReplayRead),
-		func() *server.Object { return pl.CameraFollowObj },
-		pl.SetPos3632,
+		func() *server.Object { return observer.CameraFollowObj },
+		observer.SetViewCenter,
 	)
-	cb := s.Players.Control.Player(pl.Index())
-	if cb.First() == nil {
+	controls := s.Players.Control.Player(observer.Index())
+	if controls.First() == nil {
 		return
 	}
-	pl.Field3688 = 0
-	for it := cb.First(); it != nil; it = cb.Next() {
-		if it.Code == player.CCMoveForward {
-			if pl.Field3672 == 0 {
-				pl.Field3688 = 1
-				if pl.Field3692 == 0 {
-					s.PlayerLeaveMonsterObserver(pl)
+	observer.ObserverMovePressed = 0
+	for control := controls.First(); control != nil; control = controls.Next() {
+		if control.Code == player.CCMoveForward {
+			if observer.ObserverFreeCamera == 0 {
+				observer.ObserverMovePressed = 1
+				if observer.ObserverMoveWasPressed == 0 {
+					s.PlayerLeaveMonsterObserver(observer)
 				}
-				it.Active = false
-			} else if pl.Field3672 == 1 {
+				control.Active = false
+			} else if observer.ObserverFreeCamera == 1 {
 				if pos, ok := playerObserverPanCamera_4E62F0(
-					pl.Pos3632(),
-					int32(pl.CursorVec.X),
-					int32(pl.CursorVec.Y),
+					observer.ViewCenter(),
+					int32(observer.CursorVec.X),
+					int32(observer.CursorVec.Y),
 					s.Map.ValidIndexPos,
 				); ok {
-					pl.SetPos3632(pos)
+					observer.SetViewCenter(pos)
 				}
 			}
 			continue
 		}
-		if it.Code != player.CCAction {
-			if it.Code != player.CCJump {
+		if control.Code != player.CCAction {
+			if control.Code != player.CCJump {
 				continue
 			}
-			if nox_xxx_playerGetPossess_4DDF30(u.SObj()) == nil && !noxflags.HasGame(noxflags.GameModeQuest) {
-				found := playerObserverClosestOwnedMonster_4E6800(u.SObj(), &pl.Pos3632Vec, s.Map.EachObjInRect)
-				if found != nil && found != pl.CameraFollowObj {
-					playerCameraFollow_4E6060(pl.PlayerUnit, found)
-					pl.Field3672 = 0
+			if nox_xxx_playerGetPossess_4DDF30(unit.SObj()) == nil && !noxflags.HasGame(noxflags.GameModeQuest) {
+				found := playerObserverClosestOwnedMonster_4E6800(unit.SObj(), &observer.ViewCenterPos, s.Map.EachObjInRect)
+				if found != nil && found != observer.CameraFollowObj {
+					playerCameraFollow_4E6060(observer.PlayerUnit, found)
+					observer.ObserverFreeCamera = 0
 				} else {
-					playerCameraUnlock_4E6040(pl.PlayerUnit)
-					pl.Field3672 = 1
+					playerCameraUnlock_4E6040(observer.PlayerUnit)
+					observer.ObserverFreeCamera = 1
 				}
 				continue
 			}
 		}
-		if legacy.InternetGameFlag_85B7B0() != 0 && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && legacy.Sub_509CF0(pl.Field2096(), pl.PlayerClass(), pl.Field2068) == 0 {
-			s.NetInformTextMsg(pl.PlayerIndex(), 17, 0)
-			it.Active = false
+		if legacy.InternetGameFlag_85B7B0() != 0 && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && legacy.Sub_509CF0(observer.Field2096(), observer.PlayerClass(), observer.Field2068) == 0 {
+			s.NetInformTextMsg(observer.PlayerIndex(), 17, 0)
+			control.Active = false
 			continue
 		}
-		if pl.StatusFlags&0x20 != 0 {
-			s.PlayerLeaveMonsterObserver(pl)
-			it.Active = false
+		if observer.StatusFlags&0x20 != 0 {
+			s.PlayerLeaveMonsterObserver(observer)
+			control.Active = false
 			continue
 		}
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			if playerObserverHandleQuest_4E62F0(
-				u.SObj(),
-				ud,
-				pl,
-				it,
+				unit.SObj(),
+				update,
+				observer,
+				control,
 				playerObserverQuestHooks_4E62F0{
 					loading: func(unit *server.Object) {
 						s.NetPriMsgToPlayer(unit, "MainBG.wnd:Loading", 0)
@@ -853,35 +853,35 @@ func nox_xxx_updatePlayerObserver_4E62F0(a1p *server.Object) {
 				continue
 			}
 		} else if playerObserverMustLeaveForGameState_4E62F0(
-			pl,
+			observer,
 			func() bool { return legacy.Sub_40A740() != 0 },
 			func() bool { return noxflags.HasGame(noxflags.GameFlag16) },
 			func() bool { return legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0 },
-			func(pl *server.Player) bool { return legacy.Sub_40AA70(pl) != 0 },
+			func(observer *server.Player) bool { return legacy.Sub_40AA70(observer) != 0 },
 		) {
-			s.PlayerLeaveMonsterObserver(pl)
-			it.Active = false
+			s.PlayerLeaveMonsterObserver(observer)
+			control.Active = false
 			continue
 		}
-		if noxflags.HasEngine(noxflags.EngineNoRendering) && u.SObj() == s.Players.HostUnit() {
-			it.Active = false
+		if noxflags.HasEngine(noxflags.EngineNoRendering) && unit.SObj() == s.Players.HostUnit() {
+			control.Active = false
 			continue
 		}
-		if nox_xxx_playerGetPossess_4DDF30(u.SObj()) == nil {
-			legacy.Sub_4DF3C0(pl)
-			legacy.Nox_xxx_playerLeaveObserver_0_4E6AA0(pl)
-			playerCameraUnlock_4E6040(u.SObj())
+		if nox_xxx_playerGetPossess_4DDF30(unit.SObj()) == nil {
+			legacy.Sub_4DF3C0(observer)
+			legacy.Nox_xxx_playerLeaveObserver_0_4E6AA0(observer)
+			playerCameraUnlock_4E6040(unit.SObj())
 			if !noxflags.HasGame(noxflags.GameModeQuest) {
-				v22 := s.nox_xxx_mapFindPlayerStart_4F7AB0(pl.PlayerUnit)
-				asObjectS(pl.PlayerUnit).SetPos(v22)
+				spawnPos := s.nox_xxx_mapFindPlayerStart_4F7AB0(observer.PlayerUnit)
+				asObjectS(observer.PlayerUnit).SetPos(spawnPos)
 			}
-			it.Active = false
+			control.Active = false
 			continue
 		}
-		nox_xxx_playerObserveClear_4DDEF0(u.SObj())
-		it.Active = false
+		nox_xxx_playerObserveClear_4DDEF0(unit.SObj())
+		control.Active = false
 	}
-	pl.Field3692 = pl.Field3688
+	observer.ObserverMoveWasPressed = observer.ObserverMovePressed
 }
 
 func nox_xxx_updateProjectile_53AC10(obj *server.Object) {

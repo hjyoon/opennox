@@ -180,7 +180,7 @@ func flagPickupCTFNative4EA490(
 
 func flagPickupCTFMarkMinimapAll4EA490(s *Server, obj *Object, flags uint32) {
 	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		s.Players.Nox_xxx_netMarkMinimapObject_417190(player.PlayerIndex(), obj, flags)
+		s.Players.MarkMinimapObject_417190(player.PlayerIndex(), obj, flags)
 	}
 }
 
@@ -222,7 +222,7 @@ func flagPickupCTFServerDeps4EA490(
 		inventoryPut:   runtime.InventoryPut,
 		reportObject:   runtime.ReportObject,
 		unmarkMinimap: func(obj *Object, flags uint32) {
-			s.Players.Nox_xxx_netUnmarkMinimapSpec_417470(obj, flags)
+			s.Players.UnmarkMinimapReasonsForAll_417470(obj, flags)
 		},
 		purgeBuffs: func(obj *Object) {
 			s.FlagPickupBuffPurge4EA7A0(obj, runtime.BuffPurge)

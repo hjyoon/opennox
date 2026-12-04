@@ -124,7 +124,7 @@ func crownPickupServerDeps4F3400(
 		},
 		informPickup: s.crownPickupInformAll4F3400,
 		unmarkMinimap: func(obj *Object, flags uint32) {
-			s.Players.Nox_xxx_netUnmarkMinimapSpec_417470(obj, flags)
+			s.Players.UnmarkMinimapReasonsForAll_417470(obj, flags)
 		},
 	}
 }

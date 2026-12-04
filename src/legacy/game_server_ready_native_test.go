@@ -67,14 +67,14 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 	const index = 7
 	player := s.Players.ByIndRaw(index)
 	player.Active, player.PlayerInd, player.PlayerUnit, player.StatusFlags = 1, index, initial, 1
-	t.Cleanup(func() { s.Players.Nox_xxx_netUnmarkMinimapObj_417300(index, flag, ^uint32(0)) })
+	t.Cleanup(func() { s.Players.UnmarkMinimapObject_417300(index, flag, ^uint32(0)) })
 
 	var trace []string
 	fixture := &gameServerReadyFixture{srv: s}
 	GetServer = func() Server { return fixture }
 	fixture.walls = func(got int) {
 		trace = append(trace, "walls")
-		if got != index || player.StatusFlags != 0x11 || player.Pos3632Vec != live.PosVec ||
+		if got != index || player.StatusFlags != 0x11 || player.ViewCenterPos != live.PosVec ||
 			!player.MinimapTracks(flag) || player.MinimapTracks(other) {
 			t.Fatal("wall notification preceded the timestamp, observer position, or flag update")
 		}
@@ -99,7 +99,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 	}
 	Nox_xxx_playerLeaveObserver_0_4E6AA0 = func(got *server.Player) {
 		trace = append(trace, "leave observer")
-		if got != player || got.Pos3632Vec != live.PosVec {
+		if got != player || got.ViewCenterPos != live.PosVec {
 			t.Fatal("observer mode received the wrong player or position")
 		}
 	}

@@ -221,13 +221,13 @@ func nox_xxx_unitTransferSlaves_4EC4B0(obj *nox_object_t) {
 //export nox_xxx_netMarkMinimapObject_417190
 func nox_xxx_netMarkMinimapObject_417190(a1_cgo int32, obj *nox_object_t, a3 uint32) {
 	a1 := int(a1_cgo)
-	GetServer().S().Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(a1), asObjectS(obj), a3)
+	GetServer().S().Players.MarkMinimapObject_417190(ntype.PlayerInd(a1), asObjectS(obj), a3)
 }
 
 //export nox_xxx_netUnmarkMinimapObj_417300
 func nox_xxx_netUnmarkMinimapObj_417300(a1_cgo int32, obj *nox_object_t, a3 uint32) {
 	a1 := int(a1_cgo)
-	GetServer().S().Players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(a1), asObjectS(obj), a3)
+	GetServer().S().Players.UnmarkMinimapObject_417300(ntype.PlayerInd(a1), asObjectS(obj), a3)
 }
 
 //export sub_417270

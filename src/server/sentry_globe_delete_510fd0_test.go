@@ -33,7 +33,7 @@ func TestSentryGlobeFreeObject510FD0UnlinksBeforeRelease(t *testing.T) {
 				player := &s.Players.list[index]
 				player.Active, player.PlayerInd = 1, byte(index)
 				player.Field10, player.Field12 = 20, 20
-				player.Pos3632Vec = types.Ptf(100, 100)
+				player.ViewCenterPos = types.Ptf(100, 100)
 
 				var linked []*Object
 				for i := 0; i < 3; i++ {

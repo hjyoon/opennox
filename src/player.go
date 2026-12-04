@@ -458,7 +458,7 @@ func nox_xxx_playerObserveMonster_4DDE80(cplayer, cunit *server.Object) {
 	}
 	legacy.Nox_xxx_netNeedTimestampStatus_4174F0(pl, 2)
 	pl.CameraFollow(targ)
-	_ = nox_xxx_updatePlayerObserver_4E62F0
+	_ = updatePlayerObserver_4E62F0
 	pu.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()
 }
 
@@ -495,8 +495,8 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 	for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
 		u := it.PlayerUnit
 		if u != nil && it != pl {
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(pli, u, 3)
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(it.PlayerIndex(), pl.PlayerUnit, 3)
+			s.Players.UnmarkMinimapObject_417300(pli, u, 3)
+			s.Players.UnmarkMinimapObject_417300(it.PlayerIndex(), pl.PlayerUnit, 3)
 		}
 	}
 	if pl.PlayerUnit != nil {

@@ -159,7 +159,7 @@ func Sub_4DBA30(switchToSolo bool) {
 			netMonitorCreatureNative4D9250(srv, playerInd, obj)
 		},
 		markMinimap: func(playerInd byte, obj *server.Object) {
-			srv.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, 1)
+			srv.Players.MarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, 1)
 		},
 	})
 	Nox_xxx_gameSetSwitchSolo_4DB220(0)

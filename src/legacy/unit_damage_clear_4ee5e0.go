@@ -48,7 +48,7 @@ func unitDamageClearMonsterDie4EE5E0(unit *server.Object) {
 			s.Nox_xxx_netFxShield_0_4D9200(index, obj)
 		},
 		UnmarkMinimap: func(index int, obj *server.Object, flags uint32) {
-			s.Players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(index), obj, flags)
+			s.Players.UnmarkMinimapObject_417300(ntype.PlayerInd(index), obj, flags)
 		},
 		DropAllItems: func(obj *server.Object) {
 			dropAllItemsCall4EDA40(obj)

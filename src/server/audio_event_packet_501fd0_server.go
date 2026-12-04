@@ -44,7 +44,7 @@ func (s *Server) SendAudioEvent501FD0(
 			return (*PlayerUpdateData)(update).Player
 		},
 		loadPlayerPositionX: func(player *Player) float32 {
-			return player.Pos3632Vec.X
+			return player.ViewCenterPos.X
 		},
 		floatToInt:      audioEventZoneFloatToInt501C00,
 		loadWindowWidth: runtime.WindowWidth,

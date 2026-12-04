@@ -789,8 +789,8 @@ func (s *Server) EarthquakeFromNative4D9110(pos *types.Pointf, jiggle int32) {
 func (s *Server) sendEarthquake4D9110(player *Player, center types.Pointf, strength int) {
 	// GAME.EXE keeps the coordinate deltas and the scaled distance in x87
 	// registers. FCOM tests C0, so an unordered distance reaches truncation.
-	dx := logicRandomFloatAddChop53_416030(float64(center.X), -float64(player.Pos3632Vec.X))
-	dy := logicRandomFloatAddChop53_416030(float64(center.Y), -float64(player.Pos3632Vec.Y))
+	dx := logicRandomFloatAddChop53_416030(float64(center.X), -float64(player.ViewCenterPos.X))
+	dy := logicRandomFloatAddChop53_416030(float64(center.Y), -float64(player.ViewCenterPos.Y))
 	xSquared := logicRandomFloatMulChop53_416030(dx, dx)
 	ySquared := logicRandomFloatMulChop53_416030(dy, dy)
 	squared := logicRandomFloatAddChop53_416030(xSquared, ySquared)

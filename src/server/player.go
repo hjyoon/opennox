@@ -456,113 +456,113 @@ func (s *serverPlayers) CheckXxx(obj *Object) bool {
 	return (s.playersXxx & (uint32(1) << obj.UpdateDataPlayer().Player.PlayerInd)) != 0
 }
 
-func (s *serverPlayers) Nox_xxx_netMarkMinimapObject_417190(pind ntype.PlayerInd, obj *Object, flags uint32) int32 {
-	if pind < 0 || pind >= common.MaxPlayers || obj == nil {
+func (s *serverPlayers) MarkMinimapObject_417190(playerIndex ntype.PlayerInd, obj *Object, reasons uint32) int32 {
+	if playerIndex < 0 || playerIndex >= common.MaxPlayers || obj == nil {
 		return 0
 	}
-	pl := s.ByIndRaw(pind)
-	if pl.Field4580 != nil {
-		if pl.Field4580.Field4 == obj {
-			pl.Field4580.Field0 |= flags
+	recipient := s.ByIndRaw(playerIndex)
+	if recipient.MinimapTrackHead != nil {
+		if recipient.MinimapTrackHead.Object == obj {
+			recipient.MinimapTrackHead.Reasons |= reasons
 			return 1
 		}
-		for it := pl.Field4580.Field8; it != nil && it != pl.Field4580; it = it.Field8 {
-			if it.Field4 == obj {
-				it.Field0 |= flags
+		for entry := recipient.MinimapTrackHead.Next; entry != nil && entry != recipient.MinimapTrackHead; entry = entry.Next {
+			if entry.Object == obj {
+				entry.Reasons |= reasons
 				return 1
 			}
 		}
 	}
-	m, _ := alloc.New(MinimapItem{})
-	if m == nil {
+	track, _ := alloc.New(MinimapItem{})
+	if track == nil {
 		return 0
 	}
-	m.Field4 = obj
-	m.Field0 = flags
-	if pl.Field4580 != nil {
-		m.Field8 = pl.Field4580
-		m.Field12 = pl.Field4580.Field12
-		pl.Field4580.Field12 = m
-		m.Field12.Field8 = m
-		pl.Field4580 = m
+	track.Object = obj
+	track.Reasons = reasons
+	if recipient.MinimapTrackHead != nil {
+		track.Next = recipient.MinimapTrackHead
+		track.Prev = recipient.MinimapTrackHead.Prev
+		recipient.MinimapTrackHead.Prev = track
+		track.Prev.Next = track
+		recipient.MinimapTrackHead = track
 	} else {
-		pl.Field4580 = m
-		m.Field12 = m
-		m.Field8 = m
+		recipient.MinimapTrackHead = track
+		track.Prev = track
+		track.Next = track
 	}
 	obj.SetXStatus(1)
 	return 1
 }
 
-func (s *serverPlayers) Nox_xxx_netUnmarkMinimapSpec_417470(obj *Object, flags uint32) {
+func (s *serverPlayers) UnmarkMinimapReasonsForAll_417470(obj *Object, flags uint32) {
 	for it := s.First(); it != nil; it = s.Next(it) {
-		s.Nox_xxx_netUnmarkMinimapObj_417300(it.PlayerIndex(), obj, flags)
+		s.UnmarkMinimapObject_417300(it.PlayerIndex(), obj, flags)
 	}
 }
 
-func (s *serverPlayers) Nox_xxx_netUnmarkMinimapObj_417300(pind ntype.PlayerInd, obj *Object, flags uint32) int32 {
-	if pind < 0 || pind >= common.MaxPlayers {
+func (s *serverPlayers) UnmarkMinimapObject_417300(playerIndex ntype.PlayerInd, obj *Object, reasons uint32) int32 {
+	if playerIndex < 0 || playerIndex >= common.MaxPlayers {
 		return 0
 	}
 	if obj == nil {
 		return 0
 	}
-	pl := s.ByIndRaw(pind)
-	m := pl.Field4580
-	if m == nil {
+	recipient := s.ByIndRaw(playerIndex)
+	track := recipient.MinimapTrackHead
+	if track == nil {
 		return 0
 	}
 	for {
-		v6 := m.Field8
-		if m.Field4 == obj {
+		next := track.Next
+		if track.Object == obj {
 			break
 		}
-		if v6 == pl.Field4580 {
+		if next == recipient.MinimapTrackHead {
 			return 0
 		}
-		m = m.Field8
-		if v6 == nil {
+		track = track.Next
+		if next == nil {
 			return 0
 		}
 	}
-	m.Field0 &^= flags
-	if m.Field0 != 0 {
+	track.Reasons &^= reasons
+	if track.Reasons != 0 {
 		return 0
 	}
-	v8 := pl.Field4580
-	if v8.Field8 == v8 {
-		pl.Field4580 = nil
+	head := recipient.MinimapTrackHead
+	if head.Next == head {
+		recipient.MinimapTrackHead = nil
 	} else {
-		if v8 == m {
-			pl.Field4580 = m.Field8
+		if head == track {
+			recipient.MinimapTrackHead = track.Next
 		}
-		m.Field8.Field12 = m.Field12
-		m.Field12.Field8 = m.Field8
+		track.Next.Prev = track.Prev
+		track.Prev.Next = track.Next
 	}
-	alloc.Free(m)
-	v9 := int32(obj.XStatusFlags)
-	*(*uint8)(unsafe.Pointer(&v9)) = uint8(int8(v9 & 0xFE))
-	obj.XStatusFlags = uint32(v9)
+	alloc.Free(track)
+	xStatus := int32(obj.XStatusFlags)
+	*(*uint8)(unsafe.Pointer(&xStatus)) = uint8(int8(xStatus & 0xFE))
+	obj.XStatusFlags = uint32(xStatus)
 	return 1
 }
 
-func (s *serverPlayers) Nox_xxx_netMinimapUnmark4All_417430(obj *Object) {
+func (s *serverPlayers) UnmarkMinimapObjectForAll_417430(obj *Object) {
 	for pl := s.First(); pl != nil; pl = s.Next(pl) {
-		s.Nox_xxx_netUnmarkMinimapObj_417300(pl.PlayerIndex(), obj, 3)
+		s.UnmarkMinimapObject_417300(pl.PlayerIndex(), obj, 3)
 	}
 }
 
-func (s *serverPlayers) Sub_4172C0(pind ntype.PlayerInd) *Object {
-	if pind < 0 && pind >= common.MaxPlayers {
+func (s *serverPlayers) NextMinimapObject_4172C0(playerIndex ntype.PlayerInd) *Object {
+	if playerIndex < 0 && playerIndex >= common.MaxPlayers {
 		return nil
 	}
-	pl := s.ByIndRaw(pind)
-	if pl.Field4580 == nil {
+	recipient := s.ByIndRaw(playerIndex)
+	if recipient.MinimapTrackHead == nil {
 		return nil
 	}
-	p := pl.Field4580.Field4
-	pl.Field4580 = pl.Field4580.Field8
-	return p
+	obj := recipient.MinimapTrackHead.Object
+	recipient.MinimapTrackHead = recipient.MinimapTrackHead.Next
+	return obj
 }
 
 func (s *serverPlayers) AnyXxx() bool {
@@ -586,25 +586,25 @@ type PlayerJournal struct {
 }
 
 type MinimapItem struct {
-	Field0  uint32
-	Field4  *Object
-	Field8  *MinimapItem
-	Field12 *MinimapItem
+	Reasons uint32       // PE32 offset 0. Tracking reason mask stored at 0041721A.
+	Object  *Object      // PE32 offset 4. Tracked object stored at 00417217.
+	Next    *MinimapItem // PE32 offset 8. Circular successor linked at 00417226.
+	Prev    *MinimapItem // PE32 offset 12. Circular predecessor linked at 00417235.
 }
 
 // MinimapTracks reports whether obj is present in the player's circular
 // minimap list. The list nodes contain native pointers, so keep traversal in
 // Go instead of exposing their host-dependent layout to legacy C code.
 func (p *Player) MinimapTracks(obj *Object) bool {
-	if p == nil || obj == nil || p.Field4580 == nil {
+	if p == nil || obj == nil || p.MinimapTrackHead == nil {
 		return false
 	}
-	first := p.Field4580
-	for it := first; it != nil; it = it.Field8 {
-		if it.Field4 == obj {
+	first := p.MinimapTrackHead
+	for it := first; it != nil; it = it.Next {
+		if it.Object == obj {
 			return true
 		}
-		if it.Field8 == first {
+		if it.Next == first {
 			break
 		}
 	}
@@ -615,14 +615,14 @@ func (p *Player) MinimapTracks(obj *Object) bool {
 // minimap list. A malformed list that terminates at nil is counted only up to
 // that point rather than dereferencing a stale link.
 func (p *Player) MinimapTrackCount() int {
-	if p == nil || p.Field4580 == nil {
+	if p == nil || p.MinimapTrackHead == nil {
 		return 0
 	}
-	first := p.Field4580
+	first := p.MinimapTrackHead
 	count := 0
-	for it := first; it != nil; it = it.Field8 {
+	for it := first; it != nil; it = it.Next {
 		count++
-		if it.Field8 == first {
+		if it.Next == first {
 			break
 		}
 	}
@@ -657,96 +657,96 @@ var (
 )
 
 type Player struct {
-	ArmorEquip            uint32             // 0, 0
-	WeaponEquip           uint32             // 1, 4
-	Field8                uint16             // 2, 8
-	Field10               uint16             // 2, 10
-	Field12               uint16             // 3, 12
-	field14               uint16             // 3, 14
-	NetData16             [255]PlayerNetData // 4, 16
-	PlayerUnit            *Object            // 514, 2056
-	NetCodeVal            uint32             // 515, 2060
-	PlayerInd             byte               // 516, 2064
-	_                     [3]byte            // 516, 2065
-	Field2068             uint32             // 517, 2068
-	Field2072             [10]uint16         // 518, 2072
-	Active                byte               // 523, 2092
-	_                     [3]byte            // 523, 2093
-	Field2096Buf          [12]byte           // 524, 2096
-	Field2108             uint32             // 527, 2108
-	SerialBuf             [22]byte           // 528, 2112
-	field2134             byte
-	Field2135             byte
-	Lessons               int32  // 534, 2136
-	Field2140             uint32 // 535, 2140
-	Field2144             uint32 // 536, 2144
-	field2148             uint32 // 537, 2148
-	Field2152             uint32 // 538, 2152
-	Field2156             uint32 // 539, 2156
-	TreasureReportFrame   uint32 // 540, 2160
-	GoldVal               uint32 // 541, 2164
-	Field2168             uint32 // 542, 2168
-	EquipmentEnchantCache byte   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.
-	_                     [3]byte
-	HealthReportFrame     uint32 // 544, 2176
-	ManaReportFrame       uint32 // 545, 2180
-	StatsReportPending    byte
-	info                  [97]byte         // 2185
-	Field2282             uint16           // 2282
-	CursorVec             image.Point      // 2284
-	Colors                PlayerUnitColors // 573, 2292
-	Field2316             uint32           // 579, 2316
-	Field2320             uint32           // 580, 2320
-	Weapon                EquipWeaponData  // 581, 2324
-	Armor                 EquipArmorData   // 743, 2972
-	Frame3596             uint32
-	Field3600             uint32         // 900, 3600
-	Field3604             uint32         // 901, 3604
-	field3608             uint32         // 902, 3608
-	field3612             uint32         // 903, 3612
-	field3616             uint32         // 904, 3616
-	field3620             uint32         // 905, 3620
-	field3624             uint32         // 906, 3624
-	CameraFollowObj       *Object        // 907, 3628
-	Pos3632Vec            types.Pointf   // 908, 3632
-	SpellTarget           *Object        // PE32 offset 3640.
-	Journal               *PlayerJournal // 911, 3644, pointer to journal
-	SummonOrderAll        uint32         // 912, 3648
-	field3652             uint32
-	Field3656             uint32
-	field3660             uint32
-	field3664             uint32
-	field3668             uint32
-	Field3672             uint32 // 3672
-	Field3676             byte   // 3676, TODO: status?
-	_                     [3]byte
-	StatusFlags           uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
-	Level                 uint8  // 921, 3684
-	_                     [3]byte
-	Field3688             uint32
-	Field3692             uint32
-	SpellLvl              [137]uint32 // 3696
-	BeastScrollLvl        [41]uint32  // 4244
-	chapterLossSeen       [11]uint32
-	PeerUpdateFrames      [32]uint32   `json:"-"` // original4452; recipient cache indexed by the reported player slot
-	Field4580             *MinimapItem // 1145, 4580
-	ProtUnitHPCur         uint32       // 1146, 4584
-	ProtPlayerGold        uint32       // 1147, 4588
-	ProtUnitHPMax         uint32       // 1148, 4592
-	ProtUnitManaCur       uint32       // 1149, 4596
-	ProtUnitManaMax       uint32       // 1150, 4600
-	ProtUnitExperience    uint32       // 1151, 4604
-	ProtUnitMass          uint32       // 1152, 4608
-	ProtUnitBuffs         uint32       // 1153, 4612
-	ProtPlayerClass       uint32       // 1154, 4616
-	ProtPlayerField2235   uint32       // 1155, 4620
-	ProtPlayerField2239   uint32       // 1156, 4624
-	ProtPlayerOrigName    uint32       // 1157, 4628
-	Prot4632              uint32       // 1158, 4632
-	Prot4636              uint32       // 1159, 4636
-	Prot4640              uint32       // 1160, 4640
-	ProtPlayerLevel       uint32       // 1161, 4644
-	Field4648             int32        // 1162, 4648
+	ArmorEquip             uint32             // 0, 0
+	WeaponEquip            uint32             // 1, 4
+	Field8                 uint16             // 2, 8
+	Field10                uint16             // 2, 10
+	Field12                uint16             // 3, 12
+	field14                uint16             // 3, 14
+	NetData16              [255]PlayerNetData // 4, 16
+	PlayerUnit             *Object            // 514, 2056
+	NetCodeVal             uint32             // 515, 2060
+	PlayerInd              byte               // 516, 2064
+	_                      [3]byte            // 516, 2065
+	Field2068              uint32             // 517, 2068
+	Field2072              [10]uint16         // 518, 2072
+	Active                 byte               // 523, 2092
+	_                      [3]byte            // 523, 2093
+	Field2096Buf           [12]byte           // 524, 2096
+	Field2108              uint32             // 527, 2108
+	SerialBuf              [22]byte           // 528, 2112
+	field2134              byte
+	Field2135              byte
+	Lessons                int32  // 534, 2136
+	Field2140              uint32 // 535, 2140
+	Field2144              uint32 // 536, 2144
+	field2148              uint32 // 537, 2148
+	Field2152              uint32 // 538, 2152
+	Field2156              uint32 // 539, 2156
+	TreasureReportFrame    uint32 // 540, 2160
+	GoldVal                uint32 // 541, 2164
+	Field2168              uint32 // 542, 2168
+	EquipmentEnchantCache  byte   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.
+	_                      [3]byte
+	HealthReportFrame      uint32 // 544, 2176
+	ManaReportFrame        uint32 // 545, 2180
+	StatsReportPending     byte
+	info                   [97]byte         // 2185
+	Field2282              uint16           // 2282
+	CursorVec              image.Point      // 2284
+	Colors                 PlayerUnitColors // 573, 2292
+	Field2316              uint32           // 579, 2316
+	Field2320              uint32           // 580, 2320
+	Weapon                 EquipWeaponData  // 581, 2324
+	Armor                  EquipArmorData   // 743, 2972
+	Frame3596              uint32
+	Field3600              uint32         // 900, 3600
+	Field3604              uint32         // 901, 3604
+	field3608              uint32         // 902, 3608
+	field3612              uint32         // 903, 3612
+	field3616              uint32         // 904, 3616
+	field3620              uint32         // 905, 3620
+	field3624              uint32         // 906, 3624
+	CameraFollowObj        *Object        // PE32 offset 3628. Follow target assigned at 004E608A.
+	ViewCenterPos          types.Pointf   // PE32 offset 3632. Camera center copied at 004E6367 and read for visibility at 005194DC.
+	SpellTarget            *Object        // PE32 offset 3640.
+	Journal                *PlayerJournal // 911, 3644, pointer to journal
+	SummonOrderAll         uint32         // 912, 3648
+	field3652              uint32
+	Field3656              uint32
+	field3660              uint32
+	field3664              uint32
+	field3668              uint32
+	ObserverFreeCamera     uint32 // PE32 offset 3672. Mode 1 pans with the cursor, as selected at 004E6696.
+	Field3676              byte   // 3676, TODO: status?
+	_                      [3]byte
+	StatusFlags            uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
+	Level                  uint8  // 921, 3684
+	_                      [3]byte
+	ObserverMovePressed    uint32      // PE32 offset 3688. Forward input in the current follow-camera batch, set at 004E66A6.
+	ObserverMoveWasPressed uint32      // PE32 offset 3692. Forward input from the previous processed batch, stored at 004E67EA.
+	SpellLvl               [137]uint32 // 3696
+	BeastScrollLvl         [41]uint32  // 4244
+	chapterLossSeen        [11]uint32
+	PeerUpdateFrames       [32]uint32   `json:"-"` // original4452; recipient cache indexed by the reported player slot
+	MinimapTrackHead       *MinimapItem // PE32 offset 4580. Circular tracking list head stored at 00417241.
+	ProtUnitHPCur          uint32       // 1146, 4584
+	ProtPlayerGold         uint32       // 1147, 4588
+	ProtUnitHPMax          uint32       // 1148, 4592
+	ProtUnitManaCur        uint32       // 1149, 4596
+	ProtUnitManaMax        uint32       // 1150, 4600
+	ProtUnitExperience     uint32       // 1151, 4604
+	ProtUnitMass           uint32       // 1152, 4608
+	ProtUnitBuffs          uint32       // 1153, 4612
+	ProtPlayerClass        uint32       // 1154, 4616
+	ProtPlayerField2235    uint32       // 1155, 4620
+	ProtPlayerField2239    uint32       // 1156, 4624
+	ProtPlayerOrigName     uint32       // 1157, 4628
+	Prot4632               uint32       // 1158, 4632
+	Prot4636               uint32       // 1159, 4636
+	Prot4640               uint32       // 1160, 4640
+	ProtPlayerLevel        uint32       // 1161, 4644
+	Field4648              int32        // 1162, 4648
 
 	questStagesCleared       uint32 // PE32 offset 4652. Incremented at 004D6110 on a stage exit or the timed exit.
 	field4656                uint32 // PE32 offset 4656. Cleared by 004D6000 and read as a word at 004D62CD for the full Quest report.
@@ -840,11 +840,11 @@ func (p *Player) SetCursorPos(pos image.Point) {
 	p.CursorVec = pos
 }
 
-func (p *Player) Pos3632() types.Pointf {
+func (p *Player) ViewCenter() types.Pointf {
 	if p == nil {
 		return types.Pointf{}
 	}
-	return p.Pos3632Vec
+	return p.ViewCenterPos
 }
 
 // LocalPolygonID is the polygon selected by the local host client. The
@@ -940,8 +940,8 @@ func (obj *Object) RecordMonsterKilled4D6170() {
 	obj.ControllingPlayer().RecordMonsterKilled()
 }
 
-func (p *Player) SetPos3632(pt types.Pointf) {
-	p.Pos3632Vec = pt
+func (p *Player) SetViewCenter(pos types.Pointf) {
+	p.ViewCenterPos = pos
 }
 
 func (p *Player) reset(ind ntype.PlayerInd) {

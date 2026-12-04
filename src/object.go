@@ -735,7 +735,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	if obj.Class().Has(object.ClassPlayer) {
 		pl := obj.UpdateDataPlayer().Player
 		if pl.CameraFollowObj == nil && pl.StatusFlags&0x3 == 0 {
-			pl.Pos3632Vec = obj.PosVec
+			pl.ViewCenterPos = obj.PosVec
 		}
 	}
 }
@@ -843,7 +843,7 @@ func (obj *Object) CallUpdate() {
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePlayer_4F8100()):
 		nox_xxx_updatePlayer_4F8100(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()):
-		nox_xxx_updatePlayerObserver_4E62F0(obj.SObj())
+		updatePlayerObserver_4E62F0(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updateHarpoon_54F380()):
 		nox_xxx_updateHarpoon_54F380(obj.SObj())
 	case unsafe.Pointer(legacy.Get_nox_xxx_updatePixie_53CD20()):

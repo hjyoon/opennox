@@ -191,7 +191,7 @@ func (s *Server) defaultDropInformAll4ED290(code uint8, netCode, material uint32
 
 func (s *Server) defaultDropMarkMinimapAll4ED290(obj *Object, flags uint32) {
 	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		s.Players.Nox_xxx_netMarkMinimapObject_417190(player.PlayerIndex(), obj, flags)
+		s.Players.MarkMinimapObject_417190(player.PlayerIndex(), obj, flags)
 	}
 }
 

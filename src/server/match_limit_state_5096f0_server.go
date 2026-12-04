@@ -61,10 +61,10 @@ func (s *Server) matchLimitStateNative5096F0(
 			noxflags.SetGame(noxflags.GameFlag(flags))
 		},
 		loadPositionX: func(player *Player) float32 {
-			return player.Pos3632Vec.X
+			return player.ViewCenterPos.X
 		},
 		loadPositionY: func(player *Player) float32 {
-			return player.Pos3632Vec.Y
+			return player.ViewCenterPos.Y
 		},
 		loadPlayerIndex: func(player *Player) uint8 {
 			return player.PlayerInd

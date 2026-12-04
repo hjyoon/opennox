@@ -38,7 +38,7 @@ func TestEarthquakeJigglePacketsUseNativeDistanceAndQueue(t *testing.T) {
 	}
 	for i, row := range rows {
 		player := srv.Players.NewRaw(101 + i)
-		player.Pos3632Vec = row.pos
+		player.ViewCenterPos = row.pos
 		if row.hasUnit {
 			unit, freeUnit := alloc.NewHigh(server.Object{})
 			t.Cleanup(freeUnit)

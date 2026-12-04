@@ -56,8 +56,8 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 		if peer.PlayerUnit == nil || peer == player {
 			continue
 		}
-		world.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(index), peer.PlayerUnit, 1)
-		world.Players.Nox_xxx_netMarkMinimapObject_417190(peer.PlayerIndex(), player.PlayerUnit, 1)
+		world.Players.MarkMinimapObject_417190(ntype.PlayerInd(index), peer.PlayerUnit, 1)
+		world.Players.MarkMinimapObject_417190(peer.PlayerIndex(), player.PlayerUnit, 1)
 		netSendSimpleObjectCall4DF360(int32(peer.Index()), player.PlayerUnit)
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			world.NetSendTeamHealth4D8670(peer.Index(), player.PlayerUnit)
@@ -93,7 +93,7 @@ func initializeIncomingPlayer4DDF60(player *server.Player, position types.Pointf
 	initialize()
 	player.Field3676 = 3
 	if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
-		player.SetPos3632(position)
+		player.SetViewCenter(position)
 	}
 }
 
@@ -168,7 +168,7 @@ func revealMinimapObjectives4DE380(recipient int32) {
 	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
 		typeID := uint32(obj.TypeInd)
 		if obj.Flags().Has(object.FlagActive) && (typeID == *ball || typeID == *crown) {
-			s.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(recipient), obj, 1)
+			s.Players.MarkMinimapObject_417190(ntype.PlayerInd(recipient), obj, 1)
 		}
 	}
 }

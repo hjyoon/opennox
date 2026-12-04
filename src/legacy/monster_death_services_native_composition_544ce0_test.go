@@ -188,8 +188,8 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 			p.Owners[i].UpdateData = unsafe.Pointer(&p.Updates[i])
 			p.Updates[i].Player = players[i]
 			players[i].PlayerInd = byte(4 + 5*i)
-			p.Marks[i] = server.MinimapItem{Field0: 3, Field4: unit, Field8: &p.Marks[i], Field12: &p.Marks[i]}
-			players[i].Field4580 = &p.Marks[i]
+			p.Marks[i] = server.MinimapItem{Reasons: 3, Object: unit, Next: &p.Marks[i], Prev: &p.Marks[i]}
+			players[i].MinimapTrackHead = &p.Marks[i]
 		}
 		unit.ObjOwner = &p.Owners[0]
 		if mode == "burn-no-owner" {
@@ -243,7 +243,7 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 			if mode == "burn-player-reload" {
 				n = 1
 			}
-			if p.Marks[n].Field0 != 2 || p.Marks[1-n].Field0 != 3 {
+			if p.Marks[n].Reasons != 2 || p.Marks[1-n].Reasons != 3 {
 				t.Fatal("cached owner update and reloaded Player pointer minimap")
 			}
 		} else if len(packets) != 0 || uint32(unit.ObjSubClass) != 0x12340080 {

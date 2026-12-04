@@ -99,7 +99,7 @@ func (s *Server) UpdateRemotePlayerAudio501CA0(unit *Object, runtime RemotePlaye
 			return int32(event.Sound)
 		},
 		playerPosition: func(player *Player) *types.Pointf {
-			return &player.Pos3632Vec
+			return &player.ViewCenterPos
 		},
 		fade: func(id int32, eventPosition, listenerPosition *types.Pointf) int32 {
 			return runtime.Fade(sound.ID(id), eventPosition, listenerPosition)

@@ -92,12 +92,12 @@ func TestPlayerSendNativePeerLayout518C30(t *testing.T) {
 	var p Player
 	peer := unsafe.Offsetof(p.PeerUpdateFrames)
 	end := peer + unsafe.Sizeof(p.PeerUpdateFrames)
-	align := unsafe.Alignof(p.Field4580)
+	align := unsafe.Alignof(p.MinimapTrackHead)
 	// Field4580 retains the pointer alignment gap following the old 43 DWORDs.
 	// The pre-port ARM64 product has BeastScrollLvl=5540, Field4580=5880.
 	next := (end + align - 1) &^ (align - 1)
-	if peer-unsafe.Offsetof(p.BeastScrollLvl) != 4452-4244 || unsafe.Sizeof(p.PeerUpdateFrames) != 128 || next != unsafe.Offsetof(p.Field4580) {
-		t.Fatalf("peer=%d size=%d align=%d next=%d Field4580=%d", peer, unsafe.Sizeof(p.PeerUpdateFrames), align, next, unsafe.Offsetof(p.Field4580))
+	if peer-unsafe.Offsetof(p.BeastScrollLvl) != 4452-4244 || unsafe.Sizeof(p.PeerUpdateFrames) != 128 || next != unsafe.Offsetof(p.MinimapTrackHead) {
+		t.Fatalf("peer=%d size=%d align=%d next=%d Field4580=%d", peer, unsafe.Sizeof(p.PeerUpdateFrames), align, next, unsafe.Offsetof(p.MinimapTrackHead))
 	}
-	t.Logf("Player size=%d BeastScrollLvl=%d peer=%d Field4580=%d", unsafe.Sizeof(p), unsafe.Offsetof(p.BeastScrollLvl), peer, unsafe.Offsetof(p.Field4580))
+	t.Logf("Player size=%d BeastScrollLvl=%d peer=%d Field4580=%d", unsafe.Sizeof(p), unsafe.Offsetof(p.BeastScrollLvl), peer, unsafe.Offsetof(p.MinimapTrackHead))
 }

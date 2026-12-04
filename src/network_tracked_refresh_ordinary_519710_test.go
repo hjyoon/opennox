@@ -29,7 +29,7 @@ func TestTrackedRefreshOrdinaryBindings519710(t *testing.T) {
 		t.Cleanup(free)
 		nodes = append(nodes, node)
 	}
-	t.Cleanup(func() { player.Field4580 = nil })
+	t.Cleanup(func() { player.MinimapTrackHead = nil })
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(update), unsafe.Pointer(player), unsafe.Pointer(nodes[0]), unsafe.Pointer(nodes[60])} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
 			t.Fatal("production binding allocations must exceed4GiB")
@@ -53,12 +53,12 @@ func TestTrackedRefreshOrdinaryBindings519710(t *testing.T) {
 		{"wrapped", 4, 0xfffffff0, 0, 1},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			player.Field4580 = nil
+			player.MinimapTrackHead = nil
 			if c.count != 0 {
 				for i := 0; i < c.count; i++ {
-					nodes[i].Field8 = nodes[(i+1)%c.count]
+					nodes[i].Next = nodes[(i+1)%c.count]
 				}
-				player.Field4580 = nodes[0]
+				player.MinimapTrackHead = nodes[0]
 			}
 			base.SetFrame(c.frame)
 			update.Field67 = c.last

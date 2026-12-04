@@ -98,7 +98,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 		}
 		playerUpdate.Player = player
 		player.PlayerUnit = playerUnit
-		player.Pos3632Vec = pos
+		player.ViewCenterPos = pos
 		players[i] = player
 		if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" {
 			for _, pointer := range []unsafe.Pointer{
@@ -214,7 +214,7 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 	t.Cleanup(freeUnit)
 	playerUnit.ObjClass, playerUnit.UpdateData = object.ClassPlayer, unsafe.Pointer(playerUpdate)
 	playerUpdate.Player, player.PlayerUnit = player, playerUnit
-	player.Pos3632Vec = unit.PosVec
+	player.ViewCenterPos = unit.PosVec
 	for strength := 0; strength <= math.MaxUint8; strength++ {
 		update.Field331, update.SpellSummonZombieFlags = uint32(strength), 0x55667701
 		update.Field120_1 = 1

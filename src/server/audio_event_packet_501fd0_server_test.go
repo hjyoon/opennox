@@ -44,7 +44,7 @@ func TestAudioEventPacketNativeLayout501FD0(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
-		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.Pos3632Vec), wantPlayerPosition},
+		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.ViewCenterPos), wantPlayerPosition},
 		{"AudioEvent size", unsafe.Sizeof(AudioEvent{}), wantEventSize},
 		{"AudioEvent.Sound", unsafe.Offsetof(AudioEvent{}.Sound), wantEventSound},
 		{"AudioEvent.Pos", unsafe.Offsetof(AudioEvent{}.Pos), wantEventPosition},
@@ -69,8 +69,8 @@ func TestSendAudioEventNative501FD0PreservesPointersRoundingAndReload(t *testing
 	list.Init()
 	defer list.Free()
 
-	oldPlayer := &Player{PlayerInd: 5, Pos3632Vec: types.Ptf(10, 20)}
-	newPlayer := &Player{PlayerInd: 7, Pos3632Vec: types.Ptf(999, 999)}
+	oldPlayer := &Player{PlayerInd: 5, ViewCenterPos: types.Ptf(10, 20)}
+	newPlayer := &Player{PlayerInd: 7, ViewCenterPos: types.Ptf(999, 999)}
 	update := &PlayerUpdateData{Player: oldPlayer}
 	unit := &Object{UpdateData: unsafe.Pointer(update)}
 	soundValue := uint64(1)<<32 | 0x12ab

@@ -55,7 +55,7 @@ func playerObserverClosestOwnedMonster_4E6800(
 		if candidate.ObjClass&object.ClassMonster == 0 || candidate.ObjOwner == nil || candidate.ObjOwner != owner {
 			return true
 		}
-		// The callback receives a pointer to Player.Pos3632Vec in GAME.EXE,
+		// The callback receives a pointer to Player.ViewCenterPos in GAME.EXE,
 		// so it reloads the live center for every visited object.
 		dx := float64(candidate.PosVec.X) - float64(center.X)
 		dy := float64(candidate.PosVec.Y) - float64(center.Y)

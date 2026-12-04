@@ -278,7 +278,7 @@ func (s *Server) CharmFinish5013E0(record *DurSpell, runtime CharmRuntime5011F0)
 			s.charmReportAcquire5013E0(playerInd, obj, runtime.GameFlag)
 		},
 		markMinimap: func(playerInd byte, obj *Object, flags uint32) {
-			s.Players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, flags)
+			s.Players.MarkMinimapObject_417190(ntype.PlayerInd(playerInd), obj, flags)
 		},
 		sendSimpleObject: func(playerInd byte, obj *Object) {
 			s.charmSendSimpleObject5013E0(playerInd, obj, runtime.FloatToInt)

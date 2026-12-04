@@ -75,12 +75,12 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 					transport = nil
 					*recipient = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 					*update = server.PlayerUpdateData{Player: player}
-					*player = server.Player{PlayerInd: 3, PlayerUnit: recipient, Pos3632Vec: types.Ptf(64, 64)}
+					*player = server.Player{PlayerInd: 3, PlayerUnit: recipient, ViewCenterPos: types.Ptf(64, 64)}
 					*playerUpdate = server.PlayerUpdateData{Player: base.Players.ByIndRaw(11)}
 					*monsterUpdate = server.MonsterUpdateData{}
 					*elevatorUpdate = server.ElevatorUpdateData{Field_4: 64}
-					*track = server.MinimapItem{Field4: unit}
-					track.Field8 = track
+					*track = server.MinimapItem{Object: unit}
+					track.Next = track
 					*unit = server.Object{ObjClass: object.ClassImmobile | object.ClassElevator, TypeInd: 37, Extent: 0x1234, NetCode: 0x2345, PendingSyncMask: 8, PosVec: types.Ptf(80, 80), UpdateData: unsafe.Pointer(elevatorUpdate)}
 					wantSent, wantReturn, wantSeen, wantPending := true, byte(8), uint32(8), uint32(0)
 					var wantA, wantB []byte
@@ -111,8 +111,8 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 							wantB[1], wantB[2] = 0x45, 0x23
 						}
 						if name == "tracked" {
-							player.Field4580 = track
-							player.Pos3632Vec.X = -1000 // Tracking must precede the invalid ray origin.
+							player.MinimapTrackHead = track
+							player.ViewCenterPos.X = -1000 // Tracking must precede the invalid ray origin.
 						}
 					case "friend":
 						unit.HostilityDirtyMask, unit.HostilityMask = 0x80000008, 8
@@ -131,7 +131,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 						if name == "shadow" {
 							unit.ObjClass = object.ClassSimple
 						}
-						player.Pos3632Vec.X = -1000
+						player.ViewCenterPos.X = -1000
 						wantSent, wantReturn, wantSeen, wantPending, wantA = false, 0, 0, 8, nil
 						wantTransport = 1
 					case "special":

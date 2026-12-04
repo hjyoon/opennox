@@ -42,9 +42,9 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 	Minimap: func(mark bool, index byte, object *server.Object, flags uint32) {
 		players := &GetServer().S().Players
 		if mark {
-			players.Nox_xxx_netMarkMinimapObject_417190(ntype.PlayerInd(index), object, flags)
+			players.MarkMinimapObject_417190(ntype.PlayerInd(index), object, flags)
 		} else {
-			players.Nox_xxx_netUnmarkMinimapObj_417300(ntype.PlayerInd(index), object, flags)
+			players.UnmarkMinimapObject_417300(ntype.PlayerInd(index), object, flags)
 		}
 	},
 	WallCreate: func(x, y int32) *server.Wall {

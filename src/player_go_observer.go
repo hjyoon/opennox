@@ -104,11 +104,11 @@ func playerGoObserver_4E6860(
 	h.inform(ntype.PlayerInd(pl.PlayerInd), 12, uint32(notify))
 	h.applyInvisible(unit)
 	unit.ObjFlags |= object.FlagNoCollide
-	pl.Pos3632Vec.X = unit.PosVec.X
-	pl.Pos3632Vec.Y = unit.PosVec.Y
+	pl.ViewCenterPos.X = unit.PosVec.X
+	pl.ViewCenterPos.Y = unit.PosVec.Y
 	h.unlockCamera(unit)
 	if h.gameFlag(noxflags.GameModeCoop) {
-		pl.Field3672 = 1
+		pl.ObserverFreeCamera = 1
 		pl.CameraFollowObj = nil
 	} else if h.gameFlag(noxflags.GameModeFlagBall) && keep == 0 {
 		h.leaveObserver(pl)

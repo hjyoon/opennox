@@ -263,8 +263,8 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	}
 	h.unlockCamera = func(got *server.Object) {
 		add("unlock")
-		if got != unit || unit.ObjFlags != object.Flags(0x80000040) || pl.Pos3632Vec != unit.PosVec {
-			t.Fatalf("unlock state: unit=%p flags=%#x player=%#v unit-pos=%#v", got, unit.ObjFlags, pl.Pos3632Vec, unit.PosVec)
+		if got != unit || unit.ObjFlags != object.Flags(0x80000040) || pl.ViewCenterPos != unit.PosVec {
+			t.Fatalf("unlock state: unit=%p flags=%#x player=%#v unit-pos=%#v", got, unit.ObjFlags, pl.ViewCenterPos, unit.PosVec)
 		}
 		pl.CameraFollowObj = nil
 	}
@@ -348,7 +348,7 @@ func TestPlayerGoObserver4E6860CoopAndShortCircuits(t *testing.T) {
 	if fmt.Sprint(flags) != fmt.Sprint(wantFlags) {
 		t.Fatalf("flags = %v, want %v", flags, wantFlags)
 	}
-	if pl.Field3672 != 1 || pl.CameraFollowObj != nil || ud.CurTraps != 0x11223300 {
-		t.Fatalf("Coop final state = field3672:%d camera:%p traps:%d", pl.Field3672, pl.CameraFollowObj, ud.CurTraps)
+	if pl.ObserverFreeCamera != 1 || pl.CameraFollowObj != nil || ud.CurTraps != 0x11223300 {
+		t.Fatalf("Coop final state = field3672:%d camera:%p traps:%d", pl.ObserverFreeCamera, pl.CameraFollowObj, ud.CurTraps)
 	}
 }

@@ -29,7 +29,7 @@ func TestMinimapBroadcast417470NativePointersPlayerSlotsAndFlags(t *testing.T) {
 
 	obj, freeObject := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeObject)
-	defer srv.Players.Nox_xxx_netUnmarkMinimapSpec_417470(obj, math.MaxUint32)
+	defer srv.Players.UnmarkMinimapReasonsForAll_417470(obj, math.MaxUint32)
 	first := srv.Players.NewRaw(1001)
 	inactive := srv.Players.NewRaw(1002)
 	last := srv.Players.NewRaw(1003)
@@ -55,11 +55,11 @@ func TestMinimapBroadcast417470NativePointersPlayerSlotsAndFlags(t *testing.T) {
 		if !pl.MinimapTracks(obj) || pl.MinimapTrackCount() != 1 {
 			t.Fatalf("player %d did not receive exactly one tracked native object", pl.Index())
 		}
-		if pl.Field4580.Field4 != obj || pl.Field4580.Field0 != 0x80000003 {
-			t.Fatalf("player %d minimap object/flags = %p/%#x", pl.Index(), pl.Field4580.Field4, pl.Field4580.Field0)
+		if pl.MinimapTrackHead.Object != obj || pl.MinimapTrackHead.Reasons != 0x80000003 {
+			t.Fatalf("player %d minimap object/flags = %p/%#x", pl.Index(), pl.MinimapTrackHead.Object, pl.MinimapTrackHead.Reasons)
 		}
 	}
-	if inactive.Field4580 != nil {
+	if inactive.MinimapTrackHead != nil {
 		t.Fatal("inactive player received a minimap mark")
 	}
 
@@ -67,13 +67,13 @@ func TestMinimapBroadcast417470NativePointersPlayerSlotsAndFlags(t *testing.T) {
 		t.Fatalf("unmark result = %p, want terminal nil iterator", got)
 	}
 	for _, pl := range []*server.Player{first, last} {
-		if !pl.MinimapTracks(obj) || pl.Field4580.Field0 != 0x80000002 {
+		if !pl.MinimapTracks(obj) || pl.MinimapTrackHead.Reasons != 0x80000002 {
 			t.Fatalf("player %d lost the remaining minimap flags", pl.Index())
 		}
 	}
 	minimapUnmarkBroadcastCall417470(obj, 0x80000002)
 	for _, pl := range []*server.Player{first, last} {
-		if pl.Field4580 != nil || pl.MinimapTracks(obj) {
+		if pl.MinimapTrackHead != nil || pl.MinimapTracks(obj) {
 			t.Fatalf("player %d still tracks the fully unmarked object", pl.Index())
 		}
 	}
@@ -83,7 +83,7 @@ func TestMinimapBroadcast417470NativePointersPlayerSlotsAndFlags(t *testing.T) {
 	first.Active = 0
 	last.Active = 0
 	minimapMarkBroadcastCall4174B0(obj, 1)
-	if first.Field4580 != nil || last.Field4580 != nil {
+	if first.MinimapTrackHead != nil || last.MinimapTrackHead != nil {
 		t.Fatal("empty player list acquired a minimap mark")
 	}
 }

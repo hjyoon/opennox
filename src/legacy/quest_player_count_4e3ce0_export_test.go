@@ -27,7 +27,7 @@ func TestQuestPlayerCount4E3CE0CEntryNativePointersAndExactState(t *testing.T) {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(oldEngine)
 	})
-	if got := Nox_xxx_player_4E3CE0(); got != 0 {
+	if got := CountQuestPlayers_4E3CE0(); got != 0 {
 		t.Fatalf("empty C entry = %d, want 0", got)
 	}
 	states := []uint32{0, 1, 2, math.MaxUint32, 0x80000000, 1, 1}
@@ -66,7 +66,7 @@ func TestQuestPlayerCount4E3CE0CEntryNativePointersAndExactState(t *testing.T) {
 		if tc.noRendering {
 			noxflags.SetEngine(noxflags.EngineNoRendering)
 		}
-		if got := Nox_xxx_player_4E3CE0(); got != tc.want {
+		if got := CountQuestPlayers_4E3CE0(); got != tc.want {
 			t.Fatalf("host=%t noRendering=%t C entry = %d, want %d", tc.host, tc.noRendering, got, tc.want)
 		}
 		for i, player := range srv.Players.List() {

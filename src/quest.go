@@ -293,8 +293,8 @@ func (s *Server) setupQuestGame() {
 			legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), u.TeamPtr(), 1, int(u.NetCode), 0)
 		}
 	}
-	s.Players.SaveStats2()
-	sub_4D6A60()
+	s.Players.SaveStatMultipliers()
+	resetPlayerStatMultipliers_4D6A60()
 }
 
 func (s *Server) setQuestStartDelay_4D6FB0(frames int) {

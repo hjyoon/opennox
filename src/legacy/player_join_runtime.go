@@ -72,7 +72,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 	GetServer().S().RebuildObjectPlayerMasks4E8110(index)
 	sendIncomingObjectiveStatus4DDF60(world, index)
 	sendAllStatusNative4175C0(player)
-	if sub409F40Native(0x2000) != 0 {
+	if ServerSettingFlagEnabled_409F40(0x2000) != 0 {
 		world.SendIncomingCampingMarkers4DE270(player)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {

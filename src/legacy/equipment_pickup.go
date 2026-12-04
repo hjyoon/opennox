@@ -29,7 +29,7 @@ func weaponPickup53A720(owner, item *server.Object, reportPickup, reportEquip in
 			return 0
 		}
 	}
-	if equipmentPickupRulesAllowed() && sub409F40Native(2) != 0 {
+	if equipmentPickupRulesAllowed() && ServerSettingFlagEnabled_409F40(2) != 0 {
 		duplicate := uint32(item.ObjSubClass)&0x82 == 0 && Sub_4E7EC0(owner, item) != 0
 		if uint32(item.ObjSubClass)&0x40 != 0 {
 			for owned := owner.OwnedFirst; owned != nil; owned = owned.OwnedNext {
@@ -105,7 +105,7 @@ func armorPickup53E7F0(owner, item *server.Object, reportPickup, reportEquip int
 		legacyWords.equipmentWoodenShieldType_833F24 = legacyUint32(world.Types.IndByID("WoodenShield"))
 		legacyWords.equipmentSteelShieldType_833F28 = legacyUint32(world.Types.IndByID("SteelShield"))
 	}
-	if equipmentPickupRulesAllowed() && sub409F40Native(2) != 0 && Sub_4E7EC0(owner, item) != 0 {
+	if equipmentPickupRulesAllowed() && ServerSettingFlagEnabled_409F40(2) != 0 && Sub_4E7EC0(owner, item) != 0 {
 		return int32(rejectEquipment(owner, "armor.c:CannotPickupDuplicateArmor", true))
 	}
 	if equipmentPickupRulesAllowed() && owner.ObjClass.Has(object.ClassPlayer) {

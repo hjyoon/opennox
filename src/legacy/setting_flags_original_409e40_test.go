@@ -261,7 +261,7 @@ func flagsCallGo409E40(entry uint32, word int32) int32 {
 	case 0x409ef0:
 		return sub409EF0Native(word)
 	case 0x409f40:
-		return sub409F40Native(word)
+		return ServerSettingFlagEnabled_409F40(word)
 	}
 	panic("unknown selected five-flags entry")
 }

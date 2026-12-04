@@ -216,7 +216,7 @@ func TestStatsEnd4264D0CgoEntry(t *testing.T) {
 				slots[index].QuestParticipation = 1
 			}
 		}
-		if got := Nox_xxx_player_4E3CE0(); got != int(count) {
+		if got := CountQuestPlayers_4E3CE0(); got != int(count) {
 			t.Fatalf("cycle %d real Quest count = %d", cycle, got)
 		}
 		sequence := memmap.PtrT[uint32](0x5D4594, 741672)

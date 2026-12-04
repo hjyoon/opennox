@@ -231,7 +231,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {
 		legacy.ProcessBanExpirations_416720()
-		if !noxflags.HasGame(noxflags.GameModeChat) && sub_409F40(0x2000) {
+		if !noxflags.HasGame(noxflags.GameModeChat) && legacy.ServerSettingFlagEnabled_409F40(0x2000) != 0 {
 			s.Players.Camper.Update()
 		}
 	}
@@ -1010,7 +1010,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 	legacy.HideCTFHUD_455C10()
 	legacy.HideFlagBallHUD_456050()
 	if noxflags.HasGame(noxflags.GameModeQuest) && memmap.Int32(0x973F18, 3800) < 0 {
-		s.sub_4D6B10(true)
+		s.restoreSavedPlayerStats_4D6B10(true)
 		s.TeamsRemoveActive(true)
 	}
 	mapname := s.getServerMap()

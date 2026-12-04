@@ -144,7 +144,7 @@ var (
 		{Token: "ban", HelpID: "banhelp", Flags: console.Server, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleBan)},
 		{Token: "exit", HelpID: "exithelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			if noxflags.HasGame(noxflags.GameModeQuest) && noxflags.HasGame(noxflags.GameHost) {
-				noxServer.sub_4D6B10(false)
+				noxServer.restoreSavedPlayerStats_4D6B10(false)
 			}
 			if noxflags.HasGame(noxflags.GameFlag26) {
 				requestClientQuit_4460C0()

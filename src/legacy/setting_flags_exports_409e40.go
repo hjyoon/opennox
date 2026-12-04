@@ -28,5 +28,5 @@ func sub_409EF0(argument C.int) C.int {
 
 //export sub_409F40
 func sub_409F40(argument C.int) C.int {
-	return C.int(sub409F40Native(int32(argument)))
+	return C.int(ServerSettingFlagEnabled_409F40(int32(argument)))
 }

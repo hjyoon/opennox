@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"image"
-	"math"
 
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -168,15 +167,9 @@ func nox_xxx_netNewPlayerMakePacket_4DDA90(buf []byte, pl *server.Player) {
 	pl.EncodeNewPlayerPacket(buf[:129])
 }
 
-func sub_459D70() int {
-	var v0 uint32
-	if legacy.Get_dword_5d4594_1046492() != nil {
-		v0 = math.MaxInt32
-	} else {
-		v0 = 0
-	}
-	v0 &= 0xFFFFFFFE
-	return int(v0 + 2)
+// GAME.EXE 004DD8DC selects stored settings when 00459D70 returns 2 for a nil options window.
+func useStoredJoinSettings_459D70() bool {
+	return legacy.ServerOptionsWindow_6D3D70() == nil
 }
 
 func resetImportantPlayerCounter_4E4F30(playerIndex ntype.PlayerInd) {
@@ -383,7 +376,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	asObjectS(punit).SetPos(start)
 	pl.ResetPolygonTracking_422140()
 	if playerIndex != server.HostPlayerIndex {
-		if sub_459D70() == 2 {
+		if useStoredJoinSettings_459D70() {
 			storedSettings := getSettings2ByInd(1)
 			legacy.Nox_xxx_netGuiGameSettings_4DD9B0(1, storedSettings, pl.Index())
 		} else {
@@ -422,20 +415,20 @@ func rechargePlayerMana_4FD030(target *server.Object, amount int) uint16 {
 	})
 }
 
-func (s *Server) sub_4D6B10(send bool) {
-	s.Players.LoadStats2()
+func (s *Server) restoreSavedPlayerStats_4D6B10(broadcast bool) {
+	s.Players.RestoreStatMultipliers()
 	s.CalcClassStats()
 	for _, it := range s.Players.ListUnits() {
 		legacy.Nox_xxx_plrReadVals_4EEDC0(it, 0)
-		if send {
+		if broadcast {
 			s.NetStatsMultiplier(it)
 		}
 	}
 }
 
-func sub_4D6A60() {
+func resetPlayerStatMultipliers_4D6A60() {
 	s := noxServer
-	s.Players.DefaultStatMult()
+	s.Players.ResetStatMultipliers()
 	s.CalcClassStats()
 	for _, it := range s.Players.ListUnits() {
 		legacy.Nox_xxx_plrReadVals_4EEDC0(it, 0)
@@ -467,7 +460,7 @@ func (s *Server) nox_xxx_playerLeaveObsByObserved_4E60A0(obj server.Obj) {
 	playerLeaveObsByObserved_4E60A0(cobj, s.Players.First, s.Players.Next, s.PlayerLeaveMonsterObserver)
 }
 
-func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
+func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason int8) {
 	s := noxServer
 	legacy.ClearQuestDisconnectAfterSave_4D79A0(pli)
 	setCharacterSaveTransferPending_419EB0(pli, 0)
@@ -480,17 +473,17 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 		if pl.QuestParticipation != 0 && pl.PlayerUnit != nil && noxflags.HasGame(noxflags.GameModeQuest) {
 			s.Audio.EventObj(sound.SoundQuestPlayerExitGame, pl.PlayerUnit, 0, 0)
 			pl.QuestParticipation = 0
-			if legacy.Nox_xxx_player_4E3CE0() == 0 {
-				v5 := legacy.SelectQuestMapFile_4D0F60()
+			if legacy.CountQuestPlayers_4E3CE0() == 0 {
+				questMap := legacy.SelectQuestMapFile_4D0F60()
 				s.nox_game_setQuestStage_4E3CD0(0)
-				s.SwitchMap(v5)
+				s.SwitchMap(questMap)
 			}
-			s.sub_4D7390(pl.PlayerUnit)
+			s.redistributeQuestKeys_4D7390(pl.PlayerUnit)
 			s.delayedDeleteAllItems(pl.PlayerUnit)
 		}
 	}
 	if false && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.Sub_425E90(pl, a2)
+		legacy.Sub_425E90(pl, disconnectReason)
 	}
 	for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
 		u := it.PlayerUnit
@@ -517,7 +510,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 		}
 		s.NetSendPacketXxx0(int(pli)|0x80, buf[:3], nil, 0)
 	}
-	if int32(a2) == 4 {
+	if int32(disconnectReason) == 4 {
 		var buf [1]byte
 		buf[0] = byte(netmsg.MSG_KICK_NOTIFICATION)
 		s.NetStr.ConnByPlayerInd(pli).SendReliable(buf[:1])
@@ -548,32 +541,32 @@ func (s *Server) delayedDeleteAllItems(u *server.Object) {
 	}
 }
 
-func (s *Server) sub_4D7390(u *server.Object) {
-	if u == nil {
+func (s *Server) redistributeQuestKeys_4D7390(leavingPlayer *server.Object) {
+	if leavingPlayer == nil {
 		return
 	}
-	if legacy.Nox_xxx_player_4E3CE0() == 0 {
-		s.sub_4EDD00(u, object.ClassKey)
+	if legacy.CountQuestPlayers_4E3CE0() == 0 {
+		s.respawnInventoryClass_4EDD00(leavingPlayer, object.ClassKey)
 		return
 	}
 	var next *server.Object
-	for it := u.FirstItem(); it != nil; it = next {
+	for it := leavingPlayer.FirstItem(); it != nil; it = next {
 		next = it.NextItem()
 		if !it.Class().Has(object.ClassKey) {
 			continue
 		}
-		if to := findPlayerWithFewerKeys(); to != nil {
-			legacy.Sub_4ED0C0(u, it)
-			legacy.PutInventoryItem_4F3070(to, it, 1)
-			s.NetPriMsgToPlayer(to, "GeneralPrint:GainedKey", 0)
-			s.Audio.EventObj(sound.SoundKeyPickup, to, 0, 0)
+		if recipient := findQuestPlayerWithFewestKeys_4D7310(); recipient != nil {
+			legacy.Sub_4ED0C0(leavingPlayer, it)
+			legacy.PutInventoryItem_4F3070(recipient, it, 1)
+			s.NetPriMsgToPlayer(recipient, "GeneralPrint:GainedKey", 0)
+			s.Audio.EventObj(sound.SoundKeyPickup, recipient, 0, 0)
 		}
 	}
-	s.sub_4EDD00(u, object.ClassKey)
+	s.respawnInventoryClass_4EDD00(leavingPlayer, object.ClassKey)
 }
 
-func (s *Server) sub_4EDD00(u *server.Object, cl object.Class) {
-	s.S().RespawnInventoryClass4EDD00(u, cl, server.RespawnInventoryClassRuntime4EDD00{
+func (s *Server) respawnInventoryClass_4EDD00(holder *server.Object, itemClass object.Class) {
+	s.S().RespawnInventoryClass4EDD00(holder, itemClass, server.RespawnInventoryClassRuntime4EDD00{
 		Detach: legacy.Sub_4ED0C0,
 		CreateAt: func(item, owner *server.Object, point types.Pointf) {
 			s.CreateObjectAt(item, owner, point)
@@ -581,7 +574,7 @@ func (s *Server) sub_4EDD00(u *server.Object, cl object.Class) {
 	})
 }
 
-func findPlayerWithFewerKeys() *server.Object {
+func findQuestPlayerWithFewestKeys_4D7310() *server.Object {
 	s := noxServer
 	var (
 		found   *server.Object
@@ -596,22 +589,16 @@ func findPlayerWithFewerKeys() *server.Object {
 		if ud.Player.QuestParticipation != 1 {
 			continue
 		}
-		hasKeys := 0
+		keyCount := 0
 		for it := u.FirstItem(); it != nil; it = it.NextItem() {
 			if it.Class().Has(object.ClassKey) {
-				hasKeys++
+				keyCount++
 			}
 		}
-		if hasKeys <= minKeys {
-			minKeys = hasKeys
+		if keyCount <= minKeys {
+			minKeys = keyCount
 			found = u
 		}
 	}
 	return found
-}
-func sub_409F40(a1 uint32) bool {
-	if a1 == 0x2000 && noxflags.HasGame(1056) {
-		return true
-	}
-	return (a1 & legacy.Nox_xxx_getServerSubFlags_409E60()) != 0
 }

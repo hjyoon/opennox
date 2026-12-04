@@ -301,7 +301,7 @@ func requestShutdown_446140() {
 	shutdownRequested_69DF38 = true
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		if noxflags.HasGame(noxflags.GameHost) {
-			noxServer.sub_4D6B10(false)
+			noxServer.restoreSavedPlayerStats_4D6B10(false)
 		}
 	}
 }

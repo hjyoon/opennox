@@ -107,7 +107,7 @@ func TestPlayerClassStatsSelectorsAndSnapshots(t *testing.T) {
 		}
 	}
 
-	players.DefaultStatMult()
+	players.ResetStatMultipliers()
 	wantDefault := struct {
 		Warrior  ClassStats
 		Wizard   ClassStats
@@ -129,14 +129,14 @@ func TestPlayerClassStatsSelectorsAndSnapshots(t *testing.T) {
 		t.Errorf("ClassStatsMult(invalid) = %p, want nil", got)
 	}
 
-	players.SaveStats2()
+	players.SaveStatMultipliers()
 	saved := players.Mult
 	players.Mult = struct {
 		Warrior  ClassStats
 		Wizard   ClassStats
 		Conjurer ClassStats
 	}{}
-	players.LoadStats2()
+	players.RestoreStatMultipliers()
 	if players.Mult != saved {
 		t.Fatalf("restored multipliers = %#v, want %#v", players.Mult, saved)
 	}

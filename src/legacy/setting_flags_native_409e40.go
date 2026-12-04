@@ -160,8 +160,9 @@ func sub409EF0Native(argument int32) int32 {
 	return int32(result)
 }
 
-func sub409F40Native(argument int32) int32 {
-	word := uint32(argument)
+// ServerSettingFlagEnabled_409F40 tests the rule word with the original mode override.
+func ServerSettingFlagEnabled_409F40(mask int32) int32 {
+	word := uint32(mask)
 	if word == 0x2000 && settingFlagsNativeService409E40(0x409F52, 1056) != 0 {
 		return 1
 	}

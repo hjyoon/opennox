@@ -93,6 +93,6 @@ func RecalculateQuestDifficulty_4E3D50() {
 	questDifficultyNative4E3D50()
 }
 
-func Nox_xxx_player_4E3CE0() int {
+func CountQuestPlayers_4E3CE0() int {
 	return int(GetServer().S().QuestPlayerCount4E3CE0())
 }

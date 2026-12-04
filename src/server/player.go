@@ -46,7 +46,7 @@ type serverPlayers struct {
 		Wizard   ClassStats
 		Conjurer ClassStats
 	}
-	Mult2 struct {
+	savedStatMultipliers struct {
 		Warrior  ClassStats
 		Wizard   ClassStats
 		Conjurer ClassStats
@@ -91,19 +91,20 @@ func (s *serverPlayers) ClassStatsMult(c player.Class) *ClassStats {
 	}
 }
 
-func (s *serverPlayers) SaveStats2() {
-	s.Mult2.Warrior = s.Mult.Warrior
-	s.Mult2.Wizard = s.Mult.Wizard
-	s.Mult2.Conjurer = s.Mult.Conjurer
+func (s *serverPlayers) SaveStatMultipliers() {
+	s.savedStatMultipliers.Warrior = s.Mult.Warrior
+	s.savedStatMultipliers.Wizard = s.Mult.Wizard
+	s.savedStatMultipliers.Conjurer = s.Mult.Conjurer
 }
 
-func (s *serverPlayers) LoadStats2() {
-	s.Mult.Warrior = s.Mult2.Warrior
-	s.Mult.Wizard = s.Mult2.Wizard
-	s.Mult.Conjurer = s.Mult2.Conjurer
+// RestoreStatMultipliers copies the saved values read by GAME.EXE 004D6B10.
+func (s *serverPlayers) RestoreStatMultipliers() {
+	s.Mult.Warrior = s.savedStatMultipliers.Warrior
+	s.Mult.Wizard = s.savedStatMultipliers.Wizard
+	s.Mult.Conjurer = s.savedStatMultipliers.Conjurer
 }
 
-func (s *serverPlayers) DefaultStatMult() {
+func (s *serverPlayers) ResetStatMultipliers() {
 	s.Mult.Warrior = ClassStats{
 		Health:   3,
 		Mana:     1,

@@ -65,7 +65,7 @@ func questStatsPlayerCount(header []byte) int {
 }
 
 func buildQuestStatsPlayers(columns *questStatsColumnStorage, header []byte) {
-	binary.NativeEndian.PutUint16(header, uint16(Nox_xxx_player_4E3CE0()))
+	binary.NativeEndian.PutUint16(header, uint16(CountQuestPlayers_4E3CE0()))
 	count := questStatsPlayerCount(header)
 	if count > 0 {
 		clearQuestStatsColumns()

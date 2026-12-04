@@ -76,9 +76,9 @@ func TestClassStatsPrecisionOriginal57B200Native(t *testing.T) {
 					srv.Players.Mult.Warrior = stat(tc.Mult[0])
 					srv.Players.Mult.Wizard = stat(tc.Mult[1])
 					srv.Players.Mult.Conjurer = stat(tc.Mult[2])
-					srv.Players.Mult2.Warrior = ClassStats{Health: -1, Mana: -2, Speed: -3, Strength: -4}
-					srv.Players.Mult2.Wizard = ClassStats{Health: -5, Mana: -6, Speed: -7, Strength: -8}
-					srv.Players.Mult2.Conjurer = ClassStats{Health: -9, Mana: -10, Speed: -11, Strength: -12}
+					srv.Players.savedStatMultipliers.Warrior = ClassStats{Health: -1, Mana: -2, Speed: -3, Strength: -4}
+					srv.Players.savedStatMultipliers.Wizard = ClassStats{Health: -5, Mana: -6, Speed: -7, Strength: -8}
+					srv.Players.savedStatMultipliers.Conjurer = ClassStats{Health: -9, Mana: -10, Speed: -11, Strength: -12}
 					if unsafe.Sizeof(srv.Players.Stats) != 64 || unsafe.Sizeof(ClassStats{}) != 16 {
 						t.Fatal("class stats native layout")
 					}

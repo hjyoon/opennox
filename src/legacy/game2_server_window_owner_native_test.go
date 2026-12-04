@@ -69,7 +69,7 @@ func TestGame2ServerNativeOptionsWindowGetter(t *testing.T) {
 		game2ServerFixtureSetOwner(8, want)
 		for gc := 0; gc < 3; gc++ {
 			runtime.GC()
-			var got unsafe.Pointer = Get_dword_5d4594_1046492()
+			var got unsafe.Pointer = ServerOptionsWindow_6D3D70()
 			if got != want || game2ServerFixtureOwner(8) != want {
 				t.Fatalf("public getter lost live C window identity: got %p want %p", got, want)
 			}

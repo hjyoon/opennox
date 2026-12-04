@@ -7,6 +7,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/ioutil"
+	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -32,9 +33,40 @@ const noxRoot = "../../.."
 func TestCodeStatic(t *testing.T) {
 	out := findBlobAccesses(t, noxRoot)
 	for _, acc := range out {
+		// Go test fixtures can use registered slots as sentinels for writes.
+		if strings.HasSuffix(acc.File, "_test.go") {
+			continue
+		}
 		if v := memmap.VariableByAddr(acc.Blob + acc.Off); v != nil {
 			voff := v.Addr - acc.Blob
 			t.Errorf("invalid access: accessing %s (+%d)[%d] as %q (%+d)", v.Name, voff, v.Size, acc.Expr, acc.Off-voff)
+		}
+	}
+}
+
+func TestNamedMemmapOffsets(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "offsets.go")
+	source := `package opennox
+const blob, tableOffset = 0x85B3FC, 12260
+const nameOffset uintptr = 10395
+func read(index uintptr) {
+	memmap.Int32(blob, tableOffset + 4*index)
+	memmap.String(blob, nameOffset)
+	memmap.Int32(blob, 0)
+	memmap.Int32(blob, index)
+}
+`
+	if err := os.WriteFile(path, []byte(source), 0600); err != nil {
+		t.Fatal(err)
+	}
+	accesses := parseFileGo(t, path)
+	want := []uintptr{12260, 10395, 0}
+	if len(accesses) != len(want) {
+		t.Fatalf("resolved accesses = %v, want offsets %v", accesses, want)
+	}
+	for i, offset := range want {
+		if access := accesses[i]; access.Blob != 0x85B3FC || access.Off != offset {
+			t.Errorf("access %q resolves to %#x+%d, want 0x85b3fc+%d", access.Expr, access.Blob, access.Off, offset)
 		}
 	}
 }
@@ -110,6 +142,21 @@ func goAstGetStatic(n ast.Node) (uintptr, bool) {
 		}
 		v, err := strconv.ParseUint(n.Value, 0, 64)
 		return uintptr(v), err == nil
+	case *ast.Ident:
+		if n.Obj == nil || n.Obj.Kind != ast.Con {
+			return 0, false
+		}
+		decl, ok := n.Obj.Decl.(*ast.ValueSpec)
+		if !ok {
+			return 0, false
+		}
+		for i, name := range decl.Names {
+			if name.Name == n.Name && i < len(decl.Values) {
+				if literal, ok := decl.Values[i].(*ast.BasicLit); ok {
+					return goAstGetStatic(literal)
+				}
+			}
+		}
 	case *ast.BinaryExpr:
 		switch n.Op {
 		case token.SUB:
@@ -149,7 +196,10 @@ func (v *blobAccessVisitor) Visit(n ast.Node) ast.Visitor {
 		if !ok {
 			return v
 		}
-		off, _ := goAstGetStatic(a2)
+		off, ok := goAstGetStatic(a2)
+		if !ok {
+			return v
+		}
 		start := v.fs.Position(n.Pos())
 		end := v.fs.Position(n.End())
 		v.list = append(v.list, blobAccess{

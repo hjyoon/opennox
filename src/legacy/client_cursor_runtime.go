@@ -50,7 +50,7 @@ func clientOnCursorHover(dr *client.Drawable, mouse *image.Point) {
 	if class&0x80400206 == 0 && dr.TypeIDVal != *polyp {
 		return
 	}
-	if !GetClient().Nox_xxx_client_4984B0_drawable(dr) {
+	if !GetClient().DrawableInSight_4984B0(dr) {
 		return
 	}
 	if class&4 != 0 {

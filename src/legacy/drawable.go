@@ -147,7 +147,7 @@ func sub_49BCD0(dr *nox_drawable) {
 
 //export nox_xxx_client_4984B0_drawable
 func nox_xxx_client_4984B0_drawable(dr *nox_drawable) int32 {
-	return int32(bool2int(GetClient().Nox_xxx_client_4984B0_drawable(asDrawable(dr))))
+	return int32(bool2int(GetClient().DrawableInSight_4984B0(asDrawable(dr))))
 }
 
 //export sub_4992B0

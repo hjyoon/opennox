@@ -45,7 +45,7 @@ func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
 	for y := ys; y <= ye; y++ {
 		for x := xs; x <= xe; x++ {
 			for dr := c.Objs.Index2D[x][y]; dr != nil; dr = dr.Field100() {
-				if !c.Nox_xxx_client_4984B0_drawable(dr) {
+				if !c.DrawableInSight_4984B0(dr) {
 					continue
 				}
 				dp := pt.Sub(dr.Pos())
@@ -66,7 +66,7 @@ func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
 func (c *Client) sub4745F0(vp *noxrender.Viewport) {
 	for _, dr := range c.DrawableList2 {
 		c.drawCreatureBackEffects(vp, dr)
-		if !c.Nox_xxx_client_4984B0_drawable(dr) {
+		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
 		dr.Field_121 = 1
@@ -250,8 +250,8 @@ func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
 	xmin := int(vp.World.Min.X) / common.GridStep
 	ymin := int(vp.World.Min.Y) / common.GridStep
 	c.WallsYyy = c.WallsYyy[:0]
-	c.Nox_xxx_drawBlack_496150(vp)
-	c.nox_xxx_drawBlack_496150_B()
+	c.BuildSightPolygon_496150(vp)
+	c.drawSightMask_496150()
 	disableDraw := false
 	if c.ClientPlayerUnit().HasEnchant(server.ENCHANT_BLINDED) || legacy.Get_nox_gameDisableMapDraw_5d4594_2650672() != 0 {
 		disableDraw = true
@@ -393,7 +393,7 @@ func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox
 func (c *Client) sub_475F10(vp *noxrender.Viewport) {
 	for _, dr := range c.DrawableList3 {
 		c.drawCreatureBackEffects(vp, dr)
-		if !c.Nox_xxx_client_4984B0_drawable(dr) {
+		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
 		dr.Field_121 = 1
@@ -416,7 +416,7 @@ func (c *Client) sub_475F10(vp *noxrender.Viewport) {
 
 func (c *Client) sub_475FE0(vp *noxrender.Viewport) {
 	for _, dr := range c.DrawableList4 {
-		if !c.Nox_xxx_client_4984B0_drawable(dr) {
+		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
 		dr.Field_121 = 1
@@ -614,9 +614,9 @@ func (c *Client) nox_xxx_spriteAddQueue_475560_draw(dr *client.Drawable) {
 		return
 	}
 	if spriteWorldQueueNative4757D0(dr) {
-		if legacy.Get_nox_client_fadeObjects_80836() != 0 || dr == c.ClientPlayerUnit() || c.Nox_xxx_client_4984B0_drawable(dr) {
+		if legacy.Get_nox_client_fadeObjects_80836() != 0 || dr == c.ClientPlayerUnit() || c.DrawableInSight_4984B0(dr) {
 			if dr.Field_122 == 0 {
-				if c.Nox_xxx_client_4984B0_drawable(dr) {
+				if c.DrawableInSight_4984B0(dr) {
 					dr.Field_121 = 1
 					dr.Field_120 = 0
 				} else {

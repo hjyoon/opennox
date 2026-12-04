@@ -47,9 +47,9 @@ func (c *Client) drawDebugSightObjs(vp *noxrender.Viewport) {
 	draw.SetAlpha(255)
 	draw.SetAlphaEnabled(false)
 	for _, ss := range c.Sight.getSightObjs() {
-		pos1, pos2 := c.Sight.sightObjVec(vp, ss)
+		pos1, pos2 := c.Sight.sightSpanEndpoints(vp, ss)
 		cl := noxcolor.RGB5551Color(255, 0, 0)
-		switch ss.Kind56 {
+		switch ss.Kind {
 		case sightKindWall:
 			cl = noxcolor.RGB5551Color(0, 255, 0)
 		case sightKindDrCircle:
@@ -58,7 +58,7 @@ func (c *Client) drawDebugSightObjs(vp *noxrender.Viewport) {
 			cl = noxcolor.RGB5551Color(255, 0, 255)
 		case sightKindDrBox1, sightKindDrBox2, sightKindDrBox3, sightKindDrBox4, sightKindDrBox5, sightKindDrBox6:
 			cl = noxcolor.RGB5551Color(0, 255, 255)
-		case sightKindOK:
+		case sightKindSoftEdge:
 			cl = noxcolor.RGB5551Color(255, 255, 255)
 		}
 		sp1 := vp.ToScreenPos(pos1.Point())

@@ -6,18 +6,18 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-func (c *Client) Nox_xxx_client_4984B0_drawable(dr *client.Drawable) bool {
+func (c *Client) DrawableInSight_4984B0(dr *client.Drawable) bool {
 	if dr.DrawFuncPtr == nil {
 		return false
 	}
 	if dr == c.ClientPlayerUnit() {
 		return true
 	}
-	return c.Sight.Nox_xxx_client_4984B0_drawable_A(c.Viewport(), dr)
+	return c.Sight.DrawableBoundsInSight_4984B0(c.Viewport(), dr)
 }
 
-func (c *Client) nox_xxx_drawBlack_496150_B() {
-	arr := c.Sight.Nox_xxx_drawBlack_496150_C()
+func (c *Client) drawSightMask_496150() {
+	arr := c.Sight.SightMaskPolygon_496150()
 	if len(arr) == 0 {
 		return
 	}

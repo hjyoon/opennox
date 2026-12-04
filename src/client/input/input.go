@@ -21,19 +21,19 @@ type Handler struct {
 	m   *mouseHandler
 	k   *keyboardHandler
 	textHandler
-	inputSeq           uint
-	nox_input_seq      uint
-	nox_input_seq_prev uint
-	pendingKey         bool
-	onQuit             []func()
+	nextEventSequence            uint // Arrival sequence for queued events.
+	inputTick_699148             uint // GAME.EXE 004308BB advances this after polling.
+	lastInputActivityTick_69914C uint // GAME.EXE 004306FF and 004307C3 store the last activity tick.
+	pendingKey                   bool
+	onQuit                       []func()
 }
 
 // New creates a new input handler.
-func New(log *slog.Logger, inp seat.Input, chk bool, lang int) *Handler {
+func New(log *slog.Logger, inp seat.Input, focusLost bool, lang int) *Handler {
 	log = noxlog.WithSystem(log, "input")
 	h := &Handler{log: log, inp: inp}
-	h.m = newMouseHandler(log, chk)
-	h.k = newKeyboardHandler(log, h, chk)
+	h.m = newMouseHandler(log, focusLost)
+	h.k = newKeyboardHandler(log, h, focusLost)
 	h.SetLanguage(lang)
 	inp.OnInput(h.InputEvent)
 	return h
@@ -49,18 +49,18 @@ func (h *Handler) EnableMouseTiming() {
 
 // NextEventSeq implements Sequencer.
 func (h *Handler) NextEventSeq() uint {
-	v := h.inputSeq
-	h.inputSeq++
-	return v
+	sequence := h.nextEventSequence
+	h.nextEventSequence++
+	return sequence
 }
 
-// CurrentSeq returns current event sequence number.
+// CurrentSeq returns the current input tick.
 func (h *Handler) CurrentSeq() uint {
-	return h.nox_input_seq
+	return h.inputTick_699148
 }
 
 func (h *Handler) SeqDelay() int {
-	return int(h.nox_input_seq) - int(h.nox_input_seq_prev)
+	return int(h.inputTick_699148) - int(h.lastInputActivityTick_69914C)
 }
 
 // GetSensitivity returns current mouse sensitivity setting.
@@ -134,6 +134,7 @@ func (h *Handler) MouseAction(key keybind.Key, ev keybind.Event) bool {
 	return h.m.MouseAction(key, ev)
 }
 
+// GetDistSlow reports whether the mouse has moved less than two pixels per poll for ten polls.
 func (h *Handler) GetDistSlow() bool {
 	return h.m.GetDistSlow()
 }
@@ -190,14 +191,14 @@ func (h *Handler) KeyModShift() bool {
 	return h.k.KeyModShift()
 }
 
-// GetKeyFlag returns a flag for a given key.
+// GetKeyFlag reports whether input consumers should skip the key.
 func (h *Handler) GetKeyFlag(key keybind.Key) bool {
 	return h.k.GetKeyFlag(key)
 }
 
-// SetKeyFlag sets a flag for a given key.
-func (h *Handler) SetKeyFlag(key keybind.Key, val bool) {
-	h.k.SetFlagKey(key, val)
+// SetKeyFlag sets the key's suppression state.
+func (h *Handler) SetKeyFlag(key keybind.Key, suppressed bool) {
+	h.k.SetFlagKey(key, suppressed)
 }
 
 // KeyboardKeys lists active keyboard keys.
@@ -292,8 +293,8 @@ func (h *Handler) onWindow(ev seat.WindowEvent) {
 }
 
 func (h *Handler) Reset() {
-	h.k.nox_xxx_initKeyboard_yyy()
-	h.m.noxResetMouseBuffer(h.nox_input_seq)
+	h.k.resetKeyStates_430140()
+	h.m.noxResetMouseBuffer(h.inputTick_699148)
 }
 
 // PollPendingControls collects seat events without applying them or advancing
@@ -307,12 +308,12 @@ func (h *Handler) Tick() {
 	// poll events
 	h.inp.InputTick()
 	// process events
-	if h.m.nox_client_readMouseBuffer_4306A0(h.nox_input_seq, true) {
-		h.nox_input_seq_prev = h.nox_input_seq
+	if h.m.readMouseEvents_4306A0(h.inputTick_699148, true) {
+		h.lastInputActivityTick_69914C = h.inputTick_699148
 	}
-	if h.k.nox_xxx_getKeyFromKeyboard_430710(h.nox_input_seq) {
-		h.nox_input_seq_prev = h.nox_input_seq
+	if h.k.pollKeyEvents_430710(h.inputTick_699148) {
+		h.lastInputActivityTick_69914C = h.inputTick_699148
 	}
 	h.pendingKey = false
-	h.nox_input_seq++
+	h.inputTick_699148++
 }

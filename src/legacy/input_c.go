@@ -155,7 +155,7 @@ func sub_4C3B70() { RefreshGameInputBindingLists_4C3B70() }
 func sub_4CBBF0() { RefreshMenuInputBindingLists_4CBBF0() }
 
 //export nox_input_reset_430140
-func nox_input_reset_430140(a1_cgo int32) { a1 := int(a1_cgo); ResetClientInput_430140(a1) }
+func nox_input_reset_430140(focusEvent int32) { ResetClientInput_430140(int(focusEvent)) }
 
 //export nox_input_scanCodeToAlpha_47F950
 func nox_input_scanCodeToAlpha_47F950(r C.ushort) C.ushort {

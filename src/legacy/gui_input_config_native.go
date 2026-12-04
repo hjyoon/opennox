@@ -24,10 +24,10 @@ var inputBindingIDs = inputBindingWindowIdentities{
 }
 
 //export sub_4C3500
-func sub_4C3500() C.int { return C.int(Sub_4C3500()) }
+func sub_4C3500() C.int { return C.int(CreateHiddenYesNoDialog_4C3500()) }
 
 //export sub_4C35B0
-func sub_4C35B0(cancel C.int) C.int { return C.int(sub4C35B0(cancel != 0)) }
+func sub_4C35B0(cancel C.int) C.int { return C.int(closeGameInputBindings_4C35B0(cancel != 0)) }
 
 //export sub_4C3A60
 func sub_4C3A60(win *nox_window, event C.int, a, b C.uintptr_t) C.int {

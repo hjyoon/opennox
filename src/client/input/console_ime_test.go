@@ -52,7 +52,7 @@ func TestConsoleIMEPreservesOtherKeysAndAltReturn(t *testing.T) {
 	if ev := h.nextKeyEvent(); ev == nil || ev.Code != keybind.KeyA || !ev.Pressed {
 		t.Fatal("IME composition suppressed an unrelated key")
 	}
-	h.nox_input_map_byKey[keybind.KeyLAlt] = noxKeyState{state: 2}
+	h.keyStateByCode_6950B0[keybind.KeyLAlt] = noxKeyState{state: 2}
 	fullScreen := 0
 	h.OnToggleFullScreen(func() { fullScreen++ })
 	h.Keyboard(&seat.KeyboardEvent{Key: keybind.KeyEnter, Pressed: true})

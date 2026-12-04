@@ -358,7 +358,7 @@ func TestE2EToxicCloudSetupUsesNormalMotionForIdleInput(t *testing.T) {
 			continue
 		}
 		ast.Inspect(fn.Body, func(n ast.Node) bool {
-			if field, ok := n.(*ast.SelectorExpr); ok && (field.Sel.Name == "nox_input_seq" || field.Sel.Name == "nox_input_seq_prev") {
+			if field, ok := n.(*ast.SelectorExpr); ok && (field.Sel.Name == "inputTick_699148" || field.Sel.Name == "lastInputActivityTick_69914C") {
 				t.Error("fixture bypasses normal input sequence")
 			}
 			call, ok := n.(*ast.CallExpr)

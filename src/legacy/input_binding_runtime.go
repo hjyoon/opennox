@@ -332,7 +332,7 @@ func (p *inputBindingPanel) destroy() {
 	clear(p.columns[:])
 }
 
-func sub4C35B0(cancel bool) int32 {
+func closeGameInputBindings_4C35B0(cancel bool) int32 {
 	if !inGameInputBindingsVisible() {
 		return 0
 	}
@@ -349,11 +349,12 @@ func sub4C35B0(cancel bool) int32 {
 	return 1
 }
 
-func CloseGameInputBindings_4C35B0(cancel int) { sub4C35B0(int32(cancel) != 0) }
+func CloseGameInputBindings_4C35B0(cancel int) { closeGameInputBindings_4C35B0(int32(cancel) != 0) }
 
 func DestroyGameInputBindings_4C4220() { gameInputBindings.destroy() }
 
-func Sub_4C3500() int {
+// CreateHiddenYesNoDialog_4C3500 loads the dialog kept at 00716E9C in GAME.EXE.
+func CreateHiddenYesNoDialog_4C3500() int {
 	root := Nox_new_window_from_file("yesno.wnd", nil)
 	root.SetPos(image.Pt(int((clientDisplayStorageNative.width-320)/2), int((clientDisplayStorageNative.height-240)/2)))
 	root.AnchorToCanvas(gui.CanvasCenter, gui.CanvasCenter)

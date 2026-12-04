@@ -188,7 +188,7 @@ func (c *Client) checkClientInactivityTimeout_4308A0() {
 	}
 }
 
-func resetClientInput_430140(focusEvent int) {
+func resetClientInput_430140(_ int) {
 	noxClient.ResetInput()
 }
 

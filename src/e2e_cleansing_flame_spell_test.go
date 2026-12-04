@@ -225,7 +225,7 @@ func TestE2ECleansingFlameObserversNeverSupplyResults(t *testing.T) {
 		"Update": true, "ManaCur": true, "ManaMax": true, "AnimationFrame": true, "AnimationFrameTicks": true,
 		"SecondaryClientUpdateFuncPtr": true, "PredictionVelocityXBits": true, "PredictionVelocityYBits": true, "PredictionDampingBits": true,
 		"EffectReferenceX": true, "EffectReferenceY": true, "AnimationStartFrame": true, "InClientUpdateList": true,
-		"nox_input_seq": true, "nox_input_seq_prev": true,
+		"inputTick_699148": true, "lastInputActivityTick_69914C": true,
 	}
 	calls := map[string]bool{
 		"CallDamage": true, "FlameCleanseUpdate53D510": true, "CastCleansingFlame52D5C0": true,

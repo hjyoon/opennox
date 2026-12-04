@@ -7,20 +7,26 @@ import (
 	"github.com/opennox/libs/client/seat"
 )
 
-const keyboardEventBuf = 256
+const (
+	keyboardEventBuf      = 256
+	keyReleased      byte = 1
+	keyPressed       byte = 2
+)
 
+// The PE32 event bank at 006948B0 uses an 8-byte stride at 00430727.
 type noxKeyEventInt struct {
-	code   keybind.Key
-	state  byte
-	field2 bool
-	field3 byte
-	seq    uint
+	code          keybind.Key // PE32 +0x00.
+	state         byte        // PE32 +0x01, written at 0047FAE2.
+	suppressed    bool        // PE32 +0x02, set for Alt+Tab or focus loss at 0043075D and 0043077C.
+	reserved      byte        // PE32 +0x03, between the suppression byte and the sequence.
+	eventSequence uint        // PE32 +0x04, stores the DirectInput sequence at 0047FAD2.
 }
 
+// The PE32 key table at 006950B0 stores the scan code at +0x00. Go uses it as the map key.
 type noxKeyState struct {
-	state  byte
-	field2 bool
-	seq    uint
+	state      byte // PE32 +0x01, copied from the event at 00430792.
+	suppressed bool // PE32 +0x02, copied at 0043079E.
+	repeatTick uint // PE32 +0x04, set at 004307A4 and backdated at 00430866.
 }
 
 type noxKeyEvent struct {
@@ -29,32 +35,32 @@ type noxKeyEvent struct {
 	Seq     uint
 }
 
-func newKeyboardHandler(log *slog.Logger, s Sequencer, chk bool) *keyboardHandler {
+func newKeyboardHandler(log *slog.Logger, sequenceSource Sequencer, focusLost bool) *keyboardHandler {
 	h := &keyboardHandler{
-		log:                 log,
-		seq:                 s,
-		chk:                 chk,
-		keyboardEventQueue:  make(chan noxKeyEvent, keyboardEventBuf),
-		nox_input_map_byKey: make(map[keybind.Key]noxKeyState),
-		pressedKeys:         make(map[keybind.Key]struct{}),
+		log:                   log,
+		sequenceSource:        sequenceSource,
+		focusLost:             focusLost,
+		keyboardEventQueue:    make(chan noxKeyEvent, keyboardEventBuf),
+		keyStateByCode_6950B0: make(map[keybind.Key]noxKeyState),
+		pressedKeys:           make(map[keybind.Key]struct{}),
 	}
-	h.nox_xxx_initKeyboard_yyy()
+	h.resetKeyStates_430140()
 	return h
 }
 
 type keyboardHandler struct {
-	log                  *slog.Logger
-	seq                  Sequencer
-	chk                  bool
-	imeBuffer            string
-	keyBinding           *keybind.Binding
-	keyboardEventQueue   chan noxKeyEvent
-	nox_input_map_byKey  map[keybind.Key]noxKeyState
-	nox_input_arr_787228 [256]noxKeyEventInt
-	pressedKeys          map[keybind.Key]struct{}
-	onFullScreen         []func()
-	onString             []func(str string)
-	onKeyPress           []func(key keybind.Key)
+	log                    *slog.Logger
+	sequenceSource         Sequencer
+	focusLost              bool // PE32 focus-loss word at 0068C74C.
+	imeBuffer              string
+	keyBinding             *keybind.Binding
+	keyboardEventQueue     chan noxKeyEvent
+	keyStateByCode_6950B0  map[keybind.Key]noxKeyState
+	polledKeyEvents_6948B0 [keyboardEventBuf]noxKeyEventInt
+	pressedKeys            map[keybind.Key]struct{}
+	onFullScreen           []func()
+	onString               []func(str string)
+	onKeyPress             []func(key keybind.Key)
 }
 
 func (h *keyboardHandler) OnToggleFullScreen(fnc func()) {
@@ -69,13 +75,13 @@ func (h *keyboardHandler) OnKeyPress(fnc func(key keybind.Key)) {
 	h.onKeyPress = append(h.onKeyPress, fnc)
 }
 
-func (h *keyboardHandler) nox_xxx_initKeyboard_yyy() {
+func (h *keyboardHandler) resetKeyStates_430140() {
 	clear(h.pressedKeys)
 	for key := keybind.Key(0); key <= 0xff; key++ {
-		h.nox_input_map_byKey[key] = noxKeyState{
-			state:  1,
-			field2: false,
-			seq:    0,
+		h.keyStateByCode_6950B0[key] = noxKeyState{
+			state:      keyReleased,
+			suppressed: false,
+			repeatTick: 0,
 		}
 	}
 }
@@ -89,30 +95,30 @@ func (h *keyboardHandler) setIMEBuffer(buf string) {
 }
 
 func (h *keyboardHandler) GetKeyFlag(k keybind.Key) bool {
-	return h.nox_input_map_byKey[k].field2
+	return h.keyStateByCode_6950B0[k].suppressed
 }
 
 func (h *keyboardHandler) IsPressed(key keybind.Key) bool {
-	return h.nox_input_map_byKey[key].state == 2
+	return h.keyStateByCode_6950B0[key].state == keyPressed
 }
 
 func (h *keyboardHandler) IsReleased(key keybind.Key) bool {
-	return h.nox_input_map_byKey[key].state == 1 || h.GetKeyFlag(key)
+	return h.keyStateByCode_6950B0[key].state == keyReleased || h.GetKeyFlag(key)
 }
 
 func (h *keyboardHandler) SetFlagKey(k keybind.Key, v bool) {
-	st := h.nox_input_map_byKey[k]
-	st.field2 = v
-	h.nox_input_map_byKey[k] = st
+	st := h.keyStateByCode_6950B0[k]
+	st.suppressed = v
+	h.keyStateByCode_6950B0[k] = st
 }
 
 func (h *keyboardHandler) KeyboardKeys() []keybind.Key {
 	var out []keybind.Key
-	for _, p := range h.nox_input_arr_787228 {
-		if p.code == 0 {
+	for _, event := range h.polledKeyEvents_6948B0 {
+		if event.code == 0 {
 			break
 		}
-		out = append(out, p.code)
+		out = append(out, event.code)
 	}
 	return out
 }
@@ -160,7 +166,7 @@ func (h *keyboardHandler) TextEdit(ev *seat.TextEditEvent) {
 }
 
 func (h *keyboardHandler) pushKeyEvent(e noxKeyEvent) {
-	e.Seq = h.seq.NextEventSeq()
+	e.Seq = h.sequenceSource.NextEventSeq()
 	select {
 	case h.keyboardEventQueue <- e:
 	default:
@@ -180,42 +186,42 @@ func (h *keyboardHandler) nextKeyEvent() *noxKeyEvent {
 	}
 }
 
-func (h *keyboardHandler) nox_xxx_getKeyFromKeyboardImpl_47FA80() (noxKeyEventInt, bool) {
-	ke := h.nextKeyEvent()
-	if ke == nil {
+func (h *keyboardHandler) readQueuedKeyEvent_47FA80() (noxKeyEventInt, bool) {
+	event := h.nextKeyEvent()
+	if event == nil {
 		return noxKeyEventInt{}, false
 	}
-	state := 0
-	if ke.Pressed {
-		state = 1
+	state := keyReleased
+	if event.Pressed {
+		state = keyPressed
 	}
 	return noxKeyEventInt{
-		code:  ke.Code,
-		state: byte(state + 1),
-		seq:   ke.Seq,
+		code:          event.Code,
+		state:         state,
+		eventSequence: event.Seq,
 	}, true
 }
 
-func (h *keyboardHandler) nox_xxx_getKeyFromKeyboard_430710(cseq uint) bool {
+func (h *keyboardHandler) pollKeyEvents_430710(inputTick uint) bool {
 	clear(h.pressedKeys)
-	for i := range h.nox_input_arr_787228 {
-		ev := &h.nox_input_arr_787228[i]
+	for i := range h.polledKeyEvents_6948B0 {
+		ev := &h.polledKeyEvents_6948B0[i]
 		var ok bool
-		*ev, ok = h.nox_xxx_getKeyFromKeyboardImpl_47FA80()
+		*ev, ok = h.readQueuedKeyEvent_47FA80()
 		if !ok {
 			break
 		}
 	}
 
-	cnt := 0
-	for i := range h.nox_input_arr_787228 {
-		ev := &h.nox_input_arr_787228[i]
+	processed := 0
+	for i := range h.polledKeyEvents_6948B0 {
+		ev := &h.polledKeyEvents_6948B0[i]
 		if ev.code == 0 {
 			break
 		}
 		if ev.code == keybind.KeyTab {
 			if h.KeyModAlt() {
-				ev.field2 = true
+				ev.suppressed = true
 			}
 		} else {
 			// FIXME: implement proper language switch
@@ -223,49 +229,51 @@ func (h *keyboardHandler) nox_xxx_getKeyFromKeyboard_430710(cseq uint) bool {
 			//	nox_input_scanCodeToAlpha(ev.code)
 			//}
 		}
-		if h.chk {
-			ev.field2 = true
+		if h.focusLost {
+			ev.suppressed = true
 		}
-		if ev.state == 2 && !ev.field2 && !h.IsPressed(ev.code) {
+		if ev.state == keyPressed && !ev.suppressed && !h.IsPressed(ev.code) {
 			h.pressedKeys[ev.code] = struct{}{}
 		}
-		h.nox_input_map_byKey[ev.code] = noxKeyState{
-			state:  ev.state,
-			field2: ev.field2,
-			seq:    cseq,
+		h.keyStateByCode_6950B0[ev.code] = noxKeyState{
+			state:      ev.state,
+			suppressed: ev.suppressed,
+			repeatTick: inputTick,
 		}
-		cnt++
+		processed++
 	}
-	res := h.sub_4307D0(cseq) || cnt != 0
+	hadInput := h.appendHeldKeyRepeat_4307D0(inputTick) || processed != 0
 	// TODO: this probably needs a loop
-	if ev := &h.nox_input_arr_787228[0]; ev.code != 0 && !ev.field2 && ev.state == 2 {
+	if ev := &h.polledKeyEvents_6948B0[0]; ev.code != 0 && !ev.suppressed && ev.state == keyPressed {
 		for _, fnc := range h.onKeyPress {
 			fnc(ev.code)
 		}
 	}
-	return res
+	return hadInput
 }
 
-func (h *keyboardHandler) sub_4307D0(cseq uint) bool {
-	if h.chk {
+func (h *keyboardHandler) appendHeldKeyRepeat_4307D0(inputTick uint) bool {
+	if h.focusLost {
 		return false
 	}
-	li := 0
-	for li = 0; h.nox_input_arr_787228[li].code != 0; li++ {
+	end := 0
+	for h.polledKeyEvents_6948B0[end].code != 0 {
+		end++
 	}
-	for k, p := range h.nox_input_map_byKey {
-		if p.state == 2 && cseq-p.seq > 10 {
-			h.nox_input_arr_787228[li].code = k
-			h.nox_input_arr_787228[li].state = 2
-			h.nox_input_arr_787228[li].field2 = false
-			h.nox_input_arr_787228[li+1].code = 0
-			for k2, p2 := range h.nox_input_map_byKey {
-				if k == k2 {
-					p2.seq = cseq - 12
+	for key, state := range h.keyStateByCode_6950B0 {
+		// GAME.EXE 00430817 requires more than 10 ticks since the repeat reference.
+		if state.state == keyPressed && inputTick-state.repeatTick > 10 {
+			h.polledKeyEvents_6948B0[end].code = key
+			h.polledKeyEvents_6948B0[end].state = keyPressed
+			h.polledKeyEvents_6948B0[end].suppressed = false
+			h.polledKeyEvents_6948B0[end+1].code = 0
+			for trackedKey, trackedState := range h.keyStateByCode_6950B0 {
+				if key == trackedKey {
+					trackedState.repeatTick = inputTick - 12
 				} else {
-					p2.seq = cseq
+					trackedState.repeatTick = inputTick
 				}
-				h.nox_input_map_byKey[k2] = p2
+				h.keyStateByCode_6950B0[trackedKey] = trackedState
 			}
 			return true
 		}

@@ -1081,7 +1081,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.CreateBriefingWindow_44E560() == nil {
 		return errors.New("sub_44E560 failed")
 	}
-	if legacy.Sub_4C3500() == 0 {
+	if legacy.CreateHiddenYesNoDialog_4C3500() == 0 {
 		return errors.New("sub_4C3500 failed")
 	}
 	rankRoot := legacy.Nox_xxx_guiDrawRank_46E870()

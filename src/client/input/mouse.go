@@ -131,33 +131,33 @@ type mouseEdgeTiming struct {
 	queued time.Time
 }
 
-func newMouseHandler(log *slog.Logger, chk bool) *mouseHandler {
+func newMouseHandler(log *slog.Logger, focusLost bool) *mouseHandler {
 	def := image.Point{X: seat.DefaultWidth, Y: seat.DefaultHeight}
 	h := &mouseHandler{
-		log:  log,
-		chk:  chk,
-		sens: 1.0,
+		log:       log,
+		focusLost: focusLost,
+		sens:      1.0,
 	}
 	h.win.init(def)
 	return h
 }
 
 type mouseHandler struct {
-	log    *slog.Logger
-	chk    bool
-	bounds image.Rectangle
-	win    window
-	pos    types.Pointf // float to make it cumulative for relative events
+	log       *slog.Logger
+	focusLost bool // PE32 focus-loss word at 0068C74C.
+	bounds    image.Rectangle
+	win       window
+	pos       types.Pointf // float to make it cumulative for relative events
 
 	sens float32
 
-	distSlow bool // TODO: check what this does
-	distCnt  int
+	mouseNearlyStill_699140 bool // GAME.EXE 0043063C sets this after ten small movements.
+	smallMotionCount_699154 int  // GAME.EXE 00430635 stores the count of consecutive movements under two pixels.
 
-	cur     noxMouseStateInt
-	prev    noxMouseStateInt
-	prevSeq uint
-	prevBtn [3]image.Point
+	cur                  noxMouseStateInt
+	prev                 noxMouseStateInt
+	processedTick_699158 uint // GAME.EXE 004302CC records the tick that cleared the button edges.
+	prevBtn              [3]image.Point
 
 	buffer  [mouseEventBuf]noxMouseStateInt
 	reading bool
@@ -277,7 +277,7 @@ func (h *mouseHandler) SetMouseState(btn seat.MouseButton, st MouseStateCode) {
 		button, state := cur.state.Split()
 		if state != NOX_MOUSE_PRESSED {
 			h.log.Debug("mouse edge dispatched", "button", button, "state", state,
-				"tick", h.prevSeq, "consumed", st == 0)
+				"tick", h.processedTick_699158, "consumed", st == 0)
 		}
 	}
 	cur.state = st
@@ -388,9 +388,9 @@ func (h *mouseHandler) clampMousePos(p image.Point) image.Point {
 	return p
 }
 
-func (h *mouseHandler) noxResetMouseBuffer(cseq uint) {
+func (h *mouseHandler) noxResetMouseBuffer(inputTick uint) {
 	if h.timing && h.hasPendingControls() {
-		h.log.Debug("pending mouse input reset", "tick", cseq, "events", len(h.queue))
+		h.log.Debug("pending mouse input reset", "tick", inputTick, "events", len(h.queue))
 	}
 	h.queue = h.queue[:0]
 	h.wheelRemainder = 0
@@ -399,7 +399,7 @@ func (h *mouseHandler) noxResetMouseBuffer(cseq uint) {
 	h.buffer[0].btn[0].seq = 1
 	h.buffer[0].btn[1].seq = 1
 	h.buffer[0].btn[2].seq = 1
-	h.nox_client_processMouseEvents_4302A0(cseq, 1, true)
+	h.applyMouseEvents_4302A0(inputTick, 1, true)
 }
 
 func (h *mouseHandler) nox_client_mouseBtnStateReset(btn MouseButton) {
@@ -428,7 +428,7 @@ func (h *mouseHandler) decodeMouseEvent(me noxMouseEvent, e *noxMouseStateInt) {
 	}
 }
 
-func (h *mouseHandler) nox_client_mouseBtnStateApply(cseq uint, evt *noxMouseStateInt, pos image.Point, btn MouseButton) {
+func (h *mouseHandler) nox_client_mouseBtnStateApply(inputTick uint, evt *noxMouseStateInt, pos image.Point, btn MouseButton) {
 	ev := &evt.btn[btn]
 	cur := &h.cur.btn[btn]
 	prevPos := h.prevBtn[btn]
@@ -446,24 +446,24 @@ func (h *mouseHandler) nox_client_mouseBtnStateApply(cseq uint, evt *noxMouseSta
 		if cur.state != ToMouseState(btn, NOX_MOUSE_UP) {
 			cur.state = ToMouseState(btn, NOX_MOUSE_DOWN)
 			cur.pressed = true
-			cur.seq = cseq
+			cur.seq = inputTick
 			h.prevBtn[btn] = pos
 		}
 	} else {
-		if int(cseq)-int(cur.seq) >= 15 || dx*dx+dy*dy >= 100 {
+		if int(inputTick)-int(cur.seq) >= 15 || dx*dx+dy*dy >= 100 {
 			cur.state = ToMouseState(btn, NOX_MOUSE_DRAG_END)
 		} else {
 			cur.state = ToMouseState(btn, NOX_MOUSE_UP)
 		}
 		cur.pressed = false
-		cur.seq = cseq
+		cur.seq = inputTick
 	}
 }
 
 func (h *mouseHandler) applyQueuedMouseRelease(btn MouseButton) bool {
 	cur := &h.cur.btn[btn]
 	pos := h.cur.pos
-	if !cur.pressed || cur.seq != h.prevSeq || cur.state != 0 || h.prevBtn[btn] != pos {
+	if !cur.pressed || cur.seq != h.processedTick_699158 || cur.state != 0 || h.prevBtn[btn] != pos {
 		return false
 	}
 	for i, event := range h.queue {
@@ -478,9 +478,9 @@ func (h *mouseHandler) applyQueuedMouseRelease(btn MouseButton) bool {
 		}
 		var state noxMouseStateInt
 		h.decodeMouseEvent(event, &state)
-		h.nox_client_mouseBtnStateApply(h.prevSeq, &state, pos, btn)
+		h.nox_client_mouseBtnStateApply(h.processedTick_699158, &state, pos, btn)
 		h.prev.btn[btn] = *cur
-		h.logMouseEdgeRead(event, h.prevSeq)
+		h.logMouseEdgeRead(event, h.processedTick_699158)
 		h.queue = h.queue[:copy(h.queue, h.queue[i+1:])]
 		return true
 	}
@@ -489,7 +489,7 @@ func (h *mouseHandler) applyQueuedMouseRelease(btn MouseButton) bool {
 
 func (h *mouseHandler) completeWorldLeftTap() bool {
 	press := &h.cur.btn[NOX_MOUSE_LEFT]
-	if press.state != NOX_MOUSE_LEFT_DOWN || !press.pressed || press.seq != h.prevSeq {
+	if press.state != NOX_MOUSE_LEFT_DOWN || !press.pressed || press.seq != h.processedTick_699158 {
 		return false
 	}
 	for i, event := range h.queue {
@@ -503,7 +503,7 @@ func (h *mouseHandler) completeWorldLeftTap() bool {
 		// motion and press position and leave later controls in order.
 		press.pressed = false
 		h.prev.btn[NOX_MOUSE_LEFT] = *press
-		h.logMouseEdgeRead(event, h.prevSeq)
+		h.logMouseEdgeRead(event, h.processedTick_699158)
 		h.queue = slices.Delete(h.queue, i, i+1)
 		return true
 	}
@@ -535,7 +535,7 @@ func (h *mouseHandler) coalesceWorldLeftTaps(sameActionAt func(image.Point) bool
 		return
 	}
 	for _, event := range h.queue[:lastRelease+1] {
-		h.logMouseEdgeRead(event, h.prevSeq)
+		h.logMouseEdgeRead(event, h.processedTick_699158)
 	}
 	// Carry the latest position forward even when no other input follows.
 	h.queue[lastRelease] = noxMouseEvent{Type: noxMouseEventMotion, Pos: h.queue[lastRelease].Pos}
@@ -583,20 +583,20 @@ func (h *mouseHandler) MouseAction(key keybind.Key, ev keybind.Event) bool {
 }
 
 func (h *mouseHandler) GetDistSlow() bool {
-	return h.distSlow
+	return h.mouseNearlyStill_699140
 }
 
-func (h *mouseHandler) nox_client_processMouseEvents_4302A0(cseq uint, evNum int, a2 bool) {
-	if h.prevSeq != cseq {
+func (h *mouseHandler) applyMouseEvents_4302A0(inputTick uint, eventCount int, savePreviousState bool) {
+	if h.processedTick_699158 != inputTick {
 		h.cur.btn[NOX_MOUSE_LEFT].state = 0
 		h.cur.btn[NOX_MOUSE_RIGHT].state = 0
 		h.cur.btn[NOX_MOUSE_MIDDLE].state = 0
 		h.cur.wheel = 0
-		h.prevSeq = cseq
+		h.processedTick_699158 = inputTick
 	}
 	num := 0
-	if !h.chk {
-		num = evNum
+	if !h.focusLost {
+		num = eventCount
 		if num == 0 {
 			h.nox_client_mouseBtnState_430230()
 		}
@@ -612,27 +612,28 @@ func (h *mouseHandler) nox_client_processMouseEvents_4302A0(cseq uint, evNum int
 		pos = h.cur.pos
 
 		// apply button states
-		h.nox_client_mouseBtnStateApply(cseq, ev, pos, NOX_MOUSE_LEFT)
-		h.nox_client_mouseBtnStateApply(cseq, ev, pos, NOX_MOUSE_RIGHT)
-		h.nox_client_mouseBtnStateApply(cseq, ev, pos, NOX_MOUSE_MIDDLE)
+		h.nox_client_mouseBtnStateApply(inputTick, ev, pos, NOX_MOUSE_LEFT)
+		h.nox_client_mouseBtnStateApply(inputTick, ev, pos, NOX_MOUSE_RIGHT)
+		h.nox_client_mouseBtnStateApply(inputTick, ev, pos, NOX_MOUSE_MIDDLE)
 	}
 	h.cur.dpos.X = pos.X - h.prev.pos.X
 	h.cur.dpos.Y = pos.Y - h.prev.pos.Y
 	if h.cur.dpos.X*h.cur.dpos.X+h.cur.dpos.Y*h.cur.dpos.Y >= 4 {
-		h.distCnt = 0
-		h.distSlow = false
+		h.smallMotionCount_699154 = 0
+		h.mouseNearlyStill_699140 = false
 	} else {
-		h.distCnt++
-		if h.distCnt >= 10 {
-			h.distSlow = true
+		h.smallMotionCount_699154++
+		if h.smallMotionCount_699154 >= 10 {
+			h.mouseNearlyStill_699140 = true
 		}
 	}
-	if a2 { // TODO: this is weird
+	if savePreviousState {
+		// GAME.EXE 0043068F copies the current mouse state into the previous buffer.
 		h.prev = h.cur
 	}
 }
 
-func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) bool {
+func (h *mouseHandler) readMouseEvents_4306A0(inputTick uint, savePreviousState bool) bool {
 	if h.reading {
 		return false
 	}
@@ -646,7 +647,7 @@ func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) boo
 	var wheel int
 	wheelPos := h.cur.pos
 	h.wheelEvents = 0
-	if h.prevSeq == cseq {
+	if h.processedTick_699158 == inputTick {
 		// An input reset can already have emitted releases for this tick.
 		wheel = h.cur.wheel
 		for i, btn := range h.cur.btn {
@@ -659,7 +660,7 @@ func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) boo
 		if n == len(h.buffer) {
 			break
 		}
-		if !h.chk {
+		if !h.focusLost {
 			p := h.clampMousePos(e.Pos)
 			if (hasButtonEdge && p != buttonPos) || (wheel != 0 && p != wheelPos) {
 				break
@@ -688,10 +689,10 @@ func (h *mouseHandler) nox_client_readMouseBuffer_4306A0(cseq uint, a1 bool) boo
 	}
 	batch := h.queue[:n]
 	h.queue = h.queue[n:]
-	h.nox_client_processMouseEvents_4302A0(cseq, n, a1)
+	h.applyMouseEvents_4302A0(inputTick, n, savePreviousState)
 	if h.timing {
 		for _, e := range batch {
-			h.logMouseEdgeRead(e, cseq)
+			h.logMouseEdgeRead(e, inputTick)
 		}
 	}
 	h.queue = append(batch[:0], h.queue...)

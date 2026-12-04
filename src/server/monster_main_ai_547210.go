@@ -406,7 +406,7 @@ func (s *Server) monsterMainApplyRetreat547210(unit *Object, update *MonsterUpda
 		runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet, 13*4)), unit)
 	}
 	if runtime.ScriptCallback != nil {
-		runtime.ScriptCallback(&update.ScriptRetreat, nil, unit, NoxEventMonsterMoveXXX)
+		runtime.ScriptCallback(&update.ScriptRetreat, nil, unit, NoxEventMonsterRetreat)
 	}
 }
 

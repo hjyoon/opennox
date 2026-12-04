@@ -66,19 +66,19 @@ func nox_script_getString_512E40(i_cgo int32) *C.char {
 }
 
 //export nox_script_readWriteZzz_541670
-func nox_script_readWriteZzz_541670(cpath, cpath2, cdst *C.char) int32 {
-	return int32(Nox_script_readWriteZzz_541670((*byte)(unsafe.Pointer(cpath)), (*byte)(unsafe.Pointer(cpath2)), (*byte)(unsafe.Pointer(cdst))))
+func nox_script_readWriteZzz_541670(previousPath, currentPath, destinationPath *C.char) int32 {
+	return int32(MergeMapScriptFiles_541670((*byte)(unsafe.Pointer(previousPath)), (*byte)(unsafe.Pointer(currentPath)), (*byte)(unsafe.Pointer(destinationPath))))
 }
 
 //export nox_xxx_scriptCallByEventBlock_502490
-func nox_xxx_scriptCallByEventBlock_502490(a1 unsafe.Pointer, a2, a3 unsafe.Pointer, eventCode int32) unsafe.Pointer {
-	return GetServer().NoxScriptC().ScriptCallback((*server.ScriptCallback)(a1), AsObjectP(a2), AsObjectP(a3), server.ScriptEventType(eventCode))
+func nox_xxx_scriptCallByEventBlock_502490(callback unsafe.Pointer, caller, trigger unsafe.Pointer, eventCode int32) unsafe.Pointer {
+	return GetServer().NoxScriptC().ScriptCallback((*server.ScriptCallback)(callback), AsObjectP(caller), AsObjectP(trigger), server.ScriptEventType(eventCode))
 }
 
 //export nox_script_callByIndex_507310
-func nox_script_callByIndex_507310(index_cgo int32, a2 unsafe.Pointer, a3 unsafe.Pointer) {
-	index := int(index_cgo)
-	if err := GetServer().S().NoxScriptVM.CallByIndex(index, AsObjectP(a2), AsObjectP(a3)); err != nil {
+func nox_script_callByIndex_507310(scriptIndex int32, caller unsafe.Pointer, trigger unsafe.Pointer) {
+	functionIndex := int(scriptIndex)
+	if err := GetServer().S().NoxScriptVM.CallByIndex(functionIndex, AsObjectP(caller), AsObjectP(trigger)); err != nil {
 		scriptLog.Println(err)
 	}
 }
@@ -93,7 +93,7 @@ func nox_script_callbackName(h_cgo int32) *C.char {
 //export nox_script_objCallbackName_508CB0
 func nox_script_objCallbackName_508CB0(obj *nox_object_t, event_cgo int32) *C.char {
 	event := int(event_cgo)
-	s, ok := GetServer().S().NoxScriptVM.Nox_script_objCallbackName_508CB0(asObjectS(obj), event)
+	s, ok := GetServer().S().NoxScriptVM.ObjectScriptCallbackName_508CB0(asObjectS(obj), event)
 	if !ok {
 		return nil
 	}

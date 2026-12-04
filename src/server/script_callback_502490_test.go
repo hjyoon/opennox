@@ -61,7 +61,7 @@ func TestScriptCallbackRaw502490PreservesGatesAndOneShotFlag(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			out := uint32(0x89abcdef)
-			got := s.ScriptCallbackRaw(&tc.block, nil, nil, &out)
+			got := s.RunScriptCallback_502490(&tc.block, nil, nil, &out)
 			if (got == nil) != tc.wantNil {
 				t.Fatalf("result = %p, want nil=%v", got, tc.wantNil)
 			}
@@ -101,7 +101,7 @@ func TestScriptCallbackRaw502490ReloadsLiveReturnMetadata(t *testing.T) {
 	}
 
 	out := uint32(0xfedcba98)
-	if got := s.ScriptCallbackRaw(&block, nil, nil, &out); got != &out {
+	if got := s.RunScriptCallback_502490(&block, nil, nil, &out); got != &out {
 		t.Fatalf("result = %p, want output pointer %p", got, &out)
 	}
 	if !called {
@@ -144,7 +144,7 @@ func TestScriptCallbackRaw502490RestoresLoadedStringBoundary(t *testing.T) {
 
 	out := uint32(0x89abcdef)
 	block := ScriptCallback{Func: 0}
-	s.ScriptCallbackRaw(&block, nil, nil, &out)
+	s.RunScriptCallback_502490(&block, nil, nil, &out)
 	if want := []string{"loaded zero", "loaded one"}; !reflect.DeepEqual(s.vm.strings, want) {
 		t.Fatalf("strings = %q, want %q", s.vm.strings, want)
 	}
@@ -197,7 +197,7 @@ func TestScriptCallbackQueue502490KeepsOriginalCapacity(t *testing.T) {
 	callers := make([]Object, len(blocks))
 	triggers := make([]Object, len(blocks))
 	for i := range blocks {
-		s.scriptPushCallback(&blocks[i], &callers[i], &triggers[i])
+		s.queueScriptCallback_5025A0(&blocks[i], &callers[i], &triggers[i])
 	}
 	if got := len(s.vm.callbacks); got != noxScriptCallbackQueueCap {
 		t.Fatalf("callback queue length = %d, want %d", got, noxScriptCallbackQueueCap)
@@ -231,7 +231,7 @@ func TestScriptCallbackRaw502490QueuesWhileStackIsBusy(t *testing.T) {
 	trigger := new(Object)
 	out := uint32(0xfedcba98)
 
-	if got := s.ScriptCallbackRaw(&block, caller, trigger, &out); got != &out {
+	if got := s.RunScriptCallback_502490(&block, caller, trigger, &out); got != &out {
 		t.Fatalf("result = %p, want output pointer %p", got, &out)
 	}
 	if executed {
@@ -288,10 +288,10 @@ func TestScriptCallbackRaw502490DrainsFirstDeferredCallback(t *testing.T) {
 	}
 	outer := ScriptCallback{Func: 0}
 	deferred := ScriptCallback{Func: 1}
-	s.scriptPushCallback(&deferred, deferredCaller, nil)
+	s.queueScriptCallback_5025A0(&deferred, deferredCaller, nil)
 	out := uint32(0x89abcdef)
 
-	s.ScriptCallbackRaw(&outer, outerCaller, nil, &out)
+	s.RunScriptCallback_502490(&outer, outerCaller, nil, &out)
 	if want := []string{"outer", "deferred"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}

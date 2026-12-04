@@ -30,7 +30,7 @@ type objectExtendedDataDeps4F40A0[O comparable, T any, S comparable] struct {
 	loadTypeXStatusFlags   func(T) uint32
 	loadObjectXStatusFlags func(O) uint32
 	gameFlags              func(uint32) int32
-	loadField189           func(O) S
+	loadExtendedMapData    func(O) S
 	stringLength           func(S) uintptr
 	loadScriptPickupFunc   func(O) int32
 }
@@ -74,7 +74,7 @@ func objectExtendedDataAdmission4F40A0[O comparable, T any, S comparable](
 	}
 
 	if deps.gameFlags(objectExtendedDataModeMask4F40A0) != 0 {
-		text := deps.loadField189(object)
+		text := deps.loadExtendedMapData(object)
 		var zeroText S
 		if text != zeroText && deps.stringLength(text) != 0 {
 			return -1
@@ -131,8 +131,8 @@ func (s *Server) ObjectNeedsExtendedMapData_4F40A0(object *Object) int8 {
 				}
 				return 0
 			},
-			loadField189: func(object *Object) unsafe.Pointer {
-				return object.Field189
+			loadExtendedMapData: func(object *Object) unsafe.Pointer {
+				return object.ExtendedMapData
 			},
 			stringLength: func(text unsafe.Pointer) uintptr {
 				return uintptr(len(alloc.GoString((*byte)(text))))

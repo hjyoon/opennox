@@ -34,7 +34,7 @@ func toggleUpdateState53B060(unit *Object, update *ToggleUpdateData, flags objec
 		if h.Frame() > unit.StateFrame && update.Flags&1 != 0 {
 			h.AudioEvent(update.SoundActivate, unit)
 			h.MarkAnimFrame(unit, 1)
-			h.ScriptCallback(&update.ScriptActivate, h.CollideTarget(unit, update), unit, NoxEventToggleXXX)
+			h.ScriptCallback(&update.ScriptActivate, h.CollideTarget(unit, update), unit, NoxEventToggleActivated)
 			update.State = 3
 			frame, fps := h.Frame(), h.FPS()
 			unit.StateFrame = frame + fps
@@ -43,7 +43,7 @@ func toggleUpdateState53B060(unit *Object, update *ToggleUpdateData, flags objec
 		if h.Frame() > unit.StateFrame && update.Flags&1 != 0 {
 			h.AudioEvent(update.SoundDeactivate, unit)
 			h.MarkAnimFrame(unit, 0)
-			h.ScriptCallback(&update.ScriptDeactivate, nil, unit, NoxEventToggleYYY)
+			h.ScriptCallback(&update.ScriptDeactivate, nil, unit, NoxEventToggleDeactivated)
 			if update.Flags&2 != 0 {
 				update.State = 5
 			} else {

@@ -267,8 +267,8 @@ func monsterXferCallbacks528DB0(cf *cryptfile.CryptFile, obj *server.Object, ver
 
 func monsterXferScriptCallback528DB0(cf *cryptfile.CryptFile, obj *server.Object, cb *server.ScriptCallback, contextOff uintptr) error {
 	var context unsafe.Pointer
-	if obj.Field189 != nil {
-		context = unsafe.Add(obj.Field189, contextOff)
+	if obj.ExtendedMapData != nil {
+		context = unsafe.Add(obj.ExtendedMapData, contextOff)
 	}
 	if scriptHandlerXferNative4F5580(cb, context, scriptHandlerXferRuntimeDeps4F5580(cf)) == 0 {
 		return fmt.Errorf("script handler transfer failed")

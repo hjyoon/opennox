@@ -117,7 +117,7 @@ func triggerXferNative4F4E50(
 				update.Flags = objectReadOldRWU32Native4F4170(cf, update.Flags)
 			},
 			loadScriptData: func(object *server.Object) unsafe.Pointer {
-				return object.Field189
+				return object.ExtendedMapData
 			},
 			transferScript: func(update *server.TriggerUpdateData, callback triggerXferCallback4F4E50, scriptData unsafe.Pointer, offset uintptr) {
 				deps.transferScript(

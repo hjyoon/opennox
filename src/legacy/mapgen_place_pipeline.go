@@ -136,7 +136,7 @@ func mapgenFinishScriptPayload503B30(delta [2]int32) {
 	if *memmap.PtrUint32(0x5D4594, 1599580) != 0 {
 		_ = ifs.Remove(alloc.GoString(previous))
 		_ = ifs.Rename(alloc.GoString(merged), alloc.GoString(previous))
-		Nox_script_readWriteZzz_541670(previous, current, merged)
+		MergeMapScriptFiles_541670(previous, current, merged)
 	} else {
 		*memmap.PtrUint32(0x5D4594, 1599580) = 1
 		_ = ifs.Rename(alloc.GoString(current), alloc.GoString(merged))

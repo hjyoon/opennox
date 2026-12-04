@@ -96,7 +96,7 @@ var (
 	Nox_xxx_playerGoObserver_4E6860                       func(pl *server.Player, a2 int, a3 int) int
 	Nox_xxx_playerLeaveObserver_0_4E6AA0                  func(pl *server.Player)
 	Nox_xxx_playerObserveMonster_4DDE80                   func(cplayer, cunit *server.Object)
-	Nox_script_readWriteZzz_541670                        func(cpath, cpath2, cdst *byte) int
+	MergeMapScriptFiles_541670                            func(previousPath, currentPath, destinationPath *byte) int
 	Nox_script_shouldReadMoreXxx                          func(fi asm.Builtin) bool
 	Nox_script_shouldReadEvenMoreXxx                      func(fi asm.Builtin) bool
 	Nox_mapToGameFlags                                    func(v int) noxflags.GameFlag

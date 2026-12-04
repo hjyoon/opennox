@@ -55,13 +55,18 @@ type nsCallback struct {
 	Fnc  func() error
 }
 
+// GAME.EXE 005025A0 queues three PE32 pointers in records of 12 bytes.
 type noxScriptCallback struct {
-	Block   *ScriptCallback
-	Caller  *Object
-	Trigger *Object
+	Block   *ScriptCallback // PE32 +0x00, first entry at 0075AC00.
+	Caller  *Object         // PE32 +0x04, first entry at 0075AC04.
+	Trigger *Object         // PE32 +0x08, first entry at 0075AC08.
 }
 
-const noxScriptCallbackQueueCap = noxscriptqueue.Capacity
+const (
+	noxScriptCallbackQueueCap = noxscriptqueue.Capacity
+	scriptCallbackDisabled    = 0x1 // GAME.EXE 005024A0 skips a disabled callback.
+	scriptCallbackOneShot     = 0x2 // GAME.EXE 005024B4 disables the callback before running it.
+)
 
 type NoxScriptVM struct {
 	s  *Server
@@ -74,7 +79,7 @@ type NoxScriptVM struct {
 		nameSuff    string      // name suffix added when calling builtins
 		caller      *Object
 		trigger     *Object
-		callbacks   []noxScriptCallback
+		callbacks   []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
 	}
 	timers  script.Timers
 	virtual struct {
@@ -290,7 +295,7 @@ func (s *NoxScriptVM) resetStack() {
 	s.vm.stack = s.vm.stack[:0]
 }
 
-func (s *NoxScriptVM) saveStack() int {
+func (s *NoxScriptVM) scriptStackDepth() int {
 	return len(s.vm.stack)
 }
 
@@ -432,9 +437,9 @@ func (s *NoxScriptVM) PopWpGroupNS() ns4.WaypointGroupObj {
 	return nsWpGroup{s.s, g}
 }
 
-func (s *NoxScriptVM) scriptPushCallback(b *ScriptCallback, caller, trigger *Object) {
+func (s *NoxScriptVM) queueScriptCallback_5025A0(callback *ScriptCallback, caller, trigger *Object) {
 	s.vm.callbacks = noxscriptqueue.Append(s.vm.callbacks, noxScriptCallback{
-		Block: b, Caller: caller, Trigger: trigger,
+		Block: callback, Caller: caller, Trigger: trigger,
 	})
 }
 
@@ -447,9 +452,9 @@ func (s *NoxScriptVM) resetCallbackStrings() {
 	s.vm.strings = s.vm.strings[:base]
 }
 
-func (s *NoxScriptVM) scriptPopCallback(b *ScriptCallback, caller, trigger *Object) {
+func (s *NoxScriptVM) removeScriptCallback_5025E0(callback *ScriptCallback, caller, trigger *Object) {
 	s.vm.callbacks = noxscriptqueue.Remove(s.vm.callbacks, noxScriptCallback{
-		Block: b, Caller: caller, Trigger: trigger,
+		Block: callback, Caller: caller, Trigger: trigger,
 	})
 }
 
@@ -628,7 +633,7 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 	for i := range argsArr {
 		argsArr[i] = args[i]
 	}
-	bstack := s.saveStack()
+	entryStackDepth := s.scriptStackDepth()
 	code := sc.Code
 	readUint := func() uint32 {
 		v := code[0]
@@ -1096,64 +1101,66 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 			lhs := s.PopString()
 			s.PushString(lhs + rhs)
 		default:
-			s.adjustStack(bstack, sc.Return)
+			s.adjustStack(entryStackDepth, sc.Return)
 			return nil
 		}
 	}
 }
 
-func (s *NoxScriptVM) ScriptCallbackRaw(b *ScriptCallback, caller, trigger *Object, out *uint32) *uint32 {
-	*out = 0
-	flags := b.Flags
-	if flags&0x1 != 0 {
+// RunScriptCallback_502490 executes or queues one NoxScript callback.
+// The original DWORD result lives at 0075ABF8.
+func (s *NoxScriptVM) RunScriptCallback_502490(callback *ScriptCallback, caller, trigger *Object, resultWord *uint32) *uint32 {
+	*resultWord = 0
+	flags := callback.Flags
+	if flags&scriptCallbackDisabled != 0 {
 		return nil
 	}
-	sind := int(b.Func)
-	if cb, ok := s.virtual.funcs[sind]; ok && cb.Fnc != nil {
+	functionIndex := int(callback.Func)
+	if cb, ok := s.virtual.funcs[functionIndex]; ok && cb.Fnc != nil {
 		s.vm.caller = caller
 		s.vm.trigger = trigger
 		if err := cb.Fnc(); err != nil {
 			ScriptLog.Printf("ScriptCallback: %s: %v", cb.Name, err)
 		}
-		*out = 0
-		return out
+		*resultWord = 0
+		return resultWord
 	}
-	if sind == -1 {
+	if functionIndex == -1 {
 		return nil
 	}
-	if flags&0x2 != 0 {
-		b.Flags |= 0x1
+	if flags&scriptCallbackOneShot != 0 {
+		callback.Flags |= scriptCallbackDisabled
 	}
-	if s.saveStack() != 0 {
-		s.scriptPushCallback(b, caller, trigger)
-		return out
+	if s.scriptStackDepth() != 0 {
+		s.queueScriptCallback_5025A0(callback, caller, trigger)
+		return resultWord
 	}
-	if err := s.CallByIndex(sind, caller, trigger); err != nil {
+	if err := s.CallByIndex(functionIndex, caller, trigger); err != nil {
 		ScriptLog.Println(err)
 	}
 	scripts := s.Funcs()
-	if scripts[int(b.Func)].Return != 0 {
-		*out = s.PopU32()
+	if scripts[int(callback.Func)].Return != 0 {
+		*resultWord = s.PopU32()
 	}
 	s.resetStack()
 	s.resetCallbackStrings()
-	s.scriptPopCallback(b, caller, trigger)
+	s.removeScriptCallback_5025E0(callback, caller, trigger)
 	if len(s.vm.callbacks) > 0 {
-		s.ScriptCallbackRaw(s.vm.callbacks[0].Block, s.vm.callbacks[0].Caller, s.vm.callbacks[0].Trigger, out)
+		s.RunScriptCallback_502490(s.vm.callbacks[0].Block, s.vm.callbacks[0].Caller, s.vm.callbacks[0].Trigger, resultWord)
 	}
-	return out
+	return resultWord
 }
 
-func (s *NoxScriptVM) Nox_script_objCallbackName_508CB0(obj *Object, event int) (string, bool) {
-	sd := obj.Field189
-	if sd == nil {
+func (s *NoxScriptVM) ObjectScriptCallbackName_508CB0(obj *Object, event int) (string, bool) {
+	mapData := obj.ExtendedMapData
+	if mapData == nil {
 		return "", false
 	}
 	funcs := s.Funcs()
 	switch event {
 	case 14:
 		if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-			return alloc.GoString((*byte)(sd)), true
+			return alloc.GoString((*byte)(mapData)), true
 		}
 		return funcs[obj.ScriptPickup.Func].Name(), true
 	}
@@ -1166,17 +1173,17 @@ func (s *NoxScriptVM) Nox_script_objCallbackName_508CB0(obj *Object, event int) 
 		switch event {
 		case 0:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 512))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 512))), true
 			}
 			return funcs[ud.ScriptCollide.Func].Name(), true
 		case 1:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 256))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 256))), true
 			}
 			return funcs[ud.ScriptActivate.Func].Name(), true
 		case 2:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 384))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 384))), true
 			}
 			return funcs[ud.ScriptDeactivate.Func].Name(), true
 		}
@@ -1186,52 +1193,52 @@ func (s *NoxScriptVM) Nox_script_objCallbackName_508CB0(obj *Object, event int) 
 		switch ns4.ObjectEvent(event) {
 		case ns4.EventEnemySighted:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 640))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 640))), true
 			}
 			return funcs[ud.ScriptEnemySighted.Func].Name(), true
 		case ns4.EventLookingForEnemy:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 768))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 768))), true
 			}
 			return funcs[ud.ScriptLookingForEnemy.Func].Name(), true
 		case ns4.EventDeath:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 896))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 896))), true
 			}
 			return funcs[ud.ScriptDeath.Func].Name(), true
 		case ns4.EventChangeFocus:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1024))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1024))), true
 			}
 			return funcs[ud.ScriptChangeFocus.Func].Name(), true
 		case ns4.EventIsHit:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1152))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1152))), true
 			}
 			return funcs[ud.ScriptIsHit.Func].Name(), true
 		case ns4.EventRetreat:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1280))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1280))), true
 			}
 			return funcs[ud.ScriptRetreat.Func].Name(), true
 		case ns4.EventCollision:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1408))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1408))), true
 			}
 			return funcs[ud.ScriptCollision.Func].Name(), true
 		case ns4.EventEnemyHeard:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1536))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1536))), true
 			}
 			return funcs[ud.ScriptHearEnemy.Func].Name(), true
 		case ns4.EventEndOfWaypoint:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1664))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1664))), true
 			}
 			return funcs[ud.ScriptEndOfWaypoint.Func].Name(), true
 		case ns4.EventLostEnemy:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1792))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1792))), true
 			}
 			return funcs[ud.ScriptLostEnemy.Func].Name(), true
 		}
@@ -1240,7 +1247,7 @@ func (s *NoxScriptVM) Nox_script_objCallbackName_508CB0(obj *Object, event int) 
 		switch event {
 		case 12:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 128))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 128))), true
 			}
 			cd := obj.CollideData
 			ind := *(*uint32)(unsafe.Add(cd, 4))
@@ -1252,22 +1259,22 @@ func (s *NoxScriptVM) Nox_script_objCallbackName_508CB0(obj *Object, event int) 
 		switch event {
 		case 15:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 1920))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 1920))), true
 			}
 			return funcs[ud.ScriptDamageFunc].Name(), true
 		case 16:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 2048))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 2048))), true
 			}
 			return funcs[ud.ScriptDeathFunc].Name(), true
 		case 17:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 2304))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 2304))), true
 			}
 			return funcs[ud.ScriptSpawnFunc].Name(), true
 		case 18:
 			if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameFlag23) {
-				return alloc.GoString((*byte)(unsafe.Add(sd, 2176))), true
+				return alloc.GoString((*byte)(unsafe.Add(mapData, 2176))), true
 			}
 			return funcs[ud.ScriptCollision.Func].Name(), true
 		}

@@ -104,7 +104,7 @@ func monsterHealthRetreatAssertNative547807(t *testing.T, s *Server, unit *Objec
 			callbacks = append(callbacks, "audio")
 		},
 		ScriptCallback: func(block *ScriptCallback, caller, trigger *Object, event ScriptEventType) {
-			if block != &update.ScriptRetreat || caller != nil || trigger != unit || event != NoxEventMonsterMoveXXX {
+			if block != &update.ScriptRetreat || caller != nil || trigger != unit || event != NoxEventMonsterRetreat {
 				t.Fatal("native retreat script lost cached record, trigger or event")
 			}
 			callbacks = append(callbacks, "script")

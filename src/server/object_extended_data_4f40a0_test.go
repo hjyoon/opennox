@@ -147,7 +147,7 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 			w.event(fmt.Sprintf("game-flags:%08x=%08x", mask, uint32(value)))
 			return value
 		},
-		loadField189: func(object *objectExtendedDataTestObject4F40A0) int {
+		loadExtendedMapData: func(object *objectExtendedDataTestObject4F40A0) int {
 			value := object.field189
 			w.event(fmt.Sprintf("field189:%s=%d", objectExtendedDataTestObjectName4F40A0(object), value))
 			return value
@@ -430,7 +430,7 @@ func TestObjectExtendedDataAdmission4F40A0NativeLayout(t *testing.T) {
 		{"Object.TeamVal.ID", unsafe.Offsetof(Object{}.TeamVal) + unsafe.Offsetof(ObjectTeam{}.ID), 52},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 504},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), 516},
-		{"Object.Field189", unsafe.Offsetof(Object{}.Field189), 756},
+		{"Object.ExtendedMapData", unsafe.Offsetof(Object{}.ExtendedMapData), 756},
 		{"Object.ScriptPickup.Func", unsafe.Offsetof(Object{}.ScriptPickup) + unsafe.Offsetof(ScriptCallback{}.Func), 768},
 	}
 	checks64 := []check{
@@ -442,7 +442,7 @@ func TestObjectExtendedDataAdmission4F40A0NativeLayout(t *testing.T) {
 		{"Object.TeamVal.ID", unsafe.Offsetof(Object{}.TeamVal) + unsafe.Offsetof(ObjectTeam{}.ID), 56},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 544},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), 568},
-		{"Object.Field189", unsafe.Offsetof(Object{}.Field189), 888},
+		{"Object.ExtendedMapData", unsafe.Offsetof(Object{}.ExtendedMapData), 888},
 		{"Object.ScriptPickup.Func", unsafe.Offsetof(Object{}.ScriptPickup) + unsafe.Offsetof(ScriptCallback{}.Func), 908},
 	}
 	checks := checks64

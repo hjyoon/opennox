@@ -23,7 +23,7 @@ func TestScriptCallbackQueue5025A0PreservesNativePointerTriples(t *testing.T) {
 	}
 
 	for i := range blocks {
-		s.scriptPushCallback(&blocks[i], &callers[i], &triggers[i])
+		s.queueScriptCallback_5025A0(&blocks[i], &callers[i], &triggers[i])
 	}
 	if got := len(s.vm.callbacks); got != noxScriptCallbackQueueCap {
 		t.Fatalf("queue length = %d, want %d", got, noxScriptCallbackQueueCap)
@@ -47,7 +47,7 @@ func TestScriptCallbackQueue5025E0MatchesAllThreePointers(t *testing.T) {
 	s := new(NoxScriptVM)
 	s.vm.callbacks = []noxScriptCallback{match, nearTrigger, nearCaller, nearBlock, match}
 
-	s.scriptPopCallback(block, caller, trigger)
+	s.removeScriptCallback_5025E0(block, caller, trigger)
 	want := []noxScriptCallback{nearTrigger, nearCaller, nearBlock}
 	if len(s.vm.callbacks) != len(want) {
 		t.Fatalf("queue length = %d, want %d", len(s.vm.callbacks), len(want))
@@ -68,7 +68,7 @@ func TestScriptCallbackQueue5025E0SkipsShiftedAdjacentMatch(t *testing.T) {
 	s.vm.callbacks = make([]noxScriptCallback, 3, 3)
 	copy(s.vm.callbacks, []noxScriptCallback{match, match, other})
 
-	s.scriptPopCallback(block, caller, trigger)
+	s.removeScriptCallback_5025E0(block, caller, trigger)
 	if got := len(s.vm.callbacks); got != 2 {
 		t.Fatalf("queue length = %d, want 2", got)
 	}

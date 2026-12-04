@@ -359,7 +359,7 @@ func TestMonsterMainNative547210RetreatTransition(t *testing.T) {
 		t.Fatalf("retreat sound = %d, want 773", soundID)
 	}
 	if scriptBlock != &update.ScriptRetreat || scriptCaller != nil || scriptTrigger != unit ||
-		scriptEvent != NoxEventMonsterMoveXXX {
+		scriptEvent != NoxEventMonsterRetreat {
 		t.Fatalf("retreat callback = %p/%p/%p/%v", scriptBlock, scriptCaller, scriptTrigger, scriptEvent)
 	}
 }
@@ -608,7 +608,7 @@ func TestMonsterMainNative547210ConjurerModerateRetreat(t *testing.T) {
 			}
 		},
 		ScriptCallback: func(block *ScriptCallback, caller, trigger *Object, event ScriptEventType) {
-			if caller != nil || trigger != unit || event != NoxEventMonsterMoveXXX {
+			if caller != nil || trigger != unit || event != NoxEventMonsterRetreat {
 				t.Fatalf("retreat callback args = %p/%p/%v", caller, trigger, event)
 			}
 			scriptBlock = block

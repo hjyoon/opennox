@@ -15,16 +15,16 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func scriptCallbackQualifyExportCall542BF0(a1, a2, a3 int32) {
-	C.sub_542BF0(C.int32_t(a1), C.int32_t(a2), C.int32_t(a3))
+func scriptCallbackQualifyExportCall542BF0(placementOrdinal, offsetX, offsetY int32) {
+	C.sub_542BF0(C.int32_t(placementOrdinal), C.int32_t(offsetX), C.int32_t(offsetY))
 }
 
-func scriptCallbackQualifyNameExportCall5435C0(name string, a2, a3, a4 int32) (string, uintptr) {
+func scriptCallbackQualifyNameExportCall5435C0(name string, placementOrdinal, offsetX, offsetY int32) (string, uintptr) {
 	cname, freeName := alloc.CString(name)
 	defer freeName()
 	result := C.sub_5435C0(
 		(*C.char)(unsafe.Pointer(cname)),
-		C.int32_t(a2), C.int32_t(a3), C.int32_t(a4),
+		C.int32_t(placementOrdinal), C.int32_t(offsetX), C.int32_t(offsetY),
 	)
 	return alloc.GoString((*byte)(unsafe.Pointer(result))), uintptr(unsafe.Pointer(cname))
 }
@@ -44,8 +44,8 @@ func scriptQualifierInput(name *C.nox_cgo_const_char) string {
 }
 
 //export sub_5435C0
-func sub_5435C0(name *C.nox_cgo_const_char, a2, a3, a4 C.int32_t) *C.char {
-	value := scriptNameWithQualifiers(scriptQualifierInput(name), int32(a2), int32(a3), int32(a4))
+func sub_5435C0(name *C.nox_cgo_const_char, placementOrdinal, offsetX, offsetY C.int32_t) *C.char {
+	value := scriptNameWithQualifiers(scriptQualifierInput(name), int32(placementOrdinal), int32(offsetX), int32(offsetY))
 	return (*C.char)(unsafe.Pointer(writeQualifiedScriptName(value, scriptCallbackNameLimit)))
 }
 
@@ -56,7 +56,7 @@ func sub_543620(name *C.nox_cgo_const_char, value C.int32_t) *C.char {
 }
 
 //export sub_542BF0
-func sub_542BF0(a1, a2, a3 C.int32_t) *C.char {
-	scriptCallbackQualifyCall542BF0(int32(a1), int32(a2), int32(a3))
+func sub_542BF0(placementOrdinal, offsetX, offsetY C.int32_t) *C.char {
+	scriptCallbackQualifyCall542BF0(int32(placementOrdinal), int32(offsetX), int32(offsetY))
 	return nil
 }

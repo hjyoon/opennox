@@ -101,7 +101,7 @@ func monsterGeneratorXferNative4F7130(
 				object.StateFrame = value
 			},
 			loadScriptData: func(object *server.Object) unsafe.Pointer {
-				return object.Field189
+				return object.ExtendedMapData
 			},
 			rwVersion: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)

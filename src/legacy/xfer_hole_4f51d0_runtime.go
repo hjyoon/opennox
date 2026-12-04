@@ -51,7 +51,7 @@ func holeXferNative4F51D0(
 				return object.StateFrame
 			},
 			loadScriptData: func(object *server.Object) unsafe.Pointer {
-				return object.Field189
+				return object.ExtendedMapData
 			},
 			loadCollideData: func(object *server.Object) *server.HoleCollideData {
 				// Preserve the entry pointer without allocation/class validation.

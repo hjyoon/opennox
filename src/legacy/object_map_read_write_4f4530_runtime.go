@@ -160,8 +160,8 @@ func objectMapReadWriteNative4F4530(
 			setStatus: func(object *server.Object, status uint32) {
 				object.SetXStatus(status)
 			},
-			loadField189: func(object *server.Object) unsafe.Pointer {
-				return object.Field189
+			loadExtendedMapData: func(object *server.Object) unsafe.Pointer {
+				return object.ExtendedMapData
 			},
 			scriptHandler: func(object *server.Object, context unsafe.Pointer) int32 {
 				return objectMapScriptHandlerNative4F4530(object, context)

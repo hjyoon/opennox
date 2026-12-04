@@ -116,7 +116,7 @@ func TestUnitHuntScriptCallback5157A0NativeCallerAndTrigger(t *testing.T) {
 			block := &triggerUpdate.ScriptEnemySighted
 			*block = server.ScriptCallback{Func: 2}
 			out := uint32(0xfeedbeef)
-			if got := s.Server.NoxScriptVM.ScriptCallbackRaw(block, caller, trigger, &out); got != &out || out != 0 || block.Flags != 0 {
+			if got := s.Server.NoxScriptVM.RunScriptCallback_502490(block, caller, trigger, &out); got != &out || out != 0 || block.Flags != 0 {
 				t.Fatalf("callback return=%p/%#x flags=%#x", got, out, block.Flags)
 			}
 			if update.AIStackIndex != 0 || update.AIStack[0].Type() != tc.want ||

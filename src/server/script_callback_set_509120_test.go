@@ -24,7 +24,7 @@ type scriptCallbackFixture509120 struct {
 func newScriptCallbackFixture509120(class object.Class) *scriptCallbackFixture509120 {
 	f := &scriptCallbackFixture509120{names: bytes.Repeat([]byte{0xa5}, scriptCallbackNameTableSize509120)}
 	f.object.ObjClass = class
-	f.object.Field189 = unsafe.Pointer(&f.names[0])
+	f.object.ExtendedMapData = unsafe.Pointer(&f.names[0])
 	f.object.ScriptPickup = ScriptCallback{Flags: 0x10000001, Func: -101}
 	f.trigger.ScriptCollide = ScriptCallback{Flags: 0x20000001, Func: -201}
 	f.trigger.ScriptActivate = ScriptCallback{Flags: 0x20000002, Func: -202}
@@ -257,13 +257,13 @@ func TestScriptCallbackSet509120RejectsBeforeMutation(t *testing.T) {
 	}
 
 	f := newScriptCallbackFixture509120(object.ClassTrigger)
-	f.object.Field189 = nil
+	f.object.ExtendedMapData = nil
 	beforeState := f.state509120()
 	if ok := scriptCallbackSet509120(&f.object, 1, "Ignored", false, func(string) int32 {
-		t.Fatal("nil Field189 called ScriptIndexByName")
+		t.Fatal("nil ExtendedMapData called ScriptIndexByName")
 		return 0
 	}); ok || !reflect.DeepEqual(f.state509120(), beforeState) {
-		t.Fatal("nil Field189 did not stop before callback mutation")
+		t.Fatal("nil ExtendedMapData did not stop before callback mutation")
 	}
 }
 

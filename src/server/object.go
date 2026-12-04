@@ -335,8 +335,8 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 	if obj.ScriptVars != nil {
 		obj.ScriptVars = nil
 	}
-	if obj.Field189 != nil {
-		obj.Field189 = nil
+	if obj.ExtendedMapData != nil {
+		obj.ExtendedMapData = nil
 	}
 	if obj.InitData != nil {
 		obj.InitData = nil
@@ -430,7 +430,7 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 	obj.DeathData = t.DeathData
 	obj.ScriptPickup.Func = -1
 	if noxflags.HasGame(noxflags.GameFlag22|noxflags.GameFlag23) && (obj.Class().HasAny(0x20A02) || obj.Xfer == s.XFerInvLight || obj.Weight != 0xff) {
-		obj.Field189 = s.newNativeMemory(2572)
+		obj.ExtendedMapData = s.newNativeMemory(2572)
 	}
 	if t.Create != nil {
 		CallObjectCreate(t.Create, obj)
@@ -597,8 +597,8 @@ type ObjectIndex struct {
 }
 
 type ScriptCallback struct {
-	Flags uint32
-	Func  int32
+	Flags uint32 // PE32 +0x00. GAME.EXE 0050249E reads the execution flags.
+	Func  int32  // PE32 +0x04. GAME.EXE 005024A8 reads the script function index.
 }
 
 var _ = [1]struct{}{}[8-unsafe.Sizeof(ScriptCallback{})]
@@ -756,7 +756,7 @@ type Object struct {
 	Update             unsafe.Pointer // 186, 744; func(*Object)
 	UpdateData         unsafe.Pointer // 187, 748
 	Field188           uint32         // 188, 752
-	Field189           unsafe.Pointer // 189, 756
+	ExtendedMapData    unsafe.Pointer // PE32 +0x2F4. 004E376E stores the pointer to the 2572-byte callback and map data block.
 	ScriptVars         unsafe.Pointer // 190, 760; []uint32
 	ScriptPickup       ScriptCallback // 191, 764
 	serverHandle       uintptr        // EXT

@@ -41,7 +41,7 @@ func TestMonsterGeneratorXferNativeLayout4F7130(t *testing.T) {
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
 		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
-		{name: "Object.Field189", got: unsafe.Offsetof(server.Object{}.Field189), pe32: 756, wide: 888},
+		{name: "Object.ExtendedMapData", got: unsafe.Offsetof(server.Object{}.ExtendedMapData), pe32: 756, wide: 888},
 		{name: "MonsterGenUpdateData size", got: unsafe.Sizeof(server.MonsterGenUpdateData{}), pe32: 164, wide: 216},
 		{name: "MonsterGenUpdateData.Field48", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDamageFlags), pe32: 48, wide: 96},
 		{name: "MonsterGenUpdateData.FuncInd52", got: unsafe.Offsetof(server.MonsterGenUpdateData{}.ScriptDamageFunc), pe32: 52, wide: 100},
@@ -146,7 +146,7 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.StateFrame = 0
 	object.UpdateData = unsafe.Pointer(data)
-	object.Field189 = unsafe.Pointer(scriptData)
+	object.ExtendedMapData = unsafe.Pointer(scriptData)
 	data.SpawnTemplates[0] = prototypeA
 	data.SpawnTemplates[5] = prototypeB
 	data.ScriptDamageFlags, data.ScriptDamageFunc = 0x01020304, 0xf1020304
@@ -281,8 +281,8 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 	if !reflect.DeepEqual(saved, []*server.Object{prototypeA, prototypeB}) {
 		t.Fatalf("saved objects = %v", saved)
 	}
-	if object.UpdateData != unsafe.Pointer(data) || object.Field189 != unsafe.Pointer(scriptData) || object.StateFrame != 0 {
-		t.Fatalf("native pointers/count changed: update=%p script=%p Field34=%#x", object.UpdateData, object.Field189, object.StateFrame)
+	if object.UpdateData != unsafe.Pointer(data) || object.ExtendedMapData != unsafe.Pointer(scriptData) || object.StateFrame != 0 {
+		t.Fatalf("native pointers/count changed: update=%p script=%p Field34=%#x", object.UpdateData, object.ExtendedMapData, object.StateFrame)
 	}
 }
 
@@ -388,7 +388,7 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.UpdateData = unsafe.Pointer(data)
-	object.Field189 = unsafe.Pointer(scriptData)
+	object.ExtendedMapData = unsafe.Pointer(scriptData)
 
 	for name, pointer := range map[string]unsafe.Pointer{
 		"object":       unsafe.Pointer(object),
@@ -488,7 +488,7 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 	if !reflect.DeepEqual(inventoryCalls, wantInventory) || object.StateFrame != originalCount {
 		t.Fatalf("inventory/Field34 = %+v/%#x", inventoryCalls, object.StateFrame)
 	}
-	if object.UpdateData != unsafe.Pointer(data) || object.Field189 != unsafe.Pointer(scriptData) || object.IDPtr != unsafe.Pointer(oldID) {
+	if object.UpdateData != unsafe.Pointer(data) || object.ExtendedMapData != unsafe.Pointer(scriptData) || object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("native object pointers changed")
 	}
 	if object.Extent != extent || object.ScriptIDVal != scriptID || object.PosVec != (types.Pointf{X: positionX, Y: positionY}) {

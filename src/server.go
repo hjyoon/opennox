@@ -889,7 +889,7 @@ func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error
 		gameLog.Println("server read map:", err)
 		return err
 	}
-	s.noxScript.nox_xxx_scriptRunFirst_507290()
+	s.noxScript.runInitialMapScript_507290()
 	cryptfile.Close()
 	if !noxflags.HasGame(noxflags.GameFlag22) {
 		s.nox_xxx_mapReadSetFlags_4CF990()

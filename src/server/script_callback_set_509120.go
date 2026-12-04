@@ -198,7 +198,7 @@ func scriptCallbackSet509120(
 	storeName bool,
 	indexByName func(string) int32,
 ) bool {
-	if obj.Field189 == nil {
+	if obj.ExtendedMapData == nil {
 		return false
 	}
 	target, ok := scriptCallbackTargetForEvent509120(obj, event)
@@ -206,7 +206,7 @@ func scriptCallbackSet509120(
 		return false
 	}
 	if storeName {
-		scriptCallbackStoreName509120(obj.Field189, target.nameOffset, name)
+		scriptCallbackStoreName509120(obj.ExtendedMapData, target.nameOffset, name)
 		return true
 	}
 	setFunction := target.bindFunction()
@@ -214,10 +214,10 @@ func scriptCallbackSet509120(
 	return true
 }
 
-// Nox_script_objCallbackSet_509120 restores GAME.EXE 00509120 using native
+// SetObjectScriptCallback_509120 restores GAME.EXE 00509120 using native
 // Object, update-data, collide-data, and callback pointers. The name table is
 // still the original sequence of 128-byte slots selected by GameFlag22/23.
-func (s *NoxScriptVM) Nox_script_objCallbackSet_509120(obj *Object, event int, name string) {
+func (s *NoxScriptVM) SetObjectScriptCallback_509120(obj *Object, event int, name string) {
 	scriptCallbackSet509120(
 		obj,
 		event,

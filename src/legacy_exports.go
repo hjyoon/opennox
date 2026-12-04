@@ -207,7 +207,7 @@ func init() {
 	legacy.Nox_xxx_bookNextKnownAbil_425350 = nox_xxx_bookNextKnownAbil_425350
 	legacy.Sub_425450 = sub_425450
 	legacy.Nox_xxx_netAbilRepotState_4D8100 = nox_xxx_netAbilRepotState_4D8100
-	legacy.Nox_script_readWriteZzz_541670 = nox_script_readWriteZzz_541670
+	legacy.MergeMapScriptFiles_541670 = mergeMapScriptFiles_541670
 	legacy.Sub_4C26F0 = sub_4C26F0
 	legacy.StartMainMenuSlideOut_4A1D40 = startMainMenuSlideOut_4A1D40
 	legacy.FinishBriefingFadeIn_44E320 = finishBriefingFadeIn_44E320

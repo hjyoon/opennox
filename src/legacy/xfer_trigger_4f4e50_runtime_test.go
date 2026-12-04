@@ -43,7 +43,7 @@ func TestTriggerXferNativeLayout4F4E50(t *testing.T) {
 		{name: "Object.Shape.Box.W", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.W), pe32: 184, wide: 188},
 		{name: "Object.Shape.Box.H", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.H), pe32: 188, wide: 192},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
-		{name: "Object.Field189", got: unsafe.Offsetof(server.Object{}.Field189), pe32: 756, wide: 888},
+		{name: "Object.ExtendedMapData", got: unsafe.Offsetof(server.Object{}.ExtendedMapData), pe32: 756, wide: 888},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
 	for _, field := range fields {
@@ -169,7 +169,7 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	object.Shape.Box.W = width
 	object.Shape.Box.H = height
 	object.UpdateData = unsafe.Pointer(update)
-	object.Field189 = scriptData
+	object.ExtendedMapData = scriptData
 
 	path := filepath.Join(t.TempDir(), "trigger-write.bin")
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
@@ -188,7 +188,7 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 			})
 			if len(scriptCalls) == 1 {
 				object.UpdateData = unsafe.Pointer(liveUpdate)
-				object.Field189 = liveScriptData
+				object.ExtendedMapData = liveScriptData
 			}
 		},
 		initLegacyScript: func(*server.ScriptCallback) {
@@ -262,8 +262,8 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	if object.StateFrame != objectFrame {
 		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
-	if object.UpdateData != unsafe.Pointer(liveUpdate) || object.Field189 != liveScriptData {
-		t.Errorf("live pointers were not retained: update=%p script=%p", object.UpdateData, object.Field189)
+	if object.UpdateData != unsafe.Pointer(liveUpdate) || object.ExtendedMapData != liveScriptData {
+		t.Errorf("live pointers were not retained: update=%p script=%p", object.UpdateData, object.ExtendedMapData)
 	}
 	if update.Flags != triggerFlags || update.ClassInclude != classInclude ||
 		update.ClassExclude != classExclude || update.Colors != colors {
@@ -367,7 +367,7 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	object.ScriptPickup.Func = -1
 	object.Shape.Kind = server.ShapeKindBox
 	object.UpdateData = unsafe.Pointer(update)
-	object.Field189 = scriptData
+	object.ExtendedMapData = scriptData
 	for index := range object.RecipientSyncFlags {
 		object.RecipientSyncFlags[index] = 0xa5000abc | uint32(index<<12)
 	}
@@ -393,7 +393,7 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 			})
 			if len(scriptCalls) == 1 {
 				object.UpdateData = unsafe.Pointer(liveUpdate)
-				object.Field189 = liveScriptData
+				object.ExtendedMapData = liveScriptData
 			}
 		},
 		initLegacyScript: func(*server.ScriptCallback) {
@@ -430,8 +430,8 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	if object.StateFrame != originalCount {
 		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
-	if object.UpdateData != unsafe.Pointer(liveUpdate) || object.Field189 != liveScriptData {
-		t.Fatalf("live pointers changed unexpectedly: update=%p script=%p", object.UpdateData, object.Field189)
+	if object.UpdateData != unsafe.Pointer(liveUpdate) || object.ExtendedMapData != liveScriptData {
+		t.Fatalf("live pointers changed unexpectedly: update=%p script=%p", object.UpdateData, object.ExtendedMapData)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("ID pointer = %p, want entry pointer %p", object.IDPtr, oldID)

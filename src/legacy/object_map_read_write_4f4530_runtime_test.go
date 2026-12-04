@@ -41,7 +41,7 @@ func TestObjectMapReadWriteNativeLayout4F4530(t *testing.T) {
 		{name: "InvFirstItem", got: unsafe.Offsetof(server.Object{}.InvFirstItem), pe32: 504, wide: 544},
 		{name: "Field128", got: unsafe.Offsetof(server.Object{}.OwnedNext), pe32: 512, wide: 560},
 		{name: "Field129", got: unsafe.Offsetof(server.Object{}.OwnedFirst), pe32: 516, wide: 568},
-		{name: "Field189", got: unsafe.Offsetof(server.Object{}.Field189), pe32: 756, wide: 888},
+		{name: "ExtendedMapData", got: unsafe.Offsetof(server.Object{}.ExtendedMapData), pe32: 756, wide: 888},
 		{name: "ScriptPickup", got: unsafe.Offsetof(server.Object{}.ScriptPickup), pe32: 764, wide: 904},
 		{name: "ScriptPickup.Func", got: unsafe.Offsetof(server.Object{}.ScriptPickup) + unsafe.Offsetof(server.ScriptCallback{}.Func), pe32: 768, wide: 908},
 	}

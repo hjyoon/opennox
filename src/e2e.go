@@ -1898,10 +1898,10 @@ func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 				e2eError(fmt.Errorf("TriggerXfer object used a low native address: object=%p update=%p", obj, obj.UpdateData))
 				return
 			}
-			if obj.Field189 != nil {
+			if obj.ExtendedMapData != nil {
 				scriptDataCount++
-				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(obj.Field189) <= math.MaxUint32 {
-					e2eError(fmt.Errorf("TriggerXfer script data used a low native address: object=%p script=%p", obj, obj.Field189))
+				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(obj.ExtendedMapData) <= math.MaxUint32 {
+					e2eError(fmt.Errorf("TriggerXfer script data used a low native address: object=%p script=%p", obj, obj.ExtendedMapData))
 					return
 				}
 			}
@@ -1915,7 +1915,7 @@ func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 		}
 		update := sample.UpdateDataTrigger()
 		e2eLog.Printf("TRIGGER XFER LOADED: map=%q count=%d scripts=%d callback=%p object=%p update=%p script=%p size=(%.3f,%.3f) flags=%#x state=%d/%d class=%#x/%#x team=%d/%d colors=%v pointers=native",
-			legacy.Nox_xxx_mapGetMapName_409B40(), count, scriptDataCount, xfer, sample, sample.UpdateData, sample.Field189,
+			legacy.Nox_xxx_mapGetMapName_409B40(), count, scriptDataCount, xfer, sample, sample.UpdateData, sample.ExtendedMapData,
 			sample.Shape.Box.W, sample.Shape.Box.H, update.Flags, update.State, update.Field9,
 			update.ClassInclude, update.ClassExclude, update.TeamInclude, update.TeamExclude, update.Colors)
 	})
@@ -1945,10 +1945,10 @@ func (sc *e2eScenario) AssertHoleXferLoaded(name string) {
 				e2eError(fmt.Errorf("HoleXfer object used a low native address: object=%p collide=%p", obj, obj.CollideData))
 				return
 			}
-			if obj.Field189 != nil {
+			if obj.ExtendedMapData != nil {
 				scriptDataCount++
-				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(obj.Field189) <= math.MaxUint32 {
-					e2eError(fmt.Errorf("HoleXfer script data used a low native address: object=%p script=%p", obj, obj.Field189))
+				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(obj.ExtendedMapData) <= math.MaxUint32 {
+					e2eError(fmt.Errorf("HoleXfer script data used a low native address: object=%p script=%p", obj, obj.ExtendedMapData))
 					return
 				}
 			}
@@ -1970,7 +1970,7 @@ func (sc *e2eScenario) AssertHoleXferLoaded(name string) {
 		}
 		data := (*server.HoleCollideData)(sample.CollideData)
 		e2eLog.Printf("HOLE XFER LOADED: map=%q count=%d destinations=%d scripts=%d callback=%p object=%p collide=%p script=%p callback_data=%#x/%d destination=(%d,%d) extent=%d netcode=%d reserved=%d field24=%#x pointers=native",
-			legacy.Nox_xxx_mapGetMapName_409B40(), count, destinationCount, scriptDataCount, xfer, sample, sample.CollideData, sample.Field189,
+			legacy.Nox_xxx_mapGetMapName_409B40(), count, destinationCount, scriptDataCount, xfer, sample, sample.CollideData, sample.ExtendedMapData,
 			data.Script.Flags, data.Script.Func, data.DestinationX, data.DestinationY,
 			data.DestinationExtent, data.DestinationNetCode, data.Reserved22, data.Field24)
 	})

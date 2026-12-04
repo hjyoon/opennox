@@ -74,7 +74,7 @@ type objectMapReadWriteDeps4F4530[O comparable, P comparable] struct {
 	unsetStatus      func(O, uint32)
 	setStatus        func(O, uint32)
 
-	loadField189              func(O) P
+	loadExtendedMapData       func(O) P
 	scriptHandler             func(O, P) int32
 	gameFrame                 func() uint32
 	storeRemainingDecayFrames func(O, uint32)
@@ -225,7 +225,7 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	deps.setStatus(object, status)
 
 	if objectVersion >= objectMapScriptVersion4F4530 {
-		context := deps.loadField189(object)
+		context := deps.loadExtendedMapData(object)
 		if deps.scriptHandler(object, context) == 0 {
 			return 0
 		}

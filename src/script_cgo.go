@@ -9,47 +9,28 @@ func (s *Server) Nox_script_event_playerLeave(pl *server.Player) {
 	s.CallOnPlayerLeaveLegacy(scrPlayer{pl})
 }
 
-func (s *noxScript) scriptCallByEvent(ev server.ScriptEventType, a1, a2 *server.Object) {
-	switch ev {
-	case server.NoxEventCollide, server.NoxEventMonsterCollide, server.NoxEventMonsterHearEnemy, server.NoxEventMonsterIsHit:
-		// too frequent, don't log for now
+// dispatchScriptEventHooks emits Go script hooks before the legacy callback.
+// The caller supplies the stimulus and the trigger owns the object callback.
+// Polygon entry passes the moving unit as caller with no trigger object.
+func (s *noxScript) dispatchScriptEventHooks(event server.ScriptEventType, caller, trigger *server.Object) {
+	switch event {
 	case server.NoxEventTriggerActivated:
-		obj := a1
-		trig := a2
-		trig.CallOnTriggerActivated(scrObject{asObjectS(obj)})
+		trigger.CallOnTriggerActivated(scrObject{asObjectS(caller)})
 	case server.NoxEventTriggerDeactivated:
-		trig := a2
-		trig.CallOnTriggerDeactivated()
+		trigger.CallOnTriggerDeactivated()
 	case server.NoxEventMonsterDone:
-		obj := a2
-		obj.CallOnMonsterDone()
+		trigger.CallOnMonsterDone()
 	case server.NoxEventMonsterFightStart:
-		targ := a1
-		obj := a2
-		obj.CallOnMonsterAttack(scrObject{asObjectS(targ)})
+		trigger.CallOnMonsterAttack(scrObject{asObjectS(caller)})
 	case server.NoxEventMonsterSeeEnemy:
-		targ := a1
-		obj := a2
-		// TODO: inverse order?
-		obj.CallOnMonsterSeeEnemy(scrObject{asObjectS(targ)})
+		trigger.CallOnMonsterSeeEnemy(scrObject{asObjectS(caller)})
 	case server.NoxEventMonsterLostEnemy:
-		targ := a1
-		obj := a2
-		// TODO: inverse order?
-		obj.CallOnMonsterLostEnemy(scrObject{asObjectS(targ)})
+		trigger.CallOnMonsterLostEnemy(scrObject{asObjectS(caller)})
 	case server.NoxEventPolygonPlayerEnter:
-		obj := a1
-		//ScriptLog.Printf("secret YYY: %s", obj)
-		obj.CallOnPolygonPlayerEnter()
-	case server.NoxEventPolygonMonsterEnter:
-		obj := a1
-		_ = obj
-		//ScriptLog.Printf("polygon YYY: %s", v1)
+		caller.CallOnPolygonPlayerEnter()
 	case server.NoxEventMonsterIdle:
-		obj := a2
-		obj.CallOnMonsterIdle()
+		trigger.CallOnMonsterIdle()
 	case server.NoxEventMonsterDead:
-		obj := a2
-		obj.CallOnMonsterDead()
+		trigger.CallOnMonsterDead()
 	}
 }

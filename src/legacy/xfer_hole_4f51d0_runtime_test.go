@@ -39,7 +39,7 @@ func TestHoleXferNativeLayout4F51D0(t *testing.T) {
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
 		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.CollideData", got: unsafe.Offsetof(server.Object{}.CollideData), pe32: 700, wide: 776},
-		{name: "Object.Field189", got: unsafe.Offsetof(server.Object{}.Field189), pe32: 756, wide: 888},
+		{name: "Object.ExtendedMapData", got: unsafe.Offsetof(server.Object{}.ExtendedMapData), pe32: 756, wide: 888},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
 	for _, field := range fields {
@@ -148,7 +148,7 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.StateFrame = objectFrame
 	object.CollideData = unsafe.Pointer(data)
-	object.Field189 = scriptData
+	object.ExtendedMapData = scriptData
 
 	path := filepath.Join(t.TempDir(), "hole-write.bin")
 	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, -1)
@@ -166,7 +166,7 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 				context:  context,
 			})
 			object.CollideData = unsafe.Pointer(liveData)
-			object.Field189 = liveScriptData
+			object.ExtendedMapData = liveScriptData
 		},
 		transferInventory: func(uint16, *server.Object, int32) int32 {
 			inventoryCalls++
@@ -229,8 +229,8 @@ func TestHoleXferNativeWrite4F51D0PreservesPointersAndWire(t *testing.T) {
 	if object.StateFrame != objectFrame {
 		t.Errorf("Field34 = %#08x, want entry value %#08x", object.StateFrame, objectFrame)
 	}
-	if object.CollideData != unsafe.Pointer(liveData) || object.Field189 != liveScriptData {
-		t.Errorf("live pointers were not retained: collide=%p script=%p", object.CollideData, object.Field189)
+	if object.CollideData != unsafe.Pointer(liveData) || object.ExtendedMapData != liveScriptData {
+		t.Errorf("live pointers were not retained: collide=%p script=%p", object.CollideData, object.ExtendedMapData)
 	}
 	if data.Reserved22 != 0xbeef || data.Field24 != field24 ||
 		data.DestinationX != destinationX || data.DestinationY != destinationY ||
@@ -323,7 +323,7 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 	object.StateFrame = originalCount
 	object.ScriptPickup.Func = -1
 	object.CollideData = unsafe.Pointer(data)
-	object.Field189 = scriptData
+	object.ExtendedMapData = scriptData
 	for index := range object.RecipientSyncFlags {
 		object.RecipientSyncFlags[index] = 0xa5000abc | uint32(index<<12)
 	}
@@ -350,7 +350,7 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 			callback.Flags = 0x01020304
 			callback.Func = -9
 			object.CollideData = unsafe.Pointer(liveData)
-			object.Field189 = liveScriptData
+			object.ExtendedMapData = liveScriptData
 		},
 		transferInventory: func(version uint16, gotObject *server.Object, count int32) int32 {
 			inventoryCalls = append(inventoryCalls, holeXferNativeInventoryCall4F51D0{
@@ -384,8 +384,8 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 	if object.StateFrame != originalCount {
 		t.Fatalf("Field34 = %#08x, want entry value %#08x", object.StateFrame, originalCount)
 	}
-	if object.CollideData != unsafe.Pointer(liveData) || object.Field189 != liveScriptData {
-		t.Fatalf("live pointers changed unexpectedly: collide=%p script=%p", object.CollideData, object.Field189)
+	if object.CollideData != unsafe.Pointer(liveData) || object.ExtendedMapData != liveScriptData {
+		t.Fatalf("live pointers changed unexpectedly: collide=%p script=%p", object.CollideData, object.ExtendedMapData)
 	}
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("ID pointer = %p, want entry pointer %p", object.IDPtr, oldID)

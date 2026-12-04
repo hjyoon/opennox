@@ -60,7 +60,7 @@ func (s *noxScript) PopObject() *server.Object {
 	return s.ScriptToObject(int(s.PopI32()))
 }
 
-func (s *noxScript) nox_xxx_scriptRunFirst_507290() {
+func (s *noxScript) runInitialMapScript_507290() {
 	s.RunFirst(restoreSoloMap_4DB240())
 }
 
@@ -205,51 +205,51 @@ func (s *Server) CinemaPlayers(enable bool) {
 	}
 }
 
-func nox_script_readWriteZzz_541670(cpath, cpath2, cdst *byte) int {
-	if cpath == nil {
+func mergeMapScriptFiles_541670(previousPath, currentPath, destinationPath *byte) int {
+	if previousPath == nil {
 		return 0
 	}
-	if cpath2 == nil {
+	if currentPath == nil {
 		return 0
 	}
-	if cdst == nil {
+	if destinationPath == nil {
 		return 0
 	}
-	path, path2, dst := alloc.GoString(cpath), alloc.GoString(cpath2), alloc.GoString(cdst)
-	f1, err := ifs.Open(path)
+	previous, current, destination := alloc.GoString(previousPath), alloc.GoString(currentPath), alloc.GoString(destinationPath)
+	previousFile, err := ifs.Open(previous)
 	if err != nil {
 		return 0
 	}
-	defer f1.Close()
+	defer previousFile.Close()
 
-	f2, err := ifs.Open(path2)
+	currentFile, err := ifs.Open(current)
 	if err != nil {
 		return 0
 	}
-	defer f2.Close()
+	defer currentFile.Close()
 
-	v6, _ := binfile.FileSize(f1)
-	if v6 == 0 {
-		ifs.Remove(dst)
-		ifs.Rename(path2, dst)
+	previousSize, _ := binfile.FileSize(previousFile)
+	if previousSize == 0 {
+		ifs.Remove(destination)
+		ifs.Rename(current, destination)
 		return 1
 	}
 
-	v7, _ := binfile.FileSize(f2)
-	if v7 == 0 {
-		ifs.Remove(dst)
-		ifs.Rename(path, dst)
+	currentSize, _ := binfile.FileSize(currentFile)
+	if currentSize == 0 {
+		ifs.Remove(destination)
+		ifs.Rename(previous, destination)
 		return 1
 	}
 
 	// Original 00541762 passes "w+b": a later placement has moved the old
 	// blend away, so the destination must be created and stale bytes removed.
-	df, err := ifs.OpenFile(dst, os.O_RDWR|os.O_CREATE|os.O_TRUNC)
+	destinationFile, err := ifs.OpenFile(destination, os.O_RDWR|os.O_CREATE|os.O_TRUNC)
 	if err != nil {
 		return 0
 	}
-	defer df.Close()
-	legacy.MergeMapScripts_5417C0(binfile.NewFile(f1), binfile.NewFile(f2), binfile.NewFile(df))
+	defer destinationFile.Close()
+	legacy.MergeMapScripts_5417C0(binfile.NewFile(previousFile), binfile.NewFile(currentFile), binfile.NewFile(destinationFile))
 	return 1
 }
 
@@ -284,9 +284,11 @@ func (s *noxScript) PopObjGroupNS() ns4.ObjGroup {
 	return nsObjGroup{s.s, g}
 }
 
-func (s *noxScript) ScriptCallback(b *server.ScriptCallback, caller, trigger *server.Object, eventCode server.ScriptEventType) unsafe.Pointer {
-	s.scriptCallByEvent(eventCode, caller, trigger)
-	out := memmap.PtrUint32(0x5D4594, 1599076)
-	out = s.ScriptCallbackRaw(b, caller, trigger, out)
-	return unsafe.Pointer(out)
+const scriptCallbackResultOffset_75ABF8 = 1599076 // GAME.EXE 00502498 clears the shared return word.
+
+func (s *noxScript) ScriptCallback(callback *server.ScriptCallback, caller, trigger *server.Object, eventCode server.ScriptEventType) unsafe.Pointer {
+	s.dispatchScriptEventHooks(eventCode, caller, trigger)
+	resultWord := memmap.PtrUint32(0x5D4594, scriptCallbackResultOffset_75ABF8)
+	resultWord = s.RunScriptCallback_502490(callback, caller, trigger, resultWord)
+	return unsafe.Pointer(resultWord)
 }

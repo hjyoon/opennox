@@ -84,7 +84,7 @@ func TestMonsterMainHealthRetreat547210EntryOriginalAdmissions(t *testing.T) {
 					order = append(order, "audio")
 				},
 				ScriptCallback: func(block *ScriptCallback, caller, trigger *Object, event ScriptEventType) {
-					if block != &update.ScriptRetreat || caller != nil || trigger != unit || event != NoxEventMonsterMoveXXX {
+					if block != &update.ScriptRetreat || caller != nil || trigger != unit || event != NoxEventMonsterRetreat {
 						t.Fatal("retreat callback lost its cached block or native trigger")
 					}
 					order = append(order, "script")

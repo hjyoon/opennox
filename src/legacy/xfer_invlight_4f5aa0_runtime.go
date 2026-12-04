@@ -102,7 +102,7 @@ func invLightXferNative4F5AA0(
 			},
 			copyObjectLight: func(object *server.Object, light *[invLightXferPayloadSize4F5AA0]byte) {
 				copy(
-					unsafe.Slice((*byte)(unsafe.Add(object.Field189, 2432)), len(light)),
+					unsafe.Slice((*byte)(unsafe.Add(object.ExtendedMapData, 2432)), len(light)),
 					light[:],
 				)
 			},

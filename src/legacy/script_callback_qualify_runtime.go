@@ -16,7 +16,7 @@ const (
 var scriptCallbackQualifyCall542BF0 = scriptCallbackQualifyNative542BF0
 
 var scriptCallbackSetCall509120 = func(object *server.Object, event int, name string) {
-	GetServer().S().NoxScriptVM.Nox_script_objCallbackSet_509120(object, event, name)
+	GetServer().S().NoxScriptVM.SetObjectScriptCallback_509120(object, event, name)
 }
 
 func writeQualifiedScriptName(name string, limit int) *byte {
@@ -86,7 +86,7 @@ func scriptCallbackQualifyNative542BF0(placementOrdinal, offsetX, offsetY int32)
 			scriptCallbackStoreObjectID542BF0(node.object, value)
 		},
 		loadCallbackName: func(node *mapStagedObject, event int) (string, bool) {
-			return srv.NoxScriptVM.Nox_script_objCallbackName_508CB0(
+			return srv.NoxScriptVM.ObjectScriptCallbackName_508CB0(
 				node.object, event,
 			)
 		},

@@ -207,7 +207,7 @@ func TestScriptPrefabFilesR318(t *testing.T) {
 			defer fb()
 			cdst, fdst := alloc.CStringHigh(dst)
 			defer fdst()
-			if result := nox_script_readWriteZzz_541670(ca, cb, cdst); result != 1 {
+			if result := mergeMapScriptFiles_541670(ca, cb, cdst); result != 1 {
 				t.Fatalf("actual merge returned %d", result)
 			}
 			got, err := os.ReadFile(dst)

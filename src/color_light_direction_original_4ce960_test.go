@@ -62,13 +62,13 @@ func TestColorLightDirectionOriginal4CE960(t *testing.T) {
 	for _, row := range fixture.Rows {
 		t.Run(row.Input.Name, func(t *testing.T) {
 			in := row.Input
-			dr := &client.Drawable{PosVec: image.Pt(150, -250), LightDir: 0x1234, LightPenumbra: 0xabcd, Field_42: 0x13579bdf, LightFlags: 0x2468, LightIntensity: -3.25}
+			dr := &client.Drawable{PosVec: image.Pt(150, -250), LightDir: 0x1234, LightPenumbra: 0xabcd, LightDirectionMode: 0x13579bdf, LightFlags: 0x2468, LightIntensity: -3.25}
 			target := &client.Drawable{}
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 || uintptr(unsafe.Pointer(target)) <= math.MaxUint32) {
 				t.Fatal("native drawable addresses must exceed4GiB")
 			}
 			if in.Field42 != nil {
-				dr.Field_42 = *in.Field42
+				dr.LightDirectionMode = *in.Field42
 			}
 			if in.InitialDir != nil {
 				dr.LightDir = *in.InitialDir
@@ -120,8 +120,8 @@ func TestColorLightDirectionOriginal4CE960(t *testing.T) {
 			default:
 				t.Fatal(in.Kind)
 			}
-			if dr.LightDir != row.Direction || dr.LightPenumbra != row.Size || dr.Field_42 != row.Field42 {
-				t.Fatalf("direction/size/lock=%d/%d/%x want=%d/%d/%x", dr.LightDir, dr.LightPenumbra, dr.Field_42, row.Direction, row.Size, row.Field42)
+			if dr.LightDir != row.Direction || dr.LightPenumbra != row.Size || dr.LightDirectionMode != row.Field42 {
+				t.Fatalf("direction/size/lock=%d/%d/%x want=%d/%d/%x", dr.LightDir, dr.LightPenumbra, dr.LightDirectionMode, row.Direction, row.Size, row.Field42)
 			}
 			if row.Return != nil && uint64(result) != *row.Return {
 				t.Fatalf("return=%x want=%x", uint64(result), *row.Return)
@@ -139,7 +139,7 @@ func TestColorLightDirectionOriginal4CE960(t *testing.T) {
 				t.Fatalf("loads=%v/%v lookup=%v/%v", loads, wantLoads, lookups, wantLookups)
 			}
 			after := *dr
-			after.LightDir, after.LightPenumbra, after.Field_42 = before.LightDir, before.LightPenumbra, before.Field_42
+			after.LightDir, after.LightPenumbra, after.LightDirectionMode = before.LightDir, before.LightPenumbra, before.LightDirectionMode
 			wantPos := before.PosVec
 			if len(in.LookupPos) == 2 && len(lookups) > 0 {
 				wantPos = image.Pt(in.LookupPos[0], in.LookupPos[1])

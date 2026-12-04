@@ -49,7 +49,7 @@ func TestColorLightInterpolationOriginal4CE440(t *testing.T) {
 	}
 	for _, row := range fixture.Rows {
 		t.Run(row.Input.Name, func(t *testing.T) {
-			dr := &client.Drawable{Field_42: row.Input.Field42, LightFlags: 0x1234, LightColor: noxrender.RGB{R: 11, G: 22, B: 33}, LightIntensity: -3.25, LightPenumbra: 0x1234}
+			dr := &client.Drawable{LightDirectionMode: row.Input.Field42, LightFlags: 0x1234, LightColor: noxrender.RGB{R: 11, G: 22, B: 33}, LightIntensity: -3.25, LightPenumbra: 0x1234}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 				t.Fatal("native drawable address must exceed4GiB")
 			}
@@ -69,12 +69,12 @@ func TestColorLightInterpolationOriginal4CE440(t *testing.T) {
 			case "intensity":
 				alterColorLightIntensity4CE610(dr, data, row.Input.Count, frame)
 			case "radius":
-				result = alterColorLightRadius4CE760(dr, data, row.Input.Count, frame)
+				result = animateColorLightPenumbra_4CE760(dr, data, row.Input.Count, frame)
 			default:
 				t.Fatal("original helper kind", row.Input.Kind)
 			}
-			if *data != before || dr.Field_42 != row.Input.Field42 || frameCalls != len(row.Frames) {
-				t.Fatalf("input/canary/frame drift: data=%t field42=%x/%x frames=%d/%d", *data != before, dr.Field_42, row.Input.Field42, frameCalls, len(row.Frames))
+			if *data != before || dr.LightDirectionMode != row.Input.Field42 || frameCalls != len(row.Frames) {
+				t.Fatalf("input/canary/frame drift: data=%t field42=%x/%x frames=%d/%d", *data != before, dr.LightDirectionMode, row.Input.Field42, frameCalls, len(row.Frames))
 			}
 			wantRGB, wantFlags := (noxrender.RGB{R: 11, G: 22, B: 33}), uint32(0x1234)
 			wantIntensity, wantPenumbra := float32(-3.25), uint16(0x1234)

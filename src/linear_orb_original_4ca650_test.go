@@ -43,7 +43,7 @@ func TestLinearOrbOriginal4CA650(t *testing.T) {
 	for _, row := range fixture.Rows {
 		t.Run(row.Input.Name, func(t *testing.T) {
 			in := row.Input
-			dr := &client.Drawable{PosVec: image.Pt(in.Pos[0], in.Pos[1]), LightDir: 0x1234, Field_42: 0x13579bdf}
+			dr := &client.Drawable{PosVec: image.Pt(in.Pos[0], in.Pos[1]), LightDir: 0x1234, LightDirectionMode: 0x13579bdf}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 				t.Fatal("native drawable address must exceed4GiB")
 			}

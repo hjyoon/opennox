@@ -4863,7 +4863,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 		// Build the same fixed-width light block that GAME.EXE stores in maps,
 		// then apply it to the native-width drawable. The deliberately odd base
 		// RGB makes it obvious that the live ColorLight callback ran.
-		source := &client.Drawable{Field_42: 0xFFFF}
+		source := &client.Drawable{LightDirectionMode: 0xFFFF}
 		source.SetLightColor(1, 2, 3)
 		source.SetLightIntensity(2)
 		data := source.ColorLightData()
@@ -4888,10 +4888,10 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 			return
 		}
 		if dr.LightColor.R != 1 || dr.LightColor.G != 2 || dr.LightColor.B != 3 ||
-			dr.LightIntensity != 2 || dr.Field_42 != 0xFFFF ||
+			dr.LightIntensity != 2 || dr.LightDirectionMode != 0xFFFF ||
 			binary.LittleEndian.Uint16(dr.ColorLightData()[82:84]) != 45 {
 			e2eError(fmt.Errorf("COLOR LIGHT PE32 block state: rgb=%+v intensity=%v radius=%d field42=%#x delay=%d",
-				dr.LightColor, dr.LightIntensity, dr.LightIntensityRad, dr.Field_42,
+				dr.LightColor, dr.LightIntensity, dr.LightIntensityRad, dr.LightDirectionMode,
 				binary.LittleEndian.Uint16(dr.ColorLightData()[82:84])))
 			return
 		}
@@ -4913,7 +4913,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 					math.IsNaN(float64(cur.LightIntensity)) {
 					e2eError(fmt.Errorf("COLOR LIGHT map-loaded state is corrupt: drawable=%p update=%p rgb=%+v intensity=%v radius=%d field42=%#x",
 						cur, cur.ClientUpdateFuncPtr, cur.LightColor, cur.LightIntensity,
-						cur.LightIntensityRad, cur.Field_42))
+						cur.LightIntensityRad, cur.LightDirectionMode))
 					return
 				}
 				mapMaxChannel = max(mapMaxChannel, cur.LightColor.R, cur.LightColor.G, cur.LightColor.B)

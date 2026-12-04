@@ -60,19 +60,19 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 	id, freeID := alloc.CStringHigh("invisible-light")
 	defer freeID()
 	drawable := &client.Drawable{
-		LightFlags:        0xa1b2c3d4,
-		LightIntensity:    17.25,
-		LightIntensityRad: 0x11223344,
-		LightIntensityU16: 0x55667788,
-		LightDir:          0x99aa,
-		LightPenumbra:     0xbbcc,
-		Field_42:          0xddeeff01,
-		SubtractLight:     0x23456789,
-		Field_44:          0xabcdef01,
-		Field_65:          0x10203040,
-		Field_66:          0x50607080,
-		Field_67:          0x90a0b0c0,
-		Field_68:          0xd0e0f001,
+		LightFlags:            0xa1b2c3d4,
+		LightIntensity:        17.25,
+		LightIntensityRad:     0x11223344,
+		LightIntensityU16:     0x55667788,
+		LightDir:              0x99aa,
+		LightPenumbra:         0xbbcc,
+		LightDirectionMode:    0xddeeff01,
+		SubtractLight:         0x23456789,
+		ColorLightHeader:      0xabcdef01,
+		ColorLightCurveDelays: 0x10203040,
+		ColorLightTargetCode:  0x50607080,
+		ColorLightRotation:    0x90a0b0c0,
+		ColorLightRotationEnd: 0xd0e0f001,
 	}
 	drawable.LightColor.R = -17
 	drawable.LightColor.G = 257

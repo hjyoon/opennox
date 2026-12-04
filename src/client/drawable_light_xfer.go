@@ -34,22 +34,22 @@ func (s *Drawable) LightXferData() [DrawableLightXferSize]byte {
 	putU32(24, uint32(int32(s.LightColor.B)))
 	putU16(28, s.LightDir)
 	putU16(30, s.LightPenumbra)
-	putU32(32, s.Field_42)
+	putU32(32, s.LightDirectionMode)
 	putU32(36, s.SubtractLight)
-	putU32(40, s.Field_44)
-	for i, v := range s.data_45 {
+	putU32(40, s.ColorLightHeader)
+	for i, v := range s.colorLightColors {
 		putU32(44+4*i, v)
 	}
-	for i, v := range s.data_50 {
+	for i, v := range s.colorLightColorsAndIntensity {
 		putU32(64+4*i, v)
 	}
-	for i, v := range s.data_60 {
+	for i, v := range s.colorLightCurveTail {
 		putU32(104+4*i, v)
 	}
-	putU32(124, s.Field_65)
-	putU32(128, s.Field_66)
-	putU32(132, s.Field_67)
-	putU32(136, s.Field_68)
+	putU32(124, s.ColorLightCurveDelays)
+	putU32(128, s.ColorLightTargetCode)
+	putU32(132, s.ColorLightRotation)
+	putU32(136, s.ColorLightRotationEnd)
 	return out
 }
 
@@ -76,20 +76,20 @@ func (s *Drawable) ApplyLightXferData(in *[DrawableLightXferSize]byte) {
 	s.LightColor.B = int(int32(u32(24)))
 	s.LightDir = u16(28)
 	s.LightPenumbra = u16(30)
-	s.Field_42 = u32(32)
+	s.LightDirectionMode = u32(32)
 	s.SubtractLight = u32(36)
-	s.Field_44 = u32(40)
-	for i := range s.data_45 {
-		s.data_45[i] = u32(44 + 4*i)
+	s.ColorLightHeader = u32(40)
+	for i := range s.colorLightColors {
+		s.colorLightColors[i] = u32(44 + 4*i)
 	}
-	for i := range s.data_50 {
-		s.data_50[i] = u32(64 + 4*i)
+	for i := range s.colorLightColorsAndIntensity {
+		s.colorLightColorsAndIntensity[i] = u32(64 + 4*i)
 	}
-	for i := range s.data_60 {
-		s.data_60[i] = u32(104 + 4*i)
+	for i := range s.colorLightCurveTail {
+		s.colorLightCurveTail[i] = u32(104 + 4*i)
 	}
-	s.Field_65 = u32(124)
-	s.Field_66 = u32(128)
-	s.Field_67 = u32(132)
-	s.Field_68 = u32(136)
+	s.ColorLightCurveDelays = u32(124)
+	s.ColorLightTargetCode = u32(128)
+	s.ColorLightRotation = u32(132)
+	s.ColorLightRotationEnd = u32(136)
 }

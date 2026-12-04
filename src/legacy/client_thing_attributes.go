@@ -69,7 +69,7 @@ func parseThingLightDirection(thing *client.ObjectType, _ *binfile.MemFile, attr
 		return false
 	}
 	thing.LightDir = angle
-	thing.Field_10 = 0
+	thing.LightDirectionMode = 0
 	return true
 }
 

@@ -746,7 +746,7 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	xx := pos.X - c.tiles.lightGridOriginX_85B7C8
 	yy := pos.Y - c.tiles.lightGridOriginY_85B7CC
 	gridOffset := image.Pt(xx, yy)
-	if dr.Field_42 == 0xFFFF {
+	if dr.LightDirectionMode == 0xFFFF {
 		dlimit := rad * rad
 
 		xmin := (xx - rad) / common.GridStep

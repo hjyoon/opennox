@@ -19,24 +19,24 @@ func TestDrawableLightXferDataPE32Layout(t *testing.T) {
 			G: -2,
 			B: 0x41424344,
 		},
-		LightDir:      0x5152,
-		LightPenumbra: 0x5354,
-		Field_42:      0x61626364,
-		SubtractLight: 0x71727374,
-		Field_44:      0x81828384,
-		Field_65:      0x91929394,
-		Field_66:      0xa1a2a3a4,
-		Field_67:      0xb1b2b3b4,
-		Field_68:      0xc1c2c3c4,
+		LightDir:              0x5152,
+		LightPenumbra:         0x5354,
+		LightDirectionMode:    0x61626364,
+		SubtractLight:         0x71727374,
+		ColorLightHeader:      0x81828384,
+		ColorLightCurveDelays: 0x91929394,
+		ColorLightTargetCode:  0xa1a2a3a4,
+		ColorLightRotation:    0xb1b2b3b4,
+		ColorLightRotationEnd: 0xc1c2c3c4,
 	}
-	for i := range dr.data_45 {
-		dr.data_45[i] = 0xd0000000 + uint32(i)
+	for i := range dr.colorLightColors {
+		dr.colorLightColors[i] = 0xd0000000 + uint32(i)
 	}
-	for i := range dr.data_50 {
-		dr.data_50[i] = 0xe0000000 + uint32(i)
+	for i := range dr.colorLightColorsAndIntensity {
+		dr.colorLightColorsAndIntensity[i] = 0xe0000000 + uint32(i)
 	}
-	for i := range dr.data_60 {
-		dr.data_60[i] = 0xf0000000 + uint32(i)
+	for i := range dr.colorLightCurveTail {
+		dr.colorLightCurveTail[i] = 0xf0000000 + uint32(i)
 	}
 
 	got := dr.LightXferData()
@@ -50,13 +50,13 @@ func TestDrawableLightXferDataPE32Layout(t *testing.T) {
 		16:  uint32(int32(dr.LightColor.R)),
 		20:  uint32(int32(dr.LightColor.G)),
 		24:  uint32(int32(dr.LightColor.B)),
-		32:  dr.Field_42,
+		32:  dr.LightDirectionMode,
 		36:  dr.SubtractLight,
-		40:  dr.Field_44,
-		124: dr.Field_65,
-		128: dr.Field_66,
-		132: dr.Field_67,
-		136: dr.Field_68,
+		40:  dr.ColorLightHeader,
+		124: dr.ColorLightCurveDelays,
+		128: dr.ColorLightTargetCode,
+		132: dr.ColorLightRotation,
+		136: dr.ColorLightRotationEnd,
 	}
 	for off, want := range checks32 {
 		if v := u32(off); v != want {
@@ -69,17 +69,17 @@ func TestDrawableLightXferDataPE32Layout(t *testing.T) {
 	if v := u16(30); v != dr.LightPenumbra {
 		t.Errorf("penumbra = %#x, want %#x", v, dr.LightPenumbra)
 	}
-	for i, want := range dr.data_45 {
+	for i, want := range dr.colorLightColors {
 		if v := u32(44 + 4*i); v != want {
 			t.Errorf("data45[%d] = %#x, want %#x", i, v, want)
 		}
 	}
-	for i, want := range dr.data_50 {
+	for i, want := range dr.colorLightColorsAndIntensity {
 		if v := u32(64 + 4*i); v != want {
 			t.Errorf("data50[%d] = %#x, want %#x", i, v, want)
 		}
 	}
-	for i, want := range dr.data_60 {
+	for i, want := range dr.colorLightCurveTail {
 		if v := u32(104 + 4*i); v != want {
 			t.Errorf("data60[%d] = %#x, want %#x", i, v, want)
 		}
@@ -100,24 +100,24 @@ func TestDrawableApplyLightXferDataPE32RoundTrip(t *testing.T) {
 			G: 257,
 			B: -65537,
 		},
-		LightDir:      0x5152,
-		LightPenumbra: 0x5354,
-		Field_42:      0x61626364,
-		SubtractLight: 0x71727374,
-		Field_44:      0x81828384,
-		Field_65:      0x91929394,
-		Field_66:      0xa1a2a3a4,
-		Field_67:      0xb1b2b3b4,
-		Field_68:      0xc1c2c3c4,
+		LightDir:              0x5152,
+		LightPenumbra:         0x5354,
+		LightDirectionMode:    0x61626364,
+		SubtractLight:         0x71727374,
+		ColorLightHeader:      0x81828384,
+		ColorLightCurveDelays: 0x91929394,
+		ColorLightTargetCode:  0xa1a2a3a4,
+		ColorLightRotation:    0xb1b2b3b4,
+		ColorLightRotationEnd: 0xc1c2c3c4,
 	}
-	for i := range want.data_45 {
-		want.data_45[i] = 0xd0000000 + uint32(i)
+	for i := range want.colorLightColors {
+		want.colorLightColors[i] = 0xd0000000 + uint32(i)
 	}
-	for i := range want.data_50 {
-		want.data_50[i] = 0xe0000000 + uint32(i)
+	for i := range want.colorLightColorsAndIntensity {
+		want.colorLightColorsAndIntensity[i] = 0xe0000000 + uint32(i)
 	}
-	for i := range want.data_60 {
-		want.data_60[i] = 0xf0000000 + uint32(i)
+	for i := range want.colorLightCurveTail {
+		want.colorLightCurveTail[i] = 0xf0000000 + uint32(i)
 	}
 
 	data := want.LightXferData()

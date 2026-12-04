@@ -22,7 +22,7 @@ func (s *Drawable) SetLightDirection(degrees int32) int64 {
 	value := drawableLightAngle(degrees)
 	if s != nil {
 		s.LightDir = uint16(value)
-		s.Field_42 = 0
+		s.LightDirectionMode = 0
 	}
 	return value
 }

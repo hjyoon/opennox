@@ -159,7 +159,7 @@ func (c *clientObjTypes) ReadType(thg *binfile.MemFile, buf []byte) error {
 	c.byInd = append(c.byInd, typ)
 	typ.ObjFlags |= 0x1000000
 	typ.LightFlags = 0
-	typ.Field_10 = 0xFFFF
+	typ.LightDirectionMode = 0xFFFF
 	typ.AudioLoop = 0
 	typ.DrawFunc = ThingDrawDefault
 	typ.ZSizeMin = 0
@@ -209,7 +209,7 @@ type ObjectType struct {
 	HalfHeight          uint8           // PE32 +0x0D. Half of the SIZE height, used as the drawable Y anchor.
 	Weight              uint8           // 3, 0xe, 14
 	LightFlags          uint8           // 3, 0xf, 15
-	Field_10            uint32          // 4, 0x10, 16
+	LightDirectionMode  uint32          // PE32 +0x10. Copied to drawable +0x0A8 by 0044D176.
 	ShapeKind           uint16          // 5, 0x14, 20
 	Z                   uint16          // 5, 0x16, 22
 	LightDir            uint16          // 6, 0x18, 24

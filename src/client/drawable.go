@@ -600,16 +600,16 @@ type Drawable struct {
 	LightColor                   noxrender.RGB     // 38-40, 152-160, 4-6
 	LightDir                     uint16            // 41, 164
 	LightPenumbra                uint16            // 41, 166
-	Field_42                     uint32            // 42, 168
+	LightDirectionMode           uint32            // PE32 +0x0A8. 0046924A selects radial light for 0xFFFF. Zero allows cone animation.
 	SubtractLight                uint32            // PE32 offset 0x0AC.
-	Field_44                     uint32            // 44, 176
-	data_45                      [5]uint32
-	data_50                      [10]uint32
-	data_60                      [5]uint32
-	Field_65                     uint32         // 65, 260
-	Field_66                     uint32         // 66, 264
-	Field_67                     uint32         // 67, 268
-	Field_68                     uint32         // 68, 272
+	ColorLightHeader             uint32            // PE32 +0x0B0. Flags WORD followed by the first red and green bytes.
+	colorLightColors             [5]uint32
+	colorLightColorsAndIntensity [10]uint32
+	colorLightCurveTail          [5]uint32
+	ColorLightCurveDelays        uint32         // PE32 +0x104. Intensity and penumbra delays at +0x104 and +0x106.
+	ColorLightTargetCode         uint32         // PE32 +0x108. Netcode used by 004CE8C0 to aim at a static drawable.
+	ColorLightRotation           uint32         // PE32 +0x10C. Start angle and signed speed used by 004CE960.
+	ColorLightRotationEnd        uint32         // PE32 +0x110. The low WORD is the bounded rotation end angle.
 	AnimationState               uint32         // PE32 +0x114. Selects the animation data.
 	XStatusFlags                 uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
 	MinimapReasons               uint8          // PE32 offset 0x11C.
@@ -713,14 +713,16 @@ func (s *Drawable) UnionSummon() *DrawableUnionSummon {
 	return (*DrawableUnionSummon)(unsafe.Pointer(&s.Union))
 }
 
-// ColorLightData exposes the packed animation data stored from Field_44
-// through Field_68. Those fields remain contiguous at native pointer width;
-// callers must not derive this block from the old PE32 Drawable offsets.
+// ColorLightData exposes the contiguous 100-byte animation block at PE32
+// drawable +0x0B0 through +0x113. The block starts at ColorLightHeader
+// in the native layout.
+// The packed array spans start at +0x0B4 (RGB), +0x0C8 (RGB and intensity),
+// and +0x0F0 (intensity tail, penumbra, and RGB delay).
 func (s *Drawable) ColorLightData() *[100]byte {
 	if s == nil {
 		return nil
 	}
-	return (*[100]byte)(unsafe.Pointer(&s.Field_44))
+	return (*[100]byte)(unsafe.Pointer(&s.ColorLightHeader))
 }
 
 func (s *Drawable) UnionDoor() *DrawableUnionDoor {
@@ -870,7 +872,7 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.ClientUpdateFuncPtr = typ.ClientUpdate
 	s.AudioLoop = typ.AudioLoop
 	s.LightFlags = uint32(typ.LightFlags)
-	s.Field_42 = typ.Field_10
+	s.LightDirectionMode = typ.LightDirectionMode
 	s.LightColor = typ.LightColor
 	s.LightDir = typ.LightDir
 	s.LightPenumbra = typ.LightPenumbra

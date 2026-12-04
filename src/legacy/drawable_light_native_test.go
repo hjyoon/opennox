@@ -52,17 +52,17 @@ func TestDrawableLightNativeABIOriginal(t *testing.T) {
 		{1000000000, 182044448853},
 		{2147483647, 390937476938},
 	} {
-		*dr = client.Drawable{LightPenumbra: 0x1234, Field_42: 0x4321, LightFlags: 9}
+		*dr = client.Drawable{LightPenumbra: 0x1234, LightDirectionMode: 0x4321, LightFlags: 9}
 		if got := drawableLightAngleCABI(dr, tc.degrees, true); got != tc.result ||
-			dr.LightDir != uint16(tc.result) || dr.LightPenumbra != 0x1234 || dr.Field_42 != 0 || dr.LightFlags != 9 {
+			dr.LightDir != uint16(tc.result) || dr.LightPenumbra != 0x1234 || dr.LightDirectionMode != 0 || dr.LightFlags != 9 {
 			t.Fatalf("direction %d returned %d, dir %#x, size %#x, lock %#x, flags %#x",
-				tc.degrees, got, dr.LightDir, dr.LightPenumbra, dr.Field_42, dr.LightFlags)
+				tc.degrees, got, dr.LightDir, dr.LightPenumbra, dr.LightDirectionMode, dr.LightFlags)
 		}
-		dr.Field_42 = 0x4321
+		dr.LightDirectionMode = 0x4321
 		if got := drawableLightAngleCABI(dr, tc.degrees, false); got != tc.result ||
-			dr.LightPenumbra != uint16(tc.result) || dr.Field_42 != 0x4321 || dr.LightFlags != 9 {
+			dr.LightPenumbra != uint16(tc.result) || dr.LightDirectionMode != 0x4321 || dr.LightFlags != 9 {
 			t.Fatalf("size %d returned %d, size %#x, lock %#x, flags %#x",
-				tc.degrees, got, dr.LightPenumbra, dr.Field_42, dr.LightFlags)
+				tc.degrees, got, dr.LightPenumbra, dr.LightDirectionMode, dr.LightFlags)
 		}
 	}
 	for _, tc := range []struct {

@@ -71,8 +71,8 @@ func TestUpdateColorLightDrawable4CE390NativeWidth(t *testing.T) {
 	if got, want := dr.LightDir, uint16((&client.Drawable{}).SetLightDirection(89)); got != want {
 		t.Fatalf("light direction = %d, want %d", got, want)
 	}
-	if dr.Field_42 != 0 {
-		t.Fatalf("field 42 = %d, want 0", dr.Field_42)
+	if dr.LightDirectionMode != 0 {
+		t.Fatalf("field 42 = %d, want 0", dr.LightDirectionMode)
 	}
 }
 
@@ -143,7 +143,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 }
 
 func TestRotateColorLight4CE960(t *testing.T) {
-	dr := &client.Drawable{Field_42: 1}
+	dr := &client.Drawable{LightDirectionMode: 1}
 	data := dr.ColorLightData()
 	binary.LittleEndian.PutUint16(data[0:2], 0x180)
 	binary.LittleEndian.PutUint16(data[92:94], 30)
@@ -164,8 +164,8 @@ func TestRotateColorLight4CE960(t *testing.T) {
 	if got, want := dr.LightDir, uint16(0); got != want {
 		t.Fatalf("light direction = %d, want %d", got, want)
 	}
-	if dr.Field_42 != 1 {
-		t.Fatalf("field 42 = %d, want 1", dr.Field_42)
+	if dr.LightDirectionMode != 1 {
+		t.Fatalf("field 42 = %d, want 1", dr.LightDirectionMode)
 	}
 }
 

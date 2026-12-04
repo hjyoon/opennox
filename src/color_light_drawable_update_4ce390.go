@@ -8,6 +8,33 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
+// Offsets within the ColorLightData block that starts at PE32 drawable +0x0B0.
+const (
+	colorLightFlagsOffset          = 0
+	colorLightRedOffset            = 2
+	colorLightGreenOffset          = 3
+	colorLightBlueOffset           = 4
+	colorLightIntensityOffset      = 50 // PE32 +0x0E2.
+	colorLightPenumbraOffset       = 66 // PE32 +0x0F2.
+	colorLightColorDelayOffset     = 82 // PE32 +0x102.
+	colorLightIntensityDelayOffset = 84 // PE32 +0x104.
+	colorLightPenumbraDelayOffset  = 86 // PE32 +0x106.
+	colorLightTargetCodeOffset     = 88 // PE32 +0x108.
+	colorLightRotationStartOffset  = 92 // PE32 +0x10C.
+	colorLightRotationSpeedOffset  = 94 // PE32 +0x10E.
+	colorLightRotationEndOffset    = 96 // PE32 +0x110.
+	colorLightRotationEndLimit     = 98
+)
+
+const (
+	colorLightLoopColor       = 1
+	colorLightLoopIntensity   = 4
+	colorLightLoopPenumbra    = 0x10
+	colorLightTrackTarget     = 0x40
+	colorLightRotate          = 0x80
+	colorLightBoundedRotation = 0x100
+)
+
 type colorLightDrawableHooks4CE390 struct {
 	gameFlag22   func() bool
 	frame        func() uint32
@@ -34,8 +61,8 @@ func updateColorLightDrawable4CE390(vp *noxrender.Viewport, dr *client.Drawable,
 	if vp == nil || dr == nil {
 		return 1
 	}
-	counts := dr.UnionEffect().Field_108
-	if byte(counts) == 0 && byte(counts>>8) == 0 && byte(counts>>16) == 0 {
+	keyFrameCounts := dr.UnionEffect().Field_108
+	if byte(keyFrameCounts) == 0 && byte(keyFrameCounts>>8) == 0 && byte(keyFrameCounts>>16) == 0 {
 		hooks.delete(dr)
 		return 1
 	}
@@ -48,9 +75,9 @@ func updateColorLightDrawable4CE390(vp *noxrender.Viewport, dr *client.Drawable,
 	}
 
 	data := dr.ColorLightData()
-	alterColorLightColor4CE440(dr, data, byte(counts), hooks.frame)
-	alterColorLightIntensity4CE610(dr, data, byte(counts>>8), hooks.frame)
-	alterColorLightRadius4CE760(dr, data, byte(counts>>16), hooks.frame)
+	alterColorLightColor4CE440(dr, data, byte(keyFrameCounts), hooks.frame)
+	alterColorLightIntensity4CE610(dr, data, byte(keyFrameCounts>>8), hooks.frame)
+	animateColorLightPenumbra_4CE760(dr, data, byte(keyFrameCounts>>16), hooks.frame)
 	rotateColorLight4CE960(dr, data, hooks)
 	trackColorLight4CE8C0(dr, data, hooks.byStaticCode)
 	return 1
@@ -66,46 +93,46 @@ func colorLightKeyFrames4CE440(cycle float64, count byte, delay uint16, loop boo
 }
 
 func alterColorLightColor4CE440(dr *client.Drawable, data *[100]byte, count byte, frame func() uint32) {
-	delay := binary.LittleEndian.Uint16(data[82:84])
+	delay := binary.LittleEndian.Uint16(data[colorLightColorDelayOffset:colorLightIntensityDelayOffset])
 	if int8(count) <= 1 || delay == 0 {
 		return
 	}
 	cycle := colorLightDivideChop53_4CE440(float64(frame()), float64(uint32(delay)*uint32(count)))
-	from, to, subframe := colorLightFrameSelection4CE440(cycle, count, delay, data[0]&1 != 0)
+	from, to, subframe := colorLightFrameSelection4CE440(cycle, count, delay, data[colorLightFlagsOffset]&colorLightLoopColor != 0)
 	interpolate := func(offset int) byte {
 		return byte(int64(colorLightLinear4CE440(int(data[offset+3*from]), int(data[offset+3*to]), subframe, delay)))
 	}
-	dr.SetLightColor(interpolate(2), interpolate(3), interpolate(4))
+	dr.SetLightColor(interpolate(colorLightRedOffset), interpolate(colorLightGreenOffset), interpolate(colorLightBlueOffset))
 }
 
 func alterColorLightIntensity4CE610(dr *client.Drawable, data *[100]byte, count byte, frame func() uint32) {
-	delay := binary.LittleEndian.Uint16(data[84:86])
+	delay := binary.LittleEndian.Uint16(data[colorLightIntensityDelayOffset:colorLightPenumbraDelayOffset])
 	if int8(count) <= 1 || delay == 0 {
 		return
 	}
 	cycle := colorLightDivideChop53_4CE440(float64(frame()), float64(uint32(delay)*uint32(count)))
-	from, to, subframe := colorLightFrameSelection4CE440(cycle, count, delay, data[0]&4 != 0)
-	value := colorLightLinear4CE440(int(data[50+from]), int(data[50+to]), subframe, delay)
+	from, to, subframe := colorLightFrameSelection4CE440(cycle, count, delay, data[colorLightFlagsOffset]&colorLightLoopIntensity != 0)
+	value := colorLightLinear4CE440(int(data[colorLightIntensityOffset+from]), int(data[colorLightIntensityOffset+to]), subframe, delay)
 	dr.SetLightIntensity(fireballSpill32_52C790(value))
 }
 
-func alterColorLightRadius4CE760(dr *client.Drawable, data *[100]byte, count byte, frame func() uint32) int {
-	result := int(dr.Field_42)
-	delay := binary.LittleEndian.Uint16(data[86:88])
+func animateColorLightPenumbra_4CE760(dr *client.Drawable, data *[100]byte, count byte, frame func() uint32) int {
+	result := int(dr.LightDirectionMode)
+	delay := binary.LittleEndian.Uint16(data[colorLightPenumbraDelayOffset:colorLightTargetCodeOffset])
 	if result != 0 || int8(count) <= 1 || delay == 0 {
 		return result
 	}
 	cycle := colorLightDivideChop53_4CE440(float64(frame()), float64(uint32(delay)*uint32(count)))
-	from, to, subframe := colorLightFrameSelection4CE440(cycle, count, delay, data[0]&0x10 != 0)
-	value := colorLightLinear4CE440(int(data[66+from]), int(data[66+to]), subframe, delay)
+	from, to, subframe := colorLightFrameSelection4CE440(cycle, count, delay, data[colorLightFlagsOffset]&colorLightLoopPenumbra != 0)
+	value := colorLightLinear4CE440(int(data[colorLightPenumbraOffset+from]), int(data[colorLightPenumbraOffset+to]), subframe, delay)
 	return int(dr.SetLightPenumbra(int32(colorLightTruncate4CE960(value))))
 }
 
 func trackColorLight4CE8C0(dr *client.Drawable, data *[100]byte, byStaticCode func(int) *client.Drawable) {
-	if data[0]&0x40 == 0 {
+	if data[colorLightFlagsOffset]&colorLightTrackTarget == 0 {
 		return
 	}
-	target := byStaticCode(int(binary.LittleEndian.Uint32(data[88:92])))
+	target := byStaticCode(int(binary.LittleEndian.Uint32(data[colorLightTargetCodeOffset:colorLightRotationStartOffset])))
 	if target == nil {
 		return
 	}
@@ -115,18 +142,19 @@ func trackColorLight4CE8C0(dr *client.Drawable, data *[100]byte, byStaticCode fu
 }
 
 func rotateColorLight4CE960(dr *client.Drawable, data *[100]byte, hooks colorLightDrawableHooks4CE390) {
-	if dr.Field_42 != 0 {
+	if dr.LightDirectionMode != 0 {
 		return
 	}
-	flags := binary.LittleEndian.Uint16(data[0:2])
-	step := int16(binary.LittleEndian.Uint16(data[94:96]))
-	if flags&0x80 == 0 || step == 0 {
+	flags := binary.LittleEndian.Uint16(data[colorLightFlagsOffset:colorLightRedOffset])
+	step := int16(binary.LittleEndian.Uint16(data[colorLightRotationSpeedOffset:colorLightRotationEndOffset]))
+	if flags&colorLightRotate == 0 || step == 0 {
 		return
 	}
 	fps := float64(hooks.fps())
 	span := 360.0
-	if flags&0x100 != 0 {
-		span = float64(int(binary.LittleEndian.Uint16(data[96:98])) - int(binary.LittleEndian.Uint16(data[92:94])))
+	if flags&colorLightBoundedRotation != 0 {
+		span = float64(int(binary.LittleEndian.Uint16(data[colorLightRotationEndOffset:colorLightRotationEndLimit])) -
+			int(binary.LittleEndian.Uint16(data[colorLightRotationStartOffset:colorLightRotationSpeedOffset])))
 	}
 	stepD := float64(step)
 	basePeriod := colorLightDivide4CE960(span, stepD)
@@ -134,7 +162,7 @@ func rotateColorLight4CE960(dr *client.Drawable, data *[100]byte, hooks colorLig
 	period := fireballMulChop53_52C790(basePeriod, fps)
 	cycle := colorLightDivide4CE960(float64(frame), period)
 	whole := float64(int32(colorLightTruncate4CE960(cycle)))
-	start := float64(binary.LittleEndian.Uint16(data[92:94]))
+	start := float64(binary.LittleEndian.Uint16(data[colorLightRotationStartOffset:colorLightRotationSpeedOffset]))
 	phase := fireballAddChop53_52C790(cycle, -whole)
 	phase = fireballMulChop53_52C790(phase, period)
 	speed := colorLightDivide4CE960(stepD, fps)

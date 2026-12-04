@@ -11,8 +11,8 @@ import (
 )
 
 type section struct {
-	Before uint32
-	After  uint32
+	lengthBlockOffset  uint32 // GAME.EXE 0068905C, the file offset of the reserved cipher block.
+	sectionStartOffset uint32 // GAME.EXE 0068903C, the XOR header offset or the cipher payload offset.
 }
 
 type Mode int
@@ -23,17 +23,17 @@ const (
 	Append    = Mode(2)
 )
 
-func OpenFile(path string, cmode Mode, key int) (*CryptFile, error) {
-	var fmode binfile.Mode
-	switch cmode {
+func OpenFile(path string, accessMode Mode, key int) (*CryptFile, error) {
+	var fileMode binfile.Mode
+	switch accessMode {
 	case WriteOnly:
-		fmode = binfile.WriteOnly
+		fileMode = binfile.WriteOnly
 	case ReadOnly:
-		fmode = binfile.ReadOnly
+		fileMode = binfile.ReadOnly
 	case Append:
-		fmode = binfile.ReadWrite
+		fileMode = binfile.ReadWrite
 	}
-	f, err := binfile.BinfileOpen(path, fmode)
+	f, err := binfile.BinfileOpen(path, fileMode)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func OpenFile(path string, cmode Mode, key int) (*CryptFile, error) {
 		_ = f.Close()
 		return nil, err
 	}
-	if cmode == Append {
+	if accessMode == Append {
 		if err := f.FileSeek(0, io.SeekEnd); err != nil {
 			_ = f.Close()
 			return nil, err
@@ -52,17 +52,17 @@ func OpenFile(path string, cmode Mode, key int) (*CryptFile, error) {
 		xor:      false,
 		noKey:    key == -1,
 		crcSum:   math.MaxUint32,
-		readonly: cmode == ReadOnly,
+		readonly: accessMode == ReadOnly,
 	}, nil
 }
 
 type CryptFile struct {
 	File     *binfile.Binfile
-	readonly bool
-	crcSum   uint32
-	noKey    bool
-	xor      bool
-	sect     []section
+	readonly bool      // Read mode at GAME.EXE 00974E38.
+	crcSum   uint32    // GAME.EXE 00689030.
+	noKey    bool      // GAME.EXE 00689034, set when the key is -1.
+	xor      bool      // GAME.EXE 00689038, set by 00426A50.
+	sections []section // GAME.EXE 0068907C records the open section count.
 }
 
 func (f *CryptFile) ReadOnly() bool {
@@ -154,10 +154,10 @@ func (f *CryptFile) Write(p []byte) (int, error) {
 	}
 	f.crcAdd(p)
 	if f.xor {
-		v2 := make([]byte, len(p))
-		copy(v2, p)
-		cryptXor(126, v2)
-		return f.File.File.Write(v2)
+		xorBuffer := make([]byte, len(p))
+		copy(xorBuffer, p)
+		cryptXor(126, xorBuffer)
+		return f.File.File.Write(xorBuffer)
 	}
 	return f.File.Write(p)
 }
@@ -266,40 +266,40 @@ func (f *CryptFile) ReadString32() (string, error) {
 	return string(buf), nil
 }
 
-func (f *CryptFile) ReadWriteU8(v byte) (byte, error) {
+func (f *CryptFile) ReadWriteU8(writeValue byte) (byte, error) {
 	if f.readonly {
-		v2, err := f.ReadU8()
+		readValue, err := f.ReadU8()
 		if err != nil {
-			return v, err
+			return writeValue, err
 		}
-		return v2, nil
+		return readValue, nil
 	}
-	err := f.WriteU8(v)
-	return v, err
+	err := f.WriteU8(writeValue)
+	return writeValue, err
 }
 
-func (f *CryptFile) ReadWriteU16(v uint16) (uint16, error) {
+func (f *CryptFile) ReadWriteU16(writeValue uint16) (uint16, error) {
 	if f.readonly {
-		v2, err := f.ReadU16()
+		readValue, err := f.ReadU16()
 		if err != nil {
-			return v, err
+			return writeValue, err
 		}
-		return v2, nil
+		return readValue, nil
 	}
-	err := f.WriteU16(v)
-	return v, err
+	err := f.WriteU16(writeValue)
+	return writeValue, err
 }
 
-func (f *CryptFile) ReadWriteU32(v uint32) (uint32, error) {
+func (f *CryptFile) ReadWriteU32(writeValue uint32) (uint32, error) {
 	if f.readonly {
-		v2, err := f.ReadU32()
+		readValue, err := f.ReadU32()
 		if err != nil {
-			return v, err
+			return writeValue, err
 		}
-		return v2, nil
+		return readValue, nil
 	}
-	err := f.WriteU32(v)
-	return v, err
+	err := f.WriteU32(writeValue)
+	return writeValue, err
 }
 
 func (f *CryptFile) ReadMaybeAlign(p []byte) error {
@@ -325,16 +325,18 @@ func (f *CryptFile) ReadAlignedU32() (uint32, error) {
 	return binary.LittleEndian.Uint32(buf[:]), err
 }
 
+// ReadWriteAlign transfers the signed version word and the padding used by
+// GAME.EXE 0041C200. The original transfers eight bytes at a block boundary.
 func (f *CryptFile) ReadWriteAlign() int {
-	var b [2]byte
-	binary.LittleEndian.PutUint16(b[:], 1)
-	f.ReadWrite(b[:2])
-	if int16(binary.LittleEndian.Uint16(b[:])) > 1 {
+	var versionBytes [2]byte
+	binary.LittleEndian.PutUint16(versionBytes[:], 1)
+	f.ReadWrite(versionBytes[:2])
+	if int16(binary.LittleEndian.Uint16(versionBytes[:])) > 1 {
 		return 0
 	}
-	if v1 := 8 - f.File.Written()%8; v1 > 0 {
-		var empty [8]byte
-		f.ReadWrite(empty[:v1])
+	if paddingBytes := 8 - f.File.Written()%8; paddingBytes > 0 {
+		var padding [8]byte
+		f.ReadWrite(padding[:paddingBytes])
 	}
 	return 1
 }
@@ -343,51 +345,56 @@ func (f *CryptFile) WriteChecksumAt(off int64) error {
 	return f.File.WriteUint32At(f.crcSum, off)
 }
 
+// SectionStart saves the offsets used to patch a section length at
+// GAME.EXE 00426C90.
 func (f *CryptFile) SectionStart() {
 	if f.readonly {
 		return
 	}
 	if f.xor {
-		v2, _ := f.File.File.Seek(0, io.SeekCurrent)
-		f.sect = append(f.sect, section{
-			After: uint32(v2),
+		headerOffset, _ := f.File.File.Seek(0, io.SeekCurrent)
+		f.sections = append(f.sections, section{
+			sectionStartOffset: uint32(headerOffset),
 		})
-		var b [4]byte
-		binary.LittleEndian.PutUint32(b[:], uint32(v2))
-		cryptXor(126, b[:])
-		f.File.File.Write(b[:])
+		var lengthPlaceholder [4]byte
+		binary.LittleEndian.PutUint32(lengthPlaceholder[:], uint32(headerOffset))
+		cryptXor(126, lengthPlaceholder[:])
+		f.File.File.Write(lengthPlaceholder[:])
 	} else {
-		off1, _ := f.File.FileFlush()
-		off2 := f.File.Written()
-		f.sect = append(f.sect, section{
-			Before: uint32(off1),
-			After:  uint32(off2),
+		lengthBlockOffset, _ := f.File.FileFlush()
+		payloadOffset := f.File.Written()
+		f.sections = append(f.sections, section{
+			lengthBlockOffset:  uint32(lengthBlockOffset),
+			sectionStartOffset: uint32(payloadOffset),
 		})
 	}
 }
 
+// SectionEnd replaces the saved length placeholder, following GAME.EXE
+// 00426D40 for both XOR and cipher sections.
 func (f *CryptFile) SectionEnd() {
 	if f.readonly {
 		return
 	}
-	cnt := len(f.sect)
-	offs := f.sect[cnt-1]
-	f.sect = f.sect[:cnt-1]
+	sectionCount := len(f.sections)
+	currentSection := f.sections[sectionCount-1]
+	f.sections = f.sections[:sectionCount-1]
 
 	if f.xor {
-		off, _ := f.File.File.Seek(0, io.SeekCurrent)
-		off2 := uint32(off - int64(offs.After) - 4)
+		endOffset, _ := f.File.File.Seek(0, io.SeekCurrent)
+		payloadLength := uint32(endOffset - int64(currentSection.sectionStartOffset) - 4)
 		// XOR sections use raw file positions, bypassing the cipher writer's
 		// seek wrapper (which ignores nonzero offsets in write modes).
-		f.File.File.Seek(int64(offs.After), io.SeekStart)
-		var b [4]byte
-		binary.LittleEndian.PutUint32(b[:], off2)
-		cryptXor(126, b[:])
-		f.File.File.Write(b[:])
-		f.File.File.Seek(off, io.SeekStart)
+		f.File.File.Seek(int64(currentSection.sectionStartOffset), io.SeekStart)
+		var lengthBytes [4]byte
+		binary.LittleEndian.PutUint32(lengthBytes[:], payloadLength)
+		cryptXor(126, lengthBytes[:])
+		f.File.File.Write(lengthBytes[:])
+		f.File.File.Seek(endOffset, io.SeekStart)
 	} else {
-		n := f.File.Written()
-		f.File.WriteUint32At(uint32(n-int64(offs.After)), int64(offs.Before))
+		endOffset := f.File.Written()
+		payloadLength := uint32(endOffset - int64(currentSection.sectionStartOffset))
+		f.File.WriteUint32At(payloadLength, int64(currentSection.lengthBlockOffset))
 	}
 }
 

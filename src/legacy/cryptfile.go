@@ -19,16 +19,13 @@ func nox_crypt_IsReadOnly() int32 {
 }
 
 //export nox_xxx_cryptSetTypeMB_426A50
-func nox_xxx_cryptSetTypeMB_426A50(a1_cgo int32) {
-	a1 := int(a1_cgo)
-	cryptfile.Global().SetXOR(a1 != 0)
+func nox_xxx_cryptSetTypeMB_426A50(xorMode int32) {
+	cryptfile.Global().SetXOR(xorMode != 0)
 }
 
 //export nox_xxx_cryptOpen_426910
-func nox_xxx_cryptOpen_426910(a1 *C.char, cmode_cgo, key_cgo int32) int32 {
-	cmode := int(cmode_cgo)
-	key := int(key_cgo)
-	if err := cryptfile.OpenGlobal(GoString(a1), cryptfile.Mode(cmode), key); err != nil {
+func nox_xxx_cryptOpen_426910(path *C.char, accessMode, key int32) int32 {
+	if err := cryptfile.OpenGlobal(GoString(path), cryptfile.Mode(accessMode), int(key)); err != nil {
 		if !os.IsNotExist(err) {
 			binfile.Log.Println(err)
 		}
@@ -53,29 +50,28 @@ func nox_xxx_mapgenGetSomeFile_426A60() *C.FILE {
 }
 
 //export nox_xxx_cryptSeekCur_40E0A0
-func nox_xxx_cryptSeekCur_40E0A0(a1_cgo int32) int32 {
-	a1 := int(a1_cgo)
-	cryptfile.Global().Seek(int64(a1), io.SeekCurrent)
+func nox_xxx_cryptSeekCur_40E0A0(relativeOffset int32) int32 {
+	cryptfile.Global().Seek(int64(relativeOffset), io.SeekCurrent)
 	return int32(0)
 }
 
 //export nox_xxx_fileReadWrite_426AC0_file3_fread_impl
-func nox_xxx_fileReadWrite_426AC0_file3_fread_impl(a1 *C.uchar, a2 C.size_t, cfname *C.char, line_cgo int32) C.size_t {
-	fname := GoString(cfname)
-	buf := unsafe.Slice((*byte)(unsafe.Pointer(a1)), int(a2))
+func nox_xxx_fileReadWrite_426AC0_file3_fread_impl(item *C.uchar, itemSize C.size_t, sourceFile *C.char, sourceLine int32) C.size_t {
+	sourceFilename := GoString(sourceFile)
+	buf := unsafe.Slice((*byte)(unsafe.Pointer(item)), int(itemSize))
 	// Empty writes still update CRC, so keep ReadWrite before the item-count
 	// check. Like fread/fwrite, a zero-size request completes no items.
 	n, err := cryptfile.Global().ReadWrite(buf)
 	if err != nil || n == 0 || n != len(buf) {
 		return 0
 	}
-	_ = fname
+	_ = sourceFilename
 	return 1
 }
 
 //export nox_xxx_fileCryptReadCrcMB_426C20
-func nox_xxx_fileCryptReadCrcMB_426C20(a1 *C.uchar, a2 C.size_t) {
-	buf := unsafe.Slice((*byte)(unsafe.Pointer(a1)), int(a2))
+func nox_xxx_fileCryptReadCrcMB_426C20(destination *C.uchar, size C.size_t) {
+	buf := unsafe.Slice((*byte)(unsafe.Pointer(destination)), int(size))
 	cryptfile.Global().ReadMaybeAlign(buf)
 }
 
@@ -85,9 +81,8 @@ func nox_xxx_crypt_426C90() {
 }
 
 //export sub_4268F0
-func sub_4268F0(off_cgo int32) {
-	off := int(off_cgo)
-	cryptfile.Global().WriteChecksumAt(int64(off))
+func sub_4268F0(checksumOffset int32) {
+	cryptfile.Global().WriteChecksumAt(int64(checksumOffset))
 }
 
 //export nox_xxx_crypt_426D40
@@ -96,6 +91,6 @@ func nox_xxx_crypt_426D40() {
 }
 
 //export sub_41C200
-func sub_41C200(a1 unsafe.Pointer, a2_cgo int32) int32 {
+func sub_41C200(_ unsafe.Pointer, _ int32) int32 {
 	return int32(cryptfile.Global().ReadWriteAlign())
 }

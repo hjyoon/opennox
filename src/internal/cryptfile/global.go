@@ -1,18 +1,19 @@
 package cryptfile
 
-var global *CryptFile
+// currentFile_689028 is the active file referenced by GAME.EXE 00689028.
+var currentFile_689028 *CryptFile
 
 func Global() *CryptFile {
-	return global
+	return currentFile_689028
 }
 
 func SetGlobal(cf *CryptFile) {
-	global = cf
+	currentFile_689028 = cf
 }
 
-func OpenGlobal(path string, cmode Mode, key int) error {
+func OpenGlobal(path string, accessMode Mode, key int) error {
 	Close()
-	cf, err := OpenFile(path, cmode, key)
+	cf, err := OpenFile(path, accessMode, key)
 	if err != nil {
 		return err
 	}
@@ -21,10 +22,10 @@ func OpenGlobal(path string, cmode Mode, key int) error {
 }
 
 func Close() error {
-	if global == nil {
+	if currentFile_689028 == nil {
 		return nil
 	}
-	err := global.Close()
+	err := currentFile_689028.Close()
 	SetGlobal(nil)
 	return err
 }

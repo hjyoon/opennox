@@ -112,12 +112,12 @@ func clientShopWindowInput(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventRes
 
 func showInventoryRepair() int32 {
 	closeInventoryIdentify()
-	inventoryOwner.mode = 6
+	inventoryOwner.interactionMode_6D4A9C = inventoryShopMode
 	GetClient().Nox_client_setCursorType(8)
 	if inventoryTrayOpen() {
 		return 1
 	}
-	return openInventoryTray()
+	return openInventoryTray_467BB0()
 }
 
 func handleShopEvent(event int, sender, value uintptr) int {
@@ -136,12 +136,12 @@ func handleShopEvent(event int, sender, value uintptr) int {
 	case 3802:
 		if clientUIWords.shop_active != 0 {
 			if clientUIWords.shop_mode == 4 {
-				inventoryStateReset467680()
+				clearInventoryShopMode_467680()
 			}
 			GetClient().Nox_client_setCursorType(12)
 			clientUIWords.shop_mode = 3
 			if !inventoryTrayOpen() {
-				openInventoryTray()
+				openInventoryTray_467BB0()
 			}
 		}
 	case 3803:
@@ -152,7 +152,7 @@ func handleShopEvent(event int, sender, value uintptr) int {
 	case 3804:
 		if clientUIWords.shop_active != 0 {
 			if clientUIWords.shop_mode == 4 {
-				inventoryStateReset467680()
+				clearInventoryShopMode_467680()
 			}
 			GetClient().Nox_client_setCursorType(11)
 			clientUIWords.shop_mode = 2

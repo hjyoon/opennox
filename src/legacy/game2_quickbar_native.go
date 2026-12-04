@@ -355,7 +355,7 @@ func nox_client_spellSetSelect_460590() {
 
 //export sub_460630
 func sub_460630() {
-	Sub_460630()
+	MarkSpellTargetInversion_460630()
 }
 
 //export nox_xxx_guiSpell_460650

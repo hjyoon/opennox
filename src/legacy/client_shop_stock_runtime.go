@@ -161,7 +161,7 @@ func Sub_479280() {
 	if clientUIWords.shop_active == 0 {
 		return
 	}
-	inventoryStateReset467680()
+	clearInventoryShopMode_467680()
 	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 0
 	resetShopStock()
 	Dialogs.ClearDialogRequest_44D8F0()
@@ -256,7 +256,7 @@ func removeShopStockCode(cell *shopStockCell, code uint32) int32 {
 
 func setShopMode(mode int32) {
 	if clientUIWords.shop_mode == 4 && mode != 4 {
-		inventoryStateReset467680()
+		clearInventoryShopMode_467680()
 	}
 	clientUIWords.shop_mode = uint32(mode)
 }

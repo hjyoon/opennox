@@ -13,7 +13,7 @@ func defaultDropRuntime4ED290(outer Server) server.DefaultDropRuntime4ED290 {
 	return server.DefaultDropRuntime4ED290{
 		ItemIsDroppable: s.ItemIsDroppable53EBF0,
 		ItemDropMask:    s.ItemDropMask53EC80,
-		DetachInventory: Sub_4ED0C0,
+		DetachInventory: DetachInventoryItem_4ED0C0,
 		CreateAt: func(obj, owner *server.Object, point types.Pointf) {
 			outer.CreateObjectAt(obj, owner, point)
 		},

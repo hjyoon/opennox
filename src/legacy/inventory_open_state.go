@@ -30,9 +30,9 @@ func Nox_window_set_visible_unk5(visible int) {
 	inventoryWindowOwner.weaponHUD.SetHidden(int32(visible) == 0)
 }
 
-func Sub_467BB0() { openInventoryTray() }
+func OpenInventoryTray_467BB0() { openInventoryTray_467BB0() }
 
-func openInventoryTray() int32 {
+func openInventoryTray_467BB0() int32 {
 	if result := EscapeMenuVisible_446360(); result != 0 {
 		return int32(result)
 	}
@@ -55,9 +55,9 @@ func openInventoryTray() int32 {
 	return int32(position)
 }
 
-func Sub_467CA0() { resetInventoryScroll() }
+func ResetInventoryScrollWhenClosed_467CA0() { resetInventoryScrollWhenClosed_467CA0() }
 
-func resetInventoryScroll() int32 {
+func resetInventoryScrollWhenClosed_467CA0() int32 {
 	if inventoryTrayOpen() {
 		return 1
 	}
@@ -75,7 +75,7 @@ func inventoryTrayOpen() bool {
 	return state == 1 || state == 2
 }
 
-func Sub_4675B0() int { return int(int32(inventoryOwner.mode)) }
+func InventoryInteractionMode_4675B0() int { return int(int32(inventoryOwner.interactionMode_6D4A9C)) }
 
 func CloseInventoryTray_467C10() int { return bool2int(closeInventoryTray()) }
 
@@ -85,11 +85,11 @@ func toggleInventoryTray() int32 {
 	if inventoryTrayOpen() {
 		return int32(bool2int(closeInventoryTray()))
 	}
-	return openInventoryTray()
+	return openInventoryTray_467BB0()
 }
 
 func closeInventoryTray() bool {
-	if inventoryOwner.mode == 6 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryShopMode {
 		return true
 	}
 	if !inventoryTrayOpen() {
@@ -97,7 +97,7 @@ func closeInventoryTray() bool {
 	}
 	*memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0) = 3
 	Nox_xxx_clientPlaySoundSpecial_452D80(790, 100)
-	if inventoryOwner.mode == 5 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 		closeInventoryIdentify()
 	}
 	cancelInventoryDrag()
@@ -115,7 +115,7 @@ func closeInventoryIdentify() bool {
 	copyLegacyWide(text, loadLocalizedString("thing.db:IdentifyDescription", inventoryStringsFile))
 	identify.ChildByID(9156).DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 	inventoryWindowOwner.panel.Capture(false)
-	inventoryOwner.mode = 0
+	inventoryOwner.interactionMode_6D4A9C = inventoryBrowseMode
 	GetClient().Nox_client_setCursorType(0)
 	return true
 }
@@ -130,8 +130,8 @@ func cancelInventoryDrag() bool {
 		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 && !placeInventoryDrawable(dragged, column, row) {
 			data := inventoryDrawableItemData(dragged)
 			attrs := itemAmountAttributes{
-				modifiers: [4]unsafe.Pointer{data.EffectivenessModifier, data.MaterialModifier, data.FirstEnchantment, data.SecondEnchantment},
-				field:     uint32(uint16(data.CurrentCharges)) | uint32(uint16(data.MaxCharges))<<16,
+				modifiers:     [4]unsafe.Pointer{data.EffectivenessModifier, data.MaterialModifier, data.FirstEnchantment, data.SecondEnchantment},
+				packedCharges: uint32(uint16(data.CurrentCharges)) | uint32(uint16(data.MaxCharges))<<16,
 			}
 			pickupInventoryItem(dragged.NetCode32, dragged.TypeIDVal, &attrs)
 			if cell, _ := findInventoryCode(dragged.NetCode32); cell != nil {

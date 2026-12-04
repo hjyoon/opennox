@@ -32,8 +32,10 @@ var itemEquivalentNativeHooks4E7DE0 = itemEquivalentHooks4E7DE0[
 	},
 }
 
-// Sub_4E7DE0 compares item types, modifiers, and book payloads.
-func Sub_4E7DE0(candidate, item *server.Object) int32 {
+// InventoryItemsEquivalent_4E7DE0 compares PE32 Object +0x04 for the item type.
+// The candidate's class determines whether the original also reads the
+// modifier pointer at +0x2B4 or the book payload pointer at +0x2E0.
+func InventoryItemsEquivalent_4E7DE0(candidate, item *server.Object) int32 {
 	if itemEquivalent4E7DE0(candidate, item, itemEquivalentNativeHooks4E7DE0) {
 		return 1
 	}

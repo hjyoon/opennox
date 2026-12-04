@@ -167,7 +167,7 @@ func (sc *e2eScenario) DragInventoryItemToAlternate(typeID, name string) {
 	sc.add(0, name, func() {
 		typeIndex := uint32(noxClient.Things.IndByID(typeID))
 		win := legacy.InventoryWindow()
-		if win == nil || legacy.Sub_4675B0() == 5 {
+		if win == nil || legacy.InventoryInteractionMode_4675B0() == 5 {
 			e2eError(fmt.Errorf("inventory item cannot be dragged to alternate slot: item=%s", typeID))
 			return
 		}
@@ -193,7 +193,7 @@ func (sc *e2eScenario) DragInventoryItemToAlternate(typeID, name string) {
 			return
 		}
 		pos := win.GlobalPos().Add(image.Pt(314+50*column+25, 13+50*row-offset+25))
-		e2eLog.Printf("INVENTORY ALTERNATE DRAG: item=%s cell=%d/%d start=%v mode=%d captured=%p", typeID, column, row, pos, legacy.Sub_4675B0(), noxClient.GUI.Captured())
+		e2eLog.Printf("INVENTORY ALTERNATE DRAG: item=%s cell=%d/%d start=%v mode=%d captured=%p", typeID, column, row, pos, legacy.InventoryInteractionMode_4675B0(), noxClient.GUI.Captured())
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos})
 	})
 	sc.Input(2, name+" press item", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})

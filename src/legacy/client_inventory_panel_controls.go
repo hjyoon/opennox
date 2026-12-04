@@ -52,7 +52,7 @@ func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) 
 			Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		case 9105:
 			height := max(0, memmap.Int32(0x5D4594, journalContentHeightOffset_6D8524)-150)
-			if inventoryOwner.mode == 5 {
+			if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 				return 0
 			}
 			*memmap.PtrUint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) = 1
@@ -67,13 +67,13 @@ func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) 
 			changeInventoryScrollRange(scroll, 850)
 			setInventoryPanelButton(inventoryWindowOwner.journal, nil, inventoryImageHandles[inventoryImageJournalLit], 9105)
 		case 9107:
-			if inventoryOwner.mode != 5 {
+			if inventoryOwner.interactionMode_6D4A9C != inventoryIdentifyMode {
 				*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 1
 				setInventoryPanelButton(inventoryWindowOwner.stats, nil, inventoryImageHandles[inventoryImageDollLit], 9108)
 				inventoryWindowOwner.weapon.Hide()
 			}
 		case 9108:
-			if inventoryOwner.mode != 5 {
+			if inventoryOwner.interactionMode_6D4A9C != inventoryIdentifyMode {
 				*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 0
 				setInventoryPanelButton(inventoryWindowOwner.stats, inventoryImageHandles[inventoryImageStats], inventoryImageHandles[inventoryImageStatsLit], 9107)
 				inventoryWindowOwner.weapon.Show()

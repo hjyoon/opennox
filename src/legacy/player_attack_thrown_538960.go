@@ -50,7 +50,7 @@ var playerAttackThrownRuntimeFactory538960 = func() playerAttackThrownRuntime538
 		ApplyModifierAttrs: func(projectile *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(projectile, attrs)
 		},
-		DetachInventory: inventoryDetach4ED0C0,
+		DetachInventory: detachInventoryItem_4ED0C0,
 		InventoryPut:    inventoryPutImpl4F3070,
 		AudioEvent: func(id sound.ID, owner *server.Object) {
 			srv.Audio.EventObj(id, owner, 0, 0)

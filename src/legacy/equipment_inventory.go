@@ -124,11 +124,13 @@ func inventoryDetachRuntime4ED0C0() server.InventoryDetachRuntime4ED0C0 {
 	}
 }
 
-func inventoryDetach4ED0C0(owner, item *server.Object) {
+func detachInventoryItem_4ED0C0(owner, item *server.Object) {
 	s := GetServer().S()
 	s.DetachInventory4ED0C0(owner, item, inventoryDetachRuntime4ED0C0())
 }
 
-func Sub_4ED0C0(a1 *server.Object, a2 *server.Object) {
-	inventoryDetach4ED0C0(a1, a2)
+// DetachInventoryItem_4ED0C0 removes item from the owner's inventory and preserves
+// the original dequip and drop reporting.
+func DetachInventoryItem_4ED0C0(owner, item *server.Object) {
+	detachInventoryItem_4ED0C0(owner, item)
 }

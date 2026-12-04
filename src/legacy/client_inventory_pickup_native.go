@@ -16,9 +16,9 @@ import (
 )
 
 var (
-	_ [unsafe.Sizeof(itemAmountAttributes{})]byte         = [C.sizeof_nox_modifier_attrs_t]byte{}
-	_ [unsafe.Offsetof(itemAmountAttributes{}.field)]byte = [unsafe.Offsetof(C.nox_modifier_attrs_t{}.field_16)]byte{}
-	_ [unsafe.Sizeof(ntype.Point32{})]byte                = [C.sizeof_int2]byte{}
+	_ [unsafe.Sizeof(itemAmountAttributes{})]byte                 = [C.sizeof_nox_modifier_attrs_t]byte{}
+	_ [unsafe.Offsetof(itemAmountAttributes{}.packedCharges)]byte = [unsafe.Offsetof(C.nox_modifier_attrs_t{}.field_16)]byte{}
+	_ [unsafe.Sizeof(ntype.Point32{})]byte                        = [C.sizeof_int2]byte{}
 )
 
 func clientInventoryString(key string, line int32) *wchar2_t {

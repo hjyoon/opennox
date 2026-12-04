@@ -14,8 +14,8 @@ var inventoryContainsEquivalentNativeHooks4E7EC0 = inventoryContainsEquivalentHo
 	},
 }
 
-// Sub_4E7EC0 searches the owner's inventory for an equivalent item.
-func Sub_4E7EC0(owner, item *server.Object) int32 {
+// InventoryContainsEquivalentItem_4E7EC0 calls 004E7DE0 for each entry in the owner's inventory.
+func InventoryContainsEquivalentItem_4E7EC0(owner, item *server.Object) int32 {
 	if inventoryContainsEquivalent4E7EC0(owner, item, inventoryContainsEquivalentNativeHooks4E7EC0) {
 		return 1
 	}

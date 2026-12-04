@@ -250,7 +250,7 @@ func TestInventoryStateNativeOriginal(t *testing.T) {
 					} else if c.Final.Window != 0 {
 						t.Fatal("unknown original shared Window role")
 					}
-					if unsafe.Pointer(Get_dword_5d4594_1062452()) != expectedWindow {
+					if unsafe.Pointer(InventoryWindow_4676A0()) != expectedWindow {
 						t.Fatal("original shared Window identity differs")
 					}
 					for j, original := range c.Final.Heads {

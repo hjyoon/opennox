@@ -8435,7 +8435,7 @@ func (sc *e2eScenario) ClickInventoryItem(typeID, name string) {
 			e2eError(fmt.Errorf("client inventory item %q cell column:%d row:%d is outside the visible tray at offset %d (point %v)", typeID, column, row, offset, pos))
 			return
 		}
-		e2eLog.Printf("INVENTORY CLICK: item=%s column=%d row=%d netcode=%d offset=%d point=%v cursor_mode=%d shop_mode=%d", typeID, column, row, netCode, offset, pos, legacy.Sub_4675B0(), legacy.Sub_479590())
+		e2eLog.Printf("INVENTORY CLICK: item=%s column=%d row=%d netcode=%d offset=%d point=%v cursor_mode=%d shop_mode=%d", typeID, column, row, netCode, offset, pos, legacy.InventoryInteractionMode_4675B0(), legacy.Sub_479590())
 		e2eQueueInput(
 			&seat.MouseMoveEvent{Pos: pos, Relative: false},
 			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},

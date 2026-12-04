@@ -31,8 +31,8 @@ type itemAmountAction struct {
 }
 
 type itemAmountAttributes struct {
-	modifiers [4]unsafe.Pointer
-	field     uint32
+	modifiers     [4]unsafe.Pointer // PE32 +0x00. Four modifier pointers.
+	packedCharges uint32            // PE32 +0x10. Current charges in the low 16 bits and capacity in the high 16.
 }
 
 var itemAmountDialog struct {
@@ -99,6 +99,7 @@ func writeItemAmount(amount uint32) {
 	}
 }
 
+// GAME.EXE 004C0489 copies the five PE32 words to Drawable +0x1B0.
 func copyItemAmountAttributes(item *client.Drawable, attrs *itemAmountAttributes) {
 	if item == nil || attrs == nil {
 		return
@@ -106,8 +107,8 @@ func copyItemAmountAttributes(item *client.Drawable, attrs *itemAmountAttributes
 	fields := (*client.DrawableUnionItem)(unsafe.Pointer(&item.Union))
 	fields.EffectivenessModifier, fields.MaterialModifier = attrs.modifiers[0], attrs.modifiers[1]
 	fields.FirstEnchantment, fields.SecondEnchantment = attrs.modifiers[2], attrs.modifiers[3]
-	fields.CurrentCharges = int16(attrs.field)
-	fields.MaxCharges = int16(attrs.field >> 16)
+	fields.CurrentCharges = int16(attrs.packedCharges)
+	fields.MaxCharges = int16(attrs.packedCharges >> 16)
 }
 
 func callItemAmountAction(callback itemAmountAction, pos *ntype.Point32, amount uint32) {
@@ -235,7 +236,7 @@ func drawItemAmount(win *gui.Window) int32 {
 	return 1
 }
 
-func Sub_4C01C0(_ *gui.Window, event int, control *gui.Window, _ uintptr) {
+func HandleItemAmountButton_4C01C0(_ *gui.Window, event int, control *gui.Window, _ uintptr) {
 	if int32(event) != 16391 || !itemAmountDialog.active {
 		return
 	}

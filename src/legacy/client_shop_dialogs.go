@@ -64,7 +64,7 @@ func tryClientShopClose() int32 {
 		return 0
 	}
 	tradeActionPacket(18)
-	inventoryStateReset467680()
+	clearInventoryShopMode_467680()
 	return 1
 }
 
@@ -128,7 +128,7 @@ func openClientShop(name *uint16, intro string, typeID int32) int32 {
 	root.ShowModal()
 	*memmap.PtrUint32(0x5D4594, 1098612) = uint32(Nox_client_getRenderGUI())
 	Nox_client_setRenderGUI(0)
-	openInventoryTray()
+	openInventoryTray_467BB0()
 	if name == nil {
 		name = memmap.PtrUint16(0x5D4594, 1107044)
 	}
@@ -189,7 +189,7 @@ func openShopRepair(code, price uint32) {
 	itemAmountSetPrice(1, int32(price))
 	if price > gold {
 		showShopInsufficientGold(int32(price - gold))
-		inventoryStateReset467680()
+		clearInventoryShopMode_467680()
 		return
 	}
 	openItemAmount(clientShopText("RepairLabel"), int32(pos.X), int32(pos.Y), code, item.TypeIDVal,

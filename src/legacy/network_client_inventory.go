@@ -32,7 +32,7 @@ func clientInventoryReportSize(op netmsg.Op) int {
 }
 
 func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
-	attrs := itemAmountAttributes{field: ^uint32(0)}
+	attrs := itemAmountAttributes{packedCharges: ^uint32(0)}
 	if op == netmsg.MSG_REPORT_MODIFIABLE_PICKUP {
 		for i, id := range data[5:9] {
 			attrs.modifiers[i] = GetServer().S().Modif.ModifierEffectByIndex_413330(int(id)).C()
@@ -81,7 +81,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 		return size
 	case netmsg.MSG_REPORT_LAST_QUIVER:
 		code := binary.LittleEndian.Uint16(data[1:3]) & 0x7fff
-		inventoryStateSet467740(int32(code))
+		setLastQuiverCode_467740(int32(code))
 		return size
 	case netmsg.MSG_INFO_BOOK_DATA:
 		clientInventoryReportBook(binary.LittleEndian.Uint16(data[1:3]), data[3])

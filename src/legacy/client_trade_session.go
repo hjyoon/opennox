@@ -163,7 +163,7 @@ func startClientTrade(packet unsafe.Pointer) int32 {
 	showClientTrade()
 	tradeWindow.SetPos(image.Pt(198, 193))
 	setClientTradeNames(player)
-	openInventoryTray()
+	openInventoryTray_467BB0()
 	return 1
 }
 

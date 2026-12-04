@@ -8,7 +8,7 @@ import (
 )
 
 func TestCountOwnedClassNative4E7CC0(t *testing.T) {
-	if got := Sub_4E7CC0(nil, uint32(object.ClassMonster)); got != 0 {
+	if got := CountOwnedObjectsByClass_4E7CC0(nil, uint32(object.ClassMonster)); got != 0 {
 		t.Fatalf("nil result = %d, want 0", got)
 	}
 
@@ -18,10 +18,10 @@ func TestCountOwnedClassNative4E7CC0(t *testing.T) {
 	first := &server.Object{ObjClass: object.ClassMissile, OwnedNext: second}
 	owner := &server.Object{OwnedFirst: first}
 
-	if got := Sub_4E7CC0(owner, uint32(object.ClassMonster)); got != 2 {
+	if got := CountOwnedObjectsByClass_4E7CC0(owner, uint32(object.ClassMonster)); got != 2 {
 		t.Fatalf("result = %d, want 2", got)
 	}
-	if got := Sub_4E7CC0(owner, 0); got != 0 {
+	if got := CountOwnedObjectsByClass_4E7CC0(owner, 0); got != 0 {
 		t.Fatalf("zero-mask result = %d, want 0", got)
 	}
 	if first.OwnedNext != second || second.OwnedNext != third || third.OwnedNext != fourth || fourth.OwnedNext != nil {

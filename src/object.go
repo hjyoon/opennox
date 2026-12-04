@@ -57,7 +57,7 @@ func (s *Server) DelayedDelete(obj *server.Object) {
 	delayedDeleteObject_4E5CC0(obj, delayedDeleteObject4E5CC0Hooks{
 		isCreatureMonitored:   server.Nox_xxx_creatureIsMonitored_500CC0,
 		removeMonsterMonitors: legacy.UnitBecomeEnemy_4E7B60,
-		removeFromInventory:   legacy.Sub_4ED0C0,
+		removeFromInventory:   legacy.DetachInventoryItem_4ED0C0,
 		cancelPlayerSpells:    legacy.Nox_xxx_playerCancelSpells_4FEAE0,
 		questMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)

@@ -143,7 +143,7 @@ func sub_467B00(thingType, incoming C.int) C.int {
 }
 
 //export sub_467BB0
-func sub_467BB0() C.int { return C.int(openInventoryTray()) }
+func sub_467BB0() C.int { return C.int(openInventoryTray_467BB0()) }
 
 //export sub_467C10
 func sub_467C10() C.int { return C.int(CloseInventoryTray_467C10()) }
@@ -155,4 +155,4 @@ func nox_client_toggleInventory_467C60() C.int { return C.int(toggleInventoryTra
 func sub_467C80() C.int { return C.int(bool2int(inventoryTrayOpen())) }
 
 //export sub_467CA0
-func sub_467CA0() C.int { return C.int(resetInventoryScroll()) }
+func sub_467CA0() C.int { return C.int(resetInventoryScrollWhenClosed_467CA0()) }

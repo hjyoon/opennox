@@ -225,7 +225,7 @@ func setInGameHUDHidden_477530(hidden bool) {
 			legacy.Nox_xxx_bookShowMB_45AD70(0)
 		}
 		if *memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) != 0 {
-			legacy.Sub_467BB0()
+			legacy.OpenInventoryTray_467BB0()
 		}
 		if *memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) != 0 {
 			legacy.Nox_xxx_guiServerOptsLoad_457500()

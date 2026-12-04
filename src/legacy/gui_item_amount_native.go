@@ -82,7 +82,7 @@ func sub_4C0030(win *nox_window, draw unsafe.Pointer) C.int {
 
 //export sub_4C01C0
 func sub_4C01C0(win *nox_window, event C.int, control *nox_window, arg C.uintptr_t) C.int {
-	Sub_4C01C0(asWindow(win), int(event), asWindow(control), uintptr(arg))
+	HandleItemAmountButton_4C01C0(asWindow(win), int(event), asWindow(control), uintptr(arg))
 	return 0
 }
 

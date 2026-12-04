@@ -278,7 +278,7 @@ func nox_bomberDead_54A150(u *server.Object) int {
 		//       instead, should scan for all traps, check the type of it, etc
 		idata := it.InitDataGlyph()
 		owner := it.ObjOwner
-		legacy.Sub_4ED0C0(u, it)
+		legacy.DetachInventoryItem_4ED0C0(u, it)
 		s.ObjSetOwner(owner, it)
 		idata.SpellArg.Obj = nil
 		idata.SpellArg.Pos = u.Pos()

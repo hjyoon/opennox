@@ -29,12 +29,12 @@ func nox_xxx_unitCountSlaves_4E7CF0(owner *C.unit_query_const_object_t, class, s
 
 //export sub_4E7DE0
 func sub_4E7DE0(candidate, item *C.unit_query_const_object_t) C.int32_t {
-	return C.int32_t(Sub_4E7DE0((*server.Object)(unsafe.Pointer(candidate)), (*server.Object)(unsafe.Pointer(item))))
+	return C.int32_t(InventoryItemsEquivalent_4E7DE0((*server.Object)(unsafe.Pointer(candidate)), (*server.Object)(unsafe.Pointer(item))))
 }
 
 //export sub_4E7EC0
 func sub_4E7EC0(owner, item *C.unit_query_const_object_t) C.int32_t {
-	return C.int32_t(Sub_4E7EC0((*server.Object)(unsafe.Pointer(owner)), (*server.Object)(unsafe.Pointer(item))))
+	return C.int32_t(InventoryContainsEquivalentItem_4E7EC0((*server.Object)(unsafe.Pointer(owner)), (*server.Object)(unsafe.Pointer(item))))
 }
 
 //export nox_xxx_unitIsCrown_4E7BE0

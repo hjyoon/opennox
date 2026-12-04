@@ -11,6 +11,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 0046063E records the input tick used by the targeting icons at 0045F91B.
+const spellTargetInversionTickOffset_6D4928 = 1049492
+
 func storeLastQuickbarButton(index int32) {
 	*memmap.PtrUint32(0x587000, 133484) = uint32(index)
 	*memmap.PtrUint32(0x5D4594, 1049540) = gameFrame()
@@ -107,9 +110,9 @@ func Nox_client_spellSetSelect_460590() {
 	updateQuickbarIcons(data)
 }
 
-func Sub_460630() {
+func MarkSpellTargetInversion_460630() {
 	if memmap.Uint32(0x5D4594, QuickbarExpandedOffset_6D4918) == 0 {
-		*memmap.PtrUint32(0x5D4594, 1049492) = uint32(GetClient().GetInputSeq())
+		*memmap.PtrUint32(0x5D4594, spellTargetInversionTickOffset_6D4928) = uint32(GetClient().GetInputSeq())
 	}
 }
 

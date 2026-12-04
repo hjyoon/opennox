@@ -145,7 +145,7 @@ func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	if !createQuickbarWindows() {
 		return 0
 	}
-	Sub_460EA0(Nox_client_getRenderGUI())
+	SetQuickbarVisible_460EA0(Nox_client_getRenderGUI())
 	return 1
 }
 

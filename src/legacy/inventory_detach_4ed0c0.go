@@ -8,7 +8,7 @@ import "C"
 
 //export sub_4ED0C0
 func sub_4ED0C0(owner, item *C.nox_object_t) {
-	inventoryDetach4ED0C0(
+	detachInventoryItem_4ED0C0(
 		asObjectS((*nox_object_t)(owner)),
 		asObjectS((*nox_object_t)(item)),
 	)

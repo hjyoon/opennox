@@ -13,10 +13,17 @@ import (
 )
 
 type inventoryRuntimeOwner struct {
-	equipped [9]*client.Drawable
-	root     *gui.Window
-	mode     uint32
+	equipped               [9]*client.Drawable // GAME.EXE heads at 006D4AA4.
+	root                   *gui.Window         // GAME.EXE window slot at 006D7BC8.
+	interactionMode_6D4A9C uint32              // GAME.EXE reads this word at 004675B0.
 }
+
+const (
+	inventoryBrowseMode      = 0
+	inventoryWorldTargetMode = 4 // Set at 00461A59 before the world-target prompt.
+	inventoryIdentifyMode    = 5 // Set at 00465CAF when Identify is opened.
+	inventoryShopMode        = 6 // Set at 00467657 while the shop owns inventory input.
+)
 
 var inventoryOwner, _ = alloc.New(inventoryRuntimeOwner{})
 
@@ -30,7 +37,7 @@ func inventoryStateNativeSlot(index int) unsafe.Pointer {
 	case 0:
 		return unsafe.Pointer(&inventoryOwner.equipped[0])
 	case 1:
-		return unsafe.Pointer(&inventoryOwner.mode)
+		return unsafe.Pointer(&inventoryOwner.interactionMode_6D4A9C)
 	case 2:
 		return unsafe.Pointer(&inventoryOwner.root)
 	default:
@@ -95,16 +102,17 @@ func inventoryStateEquippedZone465990(point ntype.Point32) int32 {
 	return -1
 }
 
-func inventoryStateReset467680() {
+func clearInventoryShopMode_467680() {
 	state := (*uint32)(inventoryStateNativeSlot(1))
-	if *state == 6 {
-		*state = 0
+	if *state == inventoryShopMode {
+		*state = inventoryBrowseMode
 	}
 }
 
-func inventoryStateSet467740(value int32) int32 {
-	clientItemStorageNative.equippedItemCode = uint32(value)
-	return value
+// GAME.EXE 00467744 records the last quiver's network code in 006D7BEC.
+func setLastQuiverCode_467740(code int32) int32 {
+	clientItemStorageNative.equippedItemCode = uint32(code)
+	return code
 }
 
 var clientInventoryViewport, _ = alloc.NewHigh(noxrender.Viewport{})
@@ -150,7 +158,8 @@ func Nox_client_inventoryHasDragged() bool {
 	return clientInventoryDragged != nil
 }
 
-func Get_dword_5d4594_1062452() *gui.Window {
+// InventoryWindow_4676A0 returns the inventory root window stored at 006D7BC8.
+func InventoryWindow_4676A0() *gui.Window {
 	return inventoryOwner.root
 }
 

@@ -35,12 +35,12 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 		}
 		return clientInventoryPress(&local)
 	case 7:
-		if Nox_xxx_playerAnimCheck_4372B0() != 0 || inventoryOwner.mode == 6 {
+		if Nox_xxx_playerAnimCheck_4372B0() != 0 || inventoryOwner.interactionMode_6D4A9C == inventoryShopMode {
 			return 1
 		}
 		if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) == 0 &&
 			inventoryPointInRect(&local, 0x587000, 136368) && (local.Y-13)/50 == 1 {
-			if inventoryOwner.mode == 5 {
+			if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 				closeInventoryIdentify()
 			} else {
 				openInventoryIdentify()
@@ -49,7 +49,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 		}
 		fallthrough
 	case 6:
-		if Nox_xxx_playerAnimCheck_4372B0() != 0 || inventoryOwner.mode == 6 {
+		if Nox_xxx_playerAnimCheck_4372B0() != 0 || inventoryOwner.interactionMode_6D4A9C == inventoryShopMode {
 			return 1
 		}
 		clientInventoryRelease(&screen, &local)
@@ -57,7 +57,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 	case 8:
 		return 1
 	case 9:
-		if inventoryOwner.mode == 5 {
+		if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 			closeInventoryIdentify()
 			return 1
 		}
@@ -67,7 +67,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 			return 1
 		}
 		if clientInventoryCheckTabs(&local) {
-			return int32(bool2int(inventoryOwner.mode == 5))
+			return int32(bool2int(inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode))
 		}
 		button := inventoryWindowOwner.scrollUp
 		if event == 20 {
@@ -76,13 +76,13 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 		inventoryWindowOwner.panel.DispatchWindowMessage(gui.AsWindowPointerEvent(16391, unsafe.Pointer(button), 0))
 		return 1
 	default:
-		return int32(bool2int(inventoryOwner.mode == 5))
+		return int32(bool2int(inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode))
 	}
 }
 
 func clientInventoryPress(local *ntype.Point32) int32 {
-	switch inventoryOwner.mode {
-	case 5:
+	switch inventoryOwner.interactionMode_6D4A9C {
+	case inventoryIdentifyMode:
 		if inventoryPointInRect(local, 0x587000, 136352) {
 			column, row := clientInventoryStorageIndex(local)
 			if inventoryStateBounds464B40(column, row) != 0 {
@@ -91,7 +91,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 		} else if clientUIWords.shop_active != 0 && clientUIWords.shop_mode == 2 && inventoryPointInRect(local, 0x5D4594, 1098380) {
 			inventoryTooltipItem = shopInventoryTooltipDrawable(local)
 		}
-	case 6:
+	case inventoryShopMode:
 		if inventoryPointInRect(local, 0x587000, 136352) {
 			column, row := clientInventoryStorageIndex(local)
 			if inventoryStateBounds464B40(column, row) != 0 {
@@ -128,7 +128,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 }
 
 func clientInventoryRelease(screen, local *ntype.Point32) {
-	if inventoryOwner.mode == 5 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 		if GetClient().Cli().CursorPrev == 7 {
 			closeInventoryIdentify()
 			return
@@ -136,7 +136,7 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 	} else {
 		inventoryWindowOwner.panel.Capture(false)
 	}
-	if inventoryOwner.mode == 4 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryWorldTargetMode {
 		clientInventoryCheckWorldTarget(screen)
 		return
 	}
@@ -228,7 +228,7 @@ func clientInventoryUseFromCell(dragged *client.Drawable, column, row int32) {
 }
 
 func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
-	defer func() { inventoryOwner.mode = 0 }()
+	defer func() { inventoryOwner.interactionMode_6D4A9C = inventoryBrowseMode }()
 	world := ViewportScreenToWorld_473970(inventoryImagePoint(screen))
 	target := GetClient().Nox_drawable_find(world, 20)
 	if target == nil {
@@ -269,7 +269,7 @@ func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32,
 	}
 }
 func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
-	if inventoryOwner.mode == 6 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryShopMode {
 		return 1
 	}
 	switch input.MouseStateCode(event) {
@@ -293,7 +293,7 @@ func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
 		return 1
 	case input.NOX_MOUSE_RIGHT_DOWN:
 		win := inventoryWindowOwner.weapon
-		if inventoryOwner.mode == 5 || win == nil {
+		if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode || win == nil {
 			return 0
 		}
 		if inventoryAlternateHands.pending != nil {
@@ -518,7 +518,7 @@ func keyEquipInventoryItem(column, row int32) bool {
 
 func openInventoryIdentify() int32 {
 	inventoryWindowOwner.identify.Show()
-	inventoryOwner.mode = 5
+	inventoryOwner.interactionMode_6D4A9C = inventoryIdentifyMode
 	GetClient().Nox_client_setCursorType(6)
 	if !inventoryWindowOwner.panel.Capture(true) {
 		return -4

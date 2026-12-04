@@ -121,7 +121,7 @@ func TestE2ETrapQuickbarIconsDoesNotSupplyResults(t *testing.T) {
 		if call, ok := n.(*ast.CallExpr); ok {
 			if method, ok := call.Fun.(*ast.SelectorExpr); ok {
 				switch method.Sel.Name {
-				case "Show", "Hide", "SetHidden", "SetDraw", "Draw", "Sub_460EA0", "Nox_xxx_quickBarSetSpell":
+				case "Show", "Hide", "SetHidden", "SetDraw", "Draw", "SetQuickbarVisible_460EA0", "Nox_xxx_quickBarSetSpell":
 					t.Errorf("fixture bypasses actual input/traversal: %s", method.Sel.Name)
 				}
 			} else if ident, ok := call.Fun.(*ast.Ident); ok && ident.Name == "copy" {

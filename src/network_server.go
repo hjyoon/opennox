@@ -385,7 +385,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 					code := s.Server.PacketDynamicUnitCode578B40(wireCode)
 					item := server.EquippedItemByCode4F7920(u, code)
 					if item != nil && s.Server.AddP2PTradeOfferNative50F820(session, u, item, s.tradeP2PRuntime50F3A0()) {
-						legacy.Sub_4ED0C0(u, item)
+						legacy.DetachInventoryItem_4ED0C0(u, item)
 					}
 				}
 			}
@@ -650,7 +650,7 @@ func (s *Server) shopSellRuntimeWithSound5109C0(play func(sound.ID, *server.Obje
 			glyph := s.Types.ByID("Glyph")
 			return glyph != nil && item != nil && int(item.TypeInd) == glyph.Ind()
 		},
-		DetachInventory: legacy.Sub_4ED0C0,
+		DetachInventory: legacy.DetachInventoryItem_4ED0C0,
 		DelayedDelete:   s.DelayedDelete,
 		ProtectGold:     legacy.Nox_xxx_protectGoldDelta_56F920,
 		SendQuote:       s.Server.SendShopSellQuoteNative5109C0,

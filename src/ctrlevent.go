@@ -398,7 +398,7 @@ func clientAcceptTradeOrDrop() {
 		return
 	}
 	accept := dialog.ChildByID(3606)
-	legacy.Sub_4C01C0(nil, 16391, accept, 0)
+	legacy.HandleItemAmountButton_4C01C0(nil, 16391, accept, 0)
 }
 
 func recordPhonemeFlashFrame_476E00(phonemeIndex int) {
@@ -561,7 +561,7 @@ func (c *CtrlEventHandler) dispatchLocalControls_42DE76() {
 		case player.CCPoint:
 			nox_xxx_netClientSendSocial(server.HostPlayerIndex, 4, nil, 1)
 		case player.CCInvertSpellTarget:
-			legacy.Sub_460630()
+			legacy.MarkSpellTargetInversion_460630()
 			event.Active = false
 		case player.CCToggleRank:
 			clientToggleRank()

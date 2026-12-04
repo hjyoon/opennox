@@ -14,8 +14,8 @@ var countOwnedClassNativeHooks4E7CC0 = countOwnedClassHooks4E7CC0[*server.Object
 	},
 }
 
-// Sub_4E7CC0 restores the unreferenced original entry point without adding a
-// CGo export or reintroducing an ABI32 object pointer.
-func Sub_4E7CC0(owner *server.Object, classMask uint32) int32 {
+// CountOwnedObjectsByClass_4E7CC0 scans the owner's list at PE32 Object +0x204.
+// Each owned object links to the next at +0x200.
+func CountOwnedObjectsByClass_4E7CC0(owner *server.Object, classMask uint32) int32 {
 	return countOwnedClass4E7CC0(owner, classMask, countOwnedClassNativeHooks4E7CC0)
 }

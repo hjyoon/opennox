@@ -308,7 +308,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	if legacy.Nox_xxx_clientIsObserver_4372E0() != 0 {
 		return
 	}
-	inventoryInteraction := legacy.Sub_4675B0()
+	inventoryInteraction := legacy.InventoryInteractionMode_4675B0()
 	if inventoryInteraction == 5 {
 		c.Nox_client_setCursorType(gui.CursorIdentify)
 		return
@@ -346,7 +346,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	}
 	var referencePos image.Point
 	if sprite.Class()&0x400006 == 0 || legacy.Nox_xxx_sprite_4C3220(sprite) != 0 || sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 || sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
-		inventoryWindow := legacy.Get_dword_5d4594_1062452()
+		inventoryWindow := legacy.InventoryWindow_4676A0()
 		for window := c.GUI.Last(); window != nil; window = window.Prev() {
 			if window.Flags.Has(gui.StatusHidden) {
 				continue

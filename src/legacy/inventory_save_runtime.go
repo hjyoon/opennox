@@ -15,16 +15,17 @@ const (
 )
 
 type inventoryCell struct {
-	drawable  *client.Drawable
-	codes     [inventoryStackMax]uint32
-	equipped  uint32 // PE32 offset 132.
-	alternate uint32
-	count     uint8
-	_         [3]byte
-	field144  uint32
+	drawable        *client.Drawable          // PE32 +0x00.
+	codes           [inventoryStackMax]uint32 // PE32 +0x04. Stack item network codes.
+	equipped        uint32                    // PE32 +0x84.
+	alternate       uint32                    // PE32 +0x88.
+	count           uint8                     // PE32 +0x8C.
+	_               [3]byte
+	reservedTail_90 uint32 // PE32 +0x90. Retains the 0x94-byte inventory cell stride.
 }
 
-// Inventory callbacks retain cell addresses in equipment and drag state.
+// GAME.EXE uses the inventory grid at 006D4B38. Inventory callbacks retain
+// cell addresses in equipment and drag state.
 var inventoryGrid, _ = alloc.New([inventoryRows * inventoryColumns]inventoryCell{})
 
 func saveInventoryCell(row, column int) *inventoryCell {

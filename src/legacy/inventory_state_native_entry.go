@@ -35,17 +35,17 @@ func sub_465990(point *C.uint32_t) C.int {
 
 //export sub_467680
 func sub_467680() {
-	inventoryStateReset467680()
+	clearInventoryShopMode_467680()
 }
 
 //export nox_xxx_wndGetHandle_4676A0
 func nox_xxx_wndGetHandle_4676A0() *C.nox_window {
-	return (*C.nox_window)(Get_dword_5d4594_1062452().C())
+	return (*C.nox_window)(InventoryWindow_4676A0().C())
 }
 
 //export sub_467740
 func sub_467740(value C.int) C.int {
-	return C.int(inventoryStateSet467740(int32(value)))
+	return C.int(setLastQuiverCode_467740(int32(value)))
 }
 
 //export nox_xxx_inventoryGetFirst_4E7980

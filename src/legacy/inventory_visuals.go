@@ -70,7 +70,7 @@ func drawInventoryCurrentWeapon(win *gui.Window) int {
 }
 
 func drawInventoryAlternateWeapon(win *gui.Window) int {
-	if inventoryOwner.mode == 5 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 		return 1
 	}
 	pos, size := win.GlobalPos(), win.Size()
@@ -108,7 +108,7 @@ func drawInventoryTray(x, y int32) int32 {
 	font := render.GetFonts().AsFont(inventoryFont)
 	width := int32(render.GetStringSizeWrapped(font, gold, 0).X)
 	render.DrawString(font, gold, image.Pt(int(x-width+43), int(y+36)))
-	if inventoryOwner.mode == 5 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 		drawInventoryImage(render, inventoryImageIdentifyLit, x, y+50)
 	}
 	if MinimapVisible_473670() != 0 {
@@ -167,7 +167,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 		drawable.CallDrawUnchecked(inventoryViewportNative())
 	}
 	item := (*client.DrawableUnionItem)(unsafe.Pointer(&drawable.Union))
-	if inventoryOwner.mode == 6 {
+	if inventoryOwner.interactionMode_6D4A9C == inventoryShopMode {
 		depletedAmmo := drawable.ObjClass&0x1000 != 0 && item.MaxCharges != 0 && item.CurrentCharges < item.MaxCharges
 		if (drawable.ItemDurability == drawable.ItemMaxDurability || drawable.ItemMaxDurability == 0) && !depletedAmmo {
 			render.DrawRectFilledAlpha(int(x), int(y), 50, 50)

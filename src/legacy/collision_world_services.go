@@ -59,7 +59,7 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 			DelayedDelete: srv.DelayedDelete,
 			MoveUpdate:    Nox_xxx_moveUpdateSpecial_517970,
 			DetachInventory: func(owner, item *server.Object) {
-				Sub_4ED0C0(owner, item)
+				DetachInventoryItem_4ED0C0(owner, item)
 			},
 			InventoryPut: func(owner, item *server.Object, mode uint32) {
 				PutInventoryItem_4F3070(owner, item, int(mode))
@@ -215,7 +215,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 		ObserverUpdate: flagPickupObserverUpdate425CA0,
 		DetachInventory: func(owner, item *server.Object) {
 			// The typed wrapper contains the remaining 004ED0C0 ABI32 body.
-			Sub_4ED0C0(owner, item)
+			DetachInventoryItem_4ED0C0(owner, item)
 		},
 		CreateAt: func(obj, owner *server.Object, pos types.Pointf) {
 			if owner == nil {

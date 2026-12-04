@@ -34,7 +34,7 @@ func rewardContainerRuntime4F1F20(outer Server) server.RewardContainerRuntime4F1
 			outer.CreateObjectAt(object, ownerObject, point)
 		},
 		DelayedDelete:   outer.DelayedDelete,
-		DetachInventory: inventoryDetach4ED0C0,
+		DetachInventory: detachInventoryItem_4ED0C0,
 		InventoryPut: func(owner, item *server.Object, mode uint32) {
 			inventoryPutImpl4F3070(owner, item, mode != 0)
 		},

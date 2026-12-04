@@ -148,7 +148,7 @@ func setQuickbarVisible(show bool) {
 	}
 }
 
-func Sub_460EA0(show int) { setQuickbarVisible(int32(show) != 0) }
+func SetQuickbarVisible_460EA0(show int) { setQuickbarVisible(int32(show) != 0) }
 
 func clearQuickbarDragState() {
 	quickbarControlStorage.draggedSlot = nil

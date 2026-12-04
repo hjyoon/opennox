@@ -8,7 +8,7 @@ import (
 )
 
 func TestCountInventoryClassNative4E7D70(t *testing.T) {
-	if got := Sub_4E7D70(nil, uint32(object.ClassMonster)); got != 0 {
+	if got := CountInventoryItemsByClass_4E7D70(nil, uint32(object.ClassMonster)); got != 0 {
 		t.Fatalf("nil result = %d, want 0", got)
 	}
 
@@ -18,10 +18,10 @@ func TestCountInventoryClassNative4E7D70(t *testing.T) {
 	first := &server.Object{ObjClass: object.ClassMissile, InvNextItem: second}
 	owner := &server.Object{InvFirstItem: first}
 
-	if got := Sub_4E7D70(owner, uint32(object.ClassMonster)); got != 2 {
+	if got := CountInventoryItemsByClass_4E7D70(owner, uint32(object.ClassMonster)); got != 2 {
 		t.Fatalf("result = %d, want 2", got)
 	}
-	if got := Sub_4E7D70(owner, 0); got != 0 {
+	if got := CountInventoryItemsByClass_4E7D70(owner, 0); got != 0 {
 		t.Fatalf("zero-mask result = %d, want 0", got)
 	}
 	if first.InvNextItem != second || second.InvNextItem != third || third.InvNextItem != fourth || fourth.InvNextItem != nil {

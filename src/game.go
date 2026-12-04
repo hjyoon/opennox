@@ -1116,7 +1116,7 @@ func nox_game_guiInit_473680() error {
 	legacy.ShowDisconnectDialog_4AB4D0(0)
 	if !renderGUIEnabled_59ABBC || noxflags.HasEngine(noxflags.EngineNoRendering) {
 		legacy.Sub_4721A0(0)
-		legacy.Sub_460EA0(0)
+		legacy.SetQuickbarVisible_460EA0(0)
 		legacy.Nox_window_set_visible_unk5(0)
 		legacy.Sub_45D500(0)
 		legacy.Sub_455A00(0)
@@ -1457,7 +1457,7 @@ func destroyGameplayWindows_473840() {
 	legacy.Sub_46A860()
 	legacy.Sub_49C7A0()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)
-	legacy.Sub_467980()
+	legacy.ResetClientInventory_467980()
 	noxClient.GUI.DestroyAll()
 	renderGUIEnabled_59ABBC = renderGUIPreference_59ABC0
 }

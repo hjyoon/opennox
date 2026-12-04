@@ -20,7 +20,7 @@ func init() {
 	})
 	gui.RegisterWindowProcC(itemAmountProc.controls, func(win *gui.Window, event int, a, b uintptr) uintptr {
 		if event == 16391 {
-			Sub_4C01C0(win, event, AsWindowP(alloc.PointerFromNativeWord(a)), b)
+			HandleItemAmountButton_4C01C0(win, event, AsWindowP(alloc.PointerFromNativeWord(a)), b)
 		}
 		return 0
 	})

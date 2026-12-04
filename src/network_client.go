@@ -300,7 +300,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		legacy.StartClientSpellGesture_49BB80(data[1])
 		return 2
 	case netmsg.MSG_REPORT_INVENTORY_LOADED:
-		legacy.Sub_467CA0()
+		legacy.ResetInventoryScrollWhenClosed_467CA0()
 		return 1
 	case netmsg.MSG_FX_DEATH_RAY:
 		if len(data) < 9 {

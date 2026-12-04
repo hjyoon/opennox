@@ -33,9 +33,9 @@ func loadInventoryImages() *ImageRef {
 	return inventoryExtraLives
 }
 
-func Sub_467980() { resetClientInventory() }
+func ResetClientInventory_467980() { resetClientInventory_467980() }
 
-func resetClientInventory() int32 {
+func resetClientInventory_467980() int32 {
 	clear(pendingAlternateWeaponPickups)
 	for row := range inventoryRows {
 		for column := range inventoryColumns {
@@ -50,7 +50,7 @@ func resetClientInventory() int32 {
 	setInventoryDragged(nil)
 	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 	closeInventoryIdentify()
-	inventoryOwner.mode = 0
+	inventoryOwner.interactionMode_6D4A9C = inventoryBrowseMode
 	setInventoryAlternate(nil)
 	clearInventoryAlternateShield()
 	inventoryAlternateHands.pending = nil

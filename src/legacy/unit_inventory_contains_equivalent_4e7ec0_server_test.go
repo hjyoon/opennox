@@ -10,10 +10,10 @@ import (
 
 func TestInventoryContainsEquivalentNative4E7EC0(t *testing.T) {
 	item := &server.Object{TypeInd: 17}
-	if got := Sub_4E7EC0(nil, item); got != 0 {
+	if got := InventoryContainsEquivalentItem_4E7EC0(nil, item); got != 0 {
 		t.Fatalf("nil owner result = %d, want 0", got)
 	}
-	if got := Sub_4E7EC0(&server.Object{}, nil); got != 0 {
+	if got := InventoryContainsEquivalentItem_4E7EC0(&server.Object{}, nil); got != 0 {
 		t.Fatalf("nil item result = %d, want 0", got)
 	}
 
@@ -33,7 +33,7 @@ func TestInventoryContainsEquivalentNative4E7EC0(t *testing.T) {
 	typeMismatch := &server.Object{TypeInd: 18, InvNextItem: modifierMismatch}
 	owner := &server.Object{InvFirstItem: typeMismatch}
 
-	if got := Sub_4E7EC0(owner, item); got != 1 {
+	if got := InventoryContainsEquivalentItem_4E7EC0(owner, item); got != 1 {
 		t.Fatalf("later ordinary match result = %d, want 1", got)
 	}
 	if owner.InvFirstItem != typeMismatch || typeMismatch.InvNextItem != modifierMismatch || modifierMismatch.InvNextItem != match {
@@ -41,7 +41,7 @@ func TestInventoryContainsEquivalentNative4E7EC0(t *testing.T) {
 	}
 
 	match.TypeInd = 19
-	if got := Sub_4E7EC0(owner, item); got != 0 {
+	if got := InventoryContainsEquivalentItem_4E7EC0(owner, item); got != 0 {
 		t.Fatalf("nonmatching inventory result = %d, want 0", got)
 	}
 
@@ -54,7 +54,7 @@ func TestInventoryContainsEquivalentNative4E7EC0(t *testing.T) {
 	guide.UseData.Ptr = unsafe.Pointer(&guideCandidateUse[0])
 	item.UseData.Ptr = unsafe.Pointer(&guideItemUse[0])
 	owner.InvFirstItem = guide
-	if got := Sub_4E7EC0(owner, item); got != 1 {
+	if got := InventoryContainsEquivalentItem_4E7EC0(owner, item); got != 1 {
 		t.Fatalf("FieldGuide match result = %d, want 1", got)
 	}
 }

@@ -14,8 +14,8 @@ var countInventoryClassNativeHooks4E7D70 = countInventoryClassHooks4E7D70[*serve
 	},
 }
 
-// Sub_4E7D70 restores the unreferenced original entry point without adding a
-// CGo export or reintroducing an ABI32 object pointer.
-func Sub_4E7D70(owner *server.Object, classMask uint32) int32 {
+// CountInventoryItemsByClass_4E7D70 scans the inventory head at PE32 Object
+// +0x1F8 and follows each item's link at +0x1F0.
+func CountInventoryItemsByClass_4E7D70(owner *server.Object, classMask uint32) int32 {
 	return countInventoryClass4E7D70(owner, classMask, countInventoryClassNativeHooks4E7D70)
 }

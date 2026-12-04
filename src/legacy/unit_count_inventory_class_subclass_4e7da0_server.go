@@ -17,9 +17,9 @@ var countInventoryClassSubclassNativeHooks4E7DA0 = countInventoryClassSubclassHo
 	},
 }
 
-// Sub_4E7DA0 restores the unreferenced original entry point without adding a
-// CGo export or reintroducing an ABI32 object pointer.
-func Sub_4E7DA0(owner *server.Object, classMask, subclassMask uint32) int32 {
+// CountInventoryItemsByClassAndSubclass_4E7DA0 tests PE32 Object +0x08 and +0x0C
+// for overlapping class and subclass bits.
+func CountInventoryItemsByClassAndSubclass_4E7DA0(owner *server.Object, classMask, subclassMask uint32) int32 {
 	return countInventoryClassSubclass4E7DA0(
 		owner, classMask, subclassMask, countInventoryClassSubclassNativeHooks4E7DA0,
 	)

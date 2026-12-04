@@ -104,7 +104,7 @@ func insertNewInventoryItem(code, typeID uint32, attrs *itemAmountAttributes, po
 				item := inventoryDrawableItemData(drawable)
 				item.EffectivenessModifier, item.MaterialModifier = attrs.modifiers[0], attrs.modifiers[1]
 				item.FirstEnchantment, item.SecondEnchantment = attrs.modifiers[2], attrs.modifiers[3]
-				item.CurrentCharges, item.MaxCharges = int16(attrs.field), int16(attrs.field>>16)
+				item.CurrentCharges, item.MaxCharges = int16(attrs.packedCharges), int16(attrs.packedCharges>>16)
 			}
 			if position != nil {
 				position.X, position.Y = int32(column), int32(row)

@@ -556,7 +556,7 @@ func (s *Server) redistributeQuestKeys_4D7390(leavingPlayer *server.Object) {
 			continue
 		}
 		if recipient := findQuestPlayerWithFewestKeys_4D7310(); recipient != nil {
-			legacy.Sub_4ED0C0(leavingPlayer, it)
+			legacy.DetachInventoryItem_4ED0C0(leavingPlayer, it)
 			legacy.PutInventoryItem_4F3070(recipient, it, 1)
 			s.NetPriMsgToPlayer(recipient, "GeneralPrint:GainedKey", 0)
 			s.Audio.EventObj(sound.SoundKeyPickup, recipient, 0, 0)
@@ -567,7 +567,7 @@ func (s *Server) redistributeQuestKeys_4D7390(leavingPlayer *server.Object) {
 
 func (s *Server) respawnInventoryClass_4EDD00(holder *server.Object, itemClass object.Class) {
 	s.S().RespawnInventoryClass4EDD00(holder, itemClass, server.RespawnInventoryClassRuntime4EDD00{
-		Detach: legacy.Sub_4ED0C0,
+		Detach: legacy.DetachInventoryItem_4ED0C0,
 		CreateAt: func(item, owner *server.Object, point types.Pointf) {
 			s.CreateObjectAt(item, owner, point)
 		},

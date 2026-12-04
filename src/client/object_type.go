@@ -17,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -316,11 +317,10 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 		return nil
 	},
 	"LIGHTINTENSITY": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		v, err := strconv.ParseFloat(firstWord(str), 32)
-		if err != nil {
-			return err
+		// GAME.EXE 0044B230 scans a binary32 value into the existing field.
+		if value, _, ok := legacycrt.ScanFloat32(str); ok {
+			typ.LightIntensity = value
 		}
-		typ.LightIntensity = float32(v)
 		return nil
 	},
 	"Z": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
@@ -377,33 +377,19 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 		return nil
 	},
 	"LIGHTCOLOR": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		sub := strings.SplitN(str, " ", 3)
-		if len(sub) != 3 {
-			return errors.New("expected RGB values")
-		}
-		r, err := strconv.Atoi(sub[0])
-		if err != nil {
-			return err
-		}
-		g, err := strconv.Atoi(sub[1])
-		if err != nil {
-			return err
-		}
-		b, err := strconv.Atoi(sub[2])
-		if err != nil {
-			return err
-		}
-		if r > 255 {
-			r = 255
-		}
-		if g > 255 {
-			g = 255
-		}
-		if b > 255 {
-			b = 255
+		// GAME.EXE 0044B250 scans three signed decimal fields before writing
+		// the type. The clamp at 0044B284 only limits the upper bound.
+		var channels [3]int
+		for i := range channels {
+			value, rest, ok := legacycrt.ScanDecimalInt32(str)
+			if !ok {
+				return errors.New("expected RGB values")
+			}
+			channels[i] = int(min(value, 255))
+			str = rest
 		}
 		typ.LightFlags = 2
-		typ.LightColor = noxrender.RGB{R: r, G: g, B: b}
+		typ.LightColor = noxrender.RGB{R: channels[0], G: channels[1], B: channels[2]}
 		return nil
 	},
 	"AUDIOLOOP": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {

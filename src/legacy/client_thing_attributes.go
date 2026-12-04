@@ -3,30 +3,19 @@ package legacy
 import (
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func legacyThingAngle(value string, limit int64) (uint16, bool) {
-	value = strings.TrimLeft(value, " \t\r\n\v\f")
-	if value == "" {
-		return 0, false
-	}
-	pos := 0
-	if value[0] == '+' || value[0] == '-' {
-		pos++
-	}
-	for pos < len(value) && value[pos] >= '0' && value[pos] <= '9' {
-		pos++
-	}
-	degrees, err := strconv.ParseInt(value[:pos], 10, 64)
-	if err != nil || degrees < 0 || degrees >= limit {
+func legacyThingAngle(value string, limit int32) (uint16, bool) {
+	degrees, _, ok := legacycrt.ScanDecimalInt32(value)
+	if !ok || degrees < 0 || degrees >= limit {
 		return 0, false
 	}
 	turn := memmap.Float64(0x581450, 9560)
@@ -63,7 +52,7 @@ var legacyThingClientUpdates = map[string]unsafe.Pointer{
 	"MonsterGeneratorUpdateDraw":  drawableUpdateIDs.monsterGenerator,
 }
 
-func parseThingLightDirection(thing *client.ObjectType, _ *binfile.MemFile, attr *byte) bool {
+func parseThingLightDirection_44B2D0(thing *client.ObjectType, _ *binfile.MemFile, attr *byte) bool {
 	angle, ok := legacyThingAngle(alloc.GoString(attr), 360)
 	if !ok {
 		return false
@@ -73,7 +62,7 @@ func parseThingLightDirection(thing *client.ObjectType, _ *binfile.MemFile, attr
 	return true
 }
 
-func parseThingLightPenumbra(thing *client.ObjectType, _ *binfile.MemFile, attr *byte) bool {
+func parseThingLightPenumbra_44B330(thing *client.ObjectType, _ *binfile.MemFile, attr *byte) bool {
 	angle, ok := legacyThingAngle(alloc.GoString(attr), 180)
 	if !ok {
 		return false
@@ -118,8 +107,8 @@ func parseThingPrettyImage(thing *client.ObjectType, f *binfile.MemFile, _ *byte
 }
 
 func init() {
-	client.RegisterThingParse("LIGHTDIRECTION", wrapClientThingFunc(parseThingLightDirection))
-	client.RegisterThingParse("LIGHTPENUMBRA", wrapClientThingFunc(parseThingLightPenumbra))
+	client.RegisterThingParse("LIGHTDIRECTION", wrapClientThingFunc(parseThingLightDirection_44B2D0))
+	client.RegisterThingParse("LIGHTPENUMBRA", wrapClientThingFunc(parseThingLightPenumbra_44B330))
 	client.RegisterThingParse("CLIENTUPDATE", wrapClientThingFunc(parseThingClientUpdate))
 	client.RegisterThingParse("PRETTYIMAGE", wrapClientThingFunc(parseThingPrettyImage))
 }

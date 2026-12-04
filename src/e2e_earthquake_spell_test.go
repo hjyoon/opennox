@@ -152,7 +152,7 @@ func TestE2EEarthquakeFixtureDoesNotSupplyResults(t *testing.T) {
 			return true
 		}
 		switch method.Sel.Name {
-		case "CallDamage", "CastEarthquake52DE40", "Nox_xxx_castEquake_52DE40", "Nox_xxx_earthquakeSend_4D9110", "NetSendPacket", "AdjustHP", "BuffApply":
+		case "CallDamage", "CastEarthquake52DE40", "CastEarthquake_52DE40", "Nox_xxx_earthquakeSend_4D9110", "NetSendPacket", "AdjustHP", "BuffApply":
 			t.Errorf("fixture bypasses real cast/damage/network: %s", method.Sel.Name)
 		}
 		return true

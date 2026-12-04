@@ -57,7 +57,7 @@ func TestInversionCastGoEntryNativePositionAndOwner52BEB0(t *testing.T) {
 	}
 	before := *arg
 	t.Logf("real inversion selector: caster=%p owner=%p missile=%p", caster, owner, missile)
-	if got := Sub_52BEB0(spell.SPELL_INVERSION, second, owner, caster, arg, -3); got != 1 || changes != 1 || *arg != before {
+	if got := CastInversion_52BEB0(spell.SPELL_INVERSION, second, owner, caster, arg, -3); got != 1 || changes != 1 || *arg != before {
 		t.Fatalf("inversion result/changes/arg=%d/%d/%+v", got, changes, *arg)
 	}
 }
@@ -82,7 +82,7 @@ func TestInversionCastGoDispatch52BEB0PreservesAllArguments(t *testing.T) {
 		}
 		return -17
 	}
-	if Sub_52BEB0(spell.SPELL_INVERSION, second, owner, caster, arg, -3) != -17 || calls != 1 {
+	if CastInversion_52BEB0(spell.SPELL_INVERSION, second, owner, caster, arg, -3) != -17 || calls != 1 {
 		t.Fatal("inversion dispatch changed native return")
 	}
 }

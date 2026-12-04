@@ -44,7 +44,7 @@ func TestBurnCastGoEntryForwardsNativePointers52C3E0(t *testing.T) {
 				}
 				return -17
 			}
-			if got := Nox_xxx_castBurn_52C3E0(spell.SPELL_BURN, second, owner, caster, arg, level); got != -17 || calls != 1 ||
+			if got := CastBurn_52C3E0(spell.SPELL_BURN, second, owner, caster, arg, level); got != -17 || calls != 1 ||
 				*second != beforeSecond || *owner != beforeOwner || *caster != beforeCaster || *arg != beforeArg {
 				t.Fatalf("result/calls/argument=%d/%d/%+v", got, calls, *arg)
 			}
@@ -89,7 +89,7 @@ func TestBurnCastNativeMissingFlameAndSharedGlyphCache52C3E0(t *testing.T) {
 				*glyphCache, *retiredGlyph, *flameCache = 321, 123, 0xffffffff
 				GetServer = func() Server { return &burnCastLegacyServer52C3E0{srv: srv} }
 				beforeOwner, beforeCaster, beforeUpdate, beforeArg := *owner, *caster, *update, *arg
-				if got := Nox_xxx_castBurn_52C3E0(spell.SPELL_BURN, nil, owner, caster, arg, level); got != 1 ||
+				if got := CastBurn_52C3E0(spell.SPELL_BURN, nil, owner, caster, arg, level); got != 1 ||
 					*glyphCache != 321 || *retiredGlyph != 123 || *flameCache != 0xffffffff ||
 					*owner != beforeOwner || *caster != beforeCaster || *update != beforeUpdate || *arg != beforeArg {
 					t.Fatalf("native missing-flame result/glyph/blob/flame=%d/%08x/%08x/%08x", got, *glyphCache, *retiredGlyph, *flameCache)
@@ -120,7 +120,7 @@ func TestBurnCastNativeNilGuards52C3E0(t *testing.T) {
 			t.Cleanup(func() { *glyphCache, *flameCache, GetServer = previousGlyph, previousFlame, previousServer })
 			*glyphCache, *flameCache = 321, 654
 			GetServer = func() Server { return &burnCastLegacyServer52C3E0{srv: new(server.Server)} }
-			if got := Nox_xxx_castBurn_52C3E0(spell.SPELL_BURN, nil, nil, caster, arg, 1); got != 0 || *glyphCache != 321 || *flameCache != 654 {
+			if got := CastBurn_52C3E0(spell.SPELL_BURN, nil, nil, caster, arg, 1); got != 0 || *glyphCache != 321 || *flameCache != 654 {
 				t.Fatalf("guard result/cache=%d/%d/%d", got, *glyphCache, *flameCache)
 			}
 		})

@@ -37,8 +37,8 @@ const (
 
 type spellAcceptHooks4FD400[Object comparable, AcceptArg comparable] struct {
 	loadSpellArg  func() int32
-	loadThirdArg  func() Object
-	loadSecondArg func() Object
+	loadOwner     func() Object
+	loadSource    func() Object
 	loadAcceptArg func() AcceptArg
 
 	spellHasFlags func(int32, uint32) int32
@@ -47,12 +47,12 @@ type spellAcceptHooks4FD400[Object comparable, AcceptArg comparable] struct {
 	captureMagic  func(int32, Object) int32
 	audio         func(int32, Object, int32, int32)
 
-	loadLevelArg  func() int32
-	loadFourthArg func() Object
-	tickRate      func() uint32
-	plasmaTime    func() float64
-	instant       func(int32, Object, Object, Object, AcceptArg, int32) int32
-	duration      func(spellAcceptDispatch4FD400, int32, Object, Object, Object, AcceptArg, int32, uint32) int32
+	loadLevelArg      func() int32
+	loadCastingObject func() Object
+	tickRate          func() uint32
+	plasmaTime        func() float64
+	instant           func(int32, Object, Object, Object, AcceptArg, int32) int32
+	duration          func(spellAcceptDispatch4FD400, int32, Object, Object, Object, AcceptArg, int32, uint32) int32
 }
 
 // spellAcceptDispatchFor4FD400 is the decoded 133-byte selector table at
@@ -124,12 +124,12 @@ func spellAcceptDispatchFor4FD400(spellID int32) spellAcceptDispatch4FD400 {
 func spellAcceptDuration4FD400[Object comparable, AcceptArg comparable](
 	dispatch spellAcceptDispatch4FD400,
 	spellID int32,
-	second, third Object,
+	source, owner Object,
 	arg AcceptArg,
 	hooks spellAcceptHooks4FD400[Object, AcceptArg],
 ) int32 {
 	var timeout uint32
-	var fourth Object
+	var castingObject Object
 	var level int32
 
 	switch dispatch {
@@ -142,50 +142,49 @@ func spellAcceptDuration4FD400[Object comparable, AcceptArg comparable](
 
 	switch dispatch {
 	case spellAcceptDurationFirewalk4FD400:
-		// LEA performs the multiply in one wrapping dword before the live
-		// fourth-object and level loads.
+		// LEA performs the multiply in one wrapping dword before loading
+		// the casting object and level.
 		timeout = hooks.tickRate() * 3
-		fourth = hooks.loadFourthArg()
+		castingObject = hooks.loadCastingObject()
 		level = hooks.loadLevelArg()
 	case spellAcceptDurationForceNature4FD400:
 		// GAME.EXE wraps the doubled dword and then performs unsigned /3.
 		timeout = (hooks.tickRate() * 2) / 3
-		fourth = hooks.loadFourthArg()
+		castingObject = hooks.loadCastingObject()
 		level = hooks.loadLevelArg()
 	case spellAcceptDurationPlasma4FD400:
 		// 00566DCC truncates an x87 value to a signed qword; only EAX is
 		// forwarded as the duration dword.
 		timeout = uint32(x87TruncSignedQwordLow566DCC(hooks.plasmaTime()))
-		fourth = hooks.loadFourthArg()
+		castingObject = hooks.loadCastingObject()
 		level = hooks.loadLevelArg()
 	default:
 		level = hooks.loadLevelArg()
-		fourth = hooks.loadFourthArg()
+		castingObject = hooks.loadCastingObject()
 	}
 
-	thirdForDuration := third
+	durationOwner := owner
 	switch dispatch {
 	case spellAcceptDurationShield4FD400,
 		spellAcceptDurationMoonglow4FD400,
 		spellAcceptDurationOvalShield4FD400:
-		// These three branches reload *arg after the fourth-object load.
-		thirdForDuration = hooks.loadTarget(arg)
+		// These three branches reload *arg after loading the casting object.
+		durationOwner = hooks.loadTarget(arg)
 	}
 
-	return hooks.duration(dispatch, spellID, second, thirdForDuration, fourth, arg, level, timeout)
+	return hooks.duration(dispatch, spellID, source, durationOwner, castingObject, arg, level, timeout)
 }
 
-// spellAccept4FD400 preserves GAME.EXE 004FD400's guard, reload, callback and
-// return-value contract. The spell, second object, third object and argument
-// pointer are cached at their original entry loads. The target stored in the
-// argument remains live: it is independently reloaded for the class gate,
-// capture gate, capture-failure sound and the three target-based duration
-// routes. The fourth object and level are delayed until the selected cast.
+// spellAccept4FD400 preserves the guard and callback order of GAME.EXE 004FD400.
+// The source and owner occupy the second and third cdecl slots and are cached
+// at entry. The fourth slot is the object casting the effect, which can be a
+// trap or projectile. Its load and the level load wait for the selected cast.
+// The target stays live for the class gate, capture gate, failure sound and
+// three duration routes that use it in place of the owner.
 //
 // Spell flags must return exactly one to activate the 0x80 target-class gate.
-// Instant and duration results are returned as unmodified signed dwords. Only
-// a zero instant result emits sound 231, using the fourth object cached for
-// that callback. No level clamp or spell-definition lookup exists here.
+// Instant and duration results retain their signed dword values. A zero
+// instant result emits sound 231 on the casting object cached for that call.
 func spellAccept4FD400[Object comparable, AcceptArg comparable](
 	hooks spellAcceptHooks4FD400[Object, AcceptArg],
 ) int32 {
@@ -196,12 +195,12 @@ func spellAccept4FD400[Object comparable, AcceptArg comparable](
 	if spellID == 0 {
 		return 0
 	}
-	third := hooks.loadThirdArg()
-	if third == zeroObject {
+	owner := hooks.loadOwner()
+	if owner == zeroObject {
 		return 0
 	}
-	second := hooks.loadSecondArg()
-	if second == zeroObject {
+	source := hooks.loadSource()
+	if source == zeroObject {
 		return 0
 	}
 	arg := hooks.loadAcceptArg()
@@ -228,13 +227,13 @@ func spellAccept4FD400[Object comparable, AcceptArg comparable](
 		return 1
 	case spellAcceptInstant4FD400:
 		level := hooks.loadLevelArg()
-		fourth := hooks.loadFourthArg()
-		result := hooks.instant(spellID, second, third, fourth, arg, level)
+		castingObject := hooks.loadCastingObject()
+		result := hooks.instant(spellID, source, owner, castingObject, arg, level)
 		if result == 0 {
-			hooks.audio(spellAcceptFizzle4FD400, fourth, 0, 0)
+			hooks.audio(spellAcceptFizzle4FD400, castingObject, 0, 0)
 		}
 		return result
 	default:
-		return spellAcceptDuration4FD400(dispatch, spellID, second, third, arg, hooks)
+		return spellAcceptDuration4FD400(dispatch, spellID, source, owner, arg, hooks)
 	}
 }

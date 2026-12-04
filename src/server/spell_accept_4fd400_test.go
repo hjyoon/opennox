@@ -11,8 +11,8 @@ func spellAcceptTestHooks4FD400(t *testing.T) spellAcceptHooks4FD400[int, int] {
 	t.Helper()
 	return spellAcceptHooks4FD400[int, int]{
 		loadSpellArg:  func() int32 { return 1 },
-		loadThirdArg:  func() int { return 3 },
-		loadSecondArg: func() int { return 2 },
+		loadOwner:     func() int { return 3 },
+		loadSource:    func() int { return 2 },
 		loadAcceptArg: func() int { return 5 },
 		spellHasFlags: func(int32, uint32) int32 { return 0 },
 		loadTarget:    func(int) int { return 0 },
@@ -27,8 +27,8 @@ func spellAcceptTestHooks4FD400(t *testing.T) spellAcceptHooks4FD400[int, int] {
 		audio: func(int32, int, int32, int32) {
 			t.Fatal("unexpected audio call")
 		},
-		loadLevelArg:  func() int32 { return 6 },
-		loadFourthArg: func() int { return 4 },
+		loadLevelArg:      func() int32 { return 6 },
+		loadCastingObject: func() int { return 4 },
 		tickRate: func() uint32 {
 			t.Fatal("unexpected tick-rate load")
 			return 0
@@ -144,8 +144,8 @@ func TestSpellAccept4FD400EntryGuardOrder(t *testing.T) {
 			var events []string
 			hooks := spellAcceptTestHooks4FD400(t)
 			hooks.loadSpellArg = func() int32 { events = append(events, "spell"); return test.spellID }
-			hooks.loadThirdArg = func() int { events = append(events, "third"); return test.third }
-			hooks.loadSecondArg = func() int { events = append(events, "second"); return test.second }
+			hooks.loadOwner = func() int { events = append(events, "third"); return test.third }
+			hooks.loadSource = func() int { events = append(events, "second"); return test.second }
 			hooks.loadAcceptArg = func() int { events = append(events, "arg"); return test.arg }
 			hooks.spellHasFlags = func(int32, uint32) int32 {
 				t.Fatal("entry rejection reached flags")
@@ -167,8 +167,8 @@ func TestSpellAccept4FD400FlagsRequireExactOne(t *testing.T) {
 			var events []string
 			hooks := spellAcceptTestHooks4FD400(t)
 			hooks.loadSpellArg = func() int32 { events = append(events, "spell"); return 7 }
-			hooks.loadThirdArg = func() int { events = append(events, "third"); return 3 }
-			hooks.loadSecondArg = func() int { events = append(events, "second"); return 2 }
+			hooks.loadOwner = func() int { events = append(events, "third"); return 3 }
+			hooks.loadSource = func() int { events = append(events, "second"); return 2 }
 			hooks.loadAcceptArg = func() int { events = append(events, "arg"); return 5 }
 			hooks.spellHasFlags = func(id int32, mask uint32) int32 {
 				events = append(events, "flags")
@@ -208,8 +208,8 @@ func TestSpellAccept4FD400FlagsRequireExactOne(t *testing.T) {
 	var events []string
 	hooks := spellAcceptTestHooks4FD400(t)
 	hooks.loadSpellArg = func() int32 { events = append(events, "spell"); return 7 }
-	hooks.loadThirdArg = func() int { events = append(events, "third"); return 3 }
-	hooks.loadSecondArg = func() int { events = append(events, "second"); return 2 }
+	hooks.loadOwner = func() int { events = append(events, "third"); return 3 }
+	hooks.loadSource = func() int { events = append(events, "second"); return 2 }
 	hooks.loadAcceptArg = func() int { events = append(events, "arg"); return 5 }
 	hooks.spellHasFlags = func(int32, uint32) int32 { events = append(events, "flags"); return 1 }
 	hooks.loadTarget = func(int) int { events = append(events, "target"); return 9 }
@@ -300,8 +300,8 @@ func TestSpellAccept4FD400InstantCachesObjectsAndReturnsDword(t *testing.T) {
 	levelArg := int32(6)
 	var events []string
 	hooks := spellAcceptTestHooks4FD400(t)
-	hooks.loadSecondArg = func() int { events = append(events, "second"); return second }
-	hooks.loadThirdArg = func() int { events = append(events, "third"); return third }
+	hooks.loadSource = func() int { events = append(events, "second"); return second }
+	hooks.loadOwner = func() int { events = append(events, "third"); return third }
 	hooks.loadAcceptArg = func() int { events = append(events, "arg"); return arg }
 	hooks.spellHasFlags = func(int32, uint32) int32 {
 		events = append(events, "flags")
@@ -317,7 +317,7 @@ func TestSpellAccept4FD400InstantCachesObjectsAndReturnsDword(t *testing.T) {
 		return 0
 	}
 	hooks.loadLevelArg = func() int32 { events = append(events, "level"); return levelArg }
-	hooks.loadFourthArg = func() int { events = append(events, "fourth"); return fourth }
+	hooks.loadCastingObject = func() int { events = append(events, "fourth"); return fourth }
 	hooks.instant = func(id int32, gotSecond, gotThird, gotFourth, gotArg int, gotLevel int32) int32 {
 		events = append(events, "instant")
 		if id != 1 || gotSecond != oldSecond || gotThird != oldThird || gotFourth != newFourth || gotArg != oldArg || gotLevel != level {
@@ -338,7 +338,7 @@ func TestSpellAccept4FD400InstantZeroSoundsOnCachedFourth(t *testing.T) {
 	fourth := 40
 	var events []string
 	hooks := spellAcceptTestHooks4FD400(t)
-	hooks.loadFourthArg = func() int { events = append(events, "fourth"); return fourth }
+	hooks.loadCastingObject = func() int { events = append(events, "fourth"); return fourth }
 	hooks.instant = func(int32, int, int, int, int, int32) int32 {
 		events = append(events, "instant")
 		fourth = 99
@@ -384,7 +384,7 @@ func TestSpellAccept4FD400DurationRoutesAndTiming(t *testing.T) {
 			hooks := spellAcceptTestHooks4FD400(t)
 			hooks.loadSpellArg = func() int32 { return test.spellID }
 			hooks.loadLevelArg = func() int32 { events = append(events, "level"); return math.MaxInt32 }
-			hooks.loadFourthArg = func() int { events = append(events, "fourth"); return 4 }
+			hooks.loadCastingObject = func() int { events = append(events, "fourth"); return 4 }
 			hooks.tickRate = func() uint32 { events = append(events, "tick"); return test.tickRate }
 			hooks.plasmaTime = func() float64 { events = append(events, "plasma"); return test.plasmaTime }
 			hooks.duration = func(dispatch spellAcceptDispatch4FD400, id int32, second, third, fourth, arg int, level int32, timeout uint32) int32 {
@@ -428,7 +428,7 @@ func TestSpellAccept4FD400SpecialDurationsReloadTarget(t *testing.T) {
 			hooks.loadClassLow = func(int) uint8 { events = append(events, "class"); return 6 }
 			hooks.captureMagic = func(int32, int) int32 { events = append(events, "capture"); return 1 }
 			hooks.loadLevelArg = func() int32 { events = append(events, "level"); return 6 }
-			hooks.loadFourthArg = func() int { events = append(events, "fourth"); return 4 }
+			hooks.loadCastingObject = func() int { events = append(events, "fourth"); return 4 }
 			hooks.duration = func(dispatch spellAcceptDispatch4FD400, _ int32, _, third, _ int, _ int, _ int32, _ uint32) int32 {
 				events = append(events, "duration")
 				if dispatch != test.dispatch || third != 12 {
@@ -453,7 +453,7 @@ func TestSpellAccept4FD400DefaultDoesNotLoadCastArguments(t *testing.T) {
 			hooks := spellAcceptTestHooks4FD400(t)
 			hooks.loadSpellArg = func() int32 { return id }
 			hooks.loadLevelArg = func() int32 { t.Fatal("default loaded level"); return 0 }
-			hooks.loadFourthArg = func() int { t.Fatal("default loaded fourth object"); return 0 }
+			hooks.loadCastingObject = func() int { t.Fatal("default loaded fourth object"); return 0 }
 			hooks.instant = func(int32, int, int, int, int, int32) int32 { t.Fatal("default called instant"); return 0 }
 			hooks.duration = func(spellAcceptDispatch4FD400, int32, int, int, int, int, int32, uint32) int32 {
 				t.Fatal("default called duration")
@@ -479,8 +479,8 @@ func TestSpellAccept4FD400InstantFaultPrefixes(t *testing.T) {
 			}
 			hooks := spellAcceptHooks4FD400[int, int]{
 				loadSpellArg:  func() int32 { emit("spell"); return 1 },
-				loadThirdArg:  func() int { emit("third"); return 3 },
-				loadSecondArg: func() int { emit("second"); return 2 },
+				loadOwner:     func() int { emit("third"); return 3 },
+				loadSource:    func() int { emit("second"); return 2 },
 				loadAcceptArg: func() int { emit("arg"); return 5 },
 				spellHasFlags: func(int32, uint32) int32 { emit("flags"); return 0 },
 				loadTarget:    func(int) int { emit("target"); return 9 },
@@ -489,10 +489,10 @@ func TestSpellAccept4FD400InstantFaultPrefixes(t *testing.T) {
 				audio: func(int32, int, int32, int32) {
 					t.Fatal("nonzero instant path called audio")
 				},
-				loadLevelArg:  func() int32 { emit("level"); return 6 },
-				loadFourthArg: func() int { emit("fourth"); return 4 },
-				tickRate:      func() uint32 { t.Fatal("instant loaded tick rate"); return 0 },
-				plasmaTime:    func() float64 { t.Fatal("instant loaded plasma time"); return 0 },
+				loadLevelArg:      func() int32 { emit("level"); return 6 },
+				loadCastingObject: func() int { emit("fourth"); return 4 },
+				tickRate:          func() uint32 { t.Fatal("instant loaded tick rate"); return 0 },
+				plasmaTime:        func() float64 { t.Fatal("instant loaded plasma time"); return 0 },
 				instant: func(int32, int, int, int, int, int32) int32 {
 					emit("instant")
 					return 1

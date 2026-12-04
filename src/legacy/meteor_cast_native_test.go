@@ -576,9 +576,9 @@ func TestMeteorCastNativeOriginalMatrix(t *testing.T) {
 func meteorCastActualCall(route, root int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
 		if root == 0 {
-			return int32(Nox_xxx_castMeteorShower_52D8A0(spell.ID(id), second, owner, caster, arg, int(level)))
+			return int32(CastMeteorShower_52D8A0(spell.ID(id), second, owner, caster, arg, int(level)))
 		}
-		return int32(Nox_xxx_castMeteor_52D9D0(spell.ID(id), second, owner, caster, arg, int(level)))
+		return int32(CastMeteor_52D9D0(spell.ID(id), second, owner, caster, arg, int(level)))
 	}
 	return cfixture.MeteorCastActualCall(route, root, id, second, owner, caster, arg, level)
 }

@@ -64,7 +64,7 @@ func TestBurnCastNativeEntry52C3E0(t *testing.T) {
 	GetServer = func() Server { return &burnCastLegacyServer52C3E0{srv: new(server.Server)} }
 	beforeSecond, beforeOwner, beforeCaster, beforeArg := *second, *owner, *caster, *arg
 	t.Logf("native caster=%p owner=%p argument=%p glyph-cache=%p flame-cache=%p", caster, owner, arg, glyphCache, flameCache)
-	if got := Nox_xxx_castBurn_52C3E0(spell.SPELL_BURN, second, owner, caster, arg, 1); got != 0 ||
+	if got := CastBurn_52C3E0(spell.SPELL_BURN, second, owner, caster, arg, 1); got != 0 ||
 		*glyphCache != 321 || *flameCache != 654 || *second != beforeSecond || *owner != beforeOwner || *caster != beforeCaster || *arg != beforeArg {
 		t.Fatalf("Burn blocked entry changed state: result=%d glyph=%d flame=%d", got, *glyphCache, *flameCache)
 	}

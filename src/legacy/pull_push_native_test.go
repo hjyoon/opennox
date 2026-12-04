@@ -348,9 +348,9 @@ func TestPullPushNativeDefaultBindings(t *testing.T) {
 func pullPushNativeCall(route, cast int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
 		if cast != 0 {
-			return int32(Nox_xxx_castPush_52C000(spell.ID(id), second, owner, caster, arg, int(level)))
+			return int32(CastPush_52C000(spell.ID(id), second, owner, caster, arg, int(level)))
 		}
-		return int32(Nox_xxx_castPull_52BFA0(spell.ID(id), second, owner, caster, arg, int(level)))
+		return int32(CastPull_52BFA0(spell.ID(id), second, owner, caster, arg, int(level)))
 	}
 	return cfixture.PullPushNativeCall(route, cast, id, second, owner, caster, arg, level)
 }

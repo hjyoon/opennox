@@ -103,7 +103,7 @@ func TestE2ENPCEarthquakeFixtureDoesNotSupplyResults(t *testing.T) {
 		if call, ok := n.(*ast.CallExpr); ok {
 			if method, ok := call.Fun.(*ast.SelectorExpr); ok {
 				switch method.Sel.Name {
-				case "CallDamage", "CastEarthquake52DE40", "Nox_xxx_castEquake_52DE40", "Nox_xxx_earthquakeSend_4D9110", "NetSendPacket", "AdjustHP", "BuffApply":
+				case "CallDamage", "CastEarthquake52DE40", "CastEarthquake_52DE40", "Nox_xxx_earthquakeSend_4D9110", "NetSendPacket", "AdjustHP", "BuffApply":
 					t.Errorf("NPC fixture bypasses real cast/damage/network: %s", method.Sel.Name)
 				}
 			}

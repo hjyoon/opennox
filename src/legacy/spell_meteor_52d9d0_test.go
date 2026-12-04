@@ -98,7 +98,7 @@ func TestMeteorCastGoDispatchPreservesNativeArguments52D9D0(t *testing.T) {
 			}
 			return -17
 		}
-		if got := Nox_xxx_castMeteor_52D9D0(spell.SPELL_METEOR, second, owner, caster, arg, level); got != -17 || calls != 1 || *arg != before {
+		if got := CastMeteor_52D9D0(spell.SPELL_METEOR, second, owner, caster, arg, level); got != -17 || calls != 1 || *arg != before {
 			t.Fatalf("Meteor dispatch result/calls/arg=%d/%d/%+v", got, calls, *arg)
 		}
 	}
@@ -130,7 +130,7 @@ func TestMeteorCastGoEntryWalksNativeOwnedPointers52D9D0(t *testing.T) {
 	GetServer = func() Server { return &meteorCastLegacyServer52D9D0{srv: new(server.Server)} }
 	beforeOwner, beforeFirst, beforeLast := *owner, *first, *last
 	// The duplicate check precedes accesses to caster and arg in GAME.EXE.
-	if got := Nox_xxx_castMeteor_52D9D0(spell.SPELL_METEOR, nil, owner, nil, nil, 3); got != 0 ||
+	if got := CastMeteor_52D9D0(spell.SPELL_METEOR, nil, owner, nil, nil, 3); got != 0 ||
 		*cache != 321 || *owner != beforeOwner || *first != beforeFirst || *last != beforeLast {
 		t.Fatalf("Meteor native entry result/cache=%d/%d", got, *cache)
 	}

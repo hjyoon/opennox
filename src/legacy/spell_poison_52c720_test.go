@@ -42,7 +42,7 @@ func TestPoisonCastGoEntryPreservesTarget52C720(t *testing.T) {
 	previous := GetServer
 	t.Cleanup(func() { GetServer = previous })
 	GetServer = func() Server { return &poisonCastLegacyServer52C720{srv: new(server.Server)} }
-	if got := Nox_xxx_castPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 || *arg != before || target.Poison540 != 7 {
+	if got := CastPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 || *arg != before || target.Poison540 != 7 {
 		t.Fatalf("Poison result/arg/state=%d/%+v/%d", got, *arg, target.Poison540)
 	}
 }
@@ -62,7 +62,7 @@ func TestPoisonCastGoEntryUsesNativePoisonState52C720(t *testing.T) {
 	previous := GetServer
 	t.Cleanup(func() { GetServer = previous })
 	GetServer = func() Server { return &poisonCastLegacyServer52C720{srv: s} }
-	if got := Nox_xxx_castPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 ||
+	if got := CastPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 ||
 		target.Poison540 != 3 || target.Field542 != 1000 || health.Field16 != 91 || s.Rand.Logic.Index() != 1 {
 		t.Fatalf("Poison result/state/timer/frame/RNG=%d/%d/%d/%d/%d", got, target.Poison540, target.Field542, health.Field16, s.Rand.Logic.Index())
 	}
@@ -93,7 +93,7 @@ func TestPoisonCastGoEntryRecordsPlayerAttributionAfterRejection52C720(t *testin
 	t.Cleanup(func() { GetServer, gameFrameHook = previousServer, previousFrame })
 	GetServer = func() Server { return &poisonCastLegacyServer52C720{srv: new(server.Server)} }
 	gameFrameHook = func() uint32 { return 0xfedcba98 }
-	if got := Nox_xxx_castPoison_52C720(spell.SPELL_POISON, nil, source, nil, arg, -3); got != 1 || target.Poison540 != 7 {
+	if got := CastPoison_52C720(spell.SPELL_POISON, nil, source, nil, arg, -3); got != 1 || target.Poison540 != 7 {
 		t.Fatalf("Poison rejection result/state=%d/%d", got, target.Poison540)
 	}
 	pending, index, frame := targetPlayer.LastAggressorState()
@@ -123,7 +123,7 @@ func TestPoisonCastGoDispatchPreservesNativeArguments52C720(t *testing.T) {
 		}
 		return -17
 	}
-	if got := Nox_xxx_castPoison_52C720(spell.SPELL_POISON, second, owner, caster, arg, -3); got != -17 || calls != 1 || *arg != before {
+	if got := CastPoison_52C720(spell.SPELL_POISON, second, owner, caster, arg, -3); got != -17 || calls != 1 || *arg != before {
 		t.Fatalf("Poison result/calls/arg=%d/%d/%+v", got, calls, *arg)
 	}
 }

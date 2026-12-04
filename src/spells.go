@@ -236,12 +236,12 @@ func nox_xxx_spellBookReact_4FCB70() {
 // deliberately not normalized to a Go bool.
 func (s *Server) SpellAccept4FD400(
 	spellID spell.ID,
-	a2, obj3, obj4 *server.Object,
-	sa *server.SpellAcceptArg,
-	lvl int32,
+	source, owner, castingObject *server.Object,
+	arg *server.SpellAcceptArg,
+	level int32,
 ) int32 {
 	return s.Server.SpellAccept4FD400(
-		spellID, a2, obj3, obj4, sa, lvl,
+		spellID, source, owner, castingObject, arg, level,
 		server.SpellAcceptRuntime4FD400{
 			CaptureMagic: func(id spell.ID, obj *server.Object) int32 {
 				if s.gameCaptureMagic4FDC10(id, obj) {
@@ -264,123 +264,123 @@ func (s *Server) SpellAccept4FD400(
 // original signed-dword return value is preserved across the ABI.
 func (s *Server) Nox_xxx_spellAccept4FD400(
 	spellID spell.ID,
-	a2, obj3, obj4 *server.Object,
-	sa *server.SpellAcceptArg,
-	lvl int,
+	source, owner, castingObject *server.Object,
+	arg *server.SpellAcceptArg,
+	level int,
 ) bool {
-	return s.SpellAccept4FD400(spellID, a2, obj3, obj4, sa, int32(lvl)) != 0
+	return s.SpellAccept4FD400(spellID, source, owner, castingObject, arg, int32(level)) != 0
 }
 
 func (s *Server) spellAcceptInstant4FD400(
 	spellID spell.ID,
-	a2, obj3, obj4 *server.Object,
-	sa *server.SpellAcceptArg,
-	lvl int32,
+	source, owner, castingObject *server.Object,
+	arg *server.SpellAcceptArg,
+	level int32,
 ) int32 {
-	var fnc func(spell.ID, *server.Object, *server.Object, *server.Object, *server.SpellAcceptArg, int) int
+	var cast func(spell.ID, *server.Object, *server.Object, *server.Object, *server.SpellAcceptArg, int) int
 	switch spellID {
 	case spell.SPELL_ANCHOR:
-		fnc = castAnchor
+		cast = castAnchor
 	case spell.SPELL_ARACHNAPHOBIA:
-		fnc = legacy.Nox_xxx_spellArachna_52DC80
+		cast = legacy.CastArachnaphobia_52DC80
 	case spell.SPELL_BLIND:
-		fnc = castBlind
+		cast = castBlind
 	case spell.SPELL_BURN:
-		fnc = legacy.Nox_xxx_castBurn_52C3E0
+		cast = legacy.CastBurn_52C3E0
 	case spell.SPELL_CLEANSING_FLAME, spell.SPELL_CLEANSING_MANA_FLAME:
-		fnc = legacy.Nox_xxx_spellCastCleansingFlame_52D5C0
+		cast = legacy.CastCleansingFlame_52D5C0
 	case spell.SPELL_CONFUSE:
-		fnc = legacy.Nox_xxx_castConfuse_52C1E0
+		cast = legacy.Nox_xxx_castConfuse_52C1E0
 	case spell.SPELL_COUNTERSPELL:
-		fnc = nox_xxx_castCounterSpell_52BBB0
+		cast = nox_xxx_castCounterSpell_52BBB0
 	case spell.SPELL_CURE_POISON:
-		fnc = castCurePoison
+		cast = castCurePoison
 	case spell.SPELL_DEATH:
-		fnc = castDeath
+		cast = castDeath
 	case spell.SPELL_DEATH_RAY:
-		fnc = castDeathRay
+		cast = castDeathRay
 	case spell.SPELL_DETECT_MAGIC:
-		fnc = castDetectMagic
+		cast = castDetectMagic
 	case spell.SPELL_DETONATE_GLYPHS:
-		fnc = castDetonateGlyphs
+		cast = castDetonateGlyphs
 	case spell.SPELL_EARTHQUAKE:
-		fnc = legacy.Nox_xxx_castEquake_52DE40
+		cast = legacy.CastEarthquake_52DE40
 	case spell.SPELL_FEAR:
-		fnc = castFear
+		cast = castFear
 	case spell.SPELL_FIREBALL:
-		fnc = s.castFireball52C790
+		cast = s.castFireball52C790
 	case spell.SPELL_FIST:
-		fnc = legacy.Nox_xxx_castFist_52D3C0
+		cast = legacy.CastFist_52D3C0
 	case spell.SPELL_FREEZE:
-		fnc = castFreeze
+		cast = castFreeze
 	case spell.SPELL_FUMBLE:
-		fnc = legacy.Nox_xxx_castFumble_52C060
+		cast = legacy.CastFumble_52C060
 	case spell.SPELL_GLYPH:
-		fnc = castGlyph
+		cast = castGlyph
 	case spell.SPELL_HASTE:
-		fnc = castHaste
+		cast = castHaste
 	case spell.SPELL_INFRAVISION:
-		fnc = castInfravision
+		cast = castInfravision
 	case spell.SPELL_INVERSION:
-		fnc = legacy.Sub_52BEB0
+		cast = legacy.CastInversion_52BEB0
 	case spell.SPELL_INVISIBILITY:
-		fnc = castInvisibility
+		cast = castInvisibility
 	case spell.SPELL_INVULNERABILITY:
-		fnc = castInvulnerability
+		cast = castInvulnerability
 	case spell.SPELL_LESSER_HEAL:
-		fnc = castLesserHeal52DD50
+		cast = castLesserHeal52DD50
 	case spell.SPELL_LIGHT:
-		fnc = castLight
+		cast = castLight
 	case spell.SPELL_LOCK:
-		fnc = legacy.Nox_xxx_castLock_52CE90
+		cast = legacy.CastLock_52CE90
 	case spell.SPELL_MARK:
-		fnc = legacy.Sub_52CA80
+		cast = legacy.CastMark_52CA80
 	case spell.SPELL_MARK_1, spell.SPELL_MARK_2, spell.SPELL_MARK_3, spell.SPELL_MARK_4:
-		fnc = legacy.Sub_52CBD0
+		cast = legacy.CastMarkSlot_52CBD0
 	case spell.SPELL_MAGIC_MISSILE:
-		fnc = s.spells.missiles.Cast
+		cast = s.spells.missiles.Cast
 	case spell.SPELL_METEOR:
-		fnc = legacy.Nox_xxx_castMeteor_52D9D0
+		cast = legacy.CastMeteor_52D9D0
 	case spell.SPELL_METEOR_SHOWER:
-		fnc = legacy.Nox_xxx_castMeteorShower_52D8A0
+		cast = legacy.CastMeteorShower_52D8A0
 	case spell.SPELL_NULLIFY:
-		fnc = castNullify
+		cast = castNullify
 	case spell.SPELL_PIXIE_SWARM:
-		fnc = s.castPixies540440
+		cast = s.castPixies540440
 	case spell.SPELL_POISON:
-		fnc = legacy.Nox_xxx_castPoison_52C720
+		cast = legacy.CastPoison_52C720
 	case spell.SPELL_PROTECTION_FROM_ELECTRICITY:
-		fnc = castProtectElectricity
+		cast = castProtectElectricity
 	case spell.SPELL_PROTECTION_FROM_FIRE:
-		fnc = castProtectFire
+		cast = castProtectFire
 	case spell.SPELL_PROTECTION_FROM_POISON:
-		fnc = castProtectPoison
+		cast = castProtectPoison
 	case spell.SPELL_PULL:
-		fnc = legacy.Nox_xxx_castPull_52BFA0
+		cast = legacy.CastPull_52BFA0
 	case spell.SPELL_PUSH:
-		fnc = legacy.Nox_xxx_castPush_52C000
+		cast = legacy.CastPush_52C000
 	case spell.SPELL_RESTORE_HEALTH, spell.SPELL_WINK:
-		fnc = castRestoreHealth52BF20
+		cast = castRestoreHealth52BF20
 	case spell.SPELL_RESTORE_MANA:
-		fnc = castRestoreMana52BF50
+		cast = castRestoreMana52BF50
 	case spell.SPELL_RUN:
-		fnc = castRun
+		cast = castRun
 	case spell.SPELL_SHOCK:
-		fnc = legacy.Nox_xxx_useShock_52C5A0
+		cast = legacy.Nox_xxx_useShock_52C5A0
 	case spell.SPELL_SLOW:
-		fnc = castSlow
+		cast = castSlow
 	case spell.SPELL_STUN:
-		fnc = legacy.Nox_xxx_castStun_52C2C0
+		cast = legacy.Nox_xxx_castStun_52C2C0
 	case spell.SPELL_TELEKINESIS:
-		fnc = legacy.Nox_xxx_castTelekinesis_52D330
+		cast = legacy.CastTelekinesis_52D330
 	case spell.SPELL_TOXIC_CLOUD:
-		fnc = legacy.Nox_xxx_castToxicCloud_52DB60
+		cast = legacy.CastToxicCloud_52DB60
 	case spell.SPELL_TRIGGER_GLYPH:
-		fnc = legacy.Sub_52CCD0
+		cast = legacy.CastTriggerGlyph_52CCD0
 	case spell.SPELL_VAMPIRISM:
-		fnc = castVampirism
+		cast = castVampirism
 	case spell.SPELL_VILLAIN:
-		fnc = castVillain
+		cast = castVillain
 	case spell.ID(6), spell.ID(18), spell.ID(57), spell.ID(63):
 		// GAME.EXE 0052BBA0, 0052BF00, 0052CA70 and 0052D190 are
 		// one-instruction success callbacks.
@@ -390,7 +390,7 @@ func (s *Server) spellAcceptInstant4FD400(
 		// original default-success behavior if the table is extended.
 		return 1
 	}
-	return int32(fnc(spellID, a2, obj3, obj4, sa, int(lvl)))
+	return int32(cast(spellID, source, owner, castingObject, arg, int(level)))
 }
 
 func spellAcceptBool4FD400(ok bool) int32 {
@@ -402,12 +402,12 @@ func spellAcceptBool4FD400(ok bool) int32 {
 
 func (s *Server) spellAcceptDuration4FD400(
 	spellID spell.ID,
-	a2, obj3, obj4 *server.Object,
-	sa *server.SpellAcceptArg,
-	lvl int32,
+	source, owner, castingObject *server.Object,
+	arg *server.SpellAcceptArg,
+	castLevel int32,
 	timeout uint32,
 ) int32 {
-	level := int(lvl)
+	level := int(castLevel)
 	var create, update, destroy unsafe.Pointer
 	switch spellID {
 	case spell.SPELL_BLINK:
@@ -496,7 +496,7 @@ func (s *Server) spellAcceptDuration4FD400(
 	default:
 		return 1
 	}
-	return spellAcceptBool4FD400(s.spells.duration.New(spellID, a2, obj3, obj4, sa, level, create, update, destroy, timeout))
+	return spellAcceptBool4FD400(s.spells.duration.New(spellID, source, owner, castingObject, arg, level, create, update, destroy, timeout))
 }
 
 func nox_xxx_castSpellByUser_4FDD20(spellID int32, caster *server.Object, arg *server.SpellAcceptArg) int32 {

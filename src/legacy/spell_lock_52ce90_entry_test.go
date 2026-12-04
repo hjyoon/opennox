@@ -60,7 +60,7 @@ func TestLockCastNativeEntry52CE90(t *testing.T) {
 	GetServer = func() Server { return &lockCastLegacyServer52CE90{srv: s} }
 	beforeSecond, beforeCaster, beforeAim := *second, *caster, *aim
 	t.Logf("native second=%p caster=%p aim=%p", second, caster, aim)
-	if got := Nox_xxx_castLock_52CE90(spell.SPELL_LOCK, second, caster, aim, nil, math.MinInt32); got != 0 ||
+	if got := CastLock_52CE90(spell.SPELL_LOCK, second, caster, aim, nil, math.MinInt32); got != 0 ||
 		*second != beforeSecond || *caster != beforeCaster || *aim != beforeAim {
 		t.Fatalf("Lock empty native map result=%d or selector records changed", got)
 	}

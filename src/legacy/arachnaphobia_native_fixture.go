@@ -42,7 +42,7 @@ func arachnaphobiaLayoutC() (out [9]uintptr) {
 
 func arachnaphobiaActualCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
-		return int32(Nox_xxx_spellArachna_52DC80(spell.ID(id), second, owner, caster, arg, int(level)))
+		return int32(CastArachnaphobia_52DC80(spell.ID(id), second, owner, caster, arg, int(level)))
 	}
 	return int32(C.arachnaphobia_call_C(C.int(route), C.int(id), asObjectC(second), asObjectC(owner), asObjectC(caster), unsafe.Pointer(arg)))
 }

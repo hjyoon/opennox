@@ -36,7 +36,7 @@ func TestTriggerGlyphPublicSelector52CCD0KeepsPointersAndSignedResult(t *testing
 		}
 		return math.MinInt32
 	}
-	if got := Sub_52CCD0(spell.ID(math.MinInt32), second, caster, fourth, arg, math.MinInt32); got != math.MinInt32 || calls != 1 {
+	if got := CastTriggerGlyph_52CCD0(spell.ID(math.MinInt32), second, caster, fourth, arg, math.MinInt32); got != math.MinInt32 || calls != 1 {
 		t.Fatalf("signed selector result/calls=%d/%d", got, calls)
 	}
 }

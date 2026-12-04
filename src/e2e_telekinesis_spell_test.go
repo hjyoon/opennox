@@ -119,7 +119,7 @@ func TestE2ETelekinesisFixtureDoesNotSupplyResults(t *testing.T) {
 			return true
 		}
 		switch method.Sel.Name {
-		case "BuffApply", "BuffOff", "TelekinesisUpdate53D330", "Nox_xxx_castTelekinesis_52D330":
+		case "BuffApply", "BuffOff", "TelekinesisUpdate53D330", "CastTelekinesis_52D330":
 			t.Errorf("fixture bypasses live cast/update: %s", method.Sel.Name)
 		case "DelayedDelete":
 			if len(call.Args) == 1 {

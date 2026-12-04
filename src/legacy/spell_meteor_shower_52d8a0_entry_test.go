@@ -43,7 +43,7 @@ func TestMeteorShowerCastGoDispatchPreservesNativeArguments52D8A0(t *testing.T) 
 			}
 			return -17
 		}
-		if got := Nox_xxx_castMeteorShower_52D8A0(spell.SPELL_METEOR_SHOWER, second, owner, caster, arg, level); got != -17 || calls != 1 || *arg != before {
+		if got := CastMeteorShower_52D8A0(spell.SPELL_METEOR_SHOWER, second, owner, caster, arg, level); got != -17 || calls != 1 || *arg != before {
 			t.Fatalf("dispatch result/calls/arg=%d/%d/%+v", got, calls, *arg)
 		}
 	}
@@ -68,7 +68,7 @@ func TestMeteorShowerCastGoEntryReadsNativeArgument52D8A0(t *testing.T) {
 	beforeCaster, beforeArg := *caster, *arg
 	// No dispatch replacement: the public entry must read the actual C-owned
 	// native argument and reach the ordinary out-of-grid trace rejection.
-	if got := Nox_xxx_castMeteorShower_52D8A0(spell.SPELL_METEOR_SHOWER, nil, nil, caster, arg, 3); got != 0 ||
+	if got := CastMeteorShower_52D8A0(spell.SPELL_METEOR_SHOWER, nil, nil, caster, arg, 3); got != 0 ||
 		*cache != 321 || *caster != beforeCaster || *arg != beforeArg {
 		t.Fatalf("entry result/cache=%d/%d", got, *cache)
 	}

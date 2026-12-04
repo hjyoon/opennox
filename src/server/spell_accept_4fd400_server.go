@@ -27,15 +27,15 @@ type spellAcceptNativeDeps4FD400 struct {
 
 func spellAcceptNative4FD400(
 	spellID int32,
-	second, third, fourth *Object,
+	source, owner, castingObject *Object,
 	arg *SpellAcceptArg,
 	level int32,
 	deps spellAcceptNativeDeps4FD400,
 ) int32 {
 	return spellAccept4FD400(spellAcceptHooks4FD400[*Object, *SpellAcceptArg]{
 		loadSpellArg:  func() int32 { return spellID },
-		loadThirdArg:  func() *Object { return third },
-		loadSecondArg: func() *Object { return second },
+		loadOwner:     func() *Object { return owner },
+		loadSource:    func() *Object { return source },
 		loadAcceptArg: func() *SpellAcceptArg { return arg },
 		spellHasFlags: deps.spellHasFlags,
 		loadTarget: func(arg *SpellAcceptArg) *Object {
@@ -50,22 +50,22 @@ func spellAcceptNative4FD400(
 		audio: func(id int32, obj *Object, _, _ int32) {
 			deps.runtime.Audio(sound.ID(id), obj)
 		},
-		loadLevelArg:  func() int32 { return level },
-		loadFourthArg: func() *Object { return fourth },
-		tickRate:      deps.tickRate,
-		plasmaTime:    deps.runtime.PlasmaTime,
-		instant: func(id int32, second, third, fourth *Object, arg *SpellAcceptArg, level int32) int32 {
-			return deps.runtime.Instant(spell.ID(id), second, third, fourth, arg, level)
+		loadLevelArg:      func() int32 { return level },
+		loadCastingObject: func() *Object { return castingObject },
+		tickRate:          deps.tickRate,
+		plasmaTime:        deps.runtime.PlasmaTime,
+		instant: func(id int32, source, owner, castingObject *Object, arg *SpellAcceptArg, level int32) int32 {
+			return deps.runtime.Instant(spell.ID(id), source, owner, castingObject, arg, level)
 		},
 		duration: func(
 			_ spellAcceptDispatch4FD400,
 			id int32,
-			second, third, fourth *Object,
+			source, owner, castingObject *Object,
 			arg *SpellAcceptArg,
 			level int32,
 			timeout uint32,
 		) int32 {
-			return deps.runtime.Duration(spell.ID(id), second, third, fourth, arg, level, timeout)
+			return deps.runtime.Duration(spell.ID(id), source, owner, castingObject, arg, level, timeout)
 		},
 	})
 }
@@ -90,13 +90,13 @@ func spellAcceptServerDeps4FD400(s *Server, runtime SpellAcceptRuntime4FD400) sp
 //go:noinline
 func (s *Server) SpellAccept4FD400(
 	spellID spell.ID,
-	second, third, fourth *Object,
+	source, owner, castingObject *Object,
 	arg *SpellAcceptArg,
 	level int32,
 	runtime SpellAcceptRuntime4FD400,
 ) int32 {
 	return spellAcceptNative4FD400(
-		int32(spellID), second, third, fourth, arg, level,
+		int32(spellID), source, owner, castingObject, arg, level,
 		spellAcceptServerDeps4FD400(s, runtime),
 	)
 }

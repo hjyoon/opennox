@@ -35,7 +35,7 @@ func TestToxicCloudCastGoEntryForwardsNativePointers52DB60(t *testing.T) {
 			}
 			return -17
 		}
-		if got := Nox_xxx_castToxicCloud_52DB60(spell.SPELL_TOXIC_CLOUD, second, owner, caster, arg, level); got != -17 || calls != 1 || *arg != before {
+		if got := CastToxicCloud_52DB60(spell.SPELL_TOXIC_CLOUD, second, owner, caster, arg, level); got != -17 || calls != 1 || *arg != before {
 			t.Fatalf("result=%d calls=%d argument=%+v", got, calls, *arg)
 		}
 	}
@@ -66,7 +66,7 @@ func TestToxicCloudCastNativeOpenTraceMissingType52DB60(t *testing.T) {
 			*cache = 0xffffffff
 			GetServer = func() Server { return &toxicCloudCastLegacyServer52DB60{srv: srv} }
 			beforeOwner, beforeCaster, beforeUpdate, beforeArg := *owner, *caster, *update, *arg
-			if got := Nox_xxx_castToxicCloud_52DB60(spell.SPELL_TOXIC_CLOUD, nil, owner, caster, arg, level); got != 1 ||
+			if got := CastToxicCloud_52DB60(spell.SPELL_TOXIC_CLOUD, nil, owner, caster, arg, level); got != 1 ||
 				*cache != 0xffffffff || *owner != beforeOwner || *caster != beforeCaster || *update != beforeUpdate || *arg != beforeArg {
 				t.Fatalf("native open trace result=%d cache=%08x", got, *cache)
 			}

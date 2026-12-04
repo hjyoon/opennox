@@ -14,7 +14,7 @@ import (
 
 //export nox_xxx_castPoison_52C720
 func nox_xxx_castPoison_52C720(id C.int, second, owner, caster *C.nox_object_t, arg unsafe.Pointer, level C.int) C.int {
-	return C.int(Nox_xxx_castPoison_52C720(spell.ID(id),
+	return C.int(CastPoison_52C720(spell.ID(id),
 		asObjectS((*nox_object_t)(second)), asObjectS((*nox_object_t)(owner)),
 		asObjectS((*nox_object_t)(caster)), (*server.SpellAcceptArg)(arg), int(level)))
 }

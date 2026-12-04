@@ -385,7 +385,7 @@ func TestPoisonNativeDefaultBindings(t *testing.T) {
 
 func poisonCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
-		return int32(Nox_xxx_castPoison_52C720(spell.ID(id), second, owner, caster, arg, int(level)))
+		return int32(CastPoison_52C720(spell.ID(id), second, owner, caster, arg, int(level)))
 	}
 	return cfixture.PoisonCastNativeCall(route, id, second, owner, caster, arg, level)
 }

@@ -420,7 +420,7 @@ func TestCleansingFlameNativeDefaultOwned52D5C0(t *testing.T) {
 
 func cleansingFlameActualCall(route int, id int32, second, recipient, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
-		return int32(Nox_xxx_spellCastCleansingFlame_52D5C0(spell.ID(id), second, recipient, caster, arg, int(level)))
+		return int32(CastCleansingFlame_52D5C0(spell.ID(id), second, recipient, caster, arg, int(level)))
 	}
 	return cfixture.CleansingFlameActualCall(route, id, second, recipient, caster, arg, level)
 }

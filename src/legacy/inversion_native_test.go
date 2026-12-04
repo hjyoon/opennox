@@ -346,7 +346,7 @@ func TestInversionNativeDefaultBindings(t *testing.T) {
 
 func inversionNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
-		return int32(Sub_52BEB0(spell.ID(id), second, owner, caster, arg, int(level)))
+		return int32(CastInversion_52BEB0(spell.ID(id), second, owner, caster, arg, int(level)))
 	}
 	return cfixture.InversionNativeCall(route, id, second, owner, caster)
 }

@@ -90,7 +90,7 @@ func TestE2EMarkSlotsFixtureDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	protected := map[string]bool{"ObjOwner": true, "Field29": true, "TeleportMarkers": true, "Field34": true, "Field32": true, "Field39": true, "TeleportMarkerCharges": true, "Cur": true, "ManaCur": true, "Buffs": true, "BuffsDur": true, "BuffsPower": true, "NetCode": true, "ScriptIDVal": true}
-	forbidden := map[string]bool{"CastMarkSlot52CBD0": true, "Sub_52CBD0": true, "EventObj": true, "NetSendPacketXxx0": true, "SetOwner": true, "SetFrame": true, "ResetRandom": true, "Srand": true, "audioEventObj": true}
+	forbidden := map[string]bool{"CastMarkSlot52CBD0": true, "CastMarkSlot_52CBD0": true, "EventObj": true, "NetSendPacketXxx0": true, "SetOwner": true, "SetFrame": true, "ResetRandom": true, "Srand": true, "audioEventObj": true}
 	ast.Inspect(file, func(n ast.Node) bool {
 		if assignment, ok := n.(*ast.AssignStmt); ok {
 			for _, lhs := range assignment.Lhs {

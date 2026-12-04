@@ -494,7 +494,7 @@ func TestBurnNativeDefaultBindings(t *testing.T) {
 
 func burnCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
-		return int32(Nox_xxx_castBurn_52C3E0(spell.ID(id), second, owner, caster, arg, int(level)))
+		return int32(CastBurn_52C3E0(spell.ID(id), second, owner, caster, arg, int(level)))
 	}
 	return cfixture.BurnCastNativeCall(route, id, second, owner, caster, arg)
 }

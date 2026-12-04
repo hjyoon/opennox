@@ -35,7 +35,7 @@ func TestLockPublicSelector52CE90KeepsSixArgumentsAndSignedResult(t *testing.T) 
 		}
 		return math.MinInt32
 	}
-	if got := Nox_xxx_castLock_52CE90(spell.ID(math.MinInt32), second, caster, aim, arg, math.MinInt32); got != math.MinInt32 || calls != 1 {
+	if got := CastLock_52CE90(spell.ID(math.MinInt32), second, caster, aim, arg, math.MinInt32); got != math.MinInt32 || calls != 1 {
 		t.Fatalf("result/calls=%d/%d", got, calls)
 	}
 }

@@ -68,7 +68,7 @@ func TestTelekinesisCastEntryNativePointers52D330(t *testing.T) {
 			}
 			return -17
 		}
-		if got := Nox_xxx_castTelekinesis_52D330(spell.SPELL_TELEKINESIS, second, owner, caster, arg, power); got != -17 || calls != 1 || *arg != before {
+		if got := CastTelekinesis_52D330(spell.SPELL_TELEKINESIS, second, owner, caster, arg, power); got != -17 || calls != 1 || *arg != before {
 			t.Fatalf("native result=%d calls=%d acceptance=%+v", got, calls, *arg)
 		}
 	}

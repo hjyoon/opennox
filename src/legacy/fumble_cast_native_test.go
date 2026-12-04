@@ -434,7 +434,7 @@ func TestFumbleNativeDefaultBindings(t *testing.T) {
 
 func fumbleCastNativeCall(route int, id int32, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 	if route == 2 {
-		return int32(Nox_xxx_castFumble_52C060(spell.ID(id), second, owner, caster, arg, int(level)))
+		return int32(CastFumble_52C060(spell.ID(id), second, owner, caster, arg, int(level)))
 	}
 	return cfixture.FumbleCastNativeCall(route, id, second, owner, caster, arg)
 }

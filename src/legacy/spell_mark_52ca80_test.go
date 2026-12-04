@@ -43,7 +43,7 @@ func TestMarkPublicSelector52CA80KeepsSixArgumentsAndSignedResult(t *testing.T) 
 				}
 				return math.MinInt32
 			}
-			if got := Sub_52CA80(spell.ID(math.MinInt32), second, caster, aim, arg, level); got != math.MinInt32 || calls != 1 {
+			if got := CastMark_52CA80(spell.ID(math.MinInt32), second, caster, aim, arg, level); got != math.MinInt32 || calls != 1 {
 				t.Fatalf("selector result/calls=%d/%d", got, calls)
 			}
 		})
@@ -71,7 +71,7 @@ func TestMarkNative52CA80SharesLiveGlyphCacheNotRetiredBlob(t *testing.T) {
 			// An ordinary unregistered type lookup really returns nil. For
 			// players the original sounds and succeeds without refilling;
 			// non-players must not inspect their update data at all.
-			if got := Sub_52CA80(spell.SPELL_MARK, nil, caster, nil, nil, math.MinInt32); got != 1 ||
+			if got := CastMark_52CA80(spell.SPELL_MARK, nil, caster, nil, nil, math.MinInt32); got != 1 ||
 				*caster != beforeCaster || *data != beforeData || *cache != 321 || *retired != 654 {
 				t.Fatalf("real missing-type result/cache/blob=%d/%d/%d", got, *cache, *retired)
 			}
@@ -115,7 +115,7 @@ func TestMarkNative52CA80MoveBindingAndPackedRecharge(t *testing.T) {
 				}
 				marker.PosVec = point
 			}
-			if got := Sub_52CA80(spell.SPELL_MARK, nil, caster, aim, nil, math.MinInt32); got != 1 || data.TeleportMarkerCharges != 0x10203003 || data.TeleportMarkers[0].Field34 != 100 {
+			if got := CastMark_52CA80(spell.SPELL_MARK, nil, caster, aim, nil, math.MinInt32); got != 1 || data.TeleportMarkerCharges != 0x10203003 || data.TeleportMarkers[0].Field34 != 100 {
 				t.Fatalf("native move result/charges/frame=%d/%08x/%d", got, data.TeleportMarkerCharges, data.TeleportMarkers[0].Field34)
 			}
 			wantCalls, wantPoint := 1, aim.PosVec

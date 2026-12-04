@@ -63,7 +63,7 @@ func TestToxicCloudCastNativeEntry52DB60(t *testing.T) {
 	beforeSecond, beforeOwner, beforeCaster, beforeArg := *second, *owner, *caster, *arg
 	// Real MapTraceRay rejects an out-of-map source before wall allocation,
 	// with no supplied trace, allocation, or cast result.
-	if got := Nox_xxx_castToxicCloud_52DB60(spell.SPELL_TOXIC_CLOUD, second, owner, caster, arg, 1); got != 0 ||
+	if got := CastToxicCloud_52DB60(spell.SPELL_TOXIC_CLOUD, second, owner, caster, arg, 1); got != 0 ||
 		*cache != 321 || *second != beforeSecond || *owner != beforeOwner || *caster != beforeCaster || *arg != beforeArg {
 		t.Fatalf("Toxic Cloud blocked entry changed state: result=%d cache=%d", got, *cache)
 	}

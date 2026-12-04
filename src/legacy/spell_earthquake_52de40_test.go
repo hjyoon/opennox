@@ -68,7 +68,7 @@ func TestEarthquakeCastEntryNativePointers52DE40(t *testing.T) {
 			}
 			return -17
 		}
-		if got := Nox_xxx_castEquake_52DE40(spell.SPELL_EARTHQUAKE, second, owner, caster, arg, power); got != -17 || calls != 1 || *arg != before {
+		if got := CastEarthquake_52DE40(spell.SPELL_EARTHQUAKE, second, owner, caster, arg, power); got != -17 || calls != 1 || *arg != before {
 			t.Fatalf("native result=%d calls=%d acceptance=%+v", got, calls, *arg)
 		}
 	}
@@ -94,7 +94,7 @@ func TestEarthquakeCastNativeBridgeDWORDLevel52DE40(t *testing.T) {
 	for _, power := range powers {
 		// Real bridge, real memmap DWORD and real map/sound/quake services.
 		// Empty balance and no indexed units do not avoid reading caster.Pos.
-		if got := Nox_xxx_castEquake_52DE40(spell.SPELL_EARTHQUAKE, nil, nil, caster, nil, power); got != 1 || *level != uint32(power) || *caster != before {
+		if got := CastEarthquake_52DE40(spell.SPELL_EARTHQUAKE, nil, nil, caster, nil, power); got != 1 || *level != uint32(power) || *caster != before {
 			t.Fatalf("native bridge result/cache/source=%d/%#x/%p power=%d", got, *level, caster, power)
 		}
 	}

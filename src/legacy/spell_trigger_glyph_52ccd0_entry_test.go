@@ -60,7 +60,7 @@ func TestTriggerGlyphNativeEntry52CCD0(t *testing.T) {
 	wantObject, wantCaster, wantArg := *worldObject, *caster, *arg
 	// Neither this unit nor any ancestor is the caster. The original returns
 	// zero without looking up a type, sound or death service.
-	if got := Sub_52CCD0(spell.SPELL_TRIGGER_GLYPH, worldObject, caster, worldObject, arg, 1); got != 0 ||
+	if got := CastTriggerGlyph_52CCD0(spell.SPELL_TRIGGER_GLYPH, worldObject, caster, worldObject, arg, 1); got != 0 ||
 		*worldObject != wantObject || *caster != wantCaster || *arg != wantArg || srv.Objs.First() != worldObject {
 		t.Fatalf("TriggerGlyph no-owned-glyph entry changed state: result=%d", got)
 	}

@@ -112,7 +112,7 @@ func TestE2EMeteorPlayerObserverDoesNotSupplyResults(t *testing.T) {
 		"Field330": true, "Damage": true, "ObjOwner": true, "UpdateData": true, "ZVal": true, "Field27": true, "VerticalSpeed": true,
 		"Field29": true, "BounceScaleBits": true, "XStatusFlags": true, "ObjFlags": true, "DamageSource": true, "Field131": true, "DamageType": true,
 		"Field21": true, "Field57": true, "Field75": true, "Field76": true}
-	calls := map[string]bool{"CastMeteor52D9D0": true, "Nox_xxx_castMeteor_52D9D0": true, "MonsterActionCast5413B0": true,
+	calls := map[string]bool{"CastMeteor52D9D0": true, "CastMeteor_52D9D0": true, "MonsterActionCast5413B0": true,
 		"MeteorUpdate53D6E0": true, "CallDamage": true, "DefaultDamageWorld4E0B30": true, "Raise": true,
 		"DrawImageAt": true, "NetSendPacketXxx": true, "NetSendPacketXxx0": true, "SetHealth": true,
 		"SetMaxHealth": true, "DelayedDelete": true, "SetOwner": true}

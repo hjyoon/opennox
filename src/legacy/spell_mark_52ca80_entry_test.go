@@ -63,7 +63,7 @@ func TestMarkCastNativeEntry52CA80(t *testing.T) {
 	GetServer = func() Server { return &markCastLegacyServer52CA80{srv: new(server.Server)} }
 	beforeSecond, beforeCaster, beforeArg := *second, *caster, *arg
 	t.Logf("native second=%p caster=%p argument=%p", second, caster, arg)
-	if got := Sub_52CA80(spell.SPELL_MARK, second, caster, nil, arg, math.MinInt32); got != 1 ||
+	if got := CastMark_52CA80(spell.SPELL_MARK, second, caster, nil, arg, math.MinInt32); got != 1 ||
 		*second != beforeSecond || *caster != beforeCaster || *arg != beforeArg || *cache != 0x5678 {
 		t.Fatalf("Mark non-player result=%d or selector records/cache changed", got)
 	}

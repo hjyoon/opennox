@@ -37,7 +37,7 @@ func TestCleansingFlameCastPublicPointerForwarding52D5C0(t *testing.T) {
 				}
 				return -123
 			}
-			if got := Nox_xxx_spellCastCleansingFlame_52D5C0(id, second, recipient, caster, arg, level); got != -123 || calls != 1 {
+			if got := CastCleansingFlame_52D5C0(id, second, recipient, caster, arg, level); got != -123 || calls != 1 {
 				t.Fatalf("public result/calls=%d/%d", got, calls)
 			}
 		}
@@ -87,7 +87,7 @@ func TestCleansingFlameCastNativeEntry52D5C0(t *testing.T) {
 	t.Logf("native second=%p owned-first=%p owned-last=%p argument=%p", second, firstOwned, lastOwned, arg)
 	// Matching the second owned unit must reject before dereferencing the
 	// unused argument or nil caster; the original nil-recipient helper exits.
-	if got := Nox_xxx_spellCastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_FLAME, second, nil, nil, arg, 1); got != 0 ||
+	if got := CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_FLAME, second, nil, nil, arg, 1); got != 0 ||
 		*second != beforeSecond || *firstOwned != beforeFirst || *lastOwned != beforeLast || *arg != beforeArg {
 		t.Fatalf("owned-list rejection result=%d, native records changed", got)
 	}

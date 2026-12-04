@@ -54,7 +54,7 @@ func TestMarkSlotCastNativeEntry52CBD0(t *testing.T) {
 	beforeSecond, beforeCaster, beforeArg := *second, *caster, *arg
 	t.Logf("native second=%p caster=%p argument=%p", second, caster, arg)
 	for id := spell.SPELL_MARK_1; id <= spell.SPELL_MARK_4; id++ {
-		if got := Sub_52CBD0(id, second, caster, nil, arg, math.MinInt32); got != 1 ||
+		if got := CastMarkSlot_52CBD0(id, second, caster, nil, arg, math.MinInt32); got != 1 ||
 			*second != beforeSecond || *caster != beforeCaster || *arg != beforeArg || *cache != 0x5678 {
 			t.Fatalf("Mark slot id=%d non-player result=%d or selector records/cache changed", id, got)
 		}

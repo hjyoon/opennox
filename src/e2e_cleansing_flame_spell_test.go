@@ -229,7 +229,7 @@ func TestE2ECleansingFlameObserversNeverSupplyResults(t *testing.T) {
 	}
 	calls := map[string]bool{
 		"CallDamage": true, "FlameCleanseUpdate53D510": true, "CastCleansingFlame52D5C0": true,
-		"Nox_xxx_spellCastCleansingFlame_52D5C0": true, "MonsterActionCast5413B0": true,
+		"CastCleansingFlame_52D5C0": true, "MonsterActionCast5413B0": true,
 		"NetClientPredictLinear523530": true, "AddToMsgListCli": true, "List5Add": true,
 		"handleClientPredictLinearPacketNative48EA70": true, "Seed": true, "IntClamp": true,
 		"SetHealth": true, "SetMaxHealth": true, "SetMana": true, "DelayedDelete": true,

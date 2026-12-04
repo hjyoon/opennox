@@ -36,7 +36,7 @@ func TestArachnaphobiaCastGoEntryForwardsNativePointers52DC80(t *testing.T) {
 				}
 				return -17
 			}
-			if got := Nox_xxx_spellArachna_52DC80(spell.SPELL_ARACHNAPHOBIA, second, owner, caster, arg, level); got != -17 || calls != 1 ||
+			if got := CastArachnaphobia_52DC80(spell.SPELL_ARACHNAPHOBIA, second, owner, caster, arg, level); got != -17 || calls != 1 ||
 				*second != beforeSecond || *owner != beforeOwner || *caster != beforeCaster || *arg != beforeArg {
 				t.Fatalf("result=%d calls=%d argument=%+v", got, calls, *arg)
 			}
@@ -68,7 +68,7 @@ func TestArachnaphobiaCastNativeOpenTraceMissingType52DC80(t *testing.T) {
 			*cache = 0xffffffff
 			GetServer = func() Server { return &arachnaphobiaCastLegacyServer52DC80{srv: srv} }
 			beforeOwner, beforeCaster, beforeUpdate, beforeArg := *owner, *caster, *update, *arg
-			if got := Nox_xxx_spellArachna_52DC80(spell.SPELL_ARACHNAPHOBIA, nil, owner, caster, arg, level); got != 1 ||
+			if got := CastArachnaphobia_52DC80(spell.SPELL_ARACHNAPHOBIA, nil, owner, caster, arg, level); got != 1 ||
 				*cache != 0xffffffff || *owner != beforeOwner || *caster != beforeCaster || *update != beforeUpdate || *arg != beforeArg {
 				t.Fatalf("native open trace result=%d cache=%08x", got, *cache)
 			}

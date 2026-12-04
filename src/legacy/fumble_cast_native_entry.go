@@ -15,5 +15,5 @@ import (
 //export nox_xxx_castFumble_52C060
 func nox_xxx_castFumble_52C060(id C.int, second, owner, caster *C.nox_object_t, arg unsafe.Pointer) C.int {
 	// The original C ABI has five arguments. The Go selector's extra level is unused.
-	return C.int(Nox_xxx_castFumble_52C060(spell.ID(id), asObjectS((*nox_object_t)(second)), asObjectS((*nox_object_t)(owner)), asObjectS((*nox_object_t)(caster)), (*server.SpellAcceptArg)(arg), 0))
+	return C.int(CastFumble_52C060(spell.ID(id), asObjectS((*nox_object_t)(second)), asObjectS((*nox_object_t)(owner)), asObjectS((*nox_object_t)(caster)), (*server.SpellAcceptArg)(arg), 0))
 }

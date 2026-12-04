@@ -64,7 +64,7 @@ func TestArachnaphobiaCastNativeEntry52DC80(t *testing.T) {
 	GetServer = func() Server { return &arachnaphobiaCastLegacyServer52DC80{srv: new(server.Server)} }
 	beforeSecond, beforeOwner, beforeCaster, beforeArg := *second, *owner, *caster, *arg
 	t.Logf("native caster=%p owner=%p argument=%p cache=%p", caster, owner, arg, cache)
-	if got := Nox_xxx_spellArachna_52DC80(spell.SPELL_ARACHNAPHOBIA, second, owner, caster, arg, 1); got != 0 ||
+	if got := CastArachnaphobia_52DC80(spell.SPELL_ARACHNAPHOBIA, second, owner, caster, arg, 1); got != 0 ||
 		*cache != 321 || *second != beforeSecond || *owner != beforeOwner || *caster != beforeCaster || *arg != beforeArg {
 		t.Fatalf("Arachnaphobia blocked entry changed state: result=%d cache=%d", got, *cache)
 	}

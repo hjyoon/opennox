@@ -45,7 +45,7 @@ func TestFumbleCastGoEntryPreservesTarget52C060(t *testing.T) {
 	previous := GetServer
 	t.Cleanup(func() { GetServer = previous })
 	GetServer = func() Server { return &fumbleCastLegacyServer52C060{srv: new(server.Server)} }
-	if got := Nox_xxx_castFumble_52C060(spell.SPELL_FUMBLE, nil, nil, caster, arg, 3); got != 1 || *arg != before {
+	if got := CastFumble_52C060(spell.SPELL_FUMBLE, nil, nil, caster, arg, 3); got != 1 || *arg != before {
 		t.Fatalf("Fumble result/arg=%d/%+v", got, *arg)
 	}
 }
@@ -71,7 +71,7 @@ func TestFumbleCastGoDispatchPreservesNativeArguments52C060(t *testing.T) {
 		}
 		return -17
 	}
-	if got := Nox_xxx_castFumble_52C060(spell.SPELL_FUMBLE, second, owner, caster, arg, -3); got != -17 || calls != 1 || *arg != before {
+	if got := CastFumble_52C060(spell.SPELL_FUMBLE, second, owner, caster, arg, -3); got != -17 || calls != 1 || *arg != before {
 		t.Fatalf("Fumble result/calls/arg=%d/%d/%+v", got, calls, *arg)
 	}
 }

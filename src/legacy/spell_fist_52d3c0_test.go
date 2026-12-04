@@ -40,7 +40,7 @@ func TestFistCastGoDispatchPreservesNativeArguments52D3C0(t *testing.T) {
 		}
 		return -17
 	}
-	if got := Nox_xxx_castFist_52D3C0(spell.SPELL_FIST, second, owner, caster, arg, 3); got != -17 || calls != 1 || *arg != before {
+	if got := CastFist_52D3C0(spell.SPELL_FIST, second, owner, caster, arg, 3); got != -17 || calls != 1 || *arg != before {
 		t.Fatalf("result/calls/arg=%d/%d/%+v", got, calls, *arg)
 	}
 }

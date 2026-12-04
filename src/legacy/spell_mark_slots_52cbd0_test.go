@@ -36,7 +36,7 @@ func TestMarkSlotPublicSelector52CBD0KeepsSixArguments(t *testing.T) {
 				}
 				return math.MinInt32
 			}
-			if got := Sub_52CBD0(spell.ID(math.MinInt32), second, caster, aim, arg, level); got != math.MinInt32 || calls != 1 {
+			if got := CastMarkSlot_52CBD0(spell.ID(math.MinInt32), second, caster, aim, arg, level); got != math.MinInt32 || calls != 1 {
 				t.Fatalf("result/calls=%d/%d", got, calls)
 			}
 		})
@@ -94,7 +94,7 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 					actual.PosVec = point
 				}
 				before := *data
-				if got := Sub_52CBD0(spell.ID(46+index), nil, caster, aim, nil, math.MinInt32); got != 1 || *cache != 321 || *retired != 654 {
+				if got := CastMarkSlot_52CBD0(spell.ID(46+index), nil, caster, aim, nil, math.MinInt32); got != 1 || *cache != 321 || *retired != 654 {
 					t.Fatalf("result/cache/blob=%d/%d/%d", got, *cache, *retired)
 				}
 				if mode == "monster" || mode == "missing-type" {

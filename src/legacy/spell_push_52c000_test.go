@@ -56,7 +56,7 @@ func TestPushCastGoEntryPreservesNativePosition52C000(t *testing.T) {
 			t.Fatalf("Push radial arguments=%v/%g/%g/%g/%p/%d/%d", origin, outer, inner, force, source, callback, callbackArg)
 		}
 	}
-	if got := Nox_xxx_castPush_52C000(spell.SPELL_PUSH, second, owner, caster, arg, 3); got != 1 || calls != 1 || *arg != before {
+	if got := CastPush_52C000(spell.SPELL_PUSH, second, owner, caster, arg, 3); got != 1 || calls != 1 || *arg != before {
 		t.Fatalf("Push result/calls/arg=%d/%d/%+v", got, calls, *arg)
 	}
 }
@@ -82,7 +82,7 @@ func TestPushCastGoDispatchPreservesNativeArguments52C000(t *testing.T) {
 		}
 		return -17
 	}
-	if got := Nox_xxx_castPush_52C000(spell.SPELL_PUSH, second, owner, caster, arg, -3); got != -17 || calls != 1 || *arg != before {
+	if got := CastPush_52C000(spell.SPELL_PUSH, second, owner, caster, arg, -3); got != -17 || calls != 1 || *arg != before {
 		t.Fatalf("Push result/calls/arg=%d/%d/%+v", got, calls, *arg)
 	}
 }

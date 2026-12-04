@@ -56,7 +56,7 @@ func TestInversionSpell52BEB0RealSelectorAndOwnershipService(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(caster)) <= math.MaxUint32 || uintptr(unsafe.Pointer(missile)) <= math.MaxUint32) {
 				t.Fatal("selector fixture is not above 4 GiB")
 			}
-			if got := legacy.Sub_52BEB0(spell.SPELL_INVERSION, nil, owner, caster, nil, 5); got != 1 {
+			if got := legacy.CastInversion_52BEB0(spell.SPELL_INVERSION, nil, owner, caster, nil, 5); got != 1 {
 				t.Fatalf("real selector result=%d", got)
 			}
 			if mode == "targeted" {

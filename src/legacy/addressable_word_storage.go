@@ -7,9 +7,9 @@ type legacyAddressableWordState struct {
 	dword_587000_122956                     uint32
 	dword_587000_292488                     uint32
 	dword_587000_292492                     uint32
-	dword_5d4594_1062556                    uint32
-	dword_5d4594_1062560                    uint32
-	dword_5d4594_1062564                    uint32
+	inventoryAutoMapThingIndex_6D7C30       uint32 // GAME.EXE 0x466138 caches the AutoMap type.
+	inventoryGoldThingIndex_6D7C34          uint32 // GAME.EXE 0x4660AF caches the Gold type.
+	inventoryIdentifyThingIndex_6D7C38      uint32 // GAME.EXE 0x466104 caches the Identify type.
 	sentryRayCount_7170DC                   uint32
 	dword_5d4594_1548476                    uint32
 	dword_5d4594_1548480                    uint32

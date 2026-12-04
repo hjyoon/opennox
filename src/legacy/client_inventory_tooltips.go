@@ -47,7 +47,7 @@ func inventoryPanelTooltip(packed uint32) int32 {
 
 func inventoryTooltipText(point *ntype.Point32) *uint16 {
 	if inventoryPointInRect(point, 0x587000, 136336) {
-		if memmap.Uint8(0x5D4594, 1049870) == 1 {
+		if memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 1 {
 			return nil
 		}
 		slot := inventoryStateEquippedZone465990(*point)
@@ -59,7 +59,7 @@ func inventoryTooltipText(point *ntype.Point32) *uint16 {
 		}
 		return inventoryLocalizedString("ToolTipDrag")
 	}
-	if memmap.Uint8(0x5D4594, 1049869) != 0 {
+	if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) != 0 {
 		return nil
 	}
 	var row, column int32
@@ -72,8 +72,8 @@ func inventoryTooltipText(point *ntype.Point32) *uint16 {
 	default:
 		return nil
 	}
-	legacyWords.dword_5d4594_1049796_inventory_click_column_index = legacyUint32(column)
-	legacyWords.dword_5d4594_1049800_inventory_click_row_index = legacyUint32(row)
+	legacyWords.inventoryClickColumn_6D4A58 = legacyUint32(column)
+	legacyWords.inventoryClickRow_6D4A5C = legacyUint32(row)
 	if inventoryStateBounds464B40(column, row) != 0 {
 		drawable := inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
 		if drawable != nil {

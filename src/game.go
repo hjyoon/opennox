@@ -617,7 +617,7 @@ func initGameSession435CC0() error {
 	}
 	execGameStartupCommands(ctx)
 	legacy.Sub_4951C0()
-	legacy.Sub_465DE0(0)
+	legacy.SetInventoryQuestLevel_465DE0(0)
 	return nil
 }
 

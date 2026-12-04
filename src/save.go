@@ -187,7 +187,7 @@ func clientSavePlayerChar(path string, data []byte) int {
 
 	save := clientCurSave()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		save.Stage = byte(legacy.Get_dword_5d4594_1049844())
+		save.Stage = byte(legacy.InventoryQuestLevel_6D4A88())
 	} else {
 		save.Stage = 0
 	}

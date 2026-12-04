@@ -9,6 +9,10 @@ import (
 )
 
 const (
+	journalContentHeightOffset_6D8524 = 1064848 // GAME.EXE 0x469D25 stores the content height.
+)
+
+const (
 	clientJournalWidth     = 260
 	clientJournalHeight    = 150
 	clientJournalTextInset = 10
@@ -47,7 +51,7 @@ func Nox_xxx_cliBuildJournalString_469BC0() {
 		text := clientJournalText(strings, entry)
 		height += fontHeight + render.GetStringSizeWrapped(nil, text, clientJournalTextWidth).Y
 	}
-	*memmap.PtrUint32(0x5D4594, 1064848) = uint32(max(0, height))
+	*memmap.PtrUint32(0x5D4594, journalContentHeightOffset_6D8524) = uint32(max(0, height))
 }
 
 func journalEntryAddLegacy427500(unit *server.Object, message string, entryType uint16) *server.PlayerJournal {

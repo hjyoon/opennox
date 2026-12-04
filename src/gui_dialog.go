@@ -378,7 +378,7 @@ func guiOpenNPCDialogRaw(title string, snd sound.ID, pic string, flags server.Di
 		v15 := c.Strings().GetStringInFile("Dialog.wnd:Next", "GUIDlg.c")
 		sub_46AEE0(v14, v15)
 	}
-	legacy.Sub_467C10()
+	legacy.CloseInventoryTray_467C10()
 	legacy.Nox_xxx_bookHideMB_45ACA0(0)
 	*memmap.PtrUint32(0x587000, 153436) = uint32(nox_client_getRenderGUI())
 	nox_client_renderGUI_80828 = false

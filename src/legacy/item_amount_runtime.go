@@ -119,8 +119,8 @@ func callItemAmountAction(callback itemAmountAction, pos *ntype.Point32, amount 
 func invokeItemAmount(callback itemAmountAction, amount uint32) {
 	pos := itemAmountDialog.root.Offs()
 	origin := ntype.Point32{
-		X: int32(pos.X) + int32(legacyWords.dword_587000_183456),
-		Y: int32(pos.Y) + int32(legacyWords.dword_587000_183460),
+		X: int32(pos.X) + int32(legacyWords.itemAmountAnchorOffsetX_5B3CA0),
+		Y: int32(pos.Y) + int32(legacyWords.itemAmountAnchorOffsetY_5B3CA4),
 	}
 	callItemAmountAction(callback, &origin, amount)
 }
@@ -218,7 +218,7 @@ func drawItemAmount(win *gui.Window) int32 {
 	}
 	drawImage(base)
 	item := itemAmountDialog.drawable
-	item.SetPos(image.Pt(int(int32(pos.X)+int32(legacyWords.dword_587000_183456)), int(int32(pos.Y)+int32(legacyWords.dword_587000_183460))))
+	item.SetPos(image.Pt(int(int32(pos.X)+int32(legacyWords.itemAmountAnchorOffsetX_5B3CA0)), int(int32(pos.Y)+int32(legacyWords.itemAmountAnchorOffsetY_5B3CA4))))
 	viewport := packedGUIViewport(1319108)
 	item.CallDraw(&viewport)
 
@@ -300,8 +300,8 @@ func positionItemAmount(x, y int32) int32 {
 	size := root.Size()
 	width, height := int32(size.X), int32(size.Y)
 	display := clientDisplayStorageNative
-	x = max(0, x-int32(legacyWords.dword_587000_183456))
-	y = max(0, y-int32(legacyWords.dword_587000_183460))
+	x = max(0, x-int32(legacyWords.itemAmountAnchorOffsetX_5B3CA0))
+	y = max(0, y-int32(legacyWords.itemAmountAnchorOffsetY_5B3CA4))
 	if x+width >= display.width {
 		x = display.width - width
 	}

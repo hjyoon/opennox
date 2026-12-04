@@ -35,7 +35,7 @@ func nox_xxx_getAmbientColor_469BB0() *C.char {
 
 //export sub_469FA0
 func sub_469FA0() C.int {
-	return C.int(memmap.Int32(0x5D4594, 1064848))
+	return C.int(memmap.Int32(0x5D4594, journalContentHeightOffset_6D8524))
 }
 
 //export nox_server_mapRWAmbientData_429200

@@ -15,7 +15,7 @@ import (
 )
 
 func clientInventoryStorageIndex(point *ntype.Point32) (column, row int32) {
-	return (point.X - 314) / 50, int32((uint32(point.Y) + uint32(legacyWords.dword_5d4594_1062512) - 13) / 50)
+	return (point.X - 314) / 50, int32((uint32(point.Y) + uint32(legacyWords.inventoryPanelScrollY_6D7C04) - 13) / 50)
 }
 
 func clientInventoryCheckTabs(point *ntype.Point32) bool {
@@ -38,7 +38,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 		if Nox_xxx_playerAnimCheck_4372B0() != 0 || inventoryOwner.mode == 6 {
 			return 1
 		}
-		if memmap.Uint8(0x5D4594, 1049869) == 0 &&
+		if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) == 0 &&
 			inventoryPointInRect(&local, 0x587000, 136368) && (local.Y-13)/50 == 1 {
 			if inventoryOwner.mode == 5 {
 				closeInventoryIdentify()
@@ -102,13 +102,13 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 			}
 		}
 	default:
-		if memmap.Uint8(0x5D4594, 1049870) == 1 && inventoryPointInRect(local, 0x587000, 136336) {
+		if memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 1 && inventoryPointInRect(local, 0x587000, 136336) {
 			return 1
 		}
 		if clientInventoryCheckTabs(local) {
 			return 0
 		}
-		if memmap.Uint8(0x5D4594, 1049869) != 0 {
+		if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) != 0 {
 			return 1
 		}
 		inventoryWindowOwner.panel.Capture(true)
@@ -146,8 +146,8 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 	}
 	defer clientInventoryFinishDrag(dragged)
 
-	fromColumn := int32(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
-	fromRow := int32(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
+	fromColumn := int32(legacyWords.inventoryClickColumn_6D4A58)
+	fromRow := int32(legacyWords.inventoryClickRow_6D4A5C)
 	if !inventoryPanelContains(screen) || clientInventoryCheckTabs(local) {
 		clientInventoryDropOutside(dragged, screen, fromColumn, fromRow)
 		return
@@ -162,8 +162,8 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 		}
 		return
 	}
-	if inventoryPointInRect(local, 0x587000, 136336) && memmap.Uint8(0x5D4594, 1049870) == 0 {
-		if legacyWords.dword_5d4594_1049856 == 0 {
+	if inventoryPointInRect(local, 0x587000, 136336) && memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 0 {
+		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
 			sendInventoryItem(netmsg.MSG_TRY_EQUIP, dragged)
 			placeInventoryDrawable(dragged, fromColumn, fromRow)
 		}
@@ -174,12 +174,12 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 		return
 	}
 	column, row := clientInventoryStorageIndex(local)
-	legacyWords.dword_5d4594_1049804, legacyWords.dword_5d4594_1049808 = legacyUint32(column), legacyUint32(row)
+	legacyWords.inventoryDropColumn_6D4A60, legacyWords.inventoryDropRow_6D4A64 = legacyUint32(column), legacyUint32(row)
 	if inventoryStateBounds464B40(column, row) == 0 {
 		return
 	}
 	destination := saveInventoryCell(int(row), int(column))
-	if legacyWords.dword_5d4594_1049856 != 0 {
+	if legacyWords.inventoryDraggingEquippedItem_6D4A94 != 0 {
 		*memmap.PtrUint32(0x5D4594, 1049860) = 1
 		if item := destination.drawable; destination.count != 0 && item != nil && clientInventoryEquipmentMatches(item, dragged) {
 			item.NetCode32 = destination.codes[0]
@@ -245,7 +245,7 @@ func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
 
 func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32, column, row int32) {
 	world := ViewportScreenToWorld_473970(inventoryImagePoint(screen))
-	if legacyWords.dword_5d4594_1049856 == 1 {
+	if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 1 {
 		if tradeActive == 0 {
 			dropDraggedInventoryItem(world)
 		}
@@ -264,7 +264,7 @@ func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32,
 	} else if tradeActive == 0 {
 		dropDraggedInventoryItem(world)
 	}
-	if legacyWords.dword_5d4594_1049856 == 0 {
+	if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
 		placeInventoryDrawable(dragged, column, row)
 	}
 }
@@ -318,7 +318,7 @@ func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
 func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 	weapon := dragged.Class().HasAny(equipmentWeaponClasses)
 	shield := inventoryShieldDrawable(dragged)
-	if legacyWords.dword_5d4594_1049856 != 0 {
+	if legacyWords.inventoryDraggingEquippedItem_6D4A94 != 0 {
 		switch {
 		case shield:
 			selectInventoryAlternateShield(dragged.NetCode32)
@@ -336,8 +336,8 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 		}
 		return true
 	}
-	column := int32(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
-	row := int32(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
+	column := int32(legacyWords.inventoryClickColumn_6D4A58)
+	row := int32(legacyWords.inventoryClickRow_6D4A5C)
 	if inventoryStateBounds464B40(column, row) == 0 {
 		return true
 	}
@@ -372,11 +372,11 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 
 func clientInventoryFinishDrag(dragged *client.Drawable) {
 	Nox_xxx_cursorResetDraggedItem_4776A0()
-	if legacyWords.dword_5d4594_1049856 == 0 {
+	if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
 		GetClient().FreeDrawable_45A4B0(dragged)
 	}
 	setInventoryDragged(nil)
-	legacyWords.dword_5d4594_1049856 = 0
+	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 }
 
 func inventoryFramePointerEvent(event int) int32 {
@@ -428,7 +428,7 @@ func requestInventoryShopSell(point *ntype.Point32) int32 {
 		return 0
 	}
 	column := (uint32(point.X) - 314) / 50
-	row := (uint32(point.Y) + uint32(legacyWords.dword_5d4594_1062512) - 13) / 50
+	row := (uint32(point.Y) + uint32(legacyWords.inventoryPanelScrollY_6D7C04) - 13) / 50
 	if column >= inventoryColumns || row >= inventoryRows {
 		return 0
 	}
@@ -455,16 +455,16 @@ func beginInventoryPointerDrag(point *ntype.Point32) {
 			dragged = inventoryStateNativeHeads()[slot]
 		}
 		setInventoryDragged(dragged)
-		legacyWords.dword_5d4594_1049856 = legacyUint32(bool2int(dragged != nil))
+		legacyWords.inventoryDraggingEquippedItem_6D4A94 = legacyUint32(bool2int(dragged != nil))
 	case inventoryPointInRect(point, 0x587000, 136368):
-		legacyWords.dword_5d4594_1049856 = 0
+		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 		if (point.Y-13)/50 == 2 {
 			Nox_client_toggleMap_473610()
 		}
 	default:
-		legacyWords.dword_5d4594_1049856 = 0
+		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 		if inventoryPointInRect(point, 0x587000, 136352) {
-			column, row := (point.X-314)/50, (point.Y+int32(legacyWords.dword_5d4594_1062512)-13)/50
+			column, row := (point.X-314)/50, (point.Y+int32(legacyWords.inventoryPanelScrollY_6D7C04)-13)/50
 			setInventoryClickCell(column, row)
 			if inventoryStateBounds464B40(column, row) != 0 {
 				updateInventoryDragSprite()
@@ -474,12 +474,12 @@ func beginInventoryPointerDrag(point *ntype.Point32) {
 }
 
 func setInventoryClickCell(column, row int32) {
-	legacyWords.dword_5d4594_1049796_inventory_click_column_index = legacyUint32(column)
-	legacyWords.dword_5d4594_1049800_inventory_click_row_index = legacyUint32(row)
+	legacyWords.inventoryClickColumn_6D4A58 = legacyUint32(column)
+	legacyWords.inventoryClickRow_6D4A5C = legacyUint32(row)
 }
 
 func updateInventoryDragSprite() {
-	cell := saveInventoryCell(int(legacyWords.dword_5d4594_1049800_inventory_click_row_index), int(legacyWords.dword_5d4594_1049796_inventory_click_column_index))
+	cell := saveInventoryCell(int(legacyWords.inventoryClickRow_6D4A5C), int(legacyWords.inventoryClickColumn_6D4A58))
 	if cell.count == 0 {
 		return
 	}

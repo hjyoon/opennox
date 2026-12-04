@@ -16,7 +16,7 @@ func Nox_xxx_j_inventoryNameSignInit_467460() int {
 	player := LocalClientPlayer_853BB0()
 	var level int32
 	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(1556160) != 0 || *legacyQuestStateWord(1556164) != 0 {
-		level = min(int32(legacyWords.dword_5d4594_1049844), 10)
+		level = min(int32(legacyWords.inventoryQuestLevel_6D4A88), 10)
 	} else {
 		if player == nil {
 			return 0
@@ -38,9 +38,9 @@ func Nox_xxx_j_inventoryNameSignInit_467460() int {
 	return int(level)
 }
 
-func Sub_465DE0(value int) { updateInventoryPlayerLevel(int32(value)) }
+func SetInventoryQuestLevel_465DE0(value int) { updateInventoryPlayerLevel(int32(value)) }
 
 func updateInventoryPlayerLevel(value int32) int {
-	legacyWords.dword_5d4594_1049844 = legacyUint32(value)
+	legacyWords.inventoryQuestLevel_6D4A88 = legacyUint32(value)
 	return Nox_xxx_j_inventoryNameSignInit_467460()
 }

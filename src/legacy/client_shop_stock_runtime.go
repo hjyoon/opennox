@@ -81,7 +81,7 @@ func Sub_478F80() {
 	clientUIWords.shop_active, clientUIWords.shop_mode = 0, 1
 	shopDialogText.sell, shopDialogText.repair, shopDialogText.buy = nil, nil, nil
 	shopDialogText.file = nil
-	legacyWords.dword_5d4594_1098616 = 0
+	legacyWords.shopSellDialogActive_6E090C = 0
 }
 
 var shopPortraits = [...]struct {
@@ -167,7 +167,7 @@ func Sub_479280() {
 	Dialogs.ClearDialogRequest_44D8F0()
 	shopWindow.Hide()
 	shopWindow.SetEnabled(false)
-	Sub_467C10()
+	CloseInventoryTray_467C10()
 	GetClient().Nox_client_setCursorType(0)
 	if Nox_client_getRenderGUI() == 0 && *memmap.PtrUint32(0x5D4594, 1098612) == 1 {
 		Nox_client_setRenderGUI(1)

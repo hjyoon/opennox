@@ -77,7 +77,7 @@ func sub_4A7D50(s *C.char) C.int {
 }
 
 //export sub_4A7A60
-func sub_4A7A60(v C.int) C.int { Sub_4A7A60(int(v)); return v }
+func sub_4A7A60(v C.int) C.int { SetColorSelectionUseDefaults_4A7A60(int(v)); return v }
 
 //export sub_4A7A70
 func sub_4A7A70(value C.int) C.int {

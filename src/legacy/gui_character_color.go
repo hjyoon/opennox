@@ -106,7 +106,7 @@ func showCharacterColor() int32 {
 			root.ChildByID(id).SetDrawC(colorSelectionIDs.swatchDraw)
 		}
 	}
-	if legacyWords.dword_587000_171388 != 0 {
+	if legacyWords.colorSelectionUseDefaults_5B0D7C != 0 {
 		name := loadLocalizedString("DefaultName", colorSelectionStringsFile)
 		colorSelectName.Func94(gui.AsWindowPointerEvent(16414, unsafe.Pointer(name), 0))
 	}
@@ -138,7 +138,7 @@ func initColorSelection() int32 {
 		colorSelectPreviewControls[i] = colorSelectRoot.ChildByID(id)
 	}
 	colorSelectName = colorSelectRoot.ChildByID(751)
-	result := int32(legacyWords.dword_587000_171388)
+	result := int32(legacyWords.colorSelectionUseDefaults_5B0D7C)
 	if result == 0 {
 		base := colorSelectProfile.C()
 		colorSelectName.Func94(gui.AsWindowPointerEvent(16414, base, 0))
@@ -364,7 +364,7 @@ func colorSelectionHandleEvent(event int, first, second uintptr) uintptr {
 		}
 		client.GamePopState()
 		client.GamePopState()
-		legacyWords.dword_587000_171388 = 1
+		legacyWords.colorSelectionUseDefaults_5B0D7C = 1
 		if saveColorSelection() {
 			firstMap := [...]string{"war01a.map", "wiz01a.map", "con01a.map"}
 			if class := int(colorSelectProfile.PlayerClass()); class < len(firstMap) {

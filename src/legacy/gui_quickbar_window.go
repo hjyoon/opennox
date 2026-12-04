@@ -175,7 +175,7 @@ func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Clas
 	root := newQuickbarRoot(style, x+260, y, 45, 66)
 	storeGUIWindowReference(&quickbarControlStorage.right, root)
 	windowFieldOffset46AE40(root, -263, 0)
-	legacyWords.dword_5d4594_1049536 = legacyUint32(y)
+	legacyWords.trapQuickbarTargetY_6D4954 = legacyUint32(y)
 	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame}, quickbarFrameEvent, nil, nil)
 	if warrior {
 		setQuickbarIcons(root, "QuickBarWarriorRight", "QuickBarWarriorRight")
@@ -325,7 +325,7 @@ func createQuickbarNuggets(warrior bool) bool {
 }
 
 func updateQuickbarBounds(x, y int32) {
-	legacyWords.dword_5d4594_1047548, legacyWords.dword_5d4594_1047552 = legacyUint32(x), legacyUint32(y)
+	legacyWords.quickbarOriginX_6D4190, legacyWords.quickbarOriginY_6D4194 = legacyUint32(x), legacyUint32(y)
 	*memmap.PtrUint32(0x587000, 133656) = uint32(x)
 	*memmap.PtrUint32(0x587000, 133660) = uint32(y - 17)
 	*memmap.PtrUint32(0x587000, 133664) = uint32(x + 320)
@@ -361,7 +361,7 @@ func createQuickbarWindows() bool {
 	quickbarRoot(g2qMain()).OnCanvasResize(func(previous, size image.Point) {
 		updateQuickbarBounds(int32((size.X-320)/2), int32(size.Y-74))
 		if !warrior {
-			legacyWords.dword_5d4594_1049536 += legacyUint32(size.Y - previous.Y)
+			legacyWords.trapQuickbarTargetY_6D4954 += legacyUint32(size.Y - previous.Y)
 		}
 	})
 	for row := 3; row >= 0; row-- {

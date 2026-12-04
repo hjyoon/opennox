@@ -164,7 +164,7 @@ func dropClientInventoryCode(code uint32) {
 	}
 	GetClient().FreeDrawable_45A4B0(dragged)
 	setInventoryDragged(nil)
-	legacyWords.dword_5d4594_1049856 = 0
+	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 	Nox_xxx_cursorResetDraggedItem_4776A0()
 }
 

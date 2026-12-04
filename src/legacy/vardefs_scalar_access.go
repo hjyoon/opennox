@@ -195,8 +195,8 @@ func Get_dword_5d4594_823776() int {
 	return int(legacyWords.dword_5d4594_823776)
 }
 
-func Get_dword_5d4594_1049844() int {
-	return int(legacyWords.dword_5d4594_1049844)
+func InventoryQuestLevel_6D4A88() int {
+	return int(legacyWords.inventoryQuestLevel_6D4A88)
 }
 
 func HorizontalSpriteClipPending_973F30() int {

@@ -64,7 +64,7 @@ func Nox_xxx_wndEditProc_487D70(a1 *gui.Window, ev gui.WindowEvent) gui.RawEvent
 }
 
 func InventoryScrollOffset() int {
-	return int(int32(legacyWords.dword_5d4594_1062512))
+	return int(int32(legacyWords.inventoryPanelScrollY_6D7C04))
 }
 
 func SetMinimapZoom(zoom uint32) {

@@ -48,7 +48,7 @@ func resetClientInventory() int32 {
 		}
 	}
 	setInventoryDragged(nil)
-	legacyWords.dword_5d4594_1049856 = 0
+	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 	closeInventoryIdentify()
 	inventoryOwner.mode = 0
 	setInventoryAlternate(nil)
@@ -64,23 +64,23 @@ func resetClientInventory() int32 {
 	*memmap.PtrUint32(0x5D4594, 1062548) = 0
 	clientUIWords.player_gold = 0
 	refreshQuickPotionItems()
-	legacyWords.dword_587000_136184 = ^legacyUint32(224) // -225, the closed tray offset.
-	*memmap.PtrUint8(0x5D4594, 1049868) = 0
-	*memmap.PtrUint8(0x5D4594, 1049869) = 0
-	legacyWords.dword_5d4594_1062516 = 0
-	legacyWords.dword_5d4594_1062520 = 0
-	legacyWords.dword_5d4594_1062512 = 0
+	legacyWords.inventoryTrayOffsetY_5A83F8 = ^legacyUint32(224) // -225, the closed tray offset.
+	*memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0) = 0
+	*memmap.PtrUint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) = 0
+	legacyWords.inventorySavedGridScrollY_6D7C08 = 0
+	legacyWords.inventorySavedJournalScrollY_6D7C0C = 0
+	legacyWords.inventoryPanelScrollY_6D7C04 = 0
 	scroll := inventoryWindowOwner.slider
 	if scroll != nil && scroll.WidgetData != nil {
 		slider := (*gui.SliderData)(scroll.WidgetData)
 		scroll.Func94(gui.AsWindowEvent(16395, 0, 850))
-		scroll.Func94(gui.AsWindowEvent(16394, uintptr(slider.Max-uint32(legacyWords.dword_5d4594_1062512)), 0))
+		scroll.Func94(gui.AsWindowEvent(16394, uintptr(slider.Max-uint32(legacyWords.inventoryPanelScrollY_6D7C04)), 0))
 	}
 	journal := inventoryWindowOwner.journal
 	windowFieldImage(journal, nil, 1)
 	windowFieldImage(journal, unsafe.Pointer(inventoryImageHandles[inventoryImageJournalLit]), 3)
 	journal.SetID(9105)
-	*memmap.PtrUint8(0x5D4594, 1049870) = 0
+	*memmap.PtrUint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) = 0
 	stats := inventoryWindowOwner.stats
 	windowFieldImage(stats, unsafe.Pointer(inventoryImageHandles[inventoryImageStats]), 1)
 	windowFieldImage(stats, unsafe.Pointer(inventoryImageHandles[inventoryImageStatsLit]), 3)

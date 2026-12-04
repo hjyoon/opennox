@@ -139,11 +139,11 @@ func setInventoryDragged(drawable *client.Drawable) {
 }
 
 func Nox_client_inventoryAnimationState() int {
-	return int(memmap.Uint8(0x5D4594, 1049868))
+	return int(memmap.Uint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0))
 }
 
 func Nox_client_inventoryAnimationOffset() int {
-	return int(int32(legacyWords.dword_587000_136184))
+	return int(int32(legacyWords.inventoryTrayOffsetY_5A83F8))
 }
 
 func Nox_client_inventoryHasDragged() bool {

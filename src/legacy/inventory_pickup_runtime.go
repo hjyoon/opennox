@@ -59,9 +59,9 @@ func linkQuickPotionDrawable(index int, typeID uint32) {
 
 func clientInventoryIsSpecialThing(typeID uint32) bool {
 	switch typeID {
-	case legacyAddressableWords.dword_5d4594_1062560, memmap.Uint32(0x5D4594, 1049728),
-		memmap.Uint32(0x5D4594, 1049724), legacyAddressableWords.dword_5d4594_1062556,
-		legacyAddressableWords.dword_5d4594_1062564:
+	case legacyAddressableWords.inventoryGoldThingIndex_6D7C34, memmap.Uint32(0x5D4594, questGoldPileThingIndexOffset_6D4A14),
+		memmap.Uint32(0x5D4594, questGoldChestThingIndexOffset_6D4A10), legacyAddressableWords.inventoryAutoMapThingIndex_6D7C30,
+		legacyAddressableWords.inventoryIdentifyThingIndex_6D7C38:
 		return true
 	}
 	return false
@@ -143,9 +143,9 @@ func pickupInventoryItem(code, typeID uint32, attrs *itemAmountAttributes) bool 
 			refreshQuickPotionItems()
 		}
 		if drawable.ObjClass&0x03001000 != 0 {
-			legacyWords.dword_5d4594_1062516 = 0
+			legacyWords.inventorySavedGridScrollY_6D7C08 = 0
 			if row >= 3 {
-				legacyWords.dword_5d4594_1062516 = legacyUint32(10 * (5*row - 10))
+				legacyWords.inventorySavedGridScrollY_6D7C08 = legacyUint32(10 * (5*row - 10))
 			}
 		}
 	}

@@ -267,12 +267,12 @@ func drawQuickbarTrapActivate(_ *gui.Window, _ *gui.WindowData) int {
 		return 0
 	}
 	y := int32(win.Offs().Y)
-	delta := y - int32(legacyWords.dword_5d4594_1049536)
+	delta := y - int32(legacyWords.trapQuickbarTargetY_6D4954)
 	if delta >= 0 {
 		if delta <= 0 {
-			if uint32(legacyWords.dword_5d4594_1049536) > uint32(clientDisplayStorageNative.height) {
+			if uint32(legacyWords.trapQuickbarTargetY_6D4954) > uint32(clientDisplayStorageNative.height) {
 				showQuickbarTrapControls()
-				legacyWords.dword_5d4594_1049536 = legacyUint32(clientDisplayStorageNative.height - 74)
+				legacyWords.trapQuickbarTargetY_6D4954 = legacyUint32(clientDisplayStorageNative.height - 74)
 			}
 		} else {
 			win.SetPos(image.Pt(win.Offs().X, int(y-1)))
@@ -369,7 +369,7 @@ func addQuickbarTrapControls(show int32) unsafe.Pointer {
 	if construct == nil || icon == nil || construct.Flags&8 != 0 {
 		return construct.C()
 	}
-	legacyWords.dword_5d4594_1049536 = legacyUint32(clientDisplayStorageNative.height + 1)
+	legacyWords.trapQuickbarTargetY_6D4954 = legacyUint32(clientDisplayStorageNative.height + 1)
 	var particle *ScreenParticle
 	for range 50 {
 		interval := commonRandomIntMinMax(4, 6)

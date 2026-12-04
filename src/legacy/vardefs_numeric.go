@@ -1,76 +1,76 @@
 package legacy
 
-// Keep the original names and widths so the callers can trace each state word.
+// Address suffixes refer to the original GAME.EXE storage words.
 var legacyWords = struct {
-	dword_587000_129656                               legacyUint32
-	dword_587000_136184                               legacyUint32
-	dword_587000_171388                               legacyUint32
-	plasmaCubicStepBits_5B30FC                        legacyUint32
-	plasmaSquaredStepBits_5B3100                      legacyUint32
-	dword_587000_183456                               legacyUint32
-	dword_587000_183460                               legacyUint32
-	scriptObjectCacheNeedsInit_5C0DEC                 legacyUint32 // GAME.EXE 0x511C50 checks it, 0x511D5A clears it.
-	lobbyListMode_59C570                              legacyUint32
-	lobbySelectedRegion_59C574                        legacyInt32
-	dword_5d4594_1045460                              legacyUint32
-	dword_5d4594_1045640                              legacyUint32
-	dword_5d4594_1047548                              legacyUint32
-	dword_5d4594_1047552                              legacyUint32
-	dword_5d4594_1049536                              legacyUint32
-	dword_5d4594_1049796_inventory_click_column_index legacyUint32
-	dword_5d4594_1049800_inventory_click_row_index    legacyUint32
-	dword_5d4594_1049804                              legacyUint32
-	dword_5d4594_1049808                              legacyUint32
-	dword_5d4594_1049844                              legacyUint32
-	dword_5d4594_1049856                              legacyUint32
-	pendingReturnWeaponCode_6D7BF4                    legacyUint32
-	dword_5d4594_1062512                              legacyUint32
-	dword_5d4594_1062516                              legacyUint32
-	dword_5d4594_1062520                              legacyUint32
-	interactionDepth_6E0150                           legacyUint32
-	dword_5d4594_1098616                              legacyUint32
-	dword_5d4594_1098620                              legacyUint32
-	floorTexturesRequired_6F7A58                      legacyUint32
-	floorBufferDirty_6F7A78                           legacyUint32
-	voteWindowMode_6F8A90                             legacyUint32 // Selected topic or player list mode, stored at 0048CB58.
-	selectedVotePlayerCount_6F8AA0                    legacyUint32 // Current selected name count, cleared at 0048D14F.
-	previousVotePlayerCount_6F8AA4                    legacyUint32 // Previous name count copied at 0048D13A.
-	questResetVoteSelected_6F8AA8                     legacyUint32 // Current reset vote choice, stored by 0048D340.
-	previousQuestResetVote_6F8AAC                     legacyUint32 // Last reset vote choice used to send transitions at 0048D35B.
-	dword_5d4594_1200768                              legacyUint32
-	blueSparkType_6F981C                              legacyUint32
-	dword_5d4594_1200796                              legacyUint32
-	mapChangeFrame_6F9838                             legacyUint32
-	dword_5d4594_1200832                              legacyUint32
-	dword_5d4594_1203832                              legacyUint32
-	dword_5d4594_1301796                              legacyUint32
-	dword_5d4594_1301808                              legacyUint32
-	dword_5d4594_1301812                              legacyUint32
-	dword_5d4594_1301816                              legacyUint32
-	orbRayType_712C9C                                 legacyUint32
-	lobbyMapGeometryLoaded_713250                     legacyUint32
-	dword_5d4594_1313532                              legacyUint32
-	dword_5d4594_1313536                              legacyUint32
-	dword_5d4594_1313540                              legacyUint32
-	dword_5d4594_1313564                              legacyUint32
-	plasmaDirectionYScratchBits_7151EC                legacyUint32
-	plasmaSegmentCount_715BCC                         legacyUint32
-	plasmaSegmentWriteIndex_715BD0                    legacyUint32
-	lightningCoreColor_715BE8                         legacyUint32
-	lightningSubdivisionLimit_715BF4                  legacyUint32
-	lightningSecondSideColor_715BF8                   legacyUint32
-	lightningFirstSideColor_715BFC                    legacyUint32
-	lightningLineColor_715C0C                         legacyUint32
-	lightningMidpointJitter_715C10                    legacyUint32
-	lightningCoreHaloColor_715C18                     legacyUint32
-	lightningSubdivisionDepth_715C20                  legacyUint32
-	dword_5d4594_1321208                              legacyUint32
-	dword_5d4594_1321520                              legacyUint32
-	dword_5d4594_1548524                              legacyUint32
-	dword_5d4594_1556128                              legacyUint32
-	dword_5d4594_1556136                              legacyUint32
-	dword_5d4594_1556144                              legacyUint32
-	dword_5d4594_1563276                              legacyUint32
+	dword_587000_129656                  legacyUint32
+	inventoryTrayOffsetY_5A83F8          legacyUint32 // GAME.EXE 0x463745 sets the closed tray offset to -225.
+	colorSelectionUseDefaults_5B0D7C     legacyUint32 // GAME.EXE 0x4A7A64 sets the default profile flag.
+	plasmaCubicStepBits_5B30FC           legacyUint32
+	plasmaSquaredStepBits_5B3100         legacyUint32
+	itemAmountAnchorOffsetX_5B3CA0       legacyUint32 // GAME.EXE 0x4BFE93 uses the horizontal anchor offset.
+	itemAmountAnchorOffsetY_5B3CA4       legacyUint32 // GAME.EXE 0x4BFE9F uses the vertical anchor offset.
+	scriptObjectCacheNeedsInit_5C0DEC    legacyUint32 // GAME.EXE 0x511C50 checks it, 0x511D5A clears it.
+	lobbyListMode_59C570                 legacyUint32
+	lobbySelectedRegion_59C574           legacyInt32
+	dword_5d4594_1045460                 legacyUint32
+	dword_5d4594_1045640                 legacyUint32
+	quickbarOriginX_6D4190               legacyUint32 // GAME.EXE 0x45E1EC stores the horizontal origin.
+	quickbarOriginY_6D4194               legacyUint32 // GAME.EXE 0x45E1F1 stores the vertical origin.
+	trapQuickbarTargetY_6D4954           legacyUint32 // GAME.EXE 0x460007 reads the trap button slide target.
+	inventoryClickColumn_6D4A58          legacyUint32 // GAME.EXE 0x465956 stores the clicked column.
+	inventoryClickRow_6D4A5C             legacyUint32 // GAME.EXE 0x465976 stores the clicked row.
+	inventoryDropColumn_6D4A60           legacyUint32 // GAME.EXE 0x46542C stores the destination column.
+	inventoryDropRow_6D4A64              legacyUint32 // GAME.EXE 0x465449 stores the destination row.
+	inventoryQuestLevel_6D4A88           legacyUint32 // GAME.EXE 0x465DE4 stores the received Quest level.
+	inventoryDraggingEquippedItem_6D4A94 legacyUint32 // GAME.EXE 0x4647CE tests for a drag out of equipment.
+	pendingReturnWeaponCode_6D7BF4       legacyUint32
+	inventoryPanelScrollY_6D7C04         legacyUint32 // GAME.EXE 0x463644 reads the active panel scroll position.
+	inventorySavedGridScrollY_6D7C08     legacyUint32 // GAME.EXE 0x46375F saves the inventory grid scroll position.
+	inventorySavedJournalScrollY_6D7C0C  legacyUint32 // GAME.EXE 0x463771 saves the journal scroll position.
+	interactionDepth_6E0150              legacyUint32
+	shopSellDialogActive_6E090C          legacyUint32 // GAME.EXE 0x479671 marks the sell prompt active.
+	shopRepairDialogActive_6E0910        legacyUint32 // GAME.EXE 0x4797E3 marks the repair prompt active.
+	floorTexturesRequired_6F7A58         legacyUint32
+	floorBufferDirty_6F7A78              legacyUint32
+	voteWindowMode_6F8A90                legacyUint32 // Selected topic or player list mode, stored at 0048CB58.
+	selectedVotePlayerCount_6F8AA0       legacyUint32 // Current selected name count, cleared at 0048D14F.
+	previousVotePlayerCount_6F8AA4       legacyUint32 // Previous name count copied at 0048D13A.
+	questResetVoteSelected_6F8AA8        legacyUint32 // Current reset vote choice, stored by 0048D340.
+	previousQuestResetVote_6F8AAC        legacyUint32 // Last reset vote choice used to send transitions at 0048D35B.
+	dword_5d4594_1200768                 legacyUint32
+	blueSparkType_6F981C                 legacyUint32
+	dword_5d4594_1200796                 legacyUint32
+	mapChangeFrame_6F9838                legacyUint32
+	dword_5d4594_1200832                 legacyUint32
+	dword_5d4594_1203832                 legacyUint32
+	dword_5d4594_1301796                 legacyUint32
+	dword_5d4594_1301808                 legacyUint32
+	dword_5d4594_1301812                 legacyUint32
+	dword_5d4594_1301816                 legacyUint32
+	orbRayType_712C9C                    legacyUint32
+	lobbyMapGeometryLoaded_713250        legacyUint32
+	dword_5d4594_1313532                 legacyUint32
+	dword_5d4594_1313536                 legacyUint32
+	dword_5d4594_1313540                 legacyUint32
+	dword_5d4594_1313564                 legacyUint32
+	plasmaDirectionYScratchBits_7151EC   legacyUint32
+	plasmaSegmentCount_715BCC            legacyUint32
+	plasmaSegmentWriteIndex_715BD0       legacyUint32
+	lightningCoreColor_715BE8            legacyUint32
+	lightningSubdivisionLimit_715BF4     legacyUint32
+	lightningSecondSideColor_715BF8      legacyUint32
+	lightningFirstSideColor_715BFC       legacyUint32
+	lightningLineColor_715C0C            legacyUint32
+	lightningMidpointJitter_715C10       legacyUint32
+	lightningCoreHaloColor_715C18        legacyUint32
+	lightningSubdivisionDepth_715C20     legacyUint32
+	dword_5d4594_1321208                 legacyUint32
+	dword_5d4594_1321520                 legacyUint32
+	dword_5d4594_1548524                 legacyUint32
+	dword_5d4594_1556128                 legacyUint32
+	dword_5d4594_1556136                 legacyUint32
+	dword_5d4594_1556144                 legacyUint32
+	dword_5d4594_1563276                 legacyUint32
 
 	dword_5d4594_1568028  legacyUint32
 	dword_5d4594_1569672  legacyUint32
@@ -139,16 +139,16 @@ var legacyWords = struct {
 	nox_xxx_normalWndBits_587000_172880   legacyUint32
 	nox_xxx_polygonNextAngle_587000_60356 legacyUint32
 	nox_xxx_screenWidth_587000_184452     legacyUint32
-	qword_581450_9512                     legacyUint64
-	qword_581450_9544                     legacyUint64
-	qword_581450_9552                     legacyUint64
+	doubleOneBits_583978                  legacyUint64
+	doubleHalfBits_583998                 legacyUint64
+	fixedPointScaleBits_5839A0            legacyUint64
 	qword_5d4594_1567940                  legacyUint64
 }{
 	dword_587000_129656:                   0x1,
-	dword_587000_136184:                   0xffffff1f,
-	dword_587000_171388:                   0x1,
-	dword_587000_183456:                   0x67,
-	dword_587000_183460:                   0x26,
+	inventoryTrayOffsetY_5A83F8:           0xffffff1f,
+	colorSelectionUseDefaults_5B0D7C:      0x1,
+	itemAmountAnchorOffsetX_5B3CA0:        0x67,
+	itemAmountAnchorOffsetY_5B3CA4:        0x26,
 	scriptObjectCacheNeedsInit_5C0DEC:     0x1,
 	lobbyListMode_59C570:                  0x1,
 	lobbySelectedRegion_59C574:            -1,
@@ -158,7 +158,7 @@ var legacyWords = struct {
 	nox_xxx_normalWndBits_587000_172880:   0x8,
 	nox_xxx_polygonNextAngle_587000_60356: 0x1,
 	nox_xxx_screenWidth_587000_184452:     0x32,
-	qword_581450_9512:                     0x3ff0000000000000,
-	qword_581450_9544:                     0x3fe0000000000000,
-	qword_581450_9552:                     0x40f0000000000000,
+	doubleOneBits_583978:                  0x3ff0000000000000,
+	doubleHalfBits_583998:                 0x3fe0000000000000,
+	fixedPointScaleBits_5839A0:            0x40f0000000000000,
 }

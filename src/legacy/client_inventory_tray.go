@@ -22,7 +22,7 @@ const (
 
 func drawInventoryWindow(win *gui.Window) int {
 	if parent := win.Parent(); parent != nil {
-		parent.SetPos(image.Pt(0, int(int32(legacyWords.dword_587000_136184))))
+		parent.SetPos(image.Pt(0, int(int32(legacyWords.inventoryTrayOffsetY_5A83F8))))
 	}
 	at := win.GlobalPos()
 	x, y := int32(at.X), int32(at.Y)
@@ -34,11 +34,11 @@ func drawInventoryWindow(win *gui.Window) int {
 			left, top := x+254, y+13
 			saveRenderClip_49F7F0()
 			applyCurrentRenderClip_49F6F0(left, top, 260, 150)
-			switch memmap.Uint8(0x5D4594, 1049869) {
+			switch memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) {
 			case 0:
 				drawInventoryTray(left, top)
 			case 1:
-				drawClientJournal(left, top, int32(legacyWords.dword_5d4594_1062512))
+				drawClientJournal(left, top, int32(legacyWords.inventoryPanelScrollY_6D7C04))
 			}
 			restoreRenderClip_49F860()
 		}
@@ -46,7 +46,7 @@ func drawInventoryWindow(win *gui.Window) int {
 			drawInventoryIdentify(int(x), int(y))
 			drawInventoryImage(render, inventoryImageIdentifyBase, x, y)
 		} else {
-			switch memmap.Uint8(0x5D4594, 1049870) {
+			switch memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) {
 			case 0:
 				drawInventoryPlayerDoll(x, y)
 				drawInventoryImage(render, inventoryImageBase, x, y)
@@ -61,7 +61,7 @@ func drawInventoryWindow(win *gui.Window) int {
 	}
 	clientInventoryAdvanceAnimation()
 	if inventoryTrayOpen() && Nox_xxx_playerAnimCheck_4372B0() != 0 {
-		Sub_467C10()
+		CloseInventoryTray_467C10()
 	}
 	return 1
 }

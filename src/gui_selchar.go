@@ -202,7 +202,7 @@ const (
 func setInGameHUDHidden_477530(hidden bool) {
 	if hidden {
 		*memmap.PtrUint32(0x5D4594, hudRestoreSpellbookOffset_6E0160) = uint32(legacy.Nox_xxx_bookHideMB_45ACA0(0))
-		*memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) = uint32(legacy.Sub_467C10())
+		*memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) = uint32(legacy.CloseInventoryTray_467C10())
 		*memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) = uint32(legacy.Nox_xxx_guiServerOptionsTryHide_4574D0())
 		nox_client_renderGUI_80828 = false
 		*memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) = uint32(sub_473670())

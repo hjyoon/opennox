@@ -115,7 +115,7 @@ func drawInventoryTray(x, y int32) int32 {
 		drawInventoryImage(render, inventoryImageMapLit, x, y+100)
 	}
 	for row := range inventoryRows {
-		rowY := y - int32(legacyWords.dword_5d4594_1062512) + 50*int32(row)
+		rowY := y - int32(legacyWords.inventoryPanelScrollY_6D7C04) + 50*int32(row)
 		if rowY <= y-50 {
 			continue
 		}
@@ -142,7 +142,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	color := uint32(0x80000000)
 	if durability < maximum*memmap.Float64(0x581450, 9608) {
 		color = memmap.Uint32(0x85B3FC, 940)
-	} else if durability < maximum*math.Float64frombits(uint64(legacyWords.qword_581450_9544)) {
+	} else if durability < maximum*math.Float64frombits(uint64(legacyWords.doubleHalfBits_583998)) {
 		color = clientRenderColors.yellow
 	}
 	if color != 0x80000000 {

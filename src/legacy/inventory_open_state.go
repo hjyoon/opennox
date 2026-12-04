@@ -9,6 +9,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	inventoryAnimationStateOffset_6D4AA0 = 1049868 // GAME.EXE 0x463855 marks the tray fully open.
+	inventoryJournalPanelOffset_6D4AA1   = 1049869 // GAME.EXE 0x463638 reads the journal panel selection.
+	inventoryStatsPanelOffset_6D4AA2     = 1049870 // GAME.EXE 0x46366E reads the stats panel selection.
+)
+
 func Nox_xxx_clientIsObserver_4372E0() int {
 	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
 	// The original reads the whole active word, including three reserved bytes.
@@ -39,13 +45,13 @@ func openInventoryTray() int32 {
 	if Nox_xxx_playerAnimCheck_4372B0() != 0 || pauseFXStateNative57AF30.active {
 		return 1
 	}
-	state := memmap.PtrUint8(0x5D4594, 1049868)
+	state := memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0)
 	if *state == 3 || *state == 0 {
 		*state = 1
 		Nox_xxx_clientPlaySoundSpecial_452D80(789, 100)
 	}
-	position := legacyWords.dword_5d4594_1062516
-	legacyWords.dword_5d4594_1062512 = position
+	position := legacyWords.inventorySavedGridScrollY_6D7C08
+	legacyWords.inventoryPanelScrollY_6D7C04 = position
 	return int32(position)
 }
 
@@ -55,7 +61,7 @@ func resetInventoryScroll() int32 {
 	if inventoryTrayOpen() {
 		return 1
 	}
-	legacyWords.dword_5d4594_1062516 = 0
+	legacyWords.inventorySavedGridScrollY_6D7C08 = 0
 	win := inventoryWindowOwner.slider
 	if win == nil {
 		return 0
@@ -71,7 +77,7 @@ func inventoryTrayOpen() bool {
 
 func Sub_4675B0() int { return int(int32(inventoryOwner.mode)) }
 
-func Sub_467C10() int { return bool2int(closeInventoryTray()) }
+func CloseInventoryTray_467C10() int { return bool2int(closeInventoryTray()) }
 
 func Nox_client_toggleInventory_467C60() { toggleInventoryTray() }
 
@@ -89,7 +95,7 @@ func closeInventoryTray() bool {
 	if !inventoryTrayOpen() {
 		return false
 	}
-	*memmap.PtrUint8(0x5D4594, 1049868) = 3
+	*memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0) = 3
 	Nox_xxx_clientPlaySoundSpecial_452D80(790, 100)
 	if inventoryOwner.mode == 5 {
 		closeInventoryIdentify()
@@ -119,9 +125,9 @@ func Sub_467CD0() { cancelInventoryDrag() }
 func cancelInventoryDrag() bool {
 	dragged := clientInventoryDragged
 	if dragged != nil {
-		column := int32(legacyWords.dword_5d4594_1049796_inventory_click_column_index)
-		row := int32(legacyWords.dword_5d4594_1049800_inventory_click_row_index)
-		if legacyWords.dword_5d4594_1049856 == 0 && !placeInventoryDrawable(dragged, column, row) {
+		column := int32(legacyWords.inventoryClickColumn_6D4A58)
+		row := int32(legacyWords.inventoryClickRow_6D4A5C)
+		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 && !placeInventoryDrawable(dragged, column, row) {
 			data := inventoryDrawableItemData(dragged)
 			attrs := itemAmountAttributes{
 				modifiers: [4]unsafe.Pointer{data.EffectivenessModifier, data.MaterialModifier, data.FirstEnchantment, data.SecondEnchantment},
@@ -133,7 +139,7 @@ func cancelInventoryDrag() bool {
 			}
 		}
 		setInventoryDragged(nil)
-		legacyWords.dword_5d4594_1049856 = 0
+		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 		Nox_xxx_cursorResetDraggedItem_4776A0()
 	}
 	capture := GetClient().Cli().GUI.Captured()

@@ -29,10 +29,10 @@ var (
 		}
 	}}
 	shopCancelSellAction = itemAmountAction{run: func(*ntype.Point32, uint32, uint32, uint32, uint32) {
-		legacyWords.dword_5d4594_1098616 = 0
+		legacyWords.shopSellDialogActive_6E090C = 0
 	}}
 	shopSellAction = itemAmountAction{run: func(_ *ntype.Point32, item, thing, amount, _ uint32) {
-		legacyWords.dword_5d4594_1098616 = 0
+		legacyWords.shopSellDialogActive_6E090C = 0
 		switch amount {
 		case 0:
 		case 1:
@@ -42,11 +42,11 @@ var (
 		}
 	}}
 	shopCancelRepairAction = itemAmountAction{run: func(*ntype.Point32, uint32, uint32, uint32, uint32) {
-		legacyWords.dword_5d4594_1098620 = 0
+		legacyWords.shopRepairDialogActive_6E0910 = 0
 	}}
 	shopRepairAction = itemAmountAction{run: func(_ *ntype.Point32, item, _, _, _ uint32) {
 		sendShopItemPacket(26, uint16(item))
-		legacyWords.dword_5d4594_1098620 = 0
+		legacyWords.shopRepairDialogActive_6E0910 = 0
 	}}
 )
 
@@ -160,7 +160,7 @@ func showShopInsufficientGold(amount int32) {
 
 func openShopSell(code uint32, price int32) int32 {
 	pos := GetClient().GetMousePos()
-	active := legacyWords.dword_5d4594_1098616
+	active := legacyWords.shopSellDialogActive_6E090C
 	if active == 1 {
 		return 1
 	}
@@ -172,14 +172,14 @@ func openShopSell(code uint32, price int32) int32 {
 	quantity := uint32(countClientInventoryItems(code))
 	openItemAmount(clientShopText("SellLabel"), int32(pos.X), int32(pos.Y), code, item.TypeIDVal,
 		clientShopItemAttrs(item), quantity, 0, shopSellAction, shopCancelSellAction)
-	legacyWords.dword_5d4594_1098616 = 1
+	legacyWords.shopSellDialogActive_6E090C = 1
 	return 0
 }
 
 func openShopRepair(code, price uint32) {
 	pos := GetClient().GetMousePos()
 	gold := clientUIWords.player_gold
-	if legacyWords.dword_5d4594_1098620 == 1 {
+	if legacyWords.shopRepairDialogActive_6E0910 == 1 {
 		return
 	}
 	item := findClientInventoryDrawable(code)
@@ -194,5 +194,5 @@ func openShopRepair(code, price uint32) {
 	}
 	openItemAmount(clientShopText("RepairLabel"), int32(pos.X), int32(pos.Y), code, item.TypeIDVal,
 		clientShopItemAttrs(item), 1, 0, shopRepairAction, shopCancelRepairAction)
-	legacyWords.dword_5d4594_1098620 = 1
+	legacyWords.shopRepairDialogActive_6E0910 = 1
 }

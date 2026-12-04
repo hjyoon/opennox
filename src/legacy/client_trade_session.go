@@ -196,7 +196,7 @@ func finishClientTrade() int32 {
 	tradeWindow.Hide()
 	tradeWindow.SetEnabled(false)
 	tradeActive = 0
-	return int32(Sub_467C10())
+	return int32(CloseInventoryTray_467C10())
 }
 
 func prepareClientTrade() int32 {

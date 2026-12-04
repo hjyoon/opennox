@@ -90,6 +90,6 @@ func game3ConfigPair4A7C60(s *byte) int32 {
 	return int32(bool2int(*first != 0 && *second != 0))
 }
 
-func Sub_4A7A60(value int) {
-	legacyWords.dword_587000_171388 = legacyUint32(value)
+func SetColorSelectionUseDefaults_4A7A60(value int) {
+	legacyWords.colorSelectionUseDefaults_5B0D7C = legacyUint32(value)
 }

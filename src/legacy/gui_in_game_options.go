@@ -283,7 +283,7 @@ func ConsoleMenuVideoOptions(_, _ int, _ func(int) *uint16) bool {
 }
 func initTrigTable4AEE30() int64 {
 	var out int64
-	scale := math.Float64frombits(uint64(legacyWords.qword_581450_9552))
+	scale := math.Float64frombits(uint64(legacyWords.fixedPointScaleBits_5839A0))
 	for i := 0; i < 320; i++ {
 		angle := float64(i+192) * (*memmap.PtrFloat64(0x581450, 9768)) * (*memmap.PtrFloat64(0x581450, 9760))
 		out = int64(math.Sin(angle) * scale)

@@ -160,14 +160,14 @@ func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.W
 							return gui.RawEventResp(1)
 						}
 						if noxClient.GameGetStateCode() == client.StateColorSelect {
-							legacy.Sub_4A7A60(1)
+							legacy.SetColorSelectionUseDefaults_4A7A60(1)
 						}
 						noxClient.returnToPreviousMenu_43C1E0()
 					}
 				}
 			} else {
 				if noxClient.GameGetStateCode() == client.StateColorSelect {
-					legacy.Sub_4A7A60(0)
+					legacy.SetColorSelectionUseDefaults_4A7A60(0)
 				}
 				noxClient.openOptionsAfterSlideOut_43C220()
 			}
@@ -451,7 +451,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 				NewDialogWindow(optionsBackWindow_713830, quitTitle, quitMessage, 56, confirmMainMenuQuit_4A19D0, nil)
 			} else {
 				if noxClient.GameGetStateCode() == client.StateColorSelect {
-					legacy.Sub_4A7A60(1)
+					legacy.SetColorSelectionUseDefaults_4A7A60(1)
 				}
 				noxClient.returnToPreviousMenu_43C1E0()
 			}

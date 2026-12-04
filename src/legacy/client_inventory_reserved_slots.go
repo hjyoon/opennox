@@ -2,6 +2,11 @@ package legacy
 
 import "github.com/opennox/opennox/v1/common/memmap"
 
+const (
+	questGoldChestThingIndexOffset_6D4A10 = 1049724 // GAME.EXE 0x461682 checks this reserved inventory type.
+	questGoldPileThingIndexOffset_6D4A14  = 1049728 // GAME.EXE 0x461676 checks this reserved inventory type.
+)
+
 func clientInventoryInitializeReservedCells() {
 	front := GetClient()
 	things := &front.Cli().Things
@@ -10,18 +15,18 @@ func clientInventoryInitializeReservedCells() {
 			*saveInventoryCell(row, column) = inventoryCell{}
 		}
 	}
-	if legacyAddressableWords.dword_5d4594_1062560 == 0 {
-		legacyAddressableWords.dword_5d4594_1062560 = uint32(things.IndByID("Gold"))
-		*memmap.PtrUint32(0x5D4594, 1049728) = uint32(things.IndByID("QuestGoldPile"))
-		*memmap.PtrUint32(0x5D4594, 1049724) = uint32(things.IndByID("QuestGoldChest"))
+	if legacyAddressableWords.inventoryGoldThingIndex_6D7C34 == 0 {
+		legacyAddressableWords.inventoryGoldThingIndex_6D7C34 = uint32(things.IndByID("Gold"))
+		*memmap.PtrUint32(0x5D4594, questGoldPileThingIndexOffset_6D4A14) = uint32(things.IndByID("QuestGoldPile"))
+		*memmap.PtrUint32(0x5D4594, questGoldChestThingIndexOffset_6D4A10) = uint32(things.IndByID("QuestGoldChest"))
 	}
 	entries := []struct {
 		id   *uint32
 		name string
 	}{
-		{&legacyAddressableWords.dword_5d4594_1062560, "Gold"},
-		{&legacyAddressableWords.dword_5d4594_1062564, "Identify"},
-		{&legacyAddressableWords.dword_5d4594_1062556, "AutoMap"},
+		{&legacyAddressableWords.inventoryGoldThingIndex_6D7C34, "Gold"},
+		{&legacyAddressableWords.inventoryIdentifyThingIndex_6D7C38, "Identify"},
+		{&legacyAddressableWords.inventoryAutoMapThingIndex_6D7C30, "AutoMap"},
 	}
 	for column, entry := range entries {
 		if *entry.id == 0 && column != 0 {

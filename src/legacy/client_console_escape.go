@@ -31,7 +31,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 		return
 	}
 
-	closed = Sub_467C10() != 0
+	closed = CloseInventoryTray_467C10() != 0
 	closed = Nox_xxx_bookHideMB_45ACA0(0) != 0 || closed
 	closed = Nox_gui_console_Hide_4512B0() != 0 || closed
 	closed = closeMOTD() || closed

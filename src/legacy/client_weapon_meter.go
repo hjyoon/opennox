@@ -110,7 +110,7 @@ func drawEquippedWeaponMeter(win *gui.Window, _ *gui.WindowData) int {
 			if current < maximum*memmap.Float64(0x581450, 9608) {
 				meter.shadow = memmap.Uint32(0x85B3FC, 940)
 				dial = true
-			} else if current < maximum*math.Float64frombits(uint64(legacyWords.qword_581450_9544)) {
+			} else if current < maximum*math.Float64frombits(uint64(legacyWords.doubleHalfBits_583998)) {
 				meter.shadow = clientRenderColors.yellow
 				dial = true
 			}
@@ -160,7 +160,7 @@ func drawWeaponCharges(win *gui.Window, _ *gui.WindowData) int {
 	rowsPerCharge := (gap+meterChargeRows)/maximum - gap
 	fraction := float32(float64(gap+meterChargeRows-maximum*((gap+meterChargeRows)/maximum)) / float64(maximum))
 	phase := float32(0.001)
-	unit := math.Float64frombits(uint64(legacyWords.qword_581450_9512))
+	unit := math.Float64frombits(uint64(legacyWords.doubleOneBits_583978))
 	bottom := meterChargeRows - rowsPerCharge
 	for cell := uint32(0); ; cell++ {
 		color := meter.shadow

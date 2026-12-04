@@ -30,8 +30,8 @@ func legacyThingAngle(value string, limit int64) (uint16, bool) {
 		return 0, false
 	}
 	turn := memmap.Float64(0x581450, 9560)
-	scale := math.Float64frombits(uint64(legacyWords.qword_581450_9552))
-	bias := math.Float64frombits(uint64(legacyWords.qword_581450_9544))
+	scale := math.Float64frombits(uint64(legacyWords.fixedPointScaleBits_5839A0))
+	bias := math.Float64frombits(uint64(legacyWords.doubleHalfBits_583998))
 	return uint16(int64(float64(degrees)*turn*scale + bias)), true
 }
 

@@ -47,7 +47,7 @@ func TestMonsterActionZeroReferenceRemainsEmpty(t *testing.T) {
 	}
 	for _, kind := range []uint32{1, 2} {
 		index, slot := firstMonsterActionArgumentKind(t, kind)
-		*update = server.MonsterUpdateData{AIStackInd: 0}
+		*update = server.MonsterUpdateData{AIStackIndex: 0}
 		update.AIStack[0].Action = index
 		applyMonsterXferRefs528DB0(obj, new(server.MonsterActionRefs))
 		if got := update.AIStack[0].Args[slot]; got != 0 {

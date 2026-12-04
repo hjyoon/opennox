@@ -57,7 +57,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0Shield(t *testing.T) {
 			target, source := damageMeleeUnitFixture4E17B0(t, false), damageWorldExplosionSource4E17B0(t, 0)
 			ud := target.UpdateDataMonster()
 			ud.ArmorEquipFlags, ud.LastHitKind, ud.LastHitCode = 0x3000000, 99, 77
-			ud.AIStackInd, ud.AIStack[0].Action = 0, uint32(ai.ACTION_BLOCK_ATTACK)
+			ud.AIStackIndex, ud.AIStack[0].Action = 0, uint32(ai.ACTION_BLOCK_ATTACK)
 			r := damageFlameRuntime4E17B0(t, 0)
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool {
 				if v != target || pos != source.PrevPos {

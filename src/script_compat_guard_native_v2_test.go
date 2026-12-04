@@ -148,11 +148,11 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 								f.definition.MissileName148[0] = 'a'
 							}
 							*f.update = server.MonsterUpdateData{
-								MonsterDef: f.definition, AIStackInd: 0, WeaponEquipFlags: class.weapon,
-								StatusFlags: object.MonsterStatus(0x80000085), Aggression: .875, Aggression2: 9.25, SightRange: 321.5,
+								MonsterDef: f.definition, AIStackIndex: 0, WeaponEquipFlags: class.weapon,
+								StatusFlags: object.MonsterStatus(0x80000085), Aggression: .875, ConfiguredAggression: 9.25, SightRange: 321.5,
 								DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
 								AnimationFrameCount: 0xa5, AnimationFrame: 21, AnimationFrameTicks: 22, AnimationFinished: 23,
-								MoveProgressFrame: 51, Field137: 93, RoamFlags: 0xdeadbeef,
+								MoveProgressFrame: 51, ActionResetFrame: 93, RoamFlags: 0xdeadbeef,
 							}
 							f.update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_IDLE), Args: [4]uintptr{0x11223344, 0x55667788, 0x9abcdef0, 0x76543210}}
 							if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -182,7 +182,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 									want[offset] = 0
 								}
 								word(unsafe.Offsetof(f.update.MoveProgressFrame), 37)
-								word(unsafe.Offsetof(f.update.Field137), 37)
+								word(unsafe.Offsetof(f.update.ActionResetFrame), 37)
 								stack := unsafe.Offsetof(f.update.AIStack)
 								word(stack+unsafe.Offsetof(f.update.AIStack[0].Action), 4)
 								for i, value := range []uint32{0x42250000, 0xc2a50000, direction.arg} {
@@ -262,7 +262,7 @@ func TestLuaCompatGuardV2NilAndUnitGroup(t *testing.T) {
 	t.Run("ordered-members", func(t *testing.T) {
 		f := luaCompatGuardNew(t)
 		f.unit.SpeedBase, f.unit.Direction1 = 1, server.Dir16(0xffff)
-		*f.update = server.MonsterUpdateData{MonsterDef: f.definition, SoundSet: unsafe.Pointer(f.sounds), AIStackInd: 0, Aggression: .875, SightRange: 321.5}
+		*f.update = server.MonsterUpdateData{MonsterDef: f.definition, SoundSet: unsafe.Pointer(f.sounds), AIStackIndex: 0, Aggression: .875, SightRange: 321.5}
 		unit := scrObject{asObjectS(f.unit)}
 		player := scrObject{asObjectS(f.owner)}
 		group := script.NewUnitGroup("guard", scrObject{}, unit, player, unit)

@@ -101,13 +101,13 @@ func TestAIObjectDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testi
 					want := before
 					wantPopped := !valid && (shape == "and" || shape == "or-false")
 					if wantPopped {
-						want.AIStackInd = 0
+						want.AIStackIndex = 0
 						want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 						want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
-						want.MoveProgressFrame, want.Field137 = 702, 702
+						want.MoveProgressFrame, want.ActionResetFrame = 702, 702
 					}
 					if *update != want || s.AI.StackChanged != wantPopped {
-						t.Fatalf("original object distance condition/pop differs: index=%d/%d changed=%t/%t condition=%s radius=%08x", update.AIStackInd, want.AIStackInd, s.AI.StackChanged, wantPopped, typ, tc.radius)
+						t.Fatalf("original object distance condition/pop differs: index=%d/%d changed=%t/%t condition=%s radius=%08x", update.AIStackIndex, want.AIStackIndex, s.AI.StackChanged, wantPopped, typ, tc.radius)
 					}
 					if aiObjectDistanceInputWords546B13(unit) != unitWords || aiObjectDistanceInputWords546B13(target) != targetWords || *health != beforeHealth || target.HealthData != health {
 						t.Fatal("distance dependency changed raw object inputs or native health identity")

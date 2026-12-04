@@ -15,7 +15,7 @@ import (
 
 func TestE2EGreatSwordMissileNPCBlockStateIncludesExecutingHead(t *testing.T) {
 	ud := new(server.MonsterUpdateData)
-	ud.AIStackInd = 1
+	ud.AIStackIndex = 1
 	ud.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 	ud.AIStack[1].Action = uint32(ai.ACTION_WEAPON_BLOCK)
 	if ud.HasScheduledAction(ai.ACTION_WEAPON_BLOCK) || !e2eGreatSwordNPCBlockState(ud) {
@@ -26,7 +26,7 @@ func TestE2EGreatSwordMissileNPCBlockStateIncludesExecutingHead(t *testing.T) {
 	if !ud.HasScheduledAction(ai.ACTION_WEAPON_BLOCK) || e2eGreatSwordNPCBlockState(ud) {
 		t.Fatal("a queued block was observed as the executing action")
 	}
-	ud.AIStackInd = -1
+	ud.AIStackIndex = -1
 	if e2eGreatSwordNPCBlockState(ud) || e2eGreatSwordNPCBlockState(nil) {
 		t.Fatal("an absent block state was observed")
 	}

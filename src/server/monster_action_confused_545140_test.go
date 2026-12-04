@@ -17,7 +17,7 @@ func confusedTestObject545140(t *testing.T) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_CONFUSED)
 	update.MonsterDef = &MonsterDef{}
 	unit.Direction1 = 37

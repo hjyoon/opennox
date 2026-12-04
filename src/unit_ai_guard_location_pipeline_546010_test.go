@@ -38,12 +38,12 @@ func TestAIGuardLocation546010NativeDependencyPipeline(t *testing.T) {
 			enemy.PosVec = types.Ptf(1278, 2147)
 			update := unit.UpdateDataMonster()
 			*update = server.MonsterUpdateData{Aggression: 0.5, SightRange: 500, CurrentEnemy: enemy}
-			update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_GUARD), Field5: 1}
+			update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_GUARD), Started: 1}
 			update.AIStack[0].SetArgs(guard, uint32(96))
 			// The original guard writer must not overwrite this unused slot.
 			update.AIStack[2].Args[1] = uintptr(unsafe.Pointer(enemy))
 			s.S().MonsterActionGuard546010(unit, func(*server.Object) int { return 0 })
-			if update.AIStackInd != 4 || update.AIStackHead().Type() != ai.ACTION_FIGHT {
+			if update.AIStackIndex != 4 || update.AIStackHead().Type() != ai.ACTION_FIGHT {
 				t.Fatalf("original guard did not schedule FIGHT: %+v", update.GetAIStack())
 			}
 			if tc.recent {
@@ -54,9 +54,9 @@ func TestAIGuardLocation546010NativeDependencyPipeline(t *testing.T) {
 			(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
 			if tc.keep {
 				if *update != before || s.AI.StackChanged {
-					t.Fatalf("guard FIGHT was cancelled before it could start: index=%d stack=%+v", update.AIStackInd, update.GetAIStack())
+					t.Fatalf("guard FIGHT was cancelled before it could start: index=%d stack=%+v", update.AIStackIndex, update.GetAIStack())
 				}
-			} else if update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_GUARD || !s.AI.StackChanged {
+			} else if update.AIStackIndex != 0 || update.AIStackHead().Type() != ai.ACTION_GUARD || !s.AI.StackChanged {
 				t.Fatalf("original guard leash did not cancel FIGHT: %+v", update.GetAIStack())
 			}
 			if update.CurrentEnemy != enemy || health.Cur != 30 || health.Max != 30 {

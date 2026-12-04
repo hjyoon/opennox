@@ -113,7 +113,7 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 				if i == c.Update {
 					updates[i].AnimationFrame, updates[i].AnimationFrameTicks = c.Animation[0], c.Animation[1]
 				}
-				updates[i].Field137, updates[i].WaypointCount = 0x12345678, 74
+				updates[i].ActionResetFrame, updates[i].WaypointCount = 0x12345678, 74
 			}
 			defs[c.Definition].MoveSndFrameA100, defs[c.Definition].MoveSndFrameB104 = c.Steps[0], c.Steps[1]
 			unit.ObjClass, unit.ObjSubClass, unit.NetCode = object.Class(c.Cls), object.SubClass(c.Subclass), c.Net

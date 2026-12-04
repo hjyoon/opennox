@@ -243,7 +243,7 @@ func edibleCompareOriginal544A00(t *testing.T, mode string, row edibleRow544A00)
 			return items[i].Action
 		}
 		if field == 5 {
-			return items[i].Field5
+			return items[i].Started
 		}
 		return canonical(items[i].Args[field-1])
 	}

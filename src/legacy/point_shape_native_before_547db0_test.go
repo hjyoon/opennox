@@ -37,7 +37,7 @@ func TestPointShapeNativeCBefore547DB0(t *testing.T) {
 	w.Unit.NewPos = types.Ptf(3, 4)
 	w.Unit.Shape.Kind = server.ShapeKindCircle
 	w.Unit.Shape.Circle.R2 = 100
-	w.Data.AIStackInd = 0
+	w.Data.AIStackIndex = 0
 	w.Data.AIStack[0].Action = 0
 	w.Data.SoundSet = unsafe.Pointer(w.Pushes[0])
 	point := (*types.Pointf)(unsafe.Pointer(&w.Heap[24000]))

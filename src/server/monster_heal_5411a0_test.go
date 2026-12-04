@@ -40,7 +40,7 @@ func monsterHealTestObject5411A0(t *testing.T) *Object {
 	unit.ObjFlags = object.FlagEnabled
 	unit.HealthData = &HealthData{Cur: 100, Max: 100}
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	return unit
 }

@@ -67,7 +67,7 @@ func TestMonsterFleeTrySpell544760WholeStackAndCachedEnemyReloads(t *testing.T) 
 			t.Run(fmt.Sprintf("dependency=%t/success=%t", dependency, success), func(t *testing.T) {
 				unit, update := monsterFightSpellTestUnit540B90(t)
 				update.Aggression = 0.8
-				update.AIStackInd = 1
+				update.AIStackIndex = 1
 				update.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 				if dependency {
 					update.AIStack[0].Action = uint32(ai.DEPENDENCY_UNINTERRUPTABLE)

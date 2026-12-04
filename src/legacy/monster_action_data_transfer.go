@@ -222,15 +222,15 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		ud.NextEnemySightSoundFrame = monsterShiftFrame528DB0(ud.NextEnemySightSoundFrame, delta)
 		ud.PathRetryFrame = monsterShiftFrame528DB0(ud.PathRetryFrame, delta)
 	}
-	stackInd, err := monsterRWU8(cf, byte(ud.AIStackInd))
+	stackInd, err := monsterRWU8(cf, byte(ud.AIStackIndex))
 	if err != nil {
 		return fmt.Errorf("AI stack index: %w", err)
 	}
-	ud.AIStackInd = int8(stackInd)
-	if ud.AIStackInd >= int8(len(ud.AIStack)) {
-		return fmt.Errorf("AI stack index %d exceeds %d", ud.AIStackInd, len(ud.AIStack)-1)
+	ud.AIStackIndex = int8(stackInd)
+	if ud.AIStackIndex >= int8(len(ud.AIStack)) {
+		return fmt.Errorf("AI stack index %d exceeds %d", ud.AIStackIndex, len(ud.AIStack)-1)
 	}
-	for i := 0; i <= int(ud.AIStackInd); i++ {
+	for i := 0; i <= int(ud.AIStackIndex); i++ {
 		if err := monsterXferAIStackItem52A440(cf, &ud.AIStack[i], &refs.AIObjects[i], &refs.AIWaypoints[i], delta); err != nil {
 			return fmt.Errorf("AI stack[%d]: %w", i, err)
 		}
@@ -424,7 +424,7 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 			return fmt.Errorf("action %d argument %d has unknown kind %d", action, i, kind)
 		}
 	}
-	if item.Field5, err = monsterRWU32(cf, item.Field5); err != nil {
+	if item.Started, err = monsterRWU32(cf, item.Started); err != nil {
 		return fmt.Errorf("field5: %w", err)
 	}
 	return nil
@@ -473,7 +473,7 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		{"field132", &ud.IdleSoundFrameOrAction, true},
 		{"field133", &ud.NextHurtSoundFrame, true},
 		{"field131", &ud.NearestEnemyDistanceBits, false},
-		{"field137", &ud.Field137, true},
+		{"field137", &ud.ActionResetFrame, true},
 	} {
 		if *it.p, err = monsterRWU32(cf, *it.p); err != nil {
 			return fmt.Errorf("%s: %w", it.name, err)

@@ -21,13 +21,13 @@ func aiLocationDependencyStack546A70(unit *server.Object, typ ai.ActionType, sha
 		DetailedPathCount: 71, DetailedPathIndex: 72, WaypointCount: 73, WaypointIndex: 74,
 		HeardSoundID: 75, HeardSourceNetCode: 76, HeardSoundFrame: 77, HeardSoundScore: 78,
 		AnimationFrameCount: 81, AnimationFrame: 82, AnimationFrameTicks: 83, AnimationFinished: 84,
-		MoveProgressFrame: 11, Field137: 12, Field136_1: 85, Field136_2: 86,
+		MoveProgressFrame: 11, ActionResetFrame: 12, Field136_1: 85, Field136_2: 86,
 	}
 	high := uintptr(0x12345678)
 	high <<= 32
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{7, high | 8, 9, 10}}
 	condition := server.AIStackItem{
-		Action: uint32(typ), Field5: 0xfedcba98,
+		Action: uint32(typ), Started: 0xfedcba98,
 		Args: [4]uintptr{high | uintptr(radius), high | 0x89abcdef, high | uintptr(x), high | uintptr(y)},
 	}
 	index := 1
@@ -57,8 +57,8 @@ func aiLocationDependencyStack546A70(unit *server.Object, typ ai.ActionType, sha
 	}
 	index++
 	update.AIStack[index] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{900, high | 88, 99, 100}}
-	update.AIStackInd = int8(index)
-	update.AIStack[20] = server.AIStackItem{Action: 17, Args: [4]uintptr{high | 1, high | 2, high | 3, high | 4}, Field5: 18}
+	update.AIStackIndex = int8(index)
+	update.AIStack[20] = server.AIStackItem{Action: 17, Args: [4]uintptr{high | 1, high | 2, high | 3, high | 4}, Started: 18}
 	return update
 }
 
@@ -127,13 +127,13 @@ func TestAILocationDependency546A70NativeOriginalDistanceAndGroup(t *testing.T) 
 					want := before
 					wantPopped := !valid && (shape == "and" || shape == "or-false")
 					if wantPopped {
-						want.AIStackInd = 0
+						want.AIStackIndex = 0
 						want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 						want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
-						want.MoveProgressFrame, want.Field137 = 702, 702
+						want.MoveProgressFrame, want.ActionResetFrame = 702, 702
 					}
 					if *update != want || s.AI.StackChanged != wantPopped {
-						t.Fatalf("original location condition/pop differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackInd, want.AIStackInd, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.MoveProgressFrame, update.Field137, want.MoveProgressFrame, want.Field137, s.AI.StackChanged, wantPopped)
+						t.Fatalf("original location condition/pop differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackIndex, want.AIStackIndex, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.MoveProgressFrame, update.ActionResetFrame, want.MoveProgressFrame, want.ActionResetFrame, s.AI.StackChanged, wantPopped)
 					}
 					if math.Float32bits(unit.PosVec.X) != tc.unitX || math.Float32bits(unit.PosVec.Y) != tc.unitY {
 						t.Fatal("location dependency changed native unit position words")

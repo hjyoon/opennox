@@ -11,7 +11,7 @@ func TestMonsterMainThreat547210GuardProbePrecedesBlink(t *testing.T) {
 	s, unit, update, enemy := newMonsterMainFleeTest547210(t)
 	s.SetFrame(112)
 	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)
 	step := 0
@@ -44,7 +44,7 @@ func TestMonsterMainThreat547210GuardProbePrecedesBlink(t *testing.T) {
 			step++
 			return 5
 		},
-	}) || step != 4 || update.RetreatSpellReadyFrame != 117 || update.AIStackInd != 1 {
+	}) || step != 4 || update.RetreatSpellReadyFrame != 117 || update.AIStackIndex != 1 {
 		t.Fatal("MainAI did not retain GUARD -> distance -> immediate Blink -> cooldown order")
 	}
 }
@@ -54,14 +54,14 @@ func TestMonsterMainThreat547210FearStillPreemptsGuardAndBlink(t *testing.T) {
 	s.SetFrame(112)
 	unit.Buffs = 1 << ENCHANT_AFRAID
 	update.StatusFlags, update.SpellBlinkFlags = object.MonStatusCanCastSpells, 1
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_HUNT)
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 		EnemyAggro: func(*Object, float32) *Object { t.Fatal("GUARD ran after a fear early return"); return nil },
 		CastSpell:  func(int32, *Object, *SpellAcceptArg) { t.Fatal("Blink ran after a fear early return") },
 		RandomInt:  func(int, int) int { t.Fatal("RNG ran after a fear early return"); return 0 },
-	}) || update.AIStackInd != 3 || update.AIStack[2].Type() != ai.DEPENDENCY_IS_ENCHANTED ||
+	}) || update.AIStackIndex != 3 || update.AIStack[2].Type() != ai.DEPENDENCY_IS_ENCHANTED ||
 		update.AIStackHead().Type() != ai.ACTION_FLEE {
 		t.Fatal("fear prefix lost precedence over threat responses")
 	}

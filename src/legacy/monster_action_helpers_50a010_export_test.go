@@ -31,7 +31,7 @@ func TestMonsterActionHelpers50A010CABIUsesNativePointers(t *testing.T) {
 		}
 	}
 
-	update.AIStackInd = 4
+	update.AIStackIndex = 4
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
 	update.AIStack[1].Action = uint32(ai.DEPENDENCY_TIME)
 	update.AIStack[2].Action = 72

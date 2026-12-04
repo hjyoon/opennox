@@ -69,7 +69,7 @@ func TestMonsterRetreatPublicCComposition545440(t *testing.T) {
 			update.AIStack[i].Args[j] = value
 		}
 	}
-	update.AIStackInd = int8(len(update.AIStack) - 1 - slots)
+	update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 	update.AIStackHead().Action = uint32(ai.ACTION_RETREAT)
 	update.CurrentEnemy = nil
 	wantActions := []ai.ActionType{ai.DEPENDENCY_NOT_HEALTHY, ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.DEPENDENCY_NO_VISIBLE_FOOD, ai.ACTION_ROAM}
@@ -90,11 +90,11 @@ func TestMonsterRetreatPublicCComposition545440(t *testing.T) {
 	check := func() {
 		t.Helper()
 		accepted := min(slots, len(wantActions))
-		if int(update.AIStackInd) != int(beforeUpdate.AIStackInd)+accepted || s.AI.StackChanged != (accepted > 0) {
+		if int(update.AIStackIndex) != int(beforeUpdate.AIStackIndex)+accepted || s.AI.StackChanged != (accepted > 0) {
 			t.Fatal("real stack capacity/change differs")
 		}
 		for n, action := range wantActions[:accepted] {
-			i := int(beforeUpdate.AIStackInd) + 1 + n
+			i := int(beforeUpdate.AIStackIndex) + 1 + n
 			item := &update.AIStack[i]
 			if item.Type() != action {
 				t.Fatalf("original action=%s got=%s", action, item.Type())

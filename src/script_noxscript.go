@@ -79,7 +79,7 @@ func (s *noxScript) ScriptToObject(val int) *server.Object {
 		}
 		return obj
 	}
-	if obj := legacy.Nox_xxx_script_511C50(val); obj != nil {
+	if obj := legacy.FindCachedScriptObject_511C50(val); obj != nil {
 		return obj
 	}
 

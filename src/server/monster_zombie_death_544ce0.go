@@ -88,7 +88,7 @@ func (s *Server) MonsterRaiseZombie534AB0(unit *Object, runtime MonsterRaiseZomb
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return monsterRaiseZombieUnsupported534AB0(runtime, "zombie action stack", unit)
 	}
 	if !runtime.IsZombie(unit) {

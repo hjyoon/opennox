@@ -86,7 +86,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 				checks = append(checks, check)
 			}
 			for i := 0; i < 2; i++ {
-				updates[i].NextHurtSoundFrame, updates[i].Field137 = c.Deadlines[i], 0x12345678
+				updates[i].NextHurtSoundFrame, updates[i].ActionResetFrame = c.Deadlines[i], 0x12345678
 				if ref := c.SoundSets[i]; ref >= 0 {
 					updates[i].SoundSet = unsafe.Pointer(sounds[ref])
 				}

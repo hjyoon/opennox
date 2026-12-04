@@ -15,7 +15,7 @@ func fightMonsterTestObject531E20(t *testing.T) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	update.AIStack[0].SetArgs(types.Ptf(300, 400), uint32(100))
 	update.MonsterDef = &MonsterDef{MeleeAttackRange112: 15}

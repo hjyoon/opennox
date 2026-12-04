@@ -26,11 +26,11 @@ func TestUnitIdleNative515820PreservesHighPointerAndRestoresStack(t *testing.T) 
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{
-		Action: uint32(ai.ACTION_WAIT),
-		Args:   [4]uintptr{1, 2, 3, 4},
-		Field5: 0,
+		Action:  uint32(ai.ACTION_WAIT),
+		Args:    [4]uintptr{1, 2, 3, 4},
+		Started: 0,
 	}
 
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
@@ -38,13 +38,13 @@ func TestUnitIdleNative515820PreservesHighPointerAndRestoresStack(t *testing.T) 
 	}
 	unitIdleNative515820(unit)
 
-	if update.AIStackInd != 0 {
-		t.Fatalf("AIStackInd = %d, want 0", update.AIStackInd)
+	if update.AIStackIndex != 0 {
+		t.Fatalf("AIStackInd = %d, want 0", update.AIStackIndex)
 	}
 	if head := update.AIStackHead(); head == nil || head.Type() != ai.ACTION_IDLE {
 		t.Fatalf("head = %#v, want ACTION_IDLE", head)
-	} else if head.Args != ([4]uintptr{1, 2, 3, 4}) || head.Field5 != 0 {
-		t.Fatalf("idle payload = args %#v field5 %d, want original arguments and reset Field5", head.Args, head.Field5)
+	} else if head.Args != ([4]uintptr{1, 2, 3, 4}) || head.Started != 0 {
+		t.Fatalf("idle payload = args %#v field5 %d, want original arguments and reset Field5", head.Args, head.Started)
 	}
 	if !s.AI.StackChanged {
 		t.Fatal("native action-stack callbacks did not mark the stack changed")

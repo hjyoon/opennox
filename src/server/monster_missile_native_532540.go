@@ -55,7 +55,7 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 	}
 	// The original computes this address before allocation. Callbacks can
 	// replace the live head or update pointer without replacing this slot.
-	index := int(update.AIStackInd)
+	index := int(update.AIStackIndex)
 	head := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), index*int(unsafe.Sizeof(AIStackItem{}))))
 	definition := update.MonsterDef
 	if uint32(update.AnimationFrame) == definition.MissileAttackFrame216 && update.AnimationFrameTicks == 0 {

@@ -91,13 +91,13 @@ func TestMonsterActionMoveToRun544434NativeOriginalBands(t *testing.T) {
 						if flags&4 != 0 {
 							status |= object.MonStatusNeverRun
 						}
-						*update = MonsterUpdateData{FollowRange: math.Float32frombits(tc.rangeWord), StatusFlags: status, AIStackInd: int8(conditions + 1), HeardSoundID: 91, HeardSoundFrame: 92, CurrentEnemy: owner}
-						update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_ESCORT), Args: [4]uintptr{uintptr(unsafe.Pointer(owner)), 0x12345678, 0x89abcdef, 0xff800001}, Field5: 0xfedcba98}
+						*update = MonsterUpdateData{FollowRange: math.Float32frombits(tc.rangeWord), StatusFlags: status, AIStackIndex: int8(conditions + 1), HeardSoundID: 91, HeardSoundFrame: 92, CurrentEnemy: owner}
+						update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_ESCORT), Args: [4]uintptr{uintptr(unsafe.Pointer(owner)), 0x12345678, 0x89abcdef, 0xff800001}, Started: 0xfedcba98}
 						for i := 1; i <= conditions; i++ {
 							update.AIStack[i].Action = uint32(ai.DEPENDENCY_TIME)
 						}
 						head := update.AIStackHead()
-						head.Action, head.Field5 = uint32(action), 0x12345678
+						head.Action, head.Started = uint32(action), 0x12345678
 						target := types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}
 						head.SetArgs(target, owner, uint32(0xfedcba98))
 						unit.PosVec = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}

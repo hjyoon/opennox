@@ -145,7 +145,7 @@ func TestAILocationDependency546B63MissingInputFaultPrefix(t *testing.T) {
 		for _, missing := range []string{"unit", "slot", "both"} {
 			t.Run(label+"/nil-"+missing, func(t *testing.T) {
 				unit := &server.Object{PosVec: types.Pointf{X: 1, Y: 2}}
-				slot := &server.AIStackItem{Action: 51, Args: [4]uintptr{0x7fc12345, 0x12345678, 0x80000000, 0xff800001}, Field5: 17}
+				slot := &server.AIStackItem{Action: 51, Args: [4]uintptr{0x7fc12345, 0x12345678, 0x80000000, 0xff800001}, Started: 17}
 				before := *slot
 				selectedSlot := slot
 				if missing == "unit" || missing == "both" {

@@ -148,9 +148,9 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 					target.ObjClass, target.ObjSubClass = object.ClassMonster, 0x11012
 					target.UpdateData, target.HealthData = unsafe.Pointer(ud), npcHP
 					source.ObjClass, source.UpdateData, playerUD.Player = object.ClassPlayer, unsafe.Pointer(playerUD), player
-					*ud = server.MonsterUpdateData{ArmorEquipFlags: armor, AIStackInd: 1, LastHitKind: 99, LastHitCode: 77,
+					*ud = server.MonsterUpdateData{ArmorEquipFlags: armor, AIStackIndex: 1, LastHitKind: 99, LastHitCode: 77,
 						DamageCarryBits: math.Float32bits(0.25), DetailedPathCount: 19, DetailedPathIndex: 20, WaypointCount: 21, WaypointIndex: 22,
-						AnimationFrame: 23, AnimationFrameTicks: 24, AnimationFinished: 25, MoveProgressFrame: 26, Field137: 27}
+						AnimationFrame: 23, AnimationFrameTicks: 24, AnimationFinished: 25, MoveProgressFrame: 26, ActionResetFrame: 27}
 					ud.AIStack[0].Action, ud.AIStack[1].Action = uint32(ai.ACTION_GUARD), uint32(ai.ACTION_BLOCK_ATTACK)
 					shield.ObjClass, shield.ObjSubClass, shield.ObjFlags = object.ClassArmor, 2, object.FlagEquipped
 					shield.InitData, shield.UpdateData, shield.HealthData = unsafe.Pointer(initData), unsafe.Pointer(itemUpdate), shieldHP
@@ -176,7 +176,7 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 							return
 						}
 						blockAudio++
-						if ud.LastHitKind != 1 || ud.LastHitCode != uint32(missile.TypeInd) || target.HealthData.Cur != 60 || ud.AIStackInd != 1 {
+						if ud.LastHitKind != 1 || ud.LastHitCode != uint32(missile.TypeInd) || target.HealthData.Cur != 60 || ud.AIStackIndex != 1 {
 							t.Fatal("production block audio occurred before attribution or after wear/pop")
 						}
 					})
@@ -216,19 +216,19 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 						if shieldHP.Cur != 0 || !shield.Flags().Has(object.FlagDead|object.FlagDestroyed) || shield.Flags().Has(object.FlagEquipped) || shield.InvHolder != nil || target.InvFirstItem != decoy || decoy.InvNextItem != later || later.InvPrevItem != decoy || s.Objs.DeletedList != shield || shield.DeletedAt != 1400 {
 							t.Fatal("lethal production shield wear did not dequip/unlink/queue deletion")
 						}
-						if ud.AIStackInd != 0 || ud.AIStack[0].Type() != ai.ACTION_GUARD || !s.AI.StackChanged || ud.DamageCarryBits != math.Float32bits(0.25) || ud.DetailedPathCount != 0 || ud.DetailedPathIndex != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.AnimationFrame != 0 || ud.AnimationFrameTicks != 0 || ud.AnimationFinished != 0 || ud.MoveProgressFrame != 1400 || ud.Field137 != 1400 {
+						if ud.AIStackIndex != 0 || ud.AIStack[0].Type() != ai.ACTION_GUARD || !s.AI.StackChanged || ud.DamageCarryBits != math.Float32bits(0.25) || ud.DetailedPathCount != 0 || ud.DetailedPathIndex != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.AnimationFrame != 0 || ud.AnimationFrameTicks != 0 || ud.AnimationFinished != 0 || ud.MoveProgressFrame != 1400 || ud.ActionResetFrame != 1400 {
 							t.Fatal("actual destroyed-shield AI pop did not reset the native stack")
 						}
 					}
 					// Preserve the original stale-equipment-mask case after the
 					// shield has been unlinked: the real EquipDamage nil-item guard
 					// must not damage HP or pop the newly active blocking action.
-					ud.ArmorEquipFlags, ud.AIStackInd = armor, 1
+					ud.ArmorEquipFlags, ud.AIStackIndex = armor, 1
 					ud.AIStack[1].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 					s.AI.StackChanged = false
 					missile.Direction1, missile.VelVec, missile.NewPos = 128, types.Pointf{X: -4}, types.Pointf{}
 					if target.CallDamage(source, missile, 8, typ) || npcHP.Cur != 60 || blockAudio != 3 ||
-						ud.AIStackInd != 1 || s.AI.StackChanged || s.Objs.DeletedList != shield ||
+						ud.AIStackIndex != 1 || s.AI.StackChanged || s.Objs.DeletedList != shield ||
 						target.InvFirstItem != decoy || decoy.InvNextItem != later || later.InvPrevItem != decoy {
 						t.Fatal("production nil-item shield wear changed HP/action/inventory/deletion")
 					}

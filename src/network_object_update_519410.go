@@ -274,7 +274,7 @@ func (s *Server) phantomObjectPacketNative5187E0(obj *server.Object) [11]byte {
 func (s *Server) monsterAnimationNative533790(obj *server.Object) byte {
 	ud := obj.UpdateDataMonster()
 	animation := byte(8)
-	if ind := int(ud.AIStackInd); ind >= 0 && ind < len(ud.AIStack) {
+	if ind := int(ud.AIStackIndex); ind >= 0 && ind < len(ud.AIStack) {
 		switch ud.AIStack[ind].Action {
 		case 7, 8, 0x0a, 0x0d, 0x1d, 0x24, 0x25:
 			animation = byte((uint32(ud.StatusFlags)&0x4000 | 0x30000) >> 14)

@@ -57,7 +57,7 @@ func TestE2EAIScriptSlotReuseObserversNeverRepairProductionResults(t *testing.T)
 					}
 					if sel, ok := lhs.(*ast.SelectorExpr); ok {
 						switch sel.Sel.Name {
-						case "AIStackInd", "Action", "Field5", "PosVec", "CurrentEnemy", "PreferredEnemy":
+						case "AIStackIndex", "Action", "Started", "PosVec", "CurrentEnemy", "PreferredEnemy":
 							t.Errorf("fixture overwrites production AI result %s", sel.Sel.Name)
 						}
 					}

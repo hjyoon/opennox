@@ -76,7 +76,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 				return
 			}
 			update := f.enemy.UpdateDataMonster()
-			attacking := update.AIStackHead().Type() == ai.ACTION_MELEE_ATTACK && update.AIStackHead().Field5 != 0
+			attacking := update.AIStackHead().Type() == ai.ACTION_MELEE_ATTACK && update.AIStackHead().Started != 0
 			var cycle *e2eNPCAttackCycle
 			if len(cycles) != 0 {
 				cycle = cycles[len(cycles)-1]

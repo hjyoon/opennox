@@ -27,9 +27,9 @@ func TestMonsterStrikeSpecial549220GhostNativeStack(t *testing.T) {
 				t.Cleanup(freeDef)
 				*def = MonsterDef{MeleeAttackDamage116: 10, MeleeAttackDamageType124: 4, MeleeAttackImpact120: 2}
 				update.MonsterDef = def
-				update.AIStackInd = int8(len(update.AIStack) - 1 - slots)
+				update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 				update.AIStackHead().Action = 16
-				base := int(update.AIStackInd)
+				base := int(update.AIStackIndex)
 				target := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(120, 210)}
 				frame, randomCalls := uint32(1000), 0
 				var events []string
@@ -77,7 +77,7 @@ func TestMonsterStrikeSpecial549220GhostNativeStack(t *testing.T) {
 					},
 					frame: func() uint32 { events = append(events, "frame"); return frame },
 				}
-				if monsterStrikeSpecial549220(unit, MonsterStrikeGhost549220, h) != 1 || int(update.AIStackInd) != base+slots {
+				if monsterStrikeSpecial549220(unit, MonsterStrikeGhost549220, h) != 1 || int(update.AIStackIndex) != base+slots {
 					t.Fatal("native ghost result/capacity")
 				}
 				want := []string{"damage", "force", "fps", "buff"}
@@ -100,7 +100,7 @@ func TestMonsterStrikeSpecial549220GhostNativeStack(t *testing.T) {
 					} else {
 						args[0], args[1] = uintptr(math.Float32bits(130)), uintptr(math.Float32bits(220))
 					}
-					if item.Action != action || item.Args != args || item.Field5 != 0 {
+					if item.Action != action || item.Args != args || item.Started != 0 {
 						t.Fatalf("stack=%+v want literal action=%d args=%v", item, action, args)
 					}
 				}

@@ -65,7 +65,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 				food.ObjSubClass = object.SubClass(object.FoodApple)
 				food.ObjFlags |= object.FlagNoCollide
 				*update = server.MonsterUpdateData{
-					AIStackInd: 6, Aggression: 0.01, RetreatLevel: 0.98, ResumeLevel: 1,
+					AIStackIndex: 6, Aggression: 0.01, RetreatLevel: 0.98, ResumeLevel: 1,
 					StatusFlags: tc.status, MoveProgressFrame: tc.progress, MoveAttemptFrame: tc.corner,
 					DetailedPathCount: tc.path[0], DetailedPathIndex: tc.path[1], WaypointIndex: tc.path[2],
 					MoveProgressXBits: math.Float32bits(unit.PosVec.X), MoveProgressYBits: math.Float32bits(unit.PosVec.Y),
@@ -85,7 +85,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 						item.SetArgs(unsafe.Pointer(food))
 					}
 					if index == 1 || index == 5 || index == 6 {
-						item.Field5 = 1
+						item.Started = 1
 					}
 				}
 				for _, pointer := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(food), unsafe.Pointer(update), unsafe.Pointer(health)} {

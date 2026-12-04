@@ -32,7 +32,7 @@ func TestMonsterRetreatNextPublicCNative545440(t *testing.T) {
 		return
 	}
 	s, unit, update, missile := monsterMainBlockLegacyFixture547210(t)
-	update.AIStackInd, update.ResumeLevel = 1, 0.5
+	update.AIStackIndex, update.ResumeLevel = 1, 0.5
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_IDLE)}
 	update.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_RETREAT), Args: [4]uintptr{71, 72, 73, 74}}
 	update.StatusFlags, update.CurrentEnemy = 0, nil
@@ -50,7 +50,7 @@ func TestMonsterRetreatNextPublicCNative545440(t *testing.T) {
 		t.Fatal("ordinary Retreat dispatcher")
 	}
 	action.Update(unit)
-	if update.AIStackInd != 0 || !s.AI.StackChanged {
+	if update.AIStackIndex != 0 || !s.AI.StackChanged {
 		t.Fatal("healthy ordinary Retreat did not pop its real native stack")
 	}
 	wantUnit, wantUpdate, wantHealth := *unit, *update, *unit.HealthData

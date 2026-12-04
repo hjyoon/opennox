@@ -12,7 +12,7 @@ import (
 )
 
 func pickupObjectMonster544B90(target *Object) (*Object, *AIStackItem) {
-	update := &MonsterUpdateData{AIStackInd: 0}
+	update := &MonsterUpdateData{AIStackIndex: 0}
 	unit := &Object{
 		ObjClass:   object.ClassMonster,
 		PosVec:     types.Ptf(10, 20),

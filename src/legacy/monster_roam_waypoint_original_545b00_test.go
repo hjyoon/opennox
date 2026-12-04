@@ -178,7 +178,7 @@ func waypointOriginalWorldNew545B00(t *testing.T, row waypointOriginalRow545B00)
 	}
 	if row.Input.Root == "Next" || row.Input.Root == "DeadEnd" {
 		w.MUD.DetailedPathCount = 0xdeadbeef
-		w.MUD.AIStackInd = row.Input.Head
+		w.MUD.AIStackIndex = row.Input.Head
 		head := &w.MUD.AIStack[row.Input.Head]
 		head.Action = 10
 		head.Args[0] = uintptr(unsafe.Pointer(w.Current))

@@ -23,7 +23,7 @@ func TestMonsterActionGuard546010LocationArgumentSlots(t *testing.T) {
 			high <<= 32
 			condition := AIStackItem{
 				Action: uint32(ai.DEPENDENCY_LOCATION_CLOSER_THAN),
-				Args:   [4]uintptr{11, high | 0x87654321, 33, 44}, Field5: 55,
+				Args:   [4]uintptr{11, high | 0x87654321, 33, 44}, Started: 55,
 			}
 			before := condition
 			var records []guardActionRecord546010

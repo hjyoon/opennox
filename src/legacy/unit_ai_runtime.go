@@ -115,7 +115,7 @@ func (a monsterAIAction) Start(u *server.Object) {
 func (a monsterAIAction) Update(u *server.Object) {
 	switch a.typ {
 	case ai.ACTION_ESCORT:
-		GetServer().S().MonsterActionEscort546430(u, Sub_5466F0)
+		GetServer().S().MonsterActionEscort546430(u, MonsterInvestigateSound_5466F0)
 		return
 	case ai.ACTION_FIGHT:
 		GetServer().S().MonsterActionFight531EC0(u, monsterFightActionRuntime531EC0())
@@ -204,12 +204,12 @@ func (a monsterAIAction) Update(u *server.Object) {
 	}
 	if a.typ == ai.ACTION_GUARD {
 		s := GetServer()
-		s.S().MonsterActionGuard546010(u, Sub_5466F0)
+		s.S().MonsterActionGuard546010(u, MonsterInvestigateSound_5466F0)
 		return
 	}
 	if a.typ == ai.ACTION_ROAM {
 		s := GetServer()
-		s.S().MonsterActionRoam5457E0(u, Sub_5466F0, s.FindReachableWaypoint_50CB20, s.SetDetailedCreaturePath_50D220)
+		s.S().MonsterActionRoam5457E0(u, MonsterInvestigateSound_5466F0, s.FindReachableWaypoint_50CB20, s.SetDetailedCreaturePath_50D220)
 		return
 	}
 	if a.update != nil {

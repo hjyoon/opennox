@@ -93,7 +93,7 @@ func TestMonsterHoldPositionOriginal534710(t *testing.T) {
 			}
 			c := row.Input
 			ug.Value = Object{ObjClass: object.Class(c.Class), UpdateData: unsafe.Pointer(&dg.Value)}
-			dg.Value = MonsterUpdateData{StatusFlags: object.MonsterStatus(c.Status), AIStackInd: c.Head, IdleSoundFrameOrAction: c.Prefix}
+			dg.Value = MonsterUpdateData{StatusFlags: object.MonsterStatus(c.Status), AIStackIndex: c.Head, IdleSoundFrameOrAction: c.Prefix}
 			if c.Head >= 0 {
 				dg.Value.AIStack[c.Head].Action = c.Action
 			}

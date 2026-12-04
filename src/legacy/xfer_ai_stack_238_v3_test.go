@@ -103,7 +103,7 @@ func stackChunks238(action uint32, pattern int, refs bool) ([][]byte, int, int) 
 }
 
 func stackWriteItem238(action uint32, pattern int, refs bool, obj *server.Object, wp *server.Waypoint) server.AIStackItem {
-	item := server.AIStackItem{Action: action, Field5: 0xabcddcba}
+	item := server.AIStackItem{Action: action, Started: 0xabcddcba}
 	for i, value := range stackPatterns238[pattern] {
 		item.Args[i] = uintptr(value) | uintptr(0xaabbccdd)<<32
 	}
@@ -125,7 +125,7 @@ func stackWriteItem238(action uint32, pattern int, refs bool, obj *server.Object
 }
 
 func stackExpectedRead238(action uint32, pattern int, refs bool, beforeArgument int) (server.AIStackItem, [2]int32, [2]uint32) {
-	item := server.AIStackItem{Action: action, Field5: 0xabcddcba}
+	item := server.AIStackItem{Action: action, Started: 0xabcddcba}
 	var objects [2]int32
 	var waypoints [2]uint32
 	for i, kind := range stackKinds238(action) {
@@ -320,7 +320,7 @@ func TestMonsterAIStackPartialVector238(t *testing.T) {
 						}
 						t.Cleanup(func() { _ = cf.Close() })
 						cf.SetXOR(xor)
-						item := server.AIStackItem{Field5: 0xfeedface, Args: [4]uintptr{0xfeed, 0xbeef, 0xface, 0xcafe}}
+						item := server.AIStackItem{Started: 0xfeedface, Args: [4]uintptr{0xfeed, 0xbeef, 0xface, 0xcafe}}
 						var objects [2]int32
 						var waypoints [2]uint32
 						err = monsterXferAIStackItem52A440(cf, &item, &objects, &waypoints, 7)
@@ -336,7 +336,7 @@ func TestMonsterAIStackPartialVector238(t *testing.T) {
 							t.Errorf("partial error = %v; want argument %d.%d wrapping %v", err, vectorIndex, word, cause)
 						}
 						wantItem, wantObjects, wantWaypoints := stackExpectedRead238(action, pattern, false, vectorIndex)
-						wantItem.Field5 = 0xfeedface
+						wantItem.Started = 0xfeedface
 						if available >= 4 {
 							wantItem.Args[2*vectorIndex] = uintptr(stackPatterns238[pattern][2*vectorIndex])
 						}

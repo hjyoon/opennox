@@ -203,26 +203,26 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 		d.WaypointCount = repeated
 		d.WaypointIndex = repeated
 		d.MoveProgressFrame = repeated
-		d.Field137 = repeated
+		d.ActionResetFrame = repeated
 		d.AnimationFrame = byte(c.number("animation"))
 		d.AnimationFrameTicks = byte(c.number("strike_done"))
 		d.AnimationFinished = byte(c.number("complete"))
 		if i == 1 {
 			d.AnimationFinished = byte(c.number("alt_complete"))
 		}
-		d.AIStackInd = int8(c.number("head"))
+		d.AIStackIndex = int8(c.number("head"))
 		for j := range d.AIStack {
 			item := &d.AIStack[j]
 			item.Action = 1
 			for k := range item.Args {
 				item.Args[k] = uintptr(0x61000000 + uint32(i)*0x10000 + uint32(j)*0x100 + uint32(k)*0x10 + 19)
 			}
-			item.Field5 = 0
+			item.Started = 0
 		}
-		if d.AIStackInd >= 0 {
-			item := &d.AIStack[d.AIStackInd]
+		if d.AIStackIndex >= 0 {
+			item := &d.AIStack[d.AIStackIndex]
 			item.Action = c.number("action")
-			item.Field5 = c.number("started")
+			item.Started = c.number("started")
 			pos = c.vector("head_pos")
 			item.Args[0] = uintptr(pos[0])
 			item.Args[1] = uintptr(pos[1])
@@ -230,11 +230,11 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 			if c.number("targeted") != 0 {
 				item.Args[2] = uintptr(unsafe.Pointer(target))
 			}
-			if d.AIStackInd > 0 {
+			if d.AIStackIndex > 0 {
 				d.AIStack[0].Action = c.number("root_action")
 			}
 			if c.number("condition_below") != 0 {
-				for j := 1; j < int(d.AIStackInd); j++ {
+				for j := 1; j < int(d.AIStackIndex); j++ {
 					d.AIStack[j].Action = 41
 				}
 			}
@@ -301,11 +301,11 @@ func (f *missileFixture532540) mutate(effect string, cached *server.MonsterUpdat
 	case "complete-cached":
 		cached.AnimationFinished = 0x81
 	case "change-head":
-		cached.AIStackInd = 2
+		cached.AIStackIndex = 2
 	case "cap-cached-head":
-		cached.AIStackInd = 22
+		cached.AIStackIndex = 22
 	case "change-head-args":
-		item := &cached.AIStack[cached.AIStackInd]
+		item := &cached.AIStack[cached.AIStackIndex]
 		item.Args[0] = uintptr(math.Float32bits(410))
 		item.Args[1] = uintptr(math.Float32bits(510))
 		item.Args[2] = 0
@@ -479,7 +479,7 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 				t.Fatal("original missile update dimensions")
 			}
 			d := &f.updates[i].Value
-			f.expect8(expected, unsafe.Pointer(&d.AIStackInd), byte(state.Head))
+			f.expect8(expected, unsafe.Pointer(&d.AIStackIndex), byte(state.Head))
 			f.expectWord(expected, unsafe.Pointer(&d.MonsterDef), f.word(state.Definition))
 			f.expectWord(expected, unsafe.Pointer(&d.SoundSet), f.word(state.Sound))
 			f.expect32(expected, unsafe.Pointer(&d.NextAttackFrame), state.Deadline)
@@ -490,14 +490,14 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 				f.expect8(expected, unsafe.Pointer(p), byte(state.Reset[j+4]))
 			}
 			f.expect32(expected, unsafe.Pointer(&d.MoveProgressFrame), state.Reset[7])
-			f.expect32(expected, unsafe.Pointer(&d.Field137), state.Reset[8])
+			f.expect32(expected, unsafe.Pointer(&d.ActionResetFrame), state.Reset[8])
 			for j, slot := range state.Slots {
 				if len(slot.Args) != 4 {
 					t.Fatal("original missile slot dimensions")
 				}
 				item := &d.AIStack[j]
 				f.expect32(expected, unsafe.Pointer(&item.Action), slot.Action)
-				f.expect32(expected, unsafe.Pointer(&item.Field5), slot.Started)
+				f.expect32(expected, unsafe.Pointer(&item.Started), slot.Started)
 				for k, arg := range slot.Args {
 					f.expectWord(expected, unsafe.Pointer(&item.Args[k]), f.word(arg))
 				}

@@ -29,7 +29,7 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 		return
 	}
 	update := unit.UpdateDataMonster()
-	index := int(update.AIStackInd)
+	index := int(update.AIStackIndex)
 	if index < 0 || index >= len(update.AIStack) {
 		return
 	}

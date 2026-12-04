@@ -13,14 +13,14 @@ func MonsterHoldPosition534710(unit *Object) bool {
 	if update.StatusFlags.Has(object.MonStatusHoldYourGround) {
 		return true
 	}
-	if update.AIStackInd == -1 {
+	if update.AIStackIndex == -1 {
 		// The signed original index reads PE32 field132 before the stack.
 		return update.IdleSoundFrameOrAction == uint32(ai.ACTION_GUARD)
 	}
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return false
 	}
-	return update.AIStack[update.AIStackInd].Action == uint32(ai.ACTION_GUARD)
+	return update.AIStack[update.AIStackIndex].Action == uint32(ai.ACTION_GUARD)
 }
 
 func MonsterStatusBit95347A0(unit *Object) bool {

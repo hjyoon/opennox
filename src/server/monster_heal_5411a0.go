@@ -29,8 +29,8 @@ type MonsterHealSelection5411A0 struct {
 // IsCasting5408A0 includes the original empty-stack read of IdleSoundFrameOrAction.
 func (update *MonsterUpdateData) IsCasting5408A0() bool {
 	action := ai.ActionType(update.IdleSoundFrameOrAction)
-	if update.AIStackInd != -1 {
-		action = ai.ActionType(update.AIStack[update.AIStackInd].Action)
+	if update.AIStackIndex != -1 {
+		action = ai.ActionType(update.AIStack[update.AIStackIndex].Action)
 	}
 	return action >= ai.ACTION_CAST_SPELL_ON_OBJECT && action <= ai.ACTION_CAST_DURATION_SPELL
 }

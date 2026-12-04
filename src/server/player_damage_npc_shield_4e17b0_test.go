@@ -16,7 +16,7 @@ func npcShieldFixture4E17B0(t *testing.T) (target, source, missile, shield *Obje
 	t.Helper()
 	target, source = defaultDamageElectricSelfFixture4E0B30(t, false, true)
 	ud := target.UpdateDataMonster()
-	ud.ArmorEquipFlags, ud.AIStackInd = 0x1000000, 1
+	ud.ArmorEquipFlags, ud.AIStackIndex = 0x1000000, 1
 	ud.AIStack[0].Action, ud.AIStack[1].Action = uint32(ai.ACTION_GUARD), uint32(ai.ACTION_BLOCK_ATTACK)
 	ud.DamageCarryBits = math.Float32bits(0.25)
 	shield = &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 20, Max: 20}}
@@ -85,11 +85,11 @@ func npcShieldRuntime4E17B0(t *testing.T, target, source, attack, shield *Object
 			return true
 		},
 		Melee: PlayerDamageMeleeRuntime4E17B0{MonsterPopBlockAction: func(got *Object) {
-			if got != target || !shield.Flags().Has(object.FlagDestroyed) || ud.AIStackInd != 1 {
+			if got != target || !shield.Flags().Has(object.FlagDestroyed) || ud.AIStackIndex != 1 {
 				t.Fatal("NPC shield pop preceded break")
 			}
 			*events = append(*events, "pop")
-			ud.AIStackInd--
+			ud.AIStackIndex--
 		}},
 		PlayerSetState: func(*Object, PlayerState) bool { t.Fatal("NPC used player update layout"); return false },
 		ObserveClear:   func(*Object) { t.Fatal("NPC used player observer") },
@@ -128,7 +128,7 @@ func TestPlayerDamageNative4E17B0NPCShieldMissileMatrix(t *testing.T) {
 							before.LastHitKind, before.LastHitCode = 1, uint32(attack.TypeInd)
 							if broken {
 								want = append(want, "pop")
-								before.AIStackInd--
+								before.AIStackIndex--
 							}
 							if !slices.Equal(events, want) || *ud != before || target.HealthData.Cur != 60 {
 								t.Fatalf("events=%v want=%v HP=%d", events, want, target.HealthData.Cur)
@@ -202,7 +202,7 @@ func TestPlayerDamageNative4E17B0NPCShieldAdmission(t *testing.T) {
 			case "guard":
 				ud.AIStack[1].Action = uint32(ai.ACTION_GUARD)
 			case "invalid-stack":
-				ud.AIStackInd = -1
+				ud.AIStackIndex = -1
 			case "no-update":
 				target.ObjFlags |= object.FlagNoUpdate
 			case "dead":

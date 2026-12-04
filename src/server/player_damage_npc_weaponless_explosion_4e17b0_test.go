@@ -181,7 +181,7 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionShield(t *testing.T) {
 			source := damageMeleeUnitFixture4E17B0(t, true)
 			cached := target.UpdateDataMonster()
 			cached.ArmorEquipFlags, cached.LastHitKind = 0x3000000, 99
-			cached.AIStackInd = 0
+			cached.AIStackIndex = 0
 			cached.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 			shield := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped}
 			r := damageFlameRuntime4E17B0(t, 0)

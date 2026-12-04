@@ -64,7 +64,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 			u.AIStack[0].Action = uint32(ai.ACTION_CAST_DURATION_SPELL)
 		}, 20, reject},
 		{"cast-below-head-does-not-block", func(_ *Server, _ *Object, u *MonsterUpdateData) {
-			u.AIStackInd = 1
+			u.AIStackIndex = 1
 			u.AIStack[0].Action = uint32(ai.ACTION_CAST_DURATION_SPELL)
 			u.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 		}, 20, blink},
@@ -88,7 +88,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 			if tc.setup != nil {
 				tc.setup(s, unit, update)
 			}
-			stack, index, deadline := update.AIStack, update.AIStackInd, update.RetreatSpellReadyFrame
+			stack, index, deadline := update.AIStack, update.AIStackIndex, update.RetreatSpellReadyFrame
 			casts, rolls, distanceCalls := 0, 0, 0
 			handled := s.monsterMainThreatFlee547210(unit, update, nil, MonsterMainRuntime547210{
 				Distance: func(got, target *Object) float64 {
@@ -123,15 +123,15 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 			}
 			switch tc.want {
 			case reject:
-				if casts != 0 || rolls != 0 || update.AIStack != stack || update.AIStackInd != index || update.RetreatSpellReadyFrame != deadline {
+				if casts != 0 || rolls != 0 || update.AIStack != stack || update.AIStackIndex != index || update.RetreatSpellReadyFrame != deadline {
 					t.Fatal("rejected branch changed observable state")
 				}
 			case blink:
-				if casts != 1 || rolls != 1 || distanceCalls != 1 || update.AIStack != stack || update.AIStackInd != index || update.RetreatSpellReadyFrame != s.Frame()+5 {
+				if casts != 1 || rolls != 1 || distanceCalls != 1 || update.AIStack != stack || update.AIStackIndex != index || update.RetreatSpellReadyFrame != s.Frame()+5 {
 					t.Fatal("immediate Blink/cooldown contract changed")
 				}
 			case flee:
-				if casts != 0 || rolls != 1 || distanceCalls != 1 || update.AIStackInd != index+4 || update.AIStackHead().Type() != ai.ACTION_FLEE || update.RetreatSpellReadyFrame != deadline {
+				if casts != 0 || rolls != 1 || distanceCalls != 1 || update.AIStackIndex != index+4 || update.AIStackHead().Type() != ai.ACTION_FLEE || update.RetreatSpellReadyFrame != deadline {
 					t.Fatal("ordinary FLEE fallback contract changed")
 				}
 			}
@@ -170,7 +170,7 @@ func TestMonsterMainThreatFlee547210ChargesCachedCooldownAfterCastAndRandom(t *t
 
 func TestMonsterMainThreatFlee547210ReadsAfterPushAndRetainsEntrySoundPointer(t *testing.T) {
 	s, unit, update, _ := newMonsterMainFleeTest547210(t)
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Field5: 1}
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Started: 1}
 	originalSound, replacementSound := [13]uint32{12: 100}, [13]uint32{12: 200}
 	update.SoundSet = unsafe.Pointer(&originalSound[0])
 	oldAction, existed := aiActions[ai.ACTION_WAIT]
@@ -216,7 +216,7 @@ func TestMonsterMainThreatFlee547210ReadsAfterPushAndRetainsEntrySoundPointer(t 
 func TestMonsterMainThreatFlee547210PartialAndRejectedPushesStillRandomize(t *testing.T) {
 	for _, initial := range []int8{20, 21, 22, 23} {
 		s, unit, update, _ := newMonsterMainFleeTest547210(t)
-		update.AIStackInd = initial
+		update.AIStackIndex = initial
 		for i := range update.AIStack {
 			update.AIStack[i] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
 		}
@@ -231,7 +231,7 @@ func TestMonsterMainThreatFlee547210PartialAndRejectedPushesStillRandomize(t *te
 					t.Fatal("rejected push sound changed")
 				}
 			},
-		}) || update.AIStackInd != 23 || rolls != 1 || sounds != 1 {
+		}) || update.AIStackIndex != 23 || rolls != 1 || sounds != 1 {
 			t.Fatalf("stack %d did not preserve partial-push/sound return", initial)
 		}
 		for i := 0; i <= int(initial); i++ {
@@ -255,7 +255,7 @@ func TestMonsterMainThreatFlee547210UsesCollisionSurfaces(t *testing.T) {
 		unit.Shape.Kind, unit.Shape.Circle.R = shape, 40
 		unit.Shape.Box = ShapeBox{W: 80, H: 10}
 		if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{RandomInt: func(int, int) int { return 0 }}) ||
-			update.AIStackInd != 4 || update.AIStackHead().Type() != ai.ACTION_FLEE {
+			update.AIStackIndex != 4 || update.AIStackHead().Type() != ai.ACTION_FLEE {
 			t.Fatal("MainAI still compared center-distance instead of collision surfaces")
 		}
 	}

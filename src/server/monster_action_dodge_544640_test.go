@@ -18,7 +18,7 @@ func monsterActionDodgeTestUnit544640(t *testing.T) *Object {
 	unit.SpeedCur = 3
 	unit.PosVec = types.Ptf(100, 200)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_DODGE)
 	update.AIStack[0].SetArgs(types.Ptf(112, 216))
 	update.MonsterDef = &MonsterDef{RunMultiplier96: 1.75}

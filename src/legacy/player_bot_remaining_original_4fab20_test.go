@@ -185,7 +185,7 @@ func playerBotRemainingWorldNew4FAB20(t *testing.T, row playerBotRemainingRow4FA
 			switch row.Base.Input.World {
 			case "mutate", "monster-replace-record", "monster-replace-player":
 				monster.AnimationFrame = 91
-				monster.AIStackInd = 23
+				monster.AIStackIndex = 23
 				monster.AIStack[23].Action = 22
 				unit.PosVec.X = math.Float32frombits(0x7fc54321)
 				unit.PosVec.Y = math.Float32frombits(0x80000000)
@@ -249,7 +249,7 @@ func (w *playerBotRemainingWorld4FAB20) compare(t *testing.T, row playerBotRemai
 			} else {
 				scalar(1440, unsafe.Offsetof(server.MonsterUpdateData{}.StatusFlags), 4)
 				scalar(481, unsafe.Offsetof(server.MonsterUpdateData{}.AnimationFrame), 1)
-				scalar(544, unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), 1)
+				scalar(544, unsafe.Offsetof(server.MonsterUpdateData{}.AIStackIndex), 1)
 				for i := 0; i < 24; i++ {
 					scalar(552+24*i, unsafe.Offsetof(server.MonsterUpdateData{}.AIStack)+uintptr(i)*unsafe.Sizeof(server.AIStackItem{}), 4)
 				}

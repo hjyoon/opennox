@@ -78,7 +78,7 @@ func TestE2ECombatTraceSnapshotPlayerNativeGraph(t *testing.T) {
 func TestE2ECombatTraceSnapshotMonsterNativeWords(t *testing.T) {
 	for _, name := range []string{"live-head", "empty-stack", "invalid-stack"} {
 		t.Run(name, func(t *testing.T) {
-			update := &server.MonsterUpdateData{AIStackInd: 2, AnimationFrameCount: 8, AnimationFrame: 5,
+			update := &server.MonsterUpdateData{AIStackIndex: 2, AnimationFrameCount: 8, AnimationFrame: 5,
 				AnimationFrameTicks: 1, AnimationFinished: 0, NextAttackFrame: 731, StatusFlags: 5, Stamina: 57,
 				WeaponEquipFlags: 0x100, SeenEnemyCount: 1, CurrentEnemy: new(server.Object), PreferredEnemy: new(server.Object)}
 			update.AIStack[0].Action, update.AIStack[1].Action, update.AIStack[2].Action = uint32(ai.ACTION_IDLE), uint32(ai.ACTION_FIGHT), uint32(ai.ACTION_MELEE_ATTACK)
@@ -87,15 +87,15 @@ func TestE2ECombatTraceSnapshotMonsterNativeWords(t *testing.T) {
 			update.AIStack[2].Args = [4]uintptr{0x3f800000, 0x80000000, high, high - 16}
 			switch name {
 			case "empty-stack":
-				update.AIStackInd = -1
+				update.AIStackIndex = -1
 			case "invalid-stack":
-				update.AIStackInd = int8(len(update.AIStack))
+				update.AIStackIndex = int8(len(update.AIStack))
 			}
 			unit := &server.Object{ObjClass: object.ClassMonster, TypeInd: 1314, ObjSubClass: 70210,
 				UpdateData: unsafe.Pointer(update), HealthData: &server.HealthData{Cur: 29, Max: 40, Field2: 40}, StateFrame: 689}
 			beforeUnit, beforeUpdate, beforeHealth := *unit, *update, *unit.HealthData
 			state, ok := e2eCombatTraceSnapshot(unit)
-			if !ok || state.StackIndex != update.AIStackInd || state.Animation != 5 || state.AnimationFlags != [3]uint8{8, 1, 0} ||
+			if !ok || state.StackIndex != update.AIStackIndex || state.Animation != 5 || state.AnimationFlags != [3]uint8{8, 1, 0} ||
 				state.AttackDeadline != 731 || state.Status != 5 || state.Stamina != 57 || state.Health != [3]uint16{29, 40, 40} ||
 				state.Current != uintptr(unsafe.Pointer(update.CurrentEnemy)) || state.Preferred != uintptr(unsafe.Pointer(update.PreferredEnemy)) || state.Seen != 1 {
 				t.Fatalf("monster snapshot=%+v", state)

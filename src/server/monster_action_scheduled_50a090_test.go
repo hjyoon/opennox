@@ -8,7 +8,7 @@ import (
 
 func TestMonsterActionScheduled50A090ExcludesCurrentAction(t *testing.T) {
 	update := new(MonsterUpdateData)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_FLEE)
 
 	if update.HasScheduledAction(ai.ACTION_FLEE) {
@@ -21,7 +21,7 @@ func TestMonsterActionScheduled50A090ExcludesCurrentAction(t *testing.T) {
 
 func TestMonsterActionScheduled50A090SearchesOnlyBelowHead(t *testing.T) {
 	update := new(MonsterUpdateData)
-	update.AIStackInd = 3
+	update.AIStackIndex = 3
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_FIGHT)
 	update.AIStack[2].Action = uint32(ai.ACTION_FLEE)
@@ -43,7 +43,7 @@ func TestMonsterActionScheduled50A090SearchesOnlyBelowHead(t *testing.T) {
 
 func TestMonsterActionScheduled50A090EmptyStack(t *testing.T) {
 	update := new(MonsterUpdateData)
-	update.AIStackInd = -1
+	update.AIStackIndex = -1
 	if update.HasScheduledAction(ai.ACTION_FIGHT) {
 		t.Fatal("empty action stack reported a scheduled action")
 	}

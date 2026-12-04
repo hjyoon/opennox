@@ -114,10 +114,10 @@ func (w *guardOriginalWorld546010) state() guardOriginalState546010 {
 		if w.objects[0].UpdateData == unsafe.Pointer(v) {
 			s.Update = i
 		}
-		s.Indices[i] = uint8(v.AIStackInd)
+		s.Indices[i] = uint8(v.AIStackIndex)
 		s.Aggression[i], s.Sight[i] = math.Float32bits(v.Aggression), math.Float32bits(v.SightRange)
 		s.Sound[i] = [4]uint32{v.HeardSoundID, math.Float32bits(v.HeardSoundX), math.Float32bits(v.HeardSoundY), v.HeardSoundFrame}
-		s.LastMove[i], s.Enemies[i], s.SeenCount[i] = v.Field137, w.ref(v.CurrentEnemy), v.SeenEnemyCount
+		s.LastMove[i], s.Enemies[i], s.SeenCount[i] = v.ActionResetFrame, w.ref(v.CurrentEnemy), v.SeenEnemyCount
 		for j, p := range v.SeenEnemies {
 			s.Seen[i][j] = w.ref(p)
 		}
@@ -237,11 +237,11 @@ func (w *guardOriginalWorld546010) mutate(c guardOriginalInput546010, stage stri
 		}
 	}
 	if is("last-move") {
-		w.updates[0].Field137 = 1
+		w.updates[0].ActionResetFrame = 1
 		if v != 0 {
-			w.updates[0].Field137 = 0xfffffff0
+			w.updates[0].ActionResetFrame = 0xfffffff0
 		}
-		w.updates[1].Field137 = 17
+		w.updates[1].ActionResetFrame = 17
 	}
 	if is("sound") {
 		for i, p := range w.updates {
@@ -301,7 +301,7 @@ func guardOriginalWorldNew546010(t *testing.T, c guardOriginalInput546010) *guar
 		w.checks = append(w.checks, check)
 		w.items[i+2] = &w.updates[i].AIStack[0]
 		p := w.updates[i]
-		p.Aggression, p.SightRange, p.Field137 = 1, 100, 17
+		p.Aggression, p.SightRange, p.ActionResetFrame = 1, 100, 17
 		p.HeardSoundID, p.HeardSoundX, p.HeardSoundY, p.HeardSoundFrame = 7, 20, -10, 0
 		p.SeenEnemyCount = 2
 		p.CurrentEnemy = w.objects[2]
@@ -311,7 +311,7 @@ func guardOriginalWorldNew546010(t *testing.T, c guardOriginalInput546010) *guar
 	}
 	w.objects[0].UpdateData = unsafe.Pointer(w.updates[0])
 	u := w.updates[0]
-	u.Aggression, u.SightRange, u.Field137 = math.Float32frombits(c.Aggression), math.Float32frombits(c.Sight), c.LastMove
+	u.Aggression, u.SightRange, u.ActionResetFrame = math.Float32frombits(c.Aggression), math.Float32frombits(c.Sight), c.LastMove
 	u.HeardSoundID, u.HeardSoundX, u.HeardSoundY, u.HeardSoundFrame = c.Sound[0], math.Float32frombits(c.Sound[1]), math.Float32frombits(c.Sound[2]), c.Sound[3]
 	u.CurrentEnemy = nil
 	if c.Enemy >= 0 {
@@ -324,7 +324,7 @@ func guardOriginalWorldNew546010(t *testing.T, c guardOriginalInput546010) *guar
 	}
 	for i, p := range w.items {
 		p.Action = 0xa5a50000 + uint32(i)
-		p.Field5 = 0x13572468
+		p.Started = 0x13572468
 		if i >= 2 {
 			p.Action = uint32(ai.ACTION_GUARD)
 		}
@@ -490,8 +490,8 @@ func TestMonsterGuardOriginalNative546010(t *testing.T) {
 			beforeObjects[0].UpdateData = unsafe.Pointer(w.updates[want.Update])
 			for i := range beforeUpdates {
 				v := &beforeUpdates[i]
-				v.AIStackInd = int8(want.Indices[i])
-				v.Aggression, v.SightRange, v.Field137 = math.Float32frombits(want.Aggression[i]), math.Float32frombits(want.Sight[i]), want.LastMove[i]
+				v.AIStackIndex = int8(want.Indices[i])
+				v.Aggression, v.SightRange, v.ActionResetFrame = math.Float32frombits(want.Aggression[i]), math.Float32frombits(want.Sight[i]), want.LastMove[i]
 				v.HeardSoundID, v.HeardSoundX, v.HeardSoundY, v.HeardSoundFrame = want.Sound[i][0], math.Float32frombits(want.Sound[i][1]), math.Float32frombits(want.Sound[i][2]), want.Sound[i][3]
 				v.CurrentEnemy = nil
 				if want.Enemies[i] >= 0 {

@@ -34,7 +34,7 @@ func TestMonsterMainProgress547210QuestGolemCapturedLogicRNG(t *testing.T) {
 			unit.PosVec = types.Ptf(5075.333, 4837.6665)
 			unit.NewPos, unit.PrevPos, unit.SpeedCur = unit.PosVec, unit.PosVec, 10
 			*update = server.MonsterUpdateData{
-				Aggression: 0.5, StatusFlags: object.MonsterStatus(0x1), AIStackInd: 2,
+				Aggression: 0.5, StatusFlags: object.MonsterStatus(0x1), AIStackIndex: 2,
 				MoveProgressFrame: 980, MoveProgressXBits: math.Float32bits(unit.PosVec.X), MoveProgressYBits: math.Float32bits(unit.PosVec.Y),
 				InversionReadyFrame: frame + 1, // no earlier inversion cast in this isolated tick
 			}
@@ -60,7 +60,7 @@ func TestMonsterMainProgress547210QuestGolemCapturedLogicRNG(t *testing.T) {
 				}
 				return
 			}
-			if update.AIStackInd != 3 || update.AIStackHead().Type() != ai.ACTION_WAIT ||
+			if update.AIStackIndex != 3 || update.AIStackHead().Type() != ai.ACTION_WAIT ||
 				update.AIStackHead().Args != [4]uintptr{uintptr(frame + uint32(duration))} ||
 				update.StatusFlags != beforeUpdate.StatusFlags|object.MonStatusFrustrated || !srv.AI.StackChanged ||
 				update.MoveProgressFrame != frame || update.MoveProgressXBits != beforeUpdate.MoveProgressXBits || update.MoveProgressYBits != beforeUpdate.MoveProgressYBits ||

@@ -42,7 +42,7 @@ func TestMonsterMainDodge547210EntryOriginalAdmissions(t *testing.T) {
 			case "attack-at-will-boundary":
 				update.Aggression = monsterMainAttackAtWillAggression547210
 			case "melee", "missile", "object-cast", "location-cast", "duration-cast", "face-object", "waiting":
-				update.AIStackInd = 1
+				update.AIStackIndex = 1
 				update.AIStack[1].Action = uint32(map[string]ai.ActionType{
 					"melee": ai.ACTION_MELEE_ATTACK, "missile": ai.ACTION_MISSILE_ATTACK,
 					"object-cast": ai.ACTION_CAST_SPELL_ON_OBJECT, "location-cast": ai.ACTION_CAST_SPELL_ON_LOCATION,
@@ -68,7 +68,7 @@ func TestMonsterMainDodge547210EntryOriginalAdmissions(t *testing.T) {
 				// Original547CA2 reads radius176; all2361 original contexts
 				// stay byte-identical when unrelated speed544 becomes zero.
 			case "full-stack":
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 				update.AIStackHead().Action = uint32(ai.ACTION_WAIT)
 			case "dead-head":
 				update.AIStackHead().Action = uint32(ai.ACTION_DEAD)
@@ -91,7 +91,7 @@ func TestMonsterMainDodge547210EntryOriginalAdmissions(t *testing.T) {
 				}
 				return
 			}
-			index := int(update.AIStackInd)
+			index := int(update.AIStackIndex)
 			if index < 2 || update.AIStack[0].Type() != ai.ACTION_FIGHT ||
 				update.AIStack[index-1].Type() != ai.DEPENDENCY_TIME || update.AIStack[index-1].ArgU32(0) != s.Frame()+s.TickRate() ||
 				update.AIStackHead().Type() != ai.ACTION_DODGE || update.AIStackHead().ArgPos(0) != destination ||
@@ -106,7 +106,7 @@ func TestMonsterMainDodge547210EntryCachedDefinitionAndLiveGates(t *testing.T) {
 	for _, mode := range []string{"cached-definition", "live-definition-only", "live-passive", "live-unordered", "live-dodge"} {
 		t.Run(mode, func(t *testing.T) {
 			s, unit, cached, runtime := monsterMainDodgeFixture547210(t)
-			live := &MonsterUpdateData{Aggression: 0.5, AIStackInd: 0, MonsterDef: &MonsterDef{}}
+			live := &MonsterUpdateData{Aggression: 0.5, AIStackIndex: 0, MonsterDef: &MonsterDef{}}
 			live.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 			want := mode == "cached-definition"
 			switch mode {
@@ -119,7 +119,7 @@ func TestMonsterMainDodge547210EntryCachedDefinitionAndLiveGates(t *testing.T) {
 				live.Aggression = float32(math.NaN())
 			case "live-dodge":
 				live.AIStack[0].Action = uint32(ai.ACTION_DODGE)
-				live.AIStackInd = 1
+				live.AIStackIndex = 1
 				live.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			}
 			beforeLive, beforeCached, queries := *live, *cached, 0
@@ -127,7 +127,7 @@ func TestMonsterMainDodge547210EntryCachedDefinitionAndLiveGates(t *testing.T) {
 			runtime.TestShield = func(*Object) int { queries++; return 1 }
 			s.MonsterMainNativeRuntime547210(unit, runtime)
 			if want {
-				if queries != 1 || live.AIStackInd != 2 || live.AIStackHead().Type() != ai.ACTION_DODGE || *cached != beforeCached {
+				if queries != 1 || live.AIStackIndex != 2 || live.AIStackHead().Type() != ai.ACTION_DODGE || *cached != beforeCached {
 					t.Fatalf("cached definition did not govern live stack: queries=%d live=%+v", queries, live.GetAIStack())
 				}
 			} else {
@@ -175,7 +175,7 @@ func TestMonsterMainDodge547210OriginalRejections(t *testing.T) {
 			case "dodge-head", "dodge-below-wait":
 				update.AIStack[0].Action = uint32(ai.ACTION_DODGE)
 				if mode == "dodge-below-wait" {
-					update.AIStackInd = 1
+					update.AIStackIndex = 1
 					update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 				}
 			case "nil-probe":
@@ -268,14 +268,14 @@ func TestMonsterMainDodge547210ProbeMutationDoesNotRecheckAdmission(t *testing.T
 				case "existing-dodge":
 					cached.AIStack[0].Action = uint32(ai.ACTION_DODGE)
 				case "replacement-update":
-					live = &MonsterUpdateData{AIStackInd: 0}
+					live = &MonsterUpdateData{AIStackIndex: 0}
 					live.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 					unit.UpdateData = unsafe.Pointer(live)
 				}
 				return 1
 			}
 			if !s.MonsterMainNativeRuntime547210(unit, runtime) || queries != 1 ||
-				live.AIStackInd != 2 || live.AIStack[1].Type() != ai.DEPENDENCY_TIME || live.AIStackHead().Type() != ai.ACTION_DODGE {
+				live.AIStackIndex != 2 || live.AIStack[1].Type() != ai.DEPENDENCY_TIME || live.AIStackHead().Type() != ai.ACTION_DODGE {
 				t.Fatalf("post-query gate was rechecked: queries=%d stack=%+v", queries, live.GetAIStack())
 			}
 		})
@@ -292,11 +292,11 @@ func TestMonsterMainDodge547210EntryEarlierBranchesPreempt(t *testing.T) {
 				unit.ObjFlags |= object.FlagDead
 			case "uninterruptible":
 				update.AIStack[0].Action = uint32(ai.DEPENDENCY_UNINTERRUPTABLE)
-				update.AIStackInd = 1
+				update.AIStackIndex = 1
 				update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			case "throttle":
 				update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-				update.Field137 = s.Frame() - 1 + uint32(byte(unit.NetCode))
+				update.ActionResetFrame = s.Frame() - 1 + uint32(byte(unit.NetCode))
 			case "fear":
 				unit.Buffs = 1 << ENCHANT_AFRAID
 			case "health-retreat":

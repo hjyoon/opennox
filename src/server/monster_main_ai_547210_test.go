@@ -22,7 +22,7 @@ func passiveMonsterTestObject547210(t *testing.T) *Object {
 	unit.HealthData = &HealthData{Field2: 75}
 	unit.SpeedBase = 1.95
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	update.Aggression = 0
 	update.RetreatLevel = 0.5
@@ -63,7 +63,7 @@ func TestMonsterMainNative547210ExactEarlyReturns(t *testing.T) {
 	t.Run("uninterruptible dependency", func(t *testing.T) {
 		unit := passiveMonsterTestObject547210(t)
 		update := unit.UpdateDataMonster()
-		update.AIStackInd = 1
+		update.AIStackIndex = 1
 		update.AIStack[0].Action = uint32(ai.DEPENDENCY_UNINTERRUPTABLE)
 		update.AIStack[1].Action = uint32(ai.ACTION_FIGHT)
 		if !new(Server).MonsterMainNative547210(unit) {
@@ -115,7 +115,7 @@ func TestMonsterMainNative547210RestoredCapabilitiesAndMissingServices(t *testin
 				t.Fatalf("restored main-AI handled=%t, want %t", got, tc.handled)
 			}
 			if tc.name == "buff" {
-				if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_IS_ENCHANTED ||
+				if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_IS_ENCHANTED ||
 					update.AIStack[0].ArgU32(0) != uint32(ENCHANT_CONFUSED) || update.AIStackHead().Type() != ai.ACTION_CONFUSED {
 					t.Fatal("original confusion prefix was not scheduled")
 				}
@@ -136,8 +136,8 @@ func TestMonsterMainNative547210LoadedLowAggressionNPC(t *testing.T) {
 	unit.InvFirstItem = &Object{}
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Args[0] = 1
-	update.AIStack[0].Field5 = 1
-	update.Field137 = 1
+	update.AIStack[0].Started = 1
+	update.ActionResetFrame = 1
 	update.MoveAttemptFrame = 1
 	update.WeaponEquipFlags = 0x800
 	update.ArmorEquipFlags = 0x22a8a
@@ -210,7 +210,7 @@ func TestMonsterMainNative547210PassiveAfterConversationCheck(t *testing.T) {
 		t.Fatal("passive NPC state changed after the conversation predicate")
 	}
 
-	update.AIStackInd = 4
+	update.AIStackIndex = 4
 	update.AIStack[4] = AIStackItem{Action: uint32(ai.ACTION_FACE_LOCATION)}
 	before = *update
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
@@ -351,7 +351,7 @@ func TestMonsterMainNative547210RetreatTransition(t *testing.T) {
 	}) {
 		t.Fatal("eligible retreat transition was not handled")
 	}
-	if update.AIStackInd != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_NOT_CORNERED ||
+	if update.AIStackIndex != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_NOT_CORNERED ||
 		update.AIStack[2].Type() != ai.ACTION_RETREAT {
 		t.Fatalf("retreat stack = %#v", update.GetAIStack())
 	}
@@ -380,7 +380,7 @@ func newMonsterMainFleeTest547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	unit.Direction1 = 250
 	unit.SpeedBase = 2.3
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	update.Aggression = 0.5
 	update.FleeRange = 65
@@ -422,8 +422,8 @@ func TestMonsterMainNative547210FleeTransition(t *testing.T) {
 	}) {
 		t.Fatal("eligible Urchin-style flee transition was not handled")
 	}
-	if update.AIStackInd != 4 {
-		t.Fatalf("flee stack index = %d, want 4", update.AIStackInd)
+	if update.AIStackIndex != 4 {
+		t.Fatalf("flee stack index = %d, want 4", update.AIStackIndex)
 	}
 	if got := update.AIStack[1]; got.Type() != ai.ACTION_SET_ANGLE || got.ArgU32(0) != 378 {
 		t.Fatalf("flee stack[1] = %#v, want SET_ANGLE(378)", got)
@@ -505,7 +505,7 @@ func TestMonsterMainNative547210MaidenScriptedMoveRetreat(t *testing.T) {
 	unit.HealthData = &HealthData{Cur: 11, Field2: 11, Max: 75}
 	unit.SpeedBase = 1.95
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 6
+	update.AIStackIndex = 6
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD)}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_NO_VISIBLE_ENEMY)}
 	update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_WAIT_RELATIVE), Args: [4]uintptr{900}}
@@ -523,8 +523,8 @@ func TestMonsterMainNative547210MaidenScriptedMoveRetreat(t *testing.T) {
 	if !s.MonsterMainNative547210(unit) {
 		t.Fatal("War01A Maiden scripted MOVE_TO retreat was not handled")
 	}
-	if update.AIStackInd != 8 {
-		t.Fatalf("AIStackInd = %d, want 8", update.AIStackInd)
+	if update.AIStackIndex != 8 {
+		t.Fatalf("AIStackInd = %d, want 8", update.AIStackIndex)
 	}
 	for i := 0; i <= 6; i++ {
 		if update.AIStack[i] != before[i] {
@@ -546,7 +546,7 @@ func TestMonsterMainPopAttackActions5471B0(t *testing.T) {
 	unit := passiveMonsterTestObject547210(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 4
+	update.AIStackIndex = 4
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD)}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_CAN_SEE)}
 	update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_MELEE_ATTACK)}
@@ -554,7 +554,7 @@ func TestMonsterMainPopAttackActions5471B0(t *testing.T) {
 	update.AIStack[4] = AIStackItem{Action: uint32(ai.ACTION_FACE_OBJECT)}
 
 	s.monsterMainPopAttackActions5471B0(unit)
-	if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_GUARD {
+	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_GUARD {
 		t.Fatalf("remaining stack = %#v, want GUARD", update.GetAIStack())
 	}
 }
@@ -583,13 +583,13 @@ func TestMonsterMainNative547210ConjurerModerateRetreat(t *testing.T) {
 	unit.HealthData = &HealthData{Cur: 75, Field2: 74, Max: 5000}
 	unit.SpeedBase = 1.8085278
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Field5: 1}
+	update.AIStackIndex = 0
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Started: 1}
 	update.Aggression = 0.5
 	update.RetreatLevel = 0.5
 	update.StatusFlags = 0
 	update.MoveAttemptFrame = 0
-	update.Field137 = 1
+	update.ActionResetFrame = 1
 	update.MonsterDef = &MonsterDef{}
 	sounds := [14]uint32{}
 	sounds[13] = 0x11223344
@@ -616,7 +616,7 @@ func TestMonsterMainNative547210ConjurerModerateRetreat(t *testing.T) {
 	}) {
 		t.Fatal("Con01A moderate-aggression retreat was not handled")
 	}
-	if update.AIStackInd != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_NOT_CORNERED ||
+	if update.AIStackIndex != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_NOT_CORNERED ||
 		update.AIStack[2].Type() != ai.ACTION_RETREAT {
 		t.Fatalf("retreat stack = %#v", update.GetAIStack())
 	}
@@ -651,7 +651,7 @@ func TestMonsterMainNative547210ModerateMeleeCombat(t *testing.T) {
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{MeleeAttackRange112: 15}
 	update.MoveAttemptFrame = 662
-	update.Field137 = 662
+	update.ActionResetFrame = 662
 	player := &Object{PosVec: types.Ptf(4404.5, 2104.5)}
 	update.CurrentEnemy = player
 	update.PreferredEnemy = player
@@ -664,8 +664,8 @@ func TestMonsterMainNative547210ModerateMeleeCombat(t *testing.T) {
 		t.Fatal("moderate melee IDLE main AI changed state")
 	}
 
-	update.AIStackInd = 1
-	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_FIGHT), Field5: 1}
+	update.AIStackIndex = 1
+	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_FIGHT), Started: 1}
 	before = *update
 	if !s.MonsterMainNative547210(unit) {
 		t.Fatal("full-health moderate melee FIGHT was not handled")
@@ -686,7 +686,7 @@ func TestMonsterMainNative547210ModerateMeleeCombat(t *testing.T) {
 	unit.HealthData.Cur = unit.HealthData.Max
 
 	update.StatusFlags = object.MonStatusAlert | object.MonStatusRunning
-	update.AIStackInd = 7
+	update.AIStackIndex = 7
 	update.AIStack[7] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO)}
 	update.MoveProgressFrame = s.Frame()
 	update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
@@ -742,12 +742,12 @@ func TestMonsterMainNative547210InjuredMonsterConsumesNeededFood(t *testing.T) {
 			unit.HealthData = &HealthData{Cur: 50, Field2: 100, Max: 100}
 			unit.PoisonLevel = tc.poison
 			update := unit.UpdateDataMonster()
-			update.AIStackInd = 0
+			update.AIStackIndex = 0
 			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_IDLE)}
 			update.Aggression = tc.aggression
 			update.RetreatLevel = 0.25
 			update.FleeRange = 0
-			update.Field137 = 0
+			update.ActionResetFrame = 0
 			update.StatusFlags = object.MonStatusInjured
 			update.MonsterDef = &MonsterDef{}
 			update.CurrentEnemy = &Object{PosVec: types.Ptf(100, 100)}
@@ -805,8 +805,8 @@ func TestMonsterMainNative547210WizardModerateScriptedFace(t *testing.T) {
 	unit.HealthData = &HealthData{Max: 200}
 	unit.SpeedBase = 1.8085278
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 2
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Field5: 1}
+	update.AIStackIndex = 2
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Started: 1}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_NO_VISIBLE_ENEMY)}
 	update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_FACE_ANGLE), Args: [4]uintptr{85}}
 	update.Aggression = 0.5
@@ -815,7 +815,7 @@ func TestMonsterMainNative547210WizardModerateScriptedFace(t *testing.T) {
 		object.MonStatusHoldYourGround | object.MonStatusCanSeeFriends
 	update.MoveProgressFrame = 13
 	update.MoveAttemptFrame = 0
-	update.Field137 = 13
+	update.ActionResetFrame = 13
 	update.InversionReadyFrame = 15
 	update.MonsterDef = &MonsterDef{StatusFlags92: object.MonStatusCanDodge | object.MonStatusCanCastSpells}
 	beforeUnit := *unit
@@ -856,14 +856,14 @@ func TestMonsterMainNative547210GuardMoveNearbyEnemyStimulus(t *testing.T) {
 	unit.SpeedBase = 2.4523568
 	unit.HealthData = &HealthData{Cur: 8, Field2: 8, Max: 8}
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 2
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Field5: 1}
-	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_NOT_UNDER_ATTACK), Field5: 1}
-	update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Field5: 1}
+	update.AIStackIndex = 2
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Started: 1}
+	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_NOT_UNDER_ATTACK), Started: 1}
+	update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Started: 1}
 	update.MoveProgressFrame = 671
 	update.MoveProgressXBits = math.Float32bits(4504.5)
 	update.MoveProgressYBits = math.Float32bits(2104.5)
-	update.Field137 = 670
+	update.ActionResetFrame = 670
 	update.Aggression = 0.5
 	update.MonsterDef = &MonsterDef{}
 
@@ -944,7 +944,7 @@ func TestMonsterMainNative547210RetreatAllowsMovementStatus(t *testing.T) {
 	if !update.HasAction(ai.ACTION_RETREAT) {
 		t.Fatalf("retreat stack = %#v", update.GetAIStack())
 	}
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_IDLE)}
 	update.StatusFlags |= object.MonStatusCanCastSpells
 	if s.monsterMainRetreat547210(unit, update, MonsterMainRuntime547210{}) {
@@ -1082,7 +1082,7 @@ func TestMonsterMainNative547210LowAggressionRandomWalk(t *testing.T) {
 	update.StatusFlags = 0
 	update.MonsterDef = &MonsterDef{}
 	update.MoveAttemptFrame = 662
-	update.Field137 = 662
+	update.ActionResetFrame = 662
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(4404.5, 2104.5)}
 	before := *update
 
@@ -1155,7 +1155,7 @@ func TestMonsterMainNative547210ScriptedFaceObject(t *testing.T) {
 	unit.HealthData = &HealthData{}
 	unit.InvFirstItem = &Object{}
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_FACE_OBJECT)
 	target := monsterActionTestObject50A910(t)
@@ -1226,8 +1226,8 @@ func TestMonsterMainNative547210LoadedScriptedFaceLocation(t *testing.T) {
 	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
 	unit.SpeedBase = 1.8544486
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 1
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Args: [4]uintptr{uintptr(math.Float32bits(4441)), uintptr(math.Float32bits(2052)), 64}, Field5: 1}
+	update.AIStackIndex = 1
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Args: [4]uintptr{uintptr(math.Float32bits(4441)), uintptr(math.Float32bits(2052)), 64}, Started: 1}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_FACE_LOCATION), Args: [4]uintptr{uintptr(math.Float32bits(4441)), uintptr(math.Float32bits(2052))}}
 	update.Aggression = 0
 	update.RetreatLevel = 0.5
@@ -1307,7 +1307,7 @@ func TestMonsterMainNative547210RoamTracking(t *testing.T) {
 		update.FleeRange = 50
 		update.CurrentEnemy = &Object{PosVec: types.Ptf(120, 200)}
 		if !s.MonsterMainNative547210(unit) || update.MoveProgressFrame != 1 || update.MoveProgressXBits != math.Float32bits(100) ||
-			update.MoveProgressYBits != math.Float32bits(200) || update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_ROAM {
+			update.MoveProgressYBits != math.Float32bits(200) || update.AIStackIndex != 0 || update.AIStackHead().Type() != ai.ACTION_ROAM {
 			t.Fatal("original move-attempt cooldown must suppress FLEE, not movement tracking")
 		}
 	})
@@ -1336,7 +1336,7 @@ func TestMonsterMainNative547210PassiveRetreatRoamTracking(t *testing.T) {
 	update.Aggression = 0
 	update.RetreatLevel = 0.07
 	update.MonsterDef = &MonsterDef{}
-	update.AIStackInd = 5
+	update.AIStackIndex = 5
 	update.AIStack[0].Action = uint32(ai.DEPENDENCY_NOT_CORNERED)
 	update.AIStack[1].Action = uint32(ai.ACTION_RETREAT)
 	update.AIStack[2].Action = uint32(ai.DEPENDENCY_NOT_HEALTHY)
@@ -1384,14 +1384,14 @@ func TestMonsterMainNative547210MaidenFrustrationWait(t *testing.T) {
 	unit.SpeedBase = 1.95
 	unit.HealthData = &HealthData{Cur: 11, Field2: 11, Max: 75}
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 6
+	update.AIStackIndex = 6
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.DEPENDENCY_NOT_CORNERED)}
-	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_RETREAT), Field5: 1}
+	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_RETREAT), Started: 1}
 	update.AIStack[2] = AIStackItem{Action: uint32(ai.DEPENDENCY_NOT_HEALTHY)}
 	update.AIStack[3] = AIStackItem{Action: uint32(ai.DEPENDENCY_NO_VISIBLE_ENEMY)}
 	update.AIStack[4] = AIStackItem{Action: uint32(ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION)}
 	update.AIStack[5] = AIStackItem{Action: uint32(ai.ACTION_PICKUP_OBJECT)}
-	update.AIStack[6] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Field5: 1}
+	update.AIStack[6] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Started: 1}
 	update.Aggression = 0
 	update.RetreatLevel = 0.5
 	update.StatusFlags = object.MonStatusCanSeeFriends | object.MonStatusRunning | object.MonStatusAlwaysRun
@@ -1427,7 +1427,7 @@ func TestMonsterMainNative547210MaidenFrustrationWait(t *testing.T) {
 		t.Fatalf("frustration tracking = field127 %d field124 %d pos (%g,%g)",
 			update.MoveAttemptFrame, update.MoveProgressFrame, math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits))
 	}
-	if update.AIStackInd != 7 || update.AIStack[7].Type() != ai.ACTION_WAIT ||
+	if update.AIStackIndex != 7 || update.AIStack[7].Type() != ai.ACTION_WAIT ||
 		update.AIStack[7].ArgU32(0) != 889 {
 		t.Fatalf("frustration stack = %#v", update.GetAIStack())
 	}
@@ -1456,7 +1456,7 @@ func TestMonsterMainCheckDodgeables547C50(t *testing.T) {
 	unit.Direction1 = 0
 	unit.Shape.Circle.R = 10
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 2
+	update.AIStackIndex = 2
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD)}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_CAN_SEE)}
 	update.AIStack[2] = AIStackItem{Action: uint32(ai.ACTION_FACE_OBJECT)}
@@ -1503,7 +1503,7 @@ func TestMonsterMainCheckDodgeables547C50(t *testing.T) {
 	if gotObstacleUnit != unit || gotObstacleFrom != unit.PosVec || gotObstacleTo != wantDestination {
 		t.Fatalf("obstacle trace = %p %v -> %v", gotObstacleUnit, gotObstacleFrom, gotObstacleTo)
 	}
-	if update.AIStackInd != 2 || update.AIStack[0].Type() != ai.ACTION_GUARD ||
+	if update.AIStackIndex != 2 || update.AIStack[0].Type() != ai.ACTION_GUARD ||
 		update.AIStack[1].Type() != ai.DEPENDENCY_TIME || update.AIStack[1].ArgU32(0) != 130 ||
 		update.AIStack[2].Type() != ai.ACTION_DODGE || update.AIStack[2].ArgPos(0) != wantDestination ||
 		update.AIStack[2].ArgU32(2) != 0 {
@@ -1521,7 +1521,7 @@ func TestMonsterMainNative547210PassiveRetreatWait(t *testing.T) {
 	update.Aggression = 0
 	update.RetreatLevel = 0.07
 	update.MonsterDef = &MonsterDef{}
-	update.AIStackInd = 2
+	update.AIStackIndex = 2
 	update.AIStack[0].Action = uint32(ai.DEPENDENCY_NOT_CORNERED)
 	update.AIStack[1].Action = uint32(ai.ACTION_RETREAT)
 	update.AIStack[2].Action = uint32(ai.ACTION_WAIT)
@@ -1556,12 +1556,12 @@ func TestMonsterMainNative547210ConversationNPCSoundWait(t *testing.T) {
 	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
 	unit.SpeedBase = 1.9052104
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 3
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Field5: 1}
+	update.AIStackIndex = 3
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Started: 1}
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.DEPENDENCY_NO_INTERESTING_SOUND)}
 	update.AIStack[2] = AIStackItem{Action: uint32(ai.DEPENDENCY_NO_VISIBLE_ENEMY)}
 	update.AIStack[3] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{757}}
-	update.Field137 = 704
+	update.ActionResetFrame = 704
 	update.StatusFlags = object.MonStatusCanSeeFriends
 	update.Aggression = 0
 	update.FleeRange = 0
@@ -1626,9 +1626,9 @@ func TestMonsterMainNative547210ConversationTransition(t *testing.T) {
 	unit.ForceVec = types.Ptf(3, 4)
 	unit.ExternalAccel = types.Ptf(5, 6)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD)}
-	update.Field137 = 1
+	update.ActionResetFrame = 1
 	sounds := [2]uint32{0x10203040, 0x50607080}
 	update.SoundSet = unsafe.Pointer(&sounds[0])
 	var foundWith *Object
@@ -1664,8 +1664,8 @@ func TestMonsterMainNative547210ConversationTransition(t *testing.T) {
 		ai.ACTION_WAIT_RELATIVE,
 		ai.ACTION_FACE_OBJECT,
 	}
-	if update.AIStackInd != int8(len(wantActions)-1) {
-		t.Fatalf("AIStackInd = %d, want %d", update.AIStackInd, len(wantActions)-1)
+	if update.AIStackIndex != int8(len(wantActions)-1) {
+		t.Fatalf("AIStackInd = %d, want %d", update.AIStackIndex, len(wantActions)-1)
 	}
 	for i, want := range wantActions {
 		if got := update.AIStack[i].Type(); got != want {
@@ -1709,7 +1709,7 @@ func TestMonsterMainConversation547210RejectsFailedGates(t *testing.T) {
 			player.CursorVec = image.Pt(120, 100)
 		}},
 		{name: "relative wait", setup: func(_ *Object, update *MonsterUpdateData, _ *Object, _ *Player, _ *MonsterMainRuntime547210) {
-			update.AIStackInd = 1
+			update.AIStackIndex = 1
 			update.AIStack[1].Action = uint32(ai.ACTION_WAIT_RELATIVE)
 		}},
 		{name: "host no update", setup: func(_ *Object, _ *MonsterUpdateData, host *Object, _ *Player, _ *MonsterMainRuntime547210) {
@@ -1770,7 +1770,7 @@ func TestMonsterMainConversationImpossible547210(t *testing.T) {
 	if s.monsterMainConversationImpossible547210(unit, update) {
 		t.Fatal("near cursor may select the NPC")
 	}
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[1].Action = uint32(ai.ACTION_WAIT_RELATIVE)
 	if !s.monsterMainConversationImpossible547210(unit, update) {
 		t.Fatal("relative wait should suppress conversation")
@@ -1786,7 +1786,7 @@ func passiveShopkeeperTestObject547210(t *testing.T) *Object {
 	update := unit.UpdateDataMonster()
 	update.MonsterDef = &MonsterDef{}
 	update.Aggression = 0.5
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	return unit
 }
@@ -1826,7 +1826,7 @@ func TestMonsterMainPassiveShopkeeper547210RejectsActiveBranches(t *testing.T) {
 		{name: "buffed", setup: func(unit *Object, _ *MonsterUpdateData) { unit.Buffs = 1 }},
 		{name: "inventory", setup: func(unit *Object, _ *MonsterUpdateData) { unit.InvFirstItem = unit }},
 		{name: "active action", setup: func(_ *Object, update *MonsterUpdateData) { update.AIStack[0].Action = uint32(ai.ACTION_FIGHT) }},
-		{name: "stacked", setup: func(_ *Object, update *MonsterUpdateData) { update.AIStackInd = 1 }},
+		{name: "stacked", setup: func(_ *Object, update *MonsterUpdateData) { update.AIStackIndex = 1 }},
 		{name: "enemy", setup: func(unit *Object, update *MonsterUpdateData) { update.CurrentEnemy = unit }},
 		{name: "status", setup: func(_ *Object, update *MonsterUpdateData) { update.StatusFlags = object.MonStatusCanBlock }},
 		{name: "weapon", setup: func(_ *Object, update *MonsterUpdateData) { update.WeaponEquipFlags = 0x400 }},

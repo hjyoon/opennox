@@ -21,7 +21,7 @@ func (unit *Object) MonsterIdleSoundNative5469B0(frame, tickRate func() uint32,
 	}
 	// The original signed index -1 addresses MUD+528. Project that field by
 	// meaning rather than subtracting a widened native AIStackItem stride.
-	index := int(update.AIStackInd)
+	index := int(update.AIStackIndex)
 	var action uint32
 	if index == -1 {
 		action = update.IdleSoundFrameOrAction

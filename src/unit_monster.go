@@ -35,11 +35,11 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 		ud.DefinitionLoadOptions = 1
 		ud.FleeRange = def.FleeRange88
 	}
-	ud.AIStackInd = 0
+	ud.AIStackIndex = 0
 	ud.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	ud.InitialAction = 0
 	ud.Aggression = 0.5
-	ud.Aggression2 = 0.5
+	ud.ConfiguredAggression = 0.5
 	ud.SpellAimAccuracy = 0.5
 	ud.NPCSpeedSetting = 0.5
 	ud.SightRange = 150.0

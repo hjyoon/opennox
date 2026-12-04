@@ -31,17 +31,17 @@ func aiNotHealthyDependencyCheck546A70(t *testing.T, s *Server, unit *server.Obj
 	want := before
 	wantPopped := !wantFault && !valid && (shape == "and" || shape == "or-false")
 	if wantPopped {
-		want.AIStackInd = 0
+		want.AIStackIndex = 0
 		want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 		want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
-		want.MoveProgressFrame, want.Field137 = 702, 702
+		want.MoveProgressFrame, want.ActionResetFrame = 702, 702
 	}
 	// NaN != itself in a Go struct comparison. Check its raw DWORD first,
 	// then normalize only the local comparison copies, not native memory.
 	got := *update
 	got.ResumeLevel, want.ResumeLevel = 0, 0
 	if got != want || math.Float32bits(update.ResumeLevel) != level || s.AI.StackChanged != wantPopped {
-		t.Fatalf("NOT_HEALTHY original retained comparison/pop differs: index=%d/%d changed=%t/%t level=%08x native unit=%p health=%p", update.AIStackInd, want.AIStackInd, s.AI.StackChanged, wantPopped, level, unit, unit.HealthData)
+		t.Fatalf("NOT_HEALTHY original retained comparison/pop differs: index=%d/%d changed=%t/%t level=%08x native unit=%p health=%p", update.AIStackIndex, want.AIStackIndex, s.AI.StackChanged, wantPopped, level, unit, unit.HealthData)
 	}
 }
 

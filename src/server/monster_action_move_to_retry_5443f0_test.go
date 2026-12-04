@@ -31,7 +31,7 @@ func moveToNativeRetryFixture5443F0(t *testing.T, action ai.ActionType) (*Server
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
 	*unit = Object{ObjClass: object.ClassMonster, SpeedBase: 2, PosVec: types.Ptf(100, 200), serverHandle: s.handle, UpdateData: unsafe.Pointer(update)}
-	*update = MonsterUpdateData{AIStackInd: 0, StatusFlags: object.MonStatusCanSeeFriends}
+	*update = MonsterUpdateData{AIStackIndex: 0, StatusFlags: object.MonStatusCanSeeFriends}
 	update.AIStack[0].Action = uint32(action)
 	update.AIStack[0].SetArgs(types.Ptf(300, 400), uint32(0))
 	for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update)} {
@@ -98,8 +98,8 @@ func TestMonsterActionMoveTo5443F0NativeStackCapacityRNG(t *testing.T) {
 			t.Run(fmt.Sprintf("slots-%d/%s", available, action), func(t *testing.T) {
 				s, unit, update := moveToNativeRetryFixture5443F0(t, action)
 				update.DetailedPathStatus = 0xabcdef02
-				update.AIStackInd = int8(len(update.AIStack) - 1 - available)
-				for i := 0; i < int(update.AIStackInd); i++ {
+				update.AIStackIndex = int8(len(update.AIStack) - 1 - available)
+				for i := 0; i < int(update.AIStackIndex); i++ {
 					update.AIStack[i] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Args: [4]uintptr{uintptr(i), 2, 3, 4}}
 				}
 				update.AIStackHead().Action = uint32(action)
@@ -126,24 +126,24 @@ func TestMonsterActionMoveTo5443F0NativeStackCapacityRNG(t *testing.T) {
 					t.Fatal("native capacity branch failed")
 				}
 				if s.Rand.Logic.Index() != wantRNG.Index() || s.Rand.Other.Index() != 3905 || *unit != beforeUnit ||
-					update.AIStackInd != beforeUpdate.AIStackInd+int8(available) ||
+					update.AIStackIndex != beforeUpdate.AIStackIndex+int8(available) ||
 					update.StatusFlags != beforeUpdate.StatusFlags|object.MonStatusFrustrated || s.AI.StackChanged != (available > 0) {
 					t.Fatalf("capacity=%d Logic=%d want=%d stack=%+v", available, s.Rand.Logic.Index(), wantRNG.Index(), update.GetAIStack())
 				}
-				for i := 0; i <= int(beforeUpdate.AIStackInd); i++ {
+				for i := 0; i <= int(beforeUpdate.AIStackIndex); i++ {
 					if update.AIStack[i] != beforeUpdate.AIStack[i] {
 						t.Fatalf("retry changed underlying action %d", i)
 					}
 				}
 				for i, kind := range []ai.ActionType{ai.DEPENDENCY_TIME, ai.ACTION_RANDOM_WALK, ai.ACTION_WAIT}[:available] {
-					item := update.AIStack[int(beforeUpdate.AIStackInd)+1+i]
+					item := update.AIStack[int(beforeUpdate.AIStackIndex)+1+i]
 					var deadline uint32
 					if i == 0 {
 						deadline = deadlineTime
 					} else if i == 2 {
 						deadline = deadlineWait
 					}
-					if item.Type() != kind || item.Args != [4]uintptr{uintptr(deadline)} || item.Field5 != 0 {
+					if item.Type() != kind || item.Args != [4]uintptr{uintptr(deadline)} || item.Started != 0 {
 						t.Fatalf("new stack item %d=%+v want=%s/%d", i, item, kind, deadline)
 					}
 				}

@@ -248,7 +248,7 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 		m := &f.defs[i].Value
 		*m = schedDef531B40{}
 		d.MonsterDef = m
-		d.AIStackInd = c.head()
+		d.AIStackIndex = c.head()
 		prefix := ""
 		if i == 1 {
 			prefix = "alt_"
@@ -267,23 +267,23 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 		d.AnimationFrameTicks = byte(repeated)
 		d.AnimationFinished = byte(repeated)
 		d.MoveProgressFrame = repeated
-		d.Field137 = repeated
+		d.ActionResetFrame = repeated
 		for j := range d.AIStack {
 			d.AIStack[j].Action = 1
 			for k := range d.AIStack[j].Args {
 				d.AIStack[j].Args[k] = uintptr(0x61000000 + uint32(i)*0x10000 + uint32(j)*0x100 + uint32(k)*0x10 + c.number("seed"))
 			}
 		}
-		if d.AIStackInd >= 0 {
-			d.AIStack[d.AIStackInd].Action = c.number("action")
-			if d.AIStackInd > 0 {
+		if d.AIStackIndex >= 0 {
+			d.AIStack[d.AIStackIndex].Action = c.number("action")
+			if d.AIStackIndex > 0 {
 				d.AIStack[0].Action = c.number("root_action")
 			}
 			key := "started"
 			if i == 1 {
 				key = "alt_started"
 			}
-			d.AIStack[d.AIStackInd].Field5 = c.number(key)
+			d.AIStack[d.AIStackIndex].Started = c.number(key)
 		}
 	}
 	f.units[0].Value.Buffs = c.number("buffs")
@@ -347,7 +347,7 @@ func (f *schedFixture531B40) cancelCall(unit *schedObject531B40) {
 	case "cached-range":
 		f.defs[cached].Value.MissileAttackRange212 = math.Float32frombits(c.number("cancel_range"))
 	case "cap-cached-head":
-		f.updates[cached].Value.AIStackInd = 22
+		f.updates[cached].Value.AIStackIndex = 22
 	case "move-target":
 		p := c.vector("cancel_target_pos")
 		f.units[1].Value.PosVec = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
@@ -400,7 +400,7 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 		if len(state.Reset) != 9 || len(state.Slots) != 24 {
 			t.Fatal("original native state dimensions")
 		}
-		d.AIStackInd = state.Head
+		d.AIStackIndex = state.Head
 		d.DetailedPathCount = state.Reset[0]
 		d.DetailedPathIndex = state.Reset[1]
 		d.WaypointCount = state.Reset[2]
@@ -409,13 +409,13 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 		d.AnimationFrameTicks = byte(state.Reset[5])
 		d.AnimationFinished = byte(state.Reset[6])
 		d.MoveProgressFrame = state.Reset[7]
-		d.Field137 = state.Reset[8]
+		d.ActionResetFrame = state.Reset[8]
 		for j, slot := range state.Slots {
 			if len(slot.Args) != 4 {
 				t.Fatal("original argument count")
 			}
 			d.AIStack[j].Action = slot.Action
-			d.AIStack[j].Field5 = slot.Started
+			d.AIStack[j].Started = slot.Started
 			for k, w := range slot.Args {
 				d.AIStack[j].Args[k] = f.word(w)
 			}
@@ -463,8 +463,8 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 		if i%3 == 1 {
 			d := &f.updates[i/3].Value
 			state := want.Updates[i/3]
-			if d.AIStackInd != state.Head {
-				t.Errorf("update%d head got=%d original=%d", i/3, d.AIStackInd, state.Head)
+			if d.AIStackIndex != state.Head {
+				t.Errorf("update%d head got=%d original=%d", i/3, d.AIStackIndex, state.Head)
 			}
 			for j, w := range state.Slots {
 				for k, v := range w.Args {

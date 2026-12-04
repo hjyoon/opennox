@@ -23,10 +23,10 @@ func (unit *Object) PlayerBotCreate4FA700(rt PlayerBotCreateRuntime4FA700) uint3
 	monster.ResumeLevel = math.Float32frombits(1061997773)
 	monster.UseDefaultResumeLevel = 1
 	monster.StatusFlags = 186376
-	monster.AIStackInd = 0
+	monster.AIStackIndex = 0
 	monster.AIStack[0].Action = 5
 	monster.InitialAction = 38
-	monster.Aggression2 = 0.5
+	monster.ConfiguredAggression = 0.5
 	monster.Aggression = math.Float32frombits(1062501089)
 	monster.SightRange = 150
 	monster.FollowRange = 30

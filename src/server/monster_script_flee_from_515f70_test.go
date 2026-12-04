@@ -196,24 +196,24 @@ func TestMonsterScriptFleeFromNative515F70(t *testing.T) {
 		t.Fatalf("object pointers are not both above 4 GiB: %p %p", unit, target)
 	}
 	s.MonsterScriptFleeFrom515F70(unit, target, 0x30)
-	if update.AIStackInd != 2 ||
+	if update.AIStackIndex != 2 ||
 		update.AIStack[0].Type() != ai.ACTION_REPORT || update.AIStack[0].ArgU32(0) != uint32(ai.ACTION_FLEE) ||
 		update.AIStack[1].Type() != ai.DEPENDENCY_TIME || update.AIStack[1].ArgU32(0) != 0x20 ||
 		update.AIStack[2].Type() != ai.ACTION_FLEE || update.AIStack[2].ArgU32(0) != 0x7fa12345 ||
 		update.AIStack[2].ArgU32(1) != 0x80000000 || update.AIStack[2].ArgU32(2) != 0 || !s.AI.StackChanged {
-		t.Fatalf("flee stack = %#v index %d changed %t", update.AIStack[:3], update.AIStackInd, s.AI.StackChanged)
+		t.Fatalf("flee stack = %#v index %d changed %t", update.AIStack[:3], update.AIStackIndex, s.AI.StackChanged)
 	}
 	runtime.KeepAlive(target)
 	runtime.KeepAlive(unit)
 
 	s.AI.StackChanged = false
 	s.MonsterScriptFleeFrom515F70(unit, target, 10)
-	if update.AIStackInd != 2 || s.AI.StackChanged {
+	if update.AIStackIndex != 2 || s.AI.StackChanged {
 		t.Fatal("already scheduled FLEE changed the stack")
 	}
 	unit.ObjFlags = object.FlagDead
 	s.MonsterScriptFleeFrom515F70(unit, target, 10)
-	if update.AIStackInd != 2 || s.AI.StackChanged {
+	if update.AIStackIndex != 2 || s.AI.StackChanged {
 		t.Fatal("dead monster changed the stack")
 	}
 }
@@ -223,11 +223,11 @@ func TestMonsterScriptFleeFromPreservesExistingStack515F70(t *testing.T) {
 	s.SetFrame(3)
 	target := &Object{PosVec: types.Ptf(10, -20)}
 	s.MonsterScriptFleeFrom515F70(unit, target, -5)
-	if update.AIStackInd != 3 || update.AIStack[0].Type() != ai.ACTION_WAIT ||
+	if update.AIStackIndex != 3 || update.AIStack[0].Type() != ai.ACTION_WAIT ||
 		update.AIStack[1].Type() != ai.ACTION_REPORT || update.AIStack[1].ArgU32(0) != uint32(ai.ACTION_FLEE) ||
 		update.AIStack[2].Type() != ai.DEPENDENCY_TIME || update.AIStack[2].ArgU32(0) != 0xfffffffe ||
 		update.AIStack[3].Type() != ai.ACTION_FLEE || update.AIStack[3].ArgU32(0) != math.Float32bits(10) ||
 		update.AIStack[3].ArgU32(1) != math.Float32bits(-20) || update.AIStack[3].ArgU32(2) != 0 {
-		t.Fatalf("stack after negative duration = %#v, index %d", update.AIStack[:4], update.AIStackInd)
+		t.Fatalf("stack after negative duration = %#v, index %d", update.AIStack[:4], update.AIStackIndex)
 	}
 }

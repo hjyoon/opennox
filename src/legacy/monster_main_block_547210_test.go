@@ -47,7 +47,7 @@ func monsterMainBlockLegacyFixture547210(t *testing.T) (*server.Server, *server.
 	t.Cleanup(freeHealth)
 	*health = server.HealthData{Cur: 100, Max: 100}
 	unit.HealthData = health
-	*update = server.MonsterUpdateData{Aggression: 0.5, RetreatLevel: 0.25, AIStackInd: 0}
+	*update = server.MonsterUpdateData{Aggression: 0.5, RetreatLevel: 0.25, AIStackIndex: 0}
 	update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	missile, freeMissile := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeMissile)
@@ -142,11 +142,11 @@ func TestMonsterMainBlock547210ActualLegacyBinding(t *testing.T) {
 			}
 			t.Logf("actual MainAI shield probe: unit=%p update=%p missile=%p", unit, update, missile)
 			Nox_xxx_monsterMainAIFn_547210(unit)
-			if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.ACTION_FIGHT ||
+			if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_FIGHT ||
 				update.AIStackHead().Type() != want || update.AIStackHead().Args != [4]uintptr{uintptr(deadline)} ||
 				!srv.AI.StackChanged || unit.HealthData.Cur != 100 {
 				t.Fatalf("actual MainAI defense missing: index=%d stack=%+v changed=%t HP=%d, want %v/%d",
-					update.AIStackInd, update.GetAIStack(), srv.AI.StackChanged, unit.HealthData.Cur, want, deadline)
+					update.AIStackIndex, update.GetAIStack(), srv.AI.StackChanged, unit.HealthData.Cur, want, deadline)
 			}
 		})
 	}

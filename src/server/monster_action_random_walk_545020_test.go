@@ -24,7 +24,7 @@ func randomWalkTestObject545020(t *testing.T) *Object {
 	unit.Direction1 = 250
 	unit.Direction2 = 1
 	unit.PosVec = types.Ptf(100, 200)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)
 	def, freeDef := alloc.NewHigh(MonsterDef{})
 	t.Cleanup(freeDef)

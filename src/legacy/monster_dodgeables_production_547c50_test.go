@@ -54,7 +54,7 @@ func TestMonsterDodgeablesProduction547C50(t *testing.T) {
 					unit.PosVec = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 					unit.Shape.Circle.R = math.Float32frombits(row.Input.Radius176)
 					unit.SpeedCur = math.Float32frombits(0x3f123456)
-					update.AIStackInd = 0
+					update.AIStackIndex = 0
 					update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 					s.SetFrame(row.Input.Frame)
 					s.SetTickRate(row.Input.FPS)
@@ -62,10 +62,10 @@ func TestMonsterDodgeablesProduction547C50(t *testing.T) {
 					other := s.Rand.Other.Index()
 					before := *unit
 					want := *update
-					want.AIStackInd = 1 // Actual Push replaces the initial IDLE.
+					want.AIStackIndex = 1 // Actual Push replaces the initial IDLE.
 					want.AIStack[0] = server.AIStackItem{Action: uint32(ai.DEPENDENCY_TIME), Args: [4]uintptr{uintptr(row.Output.State.Pushes[0][1])}}
 					want.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_DODGE), Args: [4]uintptr{uintptr(row.Output.Ray[2]), uintptr(row.Output.Ray[3]), 0}}
-					want.MoveProgressFrame, want.Field137 = row.Input.Frame, row.Input.Frame
+					want.MoveProgressFrame, want.ActionResetFrame = row.Input.Frame, row.Input.Frame
 					oldServer := GetServer
 					GetServer = func() Server { return dodgeProductionServer547C50{core: s} }
 					defer func() { GetServer = oldServer }()

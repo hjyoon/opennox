@@ -189,7 +189,7 @@ func TestMonsterMainThreatFlee547210NativeDistanceChop(t *testing.T) {
 					}
 					return 0
 				},
-			}) || update.AIStackInd != 4 || update.AIStackHead().Type() != ai.ACTION_FLEE || rolls != 1 {
+			}) || update.AIStackIndex != 4 || update.AIStackHead().Type() != ai.ACTION_FLEE || rolls != 1 {
 				t.Fatal("default native distance service rejected original FLEE boundary")
 			}
 			if update.AIStack[3].ArgU32(0) != math.Float32bits(update.FleeRange+30) || update.AIStack[4].ArgU32(0) != math.Float32bits(enemy.PosVec.X) || update.AIStack[4].ArgU32(1) != math.Float32bits(enemy.PosVec.Y) {

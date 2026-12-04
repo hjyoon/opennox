@@ -18,7 +18,7 @@ func TestMonsterMainFrustrated547210PostPushClock(t *testing.T) {
 	for _, mode := range []string{"normal", "frame-wrap", "signed-RNG-upper-bound"} {
 		t.Run(mode, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
-			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Field5: 1}
+			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO), Started: 1}
 			events := []string{}
 			fps, frame, duration := uint32(50), uint32(501), 47
 			if mode == "frame-wrap" {
@@ -78,8 +78,8 @@ func TestMonsterMainFrustrated547210RejectedPushSkipsDurationRNG(t *testing.T) {
 			update.AIStack[0].Action = uint32(ai.ACTION_MOVE_TO)
 			switch mode {
 			case "full-stack":
-				update.AIStackInd = int8(len(update.AIStack) - 1)
-				update.AIStack[update.AIStackInd].Action = uint32(ai.ACTION_MOVE_TO)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
+				update.AIStack[update.AIStackIndex].Action = uint32(ai.ACTION_MOVE_TO)
 			case "dead-head":
 				update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
 			}
@@ -110,7 +110,7 @@ func TestMonsterMainFrustrated547210LiveRetreatAndFightQueries(t *testing.T) {
 			t.Run(fmt.Sprintf("cached-%s/live-%s", cachedAction, liveAction), func(t *testing.T) {
 				s, unit, cached, runtime := monsterMainDodgeServiceFixture547C50(t)
 				cached.AIStack[0].Action = uint32(cachedAction)
-				live := &MonsterUpdateData{AIStackInd: 1, MoveAttemptFrame: 99}
+				live := &MonsterUpdateData{AIStackIndex: 1, MoveAttemptFrame: 99}
 				live.AIStack[0].Action = uint32(liveAction)
 				live.AIStack[1].Action = uint32(ai.ACTION_MOVE_TO)
 				unit.UpdateData = unsafe.Pointer(live)
@@ -140,10 +140,10 @@ func TestMonsterMainFrustrated547210LiveRetreatAndFightQueries(t *testing.T) {
 					t.Fatal("frustration rejected")
 				}
 				if liveAction == ai.ACTION_FIGHT {
-					if integers != 5 || floats != 5 || live.AIStackInd != 1 {
+					if integers != 5 || floats != 5 || live.AIStackIndex != 1 {
 						t.Fatalf("FIGHT must try five dodges without WAIT: ints=%d floats=%d stack=%+v", integers, floats, live.GetAIStack())
 					}
-				} else if integers != 2 || floats != 0 || live.AIStackInd != 2 || live.AIStackHead().Type() != ai.ACTION_WAIT {
+				} else if integers != 2 || floats != 0 || live.AIStackIndex != 2 || live.AIStackHead().Type() != ai.ACTION_WAIT {
 					t.Fatalf("live non-FIGHT branch lost WAIT: ints=%d floats=%d stack=%+v", integers, floats, live.GetAIStack())
 				}
 				wantRetreatFrame := uint32(0)
@@ -152,7 +152,7 @@ func TestMonsterMainFrustrated547210LiveRetreatAndFightQueries(t *testing.T) {
 				}
 				if cached.MoveAttemptFrame != wantRetreatFrame || live.MoveAttemptFrame != 99 ||
 					!cached.StatusFlags.Has(object.MonStatusFrustrated) || live.StatusFlags.Has(object.MonStatusFrustrated) ||
-					cached.AIStackInd != 0 || cached.AIStack[0].Type() != cachedAction {
+					cached.AIStackIndex != 0 || cached.AIStack[0].Type() != cachedAction {
 					t.Fatal("queries must use live stack, bookkeeping must use entry-cached record")
 				}
 			})

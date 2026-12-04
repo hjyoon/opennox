@@ -61,7 +61,7 @@ func applyMonsterXferRefs528DB0(obj *server.Object, refs *server.MonsterActionRe
 func resolveMonsterActionRefs52BAF0(obj *server.Object, refs *server.MonsterActionRefs) {
 	update := obj.UpdateDataMonster()
 	srv := obj.Server()
-	for i := 0; i <= int(update.AIStackInd) && i < len(update.AIStack); i++ {
+	for i := 0; i <= int(update.AIStackIndex) && i < len(update.AIStack); i++ {
 		item := &update.AIStack[i]
 		if item.Action >= 72 {
 			continue

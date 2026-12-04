@@ -33,7 +33,7 @@ func GetAIAction(typ ai.ActionType) AIAction {
 
 func aiStackEmptyAndIdle(u *Object) bool {
 	ud := u.UpdateDataMonster()
-	return ud.AIStackInd == 0 && ai.ActionType(ud.AIStack[0].Action) == ai.ACTION_IDLE
+	return ud.AIStackIndex == 0 && ai.ActionType(ud.AIStack[0].Action) == ai.ACTION_IDLE
 }
 
 type serverAI struct {
@@ -62,7 +62,7 @@ func monsterActionResetRecord50A110(ud *MonsterUpdateData, frame func() uint32) 
 	ud.AnimationFrameTicks = 0
 	ud.AnimationFinished = 0
 	ud.MoveProgressFrame = frame()
-	ud.Field137 = frame()
+	ud.ActionResetFrame = frame()
 }
 
 func (obj *Object) ClearActionStack() { // aka nox_xxx_monsterClearActionStack_50A3A0
@@ -97,18 +97,18 @@ func (obj *Object) monsterPushActionWithReset50A260(act ai.ActionType, file stri
 	}
 	s := obj.Server()
 	ud := obj.UpdateDataMonster()
-	if int(ud.AIStackInd) >= len(ud.AIStack)-1 {
+	if int(ud.AIStackIndex) >= len(ud.AIStack)-1 {
 		return nil
 	}
 	if cur := ud.AIStackHead(); cur == nil {
-		ud.AIStackInd = -1
+		ud.AIStackIndex = -1
 	} else {
 		if ai.ActionType(ud.AIStack[0].Action) == ai.ACTION_DEAD && act != ai.ACTION_DYING {
 			return nil
 		}
-		if curAct := cur.Type(); curAct == ai.ACTION_IDLE && ud.AIStackInd == 0 {
-			ud.AIStackInd = -1
-		} else if !curAct.IsCondition() && cur.Field5 != 0 {
+		if curAct := cur.Type(); curAct == ai.ACTION_IDLE && ud.AIStackIndex == 0 {
+			ud.AIStackIndex = -1
+		} else if !curAct.IsCondition() && cur.Started != 0 {
 			if cancelAction != nil {
 				if cancel := cancelAction(curAct); cancel != nil {
 					cancel(obj)
@@ -118,11 +118,11 @@ func (obj *Object) monsterPushActionWithReset50A260(act ai.ActionType, file stri
 			}
 		}
 	}
-	ud.AIStackInd++
+	ud.AIStackIndex++
 	// Original 0050A30F/0050A311 overwrite only the action and start flag.
 	// Arguments in a reused slot survive until the caller explicitly sets them.
-	ud.AIStack[ud.AIStackInd].Action = uint32(act)
-	ud.AIStack[ud.AIStackInd].Field5 = 0
+	ud.AIStack[ud.AIStackIndex].Action = uint32(act)
+	ud.AIStack[ud.AIStackIndex].Started = 0
 	if reset == nil {
 		obj.MonsterActionReset()
 	} else {
@@ -144,10 +144,10 @@ func (obj *Object) MonsterPopAction() int {
 func (obj *Object) monsterPopActionRecord50A160(s *Server, ud *MonsterUpdateData, endAction func(ai.ActionType) func(*Object), reset func()) int {
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
 		typ := ud.AIStackHead().Type()
-		ai.Log.Printf("%d: PopActionStack( %s(#%d) ) = %s@%d:\n", s.Frame(), obj, obj.NetCode, typ, ud.AIStackInd)
+		ai.Log.Printf("%d: PopActionStack( %s(#%d) ) = %s@%d:\n", s.Frame(), obj, obj.NetCode, typ, ud.AIStackIndex)
 	}
 	if cur := ud.AIStackHead(); cur != nil {
-		if act := cur.Type(); !act.IsCondition() && cur.Field5 != 0 {
+		if act := cur.Type(); !act.IsCondition() && cur.Started != 0 {
 			if endAction != nil {
 				if end := endAction(act); end != nil {
 					end(obj)
@@ -159,18 +159,18 @@ func (obj *Object) monsterPopActionRecord50A160(s *Server, ud *MonsterUpdateData
 	}
 	s.AI.StackChanged = true
 	// pop action
-	ud.AIStackInd--
+	ud.AIStackIndex--
 	// pop related conditions (if any)
-	for ; ud.AIStackInd >= 0; ud.AIStackInd-- {
-		cur := &ud.AIStack[ud.AIStackInd]
+	for ; ud.AIStackIndex >= 0; ud.AIStackIndex-- {
+		cur := &ud.AIStack[ud.AIStackIndex]
 		if !cur.Type().IsCondition() {
 			break
 		}
 	}
 	reset()
-	si := ud.AIStackInd
+	si := ud.AIStackIndex
 	if si < 0 {
-		ud.AIStackInd = 0
+		ud.AIStackIndex = 0
 		ud.AIStack[0].Action = 0
 	}
 	return int(si)

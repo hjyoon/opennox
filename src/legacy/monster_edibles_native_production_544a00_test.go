@@ -114,10 +114,10 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 	unit.HealthData.Cur, unit.HealthData.Max = 10, 100
 	update.ResumeLevel, update.CurrentEnemy = 0.5, nil
 	update.SoundSet = unsafe.Pointer(owner)
-	update.AIStackInd = int8(index)
+	update.AIStackIndex = int8(index)
 	for i := range update.AIStack {
 		update.AIStack[i].Action = uint32(ai.ACTION_RETREAT)
-		update.AIStack[i].Field5 = 0xa5000000 + uint32(i)
+		update.AIStack[i].Started = 0xa5000000 + uint32(i)
 		for j := range update.AIStack[i].Args {
 			update.AIStack[i].Args[j] = uintptr(unsafe.Pointer(owner)) + uintptr(i*8+j)
 		}
@@ -195,8 +195,8 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 		if found {
 			actions = []ai.ActionType{ai.DEPENDENCY_NOT_HEALTHY, ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION, ai.ACTION_PICKUP_OBJECT, ai.ACTION_MOVE_TO}
 		}
-		if int(update.AIStackInd) != index+len(actions) || result != unsafe.Pointer(&update.AIStack[index+len(actions)]) {
-			t.Fatal("full native Push return/index", result, update.AIStackInd)
+		if int(update.AIStackIndex) != index+len(actions) || result != unsafe.Pointer(&update.AIStack[index+len(actions)]) {
+			t.Fatal("full native Push return/index", result, update.AIStackIndex)
 		}
 		for i, a := range actions {
 			if update.AIStack[index+1+i].Type() != a {

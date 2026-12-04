@@ -60,7 +60,7 @@ func TestMonsterActionRefresh50A910ClearsDestroyedPointers(t *testing.T) {
 	destroyed.ObjFlags = object.FlagDestroyed
 	update := unit.UpdateDataMonster()
 	update.PreferredEnemy = destroyed
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_FACE_OBJECT)
 	update.AIStack[0].Args[0] = uintptr(unsafe.Pointer(destroyed))
 	update.AIStack[1].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
@@ -80,7 +80,7 @@ func TestMonsterActionRefresh50A910RefreshesTrackedPositions(t *testing.T) {
 	target.PosVec = types.Pointf{X: 12.5, Y: -7.25}
 	update := unit.UpdateDataMonster()
 	update.CurrentEnemy = target
-	update.AIStackInd = 3
+	update.AIStackIndex = 3
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
 	monsterActionSetTarget50A910(&update.AIStack[0], target)
 	update.AIStack[1].Action = uint32(ai.ACTION_MOVE_TO)
@@ -110,7 +110,7 @@ func TestMonsterActionRefresh50A910MoveTargetGate(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	target := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_MOVE_TO)
 	monsterActionSetTarget50A910(&update.AIStack[0], target)
 	monsterActionRefresh50A910(unit, func(*Object, *Object, int) bool { return false })
@@ -121,7 +121,7 @@ func TestMonsterActionRefresh50A910MoveTargetGate(t *testing.T) {
 
 func TestMonsterActionRefresh50A910NegativeStack(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
-	unit.UpdateDataMonster().AIStackInd = -1
+	unit.UpdateDataMonster().AIStackIndex = -1
 	if got := monsterActionRefresh50A910(unit, func(*Object, *Object, int) bool {
 		t.Fatal("canInteract called for empty stack")
 		return false

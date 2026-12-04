@@ -45,7 +45,7 @@ func TestMonsterIdleSoundProductionPublicC5469B0(t *testing.T) {
 					set, freeSet := alloc.MakeHigh([]uint32{}, 5)
 					t.Cleanup(freeSet)
 					unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
-					update.Aggression, update.NearestEnemyDistanceBits, update.AIStackInd = 0.5, math.Float32bits(300), int8(index)
+					update.Aggression, update.NearestEnemyDistanceBits, update.AIStackIndex = 0.5, math.Float32bits(300), int8(index)
 					for i := range update.AIStack {
 						update.AIStack[i] = server.AIStackItem{Action: 4, Args: [4]uintptr{1, 2, 3, 4}}
 					}

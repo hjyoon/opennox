@@ -89,7 +89,7 @@ func TestMonsterActionFarMoveTo5445C0NoticeCanChangeStackHead(t *testing.T) {
 		return false
 	}
 	if !monsterActionFarMoveTo5445C0(unit, hooks, func() int {
-		update.AIStackInd = 1
+		update.AIStackIndex = 1
 		update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_ROAM)}
 		update.AIStack[1].SetArgs(types.Ptf(20, 30), uint32(0))
 		return 0
@@ -111,8 +111,8 @@ func TestMonsterActionFarMoveTo5445C0FightsCurrentEnemyThenMoves(t *testing.T) {
 	hooks := moveToHooks5443F0(t, &events)
 	hooks.push = func(action ai.ActionType, args ...any) *AIStackItem {
 		events = append(events, action)
-		update.AIStackInd++
-		item := &update.AIStack[update.AIStackInd]
+		update.AIStackIndex++
+		item := &update.AIStack[update.AIStackIndex]
 		*item = AIStackItem{Action: uint32(action)}
 		item.SetArgs(args...)
 		return item
@@ -168,14 +168,14 @@ func TestMonsterActionFarMoveTo5445C0EnemyClearedDuringPush(t *testing.T) {
 	hooks := moveToHooks5443F0(t, &events)
 	hooks.push = func(action ai.ActionType, _ ...any) *AIStackItem {
 		events = append(events, action)
-		update.AIStackInd = 1
+		update.AIStackIndex = 1
 		update.AIStack[1] = AIStackItem{Action: uint32(action)}
 		update.CurrentEnemy = nil
 		return &update.AIStack[1]
 	}
 	hooks.pop = func() int {
 		events = append(events, ai.ACTION_INVALID)
-		update.AIStackInd = 0
+		update.AIStackIndex = 0
 		return 0
 	}
 	pathCalls := 0

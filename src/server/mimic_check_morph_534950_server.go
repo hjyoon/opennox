@@ -18,7 +18,7 @@ func mimicCheckMorphNative534950(obj *Object, d mimicCheckMorphNativeDeps534950)
 			return (*MonsterUpdateData)(obj.UpdateData)
 		},
 		stackIndex: func(update *MonsterUpdateData) int8 {
-			return update.AIStackInd
+			return update.AIStackIndex
 		},
 		head: func(update *MonsterUpdateData, index int8) *AIStackItem {
 			return &update.AIStack[index]
@@ -30,7 +30,7 @@ func mimicCheckMorphNative534950(obj *Object, d mimicCheckMorphNativeDeps534950)
 		posY:     func(obj *Object) float32 { return obj.PosVec.Y },
 		status:   func(update *MonsterUpdateData) uint32 { return uint32(update.StatusFlags) },
 		frame:    d.frame,
-		timer:    func(update *MonsterUpdateData) uint32 { return update.Field137 },
+		timer:    func(update *MonsterUpdateData) uint32 { return update.ActionResetFrame },
 		tickRate: d.tickRate,
 		pushAction: func(obj *Object, action uint32) *AIStackItem {
 			return d.pushAction(obj, ai.ActionType(action))

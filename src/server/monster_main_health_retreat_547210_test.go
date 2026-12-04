@@ -40,7 +40,7 @@ func TestMonsterMainHealthRetreat547210EntryOriginalAdmissions(t *testing.T) {
 			case "melee", "object-cast", "location-cast", "duration-cast":
 				action := map[string]ai.ActionType{"melee": ai.ACTION_MELEE_ATTACK, "object-cast": ai.ACTION_CAST_SPELL_ON_OBJECT,
 					"location-cast": ai.ACTION_CAST_SPELL_ON_LOCATION, "duration-cast": ai.ACTION_CAST_DURATION_SPELL}[mode]
-				update.AIStackInd = 1
+				update.AIStackIndex = 1
 				update.AIStack[1].Action = uint32(action)
 			case "caster-antimagic", "healthy-caster-antimagic":
 				update.StatusFlags = object.MonStatusCanCastSpells
@@ -95,7 +95,7 @@ func TestMonsterMainHealthRetreat547210EntryOriginalAdmissions(t *testing.T) {
 			if !handled || update.AIStackHead().Type() != want || len(order) != 2 || order[0] != "audio" || order[1] != "script" {
 				t.Fatalf("retreat = handled %t, head %v, callbacks %v", handled, update.AIStackHead().Type(), order)
 			}
-			index := int(update.AIStackInd)
+			index := int(update.AIStackIndex)
 			if index < 1 || update.AIStack[index-1].Type() != ai.DEPENDENCY_NOT_CORNERED ||
 				update.AIStack[index].Args != [4]uintptr{} || update.AIStack[0].Type() != ai.ACTION_FIGHT {
 				t.Fatalf("retreat native stack = %+v", update.GetAIStack())
@@ -108,7 +108,7 @@ func TestMonsterMainHealthRetreat547210CachedRecordLiveGatesAndSound(t *testing.
 	s, unit, cached := monsterMainHealthRetreatFixture547210(t)
 	noxflags.SetGame(noxflags.GameModeCoop)
 	unit.XStatusFlags = 0x10
-	live := &MonsterUpdateData{AIStackInd: 0, Aggression: 0}
+	live := &MonsterUpdateData{AIStackIndex: 0, Aggression: 0}
 	live.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	oldSound := [14]uint32{13: 101}
 	newSound := [14]uint32{13: 202}
@@ -133,8 +133,8 @@ func TestMonsterMainHealthRetreat547210CachedRecordLiveGatesAndSound(t *testing.
 				t.Fatal("retreat did not retain entry update record")
 			}
 		},
-	}) || calls != 2 || cached.AIStackInd != 0 || live.AIStackInd != 2 {
-		t.Fatalf("cached/live retreat calls %d, cached index %d, live index %d", calls, cached.AIStackInd, live.AIStackInd)
+	}) || calls != 2 || cached.AIStackIndex != 0 || live.AIStackIndex != 2 {
+		t.Fatalf("cached/live retreat calls %d, cached index %d, live index %d", calls, cached.AIStackIndex, live.AIStackIndex)
 	}
 }
 
@@ -158,7 +158,7 @@ func TestMonsterMainHealthRetreat547210OriginalRejections(t *testing.T) {
 			case "flee-below-head", "retreat-below-head", "master-below-head":
 				update.AIStack[0].Action = uint32(map[string]ai.ActionType{
 					"flee-below-head": ai.ACTION_FLEE, "retreat-below-head": ai.ACTION_RETREAT, "master-below-head": ai.ACTION_RETREAT_TO_MASTER}[mode])
-				update.AIStackInd = 1
+				update.AIStackIndex = 1
 				update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			case "above-threshold":
 				update.RetreatLevel = math.Nextafter32(0.04, 0)
@@ -170,7 +170,7 @@ func TestMonsterMainHealthRetreat547210OriginalRejections(t *testing.T) {
 			if s.monsterMainHealthRetreat547210(unit, update, nil, MonsterMainRuntime547210{
 				AudioEvent:     func(uint32, *Object) { t.Fatal("rejected retreat played sound") },
 				ScriptCallback: func(*ScriptCallback, *Object, *Object, ScriptEventType) { t.Fatal("rejected retreat called script") },
-			}) || update.AIStack != before.AIStack || update.AIStackInd != before.AIStackInd || s.AI.StackChanged {
+			}) || update.AIStack != before.AIStack || update.AIStackIndex != before.AIStackIndex || s.AI.StackChanged {
 				t.Fatal("rejected retreat changed stack or executed callbacks")
 			}
 		})
@@ -183,7 +183,7 @@ func TestMonsterMainHealthRetreat547210PostPushPredicateAndRejectedPush(t *testi
 			s, unit, update := monsterMainHealthRetreatFixture547210(t)
 			noxflags.SetGame(noxflags.GameModeCoop)
 			update.AIStack[0].Action = uint32(ai.ACTION_WAIT)
-			update.AIStack[0].Field5 = 1
+			update.AIStack[0].Started = 1
 			old := aiActions[ai.ACTION_WAIT]
 			aiActions[ai.ACTION_WAIT] = monsterMainFearCancel547210{cancel: func(*Object) {
 				if mode == "summoned-after-cancel" {
@@ -201,8 +201,8 @@ func TestMonsterMainHealthRetreat547210PostPushPredicateAndRejectedPush(t *testi
 				}
 			})
 			if mode == "full-stack" {
-				update.AIStackInd = int8(len(update.AIStack) - 1)
-				update.AIStack[update.AIStackInd].Action = uint32(ai.ACTION_WAIT)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
+				update.AIStack[update.AIStackIndex].Action = uint32(ai.ACTION_WAIT)
 			} else if mode == "dead-head" {
 				update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
 			}

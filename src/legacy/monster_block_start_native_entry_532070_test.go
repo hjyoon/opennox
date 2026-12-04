@@ -30,7 +30,7 @@ func TestMonsterBlockStartNextPublicCNative532070(t *testing.T) {
 	}
 	s, unit, update, _ := monsterMainBlockLegacyFixture547210(t)
 	s.SetFrame(150)
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	update.AIStack[1].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 	update.AIStack[1].Args[0] = 200
@@ -46,7 +46,7 @@ func TestMonsterBlockStartNextPublicCNative532070(t *testing.T) {
 	}
 	beforeUnit, beforeUpdate := *unit, *update
 	a.Update(unit)
-	if update.AIStackInd != 1 || update.AIStack[1].Args[0] != 200 {
+	if update.AIStackIndex != 1 || update.AIStack[1].Args[0] != 200 {
 		t.Fatal("ordinary block-start control changed future deadline")
 	}
 	expectedUnit, expectedUpdate := *unit, *update

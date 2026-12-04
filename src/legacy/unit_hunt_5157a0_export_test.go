@@ -38,7 +38,7 @@ func TestUnitHuntRealCWrapper5157A0NativeStack(t *testing.T) {
 	*update = server.MonsterUpdateData{
 		DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
 		AnimationFrameCount: 7, AnimationFrame: 1, AnimationFrameTicks: 2, AnimationFinished: 3,
-		MoveProgressFrame: 124, Field137: 137, AIStackInd: 0,
+		MoveProgressFrame: 124, ActionResetFrame: 137, AIStackIndex: 0,
 	}
 	update.AIStack[0] = server.AIStackItem{
 		Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4},
@@ -53,13 +53,13 @@ func TestUnitHuntRealCWrapper5157A0NativeStack(t *testing.T) {
 	}
 	t.Logf("real C Hunt: unit=%p update=%p", unit, update)
 	Nox_xxx_unitHunt_5157A0(unit)
-	if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_HUNT ||
-		update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) || update.AIStack[0].Field5 != 0 || !srv.AI.StackChanged {
-		t.Fatalf("Hunt stack index=%d head=%+v changed=%t", update.AIStackInd, update.AIStack[0], srv.AI.StackChanged)
+	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_HUNT ||
+		update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) || update.AIStack[0].Started != 0 || !srv.AI.StackChanged {
+		t.Fatalf("Hunt stack index=%d head=%+v changed=%t", update.AIStackIndex, update.AIStack[0], srv.AI.StackChanged)
 	}
 	if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
 		update.AnimationFrameCount != 7 || update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 ||
-		update.MoveProgressFrame != 1400 || update.Field137 != 1400 {
+		update.MoveProgressFrame != 1400 || update.ActionResetFrame != 1400 {
 		t.Fatal("Hunt did not use the real action-stack reset services")
 	}
 

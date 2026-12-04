@@ -59,7 +59,7 @@ func TestE2EAIRetreatFoodMoveIdentity(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			food, other := new(server.Object), new(server.Object)
 			pos := types.Ptf(300, 400)
-			update := &server.MonsterUpdateData{AIStackInd: 6}
+			update := &server.MonsterUpdateData{AIStackIndex: 6}
 			update.AIStack[0].Action = uint32(ai.DEPENDENCY_NOT_CORNERED)
 			for i, action := range []ai.ActionType{ai.ACTION_RETREAT, ai.DEPENDENCY_NOT_HEALTHY, ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION, ai.ACTION_PICKUP_OBJECT, ai.ACTION_MOVE_TO} {
 				update.AIStack[i+1].Action = uint32(action)
@@ -73,11 +73,11 @@ func TestE2EAIRetreatFoodMoveIdentity(t *testing.T) {
 			case "nil-food":
 				food = nil
 			case "no-head":
-				update.AIStackInd = -1
+				update.AIStackIndex = -1
 			case "short-stack":
-				update.AIStackInd = 4
+				update.AIStackIndex = 4
 			case "invalid-index":
-				update.AIStackInd = int8(len(update.AIStack))
+				update.AIStackIndex = int8(len(update.AIStack))
 			case "no-retreat":
 				update.AIStack[1].Action = uint32(ai.ACTION_FIGHT)
 			case "wrong-dependency":
@@ -153,8 +153,8 @@ func TestE2EAIRetreatFoodDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	fields := map[string]bool{"Cur": true, "Max": true, "Buffs": true, "HealthData": true, "CurrentEnemy": true,
-		"PreferredEnemy": true, "AIStack": true, "AIStackInd": true, "Action": true, "Args": true, "PosVec": true,
-		"UpdateData": true, "DamageFrame": true, "Field2": true, "Field124": true, "MoveProgressFrame": true, "Field137": true}
+		"PreferredEnemy": true, "AIStack": true, "AIStackIndex": true, "Action": true, "Args": true, "PosVec": true,
+		"UpdateData": true, "DamageFrame": true, "Field2": true, "Field124": true, "MoveProgressFrame": true, "ActionResetFrame": true}
 	calls := map[string]bool{"SetHealth": true, "SetMaxHealth": true, "MonsterPushAction": true, "MonsterPopAction": true,
 		"SetArgs": true, "MonsterActionRetreat545440": true, "MonsterSearchEdible544A00": true,
 		"MonsterActionMoveTo5443F0": true, "MonsterActionPickupObject544B90": true, "UseByNetCode53F8E0": true,

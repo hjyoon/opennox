@@ -60,10 +60,10 @@ func e2eAIFearScheduled(unit *server.Object) bool {
 		return false
 	}
 	data := unit.UpdateDataMonster()
-	if data.AIStackInd < 1 || int(data.AIStackInd) >= len(data.AIStack) {
+	if data.AIStackIndex < 1 || int(data.AIStackIndex) >= len(data.AIStack) {
 		return false
 	}
-	for i := 0; i < int(data.AIStackInd); i++ {
+	for i := 0; i < int(data.AIStackIndex); i++ {
 		if data.AIStack[i].Type() == ai.DEPENDENCY_IS_ENCHANTED &&
 			data.AIStack[i].ArgU32(0) == uint32(server.ENCHANT_AFRAID) &&
 			data.AIStack[i+1].Type() == ai.ACTION_FLEE {

@@ -45,7 +45,7 @@ func (unit *Object) PlayerBotRespawn4FAC70(rt PlayerBotRuntime4FAB20) uint32 {
 	if unit.HealthData.Cur != 0 {
 		return 0
 	}
-	if rt.Frame()-monster.Field137 < 2*rt.Create.FPS() {
+	if rt.Frame()-monster.ActionResetFrame < 2*rt.Create.FPS() {
 		return 1
 	}
 	unit.PlayerBotCreate4FA700(rt.Create)

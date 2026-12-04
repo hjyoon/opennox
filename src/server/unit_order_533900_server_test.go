@@ -24,11 +24,11 @@ func unitOrderTestServer533900(t *testing.T) *Server {
 
 func unitOrderTestMonster533900(s *Server) (*Object, *MonsterUpdateData) {
 	update := &MonsterUpdateData{
-		MonsterDef:       &MonsterDef{},
-		AIStackInd:       0,
-		Aggression2:      9.25,
-		StatusFlags:      object.MonsterStatus(0xe5),
-		WeaponEquipFlags: 0x00000002,
+		MonsterDef:           &MonsterDef{},
+		AIStackIndex:         0,
+		ConfiguredAggression: 9.25,
+		StatusFlags:          object.MonsterStatus(0xe5),
+		WeaponEquipFlags:     0x00000002,
 	}
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	unit := &Object{
@@ -82,8 +82,8 @@ func TestServerOrderUnit533900NativeActionsAndPointers(t *testing.T) {
 			if got := math.Float32bits(update.Aggression); got != tc.aggression {
 				t.Fatalf("aggression bits = %#08x, want %#08x", got, tc.aggression)
 			}
-			if update.Aggression2 != 9.25 {
-				t.Fatalf("Aggression2 = %g, want untouched 9.25", update.Aggression2)
+			if update.ConfiguredAggression != 9.25 {
+				t.Fatalf("Aggression2 = %g, want untouched 9.25", update.ConfiguredAggression)
 			}
 			if got := uint32(update.StatusFlags); got != tc.status {
 				t.Fatalf("status = %#08x, want %#08x", got, tc.status)

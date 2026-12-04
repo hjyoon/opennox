@@ -88,7 +88,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			*unit = Object{TypeInd: i.Type, ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), serverHandle: srv.handle, KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 			dataFrame := frame(t, unsafe.Sizeof(MonsterUpdateData{}))
 			data := (*MonsterUpdateData)(unsafe.Pointer(&dataFrame[32]))
-			*data = MonsterUpdateData{AIStackInd: i.Index, AnimationFinished: i.Done}
+			*data = MonsterUpdateData{AIStackIndex: i.Index, AnimationFinished: i.Done}
 			unit.UpdateData = unsafe.Pointer(data)
 			data.AIStack[0].Action = i.Base
 			if i.Index > 0 {
@@ -97,12 +97,12 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			data.AIStack[i.Index].Action = 31
 			cache := i.Cache
 			state := func() zombieStackState534AB0 {
-				out := zombieStackState534AB0{Cache: cache, Type: unit.TypeInd, Class: uint32(unit.ObjClass), Flags: uint32(unit.ObjFlags), Done: data.AnimationFinished, Index: data.AIStackInd, ResetWords: [6]uint32{data.DetailedPathCount, data.DetailedPathIndex, data.WaypointCount, data.WaypointIndex, data.MoveProgressFrame, data.Field137}, ResetBytes: [3]byte{data.AnimationFrame, data.AnimationFrameTicks, data.AnimationFinished}}
+				out := zombieStackState534AB0{Cache: cache, Type: unit.TypeInd, Class: uint32(unit.ObjClass), Flags: uint32(unit.ObjFlags), Done: data.AnimationFinished, Index: data.AIStackIndex, ResetWords: [6]uint32{data.DetailedPathCount, data.DetailedPathIndex, data.WaypointCount, data.WaypointIndex, data.MoveProgressFrame, data.ActionResetFrame}, ResetBytes: [3]byte{data.AnimationFrame, data.AnimationFrameTicks, data.AnimationFinished}}
 				if srv.AI.StackChanged {
 					out.Changed = 1
 				}
 				for n, item := range data.AIStack {
-					out.Stack[n] = [6]uint32{item.Action, uint32(item.Args[0]), uint32(item.Args[1]), uint32(item.Args[2]), uint32(item.Args[3]), item.Field5}
+					out.Stack[n] = [6]uint32{item.Action, uint32(item.Args[0]), uint32(item.Args[1]), uint32(item.Args[2]), uint32(item.Args[3]), item.Started}
 				}
 				return out
 			}
@@ -150,8 +150,8 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			}
 			// Preserve every native object/update byte outside the original write set.
 			binary.LittleEndian.PutUint32(beforeObject[32+unsafe.Offsetof(unit.ObjFlags):], row.Flags)
-			beforeData[32+unsafe.Offsetof(data.AIStackInd)] = byte(row.Index)
-			for offset, value := range map[uintptr]uint32{unsafe.Offsetof(data.DetailedPathCount): row.ResetWords[0], unsafe.Offsetof(data.DetailedPathIndex): row.ResetWords[1], unsafe.Offsetof(data.WaypointCount): row.ResetWords[2], unsafe.Offsetof(data.WaypointIndex): row.ResetWords[3], unsafe.Offsetof(data.MoveProgressFrame): row.ResetWords[4], unsafe.Offsetof(data.Field137): row.ResetWords[5]} {
+			beforeData[32+unsafe.Offsetof(data.AIStackIndex)] = byte(row.Index)
+			for offset, value := range map[uintptr]uint32{unsafe.Offsetof(data.DetailedPathCount): row.ResetWords[0], unsafe.Offsetof(data.DetailedPathIndex): row.ResetWords[1], unsafe.Offsetof(data.WaypointCount): row.ResetWords[2], unsafe.Offsetof(data.WaypointIndex): row.ResetWords[3], unsafe.Offsetof(data.MoveProgressFrame): row.ResetWords[4], unsafe.Offsetof(data.ActionResetFrame): row.ResetWords[5]} {
 				binary.LittleEndian.PutUint32(beforeData[32+offset:], value)
 			}
 			for n, value := range row.ResetBytes {
@@ -160,7 +160,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			for n, values := range row.Stack {
 				at := uintptr(32) + unsafe.Offsetof(data.AIStack) + uintptr(n)*unsafe.Sizeof(AIStackItem{})
 				binary.LittleEndian.PutUint32(beforeData[at:], values[0])
-				binary.LittleEndian.PutUint32(beforeData[at+unsafe.Offsetof(AIStackItem{}.Field5):], values[5])
+				binary.LittleEndian.PutUint32(beforeData[at+unsafe.Offsetof(AIStackItem{}.Started):], values[5])
 				for k := 0; k < 4; k++ {
 					offset := at + unsafe.Offsetof(AIStackItem{}.Args) + uintptr(k)*unsafe.Sizeof(uintptr(0))
 					if unsafe.Sizeof(uintptr(0)) == 8 {

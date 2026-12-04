@@ -84,7 +84,7 @@ func monsterThreatSpillFixture547210(t *testing.T) (*Server, *Object, *MonsterUp
 	enemy.PosVec = types.Ptf(120, 100)
 	*unit.HealthData = HealthData{Cur: 100, Max: 100}
 	*update = MonsterUpdateData{
-		AIStackInd: 0, Aggression: 0.5, FleeRange: 65,
+		AIStackIndex: 0, Aggression: 0.5, FleeRange: 65,
 		StatusFlags: object.MonStatusCanCastSpells, SpellBlinkFlags: 1,
 		RetreatSpellReadyFrame: s.Frame(), RetreatSpellCooldownMin: 5, RetreatSpellCooldownMax: 5,
 		CurrentEnemy: enemy, PreferredEnemy: enemy, MonsterDef: definition,
@@ -125,7 +125,7 @@ func monsterThreatSpillAssert547210(t *testing.T, s *Server, unit *Object, updat
 	services := MonsterMainRuntime547210{
 		CastSpell: func(id int32, got *Object, arg *SpellAcceptArg) {
 			casts++
-			if want != blink || id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.PosVec || update.AIStackInd != 0 {
+			if want != blink || id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.PosVec || update.AIStackIndex != 0 {
 				t.Fatal("immediate Blink lost native arguments or pre-stack order")
 			}
 		},
@@ -164,7 +164,7 @@ func monsterThreatSpillAssert547210(t *testing.T, s *Server, unit *Object, updat
 	}
 	switch want {
 	case blink:
-		if casts != 1 || rolls != 1 || update.AIStackInd != 0 || update.AIStack[0] != base || update.RetreatSpellReadyFrame != s.Frame()+5 {
+		if casts != 1 || rolls != 1 || update.AIStackIndex != 0 || update.AIStack[0] != base || update.RetreatSpellReadyFrame != s.Frame()+5 {
 			t.Errorf("chopped distance should Blink: distance=%016x spill=%08x stack=%+v casts/rolls=%d/%d", math.Float64bits(distance), monsterThreatSpillReference5475D5(distance), update.GetAIStack(), casts, rolls)
 		}
 		binary.LittleEndian.PutUint32(updateBefore[int(unsafe.Offsetof(update.RetreatSpellReadyFrame)):], s.Frame()+5)
@@ -172,7 +172,7 @@ func monsterThreatSpillAssert547210(t *testing.T, s *Server, unit *Object, updat
 			t.Error("Blink changed cached update outside its cooldown word")
 		}
 	case flee:
-		if casts != 0 || rolls != 1 || update.AIStackInd != 4 || update.AIStack[0] != base {
+		if casts != 0 || rolls != 1 || update.AIStackIndex != 4 || update.AIStack[0] != base {
 			t.Error("original four-entry FLEE transition changed")
 		} else {
 			wantActions := []ai.ActionType{ai.ACTION_SET_ANGLE, ai.DEPENDENCY_NOT_CORNERED, ai.DEPENDENCY_ENEMY_CLOSER_THAN, ai.ACTION_FLEE}
@@ -283,7 +283,7 @@ func TestMonsterMainThreatSpill547210NativePostCancelRange(t *testing.T) {
 		t.Run(fmt.Sprintf("range-%08x", word), func(t *testing.T) {
 			s, unit, update, enemy := monsterThreatSpillFixture547210(t)
 			update.StatusFlags, update.SpellBlinkFlags = 0, 0
-			update.AIStack[0].Action, update.AIStack[0].Field5 = uint32(ai.ACTION_WAIT), 1
+			update.AIStack[0].Action, update.AIStack[0].Started = uint32(ai.ACTION_WAIT), 1
 			previous, existed := aiActions[ai.ACTION_WAIT]
 			t.Cleanup(func() {
 				if existed {
@@ -311,7 +311,7 @@ func TestMonsterMainThreatSpill547210NativePostCancelRange(t *testing.T) {
 				},
 				RandomInt: func(min, max int) int {
 					rolls++
-					if min != 0 || max != 1 || cancels != 1 || update.AIStackInd != 4 {
+					if min != 0 || max != 1 || cancels != 1 || update.AIStackIndex != 4 {
 						t.Fatal("post-cancel FLEE/RNG order changed")
 					}
 					return 0
@@ -341,7 +341,7 @@ func TestMonsterMainThreatSpill547210NativeIndependentFiniteMatrix(t *testing.T)
 			word = 1
 		}
 		update.FleeRange = math.Float32frombits(word)
-		update.RetreatSpellReadyFrame, update.AIStackInd = s.Frame(), 0
+		update.RetreatSpellReadyFrame, update.AIStackIndex = s.Frame(), 0
 		update.AIStack = [24]AIStackItem{}
 		update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT), Args: [4]uintptr{11, 22, 33, 44}}
 		half := float64(update.FleeRange) * 0.5

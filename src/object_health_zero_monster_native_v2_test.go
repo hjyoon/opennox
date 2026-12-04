@@ -52,8 +52,8 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 							t.Cleanup(freeHealth)
 							t.Cleanup(freeUpdate)
 							*health = server.HealthData{Cur: 17, Max: 31, Field2: 0x4321, Field16: 0x87654321}
-							*update = server.MonsterUpdateData{AIStackInd: 0, DetailedPathCount: 19, DetailedPathIndex: 23, WaypointCount: 29,
-								MoveProgressFrame: 101, Field137: 103}
+							*update = server.MonsterUpdateData{AIStackIndex: 0, DetailedPathCount: 19, DetailedPathIndex: 23, WaypointCount: 29,
+								MoveProgressFrame: 101, ActionResetFrame: 103}
 							update.AIStack[0] = server.AIStackItem{Action: uint32(action), Args: [4]uintptr{101, 102, 103, 104}}
 							unit.ObjClass, unit.ObjSubClass = object.ClassMonster, object.SubClass(subclass)
 							unit.ObjFlags = object.FlagEnabled | object.FlagMissileHit
@@ -83,7 +83,7 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 							if health.Cur != 0 || !unit.Flags().Has(object.FlagDead) || s.Objs.DeletedList != nil {
 								t.Fatal("native lethal control did not enter monster death")
 							}
-							if !dead && (update.AIStackInd != 1 || update.AIStack[0].Type() != ai.ACTION_DEAD ||
+							if !dead && (update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_DEAD ||
 								update.AIStack[1].Type() != ai.ACTION_DYING || unit.Buffs != 0 ||
 								unit.BuffsDur[3] != 0 || unit.BuffsPower[3] != 0 || unit.Flags().Has(object.FlagMissileHit) ||
 								uint32(unit.SubClass()) != subclass&^0x100) {

@@ -109,9 +109,9 @@ func TestMonsterMainInversion5408D0SchedulesNativeSelfCast(t *testing.T) {
 				i++
 			}
 			head := update.AIStackHead()
-			if int(update.AIStackInd) != i || head.Type() != wantAction ||
+			if int(update.AIStackIndex) != i || head.Type() != wantAction ||
 				head.ArgU32(0) != uint32(spell.SPELL_INVERSION) || head.ArgObj(2) != unit || head.Args[3] != 0 {
-				t.Fatalf("inversion stack = index %d head %+v", update.AIStackInd, head)
+				t.Fatalf("inversion stack = index %d head %+v", update.AIStackIndex, head)
 			}
 			if update.InversionReadyFrame != 207 || memmap.Uint32(0x5D4594, 2489156) != 1 || !s.AI.StackChanged {
 				t.Fatalf("cooldown/scan/stack changed = %d/%d/%t", update.InversionReadyFrame, memmap.Uint32(0x5D4594, 2489156), s.AI.StackChanged)
@@ -142,9 +142,9 @@ func TestMonsterMainInversion5408D0PreservesCallerAndSelectorGates(t *testing.T)
 			case "idle throttle":
 				update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 				unit.NetCode = 1
-				update.Field137 = 0
+				update.ActionResetFrame = 0
 			case "uninterruptible":
-				update.AIStackInd = 1
+				update.AIStackIndex = 1
 				update.AIStack[0].Action = uint32(ai.DEPENDENCY_UNINTERRUPTABLE)
 				update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			case "dead":
@@ -152,8 +152,8 @@ func TestMonsterMainInversion5408D0PreservesCallerAndSelectorGates(t *testing.T)
 			}
 			before := *update
 			s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{})
-			if update.AIStackInd != before.AIStackInd || update.AIStack != before.AIStack || update.InversionReadyFrame != before.InversionReadyFrame || memmap.Uint32(0x5D4594, 2489156) != 0xfeedbeef || s.AI.StackChanged {
-				t.Fatalf("main caller/selector gate did not remain inert: index=%d deadline=%d scan=%x", update.AIStackInd, update.InversionReadyFrame, memmap.Uint32(0x5D4594, 2489156))
+			if update.AIStackIndex != before.AIStackIndex || update.AIStack != before.AIStack || update.InversionReadyFrame != before.InversionReadyFrame || memmap.Uint32(0x5D4594, 2489156) != 0xfeedbeef || s.AI.StackChanged {
+				t.Fatalf("main caller/selector gate did not remain inert: index=%d deadline=%d scan=%x", update.AIStackIndex, update.InversionReadyFrame, memmap.Uint32(0x5D4594, 2489156))
 			}
 		})
 	}
@@ -170,7 +170,7 @@ func TestMonsterMainInversion5408D0ConfusionWithoutThreatAndFullStack(t *testing
 			case "no threat", "already confused":
 				s.Map.Init()
 			case "full stack":
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 				for i := range update.AIStack {
 					update.AIStack[i].Action = uint32(ai.ACTION_WAIT)
 				}
@@ -181,7 +181,7 @@ func TestMonsterMainInversion5408D0ConfusionWithoutThreatAndFullStack(t *testing
 			before := *update
 			s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{})
 			if mode == "full stack" {
-				if update.AIStackInd != before.AIStackInd || update.AIStack != before.AIStack || update.InversionReadyFrame != 207 || s.AI.StackChanged {
+				if update.AIStackIndex != before.AIStackIndex || update.AIStack != before.AIStack || update.InversionReadyFrame != 207 || s.AI.StackChanged {
 					t.Fatal("full stack changed actions or lost original successful-selector cooldown")
 				}
 				return
@@ -190,7 +190,7 @@ func TestMonsterMainInversion5408D0ConfusionWithoutThreatAndFullStack(t *testing
 			if mode == "already confused" {
 				wantIndex = 0
 			}
-			if update.AIStackInd != wantIndex || update.AIStackHead().Type() != ai.ACTION_CONFUSED || update.InversionReadyFrame != 200 ||
+			if update.AIStackIndex != wantIndex || update.AIStackHead().Type() != ai.ACTION_CONFUSED || update.InversionReadyFrame != 200 ||
 				mode != "already confused" && (update.AIStack[0] != before.AIStack[0] || update.AIStack[1].Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStack[1].ArgU32(0) != 3) {
 				t.Fatal("confusion was skipped, duplicated or returned before original prefix")
 			}

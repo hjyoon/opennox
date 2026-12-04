@@ -57,13 +57,13 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 		unit.Extent = 0xe1234500 + uint32(i)
 		unit.UpdateData = unsafe.Pointer(update)
 		*update = server.MonsterUpdateData{
-			AIStackInd: 0, RoamFlags: flag, MoveProgressFrame: 51, Field137: 93,
+			AIStackIndex: 0, RoamFlags: flag, MoveProgressFrame: 51, ActionResetFrame: 93,
 			Aggression: .01, RetreatLevel: .98, ResumeLevel: 1,
 			DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
 			AnimationFrame: 21, AnimationFrameTicks: 22, AnimationFinished: 23,
 		}
 		update.AIStack[0] = server.AIStackItem{Action: uint32(initial), Args: [4]uintptr{101, 102, 103, 104}}
-		update.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_ROAM), Args: [4]uintptr{uintptr(unsafe.Pointer(waypoint)), 202, 0xabcdef00, 204}, Field5: 77}
+		update.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_ROAM), Args: [4]uintptr{uintptr(unsafe.Pointer(waypoint)), 202, 0xabcdef00, 204}, Started: 77}
 		if unsafe.Sizeof(uintptr(0)) == 8 {
 			wide := uint64(0x12345678) << 32
 			update.AIStack[1].Args[2] |= uintptr(wide)
@@ -213,13 +213,13 @@ func TestScriptNSObjectGroupWander512930MatchesClassicBuiltin(t *testing.T) {
 							if i != member {
 								continue
 							}
-							expected.AIStackInd = 1
-							expected.AIStack[0].Action, expected.AIStack[0].Field5, expected.AIStack[0].Args[0] = uint32(ai.ACTION_REPORT), 0, 10
-							expected.AIStack[1].Action, expected.AIStack[1].Field5, expected.AIStack[1].Args[0] = uint32(ai.ACTION_ROAM), 0, 0
+							expected.AIStackIndex = 1
+							expected.AIStack[0].Action, expected.AIStack[0].Started, expected.AIStack[0].Args[0] = uint32(ai.ACTION_REPORT), 0, 10
+							expected.AIStack[1].Action, expected.AIStack[1].Started, expected.AIStack[1].Args[0] = uint32(ai.ACTION_ROAM), 0, 0
 							expected.AIStack[1].Args[2] = expected.AIStack[1].Args[2]&^uintptr(0xff) | uintptr(uint8(flag))
 							expected.DetailedPathCount, expected.DetailedPathIndex, expected.WaypointCount, expected.WaypointIndex = 0, 0, 0, 0
 							expected.AnimationFrame, expected.AnimationFrameTicks, expected.AnimationFinished = 0, 0, 0
-							expected.MoveProgressFrame, expected.Field137 = 0xffffffff, 0xffffffff
+							expected.MoveProgressFrame, expected.ActionResetFrame = 0xffffffff, 0xffffffff
 						}
 						want[i] = scriptNSRoamFlagBytes515C80(unsafe.Pointer(&expected), unsafe.Sizeof(expected))
 					}

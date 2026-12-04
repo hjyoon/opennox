@@ -168,7 +168,7 @@ func TestMonsterMainDodgeService547C50PostPushDeadline(t *testing.T) {
 	for _, wrap := range []bool{false, true} {
 		t.Run(fmt.Sprint(wrap), func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
-			update.AIStack[0].Field5 = 1
+			update.AIStack[0].Started = 1
 			old, calls := aiActions[ai.ACTION_FIGHT], 0
 			aiActions[ai.ACTION_FIGHT] = monsterMainFearCancel547210{cancel: func(*Object) {
 				calls++
@@ -194,7 +194,7 @@ func TestMonsterMainDodgeService547C50PostPushDeadline(t *testing.T) {
 			if wrap {
 				deadline = 6
 			}
-			if calls != 1 || update.AIStackInd != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_TIME ||
+			if calls != 1 || update.AIStackIndex != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_TIME ||
 				update.AIStack[1].ArgU32(0) != deadline || update.AIStackHead().Type() != ai.ACTION_DODGE ||
 				update.AIStackHead().ArgPos(0) != types.Ptf(100, 215) || update.AIStackHead().ArgU32(2) != 0 {
 				t.Fatalf("deadline was not read after normal push: calls=%d stack=%+v, want %d", calls, update.GetAIStack(), deadline)
@@ -244,7 +244,7 @@ func TestMonsterMainDodgeService547C50FiveAttemptsAndShortCircuit(t *testing.T) 
 				if got := s.monsterMainCheckDodgeables547C50(unit, runtime); got != (successAt != 0) || attempt != tries || !reflect.DeepEqual(events, want) {
 					t.Fatalf("got=%t attempts=%d events=%v, want attempts=%d %v", got, attempt, events, tries, want)
 				}
-				if successAt == 0 && (update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_FIGHT) {
+				if successAt == 0 && (update.AIStackIndex != 0 || update.AIStackHead().Type() != ai.ACTION_FIGHT) {
 					t.Fatal("five blocked destinations changed action stack")
 				}
 			})
@@ -289,7 +289,7 @@ func TestMonsterMainDodgeService547C50RejectedPushStillSucceeds(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
 			if mode == "full-stack" {
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 				update.AIStackHead().Action = uint32(ai.ACTION_WAIT)
 			} else {
 				update.AIStackHead().Action = uint32(ai.ACTION_DEAD)

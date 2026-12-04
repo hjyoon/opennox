@@ -114,8 +114,8 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	if !ok {
 		t.Fatal("context is not a public facing root")
 	}
-	f.Update.AIStackInd = int8(u(c, "head_index"))
-	if f.Update.AIStackInd != 1 {
+	f.Update.AIStackIndex = int8(u(c, "head_index"))
+	if f.Update.AIStackIndex != 1 {
 		t.Fatal("bounded pop-to-idle composition")
 	}
 	f.Update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
@@ -133,7 +133,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	}
 	f.Update.DetailedPathCount, f.Update.DetailedPathIndex, f.Update.WaypointCount, f.Update.WaypointIndex = 7, 8, 9, 10
 	f.Update.AnimationFrame, f.Update.AnimationFrameTicks, f.Update.AnimationFinished = 1, 2, 3
-	f.Update.MoveProgressFrame, f.Update.Field137 = 91, 92
+	f.Update.MoveProgressFrame, f.Update.ActionResetFrame = 91, 92
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff) {
 		t.Fatal("native C-owned pointers above4GiB")
 	}
@@ -145,10 +145,10 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 		t.Fatal("original pop count")
 	}
 	if wantPops == 1 {
-		expectedFrame.Update.AIStackInd = 0
+		expectedFrame.Update.AIStackIndex = 0
 		expectedFrame.Update.DetailedPathCount, expectedFrame.Update.DetailedPathIndex, expectedFrame.Update.WaypointCount, expectedFrame.Update.WaypointIndex = 0, 0, 0, 0
 		expectedFrame.Update.AnimationFrame, expectedFrame.Update.AnimationFrameTicks, expectedFrame.Update.AnimationFinished = 0, 0, 0
-		expectedFrame.Update.MoveProgressFrame, expectedFrame.Update.Field137 = 150, 150
+		expectedFrame.Update.MoveProgressFrame, expectedFrame.Update.ActionResetFrame = 150, 150
 	}
 	rawObject := func(p *server.Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	rawFrame := func(p *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
@@ -160,7 +160,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	s.AI.StackChanged = false
 	ccall.CallVoidPtr(a.update, unit.CObj())
 	if !bytes.Equal(rawObject(unit), rawObject(&expectedUnit)) || !bytes.Equal(rawFrame(f), rawFrame(&expectedFrame)) || !bytes.Equal(rawObject(target), beforeTarget) || s.AI.StackChanged != (wantPops != 0) {
-		t.Fatalf("C context=%s dirs=%d/%d original=%d/%d stack=%d want=%d changed=%t", name, unit.Direction1, unit.Direction2, expectedUnit.Direction1, expectedUnit.Direction2, f.Update.AIStackInd, expectedFrame.Update.AIStackInd, s.AI.StackChanged)
+		t.Fatalf("C context=%s dirs=%d/%d original=%d/%d stack=%d want=%d changed=%t", name, unit.Direction1, unit.Direction2, expectedUnit.Direction1, expectedUnit.Direction2, f.Update.AIStackIndex, expectedFrame.Update.AIStackIndex, s.AI.StackChanged)
 	}
 	t.Logf("C facing context=%s unit=%p target=%p update=%p directions=%d/%d pops=%d; real stack/reset and all object/update/target canaries verified", name, unit, target, unit.UpdateData, unit.Direction1, unit.Direction2, wantPops)
 }

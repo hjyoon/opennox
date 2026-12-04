@@ -59,7 +59,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 			} else {
 				u := (*MonsterUpdateData)(ptr)
 				u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(absorption), math.Float32bits(carry), marker, kind
-				u.AIStackInd, u.AIStack[0].Action = 0, 0
+				u.AIStackIndex, u.AIStack[0].Action = 0, 0
 			}
 		}
 		setup(entry, armors[ai0], carries[ci], 99, 77)

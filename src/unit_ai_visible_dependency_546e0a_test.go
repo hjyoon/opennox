@@ -17,7 +17,7 @@ func aiVisibleDependencyPure546E0A() (*server.Object, *server.Object, *server.Mo
 	unit := &server.Object{PosVec: types.Ptf(11, 23), UpdateData: unsafe.Pointer(update)}
 	target := &server.Object{PosVec: types.Ptf(-43, 17)}
 	slot := &update.AIStack[1]
-	*slot = server.AIStackItem{Action: 48, Field5: 0x12345678}
+	*slot = server.AIStackItem{Action: 48, Started: 0x12345678}
 	slot.SetArgs(types.Ptf(121, 231), unsafe.Pointer(target), uint32(0xfedcba98))
 	return unit, target, update, slot
 }
@@ -95,7 +95,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 				unit, target, update, slot := aiVisibleDependencyPure546E0A()
 				replacement := &server.Object{PosVec: types.Ptf(-89, 71)}
 				liveUpdate := new(server.MonsterUpdateData)
-				liveUpdate.AIStack[1] = server.AIStackItem{Action: 48, Args: [4]uintptr{9, 8, 0, 7}, Field5: 6}
+				liveUpdate.AIStack[1] = server.AIStackItem{Action: 48, Args: [4]uintptr{9, 8, 0, 7}, Started: 6}
 				otherBefore := liveUpdate.AIStack[1]
 				before := *slot
 				liveOrigin, savedPoint := types.Ptf(51, -61), types.Ptf(81, 91)
@@ -127,7 +127,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 						unit.PosVec = types.Ptf(-201, -202)
 						return true
 					})
-				if got != interacts || !slices.Equal(calls, []string{"interact", "ray"}) || slot.Args[0] != 0x80000000 || slot.Args[2] != 0 || slot.Args[3] != before.Args[3] || slot.Field5 != before.Field5 || slot.Action != before.Action || liveUpdate.AIStack[1] != otherBefore {
+				if got != interacts || !slices.Equal(calls, []string{"interact", "ray"}) || slot.Args[0] != 0x80000000 || slot.Args[2] != 0 || slot.Args[3] != before.Args[3] || slot.Started != before.Started || slot.Action != before.Action || liveUpdate.AIStack[1] != otherBefore {
 					t.Fatalf("cached slot/result or callback prefix differs: result=%t calls=%v slot=%+v", got, calls, slot)
 				}
 				runtime.KeepAlive(target)

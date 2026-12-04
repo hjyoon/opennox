@@ -105,7 +105,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 				ud.WaypointIndex = 0x12345678 + uint32(n)
 				ud.ElectricHitTicks, ud.Field523_3 = 0x34+uint8(n), 0xa5+uint8(n)
 				ud.Stamina, ud.Field282_2 = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
-				ud.Field137, ud.ZombieReviveDelay = row.Input.DeadFrame, row.Input.Duration
+				ud.ActionResetFrame, ud.ZombieReviveDelay = row.Input.DeadFrame, row.Input.Duration
 				if row.Input.Enemy {
 					ud.CurrentEnemy = current
 				}

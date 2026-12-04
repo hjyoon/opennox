@@ -50,10 +50,10 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 				if related {
 					mask = monsterFleeRelatedSpellMask541050
 					update.AIStack[0] = AIStackItem{Action: uint32(ai.DEPENDENCY_UNINTERRUPTABLE)}
-					update.AIStackInd = 1
+					update.AIStackIndex = 1
 				}
 				unsafe.Slice(&update.SpellAnchorFlags, SpellsMax-1)[int(spell.SPELL_HASTE)-1] = mask
-				flee := &update.AIStack[update.AIStackInd]
+				flee := &update.AIStack[update.AIStackIndex]
 				*flee = AIStackItem{Action: uint32(ai.ACTION_FLEE)}
 				flee.SetArgs(types.Ptf(-1, -2), uint32(0x12345678))
 				pathCalls := 0
@@ -71,10 +71,10 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 					wantIndex++
 				}
 				head := update.AIStackHead()
-				if update.AIStackInd != wantIndex || head.Type() != wantAction ||
+				if update.AIStackIndex != wantIndex || head.Type() != wantAction ||
 					head.ArgU32(0) != uint32(spell.SPELL_HASTE) || head.ArgU32(1) != 0 ||
 					head.Args[2] != uintptr(unsafe.Pointer(unit)) || !s.AI.StackChanged {
-					t.Fatalf("real cast stack = %#v index %d, changed %t", head, update.AIStackInd, s.AI.StackChanged)
+					t.Fatalf("real cast stack = %#v index %d, changed %t", head, update.AIStackIndex, s.AI.StackChanged)
 				}
 				if flee.ArgPos(0) != update.CurrentEnemy.PosVec || flee.ArgU32(2) != 0x12345678 || pathCalls != 0 {
 					t.Fatalf("cached FLEE = %#v, path calls %d", flee, pathCalls)

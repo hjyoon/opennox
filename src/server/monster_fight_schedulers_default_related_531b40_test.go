@@ -21,9 +21,9 @@ func TestFightSchedulersDefaultRelatedSpell531B40(t *testing.T) {
 	unit.Buffs = 0
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	update.StatusFlags = object.MonStatusCanCastSpells
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
-	update.AIStack[0].Field5 = 0
+	update.AIStack[0].Started = 0
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_FIREBALL, monsterFightRelatedSpellMask540D90)
 	f.server.Rand.Logic = prand.New(531)
 	f.server.Spells.byID = map[spell.ID]*SpellDef{
@@ -33,7 +33,7 @@ func TestFightSchedulersDefaultRelatedSpell531B40(t *testing.T) {
 		t.Errorf("ordinary related spell return=%#x, want integer1", got)
 	}
 	var casts int
-	for _, item := range update.AIStack[:int(update.AIStackInd)+1] {
+	for _, item := range update.AIStack[:int(update.AIStackIndex)+1] {
 		if item.Type() == ai.ACTION_CAST_SPELL_ON_OBJECT {
 			casts++
 			if item.ArgU32(0) != uint32(spell.SPELL_FIREBALL) || item.Args[2] != uintptr(unsafe.Pointer(target)) {

@@ -20,7 +20,7 @@ func TestMonsterRoamWaypointLifecycleOrdinaryAdmission545790(t *testing.T) {
 				}
 			}
 			ordinary(nil)
-			unit, update := Object{ObjClass: object.ClassPlayer}, MonsterUpdateData{WaypointIndex: 77, AIStackInd: 0}
+			unit, update := Object{ObjClass: object.ClassPlayer}, MonsterUpdateData{WaypointIndex: 77, AIStackIndex: 0}
 			unit.UpdateData = unsafe.Pointer(&update)
 			update.AIStack[0].Args[0] = 0x12345678
 			before := update
@@ -45,7 +45,7 @@ func TestMonsterRoamWaypointLifecycleOrdinaryAdmission545790(t *testing.T) {
 		})
 	}
 	t.Run("cancel-empty-head", func(t *testing.T) {
-		update := MonsterUpdateData{AIStackInd: -1, NextHurtSoundFrame: 0x12345678}
+		update := MonsterUpdateData{AIStackIndex: -1, NextHurtSoundFrame: 0x12345678}
 		unit := Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&update)}
 		before := update
 		s.MonsterActionRoamCancel5457C0(&unit)
@@ -54,7 +54,7 @@ func TestMonsterRoamWaypointLifecycleOrdinaryAdmission545790(t *testing.T) {
 		}
 	})
 	t.Run("cancel-invalid-positive-head", func(t *testing.T) {
-		update := MonsterUpdateData{AIStackInd: 24}
+		update := MonsterUpdateData{AIStackIndex: 24}
 		unit := Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&update)}
 		var fault any
 		func() { defer func() { fault = recover() }(); s.MonsterActionRoamCancel5457C0(&unit) }()

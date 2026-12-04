@@ -73,7 +73,7 @@ func TestMonsterReactiveProduction545DA0(t *testing.T) {
 			update.AIStack[i].Args[j] = uintptr(0xa5a50000) + uintptr(i*16+j)
 		}
 	}
-	update.AIStackInd = int8(len(update.AIStack) - 1 - slots)
+	update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 	wantUpdate := *update
 	wantUnit, wantEnemy, wantHealth := *unit, *enemy, *unit.HealthData
 	control := prand.New(seed)
@@ -90,13 +90,13 @@ func TestMonsterReactiveProduction545DA0(t *testing.T) {
 		// these writes are outside the reactive roots' declared Push service.
 		wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
 		wantUpdate.AnimationFrame, wantUpdate.AnimationFrameTicks, wantUpdate.AnimationFinished = 0, 0, 0
-		wantUpdate.MoveProgressFrame, wantUpdate.Field137 = 100, 100
+		wantUpdate.MoveProgressFrame, wantUpdate.ActionResetFrame = 100, 100
 	}
 	for _, action := range actions[:accepted] {
-		wantUpdate.AIStackInd++
-		item := &wantUpdate.AIStack[wantUpdate.AIStackInd]
+		wantUpdate.AIStackIndex++
+		item := &wantUpdate.AIStack[wantUpdate.AIStackIndex]
 		item.Action = uint32(action)
-		item.Field5 = 0
+		item.Started = 0
 		switch action {
 		case ai.ACTION_WAIT:
 			item.Args[0] = uintptr(uint32(100) + uint32(control.IntClamp(30, 60)))

@@ -1171,9 +1171,9 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 	}, func() {
 		attackFrame = noxServer.Frame()
 		update := pepper.UpdateDataMonster()
-		if math.Abs(float64(update.Aggression-0.83)) > 0.001 || math.Abs(float64(update.Aggression2-0.83)) > 0.001 {
+		if math.Abs(float64(update.Aggression-0.83)) > 0.001 || math.Abs(float64(update.ConfiguredAggression-0.83)) > 0.001 {
 			e2eError(fmt.Errorf("Con02A Pepper did not enter the scripted attack: aggression=%g/%g",
-				update.Aggression, update.Aggression2))
+				update.Aggression, update.ConfiguredAggression))
 			return
 		}
 		if start.Flags().Has(object.FlagEnabled) {
@@ -1223,9 +1223,9 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 			return
 		}
 		update := pepper.UpdateDataMonster()
-		if math.Abs(float64(update.Aggression-0.16)) > 0.001 || math.Abs(float64(update.Aggression2-0.16)) > 0.001 {
+		if math.Abs(float64(update.Aggression-0.16)) > 0.001 || math.Abs(float64(update.ConfiguredAggression-0.16)) > 0.001 {
 			e2eError(fmt.Errorf("Con02A Pepper did not become friendly: aggression=%g/%g",
-				update.Aggression, update.Aggression2))
+				update.Aggression, update.ConfiguredAggression))
 			return
 		}
 		head := update.AIStackHead()
@@ -1350,7 +1350,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 			}
 			npcs[i] = npcState{
 				id: id, obj: found, initialPos: found.PosVec, initialFlags: found.Flags(),
-				initialAI: found.UpdateDataMonster().AIStackInd,
+				initialAI: found.UpdateDataMonster().AIStackIndex,
 			}
 		}
 		if latch, ok := noxServer.S().NoxScriptVM.GetGlobal(135); !ok || latch != 0 {
@@ -1409,12 +1409,12 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 				continue
 			}
 			changed := obj.PosVec != state.initialPos || obj.Flags() != state.initialFlags ||
-				obj.UpdateDataMonster().AIStackInd != state.initialAI
+				obj.UpdateDataMonster().AIStackIndex != state.initialAI
 			if changed && !state.changed {
 				state.changed = true
 				e2eLog.Printf("WAR01A SETPIECE NPC ACTED: frame=%d id=%q pos=%v->%v flags=%#x->%#x ai=%d->%d",
 					noxServer.Frame(), state.id, state.initialPos, obj.PosVec,
-					uint32(state.initialFlags), uint32(obj.Flags()), state.initialAI, obj.UpdateDataMonster().AIStackInd)
+					uint32(state.initialFlags), uint32(obj.Flags()), state.initialAI, obj.UpdateDataMonster().AIStackIndex)
 			}
 		}
 		return noxServer.Frame() > startFrame+45 && !host.Flags().Has(object.FlagNoUpdate)
@@ -1452,7 +1452,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 			state := &npcs[i]
 			e2eLog.Printf("WAR01A SETPIECE NPC FINAL: id=%q pos=%v flags=%#x enabled=%t ai=%d",
 				state.id, state.obj.PosVec, uint32(state.obj.Flags()), state.obj.Flags().Has(object.FlagEnabled),
-				state.obj.UpdateDataMonster().AIStackInd)
+				state.obj.UpdateDataMonster().AIStackIndex)
 		}
 		e2eLog.Printf("WAR01A SETPIECE VERIFIED: start=%d end=%d elapsed=%d polygon=%d latch=%#x three-npcs=true player-released=true",
 			startFrame, noxServer.Frame(), noxServer.Frame()-startFrame, polygonID, latch)
@@ -2730,7 +2730,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		// regeneration origin as a second guard. Any health increase observed by
 		// this fixture must come from ConsumeUse, not monsterRegenerateHP.
 		monster.DamageFrame = noxServer.Frame()
-		update.AIStackInd = 0
+		update.AIStackIndex = 0
 		update.AIStack[0] = server.AIStackItem{
 			Action: uint32(ai.ACTION_FIGHT),
 			Args: [4]uintptr{
@@ -2738,7 +2738,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 				uintptr(math.Float32bits(player.PosVec.Y)),
 				uintptr(noxServer.Frame()),
 			},
-			Field5: 1,
+			Started: 1,
 		}
 		update.Aggression = 0.8
 		update.RetreatLevel = 0
@@ -2748,7 +2748,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		update.MoveProgressXBits = math.Float32bits(pos.X)
 		update.MoveProgressYBits = math.Float32bits(pos.Y)
 		update.MoveAttemptFrame = noxServer.Frame()
-		update.Field137 = uint32(byte(monster.NetCode))
+		update.ActionResetFrame = uint32(byte(monster.NetCode))
 		update.StatusFlags = object.MonStatusAlert | object.MonStatusRunning | object.MonStatusInjured
 		update.CurrentEnemy = player
 		update.PreferredEnemy = player
@@ -2839,7 +2839,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		e2e.foodFrameBefore = noxServer.Frame()
 		e2eLog.Printf("MONSTER FOOD ARMED: monster=%p type=%s netcode=%d pos=(%.3f,%.3f) radius=%.3f health=%d/%d poison=%d carry=%d frame=%d ai=%d/%d status=%#x aggression=%g enemy=%p food=%p type=%s pos=(%.3f,%.3f) radius=%.3f flags=%#x subclass=%#x material=%#x pickup=%p use=%p nearest=%p",
 			monster, monsterTypeID, monster.NetCode, pos.X, pos.Y, monster.Shape.Circle.R, monster.HealthData.Cur,
-			monster.HealthData.Max, monster.PoisonLevel, monster.CarryCapacity, e2e.foodFrameBefore, update.AIStackInd,
+			monster.HealthData.Max, monster.PoisonLevel, monster.CarryCapacity, e2e.foodFrameBefore, update.AIStackIndex,
 			update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy,
 			food, foodTypeID, foodPos.X, foodPos.Y,
 			food.Shape.Circle.R, uint32(food.Flags()), uint32(food.SubClass()), food.Material, food.Pickup.Ptr, food.Use.Ptr, nearest)
@@ -2877,7 +2877,7 @@ func (sc *e2eScenario) AssertMonsterFoodConsumed(name string) {
 			e2eError(fmt.Errorf("monster did not consume %s: health=%d->%d/%d poison=%d->%d frames=%d->%d item-listed=%t monster-pos=(%.3f,%.3f) food-pos=(%.3f,%.3f) nearest=%p can-interact=%t ai=%d/%d status=%#x aggression=%g enemy=%p movement-frame=%d movement-pos=(%.3f,%.3f)",
 				e2e.foodItemTypeID, e2e.foodHealthBefore, after, monster.HealthData.Max,
 				e2e.foodPoisonBefore, poisonAfter, e2e.foodFrameBefore, noxServer.Frame(), listed, monster.PosVec.X, monster.PosVec.Y,
-				food.PosVec.X, food.PosVec.Y, nearest, canInteract, update.AIStackInd,
+				food.PosVec.X, food.PosVec.Y, nearest, canInteract, update.AIStackIndex,
 				update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy,
 				update.MoveProgressFrame, math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits)))
 			return
@@ -2899,7 +2899,7 @@ func (sc *e2eScenario) AssertMonsterFoodConsumed(name string) {
 			e2eError(fmt.Errorf("monster was affected by %s but the consumed food remains live: health=%d->%d poison=%d->%d frames=%d->%d monster-pos=%v food=%p food-pos=%v flags=%#x holder=%p nearest=%p can-interact=%t ai=%d/%d status=%#x aggression=%g enemy=%p",
 				e2e.foodItemTypeID, e2e.foodHealthBefore, after, e2e.foodPoisonBefore, poisonAfter, e2e.foodFrameBefore, noxServer.Frame(),
 				monster.PosVec, food, food.PosVec, uint32(food.Flags()), holder, nearest,
-				noxServer.S().CanInteract(monster, food, 0), update.AIStackInd,
+				noxServer.S().CanInteract(monster, food, 0), update.AIStackIndex,
 				update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy))
 			return
 		}
@@ -6715,8 +6715,8 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 		direction := server.DirFromVec(player.PosVec.Sub(monster.PosVec))
 		monster.Direction1 = direction
 		monster.Direction2 = direction
-		actions := make([]string, 0, int(update.AIStackInd)+1)
-		for i := 0; i <= int(update.AIStackInd) && i < len(update.AIStack); i++ {
+		actions := make([]string, 0, int(update.AIStackIndex)+1)
+		for i := 0; i <= int(update.AIStackIndex) && i < len(update.AIStack); i++ {
 			actions = append(actions, update.AIStack[i].Type().String())
 		}
 		var healthCur, healthMax, healthBase uint16
@@ -6771,7 +6771,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 		}
 		e2eLog.Printf("MONSTER FIXTURE STATE: frame=%d flags=%#x class=%#x subclass=%#x stack=%d[%s] field137=%d status=%#x def_status=%#x aggression=%g sight=%g flee=%g retreat=%g speed=%g health=%d/%d base=%d melee_range=%g missile_range=%g current=%p preferred=%p seen=%d buffs=%#x weapon=%#x armor=%#x",
 			noxServer.Frame(), uint32(monster.ObjFlags), uint32(monster.ObjClass), uint32(monster.ObjSubClass),
-			update.AIStackInd, strings.Join(actions, ","), update.Field137, uint32(update.StatusFlags), uint32(defStatus),
+			update.AIStackIndex, strings.Join(actions, ","), update.ActionResetFrame, uint32(update.StatusFlags), uint32(defStatus),
 			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.SpeedBase,
 			healthCur, healthMax, healthBase, meleeRange, missileRange, update.CurrentEnemy, update.PreferredEnemy,
 			update.SeenEnemyCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
@@ -6843,8 +6843,8 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 		monster.ExternalAccel = types.Pointf{}
 
 		update := monster.UpdateDataMonster()
-		actions := make([]string, 0, int(update.AIStackInd)+1)
-		for i := 0; i <= int(update.AIStackInd) && i < len(update.AIStack); i++ {
+		actions := make([]string, 0, int(update.AIStackIndex)+1)
+		for i := 0; i <= int(update.AIStackIndex) && i < len(update.AIStack); i++ {
 			actions = append(actions, update.AIStack[i].Type().String())
 		}
 		var healthCur, healthMax, healthBase uint16
@@ -6865,7 +6865,7 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 			player.PosVec.X, player.PosVec.Y, monster.PosVec.X, monster.PosVec.Y, math.Sqrt(bestDistance), monster.CanSee(player))
 		e2eLog.Printf("PLACED MONSTER STATE: frame=%d flags=%#x class=%#x subclass=%#x stack=%d[%s] field137=%d status=%#x def_status=%#x aggression=%g sight=%g flee=%g retreat=%g speed=%g health=%d/%d base=%d melee_range=%g missile_range=%g current=%p preferred=%p seen=%d buffs=%#x weapon=%#x armor=%#x",
 			noxServer.Frame(), uint32(monster.ObjFlags), uint32(monster.ObjClass), uint32(monster.ObjSubClass),
-			update.AIStackInd, strings.Join(actions, ","), update.Field137, uint32(update.StatusFlags), uint32(defStatus),
+			update.AIStackIndex, strings.Join(actions, ","), update.ActionResetFrame, uint32(update.StatusFlags), uint32(defStatus),
 			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.SpeedBase,
 			healthCur, healthMax, healthBase, meleeRange, missileRange, update.CurrentEnemy, update.PreferredEnemy,
 			update.SeenEnemyCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
@@ -7006,13 +7006,13 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 		e2e.urchinPlayerDamageSeen = false
 		e2e.urchinPlayerDamage = 0
 		if !update.HasAction(ai.ACTION_FIGHT) {
-			e2eError(fmt.Errorf("Urchin fight action was not scheduled: stack=%d", update.AIStackInd))
+			e2eError(fmt.Errorf("Urchin fight action was not scheduled: stack=%d", update.AIStackIndex))
 			return
 		}
 		delta := monster.PosVec.Sub(player.PosVec)
 		e2eLog.Printf("URCHIN RANGED ATTACK PREPARED: monster=%p player=%p frame=%d distance=%.3f missile_range=%g flee_range=%g health=%d stack=%d",
 			monster, player, noxServer.Frame(), math.Hypot(float64(delta.X), float64(delta.Y)),
-			update.MonsterDef.MissileAttackRange212, update.FleeRange, e2e.monsterPlayerHP, update.AIStackInd)
+			update.MonsterDef.MissileAttackRange212, update.FleeRange, e2e.monsterPlayerHP, update.AIStackIndex)
 	})
 }
 
@@ -7050,7 +7050,7 @@ func (sc *e2eScenario) PrepareUrchinFlee(name string) {
 		delta := monster.PosVec.Sub(player.PosVec)
 		e2e.urchinFleeDistance = math.Hypot(float64(delta.X), float64(delta.Y))
 		e2eLog.Printf("URCHIN FLEE PREPARED: monster=%p player=%p frame=%d range=%g distance=%.3f stack=%d",
-			monster, player, noxServer.Frame(), update.FleeRange, e2e.urchinFleeDistance, update.AIStackInd)
+			monster, player, noxServer.Frame(), update.FleeRange, e2e.urchinFleeDistance, update.AIStackIndex)
 	})
 }
 
@@ -7533,9 +7533,9 @@ func (sc *e2eScenario) ArmZombieRaise(name string) {
 		frame := noxServer.Frame()
 		update.CurrentEnemy = player
 		update.ZombieReviveDelay = 0
-		update.Field137 = frame - 1
+		update.ActionResetFrame = frame - 1
 		e2eLog.Printf("ZOMBIE RAISE ARMED: object=%p frame=%d original_duration=%d dead_frame=%d enemy=%p flags=%#x",
-			monster, frame, originalDuration, update.Field137, update.CurrentEnemy, uint32(monster.Flags()))
+			monster, frame, originalDuration, update.ActionResetFrame, update.CurrentEnemy, uint32(monster.Flags()))
 	})
 }
 
@@ -7552,10 +7552,10 @@ func (sc *e2eScenario) WaitZombieRaised(name string) {
 	}, func() {
 		monster := e2e.monster
 		update := monster.UpdateDataMonster()
-		if !noxServer.S().IsZombie(monster) || update.AIStackInd != 1 ||
+		if !noxServer.S().IsZombie(monster) || update.AIStackIndex != 1 ||
 			update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE ||
 			update.AIStack[1].Type() != ai.ACTION_GET_UP {
-			e2eError(fmt.Errorf("zombie raise stack = index:%d stack:%#v", update.AIStackInd, update.GetAIStack()))
+			e2eError(fmt.Errorf("zombie raise stack = index:%d stack:%#v", update.AIStackIndex, update.GetAIStack()))
 			return
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(monster.CObj()) <= math.MaxUint32 {
@@ -8754,7 +8754,7 @@ func (sc *e2eScenario) OpenServerShopFixture(typeID string, count int, name stri
 		update := merchant.UpdateDataMonster()
 		head := update.AIStackHead()
 		e2eLog.Printf("SERVER SHOP MERCHANT AI: flags=%v subclass=%v stack=%d action=%v aggression=%g status=%v enemy=%p health=%d/%d",
-			merchant.Flags(), merchant.SubClass().AsMonster(), update.AIStackInd, head.Type(), update.Aggression,
+			merchant.Flags(), merchant.SubClass().AsMonster(), update.AIStackIndex, head.Type(), update.Aggression,
 			update.StatusFlags, update.CurrentEnemy, merchant.HealthData.Cur, merchant.HealthData.Max)
 		e2e.shopMerchant = merchant
 		e2e.shopMerchantWireCode = uint16(wireCode)

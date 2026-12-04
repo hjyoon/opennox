@@ -53,13 +53,13 @@ func aiAliveDependencyStack546A70(unit, target *server.Object, shape string) *se
 		DetailedPathCount: 71, DetailedPathIndex: 72, WaypointCount: 73, WaypointIndex: 74,
 		HeardSoundID: 75, HeardSourceNetCode: 76, HeardSoundFrame: 77, HeardSoundScore: 78,
 		AnimationFrameCount: 81, AnimationFrame: 82, AnimationFrameTicks: 83, AnimationFinished: 84,
-		MoveProgressFrame: 11, Field137: 12, Field136_1: 85, Field136_2: 86,
+		MoveProgressFrame: 11, ActionResetFrame: 12, Field136_1: 85, Field136_2: 86,
 	}
 	high := uintptr(0x12345678)
 	high <<= 32
-	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{7, high | 8, 9, 10}, Field5: 0}
+	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{7, high | 8, 9, 10}, Started: 0}
 	condition := server.AIStackItem{
-		Action: uint32(ai.DEPENDENCY_ALIVE), Field5: 0xfedcba98,
+		Action: uint32(ai.DEPENDENCY_ALIVE), Started: 0xfedcba98,
 		Args: [4]uintptr{uintptr(unsafe.Pointer(target)), high | 0x80000000, high | 0x7fc12345, high | 0x10203040},
 	}
 	index := 1
@@ -89,8 +89,8 @@ func aiAliveDependencyStack546A70(unit, target *server.Object, shape string) *se
 	}
 	index++
 	update.AIStack[index] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{900, high | 88, 99, 100}}
-	update.AIStackInd = int8(index)
-	update.AIStack[20] = server.AIStackItem{Action: 17, Args: [4]uintptr{high | 1, high | 2, high | 3, high | 4}, Field5: 18}
+	update.AIStackIndex = int8(index)
+	update.AIStack[20] = server.AIStackItem{Action: 17, Args: [4]uintptr{high | 1, high | 2, high | 3, high | 4}, Started: 18}
 	return update
 }
 
@@ -115,14 +115,14 @@ func aiAliveDependencyCheck546A70(t *testing.T, s *Server, unit, target *server.
 		want.HeardSoundID, want.HeardSoundFrame = 0, deadline
 		wantPopped = shape == "and" || shape == "or-false"
 		if wantPopped {
-			want.AIStackInd = 0
+			want.AIStackIndex = 0
 			want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 			want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
-			want.MoveProgressFrame, want.Field137 = s.Frame(), s.Frame()
+			want.MoveProgressFrame, want.ActionResetFrame = s.Frame(), s.Frame()
 		}
 	}
 	if *update != want || s.AI.StackChanged != wantPopped {
-		t.Fatalf("original ALIVE condition/pop prefix differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackInd, want.AIStackInd, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.MoveProgressFrame, update.Field137, want.MoveProgressFrame, want.Field137, s.AI.StackChanged, wantPopped)
+		t.Fatalf("original ALIVE condition/pop prefix differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackIndex, want.AIStackIndex, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.MoveProgressFrame, update.ActionResetFrame, want.MoveProgressFrame, want.ActionResetFrame, s.AI.StackChanged, wantPopped)
 	}
 }
 

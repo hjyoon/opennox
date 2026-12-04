@@ -71,7 +71,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 	update.Aggression, update.SightRange, update.StatusFlags = 0.5, 500, 0
 	update.CurrentEnemy = nil
 	for i := range update.AIStack {
-		update.AIStack[i] = server.AIStackItem{Field5: 0x13572468}
+		update.AIStack[i] = server.AIStackItem{Started: 0x13572468}
 		for j := range update.AIStack[i].Args {
 			value := uintptr(0x5a000000 + i*256 + j + 1)
 			if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -81,7 +81,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 			update.AIStack[i].Args[j] = value
 		}
 	}
-	update.AIStackInd = int8(len(update.AIStack) - 1 - slots)
+	update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 	head := update.AIStackHead()
 	head.Action = uint32(ai.ACTION_GUARD)
 	head.SetArgs(unit.PosVec, uint32(0))
@@ -114,7 +114,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 		wantActions = []ai.ActionType{ai.ACTION_FACE_OBJECT}
 	case "previous-location":
 		s.SetFrame(1409)
-		update.Field137 = 0
+		update.ActionResetFrame = 0
 		unit.PrevPos = types.Ptf(310, 320)
 		wantActions = []ai.ActionType{ai.ACTION_FACE_LOCATION}
 	case "recent-sound":
@@ -139,11 +139,11 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 	check := func() {
 		t.Helper()
 		accepted := min(slots, len(wantActions))
-		if int(update.AIStackInd) != int(beforeUpdate.AIStackInd)+accepted || s.AI.StackChanged != (accepted > 0) {
-			t.Fatalf("real native Guard capacity/change differs: index%d expected%d changed%t", update.AIStackInd, int(beforeUpdate.AIStackInd)+accepted, s.AI.StackChanged)
+		if int(update.AIStackIndex) != int(beforeUpdate.AIStackIndex)+accepted || s.AI.StackChanged != (accepted > 0) {
+			t.Fatalf("real native Guard capacity/change differs: index%d expected%d changed%t", update.AIStackIndex, int(beforeUpdate.AIStackIndex)+accepted, s.AI.StackChanged)
 		}
 		for n, action := range wantActions[:accepted] {
-			i := int(beforeUpdate.AIStackInd) + 1 + n
+			i := int(beforeUpdate.AIStackIndex) + 1 + n
 			item := &update.AIStack[i]
 			if item.Type() != action {
 				t.Fatalf("Guard action got%s original%s", item.Type(), action)

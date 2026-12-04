@@ -443,7 +443,7 @@ func TestMonsterInterestingOriginal5466F0(t *testing.T) {
 func interestingLayoutCheck5466F0(t *testing.T) {
 	t.Helper()
 	got := monsterInterestingOriginalLayout5466F0()
-	want := [10]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
+	want := [10]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}

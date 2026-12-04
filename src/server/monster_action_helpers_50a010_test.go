@@ -15,7 +15,7 @@ import (
 func TestMonsterActionGet50A020UsesNativeStackHead(t *testing.T) {
 	update := new(MonsterUpdateData)
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
-	update.AIStackInd = 2
+	update.AIStackIndex = 2
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	update.AIStack[1].Action = uint32(ai.ACTION_FIGHT)
 	update.AIStack[2].Action = uint32(ai.ACTION_FLEE)
@@ -23,11 +23,11 @@ func TestMonsterActionGet50A020UsesNativeStackHead(t *testing.T) {
 	if got := unit.MonsterActionGet50A020(); got != ai.ACTION_FLEE {
 		t.Fatalf("current action = %s, want FLEE", got)
 	}
-	update.AIStackInd = -1
+	update.AIStackIndex = -1
 	if got := unit.MonsterActionGet50A020(); got != ai.ACTION_INVALID {
 		t.Fatalf("empty-stack action = %s, want INVALID", got)
 	}
-	update.AIStackInd = int8(len(update.AIStack))
+	update.AIStackIndex = int8(len(update.AIStack))
 	if got := unit.MonsterActionGet50A020(); got != ai.ACTION_INVALID {
 		t.Fatalf("out-of-range action = %s, want INVALID", got)
 	}
@@ -38,7 +38,7 @@ func TestMonsterActionGet50A020UsesNativeStackHead(t *testing.T) {
 
 func TestMonsterActionPrevious50A040SkipsEveryPositiveCondition(t *testing.T) {
 	update := new(MonsterUpdateData)
-	update.AIStackInd = 5
+	update.AIStackIndex = 5
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
 	update.AIStack[1].Action = uint32(ai.DEPENDENCY_TIME)
 	update.AIStack[2].Action = 72
@@ -57,12 +57,12 @@ func TestMonsterActionPrevious50A040SkipsEveryPositiveCondition(t *testing.T) {
 		t.Fatalf("signed previous action = %#x, want %#x", uint32(got), uint32(0x80000000))
 	}
 
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.DEPENDENCY_TIME)
 	if got := update.MonsterActionPrevious50A040(); got != ai.ACTION_INVALID {
 		t.Fatalf("condition-only previous action = %s, want INVALID", got)
 	}
-	update.AIStackInd = int8(len(update.AIStack))
+	update.AIStackIndex = int8(len(update.AIStack))
 	if got := update.MonsterActionPrevious50A040(); got != ai.ACTION_INVALID {
 		t.Fatalf("out-of-range previous action = %s, want INVALID", got)
 	}
@@ -86,7 +86,7 @@ func TestMonsterActionPushIfChanged50A360(t *testing.T) {
 	t.Cleanup(pin.Unpin)
 	unit.ObjClass = object.ClassMonster
 	unit.UpdateData = unsafe.Pointer(update)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 
 	if got := unit.MonsterActionPushIfChanged50A360(ai.ACTION_IDLE); got != nil {
@@ -96,8 +96,8 @@ func TestMonsterActionPushIfChanged50A360(t *testing.T) {
 	if got == nil || got != &update.AIStack[0] || got.Type() != ai.ACTION_FLEE {
 		t.Fatalf("different-action push = %p/%v, want native FLEE head %p", got, got.Type(), &update.AIStack[0])
 	}
-	if update.AIStackInd != 0 {
-		t.Fatalf("stack index = %d, want 0 after replacing IDLE", update.AIStackInd)
+	if update.AIStackIndex != 0 {
+		t.Fatalf("stack index = %d, want 0 after replacing IDLE", update.AIStackIndex)
 	}
 
 	unit.ObjClass = object.ClassPlayer

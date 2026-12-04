@@ -15,7 +15,7 @@ import (
 func TestScriptMoveNative5123C0BuildsMonsterStackWithNativeWaypoint(t *testing.T) {
 	s := newMoverStateServer(t)
 	update := new(MonsterUpdateData)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
 	update.RoamFlags = 0xdeadbea5
 	unit := &Object{
@@ -48,8 +48,8 @@ func TestScriptMoveNative5123C0BuildsMonsterStackWithNativeWaypoint(t *testing.T
 		SetOn: func(*Object) { t.Fatal("monster branch must not set a mover on") },
 	})
 
-	if update.AIStackInd != 2 {
-		t.Fatalf("AIStackInd = %d, want 2", update.AIStackInd)
+	if update.AIStackIndex != 2 {
+		t.Fatalf("AIStackInd = %d, want 2", update.AIStackIndex)
 	}
 	report := &update.AIStack[0]
 	if report.Type() != ai.ACTION_REPORT || report.Args != [4]uintptr{8, 0, 0, 0} {
@@ -92,7 +92,7 @@ func TestScriptMoveNative5123C0SkipsRoamForSimpleWaypoint(t *testing.T) {
 	}
 	waypoint := &Waypoint{PosVec: types.Pointf{X: 3, Y: 4}}
 	s.ScriptMoveTo5123C0(unit, waypoint, ScriptMoveRuntime5123C0{})
-	if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.ACTION_REPORT || update.AIStack[1].Type() != ai.ACTION_FAR_MOVE_TO {
+	if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_REPORT || update.AIStack[1].Type() != ai.ACTION_FAR_MOVE_TO {
 		t.Fatalf("stack = %#v, want REPORT then FAR_MOVE_TO", update.GetAIStack())
 	}
 }

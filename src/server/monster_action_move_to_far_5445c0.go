@@ -21,7 +21,7 @@ func monsterActionFarMoveTo5445C0(unit *Object, hooks monsterActionMoveToHooks54
 		return false
 	}
 
-	if (unit.Sub_5343C0() || unit.Nox_xxx_monsterCanAttackAtWill_534390()) && noticeThreat() != 0 {
+	if (unit.HasModerateAggression_5343C0() || unit.Nox_xxx_monsterCanAttackAtWill_534390()) && noticeThreat() != 0 {
 		return true
 	}
 	if unit.Nox_xxx_monsterCanAttackAtWill_534390() && update.CurrentEnemy != nil {

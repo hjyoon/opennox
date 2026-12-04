@@ -46,14 +46,14 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 		return
 	}
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return
 	}
 	head := update.AIStackHead()
 	if head.Type() != ai.ACTION_GUARD {
 		return
 	}
-	if !unit.Sub_534440() && hooks.noticeThreat() != 0 {
+	if !unit.HasLowAggression_534440() && hooks.noticeThreat() != 0 {
 		return
 	}
 	fight := func() {
@@ -69,7 +69,7 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 			fight()
 			return
 		}
-		if unit.Sub_5343C0() {
+		if unit.HasModerateAggression_5343C0() {
 			enemy := update.CurrentEnemy
 			x := monsterGuardSub546010(float64(head.ArgF32(0)), objectForceMemory32_52DF80(enemy.PosVec.X), hooks.Nearest)
 			y := monsterGuardSub546010(float64(head.ArgF32(1)), objectForceMemory32_52DF80(enemy.PosVec.Y), hooks.Nearest)
@@ -162,7 +162,7 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 			}
 		}
 	}
-	if hooks.isMimic() || hooks.frame()-update.Field137 <= hooks.tickRate()/2 ||
+	if hooks.isMimic() || hooks.frame()-update.ActionResetFrame <= hooks.tickRate()/2 ||
 		monsterGuardUnorderedEqual546010(unit.PosVec.X, unit.PrevPos.X) && monsterGuardUnorderedEqual546010(unit.PosVec.Y, unit.PrevPos.Y) {
 		if !unit.HasEnchant(ENCHANT_ANTI_MAGIC) {
 			hooks.healSomeone()

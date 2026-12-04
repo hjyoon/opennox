@@ -41,7 +41,7 @@ func TestAINoNewEnemyDependency546D1BIndependentChopModel(t *testing.T) {
 	}
 	update := unit.UpdateDataMonster()
 	update.CurrentEnemy = enemy
-	slot := server.AIStackItem{Args: [4]uintptr{uintptr(unsafe.Pointer(old)), 0x12345678, uintptr(unsafe.Pointer(unit)), 0xff800001}, Field5: 0xfedcba98}
+	slot := server.AIStackItem{Args: [4]uintptr{uintptr(unsafe.Pointer(old)), 0x12345678, uintptr(unsafe.Pointer(unit)), 0xff800001}, Started: 0xfedcba98}
 	for _, domain := range []string{"finite-binary32", "map-coordinates", "subnormal-coordinates", "adjacent-targets"} {
 		t.Run(domain, func(t *testing.T) {
 			word := uint32(0x546d1b01)
@@ -140,7 +140,7 @@ func TestAINoNewEnemyDependency546D1BMissingInputPrefix(t *testing.T) {
 			if tc.noEnemy {
 				update.CurrentEnemy = nil
 			}
-			slot := server.AIStackItem{Args: [4]uintptr{uintptr(unsafe.Pointer(old)), 0x12345678, uintptr(unsafe.Pointer(unit)), 0xff800001}, Field5: 0xfedcba98}
+			slot := server.AIStackItem{Args: [4]uintptr{uintptr(unsafe.Pointer(old)), 0x12345678, uintptr(unsafe.Pointer(unit)), 0xff800001}, Started: 0xfedcba98}
 			if tc.noOld {
 				slot.Args[0] = 0
 			}
@@ -181,7 +181,7 @@ func TestAINoNewEnemyDependency546D1BCachedUpdateAndLivePositions(t *testing.T) 
 	}
 	cached := unit.UpdateDataMonster()
 	cached.CurrentEnemy = enemy
-	slot := server.AIStackItem{Args: [4]uintptr{uintptr(unsafe.Pointer(old)), 0x12345678, uintptr(unsafe.Pointer(unit)), 0xff800001}, Field5: 0xfedcba98}
+	slot := server.AIStackItem{Args: [4]uintptr{uintptr(unsafe.Pointer(old)), 0x12345678, uintptr(unsafe.Pointer(unit)), 0xff800001}, Started: 0xfedcba98}
 	beforeUpdatePointer, beforeClass := unit.UpdateData, unit.ObjClass
 	unit.UpdateData, unit.ObjClass = unsafe.Pointer(other), object.ClassFood
 	defer func() { unit.UpdateData, unit.ObjClass = beforeUpdatePointer, beforeClass }()

@@ -29,25 +29,25 @@ func TestMonsterPushAction50A260PreservesReusedSlotArguments(t *testing.T) {
 						uintptr(580 + i), uintptr(0x80000000 + uint32(i)),
 						uintptr(unsafe.Pointer(target)), uintptr(0xffffffff),
 					},
-					Field5: uint32(91 + i),
+					Started: uint32(91 + i),
 				}
 			}
-			update.AIStackInd = int8(index)
+			update.AIStackIndex = int8(index)
 			before := update.AIStack
 			update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 91, 92, 93, 94
 			update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 1, 2, 3
-			update.MoveProgressFrame, update.Field137 = 95, 96
+			update.MoveProgressFrame, update.ActionResetFrame = 95, 96
 			want := before
 			want[index+1].Action = uint32(ai.DEPENDENCY_NOT_CORNERED)
-			want[index+1].Field5 = 0
+			want[index+1].Started = 0
 
 			got := unit.MonsterPushActionImpl(ai.DEPENDENCY_NOT_CORNERED, "fixture", 31)
-			if got != &update.AIStack[index+1] || update.AIStackInd != int8(index+1) || update.AIStack != want {
+			if got != &update.AIStack[index+1] || update.AIStackIndex != int8(index+1) || update.AIStack != want {
 				t.Fatalf("push erased arguments or changed another slot: index %d, got %#v, want %#v", index, got, &want[index+1])
 			}
 			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
 				update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 ||
-				update.MoveProgressFrame != s.Frame() || update.Field137 != s.Frame() || !s.AI.StackChanged {
+				update.MoveProgressFrame != s.Frame() || update.ActionResetFrame != s.Frame() || !s.AI.StackChanged {
 				t.Fatal("original action reset/stack-changed contract was lost")
 			}
 			runtime.KeepAlive(target)
@@ -65,8 +65,8 @@ func TestMonsterPushAction50A260IdleReplacementAndPartialArguments(t *testing.T)
 			update := unit.UpdateDataMonster()
 			target := new(Object)
 			args := [4]uintptr{580, 0x80000000, uintptr(unsafe.Pointer(target)), 0xffffffff}
-			update.AIStackInd = 0
-			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_IDLE), Args: args, Field5: 1}
+			update.AIStackIndex = 0
+			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_IDLE), Args: args, Started: 1}
 			want := args
 			var got *AIStackItem
 			switch mode {
@@ -79,8 +79,8 @@ func TestMonsterPushAction50A260IdleReplacementAndPartialArguments(t *testing.T)
 				got = unit.MonsterPushAction(ai.ACTION_MOVE_TO, types.Pointf{X: 1, Y: -2}, target)
 				want[0], want[1] = 0x3f800000, 0xc0000000
 			}
-			if got != &update.AIStack[0] || update.AIStackInd != 0 || got.Args != want || got.Field5 != 0 {
-				t.Fatalf("idle replacement/partial stores = %#v at %d, want preserved args %#v and reset Field5", got, update.AIStackInd, want)
+			if got != &update.AIStack[0] || update.AIStackIndex != 0 || got.Args != want || got.Started != 0 {
+				t.Fatalf("idle replacement/partial stores = %#v at %d, want preserved args %#v and reset Field5", got, update.AIStackIndex, want)
 			}
 			runtime.KeepAlive(target)
 			runtime.KeepAlive(unit)

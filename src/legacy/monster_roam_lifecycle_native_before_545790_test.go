@@ -15,7 +15,7 @@ func TestMonsterRoamWaypointLifecycleNativeLayout545790(t *testing.T) {
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	unit, update, item := server.Object{}, server.MonsterUpdateData{}, server.AIStackItem{}
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [8]uintptr{unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.Waypoints), unsafe.Offsetof(update.WaypointIndex), unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args)}
+	want := [8]uintptr{unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.Waypoints), unsafe.Offsetof(update.WaypointIndex), unsafe.Offsetof(update.AIStackIndex), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args)}
 	if got := cfixture.RoamLifecycleOriginalLayout545790(); got != want {
 		t.Fatal("independent C/Go object, MUD and native stack layouts", got, want)
 	}
@@ -38,7 +38,7 @@ func TestMonsterRoamWaypointLifecycleActualCBefore545790(t *testing.T) {
 		if update.Waypoints[0] != nil || update.WaypointIndex != 0 {
 			t.Fatal("ordinary native start control")
 		}
-		update.AIStackInd, update.AIStack[0].Args[0] = 0, uintptr(unsafe.Pointer(owner))
+		update.AIStackIndex, update.AIStack[0].Args[0] = 0, uintptr(unsafe.Pointer(owner))
 		s.MonsterActionRoamCancel5457C0(unit)
 		if update.AIStack[0].Args[0] != 0 {
 			t.Fatal("ordinary native cancel control")

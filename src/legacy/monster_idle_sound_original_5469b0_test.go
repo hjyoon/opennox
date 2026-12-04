@@ -153,7 +153,7 @@ func idleWorldNew5469B0(t *testing.T, row idleRow5469B0) *idleWorld5469B0 {
 		d.IdleSoundFrameOrAction = row.Input.Deadline[i]
 		d.CurrentEnemy = w.enemy(row.Input.Enemy[i])
 		d.SoundSet = w.set(row.Input.Sets[i])
-		d.AIStackInd = row.Input.Indices[i]
+		d.AIStackIndex = row.Input.Indices[i]
 		for j := range d.AIStack {
 			d.AIStack[j].Action = 0xa5000000 + uint32(j)
 			for k := range d.AIStack[j].Args {
@@ -162,8 +162,8 @@ func idleWorldNew5469B0(t *testing.T, row idleRow5469B0) *idleWorld5469B0 {
 				d.AIStack[j].Args[k] = high | 0xa5a5a5a5
 			}
 		}
-		if d.AIStackInd >= 0 {
-			d.AIStack[d.AIStackInd].Action = row.Input.Actions[i]
+		if d.AIStackIndex >= 0 {
+			d.AIStack[d.AIStackIndex].Action = row.Input.Actions[i]
 		}
 	}
 	for i := 0; i < 2; i++ {
@@ -272,7 +272,7 @@ func (w *idleWorld5469B0) state() idleState5469B0 {
 		v.Distance = d.NearestEnemyDistanceBits
 		v.Deadline = d.IdleSoundFrameOrAction
 		v.Aggression = math.Float32bits(d.Aggression)
-		v.Index = d.AIStackInd
+		v.Index = d.AIStackIndex
 		for j := range d.AIStack {
 			v.Actions[j] = d.AIStack[j].Action
 		}
@@ -441,7 +441,7 @@ func TestMonsterIdleSoundOriginal5469B0(t *testing.T) {
 func idleLayoutCheck5469B0(t *testing.T) {
 	t.Helper()
 	got := idleOriginalLayout5469B0()
-	want := [11]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet), unsafe.Offsetof(server.MonsterUpdateData{}.NextAttackFrame), unsafe.Offsetof(server.MonsterUpdateData{}.NearestEnemyDistanceBits), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackInd), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Offsetof(server.MonsterUpdateData{}.CurrentEnemy), unsafe.Offsetof(server.MonsterUpdateData{}.Aggression), unsafe.Sizeof(server.AIStackItem{})}
+	want := [11]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.SoundSet), unsafe.Offsetof(server.MonsterUpdateData{}.NextAttackFrame), unsafe.Offsetof(server.MonsterUpdateData{}.NearestEnemyDistanceBits), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackIndex), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Offsetof(server.MonsterUpdateData{}.CurrentEnemy), unsafe.Offsetof(server.MonsterUpdateData{}.Aggression), unsafe.Sizeof(server.AIStackItem{})}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}

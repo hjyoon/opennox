@@ -78,20 +78,20 @@ func TestMimicCheckMorph534950CEntryProductionStack(t *testing.T) {
 	srv.SetFrame(131)
 	srv.SetTickRate(30)
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_IDLE)}
-	update.Field137 = 100
+	update.ActionResetFrame = 100
 	mimicCheckMorphCEntry534950(obj)
-	if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE ||
-		update.AIStack[1].Type() != ai.ACTION_MORPH_INTO_CHEST || update.Field137 != 131 || !srv.AI.StackChanged {
-		t.Fatalf("idle production stack=%v timer=%d changed=%v", update.GetAIStack(), update.Field137, srv.AI.StackChanged)
+	if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE ||
+		update.AIStack[1].Type() != ai.ACTION_MORPH_INTO_CHEST || update.ActionResetFrame != 131 || !srv.AI.StackChanged {
+		t.Fatalf("idle production stack=%v timer=%d changed=%v", update.GetAIStack(), update.ActionResetFrame, srv.AI.StackChanged)
 	}
 	// No native-call substitution: exercise the active/chest branch too.
 	*update = server.MonsterUpdateData{StatusFlags: object.MonsterStatus(0x40000)}
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	srv.AI.StackChanged = false
 	Nox_xxx_monsterMimicCheckMorph_534950(obj)
-	if update.AIStackInd != 2 || update.AIStack[0].Type() != ai.ACTION_FIGHT ||
+	if update.AIStackIndex != 2 || update.AIStack[0].Type() != ai.ACTION_FIGHT ||
 		update.AIStack[1].Type() != ai.DEPENDENCY_UNINTERRUPTABLE || update.AIStack[2].Type() != ai.ACTION_MORPH_BACK_TO_SELF ||
-		update.Field137 != 131 || !srv.AI.StackChanged {
-		t.Fatalf("active production stack=%v timer=%d changed=%v", update.GetAIStack(), update.Field137, srv.AI.StackChanged)
+		update.ActionResetFrame != 131 || !srv.AI.StackChanged {
+		t.Fatalf("active production stack=%v timer=%d changed=%v", update.GetAIStack(), update.ActionResetFrame, srv.AI.StackChanged)
 	}
 }

@@ -128,7 +128,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	update.ElectricHitTicks, update.Field523_3 = 0x34, 0xd5
 	update.Stamina, update.Field282_2 = 0xa5, 0xa5a5
 	update.StatusFlags = object.MonsterStatus(status)
-	update.Field137, update.ZombieReviveDelay = deadFrame, duration
+	update.ActionResetFrame, update.ZombieReviveDelay = deadFrame, duration
 	update.CurrentEnemy = nil
 	if enemy {
 		update.CurrentEnemy = missile
@@ -138,7 +138,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 		update.SeenEnemies[i] = missile
 	}
 	unit.Update = unit.CObj()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_DEAD)}
 	unit.ObjFlags = object.FlagActive | object.FlagEnabled | object.FlagDead | object.FlagAllowOverlap | object.FlagShort | object.FlagNoCollide
 	unit.HealthData.Cur = 7
@@ -262,7 +262,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 		}
 		if wantRaise {
 			blocked := object.FlagDead | object.FlagAllowOverlap | object.FlagShort | object.FlagNoCollide
-			if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE || update.AIStack[1].Type() != ai.ACTION_GET_UP || unit.ObjFlags.HasAny(blocked) || unit.HealthData.Cur != unit.HealthData.Max || unit.HealthData.Field2 != unit.HealthData.Cur || !s.AI.StackChanged {
+			if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE || update.AIStack[1].Type() != ai.ACTION_GET_UP || unit.ObjFlags.HasAny(blocked) || unit.HealthData.Cur != unit.HealthData.Max || unit.HealthData.Field2 != unit.HealthData.Cur || !s.AI.StackChanged {
 				t.Fatal("real native Raise/Pop/Push/HP effects")
 			}
 		} else {

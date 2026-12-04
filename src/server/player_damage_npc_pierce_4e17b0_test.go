@@ -177,7 +177,7 @@ func TestPlayerDamageNPCPierce4E17B0CachedArmorAndLiveCarry(t *testing.T) {
 		t.Run(fmt.Sprintf("player-source-%t", playerSource), func(t *testing.T) {
 			target, source, arrow, r, damages := playerDamageNPCPierceSourceFixture4E17B0(t, playerSource)
 			old := target.UpdateDataMonster()
-			old.ArmorEquipFlags, old.AIStackInd = 0x1000000, 0
+			old.ArmorEquipFlags, old.AIStackIndex = 0x1000000, 0
 			old.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 			live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.25)}
 			r.BlockDirection = func(v *Object, p types.Pointf) bool {

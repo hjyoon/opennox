@@ -29,7 +29,7 @@ func e2eAIRetreatFoodSnapshot(unit, food *server.Object, frame, fps uint32) (e2e
 		return e2eAIRetreatFoodState{}, false
 	}
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return e2eAIRetreatFoodState{}, false
 	}
 	items := update.GetAIStack()

@@ -33,7 +33,7 @@ func TestMonsterGuardNextPublicCNative546010(t *testing.T) {
 	unit.NetCode, unit.Buffs = 0, 1<<29
 	unit.PrevPos = unit.PosVec
 	update.Aggression, update.CurrentEnemy = 0.5, nil
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[0].SetArgs(unit.PosVec, uint32(0))
 	beforeUnit, beforeUpdate, beforeHealth, beforeMissile := *unit, *update, *unit.HealthData, *missile

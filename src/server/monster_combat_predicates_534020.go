@@ -49,12 +49,12 @@ func MonsterHasInterruptibleAction534340(unit *Object) bool {
 	}
 	update := unit.UpdateDataMonster()
 	var action uint32
-	if update.AIStackInd == -1 {
+	if update.AIStackIndex == -1 {
 		// GAME.EXE's signed head -1 reads the DWORD immediately before
 		// the stack prefix at PE32 offset 528. This word doubles as the idle sound deadline.
 		action = update.IdleSoundFrameOrAction
-	} else if update.AIStackInd >= 0 && int(update.AIStackInd) < len(update.AIStack) {
-		action = update.AIStack[update.AIStackInd].Action
+	} else if update.AIStackIndex >= 0 && int(update.AIStackIndex) < len(update.AIStack) {
+		action = update.AIStack[update.AIStackIndex].Action
 	} else {
 		return false
 	}

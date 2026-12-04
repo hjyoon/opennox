@@ -12,7 +12,7 @@ func TestScriptObjectCachePreservesNativePointersAndLRUCapacity(t *testing.T) {
 
 	// A lookup initializes the historical lazy cache. Keep this test isolated
 	// from any entries installed by another legacy test.
-	_ = Nox_xxx_script_511C50(int(firstID))
+	_ = FindCachedScriptObject_511C50(int(firstID))
 	Sub_511E20()
 	defer Sub_511E20()
 
@@ -25,20 +25,20 @@ func TestScriptObjectCachePreservesNativePointersAndLRUCapacity(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(objects[16])) <= uintptr(^uint32(0)) {
 		t.Fatalf("test object pointer %#x did not exercise the native 64-bit range", uintptr(unsafe.Pointer(objects[16])))
 	}
-	if got := Nox_xxx_script_511C50(int(firstID)); got != nil {
+	if got := FindCachedScriptObject_511C50(int(firstID)); got != nil {
 		t.Fatalf("oldest object survived the 16-entry LRU: got %p", got)
 	}
-	if got := Nox_xxx_script_511C50(int(firstID + 16)); got != objects[16] {
+	if got := FindCachedScriptObject_511C50(int(firstID + 16)); got != objects[16] {
 		t.Fatalf("newest object = %p, want native pointer %p", got, objects[16])
 	}
 
 	objects[16].ObjFlags = 0x20
-	if got := Nox_xxx_script_511C50(int(firstID + 16)); got != nil {
+	if got := FindCachedScriptObject_511C50(int(firstID + 16)); got != nil {
 		t.Fatalf("destroyed cached object matched: %p", got)
 	}
 	objects[16].ObjFlags = 0
-	Sub_511DE0(objects[16])
-	if got := Nox_xxx_script_511C50(int(firstID + 16)); got != nil {
+	ForgetCachedScriptObject_511DE0(objects[16])
+	if got := FindCachedScriptObject_511C50(int(firstID + 16)); got != nil {
 		t.Fatalf("removed cached object matched: %p", got)
 	}
 }

@@ -60,13 +60,13 @@ func TestMonsterRoamWaypointLifecycleNativeProduction545790(t *testing.T) {
 	updates := [2]*server.MonsterUpdateData{first, second}
 	for n, update := range updates {
 		update.WaypointIndex = 0x12340000 + uint32(n)
-		update.AIStackInd = int8(index)
+		update.AIStackIndex = int8(index)
 		for i := range update.Waypoints {
 			update.Waypoints[i] = &waypoints[i]
 		}
 		for i := range update.AIStack {
 			update.AIStack[i].Action = uint32(ai.ACTION_ROAM)
-			update.AIStack[i].Field5 = 0xa5000000 + uint32(n*256+i)
+			update.AIStack[i].Started = 0xa5000000 + uint32(n*256+i)
 			for j := range update.AIStack[i].Args {
 				update.AIStack[i].Args[j] = uintptr(unsafe.Pointer(owner)) + uintptr(i*8+j)
 			}

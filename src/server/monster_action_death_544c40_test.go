@@ -63,14 +63,14 @@ func TestMonsterActionDyingUpdate544D60PopsCompletedAnimation(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_DEAD)}
-	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_DYING), Field5: 1}
+	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_DYING), Started: 1}
 	update.AnimationFinished = 1
 	if !s.MonsterActionDyingUpdate544D60(unit) {
 		t.Fatal("native dying update was not handled")
 	}
-	if update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_DEAD {
+	if update.AIStackIndex != 0 || update.AIStackHead().Type() != ai.ACTION_DEAD {
 		t.Fatalf("action stack after dying = %#v", update.GetAIStack())
 	}
 }

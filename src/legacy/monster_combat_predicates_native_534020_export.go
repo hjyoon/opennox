@@ -88,7 +88,7 @@ func nox_xxx_monsterCanAttackAtWill_534390(unit *C.nox_object_t) C.int {
 //export sub_5343C0
 func sub_5343C0(unit *C.nox_object_t) C.int {
 	object := asObjectS((*nox_object_t)(unit))
-	return monsterPredicateResultC534020(object != nil && object.UpdateData != nil && object.Sub_5343C0())
+	return monsterPredicateResultC534020(object != nil && object.UpdateData != nil && object.HasModerateAggression_5343C0())
 }
 
 //export sub_534400
@@ -99,7 +99,7 @@ func sub_534400(unit *C.nox_object_t) C.int {
 //export sub_534440
 func sub_534440(unit *C.nox_object_t) C.int {
 	object := asObjectS((*nox_object_t)(unit))
-	return monsterPredicateResultC534020(object != nil && object.UpdateData != nil && object.Sub_534440())
+	return monsterPredicateResultC534020(object != nil && object.UpdateData != nil && object.HasLowAggression_534440())
 }
 
 //export sub_534470

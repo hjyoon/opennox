@@ -14,7 +14,7 @@ func fleeMonsterTestObject544760(t *testing.T) *Object {
 	unit.PosVec = types.Ptf(100, 200)
 	unit.SpeedBase = 2
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FLEE)}
 	update.AIStack[0].SetArgs(types.Ptf(300, 400), uint32(0))
 	return unit

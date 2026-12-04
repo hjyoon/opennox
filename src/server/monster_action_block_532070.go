@@ -32,7 +32,7 @@ func monsterActionBlockAttack532070(unit *Object, hooks monsterActionBlockHooks5
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	index := int(update.AIStackInd)
+	index := int(update.AIStackIndex)
 	if index < 0 || index >= len(update.AIStack) {
 		return false
 	}
@@ -70,7 +70,7 @@ func (s *Server) MonsterActionBlockAttack532070(unit *Object, runtime MonsterAct
 // byte. The ordinary handled-bool API keeps its existing preflight guards.
 func (s *Server) MonsterActionBlockAttackRaw532070(unit *Object, runtime MonsterActionBlockRuntime532070) uint8 {
 	update := unit.UpdateDataMonster()
-	head := &update.AIStack[int(update.AIStackInd)]
+	head := &update.AIStack[int(update.AIStackIndex)]
 	return monsterActionBlockAttackRaw532070(unit, head, s.monsterActionBlockHooks532070(unit, runtime))
 }
 

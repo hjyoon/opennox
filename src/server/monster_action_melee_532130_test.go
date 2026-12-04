@@ -17,7 +17,7 @@ func meleeMonsterTestObject532130(t *testing.T) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_MELEE_ATTACK)
 	update.MonsterDef = &MonsterDef{
 		MeleeAttackFrame108:          2,

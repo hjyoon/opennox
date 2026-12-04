@@ -46,7 +46,7 @@ func armedGreatSwordFixtureR84(t *testing.T, p [6]int) (
 		} else {
 			u := (*MonsterUpdateData)(ptr)
 			u.ArmorAbsorptionBits, u.DamageCarryBits, u.LastHitKind, u.LastHitCode = math.Float32bits(armor), math.Float32bits(carry), marker, kind
-			u.AIStackInd = 0
+			u.AIStackIndex = 0
 		}
 	}
 	setup(entry, .5, .25, 99, 77)

@@ -126,12 +126,12 @@ func TestMonsterLookAtNative5125A0StackBoundaries(t *testing.T) {
 			case "dead head":
 				update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
 			case "full":
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 			}
-			oldStack, oldIndex := update.AIStack, update.AIStackInd
+			oldStack, oldIndex := update.AIStack, update.AIStackIndex
 			result := MonsterLookAt5125A0(unit, 8)
 			if mode == "dead head" || mode == "full" {
-				if result != 0 || update.AIStack != oldStack || update.AIStackInd != oldIndex || srv.AI.StackChanged {
+				if result != 0 || update.AIStack != oldStack || update.AIStackIndex != oldIndex || srv.AI.StackChanged {
 					t.Fatal("rejected push changed the stack or returned an action")
 				}
 				return
@@ -140,8 +140,8 @@ func TestMonsterLookAtNative5125A0StackBoundaries(t *testing.T) {
 			if mode == "idle" {
 				wantIndex = 0
 			}
-			if update.AIStackInd != wantIndex || result != uintptr(unsafe.Pointer(&update.AIStack[wantIndex])) || !srv.AI.StackChanged {
-				t.Fatalf("native result/index = %x/%d", result, update.AIStackInd)
+			if update.AIStackIndex != wantIndex || result != uintptr(unsafe.Pointer(&update.AIStack[wantIndex])) || !srv.AI.StackChanged {
+				t.Fatalf("native result/index = %x/%d", result, update.AIStackIndex)
 			}
 			if mode == "wait" && update.AIStack[0] != oldStack[0] {
 				t.Fatal("LookAt cleared the existing WAIT")

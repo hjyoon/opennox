@@ -95,7 +95,7 @@ func TestMonsterBlockStartOriginalNative532070(t *testing.T) {
 			}
 			unit := &p.Unit
 			unit.ObjClass, unit.ObjSubClass, unit.UpdateData = object.ClassMonster, object.SubClass(row.Input.Subclass), unsafe.Pointer(&p.Primary)
-			p.Primary.AIStackInd, p.Alternate.AIStackInd = row.Input.HeadIndex, 2
+			p.Primary.AIStackIndex, p.Alternate.AIStackIndex = row.Input.HeadIndex, 2
 			for _, ud := range []*MonsterUpdateData{&p.Primary, &p.Alternate} {
 				for i := range ud.AIStack {
 					ud.AIStack[i].Action = 21
@@ -115,7 +115,7 @@ func TestMonsterBlockStartOriginalNative532070(t *testing.T) {
 				} else if unit.UpdateData != unsafe.Pointer(&p.Primary) {
 					t.Fatal("unknown update identity")
 				}
-				v := blockOriginalState532070{Update: index, Subclass: uint32(unit.ObjSubClass), Frame: frame, FPS: fps, Indices: [2]int8{p.Primary.AIStackInd, p.Alternate.AIStackInd}}
+				v := blockOriginalState532070{Update: index, Subclass: uint32(unit.ObjSubClass), Frame: frame, FPS: fps, Indices: [2]int8{p.Primary.AIStackIndex, p.Alternate.AIStackIndex}}
 				for j, ud := range []*MonsterUpdateData{&p.Primary, &p.Alternate} {
 					for i := range ud.AIStack {
 						v.Deadlines[j][i] = ud.AIStack[i].ArgU32(0)
@@ -137,7 +137,7 @@ func TestMonsterBlockStartOriginalNative532070(t *testing.T) {
 					unit.UpdateData = unsafe.Pointer(&p.Alternate)
 				}
 				if m.Action == "index" || m.Action == "all" {
-					p.Primary.AIStackInd = 2
+					p.Primary.AIStackIndex = 2
 				}
 				if m.Action == "class" || m.Action == "all" {
 					unit.ObjSubClass = object.SubClass(m.Subclass)
@@ -185,7 +185,7 @@ func TestMonsterBlockStartOriginalNative532070(t *testing.T) {
 			if row.Result.State.Update == 1 {
 				expected.Unit.UpdateData = unsafe.Pointer(&p.Alternate)
 			}
-			expected.Primary.AIStackInd, expected.Alternate.AIStackInd = row.Result.State.Indices[0], row.Result.State.Indices[1]
+			expected.Primary.AIStackIndex, expected.Alternate.AIStackIndex = row.Result.State.Indices[0], row.Result.State.Indices[1]
 			for j, ud := range []*MonsterUpdateData{&expected.Primary, &expected.Alternate} {
 				for i := range ud.AIStack {
 					ud.AIStack[i].Args[0] = uintptr(row.Result.State.Deadlines[j][i])

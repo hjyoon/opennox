@@ -113,14 +113,14 @@ func TestE2EAIFearImmuneReadOnly(t *testing.T) {
 func TestE2EAIFearScheduledReadOnly(t *testing.T) {
 	for _, mode := range []string{"valid", "below top", "nil unit", "nil update", "nonmonster", "no fear", "other buff", "missing dependency", "wrong dependency", "not adjacent", "partial push", "outside live stack", "negative index", "invalid index", "no flee"} {
 		t.Run(mode, func(t *testing.T) {
-			data := &server.MonsterUpdateData{AIStackInd: 2}
+			data := &server.MonsterUpdateData{AIStackIndex: 2}
 			data.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 			data.AIStack[1] = server.AIStackItem{Action: uint32(ai.DEPENDENCY_IS_ENCHANTED), Args: [4]uintptr{uintptr(server.ENCHANT_AFRAID)}}
 			data.AIStack[2] = server.AIStackItem{Action: uint32(ai.ACTION_FLEE), Args: [4]uintptr{uintptr(math.Float32bits(123)), uintptr(math.Float32bits(-456))}}
 			unit := &server.Object{ObjClass: object.ClassMonster, Buffs: 1 << server.ENCHANT_AFRAID, UpdateData: unsafe.Pointer(data)}
 			switch mode {
 			case "below top":
-				data.AIStackInd = 3
+				data.AIStackIndex = 3
 				data.AIStack[3].Action = uint32(ai.ACTION_WAIT)
 			case "nil unit":
 				unit = nil
@@ -137,17 +137,17 @@ func TestE2EAIFearScheduledReadOnly(t *testing.T) {
 			case "wrong dependency":
 				data.AIStack[1].Args[0] = uintptr(server.ENCHANT_CONFUSED)
 			case "not adjacent":
-				data.AIStackInd = 3
+				data.AIStackIndex = 3
 				data.AIStack[3] = data.AIStack[2]
 				data.AIStack[2].Action = uint32(ai.ACTION_WAIT)
 			case "partial push":
-				data.AIStackInd = 1
+				data.AIStackIndex = 1
 			case "outside live stack":
-				data.AIStackInd = 0
+				data.AIStackIndex = 0
 			case "negative index":
-				data.AIStackInd = -1
+				data.AIStackIndex = -1
 			case "invalid index":
-				data.AIStackInd = int8(len(data.AIStack))
+				data.AIStackIndex = int8(len(data.AIStack))
 			case "no flee":
 				data.AIStack[2].Action = uint32(ai.ACTION_WAIT)
 			}

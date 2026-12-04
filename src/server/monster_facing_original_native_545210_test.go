@@ -106,7 +106,7 @@ func TestMonsterFacingOriginalNative545210(t *testing.T) {
 			function := c["function"].(string)
 			actions := map[string]ai.ActionType{"location": ai.ACTION_FACE_LOCATION, "point-helper": ai.ACTION_FACE_LOCATION, "object": ai.ACTION_FACE_OBJECT, "angle": ai.ACTION_FACE_ANGLE, "set-angle": ai.ACTION_SET_ANGLE, "facing-helper": ai.ACTION_FACE_ANGLE}
 			index := int(u(c, "head_index"))
-			g.Update.AIStackInd = int8(index)
+			g.Update.AIStackIndex = int8(index)
 			head := &g.Update.AIStack[index]
 			head.Action = uint32(actions[function])
 			switch function {
@@ -124,7 +124,7 @@ func TestMonsterFacingOriginalNative545210(t *testing.T) {
 			beforeUpdate := append([]byte(nil), unsafe.Slice((*byte)(unsafe.Pointer(g)), int(unsafe.Sizeof(*g)))...)
 			beforeTarget := append([]byte(nil), unsafe.Slice((*byte)(unsafe.Pointer(target)), int(unsafe.Sizeof(*target)))...)
 			state := func() map[string]any {
-				i := int(g.Update.AIStackInd)
+				i := int(g.Update.AIStackIndex)
 				h := &g.Update.AIStack[i]
 				arg0 := int64(h.ArgU32(0))
 				if function == "object" {

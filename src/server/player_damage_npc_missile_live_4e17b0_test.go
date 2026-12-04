@@ -221,7 +221,7 @@ func TestPlayerDamageNPCMissileLive4E17B0NilCarryBeforeQuest(t *testing.T) {
 		t.Run(fmt.Sprint(typ), func(t *testing.T) {
 			target, source, missile, r, _ := playerDamageNPCPierceSourceFixture4E17B0(t, true)
 			cached := target.UpdateDataMonster()
-			cached.ArmorEquipFlags, cached.AIStackInd = 0x1000000, 0
+			cached.ArmorEquipFlags, cached.AIStackIndex = 0x1000000, 0
 			cached.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 			r.BlockDirection = func(v *Object, _ types.Pointf) bool {
 				if v != target {

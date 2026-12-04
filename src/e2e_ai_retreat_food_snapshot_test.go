@@ -36,9 +36,9 @@ func TestE2EAIRetreatFoodSnapshotAdmission(t *testing.T) {
 			case "not-monster":
 				unit.ObjClass = object.ClassPlayer
 			case "no-head":
-				update.AIStackInd = -1
+				update.AIStackIndex = -1
 			case "invalid-head":
-				update.AIStackInd = int8(len(update.AIStack))
+				update.AIStackIndex = int8(len(update.AIStack))
 			}
 			before := *update
 			_, ok := e2eAIRetreatFoodSnapshot(unit, food, 655, 30)
@@ -58,7 +58,7 @@ func TestE2EAIRetreatFoodSnapshotImmutableNamedActions(t *testing.T) {
 					frame, corner = 1, math.MaxUint32-3
 				}
 				update := &server.MonsterUpdateData{
-					AIStackInd: 2, MoveProgressFrame: 630, MoveAttemptFrame: corner,
+					AIStackIndex: 2, MoveProgressFrame: 630, MoveAttemptFrame: corner,
 					MoveProgressXBits: math.Float32bits(3425.7507), MoveProgressYBits: math.Float32bits(2310.5396),
 					DetailedPathCount: 3, DetailedPathIndex: 2, DetailedPathStatus: 0xabcdef00, StatusFlags: object.MonStatusFrustrated,
 				}

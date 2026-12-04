@@ -117,7 +117,7 @@ func TestPlayerDamageNPCEnvironment4E17B0ShieldAndSnapshot(t *testing.T) {
 			w.ObjClass = object.ClassDangerous | object.ClassSimple
 			ud := v.UpdateDataMonster()
 			ud.ArmorEquipFlags, ud.LastHitKind, ud.LastHitCode = 0x3000000, 99, 77
-			ud.AIStackInd, ud.AIStack[0].Action = 0, uint32(ai.ACTION_BLOCK_ATTACK)
+			ud.AIStackIndex, ud.AIStack[0].Action = 0, uint32(ai.ACTION_BLOCK_ATTACK)
 			typ, pos := object.DamageImpale, w.PrevPos
 			if mode == "lava" {
 				typ, source, w = object.DamageLava, nil, nil

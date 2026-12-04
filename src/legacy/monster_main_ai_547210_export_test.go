@@ -45,7 +45,7 @@ func TestMonsterMainExport547210RejectsPE32FallbackOn64Bit(t *testing.T) {
 		ObjClass: object.ClassMonster,
 		ObjFlags: object.FlagEnabled,
 	}
-	update := &server.MonsterUpdateData{AIStackInd: 0}
+	update := &server.MonsterUpdateData{AIStackIndex: 0}
 	update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	unit.UpdateData = unsafe.Pointer(update)
 

@@ -127,7 +127,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 							t.Fatalf("native wall ray clear=%t want=%t", got, !blocked)
 						}
 						update := unit.UpdateDataMonster()
-						*update = server.MonsterUpdateData{MoveProgressFrame: 11, Field137: 12}
+						*update = server.MonsterUpdateData{MoveProgressFrame: 11, ActionResetFrame: 12}
 						base := server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{7, 8, 9, 10}}
 						update.AIStack[0] = base
 						conditionIndex := 1
@@ -136,7 +136,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 							conditionIndex = 2
 						}
 						condition := &update.AIStack[conditionIndex]
-						*condition = server.AIStackItem{Action: uint32(ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION), Field5: 51}
+						*condition = server.AIStackItem{Action: uint32(ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION), Started: 51}
 						condition.SetArgs(target.PosVec, unsafe.Pointer(selected), uint32(0xfedcba98))
 						headIndex := conditionIndex + 1
 						if withOR {
@@ -144,7 +144,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 							headIndex++
 						}
 						head := server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{900, 77, 88, 99}}
-						update.AIStack[headIndex], update.AIStackInd = head, int8(headIndex)
+						update.AIStack[headIndex], update.AIStackIndex = head, int8(headIndex)
 						before := *condition
 						s.AI.StackChanged = false
 						(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
@@ -153,11 +153,11 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 						// with no target. Expectations are not derived from Go.
 						wantRetained := blocked || mode == "ordinary-target"
 						if wantRetained {
-							if int(update.AIStackInd) != headIndex || update.AIStack[headIndex] != head || s.AI.StackChanged || update.MoveProgressFrame != 11 || update.Field137 != 12 {
-								t.Fatalf("original retained condition popped/reset the action: index=%d head=%+v changed=%t reset=%d/%d", update.AIStackInd, update.AIStackHead(), s.AI.StackChanged, update.MoveProgressFrame, update.Field137)
+							if int(update.AIStackIndex) != headIndex || update.AIStack[headIndex] != head || s.AI.StackChanged || update.MoveProgressFrame != 11 || update.ActionResetFrame != 12 {
+								t.Fatalf("original retained condition popped/reset the action: index=%d head=%+v changed=%t reset=%d/%d", update.AIStackIndex, update.AIStackHead(), s.AI.StackChanged, update.MoveProgressFrame, update.ActionResetFrame)
 							}
-						} else if update.AIStackInd != 0 || !s.AI.StackChanged || update.MoveProgressFrame != 702 || update.Field137 != 702 {
-							t.Fatalf("failed condition did not perform real native stack pop/reset: index=%d changed=%t reset=%d/%d", update.AIStackInd, s.AI.StackChanged, update.MoveProgressFrame, update.Field137)
+						} else if update.AIStackIndex != 0 || !s.AI.StackChanged || update.MoveProgressFrame != 702 || update.ActionResetFrame != 702 {
+							t.Fatalf("failed condition did not perform real native stack pop/reset: index=%d changed=%t reset=%d/%d", update.AIStackIndex, s.AI.StackChanged, update.MoveProgressFrame, update.ActionResetFrame)
 						}
 						if *condition != before || update.AIStack[0] != base {
 							t.Fatal("condition payload or preceding action was damaged")
@@ -178,7 +178,7 @@ func TestAIVisibleLocationDependency546A70NativeLivePosition(t *testing.T) {
 				unit.PosVec.Y, target.PosVec.Y = target.PosVec.Y, unit.PosVec.Y
 			}
 			update := unit.UpdateDataMonster()
-			*update = server.MonsterUpdateData{AIStackInd: 2}
+			*update = server.MonsterUpdateData{AIStackIndex: 2}
 			update.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 			condition := &update.AIStack[1]
 			condition.Action = uint32(ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION)
@@ -189,8 +189,8 @@ func TestAIVisibleLocationDependency546A70NativeLivePosition(t *testing.T) {
 				t.Fatal("ordinary live target not visible")
 			}
 			(&aiData{s: s}).nox_xxx_mobActionDependency(unit)
-			if update.AIStackInd != 2 || condition.ArgPos(0) != target.PosVec || condition.Args[2] != before.Args[2] || condition.Args[3] != before.Args[3] || condition.Field5 != before.Field5 {
-				t.Fatalf("live target position/native identity not retained: index=%d condition=%+v target=%p pos=%v", update.AIStackInd, condition, target, target.PosVec)
+			if update.AIStackIndex != 2 || condition.ArgPos(0) != target.PosVec || condition.Args[2] != before.Args[2] || condition.Args[3] != before.Args[3] || condition.Started != before.Started {
+				t.Fatalf("live target position/native identity not retained: index=%d condition=%+v target=%p pos=%v", update.AIStackIndex, condition, target, target.PosVec)
 			}
 		})
 	}

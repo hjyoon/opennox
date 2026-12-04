@@ -8,7 +8,7 @@ import "unsafe"
 func MonsterAnimationUpdateNative50A850(unit *Object, runtime MonsterAnimationUpdateNativeRuntime50A850) uint8 {
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	if uint32(unit.ObjSubClass)&0x10 != 0 {
-		item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(update.AIStackInd)*int(unsafe.Sizeof(update.AIStack[0]))))
+		item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(update.AIStackIndex)*int(unsafe.Sizeof(update.AIStack[0]))))
 		if action := item.Action; action == 16 || action == 17 {
 			update.AnimationFinished = 0
 			return uint8(action)

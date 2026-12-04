@@ -76,7 +76,7 @@ func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer cf.Close()
-			*update = server.MonsterUpdateData{AIStackInd: -1}
+			*update = server.MonsterUpdateData{AIStackIndex: -1}
 			srv.SetFrame(row.loadFrame)
 			var refs server.MonsterActionRefs
 			if err := monsterXferActionData529CE0(cf, obj, &refs, false); err != nil {

@@ -43,8 +43,8 @@ func monsterRetreatMasterNativeFixture5456D0(t *testing.T) (*Server, *Object, *M
 	t.Helper()
 	s, unit, update := monsterHealthRetreatNativeFixture547807(t)
 	*unit.HealthData = HealthData{Cur: 10, Max: 100}
-	*update = MonsterUpdateData{AIStackInd: 0, FollowRange: 20, ResumeLevel: 0.5}
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_RETREAT_TO_MASTER), Field5: 0}
+	*update = MonsterUpdateData{AIStackIndex: 0, FollowRange: 20, ResumeLevel: 0.5}
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_RETREAT_TO_MASTER), Started: 0}
 	owners := make([]*Object, 3)
 	for i := range owners {
 		owner, free := alloc.NewHigh(Object{})
@@ -72,7 +72,7 @@ func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Objec
 		if !s.MonsterActionRetreatToMaster5456D0(unit) {
 			t.Fatal("public native server entry rejected retreat-to-master")
 		}
-		for i := 1; i <= int(update.AIStackInd); i++ {
+		for i := 1; i <= int(update.AIStackIndex); i++ {
 			item := &update.AIStack[i]
 			events = append(events, item.Type())
 			items = append(items, item)
@@ -117,11 +117,11 @@ func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Objec
 	if public && wantMove {
 		// Original successful pushes reset these progress fields. No other
 		// cached update bytes, including the original head, may change.
-		before.AIStackInd = 2
+		before.AIStackIndex = 2
 		before.AIStack[1], before.AIStack[2] = update.AIStack[1], update.AIStack[2]
 		before.DetailedPathCount, before.DetailedPathIndex, before.WaypointCount, before.WaypointIndex = 0, 0, 0, 0
 		before.AnimationFrame, before.AnimationFrameTicks, before.AnimationFinished = 0, 0, 0
-		before.MoveProgressFrame, before.Field137 = s.Frame(), s.Frame()
+		before.MoveProgressFrame, before.ActionResetFrame = s.Frame(), s.Frame()
 	}
 	if !bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update)),
 		monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&before), unsafe.Sizeof(before))) {
@@ -193,7 +193,7 @@ func TestMonsterRetreatToMaster5456D0NativeIndependentFiniteMatrix(t *testing.T)
 	s, unit, update, owners := monsterRetreatMasterNativeFixture5456D0(t)
 	rng := rand.New(rand.NewSource(0x5456d0)) // independent, not game RNG
 	for i := 0; i < 2048; i++ {
-		*update = MonsterUpdateData{AIStackInd: 0, ResumeLevel: 0.5}
+		*update = MonsterUpdateData{AIStackIndex: 0, ResumeLevel: 0.5}
 		update.AIStack[0].Action = uint32(ai.ACTION_RETREAT_TO_MASTER)
 		unit.PosVec = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
 		owners[0].PosVec = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
@@ -219,7 +219,7 @@ func TestMonsterRetreatToMaster5456D0NativePushReloads(t *testing.T) {
 			for i := range items {
 				item, free := alloc.NewHigh(AIStackItem{})
 				t.Cleanup(free)
-				*item = AIStackItem{Args: [4]uintptr{0xabc, 0xdef, 0x123, 0x456}, Field5: 0xfedcba98}
+				*item = AIStackItem{Args: [4]uintptr{0xabc, 0xdef, 0x123, 0x456}, Started: 0xfedcba98}
 				items[i] = item
 			}
 			var events []ai.ActionType
@@ -252,7 +252,7 @@ func TestMonsterRetreatToMaster5456D0NativePushReloads(t *testing.T) {
 				t.Fatalf("push rejection changed original continuation: events=%v", events)
 			}
 			for i, item := range items {
-				want := AIStackItem{Args: [4]uintptr{0xabc, 0xdef, 0x123, 0x456}, Field5: 0xfedcba98}
+				want := AIStackItem{Args: [4]uintptr{0xabc, 0xdef, 0x123, 0x456}, Started: 0xfedcba98}
 				if refused != -1 && refused != i {
 					want.Action = uint32(events[i])
 					if i == 0 {

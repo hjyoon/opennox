@@ -31,7 +31,7 @@ func TestObjectPauseUsesNativeWidthMonsterRoute516090(t *testing.T) {
 	t.Cleanup(freeUpdate)
 	unit.ObjClass = object.ClassMonster
 	unit.UpdateData = unsafe.Pointer(update)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 	s.SetFrame(100)
 
@@ -40,11 +40,11 @@ func TestObjectPauseUsesNativeWidthMonsterRoute516090(t *testing.T) {
 	}
 	asObjectS(unit).Pause(ns4.Frames(10))
 
-	if update.AIStackInd != 2 ||
+	if update.AIStackIndex != 2 ||
 		update.AIStack[0].Type() != ai.ACTION_WAIT ||
 		update.AIStack[1].Type() != ai.ACTION_REPORT || update.AIStack[1].ArgU32(0) != uint32(ai.ACTION_WAIT) ||
 		update.AIStack[2].Type() != ai.ACTION_WAIT || update.AIStack[2].ArgU32(0) != 110 {
-		t.Fatalf("script Pause stack = %#v, index %d", update.AIStack[:3], update.AIStackInd)
+		t.Fatalf("script Pause stack = %#v, index %d", update.AIStack[:3], update.AIStackIndex)
 	}
 	runtime.KeepAlive(unit)
 }

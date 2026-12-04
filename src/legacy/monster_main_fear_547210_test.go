@@ -38,7 +38,7 @@ func TestMonsterMainFear547210ActualLegacyWrapper(t *testing.T) {
 			switch mode {
 			case "idle":
 				update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-				update.Field137 = 200 + unit.NetCode
+				update.ActionResetFrame = 200 + unit.NetCode
 			case "confused":
 				unit.Buffs |= 1 << server.ENCHANT_CONFUSED
 			case "anti magic":
@@ -46,10 +46,10 @@ func TestMonsterMainFear547210ActualLegacyWrapper(t *testing.T) {
 			case "disabled":
 				unit.ObjFlags &^= object.FlagEnabled
 			case "full":
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 				update.AIStackHead().Action = uint32(ai.ACTION_WAIT)
 			case "one slot":
-				update.AIStackInd = int8(len(update.AIStack) - 2)
+				update.AIStackIndex = int8(len(update.AIStack) - 2)
 				update.AIStackHead().Action = uint32(ai.ACTION_WAIT)
 			case "dead head":
 				update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
@@ -76,7 +76,7 @@ func TestMonsterMainFear547210ActualLegacyWrapper(t *testing.T) {
 				return
 			}
 			if mode == "one slot" {
-				if update.AIStackInd != int8(len(update.AIStack)-1) || update.AIStackHead().Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStackHead().ArgU32(0) != 11 {
+				if update.AIStackIndex != int8(len(update.AIStack)-1) || update.AIStackHead().Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStackHead().ArgU32(0) != 11 {
 					t.Fatal("real wrapper lost the partial fear dependency")
 				}
 				return
@@ -92,7 +92,7 @@ func TestMonsterMainFear547210ActualLegacyWrapper(t *testing.T) {
 				index += 2
 			}
 			wantArgs := [4]uintptr{uintptr(math.Float32bits(unit.PosVec.X)), uintptr(math.Float32bits(unit.PosVec.Y)), 0, 0}
-			if update.AIStackInd != int8(index+1) || update.AIStack[index].Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStack[index].ArgU32(0) != 11 ||
+			if update.AIStackIndex != int8(index+1) || update.AIStack[index].Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStack[index].ArgU32(0) != 11 ||
 				update.AIStackHead().Type() != ai.ACTION_FLEE || update.AIStackHead().Args != wantArgs || !srv.AI.StackChanged {
 				t.Fatalf("real native fear stack=%s", fmt.Sprint(update.GetAIStack()))
 			}

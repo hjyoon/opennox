@@ -246,7 +246,7 @@ func (s *Server) MonsterActionDeadUpdate544EC0(unit *Object, runtime MonsterActi
 			runtime.ZombieBurnDelete(unit)
 			return true
 		}
-		if s.Frame()-update.Field137 > update.ZombieReviveDelay &&
+		if s.Frame()-update.ActionResetFrame > update.ZombieReviveDelay &&
 			!status.Has(object.MonStatusStayDead) && update.CurrentEnemy != nil {
 			if runtime.RaiseZombie == nil {
 				return monsterActionDeadUnsupported544D80(runtime, "zombie raise", unit)

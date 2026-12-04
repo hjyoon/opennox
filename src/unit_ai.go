@@ -205,7 +205,7 @@ func (a *aiData) nox_xxx_mobActionDependency(u *server.Object) {
 		}
 		for {
 			u.MonsterPopAction()
-			if int(ud.AIStackInd) < i || u.AIStackEmptyAndIdle() {
+			if int(ud.AIStackIndex) < i || u.AIStackEmptyAndIdle() {
 				break
 			}
 		}
@@ -557,7 +557,7 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 	if generator := ud.SpawnGenerator; generator != nil && generator.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 		ud.SpawnGenerator = nil
 	}
-	legacy.Nox_xxx_mobAction_50A910(u)
+	legacy.RefreshMonsterAction_50A910(u)
 	s.ai.listenToSounds_50CDD0(u)
 	if !u.Flags().Has(object.FlagEnabled) {
 		return
@@ -581,7 +581,7 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 			legacy.Nox_xxx_monsterPlayHurtSound_532800(u)
 			ud.PendingHitFrame = 0
 		}
-		legacy.Nox_xxx_mobAction_5469B0(u)
+		legacy.PlayMonsterIdleSound_5469B0(u)
 	}
 
 	monsterRegenerateHP(u)
@@ -595,13 +595,13 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 		cur := ud.AIStackHead()
 		act := cur.Type()
 		curAct = act
-		if cur.Field5 != 0 {
+		if cur.Started != 0 {
 			if !s.AI.StackChanged {
 				s.AI.StackChanged = changedPrev
 			}
 			break
 		}
-		cur.Field5 = 1
+		cur.Started = 1
 		s.AI.StackChanged = false
 		if a := server.GetAIAction(act); a != nil {
 			a.Start(u)
@@ -652,19 +652,19 @@ func (AIActionIdle) Update(u *server.Object) {
 	// GAME.EXE 00546873 sign-extends the map's delay and compares all 32
 	// bits of the elapsed frame count.
 	elapsed := s.Frame() - ud.AIStackHead().ArgU32(0)
-	if int32(elapsed) == int32(int16(ud.Field305)) {
+	if int32(elapsed) == int32(int16(ud.IdleCallbackDelayFrames)) {
 		s.noxScript.ScriptCallback(&ud.ScriptLookingForEnemy, nil, u, server.NoxEventMonsterIdle)
 	}
-	if u.Flags().Has(object.FlagEnabled) && (u.Sub_5343C0() || u.Nox_xxx_monsterCanAttackAtWill_534390()) {
+	if u.Flags().Has(object.FlagEnabled) && (u.HasModerateAggression_5343C0() || u.Nox_xxx_monsterCanAttackAtWill_534390()) {
 		if enemy := asObjectS(ud.CurrentEnemy); enemy != nil {
 			u.MonsterPushAction(ai.ACTION_FIGHT, enemy.Pos(), s.Frame())
 			return
 		}
-		if legacy.Sub_5466F0(u) != 0 {
+		if legacy.MonsterInvestigateSound_5466F0(u) != 0 {
 			return
 		}
 	}
-	if !u.Flags().Has(object.FlagEnabled) || u.Sub_534440() || u.ReactToRecentDamage_545E60() == 0 {
+	if !u.Flags().Has(object.FlagEnabled) || u.HasLowAggression_534440() || u.ReactToRecentDamage_545E60() == 0 {
 		if s.IsMimic(u) {
 			if !u.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
 				legacy.Nox_xxx_mobHealSomeone_5411A0(u)
@@ -673,7 +673,7 @@ func (AIActionIdle) Update(u *server.Object) {
 			if u.MonsterLookAtDamager() {
 				return
 			}
-			if s.Frame()-ud.Field137 <= s.TickRate()/2 || u.PosVec == u.PrevPos {
+			if s.Frame()-ud.ActionResetFrame <= s.TickRate()/2 || u.PosVec == u.PrevPos {
 				if !u.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
 					legacy.Nox_xxx_mobHealSomeone_5411A0(u)
 				}

@@ -45,10 +45,10 @@ func monsterActionRefresh50A910(unit *Object, canInteract func(*Object, *Object,
 	if target := update.PreferredEnemy; target != nil && target.ObjFlags.HasAny(object.FlagDestroyed|object.FlagDead) {
 		update.PreferredEnemy = nil
 	}
-	if update.AIStackInd < 0 {
-		return int(update.AIStackInd)
+	if update.AIStackIndex < 0 {
+		return int(update.AIStackIndex)
 	}
-	for i := int(update.AIStackInd); i >= 0; i-- {
+	for i := int(update.AIStackIndex); i >= 0; i-- {
 		item := &update.AIStack[i]
 		if item.Action < uint32(len(monsterActionObjectArgMask50A910)) {
 			mask := monsterActionObjectArgMask50A910[item.Action]

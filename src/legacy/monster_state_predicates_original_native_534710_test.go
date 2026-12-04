@@ -166,7 +166,7 @@ func TestMonsterStatePredicatesOriginalActualC534710(t *testing.T) {
 				t.Fatal("original call count")
 			}
 			ug.Value = server.Object{ObjClass: object.Class(c.Class), TypeInd: c.Type, PoisonLevel: c.Poison, UpdateData: unsafe.Pointer(&dg.Value)}
-			dg.Value = server.MonsterUpdateData{StatusFlags: object.MonsterStatus(c.Status), AIStackInd: c.Head, IdleSoundFrameOrAction: c.Prefix, MoveAttemptFrame: c.MoveFrame}
+			dg.Value = server.MonsterUpdateData{StatusFlags: object.MonsterStatus(c.Status), AIStackIndex: c.Head, IdleSoundFrameOrAction: c.Prefix, MoveAttemptFrame: c.MoveFrame}
 			if c.Head >= 0 {
 				dg.Value.AIStack[c.Head].Action = c.Action
 			}

@@ -44,7 +44,7 @@ func monsterEscortTestUnit546430(t *testing.T, target *Object) *Object {
 	unit := monsterActionTestObject50A910(t)
 	unit.PosVec = types.Ptf(0, 0)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
 	update.FollowRange = 10
 	monsterEscortSetTarget546430(&update.AIStack[0], target)

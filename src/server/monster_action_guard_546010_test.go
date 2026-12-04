@@ -24,11 +24,11 @@ func guardTestObject546010(t *testing.T) *Object {
 	unit.PrevPos = unit.PosVec
 	unit.Direction1 = 96
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[0].SetArgs(unit.PosVec, uint32(96))
 	update.Aggression = 0.5
-	update.Field137 = 1
+	update.ActionResetFrame = 1
 	return unit
 }
 

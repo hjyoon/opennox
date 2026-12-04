@@ -10,7 +10,7 @@ import (
 
 func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) {
 	update := &MonsterUpdateData{
-		AIStackInd:       0,
+		AIStackIndex:     0,
 		AnimationFrame:   3,
 		SpellAimAccuracy: 0.5,
 		MonsterDef:       &MonsterDef{MissileAttackFrame216: 3},
@@ -51,7 +51,7 @@ func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) 
 
 func TestMonsterActionCast5413B0LocationAndGates(t *testing.T) {
 	update := &MonsterUpdateData{
-		AIStackInd:     0,
+		AIStackIndex:   0,
 		AnimationFrame: 2,
 		MonsterDef:     &MonsterDef{MissileAttackFrame216: 2},
 	}
@@ -81,7 +81,7 @@ func TestMonsterActionCast5413B0LocationAndGates(t *testing.T) {
 
 func TestMonsterActionCast5413B0EarlyFrameSound(t *testing.T) {
 	update := &MonsterUpdateData{
-		AIStackInd:     0,
+		AIStackIndex:   0,
 		AnimationFrame: 1,
 		MonsterDef:     &MonsterDef{MissileAttackFrame216: 4},
 	}

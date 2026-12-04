@@ -32,7 +32,7 @@ func e2eAIRetreatFoodMode(mode string) (kind, item string, descending, ok bool) 
 // Observe the complete live follow-up, including all three cached native food
 // identities. Never select food, push/pop an action or change a target here.
 func e2eAIRetreatFoodMoveStack(update *server.MonsterUpdateData, food *server.Object, pos types.Pointf) bool {
-	if update == nil || food == nil || update.AIStackInd < 5 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update == nil || food == nil || update.AIStackIndex < 5 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return false
 	}
 	stack := update.GetAIStack()

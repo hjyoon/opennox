@@ -172,7 +172,7 @@ func TestAIObjectDistanceDependency546B13MissingInputFaultPrefix(t *testing.T) {
 			t.Run(label+"/"+tc.name, func(t *testing.T) {
 				high := uintptr(0x12345678)
 				high <<= 32
-				slot := &server.AIStackItem{Action: 49, Args: [4]uintptr{high | 0x7fc12345, high | 7, uintptr(unsafe.Pointer(target)), high | 9}, Field5: 17}
+				slot := &server.AIStackItem{Action: 49, Args: [4]uintptr{high | 0x7fc12345, high | 7, uintptr(unsafe.Pointer(target)), high | 9}, Started: 17}
 				if closer {
 					slot.Action = 50
 				}

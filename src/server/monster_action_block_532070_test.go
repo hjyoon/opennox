@@ -14,7 +14,7 @@ func blockMonsterTestObject532070(t *testing.T) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[1].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 	return unit
 }
@@ -44,7 +44,7 @@ func TestMonsterActionBlockAttack532070RefreshesCachedHeadInOracleOrder(t *testi
 			if got != unit || uintptr(unsafe.Pointer(got)) != uintptr(unsafe.Pointer(unit)) {
 				t.Fatalf("shield unit = %p, want exact native pointer %p", got, unit)
 			}
-			update.AIStackInd = 0
+			update.AIStackIndex = 0
 			return 1
 		},
 		tickRate: func() uint32 {
@@ -174,8 +174,8 @@ func TestMonsterActionBlock532070RejectsInvalidMetadataBeforeHooks(t *testing.T)
 		nil,
 		{},
 		{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(new(MonsterUpdateData))},
-		{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackInd: -1})},
-		{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackInd: int8(len(MonsterUpdateData{}.AIStack))})},
+		{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackIndex: -1})},
+		{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackIndex: int8(len(MonsterUpdateData{}.AIStack))})},
 	} {
 		if monsterActionBlockAttack532070(unit, monsterActionBlockHooks532070{
 			frame:      badHook,

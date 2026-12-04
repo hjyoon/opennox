@@ -142,7 +142,7 @@ func (s *Server) ObjectDeleteLast(obj *server.Object) {
 	s.sub_517870(obj)
 	s.sub_4DAE50(obj)
 	legacy.RemoveObjectFromNetCodeCache_4ECFA0(obj)
-	legacy.Sub_511DE0(obj)
+	legacy.ForgetCachedScriptObject_511DE0(obj)
 	if obj.Class().HasAny(object.MaskUnits) {
 		legacy.Sub_528990(obj)
 	}
@@ -1064,7 +1064,7 @@ func (obj *Object) Move(w ns4.WaypointObj) {
 }
 
 func (obj *Object) Pause(dt ns4.Duration) {
-	legacy.Sub_516090(obj.SObj(), obj.Server().AsFrames(dt))
+	legacy.MonsterScriptPause_516090(obj.SObj(), obj.Server().AsFrames(dt))
 }
 
 func (obj *Object) DoDamage(source *server.Object, amount int, typ object.DamageType) bool {
@@ -1137,7 +1137,7 @@ func (obj *Object) ZombieStayDown() {
 }
 
 func (obj *Object) RaiseZombie() {
-	legacy.Sub_516D00(obj.SObj())
+	legacy.MonsterScriptRaiseZombie_516D00(obj.SObj())
 }
 
 func (obj *Object) DoPickup(item *server.Object) bool {

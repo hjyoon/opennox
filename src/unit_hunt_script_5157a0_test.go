@@ -100,7 +100,7 @@ func TestUnitHuntScriptCallback5157A0NativeCallerAndTrigger(t *testing.T) {
 			for _, unit := range []*server.Object{caller, trigger} {
 				unit.ObjClass, unit.ObjFlags = object.ClassMonster, 0
 				update := unit.UpdateDataMonster()
-				*update = server.MonsterUpdateData{AIStackInd: 0}
+				*update = server.MonsterUpdateData{AIStackIndex: 0}
 				update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
 			}
 			selected, other := trigger, caller
@@ -119,12 +119,12 @@ func TestUnitHuntScriptCallback5157A0NativeCallerAndTrigger(t *testing.T) {
 			if got := s.Server.NoxScriptVM.ScriptCallbackRaw(block, caller, trigger, &out); got != &out || out != 0 || block.Flags != 0 {
 				t.Fatalf("callback return=%p/%#x flags=%#x", got, out, block.Flags)
 			}
-			if update.AIStackInd != 0 || update.AIStack[0].Type() != tc.want ||
+			if update.AIStackIndex != 0 || update.AIStack[0].Type() != tc.want ||
 				other.UpdateDataMonster().AIStack[0].Type() != ai.ACTION_WAIT ||
 				other.UpdateDataMonster().AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) {
 				t.Fatalf("Hunt VM selected=%+v other=%+v want action=%v", update.AIStack[0], other.UpdateDataMonster().AIStack[0], tc.want)
 			}
-			if tc.want == ai.ACTION_HUNT && (update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) || update.MoveProgressFrame != 702 || update.Field137 != 702) {
+			if tc.want == ai.ACTION_HUNT && (update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) || update.MoveProgressFrame != 702 || update.ActionResetFrame != 702) {
 				t.Fatal("script Hunt skipped the native stack-reset services")
 			}
 			if tc.want == ai.ACTION_WAIT && update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) {

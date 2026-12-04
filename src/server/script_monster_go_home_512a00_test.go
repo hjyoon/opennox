@@ -18,7 +18,7 @@ func TestScriptMonsterGoHome512A00BuildsNativeActionStack(t *testing.T) {
 	unit.serverHandle = s.handle
 	unit.PosVec = types.Ptf(100.5, -20.25)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
 	update.HomeDirection = 32
 	update.HomePosition = types.Pointf{
@@ -31,8 +31,8 @@ func TestScriptMonsterGoHome512A00BuildsNativeActionStack(t *testing.T) {
 
 	s.ScriptMonsterGoHome512A00(unit)
 
-	if update.AIStackInd != 2 {
-		t.Fatalf("AIStackInd = %d, want 2", update.AIStackInd)
+	if update.AIStackIndex != 2 {
+		t.Fatalf("AIStackInd = %d, want 2", update.AIStackIndex)
 	}
 	report, face, home := &update.AIStack[0], &update.AIStack[1], &update.AIStack[2]
 	if report.Type() != ai.ACTION_REPORT || report.Args != [4]uintptr{uintptr(ai.ACTION_MOVE_TO_HOME), 0, 0, 0} {

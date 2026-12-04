@@ -91,7 +91,7 @@ func TestMonsterBlockStartPublicCNativeComposition532070(t *testing.T) {
 	s.SetFrame(100)
 	s.SetTickRate(30)
 	update.AIStack = [24]server.AIStackItem{}
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	update.AIStack[1].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 	deadline, shield := uint32(99), 0
@@ -142,7 +142,7 @@ func TestMonsterBlockStartPublicCNativeComposition532070(t *testing.T) {
 		}
 		low = uint8(uintptr(unsafe.Pointer(head)))
 	}
-	if mode == "push-failed" && (update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_DEAD) {
+	if mode == "push-failed" && (update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_DEAD) {
 		t.Fatal("ordinary DEAD-base push rejection did not persist")
 	}
 	lookup := key(shield, frame, fps, deadline, subclass, pushNil, low)

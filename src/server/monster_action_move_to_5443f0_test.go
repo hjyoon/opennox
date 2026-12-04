@@ -16,7 +16,7 @@ func moveToMonsterTestObject5443F0(t *testing.T) *Object {
 	unit.PosVec = types.Ptf(100, 200)
 	unit.SpeedBase = 2
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO)}
 	update.AIStack[0].SetArgs(types.Ptf(300, 400), uint32(0))
 	return unit
@@ -153,7 +153,7 @@ func TestMonsterActionMoveTo5443F0EscortRunBands(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
 	update := unit.UpdateDataMonster()
 	update.StatusFlags = 0
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
 	update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO)}
 	update.AIStack[1].SetArgs(types.Ptf(300, 200), uint32(0))

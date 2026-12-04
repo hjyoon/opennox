@@ -52,7 +52,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			d.MonsterDef = definition
 			d.SoundSet = unsafe.Pointer(&sounds[0])
 			d.AnimationFrame = 2
-			d.AIStackInd = 0
+			d.AIStackIndex = 0
 			d.AIStack[0].Action = uint32(ai.ACTION_MISSILE_ATTACK)
 			d.AIStack[0].SetArgs(types.Ptf(u.PosVec.X+30, 340))
 			copy(definition.MissileName148[:], "NativeMissileProjectile")

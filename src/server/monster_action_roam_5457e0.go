@@ -95,7 +95,7 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		return
 	}
 
-	if unit.Sub_5343C0() || unit.Nox_xxx_monsterCanAttackAtWill_534390() {
+	if unit.HasModerateAggression_5343C0() || unit.Nox_xxx_monsterCanAttackAtWill_534390() {
 		if hooks.noticeThreat() != 0 {
 			return
 		}

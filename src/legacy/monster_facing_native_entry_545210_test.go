@@ -85,7 +85,7 @@ func TestMonsterFacingNextPublicCEntriesNative545210(t *testing.T) {
 	case "set-angle":
 		typ = ai.ACTION_SET_ANGLE
 	}
-	f.Update.AIStackInd = 1
+	f.Update.AIStackIndex = 1
 	f.Update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	f.Update.AIStack[1].Action = uint32(typ)
 	switch mode {
@@ -123,10 +123,10 @@ func TestMonsterFacingNextPublicCEntriesNative545210(t *testing.T) {
 	if mode == "pop" {
 		wantDirection, wantStack = 252, 0
 	}
-	if unit.Direction2 != wantDirection || f.Update.AIStackInd != wantStack {
-		t.Fatalf("ordinary control direction=%d stack=%d", unit.Direction2, f.Update.AIStackInd)
+	if unit.Direction2 != wantDirection || f.Update.AIStackIndex != wantStack {
+		t.Fatalf("ordinary control direction=%d stack=%d", unit.Direction2, f.Update.AIStackIndex)
 	}
-	t.Logf("ordinary native facing mode=%s unit=%p target=%p update=%p direction=%d stack=%d completed", mode, unit, target, unit.UpdateData, unit.Direction2, f.Update.AIStackInd)
+	t.Logf("ordinary native facing mode=%s unit=%p target=%p update=%p direction=%d stack=%d completed", mode, unit, target, unit.UpdateData, unit.Direction2, f.Update.AIStackIndex)
 	*unit, *f = beforeUnit, beforeFrame
 	if mode == "pop" {
 		ccall.CallVoidPtr(a.cancel, unit.CObj())

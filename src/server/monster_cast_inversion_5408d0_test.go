@@ -198,7 +198,7 @@ func TestMonsterCastInversion5408D0DoesNotOwnAntiMagicOrWholeStackGate(t *testin
 				w.unit.Buffs = 1 << ENCHANT_ANTI_MAGIC
 			case "cast below non cast head":
 				w.update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
-				w.update.AIStackInd = 1
+				w.update.AIStackIndex = 1
 				w.update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			case "deadline equality":
 				w.update.InversionReadyFrame = w.frame

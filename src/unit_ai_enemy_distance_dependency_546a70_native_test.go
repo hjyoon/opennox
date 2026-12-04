@@ -102,13 +102,13 @@ func TestAIEnemyDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testin
 					want := before
 					wantPopped := !valid && (shape == "and" || shape == "or-false")
 					if wantPopped {
-						want.AIStackInd = 0
+						want.AIStackIndex = 0
 						want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 						want.AnimationFrame, want.AnimationFrameTicks, want.AnimationFinished = 0, 0, 0
-						want.MoveProgressFrame, want.Field137 = 702, 702
+						want.MoveProgressFrame, want.ActionResetFrame = 702, 702
 					}
 					if *update != want || s.AI.StackChanged != wantPopped {
-						t.Fatalf("original enemy distance condition/pop differs: index=%d/%d changed=%t/%t condition=%s radius=%08x enemy=%p", update.AIStackInd, want.AIStackInd, s.AI.StackChanged, wantPopped, typ, tc.radius, before.CurrentEnemy)
+						t.Fatalf("original enemy distance condition/pop differs: index=%d/%d changed=%t/%t condition=%s radius=%08x enemy=%p", update.AIStackIndex, want.AIStackIndex, s.AI.StackChanged, wantPopped, typ, tc.radius, before.CurrentEnemy)
 					}
 					if aiObjectDistanceInputWords546B13(unit) != unitWords || aiObjectDistanceInputWords546B13(target) != targetWords || *health != beforeHealth || target.HealthData != nil || target.ObjClass != object.ClassFood || target.ObjFlags != object.FlagDead|object.FlagNoUpdate|object.FlagDestroyed {
 						t.Fatal("enemy distance dependency changed raw object inputs, class, flags or health")

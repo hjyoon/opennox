@@ -31,7 +31,7 @@ func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 	unit.Direction1 = 0
 	unit.Shape.Circle.R = math.Float32frombits(1082130432)
 	unit.SpeedCur = math.Float32frombits(0x3f123456)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	s.SetFrame(0xfffffff0)
 	s.SetTickRate(30)
@@ -74,7 +74,7 @@ func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 	if !s.monsterMainCheckDodgeables547C50(unit, runtime) || probes != 1 {
 		t.Fatal("one original successful attempt")
 	}
-	if update.AIStackInd != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_TIME || update.AIStack[1].ArgU32(0) != 14 || update.AIStack[2].Type() != ai.ACTION_DODGE || update.AIStack[2].ArgPos(0) != want || update.AIStack[2].ArgU32(2) != 0 {
+	if update.AIStackIndex != 2 || update.AIStack[1].Type() != ai.DEPENDENCY_TIME || update.AIStack[1].ArgU32(0) != 14 || update.AIStack[2].Type() != ai.ACTION_DODGE || update.AIStack[2].ArgPos(0) != want || update.AIStack[2].ArgU32(2) != 0 {
 		t.Fatal("original wrapped timer and literal destination", update.GetAIStack())
 	}
 	if !bytes.Equal(before, unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit)))) {

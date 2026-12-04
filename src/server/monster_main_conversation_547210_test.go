@@ -66,7 +66,7 @@ func TestMonsterMainConversation547210HeldCursorDoesNotReplaySound(t *testing.T)
 		}
 	}
 	if *count != 1 || *update != before {
-		t.Fatalf("held cursor changed conversation: audio calls %d, stack index %d (want one call and unchanged index %d)", *count, update.AIStackInd, before.AIStackInd)
+		t.Fatalf("held cursor changed conversation: audio calls %d, stack index %d (want one call and unchanged index %d)", *count, update.AIStackIndex, before.AIStackIndex)
 	}
 }
 
@@ -88,10 +88,10 @@ func TestMonsterMainConversation547210OriginalWaitActionGate(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			s, unit, runtime, count := monsterConversationFixture547210(t)
 			update := unit.UpdateDataMonster()
-			update.AIStackInd = 1
+			update.AIStackIndex = 1
 			update.AIStack[1].Action = tc.action
 			if !tc.head {
-				update.AIStackInd = 2
+				update.AIStackIndex = 2
 				update.AIStack[2].Action = uint32(ai.ACTION_FACE_OBJECT)
 			}
 			before := *update
@@ -126,10 +126,10 @@ func TestMonsterMainConversationImpossible547210OriginalWaitActionGate(t *testin
 		t.Run(tc.name, func(t *testing.T) {
 			s, unit, _, _ := monsterConversationFixture547210(t)
 			update := unit.UpdateDataMonster()
-			update.AIStackInd = 1
+			update.AIStackIndex = 1
 			update.AIStack[1].Action = tc.action
 			if !tc.head {
-				update.AIStackInd = 2
+				update.AIStackIndex = 2
 				update.AIStack[2].Action = uint32(ai.ACTION_FACE_OBJECT)
 			}
 			before := *update

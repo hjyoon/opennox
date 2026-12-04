@@ -32,21 +32,21 @@ func TestUnitHuntNative5157A0StackAndUnrelatedFlags(t *testing.T) {
 	for _, flags := range []object.Flags{0, object.FlagNoUpdate, object.FlagDestroyed} {
 		unit.ObjFlags = flags
 		*update = MonsterUpdateData{
-			AIStackInd: 1, DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
+			AIStackIndex: 1, DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
 			AnimationFrameCount: 7, AnimationFrame: 1, AnimationFrameTicks: 2, AnimationFinished: 3,
-			MoveProgressFrame: 124, Field137: 137,
+			MoveProgressFrame: 124, ActionResetFrame: 137,
 		}
 		update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
 		update.AIStack[1].Action = uint32(ai.DEPENDENCY_TIME)
 		s.AI.StackChanged = false
 		s.UnitHunt5157A0(unit)
-		if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_HUNT ||
-			update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) || update.AIStack[0].Field5 != 0 || !s.AI.StackChanged {
-			t.Fatalf("flags=%#x stack=%+v index=%d changed=%t", flags, update.AIStack[0], update.AIStackInd, s.AI.StackChanged)
+		if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_HUNT ||
+			update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) || update.AIStack[0].Started != 0 || !s.AI.StackChanged {
+			t.Fatalf("flags=%#x stack=%+v index=%d changed=%t", flags, update.AIStack[0], update.AIStackIndex, s.AI.StackChanged)
 		}
 		if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
 			update.AnimationFrameCount != 7 || update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 ||
-			update.MoveProgressFrame != 901 || update.Field137 != 901 {
+			update.MoveProgressFrame != 901 || update.ActionResetFrame != 901 {
 			t.Fatal("Hunt did not preserve the real action-reset state")
 		}
 	}

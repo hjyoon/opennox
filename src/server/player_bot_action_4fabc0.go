@@ -84,7 +84,7 @@ var playerBotActionWords4FABC0 = [92]struct {
 // records fault before any stores, just as they do in the original function.
 func (unit *Object) PlayerBotActionToState4FABC0() byte {
 	monster := (*PlayerUpdateData)(unit.UpdateData).BotMonsterUpdate
-	index := monster.AIStackInd
+	index := monster.AIStackIndex
 	if index == -1 {
 		return 13
 	}

@@ -102,9 +102,9 @@ func TestMonsterActionPickupObject544B90CallbackReloadOrder(t *testing.T) {
 					cachedHead.SetArgs(wantPlaced)
 					switch mode {
 					case "new-update":
-						unit.UpdateData = unsafe.Pointer(&MonsterUpdateData{AIStackInd: 0})
+						unit.UpdateData = unsafe.Pointer(&MonsterUpdateData{AIStackIndex: 0})
 					case "new-head-index":
-						update.AIStackInd = 1
+						update.AIStackIndex = 1
 						update.AIStack[1].Action = uint32(ai.ACTION_PICKUP_OBJECT)
 						update.AIStack[1].SetArgs(original)
 					}

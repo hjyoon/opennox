@@ -58,7 +58,7 @@ func TestMonsterMainDodge547210ActualLegacyBinding(t *testing.T) {
 			}
 			head := update.AIStackHead()
 			destination := head.ArgPos(0)
-			if update.AIStackInd != 2 || update.AIStack[0].Type() != ai.ACTION_FIGHT ||
+			if update.AIStackIndex != 2 || update.AIStack[0].Type() != ai.ACTION_FIGHT ||
 				update.AIStack[1].Type() != ai.DEPENDENCY_TIME || update.AIStack[1].ArgU32(0) != 1431 ||
 				head.Type() != ai.ACTION_DODGE || destination.X != 300 || math.Abs(float64(destination.Y-300)) != 15 ||
 				head.ArgU32(2) != 0 || !srv.AI.StackChanged || unit.HealthData.Cur != 100 {

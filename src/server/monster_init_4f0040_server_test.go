@@ -96,7 +96,7 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"MonsterUpdateData.Pos95", unsafe.Offsetof(MonsterUpdateData{}.HomePosition), wantUpdatePosition},
 		{"MonsterUpdateData.HealthGraph103", unsafe.Offsetof(MonsterUpdateData{}.HealthSamples), wantUpdateHealthGraph},
 		{"MonsterUpdateData.MonsterDef", unsafe.Offsetof(MonsterUpdateData{}.MonsterDef), wantUpdateDef},
-		{"MonsterUpdateData.AIStackInd", unsafe.Offsetof(MonsterUpdateData{}.AIStackInd), wantUpdateStackIndex},
+		{"MonsterUpdateData.AIStackInd", unsafe.Offsetof(MonsterUpdateData{}.AIStackIndex), wantUpdateStackIndex},
 		{"MonsterUpdateData.AIStack", unsafe.Offsetof(MonsterUpdateData{}.AIStack), wantUpdateStack},
 		{"MonsterUpdateData.Aggression", unsafe.Offsetof(MonsterUpdateData{}.Aggression), wantUpdateAggression},
 		{"MonsterUpdateData.SightRange", unsafe.Offsetof(MonsterUpdateData{}.SightRange), wantUpdateSight},
@@ -109,7 +109,7 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"AIStackItem size", unsafe.Sizeof(AIStackItem{}), wantActionSize},
 		{"AIStackItem.Action", unsafe.Offsetof(AIStackItem{}.Action), 0},
 		{"AIStackItem.Args", unsafe.Offsetof(AIStackItem{}.Args), wantActionArgs},
-		{"AIStackItem.Field5", unsafe.Offsetof(AIStackItem{}.Field5), wantActionField5},
+		{"AIStackItem.Started", unsafe.Offsetof(AIStackItem{}.Started), wantActionField5},
 		{"MonsterDef size", unsafe.Sizeof(MonsterDef{}), wantMonsterDefSize},
 		{"MonsterDef.MeleeAttackRange112", unsafe.Offsetof(MonsterDef{}.MeleeAttackRange112), 112},
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
@@ -151,7 +151,7 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 	}
 	update := &MonsterUpdateData{
 		MonsterDef:         &MonsterDef{MeleeAttackRange112: 12.5},
-		AIStackInd:         0,
+		AIStackIndex:       0,
 		NPCSpeedSetting:    3,
 		InitialHealthScale: 1.5,
 		StatusFlags: object.MonStatusCanCastSpells |
@@ -196,8 +196,8 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 			t.Fatalf("health graph %d = %d", index, value)
 		}
 	}
-	if update.InitialAction != uint32(ai.ACTION_INVALID) || update.AIStackInd != 0 {
-		t.Fatalf("AI action/index = %d/%d", update.InitialAction, update.AIStackInd)
+	if update.InitialAction != uint32(ai.ACTION_INVALID) || update.AIStackIndex != 0 {
+		t.Fatalf("AI action/index = %d/%d", update.InitialAction, update.AIStackIndex)
 	}
 	item := &update.AIStack[0]
 	if item.Action != uint32(ai.ACTION_GUARD) || uint32(item.Args[0]) != 0x7fc12345 ||

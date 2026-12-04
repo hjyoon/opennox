@@ -248,11 +248,11 @@ func monsterXferCallbacks528DB0(cf *cryptfile.CryptFile, obj *server.Object, ver
 	}
 	for i, it := range callbacks[:count] {
 		if i == 2 {
-			low, err := monsterRWU16(cf, uint16(ud.Field305))
+			low, err := monsterRWU16(cf, uint16(ud.IdleCallbackDelayFrames))
 			if err != nil {
 				return fmt.Errorf("callback field305: %w", err)
 			}
-			ud.Field305 = ud.Field305&0xffff0000 | uint32(low)
+			ud.IdleCallbackDelayFrames = ud.IdleCallbackDelayFrames&0xffff0000 | uint32(low)
 		}
 		if !npc && version < 3 {
 			scriptCallbackInitRuntime4F5540(it.cb)
@@ -341,7 +341,7 @@ func monsterXferDefinitionCommon528DB0(cf *cryptfile.CryptFile, ud *server.Monst
 	if ud.Aggression, err = monsterRWF32(cf, ud.Aggression); err != nil {
 		return fmt.Errorf("aggression: %w", err)
 	}
-	ud.Aggression2 = ud.Aggression
+	ud.ConfiguredAggression = ud.Aggression
 	if version < actionNameVersion {
 		if ud.InitialAction, err = monsterRWU32(cf, ud.InitialAction); err != nil {
 			return fmt.Errorf("legacy AI action: %w", err)

@@ -11,7 +11,7 @@ import (
 func MonsterNPCAnimationNative533D00(unit *Object, runtime MonsterNPCAnimationNativeRuntime533D00) *MonsterAnim {
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	if uint32(unit.ObjSubClass)&0x10 != 0 {
-		item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(update.AIStackInd)*int(unsafe.Sizeof(update.AIStack[0]))))
+		item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(update.AIStackIndex)*int(unsafe.Sizeof(update.AIStack[0]))))
 		var frames, duration int32
 		switch item.Action {
 		case 16, 17:

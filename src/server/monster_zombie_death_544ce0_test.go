@@ -100,7 +100,7 @@ func TestMonsterActionDeadUpdate544EC0BurningZombiePriority(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	unit.PosVec = types.Ptf(321, 654)
 	update := unit.UpdateDataMonster()
-	update.Field137 = 1
+	update.ActionResetFrame = 1
 	update.ZombieReviveDelay = 2
 	update.CurrentEnemy = &Object{}
 	update.StatusFlags = object.MonStatusOnFire | object.MonStatusStayDead
@@ -150,7 +150,7 @@ func TestMonsterActionDeadUpdate544EC0ZombieRaiseGates(t *testing.T) {
 			s.SetFrame(test.frame)
 			unit := monsterActionTestObject50A910(t)
 			update := unit.UpdateDataMonster()
-			update.Field137 = test.deadFrame
+			update.ActionResetFrame = test.deadFrame
 			update.ZombieReviveDelay = test.duration
 			update.StatusFlags = test.status
 			if test.enemy {
@@ -181,7 +181,7 @@ func TestMonsterRaiseZombie534AB0RestoresActionAndFlags(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_DEAD)}
 	unit.ObjFlags = object.FlagEnabled | object.FlagDestroyed | object.FlagAllowOverlap |
 		object.FlagShort | object.FlagNoCollide | object.FlagDead
@@ -207,9 +207,9 @@ func TestMonsterRaiseZombie534AB0RestoresActionAndFlags(t *testing.T) {
 	if len(events) != 2 || events[0] != "audio" || events[1] != "health" {
 		t.Fatalf("events = %v, want [audio health]", events)
 	}
-	if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE ||
-		update.AIStack[1].Type() != ai.ACTION_GET_UP || update.Field137 != 77 {
-		t.Fatalf("raise action stack = %#v, frame=%d", update.GetAIStack(), update.Field137)
+	if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE ||
+		update.AIStack[1].Type() != ai.ACTION_GET_UP || update.ActionResetFrame != 77 {
+		t.Fatalf("raise action stack = %#v, frame=%d", update.GetAIStack(), update.ActionResetFrame)
 	}
 	if unit.ObjFlags.HasAny(blocked) || !unit.ObjFlags.HasAny(object.FlagEnabled|object.FlagDestroyed) {
 		t.Fatalf("raised zombie flags = %#x", unit.ObjFlags)
@@ -221,7 +221,7 @@ func TestMonsterRaiseZombie534AB0PreflightsStackCapacity(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = int8(len(update.AIStack) - 1)
+	update.AIStackIndex = int8(len(update.AIStack) - 1)
 	update.AIStack[len(update.AIStack)-2].Action = uint32(ai.ACTION_IDLE)
 	update.AIStack[len(update.AIStack)-1].Action = uint32(ai.ACTION_DEAD)
 	before := *update
@@ -241,9 +241,9 @@ func TestMonsterRaiseZombie534AB0PreflightsStackCapacity(t *testing.T) {
 	// a successful condition push, a failed GET_UP push and later effects.
 	want := before
 	want.AIStack[len(want.AIStack)-1].Action = uint32(ai.DEPENDENCY_UNINTERRUPTABLE)
-	want.AIStack[len(want.AIStack)-1].Field5 = 0
+	want.AIStack[len(want.AIStack)-1].Started = 0
 	if reason != "" || *update != want || !s.AI.StackChanged {
-		t.Fatalf("original capacity result = %q, stack=%d/%v", reason, update.AIStackInd, update.GetAIStack())
+		t.Fatalf("original capacity result = %q, stack=%d/%v", reason, update.AIStackIndex, update.GetAIStack())
 	}
 }
 
@@ -254,7 +254,7 @@ func TestScriptRaiseZombie516D00ClearsStayDeadBeforeRaise(t *testing.T) {
 	unit.ObjFlags = object.FlagDead
 	update := unit.UpdateDataMonster()
 	update.StatusFlags = object.MonStatusStayDead | object.MonStatusAlert
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
 	if !s.ScriptRaiseZombie516D00(unit, MonsterRaiseZombieRuntime534AB0{
 		IsZombie: func(*Object) bool {

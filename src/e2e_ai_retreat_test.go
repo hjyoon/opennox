@@ -58,7 +58,7 @@ func TestE2EAIRetreatSelfCastIdentity(t *testing.T) {
 	for _, mode := range []string{"valid", "nil-update", "nil-unit", "no-retreat", "no-head", "other-action", "other-spell", "other-target", "nil-target"} {
 		t.Run(mode, func(t *testing.T) {
 			unit, other := new(server.Object), new(server.Object)
-			update := &server.MonsterUpdateData{AIStackInd: 2}
+			update := &server.MonsterUpdateData{AIStackIndex: 2}
 			update.AIStack[0].Action = uint32(ai.ACTION_RETREAT)
 			update.AIStack[1].Action = uint32(ai.DEPENDENCY_UNINTERRUPTABLE)
 			update.AIStack[2].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
@@ -71,7 +71,7 @@ func TestE2EAIRetreatSelfCastIdentity(t *testing.T) {
 			case "no-retreat":
 				update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 			case "no-head":
-				update.AIStackInd = -1
+				update.AIStackIndex = -1
 			case "other-action":
 				update.AIStack[2].Action = uint32(ai.ACTION_CAST_SPELL_ON_LOCATION)
 			case "other-spell":
@@ -139,8 +139,8 @@ func TestE2EAIRetreatDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	fields := map[string]bool{"Cur": true, "Max": true, "Buffs": true, "HealthData": true, "CurrentEnemy": true,
-		"PreferredEnemy": true, "AIStack": true, "AIStackInd": true, "Action": true, "Args": true, "RetreatSpellReadyFrame": true,
-		"Field124": true, "MoveProgressFrame": true, "Field137": true, "AnimationFrame": true, "AnimationFrameTicks": true, "PosVec": true, "UpdateData": true,
+		"PreferredEnemy": true, "AIStack": true, "AIStackIndex": true, "Action": true, "Args": true, "RetreatSpellReadyFrame": true,
+		"Field124": true, "MoveProgressFrame": true, "ActionResetFrame": true, "AnimationFrame": true, "AnimationFrameTicks": true, "PosVec": true, "UpdateData": true,
 		"DamageSource": true, "DamageFrame": true, "Damage": true, "EnchantData": true}
 	calls := map[string]bool{"CallDamage": true, "ApplyEnchant": true, "BuffOn": true, "BuffOff": true,
 		"SetHealth": true, "SetMaxHealth": true, "MonsterPushAction": true, "MonsterPopAction": true,

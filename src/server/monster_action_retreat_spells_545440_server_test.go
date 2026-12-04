@@ -72,11 +72,11 @@ func TestMonsterRetreatServer545440SchedulesRealSelfCast(t *testing.T) {
 					}
 				}
 				head := update.AIStackHead()
-				if update.AIStackInd != wantIndex || head.Type() != wantAction ||
+				if update.AIStackIndex != wantIndex || head.Type() != wantAction ||
 					head.ArgU32(0) != uint32(spell.SPELL_HASTE) || head.ArgU32(1) != 0 ||
 					head.Args[2] != uintptr(unsafe.Pointer(unit)) || head.ArgObj(2) != unit ||
 					update.AIStack[1].Type() != ai.DEPENDENCY_UNINTERRUPTABLE || !s.AI.StackChanged {
-					t.Fatalf("real retreat self cast = %+v, index %d, changed %t", head, update.AIStackInd, s.AI.StackChanged)
+					t.Fatalf("real retreat self cast = %+v, index %d, changed %t", head, update.AIStackIndex, s.AI.StackChanged)
 				}
 				if update.AIStack[0] != retreat || update.CurrentEnemy != enemy ||
 					update.RetreatSpellReadyFrame != 109 || update.SelfBuffReadyFrame != 17 || update.OffensiveSpellReadyFrame != 19 || update.RelatedSpellReadyFrame != 23 ||
@@ -125,7 +125,7 @@ func TestMonsterRetreatServer545440OriginalSpellGatesStillFlee(t *testing.T) {
 			}
 			before, originalHead := update.RetreatSpellReadyFrame, update.AIStack[0]
 			s.MonsterActionRetreat545440(unit)
-			if update.AIStackInd != 2 || update.AIStack[0] != originalHead ||
+			if update.AIStackIndex != 2 || update.AIStack[0] != originalHead ||
 				update.AIStack[1].Type() != ai.DEPENDENCY_TIME ||
 				update.AIStack[1].ArgU32(0) < 220 || update.AIStack[1].ArgU32(0) > 280 ||
 				update.AIStack[2].Type() != ai.ACTION_FLEE || update.AIStack[2].ArgPos(0) != update.CurrentEnemy.PosVec ||
@@ -145,14 +145,14 @@ func TestMonsterRetreatServer545440RejectedSelfCastKeepsSelectorCooldown(t *test
 		}
 		t.Run(name, func(t *testing.T) {
 			s, unit, update := monsterRetreatSpellFixture545440(t, false)
-			update.AIStackInd = int8(len(update.AIStack) - 1 - remaining)
+			update.AIStackIndex = int8(len(update.AIStack) - 1 - remaining)
 			update.AIStackHead().Action = uint32(ai.ACTION_RETREAT)
 			s.MonsterActionRetreat545440(unit)
 			wantHead := ai.ACTION_RETREAT
 			if remaining == 1 {
 				wantHead = ai.DEPENDENCY_UNINTERRUPTABLE
 			}
-			if update.AIStackInd != int8(len(update.AIStack)-1) || update.AIStackHead().Type() != wantHead ||
+			if update.AIStackIndex != int8(len(update.AIStack)-1) || update.AIStackHead().Type() != wantHead ||
 				update.RetreatSpellReadyFrame != 109 || s.AI.StackChanged != (remaining == 1) {
 				t.Fatalf("rejected self cast must still consume selector cooldown without FLEE: head=%+v cooldown=%d changed=%t", update.AIStackHead(), update.RetreatSpellReadyFrame, s.AI.StackChanged)
 			}
@@ -165,7 +165,7 @@ func TestMonsterRetreatServer545440RecoveredDoesNotCast(t *testing.T) {
 	s, unit, update := monsterRetreatSpellFixture545440(t, false)
 	unit.HealthData.Cur = 50
 	s.MonsterActionRetreat545440(unit)
-	if update.AIStackInd != 0 || update.AIStackHead().Type() != ai.ACTION_IDLE || update.RetreatSpellReadyFrame != 100 || !s.AI.StackChanged {
+	if update.AIStackIndex != 0 || update.AIStackHead().Type() != ai.ACTION_IDLE || update.RetreatSpellReadyFrame != 100 || !s.AI.StackChanged {
 		t.Fatalf("recovered retreat must pop without casting: %+v cooldown %d", update.GetAIStack(), update.RetreatSpellReadyFrame)
 	}
 	runtime.KeepAlive(unit)

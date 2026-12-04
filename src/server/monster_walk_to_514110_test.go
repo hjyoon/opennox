@@ -125,7 +125,7 @@ func TestMonsterWalkTo514110PreservesGatesAndFullStackBehavior(t *testing.T) {
 func TestMonsterWalkToNative514110BuildsExactActionStack(t *testing.T) {
 	s := newMoverStateServer(t)
 	update := new(MonsterUpdateData)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
 	unit := &Object{
 		ObjClass:     object.ClassMonster,
@@ -140,8 +140,8 @@ func TestMonsterWalkToNative514110BuildsExactActionStack(t *testing.T) {
 	y := math.Float32frombits(0x45430000)
 	monsterWalkToNative514110(unit, x, y)
 
-	if update.AIStackInd != 1 {
-		t.Fatalf("AIStackInd = %d, want 1", update.AIStackInd)
+	if update.AIStackIndex != 1 {
+		t.Fatalf("AIStackInd = %d, want 1", update.AIStackIndex)
 	}
 	report := &update.AIStack[0]
 	if report.Type() != ai.ACTION_REPORT || report.Args != [4]uintptr{uintptr(ai.ACTION_FAR_MOVE_TO), 0, 0, 0} {

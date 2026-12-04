@@ -28,11 +28,11 @@ func unitFollowNativeFixture5158C0(t *testing.T) (*Server, *Object, *Object) {
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{
-		Action: uint32(ai.ACTION_WAIT),
-		Args:   [4]uintptr{1, 2, 3, 4},
-		Field5: 5,
+		Action:  uint32(ai.ACTION_WAIT),
+		Args:    [4]uintptr{1, 2, 3, 4},
+		Started: 5,
 	}
 	target := &Object{PosVec: types.Pointf{
 		X: math.Float32frombits(0x7fa12345),
@@ -54,8 +54,8 @@ func TestUnitFollowNative5158C0PreservesPointersAndExactPayload(t *testing.T) {
 	unitFollowNative5158C0(unit, target)
 
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd != 0 {
-		t.Fatalf("AIStackInd = %d, want 0", update.AIStackInd)
+	if update.AIStackIndex != 0 {
+		t.Fatalf("AIStackInd = %d, want 0", update.AIStackIndex)
 	}
 	head := update.AIStackHead()
 	if head == nil || head.Type() != ai.ACTION_ESCORT {
@@ -70,8 +70,8 @@ func TestUnitFollowNative5158C0PreservesPointersAndExactPayload(t *testing.T) {
 	if got := head.Args[2]; got != uintptr(unsafe.Pointer(target)) {
 		t.Fatalf("target = %#x, want native pointer %#x", got, uintptr(unsafe.Pointer(target)))
 	}
-	if head.Args[3] != 4 || head.Field5 != 0 {
-		t.Fatalf("untouched action tail = %#x/%d, want original fourth argument and reset Field5", head.Args[3], head.Field5)
+	if head.Args[3] != 4 || head.Started != 0 {
+		t.Fatalf("untouched action tail = %#x/%d, want original fourth argument and reset Field5", head.Args[3], head.Started)
 	}
 	if !s.AI.StackChanged {
 		t.Fatal("native action-stack callbacks did not mark the stack changed")
@@ -138,7 +138,7 @@ func TestUnitFollowNativeLayout5158C0(t *testing.T) {
 		{"AIStackItem size", unsafe.Sizeof(AIStackItem{}), wantActionSize},
 		{"AIStackItem.Action", unsafe.Offsetof(AIStackItem{}.Action), 0},
 		{"AIStackItem.Args", unsafe.Offsetof(AIStackItem{}.Args), wantActionArgs},
-		{"AIStackItem.Field5", unsafe.Offsetof(AIStackItem{}.Field5), wantActionField5},
+		{"AIStackItem.Started", unsafe.Offsetof(AIStackItem{}.Started), wantActionField5},
 		{"AIStackItem.Args element", unsafe.Sizeof(AIStackItem{}.Args[0]), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {

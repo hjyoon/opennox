@@ -141,7 +141,7 @@ func TestNativeMonsterPickupCABI544B90(t *testing.T) {
 				actor.ObjClass = object.ClassMonster
 				actor.UpdateData = unsafe.Pointer(data)
 				actor.PosVec = types.Ptf(math.Float32frombits(in.Origin[0]), math.Float32frombits(in.Origin[1]))
-				data.AIStackInd = int8(in.StackSlot)
+				data.AIStackIndex = int8(in.StackSlot)
 				head := data.AIStackHead()
 				head.Action = uint32(ai.ACTION_PICKUP_OBJECT)
 				if in.Item != nil {
@@ -155,7 +155,7 @@ func TestNativeMonsterPickupCABI544B90(t *testing.T) {
 				if got := cfixture.CallMonsterPickupNative544B90(route, actor); got != wantPop {
 					t.Fatalf("entry pop result = %d, want %d", got, wantPop)
 				}
-				if data.AIStackInd != max(wantPop, 0) || !world.AI.StackChanged {
+				if data.AIStackIndex != max(wantPop, 0) || !world.AI.StackChanged {
 					t.Fatal("the native pickup action was not popped")
 				}
 			})

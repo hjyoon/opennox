@@ -48,7 +48,7 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							unit.PosVec = types.Ptf(12.5, -6.25)
 							update.Aggression = 0.5
 							update.NearestEnemyDistanceBits = math.Float32bits(300)
-							update.AIStackInd = int8(index)
+							update.AIStackIndex = int8(index)
 							for i := range update.AIStack {
 								update.AIStack[i] = AIStackItem{Action: 4, Args: [4]uintptr{1, 2, 3, 4}}
 							}

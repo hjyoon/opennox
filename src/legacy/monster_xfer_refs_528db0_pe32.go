@@ -22,8 +22,8 @@ func resolveLegacyMonsterRefs528DB0(obj *server.Object) {
 	for i := 0; i < int(ud.PathTraversalCount) && i < len(refs.TraversalScriptIDs); i++ {
 		refs.TraversalScriptIDs[i] = int32(ud.PathTraversalNetCodes[i])
 	}
-	if int32(obj.ObjFlags) >= 0 && ud.AIStackInd >= 0 {
-		for i := 0; i <= int(ud.AIStackInd) && i < len(refs.AIObjects); i++ {
+	if int32(obj.ObjFlags) >= 0 && ud.AIStackIndex >= 0 {
+		for i := 0; i <= int(ud.AIStackIndex) && i < len(refs.AIObjects); i++ {
 			item := &ud.AIStack[i]
 			action := int(item.Action)
 			if action < 0 || action >= 72 {

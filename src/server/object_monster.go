@@ -16,9 +16,9 @@ import (
 )
 
 type AIStackItem struct {
-	Action uint32     // 0, 0
-	Args   [4]uintptr // 1, 4 (8, 12, 16)
-	Field5 uint32     // 5, 20
+	Action  uint32     // 0, 0
+	Args    [4]uintptr // 1, 4 (8, 12, 16)
+	Started uint32     // PE32 +0x14. 0050A311 clears the start flag on push and 0050A2CF checks it before cancellation.
 }
 
 func (s *AIStackItem) C() unsafe.Pointer {
@@ -168,68 +168,68 @@ type MonsterUpdateData struct {
 	NextEnemySightSoundFrame uint32 // PE32 offset 536. Enemy sight sound deadline updated at 005288EC.
 	PathRetryFrame           uint32 // PE32 offset 540. Frame of path status 1, used to time retries at 005444C4.
 
-	AIStackInd             int8                 // 136, 544
-	Field136_1             uint8                // 136, 545
-	Field136_2             uint16               // 136, 546
-	Field137               uint32               // 137, 548
-	AIStack                [24]AIStackItem      // 138, 552
-	Stamina                uint8                // 282, 1128; current monster stamina
-	SeenEnemyCount         uint8                // PE32 offset 0x469.
-	Field282_2             uint16               // 282, 1130
-	SeenEnemies            [16]*Object          // 283, 1132; native pointers, PE32 size/layout is unchanged
-	CurrentEnemy           *Object              // 299, 1196
-	PreviousEnemyNetCode   uint32               // PE32 offset 0x4B0.
-	LastEnemyScanFrame     uint32               // PE32 offset 0x4B4.
-	NextEnemyScanFrame     uint32               // PE32 offset 0x4B8.
-	EnemyInteractionFrame  uint32               // PE32 offset 0x4BC.
-	PreferredEnemy         *Object              // 304, 1216; native pointer, PE32 size/layout is unchanged
-	Field305               uint32               // 305, 1220
-	ScriptLookingForEnemy  ScriptCallback       // 306, 1224
-	ScriptEnemySighted     ScriptCallback       // 308, 1232
-	ScriptChangeFocus      ScriptCallback       // 310, 1240
-	ScriptIsHit            ScriptCallback       // 312, 1248
-	ScriptRetreat          ScriptCallback       // 314, 1256
-	ScriptDeath            ScriptCallback       // 316, 1264
-	ScriptCollision        ScriptCallback       // 318, 1272
-	ScriptHearEnemy        ScriptCallback       // 320, 1280
-	ScriptEndOfWaypoint    ScriptCallback       // 322, 1288
-	ScriptLostEnemy        ScriptCallback       // 324, 1296
-	Aggression             float32              // 326, 1304
-	Aggression2            float32              // 327, 1308
-	SightRange             float32              // 328, 1312
-	FollowRange            float32              // PE32 +0x524. Distance used by the retreat and escort checks at 0054570D and 00546519.
-	SpellAimAccuracy       float32              // PE32 +0x528. 005414AA computes aim variance as 1 minus this value.
-	NPCStrength            uint32               // PE32 +0x52C. NPC strength is the low byte read by 004FA006.
-	NPCSpeedSetting        float32              // PE32 +0x530. 004F02A0 scales it into the NPC's base movement speed.
-	RoamFlags              uint32               // PE32 +0x534. The original SetRoamFlag 00515C80 writes the low byte.
-	RetreatLevel           float32              // 334, 1336
-	UseDefaultRetreatLevel uint32               // PE32 +0x53C. Low byte 1 selects the definition's retreat level at 00529C9A.
-	ResumeLevel            float32              // 336, 1344
-	UseDefaultResumeLevel  uint32               // PE32 +0x544. Low byte 1 selects the definition's resume level at 00529CAB.
-	InitialHealthScale     float32              // PE32 +0x548. Applied to full health during initialization at 004F025A.
-	FleeRange              float32              // 339, 1356
-	InitialAction          uint32               // PE32 +0x550. The requested startup action, read at 004F0154.
-	Field341               uint32               // 341, 1364
-	Field342               uint32               // 342, 1368
-	Field343               uint32               // 343, 1372
-	Field344               uint32               // 344, 1376
-	Field345               uint32               // 345, 1380
-	Field346               uint32               // 346, 1384
-	Field347               uint32               // 347, 1388
-	Field348               uint32               // 348, 1392
-	Field349               uint32               // 349, 1396
-	Field350               uint32               // 350, 1400
-	Field351               uint32               // 351, 1404
-	Field352               uint32               // 352, 1408
-	Field353               uint32               // 353, 1412
-	Field354               uint32               // 354, 1416
-	Field355               uint32               // 355, 1420
-	Field356               uint32               // 356, 1424
-	Field357               uint32               // 357, 1428
-	Field358               uint32               // 358, 1432
-	Field359               uint32               // 359, 1436
-	StatusFlags            object.MonsterStatus // 360, 1440
-	DefinitionLoadOptions  uint32               // PE32 +0x5A4. Byte 0 selects full definition status at 00529C1E. Byte 1 skips health initialization at 00529BEB for dormant records.
+	AIStackIndex            int8                 // PE32 +0x220. Signed index of the top action, read by 00546862.
+	Field136_1              uint8                // 136, 545
+	Field136_2              uint16               // 136, 546
+	ActionResetFrame        uint32               // PE32 +0x224. The action reset records the game frame at 0050A149.
+	AIStack                 [24]AIStackItem      // 138, 552
+	Stamina                 uint8                // 282, 1128; current monster stamina
+	SeenEnemyCount          uint8                // PE32 offset 0x469.
+	Field282_2              uint16               // 282, 1130
+	SeenEnemies             [16]*Object          // 283, 1132; native pointers, PE32 size/layout is unchanged
+	CurrentEnemy            *Object              // 299, 1196
+	PreviousEnemyNetCode    uint32               // PE32 offset 0x4B0.
+	LastEnemyScanFrame      uint32               // PE32 offset 0x4B4.
+	NextEnemyScanFrame      uint32               // PE32 offset 0x4B8.
+	EnemyInteractionFrame   uint32               // PE32 offset 0x4BC.
+	PreferredEnemy          *Object              // 304, 1216; native pointer, PE32 size/layout is unchanged
+	IdleCallbackDelayFrames uint32               // PE32 +0x4C4. 00546873 reads the signed low word as the idle callback delay.
+	ScriptLookingForEnemy   ScriptCallback       // 306, 1224
+	ScriptEnemySighted      ScriptCallback       // 308, 1232
+	ScriptChangeFocus       ScriptCallback       // 310, 1240
+	ScriptIsHit             ScriptCallback       // 312, 1248
+	ScriptRetreat           ScriptCallback       // 314, 1256
+	ScriptDeath             ScriptCallback       // 316, 1264
+	ScriptCollision         ScriptCallback       // 318, 1272
+	ScriptHearEnemy         ScriptCallback       // 320, 1280
+	ScriptEndOfWaypoint     ScriptCallback       // 322, 1288
+	ScriptLostEnemy         ScriptCallback       // 324, 1296
+	Aggression              float32              // 326, 1304
+	ConfiguredAggression    float32              // PE32 +0x51C. Script setter 0051599A and map loader 00529107 preserve the configured value.
+	SightRange              float32              // 328, 1312
+	FollowRange             float32              // PE32 +0x524. Distance used by the retreat and escort checks at 0054570D and 00546519.
+	SpellAimAccuracy        float32              // PE32 +0x528. 005414AA computes aim variance as 1 minus this value.
+	NPCStrength             uint32               // PE32 +0x52C. NPC strength is the low byte read by 004FA006.
+	NPCSpeedSetting         float32              // PE32 +0x530. 004F02A0 scales it into the NPC's base movement speed.
+	RoamFlags               uint32               // PE32 +0x534. The original SetRoamFlag 00515C80 writes the low byte.
+	RetreatLevel            float32              // 334, 1336
+	UseDefaultRetreatLevel  uint32               // PE32 +0x53C. Low byte 1 selects the definition's retreat level at 00529C9A.
+	ResumeLevel             float32              // 336, 1344
+	UseDefaultResumeLevel   uint32               // PE32 +0x544. Low byte 1 selects the definition's resume level at 00529CAB.
+	InitialHealthScale      float32              // PE32 +0x548. Applied to full health during initialization at 004F025A.
+	FleeRange               float32              // 339, 1356
+	InitialAction           uint32               // PE32 +0x550. The requested startup action, read at 004F0154.
+	Field341                uint32               // 341, 1364
+	Field342                uint32               // 342, 1368
+	Field343                uint32               // 343, 1372
+	Field344                uint32               // 344, 1376
+	Field345                uint32               // 345, 1380
+	Field346                uint32               // 346, 1384
+	Field347                uint32               // 347, 1388
+	Field348                uint32               // 348, 1392
+	Field349                uint32               // 349, 1396
+	Field350                uint32               // 350, 1400
+	Field351                uint32               // 351, 1404
+	Field352                uint32               // 352, 1408
+	Field353                uint32               // 353, 1412
+	Field354                uint32               // 354, 1416
+	Field355                uint32               // 355, 1420
+	Field356                uint32               // 356, 1424
+	Field357                uint32               // 357, 1428
+	Field358                uint32               // 358, 1432
+	Field359                uint32               // 359, 1436
+	StatusFlags             object.MonsterStatus // 360, 1440
+	DefinitionLoadOptions   uint32               // PE32 +0x5A4. Byte 0 selects full definition status at 00529C1E. Byte 1 skips health initialization at 00529BEB for dormant records.
 
 	InversionCooldownMin      uint16 // PE32 offset 0x5A8.
 	InversionCooldownMax      uint16 // PE32 offset 0x5AA.
@@ -419,7 +419,7 @@ type MonsterUpdateData struct {
 }
 
 func (ud *MonsterUpdateData) GetAIStack() []AIStackItem {
-	ind := ud.AIStackInd
+	ind := ud.AIStackIndex
 	if ind < 0 {
 		return nil
 	}
@@ -427,7 +427,7 @@ func (ud *MonsterUpdateData) GetAIStack() []AIStackItem {
 }
 
 func (ud *MonsterUpdateData) AIStackHead() *AIStackItem {
-	ind := ud.AIStackInd
+	ind := ud.AIStackIndex
 	if ind < 0 {
 		return nil
 	}
@@ -449,7 +449,7 @@ func (ud *MonsterUpdateData) PrintAIStack(frame uint32, event string) {
 
 func (ud *MonsterUpdateData) SetAggression(v float32) {
 	ud.Aggression = v
-	ud.Aggression2 = v
+	ud.ConfiguredAggression = v
 }
 
 func (ud *MonsterUpdateData) DialogPortrait() string {
@@ -460,7 +460,7 @@ func (ud *MonsterUpdateData) HasAction(act ai.ActionType) bool { // nox_xxx_chec
 	if ud == nil {
 		return false
 	}
-	for i := ud.AIStackInd; i >= 0; i-- {
+	for i := ud.AIStackIndex; i >= 0; i-- {
 		if ud.AIStack[i].Type() == act {
 			return true
 		}
@@ -475,7 +475,7 @@ func (ud *MonsterUpdateData) HasScheduledAction(act ai.ActionType) bool { // nox
 	if ud == nil {
 		return false
 	}
-	for i := int(ud.AIStackInd) - 1; i >= 0; i-- {
+	for i := int(ud.AIStackIndex) - 1; i >= 0; i-- {
 		if ud.AIStack[i].Type() == act {
 			return true
 		}
@@ -485,10 +485,10 @@ func (ud *MonsterUpdateData) HasScheduledAction(act ai.ActionType) bool { // nox
 
 func (obj *Object) AIStackEmptyAndIdle() bool {
 	ud := obj.UpdateDataMonster()
-	return ud.AIStackInd == 0 && ai.ActionType(ud.AIStack[0].Action) == ai.ACTION_IDLE
+	return ud.AIStackIndex == 0 && ai.ActionType(ud.AIStack[0].Action) == ai.ACTION_IDLE
 }
 
-func (obj *Object) Sub_5343C0() bool {
+func (obj *Object) HasModerateAggression_5343C0() bool {
 	ud := obj.UpdateDataMonster()
 	return ud.Aggression < 0.66000003 && ud.Aggression > 0.33000001
 }
@@ -497,7 +497,7 @@ func (obj *Object) Nox_xxx_monsterCanAttackAtWill_534390() bool {
 	return obj.UpdateDataMonster().Aggression > 0.66000003
 }
 
-func (obj *Object) Sub_534440() bool {
+func (obj *Object) HasLowAggression_534440() bool {
 	// 00534458 tests x87 C0 alone, including unordered aggression.
 	value := obj.UpdateDataMonster().Aggression
 	return !(value >= 0.079999998)

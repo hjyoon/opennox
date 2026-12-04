@@ -89,7 +89,7 @@ func TestMonsterMainProgress547210DistanceAndUnsignedTimeout(t *testing.T) {
 				if calls != 2 || !update.StatusFlags.Has(object.MonStatusFrustrated) || update.AIStackHead().Type() != ai.ACTION_WAIT || update.AIStackHead().ArgU32(0) != tc.frame+20 {
 					t.Fatal("unsigned stalled transition missing")
 				}
-			} else if calls != 0 || update.AIStackInd != 0 || update.StatusFlags.Has(object.MonStatusFrustrated) {
+			} else if calls != 0 || update.AIStackIndex != 0 || update.StatusFlags.Has(object.MonStatusFrustrated) {
 				t.Fatal("non-stalled branch scheduled an action")
 			}
 			if tc.moved || tc.stalled {

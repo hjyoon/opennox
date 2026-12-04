@@ -42,7 +42,7 @@ func TestMonsterIdle546850UsesFullElapsedFrame(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls = 0
-			update.Field305 = tc.delay
+			update.IdleCallbackDelayFrames = tc.delay
 			update.AIStackHead().Args[0] = uintptr(tc.start)
 			s.SetFrame(tc.frame)
 			AIActionIdle{}.Update(unit)

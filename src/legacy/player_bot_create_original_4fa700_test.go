@@ -196,12 +196,12 @@ func playerBotCreateWorldNew4FA700(t *testing.T, row playerBotCreateRow4FA700, r
 	w.MUD2.BotPlayerUpdate = w.PUD2
 	w.Player.Info().SetPlayerClass(player.Class(row.Input.Class))
 	w.Player2.Info().SetPlayerClass(player.Class(2))
-	w.MUD.AIStackInd = row.Input.Index
-	w.MUD2.AIStackInd = 0
+	w.MUD.AIStackIndex = row.Input.Index
+	w.MUD2.AIStackIndex = 0
 	w.MUD.StatusFlags = object.MonsterStatus(row.Input.Status)
 	w.MUD2.StatusFlags = w.MUD.StatusFlags
-	w.MUD.Field137 = 100 - row.Input.Delta
-	w.MUD2.Field137 = w.MUD.Field137
+	w.MUD.ActionResetFrame = 100 - row.Input.Delta
+	w.MUD2.ActionResetFrame = w.MUD.ActionResetFrame
 	if row.Input.Index >= 0 {
 		w.MUD.AIStack[row.Input.Index].Action = row.Input.Action
 		w.MUD2.AIStack[row.Input.Index].Action = 31

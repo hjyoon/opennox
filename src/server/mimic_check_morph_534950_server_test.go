@@ -22,12 +22,12 @@ func TestMimicCheckMorph534950NativeFieldsAndHighPointers(t *testing.T) {
 	t.Cleanup(freeObj)
 	t.Cleanup(freeUpdate)
 	*obj = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), PosVec: types.Pointf{X: -0x1p-22}}
-	*update = MonsterUpdateData{AIStackInd: 23, StatusFlags: object.MonsterStatus(0x40000), Field137: 0xffffffff}
+	*update = MonsterUpdateData{AIStackIndex: 23, StatusFlags: object.MonsterStatus(0x40000), ActionResetFrame: 0xffffffff}
 	head := &update.AIStack[23]
 	// The scalar argument consumes exactly its low binary32 word; upper
 	// native-width bits in a uintptr slot must not alter the distance.
 	upper := ^uintptr(math.MaxUint32)
-	*head = AIStackItem{Action: 4, Args: [4]uintptr{upper | uintptr(math.Float32bits(8)), upper, 0xaabbccdd, 0x12345678}, Field5: 9}
+	*head = AIStackItem{Action: 4, Args: [4]uintptr{upper | uintptr(math.Float32bits(8)), upper, 0xaabbccdd, 0x12345678}, Started: 9}
 	before := *update
 	if unsafe.Sizeof(uintptr(0)) > 4 {
 		for _, ptr := range []unsafe.Pointer{obj.CObj(), unsafe.Pointer(update), head.C()} {
@@ -69,10 +69,10 @@ func TestMimicCheckMorph534950NativeMalformedStateFaultsBeforeDependencies(t *te
 	}{
 		{"nil object", nil},
 		{"nil update", &Object{}},
-		{"signed minimum index", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackInd: -128})}},
-		{"negative index", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackInd: -1})}},
-		{"first index past stack", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackInd: 24})}},
-		{"signed maximum index", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackInd: 127})}},
+		{"signed minimum index", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackIndex: -128})}},
+		{"negative index", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackIndex: -1})}},
+		{"first index past stack", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackIndex: 24})}},
+		{"signed maximum index", &Object{UpdateData: unsafe.Pointer(&MonsterUpdateData{AIStackIndex: 127})}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			defer func() {
@@ -120,8 +120,8 @@ func TestMimicCheckMorph534950ProductionStackResetAndAudio(t *testing.T) {
 		if id != 460 || kind != 0 || got != obj || pos != obj.PosVec {
 			t.Fatalf("production sound=%d/%d/%p/%v", id, kind, got, pos)
 		}
-		if srv.AI.StackChanged != wantChanged || update.Field137 != wantTimer {
-			t.Fatalf("audio sees timer/changed=%d/%v want=%d/%v", update.Field137, srv.AI.StackChanged, wantTimer, wantChanged)
+		if srv.AI.StackChanged != wantChanged || update.ActionResetFrame != wantTimer {
+			t.Fatalf("audio sees timer/changed=%d/%v want=%d/%v", update.ActionResetFrame, srv.AI.StackChanged, wantTimer, wantChanged)
 		}
 	})
 	for _, test := range []struct {
@@ -138,7 +138,7 @@ func TestMimicCheckMorph534950ProductionStackResetAndAudio(t *testing.T) {
 		{"full stack still sounds", ai.ACTION_FIGHT, 0x40000, 23, 23, ai.ACTION_FIGHT},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			*update = MonsterUpdateData{AIStackInd: test.index, StatusFlags: object.MonsterStatus(test.status), Field137: 100}
+			*update = MonsterUpdateData{AIStackIndex: test.index, StatusFlags: object.MonsterStatus(test.status), ActionResetFrame: 100}
 			for i := 0; i <= int(test.index); i++ {
 				update.AIStack[i].Action = uint32(test.action)
 			}
@@ -151,8 +151,8 @@ func TestMimicCheckMorph534950ProductionStackResetAndAudio(t *testing.T) {
 				wantTimer, wantChanged = 100, false
 			}
 			srv.MimicCheckMorph534950(obj)
-			if sounds != beforeSounds+1 || update.AIStackInd != test.wantIndex || update.AIStackHead().Type() != test.wantAction {
-				t.Fatalf("production sounds/index/head=%d/%d/%v", sounds-beforeSounds, update.AIStackInd, update.AIStackHead().Type())
+			if sounds != beforeSounds+1 || update.AIStackIndex != test.wantIndex || update.AIStackHead().Type() != test.wantAction {
+				t.Fatalf("production sounds/index/head=%d/%d/%v", sounds-beforeSounds, update.AIStackIndex, update.AIStackHead().Type())
 			}
 			var events int
 			srv.Audio.EachEvent(func(event *AudioEvent) {

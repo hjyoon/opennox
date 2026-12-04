@@ -368,7 +368,7 @@ func TestPlayerDamageMonsterBlockReady534340(t *testing.T) {
 			t.Fatalf("action=%d ready=%t want=%t", action, got, want)
 		}
 	}
-	ud.AIStackInd = -1
+	ud.AIStackIndex = -1
 	// The original reads Field132 for head -1; supply an invalid action.
 	ud.IdleSoundFrameOrAction = ^uint32(0)
 	if playerDamageMonsterBlockReady534340(target) {

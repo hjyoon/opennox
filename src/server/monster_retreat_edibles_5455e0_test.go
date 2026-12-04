@@ -177,10 +177,10 @@ func TestMonsterRetreatCheckEdibles5455E0RealStackCapacityAndCancel(t *testing.T
 				food := monsterActionTestObject50A910(t)
 				food.ObjClass = object.ClassFood
 				food.PosVec = types.Ptf(123, 245)
-				update.AIStackInd = int8(len(update.AIStack) - 1 - slots)
-				initialIndex := update.AIStackInd
+				update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
+				initialIndex := update.AIStackIndex
 				update.AIStackHead().Action = uint32(ai.ACTION_RETREAT)
-				update.AIStackHead().Field5 = 1
+				update.AIStackHead().Started = 1
 				originalHead := *update.AIStackHead()
 				var cancelCalls int
 				old, existed := aiActions[ai.ACTION_RETREAT]
@@ -226,8 +226,8 @@ func TestMonsterRetreatCheckEdibles5455E0RealStackCapacityAndCancel(t *testing.T
 					wantCancel = 1
 				}
 				if cancelCalls != wantCancel || s.AI.StackChanged != (slots > 0) ||
-					update.AIStackInd != initialIndex+int8(accepted) || update.AIStack[initialIndex] != originalHead {
-					t.Fatalf("real stack prefix: cancel=%d changed=%t index=%d want=%d", cancelCalls, s.AI.StackChanged, update.AIStackInd, initialIndex+int8(accepted))
+					update.AIStackIndex != initialIndex+int8(accepted) || update.AIStack[initialIndex] != originalHead {
+					t.Fatalf("real stack prefix: cancel=%d changed=%t index=%d want=%d", cancelCalls, s.AI.StackChanged, update.AIStackIndex, initialIndex+int8(accepted))
 				}
 				for index := 0; index < accepted; index++ {
 					item := &update.AIStack[int(initialIndex)+1+index]

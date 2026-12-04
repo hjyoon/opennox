@@ -36,9 +36,9 @@ func TestMonsterMainBlink547210EntryCallsImmediateServiceBeforeExistingFlee(t *t
 				},
 			})
 			if !handled || calls != 1 || randomCalls != 1 || update.RetreatSpellReadyFrame != 107 ||
-				update.AIStack != beforeStack || update.AIStackInd != 0 {
+				update.AIStack != beforeStack || update.AIStackIndex != 0 {
 				t.Fatalf("MainAI Blink = handled %t, cast %d, RNG %d, deadline %d, stack index %d",
-					handled, calls, randomCalls, update.RetreatSpellReadyFrame, update.AIStackInd)
+					handled, calls, randomCalls, update.RetreatSpellReadyFrame, update.AIStackIndex)
 			}
 		})
 	}

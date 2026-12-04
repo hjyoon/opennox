@@ -110,7 +110,7 @@ func monsterRoamDeadEndWaypoint545BB0(update *MonsterUpdateData, head *AIStackIt
 
 func (unit *Object) RoamDeadEnd545BB0(current *Waypoint, runtime MonsterRoamWaypointRuntime545B00) bool {
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	head := &update.AIStack[update.AIStackInd]
+	head := &update.AIStack[update.AIStackIndex]
 	mask := byte(head.Args[2])
 	if monsterRoamDeadEndWaypoint545BB0(update, head, current, mask, runtime.Random) {
 		return true

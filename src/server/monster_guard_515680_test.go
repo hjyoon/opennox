@@ -20,8 +20,8 @@ func TestMonsterGoPatrol515680RestoresGuardStack(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
-	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{123}, Field5: 1}
+	update.AIStackIndex = 0
+	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{123}, Started: 1}
 	update.SightRange = -1
 	p1 := types.Ptf(1529.25, 5045.5)
 	p2 := types.Ptf(1497.75, 5090.125)
@@ -30,8 +30,8 @@ func TestMonsterGoPatrol515680RestoresGuardStack(t *testing.T) {
 	if !s.MonsterGoPatrol515680(unit, p1, p2, distance) {
 		t.Fatal("live monster guard request was rejected")
 	}
-	if update.AIStackInd != 0 {
-		t.Fatalf("AIStackInd = %d, want 0", update.AIStackInd)
+	if update.AIStackIndex != 0 {
+		t.Fatalf("AIStackInd = %d, want 0", update.AIStackIndex)
 	}
 	head := update.AIStackHead()
 	if head.Type() != ai.ACTION_GUARD {

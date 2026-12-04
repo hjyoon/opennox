@@ -16,7 +16,7 @@ func (unit *Object) MonsterActionRoamStartNative545790() *MonsterUpdateData {
 // still use AIStackHead admission; this raw entry adds no bounds/null guard.
 func (unit *Object) MonsterActionRoamCancelNative5457C0() *MonsterUpdateData {
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(update.AIStackInd)*int(unsafe.Sizeof(AIStackItem{}))))
+	item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(update.AIStackIndex)*int(unsafe.Sizeof(AIStackItem{}))))
 	item.Args[0] = 0
 	return update
 }

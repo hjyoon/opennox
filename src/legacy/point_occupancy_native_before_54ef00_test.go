@@ -50,7 +50,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	unit.ObjClass, unit.ObjFlags, unit.XStatusFlags = object.ClassMonster, object.FlagActive, 0
 	unit.PosVec, unit.NewPos = *point, *point
 	unit.Shape.Kind, unit.Shape.Circle.R, unit.Shape.Circle.R2 = server.ShapeKindCircle, 10, 100
-	update.AIStackInd, update.AIStack[0].Action = 0, 0
+	update.AIStackIndex, update.AIStack[0].Action = 0, 0
 	update.SoundSet = unsafe.Pointer(sound)
 	if mode == "parent" {
 		srv.Map.Init()

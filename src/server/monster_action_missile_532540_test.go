@@ -15,7 +15,7 @@ func missileMonsterTestObject532540(t *testing.T) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_MISSILE_ATTACK)
 	update.MonsterDef = &MonsterDef{
 		MissileAttackRange212:    15,
@@ -318,8 +318,8 @@ func TestMonsterActionMissileUpdate532610ContainsInvalidMetadata(t *testing.T) {
 		name  string
 		setup func(*MonsterUpdateData)
 	}{
-		{name: "missing head", setup: func(update *MonsterUpdateData) { update.AIStackInd = -1 }},
-		{name: "head out of range", setup: func(update *MonsterUpdateData) { update.AIStackInd = int8(len(update.AIStack)) }},
+		{name: "missing head", setup: func(update *MonsterUpdateData) { update.AIStackIndex = -1 }},
+		{name: "head out of range", setup: func(update *MonsterUpdateData) { update.AIStackIndex = int8(len(update.AIStack)) }},
 		{name: "missing definition", setup: func(update *MonsterUpdateData) { update.MonsterDef = nil }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

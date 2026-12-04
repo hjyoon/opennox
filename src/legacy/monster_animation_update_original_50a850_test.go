@@ -460,7 +460,7 @@ func (f *animationFixture50A850) prepare(row *animationRow50A850) {
 		if i == 1 {
 			status, enemy = c.OtherStatus, c.OtherEnemy
 		}
-		f.updates[i].Value = server.MonsterUpdateData{AIStackInd: c.Head, StatusFlags: object.MonsterStatus(status)}
+		f.updates[i].Value = server.MonsterUpdateData{AIStackIndex: c.Head, StatusFlags: object.MonsterStatus(status)}
 		if c.Head >= 0 {
 			if int(c.Head) >= len(f.updates[i].Value.AIStack) {
 				f.t.Fatal("original head outside pinned matrix")

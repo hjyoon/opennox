@@ -183,7 +183,7 @@ func TestAnimationUpdateOrdinaryBindings50A850(t *testing.T) {
 					if i == 1 {
 						status, hasEnemy, state = c.OtherStatus, c.OtherEnemy, c.OtherState
 					}
-					*d = server.MonsterUpdateData{AIStackInd: c.Head, StatusFlags: object.MonsterStatus(status), WeaponEquipFlags: c.Equip, UnarmedAttackAnimationWord: uint32(c.Attack)}
+					*d = server.MonsterUpdateData{AIStackIndex: c.Head, StatusFlags: object.MonsterStatus(status), WeaponEquipFlags: c.Equip, UnarmedAttackAnimationWord: uint32(c.Attack)}
 					if hasEnemy {
 						d.CurrentEnemy = enemy
 					}

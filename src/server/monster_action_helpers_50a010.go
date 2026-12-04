@@ -14,7 +14,7 @@ func (obj *Object) MonsterActionGet50A020() ai.ActionType {
 		return ai.ACTION_INVALID
 	}
 	ud := obj.UpdateDataMonster()
-	ind := int(ud.AIStackInd)
+	ind := int(ud.AIStackIndex)
 	if ind < 0 || ind >= len(ud.AIStack) {
 		return ai.ACTION_INVALID
 	}
@@ -27,7 +27,7 @@ func (ud *MonsterUpdateData) MonsterActionPrevious50A040() ai.ActionType {
 	if ud == nil {
 		return ai.ACTION_INVALID
 	}
-	ind := int(ud.AIStackInd)
+	ind := int(ud.AIStackIndex)
 	if ind < 0 || ind >= len(ud.AIStack) {
 		return ai.ACTION_INVALID
 	}

@@ -95,7 +95,7 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 					unit.PosVec = types.Ptf(8640, -3120)
 					unit.Direction1, unit.Direction2 = 13, 29
 					update := unit.UpdateDataMonster()
-					*update = server.MonsterUpdateData{AIStackInd: 0}
+					*update = server.MonsterUpdateData{AIStackIndex: 0}
 					update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
 				}
 				selected, other := trigger, caller
@@ -116,13 +116,13 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 					t.Fatal(err)
 				}
 				update := selected.UpdateDataMonster()
-				if update.AIStackInd != 1 || update.AIStack[0] != before || update.AIStack[1].Type() != ai.ACTION_FACE_LOCATION || update.AIStack[1].Args != want {
-					t.Fatalf("script LookAt stack index=%d head=%+v want %08x", update.AIStackInd, update.AIStackHead(), want)
+				if update.AIStackIndex != 1 || update.AIStack[0] != before || update.AIStack[1].Type() != ai.ACTION_FACE_LOCATION || update.AIStack[1].Args != want {
+					t.Fatalf("script LookAt stack index=%d head=%+v want %08x", update.AIStackIndex, update.AIStackHead(), want)
 				}
-				if update.MoveProgressFrame != 702 || update.Field137 != 702 || selected.Direction1 != 13 || selected.Direction2 != 29 {
+				if update.MoveProgressFrame != 702 || update.ActionResetFrame != 702 || selected.Direction1 != 13 || selected.Direction2 != 29 {
 					t.Fatal("script LookAt skipped reset services or assigned facing immediately")
 				}
-				if other.UpdateDataMonster().AIStackInd != 0 || other.UpdateDataMonster().AIStack[0] != before {
+				if other.UpdateDataMonster().AIStackIndex != 0 || other.UpdateDataMonster().AIStack[0] != before {
 					t.Fatal("script LookAt resolved the wrong caller/trigger")
 				}
 			})

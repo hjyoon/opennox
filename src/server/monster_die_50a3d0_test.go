@@ -37,8 +37,8 @@ func TestMonsterDieNative50A3D0OrdinaryCoopMonster(t *testing.T) {
 	s.SetTickRate(30)
 
 	update := &MonsterUpdateData{
-		AIStackInd:  0,
-		StatusFlags: object.MonStatusAlert | object.MonStatusInjured | object.MonStatusRunning,
+		AIStackIndex: 0,
+		StatusFlags:  object.MonStatusAlert | object.MonStatusInjured | object.MonStatusRunning,
 	}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	unit := &Object{
@@ -84,7 +84,7 @@ func TestMonsterDieNative50A3D0OrdinaryCoopMonster(t *testing.T) {
 	if uint32(unit.ObjSubClass) != 0x202 {
 		t.Fatalf("monster subclass = %#x, want 0x202", unit.ObjSubClass)
 	}
-	if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.ACTION_DEAD ||
+	if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_DEAD ||
 		update.AIStack[1].Type() != ai.ACTION_DYING {
 		t.Fatalf("death action stack = %#v", update.GetAIStack())
 	}
@@ -96,7 +96,7 @@ func TestMonsterDieNative50A3D0PreflightsObservedMonster(t *testing.T) {
 	servers.Store(s.handle, s)
 	t.Cleanup(func() { servers.Delete(s.handle) })
 
-	update := &MonsterUpdateData{AIStackInd: 0}
+	update := &MonsterUpdateData{AIStackIndex: 0}
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: s.handle}
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	player := Player{Active: 1, PlayerInd: 7, CameraFollowObj: unit, StatusFlags: 2}
@@ -135,9 +135,9 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 	s.SetTickRate(30)
 
 	update := &MonsterUpdateData{
-		AIStackInd:  0,
-		LastHitCode: 2,
-		LastHitKind: 2,
+		AIStackIndex: 0,
+		LastHitCode:  2,
+		LastHitKind:  2,
 	}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	unit := &Object{
@@ -204,7 +204,7 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 	}
 	runtime.IsZombie = func(got *Object) bool {
 		record("is-zombie")
-		if got != unit || update.AIStackInd != 1 || update.AIStack[0].Type() != ai.ACTION_DEAD ||
+		if got != unit || update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_DEAD ||
 			update.AIStack[1].Type() != ai.ACTION_DYING {
 			t.Fatalf("IsZombie state = %p/%#v", got, update.GetAIStack())
 		}
@@ -290,7 +290,7 @@ func TestMonsterDieNative50A3D0SummonedDecaySkipsQuestRecheck(t *testing.T) {
 	servers.Store(s.handle, s)
 	t.Cleanup(func() { servers.Delete(s.handle) })
 	s.SetTickRate(30)
-	update := &MonsterUpdateData{AIStackInd: 0, StatusFlags: object.MonStatusSummoned}
+	update := &MonsterUpdateData{AIStackIndex: 0, StatusFlags: object.MonStatusSummoned}
 	unit := &Object{
 		ObjClass: object.ClassMonster, ObjSubClass: 0x2000,
 		UpdateData: unsafe.Pointer(update), serverHandle: s.handle,

@@ -76,7 +76,7 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 					unit.PosVec = types.Ptf(math.Float32frombits(vector.liveX), math.Float32frombits(vector.liveY))
 					unit.NewPos, unit.PrevPos, unit.SpeedCur = unit.PosVec, unit.PosVec, 10
 					*update = server.MonsterUpdateData{
-						Aggression: 0.5, AIStackInd: 0,
+						Aggression: 0.5, AIStackIndex: 0,
 						MoveProgressFrame: frame - elapsed, MoveProgressXBits: vector.oldX, MoveProgressYBits: vector.oldY,
 						InversionReadyFrame: frame + 1,
 					}
@@ -116,8 +116,8 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 					if stalled {
 						beforeUpdate.StatusFlags |= object.MonStatusFrustrated
 						// The real WAIT push also resets the original action timer.
-						beforeUpdate.Field137 = frame
-						beforeUpdate.AIStackInd = 1
+						beforeUpdate.ActionResetFrame = frame
+						beforeUpdate.AIStackIndex = 1
 						beforeUpdate.AIStack[1] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{uintptr(frame + uint32(duration))}}
 						if action == ai.ACTION_FLEE {
 							beforeUpdate.MoveAttemptFrame = frame

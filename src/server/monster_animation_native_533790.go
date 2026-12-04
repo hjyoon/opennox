@@ -7,7 +7,7 @@ import "unsafe"
 func MonsterAnimationNative533790(unit *Object, runtime MonsterAnimationNativeRuntime533790) int32 {
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	index := int32(8)
-	if head := update.AIStackInd; head != -1 {
+	if head := update.AIStackIndex; head != -1 {
 		item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(head)*int(unsafe.Sizeof(update.AIStack[0]))))
 		switch item.Action {
 		case 7, 8, 10, 13, 29, 36, 37:

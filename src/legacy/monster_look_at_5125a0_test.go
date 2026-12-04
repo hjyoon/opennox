@@ -45,7 +45,7 @@ func monsterLookAtFixture5125A0(t *testing.T) (*server.Server, *server.Object, *
 	*update = server.MonsterUpdateData{
 		DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
 		AnimationFrameCount: 7, AnimationFrame: 1, AnimationFrameTicks: 2, AnimationFinished: 3,
-		MoveProgressFrame: 124, Field137: 137, AIStackInd: 0,
+		MoveProgressFrame: 124, ActionResetFrame: 137, AIStackIndex: 0,
 	}
 	update.AIStack[0] = server.AIStackItem{
 		Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4},
@@ -74,18 +74,18 @@ func TestMonsterLookAtRealCWrapper5125A0NativeStack(t *testing.T) {
 			wantY := math.Float32bits(float32(float64(sine)*10 + float64(unit.PosVec.Y)))
 			t.Logf("actual LookAt C wrapper: unit=%p update=%p direction=%d", unit, update, direction)
 			Nox_xxx_monsterLookAt_5125A0(unit, direction)
-			if update.AIStackInd != 1 || update.AIStack[0] != previous {
-				t.Fatalf("previous stack changed: index=%d base=%+v", update.AIStackInd, update.AIStack[0])
+			if update.AIStackIndex != 1 || update.AIStack[0] != previous {
+				t.Fatalf("previous stack changed: index=%d base=%+v", update.AIStackIndex, update.AIStack[0])
 			}
 			head := &update.AIStack[1]
-			if head.Type() != ai.ACTION_FACE_LOCATION || head.Args != [4]uintptr{uintptr(wantX), uintptr(wantY), 0, 0} || head.Field5 != 0 {
+			if head.Type() != ai.ACTION_FACE_LOCATION || head.Args != [4]uintptr{uintptr(wantX), uintptr(wantY), 0, 0} || head.Started != 0 {
 				t.Fatalf("face action=%+v want coordinates %08x/%08x", head, wantX, wantY)
 			}
 			if unit.Direction1 != 13 || unit.Direction2 != 29 || !srv.AI.StackChanged {
 				t.Fatalf("direction changed immediately or push missing: %d/%d changed=%t", unit.Direction1, unit.Direction2, srv.AI.StackChanged)
 			}
 			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.AnimationFrameCount != 7 ||
-				update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 || update.MoveProgressFrame != 1400 || update.Field137 != 1400 {
+				update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 || update.MoveProgressFrame != 1400 || update.ActionResetFrame != 1400 {
 				t.Fatal("LookAt did not use real action-stack reset services")
 			}
 		})
@@ -100,7 +100,7 @@ func TestMonsterLookAtCResult5125A0NativeStack(t *testing.T) {
 			case "idle":
 				update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 			case "full":
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 			case "dead head":
 				update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
 			}
@@ -117,8 +117,8 @@ func TestMonsterLookAtCResult5125A0NativeStack(t *testing.T) {
 				index = 0
 			}
 			want := uintptr(unsafe.Pointer(&update.AIStack[index]))
-			if result != want || update.AIStackInd != int8(index) || !srv.AI.StackChanged {
-				t.Fatalf("C residual action=%x/index=%d want %x/%d", result, update.AIStackInd, want, index)
+			if result != want || update.AIStackIndex != int8(index) || !srv.AI.StackChanged {
+				t.Fatalf("C residual action=%x/index=%d want %x/%d", result, update.AIStackIndex, want, index)
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && result <= math.MaxUint32 {
 				t.Fatal("C residual lost native action address")
@@ -188,7 +188,7 @@ func TestMonsterLookAtRealCWrapper5125A0FaceActionCompletes(t *testing.T) {
 			srv, unit, update := monsterLookAtFixture5125A0(t)
 			unit.Direction1, unit.Direction2 = 0, 0
 			Nox_xxx_monsterLookAt_5125A0(unit, direction)
-			for tick := 0; tick < 32 && update.AIStackInd == 1; tick++ {
+			for tick := 0; tick < 32 && update.AIStackIndex == 1; tick++ {
 				oldDirection := unit.Direction2
 				srv.MonsterActionFaceLocation545210(unit)
 				// The normal unit update commits the pending facing each tick.
@@ -203,8 +203,8 @@ func TestMonsterLookAtRealCWrapper5125A0FaceActionCompletes(t *testing.T) {
 					}
 				}
 			}
-			if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_WAIT {
-				t.Fatalf("facing did not complete back to the previous WAIT: index=%d head=%+v", update.AIStackInd, update.AIStackHead())
+			if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_WAIT {
+				t.Fatalf("facing did not complete back to the previous WAIT: index=%d head=%+v", update.AIStackIndex, update.AIStackHead())
 			}
 		})
 	}

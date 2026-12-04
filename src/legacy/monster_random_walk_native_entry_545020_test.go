@@ -44,7 +44,7 @@ func TestMonsterRandomWalkNextPublicCNative545020(t *testing.T) {
 	t.Cleanup(free)
 	*def = server.MonsterDef{RunMultiplier96: 1.75, MoveSndFrameA100: 3, MoveSndFrameB104: 7}
 	unit.ObjSubClass, unit.Direction1, unit.Direction2, unit.SpeedCur = object.SubClass(0x400), 255, 13, 2.5
-	update.MonsterDef, update.SoundSet, update.AIStackInd = def, nil, 0
+	update.MonsterDef, update.SoundSet, update.AIStackIndex = def, nil, 0
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)
 	seed := 0
 	if mode == "confused" {

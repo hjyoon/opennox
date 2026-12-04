@@ -64,7 +64,7 @@ func TestMonsterRetreatMasterNativeProduction5456D0(t *testing.T) {
 			update.AIStack[i].Args[arg] = value
 		}
 	}
-	update.AIStackInd = int8(23 - slots)
+	update.AIStackIndex = int8(23 - slots)
 	update.AIStackHead().Action = uint32(ai.ACTION_RETREAT_TO_MASTER)
 	wantMove, wantPop := true, false
 	switch parts[0] {
@@ -96,18 +96,18 @@ func TestMonsterRetreatMasterNativeProduction5456D0(t *testing.T) {
 	}
 	wantUnit, wantUpdate, wantOwner, wantHealth := *unit, *update, *owner, *unit.HealthData
 	wantChanged := s.AI.StackChanged
-	wantHead := beforeUpdate.AIStackInd
+	wantHead := beforeUpdate.AIStackIndex
 	if wantPop {
 		wantHead--
 	} else if wantMove {
 		wantHead += int8(min(slots, 2))
 	}
-	if update.AIStackInd != wantHead {
-		t.Fatal("original action admission/capacity", update.AIStackInd, wantHead)
+	if update.AIStackIndex != wantHead {
+		t.Fatal("original action admission/capacity", update.AIStackIndex, wantHead)
 	}
 	if wantMove {
 		for index, action := range []ai.ActionType{ai.DEPENDENCY_OBJECT_FARTHER_THAN, ai.ACTION_MOVE_TO}[:min(slots, 2)] {
-			item := &update.AIStack[int(beforeUpdate.AIStackInd)+1+index]
+			item := &update.AIStack[int(beforeUpdate.AIStackIndex)+1+index]
 			if item.Type() != action || item.ArgObj(2) != owner {
 				t.Fatal("original action order or full native owner pointer", item.Type(), action, item.ArgObj(2), owner)
 			}

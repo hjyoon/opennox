@@ -290,7 +290,7 @@ func TestPlayerDamageSourceLessMissileBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			} else {
 				u := v.UpdateDataMonster()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
-				u.WeaponEquipFlags, u.ArmorEquipFlags, u.AIStackInd = weaponFlags, armorFlags, 0
+				u.WeaponEquipFlags, u.ArmorEquipFlags, u.AIStackIndex = weaponFlags, armorFlags, 0
 				u.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 				if armorFlags != 0 {
 					u.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)

@@ -119,7 +119,7 @@ func monsterDodgeAssertNative547C50(t *testing.T, sample float64, speed float32,
 		!reflect.DeepEqual(order, []string{"float", "integer", "ray", "obstacles", "tile"}) {
 		t.Fatalf("original first successful probe order changed: %v", order)
 	}
-	if update.AIStackInd != 2 || update.AIStack[0] != base || update.AIStack[1].Type() != ai.DEPENDENCY_TIME ||
+	if update.AIStackIndex != 2 || update.AIStack[0] != base || update.AIStack[1].Type() != ai.DEPENDENCY_TIME ||
 		update.AIStack[1].ArgU32(0) != frame+fps || update.AIStackHead().Type() != ai.ACTION_DODGE ||
 		!monsterDodgePointEqual547C50(update.AIStackHead().ArgPos(0), want) || update.AIStackHead().ArgU32(2) != 0 {
 		t.Errorf("original chopped native DODGE stack changed: %+v, want destination=%08x/%08x",
@@ -187,7 +187,7 @@ func TestMonsterMainDodgePrecision547C50NativeDefaultRNG(t *testing.T) {
 	for i := 0; i < count; i++ {
 		unit.PosVec, unit.NewPos = types.Ptf(100.00001, -200.00002), types.Ptf(100.00001, -200.00002)
 		unit.Shape.Circle.R, unit.Direction1 = math.Float32frombits(0x3fc00001), Dir16(byte(i))
-		update.AIStackInd = 0
+		update.AIStackIndex = 0
 		update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 		// 00416030 with bounds 2..3 is exact in binary64: original
 		// sealed table DWORD * binary32 scale, then +2. One step each
@@ -224,7 +224,7 @@ func TestMonsterMainDodgePrecision547C50NativeProgressBoundary(t *testing.T) {
 			unit.PosVec, unit.NewPos, unit.Shape.Circle.R, unit.Direction1 = types.Ptf(0, 0), types.Ptf(0, 0), 4, 0
 			*unit.HealthData = HealthData{Cur: 100, Field2: 100, Max: 100}
 			update.AIStack[0] = AIStackItem{Action: uint32(base)}
-			update.AIStackInd = 1
+			update.AIStackIndex = 1
 			update.AIStack[1].Action = uint32(ai.ACTION_MOVE_TO)
 			update.MoveProgressFrame = 0
 			floats, sides, rays, tiles := 0, 0, 0, 0

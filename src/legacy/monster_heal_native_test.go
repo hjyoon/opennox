@@ -85,11 +85,11 @@ func TestMonsterHealNativeCABI5411A0(t *testing.T) {
 				t.Fatalf("eligible visible ally was not stored, target=%p ally=%p", monsterHealSelection5411A0.Target, ally)
 			}
 			data.StatusFlags |= object.MonStatusCanHealSelf
-			data.AIStackInd, data.IdleSoundFrameOrAction = -1, uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
-			if got := callMonsterHealNative5411A0(route, caster); got != 0 || data.AIStackInd != -1 || monsterHealSelection5411A0.Target != ally {
+			data.AIStackIndex, data.IdleSoundFrameOrAction = -1, uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
+			if got := callMonsterHealNative5411A0(route, caster); got != 0 || data.AIStackIndex != -1 || monsterHealSelection5411A0.Target != ally {
 				t.Fatal("empty-head casting sentinel must block the self heal")
 			}
-			data.AIStackInd, data.IdleSoundFrameOrAction = 0, 0
+			data.AIStackIndex, data.IdleSoundFrameOrAction = 0, 0
 			if got := callMonsterHealNative5411A0(route, caster); got != 0 || monsterHealSelection5411A0.Target != ally {
 				t.Fatal("self heal must return zero and retain the previous ally scratch")
 			}

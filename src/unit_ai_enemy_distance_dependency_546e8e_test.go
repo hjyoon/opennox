@@ -60,7 +60,7 @@ func TestAIEnemyDistanceDependency546E8EIndependentComparisonModel(t *testing.T)
 						update := server.MonsterUpdateData{CurrentEnemy: &target, HeardSoundID: 71, HeardSoundFrame: 72}
 						high := uintptr(0x12345678)
 						high <<= 32
-						slot := server.AIStackItem{Action: 66, Args: [4]uintptr{high | uintptr(math.Float32bits(radius)), high | 7, uintptr(unsafe.Pointer(&unit)), high | 9}, Field5: 17}
+						slot := server.AIStackItem{Action: 66, Args: [4]uintptr{high | uintptr(math.Float32bits(radius)), high | 7, uintptr(unsafe.Pointer(&unit)), high | 9}, Started: 17}
 						if closer {
 							slot.Action = 63
 						}
@@ -116,7 +116,7 @@ func TestAIEnemyDistanceDependency546E8EMissingInputFaultPrefix(t *testing.T) {
 				}
 				high := uintptr(0x12345678)
 				high <<= 32
-				slot := &server.AIStackItem{Action: uint32(ai.DEPENDENCY_ENEMY_FARTHER_THAN), Args: [4]uintptr{high | 0x7fc12345, high | 7, uintptr(unsafe.Pointer(unit)), high | 9}, Field5: 17}
+				slot := &server.AIStackItem{Action: uint32(ai.DEPENDENCY_ENEMY_FARTHER_THAN), Args: [4]uintptr{high | 0x7fc12345, high | 7, uintptr(unsafe.Pointer(unit)), high | 9}, Started: 17}
 				if closer {
 					slot.Action = uint32(ai.DEPENDENCY_ENEMY_CLOSER_THAN)
 				}
@@ -177,7 +177,7 @@ func TestAIEnemyDistanceDependency546E8ECachedUpdateAndLiveEnemy(t *testing.T) {
 		} {
 			t.Run(label+"/"+tc.name, func(t *testing.T) {
 				cached.CurrentEnemy = tc.enemy
-				slot := server.AIStackItem{Action: 66, Args: [4]uintptr{0x40000000, 7, uintptr(unsafe.Pointer(unit)), 9}, Field5: 17}
+				slot := server.AIStackItem{Action: 66, Args: [4]uintptr{0x40000000, 7, uintptr(unsafe.Pointer(unit)), 9}, Started: 17}
 				beforeSlot, beforeCached, beforeOther := slot, *cached, *other
 				want := tc.far
 				if closer {

@@ -159,7 +159,7 @@ func TestMonsterCombatPredicatesOriginalActualC534020(t *testing.T) {
 				UpdateData: unsafe.Pointer(update), SpeedCur: math.Float32frombits(c.SpeedBits), Direction1: server.Dir16(c.Direction)}
 			*update = server.MonsterUpdateData{MonsterDef: def, Aggression: math.Float32frombits(c.AggressionBits),
 				StatusFlags: object.MonsterStatus(c.Status), WeaponEquipFlags: c.Weapons, ArmorEquipFlags: c.Armor,
-				AIStackInd: c.Head, IdleSoundFrameOrAction: c.Prefix528}
+				AIStackIndex: c.Head, IdleSoundFrameOrAction: c.Prefix528}
 			if c.Head >= 0 {
 				update.AIStack[c.Head].Action = c.Action
 			}

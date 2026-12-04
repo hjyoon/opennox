@@ -30,7 +30,7 @@ func scriptNSRoamFlagFixture515C80(t *testing.T) (*server.Object, *server.Monste
 	t.Cleanup(freeUpdate)
 	t.Cleanup(freeUnit)
 	*unit = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagEnabled, Extent: 0xf1234567, NetCode: 123, UpdateData: unsafe.Pointer(update)}
-	*update = server.MonsterUpdateData{RoamFlags: 0xdeadbeef, MoveProgressFrame: 51, Field137: 93, AIStackInd: 0, Aggression: .01, RetreatLevel: .98, ResumeLevel: 1}
+	*update = server.MonsterUpdateData{RoamFlags: 0xdeadbeef, MoveProgressFrame: 51, ActionResetFrame: 93, AIStackIndex: 0, Aggression: .01, RetreatLevel: .98, ResumeLevel: 1}
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{101, 102, 103, 104}}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(update)) <= math.MaxUint32) {
 		t.Fatalf("native script records are not above 4 GiB: unit=%p update=%p", unit, update)

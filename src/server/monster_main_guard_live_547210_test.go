@@ -31,7 +31,7 @@ func TestMonsterMainGuard547210UsesLivePredicatesButCachedStimulusRecord(t *test
 			cached.Aggression = 1
 			cached.CurrentEnemy = &Object{}
 			if !tc.wantQuery {
-				cached.AIStackInd = 1
+				cached.AIStackIndex = 1
 				cached.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 				cached.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			}
@@ -39,17 +39,17 @@ func TestMonsterMainGuard547210UsesLivePredicatesButCachedStimulusRecord(t *test
 			live.Aggression = tc.liveAggression
 			live.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 			if tc.liveGuard {
-				live.AIStackInd++
-				live.AIStack[live.AIStackInd].Action = uint32(ai.ACTION_GUARD)
+				live.AIStackIndex++
+				live.AIStack[live.AIStackIndex].Action = uint32(ai.ACTION_GUARD)
 			}
 			if tc.queuedAction != ai.ACTION_IDLE {
-				live.AIStackInd++
-				live.AIStack[live.AIStackInd].Action = uint32(tc.queuedAction)
+				live.AIStackIndex++
+				live.AIStack[live.AIStackIndex].Action = uint32(tc.queuedAction)
 			}
-			live.AIStackInd++
-			live.AIStack[live.AIStackInd].Action = uint32(ai.ACTION_WAIT)
+			live.AIStackIndex++
+			live.AIStack[live.AIStackIndex].Action = uint32(ai.ACTION_WAIT)
 			if tc.name == "replacement-head-guard" {
-				live.AIStack[live.AIStackInd].Action = uint32(ai.ACTION_GUARD)
+				live.AIStack[live.AIStackIndex].Action = uint32(ai.ACTION_GUARD)
 			}
 			unit.UpdateData = unsafe.Pointer(live)
 			before := *live

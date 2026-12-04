@@ -421,7 +421,7 @@ func TestMonsterReactiveOriginal545DA0(t *testing.T) {
 }
 func TestMonsterReactiveNativeLayout545DA0(t *testing.T) {
 	got := monsterReactiveOriginalLayout545DA0()
-	want := [8]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Offsetof(server.Object{}.DamageOrigin), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
+	want := [8]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Offsetof(server.Object{}.DamageOrigin), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}

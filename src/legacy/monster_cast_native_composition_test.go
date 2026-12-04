@@ -128,8 +128,8 @@ func TestMonsterCastNativeDefaultComposition(t *testing.T) {
 					*o = server.Object{ObjClass: class, ObjSubClass: sub, PosVec: position, VelVec: velocity, Direction1: dir1, Direction2: dir2, UpdateData: data, TypeInd: uint16(s.Types.IndByID("ImaginaryCaster") + 1)}
 				}
 				for i, u := range v.updates {
-					flags, accuracy, frame, ready, index, stack := u.StatusFlags, u.SpellAimAccuracy, u.AnimationFrame, u.AnimationFrameTicks, u.AIStackInd, u.AIStack
-					*u = server.MonsterUpdateData{StatusFlags: flags, SpellAimAccuracy: accuracy, AnimationFrame: frame, AnimationFrameTicks: ready, AIStackInd: index, AIStack: stack, MonsterDef: v.definitions[i], SoundSet: v.voice, BotPlayerUpdate: v.players[i], SpellPower: 3}
+					flags, accuracy, frame, ready, index, stack := u.StatusFlags, u.SpellAimAccuracy, u.AnimationFrame, u.AnimationFrameTicks, u.AIStackIndex, u.AIStack
+					*u = server.MonsterUpdateData{StatusFlags: flags, SpellAimAccuracy: accuracy, AnimationFrame: frame, AnimationFrameTicks: ready, AIStackIndex: index, AIStack: stack, MonsterDef: v.definitions[i], SoundSet: v.voice, BotPlayerUpdate: v.players[i], SpellPower: 3}
 					if !c.Input.VoiceAvailable {
 						u.SoundSet = nil
 					}

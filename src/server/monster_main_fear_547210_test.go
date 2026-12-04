@@ -35,7 +35,7 @@ func monsterMainFearFixture547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(-100, -200)}
 	update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
 	update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 7, 1, 2, 3
-	update.MoveProgressFrame, update.Field137 = 124, 137
+	update.MoveProgressFrame, update.ActionResetFrame = 124, 137
 	return s, unit, update
 }
 
@@ -50,7 +50,7 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 			switch mode {
 			case "idle":
 				update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-				update.Field137 = s.Frame()
+				update.ActionResetFrame = s.Frame()
 			case "fight":
 				update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 			case "object cast":
@@ -117,16 +117,16 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 				dependencyArgs = base.Args
 				dependencyArgs[0] = uintptr(ENCHANT_AFRAID)
 			}
-			if update.AIStackInd != int8(index+1) || dependency.Type() != ai.DEPENDENCY_IS_ENCHANTED ||
-				dependency.Args != dependencyArgs || dependency.Field5 != 0 ||
-				flee.Type() != ai.ACTION_FLEE || flee.Args != [4]uintptr{uintptr(math.Float32bits(unit.PosVec.X)), uintptr(math.Float32bits(unit.PosVec.Y)), 0, 0} || flee.Field5 != 0 {
+			if update.AIStackIndex != int8(index+1) || dependency.Type() != ai.DEPENDENCY_IS_ENCHANTED ||
+				dependency.Args != dependencyArgs || dependency.Started != 0 ||
+				flee.Type() != ai.ACTION_FLEE || flee.Args != [4]uintptr{uintptr(math.Float32bits(unit.PosVec.X)), uintptr(math.Float32bits(unit.PosVec.Y)), 0, 0} || flee.Started != 0 {
 				t.Fatalf("fear stack = %+v", update.GetAIStack())
 			}
 			if *unit != beforeUnit || update.CurrentEnemy != enemy || audioCalls != 1 || !s.AI.StackChanged {
 				t.Fatal("fear changed motion/enemy state, lost audio, or bypassed ordinary stack services")
 			}
 			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.AnimationFrameCount != 7 ||
-				update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 || update.MoveProgressFrame != 200 || update.Field137 != 200 {
+				update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 || update.MoveProgressFrame != 200 || update.ActionResetFrame != 200 {
 				t.Fatal("fear did not use the real action-reset services")
 			}
 		})
@@ -142,7 +142,7 @@ func TestMonsterMainFear547210MovementBoundary(t *testing.T) {
 			handled := s.MonsterMainNative547210(unit)
 			eligible := bits == 0x3c23d70a || bits == 0x3c23d70b || bits == 0x7f800000
 			if eligible {
-				if !handled || update.AIStackInd != 2 || update.AIStackHead().Type() != ai.ACTION_FLEE || !s.AI.StackChanged {
+				if !handled || update.AIStackIndex != 2 || update.AIStackHead().Type() != ai.ACTION_FLEE || !s.AI.StackChanged {
 					t.Fatal("ordered moving speed did not schedule fear")
 				}
 			} else if *update != before || s.AI.StackChanged {
@@ -191,7 +191,7 @@ func TestMonsterMainFear547210DoesNotDuplicateExistingFlee(t *testing.T) {
 	for _, index := range []int{0, 1, 5} {
 		t.Run(fmt.Sprintf("flee index:%d", index), func(t *testing.T) {
 			s, unit, update := monsterMainFearFixture547210(t)
-			update.AIStackInd = 5
+			update.AIStackIndex = 5
 			update.AIStack[5].Action = uint32(ai.ACTION_WAIT)
 			update.AIStack[index].Action = uint32(ai.ACTION_FLEE)
 			before := *update
@@ -215,10 +215,10 @@ func TestMonsterMainFear547210RejectedAndPartialPushStillReturnsAndSounds(t *tes
 			s, unit, update := monsterMainFearFixture547210(t)
 			switch mode {
 			case "full":
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 				update.AIStackHead().Action = uint32(ai.ACTION_WAIT)
 			case "one slot":
-				update.AIStackInd = int8(len(update.AIStack) - 2)
+				update.AIStackIndex = int8(len(update.AIStack) - 2)
 				update.AIStackHead().Action = uint32(ai.ACTION_WAIT)
 			case "dead head":
 				update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
@@ -237,7 +237,7 @@ func TestMonsterMainFear547210RejectedAndPartialPushStillReturnsAndSounds(t *tes
 				t.Fatal("rejected action push did not retain the fear early return and sound")
 			}
 			if mode == "one slot" {
-				if update.AIStackInd != int8(len(update.AIStack)-1) || update.AIStackHead().Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStackHead().ArgU32(0) != 11 || !s.AI.StackChanged {
+				if update.AIStackIndex != int8(len(update.AIStack)-1) || update.AIStackHead().Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStackHead().ArgU32(0) != 11 || !s.AI.StackChanged {
 					t.Fatal("partial fear push did not retain its dependency")
 				}
 			} else if *update != before || s.AI.StackChanged {
@@ -254,22 +254,22 @@ func TestMonsterMainFear547210PrefixGates(t *testing.T) {
 			switch mode {
 			case "idle throttle":
 				update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-				update.Field137 = 199
+				update.ActionResetFrame = 199
 			case "guard throttle":
 				update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
-				update.Field137 = 199
+				update.ActionResetFrame = 199
 			case "dead":
 				unit.ObjFlags |= object.FlagDead
 			case "uninterruptible":
-				update.AIStackInd = 1
+				update.AIStackIndex = 1
 				update.AIStack[0].Action = uint32(ai.DEPENDENCY_UNINTERRUPTABLE)
 				update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			case "no fear":
 				unit.Buffs = 1 << ENCHANT_HELD
 			case "invalid stack":
-				update.AIStackInd = int8(len(update.AIStack))
+				update.AIStackIndex = int8(len(update.AIStack))
 			case "negative stack":
-				update.AIStackInd = -1
+				update.AIStackIndex = -1
 			case "nonmonster":
 				unit.ObjClass = object.ClassPlayer
 			case "no update":
@@ -303,7 +303,7 @@ func (a monsterMainFearCancel547210) Cancel(unit *Object) { a.cancel(unit) }
 func TestMonsterMainFear547210CachesSoundPointerButReadsLiveEntryAndPostPushPosition(t *testing.T) {
 	s, unit, update := monsterMainFearFixture547210(t)
 	noxflags.SetGame(noxflags.GameModeCoop)
-	update.AIStack[0].Field5 = 1
+	update.AIStack[0].Started = 1
 	originalSound, replacementSound := [13]uint32{12: 100}, [13]uint32{12: 200}
 	update.SoundSet = unsafe.Pointer(&originalSound[0])
 	previous, exists := aiActions[ai.ACTION_WAIT]
@@ -343,7 +343,7 @@ func TestMonsterMainFear547210ReadsLiveActionStackAfterCursorCallback(t *testing
 			s, unit, update := monsterMainFearFixture547210(t)
 			noxflags.SetGame(noxflags.GameModeCoop)
 			update.AIStack[0].Action = uint32(ai.ACTION_FLEE)
-			replacement := &MonsterUpdateData{AIStackInd: 0}
+			replacement := &MonsterUpdateData{AIStackIndex: 0}
 			replacement.AIStack[0].Action = uint32(ai.ACTION_WAIT)
 			if replacementFlee {
 				replacement.AIStack[0].Action = uint32(ai.ACTION_FLEE)
@@ -358,7 +358,7 @@ func TestMonsterMainFear547210ReadsLiveActionStackAfterCursorCallback(t *testing
 				if *replacement != beforeReplacement || s.AI.StackChanged {
 					t.Fatal("fear ignored a live FLEE action")
 				}
-			} else if replacement.AIStackInd != 2 || replacement.AIStackHead().Type() != ai.ACTION_FLEE || replacement.AIStack[1].ArgU32(0) != 11 || !s.AI.StackChanged {
+			} else if replacement.AIStackIndex != 2 || replacement.AIStackHead().Type() != ai.ACTION_FLEE || replacement.AIStack[1].ArgU32(0) != 11 || !s.AI.StackChanged {
 				t.Fatal("fear consulted the stale FLEE stack")
 			}
 		})

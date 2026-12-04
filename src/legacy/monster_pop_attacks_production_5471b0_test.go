@@ -32,10 +32,10 @@ func TestMonsterPopAttacksProduction5471B0(t *testing.T) {
 						t.Cleanup(free)
 						unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
 						s.SetFrame(100)
-						update.AIStackInd = int8(index)
+						update.AIStackIndex = int8(index)
 						update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
 						update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 1, 2, 3
-						update.MoveProgressFrame, update.Field137 = 124, 137
+						update.MoveProgressFrame, update.ActionResetFrame = 124, 137
 						if index == -1 {
 							update.IdleSoundFrameOrAction = action
 						}
@@ -51,13 +51,13 @@ func TestMonsterPopAttacksProduction5471B0(t *testing.T) {
 						wantUnit, wantUpdate := *unit, *update
 						changed := index != 0
 						if changed {
-							wantUpdate.AIStackInd = 0
+							wantUpdate.AIStackIndex = 0
 							if index == -1 {
 								wantUpdate.AIStack[0].Action = 0
 							}
 							wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
 							wantUpdate.AnimationFrame, wantUpdate.AnimationFrameTicks, wantUpdate.AnimationFinished = 0, 0, 0
-							wantUpdate.MoveProgressFrame, wantUpdate.Field137 = 100, 100
+							wantUpdate.MoveProgressFrame, wantUpdate.ActionResetFrame = 100, 100
 						}
 						if monsterPopAttacksOverride5471B0 != nil {
 							t.Fatal("production Pop must remain bound")

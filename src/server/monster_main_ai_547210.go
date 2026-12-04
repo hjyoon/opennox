@@ -56,15 +56,15 @@ func (s *Server) MonsterMainNativeRuntime547210(unit *Object, runtime MonsterMai
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return false
 	}
 	head := update.AIStackHead()
 	if (head.Type() == ai.ACTION_IDLE || head.Type() == ai.ACTION_GUARD) &&
-		(byte(s.Frame())+byte(unit.NetCode)-byte(update.Field137))&0xf != 0 {
+		(byte(s.Frame())+byte(unit.NetCode)-byte(update.ActionResetFrame))&0xf != 0 {
 		return true
 	}
-	for i := int(update.AIStackInd) - 1; i >= 0; i-- {
+	for i := int(update.AIStackIndex) - 1; i >= 0; i-- {
 		if update.AIStack[i].Type() == ai.DEPENDENCY_UNINTERRUPTABLE {
 			return true
 		}
@@ -221,7 +221,7 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 // entry suppresses a duplicate retreat. Moving heads are left to the tracking
 // routine above because they also update the movement checkpoint frame and position.
 func (s *Server) monsterMainPassiveRetreatStackNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd < 0 || !update.HasAction(ai.ACTION_RETREAT) ||
+	if update.AIStackIndex < 0 || !update.HasAction(ai.ACTION_RETREAT) ||
 		unit.Buffs != 0 || update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
 		update.StatusFlags.HasAny(object.MonStatusCanCastSpells|object.MonStatusCanBlock|object.MonStatusBot) ||
 		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
@@ -250,7 +250,7 @@ func (s *Server) monsterMainPassiveRetreatRoamTracking547210(unit *Object, updat
 }
 
 func (s *Server) monsterMainPassiveRetreatRoamTrackingRuntime547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210) bool {
-	if update.AIStackInd < 0 || !update.HasAction(ai.ACTION_RETREAT) ||
+	if update.AIStackIndex < 0 || !update.HasAction(ai.ACTION_RETREAT) ||
 		unit.Buffs != 0 || update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
 		update.StatusFlags.HasAny(object.MonStatusCanCastSpells|object.MonStatusCanBlock|object.MonStatusBot) ||
 		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
@@ -428,7 +428,7 @@ func (s *Server) monsterMainPopAttackActions5471B0(unit *Object) {
 // 00547210 only performs movement-progress bookkeeping and its final food
 // search.
 func (s *Server) monsterMainActiveCombatStable547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210) bool {
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) ||
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) ||
 		!unit.ObjFlags.Has(object.FlagEnabled) || unit.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		unit.Buffs != 0 || update.CurrentEnemy == nil || update.MonsterDef == nil ||
 		update.StatusFlags&^(object.MonStatusAlert|object.MonStatusRunning|object.MonStatusInjured) != 0 ||
@@ -511,7 +511,7 @@ func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *Monst
 // cursor callbacks so a missing test hook can never be mistaken for a proved
 // no-op.
 func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210) bool {
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) ||
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) ||
 		!unit.ObjFlags.Has(object.FlagEnabled) || unit.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		unit.Buffs != 0 || unit.HasEnchant(ENCHANT_CONFUSED) || unit.HasEnchant(ENCHANT_AFRAID) ||
 		update.CurrentEnemy != nil || update.MonsterDef == nil || update.StatusFlags.Has(object.MonStatusBot) ||
@@ -578,7 +578,7 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 // aggression. Keep that inversion test exact and conservatively reject every
 // other state-changing branch before declaring the tick a no-op.
 func (s *Server) monsterMainPassiveCasterNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd != 0 ||
+	if update.AIStackIndex != 0 ||
 		(update.AIStack[0].Type() != ai.ACTION_IDLE && update.AIStack[0].Type() != ai.ACTION_GUARD) ||
 		unit.HasEnchant(ENCHANT_CONFUSED) || unit.HasEnchant(ENCHANT_AFRAID) ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
@@ -659,7 +659,7 @@ func (s *Server) monsterMainHasNearbyMissile547210(unit *Object, radius float32)
 // the remaining gates explicitly exclude shield blocking, definition-driven
 // dodging, mimic behavior, and an eligible low-health retreat.
 func (s *Server) monsterMainScriptedFaceNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return false
 	}
 	head := update.AIStackHead().Type()
@@ -699,7 +699,7 @@ func (s *Server) monsterMainScriptedFaceNoop547210(unit *Object, update *Monster
 // inside FleeRange. The cadence-driven food scan is completed by the caller
 // after this function proves that no earlier branch is active.
 func (s *Server) monsterMainAmbientIdleNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_IDLE ||
+	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_IDLE ||
 		unit.Buffs != 0 || update.StatusFlags != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
 		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
@@ -736,7 +736,7 @@ func (s *Server) monsterMainAmbientIdleNoop547210(unit *Object, update *MonsterU
 // low-aggression flee path, and the final cadence-driven food scan.
 // RANDOM_WALK itself is updated by the action dispatcher after main AI returns.
 func (s *Server) monsterMainLowAggressionRandomWalkNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_RANDOM_WALK ||
+	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_RANDOM_WALK ||
 		unit.Buffs != 0 || update.StatusFlags != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
 		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
@@ -770,8 +770,8 @@ func (s *Server) monsterMainLowAggressionRandomWalkNoop547210(unit *Object, upda
 // main AI has no independent state change left in this exact dialog state;
 // the action dispatcher below it still turns the NPC toward the player.
 func (s *Server) monsterMainDialogNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if !noxflags.HasGame(noxflags.GameModeCoop) || update.AIStackInd < 0 ||
-		int(update.AIStackInd) >= len(update.AIStack) ||
+	if !noxflags.HasGame(noxflags.GameModeCoop) || update.AIStackIndex < 0 ||
+		int(update.AIStackIndex) >= len(update.AIStack) ||
 		update.AIStackHead().Type() != ai.ACTION_FACE_OBJECT ||
 		unit.XStatusFlags&0x10 == 0 || unit.Buffs != 0 || update.CurrentEnemy != nil ||
 		update.StatusFlags&^object.MonStatusCanSeeFriends != 0 ||
@@ -796,7 +796,7 @@ func (s *Server) monsterMainDialogNoop547210(unit *Object, update *MonsterUpdate
 // This exact passive state cannot acquire an enemy, cast, retreat, block,
 // dodge, or change its stack before the final periodic food check.
 func (s *Server) monsterMainWaitNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_WAIT ||
+	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_WAIT ||
 		unit.Buffs != 0 ||
 		update.StatusFlags != 0 || update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
 		unit.InvFirstItem != nil || update.MonsterDef == nil ||
@@ -832,7 +832,7 @@ func (s *Server) monsterMainWaitNoop547210(unit *Object, update *MonsterUpdateDa
 // frustration branch remains unhandled because it can push randomized AI
 // actions.
 func (s *Server) monsterMainRoamTracking547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd != 0 || update.AIStack[0].Type() != ai.ACTION_ROAM ||
+	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_ROAM ||
 		unit.Buffs != 0 || update.StatusFlags != 0 ||
 		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
 		unit.ObjSubClass.AsMonster().Has(object.MonsterNPC) ||
@@ -874,7 +874,7 @@ func (s *Server) monsterMainRoamTracking547210(unit *Object, update *MonsterUpda
 // remaining implementation, even when the original geometry test would have
 // rejected that missile.
 func (s *Server) monsterMainQuiescentNoop547210(unit *Object, update *MonsterUpdateData) bool {
-	if update.AIStackInd != 0 ||
+	if update.AIStackIndex != 0 ||
 		(update.AIStack[0].Type() != ai.ACTION_IDLE && update.AIStack[0].Type() != ai.ACTION_GUARD) ||
 		unit.Buffs != 0 || update.CurrentEnemy != nil ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
@@ -939,7 +939,7 @@ func (s *Server) monsterMainPassiveAfterConversation547210(unit *Object, update 
 }
 
 func (s *Server) monsterMainPassiveNoopCore547210(unit *Object, update *MonsterUpdateData, conversationChecked, allowFaceAction, allowWaitAction bool) bool {
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return false
 	}
 	head := update.AIStackHead().Type()
@@ -1008,7 +1008,7 @@ func (s *Server) MonsterMainPassiveShopkeeper547210(unit *Object) bool {
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd != 0 ||
+	if update.AIStackIndex != 0 ||
 		(update.AIStack[0].Type() != ai.ACTION_IDLE && update.AIStack[0].Type() != ai.ACTION_GUARD) ||
 		update.CurrentEnemy != nil || update.StatusFlags != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||

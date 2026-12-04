@@ -10,8 +10,8 @@ import (
 func monsterAnimationIndex533790(update *MonsterUpdateData, mimic, plant, zombie bool) int {
 	// Keep the older private helper's invalid-head containment. The raw
 	// public entry retains the original signed native stack addressing.
-	if update.AIStackInd < -1 || int(update.AIStackInd) >= len(update.AIStack) {
-		update = &MonsterUpdateData{AIStackInd: -1, StatusFlags: update.StatusFlags, CurrentEnemy: update.CurrentEnemy}
+	if update.AIStackIndex < -1 || int(update.AIStackIndex) >= len(update.AIStack) {
+		update = &MonsterUpdateData{AIStackIndex: -1, StatusFlags: update.StatusFlags, CurrentEnemy: update.CurrentEnemy}
 	}
 	predicate := func(value bool) func(*Object) uint32 {
 		return func(*Object) uint32 {

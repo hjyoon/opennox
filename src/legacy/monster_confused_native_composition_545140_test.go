@@ -89,11 +89,11 @@ func TestMonsterConfusedPublicCComposition545140(t *testing.T) {
 			if input.Shoot != 0 {
 				def.MissileName148[0] = 'X'
 			}
-			update.AIStackInd = 0
+			update.AIStackIndex = 0
 			if input.Push < 0 {
-				update.AIStackInd = int8(len(update.AIStack) - 1)
+				update.AIStackIndex = int8(len(update.AIStack) - 1)
 			}
-			update.AIStack[update.AIStackInd] = server.AIStackItem{Action: uint32(ai.ACTION_CONFUSED)}
+			update.AIStack[update.AIStackIndex] = server.AIStackItem{Action: uint32(ai.ACTION_CONFUSED)}
 			update.AIStack[1].Action = 0xa5a50001
 			for i := range update.AIStack[1].Args {
 				value := uintptr(0x5a000101 + i)
@@ -134,12 +134,12 @@ func TestMonsterConfusedPublicCComposition545140(t *testing.T) {
 						t.Fatalf("original argument%d=%#x got=%#x", i, expected, value)
 					}
 				}
-				expectedInd := beforeUpdate.AIStackInd
+				expectedInd := beforeUpdate.AIStackIndex
 				pushed := input.Push == 1 && (input.Melee != 0 || input.Shoot != 0)
 				if pushed {
 					expectedInd++
 				}
-				if update.AIStackInd != expectedInd || s.AI.StackChanged != pushed {
+				if update.AIStackIndex != expectedInd || s.AI.StackChanged != pushed {
 					t.Fatal("real native stack push/capacity state differs")
 				}
 				if got := s.Rand.Logic.IntClamp(0, 100); got != expectNext {

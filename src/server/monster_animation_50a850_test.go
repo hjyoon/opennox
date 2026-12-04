@@ -38,7 +38,7 @@ func TestMonsterAnimationIndex533790(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			update := &MonsterUpdateData{AIStackInd: 0, StatusFlags: tc.status}
+			update := &MonsterUpdateData{AIStackIndex: 0, StatusFlags: tc.status}
 			update.AIStack[0].Action = uint32(tc.action)
 			if tc.enemy {
 				update.CurrentEnemy = &Object{}
@@ -88,7 +88,7 @@ func TestMonsterUpdateNonNPCAnim50A850ZeroFrames(t *testing.T) {
 
 func TestMonsterUpdateNPCAnim50A850GuardCompletesEmptyAnimation(t *testing.T) {
 	s := &Server{}
-	update := &MonsterUpdateData{AIStackInd: 0}
+	update := &MonsterUpdateData{AIStackIndex: 0}
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	unit := &Object{
 		ObjClass:    object.ClassMonster,
@@ -108,7 +108,7 @@ func TestMonsterUpdateNPCAnim50A850UsesPlayerFrames(t *testing.T) {
 	s := &Server{}
 	s.Types.playerAnimFrames = make([][2]int, len(playerAnimTypes))
 	s.Types.playerAnimFrames[21] = [2]int{3, 1}
-	update := &MonsterUpdateData{AIStackInd: 0}
+	update := &MonsterUpdateData{AIStackIndex: 0}
 	update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
 	unit := &Object{
 		ObjClass:    object.ClassMonster,
@@ -132,7 +132,7 @@ func TestMonsterUpdateNPCAnim50A850AttackDefersCompletionToWeapon(t *testing.T) 
 	for _, action := range []ai.ActionType{ai.ACTION_MELEE_ATTACK, ai.ACTION_MISSILE_ATTACK} {
 		for _, done := range []byte{0, 1, 255} {
 			s := &Server{}
-			update := &MonsterUpdateData{AIStackInd: 0, AnimationFrameCount: 7, AnimationFrame: 3, AnimationFrameTicks: 2, AnimationFinished: done}
+			update := &MonsterUpdateData{AIStackIndex: 0, AnimationFrameCount: 7, AnimationFrame: 3, AnimationFrameTicks: 2, AnimationFinished: done}
 			update.AIStack[0].Action = uint32(action)
 			unit := &Object{
 				ObjClass:    object.ClassMonster,
@@ -152,7 +152,7 @@ func TestMonsterUpdateNPCAnim50A850AttackDefersCompletionToWeapon(t *testing.T) 
 
 func TestMonsterUpdateNPCAnim50A850CompletedNonAttackRemainsStopped(t *testing.T) {
 	for _, action := range []ai.ActionType{ai.ACTION_GUARD, ai.ACTION_CAST_SPELL_ON_OBJECT, ai.ACTION_DYING} {
-		update := &MonsterUpdateData{AIStackInd: 0, AnimationFrameCount: 7, AnimationFrame: 3, AnimationFrameTicks: 2, AnimationFinished: 1}
+		update := &MonsterUpdateData{AIStackIndex: 0, AnimationFrameCount: 7, AnimationFrame: 3, AnimationFrameTicks: 2, AnimationFinished: 1}
 		update.AIStack[0].Action = uint32(action)
 		unit := &Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC), UpdateData: unsafe.Pointer(update)}
 		before := *update

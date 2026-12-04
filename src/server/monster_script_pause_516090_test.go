@@ -122,11 +122,11 @@ func TestMonsterScriptPause516090NativeStack(t *testing.T) {
 	}
 
 	s.MonsterScriptPause516090(unit, 10)
-	if update.AIStackInd != 2 ||
+	if update.AIStackIndex != 2 ||
 		update.AIStack[0].Type() != ai.ACTION_WAIT ||
 		update.AIStack[1].Type() != ai.ACTION_REPORT || update.AIStack[1].ArgU32(0) != uint32(ai.ACTION_WAIT) ||
 		update.AIStack[2].Type() != ai.ACTION_WAIT || update.AIStack[2].ArgU32(0) != 110 || !s.AI.StackChanged {
-		t.Fatalf("pause stack = %#v index %d changed %t", update.AIStack[:3], update.AIStackInd, s.AI.StackChanged)
+		t.Fatalf("pause stack = %#v index %d changed %t", update.AIStack[:3], update.AIStackIndex, s.AI.StackChanged)
 	}
 	runtime.KeepAlive(unit)
 }

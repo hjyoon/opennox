@@ -284,9 +284,9 @@ func TestMonsterRetreatServer545440FallbackUsesRealCancelAndStackGates(t *testin
 		t.Run(fmt.Sprintf("slots_%d", slots), func(t *testing.T) {
 			s, unit, update := monsterRetreatSpellFixture545440(t, false)
 			update.StatusFlags = 0
-			update.AIStackInd = int8(len(update.AIStack) - 1 - slots)
+			update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 			update.AIStackHead().Action = uint32(ai.ACTION_RETREAT)
-			update.AIStackHead().Field5 = 1
+			update.AIStackHead().Started = 1
 			second := &Object{PosVec: types.Ptf(-70, 80)}
 			var cancelCalls int
 			old, existed := aiActions[ai.ACTION_RETREAT]
@@ -319,7 +319,7 @@ func TestMonsterRetreatServer545440FallbackUsesRealCancelAndStackGates(t *testin
 				if cancelCalls != 1 || !s.AI.StackChanged || update.CurrentEnemy != second {
 					t.Fatalf("real Cancel prefix: calls=%d changed=%t enemy=%p", cancelCalls, s.AI.StackChanged, update.CurrentEnemy)
 				}
-				index := int(update.AIStackInd)
+				index := int(update.AIStackIndex)
 				if slots == 1 {
 					if update.AIStackHead().Type() != ai.DEPENDENCY_TIME {
 						t.Fatal("one slot lost accepted TIME")

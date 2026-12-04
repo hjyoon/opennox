@@ -84,7 +84,7 @@ func TestMonsterRetreatFoodArrival5443F0VisiblePassiveContract(t *testing.T) {
 						wantActions := []ai.ActionType{ai.DEPENDENCY_NOT_CORNERED, ai.ACTION_RETREAT,
 							ai.DEPENDENCY_NOT_HEALTHY, ai.DEPENDENCY_NO_VISIBLE_ENEMY,
 							ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION, ai.ACTION_PICKUP_OBJECT, ai.ACTION_MOVE_TO}
-						if int(update.AIStackInd)+1 != len(wantActions) {
+						if int(update.AIStackIndex)+1 != len(wantActions) {
 							t.Fatalf("actual retreat stack=%+v", update.GetAIStack())
 						}
 						for index, action := range wantActions {

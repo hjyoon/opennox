@@ -12,7 +12,7 @@ func faceActionTestObject545210(t *testing.T, action ai.ActionType) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(action)
 	unit.PosVec = types.Ptf(10, 20)
 	return unit

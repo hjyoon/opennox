@@ -58,7 +58,7 @@ func TestScriptMoveNative5123C0ReusedObjectTargetFullWidth(t *testing.T) {
 					}
 					unitBefore, targetBefore, waypointBefore := *unit, *target, *waypoint
 					for cycle := 0; cycle < 64; cycle++ {
-						update.AIStackInd = 0
+						update.AIStackIndex = 0
 						update.RoamFlags = 0xdeadbea5
 						update.CurrentEnemy, update.PreferredEnemy = target, target
 						for i := range update.AIStack {
@@ -94,7 +94,7 @@ func TestScriptMoveNative5123C0ReusedObjectTargetFullWidth(t *testing.T) {
 						if move.Args[2] != 0 {
 							t.Fatalf("cycle %d: cleared target = %#x, want full-width nil; refresh would read flags at %#x (original target %p)", cycle, move.Args[2], move.Args[2]+unsafe.Offsetof(Object{}.ObjFlags), target)
 						}
-						if update.AIStackInd != int8(moveIndex) || update.AIStack != want {
+						if update.AIStackIndex != int8(moveIndex) || update.AIStack != want {
 							t.Fatalf("cycle %d: unrelated reused arguments or stack layout changed", cycle)
 						}
 						if got := s.MonsterActionRefresh50A910(unit); got != 0 || update.AIStack != want {

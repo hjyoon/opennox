@@ -18,7 +18,7 @@ func TestMonsterIdleSound5469B0SchedulesAndPlays(t *testing.T) {
 	update.Aggression = 0.5
 	update.NearestEnemyDistanceBits = math.Float32bits(300)
 	update.IdleSoundFrameOrAction = 100
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	soundSet, freeSoundSet := alloc.MakeHigh([]uint32{}, 5)
 	defer freeSoundSet()
@@ -66,7 +66,7 @@ func TestMonsterIdleSound5469B0Gates(t *testing.T) {
 			update.Aggression = 0.5
 			update.NearestEnemyDistanceBits = math.Float32bits(100)
 			update.IdleSoundFrameOrAction = 100
-			update.AIStackInd = 0
+			update.AIStackIndex = 0
 			update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 			tc.setup(unit, update)
 			monsterIdleSound5469B0(unit, monsterIdleSoundHooks5469B0{

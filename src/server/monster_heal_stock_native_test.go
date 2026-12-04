@@ -126,7 +126,7 @@ func testMonsterHealSelectionStock5411A0(t *testing.T, in monsterHealOriginalInp
 	}
 	if in.AlreadyCasting != 0 {
 		if useEmptyStack {
-			update.AIStackInd = -1
+			update.AIStackIndex = -1
 			update.IdleSoundFrameOrAction = uint32(ai.ACTION_CAST_DURATION_SPELL)
 		} else {
 			update.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)

@@ -30,7 +30,7 @@ func TestMonsterActionRefreshExport50A910PreservesNativePointers(t *testing.T) {
 	destroyed := &server.Object{ObjFlags: object.FlagDestroyed}
 	unit.UpdateData = unsafe.Pointer(update)
 	update.PreferredEnemy = destroyed
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_FACE_OBJECT)
 	update.AIStack[0].Args[0] = uintptr(unsafe.Pointer(destroyed))
 
@@ -46,7 +46,7 @@ func TestMonsterActionRefreshExport50A910PreservesNativePointers(t *testing.T) {
 		}
 	}
 
-	Nox_xxx_mobAction_50A910(unit)
+	RefreshMonsterAction_50A910(unit)
 	if update.PreferredEnemy != nil {
 		t.Fatalf("destroyed preferred enemy survived: %p", update.PreferredEnemy)
 	}

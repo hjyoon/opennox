@@ -81,7 +81,7 @@ func monsterActionMissileUpdate532610(unit *Object, hooks monsterActionMissileUp
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	// The existing hook API contains invalid action metadata before invoking
 	// services. The public native entry retains the original raw record access.
-	if uint8(unit.ObjSubClass)&16 == 0 && (update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) || update.MonsterDef == nil) {
+	if uint8(unit.ObjSubClass)&16 == 0 && (update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) || update.MonsterDef == nil) {
 		if hooks.pop != nil {
 			hooks.pop()
 		}

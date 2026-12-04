@@ -13,7 +13,7 @@ import (
 
 func retreatToMasterMonster5456D0() (*Object, *Object) {
 	owner := &Object{PosVec: types.Ptf(100, 0)}
-	update := &MonsterUpdateData{AIStackInd: 0, FollowRange: 20, ResumeLevel: 0.5}
+	update := &MonsterUpdateData{AIStackIndex: 0, FollowRange: 20, ResumeLevel: 0.5}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_RETREAT_TO_MASTER)}
 	unit := &Object{
 		ObjClass:   object.ClassMonster,

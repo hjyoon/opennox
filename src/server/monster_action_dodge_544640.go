@@ -27,7 +27,7 @@ func monsterActionDodge544640(unit *Object, hooks monsterActionDodgeHooks544640)
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return false
 	}
 	head := update.AIStackHead()

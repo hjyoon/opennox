@@ -10,7 +10,7 @@ func TestMonsterMainGuard547210AlreadyProbedPrefixDoesNotRepeat(t *testing.T) {
 	s, unit, update := monsterScriptHitFixture515A30(t)
 	s.SetFrame(208)
 	update.Aggression = 1
-	update.AIStackInd = 1
+	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	update.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 	s.monsterMainGuardEnemyStimulus547210(unit, update, MonsterMainRuntime547210{

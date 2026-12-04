@@ -245,7 +245,7 @@ func TestPlayerDamageNPCZapRayShieldCachedFlagsLiveItem4E17B0(t *testing.T) {
 				for _, broken := range []bool{false, true} {
 					t.Run(fmt.Sprintf("%s/%s/raw-%d/broken-%t", owner, facing, raw, broken), func(t *testing.T) {
 						target, source, ray, cached, r := npcZapRayFixture4E17B0(t, owner)
-						cached.ArmorEquipFlags, cached.AIStackInd = 0x2000000, 1
+						cached.ArmorEquipFlags, cached.AIStackIndex = 0x2000000, 1
 						cached.AIStack[1].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 						first, afterAudio, afterBalance := &Object{ObjFlags: object.FlagEquipped, ObjSubClass: 2}, &Object{ObjFlags: object.FlagEquipped, ObjSubClass: 2}, &Object{ObjFlags: object.FlagEquipped, ObjSubClass: 2}
 						target.InvFirstItem = first
@@ -297,7 +297,7 @@ func TestPlayerDamageNPCZapRayShieldCachedFlagsLiveItem4E17B0(t *testing.T) {
 									t.Fatal("NPC shield pop preceded break")
 								}
 								events = append(events, "pop")
-								cached.AIStackInd--
+								cached.AIStackIndex--
 							}
 						}
 						r.DefaultDamage = func(got, attacker, attack *Object, d int32, typ object.DamageType) bool {
@@ -322,7 +322,7 @@ func TestPlayerDamageNPCZapRayShieldCachedFlagsLiveItem4E17B0(t *testing.T) {
 							want = append(want, "audio", "percent", "can-wear", "wear")
 							if broken {
 								want = append(want, "pop")
-								before.AIStackInd--
+								before.AIStackIndex--
 							}
 						} else {
 							want = append(want, "default")

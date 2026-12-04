@@ -149,7 +149,7 @@ func monsterActionEscort546430(unit *Object, hooks monsterActionEscortHooks54643
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if update.AIStackInd < 0 || int(update.AIStackInd) >= len(update.AIStack) {
+	if update.AIStackIndex < 0 || int(update.AIStackIndex) >= len(update.AIStack) {
 		return false
 	}
 	escort := update.AIStackHead()
@@ -247,7 +247,7 @@ func (s *Server) MonsterActionEscort546430(unit *Object, interestingSound func(*
 	return monsterActionEscort546430(unit, monsterActionEscortHooks546430{
 		resolveTarget:    func() *Object { return s.MonsterGetObjEscortName546600(unit) },
 		canAttackAtWill:  unit.Nox_xxx_monsterCanAttackAtWill_534390,
-		mediumAggression: unit.Sub_5343C0,
+		mediumAggression: unit.HasModerateAggression_5343C0,
 		noticeThreat:     unit.ReactToRecentDamage_545E60,
 		lookAtDamager:    unit.MonsterLookAtDamager,
 		interestingSound: func() int { return interestingSound(unit) },

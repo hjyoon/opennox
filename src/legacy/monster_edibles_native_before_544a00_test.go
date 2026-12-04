@@ -21,7 +21,7 @@ func TestMonsterSearchEdibleNativeLayout544A00(t *testing.T) {
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	unit, update, item := server.Object{}, server.MonsterUpdateData{}, server.AIStackItem{}
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [11]uintptr{unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.ObjSubClass), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.PoisonLevel), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Field5)}
+	want := [11]uintptr{unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.ObjSubClass), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.PoisonLevel), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.AIStackIndex), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Started)}
 	if got := edibleOriginalLayout544A00(); got != want {
 		t.Fatal("independent native object/MUD/stack layouts", got, want)
 	}
@@ -49,11 +49,11 @@ func TestMonsterSearchEdibleActualCBefore544A00(t *testing.T) {
 		}
 		unit.HealthData.Cur, unit.HealthData.Max = 10, 100
 		update.ResumeLevel, update.CurrentEnemy = 0.5, nil
-		update.AIStackInd, update.AIStack[0].Action = 0, uint32(ai.ACTION_RETREAT)
+		update.AIStackIndex, update.AIStack[0].Action = 0, uint32(ai.ACTION_RETREAT)
 		s.MonsterActionRetreat545440(unit)
 		wantActions := []ai.ActionType{ai.DEPENDENCY_NOT_HEALTHY, ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION, ai.ACTION_PICKUP_OBJECT, ai.ACTION_MOVE_TO}
-		if update.AIStackInd != 5 {
-			t.Fatal("ordinary real edible/Push composition head", update.AIStackInd)
+		if update.AIStackIndex != 5 {
+			t.Fatal("ordinary real edible/Push composition head", update.AIStackIndex)
 		}
 		for i, action := range wantActions {
 			if update.AIStack[i+1].Type() != action {

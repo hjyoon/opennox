@@ -94,7 +94,7 @@ func TestMonsterRoamWaypointLifecycleOriginal545790(t *testing.T) {
 					defer freeUnit()
 					update := (*server.MonsterUpdateData)(unsafe.Pointer(&buf[0x6000]))
 					unit.ObjClass, unit.UpdateData = object.Class(row.Input.UnitClass), unsafe.Pointer(update)
-					update.AIStackInd = row.Input.Index
+					update.AIStackIndex = row.Input.Index
 					// Untouched upper pointer bits must survive every other store.
 					if unsafe.Sizeof(uintptr(0)) == 8 {
 						high := uint64(0xface123400000000)

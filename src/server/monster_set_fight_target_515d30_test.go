@@ -174,7 +174,7 @@ func TestMonsterSetFightTargetNative515D30PreservesObjectAndPosition(t *testing.
 	oldNext := *next
 	t.Cleanup(func() { *next = oldNext })
 	s.MonsterSetFightTarget515D30(unit, target)
-	if update.PreferredEnemy != target || *next != s.Frame()+1 || update.AIStackInd != 1 ||
+	if update.PreferredEnemy != target || *next != s.Frame()+1 || update.AIStackIndex != 1 ||
 		update.AIStack[0].Type() != ai.ACTION_REPORT || update.AIStack[0].ArgU32(0) != uint32(ai.ACTION_FIGHT) ||
 		update.AIStack[1].Type() != ai.ACTION_FIGHT || update.AIStack[1].ArgU32(0) != 0x7fa12345 ||
 		update.AIStack[1].ArgU32(1) != 0x80000000 || update.AIStack[1].ArgU32(2) != s.Frame() ||
@@ -187,7 +187,7 @@ func TestMonsterSetFightTargetNative515D30PreservesObjectAndPosition(t *testing.
 	// Rejected requests must preserve both the scheduled fight and frame gate.
 	unit.ObjFlags = object.FlagDead
 	s.MonsterSetFightTarget515D30(unit, &Object{})
-	if update.PreferredEnemy != target || *next != s.Frame()+1 || update.AIStackInd != 1 {
-		t.Fatalf("dead unit changed fight state: preferred %p next %d index %d", update.PreferredEnemy, *next, update.AIStackInd)
+	if update.PreferredEnemy != target || *next != s.Frame()+1 || update.AIStackIndex != 1 {
+		t.Fatalf("dead unit changed fight state: preferred %p next %d index %d", update.PreferredEnemy, *next, update.AIStackIndex)
 	}
 }

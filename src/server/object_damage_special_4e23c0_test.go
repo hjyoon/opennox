@@ -46,7 +46,7 @@ func TestSkeletonDamage4E23C0InvulnerabilityCadence(t *testing.T) {
 }
 
 func TestSkeletonDamage4E23C0BlockUsesWeaponPreviousPosition(t *testing.T) {
-	update := &MonsterUpdateData{AIStackInd: 0, AnimationFrameCount: 100, AnimationFrame: 51}
+	update := &MonsterUpdateData{AIStackIndex: 0, AnimationFrameCount: 100, AnimationFrame: 51}
 	update.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 	target := &Object{
 		ObjClass:   object.ClassMonster,
@@ -82,7 +82,7 @@ func TestSkeletonDamage4E23C0BlockUsesWeaponPreviousPosition(t *testing.T) {
 }
 
 func TestSkeletonDamage4E23C0FallsThroughWithExactArguments(t *testing.T) {
-	update := &MonsterUpdateData{AIStackInd: 0, AnimationFrameCount: 100, AnimationFrame: 50}
+	update := &MonsterUpdateData{AIStackIndex: 0, AnimationFrameCount: 100, AnimationFrame: 50}
 	update.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 	target := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
 	source := &Object{}

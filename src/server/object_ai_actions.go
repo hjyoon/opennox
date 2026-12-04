@@ -46,7 +46,7 @@ func (AIActionWaitRel) End(_ *Object)   {}
 func (AIActionWaitRel) Update(u *Object) {
 	s := u.Server()
 	ud := u.UpdateDataMonster()
-	if s.Frame() > ud.Field137+ud.AIStackHead().ArgU32(0) {
+	if s.Frame() > ud.ActionResetFrame+ud.AIStackHead().ArgU32(0) {
 		u.MonsterPopAction()
 	}
 }

@@ -25,7 +25,7 @@ func monsterWanderNativeFixture512930(t *testing.T) (*Server, *Object, *MonsterU
 	t.Helper()
 	s := monsterWanderTestServer512930(t)
 	update := new(MonsterUpdateData)
-	update.AIStackInd = 0
+	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{
 		Action: uint32(ai.ACTION_WAIT),
 		Args:   [4]uintptr{1, 2, 3, 4},
@@ -51,22 +51,22 @@ func TestMonsterWanderNative512930BuildsExactActionStack(t *testing.T) {
 	s, unit, update := monsterWanderNativeFixture512930(t)
 	monsterWanderNative512930(unit)
 
-	if update.AIStackInd != 1 {
-		t.Fatalf("AIStackInd = %d, want 1", update.AIStackInd)
+	if update.AIStackIndex != 1 {
+		t.Fatalf("AIStackInd = %d, want 1", update.AIStackIndex)
 	}
 	report := &update.AIStack[0]
 	if report.Type() != ai.ACTION_REPORT {
 		t.Fatalf("first action = %s, want ACTION_REPORT", report.Type())
 	}
-	if report.Args != [4]uintptr{10, 2, 3, 4} || report.Field5 != 0 {
-		t.Fatalf("REPORT payload = %#v/%d, want [10 2 3 4]/0 (original Arg0-only store)", report.Args, report.Field5)
+	if report.Args != [4]uintptr{10, 2, 3, 4} || report.Started != 0 {
+		t.Fatalf("REPORT payload = %#v/%d, want [10 2 3 4]/0 (original Arg0-only store)", report.Args, report.Started)
 	}
 	roam := &update.AIStack[1]
 	if roam.Type() != ai.ACTION_ROAM {
 		t.Fatalf("head action = %s, want ACTION_ROAM", roam.Type())
 	}
-	if roam.Args != [4]uintptr{0, 0, 0xa5, 0} || roam.Field5 != 0 {
-		t.Fatalf("ROAM payload = %#v/%d, want [0 0 0xa5 0]/0", roam.Args, roam.Field5)
+	if roam.Args != [4]uintptr{0, 0, 0xa5, 0} || roam.Started != 0 {
+		t.Fatalf("ROAM payload = %#v/%d, want [0 0 0xa5 0]/0", roam.Args, roam.Started)
 	}
 	if update.RoamFlags != 0xdeadbea5 {
 		t.Fatalf("Field333 = %#08x, want unchanged 0xdeadbea5", update.RoamFlags)
@@ -134,7 +134,7 @@ func TestMonsterWanderNative512930DoesNotHideMissingUpdateData(t *testing.T) {
 func TestMonsterWander512930ServerMethodUsesNativeAdapter(t *testing.T) {
 	s, unit, update := monsterWanderNativeFixture512930(t)
 	s.ScriptMonsterRoam512930(unit)
-	if update.AIStackInd != 1 || update.AIStack[0].Type() != ai.ACTION_REPORT || update.AIStack[1].Type() != ai.ACTION_ROAM {
+	if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_REPORT || update.AIStack[1].Type() != ai.ACTION_ROAM {
 		t.Fatalf("stack = %#v, want REPORT then ROAM", update.GetAIStack())
 	}
 }
@@ -172,7 +172,7 @@ func TestMonsterWanderNativeLayout512930(t *testing.T) {
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"MonsterUpdateData size", unsafe.Sizeof(MonsterUpdateData{}), wantMonsterSize},
-		{"MonsterUpdateData.AIStackInd", unsafe.Offsetof(MonsterUpdateData{}.AIStackInd), wantAIStackInd},
+		{"MonsterUpdateData.AIStackInd", unsafe.Offsetof(MonsterUpdateData{}.AIStackIndex), wantAIStackInd},
 		{"MonsterUpdateData.AIStack", unsafe.Offsetof(MonsterUpdateData{}.AIStack), wantAIStack},
 		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.RoamFlags), wantField333},
 		{"AIStackItem size", unsafe.Sizeof(AIStackItem{}), wantActionSize},

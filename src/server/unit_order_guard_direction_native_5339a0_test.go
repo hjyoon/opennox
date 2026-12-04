@@ -57,9 +57,9 @@ func TestUnitOrderGuardDirectionNative5339A0(t *testing.T) {
 					UpdateData: unsafe.Pointer(update), serverHandle: s.handle,
 				}
 				*update = MonsterUpdateData{
-					MonsterDef: definition, AIStackInd: 0,
+					MonsterDef: definition, AIStackIndex: 0,
 					StatusFlags: object.MonsterStatus(0x80000085),
-					Aggression:  0.875, Aggression2: 9.25, SightRange: 321.5,
+					Aggression:  0.875, ConfiguredAggression: 9.25, SightRange: 321.5,
 				}
 				update.AIStack[0] = AIStackItem{
 					Action: uint32(ai.ACTION_IDLE),
@@ -68,8 +68,8 @@ func TestUnitOrderGuardDirectionNative5339A0(t *testing.T) {
 				before := records(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 				s.OrderUnit533900(source, unit, 3, UnitOrderRuntime533900{})
 				head := update.AIStackHead()
-				if head == nil || head.Type() != ai.ACTION_GUARD || update.AIStackInd != 0 {
-					t.Fatalf("GUARD action missing: head=%#v index=%d", head, update.AIStackInd)
+				if head == nil || head.Type() != ai.ACTION_GUARD || update.AIStackIndex != 0 {
+					t.Fatalf("GUARD action missing: head=%#v index=%d", head, update.AIStackIndex)
 				}
 				if got := head.ArgU32(2); got != direction.word {
 					t.Errorf("native facing word=%08x, want original signed DWORD %08x", got, direction.word)
@@ -77,7 +77,7 @@ func TestUnitOrderGuardDirectionNative5339A0(t *testing.T) {
 				if head.ArgPos(0) != unit.PosVec || head.Args[3] != 0x76543210 ||
 					math.Float32bits(update.Aggression) != 0x3f000000 ||
 					math.Float32bits(update.SightRange) != 0x437a0000 ||
-					update.Aggression2 != 9.25 || uint32(update.StatusFlags) != 0x80000085 {
+					update.ConfiguredAggression != 9.25 || uint32(update.StatusFlags) != 0x80000085 {
 					t.Fatal("guard changed original position/unused argument/aggression/sight/status contract")
 				}
 				if !bytes.Equal(before, records(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||

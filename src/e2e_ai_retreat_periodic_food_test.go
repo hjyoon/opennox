@@ -86,8 +86,8 @@ func TestE2EAIRetreatPeriodicFoodDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	fields := map[string]bool{"Cur": true, "Max": true, "Buffs": true, "HealthData": true, "CurrentEnemy": true,
-		"PreferredEnemy": true, "AIStack": true, "AIStackInd": true, "Action": true, "Args": true, "PosVec": true,
-		"UpdateData": true, "DamageFrame": true, "Field2": true, "Field124": true, "MoveProgressFrame": true, "Field137": true, "ObjFlags": true, "ObjSubClass": true}
+		"PreferredEnemy": true, "AIStack": true, "AIStackIndex": true, "Action": true, "Args": true, "PosVec": true,
+		"UpdateData": true, "DamageFrame": true, "Field2": true, "Field124": true, "MoveProgressFrame": true, "ActionResetFrame": true, "ObjFlags": true, "ObjSubClass": true}
 	calls := map[string]bool{"SetHealth": true, "SetMaxHealth": true, "MonsterPushAction": true, "MonsterPopAction": true,
 		"SetArgs": true, "MonsterActionRetreat545440": true, "MonsterSearchEdible544A00": true,
 		"MonsterActionMoveTo5443F0": true, "MonsterActionPickupObject544B90": true, "UseByNetCode53F8E0": true,

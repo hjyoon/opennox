@@ -37,10 +37,10 @@ func TestMonsterMainBlock547210EntryTransitions(t *testing.T) {
 				}
 				switch mode {
 				case "face-object", "cast-location":
-					update.AIStackInd = 1
+					update.AIStackIndex = 1
 					update.AIStack[1].Action = uint32(map[string]ai.ActionType{"face-object": ai.ACTION_FACE_OBJECT, "cast-location": ai.ACTION_CAST_SPELL_ON_LOCATION}[mode])
 				case "existing-block":
-					update.AIStackInd = 2
+					update.AIStackIndex = 2
 					update.AIStack[1] = AIStackItem{Action: uint32(ai.ACTION_BLOCK_ATTACK), Args: [4]uintptr{900}}
 					update.AIStack[2].Action = uint32(ai.ACTION_FACE_OBJECT)
 					if !weapon {
@@ -66,8 +66,8 @@ func TestMonsterMainBlock547210EntryTransitions(t *testing.T) {
 				case "antimagic":
 					unit.Buffs = 1 << ENCHANT_ANTI_MAGIC
 				case "full-stack":
-					update.AIStackInd = int8(len(update.AIStack) - 1)
-					update.AIStack[update.AIStackInd].Action = uint32(ai.ACTION_FIGHT)
+					update.AIStackIndex = int8(len(update.AIStack) - 1)
+					update.AIStack[update.AIStackIndex].Action = uint32(ai.ACTION_FIGHT)
 					want, deadline = ai.ACTION_FIGHT, 0
 				case "dead-head":
 					update.AIStack[0].Action = uint32(ai.ACTION_DEAD)
@@ -129,7 +129,7 @@ func TestMonsterMainBlock547210ProbeMayReplaceLiveStackButNotCachedHead(t *testi
 	for _, weapon := range []bool{false, true} {
 		t.Run(fmt.Sprint(weapon), func(t *testing.T) {
 			s, unit, update := monsterMainBlockFixture547210(t, weapon)
-			live := &MonsterUpdateData{AIStackInd: 1, StatusFlags: object.MonStatusCanBlock}
+			live := &MonsterUpdateData{AIStackIndex: 1, StatusFlags: object.MonStatusCanBlock}
 			live.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 			live.AIStack[1].Action = uint32(ai.ACTION_WAIT)
 			calls := 0
@@ -141,10 +141,10 @@ func TestMonsterMainBlock547210ProbeMayReplaceLiveStackButNotCachedHead(t *testi
 				t.Fatal("eligible query did not complete native block branch")
 			}
 			if weapon {
-				if live.AIStackInd != 2 || live.AIStackHead().Type() != ai.ACTION_WAIT || live.AIStackHead().ArgU32(0) != 130 {
+				if live.AIStackIndex != 2 || live.AIStackHead().Type() != ai.ACTION_WAIT || live.AIStackHead().ArgU32(0) != 130 {
 					t.Fatal("weapon block reread live WAIT instead of its cached FIGHT head")
 				}
-			} else if live.AIStackInd != 1 {
+			} else if live.AIStackIndex != 1 {
 				t.Fatal("shield block ignored existing BLOCK in replacement live stack")
 			}
 		})
@@ -155,7 +155,7 @@ func TestMonsterMainBlock547210PostPushClockAndUnsignedWrap(t *testing.T) {
 	for _, weapon := range []bool{false, true} {
 		t.Run(fmt.Sprint(weapon), func(t *testing.T) {
 			s, unit, update := monsterMainBlockFixture547210(t, weapon)
-			update.AIStack[0].Field5 = 1
+			update.AIStack[0].Started = 1
 			// FIGHT's normal push cancellation also uses this test action type;
 			// only the registration key controls which stack entry it handles.
 			oldFight := aiActions[ai.ACTION_FIGHT]
@@ -204,7 +204,7 @@ func TestMonsterMainBlock547210ExcludedHeadsAndMissedThreat(t *testing.T) {
 				if head == ai.ACTION_FIGHT {
 					wantCalls = 1
 				}
-				if calls != wantCalls || update.AIStack != before.AIStack || update.AIStackInd != before.AIStackInd || s.AI.StackChanged {
+				if calls != wantCalls || update.AIStack != before.AIStack || update.AIStackIndex != before.AIStackIndex || s.AI.StackChanged {
 					t.Fatal("excluded or missed missile query changed stack/probe count")
 				}
 			})
@@ -244,7 +244,7 @@ func TestMonsterMainBlock547210WeaponMissRechecksLiveShieldAndHead(t *testing.T)
 				if update.AIStackHead().Type() != ai.ACTION_WAIT {
 					t.Fatal("shield incorrectly preempted weapon block")
 				}
-			} else if update.AIStackInd != 0 || s.AI.StackChanged {
+			} else if update.AIStackIndex != 0 || s.AI.StackChanged {
 				t.Fatal("post-query cached WAIT/WEAPON_BLOCK was ignored")
 			}
 			if calls != wantCalls {
@@ -258,13 +258,13 @@ func TestMonsterMainBlock547210LiveSubclassAndCachedWeaponRecord(t *testing.T) {
 	s, unit, cached := monsterMainBlockFixture547210(t, true)
 	noxflags.SetGame(noxflags.GameModeCoop)
 	unit.XStatusFlags = 0x10
-	live := &MonsterUpdateData{AIStackInd: 0}
+	live := &MonsterUpdateData{AIStackIndex: 0}
 	live.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	calls := 0
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 		GUICursorActive: func() bool { unit.UpdateData = unsafe.Pointer(live); return true },
 		TestShield:      func(*Object) int { calls++; return 1 },
-	}) || calls != 1 || live.AIStackHead().Type() != ai.ACTION_WAIT || live.WeaponEquipFlags != 0 || cached.AIStackInd != 0 {
+	}) || calls != 1 || live.AIStackHead().Type() != ai.ACTION_WAIT || live.WeaponEquipFlags != 0 || cached.AIStackIndex != 0 {
 		t.Fatal("weapon branch lost cached equipment/head after live record replacement")
 	}
 }

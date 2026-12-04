@@ -41,7 +41,7 @@ func MonsterCastNative541300(id int32, unit *Object, arg *SpellAcceptArg, rt Mon
 // then reloads its spell after recoil and the full-width buff result.
 func MonsterActionCastNative5413B0(unit *Object, mode int32, rt MonsterCastRuntime541300) byte {
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	head := &update.AIStack[int(update.AIStackInd)]
+	head := &update.AIStack[int(update.AIStackIndex)]
 	if ready := update.AnimationFrameTicks; ready != 0 {
 		return ready
 	}

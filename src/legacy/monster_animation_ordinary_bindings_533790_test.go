@@ -109,7 +109,7 @@ func TestAnimationSelectorOrdinaryBindings533790(t *testing.T) {
 			if original == nil || len(original.Output.Returns) != 1 {
 				t.Fatal("binding input missing from frozen original")
 			}
-			*update = server.MonsterUpdateData{AIStackInd: c.Head, StatusFlags: object.MonsterStatus(c.Status)}
+			*update = server.MonsterUpdateData{AIStackIndex: c.Head, StatusFlags: object.MonsterStatus(c.Status)}
 			if c.Head >= 0 {
 				update.AIStack[c.Head].Action = c.Action
 			}

@@ -53,7 +53,7 @@ func TestMonsterRetreatPredicatesNativeCBefore545520(t *testing.T) {
 	w.Data.ResumeLevel = 0.5
 	w.Data.StatusFlags = 0x20
 	w.Unit.Buffs = 0x20000000
-	w.Data.AIStackInd = 0
+	w.Data.AIStackIndex = 0
 	w.Data.AIStack[0].Action = 0
 	w.Data.SoundSet = unsafe.Pointer(w.Pushes[0])
 	for _, ptr := range []unsafe.Pointer{unsafe.Pointer(w.Unit), unsafe.Pointer(w.Unit.HealthData), unsafe.Pointer(w.Data)} {

@@ -70,7 +70,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 					return accept
 				}
 				Nox_xxx_monsterMainAIFn_547210(unit)
-				if calls != 1 || update.RetreatSpellReadyFrame != 207 || update.AIStack != stack || update.AIStackInd != 0 ||
+				if calls != 1 || update.RetreatSpellReadyFrame != 207 || update.AIStack != stack || update.AIStackIndex != 0 ||
 					!unit.ObjClass.Has(object.ClassMonster) || unit.UpdateData != unsafe.Pointer(update) ||
 					(bot && uint32(unit.ObjSubClass) != 16) {
 					t.Fatalf("native MainAI -> 541300 -> 4FDD20 missing: calls=%d deadline=%d class=%x data=%p frame=%d tickRate=%d speed=%g aggression=%g range=%g distance=%g buffs=%x recent=%t RNG=%p",

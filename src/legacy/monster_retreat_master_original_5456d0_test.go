@@ -151,7 +151,7 @@ func newRetreatMasterWorld5456D0(t *testing.T, input retreatMasterInput5456D0) *
 		update.StatusFlags = object.MonsterStatus(input.Status[i])
 	}
 	for i, item := range w.Items {
-		item.Action, item.Field5 = uint32(0x5a000001+i*256), uint32(0x5a000006+i*256)
+		item.Action, item.Started = uint32(0x5a000001+i*256), uint32(0x5a000006+i*256)
 		for field := range item.Args {
 			item.Args[field] = uintptr(0x5a000002 + i*256 + field)
 			if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -225,7 +225,7 @@ func (w *retreatMasterWorld5456D0) snapshot() retreatMasterState5456D0 {
 		out.Ranges[i], out.Resume[i], out.Status[i] = math.Float32bits(update.FollowRange), math.Float32bits(update.ResumeLevel), uint32(update.StatusFlags)
 	}
 	for i, item := range w.Items {
-		out.Items[i][0], out.Items[i][5] = item.Action, item.Field5
+		out.Items[i][0], out.Items[i][5] = item.Action, item.Started
 		for arg, value := range item.Args {
 			out.Items[i][arg+1] = uint32(value)
 			if arg == 2 {

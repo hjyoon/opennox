@@ -112,8 +112,8 @@ func (unit *Object) SkeletonDebrisNative54A4C0(state *SkeletonDeathState54A310, 
 	rt.Raise(skull, 40)
 	vertical := rt.RandomFloat(-2, 0)
 	flags := skull.ObjFlags
-	skull.Field27 = spill(vertical)
-	skull.Field29 = math.Float32bits(4)
+	skull.VerticalSpeed = spill(vertical)
+	skull.BounceScaleBits = math.Float32bits(4)
 	skull.ObjFlags = flags | object.FlagBouncy
 	rt.Force(origin, skull, spill(rt.RandomFloat(5, 25)))
 	lo, hi := int32(2), int32(5)
@@ -141,8 +141,8 @@ func (unit *Object) SkeletonDebrisNative54A4C0(state *SkeletonDeathState54A310, 
 		rt.Raise(part, spill(rt.RandomFloat(10, 35)))
 		vertical = rt.RandomFloat(-2, 0)
 		flags = part.ObjFlags
-		part.Field27 = spill(vertical)
-		part.Field29 = math.Float32bits(4)
+		part.VerticalSpeed = spill(vertical)
+		part.BounceScaleBits = math.Float32bits(4)
 		part.ObjFlags = flags | object.FlagBouncy
 		rt.Force(origin, part, spill(rt.RandomFloat(5, 25)))
 		lo, hi = 2, 5

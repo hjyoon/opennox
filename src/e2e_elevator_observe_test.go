@@ -18,7 +18,7 @@ func TestElevatorBoardingObservationCopiesLiveValuesWithoutMutation(t *testing.T
 		ObjClass: object.ClassPlayer, ObjFlags: object.FlagActive | object.FlagOnObject,
 		ScriptIDVal: 1000000001, PosVec: types.Ptf(99, 199), NewPos: types.Ptf(100, 200),
 		ForceVec: types.Ptf(-3, 4),
-		ZVal:     4, Field27: -0.5, HealthData: &health, UpdateData: unsafe.Pointer(&playerData),
+		ZVal:     4, VerticalSpeed: -0.5, HealthData: &health, UpdateData: unsafe.Pointer(&playerData),
 	}
 	player.Shape.Kind, player.Shape.Circle.R = server.ShapeKindCircle, 10
 	data := server.ElevatorUpdateData{Field_2: 201, Field_3: 3, Field_4: 20}

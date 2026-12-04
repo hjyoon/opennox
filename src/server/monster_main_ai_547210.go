@@ -201,7 +201,7 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 	unit.PrevPos = unit.PosVec
 	unit.VelVec = types.Pointf{}
 	unit.ForceVec = types.Pointf{}
-	unit.Pos24 = types.Pointf{}
+	unit.ExternalAccel = types.Pointf{}
 	unit.MonsterPushAction(ai.DEPENDENCY_NOT_MOVED)
 	unit.MonsterPushAction(ai.ACTION_WAIT_RELATIVE, s.TickRate())
 	unit.MonsterPushAction(ai.DEPENDENCY_UNDER_CURSOR)

@@ -231,7 +231,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 			u.ObjFlags |= object.FlagShort | object.FlagAllowOverlap
 			u.VelVec = types.Pointf{}
 			u.ForceVec = types.Pointf{}
-			u.Pos24 = types.Pointf{}
+			u.ExternalAccel = types.Pointf{}
 			s.CallOnPlayerDeath(u.ControllingPlayer(), nil) // TODO: set the killer
 			s.scriptOnEvent(script.EventPlayerDeath)
 		}
@@ -733,13 +733,13 @@ func nox_xxx_updatePixie_53CD20(u *server.Object) {
 				server.PixieIdleAnimate(u, pos2.Sub(pos1), 25)
 			}
 		} else {
-			pos1, pos2 := u.Pos(), u.Pos39
+			pos1, pos2 := u.Pos(), u.ReferencePos
 			if s.MapTraceRay9(pos1, pos2) {
 				server.PixieIdleAnimate(u, pos2.Sub(pos1), 25)
 			}
 		}
 	}
-	u.Float28 = 0.9
+	u.LinearDrag = 0.9
 	u.ForceVec = u.Direction2.Vec().Mul(u.SpeedCur)
 	if (s.Frame()&8 == 0) && owner != nil {
 		if s.MapTraceVision(u, owner) {

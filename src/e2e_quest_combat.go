@@ -99,7 +99,7 @@ func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) 
 func e2eQuestPlacePlayer(unit *server.Object, pos types.Pointf) {
 	asObjectS(unit).SetPos(pos)
 	unit.NewPos, unit.PrevPos = pos, pos
-	unit.VelVec, unit.ForceVec, unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(unit)
 }
 

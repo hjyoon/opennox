@@ -57,7 +57,7 @@ func (f *e2eTriggerGlyphFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.caster = f.host
 	if f.mode == "npc-animated" {
 		f.caster = noxServer.NewObjectByTypeID("NPC")
@@ -214,7 +214,7 @@ func (f *e2eTriggerGlyphFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Test selection, real glyph death/point effect and natural removal through

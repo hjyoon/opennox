@@ -148,7 +148,7 @@ func init() {
 			for i, u := range rocks {
 				want := table[(11+len(rocks)-1-i)%12]
 				mass := map[string]float32{"BigRock": 1, "MediumRock": 3, "SmallRock": 5}[want]
-				if u.ObjectTypeC().ID() != want || u.ObjOwner != nil || !u.Flags().Has(object.FlagBouncy) || u.Field29 != math.Float32bits(mass) || u.Field27 < -2 || u.Field27 > 0 || u.ZVal < 10 || u.ZVal > 70 {
+				if u.ObjectTypeC().ID() != want || u.ObjOwner != nil || !u.Flags().Has(object.FlagBouncy) || u.BounceScaleBits != math.Float32bits(mass) || u.VerticalSpeed < -2 || u.VerticalSpeed > 0 || u.ZVal < 10 || u.ZVal > 70 {
 					fail("actual stock names/unsigned masses/motion/ownership")
 					return true
 				}

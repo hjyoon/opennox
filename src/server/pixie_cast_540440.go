@@ -55,7 +55,7 @@ func CastPixiesNative540440(id spell.ID, owner, caster *Object, level int, r Pix
 		update.Target = r.FindTarget(pixie, owner)
 		update.Owner = owner
 		update.SpellID = int32(id)
-		pixie.Pos39 = caster.PosVec
+		pixie.ReferencePos = caster.PosVec
 		lifetime := uint32(r.RandomInt(30, 90))
 		update.Deadline = lifetime*r.TickRate() + r.Frame()
 		update.LastOwnerVisibleFrame = r.Frame()

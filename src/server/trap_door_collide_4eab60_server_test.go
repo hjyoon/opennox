@@ -37,8 +37,8 @@ func TestTrapDoorCollide4EAB60NativeLayout(t *testing.T) {
 	}{
 		{"TrapDoorCollideData size", unsafe.Sizeof(TrapDoorCollideData{}), 28},
 		{"TrapDoorCollideData.Script", unsafe.Offsetof(TrapDoorCollideData{}.Script), 0},
-		{"TrapDoorCollideData.FallVelocityX", unsafe.Offsetof(TrapDoorCollideData{}.FallVelocityX), 8},
-		{"TrapDoorCollideData.FallVelocityY", unsafe.Offsetof(TrapDoorCollideData{}.FallVelocityY), 12},
+		{"TrapDoorCollideData.FallDestinationX", unsafe.Offsetof(TrapDoorCollideData{}.FallDestinationX), 8},
+		{"TrapDoorCollideData.FallDestinationY", unsafe.Offsetof(TrapDoorCollideData{}.FallDestinationY), 12},
 		{"TrapDoorCollideData.NextFrame", unsafe.Offsetof(TrapDoorCollideData{}.NextFrame), 16},
 		{"TrapDoorCollideData.Delay", unsafe.Offsetof(TrapDoorCollideData{}.Delay), 20},
 		{"TrapDoorCollideData.Reserved22", unsafe.Offsetof(TrapDoorCollideData{}.Reserved22), 22},
@@ -54,9 +54,9 @@ func TestTrapDoorCollide4EAB60NativeLayout(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjFlags},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosVec},
-		{"Object.Pos39", unsafe.Offsetof(Object{}.Pos39), wantPos39},
-		{"Object.Field41", unsafe.Offsetof(Object{}.Field41), wantField41},
-		{"Object.Field42", unsafe.Offsetof(Object{}.Field42), wantField42},
+		{"Object.Pos39", unsafe.Offsetof(Object{}.ReferencePos), wantPos39},
+		{"Object.Field41", unsafe.Offsetof(Object{}.WarpDestXBits), wantField41},
+		{"Object.Field42", unsafe.Offsetof(Object{}.WarpDestYBits), wantField42},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 	}
@@ -68,7 +68,7 @@ func TestTrapDoorCollide4EAB60NativeLayout(t *testing.T) {
 }
 
 func TestTrapDoorCollideNative4EAB60EnabledUsesExactMapAndFloatBits(t *testing.T) {
-	data := &TrapDoorCollideData{FallVelocityX: 1<<24 + 1, FallVelocityY: -31}
+	data := &TrapDoorCollideData{FallDestinationX: 1<<24 + 1, FallDestinationY: -31}
 	source := &Object{
 		ObjFlags:    object.FlagEnabled,
 		PosVec:      types.Ptf(30, -10),
@@ -79,11 +79,11 @@ func TestTrapDoorCollideNative4EAB60EnabledUsesExactMapAndFloatBits(t *testing.T
 	source.Shape.Box.H = 20
 	source.Shape.Box.Calc()
 	target := &Object{
-		ObjFlags: object.Flags(0x20),
-		PosVec:   source.PosVec,
-		Pos39:    types.Ptf(101, 102),
-		Field41:  0x11223344,
-		Field42:  0x55667788,
+		ObjFlags:      object.Flags(0x20),
+		PosVec:        source.PosVec,
+		ReferencePos:  types.Ptf(101, 102),
+		WarpDestXBits: 0x11223344,
+		WarpDestYBits: 0x55667788,
 	}
 	target.Shape.Kind = ShapeKindCenter
 	collision := types.Ptf(7, -9)
@@ -107,12 +107,12 @@ func TestTrapDoorCollideNative4EAB60EnabledUsesExactMapAndFloatBits(t *testing.T
 	if target.ObjFlags != object.Flags(0x60020) {
 		t.Fatalf("target flags = %#x", target.ObjFlags)
 	}
-	if target.Field41 != math.Float32bits(float32(data.FallVelocityX)) ||
-		target.Field42 != math.Float32bits(float32(data.FallVelocityY)) {
-		t.Fatalf("velocity bits = %#08x/%#08x", target.Field41, target.Field42)
+	if target.WarpDestXBits != math.Float32bits(float32(data.FallDestinationX)) ||
+		target.WarpDestYBits != math.Float32bits(float32(data.FallDestinationY)) {
+		t.Fatalf("velocity bits = %#08x/%#08x", target.WarpDestXBits, target.WarpDestYBits)
 	}
-	if target.Pos39 != source.PosVec {
-		t.Fatalf("fall position = %+v, want %+v", target.Pos39, source.PosVec)
+	if target.ReferencePos != source.PosVec {
+		t.Fatalf("fall position = %+v, want %+v", target.ReferencePos, source.PosVec)
 	}
 	if collision != (types.Ptf(7, -9)) {
 		t.Fatalf("collision changed to %+v", collision)

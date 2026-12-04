@@ -127,8 +127,8 @@ func TestUnitHeightProductionOriginal4D9020(t *testing.T) {
 			unit.NetCode = in.Code
 			unit.Extent = in.Extent
 			unit.ZVal = math.Float32frombits(in.Height)
-			unit.Field27 = math.Float32frombits(in.Velocity)
-			unit.Field29 = in.Tail
+			unit.VerticalSpeed = math.Float32frombits(in.Velocity)
+			unit.BounceScaleBits = in.Tail
 			memory := unsafe.Slice((*byte)(unsafe.Pointer(g)), unsafe.Sizeof(*g))
 			before := bytes.Clone(memory)
 			list := netlist.New()

@@ -220,8 +220,8 @@ func TestBoulderDieNative54E4B0CreatesRoundRobinDebris(t *testing.T) {
 	}
 	wantHeights := []float32{5, 1, 3}
 	for index, part := range parts {
-		if part.Field27 != -1 || !part.ObjFlags.Has(object.FlagBouncy) || math.Float32frombits(part.Field29) != wantHeights[index] {
-			t.Fatalf("part %d = field27:%g flags:%#x height:%g", index, part.Field27, part.ObjFlags, math.Float32frombits(part.Field29))
+		if part.VerticalSpeed != -1 || !part.ObjFlags.Has(object.FlagBouncy) || math.Float32frombits(part.BounceScaleBits) != wantHeights[index] {
+			t.Fatalf("part %d = field27:%g flags:%#x height:%g", index, part.VerticalSpeed, part.ObjFlags, math.Float32frombits(part.BounceScaleBits))
 		}
 	}
 	if !slices.Equal(raised, []float32{40, 40, 40}) || !slices.Equal(forces, []float64{12.5, 12.5, 12.5}) ||

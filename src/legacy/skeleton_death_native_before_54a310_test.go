@@ -20,7 +20,7 @@ import (
 func TestSkeletonDeathNativeLayout54A310(t *testing.T) {
 	o := server.Object{}
 	a := server.ModifierInitData{}
-	want := [11]uintptr{unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.Field27), unsafe.Offsetof(o.Field29), unsafe.Offsetof(o.UseData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Offsetof(a.Field16), unsafe.Sizeof(a)}
+	want := [11]uintptr{unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.BounceScaleBits), unsafe.Offsetof(o.UseData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Offsetof(a.Field16), unsafe.Sizeof(a)}
 	if got := skeletonOriginalLayout54A310(); got != want {
 		t.Fatal("independent complete C/Go object/modifier layout", got, want)
 	}

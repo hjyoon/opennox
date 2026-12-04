@@ -54,7 +54,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// Ordinary host ownership excludes sight enemies, not food consumption.
 	noxServer.CreateObjectAt(f.unit, f.host, from)
 	noxServer.CreateObjectAt(f.food, nil, to)
@@ -189,7 +189,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) cleanup() {
 	}
 	noxServer.DelayedDelete(f.unit)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 func (sc *e2eScenario) CheckAIRetreatPeriodicFood(mode, name string) {

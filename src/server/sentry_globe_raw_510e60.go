@@ -158,7 +158,7 @@ func SentryGlobeUpdateRaw510E60(source *Object, h SentryGlobeRawRuntime510E60) {
 	if h.TraceRay(&ray, &hit, 5) == 0 {
 		ray.Max = hit
 	}
-	source.Pos39 = ray.Max
+	source.ReferencePos = ray.Max
 	// Trace can change the record and object. Retain the entry record pointer
 	// while reloading both of its angle words after that service.
 	data.Field0 = math.Float32bits(experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(math.Float32frombits(data.Field8)), objectForceMemory32_52DF80(math.Float32frombits(data.Field0)))))
@@ -212,8 +212,8 @@ func sentryGlobePacketBytes511250(source *Object) [9]byte {
 	packet[0] = byte(netmsg.MSG_FX_SENTRY_RAY)
 	binary.LittleEndian.PutUint16(packet[1:3], uint16(sentryGlobeRoundRaw419A30(source.PosVec.X)))
 	binary.LittleEndian.PutUint16(packet[3:5], uint16(sentryGlobeRoundRaw419A30(source.PosVec.Y)))
-	binary.LittleEndian.PutUint16(packet[5:7], uint16(sentryGlobeRoundRaw419A30(source.Pos39.X)))
-	binary.LittleEndian.PutUint16(packet[7:9], uint16(sentryGlobeRoundRaw419A30(source.Pos39.Y)))
+	binary.LittleEndian.PutUint16(packet[5:7], uint16(sentryGlobeRoundRaw419A30(source.ReferencePos.X)))
+	binary.LittleEndian.PutUint16(packet[7:9], uint16(sentryGlobeRoundRaw419A30(source.ReferencePos.Y)))
 	return packet
 }
 
@@ -236,7 +236,7 @@ func SentryGlobeSendRaw511100(index int32, h SentryGlobeRawRuntime510E60) {
 			data.Field0 = data.Field4
 			continue
 		}
-		beam := sentryGlobeBounds510E60(types.Rectf{Min: source.PosVec, Max: source.Pos39})
+		beam := sentryGlobeBounds510E60(types.Rectf{Min: source.PosVec, Max: source.ReferencePos})
 		if !(view.Min.X >= beam.Max.X) && view.Max.X > beam.Min.X && !(view.Min.Y >= beam.Max.Y) && view.Max.Y > beam.Min.Y {
 			SentryGlobePacketRaw511250(index, source, h.Packet)
 		}

@@ -41,7 +41,7 @@ func TestSpellProjectileUpdate53B940TracksNativeTarget(t *testing.T) {
 	if math.Abs(float64(missile.ForceVec.X-want.X)) > 1e-5 || math.Abs(float64(missile.ForceVec.Y-want.Y)) > 1e-5 {
 		t.Fatalf("force = %v, want %v", missile.ForceVec, want)
 	}
-	if got := math.Float32bits(missile.Float28); got != 1063675494 {
+	if got := math.Float32bits(missile.LinearDrag); got != 1063675494 {
 		t.Fatalf("drag bits = %#x", got)
 	}
 }

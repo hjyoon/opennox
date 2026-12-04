@@ -87,7 +87,7 @@ func MagicMissileUpdateRaw53BDA0(missile *Object, runtime MagicMissileUpdateRunt
 	missile.ForceVec.X = experienceSpill32TowardZero(objectForceMul53_52DF80(cos, objectForceMemory32_52DF80(missile.SpeedCur)))
 	sin := objectForceMemory32_52DF80(read(index + 1))
 	y := objectForceMul53_52DF80(sin, objectForceMemory32_52DF80(missile.SpeedCur))
-	missile.Float28 = math.Float32frombits(1061997773)
+	missile.LinearDrag = math.Float32frombits(1061997773)
 	missile.ForceVec.Y = experienceSpill32TowardZero(y)
 	return index * 4
 }

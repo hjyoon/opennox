@@ -162,7 +162,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	}
 	s := newElevatorStateServer(t)
 	for _, p := range []*Object{a, b, c, d} {
-		*p = Object{TypeInd: 102, Field37: 0x12345678, Field38: 0x11223344, Pos39: rigidPointOriginal([2]uint32{0xa5a5a5a5, 0xa5a5a5a5}), Field41: 0xa5a5a5a5, Field42: 0xa5a5a5a5, Field29: 0x13572468, serverHandle: s.handle}
+		*p = Object{TypeInd: 102, Field37: 0x12345678, Field38: 0x11223344, ReferencePos: rigidPointOriginal([2]uint32{0xa5a5a5a5, 0xa5a5a5a5}), WarpDestXBits: 0xa5a5a5a5, WarpDestYBits: 0xa5a5a5a5, BounceScaleBits: 0x13572468, serverHandle: s.handle}
 		for index := range p.Field140 {
 			p.Field140[index] = 0xa5a50000 + uint32(257*index)
 		}
@@ -175,7 +175,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	b.ObjClass = object.Class(i.Class)
 	b.ObjFlags = object.Flags(i.Flags)
 	b.ZVal = math.Float32frombits(i.Z)
-	b.Field27 = math.Float32frombits(i.Vertical)
+	b.VerticalSpeed = math.Float32frombits(i.Vertical)
 	a.Shape.Kind = ShapeKindBox
 	a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
 	fields := []*float32{&a.Shape.Box.LeftTop, &a.Shape.Box.LeftBottom, &a.Shape.Box.LeftBottom2, &a.Shape.Box.LeftTop2, &a.Shape.Box.RightTop, &a.Shape.Box.RightBottom, &a.Shape.Box.RightBottom2, &a.Shape.Box.RightTop2}
@@ -239,7 +239,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		return ""
 	}
 	state := func(p *Object) elevatorStateOriginal {
-		return elevatorStateOriginal{rigidBitsOriginal(p.NewPos), math.Float32bits(p.ZVal), math.Float32bits(p.Field27), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.Field38, rigidBitsOriginal(p.Pos39), p.Field41, p.Field42, p.Field140, updateLabel(p.UpdateData)}
+		return elevatorStateOriginal{rigidBitsOriginal(p.NewPos), math.Float32bits(p.ZVal), math.Float32bits(p.VerticalSpeed), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.Field38, rigidBitsOriginal(p.ReferencePos), p.WarpDestXBits, p.WarpDestYBits, p.Field140, updateLabel(p.UpdateData)}
 	}
 	rawObj := func(p *Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	wantObj := func(p *Object, w elevatorStateOriginal) []byte {
@@ -251,15 +251,15 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		write(unsafe.Pointer(&p.NewPos.X), w.New[0])
 		write(unsafe.Pointer(&p.NewPos.Y), w.New[1])
 		write(unsafe.Pointer(&p.ZVal), w.Z)
-		write(unsafe.Pointer(&p.Field27), w.Vertical)
+		write(unsafe.Pointer(&p.VerticalSpeed), w.Vertical)
 		write(unsafe.Pointer(&p.ObjFlags), w.Flags)
 		write(unsafe.Pointer(&p.ObjClass), w.Class)
 		binary.LittleEndian.PutUint16(raw[unsafe.Offsetof(p.TypeInd):], w.Type)
 		write(unsafe.Pointer(&p.Field38), w.SyncMask)
-		write(unsafe.Pointer(&p.Pos39.X), w.Hole[0])
-		write(unsafe.Pointer(&p.Pos39.Y), w.Hole[1])
-		write(unsafe.Pointer(&p.Field41), w.Field41)
-		write(unsafe.Pointer(&p.Field42), w.Field42)
+		write(unsafe.Pointer(&p.ReferencePos.X), w.Hole[0])
+		write(unsafe.Pointer(&p.ReferencePos.Y), w.Hole[1])
+		write(unsafe.Pointer(&p.WarpDestXBits), w.Field41)
+		write(unsafe.Pointer(&p.WarpDestYBits), w.Field42)
 		for index, value := range w.SyncWords {
 			write(unsafe.Pointer(&p.Field140[index]), value)
 		}

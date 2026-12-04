@@ -103,7 +103,7 @@ func homeBaseCollideNative4EBB80(
 				obj.ForceVec.X = value
 			},
 			storePos24Y: func(obj *Object, value float32) {
-				obj.Pos24.Y = value
+				obj.ExternalAccel.Y = value
 			},
 		},
 	)

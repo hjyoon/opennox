@@ -49,9 +49,9 @@ func earthquakeTestDeps52DE40(level *int32) earthquakeCastDeps52DE40 {
 func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) {
 	owner := earthquakeAlloc52DE40(t, Object{ObjClass: object.ClassPlayer})
 	laterOwner := earthquakeAlloc52DE40(t, Object{ObjClass: object.ClassPlayer})
-	caster := earthquakeAlloc52DE40(t, Object{ObjOwner: owner, PosVec: types.Ptf(10, 20), Field29: 29})
+	caster := earthquakeAlloc52DE40(t, Object{ObjOwner: owner, PosVec: types.Ptf(10, 20), BounceScaleBits: 29})
 	health := earthquakeAlloc52DE40(t, HealthData{Cur: 0xffff, Max: 0xffff})
-	target := earthquakeAlloc52DE40(t, Object{HealthData: health, Field29: 31})
+	target := earthquakeAlloc52DE40(t, Object{HealthData: health, BounceScaleBits: 31})
 	var level int32
 	var events []string
 	h := earthquakeTestDeps52DE40(&level)
@@ -140,7 +140,7 @@ func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) 
 		}
 	}
 	want := []string{"store", "range", "circle", "owner", "hp", "distance", "range", "load", "EarthquakeDamage", "damage", "sound", "audio", "EarthquakeJiggle", "quake"}
-	if got := earthquakeCast52DE40(int32(spell.SPELL_EARTHQUAKE), caster, 3, h); got != 1 || !reflect.DeepEqual(events, want) || level != -123 || health.Cur != 0xffff || target.Field29 != 31 || caster.Field29 != 29 {
+	if got := earthquakeCast52DE40(int32(spell.SPELL_EARTHQUAKE), caster, 3, h); got != 1 || !reflect.DeepEqual(events, want) || level != -123 || health.Cur != 0xffff || target.BounceScaleBits != 31 || caster.BounceScaleBits != 29 {
 		t.Fatalf("result/order/cache/untouched=%d/%v/%d", got, events, level)
 	}
 }

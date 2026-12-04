@@ -139,7 +139,7 @@ func (v *predictLinearArena) state() predictLinearState {
 		if u < 0 {
 			panic("unmapped native update link")
 		}
-		s.Objects[i] = predictLinearObjectState{o.TypeInd, [5]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.Float28), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y)}, uint16(o.Direction1), u}
+		s.Objects[i] = predictLinearObjectState{o.TypeInd, [5]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.LinearDrag), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y)}, uint16(o.Direction1), u}
 	}
 	for i, u := range v.updates {
 		owner := -1
@@ -214,7 +214,7 @@ func (v *predictLinearArena) mutate(t *testing.T, c predictLinearCase, kind stri
 		if m.Action == "target-fields" {
 			o := v.objects[c.Input.Target]
 			o.TypeInd, o.Direction1 = 0xfeab, 0xfe80
-			o.PosVec, o.Float28, o.VelVec = types.Ptf(65537.75, -1.75), -1.96875, types.Ptf(7.96875, -8.0625)
+			o.PosVec, o.LinearDrag, o.VelVec = types.Ptf(65537.75, -1.75), -1.96875, types.Ptf(7.96875, -8.0625)
 			continue
 		}
 		var pair [2]int
@@ -239,7 +239,7 @@ func TestPredictLinearNativeLayout(t *testing.T) {
 	var u server.PlayerUpdateData
 	var pl server.Player
 	var point types.Pointf
-	want := [18]uintptr{unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(point.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(point.Y), unsafe.Offsetof(o.Float28), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(point.X), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(point.Y), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(u.QuestWarpGate) + unsafe.Sizeof(u.QuestWarpGate), unsafe.Offsetof(u.Player), unsafe.Offsetof(pl.PlayerInd), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(o.TypeInd), unsafe.Sizeof(pl.PlayerInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.NetCode), unsafe.Offsetof(o.Extent)}
+	want := [18]uintptr{unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(point.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(point.Y), unsafe.Offsetof(o.LinearDrag), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(point.X), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(point.Y), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(u.QuestWarpGate) + unsafe.Sizeof(u.QuestWarpGate), unsafe.Offsetof(u.Player), unsafe.Offsetof(pl.PlayerInd), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(o.TypeInd), unsafe.Sizeof(pl.PlayerInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.NetCode), unsafe.Offsetof(o.Extent)}
 	if got := predictLinearLayoutC(); got != want {
 		t.Fatalf("independent C/native shared-prefix layout got%v want%v", got, want)
 	}
@@ -381,7 +381,7 @@ func TestPredictLinearNativeDefaultNetwork(t *testing.T) {
 				state := c.Before.Objects[i]
 				*o = server.Object{
 					TypeInd: state.Type, PosVec: types.Ptf(math.Float32frombits(state.Floats[0]), math.Float32frombits(state.Floats[1])),
-					Float28: math.Float32frombits(state.Floats[2]), VelVec: types.Ptf(math.Float32frombits(state.Floats[3]), math.Float32frombits(state.Floats[4])),
+					LinearDrag: math.Float32frombits(state.Floats[2]), VelVec: types.Ptf(math.Float32frombits(state.Floats[3]), math.Float32frombits(state.Floats[4])),
 					UpdateData: unsafe.Pointer(v.updates[state.Update]),
 				}
 				o.Direction1 = 0xfe80

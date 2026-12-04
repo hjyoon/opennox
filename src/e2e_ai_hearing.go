@@ -97,7 +97,7 @@ func (f *e2eAIHearingFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	var owner server.Obj
 	if f.mode == "friendly-run" {
 		owner = f.host

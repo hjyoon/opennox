@@ -27,10 +27,10 @@ func objectReplayChecksumNative4E7700(obj *server.Object) uint32 {
 	in.velYBits = math.Float32bits(obj.VelVec.Y)
 	in.forceXBits = math.Float32bits(obj.ForceVec.X)
 	in.forceYBits = math.Float32bits(obj.ForceVec.Y)
-	in.pos24XBits = math.Float32bits(obj.Pos24.X)
-	in.pos24YBits = math.Float32bits(obj.Pos24.Y)
+	in.externalAccelXBits = math.Float32bits(obj.ExternalAccel.X)
+	in.externalAccelYBits = math.Float32bits(obj.ExternalAccel.Y)
 	in.zBits = math.Float32bits(obj.ZVal)
-	in.field27Bits = math.Float32bits(obj.Field27)
+	in.field27Bits = math.Float32bits(obj.VerticalSpeed)
 	in.direction1 = int16(obj.Direction1)
 	in.direction2 = int16(obj.Direction2)
 	in.field38 = obj.Field38

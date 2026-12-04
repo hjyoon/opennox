@@ -67,7 +67,7 @@ func MeteorShowerUpdateRaw53D5A0(source *Object, h MeteorShowerRawRuntime53D5A0)
 			h.CreateAt(meteor, source, destination)
 			meteor.Field5 |= meteorFallingXStatus53D5A0
 			h.Raise(meteor, meteorSpawnHeight53D5A0)
-			meteor.Field27 = meteorSpawnVelocity53D5A0
+			meteor.VerticalSpeed = meteorSpawnVelocity53D5A0
 		}
 	}
 	delay := uint32(h.RandomInt(meteorShowerDelayMinimum53D5A0, meteorShowerDelayMaximum53D5A0))

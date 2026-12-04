@@ -25,11 +25,11 @@ func arachnaphobiaCastAlloc52DC80[T comparable](t *testing.T, value T) *T {
 }
 
 func TestArachnaphobiaCastNativePointersLiveOrder52DC80(t *testing.T) {
-	second := arachnaphobiaCastAlloc52DC80(t, Object{Field29: 123})
+	second := arachnaphobiaCastAlloc52DC80(t, Object{BounceScaleBits: 123})
 	owner := arachnaphobiaCastAlloc52DC80(t, Object{OwnedFirst: second})
 	caster := arachnaphobiaCastAlloc52DC80(t, Object{PosVec: types.Ptf(10, 20)})
 	arg := arachnaphobiaCastAlloc52DC80(t, SpellAcceptArg{Obj: second, Pos: types.Ptf(30, 40)})
-	focus := arachnaphobiaCastAlloc52DC80(t, Object{Field5: 0x1234, ObjFlags: 0x100, Field29: 0x12345678})
+	focus := arachnaphobiaCastAlloc52DC80(t, Object{Field5: 0x1234, ObjFlags: 0x100, BounceScaleBits: 0x12345678})
 	cache := arachnaphobiaCastAlloc52DC80(t, uint32(0))
 	beforeSecond, beforeOwner, beforeFocus := *second, *owner, *focus
 	var events []string

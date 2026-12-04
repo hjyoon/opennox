@@ -36,7 +36,7 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 	*caster = Object{PosVec: types.Ptf(10, 20)}
 	*data = FistUpdateData{Damage: -123}
 	*replacement = FistUpdateData{Damage: -456}
-	*fist = Object{UpdateData: unsafe.Pointer(data), Field5: 0x1234, ObjFlags: 0x100, Field27: 99, Field29: 0x12345678}
+	*fist = Object{UpdateData: unsafe.Pointer(data), Field5: 0x1234, ObjFlags: 0x100, VerticalSpeed: 99, BounceScaleBits: 0x12345678}
 	*arg = SpellAcceptArg{Obj: ownB, Pos: types.Ptf(30, 40)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{
@@ -108,8 +108,8 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 		},
 		raise: func(got *Object, z float32) {
 			events = append(events, "raise")
-			if got != fist || z != 255 || fist.Field5 != 0x80000021 || fist.Field27 != 99 {
-				t.Fatalf("raise = %p/%g fields=%#x/%g", got, z, fist.Field5, fist.Field27)
+			if got != fist || z != 255 || fist.Field5 != 0x80000021 || fist.VerticalSpeed != 99 {
+				t.Fatalf("raise = %p/%g fields=%#x/%g", got, z, fist.Field5, fist.VerticalSpeed)
 			}
 			fist.ZVal = z
 		},
@@ -123,9 +123,9 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 		},
 		castAudio: func(id int32, by *Object) {
 			events = append(events, "audio")
-			if id != 29 || by != caster || fist.ObjFlags != 0x40800001 || fist.Field29 != 0x41100000 ||
-				math.Float32bits(fist.Field27) != math.Float32bits(float32(-0.123456789)) {
-				t.Fatalf("audio state = %d/%p flags=%#x field29=%#x velocity=%g", id, by, fist.ObjFlags, fist.Field29, fist.Field27)
+			if id != 29 || by != caster || fist.ObjFlags != 0x40800001 || fist.BounceScaleBits != 0x41100000 ||
+				math.Float32bits(fist.VerticalSpeed) != math.Float32bits(float32(-0.123456789)) {
+				t.Fatalf("audio state = %d/%p flags=%#x field29=%#x velocity=%g", id, by, fist.ObjFlags, fist.BounceScaleBits, fist.VerticalSpeed)
 			}
 		},
 	})
@@ -186,8 +186,8 @@ func TestFistCastLevelsCacheAndAllocationFailure52D3C0(t *testing.T) {
 					t.Fatalf("result/create/audio=%d/%t/%t", got, created, audio)
 				}
 				if allocated && (data.Damage != int32(math.RoundToEven(float64(level)*10.5)) || fist.ZVal != 255 ||
-					fist.Field27 != -4.5 || fist.Field29 != 0x41100000 || fist.Field5 != 0xa0 || fist.ObjFlags != 0x800020) {
-					t.Fatalf("damage/height/velocity/fields=%d/%g/%g/%#x/%#x/%#x", data.Damage, fist.ZVal, fist.Field27, fist.Field29, fist.Field5, fist.ObjFlags)
+					fist.VerticalSpeed != -4.5 || fist.BounceScaleBits != 0x41100000 || fist.Field5 != 0xa0 || fist.ObjFlags != 0x800020) {
+					t.Fatalf("damage/height/velocity/fields=%d/%g/%g/%#x/%#x/%#x", data.Damage, fist.ZVal, fist.VerticalSpeed, fist.BounceScaleBits, fist.Field5, fist.ObjFlags)
 				}
 			})
 		}
@@ -317,8 +317,8 @@ func TestFistCastDamageConversion52D3C0(t *testing.T) {
 				balance: func(string, int32) float64 { return tc.value }, createAt: func(*Object, *Object, types.Pointf) {},
 				raise: func(*Object, float32) {}, speed: func(string) float64 { return 0 }, castAudio: func(int32, *Object) {},
 			})
-			if got != 1 || data.Damage != tc.want || math.Float32bits(fist.Field27) != 0x80000000 {
-				t.Fatalf("result/damage/velocity=%d/%d/%#x want %d", got, data.Damage, math.Float32bits(fist.Field27), tc.want)
+			if got != 1 || data.Damage != tc.want || math.Float32bits(fist.VerticalSpeed) != 0x80000000 {
+				t.Fatalf("result/damage/velocity=%d/%d/%#x want %d", got, data.Damage, math.Float32bits(fist.VerticalSpeed), tc.want)
 			}
 		})
 	}
@@ -330,7 +330,7 @@ func TestFistCastNativeLayout52D3C0(t *testing.T) {
 		want = []uintptr{8, 20, 24, 60, 108, 112, 120, 560, 568, 872, 336, 2068, 8, 16}
 	}
 	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.ObjFlags), unsafe.Offsetof(Object{}.Field5),
-		unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.Field27), unsafe.Offsetof(Object{}.Field29),
+		unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.BounceScaleBits),
 		unsafe.Offsetof(Object{}.OwnedNext), unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData),
 		unsafe.Offsetof(PlayerUpdateData{}.Player), unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}
 	if !reflect.DeepEqual(got, want) || unsafe.Sizeof(FistUpdateData{}.Damage) != 4 {

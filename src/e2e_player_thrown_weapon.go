@@ -76,7 +76,7 @@ func (f *e2ePlayerThrownWeaponFixture) prepare() {
 		return
 	}
 	asObjectS(f.unit).SetPos(origin)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.target = noxServer.NewObjectByTypeID("Troll")
 	if f.target == nil {
 		e2eError(fmt.Errorf("player thrown weapon has no stock Troll target"))

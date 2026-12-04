@@ -90,7 +90,7 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 			if row.Input.Flags != nil {
 				unit.ObjFlags = object.Flags(*row.Input.Flags)
 			}
-			unit.VelVec, unit.ForceVec, unit.Pos24 = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
+			unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 			entry.ScriptDeath = ScriptCallback{Flags: 0xa5, Func: 17}
 			replacement.ScriptDeath = ScriptCallback{Flags: 0x5a, Func: 19}
 			var sounds [16]uint32
@@ -145,7 +145,7 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 				if name == "" || name == "none" {
 					t.Fatal("unregistered callback")
 				}
-				if row.Input.Entry == "dead" && (unit.VelVec != (types.Pointf{}) || unit.ForceVec != (types.Pointf{}) || unit.Pos24 != (types.Pointf{})) {
+				if row.Input.Entry == "dead" && (unit.VelVec != (types.Pointf{}) || unit.ForceVec != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{})) {
 					t.Fatal("dead callback precedes zero motion")
 				}
 				events = append(events, "callback:"+name)
@@ -223,7 +223,7 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 			if unit.UpdateData == unsafe.Pointer(replacement) {
 				current = "replacement"
 			}
-			motion := []uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.Pos24.X), math.Float32bits(unit.Pos24.Y)}
+			motion := []uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.ExternalAccel.X), math.Float32bits(unit.ExternalAccel.Y)}
 			sameStrings := func(a, b []string) bool {
 				if len(a) != len(b) {
 					return false

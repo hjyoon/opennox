@@ -100,7 +100,7 @@ func boxWallResponse550760(obj *Object, velocity, penetration, spring, overlap f
 	impulse.X = spill(sub(float64(impulse.X), frictionX))
 	frictionY := mul(mul(mul(float64(obj.Mass), float64(vt)), float64(tangent.Y)), float64(float32(.7)))
 	impulse.Y = spill(sub(float64(impulse.Y), frictionY))
-	obj.Sub548600(impulse)
+	obj.ApplyExternalForce_548600(impulse)
 	addCollision(obj, impulse)
 }
 

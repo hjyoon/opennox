@@ -58,7 +58,7 @@ func e2eCleansingFlameInput(obj *server.Object, frame uint32) e2eCleansingFlameU
 	// next original 0053D510 call and DeletedAt are exactly frame+1.
 	return e2eCleansingFlameUpdateInput{
 		frame: frame - 1, created: obj.Field32, current: obj.PosVec, previous: obj.PrevPos,
-		rayClear: noxServer.MapTraceRay(obj.Pos39, obj.PosVec, server.MapTraceFlags(65)),
+		rayClear: noxServer.MapTraceRay(obj.ReferencePos, obj.PosVec, server.MapTraceFlags(65)),
 	}
 }
 
@@ -154,7 +154,7 @@ func (f *e2eCleansingFlameFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.id = spell.SPELL_CLEANSING_FLAME
 	f.caster = f.host
 	if f.mode != "red-player" {
@@ -283,7 +283,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 		blue := strings.Contains(obj.ObjectTypeC().ID(), "Blue")
 		if blue != (f.mode == "blue-npc") || obj.ObjOwner != f.caster ||
 			obj.Update != legacy.Get_nox_xxx_updateFlameCleanse_53D510() || obj.IsUpdatable == 0 ||
-			!obj.Class().Has(object.ClassClientPredict) || obj.Float28 != 0 ||
+			!obj.Class().Has(object.ClassClientPredict) || obj.LinearDrag != 0 ||
 			obj.Direction1 != obj.Direction2 || obj.Field34-now < 3*fps || obj.Field34-now > 6*fps {
 			e2eError(fmt.Errorf("Cleansing Flame lost stock type/owner/update/prediction/lifetime contract"))
 			return
@@ -476,7 +476,7 @@ func (f *e2eCleansingFlameFixture) cleanup() {
 		noxServer.DelayedDelete(f.target)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.mode == "red-npc" {
 		asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 		asObjectS(f.host).SetHealth(int(f.hostHP))

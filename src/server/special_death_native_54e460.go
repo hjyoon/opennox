@@ -119,14 +119,14 @@ func specialDeathSourceY54E460(unit *Object) float32 { return unit.PosVec.Y }
 func specialDeathSourceX54E460(unit *Object) float32 { return unit.PosVec.X }
 
 //go:noinline
-func specialDeathPartVertical54E460(unit *Object, value float32) { unit.Field27 = value }
+func specialDeathPartVertical54E460(unit *Object, value float32) { unit.VerticalSpeed = value }
 
 //go:noinline
 func specialDeathPartFlags54E460(unit *Object) { unit.ObjFlags |= object.FlagBouncy }
 
 //go:noinline
 func specialDeathPartMass54E460(unit *Object, value byte) {
-	unit.Field29 = math.Float32bits(float32(value))
+	unit.BounceScaleBits = math.Float32bits(float32(value))
 }
 
 //go:noinline

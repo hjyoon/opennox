@@ -52,8 +52,8 @@ func TestMagicMissileUpdate53BDA0NativeLayoutAndHoming(t *testing.T) {
 		t.Fatalf("directions = %d/%d, want 77/36", missile.Direction1, missile.Direction2)
 	}
 	force := missile.Direction2.Vec().Mul(missile.SpeedCur)
-	if missile.ForceVec != force || math.Float32bits(missile.Float28) != 1061997773 {
-		t.Fatalf("force/drag = %v/%#x, want %v/%#x", missile.ForceVec, math.Float32bits(missile.Float28), force, uint32(1061997773))
+	if missile.ForceVec != force || math.Float32bits(missile.LinearDrag) != 1061997773 {
+		t.Fatalf("force/drag = %v/%#x, want %v/%#x", missile.ForceVec, math.Float32bits(missile.LinearDrag), force, uint32(1061997773))
 	}
 
 	missile.Direction2 = 10

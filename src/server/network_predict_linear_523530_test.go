@@ -30,7 +30,7 @@ func TestPredictLinear523530PacketAndLiveTraversal(t *testing.T) {
 				t.Fatal("net code lost native pointer")
 			}
 			events = append(events, "code")
-			*obj = Object{TypeInd: 0xcdef, PosVec: types.Ptf(65537.75, -1.75), Direction1: 0xfe80, Float28: -1.96875, VelVec: types.Ptf(7.96875, -8.0625)}
+			*obj = Object{TypeInd: 0xcdef, PosVec: types.Ptf(65537.75, -1.75), Direction1: 0xfe80, LinearDrag: -1.96875, VelVec: types.Ptf(7.96875, -8.0625)}
 			return 0x12345
 		},
 		first: func() *Object { events = append(events, "first"); return u1 },
@@ -85,7 +85,7 @@ func TestPredictLinear523530QwordConversions(t *testing.T) {
 		{"negative zero", math.Float32frombits(0x80000000), 0, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &Object{PosVec: types.Ptf(tc.value, tc.value), Float28: tc.value, VelVec: types.Ptf(tc.value, tc.value)}
+			obj := &Object{PosVec: types.Ptf(tc.value, tc.value), LinearDrag: tc.value, VelVec: types.Ptf(tc.value, tc.value)}
 			unit := &Object{UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{PlayerInd: 7}})}
 			calls := 0
 			predictLinear523530(obj, predictLinearDeps523530{

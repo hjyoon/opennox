@@ -32,7 +32,7 @@ func (f *e2eEarthquakeFixture) prepareNPCTarget() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.caster, f.target = f.host, noxServer.NewObjectByTypeID("NPC")
 	if f.target == nil {
 		e2eError(fmt.Errorf("NPC Earthquake requires the stock NPC type"))

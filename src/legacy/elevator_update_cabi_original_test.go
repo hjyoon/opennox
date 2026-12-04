@@ -108,7 +108,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 				p.TypeInd = 40
 				p.Field37 = 0x12345678
 				p.Field38 = 0x11223344
-				p.Field29 = 0x87654321
+				p.BounceScaleBits = 0x87654321
 				for k := range p.Field140 {
 					p.Field140[k] = 0xa5a50000 + uint32(257*k)
 				}
@@ -134,7 +134,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					p.ObjClass = object.Class(i.Class)
 					p.ObjFlags = 0x100040
 					p.ZVal = math.Float32frombits(i.Z)
-					p.Field27 = 3.5
+					p.VerticalSpeed = 3.5
 				}
 			}
 			owner := objs[0]
@@ -177,7 +177,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					srv.Objs.FreeObject(p)
 				}
 			})
-			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.Field27), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.Field37), unsafe.Offsetof(owner.Field38)}
+			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.Field37), unsafe.Offsetof(owner.Field38)}
 			for k := 0; k < 32; k++ {
 				offsets = append(offsets, unsafe.Offsetof(owner.Field140)+uintptr(4*k))
 			}

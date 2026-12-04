@@ -64,7 +64,7 @@ func (f *e2eFistUnitFixture) prepareUnits() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.HealthData == nil || f.npc.UpdateData == nil || f.npc.Damage == nil ||
@@ -143,7 +143,7 @@ func (f *e2eFistUnitFixture) castUnitSpell() {
 	if !e2eFistInWorld(f.fist, f.wire, f.scriptID) || f.fist.ObjectTypeC().ID() != f.typeID ||
 		f.fist.Class() != object.ClassSimple || f.fist.ObjOwner != f.unit || f.fist.PosVec != f.prop.PosVec ||
 		data == nil || data.Damage != f.damage || f.fist.ZVal != 255 ||
-		f.fist.Field27 != float32(-noxServer.Balance.Float("FistSpeed")) || f.fist.Field29 != 0x41100000 {
+		f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) || f.fist.BounceScaleBits != 0x41100000 {
 		e2eError(fmt.Errorf("Fist unit cast native type/ownership/damage/physics mismatch"))
 		return
 	}

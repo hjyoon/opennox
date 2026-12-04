@@ -231,7 +231,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 			Direction: uint32(pixie.Direction1) | uint32(pixie.Direction2)<<16, Spell: uint32(u.SpellID),
 			Deadline: u.Deadline, LastVisible: u.LastOwnerVisibleFrame,
 			Velocity: [2]uint32{bits(pixie.VelVec.X), bits(pixie.VelVec.Y)},
-			Origin:   [2]uint32{bits(pixie.Pos39.X), bits(pixie.Pos39.Y)},
+			Origin:   [2]uint32{bits(pixie.ReferencePos.X), bits(pixie.ReferencePos.Y)},
 		}
 		if got != want.Pixies[i] || u.Field8 != guard.Field8 || u.Field16 != guard.Field16 {
 			t.Fatalf("Pixie %d %+v; original %+v", i, got, want.Pixies[i])

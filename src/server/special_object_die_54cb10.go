@@ -108,9 +108,9 @@ func BoulderDieNative54E4B0(source *Object, runtime BoulderDeathRuntime54E4B0) b
 		position := runtime.RandomReachablePoint(30, source.PosVec)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 70))
-		part.Field27 = runtime.RandomFloat(-2, 0)
+		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
 		part.ObjFlags |= object.FlagBouncy
-		part.Field29 = math.Float32bits(spec.height)
+		part.BounceScaleBits = math.Float32bits(spec.height)
 		runtime.ApplyForce(part, source.PosVec, float64(runtime.RandomFloat(5, 20)))
 		seconds := runtime.RandomInt(45, 75)
 		runtime.DecaySetTime(part, runtime.TickRate()*uint32(seconds))

@@ -50,7 +50,7 @@ func SpellTurnUndeadCreate531310(record *DurSpell, runtime SpellTurnUndeadRuntim
 		killer.Direction1 = Dir16(direction)
 		cos, sin := SinCosDir(byte(direction))
 		killer.VelVec.X = cos * 4
-		killer.Float28 = 0
+		killer.LinearDrag = 0
 		killer.VelVec.Y = sin * 4
 	}
 	runtime.SendPointFX(netmsg.MSG_FX_TURN_UNDEAD, position)

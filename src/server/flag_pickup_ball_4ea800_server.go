@@ -179,7 +179,7 @@ func flagPickupBallNative4EA800(
 				obj.VelVec.X = 0
 				obj.VelVec.Y = 0
 				obj.ForceVec.X = 0
-				obj.Pos24.Y = 0
+				obj.ExternalAccel.Y = 0
 			},
 		},
 	)

@@ -16,10 +16,10 @@ func BoulderInit4F0420(unit *Object) *Object {
 			return math.Float32bits(unit.PosVec.Y)
 		},
 		storeTargetX: func(unit *Object, value uint32) {
-			unit.Pos39.X = math.Float32frombits(value)
+			unit.ReferencePos.X = math.Float32frombits(value)
 		},
 		storeTargetY: func(unit *Object, value uint32) {
-			unit.Pos39.Y = math.Float32frombits(value)
+			unit.ReferencePos.Y = math.Float32frombits(value)
 		},
 	})
 }

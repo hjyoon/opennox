@@ -53,7 +53,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 			return
 		}
 		asObjectS(unit).SetPos(origin)
-		unit.VelVec, unit.ForceVec, unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		target = noxServer.NewObjectByTypeID("Troll")
 		if target == nil {
 			e2eError(fmt.Errorf("missing stock Troll"))

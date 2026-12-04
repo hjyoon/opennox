@@ -105,7 +105,7 @@ func (f *e2eMutualStatusFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// Stay in the open half of the verified lane so a wall's visibility mask
 	// cannot hide the NPC's front-effect sprite from the pixel observer.
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(dir.Mul(64)))
@@ -397,7 +397,7 @@ func (f *e2eMutualStatusFixture) cleanup() {
 	f.active = false
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Only placement and waiting AI are setup. The regular spell selector, owned

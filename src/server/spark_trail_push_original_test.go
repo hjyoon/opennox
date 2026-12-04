@@ -104,7 +104,7 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 	}
 	for n, v := range in.Objects {
 		o := objs[n]
-		*o = Object{PosVec: types.Ptf(math.Float32frombits(v[0]), math.Float32frombits(v[1])), PrevPos: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), ForceVec: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), Float28: math.Float32frombits(v[6]), SpeedCur: math.Float32frombits(v[7])}
+		*o = Object{PosVec: types.Ptf(math.Float32frombits(v[0]), math.Float32frombits(v[1])), PrevPos: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), ForceVec: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), LinearDrag: math.Float32frombits(v[6]), SpeedCur: math.Float32frombits(v[7])}
 	}
 	objs[0].Direction1 = Dir16(in.Direction)
 	objs[0].UpdateData = dataref(in.Update)
@@ -116,7 +116,7 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 	snapshot := func() fxState {
 		s := fxState{Direction: uint16(objs[0].Direction1), Update: dataID(objs[0].UpdateData), RandomIndex: randomIndex, Created: created}
 		for n, o := range objs {
-			s.Objects[n] = [8]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.Float28), math.Float32bits(o.SpeedCur)}
+			s.Objects[n] = [8]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.LinearDrag), math.Float32bits(o.SpeedCur)}
 		}
 		for n, d := range data {
 			s.Data[n] = *d

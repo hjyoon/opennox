@@ -62,7 +62,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 			return
 		}
 		asObjectS(host).SetPos(to)
-		host.VelVec, host.ForceVec, host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		noxServer.CreateObjectAt(target, host, from.Add(to.Sub(from).Mul(0.6)))
 		noxServer.CreateObjectAt(enemy, nil, from)
 		noxServer.ObjectsAddPending()
@@ -126,7 +126,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		noxServer.DelayedDelete(enemy)
 		noxServer.DelayedDelete(target)
 		asObjectS(host).SetPos(original)
-		host.VelVec, host.ForceVec, host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		noxServer.Server.RemovePoison4EE9D0(host)
 		asObjectS(host).SetMaxHealth(int(hostMax))
 		asObjectS(host).SetHealth(int(hostHP))

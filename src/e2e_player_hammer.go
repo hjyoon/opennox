@@ -110,7 +110,7 @@ func (f *e2ePlayerHammerFixture) prepare() {
 		return
 	}
 	asObjectS(f.unit).SetPos(origin)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.aim = origin.Add(direction.Mul(60))
 	for i, target := range f.targets {
 		pos := origin.Add(direction.Mul(distances[i]))

@@ -111,7 +111,7 @@ func MeteorNative52D9D0(id int32, owner, caster *Object, arg *SpellAcceptArg, le
 		rt.CreateAt(meteor, owner, arg.Pos)
 		meteor.Field5 |= 0x20
 		rt.Raise(meteor, 255)
-		meteor.Field27 = float32(-rt.Speed("MeteorSpeed"))
+		meteor.VerticalSpeed = float32(-rt.Speed("MeteorSpeed"))
 		castSound := rt.CastSound(id)
 		rt.Audio(castSound, arg.Pos, 0, 0)
 	}

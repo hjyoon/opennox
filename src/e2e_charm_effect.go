@@ -28,7 +28,7 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 			return
 		}
 		asObjectS(host).SetPos(origin)
-		host.VelVec, host.ForceVec, host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		target = noxServer.NewObjectByTypeID("Urchin")
 		if target == nil {
 			e2eError(fmt.Errorf("stock Urchin missing"))

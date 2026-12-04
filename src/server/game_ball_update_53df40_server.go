@@ -42,7 +42,7 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 			return (*GameBallUpdateData4EA800)(obj.UpdateData)
 		},
 		storeDrag: func(obj *Object, bits uint32) {
-			obj.Float28 = math.Float32frombits(bits)
+			obj.LinearDrag = math.Float32frombits(bits)
 		},
 		loadCarrier: func(update *GameBallUpdateData4EA800) *Object {
 			return update.Carrier

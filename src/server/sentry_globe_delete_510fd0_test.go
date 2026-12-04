@@ -42,7 +42,7 @@ func TestSentryGlobeFreeObject510FD0UnlinksBeforeRelease(t *testing.T) {
 					obj := s.Objs.alloc.NewObject()
 					*obj = Object{serverHandle: s.handle, NetCode: uint32(i + 1),
 						ObjClass:   object.ClassSimple | object.ClassImmobile,
-						UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(90, 90), Pos39: types.Ptf(110, 110)}
+						UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(90, 90), ReferencePos: types.Ptf(110, 110)}
 					if enabled {
 						obj.ObjFlags |= object.FlagEnabled
 					}

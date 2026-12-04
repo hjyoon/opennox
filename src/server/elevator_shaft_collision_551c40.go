@@ -50,15 +50,15 @@ func elevatorShaftCollision551C40(shaft, candidate *Object, hooks elevatorShaftC
 	if math.Abs(float64(difference)) > 10 {
 		if height <= -10 {
 			candidate.ObjFlags |= object.FlagInHole
-			candidate.Pos39 = shaft.NewPos
-			candidate.Field41 = math.Float32bits(elevator.NewPos.X)
-			candidate.Field42 = math.Float32bits(elevator.NewPos.Y)
+			candidate.ReferencePos = shaft.NewPos
+			candidate.WarpDestXBits = math.Float32bits(elevator.NewPos.X)
+			candidate.WarpDestYBits = math.Float32bits(elevator.NewPos.Y)
 		}
 		return
 	}
 	candidate.ObjFlags = candidate.ObjFlags&^object.FlagInHole | object.FlagOnObject
 	hooks.raise(candidate, experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(height), 4)))
-	candidate.Field27 = 0
+	candidate.VerticalSpeed = 0
 }
 
 func (s *Server) ElevatorShaftCollision551C40(shaft, candidate *Object, typeIndex func(string) int) {

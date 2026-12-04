@@ -29,7 +29,7 @@ func TestMonsterActionDeadStart544D80ZombieDurationNearestControl(t *testing.T) 
 	unit.ObjFlags = object.FlagDead
 	unit.VelVec = types.Ptf(1, 2)
 	unit.ForceVec = types.Ptf(3, 4)
-	unit.Pos24 = types.Ptf(5, 6)
+	unit.ExternalAccel = types.Ptf(5, 6)
 	var events []string
 	runtime := MonsterActionDeadRuntime544D80{
 		// Retain this historical nearest-control expectation explicitly.
@@ -38,8 +38,8 @@ func TestMonsterActionDeadStart544D80ZombieDurationNearestControl(t *testing.T) 
 		CanDeadFunc:     func(got unsafe.Pointer) bool { return got == deadFunc },
 		DeadFunc: func(got unsafe.Pointer, obj *Object) {
 			if got != deadFunc || obj != unit || unit.VelVec != (types.Pointf{}) ||
-				unit.ForceVec != (types.Pointf{}) || unit.Pos24 != (types.Pointf{}) {
-				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.VelVec, unit.ForceVec, unit.Pos24)
+				unit.ForceVec != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) {
+				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.VelVec, unit.ForceVec, unit.ExternalAccel)
 			}
 			events = append(events, "dead")
 		},

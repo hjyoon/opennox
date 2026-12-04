@@ -58,7 +58,7 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	data := meteorCastAlloc52D9D0(t, MeteorUpdateData{Damage: -123})
 	replacement := meteorCastAlloc52D9D0(t, MeteorUpdateData{Damage: -456})
 	meteor := meteorCastAlloc52D9D0(t, Object{UpdateData: unsafe.Pointer(data), Field5: 0x1234,
-		ObjFlags: 0x100, Field27: 99, Field29: 0x12345678})
+		ObjFlags: 0x100, VerticalSpeed: 99, BounceScaleBits: 0x12345678})
 	var cache uint32
 	var events []string
 	h := meteorCastTestDeps52D9D0(t, meteor, &cache)
@@ -110,8 +110,8 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	}
 	h.raise = func(got *Object, height float32) {
 		events = append(events, "raise")
-		if got != meteor || height != 255 || meteor.Field5 != 0x80000021 || meteor.Field27 != 99 {
-			t.Fatalf("raise=%p/%g flags=%#x velocity=%g", got, height, meteor.Field5, meteor.Field27)
+		if got != meteor || height != 255 || meteor.Field5 != 0x80000021 || meteor.VerticalSpeed != 99 {
+			t.Fatalf("raise=%p/%g flags=%#x velocity=%g", got, height, meteor.Field5, meteor.VerticalSpeed)
 		}
 		meteor.ZVal = height
 	}
@@ -126,9 +126,9 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	}
 	h.castSound = func(id int32) sound.ID {
 		events = append(events, "cast-sound")
-		if id != 52 || meteor.ObjFlags != 0x40000001 || meteor.Field29 != 0x12345678 ||
-			math.Float32bits(meteor.Field27) != math.Float32bits(float32(-0.123456789)) {
-			t.Fatalf("audio prefix=%d/%#x/%#x/%g", id, meteor.ObjFlags, meteor.Field29, meteor.Field27)
+		if id != 52 || meteor.ObjFlags != 0x40000001 || meteor.BounceScaleBits != 0x12345678 ||
+			math.Float32bits(meteor.VerticalSpeed) != math.Float32bits(float32(-0.123456789)) {
+			t.Fatalf("audio prefix=%d/%#x/%#x/%g", id, meteor.ObjFlags, meteor.BounceScaleBits, meteor.VerticalSpeed)
 		}
 		arg.Pos = types.Ptf(130, 140)
 		return 321
@@ -152,7 +152,7 @@ func TestMeteorCastLevelsCacheAndAllocationFailure52D9D0(t *testing.T) {
 			t.Run(fmt.Sprintf("level-%d/allocated-%t", level, allocated), func(t *testing.T) {
 				cache := uint32(76543) // Full DWORD reaches allocation, not a WORD.
 				data := &MeteorUpdateData{}
-				meteor := &Object{UpdateData: unsafe.Pointer(data), Field5: 0x80, ObjFlags: 0x100, Field29: 17}
+				meteor := &Object{UpdateData: unsafe.Pointer(data), Field5: 0x80, ObjFlags: 0x100, BounceScaleBits: 17}
 				owner, caster := &Object{}, &Object{OwnedFirst: &Object{TypeInd: 765}}
 				arg := &SpellAcceptArg{Obj: caster, Pos: types.Ptf(1, 2)}
 				before := *arg
@@ -196,8 +196,8 @@ func TestMeteorCastLevelsCacheAndAllocationFailure52D9D0(t *testing.T) {
 				if got != 1 || created != wantCalls || audio != wantCalls || *arg != before || cache != 76543 {
 					t.Fatalf("result/create/audio/arg/cache=%d/%d/%d/%+v/%d", got, created, audio, *arg, cache)
 				}
-				if allocated && (data.Damage != 3 || meteor.ZVal != 255 || meteor.Field27 != -4.5 ||
-					meteor.Field5 != 0xa0 || meteor.ObjFlags != 0x100 || meteor.Field29 != 17) {
+				if allocated && (data.Damage != 3 || meteor.ZVal != 255 || meteor.VerticalSpeed != -4.5 ||
+					meteor.Field5 != 0xa0 || meteor.ObjFlags != 0x100 || meteor.BounceScaleBits != 17) {
 					t.Fatalf("unexpected meteor state=%+v damage=%d", meteor, data.Damage)
 				}
 			})
@@ -340,8 +340,8 @@ func TestMeteorCastDamageConversion52D9D0(t *testing.T) {
 			h := meteorCastTestDeps52D9D0(t, meteor, &cache)
 			h.balance = func(string, int32) float64 { return tc.value }
 			if got := meteorCast52D9D0(52, &Object{}, &Object{}, &SpellAcceptArg{}, 3, h); got != 1 ||
-				data.Damage != tc.want || math.Float32bits(meteor.Field27) != 0x80000000 {
-				t.Fatalf("result/damage/velocity=%d/%d/%#x", got, data.Damage, math.Float32bits(meteor.Field27))
+				data.Damage != tc.want || math.Float32bits(meteor.VerticalSpeed) != 0x80000000 {
+				t.Fatalf("result/damage/velocity=%d/%d/%#x", got, data.Damage, math.Float32bits(meteor.VerticalSpeed))
 			}
 		})
 	}
@@ -388,7 +388,7 @@ func TestMeteorCastNativeLayout52D9D0(t *testing.T) {
 		want = []uintptr{8, 24, 60, 108, 112, 560, 568, 872, 336, 2068, 8, 16}
 	}
 	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.Field5), unsafe.Offsetof(Object{}.PosVec),
-		unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.Field27), unsafe.Offsetof(Object{}.OwnedNext),
+		unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.OwnedNext),
 		unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData), unsafe.Offsetof(PlayerUpdateData{}.Player),
 		unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}
 	if !reflect.DeepEqual(got, want) || unsafe.Sizeof(MeteorUpdateData{}) != 4 || unsafe.Offsetof(MeteorUpdateData{}.Damage) != 0 {

@@ -138,7 +138,7 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 	// Position and WAIT are input setup only. No marker, charge, timestamp,
 	// owner, health, mana, packet, sound, or pixel output is supplied.
 	asObjectS(f.host).SetPos(point)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	data := f.host.UpdateDataPlayer()
 	before, charges, frame := data.TeleportMarkers, data.TeleportMarkerCharges, noxServer.Frame()
 	api := noxServer.noxScriptP()
@@ -248,7 +248,7 @@ func (f *e2eMarkFixture) cleanup() {
 	e2eLog.Printf("MARK COMPLETE: level=%d audio=%d oldest-reused=true registered-death-cleared=4 HP=%d mana=%d NPC-HP=%d charges=%08x", f.level, f.audio, f.health, f.mana, f.npcHP, data.TeleportMarkerCharges)
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Normal script casts create four stock markers and reuse the oldest one at

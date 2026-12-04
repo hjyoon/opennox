@@ -51,7 +51,7 @@ func rigidNativeExpected(p *server.Object, next, velocity, accumulator [2]uint32
 	for _, field := range []struct {
 		p *types.Pointf
 		w [2]uint32
-	}{{&p.NewPos, next}, {&p.VelVec, velocity}, {&p.Pos24, accumulator}} {
+	}{{&p.NewPos, next}, {&p.VelVec, velocity}, {&p.ExternalAccel, accumulator}} {
 		offset := uintptr(unsafe.Pointer(field.p)) - uintptr(unsafe.Pointer(p))
 		binary.LittleEndian.PutUint32(want[offset:], field.w[0])
 		binary.LittleEndian.PutUint32(want[offset+4:], field.w[1])
@@ -182,8 +182,8 @@ func TestRigidCollisionNativeProvidersOriginal(t *testing.T) {
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(a), unsafe.Pointer(b), unsafe.Pointer(u)} {
 				rigidNativeAddress(t, ptr)
 			}
-			*a = server.Object{NewPos: rigidNativePoint(i.FirstNew), Pos24: rigidNativePoint(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), UpdateData: unsafe.Pointer(u), Field29: 0x13572468, Field33: 77, PosVec: types.Ptf(10, 20)}
-			*b = server.Object{NewPos: rigidNativePoint(i.SecondNew), Pos24: rigidNativePoint(i.SecondAccumulator), VelVec: rigidNativePoint(i.Velocity), Mass: math.Float32frombits(i.SecondMass), Field29: 0x87654321, Field33: 99, PosVec: types.Ptf(30, 40)}
+			*a = server.Object{NewPos: rigidNativePoint(i.FirstNew), ExternalAccel: rigidNativePoint(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), UpdateData: unsafe.Pointer(u), BounceScaleBits: 0x13572468, Field33: 77, PosVec: types.Ptf(10, 20)}
+			*b = server.Object{NewPos: rigidNativePoint(i.SecondNew), ExternalAccel: rigidNativePoint(i.SecondAccumulator), VelVec: rigidNativePoint(i.Velocity), Mass: math.Float32frombits(i.SecondMass), BounceScaleBits: 0x87654321, Field33: 99, PosVec: types.Ptf(30, 40)}
 			a.Shape.Kind, b.Shape.Kind = server.ShapeKindBox, server.ShapeKindBox
 			a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.FirstSize[0]), math.Float32frombits(i.FirstSize[1])
 			b.Shape.Box.W, b.Shape.Box.H = math.Float32frombits(i.SecondSize[0]), math.Float32frombits(i.SecondSize[1])
@@ -220,7 +220,7 @@ func TestRigidCollisionNativeProvidersOriginal(t *testing.T) {
 				} else if p.UpdateData != nil {
 					t.Fatal("changed update pointer")
 				}
-				return rigidNativeState{New: rigidNativeBits(p.NewPos), Velocity: rigidNativeBits(p.VelVec), Accumulator: rigidNativeBits(p.Pos24), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.R), Size: [2]uint32{math.Float32bits(p.Shape.Box.W), math.Float32bits(p.Shape.Box.H)}, Field34: p.Field34, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: update}
+				return rigidNativeState{New: rigidNativeBits(p.NewPos), Velocity: rigidNativeBits(p.VelVec), Accumulator: rigidNativeBits(p.ExternalAccel), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.R), Size: [2]uint32{math.Float32bits(p.Shape.Box.W), math.Float32bits(p.Shape.Box.H)}, Field34: p.Field34, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: update}
 			}
 			update := func() rigidNativeUpdate {
 				return rigidNativeUpdate{u.LockCode, u.TargetDirection, u.CurrentDirection, u.Queued, math.Float32bits(u.AngularVelocity), u.FractionalDir, u.LastMoveFrame}
@@ -321,7 +321,7 @@ func TestRigidCollisionNativeBoxWallSpringOriginal(t *testing.T) {
 			obj, free := alloc.NewHigh(server.Object{})
 			t.Cleanup(free)
 			rigidNativeAddress(t, unsafe.Pointer(obj))
-			*obj = server.Object{ObjClass: object.Class(i.Class), NewPos: rigidNativePoint(i.New), PrevPos: rigidNativePoint(i.Previous), VelVec: rigidNativePoint(i.Velocity), Pos24: rigidNativePoint(i.Accumulator), Mass: math.Float32frombits(i.Mass), CollideP1: rigidNativePoint([2]uint32{i.Collide[0], i.Collide[1]}), CollideP2: rigidNativePoint([2]uint32{i.Collide[2], i.Collide[3]}), Field29: 0x13572468}
+			*obj = server.Object{ObjClass: object.Class(i.Class), NewPos: rigidNativePoint(i.New), PrevPos: rigidNativePoint(i.Previous), VelVec: rigidNativePoint(i.Velocity), ExternalAccel: rigidNativePoint(i.Accumulator), Mass: math.Float32frombits(i.Mass), CollideP1: rigidNativePoint([2]uint32{i.Collide[0], i.Collide[1]}), CollideP2: rigidNativePoint([2]uint32{i.Collide[2], i.Collide[3]}), BounceScaleBits: 0x13572468}
 			obj.Shape.Kind = server.ShapeKindBox
 			obj.Shape.Box.W, obj.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
 			want := rigidNativeExpected(obj, row.New, row.Velocity, row.Accumulator)
@@ -342,7 +342,7 @@ func TestRigidCollisionNativeBoxWallSpringOriginal(t *testing.T) {
 			}
 			events := make([]event, 0)
 			state := func(service string) event {
-				return event{Service: service, New: rigidNativeBits(obj.NewPos), Velocity: rigidNativeBits(obj.VelVec), Accumulator: rigidNativeBits(obj.Pos24)}
+				return event{Service: service, New: rigidNativeBits(obj.NewPos), Velocity: rigidNativeBits(obj.VelVec), Accumulator: rigidNativeBits(obj.ExternalAccel)}
 			}
 			add := func(got *server.Object, impulse types.Pointf) {
 				if got != obj {

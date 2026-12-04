@@ -23,7 +23,7 @@ func TestTeleportCollide4EACA0NativeLayout(t *testing.T) {
 	if got := unsafe.Sizeof(types.Pointf{}); got != 8 {
 		t.Fatalf("Pointf size = %d, want 8", got)
 	}
-	if got := unsafe.Offsetof(Object{}.Field42) - unsafe.Offsetof(Object{}.Field41); got != 4 {
+	if got := unsafe.Offsetof(Object{}.WarpDestYBits) - unsafe.Offsetof(Object{}.WarpDestXBits); got != 4 {
 		t.Fatalf("Field42-Field41 = %d, want 4", got)
 	}
 
@@ -48,8 +48,8 @@ func TestTeleportCollide4EACA0NativeLayout(t *testing.T) {
 		size:        unsafe.Sizeof(Object{}),
 		class:       unsafe.Offsetof(Object{}.ObjClass),
 		position:    unsafe.Offsetof(Object{}.PosVec),
-		field41:     unsafe.Offsetof(Object{}.Field41),
-		field42:     unsafe.Offsetof(Object{}.Field42),
+		field41:     unsafe.Offsetof(Object{}.WarpDestXBits),
+		field42:     unsafe.Offsetof(Object{}.WarpDestYBits),
 		collideData: unsafe.Offsetof(Object{}.CollideData),
 	}
 	if got != want {
@@ -124,10 +124,10 @@ func TestTeleportCollideNative4EACA0UsesCachedPointersAndLiveData(t *testing.T) 
 	if audioCount != 2 {
 		t.Fatalf("audio count = %d", audioCount)
 	}
-	if got, want := target.Field41, math.Float32bits(float32(1<<24+1)); got != want {
+	if got, want := target.WarpDestXBits, math.Float32bits(float32(1<<24+1)); got != want {
 		t.Fatalf("Field41 bits = %#08x, want %#08x", got, want)
 	}
-	if got, want := target.Field42, math.Float32bits(float32(math.MinInt32)); got != want {
+	if got, want := target.WarpDestYBits, math.Float32bits(float32(math.MinInt32)); got != want {
 		t.Fatalf("Field42 bits = %#08x, want %#08x", got, want)
 	}
 }

@@ -107,8 +107,8 @@ func testPhantomCABIOriginal(t *testing.T, row phantomCABIRowOriginal, call func
 	*source = server.Object{PosVec: rigidNativePoint(i.SourcePosition), NewPos: rigidNativePoint(i.InitialNew), Direction1: server.Dir16(i.SourceDirection), Direction2: server.Dir16(i.InitialDirection2), ObjFlags: object.Flags(i.SourceFlags)}
 	*target = server.Object{PosVec: rigidNativePoint(i.TargetPosition), Direction1: server.Dir16(i.TargetDirection)}
 	if !i.ZeroObjects {
-		source.Field29 = 0x13572468
-		target.Field29 = 0x87654321
+		source.BounceScaleBits = 0x13572468
+		target.BounceScaleBits = 0x87654321
 	}
 	actualTarget := target
 	if i.AliasSource {

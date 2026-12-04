@@ -71,9 +71,9 @@ func fistCast52D3C0(id int32, owner, caster *Object, arg *SpellAcceptArg, level 
 		h.raise(fist, 255)
 		velocity := h.speed("FistSpeed")
 		flags := fist.ObjFlags | object.Flags(0x800000)
-		fist.Field27 = float32(-velocity)
+		fist.VerticalSpeed = float32(-velocity)
 		fist.ObjFlags = flags
-		fist.Field29 = 0x41100000
+		fist.BounceScaleBits = 0x41100000
 		h.castAudio(id, caster)
 	}
 	// The original reports success even when object allocation returns nil.

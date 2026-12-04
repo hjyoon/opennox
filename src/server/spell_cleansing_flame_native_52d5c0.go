@@ -95,11 +95,11 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 		fps := rt.Fps()
 		duration := rt.Random(int32(3*fps), int32(6*fps))
 		flame.Field34 = rt.Frame() + uint32(duration)
-		flame.Pos39 = caster.PosVec
+		flame.ReferencePos = caster.PosVec
 		flame.Update = rt.UpdateCallback
 		rt.AddUpdatable(flame)
 		class := flame.ObjClass | object.ClassClientPredict
-		flame.Float28 = 0
+		flame.LinearDrag = 0
 		flame.ObjClass = class
 		rt.PredictLinear(flame)
 	}

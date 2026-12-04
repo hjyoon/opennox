@@ -52,7 +52,7 @@ func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
 		if obj.ForceVec.X <= -dpos || obj.ForceVec.X >= dpos || obj.ForceVec.Y <= -dpos || obj.ForceVec.Y >= dpos ||
 			obj.VelVec.X <= -dpos || obj.VelVec.X >= dpos || obj.VelVec.Y <= -dpos || obj.VelVec.Y >= dpos ||
 			dxr <= -dpos || dxr >= dpos || dyr <= -dpos || dyr >= dpos ||
-			obj.ZVal <= -dpos || obj.ZVal >= dpos || obj.Field27 <= -dpos || obj.Field27 >= dpos {
+			obj.ZVal <= -dpos || obj.ZVal >= dpos || obj.VerticalSpeed <= -dpos || obj.VerticalSpeed >= dpos {
 			legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(obj.SObj())
 			obj.ObjFlags &^= object.FlagStill
 		} else {
@@ -60,7 +60,7 @@ func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
 			obj.VelVec = types.Pointf{}
 			obj.SetZ(0.0)
 			obj.NewPos = obj.PosVec
-			obj.Field27 = 0
+			obj.VerticalSpeed = 0
 			obj.ObjFlags |= object.FlagStill
 			if obj.Update == nil {
 				s.Objs.RemoveFromUpdatable(obj.SObj())

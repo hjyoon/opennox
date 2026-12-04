@@ -124,9 +124,9 @@ func TestCastFireballNative52C790OriginalPrecision(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/dir-%03d/clear-%t", input.name, direction, clear), func(t *testing.T) {
 					caster, projectile := fireballPrecisionRecords52C790(t)
 					*caster = server.Object{PosVec: input.from, VelVec: input.velocity,
-						Direction1: server.Dir16(direction), Direction2: 91, Field29: 0x12345678}
+						Direction1: server.Dir16(direction), Direction2: 91, BounceScaleBits: 0x12345678}
 					caster.Shape.Circle.R = input.radius
-					*projectile = server.Object{SpeedCur: input.speed, SpeedBase: 37, PosVec: types.Ptf(9, 17), Field29: 0xabcdef01}
+					*projectile = server.Object{SpeedCur: input.speed, SpeedBase: 37, PosVec: types.Ptf(9, 17), BounceScaleBits: 0xabcdef01}
 					beforeCaster, beforeProjectile := *caster, *projectile
 					cosine, sine := server.SinCosDir(byte(direction)) // Table input only.
 					candidate := fireballReferenceSpawn52C790(input.from, input.velocity, input.radius, cosine, sine)
@@ -204,9 +204,9 @@ func TestCastFireballNative52C790OriginalCallbackReads(t *testing.T) {
 			for level := 1; level <= 5; level++ {
 				t.Run(fmt.Sprintf("%s/clear-%t/level-%d", stage, clear, level), func(t *testing.T) {
 					caster, projectile := fireballPrecisionRecords52C790(t)
-					*caster = server.Object{PosVec: types.Ptf(107.137, 89.421), VelVec: types.Ptf(-0.7, 1.3), Direction1: 31, Field29: 17}
+					*caster = server.Object{PosVec: types.Ptf(107.137, 89.421), VelVec: types.Ptf(-0.7, 1.3), Direction1: 31, BounceScaleBits: 17}
 					caster.Shape.Circle.R = 12.125
-					*projectile = server.Object{SpeedCur: 13.7, SpeedBase: 71, Field29: 29}
+					*projectile = server.Object{SpeedCur: 13.7, SpeedBase: 71, BounceScaleBits: 29}
 					mutate := func(at string) {
 						if stage == at {
 							caster.PosVec, caster.VelVec = types.Ptf(811.765, 903.431), types.Ptf(0.97, -1.73)

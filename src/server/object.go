@@ -373,7 +373,7 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 		Material:     uint16(t.Material()),
 		Experience:   t.Experience,
 		Worth:        uint32(t.Worth),
-		Float28:      t.Field13,
+		LinearDrag:   t.Field13,
 		Mass:         t.Mass,
 		ZSize1:       t.ZSize1,
 		ZSize2:       t.ZSize2,
@@ -653,32 +653,34 @@ func (obj *ObjectExt) defaults() {
 }
 
 type Object struct {
-	IDPtr          unsafe.Pointer             // 0, 0
-	TypeInd        uint16                     // 1, 4
-	Field1_2       uint16                     // 1, 6
-	ObjClass       object.Class               // 2, 8
-	ObjSubClass    object.SubClass            // 3, 12
-	ObjFlags       object.Flags               // 4, 16
-	Field5         uint32                     // 5, 20
-	Material       uint16                     // 6, 24
-	Field6_2       uint16                     // 6, 26
-	Experience     float32                    // 7, 28
-	Worth          uint32                     // 8, 32
-	NetCode        uint32                     // 9, 36
-	Extent         uint32                     // 10, 40
-	ScriptIDVal    int32                      // 11, 44; C int is fixed-width
-	TeamVal        ObjectTeam                 // 12, 48
-	PosVec         types.Pointf               // 14, 56
-	NewPos         types.Pointf               // 16, 64
-	PrevPos        types.Pointf               // 18, 72
-	VelVec         types.Pointf               // 20, 80
-	ForceVec       types.Pointf               // 22, 88
-	Pos24          types.Pointf               // 24, 96, // TODO: something related to acceleration/direction
-	ZVal           float32                    // 26, 104
-	Field27        float32                    // 27, 108
-	Float28        float32                    // 28, 112, // TODO: damping/drag?
-	Field29        uint32                     // 29, 116
-	Mass           float32                    // 30, 120
+	IDPtr       unsafe.Pointer  // 0, 0
+	TypeInd     uint16          // 1, 4
+	Field1_2    uint16          // 1, 6
+	ObjClass    object.Class    // 2, 8
+	ObjSubClass object.SubClass // 3, 12
+	ObjFlags    object.Flags    // 4, 16
+	Field5      uint32          // 5, 20
+	Material    uint16          // 6, 24
+	Field6_2    uint16          // 6, 26
+	Experience  float32         // 7, 28
+	Worth       uint32          // 8, 32
+	NetCode     uint32          // 9, 36
+	Extent      uint32          // 10, 40
+	ScriptIDVal int32           // 11, 44; C int is fixed-width
+	TeamVal     ObjectTeam      // 12, 48
+
+	PosVec          types.Pointf // 14, 56
+	NewPos          types.Pointf // 16, 64
+	PrevPos         types.Pointf // 18, 72
+	VelVec          types.Pointf // 20, 80
+	ForceVec        types.Pointf // 22, 88
+	ExternalAccel   types.Pointf // PE32 offset 96. Force divided by mass accumulates here at 00548600.
+	ZVal            float32      // 26, 104
+	VerticalSpeed   float32      // PE32 offset 108. Added to height at 0051B977.
+	LinearDrag      float32      // PE32 offset 112. Horizontal drag used at 005119F8 and 0051B827.
+	BounceScaleBits uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
+	Mass            float32      // 30, 120
+
 	Direction1     Dir16                      // 31, 124
 	Direction2     Dir16                      // 31, 126
 	Field32        uint32                     // 32, 128, TODO: some frame/timestamp
@@ -688,9 +690,9 @@ type Object struct {
 	Field36        uint32                     // 36, 144
 	Field37        uint32                     // 37, 148
 	Field38        uint32                     // 38, 152
-	Pos39          types.Pointf               // 39, 156
-	Field41        uint32                     // 41, 164
-	Field42        uint32                     // 42, 168
+	ReferencePos   types.Pointf               // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.
+	WarpDestXBits  uint32                     // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
+	WarpDestYBits  uint32                     // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
 	Shape          Shape                      // 43, 172
 	ZSize1         float32                    // 56, 224
 	ZSize2         float32                    // 57, 228
@@ -1263,13 +1265,13 @@ func (obj *Object) LookAtObject(targ ns4.Positioner) {
 	obj.SetDir(dir)
 }
 
-func (obj *Object) Sub548600(dp types.Pointf) {
+func (obj *Object) ApplyExternalForce_548600(force types.Pointf) {
 	// Original 00548600 retains each division through its accumulation and
 	// only then stores binary32, using startup PC53/ToZero locally.
-	x := objectForceDiv53_52DF80(objectForceMemory32_52DF80(dp.X), float64(obj.Mass))
-	obj.Pos24.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(obj.Pos24.X)))
-	y := objectForceDiv53_52DF80(objectForceMemory32_52DF80(dp.Y), float64(obj.Mass))
-	obj.Pos24.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(obj.Pos24.Y)))
+	x := objectForceDiv53_52DF80(objectForceMemory32_52DF80(force.X), float64(obj.Mass))
+	obj.ExternalAccel.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(obj.ExternalAccel.X)))
+	y := objectForceDiv53_52DF80(objectForceMemory32_52DF80(force.Y), float64(obj.Mass))
+	obj.ExternalAccel.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(obj.ExternalAccel.Y)))
 }
 
 func (obj *Object) Health() (cur, max int) {

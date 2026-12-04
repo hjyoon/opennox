@@ -86,7 +86,7 @@ func (f *e2eMagicMissileUnitFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(direction.Mul(96)))
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -375,7 +375,7 @@ func (f *e2eMagicMissileUnitFixture) cleanup() {
 	f.active = false
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.fromNPC {
 		asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 		asObjectS(f.host).SetHealth(int(f.hostHP))

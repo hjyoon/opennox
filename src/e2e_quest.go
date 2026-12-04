@@ -269,7 +269,7 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 		host.PrevPos = pos
 		host.VelVec = types.Pointf{}
 		host.ForceVec = types.Pointf{}
-		host.Pos24 = types.Pointf{}
+		host.ExternalAccel = types.Pointf{}
 		legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(host)
 		e2eLog.Printf("QUEST EXIT CONTACT ARMED: map=%q stage=%d frame=%d exit=%p player=%p pos=%v",
 			legacy.Nox_xxx_mapGetMapName_409B40(), beforeStage, noxServer.Frame(), exit, host, pos)

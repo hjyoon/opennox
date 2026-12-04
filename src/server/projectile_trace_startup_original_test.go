@@ -49,8 +49,8 @@ func TestProjectileTrace537850NativeIndexedSmallCollider(t *testing.T) {
 			origin := types.Ptf(300, 300)
 			endpoint := origin.Add(delta)
 			position := origin.Add(delta.Mul(1 / steps))
-			*source = Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, PosVec: origin, NewPos: endpoint, Collide: unsafe.Pointer(token), Field29: 0x13572468}
-			*target = Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive | object.FlagMissileHit, PosVec: position, NewPos: position, Collide: unsafe.Pointer(token), Field29: 0x87654321}
+			*source = Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, PosVec: origin, NewPos: endpoint, Collide: unsafe.Pointer(token), BounceScaleBits: 0x13572468}
+			*target = Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive | object.FlagMissileHit, PosVec: position, NewPos: position, Collide: unsafe.Pointer(token), BounceScaleBits: 0x87654321}
 			target.Shape.Kind = ShapeKindCircle
 			target.Shape.Circle.R = .2
 			target.Shape.Circle.R2 = .04
@@ -141,8 +141,8 @@ func TestProjectileTrace537850StartupOriginal(t *testing.T) {
 			target, freeTarget := alloc.NewHigh(Object{})
 			t.Cleanup(freeSource)
 			t.Cleanup(freeTarget)
-			*source = Object{PosVec: point(i.Position), NewPos: point(i.NewPosition), Field29: 0x12345678}
-			*target = Object{PosVec: point(i.TargetPosition), Field29: 0x87654321}
+			*source = Object{PosVec: point(i.Position), NewPos: point(i.NewPosition), BounceScaleBits: 0x12345678}
+			*target = Object{PosVec: point(i.TargetPosition), BounceScaleBits: 0x87654321}
 			for _, p := range []*Object{source, target} {
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(p)) <= math.MaxUint32 {
 					t.Fatal("native trace object below 4 GiB")

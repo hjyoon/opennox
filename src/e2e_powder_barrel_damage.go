@@ -189,7 +189,7 @@ func (f *e2ePowderBarrelFixture) prepare() {
 	f.center = origin
 	side := types.Ptf(-direction.Y, direction.X)
 	asObjectS(f.host).SetPos(origin.Add(direction.Mul(64)))
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(monster, nil, origin.Sub(direction.Mul(64)))
 	noxServer.CreateObjectAt(npc, nil, origin.Add(side.Mul(64)))
 	noxServer.CreateObjectAt(f.control, nil, origin.Add(direction.Mul(128)))
@@ -427,7 +427,7 @@ func (f *e2ePowderBarrelFixture) cleanup() {
 		noxServer.DelayedDelete(flame)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.host).SetHealth(int(f.hostHP))
 }

@@ -15,30 +15,30 @@ const (
 func trapDoorCollideAdd64_4EAB60(a, b float64) float64 { return a + b }
 
 type trapDoorCollideHooks4EAB60[O comparable, D any] struct {
-	loadCollideData    func(O) D
-	loadClass          func(O) uint32
-	loadFlags          func(O) uint32
-	loadShapeKind      func(O) uint32
-	loadBoxWidth       func(O) float32
-	loadBoxHeight      func(O) float32
-	loadCircleRadius   func(O) float32
-	mapPointInBox      func(O, O) bool
-	orFlags            func(O, uint32)
-	loadFallVelocityX  func(D) int32
-	storeFallVelocityX func(O, float32)
-	loadFallVelocityY  func(D) int32
-	storeFallVelocityY func(O, float32)
-	loadPosX           func(O) float32
-	storeFallPosX      func(O, float32)
-	loadPosY           func(O) float32
-	storeFallPosY      func(O, float32)
-	loadActivated      func(D) uint32
-	abilityActive      func(O, int32) int32
-	loadDelay          func(D) uint16
-	gameFrame          func() uint32
-	storeNextFrame     func(D, uint32)
-	scriptCallback     func(D, O, O, int32)
-	storeActivated     func(D, uint32)
+	loadCollideData       func(O) D
+	loadClass             func(O) uint32
+	loadFlags             func(O) uint32
+	loadShapeKind         func(O) uint32
+	loadBoxWidth          func(O) float32
+	loadBoxHeight         func(O) float32
+	loadCircleRadius      func(O) float32
+	mapPointInBox         func(O, O) bool
+	orFlags               func(O, uint32)
+	loadFallDestinationX  func(D) int32
+	storeFallDestinationX func(O, float32)
+	loadFallDestinationY  func(D) int32
+	storeFallDestinationY func(O, float32)
+	loadPosX              func(O) float32
+	storeFallPosX         func(O, float32)
+	loadPosY              func(O) float32
+	storeFallPosY         func(O, float32)
+	loadActivated         func(D) uint32
+	abilityActive         func(O, int32) int32
+	loadDelay             func(D) uint16
+	gameFrame             func() uint32
+	storeNextFrame        func(D, uint32)
+	scriptCallback        func(D, O, O, int32)
+	storeActivated        func(D, uint32)
 }
 
 // trapDoorCollide4EAB60 preserves GAME.EXE 004EAB60. CollideData is cached
@@ -93,8 +93,8 @@ func trapDoorCollide4EAB60[O comparable, D, C any](
 			return
 		}
 		hooks.orFlags(target, trapDoorCollideFallFlags4EAB60)
-		hooks.storeFallVelocityX(target, float32(hooks.loadFallVelocityX(data)))
-		hooks.storeFallVelocityY(target, float32(hooks.loadFallVelocityY(data)))
+		hooks.storeFallDestinationX(target, float32(hooks.loadFallDestinationX(data)))
+		hooks.storeFallDestinationY(target, float32(hooks.loadFallDestinationY(data)))
 		hooks.storeFallPosX(target, hooks.loadPosX(source))
 		hooks.storeFallPosY(target, hooks.loadPosY(source))
 		return

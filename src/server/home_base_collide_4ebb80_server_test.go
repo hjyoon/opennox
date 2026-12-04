@@ -65,7 +65,7 @@ func TestHomeBaseCollide4EBB80NativeLayout(t *testing.T) {
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
 		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
 		{"Object.ForceVec", unsafe.Offsetof(Object{}.ForceVec), wantForce},
-		{"Object.Pos24", unsafe.Offsetof(Object{}.Pos24), wantPos24},
+		{"Object.Pos24", unsafe.Offsetof(Object{}.ExternalAccel), wantPos24},
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNext},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"ObjectTeam size", unsafe.Sizeof(ObjectTeam{}), 8},
@@ -94,12 +94,12 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 	}
 	ballUpdate := &GameBallUpdateData4EA800{Carrier: carrier}
 	ball := &Object{
-		TypeInd:    0x2222,
-		PosVec:     types.Ptf(10, 20),
-		VelVec:     types.Ptf(1, 2),
-		ForceVec:   types.Ptf(3, 4),
-		Pos24:      types.Ptf(5, 6),
-		UpdateData: unsafe.Pointer(ballUpdate),
+		TypeInd:       0x2222,
+		PosVec:        types.Ptf(10, 20),
+		VelVec:        types.Ptf(1, 2),
+		ForceVec:      types.Ptf(3, 4),
+		ExternalAccel: types.Ptf(5, 6),
+		UpdateData:    unsafe.Pointer(ballUpdate),
 	}
 	homeBase := &Object{TeamVal: ObjectTeam{ID: 7}}
 	plain := &Object{TypeInd: 1}
@@ -216,11 +216,11 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 	if ball.PosVec != marker.PosVec {
 		t.Fatalf("ball position = %v, want %v", ball.PosVec, marker.PosVec)
 	}
-	if ball.VelVec != (types.Pointf{}) || ball.ForceVec.X != 0 || ball.Pos24.Y != 0 {
-		t.Fatalf("cleared motion = vel %v/force %v/pos24 %v", ball.VelVec, ball.ForceVec, ball.Pos24)
+	if ball.VelVec != (types.Pointf{}) || ball.ForceVec.X != 0 || ball.ExternalAccel.Y != 0 {
+		t.Fatalf("cleared motion = vel %v/force %v/pos24 %v", ball.VelVec, ball.ForceVec, ball.ExternalAccel)
 	}
-	if ball.ForceVec.Y != 4 || ball.Pos24.X != 5 {
-		t.Fatalf("untouched motion = force.y %v/pos24.x %v", ball.ForceVec.Y, ball.Pos24.X)
+	if ball.ForceVec.Y != 4 || ball.ExternalAccel.X != 5 {
+		t.Fatalf("untouched motion = force.y %v/pos24.x %v", ball.ForceVec.Y, ball.ExternalAccel.X)
 	}
 	if *collision != (types.Pointf{X: 0x123, Y: -0x456}) {
 		t.Fatalf("collision was modified: %v", *collision)

@@ -132,7 +132,7 @@ func touchSecretWall548100(grid image.Point, obj *server.Object) {
 }
 
 func prepareObjectCollision5481C0(obj *server.Object) {
-	obj.Pos24 = types.Pointf{}
+	obj.ExternalAccel = types.Pointf{}
 	if obj.Flags()&0x60 != 0 {
 		return
 	}

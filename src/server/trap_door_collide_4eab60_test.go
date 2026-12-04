@@ -57,16 +57,16 @@ func defaultTrapDoorCollideHooks4EAB60() trapDoorCollideHooks4EAB60[
 			return true
 		},
 		orFlags: func(obj *trapDoorCollideTestObject4EAB60, flags uint32) { obj.flags |= flags },
-		loadFallVelocityX: func(data *trapDoorCollideTestData4EAB60) int32 {
+		loadFallDestinationX: func(data *trapDoorCollideTestData4EAB60) int32 {
 			return data.fallVelocityX
 		},
-		storeFallVelocityX: func(obj *trapDoorCollideTestObject4EAB60, value float32) {
+		storeFallDestinationX: func(obj *trapDoorCollideTestObject4EAB60, value float32) {
 			obj.fallVelX = value
 		},
-		loadFallVelocityY: func(data *trapDoorCollideTestData4EAB60) int32 {
+		loadFallDestinationY: func(data *trapDoorCollideTestData4EAB60) int32 {
 			return data.fallVelocityY
 		},
-		storeFallVelocityY: func(obj *trapDoorCollideTestObject4EAB60, value float32) {
+		storeFallDestinationY: func(obj *trapDoorCollideTestObject4EAB60, value float32) {
 			obj.fallVelY = value
 		},
 		loadPosX: func(obj *trapDoorCollideTestObject4EAB60) float32 { return obj.posX },
@@ -276,25 +276,25 @@ func TestTrapDoorCollide4EAB60EnabledStoreOrderAndCachedData(t *testing.T) {
 		events = append(events, "or flags")
 		obj.flags |= flags
 	}
-	hooks.loadFallVelocityX = func(data *trapDoorCollideTestData4EAB60) int32 {
+	hooks.loadFallDestinationX = func(data *trapDoorCollideTestData4EAB60) int32 {
 		events = append(events, "load vx")
 		if data != oldData {
 			t.Fatalf("X velocity data = %p", data)
 		}
 		return data.fallVelocityX
 	}
-	hooks.storeFallVelocityX = func(obj *trapDoorCollideTestObject4EAB60, value float32) {
+	hooks.storeFallDestinationX = func(obj *trapDoorCollideTestObject4EAB60, value float32) {
 		events = append(events, "store vx")
 		obj.fallVelX = value
 	}
-	hooks.loadFallVelocityY = func(data *trapDoorCollideTestData4EAB60) int32 {
+	hooks.loadFallDestinationY = func(data *trapDoorCollideTestData4EAB60) int32 {
 		events = append(events, "load vy")
 		if data != oldData {
 			t.Fatalf("Y velocity data = %p", data)
 		}
 		return data.fallVelocityY
 	}
-	hooks.storeFallVelocityY = func(obj *trapDoorCollideTestObject4EAB60, value float32) {
+	hooks.storeFallDestinationY = func(obj *trapDoorCollideTestObject4EAB60, value float32) {
 		events = append(events, "store vy")
 		obj.fallVelY = value
 	}

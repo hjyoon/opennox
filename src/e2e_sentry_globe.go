@@ -102,7 +102,7 @@ func (f *e2eSentryFixture) prepare() {
 	f.direction = types.Ptf(float32(math.Cos(float64(f.angle))), float32(math.Sin(float64(f.angle))))
 	side := types.Ptf(-direction.Y, direction.X)
 	asObjectS(f.host).SetPos(origin.Add(side.Mul(48)))
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.target = f.host
 	if f.targetKind != "player" {
 		f.target = noxServer.NewObjectByTypeID(f.targetKind)
@@ -238,7 +238,7 @@ func (f *e2eSentryFixture) renderedHit() bool {
 	if f.hits == 0 {
 		return false
 	}
-	count, ok := f.pixels(f.globe.Pos39)
+	count, ok := f.pixels(f.globe.ReferencePos)
 	if !ok || count < f.baselinePixels+20 {
 		return false
 	}
@@ -267,7 +267,7 @@ func (f *e2eSentryFixture) renderedHit() bool {
 		return true
 	}
 	e2eLog.Printf("SENTRY LIVE FRAME: mode=%s path=%s", f.mode, path)
-	e2eLog.Printf("SENTRY RENDERED HIT: mode=%s hits=%d HP=%d beam-pixels=%d baseline=%d endpoint=%v marker=%d/%d armor/carry=unchanged", f.mode, f.hits, f.stoppedHP, count, f.baselinePixels, f.globe.Pos39, marker, markerType)
+	e2eLog.Printf("SENTRY RENDERED HIT: mode=%s hits=%d HP=%d beam-pixels=%d baseline=%d endpoint=%v marker=%d/%d armor/carry=unchanged", f.mode, f.hits, f.stoppedHP, count, f.baselinePixels, f.globe.ReferencePos, marker, markerType)
 	// Stop through the ordinary object enable API only after both an actual
 	// stock update hit and the normally networked/rendered beam were observed.
 	asObjectS(f.globe).Enable(false)
@@ -296,7 +296,7 @@ func (f *e2eSentryFixture) ended() bool {
 	if !f.stopped || !f.clientHit || f.globe.IsEnabled() || noxServer.Frame()-f.frame < 30 {
 		return false
 	}
-	count, ok := f.pixels(f.globe.Pos39)
+	count, ok := f.pixels(f.globe.ReferencePos)
 	if !ok || count > f.baselinePixels+4 {
 		return false
 	}

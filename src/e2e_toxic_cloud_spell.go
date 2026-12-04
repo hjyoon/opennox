@@ -117,7 +117,7 @@ func (f *e2eToxicCloudFixture) prepare() {
 	if f.mode != "player-script" {
 		asObjectS(f.host).SetPos(origin.Sub(direction.Mul(80)))
 	}
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.target, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	// Placement, target durability and WAIT are setup. Never write a cloud,
@@ -287,7 +287,7 @@ func (f *e2eToxicCloudFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Real position-to-position/script object casts and an animated NPC action

@@ -52,8 +52,8 @@ func CreateSpark54FD80(
 	}
 	*(*uint32)(spark.CollideData) = mode
 	runtime.Raise(spark, 28)
-	spark.Field27 = z
-	spark.Field29 = math.Float32bits(float29)
+	spark.VerticalSpeed = z
+	spark.BounceScaleBits = math.Float32bits(float29)
 	spark.VelVec = velocity
 	return spark
 }

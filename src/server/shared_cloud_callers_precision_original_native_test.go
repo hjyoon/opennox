@@ -61,7 +61,7 @@ func TestPolypCloudPrecisionOriginal54CB10Native(t *testing.T) {
 			if !want.Preserved {
 				t.Fatal("uncertified original frame")
 			}
-			source := trollCloudAlloc54A270(t, Object{PosVec: types.Pointf{X: math.Float32frombits(want.Input.PositionBits[0]), Y: math.Float32frombits(want.Input.PositionBits[1])}, Field29: 0x12345678})
+			source := trollCloudAlloc54A270(t, Object{PosVec: types.Pointf{X: math.Float32frombits(want.Input.PositionBits[0]), Y: math.Float32frombits(want.Input.PositionBits[1])}, BounceScaleBits: 0x12345678})
 			guard := func(v int32) trollCloudGuard54A270 {
 				g := trollCloudGuard54A270{Data: ToxicCloudUpdateData{Duration: v}}
 				for i := range g.Before {
@@ -71,7 +71,7 @@ func TestPolypCloudPrecisionOriginal54CB10Native(t *testing.T) {
 			}
 			old := trollCloudAlloc54A270(t, guard(-123))
 			replacement := trollCloudAlloc54A270(t, guard(-456))
-			cloud := trollCloudAlloc54A270(t, Object{UpdateData: unsafe.Pointer(&old.Data), Field29: 0x87654321})
+			cloud := trollCloudAlloc54A270(t, Object{UpdateData: unsafe.Pointer(&old.Data), BounceScaleBits: 0x87654321})
 			expectedCloud := *cloud
 			sourceBytes := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(source)), unsafe.Sizeof(*source)))
 			cloudBytes := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(cloud)), unsafe.Sizeof(*cloud)))

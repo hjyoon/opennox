@@ -78,7 +78,7 @@ func TestMonsterDeadTroll54A270OriginalNativeMatrix(t *testing.T) {
 			if !row.Guarded {
 				t.Fatal("original guard bytes differ")
 			}
-			unit := trollCloudAlloc54A270(t, Object{PosVec: types.Ptf(7, 8), Field29: 0x12345678})
+			unit := trollCloudAlloc54A270(t, Object{PosVec: types.Ptf(7, 8), BounceScaleBits: 0x12345678})
 			guard := func(value int32) trollCloudGuard54A270 {
 				g := trollCloudGuard54A270{Data: ToxicCloudUpdateData{Duration: value}}
 				for i := range g.Before {
@@ -87,7 +87,7 @@ func TestMonsterDeadTroll54A270OriginalNativeMatrix(t *testing.T) {
 				return g
 			}
 			old, replacement := trollCloudAlloc54A270(t, guard(-123)), trollCloudAlloc54A270(t, guard(-456))
-			cloud := trollCloudAlloc54A270(t, Object{UpdateData: unsafe.Pointer(&old.Data), Field29: 0x87654321})
+			cloud := trollCloudAlloc54A270(t, Object{UpdateData: unsafe.Pointer(&old.Data), BounceScaleBits: 0x87654321})
 			expectedUnit, expectedCloud := *unit, *cloud
 			expectedOld, expectedReplacement := *old, *replacement
 			unitBytes := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), unsafe.Sizeof(*unit)))

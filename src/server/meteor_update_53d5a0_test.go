@@ -103,9 +103,9 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 		t.Fatalf("events = %s, want %s", got, want)
 	}
 	if meteorData.Damage != sourceData.Damage || meteor.Field5&meteorFallingXStatus53D5A0 == 0 ||
-		meteor.ZVal != 255 || meteor.Field27 != -8 || source.Field34 != 26 || randomCalls != 2 {
+		meteor.ZVal != 255 || meteor.VerticalSpeed != -8 || source.Field34 != 26 || randomCalls != 2 {
 		t.Fatalf("meteor state = damage %d xstatus %#x z %v velocity %v next %d random calls %d",
-			meteorData.Damage, meteor.Field5, meteor.ZVal, meteor.Field27, source.Field34, randomCalls)
+			meteorData.Damage, meteor.Field5, meteor.ZVal, meteor.VerticalSpeed, source.Field34, randomCalls)
 	}
 }
 

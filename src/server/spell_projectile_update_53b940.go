@@ -84,7 +84,7 @@ func spellProjectileUpdate53B940(missile *Object, update *SpellProjectileUpdateD
 	// The qword at 00583C10 is widened binary32 0.1. The complete sum is
 	// passed through the actual double-to-float helper before both divisions.
 	distance := experienceSpill32TowardZero(objectForceAdd53_52DF80(monsterMoveForceSqrtChop53_50D50C(square), 0.10000000149011612))
-	missile.Float28 = math.Float32frombits(1063675494)
+	missile.LinearDrag = math.Float32frombits(1063675494)
 	missile.ForceVec.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dx), objectForceMemory32_52DF80(missile.SpeedCur)), float64(distance)))
 	missile.ForceVec.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dy), objectForceMemory32_52DF80(missile.SpeedCur)), float64(distance)))
 }

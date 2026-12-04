@@ -42,7 +42,7 @@ func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
 						t.Errorf("object type = %d", id)
 					}
 					data := &UndeadKillerCollideData{}
-					obj := &Object{CollideData: unsafe.Pointer(data), Float28: 7}
+					obj := &Object{CollideData: unsafe.Pointer(data), LinearDrag: 7}
 					objects = append(objects, obj)
 					return obj
 				},
@@ -70,9 +70,9 @@ func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
 				dir := Dir16(i * 6)
 				cos, sin := SinCosDir(byte(dir))
 				if obj.Direction1 != dir || obj.Direction2 != dir ||
-					obj.VelVec != (types.Pointf{X: cos * 4, Y: sin * 4}) || obj.Float28 != 0 {
+					obj.VelVec != (types.Pointf{X: cos * 4, Y: sin * 4}) || obj.LinearDrag != 0 {
 					t.Fatalf("projectile %d = dir %d/%d, velocity %v, damping %g",
-						i, obj.Direction1, obj.Direction2, obj.VelVec, obj.Float28)
+						i, obj.Direction1, obj.Direction2, obj.VelVec, obj.LinearDrag)
 				}
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(record)) <= uintptr(^uint32(0)) {

@@ -118,7 +118,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		o.Direction1 = Dir16(0xa100 + i)
 		o.Direction2 = Dir16(0xb200 + i)
 		o.VelVec = types.Ptf(1.25, -2.5)
-		o.Float28 = 7
+		o.LinearDrag = 7
 		o.ObjNext = obj(in.Links[i])
 		o.CollideData = unsafe.Pointer(collisions[i])
 		if in.Spells[i] == 0 {
@@ -141,7 +141,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		s := coreState()
 		rows := make([][]int64, 46)
 		for i, o := range objects {
-			rows[i] = []int64{int64(o.TypeInd), int64(spellIndex(collisions[i].Spell)), int64(o.Direction1), int64(o.Direction2), int64(math.Float32bits(o.VelVec.X)), int64(math.Float32bits(o.VelVec.Y)), int64(math.Float32bits(o.Float28)), int64(math.Float32bits(o.PosVec.X)), int64(math.Float32bits(o.PosVec.Y)), int64(index(o.ObjNext)), int64(index(o.ObjOwner))}
+			rows[i] = []int64{int64(o.TypeInd), int64(spellIndex(collisions[i].Spell)), int64(o.Direction1), int64(o.Direction2), int64(math.Float32bits(o.VelVec.X)), int64(math.Float32bits(o.VelVec.Y)), int64(math.Float32bits(o.LinearDrag)), int64(math.Float32bits(o.PosVec.X)), int64(math.Float32bits(o.PosVec.Y)), int64(index(o.ObjNext)), int64(index(o.ObjOwner))}
 		}
 		s["head"], s["objects"] = head, rows
 		return s
@@ -156,7 +156,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 			ob[i].allow(unsafe.Pointer(&o.Direction1), unsafe.Sizeof(o.Direction1))
 			ob[i].allow(unsafe.Pointer(&o.Direction2), unsafe.Sizeof(o.Direction2))
 			ob[i].allow(unsafe.Pointer(&o.VelVec), unsafe.Sizeof(o.VelVec))
-			ob[i].allow(unsafe.Pointer(&o.Float28), unsafe.Sizeof(o.Float28))
+			ob[i].allow(unsafe.Pointer(&o.LinearDrag), unsafe.Sizeof(o.LinearDrag))
 			cb[i].allow(unsafe.Pointer(&collisions[i].Spell), unsafe.Sizeof(collisions[i].Spell))
 		}
 	}
@@ -231,7 +231,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 			objects[current].Direction1 = 0x1234
 			objects[current].Direction2 = 0x5678
 			objects[current].VelVec = types.Ptf(1.25, 2.5)
-			objects[current].Float28 = 9
+			objects[current].LinearDrag = 9
 		case "projectile-spell":
 			collisions[current].Spell = other
 		default:

@@ -29,7 +29,7 @@ type teleportCollideNativeDeps4EACA0 struct {
 }
 
 func teleportCollideDestination4EACA0(obj *Object) *types.Pointf {
-	return (*types.Pointf)(unsafe.Pointer(&obj.Field41))
+	return (*types.Pointf)(unsafe.Pointer(&obj.WarpDestXBits))
 }
 
 func teleportCollideNative4EACA0(
@@ -63,13 +63,13 @@ func teleportCollideNative4EACA0(
 			},
 			cacheDestination: teleportCollideDestination4EACA0,
 			storeDestinationX: func(obj *Object, value float32) {
-				obj.Field41 = math.Float32bits(value)
+				obj.WarpDestXBits = math.Float32bits(value)
 			},
 			loadDestinationY: func(data *TeleportCollideData) int32 {
 				return data.DestinationY
 			},
 			storeDestinationY: func(obj *Object, value float32) {
-				obj.Field42 = math.Float32bits(value)
+				obj.WarpDestYBits = math.Float32bits(value)
 			},
 			teleport: deps.teleport,
 		},
@@ -112,5 +112,5 @@ var (
 	_ = [1]struct{}{}[0-unsafe.Offsetof(TeleportCollideData{}.DestinationX)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(TeleportCollideData{}.DestinationY)]
 	_ = [1]struct{}{}[8-unsafe.Sizeof(types.Pointf{})]
-	_ = [1]struct{}{}[4-(unsafe.Offsetof(Object{}.Field42)-unsafe.Offsetof(Object{}.Field41))]
+	_ = [1]struct{}{}[4-(unsafe.Offsetof(Object{}.WarpDestYBits)-unsafe.Offsetof(Object{}.WarpDestXBits))]
 )

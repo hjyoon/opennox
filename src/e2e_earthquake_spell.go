@@ -52,7 +52,7 @@ func (f *e2eEarthquakeFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.caster = f.host
 	if f.mode == "npc-animated" {
 		// An unowned stock NPC is hostile to the host. Reserve its ordinary
@@ -205,7 +205,7 @@ func (f *e2eEarthquakeFixture) cleanup() {
 		noxServer.DelayedDelete(f.target)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Real stock acceptance and NPC animation must produce IMPACT HP damage,

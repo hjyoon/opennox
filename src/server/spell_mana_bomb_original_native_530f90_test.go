@@ -87,7 +87,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				objects[i] = manaBombOriginalAllocation530F90[Object](t)
 				*objects[i] = Object{ObjClass: object.ClassPlayer, Mass: 17.5 + float32(i),
 					VelVec:   types.Ptf(float32(1+i), float32(2+i)),
-					ForceVec: types.Ptf(float32(3+i), float32(4+i)), Pos24: types.Ptf(float32(5+i), float32(6+i))}
+					ForceVec: types.Ptf(float32(3+i), float32(4+i)), ExternalAccel: types.Ptf(float32(5+i), float32(6+i))}
 			}
 			index := func(p *Object) int {
 				if p == nil {
@@ -136,7 +136,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				for i, o := range objects[:2] {
 					actors[i] = map[string]any{"class_bits": uint32(o.ObjClass), "mana": updates[i].ManaCur,
 						"mass": math.Float32bits(o.Mass), "pos": pointBits(o.PosVec), "velocity": pointBits(o.VelVec),
-						"force": pointBits(o.ForceVec), "pos24": pointBits(o.Pos24)}
+						"force": pointBits(o.ForceVec), "pos24": pointBits(o.ExternalAccel)}
 				}
 				return map[string]any{"level": r.Level, "caster": index(r.Caster16), "mode": r.Flag20, "pos": pointBits(r.Pos),
 					"expiry": r.Frame68, "power": uint32(r.Field72), "charge": index(charge), "saved_mass": r.Field80, "exploded": r.Field84,

@@ -556,7 +556,7 @@ func (w *specialDeathWorld54E460) installRuntime() {
 	}
 	motion := func(unit *server.Object) [3]uint32 {
 		w.pending = "part"
-		out := [3]uint32{uint32(unit.ObjFlags), math.Float32bits(unit.Field27), unit.Field29}
+		out := [3]uint32{uint32(unit.ObjFlags), math.Float32bits(unit.VerticalSpeed), unit.BounceScaleBits}
 		w.pending = ""
 		return out
 	}

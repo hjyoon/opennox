@@ -173,7 +173,7 @@ func (a *meteorCastArena) playerOwner(p *server.Player) uint32 {
 
 func (a *meteorCastArena) words() (out [117]uint32) {
 	for i, o := range a.objects {
-		v := [11]uint32{uint32(o.TypeInd), uint32(o.ObjClass), o.Field5, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ZVal), math.Float32bits(o.Field27), a.owner(o.OwnedNext), a.owner(o.OwnedFirst), a.dataOwner(o.UpdateData), a.owner(o.ObjOwner)}
+		v := [11]uint32{uint32(o.TypeInd), uint32(o.ObjClass), o.Field5, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ZVal), math.Float32bits(o.VerticalSpeed), a.owner(o.OwnedNext), a.owner(o.OwnedFirst), a.dataOwner(o.UpdateData), a.owner(o.ObjOwner)}
 		copy(out[11*i:], v[:])
 	}
 	for i, arg := range a.arguments {
@@ -263,8 +263,8 @@ func TestMeteorCastNativeLayout(t *testing.T) {
 	var player server.Player
 	var damage server.MeteorUpdateData
 	c := cfixture.MeteorCastLayoutC()
-	want := [11]uintptr{unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.Field5), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.ZVal), unsafe.Offsetof(o.Field27), unsafe.Offsetof(o.OwnedNext), unsafe.Offsetof(o.OwnedFirst), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ObjOwner)}
-	widths := [11]uintptr{unsafe.Sizeof(o.TypeInd), unsafe.Sizeof(o.ObjClass), unsafe.Sizeof(o.Field5), unsafe.Sizeof(o.PosVec.X), unsafe.Sizeof(o.PosVec.Y), unsafe.Sizeof(o.ZVal), unsafe.Sizeof(o.Field27), unsafe.Sizeof(o.OwnedNext), unsafe.Sizeof(o.OwnedFirst), unsafe.Sizeof(o.UpdateData), unsafe.Sizeof(o.ObjOwner)}
+	want := [11]uintptr{unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.Field5), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.ZVal), unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.OwnedNext), unsafe.Offsetof(o.OwnedFirst), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ObjOwner)}
+	widths := [11]uintptr{unsafe.Sizeof(o.TypeInd), unsafe.Sizeof(o.ObjClass), unsafe.Sizeof(o.Field5), unsafe.Sizeof(o.PosVec.X), unsafe.Sizeof(o.PosVec.Y), unsafe.Sizeof(o.ZVal), unsafe.Sizeof(o.VerticalSpeed), unsafe.Sizeof(o.OwnedNext), unsafe.Sizeof(o.OwnedFirst), unsafe.Sizeof(o.UpdateData), unsafe.Sizeof(o.ObjOwner)}
 	if !reflect.DeepEqual(c[:11], want[:]) || !reflect.DeepEqual(c[11:22], widths[:]) {
 		t.Fatalf("native object C offsets/widths%v Go%v/%v", c, want, widths)
 	}

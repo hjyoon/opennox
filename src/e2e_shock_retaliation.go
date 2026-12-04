@@ -242,7 +242,7 @@ func (f *e2eShockRetaliationFixture) cleanup() {
 		}
 	}
 	asObjectS(f.spell.host).SetPos(f.spell.original)
-	f.spell.host.VelVec, f.spell.host.ForceVec, f.spell.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.spell.host.VelVec, f.spell.host.ForceVec, f.spell.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Normal stock creation/equipment, pose, waiting/melee AI and real mouse input

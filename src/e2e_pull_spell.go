@@ -68,7 +68,7 @@ func (f *e2ePullFixture) prepare() {
 		f.caster, f.target = f.npc, f.host
 	}
 	asObjectS(f.host).SetPos(hostPos)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, npcPos)
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -204,7 +204,7 @@ func (sc *e2eScenario) CheckPullSpell(level int, direction, name string) {
 		f.active = false
 		noxServer.DelayedDelete(f.npc)
 		asObjectS(f.host).SetPos(f.original)
-		f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	})
 	sc.Wait(3, name+" cleanup")
 }

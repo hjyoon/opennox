@@ -2166,9 +2166,9 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		originalPrev = player.PrevPos
 		originalVel = player.VelVec
 		originalForce = player.ForceVec
-		originalPos24 = player.Pos24
+		originalPos24 = player.ExternalAccel
 		originalZ = player.ZVal
-		originalField27 = player.Field27
+		originalField27 = player.VerticalSpeed
 		originalSupport = player.ObjFlags & supportFlags
 
 		asObjectS(player).SetPos(elevator.PosVec)
@@ -2176,8 +2176,8 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		player.ObjFlags &^= supportFlags
 		player.VelVec = types.Pointf{}
 		player.ForceVec = types.Pointf{}
-		player.Pos24 = types.Pointf{}
-		player.Field27 = 0
+		player.ExternalAccel = types.Pointf{}
+		player.VerticalSpeed = 0
 		legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(player)
 		e2eLog.Printf("ELEVATOR RIDE ARMED: frame=%d player=%p elevator=%p shaft=%p state=%d height=%d flags=%#x pos=%v z=%g",
 			noxServer.Frame(), player, elevator, shaft, elevator.UpdateDataElevator().Field_3,
@@ -2249,8 +2249,8 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		player.Raise(originalZ)
 		player.VelVec = originalVel
 		player.ForceVec = originalForce
-		player.Pos24 = originalPos24
-		player.Field27 = originalField27
+		player.ExternalAccel = originalPos24
+		player.VerticalSpeed = originalField27
 		player.ObjFlags = (player.ObjFlags &^ supportFlags) | originalSupport
 	})
 }
@@ -2361,7 +2361,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 		target.PrevPos = pos
 		target.VelVec = types.Pointf{}
 		target.ForceVec = types.Pointf{}
-		target.Pos24 = types.Pointf{}
+		target.ExternalAccel = types.Pointf{}
 		target.ObjFlags |= object.FlagNoUpdate
 		e2eLog.Printf("NPC EQUIPMENT TARGET: object=%p id=%q wire=%#x original_pos=%v pos=%v server_weapon=%#x server_armor=%#x items=[%s]",
 			target, target.ID(), wireCode, originalPos, target.PosVec, expectedWeapon, expectedArmor, strings.Join(items, ","))
@@ -2518,7 +2518,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		player.PrevPos = pos
 		player.VelVec = types.Pointf{}
 		player.ForceVec = types.Pointf{}
-		player.Pos24 = types.Pointf{}
+		player.ExternalAccel = types.Pointf{}
 		// The scripted teleport itself has no movement input. Queue the player as
 		// the ordinary movement scheduler does before 005118A0, so this fixture
 		// exercises the real 005118A0 -> 00548630 -> 00548740 collision dispatch
@@ -2565,7 +2565,7 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		player.PrevPos = e2e.lavaOriginalPos
 		player.VelVec = types.Pointf{}
 		player.ForceVec = types.Pointf{}
-		player.Pos24 = types.Pointf{}
+		player.ExternalAccel = types.Pointf{}
 		if after >= e2e.lavaHealthBefore {
 			e2eError(fmt.Errorf("LAVA did not reduce player health: before=%d after=%d frames=%d->%d pos=%v new=%v tiles=%d/%d flags=%#x active=%d queue=%#x pending=%d marker=%#x/%#x type=%d player-state=%#x",
 				e2e.lavaHealthBefore, after, e2e.lavaFrameBefore, frame, posBeforeRestore, newPosBeforeRestore,
@@ -2720,7 +2720,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		monster.PrevPos = pos
 		monster.VelVec = types.Pointf{}
 		monster.ForceVec = types.Pointf{}
-		monster.Pos24 = types.Pointf{}
+		monster.ExternalAccel = types.Pointf{}
 		monster.ObjFlags |= object.FlagEnabled
 		monster.Buffs = 0
 		monster.Field5 = 0
@@ -5697,7 +5697,7 @@ func (sc *e2eScenario) PlaceGroundItemOnLava(name string) {
 		item.PrevPos = pos
 		item.VelVec = types.Pointf{}
 		item.ForceVec = types.Pointf{}
-		item.Pos24 = types.Pointf{}
+		item.ExternalAccel = types.Pointf{}
 		e2eLog.Printf("GROUND ITEM LAVA CONTACT ARMED: item=%s object=%p class=%#x damage=%p health=%d/%d frame=%d pos=(%.3f,%.3f) queue=%#x pending=%d tile=%d",
 			e2e.groundItemTypeID, item, uint32(item.ObjClass), item.Damage, item.HealthData.Cur,
 			item.HealthData.Max, e2e.lavaGroundFrame, pos.X, pos.Y, queuedBefore,
@@ -5731,7 +5731,7 @@ func (sc *e2eScenario) AssertGroundItemLavaDamage(name string) {
 		item.PrevPos = e2e.lavaGroundOriginalPos
 		item.VelVec = types.Pointf{}
 		item.ForceVec = types.Pointf{}
-		item.Pos24 = types.Pointf{}
+		item.ExternalAccel = types.Pointf{}
 		if after >= e2e.lavaGroundHealth {
 			e2eError(fmt.Errorf("LAVA did not reduce ground item health: item=%s before=%d after=%d frames=%d->%d pos=%v new=%v flags=%#x queue=%#x pending=%d",
 				e2e.groundItemTypeID, e2e.lavaGroundHealth, after, e2e.lavaGroundFrame, frame,
@@ -6840,7 +6840,7 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 		monster.PrevPos = pos
 		monster.VelVec = types.Pointf{}
 		monster.ForceVec = types.Pointf{}
-		monster.Pos24 = types.Pointf{}
+		monster.ExternalAccel = types.Pointf{}
 
 		update := monster.UpdateDataMonster()
 		actions := make([]string, 0, int(update.AIStackInd)+1)
@@ -6973,7 +6973,7 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 			pos := player.PosVec.Add(offset)
 			asObjectS(monster).SetPos(pos)
 			monster.NewPos, monster.PrevPos = pos, pos
-			monster.VelVec, monster.ForceVec, monster.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			if noxServer.S().CanSee(monster, player, 0) && noxServer.S().CanInteract(monster, player, 0) {
 				visible = true
 				break
@@ -7034,7 +7034,7 @@ func (sc *e2eScenario) PrepareUrchinFlee(name string) {
 		pos := player.PosVec.Add(types.Ptf(20, 0))
 		asObjectS(monster).SetPos(pos)
 		monster.NewPos, monster.PrevPos = pos, pos
-		monster.VelVec, monster.ForceVec, monster.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		update.CurrentEnemy, update.PreferredEnemy = player, player
 		if cooldown := 3 * noxServer.TickRate(); noxServer.Frame() >= cooldown {
 			update.Field127 = noxServer.Frame() - cooldown
@@ -7161,9 +7161,9 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		}
 
 		asObjectS(player).SetPos(playerPos)
-		player.VelVec, player.ForceVec, player.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		player.VelVec, player.ForceVec, player.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		asObjectS(monster).SetPos(monsterPos)
-		monster.VelVec, monster.ForceVec, monster.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		monster.ClearActionStack()
 		monsterUpdate.FleeRange = 0
 		monsterUpdate.CurrentEnemy, monsterUpdate.PreferredEnemy = player, player
@@ -7298,7 +7298,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 			e2eError(fmt.Errorf("Magic Missile level 3 count = %d", missileCount))
 			return
 		}
-		player.VelVec, player.ForceVec, player.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		player.VelVec, player.ForceVec, player.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		offsets := []types.Pointf{
 			e2e.urchinRangedOffset,
 			types.Ptf(96, 0), types.Ptf(-96, 0), types.Ptf(0, 96), types.Ptf(0, -96),
@@ -7313,7 +7313,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 			pos := player.PosVec.Add(offset)
 			asObjectS(monster).SetPos(pos)
 			monster.NewPos, monster.PrevPos = pos, pos
-			monster.VelVec, monster.ForceVec, monster.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			if !noxServer.S().CanSee(player, monster, 0) || !noxServer.S().CanInteract(player, monster, 0) {
 				continue
 			}

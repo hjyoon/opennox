@@ -55,7 +55,7 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 	// Position is input setup; slots, charges, timestamps, ownership, HP,
 	// mana, sounds, packets and rendered objects remain actual game outputs.
 	asObjectS(b.host).SetPos(point)
-	b.host.VelVec, b.host.ForceVec, b.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	b.host.VelVec, b.host.ForceVec, b.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	data := b.host.UpdateDataPlayer()
 	before, charges, frame := data.TeleportMarkers, data.TeleportMarkerCharges, noxServer.Frame()
 	f.expectedSound = noxServer.Spells.DefByInd(spell.ID(46 + index)).GetCastSound()
@@ -164,7 +164,7 @@ func (f *e2eMarkSlotsFixture) cleanup() {
 	}
 	noxServer.DelayedDelete(b.npc)
 	asObjectS(b.host).SetPos(b.original)
-	b.host.VelVec, b.host.ForceVec, b.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	b.host.VelVec, b.host.ForceVec, b.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	e2eLog.Printf("MARK SLOTS COMPLETE: level=%d allocations=4 named-reuse=4 audio=%d registered-death-cleared=4 HP=%d mana=%d NPC-HP=%d", b.level, f.audio, b.health, b.mana, b.npcHP)
 }
 

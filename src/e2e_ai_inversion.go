@@ -103,7 +103,7 @@ func (f *e2eAIInversionFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.defender, nil, from)
 	noxServer.ObjectsAddPending()
 	f.defender.SetDir(server.DirFromVec(to.Sub(from)))
@@ -284,7 +284,7 @@ func (f *e2eAIInversionFixture) cleanup() {
 	noxServer.DelayedDelete(f.defender)
 	noxServer.RemovePoison4EE9D0(f.host)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.host).SetHealth(int(f.hostHP))
 }

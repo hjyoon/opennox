@@ -190,7 +190,7 @@ func nox_xxx_getNextUpdatableObject_4DA8B0(obj *nox_object_t) *nox_object_t {
 
 //export sub_548600
 func sub_548600(a1 *nox_object_t, a2, a3 C.float) {
-	asObjectS(a1).Sub548600(types.Pointf{X: float32(a2), Y: float32(a3)})
+	asObjectS(a1).ApplyExternalForce_548600(types.Pointf{X: float32(a2), Y: float32(a3)})
 }
 
 //export sub_5485B0_go

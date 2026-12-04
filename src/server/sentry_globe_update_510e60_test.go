@@ -64,8 +64,8 @@ func TestSentryGlobeUpdate510E60TracesDamagesAndLinksNativePointers(t *testing.T
 	if state.head != source || !source.ObjFlags.Has(object.FlagMarked) {
 		t.Fatalf("list head/marker = %p/%v, want source/marked", state.head, source.ObjFlags)
 	}
-	if source.Pos39 != (types.Ptf(150, 200)) {
-		t.Fatalf("beam end = %v, want {150 200}", source.Pos39)
+	if source.ReferencePos != (types.Ptf(150, 200)) {
+		t.Fatalf("beam end = %v, want {150 200}", source.ReferencePos)
 	}
 	if got := math.Float32frombits(data.Field0); got != 0.25 {
 		t.Fatalf("angle = %v, want 0.25", got)
@@ -103,7 +103,7 @@ func TestSentryGlobeSendToPlayer511100PacketAndDisabledReset(t *testing.T) {
 	visible := sentryGlobeTestObject510E60(visibleData)
 	visible.ObjFlags = object.FlagEnabled | object.FlagMarked
 	visible.PosVec = types.Ptf(90.4, 95.6)
-	visible.Pos39 = types.Ptf(110.6, 105.4)
+	visible.ReferencePos = types.Ptf(110.6, 105.4)
 	disabledData := &SentryUpdateData{Field0: math.Float32bits(1), Field4: math.Float32bits(3)}
 	disabled := sentryGlobeTestObject510E60(disabledData)
 	disabled.ObjFlags = object.FlagMarked

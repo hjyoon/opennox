@@ -124,7 +124,7 @@ func objectApplyForceOriginalFixture52DF80(t *testing.T, path string, contexts i
 			i := row.Input
 			unit, free := alloc.NewHigh(server.Object{})
 			t.Cleanup(free)
-			*unit = server.Object{ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), PosVec: point(i.Position), Mass: math.Float32frombits(i.Mass), ForceVec: point(i.Initial), Field29: 0xa55a1234}
+			*unit = server.Object{ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), PosVec: point(i.Position), Mass: math.Float32frombits(i.Mass), ForceVec: point(i.Initial), BounceScaleBits: 0xa55a1234}
 			if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 				t.Fatal("native force object below 4 GiB")
 			}

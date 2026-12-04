@@ -169,7 +169,7 @@ func skeletonRunOriginal54A310(t *testing.T, in skeletonInput54A310, mode string
 	for i := range objs {
 		objs[i] = (*server.Object)(ptr(i))
 	}
-	nativeOff := [7]int{int(unsafe.Offsetof(server.Object{}.ObjClass)), int(unsafe.Offsetof(server.Object{}.ObjSubClass)), int(unsafe.Offsetof(server.Object{}.ObjFlags)), int(unsafe.Offsetof(server.Object{}.PosVec)), int(unsafe.Offsetof(server.Object{}.Field27)), int(unsafe.Offsetof(server.Object{}.Field29)), int(unsafe.Offsetof(server.Object{}.UseData))}
+	nativeOff := [7]int{int(unsafe.Offsetof(server.Object{}.ObjClass)), int(unsafe.Offsetof(server.Object{}.ObjSubClass)), int(unsafe.Offsetof(server.Object{}.ObjFlags)), int(unsafe.Offsetof(server.Object{}.PosVec)), int(unsafe.Offsetof(server.Object{}.VerticalSpeed)), int(unsafe.Offsetof(server.Object{}.BounceScaleBits)), int(unsafe.Offsetof(server.Object{}.UseData))}
 	originalOff := [7]int{8, 12, 16, 56, 108, 116, 736}
 	store := func(at int, v uint32) { binary.LittleEndian.PutUint32(buf[at:], v) }
 	storePtr := func(at int, p unsafe.Pointer) {
@@ -402,7 +402,7 @@ func skeletonRunOriginal54A310(t *testing.T, in skeletonInput54A310, mode string
 		checkOrigin(origin)
 		e["object"], e["origin"], e["force"] = role(unsafe.Pointer(o)), readOrigin(origin), math.Float32bits(force)
 		pending = "object"
-		e["motion"] = [3]uint32{uint32(o.ObjFlags), math.Float32bits(o.Field27), o.Field29}
+		e["motion"] = [3]uint32{uint32(o.ObjFlags), math.Float32bits(o.VerticalSpeed), o.BounceScaleBits}
 		r := sentinel(e)
 		finish(e, p, r)
 		return r

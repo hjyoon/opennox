@@ -65,7 +65,7 @@ func (f *e2eTelekinesisFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.aims = [2]types.Pointf{origin.Add(direction.Mul(64)), origin.Add(direction.Mul(96))}
 	f.caster, f.power = f.host, f.level
 	if f.mode == "npc-animated" {
@@ -300,7 +300,7 @@ func (f *e2eTelekinesisFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Setup moves units and supplies an ordinary idle NPC action. The stock cast,

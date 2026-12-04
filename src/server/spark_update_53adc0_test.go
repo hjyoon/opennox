@@ -22,13 +22,13 @@ func TestSparkUpdate53ADC0NativeDataAndLifetime(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := &SparkUpdateData{LifetimeInitial: 0x1234, LifetimeRemaining: tc.ticks, Field8: 0x5678, Kind: tc.mode}
-			obj := &Object{Float28: 0.5, UpdateData: unsafe.Pointer(data)}
+			obj := &Object{LinearDrag: 0.5, UpdateData: unsafe.Pointer(data)}
 			var deleted *Object
 			new(Server).SparkUpdate53ADC0(obj, SparkUpdateRuntime53ADC0{DelayedDelete: func(got *Object) {
 				deleted = got
 			}})
-			if data.LifetimeRemaining != tc.wantTicks || math.Float32bits(obj.Float28) != tc.wantFloat || (deleted == obj) != tc.wantDel {
-				t.Fatalf("state = ticks %d, float %#x, deleted %t", data.LifetimeRemaining, math.Float32bits(obj.Float28), deleted == obj)
+			if data.LifetimeRemaining != tc.wantTicks || math.Float32bits(obj.LinearDrag) != tc.wantFloat || (deleted == obj) != tc.wantDel {
+				t.Fatalf("state = ticks %d, float %#x, deleted %t", data.LifetimeRemaining, math.Float32bits(obj.LinearDrag), deleted == obj)
 			}
 			if data.LifetimeInitial != 0x1234 || data.Field8 != 0x5678 || data.Kind != tc.mode {
 				t.Fatalf("adjacent update fields changed: %#v", data)

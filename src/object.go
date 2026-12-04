@@ -266,7 +266,7 @@ func (s *Server) CreateObjectAt(a11 server.Obj, owner server.Obj, pos types.Poin
 	obj.PrevPos = pos
 	obj.PosVec = pos
 	obj.NewPos = pos
-	obj.Pos39 = pos
+	obj.ReferencePos = pos
 	obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
 	if obj.Class().HasAny(object.MaskUnits) {
 		legacy.Nox_xxx_unitPostCreateNotify_4E7F10(obj)

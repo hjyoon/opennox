@@ -536,8 +536,8 @@ func TestDefaultDamageWorld4E0B30ZapRaySentryScan(t *testing.T) {
 				if test.hit {
 					want = []string{"HP", "ray-hit"}
 				}
-				if !slices.Equal(events, want) || state.head != ray || ray.Pos39 != types.Ptf(10, 0) {
-					t.Fatalf("ray scan events=%v want=%v end=%v", events, want, ray.Pos39)
+				if !slices.Equal(events, want) || state.head != ray || ray.ReferencePos != types.Ptf(10, 0) {
+					t.Fatalf("ray scan events=%v want=%v end=%v", events, want, ray.ReferencePos)
 				}
 			})
 		}

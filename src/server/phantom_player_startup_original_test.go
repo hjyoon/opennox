@@ -101,8 +101,8 @@ func testPhantomOriginal(t *testing.T, row phantomRowOriginal, call func(*Object
 	*source = Object{PosVec: rigidPointOriginal(i.SourcePosition), NewPos: rigidPointOriginal(i.InitialNew), Direction1: Dir16(i.SourceDirection), Direction2: Dir16(i.InitialDirection2), ObjFlags: object.Flags(i.SourceFlags)}
 	*target = Object{PosVec: rigidPointOriginal(i.TargetPosition), Direction1: Dir16(i.TargetDirection)}
 	if !i.ZeroObjects {
-		source.Field29 = 0x13572468
-		target.Field29 = 0x87654321
+		source.BounceScaleBits = 0x13572468
+		target.BounceScaleBits = 0x87654321
 	}
 	actualTarget := target
 	if i.AliasSource {

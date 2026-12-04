@@ -48,7 +48,7 @@ func e2eReadElevatorActor(obj *server.Object) e2eElevatorActorObservation {
 	return e2eElevatorActorObservation{
 		Extent: obj.Extent, ScriptID: obj.ScriptIDVal, Class: obj.Class(), Flags: obj.Flags(),
 		Pos: obj.PosVec, NewPos: obj.NewPos, Velocity: obj.VelVec, Force: obj.ForceVec,
-		Z: obj.ZVal, ZVelocity: obj.Field27, Shape: obj.Shape,
+		Z: obj.ZVal, ZVelocity: obj.VerticalSpeed, Shape: obj.Shape,
 	}
 }
 

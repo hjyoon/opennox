@@ -39,11 +39,11 @@ func TestDirectionInit4F0490NativeLayout(t *testing.T) {
 func TestDirectionInit4F0490NativeUsesExactFields(t *testing.T) {
 	initData := &DirectionInitData{X: 1, Y: -1}
 	unit := &Object{
-		Field29:    0x11111111,
-		Direction1: 0xaaaa,
-		Direction2: 0xbbbb,
-		Field32:    0x22222222,
-		InitData:   unsafe.Pointer(initData),
+		BounceScaleBits: 0x11111111,
+		Direction1:      0xaaaa,
+		Direction2:      0xbbbb,
+		Field32:         0x22222222,
+		InitData:        unsafe.Pointer(initData),
 	}
 	if got := DirectionInit4F0490(unit); got != 224 {
 		t.Fatalf("result = %d, want 224", got)
@@ -51,8 +51,8 @@ func TestDirectionInit4F0490NativeUsesExactFields(t *testing.T) {
 	if unit.Direction1 != 224 || unit.Direction2 != 224 {
 		t.Fatalf("directions = %d/%d, want 224", unit.Direction1, unit.Direction2)
 	}
-	if unit.Field29 != 0x11111111 || unit.Field32 != 0x22222222 {
-		t.Fatalf("adjacent fields changed to %#x/%#x", unit.Field29, unit.Field32)
+	if unit.BounceScaleBits != 0x11111111 || unit.Field32 != 0x22222222 {
+		t.Fatalf("adjacent fields changed to %#x/%#x", unit.BounceScaleBits, unit.Field32)
 	}
 }
 

@@ -27,7 +27,7 @@ func monsterMainFearFixture547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	unit.Buffs = 1 << ENCHANT_AFRAID
 	unit.PosVec = types.Ptf(8640, -3120)
 	unit.PrevPos, unit.VelVec = types.Ptf(1, 2), types.Ptf(3, 4)
-	unit.ForceVec, unit.Pos24 = types.Ptf(5, 6), types.Ptf(7, 8)
+	unit.ForceVec, unit.ExternalAccel = types.Ptf(5, 6), types.Ptf(7, 8)
 	unit.Direction1, unit.Direction2 = 13, 29
 	update := unit.UpdateDataMonster()
 	update.StatusFlags = 0

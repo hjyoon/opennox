@@ -12,13 +12,13 @@ import (
 // TrapDoorCollide. Its leading Script field is passed directly as the event
 // block; no field depends on the host pointer width.
 type TrapDoorCollideData struct {
-	Script        ScriptCallback
-	FallVelocityX int32
-	FallVelocityY int32
-	NextFrame     uint32
-	Delay         uint16
-	Reserved22    uint16
-	Activated     uint32
+	Script           ScriptCallback
+	FallDestinationX int32 // PE32 offset 8. X coordinate used after the fall.
+	FallDestinationY int32 // PE32 offset 12. Y coordinate used after the fall.
+	NextFrame        uint32
+	Delay            uint16
+	Reserved22       uint16
+	Activated        uint32
 }
 
 type TrapDoorCollideScriptCaller4EAB60 func(
@@ -76,29 +76,29 @@ func trapDoorCollideNative4EAB60(
 			orFlags: func(obj *Object, flags uint32) {
 				obj.ObjFlags |= object.Flags(flags)
 			},
-			loadFallVelocityX: func(data *TrapDoorCollideData) int32 {
-				return data.FallVelocityX
+			loadFallDestinationX: func(data *TrapDoorCollideData) int32 {
+				return data.FallDestinationX
 			},
-			storeFallVelocityX: func(obj *Object, value float32) {
-				obj.Field41 = math.Float32bits(value)
+			storeFallDestinationX: func(obj *Object, value float32) {
+				obj.WarpDestXBits = math.Float32bits(value)
 			},
-			loadFallVelocityY: func(data *TrapDoorCollideData) int32 {
-				return data.FallVelocityY
+			loadFallDestinationY: func(data *TrapDoorCollideData) int32 {
+				return data.FallDestinationY
 			},
-			storeFallVelocityY: func(obj *Object, value float32) {
-				obj.Field42 = math.Float32bits(value)
+			storeFallDestinationY: func(obj *Object, value float32) {
+				obj.WarpDestYBits = math.Float32bits(value)
 			},
 			loadPosX: func(obj *Object) float32 {
 				return obj.PosVec.X
 			},
 			storeFallPosX: func(obj *Object, value float32) {
-				obj.Pos39.X = value
+				obj.ReferencePos.X = value
 			},
 			loadPosY: func(obj *Object) float32 {
 				return obj.PosVec.Y
 			},
 			storeFallPosY: func(obj *Object, value float32) {
-				obj.Pos39.Y = value
+				obj.ReferencePos.Y = value
 			},
 			loadActivated: func(data *TrapDoorCollideData) uint32 {
 				return data.Activated
@@ -149,8 +149,8 @@ func (s *Server) TrapDoorCollide4EAB60(
 var (
 	_ = [1]struct{}{}[28-unsafe.Sizeof(TrapDoorCollideData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(TrapDoorCollideData{}.Script)]
-	_ = [1]struct{}{}[8-unsafe.Offsetof(TrapDoorCollideData{}.FallVelocityX)]
-	_ = [1]struct{}{}[12-unsafe.Offsetof(TrapDoorCollideData{}.FallVelocityY)]
+	_ = [1]struct{}{}[8-unsafe.Offsetof(TrapDoorCollideData{}.FallDestinationX)]
+	_ = [1]struct{}{}[12-unsafe.Offsetof(TrapDoorCollideData{}.FallDestinationY)]
 	_ = [1]struct{}{}[16-unsafe.Offsetof(TrapDoorCollideData{}.NextFrame)]
 	_ = [1]struct{}{}[20-unsafe.Offsetof(TrapDoorCollideData{}.Delay)]
 	_ = [1]struct{}{}[22-unsafe.Offsetof(TrapDoorCollideData{}.Reserved22)]

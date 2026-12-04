@@ -16,7 +16,7 @@ import (
 
 func TestGolemDeathNativeLayout549E90(t *testing.T) {
 	o := server.Object{}
-	want := [8]uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.Field27), unsafe.Offsetof(o.Field29), unsafe.Offsetof(o.UseData), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
+	want := [8]uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.BounceScaleBits), unsafe.Offsetof(o.UseData), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
 	if got := golemOriginalLayout549E90(); got != want {
 		t.Fatal("independent complete C/Go layout", got, want)
 	}

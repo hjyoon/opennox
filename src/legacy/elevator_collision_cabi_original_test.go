@@ -84,7 +84,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(a), unsafe.Pointer(b), unsafe.Pointer(u)} {
 				rigidNativeAddress(t, ptr)
 			}
-			*a = server.Object{NewPos: rigidNativePoint(i.Source), UpdateData: unsafe.Pointer(u), Field29: 0x13572468}
+			*a = server.Object{NewPos: rigidNativePoint(i.Source), UpdateData: unsafe.Pointer(u), BounceScaleBits: 0x13572468}
 			*u = server.ElevatorUpdateData{Field_4: uint32(i.Height)}
 			a.Shape.Kind = server.ShapeKindBox
 			a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
@@ -92,7 +92,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			for index, p := range fields {
 				*p = math.Float32frombits(i.Corners[index])
 			}
-			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), ZVal: math.Float32frombits(i.Z), Field27: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), Field37: 0x12345678, Field38: 0x11223344, Field29: 0x87654321}
+			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), ZVal: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), Field37: 0x12345678, Field38: 0x11223344, BounceScaleBits: 0x87654321}
 			b.Shape.Kind = server.ShapeKindCircle
 			b.Shape.Circle.R = 5
 			for index := range b.Field140 {
@@ -103,7 +103,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			wantB := bytes.Clone(rigidNativeObjectBytes(b))
 			write := func(off uintptr, value uint32) { binary.LittleEndian.PutUint32(wantB[off:], value) }
 			write(unsafe.Offsetof(b.ZVal), row.Candidate.Z)
-			write(unsafe.Offsetof(b.Field27), row.Candidate.Vertical)
+			write(unsafe.Offsetof(b.VerticalSpeed), row.Candidate.Vertical)
 			write(unsafe.Offsetof(b.ObjFlags), row.Candidate.Flags)
 			write(unsafe.Offsetof(b.Field38), row.Candidate.SyncMask)
 			for index, value := range row.Candidate.SyncWords {

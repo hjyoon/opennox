@@ -47,7 +47,7 @@ func elevatorCollision551AE0(elevator, candidate *Object, candidateMoves bool, h
 	}
 	candidate.ObjFlags = candidate.ObjFlags&^object.FlagInHole | object.FlagOnObject
 	hooks.raise(candidate, experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(int32(update.Field_4)), 4)))
-	candidate.Field27 = 0
+	candidate.VerticalSpeed = 0
 }
 
 func elevatorCollisionTypes551BF0(read func(string) int) [4]int {

@@ -71,7 +71,7 @@ func boxBoxCollision550F80(first, second *Object, hooks boxBoxCollisionHooks550F
 		// Neither scaled component is spilled before rotation.
 		x := mul(float64(pushX), memory(hooks.pushScale()))
 		y := mul(float64(pushY), memory(hooks.pushScale()))
-		first.Sub548600(types.Ptf(spill(mul(sub(x, y), k)), spill(mul(add(y, x), k))))
+		first.ApplyExternalForce_548600(types.Ptf(spill(mul(sub(x, y), k)), spill(mul(add(y, x), k))))
 	}
 	if first.ObjFlags&0x08000000 != 0 {
 		hooks.wake(first)

@@ -101,7 +101,7 @@ func (f *e2eFistFixture) prepare() {
 		return
 	}
 	asObjectS(f.unit).SetPos(origin)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.prop, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if f.prop.HealthData == nil || f.prop.Damage == nil || !e2eObjectInWorld(f.prop) {
@@ -127,10 +127,10 @@ func (f *e2eFistFixture) prepare() {
 	data := (*server.FistUpdateData)(f.fist.UpdateData)
 	if !e2eFistInWorld(f.fist, f.wire, f.scriptID) || f.fist.ObjectTypeC().ID() != f.typeID ||
 		f.fist.ObjOwner != f.unit || f.fist.PosVec != f.prop.PosVec || data == nil || data.Damage != f.damage ||
-		f.fist.ZVal != 255 || f.fist.Field27 != float32(-noxServer.Balance.Float("FistSpeed")) ||
-		f.fist.Field29 != 0x41100000 || f.fist.Field5&0x20 == 0 || uint32(f.fist.ObjFlags)&0x800000 == 0 {
+		f.fist.ZVal != 255 || f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) ||
+		f.fist.BounceScaleBits != 0x41100000 || f.fist.Field5&0x20 == 0 || uint32(f.fist.ObjFlags)&0x800000 == 0 {
 		e2eError(fmt.Errorf("Fist level %d native creation mismatch: type=%s owner=%p pos=%v damage=%v Z=%g velocity=%g flags=%#x field5=%#x field29=%#x",
-			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.PosVec, data, f.fist.ZVal, f.fist.Field27, f.fist.ObjFlags, f.fist.Field5, f.fist.Field29))
+			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.PosVec, data, f.fist.ZVal, f.fist.VerticalSpeed, f.fist.ObjFlags, f.fist.Field5, f.fist.BounceScaleBits))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -193,7 +193,7 @@ func (sc *e2eScenario) CheckFistSpell(level int, name string) {
 		return e2eFistInWorld(f.fist, f.wire, f.scriptID) && f.fist.ZVal > 0 && f.fist.ZVal < 255 &&
 			noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.fist))) != nil
 	}, func() {
-		e2eLog.Printf("FIST FALL: level=%d Z=%g velocity=%g drawable=live elapsed=%d", f.level, f.fist.ZVal, f.fist.Field27, noxServer.Frame()-f.frame)
+		e2eLog.Printf("FIST FALL: level=%d Z=%g velocity=%g drawable=live elapsed=%d", f.level, f.fist.ZVal, f.fist.VerticalSpeed, noxServer.Frame()-f.frame)
 	})
 	sc.Screen(fmt.Sprintf("Fist level %d falling", level))
 	sc.addWhen(1, name+" natural collision", 180, f.observeHit, func() {})

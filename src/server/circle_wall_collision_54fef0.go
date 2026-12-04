@@ -80,7 +80,7 @@ func CircleWallResponse550380(obj *Object, point types.Pointf, r CircleWallRunti
 		obj.VelVec.Y = spill(add(mul(float64(velocity), memory(ny)), memory(obj.VelVec.Y)))
 	}
 	force := mul(sub(float64(obj.Shape.Circle.R), memory(distance)), memory(r.Spring()))
-	obj.Sub548600(types.Ptf(spill(mul(force, memory(nx))), spill(mul(force, memory(ny)))))
+	obj.ApplyExternalForce_548600(types.Ptf(spill(mul(force, memory(nx))), spill(mul(force, memory(ny)))))
 	r.AddCollision(obj, normal)
 	return true
 }

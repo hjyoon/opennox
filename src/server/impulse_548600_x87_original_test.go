@@ -48,15 +48,15 @@ func TestBoxWallImpulse548600SpecialValuesOriginal(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 				t.Fatal("native impulse object below 4 GiB")
 			}
-			*obj = Object{Mass: math.Float32frombits(row.Input.Mass), Pos24: types.Ptf(math.Float32frombits(row.Input.Accumulator[0]), math.Float32frombits(row.Input.Accumulator[1])), PosVec: types.Ptf(10, 20), VelVec: types.Ptf(3, 4), Field29: 0x13572468}
+			*obj = Object{Mass: math.Float32frombits(row.Input.Mass), ExternalAccel: types.Ptf(math.Float32frombits(row.Input.Accumulator[0]), math.Float32frombits(row.Input.Accumulator[1])), PosVec: types.Ptf(10, 20), VelVec: types.Ptf(3, 4), BounceScaleBits: 0x13572468}
 			raw := func() []byte { return unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj))) }
 			before := bytes.Clone(raw())
-			obj.Sub548600(types.Ptf(math.Float32frombits(row.Input.Impulse[0]), math.Float32frombits(row.Input.Impulse[1])))
-			got := [2]uint32{math.Float32bits(obj.Pos24.X), math.Float32bits(obj.Pos24.Y)}
+			obj.ApplyExternalForce_548600(types.Ptf(math.Float32frombits(row.Input.Impulse[0]), math.Float32frombits(row.Input.Impulse[1])))
+			got := [2]uint32{math.Float32bits(obj.ExternalAccel.X), math.Float32bits(obj.ExternalAccel.Y)}
 			if got != row.Accumulator {
 				t.Fatalf("native accumulator=%08x original x87=%08x", got, row.Accumulator)
 			}
-			obj.Pos24 = types.Ptf(math.Float32frombits(row.Input.Accumulator[0]), math.Float32frombits(row.Input.Accumulator[1]))
+			obj.ExternalAccel = types.Ptf(math.Float32frombits(row.Input.Accumulator[0]), math.Float32frombits(row.Input.Accumulator[1]))
 			if !bytes.Equal(raw(), before) {
 				t.Fatal("impulse changed nonoutput bytes")
 			}

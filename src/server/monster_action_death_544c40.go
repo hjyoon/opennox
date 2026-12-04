@@ -191,7 +191,7 @@ func (s *Server) MonsterActionDeadStart544D80(unit *Object, runtime MonsterActio
 	}
 	unit.VelVec = types.Pointf{}
 	unit.ForceVec = types.Pointf{}
-	unit.Pos24 = types.Pointf{}
+	unit.ExternalAccel = types.Pointf{}
 	// ReleasedSoul may change the definition or callback in the entry update.
 	// The original reads it after zeroing motion, even if current UpdateData changed.
 	if update.MonsterDef == nil {

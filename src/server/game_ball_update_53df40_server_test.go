@@ -63,7 +63,7 @@ func TestGameBallUpdateNative53DF40DeadCarrierThenTimeout(t *testing.T) {
 	}
 
 	gameBallUpdateNative53DF40(ball, deps)
-	if bits := math.Float32bits(ball.Float28); bits != gameBallUpdateDragBits53DF40 {
+	if bits := math.Float32bits(ball.LinearDrag); bits != gameBallUpdateDragBits53DF40 {
 		t.Fatalf("drag bits = %#x, want %#x", bits, gameBallUpdateDragBits53DF40)
 	}
 	if !reflect.DeepEqual(events, []string{"carrier", "team", "status", "reset"}) {

@@ -115,7 +115,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 			return
 		}
 		asObjectS(f.host).SetPos(spectator)
-		f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		noxServer.CreateObjectAt(f.unit, nil, f.outside)
 		asObjectS(f.unit).SetAggression(0)
 		asObjectS(f.unit).SetRetreatLevel(0)
@@ -142,7 +142,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 		pos = f.contact
 	}
 	asObjectS(f.unit).SetPos(pos)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.unit)
 	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.DamageFrame
 	noxServer.TickHook(f.observe)
@@ -199,7 +199,7 @@ func (f *e2eEnvironmentFixture) startContact() {
 	f.health, f.start, f.active = f.unit.HealthData.Cur, noxServer.Frame(), true
 	asObjectS(f.unit).SetPos(f.contact)
 	f.unit.NewPos, f.unit.PrevPos = f.contact, f.contact
-	f.unit.VelVec, f.unit.ForceVec, f.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.unit)
 	e2eLog.Printf("ENVIRONMENT CONTACT: kind=%s target=%s unit=%p update=%p collider=%p type=%d stock-byte=%d incoming=%d armor=%g carry=%g expected=%d HP=%d safe/disabled-baseline=passed", f.kind, f.victim, f.unit, f.unit.UpdateData, f.hazard, f.typ, f.data.Damage, f.raw, armor, carry, f.damage, f.health)
 	f.logContactGeometry()
@@ -245,7 +245,7 @@ func (f *e2eEnvironmentFixture) observe() {
 	// observed, before another tick can hide its exact damage/carry result.
 	asObjectS(u).SetPos(f.outside)
 	u.NewPos, u.PrevPos = f.outside, f.outside
-	u.VelVec, u.ForceVec, u.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	u.VelVec, u.ForceVec, u.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.hazard != nil {
 		noxServer.DelayedDelete(f.hazard)
 	}
@@ -299,7 +299,7 @@ func (f *e2eEnvironmentFixture) cleanup() {
 	}
 	asObjectS(f.host).SetPos(f.original)
 	f.host.NewPos, f.host.PrevPos = f.original, f.original
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.host).SetHealth(int(f.hostHP))
 }

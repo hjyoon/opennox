@@ -119,7 +119,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, object.SubClass(row.Input.Subclass), object.Flags(row.Input.Flags)
 			unit.DamageType = row.Input.Field131
 			unit.UpdateData = unsafe.Pointer(&p.Primary)
-			unit.VelVec, unit.ForceVec, unit.Pos24 = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
+			unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 			p.Primary.MonsterDef, p.Alternate.MonsterDef = &p.Defs[row.Input.Definition], &p.Defs[2]
 			p.Primary.Field123, p.Alternate.Field123 = 0xcccc1111, 0xdddd2222
 			for i := range p.Defs {
@@ -138,7 +138,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 				} else if unit.UpdateData != unsafe.Pointer(&p.Primary) {
 					t.Fatal("unknown current native update identity")
 				}
-				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.DamageType, Motion: [6]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.Pos24.X), math.Float32bits(unit.Pos24.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadFunc232), fnIndex(p.Defs[1].DeadFunc232), fnIndex(p.Defs[2].DeadFunc232)}, Durations: [2]uint32{p.Primary.Field123, p.Alternate.Field123}, Balance: balance}
+				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.DamageType, Motion: [6]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.ExternalAccel.X), math.Float32bits(unit.ExternalAccel.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadFunc232), fnIndex(p.Defs[1].DeadFunc232), fnIndex(p.Defs[2].DeadFunc232)}, Durations: [2]uint32{p.Primary.Field123, p.Alternate.Field123}, Balance: balance}
 			}
 			mutate := func(stage string) {
 				m := row.Input.Mutation
@@ -165,7 +165,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 				if m.Action == "motion" || m.Action == "all" {
 					unit.VelVec = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc00001))
 					unit.ForceVec = types.Ptf(5, -5)
-					unit.Pos24 = types.Ptf(0.5, -0.5)
+					unit.ExternalAccel = types.Ptf(0.5, -0.5)
 				}
 				if m.Action == "primary_duration" || m.Action == "all" {
 					p.Primary.Field123 = 0x02030405
@@ -242,7 +242,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			}
 			expected.Unit.VelVec = types.Ptf(math.Float32frombits(want.Motion[0]), math.Float32frombits(want.Motion[1]))
 			expected.Unit.ForceVec = types.Ptf(math.Float32frombits(want.Motion[2]), math.Float32frombits(want.Motion[3]))
-			expected.Unit.Pos24 = types.Ptf(math.Float32frombits(want.Motion[4]), math.Float32frombits(want.Motion[5]))
+			expected.Unit.ExternalAccel = types.Ptf(math.Float32frombits(want.Motion[4]), math.Float32frombits(want.Motion[5]))
 			expected.Primary.MonsterDef, expected.Alternate.MonsterDef = &p.Defs[want.Definitions[0]], &p.Defs[want.Definitions[1]]
 			expected.Primary.Field123, expected.Alternate.Field123 = want.Durations[0], want.Durations[1]
 			for i := range expected.Defs {

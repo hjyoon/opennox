@@ -54,7 +54,7 @@ func TestMeteorShowerCastNativePointersAndLiveOrder52D8A0(t *testing.T) {
 	data := meteorShowerCastAlloc52D8A0(t, MeteorUpdateData{Damage: -123})
 	replacement := meteorShowerCastAlloc52D8A0(t, MeteorUpdateData{Damage: -456})
 	shower := meteorShowerCastAlloc52D8A0(t, Object{UpdateData: unsafe.Pointer(data), Field5: 0x1234,
-		ObjFlags: 0x100, Field27: 99, ZVal: 17, Field29: 0x12345678})
+		ObjFlags: 0x100, VerticalSpeed: 99, ZVal: 17, BounceScaleBits: 0x12345678})
 	cache := uint32(0)
 	var events []string
 	h := meteorShowerCastTestDeps52D8A0(t, shower, &cache)
@@ -102,8 +102,8 @@ func TestMeteorShowerCastNativePointersAndLiveOrder52D8A0(t *testing.T) {
 	}
 	h.castSound = func(id int32) sound.ID {
 		events = append(events, "cast-sound")
-		if id != 53 || shower.Field5 != 0x1234 || shower.ObjFlags != 0x100 || shower.Field27 != 99 ||
-			shower.ZVal != 17 || shower.Field29 != 0x12345678 {
+		if id != 53 || shower.Field5 != 0x1234 || shower.ObjFlags != 0x100 || shower.VerticalSpeed != 99 ||
+			shower.ZVal != 17 || shower.BounceScaleBits != 0x12345678 {
 			t.Fatalf("shower changed falling-Meteor fields or wrong spell=%d", id)
 		}
 		owner.PosVec, arg.Pos = types.Ptf(110, 120), types.Ptf(130, 140)
@@ -128,7 +128,7 @@ func TestMeteorShowerCastLevelsAndAllocationFailure52D8A0(t *testing.T) {
 			t.Run(fmt.Sprintf("level-%d/allocated-%t", level, allocated), func(t *testing.T) {
 				cache := uint32(0xfedc0123)
 				data := &MeteorUpdateData{Damage: 99}
-				shower := &Object{UpdateData: unsafe.Pointer(data), Field5: 0x20, ZVal: 19, Field27: -3}
+				shower := &Object{UpdateData: unsafe.Pointer(data), Field5: 0x20, ZVal: 19, VerticalSpeed: -3}
 				owner, caster := &Object{OwnedFirst: &Object{TypeInd: 0x123}}, &Object{}
 				arg := &SpellAcceptArg{Obj: caster, Pos: types.Ptf(1, 2)}
 				before := *arg
@@ -168,7 +168,7 @@ func TestMeteorShowerCastLevelsAndAllocationFailure52D8A0(t *testing.T) {
 				}
 				if got := meteorShowerCast52D8A0(53, owner, caster, arg, level, h); got != 1 ||
 					created != wantCalls || audio != wantCalls || *arg != before || cache != 0xfedc0123 ||
-					shower.Field5 != 0x20 || shower.ZVal != 19 || shower.Field27 != -3 || (!allocated && data.Damage != 99) {
+					shower.Field5 != 0x20 || shower.ZVal != 19 || shower.VerticalSpeed != -3 || (!allocated && data.Damage != 99) {
 					t.Fatalf("result/create/audio=%d/%d/%d", got, created, audio)
 				}
 			})

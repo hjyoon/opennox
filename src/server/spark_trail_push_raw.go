@@ -15,9 +15,9 @@ func SparkUpdateRaw53ADC0(source *Object, delayedDelete func(*Object)) {
 	}
 	data.LifetimeRemaining--
 	if data.Kind == 4 {
-		source.Float28 = 1
+		source.LinearDrag = 1
 	} else {
-		source.Float28 = math.Float32frombits(1064514355)
+		source.LinearDrag = math.Float32frombits(1064514355)
 	}
 }
 

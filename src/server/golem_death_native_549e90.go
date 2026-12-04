@@ -38,8 +38,8 @@ func (unit *Object) GolemDeathNative549E90(mech bool, state *GolemDeathState549E
 			rt.Raise(part, spill(rt.RandomFloat(10, 70)))
 			vertical := rt.RandomFloat(-2, 0)
 			flags := part.ObjFlags
-			part.Field27 = spill(vertical)
-			part.Field29 = math.Float32bits(2)
+			part.VerticalSpeed = spill(vertical)
+			part.BounceScaleBits = math.Float32bits(2)
 			part.ObjFlags = flags | object.FlagBouncy
 			seconds := rt.RandomInt(10, 20, GolemDecaySeconds549E90)
 			rt.Decay(part, rt.FPS()*uint32(seconds))
@@ -62,11 +62,11 @@ func (unit *Object) GolemDeathNative549E90(mech bool, state *GolemDeathState549E
 		rt.Point(30, origin, &pos)
 		rt.Create(part, nil, pos, 0)
 		rt.Raise(part, spill(rt.RandomFloat(10, 70)))
-		part.Field27 = spill(rt.RandomFloat(-2, 0))
+		part.VerticalSpeed = spill(rt.RandomFloat(-2, 0))
 		mass := rt.Mass(int32(*state.Index))
 		flags := part.ObjFlags
 		part.ObjFlags = flags | object.FlagBouncy
-		part.Field29 = math.Float32bits(float32(mass))
+		part.BounceScaleBits = math.Float32bits(float32(mass))
 		rt.Force(origin, part, spill(rt.RandomFloat(5, 20)))
 		lo, hi := int32(5), int32(10)
 		if rt.Flags() != 0 {

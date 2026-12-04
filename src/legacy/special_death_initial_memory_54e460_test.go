@@ -253,9 +253,9 @@ func (m *specialDeathMemory54E460) readObject(unit *server.Object, key string) (
 	case "y_bits":
 		v = math.Float32bits(unit.PosVec.Y)
 	case "vertical_bits":
-		v = math.Float32bits(unit.Field27)
+		v = math.Float32bits(unit.VerticalSpeed)
 	case "mass_bits":
-		v = unit.Field29
+		v = unit.BounceScaleBits
 	case "owner":
 		v = m.toPE(uintptr(unsafe.Pointer(unit.DamageSource)))
 	case "update":

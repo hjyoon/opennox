@@ -62,7 +62,7 @@ func (s *Server) GameBallReset417F50(old *server.Object) int {
 	legacy.Nox_xxx_unitMove_4E7010(ball, marker.PosVec)
 	ball.VelVec = types.Pointf{}
 	ball.ForceVec.X = 0
-	ball.Pos24.Y = 0
+	ball.ExternalAccel.Y = 0
 
 	if old != nil {
 		for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {

@@ -89,8 +89,8 @@ func (s *VelocityScene5118A0) assign(p *server.Object, v VelocityObject5118A0) {
 	p.NewPos = velocityPoint5118A0(v.New)
 	p.VelVec = velocityPoint5118A0(v.Vel)
 	p.ForceVec = velocityPoint5118A0(v.Force)
-	p.Pos24 = velocityPoint5118A0(v.Acc)
-	p.Float28 = math.Float32frombits(v.Drag)
+	p.ExternalAccel = velocityPoint5118A0(v.Acc)
+	p.LinearDrag = math.Float32frombits(v.Drag)
 	p.HealthData = nil
 	if v.Health {
 		p.HealthData = s.Health
@@ -99,7 +99,7 @@ func (s *VelocityScene5118A0) assign(p *server.Object, v VelocityObject5118A0) {
 func (s *VelocityScene5118A0) Snapshot() VelocityState5118A0 {
 	v := VelocityState5118A0{Cache: *s.Cache, Objects: make([]VelocityObject5118A0, 0, len(s.Objects))}
 	for _, p := range s.Objects {
-		v.Objects = append(v.Objects, VelocityObject5118A0{Typ: uint32(p.TypeInd), Cls: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Pos: velocityWords5118A0(p.PosVec), New: velocityWords5118A0(p.NewPos), Vel: velocityWords5118A0(p.VelVec), Force: velocityWords5118A0(p.ForceVec), Acc: velocityWords5118A0(p.Pos24), Drag: math.Float32bits(p.Float28), Health: p.HealthData != nil})
+		v.Objects = append(v.Objects, VelocityObject5118A0{Typ: uint32(p.TypeInd), Cls: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Pos: velocityWords5118A0(p.PosVec), New: velocityWords5118A0(p.NewPos), Vel: velocityWords5118A0(p.VelVec), Force: velocityWords5118A0(p.ForceVec), Acc: velocityWords5118A0(p.ExternalAccel), Drag: math.Float32bits(p.LinearDrag), Health: p.HealthData != nil})
 	}
 	return v
 }
@@ -132,11 +132,11 @@ func (s *VelocityScene5118A0) mutate(stage string, point *types.Pointf, ray *typ
 	p := s.Objects[m.Object]
 	switch m.Action {
 	case "clear-acc":
-		p.Pos24 = types.Pointf{}
+		p.ExternalAccel = types.Pointf{}
 	case "motion":
 		p.ForceVec = types.Ptf(-1.1, .29)
-		p.Pos24 = types.Ptf(.4, -.6)
-		p.Float28 = .125
+		p.ExternalAccel = types.Ptf(.4, -.6)
+		p.LinearDrag = .125
 	case "frozen":
 		p.ObjFlags |= 2
 	case "fly":

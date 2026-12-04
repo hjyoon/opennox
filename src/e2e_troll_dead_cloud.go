@@ -145,7 +145,7 @@ func (f *e2eTrollCloudFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin.Sub(direction.Mul(48)))
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, unit := range append(units, f.host) {
 			if uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unit.UpdateData) <= math.MaxUint32 ||
@@ -303,7 +303,7 @@ func (f *e2eTrollCloudFixture) discover() {
 		positions := []types.Pointf{obj.PosVec.Add(f.direction.Mul(25)), obj.PosVec.Sub(f.direction.Mul(25)), obj.PosVec.Add(side.Mul(25))}
 		for i, victim := range f.victims {
 			asObjectS(victim.unit).SetPos(positions[i])
-			victim.unit.VelVec, victim.unit.ForceVec, victim.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			victim.unit.VelVec, victim.unit.ForceVec, victim.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		}
 		asObjectS(f.immune).SetPos(obj.PosVec.Sub(side.Mul(25)))
 		e2eLog.Printf("TROLL CLOUD CREATED: cloud=%p update=%p source=%p owner-chain=%p duration=%d configured=%d radius=35 sound=1 corpse=natural-overlap", obj, obj.UpdateData, f.source, obj.FindOwnerChainPlayer(), data.Duration, f.expected)
@@ -381,5 +381,5 @@ func (f *e2eTrollCloudFixture) finish() {
 		noxServer.DelayedDelete(unit)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }

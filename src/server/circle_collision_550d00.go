@@ -154,7 +154,7 @@ func CircleCircleCollision550D00(moving, candidate *Object, r CircleCollisionRun
 			force.X = spill(sub(memory(force.X), mul(mul(mul(dotWide, tx), mass), friction)))
 			force.Y = spill(sub(memory(force.Y), mul(mul(mul(float64(dot), mass), memory(nx)), friction)))
 		}
-		moving.Sub548600(force)
+		moving.ApplyExternalForce_548600(force)
 	}
 	circleCollisionWake550D00(moving, candidate, r.Wake)
 }
@@ -183,9 +183,9 @@ func CircleBoxCollision54AD50(circle, box *Object, moveBox int32, r CircleCollis
 		force.Y = spill(sub(memory(force.Y), mul(mul(tangent, memory(ty)), friction)))
 		force.X = spill(sub(memory(force.X), mul(mul(tangent, memory(tx)), friction)))
 		if moveBox != 0 {
-			box.Sub548600(types.Ptf(-force.X, -force.Y))
+			box.ApplyExternalForce_548600(types.Ptf(-force.X, -force.Y))
 		} else {
-			circle.Sub548600(force)
+			circle.ApplyExternalForce_548600(force)
 		}
 	}
 	circleCollisionWake550D00(circle, box, r.Wake)

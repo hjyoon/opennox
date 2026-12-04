@@ -136,7 +136,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 		if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(p)) <= math.MaxUint32 {
 			t.Fatal("object below 4 GiB")
 		}
-		*p = Object{TypeInd: 40, serverHandle: s.handle, Field37: 0x12345678, Field38: 0x11223344, Field29: 0x87654321}
+		*p = Object{TypeInd: 40, serverHandle: s.handle, Field37: 0x12345678, Field38: 0x11223344, BounceScaleBits: 0x87654321}
 		for k := range p.Field140 {
 			p.Field140[k] = 0xa5a50000 + uint32(257*k)
 		}
@@ -162,7 +162,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 			p.ObjClass = object.Class(i.Class)
 			p.ObjFlags = 0x100040
 			p.ZVal = math.Float32frombits(i.Z)
-			p.Field27 = 3.5
+			p.VerticalSpeed = 3.5
 		}
 	}
 	owner := objects[0]
@@ -226,7 +226,7 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 		t.Fatal("unknown update")
 		return -2
 	}
-	wordOffsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.Field27), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.Field37), unsafe.Offsetof(owner.Field38)}
+	wordOffsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.Field37), unsafe.Offsetof(owner.Field38)}
 	for n := 0; n < 32; n++ {
 		wordOffsets = append(wordOffsets, unsafe.Offsetof(owner.Field140)+uintptr(4*n))
 	}

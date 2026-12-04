@@ -1624,7 +1624,7 @@ func TestMonsterMainNative547210ConversationTransition(t *testing.T) {
 	unit.PrevPos = types.Ptf(-1, -2)
 	unit.VelVec = types.Ptf(1, 2)
 	unit.ForceVec = types.Ptf(3, 4)
-	unit.Pos24 = types.Ptf(5, 6)
+	unit.ExternalAccel = types.Ptf(5, 6)
 	update := unit.UpdateDataMonster()
 	update.AIStackInd = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD)}
@@ -1653,8 +1653,8 @@ func TestMonsterMainNative547210ConversationTransition(t *testing.T) {
 		t.Fatalf("cursor scan source = %p, want host %p", foundWith, host)
 	}
 	if unit.PrevPos != unit.PosVec || unit.VelVec != (types.Pointf{}) ||
-		unit.ForceVec != (types.Pointf{}) || unit.Pos24 != (types.Pointf{}) {
-		t.Fatalf("conversation motion state = prev %v vel %v force %v pos24 %v", unit.PrevPos, unit.VelVec, unit.ForceVec, unit.Pos24)
+		unit.ForceVec != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) {
+		t.Fatalf("conversation motion state = prev %v vel %v force %v pos24 %v", unit.PrevPos, unit.VelVec, unit.ForceVec, unit.ExternalAccel)
 	}
 	wantActions := [...]ai.ActionType{
 		ai.ACTION_GUARD,

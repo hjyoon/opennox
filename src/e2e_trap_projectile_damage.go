@@ -136,7 +136,7 @@ func e2eTrapTowerPositions(origin, dir types.Pointf, launchDistance float32, cle
 func (f *e2eTrapProjectileFixture) place(unit *server.Object, pos types.Pointf) {
 	asObjectS(unit).SetPos(pos)
 	unit.NewPos, unit.PrevPos = pos, pos
-	unit.VelVec, unit.ForceVec, unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(unit)
 }
 

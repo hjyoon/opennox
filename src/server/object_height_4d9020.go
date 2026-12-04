@@ -19,8 +19,8 @@ func ObjectHeightPacketNative4D9020(unit *Object, unitCode func(*Object) uint32)
 		packet[0] = 159
 		binary.LittleEndian.PutUint16(packet[1:3], uint16(unit.NetCode))
 		packet[3] = byte(x87TruncSignedQwordLow566DCC(float64(unit.ZVal)))
-		packet[4] = byte(x87TruncSignedQwordLow566DCC(float64(unit.Field27)))
-		packet[5] = byte(x87TruncSignedQwordLow566DCC(float64(math.Float32frombits(unit.Field29))))
+		packet[4] = byte(x87TruncSignedQwordLow566DCC(float64(unit.VerticalSpeed)))
+		packet[5] = byte(x87TruncSignedQwordLow566DCC(float64(math.Float32frombits(unit.BounceScaleBits))))
 		return packet, 6
 	}
 	// FCMP sets C0 for negative and unordered input. Cache that choice before

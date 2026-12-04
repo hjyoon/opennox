@@ -16,7 +16,7 @@ func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 	caster := &Object{
 		ObjClass: object.ClassPlayer,
 		Mass:     17.5,
-		VelVec:   types.Ptf(1, 2), ForceVec: types.Ptf(3, 4), Pos24: types.Ptf(5, 6),
+		VelVec:   types.Ptf(1, 2), ForceVec: types.Ptf(3, 4), ExternalAccel: types.Ptf(5, 6),
 	}
 	charge := &Object{}
 	record := &DurSpell{Caster16: caster, Level: 3, Pos: types.Ptf(100, 200), Field76: ^uintptr(0), Field84: 9}
@@ -60,7 +60,7 @@ func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 	if gotCharge != charge || !reflect.DeepEqual(buffs, []EnchantID{5, 14, 29}) ||
 		record.Field72 != 10 || record.Field76 != 0 || record.Field80 != math.Float32bits(17.5) || record.Field84 != 0 ||
 		math.Float32bits(caster.Mass) != 1203982323 || caster.VelVec != (types.Pointf{}) ||
-		caster.ForceVec != (types.Pointf{}) || caster.Pos24 != (types.Pointf{}) {
+		caster.ForceVec != (types.Pointf{}) || caster.ExternalAccel != (types.Pointf{}) {
 		t.Fatalf("create state = charge %p, buffs %v, record %+v, caster %+v", gotCharge, buffs, record, caster)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(charge)) <= uintptr(^uint32(0)) {

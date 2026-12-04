@@ -31,8 +31,8 @@ func TestSpellFlightNativePointer53B940(t *testing.T) {
 		}
 		fmt.Printf("NATIVE_SPELL_FLIGHT_CABI_BEGIN ptr=%#x\n", uintptr(unsafe.Pointer(missile)))
 		spellFlightCProbe53B940(missile)
-		if update.Target != missile || missile.ForceVec != (types.Pointf{}) || missile.Float28 == 0 {
-			t.Fatalf("native missile/update state = %p/%v/%v", update.Target, missile.ForceVec, missile.Float28)
+		if update.Target != missile || missile.ForceVec != (types.Pointf{}) || missile.LinearDrag == 0 {
+			t.Fatalf("native missile/update state = %p/%v/%v", update.Target, missile.ForceVec, missile.LinearDrag)
 		}
 		fmt.Println("NATIVE_SPELL_FLIGHT_CABI_OK")
 		return

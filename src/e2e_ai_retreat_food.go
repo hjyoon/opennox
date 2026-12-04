@@ -101,7 +101,7 @@ func (f *e2eAIRetreatFoodFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// Ordinary ownership prevents the host from becoming a sight enemy. Low
 	// aggression alone only excludes periodic nearby-food consumption.
 	noxServer.CreateObjectAt(f.unit, f.host, from)
@@ -243,7 +243,7 @@ func (f *e2eAIRetreatFoodFixture) cleanup() {
 	noxServer.DelayedDelete(f.unit)
 	noxServer.DelayedDelete(f.food)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 func (sc *e2eScenario) CheckAIRetreatFood(mode, name string) {

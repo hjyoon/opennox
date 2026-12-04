@@ -104,7 +104,7 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 			h.DelayedDelete(source)
 			return
 		}
-		ray := types.Rectf{Min: source.Pos39, Max: source.PosVec}
+		ray := types.Rectf{Min: source.ReferencePos, Max: source.PosVec}
 		if !h.TraceRay(&ray, MapTraceFlags(65)) {
 			h.DelayedDelete(source)
 			return

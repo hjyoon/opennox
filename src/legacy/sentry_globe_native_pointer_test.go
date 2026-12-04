@@ -26,7 +26,7 @@ func TestSentryGlobeCNativePointers(t *testing.T) {
 		}
 		frame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 		source := (*server.Object)(unsafe.Pointer(&frame[32]))
-		*source = server.Object{PosVec: types.Ptf(10, 20), Pos39: types.Ptf(30, 40)}
+		*source = server.Object{PosVec: types.Ptf(10, 20), ReferencePos: types.Ptf(30, 40)}
 		df := radialCFrameOriginal(t, 12)
 		data := (*server.SentryUpdateData)(unsafe.Pointer(&df[32]))
 		*data = server.SentryUpdateData{Field4: 0x3f800000}

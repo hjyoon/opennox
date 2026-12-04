@@ -167,8 +167,8 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 			t.Fatal("native circle fixture below 4 GiB")
 		}
 	}
-	*a = Object{TypeInd: i.FirstType, ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), NewPos: rigidPointOriginal(i.FirstNew), PosVec: rigidPointOriginal(i.FirstPosition), VelVec: rigidPointOriginal(i.FirstVelocity), Pos24: rigidPointOriginal(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), Field29: 0x13572468}
-	*b = Object{TypeInd: 102, ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), NewPos: rigidPointOriginal(i.SecondNew), PosVec: rigidPointOriginal(i.SecondPosition), VelVec: rigidPointOriginal(i.SecondVelocity), Pos24: rigidPointOriginal(i.SecondAccumulator), Mass: math.Float32frombits(i.SecondMass), Field29: 0x87654321}
+	*a = Object{TypeInd: i.FirstType, ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), NewPos: rigidPointOriginal(i.FirstNew), PosVec: rigidPointOriginal(i.FirstPosition), VelVec: rigidPointOriginal(i.FirstVelocity), ExternalAccel: rigidPointOriginal(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), BounceScaleBits: 0x13572468}
+	*b = Object{TypeInd: 102, ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), NewPos: rigidPointOriginal(i.SecondNew), PosVec: rigidPointOriginal(i.SecondPosition), VelVec: rigidPointOriginal(i.SecondVelocity), ExternalAccel: rigidPointOriginal(i.SecondAccumulator), Mass: math.Float32frombits(i.SecondMass), BounceScaleBits: 0x87654321}
 	a.Shape.Kind, b.Shape.Kind = ShapeKindCircle, ShapeKindBox
 	a.Shape.Circle.R, b.Shape.Circle.R = math.Float32frombits(i.FirstRadius), math.Float32frombits(i.SecondRadius)
 	b.Shape.Box.W, b.Shape.Box.H = math.Float32frombits(i.BoxSize[0]), math.Float32frombits(i.BoxSize[1])
@@ -225,7 +225,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 		return ""
 	}
 	state := func(p *Object) circleStateOriginal {
-		return circleStateOriginal{rigidBitsOriginal(p.NewPos), rigidBitsOriginal(p.PosVec), rigidBitsOriginal(p.VelVec), rigidBitsOriginal(p.Pos24), uint32(p.ObjFlags), uint32(p.ObjClass), math.Float32bits(p.Mass), math.Float32bits(p.Shape.Circle.R), p.TypeInd}
+		return circleStateOriginal{rigidBitsOriginal(p.NewPos), rigidBitsOriginal(p.PosVec), rigidBitsOriginal(p.VelVec), rigidBitsOriginal(p.ExternalAccel), uint32(p.ObjFlags), uint32(p.ObjClass), math.Float32bits(p.Mass), math.Float32bits(p.Shape.Circle.R), p.TypeInd}
 	}
 	rawObj := func(p *Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	writePointer := func(raw []byte, offset uintptr, p unsafe.Pointer) {
@@ -244,7 +244,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 		for _, field := range []struct {
 			P *types.Pointf
 			W [2]uint32
-		}{{&p.NewPos, w.New}, {&p.PosVec, w.Position}, {&p.VelVec, w.Velocity}, {&p.Pos24, w.Accumulator}} {
+		}{{&p.NewPos, w.New}, {&p.PosVec, w.Position}, {&p.VelVec, w.Velocity}, {&p.ExternalAccel, w.Accumulator}} {
 			write(unsafe.Pointer(&field.P.X), field.W[0])
 			write(unsafe.Pointer(&field.P.Y), field.W[1])
 		}

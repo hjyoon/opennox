@@ -74,9 +74,9 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 			}
 			f.origin, f.targetOrigin = origin, origin.Add(direction.Mul(112))
 			asObjectS(f.unit).SetPos(f.origin)
-			f.unit.VelVec, f.unit.ForceVec, f.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			asObjectS(target).SetPos(f.targetOrigin)
-			target.VelVec, target.ForceVec, target.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			target.VelVec, target.ForceVec, target.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			e2eLog.Printf("FLAGBALL CHARGE CARRIED: attempt=%d ball=%p owner=%p carrier=%p team=%d HP=%d frame=%d invulnerable=%t host-pos=%v target-pos=%v", attempt, ball, ball.ObjOwner, data.Carrier, ball.TeamVal.ID, target.HealthData.Cur, noxServer.Frame(), target.HasEnchant(server.ENCHANT_INVULNERABLE), f.unit.PosVec, target.PosVec)
 		})
 		// Wait out normal spawn protection; never remove it or inject expiry.

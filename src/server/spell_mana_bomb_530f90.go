@@ -63,7 +63,7 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 		record.Caster16.Mass = math.Float32frombits(1203982323)
 		record.Caster16.VelVec = types.Pointf{}
 		record.Caster16.ForceVec = types.Pointf{}
-		record.Caster16.Pos24 = types.Pointf{}
+		record.Caster16.ExternalAccel = types.Pointf{}
 	}
 	var charge *Object
 	if runtime.AllocateCharge != nil {

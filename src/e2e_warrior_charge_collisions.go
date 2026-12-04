@@ -147,7 +147,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		}
 		asObjectS(target).SetMaxHealth(2000)
 		asObjectS(target).SetPos(aim)
-		target.VelVec, target.ForceVec, target.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		target.VelVec, target.ForceVec, target.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		f.targets, f.health = []*server.Object{target}, target.HealthData.Cur
 		armor := math.Float32frombits(target.UpdateDataPlayer().Field57)
 		carry := math.Float32frombits(target.UpdateDataPlayer().Field21)
@@ -156,7 +156,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		e2eLog.Printf("CHARGE PLAYER FIXTURE: index=%d unit=%p update=%p player=%p HP=%d armor=%g expected=%d pos=%v", index, target, target.UpdateData, f.targetPlayer, f.health, armor, f.expectedDamage, aim)
 	}
 	asObjectS(unit).SetPos(pos)
-	unit.VelVec, unit.ForceVec, unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.origin, f.targetOrigin, f.playerHealth = unit.PosVec, aim, unit.HealthData.Cur
 	if f.wall != nil {
 		f.expectedDamage = uint16(max(1, int32(math.RoundToEven(float64(float32(noxServer.Balance.Float("BerserkerPainRatio")*float64(f.playerHealth)))))))

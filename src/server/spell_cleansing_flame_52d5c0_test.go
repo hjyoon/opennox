@@ -65,7 +65,7 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 			if w.missing {
 				return nil
 			}
-			flame := &Object{TypeInd: uint16(kind), Float28: 9}
+			flame := &Object{TypeInd: uint16(kind), LinearDrag: 9}
 			flame.Shape.Circle.R = 3
 			w.flames = append(w.flames, flame)
 			return flame
@@ -99,13 +99,13 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 		fps: func() uint32 { return 30 }, frame: func() uint32 { return 1000 },
 		addUpdatable: func(flame *Object) {
 			w.adds++
-			if flame.Direction2 != 64 || flame.VelVec != types.Ptf(2, -1) || flame.Field34 != 1123 || flame.Pos39 != w.owner.PosVec {
+			if flame.Direction2 != 64 || flame.VelVec != types.Ptf(2, -1) || flame.Field34 != 1123 || flame.ReferencePos != w.owner.PosVec {
 				w.t.Fatalf("incomplete updatable flame=%+v", flame)
 			}
 		},
 		predictLinear: func(flame *Object) {
 			w.predictions++
-			if uint32(flame.ObjClass) != 0x40000000 || math.Float32bits(flame.Float28) != 0 {
+			if uint32(flame.ObjClass) != 0x40000000 || math.Float32bits(flame.LinearDrag) != 0 {
 				w.t.Fatal("prediction before client-predict class/zero damping")
 			}
 		},
@@ -282,15 +282,15 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 	}
 	h.addUpdatable = func(flame *Object) {
 		events = append(events, "add")
-		if flame.Direction2 != 23 || flame.VelVec != types.Ptf(2, -1) || flame.Field34 != 9 || flame.Pos39 != types.Ptf(70, 80) || flame.Update != callback {
+		if flame.Direction2 != 23 || flame.VelVec != types.Ptf(2, -1) || flame.Field34 != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
 			t.Fatalf("post-callback flame=%+v", flame)
 		}
 		flame.ObjClass = object.ClassPlayer
-		flame.Float28 = 999
+		flame.LinearDrag = 999
 	}
 	h.predictLinear = func(flame *Object) {
 		events = append(events, "predict")
-		if flame.ObjClass != object.ClassPlayer|object.Class(0x40000000) || math.Float32bits(flame.Float28) != 0 {
+		if flame.ObjClass != object.ClassPlayer|object.Class(0x40000000) || math.Float32bits(flame.LinearDrag) != 0 {
 			t.Fatal("prediction saw cached class/damping")
 		}
 	}

@@ -68,7 +68,7 @@ func (f *e2eRestoreSpellFixture) prepare() {
 			return
 		}
 		asObjectS(f.host).SetPos(origin)
-		f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		f.target = noxServer.NewObjectByTypeID("NPC")
 		if f.target == nil {
 			e2eError(fmt.Errorf("restore fixture requires stock NPC"))
@@ -217,7 +217,7 @@ func (f *e2eRestoreSpellFixture) cleanup() {
 	if f.npc {
 		noxServer.DelayedDelete(f.target)
 		asObjectS(f.host).SetPos(f.original)
-		f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	}
 }
 

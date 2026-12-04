@@ -29,7 +29,7 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 		{"wrapped age four", 1, 3, 100, 0xffffffff, true, true, true, []string{"frame", "trace", "frame", "delete"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &Object{Field34: tc.deadline, Field32: tc.created, Pos39: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(33, 44)}
+			obj := &Object{Field34: tc.deadline, Field32: tc.created, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(33, 44)}
 			if !tc.stationary {
 				obj.PrevPos.X = 32
 			}
@@ -47,7 +47,7 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 				},
 				traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 					events = append(events, "trace")
-					if from != obj.Pos39 || to != obj.PosVec || flags != 65 {
+					if from != obj.ReferencePos || to != obj.PosVec || flags != 65 {
 						t.Fatalf("trace=%v,%v,%d", from, to, flags)
 					}
 					return tc.clear
@@ -68,7 +68,7 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 }
 
 func TestFlameCleanseUpdate53D510ReloadsAfterTrace(t *testing.T) {
-	obj := &Object{Field34: 200, Field32: 100, Pos39: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(0, 0)}
+	obj := &Object{Field34: 200, Field32: 100, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(0, 0)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 		t.Fatalf("object=%p, want actual pointer above 4 GiB", obj)
 	}

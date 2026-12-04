@@ -54,13 +54,13 @@ func toxicCloudCastTestDeps52DB60(t *testing.T, cloud *Object, cache *uint32) to
 }
 
 func TestToxicCloudCastNativePointersAndLiveOrder52DB60(t *testing.T) {
-	second := toxicCloudCastAlloc52DB60(t, Object{Field29: 123})
+	second := toxicCloudCastAlloc52DB60(t, Object{BounceScaleBits: 123})
 	owner := toxicCloudCastAlloc52DB60(t, Object{OwnedFirst: second, PosVec: types.Ptf(-1, -2)})
 	caster := toxicCloudCastAlloc52DB60(t, Object{PosVec: types.Ptf(10, 20)})
 	arg := toxicCloudCastAlloc52DB60(t, SpellAcceptArg{Obj: second, Pos: types.Ptf(30, 40)})
 	data := toxicCloudCastAlloc52DB60(t, ToxicCloudUpdateData{Duration: -123})
 	replacement := toxicCloudCastAlloc52DB60(t, ToxicCloudUpdateData{Duration: -456})
-	cloud := toxicCloudCastAlloc52DB60(t, Object{UpdateData: unsafe.Pointer(data), Field5: 0x1234, ObjFlags: 0x100, Field29: 0x12345678})
+	cloud := toxicCloudCastAlloc52DB60(t, Object{UpdateData: unsafe.Pointer(data), Field5: 0x1234, ObjFlags: 0x100, BounceScaleBits: 0x12345678})
 	beforeOwner, beforeSecond := *owner, *second
 	var cache uint32
 	var events []string
@@ -116,7 +116,7 @@ func TestToxicCloudCastNativePointersAndLiveOrder52DB60(t *testing.T) {
 	got := toxicCloudCast52DB60(128, owner, caster, arg, h)
 	want := []string{"load", "type:ToxicCloud", "store", "trace", "load", "new", "create", "lifetime:ToxicCloudLifetime", "fps", "sound", "audio"}
 	if got != 1 || !reflect.DeepEqual(events, want) || *owner != beforeOwner || *second != beforeSecond || arg.Obj != second ||
-		cloud.Field5 != 0x1234 || cloud.ObjFlags != 0x100 || cloud.Field29 != 0x12345678 {
+		cloud.Field5 != 0x1234 || cloud.ObjFlags != 0x100 || cloud.BounceScaleBits != 0x12345678 {
 		t.Fatalf("result/order/untouched=%d/%v/%+v", got, events, cloud)
 	}
 }

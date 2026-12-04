@@ -115,7 +115,7 @@ func TestFlagPickupBall4EA800NativeLayout(t *testing.T) {
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
 		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
 		{"Object.ForceVec", unsafe.Offsetof(Object{}.ForceVec), wantForce},
-		{"Object.Pos24", unsafe.Offsetof(Object{}.Pos24), wantPos24},
+		{"Object.Pos24", unsafe.Offsetof(Object{}.ExternalAccel), wantPos24},
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNextObject},
 		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
@@ -196,13 +196,13 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 		Ticks:   7,
 	}
 	ball := &Object{
-		NetCode:    0x22222222,
-		TeamVal:    ObjectTeam{ID: 8},
-		PosVec:     types.Pointf{X: 10, Y: 20},
-		VelVec:     types.Pointf{X: 1, Y: 2},
-		ForceVec:   types.Pointf{X: 3, Y: 4},
-		Pos24:      types.Pointf{X: 5, Y: 6},
-		UpdateData: unsafe.Pointer(ballUpdate),
+		NetCode:       0x22222222,
+		TeamVal:       ObjectTeam{ID: 8},
+		PosVec:        types.Pointf{X: 10, Y: 20},
+		VelVec:        types.Pointf{X: 1, Y: 2},
+		ForceVec:      types.Pointf{X: 3, Y: 4},
+		ExternalAccel: types.Pointf{X: 5, Y: 6},
+		UpdateData:    unsafe.Pointer(ballUpdate),
 	}
 	source := &Object{TeamVal: ObjectTeam{ID: 4}}
 	previousTeam := &Team{}
@@ -367,8 +367,8 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 	if ball.ForceVec != (types.Pointf{X: 0, Y: 4}) {
 		t.Fatalf("force = %v", ball.ForceVec)
 	}
-	if ball.Pos24 != (types.Pointf{X: 5, Y: 0}) {
-		t.Fatalf("Pos24 = %v", ball.Pos24)
+	if ball.ExternalAccel != (types.Pointf{X: 5, Y: 0}) {
+		t.Fatalf("Pos24 = %v", ball.ExternalAccel)
 	}
 }
 

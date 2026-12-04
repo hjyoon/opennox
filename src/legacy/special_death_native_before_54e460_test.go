@@ -38,7 +38,7 @@ func TestSpecialDeathRawNativeLayout54E460(t *testing.T) {
 	want := [29]uintptr{
 		prefix, unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjFlags),
 		unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4,
-		unsafe.Offsetof(o.Field27), unsafe.Offsetof(o.Field29),
+		unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.BounceScaleBits),
 		unsafe.Offsetof(o.ObjOwner), unsafe.Offsetof(o.DamageSource), unsafe.Offsetof(o.UpdateData),
 		unsafe.Sizeof(d), unsafe.Offsetof(d.TeleportMarkers), unsafe.Offsetof(d.Player),
 		unsafe.Sizeof(g), unsafe.Offsetof(g.Field56), unsafe.Offsetof(g.FuncInd60),
@@ -155,8 +155,8 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 	}
 	for _, u := range units {
 		pointers, words := specialDeathOriginalObject54E460(u)
-		wantPointers := [8]uintptr{uintptr(unsafe.Pointer(u)), uintptr(u.UpdateData), uintptr(unsafe.Pointer(u.ObjOwner)), uintptr(unsafe.Pointer(u.DamageSource)), uintptr(unsafe.Pointer(&u.PosVec.X)), uintptr(unsafe.Pointer(&u.PosVec.Y)), uintptr(unsafe.Pointer(&u.Field27)), uintptr(unsafe.Pointer(&u.Field29))}
-		wantWords := [7]uint32{uint32(u.TypeInd), uint32(u.ObjClass), uint32(u.ObjFlags), math.Float32bits(u.PosVec.X), math.Float32bits(u.PosVec.Y), math.Float32bits(u.Field27), u.Field29}
+		wantPointers := [8]uintptr{uintptr(unsafe.Pointer(u)), uintptr(u.UpdateData), uintptr(unsafe.Pointer(u.ObjOwner)), uintptr(unsafe.Pointer(u.DamageSource)), uintptr(unsafe.Pointer(&u.PosVec.X)), uintptr(unsafe.Pointer(&u.PosVec.Y)), uintptr(unsafe.Pointer(&u.VerticalSpeed)), uintptr(unsafe.Pointer(&u.BounceScaleBits))}
+		wantWords := [7]uint32{uint32(u.TypeInd), uint32(u.ObjClass), uint32(u.ObjFlags), math.Float32bits(u.PosVec.X), math.Float32bits(u.PosVec.Y), math.Float32bits(u.VerticalSpeed), u.BounceScaleBits}
 		if pointers != wantPointers || words != wantWords {
 			t.Fatal("actual C constructor/typed C object reader", pointers, words)
 		}

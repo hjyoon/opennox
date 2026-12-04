@@ -36,7 +36,7 @@ func TestSparkTrailPushCNativePointers(t *testing.T) {
 		}
 		wantObject, wantData := append([]byte(nil), frame...), append([]byte(nil), dataFrame...)
 		if kind == 0 {
-			binary.LittleEndian.PutUint32(wantObject[32+unsafe.Offsetof(source.Float28):], 0x3f800000)
+			binary.LittleEndian.PutUint32(wantObject[32+unsafe.Offsetof(source.LinearDrag):], 0x3f800000)
 			binary.LittleEndian.PutUint32(wantData[36:], 1)
 		}
 		created, pushed := 0, 0

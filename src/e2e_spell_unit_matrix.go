@@ -105,7 +105,7 @@ func (f *e2eSpellUnitMatrixFixture) prepare() {
 		hostPos = e2eSpellUnitMatrixObserver(origin, direction)
 	}
 	asObjectS(f.host).SetPos(hostPos)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.caster = f.makeUnit(f.from, casterPos)
 	f.target = f.makeUnit(f.to, targetPos)
 	noxServer.ObjectsAddPending()
@@ -884,7 +884,7 @@ func (f *e2eSpellUnitMatrixFixture) cleanup() {
 		noxServer.DelayedDelete(u)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.target == f.host {
 		asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 		asObjectS(f.host).SetHealth(int(f.hostHP))

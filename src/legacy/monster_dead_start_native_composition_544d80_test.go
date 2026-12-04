@@ -111,7 +111,7 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 	update.MonsterDef = def
 	update.Field123 = 0xcccc1111
 	unit.ObjFlags = object.Flags(low)
-	unit.VelVec, unit.ForceVec, unit.Pos24 = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
+	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "gamedata.yml"), []byte("ZombieDeadDuration: [7.900000095367431640625, 12.8999996185302734375]\n"), 0600); err != nil {
 		t.Fatal(err)
@@ -203,7 +203,7 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 	motion := ref.Result.State.Motion
 	wantUnit.VelVec = types.Ptf(math.Float32frombits(motion[0]), math.Float32frombits(motion[1]))
 	wantUnit.ForceVec = types.Ptf(math.Float32frombits(motion[2]), math.Float32frombits(motion[3]))
-	wantUnit.Pos24 = types.Ptf(math.Float32frombits(motion[4]), math.Float32frombits(motion[5]))
+	wantUnit.ExternalAccel = types.Ptf(math.Float32frombits(motion[4]), math.Float32frombits(motion[5]))
 	wantUpdate.Field123 = ref.Result.State.Durations[0]
 	rawUnit := func(v *server.Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 	rawUpdate := func(v *server.MonsterUpdateData) []byte {

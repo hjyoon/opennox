@@ -159,8 +159,8 @@ func monsterDeadMechGolem549E90(unit *Object, runtime MonsterDeadCallbackRuntime
 		position := runtime.RandomReachablePoint(30, unit.PosVec)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 70))
-		part.Field27 = runtime.RandomFloat(-2, 0)
-		part.Field29 = math.Float32bits(2)
+		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
+		part.BounceScaleBits = math.Float32bits(2)
 		part.ObjFlags |= object.FlagBouncy
 		seconds := runtime.RandomInt(10, 20)
 		runtime.DecaySetTime(part, runtime.TickRate()*uint32(seconds))
@@ -189,9 +189,9 @@ func monsterDeadGolem549FA0(unit *Object, runtime MonsterDeadCallbackRuntime549D
 		position := runtime.RandomReachablePoint(30, unit.PosVec)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 70))
-		part.Field27 = runtime.RandomFloat(-2, 0)
+		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
 		part.ObjFlags |= object.FlagBouncy
-		part.Field29 = math.Float32bits(spec.height)
+		part.BounceScaleBits = math.Float32bits(spec.height)
 		runtime.ApplyForce(part, unit.PosVec, float64(runtime.RandomFloat(5, 20)))
 		var seconds int
 		if runtime.CoopMode() {
@@ -267,8 +267,8 @@ func monsterDeadSkeletonDebris54A4C0(unit *Object, runtime MonsterDeadCallbackRu
 	position := runtime.RandomReachablePoint(20, unit.PosVec)
 	runtime.CreateObjectAt(skull, nil, position)
 	runtime.Raise(skull, 40)
-	skull.Field27 = runtime.RandomFloat(-2, 0)
-	skull.Field29 = math.Float32bits(4)
+	skull.VerticalSpeed = runtime.RandomFloat(-2, 0)
+	skull.BounceScaleBits = math.Float32bits(4)
 	skull.ObjFlags |= object.FlagBouncy
 	runtime.ApplyForce(skull, unit.PosVec, float64(runtime.RandomFloat(5, 25)))
 
@@ -291,8 +291,8 @@ func monsterDeadSkeletonDebris54A4C0(unit *Object, runtime MonsterDeadCallbackRu
 		position = runtime.RandomReachablePoint(20, unit.PosVec)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 35))
-		part.Field27 = runtime.RandomFloat(-2, 0)
-		part.Field29 = math.Float32bits(4)
+		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
+		part.BounceScaleBits = math.Float32bits(4)
 		part.ObjFlags |= object.FlagBouncy
 		runtime.ApplyForce(part, unit.PosVec, float64(runtime.RandomFloat(5, 25)))
 		var seconds int

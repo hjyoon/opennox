@@ -91,7 +91,7 @@ func TestMonsterActionDead544D80OrdinaryMonsterLifecycle(t *testing.T) {
 	update.Field523_2 = 3
 	unit.VelVec = types.Ptf(1, 2)
 	unit.ForceVec = types.Ptf(3, 4)
-	unit.Pos24 = types.Ptf(5, 6)
+	unit.ExternalAccel = types.Ptf(5, 6)
 	unit.Update = unsafe.Pointer(unit)
 	var events []string
 	runtime := MonsterActionDeadRuntime544D80{
@@ -99,8 +99,8 @@ func TestMonsterActionDead544D80OrdinaryMonsterLifecycle(t *testing.T) {
 		CanDeadFunc: func(got unsafe.Pointer) bool { return got == deadFunc },
 		DeadFunc: func(got unsafe.Pointer, obj *Object) {
 			if got != deadFunc || obj != unit || unit.VelVec != (types.Pointf{}) ||
-				unit.ForceVec != (types.Pointf{}) || unit.Pos24 != (types.Pointf{}) {
-				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.VelVec, unit.ForceVec, unit.Pos24)
+				unit.ForceVec != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) {
+				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.VelVec, unit.ForceVec, unit.ExternalAccel)
 			}
 			events = append(events, "dead")
 		},

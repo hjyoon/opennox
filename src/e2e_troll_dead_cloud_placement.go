@@ -38,7 +38,7 @@ func init() {
 					continue
 				}
 				asObjectS(host).SetPos(origin)
-				host.VelVec, host.ForceVec, host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+				host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 				e2eLog.Printf("TROLL CLOUD EXPLICIT PLACEMENT: stock-start=%p start=%v origin=%v direction=%v validated-radius=%g only-position=true", start, start.PosVec, origin, direction, radius)
 				return true
 			}

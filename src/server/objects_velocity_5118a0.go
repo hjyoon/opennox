@@ -45,8 +45,8 @@ func UpdateObjectsVelocity5118A0(step float32, r ObjectsVelocityRuntime5118A0) i
 	r.Springs()
 	for obj := r.First(); obj != nil; obj = r.Next(obj) {
 		if obj.ObjFlags&2 != 0 || obj.ObjClass&2 != 0 && r.Action(obj, 67) != 0 {
-			obj.Pos24.Y = 0
-			obj.Pos24.X = 0
+			obj.ExternalAccel.Y = 0
+			obj.ExternalAccel.X = 0
 			obj.VelVec.Y = 0
 			obj.VelVec.X = 0
 			continue
@@ -54,18 +54,18 @@ func UpdateObjectsVelocity5118A0(step float32, r ObjectsVelocityRuntime5118A0) i
 		var targetX float64
 		var targetY float32
 		if r.Buff(obj, 5) != 0 || r.Buff(obj, 25) != 0 || r.Buff(obj, 28) != 0 {
-			targetY = obj.Pos24.Y // MOV preserves the raw word, including signaling NaNs.
-			targetX = float64(obj.Pos24.X)
+			targetY = obj.ExternalAccel.Y // MOV preserves the raw word, including signaling NaNs.
+			targetX = float64(obj.ExternalAccel.X)
 		} else {
-			targetX = objectForceAdd53_52DF80(float64(obj.Pos24.X), objectForceMemory32_52DF80(obj.ForceVec.X))
-			targetY = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(obj.Pos24.Y), objectForceMemory32_52DF80(obj.ForceVec.Y)))
+			targetX = objectForceAdd53_52DF80(float64(obj.ExternalAccel.X), objectForceMemory32_52DF80(obj.ForceVec.X))
+			targetY = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(obj.ExternalAccel.Y), objectForceMemory32_52DF80(obj.ForceVec.Y)))
 		}
-		dragX := objectForceMul53_52DF80(float64(obj.Float28), objectForceMemory32_52DF80(obj.VelVec.X))
+		dragX := objectForceMul53_52DF80(float64(obj.LinearDrag), objectForceMemory32_52DF80(obj.VelVec.X))
 		oldNewX := obj.NewPos.X
 		deltaX := objectForceSub53_52DF80(targetX, dragX)
 		// These FLDS/FMUL operands are reversed for Y in the original, which
 		// matters when a signaling and a quiet NaN have different payloads.
-		dragY := objectForceMul53_52DF80(float64(obj.VelVec.Y), objectForceMemory32_52DF80(obj.Float28))
+		dragY := objectForceMul53_52DF80(float64(obj.VelVec.Y), objectForceMemory32_52DF80(obj.LinearDrag))
 		deltaY := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(targetY), dragY))
 		obj.VelVec.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(
 			objectForceMul53_52DF80(deltaX, objectForceMemory32_52DF80(step)), objectForceMemory32_52DF80(obj.VelVec.X)))

@@ -99,7 +99,7 @@ func init() {
 						}
 					}
 					if name == "Skull" || name == "ArmBone" || name == "LegBone" {
-						if !o.Flags().Has(object.FlagBouncy) || o.Field29 != math.Float32bits(4) || o.Field27 < -2 || o.Field27 > 0 {
+						if !o.Flags().Has(object.FlagBouncy) || o.BounceScaleBits != math.Float32bits(4) || o.VerticalSpeed < -2 || o.VerticalSpeed > 0 {
 							e2eError(fmt.Errorf("actual C debris motion"))
 							return true
 						}

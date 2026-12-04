@@ -25,37 +25,37 @@ func objectReplayChecksumPass4E76C0[O comparable](h objectReplayChecksumPassHook
 }
 
 type objectReplayChecksumInput4E7700 struct {
-	teamID       uint8
-	typeInd      uint16
-	scriptID     int32
-	posXBits     uint32
-	extent       uint32
-	netCode      uint32
-	field5       uint32
-	objFlags     uint32
-	posYBits     uint32
-	newPosXBits  uint32
-	newPosYBits  uint32
-	prevPosXBits uint32
-	prevPosYBits uint32
-	velXBits     uint32
-	velYBits     uint32
-	forceXBits   uint32
-	forceYBits   uint32
-	pos24XBits   uint32
-	pos24YBits   uint32
-	zBits        uint32
-	field27Bits  uint32
-	direction1   int16
-	direction2   int16
-	field38      uint32
-	field37      uint32
-	field34      uint32
-	field33      uint32
-	field32      uint32
-	massBits     uint32
-	buffs        uint32
-	field62      uint32
+	teamID             uint8
+	typeInd            uint16
+	scriptID           int32
+	posXBits           uint32
+	extent             uint32
+	netCode            uint32
+	field5             uint32
+	objFlags           uint32
+	posYBits           uint32
+	newPosXBits        uint32
+	newPosYBits        uint32
+	prevPosXBits       uint32
+	prevPosYBits       uint32
+	velXBits           uint32
+	velYBits           uint32
+	forceXBits         uint32
+	forceYBits         uint32
+	externalAccelXBits uint32
+	externalAccelYBits uint32
+	zBits              uint32
+	field27Bits        uint32
+	direction1         int16
+	direction2         int16
+	field38            uint32
+	field37            uint32
+	field34            uint32
+	field33            uint32
+	field32            uint32
+	massBits           uint32
+	buffs              uint32
+	field62            uint32
 
 	healthPresent bool
 	healthMax     uint16
@@ -85,8 +85,8 @@ func objectReplayChecksum4E7700(v objectReplayChecksumInput4E7700) uint32 {
 	checksum ^= v.velYBits
 	checksum ^= v.forceXBits
 	checksum ^= v.forceYBits
-	checksum ^= v.pos24XBits
-	checksum ^= v.pos24YBits
+	checksum ^= v.externalAccelXBits
+	checksum ^= v.externalAccelYBits
 	checksum ^= v.zBits
 	checksum ^= v.field27Bits
 	checksum ^= uint32(int32(v.direction1))

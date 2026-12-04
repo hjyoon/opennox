@@ -180,7 +180,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	caster.ObjClass, caster.ObjFlags = object.Class(cls), 0
 	caster.UpdateData = unsafe.Pointer(update)
 	caster.PosVec, caster.NewPos = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25)
-	caster.Mass, caster.VelVec, caster.ForceVec, caster.Pos24 = 17.5, types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
+	caster.Mass, caster.VelVec, caster.ForceVec, caster.ExternalAccel = 17.5, types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 	type guarded struct {
 		Before [32]byte
 		Record server.DurSpell
@@ -233,7 +233,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 				t.Fatal("real buff application")
 			}
 		}
-		if math.Float32bits(caster.Mass) != 1203982323 || caster.VelVec != (types.Pointf{}) || caster.ForceVec != (types.Pointf{}) || caster.Pos24 != (types.Pointf{}) {
+		if math.Float32bits(caster.Mass) != 1203982323 || caster.VelVec != (types.Pointf{}) || caster.ForceVec != (types.Pointf{}) || caster.ExternalAccel != (types.Pointf{}) {
 			t.Fatal("original player mass and vectors")
 		}
 	}

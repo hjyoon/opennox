@@ -64,8 +64,8 @@ func TestCreateSpark54FD80NativeDataAndKinds(t *testing.T) {
 				t.Fatalf("frame/update = %d/%+v", spark.Field34, *data)
 			}
 			if spark.ObjClass != tc.class || spark.ObjFlags != tc.flags || *collision != tc.collision ||
-				spark.Field27 != 9 || spark.Field29 != math.Float32bits(tc.field29) || spark.VelVec != velocity {
-				t.Fatalf("spark class/flags/collision/z/field29/velocity = %#x/%#x/%d/%g/%#x/%v", spark.ObjClass, spark.ObjFlags, *collision, spark.Field27, spark.Field29, spark.VelVec)
+				spark.VerticalSpeed != 9 || spark.BounceScaleBits != math.Float32bits(tc.field29) || spark.VelVec != velocity {
+				t.Fatalf("spark class/flags/collision/z/field29/velocity = %#x/%#x/%d/%g/%#x/%v", spark.ObjClass, spark.ObjFlags, *collision, spark.VerticalSpeed, spark.BounceScaleBits, spark.VelVec)
 			}
 		})
 	}

@@ -97,7 +97,7 @@ func (f *e2eMeteorFixture) prepare() {
 	} else {
 		asObjectS(f.host).SetPos(origin)
 	}
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.target, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if !noxServer.S().IsEnemyTo(f.target, f.caster.FindOwnerChainPlayer()) {
@@ -179,9 +179,9 @@ func (f *e2eMeteorFixture) observeCreation() {
 	f.wire, f.scriptID, f.aim = f.meteor.NetCode, f.meteor.ScriptIDVal, f.meteor.PosVec
 	data := f.meteor.UpdateDataMeteor()
 	if data == nil || data.Damage != f.damage || f.meteor.ObjOwner != f.caster || f.meteor.ZVal != 255 ||
-		f.meteor.Field27 != float32(-noxServer.Balance.Float("MeteorSpeed")) || f.meteor.Field5&0x20 == 0 {
+		f.meteor.VerticalSpeed != float32(-noxServer.Balance.Float("MeteorSpeed")) || f.meteor.Field5&0x20 == 0 {
 		e2eError(fmt.Errorf("Meteor creation mismatch: owner=%p/%p data=%v Z=%g speed=%g field5=%#x",
-			f.meteor.ObjOwner, f.caster, data, f.meteor.ZVal, f.meteor.Field27, f.meteor.Field5))
+			f.meteor.ObjOwner, f.caster, data, f.meteor.ZVal, f.meteor.VerticalSpeed, f.meteor.Field5))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(f.meteor)) <= math.MaxUint32 || uintptr(f.meteor.UpdateData) <= math.MaxUint32) {
@@ -277,7 +277,7 @@ func (f *e2eMeteorFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Five real script-to-position casts and an animated NPC CAST_ON_OBJECT pass
@@ -303,7 +303,7 @@ func (sc *e2eScenario) CheckMeteorSpell(level int, mode, name string) {
 		return f.meteor != nil && e2eFistInWorld(f.meteor, f.wire, f.scriptID) && f.meteor.ZVal > 100 && f.meteor.ZVal < 230 &&
 			noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.meteor))) != nil
 	}, func() {
-		e2eLog.Printf("METEOR FALL: mode=%s Z=%g velocity=%g drawable=live", mode, f.meteor.ZVal, f.meteor.Field27)
+		e2eLog.Printf("METEOR FALL: mode=%s Z=%g velocity=%g drawable=live", mode, f.meteor.ZVal, f.meteor.VerticalSpeed)
 	})
 	sc.CaptureMagicFrame(name + " actual falling frame")
 	sc.addWhen(1, name+" natural impact and client replay", 300, f.complete, func() {})

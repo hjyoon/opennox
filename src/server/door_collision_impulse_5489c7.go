@@ -26,5 +26,5 @@ func applyDoorCollisionImpulse5489C7(obj *Object, normal types.Pointf, penetrati
 	force = add(force, mul(float64(spring()), memory(penetration)))
 	impulseY := spill(mul(force, memory(normal.Y)))
 	impulseX := spill(mul(force, memory(normal.X)))
-	obj.Sub548600(types.Ptf(impulseX, impulseY))
+	obj.ApplyExternalForce_548600(types.Ptf(impulseX, impulseY))
 }

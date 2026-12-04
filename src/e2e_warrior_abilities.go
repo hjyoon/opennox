@@ -244,7 +244,7 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 		return
 	}
 	asObjectS(unit).SetPos(pos)
-	unit.VelVec, unit.ForceVec, unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.origin, f.playerHealth = unit.PosVec, unit.HealthData.Cur
 	targetPos := unit.PosVec.Add(direction.Mul(112))
 	f.targetOrigin = targetPos

@@ -89,7 +89,7 @@ func reportPickedWeaponCharges(player byte, item *server.Object) {
 		Nox_xxx_netReportCharges_4D82B0(player, item, wand.Charge, wand.MaxCharge)
 	case item.ObjClass.Has(object.ClassWeapon) && uint32(item.ObjSubClass)&0x82 != 0:
 		ammo := (*server.AmmoUseData)(data)
-		Nox_xxx_netReportCharges_4D82B0(player, item, ammo.Charge1, ammo.Charge0)
+		Nox_xxx_netReportCharges_4D82B0(player, item, ammo.RemainingCharges, ammo.CapacityOrReloadCount)
 	}
 }
 

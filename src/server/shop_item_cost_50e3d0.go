@@ -143,18 +143,18 @@ func shopItemCostNative50E3D0(
 	fullPrice := price
 	if class.Has(object.ClassWeapon) && subclass&0x82 != 0 && item.UseData.Ptr != nil {
 		ammo := item.UseData.AsAmmo()
-		if ammo.Field2 == 0 && ammo.Charge0 != 0 {
+		if ammo.InfiniteAmmo == 0 && ammo.CapacityOrReloadCount != 0 {
 			key := "DefaultAmmoAmount"
 			if rt.quest {
 				key = "DefaultAmmoAmountQuest"
 			}
 			defaultAmount := netFXTruncateSignedDWORD419A70(rt.balanceValue(key))
-			if int32(ammo.Charge1) > defaultAmount {
+			if int32(ammo.RemainingCharges) > defaultAmount {
 				perShot := store32(div53(float64(price), float64(defaultAmount)))
-				extra := mul53(float64(int32(ammo.Charge1)-defaultAmount), float64(perShot))
+				extra := mul53(float64(int32(ammo.RemainingCharges)-defaultAmount), float64(perShot))
 				price = store32(add53(extra, float64(price)))
 			} else {
-				ratio := div53(float64(ammo.Charge1), float64(defaultAmount))
+				ratio := div53(float64(ammo.RemainingCharges), float64(defaultAmount))
 				price = store32(mul53(ratio, float64(price)))
 			}
 		}

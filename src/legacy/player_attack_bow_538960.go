@@ -66,11 +66,11 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 		projectile.VelVec.Y = server.PlayerAttackBowVelocity539D80(h.Direction(owner.Direction1).Y, projectile.SpeedCur)
 		projectile.Direction1, projectile.Direction2 = owner.Direction1, owner.Direction1
 	}
-	if quiver != nil && ammo.Field2 == 0 && owner.Class().Has(object.ClassPlayer) {
+	if quiver != nil && ammo.InfiniteAmmo == 0 && owner.Class().Has(object.ClassPlayer) {
 		update := owner.UpdateDataPlayer()
-		ammo.Charge1--
-		h.ReportCharges(update.Player.PlayerInd, quiver, ammo.Charge1, ammo.Charge0)
-		if ammo.Charge1 == 0 {
+		ammo.RemainingCharges--
+		h.ReportCharges(update.Player.PlayerInd, quiver, ammo.RemainingCharges, ammo.CapacityOrReloadCount)
+		if ammo.RemainingCharges == 0 {
 			h.DelayedDelete(quiver)
 		}
 	}
@@ -86,7 +86,7 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBowRuntime538960) int {
 	flags := h.WeaponInventoryFlags(weapon)
 	ammo := (*server.AmmoUseData)(weapon.UseData.Ptr)
-	if ammo.Charge0 != 0 {
+	if ammo.CapacityOrReloadCount != 0 {
 		h.Priority(owner, "pattack.c:ReloadingQuiver", 0)
 		if flags == uint32(object.WeaponBow) {
 			if !h.QuestMode() {
@@ -95,7 +95,7 @@ func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBo
 		} else if flags == uint32(object.WeaponCrossbow) {
 			h.AudioEvent(888, owner)
 		}
-		ammo.Charge0--
+		ammo.CapacityOrReloadCount--
 		return 0
 	}
 	for quiver := owner.InvFirstItem; quiver != nil; quiver = quiver.InvNextItem {
@@ -103,7 +103,7 @@ func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBo
 			continue
 		}
 		use := (*server.AmmoUseData)(quiver.UseData.Ptr)
-		if use.Charge1 != 0 || use.Field2 == 1 {
+		if use.RemainingCharges != 0 || use.InfiniteAmmo == 1 {
 			playerAttackBowShoot2_539D80(owner, quiver, weapon, flags, h)
 			return 1
 		}
@@ -116,7 +116,7 @@ func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBo
 	}
 	if h.ReloadQuiver(owner) == 1 {
 		h.Priority(owner, "pattack.c:ReloadQuiver", 0)
-		ammo.Charge0 = 0
+		ammo.CapacityOrReloadCount = 0
 	} else if !h.QuestMode() || flags != uint32(object.WeaponBow) {
 		h.Priority(owner, "pattack.c:NoQuiver", 0)
 	}

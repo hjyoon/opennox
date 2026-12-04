@@ -58,9 +58,9 @@ func TestPickupAmmo4F3B00NativeLayouts(t *testing.T) {
 		{"ModifierInitData.Modifiers[1]", unsafe.Offsetof(ModifierInitData{}.Modifiers) + ptrSize, ptrSize},
 		{"ModifierInitData.Modifiers[3]", unsafe.Offsetof(ModifierInitData{}.Modifiers) + 3*ptrSize, 3 * ptrSize},
 		{"AmmoUseData size", unsafe.Sizeof(AmmoUseData{}), 3},
-		{"AmmoUseData.Charge0", unsafe.Offsetof(AmmoUseData{}.Charge0), 0},
-		{"AmmoUseData.Charge1", unsafe.Offsetof(AmmoUseData{}.Charge1), 1},
-		{"AmmoUseData.Field2", unsafe.Offsetof(AmmoUseData{}.Field2), 2},
+		{"AmmoUseData.CapacityOrReloadCount", unsafe.Offsetof(AmmoUseData{}.CapacityOrReloadCount), 0},
+		{"AmmoUseData.RemainingCharges", unsafe.Offsetof(AmmoUseData{}.RemainingCharges), 1},
+		{"AmmoUseData.InfiniteAmmo", unsafe.Offsetof(AmmoUseData{}.InfiniteAmmo), 2},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
@@ -80,8 +80,8 @@ func TestPickupAmmoNative4F3B00UsesNativePointersAndCachedData(t *testing.T) {
 	mods := [4]*ModifierEff{&ModifierEff{}, nil, &ModifierEff{}, &ModifierEff{}}
 	itemInit := &ModifierInitData{Modifiers: mods}
 	candidateInit := &ModifierInitData{Modifiers: mods}
-	itemUse := &AmmoUseData{Charge0: 50, Charge1: 250, Field2: 0xff}
-	candidateUse := &AmmoUseData{Charge0: 200, Charge1: 10}
+	itemUse := &AmmoUseData{CapacityOrReloadCount: 50, RemainingCharges: 250, InfiniteAmmo: 0xff}
+	candidateUse := &AmmoUseData{CapacityOrReloadCount: 200, RemainingCharges: 10}
 	player := &Player{PlayerInd: 0xfe}
 	update := &PlayerUpdateData{Player: player}
 	replacement := &PlayerUpdateData{Player: &Player{PlayerInd: 1}}
@@ -158,7 +158,7 @@ func TestPickupAmmoNative4F3B00UsesNativePointersAndCachedData(t *testing.T) {
 	if got := pickupAmmoNative4F3B00(owner, item, math.MinInt32, math.MaxInt32, deps); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if candidateUse.Charge0 != 250 || candidateUse.Charge1 != 4 || candidateUse.Field2 != 0 {
+	if candidateUse.CapacityOrReloadCount != 250 || candidateUse.RemainingCharges != 4 || candidateUse.InfiniteAmmo != 0 {
 		t.Fatalf("candidate charges = %+v, want 250/4/0", *candidateUse)
 	}
 	if !reflect.DeepEqual(events, []string{"flags:item", "flags:candidate", "report", "delete", "audio"}) {
@@ -195,7 +195,7 @@ func TestPickupAmmoNative4F3B00FallbackPreservesSignedResult(t *testing.T) {
 
 func TestPickupAmmoNative4F3B00PreservesNilDataFaultBoundaries(t *testing.T) {
 	newObjects := func() (*Object, *Object, *Object, *AmmoUseData) {
-		use := &AmmoUseData{Charge0: 1}
+		use := &AmmoUseData{CapacityOrReloadCount: 1}
 		candidate := &Object{
 			TypeInd: 1, ObjClass: object.ClassWeapon,
 			InitData: unsafe.Pointer(&ModifierInitData{}),
@@ -245,8 +245,8 @@ func TestPickupAmmoNative4F3B00PreservesNilDataFaultBoundaries(t *testing.T) {
 			if recover() == nil {
 				t.Fatal("nil cached update did not fault")
 			}
-			if candidateUse.Charge0 != 1 {
-				t.Fatalf("charge before report fault = %d, want 1", candidateUse.Charge0)
+			if candidateUse.CapacityOrReloadCount != 1 {
+				t.Fatalf("charge before report fault = %d, want 1", candidateUse.CapacityOrReloadCount)
 			}
 		}()
 		pickupAmmoNative4F3B00(owner, item, 0, 0, newDeps(item, candidate))

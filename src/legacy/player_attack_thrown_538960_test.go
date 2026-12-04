@@ -101,7 +101,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 		update:     &server.PlayerUpdateData{AnimationFrame: 1, AnimationPaddingByte: 0x65, AnimationPaddingWord: 0x9876},
 		player:     &server.Player{WeaponEquip: uint32(flag), PlayerInd: 3},
 		attrs:      &server.ModifierInitData{},
-		ammo:       &server.AmmoUseData{Charge0: 40, Charge1: 20},
+		ammo:       &server.AmmoUseData{CapacityOrReloadCount: 40, RemainingCharges: 20},
 		chakram:    &server.ChakramUpdateData{},
 		arrow:      &server.ArrowCollideData{},
 		flag:       flag,
@@ -205,7 +205,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 		},
 		ReportCharges: func(index uint8, weapon *server.Object, charge1, charge0 uint8) {
 			f.order = append(f.order, "charges")
-			if index != f.update.Player.PlayerInd || weapon != f.weapon || charge1 != f.ammo.Charge1 || charge0 != f.ammo.Charge0 {
+			if index != f.update.Player.PlayerInd || weapon != f.weapon || charge1 != f.ammo.RemainingCharges || charge0 != f.ammo.CapacityOrReloadCount {
 				t.Fatalf("shuriken charge packet = %d/%p/%d/%d", index, weapon, charge1, charge0)
 			}
 		},
@@ -290,7 +290,7 @@ func TestPlayerAttackThrown538960NativeChakramCachesUpdateAndReadsFreshFields(t 
 func TestPlayerAttackThrown538960NativeShurikenCachesAmmoAndUpdate(t *testing.T) {
 	f := newPlayerAttackThrownFixture538960(t, object.WeaponShuriken)
 	installPlayerAttackThrownRuntime538960(t, f)
-	replacementAmmo := &server.AmmoUseData{Charge0: 77, Charge1: 88}
+	replacementAmmo := &server.AmmoUseData{CapacityOrReloadCount: 77, RemainingCharges: 88}
 	replacementAttrs := &server.ModifierInitData{}
 	replacementPlayer := &server.Player{PlayerInd: 9}
 	decoyPlayer := &server.Player{PlayerInd: 13}
@@ -311,14 +311,14 @@ func TestPlayerAttackThrown538960NativeShurikenCachesAmmoAndUpdate(t *testing.T)
 	audio := f.deps.AudioEvent
 	f.deps.AudioEvent = func(id sound.ID, owner *server.Object) {
 		audio(id, owner)
-		f.ammo.Charge0 = 39
+		f.ammo.CapacityOrReloadCount = 39
 		f.update.Player = replacementPlayer
 		owner.UpdateData = unsafe.Pointer(decoyUpdate)
 	}
 	if got := playerAttackNativeEntry538960(f.owner); got != 1 {
 		t.Fatalf("native shuriken launch = %d, want 1", got)
 	}
-	if f.ammo.Charge1 != 19 || replacementAmmo.Charge1 != 88 || f.update.AnimationFrame != 2 ||
+	if f.ammo.RemainingCharges != 19 || replacementAmmo.RemainingCharges != 88 || f.update.AnimationFrame != 2 ||
 		decoyUpdate.AnimationFrame != 42 || decoyUpdate.NextAttackFrame != 123 || f.update.NextAttackFrame != 6 || f.arrow.Owner != f.owner {
 		t.Fatalf("cached shuriken ammo/frame = %+v / %+v / %d / %d", *f.ammo, *replacementAmmo, f.update.AnimationFrame, decoyUpdate.AnimationFrame)
 	}
@@ -377,15 +377,15 @@ func TestPlayerAttackThrown538960FailurePathsAndChakramPriority(t *testing.T) {
 			f := newPlayerAttackThrownFixture538960(t, flag)
 			f.deps.NewObject = func(name string) *server.Object { f.order = append(f.order, "new"); return nil }
 			if got := f.call(); got != 0 || f.update.AnimationFrame != 1 || f.update.NextAttackFrame != 6 ||
-				f.ammo.Charge1 != 20 || !reflect.DeepEqual(f.order, []string{"trace", "new"}) {
+				f.ammo.RemainingCharges != 20 || !reflect.DeepEqual(f.order, []string{"trace", "new"}) {
 				t.Fatalf("allocation failure = %d, frame/deadline=%d/%d, calls=%v", got, f.update.AnimationFrame, f.update.NextAttackFrame, f.order)
 			}
 		})
 	}
 	f := newPlayerAttackThrownFixture538960(t, object.WeaponChakram)
 	f.flag |= object.WeaponShuriken | object.WeaponSword
-	if got := f.call(); got != 1 || f.ammo.Charge1 != 20 || f.weapon.InvHolder != f.projectile {
-		t.Fatalf("Round priority = %d, ammo=%d holder=%p", got, f.ammo.Charge1, f.weapon.InvHolder)
+	if got := f.call(); got != 1 || f.ammo.RemainingCharges != 20 || f.weapon.InvHolder != f.projectile {
+		t.Fatalf("Round priority = %d, ammo=%d holder=%p", got, f.ammo.RemainingCharges, f.weapon.InvHolder)
 	}
 }
 
@@ -403,9 +403,9 @@ func TestPlayerAttackThrown538960ShurikenConsumption(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newPlayerAttackThrownFixture538960(t, object.WeaponShuriken)
-			f.ammo.Charge1, f.ammo.Field2 = tc.charge, tc.infinite
-			if got := f.call(); got != 1 || f.ammo.Charge1 != tc.want {
-				t.Fatalf("shuriken consumption = %d/%d, want 1/%d", got, f.ammo.Charge1, tc.want)
+			f.ammo.RemainingCharges, f.ammo.InfiniteAmmo = tc.charge, tc.infinite
+			if got := f.call(); got != 1 || f.ammo.RemainingCharges != tc.want {
+				t.Fatalf("shuriken consumption = %d/%d, want 1/%d", got, f.ammo.RemainingCharges, tc.want)
 			}
 			want := append([]string{"trace", "new", "create", "attrs", "audio"}, tc.after...)
 			if !reflect.DeepEqual(f.order, want) {
@@ -415,8 +415,8 @@ func TestPlayerAttackThrown538960ShurikenConsumption(t *testing.T) {
 	}
 	f := newPlayerAttackThrownFixture538960(t, object.WeaponShuriken)
 	audio := f.deps.AudioEvent
-	f.deps.AudioEvent = func(id sound.ID, owner *server.Object) { audio(id, owner); f.ammo.Field2 = 2 }
-	if got := f.call(); got != 1 || f.ammo.Charge1 != 20 || len(f.order) != 5 {
+	f.deps.AudioEvent = func(id sound.ID, owner *server.Object) { audio(id, owner); f.ammo.InfiniteAmmo = 2 }
+	if got := f.call(); got != 1 || f.ammo.RemainingCharges != 20 || len(f.order) != 5 {
 		t.Fatalf("infinite flag was not read after audio: result=%d ammo=%+v calls=%v", got, *f.ammo, f.order)
 	}
 }
@@ -481,8 +481,8 @@ func TestPlayerAttackThrown538960KeepsOriginalFaultsAndLiveClassStores(t *testin
 	f := newPlayerAttackThrownFixture538960(t, object.WeaponShuriken)
 	audio := f.deps.AudioEvent
 	f.deps.AudioEvent = func(id sound.ID, owner *server.Object) { audio(id, owner); owner.ObjClass = 0 }
-	if got := f.call(); got != 1 || f.update.AnimationFrame != 1 || len(f.order) != 5 || f.ammo.Charge1 != 19 {
-		t.Fatalf("non-player live class store/report = %d/%d/%v/%d", got, f.update.AnimationFrame, f.order, f.ammo.Charge1)
+	if got := f.call(); got != 1 || f.update.AnimationFrame != 1 || len(f.order) != 5 || f.ammo.RemainingCharges != 19 {
+		t.Fatalf("non-player live class store/report = %d/%d/%v/%d", got, f.update.AnimationFrame, f.order, f.ammo.RemainingCharges)
 	}
 	f = newPlayerAttackThrownFixture538960(t, object.WeaponChakram)
 	// A callback can change the live class while the original cached update

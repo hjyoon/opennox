@@ -122,13 +122,12 @@ func (d *PotionUseData) UseDataPtr() unsafe.Pointer {
 	return unsafe.Pointer(d)
 }
 
-// AmmoUseData is the exact three-byte AmmoUse payload consumed by GAME.EXE
-// AmmoPickup 004F3B00. Both charge bytes wrap independently; Field2 prevents
-// an otherwise compatible inventory object from absorbing another item.
+// AmmoUseData is the three-byte AmmoUse record found at Object.UseData (PE32 +0x2E0).
+// Both charge bytes wrap on pickup. 004F3BAC skips a merge when the destination has infinite ammo.
 type AmmoUseData struct {
-	Charge0 uint8
-	Charge1 uint8
-	Field2  uint8
+	CapacityOrReloadCount uint8 // PE32 +0x00, capacity at 004F3BB9 and reload at 00539BED.
+	RemainingCharges      uint8 // PE32 +0x01, updated on firing at 00539EC8.
+	InfiniteAmmo          uint8 // PE32 +0x02, value 1 permits firing with zero charges at 00539C8E.
 }
 
 func (d *AmmoUseData) UseDataPtr() unsafe.Pointer {

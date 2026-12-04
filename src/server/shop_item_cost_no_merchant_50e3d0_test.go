@@ -168,7 +168,7 @@ func TestShopItemCostNative50E3D0QuestModifier(t *testing.T) {
 
 func TestShopItemCostNative50E3D0AmmoScalingAndRepairBaseline(t *testing.T) {
 	session := testShopItemCostSession50E3D0(2, 0.5)
-	ammo := &AmmoUseData{Charge0: 1, Charge1: 30}
+	ammo := &AmmoUseData{CapacityOrReloadCount: 1, RemainingCharges: 30}
 	item := &Object{
 		Worth:       100,
 		ObjClass:    object.ClassWeapon,
@@ -183,7 +183,7 @@ func TestShopItemCostNative50E3D0AmmoScalingAndRepairBaseline(t *testing.T) {
 	if got, ok := shopItemCostNative50E3D0(session, item, shopPriceRepair50E3D0, 0.5, rt); !ok || got != 25 {
 		t.Fatalf("ammo durability repair = %d, %t, want 25, true", got, ok)
 	}
-	ammo.Charge1 = 10
+	ammo.RemainingCharges = 10
 	item.HealthData = nil
 	if got, ok := shopItemCostNative50E3D0(nil, item, shopPriceBuy50E3D0, 0, rt); !ok || got != 50 {
 		t.Fatalf("below-default ammo = %d, %t, want 50, true", got, ok)
@@ -245,7 +245,7 @@ func TestShopItemCostNative50E3D0QuestUsedItemMinimum(t *testing.T) {
 
 func TestShopItemCostNative50E3D0RejectsInvalidTransactionResult(t *testing.T) {
 	s := &Server{}
-	ammo := &AmmoUseData{Charge0: 1, Charge1: 1}
+	ammo := &AmmoUseData{CapacityOrReloadCount: 1, RemainingCharges: 1}
 	item := &Object{Worth: 100, ObjClass: object.ClassWeapon, ObjSubClass: 0x82}
 	item.UseData.Ptr = unsafe.Pointer(ammo)
 	rt := testShopItemCostRuntime50E3D0(false)

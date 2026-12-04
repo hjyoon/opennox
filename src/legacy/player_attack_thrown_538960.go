@@ -141,14 +141,14 @@ func playerAttackThrownNative538960(
 	}
 	deps.AudioEvent(sound.ID(891), owner)
 	if equipment&uint32(object.WeaponChakram) == 0 {
-		if ammo.Field2 == 0 {
-			ammo.Charge1--
-			if ammo.Charge1 == 0 {
+		if ammo.InfiniteAmmo == 0 {
+			ammo.RemainingCharges--
+			if ammo.RemainingCharges == 0 {
 				deps.DetachInventory(owner, weapon)
 				deps.DelayedDelete(weapon)
 				deps.AutoEquipShuriken(owner)
 			} else if owner.Class().Has(object.ClassPlayer) {
-				deps.ReportCharges(update.Player.PlayerInd, weapon, ammo.Charge1, ammo.Charge0)
+				deps.ReportCharges(update.Player.PlayerInd, weapon, ammo.RemainingCharges, ammo.CapacityOrReloadCount)
 			}
 		}
 	}

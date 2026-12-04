@@ -55,9 +55,9 @@ func TestAmmoXferNativeLayout4F6B20(t *testing.T) {
 		want uintptr
 	}{
 		{name: "AmmoUseData size", got: unsafe.Sizeof(server.AmmoUseData{}), want: 3},
-		{name: "AmmoUseData.Charge0", got: unsafe.Offsetof(server.AmmoUseData{}.Charge0), want: 0},
-		{name: "AmmoUseData.Charge1", got: unsafe.Offsetof(server.AmmoUseData{}.Charge1), want: 1},
-		{name: "AmmoUseData.Field2", got: unsafe.Offsetof(server.AmmoUseData{}.Field2), want: 2},
+		{name: "AmmoUseData.CapacityOrReloadCount", got: unsafe.Offsetof(server.AmmoUseData{}.CapacityOrReloadCount), want: 0},
+		{name: "AmmoUseData.RemainingCharges", got: unsafe.Offsetof(server.AmmoUseData{}.RemainingCharges), want: 1},
+		{name: "AmmoUseData.InfiniteAmmo", got: unsafe.Offsetof(server.AmmoUseData{}.InfiniteAmmo), want: 2},
 	}
 	for _, field := range fixed {
 		if field.got != field.want {
@@ -75,7 +75,7 @@ func TestAmmoXferNativeWrite4F6B20PreservesPointersAndExactWire(t *testing.T) {
 	defer freeUseData()
 	id, freeID := alloc.CStringHigh("ammo-native")
 	defer freeID()
-	*useData = server.AmmoUseData{Charge0: 0x12, Charge1: 0x34, Field2: 0x56}
+	*useData = server.AmmoUseData{CapacityOrReloadCount: 0x12, RemainingCharges: 0x34, InfiniteAmmo: 0x56}
 
 	for name, pointer := range map[string]unsafe.Pointer{
 		"object":    unsafe.Pointer(object),
@@ -147,7 +147,7 @@ func TestAmmoXferNativeWrite4F6B20PreservesPointersAndExactWire(t *testing.T) {
 	writeU32(0)
 	writeU32(handlerFlags)
 	writeI32(int32(objectFrame - gameFrame))
-	want.Write([]byte{0, 0, 0, 0, useData.Charge1, useData.Charge0})
+	want.Write([]byte{0, 0, 0, 0, useData.RemainingCharges, useData.CapacityOrReloadCount})
 
 	got, err := os.ReadFile(path)
 	if err != nil {
@@ -161,7 +161,7 @@ func TestAmmoXferNativeWrite4F6B20PreservesPointersAndExactWire(t *testing.T) {
 		t.Fatalf("native records changed: Field34=%#x init=%p use=%p",
 			object.StateFrame, object.InitData, object.UseData.Ptr)
 	}
-	if *useData != (server.AmmoUseData{Charge0: 0x12, Charge1: 0x34, Field2: 0x56}) {
+	if *useData != (server.AmmoUseData{CapacityOrReloadCount: 0x12, RemainingCharges: 0x34, InfiniteAmmo: 0x56}) {
 		t.Fatalf("use data changed: %+v", *useData)
 	}
 }
@@ -222,12 +222,12 @@ func TestAmmoXferNativeRead4F6B20UsesCachedAmmoAndRestoresCount(t *testing.T) {
 	defer freeObject()
 	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{Field16: 0x11223344})
 	defer freeInitData()
-	useData, freeUseData := alloc.NewHigh(server.AmmoUseData{Charge0: 1, Charge1: 2, Field2: 3})
+	useData, freeUseData := alloc.NewHigh(server.AmmoUseData{CapacityOrReloadCount: 1, RemainingCharges: 2, InfiniteAmmo: 3})
 	defer freeUseData()
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
 	*initData = server.ModifierInitData{Field16: 0x11223344}
-	*useData = server.AmmoUseData{Charge0: 1, Charge1: 2, Field2: 3}
+	*useData = server.AmmoUseData{CapacityOrReloadCount: 1, RemainingCharges: 2, InfiniteAmmo: 3}
 	object.ObjClass = objectlib.ClassWeapon | objectlib.ClassClientPersist
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
@@ -288,7 +288,7 @@ func TestAmmoXferNativeRead4F6B20UsesCachedAmmoAndRestoresCount(t *testing.T) {
 		t.Fatalf("modifier lookups/applied = %d/%+v, want 4/nil slots and max tail",
 			modifierLookups, applied)
 	}
-	if *useData != (server.AmmoUseData{Charge0: charge0, Charge1: charge1, Field2: 0}) {
+	if *useData != (server.AmmoUseData{CapacityOrReloadCount: charge0, RemainingCharges: charge1, InfiniteAmmo: 0}) {
 		t.Fatalf("ammo use data = %+v, want charge0=%#x charge1=%#x field2=0",
 			*useData, charge0, charge1)
 	}

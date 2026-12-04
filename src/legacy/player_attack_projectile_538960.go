@@ -188,14 +188,14 @@ func playerAttackShootBowCrossbow1_539BD0(
 	if weaponAmmo == nil {
 		return 0
 	}
-	if weaponAmmo.Charge0 == 0 {
+	if weaponAmmo.CapacityOrReloadCount == 0 {
 		for item := owner.InvFirstItem; item != nil; item = item.InvNextItem {
 			if !item.Flags().Has(object.FlagEquipped) ||
 				runtime.WeaponInventoryFlags(item) != uint32(object.WeaponQuiver) {
 				continue
 			}
 			ammo := (*server.AmmoUseData)(item.UseData.Ptr)
-			if ammo == nil || ammo.Charge1 == 0 && ammo.Field2 != 1 {
+			if ammo == nil || ammo.RemainingCharges == 0 && ammo.InfiniteAmmo != 1 {
 				continue
 			}
 			playerAttackShootBowCrossbow2_539D80(owner, item, weapon, weaponFlags, runtime)
@@ -220,7 +220,7 @@ func playerAttackShootBowCrossbow1_539BD0(
 			runtime.AudioEvent(sound.ID(888), owner)
 		}
 	}
-	weaponAmmo.Charge0--
+	weaponAmmo.CapacityOrReloadCount--
 	return 0
 }
 
@@ -315,9 +315,9 @@ func playerAttackFanChakram538960(
 		}
 
 		ammo := (*server.AmmoUseData)(weapon.UseData.Ptr)
-		if ammo != nil && ammo.Field2 == 0 {
-			ammo.Charge1--
-			if ammo.Charge1 == 0 {
+		if ammo != nil && ammo.InfiniteAmmo == 0 {
+			ammo.RemainingCharges--
+			if ammo.RemainingCharges == 0 {
 				if runtime.DetachInventory != nil {
 					runtime.DetachInventory(owner, weapon)
 				}

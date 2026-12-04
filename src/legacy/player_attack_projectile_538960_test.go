@@ -258,7 +258,7 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 				UseData:     server.UseDataPtr{Ptr: unsafe.Pointer(weaponAmmo)},
 				InitData:    unsafe.Pointer(weaponAttrs),
 			}
-			quiverAmmo := &server.AmmoUseData{Charge1: 5}
+			quiverAmmo := &server.AmmoUseData{RemainingCharges: 5}
 			quiverAttrs := &server.ModifierInitData{}
 			quiver := &server.Object{
 				TypeInd:     0x3202,
@@ -360,8 +360,8 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 			if collide.Owner != unit {
 				t.Fatalf("%s projectile owner = %p, want %p", tc.name, collide.Owner, unit)
 			}
-			if quiverAmmo.Charge1 != 5 {
-				t.Fatalf("%s NPC quiver charge = %d, want unchanged 5", tc.name, quiverAmmo.Charge1)
+			if quiverAmmo.RemainingCharges != 5 {
+				t.Fatalf("%s NPC quiver charge = %d, want unchanged 5", tc.name, quiverAmmo.RemainingCharges)
 			}
 			if update.AnimationFrame != tc.wantStored || update.SpellSummonZombieFlags != 0x33445500|uint32(tc.previous) {
 				t.Fatalf("%s stored frame/unrelated = %d/%#x, want %d/unchanged", tc.name, update.AnimationFrame, update.SpellSummonZombieFlags, tc.wantStored)
@@ -401,7 +401,7 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 		AnimationFrame:         1,
 		WeaponEquipFlags:       uint32(object.WeaponShuriken),
 	}
-	ammo := &server.AmmoUseData{Charge1: 1}
+	ammo := &server.AmmoUseData{RemainingCharges: 1}
 	weapon := &server.Object{
 		TypeInd:     0x3301,
 		ObjClass:    object.ClassWeapon,
@@ -489,9 +489,9 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 		t.Fatalf("fan chakram attack result = %d, want active frame", got)
 	}
 	if traceFlags != server.MapTraceFlags(4) || collide.Owner != unit ||
-		deleted != weapon || equipped != next || ammo.Charge1 != 0 || audio != sound.ID(891) {
+		deleted != weapon || equipped != next || ammo.RemainingCharges != 0 || audio != sound.ID(891) {
 		t.Fatalf("fan chakram result = trace:%d owner:%p delete:%p equip:%p charge:%d audio:%d",
-			traceFlags, collide.Owner, deleted, equipped, ammo.Charge1, audio)
+			traceFlags, collide.Owner, deleted, equipped, ammo.RemainingCharges, audio)
 	}
 	if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x77889901 {
 		t.Fatalf("fan chakram stored frame/unrelated = %d/%#x, want 2/unchanged", update.AnimationFrame, update.SpellSummonZombieFlags)

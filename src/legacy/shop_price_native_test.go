@@ -162,7 +162,7 @@ func checkShopPriceNativeCase(t *testing.T, route int, row shopPriceNativeCase, 
 		item.UseData.Ptr = unsafe.Pointer(guide)
 	case in.Class.Has(object.ClassWeapon) && in.Subclass&0x82 != 0:
 		item.UseData.Ptr = unsafe.Pointer(game4ConsumerValue(t, server.AmmoUseData{
-			Charge0: in.Ammo[0], Charge1: in.Ammo[1], Field2: in.Ammo[2],
+			CapacityOrReloadCount: in.Ammo[0], RemainingCharges: in.Ammo[1], InfiniteAmmo: in.Ammo[2],
 		}))
 	case in.Class.Has(object.ClassWand):
 		item.UseData.Ptr = unsafe.Pointer(game4ConsumerValue(t, server.WandUseData{

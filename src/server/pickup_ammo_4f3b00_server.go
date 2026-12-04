@@ -21,11 +21,11 @@ type pickupAmmoNativeDeps4F3B00 struct {
 func pickupAmmoUseByte4F3B00(data *AmmoUseData, index int) uint8 {
 	switch index {
 	case 0:
-		return data.Charge0
+		return data.CapacityOrReloadCount
 	case 1:
-		return data.Charge1
+		return data.RemainingCharges
 	case 2:
-		return data.Field2
+		return data.InfiniteAmmo
 	default:
 		panic("invalid AmmoUseData byte index")
 	}
@@ -34,11 +34,11 @@ func pickupAmmoUseByte4F3B00(data *AmmoUseData, index int) uint8 {
 func pickupAmmoStoreUseByte4F3B00(data *AmmoUseData, index int, value uint8) {
 	switch index {
 	case 0:
-		data.Charge0 = value
+		data.CapacityOrReloadCount = value
 	case 1:
-		data.Charge1 = value
+		data.RemainingCharges = value
 	case 2:
-		data.Field2 = value
+		data.InfiniteAmmo = value
 	default:
 		panic("invalid AmmoUseData byte index")
 	}

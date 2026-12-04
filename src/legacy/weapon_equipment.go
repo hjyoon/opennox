@@ -119,9 +119,9 @@ func reportEquippedWeaponCharges(update *server.PlayerUpdateData, item *server.O
 	case item.Class().Has(object.ClassWeapon):
 		ammo := (*server.AmmoUseData)(data)
 		if flags&0x82 != 0 {
-			Nox_xxx_netReportCharges_4D82B0(update.Player.PlayerInd, item, ammo.Charge1, ammo.Charge0)
+			Nox_xxx_netReportCharges_4D82B0(update.Player.PlayerInd, item, ammo.RemainingCharges, ammo.CapacityOrReloadCount)
 		} else if flags&0xC != 0 {
-			ammo.Charge0 = 0
+			ammo.CapacityOrReloadCount = 0
 		}
 	}
 }

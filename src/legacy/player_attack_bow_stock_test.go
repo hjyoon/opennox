@@ -94,10 +94,10 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 	f32 := math.Float32frombits
 	bits := math.Float32bits
 	ammo := game4ConsumerValue(t, [4]server.AmmoUseData{
-		{Charge0: in.WeaponCharge},
-		{Charge0: in.First[0], Charge1: in.First[1], Field2: in.First[2]},
-		{Charge0: in.Second[0], Charge1: in.Second[1], Field2: in.Second[2]},
-		{Charge0: 13, Charge1: 21},
+		{CapacityOrReloadCount: in.WeaponCharge},
+		{CapacityOrReloadCount: in.First[0], RemainingCharges: in.First[1], InfiniteAmmo: in.First[2]},
+		{CapacityOrReloadCount: in.Second[0], RemainingCharges: in.Second[1], InfiniteAmmo: in.Second[2]},
+		{CapacityOrReloadCount: 13, RemainingCharges: 21},
 	})
 	player := game4ConsumerValue(t, server.Player{PlayerInd: 197})
 	update := game4ConsumerValue(t, server.PlayerUpdateData{Player: player})
@@ -212,7 +212,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 			i := objRole(item)
 			events = append(events, []any{"charges", player, i, cur, max})
 			if in.Mutation == "charge-report-live-value" {
-				ammo[i-2].Charge1 = 5
+				ammo[i-2].RemainingCharges = 5
 			}
 		},
 		ReloadQuiver: func(o *server.Object) int {
@@ -228,7 +228,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 			}
 			events = append(events, []any{"priority", message})
 			if in.Mutation == "priority-live-charge" {
-				ammo[0].Charge0 = 9
+				ammo[0].CapacityOrReloadCount = 9
 				weapon.UseData.Ptr = ammo[3].UseDataPtr()
 			}
 		},
@@ -277,7 +277,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 		t.Fatalf("arrow %+v; original %+v", gotArrow, want.Arrow)
 	}
 	for i, payload := range ammo {
-		if got := [3]uint8{payload.Charge0, payload.Charge1, payload.Field2}; got != want.Ammo[i] {
+		if got := [3]uint8{payload.CapacityOrReloadCount, payload.RemainingCharges, payload.InfiniteAmmo}; got != want.Ammo[i] {
 			t.Fatalf("ammo %d = %v; original %v", i, got, want.Ammo[i])
 		}
 	}

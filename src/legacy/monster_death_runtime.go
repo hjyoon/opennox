@@ -102,7 +102,7 @@ func monsterDieDropNative54A390(unit *server.Object, drop server.MonsterDieDrop5
 		}
 	}
 	if drop.Charge != 0 && item.Class().Has(object.ClassWeapon) && uint32(item.SubClass())&0x82 != 0 && item.UseData.Ptr != nil {
-		item.UseData.AsAmmo().Charge1 = drop.Charge
+		item.UseData.AsAmmo().RemainingCharges = drop.Charge
 	}
 
 	monsterDieDropAudio54A390(s, item)

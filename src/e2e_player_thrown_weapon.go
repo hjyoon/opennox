@@ -47,7 +47,7 @@ func (f *e2ePlayerThrownWeaponFixture) currentCharge() uint8 {
 	if f.flag != object.WeaponShuriken {
 		return 0
 	}
-	return (*server.AmmoUseData)(f.weapon.UseData.Ptr).Charge1
+	return (*server.AmmoUseData)(f.weapon.UseData.Ptr).RemainingCharges
 }
 
 func (f *e2ePlayerThrownWeaponFixture) prepare() {

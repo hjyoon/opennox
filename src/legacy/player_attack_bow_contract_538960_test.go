@@ -25,8 +25,8 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 						old := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 5}}
 						live := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 23}}
 						owner.UpdateData = unsafe.Pointer(old)
-						ammo := &server.AmmoUseData{Charge0: 3, Charge1: 1, Field2: infinite}
-						replacement := &server.AmmoUseData{Charge0: 9, Charge1: 77}
+						ammo := &server.AmmoUseData{CapacityOrReloadCount: 3, RemainingCharges: 1, InfiniteAmmo: infinite}
+						replacement := &server.AmmoUseData{CapacityOrReloadCount: 9, RemainingCharges: 77}
 						attrs := &server.ModifierInitData{}
 						quiver := &server.Object{UseData: server.UseDataPtr{Ptr: unsafe.Pointer(ammo)}, InitData: unsafe.Pointer(attrs)}
 						weapon := &server.Object{InitData: unsafe.Pointer(&server.ModifierInitData{})}
@@ -109,7 +109,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 								return types.Pointf{}
 							}
 						}, ReportCharges: func(index uint8, v *server.Object, charge, delay uint8) {
-							if index != 23 || v != quiver || charge != 0 || delay != 3 || ammo.Charge1 != 0 {
+							if index != 23 || v != quiver || charge != 0 || delay != 3 || ammo.RemainingCharges != 0 {
 								t.Fatal("cached ammo/live player report")
 							}
 							events = append(events, "report")
@@ -133,8 +133,8 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 						if trace && infinite == 0 {
 							charge = 0
 						}
-						if !slices.Equal(events, want) || ammo.Charge1 != charge || replacement.Charge1 != 77 {
-							t.Fatalf("events=%v want=%v charge=%d", events, want, ammo.Charge1)
+						if !slices.Equal(events, want) || ammo.RemainingCharges != charge || replacement.RemainingCharges != 77 {
+							t.Fatalf("events=%v want=%v charge=%d", events, want, ammo.RemainingCharges)
 						}
 					})
 				}
@@ -150,7 +150,7 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 			player := &server.Player{WeaponEquip: uint32(flag)}
 			player.Info().SetStrength(37)
 			weapon := &server.Object{TypeInd: 0x3214, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(flag), UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
-			quiver := &server.Object{ObjClass: object.ClassWeapon, ObjSubClass: 2, ObjFlags: object.FlagEquipped, UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{Charge1: 2})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
+			quiver := &server.Object{ObjClass: object.ClassWeapon, ObjSubClass: 2, ObjFlags: object.FlagEquipped, UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{RemainingCharges: 2})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, NextAttackFrame: 100, AnimationPaddingByte: 0x65, AnimationPaddingWord: 0x9876}
 			owner := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), InvFirstItem: quiver}
 			projectile := &server.Object{SpeedCur: 7, CollideData: unsafe.Pointer(&server.ArrowCollideData{}), InitData: unsafe.Pointer(&server.ModifierInitData{})}
@@ -193,7 +193,7 @@ func TestPlayerAttackBowShoot1_539BD0ReloadAndQuest(t *testing.T) {
 				for _, reload := range []int{0, 1} {
 					t.Run(fmt.Sprintf("flags-%d/delay-%d/quest-%t/reload-%d", flag, delay, quest, reload), func(t *testing.T) {
 						owner := &server.Object{ObjClass: object.ClassPlayer}
-						ammo := &server.AmmoUseData{Charge0: delay}
+						ammo := &server.AmmoUseData{CapacityOrReloadCount: delay}
 						weapon := &server.Object{UseData: server.UseDataPtr{Ptr: unsafe.Pointer(ammo)}}
 						var events []string
 						h := playerAttackBowRuntime538960{playerAttackProjectileRuntime538960: playerAttackProjectileRuntime538960{
@@ -250,8 +250,8 @@ func TestPlayerAttackBowShoot1_539BD0ReloadAndQuest(t *testing.T) {
 						if delay != 0 {
 							wantDelay--
 						}
-						if !slices.Equal(events, want) || ammo.Charge0 != wantDelay {
-							t.Fatalf("events=%v want=%v delay=%d", events, want, ammo.Charge0)
+						if !slices.Equal(events, want) || ammo.CapacityOrReloadCount != wantDelay {
+							t.Fatalf("events=%v want=%v delay=%d", events, want, ammo.CapacityOrReloadCount)
 						}
 					})
 				}

@@ -70,11 +70,11 @@ func ammoXferWriteModifierNameNative4F6B20(
 func ammoXferLoadUseByteNative4F6B20(data *server.AmmoUseData, index int) uint8 {
 	switch index {
 	case 0:
-		return data.Charge0
+		return data.CapacityOrReloadCount
 	case 1:
-		return data.Charge1
+		return data.RemainingCharges
 	case 2:
-		return data.Field2
+		return data.InfiniteAmmo
 	default:
 		panic("AmmoXfer 004F6B20: invalid use-data byte index")
 	}
@@ -83,11 +83,11 @@ func ammoXferLoadUseByteNative4F6B20(data *server.AmmoUseData, index int) uint8 
 func ammoXferStoreUseByteNative4F6B20(data *server.AmmoUseData, index int, value uint8) {
 	switch index {
 	case 0:
-		data.Charge0 = value
+		data.CapacityOrReloadCount = value
 	case 1:
-		data.Charge1 = value
+		data.RemainingCharges = value
 	case 2:
-		data.Field2 = value
+		data.InfiniteAmmo = value
 	default:
 		panic("AmmoXfer 004F6B20: invalid use-data byte index")
 	}

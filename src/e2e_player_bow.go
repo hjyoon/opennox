@@ -42,7 +42,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 				break
 			}
 		}
-		if quiver == nil || quiver.UseData.Ptr == nil || (*server.AmmoUseData)(quiver.UseData.Ptr).Charge1 < 3 {
+		if quiver == nil || quiver.UseData.Ptr == nil || (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges < 3 {
 			e2eError(fmt.Errorf("%s has no equipped stock quiver", item))
 			return
 		}
@@ -65,13 +65,13 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 		target.UpdateDataMonster().SetAggression(0)
 		target.ClearActionStack()
 		target.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
-		e2eLog.Printf("PLAYER BOW PREPARED: item=%s player=%p weapon=%p quiver=%p charges=%d target=%p", item, unit, weapon, quiver, (*server.AmmoUseData)(quiver.UseData.Ptr).Charge1, target)
+		e2eLog.Printf("PLAYER BOW PREPARED: item=%s player=%p weapon=%p quiver=%p charges=%d target=%p", item, unit, weapon, quiver, (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges, target)
 	})
 	sc.Wait(12, name+" publish placement")
 	for shot := 1; shot <= 3; shot++ {
 		label := fmt.Sprintf("%s shot %d", name, shot)
 		sc.add(0, label+" actual attack input", func() {
-			charge, hp, start = (*server.AmmoUseData)(quiver.UseData.Ptr).Charge1, target.HealthData.Cur, noxServer.Frame()
+			charge, hp, start = (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges, target.HealthData.Cur, noxServer.Frame()
 			projectile = nil
 			mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(target.PosVec.X), int(target.PosVec.Y)))
 			e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
@@ -81,7 +81,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 			for _, obj := range noxServer.Objs.AllMissiles() {
 				if obj.ObjOwner == unit && obj.ObjectTypeC().ID() == projectileName {
 					projectile = obj
-					if (*server.AmmoUseData)(quiver.UseData.Ptr).Charge1 != charge-1 {
+					if (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges != charge-1 {
 						e2eError(fmt.Errorf("bow charge not consumed exactly once"))
 					}
 					e2eLog.Printf("PLAYER BOW LAUNCH: item=%s shot=%d owner=%p projectile=%p charges=%d->%d velocity=%v", item, shot, unit, projectile, charge, charge-1, obj.VelVec)
@@ -94,7 +94,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 			e2eLog.Printf("PLAYER BOW HIT: item=%s shot=%d HP=%d->%d source=%p projectile=%p elapsed=%d", item, shot, hp, target.HealthData.Cur, target.DamageSource, projectile, noxServer.Frame()-start)
 		})
 		sc.addWhen(0, label+" animation completion", 120, func() bool { return unit.UpdateDataPlayer().State != server.PlayerState1 }, func() {
-			if unit.UpdateDataPlayer().EquippedWeapon != weapon || weapon.InvHolder != unit || quiver.InvHolder != unit || (*server.AmmoUseData)(quiver.UseData.Ptr).Charge1 != charge-1 {
+			if unit.UpdateDataPlayer().EquippedWeapon != weapon || weapon.InvHolder != unit || quiver.InvHolder != unit || (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges != charge-1 {
 				e2eError(fmt.Errorf("bow completion changed equipment/charges"))
 			}
 			e2eLog.Printf("PLAYER BOW COMPLETE: item=%s shot=%d state=%d frame=%d deadline=%d", item, shot, unit.UpdateDataPlayer().State, noxServer.Frame(), unit.UpdateDataPlayer().NextAttackFrame)

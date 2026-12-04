@@ -107,23 +107,37 @@ func drawMovingSpark(vp *noxrender.Viewport, d *client.Drawable, bright, dim uin
 	return game3SparkDraw(vp, d, bright, dim, h)
 }
 
-func game3GlowColors(id uint32, h game3EffectServices) (uint32, uint32) {
-	offsets := []uintptr{1313660, 1313664, 1313668, 1313672, 1313676, 1313680, 1313684}
+// GAME.EXE 004B6BA3 through 004B6BFB cache these seven orb drawable types.
+const (
+	drainManaOrbTypeOffset_715110 = uintptr(1313660)
+	healOrbTypeOffset_715114      = uintptr(1313664)
+	charmOrbTypeOffset_715118     = uintptr(1313668)
+	whiteOrbTypeOffset_71511C     = uintptr(1313672)
+	manaBombOrbTypeOffset_715120  = uintptr(1313676)
+	whiteMoveOrbTypeOffset_715124 = uintptr(1313680)
+	blueMoveOrbTypeOffset_715128  = uintptr(1313684)
+)
+
+func game3GlowColors(thingType uint32, h game3EffectServices) (uint32, uint32) {
+	orbTypeOffsets := []uintptr{
+		drainManaOrbTypeOffset_715110, healOrbTypeOffset_715114, charmOrbTypeOffset_715118,
+		whiteOrbTypeOffset_71511C, manaBombOrbTypeOffset_715120, whiteMoveOrbTypeOffset_715124, blueMoveOrbTypeOffset_715128,
+	}
 	names := []string{"DrainManaOrb", "HealOrb", "CharmOrb", "WhiteOrb", "ManaBombOrb", "WhiteMoveOrb", "BlueMoveOrb"}
-	if memmap.Uint32(0x5D4594, offsets[0]) == 0 {
-		for i, off := range offsets {
+	if memmap.Uint32(0x5D4594, drainManaOrbTypeOffset_715110) == 0 {
+		for i, off := range orbTypeOffsets {
 			*memmap.PtrUint32(0x5D4594, off) = h.typeID(names[i])
 		}
 	}
-	switch id {
-	case memmap.Uint32(0x5D4594, offsets[0]), memmap.Uint32(0x5D4594, offsets[6]):
-		return uint32(legacyWords.dword_5d4594_1313536), uint32(legacyWords.dword_5d4594_1313540)
-	case memmap.Uint32(0x5D4594, offsets[2]):
-		return memmap.Uint32(0x5D4594, 1313580), memmap.Uint32(0x5D4594, 1313584)
-	case memmap.Uint32(0x5D4594, offsets[3]), memmap.Uint32(0x5D4594, offsets[4]), memmap.Uint32(0x5D4594, offsets[5]):
-		return memmap.Uint32(0x5D4594, 1313588), memmap.Uint32(0x5D4594, 1313592)
+	switch thingType {
+	case memmap.Uint32(0x5D4594, drainManaOrbTypeOffset_715110), memmap.Uint32(0x5D4594, blueMoveOrbTypeOffset_715128):
+		return uint32(legacyWords.effectBlueColor_715094), uint32(legacyWords.effectLightBlueColor_715098)
+	case memmap.Uint32(0x5D4594, charmOrbTypeOffset_715118):
+		return memmap.Uint32(0x5D4594, effectGreenColorOffset_7150C0), memmap.Uint32(0x5D4594, effectPaleGreenColorOffset_7150C4)
+	case memmap.Uint32(0x5D4594, whiteOrbTypeOffset_71511C), memmap.Uint32(0x5D4594, manaBombOrbTypeOffset_715120), memmap.Uint32(0x5D4594, whiteMoveOrbTypeOffset_715124):
+		return memmap.Uint32(0x5D4594, effectGrayColorOffset_7150C8), memmap.Uint32(0x5D4594, effectWhiteColorOffset_7150CC)
 	default:
-		return memmap.Uint32(0x5D4594, 1313528), uint32(legacyWords.dword_5d4594_1313532)
+		return memmap.Uint32(0x5D4594, effectOrangeColorOffset_71508C), uint32(legacyWords.effectYellowColor_715090)
 	}
 }
 

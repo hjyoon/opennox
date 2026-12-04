@@ -142,11 +142,11 @@ func magicTailDrawStateFor4B5E10(dr *client.Drawable, vp *noxrender.Viewport, fr
 // valid fixed memory-map data, so only the drawable access is migrated.
 func (c *Client) drawMagicTail4B5E10(dr *client.Drawable, vp *noxrender.Viewport, missile bool) int {
 	span := c.srv.TickRate()
-	colorBase := uintptr(1312500)
+	colorBase := legacy.MagicTailGradientOffset_714C88
 	light := magicTailLight4B5E10
 	if missile {
 		span /= 3
-		colorBase = 1312756
+		colorBase = legacy.MagicMissileTailGradientOffset_714D88
 		light = magicMissileTailLight4B5F30
 	}
 	state := magicTailDrawStateFor4B5E10(dr, vp, c.srv.Frame(), span)

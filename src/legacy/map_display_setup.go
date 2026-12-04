@@ -12,6 +12,33 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 004B5CD0 writes the five effect gradients at these PE32 offsets.
+const (
+	MagicTailGradientOffset_714C88         = uintptr(1312500)
+	MagicMissileTailGradientOffset_714D88  = uintptr(1312756)
+	effectYellowToRedGradientOffset_714E08 = uintptr(1312884)
+	ArrowTailGradientOffset_714E88         = uintptr(1313012)
+	WeakArrowTailGradientOffset_714F88     = uintptr(1313268)
+)
+
+// GAME.EXE 004B64C0 initializes the shared spark and orb palette.
+const (
+	effectPaletteStartOffset_715088      = uintptr(1313524)
+	effectOrangeColorOffset_71508C       = uintptr(1313528)
+	effectCyanColorOffset_71509C         = uintptr(1313544)
+	effectBrightCyanColorOffset_7150A0   = uintptr(1313548)
+	effectPaleMagentaColorOffset_7150A4  = uintptr(1313552)
+	effectAmberColorOffset_7150A8        = uintptr(1313556)
+	deathBallSparkGlowColorOffset_7150B4 = uintptr(1313568)
+	deathBallSparkCoreColorOffset_7150B8 = uintptr(1313572)
+	yellowSparkGlowColorOffset_7150BC    = uintptr(1313576)
+	effectGreenColorOffset_7150C0        = uintptr(1313580)
+	effectPaleGreenColorOffset_7150C4    = uintptr(1313584)
+	effectGrayColorOffset_7150C8         = uintptr(1313588)
+	effectWhiteColorOffset_7150CC        = uintptr(1313592)
+	effectWarmFadeHighOffset_71510C      = uintptr(1313656)
+)
+
 func initLightningEffects_4BAB30() int32 {
 	for _, color := range [...]struct {
 		offset  uintptr
@@ -49,21 +76,21 @@ func game3EffectColor(r, g, b int) uint32 {
 func initEffectGradient4B5CD0() int32 {
 	var result uint32
 	for i := 0; i < 64; i++ {
-		v := i * 255 / 63
-		*memmap.PtrUint32(0x5D4594, 1312500+uintptr(4*i)) = game3EffectColor(v/3, 3*v/5, v)
+		intensity := i * 255 / 63
+		*memmap.PtrUint32(0x5D4594, MagicTailGradientOffset_714C88+uintptr(4*i)) = game3EffectColor(intensity/3, 3*intensity/5, intensity)
 	}
 	for i := 0; i < 32; i++ {
-		v := i * 255 / 32
-		*memmap.PtrUint32(0x5D4594, 1312756+uintptr(4*i)) = game3EffectColor(v, v, 0)
-		*memmap.PtrUint32(0x5D4594, 1312884+uintptr(4*i)) = game3EffectColor(255, -1-v, 0)
+		intensity := i * 255 / 32
+		*memmap.PtrUint32(0x5D4594, MagicMissileTailGradientOffset_714D88+uintptr(4*i)) = game3EffectColor(intensity, intensity, 0)
+		*memmap.PtrUint32(0x5D4594, effectYellowToRedGradientOffset_714E08+uintptr(4*i)) = game3EffectColor(255, -1-intensity, 0)
 	}
 	for i := 0; i < 64; i++ {
-		v := i * 255 / 63
-		*memmap.PtrUint32(0x5D4594, 1313012+uintptr(4*i)) = game3EffectColor(v, v, v)
+		intensity := i * 255 / 63
+		*memmap.PtrUint32(0x5D4594, ArrowTailGradientOffset_714E88+uintptr(4*i)) = game3EffectColor(intensity, intensity, intensity)
 	}
 	for i := 0; i < 64; i++ {
 		result = game3EffectColor(i*255/63, 50, 50)
-		*memmap.PtrUint32(0x5D4594, 1313268+uintptr(4*i)) = result
+		*memmap.PtrUint32(0x5D4594, WeakArrowTailGradientOffset_714F88+uintptr(4*i)) = result
 	}
 	return int32(result)
 }
@@ -77,18 +104,18 @@ func initEffectPalette4B64C0() int32 {
 		{200, 200, 200}, {255, 255, 255},
 	}
 	for i, rgb := range colors {
-		v := game3EffectColor(rgb[0], rgb[1], rgb[2])
+		color := game3EffectColor(rgb[0], rgb[1], rgb[2])
 		switch i {
 		case 2:
-			legacyWords.dword_5d4594_1313532 = legacyUint32(v)
+			legacyWords.effectYellowColor_715090 = legacyUint32(color)
 		case 3:
-			legacyWords.dword_5d4594_1313536 = legacyUint32(v)
+			legacyWords.effectBlueColor_715094 = legacyUint32(color)
 		case 4:
-			legacyWords.dword_5d4594_1313540 = legacyUint32(v)
+			legacyWords.effectLightBlueColor_715098 = legacyUint32(color)
 		case 10:
-			legacyWords.dword_5d4594_1313564 = legacyUint32(v)
+			legacyWords.effectPaleYellowColor_7150B0 = legacyUint32(color)
 		default:
-			*memmap.PtrUint32(0x5D4594, 1313524+uintptr(4*i)) = v
+			*memmap.PtrUint32(0x5D4594, effectPaletteStartOffset_715088+uintptr(4*i)) = color
 		}
 	}
 	r, g, b := 255, 255, 255
@@ -101,7 +128,7 @@ func initEffectPalette4B64C0() int32 {
 		default:
 			r = (1085-155*i)/9 - 1
 		}
-		*memmap.PtrUint32(0x5D4594, 1313656-uintptr(4*i)) = game3EffectColor(r, g, b)
+		*memmap.PtrUint32(0x5D4594, effectWarmFadeHighOffset_71510C-uintptr(4*i)) = game3EffectColor(r, g, b)
 	}
 	return initEffectGradient4B5CD0()
 }
@@ -169,7 +196,8 @@ func InitLightningEffects_4BAB30() {
 	initLightningEffects_4BAB30()
 }
 
-func Sub_4B64C0() {
+// InitEffectPalette_4B64C0 loads spark, orb, and projectile colors at map startup.
+func InitEffectPalette_4B64C0() {
 	initEffectPalette4B64C0()
 }
 

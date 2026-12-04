@@ -352,7 +352,7 @@ func nox_xxx_mapCliReadAll_4AC2B0(path string) error {
 		return err
 	}
 	legacy.InitLightningEffects_4BAB30()
-	legacy.Sub_4B64C0()
+	legacy.InitEffectPalette_4B64C0()
 	legacy.Nox_xxx_bookSetColor_45AC40()
 	legacy.Nox_xxx_colorInit_4C4FD0()
 	guiCon.ReloadColors()

@@ -92,9 +92,9 @@ func (c *Client) drawArrowTail4B6050(dr *client.Drawable, vp *noxrender.Viewport
 	if !state.alive {
 		return 1
 	}
-	colorBase := uintptr(1313012)
+	colorBase := legacy.ArrowTailGradientOffset_714E88
 	if weak {
-		colorBase = 1313268
+		colorBase = legacy.WeakArrowTailGradientOffset_714F88
 	}
 	color := noxcolor.RGBA5551(memmap.Uint32(0x5D4594, colorBase+uintptr(4*state.colorIndex)))
 	draw := c.r.Data()

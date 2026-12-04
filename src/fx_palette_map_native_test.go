@@ -62,7 +62,7 @@ func fxPaletteChild199(t *testing.T, mode string) bool {
 		legacy.InitBlobData()
 		// This is the actual parent used by map startup, with the genuine
 		// C-to-Go RGB5551 export. No palette writer/converter is substituted.
-		legacy.Sub_4B64C0()
+		legacy.InitEffectPalette_4B64C0()
 		return true
 	}
 	cmd := exec.Command(os.Args[0], "-test.run=^"+t.Name()+"$", "-test.count=1", "-test.v")

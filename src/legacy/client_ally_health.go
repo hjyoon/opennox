@@ -84,7 +84,7 @@ func LoadClientSparkTypes_494F00() int {
 		}
 	}
 	violet := things.IndByID("VioletSpark")
-	legacyWords.dword_5d4594_1200796 = legacyUint32(violet)
+	legacyWords.violetSparkType_6F9830 = legacyUint32(violet)
 	return bool2int(violet != 0)
 }
 

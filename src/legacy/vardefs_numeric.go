@@ -39,7 +39,7 @@ var legacyWords = struct {
 	previousQuestResetVote_6F8AAC             legacyUint32 // Last reset vote choice used to send transitions at 0048D35B.
 	clientGameSettingsChanged_6F9814          legacyUint32 // GAME.EXE 0x48F53A tests whether to show the settings change notice.
 	blueSparkType_6F981C                      legacyUint32
-	dword_5d4594_1200796                      legacyUint32
+	violetSparkType_6F9830                    legacyUint32 // GAME.EXE 00494FCE caches the VioletSpark drawable type.
 	mapChangeFrame_6F9838                     legacyUint32
 	clientNameChangeNoticePending_6F9854      legacyUint32 // GAME.EXE 0x491EBC marks the local player's name change.
 	deathFeedDrawnRows_6FA40C                 legacyUint32 // GAME.EXE 004954D8 advances the drawn row index.
@@ -49,10 +49,10 @@ var legacyWords = struct {
 	dword_5d4594_1301816                      legacyUint32
 	orbRayType_712C9C                         legacyUint32
 	lobbyMapGeometryLoaded_713250             legacyUint32
-	dword_5d4594_1313532                      legacyUint32
-	dword_5d4594_1313536                      legacyUint32
-	dword_5d4594_1313540                      legacyUint32
-	dword_5d4594_1313564                      legacyUint32
+	effectYellowColor_715090                  legacyUint32 // GAME.EXE 004B650A stores RGB (255, 255, 0).
+	effectBlueColor_715094                    legacyUint32 // GAME.EXE 004B6520 stores RGB (0, 0, 255).
+	effectLightBlueColor_715098               legacyUint32 // GAME.EXE 004B6536 stores RGB (0, 200, 255).
+	effectPaleYellowColor_7150B0              legacyUint32 // GAME.EXE 004B65BD stores RGB (255, 255, 100).
 	plasmaDirectionYScratchBits_7151EC        legacyUint32
 	plasmaSegmentCount_715BCC                 legacyUint32
 	plasmaSegmentWriteIndex_715BD0            legacyUint32

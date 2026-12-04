@@ -39,7 +39,7 @@ func Get_nox_thing_yellow_spark_draw() unsafe.Pointer {
 }
 
 func drawYellowSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, uint32(legacyWords.dword_5d4594_1313532), memmap.Uint32(0x5D4594, 1313576))
+	return drawMovingSpark(vp, d, uint32(legacyWords.effectYellowColor_715090), memmap.Uint32(0x5D4594, yellowSparkGlowColorOffset_7150BC))
 }
 
 func Get_nox_thing_red_spark_draw() unsafe.Pointer {
@@ -47,7 +47,7 @@ func Get_nox_thing_red_spark_draw() unsafe.Pointer {
 }
 
 func drawRedSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, uint32(legacyWords.dword_5d4594_1313532), memmap.Uint32(0x5D4594, 1313528))
+	return drawMovingSpark(vp, d, uint32(legacyWords.effectYellowColor_715090), memmap.Uint32(0x5D4594, effectOrangeColorOffset_71508C))
 }
 
 func Get_nox_thing_blue_spark_draw() unsafe.Pointer {
@@ -55,7 +55,7 @@ func Get_nox_thing_blue_spark_draw() unsafe.Pointer {
 }
 
 func drawBlueSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, uint32(legacyWords.dword_5d4594_1313540), uint32(legacyWords.dword_5d4594_1313536))
+	return drawMovingSpark(vp, d, uint32(legacyWords.effectLightBlueColor_715098), uint32(legacyWords.effectBlueColor_715094))
 }
 
 func Get_nox_thing_cyan_spark_draw() unsafe.Pointer {
@@ -63,7 +63,7 @@ func Get_nox_thing_cyan_spark_draw() unsafe.Pointer {
 }
 
 func drawCyanSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, 1313548), memmap.Uint32(0x5D4594, 1313544))
+	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, effectBrightCyanColorOffset_7150A0), memmap.Uint32(0x5D4594, effectCyanColorOffset_71509C))
 }
 
 func Get_nox_thing_green_spark_draw() unsafe.Pointer {
@@ -71,7 +71,7 @@ func Get_nox_thing_green_spark_draw() unsafe.Pointer {
 }
 
 func drawGreenSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, 1313584), memmap.Uint32(0x5D4594, 1313580))
+	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, effectPaleGreenColorOffset_7150C4), memmap.Uint32(0x5D4594, effectGreenColorOffset_7150C0))
 }
 
 func Get_nox_thing_violet_spark_draw() unsafe.Pointer {
@@ -79,7 +79,7 @@ func Get_nox_thing_violet_spark_draw() unsafe.Pointer {
 }
 
 func drawVioletSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, 1313556), memmap.Uint32(0x5D4594, 1313552))
+	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, effectAmberColorOffset_7150A8), memmap.Uint32(0x5D4594, effectPaleMagentaColorOffset_7150A4))
 }
 
 func Get_nox_thing_white_spark_draw() unsafe.Pointer {
@@ -87,7 +87,7 @@ func Get_nox_thing_white_spark_draw() unsafe.Pointer {
 }
 
 func drawWhiteSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, clientRenderColors.white, uint32(legacyWords.dword_5d4594_1313540))
+	return drawMovingSpark(vp, d, clientRenderColors.white, uint32(legacyWords.effectLightBlueColor_715098))
 }
 
 func Get_nox_thing_death_ball_spark_draw() unsafe.Pointer {
@@ -95,5 +95,5 @@ func Get_nox_thing_death_ball_spark_draw() unsafe.Pointer {
 }
 
 func drawDeathBallSpark(vp *noxrender.Viewport, d *client.Drawable) int32 {
-	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, 1313572), memmap.Uint32(0x5D4594, 1313568))
+	return drawMovingSpark(vp, d, memmap.Uint32(0x5D4594, deathBallSparkCoreColorOffset_7150B8), memmap.Uint32(0x5D4594, deathBallSparkGlowColorOffset_7150B4))
 }

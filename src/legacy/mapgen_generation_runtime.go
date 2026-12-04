@@ -38,7 +38,7 @@ func setMapgenWallMode(mode int32) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	legacyWords.dword_5d4594_3835364 = legacyUint32(mode)
+	legacyWords.mapgenWallRebuildMode_97CB78 = legacyUint32(mode)
 	return 1
 }
 

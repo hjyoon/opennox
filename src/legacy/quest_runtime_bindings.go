@@ -52,7 +52,7 @@ func recordQuestMapUse(name *byte) {
 	if name == nil {
 		return
 	}
-	count, clock := questMapFileGlobals4D0F60()
+	count, clock := questMapHistoryWords_4D0F60()
 	for i := int32(0); i < int32(*count); i++ {
 		entry := questMapEntryNative4D0F60(i)
 		entryName := unsafe.Pointer(&entry.Name[0])
@@ -60,7 +60,7 @@ func recordQuestMapUse(name *byte) {
 			continue
 		}
 		stamp := *clock
-		*memmap.PtrUint32(0x587000, 191880) = uint32(i)
+		*memmap.PtrUint32(0x587000, questMapHistoryLastIndexOffset_5B5D88) = uint32(i)
 		entry.Uses++
 		entry.LastUsed = stamp
 		for j := int32(0); j < int32(*count); j++ {

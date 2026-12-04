@@ -187,7 +187,7 @@ func TestVideoCompassActualCGoHandlesHeadless4A9C80(t *testing.T) {
 		return img
 	}
 	t.Cleanup(func() { legacy.Nox_xxx_gLoadImg = oldLoader })
-	if legacy.Nox_xxx_compassGenStrings_4A9C80() != 1 || calls != 36 || table[36] != oldText || table[37] != 0 {
+	if legacy.LoadMapgenCompassImages_4A9C80() != 1 || calls != 36 || table[36] != oldText || table[37] != 0 {
 		t.Fatal("actual compass calls/return/unrelated text/state differ")
 	}
 	for i, img := range images {

@@ -147,7 +147,7 @@ func addMapgenListedRoom(room *mapgenRoomListNode) int32 {
 	if !mapgenRooms.add(room, mapgenRegisterListedRoom) {
 		return 0
 	}
-	legacyWords.dword_5d4594_2487560 = legacyUint32(mapgenRooms.token)
+	legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(mapgenRooms.token)
 	return occupyMapgenRoom((*mapgenRoomGeometry)(unsafe.Pointer(room)))
 }
 
@@ -156,13 +156,13 @@ func removeMapgenListedRoom(room *mapgenRoomListNode) int32 {
 		return 0
 	}
 	mapgenRooms.remove(room, mapgenResolveListedRoom, mapgenRegisterListedRoom)
-	legacyWords.dword_5d4594_2487560 = legacyUint32(mapgenRooms.token)
+	legacyWords.mapgenRoomListHeadToken_833A9C = legacyUint32(mapgenRooms.token)
 	return mapgenSetRoomCells((*mapgenRoomGeometry)(unsafe.Pointer(room)), 0, mapgenCurrentGrid().at)
 }
 
 func releaseMapgenRoomList() {
 	mapgenRooms.releaseAll(mapgenResolveListedRoom, mapgenReleaseListedRoom)
-	legacyWords.dword_5d4594_2487560 = 0
+	legacyWords.mapgenRoomListHeadToken_833A9C = 0
 	resetMapgenRoomRanking()
 }
 

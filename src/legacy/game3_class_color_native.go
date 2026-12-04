@@ -126,7 +126,7 @@ func sub_4A7330(win *C.nox_window, event C.int, a3, a4 C.uintptr_t) C.uintptr_t 
 }
 
 //export nox_xxx_compassGenStrings_4A9C80
-func nox_xxx_compassGenStrings_4A9C80() C.int { return C.int(Nox_xxx_compassGenStrings_4A9C80()) }
+func nox_xxx_compassGenStrings_4A9C80() C.int { return C.int(LoadMapgenCompassImages_4A9C80()) }
 
 //export nox_xxx_wndRadioButtonProc_4A84E0
 func nox_xxx_wndRadioButtonProc_4A84E0(w *C.nox_window, e C.int, a, b C.uintptr_t) C.int {

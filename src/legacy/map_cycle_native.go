@@ -38,7 +38,7 @@ func sub_4D0D50(mask C.int) C.int { return C.int(mapCycleModeByMask(int32(mask))
 func sub_4D0D90(value C.int) C.int { return C.int(setMapCycleEnabled(int32(value))) }
 
 //export sub_4D0DA0
-func sub_4D0DA0() { Sub_4D0DA0() }
+func sub_4D0DA0() { ClearMapCycle_4D0DA0() }
 
 //export sub_4D0DC0
 func sub_4D0DC0(mask, value C.int) C.int { return C.int(setMapCycleIndex(int32(mask), int32(value))) }
@@ -50,4 +50,4 @@ func sub_4D0DE0(mask C.int) C.int { return C.int(mapCycleIndex(int32(mask))) }
 func nox_xxx_mapSelectFirst_4D0E00() C.int { return C.int(selectQuestMapList()) }
 
 //export sub_4D0F30
-func sub_4D0F30() { Sub_4D0F30() }
+func sub_4D0F30() { ResetQuestMapHistory_4D0F30() }

@@ -11,16 +11,16 @@ type legacyAddressableWordState struct {
 	inventoryGoldThingIndex_6D7C34          uint32 // GAME.EXE 0x4660AF caches the Gold type.
 	inventoryIdentifyThingIndex_6D7C38      uint32 // GAME.EXE 0x466104 caches the Identify type.
 	sentryRayCount_7170DC                   uint32
-	dword_5d4594_1548476                    uint32
-	dword_5d4594_1548480                    uint32
+	questMapHistoryCount_74E650             uint32 // GAME.EXE 0x4D0F64 reads the number of map records.
+	questMapHistoryClock_74E654             uint32 // GAME.EXE 0x4D0F3A initializes the history clock to 1000.
 	importantQueueHeadSlot_7528DC           uint32
 	importantQueueTailSlot_7528E0           uint32
-	dword_5d4594_2487564                    uint32
-	dword_5d4594_2487568                    uint32
-	dword_5d4594_2487620                    uint32
-	dword_5d4594_2487624                    uint32
-	dword_5d4594_2487628                    uint32
-	dword_5d4594_2487632                    uint32
+	mapgenProgressCurrentTicks_833AA0       uint32 // GAME.EXE 0x52360D stores the current tick count.
+	mapgenProgressLastUpdateTicks_833AA4    uint32 // GAME.EXE 0x523666 records the tick count after displaying progress.
+	mapgenSecondPrefabStartXBits_833AD8     uint32 // GAME.EXE 0x525F49 writes the second start's X coordinate.
+	mapgenSecondPrefabStartYBits_833ADC     uint32 // GAME.EXE 0x525F54 writes the second start's Y coordinate.
+	mapgenThirdPrefabStartXBits_833AE0      uint32 // GAME.EXE 0x526034 writes the third start's X coordinate.
+	mapgenThirdPrefabStartYBits_833AE4      uint32 // GAME.EXE 0x525FF6 writes the third start's Y coordinate.
 	dword_5d4594_2487712                    uint32
 	dword_5d4594_2487804                    uint32
 	dword_5d4594_2491580                    uint32
@@ -35,8 +35,8 @@ type legacyAddressableWordState struct {
 	importantRecipientMask_85B404           uint32
 	dword_5d4594_371692                     uint32
 	dword_5d4594_3804684                    uint32
-	dword_5d4594_3835388                    uint32
-	dword_5d4594_3835392                    uint32
+	mapgenSelectedObjectTypeIndex_97CB90    uint32 // GAME.EXE 0x527957 stores the selected type for generation.
+	mapgenNextObjectExtent_97CB94           uint32 // GAME.EXE 0x503DA4 stores the next object extent.
 	dword_5d4594_741356                     uint32
 	dword_5d4594_741364                     uint32
 	dword_5d4594_741648                     uint32

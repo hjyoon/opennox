@@ -11,6 +11,16 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const (
+	mapgenProgressIntervalOffset_5C53E4        = 254948  // GAME.EXE 0x523630 loads the elapsed tick threshold.
+	mapgenProgressSequenceOffset_833AA8        = 2487572 // GAME.EXE 0x523654 stores the next progress packet sequence.
+	mapgenCompassArrowImagesOffset_7140E0      = 1309516 // GAME.EXE 0x4A9CC3 initializes the 32 arrow image handles.
+	mapgenCompassBackgroundImagesOffset_714160 = 1309644 // GAME.EXE 0x4A9C91 initializes the four background image handles.
+	mapgenProgressLabelOffset_714170           = 1309660 // GAME.EXE 0x4A9DEB stores the localized label pointer.
+	mapgenProgressLastSequenceOffset_714178    = 1309668 // GAME.EXE 0x4A9D22 records the last displayed sequence.
+	mapgenCompassFrameOffset_71417C            = 1309672 // GAME.EXE 0x4A9E68 advances the compass animation frame.
+)
+
 func setViewportClipBounds_430B50(left, top, right, bottom int32) {
 	legacyWords.viewportClipLeft_975D38, legacyWords.viewportClipTop_975D34 = legacyUint32(left), legacyUint32(top)
 	legacyWords.viewportClipRight_975D20, legacyWords.viewportClipBottom_975D44 = legacyUint32(right), legacyUint32(bottom)
@@ -29,13 +39,13 @@ type mapgenProgressServices struct {
 	display   func([3]byte)
 }
 
-func mapgenUpdateProgress(code byte, current, previous *uint32, services mapgenProgressServices) {
-	*current = uint32(services.ticks())
-	if int32(*previous) > int32(*current) {
-		*previous = 0
+func mapgenUpdateProgress(code byte, currentTicks, lastUpdateTicks *uint32, services mapgenProgressServices) {
+	*currentTicks = uint32(services.ticks())
+	if int32(*lastUpdateTicks) > int32(*currentTicks) {
+		*lastUpdateTicks = 0
 	}
 	services.poll()
-	if int32(*current-*previous) <= services.threshold() {
+	if int32(*currentTicks-*lastUpdateTicks) <= services.threshold() {
 		return
 	}
 	sequence := services.sequence()
@@ -43,19 +53,19 @@ func mapgenUpdateProgress(code byte, current, previous *uint32, services mapgenP
 	binary.LittleEndian.PutUint16(packet[1:], uint16(*sequence))
 	*sequence += 1
 	services.display(packet)
-	*previous = *current
+	*lastUpdateTicks = *currentTicks
 }
 
 func setMapgenProgress(code byte) {
 	if noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasGame(noxflags.GameFlag22) {
 		return
 	}
-	mapgenUpdateProgress(code, (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487564)),
-		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487568)), mapgenProgressServices{
+	mapgenUpdateProgress(code, (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenProgressCurrentTicks_833AA0)),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenProgressLastUpdateTicks_833AA4)), mapgenProgressServices{
 			ticks:     PlatformTicks,
 			poll:      pollLegacyInputEvents,
-			threshold: func() int32 { return memmap.Int32(0x587000, 254948) },
-			sequence:  func() *uint32 { return memmap.PtrUint32(0x5D4594, 2487572) },
+			threshold: func() int32 { return memmap.Int32(0x587000, mapgenProgressIntervalOffset_5C53E4) },
+			sequence:  func() *uint32 { return memmap.PtrUint32(0x5D4594, mapgenProgressSequenceOffset_833AA8) },
 			display:   func(packet [3]byte) { drawMapgenProgress(packet[:]) },
 		})
 }
@@ -64,7 +74,7 @@ var mapgenProgressLabels = [...]string{"Generating", "Assembling", "Populating"}
 
 func drawMapgenProgress(packet []byte) int16 {
 	sequence := binary.LittleEndian.Uint16(packet[1:])
-	last := memmap.PtrUint32(0x5D4594, 1309668)
+	last := memmap.PtrUint32(0x5D4594, mapgenProgressLastSequenceOffset_714178)
 	if uint32(sequence) == *last {
 		return int16(sequence)
 	}
@@ -77,13 +87,13 @@ func drawMapgenProgress(packet []byte) int16 {
 	y := int32(clientDisplayStorageNative.height)/2 - 120
 	at := image.Pt(int(x), int(y))
 	render := GetClient().R2()
-	frame := memmap.PtrUint32(0x5D4594, 1309672)
-	background := memmap.Uint32(0x5D4594, 1309644+4*uintptr(*frame%4))
+	frame := memmap.PtrUint32(0x5D4594, mapgenCompassFrameOffset_71417C)
+	background := memmap.Uint32(0x5D4594, mapgenCompassBackgroundImagesOffset_714160+4*uintptr(*frame%4))
 	render.DrawImageAt(render.GetBag().ImageByLegacyKey(background), at)
-	arrow := memmap.Uint32(0x5D4594, uintptr(1309516+4*(*frame)))
+	arrow := memmap.Uint32(0x5D4594, uintptr(mapgenCompassArrowImagesOffset_7140E0+4*(*frame)))
 	render.DrawImageAt(render.GetBag().ImageByLegacyKey(arrow), at)
 
-	label := memmap.PtrPtr(0x5D4594, 1309660)
+	label := memmap.PtrPtr(0x5D4594, mapgenProgressLabelOffset_714170)
 	if index := int(packet[0]) - 0x9B; index >= 0 && index < len(mapgenProgressLabels) {
 		*label = unsafe.Pointer(loadLocalizedString(mapgenProgressLabels[index], `C:\NoxPost\src\client\Gui\guigen.c`))
 	}

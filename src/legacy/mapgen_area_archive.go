@@ -211,11 +211,11 @@ func mapgenResetWorkspaceSettings() {
 	floorEditorState.brushMode = 0
 	floorEditorState.edgeTile = 255
 	floorEditorState.edgeVariation = 0
-	legacyWords.dword_5d4594_3835364 = 1
+	legacyWords.mapgenWallRebuildMode_97CB78 = 1
 	mapArchive.mergeWalls = 1
 	mapArchive.repeatWalls = 1
-	legacyAddressableWords.dword_5d4594_3835388 = 0
-	legacyAddressableWords.dword_5d4594_3835392 = 1
+	legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90 = 0
+	legacyAddressableWords.mapgenNextObjectExtent_97CB94 = 1
 	mapArchive.selectedArchiveIndex = ^uint32(0)
 	*memmap.PtrUint8(0x973F18, 35972) = 2
 	ClearLastGeneratedWaypoint_51D0E0()

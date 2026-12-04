@@ -6,14 +6,14 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func allocateMapgenMemory(c, s uintptr) unsafe.Pointer {
-	// Preserve native calloc's zero/overflow result before a diagnostic high
+func allocateMapgenMemory(count, elementSize uintptr) unsafe.Pointer {
+	// Preserve native calloc'elementSize zero/overflow result before a diagnostic high
 	// allocator converts count to Go int. Such allocations carry no high
 	// pointer witness and use the shared nullable allocation.
-	if c == 0 || s == 0 || c > uintptr(^uint(0)>>1) || c > ^uintptr(0)/s {
-		return alloc.CallocC(c, s)
+	if count == 0 || elementSize == 0 || count > uintptr(^uint(0)>>1) || count > ^uintptr(0)/elementSize {
+		return alloc.CallocC(count, elementSize)
 	}
-	return game4SupportAllocate(c, s)
+	return game4SupportAllocate(count, elementSize)
 }
 
 type mapgenGridStorage struct {
@@ -39,8 +39,8 @@ func allocateMapgenGrid(theme *mapgenThemeBounds) bool {
 	side := 2*half + 1
 
 	releaseMapgenGrid()
-	legacyWords.dword_5d4594_2487536 = legacyUint32(half)
-	legacyWords.dword_5d4594_2487540 = legacyUint32(side)
+	legacyWords.mapgenGridHalfSize_833A84 = legacyUint32(half)
+	legacyWords.mapgenGridSideSize_833A88 = legacyUint32(side)
 	table := allocateMapgenMemory(uintptr(side), uintptr(unsafe.Sizeof((*mapgenGridCell)(nil))))
 	if table == nil {
 		return false
@@ -50,7 +50,7 @@ func allocateMapgenGrid(theme *mapgenThemeBounds) bool {
 		game4SupportReleaseMemory(table)
 		return false
 	}
-	legacyWords.dword_5d4594_2487532 = legacyUint32(token)
+	legacyWords.mapgenGridTableToken_833A80 = legacyUint32(token)
 
 	grid := mapgenGridStorage{table: table}
 	grid.offset = int32(half)
@@ -61,7 +61,7 @@ func allocateMapgenGrid(theme *mapgenThemeBounds) bool {
 			if row == nil {
 				grid.rows = grid.rows[:x]
 				grid.release()
-				legacyWords.dword_5d4594_2487532 = 0
+				legacyWords.mapgenGridTableToken_833A80 = 0
 				return false
 			}
 			grid.rows[x] = (*mapgenGridCell)(row)
@@ -82,7 +82,7 @@ func allocateMapgenGrid(theme *mapgenThemeBounds) bool {
 func releaseMapgenGrid() {
 	mapgenGrid.release()
 	mapgenGrid = mapgenGridStorage{}
-	legacyWords.dword_5d4594_2487532 = 0
+	legacyWords.mapgenGridTableToken_833A80 = 0
 }
 
 const mapgenBufferSize = 0x2000
@@ -108,7 +108,7 @@ func allocateMapgenBuffer() bool {
 		return registerMapgenPointer(ptr)
 	})
 	mapgenBuffer = buffer
-	legacyWords.dword_5d4594_2487556 = legacyUint32(token)
+	legacyWords.mapgenScratchBufferToken_833A98 = legacyUint32(token)
 	return buffer != nil
 }
 
@@ -118,7 +118,7 @@ func freeMapgenBuffer() {
 		game4SupportReleaseMemory(mapgenBuffer)
 		mapgenBuffer = nil
 	}
-	legacyWords.dword_5d4594_2487556 = 0
+	legacyWords.mapgenScratchBufferToken_833A98 = 0
 }
 
 func prepareMapgenWorkspace(theme *mapgenThemeBounds) bool {

@@ -140,7 +140,7 @@ func (c *Client) sub_43C060() bool {
 	sub_48B3E0(true)
 	c.Nox_video_stopAllFades44E040()
 	legacy.SetMouseSparksDisabled_43E8C0(0)
-	return legacy.Nox_xxx_compassGenStrings_4A9C80() != 0
+	return legacy.LoadMapgenCompassImages_4A9C80() != 0
 }
 
 func nox_video_setBackBufSizes_48A3D0(sz image.Point) int {

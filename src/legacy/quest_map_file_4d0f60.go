@@ -6,13 +6,18 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-// Quest map history is a PE32 scalar record, not a native pointer table.
-// Keep its 32-byte stride on every architecture; Name remains C-owned bytes.
+const (
+	questMapHistoryLastIndexOffset_5B5D88 = 191880  // GAME.EXE 0x4D1143 stores the selected entry index.
+	questMapHistoryEntriesOffset_748B20   = 1525132 // GAME.EXE 0x4D0ECC starts the 32-byte entry table.
+	questMapHistoryNamesOffset_748B24     = 1525136 // GAME.EXE 0x4D0F7A addresses the name four bytes into the first entry.
+)
+
+// GAME.EXE stores Quest map history in PE32 scalar records with a 32-byte stride.
 type questMapEntry4D0F60 struct {
-	Group    uint32
-	Name     [20]byte
-	Uses     uint32
-	LastUsed uint32
+	Group    uint32   // +0x00, map group from the shared name prefix.
+	Name     [20]byte // +0x04, nul-terminated map file name.
+	Uses     uint32   // +0x18, accumulated usage count.
+	LastUsed uint32   // +0x1C, history clock at last use.
 }
 
 type questMapFileHooks4D0F60 struct {
@@ -99,29 +104,29 @@ func questMapFile4D0F60(h questMapFileHooks4D0F60) unsafe.Pointer {
 	return h.Name(choice)
 }
 
-func questMapFileGlobals4D0F60() (count, clock *uint32) {
-	return &legacyAddressableWords.dword_5d4594_1548476, &legacyAddressableWords.dword_5d4594_1548480
+func questMapHistoryWords_4D0F60() (count, clock *uint32) {
+	return &legacyAddressableWords.questMapHistoryCount_74E650, &legacyAddressableWords.questMapHistoryClock_74E654
 }
 
-func Nox_xxx_getQuestMapFile_4D0F60() string {
+func SelectQuestMapFile_4D0F60() string {
 	return GoStringP(questMapFileCall4D0F60())
 }
 
 func questMapEntryNative4D0F60(index int32) *questMapEntry4D0F60 {
-	offset := uint32(1525132) + (uint32(index) << 5)
+	offset := uint32(questMapHistoryEntriesOffset_748B20) + (uint32(index) << 5)
 	return (*questMapEntry4D0F60)(memmap.PtrOff(0x5D4594, uintptr(offset)))
 }
 
 func questMapNameNative4D0F60(index int32) unsafe.Pointer {
-	offset := uint32(1525136) + (uint32(index) << 5)
+	offset := uint32(questMapHistoryNamesOffset_748B24) + (uint32(index) << 5)
 	return memmap.PtrOff(0x5D4594, uintptr(offset))
 }
 
 var questMapFileCall4D0F60 = func() unsafe.Pointer {
-	count, clock := questMapFileGlobals4D0F60()
+	count, clock := questMapHistoryWords_4D0F60()
 	return questMapFile4D0F60(questMapFileHooks4D0F60{
 		Count:     func() uint32 { return *count },
-		LastIndex: func() uint32 { return memmap.Uint32(0x587000, 191880) },
+		LastIndex: func() uint32 { return memmap.Uint32(0x587000, questMapHistoryLastIndexOffset_5B5D88) },
 		Clock:     func() uint32 { return *clock },
 		Entry:     questMapEntryNative4D0F60,
 		Name:      questMapNameNative4D0F60,

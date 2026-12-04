@@ -27,10 +27,10 @@ type QuestMapSelection4D0F60 struct {
 }
 
 func questMapSelectionSnapshot4D0F60() QuestMapSelectionState4D0F60 {
-	count, clock := questMapFileGlobals4D0F60()
+	count, clock := questMapHistoryWords_4D0F60()
 	s := GetServer().S()
 	state := QuestMapSelectionState4D0F60{
-		Count: *count, Clock: *clock, LastIndex: memmap.Uint32(0x587000, 191880),
+		Count: *count, Clock: *clock, LastIndex: memmap.Uint32(0x587000, questMapHistoryLastIndexOffset_5B5D88),
 		Frame: s.Frame(), LogicIndex: s.Rand.Logic.Index(), OtherIndex: s.Rand.Other.Index(),
 	}
 	// The original table has 128 records. An invalid count remains observable,

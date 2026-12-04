@@ -21,7 +21,7 @@ func sub_4D42C0() C.int {
 
 //export sub_5259D0
 func sub_5259D0() C.double {
-	return C.double(math.Float32frombits(uint32(legacyWords.dword_5d4594_2487580)))
+	return C.double(math.Float32frombits(uint32(legacyWords.mapgenMaximumRoomDistanceBits_833AB0)))
 }
 
 //export sub_5259E0

@@ -122,7 +122,7 @@ func mapgenRankedRoomByToken(token uint32) *mapgenRankedRoom {
 
 func mapgenSetMaximumRoomDistance(distance float32) {
 	mapgenRoomRanking.maxDistance = distance
-	legacyWords.dword_5d4594_2487580 = legacyUint32(math.Float32bits(distance))
+	legacyWords.mapgenMaximumRoomDistanceBits_833AB0 = legacyUint32(math.Float32bits(distance))
 }
 
 func mapgenSetFarthestRoom(room *mapgenRankedRoom) {

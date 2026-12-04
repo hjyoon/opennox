@@ -760,7 +760,7 @@ func (s *Server) newSession() error {
 	}
 	legacy.Sub_421B10()
 	resetQuestAndCoopSaveState_4DB0A0()
-	legacy.Sub_4D0F30()
+	legacy.ResetQuestMapHistory_4D0F30()
 	startupFlags := noxflags.GetGame()
 	startupMap := s.nox_server_currentMapGetFilename_409B30()
 	return completeServerSessionStartup(func() error {

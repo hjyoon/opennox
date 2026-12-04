@@ -481,7 +481,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 			s.Audio.EventObj(sound.SoundQuestPlayerExitGame, pl.PlayerUnit, 0, 0)
 			pl.QuestParticipation = 0
 			if legacy.Nox_xxx_player_4E3CE0() == 0 {
-				v5 := legacy.Nox_xxx_getQuestMapFile_4D0F60()
+				v5 := legacy.SelectQuestMapFile_4D0F60()
 				s.nox_game_setQuestStage_4E3CD0(0)
 				s.SwitchMap(v5)
 			}

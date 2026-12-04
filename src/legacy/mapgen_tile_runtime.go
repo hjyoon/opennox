@@ -36,7 +36,7 @@ func placeMapgenTile(position *mapgenWorldPoint) int32 {
 		paint: func(point *mapgenWorldPoint) bool {
 			return paintMapgenTile(point) != 0
 		},
-		rebuildWalls: func() bool { return legacyWords.dword_5d4594_3835364 == 1 },
+		rebuildWalls: func() bool { return legacyWords.mapgenWallRebuildMode_97CB78 == 1 },
 		rebuild: func(point *mapgenWorldPoint) bool {
 			return rebuildMapgenWallsAt(point)
 		},

@@ -21,7 +21,7 @@ func questMapSelectionObserverFixture4D0F60(t *testing.T, countValue uint32) (*s
 	oldServer, oldSelector := GetServer, questMapFileCall4D0F60
 	GetServer = func() Server { return &questMapFileLegacyServer4D0F60{native: s} }
 	t.Cleanup(func() { GetServer, questMapFileCall4D0F60 = oldServer, oldSelector })
-	count, clock := questMapFileGlobals4D0F60()
+	count, clock := questMapHistoryWords_4D0F60()
 	last := memmap.PtrUint32(0x587000, 191880)
 	savedCount, savedClock, savedLast := *count, *clock, *last
 	storage := memmap.Slice(0x5D4594, 1525132-32)[:32*(128+2)]
@@ -102,7 +102,7 @@ func TestQuestMapSelectionObserver4D0F60PreservesDelegateAndDetachedCopies(t *te
 			if got := questMapFileCEntry4D0F60(); got != result || calls != 1 || observed != 1 {
 				t.Fatalf("C delegate=%p calls=%d observed=%d, want %p/1/1", got, calls, observed, result)
 			}
-			count, clock := questMapFileGlobals4D0F60()
+			count, clock := questMapHistoryWords_4D0F60()
 			if !bytes.Equal(storage, before) || *count != tc.count || *clock != 1000 ||
 				memmap.Uint32(0x587000, 191880) != 0xffffffff || s.Rand.Logic.Index() != 4095 || s.Rand.Other.Index() != 93 {
 				t.Fatal("observer/callback edited native records, guards, globals or RNG")

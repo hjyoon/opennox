@@ -289,7 +289,7 @@ func TestQuestMapFile4D0F60NativeSignedHistoryAndPointer(t *testing.T) {
 				oldServer := GetServer
 				GetServer = func() Server { return &questMapFileLegacyServer4D0F60{native: s} }
 				t.Cleanup(func() { GetServer = oldServer })
-				count, clock := questMapFileGlobals4D0F60()
+				count, clock := questMapHistoryWords_4D0F60()
 				last := memmap.PtrUint32(0x587000, 191880)
 				savedCount, savedClock, savedLast := *count, *clock, *last
 				storage := memmap.Slice(0x5D4594, 1525132-32)[:32*(128+2)]

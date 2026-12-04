@@ -210,7 +210,7 @@ func (s *Server) switchQuestIfRequested4D6FD0() {
 	if mapName != "" {
 		mapFile = mapName + ".map"
 	} else {
-		mapFile = legacy.Nox_xxx_getQuestMapFile_4D0F60()
+		mapFile = legacy.SelectQuestMapFile_4D0F60()
 	}
 	s.SwitchMap(mapFile)
 	s.setQuestMapName("")
@@ -224,7 +224,7 @@ func (s *Server) setupQuestGame() {
 	if !sub4D6F30() {
 		legacy.Nox_game_setQuestStage_4E3CD0(0)
 	}
-	legacy.Sub_4D0F30()
+	legacy.ResetQuestMapHistory_4D0F30()
 	noxflags.UnsetEngine(noxflags.EngineAdmin)
 	noxflags.UnsetGame(noxflags.GameNotQuest)
 	legacy.Sub_4D9CF0(255)

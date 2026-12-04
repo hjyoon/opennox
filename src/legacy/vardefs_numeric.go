@@ -72,27 +72,27 @@ var legacyWords = struct {
 	dword_5d4594_1556144                 legacyUint32
 	dword_5d4594_1563276                 legacyUint32
 
-	dword_5d4594_1568028  legacyUint32
-	dword_5d4594_1569672  legacyUint32
-	moverTypeIndex_81B128 legacyUint32 // GAME.EXE 0x511E60 caches the Mover object type.
-	dword_5d4594_2386848  legacyInt32
-	dword_5d4594_2386852  legacyUint32
-	dword_5d4594_2487532  legacyUint32
-	dword_5d4594_2487536  legacyUint32
-	dword_5d4594_2487540  legacyUint32
-	dword_5d4594_2487556  legacyUint32
-	dword_5d4594_2487560  legacyUint32
-	dword_5d4594_2487580  legacyUint32
-	dword_5d4594_2487652  legacyUint32
-	dword_5d4594_2488720  legacyUint32
-	dword_5d4594_2488724  legacyUint32
-	dword_5d4594_2489420  legacyUint32
-	dword_5d4594_2489424  legacyUint32
-	dword_5d4594_2489428  legacyUint32
-	dword_5d4594_2490508  legacyUint32
-	dword_5d4594_2491544  legacyUint32
-	dword_5d4594_2491552  legacyUint32
-	dword_5d4594_2523764  legacyUint32
+	dword_5d4594_1568028                 legacyUint32
+	dword_5d4594_1569672                 legacyUint32
+	moverTypeIndex_81B128                legacyUint32 // GAME.EXE 0x511E60 caches the Mover object type.
+	dword_5d4594_2386848                 legacyInt32
+	dword_5d4594_2386852                 legacyUint32
+	mapgenGridTableToken_833A80          legacyUint32 // GAME.EXE 0x520ED0 stores the grid row-table pointer.
+	mapgenGridHalfSize_833A84            legacyUint32 // GAME.EXE 0x520EBD stores the grid half-size.
+	mapgenGridSideSize_833A88            legacyUint32 // GAME.EXE 0x520EAD stores the side length.
+	mapgenScratchBufferToken_833A98      legacyUint32 // GAME.EXE 0x5213F4 stores the 0x2000-byte buffer pointer.
+	mapgenRoomListHeadToken_833A9C       legacyUint32 // GAME.EXE 0x521752 stores the room list head.
+	mapgenMaximumRoomDistanceBits_833AB0 legacyUint32 // GAME.EXE 0x525AFC stores the maximum room distance as float32.
+	mapgenPrefabStartCount_833AF8        legacyUint32 // GAME.EXE 0x525E33 stores the start count after limiting it to five.
+	dword_5d4594_2488720                 legacyUint32
+	dword_5d4594_2488724                 legacyUint32
+	scriptMergeFirstGlobalCount_8341E0   legacyUint32 // GAME.EXE 0x5421E0 stores the first script's global symbol count.
+	scriptMergeFirstStringCount_8341E4   legacyUint32 // GAME.EXE 0x54196F stores the first script's string count.
+	scriptMergeFirstFunctionCount_8341E8 legacyUint32 // GAME.EXE 0x541AF3 stores the first script's function count.
+	dword_5d4594_2490508                 legacyUint32
+	dword_5d4594_2491544                 legacyUint32
+	dword_5d4594_2491552                 legacyUint32
+	dword_5d4594_2523764                 legacyUint32
 
 	lightGridOriginX_85B7C8               legacyUint32
 	lightGridOriginY_85B7CC               legacyUint32
@@ -111,7 +111,7 @@ var legacyWords = struct {
 	viewportClipBottom_975D44             legacyUint32
 	mapgenPlacementOrdinal_97CB44         legacyUint32 // Prefab placement ordinal used in the group name at 00504781.
 	mapgenSelectedVariant_97CB68          legacyUint32
-	dword_5d4594_3835364                  legacyUint32
+	mapgenWallRebuildMode_97CB78          legacyUint32 // GAME.EXE 0x51D61B checks for wall rebuilding.
 	dword_5d4594_528252                   legacyUint32
 	dword_5d4594_528256                   legacyUint32
 	dword_5d4594_528260                   legacyUint32

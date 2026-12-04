@@ -100,7 +100,7 @@ func TestQuestMapPoolNativePreservesSortedNamesGroupsAndHistory(t *testing.T) {
 	previous := *head
 	*head = nativeListItem{next: head, prev: head, head: head}
 	t.Cleanup(func() { *head = previous })
-	count, clock := questMapFileGlobals4D0F60()
+	count, clock := questMapHistoryWords_4D0F60()
 	oldCount, oldClock := *count, *clock
 	oldFlags := Nox_mapToGameFlags
 	Nox_mapToGameFlags = func(mask int) noxflags.GameFlag { return noxflags.GameFlag(mask) }

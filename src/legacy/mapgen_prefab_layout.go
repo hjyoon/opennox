@@ -7,6 +7,17 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+const (
+	mapgenPrefabStartOrderOffset_833AB8   = 2487588 // GAME.EXE 0x525E3E initializes the shuffled start order.
+	mapgenPrefabStartCursorOffset_833ACC  = 2487608 // GAME.EXE 0x52628A advances the next start index.
+	mapgenFirstPrefabStartXOffset_833AD0  = 2487612 // GAME.EXE 0x525EB0 stores the first start's X coordinate.
+	mapgenFirstPrefabStartYOffset_833AD4  = 2487616 // GAME.EXE 0x525EBD stores the first start's Y coordinate.
+	mapgenFourthPrefabStartXOffset_833AE8 = 2487636 // GAME.EXE 0x5260CF stores the fourth start's X coordinate.
+	mapgenFourthPrefabStartYOffset_833AEC = 2487640 // GAME.EXE 0x5260D4 stores the fourth start's Y coordinate.
+	mapgenFifthPrefabStartXOffset_833AF0  = 2487644 // GAME.EXE 0x52609B clears the fifth start's X coordinate.
+	mapgenFifthPrefabStartYOffset_833AF4  = 2487648 // GAME.EXE 0x5260DA clears the fifth start's Y coordinate.
+)
+
 func mapgenDisplacedPosition(room, blocker *mapgenRoomGeometry) ([2]uint32, bool) {
 	x, y := int32(room.grid[0]), int32(room.grid[1])
 	bx, by := int32(blocker.grid[0]), int32(blocker.grid[1])
@@ -59,13 +70,13 @@ func shiftMapgenPrefabRoom(room, blocker *mapgenRoomGeometry) bool {
 	})
 }
 func mapgenPrefabStartCells() [10]*uint32 {
-	// The second and third position pairs use named C globals.
+	// The second and third pairs share addressable storage with native callers.
 	return [10]*uint32{
-		memmap.PtrUint32(0x5D4594, 2487612), memmap.PtrUint32(0x5D4594, 2487616),
-		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487620)), (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487624)),
-		(*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487628)), (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_2487632)),
-		memmap.PtrUint32(0x5D4594, 2487636), memmap.PtrUint32(0x5D4594, 2487640),
-		memmap.PtrUint32(0x5D4594, 2487644), memmap.PtrUint32(0x5D4594, 2487648),
+		memmap.PtrUint32(0x5D4594, mapgenFirstPrefabStartXOffset_833AD0), memmap.PtrUint32(0x5D4594, mapgenFirstPrefabStartYOffset_833AD4),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenSecondPrefabStartXBits_833AD8)), (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenSecondPrefabStartYBits_833ADC)),
+		(*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenThirdPrefabStartXBits_833AE0)), (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenThirdPrefabStartYBits_833AE4)),
+		memmap.PtrUint32(0x5D4594, mapgenFourthPrefabStartXOffset_833AE8), memmap.PtrUint32(0x5D4594, mapgenFourthPrefabStartYOffset_833AEC),
+		memmap.PtrUint32(0x5D4594, mapgenFifthPrefabStartXOffset_833AF0), memmap.PtrUint32(0x5D4594, mapgenFifthPrefabStartYOffset_833AF4),
 	}
 }
 
@@ -129,12 +140,12 @@ func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
 	theme := (*[mapgenThemeWordCount]legacyUint32)(unsafe.Pointer(raw))
 	count := min(int(int32(theme[21])), 5)
 	size := float32(mapgenRoomFloat(theme[16])) * 0.5
-	*memmap.PtrUint32(0x5D4594, 2487608) = 0
-	legacyWords.dword_5d4594_2487652 = legacyUint32(count)
+	*memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC) = 0
+	legacyWords.mapgenPrefabStartCount_833AF8 = legacyUint32(count)
 	if count <= 0 {
 		return
 	}
-	order := (*[5]uint32)(memmap.PtrOff(0x5D4594, 2487588))
+	order := (*[5]uint32)(memmap.PtrOff(0x5D4594, mapgenPrefabStartOrderOffset_833AB8))
 	random := func(low, high int) int {
 		return int(mapgenRandomRange(int32(low), int32(high)))
 	}
@@ -150,8 +161,8 @@ func prepareMapgenPrefabStarts(raw *mapgenDecorByte) {
 }
 func mapgenPositionPrefabRoom(raw *mapgenDecorByte, destination *mapgenDecorFloat) int64 {
 	room := (*mapgenRoomGeometry)(unsafe.Pointer(raw))
-	next := memmap.PtrUint32(0x5D4594, 2487608)
-	index := memmap.Uint32(0x5D4594, 2487588+4*uintptr(*next))
+	next := memmap.PtrUint32(0x5D4594, mapgenPrefabStartCursorOffset_833ACC)
+	index := memmap.Uint32(0x5D4594, mapgenPrefabStartOrderOffset_833AB8+4*uintptr(*next))
 	slots := mapgenPrefabStartCells()
 	start := [2]float32{math.Float32frombits(*slots[2*index]), math.Float32frombits(*slots[2*index+1])}
 	*next++

@@ -249,7 +249,7 @@ func nox_script_readWriteZzz_541670(cpath, cpath2, cdst *byte) int {
 		return 0
 	}
 	defer df.Close()
-	legacy.Nox_script_readWriteWww_5417C0(binfile.NewFile(f1), binfile.NewFile(f2), binfile.NewFile(df))
+	legacy.MergeMapScripts_5417C0(binfile.NewFile(f1), binfile.NewFile(f2), binfile.NewFile(df))
 	return 1
 }
 

@@ -147,7 +147,7 @@ func mapGenActualChild201(t *testing.T, mode string, lang int) {
 		calls++
 		return img
 	}
-	if legacy.Nox_xxx_compassGenStrings_4A9C80() != 1 || calls != 36 {
+	if legacy.LoadMapgenCompassImages_4A9C80() != 1 || calls != 36 {
 		t.Fatal("actual compass initialization")
 	}
 	legacy.Nox_xxx_gLoadImg = oldLoader

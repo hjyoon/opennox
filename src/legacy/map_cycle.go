@@ -118,7 +118,7 @@ func setMapCycleEnabled(value int32) int32 {
 	return value
 }
 
-func Sub_4D0DA0() {
+func ClearMapCycle_4D0DA0() {
 	clear(memmap.Slice(0x5d4594, mapCycleIndexOff)[:4*mapCycleModes])
 	clear(memmap.Slice(0x5d4594, mapCycleCountOff)[:4*mapCycleModes])
 }
@@ -134,7 +134,7 @@ func mapCycleIndex(mask int32) int32 {
 }
 
 func selectQuestMapList() int32 {
-	count, _ := questMapFileGlobals4D0F60()
+	count, _ := questMapHistoryWords_4D0F60()
 	*count = 0
 	suffix := memmap.Slice(0x587000, 192000)[:5]
 	for m := firstMapListItem(); m != nil && *count < 128; m = nextMapListItem(m) {
@@ -168,8 +168,8 @@ func selectQuestMapList() int32 {
 	return int32(*count)
 }
 
-func Sub_4D0F30() {
-	count, clock := questMapFileGlobals4D0F60()
+func ResetQuestMapHistory_4D0F30() {
+	count, clock := questMapHistoryWords_4D0F60()
 	*clock = 1000
 	for index := int32(0); index < int32(*count); index++ {
 		entry := questMapEntryNative4D0F60(index)
@@ -200,7 +200,7 @@ func checkMapFile4CFE10(name string) bool {
 	return true
 }
 
-func Nox_xxx_mapSelectFirst_4D0E00() { selectQuestMapList() }
+func BuildQuestMapHistory_4D0E00() { selectQuestMapList() }
 
 func Nox_xxx_getSomeMapName_4D0CF0() string { return alloc.GoString(nextMapCycleName()) }
 

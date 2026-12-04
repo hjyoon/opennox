@@ -42,7 +42,7 @@ func mergeScriptStrings(first, second, destination *binfile.File) int32 {
 	if !firstOK || !secondOK || countFirst < 0 || countSecond < 0 {
 		return 0
 	}
-	legacyWords.dword_5d4594_2489424 = legacyUint32(countFirst)
+	legacyWords.scriptMergeFirstStringCount_8341E4 = legacyUint32(countFirst)
 	writeScriptInt(countFirst+countSecond, destination)
 	for _, input := range [...]struct {
 		file  *binfile.File
@@ -94,7 +94,7 @@ func mergeScriptGlobals(first, second, destination *binfile.File) int32 {
 	if !firstOK || !secondOK || countFirst < 0 || countSecond < 4 {
 		return 0
 	}
-	legacyWords.dword_5d4594_2489420 = legacyUint32(countFirst)
+	legacyWords.scriptMergeFirstGlobalCount_8341E0 = legacyUint32(countFirst)
 	writeScriptInt(countFirst+countSecond-4, destination)
 	if !transferScriptPairHeader(first, second, destination, 4) ||
 		!copyScriptBytes(first, destination, 4*int64(countFirst)) ||
@@ -150,7 +150,7 @@ func mergeScriptFunctions(first, second, destination *binfile.File) int32 {
 	if !firstOK || !secondOK || countFirst < 2 || countSecond < 2 {
 		return 0
 	}
-	legacyWords.dword_5d4594_2489428 = legacyUint32(countFirst)
+	legacyWords.scriptMergeFirstFunctionCount_8341E8 = legacyUint32(countFirst)
 	writeScriptInt(countFirst+countSecond-2, destination)
 	result := mergeScriptGlobals(first, second, destination)
 	for mode, input := range [...]struct {
@@ -166,7 +166,7 @@ func mergeScriptFunctions(first, second, destination *binfile.File) int32 {
 }
 
 func mergeScriptFiles(first, second, destination *binfile.File) uintptr {
-	legacyWords.dword_5d4594_2489420, legacyWords.dword_5d4594_2489424, legacyWords.dword_5d4594_2489428 = 0, 0, 0
+	legacyWords.scriptMergeFirstGlobalCount_8341E0, legacyWords.scriptMergeFirstStringCount_8341E4, legacyWords.scriptMergeFirstFunctionCount_8341E8 = 0, 0, 0
 	if !transferScriptPairHeader(first, second, destination, 8) {
 		return 0
 	}
@@ -178,6 +178,6 @@ func mergeScriptFiles(first, second, destination *binfile.File) uintptr {
 	return 4
 }
 
-func Nox_script_readWriteWww_5417C0(first, second, destination *binfile.File) {
+func MergeMapScripts_5417C0(first, second, destination *binfile.File) {
 	mergeScriptFiles(first, second, destination)
 }

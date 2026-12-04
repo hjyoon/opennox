@@ -46,7 +46,7 @@ func relocateScriptBytecode(source, destination *binfile.File, relocate int32) i
 			global := scriptReadIntValue(source)
 			index := scriptReadIntValue(source)
 			if relocate != 0 && global != 0 && index >= 4 {
-				index += int32(legacyWords.dword_5d4594_2489420) - 4
+				index += int32(legacyWords.scriptMergeFirstGlobalCount_8341E0) - 4
 			}
 			writeScriptInt(opcode, destination)
 			writeScriptInt(global, destination)
@@ -55,7 +55,7 @@ func relocateScriptBytecode(source, destination *binfile.File, relocate int32) i
 			global := scriptReadIntValue(source)
 			index := int8(scriptReadIntValue(source))
 			if relocate != 0 && global != 0 {
-				index += int8(legacyWords.dword_5d4594_2489424)
+				index += int8(legacyWords.scriptMergeFirstStringCount_8341E4)
 			}
 			writeScriptInt(opcode, destination)
 			writeScriptInt(global, destination)
@@ -63,7 +63,7 @@ func relocateScriptBytecode(source, destination *binfile.File, relocate int32) i
 		case asm.OpPushInt, asm.OpPushString:
 			value := int8(scriptReadIntValue(source))
 			if asm.Op(opcode) == asm.OpPushString && relocate != 0 {
-				value += int8(legacyWords.dword_5d4594_2489424)
+				value += int8(legacyWords.scriptMergeFirstStringCount_8341E4)
 			}
 			writeScriptInt(opcode, destination)
 			writeScriptInt(int32(value), destination)
@@ -78,7 +78,7 @@ func relocateScriptBytecode(source, destination *binfile.File, relocate int32) i
 		case asm.OpCallBuiltin:
 			builtin := scriptReadIntValue(source)
 			if relocate != 0 && Nox_script_shouldReadMoreXxx(asm.Builtin(builtin)) {
-				adjustment := int32(legacyWords.dword_5d4594_2489428) - 2
+				adjustment := int32(legacyWords.scriptMergeFirstFunctionCount_8341E8) - 2
 				relocateScriptCallArgument(destination, -4, adjustment)
 				if Nox_script_shouldReadEvenMoreXxx(asm.Builtin(builtin)) {
 					relocateScriptCallArgument(destination, -12, adjustment)
@@ -90,7 +90,7 @@ func relocateScriptBytecode(source, destination *binfile.File, relocate int32) i
 		case asm.OpCallScript:
 			index := scriptReadIntValue(source)
 			if relocate != 0 {
-				index += int32(legacyWords.dword_5d4594_2489428) - 2
+				index += int32(legacyWords.scriptMergeFirstFunctionCount_8341E8) - 2
 			}
 			writeScriptInt(opcode, destination)
 			writeScriptInt(index, destination)

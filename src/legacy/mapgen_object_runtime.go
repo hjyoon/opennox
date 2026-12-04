@@ -82,18 +82,18 @@ func mapgenObjectPlacementProductionAccess() mapgenObjectPlacementAccess {
 }
 
 func selectMapgenObjectType(name string) {
-	selected := (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_3835388))
+	selected := (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90))
 	mapgenSelectObjectType(name, selected, func() int32 {
 		return int32(GetServer().S().Types.IndByID(name))
 	})
 }
 
 func spawnMapgenObject(point *mapgenWorldPoint) *server.Object {
-	extent := (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_3835392))
-	return mapgenPlaceObject(point, uint32(legacyAddressableWords.dword_5d4594_3835388), extent, mapgenObjectPlacementProductionAccess())
+	extent := (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenNextObjectExtent_97CB94))
+	return mapgenPlaceObject(point, uint32(legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90), extent, mapgenObjectPlacementProductionAccess())
 }
 
 func moveMapgenObject(object *server.Object, point *mapgenWorldPoint) *server.Object {
-	extent := (*uint32)(unsafe.Pointer(&legacyAddressableWords.dword_5d4594_3835392))
+	extent := (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenNextObjectExtent_97CB94))
 	return mapgenMoveObject(object, point, extent, mapgenObjectPlacementProductionAccess())
 }

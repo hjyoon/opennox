@@ -286,7 +286,7 @@ func loadRect(p unsafe.Pointer) image.Rectangle {
 	)
 }
 
-func (c *Client) updateWorldCursor_46B740(showWorldTooltip bool, mouseStates []int) {
+func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool, mouseStates []int) {
 	if gameGetPlayState() != 3 {
 		return
 	}
@@ -313,6 +313,10 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip bool, mouseStates []i
 	if inventoryInteraction == 6 {
 		c.Nox_client_setCursorType(gui.CursorRepair)
 		return
+	}
+	if pointerInWorld && mouseStates[input.NOX_MOUSE_LEFT] == int(input.NOX_MOUSE_LEFT_DOWN) &&
+		c.ClientPlayerUnit() != nil && c.dragndropGetItem() == nil {
+		c.Inp.CompleteWorldLeftTap()
 	}
 	// A press and its pointer movement can arrive in the same input batch.
 	// Resolve the target at the press position before picking up an item or
@@ -701,7 +705,8 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 		}
 		c.GUI.ActiveXXX = pointerWindow
 	}
-	c.updateWorldCursor_46B740(showWorldTooltip, mouseStates[:])
+	pointerInWorld := pointerWindow == nil && c.GUI.StackHead() == nil && c.GUI.Captured() == nil && c.GUI.WinYYY == nil
+	c.updateWorldCursor_46B740(showWorldTooltip, pointerInWorld, mouseStates[:])
 	if endWindowDrag == 1 {
 		c.GUI.WinYYY = nil
 	}

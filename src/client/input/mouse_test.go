@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"testing"
 
+	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/types"
 	"github.com/stretchr/testify/require"
@@ -237,4 +238,57 @@ func TestMouseStateCode(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestWorldTapsRetainPressPositionsWithoutReleaseFrames(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	h.SetDrawWinSize(image.Pt(640, 480))
+
+	first, second := image.Pt(210, 260), image.Pt(460, 160)
+	after := image.Pt(310, 275)
+	st.QueueInput(
+		&seat.MouseMoveEvent{Pos: first},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+		&seat.MouseMoveEvent{Pos: after},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
+		&seat.MouseMoveEvent{Pos: second},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
+	)
+	for _, pos := range []image.Point{first, second} {
+		h.Tick()
+		require.Equal(t, pos, h.GetMousePos())
+		h.CompleteWorldLeftTap()
+		require.Equal(t, pos, h.GetMousePos(), "the action still uses the press position")
+		require.Equal(t, NOX_MOUSE_LEFT_DOWN, h.GetMouseState(seat.MouseButtonLeft))
+		require.False(t, h.MouseAction(keybind.KeyLeftMouse, keybind.EventAction))
+		require.False(t, h.IsMousePressed(seat.MouseButtonLeft))
+	}
+	require.False(t, h.PollPendingControls())
+	h.Tick()
+	require.Zero(t, h.GetMouseState(seat.MouseButtonLeft))
+}
+
+func TestWorldTapRetainsInterleavedWheelAndHeldPress(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	h.SetDrawWinSize(image.Pt(640, 480))
+
+	st.QueueInput(
+		&seat.MouseMoveEvent{Pos: image.Pt(200, 150)},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+		&seat.MouseMoveEvent{Pos: image.Pt(250, 175)},
+		&seat.MouseWheelEvent{Wheel: 1},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
+	)
+	h.Tick()
+	h.CompleteWorldLeftTap()
+	require.True(t, h.IsMousePressed(seat.MouseButtonLeft))
+	h.Tick()
+	require.Equal(t, image.Pt(250, 175), h.GetMousePos())
+	require.Equal(t, int(NOX_MOUSE_WHEEL_UP), h.GetMouseWheel())
+	require.Equal(t, NOX_MOUSE_LEFT_DRAG_END, h.GetMouseState(seat.MouseButtonLeft))
 }

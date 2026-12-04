@@ -117,6 +117,12 @@ func (h *Handler) ApplyQueuedLeftRelease() bool {
 	return h.m.applyQueuedMouseRelease(NOX_MOUSE_LEFT)
 }
 
+// CompleteWorldLeftTap consumes a release queued with a press on the
+// gameplay surface. The press remains available to the current game tick.
+func (h *Handler) CompleteWorldLeftTap() {
+	h.m.completeWorldLeftTap()
+}
+
 // MouseAction checks if specific mouse action can be triggered.
 func (h *Handler) MouseAction(key keybind.Key, ev keybind.Event) bool {
 	return h.m.MouseAction(key, ev)

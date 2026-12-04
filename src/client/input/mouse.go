@@ -5,6 +5,7 @@ import (
 	"image"
 	"log/slog"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/opennox/libs/client/keybind"
@@ -482,6 +483,28 @@ func (h *mouseHandler) applyQueuedMouseRelease(btn MouseButton) bool {
 		return true
 	}
 	return false
+}
+
+func (h *mouseHandler) completeWorldLeftTap() {
+	press := &h.cur.btn[NOX_MOUSE_LEFT]
+	if press.state != NOX_MOUSE_LEFT_DOWN || !press.pressed || press.seq != h.prevSeq {
+		return
+	}
+	for i, event := range h.queue {
+		if event.Type == noxMouseEventMotion {
+			continue
+		}
+		if event.Type != noxMouseEventLeft || event.Pressed {
+			return
+		}
+		// Gameplay reads the press and has no release action. Keep the
+		// motion and press position and leave later controls in order.
+		press.pressed = false
+		h.prev.btn[NOX_MOUSE_LEFT] = *press
+		h.logMouseEdgeRead(event, h.prevSeq)
+		h.queue = slices.Delete(h.queue, i, i+1)
+		return
+	}
 }
 
 func (h *mouseHandler) MouseAction(key keybind.Key, ev keybind.Event) bool {

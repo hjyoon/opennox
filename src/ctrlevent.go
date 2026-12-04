@@ -591,7 +591,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 					setCoopPaused_413A00(1)
 					v41 := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "Ctrlevnt.c")
 					v40 := strMan.GetStringInFile("SelChar.c:LoadLabel", "Ctrlevnt.c")
-					NewDialogWindow(nil, v40, v41, gui.DialogYesButton|gui.DialogNoButton|gui.DialogFlag6, func() {
+					NewDialogWindow(nil, v40, v41, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse, func() {
 						setCoopPaused_413A00(0)
 						clientLoadCoopGame(common.SaveAuto)
 					}, func() {

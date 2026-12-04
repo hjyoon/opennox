@@ -124,7 +124,7 @@ func (st *westwoodOnlineScreen) showRegistration() {
 	st.dialog = dialog
 	dialog.SetFunc93(st.key)
 	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		if st.attempt != nil || sub44A4A0() {
+		if st.attempt != nil || hasModalDialog_44A4A0() {
 			return nil
 		}
 		switch ev := ev.(type) {

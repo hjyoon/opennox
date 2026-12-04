@@ -154,7 +154,7 @@ func showShopInsufficientGold(amount int32) {
 	args := [...]formatValue{{number: amount}}
 	formatWithArgs(text, 0x3fffffff, clientShopText("NotEnoughGold"), formatArguments{values: args[:]})
 	title := alloc.GoString16(clientShopText("ShopInformationTitle"))
-	Nox_xxx_dialogMsgBoxCreate_449A10(shopWindow, title, alloc.GoString16(text), 33, nil, nil)
+	OpenModalDialog_449A10(shopWindow, title, alloc.GoString16(text), 33, nil, nil)
 	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
 }
 

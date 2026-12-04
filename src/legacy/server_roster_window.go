@@ -168,7 +168,7 @@ func handleServerRosterEvent(event int, sender *gui.Window) {
 	case 10509:
 		prompt := alloc.GoString16(loadLocalizedString("NewName", serverPlayersStringsFile))
 		title := alloc.GoString16(loadLocalizedString("Rename", serverPlayersStringsFile))
-		Nox_xxx_dialogMsgBoxCreate_449A10(root, title, prompt, gui.DialogFlags(163), nil, nil)
+		OpenModalDialog_449A10(root, title, prompt, gui.DialogFlags(163), nil, nil)
 	case 10507, 4001:
 		teams := root.ChildByID(10502)
 		if teams == nil {
@@ -184,7 +184,7 @@ func handleServerRosterEvent(event int, sender *gui.Window) {
 				joinServerRosterTeam(team)
 			}
 		} else {
-			name := (*uint16)(alloc.PointerFromNativeWord(Sub_449E60(-88)))
+			name := (*uint16)(alloc.PointerFromNativeWord(ModalDialogEntryTextPointer_449E60(-88)))
 			if team != nil && name != nil && serverRosterTeamByName(name) == nil {
 				renameServerRosterTeam(team, name)
 			}

@@ -19,7 +19,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 	closed = ItemAmountCancel4BFE40() != 0
 	closed = closeQuickbar() != 0 || closed
 	closed = closeInventoryIdentify() || closed
-	if Sub_44A4E0() != 0 || closed {
+	if CancelModalDialog_44A4E0() != 0 || closed {
 		return
 	}
 	switch clientUIWords.shop_mode {

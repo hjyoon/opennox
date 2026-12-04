@@ -157,7 +157,7 @@ func clientInformPacket(data []byte) int {
 	case 0x11:
 		message := informString("Noxworld.c:ErrChangedClass", 51)
 		title := informString("guiserv.c:Notice", 50)
-		Nox_xxx_dialogMsgBoxCreate_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)
+		OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)
 	case 0x15:
 		var text [256]uint16
 		formatWithArgs(&text[0], 0x3fffffff, informString("GeneralPrint:AdvanceToStage1", 281), formatArguments{values: []formatValue{{number: int32(value)}}})

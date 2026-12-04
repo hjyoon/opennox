@@ -7694,7 +7694,7 @@ func (sc *e2eScenario) ClickSaveLoad(name string) {
 
 func (sc *e2eScenario) ClickDialogYes(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
-		dialog := nox_gui_curDialog_830224
+		dialog := activeModalDialog_69F0A4
 		if dialog != nil && !dialog.GetFlags().IsHidden() {
 			yes := dialog.ChildByID(guiDialogYesID)
 			if yes != nil && !yes.GetFlags().IsHidden() && yes.GetFlags().IsEnabled() {
@@ -7706,7 +7706,7 @@ func (sc *e2eScenario) ClickDialogYes(name string) {
 			!unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) &&
 			update.State != server.PlayerState3 && update.State != server.PlayerState4
 	}, func() {
-		dialog := nox_gui_curDialog_830224
+		dialog := activeModalDialog_69F0A4
 		if dialog == nil || dialog.GetFlags().IsHidden() {
 			e2eLog.Printf("CONFIRMATION: autosave reload proceeded without a dialog")
 			return

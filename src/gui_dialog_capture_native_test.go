@@ -23,12 +23,12 @@ func TestGame1SplitDialogRestoresCaptureAndFocus(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			oldClient := noxClient
-			oldDialog, oldOwner := nox_gui_curDialog_830224, dword_5d4594_830228
-			oldFocus, oldCapture := dword_5d4594_830232, dword_5d4594_830236
+			oldDialog, oldOwner := activeModalDialog_69F0A4, modalDialogOwner_69F0A8
+			oldFocus, oldCapture := modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0
 			t.Cleanup(func() {
 				noxClient = oldClient
-				nox_gui_curDialog_830224, dword_5d4594_830228 = oldDialog, oldOwner
-				dword_5d4594_830232, dword_5d4594_830236 = oldFocus, oldCapture
+				activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = oldDialog, oldOwner
+				modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0 = oldFocus, oldCapture
 			})
 
 			g := gui.NewHigh(nil)
@@ -55,8 +55,8 @@ func TestGame1SplitDialogRestoresCaptureAndFocus(t *testing.T) {
 			if !prior.Capture(true) || dialog.StackPush() != 0 {
 				t.Fatal("could not prepare a captured window and live dialog")
 			}
-			nox_gui_curDialog_830224, dword_5d4594_830228 = dialog, prior
-			dword_5d4594_830232, dword_5d4594_830236 = prior, g.Captured()
+			activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = dialog, prior
+			modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0 = prior, g.Captured()
 			prior.Capture(false)
 			wantCapture, wantFocus := prior, prior
 			if tc.dead {
@@ -93,10 +93,10 @@ func TestGame1SplitDialogRestoresCaptureAndFocus(t *testing.T) {
 			if got := g.Focused(); got != wantFocus || (!tc.dead && !focusAfterDestroy) {
 				t.Errorf("focused window = %p, want %p after destroying dialog, order=%t", got, wantFocus, focusAfterDestroy)
 			}
-			if !dialog.Flags.Has(gui.StatusDestroyed) || nox_gui_curDialog_830224 != nil ||
-				dword_5d4594_830228 != nil || dword_5d4594_830236 != nil || noxClient.Cursor != gui.CursorSelect {
+			if !dialog.Flags.Has(gui.StatusDestroyed) || activeModalDialog_69F0A4 != nil ||
+				modalDialogOwner_69F0A8 != nil || modalDialogPreviousCapture_69F0B0 != nil || noxClient.Cursor != gui.CursorSelect {
 				t.Errorf("close did not clear dialog state or restore cursor: dialog=%p owner=%p saved capture=%p cursor=%d",
-					nox_gui_curDialog_830224, dword_5d4594_830228, dword_5d4594_830236, noxClient.Cursor)
+					activeModalDialog_69F0A4, modalDialogOwner_69F0A8, modalDialogPreviousCapture_69F0B0, noxClient.Cursor)
 			}
 		})
 	}

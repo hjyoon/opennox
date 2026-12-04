@@ -64,11 +64,11 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 	gui.MainBg = g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	g.NewWindowRaw(gui.MainBg, gui.StatusEnabled, 0, 0, 10, 10, nil).SetID(99)
 	var events []string
-	legacy.Sub_44A4A0 = func() int { return 1 }
-	legacy.Sub_449E00 = func(string) int { events = append(events, "title"); return 1 }
-	legacy.Sub_449E30 = func(string) int { events = append(events, "text"); return 1 }
-	legacy.Sub_449EA0 = func(flags gui.DialogFlags) { events = append(events, fmt.Sprintf("buttons:%d", flags)) }
-	legacy.Sub_44A360 = func(size int) { events = append(events, fmt.Sprintf("font:%d", size)) }
+	legacy.HasModalDialog_44A4A0 = func() int { return 1 }
+	legacy.SetModalDialogTitle_449E00 = func(string) int { events = append(events, "title"); return 1 }
+	legacy.SetModalDialogText_449E30 = func(string) int { events = append(events, "text"); return 1 }
+	legacy.SetModalDialogFlags_449EA0 = func(flags gui.DialogFlags) { events = append(events, fmt.Sprintf("buttons:%d", flags)) }
+	legacy.SetModalDialogFont_44A360 = func(size int) { events = append(events, fmt.Sprintf("font:%d", size)) }
 	var now uint64 = 5000
 	legacy.PlatformTicks = func() uint64 { return now }
 	startNoxWorldJoin()
@@ -149,8 +149,8 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		text, free := alloc.CString16High("abcdefghXYZ")
 		defer free()
 		entry.Func94(gui.AsWindowEvent(0x401E, uintptr(unsafe.Pointer(text)), 0))
-		nox_gui_curDialog_830224 = root
-		*memmap.PtrUint32(0x5D4594, 830240) = 7
+		activeModalDialog_69F0A4 = root
+		*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = 7
 		noxWorldJoinDialogOK()
 		if err := peer.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
 			t.Fatal(err)

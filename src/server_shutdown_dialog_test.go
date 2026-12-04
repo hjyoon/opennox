@@ -38,7 +38,7 @@ func TestDedicatedServerShutdownDoesNotLoadLocalDialog(t *testing.T) {
 						}
 						if fn, ok := call.Fun.(*ast.Ident); ok {
 							guardedDialog = guardedDialog || fn.Name == "NewDialogWindow"
-							guardedFont = guardedFont || fn.Name == "sub_44A360"
+							guardedFont = guardedFont || fn.Name == "setModalDialogFont_44A360"
 						}
 						return true
 					})
@@ -53,7 +53,7 @@ func TestDedicatedServerShutdownDoesNotLoadLocalDialog(t *testing.T) {
 				switch fn.Name {
 				case "NewDialogWindow":
 					dialog = call.Pos()
-				case "sub_44A360":
+				case "setModalDialogFont_44A360":
 					font = call.Pos()
 				}
 			}

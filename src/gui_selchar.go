@@ -238,20 +238,20 @@ func setInGameHUDHidden_477530(hidden bool) {
 
 func dismissActiveDialog_44A400() {
 	c := noxClient
-	if win1 := nox_gui_curDialog_830224; win1 != nil {
-		g := win1.GUI()
-		if previous := dword_5d4594_830236; g.OwnsWindow(previous) {
+	if dialog := activeModalDialog_69F0A4; dialog != nil {
+		g := dialog.GUI()
+		if previous := modalDialogPreviousCapture_69F0B0; g.OwnsWindow(previous) {
 			previous.Capture(true)
 		}
-		dword_5d4594_830236 = nil
-		win1.StackPop()
-		win1.Capture(false)
-		win1.Destroy()
-		if previous := dword_5d4594_830232; g.OwnsWindow(previous) && !previous.Flags.Has(gui.StatusDestroyed) {
+		modalDialogPreviousCapture_69F0B0 = nil
+		dialog.StackPop()
+		dialog.Capture(false)
+		dialog.Destroy()
+		if previous := modalDialogDismissFocus_69F0AC; g.OwnsWindow(previous) && !previous.Flags.Has(gui.StatusDestroyed) {
 			g.Focus(previous)
 		}
-		nox_gui_curDialog_830224 = nil
-		dword_5d4594_830228 = nil
+		activeModalDialog_69F0A4 = nil
+		modalDialogOwner_69F0A8 = nil
 		c.Nox_client_setCursorType(gui.CursorSelect)
 		c.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
 	}
@@ -931,7 +931,7 @@ func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui
 				campaignSaveWindow_6DCB7C.Capture(false)
 				msg := strMan.GetStringInFile("GUISave.c:OverwriteSaveMessage", "GUISave.c")
 				title := strMan.GetStringInFile("GUISave.c:OverwriteSaveTitle", "GUISave.c")
-				NewDialogWindow(campaignSaveWindow_6DCB7C, title, msg, gui.DialogYesButton|gui.DialogNoButton|gui.DialogFlag6, func() {
+				NewDialogWindow(campaignSaveWindow_6DCB7C, title, msg, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse, func() {
 					name := alloc.GoStringS(pathArr[:])
 					SaveCoop(name)
 					hideCampaignSaveWindow_46D6F0()
@@ -989,7 +989,7 @@ func loadSelectedCampaignSave_46CBD0() {
 	saveName := datapath.SaveNameFromPath(alloc.GoStringS(campaignSaveSlots_6D8588[i].PathBuf[:]))
 	if !clientLoadCoopGame(saveName) {
 		errorTitle := strMan.GetStringInFile("SaveErrorTitle", "GUISave.c")
-		NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+		NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 	}
 	if sub_450560() {
 		sub_4505B0()

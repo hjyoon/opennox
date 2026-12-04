@@ -93,7 +93,7 @@ func sub_446190() {
 					v3 := strMan.GetStringInFile("ShuttingDown", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
 					v2 := strMan.GetStringInFile("Wolchat.c:PleaseWait", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
 					NewDialogWindow(nil, v2, v3, 0, nil, nil)
-					sub_44A360(1)
+					setModalDialogFont_44A360(1)
 				}
 				goto LABEL_20
 			}
@@ -129,6 +129,6 @@ func clientLoadCoopAuto445B40() int {
 		return 1
 	}
 	str := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "guiquit.c")
-	NewDialogWindow(nil, str, str, gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+	NewDialogWindow(nil, str, str, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 	return 1
 }

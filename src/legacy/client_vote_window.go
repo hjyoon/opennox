@@ -275,7 +275,7 @@ func openClientVoteWindow_48CB10(mode int32) uintptr {
 		if p := LocalClientPlayer_853BB0(); p != nil && p.QuestParticipation == 0 {
 			message := voteText("GUIVote.c:NotAllowedVote", 452)
 			title := voteText("guiquit.c:Vote", 451)
-			Nox_xxx_dialogMsgBoxCreate_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)
+			OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)
 			return 0
 		}
 		players.Hide()

@@ -99,9 +99,9 @@ func applyServerOptionsFromWindow() {
 			if int16(mode) >= 0 && count < 2 {
 				message := loadLocalizedString("NeedTeams", serverOptionsStringsFile)
 				title := memmapWideText(1046560)
-				Nox_xxx_dialogMsgBoxCreate_449A10(root, title, alloc.GoString16(message), gui.DialogFlags(56),
+				OpenModalDialog_449A10(root, title, alloc.GoString16(message), gui.DialogFlags(56),
 					func() { finishServerOptionApply() }, nil)
-				Sub_44A360(1)
+				SetModalDialogFont_44A360(1)
 				return
 			}
 			tooManyTeams = count > 2
@@ -111,8 +111,8 @@ func applyServerOptionsFromWindow() {
 		if tooManyTeams {
 			message := loadLocalizedString("TooManyTeams", serverOptionsStringsFile)
 			title := loadLocalizedString("Notice", serverOptionsStringsFile)
-			Nox_xxx_dialogMsgBoxCreate_449A10(root, alloc.GoString16(title), alloc.GoString16(message), gui.DialogFlags(33), nil, nil)
-			Sub_44A360(1)
+			OpenModalDialog_449A10(root, alloc.GoString16(title), alloc.GoString16(message), gui.DialogFlags(33), nil, nil)
+			SetModalDialogFont_44A360(1)
 			return
 		}
 	}

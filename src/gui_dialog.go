@@ -32,21 +32,23 @@ const (
 	guiDialogHelpID       = 4010
 )
 
+const modalDialogFlagsOffset_69F0B4 = 830240
+
 var (
-	nox_gui_curDialog_830224 *gui.Window
-	dword_5d4594_830228      *gui.Window
-	dword_5d4594_830232      *gui.Window
-	dword_5d4594_830236      *gui.Window
-	func_5D4594_830220       func()
-	func_5d4594_830216       func()
+	activeModalDialog_69F0A4          *gui.Window
+	modalDialogOwner_69F0A8           *gui.Window
+	modalDialogDismissFocus_69F0AC    *gui.Window
+	modalDialogPreviousCapture_69F0B0 *gui.Window
+	modalDialogConfirm_69F0A0         func()
+	modalDialogCancel_69F09C          func()
 )
 
-func sub_44A4A0() int {
-	return bool2int(nox_gui_curDialog_830224 != nil)
+func hasModalDialogLegacy_44A4A0() int {
+	return bool2int(activeModalDialog_69F0A4 != nil)
 }
 
-func sub44A4A0() bool {
-	return nox_gui_curDialog_830224 != nil
+func hasModalDialog_44A4A0() bool {
+	return activeModalDialog_69F0A4 != nil
 }
 
 func winNewDialogID(win *gui.Window, id strman.ID, file string) {
@@ -54,31 +56,32 @@ func winNewDialogID(win *gui.Window, id strman.ID, file string) {
 	NewDialogWindow(win, "", str, 0, nil, nil)
 }
 
-func NewDialogWindow(a1 *gui.Window, title string, text string, flags gui.DialogFlags, a5, a6 func()) {
-	g := a1.GUI()
-	if g == nil {
-		g = noxClient.GUI
+// NewDialogWindow opens or updates the modal dialog from GAME.EXE 00449A10.
+func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.DialogFlags, confirm, cancel func()) {
+	dialogGUI := owner.GUI()
+	if dialogGUI == nil {
+		dialogGUI = noxClient.GUI
 	}
-	if nox_gui_curDialog_830224 != nil && func_5d4594_830216 != nil {
-		func_5d4594_830216()
+	if activeModalDialog_69F0A4 != nil && modalDialogCancel_69F09C != nil {
+		modalDialogCancel_69F09C()
 	}
-	dword_5d4594_830228 = a1
-	dword_5d4594_830232 = nil
-	func_5D4594_830220 = a5
-	func_5d4594_830216 = a6
-	if nox_gui_curDialog_830224 != nil {
-		sub449EA0(flags)
+	modalDialogOwner_69F0A8 = owner
+	modalDialogDismissFocus_69F0AC = nil
+	modalDialogConfirm_69F0A0 = confirm
+	modalDialogCancel_69F09C = cancel
+	if activeModalDialog_69F0A4 != nil {
+		setModalDialogFlags_449EA0(flags)
 		if title != "" {
-			sub449E00(title)
+			setModalDialogTitle_449E00(title)
 		}
 		if text != "" {
-			sub449E30(text)
+			setModalDialogText_449E30(text)
 		}
 		return
 	}
-	*memmap.PtrUint32(0x5D4594, 830240) = 0
+	*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = 0
 	lang := strMan.Lang()
-	if g.Render().FontHeight(nil) > 10 {
+	if dialogGUI.Render().FontHeight(nil) > 10 {
 		lang = 2
 	}
 	wfile := "dlg.wnd"
@@ -87,131 +90,131 @@ func NewDialogWindow(a1 *gui.Window, title string, text string, flags gui.Dialog
 	//if lang == xxx {
 	//	wfile = "ldlg.wnd"
 	//}
-	dia := newWindowFromFile(g, wfile, nox_xxx_windowDlgProc_449CA0)
-	nox_gui_curDialog_830224 = dia
-	if dia == nil {
+	dialog := newWindowFromFile(dialogGUI, wfile, handleModalDialogEvent_449CA0)
+	activeModalDialog_69F0A4 = dialog
+	if dialog == nil {
 		return
 	}
-	dia.SetFunc93(sub_449BE0)
-	dia.ChildByID(guiDialogTextEntry1ID).SetFunc93(sub_449C30)
-	dia.ChildByID(guiDialogTextEntry2ID).SetFunc93(sub_449C30)
+	dialog.SetFunc93(handleModalDialogKey_449BE0)
+	dialog.ChildByID(guiDialogTextEntry1ID).SetFunc93(handleModalDialogEntry_449C30)
+	dialog.ChildByID(guiDialogTextEntry2ID).SetFunc93(handleModalDialogEntry_449C30)
 	if title != "" {
-		dia.ChildByID(guiDialogTitleID).Func94(&gui.StaticTextSetText{Str: title, Val: -1})
+		dialog.ChildByID(guiDialogTitleID).Func94(&gui.StaticTextSetText{Str: title, Val: -1})
 	}
 	if text != "" {
-		dia.ChildByID(guiDialogTextID).Func94(&gui.StaticTextSetText{Str: text, Val: -1})
+		dialog.ChildByID(guiDialogTextID).Func94(&gui.StaticTextSetText{Str: text, Val: -1})
 	}
-	dia.SetParent(nil)
-	dia.ShowModal()
-	dia.StackPush()
-	vsz := videoGetWindowSize()
-	sz := dia.Size()
-	dia.SetPos(image.Pt((vsz.X-sz.X)/2, (vsz.Y-sz.Y)/2))
-	sub449EA0(flags)
-	prev := g.Captured()
-	dword_5d4594_830236 = prev
-	if prev != nil {
-		prev.Capture(false)
+	dialog.SetParent(nil)
+	dialog.ShowModal()
+	dialog.StackPush()
+	viewportSize := videoGetWindowSize()
+	dialogSize := dialog.Size()
+	dialog.SetPos(image.Pt((viewportSize.X-dialogSize.X)/2, (viewportSize.Y-dialogSize.Y)/2))
+	setModalDialogFlags_449EA0(flags)
+	previousCapture := dialogGUI.Captured()
+	modalDialogPreviousCapture_69F0B0 = previousCapture
+	if previousCapture != nil {
+		previousCapture.Capture(false)
 	}
 }
 
-func sub449E00(a1 string) int {
-	v1 := nox_gui_curDialog_830224.ChildByID(4005)
-	return gui.EventRespInt(v1.Func94(&gui.StaticTextSetText{Str: a1, Val: -1}))
+func setModalDialogTitle_449E00(title string) int {
+	titleControl := activeModalDialog_69F0A4.ChildByID(4005)
+	return gui.EventRespInt(titleControl.Func94(&gui.StaticTextSetText{Str: title, Val: -1}))
 }
 
-func sub449E30(a1 string) int {
-	v1 := nox_gui_curDialog_830224.ChildByID(4004)
-	return gui.EventRespInt(v1.Func94(&gui.StaticTextSetText{Str: a1, Val: -1}))
+func setModalDialogText_449E30(text string) int {
+	textControl := activeModalDialog_69F0A4.ChildByID(4004)
+	return gui.EventRespInt(textControl.Func94(&gui.StaticTextSetText{Str: text, Val: -1}))
 }
 
-func sub_449E60(a1 int8) uintptr {
-	resp := sub449E60(a1)
+func modalDialogEntryTextPointer_449E60(entrySelector int8) uintptr {
+	resp := modalDialogEntryTextResponse_449E60(entrySelector)
 	if resp == nil {
 		return 0
 	}
 	return resp.EventRespC()
 }
 
-func sub449E60(a1 int8) gui.WindowEventResp {
-	var v1 *gui.Window
-	if a1 >= 0 {
-		v1 = nox_gui_curDialog_830224.ChildByID(guiDialogTextEntry1ID)
+func modalDialogEntryTextResponse_449E60(entrySelector int8) gui.WindowEventResp {
+	var entry *gui.Window
+	if entrySelector >= 0 {
+		entry = activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry1ID)
 	} else {
-		v1 = nox_gui_curDialog_830224.ChildByID(guiDialogTextEntry2ID)
+		entry = activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry2ID)
 	}
-	return v1.Func94(gui.AsWindowEvent(0x401d, 0, 0))
+	return entry.Func94(gui.AsWindowEvent(0x401d, 0, 0))
 }
 
-func sub449EA0(flags gui.DialogFlags) {
-	dflags := flags ^ gui.DialogFlags(*memmap.PtrUint16(0x5D4594, 830240))
-	if dflags.Has(gui.DialogOKButton) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogOKID).ToggleHidden()
+func setModalDialogFlags_449EA0(flags gui.DialogFlags) {
+	changedFlags := flags ^ gui.DialogFlags(*memmap.PtrUint16(0x5D4594, modalDialogFlagsOffset_69F0B4))
+	if changedFlags.Has(gui.DialogOKButton) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogOKID).ToggleHidden()
 	}
-	if dflags.Has(gui.DialogCancelButton) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogCancelID).ToggleHidden()
+	if changedFlags.Has(gui.DialogCancelButton) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogCancelID).ToggleHidden()
 	}
-	if dflags.Has(gui.DialogDisconnectButton) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogDisconnectID).ToggleHidden()
+	if changedFlags.Has(gui.DialogDisconnectButton) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogDisconnectID).ToggleHidden()
 	}
-	if dflags.Has(gui.DialogHelpButton) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogHelpID).ToggleHidden()
+	if changedFlags.Has(gui.DialogHelpButton) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogHelpID).ToggleHidden()
 	}
-	if dflags.Has(gui.DialogYesButton) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogYesID).ToggleHidden()
+	if changedFlags.Has(gui.DialogYesButton) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogYesID).ToggleHidden()
 	}
-	if dflags.Has(gui.DialogNoButton) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogNoID).ToggleHidden()
+	if changedFlags.Has(gui.DialogNoButton) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogNoID).ToggleHidden()
 	}
-	if dflags.Has(gui.DialogTextEntry1) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogTextEntry1ID).ToggleHidden()
+	if changedFlags.Has(gui.DialogTextEntry1) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry1ID).ToggleHidden()
 	}
-	if dflags.Has(gui.DialogTextEntry2) {
-		nox_gui_curDialog_830224.ChildByID(guiDialogTextEntry2ID).ToggleHidden()
+	if changedFlags.Has(gui.DialogTextEntry2) {
+		activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry2ID).ToggleHidden()
 	}
 	if flags.Has(gui.DialogLockMouse) {
-		off := nox_gui_curDialog_830224.Offs()
-		end := nox_gui_curDialog_830224.End()
+		off := activeModalDialog_69F0A4.Offs()
+		end := activeModalDialog_69F0A4.End()
 		noxClient.SetMouseBounds(image.Rect(off.X, off.Y, end.X, end.Y))
 	} else {
 		sz := videoGetWindowSize()
 		noxClient.SetMouseBounds(image.Rect(0, 0, sz.X-1, sz.Y-1))
 	}
-	*memmap.PtrUint32(0x5D4594, 830240) = uint32(flags)
+	*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = uint32(flags)
 }
 
-func nox_gui_dialogUnsetFlags_830224(a1 gui.DialogFlags) {
-	if a1.Has(gui.DialogOKButton) {
-		nox_gui_curDialog_830224.ChildByID(4001).Hide()
+func clearModalDialogFlags_44A200(flags gui.DialogFlags) {
+	if flags.Has(gui.DialogOKButton) {
+		activeModalDialog_69F0A4.ChildByID(4001).Hide()
 	}
-	if a1.Has(gui.DialogCancelButton) {
-		nox_gui_curDialog_830224.ChildByID(4002).Hide()
+	if flags.Has(gui.DialogCancelButton) {
+		activeModalDialog_69F0A4.ChildByID(4002).Hide()
 	}
-	if a1.Has(gui.DialogDisconnectButton) {
-		nox_gui_curDialog_830224.ChildByID(4009).Hide()
+	if flags.Has(gui.DialogDisconnectButton) {
+		activeModalDialog_69F0A4.ChildByID(4009).Hide()
 	}
-	if a1.Has(gui.DialogHelpButton) {
-		nox_gui_curDialog_830224.ChildByID(4010).Hide()
+	if flags.Has(gui.DialogHelpButton) {
+		activeModalDialog_69F0A4.ChildByID(4010).Hide()
 	}
-	if a1.Has(gui.DialogYesButton) {
-		nox_gui_curDialog_830224.ChildByID(4007).Hide()
+	if flags.Has(gui.DialogYesButton) {
+		activeModalDialog_69F0A4.ChildByID(4007).Hide()
 	}
-	if a1.Has(gui.DialogNoButton) {
-		nox_gui_curDialog_830224.ChildByID(4006).Hide()
+	if flags.Has(gui.DialogNoButton) {
+		activeModalDialog_69F0A4.ChildByID(4006).Hide()
 	}
-	if a1.Has(gui.DialogTextEntry1) {
-		nox_gui_curDialog_830224.ChildByID(4003).Hide()
+	if flags.Has(gui.DialogTextEntry1) {
+		activeModalDialog_69F0A4.ChildByID(4003).Hide()
 	}
-	if a1.Has(gui.DialogTextEntry2) {
-		nox_gui_curDialog_830224.ChildByID(4008).Hide()
+	if flags.Has(gui.DialogTextEntry2) {
+		activeModalDialog_69F0A4.ChildByID(4008).Hide()
 	}
-	if a1.Has(gui.DialogLockMouse) {
+	if flags.Has(gui.DialogLockMouse) {
 		noxClient.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
 	}
-	*memmap.PtrUint32(0x5D4594, 830240) &^= uint32(a1)
+	*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) &^= uint32(flags)
 }
 
-func sub_449BE0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleModalDialogKey_449BE0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	default:
 		return nil
@@ -227,21 +230,21 @@ func sub_449BE0(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	}
 }
 
-func sub_449C30(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleModalDialogEntry_449C30(entry *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case gui.WindowKeyPress:
 		if ev.Key == keybind.KeyEnter {
-			dia := nox_gui_curDialog_830224
-			bok := dia.ChildByID(guiDialogOKID)
-			if bok.GetFlags().IsEnabled() && !bok.GetFlags().IsHidden() {
-				dia.Func94(&WindowEvent0x4007{Win: bok})
+			dialog := activeModalDialog_69F0A4
+			okButton := dialog.ChildByID(guiDialogOKID)
+			if okButton.GetFlags().IsEnabled() && !okButton.GetFlags().IsHidden() {
+				dialog.Func94(&WindowEvent0x4007{Win: okButton})
 			}
 		}
 	}
-	return legacy.Nox_xxx_wndEditProc_487D70(a1, ev)
+	return legacy.Nox_xxx_wndEditProc_487D70(entry, ev)
 }
 
-func nox_xxx_windowDlgProc_449CA0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	default:
 		return nil
@@ -250,26 +253,26 @@ func nox_xxx_windowDlgProc_449CA0(a1 *gui.Window, ev gui.WindowEvent) gui.Window
 	case *WindowEvent0x4007:
 		switch ev.Win.ID() {
 		case guiDialogOKID, guiDialogYesID: // OK or Yes
-			if memmap.Uint8(0x5D4594, 830240)&0x20 != 0 {
-				nox_gui_curDialog_830224.StackPop()
+			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 != 0 {
+				activeModalDialog_69F0A4.StackPop()
 			}
-			dword_5d4594_830228.Func94(ev)
-			if func_5D4594_830220 != nil {
-				func_5D4594_830220()
+			modalDialogOwner_69F0A8.Func94(ev)
+			if modalDialogConfirm_69F0A0 != nil {
+				modalDialogConfirm_69F0A0()
 			}
-			if memmap.Uint8(0x5D4594, 830240)&0x20 == 0 {
+			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 == 0 {
 				return nil
 			}
 			dismissActiveDialog_44A400()
 		case guiDialogCancelID, guiDialogNoID: // Cancel or No
-			if memmap.Uint8(0x5D4594, 830240)&0x20 != 0 {
-				nox_gui_curDialog_830224.StackPop()
+			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 != 0 {
+				activeModalDialog_69F0A4.StackPop()
 			}
-			dword_5d4594_830228.Func94(ev)
-			if func_5d4594_830216 != nil {
-				func_5d4594_830216()
+			modalDialogOwner_69F0A8.Func94(ev)
+			if modalDialogCancel_69F09C != nil {
+				modalDialogCancel_69F09C()
 			}
-			if memmap.Uint8(0x5D4594, 830240)&0x20 == 0 {
+			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 == 0 {
 				return nil
 			}
 			dismissActiveDialog_44A400()
@@ -277,38 +280,38 @@ func nox_xxx_windowDlgProc_449CA0(a1 *gui.Window, ev gui.WindowEvent) gui.Window
 			sub_41E300(9)
 			v5 := legacy.Sub_41E2F0()
 			legacy.Sub_41DA70(v5, 8)
-			nox_gui_dialogUnsetFlags_830224(gui.DialogDisconnectButton)
+			clearModalDialogFlags_44A200(gui.DialogDisconnectButton)
 			dismissActiveDialog_44A400()
 		case guiDialogHelpID: // Help
-			dword_5d4594_830228.Func94(ev)
+			modalDialogOwner_69F0A8.Func94(ev)
 		}
 		return nil
 	}
 }
 
-func sub_44A4E0() int {
-	if !sub44A4A0() {
+func cancelModalDialog_44A4E0() int {
+	if !hasModalDialog_44A4A0() {
 		return 0
 	}
-	v0 := nox_gui_curDialog_830224.ChildByID(4002)
-	nox_gui_curDialog_830224.Func94(&WindowEvent0x4007{Win: v0})
+	cancelButton := activeModalDialog_69F0A4.ChildByID(4002)
+	activeModalDialog_69F0A4.Func94(&WindowEvent0x4007{Win: cancelButton})
 	return 1
 }
 
-func sub_44A4B0() {
-	if nox_gui_curDialog_830224 != nil {
-		nox_gui_curDialog_830224.ShowModal()
+func restoreModalDialog_44A4B0() {
+	if activeModalDialog_69F0A4 != nil {
+		activeModalDialog_69F0A4.ShowModal()
 	}
 }
 
-func sub_44A360(a1 int) {
-	name := noxfont.DefaultName
-	if a1 == 1 {
-		name = noxfont.LargeName
+func setModalDialogFont_44A360(useLargeFont int) {
+	fontName := noxfont.DefaultName
+	if useLargeFont == 1 {
+		fontName = noxfont.LargeName
 	}
-	fnt := noxClient.r.Fonts.FontPtrByName(name)
-	nox_gui_curDialog_830224.ChildByID(guiDialogTitleID).DrawData().SetFont(fnt)
-	nox_gui_curDialog_830224.ChildByID(guiDialogTextID).DrawData().SetFont(fnt)
+	font := noxClient.r.Fonts.FontPtrByName(fontName)
+	activeModalDialog_69F0A4.ChildByID(guiDialogTitleID).DrawData().SetFont(font)
+	activeModalDialog_69F0A4.ChildByID(guiDialogTextID).DrawData().SetFont(font)
 }
 
 func guiCloseNPCDialog() {

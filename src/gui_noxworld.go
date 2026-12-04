@@ -739,7 +739,7 @@ func (st *noxWorldNativeState) startRefresh() {
 	if st == nil {
 		return
 	}
-	if st.anim.State() == gui.AnimIn || sub44A4A0() {
+	if st.anim.State() == gui.AnimIn || hasModalDialog_44A4A0() {
 		st.refreshDeferred = true
 		return
 	}
@@ -756,7 +756,7 @@ func (st *noxWorldNativeState) startRefresh() {
 	st.rows = nil
 	st.clearList()
 	winNewDialogID(st.root, "Wolchat.c:PleaseWait", noxWorldStringsFile)
-	st.refreshDialog = nox_gui_curDialog_830224
+	st.refreshDialog = activeModalDialog_69F0A4
 	st.refreshDrawPending = st.refreshDialog != nil
 
 	results := st.results
@@ -785,7 +785,7 @@ func (st *noxWorldNativeState) autoRefreshDue(now uint64) bool {
 }
 
 func (st *noxWorldNativeState) closeRefreshDialog() {
-	if st.refreshDialog != nil && st.refreshDialog == nox_gui_curDialog_830224 && dword_5d4594_830228 == st.root {
+	if st.refreshDialog != nil && st.refreshDialog == activeModalDialog_69F0A4 && modalDialogOwner_69F0A8 == st.root {
 		dismissActiveDialog_44A400()
 	}
 	st.refreshDialog = nil
@@ -816,7 +816,7 @@ func noxWorldPoll() bool {
 		}
 		return true
 	}
-	if st.refreshDeferred && !sub44A4A0() {
+	if st.refreshDeferred && !hasModalDialog_44A4A0() {
 		st.startRefresh()
 	}
 	if st.refreshDrawPending {
@@ -1294,7 +1294,7 @@ func onLobbyServerPacket(log *slog.Logger, addr string, port int, name string, p
 }
 
 func nox_client_refreshServerList_4378B0() {
-	if sub44A4A0() {
+	if hasModalDialog_44A4A0() {
 		legacy.Set_dword_5d4594_815104(1)
 		return
 	}

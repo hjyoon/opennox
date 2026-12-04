@@ -109,7 +109,7 @@ func showMOTD() {
 	}
 	root, list := motdRoot, motdList
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) && root != nil && list != nil &&
-		root.GetFlags().IsHidden() && Sub_44A4A0() == 0 && gameSetupWindows.help == nil && gameSetupWindows.connection == nil {
+		root.GetFlags().IsHidden() && HasModalDialog_44A4A0() == 0 && gameSetupWindows.help == nil && gameSetupWindows.connection == nil {
 		root.ShowModal()
 		if other := root.GUI().ChildByID(4100); other != nil {
 			other.ShowModal()

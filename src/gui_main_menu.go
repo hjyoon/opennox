@@ -438,7 +438,7 @@ func sub4A18E0(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			}
 			return gui.RawEventResp(1)
 		}
-		if !sub44A4A0() {
+		if !hasModalDialog_44A4A0() {
 			if noxClient.GameGetStateCode() == client.StateServerList {
 				sub_4373A0()
 			} else if noxClient.GameGetStateCode() == westwoodOnlineState {
@@ -513,9 +513,9 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 			} else {
 				v9 := strMan.GetStringInFile("caution", "mainmenu.c")
 				v5 := strMan.GetStringInFile("solo", "mainmenu.c")
-				NewDialogWindow(winMainMenu, v5, v9, gui.DialogOKButton|gui.DialogFlag6, nil, nil)
-				sub_44A360(1)
-				sub_44A4B0()
+				NewDialogWindow(winMainMenu, v5, v9, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
+				setModalDialogFont_44A360(1)
+				restoreModalDialog_44A4B0()
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			}
 			return gui.RawEventResp(1)

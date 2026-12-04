@@ -353,8 +353,8 @@ func nox_xxx_serverHost_43B4D0() {
 		legacy.Sub_43B630()
 		if noxWorldSelected != nil && legacy.Sub_43B6D0() != 0 {
 			// The native browser owns password and Cancel while it is hidden.
-			func_5D4594_830220 = noxWorldJoinDialogOK
-			func_5d4594_830216 = noxWorldJoinDialogCancel
+			modalDialogConfirm_69F0A0 = noxWorldJoinDialogOK
+			modalDialogCancel_69F09C = noxWorldJoinDialogCancel
 		}
 		nox_client_createSockAndJoin_43B440()
 	}
@@ -917,7 +917,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_D() {
 		noxflags.UnsetGame(noxflags.GameFlag28)
 		if !savedone && noxflags.HasGame(noxflags.GameClient) {
 			v35 := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "C:\\NoxPost\\src\\Server\\System\\server.c")
-			NewDialogWindow(nil, v35, v35, gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+			NewDialogWindow(nil, v35, v35, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 		}
 	}
 	v28 := sub_4DB1C0()

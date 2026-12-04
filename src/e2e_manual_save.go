@@ -216,7 +216,7 @@ func (sc *e2eScenario) e2eSaveConfirmation(yes bool, name string) {
 	if yes {
 		id = guiDialogYesID
 	}
-	sc.e2eClickSaveControl(name, func() *gui.Window { return nox_gui_curDialog_830224.ChildByID(id) })
+	sc.e2eClickSaveControl(name, func() *gui.Window { return activeModalDialog_69F0A4.ChildByID(id) })
 }
 
 type e2eManualSaveFixture struct {
@@ -238,7 +238,7 @@ func (f *e2eManualSaveFixture) capture() {
 func (sc *e2eScenario) e2eWaitManualSave(f *e2eManualSaveFixture, overwrite bool, name string) {
 	saveName := fmt.Sprintf(common.SaveFormat, f.slot)
 	sc.addWhen(0, name, 2400, func() bool {
-		if !overwrite && e2eSaveControlVisible(nox_gui_curDialog_830224.ChildByID(guiDialogYesID)) {
+		if !overwrite && e2eSaveControlVisible(activeModalDialog_69F0A4.ChildByID(guiDialogYesID)) {
 			e2eError(fmt.Errorf("empty manual slot %d unexpectedly asks to overwrite a populated slot (native selection=%d)",
 				f.slot, gui.EventRespInt(campaignSaveDateColumn_6DCB84.Func94(gui.AsWindowEvent(0x4014, 0, 0)))))
 			return false

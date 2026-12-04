@@ -31,15 +31,15 @@ var (
 	Nox_gui_makeAnimation_43C5B0             func(win *gui.Window, x1, y1, x2, y2, in_dx, in_dy, out_dx, out_dy int) *gui.Anim
 	Nox_gui_console_flagXxx_451410           func() int
 	Nox_gui_console_Hide_4512B0              func() int
-	Sub_44A4A0                               func() int
-	Nox_xxx_dialogMsgBoxCreate_449A10        func(win *gui.Window, title, text string, a4 gui.DialogFlags, a5, a6 func())
-	Sub_449E00                               func(a1 string) int
-	Sub_449E30                               func(a1 string) int
-	Sub_449E60                               func(a1 int8) uintptr
-	Sub_449EA0                               func(a1 gui.DialogFlags)
-	Sub_44A4E0                               func() int
-	Sub_44A4B0                               func()
-	Sub_44A360                               func(a1 int)
+	HasModalDialog_44A4A0                    func() int
+	OpenModalDialog_449A10                   func(owner *gui.Window, title, text string, flags gui.DialogFlags, confirm, cancel func())
+	SetModalDialogTitle_449E00               func(title string) int
+	SetModalDialogText_449E30                func(text string) int
+	ModalDialogEntryTextPointer_449E60       func(entrySelector int8) uintptr
+	SetModalDialogFlags_449EA0               func(flags gui.DialogFlags)
+	CancelModalDialog_44A4E0                 func() int
+	RestoreModalDialog_44A4B0                func()
+	SetModalDialogFont_44A360                func(useLargeFont int)
 	Sub_4706C0                               func(a1 int)
 	WinMainMenuAnimOutStartFnc               func() int
 	Sub_44E320                               func()

@@ -31,7 +31,7 @@ func noxWorldPollJoin() bool {
 func noxWorldJoinDialogOK() {
 	switch legacy.ClientJoinState_43AF80() {
 	case 6:
-		text := alloc.GoString16((*uint16)(gui.EventRespPtr(sub449E60(4))))
+		text := alloc.GoString16((*uint16)(gui.EventRespPtr(modalDialogEntryTextResponse_449E60(4))))
 		buf, free := alloc.Make([]byte{}, 22)
 		defer free()
 		// Original 43A09D..43A101 copies nine UTF-16 units at +4,
@@ -42,7 +42,7 @@ func noxWorldJoinDialogOK() {
 		_, _ = sendServerPassword(addr, buf)
 		legacy.SetClientJoinState_43AF90(3)
 		legacy.Set_qword_5d4594_814956(platformTicks() + 20000)
-		sub449EA0(0)
+		setModalDialogFlags_449EA0(0)
 	case 1:
 		noxWorldJoinDialogCancel()
 	}

@@ -6,7 +6,7 @@ const (
 	DialogTextEntry1                                // 0x4
 	DialogYesButton                                 // 0x8
 	DialogNoButton                                  // 0x10
-	DialogFlag6                                     // 0x20
+	DialogCloseOnResponse                           // 0x20
 	DialogLockMouse                                 // 0x40
 	DialogTextEntry2                                // 0x80
 	DialogDisconnectButton                          // 0x100

@@ -153,8 +153,8 @@ func serverSpellFilterNotice(root, control *gui.Window, key string) {
 	control.DrawData().Field0 ^= 4
 	message := alloc.GoString16(loadLocalizedString(key, serverSpellFilterStrings))
 	caption := alloc.GoString16(loadLocalizedString("Notice", serverSpellFilterStrings))
-	Nox_xxx_dialogMsgBoxCreate_449A10(root, caption, message, gui.DialogFlags(33), nil, nil)
-	Sub_44A360(1)
+	OpenModalDialog_449A10(root, caption, message, gui.DialogFlags(33), nil, nil)
+	SetModalDialogFont_44A360(1)
 }
 
 func setServerSpellFilter(root, names, control *gui.Window, row int) {

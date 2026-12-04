@@ -30,7 +30,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		} else {
 			message := escapeMenuDescription("GUIQuit.c:ReallyLoadMessage")
 			title := escapeMenuDescription("SelChar.c:LoadLabel")
-			Nox_xxx_dialogMsgBoxCreate_449A10(nil, title, message, 56,
+			OpenModalDialog_449A10(nil, title, message, 56,
 				func() { Sub_445B40() }, func() { SetCoopPaused_413A00(0) })
 		}
 	case 9002:
@@ -58,7 +58,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		menu.Capture(false)
 		message := escapeMenuDescription("GUIQuit.c:ReallyQuitMessage")
 		title := escapeMenuDescription("GUIQuit.c:ReallyQuitTitle")
-		Nox_xxx_dialogMsgBoxCreate_449A10(menu, title, message, 56,
+		OpenModalDialog_449A10(menu, title, message, 56,
 			func() { Nox_client_quit_4460C0(); Sub_445C40() }, func() { quitMenuWindow.Capture(true) })
 	case 9005:
 		Sub_445C40()

@@ -119,12 +119,12 @@ func TestNoxWorldBrowserSlides(t *testing.T) {
 
 func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	previousClient, previousServer, previousBrowser := noxClient, noxServer, noxWorldNative
-	previousDialog, previousOwner := nox_gui_curDialog_830224, dword_5d4594_830228
-	previousFocus, previousCapture := dword_5d4594_830232, dword_5d4594_830236
+	previousDialog, previousOwner := activeModalDialog_69F0A4, modalDialogOwner_69F0A8
+	previousFocus, previousCapture := modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0
 	t.Cleanup(func() {
 		noxClient, noxServer, noxWorldNative = previousClient, previousServer, previousBrowser
-		nox_gui_curDialog_830224, dword_5d4594_830228 = previousDialog, previousOwner
-		dword_5d4594_830232, dword_5d4594_830236 = previousFocus, previousCapture
+		activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = previousDialog, previousOwner
+		modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0 = previousFocus, previousCapture
 	})
 
 	log := slog.Default()
@@ -137,8 +137,8 @@ func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	wait := g.NewWindowRaw(nil, gui.StatusEnabled, 240, 160, 150, 155, nil)
 	wait.StackPush()
-	nox_gui_curDialog_830224, dword_5d4594_830228 = wait, root
-	dword_5d4594_830232, dword_5d4594_830236 = nil, nil
+	activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = wait, root
+	modalDialogDismissFocus_69F0AC, modalDialogPreviousCapture_69F0B0 = nil, nil
 
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
@@ -158,19 +158,19 @@ func TestNoxWorldWaitDialogFollowsActiveRefresh(t *testing.T) {
 	}
 	st.results <- noxWorldDiscoveryResult{generation: 2}
 	noxWorldPoll()
-	if g.StackHead() != nil || nox_gui_curDialog_830224 != nil || st.refreshDialog != nil || ctx.Err() == nil {
+	if g.StackHead() != nil || activeModalDialog_69F0A4 != nil || st.refreshDialog != nil || ctx.Err() == nil {
 		t.Fatal("the current response must release discovery and close its wait dialog")
 	}
 
 	other := g.NewWindowRaw(nil, gui.StatusEnabled, 240, 160, 150, 155, nil)
 	other.StackPush()
-	nox_gui_curDialog_830224, dword_5d4594_830228 = other, nil
+	activeModalDialog_69F0A4, modalDialogOwner_69F0A8 = other, nil
 	st.startRefresh()
 	if !st.refreshDeferred || st.generation != 2 || g.StackHead() != other {
 		t.Fatal("refresh must defer while another dialog owns the input stack")
 	}
 	closeNoxWorldNativeState()
-	if g.StackHead() != other || nox_gui_curDialog_830224 != other {
+	if g.StackHead() != other || activeModalDialog_69F0A4 != other {
 		t.Fatal("leaving the browser must preserve another owner's dialog")
 	}
 }

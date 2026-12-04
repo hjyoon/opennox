@@ -54,8 +54,8 @@ func wolDisconnectedNotice(id string, pending *uint32) {
 	const source = `C:\NoxPost\src\client\shell\noxworld.c`
 	message := alloc.GoString16(loadLocalizedString(id, source))
 	title := alloc.GoString16(loadLocalizedString("Notification", source))
-	Nox_xxx_dialogMsgBoxCreate_449A10(nil, title, message, gui.DialogFlags(33), nil, nil)
-	Sub_44A360(1)
+	OpenModalDialog_449A10(nil, title, message, gui.DialogFlags(33), nil, nil)
+	SetModalDialogFont_44A360(1)
 	*pending = 0
 }
 
@@ -67,5 +67,5 @@ func Sub_43B630() {
 	wolWindowStorage.serverInfo.StackPop()
 	const source = `C:\NoxPost\src\client\shell\noxworld.c`
 	message := alloc.GoString16(loadLocalizedString("AttemptingConn", source))
-	Nox_xxx_dialogMsgBoxCreate_449A10(wolWindowStorage.root, "", message, gui.DialogFlags(34), nil, nil)
+	OpenModalDialog_449A10(wolWindowStorage.root, "", message, gui.DialogFlags(34), nil, nil)
 }

@@ -116,7 +116,7 @@ func showWestwoodOnline() bool {
 }
 
 func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if st.anim.State() != gui.AnimInDone || st.dialog != nil || st.attempt != nil || sub44A4A0() {
+	if st.anim.State() != gui.AnimInDone || st.dialog != nil || st.attempt != nil || hasModalDialog_44A4A0() {
 		return nil
 	}
 	switch ev := ev.(type) {
@@ -152,7 +152,7 @@ func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 
 func (st *westwoodOnlineScreen) key(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	if key, ok := ev.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
-		if key.Pressed && !sub44A4A0() {
+		if key.Pressed && !hasModalDialog_44A4A0() {
 			backFromWestwoodOnline()
 		}
 		return gui.RawEventResp(1)
@@ -239,7 +239,7 @@ func (st *westwoodOnlineScreen) login() {
 
 func (st *westwoodOnlineScreen) message(parent *gui.Window, id strman.ID) {
 	NewDialogWindow(parent, strMan.GetStringInFile("Notice", "wollogin.c"),
-		strMan.GetStringInFile(id, "wollogin.c"), gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+		strMan.GetStringInFile(id, "wollogin.c"), gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 }
 
 func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodProfile, done func(westwoodLoginResult)) {
@@ -249,8 +249,8 @@ func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodP
 	attempt := &westwoodLoginAttempt{}
 	showLegacyProgress := func(id strman.ID) {
 		NewDialogWindow(parent, "", strMan.GetStringInFile(id, "wollogin.c"),
-			gui.DialogCancelButton|gui.DialogFlag6, nil, st.cancelLogin)
-		attempt.legacyDialog = nox_gui_curDialog_830224
+			gui.DialogCancelButton|gui.DialogCloseOnResponse, nil, st.cancelLogin)
+		attempt.legacyDialog = activeModalDialog_69F0A4
 	}
 	st.attempt = attempt
 	attempt.connect = func(addr string) {
@@ -307,7 +307,7 @@ func (st *westwoodOnlineScreen) chooseLoginServer(attempt *westwoodLoginAttempt,
 }
 
 func (attempt *westwoodLoginAttempt) closeLegacyDialog() {
-	if attempt.legacyDialog != nil && attempt.legacyDialog == nox_gui_curDialog_830224 {
+	if attempt.legacyDialog != nil && attempt.legacyDialog == activeModalDialog_69F0A4 {
 		dismissActiveDialog_44A400()
 	}
 	attempt.legacyDialog = nil
@@ -441,7 +441,7 @@ func (st *westwoodOnlineScreen) slideOut(next func()) bool {
 
 func backFromWestwoodOnline() {
 	st := winWestwoodOnline
-	if st == nil || sub44A4A0() {
+	if st == nil || hasModalDialog_44A4A0() {
 		return
 	}
 	if st.attempt != nil {

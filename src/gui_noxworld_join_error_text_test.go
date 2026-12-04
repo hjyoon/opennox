@@ -41,11 +41,11 @@ func TestNativeNoxWorldJoinErrorText438BD0(t *testing.T) {
 	gui.MainBg = g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	g.NewWindowRaw(gui.MainBg, gui.StatusEnabled, 0, 0, 10, 10, nil).SetID(99)
 	var events []string
-	legacy.Sub_44A4A0 = func() int { return 1 }
-	legacy.Sub_449E00 = func(text string) int { events = append(events, "title:"+text); return 1 }
-	legacy.Sub_449E30 = func(text string) int { events = append(events, "text:"+text); return 1 }
-	legacy.Sub_449EA0 = func(flags gui.DialogFlags) { events = append(events, fmt.Sprintf("buttons:%d", flags)) }
-	legacy.Sub_44A360 = func(size int) { events = append(events, fmt.Sprintf("font:%d", size)) }
+	legacy.HasModalDialog_44A4A0 = func() int { return 1 }
+	legacy.SetModalDialogTitle_449E00 = func(text string) int { events = append(events, "title:"+text); return 1 }
+	legacy.SetModalDialogText_449E30 = func(text string) int { events = append(events, "text:"+text); return 1 }
+	legacy.SetModalDialogFlags_449EA0 = func(flags gui.DialogFlags) { events = append(events, fmt.Sprintf("buttons:%d", flags)) }
+	legacy.SetModalDialogFont_44A360 = func(size int) { events = append(events, fmt.Sprintf("font:%d", size)) }
 	legacy.PlatformTicks = func() uint64 { return 5000 }
 	// Exact sealed GAME.EXE 59C578 entries, ordered by the protocol error code.
 	ids := []string{"ErrLowPing", "ErrHighPing", "ErrLowLevel", "ErrHighLevel", "ErrClosed", "ErrBanned", "ErrWrongPassword", "ErrIllegalClass", "ErrTimeOut", "ErrFindFailed", "ErrNeedRefresh", "ErrFull", "ErrDupSerial", "ErrWrongVer"}

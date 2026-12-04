@@ -40,7 +40,7 @@ func centerWestwoodModal(dialog *gui.Window) {
 func westwoodDialogKey(close func()) gui.WindowFunc {
 	return func(_ *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
 		if key, ok := e.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
-			if key.Pressed && !sub44A4A0() {
+			if key.Pressed && !hasModalDialog_44A4A0() {
 				close()
 			}
 			return gui.RawEventResp(1)
@@ -90,5 +90,5 @@ func (st *westwoodLobbyScreen) dialogMessage(id strman.ID) {
 		parent = st.root
 	}
 	NewDialogWindow(parent, strMan.GetStringInFile("Notice", "wollogin.c"), westwoodChatText(id),
-		gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+		gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 }

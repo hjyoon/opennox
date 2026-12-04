@@ -43,14 +43,14 @@ func init() {
 	legacy.Nox_gui_console_Hide_4512B0 = nox_gui_console_Hide_4512B0
 	legacy.Nox_xxx_gLoadImg = nox_xxx_gLoadImg
 	legacy.Nox_xxx_gLoadAnim = nox_xxx_gLoadAnim
-	legacy.Nox_xxx_dialogMsgBoxCreate_449A10 = NewDialogWindow
-	legacy.Sub_449E00 = sub449E00
-	legacy.Sub_449E30 = sub449E30
-	legacy.Sub_449E60 = sub_449E60
-	legacy.Sub_449EA0 = sub449EA0
-	legacy.Sub_44A4E0 = sub_44A4E0
-	legacy.Sub_44A4B0 = sub_44A4B0
-	legacy.Sub_44A360 = sub_44A360
+	legacy.OpenModalDialog_449A10 = NewDialogWindow
+	legacy.SetModalDialogTitle_449E00 = setModalDialogTitle_449E00
+	legacy.SetModalDialogText_449E30 = setModalDialogText_449E30
+	legacy.ModalDialogEntryTextPointer_449E60 = modalDialogEntryTextPointer_449E60
+	legacy.SetModalDialogFlags_449EA0 = setModalDialogFlags_449EA0
+	legacy.CancelModalDialog_44A4E0 = cancelModalDialog_44A4E0
+	legacy.RestoreModalDialog_44A4B0 = restoreModalDialog_44A4B0
+	legacy.SetModalDialogFont_44A360 = setModalDialogFont_44A360
 	legacy.Sub_4706C0 = func(a1 int) {
 		noxClient.guiFPS.sub_4706C0(a1)
 	}
@@ -188,7 +188,7 @@ func init() {
 	legacy.Nox_xxx_collideDeathBall_4E9E90 = nox_xxx_collideDeathBall_4E9E90
 	legacy.Nox_xxx_castCounterSpell_52BBB0 = nox_xxx_castCounterSpell_52BBB0
 	legacy.Nox_xxx_changeOwner_52BE40 = nox_xxx_changeOwner_52BE40
-	legacy.Sub_44A4A0 = sub_44A4A0
+	legacy.HasModalDialog_44A4A0 = hasModalDialogLegacy_44A4A0
 	legacy.Nox_script_shouldReadMoreXxx = nox_script_shouldReadMoreXxx
 	legacy.Nox_script_shouldReadEvenMoreXxx = nox_script_shouldReadEvenMoreXxx
 	legacy.Nox_xxx_xfer_saveObj51DF90 = nox_xxx_xfer_saveObj51DF90

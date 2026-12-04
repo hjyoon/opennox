@@ -429,8 +429,8 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 	// GAME.EXE 41F3A0 and 446A20 show the stock Disconnect button while
 	// downloading the channel list and joining the selected channel.
 	NewDialogWindow(st.root, westwoodChatText("Wolchat.c:PleaseWait"), westwoodChatText(id),
-		gui.DialogDisconnectButton|gui.DialogFlag6, nil, nil)
-	st.wait = nox_gui_curDialog_830224
+		gui.DialogDisconnectButton|gui.DialogCloseOnResponse, nil, nil)
+	st.wait = activeModalDialog_69F0A4
 	if st.wait == nil {
 		return false
 	}
@@ -440,14 +440,14 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 			backFromWestwoodLobby()
 			return gui.RawEventResp(1)
 		}
-		return nox_xxx_windowDlgProc_449CA0(win, ev)
+		return handleModalDialogEvent_449CA0(win, ev)
 	})
 	st.wait.Focus()
 	return true
 }
 
 func (st *westwoodLobbyScreen) closeWait() {
-	if st.wait != nil && st.wait == nox_gui_curDialog_830224 {
+	if st.wait != nil && st.wait == activeModalDialog_69F0A4 {
 		dismissActiveDialog_44A400()
 		st.root.ChildByID(westwoodLobbyEntry).Focus()
 	}
@@ -496,7 +496,7 @@ func (st *westwoodLobbyScreen) poll() {
 			state := st.anim.State()
 			// Present the dialog before consuming a reply that may already
 			// have arrived during the slide or in the current frame.
-			if (state == gui.AnimIn || state == gui.AnimInDone) && !sub44A4A0() && st.showWait(request.wait) {
+			if (state == gui.AnimIn || state == gui.AnimInDone) && !hasModalDialog_44A4A0() && st.showWait(request.wait) {
 				return
 			}
 			if state == gui.AnimIn {
@@ -525,8 +525,8 @@ func (st *westwoodLobbyScreen) poll() {
 			}
 			if next := st.request; next == nil || next.wait == "" {
 				st.closeWait()
-			} else if st.wait != nil && st.wait == nox_gui_curDialog_830224 && next.wait != request.wait {
-				sub449E30(westwoodChatText(next.wait))
+			} else if st.wait != nil && st.wait == activeModalDialog_69F0A4 && next.wait != request.wait {
+				setModalDialogText_449E30(westwoodChatText(next.wait))
 			}
 		default:
 		}
@@ -537,7 +537,7 @@ func (st *westwoodLobbyScreen) poll() {
 }
 
 func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	if st.anim.State() != gui.AnimInDone || st.dialog != nil || sub44A4A0() {
+	if st.anim.State() != gui.AnimInDone || st.dialog != nil || hasModalDialog_44A4A0() {
 		return nil
 	}
 	switch ev := ev.(type) {

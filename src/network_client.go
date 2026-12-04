@@ -438,7 +438,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		}
 		if p.Flags.Has(noxnet.TextNotice) { // Notice
 			str := c.Strings().GetStringInFile("guiserv.c:Notice", "cdecode.c")
-			NewDialogWindow(nil, str, text, gui.DialogFlag6|gui.DialogOKButton, nil, nil)
+			NewDialogWindow(nil, str, text, gui.DialogCloseOnResponse|gui.DialogOKButton, nil, nil)
 			return msz
 		}
 		if netcode == 0 { // From server

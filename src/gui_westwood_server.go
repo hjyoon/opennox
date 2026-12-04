@@ -51,7 +51,7 @@ func newWestwoodServerList(cancel func(), choose func(string)) *westwoodServerLi
 	view.ok.SetEnabled(false)
 	dialog.SetFunc93(westwoodDialogKey(cancel))
 	dialog.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		if sub44A4A0() {
+		if hasModalDialog_44A4A0() {
 			return nil
 		}
 		switch ev := ev.(type) {

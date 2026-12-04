@@ -23,7 +23,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch id {
 	case 9001:
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 		SetCoopPaused_413A00(1)
 		if !noxflags.HasGame(noxflags.GameModeCoop) || Nox_xxx_playerAnimCheck_4372B0() != 0 {
 			Sub_445B40()
@@ -35,7 +35,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		}
 	case 9002:
 		if quitMenuCanAutoSave445830() {
-			Sub_445C40()
+			ToggleEscapeMenu_445C40()
 			if noxflags.HasGame(noxflags.GameModeCoop) {
 				SetCoopSaveSlotName_4DB130("AUTOSAVE")
 				SetCoopSaveRequest_4DB170(true, nil, 0)
@@ -44,27 +44,27 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 			legacyWindowChildByID(root, int32(id)).SetEnabled(false)
 		}
 	case 9003:
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 		if noxflags.HasGame(noxflags.GameModeCoop) {
 			ShowCampaignSaveWindow_46D580()
 		} else {
-			Nox_xxx_netSavePlayer_41CE00()
+			RequestPlayerSave_41CE00()
 		}
 		if Sub_43C6E0() == 0 {
 			Sub_43CF70()
 		}
 	case 9004:
-		menu := quitMenuWindow
+		menu := escapeMenuWindow_69DF34
 		menu.Capture(false)
 		message := escapeMenuDescription("GUIQuit.c:ReallyQuitMessage")
 		title := escapeMenuDescription("GUIQuit.c:ReallyQuitTitle")
 		OpenModalDialog_449A10(menu, title, message, 56,
-			func() { Nox_client_quit_4460C0(); Sub_445C40() }, func() { quitMenuWindow.Capture(true) })
+			func() { RequestClientQuit_4460C0(); ToggleEscapeMenu_445C40() }, func() { escapeMenuWindow_69DF34.Capture(true) })
 	case 9005:
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 		showInGameOptions()
 	case 9006:
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 	case 9007:
 		if noxflags.HasGame(noxflags.GameHost) {
 			player := lookupPlayerByNetCode417040(uint32(ClientPlayerNetCode()))
@@ -72,12 +72,12 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 		} else {
 			Nox_xxx_netServerCmd_440950(0, "")
 		}
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 	case 9008:
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 		openServerOptionsWindow()
 	case 9009:
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			openClientVoteWindow_48CB10(4)
 		} else {

@@ -34,5 +34,5 @@ func Nox_xxx_clientTalk_42E7B0(dr *client.Drawable) {
 	if pl := LocalClientPlayer_853BB0(); pl != nil {
 		playerStatus = pl.StatusFlags
 	}
-	clientTalk42E7B0(dr, playerStatus, Sub_478030(), Nox_gui_xxx_check_446360())
+	clientTalk42E7B0(dr, playerStatus, Sub_478030(), EscapeMenuVisible_446360())
 }

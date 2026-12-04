@@ -15,7 +15,7 @@ import (
 const clientOverlayStrings = "C:\\NoxPost\\src\\client\\System\\client.c"
 
 func clientOverlayInProgress() bool {
-	blocked := Sub_459DA0() != 0 || Nox_gui_xxx_check_446360() != 0 ||
+	blocked := Sub_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
 		gameSetupWindows.connection != nil || gameSetupWindows.help != nil ||
 		(motdRoot != nil && !motdRoot.GetFlags().IsHidden()) ||
 		clientRankHasMode() != 0 || Nox_gui_console_flagXxx_451410() != 0

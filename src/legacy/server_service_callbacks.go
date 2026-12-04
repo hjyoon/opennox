@@ -39,7 +39,7 @@ var (
 	Sub_4703F0                                            func()
 	Nox_xxx_cliDrawConnectedLoop_43B360                   func() int
 	Nox_client_guiXxxDestroy_4A24A0                       func() int
-	Nox_client_quit_4460C0                                func()
+	RequestClientQuit_4460C0                              func()
 	GodModeController4EF500                               func(value uint32)
 	Nox_exit                                              func(exitCode int)
 	Nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode func(w, h, d *int)

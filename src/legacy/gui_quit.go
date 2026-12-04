@@ -18,12 +18,12 @@ func nox_xxx____setargv_4_44B000() {
 }
 
 //export sub_446380
-func sub_446380() { Sub_446380() }
+func sub_446380() { FinishShutdown_446380() }
 
 //export sub_445B40
 func sub_445B40() int32 { return int32(Sub_445B40()) }
 
-func quitMenuWindowC() *nox_window { return (*nox_window)(quitMenuWindow.C()) }
+func quitMenuWindowC() *nox_window { return (*nox_window)(escapeMenuWindow_69DF34.C()) }
 
 func Get_nox_xxx_menuGameOnButton_445840() unsafe.Pointer {
 	return C.nox_xxx_menuGameOnButton_445840

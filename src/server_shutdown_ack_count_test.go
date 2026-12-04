@@ -39,7 +39,7 @@ func TestServerShutdownUsesLivePlayerCountAndBuildRole(t *testing.T) {
 	}
 	var body *ast.BlockStmt
 	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "sub_446190" {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "startShutdown_446190" {
 			body = fn.Body
 		}
 	}
@@ -53,7 +53,7 @@ func TestServerShutdownUsesLivePlayerCountAndBuildRole(t *testing.T) {
 			return true
 		}
 		dst, ok := assign.Lhs[0].(*ast.Ident)
-		if !ok || dst.Name != "dword_5d4594_825752" {
+		if !ok || dst.Name != "serverQuitPendingAcks_69DF2C" {
 			return true
 		}
 		call, ok := assign.Rhs[0].(*ast.CallExpr)

@@ -37,14 +37,14 @@ var (
 		Name: "nox_quest_level",
 		Help: "The level of Quest game",
 	})
-	questFlag_1556156      bool
-	questPlayerFile        string // 0x5D4594, 1560984
-	questPlayerSet         bool   // dword_5d4594_1563052
-	questLevelInc          = 1
-	questLevelWarpInc      = questLevelWrapIncDef
-	questLevelWarpInfinite = os.Getenv("NOX_QUEST_WARP_INF") == "true"
-	questLog               = log.New("quest")
-	noxCmdSetQuest         = &console.Command{
+	questFlag_1556156               bool
+	pendingQuestHostSavePath_75172C string // GAME.EXE 0x4DCF01 copies the path for the host.
+	questHostSavePending_751F40     bool   // GAME.EXE 0x4DCF13 marks the host save ready.
+	questLevelInc                   = 1
+	questLevelWarpInc               = questLevelWrapIncDef
+	questLevelWarpInfinite          = os.Getenv("NOX_QUEST_WARP_INF") == "true"
+	questLog                        = log.New("quest")
+	noxCmdSetQuest                  = &console.Command{
 		Token: "quest",
 		Help:  "set Quest-related variables",
 		Flags: console.Server | console.Cheat,
@@ -325,21 +325,21 @@ func (s *Server) getQuestMapName() string {
 	return s.quest.mapName
 }
 
-func sub4DCEE0(path string) {
+func setPendingQuestHostSavePath_4DCEE0(path string) {
 	if path != "" {
-		questPlayerFile = path
-		questPlayerSet = true
+		pendingQuestHostSavePath_75172C = path
+		questHostSavePending_751F40 = true
 	} else {
-		questPlayerSet = false
+		questHostSavePending_751F40 = false
 	}
 }
 
-func sub_4DCF20() {
-	if questPlayerSet && noxServer.getQuestFlag() == 0 {
+func applyPendingQuestHostSave_4DCF20() {
+	if questHostSavePending_751F40 && noxServer.getQuestFlag() == 0 {
 		if pl := noxServer.Players.ByInd(server.HostPlayerIndex); pl != nil && pl.StatusFlags&0x10 != 0 {
-			path := questPlayerFile
+			path := pendingQuestHostSavePath_75172C
 			legacy.Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(path, server.HostPlayerIndex)
-			questPlayerSet = false
+			questHostSavePending_751F40 = false
 			ifs.Remove(path)
 		}
 	}

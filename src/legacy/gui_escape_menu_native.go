@@ -23,4 +23,4 @@ func nox_xxx_menuGameOnButton_445840(root *C.nox_window, event C.int, control *C
 }
 
 //export sub_445C40
-func sub_445C40() { Sub_445C40() }
+func sub_445C40() { ToggleEscapeMenu_445C40() }

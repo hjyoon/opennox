@@ -104,7 +104,7 @@ func closeMOTD() bool {
 }
 
 func showMOTD() {
-	if Nox_gui_xxx_check_446360() != 0 || (*legacyQuestStateWord(1556160) != 0 && noxflags.HasGame(noxflags.GameModeChat)) {
+	if EscapeMenuVisible_446360() != 0 || (*legacyQuestStateWord(1556160) != 0 && noxflags.HasGame(noxflags.GameModeChat)) {
 		return
 	}
 	root, list := motdRoot, motdList
@@ -116,7 +116,7 @@ func showMOTD() {
 		}
 		root.Flags |= gui.StatusEnabled
 		list.Flags |= gui.StatusEnabled
-		if p := GetXferBuffer446520(1); p != nil {
+		if p := IncomingTransferBuffer_69E05C(1); p != nil {
 			text := alloc.GoString((*byte)(p))
 			for len(text) != 0 {
 				end := strings.IndexAny(text, "\r\n")

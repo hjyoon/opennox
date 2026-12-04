@@ -42,7 +42,7 @@ func updatePlayer_4F8100(unit *server.Object) {
 		unit.VelVec = types.Pointf{}
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && update.QuestEliminationFrame != 0 && update.Player.Index() != server.HostPlayerIndex && (s.Frame()-update.QuestEliminationFrame > s.SecToFrames(30)) {
-		sub_4DCFB0(unit)
+		saveAndDisconnectQuestPlayer_4DCFB0(unit)
 		return
 	}
 	healthLossPermille := 0

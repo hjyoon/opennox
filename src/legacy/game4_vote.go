@@ -508,7 +508,7 @@ func updateQuestKickVote507100(vote *gameVote) {
 			return
 		}
 	}
-	Sub_4DCFB0(vote.targetUnit)
+	SaveAndDisconnectQuestPlayer_4DCFB0(vote.targetUnit)
 	sub416770Native(15, unsafe.Pointer(&target.NameFinal[0]), unsafe.Pointer(&target.SerialBuf[0]))
 	removeVote5067B0(vote)
 }

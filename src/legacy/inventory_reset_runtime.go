@@ -60,7 +60,7 @@ func resetClientInventory() int32 {
 	legacyWords.pendingReturnWeaponCode_6D7BF4 = 0
 	*memmap.PtrUint8(0x5D4594, 1062536) = 0
 	*memmap.PtrUint32(0x5D4594, 1062540) = 0
-	*memmap.PtrUint32(0x5D4594, 1062544) = 0
+	*memmap.PtrUint32(0x5D4594, InventoryExperienceOffset_6D7C24) = 0
 	*memmap.PtrUint32(0x5D4594, 1062548) = 0
 	clientUIWords.player_gold = 0
 	refreshQuickPotionItems()

@@ -498,7 +498,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_B() {
 			updateGamma(-1)
 			ce.Active = false
 		case player.CCQuit:
-			nox_client_quit_4460C0()
+			requestClientQuit_4460C0()
 			ce.Active = false
 		case player.CCQuitMenu:
 			if sub_450560() {

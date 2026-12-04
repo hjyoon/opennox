@@ -62,13 +62,13 @@ func (s *Server) mapTransitionPlayerInit4FC6D0() {
 			return int32(bool2int(savePlayerServerData(path, ntype.PlayerInd(index))))
 		},
 		PreparePlayerData: func(index uint8) int32 {
-			return int32(bool2int(sub_419EE0(ntype.PlayerInd(index))))
+			return int32(bool2int(characterSaveTransferPending_419EE0(ntype.PlayerInd(index))))
 		},
 		SendGauntlet: func(index uint8, value int32) {
-			s.Nox_xxx_sendGauntlet_4DCF80(ntype.PlayerInd(index), byte(value))
+			s.SendQuestSaveTransferStatus_4DCF80(ntype.PlayerInd(index), byte(value))
 		},
 		RestorePlayerData: func(path string, index uint8) int32 {
-			return int32(bool2int(sub41CFA0(path, ntype.PlayerInd(index))))
+			return int32(bool2int(sendPlayerSaveToClient_41CFA0(path, ntype.PlayerInd(index))))
 		},
 		FinishPlayerData: func(index uint8) {
 			legacy.SendQuestScoreboard_4D6770(ntype.PlayerInd(index))

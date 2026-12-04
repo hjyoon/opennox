@@ -15,7 +15,7 @@ func networkGauntletCall51BAD0(
 			Respawn: func(unit *server.Object) {
 				_ = playerRespawnCall4F7EF0(unit)
 			},
-			Exit: Sub_4DD0B0,
+			Exit: FinishQuestPlayerSaveTransfer_4DD0B0,
 		},
 	)
 }

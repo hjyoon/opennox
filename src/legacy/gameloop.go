@@ -90,7 +90,7 @@ func nox_client_guiXxxDestroy_4A24A0() int32 {
 
 //export nox_client_quit_4460C0
 func nox_client_quit_4460C0() {
-	Nox_client_quit_4460C0()
+	RequestClientQuit_4460C0()
 }
 
 func Sub_4E4DC0() {

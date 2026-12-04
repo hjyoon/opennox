@@ -310,7 +310,7 @@ func (c *guiConsole) Toggle() {
 		c.Hide()
 		return
 	}
-	if legacy.Nox_gui_xxx_check_446360() == 0 {
+	if legacy.EscapeMenuVisible_446360() == 0 {
 		c.root.ShowModal()
 		c.root.Flags |= 8
 		c.scrollbox.Flags |= 8

@@ -49,7 +49,7 @@ func closeInGameOptions(skip bool) bool {
 	}
 	inGameOptionsWindows.root.Hide()
 	if !skip {
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 	}
 	return true
 }
@@ -184,7 +184,7 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			Nox_video_setFullScreen(1)
 		case 341:
 			closeInGameOptions(false)
-			Sub_445C40()
+			ToggleEscapeMenu_445C40()
 			openInGameInputBindings()
 		case 361:
 			if EffectsAudioEnabled_453070() == 1 {

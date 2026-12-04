@@ -295,7 +295,7 @@ func ConsoleBan(index, count int, token func(int) *uint16) bool {
 		return true
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		Sub_4DCFB0(pl.PlayerUnit)
+		SaveAndDisconnectQuestPlayer_4DCFB0(pl.PlayerUnit)
 	} else {
 		Nox_xxx_playerDisconnByPlrID_4DEB00(ntype.PlayerInd(pl.PlayerInd))
 	}
@@ -317,7 +317,7 @@ func ConsoleKick(index, count int, token func(int) *uint16) bool {
 		return true
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		Sub_4DCFB0(pl.PlayerUnit)
+		SaveAndDisconnectQuestPlayer_4DCFB0(pl.PlayerUnit)
 	} else {
 		Nox_xxx_playerCallDisconnect_4DEAB0(ntype.PlayerInd(pl.PlayerInd), 4)
 		centerConsoleName(consoleCommandString("kicked"), &pl.NameFinal[0])

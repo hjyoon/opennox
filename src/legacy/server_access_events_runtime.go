@@ -175,7 +175,7 @@ func disconnectServerAccessSelection(list *gui.Window, ban bool) {
 			continue
 		}
 		if noxflags.HasGame(noxflags.GameModeQuest) {
-			Sub_4DCFB0(player.PlayerUnit)
+			SaveAndDisconnectQuestPlayer_4DCFB0(player.PlayerUnit)
 		} else if ban {
 			Nox_xxx_playerDisconnByPlrID_4DEB00(ntype.PlayerInd(player.Index()))
 		} else {

@@ -966,7 +966,7 @@ func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui
 				sub_450580()
 				sub_43DDA0()
 				nox_game_exit_xxx2()
-				sub_446060()
+				clearQuitStartFrame_446060()
 				hideCampaignSaveWindow_46D6F0()
 				return nil
 			}

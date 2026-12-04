@@ -27,7 +27,7 @@ func Nox_window_set_visible_unk5(visible int) {
 func Sub_467BB0() { openInventoryTray() }
 
 func openInventoryTray() int32 {
-	if result := Nox_gui_xxx_check_446360(); result != 0 {
+	if result := EscapeMenuVisible_446360(); result != 0 {
 		return int32(result)
 	}
 	if inGameOptionsVisible() || inGameInputBindingsVisible() {

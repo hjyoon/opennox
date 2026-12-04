@@ -12,19 +12,19 @@ import (
 
 const escapeMenuStringsFile = `C:\NoxPost\src\client\Gui\guiquit.c`
 
-var quitMenuWindow *gui.Window
+var escapeMenuWindow_69DF34 *gui.Window // GAME.EXE 0x446360 reads the escape menu window.
 
-func Set_nox_wnd_quitMenu_825760(win *gui.Window) {
-	quitMenuWindow = win
+func SetEscapeMenuWindow_69DF34(win *gui.Window) {
+	escapeMenuWindow_69DF34 = win
 	win.AddCleanup(func() {
-		if quitMenuWindow == win {
-			quitMenuWindow = nil
+		if escapeMenuWindow_69DF34 == win {
+			escapeMenuWindow_69DF34 = nil
 		}
 	})
 }
 
-func Nox_gui_xxx_check_446360() int {
-	if win := quitMenuWindow; win != nil {
+func EscapeMenuVisible_446360() int {
+	if win := escapeMenuWindow_69DF34; win != nil {
 		return int((^uint32(windowFlags46ADA0(win)) >> 4) & 1)
 	}
 	return 0
@@ -86,14 +86,14 @@ func showEscapeMultiplayer(menu *gui.Window) {
 	}
 }
 
-func Sub_445C20() {
-	if windowFlags46ADA0(quitMenuWindow)&int32(gui.StatusHidden) == 0 {
-		Sub_445C40()
+func HideEscapeMenu_445C20() {
+	if windowFlags46ADA0(escapeMenuWindow_69DF34)&int32(gui.StatusHidden) == 0 {
+		ToggleEscapeMenu_445C40()
 	}
 }
 
-func Sub_445C40() {
-	menu := quitMenuWindow
+func ToggleEscapeMenu_445C40() {
+	menu := escapeMenuWindow_69DF34
 	if menu == nil {
 		return
 	}

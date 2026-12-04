@@ -30,17 +30,17 @@ func sub_41B3B0() C.int {
 
 //export nox_xxx_netSavePlayer_41CE00
 func nox_xxx_netSavePlayer_41CE00() C.int {
-	Nox_xxx_netSavePlayer_41CE00()
+	RequestPlayerSave_41CE00()
 	return 1
 }
 
 //export sub_41D1A0
 func sub_41D1A0(value C.int) C.int {
-	Sub_41D1A0(int(value))
+	SetQuestSaveTransferStatus_41D1A0(int(value))
 	return value
 }
 
 //export sub_41D1B0
 func sub_41D1B0() C.int {
-	return C.int(memmap.Int32(0x5D4594, 527720))
+	return C.int(memmap.Int32(0x5D4594, questSaveTransferStatusOffset_6552FC))
 }

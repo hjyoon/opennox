@@ -18,7 +18,7 @@ var serverOptionsAutoAssignTipC, serverOptionsTeamDamageTipC unsafe.Pointer
 func Nox_xxx_guiServerOptsLoad_457500() { openServerOptionsWindow() }
 
 func openServerOptionsWindow() int {
-	if Nox_gui_xxx_check_446360() != 0 {
+	if EscapeMenuVisible_446360() != 0 {
 		return 1
 	}
 	if serverWindows.options != nil {

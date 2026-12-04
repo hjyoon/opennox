@@ -121,7 +121,7 @@ func openShopBuy(point ntype.Point32) {
 func openClientShop(name *uint16, intro string, typeID int32) int32 {
 	root := shopWindow
 	label := legacyWindowChildByID(root, 3810)
-	Sub_445C20()
+	HideEscapeMenu_445C20()
 	clientUIWords.shop_active, clientUIWords.shop_mode = 1, 1
 	root.Show()
 	root.SetEnabled(true)

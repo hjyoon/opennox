@@ -132,7 +132,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		s.SendIncomingExt(pl.PlayerIndex())
 		return 1, true
 	case netmsg.MSG_SERVER_QUIT_ACK:
-		serverQuitAck()
+		acknowledgeServerQuit_446070()
 		return 1, true
 	case netmsg.MSG_INCOMING_CLIENT:
 		s.Log.Info("incoming player", "ind", pl.Index(), "name", pl.Name())
@@ -309,7 +309,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			fname := datapath.Save("_temp_.dat")
 			defer ifs.Remove(fname)
 			if savePlayerServerData(fname, pl.PlayerIndex()) {
-				sub41CFA0(fname, pl.PlayerIndex())
+				sendPlayerSaveToClient_41CFA0(fname, pl.PlayerIndex())
 			}
 		}
 		return 3, true

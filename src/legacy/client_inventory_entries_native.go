@@ -49,7 +49,7 @@ func sub_467430() C.uchar {
 
 //export sub_467440
 func sub_467440(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 1062544) = int32(value)
+	*memmap.PtrInt32(0x5D4594, InventoryExperienceOffset_6D7C24) = int32(value)
 	return value
 }
 

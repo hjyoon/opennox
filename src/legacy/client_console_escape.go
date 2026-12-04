@@ -43,7 +43,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 		return
 	}
 	if CanStartCoopSaveLoad_4DCCB0() != 0 {
-		Sub_445C40()
+		ToggleEscapeMenu_445C40()
 	} else {
 		Nox_xxx_clientPlaySoundSpecial_452D80(231, 100)
 	}

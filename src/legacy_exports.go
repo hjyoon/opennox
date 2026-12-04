@@ -33,7 +33,7 @@ func init() {
 	legacy.Sub_4703F0 = sub_4703F0
 	legacy.Nox_xxx_cliDrawConnectedLoop_43B360 = nox_xxx_cliDrawConnectedLoop_43B360
 	legacy.Nox_client_guiXxxDestroy_4A24A0 = nox_client_guiXxxDestroy_4A24A0
-	legacy.Nox_client_quit_4460C0 = nox_client_quit_4460C0
+	legacy.RequestClientQuit_4460C0 = requestClientQuit_4460C0
 	legacy.CreateMenuSlideAnimation_43C5B0 = createMenuSlideAnimation_43C5B0
 	legacy.SetMenuShellActive_69B5B0 = setMenuShellActive_69B5B0
 	legacy.Nox_client_onClientStatusA = nox_client_onClientStatusA
@@ -237,10 +237,10 @@ func init() {
 	legacy.CoopSaveBusy_4DCC90 = coopSaveBusy_4DCC90
 	legacy.CoopSaveExit_4DB1C0 = coopSaveExit_4DB1C0
 	legacy.SetCoopExitMigrationPending_4DCBF0 = setCoopExitMigrationPending_4DCBF0
-	legacy.Nox_xxx_serverIsClosing_446180 = nox_xxx_serverIsClosing_446180
+	legacy.ShutdownRequested_446180 = shutdownRequested_446180
 	legacy.CanSaveOrUseCoopExit_4DCC10 = canSaveOrUseCoopExit_4DCC10
-	legacy.Sub_4DCFB0 = sub_4DCFB0
-	legacy.Sub_4DD0B0 = sub_4DD0B0
+	legacy.SaveAndDisconnectQuestPlayer_4DCFB0 = saveAndDisconnectQuestPlayer_4DCFB0
+	legacy.FinishQuestPlayerSaveTransfer_4DD0B0 = finishQuestPlayerSaveTransfer_4DD0B0
 	legacy.MarkLegacyInputSlotFrame_4160D0 = markLegacyInputSlotFrame_4160D0
 	legacy.LegacyInputSlotElapsed_4160F0 = legacyInputSlotElapsed_4160F0
 	legacy.LegacyInputSlotFrameDiffers_416120 = legacyInputSlotFrameDiffers_416120
@@ -266,7 +266,7 @@ func init() {
 	legacy.Nox_xxx_playerObserveMonster_4DDE80 = nox_xxx_playerObserveMonster_4DDE80
 	legacy.Nox_xxx_gameSetAudioFadeoutMb_501AC0 = nox_xxx_gameSetAudioFadeoutMb_501AC0
 	legacy.Nox_xxx_unitUpdateMonster_50A5C0 = nox_xxx_unitUpdateMonster_50A5C0
-	legacy.Sub_446380 = sub_446380
+	legacy.FinishShutdown_446380 = finishShutdown_446380
 	legacy.UpdateCameraCenter_435600 = updateCameraCenter_435600
 	legacy.ApplyViewportRenderClip_437260 = applyViewportRenderClip_437260
 	legacy.Get_nox_client_texturedFloors_154956 = get_nox_client_texturedFloors_154956

@@ -23,7 +23,7 @@ func sub_4349C0(cl [3]uint32) {
 }
 
 func (c *Client) nox_xxx_gameClearAll_467DF0(a1 bool) {
-	sub_4460A0(0)
+	setQuestQuitSaveRequested_4460A0(0)
 	if legacy.Sub_47A260() == 1 {
 		guiCloseNPCDialog()
 	}

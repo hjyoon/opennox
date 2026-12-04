@@ -7,8 +7,8 @@ import (
 )
 
 func TestQuitMenuStateVisibility446360(t *testing.T) {
-	old := quitMenuWindow
-	t.Cleanup(func() { quitMenuWindow = old })
+	old := escapeMenuWindow_69DF34
+	t.Cleanup(func() { escapeMenuWindow_69DF34 = old })
 
 	for _, cell := range []struct {
 		window *gui.Window
@@ -19,8 +19,8 @@ func TestQuitMenuStateVisibility446360(t *testing.T) {
 		{&gui.Window{Flags: 0x40000000}, 1},
 		{&gui.Window{Flags: 0x40000010}, 0},
 	} {
-		Set_nox_wnd_quitMenu_825760(cell.window)
-		if got := Nox_gui_xxx_check_446360(); got != cell.want {
+		SetEscapeMenuWindow_69DF34(cell.window)
+		if got := EscapeMenuVisible_446360(); got != cell.want {
 			t.Fatalf("quit menu state = %d, want %d", got, cell.want)
 		}
 	}

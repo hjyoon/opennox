@@ -11,6 +11,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	QuestDisconnectAfterSaveOffset_7504E0 = 1556300 // GAME.EXE 0x4D796B sets the disconnect-after-save player bit.
+	questSaveTransferStatusOffset_6552FC  = 527720  // GAME.EXE 0x41D1A4 stores the client-side transfer status.
+)
+
 func Sub_417DE0() int { return int(sub417DE0Native()) }
 
 func Sub_417CF0() {
@@ -23,8 +28,8 @@ func MatchTimerRemainingMillis_40A230() uint32 {
 	return uint32(matchTimerRemainingMillisNative_40A230())
 }
 
-func Sub_41D1A0(value int) {
-	*memmap.PtrInt32(0x5D4594, 527720) = int32(value)
+func SetQuestSaveTransferStatus_41D1A0(status int) {
+	*memmap.PtrInt32(0x5D4594, questSaveTransferStatusOffset_6552FC) = int32(status)
 }
 
 func Sub_409FB0_settings(mode, limit uint16) {
@@ -43,15 +48,15 @@ func Nox_xxx_cliSetSettingsAcquired_4169D0(value int) {
 	settingsAcquiredNative4169D0(int32(value))
 }
 
-func clearQuestPlayerWarp(player uint8) int32 {
+func clearQuestDisconnectAfterSave_4D79A0(player uint8) int32 {
 	// The original x86 shift uses the low five bits of the player index.
 	mask := ^(uint32(1) << (player & 31))
-	*legacyQuestStateWord(1556300) &= mask
+	*legacyQuestStateWord(QuestDisconnectAfterSaveOffset_7504E0) &= mask
 	return int32(mask)
 }
 
-func Sub_4D79A0(player ntype.PlayerInd) {
-	clearQuestPlayerWarp(uint8(player))
+func ClearQuestDisconnectAfterSave_4D79A0(player ntype.PlayerInd) {
+	clearQuestDisconnectAfterSave_4D79A0(uint8(player))
 }
 
 func Sub_425E90(player *server.Player, value int8) {

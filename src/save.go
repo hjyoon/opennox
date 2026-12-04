@@ -30,23 +30,29 @@ import (
 )
 
 const (
+	pendingCharacterSaveTransfersOffset_6552F8 = 527716 // GAME.EXE 0x419EC2 sets the player bit.
+	incomingTransferLengthOffset_69E054        = 826048 // GAME.EXE 0x44655B stores a payload length.
+	incomingTransferPointerOffset_69E05C       = 826056 // GAME.EXE 0x446546 stores a four-byte pointer slot.
+	incomingTransferReadyOffset_69E064         = 826064 // GAME.EXE 0x446562 marks a payload ready.
+)
+const (
 	coopSaveHeaderBit8Offset_751F58 = 1563076 // GAME.EXE 0x4DB47A reads the word that supplies save header bit 8.
 )
 
 var (
-	dword_5d4594_1563044            = false
-	coopExitMigrationPending_751F4C = false // GAME.EXE 0x4DCBF4 stores the cooperative exit migration flag.
-	dword_5d4594_1563048            = false
-	dword_5d4594_825756             = false
-	nox_xxx_serverIsClosing_825764  = false
-	coopSaveRequested_751F5C        = false        // GAME.EXE 0x4DB19B records the request.
-	coopSaveExit_751F60             unsafe.Pointer // GAME.EXE 0x4DB18E stores the exit object.
-	dword_5d4594_825752             = 0
-	coopSaveDelayFrames_751F68      uint32 // GAME.EXE 0x4DB179 stores the frame delay.
-	dword_5d4594_825768             uint32
-	coopSaveRequestFrame_751F64     uint32 // GAME.EXE 0x4DB185 stores the request frame.
-	soloSaveMapPath_75132C          string // GAME.EXE 0x4DB285 copies the solo map path here.
-	coopSaveSlotName_750B20         string // GAME.EXE 0x4DB145 copies the save slot name here.
+	questShutdownAfterSaveTransfers_751F38 = false        // GAME.EXE 0x4DCD56 starts waiting for saves before shutdown.
+	coopExitMigrationPending_751F4C        = false        // GAME.EXE 0x4DCBF4 stores the cooperative exit migration flag.
+	questHostWasClosedBeforeSaving_751F3C  = false        // GAME.EXE 0x4DCD4C records the host's closed state.
+	questQuitSaveRequested_69DF30          = false        // GAME.EXE 0x4460A4 records the client's quit save request.
+	shutdownRequested_69DF38               = false        // GAME.EXE 0x446145 requests shutdown.
+	coopSaveRequested_751F5C               = false        // GAME.EXE 0x4DB19B records the request.
+	coopSaveExit_751F60                    unsafe.Pointer // GAME.EXE 0x4DB18E stores the exit object.
+	serverQuitPendingAcks_69DF2C           = 0            // GAME.EXE 0x446076 records each acknowledgement.
+	coopSaveDelayFrames_751F68             uint32         // GAME.EXE 0x4DB179 stores the frame delay.
+	quitStartFrame_69DF3C                  uint32         // GAME.EXE 0x44623F starts the quit wait at the current frame.
+	coopSaveRequestFrame_751F64            uint32         // GAME.EXE 0x4DB185 stores the request frame.
+	soloSaveMapPath_75132C                 string         // GAME.EXE 0x4DB285 copies the solo map path here.
+	coopSaveSlotName_750B20                string         // GAME.EXE 0x4DB145 copies the save slot name here.
 )
 
 func clientLoadCoopGame(name string) bool {
@@ -226,41 +232,41 @@ func setCoopExitMigrationPending_4DCBF0(pending int) {
 	coopExitMigrationPending_751F4C = pending != 0
 }
 
-func sub_446060() {
-	dword_5d4594_825768 = 0
+func clearQuitStartFrame_446060() {
+	quitStartFrame_69DF3C = 0
 }
 
-func sub_446030() bool {
-	return dword_5d4594_825768 != 0
+func quitWaitActive_446030() bool {
+	return quitStartFrame_69DF3C != 0
 }
 
-func sub_446090() bool {
-	return dword_5d4594_825752 == 0
+func serverQuitAcksReceived_446090() bool {
+	return serverQuitPendingAcks_69DF2C == 0
 }
 
-func sub_4460B0() bool {
-	return dword_5d4594_825756
+func questQuitSaveRequested_4460B0() bool {
+	return questQuitSaveRequested_69DF30
 }
 
-func sub_4460A0(a1 int) {
-	dword_5d4594_825756 = a1 != 0
+func setQuestQuitSaveRequested_4460A0(requested int) {
+	questQuitSaveRequested_69DF30 = requested != 0
 }
 
-func serverQuitAck() {
-	dword_5d4594_825752--
-	if dword_5d4594_825752 == 0 {
-		sub_446380()
+func acknowledgeServerQuit_446070() {
+	serverQuitPendingAcks_69DF2C--
+	if serverQuitPendingAcks_69DF2C == 0 {
+		finishShutdown_446380()
 	}
 }
 
 func netXferSendAborted(act netxfer.Action) {
 	switch act {
 	case server.NetXferSavedata:
-		if sub_446030() {
-			serverQuitAck()
-			if sub_446090() {
+		if quitWaitActive_446030() {
+			acknowledgeServerQuit_446070()
+			if serverQuitAcksReceived_446090() {
 				nox_game_exit_xxx2()
-				sub_446060()
+				clearQuitStartFrame_446060()
 			}
 		}
 	case server.NetXferSaveServer:
@@ -269,30 +275,30 @@ func netXferSendAborted(act netxfer.Action) {
 }
 
 func netXferSendDone(act netxfer.Action) {
-	if act == server.NetXferSavedata && sub_446030() {
-		serverQuitAck()
-		if sub_446090() {
+	if act == server.NetXferSavedata && quitWaitActive_446030() {
+		acknowledgeServerQuit_446070()
+		if serverQuitAcksReceived_446090() {
 			nox_game_exit_xxx2()
-			sub_446060()
+			clearQuitStartFrame_446060()
 		}
 	}
 }
 
 func netXferLocal(data netxfer.Data) {
-	xferDataCallback40AF90(server.HostPlayerIndex, data)
+	handleReceivedTransfer_40AF90(server.HostPlayerIndex, data)
 	netXferSendDone(data.Action)
 }
 
-func nox_xxx_serverIsClosing_446180() int {
-	return bool2int(nox_xxx_serverIsClosing_825764)
+func shutdownRequested_446180() int {
+	return bool2int(shutdownRequested_69DF38)
 }
 
-func nox_xxx_serverIsClosing446180() bool {
-	return nox_xxx_serverIsClosing_825764
+func isShutdownRequested() bool {
+	return shutdownRequested_69DF38
 }
 
-func sub_446140() {
-	nox_xxx_serverIsClosing_825764 = true
+func requestShutdown_446140() {
+	shutdownRequested_69DF38 = true
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		if noxflags.HasGame(noxflags.GameHost) {
 			noxServer.sub_4D6B10(false)
@@ -300,27 +306,27 @@ func sub_446140() {
 	}
 }
 
-func sub_4DCE30() {
-	if !dword_5d4594_1563048 {
+func finishQuestShutdownSaves_4DCE30() {
+	if !questHostWasClosedBeforeSaving_751F3C {
 		serverSetOpen()
 	}
-	sub_446140()
+	requestShutdown_446140()
 }
 
-func sub_419F00() bool {
-	return *memmap.PtrUint32(0x5D4594, 527716) != 0
+func hasPendingCharacterSaveTransfers_419F00() bool {
+	return *memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) != 0
 }
 
-func sub_419EB0(i ntype.PlayerInd, val int) {
-	if val == 1 {
-		*memmap.PtrUint32(0x5D4594, 527716) |= 1 << i
+func setCharacterSaveTransferPending_419EB0(playerIndex ntype.PlayerInd, pending int) {
+	if pending == 1 {
+		*memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) |= 1 << playerIndex
 	} else {
-		*memmap.PtrUint32(0x5D4594, 527716) &^= 1 << i
+		*memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) &^= 1 << playerIndex
 	}
 }
 
-func sub_419EE0(a1 ntype.PlayerInd) bool {
-	return (*memmap.PtrUint32(0x5D4594, 527716) & (1 << a1)) != 0
+func characterSaveTransferPending_419EE0(playerIndex ntype.PlayerInd) bool {
+	return (*memmap.PtrUint32(0x5D4594, pendingCharacterSaveTransfersOffset_6552F8) & (1 << playerIndex)) != 0
 }
 
 func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
@@ -343,76 +349,76 @@ func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
 	return bool2int(allowed)
 }
 
-func sub_4DCE00() {
-	if dword_5d4594_1563044 {
-		if !sub_419F00() {
-			sub_4DCE30()
-			dword_5d4594_1563044 = false
+func pollQuestShutdownSaves_4DCE00() {
+	if questShutdownAfterSaveTransfers_751F38 {
+		if !hasPendingCharacterSaveTransfers_419F00() {
+			finishQuestShutdownSaves_4DCE30()
+			questShutdownAfterSaveTransfers_751F38 = false
 		}
 	}
 }
 
-func xferSet446520(i int, data []byte) {
-	xferFree446580(i)
+func setIncomingTransferBuffer_446520(index int, data []byte) {
+	freeIncomingTransferBuffer_446580(index)
 	if len(data) == 0 {
 		return
 	}
-	buf, _ := alloc.Make([]byte{}, len(data))
-	copy(buf, data)
-	ptr := unsafe.Pointer(&buf[0])
-	legacy.SetXferBuffer446520(i, ptr)
-	*memmap.PtrPtr(0x5D4594, 826056+4*uintptr(i)) = ptr
-	*memmap.PtrUint32(0x5D4594, 826048+4*uintptr(i)) = uint32(len(buf))
-	*memmap.PtrUint32(0x5D4594, 826064+4*uintptr(i)) = 1
+	buffer, _ := alloc.Make([]byte{}, len(data))
+	copy(buffer, data)
+	payload := unsafe.Pointer(&buffer[0])
+	legacy.SetIncomingTransferBufferPointer_69E05C(index, payload)
+	*memmap.PtrPtr(0x5D4594, incomingTransferPointerOffset_69E05C+4*uintptr(index)) = payload
+	*memmap.PtrUint32(0x5D4594, incomingTransferLengthOffset_69E054+4*uintptr(index)) = uint32(len(buffer))
+	*memmap.PtrUint32(0x5D4594, incomingTransferReadyOffset_69E064+4*uintptr(index)) = 1
 }
 
-func xferFree446580(i int) {
-	ptrSlot := memmap.PtrPtr(0x5D4594, 826056+4*uintptr(i))
-	ptr := legacy.GetXferBuffer446520(i)
-	if ptr == nil {
-		ptr = *ptrSlot
+func freeIncomingTransferBuffer_446580(index int) {
+	pointerSlot := memmap.PtrPtr(0x5D4594, incomingTransferPointerOffset_69E05C+4*uintptr(index))
+	payload := legacy.IncomingTransferBuffer_69E05C(index)
+	if payload == nil {
+		payload = *pointerSlot
 	}
-	if ptr != nil {
-		alloc.FreePtr(ptr)
+	if payload != nil {
+		alloc.FreePtr(payload)
 	}
-	legacy.SetXferBuffer446520(i, nil)
-	*ptrSlot = nil
-	*memmap.PtrUint32(0x5D4594, 826056+4*uintptr(i)) = 0
-	*memmap.PtrUint32(0x5D4594, 826048+4*uintptr(i)) = 0
-	*memmap.PtrUint32(0x5D4594, 826064+4*uintptr(i)) = 0
+	legacy.SetIncomingTransferBufferPointer_69E05C(index, nil)
+	*pointerSlot = nil
+	*memmap.PtrUint32(0x5D4594, incomingTransferPointerOffset_69E05C+4*uintptr(index)) = 0
+	*memmap.PtrUint32(0x5D4594, incomingTransferLengthOffset_69E054+4*uintptr(index)) = 0
+	*memmap.PtrUint32(0x5D4594, incomingTransferReadyOffset_69E064+4*uintptr(index)) = 0
 }
 
 func xferDataCallback(conn server.XferConn, data netxfer.Data) {
 	ind := conn.Conn.Player()
-	xferDataCallback40AF90(ind, data)
+	handleReceivedTransfer_40AF90(ind, data)
 }
 
-func xferDataCallback40AF90(ind ntype.PlayerInd, data netxfer.Data) {
+func handleReceivedTransfer_40AF90(ind ntype.PlayerInd, data netxfer.Data) {
 	s := noxServer
 	if s.NetXferHandle(ind, data) {
 		return
 	}
 	switch data.Action {
 	case server.NetXferMOTD:
-		xferSet446520(1, data.Data)
+		setIncomingTransferBuffer_446520(1, data.Data)
 	case server.NetXferSavedata:
 		path := clientCurSave().Path()
 		clientSavePlayerChar(path, data.Data)
 		if noxflags.HasGame(noxflags.GameModeQuest) {
-			if sub_4460B0() {
-				sub_446140()
+			if questQuitSaveRequested_4460B0() {
+				requestShutdown_446140()
 			} else {
 				netSendGauntlet()
 			}
-		} else if sub_446030() && sub_446090() {
+		} else if quitWaitActive_446030() && serverQuitAcksReceived_446090() {
 			nox_game_exit_xxx2()
-			sub_446060()
+			clearQuitStartFrame_446060()
 		}
 	case server.NetXferSaveServer:
 		path := datapath.Save("_temp_.dat")
-		if nox_xxx_SavePlayerDataFromClient_41CD70(path, data.Data) {
+		if writeReceivedPlayerSave_41CD70(path, data.Data) {
 			if s.nox_xxx_isQuest_4D6F50() && ind == server.HostPlayerIndex {
-				sub4DCEE0(path)
+				setPendingQuestHostSavePath_4DCEE0(path)
 			} else {
 				res := legacy.Nox_xxx_cliPlrInfoLoadFromFile_41A2E0(path, ind)
 				if noxflags.HasGame(noxflags.GameModeQuest) {
@@ -435,7 +441,7 @@ func xferDataCallback40AF90(ind ntype.PlayerInd, data netxfer.Data) {
 	}
 }
 
-func nox_xxx_SavePlayerDataFromClient_41CD70(path string, data []byte) bool {
+func writeReceivedPlayerSave_41CD70(path string, data []byte) bool {
 	f, err := binfile.BinfileOpen(path, binfile.WriteOnly)
 	if err != nil {
 		saveLog.Printf("SavePlayerDataFromClient: Can't open file %q: %v\n", path, err)
@@ -524,55 +530,55 @@ func setSoloSaveMapPath_4DB270(path string) {
 	soloSaveMapPath_75132C = path
 }
 
-func sub_4DCD40() {
-	dword_5d4594_1563048 = gameIsClosed()
+func beginQuestShutdownSaves_4DCD40() {
+	questHostWasClosedBeforeSaving_751F3C = gameIsClosed()
 	serverSetClosed()
-	dword_5d4594_1563044 = true
+	questShutdownAfterSaveTransfers_751F38 = true
 	path := datapath.Save("_temp_.dat")
-	for _, u := range noxServer.Players.ListUnits() {
-		ud := u.UpdateDataPlayer()
-		pl := ud.Player
-		if pl.QuestParticipation != 0 && ud.QuestSavePending != 1 {
-			if savePlayerServerData(path, pl.PlayerIndex()) {
-				sub41CFA0(path, pl.PlayerIndex())
+	for _, unit := range noxServer.Players.ListUnits() {
+		update := unit.UpdateDataPlayer()
+		player := update.Player
+		if player.QuestParticipation != 0 && update.QuestSavePending != 1 {
+			if savePlayerServerData(path, player.PlayerIndex()) {
+				sendPlayerSaveToClient_41CFA0(path, player.PlayerIndex())
 			}
 			ifs.Remove(path)
 		}
 	}
 }
 
-func sub_4DCFB0(a1p *server.Object) {
+func saveAndDisconnectQuestPlayer_4DCFB0(playerUnit *server.Object) {
 	s := noxServer
-	u := asObjectS(a1p)
-	if u == nil {
+	unit := asObjectS(playerUnit)
+	if unit == nil {
 		return
 	}
-	ud := u.UpdateDataPlayer()
-	pl := ud.Player
-	if pl.Index() == server.HostPlayerIndex {
+	update := unit.UpdateDataPlayer()
+	player := update.Player
+	if player.Index() == server.HostPlayerIndex {
 		return
 	}
-	if pl.QuestParticipation != 0 && ud.QuestSavePending != 1 {
-		if sub_419EE0(pl.PlayerIndex()) {
-			nox_xxx_player_4D7960(pl.Index())
+	if player.QuestParticipation != 0 && update.QuestSavePending != 1 {
+		if characterSaveTransferPending_419EE0(player.PlayerIndex()) {
+			markQuestDisconnectAfterSave_4D7960(player.Index())
 			return
 		}
-		FileName := datapath.Save("_temp_.dat")
-		v2 := true
-		if savePlayerServerData(FileName, pl.PlayerIndex()) {
-			v2 = sub41CFA0(FileName, pl.PlayerIndex())
+		tempPath := datapath.Save("_temp_.dat")
+		disconnectAfterSave := true
+		if savePlayerServerData(tempPath, player.PlayerIndex()) {
+			disconnectAfterSave = sendPlayerSaveToClient_41CFA0(tempPath, player.PlayerIndex())
 		}
-		ifs.Remove(FileName)
-		if v2 {
-			nox_xxx_player_4D7960(pl.Index())
+		ifs.Remove(tempPath)
+		if disconnectAfterSave {
+			markQuestDisconnectAfterSave_4D7960(player.Index())
 		}
 	} else {
-		s.PlayerDisconnect(s.Players.ByInd(pl.PlayerIndex()), 4)
+		s.PlayerDisconnect(s.Players.ByInd(player.PlayerIndex()), 4)
 	}
 }
 
-func nox_xxx_player_4D7960(a1 int) {
-	*memmap.PtrUint32(0x5D4594, 1556300) |= 1 << a1
+func markQuestDisconnectAfterSave_4D7960(playerIndex int) {
+	*memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0) |= 1 << playerIndex
 }
 
 var playerSaveSects = []struct {
@@ -733,32 +739,32 @@ func savePlayerClientDataTo(cf *cryptfile.CryptFile) bool {
 	return true
 }
 
-func sub41CFA0(a1 string, a2 ntype.PlayerInd) bool {
-	if sub_419EE0(a2) {
+func sendPlayerSaveToClient_41CFA0(path string, playerIndex ntype.PlayerInd) bool {
+	if characterSaveTransferPending_419EE0(playerIndex) {
 		return false
 	}
-	sz := nox_xxx_computeServerPlayerDataBufferSize_41CC50(a1)
-	if sz == 0 {
+	size := nox_xxx_computeServerPlayerDataBufferSize_41CC50(path)
+	if size == 0 {
 		return false
 	}
-	f, err := binfile.BinfileOpen(a1, binfile.ReadOnly)
+	f, err := binfile.BinfileOpen(path, binfile.ReadOnly)
 	if err != nil {
-		saveLog.Printf("SendPlayerSaveDataToClient: Can't open file %q: %v\n", a1, err)
+		saveLog.Printf("SendPlayerSaveDataToClient: Can't open file %q: %v\n", path, err)
 		return false
 
 	}
 	defer f.Close()
 	if err := f.SetKey(crypt.SaveKey); err != nil {
-		saveLog.Printf("SavePlayerOnClient: Unable to key file %q: %v\n", a1, err)
+		saveLog.Printf("SavePlayerOnClient: Unable to key file %q: %v\n", path, err)
 		return false
 	}
-	buf, free := alloc.Make([]byte{}, sz)
+	buf, free := alloc.Make([]byte{}, size)
 	defer free()
 
 	f.Read(buf)
-	sub_419EB0(a2, 1)
+	setCharacterSaveTransferPending_419EB0(playerIndex, 1)
 	const act = server.NetXferSavedata
-	noxServer.NetXferSend(a2, netxfer.Data{
+	noxServer.NetXferSend(playerIndex, netxfer.Data{
 		Action: act,
 		Type:   server.NetXferSavedataType,
 		Data:   buf,
@@ -770,23 +776,23 @@ func sub41CFA0(a1 string, a2 ntype.PlayerInd) bool {
 	return true
 }
 
-func sub_4DD0B0(a1p *server.Object) {
-	u := asObjectS(a1p)
-	if u == nil {
+func finishQuestPlayerSaveTransfer_4DD0B0(playerUnit *server.Object) {
+	unit := asObjectS(playerUnit)
+	if unit == nil {
 		return
 	}
 	s := noxServer
-	pl := u.ControllingPlayer()
-	if nox_xxx_player_4D7980(pl.Index()) {
-		s.PlayerDisconnect(s.Players.ByInd(pl.PlayerIndex()), 4)
+	player := unit.ControllingPlayer()
+	if questDisconnectAfterSave_4D7980(player.Index()) {
+		s.PlayerDisconnect(s.Players.ByInd(player.PlayerIndex()), 4)
 	} else {
-		sub_419EB0(pl.PlayerIndex(), 0)
-		s.Nox_xxx_sendGauntlet_4DCF80(pl.PlayerIndex(), 0)
+		setCharacterSaveTransferPending_419EB0(player.PlayerIndex(), 0)
+		s.SendQuestSaveTransferStatus_4DCF80(player.PlayerIndex(), 0)
 	}
 }
 
-func nox_xxx_player_4D7980(a1 int) bool {
-	return (*memmap.PtrUint32(0x5D4594, 1556300) & (1 << a1)) != 0
+func questDisconnectAfterSave_4D7980(playerIndex int) bool {
+	return (*memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0) & (1 << playerIndex)) != 0
 }
 
 func campaignStageForSave_450750() byte {

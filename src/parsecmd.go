@@ -147,7 +147,7 @@ var (
 				noxServer.sub_4D6B10(false)
 			}
 			if noxflags.HasGame(noxflags.GameFlag26) {
-				nox_client_quit_4460C0()
+				requestClientQuit_4460C0()
 			}
 			nox_game_exit_xxx2()
 			return true
@@ -174,7 +174,7 @@ var (
 		}},
 		{Token: "mute", HelpID: "mutehelp", Flags: console.ClientServer, Func: consoleMute},
 		{Token: "quit", HelpID: "quithelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
-			nox_client_quit_4460C0()
+			requestClientQuit_4460C0()
 			return true
 		}},
 		{Token: "unmute", HelpID: "unmutehelp", Flags: console.ClientServer, Func: consoleUnmute},

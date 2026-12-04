@@ -340,7 +340,7 @@ func guiOpenNPCDialog(title string, snd sound.ID, str string, pic string, flags 
 func guiOpenNPCDialogRaw(title string, snd sound.ID, pic string, flags server.DialogFlags) {
 	c := noxClient
 	root := legacy.Get_dword_5d4594_1123524()
-	legacy.Sub_445C20()
+	legacy.HideEscapeMenu_445C20()
 	root.SetPos(videoGetWindowSize().Sub(root.Size()))
 	img := nox_xxx_gLoadImg(pic)
 	root.ChildByID(3905).DrawData().SetBackgroundImage(img)

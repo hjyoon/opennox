@@ -520,12 +520,12 @@ func (s *Server) DestroyEveryChat528D60() {
 	}
 }
 
-func (s *Server) Nox_xxx_sendGauntlet_4DCF80(ind ntype.PlayerInd, v byte) {
+func (s *Server) SendQuestSaveTransferStatus_4DCF80(playerIndex ntype.PlayerInd, status byte) {
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_GAUNTLET)
 	buf[1] = 28
-	buf[2] = v
-	s.NetSendPacketXxx1(int(ind), buf[:3], nil, 0)
+	buf[2] = status
+	s.NetSendPacketXxx1(int(playerIndex), buf[:3], nil, 0)
 }
 
 func (s *Server) NetSendServerQuit() {

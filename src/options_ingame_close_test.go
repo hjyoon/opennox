@@ -67,8 +67,8 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 	// startup. It is not a replacement for the queued pause-menu E2E.
 	quit := c.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 20, 20, nil)
 	quit.SetID(9000)
-	legacy.Set_nox_wnd_quitMenu_825760(quit)
-	t.Cleanup(func() { legacy.Set_nox_wnd_quitMenu_825760(nil) })
+	legacy.SetEscapeMenuWindow_69DF34(quit)
+	t.Cleanup(func() { legacy.SetEscapeMenuWindow_69DF34(nil) })
 	if got := legacy.Nox_game_initOptionsInGame_4ADAD0(); got != 1 {
 		t.Fatalf("actual in-game Options constructor returned %d", got)
 	}

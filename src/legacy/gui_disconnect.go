@@ -99,7 +99,7 @@ func handleDisconnectWindow(event int32, sender *gui.Window) int32 {
 	case 576:
 		Sub_43CF40()
 	case 577:
-		Sub_446380()
+		FinishShutdown_446380()
 		if internetGameFlag_85B7B0 != 0 && Sub_41E2F0() == 9 {
 			Sub_41F4B0()
 			Sub_41EC30()

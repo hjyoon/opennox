@@ -146,7 +146,7 @@ func sortBookEntries(class int32) int32 {
 }
 
 func openBook(force int32) {
-	if Nox_gui_xxx_check_446360() != 0 || inGameOptionsVisible() || inGameInputBindingsVisible() {
+	if EscapeMenuVisible_446360() != 0 || inGameOptionsVisible() || inGameInputBindingsVisible() {
 		return
 	}
 	if force != 0 || !pauseFXStateNative57AF30.active {

@@ -83,7 +83,7 @@ func netReportHealthDelta4D8760(recipient int, code uint16, delta int16) int16 {
 	binary.LittleEndian.PutUint16(packet[3:5], uint16(delta))
 	return int16(sendImportantPacketNative(int32(recipient), unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 0))
 }
-func Nox_xxx_netSavePlayer_41CE00() {
+func RequestPlayerSave_41CE00() {
 	packet := [3]byte{byte(netmsg.MSG_REQUEST_SAVE_PLAYER)}
 	binary.LittleEndian.PutUint16(packet[1:], uint16(clientPlayerNetCode))
 	Nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, packet[:], nil, 1)

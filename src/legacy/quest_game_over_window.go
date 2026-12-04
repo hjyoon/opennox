@@ -46,7 +46,7 @@ func handleQuestGameOver(event int, sender uintptr) int {
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch id {
 	case 10701:
-		Nox_client_quit_4460C0()
+		RequestClientQuit_4460C0()
 		hideQuestGameOver()
 	case 10702:
 		packet := [...]byte{byte(netmsg.MSG_GAUNTLET), 3}

@@ -285,7 +285,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		legacy.Sub_4D7150()
 		legacy.Sub_4D71F0()
 		legacy.Nox_server_checkWarpGate_4D7600()
-		sub_4DCE00()
+		pollQuestShutdownSaves_4DCE00()
 		legacy.ExpireQuestPlayerState_4D7A80()
 	}
 }
@@ -381,8 +381,8 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_B(ticks uint64) bool {
 	return true
 }
 
-func sub_446040() uint32 {
-	return dword_5d4594_825768
+func quitStartFrame_446040() uint32 {
+	return quitStartFrame_69DF3C
 }
 
 func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
@@ -393,11 +393,11 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
 		s.runCoopSaveOnTick_4D2580()
 	}
 	updateTimedCoopPause_4139C0()
-	if nox_xxx_serverIsClosing446180() {
-		sub_446190()
+	if isShutdownRequested() {
+		startShutdown_446190()
 	}
-	if sub_446030() && s.Frame() > s.SecToFrames(5)+sub_446040() {
-		sub_446380()
+	if quitWaitActive_446030() && s.Frame() > s.SecToFrames(5)+quitStartFrame_446040() {
+		finishShutdown_446380()
 	}
 	if !noxflags.HasGame(noxflags.GamePause) {
 		s.IncFrame()
@@ -418,7 +418,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
 	}
 	if s.nox_xxx_isQuest_4D6F50() {
 		s.switchQuestIfRequested4D6FD0()
-		sub_4DCF20()
+		applyPendingQuestHostSave_4DCF20()
 	}
 }
 
@@ -759,7 +759,7 @@ func (s *Server) newSession() error {
 		return errors.New("nox_xxx_allocPendingOwnsArray_516EE0 failed")
 	}
 	legacy.Sub_421B10()
-	sub_4DB0A0()
+	resetQuestAndCoopSaveState_4DB0A0()
 	legacy.Sub_4D0F30()
 	startupFlags := noxflags.GetGame()
 	startupMap := s.nox_server_currentMapGetFilename_409B30()
@@ -1107,10 +1107,10 @@ func (s *Server) sub_517870(obj *server.Object) {
 	s.Map.RemoveObjectFromIndex(obj)
 }
 
-func sub_4DB0A0() {
-	questPlayerFile = ""
-	dword_5d4594_1563044 = false
-	dword_5d4594_1563048 = false
+func resetQuestAndCoopSaveState_4DB0A0() {
+	pendingQuestHostSavePath_75172C = ""
+	questShutdownAfterSaveTransfers_751F38 = false
+	questHostWasClosedBeforeSaving_751F3C = false
 	coopSaveRequested_751F5C = false
 	coopSaveExit_751F60 = nil
 	coopSaveRequestFrame_751F64 = 0
@@ -1119,7 +1119,7 @@ func sub_4DB0A0() {
 	*memmap.PtrUint32(0x5D4594, 1563100) = 0
 	noxServer.quest.mapName = ""
 	coopExitMigrationPending_751F4C = false
-	questPlayerSet = false
+	questHostSavePending_751F40 = false
 }
 
 func sub_469B90(a1 [3]uint32) {

@@ -52,12 +52,12 @@ var game1SplitTestHooks *game1SplitHooks
 
 //export nox_xxx_xferSetBuffer_446520
 func nox_xxx_xferSetBuffer_446520(index C.int, p unsafe.Pointer) {
-	SetXferBuffer446520(int(index), p)
+	SetIncomingTransferBufferPointer_69E05C(int(index), p)
 }
 
 //export nox_xxx_xferGetBuffer_446520
 func nox_xxx_xferGetBuffer_446520(index C.int) unsafe.Pointer {
-	return GetXferBuffer446520(int(index))
+	return IncomingTransferBuffer_69E05C(int(index))
 }
 
 //export nox_client_xxx_switchChatMap_43B510
@@ -276,7 +276,7 @@ func nox_xxx_quitDialogNo_445B30() C.int {
 func sub_445BA0() { C.sub_413A00(0) }
 
 //export sub_445C20
-func sub_445C20() { Sub_445C20() }
+func sub_445C20() { HideEscapeMenu_445C20() }
 
 //export sub_445FF0
 func sub_445FF0() *C.uint32_t {
@@ -285,7 +285,7 @@ func sub_445FF0() *C.uint32_t {
 
 //export nox_gui_xxx_check_446360
 func nox_gui_xxx_check_446360() C.uint {
-	return C.uint(Nox_gui_xxx_check_446360())
+	return C.uint(EscapeMenuVisible_446360())
 }
 
 func init() { motdWindowProcC = unsafe.Pointer(C.sub_4466C0) }

@@ -469,8 +469,8 @@ func (s *Server) nox_xxx_playerLeaveObsByObserved_4E60A0(obj server.Obj) {
 
 func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, a2 int8) {
 	s := noxServer
-	legacy.Sub_4D79A0(pli)
-	sub_419EB0(pli, 0)
+	legacy.ClearQuestDisconnectAfterSave_4D79A0(pli)
+	setCharacterSaveTransferPending_419EB0(pli, 0)
 	s.ClearObjectPlayerMasks4E80C0(pli)
 	pl := s.Players.ByInd(pli)
 	if pl != nil {

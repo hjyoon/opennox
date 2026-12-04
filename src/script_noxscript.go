@@ -110,7 +110,7 @@ func noxScriptEndGame(campaignIndex int) {
 	nox_xxx_cliPlayMapIntro_44E0B0(1)
 	sub_413960()
 	setInGameHUDHidden_477530(false)
-	nox_client_quit_4460C0()
+	requestClientQuit_4460C0()
 }
 
 func noxScriptStartupScreen(screenNumber int) {

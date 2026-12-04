@@ -1053,7 +1053,7 @@ func nox_xxx_cliSetupSession_437190() {
 	}
 	noxServer.nox_xxx_mapLoad_40A380()
 	clientSetServerHost("")
-	xferFree446580(1)
+	freeIncomingTransferBuffer_446580(1)
 	legacy.Sub_48D760()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxServer.NetList.ResetAll()
@@ -1376,19 +1376,19 @@ func sub_4A1BD0() {
 	optionsBackWindow_713830 = nil
 }
 
-func nox_client_quit_4460C0() {
+func requestClientQuit_4460C0() {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		if noxflags.HasGame(noxflags.GameHost) {
-			sub_4DCD40()
-		} else if sub_4460B0() {
-			sub_4460A0(0)
-			sub_446140()
+			beginQuestShutdownSaves_4DCD40()
+		} else if questQuitSaveRequested_4460B0() {
+			setQuestQuitSaveRequested_4460A0(0)
+			requestShutdown_446140()
 		} else {
-			legacy.Nox_xxx_netSavePlayer_41CE00()
-			sub_4460A0(1)
+			legacy.RequestPlayerSave_41CE00()
+			setQuestQuitSaveRequested_4460A0(1)
 		}
 	} else {
-		nox_xxx_serverIsClosing_825764 = true
+		shutdownRequested_69DF38 = true
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			if noxflags.HasGame(noxflags.GameHost) {
 				noxServer.sub_4D6B10(false)

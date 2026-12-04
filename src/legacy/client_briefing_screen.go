@@ -186,7 +186,7 @@ func fadeInAfterBriefing() {
 }
 
 func handleBriefingInput(event int) int {
-	if memmap.Uint32(0x5D4594, 831248) == 0 || event == 18 || event == 17 || memmap.Int32(0x5D4594, 527720) == 1 {
+	if memmap.Uint32(0x5D4594, 831248) == 0 || event == 18 || event == 17 || memmap.Int32(0x5D4594, questSaveTransferStatusOffset_6552FC) == 1 {
 		return 1
 	}
 	Sub_450580()

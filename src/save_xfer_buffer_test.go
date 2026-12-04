@@ -11,13 +11,13 @@ import (
 
 func TestXferBufferUsesNativePointer(t *testing.T) {
 	const ind = 1
-	xferFree446580(ind)
-	t.Cleanup(func() { xferFree446580(ind) })
+	freeIncomingTransferBuffer_446580(ind)
+	t.Cleanup(func() { freeIncomingTransferBuffer_446580(ind) })
 
 	want := []byte("arm64 MOTD buffer\nsecond line")
-	xferSet446520(ind, want)
+	setIncomingTransferBuffer_446520(ind, want)
 
-	ptr := legacy.GetXferBuffer446520(ind)
+	ptr := legacy.IncomingTransferBuffer_69E05C(ind)
 	if ptr == nil {
 		t.Fatal("native transfer buffer is nil")
 	}
@@ -35,8 +35,8 @@ func TestXferBufferUsesNativePointer(t *testing.T) {
 		t.Fatalf("transfer ready flag = %d, want 1", got)
 	}
 
-	xferFree446580(ind)
-	if got := legacy.GetXferBuffer446520(ind); got != nil {
+	freeIncomingTransferBuffer_446580(ind)
+	if got := legacy.IncomingTransferBuffer_69E05C(ind); got != nil {
 		t.Fatalf("native transfer buffer after free = %p, want nil", got)
 	}
 	if got := *memmap.PtrPtr(0x5D4594, 826056+4*ind); got != nil {
@@ -52,12 +52,12 @@ func TestXferBufferUsesNativePointer(t *testing.T) {
 
 func TestXferBufferReplacementAndEmptyReset(t *testing.T) {
 	const ind = 1
-	xferFree446580(ind)
-	t.Cleanup(func() { xferFree446580(ind) })
+	freeIncomingTransferBuffer_446580(ind)
+	t.Cleanup(func() { freeIncomingTransferBuffer_446580(ind) })
 
-	xferSet446520(ind, []byte("first"))
-	xferSet446520(ind, []byte("replacement"))
-	ptr := legacy.GetXferBuffer446520(ind)
+	setIncomingTransferBuffer_446520(ind, []byte("first"))
+	setIncomingTransferBuffer_446520(ind, []byte("replacement"))
+	ptr := legacy.IncomingTransferBuffer_69E05C(ind)
 	if ptr == nil {
 		t.Fatal("replacement transfer buffer is nil")
 	}
@@ -65,8 +65,8 @@ func TestXferBufferReplacementAndEmptyReset(t *testing.T) {
 		t.Fatalf("replacement transfer buffer = %q", got)
 	}
 
-	xferSet446520(ind, nil)
-	if got := legacy.GetXferBuffer446520(ind); got != nil {
+	setIncomingTransferBuffer_446520(ind, nil)
+	if got := legacy.IncomingTransferBuffer_69E05C(ind); got != nil {
 		t.Fatalf("native transfer buffer after empty replacement = %p, want nil", got)
 	}
 	if got := memmap.Uint32(0x5D4594, 826064+4*ind); got != 0 {

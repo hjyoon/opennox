@@ -24,7 +24,7 @@ func g1sIsolate(t *testing.T) {
 	for i := range words {
 		words[i] = g1sWord(i, 0, false)
 	}
-	ticks, hooks, buffers := PlatformTicks, game1SplitTestHooks, game1TransferBuffers
+	ticks, hooks, buffers := PlatformTicks, game1SplitTestHooks, incomingTransferBuffers_69E05C
 	backdrop := g1sBackdrop()
 	data := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 815220)), 1024)
 	copyData := append([]byte(nil), data...)
@@ -33,7 +33,7 @@ func g1sIsolate(t *testing.T) {
 		for i, v := range words {
 			g1sWord(i, v, true)
 		}
-		PlatformTicks, game1SplitTestHooks, game1TransferBuffers = ticks, hooks, buffers
+		PlatformTicks, game1SplitTestHooks, incomingTransferBuffers_69E05C = ticks, hooks, buffers
 		g1sSwapBackdrop(backdrop)
 		copy(data, copyData)
 		*memmap.PtrUint64(0x587000, 91880) = average

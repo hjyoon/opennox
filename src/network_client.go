@@ -36,7 +36,7 @@ func nox_xxx_netHandleCliPacket_43C860(_ netlib.StreamID, data []byte) int {
 	op := netmsg.Op(data[0])
 	noxPerfmon.packetSizeCli = len(data)
 	if op == netmsg.MSG_SERVER_CLOSE_ACK {
-		sub_446380()
+		finishShutdown_446380()
 	} else if op == netmsg.MSG_PING {
 		noxPerfmon.ping = time.Duration(binary.LittleEndian.Uint32(data[1:])) * time.Millisecond
 	} else if op >= netmsg.MSG_TIMESTAMP {
@@ -160,7 +160,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		var buf [1]byte
 		buf[0] = byte(netmsg.MSG_SERVER_QUIT_ACK)
 		c.Conn.SendUnreliable(buf[:1], true)
-		sub_446380()
+		finishShutdown_446380()
 		return 1
 	case netmsg.MSG_USE_MAP:
 		var useMap noxnet.MsgUseMap

@@ -16,7 +16,7 @@ func TestDedicatedServerShutdownDoesNotLoadLocalDialog(t *testing.T) {
 	}
 	var body *ast.BlockStmt
 	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "sub_446190" {
+		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "startShutdown_446190" {
 			body = fn.Body
 		}
 	}
@@ -58,7 +58,7 @@ func TestDedicatedServerShutdownDoesNotLoadLocalDialog(t *testing.T) {
 				}
 			}
 		}
-		if branch, ok := node.(*ast.BranchStmt); ok && branch.Tok == token.GOTO && branch.Label.Name == "LABEL_20" {
+		if branch, ok := node.(*ast.BranchStmt); ok && branch.Tok == token.GOTO && branch.Label.Name == "checkWOLLobbyShutdown" {
 			if wait == token.NoPos {
 				wait = branch.Pos()
 			}

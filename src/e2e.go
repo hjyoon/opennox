@@ -424,7 +424,7 @@ func (sc *e2eScenario) AssertQuickbarExpanded(active bool, name string) {
 
 func (sc *e2eScenario) AssertEscapeMenu(active bool, name string) {
 	sc.add(0, name, func() {
-		got := legacy.Nox_gui_xxx_check_446360() == 1
+		got := legacy.EscapeMenuVisible_446360() == 1
 		if got != active {
 			e2eError(fmt.Errorf("escape menu active: got %t, want %t", got, active))
 			return

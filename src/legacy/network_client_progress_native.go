@@ -34,7 +34,7 @@ func clientProgressPacket(op netmsg.Op, data []byte) (int, bool) {
 	}
 	switch op {
 	case netmsg.MSG_REPORT_EXPERIENCE:
-		*memmap.PtrInt32(0x5D4594, 1062544) = int32(binary.LittleEndian.Uint32(data[1:5]))
+		*memmap.PtrInt32(0x5D4594, InventoryExperienceOffset_6D7C24) = int32(binary.LittleEndian.Uint32(data[1:5]))
 	case netmsg.MSG_REPORT_SPELL_AWARD:
 		flags := data[3]
 		applyClientSpellReward(int32(data[1]), int32(data[2]), int32(flags&0x7f), int32(flags>>7))

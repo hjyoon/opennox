@@ -152,12 +152,12 @@ func legacyWindowChildByID(win *gui.Window, id int32) *gui.Window {
 }
 
 func refreshQuitMenuColors445FF0() *gui.Window {
-	if w := quitMenuWindow; w != nil {
+	if w := escapeMenuWindow_69DF34; w != nil {
 		w.DrawData().BgColorVal = clientRenderColors.black
 	}
 	var result *gui.Window
 	for id := int32(9001); id <= 9006; id++ {
-		result = legacyWindowChildByID(quitMenuWindow, id)
+		result = legacyWindowChildByID(escapeMenuWindow_69DF34, id)
 		if result != nil {
 			result.DrawData().TextColorVal = clientRenderColors.orange
 		}

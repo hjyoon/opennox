@@ -14,6 +14,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	InventoryExperienceOffset_6D7C24 = 1062544 // GAME.EXE 0x467444 stores the inventory experience total.
+)
+
 func inventoryLocalizedString(id string) *uint16 {
 	return loadLocalizedString(id, `C:\NoxPost\src\Client\Gui\guiinv.c`)
 }
@@ -80,7 +84,7 @@ func drawInventoryStats(left, top int) {
 	y += lineHeight + 1
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		levelTarget := int(int32(int64(GetServer().S().Balance.FloatInd("XPTable", int(pl.Level)+1))))
-		xp := int(memmap.Int32(0x5D4594, 1062544))
+		xp := int(memmap.Int32(0x5D4594, InventoryExperienceOffset_6D7C24))
 		draw(nil, clientInventoryStatText("StatsEXP", 1886, xp, levelTarget), x, y, 200)
 	}
 	y += 2*lineHeight + 2

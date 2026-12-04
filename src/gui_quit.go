@@ -18,7 +18,7 @@ func nox_xxx_wndLoadQuitMenu_445790() int {
 	if win == nil {
 		return 0
 	}
-	legacy.Set_nox_wnd_quitMenu_825760(win)
+	legacy.SetEscapeMenuWindow_69DF34(win)
 	win.SetAllFuncs(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(1)
 	}, func(win *gui.Window, draw *gui.WindowData) int {
@@ -39,14 +39,14 @@ func nox_xxx_wndLoadQuitMenu_445790() int {
 	}
 	layout(image.Point{}, videoGetWindowSize())
 	win.OnCanvasResize(layout)
-	legacy.Sub_445C40()
-	dword_5d4594_825752 = 0
-	dword_5d4594_825768 = 0
+	legacy.ToggleEscapeMenu_445C40()
+	serverQuitPendingAcks_69DF2C = 0
+	quitStartFrame_69DF3C = 0
 	return 1
 }
 
-func sub_467440(a1 int) {
-	*memmap.PtrUint32(0x5D4594, 1062544) = uint32(a1)
+func setInventoryExperience_467440(experience int) {
+	*memmap.PtrUint32(0x5D4594, legacy.InventoryExperienceOffset_6D7C24) = uint32(experience)
 }
 
 func serverQuitPendingAckCount(players int, dedicated bool) int {
@@ -57,9 +57,9 @@ func serverQuitPendingAckCount(players int, dedicated bool) int {
 	return players - 1
 }
 
-func sub_446190() {
+func startShutdown_446190() {
 	s := noxServer
-	nox_xxx_serverIsClosing_825764 = false
+	shutdownRequested_69DF38 = false
 	if noxflags.HasGame(noxflags.GameHost) {
 		str := strMan.GetStringInFile("ServerManualShutdown", "guiquit.c")
 		netstr.Log.Println(str)
@@ -75,9 +75,9 @@ func sub_446190() {
 		sub4D6F40(false)
 		sub_4D6F90(0)
 	}
-	if dword_5d4594_825768 == 0 {
-		dword_5d4594_825752 = 0
-		dword_5d4594_825768 = noxServer.Frame()
+	if quitStartFrame_69DF3C == 0 {
+		serverQuitPendingAcks_69DF2C = 0
+		quitStartFrame_69DF3C = noxServer.Frame()
 		if noxflags.HasGame(noxflags.GameHost) {
 			if false && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
 				setLegacyInputSlotFrame_416150(15, 0)
@@ -85,24 +85,24 @@ func sub_446190() {
 			legacy.Sub_509CB0()
 		}
 		if noxflags.HasGame(noxflags.GameHost) {
-			dword_5d4594_825752 = serverQuitPendingAckCount(s.Players.Count(), isDedicatedServer)
-			sub_467440(0)
-			if dword_5d4594_825752 > 0 {
+			serverQuitPendingAcks_69DF2C = serverQuitPendingAckCount(s.Players.Count(), isDedicatedServer)
+			setInventoryExperience_467440(0)
+			if serverQuitPendingAcks_69DF2C > 0 {
 				s.NetSendServerQuit()
 				if !isDedicatedServer {
-					v3 := strMan.GetStringInFile("ShuttingDown", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
-					v2 := strMan.GetStringInFile("Wolchat.c:PleaseWait", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
-					NewDialogWindow(nil, v2, v3, 0, nil, nil)
+					shutdownMessage := strMan.GetStringInFile("ShuttingDown", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
+					waitTitle := strMan.GetStringInFile("Wolchat.c:PleaseWait", "C:\\NoxPost\\src\\client\\Gui\\guiquit.c")
+					NewDialogWindow(nil, waitTitle, shutdownMessage, 0, nil, nil)
 					setModalDialogFont_44A360(1)
 				}
-				goto LABEL_20
+				goto checkWOLLobbyShutdown
 			}
 		} else if !noxflags.HasGame(noxflags.GameOnline) {
-			goto LABEL_20
+			goto checkWOLLobbyShutdown
 		}
-		sub_446380()
+		finishShutdown_446380()
 	}
-LABEL_20:
+checkWOLLobbyShutdown:
 	if legacy.InternetGameFlag_85B7B0() != 0 {
 		if legacy.Sub_41E2F0() == 9 {
 			legacy.Sub_41F4B0()
@@ -113,14 +113,14 @@ LABEL_20:
 	}
 }
 
-func sub_446380() {
+func finishShutdown_446380() {
 	dismissActiveDialog_44A400()
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !sub4D6F30() {
 		legacy.Sub_41CEE0(unsafe.Pointer(clientCurSave()), 1)
 	}
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)
 	nox_game_exit_xxx2()
-	sub_446060()
+	clearQuitStartFrame_446060()
 }
 
 func clientLoadCoopAuto445B40() int {

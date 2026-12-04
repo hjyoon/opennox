@@ -66,7 +66,7 @@ var (
 	Sub_4CBE70                               func(a1, a2 int, a3 unsafe.Pointer, a4 int) int
 	SetOptionsButtonEnabled_4A1A40           func(enabled int)
 	Nox_new_window_from_file                 func(name string, fnc gui.WindowFunc) *gui.Window
-	Sub_446380                               func()
+	FinishShutdown_446380                    func()
 	Sub_445B40                               func() int
 	SetOptionsBackEnabled_4A1BE0             func(enabled int) int
 	Sub_41E300                               func(a1 int) int

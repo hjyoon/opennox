@@ -92,8 +92,8 @@ func (c *Client) runClientFrame_435F80() bool {
 		return true
 	}
 	mpos := c.Inp.GetMousePos()
-	if nox_xxx_serverIsClosing446180() {
-		sub_446190()
+	if isShutdownRequested() {
+		startShutdown_446190()
 	}
 	if c.keyBindingsCheckActive() == 0 && !noxflags.HasGame(noxflags.GameFlag4) {
 		nox_xxx_setContinueMenuOrHost_43DDD0(0)

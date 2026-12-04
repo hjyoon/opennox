@@ -97,5 +97,5 @@ func sub_4D76F0() C.int {
 
 //export sub_4D79A0
 func sub_4D79A0(player C.char) C.int {
-	return C.int(clearQuestPlayerWarp(uint8(player)))
+	return C.int(clearQuestDisconnectAfterSave_4D79A0(uint8(player)))
 }

@@ -300,7 +300,7 @@ func init() {
 	legacy.Sub_41E300 = sub_41E300
 	legacy.StartCharacterSelectionSlideOut_4A50A0 = startCharacterSelectionSlideOut_4A50A0
 	legacy.FinishCharacterSelectionSlideOut_4A50D0 = finishCharacterSelectionSlideOut_4A50D0
-	legacy.Nox_client_resetScreenParticles_431510 = nox_client_resetScreenParticles_431510
+	legacy.ResetScreenParticles_431510 = resetScreenParticles_431510
 	legacy.HideCampaignSaveWindow_46D6F0 = hideCampaignSaveWindow_46D6F0
 	legacy.SetCoopPaused_413A00 = setCoopPaused_413A00
 	legacy.DismissActiveDialog_44A400 = dismissActiveDialog_44A400

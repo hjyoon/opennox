@@ -27,7 +27,7 @@ import (
 	"unsafe"
 )
 
-var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_screenParticle{})-unsafe.Sizeof(Nox_screenParticle{})]
+var _ = [1]struct{}{}[unsafe.Sizeof(C.nox_screenParticle{})-unsafe.Sizeof(ScreenParticle{})]
 
 type nox_screenParticle = C.nox_screenParticle
 
@@ -47,7 +47,7 @@ func sub_4A50A0() int32 { return int32(StartCharacterSelectionSlideOut_4A50A0())
 func sub_4A50D0() int32 { return int32(FinishCharacterSelectionSlideOut_4A50D0()) }
 
 //export nox_client_resetScreenParticles_431510
-func nox_client_resetScreenParticles_431510() { Nox_client_resetScreenParticles_431510() }
+func nox_client_resetScreenParticles_431510() { ResetScreenParticles_431510() }
 
 //export sub_46D6F0
 func sub_46D6F0() int32 { return int32(HideCampaignSaveWindow_46D6F0()) }

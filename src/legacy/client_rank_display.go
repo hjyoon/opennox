@@ -37,7 +37,7 @@ func clientRankDraw(win *gui.Window, draw *gui.WindowData) int32 {
 	}
 	lastFrame := memmap.PtrUint32(0x5D4594, 1090124)
 	if clientRankDirty != 0 || gameFrame() > *lastFrame+gameFPS() {
-		GetClient().Cli().GUI.ValYYY = 1
+		GetClient().Cli().GUI.ViewportMarginsDirty_973F78 = 1
 		*lastFrame = gameFrame()
 		clientRankHighlightRow = math.MaxUint32
 		clientRankClearRows()

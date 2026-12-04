@@ -557,7 +557,7 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 	*memmap.PtrUint32(0x973F18, 120) = 0
 	if memmap.Uint32(0x973F18, 68) != 0 && img != nil {
 		if memmap.Uint32(0x973F18, 92) != uint32(img.Field_1_0) || memmap.Uint32(0x973F18, 84) != uint32(img.Field_1_1) {
-			noxClient.GUI.ValYYY = 1
+			noxClient.GUI.ViewportMarginsDirty_973F78 = 1
 		}
 		img.Field_1_0 = uint16(memmap.Uint32(0x973F18, 92))
 		img.Field_1_1 = uint16(memmap.Uint32(0x973F18, 84))
@@ -579,8 +579,8 @@ func sub_47D200() {
 	*memmap.PtrUint32(0x973F18, 20) = 0
 	*memmap.PtrUint32(0x973F18, 120) = 0
 	*memmap.PtrUint32(0x973F18, 68) = 0
-	noxClient.GUI.ValYYY = 0
-	noxClient.GUI.ValXXX = 0
+	noxClient.GUI.ViewportMarginsDirty_973F78 = 0
+	noxClient.GUI.ViewportInset_973F40 = 0
 	noxClient.r.SetInterlacing(false, 0)
 }
 

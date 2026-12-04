@@ -38,7 +38,7 @@ func (c *Client) drawAndPresent() {
 		winWestwoodLobby.poll()
 		noxflags.UnsetEngine(noxflags.EnginePause)
 		if !noxflags.HasEngine(noxflags.EngineNoRendering) {
-			c.generateMouseSparks()
+			c.emitMenuMouseSparks_43E464()
 		}
 	}
 	if !noxflags.HasEngine(noxflags.EnginePause | noxflags.EngineNoRendering) {
@@ -249,61 +249,70 @@ func (c *Client) DrawSparks() {
 		vp.Screen.Min = image.Pt(0, 0)
 		vp.Screen.Max = sz
 		vp.Size = sz
-		legacy.Nox_client_screenParticlesDraw_431720(vp)
+		legacy.DrawScreenParticles_431720(vp)
 	} else {
 		vp := c.Viewport()
-		legacy.Nox_client_screenParticlesDraw_431720(vp)
+		legacy.DrawScreenParticles_431720(vp)
 	}
 }
 
-func (c *Client) generateMouseSparks() {
-	if memmap.Uint32(0x5D4594, 816408) != 0 {
+// The menu spark state lives in the original 0x5D4594 region.
+const (
+	mouseSparkClickLatchOffset_69BAB4  = 816416
+	mouseSparkOriginXOffset_69BAB8     = 816420
+	mouseSparkOriginYOffset_69BABC     = 816424
+	mouseSparkTrailActiveOffset_69BAC0 = 816428
+)
+
+// The original main loop emits menu sparks at 0043E464.
+func (c *Client) emitMenuMouseSparks_43E464() {
+	if memmap.Uint32(0x5D4594, legacy.MouseSparksDisabledOffset_69BAAC) != 0 {
 		return
 	}
 
-	mpos := c.Inp.GetMousePos()
+	cursorPosition := c.Inp.GetMousePos()
 	// emit sparks when passing a certain distance
-	const distanceSparks = 0.25
-	dx := mpos.X - int(memmap.Uint32(0x5D4594, 816420))
-	dy := mpos.Y - int(memmap.Uint32(0x5D4594, 816424))
-	r2 := dx*dx + dy*dy
-	if memmap.Uint32(0x5D4594, 816428) != 0 {
-		cnt := int(math.Sqrt(float64(r2)) * distanceSparks)
-		for i := cnt; i > 0; i-- {
-			v6 := c.srv.Rand.Other.Int(0, 100)
-			v7 := int(memmap.Uint32(0x5D4594, 816420)) + dx*v6/100
-			v9 := int(memmap.Uint32(0x5D4594, 816424)) + dy*v6/100
-			v23 := c.srv.Rand.Other.Int(2, 5)
-			v22 := c.srv.Rand.Other.Int(2, 5)
-			v21 := c.srv.Rand.Other.Int(-7, 2)
-			v10 := c.srv.Rand.Other.Int(-5, 5)
-			legacy.Nox_client_newScreenParticle_431540(4, v7, v9, v10, v21, 1, v22, v23, 2, 1)
+	const sparksPerPixel = 0.25
+	dx := cursorPosition.X - int(memmap.Uint32(0x5D4594, mouseSparkOriginXOffset_69BAB8))
+	dy := cursorPosition.Y - int(memmap.Uint32(0x5D4594, mouseSparkOriginYOffset_69BABC))
+	distanceSquared := dx*dx + dy*dy
+	if memmap.Uint32(0x5D4594, mouseSparkTrailActiveOffset_69BAC0) != 0 {
+		sparkCount := int(math.Sqrt(float64(distanceSquared)) * sparksPerPixel)
+		for i := sparkCount; i > 0; i-- {
+			segmentPercent := c.srv.Rand.Other.Int(0, 100)
+			sparkX := int(memmap.Uint32(0x5D4594, mouseSparkOriginXOffset_69BAB8)) + dx*segmentPercent/100
+			sparkY := int(memmap.Uint32(0x5D4594, mouseSparkOriginYOffset_69BABC)) + dy*segmentPercent/100
+			resizeInterval := c.srv.Rand.Other.Int(2, 5)
+			radius := c.srv.Rand.Other.Int(2, 5)
+			velocityY := c.srv.Rand.Other.Int(-7, 2)
+			velocityX := c.srv.Rand.Other.Int(-5, 5)
+			legacy.SpawnScreenParticle_431540(4, sparkX, sparkY, velocityX, velocityY, 1, radius, resizeInterval, 2, 1)
 		}
-		if r2 < 10 {
-			*memmap.PtrUint32(0x5D4594, 816428) = 0
+		if distanceSquared < 10 {
+			*memmap.PtrUint32(0x5D4594, mouseSparkTrailActiveOffset_69BAC0) = 0
 		}
-		*memmap.PtrUint32(0x5D4594, 816420) = uint32(mpos.X)
-		*memmap.PtrUint32(0x5D4594, 816424) = uint32(mpos.Y)
-	} else if r2 > 64 {
-		*memmap.PtrUint32(0x5D4594, 816428) = 1
+		*memmap.PtrUint32(0x5D4594, mouseSparkOriginXOffset_69BAB8) = uint32(cursorPosition.X)
+		*memmap.PtrUint32(0x5D4594, mouseSparkOriginYOffset_69BABC) = uint32(cursorPosition.Y)
+	} else if distanceSquared > 64 {
+		*memmap.PtrUint32(0x5D4594, mouseSparkTrailActiveOffset_69BAC0) = 1
 	}
 	// explode with sparks when clicking
-	const explosionSparks = 75
+	const clickSparkCount = 75
 	if c.Inp.IsMousePressed(seat.MouseButtonLeft) {
 		c.srv.Rand.Other.Int(0, 2)
-		if memmap.Uint32(0x5D4594, 816416) == 0 {
-			*memmap.PtrUint32(0x5D4594, 816416) = 1
+		if memmap.Uint32(0x5D4594, mouseSparkClickLatchOffset_69BAB4) == 0 {
+			*memmap.PtrUint32(0x5D4594, mouseSparkClickLatchOffset_69BAB4) = 1
 			clientPlaySoundSpecial(sound.SoundShellMouseBoom, 100)
-			for i := explosionSparks; i > 0; i-- {
-				v12 := c.srv.Rand.Other.Int(0, 255)
-				v13 := c.srv.Rand.Other.Int(6, 12)
-				pos := sincosTable16[v12].Mul(v13).Div(16).Add(image.Point{Y: -6})
-				v24 := c.srv.Rand.Other.Int(2, 5)
-				v16 := c.srv.Rand.Other.Int(2, 5)
-				legacy.Nox_client_newScreenParticle_431540(4, pos.X+mpos.X, pos.Y+mpos.Y, pos.X, pos.Y, 1, v16, v24, 2, 1)
+			for i := clickSparkCount; i > 0; i-- {
+				directionIndex := c.srv.Rand.Other.Int(0, 255)
+				speed := c.srv.Rand.Other.Int(6, 12)
+				burstVelocity := sincosTable16[directionIndex].Mul(speed).Div(16).Add(image.Point{Y: -6})
+				resizeInterval := c.srv.Rand.Other.Int(2, 5)
+				radius := c.srv.Rand.Other.Int(2, 5)
+				legacy.SpawnScreenParticle_431540(4, burstVelocity.X+cursorPosition.X, burstVelocity.Y+cursorPosition.Y, burstVelocity.X, burstVelocity.Y, 1, radius, resizeInterval, 2, 1)
 			}
 		}
 	} else {
-		*memmap.PtrUint32(0x5D4594, 816416) = 0
+		*memmap.PtrUint32(0x5D4594, mouseSparkClickLatchOffset_69BAB4) = 0
 	}
 }

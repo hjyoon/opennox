@@ -320,9 +320,9 @@ func (win *Window) Hide() {
 		return
 	}
 	g := win.GUI()
-	if g.ValXXX != 0 {
+	if g.ViewportInset_973F40 != 0 {
 		if !win.Flags.IsHidden() {
-			g.ValXXX = 1
+			g.ViewportInset_973F40 = 1
 		}
 	}
 	win.Flags |= StatusHidden

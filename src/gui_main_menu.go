@@ -353,7 +353,7 @@ func sub4A24C0(a1 bool) {
 		v1.Show()
 	}
 	if !a1 {
-		legacy.Sub_43E8C0(1)
+		legacy.SetMouseSparksDisabled_43E8C0(1)
 	}
 }
 

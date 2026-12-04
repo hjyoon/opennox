@@ -163,7 +163,7 @@ func nox_xxx_gui_43E1A0(show C.int) *C.uint32_t {
 
 //export sub_43E8C0
 func sub_43E8C0(value C.int) C.int {
-	Sub_43E8C0(int(value))
+	SetMouseSparksDisabled_43E8C0(int(value))
 	return value
 }
 

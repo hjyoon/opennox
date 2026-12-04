@@ -25,25 +25,25 @@ func (c *screenParticleTestClient) Cli() *client.Client { return &c.core }
 func TestScreenParticleDispatchPreservesTraversalAndCEntry(t *testing.T) {
 	handles.Init()
 	t.Cleanup(handles.Release)
-	pool := alloc.NewClass("TestScreenParticleDispatch", unsafe.Sizeof(Nox_screenParticle{}), 2)
+	pool := alloc.NewClass("TestScreenParticleDispatch", unsafe.Sizeof(ScreenParticle{}), 2)
 	t.Cleanup(pool.Free)
-	oldPool, oldHead, oldTail := screenParticles.allocator, screenParticles.head, screenParticles.tail
+	oldPool, oldHead, oldTail := screenParticles.pool_699230, screenParticles.head_699234, screenParticles.tail_699238
 	oldClient := GetClient
 	oldLeft, oldTop := legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136
 	oldRight, oldBottom := legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152
 	t.Cleanup(func() {
 		GetClient = oldClient
-		screenParticles.allocator, screenParticles.head, screenParticles.tail = oldPool, oldHead, oldTail
+		screenParticles.pool_699230, screenParticles.head_699234, screenParticles.tail_699238 = oldPool, oldHead, oldTail
 		legacyWords.dword_5d4594_3807140, legacyWords.dword_5d4594_3807136 = oldLeft, oldTop
 		legacyWords.dword_5d4594_3807116, legacyWords.dword_5d4594_3807152 = oldRight, oldBottom
 	})
-	screenParticles.allocator, screenParticles.head, screenParticles.tail = pool.UPtr(), nil, nil
+	screenParticles.pool_699230, screenParticles.head_699234, screenParticles.tail_699238 = pool.UPtr(), nil, nil
 	c := &screenParticleTestClient{core: client.Client{GUI: &gui.GUI{}}}
 	GetClient = func() Client { return c }
 	vp := &noxrender.Viewport{Screen: image.Rect(3, 5, 103, 85), Size: image.Pt(100, 80)}
 
 	cParticle := nox_client_newScreenParticle_431540(0, 0, 4, 0, 0, 0, 1, 1, 1, 0)
-	if cParticle == nil || cParticle.draw_fnc != screenParticleDrawCallback {
+	if cParticle == nil || cParticle.draw_fnc != screenParticleDrawCallback_489700 {
 		t.Fatal("producer did not install the stock draw address")
 	}
 	if got := ccall.CallIntPtr2(unsafe.Pointer(cParticle.draw_fnc), vp.C(), unsafe.Pointer(cParticle)); got != 0 || pool.HasActiveObject(unsafe.Pointer(cParticle)) {
@@ -52,15 +52,15 @@ func TestScreenParticleDispatchPreservesTraversalAndCEntry(t *testing.T) {
 
 	first := nox_client_newScreenParticle_431540(0, 0, 4, 0, 0, 0, 1, 1, 1, 0)
 	second := nox_client_newScreenParticle_431540(0, 100, 4, 0, 0, 0, 1, 1, 1, 0)
-	if first == nil || second == nil || unsafe.Pointer(screenParticles.head) != unsafe.Pointer(second) || second.field_44 != first {
+	if first == nil || second == nil || unsafe.Pointer(screenParticles.head_699234) != unsafe.Pointer(second) || second.field_44 != first {
 		t.Fatal("producer did not link both particles")
 	}
-	drawScreenParticles(vp)
-	if screenParticles.head != nil || screenParticles.tail != nil ||
+	drawScreenParticles_431720(vp)
+	if screenParticles.head_699234 != nil || screenParticles.tail_699238 != nil ||
 		pool.HasActiveObject(unsafe.Pointer(first)) || pool.HasActiveObject(unsafe.Pointer(second)) {
 		t.Fatal("draw loop did not release both out-of-bounds particles")
 	}
-	if c.core.GUI.ValYYY != 1 || legacyWords.dword_5d4594_3807140 != 3 || legacyWords.dword_5d4594_3807136 != 5 ||
+	if c.core.GUI.ViewportMarginsDirty_973F78 != 1 || legacyWords.dword_5d4594_3807140 != 3 || legacyWords.dword_5d4594_3807136 != 5 ||
 		legacyWords.dword_5d4594_3807116 != 103 || legacyWords.dword_5d4594_3807152 != 85 {
 		t.Fatal("draw loop did not publish the GUI flag and viewport bounds")
 	}

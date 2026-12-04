@@ -20,7 +20,7 @@ func burstBookReward(color, x, y int32) {
 		vx := commonRandomIntMinMax(-10, 10)
 		dy := commonRandomIntMinMax(0, 30)
 		dx := commonRandomIntMinMax(0, 30)
-		newScreenParticle(color, x+dx, y+dy, vx, vy, 1, byte(radius), byte(interval), 2, 1)
+		createScreenParticle_431540(color, x+dx, y+dy, vx, vy, 1, byte(radius), byte(interval), 2, 1)
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(795, 100)
 	clientBookStateStorage.rewardStartFrame = 0
@@ -82,7 +82,7 @@ func drawBookReward(win *gui.Window, _ *gui.WindowData) int {
 		radius := commonRandomIntMinMax(1, 2)
 		dy := commonRandomIntMinMax(0, 30)
 		dx := commonRandomIntMinMax(0, 30)
-		newScreenParticle(color, x+dx, y+dy, 0, 0, 0, byte(radius), byte(interval), 1, 1)
+		createScreenParticle_431540(color, x+dx, y+dy, 0, 0, 0, byte(radius), byte(interval), 1, 1)
 	}
 	spell := int32(clientBookStateStorage.rewardID)
 	var icon noxrender.ImageHandle

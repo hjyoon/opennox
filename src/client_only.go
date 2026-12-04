@@ -45,7 +45,7 @@ func (c *Client) nox_xxx_gameClearAll_467DF0(a1 bool) {
 	legacy.Nox_xxx_spriteDeleteSomeList_49C4B0()
 	legacy.Sub_49A630()
 	legacy.Sub_49BBB0()
-	nox_client_resetScreenParticles_431510()
+	resetScreenParticles_431510()
 	c.Nox_xxx_spriteDeleteAll_45A5E0(a1)
 	c.fxDurationRays = [96]clientDurationRay48EA70{}
 	if !noxflags.HasGame(noxflags.GameHost) {

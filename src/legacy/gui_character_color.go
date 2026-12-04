@@ -207,7 +207,7 @@ func colorSelectionDoneOut() int32 {
 	if done != nil {
 		gui.CallAnimationProc(done)
 	} else {
-		Nox_client_resetScreenParticles_431510()
+		ResetScreenParticles_431510()
 		GetClient().Cli().GUI.Draw()
 		if !noxflags.HasGame(noxflags.GameOnline) {
 			Nox_client_guiXxxDestroy_4A24A0()

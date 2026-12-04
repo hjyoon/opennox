@@ -186,10 +186,10 @@ type GUI struct {
 	focused  *Window
 	free     *Window
 
-	ActiveXXX *Window
-	WinYYY    *Window
-	ValXXX    int
-	ValYYY    int
+	ActiveXXX                   *Window
+	WinYYY                      *Window
+	ViewportInset_973F40        int // Set when the world viewport has margins.
+	ViewportMarginsDirty_973F78 int // Clear the margins on the next world draw.
 }
 
 func (g *GUI) SetInput(inp *input.Handler) {

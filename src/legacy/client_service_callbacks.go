@@ -72,7 +72,7 @@ var (
 	Sub_41E300                               func(a1 int) int
 	StartCharacterSelectionSlideOut_4A50A0   func() int
 	FinishCharacterSelectionSlideOut_4A50D0  func() int
-	Nox_client_resetScreenParticles_431510   func()
+	ResetScreenParticles_431510              func()
 	HideCampaignSaveWindow_46D6F0            func() int
 	DismissActiveDialog_44A400               func()
 	ShowCharacterSelection_4A4DB0            func() int

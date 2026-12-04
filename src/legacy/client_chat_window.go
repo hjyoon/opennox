@@ -134,7 +134,7 @@ func closeClientChat() bool {
 	if entry != nil {
 		entry.Flags &^= gui.StatusEnabled
 	}
-	g.ValYYY = 1
+	g.ViewportMarginsDirty_973F78 = 1
 	*clientChatActive = 0
 	return true
 }

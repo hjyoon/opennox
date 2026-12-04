@@ -94,7 +94,7 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 		gui.CallAnimationProc(onSlideOutComplete)
 		return 1
 	}
-	nox_client_resetScreenParticles_431510()
+	resetScreenParticles_431510()
 	noxClient.GUI.Draw()
 	if !noxflags.HasGame(noxflags.GameOnline) {
 		nox_client_guiXxxDestroy_4A24A0()
@@ -111,7 +111,7 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 	return 1
 }
 
-func nox_xxx_particlesLoadColor_4313E0() {
+func loadScreenParticlePalette_4313E0() {
 	*memmap.PtrUint32(0x5D4594, 806012) = nox_color_rgb_4344A0(255, 255, 200)
 	*memmap.PtrUint32(0x5D4594, 806004) = nox_color_rgb_4344A0(50, 150, 255)
 	*memmap.PtrUint32(0x5D4594, 806036) = nox_color_rgb_4344A0(200, 255, 255)
@@ -124,32 +124,32 @@ func nox_xxx_particlesLoadColor_4313E0() {
 	*memmap.PtrUint32(0x5D4594, 806032) = nox_color_rgb_4344A0(0, 255, 0)
 }
 
-func nox_client_initScreenParticles_431390() {
-	if legacy.Get_nox_alloc_screenParticles_806044() == nil {
-		legacy.Set_nox_alloc_screenParticles_806044(alloc.NewClass("ScreenParticles", unsafe.Sizeof(legacy.Nox_screenParticle{}), 2000).UPtr())
-		if legacy.Get_nox_alloc_screenParticles_806044() == nil {
+func initScreenParticles_431390() {
+	if legacy.ScreenParticlePool_699230() == nil {
+		legacy.SetScreenParticlePool_699230(alloc.NewClass("ScreenParticles", unsafe.Sizeof(legacy.ScreenParticle{}), 2000).UPtr())
+		if legacy.ScreenParticlePool_699230() == nil {
 			panic("cannot init particles")
 		}
 	}
-	nox_client_resetScreenParticles_431510()
+	resetScreenParticles_431510()
 }
 
-func nox_xxx_freeScreenParticles_4314D0() {
-	if legacy.Get_nox_alloc_screenParticles_806044() != nil {
-		alloc.AsClass(legacy.Get_nox_alloc_screenParticles_806044()).Free()
+func freeScreenParticles_4314D0() {
+	if legacy.ScreenParticlePool_699230() != nil {
+		alloc.AsClass(legacy.ScreenParticlePool_699230()).Free()
 	}
-	legacy.Set_nox_alloc_screenParticles_806044(nil)
-	legacy.Set_nox_screenParticles_head(nil)
-	legacy.Set_dword_5d4594_806052(nil)
+	legacy.SetScreenParticlePool_699230(nil)
+	legacy.SetScreenParticleHead_699234(nil)
+	legacy.SetScreenParticleTail_699238(nil)
 }
 
-func nox_client_resetScreenParticles_431510() {
-	if legacy.Get_nox_alloc_screenParticles_806044() != nil {
-		alloc.AsClass(legacy.Get_nox_alloc_screenParticles_806044()).FreeAllObjects()
+func resetScreenParticles_431510() {
+	if legacy.ScreenParticlePool_699230() != nil {
+		alloc.AsClass(legacy.ScreenParticlePool_699230()).FreeAllObjects()
 	}
-	legacy.Set_nox_screenParticles_head(nil)
-	legacy.Set_dword_5d4594_806052(nil)
-	nox_xxx_particlesLoadColor_4313E0()
+	legacy.SetScreenParticleHead_699234(nil)
+	legacy.SetScreenParticleTail_699238(nil)
+	loadScreenParticlePalette_4313E0()
 }
 
 func sub_43B670() {

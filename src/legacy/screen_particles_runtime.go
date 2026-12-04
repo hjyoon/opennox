@@ -11,176 +11,177 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type Nox_screenParticle struct {
-	Draw_fnc unsafe.Pointer      // 0, 0, func(unsafe.Pointer, *Nox_screenParticle) int
-	Field_4  uint32              // 1, 4
-	Field_8  uint32              // 2, 8
-	Field_12 uint32              // 3, 12, color
-	Field_16 uint32              // 4, 16, vx
-	Field_20 uint32              // 5, 20, vy
-	Field_24 uint32              // 6, 24, x
-	Field_28 uint32              // 7, 28, y
-	Field_32 uint32              // 8, 32
-	Field_36 uint32              // 9, 36
-	Field_40 [4]byte             // 10, 40
-	Field_44 *Nox_screenParticle // 11, 44, next
-	Field_48 *Nox_screenParticle // 12, 48, prev
+type ScreenParticle struct {
+	DrawCallback       unsafe.Pointer  // PE32 offset 0.
+	PaletteIndex       uint32          // PE32 offset 4.
+	GlowColor          uint32          // PE32 offset 8.
+	CoreColor          uint32          // PE32 offset 12.
+	VelocityXFixed     uint32          // PE32 offset 16. 16.16 fixed point.
+	VelocityYFixed     uint32          // PE32 offset 20. 16.16 fixed point.
+	PositionXFixed     uint32          // PE32 offset 24. 16.16 fixed point.
+	PositionYFixed     uint32          // PE32 offset 28. 16.16 fixed point.
+	TrailSpawnFlags    uint32          // PE32 offset 32. The low byte controls secondary sparks.
+	VerticalAccelFixed uint32          // PE32 offset 36. 16.16 fixed point.
+	RadiusAnimation    [4]byte         // PE32 offsets 40–43. Radius, countdown, resize mode, interval.
+	Next               *ScreenParticle // PE32 offset 44.
+	Previous           *ScreenParticle // PE32 offset 48.
 }
 
 var screenParticles, _ = alloc.New(struct {
-	allocator  unsafe.Pointer
-	head, tail *Nox_screenParticle
+	pool_699230              unsafe.Pointer
+	head_699234, tail_699238 *ScreenParticle
 }{})
 
-func Get_nox_alloc_screenParticles_806044() unsafe.Pointer {
-	return screenParticles.allocator
+func ScreenParticlePool_699230() unsafe.Pointer {
+	return screenParticles.pool_699230
 }
 
-func Set_nox_alloc_screenParticles_806044(pool unsafe.Pointer) {
-	screenParticles.allocator = pool
+func SetScreenParticlePool_699230(pool unsafe.Pointer) {
+	screenParticles.pool_699230 = pool
 }
 
-func Set_nox_screenParticles_head(value unsafe.Pointer) {
-	screenParticles.head = (*Nox_screenParticle)(value)
+func SetScreenParticleHead_699234(head unsafe.Pointer) {
+	screenParticles.head_699234 = (*ScreenParticle)(head)
 }
 
-func Set_dword_5d4594_806052(value unsafe.Pointer) {
-	screenParticles.tail = (*Nox_screenParticle)(value)
+func SetScreenParticleTail_699238(tail unsafe.Pointer) {
+	screenParticles.tail_699238 = (*ScreenParticle)(tail)
 }
 
-func Nox_client_screenParticlesDraw_431720(vp *noxrender.Viewport) { drawScreenParticles(vp) }
+func DrawScreenParticles_431720(viewport *noxrender.Viewport) { drawScreenParticles_431720(viewport) }
 
-func Nox_client_newScreenParticle_431540(color, x, y, vx, vy, accel, radius, interval, mode, flags int) {
-	newScreenParticle(int32(color), int32(x), int32(y), int32(vx), int32(vy), int32(accel),
-		byte(radius), byte(interval), byte(mode), byte(flags))
+func SpawnScreenParticle_431540(paletteIndex, x, y, velocityX, velocityY, verticalAccel, radiusPixels, resizeInterval, resizeMode, trailSpawnFlags int) {
+	createScreenParticle_431540(int32(paletteIndex), int32(x), int32(y), int32(velocityX), int32(velocityY), int32(verticalAccel),
+		byte(radiusPixels), byte(resizeInterval), byte(resizeMode), byte(trailSpawnFlags))
 }
 
-var screenParticleColors = [...][2]uintptr{
-	{806016, 806036},
-	{806028, 806004},
-	{806032, 806040},
-	{806020, 806012},
-	{806008, 806024},
+// Glow and core palette slots relative to 0x5D4594, indexed by the original color selector.
+var screenParticlePaletteOffsets = [...][2]uintptr{
+	{806016, 806036}, // 00699214, 00699228.
+	{806028, 806004}, // 00699220, 00699208.
+	{806032, 806040}, // 00699224, 0069922C.
+	{806020, 806012}, // 00699218, 00699210.
+	{806008, 806024}, // 0069920C, 0069921C.
 }
 
-func newScreenParticle(color, x, y, vx, vy, accel int32, radius, interval, mode, flags byte) *Nox_screenParticle {
-	pool := alloc.AsClass(screenParticles.allocator)
-	if pool == nil || color < 0 || int(color) >= len(screenParticleColors) {
+func createScreenParticle_431540(paletteIndex, x, y, velocityX, velocityY, verticalAccel int32, radiusPixels, resizeInterval, resizeMode, trailSpawnFlags byte) *ScreenParticle {
+	pool := alloc.AsClass(screenParticles.pool_699230)
+	if pool == nil || paletteIndex < 0 || int(paletteIndex) >= len(screenParticlePaletteOffsets) {
 		return nil
 	}
-	p := (*Nox_screenParticle)(pool.NewObject())
-	if p == nil {
-		p = screenParticles.tail
-		if p == nil {
+	particle := (*ScreenParticle)(pool.NewObject())
+	if particle == nil {
+		particle = screenParticles.tail_699238
+		if particle == nil {
 			return nil
 		}
-		unlinkScreenParticle(p)
+		unlinkScreenParticle_4316C0(particle)
 	}
-	palette := screenParticleColors[color]
-	p.Field_4 = uint32(color)
-	p.Field_8 = uint32(*memmap.PtrUint32(0x5D4594, palette[0]))
-	p.Field_12 = uint32(*memmap.PtrUint32(0x5D4594, palette[1]))
-	p.Field_16, p.Field_20 = uint32(vx)<<16, uint32(vy)<<16
-	p.Field_24, p.Field_28 = uint32(x)<<16, uint32(y)<<16
-	p.Field_32 = p.Field_32&^0xff | uint32(byte(flags))
-	p.Field_36 = uint32(accel) << 16
-	p.Field_40 = [4]uint8{uint8(radius), uint8(interval), uint8(mode), uint8(interval)}
-	p.Draw_fnc = screenParticleDrawIdentity
-	addScreenParticle(p)
-	if p.Field_36 == 0 && p.Field_40[1] == 0 {
-		p.Field_40[1], p.Field_40[2], p.Field_40[3] = 3, 2, 3
+	palette := screenParticlePaletteOffsets[paletteIndex]
+	particle.PaletteIndex = uint32(paletteIndex)
+	particle.GlowColor = uint32(*memmap.PtrUint32(0x5D4594, palette[0]))
+	particle.CoreColor = uint32(*memmap.PtrUint32(0x5D4594, palette[1]))
+	particle.VelocityXFixed, particle.VelocityYFixed = uint32(velocityX)<<16, uint32(velocityY)<<16
+	particle.PositionXFixed, particle.PositionYFixed = uint32(x)<<16, uint32(y)<<16
+	particle.TrailSpawnFlags = particle.TrailSpawnFlags&^0xff | uint32(byte(trailSpawnFlags))
+	particle.VerticalAccelFixed = uint32(verticalAccel) << 16
+	particle.RadiusAnimation = [4]uint8{uint8(radiusPixels), uint8(resizeInterval), uint8(resizeMode), uint8(resizeInterval)}
+	particle.DrawCallback = screenParticleDrawIdentity_489700
+	linkScreenParticle_431680(particle)
+	if particle.VerticalAccelFixed == 0 && particle.RadiusAnimation[1] == 0 {
+		particle.RadiusAnimation[1], particle.RadiusAnimation[2], particle.RadiusAnimation[3] = 3, 2, 3
 	}
-	return p
+	return particle
 }
 
-func addScreenParticle(p *Nox_screenParticle) {
-	head := screenParticles.head
-	p.Field_44, p.Field_48 = head, nil
+func linkScreenParticle_431680(particle *ScreenParticle) {
+	head := screenParticles.head_699234
+	particle.Next, particle.Previous = head, nil
 	if head != nil {
-		head.Field_48 = p
+		head.Previous = particle
 	} else {
-		screenParticles.tail = p
+		screenParticles.tail_699238 = particle
 	}
-	screenParticles.head = p
+	screenParticles.head_699234 = particle
 }
 
-func unlinkScreenParticle(p *Nox_screenParticle) {
-	next, prev := p.Field_44, p.Field_48
-	if p == screenParticles.tail {
-		screenParticles.tail = prev
+func unlinkScreenParticle_4316C0(particle *ScreenParticle) {
+	next, previous := particle.Next, particle.Previous
+	if particle == screenParticles.tail_699238 {
+		screenParticles.tail_699238 = previous
 	}
 	if next != nil {
-		next.Field_48 = prev
+		next.Previous = previous
 	}
-	if prev != nil {
-		prev.Field_44 = next
+	if previous != nil {
+		previous.Next = next
 	} else {
-		screenParticles.head = next
+		screenParticles.head_699234 = next
 	}
 }
 
-func freeScreenParticle(p *Nox_screenParticle) {
-	unlinkScreenParticle(p)
-	alloc.AsClass(screenParticles.allocator).FreeObjectFirst(unsafe.Pointer(p))
+func freeScreenParticle_431700(particle *ScreenParticle) {
+	unlinkScreenParticle_4316C0(particle)
+	alloc.AsClass(screenParticles.pool_699230).FreeObjectFirst(unsafe.Pointer(particle))
 }
 
-func drawScreenParticles(vp *noxrender.Viewport) {
-	if vp == nil {
+func drawScreenParticles_431720(viewport *noxrender.Viewport) {
+	if viewport == nil {
 		return
 	}
-	setLegacyViewBounds(int32(vp.Screen.Min.X), int32(vp.Screen.Min.Y), int32(vp.Screen.Max.X), int32(vp.Screen.Max.Y))
-	for p := screenParticles.head; p != nil; {
-		GetClient().Cli().GUI.ValYYY = 1
+	setLegacyViewBounds(int32(viewport.Screen.Min.X), int32(viewport.Screen.Min.Y), int32(viewport.Screen.Max.X), int32(viewport.Screen.Max.Y))
+	for particle := screenParticles.head_699234; particle != nil; {
+		GetClient().Cli().GUI.ViewportMarginsDirty_973F78 = 1
 		// The draw callback can release or recycle the current particle.
-		next := p.Field_44
-		if p.Draw_fnc == screenParticleDrawIdentity {
-			drawScreenParticle(vp, p)
+		next := particle.Next
+		if particle.DrawCallback == screenParticleDrawIdentity_489700 {
+			drawScreenParticle_489700(viewport, particle)
 		} else {
-			callForeignScreenParticle(p.Draw_fnc, vp, p)
+			callForeignScreenParticle(particle.DrawCallback, viewport, particle)
 		}
-		p = next
+		particle = next
 	}
 }
 
-func drawScreenParticle(vp *noxrender.Viewport, p *Nox_screenParticle) int32 {
-	x, y := int32(p.Field_24>>16), int32(p.Field_28>>16)
-	if x <= 0 || y <= 0 || int(x) >= vp.Size.X || int(y) >= vp.Size.Y {
-		freeScreenParticle(p)
+func drawScreenParticle_489700(viewport *noxrender.Viewport, particle *ScreenParticle) int32 {
+	x, y := int32(particle.PositionXFixed>>16), int32(particle.PositionYFixed>>16)
+	if x <= 0 || y <= 0 || int(x) >= viewport.Size.X || int(y) >= viewport.Size.Y {
+		freeScreenParticle_431700(particle)
 		return 0
 	}
-	pos := image.Pt(int(x), int(y))
-	r := GetClient().R2()
-	r.DrawGlow(pos, noxcolor.RGBA5551(p.Field_8), int(p.Field_40[0]), int(int8(p.Field_40[0])))
-	r.Data().SetColor2(noxcolor.RGBA5551(p.Field_12))
-	r.DrawPoint(pos, int(p.Field_40[0]>>1), r.Data().Color2())
+	position := image.Pt(int(x), int(y))
+	renderer := GetClient().R2()
+	renderer.DrawGlow(position, noxcolor.RGBA5551(particle.GlowColor), int(particle.RadiusAnimation[0]), int(int8(particle.RadiusAnimation[0])))
+	renderer.Data().SetColor2(noxcolor.RGBA5551(particle.CoreColor))
+	renderer.DrawPoint(position, int(particle.RadiusAnimation[0]>>1), renderer.Data().Color2())
 
-	p.Field_20 += p.Field_36
-	if p.Field_40[1] != 0 {
-		p.Field_40[1]--
-		if p.Field_40[1] == 0 {
-			if p.Field_40[2] == 1 {
-				p.Field_40[0]++
-				if p.Field_40[0] >= 4 {
-					p.Field_40[2] = 2
+	particle.VelocityYFixed += particle.VerticalAccelFixed
+	if particle.RadiusAnimation[1] != 0 {
+		particle.RadiusAnimation[1]--
+		if particle.RadiusAnimation[1] == 0 {
+			if particle.RadiusAnimation[2] == 1 {
+				particle.RadiusAnimation[0]++
+				if particle.RadiusAnimation[0] >= 4 {
+					particle.RadiusAnimation[2] = 2
 				}
 			} else {
-				p.Field_40[0]--
-				if p.Field_40[0] == 0 {
-					freeScreenParticle(p)
+				particle.RadiusAnimation[0]--
+				if particle.RadiusAnimation[0] == 0 {
+					freeScreenParticle_431700(particle)
 					return 0
 				}
 			}
-			p.Field_40[1] = p.Field_40[3]
+			particle.RadiusAnimation[1] = particle.RadiusAnimation[3]
 		}
 	}
 
-	if byte(p.Field_32) == 1 && commonRandomIntMinMax(0, 10) >= 8 {
-		interval := byte(commonRandomIntMinMax(3, 5))
-		radius := byte(commonRandomIntMinMax(2, 3))
-		dx := int32(commonRandomIntMinMax(-2, 2))
-		newScreenParticle(int32(p.Field_4), x+dx, y, 0, 0, 1, radius, interval, 2, 2)
+	if byte(particle.TrailSpawnFlags) == 1 && commonRandomIntMinMax(0, 10) >= 8 {
+		resizeInterval := byte(commonRandomIntMinMax(3, 5))
+		radiusPixels := byte(commonRandomIntMinMax(2, 3))
+		trailOffsetX := int32(commonRandomIntMinMax(-2, 2))
+		createScreenParticle_431540(int32(particle.PaletteIndex), x+trailOffsetX, y, 0, 0, 1, radiusPixels, resizeInterval, 2, 2)
 	}
-	p.Field_24 += p.Field_16
-	p.Field_28 += p.Field_20
+	particle.PositionXFixed += particle.VelocityXFixed
+	particle.PositionYFixed += particle.VelocityYFixed
 	return 1
 }

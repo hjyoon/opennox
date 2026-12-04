@@ -61,13 +61,13 @@ func resolveLegacyWindow(p *nox_window, field string, file *C.char, line int) *g
 
 //export get_dword_5d4594_3799468
 func get_dword_5d4594_3799468() int32 {
-	return int32(GetClient().Cli().GUI.ValXXX)
+	return int32(GetClient().Cli().GUI.ViewportInset_973F40)
 }
 
 //export set_dword_5d4594_3799468
 func set_dword_5d4594_3799468(v_cgo int32) {
 	v := int(v_cgo)
-	GetClient().Cli().GUI.ValYYY = v
+	GetClient().Cli().GUI.ViewportMarginsDirty_973F78 = v
 }
 
 //export nox_window_new

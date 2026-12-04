@@ -25,7 +25,7 @@ func questStartBriefingStatePtr450A30() *uint32 {
 func questStartBriefingNativeHooks450A30() questStartBriefingHooks450A30[*byte, unsafe.Pointer, unsafe.Pointer] {
 	return questStartBriefingHooks450A30[*byte, unsafe.Pointer, unsafe.Pointer]{
 		storeState:     func(v uint32) { *questStartBriefingStatePtr450A30() = v },
-		resetParticles: func() { Nox_client_resetScreenParticles_431510() },
+		resetParticles: func() { ResetScreenParticles_431510() },
 		hideBook:       func(v int32) int32 { return int32(Nox_xxx_bookHideMB_45ACA0(int(v))) },
 		prepare:        Sub_446780,
 		offset:         func(p *byte, off uintptr) *byte { return (*byte)(unsafe.Add(unsafe.Pointer(p), off)) },

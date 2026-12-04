@@ -68,7 +68,7 @@ func Nox_xxx_bookHideMB_45ACA0(animate int) int {
 	}
 	state.openRequested = 0
 	g := GetClient().Cli().GUI
-	g.ValYYY = 1
+	g.ViewportMarginsDirty_973F78 = 1
 	state.pageMode = uint32(bool2int(state.guideMode != 0))
 	if g.Captured() == win {
 		win.Capture(false)

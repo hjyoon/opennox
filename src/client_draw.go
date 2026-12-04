@@ -259,14 +259,14 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	if legacy.Get_nox_client_gui_flag_1556112() != 0 || disableDraw {
 		r.ClearScreen(color.Black)
 		r.SetRectFullScreen()
-		c.GUI.ValYYY = 1
+		c.GUI.ViewportMarginsDirty_973F78 = 1
 		return
 	}
 	if memmap.Uint32(0x5D4594, 1096520) != 0 {
 		r.ClearScreen(color.White)
 		*memmap.PtrUint32(0x5D4594, 1096520) = 0
 		r.SetRectFullScreen()
-		c.GUI.ValYYY = 1
+		c.GUI.ViewportMarginsDirty_973F78 = 1
 		return
 	}
 	c.updateVisibleLightGrid_468F80(vp)
@@ -671,22 +671,22 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 	*memmap.PtrUint32(0x973F18, 68) = 0
 	r := c.r
 	if vp.Screen.Min.X != 0 {
-		c.GUI.ValXXX = 1
+		c.GUI.ViewportInset_973F40 = 1
 		x := vp.Screen.Max.X + 1
 		y := vp.Screen.Max.Y
 		r.SetRectFullScreen()
-		if c.GUI.ValYYY != 0 {
+		if c.GUI.ViewportMarginsDirty_973F78 != 0 {
 			rect := r.PixBufferRect()
 			cl := color.Black
 			r.DrawRectFilledOpaque(0, 0, rect.Dx(), vp.Screen.Min.Y, cl)
 			r.DrawRectFilledOpaque(0, y, rect.Dx(), rect.Dy()-y, cl)
 			r.DrawRectFilledOpaque(0, vp.Screen.Min.Y, vp.Screen.Min.X, y-vp.Screen.Min.Y, cl)
 			r.DrawRectFilledOpaque(x, vp.Screen.Min.Y, rect.Dx()-x, y-vp.Screen.Min.Y, cl)
-			c.GUI.ValYYY = 0
+			c.GUI.ViewportMarginsDirty_973F78 = 0
 		}
 		r.DrawBorder(vp.Screen.Min.X-2, vp.Screen.Min.Y-2, x-vp.Screen.Min.X+4, y-vp.Screen.Min.Y+4, nox_color_gray2)
 	} else {
-		c.GUI.ValXXX = 0
+		c.GUI.ViewportInset_973F40 = 0
 	}
 	r.setClipRects(vp.Screen.Min, vp.Size)
 }

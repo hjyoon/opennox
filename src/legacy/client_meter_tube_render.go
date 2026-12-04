@@ -223,7 +223,7 @@ func drawClientTube(win *gui.Window, _ *gui.WindowData) int {
 	}
 	pos := win.GlobalPos()
 	left, top := int32(pos.X)+5, int32(pos.Y)
-	if GetClient().Cli().GUI.ValXXX != 0 {
+	if GetClient().Cli().GUI.ViewportInset_973F40 != 0 {
 		setMeterColor(Get_nox_color_black_2650656())
 		drawMeterRect(left, top, 15, 125)
 	}

@@ -33,6 +33,6 @@ func sub_4C26F0(win *gui.Window) int {
 		image.Point{X: 0, Y: h - 2},
 		nox_color_darkBlue,
 	)
-	win.GUI().ValYYY = 1
+	win.GUI().ViewportMarginsDirty_973F78 = 1
 	return 1
 }

@@ -302,7 +302,7 @@ func emitBookRewardEdge(color, x, y, width, height, edge, motion int32) int32 {
 		} else {
 			vx = int32(drawFXRandom(0, 20, 575))
 		}
-		newScreenParticle(color, px, py, vx, vy, 1, size, 0, 0, 1)
+		createScreenParticle_431540(color, px, py, vx, vy, 1, size, 0, 0, 1)
 	}
 	return 0
 }

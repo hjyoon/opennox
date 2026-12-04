@@ -139,7 +139,7 @@ func (c *Client) sub_43C060() bool {
 	c.Nox_client_setCursorType(gui.CursorSelect)
 	sub_48B3E0(true)
 	c.Nox_video_stopAllFades44E040()
-	legacy.Sub_43E8C0(0)
+	legacy.SetMouseSparksDisabled_43E8C0(0)
 	return legacy.Nox_xxx_compassGenStrings_4A9C80() != 0
 }
 

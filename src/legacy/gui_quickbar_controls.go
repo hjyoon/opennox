@@ -370,7 +370,7 @@ func addQuickbarTrapControls(show int32) unsafe.Pointer {
 		return construct.C()
 	}
 	legacyWords.dword_5d4594_1049536 = legacyUint32(clientDisplayStorageNative.height + 1)
-	var particle *Nox_screenParticle
+	var particle *ScreenParticle
 	for range 50 {
 		interval := commonRandomIntMinMax(4, 6)
 		radius := commonRandomIntMinMax(3, 6)
@@ -378,7 +378,7 @@ func addQuickbarTrapControls(show int32) unsafe.Pointer {
 		vx := commonRandomIntMinMax(-5, 5)
 		y := commonRandomIntMinMax(0, 20) + int32(icon.Offs().Y) + 10
 		x := commonRandomIntMinMax(0, 20) + int32(icon.Offs().X) + 10
-		particle = newScreenParticle(0, x, y, vx, vy, 1, byte(radius), byte(interval), 2, 1)
+		particle = createScreenParticle_431540(0, x, y, vx, vy, 1, byte(radius), byte(interval), 2, 1)
 	}
 	return unsafe.Pointer(particle)
 }

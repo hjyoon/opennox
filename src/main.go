@@ -437,7 +437,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		noxClient.r.SetBold(false)
 	}
 	legacy.RegisterPauseFocusCallbacks_413920()
-	nox_client_initScreenParticles_431390()
+	initScreenParticles_431390()
 	mainloopNoSkip = *fNoSkip
 	if host := *fRcon; host != "" {
 		rconLog.Println("starting rcon at", host)
@@ -518,7 +518,7 @@ func sub_4AA9C0() int {
 func cleanup() {
 	slog.Info("cleanup")
 	writeConfigLegacy("nox.cfg")
-	nox_xxx_freeScreenParticles_4314D0()
+	freeScreenParticles_4314D0()
 	sub_413960()
 	legacy.Sub_431380()
 	noxServer.Modif.FreeModifierDefinitions_413060()

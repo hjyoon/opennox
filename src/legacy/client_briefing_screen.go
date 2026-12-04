@@ -318,7 +318,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 				setBriefingText(textWin, text)
 			}
 		}
-		Nox_client_resetScreenParticles_431510()
+		ResetScreenParticles_431510()
 		Nox_xxx_bookHideMB_45ACA0(1)
 		closeMOTD()
 		state.dialogPath = nil

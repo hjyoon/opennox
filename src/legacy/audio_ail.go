@@ -135,7 +135,7 @@ func sub_43ED00(voice unsafe.Pointer) C.int {
 
 //export sub_43D6A0
 func sub_43D6A0() {
-	Sub_43D6A0()
+	ResumeMusicStream_43D6A0()
 }
 
 //export sub_44D640

@@ -188,7 +188,7 @@ func g2qSound(id, vol int32) {
 }
 func g2qB(p unsafe.Pointer, o uintptr) *byte   { return (*byte)(unsafe.Add(p, o)) }
 func g2qW(p unsafe.Pointer, o uintptr) *uint32 { return (*uint32)(unsafe.Add(p, o)) }
-func g2qMain() unsafe.Pointer                  { return worldOwnerStorage.quickbar_data }
+func g2qMain() unsafe.Pointer                  { return worldOwnerStorage.quickbarData_5A7968 }
 func g2qTrap() unsafe.Pointer                  { return memmap.PtrOff(0x5D4594, 1047940) }
 
 func g2qMirror(p unsafe.Pointer) {

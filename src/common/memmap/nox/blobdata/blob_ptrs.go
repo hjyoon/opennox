@@ -5,12 +5,12 @@ import (
 )
 
 type Ptrs struct {
-	Ptr_nox_xxx_aClosewoodengat_587000_133480 *unsafe.Pointer
-	Ptr_dword_587000_155144                   *unsafe.Pointer
-	Ptr_dword_587000_127004                   *unsafe.Pointer
-	Ptr_dword_587000_93164                    *unsafe.Pointer
-	Ptr_dword_587000_122852                   *unsafe.Pointer
-	Ptr_dword_587000_81128                    *unsafe.Pointer
+	QuickbarDataSlot_5A7968        *unsafe.Pointer // GAME.EXE initially points to 006D4818.
+	AudioRuntimeStateSlot_5ACE08   *unsafe.Pointer // GAME.EXE initially points to 006F7A88.
+	EffectsVolumeTimersSlot_5A601C *unsafe.Pointer // GAME.EXE initially points to 006D38E0.
+	MusicVolumeTimersSlot_59DBEC   *unsafe.Pointer // GAME.EXE initially points to 0069BA08.
+	DialogVolumeTimersSlot_5A4FE4  *unsafe.Pointer // GAME.EXE initially points to 0069F398.
+	MasterVolumeTimersSlot_59ACE8  *unsafe.Pointer // GAME.EXE initially points to 00699190.
 
 	Ptr_sub_4DFB50                            unsafe.Pointer
 	Ptr_nox_xxx_effectSpeedEngage_4DFC30      unsafe.Pointer

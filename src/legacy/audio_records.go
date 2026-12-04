@@ -16,7 +16,7 @@ var (
 	CloseDigitalAudioDriver_43EC10  func() int
 	DigitalAudioDriver_43F130       func() ail.Driver
 	StartAudioVoiceSample_43ED00    func(voicePtr unsafe.Pointer) int
-	Sub_43D6A0                      func()
+	ResumeMusicStream_43D6A0        func()
 	CloseDialogStream_44D640        func()
 	StartDialogStream_44D7E0        func(a1 int) int
 	OpenDialogStream_44D660         func(a1 string) bool

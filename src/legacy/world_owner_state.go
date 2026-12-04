@@ -13,7 +13,7 @@ type worldOwnerState struct {
 	tile_coordinates              unsafe.Pointer
 	focusGainCallbacks_68C73C     unsafe.Pointer
 	focusLossCallbacks_68C740     unsafe.Pointer
-	quickbar_data                 unsafe.Pointer
+	quickbarData_5A7968           unsafe.Pointer // GAME.EXE pointer slot. Bridge record +0x0C on 32-bit hosts.
 	secret_wall_head              unsafe.Pointer
 	localClientPlayerWord_853BB0  uintptr
 	focusGainCallbackCount_68C744 int32
@@ -34,7 +34,7 @@ func SetLocalClientPlayer_853BB0(player *server.Player) {
 }
 
 func quickBarBase45DA50() unsafe.Pointer {
-	return worldOwnerStorage.quickbar_data
+	return worldOwnerStorage.quickbarData_5A7968
 }
 
 func worldTileHeadCell411160() unsafe.Pointer {

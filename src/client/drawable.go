@@ -607,6 +607,27 @@ type DrawableUnionRainOrb struct {
 	LastHeightAndRadius uint32 // PE32 +0x1B8. GAME.EXE 004B74E8 updates the low height word. Radius is the next byte.
 }
 
+// DrawableUnionBubble stores the bubble's colors and its two animation timers.
+type DrawableUnionBubble struct {
+	GlowColor         uint32 // PE32 +0x1B0. GAME.EXE 004B75DE loads the glow color.
+	CenterColor       uint32 // PE32 +0x1B4. GAME.EXE 004B75F4 loads the center color.
+	RadiusAnimation   uint32 // PE32 +0x1B8. GAME.EXE 004B7567 sets the phase before resetting both radius timers.
+	HeightOscillation uint32 // PE32 +0x1BC. GAME.EXE 004B7691 reloads the timer as 004B7699 reverses the height step.
+}
+
+// DrawableUnionVortex stores the vortex particle's colors and orbit state.
+type DrawableUnionVortex struct {
+	GlowColor       uint32 // PE32 +0x1B0. GAME.EXE 004BA064 loads the front glow color.
+	PointColor      uint32 // PE32 +0x1B4. GAME.EXE 004BA079 and 004BA16B load the front point and tail color.
+	CenterX         uint32 // PE32 +0x1B8. GAME.EXE 004B9FB1 loads the orbit center X.
+	CenterY         uint32 // PE32 +0x1BC. GAME.EXE 004B9FC9 loads the orbit center Y.
+	OrbitParameters uint32 // PE32 +0x1C0. Angle, spin, radius, and rise occupy consecutive bytes read by GAME.EXE 004B9F50.
+}
+
+type DrawableUnionCloudParticle struct {
+	RiseStepWord uint32 // PE32 +0x1B0. GAME.EXE 004CE344 uses the low byte as the height increment.
+}
+
 // DrawableUnionSummon is the pointer-bearing view used by SummonEffect.
 // The original client stored Child in field 108 and packed Lifetime/ID into
 // field 109. Keeping those values as typed fields lets Child grow to native
@@ -783,6 +804,18 @@ func (s *Drawable) UnionManaBombOrb() *DrawableUnionManaBombOrb {
 
 func (s *Drawable) UnionRainOrb() *DrawableUnionRainOrb {
 	return (*DrawableUnionRainOrb)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionBubble() *DrawableUnionBubble {
+	return (*DrawableUnionBubble)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionVortex() *DrawableUnionVortex {
+	return (*DrawableUnionVortex)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionCloudParticle() *DrawableUnionCloudParticle {
+	return (*DrawableUnionCloudParticle)(unsafe.Pointer(&s.Union))
 }
 
 func (s *Drawable) PrepareMonsterGeneratorStatus() unsafe.Pointer {

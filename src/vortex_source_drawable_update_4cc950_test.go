@@ -69,10 +69,10 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 	if randomIndex != len(randomValues) || !activated || !sightDestroyed || source.ZVal != 0 {
 		t.Fatalf("random=%d activated=%t sight=%t z=%d", randomIndex, activated, sightDestroyed, source.ZVal)
 	}
-	effect := orb.UnionEffect()
+	effect := orb.UnionVortex()
 	wantMotion := uint32(64) | uint32(0xfd)<<8 | 50<<16 | 1<<24
-	if effect.Field_108 != hooks.dimColor || effect.Field_109 != hooks.brightColor ||
-		effect.Field_110 != 100 || effect.Field_111 != 200 || effect.Field_112 != wantMotion {
+	if effect.GlowColor != hooks.dimColor || effect.PointColor != hooks.brightColor ||
+		effect.CenterX != 100 || effect.CenterY != 200 || effect.OrbitParameters != wantMotion {
 		t.Fatalf("orb effect = %+v, want motion %#x", effect, wantMotion)
 	}
 }
@@ -93,8 +93,8 @@ func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
 		activate:     func(*client.Drawable) {},
 		sightDestroy: func(*client.Drawable) {},
 	})
-	if got != 1 || source.ZVal != 0 || byte(orb.UnionEffect().Field_112>>8) != 2 {
-		t.Fatalf("got=%d z=%d motion=%#x", got, source.ZVal, orb.UnionEffect().Field_112)
+	if got != 1 || source.ZVal != 0 || byte(orb.UnionVortex().OrbitParameters>>8) != 2 {
+		t.Fatalf("got=%d z=%d motion=%#x", got, source.ZVal, orb.UnionVortex().OrbitParameters)
 	}
 }
 

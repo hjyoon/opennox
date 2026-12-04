@@ -72,12 +72,12 @@ type bubbleDrawVisual4B7540 struct {
 }
 
 func bubbleDrawVisualFor4B7540(dr *client.Drawable, vp *noxrender.Viewport) bubbleDrawVisual4B7540 {
-	effect := dr.UnionEffect()
+	effect := dr.UnionBubble()
 	return bubbleDrawVisual4B7540{
 		point:       vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal)))),
-		baseRadius:  packedEffectByte4B7540(effect.Field_110, 0),
-		glowColor:   effect.Field_108,
-		centerColor: effect.Field_109,
+		baseRadius:  packedEffectByte4B7540(effect.RadiusAnimation, 0),
+		glowColor:   effect.GlowColor,
+		centerColor: effect.CenterColor,
 	}
 }
 
@@ -85,16 +85,16 @@ func bubbleDrawVisualFor4B7540(dr *client.Drawable, vp *noxrender.Viewport) bubb
 // draw calls. A deadline transition starts a fresh one-second transparent
 // decay before the radius-zero removal check.
 func prepareBubbleDraw4B7540(dr *client.Drawable, frame uint32) (startDecay, remove bool) {
-	effect := dr.UnionEffect()
-	radius := packedEffectByte4B7540(effect.Field_110, 0)
-	phase := packedEffectByte4B7540(effect.Field_110, 8)
+	effect := dr.UnionBubble()
+	radius := packedEffectByte4B7540(effect.RadiusAnimation, 0)
+	phase := packedEffectByte4B7540(effect.RadiusAnimation, 8)
 	if phase == 3 {
 		return false, radius == 0
 	}
 	if dr.Deadline != 0 && dr.Deadline <= frame {
-		effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 8, 3)
-		effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 16, 4)
-		effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 24, 4)
+		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 8, 3)
+		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 16, 4)
+		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 24, 4)
 		return true, radius == 0
 	}
 	return false, false
@@ -103,61 +103,60 @@ func prepareBubbleDraw4B7540(dr *client.Drawable, frame uint32) (startDecay, rem
 // advanceBubbleDraw4B7540 applies the post-draw animation state. It returns
 // true when the caller must remove the drawable after the frame was drawn.
 func advanceBubbleDraw4B7540(dr *client.Drawable, frame uint32) (remove bool) {
-	effect := dr.UnionEffect()
+	effect := dr.UnionBubble()
 	if byte(frame)&3 != 0 {
-		step := int8(packedEffectByte4B7540(effect.Field_111, 16))
+		step := int8(packedEffectByte4B7540(effect.HeightOscillation, 16))
 		dr.ZVal = uint16(int32(int16(dr.ZVal)) + int32(step))
 	}
 
-	timer := packedEffectByte4B7540(effect.Field_110, 16)
+	timer := packedEffectByte4B7540(effect.RadiusAnimation, 16)
 	if timer != 0 {
 		timer--
-		effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 16, timer)
+		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 16, timer)
 		if timer == 0 {
-			phase := packedEffectByte4B7540(effect.Field_110, 8)
-			radius := packedEffectByte4B7540(effect.Field_110, 0)
+			phase := packedEffectByte4B7540(effect.RadiusAnimation, 8)
+			radius := packedEffectByte4B7540(effect.RadiusAnimation, 0)
 			switch phase {
 			case 1:
 				radius++
-				effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 0, radius)
+				effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 0, radius)
 				if radius >= 5 {
-					effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 8, 2)
+					effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 8, 2)
 				}
 			case 2:
 				radius--
-				effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 0, radius)
+				effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 0, radius)
 				if radius == 0 {
-					effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 8, 1)
+					effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 8, 1)
 				}
 			default:
 				radius--
-				effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 0, radius)
+				effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 0, radius)
 				if radius == 0 {
 					return true
 				}
 			}
-			reset := packedEffectByte4B7540(effect.Field_110, 24)
-			effect.Field_110 = setPackedEffectByte4B7540(effect.Field_110, 16, reset)
+			reset := packedEffectByte4B7540(effect.RadiusAnimation, 24)
+			effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 16, reset)
 		}
 	}
 
-	zTimer := packedEffectByte4B7540(effect.Field_111, 8)
+	zTimer := packedEffectByte4B7540(effect.HeightOscillation, 8)
 	if zTimer != 0 {
 		zTimer--
-		effect.Field_111 = setPackedEffectByte4B7540(effect.Field_111, 8, zTimer)
+		effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 8, zTimer)
 		if zTimer == 0 {
-			reset := packedEffectByte4B7540(effect.Field_111, 0)
-			step := packedEffectByte4B7540(effect.Field_111, 16)
-			effect.Field_111 = setPackedEffectByte4B7540(effect.Field_111, 16, byte(0-step))
-			effect.Field_111 = setPackedEffectByte4B7540(effect.Field_111, 8, reset)
+			reset := packedEffectByte4B7540(effect.HeightOscillation, 0)
+			step := packedEffectByte4B7540(effect.HeightOscillation, 16)
+			effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 16, byte(0-step))
+			effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 8, reset)
 		}
 	}
 	return int16(dr.ZVal) < 0
 }
 
-// BubbleDraw interpreted the native Drawable as a PE32 byte array. Use the
-// numeric effect view, whose packed 20-byte prefix is stable on 32- and
-// 64-bit builds, and keep all object access at native pointer width.
+// drawBubble4B7540 uses the packed PE32 color and animation words through the
+// native drawable pointer.
 func (c *Client) drawBubble4B7540(dr *client.Drawable, vp *noxrender.Viewport) int {
 	startDecay, remove := prepareBubbleDraw4B7540(dr, c.srv.Frame())
 	if startDecay {
@@ -202,13 +201,13 @@ func vortexRadiusForZ4B9F50(z int16) int {
 }
 
 func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vortexDrawState4B9F50 {
-	effect := dr.UnionEffect()
-	motion := effect.Field_112
+	effect := dr.UnionVortex()
+	motion := effect.OrbitParameters
 	angle := packedEffectByte4B7540(motion, 0)
 	spin := int8(packedEffectByte4B7540(motion, 8))
 	radius := int(packedEffectByte4B7540(motion, 16))
 	rise := packedEffectByte4B7540(motion, 24)
-	center := image.Pt(int(int32(effect.Field_110)), int(int32(effect.Field_111)))
+	center := image.Pt(int(int32(effect.CenterX)), int(int32(effect.CenterY)))
 
 	direction := sincosTable16[angle]
 	pointWorld := center.Add(image.Pt(radius*direction.X/16, radius*direction.Y/16))
@@ -219,7 +218,7 @@ func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vorte
 		nextAngle:   angle + byte(spin),
 		nextRadius:  byte(radius),
 		nextZ:       dr.ZVal + uint16(rise),
-		pointColor:  effect.Field_108,
+		pointColor:  effect.GlowColor,
 		glowSize:    3,
 		pointRadius: 3,
 	}
@@ -236,7 +235,7 @@ func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vorte
 	tailDirection := sincosTable16[tailAngle]
 	tailWorld := center.Add(image.Pt(radius*tailDirection.X/16, radius*tailDirection.Y/16))
 	state.tail = vp.ToScreenPos(tailWorld).Add(image.Pt(0, -int(int16(dr.ZVal))))
-	state.tailColor = effect.Field_108
+	state.tailColor = effect.GlowColor
 	if tailWorld.Y < center.Y {
 		state.tailColor = vortexGray4B9F50
 	}
@@ -250,10 +249,10 @@ func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vorte
 }
 
 func applyVortexDrawState4B9F50(dr *client.Drawable, state vortexDrawState4B9F50) {
-	effect := dr.UnionEffect()
-	effect.Field_112 = setPackedEffectByte4B7540(effect.Field_112, 0, state.nextAngle)
+	effect := dr.UnionVortex()
+	effect.OrbitParameters = setPackedEffectByte4B7540(effect.OrbitParameters, 0, state.nextAngle)
 	if state.alive {
-		effect.Field_112 = setPackedEffectByte4B7540(effect.Field_112, 16, state.nextRadius)
+		effect.OrbitParameters = setPackedEffectByte4B7540(effect.OrbitParameters, 16, state.nextRadius)
 	}
 	dr.ZVal = state.nextZ
 }
@@ -270,10 +269,10 @@ func (c *Client) drawVortex4B9F50(dr *client.Drawable, vp *noxrender.Viewport) i
 	// The existing state colors describe the glow's first color slot. The
 	// original point and tail use the independent second slot (+436), with
 	// gray selected separately when each point is behind the orbit center.
-	effect := dr.UnionEffect()
-	center := image.Pt(int(int32(effect.Field_110)), int(int32(effect.Field_111)))
+	effect := dr.UnionVortex()
+	center := image.Pt(int(int32(effect.CenterX)), int(int32(effect.CenterY)))
 	centerY := vp.ToScreenPos(center).Y - int(int16(dr.ZVal))
-	pointColor := noxcolor.RGBA5551(effect.Field_109)
+	pointColor := noxcolor.RGBA5551(effect.PointColor)
 	tailColor := pointColor
 	if state.point.Y < centerY {
 		pointColor = noxcolor.RGBA5551(vortexGray4B9F50)

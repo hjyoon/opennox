@@ -23,7 +23,7 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 				t.Skipf("allocator returned a low address: %p", source)
 			}
 			particle := &client.Drawable{ZVal: 99}
-			particle.UnionEffect().Field_108 = 0xaabbccdd
+			particle.UnionCloudParticle().RiseStepWord = 0xaabbccdd
 			var riseMarker byte
 			riseUpdate := unsafe.Pointer(&riseMarker)
 			var calls []string
@@ -117,8 +117,8 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 			if got := updateCloudDrawable4CE1D0(source, tc.radius, hooks); got != 1 {
 				t.Fatalf("update = %d, want 1", got)
 			}
-			if particle.ZVal != 0 || particle.UnionEffect().Field_108 != 0xaabbcc03 || particle.SecondaryClientUpdateFuncPtr != riseUpdate {
-				t.Fatalf("particle state = z %d, union %#x, update %p", particle.ZVal, particle.UnionEffect().Field_108, particle.SecondaryClientUpdateFuncPtr)
+			if particle.ZVal != 0 || particle.UnionCloudParticle().RiseStepWord != 0xaabbcc03 || particle.SecondaryClientUpdateFuncPtr != riseUpdate {
+				t.Fatalf("particle state = z %d, union %#x, update %p", particle.ZVal, particle.UnionCloudParticle().RiseStepWord, particle.SecondaryClientUpdateFuncPtr)
 			}
 			if randomCall != 5 {
 				t.Fatalf("random calls = %d, want 5", randomCall)
@@ -158,7 +158,7 @@ func TestUpdateCloudParticleRise4CE340HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(particle)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", particle)
 	}
-	particle.UnionEffect().Field_108 = 0xaabbcc03
+	particle.UnionCloudParticle().RiseStepWord = 0xaabbcc03
 	if got := updateCloudParticleRise4CE340(particle); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}

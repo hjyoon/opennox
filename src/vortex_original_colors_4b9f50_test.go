@@ -94,10 +94,10 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				dr.ObjFlags, dr.DrawFuncPtr = 0x1000000, legacy.Get_nox_thing_vortex_draw()
 				inp := row.Input
 				dr.PosVec, dr.ZVal = image.Pt(inp.X, inp.Y), uint16(inp.Z)
-				effect := dr.UnionEffect()
-				effect.Field_108, effect.Field_109 = inp.Glow, inp.Center
-				effect.Field_110, effect.Field_111 = uint32(inp.X), uint32(inp.Y)
-				effect.Field_112 = uint32(byte(inp.Angle)) | uint32(byte(inp.Spin))<<8 | uint32(byte(inp.Radius))<<16 | uint32(byte(inp.Rise))<<24
+				effect := dr.UnionVortex()
+				effect.GlowColor, effect.PointColor = inp.Glow, inp.Center
+				effect.CenterX, effect.CenterY = uint32(inp.X), uint32(inp.Y)
+				effect.OrbitParameters = uint32(byte(inp.Angle)) | uint32(byte(inp.Spin))<<8 | uint32(byte(inp.Radius))<<16 | uint32(byte(inp.Rise))<<24
 				if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 					t.Fatal("requires real C-owned high native records")
 				}
@@ -146,7 +146,7 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				if cl.Objs.Count == 1 {
 					wantDR := slices.Clone(beforeDR)
 					binary.LittleEndian.PutUint16(wantDR[unsafe.Offsetof(dr.ZVal):], row.FinalZ)
-					unionOffset := unsafe.Offsetof(dr.Union) + unsafe.Offsetof(client.DrawableUnionEffect{}.Field_112)
+					unionOffset := unsafe.Offsetof(dr.Union) + unsafe.Offsetof(client.DrawableUnionVortex{}.OrbitParameters)
 					binary.LittleEndian.PutUint32(wantDR[unionOffset:], row.FinalMotion)
 					if !bytes.Equal(registeredEffectBytes4B7540(dr), wantDR) {
 						t.Error("original complete live drawable state differs")

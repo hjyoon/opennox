@@ -107,10 +107,10 @@ func initEffectPalette4B64C0() int32 {
 }
 
 func initSentryPalette4C4FD0() uint32 {
-	*memmap.PtrUint32(0x5D4594, 1321536) = uint32(game3EffectColor(255, 200, 255))
-	*memmap.PtrUint32(0x5D4594, 1321796) = uint32(game3EffectColor(255, 0, 255))
+	*memmap.PtrUint32(0x5D4594, sentryRayBeamColorOffset_716FD4) = uint32(game3EffectColor(255, 200, 255))
+	*memmap.PtrUint32(0x5D4594, sentryRayEdgeColorOffset_7170D8) = uint32(game3EffectColor(255, 0, 255))
 	color := game3EffectColor(100, 40, 100)
-	*memmap.PtrUint32(0x5D4594, 1321532) = color
+	*memmap.PtrUint32(0x5D4594, sentryRayGroundColorOffset_716FD0) = color
 	return color
 }
 

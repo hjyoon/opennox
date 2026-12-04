@@ -10,8 +10,8 @@ type plasmaCurvePoint = rayPoint
 func plasmaCurveCoefficients(a, b, c, d plasmaCurvePoint) (x, y [4]int32) {
 	matrix := memmap.PtrT[[4][4]int32](0x581450, 9872)
 	for i, row := range matrix {
-		x[i] = row[0]*a.field_0 + row[1]*b.field_0 + row[2]*c.field_0 + row[3]*d.field_0
-		y[i] = row[0]*a.field_4 + row[1]*b.field_4 + row[2]*c.field_4 + row[3]*d.field_4
+		x[i] = row[0]*a.x + row[1]*b.x + row[2]*c.x + row[3]*d.x
+		y[i] = row[0]*a.y + row[1]*b.y + row[2]*c.y + row[3]*d.y
 	}
 	return x, y
 }
@@ -54,15 +54,15 @@ func drawPlasmaCurve(a, b, c, d *rayPoint, steps, thick int32) {
 			dx[j] += dx[j+1]
 			dy[j] += dy[j+1]
 		}
-		to := rayPoint{field_0: plasmaCurveFloatToInt(dx[0]), field_4: plasmaCurveFloatToInt(dy[0])}
+		to := rayPoint{x: plasmaCurveFloatToInt(dx[0]), y: plasmaCurveFloatToInt(dy[0])}
 		addDrawLinePoints(from, to)
 		setRayColor(memmap.Int32(0x5D4594, 1316980))
 		drawRayLine()
 		if thick != 0 {
 			// 004BED3D compares the same absolute difference twice.
 			for _, side := range [...]int32{-1, 1} {
-				addDrawLinePoints(rayPoint{field_0: to.field_0 + side, field_4: to.field_4},
-					rayPoint{field_0: from.field_0 + side, field_4: from.field_4})
+				addDrawLinePoints(rayPoint{x: to.x + side, y: to.y},
+					rayPoint{x: from.x + side, y: from.y})
 				drawRayLine()
 			}
 		}
@@ -98,7 +98,7 @@ func plasmaSplineSamples(a, b, c, d plasmaCurvePoint, steps int32, phase float32
 				float64(coef[2])*float64(f) + float64(coef[3])
 			return plasmaCurveFloatToInt(float32(result))
 		}
-		to := rayPoint{field_0: coordinate(x), field_4: coordinate(y)}
+		to := rayPoint{x: coordinate(x), y: coordinate(y)}
 		t = f - lanePhase
 		emit(&from, &to)
 		from = to
@@ -134,9 +134,9 @@ func preparePlasmaPaths(direction, x1, y1, x2, y2 int32) {
 	*memmap.PtrFloat32(0x5D4594, 1313868) = tangentX
 	*memmap.PtrFloat32(0x5D4594, 1313872) = tangentY
 
-	a, b := rayPoint{field_0: x1, field_4: y1}, rayPoint{field_0: x2, field_4: y2}
-	c := rayPoint{field_0: plasmaCurveFloatToInt(tangentX), field_4: plasmaCurveFloatToInt(tangentY)}
-	d := rayPoint{field_0: dx, field_4: dy}
+	a, b := rayPoint{x: x1, y: y1}, rayPoint{x: x2, y: y2}
+	c := rayPoint{x: plasmaCurveFloatToInt(tangentX), y: plasmaCurveFloatToInt(tangentY)}
+	d := rayPoint{x: dx, y: dy}
 	paths := plasmaPaths()
 	for lane := range paths {
 		progress := memmap.PtrFloat32(0x5D4594, 1313856+4*uintptr(lane))

@@ -62,13 +62,13 @@ func Nox_xxx_unitSpriteCheckAlly_4951F0(code int) bool {
 	return clientAllyHealthFind(uint32(code)) != nil
 }
 
-func Sub_494F00() int {
+func LoadClientSparkTypes_494F00() int {
 	names := [...]string{"Spark", "BlueSpark", "YellowSpark", "CyanSpark", "GreenSpark", "Puff"}
 	things := GetClient().Cli().Things
 	for index, name := range names {
 		id := uint32(things.IndByID(name))
 		if index == 1 {
-			legacyWords.dword_5d4594_1200776 = legacyUint32(id)
+			legacyWords.blueSparkType_6F981C = legacyUint32(id)
 		} else {
 			*memmap.PtrUint32(0x5D4594, 1200772+4*uintptr(index)) = id
 		}

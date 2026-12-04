@@ -83,8 +83,8 @@ func (m *plasmaPointMotion) advance(lane, index int, direction int32) {
 func plasmaTangent(angle int32, magnitude float32) plasmaCurvePoint {
 	sinCos := memmap.PtrT[[2]float32](0x587000, uintptr(194136+8*angle))
 	return plasmaCurvePoint{
-		field_0: plasmaCurveFloatToInt(magnitude * sinCos[0]),
-		field_4: plasmaCurveFloatToInt(magnitude * sinCos[1]),
+		x: plasmaCurveFloatToInt(magnitude * sinCos[0]),
+		y: plasmaCurveFloatToInt(magnitude * sinCos[1]),
 	}
 }
 
@@ -107,8 +107,8 @@ func drawPlasmaPaths(direction, fromX, fromY, toX, toY int32) int32 {
 		thick := int32(bool2int(lane == 1))
 		for index := 0; index < count; index++ {
 			current, next := paths[lane][index], paths[lane][index+1]
-			from := plasmaCurvePoint{field_0: current.x, field_4: current.y}
-			to := plasmaCurvePoint{field_0: next.x, field_4: next.y}
+			from := plasmaCurvePoint{x: current.x, y: current.y}
+			to := plasmaCurvePoint{x: next.x, y: next.y}
 			magnitude := float32(current.motion.tangent)
 			startTangent := plasmaTangent(current.motion.angle, magnitude)
 			endTangent := plasmaTangent(next.motion.angle, magnitude)
@@ -128,8 +128,8 @@ func plasmaRememberSegment(from, to *plasmaCurvePoint, lane int) byte {
 	}
 	index := int(legacyWords.dword_5d4594_1316412)
 	points := &plasmaPaths()[lane]
-	points[index].x, points[index].y = from.field_0, from.field_4
-	points[index+1].x, points[index+1].y = to.field_0, to.field_4
+	points[index].x, points[index].y = from.x, from.y
+	points[index+1].x, points[index+1].y = to.x, to.y
 	frame := byte(gameFrame())
 	legacyWords.dword_5d4594_1316412++
 	if byte(gameFrame())&4 == 0 {
@@ -139,17 +139,17 @@ func plasmaRememberSegment(from, to *plasmaCurvePoint, lane int) byte {
 	if roll <= 5 {
 		return byte(roll)
 	}
-	x := to.field_0 + int32(view.World.Min.X) - int32(view.Screen.Min.X)
-	y := to.field_4 + int32(view.World.Min.Y) - int32(view.Screen.Min.Y)
-	return byte(spawnEnergyBoltSparks(x, y, 8, int32(*spark)))
+	x := to.x + int32(view.World.Min.X) - int32(view.Screen.Min.X)
+	y := to.y + int32(view.World.Min.Y) - int32(view.Screen.Min.Y)
+	return byte(spawnEnergyBoltSparks_499710(x, y, 8, int32(*spark)))
 }
 
 func drawableRayEndpoints(ray *[13]byte) (from, to rayPoint, ok bool) {
 	source := binary.LittleEndian.Uint32(ray[5:9])
 	target := binary.LittleEndian.Uint32(ray[9:13])
 	if ray[0] == 0 {
-		return rayPoint{field_0: int32(uint16(source)), field_4: int32(source >> 16)},
-			rayPoint{field_0: int32(uint16(target)), field_4: int32(target >> 16)}, true
+		return rayPoint{x: int32(uint16(source)), y: int32(source >> 16)},
+			rayPoint{x: int32(uint16(target)), y: int32(target >> 16)}, true
 	}
 	objects := GetClient().Cli().Objs
 	src, dst := objects.ByNetCode(uint16(source)), objects.ByNetCode(uint16(target))
@@ -157,14 +157,14 @@ func drawableRayEndpoints(ray *[13]byte) (from, to rayPoint, ok bool) {
 		return from, to, false
 	}
 	p1, p2 := src.Pos(), dst.Pos()
-	return rayPoint{field_0: int32(p1.X), field_4: int32(p1.Y)},
-		rayPoint{field_0: int32(p2.X), field_4: int32(p2.Y)}, true
+	return rayPoint{x: int32(p1.X), y: int32(p1.Y)},
+		rayPoint{x: int32(p2.X), y: int32(p2.Y)}, true
 }
 
 func drawableRayScreen(vp *noxrender.Viewport, p rayPoint) rayPoint {
 	return rayPoint{
-		field_0: int32(vp.Screen.Min.X) + p.field_0 - int32(vp.World.Min.X),
-		field_4: int32(vp.Screen.Min.Y) + p.field_4 - int32(vp.World.Min.Y) - 20,
+		x: int32(vp.Screen.Min.X) + p.x - int32(vp.World.Min.X),
+		y: int32(vp.Screen.Min.Y) + p.y - int32(vp.World.Min.Y) - 20,
 	}
 }
 
@@ -179,11 +179,11 @@ func drawPlasma(vp *noxrender.Viewport, drawable *client.Drawable) int32 {
 	if ray[0] != 0 {
 		mouse := GetClient().GetMousePos()
 		direction = int32(server.DirFromVec(types.Pointf{
-			X: float32(int32(mouse.X) - p1.field_0),
-			Y: float32(int32(mouse.Y) - p1.field_4),
+			X: float32(int32(mouse.X) - p1.x),
+			Y: float32(int32(mouse.Y) - p1.y),
 		}))
 	}
-	drawPlasmaPaths(direction, p1.field_0, p1.field_4, p2.field_0, p2.field_4)
+	drawPlasmaPaths(direction, p1.x, p1.y, p2.x, p2.y)
 	return 1
 }
 

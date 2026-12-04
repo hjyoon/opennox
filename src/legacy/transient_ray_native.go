@@ -14,15 +14,15 @@ var _ = [1]struct{}{}[C.NOX_CLIENT_TRANSIENT_RAY_CAPACITY-transientRayCapacity]
 
 //export nox_client_transient_ray_add
 func nox_client_transient_ray_add(dr *nox_drawable) C.bool {
-	return C.bool(addTransientRay(asDrawable(dr)))
+	return C.bool(appendTransientRay_49C10B(asDrawable(dr)))
 }
 
 //export nox_client_transient_ray_at
 func nox_client_transient_ray_at(index C.size_t) *nox_drawable {
-	if index >= C.size_t(transientRays.count) {
+	if index >= C.size_t(transientRays.count_712C88) {
 		return nil
 	}
-	return (*nox_drawable)(transientRays.drawables[index].C())
+	return (*nox_drawable)(transientRays.drawables_712988[index].C())
 }
 
 //export nox_client_transient_ray_contains
@@ -32,12 +32,12 @@ func nox_client_transient_ray_contains(dr *C.nox_transient_const_drawable) C.int
 
 //export nox_client_transient_ray_count
 func nox_client_transient_ray_count() C.size_t {
-	return C.size_t(clientTransientRayCount49BDD0())
+	return C.size_t(transientRayCount_712C88())
 }
 
 //export nox_client_transient_ray_clear
 func nox_client_transient_ray_clear() {
-	clientTransientRayClear49BDD0()
+	clearTransientRayRegistry_49C4DB()
 }
 
 //export nox_client_transient_ray_set_payload
@@ -50,5 +50,5 @@ func nox_xxx_netDrawRays_49BDD0(data *C.uchar) *nox_drawable {
 	if data == nil {
 		return nil
 	}
-	return (*nox_drawable)(drawTransientRay49BDD0((*[9]byte)(unsafe.Pointer(data))).C())
+	return (*nox_drawable)(spawnTransientRayFromPacket_49BDD0((*[9]byte)(unsafe.Pointer(data))).C())
 }

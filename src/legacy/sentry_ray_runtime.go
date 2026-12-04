@@ -9,23 +9,30 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const sentryRaysBase4C5020 = 1321540
+const sentryRayEndpointsOffset_716FD8 = 1321540
+
+// Offsets in the original 0x5D4594 region.
+const (
+	sentryRayGroundColorOffset_716FD0 = 1321532
+	sentryRayBeamColorOffset_716FD4   = 1321536
+	sentryRayEdgeColorOffset_7170D8   = 1321796
+)
 
 func sentryRaySlot4C5020(index int) *[4]uint16 {
-	return memmap.PtrT[[4]uint16](0x5D4594, uintptr(sentryRaysBase4C5020+8*index))
+	return memmap.PtrT[[4]uint16](0x5D4594, uintptr(sentryRayEndpointsOffset_716FD8+8*index))
 }
 
 func addSentryRayNative4C5020(ray [4]uint16) int32 {
-	count := int32(legacyAddressableWords.dword_5d4594_1321800)
+	count := int32(legacyAddressableWords.sentryRayCount_7170DC)
 	if count < 32 {
 		*sentryRaySlot4C5020(int(count)) = ray
 		count++
-		legacyAddressableWords.dword_5d4594_1321800 = uint32(count)
+		legacyAddressableWords.sentryRayCount_7170DC = uint32(count)
 	}
 	return count
 }
 
-func sentryRayCount4C5020() int { return int(int32(legacyAddressableWords.dword_5d4594_1321800)) }
+func sentryRayCount4C5020() int { return int(int32(legacyAddressableWords.sentryRayCount_7170DC)) }
 
 func sentryRayScreenPosition4C5060(vp *noxrender.Viewport, ray [4]uint16) (image.Point, image.Point) {
 	x := int32(vp.Screen.Min.X) - int32(vp.World.Min.X)
@@ -79,7 +86,7 @@ func drawSentryRaySegment4C51D0(from, to image.Point) int32 {
 	render := GetClient().R2()
 	data := render.Data()
 	add := func(x, y int32) { render.AddPoint(image.Pt(int(x), int(y))) }
-	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, 1321532)))
+	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, sentryRayGroundColorOffset_716FD0)))
 	data.SetAlphaEnabled(true)
 	add(x, y)
 	render.AddPointRel(image.Pt(int(dx), int(dy)))
@@ -87,12 +94,12 @@ func drawSentryRaySegment4C51D0(from, to image.Point) int32 {
 	data.SetAlphaEnabled(false)
 
 	y -= 22
-	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, 1321536)))
+	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, sentryRayBeamColorOffset_716FD4)))
 	add(x, y)
 	render.AddPointRel(image.Pt(int(dx), int(dy)))
 	render.DrawLineFromPoints(data.Color2())
 
-	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, 1321796)))
+	data.SetColor2(noxcolor.RGBA5551(memmap.Uint32(0x5D4594, sentryRayEdgeColorOffset_7170D8)))
 	offsetX, offsetY := int32(1), int32(0)
 	if sentryAbs4C51D0(dx) > sentryAbs4C51D0(dy) {
 		offsetX, offsetY = 0, 1

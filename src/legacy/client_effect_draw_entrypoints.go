@@ -15,7 +15,7 @@ func Sub_499F60(typeID int, pos image.Point, z, radius, interval, mode, fade, ex
 }
 
 func Nox_xxx_drawEnergyBolt_499710(x, y, z, typeID int) {
-	spawnEnergyBoltSparks(int32(x), int32(y), int16(z), int32(typeID))
+	spawnEnergyBoltSparks_499710(int32(x), int32(y), int16(z), int32(typeID))
 }
 
 var bubbleParticleTypes = [...]struct {

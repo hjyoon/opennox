@@ -33,13 +33,13 @@ func init() {
 
 // rayPoint is the signed pair of 32-bit coordinates used by the native line ABI.
 type rayPoint struct {
-	field_0, field_4 int32
+	x, y int32 // PE32 offsets 0 and 4.
 }
 
 func addDrawLinePoints(from, to rayPoint) {
 	r := GetClient().R2()
-	r.AddPoint(image.Pt(int(from.field_0), int(from.field_4)))
-	r.AddPoint(image.Pt(int(to.field_0), int(to.field_4)))
+	r.AddPoint(image.Pt(int(from.x), int(from.y)))
+	r.AddPoint(image.Pt(int(to.x), int(to.y)))
 }
 
 func setRayHalo(color int32) {

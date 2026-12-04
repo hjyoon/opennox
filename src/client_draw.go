@@ -120,7 +120,7 @@ func (c *Client) runClientFrame_435F80() bool {
 		c.Server.NetXfer.Update(c.Server.FrameTS())
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
-		legacy.Nox_xxx_spriteDeleteSomeList_49C4B0()
+		legacy.ClearTransientRays_49C4B0()
 		if c.nox_netlist_receiveCli_494E90() == 0 {
 			return true
 		}
@@ -286,7 +286,7 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	c.drawSelection(vp)
 	c.drawDepthSortedWorld_475810(vp)
 	r.partfx.Draw()
-	legacy.Sub_4C5060(vp)
+	legacy.DrawSentryRays_4C5060(vp)
 	c.nox_client_maybeDrawFrontWalls(vp)
 	r.DrawFade(false)
 	if noxflags.HasEngine(noxflags.EngineShowAI) {

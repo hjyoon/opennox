@@ -62,4 +62,4 @@ func nox_xxx_unitSpriteCheckAlly_4951F0(code C.int) C.int {
 }
 
 //export sub_494F00
-func sub_494F00() C.int { return C.int(Sub_494F00()) }
+func sub_494F00() C.int { return C.int(LoadClientSparkTypes_494F00()) }

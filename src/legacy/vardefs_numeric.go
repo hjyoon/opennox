@@ -38,7 +38,7 @@ var legacyWords = struct {
 	questResetVoteSelected_6F8AA8                     legacyUint32 // Current reset vote choice, stored by 0048D340.
 	previousQuestResetVote_6F8AAC                     legacyUint32 // Last reset vote choice used to send transitions at 0048D35B.
 	dword_5d4594_1200768                              legacyUint32
-	dword_5d4594_1200776                              legacyUint32
+	blueSparkType_6F981C                              legacyUint32
 	dword_5d4594_1200796                              legacyUint32
 	mapChangeFrame_6F9838                             legacyUint32
 	dword_5d4594_1200832                              legacyUint32
@@ -47,7 +47,7 @@ var legacyWords = struct {
 	dword_5d4594_1301808                              legacyUint32
 	dword_5d4594_1301812                              legacyUint32
 	dword_5d4594_1301816                              legacyUint32
-	dword_5d4594_1304328                              legacyUint32
+	orbRayType_712C9C                                 legacyUint32
 	dword_5d4594_1305788                              legacyUint32
 	dword_5d4594_1313532                              legacyUint32
 	dword_5d4594_1313536                              legacyUint32

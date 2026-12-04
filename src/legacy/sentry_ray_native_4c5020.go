@@ -26,7 +26,7 @@ func nox_client_addSentryRay_4C5020(x1, y1, x2, y2 C.uint16_t) C.int {
 
 //export nox_client_sentryRayCount_4C5020
 func nox_client_sentryRayCount_4C5020() C.int {
-	return C.int(legacyAddressableWords.dword_5d4594_1321800)
+	return C.int(legacyAddressableWords.sentryRayCount_7170DC)
 }
 
 //export nox_client_sentryRayAt_4C5020

@@ -30,7 +30,7 @@ func globalStateNativeSlot(index int) unsafe.Pointer {
 	case 9:
 		return unsafe.Pointer(&gameSetupWindows.connection)
 	case 10:
-		return unsafe.Pointer(&legacyAddressableWords.dword_5d4594_1321800)
+		return unsafe.Pointer(&legacyAddressableWords.sentryRayCount_7170DC)
 	case 11:
 		return unsafe.Pointer(&legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948)
 	case 12:

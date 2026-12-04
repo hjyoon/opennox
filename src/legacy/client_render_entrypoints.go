@@ -47,14 +47,14 @@ func Sub_470DE0() {
 	playLowHealthHeartbeat()
 }
 
-func Nox_xxx_makeRayLightningParticles_49BDD0(from, to image.Point) {
-	first := rayPoint{field_0: int32(from.X), field_4: int32(from.Y)}
-	last := rayPoint{field_0: int32(to.X), field_4: int32(to.Y)}
-	makeLightningParticles(int32(legacyWords.dword_5d4594_1200776), &first, &last)
+func SpawnPacketLightningSparks_492103(from, to image.Point) {
+	first := rayPoint{x: int32(from.X), y: int32(from.Y)}
+	last := rayPoint{x: int32(to.X), y: int32(to.Y)}
+	spawnLightningSparks_4999D0(int32(legacyWords.blueSparkType_6F981C), &first, &last)
 }
 
-func Nox_xxx_makeRayPlasmaParticles_49BDD0(to image.Point) {
-	spawnEnergyBoltSparks(int32(to.X), int32(to.Y), 10, int32(legacyWords.dword_5d4594_1200776))
+func SpawnPacketPlasmaSparks_4920DD(to image.Point) {
+	spawnEnergyBoltSparks_499710(int32(to.X), int32(to.Y), 10, int32(legacyWords.blueSparkType_6F981C))
 }
 
 func Sub_42EBA0() int {

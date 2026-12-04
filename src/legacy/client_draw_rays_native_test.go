@@ -14,10 +14,10 @@ import (
 func TestTransientRayRegistry49BDD0PreservesNativeAddresses(t *testing.T) {
 	pool, free := alloc.NewHigh([97]nox_drawable{})
 	defer free()
-	defer clientTransientRayClear49BDD0()
+	defer clearTransientRayRegistry_49C4DB()
 
-	if len(transientRays.drawables) != len(pool)-1 {
-		t.Fatalf("ray capacity = %d, want 96", len(transientRays.drawables))
+	if len(transientRays.drawables_712988) != len(pool)-1 {
+		t.Fatalf("ray capacity = %d, want 96", len(transientRays.drawables_712988))
 	}
 	if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(pool)) <= math.MaxUint32 {
 		t.Fatal("drawable pool must be above 4 GiB")

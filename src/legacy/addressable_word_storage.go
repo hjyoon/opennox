@@ -10,7 +10,7 @@ type legacyAddressableWordState struct {
 	dword_5d4594_1062556                    uint32
 	dword_5d4594_1062560                    uint32
 	dword_5d4594_1062564                    uint32
-	dword_5d4594_1321800                    uint32
+	sentryRayCount_7170DC                   uint32
 	dword_5d4594_1548476                    uint32
 	dword_5d4594_1548480                    uint32
 	importantQueueHeadSlot_7528DC           uint32

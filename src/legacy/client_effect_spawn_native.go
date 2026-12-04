@@ -86,7 +86,7 @@ func nox_xxx_makePointFxCli_499610(typeID, count, maxSpeed, minLifetime, x, y C.
 
 //export nox_xxx_drawEnergyBolt_499710
 func nox_xxx_drawEnergyBolt_499710(x, y C.int, z C.short, typeID C.int) C.int {
-	return C.int(spawnEnergyBoltSparks(int32(x), int32(y), int16(z), int32(typeID)))
+	return C.int(spawnEnergyBoltSparks_499710(int32(x), int32(y), int16(z), int32(typeID)))
 }
 
 func setFallingSparkPayload(dr *client.Drawable, origin *C.int2, z uint16, velocity int8, fade byte) {
@@ -120,7 +120,7 @@ func sub_499950(typeID C.int, spawn, origin *C.int2, z C.ushort, velocity C.char
 
 //export nox_xxx_makeLightningParticles_4999D0
 func nox_xxx_makeLightningParticles_4999D0(typeID C.int, from, to *C.int2) C.int {
-	return C.int(makeLightningParticles(int32(typeID), (*rayPoint)(unsafe.Pointer(from)), (*rayPoint)(unsafe.Pointer(to))))
+	return C.int(spawnLightningSparks_4999D0(int32(typeID), (*rayPoint)(unsafe.Pointer(from)), (*rayPoint)(unsafe.Pointer(to))))
 }
 
 //export nox_xxx_draw_499E70

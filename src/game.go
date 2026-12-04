@@ -549,7 +549,7 @@ func initGameSession435CC0() error {
 		return errors.New("nox_xxx_loadGuides_427070 failed")
 	}
 
-	if legacy.Sub_494F00() == 0 {
+	if legacy.LoadClientSparkTypes_494F00() == 0 {
 		return errors.New("sub_494F00 failed")
 	}
 

@@ -210,8 +210,8 @@ func startBookQuickbarReward(kind, id int32) {
 	state.rewardXBits, state.rewardYBits = math.Float32bits(float32(x)), math.Float32bits(float32(y))
 	bookDetailStorage.reward.SetPos(image.Pt(int(x), int(y)))
 	writeQuickbarButtonPosition(slot, memmap.PtrT[[2]uint32](0x5D4594, 1046668))
-	first := rayPoint{field_0: 400, field_4: -500}
-	second := rayPoint{field_0: 350, field_4: 400}
+	first := rayPoint{x: 400, y: -500}
+	second := rayPoint{x: 350, y: 400}
 	state.rewardID = uint32(id)
 	state.rewardAbility = 0
 	if kind == 3 {
@@ -250,10 +250,10 @@ func storeBookRewardPathSegment(a, b *rayPoint) int32 {
 	result := *game2BookU(1046680)
 	if int32(result) < 20 {
 		result++
-		*memmap.PtrFloat32(0x5D4594, 1046676+8*uintptr(result)) = float32(a.field_0)
-		*memmap.PtrFloat32(0x5D4594, 1046680+8*uintptr(result)) = float32(a.field_4)
-		*memmap.PtrFloat32(0x5D4594, 1046684+8*uintptr(result)) = float32(b.field_0)
-		last := float32(b.field_4)
+		*memmap.PtrFloat32(0x5D4594, 1046676+8*uintptr(result)) = float32(a.x)
+		*memmap.PtrFloat32(0x5D4594, 1046680+8*uintptr(result)) = float32(a.y)
+		*memmap.PtrFloat32(0x5D4594, 1046684+8*uintptr(result)) = float32(b.x)
+		last := float32(b.y)
 		*game2BookU(1046680) = result
 		*memmap.PtrFloat32(0x5D4594, 1046688+8*uintptr(result)) = last
 	}

@@ -31,7 +31,7 @@ func nox_xxx_clientRemoveRayEffect_49C450(packet *C.uint8_t) {
 
 //export nox_xxx_spriteDeleteSomeList_49C4B0
 func nox_xxx_spriteDeleteSomeList_49C4B0() {
-	Nox_xxx_spriteDeleteSomeList_49C4B0()
+	ClearTransientRays_49C4B0()
 }
 
 //export nox_xxx_sprite_49C4F0

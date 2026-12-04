@@ -11,16 +11,16 @@ import (
 )
 
 func lightningPackPoint(p rayPoint) uint32 {
-	return uint32(uint16(p.field_0)) | uint32(uint16(p.field_4))<<16
+	return uint32(uint16(p.x)) | uint32(uint16(p.y))<<16
 }
 
 func lightningUnpackPoint(p uint32) rayPoint {
-	return rayPoint{field_0: int32(int16(p)), field_4: int32(int16(p >> 16))}
+	return rayPoint{x: int32(int16(p)), y: int32(int16(p >> 16))}
 }
 
 func lightningSpan(from, to rayPoint) (dx, dy int32) {
-	dx = int32(max(from.field_0, to.field_0) - min(from.field_0, to.field_0))
-	dy = int32(max(from.field_4, to.field_4) - min(from.field_4, to.field_4))
+	dx = int32(max(from.x, to.x) - min(from.x, to.x))
+	dy = int32(max(from.y, to.y) - min(from.y, to.y))
 	return dx, dy
 }
 
@@ -48,13 +48,13 @@ func drawLightningSegment(from, to rayPoint) {
 	for _, side := range [...]int32{1, -1} {
 		for i := int32(1); i < int32(memmap.Uint8(0x5D4594, 1316420)>>1); i++ {
 			GetClient().R2().ClearPoints()
-			shift := rayPoint{field_0: 0, field_4: side * i}
+			shift := rayPoint{x: 0, y: side * i}
 			if dx <= dy {
-				shift.field_0, shift.field_4 = shift.field_4, 0
+				shift.x, shift.y = shift.y, 0
 			}
 			addDrawLinePoints(
-				rayPoint{field_0: to.field_0 + shift.field_0, field_4: to.field_4 + shift.field_4},
-				rayPoint{field_0: from.field_0 + shift.field_0, field_4: from.field_4 + shift.field_4},
+				rayPoint{x: to.x + shift.x, y: to.y + shift.y},
+				rayPoint{x: from.x + shift.x, y: from.y + shift.y},
 			)
 			drawRayLine()
 		}
@@ -78,8 +78,8 @@ func drawLightningStep(start, end uint32) int32 {
 		dx := num * commonRandomIntMinMax(-jitter, jitter) / den
 		dy := num * commonRandomIntMinMax(-jitter, jitter) / den
 		mid := lightningPackPoint(rayPoint{
-			field_0: int32(dx) + ((from.field_0 + to.field_0) >> 1),
-			field_4: int32(dy) + ((from.field_4 + to.field_4) >> 1),
+			x: int32(dx) + ((from.x + to.x) >> 1),
+			y: int32(dy) + ((from.y + to.y) >> 1),
 		})
 		drawLightningStep(start, mid)
 		drawLightningStep(mid, end)
@@ -123,9 +123,9 @@ func drawLightningLayers(from, to *rayPoint, mode int32, bounds *int16, _ int32,
 		*memmap.PtrUint16(0x5D4594, 1316434) = uint16(limit[2])
 		var axis int
 		if dx <= dy {
-			axis = 2 + bool2int(from.field_4 >= to.field_4)
+			axis = 2 + bool2int(from.y >= to.y)
 		} else {
-			axis = bool2int(from.field_0 >= to.field_0)
+			axis = bool2int(from.x >= to.x)
 		}
 		*memmap.PtrUint32(0x5D4594, 1316500) = uint32(axis)
 	}
@@ -198,7 +198,7 @@ func drawLightningRay(vp *noxrender.Viewport, dr *client.Drawable, kind lightnin
 	*memmap.PtrUint8(0x5D4594, 1316420) = width
 	drawLightningLayers(&p1, &p2, 2, nil, sideLayers, sideLayers, 1)
 	if checkPauseNative413A50() == 0 {
-		makeLightningParticles(memmap.Int32(0x5D4594, particleOffset), &from, &to)
+		spawnLightningSparks_4999D0(memmap.Int32(0x5D4594, particleOffset), &from, &to)
 	}
 	return 1
 }

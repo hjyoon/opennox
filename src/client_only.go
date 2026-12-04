@@ -42,7 +42,7 @@ func (c *Client) nox_xxx_gameClearAll_467DF0(a1 bool) {
 		sub_4349C0(acl)
 		legacy.Sub_421B10()
 	}
-	legacy.Nox_xxx_spriteDeleteSomeList_49C4B0()
+	legacy.ClearTransientRays_49C4B0()
 	legacy.Sub_49A630()
 	legacy.Sub_49BBB0()
 	resetScreenParticles_431510()
@@ -57,7 +57,7 @@ func (c *Client) nox_xxx_gameClearAll_467DF0(a1 bool) {
 func sub_43CCA0() {
 	s := noxServer
 	c := noxClient
-	legacy.Nox_xxx_spriteDeleteSomeList_49C4B0()
+	legacy.ClearTransientRays_49C4B0()
 	if joinedClientPacingActive() {
 		if c.canAdvanceJoinedFrame() {
 			c.Conn.StartQueuedWrites()

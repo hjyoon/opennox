@@ -211,7 +211,7 @@ func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32
 	state.Field_111 = gameFrame()
 }
 
-func spawnEnergyBoltSparks(x, y int32, z int16, typeID int32) int32 {
+func spawnEnergyBoltSparks_499710(x, y int32, z int16, typeID int32) int32 {
 	for range 2 {
 		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
 		if d == nil {
@@ -225,8 +225,8 @@ func spawnEnergyBoltSparks(x, y int32, z int16, typeID int32) int32 {
 	return 0
 }
 
-func makeLightningParticles(typeID int32, from, to *rayPoint) int32 {
-	dx, dy := to.field_0-from.field_0, to.field_4-from.field_4
+func spawnLightningSparks_4999D0(typeID int32, from, to *rayPoint) int32 {
+	dx, dy := to.x-from.x, to.y-from.y
 	squared := dx*dx + dy*dy
 	if squared <= 0 {
 		return 0
@@ -235,8 +235,8 @@ func makeLightningParticles(typeID int32, from, to *rayPoint) int32 {
 	at := drawFXRandom(0, length, 437)
 	step := at
 	for at <= length {
-		x := from.field_0 + dx*at/length
-		y := from.field_4 + dy*at/length
+		x := from.x + dx*at/length
+		y := from.y + dy*at/length
 		d := GetClient().Nox_xxx_spriteLoadAdd_45A360_drawable(int(typeID), image.Pt(int(x), int(y)))
 		if d != nil {
 			setElectricSparkTrajectory(d, x, y, 458)

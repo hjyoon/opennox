@@ -294,7 +294,7 @@ func (c *Client) drawSparkle4B6770(dr *client.Drawable, vp *noxrender.Viewport, 
 		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
 		radius := int(int64(remaining) * int64(c.srv.Rand.Other.Int(0, 4)) / int64(duration))
 		if radius != 0 {
-			c.r.DrawGlow(point, dim, 2*radius+1, radius+1)
+			c.r.DrawGlow_4B6720(point, dim, 2*radius+1, radius+1)
 			c.r.Data().SetColor2(bright)
 			c.r.DrawPoint(point, radius, bright)
 		}
@@ -335,7 +335,7 @@ func (c *Client) drawPixie4B6E80(dr *client.Drawable, vp *noxrender.Viewport) in
 	point, tail := pixieDrawPoints4B6E80(dr, vp)
 	if point.X-10 >= vp.Screen.Min.X && point.Y-10 >= vp.Screen.Min.Y &&
 		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
-		c.r.DrawGlow(point, pixieSparkDim4B6770, 10, 4)
+		c.r.DrawGlow_4B6720(point, pixieSparkDim4B6770, 10, 4)
 		c.r.Data().SetColor2(pixieSparkBright4B6770)
 		c.r.DrawLine(point, tail, pixieSparkBright4B6770)
 	}
@@ -440,7 +440,7 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 		pos.X+r >= vp.Screen.Max.X || pos.Y+r >= vp.Screen.Max.Y {
 		return 1
 	}
-	c.r.DrawGlow(pos, dim, r, 5)
+	c.r.DrawGlow_4B6720(pos, dim, r, 5)
 	c.r.Data().SetColor2(bright)
 	c.r.DrawPoint(pos, r>>1, bright)
 	old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
@@ -472,7 +472,7 @@ func (c *Client) drawManaBombOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewpo
 	r := int(radius)
 	if pos.X-r >= vp.Screen.Min.X && pos.Y-r >= vp.Screen.Min.Y &&
 		pos.X+r < vp.Screen.Max.X && pos.Y+r < vp.Screen.Max.Y {
-		c.r.DrawGlow(pos, manaBombOrbDim4B6B80, r, 5)
+		c.r.DrawGlow_4B6720(pos, manaBombOrbDim4B6B80, r, 5)
 		c.r.Data().SetColor2(manaBombOrbBright4B6B80)
 		c.r.DrawPoint(pos, r>>1, manaBombOrbBright4B6B80)
 		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
@@ -499,7 +499,7 @@ func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport)
 	r := int(radius)
 	if pos.X-r >= vp.Screen.Min.X && pos.Y-r >= vp.Screen.Min.Y &&
 		pos.X+r < vp.Screen.Max.X && pos.Y+r < vp.Screen.Max.Y {
-		c.r.DrawGlow(pos, charmOrbDim4B6B80, r, 5)
+		c.r.DrawGlow_4B6720(pos, charmOrbDim4B6B80, r, 5)
 		c.r.Data().SetColor2(charmOrbBright4B6B80)
 		c.r.DrawPoint(pos, r>>1, charmOrbBright4B6B80)
 		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
@@ -569,7 +569,7 @@ func (c *Client) drawSpark4B6970(dr *client.Drawable, vp *noxrender.Viewport, br
 	if point.X-10 >= vp.Screen.Min.X && point.Y-10 >= vp.Screen.Min.Y &&
 		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
 		rad := int(4 * remaining / duration)
-		c.r.DrawGlow(point, dim, 2*rad+1, int(5*remaining/duration))
+		c.r.DrawGlow_4B6720(point, dim, 2*rad+1, int(5*remaining/duration))
 		c.r.Data().SetColor2(bright)
 		c.r.DrawPoint(point, rad, bright)
 	}

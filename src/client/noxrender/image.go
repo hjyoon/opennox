@@ -52,23 +52,23 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 		ops.draw5 = r.pixOpOver4444
 		ops.draw6 = func(dst []uint16, src []byte, val int) (_ []uint16, _ []byte) { return dst, src }
 		if !r.p.IsAlphaEnabled() {
-			if r.p.Multiply14() {
+			if r.p.ColorMultiplicationEnabled() {
 				ops.draw5 = r.pixOpOver4444Multiply
 				ops.draw27 = r.pixOpSrcMultiply
 				ops.draw4 = r.pixOpSrcMultiplyIndexed
 			} else {
 				ops.draw27 = pixOpSrc
 				ops.draw4 = r.pixOpSrcIndexed
-				if r.p.Colorize17() {
+				if r.p.ColorizationEnabled() {
 					ops.draw27 = r.pixOpSrcColorize
 				}
 			}
 		} else {
 			ops.draw5 = r.pixOpOver4444Alpha
 			alpha := r.Data().Alpha()
-			if r.p.Multiply14() {
+			if r.p.ColorMultiplicationEnabled() {
 				if alpha == 0xFF {
-					if r.p.Flag16() {
+					if r.p.ColorMultiplierIsWhite() {
 						ops.draw27 = pixOpSrc
 						ops.draw4 = r.pixOpSrcIndexed
 					} else {

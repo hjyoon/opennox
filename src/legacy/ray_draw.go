@@ -44,11 +44,11 @@ func addDrawLinePoints(from, to rayPoint) {
 
 func setRayHaloColor(color int32) {
 	c := noxrender.SplitColor(noxcolor.RGBA5551(color))
-	GetClient().R2().Data().SetColorInt54(noxrender.RGB{R: int(c.R), G: int(c.G), B: int(c.B)})
+	GetClient().R2().Data().SetParticleColor_433F10(noxrender.RGB{R: int(c.R), G: int(c.G), B: int(c.B)})
 }
 
 func setRayParticleRadius(radius int32) {
-	GetClient().R2().Data().SetField262(int(radius))
+	GetClient().R2().Data().SetParticleRadius_434080(int(radius))
 }
 
 func setRayColor(color int32) {
@@ -61,5 +61,5 @@ func drawRayLine() {
 }
 
 func drawRayHalo(brightness int32) {
-	GetClient().R2().DrawParticles49ED80(int(brightness))
+	GetClient().R2().DrawGlowLine_49ED80(int(brightness))
 }

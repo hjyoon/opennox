@@ -273,10 +273,10 @@ func (r *NoxRender) SetColorMultAndIntensity(cl color.Color) {
 
 func (r *NoxRender) SetColorMultAndIntensityRGB(cr, cg, cb byte) byte {
 	d := r.Data()
-	d.SetFlag16(cr == 0xFF && cg == 0xFF && cb == 0xFF)
+	d.SetColorMultiplierIsWhite(cr == 0xFF && cg == 0xFF && cb == 0xFF)
 	d.SetColorMultA(noxrender.Color16{R: uint16(cr), G: uint16(cg), B: uint16(cb)})
 	v := r.ColorIntensity(cr, cg, cb)
-	d.Intensity258 = uint32(v)
+	d.ColorMultiplierIntensity = uint32(v)
 	return v
 }
 
@@ -636,7 +636,7 @@ func (c *Client) drawCreatureBackEffects(vp *noxrender.Viewport, dr *client.Draw
 	}
 	if dr.HasEnchant(server.ENCHANT_ANCHORED) {
 		pos := vp.ToScreenPos(dr.Pos())
-		c.r.DrawGlow(pos, nox_color_blue_2650684, 30, 31)
+		c.r.DrawGlow_4B6720(pos, nox_color_blue_2650684, 30, 31)
 	}
 	if dr.HasEnchant(server.ENCHANT_HASTED) && !nox_xxx_checkGameFlagPause_413A50() {
 		if drawWhiteBubbleParticle == 0 {
@@ -737,11 +737,11 @@ func (c *Client) drawCreatureFrontEffects(vp *noxrender.Viewport, dr *client.Dra
 			pos.Y += int(memmap.Int32(0x587000, 149436+v8))
 		}
 		if dr.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
-			c.r.Data().SetColorize17(1)
+			c.r.Data().SetColorization_434600(1)
 			sub433E40(nox_color_blue_2650684)
 		}
 		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, 1096456)), pos.Add(image.Point{X: -64, Y: -64}))
-		c.r.Data().SetColorize17(0)
+		c.r.Data().SetColorization_434600(0)
 	}
 	if dr.HasEnchant(server.ENCHANT_SLOWED) && !nox_xxx_checkGameFlagPause_413A50() {
 		v11 := int(dr.Shape.Circle.R)
@@ -791,7 +791,7 @@ func (c *Client) drawCreatureFrontEffects(vp *noxrender.Viewport, dr *client.Dra
 				Y: c.srv.Rand.Other.Int(-10-v20, 0) + dr.Z(),
 			})
 			v22 := c.srv.Rand.Other.Int(3, 4)
-			c.r.DrawGlow(pos2, drawColorPurple, v17+v22, v17+2)
+			c.r.DrawGlow_4B6720(pos2, drawColorPurple, v17+v22, v17+2)
 			c.r.DrawPoint(pos2, v17, drawColorDarkPurple)
 		}
 	}

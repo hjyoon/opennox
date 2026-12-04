@@ -60,9 +60,9 @@ func newColorMultFixtureR278(t *testing.T) *colorMultFixtureR278 {
 	data.SetRect3(image.Rect(-3, -5, 23, 29))
 	data.SetAlphaEnabled(true)
 	data.SetAlpha(113)
-	data.SetMultiply14(1)
-	data.SetColorize17(1)
-	data.SetFlag16(true)
+	data.SetColorMultiplication_4345F0(1)
+	data.SetColorization_434600(1)
+	data.SetColorMultiplierIsWhite(true)
 	data.SetColorMultA(core.Color16{R: 19, G: 71, B: 137})
 	for i := 0; i < 16; i++ {
 		data.SetMaterialRGB(i, 17+i*11, 251-i*13, 29+i*7)
@@ -73,7 +73,7 @@ func newColorMultFixtureR278(t *testing.T) *colorMultFixtureR278 {
 	}
 	// Original +1032 is the whole DWORD immediately before alpha. This works
 	// both before and after unifying the two uint16 fields and never derives
-	// expected ownership from Intensity258's current offset or current type.
+	// expected ownership from ColorMultiplierIntensity's current offset or current type.
 	dword := int(alpha.Offset) - 4
 	binary.LittleEndian.PutUint32(colorMultDataBytesR278(data)[dword:dword+4], 0xa17ec35b)
 	render.SetData(data)
@@ -96,7 +96,7 @@ func (f *colorMultFixtureR278) stateDifference(rgb [3]byte) string {
 	var want core.RenderData
 	copy(colorMultDataBytesR278(&want), f.seed)
 	want.SetColorMultA(core.Color16{R: uint16(rgb[0]), G: uint16(rgb[1]), B: uint16(rgb[2])})
-	want.SetFlag16(rgb == [3]byte{255, 255, 255})
+	want.SetColorMultiplierIsWhite(rgb == [3]byte{255, 255, 255})
 	binary.LittleEndian.PutUint32(colorMultDataBytesR278(&want)[f.dword:f.dword+4], uint32(colorMultIntensityReferenceR278(rgb)))
 	gotBytes, wantBytes := colorMultDataBytesR278(f.data), colorMultDataBytesR278(&want)
 	if bytes.Equal(gotBytes, wantBytes) {
@@ -133,7 +133,7 @@ func checkPackedColorMultAllWordsR278(t *testing.T, f *colorMultFixtureR278, cal
 				firstRGB = fmt.Sprintf("word=%04x got=%+v want=%+v", word, gotRGB, wantRGB)
 			}
 		}
-		if f.data.Flag16() { // packed five-bit components can never equal255
+		if f.data.ColorMultiplierIsWhite() { // packed five-bit components can never equal255
 			badFlag++
 			if firstFlag == "" {
 				firstFlag = fmt.Sprintf("word=%04x unexpectedly set the full-byte white flag", word)
@@ -158,7 +158,7 @@ func checkPackedColorMultAllWordsR278(t *testing.T, f *colorMultFixtureR278, cal
 	for _, failure := range []struct {
 		kind, first string
 		count       int
-	}{{"RGB", firstRGB, badRGB}, {"Flag16", firstFlag, badFlag}, {"return", firstReturn, badReturn}, {"whole RenderData", firstState, badState}} {
+	}{{"RGB", firstRGB, badRGB}, {"ColorMultiplierIsWhite", firstFlag, badFlag}, {"return", firstReturn, badReturn}, {"whole RenderData", firstState, badState}} {
 		if failure.count != 0 {
 			t.Errorf("all65536 %s: %d mismatches; first %s", failure.kind, failure.count, failure.first)
 		}
@@ -198,7 +198,7 @@ func TestColorMultRGBWholeDWORDR278(t *testing.T) {
 		if diff := f.stateDifference(rgb); diff != "" {
 			t.Errorf("direct RGB=%v: %s", rgb, diff)
 		}
-		if rgb == [3]byte{255, 255, 255} && (!f.data.Flag16() || f.data.ColorMultA() != (core.Color16{R: 255, G: 255, B: 255})) {
+		if rgb == [3]byte{255, 255, 255} && (!f.data.ColorMultiplierIsWhite() || f.data.ColorMultA() != (core.Color16{R: 255, G: 255, B: 255})) {
 			t.Error("direct full-byte white must retain255 multipliers and white flag")
 		}
 		f.assertSurfaceAndOwner(t)

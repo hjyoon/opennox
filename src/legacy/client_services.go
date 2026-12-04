@@ -68,7 +68,7 @@ type Render2 interface {
 	AddPoint(pos image.Point)
 	AddPointRel(pos image.Point)
 	DrawLineFromPoints(cl color.Color, arr ...image.Point) bool
-	DrawParticles49ED80(mul2 int) bool
+	DrawGlowLine_49ED80(brightness int) bool
 	DrawRectFilledOpaque(x, y, w, h int, cl color.Color)
 	DrawRectFilledAlpha(x, y, w, h int)
 	DrawBorder(x, y, w, h int, cl color.Color)
@@ -78,7 +78,7 @@ type Render2 interface {
 	DrawCircle(x, y, rad int, cl color.Color)
 	DrawCircleSegment(cx, cy, rad, ang int, cl color.Color)
 	DrawImageAt(img *noxrender.Image, pos image.Point)
-	DrawGlow(pos image.Point, cl color.Color, a3 int, a4 int)
+	DrawGlow_4B6720(pos image.Point, glowColor color.Color, radius int, brightnessStep int)
 	FontHeight(fnt font.Face) int
 	GetFonts() *noxrender.RenderFonts
 	TabWidth() int

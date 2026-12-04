@@ -85,7 +85,7 @@ func (c *Client) undeadKillerDrawHooks4B7A80() undeadKillerDrawHooks4B7A80 {
 		activate: c.Objs.List34Add,
 		delete:   c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
 		drawGlow: func(pos image.Point, color noxcolor.RGBA5551, inner, outer int) {
-			c.r.DrawGlow(pos, color, inner, outer)
+			c.r.DrawGlow_4B6720(pos, color, inner, outer)
 		},
 	}
 }

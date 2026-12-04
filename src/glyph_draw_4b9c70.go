@@ -23,14 +23,14 @@ func (c *Client) drawGlyph4B9C70(dr *client.Drawable, vp *noxrender.Viewport) in
 	}
 	draw := c.r.Data()
 	if state.Colorize {
-		draw.SetColorize17(1)
+		draw.SetColorization_434600(1)
 		c.r.SetColorMultAndIntensity(nox_color_green)
 	}
 	draw.SetAlphaEnabled(true)
 	draw.SetAlpha(state.Alpha)
 	res := legacy.Nox_thing_animate_draw(vp, dr)
 	draw.SetAlphaEnabled(false)
-	draw.SetColorize17(0)
+	draw.SetColorization_434600(0)
 	return res
 }
 

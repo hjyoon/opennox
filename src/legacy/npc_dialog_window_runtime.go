@@ -145,12 +145,12 @@ func drawGlowRect(x, y, width, height, color, level int32) {
 		}
 	}
 	rgb := noxrender.SplitColor(noxcolor.RGBA5551(color))
-	draw.SetColorInt54(noxrender.RGB{R: int(rgb.R), G: int(rgb.G), B: int(rgb.B)})
-	draw.SetField262(int(level))
+	draw.SetParticleColor_433F10(noxrender.RGB{R: int(rgb.R), G: int(rgb.G), B: int(rgb.B)})
+	draw.SetParticleRadius_434080(int(level))
 	line := func(x0, y0, x1, y1 int32) {
 		r.AddPoint(image.Pt(int(x0), int(y0)))
 		r.AddPoint(image.Pt(int(x1), int(y1)))
-		r.DrawParticles49ED80(64)
+		r.DrawGlowLine_49ED80(64)
 	}
 	line(x, y, right-1, y)
 	line(right, y, right, bottom-1)

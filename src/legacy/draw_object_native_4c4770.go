@@ -73,7 +73,7 @@ func drawObjectSetAlpha(alpha byte) {
 
 func drawObjectSetTint(color int32) {
 	render := GetClient().R2()
-	render.Data().SetColorize17(1)
+	render.Data().SetColorization_434600(1)
 	c := noxrender.SplitColor(noxcolor.RGBA5551(int(color)))
 	render.SetColorMultAndIntensityRGB(byte(c.R), byte(c.G), byte(c.B))
 }
@@ -188,7 +188,7 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 		(dr.Class()&0x2 != 0 && dr.Flags()&0x40000000 != 0 && dr.Flags()&0x8020 == 0) {
 		drawObjectSetTint(int32(clientRenderColors.blue))
 	} else {
-		render.Data().SetMultiply14(1)
+		render.Data().SetColorMultiplication_4345F0(1)
 		render.SetColorMultAndIntensityRGB(light[0], light[4], light[8])
 	}
 
@@ -213,9 +213,9 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 		render.Set_dword_5d4594_3799484(int(max(0, -z)))
 	}
 	render.DrawImageAt(render.GetBag().AsImage(img), image.Pt(int(screenX), int(screenY)))
-	render.Data().SetMultiply14(0)
+	render.Data().SetColorMultiplication_4345F0(0)
 	render.Data().SetAlphaEnabled(false)
-	render.Data().SetColorize17(0)
+	render.Data().SetColorization_434600(0)
 	if restoreClip {
 		restoreRenderClip49F860()
 	}

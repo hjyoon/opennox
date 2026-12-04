@@ -11,7 +11,7 @@ func (c *Client) drawProtectParticle(vp *noxrender.Viewport, part, tail image.Po
 	part = vp.ToScreenPos(part)
 	tail = vp.ToScreenPos(tail)
 
-	c.r.DrawGlow(part, partCl, 10, 12)
+	c.r.DrawGlow_4B6720(part, partCl, 10, 12)
 	c.r.DrawPoint(part, 3, tailCl)
 	c.r.DrawLine(part, tail, tailCl)
 }

@@ -88,7 +88,7 @@ func game3SparkDraw(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint
 	pos.Y -= int(int16(d.ZVal2)) + int(int16(d.ZVal))
 	if pos.X-10 >= vp.Screen.Min.X && pos.Y-10 >= vp.Screen.Min.Y && pos.X+10 < vp.Screen.Max.X && pos.Y+10 < vp.Screen.Max.Y {
 		r := 4 * remain / duration
-		h.render.DrawGlow(pos, noxcolor.RGBA5551(dim), int(2*r+1), int(int8(5*remain/duration)))
+		h.render.DrawGlow_4B6720(pos, noxcolor.RGBA5551(dim), int(2*r+1), int(int8(5*remain/duration)))
 		h.render.Data().SetColor2(noxcolor.RGBA5551(bright))
 		h.render.DrawPoint(pos, int(r), noxcolor.RGBA5551(bright))
 	}
@@ -147,7 +147,7 @@ func game3GlowDraw(vp *noxrender.Viewport, d *client.Drawable, moving bool, h ga
 	if pos.X-r < vp.Screen.Min.X || pos.Y-r < vp.Screen.Min.Y || pos.X+r >= vp.Screen.Max.X || pos.Y+r >= vp.Screen.Max.Y {
 		return 1
 	}
-	h.render.DrawGlow(pos, noxcolor.RGBA5551(dim), r, 5)
+	h.render.DrawGlow_4B6720(pos, noxcolor.RGBA5551(dim), r, 5)
 	h.render.Data().SetColor2(noxcolor.RGBA5551(bright))
 	h.render.DrawPoint(pos, r>>1, noxcolor.RGBA5551(bright))
 	h.render.Data().SetColor2(noxcolor.RGBA5551(bright))

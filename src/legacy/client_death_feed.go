@@ -64,8 +64,8 @@ func addDeathFeedMessage(packet []byte) int32 {
 func drawDeathFeed() int32 {
 	legacyWords.dword_5d4594_1203832 = 0
 	GetClient().R2().Data().SetAlphaEnabled(false)
-	GetClient().R2().Data().SetMultiply14(0)
-	GetClient().R2().Data().SetColorize17(0)
+	GetClient().R2().Data().SetColorMultiplication_4345F0(0)
+	GetClient().R2().Data().SetColorization_434600(0)
 	ring := memmap.PtrT[[deathFeedCapacity]deathFeedEntry](0x5D4594, 1201428)
 	maxRow := legacyUint32(clientDisplayStorageNative.height / 4 / deathFeedRowHeight)
 	oldest := worldWordStorage.death_message_word_1203840

@@ -592,7 +592,7 @@ func nox_client_drawXxx_444AC0(w, h int, flags int) error {
 func sub_48B680(a1 int) {
 	p := noxClient.r.Data()
 	if a1 != p.Field15() {
-		p.SetMultiply14(a1)
+		p.SetColorMultiplication_4345F0(a1)
 	}
 }
 
@@ -685,7 +685,7 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 			sub_48B680(0)
 		}
 		c.sub_4BE710(noxCursors.Move, pos, int(v15))
-		c.r.Data().SetMultiply14(0)
+		c.r.Data().SetColorMultiplication_4345F0(0)
 	case gui.CursorPickupFar:
 		c.Nox_video_drawAnimatedImageOrCursorAt(noxCursors.PickupFar, pos)
 		c.pos1097204.Y = -2 * fh

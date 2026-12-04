@@ -75,26 +75,26 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 			dp = dr.PosVec.Sub(c.ClientPlayerUnit().PosVec)
 		}
 		if c.ClientPlayerUnit() != nil && c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) {
-			c.r.Data().SetColorize17(1)
+			c.r.Data().SetColorization_434600(1)
 			c.r.SetColorMultAndIntensity(nox_color_green)
 			c.r.Data().SetAlphaEnabled(true)
 			c.r.Data().SetAlpha(255)
 			c.drawMonsterUpdate(dr)
 			res = c.drawAnimVector(vp, dr, ani)
-			c.r.Data().SetColorize17(0)
+			c.r.Data().SetColorization_434600(0)
 		} else if dp.X*dp.X+dp.Y*dp.Y < 40000 {
 			c.r.Data().SetAlphaEnabled(true)
 			c.r.Data().SetAlpha(0)
 			c.drawMonsterUpdate(dr)
 			res = c.drawAnimVector(vp, dr, ani)
-			c.r.Data().SetColorize17(0)
+			c.r.Data().SetColorization_434600(0)
 		} else {
 			// do not draw the ghost at all
 		}
 	} else {
 		c.drawMonsterUpdate(dr)
 		res = c.drawAnimVector(vp, dr, ani)
-		c.r.Data().SetColorize17(0)
+		c.r.Data().SetColorization_434600(0)
 	}
 	var tm *server.Team
 	if t := nox_xxx_objGetTeamByNetCode_418C80(int(dr.NetCode32)); t != nil {

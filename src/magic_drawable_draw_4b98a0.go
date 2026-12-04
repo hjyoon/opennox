@@ -98,7 +98,7 @@ func (c *Client) drawMagicOrb4B98A0(dr *client.Drawable, vp *noxrender.Viewport,
 	if missile {
 		glow, light = magicMissileGlow4B99F0, magicMissileLight4B99F0
 	}
-	c.r.DrawGlow(point, glow, 2*radius+1, radius/2+3)
+	c.r.DrawGlow_4B6720(point, glow, 2*radius+1, radius/2+3)
 	c.r.Data().SetColor2(magicDrawWhite4B98A0)
 	c.r.DrawRectFilledOpaque(point.X-radius/2, point.Y-radius/2, radius, radius, magicDrawWhite4B98A0)
 	dr.SetLightColor(byte(light.R), byte(light.G), byte(light.B))

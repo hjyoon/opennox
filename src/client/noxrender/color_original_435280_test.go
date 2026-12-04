@@ -117,9 +117,9 @@ func TestRenderMaterialRGBMatchesOriginal4340A0(t *testing.T) {
 		if row.RGB != nil {
 			m := &want.materials[row.Index]
 			red, green, blue := uint32(row.RGB[0]), uint32(row.RGB[1]), uint32(row.RGB[2])
-			m.field0, m.field1 = red<<16|red, red<<16|red
-			m.field2, m.field3 = green<<16|green, green<<16|green
-			m.field4, m.field5 = blue<<16|blue, blue<<16|blue
+			m.redLanesLow, m.redLanesHigh = red<<16|red, red<<16|red
+			m.greenLanesLow, m.greenLanesHigh = green<<16|green, green<<16|green
+			m.blueLanesLow, m.blueLanesHigh = blue<<16|blue, blue<<16|blue
 			result = int32(blue<<16 | blue)
 		}
 		got := d.SetMaterialRGBWithExpansion(row.Index, row.Input[0], row.Input[1], row.Input[2], true)
@@ -133,8 +133,8 @@ func originalMaterialData() *RenderData {
 	d := newRenderData(7, 11)
 	for i := range d.materials {
 		d.materials[i] = RenderMat{
-			field0: 0x11223344, field1: 0x55667788, field2: 0x99aabbcc,
-			field3: 0xddeeff00, field4: 0x5a5a5a5a, field5: uint32(i),
+			redLanesLow: 0x11223344, redLanesHigh: 0x55667788, greenLanesLow: 0x99aabbcc,
+			greenLanesHigh: 0xddeeff00, blueLanesLow: 0x5a5a5a5a, blueLanesHigh: uint32(i),
 			Color: RGB{90, 90, 90}, field9: 0xa5a5a5a5, Color32: 0x5a5a5a5a, field11: 0x12345678,
 		}
 	}

@@ -144,7 +144,7 @@ func drawDoorThing(viewport *noxrender.Viewport, drawable *client.Drawable) int3
 	x, y := int32(screen.X)-64, int32(screen.Y)-79
 	light := GetClient().SampleWorldLight_469920(pos)
 	render := GetClient().R2()
-	render.Data().SetMultiply14(1)
+	render.Data().SetColorMultiplication_4345F0(1)
 	render.SetColorMultAndIntensityRGB(byte(light[0]), byte(light[1]), byte(light[2]))
 
 	// Read the direction and lock type after the object draw and light setup.

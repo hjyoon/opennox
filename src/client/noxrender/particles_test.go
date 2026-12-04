@@ -24,32 +24,32 @@ var particleCases = []struct {
 }{
 	{
 		name: "white",
-		opt:  particleOpt{rad: 10, blur: 0, intens: 0xff, color: RGB{0xff, 0xff, 0xff}},
+		opt:  particleOpt{radius: 10, edgeIntensity: 0, centerIntensity: 0xff, color: RGB{0xff, 0xff, 0xff}},
 		exp:  "5544713bba8332639a513e39cfab38e5",
 	},
 	{
 		name: "green",
-		opt:  particleOpt{rad: 10, blur: 0, intens: 0xff, color: RGB{140, 220, 80}},
+		opt:  particleOpt{radius: 10, edgeIntensity: 0, centerIntensity: 0xff, color: RGB{140, 220, 80}},
 		exp:  "1b05032774d7e7844c344a7407d110b0",
 	},
 	{
 		name: "white3",
-		opt:  particleOpt{rad: 10, blur: 3, intens: 0xff, color: RGB{0xff, 0xff, 0xff}},
+		opt:  particleOpt{radius: 10, edgeIntensity: 3, centerIntensity: 0xff, color: RGB{0xff, 0xff, 0xff}},
 		exp:  "85837dd6dea7046a543483146f4d8378",
 	},
 	{
 		name: "green3",
-		opt:  particleOpt{rad: 10, blur: 3, intens: 0xff, color: RGB{140, 220, 80}},
+		opt:  particleOpt{radius: 10, edgeIntensity: 3, centerIntensity: 0xff, color: RGB{140, 220, 80}},
 		exp:  "ddc81813a16118c94748af5b238dcea0",
 	},
 	{
 		name: "white32",
-		opt:  particleOpt{rad: 10, blur: 32, intens: 0x80, color: RGB{0xff, 0xff, 0xff}},
+		opt:  particleOpt{radius: 10, edgeIntensity: 32, centerIntensity: 0x80, color: RGB{0xff, 0xff, 0xff}},
 		exp:  "67112c5925f52475b777284ae29f754b",
 	},
 	{
 		name: "green32",
-		opt:  particleOpt{rad: 10, blur: 32, intens: 0x80, color: RGB{140, 220, 80}},
+		opt:  particleOpt{radius: 10, edgeIntensity: 32, centerIntensity: 0x80, color: RGB{140, 220, 80}},
 		exp:  "d3edce3ebc525291df9b7a610c9bfd38",
 	},
 }

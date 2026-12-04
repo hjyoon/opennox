@@ -151,7 +151,7 @@ func drawScreenParticle_489700(viewport *noxrender.Viewport, particle *ScreenPar
 	}
 	position := image.Pt(int(x), int(y))
 	renderer := GetClient().R2()
-	renderer.DrawGlow(position, noxcolor.RGBA5551(particle.GlowColor), int(particle.RadiusAnimation[0]), int(int8(particle.RadiusAnimation[0])))
+	renderer.DrawGlow_4B6720(position, noxcolor.RGBA5551(particle.GlowColor), int(particle.RadiusAnimation[0]), int(int8(particle.RadiusAnimation[0])))
 	renderer.Data().SetColor2(noxcolor.RGBA5551(particle.CoreColor))
 	renderer.DrawPoint(position, int(particle.RadiusAnimation[0]>>1), renderer.Data().Color2())
 

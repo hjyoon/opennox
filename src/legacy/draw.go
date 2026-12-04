@@ -115,7 +115,7 @@ func nox_draw_setMaterial_4341D0(ind_cgo, cl_cgo int32) {
 //export sub_434080
 func sub_434080(a1_cgo int32) {
 	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetField262(a1)
+	GetClient().R2().Data().SetParticleRadius_434080(a1)
 }
 
 //export nox_xxx_drawSetTextColor_434390
@@ -145,13 +145,13 @@ func nox_client_drawEnableAlpha_434560(a1_cgo int32) {
 //export sub_4345F0
 func sub_4345F0(a1_cgo int32) {
 	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetMultiply14(a1)
+	GetClient().R2().Data().SetColorMultiplication_4345F0(a1)
 }
 
 //export nox_xxx_draw_434600
 func nox_xxx_draw_434600(a1_cgo int32) {
 	a1 := int(a1_cgo)
-	GetClient().R2().Data().SetColorize17(a1)
+	GetClient().R2().Data().SetColorization_434600(a1)
 }
 
 //export sub_434990
@@ -227,7 +227,7 @@ func nox_client_drawLineFromPoints_49E4B0() int32 {
 //export sub_49E4F0
 func sub_49E4F0(a1_cgo int32) int32 {
 	a1 := int(a1_cgo)
-	return int32(bool2int(GetClient().R2().DrawParticles49ED80(a1)))
+	return int32(bool2int(GetClient().R2().DrawGlowLine_49ED80(a1)))
 }
 
 //export sub_480860
@@ -249,7 +249,7 @@ func nox_draw_setColorMultAndIntensityRGB_433CD0(r, g, b C.uchar) int32 {
 func nox_draw_set54RGB32_434040(cl_cgo int32) {
 	cl := int(cl_cgo)
 	c := noxrender.SplitColor(noxcolor.RGBA5551(cl))
-	GetClient().R2().Data().SetColorInt54(noxrender.RGB{
+	GetClient().R2().Data().SetParticleColor_433F10(noxrender.RGB{
 		R: int(c.R),
 		G: int(c.G),
 		B: int(c.B),
@@ -548,7 +548,7 @@ func nox_video_fadeOutScreen_44DB30(a1, a2 C.int, fnc unsafe.Pointer) {
 
 //export sub_4B6720
 func sub_4B6720(a1 *C.int2, a2, a3 C.int, a4 C.char) {
-	GetClient().R2().DrawGlow(AsPoint(unsafe.Pointer(a1)), noxcolor.RGBA5551(a2), int(a3), int(a4))
+	GetClient().R2().DrawGlow_4B6720(AsPoint(unsafe.Pointer(a1)), noxcolor.RGBA5551(a2), int(a3), int(a4))
 }
 
 func toRect(cr *C.nox_rect) image.Rectangle {

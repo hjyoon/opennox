@@ -339,8 +339,8 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	if *dr != wantDR {
 		t.Fatal("registered PlayerDraw changed drawable state beyond actual last-image bookkeeping")
 	}
-	if draw.Alpha() != tc.alpha || draw.IsAlphaEnabled() || draw.Multiply14() || draw.Colorize17() {
-		t.Fatalf("actual draw cleanup: alpha=%d enabled=%t multiply=%t colorize=%t", draw.Alpha(), draw.IsAlphaEnabled(), draw.Multiply14(), draw.Colorize17())
+	if draw.Alpha() != tc.alpha || draw.IsAlphaEnabled() || draw.ColorMultiplicationEnabled() || draw.ColorizationEnabled() {
+		t.Fatalf("actual draw cleanup: alpha=%d enabled=%t multiply=%t colorize=%t", draw.Alpha(), draw.IsAlphaEnabled(), draw.ColorMultiplicationEnabled(), draw.ColorizationEnabled())
 	}
 	body, anchor := r282ExpectedPlayerDrawWords(tc)
 	want := make([]uint16, len(pix.Pix))

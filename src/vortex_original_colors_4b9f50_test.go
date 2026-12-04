@@ -175,7 +175,7 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 					switch command {
 					case "rgb", "delete":
 					case "glow":
-						r.DrawGlow(image.Pt(int(values[0]), int(values[1])), noxcolor.RGBA5551(values[2]), int(values[3]), int(values[4]))
+						r.DrawGlow_4B6720(image.Pt(int(values[0]), int(values[1])), noxcolor.RGBA5551(values[2]), int(values[3]), int(values[4]))
 					case "color":
 						d.SetColor2(noxcolor.RGBA5551(values[0]))
 					case "dot":

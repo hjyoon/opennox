@@ -171,7 +171,7 @@ func (c *Client) drawBubble4B7540(dr *client.Drawable, vp *noxrender.Viewport) i
 	visual := bubbleDrawVisualFor4B7540(dr, vp)
 	glowColor := noxcolor.RGBA5551(visual.glowColor)
 	centerColor := noxcolor.RGBA5551(visual.centerColor)
-	c.r.DrawGlow(visual.point, glowColor, int(visual.baseRadius), int(visual.baseRadius)+3)
+	c.r.DrawGlow_4B6720(visual.point, glowColor, int(visual.baseRadius), int(visual.baseRadius)+3)
 	c.r.DrawPoint(visual.point, int(visual.baseRadius>>1), centerColor)
 	if advanceBubbleDraw4B7540(dr, c.srv.Frame()) {
 		c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable(dr)
@@ -281,7 +281,7 @@ func (c *Client) drawVortex4B9F50(dr *client.Drawable, vp *noxrender.Viewport) i
 	if state.tail.Y < centerY {
 		tailColor = noxcolor.RGBA5551(vortexGray4B9F50)
 	}
-	c.r.DrawGlow(state.point, noxcolor.RGBA5551(state.pointColor), state.glowSize, state.glowSize+2)
+	c.r.DrawGlow_4B6720(state.point, noxcolor.RGBA5551(state.pointColor), state.glowSize, state.glowSize+2)
 	c.r.Data().SetColor2(pointColor)
 	c.r.DrawPoint(state.point, state.pointRadius, pointColor)
 	c.r.AddPoint(state.point)

@@ -200,7 +200,7 @@ func (c *Client) drawRainOrb4B7310(dr *client.Drawable, vp *noxrender.Viewport) 
 	if int(dr.TypeIDVal) == whiteRainOrbType {
 		glow = manaBombOrbDim4B6B80
 	}
-	c.r.DrawGlow(point, glow, int(radius), 5)
+	c.r.DrawGlow_4B6720(point, glow, int(radius), 5)
 	c.r.Data().SetColor2(glow)
 	c.r.DrawLine(point, point.Add(image.Pt(0, lineDelta)), glow)
 	c.r.Data().SetColor2(manaBombOrbBright4B6B80)

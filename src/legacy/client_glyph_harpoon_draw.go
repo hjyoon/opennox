@@ -77,7 +77,7 @@ func drawGlyphThing(viewport *noxrender.Viewport, drawable *client.Drawable) int
 	drawObjectSetAlpha(state.Alpha)
 	result := drawAnimatedThing(viewport, drawable)
 	GetClient().R2().Data().SetAlphaEnabled(false)
-	GetClient().R2().Data().SetColorize17(0)
+	GetClient().R2().Data().SetColorization_434600(0)
 	return result
 }
 

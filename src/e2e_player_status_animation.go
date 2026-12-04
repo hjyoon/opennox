@@ -193,7 +193,7 @@ func (f *e2ePlayerStatusAnimation) matchLivePixels(dr *client.Drawable) (best, m
 	} else {
 		pos = pos.Add(image.Pt(-64, 5-int(int16(dr.ZVal2))-dr.Z()-int(dr.GetZSizeMax())-64))
 		if f.kind == "nullify" {
-			data.SetColorize17(1)
+			data.SetColorization_434600(1)
 			sub433E40(nox_color_blue_2650684)
 		}
 	}

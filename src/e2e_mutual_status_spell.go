@@ -349,8 +349,8 @@ func e2eMutualStatusBirdiesPixels(ref *legacy.ImageRef, dr *client.Drawable) (be
 	render.SetData(&data)
 	render.HookImageDrawXxx = nil
 	data.SetAlphaEnabled(false)
-	data.SetMultiply14(0)
-	data.SetColorize17(0)
+	data.SetColorMultiplication_4345F0(0)
+	data.SetColorization_434600(0)
 	data.SetClip(true)
 	data.SetClipRect(live.Rect)
 	pos := noxClient.Viewport().ToScreenPos(dr.Pos())

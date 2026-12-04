@@ -72,7 +72,7 @@ func Nox_xxx_drawWalls_473C10(view *noxrender.Viewport, wall *server.Wall) {
 	x += int32(offset.X) - inset
 	y -= int32(offset.Y) + inset + 22
 	render := GetClient().R2()
-	render.Data().SetMultiply14(1)
+	render.Data().SetColorMultiplication_4345F0(1)
 	render.SetColorMultAndIntensityRGB(byte(first[0]), byte(first[1]), byte(first[2]))
 	if gradient && !seeThrough {
 		sprite := noxrender.ImageHandle(definition.Sprite(int(spriteShape), variation, int(variant)))
@@ -90,7 +90,7 @@ func Nox_xxx_drawWalls_473C10(view *noxrender.Viewport, wall *server.Wall) {
 			render.Data().SetAlphaEnabled(false)
 		}
 	}
-	render.Data().SetMultiply14(0)
+	render.Data().SetColorMultiplication_4345F0(0)
 	wall.SightSegments = 0
 	wall.WallFlags &^= 3
 	wall.Explored = 1

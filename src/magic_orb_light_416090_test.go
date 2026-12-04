@@ -171,7 +171,7 @@ func TestMagicOrb416090PixelsAndRadiusOrder(t *testing.T) {
 					if missile {
 						color = noxcolor.RGB5551Color(255, 255, 50)
 					}
-					ref.r.DrawGlow(image.Pt(34, 28), color, 2*radius+1, radius/2+3)
+					ref.r.DrawGlow_4B6720(image.Pt(34, 28), color, 2*radius+1, radius/2+3)
 					white := noxcolor.RGB5551Color(255, 255, 255)
 					ref.r.Data().SetColor2(white)
 					ref.r.DrawRectFilledOpaque(34-radius/2, 28-radius/2, radius, radius, white)

@@ -156,7 +156,7 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryCachedDataAndLiveOverlay(t *testi
 		t.Fatalf("draws=%v want=%v frame reads=%d", draws, want, ticks)
 	}
 	if f.dr.XStatusFlags != 0x800 || uint32(f.dr.ObjFlags) != 0x12345601 || f.dr.DrawData != unsafe.Pointer(other) ||
-		f.dr.NetCode32 != 9 || uint32(f.dr.ObjClass) != 0x123fffff || f.dr.UnionEffect().Field_108 != 0 {
+		f.dr.NetCode32 != 9 || uint32(f.dr.ObjClass) != 0x123fffff || *f.dr.GeneratorTransitionFramesWord() != 0 {
 		t.Fatalf("unexpected drawable writes: %+v", f.dr)
 	}
 	f.dr.XStatusFlags, f.dr.ObjFlags, f.dr.DrawData, f.dr.NetCode32 = 0, object.Flags(0xabcdef00), unsafe.Pointer(f.data), 1
@@ -190,7 +190,7 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryKindsTimersAndNilImage(t *testing
 			if tc.flags&0xc00 != 0 {
 				state = 3
 			}
-			f.dr.XStatusFlags, f.dr.AnimationFrame, f.dr.UnionEffect().Field_108 = tc.flags, tc.slave, tc.timer
+			f.dr.XStatusFlags, f.dr.AnimationFrame, *f.dr.GeneratorTransitionFramesWord() = tc.flags, tc.slave, tc.timer
 			f.data.kind[state] = tc.kind
 			if tc.nilImage {
 				f.images[state][tc.frame] = nil
@@ -221,8 +221,8 @@ func TestMonsterGeneratorDraw4BC750NativeCEntryKindsTimersAndNilImage(t *testing
 			if (tc.kind == 4 && randoms != 1) || (tc.kind != 4 && randoms != 0) {
 				t.Fatalf("random calls=%d", randoms)
 			}
-			if tc.timer != 0 && f.dr.UnionEffect().Field_108 != tc.timer-1 {
-				t.Fatalf("timer=%d want=%d", f.dr.UnionEffect().Field_108, tc.timer-1)
+			if tc.timer != 0 && *f.dr.GeneratorTransitionFramesWord() != tc.timer-1 {
+				t.Fatalf("timer=%d want=%d", *f.dr.GeneratorTransitionFramesWord(), tc.timer-1)
 			}
 			if tc.flags&0x800 != 0 && (uint32(f.dr.ObjClass)&0x80000 != 0 || uint32(f.dr.ObjFlags)&0x20000000 != 0) {
 				t.Fatalf("terminal class=%x flags=%x", f.dr.ObjClass, f.dr.ObjFlags)

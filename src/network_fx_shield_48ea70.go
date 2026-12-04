@@ -56,7 +56,7 @@ func handleShieldFXNative48EA70(data []byte, hooks shieldFXHooks48EA70) int {
 			return
 		}
 		for _, typ := range types {
-			if typ != 0 && dr.TypeIDVal == uint32(typ) && dr.UnionEffect().Field_108 == uint32(code) {
+			if typ != 0 && dr.TypeIDVal == uint32(typ) && *dr.ShieldTargetNetCodeWord() == uint32(code) {
 				duplicate = true
 				return
 			}
@@ -67,7 +67,7 @@ func handleShieldFXNative48EA70(data []byte, hooks shieldFXHooks48EA70) int {
 	}
 	dr := hooks.spawn(types[direction], image.Pt(target.PosVec.X, target.PosVec.Y+3))
 	if dr != nil {
-		dr.UnionEffect().Field_108 = uint32(code)
+		*dr.ShieldTargetNetCodeWord() = uint32(code)
 	}
 	return 4
 }

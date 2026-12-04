@@ -385,7 +385,7 @@ func TestGame3ShieldTypedPointerAndOpaqueSentinel(t *testing.T) {
 	owner, existing, created := game3TestDrawable(t), game3TestDrawable(t), game3TestDrawable(t)
 	owner.PosVec = image.Pt(50, 70)
 	existing.TypeIDVal = 1001
-	existing.UnionEffect().Field_108 = 0x80001234
+	*existing.ShieldTargetNetCodeWord() = 0x80001234
 	old := game3EffectsFactory
 	defer func() { game3EffectsFactory = old }()
 	seen := []string{}
@@ -415,7 +415,7 @@ func TestGame3ShieldTypedPointerAndOpaqueSentinel(t *testing.T) {
 		owner.PosVec = image.Pt(80, 90)
 	}
 	game3EffectsFactory = func() game3EffectServices { return h }
-	if got := cfixture.Game3PublicShield(0x80001234, 1); got != uintptr(created.C()) || created.UnionEffect().Field_108 != 0x80001234 {
+	if got := cfixture.Game3PublicShield(0x80001234, 1); got != uintptr(created.C()) || *created.ShieldTargetNetCodeWord() != 0x80001234 {
 		t.Fatalf("full native shield %#x", got)
 	}
 	if !reflect.DeepEqual(seen, []string{"ShpericalShieldN", "ShpericalShieldN"}) {

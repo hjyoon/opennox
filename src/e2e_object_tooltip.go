@@ -118,8 +118,8 @@ func (sc *e2eScenario) CheckGroundItemTooltip(typeID, creature, text string, tex
 	}, func() {
 		dr := noxClient.Objs.ByNetCode(wire)
 		pos := noxClient.Viewport().ToScreenPos(dr.Pos())
-		if !pos.In(noxClient.Viewport().Screen) || (bookID != 0 && dr.UnionEffect().Field_108 != 0) {
-			e2eError(fmt.Errorf("tooltip fixture was not visible with a cold book cache: item=%s drawable=%p screen=%v cache=%d", typeID, dr, pos, dr.UnionEffect().Field_108))
+		if !pos.In(noxClient.Viewport().Screen) || (bookID != 0 && *dr.BookEntryIDWord() != 0) {
+			e2eError(fmt.Errorf("tooltip fixture was not visible with a cold book cache: item=%s drawable=%p screen=%v cache=%d", typeID, dr, pos, *dr.BookEntryIDWord()))
 			return
 		}
 		e2eLog.Printf("TOOLTIP MOUSE: item=%s drawable=%p wire=%#x screen=%v cold_book=%t", typeID, dr, wire, pos, bookID != 0)
@@ -136,7 +136,7 @@ func (sc *e2eScenario) CheckGroundItemTooltip(typeID, creature, text string, tex
 		}
 		return dr != nil && target == dr &&
 			noxClient.Nox_client_getCursorType() == gui.CursorPickup && noxClient.Inp.GetDistSlow() &&
-			e2eObjectTooltipText() == text && (bookID == 0 || dr.UnionEffect().Field_108 == bookID)
+			e2eObjectTooltipText() == text && (bookID == 0 || *dr.BookEntryIDWord() == bookID)
 	}, func() {
 		dr := noxClient.Objs.ByNetCode(wire)
 		e2eLog.Printf("TOOLTIP VERIFIED: item=%s drawable=%p wire=%#x type=%d class=%#x cursor=%d text=%q book_reply=%d", typeID, dr, wire, dr.TypeIDVal, uint32(dr.ObjClass), noxClient.Nox_client_getCursorType(), e2eObjectTooltipText(), bookID)

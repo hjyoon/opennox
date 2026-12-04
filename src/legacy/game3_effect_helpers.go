@@ -114,7 +114,7 @@ func nox_xxx_spriteShieldLoad_4B7F90() C.int {
 }
 func game3ShieldScan(d *client.Drawable, code uint32) {
 	for i := 0; i < 9; i++ {
-		if d.TypeIDVal == memmap.Uint32(0x5D4594, uintptr(sphericalShieldTypeTableOffset_715168+4*i)) && d.UnionEffect().Field_108 == code {
+		if d.TypeIDVal == memmap.Uint32(0x5D4594, uintptr(sphericalShieldTypeTableOffset_715168+4*i)) && *d.ShieldTargetNetCodeWord() == code {
 			worldWordStorage.sphericalShieldSpriteFound_715190 = 1
 		}
 	}
@@ -148,7 +148,7 @@ func game3Shield(code uint32, direction int32, h game3EffectServices) uintptr {
 	if shield == nil {
 		return 0
 	}
-	shield.UnionEffect().Field_108 = code
+	*shield.ShieldTargetNetCodeWord() = code
 	return uintptr(shield.C())
 }
 

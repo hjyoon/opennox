@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	gauntletHideStaticDrawable48EA70 = 0x0f
+	gauntletDoorUnlock48EA70         = 0x0f // GAME.EXE 004D6A3E sends the unlocked door's extent.
 	gauntletGreenZap48EA70           = 0x10
 	gauntletQuestMessage48EA70       = 0x21
 	gauntletQuestMessageSize48EA70   = 52
@@ -47,13 +47,13 @@ func handleGauntletPacketNative48EA70(data []byte, hooks gauntletPacketHooks48EA
 		return -1, true
 	}
 	switch data[1] {
-	case gauntletHideStaticDrawable48EA70:
+	case gauntletDoorUnlock48EA70:
 		if len(data) < 4 {
 			return -1, true
 		}
 		if hooks.connected() {
 			if dr := hooks.lookupStatic(binary.LittleEndian.Uint16(data[2:4])); dr != nil {
-				dr.UnionEffect().Field_108 &= 0xffffff00
+				dr.UnionDoor().LockOverlayState = 0 // GAME.EXE 00493D59 clears only the lock overlay byte.
 			}
 		}
 		return 4, true

@@ -27,7 +27,7 @@ func drawSphericalShield4B8020(dr *client.Drawable, hooks sphericalShieldDrawHoo
 	if dr == nil {
 		return 0
 	}
-	target := hooks.byCode(uint16(dr.UnionEffect().Field_108))
+	target := hooks.byCode(uint16(*dr.ShieldTargetNetCodeWord()))
 	if target == nil {
 		hooks.delete(dr)
 		return 0

@@ -12,13 +12,14 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-func TestHandleGauntletHideStaticDrawableNative48EA70HighAddress(t *testing.T) {
+func TestHandleGauntletDoorUnlockNative48EA70HighAddress(t *testing.T) {
 	dr := new(client.Drawable)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
-	*(*byte)(unsafe.Pointer(&dr.Union)) = 0xa5
-	data := []byte{byte(netmsg.MSG_GAUNTLET), gauntletHideStaticDrawable48EA70, 0x34, 0x92, 0xcc}
+	lockBytes := (*[4]byte)(unsafe.Pointer(&dr.Union))
+	*lockBytes = [4]byte{0xa5, 2, 0x33, 0x77}
+	data := []byte{byte(netmsg.MSG_GAUNTLET), gauntletDoorUnlock48EA70, 0x34, 0x92, 0xcc}
 	before := append([]byte(nil), data...)
 	var calls []string
 	got, handled := handleGauntletPacketNative48EA70(data, gauntletPacketHooks48EA70{
@@ -37,8 +38,8 @@ func TestHandleGauntletHideStaticDrawableNative48EA70HighAddress(t *testing.T) {
 	if !handled || got != 4 {
 		t.Fatalf("result = (%d, %t), want (4, true)", got, handled)
 	}
-	if first := *(*byte)(unsafe.Pointer(&dr.Union)); first != 0 {
-		t.Fatalf("drawable union first byte = %#x, want 0", first)
+	if got, want := *lockBytes, [4]byte{0, 2, 0x33, 0x77}; got != want {
+		t.Fatalf("drawable lock bytes = %x, want %x", got, want)
 	}
 	if want := []string{"connected", "lookup"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("callback order = %v, want %v", calls, want)
@@ -104,7 +105,7 @@ func TestHandleGauntletGreenZapNative48EA70HighAddress(t *testing.T) {
 }
 
 func TestHandleGauntletPacketNative48EA70Gates(t *testing.T) {
-	hide := []byte{byte(netmsg.MSG_GAUNTLET), gauntletHideStaticDrawable48EA70, 1, 0}
+	hide := []byte{byte(netmsg.MSG_GAUNTLET), gauntletDoorUnlock48EA70, 1, 0}
 	for n := 0; n < len(hide); n++ {
 		if got, handled := handleGauntletPacketNative48EA70(hide[:n], gauntletPacketHooks48EA70{}); !handled || got != -1 {
 			t.Fatalf("%d-byte hide packet result = (%d, %t), want (-1, true)", n, got, handled)

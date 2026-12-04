@@ -47,8 +47,8 @@ func TestHandleShieldFXNative48EA70HighAddress(t *testing.T) {
 			return shield
 		},
 	}
-	if got := handleShieldFXNative48EA70(packet, hooks); got != 4 || spawned != 1 || shield.UnionEffect().Field_108 != 0x9234 {
-		t.Fatalf("result=%d spawned=%d code=%#x", got, spawned, shield.UnionEffect().Field_108)
+	if got := handleShieldFXNative48EA70(packet, hooks); got != 4 || spawned != 1 || *shield.ShieldTargetNetCodeWord() != 0x9234 {
+		t.Fatalf("result=%d spawned=%d code=%#x", got, spawned, *shield.ShieldTargetNetCodeWord())
 	}
 
 	hooks.eachNear = func(_ image.Rectangle, fnc func(*client.Drawable)) { fnc(shield) }

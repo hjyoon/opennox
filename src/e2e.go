@@ -4876,7 +4876,7 @@ func (sc *e2eScenario) ArmColorLight(name string) {
 		binary.LittleEndian.PutUint16(data[86:88], 45)
 		packed := source.LightXferData()
 		dr.ApplyLightXferData(&packed)
-		dr.UnionEffect().Field_108 = 2 | 2<<8 | 1<<16
+		*dr.ColorLightKeyframeCountsWord() = 2 | 2<<8 | 1<<16
 		dr.SetActive()
 
 		if dr.ClientUpdateFuncPtr != legacy.Get_nox_xxx_updDrawColorlight_4CE390() ||

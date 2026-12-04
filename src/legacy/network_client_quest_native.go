@@ -86,7 +86,7 @@ func clientQuestPacket(data []byte) int {
 		}
 	case 15:
 		if drawable := GetClient().Cli().Objs.ByNetCodeStatic(int(word(2))); drawable != nil {
-			drawableEffectBytes(drawable)[0] = 0
+			drawable.UnionDoor().LockOverlayState = 0
 		}
 	case 17:
 		removeClientBookSpell(int32(word(2)))

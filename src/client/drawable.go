@@ -628,6 +628,12 @@ type DrawableUnionCloudParticle struct {
 	RiseStepWord uint32 // PE32 +0x1B0. GAME.EXE 004CE344 uses the low byte as the height increment.
 }
 
+// DrawableUnionPlateColors stores the two RGB colors for the pressure plate outline.
+type DrawableUnionPlateColors struct {
+	PrimaryRGBAndSecondaryRed uint32 // PE32 +0x1B0. GAME.EXE 004BBB38 through 004BBB56 test the first four channels.
+	SecondaryGreenBlue        uint32 // PE32 +0x1B4. GAME.EXE 004BBB60 and 004BBB6A test the two remaining channels.
+}
+
 // DrawableUnionSummon is the pointer-bearing view used by SummonEffect.
 // The original client stored Child in field 108 and packed Lifetime/ID into
 // field 109. Keeping those values as typed fields lets Child grow to native
@@ -818,12 +824,45 @@ func (s *Drawable) UnionCloudParticle() *DrawableUnionCloudParticle {
 	return (*DrawableUnionCloudParticle)(unsafe.Pointer(&s.Union))
 }
 
+func (s *Drawable) UnionPlateColors() *DrawableUnionPlateColors {
+	return (*DrawableUnionPlateColors)(unsafe.Pointer(&s.Union))
+}
+
+// ColorLightKeyframeCountsWord exposes PE32 +0x1B0. GAME.EXE 004CE396
+// through 004CE3AA read the counts for color, intensity, and penumbra.
+func (s *Drawable) ColorLightKeyframeCountsWord() *uint32 {
+	return &s.UnionEffect().Field_108
+}
+
+// GeneratorTransitionFramesWord exposes PE32 +0x1B0. GAME.EXE 004BC739
+// initializes the animation countdown that 004BC85A advances.
+func (s *Drawable) GeneratorTransitionFramesWord() *uint32 {
+	return &s.UnionEffect().Field_108
+}
+
+// ShieldTargetNetCodeWord exposes PE32 +0x1B0. GAME.EXE 004B8026 reads
+// the target code to resolve the shield's drawable.
+func (s *Drawable) ShieldTargetNetCodeWord() *uint32 {
+	return &s.UnionEffect().Field_108
+}
+
+// BookEntryIDWord exposes PE32 +0x1B0. GAME.EXE 004BF502 reads the book entry
+// and 004BF524 stores the request sentinel before asking for it.
+func (s *Drawable) BookEntryIDWord() *uint32 {
+	return &s.UnionEffect().Field_108
+}
+
+// SetBookEntryIDFromPacket writes the low byte of the ID for MSG_INFO_BOOK_DATA.
+func (s *Drawable) SetBookEntryIDFromPacket(entryID byte) {
+	*(*byte)(unsafe.Pointer(s.BookEntryIDWord())) = entryID
+}
+
 func (s *Drawable) PrepareMonsterGeneratorStatus() unsafe.Pointer {
 	if s == nil || s.DrawData == nil {
 		return nil
 	}
 	data := unsafe.Slice((*byte)(s.DrawData), 33)
-	s.UnionEffect().Field_108 = uint32(data[27]) * (uint32(data[32]) + 1)
+	*s.GeneratorTransitionFramesWord() = uint32(data[27]) * (uint32(data[32]) + 1)
 	return s.DrawData
 }
 

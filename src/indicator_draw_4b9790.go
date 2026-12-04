@@ -126,10 +126,10 @@ func pressurePlateAddPoint4BBB30(base, off image.Point) image.Point {
 }
 
 func pressurePlateDrawStateFor4BBB30(dr *client.Drawable, vp *noxrender.Viewport) pressurePlateDrawState4BBB30 {
-	effect := dr.UnionEffect()
+	effect := dr.UnionPlateColors()
 	rgb := [6]byte{
-		byte(effect.Field_108), byte(effect.Field_108 >> 8), byte(effect.Field_108 >> 16),
-		byte(effect.Field_108 >> 24), byte(effect.Field_109), byte(effect.Field_109 >> 8),
+		byte(effect.PrimaryRGBAndSecondaryRed), byte(effect.PrimaryRGBAndSecondaryRed >> 8), byte(effect.PrimaryRGBAndSecondaryRed >> 16),
+		byte(effect.PrimaryRGBAndSecondaryRed >> 24), byte(effect.SecondaryGreenBlue), byte(effect.SecondaryGreenBlue >> 8),
 	}
 	state := pressurePlateDrawState4BBB30{
 		visible: rgb != [6]byte{},

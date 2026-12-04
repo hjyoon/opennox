@@ -314,8 +314,8 @@ func TestClientAskInfo4BF050BookRequestPendingAndReply(t *testing.T) {
 		f.d.send = func(recipient int, p []byte, related *server.Object, disconnect int) int {
 			calls++
 			if recipient != 31 || related != nil || disconnect != 1 ||
-				!reflect.DeepEqual(p, []byte{0xE2, 0x32, 0xFE, tc.kind}) || f.dr.UnionEffect().Field_108 != tc.pending {
-				t.Fatalf("book request route/payload/sentinel = %d/%x/%d", recipient, p, f.dr.UnionEffect().Field_108)
+				!reflect.DeepEqual(p, []byte{0xE2, 0x32, 0xFE, tc.kind}) || *f.dr.BookEntryIDWord() != tc.pending {
+				t.Fatalf("book request route/payload/sentinel = %d/%x/%d", recipient, p, *f.dr.BookEntryIDWord())
 			}
 			return -1 // The pending sentinel is retained even if send fails.
 		}
@@ -328,7 +328,7 @@ func TestClientAskInfo4BF050BookRequestPendingAndReply(t *testing.T) {
 		if calls != 1 || !reflect.DeepEqual(f.trace, []string{"copy"}) {
 			t.Fatalf("pending book requested again: calls=%d trace=%v", calls, f.trace)
 		}
-		f.dr.UnionEffect().Field_108 = 17
+		*f.dr.BookEntryIDWord() = 17
 		f.trace = nil
 		got := alloc.GoString16(f.run())
 		want := map[byte]string{1: "BOOK SPELL", 2: "CREATURE LORE", 4: "BOOK ABILITY"}[tc.kind]
@@ -338,20 +338,20 @@ func TestClientAskInfo4BF050BookRequestPendingAndReply(t *testing.T) {
 	}
 	f := newTooltipFixture4BF050(t)
 	f.dr.ObjClass, f.dr.ObjSubClass = object.ClassInfoBook, object.SubClass(1)
-	f.d.send = func(int, []byte, *server.Object, int) int { f.dr.UnionEffect().Field_108 = 27; return 1 }
+	f.d.send = func(int, []byte, *server.Object, int) int { *f.dr.BookEntryIDWord() = 27; return 1 }
 	f.run()
-	if f.dr.UnionEffect().Field_108 != 27 {
+	if *f.dr.BookEntryIDWord() != 27 {
 		t.Fatal("synchronous reply overwritten by pending sentinel")
 	}
-	f.dr.UnionEffect().Field_108 = 0
+	*f.dr.BookEntryIDWord() = 0
 	f.d.unitCode = func(dr *client.Drawable) uint16 {
 		dr.ObjClass, dr.ObjSubClass = 0, 0
-		dr.UnionEffect().Field_108 = 23
+		*dr.BookEntryIDWord() = 23
 		return 0xFE32
 	}
 	f.d.send = func(_ int, packet []byte, _ *server.Object, _ int) int {
-		if f.dr.UnionEffect().Field_108 != 137 || !reflect.DeepEqual(packet, []byte{0xE2, 0x32, 0xFE, 1}) {
-			t.Fatalf("cached book classification and live pending store = %d/%x", f.dr.UnionEffect().Field_108, packet)
+		if *f.dr.BookEntryIDWord() != 137 || !reflect.DeepEqual(packet, []byte{0xE2, 0x32, 0xFE, 1}) {
+			t.Fatalf("cached book classification and live pending store = %d/%x", *f.dr.BookEntryIDWord(), packet)
 		}
 		return 1
 	}
@@ -374,7 +374,7 @@ func TestClientAskInfo4BF050BookLanguageAndCallbackOrder(t *testing.T) {
 	} {
 		f := newTooltipFixture4BF050(t)
 		f.dr.ObjClass, f.dr.ObjSubClass = object.ClassInfoBook, object.SubClass(tc.kind)
-		f.dr.UnionEffect().Field_108 = 17
+		*f.dr.BookEntryIDWord() = 17
 		f.d.language = func() int { f.trace = append(f.trace, "lang"); return int(tc.lang) }
 		before := *f.dr
 		if got := alloc.GoString16(f.run()); got != tc.want || *f.dr != before || !reflect.DeepEqual(f.trace, tc.trace) {
@@ -390,10 +390,10 @@ func TestClientAskInfo4BF050BookLanguageAndCallbackOrder(t *testing.T) {
 	} {
 		f := newTooltipFixture4BF050(t)
 		f.dr.ObjClass, f.dr.ObjSubClass = object.ClassInfoBook, object.SubClass(tc.kind)
-		f.dr.UnionEffect().Field_108 = 17
-		f.d.language = func() int { f.dr.UnionEffect().Field_108 = 23; return tc.lang }
+		*f.dr.BookEntryIDWord() = 17
+		f.d.language = func() int { *f.dr.BookEntryIDWord() = 23; return tc.lang }
 		load := f.d.loadString
-		f.d.loadString = func(s string, line int) *uint16 { f.dr.UnionEffect().Field_108 = 29; return load(s, line) }
+		f.d.loadString = func(s string, line int) *uint16 { *f.dr.BookEntryIDWord() = 29; return load(s, line) }
 		title := func(id uint32) *uint16 {
 			if id != tc.wantID {
 				t.Fatalf("kind/lang=%d/%d title ID=%d want=%d", tc.kind, tc.lang, id, tc.wantID)
@@ -426,7 +426,7 @@ func TestClientAskInfo4BF050CEntryHighPointersAndRawUTF16(t *testing.T) {
 		t.Fatalf("raw UTF-16 units changed: %x want=%x", f.buf[:3], base)
 	}
 	f.dr.ObjClass, f.dr.ObjSubClass = object.ClassInfoBook, object.SubClass(4)
-	f.dr.UnionEffect().Field_108 = 17
+	*f.dr.BookEntryIDWord() = 17
 	if got := alloc.GoString16(call()); got != "BOOK ABILITY" {
 		t.Fatalf("real C entry book title = %q", got)
 	}

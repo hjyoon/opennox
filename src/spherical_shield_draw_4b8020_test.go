@@ -17,7 +17,7 @@ func TestDrawSphericalShield4B8020HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(shield)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(target)) <= uintptr(^uint32(0))) {
 		t.Skipf("allocator returned a low drawable address: shield=%p target=%p", shield, target)
 	}
-	shield.UnionEffect().Field_108 = 0x9234
+	*shield.ShieldTargetNetCodeWord() = 0x9234
 	moved, animated, deleted := 0, 0, 0
 	got := drawSphericalShield4B8020(shield, sphericalShieldDrawHooks4B8020{
 		byCode: func(code uint16) *client.Drawable {

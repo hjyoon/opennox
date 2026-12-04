@@ -28,7 +28,7 @@ func PrepareMonsterGeneratorStatus4BC720(dr *client.Drawable) {
 	data := (*monsterGeneratorDrawDataNative4BC750)(dr.DrawData)
 	delay := uint32(data.delay[3])
 	count := uint32(data.count[3])
-	dr.UnionEffect().Field_108 = count * (delay + 1)
+	*dr.GeneratorTransitionFramesWord() = count * (delay + 1)
 }
 
 func monsterGeneratorDrawNativeHooks4BC750(vp *noxrender.Viewport, dr *client.Drawable) monsterGeneratorDrawHooks4BC750[*monsterGeneratorDrawDataNative4BC750, *noxrender.ImageHandle, noxrender.ImageHandle] {
@@ -56,8 +56,8 @@ func monsterGeneratorDrawNativeHooks4BC750(vp *noxrender.Viewport, dr *client.Dr
 		setClass: func(v uint32) { dr.ObjClass = object.Class(v) },
 		objFlags: func() uint32 { return uint32(dr.ObjFlags) },
 		setFlags: func(v uint32) { dr.ObjFlags = object.Flags(v) },
-		timer:    func() uint32 { return dr.UnionEffect().Field_108 },
-		setTimer: func(v uint32) { dr.UnionEffect().Field_108 = v },
+		timer:    func() uint32 { return *dr.GeneratorTransitionFramesWord() },
+		setTimer: func(v uint32) { *dr.GeneratorTransitionFramesWord() = v },
 		setState: func(v uint32) { dr.XStatusFlags = v },
 		image: func(table *noxrender.ImageHandle, frame int32) noxrender.ImageHandle {
 			// Keep the actual indexed load and nil-image propagation. A new

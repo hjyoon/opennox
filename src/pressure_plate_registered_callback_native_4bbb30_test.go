@@ -85,10 +85,10 @@ func applyPressurePlateOriginalRow4BBB30(dr *client.Drawable, row pressurePlateO
 		*ptr = math.Float32frombits(row.ShapeBits[i])
 	}
 	rgb := row.RGB
-	dr.UnionEffect().Field_108 = uint32(rgb[0]) | uint32(rgb[1])<<8 | uint32(rgb[2])<<16 | uint32(rgb[3])<<24
+	dr.UnionPlateColors().PrimaryRGBAndSecondaryRed = uint32(rgb[0]) | uint32(rgb[1])<<8 | uint32(rgb[2])<<16 | uint32(rgb[3])<<24
 	// PE32 visibility reads exactly six bytes. These next two bytes must
 	// neither activate a zero-RGB plate nor be modified by the draw.
-	dr.UnionEffect().Field_109 = uint32(rgb[4]) | uint32(rgb[5])<<8 | 0xbeef0000
+	dr.UnionPlateColors().SecondaryGreenBlue = uint32(rgb[4]) | uint32(rgb[5])<<8 | 0xbeef0000
 	dr.UnionEffect().Field_110 = 0x12345678
 }
 

@@ -57,17 +57,17 @@ func clientItemTooltipWide_4BF050(drawable *client.Drawable, deps clientItemTool
 			}
 			return deps.scratch
 		}
-		id := drawable.UnionEffect().Field_108
-		if id == 0 {
+		entryID := *drawable.BookEntryIDWord()
+		if entryID == 0 {
 			packet := [4]byte{0xE2, 0, 0, kind}
 			binary.LittleEndian.PutUint16(packet[1:3], deps.unitCode(drawable))
 			// Publish the pending sentinel before the network callback. The
 			// callback may synchronously replace it with the server's reply.
-			drawable.UnionEffect().Field_108 = pending
+			*drawable.BookEntryIDWord() = pending
 			deps.send(31, packet[:], nil, 1)
 			return deps.scratch
 		}
-		if id == pending {
+		if entryID == pending {
 			return deps.scratch
 		}
 		lang := deps.language()
@@ -75,13 +75,13 @@ func clientItemTooltipWide_4BF050(drawable *client.Drawable, deps clientItemTool
 			if lang == 3 || lang == 5 {
 				appendText(deps.loadString("LoreScroll", 313))
 				appendText(deps.space)
-				appendText(title(drawable.UnionEffect().Field_108))
+				appendText(title(*drawable.BookEntryIDWord()))
 			} else {
-				deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(title(id)))
+				deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(title(entryID)))
 				appendText(deps.loadString("LoreScroll", 320))
 			}
 		} else if lang == 6 {
-			appendText(title(id))
+			appendText(title(entryID))
 			appendText(deps.space)
 			line := 288
 			if kind == 4 {
@@ -94,7 +94,7 @@ func clientItemTooltipWide_4BF050(drawable *client.Drawable, deps clientItemTool
 				line = 346
 			}
 			deps.formatText(deps.scratch, deps.prefixFormat, unsafe.Pointer(deps.loadString("BookOf", line)))
-			appendText(title(drawable.UnionEffect().Field_108))
+			appendText(title(*drawable.BookEntryIDWord()))
 		}
 		return deps.scratch
 	}

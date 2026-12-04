@@ -19,7 +19,7 @@ func TestUpdateColorLightDrawable4CE390NativeWidth(t *testing.T) {
 		(uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(target)) <= uintptr(^uint32(0))) {
 		t.Skip("allocator returned a low address")
 	}
-	dr.UnionEffect().Field_108 = 2 | 2<<8 | 2<<16
+	*dr.ColorLightKeyframeCountsWord() = 2 | 2<<8 | 2<<16
 	data := dr.ColorLightData()
 	data[0] = 1 | 4 | 0x10 | 0x40
 	copy(data[2:8], []byte{10, 20, 30, 110, 120, 130})
@@ -101,7 +101,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 
 	t.Run("offscreen short circuits game flag", func(t *testing.T) {
 		dr := &client.Drawable{PosVec: image.Pt(201, 0)}
-		dr.UnionEffect().Field_108 = 2
+		*dr.ColorLightKeyframeCountsWord() = 2
 		flagCalls := 0
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{World: image.Rect(0, 0, 50, 50), Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
 			gameFlag22: func() bool {
@@ -116,7 +116,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 
 	t.Run("editor flag suppresses animation", func(t *testing.T) {
 		dr := &client.Drawable{PosVec: image.Pt(10, 10)}
-		dr.UnionEffect().Field_108 = 2
+		*dr.ColorLightKeyframeCountsWord() = 2
 		frameCalls := 0
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{World: image.Rect(0, 0, 50, 50), Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
 			gameFlag22: func() bool { return true },
@@ -132,7 +132,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 
 	t.Run("single key does not read frame", func(t *testing.T) {
 		dr := &client.Drawable{PosVec: image.Pt(10, 10)}
-		dr.UnionEffect().Field_108 = 1 | 1<<8 | 1<<16
+		*dr.ColorLightKeyframeCountsWord() = 1 | 1<<8 | 1<<16
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
 			gameFlag22: func() bool { return false },
 		})

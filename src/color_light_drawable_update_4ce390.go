@@ -61,7 +61,7 @@ func updateColorLightDrawable4CE390(vp *noxrender.Viewport, dr *client.Drawable,
 	if vp == nil || dr == nil {
 		return 1
 	}
-	keyFrameCounts := dr.UnionEffect().Field_108
+	keyFrameCounts := *dr.ColorLightKeyframeCountsWord()
 	if byte(keyFrameCounts) == 0 && byte(keyFrameCounts>>8) == 0 && byte(keyFrameCounts>>16) == 0 {
 		hooks.delete(dr)
 		return 1

@@ -47,7 +47,7 @@ func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
 	selectPickedUpWeaponAndShield(code, uint32(thing))
 }
 
-func clientInventoryReportBook(rawCode uint16, page byte) {
+func clientInventoryReportBook(rawCode uint16, entryID byte) {
 	code := uint32(rawCode & 0x7fff)
 	drawable := findShopDrawable(code)
 	if drawable == nil {
@@ -57,7 +57,7 @@ func clientInventoryReportBook(rawCode uint16, page byte) {
 		drawable = GetClient().Cli().Objs.ByNetCode(rawCode)
 	}
 	if drawable != nil {
-		drawableEffectBytes(drawable)[0] = page
+		drawable.SetBookEntryIDFromPacket(entryID)
 	}
 }
 

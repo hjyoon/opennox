@@ -81,7 +81,7 @@ func TestHandleObjectXStatusNative48EA70PreservesHighAddressAndNamespace(t *test
 			if got != dr || got.XStatusFlags != 0x80000c55 {
 				t.Fatalf("prepare callback got drawable %p flags %#x", got, got.XStatusFlags)
 			}
-			got.UnionEffect().Field_108 = 77
+			*got.GeneratorTransitionFramesWord() = 77
 		},
 	}
 	if got := handleObjectStatusNative48EA70(netmsg.MSG_REPORT_X_STATUS, packet, hooks); got != objectXStatusPacketSize48EA70 {
@@ -90,8 +90,8 @@ func TestHandleObjectXStatusNative48EA70PreservesHighAddressAndNamespace(t *test
 	if !reflect.DeepEqual(codes, []uint16{0x9234}) {
 		t.Fatalf("lookup codes = %#v, want [0x9234]", codes)
 	}
-	if prepared != 1 || dr.UnionEffect().Field_108 != 77 {
-		t.Fatalf("prepare result = calls %d, field %d", prepared, dr.UnionEffect().Field_108)
+	if prepared != 1 || *dr.GeneratorTransitionFramesWord() != 77 {
+		t.Fatalf("prepare result = calls %d, field %d", prepared, *dr.GeneratorTransitionFramesWord())
 	}
 	if dr.XStatusFlags != 0x80000c55 {
 		t.Fatalf("flags70 = %#x, want 0x80000c55", dr.XStatusFlags)
@@ -116,7 +116,7 @@ func TestPrepareMonsterGeneratorStatus48EA70(t *testing.T) {
 	data[32] = 0xff
 	dr.DrawData = unsafe.Pointer(&data[0])
 	prepareMonsterGeneratorStatus48EA70(dr)
-	if got := dr.UnionEffect().Field_108; got != 7*256 {
+	if got := *dr.GeneratorTransitionFramesWord(); got != 7*256 {
 		t.Fatalf("prepared frame span = %d, want %d", got, 7*256)
 	}
 	prepareMonsterGeneratorStatus48EA70(nil)

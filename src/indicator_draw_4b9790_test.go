@@ -81,8 +81,8 @@ func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
 	dr.Shape.Box.RightBottom = -60.5
 	dr.Shape.Box.RightBottom2 = 70.5
 	dr.Shape.Box.RightTop2 = 80.5
-	dr.UnionEffect().Field_108 = 0x04030201
-	dr.UnionEffect().Field_109 = 0x00000605
+	dr.UnionPlateColors().PrimaryRGBAndSecondaryRed = 0x04030201
+	dr.UnionPlateColors().SecondaryGreenBlue = 0x00000605
 	vp := &noxrender.Viewport{
 		Screen: image.Rect(10, 20, 650, 500),
 		World:  image.Rect(100, 200, 740, 680),
@@ -112,8 +112,8 @@ func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
 		}
 	}
 
-	dr.UnionEffect().Field_108 = 0
-	dr.UnionEffect().Field_109 = 0
+	dr.UnionPlateColors().PrimaryRGBAndSecondaryRed = 0
+	dr.UnionPlateColors().SecondaryGreenBlue = 0
 	if state := pressurePlateDrawStateFor4BBB30(dr, vp); state.visible {
 		t.Fatal("uncolored pressure plate is visible")
 	}

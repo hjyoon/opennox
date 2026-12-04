@@ -78,7 +78,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 	for n := range traps {
 		*(*[7]uint32)(unsafe.Pointer(traps[n])) = in.Traps[n]
 		undead[n].Spell = spellRef(in.Undead[n])
-		spells[n].Flags88 = in.Spells[n]
+		spells[n].StateFlags = in.Spells[n]
 	}
 
 	snapshot := func() trapUndeadState {
@@ -95,7 +95,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 		}
 		for n := range traps {
 			s.Traps[n] = *(*[7]uint32)(unsafe.Pointer(traps[n]))
-			s.Spells[n] = spells[n].Flags88
+			s.Spells[n] = spells[n].StateFlags
 			s.Undead[n] = -1
 			if undead[n].Spell != nil {
 				for k, p := range spells {
@@ -143,7 +143,7 @@ func trapUndeadRun(t *testing.T, in trapUndeadInput, sourceRef int, want trapUnd
 		case "spell-swap":
 			undead[0].Spell = spells[1]
 		case "cancel":
-			spells[0].Flags88 = 1
+			spells[0].StateFlags = 1
 		case "activate":
 			traps[0].Activated = 99
 		default:

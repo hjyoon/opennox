@@ -59,7 +59,7 @@ func SpellChainLightningCreate52F820(record *DurSpell, rt SpellChainLightningRun
 			if wand := update.EquippedWeapon; wand != nil && uint32(wand.ObjSubClass)&0x40000 != 0 {
 				if data := wand.UseData.AsWand(); data != nil && data.Flags&4 != 0 {
 					rt.StoreWeapon(record, wand)
-					record.Flags88 |= 2
+					record.StateFlags |= 2
 				}
 			}
 		}
@@ -238,7 +238,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 	if uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) == 0 {
 		return 1
 	}
-	if frame-record.Frame60 > 2 && caster.HealthData != nil && frame-caster.DamageFrame <= 1 {
+	if frame-record.StartFrame > 2 && caster.HealthData != nil && frame-caster.DamageFrame <= 1 {
 		return 1
 	}
 	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
@@ -314,6 +314,6 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 		rt.Audio(78, caster)
 		rt.Audio(78, targets[0])
 	}
-	record.Frame68 = frame + uint32(spellDurationRoundNearestEven(rt.Balance("LightningSearchTime")))
+	record.ExpirationFrame = frame + uint32(spellDurationRoundNearestEven(rt.Balance("LightningSearchTime")))
 	return 0
 }

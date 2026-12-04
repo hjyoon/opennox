@@ -21,7 +21,7 @@ func TestSpellSwapCreate530CA0Gates(t *testing.T) {
 		record DurSpell
 	}{
 		{"nil caster", DurSpell{Target: target}},
-		{"pending flag low byte", DurSpell{Caster: caster, Target: target, Flags88: 0x20}},
+		{"pending flag low byte", DurSpell{Caster: caster, Target: target, StateFlags: 0x20}},
 		{"nil target", DurSpell{Caster: caster}},
 		{"dead target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDead}}},
 		{"destroyed target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDestroyed}}},
@@ -29,9 +29,9 @@ func TestSpellSwapCreate530CA0Gates(t *testing.T) {
 		{"untargetable monster", DurSpell{Caster: caster, Target: &Object{ObjClass: object.ClassMonster, ObjSubClass: 0x4000}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			tc.record.Frame68 = 77
-			if got := SpellSwapCreate530CA0(&tc.record, SpellSwapRuntime530CA0{}); got != 1 || tc.record.Frame68 != 77 {
-				t.Fatalf("create = %d, frame = %d; want 1, 77", got, tc.record.Frame68)
+			tc.record.ExpirationFrame = 77
+			if got := SpellSwapCreate530CA0(&tc.record, SpellSwapRuntime530CA0{}); got != 1 || tc.record.ExpirationFrame != 77 {
+				t.Fatalf("create = %d, frame = %d; want 1, 77", got, tc.record.ExpirationFrame)
 			}
 		})
 	}
@@ -52,7 +52,7 @@ func TestSpellSwapCreate530CA0Delay(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var calls []string
-			record := &DurSpell{Caster: caster, Target: target, Level: 3, Flags88: 0x2000}
+			record := &DurSpell{Caster: caster, Target: target, Level: 3, StateFlags: 0x2000}
 			rt := SpellSwapRuntime530CA0{
 				CoopMode: func() bool { calls = append(calls, "coop"); return tc.coop },
 				Frame:    func() uint32 { calls = append(calls, "frame"); return 100 },
@@ -64,8 +64,8 @@ func TestSpellSwapCreate530CA0Delay(t *testing.T) {
 					return tc.delay
 				},
 			}
-			if got := SpellSwapCreate530CA0(record, rt); got != 0 || record.Frame68 != tc.wantFrame {
-				t.Fatalf("create = %d, frame = %d; want 0, %d", got, record.Frame68, tc.wantFrame)
+			if got := SpellSwapCreate530CA0(record, rt); got != 0 || record.ExpirationFrame != tc.wantFrame {
+				t.Fatalf("create = %d, frame = %d; want 0, %d", got, record.ExpirationFrame, tc.wantFrame)
 			}
 			if !reflect.DeepEqual(calls, tc.wantCalls) {
 				t.Fatalf("calls = %v, want %v", calls, tc.wantCalls)
@@ -85,7 +85,7 @@ func TestSpellSwapUpdate530D30EarlyGates(t *testing.T) {
 		{"no caster", DurSpell{Target: target}, 1},
 		{"dead target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDead}}, 1},
 		{"destroyed caster", DurSpell{Caster: &Object{ObjFlags: object.FlagDestroyed}, Target: target}, 1},
-		{"wrong frame", DurSpell{Caster: caster, Target: target, Frame68: 103}, 0},
+		{"wrong frame", DurSpell{Caster: caster, Target: target, ExpirationFrame: 103}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			rt := SpellSwapRuntime530CA0{Frame: func() uint32 { return 100 }}
@@ -114,7 +114,7 @@ func TestSpellSwapUpdate530D30Anchored(t *testing.T) {
 				heard = append(heard, obj)
 			},
 		}
-		if got := SpellSwapUpdate530D30(&DurSpell{Caster: caster, Target: target, Frame68: 101}, rt); got != 1 {
+		if got := SpellSwapUpdate530D30(&DurSpell{Caster: caster, Target: target, ExpirationFrame: 101}, rt); got != 1 {
 			t.Fatalf("update = %d, want 1", got)
 		}
 		if want := []*Object{target, caster}; !reflect.DeepEqual(heard, want) {
@@ -161,7 +161,7 @@ func TestSpellSwapUpdate530D30InteractionAndPlayerBounds(t *testing.T) {
 				Audio:       func(sound.ID, *Object, int, uint32) {},
 				Attribution: func(*Object, *Object) {},
 			}
-			if got := SpellSwapUpdate530D30(&DurSpell{Caster: caster, Target: target, Frame68: 101, GlyphCastMode: tc.flag20}, rt); got != 1 {
+			if got := SpellSwapUpdate530D30(&DurSpell{Caster: caster, Target: target, ExpirationFrame: 101, GlyphCastMode: tc.flag20}, rt); got != 1 {
 				t.Fatalf("update = %d, want 1", got)
 			}
 			if informed != tc.wantInfo || teleported != tc.wantSwap {
@@ -178,7 +178,7 @@ func TestSpellSwapUpdate530D30EffectsAndNativePointers(t *testing.T) {
 		if invisible {
 			target.Buffs = 1 << ENCHANT_INVISIBLE
 		}
-		record := &DurSpell{Caster: caster, Target: target, Spell: uint32(spell.SPELL_SWAP), GlyphCastMode: 1, Frame68: 101}
+		record := &DurSpell{Caster: caster, Target: target, Spell: uint32(spell.SPELL_SWAP), GlyphCastMode: 1, ExpirationFrame: 101}
 		var events []string
 		var pointFX []types.Pointf
 		rt := SpellSwapRuntime530CA0{

@@ -25,7 +25,7 @@ func TestSpellDurationCleanupTraversal4FED70NativeLayout(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantFlags, wantNext = 120, 176
 	}
-	if got := unsafe.Offsetof(DurSpell{}.Flags88); got != wantFlags {
+	if got := unsafe.Offsetof(DurSpell{}.StateFlags); got != wantFlags {
 		t.Fatalf("DurSpell.Flags88 offset = %d, want %d", got, wantFlags)
 	}
 	if got := unsafe.Offsetof(DurSpell{}.Next); got != wantNext {
@@ -34,9 +34,9 @@ func TestSpellDurationCleanupTraversal4FED70NativeLayout(t *testing.T) {
 }
 
 func TestSpellDurationCleanupTraversal4FED70NativeListAndSavedSuccessor(t *testing.T) {
-	recordA := &DurSpell{Flags88: 0x12345601}
-	recordB := &DurSpell{Flags88: 0x89abcdee}
-	recordC := &DurSpell{Flags88: 0xfedcba81}
+	recordA := &DurSpell{StateFlags: 0x12345601}
+	recordB := &DurSpell{StateFlags: 0x89abcdee}
+	recordC := &DurSpell{StateFlags: 0xfedcba81}
 	recordA.Next = recordB
 	recordB.Prev = recordA
 	recordB.Next = recordC
@@ -59,8 +59,8 @@ func TestSpellDurationCleanupTraversal4FED70NativeListAndSavedSuccessor(t *testi
 		t.Fatalf("surviving list = head %p Prev %p Next %p, want %p/nil/nil",
 			spells.List, recordB.Prev, recordB.Next, recordB)
 	}
-	if recordA.Flags88 != 0x12345601 || recordB.Flags88 != 0x89abcdee || recordC.Flags88 != 0xfedcba81 {
-		t.Fatalf("flags changed = %#x/%#x/%#x", recordA.Flags88, recordB.Flags88, recordC.Flags88)
+	if recordA.StateFlags != 0x12345601 || recordB.StateFlags != 0x89abcdee || recordC.StateFlags != 0xfedcba81 {
+		t.Fatalf("flags changed = %#x/%#x/%#x", recordA.StateFlags, recordB.StateFlags, recordC.StateFlags)
 	}
 	runtime.KeepAlive(recordA)
 	runtime.KeepAlive(recordB)

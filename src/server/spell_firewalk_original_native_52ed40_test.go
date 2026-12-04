@@ -19,17 +19,17 @@ var firewalkOriginalStartup52ED40 []byte
 var firewalkOriginalNearest52ED40 []byte
 
 type firewalkOriginalState52ED40 struct {
-	Target    int          `json:"target"`
-	Level     uint32       `json:"level"`
-	Frame60   uint32       `json:"frame60"`
-	Frame64   uint32       `json:"frame64"`
-	Previous  [2]uint32    `json:"previous"`
-	Anchor    [2]uint32    `json:"anchor"`
-	Positions [2][2]uint32 `json:"positions"`
-	Flags     [2]uint32    `json:"flags"`
-	Radii     [2]uint32    `json:"radii"`
-	Cache     [3]uint32    `json:"cache"`
-	FPS       uint32       `json:"fps"`
+	Target               int          `json:"target"`
+	Level                uint32       `json:"level"`
+	StartFrame           uint32       `json:"frame60"`
+	InitializationMarker uint32       `json:"frame64"`
+	Previous             [2]uint32    `json:"previous"`
+	Anchor               [2]uint32    `json:"anchor"`
+	Positions            [2][2]uint32 `json:"positions"`
+	Flags                [2]uint32    `json:"flags"`
+	Radii                [2]uint32    `json:"radii"`
+	Cache                [3]uint32    `json:"cache"`
+	FPS                  uint32       `json:"fps"`
 }
 
 type firewalkOriginalInput52ED40 struct {
@@ -119,9 +119,9 @@ func TestSpellFirewalkOriginalNative52ED40(t *testing.T) {
 						case "level":
 							state.Level = 4
 						case "frame60":
-							state.Frame60 = 11
+							state.StartFrame = 11
 						case "frame64":
-							state.Frame64 = 999
+							state.InitializationMarker = 999
 						case "fps":
 							state.FPS = 60
 						case "cache":
@@ -150,18 +150,18 @@ func TestSpellFirewalkOriginalNative52ED40(t *testing.T) {
 					audio := func(p types.Pointf) { b := bits(p); event("audio", 46, b[0], b[1]) }
 					decay := func(object int, duration uint32) { event("decay", object-3, duration) }
 					h := firewalkHooks52ED40[*firewalkOriginalState52ED40, int]{
-						loadTarget:    func(r *firewalkOriginalState52ED40) int { return r.Target + 1 },
-						loadFlags:     func(o int) uint32 { return state.Flags[o-1] },
-						loadFrame60:   func(r *firewalkOriginalState52ED40) uint32 { return r.Frame60 },
-						loadFrame64:   func(r *firewalkOriginalState52ED40) uint32 { return r.Frame64 },
-						storeFrame64:  func(r *firewalkOriginalState52ED40, v uint32) { r.Frame64 = v },
-						loadPosition:  func(o int) types.Pointf { return point(state.Positions[o-1]) },
-						loadRadius:    func(o int) float32 { return math.Float32frombits(state.Radii[o-1]) },
-						loadPrevious:  func(r *firewalkOriginalState52ED40) types.Pointf { return point(r.Previous) },
-						storePrevious: func(r *firewalkOriginalState52ED40, v types.Pointf) { r.Previous = bits(v) },
-						loadAnchor:    func(r *firewalkOriginalState52ED40) types.Pointf { return point(r.Anchor) },
-						storeAnchor:   func(r *firewalkOriginalState52ED40, v types.Pointf) { r.Anchor = bits(v) },
-						loadLevel:     func(r *firewalkOriginalState52ED40) uint32 { return r.Level },
+						loadTarget:                func(r *firewalkOriginalState52ED40) int { return r.Target + 1 },
+						loadFlags:                 func(o int) uint32 { return state.Flags[o-1] },
+						loadStartFrame:            func(r *firewalkOriginalState52ED40) uint32 { return r.StartFrame },
+						loadInitializationMarker:  func(r *firewalkOriginalState52ED40) uint32 { return r.InitializationMarker },
+						storeInitializationMarker: func(r *firewalkOriginalState52ED40, v uint32) { r.InitializationMarker = v },
+						loadPosition:              func(o int) types.Pointf { return point(state.Positions[o-1]) },
+						loadRadius:                func(o int) float32 { return math.Float32frombits(state.Radii[o-1]) },
+						loadPrevious:              func(r *firewalkOriginalState52ED40) types.Pointf { return point(r.Previous) },
+						storePrevious:             func(r *firewalkOriginalState52ED40, v types.Pointf) { r.Previous = bits(v) },
+						loadAnchor:                func(r *firewalkOriginalState52ED40) types.Pointf { return point(r.Anchor) },
+						storeAnchor:               func(r *firewalkOriginalState52ED40, v types.Pointf) { r.Anchor = bits(v) },
+						loadLevel:                 func(r *firewalkOriginalState52ED40) uint32 { return r.Level },
 						randomInt: func(minimum, maximum int) int {
 							at := calls["random"]
 							if minimum != 0 || maximum < 0 || maximum > 2 || at >= len(in.Random) {

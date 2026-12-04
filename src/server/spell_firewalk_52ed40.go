@@ -9,29 +9,29 @@ import (
 // firewalkHooks52ED40 keeps object and duration identities native-width while
 // preserving the original callback's frame and position state machine.
 type firewalkHooks52ED40[Record, Object comparable] struct {
-	loadTarget      func(Record) Object
-	loadFlags       func(Object) uint32
-	loadFrame60     func(Record) uint32
-	loadFrame64     func(Record) uint32
-	storeFrame64    func(Record, uint32)
-	loadPosition    func(Object) types.Pointf
-	loadRadius      func(Object) float32
-	loadPrevious    func(Record) types.Pointf
-	storePrevious   func(Record, types.Pointf)
-	loadAnchor      func(Record) types.Pointf
-	storeAnchor     func(Record, types.Pointf)
-	loadLevel       func(Record) uint32
-	randomInt       func(int, int) int
-	spawnFlame      func(int, types.Pointf)
-	loadTypeID      func(int) uint32
-	storeTypeID     func(int, uint32)
-	nameID          func(string) uint32
-	allocateFlame   func(uint32) Object
-	createFlame     func(Object, types.Pointf)
-	audioFlame      func(types.Pointf)
-	decayFlame      func(Object, uint32)
-	tickRate        func() uint32
-	roundTowardZero bool
+	loadTarget                func(Record) Object
+	loadFlags                 func(Object) uint32
+	loadStartFrame            func(Record) uint32
+	loadInitializationMarker  func(Record) uint32
+	storeInitializationMarker func(Record, uint32)
+	loadPosition              func(Object) types.Pointf
+	loadRadius                func(Object) float32
+	loadPrevious              func(Record) types.Pointf
+	storePrevious             func(Record, types.Pointf)
+	loadAnchor                func(Record) types.Pointf
+	storeAnchor               func(Record, types.Pointf)
+	loadLevel                 func(Record) uint32
+	randomInt                 func(int, int) int
+	spawnFlame                func(int, types.Pointf)
+	loadTypeID                func(int) uint32
+	storeTypeID               func(int, uint32)
+	nameID                    func(string) uint32
+	allocateFlame             func(uint32) Object
+	createFlame               func(Object, types.Pointf)
+	audioFlame                func(types.Pointf)
+	decayFlame                func(Object, uint32)
+	tickRate                  func() uint32
+	roundTowardZero           bool
 }
 
 //go:noinline
@@ -83,11 +83,11 @@ func spellFirewalkUpdate52ED40[Record, Object comparable](record Record, h firew
 			h.storeTypeID(i, h.nameID(name))
 		}
 	}
-	if h.loadFrame60(record) == h.loadFrame64(record) {
+	if h.loadStartFrame(record) == h.loadInitializationMarker(record) {
 		position := h.loadPosition(h.loadTarget(record))
 		h.storePrevious(record, position)
 		h.storeAnchor(record, position)
-		h.storeFrame64(record, h.loadFrame64(record)+1)
+		h.storeInitializationMarker(record, h.loadInitializationMarker(record)+1)
 		return 0
 	}
 

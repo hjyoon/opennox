@@ -131,7 +131,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 	target.ObjSubClass = 0x10202
 	target.PosVec = types.Ptf(200, 200)
 	previous.PosVec = types.Ptf(220, 200)
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_LIGHTNING), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: target, Pos: source.PosVec, Frame60: 140, Frame68: 0x87654321, Field72: int32(math.Float32bits(.25)), Flags88: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_LIGHTNING), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: target, Pos: source.PosVec, StartFrame: 140, ExpirationFrame: 0x87654321, Field72: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
 	if mode == "glyph-nil-caster" {
 		r.Caster = nil
 		r.GlyphCastMode = 1
@@ -189,7 +189,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 		r.Target = nil
 		s.spells.duration.durationRayTargets = map[*server.DurSpell]*server.Object{r: previous}
 	case "recently-damaged":
-		r.Frame60 = 136
+		r.StartFrame = 136
 		source.DamageFrame = 140
 		source.HealthData = sourceHealth
 	case "monster-moved":
@@ -220,8 +220,8 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			if hit == 1 {
 				carry = .25
 			}
-			if got != want || health.Cur != wantHP || update.ManaCur != wantMana || r.Field72 != int32(math.Float32bits(carry)) || r.Frame68 != 141 || s.spells.duration.durationRayTargets[r] != target || update.State != 10 {
-				t.Fatalf("C hit%d return%d/%d HP%d/%d mana%d/%d carry%#x expiry%d state%d", hit, got, want, health.Cur, wantHP, update.ManaCur, wantMana, uint32(r.Field72), r.Frame68, update.State)
+			if got != want || health.Cur != wantHP || update.ManaCur != wantMana || r.Field72 != int32(math.Float32bits(carry)) || r.ExpirationFrame != 141 || s.spells.duration.durationRayTargets[r] != target || update.State != 10 {
+				t.Fatalf("C hit%d return%d/%d HP%d/%d mana%d/%d carry%#x expiry%d state%d", hit, got, want, health.Cur, wantHP, update.ManaCur, wantMana, uint32(r.Field72), r.ExpirationFrame, update.State)
 			}
 			if target.DamageSource != source || target.DamageType != 17 || target.DamageFrame != 140 || monster.LastHitCode != 17 || monster.LastHitKind != 2 || !monster.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatal("registered AirborneElectric damage attribution/update")
@@ -241,7 +241,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			t.Fatal("glyph completion", got)
 		}
 		wantHP = 197
-		if health.Cur != wantHP || r.Target != previous || r.Frame68 != 0x87654321 || r.Field72 != int32(math.Float32bits(.25)) || s.spells.duration.energyBoltSelection.Target != target || s.spells.duration.energyBoltSelection.Mode != 1 || s.spells.duration.durationRayTargets[r] != nil || update.State != 13 {
+		if health.Cur != wantHP || r.Target != previous || r.ExpirationFrame != 0x87654321 || r.Field72 != int32(math.Float32bits(.25)) || s.spells.duration.energyBoltSelection.Target != target || s.spells.duration.energyBoltSelection.Mode != 1 || s.spells.duration.durationRayTargets[r] != nil || update.State != 13 {
 			t.Fatal("glyph actual damage/shared selection/carry/expiry/native links")
 		}
 	default:
@@ -265,7 +265,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			t.Fatalf("actual allocated ray packet %+v want%x", p, want)
 		}
 	}
-	if r.Source != source || r.GlyphAnchor != previous || r.Flags88 != 0x77556601 || update.Player != info || target.UpdateData != unsafe.Pointer(monster) {
+	if r.Source != source || r.GlyphAnchor != previous || r.StateFlags != 0x77556601 || update.Player != info || target.UpdateData != unsafe.Pointer(monster) {
 		t.Fatal("native links/canaries")
 	}
 	t.Logf("actual C EnergyBolt %s record=%p caster=%p target=%p HP200->%d mana3->%d rays%d startup=true", mode, r, source, target, health.Cur, update.ManaCur, len(packets))

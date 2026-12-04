@@ -124,10 +124,10 @@ func tagOriginalRunNative530160(t *testing.T, input tagOriginalInput530160) json
 		infos[i].PlayerInd = input.Indexes[i]
 		objects[i+2].TypeInd = input.Types[i]
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: 116, Level: input.Level, Caster: obj(input.Caster), Target: obj(input.Target), Frame68: input.Timer, Field36: 0x12345678, Field40: 0x87654321, Flags88: 0xa1b2c3d4}
+	*record = DurSpell{ID: 0xabcd, Spell: 116, Level: input.Level, Caster: obj(input.Caster), Target: obj(input.Target), ExpirationFrame: input.Timer, Field36: 0x12345678, Field40: 0x87654321, StateFlags: 0xa1b2c3d4}
 	switch input.Kind {
 	case "create":
-		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
+		rb.allow(unsafe.Pointer(&record.ExpirationFrame), unsafe.Sizeof(record.ExpirationFrame))
 	case "update", "destroy":
 	default:
 		t.Fatal("unknown root", input.Kind)
@@ -148,7 +148,7 @@ func tagOriginalRunNative530160(t *testing.T, input tagOriginalInput530160) json
 	case "code-type-b":
 		ob[2].allow(unsafe.Pointer(&objects[2].TypeInd), unsafe.Sizeof(objects[2].TypeInd))
 	case "send-timer":
-		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
+		rb.allow(unsafe.Pointer(&record.ExpirationFrame), unsafe.Sizeof(record.ExpirationFrame))
 	case "none", "balance-frame":
 	default:
 		t.Fatal("unknown mutation", input.Mutation)
@@ -187,7 +187,7 @@ func tagOriginalRunNative530160(t *testing.T, input tagOriginalInput530160) json
 	s.SetFrame(input.Frame)
 	state := func() map[string]any {
 		return map[string]any{
-			"caster": objectIndex(record.Caster), "target": objectIndex(record.Target), "level": record.Level, "timer": record.Frame68, "frame": s.Frame(),
+			"caster": objectIndex(record.Caster), "target": objectIndex(record.Target), "level": record.Level, "timer": record.ExpirationFrame, "frame": s.Frame(),
 			"data": [2]int{dataIndex(objects[0].UpdateData), dataIndex(objects[1].UpdateData)}, "players": [2]int{infoIndex(data[0].Player), infoIndex(data[1].Player)}, "indexes": [2]byte{infos[0].PlayerInd, infos[1].PlayerInd},
 			"classes": [4]uint32{uint32(objects[0].ObjClass), uint32(objects[1].ObjClass), uint32(objects[2].ObjClass), uint32(objects[3].ObjClass)},
 			"flags":   [4]uint32{uint32(objects[0].ObjFlags), uint32(objects[1].ObjFlags), uint32(objects[2].ObjFlags), uint32(objects[3].ObjFlags)}, "types": [2]uint16{objects[2].TypeInd, objects[3].TypeInd},
@@ -217,7 +217,7 @@ func tagOriginalRunNative530160(t *testing.T, input tagOriginalInput530160) json
 		case "code-type-b":
 			objects[2].TypeInd = 0xfe12
 		case "send-timer":
-			record.Frame68 = 0x12345678
+			record.ExpirationFrame = 0x12345678
 		default:
 			t.Fatal("unknown callback mutation")
 		}

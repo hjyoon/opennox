@@ -147,26 +147,26 @@ func TestSpellDurationCancelOffensive4FF310ServerBinding(t *testing.T) {
 		}
 	}
 
-	recordA.Caster, recordA.Spell, recordA.Flags88, recordA.Next = other, 31, 0x11111100, recordB
-	recordB.Caster, recordB.Spell, recordB.Flags88, recordB.Next = caster, 32, 0x22222200, recordC
-	recordC.Caster, recordC.Spell, recordC.Flags88, recordC.Next = caster, 31, 0xa1b2c300, recordD
-	recordD.Caster, recordD.Spell, recordD.Flags88 = caster, unsignedHighSpell, 0x44444400
+	recordA.Caster, recordA.Spell, recordA.StateFlags, recordA.Next = other, 31, 0x11111100, recordB
+	recordB.Caster, recordB.Spell, recordB.StateFlags, recordB.Next = caster, 32, 0x22222200, recordC
+	recordC.Caster, recordC.Spell, recordC.StateFlags, recordC.Next = caster, 31, 0xa1b2c300, recordD
+	recordD.Caster, recordD.Spell, recordD.StateFlags = caster, unsignedHighSpell, 0x44444400
 	srv.Spells.Dur.List = recordA
 
 	srv.Spells.Dur.SpellDurationCancelOffensive4FF310(caster)
-	if recordA.Flags88 != 0x11111100 || recordB.Flags88 != 0x22222200 || recordD.Flags88 != 0x44444400 {
-		t.Fatalf("nonmatching flags = %#x/%#x/%#x, want unchanged", recordA.Flags88, recordB.Flags88, recordD.Flags88)
+	if recordA.StateFlags != 0x11111100 || recordB.StateFlags != 0x22222200 || recordD.StateFlags != 0x44444400 {
+		t.Fatalf("nonmatching flags = %#x/%#x/%#x, want unchanged", recordA.StateFlags, recordB.StateFlags, recordD.StateFlags)
 	}
-	if recordC.Flags88 != 0xa1b2c301 {
-		t.Fatalf("offensive flags = %#x, want low cancellation bit 0xa1b2c301", recordC.Flags88)
+	if recordC.StateFlags != 0xa1b2c301 {
+		t.Fatalf("offensive flags = %#x, want low cancellation bit 0xa1b2c301", recordC.StateFlags)
 	}
 
 	recordNil.Spell = 31
-	recordNil.Flags88 = 0x55667700
+	recordNil.StateFlags = 0x55667700
 	srv.Spells.Dur.List = recordNil
 	srv.Spells.Dur.SpellDurationCancelOffensive4FF310(nil)
-	if recordNil.Flags88 != 0x55667701 {
-		t.Fatalf("nil-caster flags = %#x, want low cancellation bit 0x55667701", recordNil.Flags88)
+	if recordNil.StateFlags != 0x55667701 {
+		t.Fatalf("nil-caster flags = %#x, want low cancellation bit 0x55667701", recordNil.StateFlags)
 	}
 
 	runtime.KeepAlive(caster)

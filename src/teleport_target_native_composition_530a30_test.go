@@ -98,14 +98,14 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET), Level: 3, Source: target, Caster: caster, Target: target,
-		Pos: types.Ptf(11.5, -22.25), Pos2: destination, Frame68: 0x87654321, Field36: 0x13579bdf, Flags88: 0x77556601}
+		Pos: types.Ptf(11.5, -22.25), AimPos: destination, ExpirationFrame: 0x87654321, Field36: 0x13579bdf, StateFlags: 0x77556601}
 	for _, p := range []unsafe.Pointer{f.Record.C(), caster.CObj(), target.CObj()} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {
 			t.Fatalf("native C-owned pointer must be above4GiB: %p", p)
 		}
 	}
 	want := *f
-	want.Record.Frame68 = 143
+	want.Record.ExpirationFrame = 143
 	if got := ccall.CallIntPtr(legacy.SpellTeleportToTargetCreatePointer_530A30(), f.Record.C()); got != 0 {
 		t.Fatalf("public create return=%d", got)
 	}

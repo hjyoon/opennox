@@ -29,17 +29,17 @@ import (
 var firewalkCOriginal52ED40 []byte
 
 type firewalkCState52ED40 struct {
-	Target    int          `json:"target"`
-	Level     uint32       `json:"level"`
-	Frame60   uint32       `json:"frame60"`
-	Frame64   uint32       `json:"frame64"`
-	Previous  [2]uint32    `json:"previous"`
-	Anchor    [2]uint32    `json:"anchor"`
-	Positions [2][2]uint32 `json:"positions"`
-	Flags     [2]uint32    `json:"flags"`
-	Radii     [2]uint32    `json:"radii"`
-	Cache     [3]uint32    `json:"cache"`
-	FPS       uint32       `json:"fps"`
+	Target               int          `json:"target"`
+	Level                uint32       `json:"level"`
+	StartFrame           uint32       `json:"frame60"`
+	InitializationMarker uint32       `json:"frame64"`
+	Previous             [2]uint32    `json:"previous"`
+	Anchor               [2]uint32    `json:"anchor"`
+	Positions            [2][2]uint32 `json:"positions"`
+	Flags                [2]uint32    `json:"flags"`
+	Radii                [2]uint32    `json:"radii"`
+	Cache                [3]uint32    `json:"cache"`
+	FPS                  uint32       `json:"fps"`
 }
 
 // The public C symbol composes real type lookup, object allocation/create,
@@ -117,7 +117,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 	}
 	var expectedPositions [][2]uint32
 	var expectedDelays []uint32
-	wrotePosition := in.Target >= 0 && in.Flags[in.Target]&0x8020 == 0 && in.Frame60 == in.Frame64
+	wrotePosition := in.Target >= 0 && in.Flags[in.Target]&0x8020 == 0 && in.StartFrame == in.InitializationMarker
 	for _, e := range want.Events {
 		switch e.Kind {
 		case "create":
@@ -215,7 +215,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		f.After[i] = byte(0xe7 - i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: 28, Level: in.Level, Source: objects[0], Caster: objects[1], GlyphAnchor: objects[0], Pos: types.Ptf(100, 200), Frame60: in.Frame60, Frame64: in.Frame64, Frame68: 0x87654321, Field72: int32(in.Previous[0]), Field76: uintptr(in.Previous[1]), Field80: in.Anchor[0], Field84: in.Anchor[1], Flags88: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: 28, Level: in.Level, Source: objects[0], Caster: objects[1], GlyphAnchor: objects[0], Pos: types.Ptf(100, 200), StartFrame: in.StartFrame, InitializationMarker: in.InitializationMarker, ExpirationFrame: 0x87654321, Field72: int32(in.Previous[0]), Field76: uintptr(in.Previous[1]), Field80: in.Anchor[0], Field84: in.Anchor[1], StateFlags: 0x77556601}
 	if in.Target >= 0 {
 		r.Target = objects[in.Target]
 	}
@@ -227,7 +227,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		t.Fatal("native C-owned duration below4GiB")
 	}
 	expected := *f
-	expected.Record.Frame64 = want.State.Frame64
+	expected.Record.InitializationMarker = want.State.InitializationMarker
 	expected.Record.Field72 = int32(want.State.Previous[0])
 	if wrotePosition {
 		expected.Record.Field76 = uintptr(want.State.Previous[1])

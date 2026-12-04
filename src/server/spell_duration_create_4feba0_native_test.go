@@ -40,9 +40,9 @@ func TestSpellDurationCreate4FEBA0NativeLayouts(t *testing.T) {
 	wantPos := uintptr(28)
 	wantField36 := uintptr(36)
 	wantTarget := uintptr(48)
-	wantPos2 := uintptr(52)
-	wantFrame60 := uintptr(60)
-	wantFlags88 := uintptr(88)
+	wantAimPos := uintptr(52)
+	wantStartFrame := uintptr(60)
+	wantStateFlags := uintptr(88)
 	wantCreate := uintptr(92)
 	wantUpdate := uintptr(96)
 	wantDestroy := uintptr(100)
@@ -63,9 +63,9 @@ func TestSpellDurationCreate4FEBA0NativeLayouts(t *testing.T) {
 		wantPos = 48
 		wantField36 = 56
 		wantTarget = 72
-		wantPos2 = 80
-		wantFrame60 = 88
-		wantFlags88 = 120
+		wantAimPos = 80
+		wantStartFrame = 88
+		wantStateFlags = 120
 		wantCreate = 128
 		wantUpdate = 136
 		wantDestroy = 144
@@ -93,9 +93,9 @@ func TestSpellDurationCreate4FEBA0NativeLayouts(t *testing.T) {
 		{"DurSpell.Pos", unsafe.Offsetof(DurSpell{}.Pos), wantPos},
 		{"DurSpell.Field36", unsafe.Offsetof(DurSpell{}.Field36), wantField36},
 		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
-		{"DurSpell.Pos2", unsafe.Offsetof(DurSpell{}.Pos2), wantPos2},
-		{"DurSpell.Frame60", unsafe.Offsetof(DurSpell{}.Frame60), wantFrame60},
-		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.Flags88), wantFlags88},
+		{"DurSpell.Pos2", unsafe.Offsetof(DurSpell{}.AimPos), wantAimPos},
+		{"DurSpell.Frame60", unsafe.Offsetof(DurSpell{}.StartFrame), wantStartFrame},
+		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.StateFlags), wantStateFlags},
 		{"DurSpell.Create", unsafe.Offsetof(DurSpell{}.Create), wantCreate},
 		{"DurSpell.Update", unsafe.Offsetof(DurSpell{}.Update), wantUpdate},
 		{"DurSpell.Destroy", unsafe.Offsetof(DurSpell{}.Destroy), wantDestroy},
@@ -121,7 +121,7 @@ func TestSpellDurationCreateNative4FEBA0PreservesPointersWidthsAndWrites(t *test
 	target := new(Object)
 	arg := &SpellAcceptArg{Obj: target, Pos: types.Pointf{X: -50.25, Y: 60.5}}
 	record := &DurSpell{
-		Flags88:         0xa1b2c3d4,
+		StateFlags:      0xa1b2c3d4,
 		PreviousRayHead: new(DurSpell),
 		CurrentRayHead:  new(DurSpell),
 	}
@@ -240,8 +240,8 @@ func TestSpellDurationCreateNative4FEBA0PreservesPointersWidthsAndWrites(t *test
 	if record.Source != second || record.Caster != third || record.GlyphCastMode != 1 || record.GlyphAnchor != fourth {
 		t.Fatalf("record objects/mode = %p/%p/%d/%p", record.Source, record.Caster, record.GlyphCastMode, record.GlyphAnchor)
 	}
-	if record.Pos != fourth.PosVec || record.Field36 != 0 || record.Target != target || record.Pos2 != arg.Pos {
-		t.Fatalf("record positions/target = %#v/%#x/%p/%#v", record.Pos, record.Field36, record.Target, record.Pos2)
+	if record.Pos != fourth.PosVec || record.Field36 != 0 || record.Target != target || record.AimPos != arg.Pos {
+		t.Fatalf("record positions/target = %#v/%#x/%p/%#v", record.Pos, record.Field36, record.Target, record.AimPos)
 	}
 	if record.Create != create || record.Update != update || record.Destroy != destroy {
 		t.Fatalf("record callbacks = %p/%p/%p, want %p/%p/%p",
@@ -250,11 +250,11 @@ func TestSpellDurationCreateNative4FEBA0PreservesPointersWidthsAndWrites(t *test
 	if record.PreviousRayHead != nil || record.CurrentRayHead != nil {
 		t.Fatalf("record sublinks = %p/%p, want nil/nil", record.PreviousRayHead, record.CurrentRayHead)
 	}
-	if record.Frame60 != math.MaxUint32-1 || record.Frame64 != math.MaxUint32 || record.Frame68 != 1 {
-		t.Fatalf("record frames = %#x/%#x/%#x", record.Frame60, record.Frame64, record.Frame68)
+	if record.StartFrame != math.MaxUint32-1 || record.InitializationMarker != math.MaxUint32 || record.ExpirationFrame != 1 {
+		t.Fatalf("record frames = %#x/%#x/%#x", record.StartFrame, record.InitializationMarker, record.ExpirationFrame)
 	}
-	if record.Flags88 != 0xa1b2c300 {
-		t.Fatalf("record flags = %#x, want low-byte clear 0xa1b2c300", record.Flags88)
+	if record.StateFlags != 0xa1b2c300 {
+		t.Fatalf("record flags = %#x, want low-byte clear 0xa1b2c300", record.StateFlags)
 	}
 	runtime.KeepAlive(second)
 	runtime.KeepAlive(third)
@@ -285,7 +285,7 @@ func TestSpellDurationCreate4FEBA0ServerBinding(t *testing.T) {
 	}
 	srv.SetFrame(1234)
 	stale, freeStale := alloc.NewHigh(DurSpell{})
-	stale.Flags88 = 0x12345601
+	stale.StateFlags = 0x12345601
 	srv.Spells.Dur.List = stale
 
 	second, freeSecond := alloc.NewHigh(Object{})
@@ -374,11 +374,11 @@ func TestSpellDurationCreate4FEBA0ServerBinding(t *testing.T) {
 	if record.Spell != 31 || record.Level != math.MaxUint32-1 || record.Source != second || record.Caster != third {
 		t.Fatalf("record scalar/object fields = %#x/%#x/%p/%p", record.Spell, record.Level, record.Source, record.Caster)
 	}
-	if record.GlyphCastMode != 1 || record.GlyphAnchor != fourth || record.Pos != fourth.PosVec || record.Target != target || record.Pos2 != arg.Pos {
-		t.Fatalf("record anchor/positions = %d/%p/%#v/%p/%#v", record.GlyphCastMode, record.GlyphAnchor, record.Pos, record.Target, record.Pos2)
+	if record.GlyphCastMode != 1 || record.GlyphAnchor != fourth || record.Pos != fourth.PosVec || record.Target != target || record.AimPos != arg.Pos {
+		t.Fatalf("record anchor/positions = %d/%p/%#v/%p/%#v", record.GlyphCastMode, record.GlyphAnchor, record.Pos, record.Target, record.AimPos)
 	}
-	if record.Frame60 != 1234 || record.Frame64 != 1234 || record.Frame68 != 1243 || record.Flags88 != 0 {
-		t.Fatalf("record frames/flags = %d/%d/%d/%#x", record.Frame60, record.Frame64, record.Frame68, record.Flags88)
+	if record.StartFrame != 1234 || record.InitializationMarker != 1234 || record.ExpirationFrame != 1243 || record.StateFlags != 0 {
+		t.Fatalf("record frames/flags = %d/%d/%d/%#x", record.StartFrame, record.InitializationMarker, record.ExpirationFrame, record.StateFlags)
 	}
 	if record.Create != create || record.Update != update || record.Destroy != destroy {
 		t.Fatalf("record callbacks = %p/%p/%p", record.Create, record.Update, record.Destroy)

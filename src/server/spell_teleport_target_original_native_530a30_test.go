@@ -24,7 +24,7 @@ type teleportTargetOriginalInput530A30 struct {
 	Blocked       bool         `json:"blocked"`
 	Clear         bool         `json:"clear"`
 	Flag          uint32       `json:"flag"`
-	Flags88       uint32       `json:"flags88"`
+	StateFlags    uint32       `json:"flags88"`
 	Level         uint32       `json:"level"`
 	Timer         uint32       `json:"timer"`
 	Frame         uint32       `json:"frame"`
@@ -108,10 +108,10 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 		}
 	}
 	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET), Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target),
-		Pos2: types.Ptf(math.Float32frombits(input.Destination[0]), math.Float32frombits(input.Destination[1])), Frame68: input.Timer, GlyphCastMode: input.Flag, Flags88: input.Flags88}
+		AimPos: types.Ptf(math.Float32frombits(input.Destination[0]), math.Float32frombits(input.Destination[1])), ExpirationFrame: input.Timer, GlyphCastMode: input.Flag, StateFlags: input.StateFlags}
 	if input.Kind == "create" {
 		rb.allow(unsafe.Pointer(&record.Target), unsafe.Sizeof(record.Target))
-		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
+		rb.allow(unsafe.Pointer(&record.ExpirationFrame), unsafe.Sizeof(record.ExpirationFrame))
 	}
 	switch input.Mutation.Action {
 	case "target-b":
@@ -121,7 +121,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 	case "spell":
 		rb.allow(unsafe.Pointer(&record.Spell), unsafe.Sizeof(record.Spell))
 	case "destination":
-		rb.allow(unsafe.Pointer(&record.Pos2), unsafe.Sizeof(record.Pos2))
+		rb.allow(unsafe.Pointer(&record.AimPos), unsafe.Sizeof(record.AimPos))
 	case "position-target":
 		ob[2].allow(unsafe.Pointer(&objects[2].PosVec), unsafe.Sizeof(objects[2].PosVec))
 	case "invisible-target", "visible-target":
@@ -180,8 +180,8 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 			positions[i], classes[i], flags[i], buffs[i], netcodes[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode
 			objectUpdates[i], updatePlayers[i], indices[i] = updateIndex(o.UpdateData), playerIndex(updates[i].Player), players[i].PlayerInd
 		}
-		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.Flags88,
-			"destination": words(record.Pos2), "timer": record.Frame68, "frame": frame, "positions": positions, "classes": classes, "flags": flags, "buffs": buffs, "netcodes": netcodes,
+		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.StateFlags,
+			"destination": words(record.AimPos), "timer": record.ExpirationFrame, "frame": frame, "positions": positions, "classes": classes, "flags": flags, "buffs": buffs, "netcodes": netcodes,
 			"object_updates": objectUpdates, "update_players": updatePlayers, "player_indices": indices}
 	}
 	calls, mutated := map[string]int{}, false
@@ -203,7 +203,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 		case "spell":
 			record.Spell = 43
 		case "destination":
-			record.Pos2 = types.Ptf(-37.5, 43.25)
+			record.AimPos = types.Ptf(-37.5, 43.25)
 		case "position-target":
 			objects[2].PosVec = types.Ptf(-17.5, 23.25)
 		case "invisible-target":
@@ -230,7 +230,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 	rt := SpellTeleportToTargetRuntime530A30{
 		CoopMode: func() bool { return input.Coop }, Frame: func() uint32 { return frame }, TickRate: func() uint32 { return 30 },
 		TileBlocksTeleport: func(p *types.Pointf) bool {
-			if p != &record.Pos2 {
+			if p != &record.AimPos {
 				t.Fatal("tile pointer")
 			}
 			w := words(*p)
@@ -293,7 +293,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 	wake := value.FieldByName("Wake")
 	if wake.IsValid() {
 		wake.Set(reflect.ValueOf(func(target *Object, from, to *types.Pointf) {
-			if from != &target.PosVec || to != &record.Pos2 {
+			if from != &target.PosVec || to != &record.AimPos {
 				t.Fatal("actual live wake pointers")
 			}
 			f, d := words(*from), words(*to)
@@ -311,7 +311,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 		if name != "TeleportWake" {
 			t.Fatal("wake type")
 		}
-		f, d := words(cachedOrigin), words(record.Pos2)
+		f, d := words(cachedOrigin), words(record.AimPos)
 		event("wake", []any{index(cachedTarget), f[0], f[1], d[0], d[1]})
 		return nil
 	}

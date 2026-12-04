@@ -44,7 +44,7 @@ func nox_xxx_castCounterSpell_52BBB0(cspl spell.ID, a2, a3, a4 *server.Object, s
 	})
 	for sp := s.Spells.Dur.List; sp != nil; sp = sp.Next {
 		spl := spell.ID(sp.Spell)
-		if s.Spells.HasFlags(spl, things.SpellCanCounter) && (sp.Flags88&0x2 == 0 || spl == spell.SPELL_CHAIN_LIGHTNING) {
+		if s.Spells.HasFlags(spl, things.SpellCanCounter) && (sp.StateFlags&0x2 == 0 || spl == spell.SPELL_CHAIN_LIGHTNING) {
 			dx := float64(sp.Pos.X - a4.PosVec.X)
 			dy := float64(sp.Pos.Y - a4.PosVec.Y)
 			if dy*dy+dx*dx <= r*r {

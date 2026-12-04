@@ -24,7 +24,7 @@ func e2eReadMonsterQuickbarSwapTarget(frame, castFrame uint32, unit *server.Obje
 		return e2eMonsterQuickbarSwapTarget{}, false
 	}
 	for record, reads := head, 0; record != nil && reads < 4096; record, reads = record.Next, reads+1 {
-		if record.Spell != uint32(spell.SPELL_SWAP) || record.Caster != unit || record.Frame60-castFrame > frame-castFrame {
+		if record.Spell != uint32(spell.SPELL_SWAP) || record.Caster != unit || record.StartFrame-castFrame > frame-castFrame {
 			continue
 		}
 		target := record.Target
@@ -36,7 +36,7 @@ func e2eReadMonsterQuickbarSwapTarget(frame, castFrame uint32, unit *server.Obje
 		if wire <= 0 || wire > 0xffff {
 			continue
 		}
-		return e2eMonsterQuickbarSwapTarget{id: record.ID, created: record.Frame60, trigger: record.Frame68 - 1,
+		return e2eMonsterQuickbarSwapTarget{id: record.ID, created: record.StartFrame, trigger: record.ExpirationFrame - 1,
 			wire: uint16(wire), player: e2eReadTargetObject(unit), target: e2eReadTargetObject(target)}, true
 	}
 	return e2eMonsterQuickbarSwapTarget{}, false

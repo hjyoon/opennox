@@ -53,9 +53,9 @@ func SpellTeleportToMarkCreate5305D0(record *DurSpell, rt SpellTeleportToMarkRun
 	}
 	if rt.CoopMode() {
 		delay := rt.TeleportDelay(record.Level - 1)
-		record.Frame68 = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
+		record.ExpirationFrame = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
 	} else {
-		record.Frame68 = rt.Frame() + 1
+		record.ExpirationFrame = rt.Frame() + 1
 	}
 	return 0
 }
@@ -70,7 +70,7 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 		target != source && record.GlyphCastMode == 0 {
 		return 1
 	}
-	if record.Frame68-1 != rt.Frame() {
+	if record.ExpirationFrame-1 != rt.Frame() {
 		return 0
 	}
 	if target.HasEnchant(ENCHANT_ANCHORED) {

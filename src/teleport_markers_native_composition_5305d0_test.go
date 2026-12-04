@@ -144,7 +144,7 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 		t.Fatal("family")
 	}
 	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(id), Level: 3, Source: &source.Object, Caster: &source.Object, Target: target,
-		GlyphCastMode: 1, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Field36: 0x13579bdf, Flags88: 0x77556601}
+		GlyphCastMode: 1, Pos: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, Field36: 0x13579bdf, StateFlags: 0x77556601}
 	raw := func(p unsafe.Pointer, size uintptr) []byte { return unsafe.Slice((*byte)(p), size) }
 	sourceBefore := append([]byte(nil), raw(unsafe.Pointer(source), unsafe.Sizeof(*source))...)
 	expectedData := append([]byte(nil), raw(unsafe.Pointer(data), unsafe.Sizeof(*data))...)
@@ -162,7 +162,7 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 		}
 	}
 	want := *f
-	want.Record.Frame68 = 143
+	want.Record.ExpirationFrame = 143
 	if got := ccall.CallIntPtr(create, f.Record.C()); got != 0 || !bytes.Equal(raw(unsafe.Pointer(f), unsafe.Sizeof(*f)), raw(unsafe.Pointer(&want), unsafe.Sizeof(want))) {
 		t.Fatalf("public create return=%d or record/canary mismatch", got)
 	}

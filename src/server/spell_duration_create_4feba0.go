@@ -56,13 +56,13 @@ type SpellDurationCreateHooks4FEBA0[Record, Object, AcceptArg, Callback comparab
 	StoreUpdate    func(Record, Callback)
 	StoreDestroy   func(Record, Callback)
 
-	LoadFrame         func() uint32
-	LoadDurationArg   func() uint32
-	StoreFrame60      func(Record, uint32)
-	StoreFrame64      func(Record, uint32)
-	StoreFlagsLowByte func(Record, byte)
-	StoreFrame68      func(Record, uint32)
-	AddRecord         func(Record)
+	LoadFrame                 func() uint32
+	LoadDurationArg           func() uint32
+	StoreStartFrame           func(Record, uint32)
+	StoreInitializationMarker func(Record, uint32)
+	StoreFlagsLowByte         func(Record, byte)
+	StoreExpirationFrame      func(Record, uint32)
+	AddRecord                 func(Record)
 
 	SpellHasFlags func(int32, uint32) int32
 	SpellAudio    func(int32, int32) int32
@@ -154,13 +154,13 @@ func SpellDurationCreate4FEBA0[Record, Object, AcceptArg, Callback comparable](
 	h.StoreUpdate(record, update)
 	h.StoreDestroy(record, destroy)
 
-	frame60 := h.LoadFrame()
+	startFrame := h.LoadFrame()
 	duration := h.LoadDurationArg()
-	h.StoreFrame60(record, frame60)
-	h.StoreFrame64(record, h.LoadFrame())
-	frame68 := h.LoadFrame() + duration
+	h.StoreStartFrame(record, startFrame)
+	h.StoreInitializationMarker(record, h.LoadFrame())
+	expirationFrame := h.LoadFrame() + duration
 	h.StoreFlagsLowByte(record, 0)
-	h.StoreFrame68(record, frame68)
+	h.StoreExpirationFrame(record, expirationFrame)
 	h.AddRecord(record)
 
 	targeted := int32(0)

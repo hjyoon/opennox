@@ -162,13 +162,13 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_FORCE_OF_NATURE), Level: 3, Caster: caster, GlyphAnchor: anchor, GlyphCastMode: recordMode, Pos: types.Ptf(100, 200), Frame68: 120, Field72: 0x6a5a0080, Field76: 0x3fdccccc, Flags88: 0x12340001}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_FORCE_OF_NATURE), Level: 3, Caster: caster, GlyphAnchor: anchor, GlyphCastMode: recordMode, Pos: types.Ptf(100, 200), ExpirationFrame: 120, Field72: 0x6a5a0080, Field76: 0x3fdccccc, StateFlags: 0x12340001}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(r.C()) <= math.MaxUint32 || uintptr(caster.CObj()) <= math.MaxUint32) {
 		t.Fatal("native C-owned links above4GiB")
 	}
 	expected := *f
 	expected.Record.Field72 = int32(u(createCase.Result["state"].(map[string]any), "field72"))
-	expected.Record.Flags88 = u(createCase.Result["state"].(map[string]any), "flags88")
+	expected.Record.StateFlags = u(createCase.Result["state"].(map[string]any), "flags88")
 	raw := func(p *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	if got := ccall.CallIntPtr(legacy.SpellForceOfNatureCreatePointer_52EF30(), r.C()); got != 0 {
 		t.Fatalf("C create=%d", got)

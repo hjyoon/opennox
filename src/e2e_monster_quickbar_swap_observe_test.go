@@ -34,9 +34,9 @@ func TestMonsterQuickbarSwapTargetCopiesActualNativeRecord(t *testing.T) {
 	f.Caster = server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001, HealthData: &f.Health[0], PosVec: types.Ptf(2822, 2758)}
 	f.Target = server.Object{ObjClass: object.ClassMonster, ScriptIDVal: 1000138581, NetCode: 13, TypeInd: 1300,
 		HealthData: &f.Health[1], PosVec: types.Ptf(2776, 2510)}
-	f.Records[2] = server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_SWAP), Caster: &f.Caster, Target: &f.Target, Frame60: 599, Frame68: 628}
-	f.Records[1] = server.DurSpell{Spell: uint32(spell.SPELL_SWAP), Caster: &f.Other, Target: &f.Target, Frame60: 599, Next: &f.Records[2]}
-	f.Records[0] = server.DurSpell{Spell: uint32(spell.SPELL_BLINK), Caster: &f.Caster, Target: &f.Target, Frame60: 599, Next: &f.Records[1]}
+	f.Records[2] = server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_SWAP), Caster: &f.Caster, Target: &f.Target, StartFrame: 599, ExpirationFrame: 628}
+	f.Records[1] = server.DurSpell{Spell: uint32(spell.SPELL_SWAP), Caster: &f.Other, Target: &f.Target, StartFrame: 599, Next: &f.Records[2]}
+	f.Records[0] = server.DurSpell{Spell: uint32(spell.SPELL_BLINK), Caster: &f.Caster, Target: &f.Target, StartFrame: 599, Next: &f.Records[1]}
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(&f.Caster), unsafe.Pointer(&f.Target), unsafe.Pointer(&f.Records[2])} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
 			t.Fatalf("actual observer must exercise native C-owned pointers above4GiB: %p", pointer)
@@ -65,7 +65,7 @@ func TestMonsterQuickbarSwapTargetRejectsUnrelatedOrStaleRecords(t *testing.T) {
 			hp := server.HealthData{Cur: 1}
 			unit := server.Object{ObjClass: object.ClassPlayer, HealthData: &hp}
 			target := server.Object{ObjClass: object.ClassMonster, HealthData: &hp, NetCode: 13}
-			record := server.DurSpell{Spell: uint32(spell.SPELL_SWAP), Caster: &unit, Target: &target, Frame60: 20}
+			record := server.DurSpell{Spell: uint32(spell.SPELL_SWAP), Caster: &unit, Target: &target, StartFrame: 20}
 			frame := uint32(25)
 			switch mode {
 			case "spell":
@@ -73,9 +73,9 @@ func TestMonsterQuickbarSwapTargetRejectsUnrelatedOrStaleRecords(t *testing.T) {
 			case "caster":
 				record.Caster = &server.Object{}
 			case "stale":
-				record.Frame60 = 9
+				record.StartFrame = 9
 			case "future":
-				record.Frame60 = 26
+				record.StartFrame = 26
 			case "dead-target":
 				target.ObjFlags = object.FlagDead
 			case "missing-target":

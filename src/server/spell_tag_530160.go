@@ -101,7 +101,7 @@ func spellTagServerHooks530160(s *Server) spellTagHooks530160[*DurSpell, *Object
 		},
 		loadLevel:   func(record *DurSpell) uint32 { return record.Level },
 		loadFrame:   s.Frame,
-		storeFrame:  func(record *DurSpell, frame uint32) { record.Frame68 = frame },
+		storeFrame:  func(record *DurSpell, frame uint32) { record.ExpirationFrame = frame },
 		loadBalance: s.Balance.Float,
 		floatToInt:  playerReadValuesRound4EEDC0,
 		mark: func(index int32, obj *Object, flags uint32) {

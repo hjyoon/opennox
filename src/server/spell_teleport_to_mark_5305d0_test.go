@@ -56,8 +56,8 @@ func TestSpellTeleportToMarkCreate5305D0(t *testing.T) {
 					return 2.5
 				},
 			}
-			if got := SpellTeleportToMarkCreate5305D0(record, rt); got != 0 || record.Frame68 != tc.want {
-				t.Fatalf("create/frame = %d/%d, want 0/%d", got, record.Frame68, tc.want)
+			if got := SpellTeleportToMarkCreate5305D0(record, rt); got != 0 || record.ExpirationFrame != tc.want {
+				t.Fatalf("create/frame = %d/%d, want 0/%d", got, record.ExpirationFrame, tc.want)
 			}
 		})
 	}
@@ -76,7 +76,7 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 	data.TeleportMarkerCharges = uint32(1) << 16
 	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(10, 20)}
 	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_3), Source: player,
-		Caster: player, Target: player, Frame68: 101,
+		Caster: player, Target: player, ExpirationFrame: 101,
 		Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 	wakeData := &TeleportWakeCollideData{}
 	wake := &Object{CollideData: unsafe.Pointer(wakeData)}
@@ -164,7 +164,7 @@ func TestSpellTeleportToMarkUpdate530650OtherInvisible(t *testing.T) {
 	source := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data)}
 	target := &Object{PosVec: types.Ptf(10, 20), Buffs: 1 << ENCHANT_INVISIBLE}
 	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_OTHER_TO_MARK_2), Source: source,
-		Caster: source, Target: target, GlyphCastMode: 1, Frame68: 101}
+		Caster: source, Target: target, GlyphCastMode: 1, ExpirationFrame: 101}
 	var audioCount, attributionCount int
 	rt := SpellTeleportToMarkRuntime5305D0{
 		Frame:     func() uint32 { return 100 },
@@ -213,7 +213,7 @@ func TestSpellTeleportToMarkUpdate530650Gates(t *testing.T) {
 		{"nil target", DurSpell{Source: source}, 1},
 		{"destroyed target", DurSpell{Source: source, Target: &Object{ObjFlags: object.FlagDestroyed}}, 1},
 		{"other without mode", DurSpell{Source: source, Target: target}, 1},
-		{"wrong frame", DurSpell{Source: source, Target: target, GlyphCastMode: 1, Frame68: 103}, 0},
+		{"wrong frame", DurSpell{Source: source, Target: target, GlyphCastMode: 1, ExpirationFrame: 103}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := SpellTeleportToMarkUpdate530650(&tc.record,
@@ -224,7 +224,7 @@ func TestSpellTeleportToMarkUpdate530650Gates(t *testing.T) {
 	}
 	target.Buffs = 1 << ENCHANT_ANCHORED
 	var heard bool
-	if got := SpellTeleportToMarkUpdate530650(&DurSpell{Source: source, Target: target, GlyphCastMode: 1, Frame68: 101},
+	if got := SpellTeleportToMarkUpdate530650(&DurSpell{Source: source, Target: target, GlyphCastMode: 1, ExpirationFrame: 101},
 		SpellTeleportToMarkRuntime5305D0{
 			Frame: func() uint32 { return 100 },
 			Audio: func(id sound.ID, obj *Object, kind int, code uint32) {

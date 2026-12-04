@@ -24,17 +24,17 @@ func requireSpellDurationProcessNativePointers4FEEF0(t *testing.T, values ...uns
 
 func TestSpellDurationProcess4FEEF0NativeLayouts(t *testing.T) {
 	type layout struct {
-		durSize     uintptr
-		source      uintptr
-		caster      uintptr
-		flag20      uintptr
-		glyphAnchor uintptr
-		frame60     uintptr
-		frame68     uintptr
-		flags88     uintptr
-		update      uintptr
-		next        uintptr
-		objFlag     uintptr
+		durSize         uintptr
+		source          uintptr
+		caster          uintptr
+		flag20          uintptr
+		glyphAnchor     uintptr
+		startFrame      uintptr
+		expirationFrame uintptr
+		flags88         uintptr
+		update          uintptr
+		next            uintptr
+		objFlag         uintptr
 	}
 	wants := map[uintptr]layout{
 		4: {120, 12, 16, 20, 24, 60, 68, 88, 96, 116, 16},
@@ -51,9 +51,9 @@ func TestSpellDurationProcess4FEEF0NativeLayouts(t *testing.T) {
 		unsafe.Offsetof(DurSpell{}.Caster),
 		unsafe.Offsetof(DurSpell{}.GlyphCastMode),
 		unsafe.Offsetof(DurSpell{}.GlyphAnchor),
-		unsafe.Offsetof(DurSpell{}.Frame60),
-		unsafe.Offsetof(DurSpell{}.Frame68),
-		unsafe.Offsetof(DurSpell{}.Flags88),
+		unsafe.Offsetof(DurSpell{}.StartFrame),
+		unsafe.Offsetof(DurSpell{}.ExpirationFrame),
+		unsafe.Offsetof(DurSpell{}.StateFlags),
 		unsafe.Offsetof(DurSpell{}.Update),
 		unsafe.Offsetof(DurSpell{}.Next),
 		unsafe.Offsetof(Object{}.ObjFlags),
@@ -64,8 +64,8 @@ func TestSpellDurationProcess4FEEF0NativeLayouts(t *testing.T) {
 }
 
 func TestSpellDurationProcessNative4FEEF0PreservesPointersAndOrder(t *testing.T) {
-	recordA := &DurSpell{Flags88: 1}
-	recordB := &DurSpell{Frame60: 7, Frame68: 7}
+	recordA := &DurSpell{StateFlags: 1}
+	recordB := &DurSpell{StartFrame: 7, ExpirationFrame: 7}
 	recordA.Next = recordB
 	caster := &Object{ObjFlags: object.Flags(0x80000000)}
 	source := &Object{ObjFlags: object.Flags(0x8000)}
@@ -88,7 +88,7 @@ func TestSpellDurationProcessNative4FEEF0PreservesPointersAndOrder(t *testing.T)
 		},
 		loadFlagsLowByte: func(record *DurSpell) byte {
 			events = append(events, "flags")
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			events = append(events, "next")
@@ -133,13 +133,13 @@ func TestSpellDurationProcessNative4FEEF0PreservesPointersAndOrder(t *testing.T)
 			events = append(events, "store-obj24")
 			record.GlyphAnchor = object
 		},
-		loadFrame68: func(record *DurSpell) uint32 {
+		loadExpirationFrame: func(record *DurSpell) uint32 {
 			events = append(events, "frame68")
-			return record.Frame68
+			return record.ExpirationFrame
 		},
-		loadFrame60: func(record *DurSpell) uint32 {
+		loadStartFrame: func(record *DurSpell) uint32 {
 			events = append(events, "frame60")
-			return record.Frame60
+			return record.StartFrame
 		},
 		loadCurrentFrame: func() uint32 {
 			events = append(events, "current-frame")
@@ -186,17 +186,17 @@ func TestSpellDurationProcess4FEEF0ServerBinding(t *testing.T) {
 	destroyed12 := &Object{ObjFlags: object.FlagDestroyed}
 	liveCaster := &Object{ObjFlags: object.Flags(0x80000000)}
 	destroyed24 := &Object{ObjFlags: object.FlagDestroyed}
-	recordA := &DurSpell{Flags88: 0x12345601}
+	recordA := &DurSpell{StateFlags: 0x12345601}
 	recordB := &DurSpell{
-		Flags88: 0xabcdef80, Caster: deadCaster, Source: destroyed12,
+		StateFlags: 0xabcdef80, Caster: deadCaster, Source: destroyed12,
 	}
 	recordC := &DurSpell{
-		Flags88: 0x76543280, Caster: liveCaster, GlyphAnchor: destroyed24,
-		Frame60: 1, Frame68: 10,
+		StateFlags: 0x76543280, Caster: liveCaster, GlyphAnchor: destroyed24,
+		StartFrame: 1, ExpirationFrame: 10,
 	}
 	recordD := &DurSpell{
-		Flags88: 0xfedcba80, Caster: liveCaster,
-		Frame60: 1, Frame68: 11,
+		StateFlags: 0xfedcba80, Caster: liveCaster,
+		StartFrame: 1, ExpirationFrame: 11,
 	}
 	recordA.Next = recordB
 	recordB.Next = recordC
@@ -222,14 +222,14 @@ func TestSpellDurationProcess4FEEF0ServerBinding(t *testing.T) {
 	if !reflect.DeepEqual(destroyed, []*DurSpell{recordA}) {
 		t.Fatalf("destroyed = %p, want [%p]", destroyed, recordA)
 	}
-	if recordB.Caster != nil || recordB.Source != nil || recordB.Flags88 != 0xabcdef81 {
-		t.Fatalf("record B = caster %p obj12 %p flags %#x, want nil/nil/0xabcdef81", recordB.Caster, recordB.Source, recordB.Flags88)
+	if recordB.Caster != nil || recordB.Source != nil || recordB.StateFlags != 0xabcdef81 {
+		t.Fatalf("record B = caster %p obj12 %p flags %#x, want nil/nil/0xabcdef81", recordB.Caster, recordB.Source, recordB.StateFlags)
 	}
-	if recordC.GlyphAnchor != nil || recordC.Flags88 != 0x76543281 {
-		t.Fatalf("record C = obj24 %p flags %#x, want nil/0x76543281", recordC.GlyphAnchor, recordC.Flags88)
+	if recordC.GlyphAnchor != nil || recordC.StateFlags != 0x76543281 {
+		t.Fatalf("record C = obj24 %p flags %#x, want nil/0x76543281", recordC.GlyphAnchor, recordC.StateFlags)
 	}
-	if recordD.Flags88 != 0xfedcba80 {
-		t.Fatalf("future record D flags = %#x, want unchanged", recordD.Flags88)
+	if recordD.StateFlags != 0xfedcba80 {
+		t.Fatalf("future record D flags = %#x, want unchanged", recordD.StateFlags)
 	}
 	if durations.List != recordB || recordB.Next != recordC || recordC.Next != recordD {
 		t.Fatalf("surviving list = %p -> %p -> %p, want B -> C -> D", durations.List, recordB.Next, recordC.Next)

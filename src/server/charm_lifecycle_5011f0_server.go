@@ -126,7 +126,7 @@ func (s *Server) CharmStart5011F0(record *DurSpell, runtime CharmRuntime5011F0) 
 			return uint32(s.Spells.Flags(spell.ID(id)))
 		},
 		loadPosition: func(record *DurSpell) *types.Pointf {
-			return &record.Pos2
+			return &record.AimPos
 		},
 		searchTarget: func(
 			position *types.Pointf,
@@ -163,7 +163,7 @@ func (s *Server) CharmStart5011F0(record *DurSpell, runtime CharmRuntime5011F0) 
 		recordDword:    charmRecordDword5011F0,
 		frame:          s.Frame,
 		storeDeadline: func(record *DurSpell, deadline uint32) {
-			record.Frame68 = deadline
+			record.ExpirationFrame = deadline
 		},
 		buffApply: func(target *Object, buff int32, duration int16, power int8) {
 			s.BuffApply4FF380(target, buff, duration, power, runtime.BuffApplyRuntime)
@@ -201,7 +201,7 @@ func (s *Server) CharmFinish5013E0(record *DurSpell, runtime CharmRuntime5011F0)
 		privateMessage: s.charmPrivateMessage5011F0,
 		audio:          s.charmAudio5011F0,
 		loadDeadline: func(record *DurSpell) uint32 {
-			return record.Frame68
+			return record.ExpirationFrame
 		},
 		frame: s.Frame,
 		loadSubclass: func(obj *Object) uint32 {

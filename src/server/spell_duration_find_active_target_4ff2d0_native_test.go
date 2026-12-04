@@ -26,10 +26,10 @@ func TestSpellDurationFindActiveTarget4FF2D0NativeLayout(t *testing.T) {
 	}{
 		{"Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
 		{"Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
-		{"Flags88", unsafe.Offsetof(DurSpell{}.Flags88), wantFlags},
+		{"Flags88", unsafe.Offsetof(DurSpell{}.StateFlags), wantFlags},
 		{"Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
 		{"Spell width", unsafe.Sizeof(DurSpell{}.Spell), 4},
-		{"Flags88 width", unsafe.Sizeof(DurSpell{}.Flags88), 4},
+		{"Flags88 width", unsafe.Sizeof(DurSpell{}.StateFlags), 4},
 		{"Target48 width", unsafe.Sizeof(DurSpell{}.Target), unsafe.Sizeof(uintptr(0))},
 		{"Next width", unsafe.Sizeof(DurSpell{}.Next), unsafe.Sizeof(uintptr(0))},
 	}
@@ -66,10 +66,10 @@ func TestSpellDurationFindActiveTarget4FF2D0NativeBindsLiveListAndFields(t *test
 		}
 	}
 
-	recordA.Flags88, recordA.Spell, recordA.Target, recordA.Next = 0x12345601, 0x80000000, target, recordB
-	recordB.Flags88, recordB.Spell, recordB.Target, recordB.Next = 0xabcdef00, math.MaxInt32, target, recordC
-	recordC.Flags88, recordC.Spell, recordC.Target, recordC.Next = 0xfedcba00, 0x80000000, target, recordD
-	recordD.Flags88, recordD.Spell, recordD.Target = 0x76543200, 0x80000000, other
+	recordA.StateFlags, recordA.Spell, recordA.Target, recordA.Next = 0x12345601, 0x80000000, target, recordB
+	recordB.StateFlags, recordB.Spell, recordB.Target, recordB.Next = 0xabcdef00, math.MaxInt32, target, recordC
+	recordC.StateFlags, recordC.Spell, recordC.Target, recordC.Next = 0xfedcba00, 0x80000000, target, recordD
+	recordD.StateFlags, recordD.Spell, recordD.Target = 0x76543200, 0x80000000, other
 	durations := new(SpellsDuration)
 	durations.List = recordA
 

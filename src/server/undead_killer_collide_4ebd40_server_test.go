@@ -50,7 +50,7 @@ func TestUndeadKillerCollide4EBD40NativeLayout(t *testing.T) {
 		{"UndeadKillerCollideData.Spell", unsafe.Offsetof(UndeadKillerCollideData{}.Spell), 0},
 		{"DurSpell size", unsafe.Sizeof(DurSpell{}), wantDurSpellSize},
 		{"DurSpell.Field72", unsafe.Offsetof(DurSpell{}.Field72), wantSpellField72},
-		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.Flags88), wantSpellFlags88},
+		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.StateFlags), wantSpellFlags88},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -75,7 +75,7 @@ func defaultUndeadKillerNativeDeps4EBD40() undeadKillerCollideNativeDeps4EBD40 {
 }
 
 func TestUndeadKillerCollideNative4EBD40BindsPartialBudgetFields(t *testing.T) {
-	spell := &DurSpell{Field72: 10, Flags88: 0x12345678}
+	spell := &DurSpell{Field72: 10, StateFlags: 0x12345678}
 	data := &UndeadKillerCollideData{Spell: spell}
 	source := &Object{CollideData: unsafe.Pointer(data)}
 	parent := &Object{}
@@ -117,8 +117,8 @@ func TestUndeadKillerCollideNative4EBD40BindsPartialBudgetFields(t *testing.T) {
 	}
 
 	undeadKillerCollideNative4EBD40(source, target, collision, deps)
-	if spell.Field72 != 6 || spell.Flags88 != 0x12345678 {
-		t.Fatalf("spell fields = %d/%#x, want 6/%#x", spell.Field72, spell.Flags88, uint32(0x12345678))
+	if spell.Field72 != 6 || spell.StateFlags != 0x12345678 {
+		t.Fatalf("spell fields = %d/%#x, want 6/%#x", spell.Field72, spell.StateFlags, uint32(0x12345678))
 	}
 	if target.HealthData.Cur != 4 || target.HealthData.Max != 99 || target.Damage != unsafe.Pointer(&newDamage) {
 		t.Fatalf("target fields changed unexpectedly: %#v", target)
@@ -132,7 +132,7 @@ func TestUndeadKillerCollideNative4EBD40BindsPartialBudgetFields(t *testing.T) {
 }
 
 func TestUndeadKillerCollideNative4EBD40ConsumedBudgetReloadsAfterDelete(t *testing.T) {
-	spell := &DurSpell{Field72: -3, Flags88: 0xabcdef01}
+	spell := &DurSpell{Field72: -3, StateFlags: 0xabcdef01}
 	data := &UndeadKillerCollideData{Spell: spell}
 	source := &Object{CollideData: unsafe.Pointer(data)}
 	target := &Object{
@@ -167,8 +167,8 @@ func TestUndeadKillerCollideNative4EBD40ConsumedBudgetReloadsAfterDelete(t *test
 	if spell.Field72 != math.MinInt32+2 {
 		t.Fatalf("remaining = %d, want %d", spell.Field72, int32(math.MinInt32+2))
 	}
-	if spell.Flags88 != 0xabcdef01 {
-		t.Fatalf("flags = %#x, want %#x", spell.Flags88, uint32(0xabcdef01))
+	if spell.StateFlags != 0xabcdef01 {
+		t.Fatalf("flags = %#x, want %#x", spell.StateFlags, uint32(0xabcdef01))
 	}
 	if !reflect.DeepEqual(events, []string{"damage", "delete"}) {
 		t.Fatalf("events = %v", events)

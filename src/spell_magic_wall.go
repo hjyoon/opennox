@@ -260,7 +260,7 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 	}
 	var wallSpell *server.DurSpell
 	for it := sp.s.Spells.Dur.List; it != nil; it = it.Next {
-		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster == caster && it.Flags88&0x1 == 0 {
+		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster == caster && it.StateFlags&0x1 == 0 {
 			wallSpell = it
 			break
 		}
@@ -301,7 +301,7 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 	if caster == nil || caster.ObjFlags&0x8020 != 0 {
 		return 1
 	}
-	if !sp.s.MapTraceRay9(spl.Pos, spl.Pos2) {
+	if !sp.s.MapTraceRay9(spl.Pos, spl.AimPos) {
 		if !caster.Class().Has(object.ClassPlayer) {
 			return 1
 		}
@@ -309,11 +309,11 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 		sp.s.NetInformTextMsg(ud.Player.PlayerIndex(), 0, 2)
 		return 1
 	}
-	dpos := spl.Pos2.Sub(spl.Pos)
+	dpos := spl.AimPos.Sub(spl.Pos)
 	aimAngle := legacy.Nox_xxx_math_509ED0(dpos)
 	aimDirection := legacy.Nox_xxx_math_509EA0(aimAngle)
-	x1 := int(spl.Pos2.X) / common.GridStep
-	y1 := int(spl.Pos2.Y) / common.GridStep
+	x1 := int(spl.AimPos.X) / common.GridStep
+	y1 := int(spl.AimPos.Y) / common.GridStep
 	if ((x1 + y1) & 1) == 1 {
 		x1++
 	}
@@ -340,7 +340,7 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 			}
 		}
 	}
-	spl.Frame68 = sp.s.Frame() + durationFrames
+	spl.ExpirationFrame = sp.s.Frame() + durationFrames
 	return 0
 }
 

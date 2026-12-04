@@ -58,13 +58,13 @@ func TestPlayerCancelSpellsExport4FEAE0PreservesNativePointers(t *testing.T) {
 	t.Cleanup(freeC)
 
 	recordA.Caster = other
-	recordA.Flags88 = 0x12345620
+	recordA.StateFlags = 0x12345620
 	recordA.Next = recordB
 	recordB.Caster = caster
-	recordB.Flags88 = 0x89abcdee
+	recordB.StateFlags = 0x89abcdee
 	recordB.Next = recordC
 	recordC.Caster = caster
-	recordC.Flags88 = 0xfedcba40
+	recordC.StateFlags = 0xfedcba40
 	srv.Spells.Dur.List = recordA
 	requirePlayerCancelSpellsLegacyPointers4FEAE0(t,
 		unsafe.Pointer(caster), unsafe.Pointer(other),
@@ -72,9 +72,9 @@ func TestPlayerCancelSpellsExport4FEAE0PreservesNativePointers(t *testing.T) {
 	)
 
 	got := playerCancelSpellsExportCall4FEAE0(caster)
-	if got != 0 || recordA.Flags88 != 0x12345620 || recordB.Flags88 != 0x89abcdef || recordC.Flags88 != 0xfedcba41 {
+	if got != 0 || recordA.StateFlags != 0x12345620 || recordB.StateFlags != 0x89abcdef || recordC.StateFlags != 0xfedcba41 {
 		t.Fatalf("result/flags = %d/%#x/%#x/%#x, want 0/0x12345620/0x89abcdef/0xfedcba41",
-			got, recordA.Flags88, recordB.Flags88, recordC.Flags88)
+			got, recordA.StateFlags, recordB.StateFlags, recordC.StateFlags)
 	}
 	runtime.KeepAlive(caster)
 	runtime.KeepAlive(other)
@@ -87,12 +87,12 @@ func TestPlayerCancelSpellsExport4FEAE0MatchesNilCaster(t *testing.T) {
 	srv := usePlayerCancelSpellsLegacyServer4FEAE0(t)
 	record, freeRecord := alloc.NewHigh(server.DurSpell{})
 	t.Cleanup(freeRecord)
-	record.Flags88 = 0x87654320
+	record.StateFlags = 0x87654320
 	srv.Spells.Dur.List = record
 	requirePlayerCancelSpellsLegacyPointers4FEAE0(t, unsafe.Pointer(record))
 
-	if got := playerCancelSpellsExportCall4FEAE0(nil); got != 0 || record.Flags88 != 0x87654321 {
-		t.Fatalf("result/flags = %d/%#x, want 0/0x87654321", got, record.Flags88)
+	if got := playerCancelSpellsExportCall4FEAE0(nil); got != 0 || record.StateFlags != 0x87654321 {
+		t.Fatalf("result/flags = %d/%#x, want 0/0x87654321", got, record.StateFlags)
 	}
 	runtime.KeepAlive(record)
 }

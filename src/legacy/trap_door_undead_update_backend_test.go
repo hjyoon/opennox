@@ -56,7 +56,7 @@ func TestUndeadKillerNativeCancellationBeforeClock53E190(t *testing.T) {
 	data := (*server.UndeadKillerCollideData)(unsafe.Pointer(&dataFrame[32]))
 	spellFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.DurSpell{}))
 	spell := (*server.DurSpell)(unsafe.Pointer(&spellFrame[32]))
-	*spell = server.DurSpell{Flags88: 0x101}
+	*spell = server.DurSpell{StateFlags: 0x101}
 	*data = server.UndeadKillerCollideData{Spell: spell}
 	source.CollideData = unsafe.Pointer(data)
 	h := undeadKillerUpdateRawRuntime53E190()

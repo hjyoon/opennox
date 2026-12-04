@@ -188,7 +188,7 @@ func TestChannelLifePublicCNativeComposition52F460(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_CHANNEL_LIFE), Level: c.Level, Source: target, Caster: caster, GlyphCastMode: c.Mode, GlyphAnchor: caster, Target: target, Pos: types.Ptf(300, 300), Pos2: types.Ptf(310, 310), Frame60: 140, Frame64: 141, Frame68: 0x87654321, Field72: int32(c.Fraction), Field76: 0x55aa, Flags88: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_CHANNEL_LIFE), Level: c.Level, Source: target, Caster: caster, GlyphCastMode: c.Mode, GlyphAnchor: caster, Target: target, Pos: types.Ptf(300, 300), AimPos: types.Ptf(310, 310), StartFrame: 140, InitializationMarker: 141, ExpirationFrame: 0x87654321, Field72: int32(c.Fraction), Field76: 0x55aa, StateFlags: 0x77556601}
 	if c.TargetNil {
 		r.Target = nil
 	}

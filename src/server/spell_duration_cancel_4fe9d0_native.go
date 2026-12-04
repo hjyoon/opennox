@@ -80,10 +80,10 @@ func spellDurationCancelServerDeps4FE9D0(sp *SpellsDuration) spellDurationCancel
 			return record.Next
 		},
 		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		storeFlagsLowByte: func(record *DurSpell, flags byte) {
-			record.Flags88 = record.Flags88&^0xff | uint32(flags)
+			record.StateFlags = record.StateFlags&^0xff | uint32(flags)
 		},
 	}
 }
@@ -91,7 +91,7 @@ func spellDurationCancelServerDeps4FE9D0(sp *SpellsDuration) spellDurationCancel
 // SpellDurationCancel4FE9D0 binds GAME.EXE 004FE9D0 to native-width duration,
 // object, update-data, and player pointers. Field access stays raw so no
 // nil/dead-object guard is added around the executable's original fault
-// boundaries. Only the low byte of Flags88 is updated and returned.
+// boundaries. Only the low byte of StateFlags is updated and returned.
 //
 //go:noinline
 func (sp *SpellsDuration) SpellDurationCancel4FE9D0(record *DurSpell) byte {

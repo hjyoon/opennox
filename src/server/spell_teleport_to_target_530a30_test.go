@@ -34,18 +34,18 @@ func TestSpellTeleportToTargetCreate530A30(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var calls []string
-			record := &DurSpell{Caster: caster, Target: target, Pos2: types.Ptf(50, 60), Level: 2}
+			record := &DurSpell{Caster: caster, Target: target, AimPos: types.Ptf(50, 60), Level: 2}
 			rt := SpellTeleportToTargetRuntime530A30{
 				TileBlocksTeleport: func(pos *types.Pointf) bool {
 					calls = append(calls, "tile")
-					if *pos != record.Pos2 {
+					if *pos != record.AimPos {
 						t.Fatalf("tile point = %v", *pos)
 					}
 					return tc.blocked
 				},
 				TraceRay9: func(from, to types.Pointf) bool {
 					calls = append(calls, "ray")
-					if from != target.PosVec || to != record.Pos2 {
+					if from != target.PosVec || to != record.AimPos {
 						t.Fatalf("ray = %v to %v", from, to)
 					}
 					return tc.clear
@@ -79,8 +79,8 @@ func TestSpellTeleportToTargetCreate530A30(t *testing.T) {
 				},
 				Frame: func() uint32 { calls = append(calls, "frame"); return 100 },
 			}
-			if got := SpellTeleportToTargetCreate530A30(record, rt); got != tc.want || record.Frame68 != tc.wantFrame {
-				t.Fatalf("create/frame = %d/%d, want %d/%d", got, record.Frame68, tc.want, tc.wantFrame)
+			if got := SpellTeleportToTargetCreate530A30(record, rt); got != tc.want || record.ExpirationFrame != tc.wantFrame {
+				t.Fatalf("create/frame = %d/%d, want %d/%d", got, record.ExpirationFrame, tc.want, tc.wantFrame)
 			}
 			if !reflect.DeepEqual(calls, tc.wantCalls) {
 				t.Fatalf("calls = %v, want %v", calls, tc.wantCalls)
@@ -91,16 +91,16 @@ func TestSpellTeleportToTargetCreate530A30(t *testing.T) {
 
 func TestSpellTeleportToTargetCreateDefaultsTargetAndKeepsNativePointer(t *testing.T) {
 	caster := &Object{PosVec: types.Ptf(10, 20)}
-	record := &DurSpell{Caster: caster, Pos2: types.Ptf(11, 21), Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
+	record := &DurSpell{Caster: caster, AimPos: types.Ptf(11, 21), Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 	rt := SpellTeleportToTargetRuntime530A30{
 		TileBlocksTeleport: func(*types.Pointf) bool { return false },
-		TraceRay9:          func(from, to types.Pointf) bool { return from == caster.PosVec && to == record.Pos2 },
+		TraceRay9:          func(from, to types.Pointf) bool { return from == caster.PosVec && to == record.AimPos },
 		CoopMode:           func() bool { return false },
 		Frame:              func() uint32 { return 10 },
 	}
 	if got := SpellTeleportToTargetCreate530A30(record, rt); got != 0 || record.Target != caster ||
-		record.Frame68 != 11 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
-		t.Fatalf("create = %d, target = %p, frame = %d, sentinel = %#x", got, record.Target, record.Frame68, math.Float32bits(record.Pos.X))
+		record.ExpirationFrame != 11 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
+		t.Fatalf("create = %d, target = %p, frame = %d, sentinel = %#x", got, record.Target, record.ExpirationFrame, math.Float32bits(record.Pos.X))
 	}
 }
 
@@ -115,7 +115,7 @@ func TestSpellTeleportToTargetUpdate530B70Gates(t *testing.T) {
 		{"nil caster", DurSpell{Target: target}, 1},
 		{"dead target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDead}}, 1},
 		{"destroyed caster", DurSpell{Caster: &Object{ObjFlags: object.FlagDestroyed}, Target: target}, 1},
-		{"wrong frame", DurSpell{Caster: caster, Target: target, Frame68: 103}, 0},
+		{"wrong frame", DurSpell{Caster: caster, Target: target, ExpirationFrame: 103}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := SpellTeleportToTargetUpdate530B70(&tc.record,
@@ -139,7 +139,7 @@ func TestSpellTeleportToTargetUpdate530B70Anchored(t *testing.T) {
 			heard = true
 		},
 	}
-	if got := SpellTeleportToTargetUpdate530B70(&DurSpell{Caster: caster, Target: target, Frame68: 101}, rt); got != 1 || !heard {
+	if got := SpellTeleportToTargetUpdate530B70(&DurSpell{Caster: caster, Target: target, ExpirationFrame: 101}, rt); got != 1 || !heard {
 		t.Fatalf("anchored update = %d, heard = %t", got, heard)
 	}
 }
@@ -167,7 +167,7 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 			wakeData := &TeleportWakeCollideData{}
 			wake := &Object{CollideData: unsafe.Pointer(wakeData)}
 			record := &DurSpell{Caster: caster, Target: target, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET),
-				Pos2: types.Ptf(30, 40), Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0), Frame68: 101}
+				AimPos: types.Ptf(30, 40), Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0), ExpirationFrame: 101}
 			var calls []string
 			rt := SpellTeleportToTargetRuntime530A30{
 				Frame:    func() uint32 { return 100 },
@@ -181,7 +181,7 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 				},
 				CreateAt: func(obj, owner *Object, pos types.Pointf) {
 					calls = append(calls, "create wake")
-					if obj != wake || owner != target || pos != (types.Ptf(10, 20)) || wakeData.Destination != record.Pos2 {
+					if obj != wake || owner != target || pos != (types.Ptf(10, 20)) || wakeData.Destination != record.AimPos {
 						t.Fatalf("wake = %p %p %v %v", obj, owner, pos, wakeData.Destination)
 					}
 				},
@@ -210,7 +210,7 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 				},
 				Teleport: func(obj *Object, pos types.Pointf) {
 					calls = append(calls, "teleport")
-					if obj != target || pos != record.Pos2 {
+					if obj != target || pos != record.AimPos {
 						t.Fatalf("teleport = %p %v", obj, pos)
 					}
 					obj.PosVec = pos
@@ -222,8 +222,8 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 					}
 				},
 			}
-			if got := SpellTeleportToTargetUpdate530B70(record, rt); got != 1 || target.PosVec != record.Pos2 ||
-				wakeData.Destination != record.Pos2 || wake.StateFrame != 130 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
+			if got := SpellTeleportToTargetUpdate530B70(record, rt); got != 1 || target.PosVec != record.AimPos ||
+				wakeData.Destination != record.AimPos || wake.StateFrame != 130 || math.Float32bits(record.Pos.X) != 0x3fdccccc {
 				t.Fatalf("result = %d, target = %v, wake = %v/%d", got, target.PosVec, wakeData.Destination, wake.StateFrame)
 			}
 			if !reflect.DeepEqual(calls, tc.wantCalls) {

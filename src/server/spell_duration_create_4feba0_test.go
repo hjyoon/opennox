@@ -30,19 +30,19 @@ type spellDurationCreateAcceptState4FEBA0 struct {
 }
 
 type spellDurationCreateRecordState4FEBA0 struct {
-	spell, level     uint32
-	second, third    uint64
-	sub108, sub104   uint64
-	mode             uint32
-	anchor           uint64
-	x, y             float32
-	field36          uint32
-	target           uint64
-	acceptX, acceptY float32
-	create, update   uint64
-	destroy          uint64
-	frame60, frame64 uint32
-	frame68, flags   uint32
+	spell, level           uint32
+	second, third          uint64
+	sub108, sub104         uint64
+	mode                   uint32
+	anchor                 uint64
+	x, y                   float32
+	field36                uint32
+	target                 uint64
+	acceptX, acceptY       float32
+	create, update         uint64
+	destroy                uint64
+	startFrame, frame64    uint32
+	expirationFrame, flags uint32
 }
 
 type spellDurationCreateWorld4FEBA0 struct {
@@ -325,11 +325,11 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			w.observe(fmt.Sprintf("duration:%x", value))
 			return value
 		},
-		StoreFrame60: func(record uint64, value uint32) {
+		StoreStartFrame: func(record uint64, value uint32) {
 			w.observe(fmt.Sprintf("store-frame60:%x:%d", record, value))
-			w.record(record).frame60 = value
+			w.record(record).startFrame = value
 		},
-		StoreFrame64: func(record uint64, value uint32) {
+		StoreInitializationMarker: func(record uint64, value uint32) {
 			w.observe(fmt.Sprintf("store-frame64:%x:%d", record, value))
 			w.record(record).frame64 = value
 		},
@@ -338,9 +338,9 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			state := w.record(record)
 			state.flags = state.flags&^0xff | uint32(value)
 		},
-		StoreFrame68: func(record uint64, value uint32) {
+		StoreExpirationFrame: func(record uint64, value uint32) {
 			w.observe(fmt.Sprintf("store-frame68:%x:%d", record, value))
-			w.record(record).frame68 = value
+			w.record(record).expirationFrame = value
 		},
 		AddRecord: func(record uint64) {
 			w.observe(fmt.Sprintf("add:%x", record))
@@ -406,8 +406,8 @@ func TestSpellDurationCreate4FEBA0ExactSuccessOrderAndWrites(t *testing.T) {
 		x: 30.75, y: -40.5,
 		target: spellDurationCreateTarget4FEBA0, acceptX: -50.25, acceptY: 60.5,
 		create: spellDurationCreateCreate4FEBA0, update: spellDurationCreateUpdate4FEBA0,
-		destroy: spellDurationCreateDestroy4FEBA0,
-		frame60: 100, frame64: 101, frame68: 86, flags: 0xa1b2c300,
+		destroy:    spellDurationCreateDestroy4FEBA0,
+		startFrame: 100, frame64: 101, expirationFrame: 86, flags: 0xa1b2c300,
 	}
 	if got := w.records[spellDurationCreateRecord4FEBA0]; !reflect.DeepEqual(got, wantRecord) {
 		t.Fatalf("record = %#v, want %#v", got, wantRecord)

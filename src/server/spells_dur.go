@@ -12,35 +12,35 @@ import (
 // DurSpell is the native counterpart of the 120-byte GAME.EXE duration record.
 // Pointer fields use native width. Offsets refer to the PE32 record.
 type DurSpell struct {
-	ID              uint16         // 0, 0
-	_               uint16         // 0, 2
-	Spell           uint32         // 1, 4
-	Level           uint32         // 2, 8
-	Source          *Object        // PE32 offset 0x0C.
-	Caster          *Object        // PE32 offset 0x10.
-	GlyphCastMode   uint32         // PE32 offset 0x14.
-	GlyphAnchor     *Object        // PE32 offset 0x18.
-	Pos             types.Pointf   // 7, 28
-	Field36         uint32         // 9, 36
-	Field40         uint32         // 10, 40
-	Field44         uint32         // 11, 44
-	Target          *Object        // PE32 offset 0x30.
-	Pos2            types.Pointf   // 13, 52
-	Frame60         uint32         // 15, 60
-	Frame64         uint32         // 16, 64
-	Frame68         uint32         // 17, 68
-	Field72         int32          // 18, 72
-	Field76         uintptr        // 19, 76
-	Field80         uint32         // 20, 80
-	Field84         uint32         // 21, 84
-	Flags88         uint32         // 22, 88
-	Create          unsafe.Pointer // 23, 92
-	Update          unsafe.Pointer // 24, 96
-	Destroy         unsafe.Pointer // 25, 100
-	PreviousRayHead *DurSpell      // PE32 offset 0x68.
-	CurrentRayHead  *DurSpell      // PE32 offset 0x6C.
-	Prev            *DurSpell      // 28, 112
-	Next            *DurSpell      // 29, 116
+	ID                   uint16         // 0, 0
+	_                    uint16         // 0, 2
+	Spell                uint32         // 1, 4
+	Level                uint32         // 2, 8
+	Source               *Object        // PE32 offset 0x0C.
+	Caster               *Object        // PE32 offset 0x10.
+	GlyphCastMode        uint32         // PE32 offset 0x14.
+	GlyphAnchor          *Object        // PE32 offset 0x18.
+	Pos                  types.Pointf   // 7, 28
+	Field36              uint32         // 9, 36
+	Field40              uint32         // 10, 40
+	Field44              uint32         // 11, 44
+	Target               *Object        // PE32 offset 0x30.
+	AimPos               types.Pointf   // PE32 offset 0x34. Position passed in the spell acceptance argument.
+	StartFrame           uint32         // PE32 offset 0x3C. Frame sampled when the duration record starts.
+	InitializationMarker uint32         // PE32 offset 0x40. Initially a frame sample. Firewalk increments it after recording its first position.
+	ExpirationFrame      uint32         // PE32 offset 0x44. Expiry check is disabled when this equals StartFrame.
+	Field72              int32          // 18, 72
+	Field76              uintptr        // 19, 76
+	Field80              uint32         // 20, 80
+	Field84              uint32         // 21, 84
+	StateFlags           uint32         // PE32 offset 0x58. The low byte holds lifecycle and spell-specific flags.
+	Create               unsafe.Pointer // 23, 92
+	Update               unsafe.Pointer // 24, 96
+	Destroy              unsafe.Pointer // 25, 100
+	PreviousRayHead      *DurSpell      // PE32 offset 0x68.
+	CurrentRayHead       *DurSpell      // PE32 offset 0x6C.
+	Prev                 *DurSpell      // 28, 112
+	Next                 *DurSpell      // 29, 116
 }
 
 func (sp *DurSpell) C() unsafe.Pointer {

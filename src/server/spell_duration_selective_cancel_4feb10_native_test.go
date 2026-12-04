@@ -134,9 +134,9 @@ func TestSpellCancelDurSpellNative4FEB10PreservesPointersAndRepeatedCasterLoad(t
 func TestSpellCancelDurSpell4FEB10ServerBinding(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
-	recordA := &DurSpell{Spell: 67, Caster: caster, Flags88: 0x12345620}
-	recordB := &DurSpell{Spell: 75, Caster: other, Flags88: 0x89abcdee}
-	recordC := &DurSpell{Spell: 114, Caster: caster, Flags88: 0xfedcba40}
+	recordA := &DurSpell{Spell: 67, Caster: caster, StateFlags: 0x12345620}
+	recordB := &DurSpell{Spell: 75, Caster: other, StateFlags: 0x89abcdee}
+	recordC := &DurSpell{Spell: 114, Caster: caster, StateFlags: 0xfedcba40}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	durations := SpellsDuration{List: recordA}
@@ -147,9 +147,9 @@ func TestSpellCancelDurSpell4FEB10ServerBinding(t *testing.T) {
 
 	got := durations.SpellCancelDurSpell4FEB10(75, caster)
 
-	if got != 0 || recordA.Flags88 != 0x12345620 || recordB.Flags88 != 0x89abcdee || recordC.Flags88 != 0xfedcba41 {
+	if got != 0 || recordA.StateFlags != 0x12345620 || recordB.StateFlags != 0x89abcdee || recordC.StateFlags != 0xfedcba41 {
 		t.Fatalf("result/flags = %d/%#x/%#x/%#x, want 0/0x12345620/0x89abcdee/0xfedcba41",
-			got, recordA.Flags88, recordB.Flags88, recordC.Flags88)
+			got, recordA.StateFlags, recordB.StateFlags, recordC.StateFlags)
 	}
 	runtime.KeepAlive(caster)
 	runtime.KeepAlive(other)
@@ -157,34 +157,34 @@ func TestSpellCancelDurSpell4FEB10ServerBinding(t *testing.T) {
 
 func TestSpellCancelDurSpell4FEB10ServerBindingSignedDword(t *testing.T) {
 	caster := new(Object)
-	record := &DurSpell{Spell: uint32(0x80000000), Caster: caster, Flags88: 0x76543210}
+	record := &DurSpell{Spell: uint32(0x80000000), Caster: caster, StateFlags: 0x76543210}
 	durations := SpellsDuration{List: record}
 
-	if got := durations.SpellCancelDurSpell4FEB10(math.MinInt32, caster); got != 0 || record.Flags88 != 0x76543211 {
-		t.Fatalf("result/flags = %d/%#x, want 0/0x76543211", got, record.Flags88)
+	if got := durations.SpellCancelDurSpell4FEB10(math.MinInt32, caster); got != 0 || record.StateFlags != 0x76543211 {
+		t.Fatalf("result/flags = %d/%#x, want 0/0x76543211", got, record.StateFlags)
 	}
 	runtime.KeepAlive(caster)
 }
 
 func TestSpellCancelDurSpell4FEB10CancelForBinding(t *testing.T) {
 	caster := new(Object)
-	record := &DurSpell{Spell: 67, Caster: caster, Flags88: 0xabcdef20}
+	record := &DurSpell{Spell: 67, Caster: caster, StateFlags: 0xabcdef20}
 	durations := SpellsDuration{List: record}
 
 	durations.CancelFor(spell.ID(67), caster)
 
-	if record.Flags88 != 0xabcdef21 {
-		t.Fatalf("flags = %#x, want 0xabcdef21", record.Flags88)
+	if record.StateFlags != 0xabcdef21 {
+		t.Fatalf("flags = %#x, want 0xabcdef21", record.StateFlags)
 	}
 	runtime.KeepAlive(caster)
 }
 
 func TestSpellCancelDurSpell4FEB10ServerBindingMatchesNilCasterAndEmpty(t *testing.T) {
-	record := &DurSpell{Spell: 67, Flags88: 0x87654320}
+	record := &DurSpell{Spell: 67, StateFlags: 0x87654320}
 	durations := SpellsDuration{List: record}
 
-	if got := durations.SpellCancelDurSpell4FEB10(67, nil); got != 0 || record.Flags88 != 0x87654321 {
-		t.Fatalf("result/flags = %d/%#x, want 0/0x87654321", got, record.Flags88)
+	if got := durations.SpellCancelDurSpell4FEB10(67, nil); got != 0 || record.StateFlags != 0x87654321 {
+		t.Fatalf("result/flags = %d/%#x, want 0/0x87654321", got, record.StateFlags)
 	}
 	var empty SpellsDuration
 	if got := empty.SpellCancelDurSpell4FEB10(75, new(Object)); got != 0 {

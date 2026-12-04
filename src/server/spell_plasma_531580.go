@@ -61,7 +61,7 @@ func SpellPlasmaCreate531580(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 	}
 	if wand.UseData.AsWand().Flags&4 != 0 {
 		rt.StoreWeapon(record, wand)
-		record.Flags88 |= 2
+		record.StateFlags |= 2
 	}
 	return 0
 }
@@ -124,7 +124,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		*rt.HecubahOrbType = rt.LookupType("HecubahWithOrb")
 	}
 	caster := record.Caster
-	if caster == nil || uint8(record.Flags88)&0x20 != 0 ||
+	if caster == nil || uint8(record.StateFlags)&0x20 != 0 ||
 		uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
 		return 1
 	}
@@ -204,7 +204,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 	}
 	if uint32(record.Field76) == 0 {
 		searchTime := plasmaBalanceRuntime531600("PlasmaSearchTime", rt)
-		record.Frame68 = rt.Frame() + uint32(searchTime)
+		record.ExpirationFrame = rt.Frame() + uint32(searchTime)
 	}
 	if wand := rt.LoadWeapon(record); wand != nil {
 		data := wand.UseData.AsWand()

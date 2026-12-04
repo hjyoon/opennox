@@ -22,7 +22,7 @@ func spellOvalShieldServerHooks531490(s *Server, runtime SpellOvalShieldRuntime5
 		applyBuff: runtime.ApplyBuff,
 		loadFrame: s.Frame,
 		storeFrame: func(record *DurSpell, frame uint32) {
-			record.Frame68 = frame
+			record.ExpirationFrame = frame
 		},
 		testBuff: func(target *Object, buff int32) int32 {
 			return target.UnitBuffTest4FF350(buff)

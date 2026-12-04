@@ -22,7 +22,7 @@ type swapOriginalInput530CA0 struct {
 	Kind       string       `json:"kind"`
 	Coop       bool         `json:"coop"`
 	Flag       uint32       `json:"flag"`
-	Flags88    uint32       `json:"flags88"`
+	StateFlags uint32       `json:"flags88"`
 	Level      uint32       `json:"level"`
 	Timer      uint32       `json:"timer"`
 	Frame      uint32       `json:"frame"`
@@ -97,9 +97,9 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		}
 		return objects[i]
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_SWAP), Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target), Frame68: input.Timer, GlyphCastMode: input.Flag, Flags88: input.Flags88}
+	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_SWAP), Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target), ExpirationFrame: input.Timer, GlyphCastMode: input.Flag, StateFlags: input.StateFlags}
 	if input.Kind == "create" {
-		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
+		rb.allow(unsafe.Pointer(&record.ExpirationFrame), unsafe.Sizeof(record.ExpirationFrame))
 	}
 	switch input.Mutation.Action {
 	case "target-b":
@@ -165,7 +165,7 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 			objectUpdates[i], updatePlayers[i] = updateIndex(o.UpdateData), playerIndex(updates[i].Player)
 			dimensions[i] = [2]uint16{players[i].ViewportHalfWidth, players[i].ViewportHalfHeight}
 		}
-		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.Flags88, "timer": record.Frame68, "frame": frame, "positions": positions, "classes": classes, "subclasses": subclasses, "flags": flags, "buffs": buffs, "object_updates": objectUpdates, "update_players": updatePlayers, "dimensions": dimensions}
+		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.StateFlags, "timer": record.ExpirationFrame, "frame": frame, "positions": positions, "classes": classes, "subclasses": subclasses, "flags": flags, "buffs": buffs, "object_updates": objectUpdates, "update_players": updatePlayers, "dimensions": dimensions}
 	}
 	calls := make(map[string]int)
 	mutated := false

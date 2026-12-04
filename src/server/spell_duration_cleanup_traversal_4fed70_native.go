@@ -29,7 +29,7 @@ func spellDurationCleanupTraversalServerDeps4FED70(
 			return sp.List
 		},
 		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next

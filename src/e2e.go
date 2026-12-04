@@ -3349,10 +3349,10 @@ func (sc *e2eScenario) AssertOvalShieldUpdate(name string) {
 			return
 		}
 		if record.Target != player || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
-			math.Float32bits(record.Pos.X) != 0x3fdccccc || record.Flags88&1 != 0 ||
+			math.Float32bits(record.Pos.X) != 0x3fdccccc || record.StateFlags&1 != 0 ||
 			!player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
 			e2eError(fmt.Errorf("OVAL SHIELD update state: found=%t record=%p target=%p flags=%#x pos-bits=%#x buff=%t",
-				found, record, record.Target, record.Flags88, math.Float32bits(record.Pos.X),
+				found, record, record.Target, record.StateFlags, math.Float32bits(record.Pos.X),
 				player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD)))
 			return
 		}
@@ -3501,7 +3501,7 @@ func (sc *e2eScenario) ArmFirewalk(name string) {
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_FIREWALK) ||
 			record.Target != player || record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
-			record.Frame60 != record.Frame64 {
+			record.StartFrame != record.InitializationMarker {
 			e2eError(fmt.Errorf("FIREWALK creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -3526,13 +3526,13 @@ func (sc *e2eScenario) AssertFirewalkUpdate(name string) {
 				break
 			}
 		}
-		if !found || record.Target != player || record.Frame64 != record.Frame60+1 ||
+		if !found || record.Target != player || record.InitializationMarker != record.StartFrame+1 ||
 			record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
 			math.Float32bits(record.Pos.X) != 0x3fdccccc ||
 			math.Float32frombits(uint32(record.Field72)) != player.PosVec.X ||
 			math.Float32frombits(uint32(record.Field76)) != player.PosVec.Y {
 			e2eError(fmt.Errorf("FIREWALK update state: found=%t record=%p target=%p frame=%d/%d pos-bits=%#x previous=(%g,%g) player=%v",
-				found, record, record.Target, record.Frame60, record.Frame64,
+				found, record, record.Target, record.StartFrame, record.InitializationMarker,
 				math.Float32bits(record.Pos.X), math.Float32frombits(uint32(record.Field72)),
 				math.Float32frombits(uint32(record.Field76)), player.PosVec))
 			return
@@ -3991,7 +3991,7 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 		e2e.energyBoltFrame = noxServer.Frame()
 		e2e.energyBoltHealth = target.HealthData.Cur
 		e2eLog.Printf("ENERGY BOLT ARMED: record=%p target=%p initial=%p frame=%d expiry=%d health=%d", record,
-			target, record.Target, e2e.energyBoltFrame, record.Frame68, e2e.energyBoltHealth)
+			target, record.Target, e2e.energyBoltFrame, record.ExpirationFrame, e2e.energyBoltHealth)
 	})
 }
 
@@ -4092,7 +4092,7 @@ func (sc *e2eScenario) AssertEnergyBoltUpdateAndCancel(name string) {
 		player := noxServer.Players.HostUnit()
 		rt := noxServer.spells.duration.energyBoltRuntime52E820()
 		e2eLog.Printf("ENERGY BOLT CHECK: spell=%d caster=%p flags=%#x expiry=%d cursor=%p enemy=%t front=%t interact=%t target_flags=%#x player=%v target=%v",
-			record.Spell, record.Caster, record.GlyphCastMode, record.Frame68,
+			record.Spell, record.Caster, record.GlyphCastMode, record.ExpirationFrame,
 			player.UpdateDataPlayer().CursorTarget, rt.IsEnemy(player, target), rt.InFront(player, target),
 			rt.CanInteract(player, target), uint32(target.ObjFlags), player.PosVec, target.PosVec)
 		if !linked || record.Target != target || noxServer.spells.duration.durationRayTargets[record] != target ||
@@ -4345,14 +4345,14 @@ func (sc *e2eScenario) ArmBlink(name string) {
 			return
 		}
 		// E2E actions run between game updates. Defer the callback by one
-		// full tick so Frame68-1 matches the next server update frame.
-		record.Frame68 = noxServer.Frame() + 2
+		// full tick so ExpirationFrame-1 matches the next server update frame.
+		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.blinkPlayer = player
 		e2e.blinkRecord = record
 		e2e.blinkFrame = noxServer.Frame()
 		e2e.blinkOrigin = player.PosVec
 		e2eLog.Printf("BLINK ARMED: record=%p target=%p frame=%d trigger=%d origin=%v",
-			record, player, e2e.blinkFrame, record.Frame68-1, player.PosVec)
+			record, player, e2e.blinkFrame, record.ExpirationFrame-1, player.PosVec)
 	})
 }
 
@@ -4420,12 +4420,12 @@ func (sc *e2eScenario) ArmSwap(name string) {
 		// dereferenced this sentinel at +16 (the reported 0x3fdcccdc fault).
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
 		record.GlyphCastMode = 1
-		record.Frame68 = noxServer.Frame() + 2
+		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.swapCaster, e2e.swapTarget = caster, target
 		e2e.swapRecord, e2e.swapFrame = record, noxServer.Frame()
 		e2e.swapCasterOrigin, e2e.swapTargetOrigin = caster.PosVec, target.PosVec
 		e2eLog.Printf("SWAP ARMED: record=%p caster=%p target=%p frame=%d trigger=%d positions=%v/%v",
-			record, caster, target, e2e.swapFrame, record.Frame68-1,
+			record, caster, target, e2e.swapFrame, record.ExpirationFrame-1,
 			e2e.swapCasterOrigin, e2e.swapTargetOrigin)
 	})
 }
@@ -4477,7 +4477,7 @@ func (sc *e2eScenario) ArmTeleportToTarget(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_TO_TARGET) ||
-			record.Caster != player || record.Target != player || record.Pos2 != destination ||
+			record.Caster != player || record.Target != player || record.AimPos != destination ||
 			record.Create != legacy.SpellTeleportToTargetCreatePointer_530A30() ||
 			record.Update != legacy.SpellTeleportToTargetUpdatePointer_530B70() {
 			e2eError(fmt.Errorf("TELEPORT TO TARGET creation state: record=%p player=%p", record, player))
@@ -4485,7 +4485,7 @@ func (sc *e2eScenario) ArmTeleportToTarget(name string) {
 		}
 		// The old PE32 update reads this float as Target and faults at +16.
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
-		record.Frame68 = noxServer.Frame() + 2
+		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.teleportTargetPlayer, e2e.teleportTargetRecord = player, record
 		e2e.teleportTargetOrigin, e2e.teleportTargetPos = origin, destination
 		e2e.teleportTargetFrame = noxServer.Frame()
@@ -4562,7 +4562,7 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 		}
 		// The old PE32 update reads this float as Target and faults at +16.
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
-		record.Frame68 = noxServer.Frame() + 2
+		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.teleportPopPlayer, e2e.teleportPopRecord, e2e.teleportPopMarker = player, record, marker
 		e2e.teleportPopOrigin, e2e.teleportPopMarkerPos, e2e.teleportPopFrame = origin, marker.PosVec, noxServer.Frame()
 		e2eLog.Printf("TELEPORT POP ARMED: record=%p player=%p marker=%p origin=%v marker_pos=%v frame=%d",
@@ -4645,7 +4645,7 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 		}
 		// The PE32 update would interpret this float as a native target pointer.
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
-		record.Frame68 = noxServer.Frame() + 2
+		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.teleportMarkPlayer, e2e.teleportMarkRecord = player, record
 		e2e.teleportMarkOrigin, e2e.teleportMarkPos, e2e.teleportMarkFrame = origin, marker.PosVec, noxServer.Frame()
 		e2eLog.Printf("TELEPORT TO MARK ARMED: record=%p player=%p origin=%v marker_pos=%v frame=%d",

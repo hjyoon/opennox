@@ -14,7 +14,7 @@ type SpellDurationFindActiveTargetHooks4FF2D0[Record, Object comparable] struct 
 
 // SpellDurationFindActiveTarget4FF2D0 returns the first active duration-spell
 // record whose full dword spell ID and non-null target match the requested
-// values. The original loads Flags88's low byte first and gates every later
+// values. The original loads StateFlags's low byte first and gates every later
 // record access: inactive records do not load Spell, spell mismatches do not
 // load Target, and an exact target match returns without loading Next.
 //

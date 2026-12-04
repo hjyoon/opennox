@@ -26,7 +26,7 @@ func TestUndeadKillerUpdate53E190CancelledOrExpired(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			obj := &Object{StateFrame: tc.created}
 			if tc.data {
-				obj.CollideData = unsafe.Pointer(&UndeadKillerCollideData{Spell: &DurSpell{Flags88: tc.flags}})
+				obj.CollideData = unsafe.Pointer(&UndeadKillerCollideData{Spell: &DurSpell{StateFlags: tc.flags}})
 			}
 			var deleted int
 			UndeadKillerUpdate53E190(obj, tc.frame, func(got *Object) {

@@ -45,7 +45,7 @@ func TestSpellDurationDuplicate4FEE50NativeLayouts(t *testing.T) {
 		durSize: unsafe.Sizeof(DurSpell{}),
 		caster:  unsafe.Offsetof(DurSpell{}.Caster),
 		flag20:  unsafe.Offsetof(DurSpell{}.GlyphCastMode),
-		flags88: unsafe.Offsetof(DurSpell{}.Flags88),
+		flags88: unsafe.Offsetof(DurSpell{}.StateFlags),
 		next:    unsafe.Offsetof(DurSpell{}.Next),
 		spSize:  unsafe.Sizeof(SpellsDuration{}),
 		list:    unsafe.Offsetof(SpellsDuration{}.List),
@@ -66,7 +66,7 @@ func TestSpellDurationDuplicateNative4FEE50PreservesPointersAndShortCircuitOrder
 	other := new(Object)
 	recordA := &DurSpell{GlyphCastMode: 0x100}
 	recordB := &DurSpell{Spell: 0x80000000, Caster: other}
-	recordC := &DurSpell{Spell: 0x80000000, Caster: caster, Flags88: 0xffffff80}
+	recordC := &DurSpell{Spell: 0x80000000, Caster: caster, StateFlags: 0xffffff80}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	requireSpellDurationDuplicateNativePointers4FEE50(t,
@@ -106,7 +106,7 @@ func TestSpellDurationDuplicateNative4FEE50PreservesPointersAndShortCircuitOrder
 		},
 		loadFlagsLowByte: func(record *DurSpell) byte {
 			events = append(events, "flags:"+name(record))
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			events = append(events, "next:"+name(record))
@@ -134,9 +134,9 @@ func TestSpellDurationDuplicateNative4FEE50PreservesPointersAndShortCircuitOrder
 func TestSpellDurationDuplicate4FEE50ServerAndCompatibilityBindings(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
-	recordA := &DurSpell{Spell: 59, Caster: caster, Flags88: 0x12345601}
-	recordB := &DurSpell{Spell: 59, Caster: other, Flags88: 0x89abcde0}
-	recordC := &DurSpell{Spell: 59, Caster: caster, Flags88: 0xffffff80}
+	recordA := &DurSpell{Spell: 59, Caster: caster, StateFlags: 0x12345601}
+	recordB := &DurSpell{Spell: 59, Caster: other, StateFlags: 0x89abcde0}
+	recordC := &DurSpell{Spell: 59, Caster: caster, StateFlags: 0xffffff80}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	durations := SpellsDuration{List: recordA}
@@ -167,7 +167,7 @@ func TestSpellDurationDuplicate4FEE50ServerAndCompatibilityBindings(t *testing.T
 }
 
 func TestSpellDurationDuplicate4FEE50ServerNilCasterDisabledAndEmpty(t *testing.T) {
-	record := &DurSpell{Spell: 43, Flags88: 0xfffffffe}
+	record := &DurSpell{Spell: 43, StateFlags: 0xfffffffe}
 	durations := SpellsDuration{List: record}
 	if got := durations.SpellDurationDuplicate4FEE50(43, nil); got != 1 {
 		t.Fatalf("nil-caster result = %d, want canonical one", got)

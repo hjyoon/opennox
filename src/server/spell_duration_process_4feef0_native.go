@@ -24,8 +24,8 @@ type spellDurationProcessNativeDeps4FEEF0 struct {
 	loadGlyphCastMode      func(*DurSpell) uint32
 	loadGlyphAnchor        func(*DurSpell) *Object
 	storeGlyphAnchor       func(*DurSpell, *Object)
-	loadFrame68            func(*DurSpell) uint32
-	loadFrame60            func(*DurSpell) uint32
+	loadExpirationFrame    func(*DurSpell) uint32
+	loadStartFrame         func(*DurSpell) uint32
 	loadCurrentFrame       func() uint32
 	loadUpdate             func(*DurSpell) unsafe.Pointer
 	callUpdate             func(unsafe.Pointer, *DurSpell) int32
@@ -48,8 +48,8 @@ func spellDurationProcessNative4FEEF0(deps spellDurationProcessNativeDeps4FEEF0)
 			LoadGlyphCastMode:      deps.loadGlyphCastMode,
 			LoadGlyphAnchor:        deps.loadGlyphAnchor,
 			StoreGlyphAnchor:       deps.storeGlyphAnchor,
-			LoadFrame68:            deps.loadFrame68,
-			LoadFrame60:            deps.loadFrame60,
+			LoadExpirationFrame:    deps.loadExpirationFrame,
+			LoadStartFrame:         deps.loadStartFrame,
 			LoadCurrentFrame:       deps.loadCurrentFrame,
 			LoadUpdate:             deps.loadUpdate,
 			CallUpdate:             deps.callUpdate,
@@ -65,7 +65,7 @@ func spellDurationProcessServerDeps4FEEF0(
 	return spellDurationProcessNativeDeps4FEEF0{
 		loadFirst: sp.SpellDurationFirst4FE930,
 		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		loadNext: SpellDurationNextNative4FE940,
 		destroy:  runtime.Destroy,
@@ -96,11 +96,11 @@ func spellDurationProcessServerDeps4FEEF0(
 		storeGlyphAnchor: func(record *DurSpell, object *Object) {
 			record.GlyphAnchor = object
 		},
-		loadFrame68: func(record *DurSpell) uint32 {
-			return record.Frame68
+		loadExpirationFrame: func(record *DurSpell) uint32 {
+			return record.ExpirationFrame
 		},
-		loadFrame60: func(record *DurSpell) uint32 {
-			return record.Frame60
+		loadStartFrame: func(record *DurSpell) uint32 {
+			return record.StartFrame
 		},
 		loadCurrentFrame: func() uint32 {
 			return sp.s.Frame()

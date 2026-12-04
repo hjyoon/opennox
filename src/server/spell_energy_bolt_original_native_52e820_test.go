@@ -153,7 +153,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						updates[i].CursorTarget = obj(in.Cursors[i])
 						updates[i].ManaCur = in.Mana[i]
 					}
-					r := &DurSpell{Caster: obj(in.Caster), Source: obj(in.Source), GlyphCastMode: in.GlyphCastMode, Target: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, Frame68: in.Expiry, Frame60: in.Start, Pos: plasmaOriginalPoint531580(in.Position)}
+					r := &DurSpell{Caster: obj(in.Caster), Source: obj(in.Source), GlyphCastMode: in.GlyphCastMode, Target: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, ExpirationFrame: in.Expiry, StartFrame: in.Start, Pos: plasmaOriginalPoint531580(in.Position)}
 					ray := obj(in.Ray)
 					fps, frame := in.FPS, in.Frame
 					mode, center, selected, nearest := in.Mode, plasmaOriginalPoint531580(in.Center), obj(in.Selected), math.Float32frombits(in.Nearest)
@@ -188,7 +188,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 					storeScratch()
 					snapshot := func() energyBoltOriginalState52E820 {
 						loadScratch()
-						s := energyBoltOriginalState52E820{Caster: idx(r.Caster), Source: idx(r.Source), GlyphCastMode: r.GlyphCastMode, Target: idx(r.Target), Ray: idx(ray), Carry: uint32(r.Field72), Level: r.Level, Expiry: r.Frame68, Start: r.Frame60, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Mode: mode, Center: plasmaOriginalBits531580(center), Selected: idx(selected), Nearest: math.Float32bits(nearest)}
+						s := energyBoltOriginalState52E820{Caster: idx(r.Caster), Source: idx(r.Source), GlyphCastMode: r.GlyphCastMode, Target: idx(r.Target), Ray: idx(ray), Carry: uint32(r.Field72), Level: r.Level, Expiry: r.ExpirationFrame, Start: r.StartFrame, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Mode: mode, Center: plasmaOriginalBits531580(center), Selected: idx(selected), Nearest: math.Float32bits(nearest)}
 						for i := range objs {
 							o, d := &objs[i], &updates[i]
 							s.Classes[i] = uint32(o.ObjClass)
@@ -246,9 +246,9 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						case "flag20":
 							r.GlyphCastMode = 1
 						case "expiry":
-							r.Frame68 = 0x13579bdf
+							r.ExpirationFrame = 0x13579bdf
 						case "start":
-							r.Frame60 = 0xfffffff0
+							r.StartFrame = 0xfffffff0
 						case "record-position":
 							r.Pos = types.Ptf(99.25, -88.5)
 						case "fps":

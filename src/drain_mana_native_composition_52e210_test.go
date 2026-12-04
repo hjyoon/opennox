@@ -165,7 +165,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 	if mode == "full-dword" {
 		obelisk.Mana = 100000
 	}
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: previous, Pos: source.PosVec, Frame60: 150, Frame68: 0x87654321, Field72: int32(math.Float32bits(.25)), Flags88: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: previous, Pos: source.PosVec, StartFrame: 150, ExpirationFrame: 0x87654321, Field72: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
 	if mode == "full-dword" || mode == "precision-balance" {
 		r.Field72 = 0
 	}
@@ -332,7 +332,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 			t.Fatalf("allocated packet%+v want%x", p, want)
 		}
 	}
-	if r.Source != source || r.GlyphAnchor != previous || r.Flags88 != 0x77556601 || r.Frame68 != 0x87654321 || update.Player != info || targetUpdate.Player != targetInfo {
+	if r.Source != source || r.GlyphAnchor != previous || r.StateFlags != 0x77556601 || r.ExpirationFrame != 0x87654321 || update.Player != info || targetUpdate.Player != targetInfo {
 		t.Fatal("native record/update links")
 	}
 	t.Logf("actual C DrainMana %s record=%p caster=%p target=%p mana3->%d supply->%d target-mana5->%d rays%d startup=true", mode, r, source, target, update.ManaCur, obelisk.Mana, targetUpdate.ManaCur, len(packets))

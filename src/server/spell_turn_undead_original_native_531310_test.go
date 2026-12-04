@@ -127,7 +127,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 			collisions[i].Spell = other
 		}
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: in.Level, Caster: obj(in.Caster), GlyphAnchor: obj(in.Anchor), GlyphCastMode: in.Flag, Field72: int32(in.Budget), Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: in.Level, Caster: obj(in.Caster), GlyphAnchor: obj(in.Anchor), GlyphCastMode: in.Flag, Field72: int32(in.Budget), Pos: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	head, current := in.Head, 3
 	lookups, attempts := 0, 0
 	coreState := func() map[string]any {

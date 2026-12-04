@@ -171,7 +171,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				players[i].PlayerInd = in.PlayerIndices[i]
 				wands[i] = WandUseData{Flags: in.Wands[i][0], Charge: uint8(in.Wands[i][1]), MaxCharge: uint8(in.Wands[i][2]), Progress: in.Wands[i][3]}
 			}
-			r := &DurSpell{Caster: obj(in.Caster), Target: obj(in.Target), Field76: uintptr(in.Grace), Frame68: in.Expiry, Flags88: in.Flags, Pos: plasmaOriginalPoint531580(in.Position)}
+			r := &DurSpell{Caster: obj(in.Caster), Target: obj(in.Target), Field76: uintptr(in.Grace), ExpirationFrame: in.Expiry, StateFlags: in.Flags, Pos: plasmaOriginalPoint531580(in.Position)}
 			weapon, ray := obj(in.Weapon), obj(in.Ray)
 			fps, frame, caches := in.FPS, in.Frame, in.Caches
 			selected, nearest := obj(in.Selected), math.Float32frombits(in.Nearest)
@@ -200,7 +200,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 			storeScratch()
 			snapshot := func() plasmaOriginalState531580 {
 				loadScratch()
-				s := plasmaOriginalState531580{Caster: idx(r.Caster), Target: idx(r.Target), Weapon: idx(weapon), Ray: idx(ray), Grace: uint32(r.Field76), Expiry: r.Frame68, Flags: r.Flags88, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Caches: caches, Selected: idx(selected), Nearest: math.Float32bits(nearest)}
+				s := plasmaOriginalState531580{Caster: idx(r.Caster), Target: idx(r.Target), Weapon: idx(weapon), Ray: idx(ray), Grace: uint32(r.Field76), Expiry: r.ExpirationFrame, Flags: r.StateFlags, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Caches: caches, Selected: idx(selected), Nearest: math.Float32bits(nearest)}
 				for i := range objs {
 					o, d, w := &objs[i], &updates[i], &wands[i]
 					s.Types[i] = o.TypeInd
@@ -257,9 +257,9 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				case "grace-zero":
 					r.Field76 = 0
 				case "expiry":
-					r.Frame68 = 0x13579bdf
+					r.ExpirationFrame = 0x13579bdf
 				case "record-flags":
-					r.Flags88 ^= 0x20
+					r.StateFlags ^= 0x20
 				case "record-position":
 					r.Pos = types.Ptf(99.25, -88.5)
 				case "fps":

@@ -64,7 +64,7 @@ func TestTeleportPopNextPublicEntryNativeRecordProbe530820(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_POP), Level: 3, Source: target, Caster: target, Target: target, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Field36: 0x13579bdf, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_POP), Level: 3, Source: target, Caster: target, Target: target, Pos: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, Field36: 0x13579bdf, StateFlags: 0x77556601}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(f.Record.C()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff) {
 		t.Fatal("native C-owned TeleportPop frames must be above4GiB")
 	}
@@ -81,13 +81,13 @@ func TestTeleportPopNextPublicEntryNativeRecordProbe530820(t *testing.T) {
 	default:
 		t.Fatal("unknown probe mode")
 	}
-	t.Logf("native TeleportPop %s record=%p target=%p expected-return=%d expected-timer=%#x", mode, &f.Record, target, want, expected.Record.Frame68)
+	t.Logf("native TeleportPop %s record=%p target=%p expected-return=%d expected-timer=%#x", mode, &f.Record, target, want, expected.Record.ExpirationFrame)
 	got := ccall.CallIntPtr(callback, f.Record.C())
 	if got != int(want) {
 		t.Fatalf("public C return=%d ordinary native Go dispatch=%d", got, want)
 	}
 	raw := func(v *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 	if !bytes.Equal(raw(f), raw(&expected)) {
-		t.Fatalf("public C record/canary differs from ordinary native Go dispatch: timer=%#x want=%#x", f.Record.Frame68, expected.Record.Frame68)
+		t.Fatalf("public C record/canary differs from ordinary native Go dispatch: timer=%#x want=%#x", f.Record.ExpirationFrame, expected.Record.ExpirationFrame)
 	}
 }

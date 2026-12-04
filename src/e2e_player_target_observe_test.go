@@ -29,8 +29,8 @@ func TestPlayerTargetObservationCopiesLiveRecordsWithoutMutation(t *testing.T) {
 	player := server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001,
 		PosVec: types.Ptf(902, 1065), HealthData: &hp, PoisonLevel: 3, UpdateData: unsafe.Pointer(&ud)}
 	sd := server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_CHARM), Level: 2, Caster: &player,
-		Target: &monster, GlyphCastMode: 5, Pos: types.Ptf(930, 1150), Pos2: types.Ptf(928, 1148),
-		Frame60: 100, Frame64: 105, Frame68: 190}
+		Target: &monster, GlyphCastMode: 5, Pos: types.Ptf(930, 1150), AimPos: types.Ptf(928, 1148),
+		StartFrame: 100, InitializationMarker: 105, ExpirationFrame: 190}
 	playerBefore, udBefore, plBefore, hpBefore := player, ud, pl, hp
 	monsterBefore, monsterHPBefore, weaponBefore, sdBefore := monster, monsterHP, weapon, sd
 	got, err := e2eReadPlayerTarget(105, &player, &sd)
@@ -45,13 +45,13 @@ func TestPlayerTargetObservationCopiesLiveRecordsWithoutMutation(t *testing.T) {
 		got.Stamina != 45 || got.State != 13 || got.EquippedWeapon.ScriptID != 1000003083 ||
 		!got.ServerGuidePresent || got.ServerGuideLevels[9] != 1 || got.CharmLevel != 2 ||
 		got.CursorTarget.ScriptID != 1000173065 || got.CursorTarget.TypeIndex != 1355 || got.CursorTarget.NetCode != 0x9123 ||
-		got.OwnedCharmCount != 1 || got.OwnedCharms[0].Target.Health != 16 || got.OwnedCharms[0].Frame68 != 190 ||
+		got.OwnedCharmCount != 1 || got.OwnedCharms[0].Target.Health != 16 || got.OwnedCharms[0].ExpirationFrame != 190 ||
 		got.CharmOutputTruncated || got.DurationScanTruncated {
 		t.Fatalf("missing actual native targeting values: %+v", got)
 	}
-	monster.PosVec.X, monsterHP.Cur, hp.Cur, pl.BeastScrollLvl[9], ud.ManaCur, sd.Frame68 = 0, 0, 0, 0, 0, 0
+	monster.PosVec.X, monsterHP.Cur, hp.Cur, pl.BeastScrollLvl[9], ud.ManaCur, sd.ExpirationFrame = 0, 0, 0, 0, 0, 0
 	if got.CursorTarget.Position.X != 927 || got.OwnedCharms[0].Target.Health != 16 ||
-		got.Player.Health != 15 || got.ServerGuideLevels[9] != 1 || got.Mana != 71 || got.OwnedCharms[0].Frame68 != 190 {
+		got.Player.Health != 15 || got.ServerGuideLevels[9] != 1 || got.Mana != 71 || got.OwnedCharms[0].ExpirationFrame != 190 {
 		t.Fatal("later original updates must not alter a copied observation")
 	}
 	if _, err := json.Marshal(got); err != nil {

@@ -250,8 +250,8 @@ func TestSpellCancellationTraversal4FCEB0ProductionBinding(t *testing.T) {
 	if got := s.SpellCancellationTraversal4FCEB0(2); got != 0 {
 		t.Fatalf("result = %d, want canonical 0", got)
 	}
-	if first.Flags88&1 == 0 || second.Flags88&1 == 0 {
-		t.Fatalf("cancel flags = %#x/%#x, want low bits set", first.Flags88, second.Flags88)
+	if first.StateFlags&1 == 0 || second.StateFlags&1 == 0 {
+		t.Fatalf("cancel flags = %#x/%#x, want low bits set", first.StateFlags, second.StateFlags)
 	}
 }
 

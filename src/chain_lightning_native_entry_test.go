@@ -57,7 +57,7 @@ func TestChainLightningPublicEntryNativeRecord(t *testing.T) {
 	frame.Record = server.DurSpell{
 		ID: 0xabcd, Spell: 43, Level: 3, GlyphCastMode: 1,
 		Pos: types.Ptf(11.5, -22.25), Field36: 0x13579bdf,
-		Frame68: 0xf1234567, Field76: 0x3fe00000, Flags88: 0x77556601,
+		ExpirationFrame: 0xf1234567, Field76: 0x3fe00000, StateFlags: 0x77556601,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(frame.Record.C()) <= 0xffffffff {
 		t.Fatal("C-owned duration record must be above4GiB")

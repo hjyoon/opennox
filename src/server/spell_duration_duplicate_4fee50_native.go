@@ -45,7 +45,7 @@ func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDup
 			return record.Caster
 		},
 		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next
@@ -55,7 +55,7 @@ func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDup
 
 // SpellDurationDuplicate4FEE50 binds GAME.EXE 004FEE50 to native-width
 // *DurSpell links and *Object caster identities. Spell and GlyphCastMode remain exact
-// dwords, while only the low Flags88 byte is observed. Empty and exhausted
+// dwords, while only the low StateFlags byte is observed. Empty and exhausted
 // paths return canonical zero, and a matching live record returns canonical
 // one before reading its Next link. Both production callers are Go-owned, so
 // no independent C/CGo ABI is retained.

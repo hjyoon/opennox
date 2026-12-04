@@ -175,7 +175,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	if caster != nil && uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
 		return 1
 	}
-	if rt.Frame()-record.Frame60 > 2 {
+	if rt.Frame()-record.StartFrame > 2 {
 		caster = record.Caster
 		if caster.HealthData != nil && rt.Frame()-caster.DamageFrame <= 1 {
 			return 1
@@ -235,7 +235,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 		rt.Audio(32, record.Target)
 	}
 	search := energyBoltConvert52E850(energyBoltSpill52E850(energyBoltBalance52E850("LightningSearchTime", rt), rt), rt)
-	record.Frame68 = rt.Frame() + uint32(search)
+	record.ExpirationFrame = rt.Frame() + uint32(search)
 	if caster = record.Caster; uint8(caster.ObjClass)&4 != 0 {
 		rt.SetPlayerState(caster, 10)
 		rt.ManaSub(record.Caster, 1)
@@ -244,7 +244,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 		}
 	}
 	if uint32(record.Target.ObjFlags)&0x8000 != 0 {
-		record.Frame68 = rt.Frame() + 1
+		record.ExpirationFrame = rt.Frame() + 1
 	}
 	return 0
 }

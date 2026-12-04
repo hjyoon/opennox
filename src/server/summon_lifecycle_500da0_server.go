@@ -92,10 +92,10 @@ func (s *Server) summonPlacement500F40(
 			return obj.PosVec.Y
 		},
 		loadTargetX: func(record *DurSpell) float32 {
-			return record.Pos2.X
+			return record.AimPos.X
 		},
 		loadTargetY: func(record *DurSpell) float32 {
-			return record.Pos2.Y
+			return record.AimPos.Y
 		},
 		trace: func(from, to types.Pointf, flags MapTraceFlags) int32 {
 			if s.MapTraceRayAt(from, to, nil, nil, flags) {
@@ -252,7 +252,7 @@ func (s *Server) SummonStart500DA0(record *DurSpell, runtime SummonRuntime500DA0
 		recordDword: recordAddressDword500DA0,
 		frame:       s.Frame,
 		storeDeadline: func(record *DurSpell, deadline uint32) {
-			record.Frame68 = deadline
+			record.ExpirationFrame = deadline
 		},
 		sendStartEffect: s.sendSummonStartEffect500DA0,
 	})
@@ -275,7 +275,7 @@ func (s *Server) SummonFinish5010D0(record *DurSpell, runtime SummonRuntime500DA
 			return uint32(obj.ObjFlags)
 		},
 		loadDeadline: func(record *DurSpell) uint32 {
-			return record.Frame68
+			return record.ExpirationFrame
 		},
 		frame: s.Frame,
 		loadSpell: func(record *DurSpell) uint32 {

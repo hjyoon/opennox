@@ -33,16 +33,16 @@ type SpellBlinkRuntime530310 struct {
 }
 
 // SpellBlinkCreate530310 follows GAME.EXE 00530310. Quest glyphs finish at
-// creation; other Blink durations schedule their update in Frame68.
+// creation; other Blink durations schedule their update in ExpirationFrame.
 func SpellBlinkCreate530310(record *DurSpell, runtime SpellBlinkRuntime530310) int32 {
 	if runtime.QuestMode() && record.GlyphCastMode == 1 {
 		return 1
 	}
 	if runtime.CoopMode() {
 		delay := runtime.TeleportDelay(record.Level - 1)
-		record.Frame68 = runtime.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
+		record.ExpirationFrame = runtime.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
 	} else {
-		record.Frame68 = runtime.Frame() + 1
+		record.ExpirationFrame = runtime.Frame() + 1
 	}
 	return 0
 }
@@ -57,7 +57,7 @@ func SpellBlinkUpdate530380(record *DurSpell, runtime SpellBlinkRuntime530310) i
 	if target == nil || uint32(target.ObjFlags)&0x8020 != 0 {
 		return 1
 	}
-	if record.Frame68-1 != runtime.Frame() {
+	if record.ExpirationFrame-1 != runtime.Frame() {
 		return 0
 	}
 	if target.HasEnchant(ENCHANT_ANCHORED) {

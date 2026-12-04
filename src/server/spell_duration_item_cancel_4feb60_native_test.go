@@ -86,8 +86,8 @@ func TestItemCancelDurSpells4FEB60ServerBinding(t *testing.T) {
 		ObjSubClass: object.SubClass(itemCancelDurSpellsSpell43Bit4FEB60 |
 			itemCancelDurSpellsSpell59Bit4FEB60),
 	}
-	record43 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), Caster: owner, Flags88: 0x12345620}
-	record59 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell59ID4FEB60), Caster: owner, Flags88: 0x89abcdee}
+	record43 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), Caster: owner, StateFlags: 0x12345620}
+	record59 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell59ID4FEB60), Caster: owner, StateFlags: 0x89abcdee}
 	record43.Next = record59
 	durations := SpellsDuration{List: record43}
 	requireItemCancelDurSpellsNativePointers4FEB60(t,
@@ -96,8 +96,8 @@ func TestItemCancelDurSpells4FEB60ServerBinding(t *testing.T) {
 
 	durations.ItemCancelDurSpells4FEB60(owner, item)
 
-	if record43.Flags88 != 0x12345621 || record59.Flags88 != 0x89abcdef {
-		t.Fatalf("flags = %#x/%#x, want 0x12345621/0x89abcdef", record43.Flags88, record59.Flags88)
+	if record43.StateFlags != 0x12345621 || record59.StateFlags != 0x89abcdef {
+		t.Fatalf("flags = %#x/%#x, want 0x12345621/0x89abcdef", record43.StateFlags, record59.StateFlags)
 	}
 	runtime.KeepAlive(owner)
 	runtime.KeepAlive(item)
@@ -108,13 +108,13 @@ func TestItemCancelDurSpells4FEB60ServerBindingForwardsNilOwner(t *testing.T) {
 		ObjClass:    object.Class(itemCancelDurSpellsClass4FEB60),
 		ObjSubClass: object.SubClass(itemCancelDurSpellsSpell43Bit4FEB60),
 	}
-	record := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), Flags88: 0x76543210}
+	record := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), StateFlags: 0x76543210}
 	durations := SpellsDuration{List: record}
 
 	durations.ItemCancelDurSpells4FEB60(nil, item)
 
-	if record.Flags88 != 0x76543211 {
-		t.Fatalf("flags = %#x, want 0x76543211", record.Flags88)
+	if record.StateFlags != 0x76543211 {
+		t.Fatalf("flags = %#x, want 0x76543211", record.StateFlags)
 	}
 }
 

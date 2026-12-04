@@ -105,8 +105,8 @@ func TestSpellChainLightningCreateDestroy52F820KeepsNativeWandPointer(t *testing
 	if got := SpellChainLightningCreate52F820(record, w.runtime()); got != 0 {
 		t.Fatalf("create = %d", got)
 	}
-	if w.weapons[record] != wand || record.Flags88&2 == 0 || record.Field72 != 0 {
-		t.Fatalf("wand sidecar/flags = %p/%#x/%#x", w.weapons[record], record.Flags88, record.Field72)
+	if w.weapons[record] != wand || record.StateFlags&2 == 0 || record.Field72 != 0 {
+		t.Fatalf("wand sidecar/flags = %p/%#x/%#x", w.weapons[record], record.StateFlags, record.Field72)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(wand)) <= math.MaxUint32 {
 		t.Fatalf("test wand was not allocated above the PE32 address range: %p", wand)
@@ -127,12 +127,12 @@ func TestSpellChainLightningUpdate52F8A0BounceAndRayReuse(t *testing.T) {
 	w.object("first", object.ClassMonster, 100, 0)
 	w.object("second", object.ClassMonster, 130, 0)
 	w.object("third", object.ClassMonster, 160, 0)
-	record := &DurSpell{Caster: caster, Spell: 43, Level: 3, Pos: caster.PosVec, Frame60: 1000}
+	record := &DurSpell{Caster: caster, Spell: 43, Level: 3, Pos: caster.PosVec, StartFrame: 1000}
 	if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {
 		t.Fatalf("first update = %d", got)
 	}
-	if record.Frame68 != 1012 || math.Float32frombits(uint32(record.Field76)) != -0.5 {
-		t.Fatalf("frame/carry = %d/%g", record.Frame68, math.Float32frombits(uint32(record.Field76)))
+	if record.ExpirationFrame != 1012 || math.Float32frombits(uint32(record.Field76)) != -0.5 {
+		t.Fatalf("frame/carry = %d/%g", record.ExpirationFrame, math.Float32frombits(uint32(record.Field76)))
 	}
 	firstEvents := append([]string(nil), w.events...)
 	wantFirst := []string{
@@ -173,11 +173,11 @@ func TestSpellChainLightningUpdate52F8A0LimitsTargetsByRecordLevel(t *testing.T)
 				w.object(fmt.Sprintf("target%d", i), object.ClassMonster, float32(i*20), 0)
 			}
 			record := &DurSpell{
-				Caster:  caster,
-				Spell:   43,
-				Level:   level,
-				Pos:     caster.PosVec,
-				Frame60: w.frame,
+				Caster:     caster,
+				Spell:      43,
+				Level:      level,
+				Pos:        caster.PosVec,
+				StartFrame: w.frame,
 			}
 			if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {
 				t.Fatalf("update = %d", got)

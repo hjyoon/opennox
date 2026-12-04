@@ -34,7 +34,7 @@ func e2eAIBlinkMode(mode string) (kind string, descending, ok bool) {
 func e2eAIBlinkDuration(record *server.DurSpell, target *server.Object, frame uint32) bool {
 	return record != nil && target != nil && record.Spell == uint32(spell.SPELL_BLINK) &&
 		record.Source == target && record.Caster == target && record.GlyphCastMode == 0 && record.GlyphAnchor == nil && record.Target == target &&
-		record.Frame68-1 == frame && record.Create == legacy.SpellBlinkCreatePointer_530310() &&
+		record.ExpirationFrame-1 == frame && record.Create == legacy.SpellBlinkCreatePointer_530310() &&
 		record.Update == legacy.SpellBlinkUpdatePointer_530380()
 }
 

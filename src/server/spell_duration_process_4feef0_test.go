@@ -26,15 +26,15 @@ const (
 )
 
 type spellDurationProcessRecordState4FEEF0 struct {
-	flags       uint32
-	next        uint64
-	caster      uint64
-	source      uint64
-	flag20      uint32
-	glyphAnchor uint64
-	frame60     uint32
-	frame68     uint32
-	update      uint64
+	flags           uint32
+	next            uint64
+	caster          uint64
+	source          uint64
+	flag20          uint32
+	glyphAnchor     uint64
+	startFrame      uint32
+	expirationFrame uint32
+	update          uint64
 }
 
 type spellDurationProcessWorld4FEEF0 struct {
@@ -113,20 +113,20 @@ func newSpellDurationProcessWorld4FEEF0() *spellDurationProcessWorld4FEEF0 {
 			spellDurationProcessRecordB4FEEF0: {
 				flags: 0x12345680, next: spellDurationProcessRecordC4FEEF0,
 				caster: spellDurationProcessDeadCaster4FEEF0, source: spellDurationProcessDeadObj124FEEF0,
-				glyphAnchor: spellDurationProcessLiveObj244FEEF0, frame60: 99, frame68: 99, update: spellDurationProcessUpdateE4FEEF0,
+				glyphAnchor: spellDurationProcessLiveObj244FEEF0, startFrame: 99, expirationFrame: 99, update: spellDurationProcessUpdateE4FEEF0,
 			},
 			spellDurationProcessRecordC4FEEF0: {
 				next:   spellDurationProcessRecordD4FEEF0,
 				caster: spellDurationProcessLiveCaster4FEEF0, source: spellDurationProcessLiveObj124FEEF0,
-				glyphAnchor: spellDurationProcessDeadObj244FEEF0, frame60: 1, frame68: 10, update: spellDurationProcessUpdateE4FEEF0,
+				glyphAnchor: spellDurationProcessDeadObj244FEEF0, startFrame: 1, expirationFrame: 10, update: spellDurationProcessUpdateE4FEEF0,
 			},
 			spellDurationProcessRecordD4FEEF0: {
 				flags: 0xffffff02, next: spellDurationProcessRecordE4FEEF0, flag20: 1,
-				glyphAnchor: spellDurationProcessLiveObj244FEEF0, frame60: 7, frame68: 7, update: spellDurationProcessUpdateD4FEEF0,
+				glyphAnchor: spellDurationProcessLiveObj244FEEF0, startFrame: 7, expirationFrame: 7, update: spellDurationProcessUpdateD4FEEF0,
 			},
 			spellDurationProcessRecordE4FEEF0: {
-				caster:  spellDurationProcessLiveCaster4FEEF0,
-				frame60: 7, frame68: 11,
+				caster:     spellDurationProcessLiveCaster4FEEF0,
+				startFrame: 7, expirationFrame: 11,
 			},
 		},
 		objects: map[uint64]uint32{
@@ -216,13 +216,13 @@ func (w *spellDurationProcessWorld4FEEF0) hooks() SpellDurationProcessHooks4FEEF
 			w.observe(fmt.Sprintf("store-obj24:%s=%s", spellDurationProcessRecordName4FEEF0(record), spellDurationProcessObjectName4FEEF0(object)))
 			w.records[record].glyphAnchor = object
 		},
-		LoadFrame68: func(record uint64) uint32 {
-			value := w.records[record].frame68
+		LoadExpirationFrame: func(record uint64) uint32 {
+			value := w.records[record].expirationFrame
 			w.observe(fmt.Sprintf("frame68:%s=%08x", spellDurationProcessRecordName4FEEF0(record), value))
 			return value
 		},
-		LoadFrame60: func(record uint64) uint32 {
-			value := w.records[record].frame60
+		LoadStartFrame: func(record uint64) uint32 {
+			value := w.records[record].startFrame
 			w.observe(fmt.Sprintf("frame60:%s=%08x", spellDurationProcessRecordName4FEEF0(record), value))
 			return value
 		},
@@ -292,15 +292,15 @@ func TestSpellDurationProcess4FEEF0CachesSuccessorFrameAndUpdate(t *testing.T) {
 	w.head = spellDurationProcessRecordE4FEEF0
 	record := w.records[spellDurationProcessRecordE4FEEF0]
 	record.next = spellDurationProcessRecordD4FEEF0
-	record.frame68 = math.MaxUint32
-	record.frame60 = 0
+	record.expirationFrame = math.MaxUint32
+	record.startFrame = 0
 	record.update = spellDurationProcessUpdateE4FEEF0
 	w.currentFrame = math.MaxUint32 - 1
 	w.after["next:E=D"] = func() {
 		record.next = spellDurationProcessRecordC4FEEF0
 	}
 	w.after["frame68:E=ffffffff"] = func() {
-		record.frame68 = 0
+		record.expirationFrame = 0
 	}
 	w.after["update:E=update-E"] = func() {
 		record.update = spellDurationProcessUpdateD4FEEF0
@@ -321,26 +321,26 @@ func TestSpellDurationProcess4FEEF0CachesSuccessorFrameAndUpdate(t *testing.T) {
 
 func TestSpellDurationProcess4FEEF0FrameBranchesAreUnsigned(t *testing.T) {
 	tests := []struct {
-		name         string
-		frame60      uint32
-		frame68      uint32
-		current      uint32
-		wantCurrent  bool
-		wantUpdate   bool
-		wantCanceled bool
+		name            string
+		startFrame      uint32
+		expirationFrame uint32
+		current         uint32
+		wantCurrent     bool
+		wantUpdate      bool
+		wantCanceled    bool
 	}{
-		{name: "equal-always-updates", frame60: 7, frame68: 7, current: math.MaxUint32, wantUpdate: true},
-		{name: "expired-equal-current", frame60: 1, frame68: 10, current: 10, wantCurrent: true, wantCanceled: true},
-		{name: "future", frame60: 1, frame68: math.MaxUint32, current: math.MaxUint32 - 1, wantCurrent: true, wantUpdate: true},
-		{name: "wrapped-small-is-expired", frame60: math.MaxUint32, frame68: 0, current: math.MaxUint32 - 1, wantCurrent: true, wantCanceled: true},
+		{name: "equal-always-updates", startFrame: 7, expirationFrame: 7, current: math.MaxUint32, wantUpdate: true},
+		{name: "expired-equal-current", startFrame: 1, expirationFrame: 10, current: 10, wantCurrent: true, wantCanceled: true},
+		{name: "future", startFrame: 1, expirationFrame: math.MaxUint32, current: math.MaxUint32 - 1, wantCurrent: true, wantUpdate: true},
+		{name: "wrapped-small-is-expired", startFrame: math.MaxUint32, expirationFrame: 0, current: math.MaxUint32 - 1, wantCurrent: true, wantCanceled: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newSpellDurationProcessWorld4FEEF0()
 			w.head = spellDurationProcessRecordE4FEEF0
 			record := w.records[spellDurationProcessRecordE4FEEF0]
-			record.frame60 = tc.frame60
-			record.frame68 = tc.frame68
+			record.startFrame = tc.startFrame
+			record.expirationFrame = tc.expirationFrame
 			record.update = spellDurationProcessUpdateE4FEEF0
 			w.currentFrame = tc.current
 			SpellDurationProcess4FEEF0(w.hooks())
@@ -365,8 +365,8 @@ func TestSpellDurationProcess4FEEF0ObjectMasksAndShortCircuits(t *testing.T) {
 	record.caster = spellDurationProcessLiveCaster4FEEF0
 	record.source = spellDurationProcessLiveObj124FEEF0
 	record.glyphAnchor = spellDurationProcessLiveObj244FEEF0
-	record.frame60 = 1
-	record.frame68 = 2
+	record.startFrame = 1
+	record.expirationFrame = 2
 	w.currentFrame = 2
 	w.objects[spellDurationProcessLiveCaster4FEEF0] = 0x80000000
 	w.objects[spellDurationProcessLiveObj124FEEF0] = 0x00008000

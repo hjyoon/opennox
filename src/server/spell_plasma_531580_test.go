@@ -123,7 +123,7 @@ func TestSpellPlasmaCreate531580NativeWeaponAndLiveCaster(t *testing.T) {
 	w := newPlasmaTestWorld531580()
 	caster := w.unit("caster", object.ClassPlayer, 10, 20)
 	wand, data := w.staff(caster, 3)
-	r := &DurSpell{Field72: -1, Field76: 99, Flags88: 0x11220001, Pos: types.Ptf(11, 22), Target: caster}
+	r := &DurSpell{Field72: -1, Field76: 99, StateFlags: 0x11220001, Pos: types.Ptf(11, 22), Target: caster}
 	rt := w.runtime()
 	fx := rt.PointFX
 	rt.PointFX = func(code uint8, pos types.Pointf) {
@@ -136,7 +136,7 @@ func TestSpellPlasmaCreate531580NativeWeaponAndLiveCaster(t *testing.T) {
 	if got := SpellPlasmaCreate531580(r, rt); got != 0 {
 		t.Fatalf("create = %d", got)
 	}
-	if r.Flags88 != 0x11220003 || r.Field72 != 0 || w.weapons[r] != wand || data.Flags != 0x87654324 {
+	if r.StateFlags != 0x11220003 || r.Field72 != 0 || w.weapons[r] != wand || data.Flags != 0x87654324 {
 		t.Fatalf("record/wand = %#v/%p/%#x", r, w.weapons[r], data.Flags)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(wand)) <= math.MaxUint32 {
@@ -201,14 +201,14 @@ func TestSpellPlasmaUpdate531600InitialCacheAndCancellation(t *testing.T) {
 				r.Caster = w.unit("caster", object.ClassPlayer, 0, 0)
 			}
 			if branch == "cancel" {
-				r.Flags88 = 0x20
+				r.StateFlags = 0x20
 			}
 			if branch == "monster-moved" {
 				r.Caster.ObjClass = object.ClassMonster
 				rt.PositionDelta = func(*Object, *types.Pointf) int32 { w.event("moved"); return 1 }
 			}
 			if branch == "high-flag-byte" {
-				r.Flags88 = 0x2000
+				r.StateFlags = 0x2000
 				w.objects = nil
 				want = 0
 			}
@@ -235,7 +235,7 @@ func TestSpellPlasmaUpdate531600DamageRayChargeOrder(t *testing.T) {
 	target := w.unit("target", object.ClassMonster, 100, 0)
 	wand, data := w.staff(caster, 2)
 	caster.UpdateDataPlayer().CursorTarget = target
-	r := &DurSpell{Caster: caster, Field36: 0x12345678, Spell: 59, Frame68: 444}
+	r := &DurSpell{Caster: caster, Field36: 0x12345678, Spell: 59, ExpirationFrame: 444}
 	rt := w.runtime()
 	SpellPlasmaCreate531580(r, rt)
 	w.events = nil
@@ -246,7 +246,7 @@ func TestSpellPlasmaUpdate531600DamageRayChargeOrder(t *testing.T) {
 	if !reflect.DeepEqual(w.events, want) {
 		t.Fatalf("events = %v, want %v", w.events, want)
 	}
-	if r.Target != target || w.rays[r] != target || w.weapons[r] != wand || r.Frame68 != 1012 || data.Charge != 1 || data.Progress != 25 || r.Field36 != 0x12345678 {
+	if r.Target != target || w.rays[r] != target || w.weapons[r] != wand || r.ExpirationFrame != 1012 || data.Charge != 1 || data.Progress != 25 || r.Field36 != 0x12345678 {
 		t.Fatalf("record/charge = %#v/%#v", r, data)
 	}
 	w.events = nil
@@ -272,7 +272,7 @@ func TestSpellPlasmaUpdate531600NoTargetDoesNotConsumeCharge(t *testing.T) {
 	w := newPlasmaTestWorld531580()
 	caster := w.unit("caster", object.ClassPlayer, 0, 0)
 	_, data := w.staff(caster, 3)
-	r := &DurSpell{Caster: caster, Frame68: 77}
+	r := &DurSpell{Caster: caster, ExpirationFrame: 77}
 	rt := w.runtime()
 	SpellPlasmaCreate531580(r, rt)
 	w.rays[r] = w.unit("previous", object.ClassMonster, 10, 0)
@@ -280,7 +280,7 @@ func TestSpellPlasmaUpdate531600NoTargetDoesNotConsumeCharge(t *testing.T) {
 	if got := SpellPlasmaUpdate531600(r, rt); got != 0 {
 		t.Fatal(got)
 	}
-	if data.Charge != 3 || w.rays[r] != nil || r.Frame68 != 77 {
+	if data.Charge != 3 || w.rays[r] != nil || r.ExpirationFrame != 77 {
 		t.Fatal("idle ray consumed charge or refreshed expiry")
 	}
 	if w.events[len(w.events)-1] != "stop:previous" {
@@ -292,7 +292,7 @@ func TestSpellPlasmaUpdate531600GracePeriodAndReacquisition(t *testing.T) {
 	w := newPlasmaTestWorld531580()
 	caster := w.unit("caster", object.ClassPlayer, 0, 0)
 	target := w.unit("target", object.ClassMonster, 100, 0)
-	r := &DurSpell{Caster: caster, Target: target, Frame68: 9999}
+	r := &DurSpell{Caster: caster, Target: target, ExpirationFrame: 9999}
 	w.rays[r] = target
 	w.facing = 2
 	rt := w.runtime()
@@ -302,15 +302,15 @@ func TestSpellPlasmaUpdate531600GracePeriodAndReacquisition(t *testing.T) {
 			t.Fatal(got)
 		}
 		want := uintptr(89 - i)
-		if r.Field76 != want || (r.Target != nil) != (i < 89) || r.Frame68 != 9999 {
-			t.Fatalf("grace tick %d: %d/%p/%d", i, r.Field76, r.Target, r.Frame68)
+		if r.Field76 != want || (r.Target != nil) != (i < 89) || r.ExpirationFrame != 9999 {
+			t.Fatalf("grace tick %d: %d/%p/%d", i, r.Field76, r.Target, r.ExpirationFrame)
 		}
 	}
 	if w.rays[r] != nil || w.events[len(w.events)-1] != "stop:target" {
 		t.Fatal("grace did not stop old ray")
 	}
 	SpellPlasmaUpdate531600(r, rt)
-	if r.Target != target || r.Field76 != 0 || r.Frame68 != w.frame+12 {
+	if r.Target != target || r.Field76 != 0 || r.ExpirationFrame != w.frame+12 {
 		t.Fatal("no reacquisition after grace expiry")
 	}
 	w.facing = 0
@@ -502,7 +502,7 @@ func TestSpellPlasmaUpdate531600ExpiryUsesDWORDWrap(t *testing.T) {
 	caster := w.unit("caster", object.ClassPlayer, 0, 0)
 	target := w.unit("target", object.ClassMonster, 100, 0)
 	r := &DurSpell{Caster: caster, Target: target}
-	if got := SpellPlasmaUpdate531600(r, w.runtime()); got != 0 || r.Frame68 != 7 {
-		t.Fatalf("expiry = %d, result=%d", r.Frame68, got)
+	if got := SpellPlasmaUpdate531600(r, w.runtime()); got != 0 || r.ExpirationFrame != 7 {
+		t.Fatalf("expiry = %d, result=%d", r.ExpirationFrame, got)
 	}
 }

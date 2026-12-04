@@ -164,7 +164,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	previous.PosVec = types.Ptf(220, 200)
 	wand.ObjSubClass = 0x4000000
 	wand.UseData.Ptr = unsafe.Pointer(data)
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Pos: source.PosVec, Frame68: 0x87654321, Flags88: 0x77556601, Field76: 99}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Pos: source.PosVec, ExpirationFrame: 0x87654321, StateFlags: 0x77556601, Field76: 99}
 	type sent struct {
 		packet                              []byte
 		recipient, remove, sequence, result int
@@ -200,7 +200,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 		if rt.LoadWeapon(r) != nil {
 			t.Fatal("nonwand caster retained weapon")
 		}
-	} else if rt.LoadWeapon(r) != wand || r.Flags88 != 0x77556603 {
+	} else if rt.LoadWeapon(r) != wand || r.StateFlags != 0x77556603 {
 		t.Fatal("native equipment/flags")
 	}
 	wantHP := uint16(200)
@@ -234,7 +234,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	case "monster-moved":
 		r.Pos.X -= 10
 	case "cancel-flag":
-		r.Flags88 |= 0x20
+		r.StateFlags |= 0x20
 	}
 	switch mode {
 	case "player-retained", "hecubah-retained", "ray-switch", "cursor-acquire":
@@ -249,8 +249,8 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 			}
 			wantHP -= damage
 			wantCharge--
-			if health.Cur != wantHP || data.Charge != wantCharge || data.Progress != 100*uint32(wantCharge)/4 || rt.LoadRayTarget(r) != target || r.Frame68 != 141 || update.State != 22 {
-				t.Fatalf("actual damage/charge/ray/state: HP%d charge%d progress%d ray%p expiry%d state%d", health.Cur, data.Charge, data.Progress, rt.LoadRayTarget(r), r.Frame68, update.State)
+			if health.Cur != wantHP || data.Charge != wantCharge || data.Progress != 100*uint32(wantCharge)/4 || rt.LoadRayTarget(r) != target || r.ExpirationFrame != 141 || update.State != 22 {
+				t.Fatalf("actual damage/charge/ray/state: HP%d charge%d progress%d ray%p expiry%d state%d", health.Cur, data.Charge, data.Progress, rt.LoadRayTarget(r), r.ExpirationFrame, update.State)
 			}
 			if target.DamageSource != source || target.DamageType != 14 || target.DamageFrame != 140 || monster.LastHitCode != 14 || monster.LastHitKind != 2 || !monster.StatusFlags.Has(object.MonStatusOnFire|object.MonStatusInjured) {
 				t.Fatal("registered native Plasma damage attribution/monster state")

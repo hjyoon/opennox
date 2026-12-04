@@ -19,7 +19,7 @@ type spellDurationDuplicateHooks4FEE50[Record, Object comparable] struct {
 // short-circuit traversal. The list head is loaded first, and an empty list
 // returns before either argument is read. On a non-empty list, caster is
 // cached before the full spell dword. Each record then loads the full GlyphCastMode
-// dword, full Spell dword, native caster identity, and low Flags88 byte only
+// dword, full Spell dword, native caster identity, and low StateFlags byte only
 // while all earlier predicates match. A match with flag bit zero clear returns
 // canonical one without loading Next; every rejected record loads its live
 // Next link last. Nil is a valid caster identity, and no record or cycle guard

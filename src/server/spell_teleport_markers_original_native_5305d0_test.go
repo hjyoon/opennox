@@ -30,7 +30,7 @@ type teleportMarkersInput5305D0 struct {
 	Caster        int          `json:"caster"`
 	Target        int          `json:"target"`
 	Flag          uint32       `json:"flag"`
-	Flags88       uint32       `json:"flags88"`
+	StateFlags    uint32       `json:"flags88"`
 	Classes       [8]uint32    `json:"classes"`
 	Flags         [8]uint32    `json:"flags"`
 	Buffs         [8]uint32    `json:"buffs"`
@@ -121,9 +121,9 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		}
 	}
 	*record = DurSpell{ID: 0xabcd, Spell: input.Spell, Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target),
-		GlyphCastMode: input.Flag, Flags88: input.Flags88, Frame68: input.Timer, Pos: types.Ptf(11.5, -22.25)}
+		GlyphCastMode: input.Flag, StateFlags: input.StateFlags, ExpirationFrame: input.Timer, Pos: types.Ptf(11.5, -22.25)}
 	if strings.HasSuffix(input.Kind, "create") {
-		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
+		rb.allow(unsafe.Pointer(&record.ExpirationFrame), unsafe.Sizeof(record.ExpirationFrame))
 	}
 	owner := input.Source
 	if strings.HasPrefix(input.Kind, "pop") {
@@ -189,7 +189,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 				markers[i][j] = index(o)
 			}
 		}
-		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.Flags88, "timer": record.Frame68, "frame": frame,
+		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.StateFlags, "timer": record.ExpirationFrame, "frame": frame,
 			"positions": positions, "classes": classes, "flags": flags, "buffs": buffs, "netcodes": netcodes, "field34": field34, "object_updates": objectUpdates, "markers": markers, "charges": charges}
 	}
 	ownerData := func() *PlayerUpdateData { return updates[input.ObjectUpdates[owner]] }

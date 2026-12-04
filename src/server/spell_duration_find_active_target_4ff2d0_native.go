@@ -32,7 +32,7 @@ func spellDurationFindActiveTargetServerDeps4FF2D0(
 	return spellDurationFindActiveTargetNativeDeps4FF2D0{
 		loadFirst: sp.SpellDurationFirst4FE930,
 		loadFlagsLow: func(record *DurSpell) byte {
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		loadSpell: func(record *DurSpell) int32 {
 			return int32(record.Spell)
@@ -46,7 +46,7 @@ func spellDurationFindActiveTargetServerDeps4FF2D0(
 
 // SpellDurationFindActiveTarget4FF2D0 binds GAME.EXE 004FF2D0 to the
 // native-width duration-spell list and object identities. Spell remains an
-// exact signed dword view, only Flags88's low byte is tested, and both the
+// exact signed dword view, only StateFlags's low byte is tested, and both the
 // returned *DurSpell and target comparison retain the host pointer width.
 //
 //go:noinline

@@ -36,7 +36,7 @@ func SpellForceOfNatureCreate52EF30(record *DurSpell, runtime SpellForceOfNature
 		source = record.Caster
 		if wand := forceOfNatureEquippedWand52EF30(source); wand != nil &&
 			uint32(wand.ObjSubClass)&0x200000 != 0 && wand.UseData.Ptr != nil && wand.UseData.AsWand().Flags&4 != 0 {
-			record.Flags88 |= 2
+			record.StateFlags |= 2
 		}
 	}
 	record.Field72 = int32(uint32(record.Field72)&0xffff0000 | uint32(source.Direction1))
@@ -76,14 +76,14 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 	if caster != nil && caster.UnitBuffTest4FF350(8) != 0 {
 		return 1
 	}
-	if record.Frame68-7 == runtime.CurrentFrame() {
+	if record.ExpirationFrame-7 == runtime.CurrentFrame() {
 		if charge := runtime.LoadCharge(record); charge != nil {
 			runtime.DelayedDelete(charge)
 			runtime.StoreCharge(record, nil)
 		}
 	}
 	// DelayedDelete may change the deadline, frame or caster link.
-	if record.Frame68-1 == runtime.CurrentFrame() {
+	if record.ExpirationFrame-1 == runtime.CurrentFrame() {
 		ball := runtime.NewObject("DeathBall")
 		if ball != nil {
 			var source types.Pointf

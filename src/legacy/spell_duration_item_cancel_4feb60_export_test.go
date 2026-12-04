@@ -60,11 +60,11 @@ func TestItemCancelDurSpellsExport4FEB60PreservesNativePointers(t *testing.T) {
 	item.ObjSubClass = object.SubClass(0x40000 | 0x4000000)
 	record43.Spell = 43
 	record43.Caster = owner
-	record43.Flags88 = 0x12345620
+	record43.StateFlags = 0x12345620
 	record43.Next = record59
 	record59.Spell = 59
 	record59.Caster = owner
-	record59.Flags88 = 0x89abcdee
+	record59.StateFlags = 0x89abcdee
 	srv.Spells.Dur.List = record43
 	requireItemCancelDurSpellsLegacyPointers4FEB60(t,
 		unsafe.Pointer(owner), unsafe.Pointer(item), unsafe.Pointer(record43), unsafe.Pointer(record59),
@@ -72,8 +72,8 @@ func TestItemCancelDurSpellsExport4FEB60PreservesNativePointers(t *testing.T) {
 
 	itemCancelDurSpellsExportCall4FEB60(owner, item)
 
-	if record43.Flags88 != 0x12345621 || record59.Flags88 != 0x89abcdef {
-		t.Fatalf("flags = %#x/%#x, want 0x12345621/0x89abcdef", record43.Flags88, record59.Flags88)
+	if record43.StateFlags != 0x12345621 || record59.StateFlags != 0x89abcdef {
+		t.Fatalf("flags = %#x/%#x, want 0x12345621/0x89abcdef", record43.StateFlags, record59.StateFlags)
 	}
 	runtime.KeepAlive(owner)
 	runtime.KeepAlive(item)
@@ -90,19 +90,19 @@ func TestItemCancelDurSpellsExport4FEB60ClassGateAndNilOwner(t *testing.T) {
 
 	item.ObjSubClass = object.SubClass(0x40000)
 	record.Spell = 43
-	record.Flags88 = 0x76543210
+	record.StateFlags = 0x76543210
 	srv.Spells.Dur.List = record
 	requireItemCancelDurSpellsLegacyPointers4FEB60(t, unsafe.Pointer(item), unsafe.Pointer(record))
 
 	itemCancelDurSpellsExportCall4FEB60(nil, item)
-	if record.Flags88 != 0x76543210 {
-		t.Fatalf("wrong-class flags = %#x, want 0x76543210", record.Flags88)
+	if record.StateFlags != 0x76543210 {
+		t.Fatalf("wrong-class flags = %#x, want 0x76543210", record.StateFlags)
 	}
 
 	item.ObjClass = object.Class(0x1000)
 	itemCancelDurSpellsExportCall4FEB60(nil, item)
-	if record.Flags88 != 0x76543211 {
-		t.Fatalf("nil-owner flags = %#x, want 0x76543211", record.Flags88)
+	if record.StateFlags != 0x76543211 {
+		t.Fatalf("nil-owner flags = %#x, want 0x76543211", record.StateFlags)
 	}
 	runtime.KeepAlive(item)
 	runtime.KeepAlive(record)

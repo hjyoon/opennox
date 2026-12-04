@@ -70,7 +70,7 @@ func TestPlasmaNextPublicEntryNativeRecordProbe531580(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: 61, Level: 3, Source: source, GlyphAnchor: source, Target: source, Pos: types.Ptf(100, 200), Frame68: 0x87654321, Field76: 0x55aa, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: 61, Level: 3, Source: source, GlyphAnchor: source, Target: source, Pos: types.Ptf(100, 200), ExpirationFrame: 0x87654321, Field76: 0x55aa, StateFlags: 0x77556601}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(f.Record.C()) <= 0xffffffff || uintptr(source.CObj()) <= 0xffffffff) {
 		t.Fatal("native C-owned Plasma links must exceed 4 GiB")
 	}

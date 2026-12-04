@@ -20,7 +20,7 @@ func TestSpellOvalShield531490NativeRecordLayout(t *testing.T) {
 	}{
 		{"Pos", unsafe.Offsetof(DurSpell{}.Pos), wantPos},
 		{"Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
-		{"Frame68", unsafe.Offsetof(DurSpell{}.Frame68), wantFrame},
+		{"Frame68", unsafe.Offsetof(DurSpell{}.ExpirationFrame), wantFrame},
 	} {
 		if check.got != check.want {
 			t.Errorf("%s offset = %d, want %d", check.name, check.got, check.want)
@@ -56,8 +56,8 @@ func TestSpellOvalShield531490ServerBindingNativePointersAndPosition(t *testing.
 	if got := s.SpellOvalShieldCreate531490(record, runtime); got != 0 {
 		t.Fatalf("create = %d, want 0", got)
 	}
-	if applyCalls != 1 || record.Frame68 != 1184 {
-		t.Fatalf("create effects = %d calls, frame %d", applyCalls, record.Frame68)
+	if applyCalls != 1 || record.ExpirationFrame != 1184 {
+		t.Fatalf("create effects = %d calls, frame %d", applyCalls, record.ExpirationFrame)
 	}
 	target.ObjClass = object.Class(2)
 	target.PosVec = record.Pos

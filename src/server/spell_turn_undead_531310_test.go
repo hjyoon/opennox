@@ -124,8 +124,8 @@ func TestSpellTurnUndeadCreate531310MissingObjectsAndSource(t *testing.T) {
 }
 
 func TestSpellTurnUndeadUpdate531410NoOp(t *testing.T) {
-	record := &DurSpell{Field72: 15, Flags88: 1}
-	if got := SpellTurnUndeadUpdate531410(record); got != 0 || record.Field72 != 15 || record.Flags88 != 1 {
+	record := &DurSpell{Field72: 15, StateFlags: 1}
+	if got := SpellTurnUndeadUpdate531410(record); got != 0 || record.Field72 != 15 || record.StateFlags != 1 {
 		t.Fatalf("update = %d, record = %+v", got, record)
 	}
 }

@@ -41,11 +41,11 @@ func TestSpellDurationFindActiveTargetExport4FF2D0PreservesNativePointers(t *tes
 	t.Cleanup(freeA)
 	t.Cleanup(freeB)
 
-	recordA.Flags88 = 0xffffff01
+	recordA.StateFlags = 0xffffff01
 	recordA.Spell = 0x80000000
 	recordA.Target = target
 	recordA.Next = recordB
-	recordB.Flags88 = 0xabcdef00
+	recordB.StateFlags = 0xabcdef00
 	recordB.Spell = 0x80000000
 	recordB.Target = target
 	srv.Spells.Dur.List = recordA
@@ -71,7 +71,7 @@ func TestSpellDurationFindActiveTargetExport4FF2D0PreservesNativePointers(t *tes
 		t.Fatalf("CGo result after target replacement = %p, want nil", got)
 	}
 
-	recordA.Flags88 = 0xffffff00
+	recordA.StateFlags = 0xffffff00
 	recordA.Target = target
 	if got := spellDurationFindActiveTargetExportCall4FF2D0(math.MinInt32, target); got != unsafe.Pointer(recordA) {
 		t.Fatalf("CGo result after active-head replacement = %p, want %p", got, recordA)

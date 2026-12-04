@@ -28,16 +28,16 @@ type SpellSwapRuntime530CA0 struct {
 // untargetable-monster gates and the Coop-only TeleportDelay.
 func SpellSwapCreate530CA0(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
 	caster, target := record.Caster, record.Target
-	if caster == nil || byte(record.Flags88)&0x20 != 0 || target == nil ||
+	if caster == nil || byte(record.StateFlags)&0x20 != 0 || target == nil ||
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) || caster == target ||
 		target.ObjClass.Has(object.ClassMonster) && uint32(target.ObjSubClass)&0x4000 != 0 {
 		return 1
 	}
 	if rt.CoopMode() {
 		delay := rt.TeleportDelay(record.Level - 1)
-		record.Frame68 = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
+		record.ExpirationFrame = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
 	} else {
-		record.Frame68 = rt.Frame() + 1
+		record.ExpirationFrame = rt.Frame() + 1
 	}
 	return 0
 }
@@ -79,7 +79,7 @@ func SpellSwapUpdate530D30(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
 		caster.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
 		return 1
 	}
-	if record.Frame68-1 != rt.Frame() {
+	if record.ExpirationFrame-1 != rt.Frame() {
 		return 0
 	}
 	if target.HasEnchant(ENCHANT_ANCHORED) || caster.HasEnchant(ENCHANT_ANCHORED) {

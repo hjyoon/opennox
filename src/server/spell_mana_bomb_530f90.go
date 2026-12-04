@@ -53,7 +53,7 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 	caster := record.Caster
 	if caster != nil && uint8(caster.ObjClass)&4 == 0 || record.GlyphCastMode != 0 {
 		duration := playerReadValuesRound4EEDC0(runtime.Balance("ManaBombGlyphDuration"))
-		record.Frame68 = runtime.Frame() + uint32(duration)
+		record.ExpirationFrame = runtime.Frame() + uint32(duration)
 	} else {
 		for _, buff := range [...]EnchantID{5, 14, 29} {
 			duration := int16(10 * runtime.TickRate())
@@ -88,7 +88,7 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 		return 1
 	}
 	frame := runtime.Frame()
-	explode := record.Frame68-1 == frame
+	explode := record.ExpirationFrame-1 == frame
 	if caster != nil && uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) == 0 {
 		explode = true
 	}
@@ -97,7 +97,7 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 		if record.GlyphCastMode == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
 			keepCharge = UnitCurrentMana_4EEC80(caster) >= 15
 		} else {
-			keepCharge = record.Frame68-frame >= 10
+			keepCharge = record.ExpirationFrame-frame >= 10
 		}
 		if !keepCharge {
 			runtime.DelayedDelete(charge)

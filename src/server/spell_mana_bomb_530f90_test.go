@@ -82,7 +82,7 @@ func TestSpellManaBombCreate530F90GlyphDeadline(t *testing.T) {
 		NewObject: func(string) *Object { return nil },
 	}
 	if got := SpellManaBombCreate530F90(record, runtime); got != 0 ||
-		record.Field72 != 2 || record.Frame68 != 112 || record.Field76 != 0 || record.Field84 != 0 {
+		record.Field72 != 2 || record.ExpirationFrame != 112 || record.Field76 != 0 || record.Field84 != 0 {
 		t.Fatalf("glyph = %d/%+v", got, record)
 	}
 }
@@ -91,7 +91,7 @@ func TestSpellManaBombUpdate5310C0PlayerChargeAndExplosion(t *testing.T) {
 	update := &PlayerUpdateData{ManaCur: 20}
 	caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(21, 34)}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, Level: 2, Frame68: 100, Field72: 10, Pos: types.Ptf(99, 88)}
+	record := &DurSpell{Caster: caster, Level: 2, ExpirationFrame: 100, Field72: 10, Pos: types.Ptf(99, 88)}
 	frame := uint32(10)
 	stored := charge
 	var events []string
@@ -187,7 +187,7 @@ func TestSpellManaBombUpdate5310C0PlayerChargeAndExplosion(t *testing.T) {
 }
 
 func TestSpellManaBombUpdate5310C0GlyphAndOrphan(t *testing.T) {
-	record := &DurSpell{GlyphCastMode: 1, Frame68: 20, Pos: types.Ptf(40, 50), Field72: 7}
+	record := &DurSpell{GlyphCastMode: 1, ExpirationFrame: 20, Pos: types.Ptf(40, 50), Field72: 7}
 	charge := &Object{}
 	stored := charge
 	frame := uint32(11)

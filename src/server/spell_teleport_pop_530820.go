@@ -30,9 +30,9 @@ type SpellTeleportPopRuntime530820 struct {
 func SpellTeleportPopCreate530820(record *DurSpell, rt SpellTeleportPopRuntime530820) int32 {
 	if rt.CoopMode() {
 		delay := rt.TeleportDelay(record.Level - 1)
-		record.Frame68 = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
+		record.ExpirationFrame = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
 	} else {
-		record.Frame68 = rt.Frame() + 1
+		record.ExpirationFrame = rt.Frame() + 1
 	}
 	return 0
 }
@@ -49,7 +49,7 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
 		return 1
 	}
-	if record.Frame68-1 != rt.Frame() {
+	if record.ExpirationFrame-1 != rt.Frame() {
 		return 0
 	}
 	if target.HasEnchant(ENCHANT_ANCHORED) {

@@ -133,7 +133,7 @@ func spellDurationCreateNative4FEBA0(
 			return arg.Pos.X
 		},
 		StoreAcceptX: func(record *DurSpell, value float32) {
-			record.Pos2.X = value
+			record.AimPos.X = value
 		},
 		LoadUpdateArg: func() unsafe.Pointer {
 			return update
@@ -145,7 +145,7 @@ func spellDurationCreateNative4FEBA0(
 			record.Create = value
 		},
 		StoreAcceptY: func(record *DurSpell, value float32) {
-			record.Pos2.Y = value
+			record.AimPos.Y = value
 		},
 		LoadDestroyArg: func() unsafe.Pointer {
 			return destroy
@@ -160,17 +160,17 @@ func spellDurationCreateNative4FEBA0(
 		LoadDurationArg: func() uint32 {
 			return duration
 		},
-		StoreFrame60: func(record *DurSpell, value uint32) {
-			record.Frame60 = value
+		StoreStartFrame: func(record *DurSpell, value uint32) {
+			record.StartFrame = value
 		},
-		StoreFrame64: func(record *DurSpell, value uint32) {
-			record.Frame64 = value
+		StoreInitializationMarker: func(record *DurSpell, value uint32) {
+			record.InitializationMarker = value
 		},
 		StoreFlagsLowByte: func(record *DurSpell, value byte) {
-			record.Flags88 = record.Flags88&^0xff | uint32(value)
+			record.StateFlags = record.StateFlags&^0xff | uint32(value)
 		},
-		StoreFrame68: func(record *DurSpell, value uint32) {
-			record.Frame68 = value
+		StoreExpirationFrame: func(record *DurSpell, value uint32) {
+			record.ExpirationFrame = value
 		},
 		AddRecord:     deps.addRecord,
 		SpellHasFlags: deps.spellHasFlags,

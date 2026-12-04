@@ -159,7 +159,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 	const unrelated = server.ENCHANT_LIGHT
 	source.Object.Buffs = 1 << unrelated
 	source.Object.BuffsDur[unrelated], source.Object.BuffsPower[unrelated] = 19, 2
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_OVAL_SHIELD), Level: 3, Source: &source.Object, Caster: &source.Object, Target: &source.Object, Field72: 0x55aa, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_OVAL_SHIELD), Level: 3, Source: &source.Object, Caster: &source.Object, Target: &source.Object, Field72: 0x55aa, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	wantDuration, wantPower, wantExpiry := uint16(1800), uint8(3), uint32(1942)
 	monster := mode == "monster-stationary-update" || mode == "monster-moved-update"
 	if monster {
@@ -176,9 +176,9 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		source.Object.Buffs |= 1<<shield | 1<<server.ENCHANT_INVISIBLE
 		source.Object.BuffsDur[shield], source.Object.BuffsPower[shield] = 9, 2
 		source.Object.BuffsDur[server.ENCHANT_INVISIBLE], source.Object.BuffsPower[server.ENCHANT_INVISIBLE] = 12, 4
-		offensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &source.Object, Flags88: 0xaabbcc00, Next: &defensive.Record}
-		defensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_OVAL_SHIELD), Caster: &source.Object, Flags88: 0x11223300, Next: &otherSpell.Record}
-		otherSpell.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &other.Object, Flags88: 0x44556600}
+		offensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &source.Object, StateFlags: 0xaabbcc00, Next: &defensive.Record}
+		defensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_OVAL_SHIELD), Caster: &source.Object, StateFlags: 0x11223300, Next: &otherSpell.Record}
+		otherSpell.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &other.Object, StateFlags: 0x44556600}
 		s.Spells.Dur.List = &offensive.Record
 		t.Cleanup(func() { s.Spells.Dur.List = nil }) // C-owned fixture nodes outlive list cleanup.
 	}
@@ -220,17 +220,17 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 	}
 	got := ccall.CallIntPtr(legacy.SpellOvalShieldCreatePointer_531490(), f.Record.C())
 	if monster {
-		if got != 1 || f.Record.Frame68 != expectedRecord.Record.Frame68 || source.Object.HasEnchant(shield) {
+		if got != 1 || f.Record.ExpirationFrame != expectedRecord.Record.ExpirationFrame || source.Object.HasEnchant(shield) {
 			t.Fatal("actual nonplayer create guard")
 		}
 	} else {
-		if got != 0 || f.Record.Frame68 != wantExpiry || !source.Object.HasEnchant(shield) || source.Object.BuffsDur[shield] != wantDuration || source.Object.BuffsPower[shield] != wantPower {
-			t.Fatalf("actual C create: return=%d expiry=%d duration=%d power=%d", got, f.Record.Frame68, source.Object.BuffsDur[shield], source.Object.BuffsPower[shield])
+		if got != 0 || f.Record.ExpirationFrame != wantExpiry || !source.Object.HasEnchant(shield) || source.Object.BuffsDur[shield] != wantDuration || source.Object.BuffsPower[shield] != wantPower {
+			t.Fatalf("actual C create: return=%d expiry=%d duration=%d power=%d", got, f.Record.ExpirationFrame, source.Object.BuffsDur[shield], source.Object.BuffsPower[shield])
 		}
-		expectedRecord.Record.Frame68 = wantExpiry
+		expectedRecord.Record.ExpirationFrame = wantExpiry
 	}
 	if mode == "player-refresh-cancel" {
-		if offensive.Record.Flags88 != 0xaabbcc01 || source.Object.HasEnchant(server.ENCHANT_INVISIBLE) || source.Object.BuffsDur[server.ENCHANT_INVISIBLE] != 0 || source.Object.BuffsPower[server.ENCHANT_INVISIBLE] != 0 || s.Spells.Dur.List != &offensive.Record {
+		if offensive.Record.StateFlags != 0xaabbcc01 || source.Object.HasEnchant(server.ENCHANT_INVISIBLE) || source.Object.BuffsDur[server.ENCHANT_INVISIBLE] != 0 || source.Object.BuffsPower[server.ENCHANT_INVISIBLE] != 0 || s.Spells.Dur.List != &offensive.Record {
 			t.Fatal("production offensive cancellation and Invisibility removal")
 		}
 		if len(reports) != 1 {
@@ -240,7 +240,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		if report.recipient != 0 || report.remove != 1 || report.sequence != 0 || report.related != nil || report.result != 1 || len(report.packet) != 6 || report.packet[0] != byte(netmsg.MSG_REPORT_SPELL_STAT) || binary.LittleEndian.Uint32(report.packet[1:5]) != uint32(spell.SPELL_FIREBALL) || report.packet[5] != 15 {
 			t.Fatal("actual C important-packet allocation and cancellation status payload")
 		}
-		expectedOffensive.Record.Flags88 = 0xaabbcc01
+		expectedOffensive.Record.StateFlags = 0xaabbcc01
 	} else if len(reports) != 0 {
 		t.Fatal("empty cancellation list emitted a report")
 	}

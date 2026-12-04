@@ -111,9 +111,9 @@ func TestPlayerCancelSpellsNative4FEAE0PreservesPointersAndOrder(t *testing.T) {
 func TestPlayerCancelSpells4FEAE0ServerBinding(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
-	recordA := &DurSpell{Caster: other, Flags88: 0x12345620}
-	recordB := &DurSpell{Caster: caster, Flags88: 0x89abcdee}
-	recordC := &DurSpell{Caster: caster, Flags88: 0xfedcba40}
+	recordA := &DurSpell{Caster: other, StateFlags: 0x12345620}
+	recordB := &DurSpell{Caster: caster, StateFlags: 0x89abcdee}
+	recordC := &DurSpell{Caster: caster, StateFlags: 0xfedcba40}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	durations := SpellsDuration{List: recordA}
@@ -124,22 +124,22 @@ func TestPlayerCancelSpells4FEAE0ServerBinding(t *testing.T) {
 
 	got := durations.PlayerCancelSpells4FEAE0(caster)
 
-	if got != 0 || recordA.Flags88 != 0x12345620 || recordB.Flags88 != 0x89abcdef || recordC.Flags88 != 0xfedcba41 {
+	if got != 0 || recordA.StateFlags != 0x12345620 || recordB.StateFlags != 0x89abcdef || recordC.StateFlags != 0xfedcba41 {
 		t.Fatalf("result/flags = %d/%#x/%#x/%#x, want 0/0x12345620/0x89abcdef/0xfedcba41",
-			got, recordA.Flags88, recordB.Flags88, recordC.Flags88)
+			got, recordA.StateFlags, recordB.StateFlags, recordC.StateFlags)
 	}
 	runtime.KeepAlive(caster)
 	runtime.KeepAlive(other)
 }
 
 func TestPlayerCancelSpells4FEAE0ServerBindingMatchesNilCaster(t *testing.T) {
-	record := &DurSpell{Flags88: 0x87654320}
+	record := &DurSpell{StateFlags: 0x87654320}
 	durations := SpellsDuration{List: record}
 
 	got := durations.PlayerCancelSpells4FEAE0(nil)
 
-	if got != 0 || record.Flags88 != 0x87654321 {
-		t.Fatalf("result/flags = %d/%#x, want 0/0x87654321", got, record.Flags88)
+	if got != 0 || record.StateFlags != 0x87654321 {
+		t.Fatalf("result/flags = %d/%#x, want 0/0x87654321", got, record.StateFlags)
 	}
 }
 

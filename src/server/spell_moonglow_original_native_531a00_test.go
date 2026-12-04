@@ -99,7 +99,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		players[i].StatusFlags = input.PlayerFlags[i]
 		players[i].CursorVec = image.Pt(int(input.Cursors[i][0]), int(input.Cursors[i][1]))
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: input.Level, Target: obj(input.Target), Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: input.Level, Target: obj(input.Target), Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
 	stored := obj(input.Visual)
 	index := func(p *Object) int {
 		if p == nil {

@@ -22,8 +22,8 @@ type SpellDurationProcessHooks4FEEF0[Record, Object, Update comparable] struct {
 	LoadGlyphCastMode      func(Record) uint32
 	LoadGlyphAnchor        func(Record) Object
 	StoreGlyphAnchor       func(Record, Object)
-	LoadFrame68            func(Record) uint32
-	LoadFrame60            func(Record) uint32
+	LoadExpirationFrame    func(Record) uint32
+	LoadStartFrame         func(Record) uint32
 	LoadCurrentFrame       func() uint32
 	LoadUpdate             func(Record) Update
 	CallUpdate             func(Update, Record) int32
@@ -55,9 +55,9 @@ func spellDurationProcessLive4FEEF0[Record, Object, Update comparable](
 		h.StoreGlyphAnchor(record, nilObject)
 	}
 
-	frame68 := h.LoadFrame68(record)
-	frame60 := h.LoadFrame60(record)
-	if frame68 != frame60 && frame68 <= h.LoadCurrentFrame() {
+	expirationFrame := h.LoadExpirationFrame(record)
+	startFrame := h.LoadStartFrame(record)
+	if expirationFrame != startFrame && expirationFrame <= h.LoadCurrentFrame() {
 		h.Cancel(record)
 		return
 	}
@@ -73,10 +73,10 @@ func spellDurationProcessLive4FEEF0[Record, Object, Update comparable](
 // and short-circuit order. Each record's low flag byte is loaded before its
 // Next link is snapshotted. Pending records go directly to destruction.
 // Otherwise dead or destroyed casters and destroyed auxiliary objects are
-// cleared in original field order. Caster is reloaded before GlyphCastMode, Frame68
-// is cached across the Frame60/current-frame comparisons, and Update is
+// cleared in original field order. Caster is reloaded before GlyphCastMode, ExpirationFrame
+// is cached across the StartFrame/current-frame comparisons, and Update is
 // cached across its nil test and call. Expiry uses unsigned dword ordering;
-// equal Frame68/Frame60 skips the current-frame load and still reaches Update.
+// equal ExpirationFrame/StartFrame skips the current-frame load and still reaches Update.
 // Destruction and cancellation cannot redirect traversal from the saved
 // successor. No record, object, callback, or cycle guard is added.
 func SpellDurationProcess4FEEF0[Record, Object, Update comparable](

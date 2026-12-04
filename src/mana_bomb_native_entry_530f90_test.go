@@ -87,7 +87,7 @@ func TestManaBombNextPublicEntriesNativeRecordProbe530F90(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Level: 3, Source: source, Caster: source, GlyphCastMode: 1, GlyphAnchor: source, Field84: 1, Pos: types.Ptf(100, 200), Frame68: 400, Field72: 0x12340055, Field76: 0x55aa, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Level: 3, Source: source, Caster: source, GlyphCastMode: 1, GlyphAnchor: source, Field84: 1, Pos: types.Ptf(100, 200), ExpirationFrame: 400, Field72: 0x12340055, Field76: 0x55aa, StateFlags: 0x77556601}
 	if mode == "create-glyph-missing-type" {
 		f.Record.Source = nil
 	}
@@ -100,7 +100,7 @@ func TestManaBombNextPublicEntriesNativeRecordProbe530F90(t *testing.T) {
 	case "create-glyph-missing-type":
 		callback := legacy.SpellManaBombCreatePointer_530F90()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
-		if want != 0 || expected.Record.Field72 != 2 || expected.Record.Field76 != 0 || expected.Record.Field84 != 0 || expected.Record.Frame68 != 160 {
+		if want != 0 || expected.Record.Field72 != 2 || expected.Record.Field76 != 0 || expected.Record.Field84 != 0 || expected.Record.ExpirationFrame != 160 {
 			t.Fatal("ordinary native glyph/balance control")
 		}
 		t.Logf("ordinary create record=%p glyph/missing type return0 power=%#x", &f.Record, expected.Record.Field72)

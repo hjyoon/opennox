@@ -45,7 +45,7 @@ func SpellTeleportToTargetCreate530A30(record *DurSpell, rt SpellTeleportToTarge
 	if caster.ObjClass.Has(object.ClassPlayer) && caster.UpdateData != nil {
 		playerData = caster.UpdateDataPlayer()
 	}
-	if rt.TileBlocksTeleport(&record.Pos2) {
+	if rt.TileBlocksTeleport(&record.AimPos) {
 		message := rt.LookupUnseenTarget()
 		rt.SendUnseenTarget(record.Target, message)
 		rt.Audio(sound.ID(231), record.Target, 0, 0)
@@ -53,7 +53,7 @@ func SpellTeleportToTargetCreate530A30(record *DurSpell, rt SpellTeleportToTarge
 	}
 	// ExecDur.c caches the original player's update data before the tile
 	// service, but reloads the target, destination, and caster for the ray.
-	if record.Caster != nil && !rt.TraceRay9(record.Target.PosVec, record.Pos2) {
+	if record.Caster != nil && !rt.TraceRay9(record.Target.PosVec, record.AimPos) {
 		if playerData != nil {
 			rt.InformNoLOS(playerData)
 		}
@@ -61,9 +61,9 @@ func SpellTeleportToTargetCreate530A30(record *DurSpell, rt SpellTeleportToTarge
 	}
 	if rt.CoopMode() {
 		delay := rt.TeleportDelay(record.Level - 1)
-		record.Frame68 = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
+		record.ExpirationFrame = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
 	} else {
-		record.Frame68 = rt.Frame() + 1
+		record.ExpirationFrame = rt.Frame() + 1
 	}
 	return 0
 }
@@ -79,7 +79,7 @@ func SpellTeleportToTargetUpdate530B70(record *DurSpell, rt SpellTeleportToTarge
 		caster.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
 		return 1
 	}
-	if record.Frame68-1 != rt.Frame() {
+	if record.ExpirationFrame-1 != rt.Frame() {
 		return 0
 	}
 	if target.HasEnchant(ENCHANT_ANCHORED) {
@@ -96,13 +96,13 @@ func SpellTeleportToTargetUpdate530B70(record *DurSpell, rt SpellTeleportToTarge
 	play(record.Target, 0, 0)
 	target = record.Target
 	if rt.Wake != nil {
-		rt.Wake(target, &target.PosVec, &record.Pos2)
+		rt.Wake(target, &target.PosVec, &record.AimPos)
 	} else {
-		SpellTeleportCreateWake530560(target, &target.PosVec, &record.Pos2, SpellBlinkRuntime530310{
+		SpellTeleportCreateWake530560(target, &target.PosVec, &record.AimPos, SpellBlinkRuntime530310{
 			NewObject: rt.NewObject, CreateAt: rt.CreateAt, Frame: rt.Frame, TickRate: rt.TickRate,
 		})
 	}
-	rt.Teleport(record.Target, record.Pos2)
+	rt.Teleport(record.Target, record.AimPos)
 	target = record.Target
 	if !target.HasEnchant(ENCHANT_INVISIBLE) {
 		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, target.PosVec)

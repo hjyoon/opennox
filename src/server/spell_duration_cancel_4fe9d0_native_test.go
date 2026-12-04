@@ -55,7 +55,7 @@ func TestSpellDurationCancel4FE9D0NativeLayouts(t *testing.T) {
 		{"DurSpell.Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
 		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster), wantCaster},
 		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
-		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.Flags88), wantFlags},
+		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.StateFlags), wantFlags},
 		{"DurSpell.Sub108", unsafe.Offsetof(DurSpell{}.CurrentRayHead), wantCurrentRayHead},
 		{"DurSpell.Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
@@ -63,7 +63,7 @@ func TestSpellDurationCancel4FE9D0NativeLayouts(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.PlayerInd", unsafe.Offsetof(Player{}.PlayerInd), wantPlayerIndex},
 		{"spell width", unsafe.Sizeof(DurSpell{}.Spell), 4},
-		{"flags width", unsafe.Sizeof(DurSpell{}.Flags88), 4},
+		{"flags width", unsafe.Sizeof(DurSpell{}.StateFlags), 4},
 		{"player index width", unsafe.Sizeof(Player{}.PlayerInd), 1},
 	}
 	for _, check := range checks {
@@ -77,7 +77,7 @@ func TestSpellDurationCancel4FE9D0NativeLayouts(t *testing.T) {
 }
 
 func TestSpellDurationCancelNative4FE9D0PreservesPointersAndLiveReloads(t *testing.T) {
-	root := &DurSpell{Spell: 8, Flags88: 0x12345640}
+	root := &DurSpell{Spell: 8, StateFlags: 0x12345640}
 	child := new(DurSpell)
 	stale := new(DurSpell)
 	live := new(DurSpell)
@@ -143,7 +143,7 @@ func TestSpellDurationCancelNative4FE9D0PreservesPointersAndLiveReloads(t *testi
 				t.Fatalf("stop ray = %p/%p, want %p/%p", record, gotTarget, child, target)
 			}
 			child.Next = live
-			root.Flags88 = 0x89abcdee
+			root.StateFlags = 0x89abcdee
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			events = append(events, "next")
@@ -151,11 +151,11 @@ func TestSpellDurationCancelNative4FE9D0PreservesPointersAndLiveReloads(t *testi
 		},
 		loadFlagsLowByte: func(record *DurSpell) byte {
 			events = append(events, "flags")
-			return byte(record.Flags88)
+			return byte(record.StateFlags)
 		},
 		storeFlagsLowByte: func(record *DurSpell, flags byte) {
 			events = append(events, "store")
-			record.Flags88 = record.Flags88&^0xff | uint32(flags)
+			record.StateFlags = record.StateFlags&^0xff | uint32(flags)
 		},
 	}
 
@@ -170,8 +170,8 @@ func TestSpellDurationCancelNative4FE9D0PreservesPointersAndLiveReloads(t *testi
 	if child.Next != live {
 		t.Fatalf("child.Next = %p, want live %p", child.Next, live)
 	}
-	if got != 0xef || root.Flags88 != 0x89abcdef {
-		t.Fatalf("result/flags = %#x/%#x, want 0xef/0x89abcdef", got, root.Flags88)
+	if got != 0xef || root.StateFlags != 0x89abcdef {
+		t.Fatalf("result/flags = %#x/%#x, want 0xef/0x89abcdef", got, root.StateFlags)
 	}
 	runtime.KeepAlive(root)
 	runtime.KeepAlive(child)
@@ -185,18 +185,18 @@ func TestSpellDurationCancelNative4FE9D0PreservesPointersAndLiveReloads(t *testi
 
 func TestSpellDurationCancel4FE9D0ServerBindingPreservesHighFlagBytes(t *testing.T) {
 	record := &DurSpell{
-		Spell:   8,
-		Caster:  &Object{ObjClass: object.ClassMonster},
-		Flags88: 0xfedcba20,
+		Spell:      8,
+		Caster:     &Object{ObjClass: object.ClassMonster},
+		StateFlags: 0xfedcba20,
 	}
 	var durations SpellsDuration
 	got := durations.SpellDurationCancel4FE9D0(record)
-	if got != 0x21 || record.Flags88 != 0xfedcba21 {
-		t.Fatalf("result/flags = %#x/%#x, want 0x21/0xfedcba21", got, record.Flags88)
+	if got != 0x21 || record.StateFlags != 0xfedcba21 {
+		t.Fatalf("result/flags = %#x/%#x, want 0x21/0xfedcba21", got, record.StateFlags)
 	}
 	durations.CancelSpell(record)
-	if record.Flags88 != 0xfedcba21 {
-		t.Fatalf("alias flags = %#x, want 0xfedcba21", record.Flags88)
+	if record.StateFlags != 0xfedcba21 {
+		t.Fatalf("alias flags = %#x, want 0xfedcba21", record.StateFlags)
 	}
 }
 

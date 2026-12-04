@@ -41,9 +41,9 @@ func TestForceOfNatureCreate52EF30KeepsNativeChargeAndLowDirectionWord(t *testin
 	if got := SpellForceOfNatureCreate52EF30(record, runtime); got != 0 {
 		t.Fatalf("create result = %d", got)
 	}
-	if stored != charge || !created || record.Field72 != int32(0x5a5a12a5) || record.Flags88 != 2 ||
+	if stored != charge || !created || record.Field72 != int32(0x5a5a12a5) || record.StateFlags != 2 ||
 		record.Field76 != uintptr(0x3fdccccc) {
-		t.Fatalf("create state = %p/%v/%#x/%#x/%#x", stored, created, record.Field72, record.Flags88, record.Field76)
+		t.Fatalf("create state = %p/%v/%#x/%#x/%#x", stored, created, record.Field72, record.StateFlags, record.Field76)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(charge)) <= uintptr(^uint32(0)) {
 		t.Fatal("expected charge pointer above 4 GiB")
@@ -66,7 +66,7 @@ func TestForceOfNatureCreate52EF30AnchoredModeAndMissingCharge(t *testing.T) {
 func TestForceOfNatureUpdate52EFD0ChargeAndPlayerState(t *testing.T) {
 	caster := &Object{ObjClass: object.ClassPlayer}
 	charge := &Object{}
-	record := &DurSpell{Caster: caster, Frame68: 20, Field76: uintptr(0x3fdccccc)}
+	record := &DurSpell{Caster: caster, ExpirationFrame: 20, Field76: uintptr(0x3fdccccc)}
 	frame := uint32(12)
 	var stored = charge
 	var deleted, states int
@@ -115,7 +115,7 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			caster := &Object{PosVec: types.Pointf{X: 100, Y: 200}, Direction1: 64, Shape: tc.shape}
 			ball := &Object{SpeedCur: 3}
-			record := &DurSpell{Caster: caster, Frame68: 20, Field72: int32(0x3fdccccc)}
+			record := &DurSpell{Caster: caster, ExpirationFrame: 20, Field72: int32(0x3fdccccc)}
 			vector := caster.Direction1.Vec()
 			want := types.Pointf{X: caster.PosVec.X + vector.X*tc.distance, Y: caster.PosVec.Y + vector.Y*tc.distance}
 			events := 0
@@ -161,7 +161,7 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 
 func TestForceOfNatureUpdate52EFD0AnchoredModeAndBuffCancel(t *testing.T) {
 	ball := &Object{VelVec: types.Pointf{X: 50, Y: 50}, SpeedCur: 9}
-	record := &DurSpell{GlyphCastMode: 1, Frame68: 10, Pos: types.Pointf{X: 300, Y: 400}, Field72: 0x1c}
+	record := &DurSpell{GlyphCastMode: 1, ExpirationFrame: 10, Pos: types.Pointf{X: 300, Y: 400}, Field72: 0x1c}
 	var created bool
 	runtime := SpellForceOfNatureRuntime52EF30{
 		CurrentFrame: func() uint32 { return 9 },

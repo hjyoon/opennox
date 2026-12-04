@@ -120,7 +120,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 			}
 			r := &f.Record
 			*r = DurSpell{ID: 0xabcd, Level: u(c, "level"), Caster: objects[0], GlyphCastMode: u(c, "mode"),
-				Pos: pt(c["pos"]), Frame68: u(c, "expiry"), Field72: int32(u(c, "power")),
+				Pos: pt(c["pos"]), ExpirationFrame: u(c, "expiry"), Field72: int32(u(c, "power")),
 				Field76: 0x3fdccccc, Field80: u(c, "saved_mass"), Field84: u(c, "exploded")}
 			if c["caster_nil"].(bool) {
 				r.Caster = nil
@@ -139,7 +139,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 						"force": pointBits(o.ForceVec), "pos24": pointBits(o.ExternalAccel)}
 				}
 				return map[string]any{"level": r.Level, "caster": index(r.Caster), "mode": r.GlyphCastMode, "pos": pointBits(r.Pos),
-					"expiry": r.Frame68, "power": uint32(r.Field72), "charge": index(charge), "saved_mass": r.Field80, "exploded": r.Field84,
+					"expiry": r.ExpirationFrame, "power": uint32(r.Field72), "charge": index(charge), "saved_mass": r.Field80, "exploded": r.Field84,
 					"cache": cache, "frame": frameNumber, "fps": fps, "walls": walls, "actors": actors, "charge_pos": pointBits(objects[3].PosVec)}
 			}
 			events := make([]map[string]any, 0)
@@ -176,7 +176,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				case "frame":
 					frameNumber = 0xfffffffd
 				case "expiry":
-					r.Frame68 = frameNumber + 1
+					r.ExpirationFrame = frameNumber + 1
 				case "saved-mass":
 					r.Field80 = math.Float32bits(9.75)
 				case "cache":
@@ -267,7 +267,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 			for _, field := range []struct{ off, n uintptr }{
 				{unsafe.Offsetof(r.Level), unsafe.Sizeof(r.Level)}, {unsafe.Offsetof(r.Caster), unsafe.Sizeof(r.Caster)},
 				{unsafe.Offsetof(r.GlyphCastMode), unsafe.Sizeof(r.GlyphCastMode)}, {unsafe.Offsetof(r.Pos), unsafe.Sizeof(r.Pos)},
-				{unsafe.Offsetof(r.Frame68), unsafe.Sizeof(r.Frame68)}, {unsafe.Offsetof(r.Field72), unsafe.Sizeof(r.Field72)},
+				{unsafe.Offsetof(r.ExpirationFrame), unsafe.Sizeof(r.ExpirationFrame)}, {unsafe.Offsetof(r.Field72), unsafe.Sizeof(r.Field72)},
 				{unsafe.Offsetof(r.Field76), unsafe.Sizeof(r.Field76)}, {unsafe.Offsetof(r.Field80), unsafe.Sizeof(r.Field80)},
 				{unsafe.Offsetof(r.Field84), unsafe.Sizeof(r.Field84)},
 			} {

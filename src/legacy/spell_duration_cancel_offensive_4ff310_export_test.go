@@ -58,7 +58,7 @@ func TestSpellDurationCancelOffensiveExport4FF310PreservesNativePointer(t *testi
 
 	record.Caster = caster
 	record.Spell = 31
-	record.Flags88 = 0xa1b2c300
+	record.StateFlags = 0xa1b2c300
 	srv.Spells.Dur.List = record
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -74,20 +74,20 @@ func TestSpellDurationCancelOffensiveExport4FF310PreservesNativePointer(t *testi
 	}
 
 	spellDurationCancelOffensiveExportCall4FF310(caster)
-	if record.Flags88 != 0xa1b2c301 {
-		t.Fatalf("matching CGo call flags = %#x, want 0xa1b2c301", record.Flags88)
+	if record.StateFlags != 0xa1b2c301 {
+		t.Fatalf("matching CGo call flags = %#x, want 0xa1b2c301", record.StateFlags)
 	}
 
-	record.Flags88 = 0xa1b2c300
+	record.StateFlags = 0xa1b2c300
 	spellDurationCancelOffensiveExportCall4FF310(other)
-	if record.Flags88 != 0xa1b2c300 {
-		t.Fatalf("nonmatching CGo call flags = %#x, want unchanged", record.Flags88)
+	if record.StateFlags != 0xa1b2c300 {
+		t.Fatalf("nonmatching CGo call flags = %#x, want unchanged", record.StateFlags)
 	}
 
 	record.Caster = nil
 	spellDurationCancelOffensiveExportCall4FF310(nil)
-	if record.Flags88 != 0xa1b2c301 {
-		t.Fatalf("nil-identity CGo call flags = %#x, want 0xa1b2c301", record.Flags88)
+	if record.StateFlags != 0xa1b2c301 {
+		t.Fatalf("nil-identity CGo call flags = %#x, want 0xa1b2c301", record.StateFlags)
 	}
 
 	runtime.KeepAlive(caster)

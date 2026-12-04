@@ -32,8 +32,8 @@ func TestSpellTeleportPopCreate530820(t *testing.T) {
 				return 2.5
 			},
 		}
-		if got := SpellTeleportPopCreate530820(record, rt); got != 0 || record.Frame68 != tc.want {
-			t.Fatalf("create/frame = %d/%d, want 0/%d", got, record.Frame68, tc.want)
+		if got := SpellTeleportPopCreate530820(record, rt); got != 0 || record.ExpirationFrame != tc.want {
+			t.Fatalf("create/frame = %d/%d, want 0/%d", got, record.ExpirationFrame, tc.want)
 		}
 	}
 }
@@ -49,7 +49,7 @@ func TestSpellTeleportPopUpdate530880Gates(t *testing.T) {
 		{"nil target", DurSpell{Caster: caster}, 1},
 		{"dead caster", DurSpell{Caster: &Object{ObjFlags: object.FlagDead}, Target: target}, 1},
 		{"destroyed target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDestroyed}}, 1},
-		{"wrong frame", DurSpell{Caster: caster, Target: target, Frame68: 103}, 0},
+		{"wrong frame", DurSpell{Caster: caster, Target: target, ExpirationFrame: 103}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := SpellTeleportPopUpdate530880(&tc.record,
@@ -60,7 +60,7 @@ func TestSpellTeleportPopUpdate530880Gates(t *testing.T) {
 	}
 	target.Buffs = 1 << ENCHANT_ANCHORED
 	var heard bool
-	if got := SpellTeleportPopUpdate530880(&DurSpell{Caster: caster, Target: target, Frame68: 101},
+	if got := SpellTeleportPopUpdate530880(&DurSpell{Caster: caster, Target: target, ExpirationFrame: 101},
 		SpellTeleportPopRuntime530820{
 			Frame: func() uint32 { return 100 },
 			Audio: func(id sound.ID, obj *Object, kind int, code uint32) {
@@ -92,7 +92,7 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 				target.Buffs = 1 << ENCHANT_INVISIBLE
 			}
 			record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_POP), Caster: caster,
-				Target: target, Frame68: 101, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
+				Target: target, ExpirationFrame: 101, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 			wakeData := &TeleportWakeCollideData{}
 			wake := &Object{CollideData: unsafe.Pointer(wakeData)}
 			var events []string

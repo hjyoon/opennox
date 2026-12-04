@@ -36,7 +36,7 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 	*caster, *wand, *target = server.Object{ObjClass: object.ClassPlayer}, server.Object{}, server.Object{}
 	*update = server.PlayerUpdateData{EquippedWeapon: wand}
 	*data = server.WandUseData{Flags: 0x123456fd, Charge: 7, MaxCharge: 11}
-	*record = server.DurSpell{Spell: 43, Level: 3, Caster: caster, Pos: types.Ptf(11.5, -22.25), Flags88: 0x77556601}
+	*record = server.DurSpell{Spell: 43, Level: 3, Caster: caster, Pos: types.Ptf(11.5, -22.25), StateFlags: 0x77556601}
 	caster.UpdateData, wand.UseData.Ptr, wand.ObjSubClass = unsafe.Pointer(update), unsafe.Pointer(data), 0x40000
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, pointer := range []unsafe.Pointer{caster.CObj(), wand.CObj(), target.CObj(), unsafe.Pointer(update), unsafe.Pointer(data), record.C()} {
@@ -48,7 +48,7 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 	if got := ccall.CallIntPtr(legacy.SpellChainLightningCreatePointer_52F820(), record.C()); got != 0 {
 		t.Fatal("native create", got)
 	}
-	if s.spells.duration.chainLightningWeapons[record] != wand || record.Field72 != 0 || record.Flags88 != 0x77556603 {
+	if s.spells.duration.chainLightningWeapons[record] != wand || record.Field72 != 0 || record.StateFlags != 0x77556603 {
 		t.Fatal("real runtime lost native equipped wand or flags")
 	}
 	// The original buff8 guard returns before a balance read or mana debit.

@@ -120,10 +120,10 @@ func TestSpellDurationCancelSelectedNative4FEE90PreservesPointersAndOrder(t *tes
 func TestSpellDurationCancelSelected4FEE90ServerBinding(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
-	recordA := &DurSpell{Spell: 24, Caster: caster, Flags88: 0x12345620}
-	recordB := &DurSpell{Spell: 23, Caster: caster, Flags88: 0x89abcdee}
-	recordC := &DurSpell{Spell: 59, Caster: other, Flags88: 0xfedcba40}
-	recordD := &DurSpell{Spell: 67, Caster: caster, Flags88: 0x76543280}
+	recordA := &DurSpell{Spell: 24, Caster: caster, StateFlags: 0x12345620}
+	recordB := &DurSpell{Spell: 23, Caster: caster, StateFlags: 0x89abcdee}
+	recordC := &DurSpell{Spell: 59, Caster: other, StateFlags: 0xfedcba40}
+	recordD := &DurSpell{Spell: 67, Caster: caster, StateFlags: 0x76543280}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	recordC.Next = recordD
@@ -134,17 +134,17 @@ func TestSpellDurationCancelSelected4FEE90ServerBinding(t *testing.T) {
 	)
 
 	durations.SpellDurationCancelSelected4FEE90(caster)
-	if recordA.Flags88 != 0x12345621 {
-		t.Fatalf("selected A flags = %#x, want 0x12345621", recordA.Flags88)
+	if recordA.StateFlags != 0x12345621 {
+		t.Fatalf("selected A flags = %#x, want 0x12345621", recordA.StateFlags)
 	}
-	if recordB.Flags88 != 0x89abcdee {
-		t.Fatalf("unselected B flags = %#x, want unchanged", recordB.Flags88)
+	if recordB.StateFlags != 0x89abcdee {
+		t.Fatalf("unselected B flags = %#x, want unchanged", recordB.StateFlags)
 	}
-	if recordC.Flags88 != 0xfedcba40 {
-		t.Fatalf("other-caster C flags = %#x, want unchanged", recordC.Flags88)
+	if recordC.StateFlags != 0xfedcba40 {
+		t.Fatalf("other-caster C flags = %#x, want unchanged", recordC.StateFlags)
 	}
-	if recordD.Flags88 != 0x76543281 {
-		t.Fatalf("selected D flags = %#x, want 0x76543281", recordD.Flags88)
+	if recordD.StateFlags != 0x76543281 {
+		t.Fatalf("selected D flags = %#x, want 0x76543281", recordD.StateFlags)
 	}
 	runtime.KeepAlive(recordA)
 	runtime.KeepAlive(recordB)
@@ -155,13 +155,13 @@ func TestSpellDurationCancelSelected4FEE90ServerBinding(t *testing.T) {
 }
 
 func TestSpellDurationCancelSelected4FEE90ServerNilCasterIdentity(t *testing.T) {
-	recordA := &DurSpell{Spell: 35, Flags88: 0xabcdef40}
-	recordB := &DurSpell{Spell: 43, Flags88: 0x12345680}
+	recordA := &DurSpell{Spell: 35, StateFlags: 0xabcdef40}
+	recordB := &DurSpell{Spell: 43, StateFlags: 0x12345680}
 	recordA.Next = recordB
 	durations := SpellsDuration{List: recordA}
 	durations.SpellDurationCancelSelected4FEE90(nil)
-	if recordA.Flags88 != 0xabcdef41 || recordB.Flags88 != 0x12345681 {
-		t.Fatalf("nil-caster flags = %#x/%#x, want 0xabcdef41/0x12345681", recordA.Flags88, recordB.Flags88)
+	if recordA.StateFlags != 0xabcdef41 || recordB.StateFlags != 0x12345681 {
+		t.Fatalf("nil-caster flags = %#x/%#x, want 0xabcdef41/0x12345681", recordA.StateFlags, recordB.StateFlags)
 	}
 }
 

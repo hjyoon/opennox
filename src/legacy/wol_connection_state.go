@@ -24,7 +24,7 @@ func UpdateServerBrowserConnection_438770() bool {
 			wolWindowVisible(wolWindowStorage.regionPanel) ||
 			wolWindowVisible(wolWindowStorage.gameList)
 		if listVisible && LobbyHostSelectionActive_69B55C() == 0 && LobbyJoinPending_69B558() == 0 &&
-			Sub_43AF30() == 0 && !wolWindowVisible(wolWindowStorage.serverInfo) {
+			WOLServerRecordReady_43AF30() == 0 && !wolWindowVisible(wolWindowStorage.serverInfo) {
 			if uint64(uint32(PlatformTicks())) > wolRefreshDeadline {
 				RefreshLobbyServerList_4378B0()
 			} else {

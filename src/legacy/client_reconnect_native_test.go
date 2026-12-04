@@ -26,12 +26,12 @@ func TestClientReconnectNativeFrameRollover(t *testing.T) {
 
 	nox_xxx_reconStart_41E400()
 	want := frame + reconnectDelaySeconds*fps
-	if started, delay := Get_dword_5d4594_528252(), uint32(Get_dword_5d4594_528260()); started != 1 || delay != want {
+	if started, delay := WOLReconnectScheduled_655510(), uint32(WOLReconnectAttemptFrame_655518()); started != 1 || delay != want {
 		t.Fatalf("reconnect started=%d deadline=%d, want active deadline %d", started, delay, want)
 	}
 	frame++
 	nox_xxx_reconStart_41E400()
-	if delay := uint32(Get_dword_5d4594_528260()); delay != want {
+	if delay := uint32(WOLReconnectAttemptFrame_655518()); delay != want {
 		t.Fatalf("repeated start moved the deadline to %d, want %d", delay, want)
 	}
 
@@ -39,7 +39,7 @@ func TestClientReconnectNativeFrameRollover(t *testing.T) {
 	if got := nox_xxx_reconAttempt_41E390(); got != 1 || *outcome != 1 {
 		t.Fatalf("expired reconnect returned %d, published %d", got, *outcome)
 	}
-	if started, delay := Get_dword_5d4594_528252(), Get_dword_5d4594_528260(); started != 0 || delay != 0 {
+	if started, delay := WOLReconnectScheduled_655510(), WOLReconnectAttemptFrame_655518(); started != 0 || delay != 0 {
 		t.Fatalf("expired reconnect retained active=%d deadline=%d", started, delay)
 	}
 }

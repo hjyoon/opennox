@@ -5,9 +5,9 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func Sub_41D670(_ string) { requestWOLLadder() }
+func RequestWOLPlayerLadder_41D670(_ string) { requestWOLLadder() }
 
-func Sub_41D6C0() { reportWOLLadder() }
+func ReportWOLLadderResults_41D6C0() { reportWOLLadder() }
 
 func requestWOLLadder() int32 {
 	var address [128]byte

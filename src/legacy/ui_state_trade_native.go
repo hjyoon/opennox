@@ -29,7 +29,7 @@ var (
 // Each getter keeps the original signed 32-bit C ABI and reads the existing shared word.
 //
 //export sub_41E2F0
-func sub_41E2F0() C.int { return C.int(clientUIWords.wol_status) }
+func sub_41E2F0() C.int { return C.int(clientUIWords.wolState_655408) }
 
 //export nox_client_mousePriKey_430AF0
 func nox_client_mousePriKey_430AF0() C.int { return C.int(clientUIWords.pickupMouseButton_699150) }
@@ -38,10 +38,10 @@ func nox_client_mousePriKey_430AF0() C.int { return C.int(clientUIWords.pickupMo
 func nox_xxx_cursor_430B00() C.int { return C.int(clientUIWords.pickupMouseDownCode_59AB84) }
 
 //export sub_43AF30
-func sub_43AF30() C.int { return C.int(clientUIWords.wol_game_data_ready) }
+func sub_43AF30() C.int { return C.int(clientUIWords.wolServerRecordReady_69B560) }
 
 //export sub_43AF40
-func sub_43AF40() C.int { return C.int(Sub_43AF40()) }
+func sub_43AF40() C.int { return C.int(WOLHostSelectionActive_43AF40()) }
 
 //export sub_43AF80
 func sub_43AF80() C.int { return C.int(ClientJoinState_43AF80()) }

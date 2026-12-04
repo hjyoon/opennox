@@ -97,7 +97,7 @@ var legacyWords = struct {
 	lightGridOriginX_85B7C8               legacyUint32
 	lightGridOriginY_85B7CC               legacyUint32
 	dword_5d4594_2660032                  legacyUint32
-	dword_5d4594_2660652                  legacyUint32
+	wolLastEventResult_85DEC0             legacyUint32 // GAME.EXE 0x41DAB3 clears the WOL result on the fallback state change.
 	floorBufferWorldX_973CB8              legacyUint32
 	floorBufferWorldY_973CBC              legacyUint32
 	floorBufferCellLeft_973CC0            legacyUint32
@@ -112,15 +112,15 @@ var legacyWords = struct {
 	mapgenPlacementOrdinal_97CB44         legacyUint32 // Prefab placement ordinal used in the group name at 00504781.
 	mapgenSelectedVariant_97CB68          legacyUint32
 	mapgenWallRebuildMode_97CB78          legacyUint32 // GAME.EXE 0x51D61B checks for wall rebuilding.
-	dword_5d4594_528252                   legacyUint32
-	dword_5d4594_528256                   legacyUint32
-	dword_5d4594_528260                   legacyUint32
-	dword_5d4594_528264                   legacyUint32
-	dword_5d4594_529332                   legacyUint32
-	dword_5d4594_529336                   legacyUint32
-	dword_5d4594_529340                   legacyUint32
-	dword_5d4594_531652                   legacyUint32
-	dword_5d4594_531656                   legacyUint32
+	wolReconnectScheduled_655510          legacyUint32 // GAME.EXE 0x41E43C marks the reconnect process as scheduled.
+	wolReconnectLoginInProgress_655514    legacyUint32 // GAME.EXE 0x41E3F1 marks the login attempt after restoring the record.
+	wolReconnectAttemptFrame_655518       legacyUint32 // GAME.EXE 0x41E463 stores the scheduled attempt frame.
+	wolReconnectStartedFrame_65551C       legacyUint32 // GAME.EXE 0x41E45B saves the first frame for the time limit.
+	wolListedChannelCount_655948          legacyUint32 // GAME.EXE 0x41EE34 increments the count after linking a channel entry.
+	wolListedChannelPopulation_65594C     legacyUint32 // GAME.EXE 0x41EE41 sums the counts stored in the channel records.
+	wolSelectedChannelGroup_655950        legacyUint32 // GAME.EXE 0x41EBE6 stores the selected channel group pointer.
+	wolGameListTail_656258                legacyUint32 // GAME.EXE 0x41F5C1 updates the game list tail after appending a record.
+	wolGameListCursor_65625C              legacyUint32 // GAME.EXE 0x41F733 advances the game list cursor.
 	dword_5d4594_811904                   legacyUint32
 	lobbyServerInfoOpen_69B564            legacyUint32
 	lobbyRefreshDeferred_69B594           legacyInt32

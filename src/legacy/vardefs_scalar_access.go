@@ -41,8 +41,8 @@ func Sub_4D7140(a1 uint32) {
 	legacyWords.dword_5d4594_1556144 = legacyUint32(a1)
 }
 
-func Sub_43AF30() uint32 {
-	return uint32(clientUIWords.wol_game_data_ready)
+func WOLServerRecordReady_43AF30() uint32 {
+	return uint32(clientUIWords.wolServerRecordReady_69B560)
 }
 
 func LobbyServerResultCount_69B584() int {
@@ -69,12 +69,12 @@ func LobbyHostSelectionActive_69B55C() int {
 	return int(clientUIWords.lobbyHostSelectionActive_69B55C)
 }
 
-func Get_dword_5d4594_528252() int {
-	return int(legacyWords.dword_5d4594_528252)
+func WOLReconnectScheduled_655510() int {
+	return int(legacyWords.wolReconnectScheduled_655510)
 }
 
-func Get_dword_5d4594_528260() int {
-	return int(legacyWords.dword_5d4594_528260)
+func WOLReconnectAttemptFrame_655518() int {
+	return int(legacyWords.wolReconnectAttemptFrame_655518)
 }
 
 func MusicVolumeTimers_59DBEC() unsafe.Pointer {
@@ -179,12 +179,12 @@ func Get_nox_gameDisableMapDraw_5d4594_2650672() int {
 	return int(legacyWords.nox_gameDisableMapDraw_5d4594_2650672)
 }
 
-func Get_dword_5d4594_528256() int {
-	return int(legacyWords.dword_5d4594_528256)
+func WOLReconnectLoginInProgress_655514() int {
+	return int(legacyWords.wolReconnectLoginInProgress_655514)
 }
 
-func Get_dword_5d4594_527988() int {
-	return int(clientUIWords.wol_status)
+func WOLStateWord_655408() int {
+	return int(clientUIWords.wolState_655408)
 }
 
 func TimedPauseDeadline_611CF4() int {
@@ -215,8 +215,8 @@ func SetScriptWideStringCount_75AE20(count int) {
 	worldWordStorage.scriptWideStringCount_75AE20 = uint32(count)
 }
 
-func Sub_41E2F0() int {
-	return int(clientUIWords.wol_status)
+func WOLState_41E2F0() int {
+	return int(clientUIWords.wolState_655408)
 }
 
 func GetMoverTypeIndex_81B128() int {
@@ -263,12 +263,12 @@ func SetLobbySelectedRegion_59C574(v int) {
 	legacyWords.lobbySelectedRegion_59C574 = legacyInt32(v)
 }
 
-func Set_dword_5d4594_527988(v int) {
-	clientUIWords.wol_status = uint32(v)
+func SetWOLStateWord_655408(v int) {
+	clientUIWords.wolState_655408 = uint32(v)
 }
 
-func Set_dword_5d4594_10984(v int) {
-	worldWordStorage.settings_scalar = uint32(v)
+func SetWOLServiceCallsDisabled_5D707C(v int) {
+	worldWordStorage.wolServiceCallsDisabled_5D707C = uint32(v)
 }
 
 func Set_nox_gameDisableMapDraw_5d4594_2650672(v int) {

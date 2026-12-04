@@ -42,10 +42,10 @@ func sub40AA60Native(value int32) int32 {
 	return value
 }
 
-func game1SettingsGlobal40E090() unsafe.Pointer {
-	return unsafe.Pointer(&worldWordStorage.settings_scalar)
+func wolServiceCallsDisabledWord_5D707C() unsafe.Pointer {
+	return unsafe.Pointer(&worldWordStorage.wolServiceCallsDisabled_5D707C)
 }
 
-func sub40E090Native() {
-	worldWordStorage.settings_scalar = 0
+func enableWOLServiceCalls_40E090() {
+	worldWordStorage.wolServiceCallsDisabled_5D707C = 0
 }

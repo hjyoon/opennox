@@ -69,7 +69,7 @@ var (
 	FinishShutdown_446380                    func()
 	Sub_445B40                               func() int
 	SetOptionsBackEnabled_4A1BE0             func(enabled int) int
-	Sub_41E300                               func(a1 int) int
+	ChangeWOLState_41E300                    func(state int) int
 	StartCharacterSelectionSlideOut_4A50A0   func() int
 	FinishCharacterSelectionSlideOut_4A50D0  func() int
 	ResetScreenParticles_431510              func()

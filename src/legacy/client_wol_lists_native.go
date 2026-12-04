@@ -19,29 +19,29 @@ type wolEndpointPort = C.uint16_t
 func init() { wolFreeForeignRecord = func(record unsafe.Pointer) { C.free(record) } }
 
 //export sub_41EC30
-func sub_41EC30() C.int { return C.int(clearWOLChannelMessages()) }
+func sub_41EC30() C.int { return C.int(clearWOLChannelEntries_41EC30()) }
 
 //export sub_41F4B0
-func sub_41F4B0() C.int { return C.int(clearWOLGames()) }
+func sub_41F4B0() C.int { return C.int(clearWOLGameRecords_41F4B0()) }
 
 //export sub_41F790
 func sub_41F790(name *C.wol_const_char_t) *C.uint32_t {
 	if name == nil {
 		return nil
 	}
-	return (*C.uint32_t)(unsafe.Pointer(findWOLGame(alloc.GoString((*byte)(unsafe.Pointer(name))))))
+	return (*C.uint32_t)(unsafe.Pointer(findWOLGameRecord_41F790(alloc.GoString((*byte)(unsafe.Pointer(name))))))
 }
 
 //export sub_41F800
 func sub_41F800(name *C.wol_const_char_t) unsafe.Pointer {
 	if game := sub_41F790(name); game != nil {
-		return (*wolGameListNode)(unsafe.Pointer(game)).Data
+		return (*wolGameListNode)(unsafe.Pointer(game)).Record
 	}
 	return nil
 }
 
 //export sub_41D650
-func sub_41D650() C.int { Sub_41D650(); return 0 }
+func sub_41D650() C.int { RequestWOLGameListingUpdate_41D650(); return 0 }
 
 //export sub_41D670
 func sub_41D670(_ *C.char) C.int { return C.int(requestWOLLadder()) }

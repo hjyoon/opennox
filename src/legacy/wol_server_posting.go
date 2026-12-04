@@ -8,15 +8,20 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func Sub_43AA70() { updateWOLServerPosting() }
+const (
+	lobbyHostMapXOffset_69B4D8 = 814916 // GAME.EXE 0x439DD0 stores the first map coordinate.
+	lobbyHostMapYOffset_69B4DA = 814918 // GAME.EXE 0x439DD7 stores the second map coordinate.
+)
 
-func updateWOLServerPosting() *byte {
-	reconnecting := Get_dword_5d4594_528256() != 0
-	if Get_dword_5d4594_528252() != 0 && reconnecting {
+func PrepareWOLServerPosting_43AA70() { prepareWOLServerPosting_43AA70() }
+
+func prepareWOLServerPosting_43AA70() *byte {
+	reconnecting := WOLReconnectLoginInProgress_655514() != 0
+	if WOLReconnectScheduled_655510() != 0 && reconnecting {
 		NetworkLogPrint("RECON: Posting server to WOL")
 	}
 	SetLobbyHostSelectionActive_69B55C(0)
-	clientUIWords.wol_game_data_ready = 1
+	clientUIWords.wolServerRecordReady_69B560 = 1
 
 	current := cliGamedataNative416590(0)
 	record := unsafe.Slice((*byte)(serverSettingsAddress_416640()), wolServerRecordBytes)
@@ -48,7 +53,7 @@ func updateWOLServerPosting() *byte {
 	mode := Sub_43BE50_get_video_mode_id()
 	binary.LittleEndian.PutUint32(record[48:], legacyProtocolVersion)
 	record[102] = record[102]&0x80 | byte(mode)
-	binary.LittleEndian.PutUint32(record[44:], memmap.Uint32(0x5D4594, 814916))
+	binary.LittleEndian.PutUint32(record[44:], memmap.Uint32(0x5D4594, lobbyHostMapXOffset_69B4D8))
 	binary.LittleEndian.PutUint16(record[109:], uint16(GetServer().ServerPort()))
 	ClientSetServerHost("localhost")
 

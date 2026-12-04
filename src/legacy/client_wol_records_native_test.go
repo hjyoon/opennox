@@ -17,10 +17,10 @@ func TestWOLMessageQueueKeepsNativePointerAndWordBounds(t *testing.T) {
 	slot := memmap.PtrPtr(0x587000, offset)
 	count := memmap.PtrUint32(0x587000, offset+4)
 	previous, previousCount := *slot, *count
-	previousChange := Sub_41E300
+	previousChange := ChangeWOLState_41E300
 	t.Cleanup(func() {
 		*slot, *count = previous, previousCount
-		Sub_41E300 = previousChange
+		ChangeWOLState_41E300 = previousChange
 	})
 
 	buffer, free := alloc.NewHigh([wolQueueSize + 1]uint16{})
@@ -28,7 +28,7 @@ func TestWOLMessageQueueKeepsNativePointerAndWordBounds(t *testing.T) {
 	buffer[wolQueueSize] = 0xabcd
 	*slot, *count = unsafe.Pointer(buffer), wolQueueSize-1
 	fallbacks := 0
-	Sub_41E300 = func(state int) int {
+	ChangeWOLState_41E300 = func(state int) int {
 		if state != 11 {
 			t.Fatalf("queue fallback state = %d", state)
 		}

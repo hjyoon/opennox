@@ -195,7 +195,7 @@ func nox_game_showGameSel_4379F0() C.int {
 	sub_40A3C0(C.uint(nox_xxx_servGetPort_40A430()))
 	SetLobbyHostSelectionActive_69B55C(0)
 	SetLobbyJoinPending_69B558(0)
-	clientUIWords.wol_game_data_ready = 0
+	clientUIWords.wolServerRecordReady_69B560 = 0
 	sub_43AF90(0)
 	SetLobbyRefreshDeadline_69B570(uint64(nox_platform_get_ticks() + 1000))
 	if LobbyListMode_59C570() == 1 {
@@ -207,10 +207,10 @@ func nox_game_showGameSel_4379F0() C.int {
 	Nox_xxx_loadLook_415D50()
 	sub_430C30_set_video_max(C.NOX_MAX_WIDTH, C.NOX_MAX_HEIGHT)
 	C.nox_client_setCursorType_477610(0)
-	if legacyAddressableWords.dword_5d4594_815096 != 0 {
-		wolDisconnectedNotice("Kicked", &legacyAddressableWords.dword_5d4594_815096)
-	} else if legacyAddressableWords.dword_5d4594_815100 != 0 {
-		wolDisconnectedNotice("Timeout", &legacyAddressableWords.dword_5d4594_815100)
+	if legacyAddressableWords.wolKickedNoticePending_69B58C != 0 {
+		wolDisconnectedNotice("Kicked", &legacyAddressableWords.wolKickedNoticePending_69B58C)
+	} else if legacyAddressableWords.wolTimeoutNoticePending_69B590 != 0 {
+		wolDisconnectedNotice("Timeout", &legacyAddressableWords.wolTimeoutNoticePending_69B590)
 	}
 	sub_43DE40(C.sub_438770)
 	if sub_44A4A0() != 0 {

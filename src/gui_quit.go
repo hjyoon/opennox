@@ -65,7 +65,7 @@ func startShutdown_446190() {
 		netstr.Log.Println(str)
 	}
 	if noxflags.HasGame(noxflags.GameFlag26) {
-		sub_41E300(9)
+		changeWOLState_41E300(9)
 		legacy.Nox_xxx____setargv_4_44B000()
 	} else if s.nox_xxx_isQuest_4D6F50() {
 		if sub4D6F30() {
@@ -104,9 +104,9 @@ func startShutdown_446190() {
 	}
 checkWOLLobbyShutdown:
 	if legacy.InternetGameFlag_85B7B0() != 0 {
-		if legacy.Sub_41E2F0() == 9 {
-			legacy.Sub_41F4B0()
-			legacy.Sub_41EC30()
+		if legacy.WOLState_41E2F0() == 9 {
+			legacy.ClearWOLGameRecords_41F4B0()
+			legacy.ClearWOLChannelEntries_41EC30()
 			legacy.Sub_446490(0)
 			legacy.Nox_xxx____setargv_4_44B000()
 		}

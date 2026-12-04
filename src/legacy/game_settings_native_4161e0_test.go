@@ -157,7 +157,7 @@ func gameSettingsCall4161E0(backend string, in gameSettingsInput4161E0) (uint32,
 	case 0x416640:
 		return 0, serverSettingsAddress_416640()
 	case 0x416650:
-		return uint32(sub416650Native()), nil
+		return uint32(wolGameListingUpdatePending_416650()), nil
 	case 0x416690:
 		sub416690Native()
 		return 0, nil

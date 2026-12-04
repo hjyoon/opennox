@@ -176,7 +176,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			if !noxflags.HasGame(noxflags.GameHost) {
 				noxflags.UnsetGame(noxflags.GameFlag4)
 				if legacy.InternetGameFlag_85B7B0() != 0 {
-					legacy.Sub_41D6C0()
+					legacy.ReportWOLLadderResults_41D6C0()
 				}
 			}
 			noxflags.SetGame(noxflags.GameMapChangePending)
@@ -250,7 +250,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			pl.SetName(pl.Info().Name() + pl.Info().NameSuff())
 			if legacy.InternetGameFlag_85B7B0() != 0 {
 				pl.Field2108 = 0
-				legacy.Sub_41D670(pl.Field2096())
+				legacy.RequestWOLPlayerLadder_41D670(pl.Field2096())
 			}
 			legacy.Nox_xxx_playerInitColors_461460(pl)
 		}

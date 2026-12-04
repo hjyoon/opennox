@@ -7,35 +7,42 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const (
+	wolStateQueuePointerOffset_595314        = 58132  // GAME.EXE 0x41DA18 loads the event buffer pointer indexed by state.
+	wolStateQueueStridePE32                  = 16     // GAME.EXE 0x41DA15 multiplies the state index by the PE32 entry stride.
+	wolGameRecordNameOffsetPE32              = 36     // GAME.EXE 0x41F7AB addresses the game name at +0x24.
+	wolGameListingUpdatePendingOffset_62F188 = 371700 // GAME.EXE 0x416660 signals the requested game listing update.
+)
+
 // The original 32-bit lists use the same field order with four-byte pointers.
-type wolChannel struct {
-	_        [6]uint32
-	State    uint32
-	Messages *wolChannelMessage
-	Count    uint32
-	Next     *wolChannel
+type wolChannelGroup struct {
+	_                    [6]uint32
+	EntryCount           uint32               // PE32 +0x18
+	FirstEntry           *wolChannelListEntry // PE32 +0x1C
+	LastEntryAddressPE32 uint32               // PE32 +0x20, cleared by 0x41EC77
+	Next                 *wolChannelGroup     // PE32 +0x24
 }
 
-type wolChannelMessage struct {
-	Text unsafe.Pointer
-	_    [36]byte
-	Next *wolChannelMessage
+type wolChannelListEntry struct {
+	Record unsafe.Pointer // PE32 +0x00, set at 0x41ED86
+	_      [36]byte
+	Next   *wolChannelListEntry // PE32 +0x28
 }
 
 type wolGameListNode struct {
-	Data unsafe.Pointer
-	_    [16]byte
-	Next *wolGameListNode
+	Record unsafe.Pointer // PE32 +0x00
+	_      [16]byte
+	Next   *wolGameListNode // PE32 +0x14
 }
 
 var (
-	wolChannels          *wolChannel
-	wolGames             *wolGameListNode
-	wolFreeForeignRecord func(unsafe.Pointer)
+	wolChannelGroups_655938 *wolChannelGroup
+	wolGameRecords_656254   *wolGameListNode
+	wolFreeForeignRecord    func(unsafe.Pointer)
 )
 
-func wolChannelHead() **wolChannel       { return &wolChannels }
-func wolGameListHead() **wolGameListNode { return &wolGames }
+func wolChannelHead() **wolChannelGroup  { return &wolChannelGroups_655938 }
+func wolGameListHead() **wolGameListNode { return &wolGameRecords_656254 }
 
 func wolFreeOwnedRecord(record unsafe.Pointer) {
 	if record != nil && !alloc.TryFreePtr(record) && wolFreeForeignRecord != nil {
@@ -43,59 +50,59 @@ func wolFreeOwnedRecord(record unsafe.Pointer) {
 	}
 }
 
-func clearWOLChannelMessages() int32 {
+func clearWOLChannelEntries_41EC30() int32 {
 	head := *wolChannelHead()
-	legacyWords.dword_5d4594_529332 = 0
-	legacyWords.dword_5d4594_529336 = 0
+	legacyWords.wolListedChannelCount_655948 = 0
+	legacyWords.wolListedChannelPopulation_65594C = 0
 	for channel := head; channel != nil; channel = channel.Next {
-		for message := channel.Messages; message != nil; {
-			next := message.Next
-			wolFreeOwnedRecord(message.Text)
-			wolFreeOwnedRecord(unsafe.Pointer(message))
-			message = next
+		for entry := channel.FirstEntry; entry != nil; {
+			next := entry.Next
+			wolFreeOwnedRecord(entry.Record)
+			wolFreeOwnedRecord(unsafe.Pointer(entry))
+			entry = next
 		}
-		channel.Messages = nil
-		channel.Count = 0
-		channel.State = 0
+		channel.FirstEntry = nil
+		channel.LastEntryAddressPE32 = 0
+		channel.EntryCount = 0
 	}
-	result := int32(Sub_41E2F0())
+	result := int32(WOLState_41E2F0())
 	if result == 7 {
-		result = queueWOLMessage(int32(Sub_41E2F0()), 10)
+		result = enqueueWOLStateEvent_41DA70(int32(WOLState_41E2F0()), 10)
 	}
-	legacyWords.dword_5d4594_529340 = 0
+	legacyWords.wolSelectedChannelGroup_655950 = 0
 	return result
 }
 
-func clearWOLGames() int32 {
+func clearWOLGameRecords_41F4B0() int32 {
 	for game := *wolGameListHead(); game != nil; {
 		next := game.Next
-		wolFreeOwnedRecord(game.Data)
+		wolFreeOwnedRecord(game.Record)
 		wolFreeOwnedRecord(unsafe.Pointer(game))
 		game = next
 	}
-	wolGames = nil
-	legacyWords.dword_5d4594_531652 = 0
-	legacyWords.dword_5d4594_531656 = 0
-	result := int32(Sub_41E2F0())
+	wolGameRecords_656254 = nil
+	legacyWords.wolGameListTail_656258 = 0
+	legacyWords.wolGameListCursor_65625C = 0
+	result := int32(WOLState_41E2F0())
 	if result == 7 {
-		result = queueWOLMessage(int32(Sub_41E2F0()), 11)
+		result = enqueueWOLStateEvent_41DA70(int32(WOLState_41E2F0()), 11)
 	}
 	return result
 }
 
-func Sub_41EC30() { clearWOLChannelMessages() }
-func Sub_41F4B0() { clearWOLGames() }
+func ClearWOLChannelEntries_41EC30() { clearWOLChannelEntries_41EC30() }
+func ClearWOLGameRecords_41F4B0()    { clearWOLGameRecords_41F4B0() }
 
-func Sub_41D650() {
-	findWOLGame(Sub_41FA40())
-	*memmap.PtrUint32(0x5D4594, 371700) = 1
+func RequestWOLGameListingUpdate_41D650() {
+	findWOLGameRecord_41F790(WOLLoginName_41FA40())
+	*memmap.PtrUint32(0x5D4594, wolGameListingUpdatePendingOffset_62F188) = 1
 }
 
-func Sub_41DA10(index int) { resetWOLQueue(int32(index)) }
+func ResetWOLStateQueue_41DA10(state int) { resetWOLStateQueue_41DA10(int32(state)) }
 
-func findWOLGame(name string) *wolGameListNode {
-	for game := wolGames; game != nil; game = game.Next {
-		if alloc.GoString((*byte)(unsafe.Add(game.Data, 36))) == name {
+func findWOLGameRecord_41F790(name string) *wolGameListNode {
+	for game := wolGameRecords_656254; game != nil; game = game.Next {
+		if alloc.GoString((*byte)(unsafe.Add(game.Record, wolGameRecordNameOffsetPE32))) == name {
 			return game
 		}
 	}
@@ -104,8 +111,8 @@ func findWOLGame(name string) *wolGameListNode {
 
 const wolQueueSize = 23
 
-func resetWOLQueue(index int32) int32 {
-	offset := uintptr(58132 + 16*int(index))
+func resetWOLStateQueue_41DA10(state int32) int32 {
+	offset := uintptr(wolStateQueuePointerOffset_595314 + wolStateQueueStridePE32*int(state))
 	queue := (*[wolQueueSize]uint16)(*memmap.PtrPtr(0x587000, offset))
 	if queue != nil {
 		clear(queue[:])
@@ -114,22 +121,24 @@ func resetWOLQueue(index int32) int32 {
 	return 0
 }
 
-func queueWOLMessage(index int32, event int16) int32 {
-	offset := uintptr(58132 + 16*int(index))
+func enqueueWOLStateEvent_41DA70(state int32, event int16) int32 {
+	offset := uintptr(wolStateQueuePointerOffset_595314 + wolStateQueueStridePE32*int(state))
 	queue := (*[wolQueueSize]uint16)(*memmap.PtrPtr(0x587000, offset))
 	if queue != nil {
 		count := memmap.PtrUint32(0x587000, offset+4)
 		if *count < wolQueueSize {
 			queue[*count] = uint16(event)
 			(*count)++
-			return 16 * index
+			return wolStateQueueStridePE32 * state
 		}
 	}
-	result := Sub_41E300(11)
+	result := ChangeWOLState_41E300(11)
 	if result != 0 {
-		legacyWords.dword_5d4594_2660652 = 0
+		legacyWords.wolLastEventResult_85DEC0 = 0
 	}
 	return int32(result)
 }
 
-func Sub_41DA70(index, event int) int { return int(queueWOLMessage(int32(index), int16(event))) }
+func EnqueueWOLStateEvent_41DA70(state, event int) int {
+	return int(enqueueWOLStateEvent_41DA70(int32(state), int16(event)))
+}

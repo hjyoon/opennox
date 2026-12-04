@@ -14,17 +14,17 @@ import (
 
 //export sub_41FA40
 func sub_41FA40() *C.char {
-	return (*C.char)(unsafe.Pointer(wolGlobalRecordName()))
+	return (*C.char)(unsafe.Pointer(wolLoginNameBuffer_656E78()))
 }
 
 //export sub_41FA50
 func sub_41FA50(source *C.global_record_const_char_t) {
-	globalRecordStore(unsafe.Pointer(source))
+	storeWOLLoginName_41FA50(unsafe.Pointer(source))
 }
 
 //export sub_41FBE0
 func sub_41FBE0(first, second **C.global_record_const_char_t) C.int {
-	return C.int(globalRecordOutput(unsafe.Pointer(first), unsafe.Pointer(second)))
+	return C.int(readWOLLoginRecordFields_41FBE0(unsafe.Pointer(first), unsafe.Pointer(second)))
 }
 
 //export sub_4200E0

@@ -134,15 +134,15 @@ func uiStateWordCall(route, i int) int32 {
 func uiStateWordPublic(i int) int64 {
 	switch i {
 	case 0:
-		return int64(Sub_41E2F0())
+		return int64(WOLState_41E2F0())
 	case 1:
 		return int64(PickupMouseButton_430AF0())
 	case 2:
 		return int64(PickupMouseDownCode_430B00())
 	case 3:
-		return int64(Sub_43AF30())
+		return int64(WOLServerRecordReady_43AF30())
 	case 4:
-		return int64(Sub_43AF40())
+		return int64(WOLHostSelectionActive_43AF40())
 	case 5:
 		return int64(ClientJoinState_43AF80())
 	case 6:

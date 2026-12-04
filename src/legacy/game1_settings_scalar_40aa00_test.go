@@ -138,7 +138,7 @@ func game1SettingsCallGo40AA00(entry, argument uint32) uint32 {
 	case 0x40aa60:
 		return uint32(sub40AA60Native(int32(argument)))
 	case 0x40e090:
-		sub40E090Native()
+		enableWOLServiceCalls_40E090()
 		return 0 // transport placeholder only
 	default:
 		panic("selected settings scalar entry")
@@ -147,7 +147,7 @@ func game1SettingsCallGo40AA00(entry, argument uint32) uint32 {
 
 func game1SettingsGlobalWindow40AA00(t *testing.T) (unsafe.Pointer, int, int) {
 	t.Helper()
-	cell := game1SettingsGlobal40E090()
+	cell := wolServiceCallsDisabledWord_5D707C()
 	base, length, center, err := cfixture.SettingFlagsFixtureWindow409E40(cell)
 	if err != nil || length < 4 || length > 36 || center < 0 || center > length-4 || unsafe.Add(base, center) != cell {
 		t.Fatal("actual C global VM-bounded neighbour window", err)
@@ -180,7 +180,7 @@ func TestGame1SettingsScalarABI40AA00(t *testing.T) {
 	}
 	p, width, align := cfixture.Game1SettingsGlobalC40AA00()
 	rawBlob := cfixture.Game1SettingsBlobC40AA00(10976, 20)
-	if p != game1SettingsGlobal40E090() || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= 0xffffffff) || width != 4 || align != 4 || uintptr(p)%align != 0 || p == unsafe.Pointer(&rawBlob[8]) {
+	if p != wolServiceCallsDisabledWord_5D707C() || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= 0xffffffff) || width != 4 || align != 4 || uintptr(p)%align != 0 || p == unsafe.Pointer(&rawBlob[8]) {
 		t.Fatal("actual C global DWORD width/alignment/address and independent packed blob")
 	}
 	t.Logf("GAME1_SETTINGS_SCALAR_ABI_OK public-C=6 live-aliases=4 separate-native-cell=1 native-pointer-width=%d high-address-qualified=%t original-pointer-truncation-claim=false", unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(uintptr(0)) == 8)
@@ -199,7 +199,7 @@ func TestGame1SettingsScalarOldC40AA00(t *testing.T) {
 	defer restore()
 	window := cfixture.Game1SettingsBlobC40AA00(3468, 80)
 	other := cfixture.Game1SettingsBlobC40AA00(10976, 20)
-	global := (*uint32)(game1SettingsGlobal40E090())
+	global := (*uint32)(wolServiceCallsDisabledWord_5D707C())
 	globalBase, globalLength, globalCenter := game1SettingsGlobalWindow40AA00(t)
 	trace, err := os.OpenFile(filepath.Join(directory, "actual-settings-scalar-results.jsonl"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 	if err != nil {

@@ -10,15 +10,15 @@ import (
 
 type wolServiceEntry struct {
 	_     [20]byte
-	Next  *wolServiceEntry
-	Title [71]byte
-	Kind  [5]byte
-	Args  [128]byte
+	Next  *wolServiceEntry // PE32 +0x14
+	Title [71]byte         // PE32 +0x18
+	Kind  [5]byte          // PE32 +0x5F
+	Args  [128]byte        // PE32 +0x64
 }
 
-var wolStatsServiceHead *wolServiceEntry
+var wolServiceList_656EAC *wolServiceEntry
 
-func wolServiceListHead() **wolServiceEntry { return &wolStatsServiceHead }
+func wolServiceListHead() **wolServiceEntry { return &wolServiceList_656EAC }
 
 func wolGameresEndpoint(address *byte, port *uint16) int32 {
 	if address == nil || port == nil {

@@ -180,7 +180,7 @@ func globalRecordNativeRun(t *testing.T, routes []int, subtests bool, extra stri
 					}
 					if extra == "wrapper" {
 						end := bytes.IndexByte(after, 0)
-						if end < 0 || Sub_41FA40() != string(after[:end]) {
+						if end < 0 || WOLLoginName_41FA40() != string(after[:end]) {
 							t.Fatal("existing Go global-string consumer", c.Input.Name)
 						}
 						verify()
@@ -232,10 +232,10 @@ func globalRecordNativeCall(route, entry int, source, first, second unsafe.Point
 	case 0:
 		return uintptr(unsafe.Pointer(sub_41FA40()))
 	case 1:
-		globalRecordStore(source)
+		storeWOLLoginName_41FA50(source)
 		return 0
 	case 2:
-		return uintptr(uint32(globalRecordOutput(first, second)))
+		return uintptr(uint32(readWOLLoginRecordFields_41FBE0(first, second)))
 	case 3:
 		return uintptr(uint32(sub_4200E0()))
 	case 4:

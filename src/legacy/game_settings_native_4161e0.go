@@ -248,7 +248,9 @@ func copyGameSettingsRecord_4165F0(from, to int32) int32 {
 }
 func serverAccessFlagsAddress_416630() unsafe.Pointer { return gameSettingsAddress4161E0(371616) }
 func serverSettingsAddress_416640() unsafe.Pointer    { return gameSettingsAddress4161E0(371516) }
-func sub416650Native() int32                          { return int32(gameSettingsDWORD4161E0(371700)) }
+func wolGameListingUpdatePending_416650() int32 {
+	return int32(gameSettingsDWORD4161E0(wolGameListingUpdatePendingOffset_62F188))
+}
 
 // Current C's if(0) remains a no-op policy, not original broadcast credit.
 func sub416690Native()       {}

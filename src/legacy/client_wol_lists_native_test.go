@@ -61,17 +61,17 @@ func TestWOLServiceLookupPreservesRecordAndPortSemantics(t *testing.T) {
 func TestWOLGameAndMessageCleanupFreesNativeOwners(t *testing.T) {
 	games, channels := wolGameListHead(), wolChannelHead()
 	oldGames, oldChannels := *games, *channels
-	oldMode := Get_dword_5d4594_527988()
-	Set_dword_5d4594_527988(6)
+	oldMode := WOLStateWord_655408()
+	SetWOLStateWord_655408(6)
 	t.Cleanup(func() {
 		*games, *channels = oldGames, oldChannels
-		Set_dword_5d4594_527988(oldMode)
+		SetWOLStateWord_655408(oldMode)
 	})
 	game, _ := alloc.NewHigh(wolGameListNode{})
 	gameData, _ := alloc.NewHigh([64]byte{})
-	channel, freeChannel := alloc.NewHigh(wolChannel{})
+	channel, freeChannel := alloc.NewHigh(wolChannelGroup{})
 	defer freeChannel()
-	message, _ := alloc.NewHigh(wolChannelMessage{})
+	message, _ := alloc.NewHigh(wolChannelListEntry{})
 	text, _ := alloc.NewHigh([64]byte{})
 	owned := []unsafe.Pointer{unsafe.Pointer(game), unsafe.Pointer(gameData), unsafe.Pointer(message), unsafe.Pointer(text)}
 	defer func() {
@@ -80,17 +80,17 @@ func TestWOLGameAndMessageCleanupFreesNativeOwners(t *testing.T) {
 		}
 	}()
 	copy(gameData[36:], "Night Arena")
-	game.Data = unsafe.Pointer(gameData)
-	message.Text = unsafe.Pointer(text)
-	channel.Messages, channel.State, channel.Count = message, 1, 1
+	game.Record = unsafe.Pointer(gameData)
+	message.Record = unsafe.Pointer(text)
+	channel.FirstEntry, channel.EntryCount, channel.LastEntryAddressPE32 = message, 1, 1
 	*games, *channels = game, channel
-	if got := sub_41F800(internCStr("Night Arena")); got != game.Data || sub_41F800(internCStr("night arena")) != nil {
-		t.Fatalf("game lookup = %p, want %p", got, game.Data)
+	if got := sub_41F800(internCStr("Night Arena")); got != game.Record || sub_41F800(internCStr("night arena")) != nil {
+		t.Fatalf("game lookup = %p, want %p", got, game.Record)
 	}
 	if r := sub_41F4B0(); r != 6 || *games != nil {
 		t.Fatalf("game list cleanup = %d, retained list %p", r, *games)
 	}
-	if r := sub_41EC30(); r != 6 || *channels != channel || channel.Messages != nil || channel.State != 0 || channel.Count != 0 {
+	if r := sub_41EC30(); r != 6 || *channels != channel || channel.FirstEntry != nil || channel.EntryCount != 0 || channel.LastEntryAddressPE32 != 0 {
 		t.Fatalf("channel cleanup = %d, channel %+v", r, *channel)
 	}
 	for _, ptr := range owned {

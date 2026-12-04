@@ -38,7 +38,7 @@ func sub_4A1BE0(a1_cgo int32) int32 {
 }
 
 //export sub_41E300
-func sub_41E300(a1_cgo int32) int32 { a1 := int(a1_cgo); return int32(Sub_41E300(a1)) }
+func sub_41E300(a1_cgo int32) int32 { a1 := int(a1_cgo); return int32(ChangeWOLState_41E300(a1)) }
 
 //export sub_4A50A0
 func sub_4A50A0() int32 { return int32(StartCharacterSelectionSlideOut_4A50A0()) }

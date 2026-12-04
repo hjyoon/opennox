@@ -104,7 +104,7 @@ func TestDedicatedHostSettingsPreparedAfterMapBeforeCommandsAndTicks(t *testing.
 			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "InitialMapLoad" {
 				initial = call.Pos()
 			}
-			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "Sub_43AA70" {
+			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "PrepareWOLServerPosting_43AA70" {
 				post, posts = call.Pos(), posts+1
 			}
 			if id, ok := call.Fun.(*ast.Ident); ok {

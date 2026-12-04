@@ -337,7 +337,7 @@ func (s *Server) newPlayer(ind ntype.PlayerInd, opts *PlayerOpts) int {
 	pl.Field4648 = -1
 	pl.Field4700 = 1
 	if legacy.InternetGameFlag_85B7B0() != 0 {
-		legacy.Sub_41D670(pl.Field2096())
+		legacy.RequestWOLPlayerLadder_41D670(pl.Field2096())
 	}
 	legacy.Nox_xxx_netNotifyRate_4D7F10(ind)
 	if noxflags.HasGame(noxflags.GameModeQuest) {

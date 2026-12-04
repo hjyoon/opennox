@@ -33,7 +33,7 @@ func sub_416630() *C.char { return (*C.char)(serverAccessFlagsAddress_416630()) 
 func sub_416640() unsafe.Pointer { return serverSettingsAddress_416640() }
 
 //export sub_416650
-func sub_416650() C.int { return C.int(sub416650Native()) }
+func sub_416650() C.int { return C.int(wolGameListingUpdatePending_416650()) }
 
 //export sub_416690
 func sub_416690() { sub416690Native() }

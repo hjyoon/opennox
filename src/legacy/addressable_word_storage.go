@@ -41,8 +41,8 @@ type legacyAddressableWordState struct {
 	dword_5d4594_741364                     uint32
 	dword_5d4594_741648                     uint32
 	dword_5d4594_741652                     uint32
-	dword_5d4594_815096                     uint32
-	dword_5d4594_815100                     uint32
+	wolKickedNoticePending_69B58C           uint32 // GAME.EXE 0x43B73F saves the kick notice until the browser window exists.
+	wolTimeoutNoticePending_69B590          uint32 // GAME.EXE 0x43B7AF saves the timeout notice until the browser window exists.
 	dword_5d4594_831276                     uint32
 	dword_5d4594_832476                     uint32
 	dword_5d4594_832480                     uint32

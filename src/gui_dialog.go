@@ -277,9 +277,9 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 			}
 			dismissActiveDialog_44A400()
 		case guiDialogDisconnectID: // Disconnect
-			sub_41E300(9)
-			v5 := legacy.Sub_41E2F0()
-			legacy.Sub_41DA70(v5, 8)
+			changeWOLState_41E300(9)
+			v5 := legacy.WOLState_41E2F0()
+			legacy.EnqueueWOLStateEvent_41DA70(v5, 8)
 			clearModalDialogFlags_44A200(gui.DialogDisconnectButton)
 			dismissActiveDialog_44A400()
 		case guiDialogHelpID: // Help

@@ -48,8 +48,8 @@ func sub_439D90(x, y C.uint) C.int {
 		return result
 	}
 	region := uintptr(lobbyRegionBoundsOffset_59C5E8 + 8*LobbySelectedRegion_59C574())
-	*memmap.PtrUint16(0x5D4594, 814916) = uint16(x) + memmap.Uint16(0x587000, region) - 216
-	*memmap.PtrUint16(0x5D4594, 814918) = uint16(y) + memmap.Uint16(0x587000, region+2) - 27
+	*memmap.PtrUint16(0x5D4594, lobbyHostMapXOffset_69B4D8) = uint16(x) + memmap.Uint16(0x587000, region) - 216
+	*memmap.PtrUint16(0x5D4594, lobbyHostMapYOffset_69B4DA) = uint16(y) + memmap.Uint16(0x587000, region+2) - 27
 	sub_43B460()
 	if sub_43BDB0()&2 != 0 {
 		nox_xxx_setQuest_4D6F60(1)

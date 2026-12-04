@@ -15,7 +15,7 @@ func TestWorldWordStatePackedABI(t *testing.T) {
 	if raw[0] != want[0] || raw[1] != want[1] || raw[14] != want[14] {
 		t.Fatalf("critical defaults = %#x, %#x, %#x", raw[0], raw[1], raw[14])
 	}
-	if &raw[2] != &worldWordStorage.settings_scalar ||
+	if &raw[2] != &worldWordStorage.wolServiceCallsDisabled_5D707C ||
 		&raw[11] != &worldWordStorage.server_subflags ||
 		unsafe.Pointer(&raw[11]) != settingFlagsNativeCell409E40(0) ||
 		unsafe.Pointer(settingsDirtyWord) != settingFlagsNativeCell409E40(1) {

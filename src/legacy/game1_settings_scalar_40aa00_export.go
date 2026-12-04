@@ -23,4 +23,4 @@ func sub_40AA40() C.int { return C.int(suddenDeathPlayerThresholdNative_40AA40()
 func sub_40AA60(value C.int) C.int { return C.int(sub40AA60Native(int32(value))) }
 
 //export sub_40E090
-func sub_40E090() { sub40E090Native() }
+func sub_40E090() { enableWOLServiceCalls_40E090() }

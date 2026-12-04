@@ -297,7 +297,7 @@ func init() {
 	legacy.Nox_xxx_useFireWand_53F670 = nox_xxx_useFireWand_53F670
 	legacy.ItemAllowedClassMask_57B370 = itemAllowedClassMask_57B370
 	legacy.SetOptionsBackEnabled_4A1BE0 = setOptionsBackEnabled_4A1BE0
-	legacy.Sub_41E300 = sub_41E300
+	legacy.ChangeWOLState_41E300 = changeWOLState_41E300
 	legacy.StartCharacterSelectionSlideOut_4A50A0 = startCharacterSelectionSlideOut_4A50A0
 	legacy.FinishCharacterSelectionSlideOut_4A50D0 = finishCharacterSelectionSlideOut_4A50D0
 	legacy.ResetScreenParticles_431510 = resetScreenParticles_431510

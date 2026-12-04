@@ -222,8 +222,8 @@ func (s *Server) updateUnitsCCC() {
 }
 
 func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
-	if legacy.Get_dword_5d4594_528252() == 1 && s.Frame() == uint32(legacy.Get_dword_5d4594_528260()) {
-		legacy.Nox_xxx_reconAttempt_41E390()
+	if legacy.WOLReconnectScheduled_655510() == 1 && s.Frame() == uint32(legacy.WOLReconnectAttemptFrame_655518()) {
+		legacy.AttemptWOLReconnect_41E390()
 	}
 	legacy.Sub_5096F0()
 	if noxflags.HasGame(noxflags.GameFlag4) {
@@ -695,7 +695,7 @@ func (s *Server) newSession() error {
 	legacy.SetImportantRecipientMask_85B404(0x80000000)
 	s.Players.SetHost(nil, nil)
 	legacy.ClearQuestPlayerState_4D7B40()
-	legacy.Sub_41E4B0(0)
+	legacy.SetWOLReconnectExpired_41E4B0(0)
 	s.Objs.ResetObjectScriptIDs()
 	legacy.InitPlayerProtection_56F1C0()
 	s.Players.ResetAll()

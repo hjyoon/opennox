@@ -577,7 +577,7 @@ func (s *Server) MainLoop() error {
 	if err := s.InitialMapLoad(); err != nil {
 		return err
 	}
-	legacy.Sub_43AA70()
+	legacy.PrepareWOLServerPosting_43AA70()
 	initDedicatedHostSettings(legacy.RefreshGameSettings_4161E0)
 	execGameStartupCommands(context.Background())
 	s.mainloopInit()
@@ -786,7 +786,7 @@ func CONNECT_OR_HOST() error {
 		popts.Byte152 |= 0x80
 	}
 	popts.Field2072 = memmap.String(0x85B3FC, 10395)
-	popts.Field2096 = legacy.Sub_41FA40()
+	popts.Field2096 = legacy.WOLLoginName_41FA40()
 	if lobby := winWestwoodLobby; noxServer.Announce && lobby != nil {
 		popts.Field2096 = lobby.profile.Name
 	}
@@ -975,8 +975,8 @@ func CONNECT_RESULT_OK() error {
 	if noxflags.HasEngine(noxflags.EngineGameLoopMemdump) {
 		legacy.Nox_xxx_gameLoopMemDump_413E30()
 	}
-	if noxflags.HasGame(noxflags.GameOnline) && noxflags.HasGame(noxflags.GameHost) && legacy.Sub_43AF40() != 0 {
-		legacy.Sub_43AA70()
+	if noxflags.HasGame(noxflags.GameOnline) && noxflags.HasGame(noxflags.GameHost) && legacy.WOLHostSelectionActive_43AF40() != 0 {
+		legacy.PrepareWOLServerPosting_43AA70()
 	}
 	serviceDigitalAudio_43F1A0()
 	noxflags.SetGame(noxflags.GameFlag29)

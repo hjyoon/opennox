@@ -54,27 +54,27 @@ func setOptionsBackEnabled_4A1BE0(enabled int) int {
 	return legacy.Nox_xxx_wnd_46ABB0(optionsBackWindow_713830, enabled)
 }
 
-func sub_41E300(a1 int) int {
-	if a1 == 11 && noxflags.HasGame(noxflags.GameFlag29) {
-		if legacy.Get_dword_5d4594_528256() != 0 {
-			legacy.Sub_41E470()
+func changeWOLState_41E300(state int) int {
+	if state == 11 && noxflags.HasGame(noxflags.GameFlag29) {
+		if legacy.WOLReconnectLoginInProgress_655514() != 0 {
+			legacy.ScheduleWOLReconnectRetry_41E470()
 		} else {
-			legacy.Nox_xxx_reconStart_41E400()
+			legacy.StartWOLReconnect_41E400()
 		}
 		return 0
 	}
-	if legacy.Get_dword_5d4594_527988() != a1 {
-		legacy.Set_dword_5d4594_527988(a1)
-		legacy.Sub_41DA10(a1)
-		if legacy.Get_dword_5d4594_527988() == 11 {
-			sub_40E0A0()
+	if legacy.WOLStateWord_655408() != state {
+		legacy.SetWOLStateWord_655408(state)
+		legacy.ResetWOLStateQueue_41DA10(state)
+		if legacy.WOLStateWord_655408() == 11 {
+			disableWOLServiceCalls_40E0A0()
 		}
 	}
 	return 1
 }
 
-func sub_40E0A0() {
-	legacy.Set_dword_5d4594_10984(1)
+func disableWOLServiceCalls_40E0A0() {
+	legacy.SetWOLServiceCallsDisabled_5D707C(1)
 }
 
 func startCharacterSelectionSlideOut_4A50A0() int {
@@ -161,7 +161,7 @@ func sub_43B670() {
 		nox_client_guiXxxDestroy_4A24A0()
 		noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold))))
 	} else {
-		legacy.Sub_43B630()
+		legacy.ShowWOLConnectingDialog_43B630()
 	}
 	legacy.ClearLobbyMapGeometry_49FF20()
 }

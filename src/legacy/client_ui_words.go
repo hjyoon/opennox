@@ -3,10 +3,10 @@ package legacy
 import "github.com/opennox/opennox/v1/legacy/common/alloc"
 
 type clientUIWordState struct {
-	wol_status                      uint32
+	wolState_655408                 uint32 // GAME.EXE 0x41E348 stores the WOL state index.
 	pickupMouseButton_699150        uint32
 	pickupMouseDownCode_59AB84      uint32
-	wol_game_data_ready             uint32
+	wolServerRecordReady_69B560     uint32 // GAME.EXE 0x43AF30 reads the prepared-record flag.
 	lobbyHostSelectionActive_69B55C uint32
 	network_state                   uint32
 	player_gold                     uint32

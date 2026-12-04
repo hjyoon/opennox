@@ -111,7 +111,7 @@ func noxLoadMap(name string, opts mapLoadOptions) error {
 		setCoopExitMigrationPending_4DCBF0(1)
 	}
 	noxServer.SwitchMap(fname)
-	legacy.Sub_41D650()
+	legacy.RequestWOLGameListingUpdate_41D650()
 	str := strMan.GetStringInFile("maploaded", "parsecmd.c")
 	str = strings.ReplaceAll(str, "%S", "%s")
 	nox_xxx_printCentered_445490(fmt.Sprintf(str, fname))

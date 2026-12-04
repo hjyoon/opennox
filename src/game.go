@@ -350,7 +350,7 @@ func nox_xxx_serverHost_43B4D0() {
 		noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(0)
 	} else {
 		// join
-		legacy.Sub_43B630()
+		legacy.ShowWOLConnectingDialog_43B630()
 		if noxWorldSelected != nil && legacy.Sub_43B6D0() != 0 {
 			// The native browser owns password and Cancel while it is hidden.
 			modalDialogConfirm_69F0A0 = noxWorldJoinDialogOK
@@ -780,7 +780,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server() bool {
 		s.NetList.ResetAllInd(netlist.Kind1)
 	} else {
 		v4 := serverUpdateRate_40A6C0()
-		if legacy.Sub_416650() != 0 && legacy.Sub_41E2F0() == 8 {
+		if legacy.WOLGameListingUpdatePending_416650() != 0 && legacy.WOLState_41E2F0() == 8 {
 			v2 = true
 		}
 		if v4 == 1 || noxflags.HasGame(noxflags.GameFlag4) || s.Frame()%uint32(v4) == 1 {
@@ -981,7 +981,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_C() bool {
 			noxflags.UnsetGame(noxflags.GameFlag15 | noxflags.GameFlag16)
 		} else {
 			legacy.Sub_426060()
-			legacy.Sub_41D6C0()
+			legacy.ReportWOLLadderResults_41D6C0()
 			markLegacyInputSlotFrame_4160D0(15)
 		}
 	}

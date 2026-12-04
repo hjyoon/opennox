@@ -11,83 +11,95 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func Nox_xxx_reconAttempt_41E390() { tryClientReconnect() }
-func Nox_xxx_reconStart_41E400()   { startClientReconnect() }
-func Sub_41E470()                  { retryClientReconnect() }
+const (
+	wolReconnectExpiredOffset_655520     = 528268 // GAME.EXE 0x41E4B4 stores the reconnect expiration word.
+	wolLoginNameOffset_656E78            = 534756 // GAME.EXE 0x41FA40 returns the current WOL login name.
+	wolSessionRecordPointerOffset_656EB0 = 534812 // GAME.EXE 0x4207E0 returns the WOL session record pointer.
+	wolSavedLoginNameOffset_656260       = 531660 // GAME.EXE 0x41FBF1 computes the selected login name address.
+	wolSavedLoginKeyOffset_65626A        = 531670 // GAME.EXE 0x41FC06 computes the selected login key address.
+	wolSavedLoginRecordSizePE32          = 24     // GAME.EXE 0x41FBEE and 0x41FBF1 scale the slot index by 24.
+	wolSessionLoginNameOffsetPE32        = 228    // GAME.EXE 0x41FE29 addresses the name within the session record.
+	wolSessionLoginKeyOffsetPE32         = 238    // GAME.EXE 0x41FE3D addresses the key within the session record.
+	wolReconnectScratchOffset_85DC40     = 10308  // GAME.EXE 0x41FDEC selects the scratch block cleared before re-login.
+)
 
-func wolGlobalRecordName() *byte {
-	return (*byte)(memmap.PtrOff(0x5D4594, 534756))
+func AttemptWOLReconnect_41E390()       { attemptWOLReconnect_41E390() }
+func StartWOLReconnect_41E400()         { startWOLReconnect_41E400() }
+func ScheduleWOLReconnectRetry_41E470() { scheduleWOLReconnectRetry_41E470() }
+
+func wolLoginNameBuffer_656E78() *byte {
+	return (*byte)(memmap.PtrOff(0x5D4594, wolLoginNameOffset_656E78))
 }
 
-func Sub_41FA40() string { return alloc.GoString(wolGlobalRecordName()) }
+func WOLLoginName_41FA40() string { return alloc.GoString(wolLoginNameBuffer_656E78()) }
 
 const (
 	reconnectWindowSeconds = 3600
 	reconnectDelaySeconds  = 120
 )
 
-func clearClientReconnect() int32 {
-	legacyWords.dword_5d4594_528252 = 0
-	legacyWords.dword_5d4594_528256 = 0
-	legacyWords.dword_5d4594_528260 = 0
-	legacyWords.dword_5d4594_528264 = 0
+func clearWOLReconnect_41E370() int32 {
+	legacyWords.wolReconnectScheduled_655510 = 0
+	legacyWords.wolReconnectLoginInProgress_655514 = 0
+	legacyWords.wolReconnectAttemptFrame_655518 = 0
+	legacyWords.wolReconnectStartedFrame_65551C = 0
 	return 0
 }
 
-func tryClientReconnect() int32 {
-	if gameFrame()-uint32(legacyWords.dword_5d4594_528264) > reconnectWindowSeconds*gameFPS() {
-		clearClientReconnect()
-		Sub_41E4B0(1)
+func attemptWOLReconnect_41E390() int32 {
+	if gameFrame()-uint32(legacyWords.wolReconnectStartedFrame_65551C) > reconnectWindowSeconds*gameFPS() {
+		clearWOLReconnect_41E370()
+		SetWOLReconnectExpired_41E4B0(1)
 		return 1
 	}
-	if legacyWords.dword_5d4594_528252 == 0 {
+	if legacyWords.wolReconnectScheduled_655510 == 0 {
 		return 0
 	}
-	if legacyWords.dword_5d4594_528256 != 0 {
-		return int32(legacyWords.dword_5d4594_528256)
+	if legacyWords.wolReconnectLoginInProgress_655514 != 0 {
+		return int32(legacyWords.wolReconnectLoginInProgress_655514)
 	}
 	NetworkLogPrint("RECON: Attempting to re-login")
-	sub40E090Native()
-	if restoreOfficialWOLRecord() != 1 {
-		return retryClientReconnect()
+	enableWOLServiceCalls_40E090()
+	if restoreWOLSessionRecord_41FDE0() != 1 {
+		return scheduleWOLReconnectRetry_41E470()
 	}
-	legacyWords.dword_5d4594_528256 = 1
+	legacyWords.wolReconnectLoginInProgress_655514 = 1
 	return 1
 }
 
-func startClientReconnect() {
-	if legacyWords.dword_5d4594_528252 == 1 || legacyWords.dword_5d4594_528256 == 1 ||
-		legacyWords.dword_5d4594_528260 != 0 || legacyWords.dword_5d4594_528264 != 0 {
+func startWOLReconnect_41E400() {
+	if legacyWords.wolReconnectScheduled_655510 == 1 || legacyWords.wolReconnectLoginInProgress_655514 == 1 ||
+		legacyWords.wolReconnectAttemptFrame_655518 != 0 || legacyWords.wolReconnectStartedFrame_65551C != 0 {
 		return
 	}
 	NetworkLogPrint(fmt.Sprintf("RECON: Starting reconnection process frame (%d)", int32(gameFrame())))
-	legacyWords.dword_5d4594_528252 = 1
-	legacyWords.dword_5d4594_528256 = 0
-	legacyWords.dword_5d4594_528264 = legacyUint32(gameFrame())
-	legacyWords.dword_5d4594_528260 = legacyUint32(gameFrame() + reconnectDelaySeconds*gameFPS())
+	legacyWords.wolReconnectScheduled_655510 = 1
+	legacyWords.wolReconnectLoginInProgress_655514 = 0
+	legacyWords.wolReconnectStartedFrame_65551C = legacyUint32(gameFrame())
+	legacyWords.wolReconnectAttemptFrame_655518 = legacyUint32(gameFrame() + reconnectDelaySeconds*gameFPS())
 }
 
-func retryClientReconnect() int32 {
+func scheduleWOLReconnectRetry_41E470() int32 {
 	NetworkLogPrint(fmt.Sprintf("RECON: TryReconnectAgain called on frame (%d)", int32(gameFrame())))
-	legacyWords.dword_5d4594_528256 = 0
+	legacyWords.wolReconnectLoginInProgress_655514 = 0
 	result := gameFrame() + reconnectDelaySeconds*gameFPS()
-	legacyWords.dword_5d4594_528260 = legacyUint32(gameFrame() + reconnectDelaySeconds*gameFPS())
+	legacyWords.wolReconnectAttemptFrame_655518 = legacyUint32(gameFrame() + reconnectDelaySeconds*gameFPS())
 	return int32(result)
 }
 
-func restoreOfficialWOLRecord() int32 {
-	clear(memmap.Slice(0x85B3FC, 10308)[:0x6c])
-	var first, second unsafe.Pointer
-	if globalRecordOutput(unsafe.Pointer(&first), unsafe.Pointer(&second)) != 1 {
+func restoreWOLSessionRecord_41FDE0() int32 {
+	clear(memmap.Slice(0x85B3FC, wolReconnectScratchOffset_85DC40)[:0x6c])
+	var loginName, loginKey unsafe.Pointer
+	if readWOLLoginRecordFields_41FBE0(unsafe.Pointer(&loginName), unsafe.Pointer(&loginKey)) != 1 {
 		return 0
 	}
-	record := *memmap.PtrPtr(0x5D4594, 534812)
+	record := *memmap.PtrPtr(0x5D4594, wolSessionRecordPointerOffset_656EB0)
 	if record == nil {
 		return 1
 	}
-	wolCopyCString(unsafe.Add(record, 228), first)
-	wolCopyCString(unsafe.Add(record, 238), second)
-	globalRecordStore(first)
+	wolCopyCString(unsafe.Add(record, wolSessionLoginNameOffsetPE32), loginName)
+	wolCopyCString(unsafe.Add(record, wolSessionLoginKeyOffsetPE32), loginKey)
+	storeWOLLoginName_41FA50(loginName)
 
 	const titleOffset = 24
 	title := alloc.GoString((*byte)(unsafe.Add(record, titleOffset)))
@@ -111,26 +123,26 @@ func wolCopyCString(destination, source unsafe.Pointer) {
 	copy(unsafe.Slice((*byte)(destination), size), unsafe.Slice(src, size))
 }
 
-func globalRecordStore(source unsafe.Pointer) {
+func storeWOLLoginName_41FA50(source unsafe.Pointer) {
 	if source == nil {
 		return
 	}
 	text := alloc.GoString((*byte)(source))
-	destination := memmap.Slice(0x5D4594, 534756)
+	destination := memmap.Slice(0x5D4594, wolLoginNameOffset_656E78)
 	copy(destination, text)
 	destination[len(text)] = 0
 }
 
-func globalRecordOutput(first, second unsafe.Pointer) int32 {
-	if uint32(worldWordStorage.global_record_word_60044) == ^uint32(0) {
+func readWOLLoginRecordFields_41FBE0(nameOut, keyOut unsafe.Pointer) int32 {
+	if uint32(worldWordStorage.wolSelectedLoginRecordIndex_595A8C) == ^uint32(0) {
 		return 0
 	}
-	offset := uint32(531660) + 24*uint32(worldWordStorage.global_record_word_60044)
+	offset := uint32(wolSavedLoginNameOffset_656260) + wolSavedLoginRecordSizePE32*uint32(worldWordStorage.wolSelectedLoginRecordIndex_595A8C)
 	// These C-owned output slots may be uninitialized. A Go pointer write
 	// barrier would interpret their old bytes as Go heap references.
-	*(*uintptr)(first) = uintptr(memmap.PtrOff(0x5D4594, uintptr(offset)))
+	*(*uintptr)(nameOut) = uintptr(memmap.PtrOff(0x5D4594, uintptr(offset)))
 	// The stock entry reloads the selected index after its first store.
-	offset = uint32(531670) + 24*uint32(worldWordStorage.global_record_word_60044)
-	*(*uintptr)(second) = uintptr(memmap.PtrOff(0x5D4594, uintptr(offset)))
+	offset = uint32(wolSavedLoginKeyOffset_65626A) + wolSavedLoginRecordSizePE32*uint32(worldWordStorage.wolSelectedLoginRecordIndex_595A8C)
+	*(*uintptr)(keyOut) = uintptr(memmap.PtrOff(0x5D4594, uintptr(offset)))
 	return 1
 }

@@ -23,7 +23,7 @@ const (
 func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
 	settings := (*server.Settings)(serverSettingsAddress_416640())
 	game := (*server.Settings2)(cliGamedataNative416590(0))
-	if Sub_43AF30() == 0 || Sub_4D6F30() != 0 {
+	if WOLServerRecordReady_43AF30() == 0 || Sub_4D6F30() != 0 {
 		return nil
 	}
 	maxPlayers := headSettingsGetLimit409470()

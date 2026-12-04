@@ -18,7 +18,9 @@ func Nox_xxx_modifSetItemAttrs_4E4990(obj *server.Object, attrs *server.Modifier
 
 func Sub_4183C0() { sub4183C0Native() }
 
-func Sub_41E4B0(value int) { *memmap.PtrInt32(0x5D4594, 528268) = int32(value) }
+func SetWOLReconnectExpired_41E4B0(value int) {
+	*memmap.PtrInt32(0x5D4594, wolReconnectExpiredOffset_655520) = int32(value)
+}
 
 func Nox_motd_4463E0(index int) { readServerMOTD(int32(index)) }
 

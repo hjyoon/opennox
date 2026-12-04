@@ -63,10 +63,10 @@ func wolDisconnectedNotice(id string, pending *uint32) {
 }
 
 func notifyWOLTimeout() {
-	wolDisconnectedNotice("Timeout", &legacyAddressableWords.dword_5d4594_815100)
+	wolDisconnectedNotice("Timeout", &legacyAddressableWords.wolTimeoutNoticePending_69B590)
 }
 
-func Sub_43B630() {
+func ShowWOLConnectingDialog_43B630() {
 	wolWindowStorage.serverInfo.StackPop()
 	const source = `C:\NoxPost\src\client\shell\noxworld.c`
 	message := alloc.GoString16(loadLocalizedString("AttemptingConn", source))

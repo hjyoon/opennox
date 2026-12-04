@@ -70,7 +70,7 @@ func TestObjectsVelocityNative5118A0RealQueuePreparationAndMap(t *testing.T) {
 				o.TypeInd, o.ObjClass, o.ObjFlags = uint16(i.Typ), object.Class(i.Cls), object.Flags(i.Flags)
 				o.PosVec, o.NewPos, o.VelVec = point(i.Pos), point(i.New), point(i.Vel)
 				o.ForceVec, o.ExternalAccel, o.LinearDrag = point(i.Force), point(i.Acc), math.Float32frombits(i.Drag)
-				o.Shape.Kind, o.Mass, o.Field38, o.Update = server.ShapeKindCenter, 1, 0, legacy.ObjectsVelocityUpdatePointer5118A0()
+				o.Shape.Kind, o.Mass, o.PendingSyncMask, o.Update = server.ShapeKindCenter, 1, 0, legacy.ObjectsVelocityUpdatePointer5118A0()
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(o)) <= 0xffffffff {
 					t.Fatal("native object below4GiB")
 				}
@@ -94,8 +94,8 @@ func TestObjectsVelocityNative5118A0RealQueuePreparationAndMap(t *testing.T) {
 				if strings.HasSuffix(row.Input.Name, "/moving") {
 					wantSync = math.MaxUint32
 				}
-				if o.Field38 != wantSync || !o.ObjFlags.Has(object.FlagPartitioned) || o.CollideP1 != o.NewPos || o.CollideP2 != o.NewPos {
-					t.Fatal("real sync/collider/map index", o.Field38, uint32(o.ObjFlags), o.CollideP1, o.CollideP2, o.NewPos)
+				if o.PendingSyncMask != wantSync || !o.ObjFlags.Has(object.FlagPartitioned) || o.CollideP1 != o.NewPos || o.CollideP2 != o.NewPos {
+					t.Fatal("real sync/collider/map index", o.PendingSyncMask, uint32(o.ObjFlags), o.CollideP1, o.CollideP2, o.NewPos)
 				}
 				found := 0
 				s.Map.EachObjInRect(types.Rectf{Min: o.NewPos.Sub(types.Ptf(1, 1)), Max: o.NewPos.Add(types.Ptf(1, 1))}, func(it *server.Object) bool {

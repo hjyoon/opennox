@@ -40,7 +40,7 @@ func TestPlayerDamageWorldExplosionNPCNativeCallback4E17B0(t *testing.T) {
 					if hit == 1 {
 						wantCarry = .25
 					}
-					if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP || target.Field38 != math.MaxUint32 ||
+					if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP || target.PendingSyncMask != math.MaxUint32 ||
 						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 || ud.Field547 != 2 || ud.Field546 != 7 || ud.Field1 != math.Float32bits(wantCarry) {
 						t.Fatalf("C->PlayerDamage NPC barrel hit=%d HP=%d/%d marker=%d/%d carry=%x/%x source=%p/%p", hit, target.HealthData.Cur, wantHP, ud.Field547, ud.Field546, ud.Field1, math.Float32bits(wantCarry), target.DamageSource, source)
 					}

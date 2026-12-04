@@ -95,8 +95,8 @@ func TestNewServerBindsNativeWidthWorldUpdatesToGo(t *testing.T) {
 			make: func(callback unsafe.Pointer) (*server.Object, func(*testing.T)) {
 				obj := &server.Object{ObjFlags: object.FlagActive, Update: callback}
 				return obj, func(t *testing.T) {
-					if obj.Field33 != 1 || obj.Field38 != ^uint32(0) || !obj.ObjFlags.Has(object.FlagNoCollide) {
-						t.Fatalf("switch state = field33:%d field38:%#x flags:%#x", obj.Field33, obj.Field38, obj.ObjFlags)
+					if obj.SyncAnimFrame != 1 || obj.PendingSyncMask != ^uint32(0) || !obj.ObjFlags.Has(object.FlagNoCollide) {
+						t.Fatalf("switch state = field33:%d field38:%#x flags:%#x", obj.SyncAnimFrame, obj.PendingSyncMask, obj.ObjFlags)
 					}
 				}
 			},

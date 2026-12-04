@@ -120,14 +120,14 @@ func ttsRun(t *testing.T, in ttsInput, sourceRef int, want ttsState) (ttsState, 
 		return -2
 	}
 	o := objs[0]
-	*o = Object{TypeInd: uint16(in.Type), ObjFlags: object.Flags(in.Flags), Field33: in.Anim, Field34: in.Next, Field38: in.Sync, UpdateData: record(in.Update), Collide: callback(in.Collide)}
+	*o = Object{TypeInd: uint16(in.Type), ObjFlags: object.Flags(in.Flags), SyncAnimFrame: in.Anim, Field34: in.Next, PendingSyncMask: in.Sync, UpdateData: record(in.Update), Collide: callback(in.Collide)}
 	for n := range data {
 		*(*[15]uint32)(unsafe.Pointer(data[n])) = in.Records[n]
 		data[n].Field4 = 0xabbaabba
 	}
 
 	snapshot := func() ttsState {
-		s := ttsState{Type: uint32(o.TypeInd), Flags: uint32(o.ObjFlags), Anim: o.Field33, Next: o.Field34, Sync: o.Field38, Update: dataID(o.UpdateData), Collide: fnID(o.Collide), Callers: in.Callers, Frame: in.Frame, FPS: in.FPS, Caches: in.Caches}
+		s := ttsState{Type: uint32(o.TypeInd), Flags: uint32(o.ObjFlags), Anim: o.SyncAnimFrame, Next: o.Field34, Sync: o.PendingSyncMask, Update: dataID(o.UpdateData), Collide: fnID(o.Collide), Callers: in.Callers, Frame: in.Frame, FPS: in.FPS, Caches: in.Caches}
 		for n := range data {
 			s.Records[n] = *(*[15]uint32)(unsafe.Pointer(data[n]))
 			s.Records[n][1] = 0
@@ -153,7 +153,7 @@ func ttsRun(t *testing.T, in ttsInput, sourceRef int, want ttsState) (ttsState, 
 		case "flags":
 			o.ObjFlags = 0x1000041
 		case "anim":
-			o.Field33 = 99
+			o.SyncAnimFrame = 99
 		case "deadline":
 			o.Field34 = 0xfffffffe
 		case "update":
@@ -191,8 +191,8 @@ func ttsRun(t *testing.T, in ttsInput, sourceRef int, want ttsState) (ttsState, 
 				t.Fatal("animation object")
 			}
 			event("anim", 0, int64(v))
-			o.Field33 = v
-			o.Field38 = 0xffffffff
+			o.SyncAnimFrame = v
+			o.PendingSyncMask = 0xffffffff
 			mutate("anim")
 		},
 		AudioEvent: func(v uint32, unit *Object) {
@@ -260,7 +260,7 @@ func ttsRun(t *testing.T, in ttsInput, sourceRef int, want ttsState) (ttsState, 
 				t.Fatal("sync object")
 			}
 			event("sync", 0)
-			o.Field38 = 0xffffffff
+			o.PendingSyncMask = 0xffffffff
 			mutate("sync")
 		},
 		QueueCollision: func(unit *Object) uint8 {

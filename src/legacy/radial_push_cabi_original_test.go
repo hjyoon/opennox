@@ -84,7 +84,7 @@ func TestRadialPushRootCNativeMapOriginal(t *testing.T) {
 				frames[n] = p
 				o := (*server.Object)(unsafe.Pointer(&p[32]))
 				objects[n] = o
-				*o = server.Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, Mass: 1, PosVec: types.Ptf(305.1+float32(n)*5, 300.1), Field37: 0x55667788, Field38: 0x11223344}
+				*o = server.Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, Mass: 1, PosVec: types.Ptf(305.1+float32(n)*5, 300.1), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 				o.NewPos = o.PosVec
 				o.PrevPos = o.PosVec
 				o.Shape.Kind = server.ShapeKindCircle
@@ -248,7 +248,7 @@ func TestRadialPushCandidateCEntryOriginal(t *testing.T) {
 			data := unsafe.Pointer(&argsFrame[32])
 			probe := unsafe.Pointer(&probeFrame[32])
 			d := i.Objects[0]
-			*obj = server.Object{PosVec: rigidNativePoint([2]uint32{d[0], d[1]}), ForceVec: rigidNativePoint([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), Field37: 0x55667788, Field38: 0x11223344}
+			*obj = server.Object{PosVec: rigidNativePoint([2]uint32{d[0], d[1]}), ForceVec: rigidNativePoint([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 			*point = rigidNativePoint(i.Origin)
 			cfixture.RadialPushCProbeInit52E0E0(probe)
 			cfixture.RadialPushCInit52E0E0(data, point, math.Float32frombits(i.Outer), math.Float32frombits(i.Inner), math.Float32frombits(i.Force), nil, callback, uintptr(probe))

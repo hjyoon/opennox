@@ -49,8 +49,8 @@ func TestObjectFieldNativeLayout(t *testing.T) {
 	pointer := unsafe.Sizeof(uintptr(0))
 	prefix := unsafe.Offsetof(owner.ScriptPickup) + unsafe.Sizeof(owner.ScriptPickup)
 	want := [35]uintptr{
-		pointer, prefix, unsafe.Offsetof(owner.UpdateData), unsafe.Offsetof(owner.Field38), unsafe.Offsetof(owner.Field37), unsafe.Offsetof(owner.Field140), unsafe.Sizeof(owner.Field140),
-		unsafe.Offsetof(owner.Buffs), unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.InvFirstItem), unsafe.Offsetof(owner.InvNextItem), unsafe.Sizeof(owner.Field37),
+		pointer, prefix, unsafe.Offsetof(owner.UpdateData), unsafe.Offsetof(owner.PendingSyncMask), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.RecipientSyncFlags), unsafe.Sizeof(owner.RecipientSyncFlags),
+		unsafe.Offsetof(owner.Buffs), unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.InvFirstItem), unsafe.Offsetof(owner.InvNextItem), unsafe.Sizeof(owner.KnownPlayerMask),
 		unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(action), unsafe.Offsetof(action.Action), unsafe.Offsetof(action.Args), unsafe.Offsetof(action.Field5), unsafe.Offsetof(update.IdleSoundFrameOrAction), unsafe.Sizeof(update.AIStackInd), unsafe.Sizeof(update.AIStack),
 		unsafe.Offsetof(drawable.ObjClass), unsafe.Offsetof(drawable.NetCode32), unsafe.Sizeof(drawable.ObjClass), unsafe.Sizeof(drawable.NetCode32), 4, 2, 4, unsafe.Sizeof(owner.Buffs), pointer, pointer, pointer, pointer,
 	}
@@ -98,7 +98,7 @@ func TestObjectFieldNativeOriginal(t *testing.T) {
 						input[44+3*j], input[45+3*j], input[46+3*j] = node.Flags, node.Class, node.Subclass
 					}
 					objectFieldNativeSeedC(unsafe.Pointer(&raw[0]), placement, &input)
-					if owner.UpdateData != unsafe.Pointer(update) || update.AIStackInd != c.Input.Head || owner.Field140 != c.Input.Words || drawable.NetCode32 != c.Input.Code || uint32(drawable.ObjClass) != c.Input.Flags {
+					if owner.UpdateData != unsafe.Pointer(update) || update.AIStackInd != c.Input.Head || owner.RecipientSyncFlags != c.Input.Words || drawable.NetCode32 != c.Input.Code || uint32(drawable.ObjClass) != c.Input.Flags {
 						t.Fatal("actual native C owner seed does not match Go fields")
 					}
 					if (c.Input.Head == -1 && update.IdleSoundFrameOrAction != c.Input.Action) || (c.Input.Head >= 0 && update.AIStack[c.Input.Head].Action != c.Input.Action) {
@@ -114,7 +114,7 @@ func TestObjectFieldNativeOriginal(t *testing.T) {
 						var want unsafe.Pointer
 						switch *c.ReturnRole {
 						case "field140_end":
-							want = unsafe.Add(unsafe.Pointer(&owner.Field140[0]), unsafe.Sizeof(owner.Field140))
+							want = unsafe.Add(unsafe.Pointer(&owner.RecipientSyncFlags[0]), unsafe.Sizeof(owner.RecipientSyncFlags))
 						case "nil":
 						case "node0", "node1", "node2", "node3":
 							index := int((*c.ReturnRole)[4] - '0')
@@ -131,15 +131,15 @@ func TestObjectFieldNativeOriginal(t *testing.T) {
 					} else if c.ReturnWord != nil && (word != *c.ReturnWord || pointer != nil) {
 						t.Fatalf("original return %#x/%p want %#x", word, pointer, *c.ReturnWord)
 					}
-					if owner.Field38 != c.FinalSync || owner.Field140 != c.FinalWords {
+					if owner.PendingSyncMask != c.FinalSync || owner.RecipientSyncFlags != c.FinalWords {
 						t.Fatal("original final sync word or32 field-mask words differ")
 					}
 					for _, write := range c.Writes {
 						var offset uintptr
 						if i == 1 && write[0] == 0x1000+152 {
-							offset = 0x1000 + uintptr(placement) + unsafe.Offsetof(owner.Field38)
+							offset = 0x1000 + uintptr(placement) + unsafe.Offsetof(owner.PendingSyncMask)
 						} else if i == 2 && write[0] >= 0x1000+560 && write[0] < 0x1000+688 && (write[0]-0x1000-560)%4 == 0 {
-							offset = 0x1000 + uintptr(placement) + unsafe.Offsetof(owner.Field140) + uintptr(write[0]-0x1000-560)
+							offset = 0x1000 + uintptr(placement) + unsafe.Offsetof(owner.RecipientSyncFlags) + uintptr(write[0]-0x1000-560)
 						} else {
 							t.Fatal("undeclared original scalar write")
 						}

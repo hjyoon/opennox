@@ -176,7 +176,7 @@ func testObeliskOriginal(t *testing.T, row obeliskRowOriginal) {
 		p.PosVec = rigidPointOriginal(positions[n])
 		p.ObjClass = object.Class([5]uint32{0, 4, 4, i.ItemClass, 0x1000}[n])
 		if !i.ZeroObjects {
-			p.Field38 = 0x11223344
+			p.PendingSyncMask = 0x11223344
 		}
 		if n == 0 {
 			p.Field34 = i.LastFrame
@@ -295,7 +295,7 @@ func testObeliskOriginal(t *testing.T, row obeliskRowOriginal) {
 	state := func() obeliskStateOriginal {
 		s := obeliskStateOriginal{ObjectWords: make([][3]uint32, 5), ObjectUpdates: make([]int, 5), ObjectUses: make([]int, 5), Mana: make([]uint32, 2), Updates: make([][4]int, 3), Wands: make([][3]uint32, 3), Players: make([][3]uint32, 3), Flags: flags, Frame: frame, NextPlayer: nextPlayer}
 		for n, p := range objs {
-			s.ObjectWords[n] = [3]uint32{uint32(p.ObjFlags), p.Field34, p.Field38}
+			s.ObjectWords[n] = [3]uint32{uint32(p.ObjFlags), p.Field34, p.PendingSyncMask}
 			s.ObjectUpdates[n] = ptrIndex(p.UpdateData, allUpdates)
 			s.ObjectUses[n] = ptrIndex(p.UseData.Ptr, wandPointers)
 		}
@@ -335,7 +335,7 @@ func testObeliskOriginal(t *testing.T, row obeliskRowOriginal) {
 	for n, p := range objs {
 		write32(wantObjects[n], unsafe.Offsetof(p.ObjFlags), row.ObjectWords[n][0])
 		write32(wantObjects[n], unsafe.Offsetof(p.Field34), row.ObjectWords[n][1])
-		write32(wantObjects[n], unsafe.Offsetof(p.Field38), row.ObjectWords[n][2])
+		write32(wantObjects[n], unsafe.Offsetof(p.PendingSyncMask), row.ObjectWords[n][2])
 		var update, use unsafe.Pointer
 		if row.ObjectUpdates[n] >= 0 {
 			update = allUpdates[row.ObjectUpdates[n]]

@@ -93,16 +93,16 @@ func TestMonsterGeneratorDamageNativeBindsStatusMethods4E27D0(t *testing.T) {
 		Frame:   func() uint32 { return 11 },
 		Default: func(*Object, *Object, *Object, int32, object.DamageType) bool { return false },
 	})
-	if got || target.Field5 != 0x200 || target.Field38 != math.MaxUint32 {
-		t.Fatalf("result/status/sync = %t/%#x/%#x, want false/0x200/max", got, target.Field5, target.Field38)
+	if got || target.Field5 != 0x200 || target.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("result/status/sync = %t/%#x/%#x, want false/0x200/max", got, target.Field5, target.PendingSyncMask)
 	}
-	if !reflect.DeepEqual(target.Field140, [32]uint32{
+	if !reflect.DeepEqual(target.RecipientSyncFlags, [32]uint32{
 		0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000,
 		0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000,
 		0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000,
 		0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000, 0x80000,
 	}) {
-		t.Fatalf("sync fields = %v", target.Field140)
+		t.Fatalf("sync fields = %v", target.RecipientSyncFlags)
 	}
 }
 

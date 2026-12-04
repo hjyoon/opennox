@@ -37,7 +37,7 @@ func TestTriggerXferNativeLayout4F4E50(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Field33", got: unsafe.Offsetof(server.Object{}.Field33), pe32: 132, wide: 136},
+		{name: "Object.Field33", got: unsafe.Offsetof(server.Object{}.SyncAnimFrame), pe32: 132, wide: 136},
 		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
 		{name: "Object.Shape", got: unsafe.Offsetof(server.Object{}.Shape), pe32: 172, wide: 176},
 		{name: "Object.Shape.Box.W", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.W), pe32: 184, wide: 188},
@@ -163,7 +163,7 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	object.TeamVal.ID = server.TeamID(7)
 	object.Field5 = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
-	object.Field33 = field33
+	object.SyncAnimFrame = field33
 	object.Field34 = objectFrame
 	object.Shape.Kind = server.ShapeKindBox
 	object.Shape.Box.W = width
@@ -362,14 +362,14 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	object.IDPtr = unsafe.Pointer(oldID)
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.Field5 = originalState
-	object.Field33 = 0x11111111
+	object.SyncAnimFrame = 0x11111111
 	object.Field34 = originalCount
 	object.ScriptPickup.Func = -1
 	object.Shape.Kind = server.ShapeKindBox
 	object.UpdateData = unsafe.Pointer(update)
 	object.Field189 = scriptData
-	for index := range object.Field140 {
-		object.Field140[index] = 0xa5000abc | uint32(index<<12)
+	for index := range object.RecipientSyncFlags {
+		object.RecipientSyncFlags[index] = 0xa5000abc | uint32(index<<12)
 	}
 
 	for name, pointer := range map[string]unsafe.Pointer{
@@ -448,11 +448,11 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	if liveUpdate.Flags != 0xdeadbeef || liveUpdate.ClassInclude != 0 || liveUpdate.Colors != [6]uint8{} {
 		t.Fatalf("replacement Trigger update data mutated: %+v", *liveUpdate)
 	}
-	if object.Field33 != serializedFrame || object.Field38 != math.MaxUint32 {
+	if object.SyncAnimFrame != serializedFrame || object.PendingSyncMask != math.MaxUint32 {
 		t.Errorf("animation state = frame %#08x sync %#08x, want %#08x/ffffffff",
-			object.Field33, object.Field38, serializedFrame)
+			object.SyncAnimFrame, object.PendingSyncMask, serializedFrame)
 	}
-	for index, value := range object.Field140 {
+	for index, value := range object.RecipientSyncFlags {
 		if value&0xfff != 0 || value&0x10000 == 0 || value&0xff000000 != 0xa5000000 {
 			t.Errorf("Field140[%d] = %#08x, want cleared low bits, animation marker, and preserved high bits", index, value)
 		}

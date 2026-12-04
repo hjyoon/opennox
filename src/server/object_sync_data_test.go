@@ -18,7 +18,7 @@ func TestObjectSyncDataMatchesGAMEEXEContract(t *testing.T) {
 		want  bool
 	}{
 		{name: "animation frame zero", key: 0x1},
-		{name: "animation frame nonzero", key: 0x1, setup: func(obj *Object, _ *ObjectType) { obj.Field33 = 0x80000000 }, want: true},
+		{name: "animation frame nonzero", key: 0x1, setup: func(obj *Object, _ *ObjectType) { obj.SyncAnimFrame = 0x80000000 }, want: true},
 		{name: "object health missing", key: 0x2, setup: func(obj *Object, _ *ObjectType) { obj.HealthData = nil }},
 		{name: "type health missing", key: 0x2, setup: func(_ *Object, typ *ObjectType) { typ.health = nil }},
 		{name: "health equal", key: 0x2},

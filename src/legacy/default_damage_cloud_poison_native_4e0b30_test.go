@@ -73,7 +73,7 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 						t.Fatal("cloud terminal owner")
 					}
 					beforeSource, beforeCloud, beforePlayer, beforePlayerUD := *a, *w, *player, *playerUD
-					beforeSync := v.Field38
+					beforeSync := v.PendingSyncMask
 					if !objectDamageDispatchCallNative(v, a, w, raw, object.DamagePoison) {
 						t.Fatal("native poison return")
 					}
@@ -84,10 +84,10 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 					}
 					if subclass&0x200 != 0 {
 						wantHP = 2000
-						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.Field38 != beforeSync || ud.Field547 != 0 || ud.Field546 != 77 || ud.StatusFlags != 0 {
+						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.PendingSyncMask != beforeSync || ud.Field547 != 0 || ud.Field546 != 77 || ud.StatusFlags != 0 {
 							t.Fatal("native poison immunity prefix")
 						}
-					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != w.PrevPos || v.Field38 != math.MaxUint32 || ud.Field547 != marker || ud.Field546 != markerType ||
+					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != w.PrevPos || v.PendingSyncMask != math.MaxUint32 || ud.Field547 != marker || ud.Field546 != markerType ||
 						!ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
 						t.Fatalf("native poison tail attribution=%p frame=%d latch=%d/%d status=%x", v.DamageSource, v.DamageFrame, ud.Field547, ud.Field546, ud.StatusFlags)
 					}

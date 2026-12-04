@@ -84,10 +84,10 @@ func TestJoinObjectSyncNativeCEntry4DE410(t *testing.T) {
 			return key == 1 || key == 0x8000
 		}
 		for i := range objs {
-			objs[i].Field37 = 0xffffffff
-			objs[i].Field38 = 0x01000100
-			for p := range objs[i].Field140 {
-				objs[i].Field140[p] = 0x76543abc
+			objs[i].KnownPlayerMask = 0xffffffff
+			objs[i].PendingSyncMask = 0x01000100
+			for p := range objs[i].RecipientSyncFlags {
+				objs[i].RecipientSyncFlags[p] = 0x76543abc
 			}
 		}
 		callJoinObjectSyncC(index)
@@ -106,10 +106,10 @@ func TestJoinObjectSyncNativeCEntry4DE410(t *testing.T) {
 				wantSync = 0xabc
 			}
 			obj := &objs[i]
-			if obj.Field37 != want37 || obj.Field38 != 0x01000100|mask || obj.Field140[index] != wantSync {
-				t.Fatalf("client %d, object %d masks = %x %x %x", index, i, obj.Field37, obj.Field38, obj.Field140[index])
+			if obj.KnownPlayerMask != want37 || obj.PendingSyncMask != 0x01000100|mask || obj.RecipientSyncFlags[index] != wantSync {
+				t.Fatalf("client %d, object %d masks = %x %x %x", index, i, obj.KnownPlayerMask, obj.PendingSyncMask, obj.RecipientSyncFlags[index])
 			}
-			for other, value := range obj.Field140 {
+			for other, value := range obj.RecipientSyncFlags {
 				if int32(other) != index && value != 0x76543abc {
 					t.Fatalf("sync for client %d modified client %d", index, other)
 				}

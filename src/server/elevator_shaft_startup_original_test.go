@@ -162,9 +162,9 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	}
 	s := newElevatorStateServer(t)
 	for _, p := range []*Object{a, b, c, d} {
-		*p = Object{TypeInd: 102, Field37: 0x12345678, Field38: 0x11223344, ReferencePos: rigidPointOriginal([2]uint32{0xa5a5a5a5, 0xa5a5a5a5}), WarpDestXBits: 0xa5a5a5a5, WarpDestYBits: 0xa5a5a5a5, BounceScaleBits: 0x13572468, serverHandle: s.handle}
-		for index := range p.Field140 {
-			p.Field140[index] = 0xa5a50000 + uint32(257*index)
+		*p = Object{TypeInd: 102, KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, ReferencePos: rigidPointOriginal([2]uint32{0xa5a5a5a5, 0xa5a5a5a5}), WarpDestXBits: 0xa5a5a5a5, WarpDestYBits: 0xa5a5a5a5, BounceScaleBits: 0x13572468, serverHandle: s.handle}
+		for index := range p.RecipientSyncFlags {
+			p.RecipientSyncFlags[index] = 0xa5a50000 + uint32(257*index)
 		}
 	}
 	a.NewPos = rigidPointOriginal(i.Source)
@@ -239,7 +239,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		return ""
 	}
 	state := func(p *Object) elevatorStateOriginal {
-		return elevatorStateOriginal{rigidBitsOriginal(p.NewPos), math.Float32bits(p.ZVal), math.Float32bits(p.VerticalSpeed), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.Field38, rigidBitsOriginal(p.ReferencePos), p.WarpDestXBits, p.WarpDestYBits, p.Field140, updateLabel(p.UpdateData)}
+		return elevatorStateOriginal{rigidBitsOriginal(p.NewPos), math.Float32bits(p.ZVal), math.Float32bits(p.VerticalSpeed), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.PendingSyncMask, rigidBitsOriginal(p.ReferencePos), p.WarpDestXBits, p.WarpDestYBits, p.RecipientSyncFlags, updateLabel(p.UpdateData)}
 	}
 	rawObj := func(p *Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	wantObj := func(p *Object, w elevatorStateOriginal) []byte {
@@ -255,13 +255,13 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		write(unsafe.Pointer(&p.ObjFlags), w.Flags)
 		write(unsafe.Pointer(&p.ObjClass), w.Class)
 		binary.LittleEndian.PutUint16(raw[unsafe.Offsetof(p.TypeInd):], w.Type)
-		write(unsafe.Pointer(&p.Field38), w.SyncMask)
+		write(unsafe.Pointer(&p.PendingSyncMask), w.SyncMask)
 		write(unsafe.Pointer(&p.ReferencePos.X), w.Hole[0])
 		write(unsafe.Pointer(&p.ReferencePos.Y), w.Hole[1])
 		write(unsafe.Pointer(&p.WarpDestXBits), w.Field41)
 		write(unsafe.Pointer(&p.WarpDestYBits), w.Field42)
 		for index, value := range w.SyncWords {
-			write(unsafe.Pointer(&p.Field140[index]), value)
+			write(unsafe.Pointer(&p.RecipientSyncFlags[index]), value)
 		}
 		var update unsafe.Pointer
 		switch w.Update {

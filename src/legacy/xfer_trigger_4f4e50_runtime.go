@@ -159,10 +159,10 @@ func triggerXferNative4F4E50(
 				update.Field9 = objectReadOldRWU8Native4F4170(cf, update.Field9)
 			},
 			rwField33: func(object *server.Object) {
-				object.Field33 = objectReadOldRWU32Native4F4170(cf, object.Field33)
+				object.SyncAnimFrame = objectReadOldRWU32Native4F4170(cf, object.SyncAnimFrame)
 			},
 			loadField33: func(object *server.Object) uint32 {
-				return object.Field33
+				return object.SyncAnimFrame
 			},
 			markAnimationFrame: func(object *server.Object, frame uint32) {
 				object.MarkAnimFrame(frame)

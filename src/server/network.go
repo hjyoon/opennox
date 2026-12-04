@@ -913,12 +913,12 @@ func (s *Server) NetReportExperience(u *Object) { // sub_4D81A0
 	binary.LittleEndian.PutUint32(buf[1:], uint32(x87TruncSignedQwordLow566DCC(float64(u.Experience))))
 	s.NetSendPacketXxx0(int(ud.Player.PlayerInd), buf[:5], nil, 1)
 }
-func (s *Server) Nox_xxx_netReportAnimFrame_4D81F0(a1 int, a2 *Object) int {
+func (s *Server) NetReportAnimFrame_4D81F0(recipient int, obj *Object) int {
 	var buf [7]byte
 	buf[0] = byte(netmsg.MSG_REPORT_ANIMATION_FRAME)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(a2)))
-	binary.LittleEndian.PutUint32(buf[3:], a2.Field33)
-	return s.NetSendPacketXxx0(a1, buf[:7], nil, 1)
+	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(obj)))
+	binary.LittleEndian.PutUint32(buf[3:], obj.SyncAnimFrame)
+	return s.NetSendPacketXxx0(recipient, buf[:7], nil, 1)
 }
 func (s *Server) Nox_xxx_netReportXStatus_4D8230(a1 int, a2 *Object) int {
 	var buf [7]byte

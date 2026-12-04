@@ -136,9 +136,9 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 		if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(p)) <= math.MaxUint32 {
 			t.Fatal("object below 4 GiB")
 		}
-		*p = Object{TypeInd: 40, serverHandle: s.handle, Field37: 0x12345678, Field38: 0x11223344, BounceScaleBits: 0x87654321}
-		for k := range p.Field140 {
-			p.Field140[k] = 0xa5a50000 + uint32(257*k)
+		*p = Object{TypeInd: 40, serverHandle: s.handle, KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, BounceScaleBits: 0x87654321}
+		for k := range p.RecipientSyncFlags {
+			p.RecipientSyncFlags[k] = 0xa5a50000 + uint32(257*k)
 		}
 		pos := i.Target
 		if n == 0 {
@@ -226,9 +226,9 @@ func testElevatorPassengerOriginal(t *testing.T, row elevatorPassengerRowOrigina
 		t.Fatal("unknown update")
 		return -2
 	}
-	wordOffsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.Field37), unsafe.Offsetof(owner.Field38)}
+	wordOffsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.Field34), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
 	for n := 0; n < 32; n++ {
-		wordOffsets = append(wordOffsets, unsafe.Offsetof(owner.Field140)+uintptr(4*n))
+		wordOffsets = append(wordOffsets, unsafe.Offsetof(owner.RecipientSyncFlags)+uintptr(4*n))
 	}
 	rawObj := func(p *Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	rawUD := func(p *ElevatorUpdateData) []byte {

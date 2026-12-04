@@ -85,7 +85,7 @@ func TestZombieStackOriginalNative534AB0(t *testing.T) {
 			srv.SetFrame(i.Frame)
 			objectFrame := frame(t, unsafe.Sizeof(Object{}))
 			unit := (*Object)(unsafe.Pointer(&objectFrame[32]))
-			*unit = Object{TypeInd: i.Type, ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), serverHandle: srv.handle, Field37: 0x55667788, Field38: 0x11223344}
+			*unit = Object{TypeInd: i.Type, ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), serverHandle: srv.handle, KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 			dataFrame := frame(t, unsafe.Sizeof(MonsterUpdateData{}))
 			data := (*MonsterUpdateData)(unsafe.Pointer(&dataFrame[32]))
 			*data = MonsterUpdateData{AIStackInd: i.Index, Field120_3: i.Done}

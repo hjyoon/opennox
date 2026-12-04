@@ -29,14 +29,14 @@ func TestObjectXStatusMatchesGAMEEXEContract(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got := &Object{
-				ObjClass: tc.class,
-				ObjFlags: object.FlagActive,
-				Field5:   tc.field5,
-				Field37:  0x80000015,
-				Field38:  0x2468ACE0,
+				ObjClass:        tc.class,
+				ObjFlags:        object.FlagActive,
+				Field5:          tc.field5,
+				KnownPlayerMask: 0x80000015,
+				PendingSyncMask: 0x2468ACE0,
 			}
-			for i := range got.Field140 {
-				got.Field140[i] = 0xA5000000 | 0x80000 | 8 | uint32(i<<4)
+			for i := range got.RecipientSyncFlags {
+				got.RecipientSyncFlags[i] = 0xA5000000 | 0x80000 | 8 | uint32(i<<4)
 			}
 			if !tc.class.HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
 				bindStatusTestType(t, got, tc.typeField)
@@ -49,13 +49,13 @@ func TestObjectXStatusMatchesGAMEEXEContract(t *testing.T) {
 			} else {
 				got.UnsetXStatus(tc.status)
 			}
-			if got.Field5 != want.Field5 || got.Field38 != want.Field38 {
-				t.Errorf("status/sync: got (%#08x, %#08x), want (%#08x, %#08x)", got.Field5, got.Field38, want.Field5, want.Field38)
+			if got.Field5 != want.Field5 || got.PendingSyncMask != want.PendingSyncMask {
+				t.Errorf("status/sync: got (%#08x, %#08x), want (%#08x, %#08x)", got.Field5, got.PendingSyncMask, want.Field5, want.PendingSyncMask)
 			}
-			if got.Field140 != want.Field140 {
-				t.Errorf("Field140 differs: got %#v, want %#v", got.Field140, want.Field140)
+			if got.RecipientSyncFlags != want.RecipientSyncFlags {
+				t.Errorf("Field140 differs: got %#v, want %#v", got.RecipientSyncFlags, want.RecipientSyncFlags)
 			}
-			if got.Field37 != want.Field37 || got.ObjClass != want.ObjClass || got.ObjFlags != want.ObjFlags {
+			if got.KnownPlayerMask != want.KnownPlayerMask || got.ObjClass != want.ObjClass || got.ObjFlags != want.ObjFlags {
 				t.Fatal("status update overwrote state outside the original function contract")
 			}
 		})
@@ -85,24 +85,24 @@ func applyGAMEEXEXStatus(obj *Object, set bool, status, typeField uint32) {
 	if status == 1 {
 		return
 	}
-	obj.Field38 = ^uint32(0)
+	obj.PendingSyncMask = ^uint32(0)
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.Field140 {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x80000
+		for i := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x80000
 		}
 		return
 	}
 	changed := typeField != obj.Field5
-	for i := range obj.Field140 {
+	for i := range obj.RecipientSyncFlags {
 		if changed {
-			obj.Field140[i] |= 8
+			obj.RecipientSyncFlags[i] |= 8
 		} else {
-			obj.Field140[i] &^= 8
+			obj.RecipientSyncFlags[i] &^= 8
 		}
-		if obj.Field37&uint32(1<<i) != 0 {
-			obj.Field140[i] |= 0x80000
-		} else if obj.Field140[i]&8 == 0 {
-			obj.Field140[i] &^= 0x80000
+		if obj.KnownPlayerMask&uint32(1<<i) != 0 {
+			obj.RecipientSyncFlags[i] |= 0x80000
+		} else if obj.RecipientSyncFlags[i]&8 == 0 {
+			obj.RecipientSyncFlags[i] &^= 0x80000
 		}
 	}
 }

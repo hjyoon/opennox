@@ -211,7 +211,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						panic("foreign player")
 					}
 					for i := range objs {
-						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: updates[in.Updates[i]], Field38: in.SyncFlags[i]}
+						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: updates[in.Updates[i]], PendingSyncMask: in.SyncFlags[i]}
 						objs[i].TeamVal.ID = TeamID(in.TeamIDs[i])
 						if in.Health[i] != 0 {
 							objs[i].HealthData = &health[i]
@@ -263,7 +263,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 							s.Subclasses[i] = uint32(o.ObjSubClass)
 							s.Flags[i] = uint32(o.ObjFlags)
 							s.TeamIDs[i] = uint8(o.TeamVal.ID)
-							s.SyncFlags[i] = o.Field38
+							s.SyncFlags[i] = o.PendingSyncMask
 							s.Positions[i] = plasmaOriginalBits531580(o.PosVec)
 							s.Buffs[i] = o.Buffs
 							if o.HealthData != nil {

@@ -7,10 +7,10 @@ import (
 )
 
 type objectPlayerMasksRebuildObject4E8110 struct {
-	name             string
-	classLow         uint8
-	field35, field36 uint32
-	next             *objectPlayerMasksRebuildObject4E8110
+	name                              string
+	classLow                          uint8
+	hostilityDirtyMask, hostilityMask uint32
+	next                              *objectPlayerMasksRebuildObject4E8110
 }
 
 type objectPlayerMasksRebuildPlayer4E8110 struct {
@@ -33,25 +33,25 @@ func objectPlayerMasksRebuildTestHooks4E8110(
 			*events = append(*events, "first")
 			return *first
 		},
-		loadField36: func(obj *objectPlayerMasksRebuildObject4E8110) uint32 {
+		loadHostilityMask: func(obj *objectPlayerMasksRebuildObject4E8110) uint32 {
 			*events = append(*events, "load36:"+obj.name)
-			return obj.field36
+			return obj.hostilityMask
 		},
-		loadField35: func(obj *objectPlayerMasksRebuildObject4E8110) uint32 {
+		loadHostilityDirtyMask: func(obj *objectPlayerMasksRebuildObject4E8110) uint32 {
 			*events = append(*events, "load35:"+obj.name)
-			return obj.field35
+			return obj.hostilityDirtyMask
 		},
 		loadClassLow: func(obj *objectPlayerMasksRebuildObject4E8110) uint8 {
 			*events = append(*events, "class:"+obj.name)
 			return obj.classLow
 		},
-		storeField36: func(obj *objectPlayerMasksRebuildObject4E8110, value uint32) {
+		storeHostilityMask: func(obj *objectPlayerMasksRebuildObject4E8110, value uint32) {
 			*events = append(*events, fmt.Sprintf("store36:%s:%#x", obj.name, value))
-			obj.field36 = value
+			obj.hostilityMask = value
 		},
-		storeField35: func(obj *objectPlayerMasksRebuildObject4E8110, value uint32) {
+		storeHostilityDirtyMask: func(obj *objectPlayerMasksRebuildObject4E8110, value uint32) {
 			*events = append(*events, fmt.Sprintf("store35:%s:%#x", obj.name, value))
-			obj.field35 = value
+			obj.hostilityDirtyMask = value
 		},
 		loadPlayerUnit: func(player *objectPlayerMasksRebuildPlayer4E8110) *objectPlayerMasksRebuildObject4E8110 {
 			*events = append(*events, "unit:"+player.name)
@@ -124,7 +124,7 @@ func TestObjectPlayerMasksRebuild4E8110MasksShiftCount(t *testing.T) {
 		t.Run(fmt.Sprintf("index_%d", tc.playerInd), func(t *testing.T) {
 			playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player"}
 			player := playerValue
-			obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", field35: ^uint32(0), field36: ^uint32(0)}
+			obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", hostilityDirtyMask: ^uint32(0), hostilityMask: ^uint32(0)}
 			first := obj
 			var events []string
 			got := objectPlayerMasksRebuild4E8110(tc.playerInd, objectPlayerMasksRebuildTestHooks4E8110(
@@ -136,8 +136,8 @@ func TestObjectPlayerMasksRebuild4E8110MasksShiftCount(t *testing.T) {
 			if got != nil {
 				t.Fatalf("result = %p, want nil", got)
 			}
-			if obj.field35 != tc.want || obj.field36 != tc.want {
-				t.Fatalf("masks = (%#x, %#x), want both %#x", obj.field35, obj.field36, tc.want)
+			if obj.hostilityDirtyMask != tc.want || obj.hostilityMask != tc.want {
+				t.Fatalf("masks = (%#x, %#x), want both %#x", obj.hostilityDirtyMask, obj.hostilityMask, tc.want)
 			}
 		})
 	}
@@ -146,9 +146,9 @@ func TestObjectPlayerMasksRebuild4E8110MasksShiftCount(t *testing.T) {
 func TestObjectPlayerMasksRebuild4E8110CachesInitialReadsAndUsesLiveSuccessor(t *testing.T) {
 	playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player"}
 	player := playerValue
-	stale := &objectPlayerMasksRebuildObject4E8110{name: "stale", field35: 0xffffffff, field36: 0xffffffff}
-	replacement := &objectPlayerMasksRebuildObject4E8110{name: "replacement", field35: 0x16, field36: 0x1e}
-	obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", field35: 0x0f, field36: 0x1f, next: stale}
+	stale := &objectPlayerMasksRebuildObject4E8110{name: "stale", hostilityDirtyMask: 0xffffffff, hostilityMask: 0xffffffff}
+	replacement := &objectPlayerMasksRebuildObject4E8110{name: "replacement", hostilityDirtyMask: 0x16, hostilityMask: 0x1e}
+	obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", hostilityDirtyMask: 0x0f, hostilityMask: 0x1f, next: stale}
 	first := obj
 	var events []string
 	hooks := objectPlayerMasksRebuildTestHooks4E8110(
@@ -157,11 +157,11 @@ func TestObjectPlayerMasksRebuild4E8110CachesInitialReadsAndUsesLiveSuccessor(t 
 			return 0
 		},
 	)
-	baseStore36 := hooks.storeField36
-	hooks.storeField36 = func(current *objectPlayerMasksRebuildObject4E8110, value uint32) {
+	baseStore36 := hooks.storeHostilityMask
+	hooks.storeHostilityMask = func(current *objectPlayerMasksRebuildObject4E8110, value uint32) {
 		baseStore36(current, value)
 		if current == obj {
-			current.field35 = 0xffffffff
+			current.hostilityDirtyMask = 0xffffffff
 			current.classLow = 0x6
 			current.next = replacement
 		}
@@ -171,14 +171,14 @@ func TestObjectPlayerMasksRebuild4E8110CachesInitialReadsAndUsesLiveSuccessor(t 
 	if got != nil {
 		t.Fatalf("result = %p, want nil", got)
 	}
-	if obj.field36 != 0x17 || obj.field35 != 0x07 {
-		t.Fatalf("first masks = (%#x, %#x), want (0x7, 0x17)", obj.field35, obj.field36)
+	if obj.hostilityMask != 0x17 || obj.hostilityDirtyMask != 0x07 {
+		t.Fatalf("first masks = (%#x, %#x), want (0x7, 0x17)", obj.hostilityDirtyMask, obj.hostilityMask)
 	}
-	if replacement.field36 != 0x16 || replacement.field35 != 0x16 {
-		t.Fatalf("replacement masks = (%#x, %#x), want both 0x16", replacement.field35, replacement.field36)
+	if replacement.hostilityMask != 0x16 || replacement.hostilityDirtyMask != 0x16 {
+		t.Fatalf("replacement masks = (%#x, %#x), want both 0x16", replacement.hostilityDirtyMask, replacement.hostilityMask)
 	}
-	if stale.field36 != 0xffffffff || stale.field35 != 0xffffffff {
-		t.Fatalf("stale successor was visited: masks = (%#x, %#x)", stale.field35, stale.field36)
+	if stale.hostilityMask != 0xffffffff || stale.hostilityDirtyMask != 0xffffffff {
+		t.Fatalf("stale successor was visited: masks = (%#x, %#x)", stale.hostilityDirtyMask, stale.hostilityMask)
 	}
 	want := []string{
 		"player:3", "first",
@@ -210,7 +210,7 @@ func TestObjectPlayerMasksRebuild4E8110ExactOneAndReloadBranches(t *testing.T) {
 			unit := &objectPlayerMasksRebuildObject4E8110{name: "unit"}
 			playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player", unit: unit}
 			player := playerValue
-			obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", classLow: 0x2, field35: 0x18, field36: 0x18}
+			obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", classLow: 0x2, hostilityDirtyMask: 0x18, hostilityMask: 0x18}
 			first := obj
 			var events []string
 			hooks := objectPlayerMasksRebuildTestHooks4E8110(&events, &player, &first,
@@ -219,14 +219,14 @@ func TestObjectPlayerMasksRebuild4E8110ExactOneAndReloadBranches(t *testing.T) {
 						t.Fatalf("hostility args = (%p, %p), want (%p, %p)", gotUnit, gotObj, unit, obj)
 					}
 					if tc.mutate {
-						gotObj.field36 = tc.callback36
+						gotObj.hostilityMask = tc.callback36
 					}
 					return tc.hostile
 				},
 			)
 			objectPlayerMasksRebuild4E8110(3, hooks)
-			if obj.field35 != tc.want35 || obj.field36 != tc.want36 {
-				t.Fatalf("masks = (%#x, %#x), want (%#x, %#x)", obj.field35, obj.field36, tc.want35, tc.want36)
+			if obj.hostilityDirtyMask != tc.want35 || obj.hostilityMask != tc.want36 {
+				t.Fatalf("masks = (%#x, %#x), want (%#x, %#x)", obj.hostilityDirtyMask, obj.hostilityMask, tc.want35, tc.want36)
 			}
 			prefix := []string{
 				"player:3", "first", "load36:obj", "load35:obj", "class:obj",
@@ -244,22 +244,22 @@ func TestObjectPlayerMasksRebuild4E8110NonOneReloadsField36(t *testing.T) {
 	unit := &objectPlayerMasksRebuildObject4E8110{name: "unit"}
 	playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player", unit: unit}
 	player := playerValue
-	obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", classLow: 0x4, field35: 0x18, field36: 0x18}
+	obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", classLow: 0x4, hostilityDirtyMask: 0x18, hostilityMask: 0x18}
 	first := obj
 	var events []string
 	hooks := objectPlayerMasksRebuildTestHooks4E8110(&events, &player, &first,
 		func(*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildObject4E8110) int32 {
-			obj.field36 = 0x18
+			obj.hostilityMask = 0x18
 			return 0
 		},
 	)
-	baseLoad36 := hooks.loadField36
+	baseLoad36 := hooks.loadHostilityMask
 	loads := 0
-	hooks.loadField36 = func(current *objectPlayerMasksRebuildObject4E8110) uint32 {
+	hooks.loadHostilityMask = func(current *objectPlayerMasksRebuildObject4E8110) uint32 {
 		value := baseLoad36(current)
 		loads++
 		if loads == 2 {
-			current.field36 = 0x1f
+			current.hostilityMask = 0x1f
 		}
 		return value
 	}
@@ -268,8 +268,8 @@ func TestObjectPlayerMasksRebuild4E8110NonOneReloadsField36(t *testing.T) {
 	if loads != 3 {
 		t.Fatalf("Field36 loads = %d, want 3", loads)
 	}
-	if obj.field36 != 0x17 || obj.field35 != 0x18 {
-		t.Fatalf("masks = (%#x, %#x), want (0x18, 0x17)", obj.field35, obj.field36)
+	if obj.hostilityMask != 0x17 || obj.hostilityDirtyMask != 0x18 {
+		t.Fatalf("masks = (%#x, %#x), want (0x18, 0x17)", obj.hostilityDirtyMask, obj.hostilityMask)
 	}
 	wantSuffix := []string{
 		"hostile:unit:obj", "load36:obj", "load36:obj", "store36:obj:0x17",
@@ -296,8 +296,8 @@ func TestObjectPlayerMasksRebuild4E8110LoadsLiveUnitAfterInitialStores(t *testin
 			return 0
 		},
 	)
-	baseStore35 := hooks.storeField35
-	hooks.storeField35 = func(current *objectPlayerMasksRebuildObject4E8110, value uint32) {
+	baseStore35 := hooks.storeHostilityDirtyMask
+	hooks.storeHostilityDirtyMask = func(current *objectPlayerMasksRebuildObject4E8110, value uint32) {
 		baseStore35(current, value)
 		playerValue.unit = replacement
 	}

@@ -90,8 +90,8 @@ func TestSpellBuffOffExport4FF5B0CallsNativeBinding(t *testing.T) {
 	if unit.Buffs != 0 || unit.BuffsDur[server.ENCHANT_CROWN] != 0 || unit.BuffsPower[server.ENCHANT_CROWN] != 0 {
 		t.Fatalf("export did not clear native buff state: flags=%#x duration=%#x power=%#x", unit.Buffs, unit.BuffsDur[server.ENCHANT_CROWN], unit.BuffsPower[server.ENCHANT_CROWN])
 	}
-	if unit.Field38 != math.MaxUint32 {
-		t.Fatalf("sync marker = %#08x, want %#08x", unit.Field38, uint32(math.MaxUint32))
+	if unit.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("sync marker = %#08x, want %#08x", unit.PendingSyncMask, uint32(math.MaxUint32))
 	}
 	runtime.KeepAlive(unit)
 }

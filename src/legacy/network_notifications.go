@@ -64,7 +64,7 @@ func Nox_xxx_netReportDestroyObject_5289D0(obj *server.Object) {
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
 		index := int32(player.PlayerInd)
-		if obj.Field37&(uint32(1)<<player.PlayerInd) != 0 {
+		if obj.KnownPlayerMask&(uint32(1)<<player.PlayerInd) != 0 {
 			code := uint16(GetServer().S().GetUnitNetCode(obj))
 			packet := [3]byte{0x31 | byte(obj.Field5)>>6, byte(code), byte(code >> 8)}
 			sendImportantPacketNative(index, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 0)

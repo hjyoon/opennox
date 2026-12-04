@@ -107,11 +107,11 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 				owner.ObjSubClass = object.SubClass(object.MonsterNPC)
 			}
 			owner.UpdateData, owner.Field110 = unsafe.Pointer(update), 9
-			owner.Field37, owner.Field38 = 0x80000015, 0x11223344
-			for index := range owner.Field140 {
-				owner.Field140[index] = 0xA1000000 | uint32(index<<12) | uint32(index&3)
+			owner.KnownPlayerMask, owner.PendingSyncMask = 0x80000015, 0x11223344
+			for index := range owner.RecipientSyncFlags {
+				owner.RecipientSyncFlags[index] = 0xA1000000 | uint32(index<<12) | uint32(index&3)
 				if index%2 != 0 {
-					owner.Field140[index] |= 0x04000000
+					owner.RecipientSyncFlags[index] |= 0x04000000
 				}
 			}
 			update.WeaponEquipFlags, update.ArmorEquipFlags = 0x102, 0x89abcdef
@@ -149,7 +149,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 				}
 				item.ObjSubClass, item.ObjFlags = object.SubClass(subclasses[index]), object.Flags(initialFlags[index])
 				item.InvHolder, item.InitData = owner, unsafe.Pointer(attr)
-				item.Field37, attr.Field16 = 0xabc00000|uint32(index), 0xdef00000|uint32(index)
+				item.KnownPlayerMask, attr.Field16 = 0xabc00000|uint32(index), 0xdef00000|uint32(index)
 				if index == 1 || index == 2 {
 					attr.Modifiers[2] = fire
 				} else if index == 3 {
@@ -185,7 +185,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 					appearance = appearance && newLookups == 1
 				}
 				if appearance {
-					if owner.Field38 != math.MaxUint32 {
+					if owner.PendingSyncMask != math.MaxUint32 {
 						t.Error("appearance callback ran before NeedSync")
 					}
 					if item.Flags().Has(object.FlagEquipped) != (role == 3) {
@@ -214,11 +214,11 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			wantOwner, wantUpdate := beforeOwner, beforeUpdate
 			wantOwner.Field110 = row.Effects
 			if row.NPC {
-				wantOwner.Field38 = math.MaxUint32
-				for index := range wantOwner.Field140 {
-					wantOwner.Field140[index] |= 0x400
-					if wantOwner.Field37&(uint32(1)<<index) != 0 {
-						wantOwner.Field140[index] |= 0x04000000
+				wantOwner.PendingSyncMask = math.MaxUint32
+				for index := range wantOwner.RecipientSyncFlags {
+					wantOwner.RecipientSyncFlags[index] |= 0x400
+					if wantOwner.KnownPlayerMask&(uint32(1)<<index) != 0 {
+						wantOwner.RecipientSyncFlags[index] |= 0x04000000
 					}
 				}
 			}

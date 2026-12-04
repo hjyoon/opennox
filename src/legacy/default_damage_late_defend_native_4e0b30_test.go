@@ -75,7 +75,7 @@ func TestDefaultDamageLateDefendNative4E0B30CDispatcher(t *testing.T) {
 				}
 			}
 			if !objectDamageDispatchCallNative(target, source, nil, 7, object.DamageClaw) || health.Cur != 19 ||
-				target.DamageSource != source || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageClaw) || target.Field38 != math.MaxUint32 {
+				target.DamageSource != source || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageClaw) || target.PendingSyncMask != math.MaxUint32 {
 				t.Fatalf("C DefaultDamage ordered effects: HP=%d attribution=%p frame=%d", health.Cur, target.DamageSource, target.DamageFrame)
 			}
 			second.Defend76.Fnc, second.DefendCollide88.Val = fns.inversion, 0

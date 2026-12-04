@@ -31,16 +31,16 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 		return result, false
 	}
 	bit := uint32(1) << (uint32(index) & 31)
-	if unit != recipient && unit.Field35&bit != 0 {
+	if unit != recipient && unit.HostilityDirtyMask&bit != 0 {
 		var add uint32
-		if unit.Field36&bit != 0 {
+		if unit.HostilityMask&bit != 0 {
 			add = 1
 		}
 		runtime.Friend(index, unit, add)
 		result = byte(^bit)
-		unit.Field35 &^= bit
+		unit.HostilityDirtyMask &^= bit
 	}
-	if unit.Field38&bit == 0 && byte(unit.ObjClass)&1 == 0 {
+	if unit.PendingSyncMask&bit == 0 && byte(unit.ObjClass)&1 == 0 {
 		return result, false
 	}
 	if uint32(unit.ObjFlags)&0x800 != 0 && runtime.Owner(unit, recipient) == 0 && runtime.Game(512) == 0 {
@@ -64,7 +64,7 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 		}
 	}
 	if !visible {
-		if unit.Field37&bit == 0 {
+		if unit.KnownPlayerMask&bit == 0 {
 			return byte(word), false
 		}
 		if byte(unit.ObjClass)&6 != 0 {
@@ -72,16 +72,16 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 		} else {
 			runtime.Shadow(index, unit)
 		}
-		pending, seen := unit.Field38|bit, unit.Field37&^bit
-		unit.Field38, unit.Field37 = pending, seen
+		pending, seen := unit.PendingSyncMask|bit, unit.KnownPlayerMask&^bit
+		unit.PendingSyncMask, unit.KnownPlayerMask = pending, seen
 		return byte(seen), false
 	}
-	if unit.Field37&bit != 0 {
+	if unit.KnownPlayerMask&bit != 0 {
 		if byte(unit.Field5)&0x20 != 0 {
 			return byte(word), false
 		}
-	} else if state := unit.Field140[index]; state&0xfff != 0 {
-		unit.Field140[index] = state | (state&0xfff)<<16
+	} else if state := unit.RecipientSyncFlags[index]; state&0xfff != 0 {
+		unit.RecipientSyncFlags[index] = state | (state&0xfff)<<16
 	}
 	var publication uint32
 	class := uint32(unit.ObjClass)
@@ -97,12 +97,12 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 	case class&0x100000 != 0:
 		publication = runtime.Simple(index, unit)
 	default:
-		unit.Field38 = 0
+		unit.PendingSyncMask = 0
 	}
 	result = byte(runtime.Special(recipient, unit))
 	if publication != 0 {
-		pending, seen := unit.Field38&^bit, unit.Field37|bit
-		unit.Field38, unit.Field37 = pending, seen
+		pending, seen := unit.PendingSyncMask&^bit, unit.KnownPlayerMask|bit
+		unit.PendingSyncMask, unit.KnownPlayerMask = pending, seen
 		result = byte(seen)
 	}
 	return result, publication != 0

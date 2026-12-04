@@ -73,7 +73,7 @@ func TestDefaultDamagePreDamageNative4E0B30CDispatcher(t *testing.T) {
 		t.Fatal("native fixture must be hostile")
 	}
 	if !objectDamageDispatchCallNative(target, source, weapon, 8, object.DamageBlade) || targetHP.Cur != 12 || sourceHP.Cur != 18 ||
-		target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) || target.Field38 != math.MaxUint32 ||
+		target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) || target.PendingSyncMask != math.MaxUint32 ||
 		monsterUpdate.PendingHitFrame != 1400 || playerUpdate.State != server.PlayerState13 {
 		t.Fatalf("actual C pre-Damage: target HP=%d source HP=%d attribution=%p frame=%d source latch=%d", targetHP.Cur, sourceHP.Cur, target.DamageSource, target.DamageFrame, monsterUpdate.PendingHitFrame)
 	}

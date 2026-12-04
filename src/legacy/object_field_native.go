@@ -16,13 +16,13 @@ func objectFieldMonsterAction5408A0(owner *server.Object) int32 {
 	return 0
 }
 
-func objectFieldMask1404E4500(owner *server.Object, value, mask uint32, set bool) unsafe.Pointer {
-	owner.Sub_4E4500(value, mask, set)
-	return objectSyncFieldsEnd4E4500(owner)
+func updateSyncFlagsNative4E4500(obj *server.Object, dirtyMask, baselineMask uint32, present bool) unsafe.Pointer {
+	obj.UpdateSyncFlags_4E4500(dirtyMask, baselineMask, present)
+	return objectSyncFieldsEnd4E4500(obj)
 }
 
 func objectSyncFieldsEnd4E4500(owner *server.Object) unsafe.Pointer {
-	return unsafe.Add(unsafe.Pointer(&owner.Field140[0]), unsafe.Sizeof(owner.Field140))
+	return unsafe.Add(unsafe.Pointer(&owner.RecipientSyncFlags[0]), unsafe.Sizeof(owner.RecipientSyncFlags))
 }
 
 func objectFieldDrawableCode578B00(drawable *client.Drawable) uint32 {

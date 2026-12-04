@@ -581,19 +581,19 @@ func (s *Server) nox_xxx_netUpdate_518EE0(u *server.Object) {
 			plBit := uint32(1 << pl.Index())
 			for it := s.Objs.First(); it != nil; it = it.Next() {
 				if !it.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(pl, it) && (float64(it.CollideP1.X) > float64(rect.Max.X) || float64(it.CollideP2.X) < float64(rect.Min.X) || float64(it.CollideP1.Y) > float64(rect.Max.Y) || float64(it.CollideP2.Y) < float64(rect.Min.Y)) {
-					if it.Field37&plBit != 0 {
+					if it.KnownPlayerMask&plBit != 0 {
 						s.Nox_xxx_netObjectOutOfSight_528A60(pl.Index(), it)
-						it.Field38 |= plBit
-						it.Field37 &^= plBit
+						it.PendingSyncMask |= plBit
+						it.KnownPlayerMask &^= plBit
 					}
 				}
 			}
 			for it := s.Objs.MissileList; it != nil; it = it.Next() {
 				if !it.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(pl, it) && (float64(it.CollideP1.X) > float64(rect.Max.X) || float64(it.CollideP2.X) < float64(rect.Min.X) || float64(it.CollideP1.Y) > float64(rect.Max.Y) || float64(it.CollideP2.Y) < float64(rect.Min.Y)) {
-					if it.Field37&plBit != 0 {
+					if it.KnownPlayerMask&plBit != 0 {
 						s.Nox_xxx_netObjectOutOfSight_528A60(pl.Index(), it)
-						it.Field38 |= plBit
-						it.Field37 &^= plBit
+						it.PendingSyncMask |= plBit
+						it.KnownPlayerMask &^= plBit
 					}
 				}
 			}
@@ -617,7 +617,7 @@ func (s *Server) sub_519760(u *server.Object, rect types.Rectf) {
 	if obj.Flags().Has(object.FlagDestroyed) {
 		s.Players.Nox_xxx_netMinimapUnmark4All_417430(obj)
 	} else if float64(obj.PosVec.X) < float64(rect.Min.X) || float64(obj.PosVec.X) > float64(rect.Max.X) || float64(obj.PosVec.Y) < float64(rect.Min.Y) || float64(obj.PosVec.Y) > float64(rect.Max.Y) {
-		obj.Field38 |= uint32(1 << pind)
+		obj.PendingSyncMask |= uint32(1 << pind)
 		s.netSendObjects2PlayerNative519410(u, obj)
 		s.netReportUnitHeightNative4D9020(pind, obj)
 		ud.Field67 = s.Frame()

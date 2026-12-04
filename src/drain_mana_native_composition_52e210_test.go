@@ -193,7 +193,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		}
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
 	}
-	target.Field38 = 0x11223344
+	target.PendingSyncMask = 0x11223344
 	if mode == "player-exhaustion" && !s.IsEnemyTo(source, target) {
 		t.Fatal("real player enemy prerequisite")
 	}
@@ -250,7 +250,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		if mode == "quest-obelisk" {
 			wantSync = 0x11223344
 		}
-		if target.Field38 != wantSync || r.Target48 != target || s.spells.duration.durationRayTargets[r] != target {
+		if target.PendingSyncMask != wantSync || r.Target48 != target || s.spells.duration.durationRayTargets[r] != target {
 			t.Fatal("sync/live ray target")
 		}
 	case "player-exhaustion":
@@ -273,7 +273,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		}
 	case "blocked-team":
 		wantTypes = []byte{5}
-		if got := call(); got != 0 || target.Field38 != 0x11223344 || s.spells.duration.durationRayTargets[r] != target {
+		if got := call(); got != 0 || target.PendingSyncMask != 0x11223344 || s.spells.duration.durationRayTargets[r] != target {
 			t.Fatal("opposing Obelisk team", got)
 		}
 	case "no-target-stop":

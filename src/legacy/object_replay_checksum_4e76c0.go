@@ -48,10 +48,10 @@ type objectReplayChecksumInput4E7700 struct {
 	field27Bits        uint32
 	direction1         int16
 	direction2         int16
-	field38            uint32
-	field37            uint32
+	pendingSyncMask    uint32
+	knownPlayerMask    uint32
 	field34            uint32
-	field33            uint32
+	syncAnimFrame      uint32
 	field32            uint32
 	massBits           uint32
 	buffs              uint32
@@ -91,10 +91,10 @@ func objectReplayChecksum4E7700(v objectReplayChecksumInput4E7700) uint32 {
 	checksum ^= v.field27Bits
 	checksum ^= uint32(int32(v.direction1))
 	checksum ^= uint32(int32(v.direction2))
-	checksum ^= v.field38
-	checksum ^= v.field37
+	checksum ^= v.pendingSyncMask
+	checksum ^= v.knownPlayerMask
 	checksum ^= v.field34
-	checksum ^= v.field33
+	checksum ^= v.syncAnimFrame
 	checksum ^= v.field32
 	checksum ^= v.massBits
 	checksum ^= v.buffs

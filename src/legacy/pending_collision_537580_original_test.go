@@ -89,7 +89,7 @@ func pendingCompare537580(t *testing.T, in pendingInput537580, wantSteps []pendi
 		o := (*server.Object)(unsafe.Pointer(&frames[n][32]))
 		objects[n] = o
 		data := in.Objects[n]
-		*o = server.Object{TypeInd: uint16(data[0]), ObjClass: object.Class(data[1]), ObjFlags: object.Flags(data[2]), CollisionQueueFlags: data[3], Update: callbacks[data[4]], Collide: callbacks[data[5]], CollisionNextPE32: 0xffffffff, Field37: 0x55667788, Field38: 0x11223344}
+		*o = server.Object{TypeInd: uint16(data[0]), ObjClass: object.Class(data[1]), ObjFlags: object.Flags(data[2]), CollisionQueueFlags: data[3], Update: callbacks[data[4]], Collide: callbacks[data[5]], CollisionNextPE32: 0xffffffff, KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 	}
 	machine := pendingProbeMachine537580(callbacks[0x4eadf0], callbacks[0x4ebd40])
 	t.Cleanup(machine.close)

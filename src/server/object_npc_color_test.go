@@ -37,15 +37,15 @@ func TestObjectSetNPCColorMatchesGAMEEXEContract(t *testing.T) {
 				ud.Color[i] = Color3{R: byte(0x10 + i), G: byte(0x20 + i), B: byte(0x30 + i)}
 			}
 			got := &Object{
-				ObjClass:    tc.class,
-				ObjSubClass: tc.subClass,
-				ObjFlags:    object.FlagActive,
-				Field37:     0x80000015,
-				Field38:     0x2468ACE0,
-				UpdateData:  unsafe.Pointer(ud),
+				ObjClass:        tc.class,
+				ObjSubClass:     tc.subClass,
+				ObjFlags:        object.FlagActive,
+				KnownPlayerMask: 0x80000015,
+				PendingSyncMask: 0x2468ACE0,
+				UpdateData:      unsafe.Pointer(ud),
 			}
-			for i := range got.Field140 {
-				got.Field140[i] = 0xA5000000 | 0x04000000 | 0x400 | uint32(i<<12)
+			for i := range got.RecipientSyncFlags {
+				got.RecipientSyncFlags[i] = 0xA5000000 | 0x04000000 | 0x400 | uint32(i<<12)
 			}
 			if !tc.class.HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
 				bindStatusTestType(t, got, 0)
@@ -54,7 +54,7 @@ func TestObjectSetNPCColorMatchesGAMEEXEContract(t *testing.T) {
 			wantColors := ud.Color
 			color := Color3{R: 0xAB, G: 0xCD, B: 0xEF}
 			wantColors[tc.index] = color
-			wantSlots := before.Field140
+			wantSlots := before.RecipientSyncFlags
 			applyGAMEEXENPCColorSlots(&before, wantSlots[:], tc.changed)
 
 			got.Nox_xxx_setNPCColor_4E4A90(tc.index, &color)
@@ -65,13 +65,13 @@ func TestObjectSetNPCColorMatchesGAMEEXEContract(t *testing.T) {
 			if ud.Field518 != 0x13579BDF || ud.Field523_2 != 0x24 || ud.Field523_3 != 0x68 {
 				t.Fatal("color copy overwrote adjacent NPC update data")
 			}
-			if got.Field38 != math.MaxUint32 {
-				t.Errorf("sync field: got %#08x, want %#08x", got.Field38, uint32(math.MaxUint32))
+			if got.PendingSyncMask != math.MaxUint32 {
+				t.Errorf("sync field: got %#08x, want %#08x", got.PendingSyncMask, uint32(math.MaxUint32))
 			}
-			if got.Field140 != wantSlots {
-				t.Errorf("Field140 differs: got %#v, want %#v", got.Field140, wantSlots)
+			if got.RecipientSyncFlags != wantSlots {
+				t.Errorf("Field140 differs: got %#v, want %#v", got.RecipientSyncFlags, wantSlots)
 			}
-			if got.Field37 != before.Field37 || got.ObjClass != before.ObjClass || got.ObjSubClass != before.ObjSubClass ||
+			if got.KnownPlayerMask != before.KnownPlayerMask || got.ObjClass != before.ObjClass || got.ObjSubClass != before.ObjSubClass ||
 				got.ObjFlags != before.ObjFlags || got.TypeInd != before.TypeInd || got.UpdateData != before.UpdateData {
 				t.Fatal("NPC color update overwrote state outside the original function contract")
 			}
@@ -92,7 +92,7 @@ func applyGAMEEXENPCColorSlots(obj *Object, slots []uint32, changed bool) {
 		} else {
 			slots[i] &^= 0x400
 		}
-		if obj.Field37&uint32(1<<i) != 0 {
+		if obj.KnownPlayerMask&uint32(1<<i) != 0 {
 			slots[i] |= 0x04000000
 		} else if slots[i]&0x400 == 0 {
 			slots[i] &^= 0x04000000

@@ -19,8 +19,8 @@ func TestQuestHealthScaleNativeSetterKeepsGoOwnedHealth(t *testing.T) {
 	obj := &server.Object{ObjClass: object.ClassArmor, HealthData: health, InvHolder: holder}
 	got := questHealthScaleRuntime4E3DD0().SetHP(obj, 26)
 	want := int32(uint16(uintptr(unsafe.Pointer(holder))))
-	if got != want || health.Cur != 26 || health.Max != 40 || obj.Field38 != math.MaxUint32 {
-		t.Fatalf("quest setter return=%#x want=%#x health=%d/%d sync=%#x", got, want, health.Cur, health.Max, obj.Field38)
+	if got != want || health.Cur != 26 || health.Max != 40 || obj.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("quest setter return=%#x want=%#x health=%d/%d sync=%#x", got, want, health.Cur, health.Max, obj.PendingSyncMask)
 	}
 }
 
@@ -96,7 +96,7 @@ func TestQuestHealthScale4E3DD0CEntryNativeWorldAndRetainedSetter(t *testing.T) 
 	if genHP.Cur != 0 || genHP.Max != 0 || monsterHP.Cur != 8 || monsterHP.Max != 8 {
 		t.Fatalf("scaled health=%+v/%+v", genHP, monsterHP)
 	}
-	if gen.Field38 != math.MaxUint32 || monster.Field38 != math.MaxUint32 {
+	if gen.PendingSyncMask != math.MaxUint32 || monster.PendingSyncMask != math.MaxUint32 {
 		t.Fatal("health setter did not mark native objects for synchronization")
 	}
 	for i, value := range update.HealthGraph103 {

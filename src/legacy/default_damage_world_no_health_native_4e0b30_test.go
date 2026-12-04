@@ -81,7 +81,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 							wantHP := beforeH.Cur
 							if health == "ordinary" {
 								wantHP -= uint16(hit) * uint16(damage)
-								want.Field38 = math.MaxUint32
+								want.PendingSyncMask = math.MaxUint32
 							}
 							hp = append(hp, h.Cur)
 							if strings.Contains(diagnostics.String(), "native branch is not ported") {

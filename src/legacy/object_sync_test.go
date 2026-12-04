@@ -12,16 +12,16 @@ import (
 )
 
 func TestObjectNeedSyncCMatchesGo(t *testing.T) {
-	got := &server.Object{Field37: 0x13579BDF, Field38: 0x2468ACE0}
+	got := &server.Object{KnownPlayerMask: 0x13579BDF, PendingSyncMask: 0x2468ACE0}
 	want := *got
 	want.NeedSync()
 
 	objectNeedSyncC(got)
-	if got.Field38 != want.Field38 {
-		t.Fatalf("Field38: C = %#08x, Go = %#08x", got.Field38, want.Field38)
+	if got.PendingSyncMask != want.PendingSyncMask {
+		t.Fatalf("Field38: C = %#08x, Go = %#08x", got.PendingSyncMask, want.PendingSyncMask)
 	}
-	if got.Field37 != want.Field37 {
-		t.Fatalf("C overwrote Field37: got %#08x, want %#08x", got.Field37, want.Field37)
+	if got.KnownPlayerMask != want.KnownPlayerMask {
+		t.Fatalf("C overwrote Field37: got %#08x, want %#08x", got.KnownPlayerMask, want.KnownPlayerMask)
 	}
 }
 
@@ -32,23 +32,23 @@ func TestObjectStatusMaskCMatchesGo(t *testing.T) {
 	)
 	for _, set := range []bool{false, true} {
 		t.Run(map[bool]string{false: "clear", true: "set"}[set], func(t *testing.T) {
-			got := &server.Object{Field37: 0x80000015, Field38: 0xA5A5A5A5}
-			for i := range got.Field140 {
-				got.Field140[i] = 0x5A000000 | val1 | val2 | uint32(i<<4)
+			got := &server.Object{KnownPlayerMask: 0x80000015, PendingSyncMask: 0xA5A5A5A5}
+			for i := range got.RecipientSyncFlags {
+				got.RecipientSyncFlags[i] = 0x5A000000 | val1 | val2 | uint32(i<<4)
 			}
 			want := *got
-			want.Sub_4E4500(val1, val2, set)
+			want.UpdateSyncFlags_4E4500(val1, val2, set)
 
 			objectStatusMaskC(got, val1, val2, set)
-			if got.Field140 != want.Field140 {
-				for i := range got.Field140 {
-					if got.Field140[i] != want.Field140[i] {
-						t.Errorf("Field140[%d]: C = %#08x, Go = %#08x", i, got.Field140[i], want.Field140[i])
+			if got.RecipientSyncFlags != want.RecipientSyncFlags {
+				for i := range got.RecipientSyncFlags {
+					if got.RecipientSyncFlags[i] != want.RecipientSyncFlags[i] {
+						t.Errorf("Field140[%d]: C = %#08x, Go = %#08x", i, got.RecipientSyncFlags[i], want.RecipientSyncFlags[i])
 					}
 				}
 			}
-			if got.Field37 != want.Field37 || got.Field38 != want.Field38 {
-				t.Fatalf("C overwrote adjacent state: Field37=%#08x Field38=%#08x", got.Field37, got.Field38)
+			if got.KnownPlayerMask != want.KnownPlayerMask || got.PendingSyncMask != want.PendingSyncMask {
+				t.Fatalf("C overwrote adjacent state: Field37=%#08x Field38=%#08x", got.KnownPlayerMask, got.PendingSyncMask)
 			}
 		})
 	}
@@ -58,32 +58,32 @@ func TestObjectSetOnOffCMatchesGo(t *testing.T) {
 	for _, enabled := range []bool{false, true} {
 		t.Run(map[bool]string{false: "disable", true: "enable"}[enabled], func(t *testing.T) {
 			got := &server.Object{
-				ObjClass: object.ClassClientPersist,
-				ObjFlags: object.FlagActive | object.FlagEnabled,
-				Field37:  0x13579BDF,
-				Field38:  0x2468ACE0,
+				ObjClass:        object.ClassClientPersist,
+				ObjFlags:        object.FlagActive | object.FlagEnabled,
+				KnownPlayerMask: 0x13579BDF,
+				PendingSyncMask: 0x2468ACE0,
 			}
 			if enabled {
 				got.ObjFlags &^= object.FlagEnabled
 			}
-			for i := range got.Field140 {
-				got.Field140[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
+			for i := range got.RecipientSyncFlags {
+				got.RecipientSyncFlags[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
 			}
 			want := *got
 			want.SetOnOff(enabled)
 
 			resultOffset := objectSetOnOffC(got, enabled)
-			wantOffset := unsafe.Offsetof(server.Object{}.Field140) + unsafe.Sizeof(server.Object{}.Field140)
+			wantOffset := unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)
 			if resultOffset != wantOffset {
 				t.Errorf("return offset: C = %d, want %d", resultOffset, wantOffset)
 			}
-			if got.ObjFlags != want.ObjFlags || got.Field38 != want.Field38 {
-				t.Errorf("flags/sync: C = (%#08x, %#08x), Go = (%#08x, %#08x)", got.ObjFlags, got.Field38, want.ObjFlags, want.Field38)
+			if got.ObjFlags != want.ObjFlags || got.PendingSyncMask != want.PendingSyncMask {
+				t.Errorf("flags/sync: C = (%#08x, %#08x), Go = (%#08x, %#08x)", got.ObjFlags, got.PendingSyncMask, want.ObjFlags, want.PendingSyncMask)
 			}
-			if got.Field140 != want.Field140 {
-				t.Errorf("Field140 differs: C = %#v, Go = %#v", got.Field140, want.Field140)
+			if got.RecipientSyncFlags != want.RecipientSyncFlags {
+				t.Errorf("Field140 differs: C = %#v, Go = %#v", got.RecipientSyncFlags, want.RecipientSyncFlags)
 			}
-			if got.Field37 != want.Field37 || got.ObjClass != want.ObjClass {
+			if got.KnownPlayerMask != want.KnownPlayerMask || got.ObjClass != want.ObjClass {
 				t.Fatal("C overwrote state outside the original function contract")
 			}
 		})
@@ -92,23 +92,23 @@ func TestObjectSetOnOffCMatchesGo(t *testing.T) {
 
 func TestObjectSetBuffFlagsCWrapperMatchesGo(t *testing.T) {
 	got := &server.Object{
-		ObjClass: object.ClassClientPersist,
-		Buffs:    0x55555555,
-		Field37:  0x13579BDF,
-		Field38:  0x2468ACE0,
+		ObjClass:        object.ClassClientPersist,
+		Buffs:           0x55555555,
+		KnownPlayerMask: 0x13579BDF,
+		PendingSyncMask: 0x2468ACE0,
 	}
-	for i := range got.Field140 {
-		got.Field140[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
+	for i := range got.RecipientSyncFlags {
+		got.RecipientSyncFlags[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
 	}
 	want := *got
 	want.SetBuffFlags(0x89ABCDEF, nil)
 
 	resultOffset := objectSetBuffFlagsC(got, 0x89ABCDEF)
-	wantOffset := unsafe.Offsetof(server.Object{}.Field140) + unsafe.Sizeof(server.Object{}.Field140)
+	wantOffset := unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)
 	if resultOffset != wantOffset {
 		t.Errorf("return offset: C wrapper = %d, want %d", resultOffset, wantOffset)
 	}
-	if got.Buffs != want.Buffs || got.Field38 != want.Field38 || got.Field140 != want.Field140 {
+	if got.Buffs != want.Buffs || got.PendingSyncMask != want.PendingSyncMask || got.RecipientSyncFlags != want.RecipientSyncFlags {
 		t.Error("C wrapper did not preserve the Go implementation result")
 	}
 }
@@ -124,14 +124,14 @@ func TestObjectSetBuffFlagsCWrapperPlayerPath(t *testing.T) {
 	ud.Player = pl
 
 	got := &server.Object{
-		ObjClass:   object.ClassPlayer,
-		Buffs:      0x55555555,
-		Field37:    0x13579BDF,
-		Field38:    0x2468ACE0,
-		UpdateData: udMem,
+		ObjClass:        object.ClassPlayer,
+		Buffs:           0x55555555,
+		KnownPlayerMask: 0x13579BDF,
+		PendingSyncMask: 0x2468ACE0,
+		UpdateData:      udMem,
 	}
-	for i := range got.Field140 {
-		got.Field140[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
+	for i := range got.RecipientSyncFlags {
+		got.RecipientSyncFlags[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
 	}
 	want := *got
 	want.SetBuffFlags(0x89ABCDEF, func(gotPlayer *server.Player, flags uint32) {
@@ -141,11 +141,11 @@ func TestObjectSetBuffFlagsCWrapperPlayerPath(t *testing.T) {
 	})
 
 	resultOffset := objectSetBuffFlagsC(got, 0x89ABCDEF)
-	wantOffset := unsafe.Offsetof(server.Object{}.Field140) + unsafe.Sizeof(server.Object{}.Field140)
+	wantOffset := unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)
 	if resultOffset != wantOffset {
 		t.Errorf("return offset: C wrapper = %d, want %d", resultOffset, wantOffset)
 	}
-	if got.Buffs != want.Buffs || got.Field38 != want.Field38 || got.Field140 != want.Field140 {
+	if got.Buffs != want.Buffs || got.PendingSyncMask != want.PendingSyncMask || got.RecipientSyncFlags != want.RecipientSyncFlags {
 		t.Error("C wrapper player path differs from the Go implementation")
 	}
 }
@@ -186,16 +186,16 @@ func TestObjectSetModifierAttrsCWrapperMatchesGo(t *testing.T) {
 			}
 			wantDst := *dst
 			got := &server.Object{
-				TypeInd:     tc.typeInd,
-				ObjClass:    tc.class,
-				ObjSubClass: tc.subClass,
-				ObjFlags:    object.FlagActive,
-				Field37:     0x80000015,
-				Field38:     0x2468ACE0,
-				InitData:    unsafe.Pointer(dst),
+				TypeInd:         tc.typeInd,
+				ObjClass:        tc.class,
+				ObjSubClass:     tc.subClass,
+				ObjFlags:        object.FlagActive,
+				KnownPlayerMask: 0x80000015,
+				PendingSyncMask: 0x2468ACE0,
+				InitData:        unsafe.Pointer(dst),
 			}
-			for i := range got.Field140 {
-				got.Field140[i] = 0xA5000000 | 0x02000000 | 0x200 | uint32(i<<12)
+			for i := range got.RecipientSyncFlags {
+				got.RecipientSyncFlags[i] = 0xA5000000 | 0x02000000 | 0x200 | uint32(i<<12)
 			}
 			want := *got
 			want.InitData = unsafe.Pointer(&wantDst)
@@ -210,7 +210,7 @@ func TestObjectSetModifierAttrsCWrapperMatchesGo(t *testing.T) {
 			case !applied:
 				wantResult = uintptr(tc.teamBase)
 			default:
-				wantResult = uintptr(unsafe.Pointer(got)) + unsafe.Offsetof(server.Object{}.Field140) + unsafe.Sizeof(server.Object{}.Field140)
+				wantResult = uintptr(unsafe.Pointer(got)) + unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)
 			}
 			if result != wantResult {
 				t.Errorf("return: C = %#x, want %#x", result, wantResult)
@@ -218,10 +218,10 @@ func TestObjectSetModifierAttrsCWrapperMatchesGo(t *testing.T) {
 			if *dst != wantDst {
 				t.Errorf("attributes: C = %#v, Go = %#v", *dst, wantDst)
 			}
-			if got.Field38 != want.Field38 || got.Field140 != want.Field140 {
+			if got.PendingSyncMask != want.PendingSyncMask || got.RecipientSyncFlags != want.RecipientSyncFlags {
 				t.Error("C wrapper object state differs from Go implementation")
 			}
-			if got.Field37 != want.Field37 || got.ObjClass != want.ObjClass || got.ObjSubClass != want.ObjSubClass || got.ObjFlags != want.ObjFlags || got.TypeInd != want.TypeInd || got.InitData != unsafe.Pointer(dst) {
+			if got.KnownPlayerMask != want.KnownPlayerMask || got.ObjClass != want.ObjClass || got.ObjSubClass != want.ObjSubClass || got.ObjFlags != want.ObjFlags || got.TypeInd != want.TypeInd || got.InitData != unsafe.Pointer(dst) {
 				t.Fatal("C wrapper overwrote state outside the original function contract")
 			}
 		})
@@ -241,14 +241,14 @@ func TestObjectSetNPCColorCWrapperMatchesGo(t *testing.T) {
 		ud.Color[i] = server.Color3{R: byte(0x10 + i), G: byte(0x20 + i), B: byte(0x30 + i)}
 	}
 	got := &server.Object{
-		ObjClass:   object.ClassMonster | object.ClassClientPersist,
-		ObjFlags:   object.FlagActive,
-		Field37:    0x80000015,
-		Field38:    0x2468ACE0,
-		UpdateData: udMem,
+		ObjClass:        object.ClassMonster | object.ClassClientPersist,
+		ObjFlags:        object.FlagActive,
+		KnownPlayerMask: 0x80000015,
+		PendingSyncMask: 0x2468ACE0,
+		UpdateData:      udMem,
 	}
-	for i := range got.Field140 {
-		got.Field140[i] = 0xA5000000 | 0x04000000 | 0x400 | uint32(i<<12)
+	for i := range got.RecipientSyncFlags {
+		got.RecipientSyncFlags[i] = 0xA5000000 | 0x04000000 | 0x400 | uint32(i<<12)
 	}
 	wantUD := *ud
 	want := *got
@@ -259,7 +259,7 @@ func TestObjectSetNPCColorCWrapperMatchesGo(t *testing.T) {
 	want.Nox_xxx_setNPCColor_4E4A90(5, color)
 
 	resultOffset := objectSetNPCColorC(got, 5, color)
-	wantOffset := unsafe.Offsetof(server.Object{}.Field140) + unsafe.Sizeof(server.Object{}.Field140)
+	wantOffset := unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)
 	if resultOffset != wantOffset {
 		t.Errorf("return offset: C wrapper = %d, want %d", resultOffset, wantOffset)
 	}
@@ -267,10 +267,10 @@ func TestObjectSetNPCColorCWrapperMatchesGo(t *testing.T) {
 		ud.Field523_2 != wantUD.Field523_2 || ud.Field523_3 != wantUD.Field523_3 {
 		t.Error("C wrapper NPC update data differs from the Go implementation")
 	}
-	if got.Field38 != want.Field38 || got.Field140 != want.Field140 {
+	if got.PendingSyncMask != want.PendingSyncMask || got.RecipientSyncFlags != want.RecipientSyncFlags {
 		t.Error("C wrapper object state differs from the Go implementation")
 	}
-	if got.Field37 != want.Field37 || got.ObjClass != want.ObjClass || got.ObjFlags != want.ObjFlags || got.UpdateData != udMem {
+	if got.KnownPlayerMask != want.KnownPlayerMask || got.ObjClass != want.ObjClass || got.ObjFlags != want.ObjFlags || got.UpdateData != udMem {
 		t.Fatal("C wrapper overwrote state outside the original function contract")
 	}
 }
@@ -308,15 +308,15 @@ func TestObjectSetNPCItemEquipFlagsCWrapperMatchesGo(t *testing.T) {
 				Field516:         0x2468ACE0,
 			}
 			got := &server.Object{
-				ObjClass:   tc.targetClass,
-				Field37:    0x80000015,
-				Field38:    0x11223344,
-				UpdateData: udMem,
+				ObjClass:        tc.targetClass,
+				KnownPlayerMask: 0x80000015,
+				PendingSyncMask: 0x11223344,
+				UpdateData:      udMem,
 			}
-			for i := range got.Field140 {
-				got.Field140[i] = 0xA1000000 | uint32(i<<12) | uint32(i&3)
+			for i := range got.RecipientSyncFlags {
+				got.RecipientSyncFlags[i] = 0xA1000000 | uint32(i<<12) | uint32(i&3)
 			}
-			item := &server.Object{ObjClass: tc.itemClass, TypeInd: 0x2468, Field37: 0xCAFEBABE}
+			item := &server.Object{ObjClass: tc.itemClass, TypeInd: 0x2468, KnownPlayerMask: 0xCAFEBABE}
 			wantUD := *ud
 			want := *got
 			want.UpdateData = unsafe.Pointer(&wantUD)
@@ -326,14 +326,14 @@ func TestObjectSetNPCItemEquipFlagsCWrapperMatchesGo(t *testing.T) {
 			)
 			var calls []string
 			objectNPCWeaponEquipFlags = func(gotItem *server.Object) uint32 {
-				if gotItem != item || got.Field38 != math.MaxUint32 {
+				if gotItem != item || got.PendingSyncMask != math.MaxUint32 {
 					t.Error("weapon lookup argument or ordering differs")
 				}
 				calls = append(calls, "weapon")
 				return weaponFlags
 			}
 			objectNPCArmorEquipFlags = func(gotItem *server.Object) uint32 {
-				if gotItem != item || got.Field38 != math.MaxUint32 {
+				if gotItem != item || got.PendingSyncMask != math.MaxUint32 {
 					t.Error("armor lookup argument or ordering differs")
 				}
 				calls = append(calls, "armor")
@@ -341,17 +341,17 @@ func TestObjectSetNPCItemEquipFlagsCWrapperMatchesGo(t *testing.T) {
 			}
 
 			resultOffset := objectSetNPCItemEquipFlagsC(got, item, tc.equipped)
-			wantOffset := unsafe.Offsetof(server.Object{}.Field140) + unsafe.Sizeof(server.Object{}.Field140)
+			wantOffset := unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)
 			if resultOffset != wantOffset {
 				t.Errorf("return offset: C wrapper = %d, want %d", resultOffset, wantOffset)
 			}
 			if len(calls) != 1 || calls[0] != tc.wantLookup {
 				t.Errorf("lookups: got %v, want [%s]", calls, tc.wantLookup)
 			}
-			if ud.WeaponEquipFlags != wantUD.WeaponEquipFlags || ud.ArmorEquipFlags != wantUD.ArmorEquipFlags || got.Field38 != want.Field38 || got.Field140 != want.Field140 {
+			if ud.WeaponEquipFlags != wantUD.WeaponEquipFlags || ud.ArmorEquipFlags != wantUD.ArmorEquipFlags || got.PendingSyncMask != want.PendingSyncMask || got.RecipientSyncFlags != want.RecipientSyncFlags {
 				t.Error("C wrapper NPC equipment state differs from Go implementation")
 			}
-			if ud.Field513 != 0x13579BDF || ud.Field516 != 0x2468ACE0 || got.UpdateData != udMem || item.ObjClass != tc.itemClass || item.Field37 != 0xCAFEBABE {
+			if ud.Field513 != 0x13579BDF || ud.Field516 != 0x2468ACE0 || got.UpdateData != udMem || item.ObjClass != tc.itemClass || item.KnownPlayerMask != 0xCAFEBABE {
 				t.Fatal("C wrapper overwrote state outside the original function contract")
 			}
 		})
@@ -563,13 +563,13 @@ func TestObjectRaiseCMatchesGo(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got := &server.Object{
-				ObjClass: object.ClassPlayer,
-				ZVal:     tc.from,
-				Field37:  0x13579BDF,
-				Field38:  0x2468ACE0,
+				ObjClass:        object.ClassPlayer,
+				ZVal:            tc.from,
+				KnownPlayerMask: 0x13579BDF,
+				PendingSyncMask: 0x2468ACE0,
 			}
-			for i := range got.Field140 {
-				got.Field140[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
+			for i := range got.RecipientSyncFlags {
+				got.RecipientSyncFlags[i] = 0xA5000000 | uint32(i<<4) | uint32(i&7)
 			}
 			want := *got
 			want.Raise(tc.to)
@@ -578,13 +578,13 @@ func TestObjectRaiseCMatchesGo(t *testing.T) {
 			if math.Float32bits(got.ZVal) != math.Float32bits(want.ZVal) {
 				t.Errorf("ZVal: C = %#08x, Go = %#08x", math.Float32bits(got.ZVal), math.Float32bits(want.ZVal))
 			}
-			if got.Field38 != want.Field38 {
-				t.Errorf("Field38: C = %#08x, Go = %#08x", got.Field38, want.Field38)
+			if got.PendingSyncMask != want.PendingSyncMask {
+				t.Errorf("Field38: C = %#08x, Go = %#08x", got.PendingSyncMask, want.PendingSyncMask)
 			}
-			if got.Field140 != want.Field140 {
-				t.Errorf("Field140 differs: C = %#v, Go = %#v", got.Field140, want.Field140)
+			if got.RecipientSyncFlags != want.RecipientSyncFlags {
+				t.Errorf("Field140 differs: C = %#v, Go = %#v", got.RecipientSyncFlags, want.RecipientSyncFlags)
 			}
-			if got.Field37 != want.Field37 || got.ObjClass != want.ObjClass {
+			if got.KnownPlayerMask != want.KnownPlayerMask || got.ObjClass != want.ObjClass {
 				t.Fatal("C overwrote state outside the original function contract")
 			}
 		})
@@ -593,29 +593,29 @@ func TestObjectRaiseCMatchesGo(t *testing.T) {
 
 func TestObjectMarkAnimFrameCMatchesGo(t *testing.T) {
 	got := &server.Object{
-		ObjClass: object.ClassImmobile,
-		Field33:  0xAAAAAAAA,
-		Field37:  0x13579BDF,
-		Field38:  0x2468ACE0,
+		ObjClass:        object.ClassImmobile,
+		SyncAnimFrame:   0xAAAAAAAA,
+		KnownPlayerMask: 0x13579BDF,
+		PendingSyncMask: 0x2468ACE0,
 	}
-	for i := range got.Field140 {
-		got.Field140[i] = 0x5A000000 | uint32(i<<4) | uint32(i&7)
+	for i := range got.RecipientSyncFlags {
+		got.RecipientSyncFlags[i] = 0x5A000000 | uint32(i<<4) | uint32(i&7)
 	}
 	want := *got
 	want.MarkAnimFrame(0xFEDCBA98)
 
 	resultOffset := objectMarkAnimFrameC(got, 0xFEDCBA98)
-	wantOffset := unsafe.Offsetof(server.Object{}.Field140) + unsafe.Sizeof(server.Object{}.Field140)
+	wantOffset := unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)
 	if resultOffset != wantOffset {
 		t.Errorf("return offset: C = %d, want %d", resultOffset, wantOffset)
 	}
-	if got.Field33 != want.Field33 || got.Field38 != want.Field38 {
-		t.Errorf("frame/sync: C = (%#08x, %#08x), Go = (%#08x, %#08x)", got.Field33, got.Field38, want.Field33, want.Field38)
+	if got.SyncAnimFrame != want.SyncAnimFrame || got.PendingSyncMask != want.PendingSyncMask {
+		t.Errorf("frame/sync: C = (%#08x, %#08x), Go = (%#08x, %#08x)", got.SyncAnimFrame, got.PendingSyncMask, want.SyncAnimFrame, want.PendingSyncMask)
 	}
-	if got.Field140 != want.Field140 {
-		t.Errorf("Field140 differs: C = %#v, Go = %#v", got.Field140, want.Field140)
+	if got.RecipientSyncFlags != want.RecipientSyncFlags {
+		t.Errorf("Field140 differs: C = %#v, Go = %#v", got.RecipientSyncFlags, want.RecipientSyncFlags)
 	}
-	if got.Field37 != want.Field37 || got.ObjClass != want.ObjClass {
+	if got.KnownPlayerMask != want.KnownPlayerMask || got.ObjClass != want.ObjClass {
 		t.Fatal("C overwrote state outside the original function contract")
 	}
 }

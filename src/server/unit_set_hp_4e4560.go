@@ -32,11 +32,11 @@ func (obj *Object) SetHP4E4560(amount uint16, rt UnitSetHPRuntime4E4560) uintptr
 	class := obj.Class()
 	if class.Has(object.ClassMonster) && uint32(obj.ObjSubClass)&0x80 != 0 {
 		if class.HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-			for i := range obj.Field140 {
-				obj.Field140[i] = obj.Field140[i]&0xfffff000 | 0x20000
+			for i := range obj.RecipientSyncFlags {
+				obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xfffff000 | 0x20000
 			}
 		} else {
-			obj.Sub_4E4500(0x20000, 2, obj.HasSyncData(2))
+			obj.UpdateSyncFlags_4E4500(0x20000, 2, obj.HasSyncData(2))
 		}
 	}
 

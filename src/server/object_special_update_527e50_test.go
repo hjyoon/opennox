@@ -11,7 +11,7 @@ func TestObjectSpecialNative527E50CachedIndexAndLiveFlags(t *testing.T) {
 	d := &PlayerUpdateData{Player: p}
 	r := &Object{UpdateData: unsafe.Pointer(d)} // Raw entry has no Player class gate.
 	u := &Object{}
-	u.Field140[3], u.Field140[31] = 0x100ab, 0x12345678
+	u.RecipientSyncFlags[3], u.RecipientSyncFlags[31] = 0x100ab, 0x12345678
 	var trace []string
 	runtime := ObjectSpecialRuntime527E50{
 		Animation: func(i int32, got *Object) int32 {
@@ -20,7 +20,7 @@ func TestObjectSpecialNative527E50CachedIndexAndLiveFlags(t *testing.T) {
 			}
 			trace = append(trace, "animation")
 			p.PlayerInd, r.UpdateData, d.Player = 31, nil, nil
-			u.Field140[3] = 0x040300ab
+			u.RecipientSyncFlags[3] = 0x040300ab
 			return -1
 		},
 		Enemy: func(gotR, gotU *Object) int32 {
@@ -45,8 +45,8 @@ func TestObjectSpecialNative527E50CachedIndexAndLiveFlags(t *testing.T) {
 			return -1
 		},
 	}
-	if got := ObjectSpecialUpdateNative527E50(r, u, runtime); got != 1 || !reflect.DeepEqual(trace, []string{"animation", "enemy", "health", "npc"}) || u.Field140[3] != 0xab || u.Field140[31] != 0x12345678 {
-		t.Fatal("cached index/live flags/post-callback clears", got, trace, u.Field140)
+	if got := ObjectSpecialUpdateNative527E50(r, u, runtime); got != 1 || !reflect.DeepEqual(trace, []string{"animation", "enemy", "health", "npc"}) || u.RecipientSyncFlags[3] != 0xab || u.RecipientSyncFlags[31] != 0x12345678 {
+		t.Fatal("cached index/live flags/post-callback clears", got, trace, u.RecipientSyncFlags)
 	}
 }
 
@@ -55,10 +55,10 @@ func TestObjectSpecialNative527E50EnemyStillClearsHealth(t *testing.T) {
 	d := &PlayerUpdateData{Player: p}
 	r := &Object{UpdateData: unsafe.Pointer(d)}
 	u := &Object{}
-	u.Field140[31] = 0x200ab
-	got := ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{Enemy: func(*Object, *Object) int32 { u.Field140[31] = 0x092200ab; return -2147483648 }, Health: func(int32, *Object) int32 { t.Fatal("enemy health must not be reported"); return 0 }})
-	if got != 1 || u.Field140[31] != 0x092000ab {
-		t.Fatal("enemy health clear and unhandled bits", got, u.Field140[31])
+	u.RecipientSyncFlags[31] = 0x200ab
+	got := ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{Enemy: func(*Object, *Object) int32 { u.RecipientSyncFlags[31] = 0x092200ab; return -2147483648 }, Health: func(int32, *Object) int32 { t.Fatal("enemy health must not be reported"); return 0 }})
+	if got != 1 || u.RecipientSyncFlags[31] != 0x092000ab {
+		t.Fatal("enemy health clear and unhandled bits", got, u.RecipientSyncFlags[31])
 	}
 }
 
@@ -67,19 +67,19 @@ func TestObjectSpecialNative527E50AdmissionAndNilUnit(t *testing.T) {
 	d := &PlayerUpdateData{Player: p}
 	r := &Object{UpdateData: unsafe.Pointer(d)}
 	u := &Object{}
-	u.Field140[3] = 0xf000abcd
-	if ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{}) != 0 || u.Field140[3] != 0xf000abcd {
+	u.RecipientSyncFlags[3] = 0xf000abcd
+	if ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{}) != 0 || u.RecipientSyncFlags[3] != 0xf000abcd {
 		t.Fatal("outside-mask admission")
 	}
-	u.Field140[3] = 0x001000ab
-	if ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{}) != 1 || u.Field140[3] != 0x001000ab {
+	u.RecipientSyncFlags[3] = 0x001000ab
+	if ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{}) != 1 || u.RecipientSyncFlags[3] != 0x001000ab {
 		t.Fatal("unhandled admitted bits")
 	}
 	if ObjectSpecialUpdateNative527E50(r, nil, ObjectSpecialRuntime527E50{}) != 1 {
 		t.Fatal("nil unit return")
 	}
 	p.PlayerInd = 255
-	if ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{}) != 1 || u.Field140[3] != 0x001000ab {
+	if ObjectSpecialUpdateNative527E50(r, u, ObjectSpecialRuntime527E50{}) != 1 || u.RecipientSyncFlags[3] != 0x001000ab {
 		t.Fatal("unsigned byte index gate")
 	}
 }
@@ -118,7 +118,7 @@ func TestObjectSpecialNative527E50FieldWidthsAndOffsets(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantFlags, wantUpdate, wantPlayer = 624, 872, 336
 	}
-	if unsafe.Offsetof(Object{}.Field140) != wantFlags || unsafe.Sizeof(Object{}.Field140) != 128 || unsafe.Offsetof(Object{}.UpdateData) != wantUpdate || unsafe.Offsetof(PlayerUpdateData{}.Player) != wantPlayer || unsafe.Sizeof(Player{}.PlayerInd) != 1 {
+	if unsafe.Offsetof(Object{}.RecipientSyncFlags) != wantFlags || unsafe.Sizeof(Object{}.RecipientSyncFlags) != 128 || unsafe.Offsetof(Object{}.UpdateData) != wantUpdate || unsafe.Offsetof(PlayerUpdateData{}.Player) != wantPlayer || unsafe.Sizeof(Player{}.PlayerInd) != 1 {
 		t.Fatal("native layout contract")
 	}
 }

@@ -13,11 +13,11 @@ func unitPostCreateNotifyNative4E7F10(
 	deps unitPostCreateNotifyNativeDeps4E7F10,
 ) *server.Player {
 	return unitPostCreateNotify4E7F10(obj, unitPostCreateNotifyHooks4E7F10[*server.Object, *server.Player]{
-		storeField35: func(obj *server.Object, value uint32) {
-			obj.Field35 = value
+		storeHostilityDirtyMask: func(obj *server.Object, value uint32) {
+			obj.HostilityDirtyMask = value
 		},
-		storeField36: func(obj *server.Object, value uint32) {
-			obj.Field36 = value
+		storeHostilityMask: func(obj *server.Object, value uint32) {
+			obj.HostilityMask = value
 		},
 		firstPlayer: deps.firstPlayer,
 		loadPlayerInd: func(player *server.Player) uint8 {
@@ -27,11 +27,11 @@ func unitPostCreateNotifyNative4E7F10(
 			return player.PlayerUnit
 		},
 		isHostile: deps.isHostile,
-		loadField35: func(obj *server.Object) uint32 {
-			return obj.Field35
+		loadHostilityDirtyMask: func(obj *server.Object) uint32 {
+			return obj.HostilityDirtyMask
 		},
-		loadField36: func(obj *server.Object) uint32 {
-			return obj.Field36
+		loadHostilityMask: func(obj *server.Object) uint32 {
+			return obj.HostilityMask
 		},
 		nextPlayer: deps.nextPlayer,
 	})

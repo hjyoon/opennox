@@ -182,8 +182,8 @@ func TestRigidCollisionNativeProvidersOriginal(t *testing.T) {
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(a), unsafe.Pointer(b), unsafe.Pointer(u)} {
 				rigidNativeAddress(t, ptr)
 			}
-			*a = server.Object{NewPos: rigidNativePoint(i.FirstNew), ExternalAccel: rigidNativePoint(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), UpdateData: unsafe.Pointer(u), BounceScaleBits: 0x13572468, Field33: 77, PosVec: types.Ptf(10, 20)}
-			*b = server.Object{NewPos: rigidNativePoint(i.SecondNew), ExternalAccel: rigidNativePoint(i.SecondAccumulator), VelVec: rigidNativePoint(i.Velocity), Mass: math.Float32frombits(i.SecondMass), BounceScaleBits: 0x87654321, Field33: 99, PosVec: types.Ptf(30, 40)}
+			*a = server.Object{NewPos: rigidNativePoint(i.FirstNew), ExternalAccel: rigidNativePoint(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), UpdateData: unsafe.Pointer(u), BounceScaleBits: 0x13572468, SyncAnimFrame: 77, PosVec: types.Ptf(10, 20)}
+			*b = server.Object{NewPos: rigidNativePoint(i.SecondNew), ExternalAccel: rigidNativePoint(i.SecondAccumulator), VelVec: rigidNativePoint(i.Velocity), Mass: math.Float32frombits(i.SecondMass), BounceScaleBits: 0x87654321, SyncAnimFrame: 99, PosVec: types.Ptf(30, 40)}
 			a.Shape.Kind, b.Shape.Kind = server.ShapeKindBox, server.ShapeKindBox
 			a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.FirstSize[0]), math.Float32frombits(i.FirstSize[1])
 			b.Shape.Box.W, b.Shape.Box.H = math.Float32frombits(i.SecondSize[0]), math.Float32frombits(i.SecondSize[1])

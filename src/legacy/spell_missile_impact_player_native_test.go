@@ -82,7 +82,7 @@ func TestDefaultDamagePlayerSpellMissileImpactCRecords4E0B30(t *testing.T) {
 			for hit, hp := range []uint16{52, 44, 36} {
 				if !objectDamageDispatchCallNative(v, a, w, 8, object.DamageImpact) || v.HealthData.Cur != hp ||
 					v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != srv.Frame() || v.DamageOrigin != w.PrevPos ||
-					v.Field38 != math.MaxUint32 || v.UpdateDataPlayer().State != server.PlayerState13 || *w != beforeMissile {
+					v.PendingSyncMask != math.MaxUint32 || v.UpdateDataPlayer().State != server.PlayerState13 || *w != beforeMissile {
 					t.Fatalf("C entry hit=%d HP=%d want=%d source=%p weapon=%p", hit, v.HealthData.Cur, hp, a, w)
 				}
 			}

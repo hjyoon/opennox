@@ -87,7 +87,7 @@ func TestPlayerDamageMeleeNativeCallback4E17B0BidirectionalHP(t *testing.T) {
 				if !objectDamageDispatchCallNative(target, source, weapon, 10, attack.typ) || target.HealthData.Cur != 190 {
 					t.Fatalf("native callback HP=200->%d, want 190", target.HealthData.Cur)
 				}
-				if target.Field38 != math.MaxUint32 {
+				if target.PendingSyncMask != math.MaxUint32 {
 					t.Fatal("native HP setter did not mark synchronization")
 				}
 				t.Logf("C->registered PlayerDamage->DefaultDamage->UnitSetHP: target=%p source=%p weapon=%p HP=200->190", target, source, weapon)

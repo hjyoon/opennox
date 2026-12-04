@@ -92,7 +92,7 @@ func TestPlayerDamageSelfMissileFlameNative4E17B0(t *testing.T) {
 					u.Field21 != math.Float32bits(.4) || u.State != wantState || *w != before {
 					t.Fatalf("native self-FLAME: HP=%d/%d marker=%d/%d carry=%g state=%d", h.Cur, wantHP, u.Field76, u.Field75, math.Float32frombits(u.Field21), u.State)
 				}
-				if !god && (v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 1 || v.DamageFrame != 1400 || v.Field38 != math.MaxUint32) {
+				if !god && (v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 1 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32) {
 					t.Fatal("native self-FLAME attribution/HP synchronization")
 				}
 				t.Logf("C-owned >4 GiB PlayerDamage -> DefaultDamage -> UnitSetHP: player=%p StrongFireball source=weapon=%p raw=%d HP=400->%d GodMode=%t", v, w, raw, h.Cur, god)

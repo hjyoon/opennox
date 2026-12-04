@@ -148,9 +148,9 @@ func TestMonsterGeneratorDamageNativeDefaultComposition(t *testing.T) {
 					}
 				}
 				if statusChange {
-					binary.LittleEndian.PutUint32(want[targetOffset+int(unsafe.Offsetof(server.Object{}.Field38)):], math.MaxUint32)
-					for i := range v.objects[0].Field140 {
-						binary.LittleEndian.PutUint32(want[targetOffset+int(unsafe.Offsetof(server.Object{}.Field140))+i*4:], 0x80000)
+					binary.LittleEndian.PutUint32(want[targetOffset+int(unsafe.Offsetof(server.Object{}.PendingSyncMask)):], math.MaxUint32)
+					for i := range v.objects[0].RecipientSyncFlags {
+						binary.LittleEndian.PutUint32(want[targetOffset+int(unsafe.Offsetof(server.Object{}.RecipientSyncFlags))+i*4:], 0x80000)
 					}
 				}
 				queuedBefore := reflect.ValueOf(&s.Audio).Elem().FieldByName("delayedObj").Len()

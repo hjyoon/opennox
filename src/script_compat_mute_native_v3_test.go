@@ -95,7 +95,7 @@ func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
 									id, freeID := alloc.CStringHigh("native_mute_target")
 									t.Cleanup(freeID)
 									unit.IDPtr, unit.ObjClass, unit.ObjFlags = unsafe.Pointer(id), class, flags
-									unit.NetCode, unit.Extent, unit.Field38 = code.net, code.extent, 0x12345678
+									unit.NetCode, unit.Extent, unit.PendingSyncMask = code.net, code.extent, 0x12345678
 									unit.PosVec = types.Ptf(-640.75, 19.5)
 									s.Objs.List = unit
 									t.Cleanup(func() { s.Objs.List, s.Objs.DeletedList = nil, nil })

@@ -86,7 +86,7 @@ func TestImportantPacketAcknowledgementRelatedObjectMatchesGAMEEXEContract(t *te
 				var free func()
 				relatedObject, free = alloc.NewHigh(server.Object{})
 				t.Cleanup(free)
-				relatedObject.Field37 = initialField37
+				relatedObject.KnownPlayerMask = initialField37
 			}
 			packet := setupImportantAcknowledgementPacket(t, 7, 1<<7, tc.messageType, relatedObject)
 			acknowledgeImportantPacketC(clientMask, packet.c, 6)
@@ -99,8 +99,8 @@ func TestImportantPacketAcknowledgementRelatedObjectMatchesGAMEEXEContract(t *te
 				if tc.clearsMask {
 					want &^= clientMask
 				}
-				if relatedObject.Field37 != want {
-					t.Errorf("related-object sync mask: got %#x, want %#x", relatedObject.Field37, want)
+				if relatedObject.KnownPlayerMask != want {
+					t.Errorf("related-object sync mask: got %#x, want %#x", relatedObject.KnownPlayerMask, want)
 				}
 			}
 		})
@@ -296,7 +296,7 @@ func TestImportantPlayerPacketCleanupMatchesGAMEEXEContract(t *testing.T) {
 		var freeRelated func()
 		relatedObject, freeRelated = alloc.NewHigh(server.Object{})
 		t.Cleanup(freeRelated)
-		relatedObject.Field37 = 0xFFFFFFFF
+		relatedObject.KnownPlayerMask = 0xFFFFFFFF
 
 		create := func(recipient int, messageType byte, related *server.Object) importantPacketContractRef {
 			t.Helper()
@@ -342,7 +342,7 @@ func TestImportantPlayerPacketCleanupMatchesGAMEEXEContract(t *testing.T) {
 		if got := tailSurvivor.legacy.AcknowledgedMask; got != 0 {
 			t.Errorf("direct survivor acknowledged mask: got %#x, want 0", got)
 		}
-		if got, want := relatedObject.Field37, uint32(0xFFFFFFFF)&^playerMask; got != want {
+		if got, want := relatedObject.KnownPlayerMask, uint32(0xFFFFFFFF)&^playerMask; got != want {
 			t.Errorf("related-object sync mask: got %#x, want %#x", got, want)
 		}
 	})

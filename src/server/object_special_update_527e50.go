@@ -66,7 +66,7 @@ func ObjectSpecialUpdateForIndexNative527E50(index byte, recipient, unit *Object
 		return 1
 	}
 	i := int32(index)
-	if !ConsumeObjectSpecialFlagsNative527E50(&unit.Field140[index], ObjectSpecialFlagHooks527E50{
+	if !ConsumeObjectSpecialFlagsNative527E50(&unit.RecipientSyncFlags[index], ObjectSpecialFlagHooks527E50{
 		Animation: func() { runtime.Animation(i, unit) },
 		Health: func() {
 			if runtime.Enemy(recipient, unit) == 0 {

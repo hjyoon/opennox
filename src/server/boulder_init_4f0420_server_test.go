@@ -44,10 +44,10 @@ func TestBoulderInit4F0420NativeCopiesExactBitsAndReturnsUnit(t *testing.T) {
 		yBits = uint32(0x80000000)
 	)
 	unit := &Object{
-		PosVec:        types.Pointf{X: math.Float32frombits(xBits), Y: math.Float32frombits(yBits)},
-		Field38:       0xa5a5a5a5,
-		ReferencePos:  types.Pointf{X: math.Float32frombits(0x11111111), Y: math.Float32frombits(0x22222222)},
-		WarpDestXBits: 0x5a5a5a5a,
+		PosVec:          types.Pointf{X: math.Float32frombits(xBits), Y: math.Float32frombits(yBits)},
+		PendingSyncMask: 0xa5a5a5a5,
+		ReferencePos:    types.Pointf{X: math.Float32frombits(0x11111111), Y: math.Float32frombits(0x22222222)},
+		WarpDestXBits:   0x5a5a5a5a,
 	}
 
 	got := BoulderInit4F0420(unit)
@@ -60,8 +60,8 @@ func TestBoulderInit4F0420NativeCopiesExactBitsAndReturnsUnit(t *testing.T) {
 	if gotX, gotY := math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y); gotX != xBits || gotY != yBits {
 		t.Fatalf("PosVec changed to %#x/%#x", gotX, gotY)
 	}
-	if unit.Field38 != 0xa5a5a5a5 || unit.WarpDestXBits != 0x5a5a5a5a {
-		t.Fatalf("adjacent fields changed to %#x/%#x", unit.Field38, unit.WarpDestXBits)
+	if unit.PendingSyncMask != 0xa5a5a5a5 || unit.WarpDestXBits != 0x5a5a5a5a {
+		t.Fatalf("adjacent fields changed to %#x/%#x", unit.PendingSyncMask, unit.WarpDestXBits)
 	}
 }
 

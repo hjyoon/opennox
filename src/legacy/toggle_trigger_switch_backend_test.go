@@ -73,7 +73,7 @@ func TestTriggerNativeSharedCacheAndCaller53B1B0(t *testing.T) {
 	if TriggerImmediateTypeNative53B1B0(source, lookup) {
 		t.Fatal("full DWORD type caches were truncated to uint16")
 	}
-	if data.Field4 != 0xabbaabba || source.Field33 != 1 || source.Field38 != 0xffffffff {
+	if data.Field4 != 0xabbaabba || source.SyncAnimFrame != 1 || source.PendingSyncMask != 0xffffffff {
 		t.Fatal("fixed wire slot or real animation synchronization")
 	}
 }

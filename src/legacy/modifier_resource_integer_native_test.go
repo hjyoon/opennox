@@ -201,7 +201,7 @@ func TestModifierResourceVampirismActualHP(t *testing.T) {
 			}
 			beforeOwner, beforeTarget, beforeWeapon, beforeHP := *owner, *target, *weapon, *targetHP
 			// The real 004E4560 HP setter marks the owner for synchronization.
-			beforeOwner.Field38 = math.MaxUint32
+			beforeOwner.PendingSyncMask = math.MaxUint32
 			itemPreDamageApplyNative4E13B0(effect, weapon, owner, target, damage)
 			if ownerHP.Cur != row.want || *targetHP != beforeHP || *damage != row.damage || *owner != beforeOwner || *target != beforeTarget || *weapon != beforeWeapon {
 				t.Fatalf("actual vampirism HP=%d, want %d; target HP=%d raw damage=%d", ownerHP.Cur, row.want, targetHP.Cur, *damage)

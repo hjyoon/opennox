@@ -89,16 +89,16 @@ func Sub_4DE410(pli ntype.PlayerInd) {
 	const syncedClasses = object.ClassImmobile | object.ClassClientPersist
 	mask := uint32(1) << pli
 	for obj := GetServer().S().Objs.First(); obj != nil; obj = obj.Next() {
-		obj.Field38 |= mask
+		obj.PendingSyncMask |= mask
 		requiresSync := obj.Class().HasAny(syncedClasses)
 		if !requiresSync {
-			obj.Field37 &^= mask
+			obj.KnownPlayerMask &^= mask
 		}
-		obj.Field140[pli] &= 0xfff
+		obj.RecipientSyncFlags[pli] &= 0xfff
 		if requiresSync {
 			for key := uint32(1); key < 1<<16; key <<= 1 {
 				if objectHasSyncData(obj, key) {
-					obj.Field140[pli] |= key << 16
+					obj.RecipientSyncFlags[pli] |= key << 16
 				}
 			}
 		}

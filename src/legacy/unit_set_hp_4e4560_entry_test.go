@@ -24,8 +24,8 @@ func TestUnitSetHPPublicCEntry4E4560KeepsNativeHolder(t *testing.T) {
 		}
 	}
 	*holder = server.Object{ObjClass: object.ClassMonster}
-	*unit = server.Object{InvHolder: holder, Field38: 0x12345678}
-	if got := unitSetHPCEntry4E4560(unit, 213); got != 0 || unit.Field38 != 0x12345678 {
+	*unit = server.Object{InvHolder: holder, PendingSyncMask: 0x12345678}
+	if got := unitSetHPCEntry4E4560(unit, 213); got != 0 || unit.PendingSyncMask != 0x12345678 {
 		t.Fatal("missing health must return before sync")
 	}
 	*hp = server.HealthData{Cur: 34, Max: 100, Field2: 0xa6a6, Field16: 0x34567890}
@@ -35,7 +35,7 @@ func TestUnitSetHPPublicCEntry4E4560KeepsNativeHolder(t *testing.T) {
 		t.Fatalf("holder result %#x, want %p", got, holder)
 	}
 	if *hp != (server.HealthData{Cur: 213, Max: 100, Field2: 0xa6a6, Field16: 0x34567890}) ||
-		unit.Field38 != math.MaxUint32 || *holder != beforeHolder {
+		unit.PendingSyncMask != math.MaxUint32 || *holder != beforeHolder {
 		t.Fatal("original write must change only current health and sync state")
 	}
 }

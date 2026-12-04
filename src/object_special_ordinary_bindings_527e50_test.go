@@ -84,17 +84,17 @@ func TestObjectSpecialOrdinaryBindings527E50(t *testing.T) {
 						m.Color[i] = server.Color3{R: byte(3*i + 1), G: byte(3*i + 2), B: byte(3*i + 3)}
 					}
 					*hp = server.HealthData{Cur: 199}
-					*unit = server.Object{ObjClass: object.ClassMonster | object.ClassVisibleEnable | object.ClassWeapon, ObjSubClass: 0x20, ObjFlags: object.FlagEnabled, TypeInd: 73, NetCode: 0x2345, UpdateData: unsafe.Pointer(m), HealthData: hp, Field33: 0x55667788, Field5: 0x11223304, ZVal: 12.75, Buffs: 0x12345678}
-					for i := range unit.Field140 {
-						unit.Field140[i] = 0xaabb0000 + uint32(i)
+					*unit = server.Object{ObjClass: object.ClassMonster | object.ClassVisibleEnable | object.ClassWeapon, ObjSubClass: 0x20, ObjFlags: object.FlagEnabled, TypeInd: 73, NetCode: 0x2345, UpdateData: unsafe.Pointer(m), HealthData: hp, SyncAnimFrame: 0x55667788, Field5: 0x11223304, ZVal: 12.75, Buffs: 0x12345678}
+					for i := range unit.RecipientSyncFlags {
+						unit.RecipientSyncFlags[i] = 0xaabb0000 + uint32(i)
 					}
-					unit.Field140[3] = tc.bit | 0x001000ab
+					unit.RecipientSyncFlags[3] = tc.bit | 0x001000ab
 					wantReturn := int32(1)
 					if tc.name == "no-special-flags" {
-						unit.Field140[3] = 0xf00000ab
+						unit.RecipientSyncFlags[3] = 0xf00000ab
 						wantReturn = 0
 					}
-					wantFlags := unit.Field140
+					wantFlags := unit.RecipientSyncFlags
 					wantFlags[3] &^= tc.bit
 					var got int32
 					switch path {
@@ -112,7 +112,7 @@ func TestObjectSpecialOrdinaryBindings527E50(t *testing.T) {
 					if path != 0 && got != wantReturn {
 						t.Fatal("root return", got, wantReturn)
 					}
-					if unit.Field140 != wantFlags || r.UpdateData != unsafe.Pointer(d) || d.Player != p || p.PlayerInd != 3 || hp.Cur != 199 {
+					if unit.RecipientSyncFlags != wantFlags || r.UpdateData != unsafe.Pointer(d) || d.Player != p || p.PlayerInd != 3 || hp.Cur != 199 {
 						t.Fatal("production state/peer neighbors")
 					}
 					a, b := s.NetList.CopyPacketsA(3, netlist.Kind1), s.NetList.CopyPacketsB(3)

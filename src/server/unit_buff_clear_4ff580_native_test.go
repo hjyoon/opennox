@@ -94,17 +94,17 @@ func TestUnitBuffClear4FF580ServerBinding(t *testing.T) {
 	for i := range unit.BuffsDur {
 		unit.BuffsDur[i] = uint16(0x8000 + i)
 		unit.BuffsPower[i] = uint8(0x80 + i)
-		unit.Field140[i] = 0xa5000080 | uint32(i<<12)
+		unit.RecipientSyncFlags[i] = 0xa5000080 | uint32(i<<12)
 	}
 
 	unit.UnitBuffClear4FF580(UnitBuffClearRuntime4FF580{})
 	if unit.Buffs != 0 || unit.BuffsDur != [32]uint16{} || unit.BuffsPower != [32]uint8{} {
 		t.Fatalf("native buff state was not cleared: flags=%#x durations=%#v powers=%#v", unit.Buffs, unit.BuffsDur, unit.BuffsPower)
 	}
-	if unit.Field38 != math.MaxUint32 {
-		t.Fatalf("sync marker = %#08x, want %#08x", unit.Field38, uint32(math.MaxUint32))
+	if unit.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("sync marker = %#08x, want %#08x", unit.PendingSyncMask, uint32(math.MaxUint32))
 	}
-	for i, value := range unit.Field140 {
+	for i, value := range unit.RecipientSyncFlags {
 		want := (uint32(0xa5000080)|uint32(i<<12))&0xfffff000 | 0x800000
 		if value != want {
 			t.Fatalf("Field140[%d] = %#08x, want %#08x", i, value, want)
@@ -124,9 +124,9 @@ func TestUnitBuffClear4FF580PlayerProtectionBoundary(t *testing.T) {
 	for i := range unit.BuffsDur {
 		unit.BuffsDur[i] = uint16(0x8000 + i)
 		unit.BuffsPower[i] = uint8(0x80 + i)
-		unit.Field140[i] = 0xa5000080 | uint32(i)
+		unit.RecipientSyncFlags[i] = 0xa5000080 | uint32(i)
 	}
-	beforeDuration, beforePower, beforeSync := unit.BuffsDur, unit.BuffsPower, unit.Field140
+	beforeDuration, beforePower, beforeSync := unit.BuffsDur, unit.BuffsPower, unit.RecipientSyncFlags
 
 	calls := 0
 	unit.UnitBuffClear4FF580(UnitBuffClearRuntime4FF580{
@@ -135,10 +135,10 @@ func TestUnitBuffClear4FF580PlayerProtectionBoundary(t *testing.T) {
 			if got != player || flags != 0 {
 				t.Fatalf("protection callback = (%p, %#x), want (%p, 0)", got, flags, player)
 			}
-			if unit.Field38 != math.MaxUint32 || unit.Buffs != 0 {
+			if unit.PendingSyncMask != math.MaxUint32 || unit.Buffs != 0 {
 				t.Fatal("protection callback ran before the flag/sync writes")
 			}
-			if unit.BuffsDur != beforeDuration || unit.BuffsPower != beforePower || unit.Field140 != beforeSync {
+			if unit.BuffsDur != beforeDuration || unit.BuffsPower != beforePower || unit.RecipientSyncFlags != beforeSync {
 				t.Fatal("duration, power, or per-player sync stores preceded the protection callback")
 			}
 		},
@@ -149,7 +149,7 @@ func TestUnitBuffClear4FF580PlayerProtectionBoundary(t *testing.T) {
 	if unit.BuffsDur != [32]uint16{} || unit.BuffsPower != [32]uint8{} {
 		t.Fatal("player buff arrays were not cleared after the protection callback")
 	}
-	for i, value := range unit.Field140 {
+	for i, value := range unit.RecipientSyncFlags {
 		want := beforeSync[i]&0xfffff000 | 0x800000
 		if value != want {
 			t.Fatalf("Field140[%d] = %#08x, want %#08x", i, value, want)

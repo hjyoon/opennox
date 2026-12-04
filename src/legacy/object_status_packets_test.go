@@ -90,7 +90,7 @@ func TestDestroyObjectNativeKeepsVisibilityAndFriendRecipients(t *testing.T) {
 	t.Cleanup(freeUnit)
 	*unit = server.Object{
 		NetCode: 0x2345, ObjClass: object.ClassMonster, Field5: 0xfeed00c0,
-		Field37: (1 << p1.PlayerInd) | (1 << inactive.PlayerInd),
+		KnownPlayerMask: (1 << p1.PlayerInd) | (1 << inactive.PlayerInd),
 	}
 
 	objectStatusDestroyNativeCall(unit)

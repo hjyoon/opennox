@@ -451,7 +451,7 @@ func TestImportantResendMatchesGAMEEXEContract(t *testing.T) {
 		t.Run("missing-related-sync-bit-acknowledges-and-returns", func(t *testing.T) {
 			related, free := alloc.NewHigh(server.Object{})
 			t.Cleanup(free)
-			related.Field37 = 0
+			related.KnownPlayerMask = 0
 			_, packets, _ := setupImportantResendContract(t, 7, []importantResendPacketSpec{
 				{recipient: -1, payload: []byte{0x61}},
 				{recipient: 7, payload: []byte{0x62}, relatedObject: related},

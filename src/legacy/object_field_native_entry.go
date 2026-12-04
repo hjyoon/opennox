@@ -29,7 +29,7 @@ func nox_xxx_unitNeedSync_4E44F0(owner *C.nox_object_t) {
 
 //export sub_4E4500
 func sub_4E4500(owner *C.nox_object_t, value, mask, mode C.int) *C.int {
-	return (*C.int)(objectFieldMask1404E4500(asObjectS((*nox_object_t)(owner)), uint32(value), uint32(mask), mode != 0))
+	return (*C.int)(updateSyncFlagsNative4E4500(asObjectS((*nox_object_t)(owner)), uint32(value), uint32(mask), mode != 0))
 }
 
 //export nox_xxx_unitSetOnOff_4E4670

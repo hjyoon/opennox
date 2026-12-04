@@ -71,7 +71,7 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 				wantLatch, wantKind = 2, uint32(object.DamageBlade)
 			}
 			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 3, object.DamageBlade, r) || calls != 1 || health.Cur != 17 ||
-				target.UpdateData != unsafe.Pointer(live) || target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 ||
+				target.UpdateData != unsafe.Pointer(live) || target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 ||
 				old.StatusFlags != 0x40000000 || old.Field547 != 1 || old.Field546 != 777 ||
 				live.StatusFlags != 0x20000000|object.MonStatusInjured || live.Field547 != wantLatch || live.Field546 != wantKind {
 				t.Fatalf("live native metadata: HP=%d old flags=%#x live flags=%#x latch=%#x kind=%#x calls=%d", health.Cur, uint32(old.StatusFlags), uint32(live.StatusFlags), live.Field547, live.Field546, calls)

@@ -130,7 +130,7 @@ func radialFixtureOriginal(t *testing.T, row radialRowOriginal, run func(radialO
 		obj := (*Object)(unsafe.Pointer(&p[32]))
 		objs[n] = obj
 		d := i.Objects[n]
-		*obj = Object{PosVec: rigidPointOriginal([2]uint32{d[0], d[1]}), ForceVec: rigidPointOriginal([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), Field37: 0x55667788, Field38: 0x11223344}
+		*obj = Object{PosVec: rigidPointOriginal([2]uint32{d[0], d[1]}), ForceVec: rigidPointOriginal([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 	}
 	litFrame, altFrame := frame(unsafe.Sizeof(types.Pointf{})), frame(unsafe.Sizeof(types.Pointf{}))
 	literal, alternate := (*types.Pointf)(unsafe.Pointer(&litFrame[32])), (*types.Pointf)(unsafe.Pointer(&altFrame[32]))

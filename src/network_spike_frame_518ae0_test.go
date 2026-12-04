@@ -72,8 +72,8 @@ func TestSpikeOnOff518AE0ReachesClientSlaveFrame(t *testing.T) {
 		previous := dr.AnimFrameSlave
 		obj.SetOnOff(enabled)
 		base.SwitchUpdate53B320(obj, server.SwitchUpdateRuntime53B320{})
-		if obj.Flags().Has(object.FlagNoCollide) == enabled || !obj.Flags().Has(object.FlagEquipped) || obj.Field38 != math.MaxUint32 {
-			t.Fatalf("step%d collision/equipment/sync state=%08x/%08x", i, obj.Flags(), obj.Field38)
+		if obj.Flags().Has(object.FlagNoCollide) == enabled || !obj.Flags().Has(object.FlagEquipped) || obj.PendingSyncMask != math.MaxUint32 {
+			t.Fatalf("step%d collision/equipment/sync state=%08x/%08x", i, obj.Flags(), obj.PendingSyncMask)
 		}
 		state, ok := netSpriteUpdateStateNative518AE0(obj, spikeFrameHooks518AE0())
 		want := byte(1)

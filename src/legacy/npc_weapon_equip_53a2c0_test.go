@@ -84,8 +84,8 @@ func TestNPCWeaponEquip53A2C0KeepsNativePointersThroughPlayerEquip(t *testing.T)
 	if update.Field517 != 0x11223300 {
 		t.Fatalf("NPC animation state = %#x, want %#x", update.Field517, uint32(0x11223300))
 	}
-	if owner.Field38 != math.MaxUint32 {
-		t.Fatalf("NPC sync field = %#x, want MaxUint32", owner.Field38)
+	if owner.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("NPC sync field = %#x, want MaxUint32", owner.PendingSyncMask)
 	}
 	runtime.KeepAlive(owner)
 	runtime.KeepAlive(update)

@@ -19,8 +19,8 @@ func TestDoorUpdate53AC50SoundsAndStatus(t *testing.T) {
 		gotSound = id
 		departingData.CurrentDirection = 6
 	}})
-	if gotSound != 245 || departingData.SyncedDirection != 6 || departing.Field38 != ^uint32(0) {
-		t.Fatalf("departing = sound %d, sync %d, dirty %#x", gotSound, departingData.SyncedDirection, departing.Field38)
+	if gotSound != 245 || departingData.SyncedDirection != 6 || departing.PendingSyncMask != ^uint32(0) {
+		t.Fatalf("departing = sound %d, sync %d, dirty %#x", gotSound, departingData.SyncedDirection, departing.PendingSyncMask)
 	}
 
 	arrivingData := &DoorUpdateData{TargetDirection: 4, SyncedDirection: 3, CurrentDirection: 4}

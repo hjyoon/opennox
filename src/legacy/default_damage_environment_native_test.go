@@ -71,7 +71,7 @@ func TestDefaultDamageEnvironmentNativeCallback(t *testing.T) {
 						if ud.Field1 != math.Float32bits(.25) || ud.Field518 != math.Float32bits(.5) {
 							t.Fatal("DefaultDamage replayed NPC armor/carry")
 						}
-						if !blocked && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 || ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.StatusFlags&object.MonStatusInjured == 0) {
+						if !blocked && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 || ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.StatusFlags&object.MonStatusInjured == 0) {
 							t.Fatal("environment hit lost native attribution/health synchronization")
 						}
 						if hazard == "lava" && ud.StatusFlags&object.MonStatusOnFire == 0 {

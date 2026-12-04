@@ -8,7 +8,7 @@ import (
 )
 
 func TestUnitPostCreateNotifyNative4E7F10(t *testing.T) {
-	created := &server.Object{Field35: 0xffffffff, Field36: 0xaaaaaaaa, Field37: 0x11223344}
+	created := &server.Object{HostilityDirtyMask: 0xffffffff, HostilityMask: 0xaaaaaaaa, KnownPlayerMask: 0x11223344}
 	nonHostileUnit := &server.Object{TypeInd: 17}
 	hostileUnit := &server.Object{TypeInd: 18}
 	second := &server.Player{PlayerInd: 0x22, PlayerUnit: hostileUnit}
@@ -46,10 +46,10 @@ func TestUnitPostCreateNotifyNative4E7F10(t *testing.T) {
 	if got != nil {
 		t.Fatalf("return = %p, want nil", got)
 	}
-	if created.Field35 != 4 || created.Field36 != 4 {
-		t.Fatalf("masks = (%#x, %#x), want (4, 4)", created.Field35, created.Field36)
+	if created.HostilityDirtyMask != 4 || created.HostilityMask != 4 {
+		t.Fatalf("masks = (%#x, %#x), want (4, 4)", created.HostilityDirtyMask, created.HostilityMask)
 	}
-	if created.Field37 != 0x11223344 || first.PlayerInd != 0x21 || second.PlayerInd != 0x22 {
+	if created.KnownPlayerMask != 0x11223344 || first.PlayerInd != 0x21 || second.PlayerInd != 0x22 {
 		t.Fatal("native adapter changed an unrelated field")
 	}
 	wantEvents := []string{"first", "hostile", "next:first", "hostile", "next:second"}

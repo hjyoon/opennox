@@ -7,8 +7,8 @@ import (
 )
 
 func TestUnitIsHostileMimicNative4E7F90UsesFixedWidthFields(t *testing.T) {
-	player := &Object{ObjClass: object.ClassPlayer, Field35: 0x11223344}
-	mimic := &Object{TypeInd: 1, Field35: 0x55667788}
+	player := &Object{ObjClass: object.ClassPlayer, HostilityDirtyMask: 0x11223344}
+	mimic := &Object{TypeInd: 1, HostilityDirtyMask: 0x55667788}
 	owner := &Object{}
 	cache := uint32(0x00010001)
 	deps := unitIsHostileMimicNativeDeps4E7F90{
@@ -34,8 +34,8 @@ func TestUnitIsHostileMimicNative4E7F90UsesFixedWidthFields(t *testing.T) {
 		t.Fatalf("owned Quest Mimic result = %d, want 1", got)
 	}
 	mimic.ObjOwner = nil
-	if player.ObjClass != object.ClassPlayer || player.Field35 != 0x11223344 ||
-		mimic.TypeInd != 1 || mimic.ObjOwner != nil || mimic.Field35 != 0x55667788 {
+	if player.ObjClass != object.ClassPlayer || player.HostilityDirtyMask != 0x11223344 ||
+		mimic.TypeInd != 1 || mimic.ObjOwner != nil || mimic.HostilityDirtyMask != 0x55667788 {
 		t.Fatal("native predicate mutated object fields")
 	}
 }

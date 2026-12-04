@@ -10,28 +10,28 @@ import (
 
 func TestObeliskCreateNative54CA10(t *testing.T) {
 	update := &ObeliskUpdateData{Mana: -7}
-	obj := &Object{UpdateData: unsafe.Pointer(update), Field38: 123}
+	obj := &Object{UpdateData: unsafe.Pointer(update), PendingSyncMask: 123}
 
 	ObeliskCreateNative54CA10(obj)
 
-	if update.Mana != 50 || obj.Field38 != math.MaxUint32 {
-		t.Fatalf("obelisk create = mana %d sync %#x, want 50/%#x", update.Mana, obj.Field38, uint32(math.MaxUint32))
+	if update.Mana != 50 || obj.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("obelisk create = mana %d sync %#x, want 50/%#x", update.Mana, obj.PendingSyncMask, uint32(math.MaxUint32))
 	}
 }
 
 func TestAnimCreateNative54CA50(t *testing.T) {
-	obj := &Object{ObjClass: object.ClassImmobile, Field5: 0x10, Field38: 123}
-	for i := range obj.Field140 {
-		obj.Field140[i] = 0x12345067
+	obj := &Object{ObjClass: object.ClassImmobile, Field5: 0x10, PendingSyncMask: 123}
+	for i := range obj.RecipientSyncFlags {
+		obj.RecipientSyncFlags[i] = 0x12345067
 	}
 
 	AnimCreateNative54CA50(obj)
 
-	if obj.Field5 != 0x12 || obj.Field38 != math.MaxUint32 {
-		t.Fatalf("anim create = status %#x sync %#x", obj.Field5, obj.Field38)
+	if obj.Field5 != 0x12 || obj.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("anim create = status %#x sync %#x", obj.Field5, obj.PendingSyncMask)
 	}
 	wantSyncField := uint32(0x12345067)&0xfffff000 | 0x80000
-	for i, got := range obj.Field140 {
+	for i, got := range obj.RecipientSyncFlags {
 		if got != wantSyncField {
 			t.Fatalf("sync field %d = %#x, want %#x", i, got, wantSyncField)
 		}

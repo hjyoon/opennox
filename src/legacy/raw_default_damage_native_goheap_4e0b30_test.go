@@ -81,7 +81,7 @@ func rddPinnedNewGraph4E0B30(t *testing.T, fixture *ddiFixture4E0B30, chosen ddi
 	}
 	for _, role := range ddiRoles4E0B30[:6] {
 		unit := new(server.Object)
-		unit.Field38 = 0x6da5a56d // scalar-only canary; never fill pointer slots.
+		unit.PendingSyncMask = 0x6da5a56d // scalar-only canary; never fill pointer slots.
 		g.Objects[role] = unit
 		add(role, unsafe.Pointer(unit), unsafe.Sizeof(*unit), unit)
 	}
@@ -130,7 +130,7 @@ func rddPinnedNewGraph4E0B30(t *testing.T, fixture *ddiFixture4E0B30, chosen ddi
 		t.Fatal("opaque identity must remain distinct from all existing canonical tokens")
 	}
 	g.Opaque = new(server.Object)
-	g.Opaque.Field38 = 0x5ec01020 // scalar-only carrier canary.
+	g.Opaque.PendingSyncMask = 0x5ec01020 // scalar-only carrier canary.
 	for _, pointer := range g.Canonical {
 		if pointer == unsafe.Pointer(g.Opaque) {
 			t.Fatal("opaque carrier must not alias any canonical role or foreign function")

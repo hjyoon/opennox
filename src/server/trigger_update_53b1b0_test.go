@@ -42,8 +42,8 @@ func TestTriggerUpdate53B1B0ActivationAndDeactivation(t *testing.T) {
 	if got := server.TriggerUpdate53B1B0(unit, runtime); got != 0xc {
 		t.Fatalf("activation result = %#x, want 0xc", got)
 	}
-	if update.State != 1 || unit.Field34 != 130 || unit.Field33 != 1 {
-		t.Fatalf("activation state = (%d,%d,%d), want (1,130,1)", update.State, unit.Field34, unit.Field33)
+	if update.State != 1 || unit.Field34 != 130 || unit.SyncAnimFrame != 1 {
+		t.Fatalf("activation state = (%d,%d,%d), want (1,130,1)", update.State, unit.Field34, unit.SyncAnimFrame)
 	}
 	wantActivate := []string{"audio:101:true", "script:8:true:true"}
 	if fmt.Sprint(events) != fmt.Sprint(wantActivate) {
@@ -55,8 +55,8 @@ func TestTriggerUpdate53B1B0ActivationAndDeactivation(t *testing.T) {
 	if got := server.TriggerUpdate53B1B0(unit, runtime); got != 0x8 {
 		t.Fatalf("deactivation result = %#x, want 0x8", got)
 	}
-	if update.State != 0 || unit.Field33 != 0 {
-		t.Fatalf("deactivation state = (%d,%d), want (0,0)", update.State, unit.Field33)
+	if update.State != 0 || unit.SyncAnimFrame != 0 {
+		t.Fatalf("deactivation state = (%d,%d), want (0,0)", update.State, unit.SyncAnimFrame)
 	}
 	wantDeactivate := []string{"audio:202:true", "script:9:false:true"}
 	if fmt.Sprint(events) != fmt.Sprint(wantDeactivate) {

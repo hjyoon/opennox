@@ -88,7 +88,7 @@ func TestPendingCollisionRadialRootNativeMapOriginal(t *testing.T) {
 				frames[n] = frame
 				o := (*server.Object)(unsafe.Pointer(&frame[32]))
 				objects[n] = o
-				*o = server.Object{ObjFlags: object.FlagActive, Mass: 1, PosVec: types.Ptf(305.1+float32(n)*5, 300.1), Update: unsafe.Pointer(&identityFrame[32]), CollisionNextPE32: 0xffffffff, Field37: 0x55667788, Field38: 0x11223344}
+				*o = server.Object{ObjFlags: object.FlagActive, Mass: 1, PosVec: types.Ptf(305.1+float32(n)*5, 300.1), Update: unsafe.Pointer(&identityFrame[32]), CollisionNextPE32: 0xffffffff, KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 				o.NewPos = o.PosVec
 				o.PrevPos = o.PosVec
 				o.Shape.Kind = server.ShapeKindCircle

@@ -74,7 +74,7 @@ func triggerXferTruncFloatDword4F4E50(value float32) int32 {
 // triggerXfer4F4E50 preserves the original entry-time Field34 and UpdateData
 // caches, signed version branches, truthy shape-read mode, exact-one legacy
 // skips/team/animation/inventory gates, shared scratch reuse, callback order,
-// live Field33/Field34 reads, and failure prefixes. There are deliberately no
+// live SyncAnimFrame/Field34 reads, and failure prefixes. There are deliberately no
 // object, update-data, shape, or class guards. The native adapter separately
 // preserves the original null script-data to null callback-context mapping.
 func triggerXfer4F4E50[O comparable, U any, S any](

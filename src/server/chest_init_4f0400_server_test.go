@@ -81,24 +81,24 @@ func TestChestInit4F0400NativeNilUnitFaultsBeforeSet(t *testing.T) {
 
 func TestChestInit4F0400NativeBindsSetXStatus(t *testing.T) {
 	s := new(Server)
-	unit := &Object{ObjClass: object.ClassImmobile, Field5: 1, Field38: 0x12345678}
-	for index := range unit.Field140 {
-		unit.Field140[index] = uint32(index)
+	unit := &Object{ObjClass: object.ClassImmobile, Field5: 1, PendingSyncMask: 0x12345678}
+	for index := range unit.RecipientSyncFlags {
+		unit.RecipientSyncFlags[index] = uint32(index)
 	}
 	s.ChestInit4F0400(unit)
-	if unit.Field5 != 3 || unit.Field38 != math.MaxUint32 {
-		t.Fatalf("status/sync = %#x/%#x, want 3/max", unit.Field5, unit.Field38)
+	if unit.Field5 != 3 || unit.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("status/sync = %#x/%#x, want 3/max", unit.Field5, unit.PendingSyncMask)
 	}
-	for index, value := range unit.Field140 {
+	for index, value := range unit.RecipientSyncFlags {
 		if value != 0x80000 {
 			t.Fatalf("Field140[%d] = %#x, want 0x80000", index, value)
 		}
 	}
 
-	masked := &Object{ObjClass: object.ClassImmobile, Field5: 2, Field38: 0x89abcdef}
-	masked.Field140[0] = 0x12345678
+	masked := &Object{ObjClass: object.ClassImmobile, Field5: 2, PendingSyncMask: 0x89abcdef}
+	masked.RecipientSyncFlags[0] = 0x12345678
 	s.ChestInit4F0400(masked)
-	if masked.Field5 != 2 || masked.Field38 != 0x89abcdef || masked.Field140[0] != 0x12345678 {
-		t.Fatalf("masked object changed: status/sync/data = %#x/%#x/%#x", masked.Field5, masked.Field38, masked.Field140[0])
+	if masked.Field5 != 2 || masked.PendingSyncMask != 0x89abcdef || masked.RecipientSyncFlags[0] != 0x12345678 {
+		t.Fatalf("masked object changed: status/sync/data = %#x/%#x/%#x", masked.Field5, masked.PendingSyncMask, masked.RecipientSyncFlags[0])
 	}
 }

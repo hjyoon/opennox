@@ -321,7 +321,7 @@ func TestRewardWeaponServerResolvesReplenishment4F14E0(t *testing.T) {
 	if attrs.Modifiers != [4]*ModifierEff{nil, nil, replenishment, nil} || attrs.Field16 != 0 {
 		t.Fatalf("wand attributes = %#v, want native Replenishment1 in slot 2", *attrs)
 	}
-	if got.Field38 != math.MaxUint32 {
-		t.Fatalf("wand sync field = %#x, want MaxUint32", got.Field38)
+	if got.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("wand sync field = %#x, want MaxUint32", got.PendingSyncMask)
 	}
 }

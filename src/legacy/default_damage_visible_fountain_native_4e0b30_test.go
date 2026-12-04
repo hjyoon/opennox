@@ -90,7 +90,7 @@ func TestVisibleFountainNative4E0B30CRecords(t *testing.T) {
 						t.Fatal("native monster update is not C-owned above 4 GiB")
 					}
 				}
-				beforeW, beforeSync := *w, v.Field38
+				beforeW, beforeSync := *w, v.PendingSyncMask
 				hp := []uint16{v.HealthData.Cur}
 				for hit := 1; hit <= 3; hit++ {
 					wantHP, wantMarker, wantType := uint16(60-hit*3), uint32(2), uint32(1)
@@ -110,10 +110,10 @@ func TestVisibleFountainNative4E0B30CRecords(t *testing.T) {
 						t.Fatalf("native fountain hit=%d HP=%d/%d marker=%d/%d type=%d/%d result=%t", hit, v.HealthData.Cur, wantHP, *marker, wantMarker, *markerType, wantType, result)
 					}
 					if immune {
-						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.Field38 != beforeSync {
+						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.PendingSyncMask != beforeSync {
 							t.Fatal("immune fountain hit entered HP attribution/synchronization")
 						}
-					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 1 || v.DamageOrigin != w.PrevPos || v.Field38 != math.MaxUint32 {
+					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 1 || v.DamageOrigin != w.PrevPos || v.PendingSyncMask != math.MaxUint32 {
 						t.Fatal("native fountain lost HP attribution/synchronization")
 					}
 					if ud != nil && (!ud.StatusFlags.Has(object.MonStatusOnFire) || ud.StatusFlags.Has(object.MonStatusInjured) == immune ||

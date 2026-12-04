@@ -76,7 +76,7 @@ func TestStateUpdateNativeStatusAndListServices53DB30(t *testing.T) {
 			if source.Field5 != 4 || source.Field34 != 70 {
 				t.Fatal("initial status/deadline")
 			}
-			for _, v := range source.Field140 {
+			for _, v := range source.RecipientSyncFlags {
 				if v&0x80000 == 0 {
 					t.Fatal("real status service did not mark synchronization")
 				}

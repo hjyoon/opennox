@@ -81,7 +81,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 					*elevatorUpdate = server.ElevatorUpdateData{Field_4: 64}
 					*track = server.MinimapItem{Field4: unit}
 					track.Field8 = track
-					*unit = server.Object{ObjClass: object.ClassImmobile | object.ClassElevator, TypeInd: 37, Extent: 0x1234, NetCode: 0x2345, Field38: 8, PosVec: types.Ptf(80, 80), UpdateData: unsafe.Pointer(elevatorUpdate)}
+					*unit = server.Object{ObjClass: object.ClassImmobile | object.ClassElevator, TypeInd: 37, Extent: 0x1234, NetCode: 0x2345, PendingSyncMask: 8, PosVec: types.Ptf(80, 80), UpdateData: unsafe.Pointer(elevatorUpdate)}
 					wantSent, wantReturn, wantSeen, wantPending := true, byte(8), uint32(8), uint32(0)
 					var wantA, wantB []byte
 					wantTransport := 0
@@ -115,7 +115,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 							player.Pos3632Vec.X = -1000 // Tracking must precede the invalid ray origin.
 						}
 					case "friend":
-						unit.Field35, unit.Field36 = 0x80000008, 8
+						unit.HostilityDirtyMask, unit.HostilityMask = 0x80000008, 8
 						wantTransport = 1
 					case "owner-denied", "owner-allowed", "game-allowed":
 						unit.ObjFlags = object.FlagOwnerVisible
@@ -127,7 +127,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 							wantSent, wantReturn, wantSeen, wantPending, wantA = false, 0, 0, 8, nil
 						}
 					case "out", "shadow":
-						unit.ObjClass, unit.UpdateData, unit.Field37 = object.ClassMonster, nil, 8
+						unit.ObjClass, unit.UpdateData, unit.KnownPlayerMask = object.ClassMonster, nil, 8
 						if name == "shadow" {
 							unit.ObjClass = object.ClassSimple
 						}
@@ -135,7 +135,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 						wantSent, wantReturn, wantSeen, wantPending, wantA = false, 0, 0, 8, nil
 						wantTransport = 1
 					case "special":
-						unit.Field140[3] = 0x80000
+						unit.RecipientSyncFlags[3] = 0x80000
 						unit.Field5 = 0x12345678
 						wantTransport = 1
 					case "no-sender":
@@ -173,8 +173,8 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 					if name == "complex" && (len(b) != 11 || b[0] != 48 || binary.LittleEndian.Uint16(b[1:]) != 0x9234) {
 						t.Fatalf("native complex sender identity/packet length=%x", b)
 					}
-					if name == "friend" && (!bytes.Equal(transport[0], []byte{byte(netmsg.MSG_OBJECT_FRIEND_ADD), 0x34, 0x92}) || unit.Field35 != 0x80000000) {
-						t.Fatal("native friend publication or pending bit", transport, unit.Field35)
+					if name == "friend" && (!bytes.Equal(transport[0], []byte{byte(netmsg.MSG_OBJECT_FRIEND_ADD), 0x34, 0x92}) || unit.HostilityDirtyMask != 0x80000000) {
+						t.Fatal("native friend publication or pending bit", transport, unit.HostilityDirtyMask)
 					}
 					if name == "out" && !bytes.Equal(transport[0], []byte{byte(netmsg.MSG_OBJECT_OUT_OF_SIGHT), 0x45, 0x23}) {
 						t.Fatal("native out-of-sight publication", transport)
@@ -182,11 +182,11 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 					if name == "shadow" && !bytes.Equal(transport[0], []byte{byte(netmsg.MSG_OBJECT_IN_SHADOWS), 0x45, 0x23}) {
 						t.Fatal("native shadow publication", transport)
 					}
-					if name == "special" && (!bytes.Equal(transport[0], []byte{byte(netmsg.MSG_REPORT_X_STATUS), 0x34, 0x92, 0x78, 0x56, 0x34, 0x12}) || unit.Field140[3] != 0) {
-						t.Fatal("native special publication or consumed flag", transport, unit.Field140[3])
+					if name == "special" && (!bytes.Equal(transport[0], []byte{byte(netmsg.MSG_REPORT_X_STATUS), 0x34, 0x92, 0x78, 0x56, 0x34, 0x12}) || unit.RecipientSyncFlags[3] != 0) {
+						t.Fatal("native special publication or consumed flag", transport, unit.RecipientSyncFlags[3])
 					}
-					if unit.Field37 != wantSeen || unit.Field38 != wantPending {
-						t.Fatalf("live masks seen%#x/pending%#x want%#x/%#x", unit.Field37, unit.Field38, wantSeen, wantPending)
+					if unit.KnownPlayerMask != wantSeen || unit.PendingSyncMask != wantPending {
+						t.Fatalf("live masks seen%#x/pending%#x want%#x/%#x", unit.KnownPlayerMask, unit.PendingSyncMask, wantSeen, wantPending)
 					}
 				})
 			}

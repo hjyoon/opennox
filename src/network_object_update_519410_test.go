@@ -213,10 +213,10 @@ func TestNetSendObjects2PlayerNative519410QueuesElevatorDrawFrame(t *testing.T) 
 	}
 	elevatorUpdate := &server.ElevatorUpdateData{Field_4: 64}
 	elevator := &server.Object{
-		ObjClass:   object.ClassImmobile | object.ClassElevator,
-		Extent:     0x1234,
-		Field38:    1 << playerIndex,
-		UpdateData: unsafe.Pointer(elevatorUpdate),
+		ObjClass:        object.ClassImmobile | object.ClassElevator,
+		Extent:          0x1234,
+		PendingSyncMask: 1 << playerIndex,
+		UpdateData:      unsafe.Pointer(elevatorUpdate),
 	}
 
 	if !s.netSendObjects2PlayerNative519410(recipient, elevator) {
@@ -227,8 +227,8 @@ func TestNetSendObjects2PlayerNative519410QueuesElevatorDrawFrame(t *testing.T) 
 		t.Fatalf("elevator packet = % x, want % x", got, want)
 	}
 	bit := uint32(1 << playerIndex)
-	if elevator.Field37&bit == 0 || elevator.Field38&bit != 0 {
-		t.Fatalf("elevator visibility/dirty bits = %#x/%#x, want visible/clean", elevator.Field37, elevator.Field38)
+	if elevator.KnownPlayerMask&bit == 0 || elevator.PendingSyncMask&bit != 0 {
+		t.Fatalf("elevator visibility/dirty bits = %#x/%#x, want visible/clean", elevator.KnownPlayerMask, elevator.PendingSyncMask)
 	}
 }
 

@@ -33,10 +33,10 @@ func objectReplayChecksumNative4E7700(obj *server.Object) uint32 {
 	in.field27Bits = math.Float32bits(obj.VerticalSpeed)
 	in.direction1 = int16(obj.Direction1)
 	in.direction2 = int16(obj.Direction2)
-	in.field38 = obj.Field38
-	in.field37 = obj.Field37
+	in.pendingSyncMask = obj.PendingSyncMask
+	in.knownPlayerMask = obj.KnownPlayerMask
 	in.field34 = obj.Field34
-	in.field33 = obj.Field33
+	in.syncAnimFrame = obj.SyncAnimFrame
 	in.field32 = obj.Field32
 	in.massBits = math.Float32bits(obj.Mass)
 	in.buffs = obj.Buffs

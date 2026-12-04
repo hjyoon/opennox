@@ -236,8 +236,8 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 			t.Fatal("native rigid input below 4 GiB")
 		}
 	}
-	*a = Object{NewPos: rigidPointOriginal(i.FirstNew), ExternalAccel: rigidPointOriginal(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), Field34: i.Field34, BounceScaleBits: 0x13572468, Field33: 77, PosVec: types.Ptf(10, 20), UpdateData: unsafe.Pointer(u)}
-	*b = Object{NewPos: rigidPointOriginal(i.SecondNew), ExternalAccel: rigidPointOriginal(i.SecondAccumulator), VelVec: rigidPointOriginal(i.Velocity), Mass: math.Float32frombits(i.SecondMass), ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), BounceScaleBits: 0x87654321, Field33: 99, PosVec: types.Ptf(30, 40)}
+	*a = Object{NewPos: rigidPointOriginal(i.FirstNew), ExternalAccel: rigidPointOriginal(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), Field34: i.Field34, BounceScaleBits: 0x13572468, SyncAnimFrame: 77, PosVec: types.Ptf(10, 20), UpdateData: unsafe.Pointer(u)}
+	*b = Object{NewPos: rigidPointOriginal(i.SecondNew), ExternalAccel: rigidPointOriginal(i.SecondAccumulator), VelVec: rigidPointOriginal(i.Velocity), Mass: math.Float32frombits(i.SecondMass), ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), BounceScaleBits: 0x87654321, SyncAnimFrame: 99, PosVec: types.Ptf(30, 40)}
 	*other = Object{}
 	a.Shape.Kind, b.Shape.Kind = ShapeKindBox, ShapeKindBox
 	a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.FirstSize[0]), math.Float32frombits(i.FirstSize[1])

@@ -16,20 +16,20 @@ func objectPlayerMasksRebuildNative4E8110(
 	return objectPlayerMasksRebuild4E8110(playerInd, objectPlayerMasksRebuildHooks4E8110[*Object, *Player]{
 		playerByInd: deps.playerByInd,
 		firstObject: deps.firstObject,
-		loadField36: func(obj *Object) uint32 {
-			return obj.Field36
+		loadHostilityMask: func(obj *Object) uint32 {
+			return obj.HostilityMask
 		},
-		loadField35: func(obj *Object) uint32 {
-			return obj.Field35
+		loadHostilityDirtyMask: func(obj *Object) uint32 {
+			return obj.HostilityDirtyMask
 		},
 		loadClassLow: func(obj *Object) uint8 {
 			return uint8(obj.ObjClass)
 		},
-		storeField36: func(obj *Object, value uint32) {
-			obj.Field36 = value
+		storeHostilityMask: func(obj *Object, value uint32) {
+			obj.HostilityMask = value
 		},
-		storeField35: func(obj *Object, value uint32) {
-			obj.Field35 = value
+		storeHostilityDirtyMask: func(obj *Object, value uint32) {
+			obj.HostilityDirtyMask = value
 		},
 		loadPlayerUnit: func(player *Player) *Object {
 			return player.PlayerUnit

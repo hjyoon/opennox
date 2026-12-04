@@ -258,8 +258,8 @@ func TestRewardArmorModifierApplyFaultBoundaries4E4990(t *testing.T) {
 			InitData:    unsafe.Pointer(new(ModifierInitData)),
 		}
 		defer func() {
-			if recover() == nil || srv.Modif.teamBaseTypeInd4E4990 != 9 || obj.Field38 != math.MaxUint32 {
-				t.Fatalf("forced fault cache/sync = %d/%#x, want 9/MaxUint32", srv.Modif.teamBaseTypeInd4E4990, obj.Field38)
+			if recover() == nil || srv.Modif.teamBaseTypeInd4E4990 != 9 || obj.PendingSyncMask != math.MaxUint32 {
+				t.Fatalf("forced fault cache/sync = %d/%#x, want 9/MaxUint32", srv.Modif.teamBaseTypeInd4E4990, obj.PendingSyncMask)
 			}
 		}()
 		srv.applyModifierAttrs4E4990(obj, nil)

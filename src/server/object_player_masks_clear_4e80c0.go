@@ -1,17 +1,17 @@
 package server
 
 type objectPlayerMasksClearHooks4E80C0[O comparable] struct {
-	firstObject  func() O
-	loadField36  func(O) uint32
-	loadField35  func(O) uint32
-	storeField36 func(O, uint32)
-	storeField35 func(O, uint32)
-	nextObject   func(O) O
+	firstObject             func() O
+	loadHostilityMask       func(O) uint32
+	loadHostilityDirtyMask  func(O) uint32
+	storeHostilityMask      func(O, uint32)
+	storeHostilityDirtyMask func(O, uint32)
+	nextObject              func(O) O
 }
 
 // objectPlayerMasksClear4E80C0 preserves GAME.EXE 004E80C0. IA-32 masks
-// the variable shift count to five bits. Each object caches Field36 and
-// Field35, in that order, before storing both cleared masks in the same order.
+// the variable shift count to five bits. Each object caches HostilityMask and
+// HostilityDirtyMask, in that order, before storing both cleared masks in the same order.
 func objectPlayerMasksClear4E80C0[O comparable](
 	playerInd uint32,
 	hooks objectPlayerMasksClearHooks4E80C0[O],
@@ -24,10 +24,10 @@ func objectPlayerMasksClear4E80C0[O comparable](
 	}
 	clear := ^bit
 	for obj != zero {
-		field36 := hooks.loadField36(obj)
-		field35 := hooks.loadField35(obj)
-		hooks.storeField36(obj, field36&clear)
-		hooks.storeField35(obj, field35&clear)
+		hostilityMask := hooks.loadHostilityMask(obj)
+		hostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
+		hooks.storeHostilityMask(obj, hostilityMask&clear)
+		hooks.storeHostilityDirtyMask(obj, hostilityDirtyMask&clear)
 		obj = hooks.nextObject(obj)
 	}
 	return obj

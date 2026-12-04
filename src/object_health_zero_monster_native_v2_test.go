@@ -60,7 +60,7 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 							if dead {
 								unit.ObjFlags |= object.FlagDead
 							}
-							unit.TypeInd, unit.Extent, unit.Field38 = 420, 0xf1234567, 0x12345678
+							unit.TypeInd, unit.Extent, unit.PendingSyncMask = 420, 0xf1234567, 0x12345678
 							unit.HealthData, unit.UpdateData = health, unsafe.Pointer(update)
 							unit.Buffs, unit.BuffsDur[3], unit.BuffsPower[3] = 1<<3, 77, 8
 							s.Objs.List = unit

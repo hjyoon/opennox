@@ -87,7 +87,7 @@ func TestDefaultDamagePlayerArmedExplosionNative4E0B30(t *testing.T) {
 							t.Fatalf("actual C EXPLOSION hit=%d HP=%d/%d or independent prefix changed", hit, hp.Cur, want)
 						}
 						if !invulnerable {
-							if v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.Field38 != math.MaxUint32 || (!playerSource && au.PendingHitFrame != 1400) {
+							if v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || (!playerSource && au.PendingHitFrame != 1400) {
 								t.Fatal("actual C attribution/source hit latch/HP synchronization lost")
 							}
 						} else if v.DamageSource != nil || v.DamageFrame != 0 || au.PendingHitFrame != 0 {

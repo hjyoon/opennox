@@ -49,7 +49,7 @@ func TestPlasmaDamageNativeCallback4E17B0UnitPairs(t *testing.T) {
 				target.Buffs, source.Buffs = 0, 0
 				source.PosVec, source.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
 				for hit, want := range []uint16{191, 182, 173} {
-					if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamagePlasma) || target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.Field38 != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 14 || target.DamageFrame != 1400 {
+					if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamagePlasma) || target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.PendingSyncMask != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 14 || target.DamageFrame != 1400 {
 						t.Fatalf("hit=%d native Plasma HP=%d/%d source=%p type=%d", hit, target.HealthData.Cur, want, target.DamageSource, target.DamageType)
 					}
 					if to == "player" {

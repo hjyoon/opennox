@@ -129,7 +129,7 @@ func testBlackPowderOriginal(t *testing.T, row blackPowderRowOriginal) {
 		if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(objs[n])) <= math.MaxUint32 {
 			t.Fatal("native object frame below 4 GiB")
 		}
-		*objs[n] = Object{PosVec: types.Ptf(float32(900+n), float32(950+n)), Field38: 0x11223344, ObjFlags: 0x40}
+		*objs[n] = Object{PosVec: types.Ptf(float32(900+n), float32(950+n)), PendingSyncMask: 0x11223344, ObjFlags: 0x40}
 	}
 	source := objs[0]
 	source.PosVec = rigidPointOriginal(i.Position)
@@ -147,7 +147,7 @@ func testBlackPowderOriginal(t *testing.T, row blackPowderRowOriginal) {
 	state := func() blackPowderStateOriginal {
 		s := blackPowderStateOriginal{Objects: make([][6]uint32, 5), Cache: cache, Frame: frame, FPS: fps, RNG: random.Index()}
 		for n, o := range objs {
-			s.Objects[n] = [6]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.Field32, o.Field34, o.Field38, uint32(o.ObjFlags)}
+			s.Objects[n] = [6]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.Field32, o.Field34, o.PendingSyncMask, uint32(o.ObjFlags)}
 		}
 		return s
 	}

@@ -43,11 +43,11 @@ func (s *Server) netUpdateObjectSpecialNative527E50(recipient, obj *server.Objec
 		return true
 	}
 	ind := pl.PlayerIndex()
-	if ind < 0 || int(ind) >= len(obj.Field140) {
+	if ind < 0 || int(ind) >= len(obj.RecipientSyncFlags) {
 		return true
 	}
 	// Construct the report callbacks only when a special report is pending.
-	if obj.Field140[ind]&server.ObjectSpecialMask527E50 == 0 {
+	if obj.RecipientSyncFlags[ind]&server.ObjectSpecialMask527E50 == 0 {
 		return false
 	}
 	return server.ObjectSpecialUpdateForIndexNative527E50(byte(ind), recipient, obj, s.ObjectSpecialRuntimeNative527E50()) != 0

@@ -6,7 +6,7 @@ func acknowledgeImportantPacket(clientMask uint32, packet *importantPacket, play
 	if related := packet.related_object; related != nil {
 		kind := packet.payload[0]
 		if kind >= 0x31 && kind <= 0x33 {
-			related.Field37 &^= uint32(clientMask)
+			related.KnownPlayerMask &^= uint32(clientMask)
 		}
 	}
 	active := uint32(importantRecipientMaskC()) & packet.recipient_mask

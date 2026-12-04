@@ -87,7 +87,7 @@ func TestDefaultDamageOblivionHeartNative4E0B30CRecords(t *testing.T) {
 						if !objectDamageDispatchCallNative(v, a, w, 12, typ) || hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || u.Field547 != marker || u.Field1 != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *au != beforeAU || v.HasEnchant(server.ENCHANT_SHOCK) {
 							t.Fatalf("actual C electric hit=%d HP=%d/%d marker=%d/%d type=%d", hit, hp.Cur, want, u.Field547, marker, typ)
 						}
-						if defense == "none" && (v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || v.Field38 != math.MaxUint32 || u.Field546 != 223 || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured)) {
+						if defense == "none" && (v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.Field546 != 223 || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured)) {
 							t.Fatal("actual C ranged weapon attribution/position/state lost")
 						}
 						if defense != "none" && (v.DamageSource != nil || v.DamageFrame != 0 || u.Field546 != 77 || u.Field523_2 != 88 || u.StatusFlags != 0) {

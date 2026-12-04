@@ -112,8 +112,8 @@ func TestUnitSyncSetterFrozenOriginal4E4560(t *testing.T) {
 			*target = Object{
 				TypeInd: uint16(typ.Ind()), ObjClass: object.Class(in.Class), ObjSubClass: object.SubClass(in.Subclass),
 				ObjFlags: object.Flags(in.Flags), UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: selfInfo}),
-				InvHolder: holders[in.Holder], ZVal: math.Float32frombits(in.Z), Field33: in.Frame, Field37: in.Field37,
-				Field38: 0x77667766, Field140: stock.Initial, serverHandle: s.handle,
+				InvHolder: holders[in.Holder], ZVal: math.Float32frombits(in.Z), SyncAnimFrame: in.Frame, KnownPlayerMask: in.Field37,
+				PendingSyncMask: 0x77667766, RecipientSyncFlags: stock.Initial, serverHandle: s.handle,
 			}
 			if in.HasHealth {
 				target.HealthData = health
@@ -183,13 +183,13 @@ func TestUnitSyncSetterFrozenOriginal4E4560(t *testing.T) {
 			}
 			words := [2]uint32{uint32(health.Field2)<<16 | uint32(health.Cur), uint32(newHealth.Field2)<<16 | uint32(newHealth.Cur)}
 			if uint32(target.ObjFlags) != want.Flags || math.Float32bits(target.ZVal) != want.Z ||
-				target.Field33 != want.Frame || target.Field38 != want.SyncPending ||
-				target.Field140 != want.Masks || words != want.Health {
+				target.SyncAnimFrame != want.Frame || target.PendingSyncMask != want.SyncPending ||
+				target.RecipientSyncFlags != want.Masks || words != want.Health {
 				t.Fatalf("original state differs: flags=%08x z=%08x frame=%08x sync=%08x health=%08x masks=%08x",
-					target.ObjFlags, math.Float32bits(target.ZVal), target.Field33, target.Field38, words, target.Field140)
+					target.ObjFlags, math.Float32bits(target.ZVal), target.SyncAnimFrame, target.PendingSyncMask, words, target.RecipientSyncFlags)
 			}
 			if target.InvHolder != holders[want.CurrentHolder] || target.HealthData != healthRecords[want.CurrentHealth] ||
-				uint32(target.ObjClass) != want.CurrentClass || target.Field37 != in.Field37 || health.Max != 1000 || newHealth.Max != 2000 {
+				uint32(target.ObjClass) != want.CurrentClass || target.KnownPlayerMask != in.Field37 || health.Max != 1000 || newHealth.Max != 2000 {
 				t.Fatal("original pointer, class or neighboring fields changed")
 			}
 		})

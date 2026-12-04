@@ -81,7 +81,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			}
 			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 8, object.DamageBlade, r) || calls != 1 || health.Cur != wantHP || duration.Field72 != wantShieldHP ||
 				target.HasEnchant(server.ENCHANT_SHIELD) == initial || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) ||
-				target.Field38 != math.MaxUint32 || update.Field547 != 1 || update.Field546 != 777 || !update.StatusFlags.Has(object.MonStatusInjured) {
+				target.PendingSyncMask != math.MaxUint32 || update.Field547 != 1 || update.Field546 != 777 || !update.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("native live Shield: initial=%t live=%t HP=%d want=%d duration=%d want=%d mutations=%d", initial, target.HasEnchant(server.ENCHANT_SHIELD), health.Cur, wantHP, duration.Field72, wantShieldHP, calls)
 			}
 			t.Logf("C-owned >4GiB production Shield: target=%p duration=%p initial=%t live=%t HP=20->%d Shield=42->%d", target, duration, initial, !initial, health.Cur, duration.Field72)

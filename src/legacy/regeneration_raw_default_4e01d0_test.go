@@ -118,7 +118,7 @@ func regenerationRawDefaultCGraph4E01D0(t *testing.T) regenerationRawDefaultGrap
 func (g regenerationRawDefaultGraph4E01D0) prepare(t *testing.T, types map[string]uint16, cur, max uint16, last uint32, flags object.Flags, armor string, rate int32) {
 	t.Helper()
 	*g.health = server.HealthData{Cur: cur, Field2: 0x1357, Max: max, Field16: 0x2468ace0}
-	*g.owner = server.Object{TypeInd: types["NativeRegenerationOwner"], ObjClass: object.ClassMonster, ObjFlags: flags, HealthData: g.health, DamageFrame: last, Field38: 0x13579bdf}
+	*g.owner = server.Object{TypeInd: types["NativeRegenerationOwner"], ObjClass: object.ClassMonster, ObjFlags: flags, HealthData: g.health, DamageFrame: last, PendingSyncMask: 0x13579bdf}
 	*g.item = server.Object{TypeInd: types["NativeRegenerationWeapon"], ObjClass: object.ClassWeapon, InvHolder: g.owner}
 	if armor != "" {
 		g.item.TypeInd, g.item.ObjClass = types[armor], object.ClassArmor
@@ -151,7 +151,7 @@ func (g regenerationRawDefaultGraph4E01D0) verifyCall(t *testing.T, s *server.Se
 	}
 	if wantHP != g.health.Cur {
 		binary.LittleEndian.PutUint16(want[2], wantHP)
-		binary.LittleEndian.PutUint32(want[0][unsafe.Offsetof(g.owner.Field38):], math.MaxUint32)
+		binary.LittleEndian.PutUint32(want[0][unsafe.Offsetof(g.owner.PendingSyncMask):], math.MaxUint32)
 	}
 	// Direct public C API; all root/clock/armor/HP-adjust services stay real.
 	regenerationRawPublic4E01D0(unsafe.Pointer(g.effect), unsafe.Pointer(g.item))

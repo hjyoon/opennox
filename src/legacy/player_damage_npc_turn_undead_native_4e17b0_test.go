@@ -114,7 +114,7 @@ func TestPlayerDamageNPCTurnUndeadNativeCollisionHP4E17B0(t *testing.T) {
 						if owner == "unowned" {
 							marker, kind = 2, 6
 						}
-						if v.DamageSource != killer || v.DamageOrigin != killer.PrevPos || v.DamageType != 6 || v.DamageFrame != 1400 || v.Field38 != math.MaxUint32 || u.Field547 != marker || u.Field546 != kind || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (owner == "NPC" && au.PendingHitFrame != 1400) {
+						if v.DamageSource != killer || v.DamageOrigin != killer.PrevPos || v.DamageType != 6 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.Field547 != marker || u.Field546 != kind || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (owner == "NPC" && au.PendingHitFrame != 1400) {
 							t.Fatal("native Turn Undead injury/attribution state")
 						}
 					} else if v.DamageSource != nil || v.DamageFrame != 0 || u.Field546 != 77 || au.PendingHitFrame != 0 {

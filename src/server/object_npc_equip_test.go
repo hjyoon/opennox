@@ -37,21 +37,21 @@ func TestObjectSetNPCItemEquipFlagsMatchesGAMEEXEContract(t *testing.T) {
 				Field517:         0x10203040,
 			}
 			obj := &Object{
-				ObjClass:   tc.targetClass,
-				Field37:    0x80000015,
-				Field38:    0x11223344,
-				UpdateData: unsafe.Pointer(ud),
+				ObjClass:        tc.targetClass,
+				KnownPlayerMask: 0x80000015,
+				PendingSyncMask: 0x11223344,
+				UpdateData:      unsafe.Pointer(ud),
 			}
-			for i := range obj.Field140 {
-				obj.Field140[i] = 0xA1000000 | uint32(i<<12) | uint32(i&3)
+			for i := range obj.RecipientSyncFlags {
+				obj.RecipientSyncFlags[i] = 0xA1000000 | uint32(i<<12) | uint32(i&3)
 				if i%2 != 0 {
-					obj.Field140[i] |= 0x04000000
+					obj.RecipientSyncFlags[i] |= 0x04000000
 				}
 				if i%3 == 0 {
-					obj.Field140[i] |= 0x400
+					obj.RecipientSyncFlags[i] |= 0x400
 				}
 			}
-			item := &Object{ObjClass: tc.itemClass, TypeInd: 0x2468, Field37: 0xCAFEBABE}
+			item := &Object{ObjClass: tc.itemClass, TypeInd: 0x2468, KnownPlayerMask: 0xCAFEBABE}
 			wantWeapon := ud.WeaponEquipFlags
 			wantArmor := ud.ArmorEquipFlags
 			if tc.wantLookup == "weapon" {
@@ -65,7 +65,7 @@ func TestObjectSetNPCItemEquipFlagsMatchesGAMEEXEContract(t *testing.T) {
 			} else {
 				wantArmor &^= armorFlags
 			}
-			wantSlots := obj.Field140
+			wantSlots := obj.RecipientSyncFlags
 			applyGAMEEXENPCEquipSlots(obj, wantSlots[:])
 			var calls []string
 			lookup := func(name string, flags uint32) func(*Object) uint32 {
@@ -73,8 +73,8 @@ func TestObjectSetNPCItemEquipFlagsMatchesGAMEEXEContract(t *testing.T) {
 					if gotItem != item {
 						t.Errorf("%s lookup item: got %p, want %p", name, gotItem, item)
 					}
-					if obj.Field38 != math.MaxUint32 {
-						t.Errorf("%s lookup ran before NeedSync: Field38 = %#08x", name, obj.Field38)
+					if obj.PendingSyncMask != math.MaxUint32 {
+						t.Errorf("%s lookup ran before NeedSync: Field38 = %#08x", name, obj.PendingSyncMask)
 					}
 					calls = append(calls, name)
 					return flags
@@ -89,13 +89,13 @@ func TestObjectSetNPCItemEquipFlagsMatchesGAMEEXEContract(t *testing.T) {
 			if ud.WeaponEquipFlags != wantWeapon || ud.ArmorEquipFlags != wantArmor {
 				t.Errorf("equip flags: got (%#08x, %#08x), want (%#08x, %#08x)", ud.WeaponEquipFlags, ud.ArmorEquipFlags, wantWeapon, wantArmor)
 			}
-			if obj.Field38 != math.MaxUint32 || obj.Field140 != wantSlots {
-				t.Errorf("sync state differs: Field38=%#08x slots=%#v", obj.Field38, obj.Field140)
+			if obj.PendingSyncMask != math.MaxUint32 || obj.RecipientSyncFlags != wantSlots {
+				t.Errorf("sync state differs: Field38=%#08x slots=%#v", obj.PendingSyncMask, obj.RecipientSyncFlags)
 			}
 			if ud.Field512 != 0x89ABCDEF || ud.Field513 != 0x13579BDF || ud.Field516 != 0x2468ACE0 || ud.Field517 != 0x10203040 || obj.UpdateData != unsafe.Pointer(ud) {
 				t.Fatal("NPC equipment update modified adjacent update data")
 			}
-			if item.ObjClass != tc.itemClass || item.TypeInd != 0x2468 || item.Field37 != 0xCAFEBABE {
+			if item.ObjClass != tc.itemClass || item.TypeInd != 0x2468 || item.KnownPlayerMask != 0xCAFEBABE {
 				t.Fatal("NPC equipment update modified the item")
 			}
 		})
@@ -111,7 +111,7 @@ func applyGAMEEXENPCEquipSlots(obj *Object, slots []uint32) {
 	}
 	for i := range slots {
 		slots[i] |= 0x400
-		if obj.Field37&(uint32(1)<<i) != 0 {
+		if obj.KnownPlayerMask&(uint32(1)<<i) != 0 {
 			slots[i] |= 0x04000000
 		} else if slots[i]&0x400 == 0 {
 			slots[i] &^= 0x04000000

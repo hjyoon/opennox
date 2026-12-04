@@ -166,7 +166,7 @@ func TestImportantPacketReplacementWrapperMatchesGAMEEXEContract(t *testing.T) {
 		gameFrameHook = func() uint32 { return frame }
 		relatedObject, freeRelatedObject := alloc.NewHigh(server.Object{})
 		t.Cleanup(freeRelatedObject)
-		relatedObject.Field37 = (uint32(1) << 2) | (uint32(1) << 6)
+		relatedObject.KnownPlayerMask = (uint32(1) << 2) | (uint32(1) << 6)
 		sendOld := func(recipient int, payload []byte, related *server.Object) {
 			t.Helper()
 			if got := sendImportantPacketC(recipient, payload, related.CObj(), 0x11111111, false); got != 1 {
@@ -226,7 +226,7 @@ func TestImportantPacketReplacementWrapperMatchesGAMEEXEContract(t *testing.T) {
 		if got := (*importantPacketLegacy)(directOther).AcknowledgedMask; got != 0 {
 			t.Errorf("other direct packet acknowledgement: got %#x, want 0", got)
 		}
-		if got := relatedObject.Field37; got != uint32(1)<<6 {
+		if got := relatedObject.KnownPlayerMask; got != uint32(1)<<6 {
 			t.Errorf("related-object sync mask: got %#x, want %#x", got, uint32(1)<<6)
 		}
 	})

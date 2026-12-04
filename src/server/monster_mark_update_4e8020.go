@@ -1,22 +1,22 @@
 package server
 
 type monsterMarkUpdateHooks4E8020[O, P comparable] struct {
-	firstPlayer    func() P
-	loadPlayerInd  func(P) uint8
-	loadPlayerUnit func(P) O
-	isHostile      func(O, O) int32
-	loadField36    func(O) uint32
-	loadField35    func(O) uint32
-	storeField36   func(O, uint32)
-	storeField35   func(O, uint32)
-	nextPlayer     func(P) P
+	firstPlayer             func() P
+	loadPlayerInd           func(P) uint8
+	loadPlayerUnit          func(P) O
+	isHostile               func(O, O) int32
+	loadHostilityMask       func(O) uint32
+	loadHostilityDirtyMask  func(O) uint32
+	storeHostilityMask      func(O, uint32)
+	storeHostilityDirtyMask func(O, uint32)
+	nextPlayer              func(P) P
 }
 
 // monsterMarkUpdate4E8020 preserves GAME.EXE 004E8020. The player-list head
 // is requested before the object is touched. Per player, the index precedes
 // the unit pointer and the IA-32 variable shift masks the count to five bits.
 // A nil unit clears both cached masks unconditionally; for a non-nil unit,
-// Field35 is marked only when the Field36 state bit changes.
+// HostilityDirtyMask is marked only when the HostilityMask state bit changes.
 func monsterMarkUpdate4E8020[O, P comparable](
 	obj O,
 	hooks monsterMarkUpdateHooks4E8020[O, P],
@@ -29,26 +29,26 @@ func monsterMarkUpdate4E8020[O, P comparable](
 		bit := uint32(1) << (playerInd & 31)
 
 		if unit == zeroObject {
-			field36 := hooks.loadField36(obj)
-			field35 := hooks.loadField35(obj)
+			hostilityMask := hooks.loadHostilityMask(obj)
+			hostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
 			clear := ^bit
-			hooks.storeField36(obj, field36&clear)
-			hooks.storeField35(obj, field35&clear)
+			hooks.storeHostilityMask(obj, hostilityMask&clear)
+			hooks.storeHostilityDirtyMask(obj, hostilityDirtyMask&clear)
 			continue
 		}
 
 		hostile := hooks.isHostile(unit, obj)
-		field36 := hooks.loadField36(obj)
+		hostilityMask := hooks.loadHostilityMask(obj)
 		if hostile == 1 {
-			if field36&bit == 0 {
-				hooks.storeField36(obj, field36|bit)
-				field35 := hooks.loadField35(obj)
-				hooks.storeField35(obj, field35|bit)
+			if hostilityMask&bit == 0 {
+				hooks.storeHostilityMask(obj, hostilityMask|bit)
+				hostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
+				hooks.storeHostilityDirtyMask(obj, hostilityDirtyMask|bit)
 			}
-		} else if field36&bit != 0 {
-			hooks.storeField36(obj, field36&^bit)
-			field35 := hooks.loadField35(obj)
-			hooks.storeField35(obj, field35|bit)
+		} else if hostilityMask&bit != 0 {
+			hooks.storeHostilityMask(obj, hostilityMask&^bit)
+			hostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
+			hooks.storeHostilityDirtyMask(obj, hostilityDirtyMask|bit)
 		}
 	}
 }

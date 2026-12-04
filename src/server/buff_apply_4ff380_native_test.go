@@ -69,8 +69,8 @@ func TestBuffApplyNative4FF380PreservesPointerWidthsAndLiveBuffReload(t *testing
 	unit.TypeInd = 0x9ABC
 	unit.ObjClass = object.ClassClientPersist
 	unit.Buffs = uint32(1) << 2
-	for i := range unit.Field140 {
-		unit.Field140[i] = 0xA5000080 | uint32(i<<12)
+	for i := range unit.RecipientSyncFlags {
+		unit.RecipientSyncFlags[i] = 0xA5000080 | uint32(i<<12)
 	}
 
 	deps := buffApplyNativeTestDeps4FF380()
@@ -112,10 +112,10 @@ func TestBuffApplyNative4FF380PreservesPointerWidthsAndLiveBuffReload(t *testing
 	if unit.Buffs != uint32(1)<<4|uint32(1)<<31 {
 		t.Fatalf("buffs = %#08x, want live post-BuffOff flags plus slot 31", unit.Buffs)
 	}
-	if unit.Field38 != math.MaxUint32 {
-		t.Fatalf("sync marker = %#08x, want %#08x", unit.Field38, uint32(math.MaxUint32))
+	if unit.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("sync marker = %#08x, want %#08x", unit.PendingSyncMask, uint32(math.MaxUint32))
 	}
-	for i, value := range unit.Field140 {
+	for i, value := range unit.RecipientSyncFlags {
 		want := (uint32(0xA5000080)|uint32(i<<12))&0xFFFFF000 | 0x800000
 		if value != want {
 			t.Fatalf("Field140[%d] = %#08x, want %#08x", i, value, want)
@@ -131,10 +131,10 @@ func TestBuffApplyNative4FF380PlayerProtectionBoundary(t *testing.T) {
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(update),
 	}
-	for i := range unit.Field140 {
-		unit.Field140[i] = 0xA5000080 | uint32(i)
+	for i := range unit.RecipientSyncFlags {
+		unit.RecipientSyncFlags[i] = 0xA5000080 | uint32(i)
 	}
-	before := unit.Field140
+	before := unit.RecipientSyncFlags
 
 	deps := buffApplyNativeTestDeps4FF380()
 	calls := 0
@@ -143,7 +143,7 @@ func TestBuffApplyNative4FF380PlayerProtectionBoundary(t *testing.T) {
 		if got != player || flags != 1 {
 			t.Fatalf("protection callback = (%p, %#x), want (%p, 1)", got, flags, player)
 		}
-		if unit.Field38 != math.MaxUint32 || unit.Buffs != 1 || unit.Field140 != before {
+		if unit.PendingSyncMask != math.MaxUint32 || unit.Buffs != 1 || unit.RecipientSyncFlags != before {
 			t.Fatal("protection callback ran outside the original SetBuffFlags boundary")
 		}
 	}

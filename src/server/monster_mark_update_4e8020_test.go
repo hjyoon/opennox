@@ -7,8 +7,8 @@ import (
 )
 
 type monsterMarkUpdateObject4E8020 struct {
-	name             string
-	field35, field36 uint32
+	name                              string
+	hostilityDirtyMask, hostilityMask uint32
 }
 
 type monsterMarkUpdatePlayer4E8020 struct {
@@ -40,21 +40,21 @@ func monsterMarkUpdateTestHooks4E8020(
 			*events = append(*events, "hostile:"+unit.name)
 			return hostile(unit, obj)
 		},
-		loadField36: func(obj *monsterMarkUpdateObject4E8020) uint32 {
+		loadHostilityMask: func(obj *monsterMarkUpdateObject4E8020) uint32 {
 			*events = append(*events, "load36")
-			return obj.field36
+			return obj.hostilityMask
 		},
-		loadField35: func(obj *monsterMarkUpdateObject4E8020) uint32 {
+		loadHostilityDirtyMask: func(obj *monsterMarkUpdateObject4E8020) uint32 {
 			*events = append(*events, "load35")
-			return obj.field35
+			return obj.hostilityDirtyMask
 		},
-		storeField36: func(obj *monsterMarkUpdateObject4E8020, value uint32) {
+		storeHostilityMask: func(obj *monsterMarkUpdateObject4E8020, value uint32) {
 			*events = append(*events, fmt.Sprintf("store36:%#x", value))
-			obj.field36 = value
+			obj.hostilityMask = value
 		},
-		storeField35: func(obj *monsterMarkUpdateObject4E8020, value uint32) {
+		storeHostilityDirtyMask: func(obj *monsterMarkUpdateObject4E8020, value uint32) {
 			*events = append(*events, fmt.Sprintf("store35:%#x", value))
-			obj.field35 = value
+			obj.hostilityDirtyMask = value
 		},
 		nextPlayer: func(player *monsterMarkUpdatePlayer4E8020) *monsterMarkUpdatePlayer4E8020 {
 			*events = append(*events, "next:"+player.name)
@@ -78,7 +78,7 @@ func TestMonsterMarkUpdate4E8020EmptyListDoesNotTouchObject(t *testing.T) {
 }
 
 func TestMonsterMarkUpdate4E8020NilUnitOrderMaskedShiftAndCachedLoads(t *testing.T) {
-	obj := &monsterMarkUpdateObject4E8020{name: "obj", field35: 3, field36: 3}
+	obj := &monsterMarkUpdateObject4E8020{name: "obj", hostilityDirtyMask: 3, hostilityMask: 3}
 	player := &monsterMarkUpdatePlayer4E8020{name: "player", ind: 32}
 	first := player
 	var events []string
@@ -88,15 +88,15 @@ func TestMonsterMarkUpdate4E8020NilUnitOrderMaskedShiftAndCachedLoads(t *testing
 			return 0
 		},
 	)
-	baseStore36 := hooks.storeField36
-	hooks.storeField36 = func(obj *monsterMarkUpdateObject4E8020, value uint32) {
+	baseStore36 := hooks.storeHostilityMask
+	hooks.storeHostilityMask = func(obj *monsterMarkUpdateObject4E8020, value uint32) {
 		baseStore36(obj, value)
-		obj.field35 = 0xffffffff
+		obj.hostilityDirtyMask = 0xffffffff
 	}
 
 	monsterMarkUpdate4E8020(obj, hooks)
-	if obj.field36 != 2 || obj.field35 != 2 {
-		t.Fatalf("masks = (%#x, %#x), want (2, 2)", obj.field35, obj.field36)
+	if obj.hostilityMask != 2 || obj.hostilityDirtyMask != 2 {
+		t.Fatalf("masks = (%#x, %#x), want (2, 2)", obj.hostilityDirtyMask, obj.hostilityMask)
 	}
 	want := []string{
 		"first", "index:player", "unit:player", "load36", "load35",
@@ -110,22 +110,22 @@ func TestMonsterMarkUpdate4E8020NilUnitOrderMaskedShiftAndCachedLoads(t *testing
 func TestMonsterMarkUpdate4E8020ExactOneAndConditionalField35(t *testing.T) {
 	unit := &monsterMarkUpdateObject4E8020{name: "unit"}
 	tests := []struct {
-		name        string
-		hostile     int32
-		field36     uint32
-		wantField35 uint32
-		wantField36 uint32
-		wantMiddle  []string
+		name          string
+		hostile       int32
+		hostilityMask uint32
+		wantField35   uint32
+		wantField36   uint32
+		wantMiddle    []string
 	}{
 		{name: "negative with absent bit", hostile: -1, wantField35: 0x10, wantField36: 0, wantMiddle: []string{"hostile:unit", "load36"}},
-		{name: "zero with present bit", hostile: 0, field36: 8, wantField35: 0x18, wantField36: 0, wantMiddle: []string{"hostile:unit", "load36", "store36:0x0", "load35", "store35:0x18"}},
+		{name: "zero with present bit", hostile: 0, hostilityMask: 8, wantField35: 0x18, wantField36: 0, wantMiddle: []string{"hostile:unit", "load36", "store36:0x0", "load35", "store35:0x18"}},
 		{name: "exact one with absent bit", hostile: 1, wantField35: 0x18, wantField36: 8, wantMiddle: []string{"hostile:unit", "load36", "store36:0x8", "load35", "store35:0x18"}},
-		{name: "exact one with present bit", hostile: 1, field36: 8, wantField35: 0x10, wantField36: 8, wantMiddle: []string{"hostile:unit", "load36"}},
+		{name: "exact one with present bit", hostile: 1, hostilityMask: 8, wantField35: 0x10, wantField36: 8, wantMiddle: []string{"hostile:unit", "load36"}},
 		{name: "two with absent bit", hostile: 2, wantField35: 0x10, wantField36: 0, wantMiddle: []string{"hostile:unit", "load36"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &monsterMarkUpdateObject4E8020{name: "obj", field35: 0x10, field36: tc.field36}
+			obj := &monsterMarkUpdateObject4E8020{name: "obj", hostilityDirtyMask: 0x10, hostilityMask: tc.hostilityMask}
 			player := &monsterMarkUpdatePlayer4E8020{name: "player", ind: 3, unit: unit}
 			first := player
 			var events []string
@@ -134,8 +134,8 @@ func TestMonsterMarkUpdate4E8020ExactOneAndConditionalField35(t *testing.T) {
 					return tc.hostile
 				},
 			))
-			if obj.field35 != tc.wantField35 || obj.field36 != tc.wantField36 {
-				t.Fatalf("masks = (%#x, %#x), want (%#x, %#x)", obj.field35, obj.field36, tc.wantField35, tc.wantField36)
+			if obj.hostilityDirtyMask != tc.wantField35 || obj.hostilityMask != tc.wantField36 {
+				t.Fatalf("masks = (%#x, %#x), want (%#x, %#x)", obj.hostilityDirtyMask, obj.hostilityMask, tc.wantField35, tc.wantField36)
 			}
 			want := append([]string{"first", "index:player", "unit:player"}, tc.wantMiddle...)
 			want = append(want, "next:player")
@@ -147,7 +147,7 @@ func TestMonsterMarkUpdate4E8020ExactOneAndConditionalField35(t *testing.T) {
 }
 
 func TestMonsterMarkUpdate4E8020UsesLiveCallbackStateAndSuccessor(t *testing.T) {
-	obj := &monsterMarkUpdateObject4E8020{name: "obj", field35: 0x10}
+	obj := &monsterMarkUpdateObject4E8020{name: "obj", hostilityDirtyMask: 0x10}
 	unit := &monsterMarkUpdateObject4E8020{name: "unit"}
 	stale := &monsterMarkUpdatePlayer4E8020{name: "stale"}
 	replacement := &monsterMarkUpdatePlayer4E8020{name: "replacement", ind: 4}
@@ -156,20 +156,20 @@ func TestMonsterMarkUpdate4E8020UsesLiveCallbackStateAndSuccessor(t *testing.T) 
 	var events []string
 	hooks := monsterMarkUpdateTestHooks4E8020(&events, &first,
 		func(_ *monsterMarkUpdateObject4E8020, marked *monsterMarkUpdateObject4E8020) int32 {
-			marked.field36 = 8
+			marked.hostilityMask = 8
 			player.next = replacement
 			return 0
 		},
 	)
-	baseStore36 := hooks.storeField36
-	hooks.storeField36 = func(obj *monsterMarkUpdateObject4E8020, value uint32) {
+	baseStore36 := hooks.storeHostilityMask
+	hooks.storeHostilityMask = func(obj *monsterMarkUpdateObject4E8020, value uint32) {
 		baseStore36(obj, value)
-		obj.field35 = 0x40
+		obj.hostilityDirtyMask = 0x40
 	}
 
 	monsterMarkUpdate4E8020(obj, hooks)
-	if obj.field36 != 0 || obj.field35 != 0x48 {
-		t.Fatalf("masks = (%#x, %#x), want (0x48, 0)", obj.field35, obj.field36)
+	if obj.hostilityMask != 0 || obj.hostilityDirtyMask != 0x48 {
+		t.Fatalf("masks = (%#x, %#x), want (0x48, 0)", obj.hostilityDirtyMask, obj.hostilityMask)
 	}
 	if containsMonsterMarkEvent4E8020(events, "index:stale") || !containsMonsterMarkEvent4E8020(events, "index:replacement") {
 		t.Fatalf("successor events = %v, want live replacement only", events)

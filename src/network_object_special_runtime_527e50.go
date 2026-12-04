@@ -7,7 +7,7 @@ import (
 
 func (s *Server) ObjectSpecialRuntimeNative527E50() server.ObjectSpecialRuntime527E50 {
 	return server.ObjectSpecialRuntime527E50{
-		Animation: func(i int32, unit *server.Object) int32 { s.Nox_xxx_netReportAnimFrame_4D81F0(int(i), unit); return 0 },
+		Animation: func(i int32, unit *server.Object) int32 { s.NetReportAnimFrame_4D81F0(int(i), unit); return 0 },
 		Enemy: func(recipient, unit *server.Object) int32 {
 			if s.IsEnemyTo(recipient, unit) {
 				return 1

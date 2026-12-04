@@ -38,16 +38,16 @@ func TestObjectSetModifierAttrsMatchesGAMEEXEContract(t *testing.T) {
 				Field16:   0x2468ACE0,
 			}
 			obj := &Object{
-				TypeInd:     tc.typeInd,
-				ObjClass:    tc.class,
-				ObjSubClass: object.SubClass(tc.subClass),
-				ObjFlags:    object.FlagActive,
-				Field37:     0x80000015,
-				Field38:     0x2468ACE0,
-				InitData:    unsafe.Pointer(&dst),
+				TypeInd:         tc.typeInd,
+				ObjClass:        tc.class,
+				ObjSubClass:     object.SubClass(tc.subClass),
+				ObjFlags:        object.FlagActive,
+				KnownPlayerMask: 0x80000015,
+				PendingSyncMask: 0x2468ACE0,
+				InitData:        unsafe.Pointer(&dst),
 			}
-			for i := range obj.Field140 {
-				obj.Field140[i] = 0xA5000000 | 0x02000000 | 0x200 | uint32(i<<12)
+			for i := range obj.RecipientSyncFlags {
+				obj.RecipientSyncFlags[i] = 0xA5000000 | 0x02000000 | 0x200 | uint32(i<<12)
 			}
 			before := *obj
 			beforeAttrs := dst
@@ -70,15 +70,15 @@ func TestObjectSetModifierAttrsMatchesGAMEEXEContract(t *testing.T) {
 			if dst != tc.attrs {
 				t.Errorf("attributes: got %#v, want %#v", dst, tc.attrs)
 			}
-			if obj.Field38 != math.MaxUint32 {
-				t.Errorf("sync field: got %#08x, want %#08x", obj.Field38, uint32(math.MaxUint32))
+			if obj.PendingSyncMask != math.MaxUint32 {
+				t.Errorf("sync field: got %#08x, want %#08x", obj.PendingSyncMask, uint32(math.MaxUint32))
 			}
-			wantSlots := before.Field140
+			wantSlots := before.RecipientSyncFlags
 			applyGAMEEXEModifierSlots(&before, wantSlots[:])
-			if obj.Field140 != wantSlots {
-				t.Errorf("Field140 differs: got %#v, want %#v", obj.Field140, wantSlots)
+			if obj.RecipientSyncFlags != wantSlots {
+				t.Errorf("Field140 differs: got %#v, want %#v", obj.RecipientSyncFlags, wantSlots)
 			}
-			if obj.Field37 != before.Field37 || obj.ObjClass != before.ObjClass || obj.ObjSubClass != before.ObjSubClass || obj.ObjFlags != before.ObjFlags || obj.TypeInd != before.TypeInd || obj.InitData != before.InitData {
+			if obj.KnownPlayerMask != before.KnownPlayerMask || obj.ObjClass != before.ObjClass || obj.ObjSubClass != before.ObjSubClass || obj.ObjFlags != before.ObjFlags || obj.TypeInd != before.TypeInd || obj.InitData != before.InitData {
 				t.Fatal("modifier update overwrote state outside the original function contract")
 			}
 		})
@@ -112,7 +112,7 @@ func applyGAMEEXEModifierSlots(obj *Object, slots []uint32) {
 		} else {
 			slots[i] &^= 0x200
 		}
-		if obj.Field37&uint32(1<<i) != 0 {
+		if obj.KnownPlayerMask&uint32(1<<i) != 0 {
 			slots[i] |= 0x02000000
 		} else if slots[i]&0x200 == 0 {
 			slots[i] &^= 0x02000000

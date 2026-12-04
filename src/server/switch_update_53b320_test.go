@@ -38,18 +38,18 @@ func TestSwitchUpdate53B320Disabled(t *testing.T) {
 	t.Run("first update synchronizes", func(t *testing.T) {
 		unit := &Object{ObjFlags: object.FlagActive}
 		got := new(Server).SwitchUpdate53B320(unit, SwitchUpdateRuntime53B320{})
-		if unit.Field33 != 1 || unit.Field38 != ^uint32(0) || !unit.ObjFlags.Has(object.FlagNoCollide) {
-			t.Fatalf("state = field33:%d field38:%#x flags:%#x", unit.Field33, unit.Field38, unit.ObjFlags)
+		if unit.SyncAnimFrame != 1 || unit.PendingSyncMask != ^uint32(0) || !unit.ObjFlags.Has(object.FlagNoCollide) {
+			t.Fatalf("state = field33:%d field38:%#x flags:%#x", unit.SyncAnimFrame, unit.PendingSyncMask, unit.ObjFlags)
 		}
 		if got != uint8(unit.ObjFlags) {
 			t.Fatalf("return = %#x, want %#x", got, uint8(unit.ObjFlags))
 		}
 	})
 	t.Run("later update keeps sync marker", func(t *testing.T) {
-		unit := &Object{Field33: 9, Field38: 7}
+		unit := &Object{SyncAnimFrame: 9, PendingSyncMask: 7}
 		new(Server).SwitchUpdate53B320(unit, SwitchUpdateRuntime53B320{})
-		if unit.Field33 != 9 || unit.Field38 != 7 || !unit.ObjFlags.Has(object.FlagNoCollide) {
-			t.Fatalf("state = field33:%d field38:%#x flags:%#x", unit.Field33, unit.Field38, unit.ObjFlags)
+		if unit.SyncAnimFrame != 9 || unit.PendingSyncMask != 7 || !unit.ObjFlags.Has(object.FlagNoCollide) {
+			t.Fatalf("state = field33:%d field38:%#x flags:%#x", unit.SyncAnimFrame, unit.PendingSyncMask, unit.ObjFlags)
 		}
 	})
 }

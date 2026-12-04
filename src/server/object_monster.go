@@ -504,18 +504,18 @@ func (obj *Object) Sub_534440() bool {
 }
 
 // Nox_xxx_setNPCColor_4E4A90 applies the state-changing part of the original
-// function. The legacy C wrapper preserves its one-past Field140 return value.
+// function. The legacy C wrapper preserves its pointer past RecipientSyncFlags.
 func (obj *Object) Nox_xxx_setNPCColor_4E4A90(ind byte, cl *Color3) {
 	ud := obj.UpdateDataMonster()
 	obj.NeedSync()
 	ud.Color[ind] = *cl
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i, v := range obj.Field140 {
-			obj.Field140[i] = v&0xFFFFF000 | 0x4000000
+		for i, v := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = v&0xFFFFF000 | 0x4000000
 		}
 	} else {
 		val := obj.HasSyncData(0x400)
-		obj.Sub_4E4500(0x4000000, 1024, val)
+		obj.UpdateSyncFlags_4E4500(0x4000000, 1024, val)
 	}
 }
 
@@ -541,11 +541,11 @@ func (obj *Object) SetNPCItemEquipFlags(item *Object, equipped bool, weaponFlags
 		}
 	}
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i, v := range obj.Field140 {
-			obj.Field140[i] = v&0xFFFFF000 | 0x4000000
+		for i, v := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = v&0xFFFFF000 | 0x4000000
 		}
 	} else {
-		obj.Sub_4E4500(0x4000000, 0x400, true)
+		obj.UpdateSyncFlags_4E4500(0x4000000, 0x400, true)
 	}
 }
 

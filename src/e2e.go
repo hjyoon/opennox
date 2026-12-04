@@ -1567,7 +1567,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 
 		e2eLog.Printf("CON01A BEAR SETPIECE READY: frame=%d polygon=%d outside=%v inside=%v bear=%p bear-pos=%v wire=%#x type=%q health=%d flags=%#x class=%#x sync=%#x/%#x",
 			noxServer.Frame(), polygonID, outside, inside, bear, bear.PosVec, bearCode, bear.ObjectTypeC().ID(), initialHealth,
-			uint32(bear.Flags()), uint32(bear.Class()), bear.Field37, bear.Field38)
+			uint32(bear.Flags()), uint32(bear.Class()), bear.KnownPlayerMask, bear.PendingSyncMask)
 	})
 
 	sc.Wait(3, name+" settle outside collapse polygon")

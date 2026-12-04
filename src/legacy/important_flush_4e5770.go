@@ -39,7 +39,7 @@ func sendQueuedImportant(index uint8, messageKind int32) {
 			(recipient != 0xff && recipient&0x80 != 0 && recipient&0x7f == uint8(index)) {
 			continue
 		}
-		if (related != nil && related.Field37&uint32(clientMask) == 0) ||
+		if (related != nil && related.KnownPlayerMask&uint32(clientMask) == 0) ||
 			(packet.remove_if_disconnected != 0 && importantRecipientMaskC()&uint32(clientMask) == 0) {
 			acknowledgeImportantPacket(clientMask, packet, int32(index))
 			return

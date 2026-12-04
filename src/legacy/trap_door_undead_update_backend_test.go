@@ -30,10 +30,10 @@ func TestTrapDoorNativeStatusServices53DE80(t *testing.T) {
 	defer func() { trapDoorUpdateRawRuntime53DE80 = old }()
 	trapDoorUpdateRawRuntime53DE80 = func() server.TrapDoorUpdateRawRuntime53DE80 { return h }
 	trapDoorUndeadNativeProbe(0, source)
-	if source.Field38 != math.MaxUint32 || audio != 1 {
+	if source.PendingSyncMask != math.MaxUint32 || audio != 1 {
 		t.Fatal("real status synchronization/audio")
 	}
-	for _, v := range source.Field140 {
+	for _, v := range source.RecipientSyncFlags {
 		if v&0xc0000 != 0xc0000 {
 			t.Fatal("on/off and status dirty words")
 		}

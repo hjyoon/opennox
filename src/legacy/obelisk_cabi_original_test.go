@@ -111,7 +111,7 @@ func TestObeliskCEntryOriginal(t *testing.T) {
 				item.UseData.Ptr = nil
 			}
 			if !i.ZeroObjects {
-				owner.Field38, item.Field38 = 0x11223344, 0x11223344
+				owner.PendingSyncMask, item.PendingSyncMask = 0x11223344, 0x11223344
 			}
 			mana.Mana = i.Mana
 			wand.Progress, wand.Charge, wand.MaxCharge = uint32(i.Progress), i.Charge, i.MaxCharge
@@ -126,7 +126,7 @@ func TestObeliskCEntryOriginal(t *testing.T) {
 			}
 			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.ObjFlags):], row.ObjectWords[0][0])
 			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.Field34):], row.ObjectWords[0][1])
-			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.Field38):], row.ObjectWords[0][2])
+			binary.LittleEndian.PutUint32(want[0][32+unsafe.Offsetof(owner.PendingSyncMask):], row.ObjectWords[0][2])
 			binary.LittleEndian.PutUint32(want[2][32:], row.Mana[0])
 			want[3][32+unsafe.Offsetof(wand.Charge)] = byte(row.Wands[0][0])
 			want[3][32+unsafe.Offsetof(wand.MaxCharge)] = byte(row.Wands[0][1])

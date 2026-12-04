@@ -102,7 +102,7 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 					if a == nil {
 						position = types.Pointf{}
 					}
-					if health.Cur != uint16(2000-raw) || health.Field2 != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.Field38 != math.MaxUint32 {
+					if health.Cur != uint16(2000-raw) || health.Field2 != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.PendingSyncMask != math.MaxUint32 {
 						t.Fatalf("C->DefaultDamage->UnitSetHP: HP=%d want=%d attribution=%p want=%p frame=%d", health.Cur, 2000-raw, v.DamageSource, w, v.DamageFrame)
 					}
 					if victim != "player" && victim != "world" {

@@ -77,8 +77,8 @@ func TestPlayerDamageWorldMagicMissileNativeCallback4E17B0(t *testing.T) {
 						}
 						wantCarry := []float32{.75, .25, .75}[hit]
 						if *marker != wantMarker || *kind != wantKind || *carry != math.Float32bits(wantCarry) ||
-							target.Field38 != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
-							t.Fatalf("marker=%d/%d carry=%x attribution=%p sync=%x", *marker, *kind, *carry, target.DamageSource, target.Field38)
+							target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+							t.Fatalf("marker=%d/%d carry=%x attribution=%p sync=%x", *marker, *kind, *carry, target.DamageSource, target.PendingSyncMask)
 						}
 					}
 					runtime.KeepAlive(npc)

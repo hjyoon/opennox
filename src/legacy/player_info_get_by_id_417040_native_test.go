@@ -150,8 +150,8 @@ func TestPlayerInfoGetByID417040ActualCTeamRemovalRefresh(t *testing.T) {
 			}
 			playerBefore, updateBefore := playerIDBytes417040(player), bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(update)), int(unsafe.Sizeof(*update))))
 			Nox_xxx_netChangeTeamMb_419570(unit.TeamPtr(), raw)
-			if unit.TeamVal.ID != 0 || s.Teams.MemberCount(team) != 0 || unit.Field35 != 1 || unit.Field36 != 1 {
-				t.Fatalf("real C removal/relations failed: team=%d members=%d masks=%x/%x", unit.TeamVal.ID, s.Teams.MemberCount(team), unit.Field35, unit.Field36)
+			if unit.TeamVal.ID != 0 || s.Teams.MemberCount(team) != 0 || unit.HostilityDirtyMask != 1 || unit.HostilityMask != 1 {
+				t.Fatalf("real C removal/relations failed: team=%d members=%d masks=%x/%x", unit.TeamVal.ID, s.Teams.MemberCount(team), unit.HostilityDirtyMask, unit.HostilityMask)
 			}
 			if !bytes.Equal(playerBefore, playerIDBytes417040(player)) || !bytes.Equal(updateBefore, unsafe.Slice((*byte)(unsafe.Pointer(update)), int(unsafe.Sizeof(*update)))) {
 				t.Fatal("C removal corrupted player/update")

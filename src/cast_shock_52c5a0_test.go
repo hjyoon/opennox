@@ -51,9 +51,9 @@ func TestCastShockRoot52C5A0AppliesNativeBuffThroughActualSelector(t *testing.T)
 	}
 	if target.Buffs != uint32(1)<<4|uint32(1)<<server.ENCHANT_SHOCK ||
 		target.BuffsDur[server.ENCHANT_SHOCK] != 0 || target.BuffsPower[server.ENCHANT_SHOCK] != 0x80 ||
-		target.Field38 != math.MaxUint32 || *arg != before {
+		target.PendingSyncMask != math.MaxUint32 || *arg != before {
 		t.Fatalf("actual Shock buff/argument = %#x/%d/%d/%#x/%+v", target.Buffs,
-			target.BuffsDur[server.ENCHANT_SHOCK], target.BuffsPower[server.ENCHANT_SHOCK], target.Field38, *arg)
+			target.BuffsDur[server.ENCHANT_SHOCK], target.BuffsPower[server.ENCHANT_SHOCK], target.PendingSyncMask, *arg)
 	}
 	// The real buff service rejects an already-active zero timer. The cast
 	// still succeeds, without changing the old power or acceptance argument.

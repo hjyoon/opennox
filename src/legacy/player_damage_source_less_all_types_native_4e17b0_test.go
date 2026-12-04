@@ -41,7 +41,7 @@ func TestSourceLessPlayerAllTypesNativeCallback4E17B0(t *testing.T) {
 				defer pin.Unpin()
 				npc, target := npcReflectLegacyObjects4E17B0(t, &pin)
 				target.Damage = playerDamageMeleeCallbackNative4E17B0()
-				target.Field38, target.DamageSource, target.DamageFrame = 0, npc, 77
+				target.PendingSyncMask, target.DamageSource, target.DamageFrame = 0, npc, 77
 				target.DamageOrigin = types.Ptf(29, 31)
 				ud := target.UpdateDataPlayer()
 				ud.Field57, ud.Field21 = math.Float32bits(.5), math.Float32bits(.25)
@@ -67,10 +67,10 @@ func TestSourceLessPlayerAllTypesNativeCallback4E17B0(t *testing.T) {
 				if !objectDamageDispatchCallNative(target, nil, nil, 9, typ) || target.HealthData.Cur != wantHP || ud.Field21 != math.Float32bits(wantCarry) || ud.Field76 != wantMarker || ud.Field75 != wantKind {
 					t.Fatalf("C->PlayerDamage->DefaultDamage->UnitSetHP type=%d god=%t HP=%d/%d carry=%x marker=%d/%d", int32(typ), god, target.HealthData.Cur, wantHP, ud.Field21, ud.Field76, ud.Field75)
 				}
-				if !god && (target.Field38 != math.MaxUint32 || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageFrame != 1400 || target.DamageType != uint32(typ)) {
+				if !god && (target.PendingSyncMask != math.MaxUint32 || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageFrame != 1400 || target.DamageType != uint32(typ)) {
 					t.Fatal("source-less HP attribution/sync changed")
 				}
-				if god && (target.Field38 != 0 || target.DamageSource != npc || target.DamageOrigin != types.Ptf(29, 31) || target.DamageFrame != 77) {
+				if god && (target.PendingSyncMask != 0 || target.DamageSource != npc || target.DamageOrigin != types.Ptf(29, 31) || target.DamageFrame != 77) {
 					t.Fatal("GodMode crossed the HP boundary")
 				}
 				wantElectric := uint16(0x1122)

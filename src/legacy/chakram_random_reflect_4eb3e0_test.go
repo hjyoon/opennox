@@ -27,11 +27,11 @@ func TestChakramRandomReflectPublicC4EB3E0(t *testing.T) {
 	obj, done := alloc.NewHigh(server.Object{})
 	defer done()
 	*obj = server.Object{
-		VelVec:  types.Ptf(3, 4),
-		PosVec:  types.Ptf(100, 200),
-		NewPos:  types.Ptf(300, 400),
-		PrevPos: types.Ptf(-12.5, 33.25),
-		Field37: 0x12345678,
+		VelVec:          types.Ptf(3, 4),
+		PosVec:          types.Ptf(100, 200),
+		NewPos:          types.Ptf(300, 400),
+		PrevPos:         types.Ptf(-12.5, 33.25),
+		KnownPlayerMask: 0x12345678,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 		t.Fatalf("object address %p is below the native 64-bit test boundary", obj)

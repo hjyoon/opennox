@@ -152,8 +152,8 @@ func TestSpellBuffOff4FF5B0ServerBinding(t *testing.T) {
 	}
 	unit.BuffsDur[ENCHANT_LIGHT] = 0x9876
 	unit.BuffsPower[ENCHANT_LIGHT] = 0xab
-	for i := range unit.Field140 {
-		unit.Field140[i] = 0xa5000080 | uint32(i<<12)
+	for i := range unit.RecipientSyncFlags {
+		unit.RecipientSyncFlags[i] = 0xa5000080 | uint32(i<<12)
 	}
 
 	if got := s.SpellBuffOff4FF5B0(unit, int32(ENCHANT_LIGHT), SpellBuffOffRuntime4FF5B0{}); got != 0 {
@@ -162,10 +162,10 @@ func TestSpellBuffOff4FF5B0ServerBinding(t *testing.T) {
 	if unit.Buffs != 0 || unit.BuffsDur[ENCHANT_LIGHT] != 0 || unit.BuffsPower[ENCHANT_LIGHT] != 0 {
 		t.Fatalf("native buff state = %#x/%#x/%#x, want zero", unit.Buffs, unit.BuffsDur[ENCHANT_LIGHT], unit.BuffsPower[ENCHANT_LIGHT])
 	}
-	if unit.Field38 != math.MaxUint32 {
-		t.Fatalf("sync marker = %#08x, want %#08x", unit.Field38, uint32(math.MaxUint32))
+	if unit.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("sync marker = %#08x, want %#08x", unit.PendingSyncMask, uint32(math.MaxUint32))
 	}
-	for i, value := range unit.Field140 {
+	for i, value := range unit.RecipientSyncFlags {
 		want := (uint32(0xa5000080)|uint32(i<<12))&0xfffff000 | 0x800000
 		if value != want {
 			t.Fatalf("Field140[%d] = %#08x, want %#08x", i, value, want)
@@ -190,10 +190,10 @@ func TestSpellBuffOff4FF5B0PlayerProtectionBoundary(t *testing.T) {
 	}
 	unit.BuffsDur[spellBuffOffNoAudio30_4FF5B0] = 0xffff
 	unit.BuffsPower[spellBuffOffNoAudio30_4FF5B0] = 0xff
-	for i := range unit.Field140 {
-		unit.Field140[i] = 0xa5000080 | uint32(i)
+	for i := range unit.RecipientSyncFlags {
+		unit.RecipientSyncFlags[i] = 0xa5000080 | uint32(i)
 	}
-	beforeSync := unit.Field140
+	beforeSync := unit.RecipientSyncFlags
 
 	calls := 0
 	if got := (&Server{}).SpellBuffOff4FF5B0(unit, spellBuffOffNoAudio30_4FF5B0, SpellBuffOffRuntime4FF5B0{
@@ -202,10 +202,10 @@ func TestSpellBuffOff4FF5B0PlayerProtectionBoundary(t *testing.T) {
 			if got != player || flags != 0 {
 				t.Fatalf("protection callback = (%p, %#x), want (%p, 0)", got, flags, player)
 			}
-			if unit.Field38 != math.MaxUint32 || unit.Buffs != 0 {
+			if unit.PendingSyncMask != math.MaxUint32 || unit.Buffs != 0 {
 				t.Fatal("protection callback ran before the flag/sync writes")
 			}
-			if unit.BuffsDur[spellBuffOffNoAudio30_4FF5B0] != 0xffff || unit.BuffsPower[spellBuffOffNoAudio30_4FF5B0] != 0xff || unit.Field140 != beforeSync {
+			if unit.BuffsDur[spellBuffOffNoAudio30_4FF5B0] != 0xffff || unit.BuffsPower[spellBuffOffNoAudio30_4FF5B0] != 0xff || unit.RecipientSyncFlags != beforeSync {
 				t.Fatal("duration, power, or per-player sync stores preceded the protection callback")
 			}
 		},
@@ -227,7 +227,7 @@ func TestSpellBuffOff4FF5B0InactiveReturnsMaskWithoutMutation(t *testing.T) {
 	if got := (&Server{}).SpellBuffOff4FF5B0(unit, 32, SpellBuffOffRuntime4FF5B0{}); got != 1 {
 		t.Fatalf("result = %#x, want masked bit 1", got)
 	}
-	if unit.Buffs != 0xa5a50000 || unit.BuffsDur[0] != 0x1234 || unit.BuffsPower[0] != 0x56 || unit.Field38 != 0 {
+	if unit.Buffs != 0xa5a50000 || unit.BuffsDur[0] != 0x1234 || unit.BuffsPower[0] != 0x56 || unit.PendingSyncMask != 0 {
 		t.Fatal("inactive enchant mutated native object state")
 	}
 }
@@ -240,7 +240,7 @@ func TestSpellBuffOff4FF5B0InvalidActiveSlotStopsAfterFlagClear(t *testing.T) {
 		if recover() == nil {
 			t.Fatal("active buff slot 32 did not stop at a checked native array boundary")
 		}
-		if unit.Buffs != 0 || unit.Field38 != math.MaxUint32 {
+		if unit.Buffs != 0 || unit.PendingSyncMask != math.MaxUint32 {
 			t.Fatal("original SetBuffFlags prefix did not complete before bounds failure")
 		}
 		if unit.BuffsDur[0] != 0x1234 || unit.BuffsPower[0] != 0x56 {

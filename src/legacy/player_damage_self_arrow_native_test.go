@@ -49,7 +49,7 @@ func TestPlayerDamageSelfArrowCRecords4E17B0(t *testing.T) {
 					if !objectDamageDispatchCallNative(v, w, w, 3, object.DamageImpale) || v.HealthData.Cur != wantHP ||
 						ud.Field21 != math.Float32bits(wantCarry) || ud.Field76 != 2 || ud.Field75 != 3 ||
 						v.DamageSource != w || v.DamageType != 3 || v.DamageFrame != srv.Frame() || v.DamageOrigin != w.PrevPos ||
-						v.Field38 != math.MaxUint32 || ud.State != server.PlayerState13 || *w != before {
+						v.PendingSyncMask != math.MaxUint32 || ud.State != server.PlayerState13 || *w != before {
 						t.Fatalf("actual C self-arrow hit=%d HP=%d/%d max=%d marker=%d/%d carry=%g state=%d attribution=%p type=%d frame=%d flags=%x buffs=%x", hit, v.HealthData.Cur, wantHP, v.HealthData.Max, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), ud.State, v.DamageSource, v.DamageType, v.DamageFrame, uint32(v.ObjFlags), v.Buffs)
 					}
 				}

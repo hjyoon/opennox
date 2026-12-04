@@ -109,7 +109,7 @@ func TestDefaultDamagePlayerPierceNative4E0B30HPAndOwnerReport(t *testing.T) {
 				for hit, wantHP := range []uint16{57, 54, 51} {
 					if !target.CallDamage(source, arrow, 3, object.DamageImpale) || hp.Cur != wantHP || ud.Field547 != 1 || ud.Field546 != 529 ||
 						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos ||
-						*source != beforeSource || *arrow != beforeArrow || *playerUD != beforePlayerUD || reports != hit+1 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.Field38 != math.MaxUint32 {
+						*source != beforeSource || *arrow != beforeArrow || *playerUD != beforePlayerUD || reports != hit+1 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.PendingSyncMask != math.MaxUint32 {
 						t.Fatalf("hit=%d HP=%d marker=%d/%d owner reports=%d", hit, hp.Cur, ud.Field547, ud.Field546, reports)
 					}
 				}

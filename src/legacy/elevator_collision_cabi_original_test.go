@@ -92,11 +92,11 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			for index, p := range fields {
 				*p = math.Float32frombits(i.Corners[index])
 			}
-			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), ZVal: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), Field37: 0x12345678, Field38: 0x11223344, BounceScaleBits: 0x87654321}
+			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), ZVal: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, BounceScaleBits: 0x87654321}
 			b.Shape.Kind = server.ShapeKindCircle
 			b.Shape.Circle.R = 5
-			for index := range b.Field140 {
-				b.Field140[index] = 0xa5a50000 + uint32(257*index)
+			for index := range b.RecipientSyncFlags {
+				b.RecipientSyncFlags[index] = 0xa5a50000 + uint32(257*index)
 			}
 			beforeA := bytes.Clone(rigidNativeObjectBytes(a))
 			beforeU := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(u)), int(unsafe.Sizeof(*u))))
@@ -105,9 +105,9 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			write(unsafe.Offsetof(b.ZVal), row.Candidate.Z)
 			write(unsafe.Offsetof(b.VerticalSpeed), row.Candidate.Vertical)
 			write(unsafe.Offsetof(b.ObjFlags), row.Candidate.Flags)
-			write(unsafe.Offsetof(b.Field38), row.Candidate.SyncMask)
+			write(unsafe.Offsetof(b.PendingSyncMask), row.Candidate.SyncMask)
 			for index, value := range row.Candidate.SyncWords {
-				write(unsafe.Offsetof(b.Field140)+uintptr(index*4), value)
+				write(unsafe.Offsetof(b.RecipientSyncFlags)+uintptr(index*4), value)
 			}
 			for index, id := range i.CachedIDs {
 				binary.LittleEndian.PutUint32(slots[index*4:], id)

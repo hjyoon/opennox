@@ -201,15 +201,15 @@ func (f *dispatchFixture519410) change(field string, value uint32) {
 	case "field5":
 		u.Field5 = value
 	case "friend_pending":
-		u.Field35 = value
+		u.HostilityDirtyMask = value
 	case "friend_value":
-		u.Field36 = value
+		u.HostilityMask = value
 	case "seen":
-		u.Field37 = value
+		u.KnownPlayerMask = value
 	case "pending":
-		u.Field38 = value
+		u.PendingSyncMask = value
 	case "state":
-		u.Field140[f.input.Index] = value
+		u.RecipientSyncFlags[f.input.Index] = value
 	case "position_x":
 		u.PosVec.X = math.Float32frombits(value)
 	case "cached_update_player":
@@ -332,7 +332,7 @@ func (f *dispatchFixture519410) expectedWrites(want [][]byte, writes [][3]uint32
 			}
 			size = int(unsafe.Sizeof(uintptr(0)))
 		case w[0] >= base+560 && w[0] < base+688:
-			target = unsafe.Pointer(&u.Field140[(w[0]-base-560)/4])
+			target = unsafe.Pointer(&u.RecipientSyncFlags[(w[0]-base-560)/4])
 		default:
 			switch w[0] - base {
 			case 8:
@@ -344,13 +344,13 @@ func (f *dispatchFixture519410) expectedWrites(want [][]byte, writes [][3]uint32
 			case 56:
 				target = unsafe.Pointer(&u.PosVec.X)
 			case 140:
-				target = unsafe.Pointer(&u.Field35)
+				target = unsafe.Pointer(&u.HostilityDirtyMask)
 			case 144:
-				target = unsafe.Pointer(&u.Field36)
+				target = unsafe.Pointer(&u.HostilityMask)
 			case 148:
-				target = unsafe.Pointer(&u.Field37)
+				target = unsafe.Pointer(&u.KnownPlayerMask)
 			case 152:
-				target = unsafe.Pointer(&u.Field38)
+				target = unsafe.Pointer(&u.PendingSyncMask)
 			default:
 				f.t.Fatal("unmapped original write", w)
 			}
@@ -399,7 +399,7 @@ func (f *dispatchFixture519410) state() map[string]any {
 			return nil
 		}
 	}
-	return map[string]any{"fields": map[string]uint32{"object_class": uint32(u.ObjClass), "flags": uint32(u.ObjFlags), "field5": u.Field5, "position_x": math.Float32bits(u.PosVec.X), "friend_pending": u.Field35, "friend_value": u.Field36, "seen": u.Field37, "pending": u.Field38}, "state_words": u.Field140, "recipient_update": labelUpdate(f.recipient.Value.UpdateData), "cached_update_player": labelPlayer(f.update.Value.Player)}
+	return map[string]any{"fields": map[string]uint32{"object_class": uint32(u.ObjClass), "flags": uint32(u.ObjFlags), "field5": u.Field5, "position_x": math.Float32bits(u.PosVec.X), "friend_pending": u.HostilityDirtyMask, "friend_value": u.HostilityMask, "seen": u.KnownPlayerMask, "pending": u.PendingSyncMask}, "state_words": u.RecipientSyncFlags, "recipient_update": labelUpdate(f.recipient.Value.UpdateData), "cached_update_player": labelPlayer(f.update.Value.Player)}
 }
 func (f *dispatchFixture519410) invoke(native bool) (byte, bool) {
 	recipient, unit := &f.recipient.Value, f.unit()

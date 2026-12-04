@@ -215,12 +215,12 @@ func (s *Server) ObjectsAddPending() {
 		if it.Class().Has(object.ClassVisibleEnable) || !v6 {
 			it.NeedSync()
 			if !it.Class().HasAny(object.ClassClientPersist | object.ClassImmobile) {
-				it.Field37 = 0
+				it.KnownPlayerMask = 0
 			}
 		} else {
 			it.MakeUnseen()
-			it.AllMask140()
-			it.Field37 = math.MaxUint32
+			it.ClearPendingSyncFlags_527E00()
+			it.KnownPlayerMask = math.MaxUint32
 		}
 		it.ObjFlags &^= object.FlagPending
 	}

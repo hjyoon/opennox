@@ -149,16 +149,16 @@ func (f *specialFlagsFixture527E50) patch(field string, v any) {
 	case field == "flags":
 		index := specialFlagsNumber527E50(f.input["index"])
 		if index < 32 {
-			f.unit.Field140[index] = specialFlagsNumber527E50(v)
-			f.mark(unsafe.Pointer(&f.unit.Field140[index]), 4)
+			f.unit.RecipientSyncFlags[index] = specialFlagsNumber527E50(v)
+			f.mark(unsafe.Pointer(&f.unit.RecipientSyncFlags[index]), 4)
 		}
 	case strings.HasPrefix(field, "peer/"):
 		i, e := strconv.Atoi(strings.TrimPrefix(field, "peer/"))
 		if e != nil || i < 0 || i >= 32 {
 			f.t.Fatal(field)
 		}
-		f.unit.Field140[i] = specialFlagsNumber527E50(v)
-		f.mark(unsafe.Pointer(&f.unit.Field140[i]), 4)
+		f.unit.RecipientSyncFlags[i] = specialFlagsNumber527E50(v)
+		f.mark(unsafe.Pointer(&f.unit.RecipientSyncFlags[i]), 4)
 	case field == "index" || field == "other_index":
 		i := 0
 		if field == "other_index" {
@@ -208,8 +208,8 @@ func specialFlagsFixtureNew527E50(t *testing.T, input map[string]any) *specialFl
 		f.players[i] = specialFlagsAllocate527E50[server.Player](f)
 	}
 	f.recipient.ObjClass = 0 // The original raw allocation has no Player class bit.
-	for i := range f.unit.Field140 {
-		f.unit.Field140[i] = 0x10000000 + uint32(i)
+	for i := range f.unit.RecipientSyncFlags {
+		f.unit.RecipientSyncFlags[i] = 0x10000000 + uint32(i)
 	}
 	f.updates[1].Player = f.players[1]
 	for _, field := range []string{"index", "other_index", "recipient_link", "player_link", "flags"} {
@@ -246,10 +246,10 @@ func (f *specialFlagsFixture527E50) state() map[string]any {
 		}
 	}
 	pl, other = label(f.updates[0].Player), label(f.updates[1].Player)
-	return map[string]any{"flags": f.unit.Field140, "recipient_link": ud, "player_link": pl, "other_player_link": other, "index": f.players[0].PlayerInd, "other_index": f.players[1].PlayerInd}
+	return map[string]any{"flags": f.unit.RecipientSyncFlags, "recipient_link": ud, "player_link": pl, "other_player_link": other, "index": f.players[0].PlayerInd, "other_index": f.players[1].PlayerInd}
 }
 func (f *specialFlagsFixture527E50) event(kind string, args []any) int32 {
-	before := f.unit.Field140
+	before := f.unit.RecipientSyncFlags
 	mutations := []any{}
 	if v, ok := f.input["mutations"].(map[string]any)[kind]; ok {
 		mutations = v.([]any)
@@ -294,7 +294,7 @@ func (f *specialFlagsFixture527E50) check(w specialFlagsOutput527E50) {
 	for i := range flags {
 		flags[i] = specialFlagsNumber527E50(values[i])
 	}
-	ptr := unsafe.Pointer(&f.unit.Field140)
+	ptr := unsafe.Pointer(&f.unit.RecipientSyncFlags)
 	found := false
 	for i := range f.memory {
 		m := &f.memory[i]

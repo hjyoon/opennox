@@ -96,7 +96,7 @@ func TestPlayerDamageNPCCasterImpactNative4E17B0CRecords(t *testing.T) {
 					if a != nil && a != w {
 						marker, markerType = 1, uint32(w.TypeInd)
 					}
-					if health.Cur != uint16(2000-effective) || health.Field2 != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.Field38 != math.MaxUint32 ||
+					if health.Cur != uint16(2000-effective) || health.Field2 != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.PendingSyncMask != math.MaxUint32 ||
 						ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.Field523_2 != 88 ||
 						ud.Field1 != math.Float32bits(accumulated-float32(rounded)) || ud.Field518 != math.Float32bits(absorption) {
 						t.Fatalf("C->NPC PlayerDamage->DefaultDamage->UnitSetHP: HP=%d want=%d marker=%d/%d carry=%g", health.Cur, 2000-effective, ud.Field547, ud.Field546, math.Float32frombits(ud.Field1))

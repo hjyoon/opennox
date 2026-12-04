@@ -95,7 +95,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 								unit.TypeInd, unit.Extent = 420, 0xe1234567
 								unit.HealthData, unit.UpdateData = health, unsafe.Pointer(update)
 								unit.PosVec = types.Ptf(31.25, -17.5)
-								unit.Field38, unit.DeletedAt = 0x12345678, 0xabcdef01
+								unit.PendingSyncMask, unit.DeletedAt = 0x12345678, 0xabcdef01
 								if handler != "none" {
 									fn, size, ok := server.ObjectDeathHandler(handler)
 									if !ok || fn == nil || size != 0 {
@@ -147,7 +147,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 									wantUnit := initialUnit
 									wantHealth := initialHealth
 									if mode != "sudden-death" && initialUnit.HealthData != nil {
-										wantUnit.Field38 = math.MaxUint32
+										wantUnit.PendingSyncMask = math.MaxUint32
 										wantHealth.Cur = uint16(wantHP)
 									}
 									wantHead := sentinel

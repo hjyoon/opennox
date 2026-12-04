@@ -99,7 +99,7 @@ func TestPlayerDamageWorldFistFlameCRecords4E17B0(t *testing.T) {
 						if !objectDamageDispatchCallNative(v, a, w, damage, typ) || v.HealthData.Cur != wantHP || *carry != math.Float32bits(0.25) || *marker != wantMarker || *kind != uint32(w.TypeInd) || *a != beforeA || *w != beforeW {
 							t.Fatalf("actual world C hit=%d HP=%d/%d marker=%d/%d carry=%g flags=%x", hit, v.HealthData.Cur, wantHP, *marker, *kind, math.Float32frombits(*carry), uint32(v.ObjFlags))
 						}
-						if effective != 0 && (v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != srv.Frame() || v.DamageOrigin != w.PrevPos || v.Field38 != math.MaxUint32) {
+						if effective != 0 && (v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != srv.Frame() || v.DamageOrigin != w.PrevPos || v.PendingSyncMask != math.MaxUint32) {
 							t.Fatal("actual world C attribution/sync lost")
 						}
 						if effective == 0 && v.DamageSource != nil {

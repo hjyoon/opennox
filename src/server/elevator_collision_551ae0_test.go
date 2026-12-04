@@ -39,8 +39,8 @@ func TestElevatorCollision551AE0PlacesPlayerOnPlatform(t *testing.T) {
 	if player.ZVal != 28 || player.VerticalSpeed != 0 {
 		t.Fatalf("player height/vertical velocity = %g/%g, want 28/0", player.ZVal, player.VerticalSpeed)
 	}
-	if player.Field38 != math.MaxUint32 {
-		t.Fatalf("player sync mask = %#x, want MaxUint32", player.Field38)
+	if player.PendingSyncMask != math.MaxUint32 {
+		t.Fatalf("player sync mask = %#x, want MaxUint32", player.PendingSyncMask)
 	}
 }
 

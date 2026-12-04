@@ -47,10 +47,10 @@ func TestPlayerDamagePlayerWeaponlessExplosionNativeCallback4E17B0(t *testing.T)
 					wantCarry = 0.25
 				}
 				if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP ||
-					target.Field38 != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != wantPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
+					target.PendingSyncMask != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != wantPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
 					ud.Field76 != 2 || ud.Field75 != 7 || ud.Field21 != math.Float32bits(wantCarry) || ud.Field57 != math.Float32bits(0.5) {
 					t.Fatalf("C->PlayerDamage weapon-less EXPLOSION hit=%d HP=%d sync=%x source=%p marker=%d/%d carry=%#x",
-						hit, target.HealthData.Cur, target.Field38, target.DamageSource, ud.Field76, ud.Field75, ud.Field21)
+						hit, target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.Field76, ud.Field75, ud.Field21)
 				}
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: target=%p source=%p HP=200->%d->%d->%d; live fractional carry", target, source, wantHealth[0], wantHealth[1], wantHealth[2])

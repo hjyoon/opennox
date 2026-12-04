@@ -60,7 +60,7 @@ func TestDoorSoundOriginal53AC50(t *testing.T) {
 				}
 				calls++
 			}})
-			if calls != 1 || update.SyncedDirection != update.CurrentDirection || door.Field38 != ^uint32(0) || door.IsUpdatable != 0 {
+			if calls != 1 || update.SyncedDirection != update.CurrentDirection || door.PendingSyncMask != ^uint32(0) || door.IsUpdatable != 0 {
 				t.Fatal("original sound phase did not retain door synchronization/removal")
 			}
 			if door.ObjClass != object.Class(c.Cls) || door.ObjSubClass != object.SubClass(c.Subclass) || door.Material != c.Material || door.UpdateData != unsafe.Pointer(update) {

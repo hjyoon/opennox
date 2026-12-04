@@ -138,7 +138,7 @@ func TestPlayerDamageItemsNative4E2180RegisteredArmorDamage(t *testing.T) {
 						t.Fatalf("hit=%d raw=%d HP=%d carry=%g, want HP=%d carry=%g", hit, damage, itemHP.Cur, carry, tc.health[hit], wantCarry)
 					}
 					if itemHP.Cur != beforeHP {
-						if item.DamageSource != effective || item.DamageType != uint32(tc.typ) || item.DamageFrame != 1400 || item.DamageOrigin != effective.PrevPos || item.Field38 != math.MaxUint32 {
+						if item.DamageSource != effective || item.DamageType != uint32(tc.typ) || item.DamageFrame != 1400 || item.DamageOrigin != effective.PrevPos || item.PendingSyncMask != math.MaxUint32 {
 							t.Fatal("registered ArmorDamage/default HP attribution")
 						}
 						if playerOwner {

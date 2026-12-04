@@ -389,7 +389,7 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 	obj.SpeedBase = t.SpeedBase
 	obj.SpeedBonus = t.SpeedBonus
 	obj.HealthData = nil
-	obj.Field38 = math.MaxUint32
+	obj.PendingSyncMask = math.MaxUint32
 	obj.TypeInd = uint16(t.Ind())
 	if t.Health() != nil {
 		data := s.newHealthData()
@@ -681,86 +681,86 @@ type Object struct {
 	BounceScaleBits uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
 	Mass            float32      // 30, 120
 
-	Direction1     Dir16                      // 31, 124
-	Direction2     Dir16                      // 31, 126
-	Field32        uint32                     // 32, 128, TODO: some frame/timestamp
-	Field33        uint32                     // 33, 132
-	Field34        uint32                     // 34, 136, TODO: some frame/timestamp
-	Field35        uint32                     // 35, 140
-	Field36        uint32                     // 36, 144
-	Field37        uint32                     // 37, 148
-	Field38        uint32                     // 38, 152
-	ReferencePos   types.Pointf               // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.
-	WarpDestXBits  uint32                     // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
-	WarpDestYBits  uint32                     // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
-	Shape          Shape                      // 43, 172
-	ZSize1         float32                    // 56, 224
-	ZSize2         float32                    // 57, 228
-	CollideP1      types.Pointf               // 58, 232
-	CollideP2      types.Pointf               // 60, 240
-	Field62        [getInRectStackSize]uint32 // 62, 248
-	legacyMapIndex [21]uint32                 // 64, 256; original ABI32 slots, runtime state is owned by serverMap
-	Buffs          uint32                     // 85, 340
-	BuffsDur       [32]uint16                 // 86, 344
-	BuffsPower     [32]uint8                  // 102, 408
-	Field110       uint32                     // 110, 440
-	ObjNext        *Object                    // 111, 444
-	ObjPrev        *Object                    // 112, 448
-	DeletedNext    *Object                    // 113, 452
-	DeletedAt      uint32                     // 114, 456
+	Direction1         Dir16                      // 31, 124
+	Direction2         Dir16                      // 31, 126
+	Field32            uint32                     // 32, 128, TODO: some frame/timestamp
+	SyncAnimFrame      uint32                     // PE32 offset 132. The animation frame reported by 004D81F0, stored at 004E4892.
+	Field34            uint32                     // 34, 136, TODO: some frame/timestamp
+	HostilityDirtyMask uint32                     // PE32 offset 140. Recipients with pending hostility changes, tested at 0051945E.
+	HostilityMask      uint32                     // PE32 offset 144. Hostile recipients, read at 00519466.
+	KnownPlayerMask    uint32                     // PE32 offset 148. Recipients that know this object, tested at 0051952B.
+	PendingSyncMask    uint32                     // PE32 offset 152. Recipients awaiting object updates, tested at 00519491.
+	ReferencePos       types.Pointf               // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.
+	WarpDestXBits      uint32                     // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
+	WarpDestYBits      uint32                     // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
+	Shape              Shape                      // 43, 172
+	ZSize1             float32                    // 56, 224
+	ZSize2             float32                    // 57, 228
+	CollideP1          types.Pointf               // 58, 232
+	CollideP2          types.Pointf               // 60, 240
+	Field62            [getInRectStackSize]uint32 // 62, 248
+	legacyMapIndex     [21]uint32                 // 64, 256; original ABI32 slots, runtime state is owned by serverMap
+	Buffs              uint32                     // 85, 340
+	BuffsDur           [32]uint16                 // 86, 344
+	BuffsPower         [32]uint8                  // 102, 408
+	Field110           uint32                     // 110, 440
+	ObjNext            *Object                    // 111, 444
+	ObjPrev            *Object                    // 112, 448
+	DeletedNext        *Object                    // 113, 452
+	DeletedAt          uint32                     // 114, 456
 
 	CollisionNextPE32   uint32 // PE32 offset 460. Original collision link, with the removal marker set by 005375F8.
 	CollisionQueueFlags uint32 // PE32 offset 464. Bit 0 indicates queue membership at 00537584.
 	ShadowNextPE32      uint32 // PE32 offset 468. Original shadow successor stored by 004DA9C8.
 	ShadowPrevPE32      uint32 // PE32 offset 472. Original shadow predecessor stored by 004DA9D8.
 
-	UpdatableNext *Object        // 119, 476
-	UpdatablePrev *Object        // 120, 480
-	IsUpdatable   uint32         // 121, 484
-	Weight        uint8          // 122, 488
-	Field122_1    uint8          // 122, 489
-	CarryCapacity uint16         // 122, 490
-	InvHolder     *Object        // 123, 492
-	InvNextItem   *Object        // 124, 496
-	InvPrevItem   *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
-	InvFirstItem  *Object        // 126, 504
-	ObjOwner      *Object        // 127, 508
-	OwnedNext     *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
-	OwnedFirst    *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
-	DamageSource  *Object        // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
-	DamageType    uint32         // PE32 offset 524. Raw damage type written at 004E0F94.
-	DamageOrigin  types.Pointf   // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
-	DamageFrame   uint32         // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
-	Poison540     byte           // 135, 540
-	Field541      byte           // 135, 541
-	Field542      uint16         // 135, 542
-	SpeedCur      float32        // 136, 544
-	SpeedBase     float32        // 137, 548
-	SpeedBonus    float32        // 138, 552
-	HealthData    *HealthData    // 139, 556
-	Field140      [32]uint32     // 140, 560
-	Init          unsafe.Pointer // 172, 688
-	InitData      unsafe.Pointer // 173, 692
-	Collide       unsafe.Pointer // 174, 696; func(*Object, *Object, int)
-	CollideData   unsafe.Pointer // 175, 700
-	Xfer          unsafe.Pointer // 176, 704; func(*Object, int) int
-	Pickup        PickupFuncPtr  // 177, 708
-	Drop          DropFuncPtr    // 178, 712
-	Damage        unsafe.Pointer // 179, 716; func(target, source, attacker *Object, damage int32, damageType uint32) int32
-	DamageSound   unsafe.Pointer // 180, 720
-	Death         unsafe.Pointer // 181, 724
-	DeathData     unsafe.Pointer // 182, 728
-	Use           UseFuncPtr     // 183, 732
-	UseData       UseDataPtr     // 184, 736
-	Field185      uint32         // 185, 740
-	Update        unsafe.Pointer // 186, 744; func(*Object)
-	UpdateData    unsafe.Pointer // 187, 748
-	Field188      uint32         // 188, 752
-	Field189      unsafe.Pointer // 189, 756
-	ScriptVars    unsafe.Pointer // 190, 760; []uint32
-	ScriptPickup  ScriptCallback // 191, 764
-	serverHandle  uintptr        // EXT
-	objectHandle  uintptr        // EXT
+	UpdatableNext      *Object        // 119, 476
+	UpdatablePrev      *Object        // 120, 480
+	IsUpdatable        uint32         // 121, 484
+	Weight             uint8          // 122, 488
+	Field122_1         uint8          // 122, 489
+	CarryCapacity      uint16         // 122, 490
+	InvHolder          *Object        // 123, 492
+	InvNextItem        *Object        // 124, 496
+	InvPrevItem        *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
+	InvFirstItem       *Object        // 126, 504
+	ObjOwner           *Object        // 127, 508
+	OwnedNext          *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
+	OwnedFirst         *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
+	DamageSource       *Object        // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
+	DamageType         uint32         // PE32 offset 524. Raw damage type written at 004E0F94.
+	DamageOrigin       types.Pointf   // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
+	DamageFrame        uint32         // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
+	Poison540          byte           // 135, 540
+	Field541           byte           // 135, 541
+	Field542           uint16         // 135, 542
+	SpeedCur           float32        // 136, 544
+	SpeedBase          float32        // 137, 548
+	SpeedBonus         float32        // 138, 552
+	HealthData         *HealthData    // 139, 556
+	RecipientSyncFlags [32]uint32     // PE32 offset 560. Per-recipient baseline and pending field masks, updated by 004E4500.
+	Init               unsafe.Pointer // 172, 688
+	InitData           unsafe.Pointer // 173, 692
+	Collide            unsafe.Pointer // 174, 696; func(*Object, *Object, int)
+	CollideData        unsafe.Pointer // 175, 700
+	Xfer               unsafe.Pointer // 176, 704; func(*Object, int) int
+	Pickup             PickupFuncPtr  // 177, 708
+	Drop               DropFuncPtr    // 178, 712
+	Damage             unsafe.Pointer // 179, 716; func(target, source, attacker *Object, damage int32, damageType uint32) int32
+	DamageSound        unsafe.Pointer // 180, 720
+	Death              unsafe.Pointer // 181, 724
+	DeathData          unsafe.Pointer // 182, 728
+	Use                UseFuncPtr     // 183, 732
+	UseData            UseDataPtr     // 184, 736
+	Field185           uint32         // 185, 740
+	Update             unsafe.Pointer // 186, 744; func(*Object)
+	UpdateData         unsafe.Pointer // 187, 748
+	Field188           uint32         // 188, 752
+	Field189           unsafe.Pointer // 189, 756
+	ScriptVars         unsafe.Pointer // 190, 760; []uint32
+	ScriptPickup       ScriptCallback // 191, 764
+	serverHandle       uintptr        // EXT
+	objectHandle       uintptr        // EXT
 }
 
 func (obj *Object) CObj() unsafe.Pointer {
@@ -1467,11 +1467,11 @@ func (obj *Object) FindOwnerChainPlayer() *Object {
 }
 
 func (obj *Object) NeedSync() { // nox_xxx_unitNeedSync_4E44F0
-	obj.Field38 = math.MaxUint32
+	obj.PendingSyncMask = math.MaxUint32
 }
 
 func (obj *Object) MakeUnseen() { // nox_xxx_objectMakeUnseenByNoone_4E44E0
-	obj.Field38 = 0
+	obj.PendingSyncMask = 0
 }
 
 func (obj *Object) SetDialogPortrait(name string) {
@@ -1765,9 +1765,9 @@ func (obj *Object) Sub547DB0(p *types.Pointf) bool {
 func (s *Server) Sub4DE4D0(index int) {
 	bit := uint32(1) << (uint32(index) & 31)
 	for it := s.Objs.First(); it != nil; it = it.Next() {
-		it.Field38 |= bit
+		it.PendingSyncMask |= bit
 		if (it.ObjFlags&0x20) == 0 && (it.ObjClass&0x20400006) == 0 {
-			it.Field37 &^= bit
+			it.KnownPlayerMask &^= bit
 		}
 	}
 }
@@ -1841,12 +1841,12 @@ func (obj *Object) GetOwnerUnit() *Object {
 	return nil
 }
 
-func (obj *Object) HasSyncData(key uint32) bool { // nox_xxx_objectHasSyncData_4E4C90
+func (obj *Object) HasSyncData(fieldMask uint32) bool { // nox_xxx_objectHasSyncData_4E4C90
 	s := obj.Server()
 	typ := s.Types.ByInd(int(obj.TypeInd))
-	switch key {
+	switch fieldMask {
 	case 0x1:
-		return obj.Field33 != 0
+		return obj.SyncAnimFrame != 0
 	case 0x2:
 		health := obj.HealthData
 		if health == nil {
@@ -1876,17 +1876,19 @@ func (obj *Object) HasSyncData(key uint32) bool { // nox_xxx_objectHasSyncData_4
 	}
 }
 
-func (obj *Object) Sub_4E4500(val1 uint32, val2 uint32, set bool) {
-	for i := range obj.Field140 {
-		if set {
-			obj.Field140[i] |= val2
+// UpdateSyncFlags_4E4500 records a field's difference from its baseline and
+// marks updates for recipients that already know the object.
+func (obj *Object) UpdateSyncFlags_4E4500(dirtyMask uint32, baselineMask uint32, present bool) {
+	for i := range obj.RecipientSyncFlags {
+		if present {
+			obj.RecipientSyncFlags[i] |= baselineMask
 		} else {
-			obj.Field140[i] &^= val2
+			obj.RecipientSyncFlags[i] &^= baselineMask
 		}
-		if obj.Field37&uint32(1<<i) != 0 {
-			obj.Field140[i] |= val1
-		} else if obj.Field140[i]&val2 == 0 {
-			obj.Field140[i] &^= val1
+		if obj.KnownPlayerMask&uint32(1<<i) != 0 {
+			obj.RecipientSyncFlags[i] |= dirtyMask
+		} else if obj.RecipientSyncFlags[i]&baselineMask == 0 {
+			obj.RecipientSyncFlags[i] &^= dirtyMask
 		}
 	}
 }
@@ -1899,14 +1901,14 @@ func (obj *Object) SetOnOff(enabled bool) { // nox_xxx_unitSetOnOff_4E4670
 		obj.ObjFlags &^= object.FlagEnabled
 	}
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.Field140 {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x40000
+		for i := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x40000
 		}
 	} else {
 		// GAME.EXE makes one redundant type lookup before HasSyncData.
 		// Its result is overwritten, and HasSyncData repeats the lookup.
 		changed := obj.HasSyncData(4)
-		obj.Sub_4E4500(0x40000, 4, changed)
+		obj.UpdateSyncFlags_4E4500(0x40000, 4, changed)
 	}
 }
 
@@ -1919,25 +1921,25 @@ func (obj *Object) Raise(z float32) { // nox_xxx_unitRaise_4E46F0
 	obj.NeedSync()
 	obj.ZVal = z
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.Field140 {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x400000
+		for i := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x400000
 		}
 	} else {
 		changed := obj.HasSyncData(0x40)
-		obj.Sub_4E4500(0x400000, 0x40, changed)
+		obj.UpdateSyncFlags_4E4500(0x400000, 0x40, changed)
 	}
 }
 
 func (obj *Object) MarkAnimFrame(frame uint32) { // nox_xxx_servMarkObjAnimFrame_4E4880
 	obj.NeedSync()
-	obj.Field33 = frame
+	obj.SyncAnimFrame = frame
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.Field140 {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x10000
+		for i := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x10000
 		}
 	} else {
 		changed := obj.HasSyncData(1)
-		obj.Sub_4E4500(0x10000, 1, changed)
+		obj.UpdateSyncFlags_4E4500(0x10000, 1, changed)
 	}
 }
 
@@ -1949,12 +1951,12 @@ func (obj *Object) SetXStatus(a2 uint32) { // nox_xxx_unitSetXStatus_4E4800
 	obj.NeedSync()
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
 		for i := 0; i < 32; i++ {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x80000
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x80000
 		}
 	} else {
 		// GAME.EXE performs one redundant type lookup before HasSyncData.
 		v5 := obj.HasSyncData(0x8)
-		obj.Sub_4E4500(0x80000, 0x8, v5)
+		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, v5)
 	}
 }
 
@@ -1968,13 +1970,13 @@ func (obj *Object) UnsetXStatus(a2 uint32) { // nox_xxx_unitUnsetXStatus_4E4780
 	}
 	obj.NeedSync()
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.Field140 {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x80000
+		for i := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x80000
 		}
 	} else {
 		// GAME.EXE performs one redundant type lookup before HasSyncData.
 		v5 := obj.HasSyncData(0x8)
-		obj.Sub_4E4500(0x80000, 0x8, v5)
+		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, v5)
 	}
 }
 
@@ -1988,13 +1990,13 @@ func (obj *Object) SetBuffFlags(flags uint32, resetPlayerProtection func(*Player
 		resetPlayerProtection(obj.UpdateDataPlayer().Player, flags)
 	}
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.Field140 {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x800000
+		for i := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x800000
 		}
 	} else {
 		// GAME.EXE performs one redundant type lookup before HasSyncData.
 		changed := obj.HasSyncData(0x80)
-		obj.Sub_4E4500(0x800000, 0x80, changed)
+		obj.UpdateSyncFlags_4E4500(0x800000, 0x80, changed)
 	}
 }
 
@@ -2019,12 +2021,12 @@ func (obj *Object) SetModifierAttrs(attrs *ModifierInitData, teamBase uint32) bo
 	obj.NeedSync()
 	*obj.InitDataModifier() = *attrs
 	if obj.Class().HasAny(specialClasses) {
-		for i := range obj.Field140 {
-			obj.Field140[i] = obj.Field140[i]&0xFFFFF000 | 0x02000000
+		for i := range obj.RecipientSyncFlags {
+			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x02000000
 		}
 	} else {
 		changed := obj.HasSyncData(0x200)
-		obj.Sub_4E4500(0x02000000, 0x200, changed)
+		obj.UpdateSyncFlags_4E4500(0x02000000, 0x200, changed)
 	}
 	return true
 }
@@ -2097,9 +2099,11 @@ func (obj *Object) OwnedObjects() []*Object {
 	}
 	return out
 }
-func (obj *Object) AllMask140() {
-	for i := range obj.Field140 {
-		obj.Field140[i] &= 0xFFF
+
+// ClearPendingSyncFlags_527E00 keeps the low twelve baseline bits for each recipient.
+func (obj *Object) ClearPendingSyncFlags_527E00() {
+	for i := range obj.RecipientSyncFlags {
+		obj.RecipientSyncFlags[i] &= 0xFFF
 	}
 }
 

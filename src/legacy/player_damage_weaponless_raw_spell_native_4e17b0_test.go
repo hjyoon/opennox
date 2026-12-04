@@ -52,7 +52,7 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Pairs(t *testing.T) {
 					target.Buffs, source.Buffs = 0, 0
 					source.PosVec, source.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
 					for hit, want := range []uint16{191, 182, 173} {
-						if !objectDamageDispatchCallNative(target, source, nil, 9, typ) || target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.Field38 != math.MaxUint32 ||
+						if !objectDamageDispatchCallNative(target, source, nil, 9, typ) || target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.PendingSyncMask != math.MaxUint32 ||
 							target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
 							t.Fatalf("hit=%d HP=%d/%d source/type=%p/%d", hit, target.HealthData.Cur, want, target.DamageSource, target.DamageType)
 						}

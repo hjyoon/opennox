@@ -81,7 +81,7 @@ func TestPlayerDamageNPCCachedLiveNative4E17B0ElectricCRecords(t *testing.T) {
 			}
 			if h, result := server.PlayerDamageNative4E17B0(target, source, source, 3, typ, r); !h || !result || calls != 1 || health.Cur != 17 ||
 				old.Field1 != math.Float32bits(-0.5) || live.Field1 != math.Float32bits(0.25) || live.Field547 != 2 || live.Field546 != uint32(typ) || live.Field523_2 != 2 ||
-				target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.Field38 != math.MaxUint32 ||
+				target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.PendingSyncMask != math.MaxUint32 ||
 				live.StatusFlags != 0x20000000|object.MonStatusInjured || *source != beforeSource || *playerUpdate != beforePlayerUpdate || *player != beforePlayer {
 				t.Fatalf("C-owned NPC carry: handled/result=%t/%t HP=%d old carry=%g live carry=%g calls=%d", h, result, health.Cur, math.Float32frombits(old.Field1), math.Float32frombits(live.Field1), calls)
 			}

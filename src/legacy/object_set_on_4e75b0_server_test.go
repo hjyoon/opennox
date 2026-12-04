@@ -10,9 +10,9 @@ import (
 
 func TestObjectSetOnNative4E75B0UpdatesNativeObject(t *testing.T) {
 	obj := &server.Object{
-		ObjClass: object.ClassClientPersist | object.ClassElevator | object.ClassFire,
-		ObjFlags: object.FlagActive | object.FlagNoCollide,
-		Field37:  0x13579bdf,
+		ObjClass:        object.ClassClientPersist | object.ClassElevator | object.ClassFire,
+		ObjFlags:        object.FlagActive | object.FlagNoCollide,
+		KnownPlayerMask: 0x13579bdf,
 	}
 	audioCalls := 0
 	helperCalls := 0
@@ -38,8 +38,8 @@ func TestObjectSetOnNative4E75B0UpdatesNativeObject(t *testing.T) {
 	if !obj.ObjFlags.Has(object.FlagEnabled) || obj.ObjFlags.Has(object.FlagNoCollide) || !obj.ObjFlags.Has(object.FlagActive) {
 		t.Fatalf("flags = %#x, want Enabled+Active and no NoCollide", obj.ObjFlags)
 	}
-	if obj.Field37 != 0x13579bdf {
-		t.Fatalf("neighboring field changed: %#x", obj.Field37)
+	if obj.KnownPlayerMask != 0x13579bdf {
+		t.Fatalf("neighboring field changed: %#x", obj.KnownPlayerMask)
 	}
 }
 

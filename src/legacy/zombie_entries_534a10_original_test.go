@@ -73,7 +73,7 @@ func TestZombieEntriesOriginalNativeC534A10(t *testing.T) {
 			delta := (uintptr(0x80) - uintptr(base)) & 255
 			unit := (*server.Object)(unsafe.Add(base, delta))
 			start := uintptr(32) + delta
-			*unit = server.Object{TypeInd: i.Type, ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), Field37: 0x55667788, Field38: 0x11223344}
+			*unit = server.Object{TypeInd: i.Type, ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 			udFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.MonsterUpdateData{}))
 			ud := (*server.MonsterUpdateData)(unsafe.Pointer(&udFrame[32]))
 			*ud = server.MonsterUpdateData{}

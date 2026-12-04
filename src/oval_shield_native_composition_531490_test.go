@@ -205,8 +205,8 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 			allowed[i] = true
 		}
 	}
-	allow(unsafe.Pointer(&source.Object.Field38), unsafe.Sizeof(source.Object.Field38))
-	allow(unsafe.Pointer(&source.Object.Field140), unsafe.Sizeof(source.Object.Field140))
+	allow(unsafe.Pointer(&source.Object.PendingSyncMask), unsafe.Sizeof(source.Object.PendingSyncMask))
+	allow(unsafe.Pointer(&source.Object.RecipientSyncFlags), unsafe.Sizeof(source.Object.RecipientSyncFlags))
 	allow(unsafe.Pointer(&source.Object.Buffs), unsafe.Sizeof(source.Object.Buffs))
 	for _, enchant := range []server.EnchantID{shield, server.ENCHANT_INVISIBLE} {
 		allow(unsafe.Pointer(&source.Object.BuffsDur[enchant]), unsafe.Sizeof(source.Object.BuffsDur[enchant]))

@@ -100,7 +100,7 @@ func TestDefaultDamageNPCSwordExplosionNative4E0B30(t *testing.T) {
 							t.Fatalf("actual C EXPLOSION hit=%d HP=%d/%d marker=%d/%d", hit, hp.Cur, want, u.Field547, marker)
 						}
 						if defense != "invulnerable" {
-							if v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.Field38 != math.MaxUint32 || u.Field546 != 1174 || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (!playerSource && au.PendingHitFrame != 1400) {
+							if v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.Field546 != 1174 || u.Field523_2 != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (!playerSource && au.PendingHitFrame != 1400) {
 								t.Fatal("actual C weapon attribution/position/state lost")
 							}
 						} else if v.DamageSource != nil || v.DamageFrame != 0 || u.Field546 != 77 || u.Field523_2 != 88 || u.StatusFlags != 0 || au.PendingHitFrame != 0 {

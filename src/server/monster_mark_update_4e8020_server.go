@@ -19,17 +19,17 @@ func monsterMarkUpdateNative4E8020(
 			return player.PlayerUnit
 		},
 		isHostile: deps.isHostile,
-		loadField36: func(obj *Object) uint32 {
-			return obj.Field36
+		loadHostilityMask: func(obj *Object) uint32 {
+			return obj.HostilityMask
 		},
-		loadField35: func(obj *Object) uint32 {
-			return obj.Field35
+		loadHostilityDirtyMask: func(obj *Object) uint32 {
+			return obj.HostilityDirtyMask
 		},
-		storeField36: func(obj *Object, value uint32) {
-			obj.Field36 = value
+		storeHostilityMask: func(obj *Object, value uint32) {
+			obj.HostilityMask = value
 		},
-		storeField35: func(obj *Object, value uint32) {
-			obj.Field35 = value
+		storeHostilityDirtyMask: func(obj *Object, value uint32) {
+			obj.HostilityDirtyMask = value
 		},
 		nextPlayer: deps.nextPlayer,
 	})

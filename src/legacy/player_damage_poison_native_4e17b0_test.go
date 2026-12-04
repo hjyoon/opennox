@@ -66,7 +66,7 @@ func TestPlayerDamagePoisonNativeCallback4E17B0MonsterHP(t *testing.T) {
 				if health.Cur != 20 || update.Field547 != 0 || update.Field546 != 5 || target.DamageFrame != 77 || target.DamageOrigin != types.Ptf(31, 47) {
 					t.Fatal("immune poison tail changed")
 				}
-			} else if health.Cur != 19 || target.Field38 != math.MaxUint32 || update.Field547 != 2 || update.Field546 != 5 ||
+			} else if health.Cur != 19 || target.PendingSyncMask != math.MaxUint32 || update.Field547 != 2 || update.Field546 != 5 ||
 				target.DamageSource != nil || target.DamageType != 5 || target.DamageFrame != 1400 || target.DamageOrigin != (types.Pointf{}) || !update.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("NPC poison HP=%d marker=%d/%d frame=%d", health.Cur, update.Field546, update.Field547, target.DamageFrame)
 			}

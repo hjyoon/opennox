@@ -20,9 +20,9 @@ func SwitchUpdateRaw53B320(unit *Object, h SwitchUpdateRawRuntime53B320) uint8 {
 		}
 		return uint8(flags)
 	}
-	if unit.Field33 == 0 {
+	if unit.SyncAnimFrame == 0 {
 		h.NeedSync(unit)
-		unit.Field33 = 1
+		unit.SyncAnimFrame = 1
 	}
 	flags = unit.ObjFlags | object.FlagNoCollide
 	unit.ObjFlags = flags

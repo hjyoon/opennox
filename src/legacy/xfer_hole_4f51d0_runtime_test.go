@@ -324,8 +324,8 @@ func TestHoleXferNativeRead4F51D0PreservesNativePointersAndEntryCaches(t *testin
 	object.ScriptPickup.Func = -1
 	object.CollideData = unsafe.Pointer(data)
 	object.Field189 = scriptData
-	for index := range object.Field140 {
-		object.Field140[index] = 0xa5000abc | uint32(index<<12)
+	for index := range object.RecipientSyncFlags {
+		object.RecipientSyncFlags[index] = 0xa5000abc | uint32(index<<12)
 	}
 
 	for name, pointer := range map[string]unsafe.Pointer{

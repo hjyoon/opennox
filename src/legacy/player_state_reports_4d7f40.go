@@ -18,7 +18,7 @@ func sub_4D81A0(player *nox_object_t) {
 
 //export nox_xxx_netReportAnimFrame_4D81F0
 func nox_xxx_netReportAnimFrame_4D81F0(recipient C.int, object *nox_object_t) C.int {
-	return C.int(GetServer().S().Nox_xxx_netReportAnimFrame_4D81F0(int(recipient), asObjectS(object)))
+	return C.int(GetServer().S().NetReportAnimFrame_4D81F0(int(recipient), asObjectS(object)))
 }
 
 //export nox_xxx_netReportXStatus_4D8230

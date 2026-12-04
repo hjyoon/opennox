@@ -66,7 +66,7 @@ func TestDefaultDamageLiveFrameNative4E0B30CRecords(t *testing.T) {
 				srv.SetFrame(frame)
 			}
 			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 3, object.DamageBlade, r) || calls != 1 || health.Cur != 17 ||
-				target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != frame || target.Field38 != math.MaxUint32 ||
+				target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != frame || target.PendingSyncMask != math.MaxUint32 ||
 				update.StatusFlags != 0x40000000|object.MonStatusInjured || update.Field547 != 1 || update.Field546 != 777 {
 				t.Fatalf("native live Frame: HP=%d frame=%#x want=%#x calls=%d latch=%d", health.Cur, target.DamageFrame, frame, calls, update.Field547)
 			}

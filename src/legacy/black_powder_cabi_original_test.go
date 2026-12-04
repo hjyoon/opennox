@@ -103,7 +103,7 @@ func TestBlackPowderCEntryOriginal(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 				t.Fatal("native C object below 4 GiB")
 			}
-			*source = server.Object{PosVec: rigidNativePoint(i.Position), Field32: i.Creation, Field34: i.Fuse, Field38: 0x11223344, ObjFlags: 0x40}
+			*source = server.Object{PosVec: rigidNativePoint(i.Position), Field32: i.Creation, Field34: i.Fuse, PendingSyncMask: 0x11223344, ObjFlags: 0x40}
 			want := bytes.Clone(p)
 			binary.LittleEndian.PutUint32(want[32+unsafe.Offsetof(source.Field34):], row.Objects[0][3])
 			srv.SetFrame(i.Frame)

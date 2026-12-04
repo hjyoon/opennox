@@ -122,14 +122,14 @@ func TestInventoryServPlaceNative4F36F0PreservesPointersResultAndLivePostState(t
 	deps.callPickup = func(
 		pickup PickupFuncPtr,
 		gotOwner, gotItem *Object,
-		arg3, arg4 int32,
+		reportPickup, reportEquip int32,
 	) int32 {
 		events = append(events, "pickup")
 		if pickup.Ptr != item.Pickup.Ptr || gotOwner != owner || gotItem != item {
 			t.Fatalf("pickup/objects = %p/%p/%p", pickup.Ptr, gotOwner, gotItem)
 		}
-		if arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-			t.Fatalf("args = %d/%d", arg3, arg4)
+		if reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+			t.Fatalf("args = %d/%d", reportPickup, reportEquip)
 		}
 		item.ObjFlags = object.FlagMarked | object.FlagNoCollide | object.FlagBelow
 		item.Collide = unsafe.Pointer(&liveCollideStorage)
@@ -179,9 +179,9 @@ func TestInventoryServPlaceNative4F36F0NilPickupUsesExactDefault(t *testing.T) {
 		t.Fatal("nil pickup called custom callback")
 		return 0
 	}
-	deps.defaultPickup = func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
-		if gotOwner != owner || gotItem != item || arg3 != -17 || arg4 != -23 {
-			t.Fatalf("default = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+	deps.defaultPickup = func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
+		if gotOwner != owner || gotItem != item || reportPickup != -17 || reportEquip != -23 {
+			t.Fatalf("default = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 		}
 		return math.MaxInt32
 	}

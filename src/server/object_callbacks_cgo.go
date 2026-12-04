@@ -70,8 +70,8 @@ func wrapForeignObjectDrop(cfnc unsafe.Pointer) DropFunc {
 }
 
 func wrapForeignObjectPickup(cfnc unsafe.Pointer) PickupFunc {
-	return func(who, it *Object, a3, a4 int) bool {
-		return callForeignObjectPickup(cfnc, who, it, uintptr(a3), uintptr(a4)) != 0
+	return func(owner, item *Object, reportPickup, reportEquip int) bool {
+		return callForeignObjectPickup(cfnc, owner, item, uintptr(reportPickup), uintptr(reportEquip)) != 0
 	}
 }
 
@@ -80,8 +80,8 @@ func callForeignObjectDamage(addr unsafe.Pointer, target, source, weapon *Object
 		uintptr(uint32(damage)), uintptr(uint32(typ))) != 0
 }
 
-func callForeignObjectPickup(addr unsafe.Pointer, who, it *Object, a3, a4 uintptr) int32 {
-	return int32(ccall.CallIntUPtr4(addr, uintptr(who.CObj()), uintptr(it.CObj()), a3, a4))
+func callForeignObjectPickup(addr unsafe.Pointer, owner, item *Object, reportPickup, reportEquip uintptr) int32 {
+	return int32(ccall.CallIntUPtr4(addr, uintptr(owner.CObj()), uintptr(item.CObj()), reportPickup, reportEquip))
 }
 
 func callForeignRespawnInit(addr unsafe.Pointer, item *Object, value uint32) {

@@ -121,10 +121,10 @@ func TestAudEventPickupNative4F3D50BindsPointersScalarsLiveTypeAndExactResult(t 
 	}
 	events := make([]string, 0, 2)
 	deps := defaultAudEventPickupNativeDeps4F3D50()
-	deps.defaultPickup = func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
+	deps.defaultPickup = func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
 		events = append(events, "default")
-		if gotOwner != owner || gotItem != item || arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+		if gotOwner != owner || gotItem != item || reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 		}
 		item.TypeInd = 7
 		return -91
@@ -180,9 +180,9 @@ func TestAudEventPickup4F3D50ServerBindingUsesOrderedTableAndAudio(t *testing.T)
 	owner := &Object{}
 	item := &Object{TypeInd: 18}
 	runtime := AudEventPickupRuntime4F3D50{
-		DefaultPickup: func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
-			if gotOwner != owner || gotItem != item || arg3 != 7 || arg4 != 11 {
-				t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+		DefaultPickup: func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
+			if gotOwner != owner || gotItem != item || reportPickup != 7 || reportEquip != 11 {
+				t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 			}
 			return math.MinInt32
 		},

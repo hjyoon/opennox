@@ -14,13 +14,13 @@ type pickupSpellBookTestObject4F3C60 struct {
 }
 
 type pickupSpellBookTestWorld4F3C60 struct {
-	gameFlagsResult int32
-	arg3, arg4      int32
-	defaultResult   int32
-	events          []string
-	faultAt         int
-	afterUse        func(*pickupSpellBookTestWorld4F3C60)
-	afterDefault    func(*pickupSpellBookTestWorld4F3C60)
+	gameFlagsResult           int32
+	reportPickup, reportEquip int32
+	defaultResult             int32
+	events                    []string
+	faultAt                   int
+	afterUse                  func(*pickupSpellBookTestWorld4F3C60)
+	afterDefault              func(*pickupSpellBookTestWorld4F3C60)
 }
 
 func pickupSpellBookTestName4F3C60(obj *pickupSpellBookTestObject4F3C60) string {
@@ -54,16 +54,16 @@ func (w *pickupSpellBookTestWorld4F3C60) hooks() pickupSpellBookHooks4F3C60[*pic
 			w.event(fmt.Sprintf("flags:%s=%02x", pickupSpellBookTestName4F3C60(item), value))
 			return value
 		},
-		loadArg4: func() int32 {
-			w.event(fmt.Sprintf("arg4=%08x", uint32(w.arg4)))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event(fmt.Sprintf("reportEquip=%08x", uint32(w.reportEquip)))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event(fmt.Sprintf("arg3=%08x", uint32(w.arg3)))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event(fmt.Sprintf("reportPickup=%08x", uint32(w.reportPickup)))
+			return w.reportPickup
 		},
-		defaultPickup: func(owner, item *pickupSpellBookTestObject4F3C60, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupSpellBookTestName4F3C60(owner), pickupSpellBookTestName4F3C60(item), uint32(arg3), uint32(arg4)))
+		defaultPickup: func(owner, item *pickupSpellBookTestObject4F3C60, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupSpellBookTestName4F3C60(owner), pickupSpellBookTestName4F3C60(item), uint32(reportPickup), uint32(reportEquip)))
 			if w.afterDefault != nil {
 				w.afterDefault(w)
 			}
@@ -85,8 +85,8 @@ func pickupSpellBookSuccessBuild4F3C60() (*pickupSpellBookTestWorld4F3C60, *pick
 	item := &pickupSpellBookTestObject4F3C60{name: "item", subClassLow: 0x80}
 	w := &pickupSpellBookTestWorld4F3C60{
 		gameFlagsResult: -1,
-		arg3:            math.MinInt32,
-		arg4:            math.MaxInt32,
+		reportPickup:    math.MinInt32,
+		reportEquip:     math.MaxInt32,
 		defaultResult:   math.MinInt32,
 	}
 	w.afterDefault = func(*pickupSpellBookTestWorld4F3C60) {
@@ -100,8 +100,8 @@ func pickupSpellBookSuccessTrace4F3C60() []string {
 		"game-flags=00001800",
 		"use:owner:item",
 		"flags:item=00",
-		"arg4=7fffffff",
-		"arg3=80000000",
+		"reportEquip=7fffffff",
+		"reportPickup=80000000",
 		"default:owner:item:80000000:7fffffff",
 		"subclass:item=81",
 		"audio:826:owner:0:00000000",
@@ -142,7 +142,7 @@ func TestPickupSpellBook4F3C60ForwardsFourArgsAndReloadsSubclass(t *testing.T) {
 func TestPickupSpellBook4F3C60UseCanDestroyItem(t *testing.T) {
 	owner := &pickupSpellBookTestObject4F3C60{name: "owner"}
 	item := &pickupSpellBookTestObject4F3C60{name: "item"}
-	w := &pickupSpellBookTestWorld4F3C60{gameFlagsResult: 1, arg3: 3, arg4: 4, defaultResult: -1}
+	w := &pickupSpellBookTestWorld4F3C60{gameFlagsResult: 1, reportPickup: 3, reportEquip: 4, defaultResult: -1}
 	w.afterUse = func(*pickupSpellBookTestWorld4F3C60) {
 		item.flagsLow = pickupSpellBookDestroyedFlagLow4F3C60
 	}
@@ -158,15 +158,15 @@ func TestPickupSpellBook4F3C60UseCanDestroyItem(t *testing.T) {
 func TestPickupSpellBook4F3C60ZeroSkipsUseSubclassAndAudio(t *testing.T) {
 	owner := &pickupSpellBookTestObject4F3C60{name: "owner"}
 	item := &pickupSpellBookTestObject4F3C60{name: "item", subClassLow: 1}
-	w := &pickupSpellBookTestWorld4F3C60{arg3: -3, arg4: -4}
+	w := &pickupSpellBookTestWorld4F3C60{reportPickup: -3, reportEquip: -4}
 	if got := pickupSpellBook4F3C60(owner, item, w.hooks()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	want := []string{
 		"game-flags=00001800",
 		"flags:item=00",
-		"arg4=fffffffc",
-		"arg3=fffffffd",
+		"reportEquip=fffffffc",
+		"reportPickup=fffffffd",
 		"default:owner:item:fffffffd:fffffffc",
 	}
 	if !reflect.DeepEqual(w.events, want) {

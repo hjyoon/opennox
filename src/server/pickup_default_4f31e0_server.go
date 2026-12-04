@@ -26,14 +26,14 @@ type pickupDefaultNativeDeps4F31E0 struct {
 
 func pickupDefaultNative4F31E0(
 	owner, item *Object,
-	report, ignored int32,
+	reportPickup, reportEquip int32,
 	deps pickupDefaultNativeDeps4F31E0,
 ) int32 {
 	return pickupDefault4F31E0(
 		owner,
 		item,
-		report,
-		ignored,
+		reportPickup,
+		reportEquip,
 		pickupDefaultHooks4F31E0[*Object, *Team, *PlayerUpdateData, *Player]{
 			gameFlagsCheck: deps.gameFlagsCheck,
 			itemHasTeam: func(item *Object) bool {
@@ -121,17 +121,17 @@ func pickupDefaultServerDeps4F31E0(
 // PickupDefault4F31E0 runs GAME.EXE's four-argument default-pickup callback
 // against native-width Object, Team, PlayerUpdateData, and Player layouts.
 // The fourth argument is preserved at the ABI boundary and intentionally
-// ignored by the reconstructed body.
+// reportEquip by the reconstructed body.
 func (s *Server) PickupDefault4F31E0(
 	owner, item *Object,
-	report, ignored int32,
+	reportPickup, reportEquip int32,
 	runtime PickupDefaultRuntime4F31E0,
 ) int32 {
 	return pickupDefaultNative4F31E0(
 		owner,
 		item,
-		report,
-		ignored,
+		reportPickup,
+		reportEquip,
 		pickupDefaultServerDeps4F31E0(s, runtime),
 	)
 }

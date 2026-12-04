@@ -38,7 +38,7 @@ func ClientQuickbarSnapshot() (entries [25][2]uint32, row int, ok bool) {
 func Mix_MouseKeyboardWeaponRoll(a1 *server.Object, a2 int8) int {
 	return int(weaponRollNative10001EE0(a1, a2, weaponRollNativeDeps10001EE0{
 		loadWeaponFlags: objectNPCWeaponEquipFlags,
-		classCanUse:     Nox_xxx_playerClassCanUseItem_57B3D0,
+		classCanUse:     PlayerClassCanUseItem_57B3D0,
 		checkStrength:   PlayerMeetsItemStrength_4F3180,
 		tryDequip:       Nox_xxx_playerTryDequip_4F2FB0,
 		tryEquip:        Nox_xxx_playerTryEquip_4F2F70,

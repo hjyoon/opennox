@@ -8,7 +8,7 @@ func playerRespawnItemRuntime4EF750() server.PlayerRespawnItemRuntime4EF750 {
 			setObjectModifierAttrs4E4990(item, attrs)
 		},
 		PlaceInventory: func(player, item *server.Object, pickupReport, equipReport int32) bool {
-			return Nox_xxx_inventoryServPlace_4F36F0(
+			return PlaceInventoryItem_4F36F0(
 				player,
 				item,
 				int(pickupReport),

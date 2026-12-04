@@ -16,7 +16,7 @@ type pickupTrapNativeDeps4F3510 struct {
 
 func pickupTrapNative4F3510(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupTrapNativeDeps4F3510,
 ) int32 {
 	return pickupTrap4F3510(
@@ -24,11 +24,11 @@ func pickupTrapNative4F3510(
 		item,
 		pickupTrapHooks4F3510[*Object]{
 			hasOwner: deps.hasOwner,
-			loadArg4: func() int32 {
-				return arg4
+			loadEquipReport: func() int32 {
+				return reportEquip
 			},
-			loadArg3: func() int32 {
-				return arg3
+			loadPickupReport: func() int32 {
+				return reportPickup
 			},
 			defaultPickup: deps.defaultPickup,
 			loadOwnerClassLow: func(owner *Object) uint8 {
@@ -53,8 +53,8 @@ func pickupTrapServerDeps4F3510(
 			}
 			return 0
 		},
-		defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, item, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 		audio: func(id uint32, owner *Object, kind int32, code uint32) {
 			s.Audio.EventObj(sound.ID(id), owner, int(kind), code)
@@ -66,14 +66,14 @@ func pickupTrapServerDeps4F3510(
 // callback to native-width Object owner links, class, NetCode, and audio paths.
 func (s *Server) PickupTrap4F3510(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupTrapRuntime4F3510,
 ) int32 {
 	return pickupTrapNative4F3510(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupTrapServerDeps4F3510(s, runtime),
 	)
 }

@@ -13,27 +13,27 @@ var (
 	cheatAllowAll = false
 )
 
-func nox_xxx_inventoryServPlace_4F36F0(obj *server.Object, it *server.Object, a3 int, a4 int) bool {
+func placeInventoryItem_4F36F0(owner *server.Object, item *server.Object, reportPickup int, reportEquip int) bool {
 	s := noxServer
-	return nox_xxx_inventoryServPlaceRaw_4F36F0(
+	return placeInventoryItemRaw_4F36F0(
 		s,
-		obj,
-		it,
-		int32(a3),
-		int32(a4),
+		owner,
+		item,
+		int32(reportPickup),
+		int32(reportEquip),
 	) != 0
 }
 
-func nox_xxx_inventoryServPlaceRaw_4F36F0(
+func placeInventoryItemRaw_4F36F0(
 	s *Server,
-	obj, it *server.Object,
-	a3, a4 int32,
+	owner, item *server.Object,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return s.S().InventoryServPlace4F36F0(
-		obj,
-		it,
-		a3,
-		a4,
+	return s.S().PlaceInventoryItem4F36F0(
+		owner,
+		item,
+		reportPickup,
+		reportEquip,
 		server.InventoryServPlaceRuntime4F36F0{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 			RefreshCollide: func(item *server.Object) {
@@ -46,13 +46,13 @@ func nox_xxx_inventoryServPlaceRaw_4F36F0(
 	)
 }
 
-func nox_xxx_pickupDefault_4F31E0(obj, item *server.Object, a3, a4 int) bool {
+func pickupDefault_4F31E0(owner, item *server.Object, reportPickup, reportEquip int) bool {
 	s := noxServer
 	return s.S().PickupDefault4F31E0(
-		obj,
+		owner,
 		item,
-		int32(a3),
-		int32(a4),
+		int32(reportPickup),
+		int32(reportEquip),
 		pickupDefaultRuntime4F31E0(s),
 	) != 0
 }
@@ -60,58 +60,58 @@ func nox_xxx_pickupDefault_4F31E0(obj, item *server.Object, a3, a4 int) bool {
 func pickupDefaultRuntime4F31E0(s *Server) server.PickupDefaultRuntime4F31E0 {
 	return server.PickupDefaultRuntime4F31E0{
 		DeleteWorldObject: s.ObjectDeleteLast,
-		InventoryPut: func(owner, item *server.Object, report int32) {
-			legacy.Nox_xxx_inventoryPutImpl_4F3070(owner, item, int(report))
+		InventoryPut: func(owner, item *server.Object, reportPickup int32) {
+			legacy.PutInventoryItem_4F3070(owner, item, int(reportPickup))
 		},
 	}
 }
 
-func nox_xxx_pickupFood_4F3350(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupFood_4F3350(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupFood4F3350(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupFoodRuntime4F3350{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 		},
 	)
 }
 
-func nox_xxx_pickupUse_4F34D0(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupUseItem_4F34D0(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupUse4F34D0(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupUseRuntime4F34D0{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 		},
 	)
 }
 
-func nox_xxx_pickupTrap_4F3510(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupTrap_4F3510(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupTrap4F3510(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupTrapRuntime4F3510{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 		},
 	)
 }
 
-func nox_xxx_pickupTreasure_4F3580(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupTreasure_4F3580(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupTreasure4F3580(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupTreasureRuntime4F3580{
 			DefaultPickup:      pickupDefaultRuntime4F31E0(s),
 			TreasureMax:        legacy.Nox_xxx_scavengerTreasureMax_4D1600,
@@ -124,9 +124,9 @@ func nox_xxx_pickupTreasure_4F3580(obj, item *server.Object, a3, a4 int32) int32
 // service TreasurePickup uses when an unteamed player completes Scavenger.
 // The scalar match-state helpers remain legacy-owned, while Player and Team
 // iteration and every object/update/player access stay native-width.
-func (s *Server) playerIncrementElimDeath4D8D40(obj *server.Object) {
-	class := uint8(obj.ObjClass)
-	update := (*server.PlayerUpdateData)(obj.UpdateData)
+func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
+	class := uint8(playerUnit.ObjClass)
+	update := (*server.PlayerUpdateData)(playerUnit.UpdateData)
 	if class&uint8(object.ClassPlayer) == 0 {
 		return
 	}
@@ -172,46 +172,46 @@ func (s *Server) startEliminationCountdown4D8D40() {
 
 // PlayerIncrementElimDeath4D8D40 exposes the native-pointer service to the
 // legacy ABI bridge without routing Object through the original IA-32 int.
-func (s *Server) PlayerIncrementElimDeath4D8D40(obj *server.Object) {
-	s.playerIncrementElimDeath4D8D40(obj)
+func (s *Server) PlayerIncrementElimDeath4D8D40(playerUnit *server.Object) {
+	s.playerIncrementElimDeath4D8D40(playerUnit)
 }
 
-func nox_objectPickupAudEvent_4F3D50(obj1, obj2 *server.Object, a3, a4 int32) int32 {
+func pickupAudioEventItem_4F3D50(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().AudEventPickup4F3D50(
-		obj1,
-		obj2,
-		a3,
-		a4,
+		owner,
+		item,
+		reportPickup,
+		reportEquip,
 		server.AudEventPickupRuntime4F3D50{
-			DefaultPickup: func(owner, item *server.Object, arg3, arg4 int32) int32 {
-				return s.S().PickupDefault4F31E0(owner, item, arg3, arg4, pickupDefaultRuntime4F31E0(s))
+			DefaultPickup: func(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
+				return s.S().PickupDefault4F31E0(owner, item, reportPickup, reportEquip, pickupDefaultRuntime4F31E0(s))
 			},
 		},
 	)
 }
 
-func nox_xxx_pickupAnkhTradable_4F3DD0(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupTradableAnkh_4F3DD0(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupAnkhTradable4F3DD0(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupAnkhTradableRuntime4F3DD0{
 			DelayedDelete: s.DelayedDelete,
 		},
 	)
 }
 
-func nox_xxx_pickupOblivion_53A9C0(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupOblivion_53A9C0(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	return noxServer.S().PickupOblivion53A9C0(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupOblivionRuntime53A9C0{
-			WeaponPickup: legacy.Nox_xxx_pickupWeapon_53A720,
+			WeaponPickup: legacy.PickupWeapon_53A720,
 			PauseFX:      legacy.PauseFXStart57AF30,
 			TryEquip: func(owner, item *server.Object) {
 				legacy.Nox_xxx_playerTryEquip_4F2F70(owner, item)
@@ -220,52 +220,55 @@ func nox_xxx_pickupOblivion_53A9C0(obj, item *server.Object, a3, a4 int32) int32
 	)
 }
 
-func sub_57B370(cl object.Class, sub object.SubClass, typ int) byte {
+// itemAllowedClassMask_57B370 reads the equipment class mask at PE32
+// offset 62 of its Modifier definition, as in 0057B396. Food uses its
+// subclass to determine whether Warriors can use it.
+func itemAllowedClassMask_57B370(itemClass object.Class, itemSubclass object.SubClass, typeIndex int) byte {
 	s := noxServer
-	if cl.HasAny(object.ClassWeapon | object.ClassWand) {
-		m := s.Modif.Nox_xxx_getProjectileClassById413250(typ)
+	if itemClass.HasAny(object.ClassWeapon | object.ClassWand) {
+		m := s.Modif.Nox_xxx_getProjectileClassById413250(typeIndex)
 		if m == nil {
 			return 0
 		}
-		return m.Classes62
+		return m.AllowedClassMask
 	}
-	if cl.Has(object.ClassArmor) {
-		m := s.Modif.Nox_xxx_equipClothFindDefByTT413270(typ)
+	if itemClass.Has(object.ClassArmor) {
+		m := s.Modif.Nox_xxx_equipClothFindDefByTT413270(typeIndex)
 		if m == nil {
 			return 0
 		}
-		return m.Classes62
+		return m.AllowedClassMask
 	}
-	if cl.Has(object.ClassFood) {
-		return byte(^(uint32(sub) >> 5) | 0xFE)
+	if itemClass.Has(object.ClassFood) {
+		return byte(^(uint32(itemSubclass) >> 5) | 0xFE)
 	}
 	return 0xFF
 }
 
-func nox_xxx_playerClassCanUseItem_57B3D0(item *server.Object, cl player.Class) bool {
+func playerClassCanUseItem_57B3D0(item *server.Object, playerClass player.Class) bool {
 	if cheatAllowAll {
 		return true
 	}
-	return ((byte(1) << cl) & sub_57B370(item.Class(), item.SubClass(), int(item.TypeInd))) != 0
+	return ((byte(1) << playerClass) & itemAllowedClassMask_57B370(item.Class(), item.SubClass(), int(item.TypeInd))) != 0
 }
 
-func nox_server_tryPickup_51BAD0(unit, item *server.Object) {
+func tryPickupItem_51BAD0(unit, item *server.Object) {
 	// GAME.EXE 0051BF53 calls inventoryServPlace directly. Do not apply the
 	// later GameEx library-notice class filter to the original pickup packet.
-	nox_xxx_inventoryServPlace_4F36F0(unit, item, 1, 1)
+	placeInventoryItem_4F36F0(unit, item, 1, 1)
 }
 
-func nox_xxx_pickupPotion_4F37D0(obj *server.Object, potion *server.Object, a3, a4 int32) int32 {
+func pickupPotion_4F37D0(owner *server.Object, potion *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupPotion4F37D0(
-		obj,
+		owner,
 		potion,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupPotionRuntime4F37D0{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 			PlayerClassCanUse: func(item *server.Object, class uint8) int32 {
-				if nox_xxx_playerClassCanUseItem_57B3D0(item, player.Class(class)) {
+				if playerClassCanUseItem_57B3D0(item, player.Class(class)) {
 					return 1
 				}
 				return 0
@@ -281,58 +284,58 @@ func nox_xxx_pickupPotion_4F37D0(obj *server.Object, potion *server.Object, a3, 
 	)
 }
 
-func nox_xxx_pickupGold_4F3A60(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupGold_4F3A60(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupGold4F3A60(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupGoldRuntime4F3A60{
 			DefaultPickup:   pickupDefaultRuntime4F31E0(s),
 			ProtectGold:     legacy.Nox_xxx_protectGoldDelta_56F920,
 			DelayedDelete:   s.DelayedDelete,
-			SendLineMessage: legacy.Nox_xxx_pickupGoldSendLine_4F3A60,
+			SendLineMessage: legacy.SendGoldPickupMessage_4F3A60,
 		},
 	)
 }
 
-func nox_xxx_pickupAmmo_4F3B00(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupAmmo_4F3B00(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupAmmo4F3B00(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupAmmoRuntime4F3B00{
-			WeaponPickup:  legacy.Nox_xxx_pickupWeapon_53A720,
+			WeaponPickup:  legacy.PickupWeapon_53A720,
 			ReportCharges: legacy.Nox_xxx_netReportCharges_4D82B0,
 			DelayedDelete: s.DelayedDelete,
-			PickupAudio:   legacy.Nox_xxx_pickupWeaponAudio_53A6C0,
+			PickupAudio:   legacy.PlayWeaponPickupSound_53A6C0,
 		},
 	)
 }
 
-func nox_xxx_pickupSpellbook_4F3C60(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupSpellBook_4F3C60(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupSpellBook4F3C60(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupSpellBookRuntime4F3C60{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 		},
 	)
 }
 
-func nox_xxx_pickupAbilitybook_4F3CE0(obj, item *server.Object, a3, a4 int32) int32 {
+func pickupAbilityBook_4F3CE0(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	s := noxServer
 	return s.S().PickupAbilityBook4F3CE0(
-		obj,
+		owner,
 		item,
-		a3,
-		a4,
+		reportPickup,
+		reportEquip,
 		server.PickupAbilityBookRuntime4F3CE0{
 			DefaultPickup: pickupDefaultRuntime4F31E0(s),
 		},

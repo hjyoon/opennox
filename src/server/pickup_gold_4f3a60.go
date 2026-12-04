@@ -22,8 +22,8 @@ type pickupGoldHooks4F3A60[O, D, M any] struct {
 	loadString        func(string, string, int) M
 	sendLineMessage   func(O, M, uint32)
 	audio             func(uint32, O, int32, uint32)
-	loadArg4          func() int32
-	loadArg3          func() int32
+	loadEquipReport   func() int32
+	loadPickupReport  func() int32
 	defaultPickup     func(O, O, int32, int32) int32
 }
 
@@ -61,7 +61,7 @@ func playerAddGold4FA590[O, U, P any](
 // A Player caches the item's GoldInitData pointer, adds its first live Amount,
 // schedules deletion, then reloads Amount through the cached pointer for the
 // localized line message. The callback returns canonical one after pickup
-// audio. A non-Player loads arg4 before arg3, forwards all four registered
+// audio. A non-Player loads reportEquip before reportPickup, forwards all four registered
 // callback arguments to DefaultPickup, emits audio for any nonzero result, and
 // returns the full signed int32 unchanged. The original has no nil guards.
 func pickupGold4F3A60[O, D, M any](
@@ -84,9 +84,9 @@ func pickupGold4F3A60[O, D, M any](
 		return 1
 	}
 
-	arg4 := hooks.loadArg4()
-	arg3 := hooks.loadArg3()
-	result := hooks.defaultPickup(owner, item, arg3, arg4)
+	reportEquip := hooks.loadEquipReport()
+	reportPickup := hooks.loadPickupReport()
+	result := hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 	if result != 0 {
 		hooks.audio(pickupGoldAudio4F3A60, owner, 0, 0)
 	}

@@ -22,12 +22,12 @@ func nox_xxx_mobActionHunt_5449D0(unit *nox_object_t) *C.int {
 //export sub_544AE0
 func sub_544AE0(unit *nox_object_t, radius C.float) *nox_object_t {
 	result := GetServer().S().MonsterSearchWeaponNative544AE0(asObjectS(unit), float32(radius),
-		&monsterWeaponSearchState544AE0, Nox_xxx_playerClassCanUseItem_57B3D0)
+		&monsterWeaponSearchState544AE0, PlayerClassCanUseItem_57B3D0)
 	return asObjectC(result)
 }
 
 //export sub_544B20
 func sub_544B20(candidate, unit *nox_object_t) {
 	GetServer().S().MonsterSearchWeaponCandidateNative544B20(asObjectS(candidate), asObjectS(unit),
-		&monsterWeaponSearchState544AE0, Nox_xxx_playerClassCanUseItem_57B3D0)
+		&monsterWeaponSearchState544AE0, PlayerClassCanUseItem_57B3D0)
 }

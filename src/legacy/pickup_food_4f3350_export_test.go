@@ -24,10 +24,10 @@ func TestPickupFoodExport4F3350PreservesNativePointersFourArgumentsAndResult(t *
 		}
 	}
 
-	old := Nox_xxx_pickupFood_4F3350
-	t.Cleanup(func() { Nox_xxx_pickupFood_4F3350 = old })
+	old := PickupFood_4F3350
+	t.Cleanup(func() { PickupFood_4F3350 = old })
 	calls := 0
-	Nox_xxx_pickupFood_4F3350 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	PickupFood_4F3350 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)

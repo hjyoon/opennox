@@ -24,10 +24,10 @@ func TestPickupPotionExport4F37D0PreservesNativePointersFourArgumentsAndResult(t
 		}
 	}
 
-	old := Nox_xxx_pickupPotion_4F37D0
-	t.Cleanup(func() { Nox_xxx_pickupPotion_4F37D0 = old })
+	old := PickupPotion_4F37D0
+	t.Cleanup(func() { PickupPotion_4F37D0 = old })
 	calls := 0
-	Nox_xxx_pickupPotion_4F37D0 = func(gotOwner, gotPotion *server.Object, arg3, arg4 int32) int32 {
+	PickupPotion_4F37D0 = func(gotOwner, gotPotion *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotPotion != potion {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotPotion, owner, potion)

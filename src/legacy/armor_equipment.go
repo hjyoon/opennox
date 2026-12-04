@@ -67,7 +67,7 @@ func playerArmorEquip53E650(owner, item *server.Object, report int32, playSound 
 		return 0
 	}
 	equipped := objectFieldSameArmor53E7B0(owner, item)
-	if !Nox_xxx_playerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
+	if !PlayerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
 		return rejectEquipment(owner, "armor.c:ArmorEquipClassFail", playSound)
 	}
 	if playerCheckStrengthCall4F3180(owner, item) == 0 {

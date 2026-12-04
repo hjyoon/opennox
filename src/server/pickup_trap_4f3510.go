@@ -13,9 +13,9 @@ const (
 type pickupTrapHooks4F3510[O any] struct {
 	hasOwner func(O, O) int32
 
-	loadArg4      func() int32
-	loadArg3      func() int32
-	defaultPickup func(O, O, int32, int32) int32
+	loadEquipReport  func() int32
+	loadPickupReport func() int32
+	defaultPickup    func(O, O, int32, int32) int32
 
 	loadOwnerClassLow func(O) uint8
 	loadOwnerNetCode  func(O) uint32
@@ -33,9 +33,9 @@ func pickupTrap4F3510[O any](
 	hooks pickupTrapHooks4F3510[O],
 ) int32 {
 	if hooks.hasOwner(item, owner) != 0 {
-		arg4 := hooks.loadArg4()
-		arg3 := hooks.loadArg3()
-		result := hooks.defaultPickup(owner, item, arg3, arg4)
+		reportEquip := hooks.loadEquipReport()
+		reportPickup := hooks.loadPickupReport()
+		result := hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 		if result != 0 {
 			hooks.audio(pickupTrapSuccessAudio4F3510, owner, 0, 0)
 		}

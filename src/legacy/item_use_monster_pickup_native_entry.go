@@ -22,5 +22,5 @@ func nox_xxx_useByNetCode_53F8E0(owner, item *nox_object_t) C.int {
 
 //export nox_xxx_mobActionPickupObject_544B90
 func nox_xxx_mobActionPickupObject_544B90(unit *nox_object_t) C.char {
-	return C.char(GetServer().S().MonsterActionPickupObject544B90(asObjectS(unit), Nox_xxx_inventoryServPlace_4F36F0))
+	return C.char(GetServer().S().MonsterActionPickupObject544B90(asObjectS(unit), PlaceInventoryItem_4F36F0))
 }

@@ -19,11 +19,11 @@ type inventoryServPlaceHooks4F36F0[O, P, C comparable] struct {
 	itemTypeAllowed        func(uint16) int32
 	loadOwnerClassLow      func(O) uint8
 
-	loadPickup    func(O) P
-	loadArg4      func() int32
-	loadArg3      func() int32
-	callPickup    func(P, O, O, int32, int32) int32
-	defaultPickup func(O, O, int32, int32) int32
+	loadPickup       func(O) P
+	loadEquipReport  func() int32
+	loadPickupReport func() int32
+	callPickup       func(P, O, O, int32, int32) int32
+	defaultPickup    func(O, O, int32, int32) int32
 
 	loadItemFlags  func(O) uint32
 	storeItemFlags func(O, uint32)
@@ -35,12 +35,15 @@ type inventoryServPlaceHooks4F36F0[O, P, C comparable] struct {
 	storeScriptPickupFunc func(O, int32)
 }
 
-// inventoryServPlace4F36F0 preserves GAME.EXE 004F36F0.
+// placeInventoryItem4F36F0 preserves GAME.EXE 004F36F0.
 //
 // Owner and item admission follows the exact guard order: owner, item, carry
 // capacity, item's low destroyed byte, owner's full dead flag, zero-extended
 // item type admission, and owner's low unit-class byte. The item's pickup
-// callback is cached before arg4 and arg3 are loaded. A nil callback uses
+// callback is cached before the equipment report and pickup report flags are
+// loaded at 004F3756 and 004F375A. The default pickup passes the third
+// argument to the inventory pickup packet path at 004F3330. Equipment
+// callbacks pass the fourth argument to the equip report path at 0053A8F3. A nil callback uses
 // DefaultPickup; either path returns its full int32 result, and zero skips all
 // post-pickup work.
 //
@@ -49,7 +52,7 @@ type inventoryServPlaceHooks4F36F0[O, P, C comparable] struct {
 // collision refresh is called. The pickup script Func is then read live; any
 // value other than -1 invokes the script and is overwritten with -1 after the
 // callback. Deliberately do not add nil guards beyond the two entry guards.
-func inventoryServPlace4F36F0[O, P, C comparable](
+func placeInventoryItem4F36F0[O, P, C comparable](
 	owner, item O,
 	hooks inventoryServPlaceHooks4F36F0[O, P, C],
 ) int32 {
@@ -78,14 +81,14 @@ func inventoryServPlace4F36F0[O, P, C comparable](
 	}
 
 	pickup := hooks.loadPickup(item)
-	arg4 := hooks.loadArg4()
-	arg3 := hooks.loadArg3()
+	reportEquip := hooks.loadEquipReport()
+	reportPickup := hooks.loadPickupReport()
 	var result int32
 	var zeroPickup P
 	if pickup != zeroPickup {
-		result = hooks.callPickup(pickup, owner, item, arg3, arg4)
+		result = hooks.callPickup(pickup, owner, item, reportPickup, reportEquip)
 	} else {
-		result = hooks.defaultPickup(owner, item, arg3, arg4)
+		result = hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 	}
 	if result == 0 {
 		return result

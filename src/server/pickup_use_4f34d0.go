@@ -16,12 +16,12 @@ type pickupUseHooks4F34D0[O any] struct {
 // There are deliberately no owner or item nil guards in this wrapper.
 func pickupUse4F34D0[O any](
 	owner, item O,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	hooks pickupUseHooks4F34D0[O],
 ) int32 {
 	_ = hooks.useByNetCode(owner, item)
 	if hooks.loadFlagsLow(item)&pickupUseDestroyedFlagsLow4F34D0 != 0 {
 		return 1
 	}
-	return hooks.defaultPickup(owner, item, arg3, arg4)
+	return hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 }

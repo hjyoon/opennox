@@ -67,10 +67,10 @@ func pickupDefaultFoodBelowLimit4F31E0(count, limit int32) bool {
 // inserting it into inventory. No argument is nil-guarded.
 func pickupDefault4F31E0[O, T comparable, U, P any](
 	owner, item O,
-	report, ignored int32,
+	reportPickup, reportEquip int32,
 	hooks pickupDefaultHooks4F31E0[O, T, U, P],
 ) int32 {
-	_ = ignored
+	_ = reportEquip
 	var zeroObject O
 	var zeroTeam T
 
@@ -125,6 +125,6 @@ func pickupDefault4F31E0[O, T comparable, U, P any](
 	}
 
 	hooks.deleteWorldObject(item)
-	hooks.inventoryPut(owner, item, report)
+	hooks.inventoryPut(owner, item, reportPickup)
 	return 1
 }

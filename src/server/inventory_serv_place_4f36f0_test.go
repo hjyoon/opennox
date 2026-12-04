@@ -20,8 +20,8 @@ type inventoryServPlaceTestObject4F36F0 struct {
 
 type inventoryServPlaceTestWorld4F36F0 struct {
 	allowedResult int32
-	arg3          int32
-	arg4          int32
+	reportPickup  int32
+	reportEquip   int32
 	pickupResult  int32
 	defaultResult int32
 	events        []string
@@ -99,22 +99,22 @@ func (w *inventoryServPlaceTestWorld4F36F0) hooks() inventoryServPlaceHooks4F36F
 			}
 			return value
 		},
-		loadArg4: func() int32 {
-			w.event(fmt.Sprintf("arg4=%08x", uint32(w.arg4)))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event(fmt.Sprintf("reportEquip=%08x", uint32(w.reportEquip)))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event(fmt.Sprintf("arg3=%08x", uint32(w.arg3)))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event(fmt.Sprintf("reportPickup=%08x", uint32(w.reportPickup)))
+			return w.reportPickup
 		},
-		callPickup: func(pickup string, owner, item *inventoryServPlaceTestObject4F36F0, arg3, arg4 int32) int32 {
+		callPickup: func(pickup string, owner, item *inventoryServPlaceTestObject4F36F0, reportPickup, reportEquip int32) int32 {
 			w.event(fmt.Sprintf(
 				"call-pickup:%s:%s:%s:%08x:%08x=%08x",
 				pickup,
 				inventoryServPlaceTestName4F36F0(owner),
 				inventoryServPlaceTestName4F36F0(item),
-				uint32(arg3),
-				uint32(arg4),
+				uint32(reportPickup),
+				uint32(reportEquip),
 				uint32(w.pickupResult),
 			))
 			if w.afterPickup != nil {
@@ -122,13 +122,13 @@ func (w *inventoryServPlaceTestWorld4F36F0) hooks() inventoryServPlaceHooks4F36F
 			}
 			return w.pickupResult
 		},
-		defaultPickup: func(owner, item *inventoryServPlaceTestObject4F36F0, arg3, arg4 int32) int32 {
+		defaultPickup: func(owner, item *inventoryServPlaceTestObject4F36F0, reportPickup, reportEquip int32) int32 {
 			w.event(fmt.Sprintf(
 				"default:%s:%s:%08x:%08x=%08x",
 				inventoryServPlaceTestName4F36F0(owner),
 				inventoryServPlaceTestName4F36F0(item),
-				uint32(arg3),
-				uint32(arg4),
+				uint32(reportPickup),
+				uint32(reportEquip),
 				uint32(w.defaultResult),
 			))
 			if w.afterPickup != nil {
@@ -195,7 +195,7 @@ func verifyInventoryServPlaceFaultPrefixes4F36F0(
 					t.Fatalf("events = %v, want %v", w.events, want[:faultAt])
 				}
 			}()
-			inventoryServPlace4F36F0(owner, item, w.hooks())
+			placeInventoryItem4F36F0(owner, item, w.hooks())
 		})
 	}
 }
@@ -218,8 +218,8 @@ func TestInventoryServPlace4F36F0CustomPickupExactResultAndLivePostState(t *test
 		}
 		w := &inventoryServPlaceTestWorld4F36F0{
 			allowedResult: math.MinInt32,
-			arg3:          0x12345678,
-			arg4:          math.MinInt32,
+			reportPickup:  0x12345678,
+			reportEquip:   math.MinInt32,
 			pickupResult:  math.MinInt32,
 		}
 		w.afterAllowed = func(*inventoryServPlaceTestWorld4F36F0) {
@@ -227,8 +227,8 @@ func TestInventoryServPlace4F36F0CustomPickupExactResultAndLivePostState(t *test
 		}
 		w.afterLoadPickup = func(w *inventoryServPlaceTestWorld4F36F0) {
 			item.pickup = "mutated"
-			w.arg4 = -2
-			w.arg3 = math.MaxInt32
+			w.reportEquip = -2
+			w.reportPickup = math.MaxInt32
 		}
 		w.afterPickup = func(*inventoryServPlaceTestWorld4F36F0) {
 			item.flags = 0xa5a500c3
@@ -247,7 +247,7 @@ func TestInventoryServPlace4F36F0CustomPickupExactResultAndLivePostState(t *test
 	}
 
 	w, owner, item := build()
-	if got := inventoryServPlace4F36F0(owner, item, w.hooks()); got != math.MinInt32 {
+	if got := placeInventoryItem4F36F0(owner, item, w.hooks()); got != math.MinInt32 {
 		t.Fatalf("result = %d, want %d", got, int32(math.MinInt32))
 	}
 	want := []string{
@@ -258,8 +258,8 @@ func TestInventoryServPlace4F36F0CustomPickupExactResultAndLivePostState(t *test
 		"allowed:abcd=80000000",
 		"owner-class:owner=06",
 		"pickup:item=custom",
-		"arg4=fffffffe",
-		"arg3=7fffffff",
+		"reportEquip=fffffffe",
+		"reportPickup=7fffffff",
 		"call-pickup:custom:owner:item:7fffffff:fffffffe=80000000",
 		"item-flags:item=a5a500c3",
 		"store-item-flags:item=a5a50083",
@@ -283,11 +283,11 @@ func TestInventoryServPlace4F36F0NilPickupUsesDefaultAndExactResult(t *testing.T
 	item := &inventoryServPlaceTestObject4F36F0{name: "item", typeInd: 0xffff, scriptFunc: -1}
 	w := &inventoryServPlaceTestWorld4F36F0{
 		allowedResult: 1,
-		arg3:          math.MinInt32,
-		arg4:          math.MaxInt32,
+		reportPickup:  math.MinInt32,
+		reportEquip:   math.MaxInt32,
 		defaultResult: -2,
 	}
-	if got := inventoryServPlace4F36F0(owner, item, w.hooks()); got != -2 {
+	if got := placeInventoryItem4F36F0(owner, item, w.hooks()); got != -2 {
 		t.Fatalf("result = %d, want -2", got)
 	}
 	want := []string{
@@ -298,8 +298,8 @@ func TestInventoryServPlace4F36F0NilPickupUsesDefaultAndExactResult(t *testing.T
 		"allowed:ffff=00000001",
 		"owner-class:owner=02",
 		"pickup:item=",
-		"arg4=7fffffff",
-		"arg3=80000000",
+		"reportEquip=7fffffff",
+		"reportPickup=80000000",
 		"default:owner:item:80000000:7fffffff=fffffffe",
 		"item-flags:item=00000000",
 		"script-func:item=ffffffff",
@@ -312,8 +312,8 @@ func TestInventoryServPlace4F36F0NilPickupUsesDefaultAndExactResult(t *testing.T
 func TestInventoryServPlace4F36F0ZeroPickupResultSkipsPostState(t *testing.T) {
 	owner := &inventoryServPlaceTestObject4F36F0{name: "owner", carryCapacity: 1, classLow: 4}
 	item := &inventoryServPlaceTestObject4F36F0{name: "item", typeInd: 7, pickup: "custom", flags: 0x40, collide: "collide", scriptFunc: 5}
-	w := &inventoryServPlaceTestWorld4F36F0{allowedResult: 1, arg3: 3, arg4: 4}
-	if got := inventoryServPlace4F36F0(owner, item, w.hooks()); got != 0 {
+	w := &inventoryServPlaceTestWorld4F36F0{allowedResult: 1, reportPickup: 3, reportEquip: 4}
+	if got := placeInventoryItem4F36F0(owner, item, w.hooks()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	want := []string{
@@ -324,8 +324,8 @@ func TestInventoryServPlace4F36F0ZeroPickupResultSkipsPostState(t *testing.T) {
 		"allowed:0007=00000001",
 		"owner-class:owner=04",
 		"pickup:item=custom",
-		"arg4=00000004",
-		"arg3=00000003",
+		"reportEquip=00000004",
+		"reportPickup=00000003",
 		"call-pickup:custom:owner:item:00000003:00000004=00000000",
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -386,7 +386,7 @@ func TestInventoryServPlace4F36F0NoCollideAndScriptBranches(t *testing.T) {
 				scriptFunc: test.scriptFunc,
 			}
 			w := &inventoryServPlaceTestWorld4F36F0{allowedResult: 1, pickupResult: 1}
-			if got := inventoryServPlace4F36F0(owner, item, w.hooks()); got != 1 {
+			if got := placeInventoryItem4F36F0(owner, item, w.hooks()); got != 1 {
 				t.Fatalf("result = %d, want 1", got)
 			}
 			prefixLen := len(w.events) - len(test.wantTail)
@@ -432,7 +432,7 @@ func TestInventoryServPlace4F36F0GuardOrder(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			w, owner, item := base()
 			test.mutate(&owner, &item, w)
-			if got := inventoryServPlace4F36F0(owner, item, w.hooks()); got != 0 {
+			if got := placeInventoryItem4F36F0(owner, item, w.hooks()); got != 0 {
 				t.Fatalf("result = %d, want 0", got)
 			}
 			if !reflect.DeepEqual(w.events, test.want) {

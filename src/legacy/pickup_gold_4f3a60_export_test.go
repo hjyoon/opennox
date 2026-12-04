@@ -24,10 +24,10 @@ func TestPickupGoldExport4F3A60PreservesNativePointersFourArgumentsAndResult(t *
 		}
 	}
 
-	old := Nox_xxx_pickupGold_4F3A60
-	t.Cleanup(func() { Nox_xxx_pickupGold_4F3A60 = old })
+	old := PickupGold_4F3A60
+	t.Cleanup(func() { PickupGold_4F3A60 = old })
 	calls := 0
-	Nox_xxx_pickupGold_4F3A60 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	PickupGold_4F3A60 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)

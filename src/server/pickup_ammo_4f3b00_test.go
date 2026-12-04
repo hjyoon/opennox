@@ -43,15 +43,15 @@ type pickupAmmoTestObject4F3B00 struct {
 }
 
 type pickupAmmoTestWorld4F3B00 struct {
-	arg3, arg4    int32
-	defaultResult int32
-	events        []string
-	faultAt       int
-	afterFlags    func(*pickupAmmoTestObject4F3B00)
-	afterInit     func(*pickupAmmoTestObject4F3B00)
-	afterUse      func(*pickupAmmoTestObject4F3B00)
-	afterReport   func()
-	afterDelete   func()
+	reportPickup, reportEquip int32
+	defaultResult             int32
+	events                    []string
+	faultAt                   int
+	afterFlags                func(*pickupAmmoTestObject4F3B00)
+	afterInit                 func(*pickupAmmoTestObject4F3B00)
+	afterUse                  func(*pickupAmmoTestObject4F3B00)
+	afterReport               func()
+	afterDelete               func()
 }
 
 func pickupAmmoTestObjectName4F3B00(obj *pickupAmmoTestObject4F3B00) string {
@@ -216,16 +216,16 @@ func (w *pickupAmmoTestWorld4F3B00) hooks() pickupAmmoHooks4F3B00[
 		pickupAudio: func(owner, item *pickupAmmoTestObject4F3B00) {
 			w.event("audio:%s:%s", pickupAmmoTestObjectName4F3B00(owner), pickupAmmoTestObjectName4F3B00(item))
 		},
-		loadArg4: func() int32 {
-			w.event("arg4=%08x", uint32(w.arg4))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event("reportEquip=%08x", uint32(w.reportEquip))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event("arg3=%08x", uint32(w.arg3))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event("reportPickup=%08x", uint32(w.reportPickup))
+			return w.reportPickup
 		},
-		defaultPickup: func(owner, item *pickupAmmoTestObject4F3B00, arg3, arg4 int32) int32 {
-			w.event("default:%s:%s:%08x:%08x", pickupAmmoTestObjectName4F3B00(owner), pickupAmmoTestObjectName4F3B00(item), uint32(arg3), uint32(arg4))
+		defaultPickup: func(owner, item *pickupAmmoTestObject4F3B00, reportPickup, reportEquip int32) int32 {
+			w.event("default:%s:%s:%08x:%08x", pickupAmmoTestObjectName4F3B00(owner), pickupAmmoTestObjectName4F3B00(item), uint32(reportPickup), uint32(reportEquip))
 			return w.defaultResult
 		},
 	}
@@ -278,7 +278,7 @@ func pickupAmmoSuccessBuild4F3B00() (*pickupAmmoTestWorld4F3B00, *pickupAmmoTest
 	owner := &pickupAmmoTestObject4F3B00{
 		name: "owner", classLow: 0x84, update: update, firstItem: candidate,
 	}
-	w := &pickupAmmoTestWorld4F3B00{arg3: math.MinInt32, arg4: math.MaxInt32}
+	w := &pickupAmmoTestWorld4F3B00{reportPickup: math.MinInt32, reportEquip: math.MaxInt32}
 	w.afterFlags = func(obj *pickupAmmoTestObject4F3B00) {
 		switch obj {
 		case item:
@@ -362,7 +362,7 @@ func TestPickupAmmo4F3B00NonPlayerForwardsExactFourArgumentResult(t *testing.T) 
 	build := func() (*pickupAmmoTestWorld4F3B00, *pickupAmmoTestObject4F3B00, *pickupAmmoTestObject4F3B00) {
 		owner := &pickupAmmoTestObject4F3B00{name: "owner", classLow: 0x80}
 		item := &pickupAmmoTestObject4F3B00{name: "item", equip: 0x82}
-		w := &pickupAmmoTestWorld4F3B00{arg3: math.MinInt32, arg4: math.MaxInt32, defaultResult: math.MinInt32}
+		w := &pickupAmmoTestWorld4F3B00{reportPickup: math.MinInt32, reportEquip: math.MaxInt32, defaultResult: math.MinInt32}
 		return w, owner, item
 	}
 	w, owner, item := build()
@@ -372,8 +372,8 @@ func TestPickupAmmo4F3B00NonPlayerForwardsExactFourArgumentResult(t *testing.T) 
 	want := []string{
 		"flags:item=00000082",
 		"owner-class:owner=80",
-		"arg4=7fffffff",
-		"arg3=80000000",
+		"reportEquip=7fffffff",
+		"reportPickup=80000000",
 		"default:owner:item:80000000:7fffffff",
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -389,13 +389,13 @@ func TestPickupAmmo4F3B00PlayerFallbackLoadOrder(t *testing.T) {
 			update: &pickupAmmoTestUpdate4F3B00{name: "update"},
 		}
 		item := &pickupAmmoTestObject4F3B00{name: "item", equip: 0x40}
-		w := &pickupAmmoTestWorld4F3B00{arg3: -3, arg4: -4, defaultResult: math.MaxInt32}
+		w := &pickupAmmoTestWorld4F3B00{reportPickup: -3, reportEquip: -4, defaultResult: math.MaxInt32}
 		if got := pickupAmmo4F3B00(owner, item, w.hooks()); got != math.MaxInt32 {
 			t.Fatalf("result = %d, want %d", got, int32(math.MaxInt32))
 		}
 		want := []string{
 			"flags:item=00000040", "owner-class:owner=04", "update:owner=update",
-			"arg4=fffffffc", "arg3=fffffffd", "default:owner:item:fffffffd:fffffffc",
+			"reportEquip=fffffffc", "reportPickup=fffffffd", "default:owner:item:fffffffd:fffffffc",
 		}
 		if !reflect.DeepEqual(w.events, want) {
 			t.Fatalf("events = %v, want %v", w.events, want)
@@ -412,14 +412,14 @@ func TestPickupAmmo4F3B00PlayerFallbackLoadOrder(t *testing.T) {
 			init: &pickupAmmoTestInit4F3B00{name: "item-init"},
 			use:  &pickupAmmoTestUse4F3B00{name: "item-use"},
 		}
-		w := &pickupAmmoTestWorld4F3B00{arg3: 3, arg4: 4, defaultResult: -17}
+		w := &pickupAmmoTestWorld4F3B00{reportPickup: 3, reportEquip: 4, defaultResult: -17}
 		if got := pickupAmmo4F3B00(owner, item, w.hooks()); got != -17 {
 			t.Fatalf("result = %d, want -17", got)
 		}
 		want := []string{
 			"flags:item=00000082", "owner-class:owner=04", "update:owner=update",
 			"head:owner=nil", "init:item=item-init", "use:item=item-use",
-			"arg4=00000004", "arg3=00000003", "default:owner:item:00000003:00000004",
+			"reportEquip=00000004", "reportPickup=00000003", "default:owner:item:00000003:00000004",
 		}
 		if !reflect.DeepEqual(w.events, want) {
 			t.Fatalf("events = %v, want %v", w.events, want)
@@ -454,7 +454,7 @@ func TestPickupAmmo4F3B00ComparesAllModifierSlotsBeforeFallback(t *testing.T) {
 		name: "item", equip: 0x82, typeInd: 7, init: itemInit,
 		use: &pickupAmmoTestUse4F3B00{name: "item-use"},
 	}
-	w := &pickupAmmoTestWorld4F3B00{arg3: 3, arg4: 4, defaultResult: -99}
+	w := &pickupAmmoTestWorld4F3B00{reportPickup: 3, reportEquip: 4, defaultResult: -99}
 	if got := pickupAmmo4F3B00(owner, item, w.hooks()); got != -99 {
 		t.Fatalf("result = %d, want -99", got)
 	}
@@ -463,7 +463,7 @@ func TestPickupAmmo4F3B00ComparesAllModifierSlotsBeforeFallback(t *testing.T) {
 		"modifier:candidate-init:1=shared", "modifier:item-init:1=shared",
 		"modifier:candidate-init:2=nil", "modifier:item-init:2=nil",
 		"modifier:candidate-init:3=shared", "modifier:item-init:3=shared",
-		"next:candidate=nil", "arg4=00000004", "arg3=00000003",
+		"next:candidate=nil", "reportEquip=00000004", "reportPickup=00000003",
 		"default:owner:item:00000003:00000004",
 	}
 	if len(w.events) < len(wantTail) || !reflect.DeepEqual(w.events[len(w.events)-len(wantTail):], wantTail) {

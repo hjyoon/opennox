@@ -394,7 +394,7 @@ var pickupCollideCall4E8DF0 = func(item, unit *server.Object, collision unsafe.P
 		unit,
 		collision,
 		server.PickupCollideRuntime4E8DF0{
-			PlaceInventory: Nox_xxx_inventoryServPlace_4F36F0,
+			PlaceInventory: PlaceInventoryItem_4F36F0,
 		},
 	)
 }

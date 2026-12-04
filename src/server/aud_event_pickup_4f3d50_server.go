@@ -74,7 +74,7 @@ type audEventPickupNativeDeps4F3D50 struct {
 
 func audEventPickupNative4F3D50(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps audEventPickupNativeDeps4F3D50,
 ) int32 {
 	return audEventPickup4F3D50(audEventPickupHooks4F3D50[*Object]{
@@ -84,11 +84,11 @@ func audEventPickupNative4F3D50(
 		loadItemArg: func() *Object {
 			return item
 		},
-		loadArg4: func() int32 {
-			return arg4
+		loadEquipReport: func() int32 {
+			return reportEquip
 		},
-		loadArg3: func() int32 {
-			return arg3
+		loadPickupReport: func() int32 {
+			return reportPickup
 		},
 		defaultPickup: deps.defaultPickup,
 		loadRowType:   deps.loadRowType,
@@ -122,8 +122,8 @@ func audEventPickupServerDeps4F3D50(
 // pointers while preserving the original callback, scalar, and table order.
 func (s *Server) AudEventPickup4F3D50(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime AudEventPickupRuntime4F3D50,
 ) int32 {
-	return audEventPickupNative4F3D50(owner, item, arg3, arg4, audEventPickupServerDeps4F3D50(s, runtime))
+	return audEventPickupNative4F3D50(owner, item, reportPickup, reportEquip, audEventPickupServerDeps4F3D50(s, runtime))
 }

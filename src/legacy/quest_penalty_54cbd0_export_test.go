@@ -183,11 +183,11 @@ func TestQuestPenalty54CBD0NativeCGoOrderedInventoryAndCachedClass(t *testing.T)
 	for slot, item := range items {
 		wantItems[slot] = *item
 	}
-	oldCanUse := Nox_xxx_playerClassCanUseItem_57B3D0
-	t.Cleanup(func() { Nox_xxx_playerClassCanUseItem_57B3D0 = oldCanUse })
+	oldCanUse := PlayerClassCanUseItem_57B3D0
+	t.Cleanup(func() { PlayerClassCanUseItem_57B3D0 = oldCanUse })
 	var deleted []*server.Object
 	canUseCalls := 0
-	Nox_xxx_playerClassCanUseItem_57B3D0 = func(item *server.Object, class player.Class) bool {
+	PlayerClassCanUseItem_57B3D0 = func(item *server.Object, class player.Class) bool {
 		canUseCalls++
 		if item != items[7] || class != 2 || len(deleted) != 4 || entryPlayer.GoldVal != 51 || livePlayer.GoldVal != 215 {
 			t.Fatalf("spare callback class=%d deletes=%d gold=%d/%d", class, len(deleted), entryPlayer.GoldVal, livePlayer.GoldVal)

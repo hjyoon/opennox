@@ -26,7 +26,7 @@ type objectPickupIdentities struct {
 }
 
 var (
-	Nox_xxx_pickupDefault_4F31E0 server.PickupFunc
+	PickupDefault_4F31E0 server.PickupFunc
 )
 
 func init() {
@@ -43,8 +43,8 @@ func init() {
 	server.RegisterObjectPickupResult("AmmoPickup", objectPickupIDs.Ammo, pickupAmmoCall4F3B00)
 	server.RegisterObjectPickupResult("SpellBookPickup", objectPickupIDs.SpellBook, pickupSpellBookCall4F3C60)
 	server.RegisterObjectPickupResult("AbilityBookPickup", objectPickupIDs.AbilityBook, pickupAbilityBookCall4F3CE0)
-	server.RegisterObjectPickupResult("CrownPickup", objectPickupIDs.Crown, func(who, crown *server.Object, a3, a4 int32) int32 {
-		return int32(crownPickupCall4F3400(GetServer().S(), who, crown, a3, a4))
+	server.RegisterObjectPickupResult("CrownPickup", objectPickupIDs.Crown, func(owner, crown *server.Object, reportPickup, reportEquip int32) int32 {
+		return int32(crownPickupCall4F3400(GetServer().S(), owner, crown, reportPickup, reportEquip))
 	})
 	server.RegisterObjectPickupResult("AudEventPickup", objectPickupIDs.AudEvent, audEventPickupCall4F3D50)
 	server.RegisterObjectPickupResult("AnkhTradablePickup", objectPickupIDs.AnkhTradable, pickupAnkhTradableCall4F3DD0)
@@ -52,96 +52,96 @@ func init() {
 
 func pickupOblivionCall53A9C0(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupOblivion_53A9C0(owner, item, arg3, arg4)
+	return PickupOblivion_53A9C0(owner, item, reportPickup, reportEquip)
 }
 
 func pickupFoodCall4F3350(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupFood_4F3350(owner, item, arg3, arg4)
+	return PickupFood_4F3350(owner, item, reportPickup, reportEquip)
 }
 
 func pickupSpellBookCall4F3C60(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupSpellbook_4F3C60(owner, item, arg3, arg4)
+	return PickupSpellBook_4F3C60(owner, item, reportPickup, reportEquip)
 }
 
 func audEventPickupCall4F3D50(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_objectPickupAudEvent_4F3D50(owner, item, arg3, arg4)
+	return PickupAudioEventItem_4F3D50(owner, item, reportPickup, reportEquip)
 }
 
 func pickupAnkhTradableCall4F3DD0(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupAnkhTradable_4F3DD0(owner, item, arg3, arg4)
+	return PickupTradableAnkh_4F3DD0(owner, item, reportPickup, reportEquip)
 }
 
 func pickupPotionCall4F37D0(
 	owner, potion *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupPotion_4F37D0(owner, potion, arg3, arg4)
+	return PickupPotion_4F37D0(owner, potion, reportPickup, reportEquip)
 }
 
 func pickupAmmoCall4F3B00(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupAmmo_4F3B00(owner, item, arg3, arg4)
+	return PickupAmmo_4F3B00(owner, item, reportPickup, reportEquip)
 }
 
 func pickupDefaultCall4F31E0(
 	owner, item *server.Object,
-	report, ignored int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return int32(bool2int(Nox_xxx_pickupDefault_4F31E0(
+	return int32(bool2int(PickupDefault_4F31E0(
 		owner,
 		item,
-		int(report),
-		int(ignored),
+		int(reportPickup),
+		int(reportEquip),
 	)))
 }
 
 func pickupUseCall4F34D0(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupUse_4F34D0(owner, item, arg3, arg4)
+	return PickupUseItem_4F34D0(owner, item, reportPickup, reportEquip)
 }
 
 func pickupGoldCall4F3A60(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupGold_4F3A60(owner, item, arg3, arg4)
+	return PickupGold_4F3A60(owner, item, reportPickup, reportEquip)
 }
 
 func pickupAbilityBookCall4F3CE0(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupAbilitybook_4F3CE0(owner, item, arg3, arg4)
+	return PickupAbilityBook_4F3CE0(owner, item, reportPickup, reportEquip)
 }
 
 func pickupTreasureCall4F3580(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupTreasure_4F3580(owner, item, arg3, arg4)
+	return PickupTreasure_4F3580(owner, item, reportPickup, reportEquip)
 }
 
 func pickupTrapCall4F3510(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
-	return Nox_xxx_pickupTrap_4F3510(owner, item, arg3, arg4)
+	return PickupTrap_4F3510(owner, item, reportPickup, reportEquip)
 }

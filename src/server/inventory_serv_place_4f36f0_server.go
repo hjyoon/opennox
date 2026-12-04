@@ -24,10 +24,10 @@ type inventoryServPlaceNativeDeps4F36F0 struct {
 
 func inventoryServPlaceNative4F36F0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps inventoryServPlaceNativeDeps4F36F0,
 ) int32 {
-	return inventoryServPlace4F36F0(
+	return placeInventoryItem4F36F0(
 		owner,
 		item,
 		inventoryServPlaceHooks4F36F0[*Object, PickupFuncPtr, unsafe.Pointer]{
@@ -50,15 +50,15 @@ func inventoryServPlaceNative4F36F0(
 			loadPickup: func(item *Object) PickupFuncPtr {
 				return item.Pickup
 			},
-			loadArg4: func() int32 {
-				return arg4
+			loadEquipReport: func() int32 {
+				return reportEquip
 			},
-			loadArg3: func() int32 {
-				return arg3
+			loadPickupReport: func() int32 {
+				return reportPickup
 			},
 			callPickup: deps.callPickup,
-			defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-				return deps.defaultPickup(owner, item, arg3, arg4)
+			defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+				return deps.defaultPickup(owner, item, reportPickup, reportEquip)
 			},
 			loadItemFlags: func(item *Object) uint32 {
 				return uint32(item.ObjFlags)
@@ -95,29 +95,29 @@ func inventoryServPlaceServerDeps4F36F0(
 			}
 			return 1
 		},
-		callPickup: func(pickup PickupFuncPtr, owner, item *Object, arg3, arg4 int32) int32 {
-			return pickup.CallInt32(owner, item, arg3, arg4)
+		callPickup: func(pickup PickupFuncPtr, owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return pickup.CallInt32(owner, item, reportPickup, reportEquip)
 		},
-		defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, item, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 		refreshCollide: runtime.RefreshCollide,
 		scriptPickup:   runtime.ScriptPickup,
 	}
 }
 
-// InventoryServPlace4F36F0 runs GAME.EXE 004F36F0 against native-width
+// PlaceInventoryItem4F36F0 runs GAME.EXE 004F36F0 against native-width
 // Object and callback layouts and returns the pickup callback's exact int32.
-func (s *Server) InventoryServPlace4F36F0(
+func (s *Server) PlaceInventoryItem4F36F0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime InventoryServPlaceRuntime4F36F0,
 ) int32 {
 	return inventoryServPlaceNative4F36F0(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		inventoryServPlaceServerDeps4F36F0(s, runtime),
 	)
 }

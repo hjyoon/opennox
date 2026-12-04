@@ -46,7 +46,7 @@ func pickupAmmoStoreUseByte4F3B00(data *AmmoUseData, index int, value uint8) {
 
 func pickupAmmoNative4F3B00(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupAmmoNativeDeps4F3B00,
 ) int32 {
 	return pickupAmmo4F3B00(owner, item, pickupAmmoHooks4F3B00[
@@ -96,11 +96,11 @@ func pickupAmmoNative4F3B00(
 		reportCharges: deps.reportCharges,
 		delayedDelete: deps.delayedDelete,
 		pickupAudio:   deps.pickupAudio,
-		loadArg4: func() int32 {
-			return arg4
+		loadEquipReport: func() int32 {
+			return reportEquip
 		},
-		loadArg3: func() int32 {
-			return arg3
+		loadPickupReport: func() int32 {
+			return reportPickup
 		},
 		defaultPickup: deps.weaponPickup,
 	})
@@ -124,14 +124,14 @@ func pickupAmmoServerDeps4F3B00(
 // Player pointers plus the exact three-byte AmmoUseData payload.
 func (s *Server) PickupAmmo4F3B00(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupAmmoRuntime4F3B00,
 ) int32 {
 	return pickupAmmoNative4F3B00(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupAmmoServerDeps4F3B00(s, runtime),
 	)
 }

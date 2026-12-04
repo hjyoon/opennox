@@ -14,10 +14,10 @@ type audEventPickupSoundRow4F3D50 struct {
 // audEventPickupHooks4F3D50 exposes GAME.EXE 004F3D50's exact argument,
 // DefaultPickup, ordered-table, object-field, and audio access order.
 type audEventPickupHooks4F3D50[O comparable] struct {
-	loadOwnerArg func() O
-	loadItemArg  func() O
-	loadArg4     func() int32
-	loadArg3     func() int32
+	loadOwnerArg     func() O
+	loadItemArg      func() O
+	loadEquipReport  func() int32
+	loadPickupReport func() int32
 
 	defaultPickup func(O, O, int32, int32) int32
 	loadRowType   func(int) uint16
@@ -44,9 +44,9 @@ func audEventPickup4F3D50[O comparable](hooks audEventPickupHooks4F3D50[O]) int3
 		return 0
 	}
 
-	arg4 := hooks.loadArg4()
-	arg3 := hooks.loadArg3()
-	result := hooks.defaultPickup(owner, item, arg3, arg4)
+	reportEquip := hooks.loadEquipReport()
+	reportPickup := hooks.loadPickupReport()
+	result := hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 	if result == 0 {
 		return result
 	}

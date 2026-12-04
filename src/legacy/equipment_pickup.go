@@ -7,15 +7,15 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_xxx_pickupWeapon_53A720(owner, item *server.Object, report, equipReport int32) int32 {
-	return weaponPickup53A720(owner, item, report, equipReport)
+func PickupWeapon_53A720(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
+	return weaponPickup53A720(owner, item, reportPickup, reportEquip)
 }
 
 func equipmentPickupRulesAllowed() bool {
 	return !noxflags.HasGame(noxflags.GameModeCoop | noxflags.GameModeQuest)
 }
 
-func weaponPickup53A720(owner, item *server.Object, report, equipReport int32) int32 {
+func weaponPickup53A720(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	if owner == nil || item == nil {
 		return 0
 	}
@@ -48,11 +48,11 @@ func weaponPickup53A720(owner, item *server.Object, report, equipReport int32) i
 	}
 	if equipmentPickupRulesAllowed() && owner.ObjClass.Has(object.ClassPlayer) {
 		update := owner.UpdateDataPlayer()
-		if update != nil && update.Player != nil && !Nox_xxx_playerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
+		if update != nil && update.Player != nil && !PlayerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
 			return int32(rejectEquipment(owner, "weapon.c:WeaponEquipClassFail", true))
 		}
 	}
-	if pickupDefaultCall4F31E0(owner, item, report, equipReport) != 1 {
+	if pickupDefaultCall4F31E0(owner, item, reportPickup, reportEquip) != 1 {
 		return 0
 	}
 
@@ -62,11 +62,11 @@ func weaponPickup53A720(owner, item *server.Object, report, equipReport int32) i
 			equipped := 0
 			if update.EquippedWeapon == nil && !world.Players.CheckXxx(owner) &&
 				int32(world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)) != 2 {
-				equipped = playerEquipWeapon53A420(owner, item, equipReport, false)
+				equipped = playerEquipWeapon53A420(owner, item, reportEquip, false)
 			}
 			if !world.Players.CheckXxx(owner) && int32(world.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)) == 2 &&
 				update.Player.WeaponEquip&0xC != 0 && update.Player.WeaponEquip&2 == 0 {
-				equipped = playerEquipWeapon53A420(owner, item, equipReport, false)
+				equipped = playerEquipWeapon53A420(owner, item, reportEquip, false)
 			}
 			if equipped == 0 {
 				reportPickedWeaponCharges(update.Player.PlayerInd, item)
@@ -95,7 +95,7 @@ func reportPickedWeaponCharges(player byte, item *server.Object) {
 
 const armorPickupLegacyBase = 0x5D4594
 
-func armorPickup53E7F0(owner, item *server.Object, report, equipReport int32) int32 {
+func armorPickup53E7F0(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
 	world := GetServer().S()
 	shoes := memmap.PtrUint32(armorPickupLegacyBase, 2488712)
 	robe := memmap.PtrUint32(armorPickupLegacyBase, 2488716)
@@ -110,18 +110,18 @@ func armorPickup53E7F0(owner, item *server.Object, report, equipReport int32) in
 	}
 	if equipmentPickupRulesAllowed() && owner.ObjClass.Has(object.ClassPlayer) {
 		update := owner.UpdateDataPlayer()
-		if update != nil && update.Player != nil && !Nox_xxx_playerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
+		if update != nil && update.Player != nil && !PlayerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
 			return int32(rejectEquipment(owner, "armor.c:ArmorEquipClassFail", true))
 		}
 	}
-	if pickupDefaultCall4F31E0(owner, item, report, equipReport) != 1 {
+	if pickupDefaultCall4F31E0(owner, item, reportPickup, reportEquip) != 1 {
 		return 0
 	}
 	if owner.ObjClass.Has(object.ClassPlayer) {
 		equipped := objectFieldSameArmor53E7B0(owner, item)
 		update := owner.UpdateDataPlayer()
 		if !world.Players.CheckXxx(owner) && shouldEquipPickedArmor53E7F0(item, equipped, update) {
-			playerArmorEquip53E650(owner, item, equipReport, false)
+			playerArmorEquip53E650(owner, item, reportEquip, false)
 		}
 	}
 	world.ArmorPickupSound53E7F0(owner, item)

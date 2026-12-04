@@ -36,10 +36,10 @@ type pickupOblivionHooks53A9C0[O any] struct {
 // result of GAME.EXE 0053A9C0. The original has no nil guards.
 func pickupOblivion53A9C0[O any](
 	owner, item O,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	hooks pickupOblivionHooks53A9C0[O],
 ) int32 {
-	result := hooks.weaponPickup(owner, item, arg3, arg4)
+	result := hooks.weaponPickup(owner, item, reportPickup, reportEquip)
 	if result != 1 {
 		return result
 	}

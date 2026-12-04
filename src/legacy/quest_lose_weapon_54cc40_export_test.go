@@ -27,10 +27,10 @@ func TestQuestLoseWeapon54CC40NativeCGoRoundTrip(t *testing.T) {
 	s := server.NewHigh(nil, nil, strman.New())
 	t.Cleanup(s.Close)
 	outer := &questLoseWeaponLegacyServer54CC40{native: s}
-	oldServer, oldCanUse := GetServer, Nox_xxx_playerClassCanUseItem_57B3D0
+	oldServer, oldCanUse := GetServer, PlayerClassCanUseItem_57B3D0
 	GetServer = func() Server { return outer }
 	t.Cleanup(func() {
-		GetServer, Nox_xxx_playerClassCanUseItem_57B3D0 = oldServer, oldCanUse
+		GetServer, PlayerClassCanUseItem_57B3D0 = oldServer, oldCanUse
 	})
 	u, freeU := alloc.NewHigh(server.Object{})
 	w, freeW := alloc.NewHigh(server.Object{})
@@ -61,7 +61,7 @@ func TestQuestLoseWeapon54CC40NativeCGoRoundTrip(t *testing.T) {
 	beforeU, beforeW, beforeA, beforeB, beforeTail, beforeData := *u, *w, *a, *b, *tail, *data
 	var items []*server.Object
 	var classes []player.Class
-	Nox_xxx_playerClassCanUseItem_57B3D0 = func(item *server.Object, class player.Class) bool {
+	PlayerClassCanUseItem_57B3D0 = func(item *server.Object, class player.Class) bool {
 		items, classes = append(items, item), append(classes, class)
 		switch item {
 		case a:
@@ -97,7 +97,7 @@ func TestQuestLoseWeapon54CC40NativeCGoRoundTrip(t *testing.T) {
 		t.Fatal("native entry changed fields outside explicit callback mutations")
 	}
 	// These returns do not need player/class/deletion bindings.
-	Nox_xxx_playerClassCanUseItem_57B3D0, outer.delete = nil, nil
+	PlayerClassCanUseItem_57B3D0, outer.delete = nil, nil
 	u.UpdateData = nil
 	u.InvFirstItem = w
 	w.ObjSubClass = 0x10104

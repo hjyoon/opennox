@@ -11,7 +11,7 @@ func inventoryServPlaceCall4F36F0(
 	owner, item *server.Object,
 	arg3, arg4 int32,
 ) int32 {
-	return Nox_xxx_inventoryServPlaceRaw_4F36F0(owner, item, arg3, arg4)
+	return PlaceInventoryItemRaw_4F36F0(owner, item, arg3, arg4)
 }
 
 func inventoryServPlaceExportCall4F36F0(

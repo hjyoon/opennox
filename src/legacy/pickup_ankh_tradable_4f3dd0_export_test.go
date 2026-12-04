@@ -24,10 +24,10 @@ func TestPickupAnkhTradableExport4F3DD0PreservesNativePointersFourArgumentsAndRe
 		}
 	}
 
-	old := Nox_xxx_pickupAnkhTradable_4F3DD0
-	t.Cleanup(func() { Nox_xxx_pickupAnkhTradable_4F3DD0 = old })
+	old := PickupTradableAnkh_4F3DD0
+	t.Cleanup(func() { PickupTradableAnkh_4F3DD0 = old })
 	calls := 0
-	Nox_xxx_pickupAnkhTradable_4F3DD0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	PickupTradableAnkh_4F3DD0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
@@ -72,9 +72,9 @@ func TestPickupAnkhTradableRegistration4F3DD0UsesExactFourArgumentCallback(t *te
 	if !ok || pickup.Ptr == nil {
 		t.Fatal("AnkhTradablePickup callback is not registered")
 	}
-	old := Nox_xxx_pickupAnkhTradable_4F3DD0
-	t.Cleanup(func() { Nox_xxx_pickupAnkhTradable_4F3DD0 = old })
-	Nox_xxx_pickupAnkhTradable_4F3DD0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	old := PickupTradableAnkh_4F3DD0
+	t.Cleanup(func() { PickupTradableAnkh_4F3DD0 = old })
+	PickupTradableAnkh_4F3DD0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
 		}

@@ -24,10 +24,10 @@ func TestInventoryServPlaceExport4F36F0PreservesNativePointersFourArgumentsAndRe
 		}
 	}
 
-	old := Nox_xxx_inventoryServPlaceRaw_4F36F0
-	t.Cleanup(func() { Nox_xxx_inventoryServPlaceRaw_4F36F0 = old })
+	old := PlaceInventoryItemRaw_4F36F0
+	t.Cleanup(func() { PlaceInventoryItemRaw_4F36F0 = old })
 	calls := 0
-	Nox_xxx_inventoryServPlaceRaw_4F36F0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	PlaceInventoryItemRaw_4F36F0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
@@ -72,9 +72,9 @@ func TestPickupFuncPtrCallInt32PreservesRegisteredCallbackResult4F36F0(t *testin
 	if !ok || pickup.Ptr == nil {
 		t.Fatal("FoodPickup callback is not registered")
 	}
-	old := Nox_xxx_pickupFood_4F3350
-	t.Cleanup(func() { Nox_xxx_pickupFood_4F3350 = old })
-	Nox_xxx_pickupFood_4F3350 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	old := PickupFood_4F3350
+	t.Cleanup(func() { PickupFood_4F3350 = old })
+	PickupFood_4F3350 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
 		}

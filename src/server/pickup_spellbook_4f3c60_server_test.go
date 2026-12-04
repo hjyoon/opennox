@@ -66,10 +66,10 @@ func TestPickupSpellBookNative4F3C60UsesLiveFieldsAndNativePointers(t *testing.T
 			t.Fatalf("use objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
 		}
 	}
-	deps.defaultPickup = func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
+	deps.defaultPickup = func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
 		events = append(events, "default")
-		if gotOwner != owner || gotItem != item || arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+		if gotOwner != owner || gotItem != item || reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 		}
 		item.ObjSubClass = 0x81
 		return math.MinInt32

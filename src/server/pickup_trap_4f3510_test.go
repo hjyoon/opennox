@@ -15,8 +15,8 @@ type pickupTrapTestObject4F3510 struct {
 
 type pickupTrapTestWorld4F3510 struct {
 	hasOwnerResult int32
-	arg3           int32
-	arg4           int32
+	reportPickup   int32
+	reportEquip    int32
 	defaultResult  int32
 	events         []string
 	faultAt        int
@@ -47,16 +47,16 @@ func (w *pickupTrapTestWorld4F3510) hooks(owner *pickupTrapTestObject4F3510) pic
 			}
 			return w.hasOwnerResult
 		},
-		loadArg4: func() int32 {
-			w.event(fmt.Sprintf("arg4=%08x", uint32(w.arg4)))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event(fmt.Sprintf("reportEquip=%08x", uint32(w.reportEquip)))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event(fmt.Sprintf("arg3=%08x", uint32(w.arg3)))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event(fmt.Sprintf("reportPickup=%08x", uint32(w.reportPickup)))
+			return w.reportPickup
 		},
-		defaultPickup: func(gotOwner, item *pickupTrapTestObject4F3510, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupTrapTestName4F3510(gotOwner), pickupTrapTestName4F3510(item), uint32(arg3), uint32(arg4)))
+		defaultPickup: func(gotOwner, item *pickupTrapTestObject4F3510, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupTrapTestName4F3510(gotOwner), pickupTrapTestName4F3510(item), uint32(reportPickup), uint32(reportEquip)))
 			if w.afterDefault != nil {
 				w.afterDefault(w)
 			}
@@ -107,13 +107,13 @@ func TestPickupTrap4F3510SuccessForwardsFourArgsAndExactResult(t *testing.T) {
 		item := &pickupTrapTestObject4F3510{name: "item"}
 		w := &pickupTrapTestWorld4F3510{
 			hasOwnerResult: math.MinInt32,
-			arg3:           0x12345678,
-			arg4:           math.MinInt32,
+			reportPickup:   0x12345678,
+			reportEquip:    math.MinInt32,
 			defaultResult:  math.MinInt32,
 		}
 		w.afterHasOwner = func(w *pickupTrapTestWorld4F3510) {
-			w.arg3 = math.MaxInt32
-			w.arg4 = -2
+			w.reportPickup = math.MaxInt32
+			w.reportEquip = -2
 		}
 		w.afterDefault = func(*pickupTrapTestWorld4F3510) {
 			owner.netCode = 0x22222222
@@ -126,8 +126,8 @@ func TestPickupTrap4F3510SuccessForwardsFourArgsAndExactResult(t *testing.T) {
 	}
 	want := []string{
 		"has-owner:item:owner=80000000",
-		"arg4=fffffffe",
-		"arg3=7fffffff",
+		"reportEquip=fffffffe",
+		"reportPickup=7fffffff",
 		"default:owner:item:7fffffff:fffffffe",
 		"audio:824:owner:0:00000000",
 	}
@@ -140,14 +140,14 @@ func TestPickupTrap4F3510SuccessForwardsFourArgsAndExactResult(t *testing.T) {
 func TestPickupTrap4F3510DefaultRejectReturnsExactZeroWithoutAudio(t *testing.T) {
 	owner := &pickupTrapTestObject4F3510{name: "owner", classLow: 4, netCode: 0x11111111}
 	item := &pickupTrapTestObject4F3510{name: "item"}
-	w := &pickupTrapTestWorld4F3510{hasOwnerResult: 1, arg3: -3, arg4: -4}
+	w := &pickupTrapTestWorld4F3510{hasOwnerResult: 1, reportPickup: -3, reportEquip: -4}
 	if got := pickupTrap4F3510(owner, item, w.hooks(owner)); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	want := []string{
 		"has-owner:item:owner=00000001",
-		"arg4=fffffffc",
-		"arg3=fffffffd",
+		"reportEquip=fffffffc",
+		"reportPickup=fffffffd",
 		"default:owner:item:fffffffd:fffffffc",
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -185,7 +185,7 @@ func TestPickupTrap4F3510RejectedPlayerUsesLiveClassAndNetCode(t *testing.T) {
 func TestPickupTrap4F3510RejectedNonPlayerStopsBeforeNetCode(t *testing.T) {
 	owner := &pickupTrapTestObject4F3510{name: "owner", classLow: 0x80, netCode: 0xfedcba98}
 	item := &pickupTrapTestObject4F3510{name: "item"}
-	w := &pickupTrapTestWorld4F3510{arg3: 3, arg4: 4, defaultResult: 1}
+	w := &pickupTrapTestWorld4F3510{reportPickup: 3, reportEquip: 4, defaultResult: 1}
 	if got := pickupTrap4F3510(owner, item, w.hooks(owner)); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}

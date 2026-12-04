@@ -166,10 +166,10 @@ func TestPickupGoldNative4F3A60NonPlayerForwardsExactResult(t *testing.T) {
 		t.Run(fmt.Sprintf("%08x", uint32(result)), func(t *testing.T) {
 			deps := defaultPickupGoldNativeDeps4F3A60()
 			var events []string
-			deps.defaultPickup = func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
+			deps.defaultPickup = func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
 				events = append(events, "default")
-				if gotOwner != owner || gotItem != item || arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-					t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+				if gotOwner != owner || gotItem != item || reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+					t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 				}
 				return result
 			}

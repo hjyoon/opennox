@@ -141,7 +141,7 @@ func (a monsterAIAction) Update(u *server.Object) {
 		GetServer().S().MonsterActionRetreat545440(u)
 		return
 	case ai.ACTION_PICKUP_OBJECT:
-		GetServer().S().MonsterActionPickupObject544B90(u, Nox_xxx_inventoryServPlace_4F36F0)
+		GetServer().S().MonsterActionPickupObject544B90(u, PlaceInventoryItem_4F36F0)
 		return
 	case ai.ACTION_RETREAT_TO_MASTER:
 		GetServer().S().MonsterActionRetreatToMaster5456D0(u)

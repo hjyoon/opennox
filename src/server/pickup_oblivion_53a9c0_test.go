@@ -29,8 +29,8 @@ func (w *pickupOblivionTestWorld53A9C0) event(format string, args ...any) {
 
 func (w *pickupOblivionTestWorld53A9C0) hooks() pickupOblivionHooks53A9C0[*pickupOblivionTestObject53A9C0] {
 	return pickupOblivionHooks53A9C0[*pickupOblivionTestObject53A9C0]{
-		weaponPickup: func(owner, item *pickupOblivionTestObject53A9C0, arg3, arg4 int32) int32 {
-			w.event("weapon:%s:%s:%d:%d", owner.name, item.name, arg3, arg4)
+		weaponPickup: func(owner, item *pickupOblivionTestObject53A9C0, reportPickup, reportEquip int32) int32 {
+			w.event("weapon:%s:%s:%d:%d", owner.name, item.name, reportPickup, reportEquip)
 			return w.result
 		},
 		loadOwnerClass: func(owner *pickupOblivionTestObject53A9C0) uint32 {
@@ -166,9 +166,9 @@ func TestPickupOblivionNative53A9C0BindsNativeFieldsAndPointers(t *testing.T) {
 
 	var trace []string
 	deps := pickupOblivionNativeDeps53A9C0{
-		weaponPickup: func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
-			if gotOwner != owner || gotItem != item || arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-				t.Fatalf("weapon args = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+		weaponPickup: func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
+			if gotOwner != owner || gotItem != item || reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+				t.Fatalf("weapon args = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 			}
 			trace = append(trace, "weapon")
 			return 1

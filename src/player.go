@@ -564,7 +564,7 @@ func (s *Server) sub_4D7390(u *server.Object) {
 		}
 		if to := findPlayerWithFewerKeys(); to != nil {
 			legacy.Sub_4ED0C0(u, it)
-			legacy.Nox_xxx_inventoryPutImpl_4F3070(to, it, 1)
+			legacy.PutInventoryItem_4F3070(to, it, 1)
 			s.NetPriMsgToPlayer(to, "GeneralPrint:GainedKey", 0)
 			s.Audio.EventObj(sound.SoundKeyPickup, to, 0, 0)
 		}

@@ -13,12 +13,12 @@ type pickupAbilityBookTestObject4F3CE0 struct {
 }
 
 type pickupAbilityBookTestWorld4F3CE0 struct {
-	gameFlagsResult int32
-	arg3, arg4      int32
-	defaultResult   int32
-	events          []string
-	faultAt         int
-	afterUse        func(*pickupAbilityBookTestWorld4F3CE0)
+	gameFlagsResult           int32
+	reportPickup, reportEquip int32
+	defaultResult             int32
+	events                    []string
+	faultAt                   int
+	afterUse                  func(*pickupAbilityBookTestWorld4F3CE0)
 }
 
 func pickupAbilityBookTestName4F3CE0(obj *pickupAbilityBookTestObject4F3CE0) string {
@@ -52,16 +52,16 @@ func (w *pickupAbilityBookTestWorld4F3CE0) hooks() pickupAbilityBookHooks4F3CE0[
 			w.event(fmt.Sprintf("flags:%s=%02x", pickupAbilityBookTestName4F3CE0(item), value))
 			return value
 		},
-		loadArg4: func() int32 {
-			w.event(fmt.Sprintf("arg4=%08x", uint32(w.arg4)))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event(fmt.Sprintf("reportEquip=%08x", uint32(w.reportEquip)))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event(fmt.Sprintf("arg3=%08x", uint32(w.arg3)))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event(fmt.Sprintf("reportPickup=%08x", uint32(w.reportPickup)))
+			return w.reportPickup
 		},
-		defaultPickup: func(owner, item *pickupAbilityBookTestObject4F3CE0, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupAbilityBookTestName4F3CE0(owner), pickupAbilityBookTestName4F3CE0(item), uint32(arg3), uint32(arg4)))
+		defaultPickup: func(owner, item *pickupAbilityBookTestObject4F3CE0, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupAbilityBookTestName4F3CE0(owner), pickupAbilityBookTestName4F3CE0(item), uint32(reportPickup), uint32(reportEquip)))
 			return w.defaultResult
 		},
 		audio: func(sound uint32, owner *pickupAbilityBookTestObject4F3CE0, kind int32, code uint32) {
@@ -75,8 +75,8 @@ func pickupAbilityBookSuccessBuild4F3CE0() (*pickupAbilityBookTestWorld4F3CE0, *
 	item := &pickupAbilityBookTestObject4F3CE0{name: "item"}
 	w := &pickupAbilityBookTestWorld4F3CE0{
 		gameFlagsResult: -1,
-		arg3:            math.MinInt32,
-		arg4:            math.MaxInt32,
+		reportPickup:    math.MinInt32,
+		reportEquip:     math.MaxInt32,
 		defaultResult:   math.MinInt32,
 	}
 	return w, owner, item
@@ -87,8 +87,8 @@ func pickupAbilityBookSuccessTrace4F3CE0() []string {
 		"game-flags=00001800",
 		"use:owner:item",
 		"flags:item=00",
-		"arg4=7fffffff",
-		"arg3=80000000",
+		"reportEquip=7fffffff",
+		"reportPickup=80000000",
 		"default:owner:item:80000000:7fffffff",
 		"audio:826:owner:0:00000000",
 	}
@@ -128,7 +128,7 @@ func TestPickupAbilityBook4F3CE0ForwardsFourArgsAndPreservesResult(t *testing.T)
 func TestPickupAbilityBook4F3CE0UseCanDestroyItem(t *testing.T) {
 	owner := &pickupAbilityBookTestObject4F3CE0{name: "owner"}
 	item := &pickupAbilityBookTestObject4F3CE0{name: "item"}
-	w := &pickupAbilityBookTestWorld4F3CE0{gameFlagsResult: 1, arg3: 3, arg4: 4, defaultResult: -1}
+	w := &pickupAbilityBookTestWorld4F3CE0{gameFlagsResult: 1, reportPickup: 3, reportEquip: 4, defaultResult: -1}
 	w.afterUse = func(*pickupAbilityBookTestWorld4F3CE0) {
 		item.flagsLow = pickupAbilityBookDestroyedFlagLow4F3CE0
 	}
@@ -144,15 +144,15 @@ func TestPickupAbilityBook4F3CE0UseCanDestroyItem(t *testing.T) {
 func TestPickupAbilityBook4F3CE0ZeroSkipsUseAndAudio(t *testing.T) {
 	owner := &pickupAbilityBookTestObject4F3CE0{name: "owner"}
 	item := &pickupAbilityBookTestObject4F3CE0{name: "item"}
-	w := &pickupAbilityBookTestWorld4F3CE0{arg3: -3, arg4: -4}
+	w := &pickupAbilityBookTestWorld4F3CE0{reportPickup: -3, reportEquip: -4}
 	if got := pickupAbilityBook4F3CE0(owner, item, w.hooks()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	want := []string{
 		"game-flags=00001800",
 		"flags:item=00",
-		"arg4=fffffffc",
-		"arg3=fffffffd",
+		"reportEquip=fffffffc",
+		"reportPickup=fffffffd",
 		"default:owner:item:fffffffd:fffffffc",
 	}
 	if !reflect.DeepEqual(w.events, want) {

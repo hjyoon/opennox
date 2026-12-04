@@ -165,7 +165,7 @@ func DrawablePickupAllowed_57B450(drawable *client.Drawable) int {
 	}
 	// The original x86 byte shift uses the low five bits of the class.
 	classBit := byte(1 << (playerInfo.PlayerClass() & 31))
-	allowed := Sub_57B370(drawable.ObjClass, drawable.ObjSubClass, int(int32(drawable.TypeIDVal)))
+	allowed := ItemAllowedClassMask_57B370(drawable.ObjClass, drawable.ObjSubClass, int(int32(drawable.TypeIDVal)))
 	return bool2int(classBit&allowed != 0)
 }
 

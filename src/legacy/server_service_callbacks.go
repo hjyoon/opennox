@@ -69,19 +69,19 @@ var (
 	Nox_xxx_collideGlyph_4E9A00                           func(obj, obj2 *server.Object, collision unsafe.Pointer)
 	Nox_xxx_collideDeathBall_4E9E90                       func(a1, a2 *server.Object, pos *types.Pointf)
 	Nox_xxx_castCounterSpell_52BBB0                       func(cspl spell.ID, a2, a3, a4 *server.Object, sa *server.SpellAcceptArg, lvl int) int
-	Nox_xxx_pickupFood_4F3350                             func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupUse_4F34D0                              func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupTrap_4F3510                             func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupTreasure_4F3580                         func(*server.Object, *server.Object, int32, int32) int32
-	Nox_objectPickupAudEvent_4F3D50                       func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupAnkhTradable_4F3DD0                     func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupOblivion_53A9C0                         func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupPotion_4F37D0                           func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupGold_4F3A60                             func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupAmmo_4F3B00                             func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupSpellbook_4F3C60                        func(*server.Object, *server.Object, int32, int32) int32
-	Nox_xxx_pickupAbilitybook_4F3CE0                      func(*server.Object, *server.Object, int32, int32) int32
-	Sub_57B370                                            func(cl object.Class, sub object.SubClass, typ int) byte
+	PickupFood_4F3350                                     func(*server.Object, *server.Object, int32, int32) int32
+	PickupUseItem_4F34D0                                  func(*server.Object, *server.Object, int32, int32) int32
+	PickupTrap_4F3510                                     func(*server.Object, *server.Object, int32, int32) int32
+	PickupTreasure_4F3580                                 func(*server.Object, *server.Object, int32, int32) int32
+	PickupAudioEventItem_4F3D50                           func(*server.Object, *server.Object, int32, int32) int32
+	PickupTradableAnkh_4F3DD0                             func(*server.Object, *server.Object, int32, int32) int32
+	PickupOblivion_53A9C0                                 func(*server.Object, *server.Object, int32, int32) int32
+	PickupPotion_4F37D0                                   func(*server.Object, *server.Object, int32, int32) int32
+	PickupGold_4F3A60                                     func(*server.Object, *server.Object, int32, int32) int32
+	PickupAmmo_4F3B00                                     func(*server.Object, *server.Object, int32, int32) int32
+	PickupSpellBook_4F3C60                                func(*server.Object, *server.Object, int32, int32) int32
+	PickupAbilityBook_4F3CE0                              func(*server.Object, *server.Object, int32, int32) int32
+	ItemAllowedClassMask_57B370                           func(itemClass object.Class, itemSubclass object.SubClass, typeIndex int) byte
 	Nox_xxx_updatePlayer_4F8100                           func(up *server.Object)
 	Nox_xxx_updatePixie_53CD20                            func(cobj *server.Object)
 	Nox_xxx_updatePlayerObserver_4E62F0                   func(a1p *server.Object)

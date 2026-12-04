@@ -71,7 +71,7 @@ func playerEquipWeapon53A420(owner, item *server.Object, report int32, playSound
 		GetServer().S().Abils.ActiveValue4FC3E0(owner, server.Ability(1)) != 0 {
 		return 0
 	}
-	if !Nox_xxx_playerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
+	if !PlayerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {
 		return rejectEquipment(owner, "weapon.c:WeaponEquipClassFail", playSound)
 	}
 	if playerCheckStrengthCall4F3180(owner, item) == 0 {

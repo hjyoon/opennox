@@ -15,11 +15,11 @@ type pickupAnkhTradableNativeDeps4F3DD0 struct {
 
 func pickupAnkhTradableNative4F3DD0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupAnkhTradableNativeDeps4F3DD0,
 ) int32 {
-	_ = arg3
-	_ = arg4
+	_ = reportPickup
+	_ = reportEquip
 	return pickupAnkhTradable4F3DD0(owner, pickupAnkhTradableHooks4F3DD0[
 		*Object,
 		*PlayerUpdateData,
@@ -61,14 +61,14 @@ func pickupAnkhTradableServerDeps4F3DD0(
 // pointers. The two trailing callback arguments remain deliberately unread.
 func (s *Server) PickupAnkhTradable4F3DD0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupAnkhTradableRuntime4F3DD0,
 ) int32 {
 	return pickupAnkhTradableNative4F3DD0(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupAnkhTradableServerDeps4F3DD0(s, runtime),
 	)
 }

@@ -51,7 +51,7 @@ func (s *Server) onPacketInventoryNative51BAD0(
 			NetDebug:    networkPacketNetDebug51BAD0,
 			TestHighBit: networkPacketTestHighBit51BAD0,
 			GameBlocked: nox_xxx_gameGet_4DB1B0,
-			Pickup:      legacy.Nox_server_tryPickup_51BAD0,
+			Pickup:      legacy.TryPickupItem_51BAD0,
 			CarryingTooMuch: func(unit *server.Object) {
 				s.Server.NetPriMsgToPlayer(unit, "pickup.c:CarryingTooMuch", 0)
 			},

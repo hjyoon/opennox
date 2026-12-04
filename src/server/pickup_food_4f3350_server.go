@@ -16,14 +16,14 @@ type pickupFoodNativeDeps4F3350 struct {
 
 func pickupFoodNative4F3350(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupFoodNativeDeps4F3350,
 ) int32 {
 	return pickupFood4F3350(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupFoodHooks4F3350[*Object, UseFunc]{
 			playerState: deps.playerState,
 			loadSubClassLow: func(item *Object) uint8 {
@@ -73,8 +73,8 @@ func pickupFoodServerDeps4F3350(
 			}
 			return 0
 		},
-		defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, item, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 		audio: func(id uint32, owner *Object, kind int32, code uint32) {
 			s.Audio.EventObj(sound.ID(id), owner, int(kind), code)
@@ -86,14 +86,14 @@ func pickupFoodServerDeps4F3350(
 // callback to native-width Object and Use-function fields.
 func (s *Server) PickupFood4F3350(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupFoodRuntime4F3350,
 ) int32 {
 	return pickupFoodNative4F3350(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupFoodServerDeps4F3350(s, runtime),
 	)
 }

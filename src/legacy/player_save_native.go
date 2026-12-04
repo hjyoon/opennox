@@ -833,7 +833,7 @@ func playerInventoryReadRuntime41AC30(cf *cryptfile.CryptFile, unit *server.Obje
 		},
 		addPending: outer.ObjectsAddPending,
 		placeInventory: func(owner, item *server.Object) bool {
-			return Nox_xxx_inventoryServPlace_4F36F0(owner, item, 1, 1)
+			return PlaceInventoryItem_4F36F0(owner, item, 1, 1)
 		},
 		tryDequip: Nox_xxx_playerTryDequip_4F2FB0,
 		tryEquip:  Nox_xxx_playerTryEquip_4F2F70,

@@ -24,10 +24,10 @@ func TestPickupDefaultExport4F31E0PreservesPointersAndFourArguments(t *testing.T
 		}
 	}
 
-	old := Nox_xxx_pickupDefault_4F31E0
-	t.Cleanup(func() { Nox_xxx_pickupDefault_4F31E0 = old })
+	old := PickupDefault_4F31E0
+	t.Cleanup(func() { PickupDefault_4F31E0 = old })
 	calls := 0
-	Nox_xxx_pickupDefault_4F31E0 = func(gotOwner, gotItem *server.Object, report, ignored int) bool {
+	PickupDefault_4F31E0 = func(gotOwner, gotItem *server.Object, report, ignored int) bool {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)

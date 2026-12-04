@@ -744,7 +744,7 @@ type Object struct {
 	Collide            unsafe.Pointer // 174, 696; func(*Object, *Object, int)
 	CollideData        unsafe.Pointer // 175, 700
 	Xfer               unsafe.Pointer // 176, 704; func(*Object, int) int
-	Pickup             PickupFuncPtr  // 177, 708
+	Pickup             PickupFuncPtr  // PE32 offset 708. Pickup callback loaded at 004F374B.
 	Drop               DropFuncPtr    // 178, 712
 	Damage             unsafe.Pointer // 179, 716; func(target, source, attacker *Object, damage int32, damageType uint32) int32
 	DamageSound        unsafe.Pointer // 180, 720
@@ -1506,11 +1506,11 @@ func (obj *Object) SetPickup(cfnc unsafe.Pointer) {
 	obj.Pickup.Ptr = cfnc
 }
 
-func (obj *Object) CallPickup(who *Object, a3, a4 int) bool {
+func (obj *Object) CallPickup(owner *Object, reportPickup, reportEquip int) bool {
 	if obj.Pickup.Ptr == nil {
-		return obj.Server().Objs.DefaultPickup(who, obj, a3, a4)
+		return obj.Server().Objs.DefaultPickup(owner, obj, reportPickup, reportEquip)
 	}
-	return obj.Pickup.Get()(who, obj, a3, a4)
+	return obj.Pickup.Get()(owner, obj, reportPickup, reportEquip)
 }
 
 func (obj *Object) CallDamage(who Obj, a3 Obj, dmg int, typ object.DamageType) bool {

@@ -57,7 +57,7 @@ func castGlyph(sp spell.ID, a2, caster, targ *server.Object, sa *server.SpellAcc
 			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, nil, 0)
 		}
 		if bomb != nil {
-			legacy.Nox_xxx_inventoryPutImpl_4F3070(bomb, trap, 1)
+			legacy.PutInventoryItem_4F3070(bomb, trap, 1)
 		}
 		s.Audio.EventObj(sound.SoundBomberSummon, targ, 0, 0)
 	}
@@ -119,7 +119,7 @@ func setBomberSpells(u *server.Object, spells ...spell.ID) {
 		idata.Spells[idata.SpellsCnt] = uint32(sp)
 		idata.SpellsCnt++
 	}
-	legacy.Nox_xxx_inventoryPutImpl_4F3070(u, trap, 1)
+	legacy.PutInventoryItem_4F3070(u, trap, 1)
 }
 
 func countBombers(u *server.Object) int {

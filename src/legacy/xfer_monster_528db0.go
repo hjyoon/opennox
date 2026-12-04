@@ -828,5 +828,5 @@ func monsterEnsureGlyph528DB0(obj *server.Object) {
 	}
 	data.SpellsCnt = uint32(count)
 	data.SpellArg = server.SpellAcceptArg{Pos: obj.Pos()}
-	Nox_xxx_inventoryPutImpl_4F3070(obj, glyph, 1)
+	PutInventoryItem_4F3070(obj, glyph, 1)
 }

@@ -37,16 +37,16 @@ type pickupAmmoHooks4F3B00[
 	reportCharges     func(uint8, O, uint8, uint8)
 	delayedDelete     func(O)
 	pickupAudio       func(O, O)
-	loadArg4          func() int32
-	loadArg3          func() int32
+	loadEquipReport   func() int32
+	loadPickupReport  func() int32
 	defaultPickup     func(O, O, int32, int32) int32
 }
 
 // pickupAmmo4F3B00 preserves GAME.EXE 004F3B00.
 //
 // The item equip flags are queried before the owner is read. Non-Players and
-// non-ammunition items fall through to WeaponPickup with arg4 loaded before
-// arg3. A Player caches UpdateData, the incoming item's ModifierInitData and
+// non-ammunition items fall through to WeaponPickup with reportEquip loaded before
+// reportPickup. A Player caches UpdateData, the incoming item's ModifierInitData and
 // AmmoUseData, then scans the live inventory. A candidate must have the same
 // uint16 type, Weapon class, intersecting equip flags, four identical native
 // modifier pointers, a clear third use byte, and a combined primary charge no
@@ -131,7 +131,7 @@ func pickupAmmoDefault4F3B00[
 	owner, item O,
 	hooks pickupAmmoHooks4F3B00[O, I, U, M, D, P],
 ) int32 {
-	arg4 := hooks.loadArg4()
-	arg3 := hooks.loadArg3()
-	return hooks.defaultPickup(owner, item, arg3, arg4)
+	reportEquip := hooks.loadEquipReport()
+	reportPickup := hooks.loadPickupReport()
+	return hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 }

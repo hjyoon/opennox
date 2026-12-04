@@ -19,13 +19,13 @@ type pickupGoldTestData4F3A60 struct {
 }
 
 type pickupGoldTestWorld4F3A60 struct {
-	arg3, arg4    int32
-	defaultResult int32
-	events        []string
-	faultAt       int
-	afterAdd      func(*pickupGoldTestWorld4F3A60)
-	afterDelete   func(*pickupGoldTestWorld4F3A60)
-	afterDefault  func(*pickupGoldTestWorld4F3A60)
+	reportPickup, reportEquip int32
+	defaultResult             int32
+	events                    []string
+	faultAt                   int
+	afterAdd                  func(*pickupGoldTestWorld4F3A60)
+	afterDelete               func(*pickupGoldTestWorld4F3A60)
+	afterDefault              func(*pickupGoldTestWorld4F3A60)
 }
 
 func pickupGoldTestObjectName4F3A60(obj *pickupGoldTestObject4F3A60) string {
@@ -96,16 +96,16 @@ func (w *pickupGoldTestWorld4F3A60) hooks() pickupGoldHooks4F3A60[
 		audio: func(id uint32, owner *pickupGoldTestObject4F3A60, kind int32, code uint32) {
 			w.event(fmt.Sprintf("audio:%d:%s:%d:%08x", id, pickupGoldTestObjectName4F3A60(owner), kind, code))
 		},
-		loadArg4: func() int32 {
-			w.event(fmt.Sprintf("arg4=%08x", uint32(w.arg4)))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event(fmt.Sprintf("reportEquip=%08x", uint32(w.reportEquip)))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event(fmt.Sprintf("arg3=%08x", uint32(w.arg3)))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event(fmt.Sprintf("reportPickup=%08x", uint32(w.reportPickup)))
+			return w.reportPickup
 		},
-		defaultPickup: func(owner, item *pickupGoldTestObject4F3A60, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupGoldTestObjectName4F3A60(owner), pickupGoldTestObjectName4F3A60(item), uint32(arg3), uint32(arg4)))
+		defaultPickup: func(owner, item *pickupGoldTestObject4F3A60, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupGoldTestObjectName4F3A60(owner), pickupGoldTestObjectName4F3A60(item), uint32(reportPickup), uint32(reportEquip)))
 			if w.afterDefault != nil {
 				w.afterDefault(w)
 			}
@@ -142,7 +142,7 @@ func pickupGoldPlayerBuild4F3A60() (*pickupGoldTestWorld4F3A60, *pickupGoldTestO
 	replacement := &pickupGoldTestData4F3A60{name: "replacement", amount: 0x11111111}
 	owner := &pickupGoldTestObject4F3A60{name: "owner", classLow: 0x84}
 	item := &pickupGoldTestObject4F3A60{name: "item", data: cached}
-	w := &pickupGoldTestWorld4F3A60{arg3: 3, arg4: 4, defaultResult: math.MinInt32}
+	w := &pickupGoldTestWorld4F3A60{reportPickup: 3, reportEquip: 4, defaultResult: math.MinInt32}
 	w.afterAdd = func(*pickupGoldTestWorld4F3A60) {
 		cached.amount = 0x10203040
 		item.data = replacement
@@ -184,8 +184,8 @@ func pickupGoldNonPlayerBuild4F3A60() (*pickupGoldTestWorld4F3A60, *pickupGoldTe
 	owner := &pickupGoldTestObject4F3A60{name: "owner", classLow: 0x80}
 	item := &pickupGoldTestObject4F3A60{name: "item"}
 	w := &pickupGoldTestWorld4F3A60{
-		arg3:          math.MinInt32,
-		arg4:          math.MaxInt32,
+		reportPickup:  math.MinInt32,
+		reportEquip:   math.MaxInt32,
 		defaultResult: math.MinInt32,
 	}
 	return w, owner, item
@@ -194,8 +194,8 @@ func pickupGoldNonPlayerBuild4F3A60() (*pickupGoldTestWorld4F3A60, *pickupGoldTe
 func pickupGoldNonPlayerTrace4F3A60() []string {
 	return []string{
 		"class:owner=80",
-		"arg4=7fffffff",
-		"arg3=80000000",
+		"reportEquip=7fffffff",
+		"reportPickup=80000000",
 		"default:owner:item:80000000:7fffffff",
 		"audio:307:owner:0:00000000",
 	}
@@ -215,14 +215,14 @@ func TestPickupGold4F3A60NonPlayerForwardsFourArgsAndExactResult(t *testing.T) {
 
 func TestPickupGold4F3A60DefaultZeroSkipsAudio(t *testing.T) {
 	owner := &pickupGoldTestObject4F3A60{name: "owner", classLow: 0}
-	w := &pickupGoldTestWorld4F3A60{arg3: -3, arg4: -4}
+	w := &pickupGoldTestWorld4F3A60{reportPickup: -3, reportEquip: -4}
 	if got := pickupGold4F3A60(owner, nil, w.hooks()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	want := []string{
 		"class:owner=00",
-		"arg4=fffffffc",
-		"arg3=fffffffd",
+		"reportEquip=fffffffc",
+		"reportPickup=fffffffd",
 		"default:owner:nil:fffffffd:fffffffc",
 	}
 	if !reflect.DeepEqual(w.events, want) {

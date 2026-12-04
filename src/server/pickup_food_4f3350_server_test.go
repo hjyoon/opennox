@@ -109,10 +109,10 @@ func TestPickupFoodNative4F3350BindsFourArgsLiveFieldsAndAudio(t *testing.T) {
 		}
 		return math.MinInt32
 	}
-	deps.defaultPickup = func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
+	deps.defaultPickup = func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
 		events = append(events, "default")
-		if gotOwner != owner || gotItem != item || arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+		if gotOwner != owner || gotItem != item || reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 		}
 		item.ObjSubClass = object.SubClass(object.FoodMushroom)
 		return math.MinInt32

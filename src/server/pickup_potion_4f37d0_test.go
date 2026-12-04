@@ -48,8 +48,8 @@ type pickupPotionTestWorld4F37D0 struct {
 	manaScale     map[uint8]int32
 	spellSound    uint32
 	defaultResult int32
-	arg3          int32
-	arg4          int32
+	reportPickup  int32
+	reportEquip   int32
 	events        []string
 	faultAt       int
 
@@ -65,13 +65,13 @@ type pickupPotionTestWorld4F37D0 struct {
 
 func newPickupPotionTestWorld4F37D0() *pickupPotionTestWorld4F37D0 {
 	return &pickupPotionTestWorld4F37D0{
-		flags:       make(map[uint32]int32),
-		canUse:      1,
-		healthScale: map[uint8]int32{0: 11, 1: 12, 2: 13},
-		manaScale:   map[uint8]int32{0: 21, 1: 22, 2: 23},
-		spellSound:  0x456,
-		arg3:        math.MinInt32,
-		arg4:        math.MaxInt32,
+		flags:        make(map[uint32]int32),
+		canUse:       1,
+		healthScale:  map[uint8]int32{0: 11, 1: 12, 2: 13},
+		manaScale:    map[uint8]int32{0: 21, 1: 22, 2: 23},
+		spellSound:   0x456,
+		reportPickup: math.MinInt32,
+		reportEquip:  math.MaxInt32,
 	}
 }
 
@@ -260,20 +260,20 @@ func (w *pickupPotionTestWorld4F37D0) hooks() pickupPotionHooks4F37D0[
 				w.afterDecay()
 			}
 		},
-		loadArg4: func() int32 {
-			value := w.arg4
-			w.event("arg4:%08x", uint32(value))
+		loadEquipReport: func() int32 {
+			value := w.reportEquip
+			w.event("reportEquip:%08x", uint32(value))
 			if w.afterLoadArg4 != nil {
 				w.afterLoadArg4()
 			}
 			return value
 		},
-		loadArg3: func() int32 {
-			w.event("arg3:%08x", uint32(w.arg3))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event("reportPickup:%08x", uint32(w.reportPickup))
+			return w.reportPickup
 		},
-		defaultPickup: func(owner, potion *pickupPotionTestObject4F37D0, arg3, arg4 int32) int32 {
-			w.event("default:%s:%s:%08x:%08x=%08x", pickupPotionObjectName4F37D0(owner), pickupPotionObjectName4F37D0(potion), uint32(arg3), uint32(arg4), uint32(w.defaultResult))
+		defaultPickup: func(owner, potion *pickupPotionTestObject4F37D0, reportPickup, reportEquip int32) int32 {
+			w.event("default:%s:%s:%08x:%08x=%08x", pickupPotionObjectName4F37D0(owner), pickupPotionObjectName4F37D0(potion), uint32(reportPickup), uint32(reportEquip), uint32(w.defaultResult))
 			return w.defaultResult
 		},
 	}
@@ -454,16 +454,16 @@ func TestPickupPotion4F37D0BlockedPathDecayArgsExactResultAndAudio(t *testing.T)
 			owner := &pickupPotionTestObject4F37D0{name: "owner"}
 			potion := &pickupPotionTestObject4F37D0{name: "potion", use: &pickupPotionTestUse4F37D0{name: "use", value: 99}}
 			w.afterLoadArg4 = func() {
-				w.arg3 = 0x12345678
-				w.arg4 = -2
+				w.reportPickup = 0x12345678
+				w.reportEquip = -2
 			}
 			if got := pickupPotion4F37D0(owner, potion, w.hooks()); got != result {
 				t.Fatalf("result = %d, want %d", got, result)
 			}
 			wantTail := []string{
 				"decay:potion",
-				"arg4:7fffffff",
-				"arg3:12345678",
+				"reportEquip:7fffffff",
+				"reportPickup:12345678",
 				fmt.Sprintf("default:owner:potion:12345678:7fffffff=%08x", uint32(result)),
 			}
 			if result == 1 {

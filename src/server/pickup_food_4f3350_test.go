@@ -73,8 +73,8 @@ func (w *pickupFoodTestWorld4F3350) hooks() pickupFoodHooks4F3350[*pickupFoodTes
 			w.event(fmt.Sprintf("flags-low:%s=%02x", pickupFoodTestName4F3350(item), value))
 			return value
 		},
-		defaultPickup: func(owner, item *pickupFoodTestObject4F3350, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupFoodTestName4F3350(owner), pickupFoodTestName4F3350(item), uint32(arg3), uint32(arg4)))
+		defaultPickup: func(owner, item *pickupFoodTestObject4F3350, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupFoodTestName4F3350(owner), pickupFoodTestName4F3350(item), uint32(reportPickup), uint32(reportEquip)))
 			value := w.defaultValue
 			if w.afterDefault != nil {
 				w.afterDefault(w)

@@ -10,7 +10,7 @@ import (
 
 const shieldConflictingWeaponMask = 0x7ffe40c
 
-var Nox_xxx_playerClassCanUseItem_57B3D0 func(item *server.Object, cl player.Class) bool
+var PlayerClassCanUseItem_57B3D0 func(item *server.Object, cl player.Class) bool
 
 func reportInventoryDrop4D8B50(recipient int32, item *server.Object) int32 {
 	packet := server.ObjectTypePacket(netmsg.MSG_REPORT_DROP, item)

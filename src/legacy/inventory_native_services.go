@@ -46,9 +46,9 @@ func reportItemHealth4D87A0(recipient int, item *server.Object, send func(int, [
 	return uintptr(send(recipient, packet[:]))
 }
 
-func inventoryPutImpl4F3070(obj, item *server.Object, report bool) {
+func inventoryPutImpl4F3070(owner, item *server.Object, reportPickup bool) {
 	s := GetServer().S()
-	s.InventoryPutImpl4F3070(obj, item, int32(bool2int(report)), server.InventoryPutRuntime4F3070{
+	s.InventoryPutImpl4F3070(owner, item, int32(bool2int(reportPickup)), server.InventoryPutRuntime4F3070{
 		ReportPickup: func(index uint8, item *server.Object) {
 			send := func(recipient int, packet []byte) int {
 				return s.NetSendPacketXxx1(recipient, packet, nil, 0)
@@ -62,8 +62,8 @@ func inventoryPutImpl4F3070(obj, item *server.Object, report bool) {
 	})
 }
 
-func Nox_xxx_inventoryPutImpl_4F3070(obj, item *server.Object, report int) {
-	inventoryPutImpl4F3070(obj, item, report != 0)
+func PutInventoryItem_4F3070(owner, item *server.Object, reportPickup int) {
+	inventoryPutImpl4F3070(owner, item, reportPickup != 0)
 }
 
 var objectNPCWeaponEquipFlags = func(item *server.Object) uint32 {

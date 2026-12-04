@@ -100,10 +100,10 @@ func TestPickupTreasureNative4F3580SoloBindsFieldsAndEffects(t *testing.T) {
 	events := make([]string, 0, 12)
 	maximumCall := 0
 	deps := defaultPickupTreasureNativeDeps4F3580()
-	deps.defaultPickup = func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
+	deps.defaultPickup = func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
 		events = append(events, "default")
-		if gotOwner != owner || gotItem != item || arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, arg3, arg4)
+		if gotOwner != owner || gotItem != item || reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+			t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotItem, reportPickup, reportEquip)
 		}
 		return math.MinInt32
 	}
@@ -261,10 +261,10 @@ func TestPickupTreasureNative4F3580TeamUsesNativeLayoutsAndWraps(t *testing.T) {
 func TestPickupTreasureNative4F3580NilOwnerFaultsAfterDefault(t *testing.T) {
 	deps := defaultPickupTreasureNativeDeps4F3580()
 	called := false
-	deps.defaultPickup = func(owner, item *Object, arg3, arg4 int32) int32 {
+	deps.defaultPickup = func(owner, item *Object, reportPickup, reportEquip int32) int32 {
 		called = true
-		if owner != nil || item != nil || arg3 != 3 || arg4 != 4 {
-			t.Fatalf("default args = %p/%p/%d/%d", owner, item, arg3, arg4)
+		if owner != nil || item != nil || reportPickup != 3 || reportEquip != 4 {
+			t.Fatalf("default args = %p/%p/%d/%d", owner, item, reportPickup, reportEquip)
 		}
 		return 1
 	}

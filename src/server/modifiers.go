@@ -256,7 +256,7 @@ type Modifier struct {
 	Durability52         uint32       // 13, 52
 	Field56              uint32       // 14, 56
 	ReqStrength60        uint16       // 15, 60
-	Classes62            byte         // 15, 62
+	AllowedClassMask     byte         // PE32 offset 62. Player class mask returned by 0057B396.
 	Field63              byte         // 15, 63
 	DamageCoeffOrArmor64 float32      // 16, 64
 	Range68              float32      // 17, 68
@@ -454,7 +454,7 @@ func (s *serverModifiers) nox_xxx_parseWeaponOrArmorDef412D40(head **Modifier, a
 		if err != nil {
 			return err
 		}
-		p.Classes62 = byte(cl)
+		p.AllowedClassMask = byte(cl)
 		p.Durability52 = uint32(w.Durability)
 		p.ReqStrength60 = uint16(w.ReqStrength)
 		p.DamageMin72 = uint16(w.DamageMin)

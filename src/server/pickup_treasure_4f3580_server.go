@@ -31,18 +31,18 @@ type pickupTreasureNativeDeps4F3580 struct {
 
 func pickupTreasureNative4F3580(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupTreasureNativeDeps4F3580,
 ) int32 {
 	return pickupTreasure4F3580(
 		owner,
 		item,
 		pickupTreasureHooks4F3580[*Object, *PlayerUpdateData, *Player, *Team]{
-			loadArg4: func() int32 {
-				return arg4
+			loadEquipReport: func() int32 {
+				return reportEquip
 			},
-			loadArg3: func() int32 {
-				return arg3
+			loadPickupReport: func() int32 {
+				return reportPickup
 			},
 			defaultPickup: deps.defaultPickup,
 			loadClassLow: func(obj *Object) uint8 {
@@ -101,8 +101,8 @@ func pickupTreasureServerDeps4F3580(
 	runtime PickupTreasureRuntime4F3580,
 ) pickupTreasureNativeDeps4F3580 {
 	return pickupTreasureNativeDeps4F3580{
-		defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, item, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 		gameFlag: func(flag uint32) int32 {
 			if noxflags.HasGame(noxflags.GameFlag(flag)) {
@@ -136,14 +136,14 @@ func pickupTreasureServerDeps4F3580(
 // ObjectTeam, and Team layouts.
 func (s *Server) PickupTreasure4F3580(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupTreasureRuntime4F3580,
 ) int32 {
 	return pickupTreasureNative4F3580(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupTreasureServerDeps4F3580(s, runtime),
 	)
 }

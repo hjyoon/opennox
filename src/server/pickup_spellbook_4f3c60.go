@@ -16,8 +16,8 @@ type pickupSpellBookHooks4F3C60[O any] struct {
 	gameFlagsCheck      func(uint32) int32
 	useByNetCode        func(O, O)
 	loadItemFlagsLow    func(O) uint8
-	loadArg4            func() int32
-	loadArg3            func() int32
+	loadEquipReport     func() int32
+	loadPickupReport    func() int32
 	defaultPickup       func(O, O, int32, int32) int32
 	loadItemSubClassLow func(O) uint8
 	audio               func(uint32, O, int32, uint32)
@@ -27,7 +27,7 @@ type pickupSpellBookHooks4F3C60[O any] struct {
 //
 // Game modes selected by 0x1800 first invoke UseByNetCode. Item flags are then
 // read live; a destroyed item returns canonical one without loading either
-// trailing callback argument. Otherwise arg4 is loaded before arg3 and both
+// trailing callback argument. Otherwise reportEquip is loaded before reportPickup and both
 // are forwarded to DefaultPickup. Its full signed int32 result is preserved.
 // A nonzero result reloads the item's subclass and emits sound 826 when its
 // low Spell bit is set, or 828 otherwise. The original has no nil guards.
@@ -42,9 +42,9 @@ func pickupSpellBook4F3C60[O any](
 		return 1
 	}
 
-	arg4 := hooks.loadArg4()
-	arg3 := hooks.loadArg3()
-	result := hooks.defaultPickup(owner, item, arg3, arg4)
+	reportEquip := hooks.loadEquipReport()
+	reportPickup := hooks.loadPickupReport()
+	result := hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 	if result != 0 {
 		sound := pickupSpellBookInventoryAudio4F3C60
 		if hooks.loadItemSubClassLow(item)&pickupSpellBookSpellSubClassLow4F3C60 != 0 {

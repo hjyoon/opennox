@@ -24,10 +24,10 @@ func TestPickupOblivionExport53A9C0PreservesNativePointersFourArgumentsAndResult
 		}
 	}
 
-	old := Nox_xxx_pickupOblivion_53A9C0
-	t.Cleanup(func() { Nox_xxx_pickupOblivion_53A9C0 = old })
+	old := PickupOblivion_53A9C0
+	t.Cleanup(func() { PickupOblivion_53A9C0 = old })
 	calls := 0
-	Nox_xxx_pickupOblivion_53A9C0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	PickupOblivion_53A9C0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
@@ -70,9 +70,9 @@ func TestPickupOblivionRegistration53A9C0UsesExactFourArgumentCallback(t *testin
 	if !ok || pickup.Ptr == nil {
 		t.Fatal("OblivionPickup callback is not registered")
 	}
-	old := Nox_xxx_pickupOblivion_53A9C0
-	t.Cleanup(func() { Nox_xxx_pickupOblivion_53A9C0 = old })
-	Nox_xxx_pickupOblivion_53A9C0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	old := PickupOblivion_53A9C0
+	t.Cleanup(func() { PickupOblivion_53A9C0 = old })
+	PickupOblivion_53A9C0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)
 		}

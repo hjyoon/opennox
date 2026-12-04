@@ -50,7 +50,7 @@ type pickupFoodHooks4F3350[O comparable, U any] struct {
 // at the owner.
 func pickupFood4F3350[O comparable, U any](
 	owner, item O,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	hooks pickupFoodHooks4F3350[O, U],
 ) int32 {
 	var nilObject O
@@ -72,7 +72,7 @@ func pickupFood4F3350[O comparable, U any](
 		return 1
 	}
 
-	result := hooks.defaultPickup(owner, item, arg3, arg4)
+	result := hooks.defaultPickup(owner, item, reportPickup, reportEquip)
 	if result == 0 {
 		return result
 	}

@@ -24,10 +24,10 @@ func TestAudEventPickupExport4F3D50PreservesNativePointersFourArgumentsAndResult
 		}
 	}
 
-	old := Nox_objectPickupAudEvent_4F3D50
-	t.Cleanup(func() { Nox_objectPickupAudEvent_4F3D50 = old })
+	old := PickupAudioEventItem_4F3D50
+	t.Cleanup(func() { PickupAudioEventItem_4F3D50 = old })
 	calls := 0
-	Nox_objectPickupAudEvent_4F3D50 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	PickupAudioEventItem_4F3D50 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)

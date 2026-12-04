@@ -44,7 +44,7 @@ var objectPickupIDs = objectPickupIdentities{
 
 //export sub_57B370
 func sub_57B370(cl, sub, typ int32) byte {
-	return Sub_57B370(object.Class(cl), object.SubClass(sub), int(typ))
+	return ItemAllowedClassMask_57B370(object.Class(cl), object.SubClass(sub), int(typ))
 }
 
 //export sub_419E10
@@ -64,5 +64,5 @@ func sub_419EA0() int32 {
 
 //export nox_xxx_playerClassCanUseItem_57B3D0
 func nox_xxx_playerClassCanUseItem_57B3D0(item *nox_object_t, cl int8) int32 {
-	return int32(bool2int(Nox_xxx_playerClassCanUseItem_57B3D0(asObjectS(item), player.Class(cl))))
+	return int32(bool2int(PlayerClassCanUseItem_57B3D0(asObjectS(item), player.Class(cl))))
 }

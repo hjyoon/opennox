@@ -177,11 +177,11 @@ func TestPickupAmmoNative4F3B00FallbackPreservesSignedResult(t *testing.T) {
 			}
 			return 0x82
 		},
-		weaponPickup: func(gotOwner, gotItem *Object, arg3, arg4 int32) int32 {
+		weaponPickup: func(gotOwner, gotItem *Object, reportPickup, reportEquip int32) int32 {
 			if gotOwner != owner || gotItem != item {
 				t.Fatalf("fallback objects = (%p,%p), want (%p,%p)", gotOwner, gotItem, owner, item)
 			}
-			gotArgs = [2]int32{arg3, arg4}
+			gotArgs = [2]int32{reportPickup, reportEquip}
 			return math.MinInt32
 		},
 	}

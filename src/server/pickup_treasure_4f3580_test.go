@@ -33,22 +33,22 @@ type pickupTreasureTestTeam4F3580 struct {
 }
 
 type pickupTreasureTestWorld4F3580 struct {
-	arg3, arg4       int32
-	defaultResult    int32
-	gameFlagResult   int32
-	hasTeamResult    int32
-	maximums         []uint32
-	maximumCall      int
-	team             *pickupTreasureTestTeam4F3580
-	players          []*pickupTreasureTestObject4F3580
-	events           []string
-	faultAt          int
-	afterDefault     func(*pickupTreasureTestWorld4F3580)
-	afterGameFlag    func(*pickupTreasureTestWorld4F3580)
-	afterMaximum     func(*pickupTreasureTestWorld4F3580, int)
-	afterReport      func(*pickupTreasureTestWorld4F3580)
-	afterHasTeam     func(*pickupTreasureTestWorld4F3580)
-	afterTeamCompare func(*pickupTreasureTestWorld4F3580, *pickupTreasureTestObject4F3580)
+	reportPickup, reportEquip int32
+	defaultResult             int32
+	gameFlagResult            int32
+	hasTeamResult             int32
+	maximums                  []uint32
+	maximumCall               int
+	team                      *pickupTreasureTestTeam4F3580
+	players                   []*pickupTreasureTestObject4F3580
+	events                    []string
+	faultAt                   int
+	afterDefault              func(*pickupTreasureTestWorld4F3580)
+	afterGameFlag             func(*pickupTreasureTestWorld4F3580)
+	afterMaximum              func(*pickupTreasureTestWorld4F3580, int)
+	afterReport               func(*pickupTreasureTestWorld4F3580)
+	afterHasTeam              func(*pickupTreasureTestWorld4F3580)
+	afterTeamCompare          func(*pickupTreasureTestWorld4F3580, *pickupTreasureTestObject4F3580)
 }
 
 func pickupTreasureTestObjectName4F3580(obj *pickupTreasureTestObject4F3580) string {
@@ -98,16 +98,16 @@ func (w *pickupTreasureTestWorld4F3580) hooks() pickupTreasureHooks4F3580[
 		*pickupTreasureTestPlayer4F3580,
 		*pickupTreasureTestTeam4F3580,
 	]{
-		loadArg4: func() int32 {
-			w.event(fmt.Sprintf("arg4=%08x", uint32(w.arg4)))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event(fmt.Sprintf("reportEquip=%08x", uint32(w.reportEquip)))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event(fmt.Sprintf("arg3=%08x", uint32(w.arg3)))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event(fmt.Sprintf("reportPickup=%08x", uint32(w.reportPickup)))
+			return w.reportPickup
 		},
-		defaultPickup: func(owner, item *pickupTreasureTestObject4F3580, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupTreasureTestObjectName4F3580(owner), pickupTreasureTestObjectName4F3580(item), uint32(arg3), uint32(arg4)))
+		defaultPickup: func(owner, item *pickupTreasureTestObject4F3580, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupTreasureTestObjectName4F3580(owner), pickupTreasureTestObjectName4F3580(item), uint32(reportPickup), uint32(reportEquip)))
 			if w.afterDefault != nil {
 				w.afterDefault(w)
 			}
@@ -256,16 +256,16 @@ func TestPickupTreasure4F3580DefaultGateLoadsArg4First(t *testing.T) {
 	owner := &pickupTreasureTestObject4F3580{name: "owner"}
 	item := &pickupTreasureTestObject4F3580{name: "item"}
 	w := &pickupTreasureTestWorld4F3580{
-		arg3:          math.MinInt32,
-		arg4:          math.MaxInt32,
+		reportPickup:  math.MinInt32,
+		reportEquip:   math.MaxInt32,
 		defaultResult: 0,
 	}
 	if got := pickupTreasure4F3580(owner, item, w.hooks()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	want := []string{
-		"arg4=7fffffff",
-		"arg3=80000000",
+		"reportEquip=7fffffff",
+		"reportPickup=80000000",
 		"default:owner:item:80000000:7fffffff",
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -284,8 +284,8 @@ func TestPickupTreasure4F3580CanonicalSuccessAndCachedUpdateBeforeFlag(t *testin
 		t.Fatalf("result = %d, want canonical 1", got)
 	}
 	want := []string{
-		"arg4=00000000",
-		"arg3=00000000",
+		"reportEquip=00000000",
+		"reportPickup=00000000",
 		"default:owner:item:00000000:00000000",
 		"class:owner=84",
 		"update:owner=old",
@@ -316,8 +316,8 @@ func pickupTreasureSoloBuild4F3580() (*pickupTreasureTestWorld4F3580, *pickupTre
 	other2 := &pickupTreasureTestObject4F3580{name: "other2"}
 	item := &pickupTreasureTestObject4F3580{name: "item"}
 	w := &pickupTreasureTestWorld4F3580{
-		arg3:           -3,
-		arg4:           -4,
+		reportPickup:   -3,
+		reportEquip:    -4,
 		defaultResult:  math.MinInt32,
 		gameFlagResult: math.MinInt32,
 		maximums:       []uint32{9, 9},
@@ -335,8 +335,8 @@ func pickupTreasureSoloBuild4F3580() (*pickupTreasureTestWorld4F3580, *pickupTre
 
 func pickupTreasureSoloTrace4F3580() []string {
 	return []string{
-		"arg4=fffffffc",
-		"arg3=fffffffd",
+		"reportEquip=fffffffc",
+		"reportPickup=fffffffd",
 		"default:owner:item:fffffffd:fffffffc",
 		"class:owner=04",
 		"update:owner=cached",

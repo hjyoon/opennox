@@ -489,15 +489,15 @@ func (p PickupFuncPtr) Get() PickupFunc {
 
 // CallInt32 preserves the two signed scalar arguments and full result word
 // used by inventory placement.
-func (p PickupFuncPtr) CallInt32(who, it *Object, a3, a4 int32) int32 {
+func (p PickupFuncPtr) CallInt32(owner, item *Object, reportPickup, reportEquip int32) int32 {
 	if fnc := objPickupResults[p.Ptr]; fnc != nil {
-		return fnc(who, it, a3, a4)
+		return fnc(owner, item, reportPickup, reportEquip)
 	}
-	return callForeignObjectPickup(p.Ptr, who, it, uintptr(a3), uintptr(a4))
+	return callForeignObjectPickup(p.Ptr, owner, item, uintptr(reportPickup), uintptr(reportEquip))
 }
 
-type PickupFunc func(who, it *Object, a3, a4 int) bool
-type PickupResultFunc func(who, it *Object, a3, a4 int32) int32
+type PickupFunc func(owner, item *Object, reportPickup, reportEquip int) bool
+type PickupResultFunc func(owner, item *Object, reportPickup, reportEquip int32) int32
 
 var objPickupResults = make(map[unsafe.Pointer]PickupResultFunc)
 
@@ -521,8 +521,8 @@ func RegisterObjectPickup(name string, cfnc unsafe.Pointer, fnc PickupFunc) {
 // RegisterObjectPickupResult binds both Go callers to a pickup with its
 // original signed result and retains the registered callback address.
 func RegisterObjectPickupResult(name string, addr unsafe.Pointer, fnc PickupResultFunc) {
-	RegisterObjectPickup(name, addr, func(who, it *Object, a3, a4 int) bool {
-		return fnc(who, it, int32(a3), int32(a4)) != 0
+	RegisterObjectPickup(name, addr, func(owner, item *Object, reportPickup, reportEquip int) bool {
+		return fnc(owner, item, int32(reportPickup), int32(reportEquip)) != 0
 	})
 	objPickupResults[addr] = fnc
 }

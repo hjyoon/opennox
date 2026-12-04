@@ -24,10 +24,10 @@ func TestPickupAbilityBookExport4F3CE0PreservesNativePointersFourArgumentsAndRes
 		}
 	}
 
-	old := Nox_xxx_pickupAbilitybook_4F3CE0
-	t.Cleanup(func() { Nox_xxx_pickupAbilitybook_4F3CE0 = old })
+	old := PickupAbilityBook_4F3CE0
+	t.Cleanup(func() { PickupAbilityBook_4F3CE0 = old })
 	calls := 0
-	Nox_xxx_pickupAbilitybook_4F3CE0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
+	PickupAbilityBook_4F3CE0 = func(gotOwner, gotItem *server.Object, arg3, arg4 int32) int32 {
 		calls++
 		if gotOwner != owner || gotItem != item {
 			t.Fatalf("objects = %p/%p, want %p/%p", gotOwner, gotItem, owner, item)

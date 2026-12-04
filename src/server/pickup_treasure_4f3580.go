@@ -12,9 +12,9 @@ const (
 // its Player pointer is deliberately reloaded after callbacks. Team and player
 // fields that x86 reads inside loops remain live through separate hooks.
 type pickupTreasureHooks4F3580[O comparable, U, P any, T comparable] struct {
-	loadArg4      func() int32
-	loadArg3      func() int32
-	defaultPickup func(O, O, int32, int32) int32
+	loadEquipReport  func() int32
+	loadPickupReport func() int32
+	defaultPickup    func(O, O, int32, int32) int32
 
 	loadClassLow func(O) uint8
 	loadUpdate   func(O) U
@@ -41,7 +41,7 @@ type pickupTreasureHooks4F3580[O comparable, U, P any, T comparable] struct {
 }
 
 // pickupTreasure4F3580 preserves GAME.EXE 004F3580. DefaultPickup receives all
-// four registered callback arguments with arg4 loaded before arg3. A nonzero
+// four registered callback arguments with reportEquip loaded before reportPickup. A nonzero
 // DefaultPickup result is canonicalized to one; only Players in Scavenger mode
 // update the wrapping treasure counters. Solo completion awards one lesson and
 // eliminates every other player, while team completion sums only live members
@@ -50,9 +50,9 @@ func pickupTreasure4F3580[O comparable, U, P any, T comparable](
 	owner, item O,
 	hooks pickupTreasureHooks4F3580[O, U, P, T],
 ) int32 {
-	arg4 := hooks.loadArg4()
-	arg3 := hooks.loadArg3()
-	if hooks.defaultPickup(owner, item, arg3, arg4) == 0 {
+	reportEquip := hooks.loadEquipReport()
+	reportPickup := hooks.loadPickupReport()
+	if hooks.defaultPickup(owner, item, reportPickup, reportEquip) == 0 {
 		return 0
 	}
 	if hooks.loadClassLow(owner)&pickupTreasurePlayerClassLow4F3580 == 0 {

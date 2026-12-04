@@ -247,10 +247,10 @@ func TestPickupPotionNative4F37D0FourArgsAndExactResult(t *testing.T) {
 					t.Fatalf("decay potion = %p, want %p", got, potion)
 				}
 			}
-			deps.defaultPickup = func(gotOwner, gotPotion *Object, arg3, arg4 int32) int32 {
+			deps.defaultPickup = func(gotOwner, gotPotion *Object, reportPickup, reportEquip int32) int32 {
 				events = append(events, "default")
-				if gotOwner != owner || gotPotion != potion || arg3 != math.MinInt32 || arg4 != math.MaxInt32 {
-					t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotPotion, arg3, arg4)
+				if gotOwner != owner || gotPotion != potion || reportPickup != math.MinInt32 || reportEquip != math.MaxInt32 {
+					t.Fatalf("default args = %p/%p/%d/%d", gotOwner, gotPotion, reportPickup, reportEquip)
 				}
 				return result
 			}

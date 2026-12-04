@@ -13,14 +13,14 @@ type pickupUseNativeDeps4F34D0 struct {
 
 func pickupUseNative4F34D0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupUseNativeDeps4F34D0,
 ) int32 {
 	return pickupUse4F34D0(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupUseHooks4F34D0[*Object]{
 			useByNetCode: deps.useByNetCode,
 			loadFlagsLow: func(item *Object) uint8 {
@@ -63,8 +63,8 @@ func pickupUseServerDeps4F34D0(
 ) pickupUseNativeDeps4F34D0 {
 	return pickupUseNativeDeps4F34D0{
 		useByNetCode: s.pickupUseByNetCode4F34D0,
-		defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, item, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 	}
 }
@@ -73,14 +73,14 @@ func pickupUseServerDeps4F34D0(
 // callback to native-width Object, Use-function, and DefaultPickup paths.
 func (s *Server) PickupUse4F34D0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupUseRuntime4F34D0,
 ) int32 {
 	return pickupUseNative4F34D0(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupUseServerDeps4F34D0(s, runtime),
 	)
 }

@@ -41,23 +41,23 @@ type pickupPotionHooks4F37D0[O, D, H, U, P comparable] struct {
 	loadPlayerState       func(O) int32
 	loadPotionSubClassLow func(O) uint8
 
-	loadOwnerHealth func(O) H
-	loadHealthCur   func(H) uint16
-	loadHealthMax   func(H) uint16
-	scaleHealth     func(int32, uint8) int32
-	adjustHealth    func(O, int32)
-	scaleMana       func(int32, uint8) int32
-	loadManaCur     func(U) uint16
-	loadManaMax     func(U) uint16
-	addMana         func(O, int32)
-	loadOwnerPoison func(O) uint8
-	removePoison    func(O)
-	spellAudio      func(int32, int32) uint32
-	delayedDelete   func(O)
-	decay           func(O)
-	loadArg4        func() int32
-	loadArg3        func() int32
-	defaultPickup   func(O, O, int32, int32) int32
+	loadOwnerHealth  func(O) H
+	loadHealthCur    func(H) uint16
+	loadHealthMax    func(H) uint16
+	scaleHealth      func(int32, uint8) int32
+	adjustHealth     func(O, int32)
+	scaleMana        func(int32, uint8) int32
+	loadManaCur      func(U) uint16
+	loadManaMax      func(U) uint16
+	addMana          func(O, int32)
+	loadOwnerPoison  func(O) uint8
+	removePoison     func(O)
+	spellAudio       func(int32, int32) uint32
+	delayedDelete    func(O)
+	decay            func(O)
+	loadEquipReport  func() int32
+	loadPickupReport func() int32
+	defaultPickup    func(O, O, int32, int32) int32
 }
 
 func pickupPotionKnownClass4F37D0(class uint8) bool {
@@ -164,9 +164,9 @@ func pickupPotion4F37D0[O, D, H, U, P comparable](
 	}
 
 	hooks.decay(potion)
-	arg4 := hooks.loadArg4()
-	arg3 := hooks.loadArg3()
-	result := hooks.defaultPickup(owner, potion, arg3, arg4)
+	reportEquip := hooks.loadEquipReport()
+	reportPickup := hooks.loadPickupReport()
+	result := hooks.defaultPickup(owner, potion, reportPickup, reportEquip)
 	if result == 1 {
 		hooks.audio(pickupPotionInventorySound4F37D0, owner, 0, 0)
 	}

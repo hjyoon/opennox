@@ -26,10 +26,10 @@ type pickupOblivionNativeDeps53A9C0 struct {
 
 func pickupOblivionNative53A9C0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupOblivionNativeDeps53A9C0,
 ) int32 {
-	return pickupOblivion53A9C0(owner, item, arg3, arg4, pickupOblivionHooks53A9C0[*Object]{
+	return pickupOblivion53A9C0(owner, item, reportPickup, reportEquip, pickupOblivionHooks53A9C0[*Object]{
 		weaponPickup: deps.weaponPickup,
 		loadOwnerClass: func(owner *Object) uint32 {
 			return uint32(owner.ObjClass)
@@ -72,14 +72,14 @@ func pickupOblivionServerDeps53A9C0(
 // native-width Object fields and server services.
 func (s *Server) PickupOblivion53A9C0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupOblivionRuntime53A9C0,
 ) int32 {
 	return pickupOblivionNative53A9C0(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupOblivionServerDeps53A9C0(s, runtime),
 	)
 }

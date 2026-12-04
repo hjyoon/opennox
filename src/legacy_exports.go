@@ -233,7 +233,7 @@ func init() {
 	legacy.Nox_savegame_rm = deleteSaveDir
 	legacy.Nox_client_countPlayerFiles04_4DC7D0 = nox_client_countPlayerFiles04_4DC7D0
 	legacy.Nox_xxx_gameGet_4DB1B0 = nox_xxx_gameGet_4DB1B0
-	legacy.Nox_server_tryPickup_51BAD0 = nox_server_tryPickup_51BAD0
+	legacy.TryPickupItem_51BAD0 = tryPickupItem_51BAD0
 	legacy.Sub_4DCC90 = sub_4DCC90
 	legacy.Sub_4DB1C0 = sub_4DB1C0
 	legacy.Sub_4DCBF0 = sub_4DCBF0
@@ -272,20 +272,20 @@ func init() {
 	legacy.Get_nox_client_texturedFloors_154956 = get_nox_client_texturedFloors_154956
 	legacy.Sub_473970 = sub_473970
 	legacy.Nox_client_isConnected = nox_client_isConnected
-	legacy.Nox_xxx_pickupDefault_4F31E0 = nox_xxx_pickupDefault_4F31E0
-	legacy.Nox_xxx_pickupFood_4F3350 = nox_xxx_pickupFood_4F3350
-	legacy.Nox_xxx_pickupUse_4F34D0 = nox_xxx_pickupUse_4F34D0
-	legacy.Nox_xxx_pickupTrap_4F3510 = nox_xxx_pickupTrap_4F3510
-	legacy.Nox_xxx_pickupTreasure_4F3580 = nox_xxx_pickupTreasure_4F3580
-	legacy.Nox_objectPickupAudEvent_4F3D50 = nox_objectPickupAudEvent_4F3D50
-	legacy.Nox_xxx_pickupAnkhTradable_4F3DD0 = nox_xxx_pickupAnkhTradable_4F3DD0
-	legacy.Nox_xxx_pickupOblivion_53A9C0 = nox_xxx_pickupOblivion_53A9C0
-	legacy.Nox_xxx_pickupPotion_4F37D0 = nox_xxx_pickupPotion_4F37D0
-	legacy.Nox_xxx_pickupGold_4F3A60 = nox_xxx_pickupGold_4F3A60
-	legacy.Nox_xxx_pickupAmmo_4F3B00 = nox_xxx_pickupAmmo_4F3B00
-	legacy.Nox_xxx_pickupSpellbook_4F3C60 = nox_xxx_pickupSpellbook_4F3C60
-	legacy.Nox_xxx_pickupAbilitybook_4F3CE0 = nox_xxx_pickupAbilitybook_4F3CE0
-	legacy.Nox_xxx_playerClassCanUseItem_57B3D0 = nox_xxx_playerClassCanUseItem_57B3D0
+	legacy.PickupDefault_4F31E0 = pickupDefault_4F31E0
+	legacy.PickupFood_4F3350 = pickupFood_4F3350
+	legacy.PickupUseItem_4F34D0 = pickupUseItem_4F34D0
+	legacy.PickupTrap_4F3510 = pickupTrap_4F3510
+	legacy.PickupTreasure_4F3580 = pickupTreasure_4F3580
+	legacy.PickupAudioEventItem_4F3D50 = pickupAudioEventItem_4F3D50
+	legacy.PickupTradableAnkh_4F3DD0 = pickupTradableAnkh_4F3DD0
+	legacy.PickupOblivion_53A9C0 = pickupOblivion_53A9C0
+	legacy.PickupPotion_4F37D0 = pickupPotion_4F37D0
+	legacy.PickupGold_4F3A60 = pickupGold_4F3A60
+	legacy.PickupAmmo_4F3B00 = pickupAmmo_4F3B00
+	legacy.PickupSpellBook_4F3C60 = pickupSpellBook_4F3C60
+	legacy.PickupAbilityBook_4F3CE0 = pickupAbilityBook_4F3CE0
+	legacy.PlayerClassCanUseItem_57B3D0 = playerClassCanUseItem_57B3D0
 	legacy.Nox_xxx_useMushroom_53ECE0 = nox_xxx_useMushroom_53ECE0
 	legacy.Nox_xxx_useCiderConfuse_53EF00 = nox_xxx_useCiderConfuse_53EF00
 	legacy.Nox_xxx_useEnchant_53ED60 = nox_xxx_useEnchant_53ED60
@@ -295,7 +295,7 @@ func init() {
 	legacy.Nox_xxx_useWand_53F290 = nox_xxx_useLesserFireballStaff_53F290
 	legacy.Nox_xxx_useWandCast_53F4F0 = nox_xxx_useWandCastSpell_53F4F0
 	legacy.Nox_xxx_useFireWand_53F670 = nox_xxx_useFireWand_53F670
-	legacy.Sub_57B370 = sub_57B370
+	legacy.ItemAllowedClassMask_57B370 = itemAllowedClassMask_57B370
 	legacy.SetOptionsBackEnabled_4A1BE0 = setOptionsBackEnabled_4A1BE0
 	legacy.Sub_41E300 = sub_41E300
 	legacy.StartCharacterSelectionSlideOut_4A50A0 = startCharacterSelectionSlideOut_4A50A0
@@ -378,8 +378,8 @@ func init() {
 	legacy.NewButtonOrCheckbox = func(parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window {
 		return gui.NewButtonOrCheckboxRaw(noxClient.GUI, parent, status, px, py, w, h, draw)
 	}
-	legacy.Nox_xxx_inventoryServPlace_4F36F0 = nox_xxx_inventoryServPlace_4F36F0
-	legacy.Nox_xxx_inventoryServPlaceRaw_4F36F0 = func(obj, it *server.Object, a3, a4 int32) int32 {
-		return nox_xxx_inventoryServPlaceRaw_4F36F0(noxServer, obj, it, a3, a4)
+	legacy.PlaceInventoryItem_4F36F0 = placeInventoryItem_4F36F0
+	legacy.PlaceInventoryItemRaw_4F36F0 = func(owner, item *server.Object, reportPickup, reportEquip int32) int32 {
+		return placeInventoryItemRaw_4F36F0(noxServer, owner, item, reportPickup, reportEquip)
 	}
 }

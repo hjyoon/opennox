@@ -62,7 +62,7 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 				Sub_4ED0C0(owner, item)
 			},
 			InventoryPut: func(owner, item *server.Object, mode uint32) {
-				Nox_xxx_inventoryPutImpl_4F3070(owner, item, int(mode))
+				PutInventoryItem_4F3070(owner, item, int(mode))
 				catcher, caught = owner, item
 			},
 			EquipWeapon: func(owner, item *server.Object, first, second uint32) {
@@ -82,7 +82,7 @@ var chakramCollideCall4EAF00 = func(source, target *server.Object, collision uns
 	if caught != nil {
 		// Send the secondary selection after the inventory and equip reports.
 		srv.S().SelectReturnedWeaponAsSecondary(catcher, caught,
-			Nox_xxx_playerClassCanUseItem_57B3D0, PlayerMeetsItemStrength_4F3180,
+			PlayerClassCanUseItem_57B3D0, PlayerMeetsItemStrength_4F3180,
 			func(index byte) bool { return sendSavedSecondaryWeapon(int32(index), caught, 0) != 0 })
 	}
 }
@@ -240,7 +240,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 		InventoryPut: func(owner, item *server.Object, mode int32) {
 			// The public wrapper is pointer-typed; its C implementation remains
 			// listed in the ABI inventory until inventory restoration lands.
-			Nox_xxx_inventoryPutImpl_4F3070(owner, item, int(mode))
+			PutInventoryItem_4F3070(owner, item, int(mode))
 		},
 		ReportObject: func(recipient uint32, obj *server.Object) {
 			reportEquipmentAppearance4D82F0(int32(recipient), obj)

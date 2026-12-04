@@ -62,7 +62,7 @@ func pickupPotionScale4F37D0(base int32, multiplier float32) int32 {
 
 func pickupPotionNative4F37D0(
 	owner, potion *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupPotionNativeDeps4F37D0,
 ) int32 {
 	return pickupPotion4F37D0(
@@ -136,11 +136,11 @@ func pickupPotionNative4F37D0(
 			spellAudio:    deps.spellAudio,
 			delayedDelete: deps.delayedDelete,
 			decay:         deps.decay,
-			loadArg4: func() int32 {
-				return arg4
+			loadEquipReport: func() int32 {
+				return reportEquip
 			},
-			loadArg3: func() int32 {
-				return arg3
+			loadPickupReport: func() int32 {
+				return reportPickup
 			},
 			defaultPickup: deps.defaultPickup,
 		},
@@ -189,8 +189,8 @@ func pickupPotionServerDeps4F37D0(
 		decay: func(potion *Object) {
 			s.DecayRemove5116F0(potion)
 		},
-		defaultPickup: func(owner, potion *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, potion, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, potion *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, potion, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 	}
 }
@@ -200,14 +200,14 @@ func pickupPotionServerDeps4F37D0(
 // PotionUseData pointers while preserving its exact signed int32 result.
 func (s *Server) PickupPotion4F37D0(
 	owner, potion *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupPotionRuntime4F37D0,
 ) int32 {
 	return pickupPotionNative4F37D0(
 		owner,
 		potion,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupPotionServerDeps4F37D0(s, runtime),
 	)
 }

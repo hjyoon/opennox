@@ -20,7 +20,7 @@ func sub_53A680(owner *nox_object_t) C.int {
 
 //export sub_53A6C0
 func sub_53A6C0(owner, item *nox_object_t) {
-	Nox_xxx_pickupWeaponAudio_53A6C0(asObjectS(owner), asObjectS(item))
+	PlayWeaponPickupSound_53A6C0(asObjectS(owner), asObjectS(item))
 }
 
 //export sub_53E2D0

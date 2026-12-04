@@ -10,8 +10,8 @@ import (
 type audEventPickupTestWorld4F3D50 struct {
 	ownerArg     string
 	itemArg      string
-	arg3         int32
-	arg4         int32
+	reportPickup int32
+	reportEquip  int32
 	defaultRet   int32
 	typeInd      map[string]uint16
 	rows         []audEventPickupSoundRow4F3D50
@@ -24,12 +24,12 @@ type audEventPickupTestWorld4F3D50 struct {
 
 func newAudEventPickupTestWorld4F3D50() *audEventPickupTestWorld4F3D50 {
 	return &audEventPickupTestWorld4F3D50{
-		ownerArg:   "owner-a",
-		itemArg:    "item-a",
-		arg3:       31,
-		arg4:       47,
-		defaultRet: 1,
-		typeInd:    map[string]uint16{"item-a": 7},
+		ownerArg:     "owner-a",
+		itemArg:      "item-a",
+		reportPickup: 31,
+		reportEquip:  47,
+		defaultRet:   1,
+		typeInd:      map[string]uint16{"item-a": 7},
 		rows: []audEventPickupSoundRow4F3D50{
 			{typeInd: 7, sound: 321},
 			{typeInd: audEventPickupSentinel4F3D50},
@@ -54,16 +54,16 @@ func (w *audEventPickupTestWorld4F3D50) hooks() audEventPickupHooks4F3D50[string
 			w.event("item-arg:" + w.itemArg)
 			return w.itemArg
 		},
-		loadArg4: func() int32 {
-			w.event(fmt.Sprintf("arg4:%d", w.arg4))
-			return w.arg4
+		loadEquipReport: func() int32 {
+			w.event(fmt.Sprintf("reportEquip:%d", w.reportEquip))
+			return w.reportEquip
 		},
-		loadArg3: func() int32 {
-			w.event(fmt.Sprintf("arg3:%d", w.arg3))
-			return w.arg3
+		loadPickupReport: func() int32 {
+			w.event(fmt.Sprintf("reportPickup:%d", w.reportPickup))
+			return w.reportPickup
 		},
-		defaultPickup: func(owner, item string, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%d:%d", owner, item, arg3, arg4))
+		defaultPickup: func(owner, item string, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%d:%d", owner, item, reportPickup, reportEquip))
 			result := w.defaultRet
 			if w.afterDefault != nil {
 				w.afterDefault(w)
@@ -146,8 +146,8 @@ func TestAudEventPickup4F3D50NilGatesAndScalarLoadOrder(t *testing.T) {
 	want := []string{
 		"owner-arg:owner-a",
 		"item-arg:item-a",
-		"arg4:47",
-		"arg3:31",
+		"reportEquip:47",
+		"reportPickup:31",
 		"default:owner-a:item-a:31:47",
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -186,8 +186,8 @@ func TestAudEventPickup4F3D50FirstMatchCallsZeroSoundAndReturnsExact(t *testing.
 	want := []string{
 		"owner-arg:owner-a",
 		"item-arg:item-a",
-		"arg4:47",
-		"arg3:31",
+		"reportEquip:47",
+		"reportPickup:31",
 		"default:owner-a:item-a:31:47",
 		"row-type:0=0007",
 		"type:item-a=0007",
@@ -214,8 +214,8 @@ func TestAudEventPickup4F3D50CachesArgumentsAndTypeInd(t *testing.T) {
 	w.afterDefault = func(w *audEventPickupTestWorld4F3D50) {
 		w.ownerArg = "owner-mutated"
 		w.itemArg = "item-mutated"
-		w.arg3 = 300
-		w.arg4 = 400
+		w.reportPickup = 300
+		w.reportEquip = 400
 		w.typeInd["item-a"] = 9
 	}
 	w.afterRowType = func(w *audEventPickupTestWorld4F3D50, row int) {
@@ -232,8 +232,8 @@ func TestAudEventPickup4F3D50CachesArgumentsAndTypeInd(t *testing.T) {
 	want := []string{
 		"owner-arg:owner-a",
 		"item-arg:item-a",
-		"arg4:47",
-		"arg3:31",
+		"reportEquip:47",
+		"reportPickup:31",
 		"default:owner-a:item-a:31:47",
 		"row-type:0=0003",
 		"type:item-a=0007",
@@ -256,8 +256,8 @@ func TestAudEventPickup4F3D50SentinelMissFaultPrefixes(t *testing.T) {
 	want := []string{
 		"owner-arg:owner-a",
 		"item-arg:item-a",
-		"arg4:47",
-		"arg3:31",
+		"reportEquip:47",
+		"reportPickup:31",
 		"default:owner-a:item-a:31:47",
 		"row-type:0=0007",
 		"type:item-a=0009",

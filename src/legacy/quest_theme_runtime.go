@@ -40,7 +40,7 @@ var questHecubahSpawnCall51A5A0 = func(position *types.Pointf) {
 		CreateAt:    func(unit *server.Object, position types.Pointf) { outer.CreateObjectAt(unit, nil, position) },
 		Stage:       func() uint32 { return uint32(Nox_game_getQuestStage_4E3CC0()) },
 		InventoryPut: func(owner, item *server.Object, report int32) {
-			Nox_xxx_inventoryPutImpl_4F3070(owner, item, int(report))
+			PutInventoryItem_4F3070(owner, item, int(report))
 		},
 	})
 }
@@ -55,7 +55,7 @@ var questNecroSpawnCall51A7A0 = func(position *types.Pointf) {
 		},
 		Stage: func() uint32 { return uint32(Nox_game_getQuestStage_4E3CC0()) },
 		InventoryPut: func(owner, item *server.Object, report int32) {
-			Nox_xxx_inventoryPutImpl_4F3070(owner, item, int(report))
+			PutInventoryItem_4F3070(owner, item, int(report))
 		},
 	})
 }

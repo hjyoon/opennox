@@ -77,9 +77,9 @@ func Sub_4D79C0(a1 *server.Object) {
 	questPlayerStateRemove4D79C0(a1)
 }
 
-// Nox_xxx_pickupWeaponAudio_53A6C0 retains the material/class-specific pickup
+// PlayWeaponPickupSound_53A6C0 retains the material/class-specific pickup
 // audio that AmmoPickup emits after scheduling deletion of the merged item.
-func Nox_xxx_pickupWeaponAudio_53A6C0(owner, item *server.Object) {
+func PlayWeaponPickupSound_53A6C0(owner, item *server.Object) {
 	if owner != nil && item != nil {
 		GetServer().S().WeaponPickupSound53A6C0(owner, item)
 	}

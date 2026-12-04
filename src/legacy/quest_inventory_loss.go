@@ -32,7 +32,7 @@ func questLoseArmor54CD30(unit *server.Object) {
 func questLoseWeapon54CC40(unit *server.Object) {
 	outer := GetServer()
 	outer.S().QuestLoseWeapon54CC40(unit, func(item *server.Object, class uint8) int32 {
-		return int32(bool2int(Nox_xxx_playerClassCanUseItem_57B3D0(item, player.Class(class))))
+		return int32(bool2int(PlayerClassCanUseItem_57B3D0(item, player.Class(class))))
 	}, outer.DelayedDelete)
 }
 

@@ -56,7 +56,7 @@ func playerAddGoldNative4FA590(
 
 func pickupGoldNative4F3A60(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupGoldNativeDeps4F3A60,
 ) int32 {
 	return pickupGold4F3A60(owner, item, pickupGoldHooks4F3A60[
@@ -80,11 +80,11 @@ func pickupGoldNative4F3A60(
 		loadString:      deps.loadString,
 		sendLineMessage: deps.sendLineMessage,
 		audio:           deps.audio,
-		loadArg4: func() int32 {
-			return arg4
+		loadEquipReport: func() int32 {
+			return reportEquip
 		},
-		loadArg3: func() int32 {
-			return arg3
+		loadPickupReport: func() int32 {
+			return reportPickup
 		},
 		defaultPickup: deps.defaultPickup,
 	})
@@ -105,8 +105,8 @@ func pickupGoldServerDeps4F3A60(
 		audio: func(id uint32, owner *Object, kind int32, code uint32) {
 			s.Audio.EventObj(sound.ID(id), owner, int(kind), code)
 		},
-		defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, item, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 	}
 }
@@ -116,14 +116,14 @@ func pickupGoldServerDeps4F3A60(
 // PlayerUpdateData, Player, and GoldInitData pointers.
 func (s *Server) PickupGold4F3A60(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupGoldRuntime4F3A60,
 ) int32 {
 	return pickupGoldNative4F3A60(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupGoldServerDeps4F3A60(s, runtime),
 	)
 }

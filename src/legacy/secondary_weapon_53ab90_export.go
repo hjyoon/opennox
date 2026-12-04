@@ -22,7 +22,7 @@ func sub_53AB90(owner, item *C.nox_object_t) {
 		asObjectS(owner),
 		asObjectS(item),
 		func(item *server.Object, class player.Class) bool {
-			return Nox_xxx_playerClassCanUseItem_57B3D0(item, class)
+			return PlayerClassCanUseItem_57B3D0(item, class)
 		},
 		PlayerMeetsItemStrength_4F3180,
 		func(index byte) {

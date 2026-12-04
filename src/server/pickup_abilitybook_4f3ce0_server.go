@@ -20,7 +20,7 @@ type pickupAbilityBookNativeDeps4F3CE0 struct {
 
 func pickupAbilityBookNative4F3CE0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	deps pickupAbilityBookNativeDeps4F3CE0,
 ) int32 {
 	return pickupAbilityBook4F3CE0(owner, item, pickupAbilityBookHooks4F3CE0[*Object]{
@@ -29,11 +29,11 @@ func pickupAbilityBookNative4F3CE0(
 		loadItemFlagsLow: func(item *Object) uint8 {
 			return uint8(item.ObjFlags)
 		},
-		loadArg4: func() int32 {
-			return arg4
+		loadEquipReport: func() int32 {
+			return reportEquip
 		},
-		loadArg3: func() int32 {
-			return arg3
+		loadPickupReport: func() int32 {
+			return reportPickup
 		},
 		defaultPickup: deps.defaultPickup,
 		audio:         deps.audio,
@@ -54,8 +54,8 @@ func pickupAbilityBookServerDeps4F3CE0(
 		useByNetCode: func(owner, item *Object) {
 			_ = s.pickupUseByNetCode4F34D0(owner, item)
 		},
-		defaultPickup: func(owner, item *Object, arg3, arg4 int32) int32 {
-			return s.PickupDefault4F31E0(owner, item, arg3, arg4, runtime.DefaultPickup)
+		defaultPickup: func(owner, item *Object, reportPickup, reportEquip int32) int32 {
+			return s.PickupDefault4F31E0(owner, item, reportPickup, reportEquip, runtime.DefaultPickup)
 		},
 		audio: func(id uint32, owner *Object, kind int32, code uint32) {
 			s.Audio.EventObj(sound.ID(id), owner, int(kind), code)
@@ -67,14 +67,14 @@ func pickupAbilityBookServerDeps4F3CE0(
 // AbilityBookPickup callback to native-width Object pointers.
 func (s *Server) PickupAbilityBook4F3CE0(
 	owner, item *Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 	runtime PickupAbilityBookRuntime4F3CE0,
 ) int32 {
 	return pickupAbilityBookNative4F3CE0(
 		owner,
 		item,
-		arg3,
-		arg4,
+		reportPickup,
+		reportEquip,
 		pickupAbilityBookServerDeps4F3CE0(s, runtime),
 	)
 }

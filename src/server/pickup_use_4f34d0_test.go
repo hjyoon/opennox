@@ -52,8 +52,8 @@ func (w *pickupUseTestWorld4F34D0) hooks() pickupUseHooks4F34D0[*pickupUseTestOb
 			w.event(fmt.Sprintf("flags:%s=%02x", item.name, value))
 			return value
 		},
-		defaultPickup: func(owner, item *pickupUseTestObject4F34D0, arg3, arg4 int32) int32 {
-			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupUseTestName4F34D0(owner), pickupUseTestName4F34D0(item), uint32(arg3), uint32(arg4)))
+		defaultPickup: func(owner, item *pickupUseTestObject4F34D0, reportPickup, reportEquip int32) int32 {
+			w.event(fmt.Sprintf("default:%s:%s:%08x:%08x", pickupUseTestName4F34D0(owner), pickupUseTestName4F34D0(item), uint32(reportPickup), uint32(reportEquip)))
 			return w.defaultValue
 		},
 	}

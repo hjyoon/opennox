@@ -171,7 +171,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 					s.Server.SecondaryWeaponReport53AB90(
 						owner,
 						item,
-						nox_xxx_playerClassCanUseItem_57B3D0,
+						playerClassCanUseItem_57B3D0,
 						legacy.PlayerMeetsItemStrength_4F3180,
 						func(index byte) {
 							response := [4]byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 0, 0, 1}
@@ -594,7 +594,7 @@ func (s *Server) shopBuyRuntimeWithSound5100C0(play func(sound.ID, *server.Objec
 			return isType(item, "AnkhTradable")
 		},
 		PutInventory: func(player, item *server.Object) {
-			legacy.Nox_xxx_inventoryPutImpl_4F3070(player, item, 1)
+			legacy.PutInventoryItem_4F3070(player, item, 1)
 		},
 		CallPickup: func(player, item *server.Object) {
 			_ = item.CallPickup(player, 1, 1)
@@ -768,7 +768,7 @@ func (s *Server) tradeP2PRuntime50F3A0() server.TradeP2PRuntime50F3A0 {
 			}
 		},
 		PutInventory: func(player, item *server.Object) {
-			legacy.Nox_xxx_inventoryPutImpl_4F3070(player, item, 1)
+			legacy.PutInventoryItem_4F3070(player, item, 1)
 		},
 		AddGold: func(player *server.Object, amount uint32) {
 			legacy.Nox_xxx_playerAddGold_4FA590(player, int(amount))

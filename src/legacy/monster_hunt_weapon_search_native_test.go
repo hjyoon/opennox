@@ -69,9 +69,9 @@ func TestMonsterWeaponSearchNativeCABI544AE0(t *testing.T) {
 		t.Fatal("fixture walls")
 	}
 	t.Cleanup(s.Walls.Free)
-	oldClass, oldState := Nox_xxx_playerClassCanUseItem_57B3D0, monsterWeaponSearchState544AE0
+	oldClass, oldState := PlayerClassCanUseItem_57B3D0, monsterWeaponSearchState544AE0
 	t.Cleanup(func() {
-		Nox_xxx_playerClassCanUseItem_57B3D0 = oldClass
+		PlayerClassCanUseItem_57B3D0 = oldClass
 		monsterWeaponSearchState544AE0 = oldState
 	})
 	actor := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster})
@@ -89,7 +89,7 @@ func TestMonsterWeaponSearchNativeCABI544AE0(t *testing.T) {
 		t.Run(fmt.Sprintf("route%d", route), func(t *testing.T) {
 			var calls int
 			available := true
-			Nox_xxx_playerClassCanUseItem_57B3D0 = func(candidate *server.Object, cl player.Class) bool {
+			PlayerClassCanUseItem_57B3D0 = func(candidate *server.Object, cl player.Class) bool {
 				calls++
 				if candidate != item || cl != player.Warrior {
 					t.Fatalf("eligibility argument %p/%v, want %p/Warrior", candidate, cl, item)

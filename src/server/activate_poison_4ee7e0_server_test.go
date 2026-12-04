@@ -170,7 +170,7 @@ func TestActivatePoison4EE7E0ServerBindsLogicRNG(t *testing.T) {
 	s := new(Server)
 	s.Rand.Logic = prand.New(0)
 	marker := unsafe.Pointer(new(byte))
-	modifier := &ModifierEff{Engage112: marker, EngageFloat120: 0.5}
+	modifier := &ModifierEff{Engage: marker, EngageFloatArg: 0.5}
 	init := &ModifierInitData{Modifiers: [4]*ModifierEff{modifier}}
 	unit := &Object{
 		ObjClass:    object.Class(poisonProtectionClassMask4E0040),

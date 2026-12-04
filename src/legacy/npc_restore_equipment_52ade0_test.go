@@ -84,10 +84,10 @@ func TestNPCRestoreEquipped52ADE0RestoresClothingProtectionAndEngage(t *testing.
 				t.Cleanup(free)
 			}
 			definition.TypeInd = uint32(srv.Types.IndByID(tc.name))
-			definition.DamageCoeffOrArmor64 = tc.armor
-			srv.Modif.Dword_5d4594_251608 = definition
-			t.Cleanup(func() { srv.Modif.Dword_5d4594_251608 = nil })
-			modifier.Engage112 = modifierEngagePointerNative4DFBB0(1)
+			definition.DamageCoefficientOrArmor = tc.armor
+			srv.Modif.ArmorDefinitions_611C6C = definition
+			t.Cleanup(func() { srv.Modif.ArmorDefinitions_611C6C = nil })
+			modifier.Engage = modifierEngagePointerNative4DFBB0(1)
 			attrs.Modifiers[2] = modifier
 			owner.ObjClass, owner.ObjSubClass = object.ClassMonster, object.SubClass(object.MonsterNPC)
 			owner.UpdateData, owner.InvFirstItem = unsafe.Pointer(update), item

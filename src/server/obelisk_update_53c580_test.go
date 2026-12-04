@@ -43,9 +43,9 @@ func obeliskTestDeps53C580(units ...*Object) obeliskUpdateNativeDeps53C580 {
 
 func TestObeliskUpdate53C580NormalRechargeSequence(t *testing.T) {
 	replenishment := byte(1)
-	effect := &ModifierEff{Attack40: ModifierEffFnc{
-		Fnc: unsafe.Pointer(&replenishment),
-		Val: 25,
+	effect := &ModifierEff{Attack: ModifierEffFnc{
+		Callback: unsafe.Pointer(&replenishment),
+		IntArg:   25,
 	}}
 	attrs := &ModifierInitData{}
 	attrs.Modifiers[2] = effect
@@ -127,9 +127,9 @@ func TestObeliskUpdate53C580NormalRechargeSequence(t *testing.T) {
 
 func TestObeliskUpdate53C580QuestDoesNotConsumeMana(t *testing.T) {
 	replenishment := byte(1)
-	effect := &ModifierEff{Attack40: ModifierEffFnc{
-		Fnc: unsafe.Pointer(&replenishment),
-		Val: 25,
+	effect := &ModifierEff{Attack: ModifierEffFnc{
+		Callback: unsafe.Pointer(&replenishment),
+		IntArg:   25,
 	}}
 	attrs := &ModifierInitData{}
 	attrs.Modifiers[3] = effect
@@ -264,8 +264,8 @@ func TestObeliskRechargeRate53C940(t *testing.T) {
 	replenishment := byte(1)
 	other := byte(2)
 	attrs := &ModifierInitData{}
-	attrs.Modifiers[2] = &ModifierEff{Attack40: ModifierEffFnc{Fnc: unsafe.Pointer(&other), Val: 17}}
-	attrs.Modifiers[3] = &ModifierEff{Attack40: ModifierEffFnc{Fnc: unsafe.Pointer(&replenishment), Val: 37}}
+	attrs.Modifiers[2] = &ModifierEff{Attack: ModifierEffFnc{Callback: unsafe.Pointer(&other), IntArg: 17}}
+	attrs.Modifiers[3] = &ModifierEff{Attack: ModifierEffFnc{Callback: unsafe.Pointer(&replenishment), IntArg: 37}}
 	item := &Object{InitData: unsafe.Pointer(attrs)}
 	deps := obeliskTestDeps53C580()
 	deps.replenishmentEffect = unsafe.Pointer(&replenishment)

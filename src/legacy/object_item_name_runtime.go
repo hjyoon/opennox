@@ -40,10 +40,10 @@ func itemNameBuffer4E77E0() *uint16 {
 
 var objectItemNameRuntime = objectItemNameRuntime4E77E0{
 	weaponDef: func(ind uint16) *server.Modifier {
-		return GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(ind))
+		return GetServer().S().Modif.WeaponDefinitionByType_413250(int(ind))
 	},
 	armorDef: func(ind uint16) *server.Modifier {
-		return GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(ind))
+		return GetServer().S().Modif.ArmorDefinitionByType_413270(int(ind))
 	},
 	unitName: func(obj *server.Object) *byte {
 		return itemNameNarrowPointer4E77E0(GetServer().S().Types.ByInd(int(obj.TypeInd)).ID())

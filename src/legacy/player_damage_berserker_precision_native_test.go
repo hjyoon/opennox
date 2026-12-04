@@ -87,10 +87,10 @@ func testPhysicalDamageNative4E17B0ProductionHP(t *testing.T, troll bool) {
 		return false
 	}
 	t.Cleanup(func() { Nox_xxx_playerSetState_4FA020 = oldSetState })
-	definition := selfWeaponElectricNativeAlloc(t, server.Modifier{TypeInd: 301, DamageCoeffOrArmor64: .5})
-	old := srv.Modif.Dword_5d4594_251608
-	srv.Modif.Dword_5d4594_251608 = definition
-	t.Cleanup(func() { srv.Modif.Dword_5d4594_251608 = old })
+	definition := selfWeaponElectricNativeAlloc(t, server.Modifier{TypeInd: 301, DamageCoefficientOrArmor: .5})
+	old := srv.Modif.ArmorDefinitions_611C6C
+	srv.Modif.ArmorDefinitions_611C6C = definition
+	t.Cleanup(func() { srv.Modif.ArmorDefinitions_611C6C = old })
 	for _, playerTarget := range []bool{false, true} {
 		t.Run(fmt.Sprintf("player-%t", playerTarget), func(t *testing.T) {
 			makeUnit := func(player bool, index byte) *server.Object {

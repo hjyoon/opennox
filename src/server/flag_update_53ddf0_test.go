@@ -75,7 +75,7 @@ func TestFlagUpdate53DDF0ReturnHomeOrderAndWidths(t *testing.T) {
 		UpdateData: unsafe.Pointer(update),
 	}
 	materialName := []byte("MaterialTeamOrange\x00")
-	material := &ModifierEff{name0: &materialName[0]}
+	material := &ModifierEff{name: &materialName[0]}
 	initData := &ModifierInitData{}
 	initData.Modifiers[1] = material
 	flag.InitData = unsafe.Pointer(initData)

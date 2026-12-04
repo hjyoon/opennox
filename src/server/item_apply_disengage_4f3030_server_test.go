@@ -30,8 +30,8 @@ func TestItemApplyDisengageEffect4F3030NativeLayouts(t *testing.T) {
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
 		{"ModifierInitData.Modifiers[2]", 2 * unsafe.Sizeof((*ModifierEff)(nil)), wantThirdModifier},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
-		{"ModifierEff.Disengage116", unsafe.Offsetof(ModifierEff{}.Disengage116), wantDisengage},
-		{"disengage callback width", unsafe.Sizeof(ModifierEff{}.Disengage116), unsafe.Sizeof(uintptr(0))},
+		{"ModifierEff.Disengage", unsafe.Offsetof(ModifierEff{}.Disengage), wantDisengage},
+		{"disengage callback width", unsafe.Sizeof(ModifierEff{}.Disengage), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -44,9 +44,9 @@ func TestItemApplyDisengageEffect4F3030NativePointerIdentityAndLiveLoads(t *test
 	firstCallback := unsafe.Pointer(new(byte))
 	oldThirdCallback := unsafe.Pointer(new(byte))
 	newThirdCallback := unsafe.Pointer(new(byte))
-	first := &ModifierEff{Disengage116: firstCallback}
-	oldThird := &ModifierEff{Disengage116: oldThirdCallback}
-	newThird := &ModifierEff{Disengage116: newThirdCallback}
+	first := &ModifierEff{Disengage: firstCallback}
+	oldThird := &ModifierEff{Disengage: oldThirdCallback}
+	newThird := &ModifierEff{Disengage: newThirdCallback}
 	data := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, first, oldThird}}
 	replacementData := &ModifierInitData{}
 	item := &Object{InitData: unsafe.Pointer(data)}
@@ -105,7 +105,7 @@ func TestItemApplyDisengageEffect4F3030NativePointerIdentityAndLiveLoads(t *test
 
 func TestItemApplyDisengageEffect4F3030NativeForwardsNilOwner(t *testing.T) {
 	callback := unsafe.Pointer(new(byte))
-	modifier := &ModifierEff{Disengage116: callback}
+	modifier := &ModifierEff{Disengage: callback}
 	data := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier}}
 	item := &Object{InitData: unsafe.Pointer(data)}
 	calls := 0

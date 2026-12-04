@@ -56,7 +56,7 @@ func TestDefaultDamageWorld4E0B30MissileFlameMatrix(t *testing.T) {
 
 func TestDefaultDamageWorld4E0B30MissileFlameTailOrder(t *testing.T) {
 	target, source, weapon, _ := damageFlameFixture4E17B0(t, false, true, false)
-	late := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	late := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
 		InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, late}})}
 	target.InvFirstItem, target.Buffs = armor, 1<<defaultDamageShieldEnchant4E0B30

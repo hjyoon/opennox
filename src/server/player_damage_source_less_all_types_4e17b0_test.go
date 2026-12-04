@@ -142,7 +142,7 @@ func TestSourceLessPlayerRawLateDefendShield4E17B0(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, true)
 			v.UpdateDataPlayer().Field75 = 77
 			v.Buffs = 1 << defaultDamageShieldEnchant4E0B30
-			mod := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			mod := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			init := &ModifierInitData{}
 			init.Modifiers[2] = mod
 			item := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}

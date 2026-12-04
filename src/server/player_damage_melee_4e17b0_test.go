@@ -133,7 +133,7 @@ func TestPlayerDamageMeleeNative4E17B0ArmorPrefixOrder(t *testing.T) {
 			source := damageMeleeUnitFixture4E17B0(t, !player)
 			weapon := &Object{TypeInd: 333, ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(&ModifierInitData{})}
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
-			modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			armor.InitDataModifier().Modifiers[1] = modifier
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
@@ -383,7 +383,7 @@ func TestPlayerDamageMeleeNative4E17B0UnsupportedAdmission(t *testing.T) {
 	}{
 		{"missing armor data", func(target *Object, _ *PlayerDamageRuntime4E17B0) { target.InvFirstItem.InitData = nil }},
 		{"unported armor modifier", func(target *Object, r *PlayerDamageRuntime4E17B0) {
-			target.InvFirstItem.InitDataModifier().Modifiers[1] = &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			target.InvFirstItem.InitDataModifier().Modifiers[1] = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			r.ApplyArmorDefend = func(_ *ModifierEff, _, _, _, _ *Object, _ *float32) bool {
 				t.Fatal("unvalidated modifier executed")
 				return false

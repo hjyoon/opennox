@@ -10,7 +10,7 @@ func teamMaterialModifierIndexValue4ECC00(material *ModifierEff) uint32 {
 			return teamMaterialTable4ECB20[index].name
 		},
 		loadInputName: func(material *ModifierEff) *byte {
-			return material.name0
+			return material.name
 		},
 		loadInputByte: func(text *byte, offset uint32) byte {
 			return *(*byte)(unsafe.Add(unsafe.Pointer(text), uintptr(offset)))

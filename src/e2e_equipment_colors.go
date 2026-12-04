@@ -121,14 +121,14 @@ func e2eEquipmentColorTarget(mode int) *e2eEquipmentColorSubject {
 func e2eEquipmentPalette(def *server.Modifier, mods [4]*server.ModifierEff, initial [16]noxrender.Color16) [16]noxrender.Color16 {
 	want := initial
 	for slot := 1; slot <= 6; slot++ {
-		color := def.Colors12[slot]
+		color := def.Colors[slot]
 		want[slot] = noxrender.Color16{R: uint16(color.R), G: uint16(color.G), B: uint16(color.B)}
 	}
-	slots := [4]int32{def.Effectiveness36, def.Material40, def.PriEnchant44, def.SecEnchant48}
+	slots := [4]int32{def.EffectivenessIndex, def.MaterialIndex, def.PrimaryEnchantmentIndex, def.SecondaryEnchantmentIndex}
 	for index, mod := range mods {
 		slot := slots[index]
 		if mod != nil && slot >= 0 && slot < int32(len(want)) {
-			color := mod.Color24
+			color := mod.Color
 			want[slot] = noxrender.Color16{R: uint16(color.R), G: uint16(color.G), B: uint16(color.B)}
 		}
 	}
@@ -177,7 +177,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 		var def *server.Modifier
 		if item.Class().HasAny(object.ClassWeapon | object.ClassWand) {
 			bit = noxServer.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820(item)
-			entries, def = weapons[:], c.Server.Modif.Dword_5d4594_251600
+			entries, def = weapons[:], c.Server.Modif.WeaponDefinitions_611C64
 			index := bits.TrailingZeros32(bit)
 			if index < len(panim.Weapon) {
 				layer = panim.Weapon[index]
@@ -185,7 +185,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 		} else if item.Class().Has(object.ClassArmor) {
 			kind = 1
 			bit = noxServer.Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70(item)
-			entries, def = armor[:], c.Server.Modif.Dword_5d4594_251608
+			entries, def = armor[:], c.Server.Modif.ArmorDefinitions_611C6C
 			index := bits.TrailingZeros32(bit)
 			if index < len(panim.Armor) {
 				layer = panim.Armor[index]
@@ -197,7 +197,7 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 			return fmt.Errorf("equipment colors: type=%d bit=%#x has no directional layer", item.TypeInd, bit)
 		}
 		for def != nil && def.TypeInd != uint32(item.TypeInd) {
-			def = def.Next80
+			def = def.Next
 		}
 		if def == nil {
 			return fmt.Errorf("equipment colors: stock type %d has no material definition", item.TypeInd)
@@ -216,14 +216,14 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 		if item.InitData != nil {
 			mods = item.InitDataModifier().Modifiers
 		}
-		colorSlots := [4]int32{def.Effectiveness36, def.Material40, def.PriEnchant44, def.SecEnchant48}
+		colorSlots := [4]int32{def.EffectivenessIndex, def.MaterialIndex, def.PrimaryEnchantmentIndex, def.SecondaryEnchantmentIndex}
 		for i, mod := range mods {
 			replayed := (*server.ModifierEff)(record.Field4[i])
 			if (replayed == nil) != (mod == nil) {
 				return fmt.Errorf("equipment colors: %s modifier %d color_slot=%d replay=%p inventory=%p", def.Name(), i, colorSlots[i], replayed, mod)
 			}
-			if mod != nil && (replayed.Name() != mod.Name() || replayed.Index() != mod.Index() || replayed.Color24 != mod.Color24) {
-				return fmt.Errorf("equipment colors: %s modifier %d color_slot=%d replay=%s/%d/%v inventory=%s/%d/%v", def.Name(), i, colorSlots[i], replayed.Name(), replayed.Index(), replayed.Color24, mod.Name(), mod.Index(), mod.Color24)
+			if mod != nil && (replayed.Name() != mod.Name() || replayed.Index() != mod.Index() || replayed.Color != mod.Color) {
+				return fmt.Errorf("equipment colors: %s modifier %d color_slot=%d replay=%s/%d/%v inventory=%s/%d/%v", def.Name(), i, colorSlots[i], replayed.Name(), replayed.Index(), replayed.Color, mod.Name(), mod.Index(), mod.Color)
 			}
 			if mod != nil {
 				modifiers[kind]++

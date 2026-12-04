@@ -10,7 +10,7 @@ import (
 )
 
 func defaultDamageLateEffectFixture4E0B30() *ModifierEff {
-	return &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	return &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 }
 
 // 004E0F5D reloads target class/subclass after protection/position/BuffOff;

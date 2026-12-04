@@ -52,7 +52,7 @@ func nox_xxx_boltDamageModifierType_4EF1E0(modifier *C.nox_modifier_t) C.uint32_
 
 //export nox_xxx_boltDamageModifierMinimum_4EF1E0
 func nox_xxx_boltDamageModifierMinimum_4EF1E0(modifier *C.nox_modifier_t) C.uint16_t {
-	return C.uint16_t(boltDamageModifier4EF1E0(modifier).DamageMin72)
+	return C.uint16_t(boltDamageModifier4EF1E0(modifier).MinimumDamage)
 }
 
 //export nox_xxx_boltDamageModifierRange_4EF1E0

@@ -64,10 +64,10 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 	bit := uint32(1 << 8)
 	if weapon {
 		def.TypeInd = uint32(s.Weapons.Sub_415840(bit))
-		s.Modif.Dword_5d4594_251600 = def
+		s.Modif.WeaponDefinitions_611C64 = def
 	} else {
 		def.TypeInd = uint32(s.Armor.Sub_415CD0(bit))
-		s.Modif.Dword_5d4594_251608 = def
+		s.Modif.ArmorDefinitions_611C6C = def
 	}
 	if def.TypeInd == 0 {
 		t.Fatal("fixture equipment type is missing")
@@ -76,8 +76,8 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 	for i := range effects {
 		p, free := alloc.NewHigh(server.ModifierEff{})
 		t.Cleanup(free)
-		p.Color24 = types.RGB{R: byte(224 - 17*i), G: byte(31 + 37*i), B: byte(113 + 29*i)}
-		p.Price20 = int32(0x10203040 + i)
+		p.Color = types.RGB{R: byte(224 - 17*i), G: byte(31 + 37*i), B: byte(113 + 29*i)}
+		p.PriceBonus = int32(0x10203040 + i)
 		effects[i] = p
 		assertEquippedColorNativeAddress(t, unsafe.Pointer(p))
 	}
@@ -127,8 +127,8 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 						want[i] = types.RGB{R: byte(11 + 7*i), G: byte(213 - 5*i), B: byte(29 + 9*i)}
 						d.SetMaterialRGB(i, int(want[i].R), int(want[i].G), int(want[i].B))
 					}
-					for i := range def.Colors12 {
-						def.Colors12[i] = types.RGB{R: byte(35 + 23*i), G: byte(37 + 19*i), B: byte(237 - 21*i)}
+					for i := range def.Colors {
+						def.Colors[i] = types.RGB{R: byte(35 + 23*i), G: byte(37 + 19*i), B: byte(237 - 21*i)}
 					}
 					*def.ColorIndexes() = tc.slots
 					var mods [4]unsafe.Pointer
@@ -191,11 +191,11 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 					}
 					if !tc.missingRecord && !tc.missingDefinition {
 						for i := 1; i <= 6; i++ {
-							want[i] = def.Colors12[i]
+							want[i] = def.Colors[i]
 						}
 						for i, slot := range tc.slots {
 							if mods[i] != nil && slot >= 0 && slot < 16 {
-								want[slot] = effects[i].Color24
+								want[slot] = effects[i].Color
 							}
 						}
 					}
@@ -240,7 +240,7 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 	if sc.PresentCount() != uint64(frames) {
 		t.Fatal("unexpected headless frame count")
 	}
-	t.Logf("EQUIPMENT COLORS: weapon=%t %d native player/NPC palettes, %d indexed pixels and headless frames=%d; effect color offset=%d", weapon, frames, frames*64, frames, unsafe.Offsetof(server.ModifierEff{}.Color24))
+	t.Logf("EQUIPMENT COLORS: weapon=%t %d native player/NPC palettes, %d indexed pixels and headless frames=%d; effect color offset=%d", weapon, frames, frames*64, frames, unsafe.Offsetof(server.ModifierEff{}.Color))
 }
 
 func assertEquippedColorNativeAddress(t *testing.T, p unsafe.Pointer) {

@@ -24,7 +24,7 @@ func registerProjectileModifiers(readiness, recoil, speed unsafe.Pointer) {
 
 func applyModifierRecoil4E0640(effect *server.ModifierEff, weapon, _, target *server.Object, _ unsafe.Pointer) {
 	if effect != nil && weapon != nil && target != nil {
-		applyForceExport52DF80(target, unsafe.Pointer(&weapon.PosVec), effect.AttackPreHit52.Valf)
+		applyForceExport52DF80(target, unsafe.Pointer(&weapon.PosVec), effect.AttackPreHit.FloatArg)
 	}
 }
 
@@ -37,8 +37,8 @@ func Nox_xxx_itemCheckReadinessEffect_4E0960(item *server.Object) int32 {
 		return 0
 	}
 	for _, mod := range item.InitDataModifier().Modifiers[2:] {
-		if mod != nil && mod.Attack40.Fnc == ReadinessEffectPointer4E0960() {
-			return mod.Attack40.Val
+		if mod != nil && mod.Attack.Callback == ReadinessEffectPointer4E0960() {
+			return mod.Attack.IntArg
 		}
 	}
 	return 0
@@ -46,6 +46,6 @@ func Nox_xxx_itemCheckReadinessEffect_4E0960(item *server.Object) int32 {
 
 func applyModifierProjectileSpeed4E09B0(effect *server.ModifierEff, projectile *server.Object) {
 	if effect != nil && projectile != nil {
-		projectile.SpeedCur = server.ModifierScalarMultiply32(projectile.SpeedCur, effect.Attack40.Valf)
+		projectile.SpeedCur = server.ModifierScalarMultiply32(projectile.SpeedCur, effect.Attack.FloatArg)
 	}
 }

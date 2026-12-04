@@ -68,14 +68,14 @@ func checkAttackModifierRow(t *testing.T, row attackModifierOriginalRow) {
 	preHit := row.Entry == "pre-hit"
 	callback := func(mod *ModifierEff) *ModifierEffFnc {
 		if preHit {
-			return &mod.AttackPreHit52
+			return &mod.AttackPreHit
 		}
-		return &mod.Attack40
+		return &mod.Attack
 	}
 	for i := 1; i < len(mods); i++ {
 		mods[i] = new(ModifierEff)
 		if slices.Contains(row.Active, i) {
-			callback(mods[i]).Fnc = unsafe.Pointer(&markers[i-1])
+			callback(mods[i]).Callback = unsafe.Pointer(&markers[i-1])
 		}
 	}
 	var bank, replacement ModifierInitData
@@ -118,7 +118,7 @@ func checkAttackModifierRow(t *testing.T, row attackModifierOriginalRow) {
 		case "replace-next-slot":
 			bank.Modifiers[slot] = mods[5]
 		case "clear-next-callback":
-			callback(bank.Modifiers[slot]).Fnc = nil
+			callback(bank.Modifiers[slot]).Callback = nil
 		case "erase-next-slot":
 			bank.Modifiers[slot] = nil
 		default:
@@ -161,7 +161,7 @@ func checkAttackModifierRow(t *testing.T, row attackModifierOriginalRow) {
 	}
 	var active []int
 	for i, mod := range mods[1:] {
-		if callback(mod).Fnc != nil {
+		if callback(mod).Callback != nil {
 			active = append(active, i+1)
 		}
 	}

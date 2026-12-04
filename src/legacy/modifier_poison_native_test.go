@@ -69,7 +69,7 @@ func TestModifierPoisonOriginalNativeC(t *testing.T) {
 			owner := selfWeaponElectricNativeAlloc(t, server.Object{
 				PosVec: types.Pointf{X: 29.5, Y: -4.25}, NetCode: 269,
 			})
-			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Val: in.Power}})
+			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{IntArg: in.Power}})
 			mutate := func(activation bool, mutation int) {
 				switch mutation {
 				case 1:
@@ -82,7 +82,7 @@ func TestModifierPoisonOriginalNativeC(t *testing.T) {
 				case 3:
 					target.UpdateData = unsafe.Pointer(liveUpdate)
 				case 4:
-					effect.AttackPreDmg64.Val = -129
+					effect.AttackPreDamage.IntArg = -129
 					target.PosVec.X, owner.PosVec.Y = 77.5, 88.25
 				}
 			}
@@ -142,7 +142,7 @@ func TestModifierPoisonActualPreDamage(t *testing.T) {
 				health := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 77, Max: 80, Field16: 99})
 				target := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, HealthData: health, PoisonLevel: row.start, StatusTimer: 1234})
 				source := selfWeaponElectricNativeAlloc(t, server.Object{})
-				effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: itemPreDamageFunctionsNative4E13B0().poison, Val: row.power}})
+				effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: itemPreDamageFunctionsNative4E13B0().poison, IntArg: row.power}})
 				data := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{})
 				data.Modifiers[slot] = effect
 				weapon := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(data)})
@@ -157,7 +157,7 @@ func TestModifierPoisonActualPreDamage(t *testing.T) {
 				if row.start == 0 && row.want > 0 {
 					wantFrame = 1400
 				}
-				if health.Cur != 77 || health.Max != 80 || health.Field16 != wantFrame || target.StatusTimer != wantTimer || effect.AttackPreDmg64.Val != row.power || data.Modifiers[slot] != effect {
+				if health.Cur != 77 || health.Max != 80 || health.Field16 != wantFrame || target.StatusTimer != wantTimer || effect.AttackPreDamage.IntArg != row.power || data.Modifiers[slot] != effect {
 					t.Fatal("actual poison setter, cap, frame or nonoutput state changed")
 				}
 			})

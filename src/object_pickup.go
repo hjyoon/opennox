@@ -226,14 +226,14 @@ func pickupOblivion_53A9C0(owner, item *server.Object, reportPickup, reportEquip
 func itemAllowedClassMask_57B370(itemClass object.Class, itemSubclass object.SubClass, typeIndex int) byte {
 	s := noxServer
 	if itemClass.HasAny(object.ClassWeapon | object.ClassWand) {
-		m := s.Modif.Nox_xxx_getProjectileClassById413250(typeIndex)
+		m := s.Modif.WeaponDefinitionByType_413250(typeIndex)
 		if m == nil {
 			return 0
 		}
 		return m.AllowedClassMask
 	}
 	if itemClass.Has(object.ClassArmor) {
-		m := s.Modif.Nox_xxx_equipClothFindDefByTT413270(typeIndex)
+		m := s.Modif.ArmorDefinitionByType_413270(typeIndex)
 		if m == nil {
 			return 0
 		}

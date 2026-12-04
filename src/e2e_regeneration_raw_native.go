@@ -94,7 +94,7 @@ func (f *e2eRawRegenerationFixture) validate() error {
 		}
 	}
 	facts, ok := legacy.RegenerationRawActualServices4E01D0(f.sword)
-	if !ok || facts.FPS != f.fps || facts.RegisteredUpdate != f.modifier.Update100.Fnc || facts.RawEntry == nil || facts.RawEntry == facts.RegisteredUpdate || facts.Transport != f.transport {
+	if !ok || facts.FPS != f.fps || facts.RegisteredUpdate != f.modifier.Update.Callback || facts.RawEntry == nil || facts.RawEntry == facts.RegisteredUpdate || facts.Transport != f.transport {
 		return fmt.Errorf("ordinary live frame/FPS/armor/HP services, nil observers and distinct raw entry required")
 	}
 	return nil
@@ -104,14 +104,14 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 	f.host, f.sword, f.modifier = noxServer.Players.HostUnit(), e2e.engageItem, e2e.engageModifier
 	if f.host == nil || f.host.HealthData == nil || f.host.HealthData.Cur == 0 || f.host.HealthData.Max < 3 ||
 		f.host != e2e.engageOwner || f.sword == nil || f.modifier == nil || f.modifier.Name() != "Regeneration1" ||
-		f.modifier.Update100.Fnc == nil || f.modifier.Update100.Val <= 0 || f.host.EquipmentEnchantFlags&0x20 == 0 {
+		f.modifier.Update.Callback == nil || f.modifier.Update.IntArg <= 0 || f.host.EquipmentEnchantFlags&0x20 == 0 {
 		return fmt.Errorf("actual stock Regeneration1 grant and real UI equipment required; disabled descriptors are not substituted")
 	}
 	if noxflags.HasGame(noxflags.GameFlag(0x04000000)) {
 		return fmt.Errorf("ordinary HP adjustment is disabled by the existing game flag")
 	}
 	facts, ok := legacy.RegenerationRawActualServices4E01D0(f.sword)
-	if !ok || facts.FPS == 0 || facts.RegisteredUpdate != f.modifier.Update100.Fnc {
+	if !ok || facts.FPS == 0 || facts.RegisteredUpdate != f.modifier.Update.Callback {
 		return fmt.Errorf("stock registered callback and actual default raw services required")
 	}
 	f.modifierBefore, f.health = *f.modifier, f.host.HealthData
@@ -121,7 +121,7 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 	}
 	f.fps = facts.FPS
 	f.transport = facts.Transport
-	rate := uint32(f.modifier.Update100.Val)
+	rate := uint32(f.modifier.Update.IntArg)
 	f.interval = rate * f.fps / uint32(f.maximum)
 	// Warrior cannot pick up WizardRobe under the ordinary class admission.
 	// A real owned NPC can carry it without changing any class or game flag.

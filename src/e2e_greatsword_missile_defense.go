@@ -88,7 +88,7 @@ func (f *e2eGreatSwordMissileFixture) prepare() {
 		return
 	}
 	for _, modifier := range f.sword.InitDataModifier().Modifiers {
-		if modifier != nil && (modifier.Defend76.Fnc != nil || modifier.Engage112 != nil) {
+		if modifier != nil && (modifier.Defend.Callback != nil || modifier.Engage != nil) {
 			e2eError(fmt.Errorf("GreatSword baseline has a protection modifier"))
 			return
 		}

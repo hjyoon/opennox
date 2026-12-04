@@ -41,7 +41,7 @@ func playerPreAttackEffects538290(target, owner, item *Object, context unsafe.Po
 	for i := 2; i < 4; i++ {
 		mod := data.Modifiers[i]
 		if mod != nil {
-			fn := mod.AttackPreHit52.Fnc
+			fn := mod.AttackPreHit.Callback
 			if fn != nil {
 				r.invoke(fn, mod, item, owner, target, context)
 			}

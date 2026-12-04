@@ -58,7 +58,7 @@ func TestModifierFloatParameterOriginal4235C0(t *testing.T) {
 				frame.After[i] = 0xfedcba9876543210
 			}
 			effect := &frame.Effect
-			fields := map[string]*float32{"ATTACKEFFECT": &effect.Attack40.Valf, "ATTACKPREHITEFFECT": &effect.AttackPreHit52.Valf, "ATTACKPREDAMAGEEFFECT": &effect.AttackPreDmg64.Valf, "DEFENDEFFECT": &effect.Defend76.Valf, "DEFENDCOLLIDEEFFECT": &effect.DefendCollide88.Valf, "UPDATEEFFECT": &effect.Update100.Valf, "ENGAGEEFFECT": &effect.EngageFloat120, "DISENGAGEEFFECT": &effect.DisengageFloat128}
+			fields := map[string]*float32{"ATTACKEFFECT": &effect.Attack.FloatArg, "ATTACKPREHITEFFECT": &effect.AttackPreHit.FloatArg, "ATTACKPREDAMAGEEFFECT": &effect.AttackPreDamage.FloatArg, "DEFENDEFFECT": &effect.Defend.FloatArg, "DEFENDCOLLIDEEFFECT": &effect.DefendCollide.FloatArg, "UPDATEEFFECT": &effect.Update.FloatArg, "ENGAGEEFFECT": &effect.EngageFloatArg, "DISENGAGEEFFECT": &effect.DisengageFloatArg}
 			for _, field := range fields {
 				*field = math.Float32frombits(0x4f123456)
 			}

@@ -27,7 +27,7 @@ func playerCheckStrengthNative4F3180(
 		findArmorDef:  deps.findArmorDef,
 		findWeaponDef: deps.findWeaponDef,
 		loadRequired: func(modifier *Modifier) uint16 {
-			return modifier.ReqStrength60
+			return modifier.RequiredStrength
 		},
 	})
 }
@@ -43,10 +43,10 @@ func (s *Server) PlayerCheckStrength4F3180(player, item *Object) int32 {
 			return int32(object.Strength())
 		},
 		findArmorDef: func(typeInd uint16) *Modifier {
-			return s.Modif.Nox_xxx_equipClothFindDefByTT413270(int(typeInd))
+			return s.Modif.ArmorDefinitionByType_413270(int(typeInd))
 		},
 		findWeaponDef: func(typeInd uint16) *Modifier {
-			return s.Modif.Nox_xxx_getProjectileClassById413250(int(typeInd))
+			return s.Modif.WeaponDefinitionByType_413250(int(typeInd))
 		},
 	})
 }

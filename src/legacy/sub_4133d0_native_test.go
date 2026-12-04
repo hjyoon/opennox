@@ -298,7 +298,7 @@ func TestMaterial7NativeDefaultCold4133D0(t *testing.T) {
 			defer freeAttributes()
 			item.ObjClass = 0x10000000
 			item.InitData = unsafe.Pointer(attributes)
-			if srv.Modif.Nox_xxx_modifGetIdByName413290("Material7") != 255 || srv.Modif.Nox_xxx_modifGetDescById413330(255) != nil {
+			if srv.Modif.ModifierEffectIndexByName_413290("Material7") != 255 || srv.Modif.ModifierEffectByIndex_413330(255) != nil {
 				t.Fatal("actual empty-server modifier services ID255/descriptornil")
 			}
 			cell := srv.Modif.Material7CacheCell4133D0()

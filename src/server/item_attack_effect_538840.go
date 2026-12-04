@@ -18,7 +18,7 @@ func itemApplyAttackEffect538840(item, owner *Object, context unsafe.Pointer,
 	for i := 0; i < 4; i++ {
 		mod := data.Modifiers[i]
 		if mod != nil {
-			fn := mod.Attack40.Fnc
+			fn := mod.Attack.Callback
 			if fn != nil {
 				invoke(fn, mod, item, owner, context)
 			}

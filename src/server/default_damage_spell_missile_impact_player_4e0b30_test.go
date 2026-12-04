@@ -188,7 +188,7 @@ func TestDefaultDamagePlayerSpellMissileImpactShield4E0B30(t *testing.T) {
 func TestDefaultDamagePlayerSpellMissileImpactLateDefend4E0B30(t *testing.T) {
 	v, a, w := spellMissileImpactFixture4E17B0(t, "NPC")
 	item := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{})}
-	m := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	m := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	item.InitDataModifier().Modifiers[2] = m
 	v.InvFirstItem = item
 	r := damageMeleeWorldRuntime4E0B30(t)

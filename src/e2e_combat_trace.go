@@ -103,7 +103,7 @@ func e2eCombatTraceTick() {
 		if player != nil && player.UpdateData != nil && player.Class().Has(object.ClassPlayer) {
 			weapon := player.UpdateDataPlayer().EquippedWeapon
 			if weapon != nil {
-				e2eLog.Printf("COMBAT TRACE WEAPON: weapon=%p definition=%+v", weapon, noxServer.Modif.Nox_xxx_getProjectileClassById413250(int(weapon.TypeInd)))
+				e2eLog.Printf("COMBAT TRACE WEAPON: weapon=%p definition=%+v", weapon, noxServer.Modif.WeaponDefinitionByType_413250(int(weapon.TypeInd)))
 			}
 		}
 	}

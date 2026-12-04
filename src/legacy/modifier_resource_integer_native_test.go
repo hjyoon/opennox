@@ -66,8 +66,8 @@ func TestModifierResourceIntegerOriginalNativeC(t *testing.T) {
 			in := row.Input
 			coeff := math.Float32frombits(in.Value)
 			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{
-				AttackPreHit52: server.ModifierEffFnc{Valf: coeff},
-				AttackPreDmg64: server.ModifierEffFnc{Valf: coeff},
+				AttackPreHit:    server.ModifierEffFnc{FloatArg: coeff},
+				AttackPreDamage: server.ModifierEffFnc{FloatArg: coeff},
 			})
 			target := selfWeaponElectricNativeAlloc(t, server.Object{
 				ObjClass: object.Class(in.Class), ObjSubClass: object.SubClass(in.Subclass),
@@ -87,7 +87,7 @@ func TestModifierResourceIntegerOriginalNativeC(t *testing.T) {
 			wantOwner, wantTarget, wantWeapon := *owner, *target, *weapon
 			mutate := func() {
 				if in.Mutate {
-					effect.AttackPreHit52.Valf, effect.AttackPreDmg64.Valf = 1, 1
+					effect.AttackPreHit.FloatArg, effect.AttackPreDamage.FloatArg = 1, 1
 					if in.Which == 0 {
 						target.PosVec = types.Pointf{X: 77.5, Y: 88.25}
 					}
@@ -159,7 +159,7 @@ func TestModifierResourceIntegerOriginalNativeC(t *testing.T) {
 				t.Fatalf("native resource events %+v, original %+v", got, row.Events)
 			}
 			if *rawDamage != in.Damage || *target != wantTarget || *owner != wantOwner || *weapon != wantWeapon ||
-				math.Float32bits(effect.AttackPreHit52.Valf) != wantCoeff || math.Float32bits(effect.AttackPreDmg64.Valf) != wantCoeff {
+				math.Float32bits(effect.AttackPreHit.FloatArg) != wantCoeff || math.Float32bits(effect.AttackPreDamage.FloatArg) != wantCoeff {
 				t.Fatal("resource effect changed input storage")
 			}
 		})
@@ -190,7 +190,7 @@ func TestModifierResourceVampirismActualHP(t *testing.T) {
 			owner := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, HealthData: ownerHP})
 			target := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, HealthData: targetHP})
 			weapon := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassWeapon})
-			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: itemPreDamageFunctionsNative4E13B0().vampirism, Valf: math.Float32frombits(row.coefficient)}})
+			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: itemPreDamageFunctionsNative4E13B0().vampirism, FloatArg: math.Float32frombits(row.coefficient)}})
 			damage := selfWeaponElectricNativeAlloc(t, row.damage)
 			if unsafe.Sizeof(uintptr(0)) > 4 {
 				for _, ptr := range []unsafe.Pointer{unsafe.Pointer(owner), unsafe.Pointer(target), unsafe.Pointer(weapon), unsafe.Pointer(effect), unsafe.Pointer(damage), unsafe.Pointer(ownerHP), unsafe.Pointer(targetHP)} {

@@ -10,7 +10,7 @@ func modifierDefendCoefficient(effect *server.ModifierEff) float32 {
 	if effect == nil {
 		return 0
 	}
-	return effect.Defend76.Valf
+	return effect.Defend.FloatArg
 }
 
 func applyModifierDefendScalar(callback unsafe.Pointer, effect *server.ModifierEff, value *float32) bool {

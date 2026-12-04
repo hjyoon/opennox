@@ -761,7 +761,7 @@ func monsterXferShopItem528DB0(cf *cryptfile.CryptFile, srv *server.Server, item
 		name := ""
 		if !cf.ReadOnly() {
 			name, err = monsterShopModifierName528DB0(item.ModifierSlots[i], func(id int) (string, bool) {
-				modifier := srv.Modif.Nox_xxx_modifGetDescById413330(id)
+				modifier := srv.Modif.ModifierEffectByIndex_413330(id)
 				if modifier == nil {
 					return "", false
 				}
@@ -776,7 +776,7 @@ func monsterXferShopItem528DB0(cf *cryptfile.CryptFile, srv *server.Server, item
 			return err
 		}
 		if cf.ReadOnly() {
-			item.ModifierSlots[i] = monsterParseShopModifierSlot528DB0(name, srv.Modif.Nox_xxx_modifGetIdByName413290)
+			item.ModifierSlots[i] = monsterParseShopModifierSlot528DB0(name, srv.Modif.ModifierEffectIndexByName_413290)
 		}
 	}
 	return nil

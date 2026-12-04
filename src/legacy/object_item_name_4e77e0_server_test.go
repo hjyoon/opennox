@@ -37,7 +37,7 @@ func TestObjectItemNameNative4E77E0NamedFieldMapping(t *testing.T) {
 	definitionDesc := newString("Sword")
 	modifierTwo := newString("Two")
 	modifierThree := newString("Three")
-	def := &server.Modifier{Desc8: definitionDesc}
+	def := &server.Modifier{DescriptionPtr: definitionDesc}
 	attrs := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{
 		modifierEffForItemNameTest4E77E0(primary, nil),
 		modifierEffForItemNameTest4E77E0(secondary, nil),

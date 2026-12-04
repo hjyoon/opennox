@@ -12,9 +12,9 @@ import (
 
 func TestModifierAttackEffectsKeepNativePointers(t *testing.T) {
 	effect := &server.ModifierEff{
-		Attack40:       server.ModifierEffFnc{Valf: 1.75, Val: 11},
-		AttackPreHit52: server.ModifierEffFnc{Valf: 2.25, Val: 22},
-		AttackPreDmg64: server.ModifierEffFnc{Valf: 3.25, Val: 33},
+		Attack:          server.ModifierEffFnc{FloatArg: 1.75, IntArg: 11},
+		AttackPreHit:    server.ModifierEffFnc{FloatArg: 2.25, IntArg: 22},
+		AttackPreDamage: server.ModifierEffFnc{FloatArg: 3.25, IntArg: 33},
 	}
 	damage := float32(12.5)
 	projectile := &server.Object{SpeedCur: 8}
@@ -72,8 +72,8 @@ func TestModifierAttackEffectsKeepNativePointers(t *testing.T) {
 }
 
 func TestItemAttackEffect538840NativeCallback(t *testing.T) {
-	mod := &server.ModifierEff{Attack40: server.ModifierEffFnc{
-		Fnc: modifierDamageMultiplierPointer4E04C0(), Valf: 1.5,
+	mod := &server.ModifierEff{Attack: server.ModifierEffFnc{
+		Callback: modifierDamageMultiplierPointer4E04C0(), FloatArg: 1.5,
 	}}
 	data := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{mod, mod, mod, mod}}
 	item := &server.Object{InitData: unsafe.Pointer(data)}
@@ -95,8 +95,8 @@ func TestItemAttackEffect538840NativeCallback(t *testing.T) {
 }
 
 func TestPlayerPreAttackEffects538290NativeCallback(t *testing.T) {
-	mod := &server.ModifierEff{Attack40: server.ModifierEffFnc{Valf: 1.5},
-		AttackPreHit52: server.ModifierEffFnc{Fnc: modifierDamageMultiplierPointer4E04C0()}}
+	mod := &server.ModifierEff{Attack: server.ModifierEffFnc{FloatArg: 1.5},
+		AttackPreHit: server.ModifierEffFnc{Callback: modifierDamageMultiplierPointer4E04C0()}}
 	data := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{mod, mod, mod, mod}}
 	item := &server.Object{InitData: unsafe.Pointer(data)}
 	target := &server.Object{}
@@ -113,8 +113,8 @@ func TestPublicAttackModifierEffectsNativeC(t *testing.T) {
 	playerVitalReportWorld(t)
 	callback := modifierDamageMultiplierPointer4E04C0()
 	mod := game4ConsumerValue(t, server.ModifierEff{
-		Attack40:       server.ModifierEffFnc{Valf: 1.5, Fnc: callback},
-		AttackPreHit52: server.ModifierEffFnc{Fnc: callback},
+		Attack:       server.ModifierEffFnc{FloatArg: 1.5, Callback: callback},
+		AttackPreHit: server.ModifierEffFnc{Callback: callback},
 	})
 	bank := game4ConsumerValue(t, server.ModifierInitData{Modifiers: [4]*server.ModifierEff{mod, mod, mod, mod}})
 	weapon := game4ConsumerValue(t, server.Object{InitData: unsafe.Pointer(bank)})

@@ -95,10 +95,10 @@ func TestPlayerInventoryStrengthNative4F8420PreservesPointersAndLiveLinks(t *tes
 
 func TestServerPlayerInventoryStrength4F8420UsesRestoredStrength(t *testing.T) {
 	s := new(Server)
-	weapon := &Modifier{TypeInd: 0x1234, ReqStrength60: 37}
-	armor := &Modifier{TypeInd: 0x5678, ReqStrength60: 38}
-	s.Modif.Dword_5d4594_251600 = weapon
-	s.Modif.Dword_5d4594_251608 = armor
+	weapon := &Modifier{TypeInd: 0x1234, RequiredStrength: 37}
+	armor := &Modifier{TypeInd: 0x5678, RequiredStrength: 38}
+	s.Modif.WeaponDefinitions_611C64 = weapon
+	s.Modif.ArmorDefinitions_611C6C = armor
 
 	playerData := &Player{}
 	playerData.Info().SetField2239(37)

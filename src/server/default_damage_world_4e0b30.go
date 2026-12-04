@@ -841,7 +841,7 @@ func DefaultDamageWorld4E0B30(
 	// Read-only availability admission, not an execution plan. The original
 	// 004E0FEF call rechecks the weapon class and captures its init base later.
 	for _, modifier := range defaultDamageWeaponPreDamageModifiers4E0B30(weapon) {
-		if modifier == nil || modifier.AttackPreDmg64.Fnc == nil {
+		if modifier == nil || modifier.AttackPreDamage.Callback == nil {
 			continue
 		}
 		if runtime.CanApplyPreDamage == nil || runtime.ApplyPreDamage == nil ||

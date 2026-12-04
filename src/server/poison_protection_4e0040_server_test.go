@@ -55,9 +55,9 @@ func TestPoisonProtection4E0040NativeLayouts(t *testing.T) {
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
 		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantInitField16},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
-		{"ModifierEff.Engage112", unsafe.Offsetof(ModifierEff{}.Engage112), wantEngage},
-		{"ModifierEff.EngageFloat120", unsafe.Offsetof(ModifierEff{}.EngageFloat120), wantEngageFloat},
-		{"modifier value width", unsafe.Sizeof(ModifierEff{}.EngageFloat120), 4},
+		{"ModifierEff.Engage", unsafe.Offsetof(ModifierEff{}.Engage), wantEngage},
+		{"ModifierEff.EngageFloatArg", unsafe.Offsetof(ModifierEff{}.EngageFloatArg), wantEngageFloat},
+		{"modifier value width", unsafe.Sizeof(ModifierEff{}.EngageFloatArg), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -69,15 +69,15 @@ func TestPoisonProtection4E0040NativeLayouts(t *testing.T) {
 func TestPoisonProtectionNative4E0040BindsModifierIdentityAndBalance(t *testing.T) {
 	marker := unsafe.Pointer(new(byte))
 	otherMarker := unsafe.Pointer(new(byte))
-	itemMatch := &ModifierEff{Engage112: marker, EngageFloat120: 0.2}
-	itemOther := &ModifierEff{Engage112: otherMarker, EngageFloat120: 50}
+	itemMatch := &ModifierEff{Engage: marker, EngageFloatArg: 0.2}
+	itemOther := &ModifierEff{Engage: otherMarker, EngageFloatArg: 50}
 	itemInit := &ModifierInitData{Modifiers: [4]*ModifierEff{itemMatch, itemOther}}
 	item := &Object{
 		ObjFlags: object.Flags(poisonProtectionEquippedFlag4E0040),
 		ObjClass: object.Class(poisonProtectionClassMask4E0040),
 		InitData: unsafe.Pointer(itemInit),
 	}
-	unitMatch := &ModifierEff{Engage112: marker, EngageFloat120: 0.1}
+	unitMatch := &ModifierEff{Engage: marker, EngageFloatArg: 0.1}
 	unitInit := &ModifierInitData{Modifiers: [4]*ModifierEff{unitMatch}}
 	unit := &Object{
 		ObjClass:     object.Class(poisonProtectionClassMask4E0040),
@@ -105,7 +105,7 @@ func TestPoisonProtectionNative4E0040BindsModifierIdentityAndBalance(t *testing.
 }
 
 func TestPoisonProtectionNative4E0040NilIdentityDoesNotMatchNilCallbacks(t *testing.T) {
-	modifier := &ModifierEff{EngageFloat120: 0.5}
+	modifier := &ModifierEff{EngageFloatArg: 0.5}
 	init := &ModifierInitData{Modifiers: [4]*ModifierEff{modifier}}
 	unit := &Object{
 		ObjClass: object.Class(poisonProtectionClassMask4E0040),

@@ -270,8 +270,8 @@ func (s *Server) setupQuestGame() {
 			item := legacy.CreatePlayerInventoryItem_4EF750(u, "SulphorousFlareWand", nil, 1, 1)
 
 			opt, freeOpt := alloc.New(server.ModifierInitData{})
-			mod := s.Modif.Nox_xxx_modifGetIdByName413290("Replenishment1")
-			opt.Modifiers[2] = s.Modif.Nox_xxx_modifGetDescById413330(mod)
+			mod := s.Modif.ModifierEffectIndexByName_413290("Replenishment1")
+			opt.Modifiers[2] = s.Modif.ModifierEffectByIndex_413330(mod)
 			legacy.Nox_xxx_modifSetItemAttrs_4E4990(item, opt)
 			freeOpt()
 		case player.Conjurer:

@@ -18,7 +18,7 @@ func itemsApplyUpdateEffect4FA490(owner *Object, invoke func(unsafe.Pointer, *Mo
 		for i := 0; i < 4; i++ {
 			mod := data.Modifiers[i]
 			if mod != nil {
-				fn := mod.Update100.Fnc
+				fn := mod.Update.Callback
 				if fn != nil {
 					invoke(fn, mod, item)
 				}

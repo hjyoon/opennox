@@ -53,7 +53,7 @@ func weaponCreateNative54C710(obj *Object, deps weaponCreateNativeDeps54C710) {
 			return obj.HealthData
 		},
 		loadDurability: func(definition *Modifier) uint16 {
-			return uint16(definition.Durability52)
+			return uint16(definition.Durability)
 		},
 		storeCurrent: func(health *HealthData, value uint16) {
 			health.Cur = value
@@ -103,16 +103,16 @@ func (s *Server) WeaponCreate54C710(obj *Object) {
 	weaponCreateNative54C710(obj, weaponCreateNativeDeps54C710{
 		cache: &s.weaponCreateTypes54C710,
 		findDefinition: func(typeInd uint16) *Modifier {
-			return s.Modif.Nox_xxx_getProjectileClassById413250(int(typeInd))
+			return s.Modif.WeaponDefinitionByType_413250(int(typeInd))
 		},
 		resolveObjectType: func(name string) uint32 {
 			return uint32(s.Types.IndByID(name))
 		},
 		modifierID: func(name string) int {
-			return s.Modif.Nox_xxx_modifGetIdByName413290(name)
+			return s.Modif.ModifierEffectIndexByName_413290(name)
 		},
 		modifierDesc: func(id int) *ModifierEff {
-			return s.Modif.Nox_xxx_modifGetDescById413330(id)
+			return s.Modif.ModifierEffectByIndex_413330(id)
 		},
 		gameFlag: func(flag uint32) int32 {
 			if noxflags.HasGame(noxflags.GameFlag(flag)) {

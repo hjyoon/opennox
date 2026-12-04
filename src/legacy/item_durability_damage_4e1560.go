@@ -14,10 +14,10 @@ func itemDurabilityApplyDefendNative4E1560(
 	item, owner, effective, source *server.Object,
 	value *float32,
 ) bool {
-	if effect == nil || effect.Defend76.Fnc == nil || value == nil {
+	if effect == nil || effect.Defend.Callback == nil || value == nil {
 		return true
 	}
-	fnc := effect.Defend76.Fnc
+	fnc := effect.Defend.Callback
 	if applyModifierDefendScalar(fnc, effect, value) {
 		return true
 	}
@@ -96,10 +96,10 @@ func canEquipDamageNative4E16D0(item *server.Object) bool {
 }
 
 func itemDurabilityCanApplyDefendNative4E1560(effect *server.ModifierEff) bool {
-	if effect == nil || effect.Defend76.Fnc == nil {
+	if effect == nil || effect.Defend.Callback == nil {
 		return true
 	}
-	return isModifierDefendScalar(effect.Defend76.Fnc) || legacyItemDurabilityDefendSupported4E1560()
+	return isModifierDefendScalar(effect.Defend.Callback) || legacyItemDurabilityDefendSupported4E1560()
 }
 
 func reportItemHealthNative4E1650(s *server.Server, owner, item *server.Object, before, after uint16) {

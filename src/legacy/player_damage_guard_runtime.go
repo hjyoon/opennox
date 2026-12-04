@@ -14,8 +14,8 @@ func playerDamageElectricArmorSpecial4E2220() float32 {
 func playerDamageElectricArmorScale4E2220(s *server.Server, target *server.Object) float32 {
 	return server.PlayerDamageElectricArmorScale4E2220(target, playerDamageElectricArmorSpecial4E2220,
 		server.ItemHasMaterial7Modifier4133D0, func(item *server.Object) float32 {
-			if def := s.Modif.Nox_xxx_equipClothFindDefByTT413270(int(item.TypeInd)); def != nil {
-				return def.DamageCoeffOrArmor64
+			if def := s.Modif.ArmorDefinitionByType_413270(int(item.TypeInd)); def != nil {
+				return def.DamageCoefficientOrArmor
 			}
 			return 0
 		})

@@ -376,7 +376,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveDefense(t *testing.T) {
 			}
 			*item, *m, *init = Object{ObjFlags: object.FlagEquipped}, ModifierEff{}, ModifierInitData{}
 			*liveTarget, *liveSource = MonsterUpdateData{}, MonsterUpdateData{}
-			m.Defend76.Fnc, init.Modifiers[2] = unsafe.Pointer(fn), m
+			m.Defend.Callback, init.Modifiers[2] = unsafe.Pointer(fn), m
 			item.InitData, v.InvFirstItem = unsafe.Pointer(init), item
 			cachedSource := w.UpdateDataMonster()
 			var cachedTarget *MonsterUpdateData

@@ -503,7 +503,7 @@ func TestShopItemBuyCost50E3D0(t *testing.T) {
 	if got, ok := s.shopItemBuyCost50E3D0(session, item); !ok || got != 1 {
 		t.Fatalf("minimum cost = %d, %t, want 1, true", got, ok)
 	}
-	modifier := &ModifierEff{ind4: 7, Price20: 20}
+	modifier := &ModifierEff{index: 7, PriceBonus: 20}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{modifier}}
 	item.ObjClass = object.ClassWeapon
 	item.InitData = unsafe.Pointer(attrs)
@@ -563,9 +563,9 @@ func TestShopDefinitionMatchesItem5103F0(t *testing.T) {
 		t.Fatal("modifier ID seven was not encodable")
 	}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{
-		&ModifierEff{ind4: 0},
+		&ModifierEff{index: 0},
 		nil,
-		&ModifierEff{ind4: 7},
+		&ModifierEff{index: 7},
 		nil,
 	}}
 	weapon := &Object{TypeInd: 11, ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(attrs)}
@@ -687,7 +687,7 @@ func TestBuildShopItemPacketModifierIDs50F2B0(t *testing.T) {
 	mods, freeMods := alloc.MakeHigh([]ModifierEff{}, 4)
 	defer freeMods()
 	for i, id := range [4]uint32{1, 17, 128, 255} {
-		mods[i].ind4 = id
+		mods[i].index = id
 	}
 	for i := range mods {
 		attrs.Modifiers[i] = &mods[i]
@@ -1123,7 +1123,7 @@ func TestShopInventoryItemCost50E3D0SellAndRepair(t *testing.T) {
 	session := &TradeSession{FirstTrader: &Object{ObjClass: object.ClassPlayer}, SecondTrader: merchant, ShopMode: 1}
 	attrs, freeAttrs := alloc.NewHigh(ModifierInitData{})
 	defer freeAttrs()
-	modifier := nativeTradeTestValue(t, ModifierEff{Price20: 20})
+	modifier := nativeTradeTestValue(t, ModifierEff{PriceBonus: 20})
 	attrs.Modifiers[0] = modifier
 	health := nativeTradeTestValue(t, HealthData{Cur: 25, Max: 100})
 	item := &Object{

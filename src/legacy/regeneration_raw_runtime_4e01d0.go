@@ -42,7 +42,7 @@ func regenerationRawRead4E01D0(base unsafe.Pointer, kind int) (value regeneratio
 	case 4:
 		value.Word = uint32((*server.Object)(base).ObjFlags)
 	case 5:
-		value.Word = uint32((*server.ModifierEff)(base).Update100.Val)
+		value.Word = uint32((*server.ModifierEff)(base).Update.IntArg)
 	case 6:
 		value.Word = uint32((*server.HealthData)(base).Cur)
 	case 7:

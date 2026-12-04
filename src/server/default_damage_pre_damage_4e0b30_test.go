@@ -10,7 +10,7 @@ import (
 )
 
 func defaultDamagePreEffectFixture4E0B30() *ModifierEff {
-	return &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	return &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 }
 
 func TestDefaultDamageWorld4E0B30PreDamageAfterEarlierCallbacks(t *testing.T) {

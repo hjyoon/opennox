@@ -155,7 +155,7 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 			owner := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), InvFirstItem: quiver}
 			projectile := &server.Object{SpeedCur: 7, CollideData: unsafe.Pointer(&server.ArrowCollideData{}), InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
-			srv.Modif.Dword_5d4594_251600 = modifier
+			srv.Modif.WeaponDefinitions_611C64 = modifier
 			var pin runtime.Pinner
 			defer pin.Unpin()
 			pinPlayerAttackProjectilePointers538960(t, &pin, unsafe.Pointer(owner), unsafe.Pointer(player), unsafe.Pointer(update), unsafe.Pointer(weapon), weapon.UseData.Ptr, weapon.InitData, unsafe.Pointer(quiver), quiver.UseData.Ptr, quiver.InitData, unsafe.Pointer(projectile), projectile.CollideData, projectile.InitData, unsafe.Pointer(modifier))

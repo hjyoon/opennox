@@ -115,7 +115,7 @@ func TestObeliskCEntryOriginal(t *testing.T) {
 			}
 			mana.Mana = i.Mana
 			wand.Progress, wand.Charge, wand.MaxCharge = uint32(i.Progress), i.Charge, i.MaxCharge
-			effect.Attack40.Fnc, effect.Attack40.Val = obeliskReplenishmentEffectC53C940(), i.Rate
+			effect.Attack.Callback, effect.Attack.IntArg = obeliskReplenishmentEffectC53C940(), i.Rate
 			if i.Slot == 2 || i.Slot == 3 {
 				attrs.Modifiers[i.Slot] = effect
 			}

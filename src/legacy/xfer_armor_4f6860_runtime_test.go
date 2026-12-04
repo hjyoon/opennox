@@ -39,7 +39,7 @@ func TestArmorXferNativeLayout4F6860(t *testing.T) {
 		{name: "ModifierInitData size", got: unsafe.Sizeof(server.ModifierInitData{}), pe32: 20, wide: 40},
 		{name: "ModifierInitData.Field16", got: unsafe.Offsetof(server.ModifierInitData{}.Field16), pe32: 16, wide: 32},
 		{name: "Modifier size", got: unsafe.Sizeof(server.Modifier{}), pe32: 88, wide: 112},
-		{name: "Modifier.Durability52", got: unsafe.Offsetof(server.Modifier{}.Durability52), pe32: 52, wide: 64},
+		{name: "Modifier.Durability", got: unsafe.Offsetof(server.Modifier{}.Durability), pe32: 52, wide: 64},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
 	for _, field := range fields {
@@ -241,12 +241,12 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	defer freeUpdate()
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
-	armor, freeArmor := alloc.NewHigh(server.Modifier{Durability52: 0x12340077})
+	armor, freeArmor := alloc.NewHigh(server.Modifier{Durability: 0x12340077})
 	defer freeArmor()
 	*initData = server.ModifierInitData{Field16: 0x11223344}
 	*health = server.HealthData{Cur: 50, Field2: 90, Max: 100}
 	*update = server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4}
-	*armor = server.Modifier{Durability52: 0x12340077}
+	*armor = server.Modifier{Durability: 0x12340077}
 	object.ObjClass = objectlib.ClassArmor | objectlib.ClassClientPersist
 	object.TypeInd = typeIndex
 	object.IDPtr = unsafe.Pointer(oldID)

@@ -97,13 +97,13 @@ func material7ResolveID4133D0() int32 {
 	if value := material7Current4133D0(); value != nil && value.ResolveID != nil {
 		return value.ResolveID("Material7")
 	}
-	return int32(GetServer().S().Modif.Nox_xxx_modifGetIdByName413290("Material7"))
+	return int32(GetServer().S().Modif.ModifierEffectIndexByName_413290("Material7"))
 }
 func material7ResolveDesc4133D0(id int32) *server.ModifierEff {
 	if value := material7Current4133D0(); value != nil && value.ResolveDesc != nil {
 		return value.ResolveDesc(id)
 	}
-	return GetServer().S().Modif.Nox_xxx_modifGetDescById413330(int(id))
+	return GetServer().S().Modif.ModifierEffectByIndex_413330(int(id))
 }
 
 // Complete original 72-byte caller order. In particular, the first cache value

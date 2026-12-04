@@ -10,16 +10,16 @@ func npcArmorValueNative415C00(item *server.Object) float32 {
 	if item == nil || uint32(item.ObjClass)&0x2000000 == 0 {
 		return 0
 	}
-	definition := GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(item.TypeInd))
+	definition := GetServer().S().Modif.ArmorDefinitionByType_413270(int(item.TypeInd))
 	if definition == nil {
 		return 0
 	}
-	value := definition.DamageCoeffOrArmor64
+	value := definition.DamageCoefficientOrArmor
 	if item.InitData == nil {
 		return value
 	}
 	effect := item.InitDataModifier().Modifiers[0]
-	if effect != nil && effect.Defend76.Fnc != nil {
+	if effect != nil && effect.Defend.Callback != nil {
 		// All stock armor modifiers resolve to the pointer-width-safe callbacks
 		// handled here. An unknown ABI32 callback is deliberately not entered on
 		// wide targets; keeping the base value is safer than truncating objects.

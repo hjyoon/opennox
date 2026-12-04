@@ -100,12 +100,12 @@ func spellProjectileInversionNative4FA4F0(
 			return data.Modifiers[slot]
 		},
 		loadDefendCollide: func(modifier *ModifierEff) unsafe.Pointer {
-			return modifier.DefendCollide88.Fnc
+			return modifier.DefendCollide.Callback
 		},
 		inversionEffect: inversionEffect,
 		findParent:      (*Object).FindOwnerChainPlayer,
 		loadInversionStrength: func(modifier *ModifierEff) int32 {
-			return modifier.DefendCollide88.Val
+			return modifier.DefendCollide.IntArg
 		},
 		nextItem: func(item *Object) *Object {
 			return item.InvNextItem

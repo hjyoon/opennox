@@ -26,10 +26,10 @@ func itemPreDamageFunctionsNative4E13B0() itemPreDamageFunctions4E13B0 {
 }
 
 func itemPreDamageCanApplyNative4E13B0(effect *server.ModifierEff) bool {
-	if effect == nil || effect.AttackPreDmg64.Fnc == nil {
+	if effect == nil || effect.AttackPreDamage.Callback == nil {
 		return true
 	}
-	fnc := effect.AttackPreDmg64.Fnc
+	fnc := effect.AttackPreDamage.Callback
 	fns := itemPreDamageFunctionsNative4E13B0()
 	return fnc == fns.drainMana || fnc == fns.vampirism || fnc == fns.poison ||
 		fnc == fns.panic || fnc == fns.sympathy || supportsLegacyDamageCallbacks()
@@ -43,10 +43,10 @@ func itemPreDamageApplyNative4E13B0(
 	weapon, source, target *server.Object,
 	damage *int32,
 ) {
-	if effect == nil || effect.AttackPreDmg64.Fnc == nil || !itemPreDamageCanApplyNative4E13B0(effect) {
+	if effect == nil || effect.AttackPreDamage.Callback == nil || !itemPreDamageCanApplyNative4E13B0(effect) {
 		return
 	}
-	server.CallModifierAttackEffect(effect.AttackPreDmg64.Fnc, effect, weapon, source, target, unsafe.Pointer(damage))
+	server.CallModifierAttackEffect(effect.AttackPreDamage.Callback, effect, weapon, source, target, unsafe.Pointer(damage))
 }
 
 func Nox_xxx_itemApplyPreDamageEffect_4E13B0(target, source, weapon *server.Object, damage *int32) int32 {

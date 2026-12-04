@@ -521,7 +521,7 @@ func cleanup() {
 	nox_xxx_freeScreenParticles_4314D0()
 	sub_413960()
 	legacy.Sub_431380()
-	noxServer.Modif.Nox_xxx_freeWeaponArmorDefAndModifs_413060()
+	noxServer.Modif.FreeModifierDefinitions_413060()
 	sub_4311B0()
 	noxClient.nox_video_freeFloorBuffer_430EC0()
 	nox_xxx_freeKeyboard_430210()

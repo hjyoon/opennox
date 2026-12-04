@@ -146,7 +146,7 @@ func TestDefaultDamageWorld4E0B30MonsterPoisonNPCDefend(t *testing.T) {
 	defer freeModifier()
 	fn, freeFn := alloc.NewHigh(byte(0))
 	defer freeFn()
-	modifier.Defend76.Fnc = unsafe.Pointer(fn)
+	modifier.Defend.Callback = unsafe.Pointer(fn)
 	initData, freeInit := alloc.NewHigh(ModifierInitData{})
 	defer freeInit()
 	initData.Modifiers[2] = modifier

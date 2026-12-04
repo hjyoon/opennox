@@ -130,7 +130,7 @@ func shopItemCostNative50E3D0(
 			if modifier == nil {
 				continue
 			}
-			value := float64(store32(float64(modifier.Price20)))
+			value := float64(store32(float64(modifier.PriceBonus)))
 			if rt.quest {
 				value = mul53(float64(rt.balanceValue("QuestModifierWorthMultiplier")), value)
 			}

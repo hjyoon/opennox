@@ -32,20 +32,20 @@ func questItemServerAddModifier4F2590(
 	bytes := append([]byte(name), 0)
 	*storage = append(*storage, bytes)
 	modifier := &ModifierEff{
-		name0:          &bytes[0],
-		ind4:           id,
-		AllowWeapons28: allowWeapons,
-		AllowArmor32:   allowArmor,
-		AllowPos36:     allowPos,
+		name:              &bytes[0],
+		index:             id,
+		AllowedWeaponMask: allowWeapons,
+		AllowedArmorMask:  allowArmor,
+		AllowedSlotMask:   allowPos,
 	}
-	if head := srv.Modif.types[0]; head == nil {
-		srv.Modif.types[0] = modifier
+	if head := srv.Modif.effectsByCategory_611C54[0]; head == nil {
+		srv.Modif.effectsByCategory_611C54[0] = modifier
 	} else {
-		for head.next136 != nil {
-			head = head.next136
+		for head.next != nil {
+			head = head.next
 		}
-		head.next136 = modifier
-		modifier.prev140 = head
+		head.next = modifier
+		modifier.prev = head
 	}
 	return modifier
 }

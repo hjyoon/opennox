@@ -61,8 +61,8 @@ func TestDefaultDamagePreDamageNative4E0B30CDispatcher(t *testing.T) {
 	weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 444, object.ClassWand, 0, 0
 	weapon.InitData = unsafe.Pointer(initData)
 	fns := itemPreDamageFunctionsNative4E13B0()
-	*first = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fns.vampirism, Valf: 0.5}}
-	*second = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fns.sympathy, Valf: 0.25}}
+	*first = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fns.vampirism, FloatArg: 0.5}}
+	*second = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fns.sympathy, FloatArg: 0.25}}
 	initData.Modifiers[0], initData.Modifiers[3] = first, second
 	for _, ptr := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(weapon), unsafe.Pointer(playerUpdate), unsafe.Pointer(monsterUpdate), unsafe.Pointer(player), unsafe.Pointer(targetHP), unsafe.Pointer(sourceHP), unsafe.Pointer(initData), unsafe.Pointer(first), unsafe.Pointer(second)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {

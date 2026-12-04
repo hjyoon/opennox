@@ -115,7 +115,7 @@ func TestItemDurabilityRound4E1560MatchesX87Conversion(t *testing.T) {
 
 func TestItemDurabilityDamageNative4E1560ModifierOrderAndEquipRules(t *testing.T) {
 	item, health, update, init := durabilityItem4E1560(object.ClassWeapon, 0x00800000, 8)
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte)), Valf: 1.25}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte)), FloatArg: 1.25}}
 	init.Modifiers[1] = modifier
 	owner := &Object{}
 	source := &Object{}
@@ -156,7 +156,7 @@ func TestItemDurabilityDamageNative4E1560FailsClosedBeforeCarryMutation(t *testi
 		{name: "nil init", mutate: func(item *Object, _ *ModifierInitData) { item.InitData = nil }},
 		{name: "missing damage callback", mutate: func(item *Object, _ *ModifierInitData) { item.Damage = nil }},
 		{name: "unsupported modifier", mutate: func(_ *Object, init *ModifierInitData) {
-			init.Modifiers[1] = &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			init.Modifiers[1] = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 		}},
 	}
 	for _, tc := range tests {

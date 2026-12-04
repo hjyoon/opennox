@@ -142,7 +142,7 @@ func TestDefaultDamageWorld4E0B30BerserkerChargeEarlyExits(t *testing.T) {
 }
 
 func TestDefaultDamageWorld4E0B30BerserkerChargeNPCDefense(t *testing.T) {
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	init := &ModifierInitData{}
 	init.Modifiers[2] = modifier
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}

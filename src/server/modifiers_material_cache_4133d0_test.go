@@ -16,7 +16,7 @@ func TestMaterial7CacheServerIsolation4133D0(t *testing.T) {
 	if *b != nil {
 		t.Fatal("one server populated another server's descriptor cache")
 	}
-	first.Modif.Nox_xxx_freeWeaponArmorDefAndModifs_413060()
+	first.Modif.FreeModifierDefinitions_413060()
 	if *a != nil || *b != nil {
 		t.Fatal("descriptor free must invalidate its cache before releasing definitions")
 	}
@@ -27,7 +27,7 @@ func TestMaterial7CacheFailedReload4133D0(t *testing.T) {
 	cell := srv.Modif.Material7CacheCell4133D0()
 	*cell = new(ModifierEff)
 	missing := filepath.Join(t.TempDir(), "missing-material-cache-4133d0.bin")
-	if err := srv.Modif.Nox_xxx_parseModifierBin_412930(missing); err == nil {
+	if err := srv.Modif.LoadModifierDefinitions_412930(missing); err == nil {
 		t.Fatal("missing modifier input unexpectedly loaded")
 	}
 	if *cell != nil {

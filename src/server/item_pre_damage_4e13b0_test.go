@@ -74,11 +74,11 @@ func TestItemPreDamage4E13B0ReadCallAndFaultOrder(t *testing.T) {
 }
 
 func TestItemPreDamage4E13B0NativeLiveSlotsCachedBaseAndRawWord(t *testing.T) {
-	first := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
-	stale := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
-	second := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
-	third := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
-	fourth := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	first := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
+	stale := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
+	second := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
+	third := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
+	fourth := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	base := &ModifierInitData{Modifiers: [4]*ModifierEff{first, stale, nil, stale}}
 	weapon := &Object{InitData: unsafe.Pointer(base)} // No class, flags, HP or update gate.
 	damage := int32(0)
@@ -131,7 +131,7 @@ func TestItemPreDamage4E13B0NilBoundaries(t *testing.T) {
 		}
 	})
 	t.Run("callback may accept nil damage", func(t *testing.T) {
-		mod := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+		mod := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 		weapon := &Object{InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{3: mod}})}
 		calls := 0
 		if got := ItemPreDamage4E13B0(nil, nil, weapon, nil, ItemPreDamageRuntime4E13B0{ApplyPreDamage: func(m *ModifierEff, w, s, target *Object, d *int32) {
@@ -149,7 +149,7 @@ func TestItemPreDamage4E13B0NilBoundaries(t *testing.T) {
 	}{
 		{"nil weapon", nil},
 		{"nil init base", &Object{}},
-		{"nil callback at use", &Object{InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{2: {AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}}})}},
+		{"nil callback at use", &Object{InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{2: {AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}}})}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			defer func() {

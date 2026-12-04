@@ -148,13 +148,13 @@ func itemDefendNative415C00(item *server.Object) float64 {
 	if definition == nil {
 		return 0
 	}
-	value := definition.DamageCoeffOrArmor64
+	value := definition.DamageCoefficientOrArmor
 	var effect *server.ModifierEff
 	if attributes != nil {
 		effect = attributes.Modifiers[0]
 	}
-	if effect != nil && effect.Defend76.Fnc != nil {
-		worldPlayerCallDefend415C00(effect.Defend76.Fnc, effect, item, &value)
+	if effect != nil && effect.Defend.Callback != nil {
+		worldPlayerCallDefend415C00(effect.Defend.Callback, effect, item, &value)
 	}
 	runtime.KeepAlive(definition)
 	runtime.KeepAlive(item)

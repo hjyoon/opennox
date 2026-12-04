@@ -136,7 +136,7 @@ func arrowCollideServerDeps4EB490(
 ) arrowCollideNativeDeps4EB490 {
 	return arrowCollideNativeDeps4EB490{
 		lookupProjectileClass: func(index uint16) *Modifier {
-			return s.Modif.Nox_xxx_getProjectileClassById413250(int(index))
+			return s.Modif.WeaponDefinitionByType_413250(int(index))
 		},
 		strength: func(obj *Object) int32 {
 			return int32(obj.Strength())

@@ -71,9 +71,9 @@ func readinessRawRead4E0960(base unsafe.Pointer, kind, index int) (value readine
 	case 2:
 		value.Pointer = unsafe.Pointer((*server.ModifierInitData)(base).Modifiers[index])
 	case 3:
-		value.Pointer = (*server.ModifierEff)(base).Attack40.Fnc
+		value.Pointer = (*server.ModifierEff)(base).Attack.Callback
 	case 4:
-		value.Word = uint32((*server.ModifierEff)(base).Attack40.Val)
+		value.Word = uint32((*server.ModifierEff)(base).Attack.IntArg)
 	default:
 		panic("undeclared raw Readiness field")
 	}

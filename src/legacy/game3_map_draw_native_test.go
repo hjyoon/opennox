@@ -440,20 +440,20 @@ func TestGame3EquipmentNativeStrideModifiersAndGC(t *testing.T) {
 	}
 	defer func() { clear(entries[index].Field4[:]); pins.Unpin() }()
 	for i, v := range owners {
-		v.Color24.R = byte(100 + i)
-		v.Color24.G = byte(150 + i)
-		v.Color24.B = byte(200 + i)
+		v.Color.R = byte(100 + i)
+		v.Color.G = byte(150 + i)
+		v.Color.B = byte(200 + i)
 		entries[index].Field4[i] = unsafe.Pointer(v)
 	}
 	def := new(server.Modifier)
-	def.Effectiveness36 = 9
-	def.Material40 = 10
-	def.PriEnchant44 = 11
-	def.SecEnchant48 = 12
+	def.EffectivenessIndex = 9
+	def.MaterialIndex = 10
+	def.PrimaryEnchantmentIndex = 11
+	def.SecondaryEnchantmentIndex = 12
 	for i := 1; i <= 6; i++ {
-		def.Colors12[i].R = byte(i)
-		def.Colors12[i].G = byte(2 * i)
-		def.Colors12[i].B = byte(3 * i)
+		def.Colors[i].R = byte(i)
+		def.Colors[i].G = byte(2 * i)
+		def.Colors[i].B = byte(3 * i)
 	}
 	calls := [][4]int32{}
 	old := game3MaterialFactory
@@ -468,7 +468,7 @@ func TestGame3EquipmentNativeStrideModifiersAndGC(t *testing.T) {
 			calls = append(calls, [4]int32{i, r, g, b})
 			if i == 11 {
 				entries[index].Field4[3] = unsafe.Pointer(owners[0])
-				def.SecEnchant48 = 13
+				def.SecondaryEnchantmentIndex = 13
 			}
 			return b * 0x10001
 		}}

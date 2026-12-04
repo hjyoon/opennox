@@ -59,13 +59,13 @@ func observeArmorWearDistributionOriginalNative(t *testing.T, s *Server, c armor
 	*item = Object{TypeInd: 300, ObjClass: c.ItemClass, ObjFlags: c.ItemFlags, InitData: unsafe.Pointer(init)}
 	def, f := alloc.NewHigh(Modifier{})
 	frees = append(frees, f)
-	*def = Modifier{TypeInd: 300, DamageCoeffOrArmor64: math.Float32frombits(c.Coefficient)}
+	*def = Modifier{TypeInd: 300, DamageCoefficientOrArmor: math.Float32frombits(c.Coefficient)}
 	if c.Missing {
 		def.TypeInd = 301
 	}
-	old := s.Modif.Dword_5d4594_251608
-	s.Modif.Dword_5d4594_251608 = def
-	defer func() { s.Modif.Dword_5d4594_251608 = old }()
+	old := s.Modif.ArmorDefinitions_611C6C
+	s.Modif.ArmorDefinitions_611C6C = def
+	defer func() { s.Modif.ArmorDefinitions_611C6C = old }()
 	var update []byte
 	if c.Class.Has(object.ClassPlayer) {
 		u, f := alloc.NewHigh(PlayerUpdateData{})
@@ -104,8 +104,8 @@ func observeArmorWearDistributionOriginalNative(t *testing.T, s *Server, c armor
 			lookups++
 			// Canonical linked definition lookup and exact binary32 field,
 			// matching the original no-slot-zero-modifier getter contexts.
-			if d := s.Modif.Nox_xxx_equipClothFindDefByTT413270(int(got.TypeInd)); d != nil {
-				return float64(d.DamageCoeffOrArmor64)
+			if d := s.Modif.ArmorDefinitionByType_413270(int(got.TypeInd)); d != nil {
+				return float64(d.DamageCoefficientOrArmor)
 			}
 			return 0
 		},

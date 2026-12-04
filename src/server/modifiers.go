@@ -139,17 +139,17 @@ func callModifierEngageEffect(fnc unsafe.Pointer, effect *ModifierEff, owner, it
 }
 
 type serverModifiers struct {
-	material7Cache4133D0       *ModifierEff
-	sm                         *strman.StringManager
-	types                      [3]*ModifierEff // EFFECTIVENESS, MATERIAL, ENCHANTMENT
-	descriptions               map[**uint16]*modifierDescription
-	cnt                        uint32
-	Dword_5d4594_251600        *Modifier
-	Dword_5d4594_251608        *Modifier
-	Colors                     [3][32]types.RGB
-	ready                      bool
-	boltDamageArcherType4EF1E0 uint32
-	teamBaseTypeInd4E4990      uint32
+	material7Cache4133D0             *ModifierEff
+	strings                          *strman.StringManager
+	effectsByCategory_611C54         [3]*ModifierEff // PE32 globals 00611C54, 00611C58, and 00611C5C hold effectiveness, material, and enchantment.
+	descriptions                     map[**uint16]*modifierDescription
+	nextEffectIndex_611C60           uint32    // 00611C60 is incremented at 00412B47.
+	WeaponDefinitions_611C64         *Modifier // Head loaded at 00413250.
+	ArmorDefinitions_611C6C          *Modifier // Head loaded at 00413270.
+	Colors                           [3][32]types.RGB
+	equipmentTypeIndicesReady_611C74 bool // Ready flag stored at 0041323F.
+	boltDamageArcherType4EF1E0       uint32
+	teamBaseTypeInd4E4990            uint32
 }
 
 type modifierDescription struct {
@@ -164,7 +164,7 @@ func (s *serverModifiers) Material7CacheCell4133D0() **ModifierEff {
 }
 
 func (s *serverModifiers) init(sm *strman.StringManager) {
-	s.sm = sm
+	s.strings = sm
 }
 
 func (s *serverModifiers) setLocalizedDescription(dst **uint16, key string) {
@@ -176,12 +176,12 @@ func (s *serverModifiers) setLocalizedDescription(dst **uint16, key string) {
 	}
 	id := strman.ID(key)
 	s.descriptions[dst] = &modifierDescription{id: id}
-	*dst, _ = alloc.CString16(s.sm.GetStringInFile(id, "Modifier.c"))
+	*dst, _ = alloc.CString16(s.strings.GetStringInFile(id, "Modifier.c"))
 }
 
 func (s *serverModifiers) RefreshLocalizedText() {
 	for dst, desc := range s.descriptions {
-		text := s.sm.GetStringInFile(desc.id, "Modifier.c")
+		text := s.strings.GetStringInFile(desc.id, "Modifier.c")
 		current := alloc.GoString16(*dst)
 		if text == current {
 			continue
@@ -202,9 +202,9 @@ func (s *serverModifiers) RefreshLocalizedText() {
 func (s *serverModifiers) initColors() {
 	for i := range len(s.Colors[0]) {
 		name := fmt.Sprintf("UserColor%d", i+1)
-		for m := s.types[2]; m != nil; m = m.Next() {
+		for m := s.effectsByCategory_611C54[2]; m != nil; m = m.Next() {
 			if name == m.Name() {
-				s.Colors[0][i] = m.Color24
+				s.Colors[0][i] = m.Color
 				break
 			}
 		}
@@ -213,58 +213,58 @@ func (s *serverModifiers) initColors() {
 	copy(s.Colors[2][:], modColorsTwo[:])
 }
 
-func (s *Server) Nox_xxx_equipWeapon_4131A0() {
-	if s.Modif.ready {
+func (s *Server) InitEquipmentTypeIndices_4131A0() {
+	if s.Modif.equipmentTypeIndicesReady_611C74 {
 		return
 	}
-	for it := s.Modif.Dword_5d4594_251600; it != nil; it = it.Next80 {
-		var ind int
+	for definition := s.Modif.WeaponDefinitions_611C64; definition != nil; definition = definition.Next {
+		var typeIndex int
 		if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
-			ind = s.Types.IndByID(it.Name())
+			typeIndex = s.Types.IndByID(definition.Name())
 		} else {
 			if !noxflags.HasGame(noxflags.GameClient) {
 				return
 			}
-			ind = s.Types.ClientTypeByID(it.Name())
+			typeIndex = s.Types.ClientTypeByID(definition.Name())
 		}
-		it.TypeInd = uint32(ind)
+		definition.TypeInd = uint32(typeIndex)
 	}
-	for j := s.Modif.Dword_5d4594_251608; j != nil; j = j.Next80 {
-		var ind int
+	for definition := s.Modif.ArmorDefinitions_611C6C; definition != nil; definition = definition.Next {
+		var typeIndex int
 		if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
-			ind = s.Types.IndByID(j.Name())
+			typeIndex = s.Types.IndByID(definition.Name())
 		} else {
 			if !noxflags.HasGame(noxflags.GameClient) {
 				return
 			}
-			ind = s.Types.ClientTypeByID(j.Name())
+			typeIndex = s.Types.ClientTypeByID(definition.Name())
 		}
-		j.TypeInd = uint32(ind)
+		definition.TypeInd = uint32(typeIndex)
 	}
-	s.Modif.ready = true
+	s.Modif.equipmentTypeIndicesReady_611C74 = true
 }
 
 type Modifier struct {
-	Name0                *byte        // 0, 0
-	TypeInd              uint32       // 1, 4
-	Desc8                *uint16      // 2, 8
-	Colors12             [8]types.RGB // 3, 12
-	Effectiveness36      int32        // 9, 36
-	Material40           int32        // 10, 40
-	PriEnchant44         int32        // 11, 44
-	SecEnchant48         int32        // 12, 48
-	Durability52         uint32       // 13, 52
-	Field56              uint32       // 14, 56
-	ReqStrength60        uint16       // 15, 60
-	AllowedClassMask     byte         // PE32 offset 62. Player class mask returned by 0057B396.
-	Field63              byte         // 15, 63
-	DamageCoeffOrArmor64 float32      // 16, 64
-	Range68              float32      // 17, 68
-	DamageMin72          uint16       // 18, 72
-	Field74              uint16       // 18, 74
-	DamageType76         uint32       // 19, 76
-	Next80               *Modifier    // 20, 80
-	Prev84               *Modifier    // 21, 84
+	NamePtr                   *byte        // PE32 offset 0. Definition name stored at 00412DD4.
+	TypeInd                   uint32       // PE32 offset 4. Object type index stored at 004131EA and 00413232.
+	DescriptionPtr            *uint16      // PE32 offset 8.
+	Colors                    [8]types.RGB // PE32 offset 12. Configured equipment colors.
+	EffectivenessIndex        int32        // PE32 offset 36. One-based effectiveness color slot. A missing slot uses -1.
+	MaterialIndex             int32        // PE32 offset 40. One-based material color slot.
+	PrimaryEnchantmentIndex   int32        // PE32 offset 44. One-based primary enchantment color slot.
+	SecondaryEnchantmentIndex int32        // PE32 offset 48. One-based secondary enchantment color slot.
+	Durability                uint32       // PE32 offset 52. Configured durability stored at 00411F0F.
+	Field56                   uint32       // PE32 offset 56.
+	RequiredStrength          uint16       // PE32 offset 60.
+	AllowedClassMask          byte         // PE32 offset 62. Player class mask returned by 0057B396.
+	Field63                   byte         // PE32 offset 63.
+	DamageCoefficientOrArmor  float32      // PE32 offset 64.
+	Range                     float32      // PE32 offset 68.
+	MinimumDamage             uint16       // PE32 offset 72.
+	Field74                   uint16       // PE32 offset 74.
+	DamageType                uint32       // PE32 offset 76.
+	Next                      *Modifier    // PE32 offset 80. Next definition linked at 00412D98.
+	Prev                      *Modifier    // PE32 offset 84. Previous definition linked at 00412DA4.
 }
 
 func (p *Modifier) C() unsafe.Pointer {
@@ -272,7 +272,7 @@ func (p *Modifier) C() unsafe.Pointer {
 }
 
 func (p *Modifier) Name() string {
-	return alloc.GoString(p.Name0)
+	return alloc.GoString(p.NamePtr)
 }
 
 func (p *Modifier) Index() int {
@@ -280,51 +280,51 @@ func (p *Modifier) Index() int {
 }
 
 func (p *Modifier) Desc() string {
-	return alloc.GoString16(p.Desc8)
+	return alloc.GoString16(p.DescriptionPtr)
 }
 
 // Description16 exposes the native UTF-16 description pointer used by the
 // legacy item-name and tooltip contracts without assuming a Win32 offset.
 func (p *Modifier) Description16() *uint16 {
-	return p.Desc8
+	return p.DescriptionPtr
 }
 
 func (p *Modifier) ColorIndexes() *[4]int32 {
-	return (*[4]int32)(unsafe.Pointer(&p.Effectiveness36))
+	return (*[4]int32)(unsafe.Pointer(&p.EffectivenessIndex))
 }
 
 type ModifierEffFnc struct {
-	Fnc  unsafe.Pointer
-	Valf float32
-	Val  int32
+	Callback unsafe.Pointer // Offset 0 within the PE32 effect callback.
+	FloatArg float32        // Offset 4 within the PE32 effect callback.
+	IntArg   int32          // Offset 8 within the PE32 effect callback.
 }
 
 type ModifierEff struct { // obj_412ae0_t
-	name0             *byte          // 0, 0
-	ind4              uint32         // 1, 4
-	desc8             *uint16        // 2, 8
-	secdesc12         *uint16        // 3, 12
-	identdesc16       *uint16        // 4, 16
-	Price20           int32          // 5, 20
-	Color24           types.RGB      // 6, 24
-	_                 byte           // 6, 27
-	AllowWeapons28    uint32         // 7, 28
-	AllowArmor32      uint32         // 8, 32
-	AllowPos36        uint32         // 9, 36
-	Attack40          ModifierEffFnc // 10, 40
-	AttackPreHit52    ModifierEffFnc // 13, 52
-	AttackPreDmg64    ModifierEffFnc // 16, 64
-	Defend76          ModifierEffFnc // 19, 76
-	DefendCollide88   ModifierEffFnc // 22, 88
-	Update100         ModifierEffFnc // 25, 100
-	Engage112         unsafe.Pointer // 28, 112
-	Disengage116      unsafe.Pointer // 29, 116
-	EngageFloat120    float32        // 30, 120
-	EngageInt124      int32          // 31, 124
-	DisengageFloat128 float32        // 32, 128
-	DisengageInt132   int32          // 33, 132
-	next136           *ModifierEff   // 34, 136
-	prev140           *ModifierEff   // 35, 140
+	name                 *byte          // PE32 offset 0. Effect name stored at 00412B76.
+	index                uint32         // PE32 offset 4. Index assigned at 00412B3C.
+	description          *uint16        // PE32 offset 8.
+	secondaryDescription *uint16        // PE32 offset 12.
+	identifyDescription  *uint16        // PE32 offset 16.
+	PriceBonus           int32          // PE32 offset 20. Bonus added to the item price at 0050E4EF.
+	Color                types.RGB      // PE32 offset 24.
+	_                    byte           // PE32 offset 27.
+	AllowedWeaponMask    uint32         // PE32 offset 28.
+	AllowedArmorMask     uint32         // PE32 offset 32.
+	AllowedSlotMask      uint32         // PE32 offset 36.
+	Attack               ModifierEffFnc // PE32 offset 40.
+	AttackPreHit         ModifierEffFnc // PE32 offset 52.
+	AttackPreDamage      ModifierEffFnc // PE32 offset 64.
+	Defend               ModifierEffFnc // PE32 offset 76.
+	DefendCollide        ModifierEffFnc // PE32 offset 88.
+	Update               ModifierEffFnc // PE32 offset 100.
+	Engage               unsafe.Pointer // PE32 offset 112.
+	Disengage            unsafe.Pointer // PE32 offset 116.
+	EngageFloatArg       float32        // PE32 offset 120.
+	EngageIntArg         int32          // PE32 offset 124.
+	DisengageFloatArg    float32        // PE32 offset 128.
+	DisengageIntArg      int32          // PE32 offset 132.
+	next                 *ModifierEff   // PE32 offset 136. Next effect in its category linked by 00412C60.
+	prev                 *ModifierEff   // PE32 offset 140. Previous effect in its category linked at 00412C7C.
 }
 
 func (p *ModifierEff) C() unsafe.Pointer {
@@ -332,41 +332,41 @@ func (p *ModifierEff) C() unsafe.Pointer {
 }
 
 func (p *ModifierEff) Name() string {
-	return alloc.GoString(p.name0)
+	return alloc.GoString(p.name)
 }
 
 func (p *ModifierEff) Index() int {
-	return int(p.ind4)
+	return int(p.index)
 }
 
 func (p *ModifierEff) Desc() string {
-	return alloc.GoString16(p.desc8)
+	return alloc.GoString16(p.description)
 }
 
 // Description16 exposes the primary native UTF-16 modifier description.
 func (p *ModifierEff) Description16() *uint16 {
-	return p.desc8
+	return p.description
 }
 
 // SecondaryDescription16 exposes the secondary suffix selected by GAME.EXE
 // 004BF050 for modifier slot three; it is not the identification description.
 func (p *ModifierEff) SecondaryDescription16() *uint16 {
-	return p.secdesc12
+	return p.secondaryDescription
 }
 
 // IdentificationDescription16 exposes the native UTF-16 identification
 // suffix. GAME.EXE 004E77E0 uses this field only for modifier slot three.
 func (p *ModifierEff) IdentificationDescription16() *uint16 {
-	return p.identdesc16
+	return p.identifyDescription
 }
 
 func (p *ModifierEff) Next() *ModifierEff {
-	return p.next136
+	return p.next
 }
 
 func (p *ModifierEff) CallUpdateNil(obj *Object) {
-	if p.Update100.Fnc != nil {
-		callModifierUpdateEffect(p.Update100.Fnc, p, obj)
+	if p.Update.Callback != nil {
+		callModifierUpdateEffect(p.Update.Callback, p, obj)
 	}
 }
 
@@ -411,119 +411,121 @@ func modParseAllowed(table map[string]uint32, l modifiers.AllowList) (uint32, er
 	return val, nil
 }
 
-func (s *serverModifiers) nox_xxx_parseWeaponOrArmorDef412D40(head **Modifier, arr []modifiers.WeaponOrArmor) error {
-	for _, w := range arr {
-		p, _ := alloc.New(Modifier{})
-		p.Prev84 = nil
-		p.Next80 = *head
-		if *head != nil {
-			(*head).Prev84 = p
+// loadEquipmentDefinitions_412D40 reads the record shared by the original
+// weapon parser at 00412D40 and armor parser at 00412ED0.
+func (s *serverModifiers) loadEquipmentDefinitions_412D40(listHead **Modifier, records []modifiers.WeaponOrArmor) error {
+	for _, record := range records {
+		definition, _ := alloc.New(Modifier{})
+		definition.Prev = nil
+		definition.Next = *listHead
+		if *listHead != nil {
+			(*listHead).Prev = definition
 		}
-		*head = p
-		p.Name0, _ = alloc.CString(w.Name)
-		s.setLocalizedDescription(&p.Desc8, w.Desc)
-		for i := range p.Colors12 {
-			p.Colors12[i] = types.RGB{R: 0xff, G: 0xff, B: 0xff}
+		*listHead = definition
+		definition.NamePtr, _ = alloc.CString(record.Name)
+		s.setLocalizedDescription(&definition.DescriptionPtr, record.Desc)
+		for colorIndex := range definition.Colors {
+			definition.Colors[colorIndex] = types.RGB{R: 0xff, G: 0xff, B: 0xff}
 		}
-		for i, c := range w.Colors {
-			cl := c.Color
-			p.Colors12[i+1] = types.RGB{R: byte(cl.R), G: byte(cl.G), B: byte(cl.B)}
+		for colorIndex, colorSlot := range record.Colors {
+			rgb := colorSlot.Color
+			definition.Colors[colorIndex+1] = types.RGB{R: byte(rgb.R), G: byte(rgb.G), B: byte(rgb.B)}
 		}
-		if w.Effectiveness >= 0 {
-			p.Effectiveness36 = int32(w.Effectiveness) + 1
+		if record.Effectiveness >= 0 {
+			definition.EffectivenessIndex = int32(record.Effectiveness) + 1
 		} else {
-			p.Effectiveness36 = -1
+			definition.EffectivenessIndex = -1
 		}
-		if w.Material >= 0 {
-			p.Material40 = int32(w.Material) + 1
+		if record.Material >= 0 {
+			definition.MaterialIndex = int32(record.Material) + 1
 		} else {
-			p.Material40 = -1
+			definition.MaterialIndex = -1
 		}
-		if w.PriEnchant >= 0 {
-			p.PriEnchant44 = int32(w.PriEnchant) + 1
+		if record.PriEnchant >= 0 {
+			definition.PrimaryEnchantmentIndex = int32(record.PriEnchant) + 1
 		} else {
-			p.PriEnchant44 = -1
+			definition.PrimaryEnchantmentIndex = -1
 		}
-		if w.SecondEnchant >= 0 {
-			p.SecEnchant48 = int32(w.SecondEnchant) + 1
+		if record.SecondEnchant >= 0 {
+			definition.SecondaryEnchantmentIndex = int32(record.SecondEnchant) + 1
 		} else {
-			p.SecEnchant48 = -1
+			definition.SecondaryEnchantmentIndex = -1
 		}
 		var err error
-		cl, err := modParseBitList([]string{"Warrior", "Wizard", "Conjurer"}, w.Class)
+		classMask, err := modParseBitList([]string{"Warrior", "Wizard", "Conjurer"}, record.Class)
 		if err != nil {
 			return err
 		}
-		p.AllowedClassMask = byte(cl)
-		p.Durability52 = uint32(w.Durability)
-		p.ReqStrength60 = uint16(w.ReqStrength)
-		p.DamageMin72 = uint16(w.DamageMin)
-		d, _ := object.ParseDamageType(w.DamageType)
-		p.DamageType76 = uint32(d)
-		p.Range68 = float32(w.Range)
-		if w.DamageCoeff != 0 {
-			p.DamageCoeffOrArmor64 = float32(w.DamageCoeff)
+		definition.AllowedClassMask = byte(classMask)
+		definition.Durability = uint32(record.Durability)
+		definition.RequiredStrength = uint16(record.ReqStrength)
+		definition.MinimumDamage = uint16(record.DamageMin)
+		damageType, _ := object.ParseDamageType(record.DamageType)
+		definition.DamageType = uint32(damageType)
+		definition.Range = float32(record.Range)
+		if record.DamageCoeff != 0 {
+			definition.DamageCoefficientOrArmor = float32(record.DamageCoeff)
 		} else {
-			p.DamageCoeffOrArmor64 = float32(w.Armor)
+			definition.DamageCoefficientOrArmor = float32(record.Armor)
 		}
 	}
 	return nil
 }
 
-func (s *serverModifiers) nox_xxx_parseModifDesc_412AE0(typ int, arr []modifiers.Effect) error {
-	for _, v := range arr {
-		p, _ := alloc.New(ModifierEff{})
-		p.ind4 = s.cnt
-		s.cnt++
+func (s *serverModifiers) loadModifierEffectDefinitions_412AE0(category int, records []modifiers.Effect) error {
+	for _, record := range records {
+		definition, _ := alloc.New(ModifierEff{})
+		definition.index = s.nextEffectIndex_611C60
+		s.nextEffectIndex_611C60++
 
-		p.prev140 = nil
-		p.next136 = s.types[typ]
-		if s.types[typ] != nil {
-			s.types[typ].prev140 = p
+		definition.prev = nil
+		definition.next = s.effectsByCategory_611C54[category]
+		if s.effectsByCategory_611C54[category] != nil {
+			s.effectsByCategory_611C54[category].prev = definition
 		}
-		s.types[typ] = p
+		s.effectsByCategory_611C54[category] = definition
 
-		p.name0, _ = alloc.CString(v.Name)
-		primary := v.Desc
+		definition.name, _ = alloc.CString(record.Name)
+		primary := record.Desc
 		if primary == "" {
-			primary = v.PriDesc
+			primary = record.PriDesc
 		}
-		s.setLocalizedDescription(&p.desc8, primary)
-		s.setLocalizedDescription(&p.secdesc12, v.SecondDesc)
-		s.setLocalizedDescription(&p.identdesc16, v.IdentifyDesc)
-		p.Price20 = int32(v.Price)
-		p.Color24 = types.RGB{R: byte(v.Color.R), G: byte(v.Color.G), B: byte(v.Color.B)}
-		for _, d := range []struct {
-			text  string
-			table map[string]modFuncs
-			fnc   *unsafe.Pointer
-			fval  *float32
-			ival  *int32
-			src   string
+		s.setLocalizedDescription(&definition.description, primary)
+		s.setLocalizedDescription(&definition.secondaryDescription, record.SecondDesc)
+		s.setLocalizedDescription(&definition.identifyDescription, record.IdentifyDesc)
+		definition.PriceBonus = int32(record.Price)
+		definition.Color = types.RGB{R: byte(record.Color.R), G: byte(record.Color.G), B: byte(record.Color.B)}
+		for _, callback := range []struct {
+			text       string
+			table      map[string]modFuncs
+			address    *unsafe.Pointer
+			floatArg   *float32
+			intArg     *int32
+			expression string
 		}{
-			{"damage", modDamageEffects, &p.Attack40.Fnc, &p.Attack40.Valf, &p.Attack40.Val, v.Attack},
-			{"damage", modDamageEffects, &p.AttackPreHit52.Fnc, &p.AttackPreHit52.Valf, &p.AttackPreHit52.Val, v.AttackPreHit},
-			{"damage", modDamageEffects, &p.AttackPreDmg64.Fnc, &p.AttackPreDmg64.Valf, &p.AttackPreDmg64.Val, v.AttackPreDamage},
-			{"defend", modDefendEffects, &p.Defend76.Fnc, &p.Defend76.Valf, &p.Defend76.Val, v.Defend},
-			{"defend", modDefendEffects, &p.DefendCollide88.Fnc, &p.DefendCollide88.Valf, &p.DefendCollide88.Val, v.DefendCollide},
-			{"update", modUpdateEffects, &p.Update100.Fnc, &p.Update100.Valf, &p.Update100.Val, v.Update},
-			{"engage", modEngageEffects, &p.Engage112, &p.EngageFloat120, &p.EngageInt124, v.Engage},
-			{"engage", modEngageEffects, &p.Disengage116, &p.DisengageFloat128, &p.DisengageInt132, v.Disengage},
+			{"damage", modDamageEffects, &definition.Attack.Callback, &definition.Attack.FloatArg, &definition.Attack.IntArg, record.Attack},
+			{"damage", modDamageEffects, &definition.AttackPreHit.Callback, &definition.AttackPreHit.FloatArg, &definition.AttackPreHit.IntArg, record.AttackPreHit},
+			{"damage", modDamageEffects, &definition.AttackPreDamage.Callback, &definition.AttackPreDamage.FloatArg, &definition.AttackPreDamage.IntArg, record.AttackPreDamage},
+			{"defend", modDefendEffects, &definition.Defend.Callback, &definition.Defend.FloatArg, &definition.Defend.IntArg, record.Defend},
+			{"defend", modDefendEffects, &definition.DefendCollide.Callback, &definition.DefendCollide.FloatArg, &definition.DefendCollide.IntArg, record.DefendCollide},
+			{"update", modUpdateEffects, &definition.Update.Callback, &definition.Update.FloatArg, &definition.Update.IntArg, record.Update},
+			{"engage", modEngageEffects, &definition.Engage, &definition.EngageFloatArg, &definition.EngageIntArg, record.Engage},
+			{"engage", modEngageEffects, &definition.Disengage, &definition.DisengageFloatArg, &definition.DisengageIntArg, record.Disengage},
 		} {
-			if err := modParseEffect(d.text, d.table, p, ModParseTarg{d.fnc, d.fval, d.ival}, d.src); err != nil {
+			if err := modParseEffect(callback.text, callback.table, definition, ModParseTarg{callback.address, callback.floatArg, callback.intArg}, callback.expression); err != nil {
 				return err
 			}
 		}
 		var err error
-		p.AllowWeapons28, err = modParseAllowed(modAllowList, v.AllowWeapons)
+		definition.AllowedWeaponMask, err = modParseAllowed(modAllowList, record.AllowWeapons)
 		if err != nil {
 			return err
 		}
-		p.AllowArmor32, err = modParseAllowed(modAllowList, v.AllowArmor)
+		definition.AllowedArmorMask, err = modParseAllowed(modAllowList, record.AllowArmor)
 		if err != nil {
 			return err
 		}
-		p.AllowPos36, err = modParseBitList([]string{"PRIMARY", "SECONDARY"}, v.AllowPos)
+		definition.AllowedSlotMask, err = modParseBitList([]string{"PRIMARY", "SECONDARY"}, record.AllowPos)
 		if err != nil {
 			return err
 		}
@@ -531,150 +533,150 @@ func (s *serverModifiers) nox_xxx_parseModifDesc_412AE0(typ int, arr []modifiers
 	return nil
 }
 
-func (s *serverModifiers) Nox_xxx_parseModifierBin_412930(fname string) error {
+func (s *serverModifiers) LoadModifierDefinitions_412930(fileName string) error {
 	s.material7Cache4133D0 = nil
-	s.types[0] = nil
-	s.types[1] = nil
-	s.types[2] = nil
-	s.cnt = 0
-	s.Dword_5d4594_251600 = nil
-	s.Dword_5d4594_251608 = nil
-	f, err := modifiers.ReadFile(datapath.Data(fname))
+	s.effectsByCategory_611C54[0] = nil
+	s.effectsByCategory_611C54[1] = nil
+	s.effectsByCategory_611C54[2] = nil
+	s.nextEffectIndex_611C60 = 0
+	s.WeaponDefinitions_611C64 = nil
+	s.ArmorDefinitions_611C6C = nil
+	definitions, err := modifiers.ReadFile(datapath.Data(fileName))
 	if err != nil {
 		return err
 	}
-	if err := s.nox_xxx_parseWeaponOrArmorDef412D40(&s.Dword_5d4594_251600, f.Weapons); err != nil {
+	if err := s.loadEquipmentDefinitions_412D40(&s.WeaponDefinitions_611C64, definitions.Weapons); err != nil {
 		return err
 	}
-	if err := s.nox_xxx_parseWeaponOrArmorDef412D40(&s.Dword_5d4594_251608, f.Armor); err != nil {
+	if err := s.loadEquipmentDefinitions_412D40(&s.ArmorDefinitions_611C6C, definitions.Armor); err != nil {
 		return err
 	}
-	if err := s.nox_xxx_parseModifDesc_412AE0(0, f.Effectiveness); err != nil {
+	if err := s.loadModifierEffectDefinitions_412AE0(0, definitions.Effectiveness); err != nil {
 		return err
 	}
-	if err := s.nox_xxx_parseModifDesc_412AE0(1, f.Materials); err != nil {
+	if err := s.loadModifierEffectDefinitions_412AE0(1, definitions.Materials); err != nil {
 		return err
 	}
-	if err := s.nox_xxx_parseModifDesc_412AE0(2, f.Enchants); err != nil {
+	if err := s.loadModifierEffectDefinitions_412AE0(2, definitions.Enchants); err != nil {
 		return err
 	}
-	cnt := 0
-	for k := 0; k < 3; k++ {
-		for l := s.types[k]; l != nil; l = l.next136 {
-			cnt++
+	effectCount := 0
+	for category := 0; category < 3; category++ {
+		for effect := s.effectsByCategory_611C54[category]; effect != nil; effect = effect.next {
+			effectCount++
 		}
 	}
 	s.initColors()
 	return nil
 }
 
-func (s *serverModifiers) ListByType(i int) *ModifierEff {
-	return s.types[i]
+func (s *serverModifiers) ListByType(category int) *ModifierEff {
+	return s.effectsByCategory_611C54[category]
 }
 
-func (s *serverModifiers) Nox_xxx_modifGetDescById413330(a1 int) *ModifierEff {
-	if a1 == math.MaxUint8 {
+func (s *serverModifiers) ModifierEffectByIndex_413330(effectIndex int) *ModifierEff {
+	if effectIndex == math.MaxUint8 {
 		return nil
 	}
-	for _, head := range s.types {
-		for it := head; it != nil; it = it.next136 {
-			if it.ind4 == uint32(a1) {
-				return it
+	for _, head := range s.effectsByCategory_611C54 {
+		for effect := head; effect != nil; effect = effect.next {
+			if effect.index == uint32(effectIndex) {
+				return effect
 			}
 		}
 	}
 	return nil
 }
 
-func (s *serverModifiers) Nox_xxx_modifGetIdByName413290(name string) int {
+func (s *serverModifiers) ModifierEffectIndexByName_413290(name string) int {
 	if name == "" {
 		return math.MaxUint8
 	}
-	for _, head := range s.types {
-		for it := head; it != nil; it = it.next136 {
-			if alloc.GoString(it.name0) == name {
-				return int(it.ind4)
+	for _, head := range s.effectsByCategory_611C54 {
+		for effect := head; effect != nil; effect = effect.next {
+			if alloc.GoString(effect.name) == name {
+				return int(effect.index)
 			}
 		}
 	}
 	return math.MaxUint8
 }
 
-func (s *serverModifiers) Nox_xxx_getProjectileClassById413250(a1 int) *Modifier {
-	for it := s.Dword_5d4594_251600; it != nil; it = it.Next80 {
-		if it.TypeInd == uint32(a1) {
-			return it
+func (s *serverModifiers) WeaponDefinitionByType_413250(typeIndex int) *Modifier {
+	for definition := s.WeaponDefinitions_611C64; definition != nil; definition = definition.Next {
+		if definition.TypeInd == uint32(typeIndex) {
+			return definition
 		}
 	}
 	return nil
 }
 
-func (s *serverModifiers) Nox_xxx_equipClothFindDefByTT413270(a1 int) *Modifier {
-	for it := s.Dword_5d4594_251608; it != nil; it = it.Next80 {
-		if it.TypeInd == uint32(a1) {
-			return it
+func (s *serverModifiers) ArmorDefinitionByType_413270(typeIndex int) *Modifier {
+	for definition := s.ArmorDefinitions_611C6C; definition != nil; definition = definition.Next {
+		if definition.TypeInd == uint32(typeIndex) {
+			return definition
 		}
 	}
 	return nil
 }
 
-func sub_4130C0(head *Modifier) {
+func freeWeaponDefinitions_4130C0(head *Modifier) {
 	var next *Modifier
-	for it := head; it != nil; it = next {
-		next = it.Next80
-		if it.Name0 != nil {
-			alloc.Free(it.Name0)
-			it.Name0 = nil
+	for definition := head; definition != nil; definition = next {
+		next = definition.Next
+		if definition.NamePtr != nil {
+			alloc.Free(definition.NamePtr)
+			definition.NamePtr = nil
 		}
-		if it.Desc8 != nil {
-			alloc.Free(it.Desc8)
-			it.Desc8 = nil
+		if definition.DescriptionPtr != nil {
+			alloc.Free(definition.DescriptionPtr)
+			definition.DescriptionPtr = nil
 		}
-		alloc.Free(it)
+		alloc.Free(definition)
 	}
 }
 
-func sub_413100(head *Modifier) {
+func freeArmorDefinitions_413100(head *Modifier) {
 	var next *Modifier
-	for it := head; it != nil; it = next {
-		next = it.Next80
-		if it.Name0 != nil {
-			alloc.Free(it.Name0)
-			it.Name0 = nil
+	for definition := head; definition != nil; definition = next {
+		next = definition.Next
+		if definition.NamePtr != nil {
+			alloc.Free(definition.NamePtr)
+			definition.NamePtr = nil
 		}
-		if it.Desc8 != nil {
-			alloc.Free(it.Desc8)
-			it.Desc8 = nil
+		if definition.DescriptionPtr != nil {
+			alloc.Free(definition.DescriptionPtr)
+			definition.DescriptionPtr = nil
 		}
-		alloc.Free(it)
+		alloc.Free(definition)
 	}
 }
 
-func nox_xxx_modifFreeOne_413140(head *ModifierEff) {
+func freeModifierEffects_413140(head *ModifierEff) {
 	var next *ModifierEff
-	for it := head; it != nil; it = next {
-		next = it.next136
-		if it.name0 != nil {
-			alloc.Free(it.name0)
-			it.name0 = nil
+	for effect := head; effect != nil; effect = next {
+		next = effect.next
+		if effect.name != nil {
+			alloc.Free(effect.name)
+			effect.name = nil
 		}
-		if it.desc8 != nil {
-			alloc.Free(it.desc8)
-			it.desc8 = nil
+		if effect.description != nil {
+			alloc.Free(effect.description)
+			effect.description = nil
 		}
-		if it.secdesc12 != nil {
-			alloc.Free(it.secdesc12)
-			it.secdesc12 = nil
+		if effect.secondaryDescription != nil {
+			alloc.Free(effect.secondaryDescription)
+			effect.secondaryDescription = nil
 		}
-		if it.identdesc16 != nil {
-			alloc.Free(it.identdesc16)
-			it.identdesc16 = nil
+		if effect.identifyDescription != nil {
+			alloc.Free(effect.identifyDescription)
+			effect.identifyDescription = nil
 		}
-		alloc.Free(it)
+		alloc.Free(effect)
 	}
 }
 
-func (s *serverModifiers) Nox_xxx_freeWeaponArmorDefAndModifs_413060() {
+func (s *serverModifiers) FreeModifierDefinitions_413060() {
 	for dst, desc := range s.descriptions {
 		for _, ptr := range desc.variants {
 			if ptr != *dst {
@@ -684,15 +686,15 @@ func (s *serverModifiers) Nox_xxx_freeWeaponArmorDefAndModifs_413060() {
 	}
 	clear(s.descriptions)
 	s.material7Cache4133D0 = nil
-	sub_4130C0(s.Dword_5d4594_251600)
-	s.Dword_5d4594_251600 = nil
-	sub_413100(s.Dword_5d4594_251608)
-	s.Dword_5d4594_251608 = nil
+	freeWeaponDefinitions_4130C0(s.WeaponDefinitions_611C64)
+	s.WeaponDefinitions_611C64 = nil
+	freeArmorDefinitions_413100(s.ArmorDefinitions_611C6C)
+	s.ArmorDefinitions_611C6C = nil
 	for i := int32(0); i < 3; i++ {
-		nox_xxx_modifFreeOne_413140(s.types[i])
-		s.types[i] = nil
+		freeModifierEffects_413140(s.effectsByCategory_611C54[i])
+		s.effectsByCategory_611C54[i] = nil
 	}
-	s.cnt = 0
+	s.nextEffectIndex_611C60 = 0
 }
 
 type ModParseTarg struct {
@@ -739,7 +741,7 @@ func ModEffectParseFloat(_ *ModifierEff, p ModParseTarg, s string) bool {
 }
 
 func (s *Server) Nox_xxx_fireEffect_4E0550(a1 unsafe.Pointer, a2, src, targ *Object) {
-	v5 := (*ModifierEff)(a1).AttackPreHit52.Valf
+	v5 := (*ModifierEff)(a1).AttackPreHit.FloatArg
 	if targ != nil {
 		// Both original __ftol calls truncate to signed qword and expose its
 		// low dword. Native int conversions differ for out-of-range values.

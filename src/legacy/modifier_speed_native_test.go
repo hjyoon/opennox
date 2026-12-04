@@ -139,12 +139,12 @@ func TestModifierSpeedOriginalNativeC(t *testing.T) {
 			*item = server.Object{ObjClass: object.ClassWand, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(attrs)}
 			*attrs = server.ModifierInitData{}
 			attrs.Modifiers[in.RemainingSlot] = remaining
-			remaining.Engage112 = modifierEngagePointerNative4DFBB0(1)
+			remaining.Engage = modifierEngagePointerNative4DFBB0(1)
 			if in.RemainingSpeedItem {
-				remaining.Engage112 = callbacks["SpeedEngage"]
+				remaining.Engage = callbacks["SpeedEngage"]
 			}
-			modifier.EngageFloat120 = math.Float32frombits(in.CoefficientBits)
-			modifier.DisengageFloat128 = math.Float32frombits(in.UnusedDisengageFloatBits)
+			modifier.EngageFloatArg = math.Float32frombits(in.CoefficientBits)
+			modifier.DisengageFloatArg = math.Float32frombits(in.UnusedDisengageFloatBits)
 
 			arg := owner.CObj()
 			if in.OwnerShape == "null" {

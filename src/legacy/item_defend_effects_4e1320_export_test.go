@@ -48,8 +48,8 @@ func TestItemDefendEffectsCEntry4E1320(t *testing.T) {
 	*target, *source, *weapon, *item = server.Object{}, server.Object{}, server.Object{}, server.Object{}
 	*initData = server.ModifierInitData{}
 	fns := playerDamageLateDefendFunctionsNative4E1320()
-	*armor = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.armorMultiplier, Valf: 0.25}}
-	*grip = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.grip}, DefendCollide88: server.ModifierEffFnc{Val: 0}}
+	*armor = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.armorMultiplier, FloatArg: 0.25}}
+	*grip = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.grip}, DefendCollide: server.ModifierEffFnc{IntArg: 0}}
 	*damage = int32(math.Float32bits(8))
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(weapon), unsafe.Pointer(item), unsafe.Pointer(initData), unsafe.Pointer(armor), unsafe.Pointer(grip), unsafe.Pointer(damage)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
@@ -100,7 +100,7 @@ func TestItemDefendEffectsCEntry4E1320(t *testing.T) {
 		{"grip", fns.grip, 0, 0, -99, 1},
 		{"grip unsigned", fns.grip, 0, math.MinInt32, 99, 1},
 	} {
-		*armor = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: tc.function, Valf: tc.value}, DefendCollide88: server.ModifierEffFnc{Val: tc.collision}}
+		*armor = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: tc.function, FloatArg: tc.value}, DefendCollide: server.ModifierEffFnc{IntArg: tc.collision}}
 		*damage = tc.damage
 		if got := cfixture.ItemDefendEffectsC4E1320(target, source, weapon, damage, object.DamageType(math.MinInt32)); got != 0 || *damage != tc.wantDamage {
 			t.Fatalf("%s C entry return=%d damage=%#x, want 0/%#x", tc.name, got, uint32(*damage), uint32(tc.wantDamage))
@@ -112,7 +112,7 @@ func TestItemDefendEffectsCEntry4E1320(t *testing.T) {
 		var logs bytes.Buffer
 		srv := &server.Server{Log: slog.New(slog.NewTextHandler(&logs, nil))}
 		GetServer = func() Server { return &itemDurabilityLegacyServer4E1560{srv: srv} }
-		*armor = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: unsafe.Pointer(source)}}
+		*armor = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: unsafe.Pointer(source)}}
 		initData.Modifiers[3] = grip
 		*damage = math.MinInt32
 		if got := cfixture.ItemDefendEffectsC4E1320(target, source, weapon, damage, object.DamageType(math.MinInt32)); got != 0 || *damage != 1 {

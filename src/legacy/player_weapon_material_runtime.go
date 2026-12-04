@@ -15,7 +15,7 @@ type game3MaterialServices struct {
 func game3MaterialRuntime(s *server.Server, data *noxrender.RenderData) game3MaterialServices {
 	return game3MaterialServices{
 		definition: func(bit uint32) *server.Modifier {
-			return s.Modif.Nox_xxx_getProjectileClassById413250(s.Weapons.Sub_415840(bit))
+			return s.Modif.WeaponDefinitionByType_413250(s.Weapons.Sub_415840(bit))
 		},
 		set: func(ind, r, g, b int32) int32 {
 			return setMaterialRGB4340A0(data, ind, r, g, b)
@@ -43,7 +43,7 @@ func game3EquipmentMaterials(entries *[server.PlayerWeaponCnt]server.EquipmentDa
 		return 0
 	}
 	for i := int32(1); i <= 6; i++ {
-		c := def.Colors12[i]
+		c := def.Colors[i]
 		h.set(i, int32(c.R), int32(c.G), int32(c.B))
 	}
 	inds := def.ColorIndexes()
@@ -51,7 +51,7 @@ func game3EquipmentMaterials(entries *[server.PlayerWeaponCnt]server.EquipmentDa
 	for i := range found.Field4 {
 		result = 0
 		if p := found.Field4[i]; p != nil {
-			c := (*server.ModifierEff)(p).Color24
+			c := (*server.ModifierEff)(p).Color
 			result = h.set(inds[i], int32(c.R), int32(c.G), int32(c.B))
 		}
 	}

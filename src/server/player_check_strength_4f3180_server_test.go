@@ -20,8 +20,8 @@ func TestPlayerCheckStrength4F3180NativeLayout(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), 8},
 		{"Modifier.size", unsafe.Sizeof(Modifier{}), 88},
 		{"Modifier.TypeInd", unsafe.Offsetof(Modifier{}.TypeInd), 4},
-		{"Modifier.ReqStrength60", unsafe.Offsetof(Modifier{}.ReqStrength60), 60},
-		{"Modifier.Next80", unsafe.Offsetof(Modifier{}.Next80), 80},
+		{"Modifier.RequiredStrength", unsafe.Offsetof(Modifier{}.RequiredStrength), 60},
+		{"Modifier.Next", unsafe.Offsetof(Modifier{}.Next), 80},
 	}
 	checks64 := []struct {
 		name string
@@ -33,8 +33,8 @@ func TestPlayerCheckStrength4F3180NativeLayout(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), 12},
 		{"Modifier.size", unsafe.Sizeof(Modifier{}), 112},
 		{"Modifier.TypeInd", unsafe.Offsetof(Modifier{}.TypeInd), 8},
-		{"Modifier.ReqStrength60", unsafe.Offsetof(Modifier{}.ReqStrength60), 72},
-		{"Modifier.Next80", unsafe.Offsetof(Modifier{}.Next80), 96},
+		{"Modifier.RequiredStrength", unsafe.Offsetof(Modifier{}.RequiredStrength), 72},
+		{"Modifier.Next", unsafe.Offsetof(Modifier{}.Next), 96},
 	}
 	checks := checks64
 	if unsafe.Sizeof(uintptr(0)) == 4 {
@@ -50,7 +50,7 @@ func TestPlayerCheckStrength4F3180NativeLayout(t *testing.T) {
 func TestPlayerCheckStrengthNative4F3180PreservesPointersAndLiveState(t *testing.T) {
 	player := &Object{ObjClass: object.ClassPlayer}
 	item := &Object{ObjClass: object.ClassWeapon, TypeInd: 7}
-	armor := &Modifier{ReqStrength60: 42}
+	armor := &Modifier{RequiredStrength: 42}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for index, pointer := range []unsafe.Pointer{unsafe.Pointer(player), unsafe.Pointer(item), unsafe.Pointer(armor)} {
 			if uintptr(pointer) <= math.MaxUint32 {
@@ -89,10 +89,10 @@ func TestPlayerCheckStrengthNative4F3180PreservesPointersAndLiveState(t *testing
 
 func TestServerPlayerCheckStrength4F3180UsesNativeDefinitions(t *testing.T) {
 	s := new(Server)
-	weapon := &Modifier{TypeInd: 0x1234, ReqStrength60: 37}
-	armor := &Modifier{TypeInd: 0x5678, ReqStrength60: 38}
-	s.Modif.Dword_5d4594_251600 = weapon
-	s.Modif.Dword_5d4594_251608 = armor
+	weapon := &Modifier{TypeInd: 0x1234, RequiredStrength: 37}
+	armor := &Modifier{TypeInd: 0x5678, RequiredStrength: 38}
+	s.Modif.WeaponDefinitions_611C64 = weapon
+	s.Modif.ArmorDefinitions_611C6C = armor
 
 	playerData := &Player{}
 	playerData.Info().SetField2239(37)

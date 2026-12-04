@@ -58,7 +58,7 @@ func TestModifierIntParameterOriginal423780(t *testing.T) {
 				frame.After[i] = 0xfedcba9876543210
 			}
 			effect := &frame.Effect
-			fields := map[string]*int32{"ATTACKEFFECT": &effect.Attack40.Val, "ATTACKPREHITEFFECT": &effect.AttackPreHit52.Val, "ATTACKPREDAMAGEEFFECT": &effect.AttackPreDmg64.Val, "DEFENDEFFECT": &effect.Defend76.Val, "DEFENDCOLLIDEEFFECT": &effect.DefendCollide88.Val, "UPDATEEFFECT": &effect.Update100.Val, "ENGAGEEFFECT": &effect.EngageInt124, "DISENGAGEEFFECT": &effect.DisengageInt132}
+			fields := map[string]*int32{"ATTACKEFFECT": &effect.Attack.IntArg, "ATTACKPREHITEFFECT": &effect.AttackPreHit.IntArg, "ATTACKPREDAMAGEEFFECT": &effect.AttackPreDamage.IntArg, "DEFENDEFFECT": &effect.Defend.IntArg, "DEFENDCOLLIDEEFFECT": &effect.DefendCollide.IntArg, "UPDATEEFFECT": &effect.Update.IntArg, "ENGAGEEFFECT": &effect.EngageIntArg, "DISENGAGEEFFECT": &effect.DisengageIntArg}
 			for _, field := range fields {
 				*field = int32(0x4f123456)
 			}

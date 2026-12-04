@@ -324,7 +324,7 @@ func TestPlayerDamageNPCPierce4E17B0PlayerArmorDefendArguments(t *testing.T) {
 	target, source, arrow, r, damages := playerDamageNPCPierceSourceFixture4E17B0(t, true)
 	ud := target.UpdateDataMonster()
 	carry := damageArmorCarryFixture4E17B0(0.25)
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	item := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
 		Damage:     unsafe.Pointer(new(byte)),
 		HealthData: &HealthData{Cur: 50}, UpdateData: unsafe.Pointer(carry),

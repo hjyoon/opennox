@@ -73,7 +73,7 @@ func modifierPredicateRead4E03D0(base unsafe.Pointer, kind, index int) (value mo
 	}
 	switch kind {
 	case 0:
-		value.Word = uint32((*server.ModifierEff)(base).DefendCollide88.Val)
+		value.Word = uint32((*server.ModifierEff)(base).DefendCollide.IntArg)
 	case 1:
 		value.Word = uint32((*server.Object)(base).ObjClass)
 	case 2:
@@ -81,7 +81,7 @@ func modifierPredicateRead4E03D0(base unsafe.Pointer, kind, index int) (value mo
 	case 3:
 		value.Pointer = unsafe.Pointer((*server.ModifierInitData)(base).Modifiers[index])
 	case 4:
-		value.Pointer = (*server.ModifierEff)(base).DefendCollide88.Fnc
+		value.Pointer = (*server.ModifierEff)(base).DefendCollide.Callback
 	case 5:
 		value.Word = *(*uint32)(base)
 	default:

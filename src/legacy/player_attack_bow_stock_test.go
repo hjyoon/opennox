@@ -117,9 +117,9 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 	arrow := game4ConsumerValue(t, server.ArrowCollideData{})
 	projectile := game4ConsumerValue(t, server.Object{SpeedCur: f32(in.InitialSpeed), CollideData: unsafe.Pointer(arrow)})
 	rp, sp := RecoilEffectPointer4E0640(), ProjectileSpeedEffectPointer4E09B0()
-	recoil := game4ConsumerValue(t, server.ModifierEff{AttackPreHit52: server.ModifierEffFnc{Fnc: rp}})
-	speed := game4ConsumerValue(t, server.ModifierEff{Attack40: server.ModifierEffFnc{Fnc: sp}})
-	both := game4ConsumerValue(t, server.ModifierEff{AttackPreHit52: server.ModifierEffFnc{Fnc: rp}, Attack40: server.ModifierEffFnc{Fnc: sp}})
+	recoil := game4ConsumerValue(t, server.ModifierEff{AttackPreHit: server.ModifierEffFnc{Callback: rp}})
+	speed := game4ConsumerValue(t, server.ModifierEff{Attack: server.ModifierEffFnc{Callback: sp}})
+	both := game4ConsumerValue(t, server.ModifierEff{AttackPreHit: server.ModifierEffFnc{Callback: rp}, Attack: server.ModifierEffFnc{Callback: sp}})
 	effects := map[string]*server.ModifierEff{"none": nil, "recoil": recoil, "speed": speed, "both": both}
 	weaponAttrs := game4ConsumerValue(t, server.ModifierInitData{Modifiers: [4]*server.ModifierEff{nil, nil, effects[in.Effects[0]], effects[in.Effects[1]]}})
 	quiverAttrs := game4ConsumerValue(t, server.ModifierInitData{})

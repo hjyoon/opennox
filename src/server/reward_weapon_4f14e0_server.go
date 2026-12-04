@@ -80,10 +80,10 @@ func rewardWeaponNative4F14E0(stage uint32, deps rewardWeaponNativeDeps4F14E0) *
 			return deps.modifierTable(table)[index].ExcludeWeapon
 		},
 		modifierAllowWeapons: func(modifier *ModifierEff) uint32 {
-			return modifier.AllowWeapons28
+			return modifier.AllowedWeaponMask
 		},
 		modifierAllowPos: func(modifier *ModifierEff) uint32 {
-			return modifier.AllowPos36
+			return modifier.AllowedSlotMask
 		},
 		loadReplenishment: deps.loadReplenishment,
 		applyModifiers: func(object *Object, modifiers [4]*ModifierEff) {
@@ -123,8 +123,8 @@ func (s *Server) RewardWeapon4F14E0(_ *Object, stage uint32) *Object {
 			return s.NewObjectByTypeInd(int(typeInd))
 		},
 		loadReplenishment: func() *ModifierEff {
-			id := s.Modif.Nox_xxx_modifGetIdByName413290("Replenishment1")
-			return s.Modif.Nox_xxx_modifGetDescById413330(id)
+			id := s.Modif.ModifierEffectIndexByName_413290("Replenishment1")
+			return s.Modif.ModifierEffectByIndex_413330(id)
 		},
 		applyModifiers: func(object *Object, attrs *ModifierInitData) {
 			s.applyModifierAttrs4E4990(object, attrs)

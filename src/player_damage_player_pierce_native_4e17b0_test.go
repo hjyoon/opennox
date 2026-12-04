@@ -95,10 +95,10 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 					*sourcePlayer = server.Player{PlayerInd: 8}
 					*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, Field57: math.Float32bits(0.125)}
 					*hp, *itemHP = server.HealthData{Cur: 60, Max: 60}, server.HealthData{Cur: 3, Max: 3}
-					*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoeffOrArmor64: 0.25}
-					previousDef := s.Modif.Dword_5d4594_251608
-					s.Modif.Dword_5d4594_251608 = armorDef
-					t.Cleanup(func() { s.Modif.Dword_5d4594_251608 = previousDef })
+					*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: 0.25}
+					previousDef := s.Modif.ArmorDefinitions_611C6C
+					s.Modif.ArmorDefinitions_611C6C = armorDef
+					t.Cleanup(func() { s.Modif.ArmorDefinitions_611C6C = previousDef })
 					target.ObjClass, target.UpdateData, target.HealthData, target.Material = object.ClassPlayer, unsafe.Pointer(ud), hp, 0x4000
 					source.ObjClass, source.UpdateData, source.PrevPos = object.ClassMonster, unsafe.Pointer(sourceUD), types.Ptf(44, 7)
 					if playerSource {

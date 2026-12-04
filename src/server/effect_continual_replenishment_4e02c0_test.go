@@ -98,7 +98,7 @@ func TestContinualReplenishment4E02C0MatchesWholeOriginalAndFaultOrdering(t *tes
 				alloc.Memset(unsafe.Pointer(&update.Player), 0, unsafe.Sizeof(update.Player))
 			}
 			in := row.Input
-			effect.Update100.Val = int32(in.Rate)
+			effect.Update.IntArg = int32(in.Rate)
 			item.ObjClass = object.Class(in.Cls)
 			item.UseData.Ptr = unsafe.Pointer(use)
 			if in.NilUse {
@@ -171,7 +171,7 @@ func TestContinualReplenishment4E02C0MatchesWholeOriginalAndFaultOrdering(t *tes
 }
 
 func TestContinualReplenishment4E02C0ReportSeesUpdatedByteAndDoesNotWriteProgress(t *testing.T) {
-	effect := ModifierEff{Update100: ModifierEffFnc{Val: 240}}
+	effect := ModifierEff{Update: ModifierEffFnc{IntArg: 240}}
 	data := WandUseData{Charge: 255, MaxCharge: 255, Progress: 0x12345678}
 	player := Player{PlayerInd: 0xfe}
 	update := PlayerUpdateData{Player: &player}

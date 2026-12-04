@@ -74,7 +74,7 @@ func TestShopItemCostNoMerchant50E3D0BasicModifierAndHealth(t *testing.T) {
 	if got := s.ShopItemCostNoMerchant50E3D0(item); got != 1<<24 {
 		t.Fatalf("binary32 worth spill = %d", got)
 	}
-	mod := &ModifierEff{Price20: 31}
+	mod := &ModifierEff{PriceBonus: 31}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{mod}}
 	item.ObjClass = object.ClassArmor
 	item.Worth = 69
@@ -156,7 +156,7 @@ func TestShopQuestSpellBookPrices424C40(t *testing.T) {
 }
 
 func TestShopItemCostNative50E3D0QuestModifier(t *testing.T) {
-	modifier := &ModifierEff{Price20: 20}
+	modifier := &ModifierEff{PriceBonus: 20}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{modifier}}
 	item := &Object{Worth: 100, ObjClass: object.ClassArmor, InitData: unsafe.Pointer(attrs)}
 	if got, ok := shopItemCostNative50E3D0(

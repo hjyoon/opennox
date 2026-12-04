@@ -27,10 +27,10 @@ func weaponXferRuntimeDeps4F64A0() weaponXferNativeDeps4F64A0 {
 	srv := GetServer().S()
 	return weaponXferNativeDeps4F64A0{
 		modifierIDByName: func(name string) int32 {
-			return int32(srv.Modif.Nox_xxx_modifGetIdByName413290(name))
+			return int32(srv.Modif.ModifierEffectIndexByName_413290(name))
 		},
 		modifierByID: func(id int32) *server.ModifierEff {
-			return srv.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return srv.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)
@@ -51,7 +51,7 @@ func weaponXferRuntimeDeps4F64A0() weaponXferNativeDeps4F64A0 {
 			return int32(bool2int(srv.Players.AnyXxx()))
 		},
 		projectileClass: func(typeIndex uint16) *server.Modifier {
-			return srv.Modif.Nox_xxx_getProjectileClassById413250(int(typeIndex))
+			return srv.Modif.WeaponDefinitionByType_413250(int(typeIndex))
 		},
 		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
 			return xferInventoryCall4F3E30(object, version, count)
@@ -214,7 +214,7 @@ func weaponXferNative4F64A0(
 			},
 			projectileClass: deps.projectileClass,
 			loadProjectileHP: func(projectile *server.Modifier) uint16 {
-				return uint16(projectile.Durability52)
+				return uint16(projectile.Durability)
 			},
 			storeHealthMaximum: func(health *server.HealthData, value uint16) {
 				health.Max = value

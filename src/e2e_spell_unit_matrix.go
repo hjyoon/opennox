@@ -152,7 +152,7 @@ func (f *e2eSpellUnitMatrixFixture) prepare() {
 			continue
 		}
 		for _, m := range it.InitDataModifier().Modifiers {
-			if m != nil && (m.Defend76.Fnc != nil || m.Engage112 != nil) {
+			if m != nil && (m.Defend.Callback != nil || m.Engage != nil) {
 				e2eError(fmt.Errorf("spell matrix baseline has an equipped protection modifier"))
 				return
 			}

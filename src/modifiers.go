@@ -17,7 +17,7 @@ var modifierColorsOnce sync.Once
 
 func sub_4A5E90_A() {
 	modifierColorsOnce.Do(sub_4A62B0)
-	for it := noxServer.Modif.Dword_5d4594_251608; it != nil; it = it.Next80 {
+	for it := noxServer.Modif.ArmorDefinitions_611C6C; it != nil; it = it.Next {
 		switch it.Name() {
 		case "StreetPants":
 			legacy.Set_dword_5d4594_1308156(it.C())
@@ -41,7 +41,7 @@ func nox_xxx_fireRingEffect_4E05B0(a1 unsafe.Pointer, a2p, src, a4p *server.Obje
 		defer free()
 		sa.Obj = nil
 		sa.Pos = src.PosVec
-		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_FLAME, src, src, src, sa, int((*server.ModifierEff)(a1).Attack40.Val))
+		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_FLAME, src, src, src, sa, int((*server.ModifierEff)(a1).Attack.IntArg))
 	}
 }
 
@@ -51,6 +51,6 @@ func nox_xxx_blueFREffect_4E05F0(a1 unsafe.Pointer, a2p, src, a4p *server.Object
 		defer free()
 		sa.Obj = nil
 		sa.Pos = src.PosVec
-		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_MANA_FLAME, src, src, src, sa, int((*server.ModifierEff)(a1).Attack40.Val))
+		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_MANA_FLAME, src, src, src, sa, int((*server.ModifierEff)(a1).Attack.IntArg))
 	}
 }

@@ -93,9 +93,9 @@ func TestPlayerAttackCircle518040IndexedCFrameCycles(t *testing.T) {
 			player.WeaponEquip, player.Field8 = 0x200, 23
 			player.Info().SetField2239(37)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjSubClass = 0x1234, object.ClassWeapon, object.SubClass(object.WeaponLongSword)
-			modifier.TypeInd, modifier.ReqStrength60, modifier.DamageCoeffOrArmor64 = uint32(weapon.TypeInd), 20, 1.5
-			modifier.Range68, modifier.DamageMin72 = math.Float32frombits(row.Input.Radius), 10
-			s.Modif.Dword_5d4594_251600 = modifier
+			modifier.TypeInd, modifier.RequiredStrength, modifier.DamageCoefficientOrArmor = uint32(weapon.TypeInd), 20, 1.5
+			modifier.Range, modifier.MinimumDamage = math.Float32frombits(row.Input.Radius), 10
+			s.Modif.WeaponDefinitions_611C64 = modifier
 			if len(row.Input.Candidates) != 1 {
 				t.Fatal("original boundary candidate count changed")
 			}

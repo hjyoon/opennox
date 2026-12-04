@@ -38,9 +38,9 @@ func TestItemApplyEngageExport4F2FF0InvokesNativeCallbacks(t *testing.T) {
 	pin.Pin(fireProtect)
 	defer pin.Unpin()
 
-	brilliance.Engage112 = modifierEngagePointerNative4DFBB0(8)
-	fireProtect.Engage112 = modifierEngagePointerNative4DFBB0(1)
-	if brilliance.Engage112 == nil || fireProtect.Engage112 == nil {
+	brilliance.Engage = modifierEngagePointerNative4DFBB0(8)
+	fireProtect.Engage = modifierEngagePointerNative4DFBB0(1)
+	if brilliance.Engage == nil || fireProtect.Engage == nil {
 		t.Fatal("registered native engage callback pointer is nil")
 	}
 	attrs.Modifiers[2] = brilliance

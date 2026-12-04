@@ -20,7 +20,7 @@ func TestPlayerAttackBow538960NativePlayerRoute(t *testing.T) {
 			update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, Field59_1: 0x65, Field59_2: 0x9876}
 			owner.UpdateData = unsafe.Pointer(update)
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
-			srv.Modif.Dword_5d4594_251600 = modifier
+			srv.Modif.WeaponDefinitions_611C64 = modifier
 			var pin runtime.Pinner
 			defer pin.Unpin()
 			pinPlayerAttackProjectilePointers538960(t, &pin, unsafe.Pointer(owner), unsafe.Pointer(weapon), unsafe.Pointer(player), unsafe.Pointer(update), unsafe.Pointer(modifier))

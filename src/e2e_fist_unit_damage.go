@@ -96,7 +96,7 @@ func (f *e2eFistUnitFixture) prepareUnits() {
 			continue
 		}
 		for _, mod := range item.InitDataModifier().Modifiers {
-			if mod != nil && mod.Defend76.Fnc != nil {
+			if mod != nil && mod.Defend.Callback != nil {
 				e2eError(fmt.Errorf("Fist unit fixture has an unexpected equipped Defend effect"))
 				return
 			}

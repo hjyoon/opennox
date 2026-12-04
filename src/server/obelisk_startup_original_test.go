@@ -233,10 +233,10 @@ func testObeliskOriginal(t *testing.T, row obeliskRowOriginal) {
 		}
 	}
 	for n, p := range effects {
-		p.Attack40.Fnc = unsafe.Pointer(rep)
-		p.Attack40.Val = i.Rate
+		p.Attack.Callback = unsafe.Pointer(rep)
+		p.Attack.IntArg = i.Rate
 		if n == 1 {
-			p.Attack40.Val = 3
+			p.Attack.IntArg = 3
 		}
 		if i.Slot == 2 || i.Slot == 3 {
 			attrs[n].Modifiers[i.Slot] = p

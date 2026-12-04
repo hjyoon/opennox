@@ -40,7 +40,7 @@ func TestWeaponXferNativeLayout4F64A0(t *testing.T) {
 		{name: "ModifierInitData size", got: unsafe.Sizeof(server.ModifierInitData{}), pe32: 20, wide: 40},
 		{name: "ModifierInitData.Field16", got: unsafe.Offsetof(server.ModifierInitData{}.Field16), pe32: 16, wide: 32},
 		{name: "Modifier size", got: unsafe.Sizeof(server.Modifier{}), pe32: 88, wide: 112},
-		{name: "Modifier.Durability52", got: unsafe.Offsetof(server.Modifier{}.Durability52), pe32: 52, wide: 64},
+		{name: "Modifier.Durability", got: unsafe.Offsetof(server.Modifier{}.Durability), pe32: 52, wide: 64},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
 	for _, field := range fields {

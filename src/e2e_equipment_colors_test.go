@@ -38,13 +38,13 @@ func TestE2EEquipmentPaletteReference(t *testing.T) {
 		initial[slot] = noxrender.Color16{R: uint16(slot + 1), G: uint16(slot + 31), B: uint16(slot + 61)}
 	}
 	def := server.Modifier{
-		Colors12: [8]types.RGB{
+		Colors: [8]types.RGB{
 			{R: 99, G: 100, B: 101}, // slot zero must not replace material zero
 			{R: 10, G: 20, B: 30}, {R: 11, G: 21, B: 31}, {R: 12, G: 22, B: 32},
 			{R: 13, G: 23, B: 33}, {R: 14, G: 24, B: 34}, {R: 15, G: 25, B: 35},
 			{R: 200, G: 201, B: 202}, // definition slot seven is not a body material
 		},
-		Effectiveness36: 1, Material40: 2, PriEnchant44: 3, SecEnchant48: 6,
+		EffectivenessIndex: 1, MaterialIndex: 2, PrimaryEnchantmentIndex: 3, SecondaryEnchantmentIndex: 6,
 	}
 	base := initial
 	base[1] = noxrender.Color16{R: 10, G: 20, B: 30}
@@ -54,8 +54,8 @@ func TestE2EEquipmentPaletteReference(t *testing.T) {
 	base[5] = noxrender.Color16{R: 14, G: 24, B: 34}
 	base[6] = noxrender.Color16{R: 15, G: 25, B: 35}
 	mods := [4]*server.ModifierEff{
-		{Color24: types.RGB{R: 210, G: 61, B: 97}}, {Color24: types.RGB{R: 189, G: 82, B: 116}},
-		{Color24: types.RGB{R: 167, G: 103, B: 137}}, {Color24: types.RGB{R: 146, G: 124, B: 158}},
+		{Color: types.RGB{R: 210, G: 61, B: 97}}, {Color: types.RGB{R: 189, G: 82, B: 116}},
+		{Color: types.RGB{R: 167, G: 103, B: 137}}, {Color: types.RGB{R: 146, G: 124, B: 158}},
 	}
 	before := def
 	for mask := uint(0); mask < 16; mask++ {
@@ -64,7 +64,7 @@ func TestE2EEquipmentPaletteReference(t *testing.T) {
 		for i, slot := range []int{1, 2, 3, 6} {
 			if mask&(1<<i) != 0 {
 				present[i] = mods[i]
-				color := mods[i].Color24
+				color := mods[i].Color
 				want[slot] = noxrender.Color16{R: uint16(color.R), G: uint16(color.G), B: uint16(color.B)}
 			}
 		}
@@ -72,13 +72,13 @@ func TestE2EEquipmentPaletteReference(t *testing.T) {
 			t.Fatalf("mask=%x got=%v want=%v or definition changed", mask, got, want)
 		}
 	}
-	def.Effectiveness36, def.Material40, def.PriEnchant44, def.SecEnchant48 = 4, 4, 4, 4
+	def.EffectivenessIndex, def.MaterialIndex, def.PrimaryEnchantmentIndex, def.SecondaryEnchantmentIndex = 4, 4, 4, 4
 	want := base
 	want[4] = noxrender.Color16{R: 146, G: 124, B: 158}
 	if got := e2eEquipmentPalette(&def, mods, initial); got != want {
 		t.Fatalf("last modifier must win: got=%v want=%v", got, want)
 	}
-	def.Effectiveness36, def.Material40, def.PriEnchant44, def.SecEnchant48 = -1, 16, 0, 15
+	def.EffectivenessIndex, def.MaterialIndex, def.PrimaryEnchantmentIndex, def.SecondaryEnchantmentIndex = -1, 16, 0, 15
 	want = base
 	want[0] = noxrender.Color16{R: 167, G: 103, B: 137}
 	want[15] = noxrender.Color16{R: 146, G: 124, B: 158}

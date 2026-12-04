@@ -84,7 +84,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 	target.HealthData.Cur = 2000
 	oldUpdate := target.UpdateDataPlayer()
 	newUpdate := &PlayerUpdateData{Player: oldUpdate.Player, State: PlayerState13, Field40_0: 0x1111}
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier, nil}})}
 	target.InvFirstItem = armor
 	target.OwnedFirst = &Object{TypeInd: 77, ObjOwner: target}

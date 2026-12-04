@@ -38,7 +38,7 @@ func effectRegeneration4E01D0(effect *ModifierEff, item *Object, r regenerationR
 		return
 	}
 	class := uint32(item.ObjClass)
-	rate := uint32(effect.Update100.Val)
+	rate := uint32(effect.Update.IntArg)
 	if class&0x02000000 != 0 && r.armorFlags(item)&0x4000 != 0 {
 		rate /= 3
 	}

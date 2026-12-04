@@ -477,17 +477,17 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 		for i := 1; i < 8; i++ {
 			var red, green, blue int32
 			if layer.mod != nil {
-				rgb := layer.mod.Colors12[i]
+				rgb := layer.mod.Colors[i]
 				red, green, blue = int32(rgb.R), int32(rgb.G), int32(rgb.B)
 			}
 			setMaterialRGB4340A0(data, int32(i), red, green, blue)
 		}
 		if layer.mod != nil {
-			material = layer.mod.Material40
+			material = layer.mod.MaterialIndex
 			if layer.index == 0 {
-				accent = layer.mod.Effectiveness36
+				accent = layer.mod.EffectivenessIndex
 			} else {
-				accent = layer.mod.PriEnchant44
+				accent = layer.mod.PrimaryEnchantmentIndex
 			}
 		}
 		data.SetMaterial(int(material), colorSelectionColor(colorSelectSwatches[layer.swatch]))

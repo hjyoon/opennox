@@ -70,7 +70,7 @@ func TestItemPreDamageCEntry4E13B0(t *testing.T) {
 	t.Cleanup(func() { GetServer = oldGetServer })
 	fns := itemPreDamageFunctionsNative4E13B0()
 	for _, fnc := range []unsafe.Pointer{fns.drainMana, fns.vampirism, fns.poison, fns.panic, fns.sympathy} {
-		*effect = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fnc}}
+		*effect = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fnc}}
 		initData.Modifiers = [4]*server.ModifierEff{effect, empty, nil, effect}
 		*damage = math.MinInt32
 		if got := cfixture.ItemPreDamageC4E13B0(target, source, weapon, damage); got != 0 || *damage != math.MinInt32 {
@@ -98,8 +98,8 @@ func TestItemPreDamageCEntry4E13B0(t *testing.T) {
 	*targetHP = server.HealthData{Cur: 20, Max: 20, Field2: 20}
 	source.ObjClass, source.HealthData = object.ClassMonster, sourceHP
 	target.ObjClass, target.HealthData = object.ClassMonster, targetHP
-	*effect = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fns.vampirism, Valf: 0.5}}
-	*other = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fns.sympathy, Valf: 0.25}}
+	*effect = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fns.vampirism, FloatArg: 0.5}}
+	*other = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fns.sympathy, FloatArg: 0.25}}
 	initData.Modifiers = [4]*server.ModifierEff{effect, empty, nil, other}
 	*damage = 8
 	if got := cfixture.ItemPreDamageC4E13B0(target, source, weapon, damage); got != 0 || *damage != 8 || sourceHP.Cur != 18 || targetHP.Cur != 20 {
@@ -107,7 +107,7 @@ func TestItemPreDamageCEntry4E13B0(t *testing.T) {
 	}
 	// Poison ignores its damage/context argument. A helper-level nil guard
 	// must not suppress this original callback when the address is nil.
-	*effect = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fns.poison, Val: 4}}
+	*effect = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fns.poison, IntArg: 4}}
 	initData.Modifiers = [4]*server.ModifierEff{3: effect}
 	if got := cfixture.ItemPreDamageC4E13B0(target, source, weapon, nil); got != 0 || target.PoisonLevel != 1 {
 		t.Fatalf("nil-context stock Poison counter=%d poison=%d, want 0/1", got, target.PoisonLevel)
@@ -115,7 +115,7 @@ func TestItemPreDamageCEntry4E13B0(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		var logs bytes.Buffer
 		srv.Log = slog.New(slog.NewTextHandler(&logs, nil))
-		*effect = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: unsafe.Pointer(source)}}
+		*effect = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: unsafe.Pointer(source)}}
 		initData.Modifiers = [4]*server.ModifierEff{effect, empty, nil, other}
 		if got := cfixture.ItemPreDamageC4E13B0(target, source, weapon, damage); got != 0 || sourceHP.Cur != 16 || *damage != 8 {
 			t.Fatalf("unsupported then actual Sympathy counter=%d HP=%d damage=%d", got, sourceHP.Cur, *damage)
@@ -125,7 +125,7 @@ func TestItemPreDamageCEntry4E13B0(t *testing.T) {
 				t.Fatalf("unsupported log=%q, missing %q", logs.String(), message)
 			}
 		}
-		*other = server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: fns.panic}}
+		*other = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fns.panic}}
 		*damage = math.MinInt32
 		if got := cfixture.ItemPreDamageC4E13B0(target, source, weapon, damage); got != 0 || *damage != math.MinInt32 {
 			t.Fatalf("raw signed unknown counter=%d damage=%#x", got, uint32(*damage))

@@ -40,8 +40,8 @@ func TestRewardWeaponNativeLayouts4F14E0(t *testing.T) {
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
 		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantField16},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
-		{"ModifierEff.AllowWeapons28", unsafe.Offsetof(ModifierEff{}.AllowWeapons28), wantAllowWeapons},
-		{"ModifierEff.AllowPos36", unsafe.Offsetof(ModifierEff{}.AllowPos36), wantAllowPos},
+		{"ModifierEff.AllowedWeaponMask", unsafe.Offsetof(ModifierEff{}.AllowedWeaponMask), wantAllowWeapons},
+		{"ModifierEff.AllowedSlotMask", unsafe.Offsetof(ModifierEff{}.AllowedSlotMask), wantAllowPos},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantObjectSubClass},
 		{"reward object TypeInd", unsafe.Sizeof(rewardObjectDefinition4F0640{}.TypeInd), 4},
@@ -55,10 +55,10 @@ func TestRewardWeaponNativeLayouts4F14E0(t *testing.T) {
 }
 
 func TestRewardWeaponNativeUsesNativeModifierPointers4F14E0(t *testing.T) {
-	power := &ModifierEff{AllowWeapons28: 0x40}
-	material := &ModifierEff{AllowWeapons28: 0x40}
-	first := &ModifierEff{AllowWeapons28: 0x40, AllowPos36: 1}
-	second := &ModifierEff{AllowWeapons28: 0x40, AllowPos36: 2}
+	power := &ModifierEff{AllowedWeaponMask: 0x40}
+	material := &ModifierEff{AllowedWeaponMask: 0x40}
+	first := &ModifierEff{AllowedWeaponMask: 0x40, AllowedSlotMask: 1}
+	second := &ModifierEff{AllowedWeaponMask: 0x40, AllowedSlotMask: 2}
 	created := &Object{}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		pointers := []unsafe.Pointer{
@@ -308,9 +308,9 @@ func TestRewardWeaponServerResolvesReplenishment4F14E0(t *testing.T) {
 	t.Cleanup(freeName)
 	replenishment, freeReplenishment := alloc.NewHigh(ModifierEff{})
 	t.Cleanup(freeReplenishment)
-	replenishment.name0 = name
-	replenishment.ind4 = 7
-	srv.Modif.types[0] = replenishment
+	replenishment.name = name
+	replenishment.index = 7
+	srv.Modif.effectsByCategory_611C54[0] = replenishment
 	t.Cleanup(srv.Objs.FreeObjects)
 
 	got := srv.RewardWeapon4F14E0(nil, 0)

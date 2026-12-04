@@ -114,7 +114,7 @@ func (f *e2eMagicMissileUnitFixture) prepare() {
 			continue
 		}
 		for _, m := range item.InitDataModifier().Modifiers {
-			if m != nil && (m.Defend76.Fnc != nil || m.Engage112 != nil) {
+			if m != nil && (m.Defend.Callback != nil || m.Engage != nil) {
 				e2eError(fmt.Errorf("Magic Missile baseline has an equipped protection modifier"))
 				return
 			}

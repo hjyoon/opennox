@@ -127,12 +127,12 @@ func TestClientPlayerRespawn417680RebuildsColoredClothing(t *testing.T) {
 		Shoes2: 5,
 	}
 	descriptors := map[int]*ModifierEff{
-		10: {ind4: 40},
-		41: {ind4: 141},
-		42: {ind4: 142},
-		43: {ind4: 143},
-		44: {ind4: 144},
-		45: {ind4: 145},
+		10: {index: 40},
+		41: {index: 141},
+		42: {index: 142},
+		43: {index: 143},
+		44: {index: 144},
+		45: {index: 145},
 	}
 	var calls []clientPlayerRespawnEquipCall417680
 	clientPlayerRespawn417680(player, 7, clientPlayerRespawnDeps417680{
@@ -234,11 +234,11 @@ func TestClientPlayerRespawn417680ClassAndModeEquipment(t *testing.T) {
 			player := new(Player)
 			player.Info().SetPlayerClass(noxplayer.Class(tc.class))
 			descriptors := map[int]*ModifierEff{
-				10: {ind4: 20},
-				20: {ind4: 20},
-				30: {ind4: 30},
-				31: {ind4: 31},
-				32: {ind4: 32},
+				10: {index: 20},
+				20: {index: 20},
+				30: {index: 30},
+				31: {index: 31},
+				32: {index: 32},
 			}
 			ids := map[string]int{
 				"UserColor1":     10,
@@ -279,8 +279,8 @@ func TestClientPlayerRespawnServerDeps417680ResolvesNativePointers(t *testing.T)
 	target.NetCodeVal = 42
 	requireNativeEquipmentAddress(t, target.C())
 	source := &Player{NetCodeVal: 42}
-	modifier := &ModifierEff{ind4: 7}
-	s.Modif.types[0] = modifier
+	modifier := &ModifierEff{index: 7}
+	s.Modif.effectsByCategory_611C54[0] = modifier
 
 	deps := clientPlayerRespawnServerDeps417680(s)
 	deps.equip(80, source, 0x100, [4]uint8{7, 0xff, 0xff, 0xff})

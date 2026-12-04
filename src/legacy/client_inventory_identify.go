@@ -150,15 +150,15 @@ func clientInventoryDescribeDurability(d clientInventoryDescription, item *clien
 }
 
 func clientInventoryDescribeArmor(d clientInventoryDescription, item *client.Drawable) {
-	def := GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(item.TypeIDVal))
+	def := GetServer().S().Modif.ArmorDefinitionByType_413270(int(item.TypeIDVal))
 	scale := 1.0
 	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).EffectivenessModifier)
-	if modifier != nil && modifier.Defend76.Fnc == modifierDefendScalarIDs[0] {
-		scale = float64(modifier.Defend76.Valf)
+	if modifier != nil && modifier.Defend.Callback == modifierDefendScalarIDs[0] {
+		scale = float64(modifier.Defend.FloatArg)
 	}
 	var coefficient float32
 	if def != nil {
-		coefficient = def.DamageCoeffOrArmor64
+		coefficient = def.DamageCoefficientOrArmor
 	}
 	armor := clientInventoryStatInt(scale*float64(coefficient)*1000 + 0.5)
 	if uint32(item.ObjSubClass)&2 != 0 {
@@ -181,17 +181,17 @@ func clientInventoryIdentifyWeaponModifier(srv *server.Server, item *client.Draw
 		switch {
 		case pl.WeaponEquip&4 != 0:
 			knownAmmo = true
-			if def := srv.Modif.Nox_xxx_getProjectileClassById413250(int(*arrow)); def != nil {
+			if def := srv.Modif.WeaponDefinitionByType_413250(int(*arrow)); def != nil {
 				return def, true
 			}
 		case pl.WeaponEquip&8 != 0:
 			knownAmmo = true
-			if def := srv.Modif.Nox_xxx_getProjectileClassById413250(int(*bolt)); def != nil {
+			if def := srv.Modif.WeaponDefinitionByType_413250(int(*bolt)); def != nil {
 				return def, true
 			}
 		}
 	}
-	return srv.Modif.Nox_xxx_getProjectileClassById413250(int(item.TypeIDVal)), knownAmmo
+	return srv.Modif.WeaponDefinitionByType_413250(int(item.TypeIDVal)), knownAmmo
 }
 
 func clientInventoryDescribeWeapon(d clientInventoryDescription, item *client.Drawable, cooperative bool) {
@@ -207,12 +207,12 @@ func clientInventoryDescribeWeapon(d clientInventoryDescription, item *client.Dr
 	fire := inventoryPreHitAmount(item, inventoryIdentifyAttackIDs[1])
 	scale := 1.0
 	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).EffectivenessModifier)
-	if modifier != nil && modifier.Attack40.Fnc == inventoryIdentifyAttackIDs[2] {
-		scale = float64(modifier.Attack40.Valf)
+	if modifier != nil && modifier.Attack.Callback == inventoryIdentifyAttackIDs[2] {
+		scale = float64(modifier.Attack.FloatArg)
 	}
 	damage := srv.CalcBoltDamage4EF1E0(int32(pl.Info().Field2239()), def)
 	total := float32(damage*scale + float64(lightning) + float64(fire))
-	minimum := float64(def.DamageMin72)
+	minimum := float64(def.MinimumDamage)
 	if cooperative && def.TypeInd == memmap.Uint32(0x5D4594, 1063648) {
 		minimum = float64(srv.Balance.Float(alloc.GoString((*byte)(memmap.PtrOff(0x587000, 137632)))))
 	}
@@ -247,9 +247,9 @@ func clientInventoryDescribeEnchantments(d clientInventoryDescription, item *cli
 	}
 	var def *server.Modifier
 	if uint32(item.ObjClass)&0x11001000 != 0 {
-		def = GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(item.TypeIDVal))
+		def = GetServer().S().Modif.WeaponDefinitionByType_413250(int(item.TypeIDVal))
 	} else {
-		def = GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(item.TypeIDVal))
+		def = GetServer().S().Modif.ArmorDefinitionByType_413270(int(item.TypeIDVal))
 	}
 	if def == nil {
 		d.label("IdentifySpecialAttributes", 2835)
@@ -287,8 +287,8 @@ func inventoryPreHitAmount(drawable *client.Drawable, effect unsafe.Pointer) flo
 	}
 	item := inventoryDrawableItemData(drawable)
 	for _, ptr := range [2]unsafe.Pointer{item.FirstEnchantment, item.SecondEnchantment} {
-		if modifier := (*server.ModifierEff)(ptr); modifier != nil && modifier.AttackPreHit52.Fnc == effect {
-			return modifier.AttackPreHit52.Valf
+		if modifier := (*server.ModifierEff)(ptr); modifier != nil && modifier.AttackPreHit.Callback == effect {
+			return modifier.AttackPreHit.FloatArg
 		}
 	}
 	return 0
@@ -300,8 +300,8 @@ func inventoryIdentifyDurability(item *client.Drawable) (current, maximum float3
 		return current, maximum
 	}
 	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).MaterialModifier)
-	if modifier != nil && modifier.Defend76.Fnc == modifierDefendScalarIDs[1] {
-		multiplier := float64(modifier.Defend76.Valf)
+	if modifier != nil && modifier.Defend.Callback == modifierDefendScalarIDs[1] {
+		multiplier := float64(modifier.Defend.FloatArg)
 		current = float32(server.X87TruncateSignedDWORD419A70(float32(float64(current) * multiplier)))
 		maximum = float32(server.X87TruncateSignedDWORD419A70(float32(float64(maximum) * multiplier)))
 	}
@@ -310,6 +310,6 @@ func inventoryIdentifyDurability(item *client.Drawable) (current, maximum float3
 
 func applyModifierDamageMultiplier4E04C0(effect *server.ModifierEff, damage *float32) {
 	if effect != nil && damage != nil {
-		*damage = server.ModifierScalarMultiply32(*damage, effect.Attack40.Valf)
+		*damage = server.ModifierScalarMultiply32(*damage, effect.Attack.FloatArg)
 	}
 }

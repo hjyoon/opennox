@@ -98,10 +98,10 @@ func TestPlayerDamageItemsNative4E2180RegisteredArmorDamage(t *testing.T) {
 				*sourceUD, *initData = server.MonsterUpdateData{}, server.ModifierInitData{}
 				*itemUD = server.WeaponArmorUpdateData{Field0: math.Float32bits(tc.carry)}
 				*itemHP = server.HealthData{Cur: 20, Max: 20}
-				*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoeffOrArmor64: 0.25}
-				oldDef := s.Modif.Dword_5d4594_251608
-				s.Modif.Dword_5d4594_251608 = armorDef
-				t.Cleanup(func() { s.Modif.Dword_5d4594_251608 = oldDef })
+				*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: 0.25}
+				oldDef := s.Modif.ArmorDefinitions_611C6C
+				s.Modif.ArmorDefinitions_611C6C = armorDef
+				t.Cleanup(func() { s.Modif.ArmorDefinitions_611C6C = oldDef })
 				owner.ObjClass, owner.ObjSubClass, owner.UpdateData = object.ClassMonster, 0x10, unsafe.Pointer(monsterUD)
 				if playerOwner {
 					owner.ObjClass, owner.UpdateData = object.ClassPlayer, unsafe.Pointer(playerUD)

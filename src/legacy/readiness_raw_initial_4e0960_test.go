@@ -292,9 +292,9 @@ func (m *readinessRawMemory4E0960) initialGo(base unsafe.Pointer, kind, index in
 		case 2:
 			value = m.toPE(uintptr(unsafe.Pointer((*server.ModifierInitData)(base).Modifiers[index])))
 		case 3:
-			value = m.toPE(uintptr((*server.ModifierEff)(base).Attack40.Fnc))
+			value = m.toPE(uintptr((*server.ModifierEff)(base).Attack.Callback))
 		case 4:
-			value = uint32((*server.ModifierEff)(base).Attack40.Val)
+			value = uint32((*server.ModifierEff)(base).Attack.IntArg)
 		default:
 			m.t.Fatal("undeclared Readiness initial Go field")
 		}
@@ -326,7 +326,7 @@ func checkReadinessRawInitial4E0960(m *readinessRawMemory4E0960, row readinessRa
 		if m.layout[11] == 8 && read.Kind == 3 && *read.Want == readinessRawCollisionPE4E0960 {
 			real := uintptr(readinessRawCallback4E0960())
 			token := uintptr(readinessRawCollisionCallback4E0960())
-			goPointer := (*server.ModifierEff)(base).Attack40.Fnc
+			goPointer := (*server.ModifierEff)(base).Attack.Callback
 			if real <= math.MaxUint32 || token <= math.MaxUint32 || token == real || uint32(token) != uint32(real) ||
 				uintptr(goPointer) != token || actual != token || m.toPE(uintptr(goPointer)) != readinessRawCollisionPE4E0960 ||
 				!readinessRawTruncationNegativeControl4E0960() {
@@ -350,7 +350,7 @@ func TestReadinessRawNativeLayout4E0960(t *testing.T) {
 	want := [15]uintptr{unsafe.Offsetof(obj.InitData), unsafe.Offsetof(obj.ObjClass),
 		unsafe.Offsetof(table.Modifiers), unsafe.Offsetof(table.Modifiers) + unsafe.Sizeof(table.Modifiers[0]),
 		unsafe.Offsetof(table.Modifiers) + 2*unsafe.Sizeof(table.Modifiers[0]), unsafe.Offsetof(table.Modifiers) + 3*unsafe.Sizeof(table.Modifiers[0]),
-		unsafe.Offsetof(effect.Attack40) + unsafe.Offsetof(call.Fnc), unsafe.Offsetof(effect.Attack40) + unsafe.Offsetof(call.Val),
+		unsafe.Offsetof(effect.Attack) + unsafe.Offsetof(call.Callback), unsafe.Offsetof(effect.Attack) + unsafe.Offsetof(call.IntArg),
 		prefix, unsafe.Sizeof(table), unsafe.Sizeof(effect), unsafe.Sizeof(uintptr(0)),
 		unsafe.Alignof(obj), unsafe.Alignof(table), unsafe.Alignof(effect)}
 	if got := readinessRawLayout4E0960(); got != want {

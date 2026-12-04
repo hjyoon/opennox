@@ -202,7 +202,7 @@ func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) 
 	first.ObjFlags, stale.ObjFlags = object.FlagEquipped, object.FlagEquipped
 	first.InvNextItem, stale.InvNextItem, later.InvNextItem = stale, later, noHealth
 	target.InvFirstItem = first
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	firstInit.Modifiers[1] = modifier
 	liveCarry := &WeaponArmorUpdateData{Field0: math.Float32bits(0.25)}
 	liveHP := &HealthData{Cur: 6, Max: 10}
@@ -287,7 +287,7 @@ func TestPlayerDamageItems4E2180ZeroDamageFlushesExistingCarry(t *testing.T) {
 	item, hp, carry, init := durabilityItem4E1560(object.ClassArmor, 0, 4)
 	item.ObjFlags = object.FlagEquipped
 	target.InvFirstItem = item
-	init.Modifiers[1] = &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	init.Modifiers[1] = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	carry.Field0 = math.Float32bits(0.75)
 	defends, wears, reports := 0, 0, 0
 	runtime := ItemDurabilityDamageRuntime4E1560{

@@ -222,7 +222,7 @@ func TestPlayerDamageNative4E17B0AppliesArmorDurabilityModifier(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.UpdateDataPlayer().Field57 = math.Float32bits(0.5)
 	carry := damageArmorCarryFixture4E17B0(0.25)
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	init := &ModifierInitData{}
 	init.Modifiers[1] = modifier
 	armor := &Object{
@@ -276,7 +276,7 @@ func TestPlayerDamageNative4E17B0RejectsUnsupportedArmorModifierBeforeMutation(t
 	target.UpdateDataPlayer().Field57 = math.Float32bits(0.5)
 	carry := float32(0.25)
 	init := &ModifierInitData{}
-	init.Modifiers[1] = &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	init.Modifiers[1] = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor := &Object{
 		ObjClass:   object.ClassArmor,
 		ObjFlags:   object.FlagEquipped,
@@ -1214,7 +1214,7 @@ func TestPlayerDamageNative4E17B0ShieldAdmissionPreservesClearedPrefix(t *testin
 func TestPlayerDamageNative4E17B0RejectsLateDefendBeforeMutation(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
 	marker := unsafe.Pointer(new(byte))
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: marker}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: marker}}
 	target.InvFirstItem = &Object{
 		ObjClass: object.ClassWeapon,
 		ObjFlags: object.FlagEquipped,
@@ -1238,8 +1238,8 @@ func TestPlayerDamageNative4E17B0AppliesLateDefendInInventoryOrder(t *testing.T)
 	target, source, sound := playerDamageFixture4E17B0(t)
 	firstMarker := unsafe.Pointer(new(byte))
 	secondMarker := unsafe.Pointer(new(byte))
-	first := &ModifierEff{Defend76: ModifierEffFnc{Fnc: firstMarker}}
-	second := &ModifierEff{Defend76: ModifierEffFnc{Fnc: secondMarker}}
+	first := &ModifierEff{Defend: ModifierEffFnc{Callback: firstMarker}}
+	second := &ModifierEff{Defend: ModifierEffFnc{Callback: secondMarker}}
 	item := &Object{
 		ObjClass: object.ClassWeapon,
 		ObjFlags: object.FlagEquipped,

@@ -219,7 +219,7 @@ func TestPlayerDamagePossessionMeleeTail4E17B0(t *testing.T) {
 				cached := target.UpdateDataPlayer()
 				armor := damageMeleeArmorFixture4E17B0(target, 0.25, 0.125)
 				modifier := &ModifierEff{}
-				modifier.Defend76.Fnc = unsafe.Pointer(new(byte))
+				modifier.Defend.Callback = unsafe.Pointer(new(byte))
 				armor.InitDataModifier().Modifiers[1] = modifier
 				live := &PlayerUpdateData{Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				if tc.damage == 1 {

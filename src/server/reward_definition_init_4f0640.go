@@ -95,10 +95,10 @@ func (s *Server) RewardDefinitionsInit4F0640() {
 			return int32(s.Types.IndByID(name))
 		},
 		func(name string) int32 {
-			return int32(s.Modif.Nox_xxx_modifGetIdByName413290(name))
+			return int32(s.Modif.ModifierEffectIndexByName_413290(name))
 		},
 		func(id int32) *ModifierEff {
-			return s.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return s.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 	)
 }

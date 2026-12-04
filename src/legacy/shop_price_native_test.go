@@ -142,7 +142,7 @@ func checkShopPriceNativeCase(t *testing.T, route int, row shopPriceNativeCase, 
 	initData := game4ConsumerValue(t, server.ModifierInitData{})
 	for i, mod := range in.Modifiers {
 		if mod != nil {
-			initData.Modifiers[i] = game4ConsumerValue(t, server.ModifierEff{Price20: *mod})
+			initData.Modifiers[i] = game4ConsumerValue(t, server.ModifierEff{PriceBonus: *mod})
 		}
 	}
 	item.InitData = unsafe.Pointer(initData)

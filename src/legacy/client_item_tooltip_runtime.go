@@ -38,10 +38,10 @@ var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
 			return nil
 		},
 		weaponDef: func(id uint32) *server.Modifier {
-			return GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(int32(id)))
+			return GetServer().S().Modif.WeaponDefinitionByType_413250(int(int32(id)))
 		},
 		armorDef: func(id uint32) *server.Modifier {
-			return GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(int32(id)))
+			return GetServer().S().Modif.ArmorDefinitionByType_413270(int(int32(id)))
 		},
 		language: func() int { return int(GetServer().S().Strings().Lang()) },
 		loadString: func(id string, _ int) *uint16 {

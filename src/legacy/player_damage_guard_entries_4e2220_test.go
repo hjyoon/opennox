@@ -256,7 +256,7 @@ func TestPlayerDamageGuardPublicCEntries4E2220(t *testing.T) {
 	}
 	attrs.Modifiers[1] = sameName
 	item.ObjSubClass, item.TypeInd = 2, 75
-	def := &server.Modifier{DamageCoeffOrArmor64: -0.125}
+	def := &server.Modifier{DamageCoefficientOrArmor: -0.125}
 	lookups := 0
 	restore := pushArmorCoefficientObserver415BD0(&armorCoefficientObserver415BD0{Lookup: func(index uint16) unsafe.Pointer {
 		if index != 75 {

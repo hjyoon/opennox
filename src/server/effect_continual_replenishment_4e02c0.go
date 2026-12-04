@@ -12,7 +12,7 @@ func EffectContinualReplenishment4E02C0(
 		return
 	}
 	now := frame()
-	period := uint32(effect.Update100.Val)
+	period := uint32(effect.Update.IntArg)
 	if now%period != 0 {
 		return
 	}

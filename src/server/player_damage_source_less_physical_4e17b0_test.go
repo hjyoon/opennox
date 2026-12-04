@@ -226,7 +226,7 @@ func TestPlayerDamageSourceLessPhysical4E17B0LateDefendAndShield(t *testing.T) {
 		t.Run(fmt.Sprint(typ), func(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, true)
 			armor := damageMeleeArmorFixture4E17B0(v, .5, .25)
-			effect := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			effect := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			armor.InitDataModifier().Modifiers[2] = effect
 			v.Buffs = 1 << defaultDamageShieldEnchant4E0B30
 			r := damageMeleeRuntimeFixture4E17B0(t)

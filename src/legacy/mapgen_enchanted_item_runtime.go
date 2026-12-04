@@ -49,8 +49,8 @@ func mapgenEnchantedItemAttrs(entry *mapgenItemSetEntry) server.ModifierInitData
 		modifier := (*byte)(unsafe.Add(list, int(selected)*len(mapgenItemModifierName{})))
 		if !mapgenTileNamesEqual("none", alloc.GoString(modifier)) {
 			modifiers := &GetServer().S().Modif
-			id := int32(modifiers.Nox_xxx_modifGetIdByName413290(alloc.GoString(modifier)))
-			attrs.Modifiers[index] = modifiers.Nox_xxx_modifGetDescById413330(int(id))
+			id := int32(modifiers.ModifierEffectIndexByName_413290(alloc.GoString(modifier)))
+			attrs.Modifiers[index] = modifiers.ModifierEffectByIndex_413330(int(id))
 		}
 	}
 	if attrs.Modifiers[2] == nil {

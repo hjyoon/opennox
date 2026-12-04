@@ -96,9 +96,9 @@ func init() {
 				fail("native public C signatures and default services required")
 				return true
 			}
-			stockInversion = noxServer.Modif.Nox_xxx_modifGetDescById413330(noxServer.Modif.Nox_xxx_modifGetIdByName413290("MagicReflection1"))
-			stockGrip = noxServer.Modif.Nox_xxx_modifGetDescById413330(noxServer.Modif.Nox_xxx_modifGetIdByName413290("Grip1"))
-			if stockInversion == nil || stockGrip == nil || stockInversion.DefendCollide88.Fnc != nil || stockGrip.DefendCollide88.Fnc != nil || stockInversion.DefendCollide88.Val != 0 || stockGrip.DefendCollide88.Val != 0 {
+			stockInversion = noxServer.Modif.ModifierEffectByIndex_413330(noxServer.Modif.ModifierEffectIndexByName_413290("MagicReflection1"))
+			stockGrip = noxServer.Modif.ModifierEffectByIndex_413330(noxServer.Modif.ModifierEffectIndexByName_413290("Grip1"))
+			if stockInversion == nil || stockGrip == nil || stockInversion.DefendCollide.Callback != nil || stockGrip.DefendCollide.Callback != nil || stockInversion.DefendCollide.IntArg != 0 || stockGrip.DefendCollide.IntArg != 0 {
 				fail("sealed stock MagicReflection1/Grip1 disabled placeholders required")
 				return true
 			}
@@ -106,8 +106,8 @@ func init() {
 			inversion, freeInversion = alloc.New(server.ModifierEff{})
 			grip, freeGrip = alloc.New(server.ModifierEff{})
 			*inversion, *grip = *stockInversion, *stockGrip
-			inversion.DefendCollide88.Fnc, inversion.DefendCollide88.Val = functions[0], 1
-			grip.DefendCollide88.Fnc, grip.DefendCollide88.Val = functions[1], 1
+			inversion.DefendCollide.Callback, inversion.DefendCollide.IntArg = functions[0], 1
+			grip.DefendCollide.Callback, grip.DefendCollide.IntArg = functions[1], 1
 			count, err := e2eInventoryItemCount("Sword")
 			if err != nil || count != 0 {
 				fail("unique new Sword fixture required")
@@ -127,7 +127,7 @@ func init() {
 			noxServer.CreateObjectAt(target, host, host.PosVec.Add(types.Ptf(32, 0)))
 			noxServer.ObjectsAddPending()
 			hostHP, targetHP = host.HealthData.Cur, target.HealthData.Cur
-			e2eLog.Printf("MODIFIER NATIVE C PREPARED: inv=%s/%d/%d grip=%s/%d/%d constructor-and-placement=actual private-parsed-copies-configured=true original-placeholders-disabled=true original-descriptors=unchanged", inversion.Name(), inversion.Index(), inversion.DefendCollide88.Val, grip.Name(), grip.Index(), grip.DefendCollide88.Val)
+			e2eLog.Printf("MODIFIER NATIVE C PREPARED: inv=%s/%d/%d grip=%s/%d/%d constructor-and-placement=actual private-parsed-copies-configured=true original-placeholders-disabled=true original-descriptors=unchanged", inversion.Name(), inversion.Index(), inversion.DefendCollide.IntArg, grip.Name(), grip.Index(), grip.DefendCollide.IntArg)
 			if !check("stock-placeholders-loose", stockInversion, stockGrip, [4]int32{0, 1, 0, 0}) {
 				return true
 			}
@@ -165,7 +165,7 @@ func init() {
 				{"zero-copy", 0, [4]int32{0, 1, 0, 0}},
 				{"maximum-copy", math.MaxInt32, [4]int32{1, 0, 1, 1}},
 			} {
-				inv.DefendCollide88.Val, gr.DefendCollide88.Val = row.strength, row.strength
+				inv.DefendCollide.IntArg, gr.DefendCollide.IntArg = row.strength, row.strength
 				data.Modifiers = [4]*server.ModifierEff{nil, nil, inv, gr}
 				if !check(row.name, inv, gr, row.want) {
 					return true

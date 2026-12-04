@@ -430,9 +430,9 @@ func TestWorldPlayerNativeArmorCallback415C00(t *testing.T) {
 				attrs.Modifiers[0] = effect
 			}
 			if scenario.callback {
-				effect.Defend76.Fnc = worldPlayerFixtureDefendCallback40A830()
+				effect.Defend.Callback = worldPlayerFixtureDefendCallback40A830()
 			}
-			definition.DamageCoeffOrArmor64 = 0.375
+			definition.DamageCoefficientOrArmor = 0.375
 			arg := item
 			if scenario.itemNil {
 				arg = nil

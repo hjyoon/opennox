@@ -25,8 +25,8 @@ func fireProtectionAddModifiers4DFE40(init *ModifierInitData, engage unsafe.Poin
 		return accumulator
 	}
 	for _, modifier := range init.Modifiers {
-		if modifier != nil && engage != nil && modifier.Engage112 == engage {
-			accumulator = elementalProtectionAddChop53(accumulator, float64(modifier.EngageFloat120))
+		if modifier != nil && engage != nil && modifier.Engage == engage {
+			accumulator = elementalProtectionAddChop53(accumulator, float64(modifier.EngageFloatArg))
 		}
 	}
 	return accumulator

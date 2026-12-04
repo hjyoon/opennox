@@ -82,8 +82,8 @@ func game3MapRuntime() game3MapServices {
 			Nox_xxx_createAtImpl_4191D0(server.TeamID(d.TeamVal.ID), &d.TeamVal, 0, int(d.NetCode32), 0)
 		},
 		modifier: func(name string) unsafe.Pointer {
-			id := GetServer().S().Modif.Nox_xxx_modifGetIdByName413290(name)
-			return unsafe.Pointer(GetServer().S().Modif.Nox_xxx_modifGetDescById413330(id))
+			id := GetServer().S().Modif.ModifierEffectIndexByName_413290(name)
+			return unsafe.Pointer(GetServer().S().Modif.ModifierEffectByIndex_413330(id))
 		},
 		readOnly: func() bool { return cryptfile.Global().ReadOnly() }, class: game3MapClass, toc: game3MapTOC, floatInt: game3MapFloatInt,
 		attachWall: game3AttachWall,

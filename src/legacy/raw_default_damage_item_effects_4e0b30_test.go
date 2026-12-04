@@ -13,14 +13,14 @@ func TestRawDefaultDamageItemEffectsGoHeap4E0B30(t *testing.T) {
 	npcReflectLegacyServer4E17B0(t)
 
 	preDamage := itemPreDamageFunctionsNative4E13B0()
-	vampirism := &server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: preDamage.vampirism, Valf: 0.5}}
-	sympathy := &server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: preDamage.sympathy, Valf: 0.25}}
+	vampirism := &server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: preDamage.vampirism, FloatArg: 0.5}}
+	sympathy := &server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: preDamage.sympathy, FloatArg: 0.25}}
 	weapon := &server.Object{InitData: unsafe.Pointer(&server.ModifierInitData{
 		Modifiers: [4]*server.ModifierEff{vampirism, nil, nil, sympathy},
 	})}
 
-	armor := &server.ModifierEff{Defend76: server.ModifierEffFnc{
-		Fnc: playerDamageLateDefendFunctionsNative4E1320().armorMultiplier, Valf: 0.25,
+	armor := &server.ModifierEff{Defend: server.ModifierEffFnc{
+		Callback: playerDamageLateDefendFunctionsNative4E1320().armorMultiplier, FloatArg: 0.25,
 	}}
 	item := &server.Object{
 		ObjFlags: object.FlagEquipped,

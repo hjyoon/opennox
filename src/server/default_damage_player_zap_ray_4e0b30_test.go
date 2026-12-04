@@ -184,7 +184,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 			for _, remaining := range []int32{-3, 0, 7} {
 				t.Run(fmt.Sprintf("%s/suppress-%t/remaining-%d", owner, suppress, remaining), func(t *testing.T) {
 					target, source, ray := defaultDamagePlayerZapRayFixture4E0B30(t, owner)
-					modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+					modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 					armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 99}, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier}})}
 					target.InvFirstItem = armor
 					source.Buffs |= 1 << damageVampirismEnchant4E0B30
@@ -325,7 +325,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 				case "buff":
 					r.BuffOff = func(*Object, EnchantID) { replace() }
 				case "defend":
-					m := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+					m := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 					target.InvFirstItem = &Object{ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, m}})}
 					r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 					r.ApplyLateDefend = func(_ *ModifierEff, _, _, _, _ *Object, d int32, _ object.DamageType) int32 { replace(); return d }

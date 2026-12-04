@@ -226,7 +226,7 @@ func chakramCollideServerDeps4EAF00(
 		},
 		sameTeam: UnitsHaveSameTeam4EC520,
 		lookupProjectileClass: func(index uint16) *Modifier {
-			return s.Modif.Nox_xxx_getProjectileClassById413250(int(index))
+			return s.Modif.WeaponDefinitionByType_413250(int(index))
 		},
 		strength: func(obj *Object) int32 {
 			return int32(obj.Strength())

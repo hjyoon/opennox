@@ -10,7 +10,7 @@ func TestItemApplyAttackEffect538840CachedArrayLiveSlots(t *testing.T) {
 	var tokens [4]byte
 	mods := [4]*ModifierEff{}
 	for i := range mods {
-		mods[i] = &ModifierEff{Attack40: ModifierEffFnc{Fnc: unsafe.Pointer(&tokens[i])}}
+		mods[i] = &ModifierEff{Attack: ModifierEffFnc{Callback: unsafe.Pointer(&tokens[i])}}
 	}
 	data := &ModifierInitData{Modifiers: [4]*ModifierEff{mods[0], nil, mods[2], mods[3]}}
 	item := &Object{InitData: unsafe.Pointer(data)}
@@ -37,7 +37,7 @@ func TestItemApplyAttackEffect538840CachedArrayLiveSlots(t *testing.T) {
 			data.Modifiers[2] = nil
 		}
 		if mod == mods[1] {
-			mods[3].Attack40.Fnc = nil
+			mods[3].Attack.Callback = nil
 		}
 	})
 	if got != 0 || !reflect.DeepEqual(calls, []int{0, 1}) {

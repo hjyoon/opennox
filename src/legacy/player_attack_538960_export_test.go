@@ -165,7 +165,7 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 	unit.InvFirstItem = weapon
 	weapon.Use = server.UseFuncPtr{Ptr: Get_nox_xxx_useLesserFireballStaff_53F290()}
 	weapon.UseData = server.UseDataPtr{Ptr: unsafe.Pointer(useData)}
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 
 	oldWandUse := Nox_xxx_useWand_53F290
 	t.Cleanup(func() { Nox_xxx_useWand_53F290 = oldWandUse })
@@ -272,7 +272,7 @@ func TestPlayerAttackExport538960RestoresNPCExhaustedWandDequipWithNativePointer
 	weapon.Use = server.UseFuncPtr{Ptr: Get_nox_xxx_useLesserFireballStaff_53F290()}
 	weapon.UseData = server.UseDataPtr{Ptr: unsafe.Pointer(useData)}
 	weapon.InitData = unsafe.Pointer(initData)
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 
 	oldWandUse := Nox_xxx_useWand_53F290
 	t.Cleanup(func() { Nox_xxx_useWand_53F290 = oldWandUse })
@@ -371,15 +371,15 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 		InvHolder:   unit,
 	}
 	modifier := &server.Modifier{
-		TypeInd:              uint32(weapon.TypeInd),
-		ReqStrength60:        20,
-		DamageCoeffOrArmor64: 1.5,
-		Range68:              40,
-		DamageMin72:          10,
+		TypeInd:                  uint32(weapon.TypeInd),
+		RequiredStrength:         20,
+		DamageCoefficientOrArmor: 1.5,
+		Range:                    40,
+		MinimumDamage:            10,
 	}
 	unit.UpdateData = unsafe.Pointer(update)
 	unit.InvFirstItem = weapon
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 
 	var pin runtime.Pinner
 	for _, pointer := range []unsafe.Pointer{
@@ -456,11 +456,11 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	player := &server.Player{WeaponEquip: 0x200, Field8: 23}
 	weapon := &server.Object{TypeInd: 0x1234}
 	modifier := &server.Modifier{
-		TypeInd:              uint32(weapon.TypeInd),
-		ReqStrength60:        20,
-		DamageCoeffOrArmor64: 1.5,
-		Range68:              40,
-		DamageMin72:          10,
+		TypeInd:                  uint32(weapon.TypeInd),
+		RequiredStrength:         20,
+		DamageCoefficientOrArmor: 1.5,
+		Range:                    40,
+		MinimumDamage:            10,
 	}
 	targetUpdate := &server.MonsterUpdateData{}
 	target := &server.Object{
@@ -482,7 +482,7 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	update.Player = player
 	update.EquippedWeapon = weapon
 	player.Info().SetField2239(37)
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 
 	damagePointer := objectDamageNativeProbePtr()
 	var damageCalls int
@@ -655,14 +655,14 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 					ObjSubClass: object.SubClass(object.WeaponStaff),
 				}
 				modifier = &server.Modifier{
-					TypeInd:              uint32(weapon.TypeInd),
-					ReqStrength60:        20,
-					DamageCoeffOrArmor64: 1.5,
-					Range68:              40,
-					DamageMin72:          10,
+					TypeInd:                  uint32(weapon.TypeInd),
+					RequiredStrength:         20,
+					DamageCoefficientOrArmor: 1.5,
+					Range:                    40,
+					MinimumDamage:            10,
 				}
 				update.EquippedWeapon = weapon
-				srv.Modif.Dword_5d4594_251600 = modifier
+				srv.Modif.WeaponDefinitions_611C64 = modifier
 			}
 
 			targetUpdate := &server.MonsterUpdateData{}

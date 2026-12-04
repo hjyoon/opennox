@@ -54,7 +54,7 @@ func TestObjectApplyForce52DF80ActualRecoil(t *testing.T) {
 				t.Cleanup(freeEffect)
 				*unit = server.Object{ObjClass: class, PosVec: row.position, Mass: 20, ForceVec: types.Ptf(.3, -.125)}
 				*weapon = server.Object{PosVec: row.origin}
-				*effect = server.ModifierEff{AttackPreHit52: server.ModifierEffFnc{Valf: 15}}
+				*effect = server.ModifierEff{AttackPreHit: server.ModifierEffFnc{FloatArg: 15}}
 				for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(weapon), unsafe.Pointer(effect)} {
 					if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(p) <= math.MaxUint32 {
 						t.Fatal("actual C force input below 4 GiB")

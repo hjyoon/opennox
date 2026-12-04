@@ -14,8 +14,8 @@ func TestElectricProtectionNative4DFF40ModifiersAndEnchant(t *testing.T) {
 	armor := &Object{
 		ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
 		InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{
-			{Engage112: marker, EngageFloat120: 0.125},
-			{Engage112: other, EngageFloat120: 0.5},
+			{Engage: marker, EngageFloatArg: 0.125},
+			{Engage: other, EngageFloatArg: 0.5},
 		}}),
 	}
 	unit := &Object{

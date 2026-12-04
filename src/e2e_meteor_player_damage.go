@@ -79,7 +79,7 @@ func (f *e2eMeteorPlayerFixture) prepare() {
 			continue
 		}
 		for _, modifier := range item.InitDataModifier().Modifiers {
-			if modifier != nil && (modifier.Defend76.Fnc != nil || modifier.Engage112 != nil) {
+			if modifier != nil && (modifier.Defend.Callback != nil || modifier.Engage != nil) {
 				e2eError(fmt.Errorf("Meteor player baseline has an equipped protection modifier"))
 				return
 			}

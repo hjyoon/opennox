@@ -11,5 +11,5 @@ var (
 	_ = [1]struct{}{}[276-unsafe.Offsetof(PlayerUpdateData{}.Player)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(Player{}.WeaponEquip)]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(ModifierInitData{}.Modifiers)]
-	_ = [1]struct{}{}[88-unsafe.Offsetof(ModifierEff{}.DefendCollide88)]
+	_ = [1]struct{}{}[88-unsafe.Offsetof(ModifierEff{}.DefendCollide)]
 )

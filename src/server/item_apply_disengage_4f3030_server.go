@@ -23,7 +23,7 @@ func itemApplyDisengageEffectNative4F3030(
 			return data.Modifiers[slot]
 		},
 		loadDisengage: func(modifier *ModifierEff) unsafe.Pointer {
-			return modifier.Disengage116
+			return modifier.Disengage
 		},
 		callDisengage: func(callback unsafe.Pointer, modifier *ModifierEff, owner, item *Object) {
 			deps.call(callback, modifier, owner, item)

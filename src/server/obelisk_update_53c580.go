@@ -86,8 +86,8 @@ func obeliskRechargeRate53C940(item *Object, deps obeliskUpdateNativeDeps53C580)
 	}
 	for i := 2; i < 4; i++ {
 		effect := attrs.Modifiers[i]
-		if effect != nil && effect.Attack40.Fnc == deps.replenishmentEffect {
-			return effect.Attack40.Val
+		if effect != nil && effect.Attack.Callback == deps.replenishmentEffect {
+			return effect.Attack.IntArg
 		}
 	}
 	return 0

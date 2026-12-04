@@ -113,7 +113,7 @@ func TestDefaultDamageWorld4E0B30PiercePlayerDefenseTail(t *testing.T) {
 	target.HealthData.Cur = 100
 	old := target.UpdateDataPlayer()
 	live := &PlayerUpdateData{Player: old.Player, State: PlayerState13}
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier, nil}})}
 	target.InvFirstItem, target.OwnedFirst = armor, &Object{TypeInd: 77, ObjOwner: target}
 	target.Buffs = 1<<defaultDamageShieldEnchant4E0B30 | 1<<defaultDamageShockEnchant4E0B30

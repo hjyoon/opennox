@@ -95,7 +95,7 @@ func (c *Client) handleEquipmentPacketNative48EA70(op netmsg.Op, data []byte) in
 		playerByID: c.srv.Players.ByID,
 		npcByID:    c.srv.NPCs.ByID,
 		modifierByID: func(id byte) *server.ModifierEff {
-			return c.srv.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return c.srv.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 	})
 }

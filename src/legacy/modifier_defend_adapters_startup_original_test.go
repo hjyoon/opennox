@@ -61,7 +61,7 @@ func TestModifierDefendAdaptersStartupOriginal(t *testing.T) {
 				} else if row.Function != "ArmorMultiplierEffect" {
 					t.Fatal("unknown original multiplier")
 				}
-				effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fn, Valf: math.Float32frombits(row.Inputs.Coefficient)}})
+				effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fn, FloatArg: math.Float32frombits(row.Inputs.Coefficient)}})
 				init := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{Modifiers: [4]*server.ModifierEff{nil, nil, effect}})
 				item := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)})
 				target := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassPlayer, InvFirstItem: item})

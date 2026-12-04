@@ -57,7 +57,7 @@ func clientEquipmentModifiers(ids *[4]byte) (result [4]unsafe.Pointer) {
 	if ids != nil {
 		modifiers := &GetServer().S().Modif
 		for index, id := range ids {
-			if descriptor := modifiers.Nox_xxx_modifGetDescById413330(int(id)); descriptor != nil {
+			if descriptor := modifiers.ModifierEffectByIndex_413330(int(id)); descriptor != nil {
 				result[index] = descriptor.C()
 			}
 		}

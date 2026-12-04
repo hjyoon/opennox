@@ -24,10 +24,10 @@ func newReadinessRawGoGraph4E0960(t *testing.T) *readinessRawGoGraph4E0960 {
 		item: new(server.Object), attrs: new(server.ModifierInitData), alternate: new(server.ModifierInitData),
 		first: new(server.ModifierEff), second: new(server.ModifierEff), replacement: new(server.ModifierEff),
 	}
-	g.first.Attack40 = server.ModifierEffFnc{Fnc: ReadinessEffectPointer4E0960(), Val: 37}
-	g.second.Attack40 = server.ModifierEffFnc{Fnc: ReadinessEffectPointer4E0960(), Val: 91}
+	g.first.Attack = server.ModifierEffFnc{Callback: ReadinessEffectPointer4E0960(), IntArg: 37}
+	g.second.Attack = server.ModifierEffFnc{Callback: ReadinessEffectPointer4E0960(), IntArg: 91}
 	// This replacement deliberately lacks a matching callback.
-	g.replacement.Attack40.Val = math.MinInt32
+	g.replacement.Attack.IntArg = math.MinInt32
 	g.attrs.Modifiers = [4]*server.ModifierEff{g.second, g.second, g.first, g.second}
 	g.alternate.Modifiers[2] = g.second
 	g.item.ObjClass, g.item.InitData = object.ClassWand, unsafe.Pointer(g.attrs)
@@ -91,15 +91,15 @@ func TestReadinessRawDefaultPinnedGoGraph4E0960(t *testing.T) {
 			collision := false
 			switch name {
 			case "first-zero":
-				g.first.Attack40.Val = 0
+				g.first.Attack.IntArg = 0
 			case "second-negative":
-				g.attrs.Modifiers[2], g.second.Attack40.Val = nil, math.MinInt32
+				g.attrs.Modifiers[2], g.second.Attack.IntArg = nil, math.MinInt32
 				want = math.MinInt32
 			case "full-width-nonmatch":
-				g.first.Attack40.Fnc = readinessRawCollisionCallback4E0960()
+				g.first.Attack.Callback = readinessRawCollisionCallback4E0960()
 				g.attrs.Modifiers[3] = nil
 				if unsafe.Sizeof(uintptr(0)) == 8 {
-					real, token := uintptr(ReadinessEffectPointer4E0960()), uintptr(g.first.Attack40.Fnc)
+					real, token := uintptr(ReadinessEffectPointer4E0960()), uintptr(g.first.Attack.Callback)
 					if real <= math.MaxUint32 || token <= math.MaxUint32 || real == token || uint32(real) != uint32(token) {
 						t.Fatal("same low32 and unequal native callback identities required", real, token)
 					}
@@ -141,7 +141,7 @@ func TestReadinessRawPinnedGoGraphGC4E0960(t *testing.T) {
 				g := newReadinessRawGoGraph4E0960(t)
 				selected, want := g.replacement, int32(math.MinInt32)
 				if name == "cached-strength" {
-					g.first.Attack40.Val = 0
+					g.first.Attack.IntArg = 0
 					selected, want = g.first, 0
 				}
 				// Build expected whole-memory bytes from the declared stimulus
@@ -150,14 +150,14 @@ func TestReadinessRawPinnedGoGraphGC4E0960(t *testing.T) {
 					g.item.InitData = unsafe.Pointer(g.alternate)
 				}
 				if name == "cached-strength" {
-					g.first.Attack40.Val = 37
+					g.first.Attack.IntArg = 37
 				} else {
 					g.attrs.Modifiers[2] = g.replacement
 				}
 				expectedMemory := g.snapshot()
 				g.item.InitData, g.attrs.Modifiers[2] = unsafe.Pointer(g.attrs), g.first
 				if name == "cached-strength" {
-					g.first.Attack40.Val = 0
+					g.first.Attack.IntArg = 0
 				}
 				expectedReads := []readinessRawGoGraphRead4E0960{
 					{unsafe.Pointer(g.item), 0, 0, readinessRawValue4E0960{Pointer: unsafe.Pointer(g.attrs)}},
@@ -196,7 +196,7 @@ func TestReadinessRawPinnedGoGraphGC4E0960(t *testing.T) {
 						stimuli++
 					}
 					if name == "cached-strength" && kind == 4 {
-						g.first.Attack40.Val = 37
+						g.first.Attack.IntArg = 37
 						stimuli++
 					}
 				}

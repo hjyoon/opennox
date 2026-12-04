@@ -186,7 +186,7 @@ func TestItemDefendEffects4E1320LiveSlotsAndLinks(t *testing.T) {
 func TestItemDefendEffects4E1320NativeFlagsOnlyAndRawContext(t *testing.T) {
 	for _, damage := range []int32{0, -1, math.MinInt32, math.MaxInt32} {
 		t.Run(fmt.Sprintf("damage-%08x", uint32(damage)), func(t *testing.T) {
-			mod := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			mod := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			init := &ModifierInitData{Modifiers: [4]*ModifierEff{2: mod, 3: mod}}
 			item := &Object{ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}
 			target := &Object{InvFirstItem: item} // Deliberately no class, health or update data.
@@ -246,7 +246,7 @@ func TestItemDefendEffects4E1320ReturnAndSkippedContextReads(t *testing.T) {
 }
 
 func TestItemDefendEffects4E1320UnguardedFaultBoundaries(t *testing.T) {
-	mod := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	mod := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	for _, tc := range []struct {
 		name   string
 		target *Object

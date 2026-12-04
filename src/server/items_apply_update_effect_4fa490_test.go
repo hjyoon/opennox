@@ -13,7 +13,7 @@ func TestItemsApplyUpdateEffect4FA490LiveTraversalAndItemArgument(t *testing.T) 
 	fn := unsafe.Pointer(&token)
 	mods := [4]*ModifierEff{}
 	for i := range mods {
-		mods[i] = &ModifierEff{Update100: ModifierEffFnc{Fnc: fn}}
+		mods[i] = &ModifierEff{Update: ModifierEffFnc{Callback: fn}}
 	}
 	data := &ModifierInitData{Modifiers: [4]*ModifierEff{mods[0], nil, mods[2], nil}}
 	first := &Object{ObjClass: object.ClassWeapon, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(data)}
@@ -34,7 +34,7 @@ func TestItemsApplyUpdateEffect4FA490LiveTraversalAndItemArgument(t *testing.T) 
 		if mod == mods[0] {
 			first.InitData = nil
 			data.Modifiers[1] = mods[1]
-			mods[2].Update100.Fnc = nil
+			mods[2].Update.Callback = nil
 			first.InvNextItem = last
 			owner.InvFirstItem = nil
 		}

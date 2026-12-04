@@ -112,9 +112,9 @@ func TestDefaultDamageElementalStartupOriginal4E0B30Native(t *testing.T) {
 				}
 				for i, value := range values {
 					effect := &frame.Effects[4*group+i]
-					effect.Engage112, effect.EngageFloat120 = engage, math.Float32frombits(value)
+					effect.Engage, effect.EngageFloatArg = engage, math.Float32frombits(value)
 					if !ctx.Matching {
-						effect.Engage112 = other
+						effect.Engage = other
 					}
 					frame.Attrs[group].Modifiers[i] = effect
 				}

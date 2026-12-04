@@ -190,7 +190,7 @@ func addShopStock(typeID, code, price uint32, durability uint16, modifiers *[4]b
 			var attrs [4]unsafe.Pointer
 			for i, id := range modifiers {
 				if id != 0xff {
-					attrs[i] = GetServer().S().Modif.Nox_xxx_modifGetDescById413330(int(id)).C()
+					attrs[i] = GetServer().S().Modif.ModifierEffectByIndex_413330(int(id)).C()
 				}
 			}
 			item := inventoryDrawableItemData(dr)

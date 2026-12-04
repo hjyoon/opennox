@@ -86,7 +86,7 @@ func observeItemDurabilityOriginalNative(t *testing.T, c itemDurabilityOriginalC
 	frees = append(frees, f)
 	callback, f := alloc.NewHigh(byte(0))
 	frees = append(frees, f)
-	*modifier = ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(callback)}}
+	*modifier = ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(callback)}}
 	if c.DefendSwap {
 		init.Modifiers[1] = modifier
 	}

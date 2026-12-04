@@ -65,7 +65,7 @@ func TestModifierStatusCastOriginalNativeC(t *testing.T) {
 				owner = nil
 			}
 			other := selfWeaponElectricNativeAlloc(t, server.Object{NetCode: 512})
-			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreHit52: server.ModifierEffFnc{Val: in.Power}})
+			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreHit: server.ModifierEffFnc{IntArg: in.Power}})
 			var spellID int
 			switch in.Which {
 			case 0:
@@ -87,7 +87,7 @@ func TestModifierStatusCastOriginalNativeC(t *testing.T) {
 				if in.Mutation == 0 {
 					return 1
 				}
-				effect.AttackPreHit52.Val = 1
+				effect.AttackPreHit.IntArg = 1
 				target.PosVec = types.Pointf{X: 77.5, Y: 88.25}
 				arg.Obj = other
 				switch in.Mutation {
@@ -147,7 +147,7 @@ func TestModifierStatusCastActualPreAttack(t *testing.T) {
 					liveUpdate := selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: livePlayer})
 					live := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(liveUpdate)})
 					livePlayer.PlayerUnit = live
-					effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{Attack40: server.ModifierEffFnc{Val: 99}, AttackPreHit52: server.ModifierEffFnc{Fnc: callback, Val: power}})
+					effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{Attack: server.ModifierEffFnc{IntArg: 99}, AttackPreHit: server.ModifierEffFnc{Callback: callback, IntArg: power}})
 					data := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{})
 					data.Modifiers[slot] = effect
 					weapon := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(data)})
@@ -211,8 +211,8 @@ func TestModifierStatusCastGoHeapPreAttack(t *testing.T) {
 		PosVec:     types.Ptf(-12.75, -4.5),
 	}
 	const power int32 = -129
-	modifier := &server.ModifierEff{AttackPreHit52: server.ModifierEffFnc{
-		Fnc: modifierStatusEffectPointers4E04D0()[0], Val: power,
+	modifier := &server.ModifierEff{AttackPreHit: server.ModifierEffFnc{
+		Callback: modifierStatusEffectPointers4E04D0()[0], IntArg: power,
 	}}
 	item := &server.Object{InitData: unsafe.Pointer(&server.ModifierInitData{
 		Modifiers: [4]*server.ModifierEff{2: modifier},

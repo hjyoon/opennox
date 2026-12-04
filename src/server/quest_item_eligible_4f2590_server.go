@@ -43,10 +43,10 @@ func (s *Server) QuestItemEligible4F2590(item *Object) int32 {
 			return uint32(s.Types.IndByID(name))
 		},
 		modifierID: func(name string) int32 {
-			return int32(s.Modif.Nox_xxx_modifGetIdByName413290(name))
+			return int32(s.Modif.ModifierEffectIndexByName_413290(name))
 		},
 		modifierDesc: func(id int32) *ModifierEff {
-			return s.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return s.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 		isNilModifier: func(modifier *ModifierEff) bool {
 			return modifier == nil
@@ -80,13 +80,13 @@ func (s *Server) QuestItemEligible4F2590(item *Object) int32 {
 			return modifier.Name()
 		},
 		loadAllowWeapons: func(modifier *ModifierEff) uint32 {
-			return modifier.AllowWeapons28
+			return modifier.AllowedWeaponMask
 		},
 		loadAllowArmor: func(modifier *ModifierEff) uint32 {
-			return modifier.AllowArmor32
+			return modifier.AllowedArmorMask
 		},
 		loadAllowPos: func(modifier *ModifierEff) uint32 {
-			return modifier.AllowPos36
+			return modifier.AllowedSlotMask
 		},
 		loadWeaponEquipFlags: s.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820,
 		loadArmorEquipFlags:  s.Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70,

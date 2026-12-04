@@ -185,7 +185,7 @@ func playerMakeDefItemsNative4EF7D0(
 		modifierID:          deps.modifierID,
 		modifierDesc:        deps.modifierDesc,
 		modifierBase: func(modifier *ModifierEff) uint32 {
-			return modifier.ind4
+			return modifier.index
 		},
 		loadPlayerClass: func(player *Player) uint8 {
 			return player.info[66]
@@ -257,10 +257,10 @@ func playerMakeDefItemsServerDeps4EF7D0(
 		armorEquipFlags:   s.Armor.Nox_xxx_unitArmorInventoryEquipFlags_415C70,
 		delayedDelete:     runtime.DelayedDelete,
 		modifierID: func(name string) uint32 {
-			return uint32(s.Modif.Nox_xxx_modifGetIdByName413290(name))
+			return uint32(s.Modif.ModifierEffectIndexByName_413290(name))
 		},
 		modifierDesc: func(id uint32) *ModifierEff {
-			return s.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return s.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 		respawnItem:        runtime.RespawnItem,
 		questDefaultsReady: runtime.QuestDefaultsReady,

@@ -32,7 +32,7 @@ func TestEnchantItemInventoryUsesNativeObjectAndModifierLayouts(t *testing.T) {
 	equipped.ObjFlags = object.FlagEquipped
 	equipped.InitData = unsafe.Pointer(attrs)
 	attrs.Modifiers[2] = modifier
-	modifier.Engage112 = modifierEngagePointerNative4DFBB0(8)
+	modifier.Engage = modifierEngagePointerNative4DFBB0(8)
 
 	if !enchantItemTestInventoryNative4DFBB0(owner, 8) {
 		t.Fatal("equipped native modifier was not found")
@@ -67,7 +67,7 @@ func TestEquipmentProtectionDisengageKeepsRemainingModifiers(t *testing.T) {
 	for _, flag := range []byte{1, 2, 4, 8, 32} {
 		on := modifierEngagePointerNative4DFBB0(flag)
 		off := modifierDisengagePointerNative4DFBB0(flag)
-		remaining.Engage112 = on
+		remaining.Engage = on
 		owner.EquipmentEnchantFlags = otherFlags
 		ccall.CallVoidPtr3(on, nil, owner.CObj(), item.CObj())
 		wantSet := otherFlags | uint32(flag)
@@ -98,8 +98,8 @@ func TestEquipmentProtectionGoHeapEngageAndDisengage(t *testing.T) {
 	objectStatusTestServer(t, 1)
 	const flag = 4
 	effect := &server.ModifierEff{
-		Engage112:    modifierEngagePointerNative4DFBB0(flag),
-		Disengage116: modifierDisengagePointerNative4DFBB0(flag),
+		Engage:    modifierEngagePointerNative4DFBB0(flag),
+		Disengage: modifierDisengagePointerNative4DFBB0(flag),
 	}
 	attrs := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{2: effect}}
 	second := &server.Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(attrs)}

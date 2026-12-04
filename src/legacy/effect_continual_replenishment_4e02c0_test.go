@@ -69,7 +69,7 @@ func runContinualReplenishmentNative218(t *testing.T, dispatch bool) {
 	use.MaxCharge = 5
 	use.Progress = 0x5a5a5a5a
 	attrs.Modifiers[2] = effect
-	effect.Update100 = server.ModifierEffFnc{Fnc: continualReplenishmentEffectPointer4E02C0(), Val: 240}
+	effect.Update = server.ModifierEffFnc{Callback: continualReplenishmentEffectPointer4E02C0(), IntArg: 240}
 	snapshot := func(p unsafe.Pointer, n uintptr) []byte { return bytes.Clone(unsafe.Slice((*byte)(p), n)) }
 	beforeOwner := snapshot(owner.CObj(), unsafe.Sizeof(*owner))
 	beforeItem := snapshot(item.CObj(), unsafe.Sizeof(*item))
@@ -78,7 +78,7 @@ func runContinualReplenishmentNative218(t *testing.T, dispatch bool) {
 	if dispatch {
 		srv.ItemsApplyUpdateEffect(owner)
 	} else {
-		ccall.CallVoidPtr3(effect.Update100.Fnc, effect.C(), item.CObj(), nil)
+		ccall.CallVoidPtr3(effect.Update.Callback, effect.C(), item.CObj(), nil)
 	}
 	if use.Charge != 5 || use.MaxCharge != 5 || use.Progress != 0x5a5a5a5a {
 		t.Fatalf("charge/max/progress=%d/%d/%x", use.Charge, use.MaxCharge, use.Progress)
@@ -101,6 +101,6 @@ func TestContinualReplenishment4E02C0NilItemDoesNotReadEffectOrFrame(t *testing.
 	old := GetServer
 	t.Cleanup(func() { GetServer = old })
 	GetServer = func() Server { t.Fatal("nil item queried server"); return nil }
-	effect := server.ModifierEff{Update100: server.ModifierEffFnc{Fnc: continualReplenishmentEffectPointer4E02C0()}}
+	effect := server.ModifierEff{Update: server.ModifierEffFnc{Callback: continualReplenishmentEffectPointer4E02C0()}}
 	effect.CallUpdateNil(nil)
 }

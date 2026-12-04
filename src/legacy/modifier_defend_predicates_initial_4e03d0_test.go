@@ -231,7 +231,7 @@ func (m *modifierPredicateMemory4E03D0) initialGo(p unsafe.Pointer, kind, index 
 	var value uint32
 	switch kind {
 	case 0:
-		value = uint32((*server.ModifierEff)(p).DefendCollide88.Val)
+		value = uint32((*server.ModifierEff)(p).DefendCollide.IntArg)
 	case 1:
 		value = uint32((*server.Object)(p).ObjClass)
 	case 2:
@@ -239,7 +239,7 @@ func (m *modifierPredicateMemory4E03D0) initialGo(p unsafe.Pointer, kind, index 
 	case 3:
 		value = m.toPE(uintptr(unsafe.Pointer((*server.ModifierInitData)(p).Modifiers[index])))
 	case 4:
-		value = m.toPE(uintptr((*server.ModifierEff)(p).DefendCollide88.Fnc))
+		value = m.toPE(uintptr((*server.ModifierEff)(p).DefendCollide.Callback))
 	case 5:
 		value = *(*uint32)(p)
 	default:
@@ -283,7 +283,7 @@ func TestModifierDefendPredicatesNativeLayout4E03D0(t *testing.T) {
 		t.Fatal("modifier index DWORD")
 	}
 	word := unsafe.Sizeof(uintptr(0))
-	want := [13]uintptr{unsafe.Sizeof(e), unsafe.Offsetof(e.DefendCollide88) + unsafe.Offsetof(e.DefendCollide88.Fnc), unsafe.Offsetof(e.DefendCollide88) + unsafe.Offsetof(e.DefendCollide88.Val), index.Offset,
+	want := [13]uintptr{unsafe.Sizeof(e), unsafe.Offsetof(e.DefendCollide) + unsafe.Offsetof(e.DefendCollide.Callback), unsafe.Offsetof(e.DefendCollide) + unsafe.Offsetof(e.DefendCollide.IntArg), index.Offset,
 		unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.InitData), unsafe.Sizeof(d), 0, word, 2 * word, 3 * word, word}
 	if got := modifierPredicatesLayout4E03D0(); got != want {
 		t.Fatal("independent complete C/Go layouts", got, want)

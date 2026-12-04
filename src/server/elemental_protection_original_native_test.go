@@ -132,12 +132,12 @@ func TestElementalProtectionOriginalNative(t *testing.T) {
 						for i := 0; i < 4; i++ {
 							modifier := &frame.Effects[4*group+i]
 							addresses = append(addresses, uintptr(unsafe.Pointer(modifier)))
-							modifier.Engage112 = engage
+							modifier.Engage = engage
 							if !ctx.Matching {
-								modifier.Engage112 = other
+								modifier.Engage = other
 							}
 							if i < len(values) {
-								modifier.EngageFloat120 = math.Float32frombits(values[i])
+								modifier.EngageFloatArg = math.Float32frombits(values[i])
 								attrs.Modifiers[i] = modifier
 							}
 						}

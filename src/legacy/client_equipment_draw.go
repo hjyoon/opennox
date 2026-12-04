@@ -110,7 +110,7 @@ func applyDrawableEquipmentMaterials(def *server.Modifier, drawable *client.Draw
 		return
 	}
 	for slot := 1; slot <= 6; slot++ {
-		color := def.Colors12[slot]
+		color := def.Colors[slot]
 		setMaterialRGB4340A0(GetClient().R2().Data(), int32(slot), int32(color.R), int32(color.G), int32(color.B))
 	}
 	if drawable == nil {
@@ -119,7 +119,7 @@ func applyDrawableEquipmentMaterials(def *server.Modifier, drawable *client.Draw
 	item := drawable.UnionItem()
 	for i, pointer := range [...]unsafe.Pointer{item.EffectivenessModifier, item.MaterialModifier, item.FirstEnchantment, item.SecondEnchantment} {
 		if pointer != nil {
-			color := (*server.ModifierEff)(pointer).Color24
+			color := (*server.ModifierEff)(pointer).Color
 			slot := def.ColorIndexes()[i]
 			setMaterialRGB4340A0(GetClient().R2().Data(), int32(slot), int32(color.R), int32(color.G), int32(color.B))
 		}
@@ -127,13 +127,13 @@ func applyDrawableEquipmentMaterials(def *server.Modifier, drawable *client.Draw
 }
 
 func weaponDrawableMaterials(drawable *client.Drawable) *server.Modifier {
-	def := GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(int32(drawable.TypeIDVal)))
+	def := GetServer().S().Modif.WeaponDefinitionByType_413250(int(int32(drawable.TypeIDVal)))
 	applyDrawableEquipmentMaterials(def, drawable)
 	return def
 }
 
 func armorDrawableMaterials(drawable *client.Drawable) *server.Modifier {
-	def := GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(int32(drawable.TypeIDVal)))
+	def := GetServer().S().Modif.ArmorDefinitionByType_413270(int(int32(drawable.TypeIDVal)))
 	applyDrawableEquipmentMaterials(def, drawable)
 	return def
 }

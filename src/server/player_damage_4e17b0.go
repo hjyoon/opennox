@@ -336,7 +336,7 @@ func playerDamagePlanLateDefend4E1320(
 		modifiers := item.InitDataModifier().Modifiers
 		for i := 2; i < len(modifiers); i++ {
 			modifier := modifiers[i]
-			if modifier == nil || modifier.Defend76.Fnc == nil {
+			if modifier == nil || modifier.Defend.Callback == nil {
 				continue
 			}
 			if runtime.CanApplyLateDefend == nil || runtime.ApplyLateDefend == nil ||
@@ -360,7 +360,7 @@ func playerDamageLateDefendReady4E17B0(target *Object, runtime PlayerDamageRunti
 		initData := item.InitDataModifier()
 		for slot := 2; slot < 4; slot++ {
 			modifier := initData.Modifiers[slot]
-			if modifier == nil || modifier.Defend76.Fnc == nil {
+			if modifier == nil || modifier.Defend.Callback == nil {
 				continue
 			}
 			hasDefend = true
@@ -392,7 +392,7 @@ func playerDamageArmorReady4E17B0(target *Object, runtime PlayerDamageRuntime4E1
 			return false
 		}
 		modifier := item.InitDataModifier().Modifiers[1]
-		if modifier != nil && modifier.Defend76.Fnc != nil &&
+		if modifier != nil && modifier.Defend.Callback != nil &&
 			(runtime.ApplyArmorDefend == nil || runtime.CanApplyArmorDefend == nil || !runtime.CanApplyArmorDefend(modifier)) {
 			return false
 		}

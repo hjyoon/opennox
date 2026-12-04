@@ -89,7 +89,7 @@ func addTradeOffer(pointer unsafe.Pointer) *tradeOfferSlot {
 			ids := (*[4]byte)(unsafe.Add(pointer, 11))
 			for i, id := range ids {
 				if id != 0xff {
-					modifiers[i] = GetServer().S().Modif.Nox_xxx_modifGetDescById413330(int(id)).C()
+					modifiers[i] = GetServer().S().Modif.ModifierEffectByIndex_413330(int(id)).C()
 				}
 			}
 			fields := inventoryDrawableItemData(slot.drawable)

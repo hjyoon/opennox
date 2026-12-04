@@ -292,7 +292,7 @@ func TestDefaultDamageCloudPoison4E0B30LiveDefendAndFrame(t *testing.T) {
 	*m = ModifierEff{}
 	f, freeFn := alloc.NewHigh(byte(0))
 	t.Cleanup(freeFn)
-	m.Defend76.Fnc = unsafe.Pointer(f)
+	m.Defend.Callback = unsafe.Pointer(f)
 	data, freeData := alloc.NewHigh(ModifierInitData{})
 	t.Cleanup(freeData)
 	*data = ModifierInitData{}

@@ -12,10 +12,10 @@ func TestBoltDamageNative4EF1E0BindsNamedModifierFields(t *testing.T) {
 	cache := uint32(0)
 	var events []string
 	modifier := &Modifier{
-		TypeInd:              73,
-		ReqStrength60:        12,
-		DamageCoeffOrArmor64: math.Float32frombits(0x3fa00000),
-		DamageMin72:          0xffff,
+		TypeInd:                  73,
+		RequiredStrength:         12,
+		DamageCoefficientOrArmor: math.Float32frombits(0x3fa00000),
+		MinimumDamage:            0xffff,
 	}
 	got := boltDamageNative4EF1E0(37, modifier, boltDamageNativeDeps4EF1E0{
 		loadCachedArcherBoltType: func() uint32 {
@@ -58,10 +58,10 @@ func TestBoltDamageNative4EF1E0BindsNamedModifierFields(t *testing.T) {
 
 func TestBoltDamageNative4EF1E0NormalPathSkipsTypeServices(t *testing.T) {
 	modifier := &Modifier{
-		TypeInd:              73,
-		ReqStrength60:        40,
-		DamageCoeffOrArmor64: 0.75,
-		DamageMin72:          9,
+		TypeInd:                  73,
+		RequiredStrength:         40,
+		DamageCoefficientOrArmor: 0.75,
+		MinimumDamage:            9,
 	}
 	got := boltDamageNative4EF1E0(20, modifier, boltDamageNativeDeps4EF1E0{
 		loadCachedArcherBoltType: func() uint32 { return 73 },
@@ -103,9 +103,9 @@ func TestBoltDamageModifierLayout4EF1E0(t *testing.T) {
 	}{
 		{name: "size", got: unsafe.Sizeof(Modifier{}), want: wantSize},
 		{name: "TypeInd", got: unsafe.Offsetof(Modifier{}.TypeInd), want: wantType},
-		{name: "ReqStrength60", got: unsafe.Offsetof(Modifier{}.ReqStrength60), want: wantRequired},
-		{name: "DamageCoeffOrArmor64", got: unsafe.Offsetof(Modifier{}.DamageCoeffOrArmor64), want: wantCoefficient},
-		{name: "DamageMin72", got: unsafe.Offsetof(Modifier{}.DamageMin72), want: wantMinimum},
+		{name: "RequiredStrength", got: unsafe.Offsetof(Modifier{}.RequiredStrength), want: wantRequired},
+		{name: "DamageCoefficientOrArmor", got: unsafe.Offsetof(Modifier{}.DamageCoefficientOrArmor), want: wantCoefficient},
+		{name: "MinimumDamage", got: unsafe.Offsetof(Modifier{}.MinimumDamage), want: wantMinimum},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

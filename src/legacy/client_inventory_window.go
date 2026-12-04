@@ -301,9 +301,9 @@ func drawInventoryIdentifyIcon(win *gui.Window, draw *gui.WindowData) int {
 		var def *server.Modifier
 		modifiers := &GetServer().S().Modif
 		if item.ObjClass&0x11001000 != 0 {
-			def = modifiers.Nox_xxx_getProjectileClassById413250(int(int32(item.TypeIDVal)))
+			def = modifiers.WeaponDefinitionByType_413250(int(int32(item.TypeIDVal)))
 		} else {
-			def = modifiers.Nox_xxx_equipClothFindDefByTT413270(int(int32(item.TypeIDVal)))
+			def = modifiers.ArmorDefinitionByType_413270(int(int32(item.TypeIDVal)))
 		}
 		applyDrawableEquipmentMaterials(def, item)
 	}

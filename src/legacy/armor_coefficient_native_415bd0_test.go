@@ -26,7 +26,7 @@ func TestArmorCoefficientLayout415BD0(t *testing.T) {
 	if class != unsafe.Offsetof(server.Object{}.ObjClass) || typ != unsafe.Offsetof(server.Object{}.TypeInd) {
 		t.Fatal("compiled C and native Go object offsets differ")
 	}
-	t.Logf("ARMOR_COEFFICIENT_NATIVE_LAYOUT_OK class=%d type=%d coefficient=%d native-pointer-width=%d", class, typ, unsafe.Offsetof(server.Modifier{}.DamageCoeffOrArmor64), unsafe.Sizeof(unsafe.Pointer(nil)))
+	t.Logf("ARMOR_COEFFICIENT_NATIVE_LAYOUT_OK class=%d type=%d coefficient=%d native-pointer-width=%d", class, typ, unsafe.Offsetof(server.Modifier{}.DamageCoefficientOrArmor), unsafe.Sizeof(unsafe.Pointer(nil)))
 }
 
 func TestArmorCoefficientHighNative415BD0(t *testing.T) {
@@ -70,7 +70,7 @@ func TestArmorCoefficientHighNative415BD0(t *testing.T) {
 	defer pop()
 	calls := 0
 	for _, vector := range fixture.Cases {
-		definition.DamageCoeffOrArmor64 = math.Float32frombits(vector.Word)
+		definition.DamageCoefficientOrArmor = math.Float32frombits(vector.Word)
 		beforeDefinition := armorCoefficientBytes415BD0(definition)
 		for _, call := range []func(unsafe.Pointer) float64{armorCoefficientNative415BD0, cfixture.ArmorCoefficientActualC415BD0} {
 			reads = nil
@@ -81,7 +81,7 @@ func TestArmorCoefficientHighNative415BD0(t *testing.T) {
 			if len(reads) != 3 || reads[0].Site != 0x415bd4 || reads[0].Width != 4 || reads[1].Site != 0x415bdf || reads[1].Width != 2 || reads[2].Site != 0x415bf0 || reads[2].Width != 4 || reads[2].Word != vector.Word {
 				t.Fatal("class/type/definition read order or widths")
 			}
-			if reads[0].Address != unsafe.Add(unsafe.Pointer(item), unsafe.Offsetof(item.ObjClass)) || reads[1].Address != unsafe.Add(unsafe.Pointer(item), unsafe.Offsetof(item.TypeInd)) || reads[2].Address != unsafe.Add(unsafe.Pointer(definition), unsafe.Offsetof(definition.DamageCoeffOrArmor64)) {
+			if reads[0].Address != unsafe.Add(unsafe.Pointer(item), unsafe.Offsetof(item.ObjClass)) || reads[1].Address != unsafe.Add(unsafe.Pointer(item), unsafe.Offsetof(item.TypeInd)) || reads[2].Address != unsafe.Add(unsafe.Pointer(definition), unsafe.Offsetof(definition.DamageCoefficientOrArmor)) {
 				t.Fatal("full native field addresses")
 			}
 			calls++
@@ -105,7 +105,7 @@ func TestArmorCoefficientCachedReads415BD0(t *testing.T) {
 	definition, freeDefinition := alloc.NewHigh(server.Modifier{})
 	defer freeDefinition()
 	for _, call := range []func(unsafe.Pointer) float64{armorCoefficientNative415BD0, cfixture.ArmorCoefficientActualC415BD0} {
-		item.ObjClass, item.TypeInd, definition.DamageCoeffOrArmor64 = object.ClassArmor, 0xffff, -0.25
+		item.ObjClass, item.TypeInd, definition.DamageCoefficientOrArmor = object.ClassArmor, 0xffff, -0.25
 		pop := pushArmorCoefficientObserver415BD0(&armorCoefficientObserver415BD0{
 			Read: func(read armorCoefficientRead415BD0) {
 				switch read.Site {
@@ -114,7 +114,7 @@ func TestArmorCoefficientCachedReads415BD0(t *testing.T) {
 				case 0x415bdf:
 					item.TypeInd = 1
 				case 0x415bf0:
-					definition.DamageCoeffOrArmor64 = 0.75
+					definition.DamageCoefficientOrArmor = 0.75
 				}
 			},
 			Lookup: func(typ uint16) unsafe.Pointer {
@@ -148,13 +148,13 @@ func TestArmorCoefficientDefaultLookup415BD0(t *testing.T) {
 	*item = server.Object{ObjClass: object.ClassArmor, TypeInd: 0x8001}
 	defer freeItem()
 	first, freeFirst := alloc.NewHigh(server.Modifier{})
-	*first = server.Modifier{TypeInd: 0x8001, DamageCoeffOrArmor64: 0.125}
+	*first = server.Modifier{TypeInd: 0x8001, DamageCoefficientOrArmor: 0.125}
 	defer freeFirst()
 	last, freeLast := alloc.NewHigh(server.Modifier{})
-	*last = server.Modifier{TypeInd: 0x8001, DamageCoeffOrArmor64: 0.75}
+	*last = server.Modifier{TypeInd: 0x8001, DamageCoefficientOrArmor: 0.75}
 	defer freeLast()
-	first.Next80 = last
-	srv.Modif.Dword_5d4594_251608 = first
+	first.Next = last
+	srv.Modif.ArmorDefinitions_611C6C = first
 	for _, call := range []func(unsafe.Pointer) float64{armorCoefficientNative415BD0, cfixture.ArmorCoefficientActualC415BD0} {
 		for _, class := range []object.Class{0, object.ClassMonster, object.ClassArmor, object.Class(0xffffffff)} {
 			item.ObjClass, item.TypeInd = class, 0x8001
@@ -176,7 +176,7 @@ func TestArmorCoefficientDefaultLookup415BD0(t *testing.T) {
 
 func TestArmorCoefficientPinnedGoHeap415BD0(t *testing.T) {
 	item := &server.Object{ObjClass: object.ClassArmor, TypeInd: 0xffff}
-	definition := &server.Modifier{DamageCoeffOrArmor64: math.Float32frombits(1)}
+	definition := &server.Modifier{DamageCoefficientOrArmor: math.Float32frombits(1)}
 	var pin runtime.Pinner
 	pin.Pin(item)
 	pin.Pin(definition)

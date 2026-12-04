@@ -50,9 +50,9 @@ func pinPlayerAttackProjectilePointers538960(
 func TestPlayerAttackProjectileApplyEffects539F40MatchesOriginalSlots(t *testing.T) {
 	recoilIdentity := unsafe.Pointer(uintptr(0x1234))
 	speedIdentity := unsafe.Pointer(uintptr(0x5678))
-	ignored := &server.ModifierEff{Attack40: server.ModifierEffFnc{Fnc: speedIdentity}}
-	recoil := &server.ModifierEff{AttackPreHit52: server.ModifierEffFnc{Fnc: recoilIdentity}}
-	speed := &server.ModifierEff{Attack40: server.ModifierEffFnc{Fnc: speedIdentity}}
+	ignored := &server.ModifierEff{Attack: server.ModifierEffFnc{Callback: speedIdentity}}
+	recoil := &server.ModifierEff{AttackPreHit: server.ModifierEffFnc{Callback: recoilIdentity}}
+	speed := &server.ModifierEff{Attack: server.ModifierEffFnc{Callback: speedIdentity}}
 	weaponData := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{
 		ignored, nil, recoil, speed,
 	}}
@@ -116,7 +116,7 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 	modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
 	unit.UpdateData = unsafe.Pointer(update)
 	unit.InvFirstItem = weapon
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 
 	projectileData := &server.ChakramUpdateData{}
 	projectileAttrs := &server.ModifierInitData{}
@@ -273,7 +273,7 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 			unit.InvFirstItem = weapon
 			unit.UpdateData = unsafe.Pointer(update)
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
-			srv.Modif.Dword_5d4594_251600 = modifier
+			srv.Modif.WeaponDefinitions_611C64 = modifier
 
 			collide := &server.ArrowCollideData{}
 			projectileAttrs := &server.ModifierInitData{}
@@ -420,7 +420,7 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 	unit.InvFirstItem = weapon
 	unit.UpdateData = unsafe.Pointer(update)
 	modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 
 	collide := &server.ArrowCollideData{}
 	projectile := &server.Object{SpeedCur: 11, CollideData: unsafe.Pointer(collide)}

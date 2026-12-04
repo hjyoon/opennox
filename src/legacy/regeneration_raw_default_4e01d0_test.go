@@ -123,7 +123,7 @@ func (g regenerationRawDefaultGraph4E01D0) prepare(t *testing.T, types map[strin
 	if armor != "" {
 		g.item.TypeInd, g.item.ObjClass = types[armor], object.ClassArmor
 	}
-	*g.effect = server.ModifierEff{Update100: server.ModifierEffFnc{Val: rate}}
+	*g.effect = server.ModifierEff{Update: server.ModifierEffFnc{IntArg: rate}}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, pointer := range []unsafe.Pointer{unsafe.Pointer(g.owner), unsafe.Pointer(g.item), unsafe.Pointer(g.health), unsafe.Pointer(g.effect)} {
 			if uintptr(pointer) <= math.MaxUint32 {

@@ -181,7 +181,7 @@ func TestE2ECombatTraceWritesOnlyOwnedEvidence(t *testing.T) {
 			if sel, ok := node.Fun.(*ast.SelectorExpr); ok {
 				switch sel.Sel.Name {
 				case "Class", "Has", "HasAny", "Pointer", "Float32bits", "UpdateDataPlayer", "UpdateDataMonster", "Info", "Field2239",
-					"Getenv", "Printf", "HostUnit", "Frame", "TickRate", "Index", "Marshal", "Nox_xxx_getProjectileClassById413250":
+					"Getenv", "Printf", "HostUnit", "Frame", "TickRate", "Index", "Marshal", "WeaponDefinitionByType_413250":
 				default:
 					t.Errorf("observer calls gameplay/input/RNG mutation: %s", sel.Sel.Name)
 				}

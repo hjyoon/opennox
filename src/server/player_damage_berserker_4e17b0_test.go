@@ -60,7 +60,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeDefenseTail(t *testing.T) {
 	source.BuffsPower[damageVampirismEnchant4E0B30] = 2
 	source.PosVec, target.PosVec = types.Ptf(30.5, 31.5), types.Ptf(40.5, 41.5)
 	target.Buffs = 1<<playerDamageInvisibleEnchant4E17B0 | 1<<playerDamageShieldEnchant4E17B0 | 1<<ENCHANT_SHOCK
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	carry := damageArmorCarryFixture4E17B0(0.25)
 	armor := &Object{
 		ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,

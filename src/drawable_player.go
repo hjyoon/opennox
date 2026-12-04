@@ -427,19 +427,19 @@ func sub_4B8CA0(earr *server.EquipArmorData, bit uint32) {
 		return
 	}
 	id := c.Server.Armor.Sub_415CD0(bit)
-	m := c.Server.Modif.Nox_xxx_equipClothFindDefByTT413270(id)
+	m := c.Server.Modif.ArmorDefinitionByType_413270(id)
 	if m == nil {
 		return
 	}
 	for i := 1; i <= 6; i++ {
-		cl := m.Colors12[i]
+		cl := m.Colors[i]
 		c.r.Data().SetMaterialRGB(i, int(cl.R), int(cl.G), int(cl.B))
 	}
 	inds := m.ColorIndexes()
 	for i := 0; i < 4; i++ {
 		p := found.Field4[i]
 		if p != nil {
-			cl := (*server.ModifierEff)(p).Color24
+			cl := (*server.ModifierEff)(p).Color
 			c.r.Data().SetMaterialRGB(int(inds[i]), int(cl.R), int(cl.G), int(cl.B))
 		}
 	}

@@ -57,7 +57,7 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 		return w.C()
 	},
 	ArmorDefinition: func(kind uint16) *server.Modifier {
-		return GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(kind))
+		return GetServer().S().Modif.ArmorDefinitionByType_413270(int(kind))
 	},
 	CompareNames: compareLegacyStringWide,
 }

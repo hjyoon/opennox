@@ -15,15 +15,15 @@ func TestFireProtectionNative4DFE40ModifierSpellAndCaps(t *testing.T) {
 		ObjClass: object.ClassArmor,
 		ObjFlags: object.FlagEquipped,
 		InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{
-			{Engage112: marker, EngageFloat120: 0.2},
-			{Engage112: other, EngageFloat120: 10},
+			{Engage: marker, EngageFloatArg: 0.2},
+			{Engage: other, EngageFloatArg: 10},
 		}}),
 	}
 	second := &Object{
 		ObjClass: object.ClassWeapon,
 		ObjFlags: object.FlagEquipped,
 		InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{
-			{Engage112: marker, EngageFloat120: 0.1},
+			{Engage: marker, EngageFloatArg: 0.1},
 		}}),
 	}
 	first.InvNextItem = second
@@ -47,7 +47,7 @@ func TestFireProtectionNative4DFE40ModifierSpellAndCaps(t *testing.T) {
 		t.Fatalf("result bits/calls = %#016x/%d, want %#016x/1", math.Float64bits(got), balanceCalls, math.Float64bits(want))
 	}
 
-	second.InitDataModifier().Modifiers[0].EngageFloat120 = 0.4
+	second.InitDataModifier().Modifiers[0].EngageFloatArg = 0.4
 	got = fireProtectionNative4DFE40(unit, marker, func(string, int32) float64 { return 0.25 })
 	want = float64(math.Float32frombits(fireProtectionFinalLimitBits))
 	if math.Float64bits(got) != math.Float64bits(want) {
@@ -65,7 +65,7 @@ func TestFireProtectionNative4DFE40NilAndIdentityGates(t *testing.T) {
 	unit := &Object{
 		ObjClass: object.ClassArmor,
 		InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{
-			{EngageFloat120: 0.5},
+			{EngageFloatArg: 0.5},
 		}}),
 	}
 	if got := fireProtectionNative4DFE40(unit, nil, func(string, int32) float64 {

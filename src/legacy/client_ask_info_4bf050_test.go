@@ -139,7 +139,7 @@ func TestClientAskInfo4BF050NativeLayoutAndPrettyFallback(t *testing.T) {
 		wantOffsets = []uintptr{120, 124, 128, 560, 16}
 	}
 	gotOffsets := []uintptr{unsafe.Offsetof(dr.TypeIDVal), unsafe.Offsetof(dr.ObjClass),
-		unsafe.Offsetof(dr.ObjSubClass), unsafe.Offsetof(dr.Union), unsafe.Offsetof(server.Modifier{}.Desc8)}
+		unsafe.Offsetof(dr.ObjSubClass), unsafe.Offsetof(dr.Union), unsafe.Offsetof(server.Modifier{}.DescriptionPtr)}
 	if !reflect.DeepEqual(gotOffsets, wantOffsets) {
 		t.Fatalf("native fields = %v, want %v", gotOffsets, wantOffsets)
 	}
@@ -187,7 +187,7 @@ func TestClientAskInfo4BF050EquipmentLanguageOrderAndDescriptions(t *testing.T) 
 			f.dr.TypeIDVal, f.dr.ObjClass = 1170, object.ClassWeapon
 			def, free := alloc.NewHigh(server.Modifier{})
 			t.Cleanup(free)
-			def.Desc8 = alloc.InternCString16("SWORD")
+			def.DescriptionPtr = alloc.InternCString16("SWORD")
 			f.d.weaponDef = func(uint32) *server.Modifier { return def }
 			f.d.language = func() int { return tc.lang }
 			item := f.dr.UnionItem()
@@ -205,7 +205,7 @@ func TestClientAskInfo4BF050EquipmentLanguageOrderAndDescriptions(t *testing.T) 
 		for mask := 0; mask < 16; mask++ {
 			f := newTooltipFixture4BF050(t)
 			f.dr.ObjClass = object.ClassArmor
-			f.d.armorDef = func(uint32) *server.Modifier { return &server.Modifier{Desc8: alloc.InternCString16("BASE")} }
+			f.d.armorDef = func(uint32) *server.Modifier { return &server.Modifier{DescriptionPtr: alloc.InternCString16("BASE")} }
 			f.d.language = func() int { return lang }
 			m := f.modifier("", "", "WRONG")
 			fields := []*unsafe.Pointer{&f.dr.UnionItem().EffectivenessModifier, &f.dr.UnionItem().MaterialModifier,
@@ -235,7 +235,7 @@ func TestClientAskInfo4BF050EquipmentLanguageOrderAndDescriptions(t *testing.T) 
 	}
 	f := newTooltipFixture4BF050(t)
 	f.dr.ObjClass = object.ClassArmor
-	f.d.armorDef = func(uint32) *server.Modifier { return &server.Modifier{Desc8: alloc.InternCString16("BASE")} }
+	f.d.armorDef = func(uint32) *server.Modifier { return &server.Modifier{DescriptionPtr: alloc.InternCString16("BASE")} }
 	m, free := alloc.NewHigh(server.ModifierEff{})
 	t.Cleanup(free)
 	u := f.dr.UnionItem()
@@ -273,7 +273,7 @@ func TestClientAskInfo4BF050EquipmentMasksLiveReadsAndMissingDefinition(t *testi
 			if masked {
 				f.dr.ObjSubClass = object.SubClass(0x7800000)
 			}
-			def := &server.Modifier{Desc8: alloc.InternCString16("BASE")}
+			def := &server.Modifier{DescriptionPtr: alloc.InternCString16("BASE")}
 			f.d.weaponDef = func(uint32) *server.Modifier { return def }
 			f.d.armorDef = f.d.weaponDef
 			f.dr.UnionItem().EffectivenessModifier = f.modifier("POWER", "", "").C()
@@ -288,11 +288,11 @@ func TestClientAskInfo4BF050EquipmentMasksLiveReadsAndMissingDefinition(t *testi
 	}
 	f := newTooltipFixture4BF050(t)
 	f.dr.ObjClass, f.dr.ObjSubClass = object.ClassWeapon, object.SubClass(0x7800000)
-	def := &server.Modifier{Desc8: alloc.InternCString16("BASE")}
+	def := &server.Modifier{DescriptionPtr: alloc.InternCString16("BASE")}
 	f.d.weaponDef = func(uint32) *server.Modifier { f.dr.ObjClass = 0; return def }
 	f.dr.UnionItem().EffectivenessModifier = f.modifier("LIVE", "", "").C()
 	f.d.language = func() int {
-		def.Desc8 = alloc.InternCString16("REPLACEMENT")
+		def.DescriptionPtr = alloc.InternCString16("REPLACEMENT")
 		(*client.DrawableUnionItem)(unsafe.Pointer(&f.dr.Union)).EffectivenessModifier = nil
 		return 8
 	}
@@ -420,7 +420,7 @@ func TestClientAskInfo4BF050CEntryHighPointersAndRawUTF16(t *testing.T) {
 	f.dr.ObjClass = object.ClassWeapon
 	base, free := alloc.CloneSliceHigh([]uint16{0xD800, 0xAC00, 0})
 	t.Cleanup(free)
-	f.d.weaponDef = func(uint32) *server.Modifier { return &server.Modifier{Desc8: &base[0]} }
+	f.d.weaponDef = func(uint32) *server.Modifier { return &server.Modifier{DescriptionPtr: &base[0]} }
 	call()
 	if !reflect.DeepEqual(f.buf[:3], base) {
 		t.Fatalf("raw UTF-16 units changed: %x want=%x", f.buf[:3], base)

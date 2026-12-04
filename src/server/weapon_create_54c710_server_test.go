@@ -47,7 +47,7 @@ func TestWeaponCreate54C710NativeLayouts(t *testing.T) {
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantInitData},
 		{"Object.UseData", unsafe.Offsetof(Object{}.UseData), wantUseData},
 		{"Modifier size", unsafe.Sizeof(Modifier{}), wantModifierSize},
-		{"Modifier.Durability52", unsafe.Offsetof(Modifier{}.Durability52), wantDurability},
+		{"Modifier.Durability", unsafe.Offsetof(Modifier{}.Durability), wantDurability},
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantInitSize},
 		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantInitField16},
 		{"AmmoUseData size", unsafe.Sizeof(AmmoUseData{}), 3},
@@ -80,7 +80,7 @@ func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 		InitData:    unsafe.Pointer(initData),
 		UseData:     UseDataPtr{Ptr: unsafe.Pointer(useData)},
 	}
-	definition := &Modifier{TypeInd: 12, Durability52: 0xabcd0003}
+	definition := &Modifier{TypeInd: 12, Durability: 0xabcd0003}
 	vampirism := new(ModifierEff)
 	lightning := new(ModifierEff)
 	cache := new(weaponCreateTypeCache54C710)
@@ -175,8 +175,8 @@ func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 	if obj.TypeInd != 12 || obj.Field1_2 != 0x789a || obj.InitData != unsafe.Pointer(initData) || obj.UseData.Ptr != unsafe.Pointer(useData) {
 		t.Fatalf("neighboring object fields changed")
 	}
-	if definition.Durability52 != 0xabcd0003 {
-		t.Fatalf("definition durability changed: %#x", definition.Durability52)
+	if definition.Durability != 0xabcd0003 {
+		t.Fatalf("definition durability changed: %#x", definition.Durability)
 	}
 	runtime.KeepAlive(obj)
 	runtime.KeepAlive(health)

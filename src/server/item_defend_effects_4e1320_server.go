@@ -15,7 +15,7 @@ func ItemDefendEffects4E1320(target, source, weapon *Object, damage *int32, typ 
 		flags:       func(obj *Object) uint32 { return uint32(obj.ObjFlags) },
 		initData:    func(obj *Object) *ModifierInitData { return obj.InitDataModifier() },
 		modifier:    func(initData *ModifierInitData, slot int) *ModifierEff { return initData.Modifiers[slot] },
-		hasDefend:   func(effect *ModifierEff) bool { return effect.Defend76.Fnc != nil },
+		hasDefend:   func(effect *ModifierEff) bool { return effect.Defend.Callback != nil },
 		loadDamage:  func() int32 { return *damage },
 		storeDamage: func(value int32) { *damage = value },
 		applyDefend: r.ApplyDefend,

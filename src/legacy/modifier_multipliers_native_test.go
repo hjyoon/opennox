@@ -92,8 +92,8 @@ func replayModifierMultipliers(
 			value := math.Float32frombits(row.Inputs.ValueBits)
 			if row.Function == "ProjectileSpeedEffect" && projectileCases {
 				*effect = server.ModifierEff{
-					Attack40: server.ModifierEffFnc{Valf: coefficient},
-					Defend76: server.ModifierEffFnc{Valf: -6},
+					Attack: server.ModifierEffFnc{FloatArg: coefficient},
+					Defend: server.ModifierEffFnc{FloatArg: -6},
 				}
 				*projectile = server.Object{SpeedCur: value, SpeedBase: 27.5, NetCode: 0x3011}
 				if got := modifierProjectileSpeedCallNative4E09B0(effect, projectile); got != projectile ||
@@ -108,11 +108,11 @@ func replayModifierMultipliers(
 				}
 				output.value, output.guard = value, 0x61b3a97d
 				*effect = server.ModifierEff{
-					Attack40: server.ModifierEffFnc{Valf: 0.25},
-					Defend76: server.ModifierEffFnc{Valf: coefficient},
+					Attack: server.ModifierEffFnc{FloatArg: 0.25},
+					Defend: server.ModifierEffFnc{FloatArg: coefficient},
 				}
 				if row.Function == "DamageMultiplierEffect" {
-					effect.Attack40.Valf, effect.Defend76.Valf = coefficient, -6
+					effect.Attack.FloatArg, effect.Defend.FloatArg = coefficient, -6
 				}
 				if got := call(effect, &output.value); got != &output.value || row.ReturnPointer != "value" || output.guard != 0x61b3a97d {
 					t.Fatal("native scalar callback changed identity or adjacent data")
@@ -136,8 +136,8 @@ func replayModifierMultipliers(
 
 func TestModifierNativeMultipliersKeepUnpinnedStorage(t *testing.T) {
 	effect := server.ModifierEff{
-		Attack40: server.ModifierEffFnc{Valf: 2},
-		Defend76: server.ModifierEffFnc{Valf: 0.25},
+		Attack: server.ModifierEffFnc{FloatArg: 2},
+		Defend: server.ModifierEffFnc{FloatArg: 0.25},
 	}
 	projectile := server.Object{SpeedCur: 4}
 	server.CallModifierAttackEffect(ProjectileSpeedEffectPointer4E09B0(), &effect, nil, nil, nil, unsafe.Pointer(&projectile))

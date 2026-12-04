@@ -83,10 +83,10 @@ func TestPlayerDamageNPCMonsterSelfStrikeNative4E17B0HPAndDurability(t *testing.
 				*sourceUD, *initData, *itemUD = server.MonsterUpdateData{}, server.ModifierInitData{}, server.WeaponArmorUpdateData{}
 				*player, *playerUD = server.Player{PlayerInd: 7}, server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 				*npcHP, *itemHP = server.HealthData{Cur: 60, Max: 60}, server.HealthData{Cur: 100, Max: 100}
-				*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoeffOrArmor64: absorption}
-				previousArmorDef := s.Modif.Dword_5d4594_251608
-				s.Modif.Dword_5d4594_251608 = armorDef
-				t.Cleanup(func() { s.Modif.Dword_5d4594_251608 = previousArmorDef })
+				*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: absorption}
+				previousArmorDef := s.Modif.ArmorDefinitions_611C6C
+				s.Modif.ArmorDefinitions_611C6C = armorDef
+				t.Cleanup(func() { s.Modif.ArmorDefinitions_611C6C = previousArmorDef })
 				target.ObjClass, target.ObjSubClass, target.Material = object.ClassMonster, 0x11012, 0x4000
 				target.UpdateData, target.HealthData = unsafe.Pointer(ud), npcHP
 				source.ObjClass, source.UpdateData, source.PrevPos = object.ClassMonster, unsafe.Pointer(sourceUD), types.Ptf(-20, 7)

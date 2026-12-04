@@ -18,7 +18,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 			t.Run(fmt.Sprintf("player-target-%t/%s", playerTarget, typ), func(t *testing.T) {
 				target, source := defaultDamageElectricSelfFixture4E0B30(t, playerTarget, true)
 				target.Buffs = 1<<defaultDamageShieldEnchant4E0B30 | 1<<defaultDamageShockEnchant4E0B30
-				modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier, nil}})}
 				target.InvFirstItem = armor
 				var events []string

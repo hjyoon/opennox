@@ -47,8 +47,8 @@ func TestPlayerCheckStrengthExport4F3180PreservesNativePointersAndIgnoresCheat(t
 	item.ObjClass = object.ClassWeapon
 	item.TypeInd = 0xbeef
 	definition.TypeInd = 0xbeef
-	definition.ReqStrength60 = 30
-	srv.Modif.Dword_5d4594_251600 = definition
+	definition.RequiredStrength = 30
+	srv.Modif.WeaponDefinitions_611C64 = definition
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for index, pointer := range []unsafe.Pointer{

@@ -104,7 +104,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionOrder(t *testing.T) {
 			}
 			modifier := &ModifierEff{}
 			armor := damageMeleeArmorFixture4E17B0(target, 0, 0)
-			modifier.Defend76.Fnc = armor.Damage
+			modifier.Defend.Callback = armor.Damage
 			armor.InitDataModifier().Modifiers[2] = modifier
 			target.Buffs = 1 << defaultDamageShieldEnchant4E0B30
 			r := damageMeleeWorldRuntime4E0B30(t)

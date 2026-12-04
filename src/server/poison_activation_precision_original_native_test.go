@@ -100,8 +100,8 @@ func TestActivatePoisonPrecisionOriginal4EE7E0Native(t *testing.T) {
 			if want.Input.ModifierBits != nil {
 				unit.InvFirstItem = item
 				init.Modifiers[0] = modifier
-				modifier.Engage112 = unsafe.Pointer(token)
-				modifier.EngageFloat120 = math.Float32frombits(*want.Input.ModifierBits)
+				modifier.Engage = unsafe.Pointer(token)
+				modifier.EngageFloatArg = math.Float32frombits(*want.Input.ModifierBits)
 			}
 			if want.Input.Buff {
 				unit.Buffs = 1 << 18

@@ -23,7 +23,7 @@ func TestRegenerationUpdate4E01D0NativeCallback(t *testing.T) {
 	defer freeEffect()
 	owner.HealthData = health
 	item.InvHolder = owner
-	effect.Update100 = server.ModifierEffFnc{Fnc: regenerationEffectPointerNative4E01D0(), Val: 60}
+	effect.Update = server.ModifierEffFnc{Callback: regenerationEffectPointerNative4E01D0(), IntArg: 60}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{owner.CObj(), item.CObj(), effect.C(), unsafe.Pointer(health)} {
 			if uintptr(ptr) <= 0xffffffff {
@@ -49,7 +49,7 @@ func TestRegenerationUpdate4E01D0NativeCallback(t *testing.T) {
 			health.Cur++
 		})
 	}
-	ccall.CallVoidPtr3(effect.Update100.Fnc, effect.C(), item.CObj(), nil)
+	ccall.CallVoidPtr3(effect.Update.Callback, effect.C(), item.CObj(), nil)
 	if calls != 1 || health.Cur != 150 {
 		t.Fatalf("heals/HP=%d/%d, want 1/150", calls, health.Cur)
 	}
@@ -58,7 +58,7 @@ func TestRegenerationUpdate4E01D0NativeCallback(t *testing.T) {
 func TestItemsApplyUpdateEffect4FA490NativeRegeneration(t *testing.T) {
 	health := &server.HealthData{Cur: 149, Max: 150}
 	owner := &server.Object{HealthData: health}
-	effect := &server.ModifierEff{Update100: server.ModifierEffFnc{Fnc: regenerationEffectPointerNative4E01D0(), Val: 60}}
+	effect := &server.ModifierEff{Update: server.ModifierEffFnc{Callback: regenerationEffectPointerNative4E01D0(), IntArg: 60}}
 	attrs := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{2: effect}}
 	item := &server.Object{
 		InvHolder: owner,

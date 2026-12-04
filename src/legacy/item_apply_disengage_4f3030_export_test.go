@@ -38,9 +38,9 @@ func TestItemApplyDisengageExport4F3030InvokesNativeCallbacks(t *testing.T) {
 	pin.Pin(fireProtect)
 	defer pin.Unpin()
 
-	brilliance.Disengage116 = modifierDisengagePointerNative4DFBB0(8)
-	fireProtect.Disengage116 = modifierDisengagePointerNative4DFBB0(1)
-	if brilliance.Disengage116 == nil || fireProtect.Disengage116 == nil {
+	brilliance.Disengage = modifierDisengagePointerNative4DFBB0(8)
+	fireProtect.Disengage = modifierDisengagePointerNative4DFBB0(1)
+	if brilliance.Disengage == nil || fireProtect.Disengage == nil {
 		t.Fatal("registered native disengage callback pointer is nil")
 	}
 	attrs.Modifiers[2] = brilliance

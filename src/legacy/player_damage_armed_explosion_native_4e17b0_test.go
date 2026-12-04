@@ -79,10 +79,10 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 						}
 						armor.TypeInd, armor.ObjClass, armor.ObjFlags, armor.Material = 301, object.ClassArmor, object.FlagEquipped|object.FlagEnabled, 0x4000
 						armor.InitData, armor.UpdateData, armor.HealthData, armor.InvHolder, armor.Damage = unsafe.Pointer(ainit), unsafe.Pointer(au), ahp, v, srv.Types.ByID("NativeArmedExplosionArmorDamage").Damage
-						*def = server.Modifier{TypeInd: 301, DamageCoeffOrArmor64: .5}
-						beforeDef := srv.Modif.Dword_5d4594_251608
-						srv.Modif.Dword_5d4594_251608 = def
-						defer func() { srv.Modif.Dword_5d4594_251608 = beforeDef }()
+						*def = server.Modifier{TypeInd: 301, DamageCoefficientOrArmor: .5}
+						beforeDef := srv.Modif.ArmorDefinitions_611C6C
+						srv.Modif.ArmorDefinitions_611C6C = def
+						defer func() { srv.Modif.ArmorDefinitions_611C6C = beforeDef }()
 						v.TeamVal.ID, a.TeamVal.ID = 2, 1
 						if !srv.IsEnemyTo(v, a) {
 							t.Fatal("real hostile service")

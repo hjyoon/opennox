@@ -75,10 +75,10 @@ func rewardArmorNative4F0E80(stage uint32, deps rewardArmorNativeDeps4F0E80) *Ob
 			return deps.modifierTable(table)[index].ExcludeArmor
 		},
 		loadModifierAllowArmor: func(table rewardArmorModifierTable4F0E80, index int) uint32 {
-			return deps.modifierTable(table)[index].Modifier.AllowArmor32
+			return deps.modifierTable(table)[index].Modifier.AllowedArmorMask
 		},
 		loadModifierAllowPos: func(table rewardArmorModifierTable4F0E80, index int) uint32 {
-			return deps.modifierTable(table)[index].Modifier.AllowPos36
+			return deps.modifierTable(table)[index].Modifier.AllowedSlotMask
 		},
 		applyModifiers: func(object *Object, modifiers [4]*ModifierEff) {
 			deps.applyModifiers(object, &ModifierInitData{Modifiers: modifiers})

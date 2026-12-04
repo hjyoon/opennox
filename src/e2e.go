@@ -6752,7 +6752,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 				defend := 0
 				if item.InitData != nil && item.Class().HasAny(object.ClassWeapon|object.ClassArmor|object.ClassWand) {
 					for _, modifier := range item.InitDataModifier().Modifiers {
-						if modifier != nil && modifier.Defend76.Fnc != nil {
+						if modifier != nil && modifier.Defend.Callback != nil {
 							defend++
 						}
 					}
@@ -7861,14 +7861,14 @@ func (sc *e2eScenario) GrantEngageItem(typeID, modifierName string, mask uint32,
 			e2eError(fmt.Errorf("engage-item fixture type %q is not unique: inventory count = %d", typeID, beforeCount))
 			return
 		}
-		modifierID := noxServer.Modif.Nox_xxx_modifGetIdByName413290(modifierName)
-		modifier := noxServer.Modif.Nox_xxx_modifGetDescById413330(modifierID)
-		if modifier == nil || modifier.Name() != modifierName || modifier.Engage112 == nil {
+		modifierID := noxServer.Modif.ModifierEffectIndexByName_413290(modifierName)
+		modifier := noxServer.Modif.ModifierEffectByIndex_413330(modifierID)
+		if modifier == nil || modifier.Name() != modifierName || modifier.Engage == nil {
 			e2eError(fmt.Errorf("engage modifier %q is unavailable: id=%d modifier=%p callback=%p", modifierName, modifierID, modifier, func() unsafe.Pointer {
 				if modifier == nil {
 					return nil
 				}
-				return modifier.Engage112
+				return modifier.Engage
 			}()))
 			return
 		}
@@ -7916,7 +7916,7 @@ func (sc *e2eScenario) GrantEngageItem(typeID, modifierName string, mask uint32,
 		e2e.engageOwnerMask = mask
 		e2e.engageOwnerMaskBefore = beforeMask
 		e2eLog.Printf("ENGAGE ITEM GRANTED: item=%s object=%p modifier=%s modifier_object=%p callback=%p owner=%p mask_before=%#x mask_expected=%#x",
-			typeID, item, modifierName, modifier, modifier.Engage112, owner, beforeMask, beforeMask|mask)
+			typeID, item, modifierName, modifier, modifier.Engage, owner, beforeMask, beforeMask|mask)
 	})
 }
 
@@ -7971,7 +7971,7 @@ func (sc *e2eScenario) AssertEngageItemEquipped(name string) {
 			return
 		}
 		e2eLog.Printf("ENGAGE ITEM EQUIPPED: item=%s object=%p modifier=%s modifier_object=%p callback=%p owner=%p equipped_weapon=%p mask=%#x",
-			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Engage112, owner, update.EquippedWeapon, owner.EquipmentEnchantFlags)
+			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Engage, owner, update.EquippedWeapon, owner.EquipmentEnchantFlags)
 	})
 }
 
@@ -8025,7 +8025,7 @@ func (sc *e2eScenario) AssertEngageItemDequipped(name string) {
 			return
 		}
 		e2eLog.Printf("ENGAGE ITEM DEQUIPPED: item=%s object=%p modifier=%s modifier_object=%p callback=%p owner=%p equipped_weapon=%p mask=%#x",
-			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Disengage116, owner, update.EquippedWeapon, owner.EquipmentEnchantFlags)
+			e2e.engageItemTypeID, item, e2e.engageModifier.Name(), e2e.engageModifier, e2e.engageModifier.Disengage, owner, update.EquippedWeapon, owner.EquipmentEnchantFlags)
 	})
 }
 

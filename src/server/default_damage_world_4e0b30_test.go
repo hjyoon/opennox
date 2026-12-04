@@ -250,7 +250,7 @@ func TestDefaultDamageWorld4E0B30ScriptedMonsterCrushTail(t *testing.T) {
 		PrevPos: types.Pointf{X: 70, Y: 80},
 	}
 	weapon := &Object{TypeInd: 110, ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(&ModifierInitData{})}
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	init := &ModifierInitData{}
 	init.Modifiers[2] = modifier
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}
@@ -425,7 +425,7 @@ func TestDefaultDamageWorld4E0B30InvulnerableCadence(t *testing.T) {
 
 func TestDefaultDamageWorld4E0B30RejectsModifiedWeaponBeforeMutation(t *testing.T) {
 	callbackMarker := uint32(0x4e13b0)
-	modifier := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(&callbackMarker)}}
+	modifier := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(&callbackMarker)}}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, modifier}}
 	target := &Object{ObjClass: object.ClassObstacle}
 	source := &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 7, Y: 8}}
@@ -463,8 +463,8 @@ func TestDefaultDamageWorld4E0B30RejectsModifiedWeaponBeforeMutation(t *testing.
 func TestDefaultDamageWorld4E0B30AppliesWeaponPreDamageInSlotOrder(t *testing.T) {
 	firstMarker := uint32(1)
 	secondMarker := uint32(2)
-	first := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(&firstMarker)}}
-	second := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(&secondMarker)}}
+	first := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(&firstMarker)}}
+	second := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(&secondMarker)}}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, first, nil, second}}
 	target := &Object{ObjClass: object.ClassObstacle}
 	source := &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 7, Y: 8}}

@@ -29,7 +29,7 @@ func TestTeamMaterialObjectIndex4ECBD0NativeLayout(t *testing.T) {
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
 		{"ModifierInitData.Modifiers[1]", unsafe.Sizeof((*ModifierEff)(nil)), wantSecondModifier},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
-		{"ModifierEff.name0", unsafe.Offsetof(ModifierEff{}.name0), 0},
+		{"ModifierEff.name", unsafe.Offsetof(ModifierEff{}.name), 0},
 	}
 	for _, check := range checks {
 		if check.got != check.want {

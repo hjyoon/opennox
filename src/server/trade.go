@@ -1340,7 +1340,7 @@ func (s *Server) shopDefinitionModifiers50E970(def *ShopkeeperItemDefinition) ([
 		if !present {
 			continue
 		}
-		modifier := s.Modif.Nox_xxx_modifGetDescById413330(id)
+		modifier := s.Modif.ModifierEffectByIndex_413330(id)
 		if modifier == nil {
 			return modifiers, false
 		}

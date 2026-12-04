@@ -37,7 +37,7 @@ func (f *e2ePlayerRegenerationFixture) prepare() {
 	f.unit, f.item, f.modifier = noxServer.Players.HostUnit(), e2e.engageItem, e2e.engageModifier
 	if f.unit == nil || f.unit != e2e.engageOwner || f.unit.HealthData == nil || f.unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 		f.item == nil || f.item.InvHolder != f.unit || !f.item.Flags().Has(object.FlagEquipped) || f.unit.UpdateDataPlayer().EquippedWeapon != f.item ||
-		f.modifier == nil || f.modifier.Name() != "Regeneration1" || f.modifier.Update100.Fnc == nil || f.unit.EquipmentEnchantFlags&0x20 == 0 {
+		f.modifier == nil || f.modifier.Name() != "Regeneration1" || f.modifier.Update.Callback == nil || f.unit.EquipmentEnchantFlags&0x20 == 0 {
 		e2eError(fmt.Errorf("regeneration requires the live stock Regeneration1 sword equipped through actual UI input"))
 		return
 	}
@@ -48,11 +48,11 @@ func (f *e2ePlayerRegenerationFixture) prepare() {
 	}
 	f.maximum, f.saved = f.unit.HealthData.Max, f.unit.HealthData.Cur
 	f.fps = noxServer.TickRate()
-	if f.maximum == 0 || f.fps == 0 || f.modifier.Update100.Val <= 0 {
-		e2eError(fmt.Errorf("invalid regeneration fixture HP/FPS/rate: %d/%d/%d", f.maximum, f.fps, f.modifier.Update100.Val))
+	if f.maximum == 0 || f.fps == 0 || f.modifier.Update.IntArg <= 0 {
+		e2eError(fmt.Errorf("invalid regeneration fixture HP/FPS/rate: %d/%d/%d", f.maximum, f.fps, f.modifier.Update.IntArg))
 		return
 	}
-	f.interval = uint32(f.modifier.Update100.Val) * f.fps / uint32(f.maximum)
+	f.interval = uint32(f.modifier.Update.IntArg) * f.fps / uint32(f.maximum)
 	f.passiveInterval = 300 * f.fps / uint32(f.maximum)
 	if f.interval == 0 || f.passiveInterval == 0 || uint64(f.fps)+3*uint64(f.interval) > 12000 {
 		e2eError(fmt.Errorf("stock regeneration cannot be observed in the bounded fixture: item/passive interval=%d/%d", f.interval, f.passiveInterval))
@@ -84,7 +84,7 @@ func (f *e2ePlayerRegenerationFixture) prepare() {
 		return
 	}
 	e2eLog.Printf("PLAYER REGEN PREPARED: owner=%p item=%p modifier=%p holder=%p callback=%p health=%d/%d frame=%d rate=%d interval=%d passive-interval=%d window=%d",
-		f.unit, f.item, f.modifier, f.item.InvHolder, f.modifier.Update100.Fnc, f.before, f.maximum, f.frame, f.modifier.Update100.Val,
+		f.unit, f.item, f.modifier, f.item.InvHolder, f.modifier.Update.Callback, f.before, f.maximum, f.frame, f.modifier.Update.IntArg,
 		f.interval, f.passiveInterval, f.window)
 }
 

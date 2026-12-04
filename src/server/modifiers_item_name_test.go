@@ -6,8 +6,8 @@ func TestModifierDescriptionPointersForItemName(t *testing.T) {
 	definitionDesc := uint16(0x1111)
 	modifierDesc := uint16(0x2222)
 	modifierIdentity := uint16(0x3333)
-	definition := &Modifier{Desc8: &definitionDesc}
-	modifier := &ModifierEff{desc8: &modifierDesc, identdesc16: &modifierIdentity}
+	definition := &Modifier{DescriptionPtr: &definitionDesc}
+	modifier := &ModifierEff{description: &modifierDesc, identifyDescription: &modifierIdentity}
 
 	if got := definition.Description16(); got != &definitionDesc {
 		t.Fatalf("definition description = %p, want %p", got, &definitionDesc)

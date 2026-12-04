@@ -63,11 +63,11 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 		ObjFlags: object.FlagEquipped, InvHolder: unit,
 	}
 	modifier := &server.Modifier{
-		TypeInd: uint32(weapon.TypeInd), ReqStrength60: 20,
-		DamageCoeffOrArmor64: 1.5, Range68: 40, DamageMin72: 10,
+		TypeInd: uint32(weapon.TypeInd), RequiredStrength: 20,
+		DamageCoefficientOrArmor: 1.5, Range: 40, MinimumDamage: 10,
 	}
 	unit.UpdateData, unit.InvFirstItem = unsafe.Pointer(update), weapon
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 	var pin runtime.Pinner
 	defer pin.Unpin()
 	pinPlayerAttackProjectilePointers538960(t, &pin,
@@ -197,9 +197,9 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 		ObjSubClass: object.SubClass(object.WeaponHammer),
 		ObjFlags:    object.FlagEquipped, InvHolder: unit,
 	}
-	modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd), Range68: 40}
+	modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd), Range: 40}
 	unit.UpdateData, unit.InvFirstItem = unsafe.Pointer(update), weapon
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 	var pin runtime.Pinner
 	defer pin.Unpin()
 	pinPlayerAttackProjectilePointers538960(t, &pin,

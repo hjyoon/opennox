@@ -40,7 +40,7 @@ func TestEffectRegeneration4E01D0TimingAndGates(t *testing.T) {
 			if tc.armor {
 				item.ObjClass = object.ClassArmor
 			}
-			effect := &ModifierEff{Update100: ModifierEffFnc{Val: tc.rate}}
+			effect := &ModifierEff{Update: ModifierEffFnc{IntArg: tc.rate}}
 			var healed int
 			r := regenerationRuntime4E01D0{
 				frame: func() uint32 { return tc.frame }, fps: func() uint32 { return tc.fps },
@@ -72,7 +72,7 @@ func TestEffectRegeneration4E01D0TimingAndGates(t *testing.T) {
 func TestEffectRegeneration4E01D0CachedOwnerFreshRateInputs(t *testing.T) {
 	owner := &Object{HealthData: &HealthData{Cur: 149, Max: 150}}
 	item := &Object{InvHolder: owner, ObjClass: object.ClassArmor}
-	effect := &ModifierEff{Update100: ModifierEffFnc{Val: 90}}
+	effect := &ModifierEff{Update: ModifierEffFnc{IntArg: 90}}
 	var events []string
 	frames, maxes, fpses := 0, 0, 0
 	r := regenerationRuntime4E01D0{
@@ -116,7 +116,7 @@ func TestEffectRegeneration4E01D0CachedOwnerFreshRateInputs(t *testing.T) {
 				t.Fatal("armor item")
 			}
 			events = append(events, "armor")
-			effect.Update100.Val = 900
+			effect.Update.IntArg = 900
 			return 0x4000
 		},
 		adjustHP: func(got *Object, delta int32) {
@@ -152,7 +152,7 @@ func TestEffectRegeneration4E01D0NullGatesAndArithmeticFaults(t *testing.T) {
 			}()
 			owner := &Object{HealthData: &HealthData{Cur: 149, Max: 150}}
 			maxCalls := 0
-			effectRegeneration4E01D0(&ModifierEff{Update100: ModifierEffFnc{Val: tc.rate}}, &Object{InvHolder: owner}, regenerationRuntime4E01D0{
+			effectRegeneration4E01D0(&ModifierEff{Update: ModifierEffFnc{IntArg: tc.rate}}, &Object{InvHolder: owner}, regenerationRuntime4E01D0{
 				frame: func() uint32 { return 36 }, fps: func() uint32 { return 30 }, hp: UnitGetHP4EE780,
 				maxHP: func(*Object) uint16 {
 					maxCalls++

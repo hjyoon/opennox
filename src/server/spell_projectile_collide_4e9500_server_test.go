@@ -73,9 +73,9 @@ func TestSpellProjectileWallReflect57B810NoBinary32ProductSpill(t *testing.T) {
 func TestSpellProjectileInversionNative4FA4F0(t *testing.T) {
 	var inversionMarker, wrongMarker byte
 	inversion := unsafe.Pointer(&inversionMarker)
-	weak := &ModifierEff{DefendCollide88: ModifierEffFnc{Fnc: inversion, Val: 0}}
-	wrong := &ModifierEff{DefendCollide88: ModifierEffFnc{Fnc: unsafe.Pointer(&wrongMarker), Val: 9}}
-	strong := &ModifierEff{DefendCollide88: ModifierEffFnc{Fnc: inversion, Val: 2}}
+	weak := &ModifierEff{DefendCollide: ModifierEffFnc{Callback: inversion, IntArg: 0}}
+	wrong := &ModifierEff{DefendCollide: ModifierEffFnc{Callback: unsafe.Pointer(&wrongMarker), IntArg: 9}}
+	strong := &ModifierEff{DefendCollide: ModifierEffFnc{Callback: inversion, IntArg: 2}}
 	firstData := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, weak, wrong}}
 	secondData := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, strong}}
 	second := &Object{ObjFlags: 0x100, ObjClass: 0x1000, InitData: unsafe.Pointer(secondData)}
@@ -85,7 +85,7 @@ func TestSpellProjectileInversionNative4FA4F0(t *testing.T) {
 	if got := spellProjectileInversionNative4FA4F0(target, projectile, inversion); got != 1 {
 		t.Fatalf("native inversion = %d, want 1", got)
 	}
-	strong.DefendCollide88.Val = math.MinInt32
+	strong.DefendCollide.IntArg = math.MinInt32
 	if got := spellProjectileInversionNative4FA4F0(target, projectile, inversion); got != 0 {
 		t.Fatalf("negative inversion = %d, want 0", got)
 	}

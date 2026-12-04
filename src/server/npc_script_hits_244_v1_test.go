@@ -175,7 +175,7 @@ func TestNPCScriptHits244V1GatesAndLateDefense(t *testing.T) {
 				}
 				world.BuffOff = func(*Object, EnchantID) { t.Fatal("nil hit removed buff") }
 				if gate == "late-defend-shield" {
-					modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+					modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 					init := &ModifierInitData{}
 					init.Modifiers[2] = modifier
 					npc.InvFirstItem = &Object{ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}

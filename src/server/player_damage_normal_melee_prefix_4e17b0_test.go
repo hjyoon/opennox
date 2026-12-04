@@ -185,7 +185,7 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				target, source, weapon, _ := normalMeleePrefixFixture4E17B0(t, playerSource, kind)
 				ud := target.UpdateDataPlayer()
 				armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.125)
-				modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				armor.InitDataModifier().Modifiers[1] = modifier
 				if tc.damage == 1 {
 					ud.Field21 = math.Float32bits(-0.5)
@@ -301,7 +301,7 @@ func TestPlayerDamageNormalMeleePrefixAdmission4E17B0(t *testing.T) {
 				case "armor damage":
 					r.DamageArmor = nil
 				case "armor modifier":
-					armor.InitDataModifier().Modifiers[1] = &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+					armor.InitDataModifier().Modifiers[1] = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				}
 				reason := ""
 				r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }

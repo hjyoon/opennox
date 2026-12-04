@@ -66,8 +66,8 @@ func TestDefaultDamageLateDefendNative4E0B30CDispatcher(t *testing.T) {
 			// health, update data or registered damage callback.
 			item.ObjClass, item.ObjFlags, item.InitData = 0, object.FlagEquipped, unsafe.Pointer(initData)
 			fns := playerDamageLateDefendFunctionsNative4E1320()
-			*first = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.armorMultiplier, Valf: 0.5}}
-			*second = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.grip}, DefendCollide88: server.ModifierEffFnc{Val: 0}}
+			*first = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.armorMultiplier, FloatArg: 0.5}}
+			*second = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.grip}, DefendCollide: server.ModifierEffFnc{IntArg: 0}}
 			initData.Modifiers[2], initData.Modifiers[3] = first, second
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(item), unsafe.Pointer(playerUpdate), unsafe.Pointer(monsterUpdate), unsafe.Pointer(sourceUpdate), unsafe.Pointer(player), unsafe.Pointer(health), unsafe.Pointer(initData), unsafe.Pointer(first), unsafe.Pointer(second)} {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
@@ -78,7 +78,7 @@ func TestDefaultDamageLateDefendNative4E0B30CDispatcher(t *testing.T) {
 				target.DamageSource != source || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageClaw) || target.PendingSyncMask != math.MaxUint32 {
 				t.Fatalf("C DefaultDamage ordered effects: HP=%d attribution=%p frame=%d", health.Cur, target.DamageSource, target.DamageFrame)
 			}
-			second.Defend76.Fnc, second.DefendCollide88.Val = fns.inversion, 0
+			second.Defend.Callback, second.DefendCollide.IntArg = fns.inversion, 0
 			if !objectDamageDispatchCallNative(target, source, nil, 7, object.DamageClaw) || health.Cur != 19 {
 				t.Fatalf("late zero skipped/clamped: HP=%d", health.Cur)
 			}

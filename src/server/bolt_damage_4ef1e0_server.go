@@ -41,13 +41,13 @@ func boltDamageNative4EF1E0(
 			return strength
 		},
 		loadRequiredStrength: func(modifier *Modifier) uint16 {
-			return modifier.ReqStrength60
+			return modifier.RequiredStrength
 		},
 		loadDamageMinimum: func(modifier *Modifier) uint16 {
-			return modifier.DamageMin72
+			return modifier.MinimumDamage
 		},
 		loadCoefficient: func(modifier *Modifier) float32 {
-			return modifier.DamageCoeffOrArmor64
+			return modifier.DamageCoefficientOrArmor
 		},
 	})
 }
@@ -88,10 +88,10 @@ func (s *Server) CalcBoltDamageValues4EF1E0(
 	values BoltDamageModifierValues4EF1E0,
 ) float64 {
 	modifier := Modifier{
-		TypeInd:              values.TypeIndex,
-		ReqStrength60:        values.RequiredStrength,
-		DamageCoeffOrArmor64: values.Coefficient,
-		DamageMin72:          values.Minimum,
+		TypeInd:                  values.TypeIndex,
+		RequiredStrength:         values.RequiredStrength,
+		DamageCoefficientOrArmor: values.Coefficient,
+		MinimumDamage:            values.Minimum,
 	}
 	return s.CalcBoltDamage4EF1E0(strength, &modifier)
 }

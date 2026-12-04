@@ -211,7 +211,7 @@ func TestPlayerDamageSentryPrefixLiveHurt4E17B0(t *testing.T) {
 							mutate()
 						}
 					}
-					modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+					modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 					target.InvFirstItem = &Object{ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier}})}
 					r.CanApplyLateDefend = func(m *ModifierEff) bool { return m == modifier }
 					r.ApplyLateDefend = func(_ *ModifierEff, _, _, _, _ *Object, amount int32, typ object.DamageType) int32 {

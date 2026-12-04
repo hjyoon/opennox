@@ -171,8 +171,8 @@ func armedElectricTranscript4E0B30(t *testing.T) []byte {
 				t.Fatal("Defend must use the original NPC subclass")
 			}
 			m1, m2, m3, m4 := &ModifierEff{}, &ModifierEff{}, &ModifierEff{}, &ModifierEff{}
-			m1.Defend76.Fnc, m2.Defend76.Fnc = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
-			m3.AttackPreDmg64.Fnc, m4.AttackPreDmg64.Fnc = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+			m1.Defend.Callback, m2.Defend.Callback = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+			m3.AttackPreDamage.Callback, m4.AttackPreDamage.Callback = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
 			init := &ModifierInitData{}
 			init.Modifiers[2], init.Modifiers[3] = m1, m2
 			item := &Object{ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}

@@ -15,17 +15,17 @@ func TestItemCheckReadinessEffect4E0960UsesNativeModifierPointers(t *testing.T) 
 	}
 
 	wrongFunction := new(byte)
-	ignored := &server.ModifierEff{Attack40: server.ModifierEffFnc{
-		Fnc: ReadinessEffectPointer4E0960(),
-		Val: 11,
+	ignored := &server.ModifierEff{Attack: server.ModifierEffFnc{
+		Callback: ReadinessEffectPointer4E0960(),
+		IntArg:   11,
 	}}
-	notReadiness := &server.ModifierEff{Attack40: server.ModifierEffFnc{
-		Fnc: unsafe.Pointer(wrongFunction),
-		Val: 22,
+	notReadiness := &server.ModifierEff{Attack: server.ModifierEffFnc{
+		Callback: unsafe.Pointer(wrongFunction),
+		IntArg:   22,
 	}}
-	readiness := &server.ModifierEff{Attack40: server.ModifierEffFnc{
-		Fnc: ReadinessEffectPointer4E0960(),
-		Val: 37,
+	readiness := &server.ModifierEff{Attack: server.ModifierEffFnc{
+		Callback: ReadinessEffectPointer4E0960(),
+		IntArg:   37,
 	}}
 	attrs := server.ModifierInitData{Modifiers: [4]*server.ModifierEff{
 		ignored,

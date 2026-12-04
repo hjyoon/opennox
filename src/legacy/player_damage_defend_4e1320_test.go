@@ -42,8 +42,8 @@ func TestPlayerDamageLateDefendNative4E1320KnownEffects(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			effect := &server.ModifierEff{
-				Defend76:        server.ModifierEffFnc{Fnc: test.function, Valf: test.defend},
-				DefendCollide88: server.ModifierEffFnc{Val: test.collision},
+				Defend:        server.ModifierEffFnc{Callback: test.function, FloatArg: test.defend},
+				DefendCollide: server.ModifierEffFnc{IntArg: test.collision},
 			}
 			if !playerDamageCanApplyLateDefendNative4E1320(effect) {
 				t.Fatal("known callback was rejected")
@@ -62,7 +62,7 @@ func TestPlayerDamageLateDefendNative4E1320RejectsUnknownOnWideHost(t *testing.T
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		t.Skip("PE32 can invoke arbitrary legacy modifier callbacks")
 	}
-	effect := &server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	effect := &server.ModifierEff{Defend: server.ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	if playerDamageCanApplyLateDefendNative4E1320(effect) {
 		t.Fatal("unknown callback accepted on wide host")
 	}

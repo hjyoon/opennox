@@ -28,7 +28,7 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 					TypeInd: 1174, ObjClass: object.ClassWeapon, ObjSubClass: 0x100,
 					PrevPos: types.Pointf{X: -200, Y: 15},
 				}
-				modifier := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+				modifier := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				init := &ModifierInitData{}
 				init.Modifiers[1] = modifier
 				weapon.InitData = unsafe.Pointer(init)

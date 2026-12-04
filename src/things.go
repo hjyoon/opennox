@@ -65,7 +65,7 @@ func nox_xxx_loadAllBinFiles_415470() error {
 	}
 	buf, freeBuf := alloc.Make([]byte{}, 256*1024)
 	defer freeBuf()
-	if err := noxServer.Modif.Nox_xxx_parseModifierBin_412930("modifier.bin"); err != nil {
+	if err := noxServer.Modif.LoadModifierDefinitions_412930("modifier.bin"); err != nil {
 		return fmt.Errorf("failed to load modifiers: %w", err)
 	}
 

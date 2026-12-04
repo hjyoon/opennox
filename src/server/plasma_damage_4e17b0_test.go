@@ -201,7 +201,7 @@ func TestPlasmaDamageWorld4E0B30LateDefenseAndShield(t *testing.T) {
 	for _, to := range []string{"player", "NPC"} {
 		t.Run(to, func(t *testing.T) {
 			target, source := damageRawSpellUnit4E17B0(t, to), damageRawSpellUnit4E17B0(t, "monster")
-			late := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			late := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			item := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, late}})}
 			target.InvFirstItem, target.Buffs = item, 1<<defaultDamageShieldEnchant4E0B30
 			var events []string

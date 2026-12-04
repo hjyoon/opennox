@@ -126,13 +126,13 @@ func playerMakeDefItemsNativeTestDeps4EF7D0(events *[]string) playerMakeDefItems
 		*events = append(*events, event)
 	}
 	modifiers := map[uint32]*ModifierEff{
-		100: {ind4: 1000},
-		200: {ind4: 200},
-		300: {ind4: 300},
-		400: {ind4: 400},
+		100: {index: 1000},
+		200: {index: 200},
+		300: {index: 300},
+		400: {index: 400},
 	}
 	for id := uint32(1000); id < 1100; id++ {
-		modifiers[id] = &ModifierEff{ind4: id}
+		modifiers[id] = &ModifierEff{index: id}
 	}
 	return playerMakeDefItemsNativeDeps4EF7D0{
 		removePoison: func(*Object) {
@@ -301,7 +301,7 @@ func TestPlayerMakeDefItemsNative4EF7D0UsesNativeModifierPointers(t *testing.T) 
 	if result.kind != playerMakeDefItemsResultObject4EF7D0 || result.object != created {
 		t.Fatalf("result = %#v, want created object", result)
 	}
-	if attrs == nil || attrs.Modifiers[0] == nil || attrs.Modifiers[0].ind4 != 200 || attrs.Modifiers[1] == nil || attrs.Modifiers[1].ind4 != 300 || attrs.Modifiers[2] != nil || attrs.Modifiers[3] != nil {
+	if attrs == nil || attrs.Modifiers[0] == nil || attrs.Modifiers[0].index != 200 || attrs.Modifiers[1] == nil || attrs.Modifiers[1].index != 300 || attrs.Modifiers[2] != nil || attrs.Modifiers[3] != nil {
 		t.Fatalf("modifier attrs = %#v", attrs)
 	}
 	if got, want := playerMakeDefItemsResultLow4EF7D0(result), uint8(uintptr(unsafe.Pointer(created))); got != want {
@@ -343,7 +343,7 @@ func TestPlayerMakeDefItemsNative4EF7D0CachesInfoReloadsPlayer(t *testing.T) {
 	if result.kind != playerMakeDefItemsResultByte4EF7D0 || result.value != 2 {
 		t.Fatalf("result = %#v, want live player class byte 2", result)
 	}
-	if shirtAttrs == nil || shirtAttrs.Modifiers[1] == nil || shirtAttrs.Modifiers[1].ind4 != 1004 || shirtAttrs.Modifiers[2] == nil || shirtAttrs.Modifiers[2].ind4 != 1005 {
+	if shirtAttrs == nil || shirtAttrs.Modifiers[1] == nil || shirtAttrs.Modifiers[1].index != 1004 || shirtAttrs.Modifiers[2] == nil || shirtAttrs.Modifiers[2].index != 1005 {
 		t.Fatalf("shirt did not use cached player-A info: %#v", shirtAttrs)
 	}
 	if playerA.Field4700 != 0 || playerB.Field4700 != 1 {

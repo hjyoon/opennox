@@ -55,7 +55,7 @@ func (a *playerMeleeAttack538960) prepare() bool {
 	if a.weapon == nil {
 		return true
 	}
-	a.modifier = GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(a.weapon.TypeInd))
+	a.modifier = GetServer().S().Modif.WeaponDefinitionByType_413250(int(a.weapon.TypeInd))
 	if a.modifier == nil {
 		return false
 	}
@@ -160,7 +160,7 @@ func (a *playerMeleeAttack538960) punch(animation uint8) int {
 func (a *playerMeleeAttack538960) hit(damageType uint8, allowDisabled uint32, miss sound.ID) {
 	damage := GetServer().S().CalcBoltDamage4EF1E0(a.strength, a.modifier)
 	if !traceMeleeAttack538960(server.PlayerAttackData538330{
-		Damage: float32(damage), DamageType: damageType, Radius: a.unit.Shape.Circle.R + a.modifier.Range68,
+		Damage: float32(damage), DamageType: damageType, Radius: a.unit.Shape.Circle.R + a.modifier.Range,
 		Owner: a.unit, Position: a.unit.PosVec, AllowDisabled: allowDisabled, Weapon: a.weapon, DirectionMask: 1,
 	}) {
 		a.sound(miss)
@@ -173,7 +173,7 @@ func (a *playerMeleeAttack538960) hammer() {
 	cosine := memmap.Float32(0x587000, direction)
 	sine := memmap.Float32(0x587000, direction+4)
 	traceMeleeAttack538960(server.PlayerAttackData538330{
-		Damage: float32(damage), DamageType: 2, Radius: a.modifier.Range68,
+		Damage: float32(damage), DamageType: 2, Radius: a.modifier.Range,
 		Owner: a.unit, Position: types.Ptf(a.unit.PosVec.X+float32(cosine*35), a.unit.PosVec.Y+float32(sine*35)),
 		AllowDisabled: 1, Weapon: a.weapon, DirectionMask: 1,
 	})

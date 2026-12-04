@@ -59,15 +59,15 @@ func TestPlayerDamageItemsCEntry4E2180NativePointersAndLiveLinks(t *testing.T) {
 			*firstUD, *laterUD = server.WeaponArmorUpdateData{Field0: math.Float32bits(0.25)}, server.WeaponArmorUpdateData{}
 			*firstInit, *laterInit = server.ModifierInitData{}, server.ModifierInitData{}
 			*firstHP, *liveHP, *laterHP = server.HealthData{Cur: 10, Max: 10}, server.HealthData{Cur: 6, Max: 10}, server.HealthData{Cur: 20, Max: 20}
-			*firstDef = server.Modifier{TypeInd: uint32(first.TypeInd), DamageCoeffOrArmor64: 0.25, Next80: laterDef}
-			*laterDef = server.Modifier{TypeInd: uint32(later.TypeInd), DamageCoeffOrArmor64: 0.125}
+			*firstDef = server.Modifier{TypeInd: uint32(first.TypeInd), DamageCoefficientOrArmor: 0.25, Next: laterDef}
+			*laterDef = server.Modifier{TypeInd: uint32(later.TypeInd), DamageCoefficientOrArmor: 0.125}
 			fns := playerDamageLateDefendFunctionsNative4E1320()
-			*armorEffect = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.armorMultiplier, Valf: 0.5}}
-			*durabilityEffect = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.durabilityMultiplier, Valf: 1.5}}
+			*armorEffect = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.armorMultiplier, FloatArg: 0.5}}
+			*durabilityEffect = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.durabilityMultiplier, FloatArg: 1.5}}
 			firstInit.Modifiers[0], firstInit.Modifiers[1] = armorEffect, durabilityEffect
-			oldDefs := srv.Modif.Dword_5d4594_251608
-			srv.Modif.Dword_5d4594_251608 = firstDef
-			t.Cleanup(func() { srv.Modif.Dword_5d4594_251608 = oldDefs })
+			oldDefs := srv.Modif.ArmorDefinitions_611C6C
+			srv.Modif.ArmorDefinitions_611C6C = firstDef
+			t.Cleanup(func() { srv.Modif.ArmorDefinitions_611C6C = oldDefs })
 			for _, item := range []*server.Object{first, stale, later, noHealth} {
 				item.ObjClass = object.ClassArmor
 			}

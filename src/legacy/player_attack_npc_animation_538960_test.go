@@ -43,9 +43,9 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 				unit.Shape.Kind, unit.Shape.Circle.R = server.ShapeKindCircle, 5
 				update := &server.MonsterUpdateData{Field331: 37, WeaponEquipFlags: uint32(weaponKind.flag), SpellSummonZombieFlags: 0xdeadbeef, Field517: 0x99aabbcc}
 				weapon := &server.Object{TypeInd: 0x1234, ObjClass: weaponKind.class, ObjSubClass: object.SubClass(weaponKind.flag), ObjFlags: object.FlagEquipped, InvHolder: unit}
-				modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd), ReqStrength60: 20, DamageCoeffOrArmor64: 1.5, Range68: 40, DamageMin72: 10}
+				modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd), RequiredStrength: 20, DamageCoefficientOrArmor: 1.5, Range: 40, MinimumDamage: 10}
 				unit.UpdateData, unit.InvFirstItem = unsafe.Pointer(update), weapon
-				srv.Modif.Dword_5d4594_251600 = modifier
+				srv.Modif.WeaponDefinitions_611C64 = modifier
 				var pin runtime.Pinner
 				for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update), unsafe.Pointer(weapon), unsafe.Pointer(modifier)} {
 					pin.Pin(p)

@@ -20,10 +20,10 @@ func ammoXferRuntimeDeps4F6B20() ammoXferNativeDeps4F6B20 {
 	srv := GetServer().S()
 	return ammoXferNativeDeps4F6B20{
 		modifierIDByName: func(name string) int32 {
-			return int32(srv.Modif.Nox_xxx_modifGetIdByName413290(name))
+			return int32(srv.Modif.ModifierEffectIndexByName_413290(name))
 		},
 		modifierByID: func(id int32) *server.ModifierEff {
-			return srv.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return srv.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)

@@ -101,7 +101,7 @@ func applySpeedEngagement(engage bool, effect *server.ModifierEff, owner *server
 	}
 	var delta float32
 	if effect != nil {
-		delta = effect.EngageFloat120
+		delta = effect.EngageFloatArg
 	}
 	if engage {
 		owner.EquipmentEnchantFlags |= uint32(rule.flag)
@@ -152,7 +152,7 @@ func enchantItemTestInventoryNative4DFBB0(owner *server.Object, flag byte) bool 
 		}
 		data := (*server.ModifierInitData)(item.InitData)
 		for _, mod := range data.Modifiers {
-			if mod != nil && mod.Engage112 == engage {
+			if mod != nil && mod.Engage == engage {
 				return true
 			}
 		}

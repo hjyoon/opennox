@@ -255,11 +255,11 @@ func TestMonsterShopChecksum237(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := srv.Modif.Nox_xxx_parseModifierBin_412930(relative); err != nil {
+	if err := srv.Modif.LoadModifierDefinitions_412930(relative); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(srv.Modif.Nox_xxx_freeWeaponArmorDefAndModifs_413060)
-	modifierID := srv.Modif.Nox_xxx_modifGetIdByName413290("Material1")
+	t.Cleanup(srv.Modif.FreeModifierDefinitions_413060)
+	modifierID := srv.Modif.ModifierEffectIndexByName_413290("Material1")
 	slot, ok := server.EncodeShopkeeperModifierID(modifierID)
 	if !ok {
 		t.Fatal("fixture modifier did not enter the registry")

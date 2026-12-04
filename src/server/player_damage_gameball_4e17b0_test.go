@@ -84,7 +84,7 @@ func TestPlayerDamageNative4E17B0GameBallUsesFinalDefaultDamage(t *testing.T) {
 				r.QuestDamageScale = func() float32 { return tc.quest }
 			}
 			if tc.late != 0 {
-				modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				target.InvFirstItem = &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier, nil}})}
 				r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 				r.ApplyLateDefend = func(_ *ModifierEff, _, _, _, _ *Object, d int32, _ object.DamageType) int32 { return d + tc.late }

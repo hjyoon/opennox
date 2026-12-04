@@ -51,7 +51,7 @@ func TestPlayerDamageNPCBerserker4E17B0ArmorQuestShield(t *testing.T) {
 	original := physicalOriginal4E17B0(t, object.DamageCrush, false, 150, .4, .25, true, .5)
 	armor := damageMeleeArmorFixture4E17B0(target, 0.4, 0.25)
 	armor.HealthData.Cur, armor.HealthData.Max = 100, 100
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor.InitDataModifier().Modifiers[2] = modifier
 	target.Buffs = 1<<ENCHANT_INVISIBLE | 1<<ENCHANT_SHIELD | 1<<ENCHANT_SHOCK
 	var events []string

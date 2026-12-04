@@ -99,8 +99,8 @@ func TestDefaultDamageWorld4E0B30PlayerPierceOrderedNPCTail(t *testing.T) {
 			a.Buffs = 1 << damageVampirismEnchant4E0B30
 			owner := monsterActionTestObject50A910(t)
 			owner.ObjClass, a.ObjOwner = object.ClassMonster, owner
-			defend := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
-			pre := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			defend := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
+			pre := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
 				InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, defend, nil}})}
 			v.InvFirstItem = armor

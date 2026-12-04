@@ -82,8 +82,8 @@ func (f *e2ePlayerHammerFixture) prepare() {
 		e2eError(fmt.Errorf("WarHammer not equipped through actual inventory input"))
 		return
 	}
-	modifier := noxServer.Modif.Nox_xxx_getProjectileClassById413250(int(f.weapon.TypeInd))
-	if modifier == nil || modifier.Range68 <= 0 {
+	modifier := noxServer.Modif.WeaponDefinitionByType_413250(int(f.weapon.TypeInd))
+	if modifier == nil || modifier.Range <= 0 {
 		e2eError(fmt.Errorf("WarHammer lacks its stock range record"))
 		return
 	}
@@ -96,7 +96,7 @@ func (f *e2ePlayerHammerFixture) prepare() {
 	}
 	f.original = f.unit.PosVec
 	distances, err := e2ePlayerHammerTargetDistances(f.unit.Shape.Circle.R,
-		[2]float32{f.targets[0].Shape.Circle.R, f.targets[1].Shape.Circle.R}, modifier.Range68)
+		[2]float32{f.targets[0].Shape.Circle.R, f.targets[1].Shape.Circle.R}, modifier.Range)
 	if err != nil {
 		e2eError(err)
 		return
@@ -145,7 +145,7 @@ func (f *e2ePlayerHammerFixture) prepare() {
 		}
 	})
 	e2eLog.Printf("PLAYER HAMMER PREPARED: unit=%p weapon=%p equip=%#x range=%g aim=%v", f.unit,
-		f.weapon, f.unit.ControllingPlayer().WeaponEquip, modifier.Range68, f.aim)
+		f.weapon, f.unit.ControllingPlayer().WeaponEquip, modifier.Range, f.aim)
 }
 
 func (f *e2ePlayerHammerFixture) input() {

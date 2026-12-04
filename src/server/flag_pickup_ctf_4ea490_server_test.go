@@ -31,7 +31,7 @@ func TestFlagPickupCTFFlagIndex4ECBD0MatchesMaterialTable(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			name, freeName := alloc.CStringHigh(tc.name)
 			defer freeName()
-			material := &ModifierEff{name0: name}
+			material := &ModifierEff{name: name}
 			data := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, material}}
 			obj := &Object{ObjClass: object.ClassFlag, InitData: unsafe.Pointer(data)}
 			if got := TeamMaterialObjectIndex4ECBD0(obj); got != tc.want {

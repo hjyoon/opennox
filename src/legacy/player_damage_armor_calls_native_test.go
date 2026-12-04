@@ -16,13 +16,13 @@ func TestPlayerDamageArmorCallsGoOwned(t *testing.T) {
 	srv := npcReflectLegacyServer4E17B0(t)
 	noxflags.SetGame(noxflags.GameModeCoop)
 	const armorType = 301
-	definition := &server.Modifier{TypeInd: armorType, DamageCoeffOrArmor64: 0.25}
-	oldDefinitions := srv.Modif.Dword_5d4594_251608
-	srv.Modif.Dword_5d4594_251608 = definition
-	t.Cleanup(func() { srv.Modif.Dword_5d4594_251608 = oldDefinitions })
+	definition := &server.Modifier{TypeInd: armorType, DamageCoefficientOrArmor: 0.25}
+	oldDefinitions := srv.Modif.ArmorDefinitions_611C6C
+	srv.Modif.ArmorDefinitions_611C6C = definition
+	t.Cleanup(func() { srv.Modif.ArmorDefinitions_611C6C = oldDefinitions })
 
-	effect := &server.ModifierEff{Defend76: server.ModifierEffFnc{
-		Fnc: playerDamageLateDefendFunctionsNative4E1320().armorMultiplier, Valf: 0.5,
+	effect := &server.ModifierEff{Defend: server.ModifierEffFnc{
+		Callback: playerDamageLateDefendFunctionsNative4E1320().armorMultiplier, FloatArg: 0.5,
 	}}
 	init := &server.ModifierInitData{}
 	init.Modifiers[0] = effect
@@ -67,7 +67,7 @@ func TestArmorDefendCachesAttributesBeforeLookup(t *testing.T) {
 	fn := playerDamageLateDefendFunctionsNative4E1320().armorMultiplier
 	old := &server.ModifierInitData{}
 	replacement := &server.ModifierInitData{}
-	replacement.Modifiers[0] = &server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fn, Valf: 0.25}}
+	replacement.Modifiers[0] = &server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fn, FloatArg: 0.25}}
 	item := &server.Object{ObjClass: object.ClassArmor, TypeInd: 0xf301, InitData: unsafe.Pointer(old)}
 	r := worldPlayerDefaults40A830
 	r.ArmorDefinition = func(kind uint16) *server.Modifier {
@@ -75,8 +75,8 @@ func TestArmorDefendCachesAttributesBeforeLookup(t *testing.T) {
 			t.Fatalf("armor lookup type = %#x, want %#x", kind, item.TypeInd)
 		}
 		item.InitData = unsafe.Pointer(replacement)
-		old.Modifiers[0] = &server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fn, Valf: 0.5}}
-		return &server.Modifier{DamageCoeffOrArmor64: 0.25}
+		old.Modifiers[0] = &server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fn, FloatArg: 0.5}}
+		return &server.Modifier{DamageCoefficientOrArmor: 0.25}
 	}
 	defer pushWorldPlayerRuntime40A830(&r)()
 	if got := itemDefendNative415C00(item); got != 0.125 {

@@ -35,7 +35,7 @@ func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
 	attrs := itemAmountAttributes{field: ^uint32(0)}
 	if op == netmsg.MSG_REPORT_MODIFIABLE_PICKUP {
 		for i, id := range data[5:9] {
-			attrs.modifiers[i] = GetServer().S().Modif.Nox_xxx_modifGetDescById413330(int(id)).C()
+			attrs.modifiers[i] = GetServer().S().Modif.ModifierEffectByIndex_413330(int(id)).C()
 		}
 	}
 	thing := binary.LittleEndian.Uint16(data[3:5])

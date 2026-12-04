@@ -23,7 +23,7 @@ func armorCreateNative54C950(obj *Object, deps armorCreateNativeDeps54C950) {
 			return obj.HealthData
 		},
 		loadDurability: func(definition *Modifier) uint16 {
-			return uint16(definition.Durability52)
+			return uint16(definition.Durability)
 		},
 		storeCurrent: func(health *HealthData, value uint16) {
 			health.Cur = value
@@ -60,7 +60,7 @@ func armorCreateRoundFloat32ToInt32_54C950(value float32) int32 {
 func (s *Server) ArmorCreate54C950(obj *Object) {
 	armorCreateNative54C950(obj, armorCreateNativeDeps54C950{
 		findDefinition: func(typeInd uint16) *Modifier {
-			return s.Modif.Nox_xxx_equipClothFindDefByTT413270(int(typeInd))
+			return s.Modif.ArmorDefinitionByType_413270(int(typeInd))
 		},
 		gameFlag: func(flag uint32) int32 {
 			if noxflags.HasGame(noxflags.GameFlag(flag)) {

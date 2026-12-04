@@ -21,7 +21,7 @@ func TestItemPreDamageCanApplyNative4E13B0KnownEffects(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			effect := &server.ModifierEff{AttackPreDmg64: server.ModifierEffFnc{Fnc: test.fnc}}
+			effect := &server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: test.fnc}}
 			if !itemPreDamageCanApplyNative4E13B0(effect) {
 				t.Fatal("known callback was rejected")
 			}
@@ -38,7 +38,7 @@ func TestItemPreDamageCanApplyNative4E13B0RejectsUnknownOnWideHost(t *testing.T)
 		t.Skip("PE32 can invoke arbitrary legacy modifier callbacks")
 	}
 	effect := &server.ModifierEff{
-		AttackPreDmg64: server.ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))},
+		AttackPreDamage: server.ModifierEffFnc{Callback: unsafe.Pointer(new(byte))},
 	}
 	if itemPreDamageCanApplyNative4E13B0(effect) {
 		t.Fatal("unknown callback accepted on wide host")

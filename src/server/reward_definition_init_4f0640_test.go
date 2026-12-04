@@ -228,8 +228,8 @@ func TestServerRewardDefinitionsInitUsesNativeServices4F0640(t *testing.T) {
 	}
 	name, freeName := alloc.CStringHigh("WeaponPower2")
 	t.Cleanup(freeName)
-	modifier := &ModifierEff{name0: name, ind4: 44}
-	server.Modif.types[0] = modifier
+	modifier := &ModifierEff{name: name, index: 44}
+	server.Modif.effectsByCategory_611C54[0] = modifier
 
 	server.RewardDefinitionsInit4F0640()
 	if !server.rewardDefinitions.initialized {

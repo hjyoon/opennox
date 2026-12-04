@@ -81,7 +81,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 			}
 			first, stale, next := newItem(81), newItem(82), newItem(83)
 			first.InvNextItem, target.InvFirstItem = stale, first
-			modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			first.InitDataModifier().Modifiers[1] = modifier
 			oldCarry := first.UpdateDataWeaponArmor()
 			wantWear, wantCarryBits := itemDurabilityHistoricalExpected(t, portion, 0)
@@ -210,7 +210,7 @@ func TestPlayerDamageNative4E17B0ZeroSignedAndNoHealthArmor(t *testing.T) {
 				item := damageMeleeArmorFixture4E17B0(target, tc.armor, 0)
 				itemUD := &WeaponArmorUpdateData{Field0: math.Float32bits(tc.carry)}
 				item.UpdateData = unsafe.Pointer(itemUD)
-				modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				item.InitDataModifier().Modifiers[1] = modifier
 				if tc.noHealth {
 					item.HealthData, item.InitData, item.UpdateData, item.Damage = nil, nil, nil, nil
@@ -287,7 +287,7 @@ func TestPlayerDamageNative4E17B0LiveArmorCallbackFailsClosed(t *testing.T) {
 	weapon := &Object{TypeInd: 701, ObjClass: object.ClassWeapon}
 	item := damageMeleeArmorFixture4E17B0(target, 0.5, 0)
 	knownDamage := item.Damage
-	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	item.InitDataModifier().Modifiers[1] = modifier
 	r := damageMeleeRuntimeFixture4E17B0(t)
 	var events []string

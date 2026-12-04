@@ -194,8 +194,8 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30OriginalTranscript(t *testing.T)
 		}
 		if mode == 8 {
 			first, second, preFirst, preLast := &ModifierEff{}, &ModifierEff{}, &ModifierEff{}, &ModifierEff{}
-			first.Defend76.Fnc, second.Defend76.Fnc = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
-			preFirst.AttackPreDmg64.Fnc, preLast.AttackPreDmg64.Fnc = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+			first.Defend.Callback, second.Defend.Callback = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
+			preFirst.AttackPreDamage.Callback, preLast.AttackPreDamage.Callback = unsafe.Pointer(new(byte)), unsafe.Pointer(new(byte))
 			item := &Object{ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, first, second}})}
 			v.InvFirstItem = item
 			w.InitDataModifier().Modifiers = [4]*ModifierEff{preFirst, nil, nil, preLast}

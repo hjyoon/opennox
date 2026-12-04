@@ -40,7 +40,7 @@ func TestSourceLessMonsterDefaultMatchesGAMEEXE4E0B30(t *testing.T) {
 			ud := v.UpdateDataMonster()
 			ud.Field547, ud.Field546 = 99, 77
 			ud.Field523_2, ud.Field523_3 = 0x11, 0xab
-			mod := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+			mod := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			init := &ModifierInitData{}
 			init.Modifiers[2] = mod
 			v.InvFirstItem = &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}

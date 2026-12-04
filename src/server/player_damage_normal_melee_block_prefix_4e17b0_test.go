@@ -399,7 +399,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				ud, position := target.UpdateDataPlayer(), attack.PrevPos
 				armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.125)
 				armor.InvNextItem = item
-				modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				armor.InitDataModifier().Modifiers[1] = modifier
 				if tc.damage == 1 {
 					ud.Field21 = math.Float32bits(-0.5)

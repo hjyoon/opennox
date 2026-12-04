@@ -67,12 +67,12 @@ func armorCoefficientNative415BD0(item unsafe.Pointer) float64 {
 	if observer := armorCoefficientObserverCurrent415BD0(); observer != nil && observer.Lookup != nil {
 		definition = observer.Lookup(typeInd)
 	} else {
-		definition = unsafe.Pointer(GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(typeInd)))
+		definition = unsafe.Pointer(GetServer().S().Modif.ArmorDefinitionByType_413270(int(typeInd)))
 	}
 	if definition == nil {
 		return 0
 	}
-	coefficientAddress := unsafe.Add(definition, unsafe.Offsetof(server.Modifier{}.DamageCoeffOrArmor64))
+	coefficientAddress := unsafe.Add(definition, unsafe.Offsetof(server.Modifier{}.DamageCoefficientOrArmor))
 	word := *(*uint32)(coefficientAddress)
 	armorCoefficientObserveRead415BD0(0x415BF0, coefficientAddress, 4, word)
 	// Keep the loaded word cached if an observer mutates the definition.

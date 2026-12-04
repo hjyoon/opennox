@@ -74,7 +74,7 @@ func TestPlayerPreAttackEffects538290CachedArrayLiveSlots(t *testing.T) {
 	fn := unsafe.Pointer(&token)
 	mods := [4]*ModifierEff{}
 	for i := range mods {
-		mods[i] = &ModifierEff{AttackPreHit52: ModifierEffFnc{Fnc: fn}}
+		mods[i] = &ModifierEff{AttackPreHit: ModifierEffFnc{Callback: fn}}
 	}
 	data := &ModifierInitData{Modifiers: [4]*ModifierEff{mods[0], mods[1], mods[2], nil}}
 	item := &Object{InitData: unsafe.Pointer(data)}

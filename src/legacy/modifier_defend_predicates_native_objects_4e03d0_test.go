@@ -52,11 +52,11 @@ func TestModifierDefendPredicatesPinnedObjects4E03D0(t *testing.T) {
 		{"maximum", math.MaxInt32, 1, 0},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			effect.DefendCollide88.Val = row.strength
+			effect.DefendCollide.IntArg = row.strength
 			args := [4]uintptr{uintptr(unsafe.Pointer(item)), uintptr(unsafe.Pointer(root)), uintptr(unsafe.Pointer(target)), uintptr(unsafe.Pointer(owner))}
 			for which, expected := range []int32{row.inversion, row.grip} {
 				function := modifierPredicatesCallback4E03D0(which)
-				effect.DefendCollide88.Fnc = function
+				effect.DefendCollide.Callback = function
 				scratch := [3]int32{0x13579bdf, 37, 0x2468ace0}
 				modifierPredicateTracing4E03D0(true)
 				result := modifierPredicateInvoke4E03D0(function, unsafe.Pointer(effect), args, &scratch[1])
@@ -70,15 +70,15 @@ func TestModifierDefendPredicatesPinnedObjects4E03D0(t *testing.T) {
 				}
 				modifierPredicateTracing4E03D0(false)
 			}
-			effect.DefendCollide88.Fnc = modifierPredicatesCallback4E03D0(0)
+			effect.DefendCollide.Callback = modifierPredicatesCallback4E03D0(0)
 			if got := inversionInventoryPublic4FA4F0(unsafe.Pointer(root), unsafe.Pointer(target)); got != row.inversion {
 				t.Fatal("actual raw C checker on a pinned Go inventory/owner graph", got, row.inversion)
 			}
-			effect.DefendCollide88.Fnc = modifierPredicatesCallback4E03D0(1)
+			effect.DefendCollide.Callback = modifierPredicatesCallback4E03D0(1)
 			if got := modifierPredicateNativeScanCall4E03D0(args[3], args[1], unsafe.Pointer(item), args[2]); got != row.inversion {
 				t.Fatal("actual raw C Grip scan and native opaque contexts", got, row.inversion)
 			}
-			if root.InvFirstItem != item || item.InitData != unsafe.Pointer(attrs) || attrs.Modifiers[2] != effect || target.ObjOwner != owner || effect.DefendCollide88.Val != row.strength {
+			if root.InvFirstItem != item || item.InitData != unsafe.Pointer(attrs) || attrs.Modifiers[2] != effect || target.ObjOwner != owner || effect.DefendCollide.IntArg != row.strength {
 				t.Fatal("actual calls changed pinned inventory, owner or strength")
 			}
 		})

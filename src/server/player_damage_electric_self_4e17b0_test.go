@@ -23,7 +23,7 @@ func playerDamageElectricSelfArmorFixture4E17B0(t *testing.T, playerTarget, play
 		ud.Field1, ud.Field518 = math.Float32bits(0.25), math.Float32bits(0.4)
 	}
 	carry = damageArmorCarryFixture4E17B0(0.25)
-	modifier = &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	modifier = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor = &Object{
 		ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped,
 		Damage:     unsafe.Pointer(new(byte)),

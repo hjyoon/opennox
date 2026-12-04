@@ -94,8 +94,8 @@ func monsterDieDropNative54A390(unit *server.Object, drop server.MonsterDieDrop5
 			if name == "" {
 				continue
 			}
-			id := s.Modif.Nox_xxx_modifGetIdByName413290(name)
-			attrs.Modifiers[i] = s.Modif.Nox_xxx_modifGetDescById413330(id)
+			id := s.Modif.ModifierEffectIndexByName_413290(name)
+			attrs.Modifiers[i] = s.Modif.ModifierEffectByIndex_413330(id)
 		}
 		if attrs.HasModifiers() {
 			s.ApplyModifierAttrs4E4990(item, attrs)

@@ -261,7 +261,7 @@ func (c *Client) objectStatusHooksNative48EA70() objectStatusPacketHooks48EA70 {
 		localDrawable:    c.ClientPlayerUnit,
 		prepareGenerator: legacy.PrepareMonsterGeneratorStatus4BC720,
 		modifierByID: func(id byte) *server.ModifierEff {
-			return c.srv.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return c.srv.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 		localNetCode: func() uint32 {
 			return uint32(legacy.ClientPlayerNetCode())

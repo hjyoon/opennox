@@ -32,7 +32,7 @@ func TestArmorCreate54C950NativeLayouts(t *testing.T) {
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantTypeInd},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealth},
 		{"Modifier size", unsafe.Sizeof(Modifier{}), wantModifierSize},
-		{"Modifier.Durability52", unsafe.Offsetof(Modifier{}.Durability52), wantDurability},
+		{"Modifier.Durability", unsafe.Offsetof(Modifier{}.Durability), wantDurability},
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
 		{"HealthData.Cur", unsafe.Offsetof(HealthData{}.Cur), 0},
 		{"HealthData.Max", unsafe.Offsetof(HealthData{}.Max), 4},
@@ -56,11 +56,11 @@ func TestArmorCreateNative54C950UsesNativeObjectAndModifier(t *testing.T) {
 	}
 	obj := &Object{TypeInd: 0x3456, Field1_2: 0x789a, HealthData: health}
 	definition := &Modifier{
-		TypeInd:              0x3456,
-		Effectiveness36:      0x36363636,
-		Durability52:         0xabcd5678,
-		Field56:              0x56565656,
-		DamageCoeffOrArmor64: 64.5,
+		TypeInd:                  0x3456,
+		EffectivenessIndex:       0x36363636,
+		Durability:               0xabcd5678,
+		Field56:                  0x56565656,
+		DamageCoefficientOrArmor: 64.5,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for index, pointer := range []unsafe.Pointer{
@@ -107,8 +107,8 @@ func TestArmorCreateNative54C950UsesNativeObjectAndModifier(t *testing.T) {
 	if obj.TypeInd != 0x3456 || obj.Field1_2 != 0x789a || obj.HealthData != health {
 		t.Fatalf("neighboring object fields changed: Type=%#x Field=%#x Health=%p", obj.TypeInd, obj.Field1_2, obj.HealthData)
 	}
-	if definition.Durability52 != 0xabcd5678 || definition.Effectiveness36 != 0x36363636 ||
-		definition.Field56 != 0x56565656 || definition.DamageCoeffOrArmor64 != 64.5 {
+	if definition.Durability != 0xabcd5678 || definition.EffectivenessIndex != 0x36363636 ||
+		definition.Field56 != 0x56565656 || definition.DamageCoefficientOrArmor != 64.5 {
 		t.Fatalf("definition changed: %+v", definition)
 	}
 	runtime.KeepAlive(obj)
@@ -126,8 +126,8 @@ func TestServerArmorCreate54C950BindsQuestMultiplier(t *testing.T) {
 	noxflags.SetGame(noxflags.GameFlag(armorCreateQuestFlag54C950))
 
 	srv := new(Server)
-	definition := &Modifier{TypeInd: 0x45, Durability52: 3}
-	srv.Modif.Dword_5d4594_251608 = definition
+	definition := &Modifier{TypeInd: 0x45, Durability: 3}
+	srv.Modif.ArmorDefinitions_611C6C = definition
 	srv.Balance.file = &balance.File{
 		Global: balance.Config{
 			"questdurabilitymultiplier": balance.Float(1.5),

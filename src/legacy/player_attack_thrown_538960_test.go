@@ -48,7 +48,7 @@ func TestPlayerAttackThrown538960InitializesPlayerAnimation(t *testing.T) {
 			}
 			unit.UpdateData = unsafe.Pointer(update)
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
-			srv.Modif.Dword_5d4594_251600 = modifier
+			srv.Modif.WeaponDefinitions_611C64 = modifier
 
 			var pin runtime.Pinner
 			defer pin.Unpin()
@@ -118,7 +118,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 		f.projectile.CollideData = unsafe.Pointer(f.arrow)
 	}
 	modifier := &server.Modifier{TypeInd: uint32(f.weapon.TypeInd)}
-	srv.Modif.Dword_5d4594_251600 = modifier
+	srv.Modif.WeaponDefinitions_611C64 = modifier
 	pinPlayerAttackProjectilePointers538960(t, &f.pin,
 		unsafe.Pointer(f.owner), unsafe.Pointer(f.weapon), unsafe.Pointer(f.projectile),
 		unsafe.Pointer(f.update), unsafe.Pointer(f.player), unsafe.Pointer(f.attrs),

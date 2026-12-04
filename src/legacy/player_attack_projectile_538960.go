@@ -124,9 +124,9 @@ func playerAttackProjectileApplyEffects539F40(
 		if effect == nil {
 			continue
 		}
-		if effect.AttackPreHit52.Fnc == runtime.RecoilEffect {
+		if effect.AttackPreHit.Callback == runtime.RecoilEffect {
 			projectileData.Modifiers[3] = effect
-		} else if effect.Attack40.Fnc == runtime.ProjectileSpeedEffect &&
+		} else if effect.Attack.Callback == runtime.ProjectileSpeedEffect &&
 			runtime.ApplyProjectileSpeed != nil {
 			runtime.ApplyProjectileSpeed(effect, projectile)
 		}

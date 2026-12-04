@@ -34,8 +34,8 @@ func TestRewardArmorNativeLayouts4F0E80(t *testing.T) {
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
 		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantField16},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
-		{"ModifierEff.AllowArmor32", unsafe.Offsetof(ModifierEff{}.AllowArmor32), wantAllowArmor},
-		{"ModifierEff.AllowPos36", unsafe.Offsetof(ModifierEff{}.AllowPos36), wantAllowPos},
+		{"ModifierEff.AllowedArmorMask", unsafe.Offsetof(ModifierEff{}.AllowedArmorMask), wantAllowArmor},
+		{"ModifierEff.AllowedSlotMask", unsafe.Offsetof(ModifierEff{}.AllowedSlotMask), wantAllowPos},
 		{"reward object TypeInd", unsafe.Sizeof(rewardObjectDefinition4F0640{}.TypeInd), 4},
 		{"reward modifier pointer", unsafe.Sizeof(rewardModifierDefinition4F0640{}.Modifier), unsafe.Sizeof(uintptr(0))},
 	}
@@ -47,10 +47,10 @@ func TestRewardArmorNativeLayouts4F0E80(t *testing.T) {
 }
 
 func TestRewardArmorNativeUsesNativeModifierPointers4F0E80(t *testing.T) {
-	quality := &ModifierEff{AllowArmor32: 0x40}
-	material := &ModifierEff{AllowArmor32: 0x40}
-	first := &ModifierEff{AllowArmor32: 0x40, AllowPos36: 1}
-	second := &ModifierEff{AllowArmor32: 0x40, AllowPos36: 2}
+	quality := &ModifierEff{AllowedArmorMask: 0x40}
+	material := &ModifierEff{AllowedArmorMask: 0x40}
+	first := &ModifierEff{AllowedArmorMask: 0x40, AllowedSlotMask: 1}
+	second := &ModifierEff{AllowedArmorMask: 0x40, AllowedSlotMask: 2}
 	created := &Object{}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		pointers := []unsafe.Pointer{

@@ -44,7 +44,7 @@ func TestContinualReplenishment4E02C0NativeChargePacketAndHolderPointersV3(t *te
 	use.Charge = 254
 	use.MaxCharge = 255
 	use.Progress = 0xa5a5a5a5
-	effect.Update100 = server.ModifierEffFnc{Fnc: continualReplenishmentEffectPointer4E02C0(), Val: 240}
+	effect.Update = server.ModifierEffFnc{Callback: continualReplenishmentEffectPointer4E02C0(), IntArg: 240}
 	srv := new(server.Server)
 	srv.SetFrame(240)
 	old := GetServer

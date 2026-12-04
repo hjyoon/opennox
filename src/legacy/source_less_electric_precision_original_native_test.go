@@ -110,21 +110,21 @@ func observeSourceLessElectricOriginalNative(t *testing.T, s *server.Server, c s
 		lastItem = item
 		def, f := alloc.NewHigh(server.Modifier{})
 		free = append(free, f)
-		*def = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoeffOrArmor64: math.Float32frombits(in.Coefficient)}
+		*def = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: math.Float32frombits(in.Coefficient)}
 		if in.Missing {
 			def.TypeInd += 900
 		}
 		if firstDef == nil {
 			firstDef = def
 		} else {
-			lastDef.Next80 = def
+			lastDef.Next = def
 		}
 		lastDef = def
 		frames = append(frames, sourceLessElectricOriginalFrame(unsafe.Pointer(item), unsafe.Sizeof(*item)), sourceLessElectricOriginalFrame(unsafe.Pointer(init), unsafe.Sizeof(*init)), sourceLessElectricOriginalFrame(unsafe.Pointer(def), unsafe.Sizeof(*def)))
 	}
-	oldDefs := s.Modif.Dword_5d4594_251608
-	s.Modif.Dword_5d4594_251608 = firstDef
-	defer func() { s.Modif.Dword_5d4594_251608 = oldDefs }()
+	oldDefs := s.Modif.ArmorDefinitions_611C6C
+	s.Modif.ArmorDefinitions_611C6C = firstDef
+	defer func() { s.Modif.ArmorDefinitions_611C6C = oldDefs }()
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(v)) <= 0xffffffff || uintptr(v.UpdateData) <= 0xffffffff) {
 		t.Fatal("expected C-owned high native pointers")
 	}
@@ -145,8 +145,8 @@ func observeSourceLessElectricOriginalNative(t *testing.T, s *server.Server, c s
 	r := server.PlayerDamageRuntime4E17B0{
 		CoopMode: func() bool { return false }, GodMode: func() bool { return false }, QuestMode: func() bool { return c.Quest }, QuestDamageScale: func() float32 { return math.Float32frombits(c.Scale) },
 		ItemArmorValue: func(item *server.Object) float32 {
-			if def := s.Modif.Nox_xxx_equipClothFindDefByTT413270(int(item.TypeInd)); def != nil {
-				return def.DamageCoeffOrArmor64
+			if def := s.Modif.ArmorDefinitionByType_413270(int(item.TypeInd)); def != nil {
+				return def.DamageCoefficientOrArmor
 			}
 			return 0
 		},

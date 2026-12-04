@@ -25,10 +25,10 @@ func armorXferRuntimeDeps4F6860() armorXferNativeDeps4F6860 {
 	srv := GetServer().S()
 	return armorXferNativeDeps4F6860{
 		modifierIDByName: func(name string) int32 {
-			return int32(srv.Modif.Nox_xxx_modifGetIdByName413290(name))
+			return int32(srv.Modif.ModifierEffectIndexByName_413290(name))
 		},
 		modifierByID: func(id int32) *server.ModifierEff {
-			return srv.Modif.Nox_xxx_modifGetDescById413330(int(id))
+			return srv.Modif.ModifierEffectByIndex_413330(int(id))
 		},
 		applyModifiers: func(object *server.Object, attrs *server.ModifierInitData) {
 			srv.ApplyModifierAttrs4E4990(object, attrs)
@@ -49,7 +49,7 @@ func armorXferRuntimeDeps4F6860() armorXferNativeDeps4F6860 {
 			return int32(bool2int(srv.Players.AnyXxx()))
 		},
 		armorClass: func(typeIndex uint16) *server.Modifier {
-			return srv.Modif.Nox_xxx_equipClothFindDefByTT413270(int(typeIndex))
+			return srv.Modif.ArmorDefinitionByType_413270(int(typeIndex))
 		},
 		transferInventory: func(version uint16, object *server.Object, count int32) int32 {
 			return xferInventoryCall4F3E30(object, version, count)
@@ -174,7 +174,7 @@ func armorXferNative4F6860(
 			},
 			armorClass: deps.armorClass,
 			loadArmorHP: func(armor *server.Modifier) uint16 {
-				return uint16(armor.Durability52)
+				return uint16(armor.Durability)
 			},
 			storeHealthMaximum: func(health *server.HealthData, value uint16) {
 				health.Max = value

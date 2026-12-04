@@ -23,7 +23,7 @@ func itemApplyEngageEffectNative4F2FF0(
 			return data.Modifiers[slot]
 		},
 		loadEngage: func(modifier *ModifierEff) unsafe.Pointer {
-			return modifier.Engage112
+			return modifier.Engage
 		},
 		callEngage: func(callback unsafe.Pointer, modifier *ModifierEff, owner, item *Object) {
 			deps.call(callback, modifier, owner, item)

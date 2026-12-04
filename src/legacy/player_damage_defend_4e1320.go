@@ -33,10 +33,10 @@ func playerDamageLateDefendFunctionsNative4E1320() playerDamageLateDefendFunctio
 }
 
 func playerDamageCanApplyLateDefendNative4E1320(effect *server.ModifierEff) bool {
-	if effect == nil || effect.Defend76.Fnc == nil {
+	if effect == nil || effect.Defend.Callback == nil {
 		return true
 	}
-	fnc := effect.Defend76.Fnc
+	fnc := effect.Defend.Callback
 	fns := playerDamageLateDefendFunctionsNative4E1320()
 	return fnc == fns.armorMultiplier || fnc == fns.durabilityMultiplier ||
 		fnc == fns.resilience || fnc == fns.inversion || fnc == fns.grip ||
@@ -54,24 +54,24 @@ func playerDamageApplyLateDefendNative4E1320(
 	damage int32,
 	typ object.DamageType,
 ) int32 {
-	if effect == nil || effect.Defend76.Fnc == nil {
+	if effect == nil || effect.Defend.Callback == nil {
 		return damage
 	}
-	fnc := effect.Defend76.Fnc
+	fnc := effect.Defend.Callback
 	fns := playerDamageLateDefendFunctionsNative4E1320()
 	switch fnc {
 	case fns.armorMultiplier:
-		value := server.ModifierArmorMultiplier4E0370(math.Float32frombits(uint32(damage)), effect.Defend76.Valf)
+		value := server.ModifierArmorMultiplier4E0370(math.Float32frombits(uint32(damage)), effect.Defend.FloatArg)
 		return int32(math.Float32bits(value))
 	case fns.durabilityMultiplier:
-		value := server.ModifierDurabilityMultiplier4E0380(math.Float32frombits(uint32(damage)), effect.Defend76.Valf)
+		value := server.ModifierDurabilityMultiplier4E0380(math.Float32frombits(uint32(damage)), effect.Defend.FloatArg)
 		return int32(math.Float32bits(value))
 	case fns.resilience, fns.breaking, fns.punctureProne:
 		return damage
 	case fns.inversion:
-		return int32(bool2int(effect.DefendCollide88.Val >= 1))
+		return int32(bool2int(effect.DefendCollide.IntArg >= 1))
 	case fns.grip:
-		return int32(bool2int(effect.DefendCollide88.Val < 1))
+		return int32(bool2int(effect.DefendCollide.IntArg < 1))
 	}
 	if !supportsLegacyDamageCallbacks() {
 		return damage

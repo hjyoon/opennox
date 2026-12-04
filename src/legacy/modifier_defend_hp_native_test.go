@@ -84,7 +84,7 @@ func TestModifierDefendAdaptersNativeHP(t *testing.T) {
 				source := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 1343, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, Material: 0x4000, PrevPos: types.Ptf(12.5, -40.25)})
 				source.UpdateData = unsafe.Pointer(selfWeaponElectricNativeAlloc(t, server.MonsterUpdateData{}))
 				source.HealthData = selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200})
-				effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fn, Valf: math.Float32frombits(row.Inputs.Coefficient)}})
+				effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fn, FloatArg: math.Float32frombits(row.Inputs.Coefficient)}})
 				init := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{})
 				init.Modifiers[slot] = effect
 				itemHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100})

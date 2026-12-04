@@ -47,7 +47,7 @@ func TestPlayerDamageNPCMissileLive4E17B0QuestAfterArmor(t *testing.T) {
 								return 0.25
 							}
 							if inDefend {
-								modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+								modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 								(*ModifierInitData)(armor.InitData).Modifiers[1] = modifier
 								r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 								r.ApplyArmorDefend = func(m *ModifierEff, item, owner, weapon, attacker *Object, amount *float32) bool {

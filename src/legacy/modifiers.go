@@ -57,7 +57,7 @@ func nox_modifier_getColorRGB(ptr unsafe.Pointer, index C.int) C.uint32_t {
 	if ptr == nil || index < 0 || index >= 8 {
 		return 0
 	}
-	cl := (*server.Modifier)(ptr).Colors12[int(index)]
+	cl := (*server.Modifier)(ptr).Colors[int(index)]
 	return C.uint32_t(uint32(cl.R) | uint32(cl.G)<<8 | uint32(cl.B)<<16)
 }
 
@@ -66,7 +66,7 @@ func nox_modifier_getEffectiveness(ptr unsafe.Pointer) C.int32_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.int32_t((*server.Modifier)(ptr).Effectiveness36)
+	return C.int32_t((*server.Modifier)(ptr).EffectivenessIndex)
 }
 
 //export nox_modifier_getMaterial
@@ -74,7 +74,7 @@ func nox_modifier_getMaterial(ptr unsafe.Pointer) C.int32_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.int32_t((*server.Modifier)(ptr).Material40)
+	return C.int32_t((*server.Modifier)(ptr).MaterialIndex)
 }
 
 //export nox_modifier_getPriEnchant
@@ -82,7 +82,7 @@ func nox_modifier_getPriEnchant(ptr unsafe.Pointer) C.int32_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.int32_t((*server.Modifier)(ptr).PriEnchant44)
+	return C.int32_t((*server.Modifier)(ptr).PrimaryEnchantmentIndex)
 }
 
 //export nox_modifier_getDurability
@@ -90,7 +90,7 @@ func nox_modifier_getDurability(ptr unsafe.Pointer) C.uint32_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.uint32_t((*server.Modifier)(ptr).Durability52)
+	return C.uint32_t((*server.Modifier)(ptr).Durability)
 }
 
 //export nox_modifier_getArmor
@@ -98,7 +98,7 @@ func nox_modifier_getArmor(ptr unsafe.Pointer) C.float {
 	if ptr == nil {
 		return 0
 	}
-	return C.float((*server.Modifier)(ptr).DamageCoeffOrArmor64)
+	return C.float((*server.Modifier)(ptr).DamageCoefficientOrArmor)
 }
 
 //export nox_modifier_getRequiredStrength
@@ -106,7 +106,7 @@ func nox_modifier_getRequiredStrength(ptr unsafe.Pointer) C.uint16_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.uint16_t((*server.Modifier)(ptr).ReqStrength60)
+	return C.uint16_t((*server.Modifier)(ptr).RequiredStrength)
 }
 
 //export nox_modifier_getIndex
@@ -124,7 +124,7 @@ func nox_modifier_effect_getDefendFunc(ptr unsafe.Pointer) unsafe.Pointer {
 	if ptr == nil {
 		return nil
 	}
-	return (*server.ModifierEff)(ptr).Defend76.Fnc
+	return (*server.ModifierEff)(ptr).Defend.Callback
 }
 
 //export nox_modifier_effect_getAttackFunc
@@ -132,7 +132,7 @@ func nox_modifier_effect_getAttackFunc(ptr unsafe.Pointer) unsafe.Pointer {
 	if ptr == nil {
 		return nil
 	}
-	return (*server.ModifierEff)(ptr).Attack40.Fnc
+	return (*server.ModifierEff)(ptr).Attack.Callback
 }
 
 //export nox_modifier_effect_getPreHitFunc
@@ -140,7 +140,7 @@ func nox_modifier_effect_getPreHitFunc(ptr unsafe.Pointer) unsafe.Pointer {
 	if ptr == nil {
 		return nil
 	}
-	return (*server.ModifierEff)(ptr).AttackPreHit52.Fnc
+	return (*server.ModifierEff)(ptr).AttackPreHit.Callback
 }
 
 //export nox_modifier_effect_getAttackInt
@@ -148,7 +148,7 @@ func nox_modifier_effect_getAttackInt(ptr unsafe.Pointer) C.int32_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.int32_t((*server.ModifierEff)(ptr).Attack40.Val)
+	return C.int32_t((*server.ModifierEff)(ptr).Attack.IntArg)
 }
 
 //export nox_modifier_effect_getAttackFloat
@@ -156,7 +156,7 @@ func nox_modifier_effect_getAttackFloat(ptr unsafe.Pointer) C.float {
 	if ptr == nil {
 		return 0
 	}
-	return C.float((*server.ModifierEff)(ptr).Attack40.Valf)
+	return C.float((*server.ModifierEff)(ptr).Attack.FloatArg)
 }
 
 //export nox_modifier_effect_getPreHitInt
@@ -164,7 +164,7 @@ func nox_modifier_effect_getPreHitInt(ptr unsafe.Pointer) C.int32_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.int32_t((*server.ModifierEff)(ptr).AttackPreHit52.Val)
+	return C.int32_t((*server.ModifierEff)(ptr).AttackPreHit.IntArg)
 }
 
 //export nox_modifier_effect_getPreHitFloat
@@ -172,7 +172,7 @@ func nox_modifier_effect_getPreHitFloat(ptr unsafe.Pointer) C.float {
 	if ptr == nil {
 		return 0
 	}
-	return C.float((*server.ModifierEff)(ptr).AttackPreHit52.Valf)
+	return C.float((*server.ModifierEff)(ptr).AttackPreHit.FloatArg)
 }
 
 //export nox_modifier_effect_getPreDamageInt
@@ -180,7 +180,7 @@ func nox_modifier_effect_getPreDamageInt(ptr unsafe.Pointer) C.int32_t {
 	if ptr == nil {
 		return 0
 	}
-	return C.int32_t((*server.ModifierEff)(ptr).AttackPreDmg64.Val)
+	return C.int32_t((*server.ModifierEff)(ptr).AttackPreDamage.IntArg)
 }
 
 //export nox_modifier_effect_getPreDamageFloat
@@ -188,7 +188,7 @@ func nox_modifier_effect_getPreDamageFloat(ptr unsafe.Pointer) C.float {
 	if ptr == nil {
 		return 0
 	}
-	return C.float((*server.ModifierEff)(ptr).AttackPreDmg64.Valf)
+	return C.float((*server.ModifierEff)(ptr).AttackPreDamage.FloatArg)
 }
 
 //export nox_modifier_effect_getDefendFloat
@@ -196,7 +196,7 @@ func nox_modifier_effect_getDefendFloat(ptr unsafe.Pointer) C.float {
 	if ptr == nil {
 		return 0
 	}
-	return C.float((*server.ModifierEff)(ptr).Defend76.Valf)
+	return C.float((*server.ModifierEff)(ptr).Defend.FloatArg)
 }
 
 //export nox_modifier_effect_getEngageFloat
@@ -204,7 +204,7 @@ func nox_modifier_effect_getEngageFloat(ptr unsafe.Pointer) C.float {
 	if ptr == nil {
 		return 0
 	}
-	return C.float((*server.ModifierEff)(ptr).EngageFloat120)
+	return C.float((*server.ModifierEff)(ptr).EngageFloatArg)
 }
 
 //export nox_modifier_effect_getIdentDescription
@@ -220,7 +220,7 @@ func nox_modifier_effect_getEngageFunc(ptr unsafe.Pointer) unsafe.Pointer {
 	if ptr == nil {
 		return nil
 	}
-	return (*server.ModifierEff)(ptr).Engage112
+	return (*server.ModifierEff)(ptr).Engage
 }
 
 //export nox_modifier_effect_getDisengageFunc
@@ -228,7 +228,7 @@ func nox_modifier_effect_getDisengageFunc(ptr unsafe.Pointer) unsafe.Pointer {
 	if ptr == nil {
 		return nil
 	}
-	return (*server.ModifierEff)(ptr).Disengage116
+	return (*server.ModifierEff)(ptr).Disengage
 }
 
 //export nox_modifier_getColorSlot
@@ -244,7 +244,7 @@ func nox_modifier_effect_getColorRGB(ptr unsafe.Pointer) C.uint32_t {
 	if ptr == nil {
 		return 0
 	}
-	cl := (*server.ModifierEff)(ptr).Color24
+	cl := (*server.ModifierEff)(ptr).Color
 	return C.uint32_t(uint32(cl.R) | uint32(cl.G)<<8 | uint32(cl.B)<<16)
 }
 
@@ -332,22 +332,22 @@ func init() {
 
 //export nox_xxx_modifGetDescById_413330
 func nox_xxx_modifGetDescById_413330(a1 int32) unsafe.Pointer {
-	return GetServer().S().Modif.Nox_xxx_modifGetDescById413330(int(a1)).C()
+	return GetServer().S().Modif.ModifierEffectByIndex_413330(int(a1)).C()
 }
 
 //export nox_xxx_modifGetIdByName_413290
 func nox_xxx_modifGetIdByName_413290(name *C.nox_cgo_const_char) int32 {
-	return int32(GetServer().S().Modif.Nox_xxx_modifGetIdByName413290(GoString(name)))
+	return int32(GetServer().S().Modif.ModifierEffectIndexByName_413290(GoString(name)))
 }
 
 //export nox_xxx_getProjectileClassById_413250
 func nox_xxx_getProjectileClassById_413250(a1 int32) unsafe.Pointer {
-	return GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(a1)).C()
+	return GetServer().S().Modif.WeaponDefinitionByType_413250(int(a1)).C()
 }
 
 //export nox_xxx_equipClothFindDefByTT_413270
 func nox_xxx_equipClothFindDefByTT_413270(a1 int32) unsafe.Pointer {
-	return GetServer().S().Modif.Nox_xxx_equipClothFindDefByTT413270(int(a1)).C()
+	return GetServer().S().Modif.ArmorDefinitionByType_413270(int(a1)).C()
 }
 
 //export sub_4A5E90_A

@@ -27,7 +27,7 @@ func sub_4B95D0(dr *nox_drawable) *C.uint32_t {
 
 //export sub_4B9650
 func sub_4B9650(thing C.int) *C.uint32_t {
-	def := GetServer().S().Modif.Nox_xxx_getProjectileClassById413250(int(thing))
+	def := GetServer().S().Modif.WeaponDefinitionByType_413250(int(thing))
 	applyDrawableEquipmentMaterials(def, nil)
 	return (*C.uint32_t)(def.C())
 }

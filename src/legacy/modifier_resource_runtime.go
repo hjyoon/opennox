@@ -48,7 +48,7 @@ func modifierLightning4E06F0(effect *server.ModifierEff, weapon, owner, target *
 		return
 	}
 	if target.Damage != nil {
-		rt.damage(target, owner, weapon, server.ModifierIntegerAmount32(1, effect.AttackPreHit52.Valf), object.DamageElectric)
+		rt.damage(target, owner, weapon, server.ModifierIntegerAmount32(1, effect.AttackPreHit.FloatArg), object.DamageElectric)
 	}
 	rt.pointFX(netmsg.MSG_FX_BLUE_SPARKS, &target.PosVec)
 	rt.audio(sound.SoundWeaponEffectElectricity, target)
@@ -62,7 +62,7 @@ func modifierDrainMana4E0740(effect *server.ModifierEff, owner, target *server.O
 	if !modifierResourceTarget(effect, owner, target, damage) {
 		return
 	}
-	amount := server.ModifierIntegerAmount32(*damage, effect.AttackPreDmg64.Valf)
+	amount := server.ModifierIntegerAmount32(*damage, effect.AttackPreDamage.FloatArg)
 	if amount == 0 {
 		amount = 1
 	}
@@ -76,7 +76,7 @@ func modifierVampirism4E07C0(effect *server.ModifierEff, owner, target *server.O
 		target.ObjClass.Has(object.ClassMonster) && uint32(target.ObjSubClass)&0x40 != 0 {
 		return
 	}
-	amount := server.ModifierIntegerAmount32(*damage, effect.AttackPreDmg64.Valf)
+	amount := server.ModifierIntegerAmount32(*damage, effect.AttackPreDamage.FloatArg)
 	if amount == 0 {
 		amount = 1
 	}
@@ -87,7 +87,7 @@ func modifierSympathy4E08E0(effect *server.ModifierEff, owner, target *server.Ob
 	if !modifierResourceTarget(effect, owner, target, damage) {
 		return
 	}
-	coefficient := effect.AttackPreDmg64.Valf
+	coefficient := effect.AttackPreDamage.FloatArg
 	amount := *damage
 	amount = min(amount, int32(rt.getHealth(target)))
 	rt.healthDamage(owner, server.ModifierIntegerAmount32(amount, coefficient))
@@ -119,7 +119,7 @@ func applyModifierPoison4E0850(
 			return
 		}
 	}
-	if !target.ObjClass.HasAny(modifierUnitClasses) || activate(target, 1, effect.AttackPreDmg64.Val) == 0 {
+	if !target.ObjClass.HasAny(modifierUnitClasses) || activate(target, 1, effect.AttackPreDamage.IntArg) == 0 {
 		return
 	}
 	if target.ObjClass.Has(object.ClassPlayer) && target.UpdateData != nil {

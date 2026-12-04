@@ -23,7 +23,7 @@ func clientPlayerRespawnModifierIndex417680(
 	if modifier == nil {
 		return clientPlayerRespawnNoModifier417680
 	}
-	return uint8(modifier.ind4)
+	return uint8(modifier.index)
 }
 
 // clientPlayerRespawn417680 rebuilds the client-side equipment mirror without
@@ -56,7 +56,7 @@ func clientPlayerRespawn417680(
 	if userColor == nil {
 		return
 	}
-	colorBase := userColor.ind4
+	colorBase := userColor.index
 	modifiers := [4]uint8{
 		clientPlayerRespawnNoModifier417680,
 		clientPlayerRespawnNoModifier417680,
@@ -162,8 +162,8 @@ func clientPlayerRespawnServerDeps417680(s *Server) clientPlayerRespawnDeps41768
 		gameFlag: func(flag uint32) bool {
 			return noxflags.HasGame(noxflags.GameFlag(flag))
 		},
-		modifierID:   s.Modif.Nox_xxx_modifGetIdByName413290,
-		modifierDesc: s.Modif.Nox_xxx_modifGetDescById413330,
+		modifierID:   s.Modif.ModifierEffectIndexByName_413290,
+		modifierDesc: s.Modif.ModifierEffectByIndex_413330,
 		equip: func(opcode uint8, source *Player, itemType uint32, modifierIDs [4]uint8) {
 			// 00417AA0 resolves the player again from its network code before
 			// updating the mirror. Preserve that failure boundary and order.
@@ -173,7 +173,7 @@ func clientPlayerRespawnServerDeps417680(s *Server) clientPlayerRespawnDeps41768
 			}
 			var modifiers [4]unsafe.Pointer
 			for i, id := range modifierIDs {
-				if modifier := s.Modif.Nox_xxx_modifGetDescById413330(int(id)); modifier != nil {
+				if modifier := s.Modif.ModifierEffectByIndex_413330(int(id)); modifier != nil {
 					modifiers[i] = modifier.C()
 				}
 			}

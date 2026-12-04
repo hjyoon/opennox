@@ -96,9 +96,9 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 			for _, pointer := range []unsafe.Pointer{unsafe.Pointer(owner), unsafe.Pointer(update), unsafe.Pointer(fire), unsafe.Pointer(brilliance)} {
 				assertHigh(pointer)
 			}
-			fire.Disengage116 = modifierDisengagePointerNative4DFBB0(1)
-			brilliance.Engage112 = modifierEngagePointerNative4DFBB0(8)
-			if fire.Disengage116 == nil || brilliance.Engage112 == nil {
+			fire.Disengage = modifierDisengagePointerNative4DFBB0(1)
+			brilliance.Engage = modifierEngagePointerNative4DFBB0(8)
+			if fire.Disengage == nil || brilliance.Engage == nil {
 				t.Fatal("real C modifier callback is missing")
 			}
 

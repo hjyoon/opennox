@@ -107,10 +107,10 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 		ObjSubClass: object.SubClass(object.WeaponHammer), ObjFlags: object.FlagEquipped, InvHolder: f.unit,
 	}
 	modifier := &server.Modifier{
-		TypeInd: uint32(f.weapon.TypeInd), ReqStrength60: 20,
-		DamageCoeffOrArmor64: 1.5, Range68: 40, DamageMin72: 10,
+		TypeInd: uint32(f.weapon.TypeInd), RequiredStrength: 20,
+		DamageCoefficientOrArmor: 1.5, Range: 40, MinimumDamage: 10,
 	}
-	f.srv.Modif.Dword_5d4594_251600 = modifier
+	f.srv.Modif.WeaponDefinitions_611C64 = modifier
 	t.Cleanup(f.pin.Unpin)
 	pinPlayerAttackProjectilePointers538960(t, &f.pin,
 		unsafe.Pointer(f.unit), unsafe.Pointer(f.update), unsafe.Pointer(f.weapon), unsafe.Pointer(modifier))
@@ -156,7 +156,7 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 			f.update.Field0 = tc.deadline
 			wantDamage := 36
 			if tc.mods {
-				mod := &server.ModifierEff{Attack40: server.ModifierEffFnc{Fnc: modifierDamageMultiplierPointer4E04C0(), Valf: 1.5}}
+				mod := &server.ModifierEff{Attack: server.ModifierEffFnc{Callback: modifierDamageMultiplierPointer4E04C0(), FloatArg: 1.5}}
 				data := &server.ModifierInitData{Modifiers: [4]*server.ModifierEff{mod, mod, mod, mod}}
 				pinPlayerAttackProjectilePointers538960(t, &f.pin, mod.C(), unsafe.Pointer(data))
 				f.weapon.InitData = unsafe.Pointer(data)

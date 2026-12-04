@@ -155,9 +155,9 @@ func TestDefaultDamageWorld4E0B30PlayerMeleeTailOrder(t *testing.T) {
 	target := damageMeleeUnitFixture4E17B0(t, true)
 	source := damageMeleeUnitFixture4E17B0(t, false)
 	weapon := &Object{ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(object.WeaponSword)}
-	pre := &ModifierEff{AttackPreDmg64: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	pre := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	weapon.InitData = unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{pre}})
-	late := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	late := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped}
 	armor.InitData = unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, late}})
 	target.InvFirstItem = armor

@@ -83,7 +83,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			if !row.Preserved {
 				t.Fatal("original changed bytes outside the declared services")
 			}
-			effect := selfWeaponElectricAllocOriginal(t, ModifierEff{AttackPreHit52: ModifierEffFnc{Valf: math.Float32frombits(row.Input.Value), Val: 0x12345678}})
+			effect := selfWeaponElectricAllocOriginal(t, ModifierEff{AttackPreHit: ModifierEffFnc{FloatArg: math.Float32frombits(row.Input.Value), IntArg: 0x12345678}})
 			source := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 713, ObjClass: object.ClassPlayer})
 			weapon := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 500, ObjClass: object.ClassWeapon})
 			target := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 1343, ObjClass: object.ClassMonster, Damage: callback, PosVec: types.Ptf(12.75, 19.25)})
@@ -110,7 +110,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			wantEffect := bytes.Clone(effectBytes)
 			wantTarget, wantSource, wantWeapon, wantViewer, wantPlayer, wantUpdate := *target, *source, *weapon, *viewer, *player, *update
 			if row.Input.Mutate {
-				offset := unsafe.Offsetof(effect.AttackPreHit52) + unsafe.Offsetof(effect.AttackPreHit52.Valf)
+				offset := unsafe.Offsetof(effect.AttackPreHit) + unsafe.Offsetof(effect.AttackPreHit.FloatArg)
 				binary.LittleEndian.PutUint32(wantEffect[offset:], math.Float32bits(1))
 				wantTarget.PosVec = types.Ptf(77.5, 88.25)
 			}
@@ -124,7 +124,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 				}
 				got = append(got, observation{Service: "damage", Damage: uint32(damage), Type: int(typ)})
 				if row.Input.Mutate {
-					effect.AttackPreHit52.Valf = 1
+					effect.AttackPreHit.FloatArg = 1
 					target.PosVec = types.Ptf(77.5, 88.25)
 				}
 				return row.Input.Accepted

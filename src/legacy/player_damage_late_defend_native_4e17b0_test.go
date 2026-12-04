@@ -48,8 +48,8 @@ func TestPlayerDamageLateDefendNative4E17B0CDispatcher(t *testing.T) {
 	// Class zero, no item HP/update/damage: only equipped flags gate 004E1320.
 	item.ObjClass, item.ObjFlags, item.InitData = 0, object.FlagEquipped, unsafe.Pointer(initData)
 	fns := playerDamageLateDefendFunctionsNative4E1320()
-	*first = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.armorMultiplier, Valf: 0.5}}
-	*second = server.ModifierEff{Defend76: server.ModifierEffFnc{Fnc: fns.grip}, DefendCollide88: server.ModifierEffFnc{Val: 0}}
+	*first = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.armorMultiplier, FloatArg: 0.5}}
+	*second = server.ModifierEff{Defend: server.ModifierEffFnc{Callback: fns.grip}, DefendCollide: server.ModifierEffFnc{IntArg: 0}}
 	initData.Modifiers[2], initData.Modifiers[3] = first, second
 	oldSound := Nox_xxx_soundPlayerDamageSound_5328B0
 	t.Cleanup(func() { Nox_xxx_soundPlayerDamageSound_5328B0 = oldSound })
@@ -75,7 +75,7 @@ func TestPlayerDamageLateDefendNative4E17B0CDispatcher(t *testing.T) {
 	}
 	// A zero overwritten by Inversion must reach the HP tail as zero, not
 	// be raised to the original pre-Defend minimum of one.
-	second.Defend76.Fnc, second.DefendCollide88.Val = fns.inversion, 0
+	second.Defend.Callback, second.DefendCollide.IntArg = fns.inversion, 0
 	if !objectDamageDispatchCallNative(target, nil, nil, 7, object.DamagePoison) || health.Cur != 19 || soundCalls != 2 {
 		t.Fatalf("late zero was skipped/clamped: HP=%d", health.Cur)
 	}

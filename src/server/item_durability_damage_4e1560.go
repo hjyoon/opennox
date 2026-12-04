@@ -65,7 +65,7 @@ func itemDurabilityDamage4E1560(
 	// 004E16F4 (004E1581 for weapons) caches this base before Defend.
 	update := item.UpdateDataWeaponArmor()
 	modifier := item.InitDataModifier().Modifiers[1]
-	if modifier != nil && modifier.Defend76.Fnc != nil {
+	if modifier != nil && modifier.Defend.Callback != nil {
 		if runtime.ApplyDefend == nil ||
 			!runtime.ApplyDefend(modifier, item, owner, effective, source, &amount) {
 			return itemDurabilityUnsupported4E1560(

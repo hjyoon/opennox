@@ -10,7 +10,7 @@ import (
 )
 
 func playerDamageLateEffectFixture4E17B0() *ModifierEff {
-	return &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
+	return &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 }
 
 // 004E17B0 reaches the default tail only after armor/GodMode/Quest. In that

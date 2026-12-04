@@ -36,7 +36,7 @@ func armorDeathPlural(item *server.Object) bool {
 	if lang != 0 && lang != 1 {
 		return false
 	}
-	definition := s.Modif.Nox_xxx_equipClothFindDefByTT413270(int(item.TypeInd))
+	definition := s.Modif.ArmorDefinitionByType_413270(int(item.TypeInd))
 	if definition == nil || definition.Description16() == nil {
 		return false
 	}

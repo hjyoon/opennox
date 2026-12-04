@@ -69,9 +69,9 @@ func drawInventoryDollEquipment(typeID, x, y int32, offset uintptr, layer int32,
 	}
 	modif := &GetServer().S().Modif
 	if uint32(item.ObjClass)&0x2000000 != 0 {
-		applyDrawableEquipmentMaterials(modif.Nox_xxx_equipClothFindDefByTT413270(int(int32(item.TypeIDVal))), item)
+		applyDrawableEquipmentMaterials(modif.ArmorDefinitionByType_413270(int(int32(item.TypeIDVal))), item)
 	} else {
-		applyDrawableEquipmentMaterials(modif.Nox_xxx_getProjectileClassById413250(int(int32(item.TypeIDVal))), item)
+		applyDrawableEquipmentMaterials(modif.WeaponDefinitionByType_413250(int(int32(item.TypeIDVal))), item)
 	}
 	handle := inventoryDollImage(offset, layer)
 	if cloak {

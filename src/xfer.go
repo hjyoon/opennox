@@ -79,9 +79,9 @@ func nox_xxx_XFer_ReadShopItem_52A840(a1 unsafe.Pointer, a2 int) {
 		if mname == "" {
 			continue
 		}
-		mod := s.Modif.Nox_xxx_modifGetIdByName413290(mname)
+		mod := s.Modif.ModifierEffectIndexByName_413290(mname)
 		if mod >= 0 && mod != 255 {
-			mods[i] = s.Modif.Nox_xxx_modifGetDescById413330(mod)
+			mods[i] = s.Modif.ModifierEffectByIndex_413330(mod)
 		}
 	}
 

@@ -42,10 +42,10 @@ func poisonProtectionNative4E0040(
 			return init.Modifiers[slot]
 		},
 		matchesProtection: func(modifier *ModifierEff) bool {
-			return deps.poisonProtectEngage != nil && modifier.Engage112 == deps.poisonProtectEngage
+			return deps.poisonProtectEngage != nil && modifier.Engage == deps.poisonProtectEngage
 		},
 		loadModifierValue: func(modifier *ModifierEff) float32 {
-			return modifier.EngageFloat120
+			return modifier.EngageFloatArg
 		},
 		loadNextItem: func(item *Object) *Object {
 			return item.InvNextItem

@@ -50,7 +50,7 @@ func applyModifierStatusCast4E04D0(
 	arg := server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
 	var power int32
 	if effect != nil {
-		power = effect.AttackPreHit52.Val
+		power = effect.AttackPreHit.IntArg
 	}
 	cast(owner, &arg, power)
 	if target.ObjClass.Has(object.ClassPlayer) {

@@ -53,7 +53,7 @@ func aiAliveDependencyStack546A70(unit, target *server.Object, shape string) *se
 		DetailedPathCount: 71, DetailedPathIndex: 72, WaypointCount: 73, WaypointIndex: 74,
 		HeardSoundID: 75, HeardSourceNetCode: 76, HeardSoundFrame: 77, HeardSoundScore: 78,
 		AnimationFrameCount: 81, AnimationFrame: 82, AnimationFrameTicks: 83, AnimationFinished: 84,
-		MoveProgressFrame: 11, ActionResetFrame: 12, Field136_1: 85, Field136_2: 86,
+		MoveProgressFrame: 11, ActionResetFrame: 12, AIStackIndexPaddingByte: 85, AIStackIndexPaddingWord: 86,
 	}
 	high := uintptr(0x12345678)
 	high <<= 32

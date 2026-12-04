@@ -125,8 +125,8 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	update.WaypointCount = wp
 	update.SeenEnemyCount = seen
 	update.WaypointIndex = 0x12345678
-	update.ElectricHitTicks, update.Field523_3 = 0x34, 0xd5
-	update.Stamina, update.Field282_2 = 0xa5, 0xa5a5
+	update.ElectricHitTicks, update.ElectricHitPadding = 0x34, 0xd5
+	update.Stamina, update.SeenEnemyCountPadding = 0xa5, 0xa5a5
 	update.StatusFlags = object.MonsterStatus(status)
 	update.ActionResetFrame, update.ZombieReviveDelay = deadFrame, duration
 	update.CurrentEnemy = nil

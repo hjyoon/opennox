@@ -23,7 +23,7 @@ var playerBotActionWords4FABC0 = [92]struct {
 	9:  {unsafe.Offsetof(MonsterUpdateData{}.Path) + 204, false},
 	10: {unsafe.Offsetof(MonsterUpdateData{}.Path) + 228, false},
 	11: {unsafe.Offsetof(MonsterUpdateData{}.Path) + 252, false},
-	12: {unsafe.Offsetof(MonsterUpdateData{}.Field72) + 0, false},
+	12: {unsafe.Offsetof(MonsterUpdateData{}.ReservedActionWord120) + 0, false},
 	13: {unsafe.Offsetof(MonsterUpdateData{}.Waypoints) + 3*unsafe.Sizeof(uintptr(0)), true},
 	14: {unsafe.Offsetof(MonsterUpdateData{}.Waypoints) + 9*unsafe.Sizeof(uintptr(0)), true},
 	15: {unsafe.Offsetof(MonsterUpdateData{}.Waypoints) + 15*unsafe.Sizeof(uintptr(0)), true},
@@ -75,7 +75,7 @@ var playerBotActionWords4FABC0 = [92]struct {
 	86: {unsafe.Offsetof(MonsterUpdateData{}.EquippedWeaponPE32) + 0, false},
 	87: {unsafe.Offsetof(MonsterUpdateData{}.Color) + 12, false},
 	88: {unsafe.Offsetof(MonsterUpdateData{}.DialogPortraitBuf) + 6, false},
-	89: {unsafe.Offsetof(MonsterUpdateData{}.Field534) + 0, false},
+	89: {unsafe.Offsetof(MonsterUpdateData{}.DialogPortraitTailWord) + 0, false},
 	90: {unsafe.Offsetof(MonsterUpdateData{}.PathTraversalNetCodes) + 20, false},
 	91: {unsafe.Offsetof(MonsterUpdateData{}.LastHitCode) + 0, false},
 }

@@ -103,8 +103,8 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 					ud.WaypointCount, ud.SeenEnemyCount = 1, 2
 				}
 				ud.WaypointIndex = 0x12345678 + uint32(n)
-				ud.ElectricHitTicks, ud.Field523_3 = 0x34+uint8(n), 0xa5+uint8(n)
-				ud.Stamina, ud.Field282_2 = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
+				ud.ElectricHitTicks, ud.ElectricHitPadding = 0x34+uint8(n), 0xa5+uint8(n)
+				ud.Stamina, ud.SeenEnemyCountPadding = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
 				ud.ActionResetFrame, ud.ZombieReviveDelay = row.Input.DeadFrame, row.Input.Duration
 				if row.Input.Enemy {
 					ud.CurrentEnemy = current
@@ -154,7 +154,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 				}
 			}
 			view := func(ud *MonsterUpdateData) monsterDeathUpdateView544EC0 {
-				out := monsterDeathUpdateView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SeenEnemyCount, CurrentEnemy: enemyIDs[ud.CurrentEnemy], Field91: ud.WaypointIndex, Electric: ud.ElectricHitTicks, ElectricCanary: ud.Field523_3, StaminaCanary: [3]uint8{ud.Stamina, uint8(ud.Field282_2), uint8(ud.Field282_2 >> 8)}, Status: ud.StatusFlags, Definition: "nil"}
+				out := monsterDeathUpdateView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SeenEnemyCount, CurrentEnemy: enemyIDs[ud.CurrentEnemy], Field91: ud.WaypointIndex, Electric: ud.ElectricHitTicks, ElectricCanary: ud.ElectricHitPadding, StaminaCanary: [3]uint8{ud.Stamina, uint8(ud.SeenEnemyCountPadding), uint8(ud.SeenEnemyCountPadding >> 8)}, Status: ud.StatusFlags, Definition: "nil"}
 				if ud.MonsterDef == a {
 					out.Definition = "A"
 				} else if ud.MonsterDef == b {
@@ -252,7 +252,7 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 			ud := unit.UpdateDataMonster()
 			ud.MonsterDef = &MonsterDef{}
 			ud.ElectricHitTicks = 7
-			ud.Field523_3 = 0xa5
+			ud.ElectricHitPadding = 0xa5
 			ud.WaypointIndex = 9
 			ud.WaypointCount = 1
 			ud.SeenEnemyCount = 1
@@ -311,7 +311,7 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 					}
 				}
 			}
-			if handled || ud.Field523_3 != 0xa5 {
+			if handled || ud.ElectricHitPadding != 0xa5 {
 				t.Fatal("unsupported native boundary or adjacent byte changed")
 			}
 		})

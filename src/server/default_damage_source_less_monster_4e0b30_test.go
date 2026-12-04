@@ -39,7 +39,7 @@ func TestSourceLessMonsterDefaultMatchesGAMEEXE4E0B30(t *testing.T) {
 			v.ObjSubClass = row.Subclass
 			ud := v.UpdateDataMonster()
 			ud.LastHitKind, ud.LastHitCode = 99, 77
-			ud.ElectricHitTicks, ud.Field523_3 = 0x11, 0xab
+			ud.ElectricHitTicks, ud.ElectricHitPadding = 0x11, 0xab
 			mod := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 			init := &ModifierInitData{}
 			init.Modifiers[2] = mod
@@ -56,7 +56,7 @@ func TestSourceLessMonsterDefaultMatchesGAMEEXE4E0B30(t *testing.T) {
 				got = append(got, uint32(d))
 			}
 			result := DefaultDamageWorld4E0B30(v, nil, nil, 9, row.Type, r)
-			if result != (row.Return != 0) || fmt.Sprint(got) != fmt.Sprint(row.Forward) || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind || ud.StatusFlags != row.Status || len(row.Electric) != 2 || ud.ElectricHitTicks != row.Electric[0] || ud.Field523_3 != row.Electric[1] {
+			if result != (row.Return != 0) || fmt.Sprint(got) != fmt.Sprint(row.Forward) || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind || ud.StatusFlags != row.Status || len(row.Electric) != 2 || ud.ElectricHitTicks != row.Electric[0] || ud.ElectricHitPadding != row.Electric[1] {
 				t.Fatalf("ordinary monster result=%t HP-boundary=%v/%v marker=%d/%d status=%x/%x", result, got, row.Forward, ud.LastHitKind, ud.LastHitCode, ud.StatusFlags, row.Status)
 			}
 		})

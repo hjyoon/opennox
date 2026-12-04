@@ -438,8 +438,8 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		p    *uint32
 	}{
 		{"field1", &ud.DamageCarryBits},
-		{"field72", &ud.Field72},
-		{"field73", &ud.Field73},
+		{"reserved action word +0x120", &ud.ReservedActionWord120},
+		{"reserved action word +0x124", &ud.ReservedActionWord124},
 	} {
 		if *it.p, err = monsterRWU32(cf, *it.p); err != nil {
 			return fmt.Errorf("%s: %w", it.name, err)

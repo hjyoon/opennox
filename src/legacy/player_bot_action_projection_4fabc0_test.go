@@ -21,7 +21,7 @@ func playerBotActionProjection4FABC0() []playerBotActionWord4FABC0 {
 		{-14, 216, unsafe.Offsetof(m.Path) + 204, false},
 		{-13, 240, unsafe.Offsetof(m.Path) + 228, false},
 		{-12, 264, unsafe.Offsetof(m.Path) + 252, false},
-		{-11, 288, unsafe.Offsetof(m.Field72) + 0, false},
+		{-11, 288, unsafe.Offsetof(m.ReservedActionWord120) + 0, false},
 		{-10, 312, unsafe.Offsetof(m.Waypoints) + 3*unsafe.Sizeof(m.Waypoints[0]), true},
 		{-9, 336, unsafe.Offsetof(m.Waypoints) + 9*unsafe.Sizeof(m.Waypoints[0]), true},
 		{-8, 360, unsafe.Offsetof(m.Waypoints) + 15*unsafe.Sizeof(m.Waypoints[0]), true},
@@ -97,7 +97,7 @@ func playerBotActionProjection4FABC0() []playerBotActionWord4FABC0 {
 		{63, 2064, unsafe.Offsetof(m.EquippedWeaponPE32) + 0, false},
 		{64, 2088, unsafe.Offsetof(m.Color) + 12, false},
 		{65, 2112, unsafe.Offsetof(m.DialogPortraitBuf) + 6, false},
-		{66, 2136, unsafe.Offsetof(m.Field534) + 0, false},
+		{66, 2136, unsafe.Offsetof(m.DialogPortraitTailWord) + 0, false},
 		{67, 2160, unsafe.Offsetof(m.PathTraversalNetCodes) + 20, false},
 		{68, 2184, unsafe.Offsetof(m.LastHitCode) + 0, false},
 	}

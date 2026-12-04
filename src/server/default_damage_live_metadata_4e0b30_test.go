@@ -42,7 +42,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataElectric(t *testing.T) {
 			} else {
 				target.UpdateData = unsafe.Pointer(oldP)
 			}
-			liveM := &MonsterUpdateData{ElectricHitTicks: 0x55, Field523_3: 0xa5}
+			liveM := &MonsterUpdateData{ElectricHitTicks: 0x55, ElectricHitPadding: 0xa5}
 			liveP := &PlayerUpdateData{Player: &Player{}, ElectricZapFrames: 0x5566, ElectricZapPadding: 0xabcd}
 			r := damageMeleeWorldRuntime4E0B30(t)
 			var events []string
@@ -66,7 +66,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataElectric(t *testing.T) {
 				} else if tc.live.Has(object.ClassMonster) && tc.npc {
 					wantM = 2
 				}
-				if oldM.ElectricHitTicks != 0x33 || oldP.ElectricZapFrames != 0x3344 || liveM.ElectricHitTicks != wantM || liveM.Field523_3 != 0xa5 || liveP.ElectricZapFrames != wantP || liveP.ElectricZapPadding != 0xabcd || target.DamageOrigin != source.PrevPos {
+				if oldM.ElectricHitTicks != 0x33 || oldP.ElectricZapFrames != 0x3344 || liveM.ElectricHitTicks != wantM || liveM.ElectricHitPadding != 0xa5 || liveP.ElectricZapFrames != wantP || liveP.ElectricZapPadding != 0xabcd || target.DamageOrigin != source.PrevPos {
 					t.Fatal("electric state used an entry class/address or overwrote adjacent bytes")
 				}
 				events = append(events, "buff")

@@ -86,6 +86,6 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 		}
 	}
 	ud.DamageCarryBits = 0
-	ud.Field72 = 0
-	ud.Field73 = 0
+	ud.ReservedActionWord120 = 0
+	ud.ReservedActionWord124 = 0
 }

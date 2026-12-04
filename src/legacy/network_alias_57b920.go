@@ -13,7 +13,7 @@ import (
 
 //export sub_57B920
 func sub_57B920(data unsafe.Pointer) C.int {
-	Sub_57B920(data)
+	ClearObjectAliasTable_57B920(data)
 	return 0
 }
 

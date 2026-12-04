@@ -569,12 +569,12 @@ func (s *serverPlayers) AnyXxx() bool {
 	return s.playersXxx != 0
 }
 
-var _ = [1]struct{}{}[8-unsafe.Sizeof(PlayerNetData{})]
+var _ = [1]struct{}{}[8-unsafe.Sizeof(PlayerObjectAlias{})]
 
-type PlayerNetData struct {
-	Field0 uint16
-	Field2 uint16
-	Frame4 uint32
+type PlayerObjectAlias struct {
+	NetCode           uint16 // PE32 offset 0x00.
+	TypeID            uint16 // PE32 offset 0x02.
+	ValidThroughFrame uint32 // PE32 offset 0x04. Inclusive deadline in 0057B98A.
 }
 
 type PlayerJournal struct {
@@ -657,24 +657,24 @@ var (
 )
 
 type Player struct {
-	ArmorEquip             uint32             // 0, 0
-	WeaponEquip            uint32             // 1, 4
-	Field8                 uint16             // 2, 8
-	ViewportHalfWidth      uint16             // PE32 offset 0x0A. Set from the negotiated screen width in 004DD466–004DD48C.
-	ViewportHalfHeight     uint16             // PE32 offset 0x0C. Set from the negotiated screen height in 004DD481–004DD495.
-	field14                uint16             // 3, 14
-	NetData16              [255]PlayerNetData // 4, 16
-	PlayerUnit             *Object            // 514, 2056
-	NetCodeVal             uint32             // 515, 2060
-	PlayerInd              byte               // 516, 2064
-	_                      [3]byte            // 516, 2065
-	Field2068              uint32             // 517, 2068
-	Field2072              [10]uint16         // 518, 2072
-	Active                 byte               // 523, 2092
-	_                      [3]byte            // 523, 2093
-	Field2096Buf           [12]byte           // 524, 2096
-	Field2108              uint32             // 527, 2108
-	SerialBuf              [22]byte           // 528, 2112
+	ArmorEquip             uint32                 // 0, 0
+	WeaponEquip            uint32                 // 1, 4
+	Field8                 uint16                 // 2, 8
+	ViewportHalfWidth      uint16                 // PE32 offset 0x0A. Set from the negotiated screen width in 004DD466–004DD48C.
+	ViewportHalfHeight     uint16                 // PE32 offset 0x0C. Set from the negotiated screen height in 004DD481–004DD495.
+	field14                uint16                 // 3, 14
+	ObjectAliases          [255]PlayerObjectAlias // PE32 offset 0x10. Table selected for the outgoing stream at 004DF652.
+	PlayerUnit             *Object                // 514, 2056
+	NetCodeVal             uint32                 // 515, 2060
+	PlayerInd              byte                   // 516, 2064
+	_                      [3]byte                // 516, 2065
+	Field2068              uint32                 // 517, 2068
+	Field2072              [10]uint16             // 518, 2072
+	Active                 byte                   // 523, 2092
+	_                      [3]byte                // 523, 2093
+	Field2096Buf           [12]byte               // 524, 2096
+	Field2108              uint32                 // 527, 2108
+	SerialBuf              [22]byte               // 528, 2112
 	field2134              byte
 	Field2135              byte
 	Lessons                int32  // 534, 2136

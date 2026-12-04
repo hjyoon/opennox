@@ -547,7 +547,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameFlag4) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
 		if player.StatusFlags&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
-			if !s.nox_xxx_netPlayerObjSendCamera_519330(recipientUnit) {
+			if !s.queueObserverCamera_519330(recipientUnit) {
 				return
 			}
 			if noxflags.HasEngine(noxflags.EngineReplayRead) {

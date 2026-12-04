@@ -74,14 +74,14 @@ var (
 	importantRateAdjustHook = func(ind uint8) {
 		adjustImportantRate(ind)
 	}
-	GetNetPlayerBufSize  func() int
-	importantNetSendHook = func(playerIndex uint8, messageKind int, data []byte) bool {
+	GetServerUpdateBytesWritten_4DFB20 func() int
+	importantNetSendHook               = func(playerIndex uint8, messageKind int, data []byte) bool {
 		ind := ntype.PlayerInd(playerIndex)
 		kind := netlist.Kind(messageKind)
 		if playerIndex == 31 {
 			return GetServer().S().NetList.AddToMsgListCli(ind, kind, data)
 		}
-		return GetServer().S().NetList.ClientSend0(ind, kind, data, GetNetPlayerBufSize())
+		return GetServer().S().NetList.ClientSend0(ind, kind, data, GetServerUpdateBytesWritten_4DFB20())
 	}
 )
 

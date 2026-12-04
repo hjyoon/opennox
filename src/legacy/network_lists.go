@@ -27,7 +27,7 @@ func nox_netlist_clientSendWrap_40ECA0(ind1_cgo, ind2_cgo int32, buf *C.uchar, s
 	ind1 := int(ind1_cgo)
 	ind2 := int(ind2_cgo)
 	sz := int(sz_cgo)
-	return int32(bool2int(GetServer().S().NetList.ClientSend0(ntype.PlayerInd(ind1), netlist.Kind(ind2), unsafe.Slice((*byte)(unsafe.Pointer(buf)), sz), GetNetPlayerBufSize())))
+	return int32(bool2int(GetServer().S().NetList.ClientSend0(ntype.PlayerInd(ind1), netlist.Kind(ind2), unsafe.Slice((*byte)(unsafe.Pointer(buf)), sz), GetServerUpdateBytesWritten_4DFB20())))
 }
 
 //export nox_netlist_addToMsgListSrv_40EF40

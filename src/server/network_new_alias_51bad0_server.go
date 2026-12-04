@@ -25,13 +25,13 @@ func (s *Server) NetworkNewAlias51BAD0(
 			return binary.LittleEndian.Uint32(packet[6:10])
 		},
 		storeCode: func(player *Player, alias byte, value uint16) {
-			player.NetData16[alias].Field0 = value
+			player.ObjectAliases[alias].NetCode = value
 		},
 		storeTypeID: func(player *Player, alias byte, value uint16) {
-			player.NetData16[alias].Field2 = value
+			player.ObjectAliases[alias].TypeID = value
 		},
 		storeDeadline: func(player *Player, alias byte, value uint32) {
-			player.NetData16[alias].Frame4 = value
+			player.ObjectAliases[alias].ValidThroughFrame = value
 		},
 	})
 }

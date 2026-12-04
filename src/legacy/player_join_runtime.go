@@ -41,7 +41,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 			ResetQuestPlayerStats_4D6000(player.PlayerUnit)
 		}
 	}
-	Sub_57B920(unsafe.Pointer(&player.NetData16[0]))
+	ClearObjectAliasTable_57B920(unsafe.Pointer(&player.ObjectAliases[0]))
 	unit := player.PlayerUnit
 	setImportantRecipientMaskC(importantRecipientMaskC() | (uint32(1) << (uint32(index) & 31)))
 	position := unit.PosVec
@@ -122,7 +122,7 @@ func aliasTable57B920(data unsafe.Pointer) netalias.Table {
 	return unsafe.Slice((*byte)(data), netalias.TableSize)
 }
 
-func Sub_57B920(data unsafe.Pointer) { clear(aliasTable57B920(data)) }
+func ClearObjectAliasTable_57B920(data unsafe.Pointer) { clear(aliasTable57B920(data)) }
 
 func Sub_4DDE10(recipient int, player *server.Player) {
 	unit := player.PlayerUnit

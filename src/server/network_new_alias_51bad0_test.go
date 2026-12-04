@@ -79,8 +79,8 @@ func TestNetworkNewAliasReservedEscapeDoesNotStore51BAD0(t *testing.T) {
 
 func TestNetworkNewAliasNativePlayerTable51BAD0(t *testing.T) {
 	player := &Player{}
-	player.NetData16[0xfd] = PlayerNetData{Field0: 1, Field2: 2, Frame4: 3}
-	player.NetData16[0xfe] = PlayerNetData{Field0: 4, Field2: 5, Frame4: 6}
+	player.ObjectAliases[0xfd] = PlayerObjectAlias{NetCode: 1, TypeID: 2, ValidThroughFrame: 3}
+	player.ObjectAliases[0xfe] = PlayerObjectAlias{NetCode: 4, TypeID: 5, ValidThroughFrame: 6}
 	packet := &[NetworkNewAliasPacketSize51BAD0]byte{0: 0xa5, 1: 0xfe}
 	binary.LittleEndian.PutUint16(packet[2:4], 0x1234)
 	binary.LittleEndian.PutUint16(packet[4:6], 0x5678)
@@ -89,10 +89,10 @@ func TestNetworkNewAliasNativePlayerTable51BAD0(t *testing.T) {
 	if got := (&Server{}).NetworkNewAlias51BAD0(player, packet); got != NetworkNewAliasPacketSize51BAD0 {
 		t.Fatalf("consumed = %d, want %d", got, NetworkNewAliasPacketSize51BAD0)
 	}
-	if got, want := player.NetData16[0xfe], (PlayerNetData{Field0: 0x1234, Field2: 0x5678, Frame4: 0x9abcdef0}); got != want {
+	if got, want := player.ObjectAliases[0xfe], (PlayerObjectAlias{NetCode: 0x1234, TypeID: 0x5678, ValidThroughFrame: 0x9abcdef0}); got != want {
 		t.Fatalf("alias = %#v, want %#v", got, want)
 	}
-	if got, want := player.NetData16[0xfd], (PlayerNetData{Field0: 1, Field2: 2, Frame4: 3}); got != want {
+	if got, want := player.ObjectAliases[0xfd], (PlayerObjectAlias{NetCode: 1, TypeID: 2, ValidThroughFrame: 3}); got != want {
 		t.Fatalf("adjacent alias = %#v, want %#v", got, want)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(player)) <= uintptr(^uint32(0)) {

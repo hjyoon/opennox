@@ -249,8 +249,11 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 	}
 }
 
+// Client object alias table offset relative to 005D4594.
+const clientObjectAliasTableOffset_6F8D58 = 1198020
+
 func updateStreamRuntimeAliasTable494A60() netalias.Table {
-	return memmap.Slice(0x5D4594, 1198020)[:netalias.TableSize]
+	return memmap.Slice(0x5D4594, clientObjectAliasTableOffset_6F8D58)[:netalias.TableSize]
 }
 
 func (c *Client) handleUpdateStreamPacketNative494A60(ind ntype.PlayerInd, data []byte) int {

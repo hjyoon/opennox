@@ -204,7 +204,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			c.Log.Error("cannot set player", "netcode", playerID)
 		}
 		if !noxflags.HasGame(noxflags.GameHost) {
-			legacy.Sub_57B920(memmap.PtrOff(0x5D4594, 1198020))
+			legacy.ClearObjectAliasTable_57B920(memmap.PtrOff(0x5D4594, clientObjectAliasTableOffset_6F8D58))
 		}
 		legacy.SetMapChangeFrame_6F9838(0)
 		noxPerfmon.latePackets = 0

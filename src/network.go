@@ -197,7 +197,7 @@ func (s *Server) listen(ctx context.Context, port int) error {
 			s.onPacketRaw(conn.Player(), buf)
 			return 1
 		},
-		SendPoll:  s.sendPoll,
+		SendPoll:  s.writeServerUpdate_4DF630,
 		OnJoin:    noxnetJoinCheck,
 		CheckPass: noxnetCheckPassword,
 	}
@@ -525,18 +525,18 @@ func (s *Server) netSendAudioEvent(u *server.Object, ev *server.AudioEvent, perc
 	})
 }
 
-func (s *Server) nox_xxx_netPlayerObjSendCamera_519330(u *server.Object) bool {
-	ud := u.UpdateDataPlayer()
-	pl := ud.Player
-	var buf [12]byte
-	buf[0] = byte(netmsg.MSG_PLAYER_OBJ)
-	binary.LittleEndian.PutUint16(buf[1:], 0)
-	binary.LittleEndian.PutUint16(buf[3:], 0)
-	pos := pl.ViewCenter()
-	binary.LittleEndian.PutUint16(buf[5:], uint16(pos.X))
-	binary.LittleEndian.PutUint16(buf[7:], uint16(pos.Y))
-	buf[9] = 0
-	buf[10] = 0xff
-	buf[11] = 0
-	return nox_netlist_addToMsgListSrv(pl.PlayerIndex(), buf[:12])
+func (s *Server) queueObserverCamera_519330(recipientUnit *server.Object) bool {
+	updateData := recipientUnit.UpdateDataPlayer()
+	player := updateData.Player
+	var packet [12]byte
+	packet[0] = byte(netmsg.MSG_PLAYER_OBJ)
+	binary.LittleEndian.PutUint16(packet[1:], 0)
+	binary.LittleEndian.PutUint16(packet[3:], 0)
+	cameraCenter := player.ViewCenter()
+	binary.LittleEndian.PutUint16(packet[5:], uint16(cameraCenter.X))
+	binary.LittleEndian.PutUint16(packet[7:], uint16(cameraCenter.Y))
+	packet[9] = 0
+	packet[10] = 0xff
+	packet[11] = 0
+	return nox_netlist_addToMsgListSrv(player.PlayerIndex(), packet[:12])
 }

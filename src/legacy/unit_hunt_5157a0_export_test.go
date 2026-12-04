@@ -36,7 +36,7 @@ func TestUnitHuntRealCWrapper5157A0NativeStack(t *testing.T) {
 	unit.ObjClass = object.ClassMonster
 	unit.UpdateData = unsafe.Pointer(update)
 	*update = server.MonsterUpdateData{
-		Field2: 2, Field67: 67, Field74: 74, Field91: 91,
+		DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
 		Field120_0: 7, Field120_1: 1, Field120_2: 2, Field120_3: 3,
 		Field124: 124, Field137: 137, AIStackInd: 0,
 	}
@@ -57,7 +57,7 @@ func TestUnitHuntRealCWrapper5157A0NativeStack(t *testing.T) {
 		update.AIStack[0].Args != ([4]uintptr{1, 2, 3, 4}) || update.AIStack[0].Field5 != 0 || !srv.AI.StackChanged {
 		t.Fatalf("Hunt stack index=%d head=%+v changed=%t", update.AIStackInd, update.AIStack[0], srv.AI.StackChanged)
 	}
-	if update.Field2 != 0 || update.Field67 != 0 || update.Field74 != 0 || update.Field91 != 0 ||
+	if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
 		update.Field120_0 != 7 || update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 ||
 		update.Field124 != 1400 || update.Field137 != 1400 {
 		t.Fatal("Hunt did not use the real action-stack reset services")

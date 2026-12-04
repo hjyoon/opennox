@@ -42,7 +42,7 @@ func e2eAIRetreatFoodSnapshot(unit, food *server.Object, frame, fps uint32) (e2e
 		position: unit.PosVec, target: food.PosVec,
 		progressPosition: types.Ptf(math.Float32frombits(update.Field125), math.Float32frombits(update.Field126)),
 		currentHP:        unit.HealthData.Cur, maximumHP: unit.HealthData.Max,
-		pathCount: update.Field2, pathCursor: update.Field67, pathStatus: update.Field71,
+		pathCount: update.DetailedPathCount, pathCursor: update.DetailedPathIndex, pathStatus: update.DetailedPathStatus,
 		status: update.StatusFlags, head: head.Type(),
 		stack: make([]ai.ActionType, len(items)),
 	}

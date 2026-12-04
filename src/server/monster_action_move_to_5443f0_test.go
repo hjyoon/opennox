@@ -82,7 +82,7 @@ func TestMonsterActionMoveTo5443F0ArrivalFacesAndPops(t *testing.T) {
 func TestMonsterActionMoveTo5443F0FailureStack(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
 	update := unit.UpdateDataMonster()
-	update.Field71 = 2
+	update.DetailedPathStatus = 2
 	var events []ai.ActionType
 	var pushed []*AIStackItem
 	hooks := moveToHooks5443F0(t, &events)
@@ -109,7 +109,7 @@ func TestMonsterActionMoveTo5443F0FailureStack(t *testing.T) {
 func TestMonsterActionMoveTo5443F0DefersWaypointStatusReadUntilPathStatusClears(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
 	update := unit.UpdateDataMonster()
-	update.Field71 = 2
+	update.DetailedPathStatus = 2
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
 	hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
@@ -123,7 +123,7 @@ func TestMonsterActionMoveTo5443F0DefersWaypointStatusReadUntilPathStatusClears(
 		t.Fatalf("waypoint status reads = %d while detailed path status is nonzero", statusReads)
 	}
 
-	update.Field71 = 0
+	update.DetailedPathStatus = 0
 	events = nil
 	monsterActionMoveTo5443F0(unit, hooks)
 	if statusReads != 1 {

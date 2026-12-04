@@ -119,7 +119,7 @@ func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Objec
 		// cached update bytes, including the original head, may change.
 		before.AIStackInd = 2
 		before.AIStack[1], before.AIStack[2] = update.AIStack[1], update.AIStack[2]
-		before.Field2, before.Field67, before.Field74, before.Field91 = 0, 0, 0, 0
+		before.DetailedPathCount, before.DetailedPathIndex, before.WaypointCount, before.WaypointIndex = 0, 0, 0, 0
 		before.Field120_1, before.Field120_2, before.Field120_3 = 0, 0, 0
 		before.Field124, before.Field137 = s.Frame(), s.Frame()
 	}

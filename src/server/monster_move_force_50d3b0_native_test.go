@@ -120,7 +120,7 @@ func monsterMoveForceAssertNative50D3B0(t *testing.T, unit *Object, update *Mons
 	wantForce, segment := monsterMoveForceReference50D3B0(unit.PosVec, update.Path[selected], from, to, unit.SpeedCur, multiplier, update.StatusFlags.Has(object.MonStatusRunning))
 	beforeUnit.ForceVec = wantForce
 	beforeUnit.Direction1, beforeUnit.Direction2 = monsterMoveDirectionReference50D3B0(segment), monsterMoveDirectionReference50D3B0(segment)
-	beforeUpdate.Field67 = uint32(selected)
+	beforeUpdate.DetailedPathIndex = uint32(selected)
 	*memmap.PtrUint32(0x5D4594, 2386204) = 0xfedcba98
 	calls := 0
 	complete := monsterCreatureActuallyMove50D3B0(unit, func(origin, endpoint types.Pointf, flags MapTraceFlags) bool {
@@ -135,7 +135,7 @@ func monsterMoveForceAssertNative50D3B0(t *testing.T, unit *Object, update *Mons
 		!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 		!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
 		t.Fatalf("force raw bits=(%08x,%08x) want=(%08x,%08x), direction=%d/%d want=%d, index=%d, complete=%t calls=%d pos=%v target=%v speed=%g multiplier=%g",
-			math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(wantForce.X), math.Float32bits(wantForce.Y), unit.Direction1, unit.Direction2, beforeUnit.Direction1, update.Field67, complete, calls, beforeUnit.PosVec, beforeUpdate.Path[selected], beforeUnit.SpeedCur, multiplier)
+			math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(wantForce.X), math.Float32bits(wantForce.Y), unit.Direction1, unit.Direction2, beforeUnit.Direction1, update.DetailedPathIndex, complete, calls, beforeUnit.PosVec, beforeUpdate.Path[selected], beforeUnit.SpeedCur, multiplier)
 	}
 }
 
@@ -173,7 +173,7 @@ func TestMonsterMoveForce50D3B0NativeOriginalArithmetic(t *testing.T) {
 						t.Fatal("native monster definition below 4 GiB")
 					}
 					unit.PosVec, unit.SpeedCur = tc.pos, tc.speed
-					update.Field2, update.MonsterDef = 2, def
+					update.DetailedPathCount, update.MonsterDef = 2, def
 					if running {
 						update.StatusFlags |= object.MonStatusRunning
 					}
@@ -194,7 +194,7 @@ func TestMonsterMoveForce50D3B0NativeCloseFallback(t *testing.T) {
 	for _, target := range []types.Pointf{{}, {X: math.Float32frombits(1), Y: math.Float32frombits(0x80000001)}, {X: 3, Y: 4}} {
 		t.Run(fmt.Sprintf("%08x-%08x", math.Float32bits(target.X), math.Float32bits(target.Y)), func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
-			update.Field2 = 2
+			update.DetailedPathCount = 2
 			update.Path[0], update.Path[1] = target, types.Ptf(100, 0)
 			monsterMoveForceAssertNative50D3B0(t, unit, update, 0)
 		})
@@ -230,7 +230,7 @@ func TestMonsterMoveForce50D3B0NativeIndependentFiniteMatrix(t *testing.T) {
 					unit.SpeedCur = math.Float32frombits(word & 0x80ffffff)
 				}
 				*def = MonsterDef{RunMultiplier96: next(domain == "map-coordinates")}
-				*update = MonsterUpdateData{Field2: 2, MonsterDef: def, Field70: 333, Field71: 444, StatusFlags: object.MonStatusFrustrated}
+				*update = MonsterUpdateData{DetailedPathCount: 2, MonsterDef: def, DetailedPathFrame: 333, DetailedPathStatus: 444, StatusFlags: object.MonStatusFrustrated}
 				if domain == "running-product" || sample%2 != 0 {
 					update.StatusFlags |= object.MonStatusRunning
 				}

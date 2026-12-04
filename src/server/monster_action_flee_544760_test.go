@@ -58,7 +58,7 @@ func TestMonsterActionFlee544760StationaryPops(t *testing.T) {
 func TestMonsterActionFlee544760GeneratesAndMoves(t *testing.T) {
 	unit := fleeMonsterTestObject544760(t)
 	update := unit.UpdateDataMonster()
-	update.Field70 = 80
+	update.DetailedPathFrame = 80
 	var generatedTarget types.Pointf
 	moves, audio := 0, 0
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{
@@ -76,8 +76,8 @@ func TestMonsterActionFlee544760GeneratesAndMoves(t *testing.T) {
 		moveAudio:    func(*Object) { audio++ },
 		pop:          func() int { return 0 },
 	})
-	if generatedTarget != (types.Ptf(300, 400)) || update.Field2 != 2 || update.Field67 != 0 || update.Field70 != 100 || moves != 1 || audio != 1 {
-		t.Fatalf("flee state = target %v fields %d/%d/%d calls %d/%d", generatedTarget, update.Field2, update.Field67, update.Field70, moves, audio)
+	if generatedTarget != (types.Ptf(300, 400)) || update.DetailedPathCount != 2 || update.DetailedPathIndex != 0 || update.DetailedPathFrame != 100 || moves != 1 || audio != 1 {
+		t.Fatalf("flee state = target %v fields %d/%d/%d calls %d/%d", generatedTarget, update.DetailedPathCount, update.DetailedPathIndex, update.DetailedPathFrame, moves, audio)
 	}
 }
 
@@ -87,8 +87,8 @@ func TestMonsterActionFlee544760EnemyRefreshesTarget(t *testing.T) {
 	enemy := &Object{PosVec: types.Ptf(110, 200)}
 	update.CurrentEnemy = enemy
 	update.FleeRange = 50
-	update.Field2 = 3
-	update.Field70 = 80
+	update.DetailedPathCount = 3
+	update.DetailedPathFrame = 80
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{
 		frame:        func() uint32 { return 100 },
 		tickRate:     func() uint32 { return 30 },
@@ -96,7 +96,7 @@ func TestMonsterActionFlee544760EnemyRefreshesTarget(t *testing.T) {
 		moveAudio:    func(*Object) {},
 		pop:          func() int { return 0 },
 	})
-	if update.AIStackHead().ArgPos(0) != enemy.PosVec || update.Field2 != 0 {
-		t.Fatalf("enemy target/path = %v/%d", update.AIStackHead().ArgPos(0), update.Field2)
+	if update.AIStackHead().ArgPos(0) != enemy.PosVec || update.DetailedPathCount != 0 {
+		t.Fatalf("enemy target/path = %v/%d", update.AIStackHead().ArgPos(0), update.DetailedPathCount)
 	}
 }

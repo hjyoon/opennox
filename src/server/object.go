@@ -2027,8 +2027,8 @@ func (obj *Object) SetModifierAttrs(attrs *ModifierInitData, teamBase uint32) bo
 
 func (obj *Object) Sub5346D0() {
 	ud := obj.UpdateDataMonster()
-	ud.Field2 = 0
-	ud.Field74 = 0
+	ud.DetailedPathCount = 0
+	ud.WaypointCount = 0
 }
 
 func (obj *Object) SetColor(ind int, cl color.Color) {

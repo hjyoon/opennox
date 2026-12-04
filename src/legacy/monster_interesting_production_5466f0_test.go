@@ -89,7 +89,7 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 	wantUpdate.Field97 = 0
 	accepted := min(slots, len(actions))
 	if accepted > 0 {
-		wantUpdate.Field2, wantUpdate.Field67, wantUpdate.Field74, wantUpdate.Field91 = 0, 0, 0, 0
+		wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
 		wantUpdate.Field120_1, wantUpdate.Field120_2, wantUpdate.Field120_3 = 0, 0, 0
 		wantUpdate.Field124, wantUpdate.Field137 = 100, 100
 	}

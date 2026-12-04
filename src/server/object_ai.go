@@ -54,10 +54,10 @@ func (obj *Object) MonsterActionReset() {
 }
 
 func monsterActionResetRecord50A110(ud *MonsterUpdateData, frame func() uint32) {
-	ud.Field2 = 0
-	ud.Field67 = 0
-	ud.Field74 = 0
-	ud.Field91 = 0
+	ud.DetailedPathCount = 0
+	ud.DetailedPathIndex = 0
+	ud.WaypointCount = 0
+	ud.WaypointIndex = 0
 	ud.Field120_1 = 0
 	ud.Field120_2 = 0
 	ud.Field120_3 = 0

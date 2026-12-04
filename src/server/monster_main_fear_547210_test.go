@@ -33,7 +33,7 @@ func monsterMainFearFixture547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	update.StatusFlags = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(-100, -200)}
-	update.Field2, update.Field67, update.Field74, update.Field91 = 2, 67, 74, 91
+	update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
 	update.Field120_0, update.Field120_1, update.Field120_2, update.Field120_3 = 7, 1, 2, 3
 	update.Field124, update.Field137 = 124, 137
 	return s, unit, update
@@ -125,7 +125,7 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 			if *unit != beforeUnit || update.CurrentEnemy != enemy || audioCalls != 1 || !s.AI.StackChanged {
 				t.Fatal("fear changed motion/enemy state, lost audio, or bypassed ordinary stack services")
 			}
-			if update.Field2 != 0 || update.Field67 != 0 || update.Field74 != 0 || update.Field91 != 0 || update.Field120_0 != 7 ||
+			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.Field120_0 != 7 ||
 				update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 || update.Field124 != 200 || update.Field137 != 200 {
 				t.Fatal("fear did not use the real action-reset services")
 			}

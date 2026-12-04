@@ -43,7 +43,7 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 				update.StatusFlags = object.MonStatusCanCastSpells
 				update.Aggression = 0.8
 				update.CurrentEnemy = &Object{PosVec: types.Ptf(20, 30)}
-				update.Field70 = s.Frame()
+				update.DetailedPathFrame = s.Frame()
 				update.Field364_0, update.Field364_2 = 7, 7
 				update.Field370_0, update.Field370_2 = 9, 9
 				mask := monsterFightSelfSpellMask540B90

@@ -98,7 +98,7 @@ func playerBotActionProjection4FABC0() []playerBotActionWord4FABC0 {
 		{64, 2088, unsafe.Offsetof(m.Color) + 12, false},
 		{65, 2112, unsafe.Offsetof(m.DialogPortraitBuf) + 6, false},
 		{66, 2136, unsafe.Offsetof(m.Field534) + 0, false},
-		{67, 2160, unsafe.Offsetof(m.Field535) + 20, false},
+		{67, 2160, unsafe.Offsetof(m.PathTraversalNetCodes) + 20, false},
 		{68, 2184, unsafe.Offsetof(m.Field546) + 0, false},
 	}
 }

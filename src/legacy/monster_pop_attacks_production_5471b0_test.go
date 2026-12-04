@@ -33,7 +33,7 @@ func TestMonsterPopAttacksProduction5471B0(t *testing.T) {
 						unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
 						s.SetFrame(100)
 						update.AIStackInd = int8(index)
-						update.Field2, update.Field67, update.Field74, update.Field91 = 2, 67, 74, 91
+						update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
 						update.Field120_1, update.Field120_2, update.Field120_3 = 1, 2, 3
 						update.Field124, update.Field137 = 124, 137
 						if index == -1 {
@@ -55,7 +55,7 @@ func TestMonsterPopAttacksProduction5471B0(t *testing.T) {
 							if index == -1 {
 								wantUpdate.AIStack[0].Action = 0
 							}
-							wantUpdate.Field2, wantUpdate.Field67, wantUpdate.Field74, wantUpdate.Field91 = 0, 0, 0, 0
+							wantUpdate.DetailedPathCount, wantUpdate.DetailedPathIndex, wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0, 0, 0
 							wantUpdate.Field120_1, wantUpdate.Field120_2, wantUpdate.Field120_3 = 0, 0, 0
 							wantUpdate.Field124, wantUpdate.Field137 = 100, 100
 						}

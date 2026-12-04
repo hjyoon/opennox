@@ -59,7 +59,7 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 		*update = server.MonsterUpdateData{
 			AIStackInd: 0, Field333: flag, Field124: 51, Field137: 93,
 			Aggression: .01, RetreatLevel: .98, ResumeLevel: 1,
-			Field2: 17, Field67: 18, Field74: 19, Field91: 20,
+			DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
 			Field120_1: 21, Field120_2: 22, Field120_3: 23,
 		}
 		update.AIStack[0] = server.AIStackItem{Action: uint32(initial), Args: [4]uintptr{101, 102, 103, 104}}
@@ -217,7 +217,7 @@ func TestScriptNSObjectGroupWander512930MatchesClassicBuiltin(t *testing.T) {
 							expected.AIStack[0].Action, expected.AIStack[0].Field5, expected.AIStack[0].Args[0] = uint32(ai.ACTION_REPORT), 0, 10
 							expected.AIStack[1].Action, expected.AIStack[1].Field5, expected.AIStack[1].Args[0] = uint32(ai.ACTION_ROAM), 0, 0
 							expected.AIStack[1].Args[2] = expected.AIStack[1].Args[2]&^uintptr(0xff) | uintptr(uint8(flag))
-							expected.Field2, expected.Field67, expected.Field74, expected.Field91 = 0, 0, 0, 0
+							expected.DetailedPathCount, expected.DetailedPathIndex, expected.WaypointCount, expected.WaypointIndex = 0, 0, 0, 0
 							expected.Field120_1, expected.Field120_2, expected.Field120_3 = 0, 0, 0
 							expected.Field124, expected.Field137 = 0xffffffff, 0xffffffff
 						}

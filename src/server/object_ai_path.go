@@ -411,9 +411,9 @@ func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, s
 		)
 		if node.TraversalFlags&0x2 != 0 && s.traversalObjectAtNode_50AEA0(node, &out, &netCode) {
 			s.appendPoint(out)
-			if int(ud.Field543_0) < len(ud.Field535) {
-				ud.Field535[ud.Field543_0] = netCode
-				ud.Field543_0++
+			if int(ud.PathTraversalCount) < len(ud.PathTraversalNetCodes) {
+				ud.PathTraversalNetCodes[ud.PathTraversalCount] = netCode
+				ud.PathTraversalCount++
 			}
 		} else {
 			s.appendPoint(types.Pointf{
@@ -433,10 +433,10 @@ func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, s
 			)
 			if s.traversalObjectAtNode_50AEA0(it, &out, &netCode) {
 				s.appendPoint(out)
-				if int32(ud.Field543_0) < 8 {
+				if int32(ud.PathTraversalCount) < 8 {
 					if dx*dx+dy*dy > 4761 {
-						ud.Field535[ud.Field543_0] = netCode
-						ud.Field543_0++
+						ud.PathTraversalNetCodes[ud.PathTraversalCount] = netCode
+						ud.PathTraversalCount++
 					} else {
 						var ppa, ppb types.Pointf
 						ppa.X = float32(int32(it.CellX)*23 + 11)
@@ -444,8 +444,8 @@ func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, s
 						ppb.X = float32(int32(prev.CellX)*23 + 11)
 						ppb.Y = float32(int32(prev.CellY)*23 + 11)
 						if !s.s.MapTraceRayAt(ppa, ppb, nil, nil, 1) {
-							ud.Field535[ud.Field543_0] = netCode
-							ud.Field543_0++
+							ud.PathTraversalNetCodes[ud.PathTraversalCount] = netCode
+							ud.PathTraversalCount++
 						}
 					}
 				}

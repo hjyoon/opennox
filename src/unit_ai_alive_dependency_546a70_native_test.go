@@ -50,7 +50,7 @@ var aiAliveDependencyShapes546A70 = []string{
 func aiAliveDependencyStack546A70(unit, target *server.Object, shape string) *server.MonsterUpdateData {
 	update := unit.UpdateDataMonster()
 	*update = server.MonsterUpdateData{
-		Field2: 71, Field67: 72, Field74: 73, Field91: 74,
+		DetailedPathCount: 71, DetailedPathIndex: 72, WaypointCount: 73, WaypointIndex: 74,
 		Field97: 75, Field98: 76, Field101: 77, Field102: 78,
 		Field120_0: 81, Field120_1: 82, Field120_2: 83, Field120_3: 84,
 		Field124: 11, Field137: 12, Field136_1: 85, Field136_2: 86,
@@ -116,7 +116,7 @@ func aiAliveDependencyCheck546A70(t *testing.T, s *Server, unit, target *server.
 		wantPopped = shape == "and" || shape == "or-false"
 		if wantPopped {
 			want.AIStackInd = 0
-			want.Field2, want.Field67, want.Field74, want.Field91 = 0, 0, 0, 0
+			want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 			want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
 			want.Field124, want.Field137 = s.Frame(), s.Frame()
 		}

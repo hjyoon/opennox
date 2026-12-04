@@ -7,7 +7,7 @@ import "unsafe"
 func (unit *Object) MonsterActionRoamStartNative545790() *MonsterUpdateData {
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	update.Waypoints[0] = nil
-	update.Field91 = 0
+	update.WaypointIndex = 0
 	return update
 }
 

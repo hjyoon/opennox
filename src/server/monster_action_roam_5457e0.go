@@ -56,7 +56,7 @@ func monsterRoamDeadEnd545BB0(unit *Object, current *Waypoint, mask byte, random
 		return false
 	}
 	if current == nil {
-		update.Field2 = 0
+		update.DetailedPathCount = 0
 	} else if monsterRoamDeadEndWaypoint545BB0(update, head, current, mask, random) {
 		return true
 	}
@@ -142,13 +142,13 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		if !monsterRoamDeadEnd545BB0(unit, waypoint, mask, hooks.random, hooks.pop) {
 			return
 		}
-		update.Field70 = 0
+		update.DetailedPathFrame = 0
 		waypoint = (*Waypoint)(unsafe.Pointer(head.Args[0]))
 	}
-	if update.Field2 == 0 {
+	if update.DetailedPathCount == 0 {
 		hooks.setDetailedPath(unit, &waypoint.PosVec)
 	}
-	if byte(update.Field71) == 2 {
+	if byte(update.DetailedPathStatus) == 2 {
 		previous := monsterRoamPreviousWaypoint545B60(update, mask)
 		if previous == nil {
 			hooks.pop()
@@ -159,26 +159,26 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		}
 	}
 	if hooks.actuallyMove(unit) {
-		update.Field2 = 0
+		update.DetailedPathCount = 0
 	}
 	hooks.moveAudio(unit)
 }
 
 func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, types.Pointf, MapTraceFlags) bool) bool {
 	update := unit.UpdateDataMonster()
-	if update.Field2 == 0 {
+	if update.DetailedPathCount == 0 {
 		return false
 	}
 	// 0050D3CC caches the trace origin, but 0050D42A reads the live unit
 	// position after each callback. Retain the entry update-data pointer too.
 	origin := unit.PosVec
-	pathCount := int(int32(update.Field2))
+	pathCount := int(int32(update.DetailedPathCount))
 	if pathCount > len(update.Path) {
 		pathCount = len(update.Path)
 	}
-	start := int(int32(update.Field67))
+	start := int(int32(update.DetailedPathIndex))
 	if start >= pathCount || start < 0 {
-		update.Field2 = 0
+		update.DetailedPathCount = 0
 		return false
 	}
 
@@ -187,7 +187,7 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 	bestDistance := float32(10000000.0)
 	// The original signed loop reloads Field2 after every ray trace, including
 	// rejected rays. Preserve the native array bound for malformed counts.
-	for i := start; i < len(update.Path) && i < int(int32(update.Field2)); i++ {
+	for i := start; i < len(update.Path) && i < int(int32(update.DetailedPathCount)); i++ {
 		point := update.Path[i]
 		if !trace(origin, point, MapTraceFlags(132)) {
 			continue
@@ -206,15 +206,15 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 			}
 			continue
 		}
-		if i == int(int32(update.Field2))-1 {
-			update.Field2 = 0
+		if i == int(int32(update.DetailedPathCount))-1 {
+			update.DetailedPathCount = 0
 			return true
 		}
 		closePoint = i
 	}
 	if selected < 0 {
 		if closePoint < 0 {
-			update.Field2 = 0
+			update.DetailedPathCount = 0
 			return false
 		}
 		selected = closePoint
@@ -222,7 +222,7 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 
 	// 0050D4DA publishes the scalar debug cursor before the cached path cursor.
 	*memmap.PtrUint32(0x5D4594, 2386204) = uint32(selected)
-	update.Field67 = uint32(selected)
+	update.DetailedPathIndex = uint32(selected)
 	// 0050D4EF spills X, but 0050D4FA retains Y after also spilling it.
 	// The length uses retained-Y * spilled-Y, not two spilled squares.
 	dx := monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(float64(update.Path[selected].X), -float64(unit.PosVec.X)))

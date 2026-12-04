@@ -70,26 +70,26 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 		dy := float64(enemy.PosVec.Y) - float64(unit.PosVec.Y)
 		radius := float64(update.FleeRange)
 		if radius*radius > dx*dx+dy*dy &&
-			hooks.frame()-update.Field70 > hooks.tickRate()/2 {
-			update.Field2 = 0
+			hooks.frame()-update.DetailedPathFrame > hooks.tickRate()/2 {
+			update.DetailedPathCount = 0
 		}
 		if hooks.trySpell != nil {
 			hooks.trySpell(unit, update)
 		}
 	}
 	frame := hooks.frame()
-	if update.Field2 != 0 && frame-update.Field70 > 2*hooks.tickRate() {
-		update.Field2 = 0
+	if update.DetailedPathCount != 0 && frame-update.DetailedPathFrame > 2*hooks.tickRate() {
+		update.DetailedPathCount = 0
 		frame = hooks.frame()
 	}
-	move := update.Field2 != 0 || frame-update.Field70 <= 10
+	move := update.DetailedPathCount != 0 || frame-update.DetailedPathFrame <= 10
 	if !move && hooks.generatePath != nil {
 		target := head.ArgPos(0)
 		count := hooks.generatePath(update.Path[:], unit, &target)
 		head.SetArgs(target)
-		update.Field2 = uint32(count)
-		update.Field70 = hooks.frame()
-		update.Field67 = 0
+		update.DetailedPathCount = uint32(count)
+		update.DetailedPathFrame = hooks.frame()
+		update.DetailedPathIndex = 0
 		move = count > 1
 		if !move {
 			head.SetArgs(unit.PosVec)
@@ -97,7 +97,7 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 	}
 	if move {
 		if hooks.actuallyMove != nil && hooks.actuallyMove(unit) {
-			update.Field2 = 0
+			update.DetailedPathCount = 0
 		}
 		if hooks.moveAudio != nil {
 			hooks.moveAudio(unit)

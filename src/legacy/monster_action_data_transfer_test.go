@@ -85,7 +85,7 @@ func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 			if got, err := cf.ReadU8(); err != nil || got != 0x5a {
 				t.Fatalf("next field = %02x, %v; want 5a", got, err)
 			}
-			if got := [3]uint32{update.Field70, update.Field124, update.Field135}; got != row.deadlines {
+			if got := [3]uint32{update.DetailedPathFrame, update.Field124, update.Field135}; got != row.deadlines {
 				t.Fatalf("deadlines = %08x; want %08x", got, row.deadlines)
 			}
 		})

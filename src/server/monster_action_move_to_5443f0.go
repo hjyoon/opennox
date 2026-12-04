@@ -51,7 +51,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 		}
 	}
 	if hooks.setMovePath(unit, target) {
-		status := byte(update.Field71)
+		status := byte(update.DetailedPathStatus)
 		frame := hooks.frame()
 		retry := status == 2 || status == 1 && frame-update.Field135 < 5*hooks.tickRate()
 		if status == 1 {
@@ -74,7 +74,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 			hooks.push(ai.ACTION_RANDOM_WALK)
 			update.StatusFlags |= object.MonStatusFrustrated
 		}
-		if byte(update.Field71) != 0 {
+		if byte(update.DetailedPathStatus) != 0 {
 			if waited := hooks.push(ai.ACTION_WAIT); waited != nil {
 				fps := hooks.tickRate()
 				delay := hooks.random(int(fps>>1), int(int32(fps)))

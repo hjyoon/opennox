@@ -20,7 +20,7 @@ func TestMonsterRoamWaypointLifecycleOrdinaryAdmission545790(t *testing.T) {
 				}
 			}
 			ordinary(nil)
-			unit, update := Object{ObjClass: object.ClassPlayer}, MonsterUpdateData{Field91: 77, AIStackInd: 0}
+			unit, update := Object{ObjClass: object.ClassPlayer}, MonsterUpdateData{WaypointIndex: 77, AIStackInd: 0}
 			unit.UpdateData = unsafe.Pointer(&update)
 			update.AIStack[0].Args[0] = 0x12345678
 			before := update

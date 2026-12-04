@@ -124,19 +124,19 @@ var _ = [1]struct{}{}[3-unsafe.Sizeof(Color3{})]
 type MonsterUpdateData struct {
 	Field0                uint32               // 0, 0
 	Field1                uint32               // 1, 4
-	Field2                uint32               // 2, 8
+	DetailedPathCount     uint32               // PE32 offset 0x08.
 	Path                  [32]types.Pointf     // 3, 12
-	Field67               uint32               // 67, 268
-	Field68               types.Pointf         // 68, 272
-	Field70               uint32               // 70, 280
-	Field71               uint32               // 71, 284
+	DetailedPathIndex     uint32               // PE32 offset 0x10C.
+	DetailedPathTarget    types.Pointf         // PE32 offset 0x110.
+	DetailedPathFrame     uint32               // PE32 offset 0x118.
+	DetailedPathStatus    uint32               // PE32 offset 0x11C. The low byte holds the path result.
 	Field72               uint32               // 72, 288
 	Field73               uint32               // 73, 292
-	Field74               uint32               // 74, 296
+	WaypointCount         uint32               // PE32 offset 0x128.
 	Waypoints             [16]*Waypoint        // 75, 300; PE32 pointers expand to native width
-	Field91               uint32               // 91, 364
-	Field92               uint32               // 92, 368
-	Field93               uint32               // 93, 372
+	WaypointIndex         uint32               // PE32 offset 0x16C.
+	WaypointTargetXBits   uint32               // PE32 offset 0x170.
+	WaypointTargetYBits   uint32               // PE32 offset 0x174.
 	Direction94           uint32               // 94, 376
 	Pos95                 types.Pointf         // 95, 380
 	Field97               uint32               // 97, 388, TODO: hear sound ind
@@ -399,8 +399,8 @@ type MonsterUpdateData struct {
 	DialogResult          byte                 // 526, 2105
 	DialogPortraitBuf     [30]byte             // 526, 2106, TODO: size is a wild guess
 	Field534              uint32               // 534, 2136
-	Field535              [8]uint32            // 535, 2140
-	Field543_0            byte                 // 543, 2172
+	PathTraversalNetCodes [8]uint32            // PE32 offset 0x85C.
+	PathTraversalCount    byte                 // PE32 offset 0x87C.
 	Field543_1            byte                 // 543, 2173
 	Field543_2            uint16               // 543, 2174
 	BombCollideTarget     *Object              // 544, 2176

@@ -18,11 +18,11 @@ func (waypoint *Waypoint) RoamValid547EE0(mask byte) bool {
 }
 
 func (update *MonsterUpdateData) RoamRecordWaypoint545B00(waypoint *Waypoint) {
-	update.Field91++
-	if int32(update.Field91) >= int32(len(update.Waypoints)) {
-		update.Field91 = 0
+	update.WaypointIndex++
+	if int32(update.WaypointIndex) >= int32(len(update.Waypoints)) {
+		update.WaypointIndex = 0
 	}
-	index := int(update.Field91)
+	index := int(update.WaypointIndex)
 	update.Waypoints[index] = waypoint
 	for i := range update.Waypoints {
 		if i != index && update.Waypoints[i] == waypoint {
@@ -33,7 +33,7 @@ func (update *MonsterUpdateData) RoamRecordWaypoint545B00(waypoint *Waypoint) {
 
 func (update *MonsterUpdateData) RoamPreviousWaypoint545B60(mask byte) *Waypoint {
 	for distance := uint32(1); distance < uint32(len(update.Waypoints)); distance++ {
-		index := int32(update.Field91 - distance)
+		index := int32(update.WaypointIndex - distance)
 		if index < 0 {
 			index += int32(len(update.Waypoints))
 		}
@@ -74,7 +74,7 @@ func monsterRoamNextWaypointCount545C60(update *MonsterUpdateData, current *Wayp
 		return choices[random(0, n-1)]
 	}
 	for distance := uint32(0); distance < uint32(len(update.Waypoints)); distance++ {
-		index := int32(update.Field91 + distance + 1)
+		index := int32(update.WaypointIndex + distance + 1)
 		if index >= int32(len(update.Waypoints)) {
 			index -= int32(len(update.Waypoints))
 		}
@@ -96,7 +96,7 @@ func monsterRoamNextWaypointCount545C60(update *MonsterUpdateData, current *Wayp
 }
 
 func monsterRoamDeadEndWaypoint545BB0(update *MonsterUpdateData, head *AIStackItem, current *Waypoint, mask byte, random func(int, int) int) bool {
-	update.Field2 = 0
+	update.DetailedPathCount = 0
 	if current.PointsCnt != 0 {
 		next := update.RoamNextWaypoint545C60(current, mask, MonsterRoamWaypointRuntime545B00{Random: random})
 		head.Args[0] = uintptr(unsafe.Pointer(next))

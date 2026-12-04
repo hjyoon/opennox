@@ -150,7 +150,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 							*f.update = server.MonsterUpdateData{
 								MonsterDef: f.definition, AIStackInd: 0, WeaponEquipFlags: class.weapon,
 								StatusFlags: object.MonsterStatus(0x80000085), Aggression: .875, Aggression2: 9.25, SightRange: 321.5,
-								Field2: 17, Field67: 18, Field74: 19, Field91: 20,
+								DetailedPathCount: 17, DetailedPathIndex: 18, WaypointCount: 19, WaypointIndex: 20,
 								Field120_0: 0xa5, Field120_1: 21, Field120_2: 22, Field120_3: 23,
 								Field124: 51, Field137: 93, Field333: 0xdeadbeef,
 							}
@@ -175,7 +175,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 								if class.shoot {
 									word(unsafe.Offsetof(f.update.StatusFlags), 0x800000c5)
 								}
-								for _, offset := range []uintptr{unsafe.Offsetof(f.update.Field2), unsafe.Offsetof(f.update.Field67), unsafe.Offsetof(f.update.Field74), unsafe.Offsetof(f.update.Field91)} {
+								for _, offset := range []uintptr{unsafe.Offsetof(f.update.DetailedPathCount), unsafe.Offsetof(f.update.DetailedPathIndex), unsafe.Offsetof(f.update.WaypointCount), unsafe.Offsetof(f.update.WaypointIndex)} {
 									word(offset, 0)
 								}
 								for _, offset := range []uintptr{unsafe.Offsetof(f.update.Field120_1), unsafe.Offsetof(f.update.Field120_2), unsafe.Offsetof(f.update.Field120_3)} {

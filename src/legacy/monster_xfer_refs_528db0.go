@@ -47,11 +47,11 @@ func applyMonsterXferRefs528DB0(obj *server.Object, refs *server.MonsterActionRe
 		ud.Field300 = 0
 	}
 	ud.PreferredEnemy = srv.ObjectByScriptID4ECF10(refs.Preferred)
-	for i := 0; i < int(ud.Field543_0); i++ {
-		if target := srv.ObjectByScriptID4ECF10(refs.Field535[i]); target != nil {
-			ud.Field535[i] = target.NetCode
+	for i := 0; i < int(ud.PathTraversalCount); i++ {
+		if target := srv.ObjectByScriptID4ECF10(refs.TraversalScriptIDs[i]); target != nil {
+			ud.PathTraversalNetCodes[i] = target.NetCode
 		} else {
-			ud.Field543_0 = 0
+			ud.PathTraversalCount = 0
 		}
 	}
 }

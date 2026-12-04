@@ -76,7 +76,7 @@ var playerBotActionWords4FABC0 = [92]struct {
 	87: {unsafe.Offsetof(MonsterUpdateData{}.Color) + 12, false},
 	88: {unsafe.Offsetof(MonsterUpdateData{}.DialogPortraitBuf) + 6, false},
 	89: {unsafe.Offsetof(MonsterUpdateData{}.Field534) + 0, false},
-	90: {unsafe.Offsetof(MonsterUpdateData{}.Field535) + 20, false},
+	90: {unsafe.Offsetof(MonsterUpdateData{}.PathTraversalNetCodes) + 20, false},
 	91: {unsafe.Offsetof(MonsterUpdateData{}.Field546) + 0, false},
 }
 

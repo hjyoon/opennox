@@ -81,8 +81,8 @@ func monsterBuildMoveWaypointPath50D2A0(unit *Object, target types.Pointf, findW
 		return 0, monsterWaypointPathOK547F70, false
 	}
 	update := unit.UpdateDataMonster()
-	update.Field92 = math.Float32bits(target.X)
-	update.Field93 = math.Float32bits(target.Y)
+	update.WaypointTargetXBits = math.Float32bits(target.X)
+	update.WaypointTargetYBits = math.Float32bits(target.Y)
 	count := 0
 	status := monsterWaypointPathOK547F70
 	statusSet := false
@@ -94,8 +94,8 @@ func monsterBuildMoveWaypointPath50D2A0(unit *Object, target types.Pointf, findW
 			statusSet = true
 		}
 	}
-	update.Field74 = uint32(count)
-	update.Field91 = 0
+	update.WaypointCount = uint32(count)
+	update.WaypointIndex = 0
 	return count, status, statusSet
 }
 
@@ -116,16 +116,16 @@ func monsterAdvanceWaypointPath50D2E0(unit *Object, hooks monsterMovePathHooks50
 		return false
 	}
 	update := unit.UpdateDataMonster()
-	if update.Field74 != 0 && update.Field2 == 0 {
-		count := int(update.Field74)
-		index := int(update.Field91)
+	if update.WaypointCount != 0 && update.DetailedPathCount == 0 {
+		count := int(update.WaypointCount)
+		index := int(update.WaypointIndex)
 		if count > len(update.Waypoints) || index < 0 || index >= count {
-			update.Field74 = 0
+			update.WaypointCount = 0
 			return false
 		}
 		waypoint := update.Waypoints[index]
 		if waypoint == nil {
-			update.Field74 = 0
+			update.WaypointCount = 0
 			return false
 		}
 		// 0050D305..0050D325 retain both differences and squares at
@@ -139,28 +139,28 @@ func monsterAdvanceWaypointPath50D2E0(unit *Object, hooks monsterMovePathHooks50
 		// so a NaN follows the same branch as a waypoint inside eight units.
 		if distance2 < 64.0 || math.IsNaN(distance2) {
 			if index == count-1 {
-				update.Field74 = 0
+				update.WaypointCount = 0
 				return true
 			}
 			index++
-			update.Field91 = uint32(index)
+			update.WaypointIndex = uint32(index)
 			waypoint = update.Waypoints[index]
 			if waypoint == nil {
-				update.Field74 = 0
+				update.WaypointCount = 0
 				return false
 			}
 		}
 		if hooks.setDetailedPath != nil {
 			hooks.setDetailedPath(unit, &waypoint.PosVec)
 		}
-		if byte(update.Field71) == 0 {
-			pathIndex := int(update.Field2)
+		if byte(update.DetailedPathStatus) == 0 {
+			pathIndex := int(update.DetailedPathCount)
 			if pathIndex >= 0 && pathIndex < len(update.Path) {
 				update.Path[pathIndex] = waypoint.PosVec
 			}
 		}
 	}
-	return hooks.actuallyMove != nil && hooks.actuallyMove(unit) && byte(update.Field71) == 2
+	return hooks.actuallyMove != nil && hooks.actuallyMove(unit) && byte(update.DetailedPathStatus) == 2
 }
 
 // monsterCreatureSetMovePath50D5A0 restores GAME.EXE 0050D5A0, including
@@ -190,30 +190,30 @@ func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks m
 
 	traceFlags := MapTraceFlags((uint32(unit.ObjFlags) >> 12) & 4)
 	direct := hooks.trace(unit.PosVec, target, traceFlags)
-	pathCount := update.Field2
+	pathCount := update.DetailedPathCount
 	frame := hooks.frame()
 	if !direct {
 		if pathCount == 0 {
 			lastWaypointTarget := types.Pointf{
-				X: math.Float32frombits(update.Field92),
-				Y: math.Float32frombits(update.Field93),
+				X: math.Float32frombits(update.WaypointTargetXBits),
+				Y: math.Float32frombits(update.WaypointTargetYBits),
 			}
 			waypointDX := monsterMoveToRunAddChop53_544434(float64(lastWaypointTarget.X), -float64(target.X))
 			waypointDY := monsterMoveToRunAddChop53_544434(float64(lastWaypointTarget.Y), -float64(target.Y))
 			waypointYSquare := monsterMoveToRunSquareChop53_544434(waypointDY)
 			waypointXSquare := monsterMoveToRunSquareChop53_544434(waypointDX)
 			waypointSquare := monsterMoveToRunAddChop53_544434(waypointYSquare, waypointXSquare)
-			if update.Field74 == 0 || frame-update.Field70 > 10 &&
+			if update.WaypointCount == 0 || frame-update.DetailedPathFrame > 10 &&
 				waypointSquare > 10000.0 {
 				_, status, statusSet := monsterBuildMoveWaypointPath50D2A0(unit, target, hooks.findWaypoint)
 				if statusSet && hooks.setPathStatus != nil {
 					hooks.setPathStatus(status)
 				}
 			}
-			if update.Field74 != 0 {
+			if update.WaypointCount != 0 {
 				if monsterAdvanceWaypointPath50D2E0(unit, hooks) {
-					update.Field2 = 0
-					update.Field74 = 0
+					update.DetailedPathCount = 0
+					update.WaypointCount = 0
 					return true
 				}
 				return false
@@ -223,12 +223,12 @@ func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks m
 			}
 		}
 	} else {
-		lastDX := monsterMoveToRunAddChop53_544434(float64(update.Field68.X), -float64(target.X))
-		lastDY := monsterMoveToRunAddChop53_544434(float64(update.Field68.Y), -float64(target.Y))
+		lastDX := monsterMoveToRunAddChop53_544434(float64(update.DetailedPathTarget.X), -float64(target.X))
+		lastDY := monsterMoveToRunAddChop53_544434(float64(update.DetailedPathTarget.Y), -float64(target.Y))
 		lastYSquare := monsterMoveToRunSquareChop53_544434(lastDY)
 		lastXSquare := monsterMoveToRunSquareChop53_544434(lastDX)
 		lastSquare := monsterMoveToRunAddChop53_544434(lastYSquare, lastXSquare)
-		if pathCount == 0 || frame-update.Field70 > 10 &&
+		if pathCount == 0 || frame-update.DetailedPathFrame > 10 &&
 			lastSquare > 2500.0 {
 			if hooks.setDetailedPath != nil {
 				hooks.setDetailedPath(unit, &target)
@@ -236,16 +236,16 @@ func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks m
 		}
 	}
 
-	if update.Field74 != 0 {
+	if update.WaypointCount != 0 {
 		if monsterAdvanceWaypointPath50D2E0(unit, hooks) {
-			update.Field2 = 0
-			update.Field74 = 0
+			update.DetailedPathCount = 0
+			update.WaypointCount = 0
 			return true
 		}
 		return false
 	}
-	if update.Field2 != 0 && hooks.actuallyMove != nil && hooks.actuallyMove(unit) {
-		update.Field2 = 0
+	if update.DetailedPathCount != 0 && hooks.actuallyMove != nil && hooks.actuallyMove(unit) {
+		update.DetailedPathCount = 0
 		return true
 	}
 	return false

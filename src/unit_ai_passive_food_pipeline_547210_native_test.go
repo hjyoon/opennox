@@ -67,7 +67,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 				*update = server.MonsterUpdateData{
 					AIStackInd: 6, Aggression: 0.01, RetreatLevel: 0.98, ResumeLevel: 1,
 					StatusFlags: tc.status, Field124: tc.progress, Field127: tc.corner,
-					Field2: tc.path[0], Field67: tc.path[1], Field91: tc.path[2],
+					DetailedPathCount: tc.path[0], DetailedPathIndex: tc.path[1], WaypointIndex: tc.path[2],
 					Field125: math.Float32bits(unit.PosVec.X), Field126: math.Float32bits(unit.PosVec.Y),
 				}
 				if tc.progress == 639 {
@@ -125,11 +125,11 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 						}
 						tracked := update.AIStackHead().ArgObj(2) == food
 						if !reflect.DeepEqual(stack, wantStack) || update.Field124 != progress || update.Field127 != corner ||
-							[3]uint32{update.Field2, update.Field67, update.Field91} != path || update.StatusFlags != status ||
+							[3]uint32{update.DetailedPathCount, update.DetailedPathIndex, update.WaypointIndex} != path || update.StatusFlags != status ||
 							health.Cur != tc.hp || health.Max != 80 || foodCalls != 0 || s.Frame() != frame ||
 							tracked != (wantStack[len(wantStack)-1] == uint32(ai.ACTION_MOVE_TO)) {
 							t.Fatalf("%d/%s original state differs: stack=%v progress=%d corner=%d path=%d/%d/%d status=%x hp=%d tracked=%t food=%d",
-								frame, phase, stack, update.Field124, update.Field127, update.Field2, update.Field67, update.Field91, uint32(update.StatusFlags), health.Cur, tracked, foodCalls)
+								frame, phase, stack, update.Field124, update.Field127, update.DetailedPathCount, update.DetailedPathIndex, update.WaypointIndex, uint32(update.StatusFlags), health.Cur, tracked, foodCalls)
 						}
 						row, err := json.Marshal(map[string]any{
 							"npc": npc, "case": tc.name, "frame": frame, "phase": phase, "stack": stack,

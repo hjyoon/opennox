@@ -287,7 +287,7 @@ func monsterDeadCleanup544F70(unit *Object, runtime MonsterActionDeadRuntime544D
 	// Admission happened before the callbacks in ACTION_DEAD. The original
 	// reloads this link without rechecking class, which a callback may change.
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	waypoints := int32(update.Field74)
+	waypoints := int32(update.WaypointCount)
 	update.Field523_2 = 0
 	if waypoints > int32(len(update.Waypoints)) {
 		return monsterActionDeadUnsupported544D80(runtime, "monster dead waypoint count", unit)
@@ -295,8 +295,8 @@ func monsterDeadCleanup544F70(unit *Object, runtime MonsterActionDeadRuntime544D
 	for i := int32(0); i < waypoints; i++ {
 		update.Waypoints[i] = nil
 	}
-	update.Field74 = 0
-	update.Field91 = 0
+	update.WaypointCount = 0
+	update.WaypointIndex = 0
 	seen := int(update.Field282_1)
 	if seen > len(update.SeenEnemies) {
 		return monsterActionDeadUnsupported544D80(runtime, "monster dead seen-enemy count", unit)

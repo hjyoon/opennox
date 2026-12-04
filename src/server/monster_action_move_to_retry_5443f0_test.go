@@ -97,7 +97,7 @@ func TestMonsterActionMoveTo5443F0NativeStackCapacityRNG(t *testing.T) {
 		for _, action := range moveToSharedActions5443F0 {
 			t.Run(fmt.Sprintf("slots-%d/%s", available, action), func(t *testing.T) {
 				s, unit, update := moveToNativeRetryFixture5443F0(t, action)
-				update.Field71 = 0xabcdef02
+				update.DetailedPathStatus = 0xabcdef02
 				update.AIStackInd = int8(len(update.AIStack) - 1 - available)
 				for i := 0; i < int(update.AIStackInd); i++ {
 					update.AIStack[i] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Args: [4]uintptr{uintptr(i), 2, 3, 4}}
@@ -160,7 +160,7 @@ func TestMonsterActionMoveTo5443F0NativeDeadlineCallbackOrder(t *testing.T) {
 		for _, action := range moveToSharedActions5443F0 {
 			t.Run(fmt.Sprintf("fps-%08x/%s", fps, action), func(t *testing.T) {
 				s, unit, update := moveToNativeRetryFixture5443F0(t, action)
-				update.Field71 = 2
+				update.DetailedPathStatus = 2
 				timed, waited := &update.AIStack[1], &update.AIStack[3]
 				timed.Args, waited.Args = [4]uintptr{9, uintptr(unsafe.Pointer(unit)), 0xfedcba98, 0x12345678}, [4]uintptr{8, uintptr(unsafe.Pointer(update)), 0x87654321, 0xabcdef01}
 				beforeTimed, beforeWaited := *timed, *waited
@@ -221,7 +221,7 @@ func TestMonsterActionMoveTo5443F0NativeStatusOneEntryFrame(t *testing.T) {
 		for _, action := range moveToSharedActions5443F0 {
 			t.Run(fmt.Sprintf("elapsed-%d/%s", elapsed, action), func(t *testing.T) {
 				s, unit, update := moveToNativeRetryFixture5443F0(t, action)
-				update.Field71, update.Field135 = 0x123401, s.Frame()-elapsed
+				update.DetailedPathStatus, update.Field135 = 0x123401, s.Frame()-elapsed
 				var pushed []ai.ActionType
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
 				hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
@@ -263,18 +263,18 @@ func TestMonsterActionMoveTo5443F0NativeLiveTailStatus(t *testing.T) {
 				s, unit, update := moveToNativeRetryFixture5443F0(t, action)
 				alternate, freeAlternate := alloc.NewHigh(MonsterUpdateData{})
 				t.Cleanup(freeAlternate)
-				*alternate = MonsterUpdateData{Field71: 2}
+				*alternate = MonsterUpdateData{DetailedPathStatus: 2}
 				if byte(tc.tail) != 0 {
-					alternate.Field71 = 0
+					alternate.DetailedPathStatus = 0
 				}
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(alternate)) <= math.MaxUint32 {
 					t.Fatalf("alternate native update below 4 GiB: %p", alternate)
 				}
 				beforeAlternate := *alternate
-				update.Field71 = tc.entry
+				update.DetailedPathStatus = tc.entry
 				var pushed []ai.ActionType
 				mutate := func() {
-					update.Field71 = tc.tail
+					update.DetailedPathStatus = tc.tail
 					if tc.replace {
 						unit.UpdateData = unsafe.Pointer(alternate)
 					}
@@ -301,7 +301,7 @@ func TestMonsterActionMoveTo5443F0NativeLiveTailStatus(t *testing.T) {
 				}
 				if !reflect.DeepEqual(pushed, want) || *alternate != beforeAlternate ||
 					update.StatusFlags.Has(object.MonStatusFrustrated) != (tc.entry == 2) {
-					t.Fatalf("tail status: actions=%v want=%v entry=%08x tail=%08x", pushed, want, tc.entry, update.Field71)
+					t.Fatalf("tail status: actions=%v want=%v entry=%08x tail=%08x", pushed, want, tc.entry, update.DetailedPathStatus)
 				}
 			})
 		}

@@ -22,7 +22,7 @@ func monsterMoveSelectionFixture50D3B0(t *testing.T) (*Object, *MonsterUpdateDat
 	*unit = Object{ObjClass: object.ClassMonster, SpeedCur: 2, Direction1: 37, Direction2: 91, ForceVec: types.Ptf(7, -9)}
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
-	*update = MonsterUpdateData{Field0: 0x12345678, Field1: 0x89abcdef, Field70: 333, Field71: 444, Field127: 555, StatusFlags: object.MonStatusFrustrated}
+	*update = MonsterUpdateData{Field0: 0x12345678, Field1: 0x89abcdef, DetailedPathFrame: 333, DetailedPathStatus: 444, Field127: 555, StatusFlags: object.MonStatusFrustrated}
 	unit.UpdateData = unsafe.Pointer(update)
 	for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {
@@ -111,7 +111,7 @@ func TestMonsterMoveSelection50D3B0NativeOriginalBranches(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			unit.PosVec = tc.pos
-			update.Field2, update.Field67 = uint32(len(tc.path)), uint32(tc.start)
+			update.DetailedPathCount, update.DetailedPathIndex = uint32(len(tc.path)), uint32(tc.start)
 			copy(update.Path[:], tc.path)
 			clear := make([]bool, len(tc.path))
 			for i := range clear {
@@ -130,19 +130,19 @@ func TestMonsterMoveSelection50D3B0NativeOriginalBranches(t *testing.T) {
 			})
 			wantDebug := uint32(0xfedcba98)
 			if selected >= 0 {
-				beforeUpdate.Field67 = uint32(selected)
+				beforeUpdate.DetailedPathIndex = uint32(selected)
 				wantDebug = uint32(selected)
 				// Force normalization is intentionally unchanged by this selection
 				// restoration. Its separate rounding discrepancy is not certified here.
 				beforeUnit.Direction1, beforeUnit.Direction2 = unit.Direction1, unit.Direction2
 				beforeUnit.ForceVec = unit.ForceVec
 			} else {
-				beforeUpdate.Field2 = 0
+				beforeUpdate.DetailedPathCount = 0
 			}
 			if got != complete || memmap.Uint32(0x5D4594, 2386204) != wantDebug || calls != len(tc.path)-tc.start ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) {
-				t.Fatalf("selection=%d complete=%t/%t index=%d count=%d debug=%#x/%#x traces=%d", selected, got, complete, update.Field67, update.Field2, memmap.Uint32(0x5D4594, 2386204), wantDebug, calls)
+				t.Fatalf("selection=%d complete=%t/%t index=%d count=%d debug=%#x/%#x traces=%d", selected, got, complete, update.DetailedPathIndex, update.DetailedPathCount, memmap.Uint32(0x5D4594, 2386204), wantDebug, calls)
 			}
 		})
 	}
@@ -170,7 +170,7 @@ func TestMonsterMoveSelection50D3B0NativeTraceReloads(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
-			update.Field2 = tc.count
+			update.DetailedPathCount = tc.count
 			copy(update.Path[:], tc.points[:])
 			beforeUnit, beforeUpdate := *unit, *update
 			calls := 0
@@ -183,24 +183,24 @@ func TestMonsterMoveSelection50D3B0NativeTraceReloads(t *testing.T) {
 				}
 				calls++
 				if calls == 1 {
-					update.Field2 = tc.liveCount
+					update.DetailedPathCount = tc.liveCount
 					return tc.firstClear
 				}
 				return true
 			})
-			beforeUpdate.Field2 = tc.liveCount
+			beforeUpdate.DetailedPathCount = tc.liveCount
 			wantDebug := uint32(0xfedcba98)
 			if tc.wantSelected >= 0 {
-				beforeUpdate.Field67 = uint32(tc.wantSelected)
+				beforeUpdate.DetailedPathIndex = uint32(tc.wantSelected)
 				wantDebug = uint32(tc.wantSelected)
 				beforeUnit.Direction1, beforeUnit.Direction2, beforeUnit.ForceVec = unit.Direction1, unit.Direction2, unit.ForceVec
 			} else {
-				beforeUpdate.Field2 = 0
+				beforeUpdate.DetailedPathCount = 0
 			}
 			if got != tc.wantComplete || calls != tc.wantCalls || memmap.Uint32(0x5D4594, 2386204) != wantDebug ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) {
-				t.Fatalf("trace reload complete=%t/%t calls=%d/%d index=%d count=%d debug=%#x/%#x", got, tc.wantComplete, calls, tc.wantCalls, update.Field67, update.Field2, memmap.Uint32(0x5D4594, 2386204), wantDebug)
+				t.Fatalf("trace reload complete=%t/%t calls=%d/%d index=%d count=%d debug=%#x/%#x", got, tc.wantComplete, calls, tc.wantCalls, update.DetailedPathIndex, update.DetailedPathCount, memmap.Uint32(0x5D4594, 2386204), wantDebug)
 			}
 		})
 	}
@@ -212,11 +212,11 @@ func TestMonsterMoveSelection50D3B0NativeCachedOriginAndUpdate(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			replacement, freeReplacement := alloc.NewHigh(MonsterUpdateData{})
 			t.Cleanup(freeReplacement)
-			*replacement = MonsterUpdateData{Field2: 1, Field67: 7, Field70: 999, Path: [32]types.Pointf{{X: -1000, Y: 999}}}
+			*replacement = MonsterUpdateData{DetailedPathCount: 1, DetailedPathIndex: 7, DetailedPathFrame: 999, Path: [32]types.Pointf{{X: -1000, Y: 999}}}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(replacement)) <= math.MaxUint32 {
 				t.Fatal("replacement update below 4 GiB")
 			}
-			update.Field2 = 2
+			update.DetailedPathCount = 2
 			update.Path[0], update.Path[1] = types.Ptf(100, 0), types.Ptf(120, 0)
 			beforeUnit, beforeUpdate, beforeReplacement := *unit, *update, *replacement
 			calls := 0
@@ -246,11 +246,11 @@ func TestMonsterMoveSelection50D3B0NativeCachedOriginAndUpdate(t *testing.T) {
 				beforeUnit.UpdateData = unsafe.Pointer(replacement)
 			}
 			beforeUpdate.Path[0] = types.Ptf(200, 0)
-			if calls != 2 || update.Field67 != 0 || memmap.Uint32(0x5D4594, 2386204) != 0 ||
+			if calls != 2 || update.DetailedPathIndex != 0 || memmap.Uint32(0x5D4594, 2386204) != 0 ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeReplacement), unsafe.Sizeof(beforeReplacement)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(replacement), unsafe.Sizeof(*replacement))) {
-				t.Fatalf("cached state calls=%d index=%d debug=%#x force=%v", calls, update.Field67, memmap.Uint32(0x5D4594, 2386204), unit.ForceVec)
+				t.Fatalf("cached state calls=%d index=%d debug=%#x force=%v", calls, update.DetailedPathIndex, memmap.Uint32(0x5D4594, 2386204), unit.ForceVec)
 			}
 		})
 	}
@@ -260,7 +260,7 @@ func TestMonsterMoveSelection50D3B0NativeUnorderedCompletion(t *testing.T) {
 	for _, word := range []uint32{0x7fc12345, 0xffc12345, 0x7f800001, 0xff800001} {
 		t.Run(fmt.Sprintf("word-%08x", word), func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
-			update.Field2, update.Field67 = 2, 1
+			update.DetailedPathCount, update.DetailedPathIndex = 2, 1
 			update.Path[1] = types.Ptf(math.Float32frombits(word), 20)
 			beforeUnit, beforeUpdate := *unit, *update
 			calls := 0
@@ -270,7 +270,7 @@ func TestMonsterMoveSelection50D3B0NativeUnorderedCompletion(t *testing.T) {
 			}) {
 				t.Fatal("unordered last distance did not follow original completion branch")
 			}
-			beforeUpdate.Field2 = 0
+			beforeUpdate.DetailedPathCount = 0
 			if calls != 1 || memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
@@ -300,7 +300,7 @@ func TestMonsterMoveSelection50D3B0NativeEntryGuards(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
-			update.Field2, update.Field67 = tc.count, tc.start
+			update.DetailedPathCount, update.DetailedPathIndex = tc.count, tc.start
 			update.Path[31] = types.Ptf(20, 0)
 			beforeUnit, beforeUpdate := *unit, *update
 			calls := 0
@@ -315,11 +315,11 @@ func TestMonsterMoveSelection50D3B0NativeEntryGuards(t *testing.T) {
 			}
 			wantDebug := uint32(0xfedcba98)
 			if tc.wantSelected >= 0 {
-				beforeUpdate.Field67 = uint32(tc.wantSelected)
+				beforeUpdate.DetailedPathIndex = uint32(tc.wantSelected)
 				wantDebug = uint32(tc.wantSelected)
 				beforeUnit.Direction1, beforeUnit.Direction2, beforeUnit.ForceVec = unit.Direction1, unit.Direction2, unit.ForceVec
 			} else {
-				beforeUpdate.Field2 = 0
+				beforeUpdate.DetailedPathCount = 0
 			}
 			if calls != tc.wantCalls || memmap.Uint32(0x5D4594, 2386204) != wantDebug ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
@@ -349,7 +349,7 @@ func TestMonsterMoveSelection50D3B0NativeIndependentFiniteMatrix(t *testing.T) {
 			for sample := 0; sample < 1024; sample++ {
 				unit.PosVec = types.Pointf{X: next(), Y: next()}
 				count := 2 + sample%7
-				*update = MonsterUpdateData{Field2: uint32(count), Field67: uint32(sample % count), Field70: 333, Field71: 444, StatusFlags: object.MonStatusFrustrated}
+				*update = MonsterUpdateData{DetailedPathCount: uint32(count), DetailedPathIndex: uint32(sample % count), DetailedPathFrame: 333, DetailedPathStatus: 444, StatusFlags: object.MonStatusFrustrated}
 				clear := make([]bool, count)
 				for i := 0; i < count; i++ {
 					update.Path[i] = types.Pointf{X: next(), Y: next()}
@@ -363,7 +363,7 @@ func TestMonsterMoveSelection50D3B0NativeIndependentFiniteMatrix(t *testing.T) {
 						update.Path[i] = types.Pointf{X: 10, Y: math.Float32frombits(0x3a800000 + word%0x900000)}
 					}
 				}
-				start := int(update.Field67)
+				start := int(update.DetailedPathIndex)
 				selected, complete := monsterMoveSelectionReference50D3B0(unit.PosVec, update.Path[:count], start, clear)
 				beforeUnit, beforeUpdate := *unit, *update
 				*memmap.PtrUint32(0x5D4594, 2386204) = 0xfedcba98
@@ -378,16 +378,16 @@ func TestMonsterMoveSelection50D3B0NativeIndependentFiniteMatrix(t *testing.T) {
 				})
 				wantDebug := uint32(0xfedcba98)
 				if selected >= 0 {
-					beforeUpdate.Field67 = uint32(selected)
+					beforeUpdate.DetailedPathIndex = uint32(selected)
 					wantDebug = uint32(selected)
 					beforeUnit.Direction1, beforeUnit.Direction2, beforeUnit.ForceVec = unit.Direction1, unit.Direction2, unit.ForceVec
 				} else {
-					beforeUpdate.Field2 = 0
+					beforeUpdate.DetailedPathCount = 0
 				}
 				if got != complete || calls != count-start || memmap.Uint32(0x5D4594, 2386204) != wantDebug ||
 					!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 					!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
-					t.Fatalf("sample %d selection=%d/%d complete=%t/%t count=%d traces=%d debug=%#x/%#x", sample, update.Field67, selected, got, complete, update.Field2, calls, memmap.Uint32(0x5D4594, 2386204), wantDebug)
+					t.Fatalf("sample %d selection=%d/%d complete=%t/%t count=%d traces=%d debug=%#x/%#x", sample, update.DetailedPathIndex, selected, got, complete, update.DetailedPathCount, calls, memmap.Uint32(0x5D4594, 2386204), wantDebug)
 				}
 			}
 		})

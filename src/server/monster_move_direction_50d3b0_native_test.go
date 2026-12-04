@@ -114,7 +114,7 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 			}
 			unit.PosVec = types.Ptf(math.Float32frombits(tc.pos[0]), math.Float32frombits(tc.pos[1]))
 			unit.SpeedCur = math.Float32frombits(0x4003a384)
-			update.Field2, update.Field67 = 7, tc.start
+			update.DetailedPathCount, update.DetailedPathIndex = 7, tc.start
 			update.StatusFlags, update.MonsterDef = 0x10000, def
 			for i, bits := range pathBits {
 				update.Path[i] = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
@@ -122,7 +122,7 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 			beforeUnit, beforeUpdate, beforeDef := *unit, *update, *def
 			beforeUnit.Direction1, beforeUnit.Direction2 = tc.wantDirection, tc.wantDirection
 			beforeUnit.ForceVec = types.Ptf(math.Float32frombits(tc.wantForce[0]), math.Float32frombits(tc.wantForce[1]))
-			beforeUpdate.Field67 = tc.wantCursor
+			beforeUpdate.DetailedPathIndex = tc.wantCursor
 			calls := 0
 			complete := monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				i := int(tc.start) + calls
@@ -142,7 +142,7 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 				t.Fatalf("direction=%d/%d want=%d, force=(%08x,%08x) want=(%08x,%08x), cursor=%d want=%d, complete=%t, rays=%d",
 					unit.Direction1, unit.Direction2, tc.wantDirection,
 					math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y),
-					tc.wantForce[0], tc.wantForce[1], update.Field67, tc.wantCursor, complete, calls)
+					tc.wantForce[0], tc.wantForce[1], update.DetailedPathIndex, tc.wantCursor, complete, calls)
 			}
 		})
 	}

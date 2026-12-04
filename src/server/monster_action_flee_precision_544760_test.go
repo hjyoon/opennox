@@ -56,12 +56,12 @@ func TestMonsterActionFlee544760RangeUsesUnspilledCoordinates(t *testing.T) {
 	unit.PosVec = types.Ptf(0, 0)
 	update := unit.UpdateDataMonster()
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(math.Nextafter32(1, 0), 0.0003)}
-	update.FleeRange, update.Field2, update.Field70 = 1, 3, 4
+	update.FleeRange, update.DetailedPathCount, update.DetailedPathFrame = 1, 3, 4
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{
 		frame: func() uint32 { return 20 }, tickRate: func() uint32 { return 30 },
 		pop: func() int { return 0 },
 	})
-	if update.Field2 != 0 {
-		t.Fatalf("rounded range retained stale path = %d", update.Field2)
+	if update.DetailedPathCount != 0 {
+		t.Fatalf("rounded range retained stale path = %d", update.DetailedPathCount)
 	}
 }

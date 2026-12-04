@@ -122,9 +122,9 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	waypoints, freeWaypoints := alloc.MakeHigh([]server.Waypoint{}, 16)
 	defer freeWaypoints()
 	update.MonsterDef = definition
-	update.Field74 = wp
+	update.WaypointCount = wp
 	update.Field282_1 = seen
-	update.Field91 = 0x12345678
+	update.WaypointIndex = 0x12345678
 	update.Field523_2, update.Field523_3 = 0x34, 0xd5
 	update.Stamina, update.Field282_2 = 0xa5, 0xa5a5
 	update.StatusFlags = object.MonsterStatus(status)
@@ -266,7 +266,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 				t.Fatal("real native Raise/Pop/Push/HP effects")
 			}
 		} else {
-			if (unit.Update == nil) != expectedUpdateNil || update.Field91 != expectedField91 || update.Field523_2 != expectedElectric || (update.CurrentEnemy != nil) != expectedEnemy {
+			if (unit.Update == nil) != expectedUpdateNil || update.WaypointIndex != expectedField91 || update.Field523_2 != expectedElectric || (update.CurrentEnemy != nil) != expectedEnemy {
 				t.Fatal("original root final fields")
 			}
 			for i := range update.Waypoints {

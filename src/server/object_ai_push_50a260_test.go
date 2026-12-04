@@ -34,7 +34,7 @@ func TestMonsterPushAction50A260PreservesReusedSlotArguments(t *testing.T) {
 			}
 			update.AIStackInd = int8(index)
 			before := update.AIStack
-			update.Field2, update.Field67, update.Field74, update.Field91 = 91, 92, 93, 94
+			update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 91, 92, 93, 94
 			update.Field120_1, update.Field120_2, update.Field120_3 = 1, 2, 3
 			update.Field124, update.Field137 = 95, 96
 			want := before
@@ -45,7 +45,7 @@ func TestMonsterPushAction50A260PreservesReusedSlotArguments(t *testing.T) {
 			if got != &update.AIStack[index+1] || update.AIStackInd != int8(index+1) || update.AIStack != want {
 				t.Fatalf("push erased arguments or changed another slot: index %d, got %#v, want %#v", index, got, &want[index+1])
 			}
-			if update.Field2 != 0 || update.Field67 != 0 || update.Field74 != 0 || update.Field91 != 0 ||
+			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 ||
 				update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 ||
 				update.Field124 != s.Frame() || update.Field137 != s.Frame() || !s.AI.StackChanged {
 				t.Fatal("original action reset/stack-changed contract was lost")

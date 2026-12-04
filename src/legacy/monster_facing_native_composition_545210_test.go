@@ -131,7 +131,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	default:
 		head.SetArgs(u(c, "angle"))
 	}
-	f.Update.Field2, f.Update.Field67, f.Update.Field74, f.Update.Field91 = 7, 8, 9, 10
+	f.Update.DetailedPathCount, f.Update.DetailedPathIndex, f.Update.WaypointCount, f.Update.WaypointIndex = 7, 8, 9, 10
 	f.Update.Field120_1, f.Update.Field120_2, f.Update.Field120_3 = 1, 2, 3
 	f.Update.Field124, f.Update.Field137 = 91, 92
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff) {
@@ -146,7 +146,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	}
 	if wantPops == 1 {
 		expectedFrame.Update.AIStackInd = 0
-		expectedFrame.Update.Field2, expectedFrame.Update.Field67, expectedFrame.Update.Field74, expectedFrame.Update.Field91 = 0, 0, 0, 0
+		expectedFrame.Update.DetailedPathCount, expectedFrame.Update.DetailedPathIndex, expectedFrame.Update.WaypointCount, expectedFrame.Update.WaypointIndex = 0, 0, 0, 0
 		expectedFrame.Update.Field120_1, expectedFrame.Update.Field120_2, expectedFrame.Update.Field120_3 = 0, 0, 0
 		expectedFrame.Update.Field124, expectedFrame.Update.Field137 = 150, 150
 	}

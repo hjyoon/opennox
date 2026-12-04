@@ -575,27 +575,27 @@ func aiPathTileProbe50C830(x, y int32, tileAt func(types.Pointf) int) int32 {
 }
 
 func (s *Server) buildPathToPoint_50B9A0(path []types.Pointf, creature *server.Object, destination *types.Pointf) int {
-	creature.UpdateDataMonster().Field543_0 = 0
+	creature.UpdateDataMonster().PathTraversalCount = 0
 	s.searchCreaturePath_50BA00(false, creature, &creature.PosVec, destination, nil, 0)
 	return s.AI.Paths.MaybeAppendWorkPath(path)
 }
 
 func (s *Server) BuildRetreatPath_50CA00(path []types.Pointf, creature *server.Object, avoidPoint *types.Pointf) int {
-	creature.UpdateDataMonster().Field543_0 = 0
+	creature.UpdateDataMonster().PathTraversalCount = 0
 	s.searchCreaturePath_50BA00(true, creature, &creature.PosVec, avoidPoint, s.AI.Paths.HasNoEnemiesAround, 6)
 	return s.AI.Paths.MaybeAppendWorkPath(path)
 }
 
 func (s *Server) SetDetailedCreaturePath_50D220(creature *server.Object, destination *types.Pointf) {
 	ud := creature.UpdateDataMonster()
-	ud.Field67 = 0
-	if (s.Frame() - ud.Field70) >= 10 {
-		ud.Field68 = *destination
-		ud.Field2 = uint32(s.buildPathToPoint_50B9A0(ud.Path[:], creature, destination))
+	ud.DetailedPathIndex = 0
+	if (s.Frame() - ud.DetailedPathFrame) >= 10 {
+		ud.DetailedPathTarget = *destination
+		ud.DetailedPathCount = uint32(s.buildPathToPoint_50B9A0(ud.Path[:], creature, destination))
 		*(*uint8)(unsafe.Add(unsafe.Pointer(ud), 284)) = uint8(int8(s.AI.Paths.PathFindStatus()))
-		ud.Field70 = s.Frame()
+		ud.DetailedPathFrame = s.Frame()
 	} else {
-		ud.Field2 = 0
+		ud.DetailedPathCount = 0
 		*(*uint8)(unsafe.Add(unsafe.Pointer(ud), 284)) = 1
 	}
 }

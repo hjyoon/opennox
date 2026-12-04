@@ -102,7 +102,7 @@ func TestAIObjectDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testi
 					wantPopped := !valid && (shape == "and" || shape == "or-false")
 					if wantPopped {
 						want.AIStackInd = 0
-						want.Field2, want.Field67, want.Field74, want.Field91 = 0, 0, 0, 0
+						want.DetailedPathCount, want.DetailedPathIndex, want.WaypointCount, want.WaypointIndex = 0, 0, 0, 0
 						want.Field120_1, want.Field120_2, want.Field120_3 = 0, 0, 0
 						want.Field124, want.Field137 = 702, 702
 					}

@@ -59,7 +59,7 @@ func TestMonsterRoamWaypointLifecycleNativeProduction545790(t *testing.T) {
 	*second = *first
 	updates := [2]*server.MonsterUpdateData{first, second}
 	for n, update := range updates {
-		update.Field91 = 0x12340000 + uint32(n)
+		update.WaypointIndex = 0x12340000 + uint32(n)
 		update.AIStackInd = int8(index)
 		for i := range update.Waypoints {
 			update.Waypoints[i] = &waypoints[i]
@@ -85,7 +85,7 @@ func TestMonsterRoamWaypointLifecycleNativeProduction545790(t *testing.T) {
 	wantUpdates := beforeUpdates
 	if entry == 0 {
 		wantUpdates[selected].Waypoints[0] = nil
-		wantUpdates[selected].Field91 = 0
+		wantUpdates[selected].WaypointIndex = 0
 	} else {
 		wantUpdates[selected].AIStack[index].Args[0] = 0
 	}

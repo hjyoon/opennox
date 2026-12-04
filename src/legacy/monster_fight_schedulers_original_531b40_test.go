@@ -259,10 +259,10 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 		m.MissileAttackRange212 = math.Float32frombits(c.number(prefix + "missile_bits"))
 		m.MissileName148[0] = byte(c.number(prefix + "missile_first"))
 		repeated := uint32(0x71717171) + uint32(i)*0x01010101
-		d.Field2 = repeated
-		d.Field67 = repeated
-		d.Field74 = repeated
-		d.Field91 = repeated
+		d.DetailedPathCount = repeated
+		d.DetailedPathIndex = repeated
+		d.WaypointCount = repeated
+		d.WaypointIndex = repeated
 		d.Field120_1 = byte(repeated)
 		d.Field120_2 = byte(repeated)
 		d.Field120_3 = byte(repeated)
@@ -401,10 +401,10 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 			t.Fatal("original native state dimensions")
 		}
 		d.AIStackInd = state.Head
-		d.Field2 = state.Reset[0]
-		d.Field67 = state.Reset[1]
-		d.Field74 = state.Reset[2]
-		d.Field91 = state.Reset[3]
+		d.DetailedPathCount = state.Reset[0]
+		d.DetailedPathIndex = state.Reset[1]
+		d.WaypointCount = state.Reset[2]
+		d.WaypointIndex = state.Reset[3]
 		d.Field120_1 = byte(state.Reset[4])
 		d.Field120_2 = byte(state.Reset[5])
 		d.Field120_3 = byte(state.Reset[6])

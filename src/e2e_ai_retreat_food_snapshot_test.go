@@ -60,7 +60,7 @@ func TestE2EAIRetreatFoodSnapshotImmutableNamedActions(t *testing.T) {
 				update := &server.MonsterUpdateData{
 					AIStackInd: 2, Field124: 630, Field127: corner,
 					Field125: math.Float32bits(3425.7507), Field126: math.Float32bits(2310.5396),
-					Field2: 3, Field67: 2, Field71: 0xabcdef00, StatusFlags: object.MonStatusFrustrated,
+					DetailedPathCount: 3, DetailedPathIndex: 2, DetailedPathStatus: 0xabcdef00, StatusFlags: object.MonStatusFrustrated,
 				}
 				update.AIStack[0].Action = uint32(ai.DEPENDENCY_NOT_CORNERED)
 				update.AIStack[1].Action = uint32(ai.ACTION_RETREAT)

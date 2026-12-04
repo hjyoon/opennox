@@ -487,10 +487,10 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 		d.Field545 = &f.player.Value
 		d.CurrentEnemy = &f.objects[1].Value
 		repeated := uint32(0x71717171) + uint32(i)*0x01010101
-		d.Field2 = repeated
-		d.Field67 = repeated
-		d.Field74 = repeated
-		d.Field91 = repeated
+		d.DetailedPathCount = repeated
+		d.DetailedPathIndex = repeated
+		d.WaypointCount = repeated
+		d.WaypointIndex = repeated
 		d.Field124 = repeated
 		d.Field137 = repeated
 		d.Field120_1 = byte(c.number("animation"))
@@ -644,7 +644,7 @@ func (f *meleeFixture532130) validate(t *testing.T, result uintptr, control bool
 				t.Fatal("original stack/reset dimensions")
 			}
 			f.expect8(expected, unsafe.Pointer(&d.AIStackInd), byte(state.Head))
-			for j, p := range []*uint32{&d.Field2, &d.Field67, &d.Field74, &d.Field91} {
+			for j, p := range []*uint32{&d.DetailedPathCount, &d.DetailedPathIndex, &d.WaypointCount, &d.WaypointIndex} {
 				f.expect32(expected, unsafe.Pointer(p), state.Reset[j])
 			}
 			for j, p := range []*uint8{&d.Field120_1, &d.Field120_2, &d.Field120_3} {

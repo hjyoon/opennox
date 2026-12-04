@@ -38,15 +38,15 @@ func monsterSetMovePathRefArrival50D5A0(from, to types.Pointf) bool {
 func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *MonsterUpdateData, waypoint *Waypoint, last, target types.Pointf, direct bool, frame, previous uint32) {
 	t.Helper()
 	*update = MonsterUpdateData{Field0: 0x12345678, Field1: 0x89abcdef,
-		Field67: 7, Field70: previous, Field71: 0x12340000, Field127: 0x76543210}
+		DetailedPathIndex: 7, DetailedPathFrame: previous, DetailedPathStatus: 0x12340000, Field127: 0x76543210}
 	unit.PosVec = types.Ptf(1000, 1000)
 	threshold := int64(2500)
 	if direct {
-		update.Field2, update.Field68 = 1, last
+		update.DetailedPathCount, update.DetailedPathTarget = 1, last
 	} else {
 		threshold = 10000
-		update.Field74, update.Waypoints[0] = 1, waypoint
-		update.Field92, update.Field93 = math.Float32bits(last.X), math.Float32bits(last.Y)
+		update.WaypointCount, update.Waypoints[0] = 1, waypoint
+		update.WaypointTargetXBits, update.WaypointTargetYBits = math.Float32bits(last.X), math.Float32bits(last.Y)
 	}
 	wantRefresh := frame-previous > 10 && monsterSetMovePathRefSquare50D5A0(last, target).Cmp(new(big.Float).SetInt64(threshold)) > 0
 	beforeUnit := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
@@ -54,8 +54,8 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 	wantWaypoint := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(waypoint), unsafe.Sizeof(*waypoint))
 	if !direct {
 		if wantRefresh {
-			wantUpdate.Field74, wantUpdate.Field91 = 0, 0
-			wantUpdate.Field92, wantUpdate.Field93 = math.Float32bits(target.X), math.Float32bits(target.Y)
+			wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0
+			wantUpdate.WaypointTargetXBits, wantUpdate.WaypointTargetYBits = math.Float32bits(target.X), math.Float32bits(target.Y)
 		} else {
 			// The unchanged 0050D2E0 appends its detailed-path target when
 			// the low status byte is zero, even if its hook leaves count zero.
@@ -185,13 +185,13 @@ func TestMonsterSetMovePath50D5A0NativeArrivalArithmetic(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			unit.PosVec = tc.pos
-			update.Field2, update.Field74 = 1, 0
+			update.DetailedPathCount, update.WaypointCount = 1, 0
 			beforeUnit := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 			beforeUpdate := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))
 			traces, moves := 0, 0
 			want := monsterSetMovePathRefArrival50D5A0(tc.target, tc.pos)
 			got := monsterCreatureSetMovePath50D5A0(unit, tc.target, monsterMovePathHooks50D5A0{
-				frame: func() uint32 { return update.Field70 },
+				frame: func() uint32 { return update.DetailedPathFrame },
 				trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
 					traces++
 					if from != tc.pos || to != tc.target || flags != 0 {

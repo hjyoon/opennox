@@ -105,40 +105,40 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if _, err = monsterRWU32(cf, 0); err != nil {
 		return fmt.Errorf("action scratch: %w", err)
 	}
-	if ud.Field2, err = monsterRWU32(cf, ud.Field2); err != nil {
+	if ud.DetailedPathCount, err = monsterRWU32(cf, ud.DetailedPathCount); err != nil {
 		return fmt.Errorf("path count: %w", err)
 	}
-	if ud.Field2 > uint32(len(ud.Path)) {
-		return fmt.Errorf("path count %d exceeds %d", ud.Field2, len(ud.Path))
+	if ud.DetailedPathCount > uint32(len(ud.Path)) {
+		return fmt.Errorf("path count %d exceeds %d", ud.DetailedPathCount, len(ud.Path))
 	}
-	if err := monsterRWActionPath529CE0(cf, ud.Path[:ud.Field2]); err != nil {
+	if err := monsterRWActionPath529CE0(cf, ud.Path[:ud.DetailedPathCount]); err != nil {
 		return fmt.Errorf("path: %w", err)
 	}
-	if ud.Field67, err = monsterRWU32(cf, ud.Field67); err != nil {
+	if ud.DetailedPathIndex, err = monsterRWU32(cf, ud.DetailedPathIndex); err != nil {
 		return fmt.Errorf("field67: %w", err)
 	}
-	if err := monsterRWActionFloatPair529CE0(cf, &ud.Field68.X, &ud.Field68.Y); err != nil {
+	if err := monsterRWActionFloatPair529CE0(cf, &ud.DetailedPathTarget.X, &ud.DetailedPathTarget.Y); err != nil {
 		return fmt.Errorf("field68: %w", err)
 	}
-	if ud.Field70, err = monsterRWU32(cf, ud.Field70); err != nil {
+	if ud.DetailedPathFrame, err = monsterRWU32(cf, ud.DetailedPathFrame); err != nil {
 		return fmt.Errorf("field70: %w", err)
 	}
-	field71, err := monsterRWU8(cf, byte(ud.Field71))
+	pathStatus, err := monsterRWU8(cf, byte(ud.DetailedPathStatus))
 	if err != nil {
 		return fmt.Errorf("field71: %w", err)
 	}
-	ud.Field71 = ud.Field71&0xffffff00 | uint32(field71)
+	ud.DetailedPathStatus = ud.DetailedPathStatus&0xffffff00 | uint32(pathStatus)
 	if cf.ReadOnly() {
-		ud.Field70 = monsterShiftFrame528DB0(ud.Field70, delta)
+		ud.DetailedPathFrame = monsterShiftFrame528DB0(ud.DetailedPathFrame, delta)
 	}
 
-	if ud.Field74, err = monsterRWU32(cf, ud.Field74); err != nil {
+	if ud.WaypointCount, err = monsterRWU32(cf, ud.WaypointCount); err != nil {
 		return fmt.Errorf("waypoint count: %w", err)
 	}
-	if ud.Field74 > uint32(len(ud.Waypoints)) {
-		return fmt.Errorf("waypoint count %d exceeds %d", ud.Field74, len(ud.Waypoints))
+	if ud.WaypointCount > uint32(len(ud.Waypoints)) {
+		return fmt.Errorf("waypoint count %d exceeds %d", ud.WaypointCount, len(ud.Waypoints))
 	}
-	for i := 0; i < int(ud.Field74); i++ {
+	for i := 0; i < int(ud.WaypointCount); i++ {
 		ind := uint32(0)
 		if !cf.ReadOnly() && ud.Waypoints[i] != nil {
 			ind = ud.Waypoints[i].Index
@@ -151,10 +151,10 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 			ud.Waypoints[i] = obj.Server().WPs.PendingByInd(int(ind))
 		}
 	}
-	if ud.Field91, err = monsterRWU32(cf, ud.Field91); err != nil {
+	if ud.WaypointIndex, err = monsterRWU32(cf, ud.WaypointIndex); err != nil {
 		return fmt.Errorf("field91: %w", err)
 	}
-	if err := monsterRWActionWordPair529CE0(cf, &ud.Field92, &ud.Field93); err != nil {
+	if err := monsterRWActionWordPair529CE0(cf, &ud.WaypointTargetXBits, &ud.WaypointTargetYBits); err != nil {
 		return fmt.Errorf("field92 and field93: %w", err)
 	}
 	if ud.Direction94, err = monsterRWU32(cf, ud.Direction94); err != nil {
@@ -209,7 +209,7 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if cf.ReadOnly() {
 		ud.Field124 = monsterShiftFrame528DB0(ud.Field124, delta)
 	}
-	if _, err = monsterRWU32(cf, ud.Field74); err != nil {
+	if _, err = monsterRWU32(cf, ud.WaypointCount); err != nil {
 		return fmt.Errorf("waypoint loop scratch: %w", err)
 	}
 	if ud.Field134, err = monsterRWU32(cf, ud.Field134); err != nil {
@@ -519,16 +519,16 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		refs.Preferred = preferred
 		ud.PreferredEnemy = nil
 	}
-	if ud.Field543_0, err = monsterRWU8(cf, ud.Field543_0); err != nil {
+	if ud.PathTraversalCount, err = monsterRWU8(cf, ud.PathTraversalCount); err != nil {
 		return fmt.Errorf("field535 reference count: %w", err)
 	}
-	if int(ud.Field543_0) > len(ud.Field535) {
-		return fmt.Errorf("field535 reference count %d exceeds %d", ud.Field543_0, len(ud.Field535))
+	if int(ud.PathTraversalCount) > len(ud.PathTraversalNetCodes) {
+		return fmt.Errorf("field535 reference count %d exceeds %d", ud.PathTraversalCount, len(ud.PathTraversalNetCodes))
 	}
-	for i := 0; i < int(ud.Field543_0); i++ {
+	for i := 0; i < int(ud.PathTraversalCount); i++ {
 		id := int32(0)
 		if !cf.ReadOnly() {
-			if target := monsterObjectByNetCode528DB0(obj.Server(), ud.Field535[i]); target != nil {
+			if target := monsterObjectByNetCode528DB0(obj.Server(), ud.PathTraversalNetCodes[i]); target != nil {
 				id = target.ScriptIDVal
 			}
 		}
@@ -537,8 +537,8 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 			return fmt.Errorf("field535 reference[%d]: %w", i, err)
 		}
 		if cf.ReadOnly() {
-			refs.Field535[i] = id
-			ud.Field535[i] = 0
+			refs.TraversalScriptIDs[i] = id
+			ud.PathTraversalNetCodes[i] = 0
 		}
 	}
 	return nil

@@ -198,10 +198,10 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 		}
 		d.CurrentEnemy = target
 		repeated := uint32(0x71717171) + uint32(i)*0x01010101
-		d.Field2 = repeated
-		d.Field67 = repeated
-		d.Field74 = repeated
-		d.Field91 = repeated
+		d.DetailedPathCount = repeated
+		d.DetailedPathIndex = repeated
+		d.WaypointCount = repeated
+		d.WaypointIndex = repeated
 		d.Field124 = repeated
 		d.Field137 = repeated
 		d.Field120_1 = byte(c.number("animation"))
@@ -483,7 +483,7 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 			f.expectWord(expected, unsafe.Pointer(&d.MonsterDef), f.word(state.Definition))
 			f.expectWord(expected, unsafe.Pointer(&d.SoundSet122), f.word(state.Sound))
 			f.expect32(expected, unsafe.Pointer(&d.Field128), state.Deadline)
-			for j, p := range []*uint32{&d.Field2, &d.Field67, &d.Field74, &d.Field91} {
+			for j, p := range []*uint32{&d.DetailedPathCount, &d.DetailedPathIndex, &d.WaypointCount, &d.WaypointIndex} {
 				f.expect32(expected, unsafe.Pointer(p), state.Reset[j])
 			}
 			for j, p := range []*byte{&d.Field120_1, &d.Field120_2, &d.Field120_3} {

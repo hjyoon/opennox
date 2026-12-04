@@ -122,7 +122,7 @@ func TestMonsterActionFlee544760SpellStillMovesCachedAction(t *testing.T) {
 	unit := fleeMonsterTestObject544760(t)
 	update := unit.UpdateDataMonster()
 	update.CurrentEnemy = &Object{PosVec: types.Ptf(150, 220)}
-	update.Field70 = 20
+	update.DetailedPathFrame = 20
 	update.AIStackHead().SetArgs(types.Ptf(0, 0), uint32(123))
 	replacement := new(MonsterUpdateData)
 	var calls []string
@@ -147,8 +147,8 @@ func TestMonsterActionFlee544760SpellStillMovesCachedAction(t *testing.T) {
 		moveAudio:    func(*Object) { calls = append(calls, "audio") },
 	})
 	unit.UpdateData = unsafe.Pointer(update)
-	if !reflect.DeepEqual(calls, []string{"spell", "path", "move", "audio"}) || update.Field2 != 0 || update.Field70 != 100 || update.AIStackHead().ArgU32(2) != 123 || replacement.Field70 != 0 {
-		t.Fatalf("flee calls/state = %v/%d/%d/%d/%d", calls, update.Field2, update.Field70, update.AIStackHead().ArgU32(2), replacement.Field70)
+	if !reflect.DeepEqual(calls, []string{"spell", "path", "move", "audio"}) || update.DetailedPathCount != 0 || update.DetailedPathFrame != 100 || update.AIStackHead().ArgU32(2) != 123 || replacement.DetailedPathFrame != 0 {
+		t.Fatalf("flee calls/state = %v/%d/%d/%d/%d", calls, update.DetailedPathCount, update.DetailedPathFrame, update.AIStackHead().ArgU32(2), replacement.DetailedPathFrame)
 	}
 }
 

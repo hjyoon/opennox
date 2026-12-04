@@ -15,7 +15,7 @@ func TestMonsterRoamWaypointLifecycleNativeLayout545790(t *testing.T) {
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	unit, update, item := server.Object{}, server.MonsterUpdateData{}, server.AIStackItem{}
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [8]uintptr{unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.Waypoints), unsafe.Offsetof(update.Field91), unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args)}
+	want := [8]uintptr{unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.Waypoints), unsafe.Offsetof(update.WaypointIndex), unsafe.Offsetof(update.AIStackInd), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args)}
 	if got := cfixture.RoamLifecycleOriginalLayout545790(); got != want {
 		t.Fatal("independent C/Go object, MUD and native stack layouts", got, want)
 	}
@@ -33,9 +33,9 @@ func TestMonsterRoamWaypointLifecycleActualCBefore545790(t *testing.T) {
 		TestMonsterRoamWaypointLifecycleNativeLayout545790(t)
 		TestMonsterRetreatMasterNativeLayout5456D0(t)
 		s, unit, update, owner := monsterMainBlockLegacyFixture547210(t)
-		update.Waypoints[0], update.Field91 = (*server.Waypoint)(unsafe.Pointer(owner)), 19
+		update.Waypoints[0], update.WaypointIndex = (*server.Waypoint)(unsafe.Pointer(owner)), 19
 		s.MonsterActionRoamStart545790(unit)
-		if update.Waypoints[0] != nil || update.Field91 != 0 {
+		if update.Waypoints[0] != nil || update.WaypointIndex != 0 {
 			t.Fatal("ordinary native start control")
 		}
 		update.AIStackInd, update.AIStack[0].Args[0] = 0, uintptr(unsafe.Pointer(owner))

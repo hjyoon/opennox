@@ -248,8 +248,8 @@ func monsterCollisionCandidate5485B0(obj, other *server.Object) int32 {
 		return 0
 	}
 	ud := obj.UpdateDataMonster()
-	for i := 0; i < int(ud.Field543_0) && i < len(ud.Field535); i++ {
-		if ud.Field535[i] == other.NetCode {
+	for i := 0; i < int(ud.PathTraversalCount) && i < len(ud.PathTraversalNetCodes); i++ {
+		if ud.PathTraversalNetCodes[i] == other.NetCode {
 			return 1
 		}
 	}

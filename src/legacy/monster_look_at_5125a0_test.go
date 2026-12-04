@@ -43,7 +43,7 @@ func monsterLookAtFixture5125A0(t *testing.T) (*server.Server, *server.Object, *
 	unit.PosVec = types.Ptf(8640, -3120)
 	unit.Direction1, unit.Direction2 = 13, 29
 	*update = server.MonsterUpdateData{
-		Field2: 2, Field67: 67, Field74: 74, Field91: 91,
+		DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
 		Field120_0: 7, Field120_1: 1, Field120_2: 2, Field120_3: 3,
 		Field124: 124, Field137: 137, AIStackInd: 0,
 	}
@@ -84,7 +84,7 @@ func TestMonsterLookAtRealCWrapper5125A0NativeStack(t *testing.T) {
 			if unit.Direction1 != 13 || unit.Direction2 != 29 || !srv.AI.StackChanged {
 				t.Fatalf("direction changed immediately or push missing: %d/%d changed=%t", unit.Direction1, unit.Direction2, srv.AI.StackChanged)
 			}
-			if update.Field2 != 0 || update.Field67 != 0 || update.Field74 != 0 || update.Field91 != 0 || update.Field120_0 != 7 ||
+			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.Field120_0 != 7 ||
 				update.Field120_1 != 0 || update.Field120_2 != 0 || update.Field120_3 != 0 || update.Field124 != 1400 || update.Field137 != 1400 {
 				t.Fatal("LookAt did not use real action-stack reset services")
 			}

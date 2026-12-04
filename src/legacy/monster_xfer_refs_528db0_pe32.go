@@ -19,8 +19,8 @@ func resolveLegacyMonsterRefs528DB0(obj *server.Object) {
 	refs.Field98 = int32(ud.Field98)
 	refs.Field300 = int32(ud.Field300)
 	refs.Preferred = int32(uintptr(unsafe.Pointer(ud.PreferredEnemy)))
-	for i := 0; i < int(ud.Field543_0) && i < len(refs.Field535); i++ {
-		refs.Field535[i] = int32(ud.Field535[i])
+	for i := 0; i < int(ud.PathTraversalCount) && i < len(refs.TraversalScriptIDs); i++ {
+		refs.TraversalScriptIDs[i] = int32(ud.PathTraversalNetCodes[i])
 	}
 	if int32(obj.ObjFlags) >= 0 && ud.AIStackInd >= 0 {
 		for i := 0; i <= int(ud.AIStackInd) && i < len(refs.AIObjects); i++ {

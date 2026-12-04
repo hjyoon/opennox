@@ -97,7 +97,7 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 		}
 	}
 
-	// These literal frame/color expectations do not call getAnimFrameInd,
+	// These literal frame/color expectations do not call selectAnimationFrame_4BC5D0,
 	// sub_4B8FA0, or any independent copy of the production selector.
 	tests := []struct {
 		name      string
@@ -129,7 +129,7 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 	}
 	for i, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			*ani = client.AnimationVector{Size: uint32(unsafe.Sizeof(*ani)), Cnt40: tc.count, Kind: tc.kind}
+			*ani = client.AnimationVector{Size: uint32(unsafe.Sizeof(*ani)), FrameCount: tc.count, Kind: tc.kind}
 			for _, dir := range []int{0, 1, 2, 3, 5, 6, 7, 8} {
 				ani.Frames[dir] = &frames[0]
 			}

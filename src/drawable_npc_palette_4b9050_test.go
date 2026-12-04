@@ -209,7 +209,7 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 			}
 			s.SetFrame(tc.Frame)
 			dr.Buffs, dr.AnimationDirection = tc.Buffs, tc.Direction
-			dd.Anim[0].Base.Cnt40 = tc.Count
+			dd.Anim[0].Base.FrameCount = tc.Count
 			beforeNPC, beforeDD, beforeNaked, beforeDR := *npc, *dd, *naked, *dr
 			recorder := npcdrawprobe.New(d.C(), unsafe.Sizeof(*d))
 			defer recorder.Close()

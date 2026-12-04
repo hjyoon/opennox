@@ -53,7 +53,7 @@ func TestParseAnimStateDrawDataUsesNativeLayout(t *testing.T) {
 		kind  AnimKind
 	}{{7, AnimLoop}, {8, AnimOneShot}, {9, AnimSlave}}
 	for i, v := range want {
-		if dd.Anim[i].Cnt40 != 0 || dd.Anim[i].Val42 != v.delay || dd.Anim[i].Kind != v.kind {
+		if dd.Anim[i].FrameCount != 0 || dd.Anim[i].FrameDelay != v.delay || dd.Anim[i].Kind != v.kind {
 			t.Errorf("animation %d = %+v", i, dd.Anim[i])
 		}
 	}
@@ -111,7 +111,7 @@ func TestParseAnimStateDrawDataReplacesFrameOwner(t *testing.T) {
 			}
 			replacement := data.Anim[0]
 			if tc.complete {
-				if err != nil || freed[1] != 0 || replacement.Val42 != 7 || replacement.Frames[0] == nil {
+				if err != nil || freed[1] != 0 || replacement.FrameDelay != 7 || replacement.Frames[0] == nil {
 					t.Fatalf("replacement = %+v, releases = %v, error = %v", replacement, freed, err)
 				}
 			} else if err == nil || freed[1] != 1 || replacement.Frames[0] != nil {
@@ -153,7 +153,7 @@ func TestParseAnimStateDrawDataLoadsSingleFrameSequence(t *testing.T) {
 	if len(frames) != 2 {
 		t.Fatalf("frame count = %d, want 2", len(frames))
 	}
-	if dd.Anim[1].Cnt40 != 0 || dd.Anim[2].Cnt40 != 0 {
+	if dd.Anim[1].FrameCount != 0 || dd.Anim[2].FrameCount != 0 {
 		t.Fatal("state-bit priority did not select animation zero")
 	}
 	if dd.Anim[0].Frames[1] != nil || dd.Anim[0].Frames[2] != nil {

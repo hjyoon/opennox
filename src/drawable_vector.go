@@ -16,15 +16,11 @@ func init() {
 	client.RegisterDraw("ReleasedSoulDraw", legacy.Get_nox_thing_released_soul_draw(), 5, parseAnimVectorDraw)
 }
 
-func nox_xxx_spriteLoadVectoAnimatedImpl_44BFA0(ani *client.AnimationVector, f *binfile.MemFile) error {
-	return loadVectorAnimatedWithMemoryPolicy(ani, f, false)
-}
-
-func loadVectorAnimatedWithMemoryPolicy(ani *client.AnimationVector, f *binfile.MemFile, high bool) error {
-	if err := nox_xxx_loadVectorAnimated_44B8B0(ani, f); err != nil {
+func loadAnimationVector_44BFA0(vector *client.AnimationVector, file *binfile.MemFile, high bool) error {
+	if err := readAnimationVectorHeader_44B8B0(vector, file); err != nil {
 		return err
 	}
-	return loadVectorFramesWithMemoryPolicy(ani, f, high)
+	return loadAnimationVectorFrames_44BC50(vector, file, high)
 }
 
 func newDrawParserRecord[T comparable](high bool, value T) (*T, func()) {
@@ -41,37 +37,33 @@ func makeDrawParserFrames(high bool, count int) ([]noxrender.ImageHandle, func()
 	return alloc.Make([]noxrender.ImageHandle{}, count)
 }
 
-func nox_xxx_loadVectorAnimated_44B8B0(ani *client.AnimationVector, f *binfile.MemFile) error {
-	ani.Cnt40 = uint16(f.ReadU8())
-	ani.Val42 = uint16(f.ReadU8())
-	kind, _ := f.ReadString8()
-	ani.Kind = client.ParseAnimKind(kind)
+func readAnimationVectorHeader_44B8B0(vector *client.AnimationVector, file *binfile.MemFile) error {
+	vector.FrameCount = uint16(file.ReadU8())
+	vector.FrameDelay = uint16(file.ReadU8())
+	kindName, _ := file.ReadString8()
+	vector.Kind = client.ParseAnimKind(kindName)
 	return nil
 }
 
-func nox_xxx_loadVectorAnimated_44BC50(ani *client.AnimationVector, f *binfile.MemFile) error {
-	return loadVectorFramesWithMemoryPolicy(ani, f, false)
-}
-
-func loadVectorFramesWithMemoryPolicy(ani *client.AnimationVector, f *binfile.MemFile, high bool) error {
-	for i := 0; i < 8; i++ {
-		k := i
-		if i >= 4 {
-			k = i + 1
+func loadAnimationVectorFrames_44BC50(vector *client.AnimationVector, file *binfile.MemFile, high bool) error {
+	for fileDirection := 0; fileDirection < 8; fileDirection++ {
+		directionSlot := fileDirection
+		if fileDirection >= 4 {
+			directionSlot = fileDirection + 1
 		}
-		arr, _ := makeDrawParserFrames(high, int(ani.Cnt40))
-		ani.Frames[k] = &arr[0]
-		for j := 0; j < int(ani.Cnt40); j++ {
-			id := f.ReadI32()
+		frames, _ := makeDrawParserFrames(high, int(vector.FrameCount))
+		vector.Frames[directionSlot] = &frames[0]
+		for frameIndex := 0; frameIndex < int(vector.FrameCount); frameIndex++ {
+			imageID := file.ReadI32()
 			var (
-				typ   byte
-				name2 string
+				imageType byte
+				imageName string
 			)
-			if id == -1 {
-				typ = f.ReadU8()
-				name2, _ = f.ReadString8()
+			if imageID == -1 {
+				imageType = file.ReadU8()
+				imageName, _ = file.ReadString8()
 			}
-			arr[j] = noxClient.r.Bag.ImageRef(int(id), typ, name2).C()
+			frames[frameIndex] = noxClient.r.Bag.ImageRef(int(imageID), imageType, imageName).C()
 		}
 	}
 	return nil
@@ -100,7 +92,7 @@ func parseAnimVectorDraw(obj *client.ObjectType, f *binfile.MemFile, _ string, _
 	high := obj.UsesHighNativeMemory()
 	dd, _ := newDrawParserRecord(high, client.AnimationVector{})
 	dd.Size = uint32(unsafe.Sizeof(client.AnimationVector{}))
-	if err := loadVectorAnimatedWithMemoryPolicy(dd, f, high); err != nil {
+	if err := loadAnimationVector_44BFA0(dd, f, high); err != nil {
 		return err
 	}
 	obj.DrawFunc = legacy.Get_nox_thing_vector_animate_draw()
@@ -113,7 +105,7 @@ func (c *Client) DrawAnimVector(vp *noxrender.Viewport, dr *client.Drawable) int
 }
 
 func (c *Client) drawAnimVector(vp *noxrender.Viewport, dr *client.Drawable, ani *client.AnimationVector) int {
-	fi := c.getAnimFrameInd(dr, ani)
+	fi := c.selectAnimationFrame_4BC5D0(dr, ani)
 	if fi < 0 {
 		return 0
 	}
@@ -138,37 +130,37 @@ func (c *Client) DrawAnimState(vp *noxrender.Viewport, dr *client.Drawable) int 
 	if ani.Kind == client.AnimLoop {
 		dr.AnimationStartFrame = c.Server.Frame()
 	}
-	if ani.Cnt40 == 0 {
+	if ani.FrameCount == 0 {
 		return 1
 	}
 	return c.drawAnimVector(vp, dr, ani)
 }
 
-func (c *Client) getAnimFrameInd(dr *client.Drawable, ani *client.AnimationVector) int {
+func (c *Client) selectAnimationFrame_4BC5D0(dr *client.Drawable, ani *client.AnimationVector) int {
 	// The original unsigned DIV is followed by signed 32-bit comparisons.
 	// Preserve EAX's sign before widening to a native int on 64-bit hosts.
 	switch ani.Kind {
 	case client.AnimOneShot:
-		ind := int(int32((c.Server.Frame() - dr.AnimationStartFrame) / (uint32(ani.Val42) + 1)))
-		if ind >= int(ani.Cnt40) {
-			ind = int(ani.Cnt40) - 1
+		ind := int(int32((c.Server.Frame() - dr.AnimationStartFrame) / (uint32(ani.FrameDelay) + 1)))
+		if ind >= int(ani.FrameCount) {
+			ind = int(ani.FrameCount) - 1
 		}
 		return ind
 	case client.AnimOneShotRemove:
-		ind := int(int32((c.Server.Frame() - dr.AnimationStartFrame) / (uint32(ani.Val42) + 1)))
-		if ind >= int(ani.Cnt40) {
+		ind := int(int32((c.Server.Frame() - dr.AnimationStartFrame) / (uint32(ani.FrameDelay) + 1)))
+		if ind >= int(ani.FrameCount) {
 			c.DeleteDrawable_45A4E0(dr)
 			return -1
 		}
 		return ind
 	case client.AnimLoop:
-		ind := int(int32((c.Server.Frame() + dr.NetCode32) / (uint32(ani.Val42) + 1)))
-		if ind >= int(ani.Cnt40) {
-			ind %= int(ani.Cnt40)
+		ind := int(int32((c.Server.Frame() + dr.NetCode32) / (uint32(ani.FrameDelay) + 1)))
+		if ind >= int(ani.FrameCount) {
+			ind %= int(ani.FrameCount)
 		}
 		return ind
 	case client.AnimRandom:
-		return c.Server.Rand.Other.Int(0, int(ani.Cnt40)-1)
+		return c.Server.Rand.Other.Int(0, int(ani.FrameCount)-1)
 	case client.AnimSlave:
 		return int(int32(dr.AnimationFrame))
 	default:

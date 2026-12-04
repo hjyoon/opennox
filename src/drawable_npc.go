@@ -22,7 +22,7 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 		typ := c.Things.TypeByID("NewPlayer")
 		dd := (*client.PlayerDrawData)(typ.DrawData)
 		panim := &dd.Anim[0]
-		if panim.Base.Cnt40 == 0 {
+		if panim.Base.FrameCount == 0 {
 			return 1
 		}
 		// TODO: This looks very suspicious. It's just drawing a static frame.
@@ -49,10 +49,10 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 	}
 	ind := c.nox_xxx_spriteNPCInfo_49A4B0(dr, npc.WeaponEquip, npc.ArmorEquip)
 	panim := &dd2.Anim[ind]
-	if panim.Base.Cnt40 == 0 {
+	if panim.Base.FrameCount == 0 {
 		return 1
 	}
-	fi := c.getAnimFrameInd(dr, &panim.Base)
+	fi := c.selectAnimationFrame_4BC5D0(dr, &panim.Base)
 	if fi < 0 {
 		return 0
 	}

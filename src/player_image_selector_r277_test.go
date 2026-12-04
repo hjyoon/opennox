@@ -70,11 +70,11 @@ func newPlayerSelectorFixtureR277(t *testing.T, selected int, count, delay uint1
 	for ai := range f.dd.Anim {
 		a := &f.dd.Anim[ai]
 		a.Base.Size = uint32(unsafe.Sizeof(a.Base))
-		a.Base.Cnt40, a.Base.Val42, a.Base.Kind = 3, 1, client.AnimLoop
+		a.Base.FrameCount, a.Base.FrameDelay, a.Base.Kind = 3, 1, client.AnimLoop
 		if ai == selected {
-			a.Base.Cnt40, a.Base.Val42, a.Base.Kind = count, delay, kind
+			a.Base.FrameCount, a.Base.FrameDelay, a.Base.Kind = count, delay, kind
 		}
-		total += int(a.Base.Cnt40) * len(playerSelectorDirsR277) * 4
+		total += int(a.Base.FrameCount) * len(playerSelectorDirsR277) * 4
 	}
 	f.images, free = alloc.MakeHigh([]noxrender.ImageHandle{}, total)
 	t.Cleanup(free)
@@ -83,7 +83,7 @@ func newPlayerSelectorFixtureR277(t *testing.T, selected int, count, delay uint1
 	pos := 0
 	for ai := range f.dd.Anim {
 		a := &f.dd.Anim[ai]
-		n := int(a.Base.Cnt40)
+		n := int(a.Base.FrameCount)
 		if n == 0 {
 			// An empty selected animation intentionally has no Naked record.
 			continue

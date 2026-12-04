@@ -36,11 +36,11 @@ func ParseAnimKind(str string) AnimKind {
 }
 
 type AnimationVector struct {
-	Size   uint32                    // 0, 0
-	Frames [9]*noxrender.ImageHandle // 1, 4; [9][]noxrender.ImageHandle
-	Cnt40  uint16                    // 10, 40
-	Val42  uint16                    // 10, 42
-	Kind   AnimKind                  // 11, 44
+	Size       uint32                    // PE32 +0x00. Size of the vector record.
+	Frames     [9]*noxrender.ImageHandle // PE32 +0x04. Frame arrays by direction. GAME.EXE 0044BC50 skips direction slot 4.
+	FrameCount uint16                    // PE32 +0x28. GAME.EXE 0044B8D5 stores the number of frames per direction.
+	FrameDelay uint16                    // PE32 +0x2A. GAME.EXE 0044B8E6 stores the delay. 004BC626 divides by delay plus one.
+	Kind       AnimKind                  // PE32 +0x2C. GAME.EXE 0044B920 stores the parsed animation kind.
 }
 
 // AnimationStateDrawData stores the three state-dependent vectors used by
@@ -52,6 +52,6 @@ type AnimationStateDrawData struct {
 	Anim [3]AnimationVector
 }
 
-func (a *AnimationVector) FramesSlice(i int) []noxrender.ImageHandle {
-	return unsafe.Slice(a.Frames[i], a.Cnt40)
+func (a *AnimationVector) FramesSlice(direction int) []noxrender.ImageHandle {
+	return unsafe.Slice(a.Frames[direction], a.FrameCount)
 }

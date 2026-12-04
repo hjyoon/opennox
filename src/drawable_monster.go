@@ -35,10 +35,10 @@ func parseMonsterDraw(obj *client.ObjectType, f *binfile.MemFile, _ string, _ []
 		f.SkipString8()
 		f.SkipString8()
 		ani := &dd.Anim[ind]
-		if err := nox_xxx_loadVectorAnimated_44B8B0(ani, f); err != nil {
+		if err := readAnimationVectorHeader_44B8B0(ani, f); err != nil {
 			return err
 		}
-		if err := loadVectorFramesWithMemoryPolicy(ani, f, high); err != nil {
+		if err := loadAnimationVectorFrames_44BC50(ani, f, high); err != nil {
 			return err
 		}
 	}
@@ -63,7 +63,7 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 		}
 	}
 	ani := &dd.Anim[dr.AnimationState]
-	if ani.Cnt40 == 0 {
+	if ani.FrameCount == 0 {
 		// no animation :(
 		return 1
 	}

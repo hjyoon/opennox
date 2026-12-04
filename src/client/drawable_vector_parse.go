@@ -69,8 +69,8 @@ func ParseAnimStateDrawDataWithAllocator(
 			}
 		}
 		ani := &dd.Anim[ind]
-		ani.Cnt40 = uint16(f.ReadU8())
-		ani.Val42 = uint16(f.ReadU8())
+		ani.FrameCount = uint16(f.ReadU8())
+		ani.FrameDelay = uint16(f.ReadU8())
 		kind, readErr := f.ReadString8()
 		if readErr != nil {
 			return readErr
@@ -82,7 +82,7 @@ func ParseAnimStateDrawDataWithAllocator(
 			frameAllocs[ind] = nil
 			ani.Frames[0] = nil
 		}
-		cnt := int(ani.Cnt40)
+		cnt := int(ani.FrameCount)
 		if cnt == 0 {
 			continue
 		}

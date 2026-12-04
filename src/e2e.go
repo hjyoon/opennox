@@ -2437,7 +2437,7 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 		}
 		panim := &drawData.Anim[animation]
 		direction := int(drawable.AnimationDirection)
-		if panim.Naked == nil || direction < 0 || direction >= len(panim.Naked.Frames) || panim.Base.Cnt40 == 0 {
+		if panim.Naked == nil || direction < 0 || direction >= len(panim.Naked.Frames) || panim.Base.FrameCount == 0 {
 			e2eError(fmt.Errorf("equipped NPC %#x has unusable animation %d direction %d", wireCode, animation, direction))
 			return
 		}

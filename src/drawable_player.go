@@ -38,7 +38,7 @@ loop:
 			return fmt.Errorf("unsupported player animation: %q", attr)
 		}
 		panim := &dd.Anim[aind]
-		if err := nox_xxx_loadVectorAnimated_44B8B0(&panim.Base, f); err != nil {
+		if err := readAnimationVectorHeader_44B8B0(&panim.Base, f); err != nil {
 			return err
 		}
 		for {
@@ -55,19 +55,19 @@ loop:
 			if attr == "NAKED" {
 				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
 				panim.Naked = p
-				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.Cnt40), f, high); err != nil {
+				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.FrameCount), f, high); err != nil {
 					return err
 				}
 			} else if ind := slices.Index(server.PlayerArmorNames[:], attr); ind >= 0 {
 				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
 				panim.Armor[ind] = p
-				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.Cnt40), f, high); err != nil {
+				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.FrameCount), f, high); err != nil {
 					return err
 				}
 			} else if ind = slices.Index(server.PlayerWeaponNames[:], attr); ind >= 0 {
 				p, _ := newDrawParserRecord(high, client.PlayerEquipAnimation{})
 				panim.Weapon[ind] = p
-				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.Cnt40), f, high); err != nil {
+				if err := parsePlayerEquipAnimWithMemoryPolicy(p, int(panim.Base.FrameCount), f, high); err != nil {
 					return err
 				}
 			} else {
@@ -126,7 +126,7 @@ func (c *Client) preloadLocalPlayerSprites(pl *server.Player) {
 	images := func(yield func(noxrender.ImageHandle) bool) {
 		for _, name := range states {
 			anim := &data.Anim[slices.Index(server.PlayerAnimNames[:], name)]
-			if anim.Base.Cnt40 == 0 || anim.Naked == nil {
+			if anim.Base.FrameCount == 0 || anim.Naked == nil {
 				continue
 			}
 			layers := make([]*client.PlayerEquipAnimation, 1, 1+server.PlayerArmorCnt+server.PlayerWeaponCnt)
@@ -245,10 +245,10 @@ func (c *Client) sub_4B8FA0(dr *client.Drawable) (noxrender.ImageHandle, *client
 		aind = 19
 	}
 	panim := &dd.Anim[aind]
-	if panim.Base.Cnt40 == 0 {
+	if panim.Base.FrameCount == 0 {
 		return nil, nil, -1
 	}
-	ind := c.getAnimFrameInd(dr, &panim.Base)
+	ind := c.selectAnimationFrame_4BC5D0(dr, &panim.Base)
 	if ind < 0 {
 		return nil, nil, -1
 	}

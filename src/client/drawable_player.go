@@ -20,7 +20,7 @@ type PlayerAnimation struct {
 }
 
 func (a *PlayerAnimation) FramesSlice(ptr *noxrender.ImageHandle) []noxrender.ImageHandle {
-	return unsafe.Slice(ptr, a.Base.Cnt40)
+	return unsafe.Slice(ptr, a.Base.FrameCount)
 }
 
 type PlayerDrawData struct {

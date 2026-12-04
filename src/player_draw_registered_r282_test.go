@@ -256,7 +256,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 		frames[i] = img.C()
 	}
 	panim := &dd.Anim[1]
-	panim.Base = client.AnimationVector{Size: uint32(unsafe.Sizeof(panim.Base)), Cnt40: 3, Kind: client.AnimSlave}
+	panim.Base = client.AnimationVector{Size: uint32(unsafe.Sizeof(panim.Base)), FrameCount: 3, Kind: client.AnimSlave}
 	var equipment [3]*client.PlayerEquipAnimation
 	for layer := range equipment {
 		eani, freeEani := alloc.NewHigh(client.PlayerEquipAnimation{})

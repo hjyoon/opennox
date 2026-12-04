@@ -67,14 +67,14 @@ func TestAnimationFrameSignedQuotientsR277(t *testing.T) {
 		t.Run(spec.name, func(t *testing.T) {
 			c, dr, ani := frameFixtureR277(t)
 			c.Server.SetFrame(spec.frame)
-			ani.Kind, ani.Cnt40, ani.Val42 = spec.kind, spec.count, spec.delay
+			ani.Kind, ani.FrameCount, ani.FrameDelay = spec.kind, spec.count, spec.delay
 			if spec.kind == client.AnimLoop {
 				dr.NetCode32 = spec.value
 			} else {
 				dr.AnimationStartFrame = spec.value
 			}
 			beforeDraw, beforeAnim := *dr, *ani
-			got := c.getAnimFrameInd(dr, ani)
+			got := c.selectAnimationFrame_4BC5D0(dr, ani)
 			if int64(got) != spec.want {
 				t.Fatalf("kind=%d count=%d delay=%d frame=%#x value=%#x: frame=%d (%#x), want=%d", spec.kind, spec.count, spec.delay, spec.frame, spec.value, got, uint64(got), spec.want)
 			}
@@ -94,10 +94,10 @@ func TestAnimationFrameSlaveSignedReturnR277(t *testing.T) {
 		{0x80000000, -2147483648}, {0xfffffffe, -2}, {0xffffffff, -1}} {
 		t.Run(fmt.Sprintf("slave-%08x", spec.slave), func(t *testing.T) {
 			c, dr, ani := frameFixtureR277(t)
-			ani.Kind, ani.Cnt40, ani.Val42 = client.AnimSlave, 3, 255
+			ani.Kind, ani.FrameCount, ani.FrameDelay = client.AnimSlave, 3, 255
 			dr.AnimationFrame = spec.slave
 			beforeDraw, beforeAnim := *dr, *ani
-			got := c.getAnimFrameInd(dr, ani)
+			got := c.selectAnimationFrame_4BC5D0(dr, ani)
 			if int64(got) != spec.want || *dr != beforeDraw || *ani != beforeAnim {
 				t.Fatalf("Slave bits=%#x returned=%d, want=%d, or changed input state", spec.slave, got, spec.want)
 			}
@@ -127,7 +127,7 @@ func frameRemoveFixtureR277(t *testing.T) (*Client, *client.Drawable, *client.An
 	ani, freeAnim := alloc.NewHigh(client.AnimationVector{})
 	t.Cleanup(freeAnim)
 	ani.Size = uint32(unsafe.Sizeof(*ani))
-	ani.Kind, ani.Cnt40 = client.AnimOneShotRemove, 3
+	ani.Kind, ani.FrameCount = client.AnimOneShotRemove, 3
 	return c, dr, ani
 }
 
@@ -152,9 +152,9 @@ func TestAnimationFrameRemoveSignedBoundaryR277(t *testing.T) {
 		t.Run(spec.name, func(t *testing.T) {
 			c, dr, ani := frameRemoveFixtureR277(t)
 			c.Server.SetFrame(spec.frame)
-			dr.AnimationStartFrame, ani.Val42 = spec.start, spec.delay
+			dr.AnimationStartFrame, ani.FrameDelay = spec.start, spec.delay
 			beforeDraw, beforeAnim := *dr, *ani
-			got := c.getAnimFrameInd(dr, ani)
+			got := c.selectAnimationFrame_4BC5D0(dr, ani)
 			alive := c.Objs.Count == 1 && c.Objs.DrawableHead_6D3DC0 == dr
 			if int64(got) != spec.want || alive != spec.alive || c.Objs.Count != boolToFrameCountR277(spec.alive) {
 				t.Fatalf("Remove frame=%#x start=%#x delay=%d: result=%d count=%d alive=%t, want=%d/%t", spec.frame, spec.start, spec.delay, got, c.Objs.Count, alive, spec.want, spec.alive)
@@ -187,9 +187,9 @@ func TestAnimationFrameDefaultAndZeroCountControlsR277(t *testing.T) {
 		t.Run(fmt.Sprintf("kind-%d-count-%d", spec.kind, spec.count), func(t *testing.T) {
 			c, dr, ani := frameFixtureR277(t)
 			c.Server.SetFrame(0xffffffff)
-			ani.Kind, ani.Cnt40, ani.Val42 = spec.kind, spec.count, 255
+			ani.Kind, ani.FrameCount, ani.FrameDelay = spec.kind, spec.count, 255
 			beforeDraw, beforeAnim := *dr, *ani
-			if got := c.getAnimFrameInd(dr, ani); int64(got) != spec.want || *dr != beforeDraw || *ani != beforeAnim {
+			if got := c.selectAnimationFrame_4BC5D0(dr, ani); int64(got) != spec.want || *dr != beforeDraw || *ani != beforeAnim {
 				t.Fatalf("default/count control got=%d, want=%d, or input state changed", got, spec.want)
 			}
 		})

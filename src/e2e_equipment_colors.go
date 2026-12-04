@@ -103,7 +103,7 @@ func e2eEquipmentColorTarget(mode int) *e2eEquipmentColorSubject {
 			continue
 		}
 		base := &drawData.Anim[animation].Base
-		if base.Cnt40 == 0 || base.Kind == client.AnimRandom || base.Kind == client.AnimOneShotRemove {
+		if base.FrameCount == 0 || base.Kind == client.AnimRandom || base.Kind == client.AnimOneShotRemove {
 			continue // the observer must not consume RNG or delete a drawable
 		}
 		count := bits.OnesCount32(weapon&^1) + bits.OnesCount32(armor)
@@ -151,15 +151,15 @@ func e2eCheckEquipmentColorSubject(subject *e2eEquipmentColorSubject) error {
 	vp, freeViewport := alloc.New(*c.Viewport())
 	defer freeViewport()
 	drawData := (*client.PlayerDrawData)(c.ClientPlayerUnit().DrawData)
-	if drawData == nil || subject.animation < 0 || subject.animation >= len(drawData.Anim) || drawData.Anim[subject.animation].Base.Cnt40 == 0 {
+	if drawData == nil || subject.animation < 0 || subject.animation >= len(drawData.Anim) || drawData.Anim[subject.animation].Base.FrameCount == 0 {
 		return fmt.Errorf("equipment colors: no current player animation")
 	}
 	panim := &drawData.Anim[subject.animation]
 	if panim.Base.Kind == client.AnimRandom || panim.Base.Kind == client.AnimOneShotRemove {
 		return fmt.Errorf("equipment colors: current animation cannot be observed without RNG/deletion")
 	}
-	frame := c.getAnimFrameInd(dr, &panim.Base)
-	if frame < 0 || frame >= int(panim.Base.Cnt40) {
+	frame := c.selectAnimationFrame_4BC5D0(dr, &panim.Base)
+	if frame < 0 || frame >= int(panim.Base.FrameCount) {
 		return fmt.Errorf("equipment colors: current frame %d out of range", frame)
 	}
 	_, weapons := subject.holder.WeaponData()

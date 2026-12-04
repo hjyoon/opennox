@@ -55,11 +55,11 @@ func nox_things_animate_state_draw_parse(thing *C.nox_thing, file *C.nox_memfile
 }
 
 //export nox_xxx_loadVectorAnimated_44B8B0
-func nox_xxx_loadVectorAnimated_44B8B0(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
-	vector := (*client.AnimationVector)(pointer)
+func nox_xxx_loadVectorAnimated_44B8B0(vectorData unsafe.Pointer, file *C.nox_memfile) C.int {
+	vector := (*client.AnimationVector)(vectorData)
 	memfile := asMemfile(file)
-	vector.Cnt40 = uint16(memfile.ReadU8())
-	vector.Val42 = uint16(memfile.ReadU8())
+	vector.FrameCount = uint16(memfile.ReadU8())
+	vector.FrameDelay = uint16(memfile.ReadU8())
 	name, err := memfile.ReadString8()
 	if err != nil {
 		return 0
@@ -69,10 +69,10 @@ func nox_xxx_loadVectorAnimated_44B8B0(pointer unsafe.Pointer, file *C.nox_memfi
 }
 
 //export sub_44BE90
-func sub_44BE90(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
-	vector := (*client.AnimationVector)(pointer)
+func sub_44BE90(vectorData unsafe.Pointer, file *C.nox_memfile) C.int {
+	vector := (*client.AnimationVector)(vectorData)
 	var scratch [256]byte
-	images, ok := legacyDrawImageList(asMemfile(file), &scratch[0], int(vector.Cnt40), 830848, false)
+	images, ok := legacyDrawImageList(asMemfile(file), &scratch[0], int(vector.FrameCount), 830848, false)
 	if !ok {
 		return 0
 	}
@@ -81,15 +81,15 @@ func sub_44BE90(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
 }
 
 //export nox_xxx_loadVectorAnimated_44BC50
-func nox_xxx_loadVectorAnimated_44BC50(pointer unsafe.Pointer, file *C.nox_memfile) C.int {
-	vector := (*client.AnimationVector)(pointer)
+func nox_xxx_loadVectorAnimated_44BC50(vectorData unsafe.Pointer, file *C.nox_memfile) C.int {
+	vector := (*client.AnimationVector)(vectorData)
 	var frames [9]*noxrender.ImageHandle
 	var scratch [256]byte
 	for direction := range frames {
 		if direction == 4 {
 			continue
 		}
-		images, ok := legacyDrawImageList(asMemfile(file), &scratch[0], int(vector.Cnt40), 830844, false)
+		images, ok := legacyDrawImageList(asMemfile(file), &scratch[0], int(vector.FrameCount), 830844, false)
 		if !ok {
 			for _, frame := range frames[:direction] {
 				freeDrawMemory(unsafe.Pointer(frame))

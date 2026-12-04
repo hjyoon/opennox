@@ -554,8 +554,8 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 		ud.Field523_2--
 	}
 
-	if obj4 := ud.Field548; obj4 != nil && obj4.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
-		ud.Field548 = nil
+	if generator := ud.SpawnGenerator; generator != nil && generator.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
+		ud.SpawnGenerator = nil
 	}
 	legacy.Nox_xxx_mobAction_50A910(u)
 	s.ai.listenToSounds_50CDD0(u)

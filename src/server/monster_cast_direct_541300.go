@@ -38,7 +38,7 @@ func MonsterCastDirect541300(id int32, unit *Object, arg *SpellAcceptArg, cast f
 	}
 	update := unit.UpdateDataMonster()
 	if update.StatusFlags.Has(object.MonStatusBot) {
-		if update.Field545 == nil {
+		if update.BotPlayerUpdate == nil {
 			return false // contain invalid native metadata before changing class
 		}
 		MonsterMorphToPlayer4FAAF0(unit)

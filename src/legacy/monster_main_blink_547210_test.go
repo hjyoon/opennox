@@ -46,7 +46,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 					t.Cleanup(freePlayer)
 					player.BotMonsterUpdate = update
 					update.StatusFlags |= object.MonStatusBot
-					update.Field545 = player
+					update.BotPlayerUpdate = player
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(player)) <= 0xffffffff {
 						t.Fatal("bot player record is not a native high pointer")
 					}

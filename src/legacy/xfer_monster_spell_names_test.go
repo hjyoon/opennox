@@ -53,8 +53,8 @@ func TestMonsterXferNamedSpellsKeepOriginalInvalidSlot528DB0(t *testing.T) {
 	if err := monsterXferDefinitionTimings528DB0(cf, &data, 64, false); err != nil {
 		t.Fatal(err)
 	}
-	if data.Field511 != 0 || data.Field512 != uint32(spell.SPELL_SUMMON_LICH) || data.Field513 != 0 {
-		t.Fatalf("automatic spell IDs = %d, %d, %d", data.Field511, data.Field512, data.Field513)
+	if data.BomberGlyphSpell1 != 0 || data.BomberGlyphSpell2 != uint32(spell.SPELL_SUMMON_LICH) || data.BomberGlyphSpell3 != 0 {
+		t.Fatalf("automatic spell IDs = %d, %d, %d", data.BomberGlyphSpell1, data.BomberGlyphSpell2, data.BomberGlyphSpell3)
 	}
 	if marker, err := monsterRWU32(cf, 0); err != nil || marker != 0xdeadbeef {
 		t.Fatalf("trailing DWORD = %#x, err = %v", marker, err)

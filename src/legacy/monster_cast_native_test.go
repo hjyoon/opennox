@@ -272,7 +272,7 @@ func (v *monsterCastArena) prepare(c monsterCastCase) {
 		u.AIStackInd = s.Index
 		u.MonsterDef = v.definitions[i]
 		u.SoundSet122 = v.voice
-		u.Field545 = v.players[i]
+		u.BotPlayerUpdate = v.players[i]
 		v.players[i].BotMonsterUpdate = u
 		v.definitions[i].MissileAttackFrame216 = s.DefinitionFrame
 		for j := range u.AIStack {

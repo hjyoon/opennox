@@ -35,20 +35,20 @@ func TestMonsterSpawnRegistry50D780NativeLinksAndCleanup(t *testing.T) {
 	if generatorData.ActiveCount != 3 {
 		t.Fatalf("active count = %d, want 3", generatorData.ActiveCount)
 	}
-	if s.monsterSpawns50D780.head != thirdData.Field549 ||
-		thirdData.Field549.Older != secondData.Field549 ||
-		secondData.Field549.Older != firstData.Field549 ||
-		firstData.Field549.Newer != secondData.Field549 ||
-		secondData.Field549.Newer != thirdData.Field549 {
+	if s.monsterSpawns50D780.head != thirdData.SpawnRegistryLink ||
+		thirdData.SpawnRegistryLink.Older != secondData.SpawnRegistryLink ||
+		secondData.SpawnRegistryLink.Older != firstData.SpawnRegistryLink ||
+		firstData.SpawnRegistryLink.Newer != secondData.SpawnRegistryLink ||
+		secondData.SpawnRegistryLink.Newer != thirdData.SpawnRegistryLink {
 		t.Fatal("native-width spawn list does not preserve head/older/newer links")
 	}
 
-	middleLink := secondData.Field549
+	middleLink := secondData.SpawnRegistryLink
 	s.MonsterSpawnCleanup50E140(second)
-	if generatorData.ActiveCount != 2 || secondData.Field548 != nil || secondData.Field549 != nil {
-		t.Fatalf("middle cleanup count/backrefs = %d/%p/%p", generatorData.ActiveCount, secondData.Field548, secondData.Field549)
+	if generatorData.ActiveCount != 2 || secondData.SpawnGenerator != nil || secondData.SpawnRegistryLink != nil {
+		t.Fatalf("middle cleanup count/backrefs = %d/%p/%p", generatorData.ActiveCount, secondData.SpawnGenerator, secondData.SpawnRegistryLink)
 	}
-	if thirdData.Field549.Older != firstData.Field549 || firstData.Field549.Newer != thirdData.Field549 {
+	if thirdData.SpawnRegistryLink.Older != firstData.SpawnRegistryLink || firstData.SpawnRegistryLink.Newer != thirdData.SpawnRegistryLink {
 		t.Fatal("middle cleanup did not reconnect adjacent native links")
 	}
 	if middleLink.Object != nil || middleLink.Older != nil || middleLink.Newer != nil {
@@ -56,8 +56,8 @@ func TestMonsterSpawnRegistry50D780NativeLinksAndCleanup(t *testing.T) {
 	}
 
 	s.MonsterSpawnReset50D7E0()
-	if generatorData.ActiveCount != 0 || firstData.Field549 != nil || thirdData.Field549 != nil || s.monsterSpawns50D780.head != nil {
-		t.Fatalf("reset count/links/head = %d/%p/%p/%p", generatorData.ActiveCount, firstData.Field549, thirdData.Field549, s.monsterSpawns50D780.head)
+	if generatorData.ActiveCount != 0 || firstData.SpawnRegistryLink != nil || thirdData.SpawnRegistryLink != nil || s.monsterSpawns50D780.head != nil {
+		t.Fatalf("reset count/links/head = %d/%p/%p/%p", generatorData.ActiveCount, firstData.SpawnRegistryLink, thirdData.SpawnRegistryLink, s.monsterSpawns50D780.head)
 	}
 }
 
@@ -68,8 +68,8 @@ func TestMonsterSpawnRegister50E030RequiresSessionAllocator(t *testing.T) {
 	if s.MonsterSpawnRegister50E030(generator, monster, MonsterSpawnRegisterRuntime50E030{}) {
 		t.Fatal("registration succeeded before MonsterSpawnInit50D780")
 	}
-	if update.Field548 != nil || update.Field549 != nil {
-		t.Fatalf("failed registration wrote back-references %p/%p", update.Field548, update.Field549)
+	if update.SpawnGenerator != nil || update.SpawnRegistryLink != nil {
+		t.Fatalf("failed registration wrote back-references %p/%p", update.SpawnGenerator, update.SpawnRegistryLink)
 	}
 }
 
@@ -80,9 +80,9 @@ func TestMonsterSpawnRegister50E030BuildsBomberGlyph(t *testing.T) {
 	generator, _ := monsterSpawnTestGenerator50D780(0)
 	spawned, update := monsterSpawnTestMonster50D780(object.SubClass(object.MonsterBomber))
 	spawned.PosVec = types.Ptf(123.5, 456.25)
-	update.Field511 = 7
-	update.Field512 = 0
-	update.Field513 = 11
+	update.BomberGlyphSpell1 = 7
+	update.BomberGlyphSpell2 = 0
+	update.BomberGlyphSpell3 = 11
 	glyphData := new(GlyphInitData)
 	glyph := &Object{InitData: unsafe.Pointer(glyphData)}
 	var inventoryOwner, inventoryItem *Object
@@ -126,7 +126,7 @@ func TestMonsterSpawnTick50D890CachesNextAcrossImmediateCleanup(t *testing.T) {
 	if len(deleted) != 2 || deleted[0] != second || deleted[1] != first {
 		t.Fatalf("deleted order = %p, want second then first", deleted)
 	}
-	if firstData.Field549 != nil || secondData.Field549 != nil || s.monsterSpawns50D780.head != nil {
+	if firstData.SpawnRegistryLink != nil || secondData.SpawnRegistryLink != nil || s.monsterSpawns50D780.head != nil {
 		t.Fatal("immediate cleanup left a tracked spawn")
 	}
 }

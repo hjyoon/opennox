@@ -192,8 +192,8 @@ func playerBotCreateWorldNew4FA700(t *testing.T, row playerBotCreateRow4FA700, r
 	w.PUD2.Player = w.Player2
 	w.PUD.BotMonsterUpdate = w.MUD
 	w.PUD2.BotMonsterUpdate = w.MUD2
-	w.MUD.Field545 = w.PUD
-	w.MUD2.Field545 = w.PUD2
+	w.MUD.BotPlayerUpdate = w.PUD
+	w.MUD2.BotPlayerUpdate = w.PUD2
 	w.Player.Info().SetPlayerClass(player.Class(row.Input.Class))
 	w.Player2.Info().SetPlayerClass(player.Class(2))
 	w.MUD.AIStackInd = row.Input.Index

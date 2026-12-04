@@ -83,10 +83,10 @@ func (s *Server) monsterMainPickupWeapon547210(unit *Object, update *MonsterUpda
 	if !update.StatusFlags.Has(object.MonStatusBot) {
 		return true
 	}
-	if update.Field545 == nil || update.Field545.Player == nil {
+	if update.BotPlayerUpdate == nil || update.BotPlayerUpdate.Player == nil {
 		return false // contain missing native bot metadata, not an original gate
 	}
-	owner := update.Field545.Player
+	owner := update.BotPlayerUpdate.Player
 	if owner.PlayerClass() != player.Warrior || owner.WeaponEquip != 0 || byte(s.Frame())&0xf != 0 {
 		return true
 	}

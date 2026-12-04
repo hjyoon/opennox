@@ -15,7 +15,7 @@ func (unit *Object) PlayerBotCreate4FA700(rt PlayerBotCreateRuntime4FA700) uint3
 		return 0
 	}
 	*monster = MonsterUpdateData{}
-	monster.Field545 = player
+	monster.BotPlayerUpdate = player
 	typ := rt.TypeID("NPC")
 	monster.MonsterDef = rt.Definition(typ)
 	monster.RetreatLevel = 0.25

@@ -198,7 +198,7 @@ func TestMonsterDefinitionChecksum237(t *testing.T) {
 				t.Run(fmt.Sprintf("name=%s/auto=%d-%d-%d/xor=%t", name, auto[0], auto[1], auto[2], xor), func(t *testing.T) {
 					ud := new(server.MonsterUpdateData)
 					copy(unsafe.Slice((*byte)(unsafe.Pointer(&ud.Field341)), 76), name)
-					ud.Field511, ud.Field512, ud.Field513 = auto[0], auto[1], auto[2]
+					ud.BomberGlyphSpell1, ud.BomberGlyphSpell2, ud.BomberGlyphSpell3 = auto[0], auto[1], auto[2]
 					// GAME.EXE 00529058..005296D7, version 64. Each
 					// numeric element below is one original write call.
 					chunks := [][]byte{{0}}

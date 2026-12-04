@@ -490,7 +490,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 			d.Stamina = 73
 		}
 		d.WeaponEquipFlags = c.number("weapons")
-		d.Field545 = &f.player.Value
+		d.BotPlayerUpdate = &f.player.Value
 		d.CurrentEnemy = &f.objects[1].Value
 		repeated := uint32(0x71717171) + uint32(i)*0x01010101
 		d.DetailedPathCount = repeated

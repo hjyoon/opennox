@@ -302,10 +302,10 @@ func TestObjectSetNPCItemEquipFlagsCWrapperMatchesGo(t *testing.T) {
 			defer freeUD()
 			ud := (*server.MonsterUpdateData)(udMem)
 			*ud = server.MonsterUpdateData{
-				Field513:         0x13579BDF,
-				WeaponEquipFlags: 0xAA55AA55,
-				ArmorEquipFlags:  0x55AA55AA,
-				Field516:         0x2468ACE0,
+				BomberGlyphSpell3: 0x13579BDF,
+				WeaponEquipFlags:  0xAA55AA55,
+				ArmorEquipFlags:   0x55AA55AA,
+				Field516:          0x2468ACE0,
 			}
 			got := &server.Object{
 				ObjClass:        tc.targetClass,
@@ -351,7 +351,7 @@ func TestObjectSetNPCItemEquipFlagsCWrapperMatchesGo(t *testing.T) {
 			if ud.WeaponEquipFlags != wantUD.WeaponEquipFlags || ud.ArmorEquipFlags != wantUD.ArmorEquipFlags || got.PendingSyncMask != want.PendingSyncMask || got.RecipientSyncFlags != want.RecipientSyncFlags {
 				t.Error("C wrapper NPC equipment state differs from Go implementation")
 			}
-			if ud.Field513 != 0x13579BDF || ud.Field516 != 0x2468ACE0 || got.UpdateData != udMem || item.ObjClass != tc.itemClass || item.KnownPlayerMask != 0xCAFEBABE {
+			if ud.BomberGlyphSpell3 != 0x13579BDF || ud.Field516 != 0x2468ACE0 || got.UpdateData != udMem || item.ObjClass != tc.itemClass || item.KnownPlayerMask != 0xCAFEBABE {
 				t.Fatal("C wrapper overwrote state outside the original function contract")
 			}
 		})

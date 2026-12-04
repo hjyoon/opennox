@@ -389,9 +389,9 @@ type MonsterUpdateData struct {
 
 	Field509              uint32            // 509, 2036
 	Field510              uint32            // 510, 2040
-	Field511              uint32            // 511, 2044
-	Field512              uint32            // 512, 2048
-	Field513              uint32            // 513, 2052
+	BomberGlyphSpell1     uint32            // PE32 +0x7FC. 0050E0B2 starts copying these three spell IDs into the Bomber's Glyph.
+	BomberGlyphSpell2     uint32            // PE32 +0x800.
+	BomberGlyphSpell3     uint32            // PE32 +0x804.
 	WeaponEquipFlags      uint32            // 514, 2056
 	ArmorEquipFlags       uint32            // 515, 2060
 	Field516              uint32            // 516, 2064
@@ -411,11 +411,11 @@ type MonsterUpdateData struct {
 	Field543_1            byte              // 543, 2173
 	Field543_2            uint16            // 543, 2174
 	BombCollideTarget     *Object           // 544, 2176
-	Field545              *PlayerUpdateData // 545, 2180; original bot's player update record
+	BotPlayerUpdate       *PlayerUpdateData // PE32 +0x884. Set by 004FA74B and read by the bot morph at 004FAB05.
 	Field546              uint32            // 546, 2184
 	Field547              uint32            // 547, 2188
-	Field548              *Object           // 548, 2192; owning MonsterGenerator
-	Field549              *MonsterSpawnLink // 549, 2196; native spawn-registry link
+	SpawnGenerator        *Object           // PE32 +0x890. Owning MonsterGenerator, recorded at 0050E08D.
+	SpawnRegistryLink     *MonsterSpawnLink // PE32 +0x894. Active spawn list entry, recorded at 0050E087.
 }
 
 func (ud *MonsterUpdateData) GetAIStack() []AIStackItem {

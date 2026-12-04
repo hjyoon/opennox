@@ -511,7 +511,7 @@ func monsterXferDefinitionTimings528DB0(cf *cryptfile.CryptFile, ud *server.Mons
 			ud.Field361 = ud.Field361&0xffff00ff | 0x100
 		}
 	}
-	spellIDs := []*uint32{&ud.Field511, &ud.Field512, &ud.Field513}
+	spellIDs := []*uint32{&ud.BomberGlyphSpell1, &ud.BomberGlyphSpell2, &ud.BomberGlyphSpell3}
 	for i, p := range spellIDs {
 		if !npc && version < 53 {
 			if *p, err = monsterRWU32(cf, *p); err != nil {
@@ -808,7 +808,7 @@ func monsterEnsureGlyph528DB0(obj *server.Object) {
 			return
 		}
 	}
-	spells := [...]uint32{ud.Field511, ud.Field512, ud.Field513}
+	spells := [...]uint32{ud.BomberGlyphSpell1, ud.BomberGlyphSpell2, ud.BomberGlyphSpell3}
 	count := 0
 	for _, id := range spells {
 		if id != 0 {

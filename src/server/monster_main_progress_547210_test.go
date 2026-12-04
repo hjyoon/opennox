@@ -176,7 +176,7 @@ func TestMonsterMainProgress547210FoodAndWeaponTailOrder(t *testing.T) {
 				if item == food {
 					events = append(events, "place-food")
 					update.StatusFlags |= object.MonStatusBot
-					update.Field545 = pud
+					update.BotPlayerUpdate = pud
 				} else if item == weapon {
 					if unit.UpdateData != unsafe.Pointer(pud) {
 						t.Fatal("bot not morphed")

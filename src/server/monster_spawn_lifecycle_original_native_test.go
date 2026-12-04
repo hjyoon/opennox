@@ -30,7 +30,7 @@ func TestMonsterSpawnOriginalFailedGlyphNative50E030(t *testing.T) {
 	if !s.MonsterSpawnRegister50E030(generator, spawned, rt) || !s.MonsterSpawnRegister50E030(generator, spawned, rt) {
 		t.Fatal("registration/duplicate")
 	}
-	if !reflect.DeepEqual(trace, []string{"new_glyph", "inventory_put:null:1"}) || count.ActiveCount != 1 || update.Field548 != generator || update.Field549 == nil {
+	if !reflect.DeepEqual(trace, []string{"new_glyph", "inventory_put:null:1"}) || count.ActiveCount != 1 || update.SpawnGenerator != generator || update.SpawnRegistryLink == nil {
 		t.Fatal("original failed Glyph/duplicate contract", trace, count.ActiveCount)
 	}
 }
@@ -65,7 +65,7 @@ func TestMonsterSpawnOriginalGlyphInventoryNative50E210(t *testing.T) {
 	}
 	s.MonsterSpawnDelete50E210(spawned, rt)
 	s.MonsterSpawnDelete50E210(spawned, rt)
-	if lookups != 1 || !reflect.DeepEqual(deleted, []*Object{items[0], items[2]}) || count.ActiveCount != 253 || update.Field548 != nil || update.Field549 != nil {
+	if lookups != 1 || !reflect.DeepEqual(deleted, []*Object{items[0], items[2]}) || count.ActiveCount != 253 || update.SpawnGenerator != nil || update.SpawnRegistryLink != nil {
 		t.Fatal("original cached Glyph deletion contract", lookups, deleted, count.ActiveCount)
 	}
 }

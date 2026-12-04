@@ -26,7 +26,7 @@ func TestCharmQuestSpawnCleanup5013E0UsesNativeSpawnLink(t *testing.T) {
 	if !s.MonsterSpawnRegister50E030(generator, monster, server.MonsterSpawnRegisterRuntime50E030{}) {
 		t.Fatal("MonsterSpawnRegister50E030 failed")
 	}
-	link := monsterData.Field549
+	link := monsterData.SpawnRegistryLink
 	if link == nil {
 		t.Fatal("registration did not create a native link")
 	}
@@ -35,8 +35,8 @@ func TestCharmQuestSpawnCleanup5013E0UsesNativeSpawnLink(t *testing.T) {
 	}
 
 	charmQuestSpawnCleanupNative5013E0(s, monster)
-	if monsterData.Field548 != nil || monsterData.Field549 != nil {
-		t.Fatalf("spawn back-references = %p/%p, want nil/nil", monsterData.Field548, monsterData.Field549)
+	if monsterData.SpawnGenerator != nil || monsterData.SpawnRegistryLink != nil {
+		t.Fatalf("spawn back-references = %p/%p, want nil/nil", monsterData.SpawnGenerator, monsterData.SpawnRegistryLink)
 	}
 	if generatorData.ActiveCount != 0 {
 		t.Fatalf("active count = %d, want 0", generatorData.ActiveCount)

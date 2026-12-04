@@ -9,7 +9,7 @@ import (
 
 // MonsterSpawnLink is the native-width replacement for GAME.EXE SpawnClass.
 // Older points toward the previous list head; Newer points back toward the
-// current head. MonsterUpdateData.Field549 owns the link while it is active.
+// current head. MonsterUpdateData.SpawnRegistryLink owns the link while it is active.
 type MonsterSpawnLink struct {
 	Object *Object
 	Older  *MonsterSpawnLink
@@ -28,7 +28,7 @@ type monsterSpawnState50D780 struct {
 	glyphType    int
 }
 
-// Native MonsterUpdateData records retain Go links through Field549. Keep each
+// Native MonsterUpdateData records retain Go links through SpawnRegistryLink. Keep each
 // link pinned until its native backreference and neighboring links are cleared.
 func (s *Server) pinMonsterSpawnLink50E030(link *MonsterSpawnLink) {
 	if s.monsterSpawns50D780.pins[link] != nil {
@@ -96,13 +96,13 @@ func (s *Server) MonsterSpawnReset50D7E0() {
 	for link := range owned {
 		if obj := link.Object; obj != nil && obj.UpdateData != nil && obj.Class().Has(object.ClassMonster) {
 			update := (*MonsterUpdateData)(obj.UpdateData)
-			if update.Field549 == link {
-				if generator := update.Field548; generator != nil && generator.UpdateData != nil {
+			if update.SpawnRegistryLink == link {
+				if generator := update.SpawnGenerator; generator != nil && generator.UpdateData != nil {
 					generatorUpdate := (*MonsterGenUpdateData)(generator.UpdateData)
 					generatorUpdate.ActiveCount--
 				}
-				update.Field548 = nil
-				update.Field549 = nil
+				update.SpawnGenerator = nil
+				update.SpawnRegistryLink = nil
 			}
 		}
 		link.Object = nil
@@ -169,13 +169,13 @@ func (s *Server) MonsterSpawnRegister50E030(generator, spawned *Object, runtime 
 	}
 	generatorUpdate := (*MonsterGenUpdateData)(generator.UpdateData)
 	spawnedUpdate := (*MonsterUpdateData)(spawned.UpdateData)
-	if spawnedUpdate.Field549 != nil {
+	if spawnedUpdate.SpawnRegistryLink != nil {
 		return true
 	}
 	link := s.MonsterSpawnPrepend50E110(&MonsterSpawnLink{Object: spawned})
 	generatorUpdate.ActiveCount++
-	spawnedUpdate.Field548 = generator
-	spawnedUpdate.Field549 = link
+	spawnedUpdate.SpawnGenerator = generator
+	spawnedUpdate.SpawnRegistryLink = link
 
 	if spawned.SubClass().AsMonster().Has(object.MonsterBomber) {
 		var glyph *Object
@@ -184,7 +184,7 @@ func (s *Server) MonsterSpawnRegister50E030(generator, spawned *Object, runtime 
 		}
 		if glyph != nil {
 			data := glyph.InitDataGlyph()
-			spells := [...]uint32{spawnedUpdate.Field511, spawnedUpdate.Field512, spawnedUpdate.Field513}
+			spells := [...]uint32{spawnedUpdate.BomberGlyphSpell1, spawnedUpdate.BomberGlyphSpell2, spawnedUpdate.BomberGlyphSpell3}
 			copy(data.Spells[:3], spells[:])
 			data.SpellsCnt = 0
 			for i := 0; i < 3; i++ {
@@ -207,16 +207,16 @@ func (s *Server) MonsterSpawnCleanup50E140(obj *Object) {
 		return
 	}
 	update := (*MonsterUpdateData)(obj.UpdateData)
-	if generator := update.Field548; generator != nil {
+	if generator := update.SpawnGenerator; generator != nil {
 		if generator.UpdateData != nil {
 			(*MonsterGenUpdateData)(generator.UpdateData).ActiveCount--
 		}
-		update.Field548 = nil
+		update.SpawnGenerator = nil
 	}
-	if link := update.Field549; link != nil {
+	if link := update.SpawnRegistryLink; link != nil {
 		s.unlinkMonsterSpawn50E1B0(link)
 		link.Object = nil
-		update.Field549 = nil
+		update.SpawnRegistryLink = nil
 		// Detached nodes can retain stale edges after the public raw unlink.
 		for other := range s.monsterSpawns50D780.pins {
 			if other.Older == link {
@@ -255,7 +255,7 @@ func (s *Server) MonsterSpawnDelete50E210(obj *Object, runtime MonsterSpawnDelet
 	}
 	if obj.Class().Has(object.ClassMonster) && obj.SubClass().AsMonster().Has(object.MonsterBomber) {
 		update := (*MonsterUpdateData)(obj.UpdateData)
-		if update.Field549 != nil && runtime.DelayedDelete != nil {
+		if update.SpawnRegistryLink != nil && runtime.DelayedDelete != nil {
 			for item := obj.FirstItem(); item != nil; {
 				next := item.NextItem()
 				if int(item.TypeInd) == glyphID {

@@ -112,7 +112,7 @@ func TestMonsterMainWeaponTail547210OriginalGates(t *testing.T) {
 			owner := &Player{}
 			owner.Info().SetPlayerClass(player.Warrior)
 			pud := &PlayerUpdateData{Player: owner, BotMonsterUpdate: update}
-			update.StatusFlags, update.Field545 = object.MonStatusBot, pud
+			update.StatusFlags, update.BotPlayerUpdate = object.MonStatusBot, pud
 			weapon := &Object{ObjClass: object.ClassWeapon}
 			searches, places, wantSearch, wantPlace, wantHandled := 0, 0, 1, 1, true
 			runtime := MonsterMainRuntime547210{
@@ -153,7 +153,7 @@ func TestMonsterMainWeaponTail547210OriginalGates(t *testing.T) {
 			case "no-weapon":
 				wantPlace = 0
 			case "missing-player-record":
-				update.Field545 = nil
+				update.BotPlayerUpdate = nil
 				wantHandled, wantSearch, wantPlace = false, 0, 0
 			case "missing-player":
 				pud.Player = nil
@@ -176,11 +176,11 @@ func TestMonsterMainWeaponTail547210CachedAdmissionLiveMorphLinks(t *testing.T) 
 	s, unit, cached := monsterMainHealthRetreatFixture547210(t)
 	s.SetFrame(160)
 	owner := &Player{}
-	cached.Field545 = &PlayerUpdateData{Player: owner}
+	cached.BotPlayerUpdate = &PlayerUpdateData{Player: owner}
 	cached.StatusFlags = object.MonStatusBot
 	live, reverse := &MonsterUpdateData{}, &MonsterUpdateData{}
 	pud := &PlayerUpdateData{BotMonsterUpdate: live}
-	live.Field545 = pud
+	live.BotPlayerUpdate = pud
 	unit.UpdateData = unsafe.Pointer(live)
 	weapon := &Object{ObjClass: object.ClassWeapon}
 	events := []string{}

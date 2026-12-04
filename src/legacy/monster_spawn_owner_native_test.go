@@ -194,7 +194,7 @@ func monsterSpawnOwnerNativeRun(t *testing.T, c monsterSpawnOwnerNativeCase, pla
 			if state.Link == 0 || links[state.Link] != nil {
 				continue
 			}
-			actual := data[i].Field549
+			actual := data[i].SpawnRegistryLink
 			if actual == nil || state.Link != len(links)+1 {
 				t.Fatal("new managed link", c.Input.Name, place, index, i, state.Link, actual)
 			}
@@ -218,15 +218,15 @@ func monsterSpawnOwnerNativeRun(t *testing.T, c monsterSpawnOwnerNativeCase, pla
 				generator = generators[state.Generator-1]
 			}
 			link := linkPointer(state.Link)
-			if data[i].Field548 != generator || data[i].Field549 != link {
+			if data[i].SpawnGenerator != generator || data[i].SpawnRegistryLink != link {
 				t.Fatal("native backreferences", c.Input.Name, place, index, i)
 			}
 			for _, field := range []struct {
 				offset uintptr
 				value  uintptr
 			}{
-				{unsafe.Offsetof(server.MonsterUpdateData{}.Field548), uintptr(unsafe.Pointer(generator))},
-				{unsafe.Offsetof(server.MonsterUpdateData{}.Field549), uintptr(unsafe.Pointer(link))},
+				{unsafe.Offsetof(server.MonsterUpdateData{}.SpawnGenerator), uintptr(unsafe.Pointer(generator))},
+				{unsafe.Offsetof(server.MonsterUpdateData{}.SpawnRegistryLink), uintptr(unsafe.Pointer(link))},
 			} {
 				if got := cfixture.MonsterSpawnOwnerNativeRead(unsafe.Pointer(data[i]), field.offset); got != field.value {
 					t.Fatal("C native backreference read", c.Input.Name, place, index, i, got, field.value)

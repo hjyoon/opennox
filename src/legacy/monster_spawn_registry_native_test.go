@@ -251,12 +251,12 @@ func TestMonsterSpawnRegistryNativeEntriesAndGC(t *testing.T) {
 						if cfixture.MonsterSpawnRegistryNativeCall(route, 10, unsafe.Pointer(o.generator), unsafe.Pointer(obj)) != 1 {
 							t.Fatal("C register failed")
 						}
-						links[i] = o.updates[i].Field549
+						links[i] = o.updates[i].SpawnRegistryLink
 						if links[i] == nil || unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(links[i])) <= math.MaxUint32 {
 							t.Fatal("native link address truncated")
 						}
-						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].Field548), uintptr(unsafe.Pointer(o.generator)))
-						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].Field549), uintptr(unsafe.Pointer(links[i])))
+						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].SpawnGenerator), uintptr(unsafe.Pointer(o.generator)))
+						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].SpawnRegistryLink), uintptr(unsafe.Pointer(links[i])))
 						o.expectedBytes(expected, unsafe.Pointer(&o.genData.ActiveCount), []byte{base + uint8(i) + 1})
 						o.checkOwner(expected)
 						if cfixture.MonsterSpawnRegistryNativeCall(route, 10, unsafe.Pointer(o.generator), unsafe.Pointer(obj)) != 1 {
@@ -279,8 +279,8 @@ func TestMonsterSpawnRegistryNativeEntriesAndGC(t *testing.T) {
 					}
 					for n, i := range []int{1, 3, 0, 2} {
 						cfixture.MonsterSpawnRegistryNativeCall(route, cleanup, unsafe.Pointer(o.objects[i]), nil)
-						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].Field548), 0)
-						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].Field549), 0)
+						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].SpawnGenerator), 0)
+						o.expectedPointer(expected, unsafe.Pointer(&o.updates[i].SpawnRegistryLink), 0)
 						o.expectedBytes(expected, unsafe.Pointer(&o.genData.ActiveCount), []byte{base + 4 - uint8(n) - 1})
 						o.checkOwner(expected)
 						if links[i].Object != nil || links[i].Older != nil || links[i].Newer != nil {
@@ -397,7 +397,7 @@ func TestMonsterSpawnRegistryNativeDetachedResetAndZombie(t *testing.T) {
 						if cfixture.MonsterSpawnRegistryNativeCall(route, 10, unsafe.Pointer(o.generator), unsafe.Pointer(obj)) != 1 {
 							t.Fatal("detached seed")
 						}
-						links[i] = o.updates[i].Field549
+						links[i] = o.updates[i].SpawnRegistryLink
 					}
 					if result := cfixture.MonsterSpawnRegistryNativeCall(route, 13, unsafe.Pointer(links[1]), nil); result != uintptr(unsafe.Pointer(links[0])) {
 						t.Fatal("raw unlink pointer result")

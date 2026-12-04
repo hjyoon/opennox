@@ -27,7 +27,7 @@ func (unit *Object) MorphPlayerBotFromPlayer4FAAC0() byte {
 func (unit *Object) MorphPlayerBotToPlayer4FAAF0() byte {
 	class := unit.ObjClass
 	if class.Has(object.ClassMonster) {
-		player := (*MonsterUpdateData)(unit.UpdateData).Field545
+		player := (*MonsterUpdateData)(unit.UpdateData).BotPlayerUpdate
 		class = class&^object.ClassMonster | object.ClassPlayer
 		unit.ObjClass = class
 		unit.UpdateData = unsafe.Pointer(player)

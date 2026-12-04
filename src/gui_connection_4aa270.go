@@ -62,7 +62,7 @@ func setConnectionMode_43AF50(mode int) {
 
 func noxGameShowConnection4AA270() int {
 	return showConnection4AA270(connectionServices4AA270{
-		closeDialog:   sub_44A400,
+		closeDialog:   dismissActiveDialog_44A400,
 		pushState:     func(id gui.StateID) { noxClient.GameAddStateCode(id) },
 		enableOptions: sub_4A1A40,
 		setMode:       setConnectionMode_43AF50,

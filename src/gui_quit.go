@@ -114,7 +114,7 @@ LABEL_20:
 }
 
 func sub_446380() {
-	sub_44A400()
+	dismissActiveDialog_44A400()
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !sub4D6F30() {
 		legacy.Sub_41CEE0(unsafe.Pointer(clientCurSave()), 1)
 	}
@@ -124,7 +124,7 @@ func sub_446380() {
 }
 
 func clientLoadCoopAuto445B40() int {
-	sub_413A00(0)
+	setCoopPaused_413A00(0)
 	if clientLoadCoopGame(common.SaveAuto) {
 		return 1
 	}

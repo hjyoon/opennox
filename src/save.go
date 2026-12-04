@@ -488,7 +488,7 @@ func loadCoopGame(name string) bool {
 		legacy.PrintToPlayers(str)
 		return false
 	}
-	v5, _ := sub41D090(path)
+	v5, _ := readFirstSaveScriptObjectID_41D090(path)
 	s.Objs.SetFirstObjectScriptID(server.ObjectScriptID(v5))
 	s.Objs.ResetObjectScriptIDs()
 	nox_xxx_gameSetSwitchSolo_4DB220(1)

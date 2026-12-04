@@ -109,7 +109,7 @@ func noxScriptEndGame(v int) {
 	dword_5d4594_2516476 |= 1 << v
 	nox_xxx_cliPlayMapIntro_44E0B0(1)
 	sub_413960()
-	sub_477530(false)
+	setInGameHUDHidden_477530(false)
 	nox_client_quit_4460C0()
 }
 
@@ -120,7 +120,7 @@ func noxScriptStartupScreen(v int) {
 
 func sub5165D0(which int) {
 	*memmap.PtrUint32(0x5D4594, 2386828) = uint32(which - 1)
-	sub_413A00(1)
+	setCoopPaused_413A00(1)
 	noxClient.r.FadeInScreen(25, true, func() {
 		legacy.Sub_516570()
 	})
@@ -137,7 +137,7 @@ func (s *Server) CinemaPlayers(enable bool) {
 	)
 	if !enable {
 		if noxClient.r.FadeOutCinema(perc, fadeOutDur, color.Black) {
-			sub_477530(false)
+			setInGameHUDHidden_477530(false)
 		}
 		for it := s.Objs.First(); it != nil; it = it.Next() {
 			if int(it.TypeInd) == nox_script_objTelekinesisHand {
@@ -150,7 +150,7 @@ func (s *Server) CinemaPlayers(enable bool) {
 	}
 	inFade := noxClient.r.CheckFade(noxrender.FadeInCinemaKey)
 	if noxClient.r.FadeInCinema(perc, fadeInDur, color.Black) {
-		sub_477530(true)
+		setInGameHUDHidden_477530(true)
 	}
 	if inFade {
 		return

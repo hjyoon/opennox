@@ -448,7 +448,7 @@ func (st *westwoodLobbyScreen) showWait(id strman.ID) bool {
 
 func (st *westwoodLobbyScreen) closeWait() {
 	if st.wait != nil && st.wait == nox_gui_curDialog_830224 {
-		sub_44A400()
+		dismissActiveDialog_44A400()
 		st.root.ChildByID(westwoodLobbyEntry).Focus()
 	}
 	st.wait = nil

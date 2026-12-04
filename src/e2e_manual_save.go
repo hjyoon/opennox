@@ -47,7 +47,7 @@ type e2eManualSaveSnapshot struct {
 
 func e2eManualSaveSnapshotNow(slot int) (e2eManualSaveSnapshot, error) {
 	unit, ud := e2eHostPlayerUnit()
-	if slot < 1 || slot >= NOX_SAVEGAME_XXX_MAX || unit == nil || ud == nil || ud.Player == nil ||
+	if slot < 1 || slot >= maxSaveSlots || unit == nil || ud == nil || ud.Player == nil ||
 		unit.HealthData == nil || unit.HealthData.Cur == 0 || unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 		return e2eManualSaveSnapshot{}, fmt.Errorf("manual save requires a live campaign player and a non-auto slot: %d", slot)
 	}
@@ -88,7 +88,7 @@ func e2eManualSaveSnapshotNow(slot int) (e2eManualSaveSnapshot, error) {
 }
 
 func (want e2eManualSaveSnapshot) compare(got e2eManualSaveSnapshot) error {
-	if want.Version != 1 || want.Slot < 1 || want.Slot >= NOX_SAVEGAME_XXX_MAX || want.Map == "" ||
+	if want.Version != 1 || want.Slot < 1 || want.Slot >= maxSaveSlots || want.Map == "" ||
 		want.Name == "" || want.Class < 0 || want.Class > 2 || want.Stage < 1 || want.Health == 0 ||
 		want.Health > want.MaxHealth || want.Mana > want.MaxMana || len(want.Inventory) == 0 ||
 		math.IsNaN(float64(want.Position.X)) || math.IsNaN(float64(want.Position.Y)) ||
@@ -142,18 +142,18 @@ func (sc *e2eScenario) e2eClickSaveControl(name string, control func() *gui.Wind
 func (sc *e2eScenario) e2eOpenSaveMenu(name string) {
 	sc.Key(keybind.KeyEsc, name+" Escape")
 	sc.e2eClickSaveControl(name+" open Save/Load", func() *gui.Window { return noxClient.GUI.ChildByID(9003) })
-	sc.addWhen(0, name+" wait for save list", 1200, func() bool { return e2eSaveControlVisible(dword_5d4594_1082856) }, nil)
+	sc.addWhen(0, name+" wait for save list", 1200, func() bool { return e2eSaveControlVisible(campaignSaveWindow_6DCB7C) }, nil)
 }
 
 func (sc *e2eScenario) e2eSelectSaveRow(slot int, menu bool, name string) {
 	list := func() *gui.Window {
 		if menu {
-			return winCharListNames
+			return characterSelectionDetailColumn_713A14
 		}
-		return dword_5d4594_1082864
+		return campaignSaveDateColumn_6DCB84
 	}
 	sc.addWhen(0, name+" locate row", 1200, func() bool {
-		return e2eSaveControlVisible(list()) && (!menu || nox_wnd_xxx_1307748.State() == gui.AnimInDone)
+		return e2eSaveControlVisible(list()) && (!menu || characterSelectionAnimation_7139F8.State() == gui.AnimInDone)
 	}, func() {
 		win := list()
 		d := (*gui.ScrollListBoxData)(win.WidgetData)
@@ -190,9 +190,9 @@ func (sc *e2eScenario) e2eSelectSaveRow(slot int, menu bool, name string) {
 		// The outer list has the save-menu procedure installed in Func94,
 		// rather than a listbox query procedure. Query the two real native
 		// columns; the timestamp column is the original slot source.
-		lists := []*gui.Window{dword_5d4594_1082864, dword_5d4594_1082868}
+		lists := []*gui.Window{campaignSaveDateColumn_6DCB84, campaignSaveDescriptionColumn_6DCB88}
 		if menu {
-			lists = []*gui.Window{winCharListNames, winCharListStyle}
+			lists = []*gui.Window{characterSelectionDetailColumn_713A14, characterSelectionDescriptionColumn_713A0C}
 		}
 		selected := make([]int, len(lists))
 		ready := true
@@ -208,7 +208,7 @@ func (sc *e2eScenario) e2eSelectSaveRow(slot int, menu bool, name string) {
 }
 
 func (sc *e2eScenario) e2eSaveButton(id uint, name string) {
-	sc.e2eClickSaveControl(name, func() *gui.Window { return dword_5d4594_1082856.ChildByID(id) })
+	sc.e2eClickSaveControl(name, func() *gui.Window { return campaignSaveWindow_6DCB7C.ChildByID(id) })
 }
 
 func (sc *e2eScenario) e2eSaveConfirmation(yes bool, name string) {
@@ -240,7 +240,7 @@ func (sc *e2eScenario) e2eWaitManualSave(f *e2eManualSaveFixture, overwrite bool
 	sc.addWhen(0, name, 2400, func() bool {
 		if !overwrite && e2eSaveControlVisible(nox_gui_curDialog_830224.ChildByID(guiDialogYesID)) {
 			e2eError(fmt.Errorf("empty manual slot %d unexpectedly asks to overwrite a populated slot (native selection=%d)",
-				f.slot, gui.EventRespInt(dword_5d4594_1082864.Func94(gui.AsWindowEvent(0x4014, 0, 0)))))
+				f.slot, gui.EventRespInt(campaignSaveDateColumn_6DCB84.Func94(gui.AsWindowEvent(0x4014, 0, 0)))))
 			return false
 		}
 		if nox_xxx_gameGet_4DB1B0() {
@@ -302,7 +302,7 @@ func (sc *e2eScenario) e2eWaitManualRestored(want func() e2eManualSaveSnapshot, 
 		unit, _ := e2eHostPlayerUnit()
 		drawable := noxClient.ClientPlayerUnit()
 		return drawable != nil && drawable.NetCode32 == uint32(noxServer.GetUnitNetCode(unit)) &&
-			!e2eSaveControlVisible(dword_5d4594_1082856)
+			!e2eSaveControlVisible(campaignSaveWindow_6DCB7C)
 	}, func() {
 		if lastErr != nil {
 			e2eError(lastErr)
@@ -321,7 +321,7 @@ func (sc *e2eScenario) CheckManualSaveLoad(slot int, name string) {
 	sc.e2eOpenSaveMenu(name)
 	sc.e2eSelectSaveRow(slot, false, name)
 	sc.add(0, name+" verify initial manual slot is empty", func() {
-		if slot < 1 || slot >= NOX_SAVEGAME_XXX_MAX || nox_savegame_arr_1064948[slot].Path() != "" {
+		if slot < 1 || slot >= maxSaveSlots || campaignSaveSlots_6D8588[slot].Path() != "" {
 			e2eError(fmt.Errorf("manual save fixture requires an empty non-auto slot %d", slot))
 		}
 	})

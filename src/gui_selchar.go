@@ -30,27 +30,28 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const NOX_SAVEGAME_XXX_MAX = 14
+// GAME.EXE 0046CE40 lists an autosave and thirteen numbered slots.
+const maxSaveSlots = 14
 
 var (
-	saveLog                   = log.New("save")
-	nox_xxx_saves_arr         []server.SaveGameInfo
-	nox_savegame_arr_1064948  [NOX_SAVEGAME_XXX_MAX]server.SaveGameInfo
-	nox_savegame_name_1307752 string
-	nox_wnd_xxx_1307748       *gui.Anim
-	winSelSave                *gui.Window
-	winCharList               *gui.Window
-	winCharListNames          *gui.Window
-	winCharListStyle          *gui.Window
-	dword_5d4594_1082856      *gui.Window
-	dword_5d4594_1082860      *gui.Window
-	dword_5d4594_1082864      *gui.Window
-	dword_5d4594_1082868      *gui.Window
-	dword_5d4594_1082880      *gui.Window
+	saveLog                                    = log.New("save")
+	characterSelectionSaves_713A18             []server.SaveGameInfo
+	campaignSaveSlots_6D8588                   [maxSaveSlots]server.SaveGameInfo
+	saveNamePendingDeletion_7139FC             string
+	characterSelectionAnimation_7139F8         *gui.Anim
+	characterSelectionWindow_713A08            *gui.Window
+	characterSelectionList_7139F4              *gui.Window
+	characterSelectionDetailColumn_713A14      *gui.Window
+	characterSelectionDescriptionColumn_713A0C *gui.Window
+	campaignSaveWindow_6DCB7C                  *gui.Window
+	campaignSaveList_6DCB80                    *gui.Window
+	campaignSaveDateColumn_6DCB84              *gui.Window
+	campaignSaveDescriptionColumn_6DCB88       *gui.Window
+	campaignSaveCloseButton_6DCB94             *gui.Window
 )
 
-func sub_4A1BE0(a1 int) int {
-	return legacy.Nox_xxx_wnd_46ABB0(guiOptsBack, a1)
+func setOptionsBackEnabled_4A1BE0(enabled int) int {
+	return legacy.Nox_xxx_wnd_46ABB0(guiOptsBack, enabled)
 }
 
 func sub_41E300(a1 int) int {
@@ -76,21 +77,21 @@ func sub_40E0A0() {
 	legacy.Set_dword_5d4594_10984(1)
 }
 
-func sub_4A50A0() int {
-	nox_wnd_xxx_1307748.SetState(gui.AnimOut)
+func startCharacterSelectionSlideOut_4A50A0() int {
+	characterSelectionAnimation_7139F8.SetState(gui.AnimOut)
 	gui.SetAnimGlobalState(gui.AnimOut)
 	clientPlaySoundSpecial(sound.SoundShellSlideOut, 100)
 	return 1
 }
 
-func sub_4A50D0() int {
-	v0 := nox_wnd_xxx_1307748.Func13Ptr
-	nox_wnd_xxx_1307748.Free()
-	nox_wnd_xxx_1307748 = nil
-	winSelSave.Destroy()
-	winSelSave = nil
-	if v0 != nil {
-		gui.CallAnimationProc(v0)
+func finishCharacterSelectionSlideOut_4A50D0() int {
+	onSlideOutComplete := characterSelectionAnimation_7139F8.Func13Ptr
+	characterSelectionAnimation_7139F8.Free()
+	characterSelectionAnimation_7139F8 = nil
+	characterSelectionWindow_713A08.Destroy()
+	characterSelectionWindow_713A08 = nil
+	if onSlideOutComplete != nil {
+		gui.CallAnimationProc(onSlideOutComplete)
 		return 1
 	}
 	nox_client_resetScreenParticles_431510()
@@ -154,7 +155,7 @@ func nox_client_resetScreenParticles_431510() {
 func sub_43B670() {
 	sst := getServerSettings()
 	if legacy.Get_nox_game_createOrJoin_815048() != 0 {
-		sub_44A400()
+		dismissActiveDialog_44A400()
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.Nox_client_guiXxx_43A9D0()
 		nox_client_guiXxxDestroy_4A24A0()
@@ -165,22 +166,22 @@ func sub_43B670() {
 	legacy.Sub_49FF20()
 }
 
-func sub_46D6F0() int {
-	nox_savegame_arr_1064948 = [NOX_SAVEGAME_XXX_MAX]server.SaveGameInfo{}
-	win := dword_5d4594_1082856
+func hideCampaignSaveWindow_46D6F0() int {
+	campaignSaveSlots_6D8588 = [maxSaveSlots]server.SaveGameInfo{}
+	win := campaignSaveWindow_6DCB7C
 	if win.GetFlags().IsHidden() {
 		return 0
 	}
 	win.Hide()
 	legacy.Nox_xxx_wnd_46ABB0(win, 0)
 	win.Capture(false)
-	sub_413A00(0)
+	setCoopPaused_413A00(0)
 	return 1
 }
 
-func sub_413A00(a1 int) {
+func setCoopPaused_413A00(paused int) {
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		if a1 != 0 {
+		if paused != 0 {
 			noxflags.SetGame(noxflags.GamePause)
 		} else {
 			if legacy.Get_dword_5d4594_251744() == 0 {
@@ -191,8 +192,8 @@ func sub_413A00(a1 int) {
 	}
 }
 
-func sub_477530(a1 bool) {
-	if a1 {
+func setInGameHUDHidden_477530(hidden bool) {
+	if hidden {
 		*memmap.PtrUint32(0x5D4594, 1096652) = uint32(legacy.Nox_xxx_bookHideMB_45ACA0(0))
 		*memmap.PtrUint32(0x5D4594, 1096664) = uint32(legacy.Sub_467C10())
 		*memmap.PtrUint32(0x5D4594, 1096660) = uint32(legacy.Nox_xxx_guiServerOptionsTryHide_4574D0())
@@ -205,7 +206,7 @@ func sub_477530(a1 bool) {
 		legacy.Sub_446780()
 		legacy.Sub_4AD9B0(1)
 		legacy.Sub_4C35B0(1)
-		sub_46D6F0()
+		hideCampaignSaveWindow_46D6F0()
 		legacy.Sub_460660()
 		*memmap.PtrUint32(0x5D4594, 1096672) = 1
 	} else {
@@ -228,7 +229,7 @@ func sub_477530(a1 bool) {
 	}
 }
 
-func sub_44A400() {
+func dismissActiveDialog_44A400() {
 	c := noxClient
 	if win1 := nox_gui_curDialog_830224; win1 != nil {
 		g := win1.GUI()
@@ -249,72 +250,72 @@ func sub_44A400() {
 	}
 }
 
-func nox_game_showSelChar_4A4DB0() int {
-	if nox_game_showSelChar4A4DB0() {
+func showCharacterSelectionLegacy_4A4DB0() int {
+	if showCharacterSelection_4A4DB0() {
 		return 1
 	}
 	return 0
 }
 
-func nox_game_showSelChar4A4DB0() bool {
+func showCharacterSelection_4A4DB0() bool {
 	c := noxClient
 	c.Nox_client_setCursorType(gui.CursorSelect)
 	if sub4D6F30() {
 		sub_4D6F90(1)
 	}
 	c.GameAddStateCode(client.StateCharSelect)
-	sub_4A1BE0(1)
-	win := newWindowFromFile(c.GUI, "selchar.wnd", nox_xxx_windowSelCharProc_4A5710)
-	winSelSave = win
+	setOptionsBackEnabled_4A1BE0(1)
+	win := newWindowFromFile(c.GUI, "selchar.wnd", handleCharacterSelection_4A5710)
+	characterSelectionWindow_713A08 = win
 	if win == nil {
 		return false
 	}
 	win.SetFunc93(gui.WrapFuncC(legacy.Get_sub_4A18E0()))
 	anim := nox_gui_makeAnimation(win, 0, 0, 0, -440, 0, 20, 0, -40)
-	nox_wnd_xxx_1307748 = anim
+	characterSelectionAnimation_7139F8 = anim
 	if anim == nil {
 		return false
 	}
 	anim.StateID = client.StateCharSelect
-	anim.Func12Ptr = legacy.Get_sub_4A50A0()
-	anim.FncDoneOutPtr = legacy.Get_sub_4A50D0()
-	wlist := win.ChildByID(510)
-	wnames := win.ChildByID(511)
-	wstyle := win.ChildByID(512)
-	winCharList = wlist
-	winCharListNames = wnames
-	winCharListStyle = wstyle
-	wlist.SetFunc94(nox_xxx_windowSelCharProc_4A5710)
-	wnames.SetParent(wlist)
-	wstyle.SetParent(wlist)
+	anim.Func12Ptr = legacy.GetCharacterSelectionSlideOutCallback_4A50A0()
+	anim.FncDoneOutPtr = legacy.GetCharacterSelectionSlideOutDoneCallback_4A50D0()
+	characterList := win.ChildByID(510)
+	saveDetailColumn := win.ChildByID(511)
+	descriptionColumn := win.ChildByID(512)
+	characterSelectionList_7139F4 = characterList
+	characterSelectionDetailColumn_713A14 = saveDetailColumn
+	characterSelectionDescriptionColumn_713A0C = descriptionColumn
+	characterList.SetFunc94(handleCharacterSelection_4A5710)
+	saveDetailColumn.SetParent(characterList)
+	descriptionColumn.SetParent(characterList)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		saveLog.Printf("save win mode: coop")
-		wup := win.ChildByID(504)
-		wup.Hide()
+		scrollUp := win.ChildByID(504)
+		scrollUp.Hide()
 
-		wdown := win.ChildByID(505)
-		wdown.Hide()
+		scrollDown := win.ChildByID(505)
+		scrollDown.Hide()
 
-		wblank := win.ChildByID(509)
-		v8 := c.Strings().GetStringInFile("LoadLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		sub_46AEE0(wblank, v8)
+		prompt := win.ChildByID(509)
+		loadSaveLabel := c.Strings().GetStringInFile("LoadLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+		sub_46AEE0(prompt, loadSaveLabel)
 	} else {
 		saveLog.Printf("save win mode: char")
-		wup := win.ChildByID(504)
-		wlist.Func94(&WindowEvent0x4018{Win: wup})
-		wnames.Func94(&WindowEvent0x4018{Win: wup})
-		wstyle.Func94(&WindowEvent0x4018{Win: wup})
+		scrollUp := win.ChildByID(504)
+		characterList.Func94(&WindowEvent0x4018{Win: scrollUp})
+		saveDetailColumn.Func94(&WindowEvent0x4018{Win: scrollUp})
+		descriptionColumn.Func94(&WindowEvent0x4018{Win: scrollUp})
 
-		wdown := win.ChildByID(505)
-		wlist.Func94(&WindowEvent0x4019{Win: wdown})
-		wnames.Func94(&WindowEvent0x4019{Win: wdown})
-		wstyle.Func94(&WindowEvent0x4019{Win: wdown})
+		scrollDown := win.ChildByID(505)
+		characterList.Func94(&WindowEvent0x4019{Win: scrollDown})
+		saveDetailColumn.Func94(&WindowEvent0x4019{Win: scrollDown})
+		descriptionColumn.Func94(&WindowEvent0x4019{Win: scrollDown})
 
-		wblank := win.ChildByID(509)
-		v4 := c.Strings().GetStringInFile("LoadCharLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		sub_46AEE0(wblank, v4)
+		prompt := win.ChildByID(509)
+		loadCharacterLabel := c.Strings().GetStringInFile("LoadCharLabel", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+		sub_46AEE0(prompt, loadCharacterLabel)
 	}
-	nox_xxx_findAutosaves_4A5150()
+	populateCharacterSelectionSaves_4A5150()
 	guiSetBackButtonText("OptsBack.wnd:Back")
 	if noxflags.HasGame(noxflags.GameOnline) {
 		noxflags.SetEngine(noxflags.EngineAdmin)
@@ -323,111 +324,111 @@ func nox_game_showSelChar4A4DB0() bool {
 		legacy.Sub_4602F0()
 	}
 	if noxflags.HasGame(noxflags.GameFlag26) {
-		wload := win.ChildByID(502)
-		win.Func94(&WindowEvent0x4007{Win: wload})
+		loadButton := win.ChildByID(502)
+		win.Func94(&WindowEvent0x4007{Win: loadButton})
 	}
 	return true
 }
 
-func nox_xxx_findAutosaves_4A5150() {
-	wlist := winCharList
-	wnames := winCharListNames
-	wstyle := winCharListStyle
-	v1 := winSelSave.ChildByID(501)
-	legacy.Nox_xxx_wnd_46ABB0(v1, 1)
-	PathName := datapath.Save()
-	ifs.Mkdir(PathName)
+func populateCharacterSelectionSaves_4A5150() {
+	characterList := characterSelectionList_7139F4
+	saveDetailColumn := characterSelectionDetailColumn_713A14
+	descriptionColumn := characterSelectionDescriptionColumn_713A0C
+	newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
+	legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
+	saveDirectory := datapath.Save()
+	ifs.Mkdir(saveDirectory)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		saveLog.Printf("scanning path for coop saves: %q", PathName)
-		nox_xxx_saves_arr, _ = alloc.Make([]server.SaveGameInfo{}, NOX_SAVEGAME_XXX_MAX)
-		nox_savegame_sub_46CE40(wlist, wnames, wstyle, nox_xxx_saves_arr)
+		saveLog.Printf("scanning path for coop saves: %q", saveDirectory)
+		characterSelectionSaves_713A18, _ = alloc.Make([]server.SaveGameInfo{}, maxSaveSlots)
+		populateCampaignSaveSlots_46CE40(characterList, saveDetailColumn, descriptionColumn, characterSelectionSaves_713A18)
 		return
 	}
-	saveLog.Printf("scanning path for saves: %q", PathName)
-	ifs.Chdir(PathName)
-	files, _ := ifs.ReadDir(PathName)
-	v0 := 0
+	saveLog.Printf("scanning path for saves: %q", saveDirectory)
+	ifs.Chdir(saveDirectory)
+	files, _ := ifs.ReadDir(saveDirectory)
+	characterFileCount := 0
 	for _, f := range files {
 		if !f.IsDir() && strings.HasSuffix(f.Name(), ".plr") {
-			v0++
+			characterFileCount++
 		}
 	}
-	if v0 != 0 {
-		nox_xxx_saves_arr, _ = alloc.Make([]server.SaveGameInfo{}, v0)
+	if characterFileCount != 0 {
+		characterSelectionSaves_713A18, _ = alloc.Make([]server.SaveGameInfo{}, characterFileCount)
 	} else {
-		nox_xxx_saves_arr = nil
+		characterSelectionSaves_713A18 = nil
 	}
-	v9 := 0
+	matchingSaveCount := 0
 	for _, f := range files {
 		if f.IsDir() || !strings.HasSuffix(f.Name(), ".plr") {
 			continue
 		}
-		s := filepath.Join(PathName, f.Name())
-		sv := &nox_xxx_saves_arr[v9]
+		s := filepath.Join(saveDirectory, f.Name())
+		sv := &characterSelectionSaves_713A18[matchingSaveCount]
 		if legacy.Sub_41A000(s, sv) == 0 {
 			saveLog.Printf("%q: failed", f.Name())
 		}
-		if sub_4A5690(sv) == 1 {
-			v9++
+		if saveMatchesSelectedMode_4A5690(sv) == 1 {
+			matchingSaveCount++
 		}
 	}
-	sort.Slice(nox_xxx_saves_arr[:v9], func(i, j int) bool {
-		sv1, sv2 := &nox_xxx_saves_arr[i], &nox_xxx_saves_arr[j]
+	sort.Slice(characterSelectionSaves_713A18[:matchingSaveCount], func(i, j int) bool {
+		sv1, sv2 := &characterSelectionSaves_713A18[i], &characterSelectionSaves_713A18[j]
 		return sv1.Timestamp.Time().After(sv2.Timestamp.Time())
 	})
-	for i := 0; i < v9; i++ {
-		sv := &nox_xxx_saves_arr[i]
+	for i := 0; i < matchingSaveCount; i++ {
+		sv := &characterSelectionSaves_713A18[i]
 		classStrID := strman.ID(fmt.Sprintf("nox.str:%s", saveClasses[sv.Player.PlayerClass()]))
 		classStr := strMan.GetStringInFile(classStrID, "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 		pname := sv.Player.Name()
-		v14 := strMan.GetStringInFile("GuiInv.c:ElaborateNameFormat", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-		v30 := fmt.Sprintf(v14, pname, classStr)
+		descriptionFormat := strMan.GetStringInFile("GuiInv.c:ElaborateNameFormat", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+		description := fmt.Sprintf(descriptionFormat, pname, classStr)
 		if sv.Flags&0x4 != 0 {
-			v15 := int(sv.Stage)
-			if v15 < 1 {
-				v15 = 1
+			questStage := int(sv.Stage)
+			if questStage < 1 {
+				questStage = 1
 			}
-			v30 += " - "
-			v30 += strMan.GetStringInFile("Noxworld.c:Stage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-			v30 += fmt.Sprintf(" %d", v15)
+			description += " - "
+			description += strMan.GetStringInFile("Noxworld.c:Stage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+			description += fmt.Sprintf(" %d", questStage)
 		}
-		wlist.Func94(&WindowEvent0x400d{Str: " ", Val: 14})
-		wstyle.Func94(&WindowEvent0x400d{Str: v30, Val: 14})
-		var v25 string
+		characterList.Func94(&WindowEvent0x400d{Str: " ", Val: 14})
+		descriptionColumn.Func94(&WindowEvent0x400d{Str: description, Val: 14})
+		var modeLabel string
 		if sv.Flags&0x4 != 0 {
-			v25 = strMan.GetStringInFile("Noxworld.c:Quest", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+			modeLabel = strMan.GetStringInFile("Noxworld.c:Quest", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 		} else {
-			v25 = strMan.GetStringInFile("Multiplayer", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+			modeLabel = strMan.GetStringInFile("Multiplayer", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 		}
-		wnames.Func94(&WindowEvent0x400d{Str: v25, Val: 14})
+		saveDetailColumn.Func94(&WindowEvent0x400d{Str: modeLabel, Val: 14})
 	}
 	ifs.Chdir(datapath.Data())
-	if v9 != 0 {
-		v21 := winSelSave.ChildByID(503)
-		v22 := winSelSave.ChildByID(502)
-		v20 := winSelSave.ChildByID(501)
-		legacy.Nox_xxx_wnd_46ABB0(v21, 1)
-		legacy.Nox_xxx_wnd_46ABB0(v22, 1)
+	if matchingSaveCount != 0 {
+		deleteButton := characterSelectionWindow_713A08.ChildByID(503)
+		loadButton := characterSelectionWindow_713A08.ChildByID(502)
+		newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
+		legacy.Nox_xxx_wnd_46ABB0(deleteButton, 1)
+		legacy.Nox_xxx_wnd_46ABB0(loadButton, 1)
 		if (noxServer.nox_xxx_isQuest_4D6F50() || sub_4D6F70()) && nox_client_countPlayerFiles04_4DC7D0() >= 14 {
-			legacy.Nox_xxx_wnd_46ABB0(v20, 0)
+			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 0)
 		} else {
-			legacy.Nox_xxx_wnd_46ABB0(v20, 1)
+			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
 		}
 	} else {
-		v21 := winSelSave.ChildByID(503)
-		v22 := winSelSave.ChildByID(502)
-		v23 := winSelSave.ChildByID(501)
-		legacy.Nox_xxx_wnd_46ABB0(v21, 0)
-		legacy.Nox_xxx_wnd_46ABB0(v22, 0)
-		legacy.Nox_xxx_wnd_46ABB0(v23, 1)
+		deleteButton := characterSelectionWindow_713A08.ChildByID(503)
+		loadButton := characterSelectionWindow_713A08.ChildByID(502)
+		newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
+		legacy.Nox_xxx_wnd_46ABB0(deleteButton, 0)
+		legacy.Nox_xxx_wnd_46ABB0(loadButton, 0)
+		legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
 	}
-	if (*gui.ScrollListBoxData)(wnames.WidgetData).InsertIndex != 0 {
-		wnames.Func94(gui.AsWindowEvent(0x4013, 0, 0))
-		wstyle.Func94(gui.AsWindowEvent(0x4013, 0, 0))
+	if (*gui.ScrollListBoxData)(saveDetailColumn.WidgetData).InsertIndex != 0 {
+		saveDetailColumn.Func94(gui.AsWindowEvent(0x4013, 0, 0))
+		descriptionColumn.Func94(gui.AsWindowEvent(0x4013, 0, 0))
 	}
 }
 
-func sub_4A5690(sv *server.SaveGameInfo) int {
+func saveMatchesSelectedMode_4A5690(sv *server.SaveGameInfo) int {
 	if sv.Flags&4 == 0 {
 		if !noxServer.nox_xxx_isQuest_4D6F50() && !sub_4D6F70() {
 			return 1
@@ -442,18 +443,18 @@ func sub_4A5690(sv *server.SaveGameInfo) int {
 	return 0
 }
 
-func sub_4A5C70() {
+func deleteSelectedSave_4A5C70() {
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		deleteSaveDir(nox_savegame_name_1307752, true)
+		deleteSaveDir(saveNamePendingDeletion_7139FC, true)
 	} else {
 		ind := memmap.Uint32(0x5D4594, 1307772)
-		path := alloc.GoStringS(nox_xxx_saves_arr[ind].PathBuf[:])
+		path := alloc.GoStringS(characterSelectionSaves_713A18[ind].PathBuf[:])
 		ifs.Remove(path)
 	}
-	winCharList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	winCharListNames.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	winCharListStyle.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	nox_xxx_findAutosaves_4A5150()
+	characterSelectionList_7139F4.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	characterSelectionDetailColumn_713A14.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	characterSelectionDescriptionColumn_713A0C.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	populateCharacterSelectionSaves_4A5150()
 }
 
 var saveClasses = []string{
@@ -462,140 +463,140 @@ var saveClasses = []string{
 	"Conjurer",
 }
 
-func nox_savegame_sub_46CE40(wlist, wnames, wstyles *gui.Window, sarr []server.SaveGameInfo) int {
+func populateCampaignSaveSlots_46CE40(saveList, dateColumn, descriptionColumn *gui.Window, slots []server.SaveGameInfo) int {
 	const stringsFile = "C:\\NoxPost\\src\\client\\Gui\\GUISave.c"
-	PathName := datapath.Save()
-	ifs.Mkdir(PathName)
-	wlist.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	wnames.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	wstyles.Func94(gui.AsWindowEvent(0x400F, 0, 0))
-	v45 := filepath.Join(PathName, common.SaveAuto, common.PlayerFile)
-	var v4 int32 = 0
-	if legacy.Sub_41A000(v45, &sarr[0]) != 0 {
-		v4++
+	saveDirectory := datapath.Save()
+	ifs.Mkdir(saveDirectory)
+	saveList.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	dateColumn.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	descriptionColumn.Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	slotPath := filepath.Join(saveDirectory, common.SaveAuto, common.PlayerFile)
+	var savedSlotCount int32 = 0
+	if legacy.Sub_41A000(slotPath, &slots[0]) != 0 {
+		savedSlotCount++
 	}
-	for i := int32(1); i < NOX_SAVEGAME_XXX_MAX; i++ {
-		v45 = filepath.Join(PathName, fmt.Sprintf(common.SaveFormat, i), common.PlayerFile)
-		if legacy.Sub_41A000(v45, &sarr[i]) != 0 {
-			v4++
+	for i := int32(1); i < maxSaveSlots; i++ {
+		slotPath = filepath.Join(saveDirectory, fmt.Sprintf(common.SaveFormat, i), common.PlayerFile)
+		if legacy.Sub_41A000(slotPath, &slots[i]) != 0 {
+			savedSlotCount++
 		}
 	}
 
-	swin := dword_5d4594_1082856
-	for v9 := 0; v9 < NOX_SAVEGAME_XXX_MAX; v9++ {
-		sv := &sarr[v9]
+	swin := campaignSaveWindow_6DCB7C
+	for slotIndex := 0; slotIndex < maxSaveSlots; slotIndex++ {
+		sv := &slots[slotIndex]
 		spath := alloc.GoStringS(sv.PathBuf[:])
 		if spath == "" {
-			wlist.Func94(&WindowEvent0x400d{Str: " ", Val: 3})
+			saveList.Func94(&WindowEvent0x400d{Str: " ", Val: 3})
 			str := " "
-			if v9 != 0 {
+			if slotIndex != 0 {
 				str = strMan.GetStringInFile("EmptySlot", stringsFile)
 			}
-			wnames.Func94(&WindowEvent0x400d{Str: str, Val: 3})
-			wstyles.Func94(&WindowEvent0x400d{Str: str, Val: 3})
+			dateColumn.Func94(&WindowEvent0x400d{Str: str, Val: 3})
+			descriptionColumn.Func94(&WindowEvent0x400d{Str: str, Val: 3})
 			continue
 		}
 		playerName := sv.Player.Name()
 		sname := datapath.SaveNameFromPath(spath)
 		class := sv.Player.PlayerClass()
 		classNameID := fmt.Sprintf("nox.str:%s", saveClasses[class])
-		v39 := strMan.GetStringInFile(strman.ID(classNameID), stringsFile)
-		v13 := strMan.GetStringInFile("the", stringsFile)
-		v42 := fmt.Sprintf(v13, playerName, v39)
+		className := strMan.GetStringInFile(strman.ID(classNameID), stringsFile)
+		descriptionFormat := strMan.GetStringInFile("the", stringsFile)
+		description := fmt.Sprintf(descriptionFormat, playerName, className)
 		if sname == common.SaveAuto {
-			v42 += " "
-			v14 := strMan.GetStringInFile("AutoSaveLabel", stringsFile)
-			v42 += v14
+			description += " "
+			autosaveLabel := strMan.GetStringInFile("AutoSaveLabel", stringsFile)
+			description += autosaveLabel
 		} else {
-			v42 += " - "
-			var v17 string
+			description += " - "
+			var chapterLabel string
 			switch sv.Stage {
 			case 1:
 				if class == 0 {
-					v17 = strMan.GetStringInFile("WolChat.c:Nox_Lobby_3", stringsFile)
+					chapterLabel = strMan.GetStringInFile("WolChat.c:Nox_Lobby_3", stringsFile)
 				} else if class != 1 {
-					v17 = strMan.GetStringInFile("Noxworld.wnd:VillageIx", stringsFile)
+					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:VillageIx", stringsFile)
 				} else {
-					v17 = strMan.GetStringInFile("NPC:Horvath", stringsFile)
+					chapterLabel = strMan.GetStringInFile("NPC:Horvath", stringsFile)
 				}
 			case 2:
 				if class == 0 {
-					v17 = strMan.GetStringInFile("War02a.scr:Sign5", stringsFile)
+					chapterLabel = strMan.GetStringInFile("War02a.scr:Sign5", stringsFile)
 				} else if class != 1 {
-					v17 = strMan.GetStringInFile("NPC:Aldwyn", stringsFile)
+					chapterLabel = strMan.GetStringInFile("NPC:Aldwyn", stringsFile)
 				} else {
-					v17 = strMan.GetStringInFile("Noxworld.wnd:Galava", stringsFile)
+					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:Galava", stringsFile)
 				}
 			case 3:
 				if class == 0 {
-					v17 = strMan.GetStringInFile("Noxworld.wnd:VillageIx", stringsFile)
+					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:VillageIx", stringsFile)
 				} else if class != 1 {
-					v17 = strMan.GetStringInFile("Noxworld.wnd:Mines", stringsFile)
+					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:Mines", stringsFile)
 				} else {
-					v17 = strMan.GetStringInFile("WolChat.c:Nox_Lobby_9", stringsFile)
+					chapterLabel = strMan.GetStringInFile("WolChat.c:Nox_Lobby_9", stringsFile)
 				}
 			case 4:
-				v17 = strMan.GetStringInFile("Noxworld.wnd:FieldValor", stringsFile)
+				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:FieldValor", stringsFile)
 			case 5:
-				v17 = strMan.GetStringInFile("Noxworld.wnd:HamletBrin", stringsFile)
+				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:HamletBrin", stringsFile)
 			case 6:
-				v17 = strMan.GetStringInFile("NPC:Horrendous", stringsFile)
+				chapterLabel = strMan.GetStringInFile("NPC:Horrendous", stringsFile)
 			case 7:
-				v17 = strMan.GetStringInFile("Noxworld.wnd:Galava", stringsFile)
+				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:Galava", stringsFile)
 			case 8:
-				v17 = strMan.GetStringInFile("Noxworld.wnd:TempleIx", stringsFile)
+				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:TempleIx", stringsFile)
 			case 9:
-				v17 = strMan.GetStringInFile("Noxworld.wnd:DismalSwamp", stringsFile)
+				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:DismalSwamp", stringsFile)
 			case 10:
-				v17 = strMan.GetStringInFile("Noxworld.wnd:LandDead", stringsFile)
+				chapterLabel = strMan.GetStringInFile("Noxworld.wnd:LandDead", stringsFile)
 			case 11:
 				if class == 0 {
-					v17 = strMan.GetStringInFile("WolChat.c:Nox_Lobby_47", stringsFile)
+					chapterLabel = strMan.GetStringInFile("WolChat.c:Nox_Lobby_47", stringsFile)
 				} else if class == 1 {
-					v17 = strMan.GetStringInFile("NPC:Hecubah", stringsFile)
+					chapterLabel = strMan.GetStringInFile("NPC:Hecubah", stringsFile)
 				} else {
-					v17 = strMan.GetStringInFile("Noxworld.wnd:GrokkTorr", stringsFile)
+					chapterLabel = strMan.GetStringInFile("Noxworld.wnd:GrokkTorr", stringsFile)
 				}
 			default:
-				v17 = strMan.GetStringInFile("GuiInv.c:IdentifyUnknown", stringsFile)
+				chapterLabel = strMan.GetStringInFile("GuiInv.c:IdentifyUnknown", stringsFile)
 			}
-			v42 += v17
+			description += chapterLabel
 		}
-		v21 := sub46CD70(sv)
+		rowColorIndex := saveSlotColorIndex_46CD70(sv)
 		stime := sv.Timestamp.Time().Format("06-01-02, 15:04 ")
-		wlist.Func94(&WindowEvent0x400d{Str: " ", Val: v21})
-		wstyles.Func94(&WindowEvent0x400d{Str: v42, Val: v21})
-		wnames.Func94(&WindowEvent0x400d{Str: stime, Val: v21})
+		saveList.Func94(&WindowEvent0x400d{Str: " ", Val: rowColorIndex})
+		descriptionColumn.Func94(&WindowEvent0x400d{Str: description, Val: rowColorIndex})
+		dateColumn.Func94(&WindowEvent0x400d{Str: stime, Val: rowColorIndex})
 	}
-	v22 := swin.ChildByID(503)
-	v24 := swin.ChildByID(502)
-	if v4 <= 0 {
-		legacy.Nox_xxx_wnd_46ABB0(v22, 0)
-		legacy.Nox_xxx_wnd_46ABB0(v24, 0)
+	secondaryButton := swin.ChildByID(503)
+	loadButton := swin.ChildByID(502)
+	if savedSlotCount <= 0 {
+		legacy.Nox_xxx_wnd_46ABB0(secondaryButton, 0)
+		legacy.Nox_xxx_wnd_46ABB0(loadButton, 0)
 	} else {
-		legacy.Nox_xxx_wnd_46ABB0(v22, 1)
-		legacy.Nox_xxx_wnd_46ABB0(v24, 1)
+		legacy.Nox_xxx_wnd_46ABB0(secondaryButton, 1)
+		legacy.Nox_xxx_wnd_46ABB0(loadButton, 1)
 	}
-	ind := nox_savegame_findLatestSave_46CDC0(sarr)
+	ind := newestCampaignSaveSlot_46CDC0(slots)
 	if ind == -1 {
 		return -1
 	}
 	ev2 := gui.AsWindowEvent(0x4013, uintptr(ind), 0)
-	wlist.Func94(ev2)
-	wnames.Func94(ev2)
-	wstyles.Func94(ev2)
+	saveList.Func94(ev2)
+	dateColumn.Func94(ev2)
+	descriptionColumn.Func94(ev2)
 	return ind
 }
 
-func sub46CD70(sv *server.SaveGameInfo) int {
+func saveSlotColorIndex_46CD70(sv *server.SaveGameInfo) int {
 	if sv.Flags&0x8 != 0 {
 		return 10
 	}
 	buf := datapath.SaveNameFromPath(alloc.GoStringS(sv.PathBuf[:]))
-	return bool2int(buf != common.SaveAuto) + (NOX_SAVEGAME_XXX_MAX - 1)
+	return bool2int(buf != common.SaveAuto) + (maxSaveSlots - 1)
 }
 
-func nox_savegame_findLatestSave_46CDC0(sarr []server.SaveGameInfo) int {
+func newestCampaignSaveSlot_46CDC0(sarr []server.SaveGameInfo) int {
 	var (
 		ind    = -1
 		latest time.Time
@@ -627,52 +628,52 @@ func sub_450570() bool {
 	return legacy.Get_dword_5d4594_831220() != 0
 }
 
-func nox_savegame_sub_46D580() {
+func showCampaignSaveWindow_46D580() {
 	c := noxClient
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		return
 	}
-	nox_savegame_arr_1064948 = [NOX_SAVEGAME_XXX_MAX]server.SaveGameInfo{}
-	nox_savegame_sub_46CE40(dword_5d4594_1082860, dword_5d4594_1082864, dword_5d4594_1082868, nox_savegame_arr_1064948[:])
-	win1 := dword_5d4594_1082856
-	win1.ShowModal()
-	legacy.Nox_xxx_wnd_46ABB0(win1, 1)
-	win1.Capture(true)
-	v1 := win1.ChildByID(501)
+	campaignSaveSlots_6D8588 = [maxSaveSlots]server.SaveGameInfo{}
+	populateCampaignSaveSlots_46CE40(campaignSaveList_6DCB80, campaignSaveDateColumn_6DCB84, campaignSaveDescriptionColumn_6DCB88, campaignSaveSlots_6D8588[:])
+	saveWindow := campaignSaveWindow_6DCB7C
+	saveWindow.ShowModal()
+	legacy.Nox_xxx_wnd_46ABB0(saveWindow, 1)
+	saveWindow.Capture(true)
+	saveButton := saveWindow.ChildByID(501)
 	if sub_450560() && !sub_450570() {
-		legacy.Nox_xxx_wnd_46ABB0(v1, 0)
+		legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 	} else {
 		switch c.ClientPlayerUnit().AnimInd {
 		case 1, 2, 51:
-			legacy.Nox_xxx_wnd_46ABB0(v1, 0)
+			legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 		default:
-			legacy.Nox_xxx_wnd_46ABB0(v1, 1)
+			legacy.Nox_xxx_wnd_46ABB0(saveButton, 1)
 		}
 	}
 	var (
-		v4 *gui.Window
-		v5 string
+		prompt      *gui.Window
+		promptLabel string
 	)
 	if sub_450560() {
-		v3 := strMan.GetStringInFile("SaveGUIQuit", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-		sub_46AEE0(dword_5d4594_1082880, v3)
-		v4 = win1.ChildByID(509)
-		v5 = strMan.GetStringInFile("LoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		quitLabel := strMan.GetStringInFile("SaveGUIQuit", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		sub_46AEE0(campaignSaveCloseButton_6DCB94, quitLabel)
+		prompt = saveWindow.ChildByID(509)
+		promptLabel = strMan.GetStringInFile("LoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
 	} else {
-		v6 := strMan.GetStringInFile("SaveGUICancel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-		sub_46AEE0(dword_5d4594_1082880, v6)
-		v4 = win1.ChildByID(509)
-		v5 = strMan.GetStringInFile("SaveLoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		cancelLabel := strMan.GetStringInFile("SaveGUICancel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+		sub_46AEE0(campaignSaveCloseButton_6DCB94, cancelLabel)
+		prompt = saveWindow.ChildByID(509)
+		promptLabel = strMan.GetStringInFile("SaveLoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
 	}
-	sub_46AEE0(v4, v5)
-	sub_413A00(1)
+	sub_46AEE0(prompt, promptLabel)
+	setCoopPaused_413A00(1)
 }
 
-func nox_xxx_windowSelCharProc_4A5710(a1 *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
+func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.WindowEventResp {
 	switch e := e.(type) {
 	case gui.WindowDestroy:
 		if e.Targ.ID() == 500 {
-			nox_xxx_saves_arr = nil
+			characterSelectionSaves_713A18 = nil
 		}
 		return nil
 	case *WindowEvent0x4005:
@@ -680,36 +681,36 @@ func nox_xxx_windowSelCharProc_4A5710(a1 *gui.Window, e gui.WindowEvent) gui.Win
 		return gui.RawEventResp(1)
 	case *WindowEvent0x4010:
 		ev2 := gui.AsWindowEvent(0x4013, e.Val, 0)
-		winCharList.Func94(ev2)
-		winCharListNames.Func94(ev2)
-		winCharListStyle.Func94(ev2)
+		characterSelectionList_7139F4.Func94(ev2)
+		characterSelectionDetailColumn_713A14.Func94(ev2)
+		characterSelectionDescriptionColumn_713A0C.Func94(ev2)
 		return nil
 	case *WindowEvent0x4007:
 		switch e.Win.ID() {
 		case 501:
 			noxServer.Objs.SetFirstObjectScriptID(1000000000)
-			sub_4A50A0()
-			nox_wnd_xxx_1307748.Func13Ptr = legacy.Get_nox_game_showSelClass_4A4840()
+			startCharacterSelectionSlideOut_4A50A0()
+			characterSelectionAnimation_7139F8.Func13Ptr = legacy.Get_nox_game_showSelClass_4A4840()
 		case 502:
-			v10, selected := saveListSelectedSlot(winCharListNames, len(nox_xxx_saves_arr))
+			slotIndex, selected := saveListSelectedSlot(characterSelectionDetailColumn_713A14, len(characterSelectionSaves_713A18))
 			if !selected {
 				break
 			}
-			sv := &nox_xxx_saves_arr[v10]
+			sv := &characterSelectionSaves_713A18[slotIndex]
 			spath := alloc.GoStringS(sv.PathBuf[:])
 			if spath == "" {
-				saveLog.Printf("save path is empty for slot %d", v10)
+				saveLog.Printf("save path is empty for slot %d", slotIndex)
 				clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 				return gui.RawEventResp(1)
 			}
-			v20 := datapath.SaveNameFromPath(spath)
-			saveLog.Printf("loading slot %d: %q (%q, %q)", v10, v20, spath, alloc.GoStringS(sv.MapNameBuf[:]))
-			var v23 server.SaveGameInfo
-			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveDir(v20, common.SaveTmp) == nil) && legacy.Sub_41A000(alloc.GoStringS(sv.PathBuf[:]), &v23) != 0 {
+			saveName := datapath.SaveNameFromPath(spath)
+			saveLog.Printf("loading slot %d: %q (%q, %q)", slotIndex, saveName, spath, alloc.GoStringS(sv.MapNameBuf[:]))
+			var loadedSave server.SaveGameInfo
+			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveDir(saveName, common.SaveTmp) == nil) && legacy.Sub_41A000(alloc.GoStringS(sv.PathBuf[:]), &loadedSave) != 0 {
 
-				v23d := clientCurSave()
-				*v23d = v23
+				currentSave := clientCurSave()
+				*currentSave = loadedSave
 				noxClient.GamePopState()
 				switch clientPlayerInfo().PlayerClass() {
 				case player.Warrior:
@@ -724,68 +725,68 @@ func nox_xxx_windowSelCharProc_4A5710(a1 *gui.Window, e gui.WindowEvent) gui.Win
 					nox_xxx_gameSetNoMPFlag_4DB230(1)
 					mname := alloc.GoStringS(sv.MapNameBuf[:])
 					fbase := fmt.Sprintf("%s.map", mname)
-					v22, err := nox_client_checkSaveMapExistsTmp(fbase)
+					mapPath, err := nox_client_checkSaveMapExistsTmp(fbase)
 					if err != nil {
-						v22 = datapath.Maps(mname, fbase)
+						mapPath = datapath.Maps(mname, fbase)
 					}
-					nox_xxx_gameSetSoloSavePath_4DB270(v22)
+					nox_xxx_gameSetSoloSavePath_4DB270(mapPath)
 					noxServer.nox_xxx_gameSetMapPath_409D70(fbase)
 					legacy.Nox_xxx_mapLoadOrSaveMB_4DCC70(1)
-					v13, _ := sub41D090(alloc.GoStringS(sv.PathBuf[:]))
-					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(v13))
+					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))
+					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))
 				} else if sub4D6F30() {
 					sub_4DCE60(int(sv.Stage))
 					noxServer.setQuestMapName(alloc.GoStringS(sv.MapNameBuf[:]))
-					v14, _ := sub41D090(alloc.GoStringS(sv.PathBuf[:]))
-					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(v14))
+					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))
+					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))
 				}
 				sub4A24C0(false)
-				sub_4A50A0()
-				nox_wnd_xxx_1307748.Func13Ptr = nil
+				startCharacterSelectionSlideOut_4A50A0()
+				characterSelectionAnimation_7139F8.Func13Ptr = nil
 			}
 		case 503:
-			v5, selected := saveListSelectedSlot(winCharListNames, len(nox_xxx_saves_arr))
+			slotIndex, selected := saveListSelectedSlot(characterSelectionDetailColumn_713A14, len(characterSelectionSaves_713A18))
 			if !selected {
 				break
 			}
-			sv := &nox_xxx_saves_arr[v5]
+			sv := &characterSelectionSaves_713A18[slotIndex]
 			spath := alloc.GoStringS(sv.PathBuf[:])
 			var (
-				v17     func()
-				v16     gui.DialogFlags
-				v6, v15 string
+				confirmDeletion            func()
+				dialogFlags                gui.DialogFlags
+				dialogTitle, dialogMessage string
 			)
-			*memmap.PtrInt32(0x5D4594, 1307772) = int32(v5)
+			*memmap.PtrInt32(0x5D4594, 1307772) = int32(slotIndex)
 			npath := datapath.SaveNameFromPath(spath)
-			nox_savegame_name_1307752 = npath
-			if noxflags.HasGame(noxflags.GameModeCoop) && nox_savegame_name_1307752 == common.SaveAuto {
+			saveNamePendingDeletion_7139FC = npath
+			if noxflags.HasGame(noxflags.GameModeCoop) && saveNamePendingDeletion_7139FC == common.SaveAuto {
 				clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
-				v17 = nil
-				v16 = 33
-				v15 = strMan.GetStringInFile("GUISave.c:AutoSaveDeleteNotAllowed", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-				v6 = strMan.GetStringInFile("GUISave.c:AutoSaveDeleteTitle", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+				confirmDeletion = nil
+				dialogFlags = 33
+				dialogMessage = strMan.GetStringInFile("GUISave.c:AutoSaveDeleteNotAllowed", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+				dialogTitle = strMan.GetStringInFile("GUISave.c:AutoSaveDeleteTitle", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 			} else {
 				if spath == "" {
 					clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
 					clientPlaySoundSpecial(sound.SoundShellClick, 100)
 					return gui.RawEventResp(1)
 				}
-				v17 = sub_4A5C70
-				v16 = 56
+				confirmDeletion = deleteSelectedSave_4A5C70
+				dialogFlags = 56
 				if noxflags.HasGame(noxflags.GameModeCoop) {
-					v15 = strMan.GetStringInFile("GUISave.c:DeleteSaveMessage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-					v6 = strMan.GetStringInFile("GUISave.c:DeleteSaveTitle", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+					dialogMessage = strMan.GetStringInFile("GUISave.c:DeleteSaveMessage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+					dialogTitle = strMan.GetStringInFile("GUISave.c:DeleteSaveTitle", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 				} else {
-					v15 = strMan.GetStringInFile("GUISave.c:DeleteCharacterMessage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
-					v6 = strMan.GetStringInFile("GUISave.c:DeleteCharacterTitle", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+					dialogMessage = strMan.GetStringInFile("GUISave.c:DeleteCharacterMessage", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
+					dialogTitle = strMan.GetStringInFile("GUISave.c:DeleteCharacterTitle", "C:\\NoxPost\\src\\client\\shell\\selchar.c")
 				}
 			}
-			NewDialogWindow(nil, v6, v15, v16, v17, nil)
+			NewDialogWindow(nil, dialogTitle, dialogMessage, dialogFlags, confirmDeletion, nil)
 		case 504, 505:
 			ev2 := &WindowEvent0x4000{Win: e.Win}
-			winCharList.Func94(ev2)
-			winCharListNames.Func94(ev2)
-			winCharListStyle.Func94(ev2)
+			characterSelectionList_7139F4.Func94(ev2)
+			characterSelectionDetailColumn_713A14.Func94(ev2)
+			characterSelectionDescriptionColumn_713A0C.Func94(ev2)
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		return gui.RawEventResp(1)
@@ -793,7 +794,7 @@ func nox_xxx_windowSelCharProc_4A5710(a1 *gui.Window, e gui.WindowEvent) gui.Win
 	return nil
 }
 
-func sub41D090(path string) (uint32, error) {
+func readFirstSaveScriptObjectID_41D090(path string) (uint32, error) {
 	cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, crypt.SaveKey)
 	if err != nil {
 		return 0, err
@@ -807,74 +808,74 @@ func sub41D090(path string) (uint32, error) {
 		} else if err != nil {
 			return 0, err
 		}
-		a1 := binary.LittleEndian.Uint32(buf[:])
-		if a1 == 0 {
+		sectionID := binary.LittleEndian.Uint32(buf[:])
+		if sectionID == 0 {
 			return 0, nil
 		}
 		cf.ReadMaybeAlign(buf[:4])
-		v3 := binary.LittleEndian.Uint32(buf[:])
-		if a1 == 10 {
-			return sub_41D110(cf)
+		sectionSize := binary.LittleEndian.Uint32(buf[:])
+		if sectionID == 10 {
+			return readSaveScriptObjectIDSection_41D110(cf)
 		}
-		cf.Seek(int64(v3), io.SeekCurrent)
+		cf.Seek(int64(sectionSize), io.SeekCurrent)
 	}
 }
 
-func sub_41D110(cf *cryptfile.CryptFile) (uint32, error) {
+func readSaveScriptObjectIDSection_41D110(cf *cryptfile.CryptFile) (uint32, error) {
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		return 0, nil
 	}
 	var buf [4]byte
-	v2 := uint16(5)
-	binary.LittleEndian.PutUint16(buf[:], v2)
+	sectionVersion := uint16(5)
+	binary.LittleEndian.PutUint16(buf[:], sectionVersion)
 	_, err := cf.ReadWrite(buf[:2])
-	v2 = binary.LittleEndian.Uint16(buf[:])
-	if int16(v2) <= 5 && int16(v2) >= 5 {
+	sectionVersion = binary.LittleEndian.Uint16(buf[:])
+	if int16(sectionVersion) <= 5 && int16(sectionVersion) >= 5 {
 		buf = [4]byte{}
 		_, err = cf.ReadWrite(buf[:4])
-		v3 := binary.LittleEndian.Uint32(buf[:])
-		return v3, err
+		firstScriptObjectID := binary.LittleEndian.Uint32(buf[:])
+		return firstScriptObjectID, err
 	}
-	return uint32(v2), err
+	return uint32(sectionVersion), err
 }
 
-func nox_savegame_sub_46C730() int {
-	win := newWindowFromFile(noxClient.GUI, "selchar.wnd", nox_savegame_sub_46C920)
-	dword_5d4594_1082856 = win
+func initCampaignSaveWindow_46C730() int {
+	win := newWindowFromFile(noxClient.GUI, "selchar.wnd", handleCampaignSaveWindow_46C920)
+	campaignSaveWindow_6DCB7C = win
 	if win == nil {
 		return 0
 	}
 	win.Flags |= 32
-	dword_5d4594_1082856.SetFunc93(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	campaignSaveWindow_6DCB7C.SetFunc93(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return gui.RawEventResp(1)
 	})
-	dword_5d4594_1082860 = dword_5d4594_1082856.ChildByID(510)
-	dword_5d4594_1082864 = dword_5d4594_1082856.ChildByID(511)
-	dword_5d4594_1082868 = dword_5d4594_1082856.ChildByID(512)
-	dword_5d4594_1082860.SetFunc94(nox_savegame_sub_46C920)
-	dword_5d4594_1082864.SetParent(dword_5d4594_1082860)
-	dword_5d4594_1082868.SetParent(dword_5d4594_1082860)
-	swin1 := dword_5d4594_1082856.ChildByID(501)
-	swin2 := dword_5d4594_1082856.ChildByID(502)
-	dword_5d4594_1082880 = dword_5d4594_1082856.ChildByID(503)
-	v1 := dword_5d4594_1082856.ChildByID(504)
-	v1.Hide()
-	v2 := dword_5d4594_1082856.ChildByID(505)
-	v2.Hide()
+	campaignSaveList_6DCB80 = campaignSaveWindow_6DCB7C.ChildByID(510)
+	campaignSaveDateColumn_6DCB84 = campaignSaveWindow_6DCB7C.ChildByID(511)
+	campaignSaveDescriptionColumn_6DCB88 = campaignSaveWindow_6DCB7C.ChildByID(512)
+	campaignSaveList_6DCB80.SetFunc94(handleCampaignSaveWindow_46C920)
+	campaignSaveDateColumn_6DCB84.SetParent(campaignSaveList_6DCB80)
+	campaignSaveDescriptionColumn_6DCB88.SetParent(campaignSaveList_6DCB80)
+	saveButton := campaignSaveWindow_6DCB7C.ChildByID(501)
+	loadButton := campaignSaveWindow_6DCB7C.ChildByID(502)
+	campaignSaveCloseButton_6DCB94 = campaignSaveWindow_6DCB7C.ChildByID(503)
+	scrollUp := campaignSaveWindow_6DCB7C.ChildByID(504)
+	scrollUp.Hide()
+	scrollDown := campaignSaveWindow_6DCB7C.ChildByID(505)
+	scrollDown.Hide()
 	for i := uint(500); i <= 512; i++ {
-		if v4 := dword_5d4594_1082856.ChildByID(i); v4 != nil {
-			v4.Flags |= 1024
+		if child := campaignSaveWindow_6DCB7C.ChildByID(i); child != nil {
+			child.Flags |= 1024
 		}
 	}
-	v5 := strMan.GetStringInFile("SaveGUISave", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-	sub_46AEE0(swin1, v5)
-	v6 := strMan.GetStringInFile("SaveGUILoad", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-	sub_46AEE0(swin2, v6)
-	dword_5d4594_1082856.SetPos(image.Point{
-		X: (nox_win_width - dword_5d4594_1082856.Size().X) / 2,
+	saveLabel := strMan.GetStringInFile("SaveGUISave", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+	sub_46AEE0(saveButton, saveLabel)
+	loadLabel := strMan.GetStringInFile("SaveGUILoad", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+	sub_46AEE0(loadButton, loadLabel)
+	campaignSaveWindow_6DCB7C.SetPos(image.Point{
+		X: (nox_win_width - campaignSaveWindow_6DCB7C.Size().X) / 2,
 	})
-	dword_5d4594_1082856.Hide()
-	legacy.Nox_xxx_wnd_46ABB0(dword_5d4594_1082856, 0)
+	campaignSaveWindow_6DCB7C.Hide()
+	legacy.Nox_xxx_wnd_46ABB0(campaignSaveWindow_6DCB7C, 0)
 	return 1
 }
 
@@ -893,42 +894,42 @@ func saveListSelectedSlot(list *gui.Window, count int) (int, bool) {
 	return ind, ind >= 0 && ind < count
 }
 
-func nox_savegame_sub_46C920(win1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func handleCampaignSaveWindow_46C920(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	c := noxClient
 	switch ev := ev.(type) {
 	case *WindowEvent0x4010:
 		ev2 := gui.AsWindowEvent(0x4013, ev.Val, 0)
-		dword_5d4594_1082860.Func94(ev2)
-		dword_5d4594_1082864.Func94(ev2)
-		dword_5d4594_1082868.Func94(ev2)
+		campaignSaveList_6DCB80.Func94(ev2)
+		campaignSaveDateColumn_6DCB84.Func94(ev2)
+		campaignSaveDescriptionColumn_6DCB88.Func94(ev2)
 		return nil
 	case *WindowEvent0x4007:
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
 		switch ev.Win.ID() {
 		case 501:
-			saveNum, selected := saveListSelectedSlot(dword_5d4594_1082864, len(nox_savegame_arr_1064948))
+			saveNum, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
 			if !selected {
 				return nil
 			}
-			v9 := c.ClientPlayerUnit().Flags()
-			if (v9 & 0x8000) != 0 {
-				v10 := win1.ChildByID(501)
-				legacy.Nox_xxx_wnd_46ABB0(v10, 0)
+			playerFlags := c.ClientPlayerUnit().Flags()
+			if (playerFlags & 0x8000) != 0 {
+				saveButton := window.ChildByID(501)
+				legacy.Nox_xxx_wnd_46ABB0(saveButton, 0)
 				return nil
 			}
-			if alloc.GoStringS(nox_savegame_arr_1064948[saveNum].PathBuf[:]) != "" {
-				path := datapath.SaveNameFromPath(alloc.GoStringS(nox_savegame_arr_1064948[saveNum].PathBuf[:]))
+			if alloc.GoStringS(campaignSaveSlots_6D8588[saveNum].PathBuf[:]) != "" {
+				path := datapath.SaveNameFromPath(alloc.GoStringS(campaignSaveSlots_6D8588[saveNum].PathBuf[:]))
 				pathArr := memmap.PtrT[[16]byte](0x5D4594, 1082840)
 				alloc.StrCopy(pathArr[:], path)
-				dword_5d4594_1082856.Capture(false)
+				campaignSaveWindow_6DCB7C.Capture(false)
 				msg := strMan.GetStringInFile("GUISave.c:OverwriteSaveMessage", "GUISave.c")
 				title := strMan.GetStringInFile("GUISave.c:OverwriteSaveTitle", "GUISave.c")
-				NewDialogWindow(dword_5d4594_1082856, title, msg, gui.DialogYesButton|gui.DialogNoButton|gui.DialogFlag6, func() {
+				NewDialogWindow(campaignSaveWindow_6DCB7C, title, msg, gui.DialogYesButton|gui.DialogNoButton|gui.DialogFlag6, func() {
 					name := alloc.GoStringS(pathArr[:])
 					SaveCoop(name)
-					sub_46D6F0()
+					hideCampaignSaveWindow_46D6F0()
 				}, func() {
-					dword_5d4594_1082856.Capture(true)
+					campaignSaveWindow_6DCB7C.Capture(true)
 				})
 				return nil
 			}
@@ -937,18 +938,18 @@ func nox_savegame_sub_46C920(win1 *gui.Window, ev gui.WindowEvent) gui.WindowEve
 				name = fmt.Sprintf(common.SaveFormat, saveNum)
 			}
 			SaveCoop(name)
-			sub_46D6F0()
+			hideCampaignSaveWindow_46D6F0()
 			return nil
 		case 502:
-			v6, selected := saveListSelectedSlot(dword_5d4594_1082864, len(nox_savegame_arr_1064948))
-			if selected && alloc.GoStringS(nox_savegame_arr_1064948[v6].PathBuf[:]) != "" {
+			slotIndex, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
+			if selected && alloc.GoStringS(campaignSaveSlots_6D8588[slotIndex].PathBuf[:]) != "" {
 				if legacy.Nox_xxx_playerAnimCheck_4372B0() != 0 {
-					nox_savegame_sub_46CBD0()
+					loadSelectedCampaignSave_46CBD0()
 					return nil
 				}
-				v12 := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-				v7 := strMan.GetStringInFile("SelChar.c:LoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-				NewDialogWindow(nil, v7, v12, 24, nox_savegame_sub_46CBD0, sub_44A400)
+				confirmLoadMessage := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+				loadTitle := strMan.GetStringInFile("SelChar.c:LoadLabel", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
+				NewDialogWindow(nil, loadTitle, confirmLoadMessage, 24, loadSelectedCampaignSave_46CBD0, dismissActiveDialog_44A400)
 				return nil
 			}
 			clientPlaySoundSpecial(sound.SoundNoCanDo, 100)
@@ -959,10 +960,10 @@ func nox_savegame_sub_46C920(win1 *gui.Window, ev gui.WindowEvent) gui.WindowEve
 				sub_43DDA0()
 				nox_game_exit_xxx2()
 				sub_446060()
-				sub_46D6F0()
+				hideCampaignSaveWindow_46D6F0()
 				return nil
 			}
-			sub_46D6F0()
+			hideCampaignSaveWindow_46D6F0()
 			return nil
 		}
 		return nil
@@ -970,31 +971,31 @@ func nox_savegame_sub_46C920(win1 *gui.Window, ev gui.WindowEvent) gui.WindowEve
 	return nil
 }
 
-func nox_savegame_sub_46CBD0() {
-	i, selected := saveListSelectedSlot(dword_5d4594_1082864, len(nox_savegame_arr_1064948))
+func loadSelectedCampaignSave_46CBD0() {
+	i, selected := saveListSelectedSlot(campaignSaveDateColumn_6DCB84, len(campaignSaveSlots_6D8588))
 	if !selected {
 		return
 	}
-	if alloc.GoStringS(nox_savegame_arr_1064948[i].PathBuf[:]) == "" {
+	if alloc.GoStringS(campaignSaveSlots_6D8588[i].PathBuf[:]) == "" {
 		return
 	}
-	v3 := datapath.SaveNameFromPath(alloc.GoStringS(nox_savegame_arr_1064948[i].PathBuf[:]))
-	if !clientLoadCoopGame(v3) {
-		v1 := strMan.GetStringInFile("SaveErrorTitle", "GUISave.c")
-		NewDialogWindow(nil, v1, v1, gui.DialogOKButton|gui.DialogFlag6, nil, nil)
+	saveName := datapath.SaveNameFromPath(alloc.GoStringS(campaignSaveSlots_6D8588[i].PathBuf[:]))
+	if !clientLoadCoopGame(saveName) {
+		errorTitle := strMan.GetStringInFile("SaveErrorTitle", "GUISave.c")
+		NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogFlag6, nil, nil)
 	}
 	if sub_450560() {
 		sub_4505B0()
 	}
-	sub_44A400()
-	sub_46D6F0()
+	dismissActiveDialog_44A400()
+	hideCampaignSaveWindow_46D6F0()
 }
 
 func sub_4505B0() {
 	sub_450580()
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
-	v0 := int(nox_client_getIntroScreenDuration_44E3B0())
-	noxClient.r.FadeInScreen(v0, true, sub_44E320)
+	fadeDuration := int(nox_client_getIntroScreenDuration_44E3B0())
+	noxClient.r.FadeInScreen(fadeDuration, true, sub_44E320)
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(1)
 }
 
@@ -1025,9 +1026,9 @@ func sub_4DCBD0(a1 int) {
 	*memmap.PtrUint32(0x5D4594, 1563076) = uint32(a1)
 }
 
-func sub_46CCB0() {
-	dword_5d4594_1082856.Destroy()
-	dword_5d4594_1082856 = nil
-	dword_5d4594_1082864 = nil
-	dword_5d4594_1082868 = nil
+func destroyCampaignSaveWindow_46CCB0() {
+	campaignSaveWindow_6DCB7C.Destroy()
+	campaignSaveWindow_6DCB7C = nil
+	campaignSaveDateColumn_6DCB84 = nil
+	campaignSaveDescriptionColumn_6DCB88 = nil
 }

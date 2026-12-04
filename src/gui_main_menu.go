@@ -223,7 +223,7 @@ func sub_44E320() {
 	c.r.FadeOutScreen(v0, true, func() {
 		sub_450580()
 		legacy.Set_dword_5d4594_831260(0)
-		sub_413A00(0)
+		setCoopPaused_413A00(0)
 	})
 }
 
@@ -503,7 +503,7 @@ func nox_xxx_windowMainMenuProc_4A1DC0(a1 *gui.Window, ev gui.WindowEvent) gui.W
 				}
 				if legacy.Nox_client_countSaveFiles_4DC550() != 0 {
 					legacy.Sub_4A7A70(1)
-					_ = nox_game_showSelChar_4A4DB0
+					_ = showCharacterSelectionLegacy_4A4DB0
 					winMainMenuAnimTop.Func13Ptr = unsafe.Pointer(legacy.Get_nox_game_showSelChar_4A4DB0())
 				} else {
 					legacy.Sub_4A7A70(0)

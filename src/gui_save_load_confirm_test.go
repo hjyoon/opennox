@@ -8,9 +8,9 @@ import (
 )
 
 func TestSaveLoadConfirmRejectsUnavailableSlot(t *testing.T) {
-	oldList, oldSlots := dword_5d4594_1082864, nox_savegame_arr_1064948
+	oldList, oldSlots := campaignSaveDateColumn_6DCB84, campaignSaveSlots_6D8588
 	t.Cleanup(func() {
-		dword_5d4594_1082864, nox_savegame_arr_1064948 = oldList, oldSlots
+		campaignSaveDateColumn_6DCB84, campaignSaveSlots_6D8588 = oldList, oldSlots
 	})
 	g := gui.NewHigh(nil)
 	t.Cleanup(g.DestroyAll)
@@ -25,17 +25,17 @@ func TestSaveLoadConfirmRejectsUnavailableSlot(t *testing.T) {
 		{name: "nil response", nilReply: true},
 		{name: "unselected", index: -1},
 		{name: "negative", index: -2},
-		{name: "past slots", index: NOX_SAVEGAME_XXX_MAX},
+		{name: "past slots", index: maxSaveSlots},
 		{name: "large index", index: 1 << 30},
 		{name: "empty first manual slot", index: 1},
-		{name: "empty last manual slot", index: NOX_SAVEGAME_XXX_MAX - 1},
+		{name: "empty last manual slot", index: maxSaveSlots - 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			nox_savegame_arr_1064948 = [NOX_SAVEGAME_XXX_MAX]server.SaveGameInfo{}
+			campaignSaveSlots_6D8588 = [maxSaveSlots]server.SaveGameInfo{}
 			// Selecting an empty manual slot must not fall back to a populated
 			// AUTOSAVE. No client or loader is installed in this unit test.
-			copy(nox_savegame_arr_1064948[0].PathBuf[:], "Save/AUTOSAVE/Player.plr")
-			before := nox_savegame_arr_1064948
+			copy(campaignSaveSlots_6D8588[0].PathBuf[:], "Save/AUTOSAVE/Player.plr")
+			before := campaignSaveSlots_6D8588
 			calls := 0
 			win.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 				calls++
@@ -48,16 +48,16 @@ func TestSaveLoadConfirmRejectsUnavailableSlot(t *testing.T) {
 				}
 				return gui.RawEventResp(uintptr(uint32(int32(tc.index))))
 			})
-			dword_5d4594_1082864 = win
+			campaignSaveDateColumn_6DCB84 = win
 			if tc.missing {
-				dword_5d4594_1082864 = nil
+				campaignSaveDateColumn_6DCB84 = nil
 			}
-			nox_savegame_sub_46CBD0()
+			loadSelectedCampaignSave_46CBD0()
 			wantCalls := 1
 			if tc.missing {
 				wantCalls = 0
 			}
-			if calls != wantCalls || nox_savegame_arr_1064948 != before {
+			if calls != wantCalls || campaignSaveSlots_6D8588 != before {
 				t.Fatalf("rejected selection changed saves or query count: calls=%d, want=%d", calls, wantCalls)
 			}
 		})

@@ -14,7 +14,7 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 	t.Cleanup(g.DestroyAll)
 	draw := gui.WindowData{Style: gui.StyleScrollListBox | gui.StyleMouseTrack}
 	win := gui.NewScrollListBoxRaw(g, nil, gui.StatusEnabled, 0, 0, 200, 300, &draw,
-		&gui.ScrollListBoxData{Capacity: NOX_SAVEGAME_XXX_MAX, LineHeight: 17})
+		&gui.ScrollListBoxData{Capacity: maxSaveSlots, LineHeight: 17})
 	if win == nil {
 		t.Fatal("native save list constructor returned nil")
 	}
@@ -27,16 +27,16 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 			t.Fatalf("LP64 slider offset=%d, want the former PE32 selection offset 48", unsafe.Offsetof(d.ScrollSlider))
 		}
 	}
-	for i := range NOX_SAVEGAME_XXX_MAX {
+	for i := range maxSaveSlots {
 		win.Func94(&WindowEvent0x400d{Str: fmt.Sprintf("slot %d", i), Val: -1})
 	}
-	if ind, ok := saveListSelectedSlot(win, NOX_SAVEGAME_XXX_MAX); ind != -1 || ok {
+	if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != -1 || ok {
 		t.Fatalf("unselected list = (%d, %t), want (-1, false)", ind, ok)
 	}
-	for _, selected := range []int{0, 1, NOX_SAVEGAME_XXX_MAX - 1} {
+	for _, selected := range []int{0, 1, maxSaveSlots - 1} {
 		win.Func94(gui.AsWindowEvent(0x4013, uintptr(selected), 0))
 		before := *d
-		if ind, ok := saveListSelectedSlot(win, NOX_SAVEGAME_XXX_MAX); ind != selected || !ok {
+		if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != selected || !ok {
 			t.Fatalf("native selected slot = (%d, %t), want (%d, true)", ind, ok, selected)
 		}
 		if *d != before {
@@ -49,7 +49,7 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 	d.ScrollSlider = unsafe.Pointer(slider)
 	t.Cleanup(func() { d.ScrollSlider = nil })
 	win.Func94(gui.AsWindowEvent(0x4013, 1, 0))
-	if ind, ok := saveListSelectedSlot(win, NOX_SAVEGAME_XXX_MAX); ind != 1 || !ok {
+	if ind, ok := saveListSelectedSlot(win, maxSaveSlots); ind != 1 || !ok {
 		t.Fatalf("native slot with slider pointer = (%d, %t), want (1, true)", ind, ok)
 	}
 	if slider.Size() != image.Pt(10, 10) {
@@ -61,13 +61,13 @@ func TestSaveListSelectedSlotNative(t *testing.T) {
 }
 
 func TestSaveListSelectedSlotBounds(t *testing.T) {
-	if ind, ok := saveListSelectedSlot(nil, NOX_SAVEGAME_XXX_MAX); ind != -1 || ok {
+	if ind, ok := saveListSelectedSlot(nil, maxSaveSlots); ind != -1 || ok {
 		t.Fatalf("nil list = (%d, %t), want (-1, false)", ind, ok)
 	}
 	g := gui.NewHigh(nil)
 	t.Cleanup(g.DestroyAll)
 	win := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 10, 10, nil)
-	for _, value := range []int{-2, -1, 0, 1, NOX_SAVEGAME_XXX_MAX - 1, NOX_SAVEGAME_XXX_MAX, 1 << 30} {
+	for _, value := range []int{-2, -1, 0, 1, maxSaveSlots - 1, maxSaveSlots, 1 << 30} {
 		calls := 0
 		win.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			calls++
@@ -77,7 +77,7 @@ func TestSaveListSelectedSlotBounds(t *testing.T) {
 			}
 			return gui.RawEventResp(uintptr(uint32(int32(value))))
 		})
-		for _, count := range []int{-1, 0, 1, NOX_SAVEGAME_XXX_MAX} {
+		for _, count := range []int{-1, 0, 1, maxSaveSlots} {
 			before := calls
 			ind, ok := saveListSelectedSlot(win, count)
 			want := value >= 0 && value < count
@@ -87,11 +87,11 @@ func TestSaveListSelectedSlotBounds(t *testing.T) {
 		}
 	}
 	win.SetFunc94(nil)
-	if _, ok := saveListSelectedSlot(win, NOX_SAVEGAME_XXX_MAX); ok {
+	if _, ok := saveListSelectedSlot(win, maxSaveSlots); ok {
 		t.Fatal("nil native response was treated as autosave slot 0")
 	}
 	win.Destroy()
-	if _, ok := saveListSelectedSlot(win, NOX_SAVEGAME_XXX_MAX); ok {
+	if _, ok := saveListSelectedSlot(win, maxSaveSlots); ok {
 		t.Fatal("destroyed list was treated as autosave slot 0")
 	}
 }

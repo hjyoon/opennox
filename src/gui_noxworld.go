@@ -725,7 +725,7 @@ func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
 	legacy.Sub_4D6F80(0)
 	noxServer.SetUpdateFunc2(noxWorldPoll)
 	sub4A24C0(true)
-	sub_4A1BE0(0)
+	setOptionsBackEnabled_4A1BE0(0)
 	gui.FocusMainBg()
 	clientPlaySoundSpecial(sound.SoundShellSlideIn, 100)
 }
@@ -786,7 +786,7 @@ func (st *noxWorldNativeState) autoRefreshDue(now uint64) bool {
 
 func (st *noxWorldNativeState) closeRefreshDialog() {
 	if st.refreshDialog != nil && st.refreshDialog == nox_gui_curDialog_830224 && dword_5d4594_830228 == st.root {
-		sub_44A400()
+		dismissActiveDialog_44A400()
 	}
 	st.refreshDialog = nil
 	st.refreshDrawPending = false
@@ -892,7 +892,7 @@ func showNoxWorldPlayerSelection(quest bool) error {
 	}
 	if hasPlayer {
 		legacy.Sub_4A7A70(1)
-		if nox_game_showSelChar_4A4DB0() == 0 {
+		if showCharacterSelectionLegacy_4A4DB0() == 0 {
 			return errors.New("cannot show character selection")
 		}
 		return nil
@@ -1054,7 +1054,7 @@ func noxGameShowGameSelNative() int {
 
 	noxClient.GameAddStateCode(client.StateServerList)
 	sub4A24C0(true)
-	sub_4A1BE0(0)
+	setOptionsBackEnabled_4A1BE0(0)
 	gui.FocusMainBg()
 	// GAME.EXE 4379F0 handles request 1 by entering create mode, setting
 	// Quest mode, and clicking map region (408, 239). The native host path
@@ -1202,7 +1202,7 @@ func closeNoxWorldToPreviousMenu() {
 	sub_554D10()
 	// GAME.EXE keeps the MainBG loading label hidden on a menu return.
 	sub4A24C0(true)
-	sub_4A1BE0(1)
+	setOptionsBackEnabled_4A1BE0(1)
 	gui.SetAnimGlobalState(gui.AnimInDone)
 	if noxClient.GameGetStateCode() == westwoodLobbyState {
 		if noxClient.GameStateSwitch() {
@@ -1349,7 +1349,7 @@ func sub_438770_waitList() {
 			Version: uint32(noxWorldServerProtocolVersion(g)),
 		})
 	}
-	sub_44A400()
+	dismissActiveDialog_44A400()
 	legacy.Sub_4379C0()
 	legacy.RefreshLobbyMapRows_4A0360()
 	dword_5d4594_815060 = 1
@@ -1544,7 +1544,7 @@ func sub_4373A0() {
 		} else {
 			c.nox_game_checkStateSwitch_43C1E0()
 			legacy.Sub_49FF20()
-			sub_4A1BE0(1)
+			setOptionsBackEnabled_4A1BE0(1)
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 		}
 	} else if legacy.Get_nox_game_createOrJoin_815048() == 1 {

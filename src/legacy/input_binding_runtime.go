@@ -336,7 +336,7 @@ func sub4C35B0(cancel bool) int32 {
 	if !inGameInputBindingsVisible() {
 		return 0
 	}
-	Sub_413A00(0)
+	SetCoopPaused_413A00(0)
 	if cancel {
 		gameInputBindingRoot.Hide()
 	} else {

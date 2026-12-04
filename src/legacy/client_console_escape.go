@@ -39,7 +39,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 	closed = closeClientVoteWindow() != 0 || closed
 	closed = closeInGameOptions(true) || closed
 	closed = sub4C35B0(true) != 0 || closed
-	if Sub_46D6F0() != 0 || closed {
+	if HideCampaignSaveWindow_46D6F0() != 0 || closed {
 		return
 	}
 	if Nox_xxx_game_4DCCB0() != 0 {

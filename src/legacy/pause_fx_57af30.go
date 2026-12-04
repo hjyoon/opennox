@@ -163,9 +163,9 @@ func pauseFXNativeRuntime57AF30() pauseFXRuntime57AF30 {
 		},
 		setPause: func(pause bool) {
 			if pause {
-				Sub_413A00(1)
+				SetCoopPaused_413A00(1)
 			} else {
-				Sub_413A00(0)
+				SetCoopPaused_413A00(0)
 			}
 		},
 		ticks: PlatformTicks,
@@ -202,4 +202,4 @@ func PauseFXStart57AF30(unit *server.Object, mode int32) {
 	pauseFXStartCall57AF30(unit, mode)
 }
 
-var Sub_413A00 func(pause int)
+var SetCoopPaused_413A00 func(pause int)

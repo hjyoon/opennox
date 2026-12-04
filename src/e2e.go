@@ -723,7 +723,7 @@ func (sc *e2eScenario) WaitForcedCoopAutosave(name string) {
 		// cooperative map-entry autosave delay is active. Release that input
 		// pause and let the normal server save path finish and clear its gate.
 		sub_413980(0)
-		sub_413A00(0)
+		setCoopPaused_413A00(0)
 		e2eLog.Printf("FORCED MAP AUTOSAVE: resumed frame=%d", noxServer.Frame())
 	})
 	sc.addWhen(0, name, 1200, func() bool {
@@ -7662,14 +7662,14 @@ func (sc *e2eScenario) WaitDeathScreen(name string) {
 
 func (sc *e2eScenario) ClickSaveLoad(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
-		win := dword_5d4594_1082856
+		win := campaignSaveWindow_6DCB7C
 		if win == nil || win.GetFlags().IsHidden() {
 			return false
 		}
 		load := win.ChildByID(502)
 		return load != nil && !load.GetFlags().IsHidden() && load.GetFlags().IsEnabled()
 	}, func() {
-		win := dword_5d4594_1082856
+		win := campaignSaveWindow_6DCB7C
 		if win == nil {
 			e2eError(fmt.Errorf("save/load window is unavailable"))
 			return
@@ -7682,7 +7682,7 @@ func (sc *e2eScenario) ClickSaveLoad(name string) {
 		size := load.Size()
 		pos := load.GlobalPos().Add(image.Pt(size.X/2, size.Y/2))
 		selected := int32(-1)
-		if list := dword_5d4594_1082864; list != nil && list.WidgetData != nil {
+		if list := campaignSaveDateColumn_6DCB84; list != nil && list.WidgetData != nil {
 			selected = *(*int32)(unsafe.Add(list.WidgetData, 48))
 		}
 		e2eLog.Printf("SAVE/LOAD CLICK: load point=%v window=%v size=%v selected=%d", pos, win.GlobalPos(), win.Size(), selected)
@@ -9268,21 +9268,21 @@ func (sc *e2eScenario) Save(name string, hashes map[string]string) {
 
 func (sc *e2eScenario) AssertCoopAutosaveSelected(mapName, className, name string) {
 	sc.add(0, name, func() {
-		if winSelSave == nil || winCharList == nil {
+		if characterSelectionWindow_713A08 == nil || characterSelectionList_7139F4 == nil {
 			e2eError(fmt.Errorf("coop save selection window is unavailable"))
 			return
 		}
-		if len(nox_xxx_saves_arr) != NOX_SAVEGAME_XXX_MAX {
-			e2eError(fmt.Errorf("coop save slots = %d, want %d", len(nox_xxx_saves_arr), NOX_SAVEGAME_XXX_MAX))
+		if len(characterSelectionSaves_713A18) != maxSaveSlots {
+			e2eError(fmt.Errorf("coop save slots = %d, want %d", len(characterSelectionSaves_713A18), maxSaveSlots))
 			return
 		}
-		sv := &nox_xxx_saves_arr[0]
+		sv := &characterSelectionSaves_713A18[0]
 		path := sv.Path()
 		if path == "" || datapath.SaveNameFromPath(path) != common.SaveAuto {
 			e2eError(fmt.Errorf("coop autosave path = %q, want %q slot", path, common.SaveAuto))
 			return
 		}
-		if latest := nox_savegame_findLatestSave_46CDC0(nox_xxx_saves_arr); latest != 0 {
+		if latest := newestCampaignSaveSlot_46CDC0(characterSelectionSaves_713A18); latest != 0 {
 			e2eError(fmt.Errorf("latest coop save slot = %d, want autosave slot 0", latest))
 			return
 		}

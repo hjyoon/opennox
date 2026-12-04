@@ -60,7 +60,7 @@ func init() {
 	gui.RegisterState(client.StateMainMenu, "MainMenu", nox_game_showMainMenu4A1C00)
 	gui.RegisterState(client.StateCharSelect, "CharSelect", func() bool {
 		legacy.Sub_4A7A70(1)
-		return nox_game_showSelChar4A4DB0()
+		return showCharacterSelection_4A4DB0()
 	})
 	noxCmdShow.Register(&console.Command{
 		Token:  "game",
@@ -1025,7 +1025,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Sub_4C3760() == 0 {
 		return errors.New("sub_4C3760 failed")
 	}
-	if nox_savegame_sub_46C730() == 0 {
+	if initCampaignSaveWindow_46C730() == 0 {
 		return errors.New("nox_savegame_sub_46C730 failed")
 	}
 	if legacy.Sub_4C09D0() == 0 {
@@ -1378,7 +1378,7 @@ func sub_4DCC00() bool {
 
 func sub_413980(a1 int) {
 	if a1 != 0 {
-		sub_413A00(1)
+		setCoopPaused_413A00(1)
 		legacy.Set_dword_5d4594_251744(a1 + int(noxClient.GetInputSeq()))
 	} else {
 		legacy.Set_dword_5d4594_251744(0)
@@ -1390,7 +1390,7 @@ func sub_4139C0() {
 		if int(noxClient.GetInputSeq()) >= int(legacy.Get_dword_5d4594_251744()) {
 			legacy.Set_dword_5d4594_251744(0)
 			if !sub_450560() {
-				sub_413A00(0)
+				setCoopPaused_413A00(0)
 			}
 		}
 	}
@@ -1420,7 +1420,7 @@ func (s *Server) Nox_xxx_mapDamageUnitsAround(pos types.Pointf, r1, r2 float32, 
 func sub_473840() {
 	guiCon.Enable(false)
 	legacy.Nox_gui_itemAmount_free_4C03E0()
-	sub_46CCB0()
+	destroyCampaignSaveWindow_46CCB0()
 	legacy.Sub_4AE3B0()
 	legacy.Sub_48D450()
 	legacy.Sub_4C4220()

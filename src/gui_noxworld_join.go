@@ -52,6 +52,6 @@ func noxWorldJoinDialogCancel() {
 	// GAME.EXE 43A07B closes the dialog and returns to the browser.
 	legacy.Set_dword_5d4594_815044(0)
 	legacy.SetClientJoinState_43AF90(0)
-	sub_44A400()
+	dismissActiveDialog_44A400()
 	noxGameShowGameSelNative()
 }

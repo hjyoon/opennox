@@ -11,11 +11,11 @@ import (
 )
 
 func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
-	oldList, oldSlots, oldName := winCharListNames, nox_xxx_saves_arr, nox_savegame_name_1307752
+	oldList, oldSlots, oldName := characterSelectionDetailColumn_713A14, characterSelectionSaves_713A18, saveNamePendingDeletion_7139FC
 	deleteIndex := memmap.PtrInt32(0x5D4594, 1307772)
 	oldDeleteIndex := *deleteIndex
 	t.Cleanup(func() {
-		winCharListNames, nox_xxx_saves_arr, nox_savegame_name_1307752 = oldList, oldSlots, oldName
+		characterSelectionDetailColumn_713A14, characterSelectionSaves_713A18, saveNamePendingDeletion_7139FC = oldList, oldSlots, oldName
 		*deleteIndex = oldDeleteIndex
 	})
 	g := gui.NewHigh(nil)
@@ -35,7 +35,7 @@ func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
 			{name: "nil response", nilReply: true},
 			{name: "unselected", index: -1},
 			{name: "negative", index: -2},
-			{name: "past slots", index: NOX_SAVEGAME_XXX_MAX},
+			{name: "past slots", index: maxSaveSlots},
 			{name: "large index", index: 1 << 30},
 			{name: "empty slot array", empty: true},
 			{name: "empty manual load slot", index: 1},
@@ -44,13 +44,13 @@ func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
 				continue // The original empty-delete path records the choice before rejecting it.
 			}
 			t.Run(fmt.Sprintf("%s button %d", tc.name, id), func(t *testing.T) {
-				nox_xxx_saves_arr = make([]server.SaveGameInfo, NOX_SAVEGAME_XXX_MAX)
-				copy(nox_xxx_saves_arr[0].PathBuf[:], "Save/AUTOSAVE/Player.plr")
+				characterSelectionSaves_713A18 = make([]server.SaveGameInfo, maxSaveSlots)
+				copy(characterSelectionSaves_713A18[0].PathBuf[:], "Save/AUTOSAVE/Player.plr")
 				if tc.empty {
-					nox_xxx_saves_arr = nil
+					characterSelectionSaves_713A18 = nil
 				}
-				before := slices.Clone(nox_xxx_saves_arr)
-				nox_savegame_name_1307752 = "unchanged delete choice"
+				before := slices.Clone(characterSelectionSaves_713A18)
+				saveNamePendingDeletion_7139FC = "unchanged delete choice"
 				*deleteIndex = 7
 				calls := 0
 				list.SetFunc94(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
@@ -64,17 +64,17 @@ func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
 					}
 					return gui.RawEventResp(uintptr(uint32(int32(tc.index))))
 				})
-				winCharListNames = list
+				characterSelectionDetailColumn_713A14 = list
 				if tc.missing {
-					winCharListNames = nil
+					characterSelectionDetailColumn_713A14 = nil
 				}
-				resp := nox_xxx_windowSelCharProc_4A5710(nil, &WindowEvent0x4007{Win: button})
+				resp := handleCharacterSelection_4A5710(nil, &WindowEvent0x4007{Win: button})
 				wantCalls := 1
 				if tc.missing || tc.empty {
 					wantCalls = 0
 				}
-				if gui.EventRespInt(resp) != 1 || calls != wantCalls || !slices.Equal(nox_xxx_saves_arr, before) ||
-					nox_savegame_name_1307752 != "unchanged delete choice" || *deleteIndex != 7 {
+				if gui.EventRespInt(resp) != 1 || calls != wantCalls || !slices.Equal(characterSelectionSaves_713A18, before) ||
+					saveNamePendingDeletion_7139FC != "unchanged delete choice" || *deleteIndex != 7 {
 					t.Fatal("rejected selection loaded/deleted a save, changed delete choice, or used an invalid query")
 				}
 			})

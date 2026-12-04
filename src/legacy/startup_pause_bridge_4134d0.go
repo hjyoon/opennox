@@ -51,7 +51,7 @@ func startupPauseDefaultService4134D0(site uint32, args []startupPauseArg4134D0)
 	case 0x413900:
 		return uint32(Nox_video_inFadeTransition_44E0D0())
 	case 0x4138ec, 0x413914:
-		Sub_413A00(int(int32(args[0].Word)))
+		SetCoopPaused_413A00(int(int32(args[0].Word)))
 	case 0x41392e, 0x413941:
 		kind := args[0].Word
 		identity := startupPauseCallback4134D0(kind)

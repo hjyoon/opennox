@@ -36,6 +36,6 @@ func Sub_45D810() {
 	setQuickbarRow(memmap.Int32(0x5D4594, 1046612))
 	if noxflags.HasGame(noxflags.GameFlag(2048)) {
 		pauseFXFinishCall57B0A0()
-		Sub_413A00(0)
+		SetCoopPaused_413A00(0)
 	}
 }

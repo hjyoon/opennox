@@ -27,7 +27,7 @@ func TestSaveSlotColorsDistinguishAutosave(t *testing.T) {
 			if flags&8 != 0 {
 				want = 10
 			}
-			if got := sub46CD70(&save); got != want {
+			if got := saveSlotColorIndex_46CD70(&save); got != want {
 				t.Errorf("path=%q flags=%d: color index=%d, want %d", path, flags, got, want)
 			}
 		}

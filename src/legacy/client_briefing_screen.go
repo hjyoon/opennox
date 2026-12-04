@@ -198,7 +198,7 @@ func handleBriefingInput(event int) int {
 		outer.Capture(false)
 		GetClient().Cli().GUI.Focus(nil)
 		legacyWords.dword_5d4594_831256 = 1
-		Nox_savegame_sub_46D580()
+		ShowCampaignSaveWindow_46D580()
 	}
 	briefingStorage.outer.SetFunc93(nil)
 	return 1
@@ -235,7 +235,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 		} else if legacyWords.dword_5d4594_831256 == 0 {
 			briefingStorage.outer.Capture(false)
 			legacyWords.dword_5d4594_831256 = 1
-			Nox_savegame_sub_46D580()
+			ShowCampaignSaveWindow_46D580()
 			briefingStorage.outer.SetFunc93(nil)
 		}
 		setBriefingFinishedDraw(win)
@@ -351,7 +351,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		if *seen != 0 {
 			outer.Capture(false)
 			legacyWords.dword_5d4594_831256 = 1
-			Nox_savegame_sub_46D580()
+			ShowCampaignSaveWindow_46D580()
 			outer.SetFunc93(nil)
 		} else {
 			legacyWords.dword_5d4594_831224 = 1

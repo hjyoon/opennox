@@ -52,7 +52,7 @@ func showEscapeSolo(menu *gui.Window) {
 		p := vote.Offs()
 		menu.ChildByID(9004).SetPos(image.Pt(int(int32(p.X)), int(int32(p.Y))))
 	}
-	Sub_413A00(1)
+	SetCoopPaused_413A00(1)
 	menu.SetSize(image.Pt(220, 285))
 }
 
@@ -102,7 +102,7 @@ func Sub_445C40() {
 		menu.Capture(false)
 		menu.Hide()
 		menu.Flags &^= gui.StatusEnabled
-		Sub_413A00(0)
+		SetCoopPaused_413A00(0)
 		return
 	}
 	if local := AsDrawableP(*memmap.PtrPtr(0x852978, 8)); local != nil && noxflags.HasGame(noxflags.GameModeCoop) {

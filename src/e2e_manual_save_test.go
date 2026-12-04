@@ -61,7 +61,7 @@ func TestE2EManualSaveSnapshot(t *testing.T) {
 	}
 	for _, edit := range []func(*e2eManualSaveSnapshot){
 		func(s *e2eManualSaveSnapshot) { s.Version = 0 },
-		func(s *e2eManualSaveSnapshot) { s.Slot = NOX_SAVEGAME_XXX_MAX },
+		func(s *e2eManualSaveSnapshot) { s.Slot = maxSaveSlots },
 		func(s *e2eManualSaveSnapshot) { s.Slot = 0 },
 		func(s *e2eManualSaveSnapshot) { s.Health = 0 },
 		func(s *e2eManualSaveSnapshot) { s.Health = s.MaxHealth + 1 },

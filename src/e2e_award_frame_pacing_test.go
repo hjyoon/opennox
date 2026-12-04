@@ -59,7 +59,7 @@ func TestE2EAwardFramePacingNeverInjectsPauseClockOrAwardResults(t *testing.T) {
 			}
 			calls[name]++
 			switch name {
-			case "Sleep", "LoopSleep", "RateWait", "SetRateLimit", "SetFrame", "IncFrame", "SetGame", "UnsetGame", "SetEngine", "UnsetEngine", "PauseFXStart57AF30", "Sub_57B0A0", "Sub_413A00", "SetPlayerState", "tick", "nox_ticks_reset_416D40":
+			case "Sleep", "LoopSleep", "RateWait", "SetRateLimit", "SetFrame", "IncFrame", "SetGame", "UnsetGame", "SetEngine", "UnsetEngine", "PauseFXStart57AF30", "Sub_57B0A0", "SetCoopPaused_413A00", "SetPlayerState", "tick", "nox_ticks_reset_416D40":
 				t.Errorf("observer injects pause/pacing outcome through %s", name)
 			}
 		}

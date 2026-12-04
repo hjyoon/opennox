@@ -108,7 +108,7 @@ func showWestwoodOnline() bool {
 	noxClient.GameAddStateCode(westwoodOnlineState)
 	// OptsBack.wnd draws above the login panel. GAME.EXE 44A560 enables
 	// the shared buttons and then disables Options for this screen.
-	sub_4A1BE0(1)
+	setOptionsBackEnabled_4A1BE0(1)
 	sub_4A1A40(0)
 	guiSetBackButtonText("OptsBack.wnd:Back")
 	gui.FocusMainBg()
@@ -308,7 +308,7 @@ func (st *westwoodOnlineScreen) chooseLoginServer(attempt *westwoodLoginAttempt,
 
 func (attempt *westwoodLoginAttempt) closeLegacyDialog() {
 	if attempt.legacyDialog != nil && attempt.legacyDialog == nox_gui_curDialog_830224 {
-		sub_44A400()
+		dismissActiveDialog_44A400()
 	}
 	attempt.legacyDialog = nil
 }

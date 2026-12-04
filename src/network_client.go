@@ -184,7 +184,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			nox_xxx_gameSetCliConnected(false)
 			legacy.Sub_49C7A0()
 			legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
-			sub_44A400()
+			dismissActiveDialog_44A400()
 		}
 		return 1 + read
 	case netmsg.MSG_JOIN_DATA:
@@ -373,7 +373,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			if p.Out == 1 {
 				c.Log.Info("fade out packet", "menu", p.Menu)
 				legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
-				sub_413A00(1)
+				setCoopPaused_413A00(1)
 			}
 			c.clientPacketFade(p.Menu == 1, p.Out == 1)
 		}

@@ -17,16 +17,16 @@ import (
 // 4A5649 insertion-position guard; headless coverage separately parses a real
 // Quest save and loads its default row without any selection input.
 func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
-	oldList, oldNames, oldStyle, oldWin := winCharList, winCharListNames, winCharListStyle, winSelSave
-	oldSaves, oldData, oldFlags := nox_xxx_saves_arr, datapath.Data(), noxflags.GetGame()
+	oldList, oldNames, oldStyle, oldWin := characterSelectionList_7139F4, characterSelectionDetailColumn_713A14, characterSelectionDescriptionColumn_713A0C, characterSelectionWindow_713A08
+	oldSaves, oldData, oldFlags := characterSelectionSaves_713A18, datapath.Data(), noxflags.GetGame()
 	oldCWD, err := ifs.Workdir()
 	if err != nil {
 		t.Fatal(err)
 	}
 	dataDir := t.TempDir()
 	t.Cleanup(func() {
-		winCharList, winCharListNames, winCharListStyle, winSelSave = oldList, oldNames, oldStyle, oldWin
-		nox_xxx_saves_arr = oldSaves
+		characterSelectionList_7139F4, characterSelectionDetailColumn_713A14, characterSelectionDescriptionColumn_713A0C, characterSelectionWindow_713A08 = oldList, oldNames, oldStyle, oldWin
+		characterSelectionSaves_713A18 = oldSaves
 		datapath.SetData(oldData)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
@@ -45,7 +45,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 		{name: "empty", wantNames: -1, wantStyle: -1},
 		{name: "one", nameRows: 1, styleRows: 1},
 		{name: "multiple", nameRows: 3, styleRows: 3},
-		{name: "full", nameRows: NOX_SAVEGAME_XXX_MAX, styleRows: NOX_SAVEGAME_XXX_MAX},
+		{name: "full", nameRows: maxSaveSlots, styleRows: maxSaveSlots},
 		{name: "reset existing selection", nameRows: 3, styleRows: 3, selectedLast: true},
 		{name: "zero insertion preserves selection", nameRows: 3, styleRows: 3, selectedLast: true, zeroInsert: true, wantNames: 2, wantStyle: 2},
 		{name: "zero insertion keeps unselected", nameRows: 3, styleRows: 3, zeroInsert: true, wantNames: -1, wantStyle: -1},
@@ -66,7 +66,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 			for i, rows := range []int{tc.nameRows, tc.nameRows, tc.styleRows} {
 				draw := gui.WindowData{Style: gui.StyleScrollListBox | gui.StyleMouseTrack}
 				list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 200, 300, &draw,
-					&gui.ScrollListBoxData{Capacity: NOX_SAVEGAME_XXX_MAX, LineHeight: 17})
+					&gui.ScrollListBoxData{Capacity: maxSaveSlots, LineHeight: 17})
 				if list == nil {
 					t.Fatal("native list construction failed")
 				}
@@ -98,8 +98,8 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 				data[i] = *d
 				items[i] = slices.Clone(unsafe.Slice(d.Items, int(d.Capacity)))
 			}
-			winSelSave, winCharList, winCharListNames, winCharListStyle = root, lists[0], lists[1], lists[2]
-			nox_xxx_findAutosaves_4A5150()
+			characterSelectionWindow_713A08, characterSelectionList_7139F4, characterSelectionDetailColumn_713A14, characterSelectionDescriptionColumn_713A0C = root, lists[0], lists[1], lists[2]
+			populateCharacterSelectionSaves_4A5150()
 			for i, want := range []int{tc.wantNames, tc.wantStyle} {
 				if got := gui.EventRespInt(lists[i+1].Func94(gui.AsWindowEvent(0x4014, 0, 0))); got != want {
 					t.Errorf("column %d default selection=%d, want %d", i+1, got, want)
@@ -112,7 +112,7 @@ func TestSaveCharacterDefaultSelectionNative(t *testing.T) {
 				}
 			}
 			if !buttons[501].GetFlags().IsEnabled() || buttons[502].GetFlags().IsEnabled() || buttons[503].GetFlags().IsEnabled() ||
-				nox_xxx_saves_arr != nil || noxflags.GetGame() != 0 {
+				characterSelectionSaves_713A18 != nil || noxflags.GetGame() != 0 {
 				t.Fatal("empty scan changed original New/Load/Delete availability, saves, or game flags")
 			}
 			if cwd, err := ifs.Workdir(); err != nil || ifs.Normalize(cwd) != ifs.Normalize(datapath.Data()) {

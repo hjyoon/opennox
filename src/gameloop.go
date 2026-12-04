@@ -1302,19 +1302,19 @@ func changeClientMap_43DEB0() error {
 				noxflags.SetGame(noxflags.GameMapDownloadPending)
 			} else {
 				noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
-				sub_477530(true)
+				setInGameHUDHidden_477530(true)
 				legacy.Nox_xxx_gui_43E1A0(1)
 				overwriteMessage := c.Strings().GetStringInFile("OverwriteReadOnly", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
 				warningTitle := c.Strings().GetStringInFile("Warning", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
 				NewDialogWindow(nil, warningTitle, overwriteMessage, 24, func() {
-					sub_477530(false)
+					setInGameHUDHidden_477530(false)
 					noxflags.SetGame(noxflags.GameMapDownloadPending)
-					sub_44A400()
+					dismissActiveDialog_44A400()
 				}, func() {
-					sub_477530(false)
+					setInGameHUDHidden_477530(false)
 					legacy.Nox_xxx_gui_43E1A0(0)
 					nox_game_exit_xxx2()
-					sub_44A400()
+					dismissActiveDialog_44A400()
 				})
 			}
 		} else {
@@ -1358,7 +1358,7 @@ func nox_xxx_cliDrawConnectedLoop_43B360() int {
 	} else {
 		videoSetMaxSize(noxVideoMax)
 	}
-	sub_44A400()
+	dismissActiveDialog_44A400()
 	legacy.Nox_client_guiXxx_43A9D0()
 	nox_client_guiXxxDestroy_4A24A0()
 	return 1
@@ -1399,5 +1399,5 @@ func nox_client_quit_4460C0() {
 
 func sub_413960() {
 	legacy.Set_dword_5d4594_251744(0)
-	sub_413A00(0)
+	setCoopPaused_413A00(0)
 }

@@ -260,7 +260,7 @@ func nox_xxx_windowDlgProc_449CA0(a1 *gui.Window, ev gui.WindowEvent) gui.Window
 			if memmap.Uint8(0x5D4594, 830240)&0x20 == 0 {
 				return nil
 			}
-			sub_44A400()
+			dismissActiveDialog_44A400()
 		case guiDialogCancelID, guiDialogNoID: // Cancel or No
 			if memmap.Uint8(0x5D4594, 830240)&0x20 != 0 {
 				nox_gui_curDialog_830224.StackPop()
@@ -272,13 +272,13 @@ func nox_xxx_windowDlgProc_449CA0(a1 *gui.Window, ev gui.WindowEvent) gui.Window
 			if memmap.Uint8(0x5D4594, 830240)&0x20 == 0 {
 				return nil
 			}
-			sub_44A400()
+			dismissActiveDialog_44A400()
 		case guiDialogDisconnectID: // Disconnect
 			sub_41E300(9)
 			v5 := legacy.Sub_41E2F0()
 			legacy.Sub_41DA70(v5, 8)
 			nox_gui_dialogUnsetFlags_830224(gui.DialogDisconnectButton)
-			sub_44A400()
+			dismissActiveDialog_44A400()
 		case guiDialogHelpID: // Help
 			dword_5d4594_830228.Func94(ev)
 		}

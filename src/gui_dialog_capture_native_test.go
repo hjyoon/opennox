@@ -85,7 +85,7 @@ func TestGame1SplitDialogRestoresCaptureAndFocus(t *testing.T) {
 				wantCapture = next
 			}
 
-			legacy.Sub_44A400()
+			legacy.DismissActiveDialog_44A400()
 
 			if got := g.Captured(); got != wantCapture {
 				t.Errorf("captured window = %p, want %p", got, wantCapture)

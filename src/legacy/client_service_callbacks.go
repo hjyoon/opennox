@@ -68,15 +68,15 @@ var (
 	Nox_new_window_from_file                 func(name string, fnc gui.WindowFunc) *gui.Window
 	Sub_446380                               func()
 	Sub_445B40                               func() int
-	Sub_4A1BE0                               func(a1 int) int
+	SetOptionsBackEnabled_4A1BE0             func(a1 int) int
 	Sub_41E300                               func(a1 int) int
-	Sub_4A50A0                               func() int
-	Sub_4A50D0                               func() int
+	StartCharacterSelectionSlideOut_4A50A0   func() int
+	FinishCharacterSelectionSlideOut_4A50D0  func() int
 	Nox_client_resetScreenParticles_431510   func()
-	Sub_46D6F0                               func() int
-	Sub_44A400                               func()
-	Nox_game_showSelChar_4A4DB0              func() int
-	Nox_savegame_sub_46D580                  func()
+	HideCampaignSaveWindow_46D6F0            func() int
+	DismissActiveDialog_44A400               func()
+	ShowCharacterSelection_4A4DB0            func() int
+	ShowCampaignSaveWindow_46D580            func()
 	Sub_450580                               func()
 	Sub_4DB170                               func(a1 bool, a2 unsafe.Pointer, a3 int)
 	Sub_4C26F0                               func(a1 *gui.Window) int

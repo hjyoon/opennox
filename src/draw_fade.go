@@ -17,7 +17,7 @@ func fadeDisableGameDraw() {
 
 func sub_44E020() {
 	if !noxClient.r.CheckFade(noxrender.FadeInScreenKey) {
-		sub_413A00(0)
+		setCoopPaused_413A00(0)
 	}
 }
 
@@ -26,7 +26,7 @@ func (c *Client) Nox_video_stopAllFades44E040() {
 	stopFadeInScreen()
 	noxClient.r.StopFade(noxrender.FadeClearScreenKey)
 	legacy.Set_nox_gameDisableMapDraw_5d4594_2650672(0)
-	sub_413A00(0)
+	setCoopPaused_413A00(0)
 }
 
 func stopFadeOutScreen() {

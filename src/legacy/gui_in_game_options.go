@@ -25,7 +25,7 @@ var (
 func openInGameInputBindings() {
 	Sub_4C3B70()
 	gameInputBindingRoot.ShowModal()
-	Sub_413A00(1)
+	SetCoopPaused_413A00(1)
 }
 
 func inGameInputBindingsVisible() bool {
@@ -41,7 +41,7 @@ func closeInGameOptions(skip bool) bool {
 	if !inGameOptionsVisible() {
 		return false
 	}
-	Sub_413A00(0)
+	SetCoopPaused_413A00(0)
 	Dialogs.Sub_44D8F0()
 	if !skip {
 		Nox_video_applyOptions()
@@ -55,7 +55,7 @@ func closeInGameOptions(skip bool) bool {
 }
 
 func showInGameOptions() int32 {
-	Sub_413A00(1)
+	SetCoopPaused_413A00(1)
 	inGameOptionsWindows.root.ShowModal()
 	syncOptionsWindowMode(inGameOptionsWindows.root)
 	GetClient().GUIAdvVideoOptsLoad()

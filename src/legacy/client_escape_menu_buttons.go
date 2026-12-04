@@ -24,14 +24,14 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 	switch id {
 	case 9001:
 		Sub_445C40()
-		Sub_413A00(1)
+		SetCoopPaused_413A00(1)
 		if !noxflags.HasGame(noxflags.GameModeCoop) || Nox_xxx_playerAnimCheck_4372B0() != 0 {
 			Sub_445B40()
 		} else {
 			message := escapeMenuDescription("GUIQuit.c:ReallyLoadMessage")
 			title := escapeMenuDescription("SelChar.c:LoadLabel")
 			Nox_xxx_dialogMsgBoxCreate_449A10(nil, title, message, 56,
-				func() { Sub_445B40() }, func() { Sub_413A00(0) })
+				func() { Sub_445B40() }, func() { SetCoopPaused_413A00(0) })
 		}
 	case 9002:
 		if quitMenuCanAutoSave445830() {
@@ -46,7 +46,7 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 	case 9003:
 		Sub_445C40()
 		if noxflags.HasGame(noxflags.GameModeCoop) {
-			Nox_savegame_sub_46D580()
+			ShowCampaignSaveWindow_46D580()
 		} else {
 			Nox_xxx_netSavePlayer_41CE00()
 		}

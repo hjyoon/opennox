@@ -34,8 +34,8 @@ func e2eAIBlinkMode(mode string) (kind string, descending, ok bool) {
 func e2eAIBlinkDuration(record *server.DurSpell, target *server.Object, frame uint32) bool {
 	return record != nil && target != nil && record.Spell == uint32(spell.SPELL_BLINK) &&
 		record.Obj12 == target && record.Caster16 == target && record.Flag20 == 0 && record.Obj24 == nil && record.Target48 == target &&
-		record.Frame68-1 == frame && record.Create == legacy.Get_nox_xxx_spellBlink2_530310() &&
-		record.Update == legacy.Get_nox_xxx_spellBlink1_530380()
+		record.Frame68-1 == frame && record.Create == legacy.SpellBlinkCreatePointer_530310() &&
+		record.Update == legacy.SpellBlinkUpdatePointer_530380()
 }
 
 // Observe only live native owner links. The wake can still be pending when

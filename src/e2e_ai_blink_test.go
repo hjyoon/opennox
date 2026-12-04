@@ -89,7 +89,7 @@ func TestE2EAIBlinkDurationIdentityAndNativeCallbacks(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			target, other := new(server.Object), new(server.Object)
 			record := &server.DurSpell{Spell: uint32(spell.SPELL_BLINK), Obj12: target, Caster16: target,
-				Target48: target, Frame68: 201, Create: legacy.Get_nox_xxx_spellBlink2_530310(), Update: legacy.Get_nox_xxx_spellBlink1_530380()}
+				Target48: target, Frame68: 201, Create: legacy.SpellBlinkCreatePointer_530310(), Update: legacy.SpellBlinkUpdatePointer_530380()}
 			switch mode {
 			case "nil":
 				record = nil

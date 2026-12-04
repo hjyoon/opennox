@@ -67,7 +67,7 @@ func TestOvalShieldNextPublicEntryNativeRecordProbe531490(t *testing.T) {
 	raw := func(v *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 	switch mode {
 	case "create-nonplayer":
-		callback := legacy.Get_sub_531490()
+		callback := legacy.SpellOvalShieldCreatePointer_531490()
 		want := sp.callCreate4FEBA0(callback, &expected.Record)
 		if want != 1 {
 			t.Fatalf("ordinary native create=%d", want)
@@ -77,7 +77,7 @@ func TestOvalShieldNextPublicEntryNativeRecordProbe531490(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "update-nil-target":
-		callback := legacy.Get_sub_5314F0()
+		callback := legacy.SpellOvalShieldUpdatePointer_5314F0()
 		want := sp.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 1 {
 			t.Fatalf("ordinary native update=%d", want)
@@ -87,7 +87,7 @@ func TestOvalShieldNextPublicEntryNativeRecordProbe531490(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "destroy-nil-target":
-		callback := legacy.Get_sub_531560()
+		callback := legacy.SpellOvalShieldDestroyPointer_531560()
 		sp.callDestroy4FEDA0(callback, &expected.Record)
 		t.Logf("native OvalShield destroy record=%p target=nil ordinary native dispatch completed", &f.Record)
 		ccall.CallVoidPtr(callback, f.Record.C())

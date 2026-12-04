@@ -411,35 +411,66 @@ func (s *Server) spellAcceptDuration4FD400(
 	var create, update, destroy unsafe.Pointer
 	switch spellID {
 	case spell.SPELL_BLINK:
-		create, update = legacy.Get_nox_xxx_spellBlink2_530310(), legacy.Get_nox_xxx_spellBlink1_530380()
+		create, update =
+			legacy.SpellBlinkCreatePointer_530310(),
+			legacy.SpellBlinkUpdatePointer_530380()
 	case spell.SPELL_CHANNEL_LIFE:
-		update = legacy.Get_sub_52F460()
+		update = legacy.SpellChannelLifeUpdatePointer_52F460()
 	case spell.SPELL_CHARM:
-		create, update, destroy = legacy.Get_nox_xxx_charmCreature1_5011F0(), legacy.Get_nox_xxx_charmCreatureFinish_5013E0(), legacy.Get_nox_xxx_charmCreature2_501690()
+		create, update, destroy =
+			legacy.SpellCharmCreatePointer_5011F0(),
+			legacy.SpellCharmUpdatePointer_5013E0(),
+			legacy.SpellCharmDestroyPointer_501690()
 	case spell.SPELL_TURN_UNDEAD:
-		create, update, destroy = legacy.Get_nox_xxx_spellTurnUndeadCreate_531310(), legacy.Get_nox_xxx_spellTurnUndeadUpdate_531410(), legacy.Get_nox_xxx_spellTurnUndeadDelete_531420()
+		create, update, destroy =
+			legacy.SpellTurnUndeadCreatePointer_531310(),
+			legacy.SpellTurnUndeadUpdatePointer_531410(),
+			legacy.SpellTurnUndeadDestroyPointer_531420()
 	case spell.SPELL_DRAIN_MANA:
-		update = legacy.Get_nox_xxx_spellDrainMana_52E210()
+		update = legacy.SpellDrainManaUpdatePointer_52E210()
 	case spell.SPELL_LIGHTNING:
-		create, update, destroy = legacy.Get_nox_xxx_spellEnergyBoltStop_52E820(), legacy.Get_nox_xxx_spellEnergyBoltTick_52E850(), legacy.Get_nullsub_29()
+		create, update, destroy =
+			legacy.SpellLightningCreatePointer_52E820(),
+			legacy.SpellLightningUpdatePointer_52E850(),
+			legacy.SpellLightningDestroyPointer_52ED30()
 	case spell.SPELL_FIREWALK:
-		update = legacy.Get_nox_xxx_firewalkTick_52ED40()
+		update = legacy.SpellFirewalkUpdatePointer_52ED40()
 	case spell.SPELL_FORCE_OF_NATURE:
-		create, update, destroy = legacy.Get_sub_52EF30(), legacy.Get_sub_52EFD0(), legacy.Get_sub_52F1D0()
+		create, update, destroy =
+			legacy.SpellForceOfNatureCreatePointer_52EF30(),
+			legacy.SpellForceOfNatureUpdatePointer_52EFD0(),
+			legacy.SpellForceOfNatureDestroyPointer_52F1D0()
 	case spell.SPELL_GREATER_HEAL:
-		create, update = legacy.Get_sub_52F220(), legacy.Get_sub_52F2E0()
+		create, update =
+			legacy.SpellGreaterHealCreatePointer_52F220(),
+			legacy.SpellGreaterHealUpdatePointer_52F2E0()
 	case spell.SPELL_CHAIN_LIGHTNING:
-		create, update, destroy = legacy.Get_nox_xxx_onStartLightning_52F820(), legacy.Get_nox_xxx_onFrameLightning_52F8A0(), legacy.Get_sub_530100()
+		create, update, destroy =
+			legacy.SpellChainLightningCreatePointer_52F820(),
+			legacy.SpellChainLightningUpdatePointer_52F8A0(),
+			legacy.SpellChainLightningDestroyPointer_530100()
 	case spell.SPELL_SHIELD:
-		create, update, destroy = legacy.Get_nox_xxx_castShield1_52F5A0(), legacy.Get_sub_52F650(), legacy.Get_sub_52F670()
+		create, update, destroy =
+			legacy.SpellShieldCreatePointer_52F5A0(),
+			legacy.SpellShieldUpdatePointer_52F650(),
+			legacy.SpellShieldDestroyPointer_52F670()
 	case spell.SPELL_MOONGLOW:
-		create, destroy = legacy.Get_nox_xxx_spellCreateMoonglow_531A00(), legacy.Get_sub_531AF0()
+		create, destroy = legacy.SpellMoonglowCreatePointer_531A00(), legacy.SpellMoonglowDestroyPointer_531AF0()
 	case spell.SPELL_MANA_BOMB:
-		create, update, destroy = legacy.Get_nox_xxx_manaBomb_530F90(), legacy.Get_nox_xxx_manaBombBoom_5310C0(), legacy.Get_sub_531290()
+		create, update, destroy =
+			legacy.SpellManaBombCreatePointer_530F90(),
+			legacy.SpellManaBombUpdatePointer_5310C0(),
+			legacy.SpellManaBombDestroyPointer_531290()
 	case spell.SPELL_PLASMA:
-		create, update, destroy = legacy.Get_nox_xxx_plasmaSmth_531580(), legacy.Get_nox_xxx_plasmaShot_531600(), legacy.Get_sub_5319E0()
+		create, update, destroy =
+			legacy.SpellPlasmaCreatePointer_531580(),
+			legacy.SpellPlasmaUpdatePointer_531600(),
+			legacy.SpellPlasmaDestroyPointer_5319E0()
 	case spell.SPELL_OVAL_SHIELD:
-		create, update, destroy = legacy.Get_sub_531490(), legacy.Get_sub_5314F0(), legacy.Get_sub_531560()
+		create, update, destroy =
+			legacy.SpellOvalShieldCreatePointer_531490(),
+			legacy.SpellOvalShieldUpdatePointer_5314F0(),
+			legacy.SpellOvalShieldDestroyPointer_531560()
 	case spell.SPELL_SUMMON_BAT,
 		spell.SPELL_SUMMON_BLACK_BEAR,
 		spell.SPELL_SUMMON_BEAR,
@@ -479,20 +510,37 @@ func (s *Server) spellAcceptDuration4FD400(
 		spell.SPELL_SUMMON_LICH,
 		spell.SPELL_SUMMON_DRYAD,
 		spell.SPELL_SUMMON_URCHIN_SHAMAN:
-		create, update, destroy = legacy.Get_nox_xxx_summonStart_500DA0(), legacy.Get_nox_xxx_summonFinish_5010D0(), legacy.Get_nox_xxx_summonCancel_5011C0()
+		create, update, destroy =
+			legacy.SpellSummonCreatePointer_500DA0(),
+			legacy.SpellSummonUpdatePointer_5010D0(),
+			legacy.SpellSummonDestroyPointer_5011C0()
 	case spell.SPELL_SWAP:
-		create, update = legacy.Get_sub_530CA0(), legacy.Get_sub_530D30()
+		create, update =
+			legacy.SpellSwapCreatePointer_530CA0(),
+			legacy.SpellSwapUpdatePointer_530D30()
 	case spell.SPELL_TAG:
-		create, update, destroy = legacy.Get_nox_xxx_spellTagCreature_530160(), legacy.Get_sub_530250(), legacy.Get_sub_530270()
+		create, update, destroy =
+			legacy.SpellTagCreatePointer_530160(),
+			legacy.SpellTagUpdatePointer_530250(),
+			legacy.SpellTagDestroyPointer_530270()
 	case spell.SPELL_TELEPORT_OTHER_TO_MARK_1, spell.SPELL_TELEPORT_OTHER_TO_MARK_2, spell.SPELL_TELEPORT_OTHER_TO_MARK_3, spell.SPELL_TELEPORT_OTHER_TO_MARK_4,
 		spell.SPELL_TELEPORT_TO_MARK_1, spell.SPELL_TELEPORT_TO_MARK_2, spell.SPELL_TELEPORT_TO_MARK_3, spell.SPELL_TELEPORT_TO_MARK_4:
-		create, update = legacy.Get_sub_5305D0(), legacy.Get_sub_530650()
+		create, update =
+			legacy.SpellTeleportToMarkCreatePointer_5305D0(),
+			legacy.SpellTeleportToMarkUpdatePointer_530650()
 	case spell.SPELL_TELEPORT_POP:
-		create, update = legacy.Get_nox_xxx_castTele_530820(), legacy.Get_sub_530880()
+		create, update =
+			legacy.SpellTeleportPopCreatePointer_530820(),
+			legacy.SpellTeleportPopUpdatePointer_530880()
 	case spell.SPELL_TELEPORT_TO_TARGET:
-		create, update = legacy.Get_sub_530A30_spell_execdur(), legacy.Get_nox_xxx_castTTT_530B70()
+		create, update =
+			legacy.SpellTeleportToTargetCreatePointer_530A30(),
+			legacy.SpellTeleportToTargetUpdatePointer_530B70()
 	case spell.SPELL_WALL:
-		create, update, destroy = legacy.Get_nox_xxx_spellWallCreate_4FFA90(), legacy.Get_nox_xxx_spellWallUpdate_500070(), legacy.Get_nox_xxx_spellWallDestroy_500080()
+		create, update, destroy =
+			legacy.SpellWallCreatePointer_4FFA90(),
+			legacy.SpellWallUpdatePointer_500070(),
+			legacy.SpellWallDestroyPointer_500080()
 	default:
 		return 1
 	}

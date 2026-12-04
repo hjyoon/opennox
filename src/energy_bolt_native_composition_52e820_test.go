@@ -160,7 +160,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 	}
 	t.Cleanup(func() { s.NetSendPacketXxx = productionSend })
 	beforeCreate := *r
-	if got := ccall.CallIntPtr(legacy.Get_nox_xxx_spellEnergyBoltStop_52E820(), r.C()); got != 0 || *r != beforeCreate {
+	if got := ccall.CallIntPtr(legacy.SpellLightningCreatePointer_52E820(), r.C()); got != 0 || *r != beforeCreate {
 		t.Fatal("actual native C create control", got)
 	}
 	wantTypes := []byte{}
@@ -213,7 +213,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			if hit == 2 {
 				want = 1
 			}
-			got := ccall.CallIntPtr(legacy.Get_nox_xxx_spellEnergyBoltTick_52E850(), r.C())
+			got := ccall.CallIntPtr(legacy.SpellLightningUpdatePointer_52E850(), r.C())
 			wantHP -= damage
 			wantMana--
 			carry := float32(.75)
@@ -228,16 +228,16 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			}
 		}
 	case "no-target":
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_spellEnergyBoltTick_52E850(), r.C()); got != 0 || r.Target48 != nil || s.spells.duration.durationRayTargets[r] != nil {
+		if got := ccall.CallIntPtr(legacy.SpellLightningUpdatePointer_52E850(), r.C()); got != 0 || r.Target48 != nil || s.spells.duration.durationRayTargets[r] != nil {
 			t.Fatal("no-target ray stop")
 		}
 		wantTypes = []byte{11}
 	case "recently-damaged", "monster-moved":
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_spellEnergyBoltTick_52E850(), r.C()); got != 1 {
+		if got := ccall.CallIntPtr(legacy.SpellLightningUpdatePointer_52E850(), r.C()); got != 1 {
 			t.Fatal("actual cancellation guard", got)
 		}
 	case "glyph-nil-caster":
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_spellEnergyBoltTick_52E850(), r.C()); got != 1 {
+		if got := ccall.CallIntPtr(legacy.SpellLightningUpdatePointer_52E850(), r.C()); got != 1 {
 			t.Fatal("glyph completion", got)
 		}
 		wantHP = 197

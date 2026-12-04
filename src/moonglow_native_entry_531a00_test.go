@@ -69,7 +69,7 @@ func TestMoonglowNextPublicEntryNativeRecordProbe531A00(t *testing.T) {
 	raw := func(v *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 	switch mode {
 	case "create-dead-target":
-		callback := legacy.Get_nox_xxx_spellCreateMoonglow_531A00()
+		callback := legacy.SpellMoonglowCreatePointer_531A00()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 		t.Logf("native Moonglow create record=%p target=%p expected-return=%d", &f.Record, target, want)
 		got := ccall.CallIntPtr(callback, f.Record.C())
@@ -77,7 +77,7 @@ func TestMoonglowNextPublicEntryNativeRecordProbe531A00(t *testing.T) {
 			t.Fatalf("public C return=%d ordinary native Go dispatch=%d", got, want)
 		}
 	case "destroy-living-monster":
-		callback := legacy.Get_sub_531AF0()
+		callback := legacy.SpellMoonglowDestroyPointer_531AF0()
 		s.spells.duration.callDestroy4FEDA0(callback, &expected.Record)
 		t.Logf("native Moonglow destroy record=%p living-target=%p ordinary native Go dispatch completed", &f.Record, target)
 		ccall.CallVoidPtr(callback, f.Record.C())

@@ -3305,15 +3305,15 @@ func (sc *e2eScenario) ArmOvalShield(name string) {
 		}
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_OVAL_SHIELD, player, player, player, arg, 1,
-			legacy.Get_sub_531490(), legacy.Get_sub_5314F0(), legacy.Get_sub_531560(), 600) {
+			legacy.SpellOvalShieldCreatePointer_531490(), legacy.SpellOvalShieldUpdatePointer_5314F0(), legacy.SpellOvalShieldDestroyPointer_531560(), 600) {
 			e2eError(fmt.Errorf("OVAL SHIELD duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_OVAL_SHIELD) ||
 			record.Caster16 != player || record.Target48 != player ||
-			record.Create != legacy.Get_sub_531490() || record.Update != legacy.Get_sub_5314F0() ||
-			record.Destroy != legacy.Get_sub_531560() ||
+			record.Create != legacy.SpellOvalShieldCreatePointer_531490() || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
+			record.Destroy != legacy.SpellOvalShieldDestroyPointer_531560() ||
 			!player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
 			e2eError(fmt.Errorf("OVAL SHIELD creation state: record=%p player=%p buff=%t", record, player,
 				player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD)))
@@ -3348,7 +3348,7 @@ func (sc *e2eScenario) AssertOvalShieldUpdate(name string) {
 				record, e2e.ovalShieldFrameBefore, noxServer.Frame()))
 			return
 		}
-		if record.Target48 != player || record.Update != legacy.Get_sub_5314F0() ||
+		if record.Target48 != player || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
 			math.Float32bits(record.Pos.X) != 0x3fdccccc || record.Flags88&1 != 0 ||
 			!player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
 			e2eError(fmt.Errorf("OVAL SHIELD update state: found=%t record=%p target=%p flags=%#x pos-bits=%#x buff=%t",
@@ -3375,7 +3375,7 @@ func (sc *e2eScenario) AssertShieldDamage(name string) {
 		}
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_SHIELD, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_castShield1_52F5A0(), legacy.Get_sub_52F650(), legacy.Get_sub_52F670(), 600) {
+			legacy.SpellShieldCreatePointer_52F5A0(), legacy.SpellShieldUpdatePointer_52F650(), legacy.SpellShieldDestroyPointer_52F670(), 600) {
 			e2eError(fmt.Errorf("SHIELD duration creation failed for player %p", player))
 			return
 		}
@@ -3434,14 +3434,14 @@ func (sc *e2eScenario) ArmChannelLife(name string) {
 		update.ManaCur = 0
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_CHANNEL_LIFE, player, player, player, arg, 1,
-			nil, legacy.Get_sub_52F460(), nil, 600) {
+			nil, legacy.SpellChannelLifeUpdatePointer_52F460(), nil, 600) {
 			e2eError(fmt.Errorf("CHANNEL LIFE duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_CHANNEL_LIFE) ||
 			record.Caster16 != player || record.Target48 != player ||
-			record.Flag20 != 0 || record.Update != legacy.Get_sub_52F460() {
+			record.Flag20 != 0 || record.Update != legacy.SpellChannelLifeUpdatePointer_52F460() {
 			e2eError(fmt.Errorf("CHANNEL LIFE creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -3470,7 +3470,7 @@ func (sc *e2eScenario) AssertChannelLifeUpdate(name string) {
 		}
 		update := player.UpdateDataPlayer()
 		if !found || record.Target48 != player || record.Caster16 != player ||
-			record.Update != legacy.Get_sub_52F460() || math.Float32bits(record.Pos.X) != 0x3fdccccc ||
+			record.Update != legacy.SpellChannelLifeUpdatePointer_52F460() || math.Float32bits(record.Pos.X) != 0x3fdccccc ||
 			player.HealthData.Cur >= e2e.channelLifeHP || update.ManaCur == 0 {
 			e2eError(fmt.Errorf("CHANNEL LIFE update state: found=%t record=%p hp=%d->%d mana=%d/%d pos-bits=%#x",
 				found, record, e2e.channelLifeHP, player.HealthData.Cur,
@@ -3494,13 +3494,13 @@ func (sc *e2eScenario) ArmFirewalk(name string) {
 		player := noxServer.Players.HostUnit()
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_FIREWALK, player, player, player, arg, 4,
-			nil, legacy.Get_nox_xxx_firewalkTick_52ED40(), nil, 600) {
+			nil, legacy.SpellFirewalkUpdatePointer_52ED40(), nil, 600) {
 			e2eError(fmt.Errorf("FIREWALK duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_FIREWALK) ||
-			record.Target48 != player || record.Update != legacy.Get_nox_xxx_firewalkTick_52ED40() ||
+			record.Target48 != player || record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
 			record.Frame60 != record.Frame64 {
 			e2eError(fmt.Errorf("FIREWALK creation state: record=%p player=%p", record, player))
 			return
@@ -3527,7 +3527,7 @@ func (sc *e2eScenario) AssertFirewalkUpdate(name string) {
 			}
 		}
 		if !found || record.Target48 != player || record.Frame64 != record.Frame60+1 ||
-			record.Update != legacy.Get_nox_xxx_firewalkTick_52ED40() ||
+			record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
 			math.Float32bits(record.Pos.X) != 0x3fdccccc ||
 			math.Float32frombits(uint32(record.Field72)) != player.PosVec.X ||
 			math.Float32frombits(uint32(record.Field76)) != player.PosVec.Y {
@@ -3559,14 +3559,14 @@ func (sc *e2eScenario) ArmGreaterHeal(name string) {
 		update.ManaPrev = update.ManaCur
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_GREATER_HEAL, player, player, player, arg, 1,
-			legacy.Get_sub_52F220(), legacy.Get_sub_52F2E0(), nil, 600) {
+			legacy.SpellGreaterHealCreatePointer_52F220(), legacy.SpellGreaterHealUpdatePointer_52F2E0(), nil, 600) {
 			e2eError(fmt.Errorf("GREATER HEAL duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_GREATER_HEAL) ||
 			record.Caster16 != player || record.Target48 != player ||
-			record.Create != legacy.Get_sub_52F220() || record.Update != legacy.Get_sub_52F2E0() {
+			record.Create != legacy.SpellGreaterHealCreatePointer_52F220() || record.Update != legacy.SpellGreaterHealUpdatePointer_52F2E0() {
 			e2eError(fmt.Errorf("GREATER HEAL creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -3596,7 +3596,7 @@ func (sc *e2eScenario) AssertGreaterHealUpdate(name string) {
 		}
 		update := player.UpdateDataPlayer()
 		if !found || record.Target48 != player || record.Caster16 != player ||
-			record.Update != legacy.Get_sub_52F2E0() || math.Float32bits(record.Pos.X) != 0x3fdccccc ||
+			record.Update != legacy.SpellGreaterHealUpdatePointer_52F2E0() || math.Float32bits(record.Pos.X) != 0x3fdccccc ||
 			update.ManaCur >= e2e.greaterHealMana || player.HealthData.Cur < e2e.greaterHealHP {
 			e2eError(fmt.Errorf("GREATER HEAL update state: found=%t record=%p hp=%d->%d mana=%d->%d pos-bits=%#x",
 				found, record, e2e.greaterHealHP, player.HealthData.Cur,
@@ -3620,14 +3620,14 @@ func (sc *e2eScenario) ArmForceOfNature(name string) {
 		player := noxServer.Players.HostUnit()
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_FORCE_OF_NATURE, player, player, player, arg, 1,
-			legacy.Get_sub_52EF30(), legacy.Get_sub_52EFD0(), legacy.Get_sub_52F1D0(), 12) {
+			legacy.SpellForceOfNatureCreatePointer_52EF30(), legacy.SpellForceOfNatureUpdatePointer_52EFD0(), legacy.SpellForceOfNatureDestroyPointer_52F1D0(), 12) {
 			e2eError(fmt.Errorf("FORCE OF NATURE duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		charge := noxServer.spells.duration.forceOfNatureCharges[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_FORCE_OF_NATURE) ||
-			record.Caster16 != player || charge == nil || record.Update != legacy.Get_sub_52EFD0() {
+			record.Caster16 != player || charge == nil || record.Update != legacy.SpellForceOfNatureUpdatePointer_52EFD0() {
 			e2eError(fmt.Errorf("FORCE OF NATURE creation state: record=%p caster=%p charge=%p", record, player, charge))
 			return
 		}
@@ -3784,14 +3784,14 @@ func (sc *e2eScenario) ArmManaBomb(name string) {
 		mass := math.Float32bits(player.Mass)
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_MANA_BOMB, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_manaBomb_530F90(), legacy.Get_nox_xxx_manaBombBoom_5310C0(), legacy.Get_sub_531290(), 24) {
+			legacy.SpellManaBombCreatePointer_530F90(), legacy.SpellManaBombUpdatePointer_5310C0(), legacy.SpellManaBombDestroyPointer_531290(), 24) {
 			e2eError(fmt.Errorf("MANA BOMB duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		charge := noxServer.spells.duration.manaBombCharges[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_MANA_BOMB) ||
-			record.Caster16 != player || charge == nil || record.Update != legacy.Get_nox_xxx_manaBombBoom_5310C0() {
+			record.Caster16 != player || charge == nil || record.Update != legacy.SpellManaBombUpdatePointer_5310C0() {
 			e2eError(fmt.Errorf("MANA BOMB creation state: record=%p caster=%p charge=%p", record, player, charge))
 			return
 		}
@@ -3871,14 +3871,14 @@ func (sc *e2eScenario) ArmChainLightning(name string) {
 		update.CursorTarget = target
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_CHAIN_LIGHTNING, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_onStartLightning_52F820(), legacy.Get_nox_xxx_onFrameLightning_52F8A0(),
-			legacy.Get_sub_530100(), 30) {
+			legacy.SpellChainLightningCreatePointer_52F820(), legacy.SpellChainLightningUpdatePointer_52F8A0(),
+			legacy.SpellChainLightningDestroyPointer_530100(), 30) {
 			e2eError(fmt.Errorf("CHAIN LIGHTNING duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_CHAIN_LIGHTNING) ||
-			record.Caster16 != player || record.Update != legacy.Get_nox_xxx_onFrameLightning_52F8A0() {
+			record.Caster16 != player || record.Update != legacy.SpellChainLightningUpdatePointer_52F8A0() {
 			e2eError(fmt.Errorf("CHAIN LIGHTNING creation state: record=%p caster=%p target=%p", record, player, target))
 			return
 		}
@@ -3976,14 +3976,14 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 			update.CursorTarget, rt.Balance("LightningRange"), player.PosVec, target.PosVec)
 		arg := &server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_LIGHTNING, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_spellEnergyBoltStop_52E820(),
-			legacy.Get_nox_xxx_spellEnergyBoltTick_52E850(), legacy.Get_nullsub_29(), 30) {
+			legacy.SpellLightningCreatePointer_52E820(),
+			legacy.SpellLightningUpdatePointer_52E850(), legacy.SpellLightningDestroyPointer_52ED30(), 30) {
 			e2eError(fmt.Errorf("ENERGY BOLT duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_LIGHTNING) ||
-			record.Update != legacy.Get_nox_xxx_spellEnergyBoltTick_52E850() || record.Caster16 != player {
+			record.Update != legacy.SpellLightningUpdatePointer_52E850() || record.Caster16 != player {
 			e2eError(fmt.Errorf("ENERGY BOLT creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -4140,13 +4140,13 @@ func (sc *e2eScenario) ArmDrainMana(name string) {
 		target.UpdateDataMonster().StatusFlags |= 0x20
 		arg := &server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_DRAIN_MANA, player, player, player, arg, 2,
-			nil, legacy.Get_nox_xxx_spellDrainMana_52E210(), nil, 30) {
+			nil, legacy.SpellDrainManaUpdatePointer_52E210(), nil, 30) {
 			e2eError(fmt.Errorf("DRAIN MANA duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_DRAIN_MANA) ||
-			record.Update != legacy.Get_nox_xxx_spellDrainMana_52E210() || record.Caster16 != player {
+			record.Update != legacy.SpellDrainManaUpdatePointer_52E210() || record.Caster16 != player {
 			e2eError(fmt.Errorf("DRAIN MANA creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -4289,9 +4289,9 @@ func (sc *e2eScenario) ArmTurnUndead(name string) {
 		player := noxServer.Players.HostUnit()
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_TURN_UNDEAD, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_spellTurnUndeadCreate_531310(),
-			legacy.Get_nox_xxx_spellTurnUndeadUpdate_531410(),
-			legacy.Get_nox_xxx_spellTurnUndeadDelete_531420(), 70) {
+			legacy.SpellTurnUndeadCreatePointer_531310(),
+			legacy.SpellTurnUndeadUpdatePointer_531410(),
+			legacy.SpellTurnUndeadDestroyPointer_531420(), 70) {
 			e2eError(fmt.Errorf("TURN UNDEAD duration creation failed for player %p", player))
 			return
 		}
@@ -4310,7 +4310,7 @@ func (sc *e2eScenario) ArmTurnUndead(name string) {
 		}
 		if record.Spell != uint32(spell.SPELL_TURN_UNDEAD) ||
 			record.Caster16 != player || record.Field72 <= 0 || pending != 43 ||
-			record.Update != legacy.Get_nox_xxx_spellTurnUndeadUpdate_531410() {
+			record.Update != legacy.SpellTurnUndeadUpdatePointer_531410() {
 			e2eError(fmt.Errorf("TURN UNDEAD creation state: record=%p player=%p budget=%d pending=%d",
 				record, player, record.Field72, pending))
 			return
@@ -4332,15 +4332,15 @@ func (sc *e2eScenario) ArmBlink(name string) {
 		player := noxServer.Players.HostUnit()
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_BLINK, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_spellBlink2_530310(), legacy.Get_nox_xxx_spellBlink1_530380(), nil, 60) {
+			legacy.SpellBlinkCreatePointer_530310(), legacy.SpellBlinkUpdatePointer_530380(), nil, 60) {
 			e2eError(fmt.Errorf("BLINK duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_BLINK) ||
 			record.Caster16 != player || record.Target48 != player ||
-			record.Create != legacy.Get_nox_xxx_spellBlink2_530310() ||
-			record.Update != legacy.Get_nox_xxx_spellBlink1_530380() {
+			record.Create != legacy.SpellBlinkCreatePointer_530310() ||
+			record.Update != legacy.SpellBlinkUpdatePointer_530380() {
 			e2eError(fmt.Errorf("BLINK creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -4403,14 +4403,14 @@ func (sc *e2eScenario) ArmSwap(name string) {
 		caster, target := noxServer.Players.HostUnit(), e2e.monster
 		arg := &server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_SWAP, caster, caster, caster, arg, 1,
-			legacy.Get_sub_530CA0(), legacy.Get_sub_530D30(), nil, 60) {
+			legacy.SpellSwapCreatePointer_530CA0(), legacy.SpellSwapUpdatePointer_530D30(), nil, 60) {
 			e2eError(fmt.Errorf("SWAP duration creation failed for caster %p and target %p", caster, target))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_SWAP) ||
 			record.Caster16 != caster || record.Target48 != target ||
-			record.Create != legacy.Get_sub_530CA0() || record.Update != legacy.Get_sub_530D30() {
+			record.Create != legacy.SpellSwapCreatePointer_530CA0() || record.Update != legacy.SpellSwapUpdatePointer_530D30() {
 			e2eError(fmt.Errorf("SWAP creation state: record=%p caster=%p target=%p", record, caster, target))
 			return
 		}
@@ -4471,15 +4471,15 @@ func (sc *e2eScenario) ArmTeleportToTarget(name string) {
 		destination := types.Ptf(origin.X+12, origin.Y)
 		arg := &server.SpellAcceptArg{Obj: player, Pos: destination}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_TO_TARGET, player, player, player, arg, 1,
-			legacy.Get_sub_530A30_spell_execdur(), legacy.Get_nox_xxx_castTTT_530B70(), nil, 60) {
+			legacy.SpellTeleportToTargetCreatePointer_530A30(), legacy.SpellTeleportToTargetUpdatePointer_530B70(), nil, 60) {
 			e2eError(fmt.Errorf("TELEPORT TO TARGET duration creation failed: player=%p origin=%v destination=%v", player, origin, destination))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_TO_TARGET) ||
 			record.Caster16 != player || record.Target48 != player || record.Pos2 != destination ||
-			record.Create != legacy.Get_sub_530A30_spell_execdur() ||
-			record.Update != legacy.Get_nox_xxx_castTTT_530B70() {
+			record.Create != legacy.SpellTeleportToTargetCreatePointer_530A30() ||
+			record.Update != legacy.SpellTeleportToTargetUpdatePointer_530B70() {
 			e2eError(fmt.Errorf("TELEPORT TO TARGET creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -4549,14 +4549,14 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 		origin := player.PosVec
 		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_POP, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_castTele_530820(), legacy.Get_sub_530880(), nil, 60) {
+			legacy.SpellTeleportPopCreatePointer_530820(), legacy.SpellTeleportPopUpdatePointer_530880(), nil, 60) {
 			e2eError(fmt.Errorf("TELEPORT POP duration creation failed: player=%p marker=%p", player, marker))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_POP) ||
 			record.Caster16 != player || record.Target48 != player ||
-			record.Create != legacy.Get_nox_xxx_castTele_530820() || record.Update != legacy.Get_sub_530880() {
+			record.Create != legacy.SpellTeleportPopCreatePointer_530820() || record.Update != legacy.SpellTeleportPopUpdatePointer_530880() {
 			e2eError(fmt.Errorf("TELEPORT POP creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -4632,14 +4632,14 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 		origin := player.PosVec
 		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_TO_MARK_2, player, player, player, arg, 1,
-			legacy.Get_sub_5305D0(), legacy.Get_sub_530650(), nil, 60) {
+			legacy.SpellTeleportToMarkCreatePointer_5305D0(), legacy.SpellTeleportToMarkUpdatePointer_530650(), nil, 60) {
 			e2eError(fmt.Errorf("TELEPORT TO MARK duration creation failed: player=%p marker=%p", player, marker))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_TO_MARK_2) ||
 			record.Obj12 != player || record.Caster16 != player || record.Target48 != player ||
-			record.Create != legacy.Get_sub_5305D0() || record.Update != legacy.Get_sub_530650() {
+			record.Create != legacy.SpellTeleportToMarkCreatePointer_5305D0() || record.Update != legacy.SpellTeleportToMarkUpdatePointer_530650() {
 			e2eError(fmt.Errorf("TELEPORT TO MARK creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -4765,15 +4765,15 @@ func (sc *e2eScenario) ArmMoonglow(name string) {
 		}
 		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
 		if !noxServer.spells.duration.New(spell.SPELL_MOONGLOW, player, player, player, arg, 1,
-			legacy.Get_nox_xxx_spellCreateMoonglow_531A00(), nil, legacy.Get_sub_531AF0(), 600) {
+			legacy.SpellMoonglowCreatePointer_531A00(), nil, legacy.SpellMoonglowDestroyPointer_531AF0(), 600) {
 			e2eError(fmt.Errorf("MOONGLOW duration creation failed for player %p", player))
 			return
 		}
 		record := noxServer.Spells.Dur.List
 		visual := noxServer.spells.duration.moonglowVisuals[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_MOONGLOW) ||
-			record.Target48 != player || record.Create != legacy.Get_nox_xxx_spellCreateMoonglow_531A00() ||
-			record.Destroy != legacy.Get_sub_531AF0() || visual == nil ||
+			record.Target48 != player || record.Create != legacy.SpellMoonglowCreatePointer_531A00() ||
+			record.Destroy != legacy.SpellMoonglowDestroyPointer_531AF0() || visual == nil ||
 			!player.HasEnchant(server.ENCHANT_MOONGLOW) {
 			e2eError(fmt.Errorf("MOONGLOW creation state: record=%p player=%p visual=%p buff=%t",
 				record, player, visual, player.HasEnchant(server.ENCHANT_MOONGLOW)))

@@ -72,10 +72,10 @@ func TestBlinkNextPublicEntryNativeRecordProbe530310(t *testing.T) {
 	var want int32
 	switch mode {
 	case "create":
-		callback = legacy.Get_nox_xxx_spellBlink2_530310()
+		callback = legacy.SpellBlinkCreatePointer_530310()
 		want = s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 	case "update":
-		callback = legacy.Get_nox_xxx_spellBlink1_530380()
+		callback = legacy.SpellBlinkUpdatePointer_530380()
 		want = s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 	default:
 		t.Fatal("unknown probe mode")

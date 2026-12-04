@@ -214,7 +214,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	}
 	prepare(createIndex)
 	expected := expect(createIndex)
-	if got := ccall.CallIntPtr(legacy.Get_nox_xxx_manaBomb_530F90(), r.C()); got != 0 {
+	if got := ccall.CallIntPtr(legacy.SpellManaBombCreatePointer_530F90(), r.C()); got != 0 {
 		t.Fatalf("C create=%d", got)
 	}
 	charge := s.spells.duration.manaBombCharges[r]
@@ -277,7 +277,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		prepare(i)
 		r.Field76 = 0x3fdccccc
 		expected = expect(i)
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_manaBombBoom_5310C0(), r.C()); got != int(u(fixture.Cases[i].Result, "return_value")) {
+		if got := ccall.CallIntPtr(legacy.SpellManaBombUpdatePointer_5310C0(), r.C()); got != int(u(fixture.Cases[i].Result, "return_value")) {
 			t.Fatalf("C update=%d", got)
 		}
 		calls++
@@ -316,7 +316,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	prepare(i)
 	r.Field76 = 0x3fdccccc
 	expected = expect(i)
-	ccall.CallVoidPtr(legacy.Get_sub_531290(), r.C())
+	ccall.CallVoidPtr(legacy.SpellManaBombDestroyPointer_531290(), r.C())
 	calls++
 	if s.spells.duration.manaBombCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("real C destroy sidecar/deletion/canary")

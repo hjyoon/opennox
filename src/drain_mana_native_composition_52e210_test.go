@@ -221,7 +221,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		return result
 	}
 	t.Cleanup(func() { s.NetSendPacketXxx = productionSend })
-	call := func() int { return ccall.CallIntPtr(legacy.Get_nox_xxx_spellDrainMana_52E210(), r.C()) }
+	call := func() int { return ccall.CallIntPtr(legacy.SpellDrainManaUpdatePointer_52E210(), r.C()) }
 	wantTypes := []byte{}
 	wantMana, wantSupply, wantTargetMana := uint16(3), int32(20), uint16(5)
 	switch mode {

@@ -68,16 +68,16 @@ func TestChainLightningPublicEntryNativeRecord(t *testing.T) {
 	case "create":
 		frame.Record.Field72, expected.Record.Field72 = 0x12345678, 0
 		expected.Record.Field76 = 0
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_onStartLightning_52F820(), frame.Record.C()); got != 0 {
+		if got := ccall.CallIntPtr(legacy.SpellChainLightningCreatePointer_52F820(), frame.Record.C()); got != 0 {
 			t.Fatalf("create return = %d, want0", got)
 		}
 	case "update":
 		frame.Record.Flag20, expected.Record.Flag20 = 0, 0
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_onFrameLightning_52F8A0(), frame.Record.C()); got != 1 {
+		if got := ccall.CallIntPtr(legacy.SpellChainLightningUpdatePointer_52F8A0(), frame.Record.C()); got != 1 {
 			t.Fatalf("update without caster return = %d, want1", got)
 		}
 	case "destroy":
-		ccall.CallVoidPtr(legacy.Get_sub_530100(), frame.Record.C())
+		ccall.CallVoidPtr(legacy.SpellChainLightningDestroyPointer_530100(), frame.Record.C())
 	default:
 		t.Fatal("unknown child mode", mode)
 	}

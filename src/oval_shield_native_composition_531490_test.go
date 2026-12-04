@@ -218,7 +218,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 	if mode == "monster-moved-update" {
 		allow(unsafe.Pointer(&source.Object.PosVec), unsafe.Sizeof(source.Object.PosVec))
 	}
-	got := ccall.CallIntPtr(legacy.Get_sub_531490(), f.Record.C())
+	got := ccall.CallIntPtr(legacy.SpellOvalShieldCreatePointer_531490(), f.Record.C())
 	if monster {
 		if got != 1 || f.Record.Frame68 != expectedRecord.Record.Frame68 || source.Object.HasEnchant(shield) {
 			t.Fatal("actual nonplayer create guard")
@@ -256,10 +256,10 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		source.Object.PosVec.X += 5
 		wantUpdate = 1
 	}
-	if got := ccall.CallIntPtr(legacy.Get_sub_5314F0(), f.Record.C()); got != wantUpdate {
+	if got := ccall.CallIntPtr(legacy.SpellOvalShieldUpdatePointer_5314F0(), f.Record.C()); got != wantUpdate {
 		t.Fatalf("actual C update=%d want=%d", got, wantUpdate)
 	}
-	ccall.CallVoidPtr(legacy.Get_sub_531560(), f.Record.C())
+	ccall.CallVoidPtr(legacy.SpellOvalShieldDestroyPointer_531560(), f.Record.C())
 	wantBuffs := uint32(1) << unrelated
 	if mode == "player-blocked-update" {
 		wantBuffs |= 1 << 8

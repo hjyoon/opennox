@@ -190,7 +190,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	if mode == "player-no-weapon" {
 		wantCreate = 1
 	}
-	if got := ccall.CallIntPtr(legacy.Get_nox_xxx_plasmaSmth_531580(), r.C()); got != wantCreate {
+	if got := ccall.CallIntPtr(legacy.SpellPlasmaCreatePointer_531580(), r.C()); got != wantCreate {
 		t.Fatalf("actual C create=%d", got)
 	}
 	if r.Target48 != nil || r.Field76 != 0 || r.Field72 != 0 {
@@ -244,7 +244,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 			if hit == 2 {
 				want = 1
 			}
-			if got := ccall.CallIntPtr(legacy.Get_nox_xxx_plasmaShot_531600(), r.C()); got != want {
+			if got := ccall.CallIntPtr(legacy.SpellPlasmaUpdatePointer_531600(), r.C()); got != want {
 				t.Fatalf("actual C hit%d return%d want%d", hit, got, want)
 			}
 			wantHP -= damage
@@ -257,12 +257,12 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 			}
 		}
 	case "grace-expiry", "no-target":
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_plasmaShot_531600(), r.C()); got != 0 || r.Target48 != nil || rt.LoadRayTarget(r) != nil {
+		if got := ccall.CallIntPtr(legacy.SpellPlasmaUpdatePointer_531600(), r.C()); got != 0 || r.Target48 != nil || rt.LoadRayTarget(r) != nil {
 			t.Fatal("actual no-target stop")
 		}
 		wantRayTypes = []byte{8}
 	case "monster-moved", "cancel-flag":
-		if got := ccall.CallIntPtr(legacy.Get_nox_xxx_plasmaShot_531600(), r.C()); got != 1 {
+		if got := ccall.CallIntPtr(legacy.SpellPlasmaUpdatePointer_531600(), r.C()); got != 1 {
 			t.Fatal("actual cancellation gate")
 		}
 	case "player-no-weapon":
@@ -291,7 +291,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 		}
 	}
 	before := *r
-	ccall.CallVoidPtr(legacy.Get_sub_5319E0(), r.C())
+	ccall.CallVoidPtr(legacy.SpellPlasmaDestroyPointer_5319E0(), r.C())
 	if *r != before || rt.LoadWeapon(r) != nil {
 		t.Fatal("destroy changed native record or retained dying weapon sidecar")
 	}

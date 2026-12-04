@@ -15,7 +15,7 @@ func TestSpellsDurationChannelLifeDispatchAvoidsPE32TargetOffset(t *testing.T) {
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	record := &server.DurSpell{}
 	record.Pos.X = math.Float32frombits(0x3fdccccc)
-	if got := sp.callUpdate4FEEF0(legacy.Get_sub_52F460(), record); got != 1 {
+	if got := sp.callUpdate4FEEF0(legacy.SpellChannelLifeUpdatePointer_52F460(), record); got != 1 {
 		t.Fatalf("nil target update = %d, want 1", got)
 	}
 	target := &server.Object{ObjFlags: object.Flags(0x20)}
@@ -23,7 +23,7 @@ func TestSpellsDurationChannelLifeDispatchAvoidsPE32TargetOffset(t *testing.T) {
 		t.Fatal("expected target above 4 GiB")
 	}
 	record.Target48 = target
-	if got := sp.callUpdate4FEEF0(legacy.Get_sub_52F460(), record); got != 1 {
+	if got := sp.callUpdate4FEEF0(legacy.SpellChannelLifeUpdatePointer_52F460(), record); got != 1 {
 		t.Fatalf("destroyed target update = %d, want 1", got)
 	}
 }

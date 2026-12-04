@@ -87,7 +87,7 @@ func TestSpellTagPublicEntryNativeRecord530160(t *testing.T) {
 	t.Logf("native Tag %s record=%p caster=%p target=%p size=%d", mode, &f.Record, caster, target, unsafe.Sizeof(f.Record))
 	switch mode {
 	case "create-nonplayer":
-		if got := ccall.CallIntPtr(Get_nox_xxx_spellTagCreature_530160(), f.Record.C()); got != 1 {
+		if got := ccall.CallIntPtr(SpellTagCreatePointer_530160(), f.Record.C()); got != 1 {
 			t.Fatalf("nonplayer create = %d, want1", got)
 		}
 	case "update-living", "update-dead", "update-nil":
@@ -95,12 +95,12 @@ func TestSpellTagPublicEntryNativeRecord530160(t *testing.T) {
 		if mode == "update-living" {
 			want = 0
 		}
-		if got := ccall.CallIntPtr(Get_sub_530250(), f.Record.C()); got != want {
+		if got := ccall.CallIntPtr(SpellTagUpdatePointer_530250(), f.Record.C()); got != want {
 			t.Fatalf("update = %d, want%d", got, want)
 		}
 	case "destroy-nonplayer":
 		// The duration engine ignores the original destroy return register.
-		ccall.CallVoidPtr(Get_sub_530270(), f.Record.C())
+		ccall.CallVoidPtr(SpellTagDestroyPointer_530270(), f.Record.C())
 	default:
 		t.Fatal("unknown child mode", mode)
 	}

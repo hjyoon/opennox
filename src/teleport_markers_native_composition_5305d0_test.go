@@ -133,13 +133,13 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	shift := uint(slot * 8)
 	data.Data.TeleportMarkerCharges = uint32(0xfedcba98)&^(uint32(255)<<shift) | uint32(charges)<<shift
 	id := spell.SPELL_TELEPORT_POP
-	create, update := legacy.Get_nox_xxx_castTele_530820(), legacy.Get_sub_530880()
+	create, update := legacy.SpellTeleportPopCreatePointer_530820(), legacy.SpellTeleportPopUpdatePointer_530880()
 	if family == "mark" || family == "other" {
 		id = spell.SPELL_TELEPORT_TO_MARK_1 + spell.ID(slot)
 		if family == "other" {
 			id = spell.SPELL_TELEPORT_OTHER_TO_MARK_1 + spell.ID(slot)
 		}
-		create, update = legacy.Get_sub_5305D0(), legacy.Get_sub_530650()
+		create, update = legacy.SpellTeleportToMarkCreatePointer_5305D0(), legacy.SpellTeleportToMarkUpdatePointer_530650()
 	} else if family != "pop" {
 		t.Fatal("family")
 	}

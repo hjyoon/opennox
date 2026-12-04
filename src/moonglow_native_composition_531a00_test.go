@@ -176,7 +176,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 	var visual *server.Object
 	switch mode {
 	case "player-center", "player-cursor", "nonplayer-light", "allocation-fail":
-		got := ccall.CallIntPtr(legacy.Get_nox_xxx_spellCreateMoonglow_531A00(), f.Record.C())
+		got := ccall.CallIntPtr(legacy.SpellMoonglowCreatePointer_531A00(), f.Record.C())
 		want := 0
 		if mode == "nonplayer-light" || mode == "allocation-fail" {
 			want = 1
@@ -209,7 +209,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 					t.Fatal("native visual link must be above4GiB")
 				}
 			}
-			ccall.CallVoidPtr(legacy.Get_sub_531AF0(), f.Record.C())
+			ccall.CallVoidPtr(legacy.SpellMoonglowDestroyPointer_531AF0(), f.Record.C())
 			if source.Object.Buffs != 0 || source.Object.BuffsDur[enchant] != 0 || source.Object.BuffsPower[enchant] != 0 || s.spells.duration.moonglowVisuals[&f.Record] != nil {
 				t.Fatal("actual C destruction must clear buff and sidecar")
 			}
@@ -220,12 +220,12 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 	case "nil-target-cleanup":
 		visual = s.Objs.NewObject(&server.ObjectType{})
 		s.spells.duration.moonglowRuntime531A00().StoreVisual(&f.Record, visual)
-		ccall.CallVoidPtr(legacy.Get_sub_531AF0(), f.Record.C())
+		ccall.CallVoidPtr(legacy.SpellMoonglowDestroyPointer_531AF0(), f.Record.C())
 		if s.spells.duration.moonglowVisuals[&f.Record] != nil || visual.Flags().Has(object.FlagDestroyed) || source.Object.Buffs != 0 {
 			t.Fatal("retain ordinary nil-target lifetime cleanup without extra original-root work")
 		}
 	case "player-missing-visual":
-		ccall.CallVoidPtr(legacy.Get_sub_531AF0(), f.Record.C())
+		ccall.CallVoidPtr(legacy.SpellMoonglowDestroyPointer_531AF0(), f.Record.C())
 		if source.Object.Buffs != 0 || source.Object.BuffsDur[enchant] != 0 || source.Object.BuffsPower[enchant] != 0 || s.Objs.DeletedList != nil {
 			t.Fatal("missing visual must still remove the actual player buff")
 		}

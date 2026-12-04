@@ -78,7 +78,7 @@ func TestPlasmaNextPublicEntryNativeRecordProbe531580(t *testing.T) {
 	raw := func(p *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	switch mode {
 	case "create-nil-caster":
-		callback := legacy.Get_nox_xxx_plasmaSmth_531580()
+		callback := legacy.SpellPlasmaCreatePointer_531580()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 		if want != 0 || expected.Record.Field72 != 0 || expected.Record.Field76 != 0 || expected.Record.Target48 != nil {
 			t.Fatal("ordinary native Plasma create control")
@@ -88,7 +88,7 @@ func TestPlasmaNextPublicEntryNativeRecordProbe531580(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "update-nil-caster":
-		callback := legacy.Get_nox_xxx_plasmaShot_531600()
+		callback := legacy.SpellPlasmaUpdatePointer_531600()
 		want := s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 1 {
 			t.Fatal("ordinary native Plasma update control")
@@ -98,7 +98,7 @@ func TestPlasmaNextPublicEntryNativeRecordProbe531580(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "destroy-no-weapon":
-		callback := legacy.Get_sub_5319E0()
+		callback := legacy.SpellPlasmaDestroyPointer_5319E0()
 		s.spells.duration.callDestroy4FEDA0(callback, &expected.Record)
 		t.Logf("native Plasma destroy record=%p native-weapon=nil ordinary native dispatch completed", &f.Record)
 		ccall.CallVoidPtr(callback, f.Record.C())

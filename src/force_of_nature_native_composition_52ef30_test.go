@@ -170,7 +170,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	expected.Record.Field72 = int32(u(createCase.Result["state"].(map[string]any), "field72"))
 	expected.Record.Flags88 = u(createCase.Result["state"].(map[string]any), "flags88")
 	raw := func(p *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
-	if got := ccall.CallIntPtr(legacy.Get_sub_52EF30(), r.C()); got != 0 {
+	if got := ccall.CallIntPtr(legacy.SpellForceOfNatureCreatePointer_52EF30(), r.C()); got != 0 {
 		t.Fatalf("C create=%d", got)
 	}
 	charge := s.spells.duration.forceOfNatureCharges[r]
@@ -184,7 +184,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 		t.Fatal("native charge above4GiB")
 	}
 	if mode == "cancel-charge" {
-		ccall.CallVoidPtr(legacy.Get_sub_52F1D0(), r.C())
+		ccall.CallVoidPtr(legacy.SpellForceOfNatureDestroyPointer_52F1D0(), r.C())
 		if s.spells.duration.forceOfNatureCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != charge || !bytes.Equal(raw(f), raw(&expected)) {
 			t.Fatal("real C cancellation/deletion/sidecar cleanup")
 		}
@@ -192,7 +192,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 		return
 	}
 	s.SetFrame(113)
-	if got := ccall.CallIntPtr(legacy.Get_sub_52EFD0(), r.C()); got != 0 || s.spells.duration.forceOfNatureCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != charge {
+	if got := ccall.CallIntPtr(legacy.SpellForceOfNatureUpdatePointer_52EFD0(), r.C()); got != 0 || s.spells.duration.forceOfNatureCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != charge {
 		t.Fatal("real seven-frame charge retirement")
 	}
 	launch := fixture.Cases[launchIndex]
@@ -228,7 +228,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 		ball = s.Objs.Pending
 	})
 	s.SetFrame(119)
-	if got := ccall.CallIntPtr(legacy.Get_sub_52EFD0(), r.C()); got != 1 {
+	if got := ccall.CallIntPtr(legacy.SpellForceOfNatureUpdatePointer_52EFD0(), r.C()); got != 1 {
 		t.Fatalf("C launch=%d", got)
 	}
 	want := launch.Result["state"].(map[string]any)
@@ -242,7 +242,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	if !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("launch changed native record/canary")
 	}
-	ccall.CallVoidPtr(legacy.Get_sub_52F1D0(), r.C())
+	ccall.CallVoidPtr(legacy.SpellForceOfNatureDestroyPointer_52F1D0(), r.C())
 	if s.spells.duration.forceOfNatureCharges[r] != nil || !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("C destroy stale sidecar/record")
 	}

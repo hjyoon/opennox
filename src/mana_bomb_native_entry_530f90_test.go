@@ -98,7 +98,7 @@ func TestManaBombNextPublicEntriesNativeRecordProbe530F90(t *testing.T) {
 	raw := func(p *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	switch mode {
 	case "create-glyph-missing-type":
-		callback := legacy.Get_nox_xxx_manaBomb_530F90()
+		callback := legacy.SpellManaBombCreatePointer_530F90()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 		if want != 0 || expected.Record.Field72 != 2 || expected.Record.Field76 != 0 || expected.Record.Field84 != 0 || expected.Record.Frame68 != 160 {
 			t.Fatal("ordinary native glyph/balance control")
@@ -108,7 +108,7 @@ func TestManaBombNextPublicEntriesNativeRecordProbe530F90(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "update-idle":
-		callback := legacy.Get_nox_xxx_manaBombBoom_5310C0()
+		callback := legacy.SpellManaBombUpdatePointer_5310C0()
 		want := s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 0 {
 			t.Fatal("ordinary native idle update control")
@@ -118,7 +118,7 @@ func TestManaBombNextPublicEntriesNativeRecordProbe530F90(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "destroy-empty":
-		callback := legacy.Get_sub_531290()
+		callback := legacy.SpellManaBombDestroyPointer_531290()
 		s.spells.duration.callDestroy4FEDA0(callback, &expected.Record)
 		t.Logf("ordinary destroy record=%p glyph/no native charge/FX completed", &f.Record)
 		ccall.CallVoidPtr(callback, f.Record.C())

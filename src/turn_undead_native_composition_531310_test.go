@@ -152,7 +152,7 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 			}
 		}
 	}
-	if got := ccall.CallIntPtr(legacy.Get_nox_xxx_spellTurnUndeadCreate_531310(), f.Record.C()); got != 0 {
+	if got := ccall.CallIntPtr(legacy.SpellTurnUndeadCreatePointer_531310(), f.Record.C()); got != 0 {
 		t.Fatalf("actual C create=%d", got)
 	}
 	if *createCache != typeID || !bytes.Equal(raw(unsafe.Pointer(f), unsafe.Sizeof(*f)), raw(unsafe.Pointer(&expected), unsafe.Sizeof(expected))) {
@@ -197,7 +197,7 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 			t.Fatal("actual pending activation")
 		}
 	}
-	ccall.CallVoidPtr(legacy.Get_nox_xxx_spellTurnUndeadDelete_531420(), f.Record.C())
+	ccall.CallVoidPtr(legacy.SpellTurnUndeadDestroyPointer_531420(), f.Record.C())
 	if *destroyCache != typeID {
 		t.Fatal("actual destroy cache")
 	}

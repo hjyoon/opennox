@@ -266,7 +266,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 			t.Fatal("native composition callback")
 		}
 	})
-	got := ccall.CallIntPtr(legacy.Get_nox_xxx_firewalkTick_52ED40(), r.C())
+	got := ccall.CallIntPtr(legacy.SpellFirewalkUpdatePointer_52ED40(), r.C())
 	if got != want.Return {
 		t.Fatalf("public C return=%d original=%d", got, want.Return)
 	}

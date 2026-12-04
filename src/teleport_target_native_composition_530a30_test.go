@@ -106,7 +106,7 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 	}
 	want := *f
 	want.Record.Frame68 = 143
-	if got := ccall.CallIntPtr(legacy.Get_sub_530A30_spell_execdur(), f.Record.C()); got != 0 {
+	if got := ccall.CallIntPtr(legacy.SpellTeleportToTargetCreatePointer_530A30(), f.Record.C()); got != 0 {
 		t.Fatalf("public create return=%d", got)
 	}
 	raw := func(v *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
@@ -115,7 +115,7 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 	}
 	noxflags.SetGame(noxflags.GameModeCoop)
 	previousPending := s.Objs.Pending
-	if got := ccall.CallIntPtr(legacy.Get_nox_xxx_castTTT_530B70(), f.Record.C()); got != 1 || !bytes.Equal(raw(f), raw(&want)) {
+	if got := ccall.CallIntPtr(legacy.SpellTeleportToTargetUpdatePointer_530B70(), f.Record.C()); got != 1 || !bytes.Equal(raw(f), raw(&want)) {
 		t.Fatalf("public update return=%d or immutable native record/canary changed", got)
 	}
 	wake := s.Objs.Pending

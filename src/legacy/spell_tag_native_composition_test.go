@@ -129,7 +129,7 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 			before := *record
 			before.Frame68 = 3
 			start := len(packets)
-			if got := ccall.CallIntPtr(Get_nox_xxx_spellTagCreature_530160(), record.C()); got != 0 {
+			if got := ccall.CallIntPtr(SpellTagCreatePointer_530160(), record.C()); got != 0 {
 				t.Fatal("real C Tag create", got)
 			}
 			if *record != before {
@@ -142,15 +142,15 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(item)) <= 0xffffffff {
 				t.Fatal("actual minimap item below4GiB")
 			}
-			if got := ccall.CallIntPtr(Get_sub_530250(), record.C()); got != 0 {
+			if got := ccall.CallIntPtr(SpellTagUpdatePointer_530250(), record.C()); got != 0 {
 				t.Fatal("real living update", got)
 			}
 			target.ObjFlags = object.Flags(0x20)
-			if got := ccall.CallIntPtr(Get_sub_530250(), record.C()); got != 1 {
+			if got := ccall.CallIntPtr(SpellTagUpdatePointer_530250(), record.C()); got != 1 {
 				t.Fatal("real dead update", got)
 			}
 			target.ObjFlags = 0
-			ccall.CallVoidPtr(Get_sub_530270(), record.C())
+			ccall.CallVoidPtr(SpellTagDestroyPointer_530270(), record.C())
 			if *record != before {
 				t.Fatal("update/destroy changed native duration bytes")
 			}

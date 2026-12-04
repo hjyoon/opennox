@@ -226,7 +226,7 @@ func TestChannelLifePublicCNativeComposition52F460(t *testing.T) {
 				}
 			}
 		}
-		got := ccall.CallIntPtr(legacy.Get_sub_52F460(), r.C())
+		got := ccall.CallIntPtr(legacy.SpellChannelLifeUpdatePointer_52F460(), r.C())
 		if got != step.Result || ch.Cur != expectedCasterHP || th.Cur != expectedTargetHP || tu.ManaCur != expectedMana {
 			t.Fatalf("tick%d Creturn/casterHP/targetHP/mana=%d/%d/%d/%d original+effects=%d/%d/%d/%d", tick, got, ch.Cur, th.Cur, tu.ManaCur, step.Result, expectedCasterHP, expectedTargetHP, expectedMana)
 		}

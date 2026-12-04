@@ -18,7 +18,7 @@ func TestSpellsDurationMoonglowDestroyDispatchUsesNativeRecord(t *testing.T) {
 	}
 	// A nil target makes the destroy callback a no-op. Dispatching to the old
 	// C callback would interpret the native-width record at PE32 offsets.
-	sp.callDestroy4FEDA0(legacy.Get_sub_531AF0(), record)
+	sp.callDestroy4FEDA0(legacy.SpellMoonglowDestroyPointer_531AF0(), record)
 	if got := runtime.LoadVisual(record); got != nil {
 		t.Fatalf("visual after nil-target destroy = %p, want nil", got)
 	}

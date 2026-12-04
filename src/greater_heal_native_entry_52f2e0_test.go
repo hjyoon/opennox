@@ -75,7 +75,7 @@ func TestGreaterHealNextPublicEntryNativeRecordProbe52F2E0(t *testing.T) {
 	raw := func(p *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	switch mode {
 	case "update-nil-target":
-		callback := legacy.Get_sub_52F2E0()
+		callback := legacy.SpellGreaterHealUpdatePointer_52F2E0()
 		want := s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 1 {
 			t.Fatal("ordinary native GreaterHeal update control")

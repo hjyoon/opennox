@@ -72,7 +72,7 @@ func TestTeleportTargetNextPublicEntryNativeRecordProbe530B70(t *testing.T) {
 	var want int32
 	switch mode {
 	case "update":
-		callback = legacy.Get_nox_xxx_castTTT_530B70()
+		callback = legacy.SpellTeleportToTargetUpdatePointer_530B70()
 		want = s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 	default:
 		t.Fatal("unknown probe mode")

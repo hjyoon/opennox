@@ -72,10 +72,10 @@ func TestSwapNextPublicEntryNativeRecordProbe530CA0(t *testing.T) {
 	var want int32
 	switch mode {
 	case "create":
-		callback = legacy.Get_sub_530CA0()
+		callback = legacy.SpellSwapCreatePointer_530CA0()
 		want = s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 	case "update":
-		callback = legacy.Get_sub_530D30()
+		callback = legacy.SpellSwapUpdatePointer_530D30()
 		want = s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 	default:
 		t.Fatal("unknown probe mode")

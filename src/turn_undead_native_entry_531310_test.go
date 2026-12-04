@@ -95,7 +95,7 @@ func TestTurnUndeadNextPublicEntryNativeRecordProbe531310(t *testing.T) {
 	raw := func(v *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 	switch mode {
 	case "create":
-		callback := legacy.Get_nox_xxx_spellTurnUndeadCreate_531310()
+		callback := legacy.SpellTurnUndeadCreatePointer_531310()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 		if want != 0 {
 			t.Fatalf("ordinary native create=%d", want)
@@ -105,7 +105,7 @@ func TestTurnUndeadNextPublicEntryNativeRecordProbe531310(t *testing.T) {
 			t.Fatalf("public C return=%d ordinary=%d", got, want)
 		}
 	case "destroy-active-nonprojectile":
-		callback := legacy.Get_nox_xxx_spellTurnUndeadDelete_531420()
+		callback := legacy.SpellTurnUndeadDestroyPointer_531420()
 		s.spells.duration.callDestroy4FEDA0(callback, &expected.Record)
 		if s.Objs.First() != active || active.Flags().Has(object.FlagDestroyed) {
 			t.Fatal("ordinary native destroy must preserve the unrelated active object")

@@ -87,7 +87,7 @@ func TestForceOfNatureNextPublicEntriesNativeRecordProbe52EF30(t *testing.T) {
 	raw := func(p *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	switch mode {
 	case "create-missing-type":
-		callback := legacy.Get_sub_52EF30()
+		callback := legacy.SpellForceOfNatureCreatePointer_52EF30()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 		if want != 0 || expected.Record.Field72 != 0x1234000d {
 			t.Fatal("ordinary native create/direction control")
@@ -97,7 +97,7 @@ func TestForceOfNatureNextPublicEntriesNativeRecordProbe52EF30(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "update-idle":
-		callback := legacy.Get_sub_52EFD0()
+		callback := legacy.SpellForceOfNatureUpdatePointer_52EFD0()
 		want := s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 0 {
 			t.Fatal("ordinary native idle update control")
@@ -107,7 +107,7 @@ func TestForceOfNatureNextPublicEntriesNativeRecordProbe52EF30(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "destroy-empty":
-		callback := legacy.Get_sub_52F1D0()
+		callback := legacy.SpellForceOfNatureDestroyPointer_52F1D0()
 		s.spells.duration.callDestroy4FEDA0(callback, &expected.Record)
 		t.Logf("ordinary destroy record=%p nilcaster/no native charge completed", &f.Record)
 		ccall.CallVoidPtr(callback, f.Record.C())

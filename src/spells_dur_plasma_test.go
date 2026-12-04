@@ -43,7 +43,7 @@ func TestSpellsDurationPlasmaCreateNativeDispatch(t *testing.T) {
 	assertPlasmaNativeDispatch(t, "callCreate4FEBA0", "SpellPlasmaCreate531580")
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	r := &server.DurSpell{Field72: -1, Field76: 999, Target48: &server.Object{}}
-	if got := sp.callCreate4FEBA0(legacy.Get_nox_xxx_plasmaSmth_531580(), r); got != 0 {
+	if got := sp.callCreate4FEBA0(legacy.SpellPlasmaCreatePointer_531580(), r); got != 0 {
 		t.Fatal(got)
 	}
 	if r.Field72 != 0 || r.Field76 != 0 || r.Target48 != nil {
@@ -55,7 +55,7 @@ func TestSpellsDurationPlasmaUpdateNativeDispatch(t *testing.T) {
 	assertPlasmaNativeDispatch(t, "callUpdate4FEEF0", "SpellPlasmaUpdate531600")
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	r := &server.DurSpell{Field36: 0xabcdef, Field72: 0x123456, Field76: 0x87654321}
-	if got := sp.callUpdate4FEEF0(legacy.Get_nox_xxx_plasmaShot_531600(), r); got != 1 {
+	if got := sp.callUpdate4FEEF0(legacy.SpellPlasmaUpdatePointer_531600(), r); got != 1 {
 		t.Fatal(got)
 	}
 	if r.Field36 != 0xabcdef || r.Field72 != 0x123456 || r.Field76 != 0x87654321 {
@@ -72,7 +72,7 @@ func TestSpellsDurationPlasmaDestroyNativeDispatch(t *testing.T) {
 	wand.UseData.Ptr = unsafe.Pointer(data)
 	rt := sp.plasmaRuntime531580()
 	rt.StoreWeapon(r, wand)
-	sp.callDestroy4FEDA0(legacy.Get_sub_5319E0(), r)
+	sp.callDestroy4FEDA0(legacy.SpellPlasmaDestroyPointer_5319E0(), r)
 	if rt.LoadWeapon(r) != nil || data.Flags != 0x87654320 || r.Field72 != 0x13579 {
 		t.Fatal("native destroy lost flags or retained wand")
 	}

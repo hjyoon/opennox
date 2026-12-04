@@ -388,214 +388,215 @@ func CastRestoreMana_52BF50(spellID spell.ID, source, owner, castingObject *serv
 	return int(resourceRestoreMana52BF50(arg, resourceSpellDepsForCall52BF20()))
 }
 
-func Get_nox_xxx_spellBlink2_530310() unsafe.Pointer {
+func SpellBlinkCreatePointer_530310() unsafe.Pointer {
 	return C.nox_xxx_spellBlink2_530310
 }
 
-func Get_nox_xxx_spellBlink1_530380() unsafe.Pointer {
+func SpellBlinkUpdatePointer_530380() unsafe.Pointer {
 	return C.nox_xxx_spellBlink1_530380
 }
 
-func Get_sub_52F460() unsafe.Pointer {
+func SpellChannelLifeUpdatePointer_52F460() unsafe.Pointer {
 	return C.sub_52F460
 }
 
-func Get_nox_xxx_charmCreature1_5011F0() unsafe.Pointer {
+func SpellCharmCreatePointer_5011F0() unsafe.Pointer {
 	return C.nox_xxx_charmCreature1_5011F0
 }
 
-func Get_nox_xxx_charmCreatureFinish_5013E0() unsafe.Pointer {
+func SpellCharmUpdatePointer_5013E0() unsafe.Pointer {
 	return C.nox_xxx_charmCreatureFinish_5013E0
 }
 
-func Get_nox_xxx_charmCreature2_501690() unsafe.Pointer {
+func SpellCharmDestroyPointer_501690() unsafe.Pointer {
 	return C.nox_xxx_charmCreature2_501690
 }
 
-func Get_nox_xxx_spellTurnUndeadCreate_531310() unsafe.Pointer {
+func SpellTurnUndeadCreatePointer_531310() unsafe.Pointer {
 	return C.nox_xxx_spellTurnUndeadCreate_531310
 }
 
-func Get_nox_xxx_spellTurnUndeadUpdate_531410() unsafe.Pointer {
+func SpellTurnUndeadUpdatePointer_531410() unsafe.Pointer {
 	return C.nox_xxx_spellTurnUndeadUpdate_531410
 }
 
-func Get_nox_xxx_spellTurnUndeadDelete_531420() unsafe.Pointer {
+func SpellTurnUndeadDestroyPointer_531420() unsafe.Pointer {
 	return C.nox_xxx_spellTurnUndeadDelete_531420
 }
 
-func Get_nox_xxx_spellDrainMana_52E210() unsafe.Pointer {
+func SpellDrainManaUpdatePointer_52E210() unsafe.Pointer {
 	return C.nox_xxx_spellDrainMana_52E210
 }
 
-func Get_nox_xxx_spellEnergyBoltStop_52E820() unsafe.Pointer {
+func SpellLightningCreatePointer_52E820() unsafe.Pointer {
 	return C.nox_xxx_spellEnergyBoltStop_52E820
 }
 
-func Get_nox_xxx_spellEnergyBoltTick_52E850() unsafe.Pointer {
+func SpellLightningUpdatePointer_52E850() unsafe.Pointer {
 	return C.nox_xxx_spellEnergyBoltTick_52E850
 }
 
-func Get_nullsub_29() unsafe.Pointer {
+// SpellLightningDestroyPointer_52ED30 identifies the no-op destroy callback.
+func SpellLightningDestroyPointer_52ED30() unsafe.Pointer {
 	return C.nullsub_29
 }
 
-func Get_nox_xxx_firewalkTick_52ED40() unsafe.Pointer {
+func SpellFirewalkUpdatePointer_52ED40() unsafe.Pointer {
 	return C.nox_xxx_firewalkTick_52ED40
 }
 
-func Get_sub_52EF30() unsafe.Pointer {
+func SpellForceOfNatureCreatePointer_52EF30() unsafe.Pointer {
 	return C.sub_52EF30
 }
 
-func Get_sub_52EFD0() unsafe.Pointer {
+func SpellForceOfNatureUpdatePointer_52EFD0() unsafe.Pointer {
 	return C.sub_52EFD0
 }
 
-func Get_sub_52F1D0() unsafe.Pointer {
+func SpellForceOfNatureDestroyPointer_52F1D0() unsafe.Pointer {
 	return C.sub_52F1D0
 }
 
-func Get_sub_52F220() unsafe.Pointer {
+func SpellGreaterHealCreatePointer_52F220() unsafe.Pointer {
 	return C.sub_52F220
 }
 
-func Get_sub_52F2E0() unsafe.Pointer {
+func SpellGreaterHealUpdatePointer_52F2E0() unsafe.Pointer {
 	return C.sub_52F2E0
 }
 
-func Get_nox_xxx_onStartLightning_52F820() unsafe.Pointer {
+func SpellChainLightningCreatePointer_52F820() unsafe.Pointer {
 	return C.nox_xxx_onStartLightning_52F820
 }
 
-func Get_nox_xxx_onFrameLightning_52F8A0() unsafe.Pointer {
+func SpellChainLightningUpdatePointer_52F8A0() unsafe.Pointer {
 	return C.nox_xxx_onFrameLightning_52F8A0
 }
 
-func Get_sub_530100() unsafe.Pointer {
+func SpellChainLightningDestroyPointer_530100() unsafe.Pointer {
 	return C.sub_530100
 }
 
-func Get_nox_xxx_castShield1_52F5A0() unsafe.Pointer {
+func SpellShieldCreatePointer_52F5A0() unsafe.Pointer {
 	return C.nox_xxx_castShield1_52F5A0
 }
 
-func Get_sub_52F650() unsafe.Pointer {
+func SpellShieldUpdatePointer_52F650() unsafe.Pointer {
 	return C.sub_52F650
 }
 
-func Get_sub_52F670() unsafe.Pointer {
+func SpellShieldDestroyPointer_52F670() unsafe.Pointer {
 	return C.sub_52F670
 }
 
-func Get_nox_xxx_spellCreateMoonglow_531A00() unsafe.Pointer {
+func SpellMoonglowCreatePointer_531A00() unsafe.Pointer {
 	return C.nox_xxx_spellCreateMoonglow_531A00
 }
 
-func Get_sub_531AF0() unsafe.Pointer {
+func SpellMoonglowDestroyPointer_531AF0() unsafe.Pointer {
 	return C.sub_531AF0
 }
 
-func Get_nox_xxx_manaBomb_530F90() unsafe.Pointer {
+func SpellManaBombCreatePointer_530F90() unsafe.Pointer {
 	return C.nox_xxx_manaBomb_530F90
 }
 
-func Get_nox_xxx_manaBombBoom_5310C0() unsafe.Pointer {
+func SpellManaBombUpdatePointer_5310C0() unsafe.Pointer {
 	return C.nox_xxx_manaBombBoom_5310C0
 }
 
-func Get_sub_531290() unsafe.Pointer {
+func SpellManaBombDestroyPointer_531290() unsafe.Pointer {
 	return C.sub_531290
 }
 
-func Get_nox_xxx_plasmaSmth_531580() unsafe.Pointer {
+func SpellPlasmaCreatePointer_531580() unsafe.Pointer {
 	return C.nox_xxx_plasmaSmth_531580
 }
 
-func Get_nox_xxx_plasmaShot_531600() unsafe.Pointer {
+func SpellPlasmaUpdatePointer_531600() unsafe.Pointer {
 	return C.nox_xxx_plasmaShot_531600
 }
 
-func Get_sub_5319E0() unsafe.Pointer {
+func SpellPlasmaDestroyPointer_5319E0() unsafe.Pointer {
 	return C.sub_5319E0
 }
 
-func Get_sub_531490() unsafe.Pointer {
+func SpellOvalShieldCreatePointer_531490() unsafe.Pointer {
 	return C.sub_531490
 }
 
-func Get_sub_5314F0() unsafe.Pointer {
+func SpellOvalShieldUpdatePointer_5314F0() unsafe.Pointer {
 	return C.sub_5314F0
 }
 
-func Get_sub_531560() unsafe.Pointer {
+func SpellOvalShieldDestroyPointer_531560() unsafe.Pointer {
 	return C.sub_531560
 }
 
-func Get_nox_xxx_summonStart_500DA0() unsafe.Pointer {
+func SpellSummonCreatePointer_500DA0() unsafe.Pointer {
 	return C.nox_xxx_summonStart_500DA0
 }
 
-func Get_nox_xxx_summonFinish_5010D0() unsafe.Pointer {
+func SpellSummonUpdatePointer_5010D0() unsafe.Pointer {
 	return C.nox_xxx_summonFinish_5010D0
 }
 
-func Get_nox_xxx_summonCancel_5011C0() unsafe.Pointer {
+func SpellSummonDestroyPointer_5011C0() unsafe.Pointer {
 	return C.nox_xxx_summonCancel_5011C0
 }
 
-func Get_sub_530CA0() unsafe.Pointer {
+func SpellSwapCreatePointer_530CA0() unsafe.Pointer {
 	return C.sub_530CA0
 }
 
-func Get_sub_530D30() unsafe.Pointer {
+func SpellSwapUpdatePointer_530D30() unsafe.Pointer {
 	return C.sub_530D30
 }
 
-func Get_nox_xxx_spellTagCreature_530160() unsafe.Pointer {
+func SpellTagCreatePointer_530160() unsafe.Pointer {
 	return C.nox_xxx_spellTagCreature_530160
 }
 
-func Get_sub_530250() unsafe.Pointer {
+func SpellTagUpdatePointer_530250() unsafe.Pointer {
 	return C.sub_530250
 }
 
-func Get_sub_530270() unsafe.Pointer {
+func SpellTagDestroyPointer_530270() unsafe.Pointer {
 	return C.sub_530270
 }
 
-func Get_sub_5305D0() unsafe.Pointer {
+func SpellTeleportToMarkCreatePointer_5305D0() unsafe.Pointer {
 	return C.sub_5305D0
 }
 
-func Get_sub_530650() unsafe.Pointer {
+func SpellTeleportToMarkUpdatePointer_530650() unsafe.Pointer {
 	return C.sub_530650
 }
 
-func Get_nox_xxx_castTele_530820() unsafe.Pointer {
+func SpellTeleportPopCreatePointer_530820() unsafe.Pointer {
 	return C.nox_xxx_castTele_530820
 }
 
-func Get_sub_530880() unsafe.Pointer {
+func SpellTeleportPopUpdatePointer_530880() unsafe.Pointer {
 	return C.sub_530880
 }
 
-func Get_sub_530A30_spell_execdur() unsafe.Pointer {
+func SpellTeleportToTargetCreatePointer_530A30() unsafe.Pointer {
 	return C.sub_530A30_spell_execdur
 }
 
-func Get_nox_xxx_castTTT_530B70() unsafe.Pointer {
+func SpellTeleportToTargetUpdatePointer_530B70() unsafe.Pointer {
 	return C.nox_xxx_castTTT_530B70
 }
 
-func Get_nox_xxx_spellWallCreate_4FFA90() unsafe.Pointer {
+func SpellWallCreatePointer_4FFA90() unsafe.Pointer {
 	return C.nox_xxx_spellWallCreate_4FFA90
 }
 
-func Get_nox_xxx_spellWallUpdate_500070() unsafe.Pointer {
+func SpellWallUpdatePointer_500070() unsafe.Pointer {
 	return C.nox_xxx_spellWallUpdate_500070
 }
 
-func Get_nox_xxx_spellWallDestroy_500080() unsafe.Pointer {
+func SpellWallDestroyPointer_500080() unsafe.Pointer {
 	return C.nox_xxx_spellWallDestroy_500080
 }

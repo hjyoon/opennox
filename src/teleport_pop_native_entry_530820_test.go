@@ -73,10 +73,10 @@ func TestTeleportPopNextPublicEntryNativeRecordProbe530820(t *testing.T) {
 	var want int32
 	switch mode {
 	case "create":
-		callback = legacy.Get_nox_xxx_castTele_530820()
+		callback = legacy.SpellTeleportPopCreatePointer_530820()
 		want = s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 	case "update":
-		callback = legacy.Get_sub_530880()
+		callback = legacy.SpellTeleportPopUpdatePointer_530880()
 		want = s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 	default:
 		t.Fatal("unknown probe mode")

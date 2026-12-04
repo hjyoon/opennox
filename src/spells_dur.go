@@ -60,58 +60,58 @@ func (sp *spellsDuration) destroyDurSpell(spl *server.DurSpell) {
 }
 
 func (sp *spellsDuration) callDestroy4FEDA0(callback unsafe.Pointer, record *server.DurSpell) {
-	if callback == legacy.Get_nox_xxx_charmCreature2_501690() {
+	if callback == legacy.SpellCharmDestroyPointer_501690() {
 		_ = legacy.CharmCancelNative501690(record)
 		return
 	}
-	if callback == legacy.Get_sub_52F670() {
+	if callback == legacy.SpellShieldDestroyPointer_52F670() {
 		legacy.SpellShieldDestroyNative52F670(record)
 		return
 	}
-	if callback == legacy.Get_nox_xxx_spellTurnUndeadDelete_531420() {
+	if callback == legacy.SpellTurnUndeadDestroyPointer_531420() {
 		server.SpellTurnUndeadDestroy531420(record, sp.turnUndeadRuntime531310())
 		return
 	}
-	if callback == legacy.Get_sub_530270() {
+	if callback == legacy.SpellTagDestroyPointer_530270() {
 		sp.s.S().SpellTagDestroy530270(record)
 		return
 	}
-	if callback == legacy.Get_sub_531560() {
+	if callback == legacy.SpellOvalShieldDestroyPointer_531560() {
 		sp.s.S().SpellOvalShieldDestroy531560(record, ovalShieldRuntime531490())
 		return
 	}
-	if callback == legacy.Get_sub_531AF0() {
+	if callback == legacy.SpellMoonglowDestroyPointer_531AF0() {
 		server.SpellMoonglowDestroy531AF0(record, sp.moonglowRuntime531A00())
 		// The PE32 field dies with the duration record even when its target
 		// vanished first. Drop the Go sidecar entry in that case as well.
 		delete(sp.moonglowVisuals, record)
 		return
 	}
-	if callback == legacy.Get_sub_52F1D0() {
+	if callback == legacy.SpellForceOfNatureDestroyPointer_52F1D0() {
 		sp.s.SpellForceOfNatureDestroy52F1D0(record)
 		return
 	}
-	if callback == legacy.Get_sub_531290() {
+	if callback == legacy.SpellManaBombDestroyPointer_531290() {
 		server.SpellManaBombDestroy531290(record, sp.manaBombRuntime530F90())
 		return
 	}
-	if callback == legacy.Get_sub_530100() {
+	if callback == legacy.SpellChainLightningDestroyPointer_530100() {
 		sp.s.SpellChainLightningDestroy530100(record)
 		return
 	}
-	if callback == legacy.Get_sub_5319E0() {
+	if callback == legacy.SpellPlasmaDestroyPointer_5319E0() {
 		server.SpellPlasmaDestroy5319E0(record, sp.plasmaRuntime531580())
 		return
 	}
-	if callback == legacy.Get_nox_xxx_summonCancel_5011C0() {
+	if callback == legacy.SpellSummonDestroyPointer_5011C0() {
 		legacy.SummonCancel5011C0(record)
 		return
 	}
-	if callback == legacy.Get_nox_xxx_spellWallDestroy_500080() {
+	if callback == legacy.SpellWallDestroyPointer_500080() {
 		legacy.Nox_xxx_spellWallDestroy_500080(record)
 		return
 	}
-	if callback == legacy.Get_nullsub_29() {
+	if callback == legacy.SpellLightningDestroyPointer_52ED30() {
 		return
 	}
 	callForeignDurationDestroy(callback, record)
@@ -125,128 +125,128 @@ func (sp *spellsDuration) process4FEEF0() {
 }
 
 func (sp *spellsDuration) callUpdate4FEEF0(callback unsafe.Pointer, record *server.DurSpell) int32 {
-	if callback == legacy.Get_nox_xxx_charmCreatureFinish_5013E0() {
+	if callback == legacy.SpellCharmUpdatePointer_5013E0() {
 		return legacy.CharmFinishNative5013E0(record)
 	}
-	if callback == legacy.Get_sub_52F650() {
+	if callback == legacy.SpellShieldUpdatePointer_52F650() {
 		return legacy.SpellShieldUpdateNative52F650(record)
 	}
-	if callback == legacy.Get_nox_xxx_spellBlink1_530380() {
+	if callback == legacy.SpellBlinkUpdatePointer_530380() {
 		return sp.s.SpellBlinkUpdate530380(record)
 	}
-	if callback == legacy.Get_sub_530D30() {
+	if callback == legacy.SpellSwapUpdatePointer_530D30() {
 		return sp.s.SpellSwapUpdate530D30(record)
 	}
-	if callback == legacy.Get_nox_xxx_castTTT_530B70() {
+	if callback == legacy.SpellTeleportToTargetUpdatePointer_530B70() {
 		return server.SpellTeleportToTargetUpdate530B70(record, sp.teleportToTargetRuntime530A30())
 	}
-	if callback == legacy.Get_sub_530880() {
+	if callback == legacy.SpellTeleportPopUpdatePointer_530880() {
 		return server.SpellTeleportPopUpdate530880(record, sp.teleportPopRuntime530820())
 	}
-	if callback == legacy.Get_sub_530650() {
+	if callback == legacy.SpellTeleportToMarkUpdatePointer_530650() {
 		return server.SpellTeleportToMarkUpdate530650(record, sp.teleportToMarkRuntime5305D0())
 	}
-	if callback == legacy.Get_nox_xxx_spellTurnUndeadUpdate_531410() {
+	if callback == legacy.SpellTurnUndeadUpdatePointer_531410() {
 		return server.SpellTurnUndeadUpdate531410(record)
 	}
-	if callback == legacy.Get_sub_530250() {
+	if callback == legacy.SpellTagUpdatePointer_530250() {
 		return server.SpellTagUpdate530250(record)
 	}
-	if callback == legacy.Get_sub_5314F0() {
+	if callback == legacy.SpellOvalShieldUpdatePointer_5314F0() {
 		return sp.s.S().SpellOvalShieldUpdate5314F0(record)
 	}
-	if callback == legacy.Get_sub_52F460() {
+	if callback == legacy.SpellChannelLifeUpdatePointer_52F460() {
 		return sp.s.SpellChannelLifeUpdate52F460(record)
 	}
-	if callback == legacy.Get_nox_xxx_firewalkTick_52ED40() {
+	if callback == legacy.SpellFirewalkUpdatePointer_52ED40() {
 		return sp.s.SpellFirewalkUpdate52ED40(record)
 	}
-	if callback == legacy.Get_sub_52F2E0() {
+	if callback == legacy.SpellGreaterHealUpdatePointer_52F2E0() {
 		return sp.s.SpellGreaterHealUpdate52F2E0(record)
 	}
-	if callback == legacy.Get_sub_52EFD0() {
+	if callback == legacy.SpellForceOfNatureUpdatePointer_52EFD0() {
 		return sp.s.SpellForceOfNatureUpdate52EFD0(record)
 	}
-	if callback == legacy.Get_nox_xxx_manaBombBoom_5310C0() {
+	if callback == legacy.SpellManaBombUpdatePointer_5310C0() {
 		return server.SpellManaBombUpdate5310C0(record, sp.manaBombRuntime530F90())
 	}
-	if callback == legacy.Get_nox_xxx_onFrameLightning_52F8A0() {
+	if callback == legacy.SpellChainLightningUpdatePointer_52F8A0() {
 		return sp.s.SpellChainLightningUpdate52F8A0(record)
 	}
-	if callback == legacy.Get_nox_xxx_spellEnergyBoltTick_52E850() {
+	if callback == legacy.SpellLightningUpdatePointer_52E850() {
 		return server.SpellEnergyBoltUpdate52E850(record, sp.energyBoltRuntime52E820())
 	}
-	if callback == legacy.Get_nox_xxx_spellDrainMana_52E210() {
+	if callback == legacy.SpellDrainManaUpdatePointer_52E210() {
 		return server.SpellDrainManaUpdate52E210(record, sp.drainManaRuntime52E210())
 	}
-	if callback == legacy.Get_nox_xxx_plasmaShot_531600() {
+	if callback == legacy.SpellPlasmaUpdatePointer_531600() {
 		return server.SpellPlasmaUpdate531600(record, sp.plasmaRuntime531580())
 	}
-	if callback == legacy.Get_nox_xxx_summonFinish_5010D0() {
+	if callback == legacy.SpellSummonUpdatePointer_5010D0() {
 		return legacy.SummonFinish5010D0(record)
 	}
-	if callback == legacy.Get_nox_xxx_spellWallUpdate_500070() {
+	if callback == legacy.SpellWallUpdatePointer_500070() {
 		return int32(legacy.Nox_xxx_spellWallUpdate_500070(record))
 	}
 	return callForeignDuration("update", callback, record)
 }
 
 func (sp *spellsDuration) callCreate4FEBA0(callback unsafe.Pointer, record *server.DurSpell) int32 {
-	if callback == legacy.Get_nox_xxx_charmCreature1_5011F0() {
+	if callback == legacy.SpellCharmCreatePointer_5011F0() {
 		return legacy.CharmStartNative5011F0(record)
 	}
-	if callback == legacy.Get_nox_xxx_castShield1_52F5A0() {
+	if callback == legacy.SpellShieldCreatePointer_52F5A0() {
 		return legacy.SpellShieldCreateNative52F5A0(record)
 	}
-	if callback == legacy.Get_nox_xxx_spellBlink2_530310() {
+	if callback == legacy.SpellBlinkCreatePointer_530310() {
 		return sp.s.SpellBlinkCreate530310(record)
 	}
-	if callback == legacy.Get_sub_530CA0() {
+	if callback == legacy.SpellSwapCreatePointer_530CA0() {
 		return sp.s.SpellSwapCreate530CA0(record)
 	}
-	if callback == legacy.Get_sub_530A30_spell_execdur() {
+	if callback == legacy.SpellTeleportToTargetCreatePointer_530A30() {
 		return server.SpellTeleportToTargetCreate530A30(record, sp.teleportToTargetRuntime530A30())
 	}
-	if callback == legacy.Get_nox_xxx_castTele_530820() {
+	if callback == legacy.SpellTeleportPopCreatePointer_530820() {
 		return server.SpellTeleportPopCreate530820(record, sp.teleportPopRuntime530820())
 	}
-	if callback == legacy.Get_sub_5305D0() {
+	if callback == legacy.SpellTeleportToMarkCreatePointer_5305D0() {
 		return server.SpellTeleportToMarkCreate5305D0(record, sp.teleportToMarkRuntime5305D0())
 	}
-	if callback == legacy.Get_nox_xxx_spellTurnUndeadCreate_531310() {
+	if callback == legacy.SpellTurnUndeadCreatePointer_531310() {
 		return server.SpellTurnUndeadCreate531310(record, sp.turnUndeadRuntime531310())
 	}
-	if callback == legacy.Get_sub_52F220() {
+	if callback == legacy.SpellGreaterHealCreatePointer_52F220() {
 		return sp.s.SpellGreaterHealCreate52F220(record)
 	}
-	if callback == legacy.Get_sub_52EF30() {
+	if callback == legacy.SpellForceOfNatureCreatePointer_52EF30() {
 		return sp.s.SpellForceOfNatureCreate52EF30(record)
 	}
-	if callback == legacy.Get_nox_xxx_spellTagCreature_530160() {
+	if callback == legacy.SpellTagCreatePointer_530160() {
 		return sp.s.S().SpellTagCreate530160(record)
 	}
-	if callback == legacy.Get_sub_531490() {
+	if callback == legacy.SpellOvalShieldCreatePointer_531490() {
 		return sp.s.S().SpellOvalShieldCreate531490(record, ovalShieldRuntime531490())
 	}
-	if callback == legacy.Get_nox_xxx_spellCreateMoonglow_531A00() {
+	if callback == legacy.SpellMoonglowCreatePointer_531A00() {
 		return server.SpellMoonglowCreate531A00(record, sp.moonglowRuntime531A00())
 	}
-	if callback == legacy.Get_nox_xxx_manaBomb_530F90() {
+	if callback == legacy.SpellManaBombCreatePointer_530F90() {
 		return server.SpellManaBombCreate530F90(record, sp.manaBombRuntime530F90())
 	}
-	if callback == legacy.Get_nox_xxx_onStartLightning_52F820() {
+	if callback == legacy.SpellChainLightningCreatePointer_52F820() {
 		return sp.s.SpellChainLightningCreate52F820(record)
 	}
-	if callback == legacy.Get_nox_xxx_spellEnergyBoltStop_52E820() {
+	if callback == legacy.SpellLightningCreatePointer_52E820() {
 		return server.SpellEnergyBoltCreate52E820(record, sp.energyBoltRuntime52E820())
 	}
-	if callback == legacy.Get_nox_xxx_plasmaSmth_531580() {
+	if callback == legacy.SpellPlasmaCreatePointer_531580() {
 		return server.SpellPlasmaCreate531580(record, sp.plasmaRuntime531580())
 	}
-	if callback == legacy.Get_nox_xxx_summonStart_500DA0() {
+	if callback == legacy.SpellSummonCreatePointer_500DA0() {
 		return legacy.SummonStart500DA0(record)
 	}
-	if callback == legacy.Get_nox_xxx_spellWallCreate_4FFA90() {
+	if callback == legacy.SpellWallCreatePointer_4FFA90() {
 		return int32(legacy.Nox_xxx_spellWallCreate_4FFA90(record))
 	}
 	return callForeignDuration("create", callback, record)

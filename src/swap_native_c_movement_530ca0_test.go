@@ -81,7 +81,7 @@ func TestSpellSwapPublicCRealMovement530CA0(t *testing.T) {
 	}
 	want := *f
 	want.Record.Frame68 = 143
-	if got := ccall.CallIntPtr(legacy.Get_sub_530CA0(), f.Record.C()); got != 0 {
+	if got := ccall.CallIntPtr(legacy.SpellSwapCreatePointer_530CA0(), f.Record.C()); got != 0 {
 		t.Fatalf("public create return=%d", got)
 	}
 	raw := func(v *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
@@ -91,7 +91,7 @@ func TestSpellSwapPublicCRealMovement530CA0(t *testing.T) {
 	// The original co-op movement gate admits simple map objects. Glyph mode
 	// skips LOS/player bounds while retaining both real teleport calls.
 	noxflags.SetGame(noxflags.GameModeCoop)
-	if got := ccall.CallIntPtr(legacy.Get_sub_530D30(), f.Record.C()); got != 1 || !bytes.Equal(raw(f), raw(&want)) {
+	if got := ccall.CallIntPtr(legacy.SpellSwapUpdatePointer_530D30(), f.Record.C()); got != 1 || !bytes.Equal(raw(f), raw(&want)) {
 		t.Fatalf("public update return=%d or immutable native record/canary changed", got)
 	}
 	if caster.PosVec != destination || caster.NewPos != destination || caster.PrevPos != destination ||

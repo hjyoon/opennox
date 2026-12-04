@@ -92,7 +92,7 @@ func TestGreaterHealPublicCCreateGlyphNative52F220(t *testing.T) {
 	}
 	expected := *f
 	beforeHealth, beforeTarget := *health, *target
-	callback := legacy.Get_sub_52F220()
+	callback := legacy.SpellGreaterHealCreatePointer_52F220()
 	if got := s.spells.duration.callCreate4FEBA0(callback, &f.Record); got != 1 || health.Cur != 26 {
 		t.Fatalf("ordinary native glyph control return=%d HP=%d, want1/26", got, health.Cur)
 	}

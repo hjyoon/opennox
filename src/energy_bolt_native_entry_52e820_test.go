@@ -74,7 +74,7 @@ func TestEnergyBoltNextPublicEntryNativeRecordProbe52E820(t *testing.T) {
 	raw := func(p *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	switch mode {
 	case "create-nil-caster":
-		callback := legacy.Get_nox_xxx_spellEnergyBoltStop_52E820()
+		callback := legacy.SpellLightningCreatePointer_52E820()
 		want := s.spells.duration.callCreate4FEBA0(callback, &expected.Record)
 		if want != 0 {
 			t.Fatal("ordinary native EnergyBolt create control")
@@ -84,7 +84,7 @@ func TestEnergyBoltNextPublicEntryNativeRecordProbe52E820(t *testing.T) {
 			t.Fatalf("C=%d ordinary=%d", got, want)
 		}
 	case "update-nil-caster":
-		callback := legacy.Get_nox_xxx_spellEnergyBoltTick_52E850()
+		callback := legacy.SpellLightningUpdatePointer_52E850()
 		want := s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 1 {
 			t.Fatal("ordinary native EnergyBolt update control")

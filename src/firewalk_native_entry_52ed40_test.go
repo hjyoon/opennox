@@ -74,7 +74,7 @@ func TestFirewalkNextPublicEntryNativeRecordProbe52ED40(t *testing.T) {
 	raw := func(p *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	switch mode {
 	case "update-nil-target":
-		callback := legacy.Get_nox_xxx_firewalkTick_52ED40()
+		callback := legacy.SpellFirewalkUpdatePointer_52ED40()
 		want := s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 1 {
 			t.Fatal("ordinary native Firewalk update control")

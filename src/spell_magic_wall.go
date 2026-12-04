@@ -268,9 +268,9 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 	if wallSpell == nil {
 		return 0
 	}
-	wallSpell.Create = legacy.Get_nox_xxx_spellWallCreate_4FFA90()
-	wallSpell.Update = legacy.Get_nox_xxx_spellWallUpdate_500070()
-	wallSpell.Destroy = legacy.Get_nox_xxx_spellWallDestroy_500080()
+	wallSpell.Create = legacy.SpellWallCreatePointer_4FFA90()
+	wallSpell.Update = legacy.SpellWallUpdatePointer_500070()
+	wallSpell.Destroy = legacy.SpellWallDestroyPointer_500080()
 	wallSpell.Target48 = nil
 
 	for _, savedWall := range sp.saved {

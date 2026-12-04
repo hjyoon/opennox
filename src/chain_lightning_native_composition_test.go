@@ -45,7 +45,7 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 			}
 		}
 	}
-	if got := ccall.CallIntPtr(legacy.Get_nox_xxx_onStartLightning_52F820(), record.C()); got != 0 {
+	if got := ccall.CallIntPtr(legacy.SpellChainLightningCreatePointer_52F820(), record.C()); got != 0 {
 		t.Fatal("native create", got)
 	}
 	if s.spells.duration.chainLightningWeapons[record] != wand || record.Field72 != 0 || record.Flags88 != 0x77556603 {
@@ -53,7 +53,7 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 	}
 	// The original buff8 guard returns before a balance read or mana debit.
 	caster.Buffs = 1 << 8
-	if got := ccall.CallIntPtr(legacy.Get_nox_xxx_onFrameLightning_52F8A0(), record.C()); got != 1 || data.Charge != 7 {
+	if got := ccall.CallIntPtr(legacy.SpellChainLightningUpdatePointer_52F8A0(), record.C()); got != 1 || data.Charge != 7 {
 		t.Fatal("native guarded update", got, data.Charge)
 	}
 	for range 2 {
@@ -75,7 +75,7 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 	if len(rays) != 4 {
 		t.Fatal("both real native ray generations were not allocated")
 	}
-	got := uint8(ccall.CallIntPtr(legacy.Get_sub_530100(), record.C()))
+	got := uint8(ccall.CallIntPtr(legacy.SpellChainLightningDestroyPointer_530100(), record.C()))
 	if got != 0xf9 || data.Flags != 0x123456f9 || data.Charge != 7 || data.MaxCharge != 11 ||
 		record.Sub104 != nil || record.Sub108 != nil || s.spells.duration.chainLightningWeapons[record] != nil {
 		t.Fatalf("native destroy return/flags/rays/sidecar = %#x/%#x/%p/%p", got, data.Flags, record.Sub104, record.Sub108)

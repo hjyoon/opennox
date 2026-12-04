@@ -201,7 +201,7 @@ func TestGreaterHealPublicCUpdateNativeComposition52F2E0(t *testing.T) {
 				expectedMana--
 			}
 		}
-		got := ccall.CallIntPtr(legacy.Get_sub_52F2E0(), r.C())
+		got := ccall.CallIntPtr(legacy.SpellGreaterHealUpdatePointer_52F2E0(), r.C())
 		if got != step.Result || th.Cur != expectedHP || update.ManaCur != expectedMana {
 			t.Fatalf("tick%d Creturn/HP/mana=%d/%d/%d original+native effects=%d/%d/%d", tick, got, th.Cur, update.ManaCur, step.Result, expectedHP, expectedMana)
 		}

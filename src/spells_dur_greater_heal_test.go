@@ -15,10 +15,10 @@ func TestSpellsDurationGreaterHealDispatchAvoidsPE32TargetOffset(t *testing.T) {
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	record := &server.DurSpell{}
 	record.Pos.X = math.Float32frombits(0x3fdccccc)
-	if got := sp.callCreate4FEBA0(legacy.Get_sub_52F220(), record); got != 1 {
+	if got := sp.callCreate4FEBA0(legacy.SpellGreaterHealCreatePointer_52F220(), record); got != 1 {
 		t.Fatalf("nil caster create = %d", got)
 	}
-	if got := sp.callUpdate4FEEF0(legacy.Get_sub_52F2E0(), record); got != 1 {
+	if got := sp.callUpdate4FEEF0(legacy.SpellGreaterHealUpdatePointer_52F2E0(), record); got != 1 {
 		t.Fatalf("nil target update = %d", got)
 	}
 	target := &server.Object{ObjFlags: object.Flags(0x20)}
@@ -26,7 +26,7 @@ func TestSpellsDurationGreaterHealDispatchAvoidsPE32TargetOffset(t *testing.T) {
 		t.Fatal("expected target above 4 GiB")
 	}
 	record.Target48 = target
-	if got := sp.callUpdate4FEEF0(legacy.Get_sub_52F2E0(), record); got != 1 {
+	if got := sp.callUpdate4FEEF0(legacy.SpellGreaterHealUpdatePointer_52F2E0(), record); got != 1 {
 		t.Fatalf("destroyed target update = %d", got)
 	}
 }

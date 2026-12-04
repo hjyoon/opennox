@@ -75,7 +75,7 @@ func TestChannelLifeNextPublicEntryNativeRecordProbe52F460(t *testing.T) {
 	raw := func(p *frame) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	switch mode {
 	case "update-nil-target":
-		callback := legacy.Get_sub_52F460()
+		callback := legacy.SpellChannelLifeUpdatePointer_52F460()
 		want := s.spells.duration.callUpdate4FEEF0(callback, &expected.Record)
 		if want != 1 {
 			t.Fatal("ordinary native ChannelLife update control")

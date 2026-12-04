@@ -38,7 +38,7 @@ func TestSecretWallMinimap472600NativeStateAndLegacyOffset(t *testing.T) {
 	secret := (*server.SecretWall)(ptr)
 	*secret = server.SecretWall{
 		Next: next, X: 111, Y: 57, Wall: wall, OpenWait: 0x12345678,
-		Flags: 0x9a, OpenDelay: 23, LastOpen: 0xabcdef01, PlayerBits: 0x87654321,
+		Flags: 0x9a, OpenDelay: 23, LastOpen: 0xabcdef01, OpenStateRecipientMask: 0x87654321,
 	}
 	const legacyStateOffset = 21 // GAME.EXE 00472A40: mov dl,[esi+15h].
 	poisonCount := 1

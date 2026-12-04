@@ -105,7 +105,7 @@ func TestUnitMoveOnline4E7010ReloadsPlayerInOriginalOrder(t *testing.T) {
 			}
 			return frames[frameCall-1]
 		},
-		setMoveFrame: func(got *updateData, frame uint32) {
+		storeDrawableResetFrame: func(got *updateData, frame uint32) {
 			calls = append(calls, "set-frame")
 			if got != ud || frame != frames[0] {
 				t.Fatalf("set frame got %p/%#x, want %p/%#x", got, frame, ud, frames[0])
@@ -124,7 +124,7 @@ func TestUnitMoveOnline4E7010ReloadsPlayerInOriginalOrder(t *testing.T) {
 			calls = append(calls, "index")
 			return indices[player]
 		},
-		markPlayer: func(index uint8) {
+		markObjectsForResync: func(index uint8) {
 			calls = append(calls, "mark")
 			if index != 22 {
 				t.Fatalf("marked player %d, want first reloaded player 22", index)

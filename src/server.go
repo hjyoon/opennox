@@ -506,13 +506,13 @@ func (s *Server) updateRemotePlayers() error {
 	return nil
 }
 
-func (s *Server) nox_xxx_secretWallCheckUnits_517F00(rect types.Rectf, fnc func(it *server.SecretWall)) {
-	for it := nox_xxx_wallSecretGetFirstWall_410780(); it != nil; it = nox_xxx_wallSecretNext_410790(it) {
-		x := float64(it.X * common.GridStep)
-		y := float64(it.Y * common.GridStep)
-		if x > float64(rect.Min.X) && x < float64(rect.Max.X) &&
-			y > float64(rect.Min.Y) && y < float64(rect.Max.Y) {
-			fnc(it)
+func (s *Server) eachSecretWallInWorldBounds_517F00(bounds types.Rectf, visit func(secretWall *server.SecretWall)) {
+	for secretWall := nox_xxx_wallSecretGetFirstWall_410780(); secretWall != nil; secretWall = nox_xxx_wallSecretNext_410790(secretWall) {
+		worldX := float64(secretWall.X * common.GridStep)
+		worldY := float64(secretWall.Y * common.GridStep)
+		if worldX > float64(bounds.Min.X) && worldX < float64(bounds.Max.X) &&
+			worldY > float64(bounds.Min.Y) && worldY < float64(bounds.Max.Y) {
+			visit(secretWall)
 		}
 	}
 }
@@ -563,7 +563,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 		viewMax := player.ViewCenter().Add(viewExtents)
 		viewBounds := types.RectFromPointsf(viewMin, viewMax)
 		s.Map.EachObjAndMissileInRect(viewBounds, func(candidate *server.Object) bool {
-			s.nox_xxx_unitAroundPlayerFn_5193B0(candidate, recipientUnit)
+			s.updateObjectForNearbyPlayer_5193B0(candidate, recipientUnit)
 			return true
 		})
 
@@ -571,11 +571,11 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 		viewMin = player.ViewCenter().Sub(viewExtents)
 		viewMax = player.ViewCenter().Add(viewExtents)
 		viewBounds = types.RectFromPointsf(viewMin, viewMax)
-		s.nox_xxx_secretWallCheckUnits_517F00(viewBounds, func(candidate *server.SecretWall) {
-			s.sub_519660(candidate, recipientUnit)
+		s.eachSecretWallInWorldBounds_517F00(viewBounds, func(candidate *server.SecretWall) {
+			s.replicateSecretWallState_519660(candidate, recipientUnit)
 		})
 		if s.netTrackedObjectRefreshDueNative519710(updateData) {
-			s.sub_519760(recipientUnit, viewBounds)
+			s.refreshOffscreenTrackedObject_519760(recipientUnit, viewBounds)
 		}
 		if s.Frame()&8 != 0 {
 			recipientBit := uint32(1 << player.Index())
@@ -606,48 +606,48 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 	s.netUpdateRemotePlayerNative501CA0(recipientUnit)
 }
 
-func (s *Server) sub_519760(u *server.Object, rect types.Rectf) {
-	ud := u.UpdateDataPlayer()
-	pl := ud.Player
-	pind := pl.PlayerIndex()
-	obj := s.Players.NextMinimapObject_4172C0(pind)
-	if obj == nil {
+func (s *Server) refreshOffscreenTrackedObject_519760(recipientUnit *server.Object, viewBounds types.Rectf) {
+	updateData := recipientUnit.UpdateDataPlayer()
+	player := updateData.Player
+	recipient := player.PlayerIndex()
+	trackedObject := s.Players.NextMinimapObject_4172C0(recipient)
+	if trackedObject == nil {
 		return
 	}
-	if obj.Flags().Has(object.FlagDestroyed) {
-		s.Players.UnmarkMinimapObjectForAll_417430(obj)
-	} else if float64(obj.PosVec.X) < float64(rect.Min.X) || float64(obj.PosVec.X) > float64(rect.Max.X) || float64(obj.PosVec.Y) < float64(rect.Min.Y) || float64(obj.PosVec.Y) > float64(rect.Max.Y) {
-		obj.PendingSyncMask |= uint32(1 << pind)
-		s.netSendObjects2PlayerNative519410(u, obj)
-		s.netReportUnitHeightNative4D9020(pind, obj)
-		ud.Field67 = s.Frame()
+	if trackedObject.Flags().Has(object.FlagDestroyed) {
+		s.Players.UnmarkMinimapObjectForAll_417430(trackedObject)
+	} else if float64(trackedObject.PosVec.X) < float64(viewBounds.Min.X) || float64(trackedObject.PosVec.X) > float64(viewBounds.Max.X) || float64(trackedObject.PosVec.Y) < float64(viewBounds.Min.Y) || float64(trackedObject.PosVec.Y) > float64(viewBounds.Max.Y) {
+		trackedObject.PendingSyncMask |= uint32(1 << recipient)
+		s.netSendObjects2PlayerNative519410(recipientUnit, trackedObject)
+		s.netReportUnitHeightNative4D9020(recipient, trackedObject)
+		updateData.LastTrackedObjectRefreshFrame = s.Frame()
 	}
 }
 
-func (s *Server) sub_519660(it *server.SecretWall, u *server.Object) {
-	pl := u.ControllingPlayer()
-	v2 := uint32(1 << pl.Index())
-	isSet := (v2 & it.PlayerBits) != 0
-	var exp bool
-	switch it.State {
+func (s *Server) replicateSecretWallState_519660(secretWall *server.SecretWall, recipientUnit *server.Object) {
+	player := recipientUnit.ControllingPlayer()
+	recipientBit := uint32(1 << player.Index())
+	previouslyOpen := (recipientBit & secretWall.OpenStateRecipientMask) != 0
+	var open bool
+	switch secretWall.State {
 	case 1, 4:
-		exp = false
+		open = false
 	case 2, 3:
-		exp = true
+		open = true
 	default:
-		exp = u != nil
+		open = recipientUnit != nil
 	}
-	if isSet != exp {
-		wl := s.Walls.GetWallAtGrid(image.Pt(int(it.X), int(it.Y)))
-		if !sendSecretWallState519660(s.Players.List(), wl, exp, func(recipient int, packet []byte) {
+	if previouslyOpen != open {
+		wall := s.Walls.GetWallAtGrid(image.Pt(int(secretWall.X), int(secretWall.Y)))
+		if !broadcastSecretWallOpenState_519660(s.Players.List(), wall, open, func(recipient int, packet []byte) {
 			s.NetSendPacketXxx0(recipient, packet, nil, 1)
 		}) {
 			return
 		}
-		if exp {
-			it.PlayerBits |= v2
+		if open {
+			secretWall.OpenStateRecipientMask |= recipientBit
 		} else {
-			it.PlayerBits &^= v2
+			secretWall.OpenStateRecipientMask &^= recipientBit
 		}
 	}
 }
@@ -655,37 +655,37 @@ func (s *Server) sub_519660(it *server.SecretWall, u *server.Object) {
 // sendSecretWallState519660 is the native replacement for sub_4DF120 and
 // sub_4DF180. The legacy functions walk Object.UpdateData and Player through
 // fixed PE32 offsets, which truncates native pointers on 64-bit builds.
-func sendSecretWallState519660(players []*server.Player, wl *server.Wall, open bool, send func(recipient int, packet []byte)) bool {
-	if wl == nil {
+func broadcastSecretWallOpenState_519660(players []*server.Player, wall *server.Wall, open bool, send func(recipient int, packet []byte)) bool {
+	if wall == nil {
 		return false
 	}
-	op := netmsg.MSG_CLOSE_WALL
+	opcode := netmsg.MSG_CLOSE_WALL
 	if open {
-		op = netmsg.MSG_OPEN_WALL
+		opcode = netmsg.MSG_OPEN_WALL
 	}
 	var packet [3]byte
-	packet[0] = byte(op)
-	binary.LittleEndian.PutUint16(packet[1:], wl.ReplicationID)
-	for _, pl := range players {
-		if pl == nil || !pl.IsActive() || pl.PlayerUnit == nil {
+	packet[0] = byte(opcode)
+	binary.LittleEndian.PutUint16(packet[1:], wall.ReplicationID)
+	for _, player := range players {
+		if player == nil || !player.IsActive() || player.PlayerUnit == nil {
 			continue
 		}
-		send(pl.Index(), packet[:])
+		send(player.Index(), packet[:])
 	}
 	return true
 }
 
-func (s *Server) nox_xxx_unitAroundPlayerFn_5193B0(it, u *server.Object) {
-	ud := u.UpdateDataPlayer()
-	pl := ud.Player
-	if u == it {
-		s.netUpdateObjectSpecialNative527E50(u, it)
-		if pl.StatusFlags&0x1 == 0 {
+func (s *Server) updateObjectForNearbyPlayer_5193B0(object, recipientUnit *server.Object) {
+	updateData := recipientUnit.UpdateDataPlayer()
+	player := updateData.Player
+	if recipientUnit == object {
+		s.netUpdateObjectSpecialNative527E50(recipientUnit, object)
+		if player.StatusFlags&0x1 == 0 {
 			return
 		}
 	}
-	if !noxflags.HasGame(noxflags.GameOnline) || ud.Field68 != s.Frame() {
-		s.netSendObjects2PlayerNative519410(u, it)
+	if !noxflags.HasGame(noxflags.GameOnline) || updateData.DrawableResetFrame != s.Frame() {
+		s.netSendObjects2PlayerNative519410(recipientUnit, object)
 	}
 }
 

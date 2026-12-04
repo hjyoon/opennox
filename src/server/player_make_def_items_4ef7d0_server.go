@@ -141,8 +141,8 @@ func playerMakeDefItemsNative4EF7D0(
 		storeHarpoonTarget: func(update *PlayerUpdateData, value *Object) {
 			update.HarpoonTarg = value
 		},
-		storeUpdateField67: func(update *PlayerUpdateData, value uint32) {
-			update.Field67 = value
+		storeTrackedRefreshFrame: func(update *PlayerUpdateData, value uint32) {
+			update.LastTrackedObjectRefreshFrame = value
 		},
 		resetPlayerRuntime: deps.resetPlayerRuntime,
 		storeObject130: func(unit, value *Object) {
@@ -249,7 +249,7 @@ func playerMakeDefItemsServerDeps4EF7D0(
 			return noxflags.HasGame(noxflags.GameFlag(flag))
 		},
 		markPlayerObjects: func(index uint8) {
-			s.Sub4DE4D0(int(index))
+			s.MarkObjectsForPlayerResync_4DE4D0(int(index))
 		},
 		reportTotalHealth: runtime.ReportTotalHealth,
 		reportTotalMana:   runtime.ReportTotalMana,

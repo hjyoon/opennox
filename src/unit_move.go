@@ -31,29 +31,28 @@ func unitMoveSameIntegerPosition4E7010(old, next types.Pointf) bool {
 }
 
 type unitMoveOnline4E7010Hooks[U, P any] struct {
-	frame        func() uint32
-	setMoveFrame func(U, uint32)
-	player       func(U) P
-	playerIndex  func(P) uint8
-	markPlayer   func(uint8)
-	sendPacket   func(uint8, [5]byte)
+	frame                   func() uint32
+	storeDrawableResetFrame func(U, uint32)
+	player                  func(U) P
+	playerIndex             func(P) uint8
+	markObjectsForResync    func(uint8)
+	sendPacket              func(uint8, [5]byte)
 }
 
 // unitMoveOnline4E7010 preserves the observable load/call order of the online
-// player block in GAME.EXE. In particular, the player pointer is loaded after
-// the first frame read but before the move-frame store, then reloaded after
-// marking the player and reading the second frame. The update-data pointer
-// itself remains cached throughout.
-func unitMoveOnline4E7010[U, P any](ud U, h unitMoveOnline4E7010Hooks[U, P]) {
-	frame := h.frame()
-	player := h.player(ud)
-	h.setMoveFrame(ud, frame)
-	h.markPlayer(h.playerIndex(player))
+// player block in GAME.EXE. The first frame read precedes the player pointer
+// load and drawable reset store. The second read precedes the pointer reload.
+// Both player pointer loads use the same cached update-data pointer.
+func unitMoveOnline4E7010[U, P any](update U, hooks unitMoveOnline4E7010Hooks[U, P]) {
+	frame := hooks.frame()
+	player := hooks.player(update)
+	hooks.storeDrawableResetFrame(update, frame)
+	hooks.markObjectsForResync(hooks.playerIndex(player))
 
-	frame = h.frame()
-	var buf [5]byte
-	buf[0] = byte(netmsg.MSG_FORGET_DRAWABLES)
-	binary.LittleEndian.PutUint32(buf[1:], frame)
-	player = h.player(ud)
-	h.sendPacket(h.playerIndex(player), buf)
+	frame = hooks.frame()
+	var packet [5]byte
+	packet[0] = byte(netmsg.MSG_FORGET_DRAWABLES)
+	binary.LittleEndian.PutUint32(packet[1:], frame)
+	player = hooks.player(update)
+	hooks.sendPacket(hooks.playerIndex(player), packet)
 }

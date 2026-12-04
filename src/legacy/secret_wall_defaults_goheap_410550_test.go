@@ -147,7 +147,7 @@ func TestSecretWallNativePinnedGoHeap410550(t *testing.T) {
 				n.X = int32(17 + i)
 				n.Y = int32(-23 - i)
 				n.OpenWait = uint32(0xa100 + i)
-				n.PlayerBits = uint32(0xc200 + i)
+				n.OpenStateRecipientMask = uint32(0xc200 + i)
 			}
 			var pins [5]runtime.Pinner
 			defer func() {

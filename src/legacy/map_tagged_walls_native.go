@@ -79,7 +79,7 @@ func mapTaggedWallSecretData(cf *cryptfile.CryptFile, version int16, record *ser
 	if record.LastOpen, err = cf.ReadWriteU32(record.LastOpen); err != nil {
 		return err
 	}
-	record.PlayerBits, err = cf.ReadWriteU32(record.PlayerBits)
+	record.OpenStateRecipientMask, err = cf.ReadWriteU32(record.OpenStateRecipientMask)
 	return err
 }
 
@@ -101,9 +101,9 @@ func applyMapTaggedWall(w *server.Wall, section mapTaggedWallSection, version in
 	case wall.FlagSecret:
 		if record.State == 0 {
 			if record.Flags&8 != 0 {
-				record.State, record.OpenDelay, record.PlayerBits = 3, 23, ^uint32(0)
+				record.State, record.OpenDelay, record.OpenStateRecipientMask = 3, 23, ^uint32(0)
 			} else {
-				record.State, record.OpenDelay, record.PlayerBits = 1, 0, 0
+				record.State, record.OpenDelay, record.OpenStateRecipientMask = 1, 0, 0
 			}
 		}
 		p := alloc.CallocC(1, unsafe.Sizeof(record))

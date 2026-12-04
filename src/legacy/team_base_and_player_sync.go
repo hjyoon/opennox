@@ -23,6 +23,6 @@ func nox_xxx_netReportTeamBase_4D92D0(recipient C.int, raw *nox_object_t) C.int 
 
 //export sub_4DE4D0
 func sub_4DE4D0(index C.char) C.int {
-	GetServer().S().Sub4DE4D0(int(index))
+	GetServer().S().MarkObjectsForPlayerResync_4DE4D0(int(index))
 	return 0
 }

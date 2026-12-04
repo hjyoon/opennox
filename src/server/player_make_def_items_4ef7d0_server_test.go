@@ -24,7 +24,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 	wantTrapSpells := uintptr(192)
 	wantTrapCount := uintptr(212)
 	wantSpellStart := uintptr(216)
-	wantUpdateField67 := uintptr(268)
+	wantTrackedObjectRefreshOffset := uintptr(268)
 	wantUpdatePlayer := uintptr(276)
 	wantQuestExit := uintptr(312)
 	wantQuestWarp := uintptr(316)
@@ -51,7 +51,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		wantTrapSpells = 244
 		wantTrapCount = 264
 		wantSpellStart = 268
-		wantUpdateField67 = 328
+		wantTrackedObjectRefreshOffset = 328
 		wantUpdatePlayer = 336
 		wantQuestExit = 400
 		wantQuestWarp = 408
@@ -88,7 +88,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.TrapSpells", unsafe.Offsetof(PlayerUpdateData{}.TrapSpells), wantTrapSpells},
 		{"PlayerUpdateData.TrapSpellsCnt", unsafe.Offsetof(PlayerUpdateData{}.TrapSpellsCnt), wantTrapCount},
 		{"PlayerUpdateData.SpellCastStart", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStart), wantSpellStart},
-		{"PlayerUpdateData.Field67", unsafe.Offsetof(PlayerUpdateData{}.Field67), wantUpdateField67},
+		{"PlayerUpdateData.LastTrackedObjectRefreshFrame", unsafe.Offsetof(PlayerUpdateData{}.LastTrackedObjectRefreshFrame), wantTrackedObjectRefreshOffset},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"PlayerUpdateData.QuestExit", unsafe.Offsetof(PlayerUpdateData{}.QuestExit), wantQuestExit},
 		{"PlayerUpdateData.QuestWarpGate", unsafe.Offsetof(PlayerUpdateData{}.QuestWarpGate), wantQuestWarp},
@@ -218,19 +218,19 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	player.Info().SetPlayerClass(2)
 	health := &HealthData{Cur: 0x1234, Max: 0x5678}
 	update := &PlayerUpdateData{
-		Player:               player,
-		QuestExit:            &Object{},
-		QuestWarpGate:        &Object{},
-		Field21:              1,
-		HealthSampleCooldown: 2,
-		HealthSampleCur:      3,
-		BookCasting:          4,
-		SpellCastStart:       5,
-		TrapSpells:           [5]uint32{6, 7, 8, 9, 10},
-		TrapSpellsCnt:        0xaabbccdd,
-		HarpoonBolt:          &Object{},
-		HarpoonTarg:          &Object{},
-		Field67:              11,
+		Player:                        player,
+		QuestExit:                     &Object{},
+		QuestWarpGate:                 &Object{},
+		Field21:                       1,
+		HealthSampleCooldown:          2,
+		HealthSampleCur:               3,
+		BookCasting:                   4,
+		SpellCastStart:                5,
+		TrapSpells:                    [5]uint32{6, 7, 8, 9, 10},
+		TrapSpellsCnt:                 0xaabbccdd,
+		HarpoonBolt:                   &Object{},
+		HarpoonTarg:                   &Object{},
+		LastTrackedObjectRefreshFrame: 11,
 	}
 	otherUpdate := &PlayerUpdateData{Field21: 0xfeedbeef}
 	unit := &Object{
@@ -261,7 +261,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	}
 	if update.QuestExit != nil || update.QuestWarpGate != nil || update.Field21 != 0 || update.HealthSampleCooldown != 0 ||
 		update.HealthSampleCur != 0 || update.BookCasting != 0 || update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
-		update.TrapSpellsCnt != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarg != nil || update.Field67 != 0 {
+		update.TrapSpellsCnt != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarg != nil || update.LastTrackedObjectRefreshFrame != 0 {
 		t.Fatalf("cached update was not reset exactly: %#v", update)
 	}
 	for i, sample := range update.HealthSamples {

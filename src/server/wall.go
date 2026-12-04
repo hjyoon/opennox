@@ -749,21 +749,19 @@ func (wl *BreakableWall) Next() *BreakableWall {
 	return wl.NextBreakable
 }
 
-// SecretWall preserves the scalar layout used by GAME.EXE while allowing the
-// list and wall pointers to use the host pointer width. On PE32 it is exactly
-// the original 32-byte record; on a 64-bit target it is 40 bytes.
+// SecretWall has the original 32-byte PE32 layout and uses native-width pointers.
 type SecretWall struct {
-	Next       *SecretWall
-	X          int32
-	Y          int32
-	Wall       *Wall
-	OpenWait   uint32
-	Flags      byte
-	State      byte
-	OpenDelay  byte
-	_          byte
-	LastOpen   uint32
-	PlayerBits uint32
+	Next                   *SecretWall // PE32 offset 0x00.
+	X                      int32       // PE32 offset 0x04. Grid X.
+	Y                      int32       // PE32 offset 0x08. Grid Y.
+	Wall                   *Wall       // PE32 offset 0x0C.
+	OpenWait               uint32      // PE32 offset 0x10.
+	Flags                  byte        // PE32 offset 0x14.
+	State                  byte        // PE32 offset 0x15.
+	OpenDelay              byte        // PE32 offset 0x16.
+	_                      byte        // PE32 offset 0x17.
+	LastOpen               uint32      // PE32 offset 0x18.
+	OpenStateRecipientMask uint32      // PE32 offset 0x1C. Open state per recipient, read at 0051967C.
 }
 
 func (w *SecretWall) NextWall() *SecretWall {

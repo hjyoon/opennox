@@ -351,7 +351,7 @@ func TestWorldPlayerNativeListsPinned410760(t *testing.T) {
 				n.X = int32(0x12345678 + i)
 				n.Y = -19
 				n.Flags = 0xfe
-				n.PlayerBits = 0x87654321
+				n.OpenStateRecipientMask = 0x87654321
 				if got := worldPlayerFixturePointer40A830(backend, 1, unsafe.Pointer(n), nil, 0, 0); got != unsafe.Pointer(n) {
 					t.Fatal("insert return full pointer")
 				}
@@ -367,7 +367,7 @@ func TestWorldPlayerNativeListsPinned410760(t *testing.T) {
 				t.Fatal("nil Next")
 			}
 			for i, n := range nodes {
-				if n.X != int32(0x12345678+i) || n.Y != -19 || n.Flags != 0xfe || n.PlayerBits != 0x87654321 {
+				if n.X != int32(0x12345678+i) || n.Y != -19 || n.Flags != 0xfe || n.OpenStateRecipientMask != 0x87654321 {
 					t.Fatal("neighbor scalars changed")
 				}
 			}

@@ -122,7 +122,7 @@ func newRefreshFixture519710(t *testing.T, in refreshInput519710) *refreshFixtur
 	t.Cleanup(fp)
 	t.Cleanup(fo)
 	f := &refreshFixture519710{Update: u, Player: p, Other: o, Frame: in.Frame}
-	u.Value.Field67 = in.Last
+	u.Value.LastTrackedObjectRefreshFrame = in.Last
 	u.Value.Player = &p.Value
 	if in.NilPlayer {
 		u.Value.Player = nil
@@ -161,8 +161,8 @@ func (f *refreshFixture519710) mutate(t *testing.T, name string, value any) {
 	t.Helper()
 	switch name {
 	case "last":
-		f.Update.Value.Field67 = uint32(value.(float64))
-		f.patch(t, unsafe.Pointer(&f.Update.Value.Field67), 4)
+		f.Update.Value.LastTrackedObjectRefreshFrame = uint32(value.(float64))
+		f.patch(t, unsafe.Pointer(&f.Update.Value.LastTrackedObjectRefreshFrame), 4)
 	case "frame":
 		f.Frame = uint32(value.(float64))
 	case "index":
@@ -199,7 +199,7 @@ func (f *refreshFixture519710) check(t *testing.T, want refreshState519710) {
 		}
 		label = &name
 	}
-	got := refreshState519710{Last: f.Update.Value.Field67, Frame: f.Frame, Player: label, Index: f.Player.Value.PlayerInd, OtherIndex: f.Other.Value.PlayerInd}
+	got := refreshState519710{Last: f.Update.Value.LastTrackedObjectRefreshFrame, Frame: f.Frame, Player: label, Index: f.Player.Value.PlayerInd, OtherIndex: f.Other.Value.PlayerInd}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("state=%+v want=%+v", got, want)
 	}

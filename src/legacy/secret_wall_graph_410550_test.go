@@ -207,7 +207,7 @@ func swBuildGraph410550(in *swInput410550, path string) (g *swGraph410550, err e
 	g.Meta = swMeta410550{Page: page, Identities: map[string]uint64{}, CLayout: cfixture.SecretWallFixtureLayout410550(), GoOffsets: secretWallNativeOffsets410550()}
 	var named server.SecretWall
 	g.Meta.CScalarOffsets = cfixture.SecretWallFixtureScalarOffsets410550()
-	g.Meta.GoScalarOffsets = [6]uintptr{unsafe.Offsetof(named.X), unsafe.Offsetof(named.Y), unsafe.Offsetof(named.OpenWait), unsafe.Offsetof(named.Flags), unsafe.Offsetof(named.LastOpen), unsafe.Offsetof(named.PlayerBits)}
+	g.Meta.GoScalarOffsets = [6]uintptr{unsafe.Offsetof(named.X), unsafe.Offsetof(named.Y), unsafe.Offsetof(named.OpenWait), unsafe.Offsetof(named.Flags), unsafe.Offsetof(named.LastOpen), unsafe.Offsetof(named.OpenStateRecipientMask)}
 	for i, v := range g.Meta.GoScalarOffsets {
 		if g.Meta.CScalarOffsets[i] != v {
 			return nil, fmt.Errorf("actual named C/Go scalar offset %d", i)

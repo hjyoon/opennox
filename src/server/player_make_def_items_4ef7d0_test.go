@@ -37,24 +37,24 @@ type playerMakeDefItemsWorld4EF7D0 struct {
 	gameFlags    map[uint32]bool
 	questReady   int32
 
-	healthByUnit  map[playerMakeDefItemsObject4EF7D0]playerMakeDefItemsHealth4EF7D0
-	healthCurrent map[playerMakeDefItemsHealth4EF7D0]uint16
-	healthSamples [32]uint16
-	healthCursor  uint16
-	objectFlags   uint32
-	slowStacks    uint8
-	object130     playerMakeDefItemsObject4EF7D0
-	questExit     playerMakeDefItemsObject4EF7D0
-	questWarp     playerMakeDefItemsObject4EF7D0
-	updateField21 uint32
-	updateField19 uint16
-	updateField47 uint8
-	spellStart    uint32
-	trapSpells    [5]uint32
-	trapCount     uint32
-	harpoonBolt   playerMakeDefItemsObject4EF7D0
-	harpoonTarget playerMakeDefItemsObject4EF7D0
-	updateField67 uint32
+	healthByUnit        map[playerMakeDefItemsObject4EF7D0]playerMakeDefItemsHealth4EF7D0
+	healthCurrent       map[playerMakeDefItemsHealth4EF7D0]uint16
+	healthSamples       [32]uint16
+	healthCursor        uint16
+	objectFlags         uint32
+	slowStacks          uint8
+	object130           playerMakeDefItemsObject4EF7D0
+	questExit           playerMakeDefItemsObject4EF7D0
+	questWarp           playerMakeDefItemsObject4EF7D0
+	updateField21       uint32
+	updateField19       uint16
+	updateField47       uint8
+	spellStart          uint32
+	trapSpells          [5]uint32
+	trapCount           uint32
+	harpoonBolt         playerMakeDefItemsObject4EF7D0
+	harpoonTarget       playerMakeDefItemsObject4EF7D0
+	trackedRefreshFrame uint32
 
 	playerIndex map[playerMakeDefItemsPlayer4EF7D0]uint8
 	playerDone  map[playerMakeDefItemsPlayer4EF7D0]uint32
@@ -231,9 +231,9 @@ func (w *playerMakeDefItemsWorld4EF7D0) hooks() playerMakeDefItemsHooks4EF7D0[
 			w.record("harpoon-target:" + string(update) + "=" + string(value))
 			w.harpoonTarget = value
 		},
-		storeUpdateField67: func(update playerMakeDefItemsUpdate4EF7D0, value uint32) {
+		storeTrackedRefreshFrame: func(update playerMakeDefItemsUpdate4EF7D0, value uint32) {
 			w.record(fmt.Sprintf("update-67:%s=%d", update, value))
-			w.updateField67 = value
+			w.trackedRefreshFrame = value
 		},
 		resetPlayerRuntime: func(unit playerMakeDefItemsObject4EF7D0) {
 			w.record("reset-runtime:" + string(unit))
@@ -390,35 +390,35 @@ func newPlayerMakeDefItemsWorld4EF7D0() *playerMakeDefItemsWorld4EF7D0 {
 		"predicate-delete", "flag-delete", "armor-delete", "armor-keep", "plain-keep",
 	}
 	w := &playerMakeDefItemsWorld4EF7D0{
-		unit:          unit,
-		update:        update,
-		player:        player,
-		infoByPlayer:  map[playerMakeDefItemsPlayer4EF7D0]playerMakeDefItemsInfo4EF7D0{player: info},
-		restoreStats:  1,
-		sendResults:   map[uint8]uint8{0: 0xa0, 1: 0xa1},
-		gameFlags:     map[uint32]bool{0x2000: true, 0x0a00: true, 0x0800: true},
-		questReady:    0,
-		healthByUnit:  map[playerMakeDefItemsObject4EF7D0]playerMakeDefItemsHealth4EF7D0{unit: health},
-		healthCurrent: map[playerMakeDefItemsHealth4EF7D0]uint16{health: 0x1234},
-		healthCursor:  0xeeee,
-		objectFlags:   0xffffffff,
-		slowStacks:    0xff,
-		object130:     "old-130",
-		questExit:     "old-exit",
-		questWarp:     "old-warp",
-		updateField21: 0xffffffff,
-		updateField19: 0xffff,
-		updateField47: 0xff,
-		spellStart:    0xffffffff,
-		trapSpells:    [5]uint32{1, 2, 3, 4, 5},
-		trapCount:     0xaabbccdd,
-		harpoonBolt:   "old-bolt",
-		harpoonTarget: "old-target",
-		updateField67: 0xffffffff,
-		playerIndex:   map[playerMakeDefItemsPlayer4EF7D0]uint8{player: 7},
-		playerDone:    map[playerMakeDefItemsPlayer4EF7D0]uint32{player: 0},
-		playerClass:   map[playerMakeDefItemsPlayer4EF7D0]uint8{player: 0},
-		armorEquip:    map[playerMakeDefItemsPlayer4EF7D0]uint32{player: 0},
+		unit:                unit,
+		update:              update,
+		player:              player,
+		infoByPlayer:        map[playerMakeDefItemsPlayer4EF7D0]playerMakeDefItemsInfo4EF7D0{player: info},
+		restoreStats:        1,
+		sendResults:         map[uint8]uint8{0: 0xa0, 1: 0xa1},
+		gameFlags:           map[uint32]bool{0x2000: true, 0x0a00: true, 0x0800: true},
+		questReady:          0,
+		healthByUnit:        map[playerMakeDefItemsObject4EF7D0]playerMakeDefItemsHealth4EF7D0{unit: health},
+		healthCurrent:       map[playerMakeDefItemsHealth4EF7D0]uint16{health: 0x1234},
+		healthCursor:        0xeeee,
+		objectFlags:         0xffffffff,
+		slowStacks:          0xff,
+		object130:           "old-130",
+		questExit:           "old-exit",
+		questWarp:           "old-warp",
+		updateField21:       0xffffffff,
+		updateField19:       0xffff,
+		updateField47:       0xff,
+		spellStart:          0xffffffff,
+		trapSpells:          [5]uint32{1, 2, 3, 4, 5},
+		trapCount:           0xaabbccdd,
+		harpoonBolt:         "old-bolt",
+		harpoonTarget:       "old-target",
+		trackedRefreshFrame: 0xffffffff,
+		playerIndex:         map[playerMakeDefItemsPlayer4EF7D0]uint8{player: 7},
+		playerDone:          map[playerMakeDefItemsPlayer4EF7D0]uint32{player: 0},
+		playerClass:         map[playerMakeDefItemsPlayer4EF7D0]uint8{player: 0},
+		armorEquip:          map[playerMakeDefItemsPlayer4EF7D0]uint32{player: 0},
 		infoBytes: map[playerMakeDefItemsInfo4EF7D0]map[uint8]uint8{
 			info: {83: 3, 84: 4, 85: 5, 86: 6, 87: 7},
 		},

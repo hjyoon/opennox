@@ -18,7 +18,7 @@ func TestSecretWallNativeLayout(t *testing.T) {
 	wantState := uintptr(21)
 	wantOpenDelay := uintptr(22)
 	wantLastOpen := uintptr(24)
-	wantPlayerBits := uintptr(28)
+	wantOpenStateRecipientMask := uintptr(28)
 	if ptrSize == 8 {
 		wantSize = 40
 		wantX = 8
@@ -29,7 +29,7 @@ func TestSecretWallNativeLayout(t *testing.T) {
 		wantState = 29
 		wantOpenDelay = 30
 		wantLastOpen = 32
-		wantPlayerBits = 36
+		wantOpenStateRecipientMask = 36
 	}
 	tests := []struct {
 		name string
@@ -46,7 +46,7 @@ func TestSecretWallNativeLayout(t *testing.T) {
 		{"state", unsafe.Offsetof(SecretWall{}.State), wantState},
 		{"open delay", unsafe.Offsetof(SecretWall{}.OpenDelay), wantOpenDelay},
 		{"last open", unsafe.Offsetof(SecretWall{}.LastOpen), wantLastOpen},
-		{"player bits", unsafe.Offsetof(SecretWall{}.PlayerBits), wantPlayerBits},
+		{"player bits", unsafe.Offsetof(SecretWall{}.OpenStateRecipientMask), wantOpenStateRecipientMask},
 	}
 	for _, tc := range tests {
 		if tc.got != tc.want {

@@ -1762,12 +1762,12 @@ func (obj *Object) Sub547DB0(p *types.Pointf) bool {
 	return obj.PointInShapeNative547DB0(p)
 }
 
-func (s *Server) Sub4DE4D0(index int) {
-	bit := uint32(1) << (uint32(index) & 31)
-	for it := s.Objs.First(); it != nil; it = it.Next() {
-		it.PendingSyncMask |= bit
-		if (it.ObjFlags&0x20) == 0 && (it.ObjClass&0x20400006) == 0 {
-			it.KnownPlayerMask &^= bit
+func (s *Server) MarkObjectsForPlayerResync_4DE4D0(recipientIndex int) {
+	recipientBit := uint32(1) << (uint32(recipientIndex) & 31)
+	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
+		obj.PendingSyncMask |= recipientBit
+		if (obj.ObjFlags&0x20) == 0 && (obj.ObjClass&0x20400006) == 0 {
+			obj.KnownPlayerMask &^= recipientBit
 		}
 	}
 }

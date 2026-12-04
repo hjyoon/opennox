@@ -124,7 +124,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		}
 	})
 	want := server.SecretWall{Next: (*server.SecretWall)(savedHead), X: 12, Y: 12, Wall: center, OpenWait: openWait,
-		Flags: 8, State: 3, OpenDelay: 23, PlayerBits: ^uint32(0)}
+		Flags: 8, State: 3, OpenDelay: 23, OpenStateRecipientMask: ^uint32(0)}
 	if *secret != want || *secretHead != unsafe.Pointer(secret) || center.ReplicationID != 0 ||
 		memmap.Uint32(0x5D4594, mapSecretWallID) != 1 {
 		t.Fatalf("secret wall = %+v, want %+v", *secret, want)

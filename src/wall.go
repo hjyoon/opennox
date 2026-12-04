@@ -376,9 +376,9 @@ func markSecretWallStateForPlayer_4DF2A0(recipient int8) {
 	recipientBit := int32(1) << recipient
 	for it := nox_xxx_wallSecretGetFirstWall_410780(); it != nil; it = nox_xxx_wallSecretNext_410790(it) {
 		if it.Flags&8 != 0 {
-			it.PlayerBits |= uint32(recipientBit)
+			it.OpenStateRecipientMask |= uint32(recipientBit)
 		} else {
-			it.PlayerBits &^= uint32(recipientBit)
+			it.OpenStateRecipientMask &^= uint32(recipientBit)
 		}
 	}
 }

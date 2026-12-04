@@ -28,7 +28,7 @@ func TestSendSecretWallState519660(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			var recipients []int
 			var packets [][]byte
-			ok := sendSecretWallState519660(players, wl, tc.open, func(recipient int, packet []byte) {
+			ok := broadcastSecretWallOpenState_519660(players, wl, tc.open, func(recipient int, packet []byte) {
 				recipients = append(recipients, recipient)
 				packets = append(packets, append([]byte(nil), packet...))
 			})
@@ -48,7 +48,7 @@ func TestSendSecretWallState519660(t *testing.T) {
 
 func TestSendSecretWallState519660MissingWall(t *testing.T) {
 	called := false
-	ok := sendSecretWallState519660([]*server.Player{{Active: 1, PlayerUnit: &server.Object{}}}, nil, true, func(int, []byte) {
+	ok := broadcastSecretWallOpenState_519660([]*server.Player{{Active: 1, PlayerUnit: &server.Object{}}}, nil, true, func(int, []byte) {
 		called = true
 	})
 	if ok {

@@ -27,7 +27,7 @@ func TrackedRefreshNative519710(update *PlayerUpdateData, runtime TrackedRefresh
 	if count > 60 {
 		return 1
 	}
-	last := update.Field67
+	last := update.LastTrackedObjectRefreshFrame
 	frame := runtime.Frame()
 	if TrackedRefreshDue519710(frame, last, int(count)) {
 		return 1

@@ -285,7 +285,7 @@ func TestE2ESecretWallTouchDoesNotSupplyWallOrCollisionResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	forbiddenFields := map[string]bool{
-		"State": true, "OpenDelay": true, "Flags": true, "OpenWait": true, "LastOpen": true, "PlayerBits": true,
+		"State": true, "OpenDelay": true, "Flags": true, "OpenWait": true, "LastOpen": true, "OpenStateRecipientMask": true,
 		"Next": true, "Wall": true, "ServerAttachment": true, "CollisionWall": true, "Direction": true, "TileIndex": true, "WallFlags": true,
 		"ReplicationID": true, "UpdateData": true, "PosVec": true, "NewPos": true, "VelVec": true, "ForceVec": true,
 	}

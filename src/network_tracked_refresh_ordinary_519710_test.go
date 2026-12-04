@@ -61,7 +61,7 @@ func TestTrackedRefreshOrdinaryBindings519710(t *testing.T) {
 				player.MinimapTrackHead = nodes[0]
 			}
 			base.SetFrame(c.frame)
-			update.Field67 = c.last
+			update.LastTrackedObjectRefreshFrame = c.last
 			if got := player.MinimapTrackCount(); got != c.count {
 				t.Fatalf("actual nodes=%d", got)
 			}
@@ -84,7 +84,7 @@ func TestTrackedRefreshOrdinaryBindings519710(t *testing.T) {
 					}
 				})
 			}
-			if update.Field67 != c.last || update.Player != player || base.Frame() != c.frame || player.MinimapTrackCount() != c.count {
+			if update.LastTrackedObjectRefreshFrame != c.last || update.Player != player || base.Frame() != c.frame || player.MinimapTrackCount() != c.count {
 				t.Fatal("production read-only entry changed state")
 			}
 		})

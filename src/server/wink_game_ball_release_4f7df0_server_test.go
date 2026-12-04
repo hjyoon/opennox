@@ -36,7 +36,7 @@ func TestWinkGameBallReleaseNative4F7DF0Layout(t *testing.T) {
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
 		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
-		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantObj130},
+		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantObj130},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -48,9 +48,9 @@ func TestWinkGameBallReleaseNative4F7DF0Layout(t *testing.T) {
 func TestWinkGameBallReleaseNative4F7DF0PreservesPointersAndFieldOrder(t *testing.T) {
 	marker := &Object{}
 	ball := &Object{
-		TypeInd:  0x2468,
-		ObjFlags: object.Flags(0xa5b6c7ff),
-		Obj130:   marker,
+		TypeInd:      0x2468,
+		ObjFlags:     object.Flags(0xa5b6c7ff),
+		DamageSource: marker,
 	}
 	wrong := &Object{TypeInd: 7, OwnedNext: ball}
 	player := &Object{PosVec: types.Pointf{X: -12.5, Y: 33.25}, OwnedFirst: wrong}
@@ -94,14 +94,14 @@ func TestWinkGameBallReleaseNative4F7DF0PreservesPointersAndFieldOrder(t *testin
 			if gotPlayer != player || gotBall != ball || force != 100 || gotPlayer.PosVec != player.PosVec {
 				t.Fatalf("force = player:%p ball:%p value:%g pos:%v", gotPlayer, gotBall, force, gotPlayer.PosVec)
 			}
-			if gotBall.ObjFlags != object.Flags(0xa5b6c7bf) || gotBall.Obj130 != marker {
-				t.Fatalf("force-time ball = flags:%#x obj130:%p", gotBall.ObjFlags, gotBall.Obj130)
+			if gotBall.ObjFlags != object.Flags(0xa5b6c7bf) || gotBall.DamageSource != marker {
+				t.Fatalf("force-time ball = flags:%#x obj130:%p", gotBall.ObjFlags, gotBall.DamageSource)
 			}
 		},
 		clearOwner: func(gotBall *Object) {
 			events = append(events, "clear-owner")
-			if gotBall != ball || gotBall.Obj130 != nil {
-				t.Fatalf("clear-owner ball = %p obj130:%p", gotBall, gotBall.Obj130)
+			if gotBall != ball || gotBall.DamageSource != nil {
+				t.Fatalf("clear-owner ball = %p obj130:%p", gotBall, gotBall.DamageSource)
 			}
 			gotBall.ObjOwner = nil
 		},
@@ -126,8 +126,8 @@ func TestWinkGameBallReleaseNative4F7DF0PreservesPointersAndFieldOrder(t *testin
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
-	if ball.ObjFlags != object.Flags(0xa5b6c7bf) || ball.Obj130 != nil || ball.ObjOwner != nil {
-		t.Fatalf("ball = flags:%#x obj130:%p owner:%p", ball.ObjFlags, ball.Obj130, ball.ObjOwner)
+	if ball.ObjFlags != object.Flags(0xa5b6c7bf) || ball.DamageSource != nil || ball.ObjOwner != nil {
+		t.Fatalf("ball = flags:%#x obj130:%p owner:%p", ball.ObjFlags, ball.DamageSource, ball.ObjOwner)
 	}
 	runtime.KeepAlive(marker)
 	runtime.KeepAlive(ball)

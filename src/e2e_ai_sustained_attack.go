@@ -50,7 +50,7 @@ func (sc *e2eScenario) CheckAISustainedAttack(mode, name string) {
 		return nox_client_isConnected() && unit != nil && noxClient.ClientPlayerUnit() != nil && unit.Buffs == 0 && unit.Poison540 == 0
 	}, func() {
 		f.prepare()
-		previousHP, lastDamageFrame = f.host.HealthData.Cur, f.host.Frame134
+		previousHP, lastDamageFrame = f.host.HealthData.Cur, f.host.DamageFrame
 	})
 	sc.addWhen(1, name+" three separate attacks without retaliation", 900, func() bool {
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
@@ -59,7 +59,7 @@ func (sc *e2eScenario) CheckAISustainedAttack(mode, name string) {
 			return true
 		}
 		update := f.enemy.UpdateDataMonster()
-		if f.enemy.HealthData.Cur != f.enemyHP || f.enemy.Frame134 != f.incomingFrame || f.enemy.Obj130 != nil || update.StatusFlags.Has(object.MonStatusInjured) {
+		if f.enemy.HealthData.Cur != f.enemyHP || f.enemy.DamageFrame != f.incomingFrame || f.enemy.DamageSource != nil || update.StatusFlags.Has(object.MonStatusInjured) {
 			e2eError(fmt.Errorf("AI received an incoming hit during sustained attacks: %s", mode))
 			return true
 		}
@@ -75,15 +75,15 @@ func (sc *e2eScenario) CheckAISustainedAttack(mode, name string) {
 			}
 		}
 		hp := f.host.HealthData.Cur
-		if hp < previousHP && f.host.Frame134 != lastDamageFrame && object.DamageType(f.host.Field131) != object.DamagePoison {
-			if !f.acquired || !f.fought || !f.acceptsDamageSource(f.host.Obj130) {
-				e2eError(fmt.Errorf("sustained AI damage lacks acquisition/combat/source: %s source=%p", mode, f.host.Obj130))
+		if hp < previousHP && f.host.DamageFrame != lastDamageFrame && object.DamageType(f.host.DamageType) != object.DamagePoison {
+			if !f.acquired || !f.fought || !f.acceptsDamageSource(f.host.DamageSource) {
+				e2eError(fmt.Errorf("sustained AI damage lacks acquisition/combat/source: %s source=%p", mode, f.host.DamageSource))
 				return true
 			}
 			hits++
-			e2eLog.Printf("AI SUSTAINED HIT: mode=%s hit=%d frame=%d HP=%d->%d type=%d source=%p stack=%v", mode, hits, f.host.Frame134, previousHP, hp, f.host.Field131, f.host.Obj130, update.GetAIStack())
+			e2eLog.Printf("AI SUSTAINED HIT: mode=%s hit=%d frame=%d HP=%d->%d type=%d source=%p stack=%v", mode, hits, f.host.DamageFrame, previousHP, hp, f.host.DamageType, f.host.DamageSource, update.GetAIStack())
 		}
-		previousHP, lastDamageFrame = hp, f.host.Frame134
+		previousHP, lastDamageFrame = hp, f.host.DamageFrame
 		if noxServer.Frame()-f.lastLog >= 30 {
 			f.lastLog = noxServer.Frame()
 			e2eLog.Printf("AI SUSTAINED TICK: mode=%s elapsed=%d hits=%d HP=%d enemy=%p stack=%v anim=%d/%d/%d cooldown=%d", mode, noxServer.Frame()-f.start, hits, hp, update.CurrentEnemy, update.GetAIStack(), update.Field120_1, update.Field120_2, update.Field120_3, update.Field128)

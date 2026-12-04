@@ -125,10 +125,10 @@ func TestSpellShieldReduceDamage52F710LethalHit(t *testing.T) {
 		ShieldDamage: func(_ *Object, amount int32) { shieldDamage = amount },
 		Frame:        func() uint32 { return 0x12345678 },
 	})
-	if damage != 0 || setHP != 2 || shieldDamage != 999999 || target.Obj130 != source ||
-		target.Field131 != uint32(object.DamageElectric) || target.Frame134 != 0x12345678 {
+	if damage != 0 || setHP != 2 || shieldDamage != 999999 || target.DamageSource != source ||
+		target.DamageType != uint32(object.DamageElectric) || target.DamageFrame != 0x12345678 {
 		t.Fatalf("lethal reduction = damage:%d hp:%d shield:%d source:%p type:%d frame:%#x",
-			damage, setHP, shieldDamage, target.Obj130, target.Field131, target.Frame134)
+			damage, setHP, shieldDamage, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -148,8 +148,8 @@ func TestSpellShieldReduceDamage52F710WarriorFrontBlock(t *testing.T) {
 		},
 		ShieldDamage: func(_ *Object, amount int32) { shieldDamage = amount },
 	})
-	if damage != 1 || shieldDamage != 999999 || target.Obj130 != source {
-		t.Fatalf("warrior reduction = damage:%d shield:%d source:%p", damage, shieldDamage, target.Obj130)
+	if damage != 1 || shieldDamage != 999999 || target.DamageSource != source {
+		t.Fatalf("warrior reduction = damage:%d shield:%d source:%p", damage, shieldDamage, target.DamageSource)
 	}
 }
 

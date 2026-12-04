@@ -86,7 +86,7 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 								return enemy
 							},
 							BuffOff: func(target *Object, enchant EnchantID) {
-								if blocked || target != v || enchant != 0 || a == nil || v.Pos132 != position || v.Frame134 != 77 || v.Obj130 != nil {
+								if blocked || target != v || enchant != 0 || a == nil || v.DamageOrigin != position || v.DamageFrame != 77 || v.DamageSource != nil {
 									t.Fatal("caster visibility prefix")
 								}
 								v.Buffs &^= 1 << enchant
@@ -100,7 +100,7 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 								return false
 							},
 							DefaultDamageSound: func(target, weapon *Object) {
-								if target != v || weapon != w || v.Obj130 != w || v.Field131 != 11 || v.Frame134 != 1400 {
+								if target != v || weapon != w || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 {
 									t.Fatal("caster sound/attribution")
 								}
 								events = append(events, "sound")
@@ -144,7 +144,7 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 							want = append(want, "enemy")
 						}
 						if blocked {
-							if !slices.Equal(events, want) || v.HealthData.Cur != 20 || v.Frame134 != 77 || v.Obj130 != nil {
+							if !slices.Equal(events, want) || v.HealthData.Cur != 20 || v.DamageFrame != 77 || v.DamageSource != nil {
 								t.Fatalf("friendly caster events=%v HP=%d", events, v.HealthData.Cur)
 							}
 							return
@@ -172,8 +172,8 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 							}
 						}
 						want = append(want, "hp")
-						if !slices.Equal(events, want) || v.HealthData.Cur != uint16(max(20-raw, 0)) || v.Pos132 != position || v.HasEnchant(0) != (a == nil) {
-							t.Fatalf("caster events=%v want=%v HP=%d position=%v", events, want, v.HealthData.Cur, v.Pos132)
+						if !slices.Equal(events, want) || v.HealthData.Cur != uint16(max(20-raw, 0)) || v.DamageOrigin != position || v.HasEnchant(0) != (a == nil) {
+							t.Fatalf("caster events=%v want=%v HP=%d position=%v", events, want, v.HealthData.Cur, v.DamageOrigin)
 						}
 						if victim != "player" && victim != "world" {
 							marker, markerType := uint32(1), uint32(w.TypeInd)
@@ -232,7 +232,7 @@ func TestDefaultDamageCasterImpact4E0B30EarlyOrder(t *testing.T) {
 				if gate == "dead" {
 					want = []string{"zombie"}
 				}
-				if !slices.Equal(events, want) || v.HealthData.Cur != 20 || v.Obj130 != nil || v.Frame134 != 77 {
+				if !slices.Equal(events, want) || v.HealthData.Cur != 20 || v.DamageSource != nil || v.DamageFrame != 77 {
 					t.Fatalf("early caster events=%v want=%v", events, want)
 				}
 				if victim != "player" && victim != "world" {
@@ -300,7 +300,7 @@ func TestDefaultDamageCasterImpact4E0B30ShockShield(t *testing.T) {
 					r := damageMeleeWorldRuntime4E0B30(t)
 					r.IsEnemy = func(*Object, *Object) bool { events = append(events, "enemy"); return true }
 					r.Audio = func(id int, source *Object) {
-						if !retaliates || id != 135 || source != a || v.Obj130 != nil || v.Pos132 != types.Ptf(31, 47) {
+						if !retaliates || id != 135 || source != a || v.DamageSource != nil || v.DamageOrigin != types.Ptf(31, 47) {
 							t.Fatal("caster Shock voice/order")
 						}
 						events = append(events, "audio")
@@ -334,7 +334,7 @@ func TestDefaultDamageCasterImpact4E0B30ShockShield(t *testing.T) {
 						return true
 					}
 					r.ShieldReduce = func(target *Object, damage *int32, typ object.DamageType, weapon *Object) {
-						if target != v || *damage != 8 || typ != object.DamageImpact || weapon != w || v.Obj130 != w || v.Field131 != 11 {
+						if target != v || *damage != 8 || typ != object.DamageImpact || weapon != w || v.DamageSource != w || v.DamageType != 11 {
 							t.Fatal("caster Shield identity/order")
 						}
 						events = append(events, "shield")
@@ -388,7 +388,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveDefense(t *testing.T) {
 			r := damageMeleeWorldRuntime4E0B30(t)
 			r.Frame = func() uint32 { events = append(events, "frame"); return frame }
 			r.BuffOff = func(target *Object, enchant EnchantID) {
-				if target != v || enchant != 0 || v.Obj130 != nil || v.Pos132 != w.PrevPos {
+				if target != v || enchant != 0 || v.DamageSource != nil || v.DamageOrigin != w.PrevPos {
 					t.Fatal("caster defense visibility")
 				}
 				events = append(events, "buff")
@@ -399,7 +399,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveDefense(t *testing.T) {
 			}
 			r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 			r.ApplyLateDefend = func(effect *ModifierEff, equipped, owner, weapon, source *Object, damage int32, typ object.DamageType) int32 {
-				if effect != m || equipped != item || owner != v || weapon != w || source != a || damage != 8 || typ != object.DamageImpact || v.Frame134 != 77 {
+				if effect != m || equipped != item || owner != v || weapon != w || source != a || damage != 8 || typ != object.DamageImpact || v.DamageFrame != 77 {
 					t.Fatal("caster late defense identity/order")
 				}
 				frame = 1417
@@ -407,7 +407,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveDefense(t *testing.T) {
 				return 3
 			}
 			r.DefaultDamageSound = func(target, attack *Object) {
-				if target != v || attack != w || v.Obj130 != w || v.Frame134 != 1417 {
+				if target != v || attack != w || v.DamageSource != w || v.DamageFrame != 1417 {
 					t.Fatal("caster live sound/attribution")
 				}
 				events = append(events, "sound")
@@ -458,7 +458,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveQualifier(t *testing.T) {
 					return false
 				}
 				r.DamageClear = func(target *Object, damage int32) {
-					if target != v || damage != 8 || v.Obj130 != w || v.Field131 != 11 {
+					if target != v || damage != 8 || v.DamageSource != w || v.DamageType != 11 {
 						t.Fatal("live qualifier attribution")
 					}
 					hp = true
@@ -467,7 +467,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveQualifier(t *testing.T) {
 				if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || queries != 1 || hp != allowed {
 					t.Fatalf("live qualifier queries=%d HP-called=%t want=%t", queries, hp, allowed)
 				}
-				if !allowed && (v.Obj130 != nil || v.Frame134 != 77 || v.Pos132 != types.Ptf(31, 47)) {
+				if !allowed && (v.DamageSource != nil || v.DamageFrame != 77 || v.DamageOrigin != types.Ptf(31, 47)) {
 					t.Fatal("live friendly gate committed a hit prefix")
 				}
 			})
@@ -484,7 +484,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveQualifier(t *testing.T) {
 		}
 		r.DamageClear = func(*Object, int32) { t.Error("HP after qualifier fault") }
 		defer func() {
-			if recover() == nil || queries != 1 || v.UpdateDataMonster().Field547 != 0 || v.Obj130 != nil || v.Frame134 != 77 || v.HealthData.Cur != 20 {
+			if recover() == nil || queries != 1 || v.UpdateDataMonster().Field547 != 0 || v.DamageSource != nil || v.DamageFrame != 77 || v.HealthData.Cur != 20 {
 				t.Fatal("live caster qualifier fault boundary")
 			}
 		}()
@@ -518,7 +518,7 @@ func TestDefaultDamageCasterImpact4E0B30MissingServices(t *testing.T) {
 				}
 				rejections++
 			}
-			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || rejections != 1 || v.Obj130 != nil || v.Frame134 != 77 || v.HealthData.Cur != 20 || v.UpdateDataMonster().Field547 != 0 {
+			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || rejections != 1 || v.DamageSource != nil || v.DamageFrame != 77 || v.HealthData.Cur != 20 || v.UpdateDataMonster().Field547 != 0 {
 				t.Fatal("missing caster service crossed tail stores")
 			}
 		})
@@ -532,7 +532,7 @@ func TestDefaultDamageCasterImpact4E0B30NilDataAtUse(t *testing.T) {
 			v.HealthData = nil // 004EE5E0, not the attack prefix, guards nil health.
 			r, hp := damageMeleeWorldRuntime4E0B30(t), false
 			r.DamageClear = func(target *Object, damage int32) {
-				hp = target == v && damage == 8 && v.Obj130 == w && v.Frame134 == 1400
+				hp = target == v && damage == 8 && v.DamageSource == w && v.DamageFrame == 1400
 			}
 			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || !hp {
 				t.Fatal("nil health removed the original attribution prefix")
@@ -547,7 +547,7 @@ func TestDefaultDamageCasterImpact4E0B30NilDataAtUse(t *testing.T) {
 			r.DamageClear = func(*Object, int32) { hp = true }
 			if raw >= 20 {
 				defer func() {
-					if recover() == nil || hp || v.Obj130 != w || v.Frame134 != 1400 || v.Field131 != 11 {
+					if recover() == nil || hp || v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 11 {
 						t.Fatal("caster player nil-update fault prefix")
 					}
 				}()
@@ -567,7 +567,7 @@ func TestDefaultDamageCasterImpact4E0B30NilDataAtUse(t *testing.T) {
 		r.DefaultDamageSound = func(*Object, *Object) { sound = true }
 		r.DamageClear = func(*Object, int32) { hp = true }
 		defer func() {
-			if recover() == nil || !buff || !sound || hp || queries != 2 || v.Obj130 != w || v.Frame134 != 1400 {
+			if recover() == nil || !buff || !sound || hp || queries != 2 || v.DamageSource != w || v.DamageFrame != 1400 {
 				t.Fatal("caster monster nil-update fault prefix")
 			}
 		}()

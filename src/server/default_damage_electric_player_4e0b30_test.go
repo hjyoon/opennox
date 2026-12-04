@@ -49,7 +49,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 					return false
 				},
 				DefaultDamageSound: func(a, b *Object) {
-					if a != target || b != source || a.Obj130 != source {
+					if a != target || b != source || a.DamageSource != source {
 						t.Fatal("default sound/attribution order")
 					}
 					events = append(events, "damage-sound")
@@ -71,9 +71,9 @@ func TestDefaultDamageWorld4E0B30MonsterElectricPlayer(t *testing.T) {
 			}
 			want := []string{"protection", "protection-sound", "buff-off", "hit-sound", "damage-sound", "damage"}
 			if !reflect.DeepEqual(events, want) || target.HealthData.Cur != 14 ||
-				target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 700 ||
+				target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 700 ||
 				update.Field40_0 != 2 || update.Field40_1 != 0xabcd || update.Field76 != 2 || update.Field75 != math.Float32bits(float32(typ)) {
-				t.Fatalf("events=%v HP=%d source=%p position=%+v electric=%#x/%#x marker=%#x/%d", events, target.HealthData.Cur, target.Obj130, target.Pos132, update.Field40_0, update.Field40_1, update.Field75, update.Field76)
+				t.Fatalf("events=%v HP=%d source=%p position=%+v electric=%#x/%#x marker=%#x/%d", events, target.HealthData.Cur, target.DamageSource, target.DamageOrigin, update.Field40_0, update.Field40_1, update.Field75, update.Field76)
 			}
 		})
 	}
@@ -107,7 +107,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 		MonsterHasHitSound: func(*Object) bool { events = append(events, "hit-sound"); return false },
 		PlayerDamageSoundC: sound,
 		PlayerDamageSound: func(a, b *Object) {
-			if a != target || b != source || a.Obj130 != source {
+			if a != target || b != source || a.DamageSource != source {
 				t.Fatal("native player damage sound")
 			}
 			events = append(events, "player-sound")

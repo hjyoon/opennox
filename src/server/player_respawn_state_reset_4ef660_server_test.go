@@ -42,7 +42,7 @@ func TestPlayerRespawnStateReset4EF660NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
-		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantAttribution},
+		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantAttribution},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
 		{"PlayerUpdateData.Field29", unsafe.Offsetof(PlayerUpdateData{}.TeleportMarkers), wantPending},
 		{"PlayerUpdateData.Field29 size", unsafe.Sizeof(PlayerUpdateData{}.TeleportMarkers), 4 * unsafe.Sizeof(uintptr(0))},
@@ -78,7 +78,7 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 	for index := range update.TeleportMarkers {
 		update.TeleportMarkers[index] = value
 	}
-	unit := &Object{UpdateData: unsafe.Pointer(update), Obj130: value}
+	unit := &Object{UpdateData: unsafe.Pointer(update), DamageSource: value}
 
 	got := playerRespawnStateResetNative4EF660(unit, playerRespawnStateResetNativeDeps4EF660{
 		gameFlag:    func(uint32) int32 { return 0 },
@@ -90,8 +90,8 @@ func TestPlayerRespawnStateReset4EF660NativeFieldsAndLowByte(t *testing.T) {
 	if update.TeleportMarkers != [4]*Object{} || update.SoulGate != nil || player.QuestAnkhs != [5]*Object{} {
 		t.Fatalf("pointer reset = pending %v soul %p ankhs %v", update.TeleportMarkers, update.SoulGate, player.QuestAnkhs)
 	}
-	if update.CurTraps != 0xa1b2c323 || update.Field66 != 0 || unit.Obj130 != nil {
-		t.Fatalf("fixed fields = traps %#x field66 %#x attribution %p", update.CurTraps, update.Field66, unit.Obj130)
+	if update.CurTraps != 0xa1b2c323 || update.Field66 != 0 || unit.DamageSource != nil {
+		t.Fatalf("fixed fields = traps %#x field66 %#x attribution %p", update.CurTraps, update.Field66, unit.DamageSource)
 	}
 	if player.field3660 != 0xdeadface || player.field3664 != 0xdeadface {
 		t.Fatalf("markers = %#x/%#x", player.field3660, player.field3664)
@@ -103,7 +103,7 @@ func TestPlayerRespawnStateReset4EF660NativeCallbacksKeepCachedUpdate(t *testing
 	livePlayer := &Player{}
 	cached := &PlayerUpdateData{Player: entryPlayer, CurTraps: 0x11223344, Field66: 9}
 	replacement := &PlayerUpdateData{CurTraps: 0xffffffff, Field66: 7}
-	unit := &Object{UpdateData: unsafe.Pointer(cached), Obj130: &Object{}}
+	unit := &Object{UpdateData: unsafe.Pointer(cached), DamageSource: &Object{}}
 
 	got := playerRespawnStateResetNative4EF660(unit, playerRespawnStateResetNativeDeps4EF660{
 		gameFlag: func(flag uint32) int32 {

@@ -75,7 +75,7 @@ func TestPlayerDamageWorldFistFlame4E17B0HPArmorAndProtection(t *testing.T) {
 							for hit := range 3 {
 								h, result := PlayerDamageNative4E17B0(v, a, w, damage, typ, r)
 								marker, kind, carry := damageMeleeMarker4E17B0(v)
-								if !h || !result || v.HealthData.Cur != uint16(2000-int32(hit+1)*effective) || marker != 1 || kind != uint32(w.TypeInd) || carry != 0.25 || v.Obj130 != w || v.Field131 != uint32(typ) || v.Pos132 != w.PrevPos || *a != beforeA || *w != beforeW {
+								if !h || !result || v.HealthData.Cur != uint16(2000-int32(hit+1)*effective) || marker != 1 || kind != uint32(w.TypeInd) || carry != 0.25 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageOrigin != w.PrevPos || *a != beforeA || *w != beforeW {
 									t.Fatalf("world hit=%d handled/result=%t/%t HP=%d marker=%d/%d carry=%g", hit, h, result, v.HealthData.Cur, marker, kind, carry)
 								}
 							}
@@ -107,7 +107,7 @@ func TestPlayerDamageImaginaryFlame4E17B0NPCImmunity(t *testing.T) {
 		marker, kind, carry := damageMeleeMarker4E17B0(v)
 		// DefaultDamage resets the NPC latch before its fire-immunity exit;
 		// the earlier PlayerDamage weapon type and armor wear remain visible.
-		if !h || !result || v.HealthData.Cur != 2000 || marker != 0 || kind != 695 || carry != 0.25 || v.Obj130 != nil {
+		if !h || !result || v.HealthData.Cur != 2000 || marker != 0 || kind != 695 || carry != 0.25 || v.DamageSource != nil {
 			t.Fatal("immune NPC prefix/tail ordering changed")
 		}
 	}

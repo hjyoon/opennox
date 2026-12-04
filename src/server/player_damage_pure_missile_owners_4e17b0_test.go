@@ -474,7 +474,7 @@ func TestPlayerDamagePureMissileOwnersDefaultQueryOrder4E0B30(t *testing.T) {
 			target := damageMeleeUnitFixture4E17B0(t, false)
 			target.ObjClass, target.ObjSubClass, target.ObjFlags = object.ClassMonster, 0x10002, 0
 			target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546 = 99, 77
-			target.Frame134, target.Obj130, target.Pos132, target.Field131 = 77, nil, types.Pointf{}, 0
+			target.DamageFrame, target.DamageSource, target.DamageOrigin, target.DamageType = 77, nil, types.Pointf{}, 0
 			target.HealthData.Cur = 30
 			if row.Input.NoUpdate {
 				target.ObjFlags = object.FlagNoUpdate
@@ -531,10 +531,10 @@ func TestPlayerDamagePureMissileOwnersDefaultQueryOrder4E0B30(t *testing.T) {
 				t.Fatal("original source timestamp")
 			}
 			if row.Input.NoUpdate {
-				if target.Obj130 != nil || target.Frame134 != 77 || target.Pos132 != (types.Pointf{}) || target.Field131 != 0 {
+				if target.DamageSource != nil || target.DamageFrame != 77 || target.DamageOrigin != (types.Pointf{}) || target.DamageType != 0 {
 					t.Fatal("NoUpdate crossed original metadata/HP boundary")
 				}
-			} else if target.Obj130 != weapon || target.Frame134 != 1240 || target.Pos132 != weapon.PrevPos || target.Field131 != uint32(row.Input.Type) {
+			} else if target.DamageSource != weapon || target.DamageFrame != 1240 || target.DamageOrigin != weapon.PrevPos || target.DamageType != uint32(row.Input.Type) {
 				t.Fatal("original missile metadata")
 			}
 		})
@@ -619,7 +619,7 @@ func TestPlayerDamagePureMissileOwnersPlayerUnusedHurtMatchesGAMEEXE4E17B0(t *te
 				}
 				r.Unsupported = func(reason string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(reason) }
 				h, ok := PlayerDamageNative4E17B0(target, source, weapon, 9, row.Type, r)
-				if !h || ok != (row.Return != 0) || calls != 1 || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || u.Field76 != row.Marker || u.Field75 != row.Kind || u.Field21 != row.Carry || target.Obj130 != weapon || target.Frame134 != 1400 || target.Pos132 != weapon.PrevPos {
+				if !h || ok != (row.Return != 0) || calls != 1 || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || u.Field76 != row.Marker || u.Field75 != row.Kind || u.Field21 != row.Carry || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageOrigin != weapon.PrevPos {
 					t.Fatalf("original player no-hurt=%t/%t default=%d HP=%v/%v marker=%d/%d kind=%d/%d carry=%x/%x", h, ok, calls, forward, row.Forward, u.Field76, row.Marker, u.Field75, row.Kind, u.Field21, row.Carry)
 				}
 				if nilHP && target.HealthData != nil {

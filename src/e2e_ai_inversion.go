@@ -227,7 +227,7 @@ func (f *e2eAIInversionFixture) observeSound(id sound.ID, kind int, owner *serve
 		}
 		data := owner.UpdateDataMissile()
 		if kind != 0 || data.Owner != f.defender || data.Target != f.host ||
-			f.host.Obj130 != owner || f.host.Frame134 != noxServer.Frame() || f.host.HealthData.Cur >= 2000 {
+			f.host.DamageSource != owner || f.host.DamageFrame != noxServer.Frame() || f.host.HealthData.Cur >= 2000 {
 			e2eError(fmt.Errorf("reflected missile did not deal ordinary return-hit damage"))
 			return
 		}

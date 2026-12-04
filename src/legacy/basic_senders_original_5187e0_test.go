@@ -196,7 +196,7 @@ func (f *basicSenderFixture5187E0) change(name string, value any) {
 	case "direction":
 		f.unit.Direction1 = server.Dir16(basicSenderNumber5187E0(value))
 	case "damage_frame":
-		f.unit.Frame134 = basicSenderNumber5187E0(value)
+		f.unit.DamageFrame = basicSenderNumber5187E0(value)
 	default:
 		f.t.Fatal("unknown mutation", name)
 	}
@@ -243,7 +243,7 @@ func (f *basicSenderFixture5187E0) checkState() {
 	basicSenderExpected5187E0(f, &f.unit.PosVec.X, math.Float32frombits(basicSenderNumber5187E0(pos[0])))
 	basicSenderExpected5187E0(f, &f.unit.PosVec.Y, math.Float32frombits(basicSenderNumber5187E0(pos[1])))
 	basicSenderExpected5187E0(f, &f.unit.Direction1, server.Dir16(n("direction")))
-	basicSenderExpected5187E0(f, &f.unit.Frame134, n("damage_frame"))
+	basicSenderExpected5187E0(f, &f.unit.DamageFrame, n("damage_frame"))
 	basicSenderExpected5187E0(f, &f.unit.HealthData, (*server.HealthData)(f.pointer(unit["health_link"])))
 	basicSenderExpected5187E0(f, &f.unit.UpdateData, f.pointer(unit["update_link"]))
 	hp := s["health"].([]any)

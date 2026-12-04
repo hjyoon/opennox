@@ -413,7 +413,7 @@ func TestPlayerDamageChargePrefixShapeBoundary4E17B0(t *testing.T) {
 				before, beforeUpdate, beforePlayer, beforeSource, beforeSourceUpdate, beforeHP := *target, *cached, *cached.Player, *source, *sourceUpdate, *target.HealthData
 				h, result := PlayerDamageNative4E17B0(target, attacker, attacker, raw, object.DamageCrush, r)
 				if shape == "zero" || shape == "negative" {
-					if !h || !result || reason != "" || calls != 1 || cached.Field21 != original.Carry || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageCrush) || *source != beforeSource || *sourceUpdate != beforeSourceUpdate || *target.HealthData != beforeHP || target.Obj130 != source {
+					if !h || !result || reason != "" || calls != 1 || cached.Field21 != original.Carry || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageCrush) || *source != beforeSource || *sourceUpdate != beforeSourceUpdate || *target.HealthData != beforeHP || target.DamageSource != source {
 						t.Fatalf("signed original charge h/result=%t/%t reason=%q calls=%d", h, result, reason, calls)
 					}
 					return

@@ -25,7 +25,7 @@ func TestMonsterMainThreat547210GuardProbePrecedesBlink(t *testing.T) {
 		},
 		Distance: func(got, target *Object) float64 {
 			if step != 1 || got != unit || target != enemy || !update.StatusFlags.Has(object.MonStatusInjured) ||
-				unit.Obj130 != enemy || unit.Field131 != 11 || unit.Frame134 != 112 {
+				unit.DamageSource != enemy || unit.DamageType != 11 || unit.DamageFrame != 112 {
 				t.Fatal("flee ran before GUARD stimulus")
 			}
 			step++

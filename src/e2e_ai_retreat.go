@@ -167,8 +167,8 @@ func (f *e2eAIRetreatFixture) observeQueue() {
 func (f *e2eAIRetreatFixture) observeDamage() {
 	target := f.combat.enemy
 	if !f.injured && target.HealthData.Cur < f.combat.enemyHP {
-		if !f.missiles[target.Obj130] || target.Frame134 < f.armedFrame {
-			e2eError(fmt.Errorf("RETREAT incoming hit is not the observed player projectile: %s source=%p", f.mode, target.Obj130))
+		if !f.missiles[target.DamageSource] || target.DamageFrame < f.armedFrame {
+			e2eError(fmt.Errorf("RETREAT incoming hit is not the observed player projectile: %s source=%p", f.mode, target.DamageSource))
 			return
 		}
 		f.injured = true

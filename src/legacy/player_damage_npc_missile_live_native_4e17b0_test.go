@@ -130,7 +130,7 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				if h, result := server.PlayerDamageNative4E17B0(target, source, missile, 8, typ, r); !h || !result || health.Cur != wantHP ||
 					armorHealth.Cur != 23 || armorUpdate.Field0 != math.Float32bits(0.25) || update.Field1 != math.Float32bits(0.25) ||
 					update.Field547 != 1 || update.Field546 != uint32(missile.TypeInd) || !update.StatusFlags.Has(object.MonStatusInjured) ||
-					target.Obj130 != missile || target.Field131 != uint32(typ) || target.Frame134 != srv.Frame() || target.Pos132 != source.PrevPos ||
+					target.DamageSource != missile || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.DamageOrigin != source.PrevPos ||
 					*source != beforeSource || *playerUpdate != beforePlayerUpdate || *player != beforePlayer || *missile != beforeMissile ||
 					!slices.Equal(events, wantEvents) {
 					t.Fatalf("native live Quest=%t/%t HP=%d armor=%d carry=%g events=%v, want %v", h, result, health.Cur, armorHealth.Cur, math.Float32frombits(update.Field1), events, wantEvents)

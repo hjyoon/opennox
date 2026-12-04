@@ -52,7 +52,7 @@ func monsterGeneratorDamageNative4E27D0(
 			},
 			frame: runtime.Frame,
 			loadEffectFrame: func(object *Object) uint32 {
-				return object.Frame134
+				return object.DamageFrame
 			},
 			loadPosX: func(object *Object) float32 {
 				return object.PosVec.X

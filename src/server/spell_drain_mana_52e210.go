@@ -273,7 +273,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		dy = -dy
 	}
 	y := drainManaSpill52E210(dy, rt)
-	if caster.HealthData != nil && rt.Frame()-caster.Frame134 <= 1 || x >= 5 || y >= 5 {
+	if caster.HealthData != nil && rt.Frame()-caster.DamageFrame <= 1 || x >= 5 || y >= 5 {
 		return 1
 	}
 	caster = record.Caster16

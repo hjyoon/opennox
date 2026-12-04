@@ -119,7 +119,7 @@ func (s *Server) MonsterDieNative50A3D0(unit *Object, runtime MonsterDieRuntime5
 		runtime.DropAllItems(unit)
 	}
 	if !runtime.GameFlag(monsterDieCoopFlag50A3D0) && update.Field547 == 2 && update.Field546 == 2 {
-		if source := unit.Obj130; source != nil {
+		if source := unit.DamageSource; source != nil {
 			killer := source.FindOwnerChainPlayer()
 			if killer.Class().Has(object.ClassPlayer) {
 				runtime.AwardSoloKill(killer)
@@ -127,7 +127,7 @@ func (s *Server) MonsterDieNative50A3D0(unit *Object, runtime MonsterDieRuntime5
 		}
 	}
 	if runtime.GameFlag(monsterDieQuestFlag50A3D0) {
-		if source := unit.Obj130; source != nil {
+		if source := unit.DamageSource; source != nil {
 			killer := source.FindOwnerChainPlayer()
 			if killer.Class().Has(object.ClassPlayer) {
 				runtime.CreditQuestKill(killer)

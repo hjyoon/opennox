@@ -65,8 +65,8 @@ func TestPlayerDamageNative4E17B0UnarmedPlayerElectricArmorAndDefault(t *testing
 					want = append(want, "report")
 				}
 				want = append(want, "quest", "default", "protection")
-				if !slices.Equal(events, want) || !slices.Equal(damages, []int32{1}) || target.HealthData.Cur != 59 || *carry != 0.75 || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) {
-					t.Fatalf("events=%v damage=%v HP=%d armor-carry=%g source=%p", events, damages, target.HealthData.Cur, *carry, target.Obj130)
+				if !slices.Equal(events, want) || !slices.Equal(damages, []int32{1}) || target.HealthData.Cur != 59 || *carry != 0.75 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) {
+					t.Fatalf("events=%v damage=%v HP=%d armor-carry=%g source=%p", events, damages, target.HealthData.Cur, *carry, target.DamageSource)
 				}
 			})
 		}
@@ -174,7 +174,7 @@ func TestPlayerDamageNative4E17B0UnarmedPlayerElectricMissingService(t *testing.
 					t.Fatalf("missing service=%t/%t reason=%q", handled, result, reason)
 				}
 				marker, rawType, residual := playerDamageElectricSelfMetadata4E17B0(target)
-				if marker != 99 || rawType != 77 || residual != math.Float32bits(0.25) || *carry != 0.25 || armor.HealthData.Cur != 100 || target.HealthData.Cur != 60 || target.Obj130 != nil || len(damages) != 0 {
+				if marker != 99 || rawType != 77 || residual != math.Float32bits(0.25) || *carry != 0.25 || armor.HealthData.Cur != 100 || target.HealthData.Cur != 60 || target.DamageSource != nil || len(damages) != 0 {
 					t.Fatal("missing service mutated target")
 				}
 			})

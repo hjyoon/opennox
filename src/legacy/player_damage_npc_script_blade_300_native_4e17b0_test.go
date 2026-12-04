@@ -21,7 +21,7 @@ func TestPlayerDamageNPCScriptBlade300NativeCallback4E17B0HP(t *testing.T) {
 	ud := npc.UpdateDataMonster()
 	for i, want := range []uint16{700, 400, 100} {
 		if !objectDamageDispatchCallNative(npc, nil, nil, 300, object.DamageBlade) || npc.HealthData.Cur != want ||
-			ud.Field547 != 2 || ud.Field546 != 0 || npc.Obj130 != nil || npc.Field131 != 0 || npc.Frame134 != 1400 ||
+			ud.Field547 != 2 || ud.Field546 != 0 || npc.DamageSource != nil || npc.DamageType != 0 || npc.DamageFrame != 1400 ||
 			npc.TypeInd != 1343 || uint32(npc.Class()) != 2097154 || uint32(npc.SubClass()) != 69650 || uint32(npc.Flags()) != 150995460 {
 			t.Fatalf("reported raw-300 NPC hit=%d HP=%d/%d marker=%d/%d flags=%x", i, npc.HealthData.Cur, want, ud.Field547, ud.Field546, uint32(npc.Flags()))
 		}

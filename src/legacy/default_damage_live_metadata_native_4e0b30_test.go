@@ -45,7 +45,7 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 			*initData = server.ModifierInitData{}
 			target.TypeInd, target.ObjClass, target.ObjFlags, target.ObjSubClass = 71, object.ClassMonster, 0, 0x10
 			target.UpdateData, target.HealthData = unsafe.Pointer(old), health
-			target.Field131, target.Frame134 = 99, 77
+			target.DamageType, target.DamageFrame = 99, 77
 			source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer, 0
 			source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 777, object.ClassWand, 0, 0
@@ -59,7 +59,7 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
 				if owner != target || id != server.ENCHANT_INVISIBLE || old.Field547 != 1 || old.Field546 != 777 ||
-					target.Pos132 != source.PrevPos || target.Field131 != 99 || target.Frame134 != 77 {
+					target.DamageOrigin != source.PrevPos || target.DamageType != 99 || target.DamageFrame != 77 {
 					t.Fatal("live update replacement ran outside the original metadata prefix")
 				}
 				buffOff(owner, id)
@@ -71,7 +71,7 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 				wantLatch, wantKind = 2, uint32(object.DamageBlade)
 			}
 			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 3, object.DamageBlade, r) || calls != 1 || health.Cur != 17 ||
-				target.UpdateData != unsafe.Pointer(live) || target.Obj130 != weapon || target.Field131 != uint32(object.DamageBlade) || target.Frame134 != 1400 || target.Field38 != math.MaxUint32 ||
+				target.UpdateData != unsafe.Pointer(live) || target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 ||
 				old.StatusFlags != 0x40000000 || old.Field547 != 1 || old.Field546 != 777 ||
 				live.StatusFlags != 0x20000000|object.MonStatusInjured || live.Field547 != wantLatch || live.Field546 != wantKind {
 				t.Fatalf("live native metadata: HP=%d old flags=%#x live flags=%#x latch=%#x kind=%#x calls=%d", health.Cur, uint32(old.StatusFlags), uint32(live.StatusFlags), live.Field547, live.Field546, calls)

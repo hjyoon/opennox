@@ -103,7 +103,7 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 		},
 		move: deps.move,
 		storeObj130: func(obj, value *Object) {
-			obj.Obj130 = value
+			obj.DamageSource = value
 		},
 		randomInt:  deps.randomInt,
 		applyForce: deps.applyForce,

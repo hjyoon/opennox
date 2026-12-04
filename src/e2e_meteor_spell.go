@@ -242,8 +242,8 @@ func (f *e2eMeteorFixture) observeHit() {
 	if f.target.HealthData.Cur == f.health {
 		return
 	}
-	if f.target.HealthData.Cur != f.health-uint16(f.effective) || f.target.Field131 != uint32(object.DamageExplosion) {
-		e2eError(fmt.Errorf("Meteor actual explosion damage mismatch: HP=%d->%d want=%d type=%d", f.health, f.target.HealthData.Cur, f.health-uint16(f.effective), f.target.Field131))
+	if f.target.HealthData.Cur != f.health-uint16(f.effective) || f.target.DamageType != uint32(object.DamageExplosion) {
+		e2eError(fmt.Errorf("Meteor actual explosion damage mismatch: HP=%d->%d want=%d type=%d", f.health, f.target.HealthData.Cur, f.health-uint16(f.effective), f.target.DamageType))
 		return
 	}
 	f.hit = true

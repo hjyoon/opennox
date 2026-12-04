@@ -50,7 +50,7 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 					*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = 71, object.ClassMonster, object.SubClass(subclass), 0, 0x4000
-					v.UpdateData, v.HealthData, v.Frame134, v.Pos132 = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
+					v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
 					v.Buffs = 1<<22 | 1<<26
 					w.TypeInd, w.ObjClass, w.PrevPos = 1221, 0x190008, types.Ptf(44, 7)
 					a.TypeInd = 1399
@@ -84,12 +84,12 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 					}
 					if subclass&0x200 != 0 {
 						wantHP = 2000
-						if v.Obj130 != nil || v.Frame134 != 77 || v.Field131 != 0 || v.Pos132 != types.Ptf(31, 47) || v.Field38 != beforeSync || ud.Field547 != 0 || ud.Field546 != 77 || ud.StatusFlags != 0 {
+						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.Field38 != beforeSync || ud.Field547 != 0 || ud.Field546 != 77 || ud.StatusFlags != 0 {
 							t.Fatal("native poison immunity prefix")
 						}
-					} else if v.Obj130 != w || v.Frame134 != 1400 || v.Field131 != 5 || v.Pos132 != w.PrevPos || v.Field38 != math.MaxUint32 || ud.Field547 != marker || ud.Field546 != markerType ||
+					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != w.PrevPos || v.Field38 != math.MaxUint32 || ud.Field547 != marker || ud.Field546 != markerType ||
 						!ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
-						t.Fatalf("native poison tail attribution=%p frame=%d latch=%d/%d status=%x", v.Obj130, v.Frame134, ud.Field547, ud.Field546, ud.StatusFlags)
+						t.Fatalf("native poison tail attribution=%p frame=%d latch=%d/%d status=%x", v.DamageSource, v.DamageFrame, ud.Field547, ud.Field546, ud.StatusFlags)
 					}
 					if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.Field1 != math.Float32bits(0.125) || ud.Field523_2 != 88 ||
 						*a != beforeSource || *w != beforeCloud || *player != beforePlayer || *playerUD != beforePlayerUD || npcUD.Field1 != math.Float32bits(0.25) || npcUD.Field523_2 != 66 ||

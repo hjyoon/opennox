@@ -33,8 +33,8 @@ func TestPlayerSendHealthFrameBeforeDamageTimestamp518C30(t *testing.T) {
 	runtime.Frame = func() uint32 {
 		reads++
 		if reads == 1 {
-			// Original518C71 reads the frame before518C77 reads Frame134.
-			u.Frame134 = 100
+			// Original518C71 reads the frame before518C77 reads DamageFrame.
+			u.DamageFrame = 100
 		}
 		return 100
 	}

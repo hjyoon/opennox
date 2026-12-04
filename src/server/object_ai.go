@@ -199,13 +199,13 @@ func (obj *Object) Sub_545E60() int {
 	s := obj.Server()
 
 	ud := obj.UpdateDataMonster()
-	ts := obj.Frame134
+	ts := obj.DamageFrame
 	if ud.Field129 >= ts || s.Frame()-ts >= s.SecToFrames(10) {
 		return 0
 	}
 	ud.Field129 = ts
-	if obj.Obj130 != nil {
-		if obj4 := obj.Obj130.GetOwnerUnit(); obj4 != nil {
+	if obj.DamageSource != nil {
+		if obj4 := obj.DamageSource.GetOwnerUnit(); obj4 != nil {
 			if !s.IsEnemyTo(obj, obj4) {
 				return 0
 			}

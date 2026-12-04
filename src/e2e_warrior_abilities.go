@@ -382,18 +382,18 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 				if f.npcHarpoon {
 					target, bolt := f.targets[0], update.HarpoonBolt
 					ud := target.UpdateDataMonster()
-					if target.HealthData.Cur != f.health-f.harpoonDamage || target.Obj130 != bolt ||
-						target.Field131 != uint32(object.DamageImpact) || target.Frame134 < f.startFrame ||
-						update.HarpoonFrame != target.Frame134 || ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) ||
+					if target.HealthData.Cur != f.health-f.harpoonDamage || target.DamageSource != bolt ||
+						target.DamageType != uint32(object.DamageImpact) || target.DamageFrame < f.startFrame ||
+						update.HarpoonFrame != target.DamageFrame || ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) ||
 						math.Float32frombits(ud.Field1) != f.harpoonCarry || !bolt.Class().Has(object.ClassMissile) ||
 						bolt.Class().HasAny(object.MaskUnits|object.ClassWand) ||
 						bolt.ObjOwner != f.unit || bolt.ObjectTypeC().ID() != "HarpoonBolt" || f.unit.HealthData.Cur != f.playerHealth {
 						e2eError(fmt.Errorf("harpoon NPC damage/attribution mismatch: HP=%d expected=%d marker=%d/%d type=%d source=%p bolt=%p class=%#x carry=%g",
-							target.HealthData.Cur, f.health-f.harpoonDamage, ud.Field547, ud.Field546, target.Field131, target.Obj130, bolt, uint32(bolt.Class()), math.Float32frombits(ud.Field1)))
+							target.HealthData.Cur, f.health-f.harpoonDamage, ud.Field547, ud.Field546, target.DamageType, target.DamageSource, bolt, uint32(bolt.Class()), math.Float32frombits(ud.Field1)))
 						return true
 					}
 					e2eLog.Printf("HARPOON NPC DAMAGE VERIFIED: HP=%d->%d expected=%d player-HP=%d->%d bolt=%p class=%#x type=%d frame=%d",
-						f.health, target.HealthData.Cur, f.harpoonDamage, f.playerHealth, f.unit.HealthData.Cur, bolt, uint32(bolt.Class()), target.Field131, target.Frame134)
+						f.health, target.HealthData.Cur, f.harpoonDamage, f.playerHealth, f.unit.HealthData.Cur, bolt, uint32(bolt.Class()), target.DamageType, target.DamageFrame)
 				}
 				f.harpoonSeen = true
 				e2eLog.Printf("WARRIOR HARPOON ATTACHED: owner=%p bolt=%p target=%p health=%d->%d frame=%d", f.unit, update.HarpoonBolt, update.HarpoonTarg, f.health, f.targets[0].HealthData.Cur, noxServer.Frame())

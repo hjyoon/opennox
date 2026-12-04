@@ -172,7 +172,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 	if mode == "recent-guard" {
 		*health = server.HealthData{Cur: 200, Max: 200}
 		source.HealthData = health
-		source.Frame134 = 150
+		source.DamageFrame = 150
 	}
 	if mode == "moved-monster" {
 		r.Pos.X -= 10

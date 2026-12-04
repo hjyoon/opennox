@@ -183,7 +183,7 @@ func init() {
 			}
 			g := (*server.MonsterGenUpdateData)(gen.UpdateData)
 			g.Field56, g.FuncInd60 = math.MaxUint32, 0
-			gen.Obj130 = host
+			gen.DamageSource = host
 			creditBefore := legacy.SpecialDeathActualPlayerWords54E460(host)
 			before = noxServer.Objs.Pending
 			oldQuest := noxflags.HasGame(noxflags.GameModeQuest)

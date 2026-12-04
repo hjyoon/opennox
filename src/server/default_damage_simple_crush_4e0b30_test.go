@@ -27,7 +27,7 @@ func TestDefaultDamageWorld4E0B30SimpleCrushMatrix(t *testing.T) {
 						target.HealthData.Cur != 175 || reason != "" {
 						t.Fatalf("SIMPLE CRUSH tail HP=200->%d reason=%q", target.HealthData.Cur, reason)
 					}
-					if target.Obj130 != fist || target.Pos132 != fist.PrevPos || target.Field131 != 2 || target.Frame134 != 1400 {
+					if target.DamageSource != fist || target.DamageOrigin != fist.PrevPos || target.DamageType != 2 || target.DamageFrame != 1400 {
 						t.Fatal("Fist attribution/position/type/frame did not reach the default tail")
 					}
 					if targetKind == "Player" {
@@ -93,7 +93,7 @@ func TestDefaultDamageWorld4E0B30SimpleCrushServices(t *testing.T) {
 				r.PlayerSetState = nil
 			}
 			DefaultDamageWorld4E0B30(target, source, fist, 25, object.DamageCrush, r)
-			if reason == "" || target.HealthData.Cur != 200 || target.Obj130 != nil || target.Frame134 != 0 || target.UpdateDataPlayer().State != PlayerState13 {
+			if reason == "" || target.HealthData.Cur != 200 || target.DamageSource != nil || target.DamageFrame != 0 || target.UpdateDataPlayer().State != PlayerState13 {
 				t.Fatalf("missing %s was not rejected before damage stores: HP=%d reason=%q", missing, target.HealthData.Cur, reason)
 			}
 		})

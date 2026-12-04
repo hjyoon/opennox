@@ -1000,12 +1000,12 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 		// damage prefix rather than relying only on the script's global 148.
 		if swordHitFrame == 0 && noxServer.Objs.GetObjectByID("Necromancer") == necro {
 			update := necro.UpdateDataMonster()
-			weapon := necro.Obj130
+			weapon := necro.DamageSource
 			if weapon != nil && weapon.InvHolder == clyde && weapon.Class().Has(object.ClassWeapon) &&
 				weapon.ObjectTypeC() != nil && weapon.ObjectTypeC().ID() == "Sword" &&
 				update.Field547 == 1 && update.Field546 == uint32(weapon.TypeInd) &&
-				necro.Field131 == uint32(object.DamageBlade) {
-				swordHitFrame = necro.Frame134
+				necro.DamageType == uint32(object.DamageBlade) {
+				swordHitFrame = necro.DamageFrame
 				health, maximum := necro.Health()
 				e2eLog.Printf("CON02A NPC SWORD HIT VERIFIED: frame=%d source=%q weapon-type=%d hit-latch=%d health=%d/%d",
 					swordHitFrame, clyde.ID(), weapon.TypeInd, update.Field547, health, maximum)
@@ -1769,15 +1769,15 @@ func (sc *e2eScenario) WaitWizard1MultipleLightningHits(name string) {
 		}
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {
 			typ := obj.ObjectTypeC()
-			if typ == nil || typ.ID() != "Urchin" || obj.Obj130 != horvath ||
-				obj.Frame134 < sc.wizard1LightningStart {
+			if typ == nil || typ.ID() != "Urchin" || obj.DamageSource != horvath ||
+				obj.DamageFrame < sc.wizard1LightningStart {
 				continue
 			}
-			hitType := object.DamageType(obj.Field131)
+			hitType := object.DamageType(obj.DamageType)
 			if hitType != object.DamageElectric && hitType != object.DamageAirborneElectric {
 				continue
 			}
-			hits[obj.ScriptID()] = obj.Frame134
+			hits[obj.ScriptID()] = obj.DamageFrame
 		}
 		return len(hits) >= 5
 	}, func() {
@@ -2555,7 +2555,7 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		update := player.UpdateDataPlayer()
 		markerBeforeRestore := update.Field75
 		markerStateBeforeRestore := update.Field76
-		damageTypeBeforeRestore := player.Field131
+		damageTypeBeforeRestore := player.DamageType
 		playerStateBeforeRestore := uint32(0)
 		if update.Player != nil {
 			playerStateBeforeRestore = update.Player.StatusFlags
@@ -2579,14 +2579,14 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 			return
 		}
 		if update.Field76 != 2 || update.Field75 != uint32(object.DamageLava) ||
-			player.Obj130 != nil || player.Field131 != uint32(object.DamageLava) || player.Pos132 != (types.Pointf{}) {
+			player.DamageSource != nil || player.DamageType != uint32(object.DamageLava) || player.DamageOrigin != (types.Pointf{}) {
 			e2eError(fmt.Errorf("LAVA metadata = marker:%#x/%#x source:%p type:%d hit-pos:%v",
-				update.Field75, update.Field76, player.Obj130, player.Field131, player.Pos132))
+				update.Field75, update.Field76, player.DamageSource, player.DamageType, player.DamageOrigin))
 			return
 		}
 		e2eLog.Printf("LAVA DAMAGE: player=%p health=%d->%d damage=%d frames=%d->%d type=%d restored=(%.3f,%.3f)",
 			player, e2e.lavaHealthBefore, after, e2e.lavaHealthBefore-after,
-			e2e.lavaFrameBefore, frame, player.Field131, e2e.lavaOriginalPos.X, e2e.lavaOriginalPos.Y)
+			e2e.lavaFrameBefore, frame, player.DamageType, e2e.lavaOriginalPos.X, e2e.lavaOriginalPos.Y)
 	})
 }
 
@@ -2646,7 +2646,7 @@ func (sc *e2eScenario) AssertPlayerFlameDamage(name string) {
 		if after >= e2e.flameHealthBefore {
 			e2eError(fmt.Errorf("Flame did not reduce player health: before=%d after=%d frames=%d->%d flame=%p flags=%#x marker=%#x/%#x source=%p type=%d",
 				e2e.flameHealthBefore, after, e2e.flameFrameBefore, frame, flame, uint32(flame.Flags()),
-				update.Field75, update.Field76, player.Obj130, player.Field131))
+				update.Field75, update.Field76, player.DamageSource, player.DamageType))
 			return
 		}
 		if after == 0 || player.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
@@ -2655,13 +2655,13 @@ func (sc *e2eScenario) AssertPlayerFlameDamage(name string) {
 		}
 		if !e2ePlayerFlameMetadata(player, flame) {
 			e2eError(fmt.Errorf("Flame metadata = marker:%#x/%#x source:%p want:%p type:%d hit-pos:%v",
-				update.Field75, update.Field76, player.Obj130, flame, player.Field131, player.Pos132))
+				update.Field75, update.Field76, player.DamageSource, flame, player.DamageType, player.DamageOrigin))
 			return
 		}
 		noxServer.DelayedDelete(flame)
 		e2eLog.Printf("FLAME DAMAGE: player=%p flame=%p health=%d->%d damage=%d frames=%d->%d type=%d",
 			player, flame, e2e.flameHealthBefore, after, e2e.flameHealthBefore-after,
-			e2e.flameFrameBefore, frame, player.Field131)
+			e2e.flameFrameBefore, frame, player.DamageType)
 		e2e.flameObject = nil
 	})
 }
@@ -2729,7 +2729,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		// Keep the assertion window shorter than one second and reset the
 		// regeneration origin as a second guard. Any health increase observed by
 		// this fixture must come from ConsumeUse, not monsterRegenerateHP.
-		monster.Frame134 = noxServer.Frame()
+		monster.DamageFrame = noxServer.Frame()
 		update.AIStackInd = 0
 		update.AIStack[0] = server.AIStackItem{
 			Action: uint32(ai.ACTION_FIGHT),
@@ -3000,7 +3000,7 @@ func (sc *e2eScenario) ArmPlayerHUDBars(name string) {
 		e2e.hudManaPrimary = 0
 		asObjectS(player).SetHealth(int(e2e.hudHealthCurrent))
 		asObjectS(player).SetMana(int(e2e.hudManaCurrent))
-		player.Frame134 = e2e.hudFrameBefore
+		player.DamageFrame = e2e.hudFrameBefore
 		if player.HealthData.Cur != e2e.hudHealthCurrent || update.ManaCur != e2e.hudManaCurrent {
 			e2eError(fmt.Errorf("PLAYER HUD fixture values: health=%d/%d mana=%d/%d", player.HealthData.Cur,
 				player.HealthData.Max, update.ManaCur, update.ManaMax))
@@ -3083,7 +3083,7 @@ func (sc *e2eScenario) ArmPlayerPoison(name string) {
 		e2e.hudBaseline = noxClient.r.CopyPixBuffer()
 		// Keep normal health regeneration from landing between arming poison and
 		// its first tick, so the observed one-point delta is unambiguous.
-		player.Frame134 = e2e.poisonFrameBefore
+		player.DamageFrame = e2e.poisonFrameBefore
 		// A value of 2 reaches the normal poison-tick loop after its 60-frame
 		// grace period, then deals one point every 64 frames.
 		noxServer.S().SetPoison4EEA90(player, 2)
@@ -3178,15 +3178,15 @@ func (sc *e2eScenario) AssertPlayerPoisonDamage(name string) {
 		update := player.UpdateDataPlayer()
 		if after != e2e.poisonHealthBefore-1 || player.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
 			update.Field76 != 2 || update.Field75 != uint32(object.DamagePoison) ||
-			player.Obj130 != nil || player.Field131 != uint32(object.DamagePoison) || player.Pos132 != (types.Pointf{}) ||
+			player.DamageSource != nil || player.DamageType != uint32(object.DamagePoison) || player.DamageOrigin != (types.Pointf{}) ||
 			player.Poison540 == 0 {
 			e2eError(fmt.Errorf("POISON tick state: health=%d->%d flags=%#x marker=%#x/%#x source=%p type=%d hit-pos=%v",
 				e2e.poisonHealthBefore, after, uint32(player.Flags()), update.Field75, update.Field76,
-				player.Obj130, player.Field131, player.Pos132))
+				player.DamageSource, player.DamageType, player.DamageOrigin))
 			return
 		}
 		e2eLog.Printf("PLAYER POISON DAMAGE: player=%p health=%d->%d frames=%d->%d type=%d poison=%d",
-			player, e2e.poisonHealthBefore, after, e2e.poisonFrameBefore, noxServer.Frame(), player.Field131, player.Poison540)
+			player, e2e.poisonHealthBefore, after, e2e.poisonFrameBefore, noxServer.Frame(), player.DamageType, player.Poison540)
 	})
 }
 
@@ -3408,15 +3408,15 @@ func (sc *e2eScenario) AssertShieldDamage(name string) {
 		}
 		afterHP, afterShield := player.HealthData.Cur, record.Field72
 		if afterHP != beforeHP-2 || afterShield != beforeShield-2 ||
-			!player.HasEnchant(server.ENCHANT_SHIELD) || player.Obj130 != nil ||
-			player.Field131 != uint32(object.DamageLava) || player.Pos132 != (types.Pointf{}) {
+			!player.HasEnchant(server.ENCHANT_SHIELD) || player.DamageSource != nil ||
+			player.DamageType != uint32(object.DamageLava) || player.DamageOrigin != (types.Pointf{}) {
 			e2eError(fmt.Errorf("SHIELD damage state: hp=%d->%d shield=%d->%d buff=%t source=%p type=%d hit-pos=%v",
 				beforeHP, afterHP, beforeShield, afterShield, player.HasEnchant(server.ENCHANT_SHIELD),
-				player.Obj130, player.Field131, player.Pos132))
+				player.DamageSource, player.DamageType, player.DamageOrigin))
 			return
 		}
 		e2eLog.Printf("SHIELD DAMAGE: player=%p record=%p hp=%d->%d shield=%d->%d type=%d pointers=native",
-			player, record, beforeHP, afterHP, beforeShield, afterShield, player.Field131)
+			player, record, beforeHP, afterHP, beforeShield, afterShield, player.DamageType)
 	})
 }
 
@@ -5742,13 +5742,13 @@ func (sc *e2eScenario) AssertGroundItemLavaDamage(name string) {
 			e2eError(fmt.Errorf("LAVA fixture destroyed ground item %q: health=%d flags=%#x", e2e.groundItemTypeID, after, uint32(item.Flags())))
 			return
 		}
-		if item.Obj130 != nil || item.Field131 != uint32(object.DamageLava) || item.Pos132 != (types.Pointf{}) {
-			e2eError(fmt.Errorf("LAVA ground-item metadata = source:%p type:%d hit-pos:%v", item.Obj130, item.Field131, item.Pos132))
+		if item.DamageSource != nil || item.DamageType != uint32(object.DamageLava) || item.DamageOrigin != (types.Pointf{}) {
+			e2eError(fmt.Errorf("LAVA ground-item metadata = source:%p type:%d hit-pos:%v", item.DamageSource, item.DamageType, item.DamageOrigin))
 			return
 		}
 		e2eLog.Printf("GROUND ITEM LAVA DAMAGE: item=%s object=%p damage_callback=%p health=%d->%d damage=%d frames=%d->%d type=%d restored=(%.3f,%.3f)",
 			e2e.groundItemTypeID, item, item.Damage, e2e.lavaGroundHealth, after,
-			e2e.lavaGroundHealth-after, e2e.lavaGroundFrame, frame, item.Field131,
+			e2e.lavaGroundHealth-after, e2e.lavaGroundFrame, frame, item.DamageType,
 			e2e.lavaGroundOriginalPos.X, e2e.lavaGroundOriginalPos.Y)
 	})
 }
@@ -6609,7 +6609,7 @@ func (sc *e2eScenario) ObjectDeathSpawns(name string) {
 			return
 		}
 		generatorPos := player.Pos().Add(types.Ptf(-72, 48))
-		generator.Obj130 = player
+		generator.DamageSource = player
 		noxServer.CreateObjectAt(generator, nil, generatorPos)
 		noxServer.ObjectsAddPending()
 		if generator.UpdateData == nil {
@@ -7626,9 +7626,9 @@ func (sc *e2eScenario) AssertMonsterWorldDamage(name string) {
 			return
 		}
 		update := target.UpdateDataMonster()
-		if target.Obj130 != attacker || target.Field131 != uint32(object.DamageBite) || target.Frame134 == 0 {
+		if target.DamageSource != attacker || target.DamageType != uint32(object.DamageBite) || target.DamageFrame == 0 {
 			e2eError(fmt.Errorf("AirshipCaptain attribution = source:%p type:%d frame:%d, want Spider/%d/nonzero",
-				target.Obj130, target.Field131, target.Frame134, object.DamageBite))
+				target.DamageSource, target.DamageType, target.DamageFrame, object.DamageBite))
 			return
 		}
 		// MonStatusInjured is consumed by the target monster's AI update, so it
@@ -7644,7 +7644,7 @@ func (sc *e2eScenario) AssertMonsterWorldDamage(name string) {
 		// AI after one second. Its exact immediate value and mutation order are
 		// covered by TestDefaultDamageWorld4E0B30SpiderBitesAirshipCaptain.
 		e2eLog.Printf("MONSTER WORLD DAMAGE: attacker=Spider(%p) target=AirshipCaptain(%p) health=%d->%d damage=%d hits=%d type=%d frame=%d status=%#x",
-			attacker, target, before, after, delta, delta/3, target.Field131, target.Frame134, uint32(update.StatusFlags))
+			attacker, target, before, after, delta, delta/3, target.DamageType, target.DamageFrame, uint32(update.StatusFlags))
 	})
 }
 

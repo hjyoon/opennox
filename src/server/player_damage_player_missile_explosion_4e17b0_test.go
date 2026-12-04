@@ -39,7 +39,7 @@ func TestPlayerDamageNative4E17B0PlayerMissileExplosionArmorAndGod(t *testing.T)
 					if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 20 || marker != wantMarker || kind != wantKind || math.Float32bits(carry) != 0x3f666660 {
 						t.Fatalf("HP=%d armor=%d marker=%d/%d carry=%g", target.HealthData.Cur, armor.HealthData.Cur, marker, kind, carry)
 					}
-					if !god && (target.Obj130 != missile || target.Pos132 != missile.PrevPos || target.Field131 != 7 || target.Frame134 != 1400) {
+					if !god && (target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400) {
 						t.Fatal("player EXPLOSION attribution changed")
 					}
 				})

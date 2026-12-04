@@ -53,8 +53,8 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Pairs(t *testing.T) {
 					source.PosVec, source.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
 					for hit, want := range []uint16{191, 182, 173} {
 						if !objectDamageDispatchCallNative(target, source, nil, 9, typ) || target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.Field38 != math.MaxUint32 ||
-							target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 1400 {
-							t.Fatalf("hit=%d HP=%d/%d source/type=%p/%d", hit, target.HealthData.Cur, want, target.Obj130, target.Field131)
+							target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
+							t.Fatalf("hit=%d HP=%d/%d source/type=%p/%d", hit, target.HealthData.Cur, want, target.DamageSource, target.DamageType)
 						}
 						if to == "player" {
 							ud := target.UpdateDataPlayer()
@@ -112,7 +112,7 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Reflect(t *testing.T)
 					if result == blocked || target.HealthData.Cur != want || target.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) != true {
 						t.Fatalf("native Reflect result/HP=%t/%d", result, target.HealthData.Cur)
 					}
-					if !blocked && target.Obj130 != source {
+					if !blocked && target.DamageSource != source {
 						t.Fatal("raw attribution missing")
 					}
 					_ = srv // Production FX/audio services use the real isolated server.

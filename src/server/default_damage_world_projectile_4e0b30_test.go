@@ -56,8 +56,8 @@ func TestDefaultDamageWorld4E0B30WorldProjectiles(t *testing.T) {
 				if w != nil && w.Class().Has(object.ClassWeapon) {
 					pos = a.PrevPos
 				}
-				if v.Obj130 != m || v.Pos132 != pos || v.Field131 != uint32(tc.typ) || v.Frame134 != 1400 {
-					t.Fatalf("lost attribution: obj=%p pos=%v type=%d frame=%d", v.Obj130, v.Pos132, v.Field131, v.Frame134)
+				if v.DamageSource != m || v.DamageOrigin != pos || v.DamageType != uint32(tc.typ) || v.DamageFrame != 1400 {
+					t.Fatalf("lost attribution: obj=%p pos=%v type=%d frame=%d", v.DamageSource, v.DamageOrigin, v.DamageType, v.DamageFrame)
 				}
 			})
 		}

@@ -74,11 +74,11 @@ func TestMonsterMainGuard547210UsesLivePredicatesButCachedStimulusRecord(t *test
 				t.Fatal("GUARD stimulus wrote the replacement update record")
 			}
 			if tc.wantQuery && (!cached.StatusFlags.Has(object.MonStatusInjured) ||
-				unit.Obj130 != cached.CurrentEnemy || unit.Field131 != 11 || unit.Frame134 != 209) {
+				unit.DamageSource != cached.CurrentEnemy || unit.DamageType != 11 || unit.DamageFrame != 209) {
 				t.Fatal("GUARD did not retain the cached record and post-query frame")
 			}
 			if !tc.wantQuery && (cached.StatusFlags.Has(object.MonStatusInjured) ||
-				unit.Obj130 != nil || unit.Field131 != 0 || unit.Frame134 != 0) {
+				unit.DamageSource != nil || unit.DamageType != 0 || unit.DamageFrame != 0) {
 				t.Fatal("skipped GUARD query changed injury state")
 			}
 		})

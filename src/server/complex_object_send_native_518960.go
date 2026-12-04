@@ -8,7 +8,7 @@ func ComplexObjectSendNative518960(player int32, unit *Object, report int32, run
 	if report != 0 {
 		if health := unit.HealthData; health != nil {
 			frame := runtime.Frame()
-			last := unit.Frame134
+			last := unit.DamageFrame
 			update := (*MonsterUpdateData)(unit.UpdateData)
 			if frame-last > 2 {
 				current := health.Cur

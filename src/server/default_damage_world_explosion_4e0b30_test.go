@@ -84,8 +84,8 @@ func TestDefaultDamageWorldExplosion4E0B30Matrix(t *testing.T) {
 						return false
 					}
 					if !DefaultDamageWorld4E0B30(target, source, nil, tc.damage, object.DamageExplosion, r) ||
-						target.HealthData.Cur != uint16(200-tc.want) || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != 7 || target.Frame134 != 1400 {
-						t.Fatalf("HP=%d/%d source=%p/%p position=%v/%v type/frame=%d/%d", target.HealthData.Cur, 200-tc.want, target.Obj130, source, target.Pos132, source.PrevPos, target.Field131, target.Frame134)
+						target.HealthData.Cur != uint16(200-tc.want) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+						t.Fatalf("HP=%d/%d source=%p/%p position=%v/%v type/frame=%d/%d", target.HealthData.Cur, 200-tc.want, target.DamageSource, source, target.DamageOrigin, source.PrevPos, target.DamageType, target.DamageFrame)
 					}
 					if kind != "player" {
 						ud := target.UpdateDataMonster()
@@ -151,13 +151,13 @@ func TestDefaultDamageWorldExplosion4E0B30OrderShieldAndNoShock(t *testing.T) {
 				events = append(events, "fire-sound")
 			}
 			r.BuffOff = func(v *Object, e EnchantID) {
-				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || v.Pos132 != source.PrevPos {
+				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || v.DamageOrigin != source.PrevPos {
 					t.Fatal("BuffOff before original position store")
 				}
 				events = append(events, "buff")
 			}
 			r.DefaultDamageSound = func(v, s *Object) {
-				if v != target || s != source || v.Obj130 != source || v.Frame134 != 1400 {
+				if v != target || s != source || v.DamageSource != source || v.DamageFrame != 1400 {
 					t.Fatal("sound before attribution")
 				}
 				events = append(events, "sound")

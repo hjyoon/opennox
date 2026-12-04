@@ -23,7 +23,7 @@ func newGameBallDamageWorld4E1230() *gameBallDamageWorld4E1230 {
 		target: &Object{ObjClass: object.ClassPlayer}, team: &Team{IDVal: 0xab}}
 	w.second = &Object{TypeInd: 0x2468, ObjFlags: object.Flags(0x44)}
 	w.ball = &Object{TypeInd: 0x2468, ObjFlags: object.Flags(0xa5b6c7ff), NetCode: 0x12345678,
-		TeamVal: ObjectTeam{ID: 2}, ObjOwner: w.target, Obj130: w.source, OwnedNext: w.second}
+		TeamVal: ObjectTeam{ID: 2}, ObjOwner: w.target, DamageSource: w.source, OwnedNext: w.second}
 	w.wrong = &Object{TypeInd: 7, OwnedNext: w.ball}
 	w.target.OwnedFirst = w.wrong
 	return w
@@ -56,7 +56,7 @@ func (w *gameBallDamageWorld4E1230) hooks() gameBallPlayerDamageHooks4E1230[*Obj
 		clearOwner: func(o *Object) { w.event("clear-owner"); o.ObjOwner = nil; w.wrong.OwnedNext = o.OwnedNext },
 		carrierState: func(ball, victim *Object) {
 			w.event("carrier-state")
-			if ball != w.ball || victim != w.target || ball.ObjOwner != nil || ball.Obj130 != w.source {
+			if ball != w.ball || victim != w.target || ball.ObjOwner != nil || ball.DamageSource != w.source {
 				panic("bad carrier state")
 			}
 		},
@@ -117,7 +117,7 @@ func TestGameBallPlayerDamage4E1230TraceAndFaultBoundaries(t *testing.T) {
 			if !reflect.DeepEqual(w.events, want[:n]) || (recovered != nil) != (fault != 0) {
 				t.Fatalf("events=%v fault=%v", w.events, recovered)
 			}
-			if fault == 0 && (w.ball.ObjOwner != nil || w.wrong.OwnedNext != w.second || uint32(w.ball.ObjFlags) != 0xa5b6c7bf || w.ball.TeamVal.ID != 0xab || w.ball.Obj130 != w.source || w.second.ObjFlags != 0x44) {
+			if fault == 0 && (w.ball.ObjOwner != nil || w.wrong.OwnedNext != w.second || uint32(w.ball.ObjFlags) != 0xa5b6c7bf || w.ball.TeamVal.ID != 0xab || w.ball.DamageSource != w.source || w.second.ObjFlags != 0x44) {
 				t.Fatal("release state")
 			}
 		})
@@ -198,7 +198,7 @@ func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T)
 	update := &GameBallUpdateData4EA800{Ticks: 0x123456789abcdef, PossessionDuration: 900, ResetVelocity: 55, Reserved: 7}
 	source := &Object{TeamVal: ObjectTeam{ID: 0xab}}
 	target := &Object{ObjClass: object.ClassPlayer, TeamVal: ObjectTeam{ID: 2}, PosVec: types.Ptf(34, 56)}
-	ball := &Object{TypeInd: 0x2468, ObjFlags: object.FlagNoCollide, ObjOwner: target, Obj130: source, NetCode: 0x9876, UpdateData: unsafe.Pointer(update), serverHandle: s.handle}
+	ball := &Object{TypeInd: 0x2468, ObjFlags: object.FlagNoCollide, ObjOwner: target, DamageSource: source, NetCode: 0x9876, UpdateData: unsafe.Pointer(update), serverHandle: s.handle}
 	wrong := &Object{OwnedNext: ball}
 	target.OwnedFirst = wrong
 	cache := uint32(0x2468)
@@ -217,7 +217,7 @@ func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T)
 			called = true
 		},
 	})
-	if !called || wrong.OwnedNext != nil || ball.ObjOwner != nil || ball.Obj130 != source || update.Ticks != 0x123456789abcdef || update.PossessionDuration != 900 || update.ResetVelocity != 55 || update.Reserved != 7 {
+	if !called || wrong.OwnedNext != nil || ball.ObjOwner != nil || ball.DamageSource != source || update.Ticks != 0x123456789abcdef || update.PossessionDuration != 900 || update.ResetVelocity != 55 || update.Reserved != 7 {
 		t.Fatal("native release damaged unrelated fields")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(ball)) <= 0xffffffff || uintptr(ball.UpdateData) <= 0xffffffff) {

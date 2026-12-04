@@ -65,7 +65,7 @@ func TestDefaultDamageWorldNoHealthMatchesGAMEEXE4E0B30(t *testing.T) {
 			defer freeA()
 			defer freeH()
 			*v = Object{TypeInd: row.Type, ObjClass: object.Class(row.Class), ObjFlags: object.Flags(row.Flags),
-				Buffs: row.InitialBuffs, Field131: 19, Frame134: 77, Pos132: types.Ptf(31, 47)}
+				Buffs: row.InitialBuffs, DamageType: 19, DamageFrame: 77, DamageOrigin: types.Ptf(31, 47)}
 			*a = Object{TypeInd: 706, ObjClass: 1572865, ObjSubClass: 1, ObjFlags: 553665028, PrevPos: types.Ptf(17, 19)}
 			*h = HealthData{Cur: 120, Field2: 119}
 			if row.Health == "zero-max" {
@@ -142,13 +142,13 @@ func TestDefaultDamageWorldNoHealthMatchesGAMEEXE4E0B30(t *testing.T) {
 			}
 			got := DefaultDamageWorld4E0B30(v, a, w, row.Damage, object.DamageCrush, r)
 			want := beforeV
-			want.Buffs, want.Field131, want.Frame134 = row.Buffs, row.DamageType, row.Frame
-			want.Pos132 = types.Ptf(math.Float32frombits(row.Position[0]), math.Float32frombits(row.Position[1]))
+			want.Buffs, want.DamageType, want.DamageFrame = row.Buffs, row.DamageType, row.Frame
+			want.DamageOrigin = types.Ptf(math.Float32frombits(row.Position[0]), math.Float32frombits(row.Position[1]))
 			if row.Attributed {
-				want.Obj130 = a
+				want.DamageSource = a
 			}
 			if reason != "" || got != (row.Result != 0) || *v != want || !reflect.DeepEqual(events, row.Events) {
-				t.Errorf("world no-health: unsupported=%q result=%t/%d attribution=%p/%p frame=%d/%d events=%v/%v", reason, got, row.Result, v.Obj130, want.Obj130, v.Frame134, want.Frame134, events, row.Events)
+				t.Errorf("world no-health: unsupported=%q result=%t/%d attribution=%p/%p frame=%d/%d events=%v/%v", reason, got, row.Result, v.DamageSource, want.DamageSource, v.DamageFrame, want.DamageFrame, events, row.Events)
 			}
 			if *a != beforeA || *h != beforeH || !row.HealthSafe || !row.GuardsSafe {
 				t.Fatal("source/health/guard bytes changed")
@@ -162,7 +162,7 @@ func TestDefaultDamageWorldNoHealthKeepsRequiredServices4E0B30(t *testing.T) {
 	for _, service := range []string{"buff", "clear", "enemy"} {
 		for _, weapon := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/weapon-%t", service, weapon), func(t *testing.T) {
-				v := &Object{TypeInd: 714, Frame134: 77}
+				v := &Object{TypeInd: 714, DamageFrame: 77}
 				a := &Object{ObjClass: 1572865}
 				w := (*Object)(nil)
 				if weapon {

@@ -37,7 +37,7 @@ func TestPlayerDamageSelfMissileFlame4E17B0HPArmorAndAttribution(t *testing.T) {
 						marker != 2 || kind != 1 || carry != .4 || *w != before {
 						t.Fatalf("self-sourced FLAME: handled=%t result=%t HP=%d/%d armor=%d marker=%d/%d carry=%g", handled, result, v.HealthData.Cur, wantHP, armor.HealthData.Cur, marker, kind, carry)
 					}
-					if !(player && god) && (v.Obj130 != w || v.Pos132 != w.PrevPos || v.Field131 != 1 || v.Frame134 != 1400) {
+					if !(player && god) && (v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 1 || v.DamageFrame != 1400) {
 						t.Fatal("self-sourced FLAME lost the missile attribution")
 					}
 				})

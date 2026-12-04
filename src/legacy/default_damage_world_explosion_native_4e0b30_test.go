@@ -57,8 +57,8 @@ func TestDefaultDamageWorldExplosionNativeCallback4E0B30(t *testing.T) {
 				}
 				for hit, want := range []uint16{170, 140, 110} {
 					if !objectDamageDispatchCallNative(target, source, nil, 30, object.DamageExplosion) || target.HealthData.Cur != want || target.Field38 != math.MaxUint32 ||
-						target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != 7 || target.Frame134 != 1400 {
-						t.Fatalf("hit=%d HP=%d/%d sync=%x source=%p/%p", hit, target.HealthData.Cur, want, target.Field38, target.Obj130, source)
+						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+						t.Fatalf("hit=%d HP=%d/%d sync=%x source=%p/%p", hit, target.HealthData.Cur, want, target.Field38, target.DamageSource, source)
 					}
 					if kind == "player" {
 						ud := target.UpdateDataPlayer()

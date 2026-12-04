@@ -41,14 +41,14 @@ func e2eCombatTraceSnapshot(unit *server.Object) (e2eCombatTraceUnit, bool) {
 	}
 	state := e2eCombatTraceUnit{
 		Pointer: uintptr(unsafe.Pointer(unit)), Update: uintptr(unit.UpdateData),
-		HealthPointer: uintptr(unsafe.Pointer(unit.HealthData)), DamageSource: uintptr(unsafe.Pointer(unit.Obj130)),
+		HealthPointer: uintptr(unsafe.Pointer(unit.HealthData)), DamageSource: uintptr(unsafe.Pointer(unit.DamageSource)),
 		Type: unit.TypeInd, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass),
 		Flags: uint32(unit.ObjFlags), Buffs: unit.Buffs,
 		PositionBits: [2]uint32{math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)},
 		PreviousBits: [2]uint32{math.Float32bits(unit.PrevPos.X), math.Float32bits(unit.PrevPos.Y)},
 		VelocityBits: [2]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y)},
 		Direction:    [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)},
-		AttackStart:  unit.Field34, DamageFrame: unit.Frame134, StackIndex: -1,
+		AttackStart:  unit.Field34, DamageFrame: unit.DamageFrame, StackIndex: -1,
 	}
 	if unit.HealthData != nil {
 		state.Health = [3]uint16{unit.HealthData.Cur, unit.HealthData.Max, unit.HealthData.Field2}

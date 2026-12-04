@@ -178,15 +178,15 @@ func MonsterGeneratorDieNative54E630(source *Object, runtime MonsterGeneratorDea
 	runtime.SetQuestMode(0)
 	runtime.ScriptCallback(
 		(*ScriptCallback)(unsafe.Pointer(&update.Field56)),
-		source.Obj130,
+		source.DamageSource,
 		source,
 		NoxEventGeneratorDead,
 	)
 	runtime.Audio(sound.SoundMonsterGeneratorDie, source)
 	packet := monsterGeneratorBreakFXPacket523200(source.PosVec, 200)
 	runtime.SendFX(source.PosVec, packet[:])
-	if runtime.QuestMode() && source.Obj130 != nil {
-		playerUnit := runtime.FindOwnerChainPlayer(source.Obj130)
+	if runtime.QuestMode() && source.DamageSource != nil {
+		playerUnit := runtime.FindOwnerChainPlayer(source.DamageSource)
 		recordMonsterGeneratorDestroyed4D61B0(playerUnit)
 	}
 	destroyed := runtime.NewObjectByTypeID("DestroyedGenerator")

@@ -196,7 +196,7 @@ func TestE2EAIFearFreshHit(t *testing.T) {
 	for _, mode := range []string{"valid", "nil host", "nil health", "unchanged HP", "healed", "old frame", "expiry frame", "nil source"} {
 		t.Run(mode, func(t *testing.T) {
 			health := &server.HealthData{Cur: 990, Max: 2000}
-			host := &server.Object{HealthData: health, Frame134: 701, Obj130: new(server.Object)}
+			host := &server.Object{HealthData: health, DamageFrame: 701, DamageSource: new(server.Object)}
 			switch mode {
 			case "nil host":
 				host = nil
@@ -207,11 +207,11 @@ func TestE2EAIFearFreshHit(t *testing.T) {
 			case "healed":
 				health.Cur = 1001
 			case "old frame":
-				host.Frame134 = 699
+				host.DamageFrame = 699
 			case "expiry frame":
-				host.Frame134 = 700
+				host.DamageFrame = 700
 			case "nil source":
-				host.Obj130 = nil
+				host.DamageSource = nil
 			}
 			before := *health
 			if got := e2eAIFearFreshHit(host, 1000, 700); got != (mode == "valid") {

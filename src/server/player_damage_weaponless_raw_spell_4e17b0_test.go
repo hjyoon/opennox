@@ -36,8 +36,8 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellPairs(t *testing.T) {
 						t.Fatalf("handled/result/HP=%t/%t/%d", h, result, target.HealthData.Cur)
 					}
 					marker, kind, carry := damageMeleeMarker4E17B0(target)
-					if marker != 2 || kind != uint32(typ) || carry != .4 || armor.HealthData.Cur != 25 || target.Obj130 != source || target.Pos132 != source.PrevPos {
-						t.Fatalf("raw marker/carry/armor/source=%d/%d/%g/%d/%p", marker, kind, carry, armor.HealthData.Cur, target.Obj130)
+					if marker != 2 || kind != uint32(typ) || carry != .4 || armor.HealthData.Cur != 25 || target.DamageSource != source || target.DamageOrigin != source.PrevPos {
+						t.Fatalf("raw marker/carry/armor/source=%d/%d/%g/%d/%p", marker, kind, carry, armor.HealthData.Cur, target.DamageSource)
 					}
 				})
 			}
@@ -83,7 +83,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellEarlyGates(t *testing.T) {
 							audio++
 						}
 					}
-					if h, result := PlayerDamageNative4E17B0(target, source, nil, 25, typ, r); !h || result != wantResult || target.HealthData.Cur != 200 || target.Obj130 != nil {
+					if h, result := PlayerDamageNative4E17B0(target, source, nil, 25, typ, r); !h || result != wantResult || target.HealthData.Cur != 200 || target.DamageSource != nil {
 						t.Fatalf("early handled/result/HP=%t/%t/%d", h, result, target.HealthData.Cur)
 					}
 					wantAudio := 0
@@ -263,7 +263,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellReflectAndShield(t *testing.T
 								t.Fatalf("block order=%v want %v", events, wantEvents)
 							}
 							m, _, _ := damageMeleeMarker4E17B0(target)
-							if m != 0 || target.Obj130 != nil {
+							if m != 0 || target.DamageSource != nil {
 								t.Fatal("blocked raw damage entered tail")
 							}
 						}

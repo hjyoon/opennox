@@ -53,7 +53,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 						*h = server.HealthData{Cur: 120, Max: 120, Field2: 119}
 						v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = meta.typ, meta.class, 0, meta.flags
 						v.Damage, v.Material = srv.Types.ByID(id).Damage, 0x4000
-						v.Frame134, v.Field131, v.Pos132 = 77, 19, types.Ptf(31, 47)
+						v.DamageFrame, v.DamageType, v.DamageOrigin = 77, 19, types.Ptf(31, 47)
 						if health != "nil" {
 							v.HealthData = h
 						}
@@ -77,7 +77,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 						for hit := 1; hit <= 2; hit++ {
 							result := objectDamageDispatchCallNative(v, a, w, damage, object.DamageCrush)
 							want := beforeV
-							want.Obj130, want.Field131, want.Frame134, want.Pos132 = a, 2, 1400, a.PrevPos
+							want.DamageSource, want.DamageType, want.DamageFrame, want.DamageOrigin = a, 2, 1400, a.PrevPos
 							wantHP := beforeH.Cur
 							if health == "ordinary" {
 								wantHP -= uint16(hit) * uint16(damage)
@@ -89,7 +89,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 							}
 							if !result || *v != want || *a != beforeA || v.UpdateData != beforeU ||
 								h.Cur != wantHP || h.Max != beforeH.Max || h.Field2 != beforeH.Field2 {
-								t.Fatalf("C world no-health hit=%d result=%t HP=%d/%d source=%p/%p frame=%d", hit, result, h.Cur, wantHP, v.Obj130, a, v.Frame134)
+								t.Fatalf("C world no-health hit=%d result=%t HP=%d/%d source=%p/%p frame=%d", hit, result, h.Cur, wantHP, v.DamageSource, a, v.DamageFrame)
 							}
 						}
 						t.Logf("WORLD NO-HEALTH C-owned >4 GiB C->registered DefaultDamage->UnitDamageClear: target=%s type=%d class=%d flags=%d source=DeathBall type=706 class=1572865 flags=553665028 weapon=%p raw=%d/type2 health=%s HP=%v no-unsupported-warning", meta.name, meta.typ, uint32(meta.class), uint32(meta.flags), w, damage, health, hp)

@@ -119,7 +119,7 @@ func TestMonsterGeneratorDamageNativeDefaultComposition(t *testing.T) {
 					if state.Update >= 0 {
 						u = unsafe.Pointer(v.updates[state.Update])
 					}
-					*o = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.Flags(state.Flags), Field5: state.Status, PosVec: types.Ptf(math.Float32frombits(state.Position[0]), math.Float32frombits(state.Position[1])), Frame134: state.EffectFrame, HealthData: h, UpdateData: u, Buffs: 1 << server.ENCHANT_INVULNERABLE}
+					*o = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.Flags(state.Flags), Field5: state.Status, PosVec: types.Ptf(math.Float32frombits(state.Position[0]), math.Float32frombits(state.Position[1])), DamageFrame: state.EffectFrame, HealthData: h, UpdateData: u, Buffs: 1 << server.ENCHANT_INVULNERABLE}
 				}
 				cfixture.GeneratorDamageBindC(v.objects[0])
 				s.SetFrame(c.Input.Frame)

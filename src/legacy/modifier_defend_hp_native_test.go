@@ -98,7 +98,7 @@ func TestModifierDefendAdaptersNativeHP(t *testing.T) {
 				}
 				ok := objectDamageDispatchCallNative(target, source, source, int32(row.Inputs.Value), object.DamageBlade)
 				wantHP := uint16(200 - row.Value)
-				if !ok || hp.Cur != wantHP || itemHP.Cur != 100 || target.InvFirstItem != item || item.InvHolder != target || target.Obj130 != source || target.Field131 != uint32(object.DamageBlade) || target.Frame134 != 1400 {
+				if !ok || hp.Cur != wantHP || itemHP.Cur != 100 || target.InvFirstItem != item || item.InvHolder != target || target.DamageSource != source || target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1400 {
 					t.Fatalf("native modifier HP=%d want=%d result=%t item HP=%d", hp.Cur, wantHP, ok, itemHP.Cur)
 				}
 				t.Logf("registered DefaultDamage -> equipped multiplier -> UnitSetHP: raw=%d word=%d HP=200->%d slot=%d", row.Inputs.Value, row.Value, hp.Cur, slot)

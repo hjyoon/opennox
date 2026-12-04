@@ -66,8 +66,8 @@ func TestPlayerDamageUnarmedPlayerElectricNativeCallback4E17B0HP(t *testing.T) {
 				}
 				// The actual C dispatcher and registered production damage adapter
 				// run through DefaultDamage and UnitSetHP. No HP/damage replacement.
-				if !objectDamageDispatchCallNative(target, source, nil, 8, typ) || target.HealthData.Cur != 192 || target.Obj130 != source || target.Field131 != uint32(typ) || target.Frame134 != 1400 || target.Field38 != math.MaxUint32 {
-					t.Fatalf("native electric: HP=200->%d attribution=%p/%d/%d synchronization=%#x", target.HealthData.Cur, target.Obj130, target.Field131, target.Frame134, target.Field38)
+				if !objectDamageDispatchCallNative(target, source, nil, 8, typ) || target.HealthData.Cur != 192 || target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 {
+					t.Fatalf("native electric: HP=200->%d attribution=%p/%d/%d synchronization=%#x", target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame, target.Field38)
 				}
 				if toPlayer {
 					if targetUpdate.Field40_0 != 2 || targetUpdate.Field40_1 != 0xabcd || targetUpdate.Field76 != 2 || targetUpdate.Field75 != uint32(typ) {

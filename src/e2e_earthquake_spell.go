@@ -149,10 +149,10 @@ func (f *e2eEarthquakeFixture) observeTick() {
 		e2eError(fmt.Errorf("Earthquake target disappeared or caster received unexpected self damage"))
 		return
 	}
-	if !f.hit && e2eEarthquakeDamageObserved(f.health, f.target.HealthData.Cur, f.target.Obj130, f.caster, f.target.Field131) && f.target.Frame134 >= f.frame {
+	if !f.hit && e2eEarthquakeDamageObserved(f.health, f.target.HealthData.Cur, f.target.DamageSource, f.caster, f.target.DamageType) && f.target.DamageFrame >= f.frame {
 		f.hit = true
 		e2eLog.Printf("EARTHQUAKE HIT: mode=%s level=%d attribution=%p type=%d HP=%d->%d elapsed=%d",
-			f.mode, f.level, f.target.Obj130, f.target.Field131, f.health, f.target.HealthData.Cur, noxServer.Frame()-f.frame)
+			f.mode, f.level, f.target.DamageSource, f.target.DamageType, f.health, f.target.HealthData.Cur, noxServer.Frame()-f.frame)
 	}
 	if !f.quake && noxClient.Viewport().Jiggle12 != 0 {
 		f.quake = true
@@ -164,7 +164,7 @@ func (f *e2eEarthquakeFixture) clientHit() bool {
 	if !f.hit {
 		if age := noxServer.Frame() - f.frame; age == 100 || age == 200 || age == 300 {
 			e2eLog.Printf("EARTHQUAKE DAMAGE STATE: mode=%s level=%d age=%d HP=%d->%d attribution=%p type=%d audio=%d quake=%t natural-NPC=%t",
-				f.mode, f.level, age, f.health, f.target.HealthData.Cur, f.target.Obj130, f.target.Field131, f.castAudio, f.quake, f.natural)
+				f.mode, f.level, age, f.health, f.target.HealthData.Cur, f.target.DamageSource, f.target.DamageType, f.castAudio, f.quake, f.natural)
 		}
 		return false
 	}

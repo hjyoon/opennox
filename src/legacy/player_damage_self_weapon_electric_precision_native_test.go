@@ -77,7 +77,7 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 					}
 					for hit := 0; hit < 3; hit++ {
 						ok := objectDamageDispatchCallNative(target, source, source, 8, typ)
-						if !ok || target.HealthData.Cur != uint16(200-8*(hit+1)) || *carry != math.Float32bits(.75) || *marker != 2 || *kind != uint32(typ) || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 1400 || target.Field38 != math.MaxUint32 {
+						if !ok || target.HealthData.Cur != uint16(200-8*(hit+1)) || *carry != math.Float32bits(.75) || *marker != 2 || *kind != uint32(typ) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 {
 							t.Fatalf("real C hit=%d result=%t HP=%d carry=%08x marker=%d/%d", hit, ok, target.HealthData.Cur, *carry, *marker, *kind)
 						}
 					}

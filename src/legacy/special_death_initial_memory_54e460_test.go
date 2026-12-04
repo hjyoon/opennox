@@ -257,7 +257,7 @@ func (m *specialDeathMemory54E460) readObject(unit *server.Object, key string) (
 	case "mass_bits":
 		v = unit.Field29
 	case "owner":
-		v = m.toPE(uintptr(unsafe.Pointer(unit.Obj130)))
+		v = m.toPE(uintptr(unsafe.Pointer(unit.DamageSource)))
 	case "update":
 		v = m.toPE(uintptr(unit.UpdateData))
 	default:

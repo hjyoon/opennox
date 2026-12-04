@@ -84,7 +84,7 @@ func TestDefaultDamageElementalStartupOriginal4E0B30Native(t *testing.T) {
 				t.Fatal("unknown original protection root")
 			}
 			*v = Object{TypeInd: 714, ObjClass: object.Class(ctx.UnitClass), ObjFlags: 0x1000000,
-				Buffs: 1, Field131: 19, Frame134: 77, Pos132: types.Ptf(31, 47), InitData: unsafe.Pointer(&frame.Attrs[2])}
+				Buffs: 1, DamageType: 19, DamageFrame: 77, DamageOrigin: types.Ptf(31, 47), InitData: unsafe.Pointer(&frame.Attrs[2])}
 			if ctx.Buff {
 				v.Buffs |= uint32(1) << enchant
 			}
@@ -133,10 +133,10 @@ func TestDefaultDamageElementalStartupOriginal4E0B30Native(t *testing.T) {
 				objectOffset := unsafe.Offsetof(frame.Objects)
 				for _, field := range [][2]uintptr{
 					{unsafe.Offsetof(v.Buffs), unsafe.Sizeof(v.Buffs)},
-					{unsafe.Offsetof(v.Obj130), unsafe.Sizeof(v.Obj130)},
-					{unsafe.Offsetof(v.Field131), unsafe.Sizeof(v.Field131)},
-					{unsafe.Offsetof(v.Pos132), unsafe.Sizeof(v.Pos132)},
-					{unsafe.Offsetof(v.Frame134), unsafe.Sizeof(v.Frame134)},
+					{unsafe.Offsetof(v.DamageSource), unsafe.Sizeof(v.DamageSource)},
+					{unsafe.Offsetof(v.DamageType), unsafe.Sizeof(v.DamageType)},
+					{unsafe.Offsetof(v.DamageOrigin), unsafe.Sizeof(v.DamageOrigin)},
+					{unsafe.Offsetof(v.DamageFrame), unsafe.Sizeof(v.DamageFrame)},
 				} {
 					start, size := objectOffset+field[0], field[1]
 					copy(expected[start:start+size], view[start:start+size])
@@ -220,8 +220,8 @@ func TestDefaultDamageElementalStartupOriginal4E0B30Native(t *testing.T) {
 			if row.Attributed {
 				wantSource = a
 			}
-			if v.Obj130 != wantSource || v.Buffs != row.Buffs || v.Field131 != row.FinalType || v.Frame134 != row.Frame ||
-				(math.Float32bits(v.Pos132.X) != row.Position[0] || math.Float32bits(v.Pos132.Y) != row.Position[1]) {
+			if v.DamageSource != wantSource || v.Buffs != row.Buffs || v.DamageType != row.FinalType || v.DamageFrame != row.Frame ||
+				(math.Float32bits(v.DamageOrigin.X) != row.Position[0] || math.Float32bits(v.DamageOrigin.Y) != row.Position[1]) {
 				t.Error("native elemental damage metadata differs from original")
 			}
 		})

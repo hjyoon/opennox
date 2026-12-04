@@ -211,7 +211,7 @@ func (m *regenerationRawMemory4E01D0) initialGo(pointer unsafe.Pointer, kind int
 		case 2:
 			result = m.toPE(uintptr(unsafe.Pointer((*server.Object)(pointer).HealthData)))
 		case 3:
-			result = (*server.Object)(pointer).Frame134
+			result = (*server.Object)(pointer).DamageFrame
 		case 4:
 			result = uint32((*server.Object)(pointer).ObjFlags)
 		case 5:
@@ -260,7 +260,7 @@ func TestRegenerationRawNativeLayout4E01D0(t *testing.T) {
 	if unsafe.Sizeof(object) != prefix+2*unsafe.Sizeof(uintptr(0)) {
 		t.Fatal("native object prefix followed by two Go-only handles")
 	}
-	want := [11]uintptr{unsafe.Offsetof(object.InvHolder), unsafe.Offsetof(object.ObjClass), unsafe.Offsetof(object.HealthData), unsafe.Offsetof(object.Frame134), unsafe.Offsetof(object.ObjFlags), unsafe.Offsetof(effect.Update100) + unsafe.Offsetof(effect.Update100.Val), unsafe.Offsetof(health.Cur), unsafe.Offsetof(health.Max), prefix, unsafe.Sizeof(effect), unsafe.Sizeof(uintptr(0))}
+	want := [11]uintptr{unsafe.Offsetof(object.InvHolder), unsafe.Offsetof(object.ObjClass), unsafe.Offsetof(object.HealthData), unsafe.Offsetof(object.DamageFrame), unsafe.Offsetof(object.ObjFlags), unsafe.Offsetof(effect.Update100) + unsafe.Offsetof(effect.Update100.Val), unsafe.Offsetof(health.Cur), unsafe.Offsetof(health.Max), prefix, unsafe.Sizeof(effect), unsafe.Sizeof(uintptr(0))}
 	if got := regenerationRawLayout4E01D0(); got != want {
 		t.Fatal("independent actual C/Go raw Regeneration layouts", got, want)
 	}

@@ -113,7 +113,7 @@ func playerDieOnlinePacket54D2B0(unit *Object, update *PlayerUpdateData, primary
 
 	var sourceID uint16
 	var sourceKind byte
-	source := unit.Obj130
+	source := unit.DamageSource
 	if source != nil {
 		switch {
 		case source.Class().Has(object.ClassMonster):

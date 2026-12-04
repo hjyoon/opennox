@@ -50,7 +50,7 @@ func TestMonsterDeadStartNextPublicCNative544D80(t *testing.T) {
 	defer freeDef()
 	*def = server.MonsterDef{}
 	update.MonsterDef = def
-	unit.Field131 = 0
+	unit.DamageType = 0
 	unit.ObjSubClass = 0
 	unit.ObjFlags = object.Flags(0x12000000 | uint32(low))
 	unit.VelVec, unit.ForceVec, unit.Pos24 = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)

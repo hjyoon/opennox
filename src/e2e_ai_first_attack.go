@@ -153,9 +153,9 @@ func (f *e2eAIFirstAttackFixture) prepare() {
 		}
 	}
 	asObjectS(f.host).SetMaxHealth(2000)
-	f.enemyHP, f.incomingFrame, f.start = f.enemy.HealthData.Cur, f.enemy.Frame134, noxServer.Frame()
-	if !e2eObjectInWorld(f.enemy) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SeenEnemyCount != 0 || f.enemy.Obj130 != nil || ud.StatusFlags.Has(object.MonStatusInjured) || !noxServer.S().IsEnemyTo(f.enemy, f.host) || ud.Aggression <= 0.33 {
-		e2eError(fmt.Errorf("AI fixture not unforced hostile: mode=%s HP=%d aggr=%g current=%p preferred=%p seen=%d incoming=%p status=%x", f.mode, f.enemyHP, ud.Aggression, ud.CurrentEnemy, ud.PreferredEnemy, ud.SeenEnemyCount, f.enemy.Obj130, ud.StatusFlags))
+	f.enemyHP, f.incomingFrame, f.start = f.enemy.HealthData.Cur, f.enemy.DamageFrame, noxServer.Frame()
+	if !e2eObjectInWorld(f.enemy) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SeenEnemyCount != 0 || f.enemy.DamageSource != nil || ud.StatusFlags.Has(object.MonStatusInjured) || !noxServer.S().IsEnemyTo(f.enemy, f.host) || ud.Aggression <= 0.33 {
+		e2eError(fmt.Errorf("AI fixture not unforced hostile: mode=%s HP=%d aggr=%g current=%p preferred=%p seen=%d incoming=%p status=%x", f.mode, f.enemyHP, ud.Aggression, ud.CurrentEnemy, ud.PreferredEnemy, ud.SeenEnemyCount, f.enemy.DamageSource, ud.StatusFlags))
 		return
 	}
 	e2eLog.Printf("AI FIRST ATTACK PREPARED: mode=%s frame=%d enemy=%p player=%p pos=%v->%v default-aggression=%g aggression=%g stack=%v status=%x sight=%g can-see=%t can-interact=%t prop=%p/%s", f.mode, f.start, f.enemy, f.host, from, to, defaultAggression, ud.Aggression, ud.GetAIStack(), ud.StatusFlags, ud.SightRange, noxServer.S().CanSee(f.enemy, f.host, 0), noxServer.S().CanInteract(f.enemy, f.host, 0), f.prop, f.propKind)
@@ -180,7 +180,7 @@ func (f *e2eAIFirstAttackFixture) acceptsDamageSource(source *server.Object) boo
 
 func (f *e2eAIFirstAttackFixture) observe() bool {
 	ud := f.enemy.UpdateDataMonster()
-	if f.enemy.HealthData.Cur != f.enemyHP || f.enemy.Frame134 != f.incomingFrame || f.enemy.Obj130 != nil || ud.StatusFlags.Has(object.MonStatusInjured) {
+	if f.enemy.HealthData.Cur != f.enemyHP || f.enemy.DamageFrame != f.incomingFrame || f.enemy.DamageSource != nil || ud.StatusFlags.Has(object.MonStatusInjured) {
 		e2eError(fmt.Errorf("AI received an incoming hit before first attack: %s", f.mode))
 		return true
 	}
@@ -206,8 +206,8 @@ func (f *e2eAIFirstAttackFixture) observe() bool {
 	if f.host.HealthData.Cur >= 2000 {
 		return false
 	}
-	if !f.acquired || !f.fought || !f.acceptsDamageSource(f.host.Obj130) || (f.kind == "Urchin" || f.kind == "Imp") && !f.missile {
-		e2eError(fmt.Errorf("unforced AI damage lacks acquisition/combat/source: mode=%s acquired=%t fought=%t missile=%t source=%p/%p", f.mode, f.acquired, f.fought, f.missile, f.host.Obj130, f.enemy))
+	if !f.acquired || !f.fought || !f.acceptsDamageSource(f.host.DamageSource) || (f.kind == "Urchin" || f.kind == "Imp") && !f.missile {
+		e2eError(fmt.Errorf("unforced AI damage lacks acquisition/combat/source: mode=%s acquired=%t fought=%t missile=%t source=%p/%p", f.mode, f.acquired, f.fought, f.missile, f.host.DamageSource, f.enemy))
 		return true
 	}
 	dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.enemy)))
@@ -221,7 +221,7 @@ func (f *e2eAIFirstAttackFixture) observe() bool {
 		return true
 	}
 	f.hit = true
-	e2eLog.Printf("AI FIRST ATTACK PASS: mode=%s elapsed=%d actual-HP=2000->%d client-delta=%d acquired=%t fought=%t missile=%t incoming-hit=none damage-object=%p enemy=%p equipped-weapon=%p observed-projectile=%t drawable=%p path=%s", f.mode, noxServer.Frame()-f.start, f.host.HealthData.Cur, delta, f.acquired, f.fought, f.missile, f.host.Obj130, f.enemy, f.weapon, f.projectiles[f.host.Obj130], dr, path)
+	e2eLog.Printf("AI FIRST ATTACK PASS: mode=%s elapsed=%d actual-HP=2000->%d client-delta=%d acquired=%t fought=%t missile=%t incoming-hit=none damage-object=%p enemy=%p equipped-weapon=%p observed-projectile=%t drawable=%p path=%s", f.mode, noxServer.Frame()-f.start, f.host.HealthData.Cur, delta, f.acquired, f.fought, f.missile, f.host.DamageSource, f.enemy, f.weapon, f.projectiles[f.host.DamageSource], dr, path)
 	return true
 }
 

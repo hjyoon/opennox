@@ -141,10 +141,10 @@ func TestPlayerDamageSignedElectric4E17B0(t *testing.T) {
 						t.Fatalf("signed HP damage=%v want=%d", damages, tc.toHP)
 					}
 					if tc.god {
-						if target.Obj130 != nil || live.Field40_0 != 0x1122 || live.Field40_1 != 0xabcd {
+						if target.DamageSource != nil || live.Field40_0 != 0x1122 || live.Field40_1 != 0xabcd {
 							t.Fatal("God entered attribution/protection tail")
 						}
-					} else if target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 700 || live.Field40_0 != 2 || live.Field40_1 != 0xabcd {
+					} else if target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 700 || live.Field40_0 != 2 || live.Field40_1 != 0xabcd {
 						t.Fatal("signed electric lost attribution or adjacent protection WORD")
 					}
 					if !tc.god && !playerSource && source.UpdateDataMonster().Field130 != 700 {

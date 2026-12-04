@@ -113,7 +113,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 	if runtime.GameFlag(playerDieCoopMode54D2B0) {
 		runtime.CancelPendingSave()
 	}
-	source := unit.Obj130
+	source := unit.DamageSource
 	var primary *Object
 	if source != nil {
 		primary = source.FindOwnerChainPlayer()
@@ -135,7 +135,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 	}
 
 	sound := playerDieMaleSound54D2B0
-	if unit.Field131 == playerDieElectricDamage54D2B0 {
+	if unit.DamageType == playerDieElectricDamage54D2B0 {
 		sound = playerDieElectricSound54D2B0
 	} else {
 		female := false

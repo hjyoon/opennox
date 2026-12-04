@@ -156,8 +156,8 @@ func TestPlayerDamageWorldMagicMissile4E17B0ArmorAndHP(t *testing.T) {
 						wantMarker, wantKind = 2, 7
 					}
 					if marker != wantMarker || kind != wantKind || carry != []float32{-.25, .25, -.25}[hit] ||
-						v.Obj130 != w || v.Pos132 != w.PrevPos || v.Field131 != 7 || *w != before {
-						t.Fatalf("attribution=%p marker=%d/%d carry=%g", v.Obj130, marker, kind, carry)
+						v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 7 || *w != before {
+						t.Fatalf("attribution=%p marker=%d/%d carry=%g", v.DamageSource, marker, kind, carry)
 					}
 				}
 				if armor.HealthData.Cur != 12 {

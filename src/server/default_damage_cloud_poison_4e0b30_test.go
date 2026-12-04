@@ -92,8 +92,8 @@ func TestDefaultDamageCloudPoison4E0B30Tail(t *testing.T) {
 								return enemy
 							},
 							BuffOff: func(target *Object, enchant EnchantID) {
-								if target != v || enchant != 0 || a == nil || v.Pos132 != position ||
-									ud.Field547 != prefixMarker || ud.Field546 != prefixType || v.Frame134 != 77 {
+								if target != v || enchant != 0 || a == nil || v.DamageOrigin != position ||
+									ud.Field547 != prefixMarker || ud.Field546 != prefixType || v.DamageFrame != 77 {
 									t.Fatal("visibility/position/type-latch ordering")
 								}
 								v.Buffs &^= 1 << enchant
@@ -107,8 +107,8 @@ func TestDefaultDamageCloudPoison4E0B30Tail(t *testing.T) {
 								return false
 							},
 							DefaultDamageSound: func(target, weapon *Object) {
-								if target != v || weapon != w || v.Obj130 != w || v.Field131 != 5 ||
-									v.Frame134 != 1400 || ud.Field547 != marker || ud.Field546 != markerType {
+								if target != v || weapon != w || v.DamageSource != w || v.DamageType != 5 ||
+									v.DamageFrame != 1400 || ud.Field547 != marker || ud.Field546 != markerType {
 									t.Fatal("sound/attribution ordering")
 								}
 								events = append(events, "sound")
@@ -157,10 +157,10 @@ func TestDefaultDamageCloudPoison4E0B30Tail(t *testing.T) {
 							}
 						}
 						want = append(want, "hp")
-						if !slices.Equal(events, want) || v.HealthData.Cur != uint16(max(20-raw, 0)) || v.Pos132 != position ||
+						if !slices.Equal(events, want) || v.HealthData.Cur != uint16(max(20-raw, 0)) || v.DamageOrigin != position ||
 							!v.HasEnchant(22) || !v.HasEnchant(26) || v.HasEnchant(0) != (a == nil) ||
 							!ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
-							t.Fatalf("events=%v want=%v HP=%d position=%v", events, want, v.HealthData.Cur, v.Pos132)
+							t.Fatalf("events=%v want=%v HP=%d position=%v", events, want, v.HealthData.Cur, v.DamageOrigin)
 						}
 					})
 				}
@@ -230,13 +230,13 @@ func TestDefaultDamageCloudPoison4E0B30EarlyGates(t *testing.T) {
 				t.Fatalf("queries=%d/%d latch=%d/%d status=%x", queries, wantQueries, ud.Field547, ud.Field546, ud.StatusFlags)
 			}
 			if gate == "zombie" {
-				if v.Obj130 != w || v.Field131 != 5 || v.Frame134 != 1400 {
+				if v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1400 {
 					t.Fatal("zombie attribution")
 				}
-			} else if v.Obj130 != nil || v.Field131 != 0 || v.Frame134 != 77 {
+			} else if v.DamageSource != nil || v.DamageType != 0 || v.DamageFrame != 77 {
 				t.Fatal("early gate attribution")
 			}
-			if audio != map[bool]int{false: 0, true: 1}[gate == "invulnerable"] || v.Pos132 != types.Ptf(31, 47) {
+			if audio != map[bool]int{false: 0, true: 1}[gate == "invulnerable"] || v.DamageOrigin != types.Ptf(31, 47) {
 				t.Fatal("early gate state")
 			}
 		})
@@ -271,7 +271,7 @@ func TestDefaultDamageCloudPoison4E0B30Services(t *testing.T) {
 			case "monster-sound":
 				r.MonsterHasHitSound = nil
 			}
-			if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamagePoison, r) || reported == "" || v.HealthData.Cur != 20 || v.Obj130 != nil || v.Frame134 != 77 || v.UpdateDataMonster().Field547 != 0 {
+			if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamagePoison, r) || reported == "" || v.HealthData.Cur != 20 || v.DamageSource != nil || v.DamageFrame != 77 || v.UpdateDataMonster().Field547 != 0 {
 				t.Fatalf("reported=%q", reported)
 			}
 		})
@@ -314,14 +314,14 @@ func TestDefaultDamageCloudPoison4E0B30LiveDefendAndFrame(t *testing.T) {
 			return true
 		},
 		BuffOff: func(target *Object, enchant EnchantID) {
-			if target != v || enchant != 0 || cachedTarget.Field547 != 1 || cachedTarget.Field546 != 1221 || v.Pos132 != types.Ptf(17, 19) {
+			if target != v || enchant != 0 || cachedTarget.Field547 != 1 || cachedTarget.Field546 != 1221 || v.DamageOrigin != types.Ptf(17, 19) {
 				t.Fatal("live visibility prefix")
 			}
 			events = append(events, "buff")
 		},
 		CanApplyLateDefend: func(effect *ModifierEff) bool { return effect == m },
 		ApplyLateDefend: func(effect *ModifierEff, equipped, owner, weapon, source *Object, raw int32, typ object.DamageType) int32 {
-			if effect != m || equipped != item || owner != v || weapon != w || source != a || raw != 8 || typ != object.DamagePoison || v.Obj130 != nil {
+			if effect != m || equipped != item || owner != v || weapon != w || source != a || raw != 8 || typ != object.DamagePoison || v.DamageSource != nil {
 				t.Fatal("live late-defense identity")
 			}
 			events = append(events, "defend")
@@ -336,7 +336,7 @@ func TestDefaultDamageCloudPoison4E0B30LiveDefendAndFrame(t *testing.T) {
 			return false
 		},
 		DefaultDamageSound: func(target, weapon *Object) {
-			if target != v || weapon != w || v.Obj130 != w || v.Field131 != 5 || v.Frame134 != 1407 || liveTarget.Field547 != 2 || liveTarget.Field546 != 5 {
+			if target != v || weapon != w || v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1407 || liveTarget.Field547 != 2 || liveTarget.Field546 != 5 {
 				t.Fatal("live attribution after defense")
 			}
 			events = append(events, "sound")
@@ -433,7 +433,7 @@ func TestDefaultDamageCloudPoison4E0B30ShockBeforeLiveImmunity(t *testing.T) {
 					return true
 				},
 				DamageClear: func(target *Object, damage int32) {
-					if change != "remove" || target != v || damage != 3 || v.Obj130 != w || v.Field131 != 5 || v.Pos132 != a.PrevPos {
+					if change != "remove" || target != v || damage != 3 || v.DamageSource != w || v.DamageType != 5 || v.DamageOrigin != a.PrevPos {
 						t.Fatal("live immunity/weapon HP tail")
 					}
 					hits++
@@ -469,7 +469,7 @@ func TestDefaultDamageCloudPoison4E0B30AdmissionBoundary(t *testing.T) {
 					reported = reason
 				},
 			}
-			if !DefaultDamageWorld4E0B30(v, nil, w, 3, object.DamagePoison, r) || reported != "unsupported monster damage shape" || v.HealthData.Cur != 20 || v.Obj130 != nil || v.Frame134 != 77 {
+			if !DefaultDamageWorld4E0B30(v, nil, w, 3, object.DamagePoison, r) || reported != "unsupported monster damage shape" || v.HealthData.Cur != 20 || v.DamageSource != nil || v.DamageFrame != 77 {
 				t.Fatalf("boundary reported=%q", reported)
 			}
 		})

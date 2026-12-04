@@ -28,7 +28,7 @@ func effectRegeneration4E01D0(effect *ModifierEff, item *Object, r regenerationR
 		return
 	}
 	frame := r.frame()
-	last := owner.Frame134
+	last := owner.DamageFrame
 	fps := r.fps()
 	if frame-last < fps || uint32(owner.ObjFlags)&0x8020 != 0 {
 		return

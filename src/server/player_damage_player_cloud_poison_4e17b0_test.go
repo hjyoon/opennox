@@ -141,7 +141,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0RealDefault(t *testing.T) {
 			if a != nil && a != w {
 				marker, kind = 1, 1221
 			}
-			if !h || !ok || v.HealthData.Cur != 11 || v.Obj130 != w || v.Field131 != 5 || v.Frame134 != 1400 || ud.Field76 != marker || ud.Field75 != kind || ud.Field21 != math.Float32bits(0.25) {
+			if !h || !ok || v.HealthData.Cur != 11 || v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1400 || ud.Field76 != marker || ud.Field75 != kind || ud.Field21 != math.Float32bits(0.25) {
 				t.Fatalf("real cloud HP %t/%t HP=%d marker=%d/%d", h, ok, v.HealthData.Cur, ud.Field76, ud.Field75)
 			}
 		})

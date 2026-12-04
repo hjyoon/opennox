@@ -883,10 +883,10 @@ func TestMonsterMainNative547210GuardMoveNearbyEnemyStimulus(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("enemy query calls = %d, want 1", calls)
 	}
-	if !update.StatusFlags.Has(object.MonStatusInjured) || unit.Obj130 != nil ||
-		unit.Field131 != 11 || unit.Frame134 != 672 {
+	if !update.StatusFlags.Has(object.MonStatusInjured) || unit.DamageSource != nil ||
+		unit.DamageType != 11 || unit.DamageFrame != 672 {
 		t.Fatalf("nearby-enemy stimulus = status:%#x source:%p type:%d frame:%d",
-			uint32(update.StatusFlags), unit.Obj130, unit.Field131, unit.Frame134)
+			uint32(update.StatusFlags), unit.DamageSource, unit.DamageType, unit.DamageFrame)
 	}
 	if update.Field124 != 671 || math.Float32frombits(update.Field125) != 4504.5 ||
 		math.Float32frombits(update.Field126) != 2104.5 {
@@ -900,9 +900,9 @@ func TestMonsterMainNative547210GuardMoveNearbyEnemyStimulus(t *testing.T) {
 	update.Field124 = 687
 	update.Field125 = math.Float32bits(unit.PosVec.X)
 	update.Field126 = math.Float32bits(unit.PosVec.Y)
-	unit.Obj130 = nil
-	unit.Field131 = 0
-	unit.Frame134 = 0
+	unit.DamageSource = nil
+	unit.DamageType = 0
+	unit.DamageFrame = 0
 	if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 		EnemyAggro: func(got *Object, radius float32) *Object {
 			calls++
@@ -917,10 +917,10 @@ func TestMonsterMainNative547210GuardMoveNearbyEnemyStimulus(t *testing.T) {
 	if calls != 2 {
 		t.Fatalf("enemy query calls = %d, want 2", calls)
 	}
-	if !update.StatusFlags.Has(object.MonStatusInjured) || unit.Obj130 != found ||
-		unit.Field131 != 11 || unit.Frame134 != 688 {
+	if !update.StatusFlags.Has(object.MonStatusInjured) || unit.DamageSource != found ||
+		unit.DamageType != 11 || unit.DamageFrame != 688 {
 		t.Fatalf("combat nearby-enemy stimulus = status:%#x source:%p type:%d frame:%d",
-			uint32(update.StatusFlags), unit.Obj130, unit.Field131, unit.Frame134)
+			uint32(update.StatusFlags), unit.DamageSource, unit.DamageType, unit.DamageFrame)
 	}
 }
 

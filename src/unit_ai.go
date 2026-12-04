@@ -77,8 +77,8 @@ func (a *aiData) nox_xxx_mobActionDependency(u *server.Object) {
 			}
 		case ai.DEPENDENCY_UNDER_ATTACK:
 			if u.MonsterIsInjured() {
-				if u.Obj130 != nil {
-					v26 := u.Obj130.GetOwnerUnit()
+				if u.DamageSource != nil {
+					v26 := u.DamageSource.GetOwnerUnit()
 					if v26 != nil && v26.Class().HasAny(object.MaskUnits) {
 						st.Args[0] = uintptr(a.s.Frame())
 					}
@@ -89,10 +89,10 @@ func (a *aiData) nox_xxx_mobActionDependency(u *server.Object) {
 			if !u.MonsterIsInjured() {
 				break
 			}
-			if u.Obj130 == nil {
+			if u.DamageSource == nil {
 				break
 			}
-			attacker := u.Obj130.GetOwnerUnit()
+			attacker := u.DamageSource.GetOwnerUnit()
 			if attacker == nil {
 				break
 			}
@@ -503,7 +503,7 @@ func monsterRegenerateHP(u *server.Object) {
 		return
 	}
 	s := u.Server()
-	if int(s.Frame()-u.Frame134) <= int(s.SecToFrames(1)) {
+	if int(s.Frame()-u.DamageFrame) <= int(s.SecToFrames(1)) {
 		return
 	}
 	h := u.HealthData
@@ -571,7 +571,7 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 			if v7 := legacy.Nox_xxx_monsterGetSoundSet_424300(u); v7 != nil {
 				s.Audio.EventObj(sound.ID(*(*uint32)(unsafe.Add(v7, 64))), u, 0, 0)
 			}
-			s.noxScript.ScriptCallback(&ud.ScriptIsHit, u.Obj130, u, server.NoxEventMonsterIsHit)
+			s.noxScript.ScriptCallback(&ud.ScriptIsHit, u.DamageSource, u, server.NoxEventMonsterIsHit)
 			if noxflags.HasEngine(noxflags.EngineShowAI) {
 				cur, max := u.Health()
 				ai.Log.Printf("%d: HP = %d/%d\n", s.Frame(), cur, max)
@@ -626,7 +626,7 @@ func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
 	if s.IsMimic(u) {
 		legacy.Nox_xxx_monsterMimicCheckMorph_534950(u)
 	}
-	if s.Frame()-u.Frame134 > s.SecToFrames(3) {
+	if s.Frame()-u.DamageFrame > s.SecToFrames(3) {
 		ud.StatusFlags &^= object.MonStatusOnFire
 	}
 }

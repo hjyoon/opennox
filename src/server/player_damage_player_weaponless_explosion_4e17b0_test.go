@@ -36,9 +36,9 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionArmor(t *testing.T) {
 				}
 				if target.HealthData.Cur != wantHP || armor.HealthData.Cur != wantArmor ||
 					ud.Field76 != 2 || ud.Field75 != 7 || math.Abs(float64(math.Float32frombits(ud.Field21))-wantCarry) > 1e-6 ||
-					target.Obj130 != source || target.Pos132 != pos || target.Field131 != 7 || target.Frame134 != 1400 {
+					target.DamageSource != source || target.DamageOrigin != pos || target.DamageType != 7 || target.DamageFrame != 1400 {
 					t.Fatalf("HP=%d/%d armor=%d marker=%d/%d carry=%g source=%p", target.HealthData.Cur, wantHP,
-						armor.HealthData.Cur, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), target.Obj130)
+						armor.HealthData.Cur, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), target.DamageSource)
 				}
 			})
 		}

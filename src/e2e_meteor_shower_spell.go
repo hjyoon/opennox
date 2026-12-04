@@ -68,7 +68,7 @@ func (f *e2eMeteorShowerFixture) prepare() {
 		current := f.units.host.HealthData.Cur
 		if current < lastHostHP {
 			e2eLog.Printf("METEOR SHOWER HOST HIT: mode=%s level=%d HP=%d->%d type=%d source=%p frame=%d",
-				f.units.mode, f.units.actualLevel, lastHostHP, current, f.units.host.Field131, f.units.host.Obj130, noxServer.Frame())
+				f.units.mode, f.units.actualLevel, lastHostHP, current, f.units.host.DamageType, f.units.host.DamageSource, noxServer.Frame())
 		}
 		lastHostHP = current
 	})
@@ -243,15 +243,15 @@ func (f *e2eMeteorShowerFixture) observeHealing() {
 	if gain == 0 {
 		return
 	}
-	want := e2eMeteorShowerRegenAmount(noxServer.Frame(), u.Frame134, noxServer.TickRate(), int32(u.HealthData.Max), before)
+	want := e2eMeteorShowerRegenAmount(noxServer.Frame(), u.DamageFrame, noxServer.TickRate(), int32(u.HealthData.Max), before)
 	if gain <= 0 || gain != want || f.lastHealFrame == noxServer.Frame() {
 		e2eError(fmt.Errorf("MeteorShower HP change is not an ordinary regen tick: HP=%d/%d gain=%d want=%d frame=%d injury=%d",
-			before, u.HealthData.Cur, gain, want, noxServer.Frame(), u.Frame134))
+			before, u.HealthData.Cur, gain, want, noxServer.Frame(), u.DamageFrame))
 		return
 	}
 	f.healed += gain
 	f.lastHealFrame = noxServer.Frame()
-	e2eLog.Printf("METEOR SHOWER REGEN: mode=%s HP=%d->%d gain=%d healed=%d frame=%d injury=%d", f.units.mode, before, u.HealthData.Cur, gain, f.healed, noxServer.Frame(), u.Frame134)
+	e2eLog.Printf("METEOR SHOWER REGEN: mode=%s HP=%d->%d gain=%d healed=%d frame=%d injury=%d", f.units.mode, before, u.HealthData.Cur, gain, f.healed, noxServer.Frame(), u.DamageFrame)
 }
 
 func (f *e2eMeteorShowerFixture) observeTick() {
@@ -265,8 +265,8 @@ func (f *e2eMeteorShowerFixture) observeTick() {
 	}
 	f.observeHealing()
 	if got := f.units.target.HealthData.Cur; int32(got) != int32(f.health)-f.expected+f.healed ||
-		f.expected != 0 && f.units.target.Field131 != uint32(object.DamageExplosion) {
-		e2eError(fmt.Errorf("MeteorShower actual damage differs from observed impacts: HP=%d->%d sum=%d type=%d", f.health, got, f.expected, f.units.target.Field131))
+		f.expected != 0 && f.units.target.DamageType != uint32(object.DamageExplosion) {
+		e2eError(fmt.Errorf("MeteorShower actual damage differs from observed impacts: HP=%d->%d sum=%d type=%d", f.health, got, f.expected, f.units.target.DamageType))
 		return
 	}
 	if f.expired == 0 && !e2eFistInWorld(f.shower, f.wire, f.scriptID) {

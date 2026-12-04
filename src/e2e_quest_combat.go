@@ -155,7 +155,7 @@ func (f *e2eQuestCombatFixture) logState() {
 	e2eLog.Printf("QUEST COMBAT STATE: type=%s frame=%d player-hp=%d target-hp=%d flags=%#x aggression=%g sight=%g stack=%d action=%s enemy=%p preferred=%p seen=%d can-see=%t distance=%.3f damage-source=%p damage-type=%d damage-frame=%d",
 		f.typeID, noxServer.Frame(), f.unit.HealthData.Cur, f.target.HealthData.Cur, uint32(f.target.Flags()), ud.Aggression, ud.SightRange,
 		ud.AIStackInd, action, ud.CurrentEnemy, ud.PreferredEnemy, ud.SeenEnemyCount, f.target.CanSee(f.unit),
-		math.Hypot(float64(f.unit.PosVec.X-f.target.PosVec.X), float64(f.unit.PosVec.Y-f.target.PosVec.Y)), f.target.Obj130, f.target.Field131, f.target.Frame134)
+		math.Hypot(float64(f.unit.PosVec.X-f.target.PosVec.X), float64(f.unit.PosVec.Y-f.target.PosVec.Y)), f.target.DamageSource, f.target.DamageType, f.target.DamageFrame)
 }
 
 func (f *e2eQuestCombatFixture) observe() {
@@ -165,7 +165,7 @@ func (f *e2eQuestCombatFixture) observe() {
 		return
 	}
 	if f.unit.HealthData.Cur < f.playerHP {
-		source := f.unit.Obj130
+		source := f.unit.DamageSource
 		if e2eObjectInWorld(f.target) && e2eQuestCombatAttributedTo(source, f.target) {
 			f.incoming = true
 		}
@@ -176,8 +176,8 @@ func (f *e2eQuestCombatFixture) observe() {
 		}
 	}
 	if e2eObjectInWorld(f.target) {
-		if f.target.HealthData.Cur < f.targetHP && f.target.Frame134 >= f.startFrame {
-			source := f.target.Obj130
+		if f.target.HealthData.Cur < f.targetHP && f.target.DamageFrame >= f.startFrame {
+			source := f.target.DamageSource
 			if e2eQuestCombatAttributedTo(source, f.unit) {
 				f.outgoing = true
 			}
@@ -268,7 +268,7 @@ func (sc *e2eScenario) CheckQuestMinionCombat(typeID, name string) {
 		f.observe()
 		return f.incoming && f.clientIncoming
 	}, func() {
-		e2eLog.Printf("QUEST COMBAT INCOMING: type=%s frame=%d player-hp=%d->%d damage-source=%p damage-type=%d client-damage=true", f.typeID, noxServer.Frame(), f.playerHP, f.unit.HealthData.Cur, f.unit.Obj130, f.unit.Field131)
+		e2eLog.Printf("QUEST COMBAT INCOMING: type=%s frame=%d player-hp=%d->%d damage-source=%p damage-type=%d client-damage=true", f.typeID, noxServer.Frame(), f.playerHP, f.unit.HealthData.Cur, f.unit.DamageSource, f.unit.DamageType)
 	})
 	sc.Screen(name + " enemy attack")
 	sc.addWhen(0, name+" defeat minion with real mouse input", 2400, f.fight, func() {

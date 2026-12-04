@@ -45,8 +45,8 @@ func (unit *Object) MonsterLookAtDamager5466B0(runtime MonsterReactiveRuntime545
 		return false
 	}
 	if item := runtime.Push(unit, ai.ACTION_FACE_LOCATION); item != nil {
-		item.Args[0] = uintptr(math.Float32bits(unit.Pos132.X))
-		item.Args[1] = uintptr(math.Float32bits(unit.Pos132.Y))
+		item.Args[0] = uintptr(math.Float32bits(unit.DamageOrigin.X))
+		item.Args[1] = uintptr(math.Float32bits(unit.DamageOrigin.Y))
 	}
 	return true
 }

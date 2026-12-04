@@ -48,7 +48,7 @@ type UnitBuffUpdateHooks4FF620[Object any] struct {
 // is loaded only once and a zero divisor deliberately faults.
 //
 // An expiring slot stores its decremented duration before any special action.
-// Slot 7 clears object flag 0x40. Slot 16 clears native-width Obj130, stores
+// Slot 7 clears object flag 0x40. Slot 16 clears native-width DamageSource, stores
 // damage type 13, applies 9999999 damage, emits sound 779, then reloads the low
 // class byte before optional elimination and lesson callbacks. BuffOff runs
 // before the original redundant power-byte clear. Finally, buff 9 is tested

@@ -60,11 +60,11 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionArmor(t *testing.T) {
 						position = source.PrevPos
 					}
 					if target.HealthData.Cur != uint16(200-want) || armor.HealthData.Cur != wantArmor || marker != 2 || typ != 7 ||
-						math.Abs(float64(carry)-float64(wantCarry)) > 1e-6 || target.Obj130 != source || target.Pos132 != position ||
-						target.Field131 != 7 || target.Frame134 != 1400 ||
+						math.Abs(float64(carry)-float64(wantCarry)) > 1e-6 || target.DamageSource != source || target.DamageOrigin != position ||
+						target.DamageType != 7 || target.DamageFrame != 1400 ||
 						!target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) {
 						t.Fatalf("HP=%d want=%d armor=%d marker=%d/%d carry=%g source=%p", target.HealthData.Cur, 200-want,
-							armor.HealthData.Cur, marker, typ, carry, target.Obj130)
+							armor.HealthData.Cur, marker, typ, carry, target.DamageSource)
 					}
 				})
 			}

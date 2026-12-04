@@ -44,11 +44,11 @@ func TestPlayerDamageNPCHarpoonNativeCallback4E17B0(t *testing.T) {
 		// direction, unlike the pure-MISSILE fixture's bolt position.
 		if !objectDamageDispatchCallNative(target, source, bolt, 3, object.DamageImpact) || target.HealthData.Cur != want.hp ||
 			math.Float32frombits(ud.Field1) != want.carry || ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) ||
-			target.Obj130 != bolt || target.Pos132 != source.PrevPos || target.Field131 != uint32(object.DamageImpact) || target.Frame134 != srv.Frame() ||
+			target.DamageSource != bolt || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != srv.Frame() ||
 			*source != beforeSource || *playerUD != beforeUD || *player != beforePlayer || *bolt != beforeBolt {
 			t.Fatalf("C entry harpoon=%d HP=%d carry=%g marker=%d/%d position=%v attacker=%p/%p type=%d frame=%d/%d player/UD/record/bolt preserved=%t/%t/%t/%t",
 				hit, target.HealthData.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546,
-				target.Pos132, target.Obj130, bolt, target.Field131, target.Frame134, srv.Frame(),
+				target.DamageOrigin, target.DamageSource, bolt, target.DamageType, target.DamageFrame, srv.Frame(),
 				*source == beforeSource, *playerUD == beforeUD, *player == beforePlayer, *bolt == beforeBolt)
 		}
 	}

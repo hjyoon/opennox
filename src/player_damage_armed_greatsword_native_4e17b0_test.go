@@ -167,7 +167,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 						if block {
 							if result || hp.Cur != 2000 || ihp.Cur != uint16(20-2*hit) || observeCalls != hit || audioCalls != hit ||
 								pu.State < server.PlayerState18 || pu.State > server.PlayerState20 || iu.Field0 != 0 ||
-								item.Obj130 != w || item.Field131 != 7 || item.Frame134 != 1400 || v.Obj130 != nil {
+								item.DamageSource != w || item.DamageType != 7 || item.DamageFrame != 1400 || v.DamageSource != nil {
 								t.Fatalf("actual block hit=%d result=%t HP=%d durability=%d observer=%d audio=%d state=%d", hit, result, hp.Cur, ihp.Cur, observeCalls, audioCalls, pu.State)
 							}
 							if w.Direction1 != 0 || w.NewPos != w.PrevPos || w.VelVec.X <= 0 || w.VelVec.Y != 0 {
@@ -181,7 +181,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 								t.Fatal("bit 2 must retain actual owner lists")
 							}
 						} else if !result || hp.Cur != uint16(2000-4*hit) || ihp.Cur != 20 || observeCalls != 0 || audioCalls != 0 ||
-							pu.State != server.PlayerState13 || v.Obj130 != w || v.Field131 != 7 || v.Frame134 != 1400 || item.Obj130 != nil ||
+							pu.State != server.PlayerState13 || v.DamageSource != w || v.DamageType != 7 || v.DamageFrame != 1400 || item.DamageSource != nil ||
 							w.ObjOwner != a || a.OwnedFirst != w || v.OwnedFirst != firstOwned || w.Direction1 != 128 || w.NewPos != (types.Pointf{}) {
 							t.Fatalf("ordinary type-7 control hit=%d result=%t HP=%d durability=%d state=%d", hit, result, hp.Cur, ihp.Cur, pu.State)
 						}

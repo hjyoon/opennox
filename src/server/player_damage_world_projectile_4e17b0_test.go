@@ -37,7 +37,7 @@ func TestPlayerDamageNative4E17B0WorldProjectiles(t *testing.T) {
 					t.Fatalf("world entry %t/%t HP=%d/%d armor=%d/%d unsupported=%q", h, ok, v.HealthData.Cur, wantHP, armor.HealthData.Cur, wantArmor, reason)
 				}
 				marker, kind, carry := damageMeleeMarker4E17B0(v)
-				if marker != 1 || kind != uint32(m.TypeInd) || v.Obj130 != m {
+				if marker != 1 || kind != uint32(m.TypeInd) || v.DamageSource != m {
 					t.Fatalf("world marker=%d/%d", marker, kind)
 				}
 				wantCarry := float32(-0.1)

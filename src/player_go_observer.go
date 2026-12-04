@@ -78,7 +78,7 @@ func playerGoObserver_4E6860(
 				h.dropCrown(owner, it, &owner.PosVec)
 			} else if typ == h.gameBallID() {
 				flags := it.ObjFlags &^ object.FlagNoCollide
-				it.Obj130 = nil
+				it.DamageSource = nil
 				it.ObjFlags = flags
 				h.clearOwner(it)
 				h.gameBallDropped()

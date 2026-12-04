@@ -50,7 +50,7 @@ func winkGameBallReleaseNative4F7DF0(
 		},
 		applyForce: deps.applyForce,
 		storeObj130: func(obj, value *Object) {
-			obj.Obj130 = value
+			obj.DamageSource = value
 		},
 		clearOwner: deps.clearOwner,
 		audio:      deps.audio,

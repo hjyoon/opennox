@@ -28,7 +28,7 @@ func TestMonsterGeneratorDamagePointFXPacket523150(t *testing.T) {
 func TestMonsterGeneratorDamageNativeKeepsHighPointersAndScriptSlot4E27D0(t *testing.T) {
 	update := &MonsterGenUpdateData{Field48: 0x01020304, FuncInd52: 0xf1020304}
 	health := &HealthData{Cur: 250, Max: 300}
-	target := &Object{UpdateData: unsafe.Pointer(update), Frame134: 10, HealthData: health}
+	target := &Object{UpdateData: unsafe.Pointer(update), DamageFrame: 10, HealthData: health}
 	source := &Object{}
 	weapon := &Object{}
 	var pin runtime.Pinner
@@ -86,7 +86,7 @@ func TestMonsterGeneratorDamageNativeBindsStatusMethods4E27D0(t *testing.T) {
 	update := new(MonsterGenUpdateData)
 	health := &HealthData{Cur: 100, Max: 300}
 	target := &Object{
-		ObjClass: object.ClassImmobile, Field5: 0x100, Frame134: 11,
+		ObjClass: object.ClassImmobile, Field5: 0x100, DamageFrame: 11,
 		UpdateData: unsafe.Pointer(update), HealthData: health,
 	}
 	got := MonsterGeneratorDamage4E27D0(target, nil, nil, 1, object.DamageBlade, MonsterGeneratorDamageRuntime4E27D0{

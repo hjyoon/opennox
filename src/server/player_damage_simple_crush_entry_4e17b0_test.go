@@ -24,7 +24,7 @@ func TestPlayerDamageNative4E17B0SimpleCrushEntry(t *testing.T) {
 					if !h || !result || target.HealthData.Cur != 193 || armor.HealthData.Cur != 23 || reason != "" {
 						t.Fatalf("Fist entry: handled=%t/%t HP=200->%d armor=%d reason=%q", h, result, target.HealthData.Cur, armor.HealthData.Cur, reason)
 					}
-					if target.Obj130 != fist || target.Field131 != uint32(object.DamageCrush) || target.Frame134 != 1400 {
+					if target.DamageSource != fist || target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 1400 {
 						t.Fatal("Fist entry lost default-tail attribution")
 					}
 				})

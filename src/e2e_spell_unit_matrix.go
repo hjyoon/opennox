@@ -275,7 +275,7 @@ func (f *e2eSpellUnitMatrixFixture) observeControls() {
 		f.host != f.target && (f.host.HealthData.Cur != f.spectatorHP || f.host.Buffs != 0 || f.host.Poison540 != 0) {
 		e2eError(fmt.Errorf("spell matrix affected its caster/spectator: %s/%s->%s caster HP=%d/%d buffs=%x poison=%d; host HP=%d/%d buffs=%x poison=%d caster damage=%d source=%p frame=%d pos=%v targetPos=%v", f.kind, f.from, f.to,
 			f.caster.HealthData.Cur, f.casterHP, f.caster.Buffs, f.caster.Poison540, f.host.HealthData.Cur, f.spectatorHP, f.host.Buffs, f.host.Poison540,
-			f.caster.Field131, f.caster.Obj130, f.caster.Frame134, f.caster.PosVec, f.target.PosVec))
+			f.caster.DamageType, f.caster.DamageSource, f.caster.DamageFrame, f.caster.PosVec, f.target.PosVec))
 	}
 }
 
@@ -350,10 +350,10 @@ func (f *e2eSpellUnitMatrixFixture) observeDeathRayHit() {
 		return
 	}
 	marker, kind, carry := e2eSpellUnitMatrixMarker(f.target)
-	if f.target.HealthData.Cur != p.health-uint16(p.damage) || f.target.Obj130 != f.caster || f.target.Field131 != uint32(object.DamageZapRay) ||
-		f.target.Frame134 != p.frame || marker != 2 || kind != uint32(object.DamageZapRay) || carry != p.carry || f.target.Buffs != 0 {
+	if f.target.HealthData.Cur != p.health-uint16(p.damage) || f.target.DamageSource != f.caster || f.target.DamageType != uint32(object.DamageZapRay) ||
+		f.target.DamageFrame != p.frame || marker != 2 || kind != uint32(object.DamageZapRay) || carry != p.carry || f.target.Buffs != 0 {
 		e2eError(fmt.Errorf("spell matrix Death Ray raw hit mismatch: %s->%s HP=%d/%d source=%p/%p type=%d marker=%d/%d frame=%d/%d carry=%x/%x",
-			f.from, f.to, f.target.HealthData.Cur, p.health-uint16(p.damage), f.target.Obj130, f.caster, f.target.Field131, marker, kind, f.target.Frame134, p.frame, carry, p.carry))
+			f.from, f.to, f.target.HealthData.Cur, p.health-uint16(p.damage), f.target.DamageSource, f.caster, f.target.DamageType, marker, kind, f.target.DamageFrame, p.frame, carry, p.carry))
 		return
 	}
 	p.hit = true
@@ -439,9 +439,9 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 	marker, kind, carry := e2eSpellUnitMatrixMarker(f.target)
 	wantHP := e2eSpellUnitMatrixRayHealth(p.health, f.target.HealthData.Max, uint16(p.damage), p.frame, noxServer.Frame(), noxServer.TickRate(), f.target.Class().Has(object.ClassMonster))
 	if f.target.HealthData.Cur != wantHP || f.target.Buffs != 0 || f.target.Poison540 != 0 ||
-		f.target.Obj130 != f.caster || f.target.Field131 != uint32(object.DamageZapRay) || f.target.Frame134 != p.frame ||
+		f.target.DamageSource != f.caster || f.target.DamageType != uint32(object.DamageZapRay) || f.target.DamageFrame != p.frame ||
 		marker != 2 || kind != uint32(object.DamageZapRay) || carry != p.carry {
-		e2eError(fmt.Errorf("spell matrix Death Ray target changed after its verified hit: HP=%d/%d buffs=%x poison=%d type=%d source=%p/%p damage-frame=%d/%d current-frame=%d", f.target.HealthData.Cur, wantHP, f.target.Buffs, f.target.Poison540, f.target.Field131, f.target.Obj130, f.caster, f.target.Frame134, p.frame, noxServer.Frame()))
+		e2eError(fmt.Errorf("spell matrix Death Ray target changed after its verified hit: HP=%d/%d buffs=%x poison=%d type=%d source=%p/%p damage-frame=%d/%d current-frame=%d", f.target.HealthData.Cur, wantHP, f.target.Buffs, f.target.Poison540, f.target.DamageType, f.target.DamageSource, f.caster, f.target.DamageFrame, p.frame, noxServer.Frame()))
 		return true
 	}
 	if !p.clientHit {
@@ -483,8 +483,8 @@ func (f *e2eSpellUnitMatrixFixture) observeFireballHit() {
 		return
 	}
 	marker, kind, carry := e2eSpellUnitMatrixMarker(p.target)
-	if p.target.HealthData.Cur != p.health-uint16(p.damage) || p.target.Obj130 != p.projectile || p.target.Field131 != uint32(object.DamageFlame) ||
-		p.target.Frame134 < p.frame || marker != 1 || kind != uint32(p.projectileType) || carry != p.carry ||
+	if p.target.HealthData.Cur != p.health-uint16(p.damage) || p.target.DamageSource != p.projectile || p.target.DamageType != uint32(object.DamageFlame) ||
+		p.target.DamageFrame < p.frame || marker != 1 || kind != uint32(p.projectileType) || carry != p.carry ||
 		p.target.Class().Has(object.ClassMonster) && !p.target.UpdateDataMonster().StatusFlags.Has(object.MonStatusOnFire) {
 		e2eError(fmt.Errorf("spell matrix Fireball hit mismatch: %s->%s HP=%d/%d marker=%d/%d carry=%x/%x", f.from, f.to, p.target.HealthData.Cur, p.health-uint16(p.damage), marker, kind, carry, p.carry))
 		return
@@ -559,7 +559,7 @@ func (f *e2eSpellUnitMatrixFixture) observeMissileDetonation(missile *server.Obj
 	if kind != 0 || identity.hit || noxServer.Frame()-missile.Field32 > 3*noxServer.TickRate() ||
 		missile.UpdateDataMissile().Target != p.target || missile.UpdateDataMissile().Owner != p.caster ||
 		p.lastHP <= uint16(damage) || p.target.HealthData.Cur != p.lastHP-uint16(damage) || armor != p.armor || math.Float32bits(carry) != math.Float32bits(nextCarry) ||
-		p.target.Obj130 != missile || p.target.Field131 != uint32(object.DamageExplosion) || p.target.Frame134 != noxServer.Frame() || marker != wantMarker || markerType != wantType ||
+		p.target.DamageSource != missile || p.target.DamageType != uint32(object.DamageExplosion) || p.target.DamageFrame != noxServer.Frame() || marker != wantMarker || markerType != wantType ||
 		f.to == "monster" && (p.armor != 0 || math.Float32bits(p.carry) != math.Float32bits(carry)) {
 		e2eError(fmt.Errorf("spell matrix missile mismatch: %s->%s HP=%d->%d want=%d direct/splash=%d/%d marker=%d/%d want=%d/%d carry=%g/%g", f.from, f.to, p.lastHP, p.target.HealthData.Cur, p.lastHP-uint16(damage), direct, splash, marker, markerType, wantMarker, wantType, carry, nextCarry))
 		return
@@ -615,9 +615,9 @@ func (f *e2eSpellUnitMatrixFixture) observePoisonHit() {
 		return
 	}
 	marker, kind, _ := e2eSpellUnitMatrixMarker(p.target)
-	if p.target.HealthData.Cur != p.health-1 || p.target.Poison540 != p.power || p.target.Frame134 != p.firstTick || p.target.HealthData.Field16 != p.applied ||
-		p.target.Obj130 != nil || p.target.Field131 != uint32(object.DamagePoison) || p.target.Pos132 != (types.Pointf{}) || marker != 2 || kind != uint32(object.DamagePoison) {
-		e2eError(fmt.Errorf("spell matrix Poison DOT mismatch: %s->%s HP=%d->%d frame=%d/%d marker=%d/%d", f.from, f.to, p.health, p.target.HealthData.Cur, p.target.Frame134, p.firstTick, marker, kind))
+	if p.target.HealthData.Cur != p.health-1 || p.target.Poison540 != p.power || p.target.DamageFrame != p.firstTick || p.target.HealthData.Field16 != p.applied ||
+		p.target.DamageSource != nil || p.target.DamageType != uint32(object.DamagePoison) || p.target.DamageOrigin != (types.Pointf{}) || marker != 2 || kind != uint32(object.DamagePoison) {
+		e2eError(fmt.Errorf("spell matrix Poison DOT mismatch: %s->%s HP=%d->%d frame=%d/%d marker=%d/%d", f.from, f.to, p.health, p.target.HealthData.Cur, p.target.DamageFrame, p.firstTick, marker, kind))
 		return
 	}
 	p.hitSeen = true

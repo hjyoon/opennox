@@ -169,15 +169,15 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 					t.Fatalf("HP=%d armor=%d carry=%g/%g marker=%d/%d, want HP=%d armor=%d", hp.Cur, itemHP.Cur, hpCarry, carry, marker, markerType, wantHP, tc.wantArmor)
 				}
 				if tc.god && playerTarget {
-					if target.Obj130 != before.Obj130 || target.Field131 != before.Field131 || target.Frame134 != before.Frame134 || target.Field38 != before.Field38 {
+					if target.DamageSource != before.DamageSource || target.DamageType != before.DamageType || target.DamageFrame != before.DamageFrame || target.Field38 != before.Field38 {
 						t.Fatal("GodMode entered HP/default tail")
 					}
-				} else if target.Obj130 != weapon || target.Field131 != uint32(tc.typ) || target.Frame134 != 1400 || target.Pos132 != source.PrevPos || target.Field38 != math.MaxUint32 {
+				} else if target.DamageSource != weapon || target.DamageType != uint32(tc.typ) || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos || target.Field38 != math.MaxUint32 {
 					t.Fatal("registered player/NPC HP attribution")
 				}
 				if itemHP.Cur != 25 {
-					if item.Obj130 != weapon || item.Field131 != uint32(tc.typ) || item.Frame134 != 1400 || item.Pos132 != source.PrevPos || item.Field38 != math.MaxUint32 {
-						t.Fatalf("registered ArmorDamage attribution: source=%p type=%d frame=%d pos=%v HP marker=%#x", item.Obj130, item.Field131, item.Frame134, item.Pos132, item.Field38)
+					if item.DamageSource != weapon || item.DamageType != uint32(tc.typ) || item.DamageFrame != 1400 || item.DamageOrigin != source.PrevPos || item.Field38 != math.MaxUint32 {
+						t.Fatalf("registered ArmorDamage attribution: source=%p type=%d frame=%d pos=%v HP marker=%#x", item.DamageSource, item.DamageType, item.DamageFrame, item.DamageOrigin, item.Field38)
 					}
 					if playerTarget {
 						want := server.BuildShopItemHealthPacket4D87A0(item)

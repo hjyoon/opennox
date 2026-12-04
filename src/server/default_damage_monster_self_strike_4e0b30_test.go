@@ -27,7 +27,7 @@ func TestDefaultDamageMonsterSelfStrike4E0B30(t *testing.T) {
 					if enemy {
 						want = 190
 					}
-					if v.HealthData.Cur != want || (enemy && (v.Obj130 != a || v.Field131 != uint32(typ) || a.UpdateDataMonster().Field130 != 1400)) {
+					if v.HealthData.Cur != want || (enemy && (v.DamageSource != a || v.DamageType != uint32(typ) || a.UpdateDataMonster().Field130 != 1400)) {
 						t.Fatalf("HP=%d want=%d", v.HealthData.Cur, want)
 					}
 				})

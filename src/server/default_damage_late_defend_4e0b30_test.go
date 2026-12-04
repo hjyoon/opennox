@@ -27,7 +27,7 @@ func TestDefaultDamageWorld4E0B30LateDefendAfterEarlierCallbacks(t *testing.T) {
 				live := &Object{ObjFlags: object.FlagEquipped,
 					InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, liveEffect}})}
 				target.InvFirstItem = stale
-				target.Obj130, target.Field131, target.Frame134 = stale, 99, 77
+				target.DamageSource, target.DamageType, target.DamageFrame = stale, 99, 77
 				var events []string
 				r := damageMeleeWorldRuntime4E0B30(t)
 				r.ElectricProtection = func(*Object) float64 {
@@ -49,14 +49,14 @@ func TestDefaultDamageWorld4E0B30LateDefendAfterEarlierCallbacks(t *testing.T) {
 				r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 				r.ApplyLateDefend = func(m *ModifierEff, item, owner, weapon, attacker *Object, d int32, typ object.DamageType) int32 {
 					if m != liveEffect || item != live || owner != target || weapon != nil || attacker != source || d != 4 || typ != object.DamageAirborneElectric ||
-						target.Pos132 != source.PrevPos || target.Obj130 != stale || target.Field131 != 99 || target.Frame134 != 77 {
+						target.DamageOrigin != source.PrevPos || target.DamageSource != stale || target.DamageType != 99 || target.DamageFrame != 77 {
 						t.Fatal("late Defend used stale records or ran outside the original hit prefix")
 					}
 					events = append(events, "live defend")
 					return -7
 				}
 				r.DamageClear = func(owner *Object, d int32) {
-					if owner != target || d != -7 || owner.Obj130 != source || owner.Field131 != uint32(object.DamageAirborneElectric) || owner.Frame134 != 1400 {
+					if owner != target || d != -7 || owner.DamageSource != source || owner.DamageType != uint32(object.DamageAirborneElectric) || owner.DamageFrame != 1400 {
 						t.Fatal("signed damage or attribution order")
 					}
 					events = append(events, "HP")
@@ -245,7 +245,7 @@ func TestDefaultDamageWorld4E0B30LateDefendNilInitFaultAtUse(t *testing.T) {
 				target.ObjSubClass = 0
 			}
 			target.InvFirstItem = &Object{ObjFlags: object.FlagEquipped}
-			target.Field131, target.Frame134 = 99, 77
+			target.DamageType, target.DamageFrame = 99, 77
 			r := damageMeleeWorldRuntime4E0B30(t)
 			var events []string
 			r.BuffOff = func(*Object, EnchantID) { events = append(events, "buff") }
@@ -258,7 +258,7 @@ func TestDefaultDamageWorld4E0B30LateDefendNilInitFaultAtUse(t *testing.T) {
 				}
 			}()
 			if npc {
-				if caught == nil || !slices.Equal(events, []string{"buff"}) || target.Field131 != 99 || target.Frame134 != 77 || target.Pos132 != source.PrevPos {
+				if caught == nil || !slices.Equal(events, []string{"buff"}) || target.DamageType != 99 || target.DamageFrame != 77 || target.DamageOrigin != source.PrevPos {
 					t.Fatalf("original fault prefix: caught=%v events=%v", caught, events)
 				}
 			} else if caught != nil || !slices.Equal(events, []string{"buff", "HP"}) {
@@ -329,8 +329,8 @@ func TestDefaultDamageWorld4E0B30LateDefendLiveGameBallGuard(t *testing.T) {
 			if test.reason == "" {
 				want = []string{"drop", "hurt", "HP"}
 			}
-			if !slices.Equal(events, want) || target.Obj130 != source || target.Frame134 != 1400 || target.Field131 != uint32(object.DamageClaw) || target.HealthData.Cur != 200 {
-				t.Fatalf("late guard order/prefix: events=%v attribution=%p frame=%d HP=%d", events, target.Obj130, target.Frame134, target.HealthData.Cur)
+			if !slices.Equal(events, want) || target.DamageSource != source || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageClaw) || target.HealthData.Cur != 200 {
+				t.Fatalf("late guard order/prefix: events=%v attribution=%p frame=%d HP=%d", events, target.DamageSource, target.DamageFrame, target.HealthData.Cur)
 			}
 		})
 	}

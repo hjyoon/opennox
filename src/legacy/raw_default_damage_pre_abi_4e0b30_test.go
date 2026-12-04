@@ -19,7 +19,7 @@ func rawParentControlGoLayout4E0B30() [16]uintptr {
 	o := server.Object{}
 	return [16]uintptr{
 		unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.Buffs),
-		unsafe.Offsetof(o.Obj130), unsafe.Offsetof(o.Field131), unsafe.Offsetof(o.Pos132), unsafe.Offsetof(o.Frame134),
+		unsafe.Offsetof(o.DamageSource), unsafe.Offsetof(o.DamageType), unsafe.Offsetof(o.DamageOrigin), unsafe.Offsetof(o.DamageFrame),
 		unsafe.Offsetof(o.ObjOwner), unsafe.Offsetof(o.Damage), unsafe.Offsetof(o.DamageSound), unsafe.Offsetof(o.UpdateData),
 		unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(o.Damage), unsafe.Sizeof(o.UpdateData),
 	}

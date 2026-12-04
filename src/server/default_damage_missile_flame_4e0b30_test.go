@@ -29,10 +29,10 @@ func TestDefaultDamageWorld4E0B30MissileFlameMatrix(t *testing.T) {
 					r := damageMeleeWorldRuntime4E0B30(t)
 					r.FireProtection = func(*Object) float64 { return 0.5 }
 					if !DefaultDamageWorld4E0B30(target, source, weapon, 9, object.DamageFlame, r) ||
-						target.HealthData.Cur != 196 || target.Obj130 != missile || target.Pos132 != missile.PrevPos ||
-						target.Field131 != 1 || target.Frame134 != 1400 {
+						target.HealthData.Cur != 196 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos ||
+						target.DamageType != 1 || target.DamageFrame != 1400 {
 						t.Fatalf("FLAME HP=%d attribution=%p position=%v type/frame=%d/%d", target.HealthData.Cur,
-							target.Obj130, target.Pos132, target.Field131, target.Frame134)
+							target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
 					}
 					if !toPlayer {
 						ud := target.UpdateDataMonster()
@@ -84,7 +84,7 @@ func TestDefaultDamageWorld4E0B30MissileFlameTailOrder(t *testing.T) {
 	}
 	r.PlayerDamageSoundC = target.DamageSound
 	r.PlayerDamageSound = func(got, effective *Object) {
-		if got != target || effective != weapon || target.Frame134 != 1403 {
+		if got != target || effective != weapon || target.DamageFrame != 1403 {
 			t.Fatal("sound lost live attribution/frame")
 		}
 		events = append(events, "sound")

@@ -44,7 +44,7 @@ func TestPlayerDamageNPCPierceNativeCallback4E17B0(t *testing.T) {
 					// The C damage dispatcher invokes the registered production
 					// PlayerDamage shim and its unmodified DefaultDamage/UnitSetHP.
 					if !objectDamageDispatchCallNative(target, source, arrow, 3, object.DamageImpale) || target.HealthData.Cur != wantHP ||
-						ud.Field547 != 1 || ud.Field546 != 529 || target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != srv.Frame() ||
+						ud.Field547 != 1 || ud.Field546 != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() ||
 						(playerSource && (*source != beforeSource || *playerUD != beforePlayerUD || *player != beforePlayer)) {
 						t.Fatalf("C entry hit=%d HP=%d marker=%d/%d", hit, target.HealthData.Cur, ud.Field547, ud.Field546)
 					}

@@ -73,7 +73,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantInventoryNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantInventoryFirst},
-		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantObject130},
+		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantObject130},
 		{"Object.Field541", unsafe.Offsetof(Object{}.Field541), wantObjectField541},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealthData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
@@ -234,11 +234,11 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	}
 	otherUpdate := &PlayerUpdateData{Field21: 0xfeedbeef}
 	unit := &Object{
-		ObjFlags:   0xffffffff,
-		Field541:   0xff,
-		HealthData: health,
-		Obj130:     &Object{},
-		UpdateData: unsafe.Pointer(update),
+		ObjFlags:     0xffffffff,
+		Field541:     0xff,
+		HealthData:   health,
+		DamageSource: &Object{},
+		UpdateData:   unsafe.Pointer(update),
 	}
 	var events []string
 	deps := playerMakeDefItemsNativeTestDeps4EF7D0(&events)
@@ -269,8 +269,8 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 			t.Fatalf("sample %d = %#x, want %#x", i, sample, health.Cur)
 		}
 	}
-	if unit.Field541 != 0 || unit.Obj130 != nil || uint32(unit.ObjFlags) != playerMakeDefItemsObjectFlagMask4EF7D0 {
-		t.Fatalf("unit reset = field541 %d obj130 %p flags %#x", unit.Field541, unit.Obj130, unit.ObjFlags)
+	if unit.Field541 != 0 || unit.DamageSource != nil || uint32(unit.ObjFlags) != playerMakeDefItemsObjectFlagMask4EF7D0 {
+		t.Fatalf("unit reset = field541 %d obj130 %p flags %#x", unit.Field541, unit.DamageSource, unit.ObjFlags)
 	}
 	if player.Field4700 != 1 || otherUpdate.Field21 != 0xfeedbeef {
 		t.Fatalf("cached/live state = done %d other field %#x", player.Field4700, otherUpdate.Field21)

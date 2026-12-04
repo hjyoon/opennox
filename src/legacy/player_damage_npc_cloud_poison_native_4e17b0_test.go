@@ -60,7 +60,7 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 						if immune {
 							v.ObjSubClass |= 0x200
 						}
-						v.UpdateData, v.HealthData, v.Frame134, v.Pos132 = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
+						v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
 						v.Buffs = 1<<22 | 1<<26 | 1<<27
 						armor.ObjClass, armor.ObjFlags, armor.HealthData = object.ClassArmor, object.FlagEquipped, armorHealth
 						armor.InitData = unsafe.Pointer(armorInit)
@@ -100,7 +100,7 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 							t.Fatalf("native NPC cloud HP=%d want=%d armor=%d", health.Cur, wantHP, armorHealth.Cur)
 						}
 						if immune {
-							if v.Obj130 != nil || v.Frame134 != 77 || v.Field131 != 0 || ud.Field547 != 0 || ud.StatusFlags != 0 {
+							if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || ud.Field547 != 0 || ud.StatusFlags != 0 {
 								t.Fatal("cloud immunity tail changed")
 							}
 							wantType := uint32(w.TypeInd)
@@ -121,8 +121,8 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 							if source == nil || source == w {
 								marker, markerType = 2, 5
 							}
-							if v.Obj130 != w || v.Frame134 != 1400 || v.Field131 != 5 || v.Pos132 != wantPos || ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
-								t.Fatalf("native NPC cloud attribution=%p marker=%d/%d", v.Obj130, ud.Field547, ud.Field546)
+							if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != wantPos || ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
+								t.Fatalf("native NPC cloud attribution=%p marker=%d/%d", v.DamageSource, ud.Field547, ud.Field546)
 							}
 						}
 						if (owner == "NPC" || owner == "proxy-NPC") && !immune && srv.IsEnemyTo(v, a) && npcUD.Field130 != 1400 {

@@ -152,14 +152,14 @@ func (f *e2ePlayerSpikeFixture) prepare() {
 	}
 	asObjectS(f.host).SetPos(f.origin.Add(f.direction.Mul(offset)))
 	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.host)
-	f.health, f.baselineFrame = f.host.HealthData.Cur, f.host.Frame134
+	f.health, f.baselineFrame = f.host.HealthData.Cur, f.host.DamageFrame
 	e2eLog.Printf("SPIKE PREPARED: type=%s hazard=%p collide=%p player=%p HP=%d data=%+v switched=%t", f.typeID, f.hazard, f.hazard.Collide, f.host, f.health, f.data, f.switched)
 }
 
 func (f *e2ePlayerSpikeFixture) start() {
-	if f.host.HealthData.Cur < f.health || f.host.Frame134 != f.baselineFrame ||
+	if f.host.HealthData.Cur < f.health || f.host.DamageFrame != f.baselineFrame ||
 		f.switched && (f.hazard.IsEnabled() || !f.hazard.Flags().Has(object.FlagNoCollide)) {
-		e2eError(fmt.Errorf("spike safe baseline mismatch: type=%s HP=%d/%d hit-frame=%d/%d enabled=%t flags=%x", f.typeID, f.host.HealthData.Cur, f.health, f.host.Frame134, f.baselineFrame, f.hazard.IsEnabled(), f.hazard.Flags()))
+		e2eError(fmt.Errorf("spike safe baseline mismatch: type=%s HP=%d/%d hit-frame=%d/%d enabled=%t flags=%x", f.typeID, f.host.HealthData.Cur, f.health, f.host.DamageFrame, f.baselineFrame, f.hazard.IsEnabled(), f.hazard.Flags()))
 		return
 	}
 	if f.switched {
@@ -178,14 +178,14 @@ func (f *e2ePlayerSpikeFixture) damaged() bool {
 	}
 	update := f.host.UpdateDataPlayer()
 	if f.host.HealthData.Cur == 0 || f.host.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
-		f.host.Obj130 != f.hazard || f.host.Field131 != uint32(object.DamageImpale) || f.host.Frame134 < f.frame ||
+		f.host.DamageSource != f.hazard || f.host.DamageType != uint32(object.DamageImpale) || f.host.DamageFrame < f.frame ||
 		update.Field76 != 2 || update.Field75 != uint32(object.DamageImpale) ||
 		*(*server.DamageCollideData)(f.hazard.CollideData) != f.data || f.hazard.Flags().Has(object.FlagNoCollide) {
-		e2eError(fmt.Errorf("spike actual damage mismatch: type=%s HP=%d/%d source=%p/%p type=%d marker=%d/%d frame=%d/%d flags=%x", f.typeID, f.host.HealthData.Cur, f.health, f.host.Obj130, f.hazard, f.host.Field131, update.Field76, update.Field75, f.host.Frame134, f.frame, f.hazard.Flags()))
+		e2eError(fmt.Errorf("spike actual damage mismatch: type=%s HP=%d/%d source=%p/%p type=%d marker=%d/%d frame=%d/%d flags=%x", f.typeID, f.host.HealthData.Cur, f.health, f.host.DamageSource, f.hazard, f.host.DamageType, update.Field76, update.Field75, f.host.DamageFrame, f.frame, f.hazard.Flags()))
 		return true
 	}
 	f.stoppedHP = f.host.HealthData.Cur
-	e2eLog.Printf("SPIKE ACTUAL DAMAGE: type=%s HP=%d->%d loss=%d frame=%d source=%p type=3 marker=2/3 stock-data=unchanged", f.typeID, f.health, f.stoppedHP, f.health-f.stoppedHP, f.host.Frame134, f.hazard)
+	e2eLog.Printf("SPIKE ACTUAL DAMAGE: type=%s HP=%d->%d loss=%d frame=%d source=%p type=3 marker=2/3 stock-data=unchanged", f.typeID, f.health, f.stoppedHP, f.health-f.stoppedHP, f.host.DamageFrame, f.hazard)
 	// Only after real spatial collision and damage have been observed, remove
 	// this fixture through the ordinary deletion queue. Never replace callbacks.
 	noxServer.DelayedDelete(f.hazard)

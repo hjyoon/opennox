@@ -70,11 +70,11 @@ func TestDefaultDamageWorld4E0B30BerserkerCharge(t *testing.T) {
 			if !DefaultDamageWorld4E0B30(target, source, source, 150, object.DamageCrush, runtime) {
 				t.Fatal("charge returned false")
 			}
-			if target.HealthData.Cur != 1880 || target.Pos132 != source.PrevPos || target.Obj130 != source ||
-				target.Field131 != uint32(object.DamageCrush) || target.Frame134 != 600 ||
+			if target.HealthData.Cur != 1880 || target.DamageOrigin != source.PrevPos || target.DamageSource != source ||
+				target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 600 ||
 				update.Field547 != 2 || update.Field546 != uint32(object.DamageCrush) || !update.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("charge metadata hp=%d pos=%v source=%p type/frame=%d/%d latch=%d/%d status=%#x",
-					target.HealthData.Cur, target.Pos132, target.Obj130, target.Field131, target.Frame134,
+					target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
 					update.Field547, update.Field546, update.StatusFlags)
 			}
 			// sub_4E1400 rejects a PLAYER-class weapon: charge must not trigger

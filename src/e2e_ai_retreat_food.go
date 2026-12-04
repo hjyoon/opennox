@@ -190,15 +190,15 @@ func (f *e2eAIRetreatFoodFixture) tick() {
 		f.arrivalFrame = 0
 	}
 	ext := f.unit.GetExt()
-	wantHP, validHP := e2eAIRetreatFoodRegenerationHP(f.start, frame, f.unit.Frame134, noxServer.TickRate(), f.initialHP, f.injuredHP)
+	wantHP, validHP := e2eAIRetreatFoodRegenerationHP(f.start, frame, f.unit.DamageFrame, noxServer.TickRate(), f.initialHP, f.injuredHP)
 	if f.unit.HealthData.Max != f.initialHP || ext.HealthRegenToMax > 0 || ext.HealthRegenPerFrame >= 0 ||
 		!validHP || f.unit.HealthData.Cur != wantHP || !e2eObjectInWorld(f.food) {
-		e2eError(fmt.Errorf("RETREAT food expected only classic regeneration and live food: %s frame=%d injury=%d HP=%d expected=%d valid=%t food-live=%t stack=%v", f.mode, frame, f.unit.Frame134, f.unit.HealthData.Cur, wantHP, validHP, e2eObjectInWorld(f.food), update.GetAIStack()))
+		e2eError(fmt.Errorf("RETREAT food expected only classic regeneration and live food: %s frame=%d injury=%d HP=%d expected=%d valid=%t food-live=%t stack=%v", f.mode, frame, f.unit.DamageFrame, f.unit.HealthData.Cur, wantHP, validHP, e2eObjectInWorld(f.food), update.GetAIStack()))
 		return
 	}
-	before, validBefore := e2eAIRetreatFoodRegenerationHP(f.start, frame-1, f.unit.Frame134, noxServer.TickRate(), f.initialHP, f.injuredHP)
+	before, validBefore := e2eAIRetreatFoodRegenerationHP(f.start, frame-1, f.unit.DamageFrame, noxServer.TickRate(), f.initialHP, f.injuredHP)
 	if validBefore && wantHP > before {
-		e2eLog.Printf("AI RETREAT FOOD REGEN: mode=%s HP=%d->%d frame=%d injury=%d", f.mode, before, wantHP, frame, f.unit.Frame134)
+		e2eLog.Printf("AI RETREAT FOOD REGEN: mode=%s HP=%d->%d frame=%d injury=%d", f.mode, before, wantHP, frame, f.unit.DamageFrame)
 	}
 	if frame-f.lastLog >= 30 {
 		f.lastLog = frame

@@ -31,8 +31,8 @@ func TestPlayerDamageNPCMissileFlameNativeCallback4E17B0(t *testing.T) {
 				source, weapon = missile, nil
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageFlame) || target.HealthData.Cur != 191 ||
-				target.Field38 != math.MaxUint32 || target.Obj130 != missile || target.Pos132 != missile.PrevPos || target.Field131 != 1 || target.Frame134 != 1400 {
-				t.Fatalf("C->PlayerDamage->DefaultDamage FLAME HP=%d sync=%x source=%p", target.HealthData.Cur, target.Field38, target.Obj130)
+				target.Field38 != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 1 || target.DamageFrame != 1400 {
+				t.Fatalf("C->PlayerDamage->DefaultDamage FLAME HP=%d sync=%x source=%p", target.HealthData.Cur, target.Field38, target.DamageSource)
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: target=%p missile=%p HP=200->191", target, missile)
 			runtime.KeepAlive(target)
@@ -64,9 +64,9 @@ func TestPlayerDamagePlayerMissileFlameNativeCallback4E17B0(t *testing.T) {
 				source, weapon = missile, nil
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageFlame) || target.HealthData.Cur != 191 ||
-				target.Field38 != math.MaxUint32 || target.Obj130 != missile || target.Pos132 != missile.PrevPos || target.Field131 != 1 || target.Frame134 != 1400 ||
+				target.Field38 != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 1 || target.DamageFrame != 1400 ||
 				target.UpdateDataPlayer().Field76 != map[bool]uint32{false: 1, true: 2}[splash] {
-				t.Fatalf("C->PlayerDamage->DefaultDamage player FLAME HP=%d sync=%x source=%p", target.HealthData.Cur, target.Field38, target.Obj130)
+				t.Fatalf("C->PlayerDamage->DefaultDamage player FLAME HP=%d sync=%x source=%p", target.HealthData.Cur, target.Field38, target.DamageSource)
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: NPC=%p target=%p missile=%p HP=200->191", npc, target, missile)
 			runtime.KeepAlive(target)

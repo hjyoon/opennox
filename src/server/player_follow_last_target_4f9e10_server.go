@@ -14,7 +14,7 @@ func playerFollowLastTargetNative4F9E10(
 		*Object, *PlayerUpdateData, *Player,
 	]{
 		loadLastTarget: func(unit *Object) *Object {
-			return unit.Obj130
+			return unit.DamageSource
 		},
 		findOwnerChainPlayer: func(target *Object) *Object {
 			return target.FindOwnerChainPlayer()

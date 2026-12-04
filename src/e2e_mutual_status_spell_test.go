@@ -118,7 +118,7 @@ func TestE2EMutualStatusDoesNotSupplyResults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fields := map[string]bool{"Buffs": true, "Cur": true, "Dur": true, "Power": true, "Level16": true, "Target": true, "Field0": true, "Field8": true, "UpdateData": true, "Obj130": true, "Damage": true, "Frame134": true}
+	fields := map[string]bool{"Buffs": true, "Cur": true, "Dur": true, "Power": true, "Level16": true, "Target": true, "Field0": true, "Field8": true, "UpdateData": true, "DamageSource": true, "Damage": true, "DamageFrame": true}
 	calls := map[string]bool{"ApplyEnchant": true, "BuffOff": true, "BuffApply4FF380": true, "SpellAccept4FD400": true, "CallDamage": true, "SetHealth": true, "SetMaxHealth": true, "DrawImageAt": true, "NetSendPacketXxx": true, "NetSendPacketXxx0": true, "DelayedDelete": true}
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)

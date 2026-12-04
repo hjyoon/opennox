@@ -178,7 +178,7 @@ func (f *e2eWarriorChargeCollision) collided() bool {
 			f.unit.HealthData.Cur == f.playerHealth-f.expectedDamage
 	}
 	return len(f.targets) == 1 && e2eObjectInWorld(f.targets[0]) && f.targets[0].HealthData.Cur == f.health-f.expectedDamage &&
-		f.targets[0].Obj130 == f.unit && f.targets[0].Field131 == uint32(object.DamageCrush) && f.targets[0].Frame134 >= f.startFrame &&
+		f.targets[0].DamageSource == f.unit && f.targets[0].DamageType == uint32(object.DamageCrush) && f.targets[0].DamageFrame >= f.startFrame &&
 		f.unit.HealthData.Cur == f.playerHealth && !f.unit.HasEnchant(server.ENCHANT_HELD)
 }
 

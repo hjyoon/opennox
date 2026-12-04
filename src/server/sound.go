@@ -171,7 +171,7 @@ func Nox_xxx_soundDefaultDamageSound_532E20(obj1 *Object, obj2 *Object) int {
 		return 1
 	}
 	s := obj1.Server()
-	if !(obj2 != nil && obj2.Material != 0x4000 && sub_532F70(int32(obj1.Field131)) != 0) {
+	if !(obj2 != nil && obj2.Material != 0x4000 && sub_532F70(int32(obj1.DamageType)) != 0) {
 		return 1
 	}
 	hp := obj1.HealthData

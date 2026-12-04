@@ -166,11 +166,11 @@ func TestGameBallUpdateNative53DF40ReleasesAfterPossessionWindow(t *testing.T) {
 		PossessionDuration: 20,
 	}
 	ball := &Object{
-		ObjFlags:   object.Flags(0x140),
-		PosVec:     types.Pointf{X: 50, Y: 75},
-		ObjOwner:   owner,
-		Obj130:     marker,
-		UpdateData: unsafe.Pointer(update),
+		ObjFlags:     object.Flags(0x140),
+		PosVec:       types.Pointf{X: 50, Y: 75},
+		ObjOwner:     owner,
+		DamageSource: marker,
+		UpdateData:   unsafe.Pointer(update),
 	}
 	deps := defaultGameBallUpdateNativeDeps53DF40()
 	deps.frame = func() uint32 { return 31 }
@@ -210,8 +210,8 @@ func TestGameBallUpdateNative53DF40ReleasesAfterPossessionWindow(t *testing.T) {
 	if forceOrigin != wantOrigin {
 		t.Fatalf("force origin = %+v, want %+v", forceOrigin, wantOrigin)
 	}
-	if ball.ObjOwner != nil || ball.Obj130 != nil || ball.ObjFlags != object.Flags(0x100) {
-		t.Fatalf("released ball = owner:%p obj130:%p flags:%#x", ball.ObjOwner, ball.Obj130, ball.ObjFlags)
+	if ball.ObjOwner != nil || ball.DamageSource != nil || ball.ObjFlags != object.Flags(0x100) {
+		t.Fatalf("released ball = owner:%p obj130:%p flags:%#x", ball.ObjOwner, ball.DamageSource, ball.ObjFlags)
 	}
 	if statuses != 1 || sounds != 1 {
 		t.Fatalf("status/audio calls = %d/%d", statuses, sounds)

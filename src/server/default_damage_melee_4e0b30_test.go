@@ -86,10 +86,10 @@ func TestDefaultDamageWorld4E0B30UnitMeleeMatrix(t *testing.T) {
 					if attribution == nil {
 						attribution = source
 					}
-					if target.HealthData.Cur != 175 || target.Obj130 != attribution || target.Pos132 != source.PrevPos ||
-						target.Field131 != uint32(attack.typ) || target.Frame134 != 1400 {
+					if target.HealthData.Cur != 175 || target.DamageSource != attribution || target.DamageOrigin != source.PrevPos ||
+						target.DamageType != uint32(attack.typ) || target.DamageFrame != 1400 {
 						t.Fatalf("melee result: HP=%d object=%p pos=%v type=%d frame=%d", target.HealthData.Cur,
-							target.Obj130, target.Pos132, target.Field131, target.Frame134)
+							target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
 					}
 					if toPlayer {
 						if target.UpdateDataPlayer().State != PlayerState30 {
@@ -176,7 +176,7 @@ func TestDefaultDamageWorld4E0B30PlayerMeleeTailOrder(t *testing.T) {
 	}
 	r.CanApplyPreDamage = func(m *ModifierEff) bool { return m == pre }
 	r.ApplyPreDamage = func(_ *ModifierEff, gotWeapon, gotSource, gotTarget *Object, damage *int32) {
-		if gotWeapon != weapon || gotSource != source || gotTarget != target || *damage != 28 || target.Obj130 != weapon {
+		if gotWeapon != weapon || gotSource != source || gotTarget != target || *damage != 28 || target.DamageSource != weapon {
 			t.Fatal("pre-damage lost arguments or ran before attribution")
 		}
 		events = append(events, "pre-damage")

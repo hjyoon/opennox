@@ -1305,7 +1305,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 					asObjectS(np).SetPos(v61)
 					ud.HeardSoundID = 0
 					np.ClearActionStack()
-					np.Obj130 = nil
+					np.DamageSource = nil
 					ud.MonsterClearSeenEnemies528560()
 					ud.PreferredEnemy = nil
 					ud.Field0 = 0xDEADFACE

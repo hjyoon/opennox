@@ -33,8 +33,8 @@ func TestPlayerDamageWorldExplosionPlayerNativeCallback4E17B0(t *testing.T) {
 					wantCarry = .25
 				}
 				if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP || target.Field38 != math.MaxUint32 ||
-					target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != 7 || target.Frame134 != 1400 || ud.Field76 != 2 || ud.Field75 != 7 || ud.Field21 != math.Float32bits(wantCarry) {
-					t.Fatalf("C->PlayerDamage barrel hit=%d HP=%d/%d marker=%d/%d carry=%x/%x source=%p/%p sync=%x", hit, target.HealthData.Cur, wantHP, ud.Field76, ud.Field75, ud.Field21, math.Float32bits(wantCarry), target.Obj130, source, target.Field38)
+					target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 || ud.Field76 != 2 || ud.Field75 != 7 || ud.Field21 != math.Float32bits(wantCarry) {
+					t.Fatalf("C->PlayerDamage barrel hit=%d HP=%d/%d marker=%d/%d carry=%x/%x source=%p/%p sync=%x", hit, target.HealthData.Cur, wantHP, ud.Field76, ud.Field75, ud.Field21, math.Float32bits(wantCarry), target.DamageSource, source, target.Field38)
 				}
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: world source=%p no UpdateData HP=200->196->191->187 carry=verified", source)

@@ -53,11 +53,11 @@ func playerDieCompetitiveRecordNative54D2B0(t *testing.T, parameters []uint32) p
 		if ind == 2 {
 			ind = 0
 		}
-		units[0].Obj130 = &units[ind]
+		units[0].DamageSource = &units[ind]
 	}
-	units[0].Field131 = 8
+	units[0].DamageType = 8
 	if sourceID == 4 {
-		units[0].Field131 = 16
+		units[0].DamageType = 16
 	}
 	for i := range updates {
 		updates[i].Player = &players[0]

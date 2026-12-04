@@ -167,7 +167,7 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 						if mode == "GodMode" {
 							// NewObject starts with a dirty sync mask; the GodMode
 							// prefix must preserve it, not manufacture a clean mask.
-							if target.Obj130 != beforeTarget.Obj130 || target.Field131 != beforeTarget.Field131 || target.Frame134 != beforeTarget.Frame134 || target.Field38 != beforeTarget.Field38 {
+							if target.DamageSource != beforeTarget.DamageSource || target.DamageType != beforeTarget.DamageType || target.DamageFrame != beforeTarget.DamageFrame || target.Field38 != beforeTarget.Field38 {
 								t.Fatal("GodMode ran HP/default tail after armor wear")
 							}
 						} else {
@@ -175,11 +175,11 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 							if pure {
 								wantPos = arrow.PrevPos
 							}
-							if target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != 1400 || target.Pos132 != wantPos || target.Field38 != math.MaxUint32 {
+							if target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos || target.Field38 != math.MaxUint32 {
 								t.Fatal("native PIERCE attribution/synchronization")
 							}
 						}
-						if itemHP.Cur < 3 && (item.Obj130 != arrow || item.Field131 != 3 || item.Frame134 != 1400) {
+						if itemHP.Cur < 3 && (item.DamageSource != arrow || item.DamageType != 3 || item.DamageFrame != 1400) {
 							t.Fatal("native armor attribution")
 						}
 					}

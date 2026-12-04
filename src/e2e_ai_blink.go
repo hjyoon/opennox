@@ -164,7 +164,7 @@ func (f *e2eAIBlinkFixture) tick() {
 	target := f.combat.enemy
 	if !e2eObjectInWorld(target) || target.NetCode != f.targetWire || target.ScriptIDVal != f.targetScript ||
 		target.UpdateData != unsafe.Pointer(f.update) || target.HealthData.Cur != f.combat.enemyHP ||
-		target.Obj130 != nil || f.update.StatusFlags.Has(object.MonStatusInjured) {
+		target.DamageSource != nil || f.update.StatusFlags.Has(object.MonStatusInjured) {
 		e2eError(fmt.Errorf("MainAI Blink target identity/record/untouched health changed: %s", f.mode))
 		return
 	}

@@ -81,7 +81,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 							return false
 						},
 						DefaultDamageSound: func(victim, attacker *Object) {
-							if victim != target || attacker != source || target.Obj130 != source || target.Field131 != uint32(typ) || target.Frame134 != 702 {
+							if victim != target || attacker != source || target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != 702 {
 								t.Fatal("electric attribution/sound order")
 							}
 							events = append(events, "sound")
@@ -116,8 +116,8 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 						want = append(want, "hit-sound")
 					}
 					want = append(want, "sound", "shield", "damage")
-					if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.Pos132 != source.PrevPos {
-						t.Fatalf("events=%v HP=%d position=%v", events, target.HealthData.Cur, target.Pos132)
+					if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.DamageOrigin != source.PrevPos {
+						t.Fatalf("events=%v HP=%d position=%v", events, target.HealthData.Cur, target.DamageOrigin)
 					}
 					if !playerTarget {
 						ud := target.UpdateDataMonster()
@@ -251,7 +251,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricCampaignGate(t *testing.T) {
 			t.Fatalf("campaign gate rejected: %s", reason)
 		},
 	}
-	if !DefaultDamageWorld4E0B30(target, source, source, 8, object.DamageElectric, r) || target.HealthData.Cur != 60 || target.Obj130 != nil {
+	if !DefaultDamageWorld4E0B30(target, source, source, 8, object.DamageElectric, r) || target.HealthData.Cur != 60 || target.DamageSource != nil {
 		t.Fatal("campaign friendly hit mutation")
 	}
 }
@@ -276,8 +276,8 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricAdmission(t *testing.T) {
 				DamageClear: func(*Object, int32) { t.Fatal("unported electric shape reached HP") },
 				Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why },
 			}
-			if !DefaultDamageWorld4E0B30(target, source, weapon, 8, typ, r) || reason == "" || target.HealthData.Cur != 60 || target.Obj130 != nil {
-				t.Fatalf("reason=%q HP=%d source=%p", reason, target.HealthData.Cur, target.Obj130)
+			if !DefaultDamageWorld4E0B30(target, source, weapon, 8, typ, r) || reason == "" || target.HealthData.Cur != 60 || target.DamageSource != nil {
+				t.Fatalf("reason=%q HP=%d source=%p", reason, target.HealthData.Cur, target.DamageSource)
 			}
 		})
 	}
@@ -292,7 +292,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricMissingService(t *testing.T) 
 		PlayerSetState: func(*Object, PlayerState) bool { return true },
 		Unsupported:    func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why },
 	}
-	if !DefaultDamageWorld4E0B30(target, source, source, 8, object.DamageElectric, r) || reason != "missing electric-protection service" || target.UpdateDataPlayer().Field40_0 != 0x1122 || target.HealthData.Cur != 60 || target.Obj130 != nil {
+	if !DefaultDamageWorld4E0B30(target, source, source, 8, object.DamageElectric, r) || reason != "missing electric-protection service" || target.UpdateDataPlayer().Field40_0 != 0x1122 || target.HealthData.Cur != 60 || target.DamageSource != nil {
 		t.Fatalf("reason=%q electric=%d HP=%d", reason, target.UpdateDataPlayer().Field40_0, target.HealthData.Cur)
 	}
 }

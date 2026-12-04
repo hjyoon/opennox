@@ -66,7 +66,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataElectric(t *testing.T) {
 				} else if tc.live.Has(object.ClassMonster) && tc.npc {
 					wantM = 2
 				}
-				if oldM.Field523_2 != 0x33 || oldP.Field40_0 != 0x3344 || liveM.Field523_2 != wantM || liveM.Field523_3 != 0xa5 || liveP.Field40_0 != wantP || liveP.Field40_1 != 0xabcd || target.Pos132 != source.PrevPos {
+				if oldM.Field523_2 != 0x33 || oldP.Field40_0 != 0x3344 || liveM.Field523_2 != wantM || liveM.Field523_3 != 0xa5 || liveP.Field40_0 != wantP || liveP.Field40_1 != 0xabcd || target.DamageOrigin != source.PrevPos {
 					t.Fatal("electric state used an entry class/address or overwrote adjacent bytes")
 				}
 				events = append(events, "buff")
@@ -131,7 +131,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataAttackTypeBeforeBuff(t *testing.T) 
 					if tc.entry.Has(object.ClassMonster) {
 						wantOld = 0
 					}
-					if !changed || live.Field547 != wantLatch || live.Field546 != wantKind || old.Field547 != wantOld || old.Field546 != 0xaabbccdd || target.Pos132 != source.PrevPos || target.Frame134 != 0 {
+					if !changed || live.Field547 != wantLatch || live.Field546 != wantKind || old.Field547 != wantOld || old.Field546 != 0xaabbccdd || target.DamageOrigin != source.PrevPos || target.DamageFrame != 0 {
 						t.Fatal("attack type did not use the live Monster update before BuffOff/attribution")
 					}
 					seen = true
@@ -160,7 +160,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataInjuredUpdate(t *testing.T) {
 					weapon.ObjClass |= object.ClassMissile
 					typ = object.DamageExplosion
 				}
-				target.Field131, target.Frame134 = 99, 77
+				target.DamageType, target.DamageFrame = 99, 77
 				r := damageMeleeWorldRuntime4E0B30(t)
 				r.FireProtection = func(*Object) float64 { target.UpdateData = unsafe.Pointer(live); return 0 }
 				r.BuffOff = func(*Object, EnchantID) {
@@ -172,7 +172,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataInjuredUpdate(t *testing.T) {
 					target.InvFirstItem = &Object{ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{2: defaultDamageLateEffectFixture4E0B30()}})}
 					r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 					r.ApplyLateDefend = func(_ *ModifierEff, _, _, _, _ *Object, d int32, _ object.DamageType) int32 {
-						if target.Field131 != 99 || target.Frame134 != 77 || old.Field547 != 1 {
+						if target.DamageType != 99 || target.DamageFrame != 77 || old.Field547 != 1 {
 							t.Fatal("late Defend preceded attack marker or followed attribution")
 						}
 						target.UpdateData = unsafe.Pointer(live)
@@ -188,7 +188,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataInjuredUpdate(t *testing.T) {
 					} else if latch == 0 {
 						wantLatch, wantKind = 2, uint32(typ)
 					}
-					if owner != target || *d != 3 || !live.StatusFlags.Has(object.MonStatusInjured) || live.StatusFlags != 0x20000000|object.MonStatusInjured || old.StatusFlags.Has(object.MonStatusInjured) || live.Field547 != wantLatch || live.Field546 != wantKind || target.Obj130 != weapon || target.Field131 != uint32(typ) || target.Frame134 != 1400 {
+					if owner != target || *d != 3 || !live.StatusFlags.Has(object.MonStatusInjured) || live.StatusFlags != 0x20000000|object.MonStatusInjured || old.StatusFlags.Has(object.MonStatusInjured) || live.Field547 != wantLatch || live.Field546 != wantKind || target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
 						t.Fatalf("injured record or prefix: old=%#x live=%#x latch=%#x kind=%#x", uint32(old.StatusFlags), uint32(live.StatusFlags), live.Field547, live.Field546)
 					}
 				}
@@ -247,7 +247,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataNilUpdateFaultPrefixes(t *testing.T
 			target, source := damageMeleeUnitFixture4E17B0(t, false), damageMeleeUnitFixture4E17B0(t, true)
 			old := target.UpdateDataMonster()
 			old.Field523_2, old.Field546, old.StatusFlags = 0x55, 0x11223344, 0x40000000
-			target.Pos132, target.Field131, target.Frame134 = types.Ptf(9, 10), 99, 77
+			target.DamageOrigin, target.DamageType, target.DamageFrame = types.Ptf(9, 10), 99, 77
 			weapon := &Object{TypeInd: 777, ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(&ModifierInitData{})}
 			typ := object.DamageBlade
 			r := damageMeleeWorldRuntime4E0B30(t)
@@ -280,13 +280,13 @@ func TestDefaultDamageWorld4E0B30LiveMetadataNilUpdateFaultPrefixes(t *testing.T
 			if caught == nil || !slices.Equal(events, want) || old.Field523_2 != 0x55 || old.StatusFlags.Has(object.MonStatusInjured) || target.HealthData.Cur != 200 {
 				t.Fatalf("nil at-use fault: stage=%s caught=%v events=%v", stage, caught, events)
 			}
-			if stage == "electric" && target.Pos132 != (types.Ptf(9, 10)) {
+			if stage == "electric" && target.DamageOrigin != (types.Ptf(9, 10)) {
 				t.Fatal("electric nil fault followed position store")
 			}
-			if stage == "attack type" && (target.Pos132 != source.PrevPos || target.Frame134 != 77 || old.Field547 != 0) {
+			if stage == "attack type" && (target.DamageOrigin != source.PrevPos || target.DamageFrame != 77 || old.Field547 != 0) {
 				t.Fatal("attack marker fault prefix")
 			}
-			if stage == "injured" && (target.Obj130 != weapon || target.Field131 != uint32(typ) || target.Frame134 != 1400 || old.Field547 != 1 || old.Field546 != 777) {
+			if stage == "injured" && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || old.Field547 != 1 || old.Field546 != 777) {
 				t.Fatal("injured fault preceded attribution or reused cached update")
 			}
 		})

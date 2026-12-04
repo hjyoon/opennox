@@ -504,7 +504,7 @@ func (s *serverObjects) AddToUpdatable(obj *Object) {
 		}
 		s.UpdatableList = obj
 		obj.IsUpdatable = 1
-		obj.Obj130 = nil
+		obj.DamageSource = nil
 	}
 }
 
@@ -522,7 +522,7 @@ func (s *serverObjects) RemoveFromUpdatable(obj *Object) {
 		next.UpdatablePrev = prev
 	}
 	obj.IsUpdatable = 0
-	obj.Obj130 = nil
+	obj.DamageSource = nil
 }
 
 func (s *serverObjects) GetObjectByInd(ind int) *Object { // aka nox_xxx_netGetUnitByExtent_4ED020
@@ -723,10 +723,10 @@ type Object struct {
 	ObjOwner       *Object                    // 127, 508
 	OwnedNext      *Object                    // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
 	OwnedFirst     *Object                    // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
-	Obj130         *Object                    // 130, 520
-	Field131       uint32                     // 131, 524
-	Pos132         types.Pointf               // 132, 528
-	Frame134       uint32                     // 134, 536, TODO: some timestamp
+	DamageSource   *Object                    // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
+	DamageType     uint32                     // PE32 offset 524. Raw damage type written at 004E0F94.
+	DamageOrigin   types.Pointf               // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
+	DamageFrame    uint32                     // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
 	Poison540      byte                       // 135, 540
 	Field541       byte                       // 135, 541
 	Field542       uint16                     // 135, 542

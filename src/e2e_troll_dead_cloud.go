@@ -327,13 +327,13 @@ func (f *e2eTrollCloudFixture) observeVictim(victim *e2eTrollCloudVictim) {
 		e2eLog.Printf("TROLL CLOUD APPLIED: target=%s native=%p HP=%d unchanged dose=1 applied=%d first-DOT=%d", victim.name, unit, victim.hp, victim.applied, victim.firstTick)
 	}
 	if !victim.dot && unit.HealthData.Cur < victim.hp {
-		if victim.applied == 0 || unit.HealthData.Cur != victim.hp-1 || unit.Frame134 != victim.firstTick ||
-			unit.Field131 != uint32(object.DamagePoison) || unit.Obj130 != nil {
-			e2eError(fmt.Errorf("SmallToxicCloud target lost HP outside the ordinary poison tick: %s HP=%d->%d tick=%d/%d attribution=%p", victim.name, victim.hp, unit.HealthData.Cur, unit.Frame134, victim.firstTick, unit.Obj130))
+		if victim.applied == 0 || unit.HealthData.Cur != victim.hp-1 || unit.DamageFrame != victim.firstTick ||
+			unit.DamageType != uint32(object.DamagePoison) || unit.DamageSource != nil {
+			e2eError(fmt.Errorf("SmallToxicCloud target lost HP outside the ordinary poison tick: %s HP=%d->%d tick=%d/%d attribution=%p", victim.name, victim.hp, unit.HealthData.Cur, unit.DamageFrame, victim.firstTick, unit.DamageSource))
 			return
 		}
 		victim.dot = true
-		e2eLog.Printf("TROLL CLOUD DOT: target=%s HP=%d->%d tick=%d applied=%d source=nil weapon=nil type=POISON", victim.name, victim.hp, unit.HealthData.Cur, unit.Frame134, victim.applied)
+		e2eLog.Printf("TROLL CLOUD DOT: target=%s HP=%d->%d tick=%d applied=%d source=nil weapon=nil type=POISON", victim.name, victim.hp, unit.HealthData.Cur, unit.DamageFrame, victim.applied)
 	}
 	if victim.dot && !victim.client {
 		dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(unit)))

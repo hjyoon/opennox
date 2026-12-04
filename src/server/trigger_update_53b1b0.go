@@ -14,7 +14,7 @@ type TriggerUpdateRuntime53B1B0 struct {
 // TriggerUpdateData remains the original 60-byte record; its transient object
 // pointer is supplied by CollideTarget because PE32 Field4 cannot hold a native
 // pointer on 64-bit targets. The cooldown uses Field34 (PE32 object+136),
-// independently of Frame134 (the damage timestamp at PE32 object+536).
+// independently of DamageFrame (the damage timestamp at PE32 object+536).
 func (s *Server) TriggerUpdate53B1B0(unit *Object, runtime TriggerUpdateRuntime53B1B0) uint8 {
 	update := unit.UpdateDataTrigger()
 	return triggerUpdateState53B1B0(unit, update, TriggerUpdateRawRuntime53B1B0{

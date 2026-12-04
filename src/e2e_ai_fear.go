@@ -343,7 +343,7 @@ func (f *e2eAIFearFixture) immuneResponse() bool {
 		dr != nil && dr.Buffs == 0 && data.CurrentEnemy == host && data.HasAction(ai.ACTION_FIGHT) && !data.HasAction(ai.ACTION_FLEE) &&
 		f.castCount == 1 && f.onCount == 0 && f.offCount == 0 && f.fleeCount == 0 &&
 		f.magic != nil && !e2eFistInWorld(f.magic, f.magicWire, f.magicScript) && noxClient.Objs.ByNetCode(uint16(f.magicWire)) == nil &&
-		e2eAIFearFreshHit(host, host.HealthData.Max, f.castFrame) && f.combat.acceptsDamageSource(host.Obj130)
+		e2eAIFearFreshHit(host, host.HealthData.Max, f.castFrame) && f.combat.acceptsDamageSource(host.DamageSource)
 }
 
 func (f *e2eAIFearFixture) response() bool {
@@ -368,7 +368,7 @@ func (f *e2eAIFearFixture) captureResponse() {
 		return
 	}
 	f.immuneVerified = true
-	e2eLog.Printf("AI FEAR IMMUNE: mode=%s stock=IMMUNE_FEAR non-Coop=true duration=0 server/client=unenchanted Magic=normally-removed FIGHT=natural fresh-server-hit=%d HP=%d/%d cast/on/off/flee=%d/%d/%d/%d path=%s", f.mode, f.combat.host.Frame134, f.combat.host.HealthData.Cur, f.combat.host.HealthData.Max, f.castCount, f.onCount, f.offCount, f.fleeCount, path)
+	e2eLog.Printf("AI FEAR IMMUNE: mode=%s stock=IMMUNE_FEAR non-Coop=true duration=0 server/client=unenchanted Magic=normally-removed FIGHT=natural fresh-server-hit=%d HP=%d/%d cast/on/off/flee=%d/%d/%d/%d path=%s", f.mode, f.combat.host.DamageFrame, f.combat.host.HealthData.Cur, f.combat.host.HealthData.Max, f.castCount, f.onCount, f.offCount, f.fleeCount, path)
 }
 
 func (f *e2eAIFearFixture) captureMoving() {
@@ -386,7 +386,7 @@ func (f *e2eAIFearFixture) captureMoving() {
 }
 
 func e2eAIFearFreshHit(host *server.Object, checkpoint uint16, after uint32) bool {
-	return host != nil && host.HealthData != nil && host.HealthData.Cur < checkpoint && host.Frame134 > after && host.Obj130 != nil
+	return host != nil && host.HealthData != nil && host.HealthData.Cur < checkpoint && host.DamageFrame > after && host.DamageSource != nil
 }
 
 func (f *e2eAIFearFixture) complete() bool {
@@ -414,13 +414,13 @@ func (f *e2eAIFearFixture) complete() bool {
 		f.lastLog = noxServer.Frame()
 		data := target.UpdateDataMonster()
 		delta, ready := legacy.HealthChangeForDrawable(uint32(noxServer.GetUnitNetCode(host)))
-		e2eLog.Printf("AI FEAR TICK: mode=%s since-cast=%d expired=%t resumed=%t action=%v pos=%v->%v current=%p sight=%t HP=%d checkpoint=%d fresh=%t source=%p accepted=%t client=%t/%d cleared=%t sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, f.expired, f.resumed, data.AIStackHead().Type(), target.PosVec, host.PosVec, data.CurrentEnemy, noxServer.S().CanSee(target, host, 0), host.HealthData.Cur, f.expiredHP, e2eAIFearFreshHit(host, f.expiredHP, f.expiredFrame), host.Obj130, f.combat.acceptsDamageSource(host.Obj130), ready, delta, f.clientDamageCleared, f.castCount, f.onCount, f.offCount, f.fleeCount)
+		e2eLog.Printf("AI FEAR TICK: mode=%s since-cast=%d expired=%t resumed=%t action=%v pos=%v->%v current=%p sight=%t HP=%d checkpoint=%d fresh=%t source=%p accepted=%t client=%t/%d cleared=%t sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, f.expired, f.resumed, data.AIStackHead().Type(), target.PosVec, host.PosVec, data.CurrentEnemy, noxServer.S().CanSee(target, host, 0), host.HealthData.Cur, f.expiredHP, e2eAIFearFreshHit(host, f.expiredHP, f.expiredFrame), host.DamageSource, f.combat.acceptsDamageSource(host.DamageSource), ready, delta, f.clientDamageCleared, f.castCount, f.onCount, f.offCount, f.fleeCount)
 	}
 	if !f.moved || !f.expired || !f.resumed || target.HasEnchant(server.ENCHANT_AFRAID) ||
 		target.UpdateDataMonster().HasAction(ai.ACTION_FLEE) || !e2eAIFearFreshHit(host, f.expiredHP, f.expiredFrame) {
 		return false
 	}
-	if !f.combat.acceptsDamageSource(host.Obj130) {
+	if !f.combat.acceptsDamageSource(host.DamageSource) {
 		return false
 	}
 	dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(target)))
@@ -439,7 +439,7 @@ func (f *e2eAIFearFixture) complete() bool {
 		return true
 	}
 	f.hit = true
-	e2eLog.Printf("AI FEAR PASS: mode=%s expiry=%d resumed=natural-FIGHT fresh-HP=%d->%d hit-frame=%d old-client-damage=expired client-delta=%d cast/on/off/flee=%d/%d/%d/%d path=%s", f.mode, f.expiredFrame, f.expiredHP, host.HealthData.Cur, host.Frame134, delta, f.castCount, f.onCount, f.offCount, f.fleeCount, path)
+	e2eLog.Printf("AI FEAR PASS: mode=%s expiry=%d resumed=natural-FIGHT fresh-HP=%d->%d hit-frame=%d old-client-damage=expired client-delta=%d cast/on/off/flee=%d/%d/%d/%d path=%s", f.mode, f.expiredFrame, f.expiredHP, host.HealthData.Cur, host.DamageFrame, delta, f.castCount, f.onCount, f.offCount, f.fleeCount, path)
 	return true
 }
 

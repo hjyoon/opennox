@@ -26,7 +26,7 @@ type gameBallPlayerDamageHooks4E1230[O comparable, V, T comparable] struct {
 // gameBallPlayerDamage4E1230 preserves GAME.EXE 004E1230, including the
 // signed damage threshold, uint32 cache comparison, live reads after the
 // release callbacks, and the victim's last-touch record after detaching.
-// This is not Wink's 100-force throw, Obj130 clear, or BallStatus 1 operation.
+// This is not Wink's 100-force throw, DamageSource clear, or BallStatus 1 operation.
 func gameBallPlayerDamage4E1230[O comparable, V, T comparable](source, target O, damage int32, h gameBallPlayerDamageHooks4E1230[O, V, T]) {
 	if h.loadClassLow(target)&4 == 0 || damage < 30 {
 		return

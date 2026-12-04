@@ -58,7 +58,7 @@ func TestPlayerDamagePossessionPierceNativeCallback4E17B0(t *testing.T) {
 				beforeSource, beforePlayerUD, beforePlayer, beforeArrow := *source, *sourcePlayerUD, *sourcePlayer, *arrow
 				// Real C dispatcher -> registered PlayerDamage -> DefaultDamage ->
 				// UnitSetHP. Only the external ObserveClear service is intercepted.
-				if !objectDamageDispatchCallNative(target, source, arrow, 5, object.DamageImpale) || observed != 1 || target.HealthData.Cur != 56 || cached.Field21 != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != 529 || live.Field21 != math.Float32bits(0.25) || live.Field76 != 31 || live.Field75 != 33 || target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != srv.Frame() || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *arrow != beforeArrow {
+				if !objectDamageDispatchCallNative(target, source, arrow, 5, object.DamageImpale) || observed != 1 || target.HealthData.Cur != 56 || cached.Field21 != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != 529 || live.Field21 != math.Float32bits(0.25) || live.Field76 != 31 || live.Field75 != 33 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *arrow != beforeArrow {
 					t.Fatalf("C possession: observe=%d HP=%d cached/live marker=%d/%d carry=%g", observed, target.HealthData.Cur, cached.Field76, live.Field76, math.Float32frombits(live.Field21))
 				}
 				t.Logf("C->possessed player PIERCE: target=%p cached=%p live=%p source=%p missile=%p HP=60->56", target, cached, live, source, arrow)

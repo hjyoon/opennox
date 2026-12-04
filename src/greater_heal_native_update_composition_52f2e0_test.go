@@ -153,7 +153,7 @@ func TestGreaterHealPublicCUpdateNativeComposition52F2E0(t *testing.T) {
 	target.PosVec, target.NewPos, target.VelVec = types.Ptf(310, 310), types.Ptf(310, 310), types.Pointf{}
 	target.HealthData, target.UpdateData = th, unsafe.Pointer(targetUpdate)
 	if c.Damaged {
-		caster.Frame134 = 150
+		caster.DamageFrame = 150
 	}
 	oldMult := s.Players.Mult
 	t.Cleanup(func() { s.Players.Mult = oldMult })

@@ -177,7 +177,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	}
 	if rt.Frame()-record.Frame60 > 2 {
 		caster = record.Caster16
-		if caster.HealthData != nil && rt.Frame()-caster.Frame134 <= 1 {
+		if caster.HealthData != nil && rt.Frame()-caster.DamageFrame <= 1 {
 			return 1
 		}
 	}

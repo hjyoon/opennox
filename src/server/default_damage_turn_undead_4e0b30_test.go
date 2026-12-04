@@ -126,7 +126,7 @@ func turnUndeadDamageTranscript4E0B30(t *testing.T) []byte {
 					if result {
 						resultInt = 1
 					}
-					if target.Obj130 == weapon {
+					if target.DamageSource == weapon {
 						weaponInt = 1
 					}
 					if si == 1 {
@@ -134,7 +134,7 @@ func turnUndeadDamageTranscript4E0B30(t *testing.T) []byte {
 					}
 					row := []int64{int64(si), int64(ti), int64(di), int64(mode), resultInt,
 						int64(u.Field547), int64(u.Field546), int64(u.StatusFlags), int64(target.Buffs), weaponInt,
-						int64(math.Float32bits(target.Pos132.X)), int64(math.Float32bits(target.Pos132.Y)), int64(target.Field131), int64(target.Frame134),
+						int64(math.Float32bits(target.DamageOrigin.X)), int64(math.Float32bits(target.DamageOrigin.Y)), int64(target.DamageType), int64(target.DamageFrame),
 						int64(u.Field523_2), int64(u.Field1), int64(resultDamage), hpCalls, int64(sourceFrame)}
 					row = append(row, events...)
 					encoded, err := json.Marshal(row)
@@ -235,7 +235,7 @@ func TestDefaultDamageTurnUndeadAdmissionServices4E0B30(t *testing.T) {
 				t.Fatalf("tail calls=%d/%d enemy=%d/%d reason=%q/%q", calls, wantCalls, enemyCalls, wantEnemy, reason, wantReason)
 			}
 			if name == "missile-weapon" {
-				if v.Obj130 != w || v.Pos132 != w.PrevPos || v.Frame134 != 1400 || v.Field131 != 6 || v.UpdateDataMonster().Field547 != 1 || v.UpdateDataMonster().Field546 != 777 {
+				if v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageFrame != 1400 || v.DamageType != 6 || v.UpdateDataMonster().Field547 != 1 || v.UpdateDataMonster().Field546 != 777 {
 					t.Fatal("original-confirmed type6 missile attribution")
 				}
 			}

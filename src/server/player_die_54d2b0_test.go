@@ -22,7 +22,7 @@ func playerDieFixture54D2B0() (*Object, *PlayerUpdateData, *Player) {
 	unit := &Object{
 		ObjClass:   object.ClassPlayer,
 		ObjFlags:   object.FlagActive | object.FlagEnabled | object.FlagDead | object.FlagShadow,
-		Field131:   8,
+		DamageType: 8,
 		HealthData: &HealthData{Cur: 0, Max: 20},
 		UpdateData: unsafe.Pointer(update),
 	}
@@ -127,7 +127,7 @@ func TestPlayerDieNative54D2B0ElectricAndFemaleAudio(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, _, player := playerDieFixture54D2B0()
-			unit.Field131 = tc.typ
+			unit.DamageType = tc.typ
 			player.Info().SetIsFemale(byte(0))
 			if tc.female {
 				player.Info().SetIsFemale(1)
@@ -146,7 +146,7 @@ func TestPlayerDieNative54D2B0ElectricAndFemaleAudio(t *testing.T) {
 func TestPlayerDieNative54D2B0HostedOnlineMonsterDeath(t *testing.T) {
 	unit, update, _ := playerDieFixture54D2B0()
 	unit.NetCode = 23
-	unit.Obj130 = &Object{ObjClass: object.ClassMonster, TypeInd: 1353}
+	unit.DamageSource = &Object{ObjClass: object.ClassMonster, TypeInd: 1353}
 	update.Field75 = 0xaabb
 	update.Field76 = 9
 
@@ -188,7 +188,7 @@ func TestPlayerDieNative54D2B0OnlinePlayerAttribution(t *testing.T) {
 	unit, update, player := playerDieFixture54D2B0()
 	unit.NetCode = 23
 	killer := &Object{ObjClass: object.ClassPlayer, NetCode: 101}
-	unit.Obj130 = &Object{ObjOwner: killer}
+	unit.DamageSource = &Object{ObjOwner: killer}
 	update.Field75 = 2
 	update.Field76 = 2
 	player.Field3600 = 1

@@ -146,7 +146,7 @@ func TestMonsterActionDead544D80CreatesReleasedSoulBeforeDeadCallback(t *testing
 	update := unit.UpdateDataMonster()
 	deadFunc := unsafe.Pointer(new(byte))
 	update.MonsterDef = &MonsterDef{DeadFunc232: deadFunc}
-	unit.Field131 = 14
+	unit.DamageType = 14
 	unit.ObjSubClass |= object.SubClass(object.MonsterHasSoul)
 	unit.PosVec = types.Ptf(123, 456)
 	unit.Direction1 = 37

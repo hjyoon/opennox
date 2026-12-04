@@ -204,7 +204,7 @@ func objectCoord519410(v float32) uint16 {
 // negative delta.
 func healthDeltaPacketNative4D8760(frame uint32, obj *server.Object, cached *uint16) ([5]byte, bool) {
 	var packet [5]byte
-	if obj == nil || obj.HealthData == nil || cached == nil || frame-obj.Frame134 <= 2 {
+	if obj == nil || obj.HealthData == nil || cached == nil || frame-obj.DamageFrame <= 2 {
 		return packet, false
 	}
 	current := obj.HealthData.Cur

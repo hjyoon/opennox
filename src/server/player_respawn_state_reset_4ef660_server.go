@@ -41,7 +41,7 @@ func playerRespawnStateResetNative4EF660(
 			update.Field66 = value
 		},
 		storeAttribution: func(unit, value *Object) {
-			unit.Obj130 = value
+			unit.DamageSource = value
 		},
 		resetPlayerMarkers: func(player *Player) *Player {
 			player.Sub422140()

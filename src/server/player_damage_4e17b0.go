@@ -1720,9 +1720,9 @@ func PlayerDamageNative4E17B0(
 				effective = 1
 			}
 		}
-		target.Pos132 = types.Pointf{}
+		target.DamageOrigin = types.Pointf{}
 	} else {
-		target.Pos132 = weapon.PrevPos
+		target.DamageOrigin = weapon.PrevPos
 	}
 	if !poison && !flame {
 		runtime.BuffOff(target, playerDamageInvisibleEnchant4E17B0)
@@ -1745,9 +1745,9 @@ func PlayerDamageNative4E17B0(
 			context[0] = runtime.ApplyLateDefend(modifier, item, owner, weapon, attacker, context[0], object.DamageType(context[1]))
 		},
 	})
-	target.Obj130 = weapon
-	target.Field131 = uint32(typ)
-	target.Frame134 = frame
+	target.DamageSource = weapon
+	target.DamageType = uint32(typ)
+	target.DamageFrame = frame
 
 	if lava || poison {
 		if runtime.PlayerDamageSound != nil {

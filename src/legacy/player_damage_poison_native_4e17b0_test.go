@@ -47,8 +47,8 @@ func TestPlayerDamagePoisonNativeCallback4E17B0MonsterHP(t *testing.T) {
 			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
 			*target = server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, Material: 0x4000,
 				UpdateData: unsafe.Pointer(update), HealthData: health, Damage: playerDamageMeleeCallbackNative4E17B0(),
-				Buffs:  1<<server.ENCHANT_SHIELD | 1<<server.ENCHANT_REFLECTIVE_SHIELD,
-				Pos132: types.Ptf(31, 47), Frame134: 77}
+				Buffs:        1<<server.ENCHANT_SHIELD | 1<<server.ENCHANT_REFLECTIVE_SHIELD,
+				DamageOrigin: types.Ptf(31, 47), DamageFrame: 77}
 			if immune {
 				target.ObjSubClass |= 0x200
 			}
@@ -63,12 +63,12 @@ func TestPlayerDamagePoisonNativeCallback4E17B0MonsterHP(t *testing.T) {
 				t.Fatal("registered NPC poison callback rejected damage")
 			}
 			if immune {
-				if health.Cur != 20 || update.Field547 != 0 || update.Field546 != 5 || target.Frame134 != 77 || target.Pos132 != types.Ptf(31, 47) {
+				if health.Cur != 20 || update.Field547 != 0 || update.Field546 != 5 || target.DamageFrame != 77 || target.DamageOrigin != types.Ptf(31, 47) {
 					t.Fatal("immune poison tail changed")
 				}
 			} else if health.Cur != 19 || target.Field38 != math.MaxUint32 || update.Field547 != 2 || update.Field546 != 5 ||
-				target.Obj130 != nil || target.Field131 != 5 || target.Frame134 != 1400 || target.Pos132 != (types.Pointf{}) || !update.StatusFlags.Has(object.MonStatusInjured) {
-				t.Fatalf("NPC poison HP=%d marker=%d/%d frame=%d", health.Cur, update.Field546, update.Field547, target.Frame134)
+				target.DamageSource != nil || target.DamageType != 5 || target.DamageFrame != 1400 || target.DamageOrigin != (types.Pointf{}) || !update.StatusFlags.Has(object.MonStatusInjured) {
+				t.Fatalf("NPC poison HP=%d marker=%d/%d frame=%d", health.Cur, update.Field546, update.Field547, target.DamageFrame)
 			}
 			if update.Field1 != math.Float32bits(0.25) || update.Field518 != math.Float32bits(0.5) {
 				t.Fatal("poison changed NPC fractional carry/armor")

@@ -52,8 +52,8 @@ func TestPlayerDamageNative4E17B0MissilePierceFractionalCarry(t *testing.T) {
 				t.Fatalf("PIERCE %d carry=%g marker=%#x/%d", i, math.Float32frombits(update.Field21), update.Field75, update.Field76)
 			}
 		}
-		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.Field40_0 != 0x1234 || target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != 700 || target.Pos132 != source.PrevPos {
-			t.Fatalf("PIERCE damage=%v HP=%d source=%p", *damages, target.HealthData.Cur, target.Obj130)
+		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.Field40_0 != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PrevPos {
+			t.Fatalf("PIERCE damage=%v HP=%d source=%p", *damages, target.HealthData.Cur, target.DamageSource)
 		}
 	})
 }
@@ -65,7 +65,7 @@ func TestPlayerDamageNative4E17B0PiercePureMissileStillAdmitted(t *testing.T) {
 		if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result {
 			t.Fatalf("pure-missile PIERCE = %t/%t", h, result)
 		}
-		if !reflect.DeepEqual(*damages, []int32{3}) || target.HealthData.Cur != 17 || target.Pos132 != arrow.PrevPos {
+		if !reflect.DeepEqual(*damages, []int32{3}) || target.HealthData.Cur != 17 || target.DamageOrigin != arrow.PrevPos {
 			t.Fatal("pure-missile PIERCE or its previous-position contract regressed")
 		}
 	})
@@ -368,7 +368,7 @@ func TestPlayerDamageNative4E17B0PierceSignedDamage(t *testing.T) {
 				_, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(absorbed), 0.125)
 				if !reflect.DeepEqual(*damages, []int32{tc.wantDamage}) || target.HealthData.Cur != uint16(20-tc.wantDamage) ||
 					update.Field21 != math.Float32bits(tc.wantCarry) || itemUpdate.Field0 != wantItemCarryBits || armor.HealthData.Cur != uint16(10-tc.wantWear) || len(wears) != int(tc.wantWear) ||
-					update.Field76 != 1 || update.Field75 != 529 || target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != 700 {
+					update.Field76 != 1 || update.Field75 != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 {
 					t.Fatalf("damage=%v HP=%d carry=%g wears=%v armor=%d item carry=%g", *damages, target.HealthData.Cur, math.Float32frombits(update.Field21), wears, armor.HealthData.Cur, math.Float32frombits(itemUpdate.Field0))
 				}
 			})

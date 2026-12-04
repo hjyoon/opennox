@@ -69,7 +69,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 			return
 		}
 		oldWord = f.enemy.UpdateDataMonster().SpellSummonZombieFlags
-		previousHP, previousDamageFrame = f.host.HealthData.Cur, f.host.Frame134
+		previousHP, previousDamageFrame = f.host.HealthData.Cur, f.host.DamageFrame
 		active = true
 		noxServer.TickHook(func() {
 			if !active {
@@ -106,19 +106,19 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 				}
 				cycle.frames |= uint64(1) << update.Field120_1
 			}
-			if hp := f.host.HealthData.Cur; hp < previousHP && f.host.Frame134 != previousDamageFrame && object.DamageType(f.host.Field131) != object.DamagePoison {
-				if !f.acceptsDamageSource(f.host.Obj130) {
-					e2eError(fmt.Errorf("NPC animation hit has unrelated source %p", f.host.Obj130))
+			if hp := f.host.HealthData.Cur; hp < previousHP && f.host.DamageFrame != previousDamageFrame && object.DamageType(f.host.DamageType) != object.DamagePoison {
+				if !f.acceptsDamageSource(f.host.DamageSource) {
+					e2eError(fmt.Errorf("NPC animation hit has unrelated source %p", f.host.DamageSource))
 					return
 				}
 				cycle.hits++
-				e2eLog.Printf("NPC ANIMATION ACTUAL HIT: item=%s cycle=%d HP=%d->%d observe-frame=%d hit-frame=%d start=%d server-anim=%d", item, len(cycles), previousHP, hp, frame, f.host.Frame134, cycle.start, update.Field120_1)
-				if f.host.Frame134-cycle.start != uint32((frameCount/2)*(duration+1)) || cycle.hits != 1 {
-					e2eError(fmt.Errorf("NPC %s hit elapsed=%d midpoint=%d observed-anim=%d hits=%d", item, f.host.Frame134-cycle.start, (frameCount/2)*(duration+1), update.Field120_1, cycle.hits))
+				e2eLog.Printf("NPC ANIMATION ACTUAL HIT: item=%s cycle=%d HP=%d->%d observe-frame=%d hit-frame=%d start=%d server-anim=%d", item, len(cycles), previousHP, hp, frame, f.host.DamageFrame, cycle.start, update.Field120_1)
+				if f.host.DamageFrame-cycle.start != uint32((frameCount/2)*(duration+1)) || cycle.hits != 1 {
+					e2eError(fmt.Errorf("NPC %s hit elapsed=%d midpoint=%d observed-anim=%d hits=%d", item, f.host.DamageFrame-cycle.start, (frameCount/2)*(duration+1), update.Field120_1, cycle.hits))
 					return
 				}
 			}
-			previousHP, previousDamageFrame = f.host.HealthData.Cur, f.host.Frame134
+			previousHP, previousDamageFrame = f.host.HealthData.Cur, f.host.DamageFrame
 			if elapsed >= uint32(frameCount*(duration+1)) {
 				// The real action pop resets +481/+483 after the terminal
 				// frame was shown; do not require that completed frame to
@@ -135,7 +135,7 @@ func (sc *e2eScenario) CheckNPCAttackAnimation(item, name string) {
 	})
 	sc.addWhen(1, name+" three full server and client attack cycles", 1200, func() bool {
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
-		if f.enemy.HealthData.Cur != f.enemyHP || f.enemy.Frame134 != f.incomingFrame || f.enemy.Obj130 != nil || f.host.HealthData.Cur == 0 {
+		if f.enemy.HealthData.Cur != f.enemyHP || f.enemy.DamageFrame != f.incomingFrame || f.enemy.DamageSource != nil || f.host.HealthData.Cur == 0 {
 			e2eError(fmt.Errorf("NPC attack fixture received unrelated damage"))
 			return true
 		}

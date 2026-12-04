@@ -147,8 +147,8 @@ func reactiveWorldNew545DA0(t *testing.T, row reactiveRow545DA0) *reactiveWorld5
 	w.Items[3] = &w.Data[1].AIStack[0]
 	w.Unit.ObjClass = object.Class(row.Input.Cls)
 	w.Unit.UpdateData = unsafe.Pointer(w.data(row.Input.Update))
-	w.Unit.Pos132.X = math.Float32frombits(row.Input.Position[0])
-	w.Unit.Pos132.Y = math.Float32frombits(row.Input.Position[1])
+	w.Unit.DamageOrigin.X = math.Float32frombits(row.Input.Position[0])
+	w.Unit.DamageOrigin.Y = math.Float32frombits(row.Input.Position[1])
 	for i, d := range w.Data {
 		d.HeardSoundID = row.Input.Markers[i]
 		d.HeardSoundX = math.Float32frombits(row.Input.XY[i][0])
@@ -218,11 +218,11 @@ func reactiveWorldNew545DA0(t *testing.T, row reactiveRow545DA0) *reactiveWorld5
 					}
 				case "position":
 					if m.Value != 0 {
-						w.Unit.Pos132.X = math.Float32frombits(0x7f812345)
-						w.Unit.Pos132.Y = math.Float32frombits(0xff800000)
+						w.Unit.DamageOrigin.X = math.Float32frombits(0x7f812345)
+						w.Unit.DamageOrigin.Y = math.Float32frombits(0xff800000)
 					} else {
-						w.Unit.Pos132.X = math.Float32frombits(0x80000000)
-						w.Unit.Pos132.Y = math.Float32frombits(1)
+						w.Unit.DamageOrigin.X = math.Float32frombits(0x80000000)
+						w.Unit.DamageOrigin.Y = math.Float32frombits(1)
 					}
 				case "frame":
 					if m.Value != 0 {
@@ -262,7 +262,7 @@ func (w *reactiveWorld545DA0) data(role int) *server.MonsterUpdateData {
 	return w.Data[role]
 }
 func (w *reactiveWorld545DA0) state() reactiveState545DA0 {
-	s := reactiveState545DA0{Update: -1, Cls: uint32(w.Unit.ObjClass), Position: [2]uint32{math.Float32bits(w.Unit.Pos132.X), math.Float32bits(w.Unit.Pos132.Y)}, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
+	s := reactiveState545DA0{Update: -1, Cls: uint32(w.Unit.ObjClass), Position: [2]uint32{math.Float32bits(w.Unit.DamageOrigin.X), math.Float32bits(w.Unit.DamageOrigin.Y)}, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
 	for i, d := range w.Data {
 		if w.Unit.UpdateData == unsafe.Pointer(d) {
 			s.Update = i
@@ -340,9 +340,9 @@ func (w *reactiveWorld545DA0) check(t *testing.T, row reactiveRow545DA0) {
 				}
 				write(unsafe.Pointer(&w.Unit.UpdateData), uintptr(unsafe.Pointer(p)), unsafe.Sizeof(uintptr(0)))
 			case "x":
-				write(unsafe.Pointer(&w.Unit.Pos132.X), uintptr(v), 4)
+				write(unsafe.Pointer(&w.Unit.DamageOrigin.X), uintptr(v), 4)
 			case "y":
-				write(unsafe.Pointer(&w.Unit.Pos132.Y), uintptr(v), 4)
+				write(unsafe.Pointer(&w.Unit.DamageOrigin.Y), uintptr(v), 4)
 			default:
 				t.Fatal("unit write", field)
 			}
@@ -421,7 +421,7 @@ func TestMonsterReactiveOriginal545DA0(t *testing.T) {
 }
 func TestMonsterReactiveNativeLayout545DA0(t *testing.T) {
 	got := monsterReactiveOriginalLayout545DA0()
-	want := [8]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Offsetof(server.Object{}.Pos132), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
+	want := [8]uintptr{unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Offsetof(server.Object{}.DamageOrigin), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Field5)}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}

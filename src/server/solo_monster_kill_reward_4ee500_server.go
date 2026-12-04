@@ -30,7 +30,7 @@ func soloMonsterKillRewardNative4EE500(
 	soloMonsterKillReward4EE500(killed, soloMonsterKillRewardHooks4EE500[*Object, string]{
 		gameFlag: deps.gameFlag,
 		loadAttribution: func(killed *Object) *Object {
-			return killed.Obj130
+			return killed.DamageSource
 		},
 		findParent: deps.findParent,
 		loadClassLow: func(obj *Object) uint8 {

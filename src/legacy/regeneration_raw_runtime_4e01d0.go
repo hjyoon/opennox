@@ -38,7 +38,7 @@ func regenerationRawRead4E01D0(base unsafe.Pointer, kind int) (value regeneratio
 	case 2:
 		value.Pointer = unsafe.Pointer((*server.Object)(base).HealthData)
 	case 3:
-		value.Word = (*server.Object)(base).Frame134
+		value.Word = (*server.Object)(base).DamageFrame
 	case 4:
 		value.Word = uint32((*server.Object)(base).ObjFlags)
 	case 5:

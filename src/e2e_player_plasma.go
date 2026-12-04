@@ -138,7 +138,7 @@ func (sc *e2eScenario) CheckPlayerPlasma(name string) {
 			record = e2ePlayerPlasmaRecord(unit)
 			return record != nil && record.Target48 == target && data.Charge <= beforeCharge-8 && target.HealthData.Cur < beforeHP && e2ePlayerPlasmaRay(unit, target)
 		}, func() {
-			if noxServer.spells.duration.plasmaWeapons[record] != weapon || noxServer.spells.duration.durationRayTargets[record] != target || record.Flags88&2 == 0 || data.Progress != 100*uint32(data.Charge)/uint32(data.MaxCharge) || target.Obj130 != unit {
+			if noxServer.spells.duration.plasmaWeapons[record] != weapon || noxServer.spells.duration.durationRayTargets[record] != target || record.Flags88&2 == 0 || data.Progress != 100*uint32(data.Charge)/uint32(data.MaxCharge) || target.DamageSource != unit {
 				e2eError(fmt.Errorf("Plasma native weapon/ray/damage attribution mismatch"))
 				return
 			}

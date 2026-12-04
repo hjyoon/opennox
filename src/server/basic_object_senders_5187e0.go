@@ -50,7 +50,7 @@ func SimpleObjectSendNative5188A0(index int32, unit *Object, runtime BasicObject
 			// Original5188C1 reads Frame before5188C7's damage timestamp and
 			//5188CD's update pointer. Only the health link is cached before Frame.
 			frame := runtime.Frame()
-			elapsed := frame - unit.Frame134
+			elapsed := frame - unit.DamageFrame
 			update := (*MonsterGenUpdateData)(unit.UpdateData)
 			if elapsed > 2 && (!runtime.GuardedInputs || update != nil && index >= 0 && index < 32) {
 				current, previous := health.Cur, update.HealthSamples[index]

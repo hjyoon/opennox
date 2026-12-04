@@ -162,7 +162,7 @@ func TestE2ETrapProjectileDoesNotInjectOutputs(t *testing.T) {
 				for _, lhs := range a.Lhs {
 					if sel, ok := lhs.(*ast.SelectorExpr); ok {
 						switch sel.Sel.Name {
-						case "Cur", "Damage", "Collide", "CollideData", "UpdateData", "Direction1", "Field32", "Field34", "Field547", "Field546", "Field76", "Field75", "Poison540", "Frame134", "Obj130", "Field518", "Field57", "Field21", "Field1":
+						case "Cur", "Damage", "Collide", "CollideData", "UpdateData", "Direction1", "Field32", "Field34", "Field547", "Field546", "Field76", "Field75", "Poison540", "DamageFrame", "DamageSource", "Field518", "Field57", "Field21", "Field1":
 							t.Errorf("%s writes protected result %s", fn.Name.Name, sel.Sel.Name)
 						}
 					}

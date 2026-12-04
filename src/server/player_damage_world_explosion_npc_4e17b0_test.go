@@ -42,7 +42,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0ArmorProtectionAndImmunity(t *testin
 					marker, typ, carry := damageMeleeMarker4E17B0(target)
 					mask := object.MonStatusInjured | object.MonStatusOnFire
 					if target.HealthData.Cur != uint16(200-damage) || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 || ud.StatusFlags&mask != mask ||
-						target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != 7 || target.Frame134 != 1400 {
+						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
 						t.Fatalf("HP=%d/%d armor=%d marker=%d/%d carry=%g status=%x", target.HealthData.Cur, 200-damage, armor.HealthData.Cur, marker, typ, carry, ud.StatusFlags)
 					}
 				})

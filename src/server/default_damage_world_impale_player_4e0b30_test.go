@@ -41,7 +41,7 @@ func TestDefaultDamagePlayerWorldImpale4E0B30(t *testing.T) {
 							return false
 						}
 						r.BuffOff = func(target *Object, enchant EnchantID) {
-							if target != v || enchant != 0 || v.Pos132 != w.PrevPos || v.Obj130 != nil {
+							if target != v || enchant != 0 || v.DamageOrigin != w.PrevPos || v.DamageSource != nil {
 								t.Fatal("visibility/position order")
 							}
 							events = append(events, "buff")
@@ -55,7 +55,7 @@ func TestDefaultDamagePlayerWorldImpale4E0B30(t *testing.T) {
 						}
 						r.Frame = func() uint32 { events = append(events, "frame"); return 1407 }
 						r.DefaultDamageSound = func(target, hazard *Object) {
-							if target != v || hazard != w || v.Obj130 != w || v.Field131 != 3 || v.Frame134 != 1407 {
+							if target != v || hazard != w || v.DamageSource != w || v.DamageType != 3 || v.DamageFrame != 1407 {
 								t.Fatal("hit metadata")
 							}
 							events = append(events, "sound")
@@ -132,7 +132,7 @@ func TestDefaultDamagePlayerWorldImpaleEarly4E0B30(t *testing.T) {
 			}
 			r.DamageClear = func(*Object, int32) { t.Fatal("early gate reached HP") }
 			r.BuffOff = func(*Object, EnchantID) { t.Fatal("early gate reached visibility") }
-			if !DefaultDamageWorld4E0B30(v, a, w, 1, object.DamageImpale, r) || queries != want || v.Obj130 != nil {
+			if !DefaultDamageWorld4E0B30(v, a, w, 1, object.DamageImpale, r) || queries != want || v.DamageSource != nil {
 				t.Fatalf("queries=%d want=%d", queries, want)
 			}
 		})
@@ -147,7 +147,7 @@ func TestDefaultDamagePlayerWorldImpaleShield4E0B30(t *testing.T) {
 			r := damageMeleeWorldRuntime4E0B30(t)
 			hp, shield := 0, 0
 			r.ShieldReduce = func(target *Object, amount *int32, typ object.DamageType, hazard *Object) {
-				if target != v || hazard != w || *amount != 4 || typ != object.DamageImpale || v.Obj130 != w {
+				if target != v || hazard != w || *amount != 4 || typ != object.DamageImpale || v.DamageSource != w {
 					t.Fatal("Shield identity/order")
 				}
 				shield++

@@ -209,7 +209,7 @@ func armedElectricTranscript4E0B30(t *testing.T) []byte {
 		if result {
 			ret = 1
 		}
-		if target.Obj130 == weapon {
+		if target.DamageSource == weapon {
 			attribution = 1
 		}
 		latch := uint32(0)
@@ -218,7 +218,7 @@ func armedElectricTranscript4E0B30(t *testing.T) []byte {
 		}
 		row := []int64{int64(si), int64(ti), int64(wi), int64(typ), int64(di), int64(pi), int64(mode), ret,
 			int64(ud.Field547), int64(ud.Field546), int64(ud.StatusFlags), int64(target.Buffs), attribution,
-			int64(math.Float32bits(target.Pos132.X)), int64(math.Float32bits(target.Pos132.Y)), int64(target.Field131), int64(target.Frame134),
+			int64(math.Float32bits(target.DamageOrigin.X)), int64(math.Float32bits(target.DamageOrigin.Y)), int64(target.DamageType), int64(target.DamageFrame),
 			int64(ud.Field523_2), int64(ud.Field1), int64(resultDamage), hpCalls, int64(latch)}
 		row = append(row, events...)
 		data, err := json.Marshal(row)
@@ -307,12 +307,12 @@ func TestDefaultDamageArmedElectric4E0B30AdmissionAndServices(t *testing.T) {
 				// Preserve these historical inputs and identities as independently
 				// replayed original positive controls for initialized weapons.
 				u := v.UpdateDataMonster()
-				if !ok || rejected || v.HealthData.Cur != 188 || v.Obj130 != w || v.Field131 != uint32(typ) || v.Frame134 != 1400 || (shape != "world-weapon" && v.Pos132 != a.PrevPos) || u.Field547 != 1 || u.Field546 != uint32(w.TypeInd) {
+				if !ok || rejected || v.HealthData.Cur != 188 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PrevPos) || u.Field547 != 1 || u.Field546 != uint32(w.TypeInd) {
 					t.Fatal("world electric control")
 				}
 				return
 			}
-			if !ok || !rejected || v.HealthData.Cur != 200 || v.Obj130 != nil {
+			if !ok || !rejected || v.HealthData.Cur != 200 || v.DamageSource != nil {
 				t.Fatal("armed admission swallowed an unrelated shape")
 			}
 		})
@@ -335,7 +335,7 @@ func TestDefaultDamageArmedElectric4E0B30AdmissionAndServices(t *testing.T) {
 			}
 			reason := ""
 			r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
-			if !DefaultDamageWorld4E0B30(v, a, w, 12, object.DamageElectric, r) || reason == "" || v.HealthData.Cur != 200 || v.Obj130 != nil {
+			if !DefaultDamageWorld4E0B30(v, a, w, 12, object.DamageElectric, r) || reason == "" || v.HealthData.Cur != 200 || v.DamageSource != nil {
 				t.Fatal("missing required service must remain visible before HP")
 			}
 		})
@@ -344,7 +344,7 @@ func TestDefaultDamageArmedElectric4E0B30AdmissionAndServices(t *testing.T) {
 		v, a, w, r := fixture(t)
 		v.ObjSubClass, v.HealthData = 0x800, nil
 		r.BuffOff, r.DamageClear, r.ElectricProtection, r.MonsterHasHitSound = nil, nil, nil, nil
-		if !DefaultDamageWorld4E0B30(v, a, w, 12, object.DamageElectric, r) || v.Obj130 != nil || v.Frame134 != 0 {
+		if !DefaultDamageWorld4E0B30(v, a, w, 12, object.DamageElectric, r) || v.DamageSource != nil || v.DamageFrame != 0 {
 			t.Fatal("electric immunity requires no ordinary tail")
 		}
 	})
@@ -358,7 +358,7 @@ func TestDefaultDamageArmedElectric4E0B30AdmissionAndServices(t *testing.T) {
 			}
 			calls++
 		}
-		if !DefaultDamageWorld4E0B30(v, a, w, 12, object.DamageElectric, r) || calls != 1 || v.Obj130 != w || v.Frame134 != 1400 {
+		if !DefaultDamageWorld4E0B30(v, a, w, 12, object.DamageElectric, r) || calls != 1 || v.DamageSource != w || v.DamageFrame != 1400 {
 			t.Fatal("nil health must be handled by UnitDamageClear after attribution")
 		}
 	})
@@ -423,10 +423,10 @@ func TestDefaultDamageArmedElectric4E0B30LiveImmunityAndFrame(t *testing.T) {
 				t.Fatal("Shock must finish before the live immunity reload")
 			}
 			if immune {
-				if protections != 0 || v.HealthData.Cur != 200 || v.Obj130 != nil || v.Frame134 != 0 || !v.HasEnchant(defaultDamageInvisibleEnchant4E0B30) {
+				if protections != 0 || v.HealthData.Cur != 200 || v.DamageSource != nil || v.DamageFrame != 0 || !v.HasEnchant(defaultDamageInvisibleEnchant4E0B30) {
 					t.Fatal("new immunity must stop the ordinary tail")
 				}
-			} else if protections != 1 || v.HealthData.Cur != 182 || v.Obj130 != w || v.Frame134 != 1504 || v.HasEnchant(defaultDamageInvisibleEnchant4E0B30) || v.UpdateDataMonster().Field523_2 != 2 {
+			} else if protections != 1 || v.HealthData.Cur != 182 || v.DamageSource != w || v.DamageFrame != 1504 || v.HasEnchant(defaultDamageInvisibleEnchant4E0B30) || v.UpdateDataMonster().Field523_2 != 2 {
 				t.Fatal("removed immunity must use live protection, BuffOff and timestamp")
 			}
 		})

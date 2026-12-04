@@ -23,11 +23,11 @@ func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
 		if obj.Flags().Has(object.FlagDestroyed) {
 			continue
 		}
-		if obj4 := asObjectS(obj.Obj130); obj4 != nil && obj4.Flags().Has(object.FlagDestroyed) {
+		if obj4 := asObjectS(obj.DamageSource); obj4 != nil && obj4.Flags().Has(object.FlagDestroyed) {
 			if obj5 := asObjectS(obj4.ObjOwner); obj5 == nil || obj5.Flags().Has(object.FlagDestroyed) {
-				obj.Obj130 = nil
+				obj.DamageSource = nil
 			} else {
-				obj.Obj130 = obj5.SObj()
+				obj.DamageSource = obj5.SObj()
 			}
 		}
 		if obj.Update != nil {

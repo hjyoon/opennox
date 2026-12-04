@@ -135,7 +135,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 				if !h || result == reflected || !slices.Equal(events, want) || target.HealthData.Cur != hp || live.Field21 != math.Float32bits(carry) || cached.Field21 != math.Float32bits(0.125) || cached.Field76 != marker || cached.Field75 != markerType || live.Field76 != 31 || live.Field75 != 33 {
 					t.Fatalf("electric possession=%t/%t HP=%d marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, cached.Field76, cached.Field75, events, want)
 				}
-				if !reflected && (!slices.Equal(damages, []int32{2}) || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ)) {
+				if !reflected && (!slices.Equal(damages, []int32{2}) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ)) {
 					t.Fatal("electric default damage/attribution")
 				}
 			})

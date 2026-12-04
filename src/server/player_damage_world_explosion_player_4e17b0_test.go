@@ -26,8 +26,8 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0Armor(t *testing.T) {
 					t.Fatal("player barrel explosion rejected")
 				}
 				marker, typ, carry := damageMeleeMarker4E17B0(target)
-				if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != 7 || target.Frame134 != 1400 {
-					t.Fatalf("HP=%d/%d armor=%d marker=%d/%d carry=%g source=%p/%p", target.HealthData.Cur, wantHP, armor.HealthData.Cur, marker, typ, carry, target.Obj130, source)
+				if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+					t.Fatalf("HP=%d/%d armor=%d marker=%d/%d carry=%g source=%p/%p", target.HealthData.Cur, wantHP, armor.HealthData.Cur, marker, typ, carry, target.DamageSource, source)
 				}
 			})
 		}

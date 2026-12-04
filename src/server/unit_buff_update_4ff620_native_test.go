@@ -47,10 +47,10 @@ func TestUnitBuffUpdateNative4FF620ObjectLayouts(t *testing.T) {
 		{"BuffsDur element width", unsafe.Sizeof(Object{}.BuffsDur[0]), 2},
 		{"BuffsPower offset", unsafe.Offsetof(Object{}.BuffsPower), wantPower},
 		{"BuffsPower element width", unsafe.Sizeof(Object{}.BuffsPower[0]), 1},
-		{"Obj130 offset", unsafe.Offsetof(Object{}.Obj130), wantObj130},
-		{"Obj130 width", unsafe.Sizeof(Object{}.Obj130), unsafe.Sizeof(uintptr(0))},
-		{"Field131 offset", unsafe.Offsetof(Object{}.Field131), wantDamageType},
-		{"Field131 width", unsafe.Sizeof(Object{}.Field131), 4},
+		{"DamageSource offset", unsafe.Offsetof(Object{}.DamageSource), wantObj130},
+		{"DamageSource width", unsafe.Sizeof(Object{}.DamageSource), unsafe.Sizeof(uintptr(0))},
+		{"Field131 offset", unsafe.Offsetof(Object{}.DamageType), wantDamageType},
+		{"Field131 width", unsafe.Sizeof(Object{}.DamageType), 4},
 		{"SpeedCur offset", unsafe.Offsetof(Object{}.SpeedCur), wantSpeed},
 		{"SpeedCur width", unsafe.Sizeof(Object{}.SpeedCur), 4},
 	}
@@ -72,8 +72,8 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 	unit.Buffs = uint32(1) << 16
 	unit.BuffsDur[16] = 1
 	unit.BuffsPower[16] = 0xff
-	unit.Obj130 = marker
-	unit.Field131 = math.MaxUint32
+	unit.DamageSource = marker
+	unit.DamageType = math.MaxUint32
 	unit.ObjClass = object.ClassPlayer | object.Class(0x80000000)
 	unit.SpeedCur = -3.5
 
@@ -123,11 +123,11 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 		storeFlags: func(*Object, uint32) { t.Fatal("death slot stored flags") },
 		storeObj130: func(got, value *Object) {
 			events = append(events, "obj130")
-			checkUnit("store Obj130", got)
+			checkUnit("store DamageSource", got)
 			if value != nil {
-				t.Fatalf("Obj130 value = %p, want native nil", value)
+				t.Fatalf("DamageSource value = %p, want native nil", value)
 			}
-			got.Obj130 = value
+			got.DamageSource = value
 		},
 		storeDamageType: func(got *Object, value uint32) {
 			events = append(events, "damage-type")
@@ -135,7 +135,7 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 			if value != 13 {
 				t.Fatalf("damage type = %d, want 13", value)
 			}
-			got.Field131 = value
+			got.DamageType = value
 		},
 		damageClear: func(got *Object, damage int32) {
 			events = append(events, "damage")
@@ -196,8 +196,8 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 	if buffLoads != 33 {
 		t.Fatalf("Buffs loads = %d, want initial gate plus 32 live loop loads", buffLoads)
 	}
-	if unit.Obj130 != nil || unit.Field131 != 13 || unit.BuffsDur[16] != 0 || unit.BuffsPower[16] != 0 || unit.SpeedCur != -4.375 {
-		t.Fatalf("native state = obj130:%p type:%d duration:%d power:%d speed:%g", unit.Obj130, unit.Field131, unit.BuffsDur[16], unit.BuffsPower[16], unit.SpeedCur)
+	if unit.DamageSource != nil || unit.DamageType != 13 || unit.BuffsDur[16] != 0 || unit.BuffsPower[16] != 0 || unit.SpeedCur != -4.375 {
+		t.Fatalf("native state = obj130:%p type:%d duration:%d power:%d speed:%g", unit.DamageSource, unit.DamageType, unit.BuffsDur[16], unit.BuffsPower[16], unit.SpeedCur)
 	}
 	runtime.KeepAlive(marker)
 	runtime.KeepAlive(unit)
@@ -250,8 +250,8 @@ func TestUnitBuffUpdate4FF620ServerBindingDeathMetadataAndAudio(t *testing.T) {
 	t.Cleanup(freeUnit)
 	unit.ObjClass = object.ClassClientPersist
 	unit.Buffs = uint32(1) << 16
-	unit.Obj130 = marker
-	unit.Field131 = math.MaxUint32
+	unit.DamageSource = marker
+	unit.DamageType = math.MaxUint32
 	unit.BuffsDur[16] = 1
 	unit.BuffsPower[16] = 0xff
 
@@ -259,8 +259,8 @@ func TestUnitBuffUpdate4FF620ServerBindingDeathMetadataAndAudio(t *testing.T) {
 	s.UnitBuffUpdate4FF620(unit, UnitBuffUpdateRuntime4FF620{
 		DamageClear: func(got *Object, damage int32) {
 			damageCalls++
-			if got != unit || damage != 9999999 || unit.Obj130 != nil || unit.Field131 != 13 {
-				t.Fatalf("damage callback = unit:%p damage:%d metadata:%p/%d", got, damage, unit.Obj130, unit.Field131)
+			if got != unit || damage != 9999999 || unit.DamageSource != nil || unit.DamageType != 13 {
+				t.Fatalf("damage callback = unit:%p damage:%d metadata:%p/%d", got, damage, unit.DamageSource, unit.DamageType)
 			}
 		},
 		IncrementElimDeath: func(*Object) { t.Fatal("non-player incremented elimination death") },
@@ -272,8 +272,8 @@ func TestUnitBuffUpdate4FF620ServerBindingDeathMetadataAndAudio(t *testing.T) {
 			got.BuffsPower[16] = 0xee
 		},
 	})
-	if damageCalls != 1 || unit.Obj130 != nil || unit.Field131 != 13 || unit.BuffsPower[16] != 0 {
-		t.Fatalf("death state = calls:%d obj130:%p type:%d power:%d", damageCalls, unit.Obj130, unit.Field131, unit.BuffsPower[16])
+	if damageCalls != 1 || unit.DamageSource != nil || unit.DamageType != 13 || unit.BuffsPower[16] != 0 {
+		t.Fatalf("death state = calls:%d obj130:%p type:%d power:%d", damageCalls, unit.DamageSource, unit.DamageType, unit.BuffsPower[16])
 	}
 	if len(s.Audio.delayedObj) != 1 {
 		t.Fatalf("queued audio events = %d, want expiration sound", len(s.Audio.delayedObj))

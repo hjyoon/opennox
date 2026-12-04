@@ -25,7 +25,7 @@ func TestPlayerDamageWorldExplosionTail4E17B0ArmorAndProtection(t *testing.T) {
 				handled, result := playerDamagePlayerWeaponlessExplosionTail4E17B0(target, source, target.UpdateDataPlayer(), .5, 30, object.DamageExplosion, r)
 				marker, typ, carry := damageMeleeMarker4E17B0(target)
 				if !handled || !result || target.HealthData.Cur != wantHP || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 ||
-					target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != 7 || target.Frame134 != 1400 {
+					target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
 					t.Fatalf("handled/result=%t/%t HP=%d/%d armor=%d marker=%d/%d carry=%g", handled, result, target.HealthData.Cur, wantHP, armor.HealthData.Cur, marker, typ, carry)
 				}
 			})
@@ -81,7 +81,7 @@ func TestPlayerDamageWorldExplosionTail4E17B0KeepsUnitRecordGuard(t *testing.T) 
 		r := damageFlameRuntime4E17B0(t, 0)
 		reason := ""
 		r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
-		if h, result := playerDamagePlayerWeaponlessExplosionTail4E17B0(target, source, target.UpdateDataPlayer(), 0, 30, object.DamageExplosion, r); h || result || reason == "" || target.HealthData.Cur != 200 || target.Obj130 != nil {
+		if h, result := playerDamagePlayerWeaponlessExplosionTail4E17B0(target, source, target.UpdateDataPlayer(), 0, 30, object.DamageExplosion, r); h || result || reason == "" || target.HealthData.Cur != 200 || target.DamageSource != nil {
 			t.Fatalf("unsupported class=%x reached HP or lost diagnostic", class)
 		}
 	}

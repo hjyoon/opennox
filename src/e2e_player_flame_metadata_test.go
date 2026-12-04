@@ -23,9 +23,9 @@ func TestE2EPlayerFlameMetadata(t *testing.T) {
 			u.Field75 = math.Float32bits(float32(object.DamageFlame))
 		}, false},
 		{"wrong marker state", func(_ *server.Object, u *server.PlayerUpdateData) { u.Field76 = 1 }, false},
-		{"wrong attribution", func(p *server.Object, _ *server.PlayerUpdateData) { p.Obj130 = &server.Object{} }, false},
-		{"wrong damage type", func(p *server.Object, _ *server.PlayerUpdateData) { p.Field131 = uint32(object.DamageImpale) }, false},
-		{"wrong hit position", func(p *server.Object, _ *server.PlayerUpdateData) { p.Pos132 = types.Ptf(1, 2) }, false},
+		{"wrong attribution", func(p *server.Object, _ *server.PlayerUpdateData) { p.DamageSource = &server.Object{} }, false},
+		{"wrong damage type", func(p *server.Object, _ *server.PlayerUpdateData) { p.DamageType = uint32(object.DamageImpale) }, false},
+		{"wrong hit position", func(p *server.Object, _ *server.PlayerUpdateData) { p.DamageOrigin = types.Ptf(1, 2) }, false},
 		{"nil update", func(p *server.Object, _ *server.PlayerUpdateData) { p.UpdateData = nil }, false},
 		{"non-player layout", func(p *server.Object, _ *server.PlayerUpdateData) { p.ObjClass = object.ClassMonster }, false},
 	} {
@@ -34,7 +34,7 @@ func TestE2EPlayerFlameMetadata(t *testing.T) {
 			update := &server.PlayerUpdateData{Field75: uint32(object.DamageFlame), Field76: 2}
 			player := &server.Object{
 				ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update),
-				Obj130: flame, Field131: uint32(object.DamageFlame), Pos132: flame.PrevPos,
+				DamageSource: flame, DamageType: uint32(object.DamageFlame), DamageOrigin: flame.PrevPos,
 				HealthData: &server.HealthData{Cur: 147, Max: 150},
 			}
 			tc.mutate(player, update)

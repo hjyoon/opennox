@@ -148,7 +148,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	if query == 0 && !cleanup {
 		s.Objs.AddToUpdatable(unit)
 	}
-	if s.Types.ByID("ScorchMarkFloorMediumA") != nil || unit.ObjOwner != nil || unit.Obj130 != nil || s.Players.FirstUnit() != nil {
+	if s.Types.ByID("ScorchMarkFloorMediumA") != nil || unit.ObjOwner != nil || unit.DamageSource != nil || s.Players.FirstUnit() != nil {
 		t.Fatal("isolated native service boundaries changed")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff || uintptr(unsafe.Pointer(definition)) <= 0xffffffff || uintptr(unsafe.Pointer(&waypoints[0])) <= 0xffffffff) {

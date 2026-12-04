@@ -31,14 +31,14 @@ func TestDefaultDamagePlayerCloudPoison4E0B30SignedTail(t *testing.T) {
 						GameplayFlag1: func() bool { return true },
 						IsEnemy:       func(*Object, *Object) bool { events = append(events, "enemy"); return enemy },
 						BuffOff: func(got *Object, id EnchantID) {
-							if got != v || id != 0 || v.Pos132 != position {
+							if got != v || id != 0 || v.DamageOrigin != position {
 								t.Fatal("visibility/position order")
 							}
 							events = append(events, "buff")
 						},
 						MonsterHasHitSound: func(*Object) bool { events = append(events, "lookup"); return false },
 						DefaultDamageSound: func(got, attack *Object) {
-							if got != v || attack != w || v.Obj130 != w || v.Field131 != 5 || v.Frame134 != 1400 {
+							if got != v || attack != w || v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1400 {
 								t.Fatal("sound/attribution order")
 							}
 							events = append(events, "sound")

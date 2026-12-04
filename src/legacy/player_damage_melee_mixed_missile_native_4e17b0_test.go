@@ -100,7 +100,7 @@ func TestPlayerDamageMeleeMixedMissileNativeDamage4E17B0(t *testing.T) {
 									weapon.ObjOwner = nil
 								}
 								target.Damage = srv.Types.ByID("NativeMeleeMixedMissile" + callback).Damage
-								target.Field38, target.Frame134, target.Obj130, target.Pos132 = 0, 77, nil, types.Ptf(29, 31)
+								target.Field38, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
 								var carry, marker, kindField *uint32
 								if kind == "player" {
 									u := target.UpdateDataPlayer()
@@ -169,10 +169,10 @@ func TestPlayerDamageMeleeMixedMissileNativeDamage4E17B0(t *testing.T) {
 									}
 								}
 								if blocked {
-									if target.Field38 != 0 || target.Frame134 != 77 || target.Obj130 != nil || target.Pos132 != types.Ptf(29, 31) {
+									if target.Field38 != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 										t.Fatal("GodMode crossed HP/attribution boundary")
 									}
-								} else if target.Field38 != wantSync || target.Frame134 != 1400 || target.Obj130 != weapon || target.Pos132 != attacker.PrevPos || target.Field131 != uint32(typ) {
+								} else if target.Field38 != wantSync || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != attacker.PrevPos || target.DamageType != uint32(typ) {
 									t.Fatal("native player-source attribution/HP sync")
 								}
 								runtime.KeepAlive(target)
@@ -283,7 +283,7 @@ func TestPlayerDamageMeleeMixedMissileImmunityNative4E17B0(t *testing.T) {
 					player = nil
 					weapon.ObjOwner = nil
 				}
-				target.Obj130, target.Pos132, target.Frame134 = player, types.Ptf(29, 31), 77
+				target.DamageSource, target.DamageOrigin, target.DamageFrame = player, types.Ptf(29, 31), 77
 				ud := target.UpdateDataMonster()
 				ud.Field518, ud.Field1 = math.Float32bits(.5), math.Float32bits(.25)
 				ud.Field523_2, ud.Field523_3 = 0x11, 0xab
@@ -312,7 +312,7 @@ func TestPlayerDamageMeleeMixedMissileImmunityNative4E17B0(t *testing.T) {
 					t.Fatal("distinct weapon timestamp changed")
 				}
 				if len(row.Forward) == 0 {
-					if target.Field38 != 0 || target.Obj130 != player || target.Pos132 != types.Ptf(29, 31) || target.Frame134 != 77 {
+					if target.Field38 != 0 || target.DamageSource != player || target.DamageOrigin != types.Ptf(29, 31) || target.DamageFrame != 77 {
 						t.Fatal("immune NPC crossed attribution/HP boundary")
 					}
 				} else {
@@ -320,7 +320,7 @@ func TestPlayerDamageMeleeMixedMissileImmunityNative4E17B0(t *testing.T) {
 					if mode.nilHP {
 						wantSync = 0
 					}
-					if target.Field38 != wantSync || target.Obj130 != weapon || target.Pos132 != types.Ptf(row.Position[0], row.Position[1]) || target.Frame134 != 1400 || target.Field131 != uint32(row.Type) {
+					if target.Field38 != wantSync || target.DamageSource != weapon || target.DamageOrigin != types.Ptf(row.Position[0], row.Position[1]) || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
 						t.Fatal("monster-source NPC attribution/HP sync")
 					}
 				}
@@ -382,7 +382,7 @@ func TestDefaultDamageMeleeMixedMissilePoisonShockNativeHP4E0B30(t *testing.T) {
 					target.Buffs, actor.Buffs, weapon.Buffs = 0, 0, 0
 					actor.TeamVal.ID, target.TeamVal.ID, weapon.TeamVal.ID = 1, 2, 1
 					target.ObjSubClass = 0x210
-					target.Field38, target.Frame134, target.Obj130, target.Pos132 = 0, 77, nil, types.Ptf(29, 31)
+					target.Field38, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
 					u := target.UpdateDataMonster()
 					u.Field547, u.Field546 = 99, 77
 					if shock {
@@ -419,7 +419,7 @@ func TestDefaultDamageMeleeMixedMissilePoisonShockNativeHP4E0B30(t *testing.T) {
 							wantStates = 1
 						}
 					}
-					if !ok || strings.Contains(diagnostics.String(), "not ported") || target.HealthData.Cur != 200 || actor.HealthData.Cur != wantHP || states != wantStates || target.HasEnchant(server.ENCHANT_SHOCK) || u.Field547 != 0 || u.Field546 != 77 || u.StatusFlags != 0 || target.Field38 != wantSync || target.Frame134 != 77 || target.Obj130 != nil || target.Pos132 != types.Ptf(29, 31) {
+					if !ok || strings.Contains(diagnostics.String(), "not ported") || target.HealthData.Cur != 200 || actor.HealthData.Cur != wantHP || states != wantStates || target.HasEnchant(server.ENCHANT_SHOCK) || u.Field547 != 0 || u.Field546 != 77 || u.StatusFlags != 0 || target.Field38 != wantSync || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 						t.Fatalf("native Shock/immunity result=%t source HP=%d/%d victim HP=%d marker=%d/%d states=%d/%d sync=%x/%x log=%s", ok, actor.HealthData.Cur, wantHP, target.HealthData.Cur, u.Field547, u.Field546, states, wantStates, target.Field38, wantSync, diagnostics.String())
 					}
 					runtime.KeepAlive(target)

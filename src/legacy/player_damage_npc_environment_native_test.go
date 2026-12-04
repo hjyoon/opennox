@@ -50,7 +50,7 @@ func TestPlayerDamageNPCEnvironmentNativeCallback(t *testing.T) {
 					if !objectDamageDispatchCallNative(target, source, weapon, 9, typ) || target.HealthData.Cur != wantHP || ud.Field1 != math.Float32bits(wantCarry) {
 						t.Fatalf("C NPC environment hit=%d HP=%d/%d carry=%x/%x", hit, target.HealthData.Cur, wantHP, ud.Field1, math.Float32bits(wantCarry))
 					}
-					if !(hazard == "lava" && immune) && (target.Obj130 != weapon || target.Field131 != uint32(typ) || target.Frame134 != 1400 || target.Field38 != math.MaxUint32 || ud.Field547 != 2 || ud.Field546 != uint32(typ)) {
+					if !(hazard == "lava" && immune) && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 || ud.Field547 != 2 || ud.Field546 != uint32(typ)) {
 						t.Fatal("NPC environment attribution")
 					}
 					if hazard == "lava" && ud.StatusFlags&object.MonStatusOnFire == 0 {

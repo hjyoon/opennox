@@ -50,7 +50,7 @@ func TestPlayerDamageNative4E17B0MissileFlameShieldMarker(t *testing.T) {
 				return true
 			}
 			if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageFlame, r); !h || result || target.HealthData.Cur != 200 ||
-				shield.HealthData.Cur != 6 || target.Obj130 != nil || ud.Field76 != wantMarker || ud.Field75 != wantKind {
+				shield.HealthData.Cur != 6 || target.DamageSource != nil || ud.Field76 != wantMarker || ud.Field75 != wantKind {
 				t.Fatal("shield block reached FLAME HP/armor pass")
 			}
 		})

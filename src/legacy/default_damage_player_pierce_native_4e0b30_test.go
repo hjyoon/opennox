@@ -48,7 +48,7 @@ func TestDefaultDamagePlayerPierceNativeCallback4E0B30(t *testing.T) {
 				// The real C damage dispatcher enters the registered production
 				// DefaultDamage handler and unmodified UnitSetHP.
 				if !objectDamageDispatchCallNative(target, source, arrow, 3, object.DamageImpale) || target.HealthData.Cur != wantHP ||
-					ud.Field547 != 1 || ud.Field546 != 529 || target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != srv.Frame() || target.Pos132 != wantPos {
+					ud.Field547 != 1 || ud.Field546 != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() || target.DamageOrigin != wantPos {
 					t.Fatalf("C entry hit=%d HP=%d marker=%d/%d", hit, target.HealthData.Cur, ud.Field547, ud.Field546)
 				}
 			}

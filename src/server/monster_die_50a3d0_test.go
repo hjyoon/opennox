@@ -181,7 +181,7 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 		serverHandle: s.handle,
 	}
 	questPlayer.PlayerUnit = questKiller
-	unit.Obj130 = awardKiller
+	unit.DamageSource = awardKiller
 
 	var events []string
 	record := func(event string) { events = append(events, event) }
@@ -249,7 +249,7 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 		if got != awardKiller {
 			t.Fatalf("AwardSoloKill = %p, want %p", got, awardKiller)
 		}
-		unit.Obj130 = questKiller
+		unit.DamageSource = questKiller
 	}
 	runtime.CreditQuestKill = func(got *Object) {
 		record("credit")

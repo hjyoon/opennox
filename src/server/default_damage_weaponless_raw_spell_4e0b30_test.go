@@ -32,8 +32,8 @@ func TestDefaultDamageWorld4E0B30WeaponlessRawSpellPairs(t *testing.T) {
 					r.FireProtection = func(*Object) float64 { t.Fatal("raw spell used fire protection"); return 1 }
 					r.ElectricProtection = func(*Object) float64 { t.Fatal("raw spell used electric protection"); return 1 }
 					if !DefaultDamageWorld4E0B30(target, source, nil, 25, typ, r) || target.HealthData.Cur != 175 || source.HealthData.Cur != 200 ||
-						target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 1400 {
-						t.Fatalf("raw spell HP/source/type/frame=%d/%p/%d/%d", target.HealthData.Cur, target.Obj130, target.Field131, target.Frame134)
+						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
+						t.Fatalf("raw spell HP/source/type/frame=%d/%p/%d/%d", target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame)
 					}
 					if to != "player" {
 						ud := target.UpdateDataMonster()
@@ -66,8 +66,8 @@ func TestDefaultDamageWorld4E0B30WeaponlessRawSpellNilAndSigned(t *testing.T) {
 							}
 							gotDamage, calls = raw, calls+1
 						}
-						if !DefaultDamageWorld4E0B30(target, source, nil, damage, typ, r) || calls != 1 || gotDamage != damage || target.Obj130 != source {
-							t.Fatalf("raw tail calls/damage/source=%d/%d/%p", calls, gotDamage, target.Obj130)
+						if !DefaultDamageWorld4E0B30(target, source, nil, damage, typ, r) || calls != 1 || gotDamage != damage || target.DamageSource != source {
+							t.Fatalf("raw tail calls/damage/source=%d/%d/%p", calls, gotDamage, target.DamageSource)
 						}
 					})
 				}
@@ -124,7 +124,7 @@ func TestDefaultDamageWorld4E0B30WeaponlessRawSpellLateDefense(t *testing.T) {
 				}
 				r.DefaultDamageSound = func(*Object, *Object) { events = append(events, "sound") }
 				r.ShieldReduce = func(got *Object, raw *int32, gotType object.DamageType, gotSource *Object) {
-					if got != target || *raw != 11 || gotType != typ || gotSource != source || target.Obj130 != source {
+					if got != target || *raw != 11 || gotType != typ || gotSource != source || target.DamageSource != source {
 						t.Fatal("wrong Shield context")
 					}
 					events = append(events, "shield")

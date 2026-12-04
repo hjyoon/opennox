@@ -187,15 +187,15 @@ func (f *e2eFistUnitFixture) observeUnitHit() bool {
 			}
 		}
 		f.hitHP = f.health - uint16(f.expectedDamage)
-		if f.prop.HealthData.Cur != f.hitHP || f.prop.Obj130 != f.fist || f.prop.Field131 != uint32(object.DamageCrush) ||
+		if f.prop.HealthData.Cur != f.hitHP || f.prop.DamageSource != f.fist || f.prop.DamageType != uint32(object.DamageCrush) ||
 			marker != 1 || markerType != uint32(f.fist.TypeInd) || math.Abs(float64(carry-f.expectedCarry)) > 1e-6 {
 			e2eError(fmt.Errorf("Fist unit hit mismatch: direction=%s level=%d HP=%d->%d want=%d weapon=%p/%p marker=%d/%d carry=%g/%g",
-				f.direction, f.level, f.health, f.prop.HealthData.Cur, f.hitHP, f.prop.Obj130, f.fist, marker, markerType, carry, f.expectedCarry))
+				f.direction, f.level, f.health, f.prop.HealthData.Cur, f.hitHP, f.prop.DamageSource, f.fist, marker, markerType, carry, f.expectedCarry))
 			return true
 		}
 		f.seenHit = true
 		e2eLog.Printf("FIST UNIT HIT: direction=%s level=%d health=%d->%d damage=%d attribution=%p type=%d marker=%d/%d carry=%g elapsed=%d",
-			f.direction, f.level, f.health, f.hitHP, f.expectedDamage, f.prop.Obj130, f.prop.Field131, marker, markerType, carry, noxServer.Frame()-f.frame)
+			f.direction, f.level, f.health, f.hitHP, f.expectedDamage, f.prop.DamageSource, f.prop.DamageType, marker, markerType, carry, noxServer.Frame()-f.frame)
 	}
 	if f.prop.HealthData.Cur < f.hitHP {
 		e2eError(fmt.Errorf("Fist unit took additional damage after its verified collision: %d->%d", f.hitHP, f.prop.HealthData.Cur))

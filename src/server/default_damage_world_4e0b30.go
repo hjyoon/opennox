@@ -234,13 +234,13 @@ func DefaultDamageWorld4E0B30(
 			return true
 		}
 		if weapon != nil {
-			target.Obj130 = weapon
+			target.DamageSource = weapon
 		} else {
-			target.Obj130 = source
+			target.DamageSource = source
 		}
-		target.Field131 = uint32(typ)
+		target.DamageType = uint32(typ)
 		// 004E0BEA reads after IsZombie and the attribution/type stores.
-		target.Frame134 = currentFrame()
+		target.DamageFrame = currentFrame()
 		return true
 	}
 	// Shock Glyph supplies the caster as BOTH source and weapon. Keep that
@@ -886,15 +886,15 @@ func DefaultDamageWorld4E0B30(
 		}
 	}
 	if source == nil {
-		target.Pos132 = types.Pointf{}
+		target.DamageOrigin = types.Pointf{}
 	} else if weapon != nil {
 		if weapon.Class().HasAny(object.ClassWeapon | object.ClassWand) {
-			target.Pos132 = source.PrevPos
+			target.DamageOrigin = source.PrevPos
 		} else {
-			target.Pos132 = weapon.PrevPos
+			target.DamageOrigin = weapon.PrevPos
 		}
 	} else {
-		target.Pos132 = source.PrevPos
+		target.DamageOrigin = source.PrevPos
 	}
 	// 004E0ED4 tests only the MONSTER class, not the scripted-NPC subclass.
 	// A distinct weapon records its type before BuffOff and the injured latch.
@@ -933,17 +933,17 @@ func DefaultDamageWorld4E0B30(
 		})
 	}
 	if weapon != nil {
-		target.Obj130 = weapon
+		target.DamageSource = weapon
 	} else {
-		target.Obj130 = source
+		target.DamageSource = source
 	}
 	// 004E0F91/004E0FAA reload class/update after late Defend; the entry
 	// latch reset must not retain a stale Monster update for these stores.
 	injuredMonster := target.Class().Has(object.ClassMonster)
-	target.Field131 = uint32(typ)
+	target.DamageType = uint32(typ)
 	// 004E0F9A is after late Defend and before the injured/update stores;
 	// pre-Damage, sound and Shield must not replay this timestamp.
-	target.Frame134 = currentFrame()
+	target.DamageFrame = currentFrame()
 	if injuredMonster {
 		update := target.UpdateDataMonster()
 		update.StatusFlags |= object.MonStatusInjured

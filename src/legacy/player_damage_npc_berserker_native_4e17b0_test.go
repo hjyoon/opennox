@@ -34,8 +34,8 @@ func TestPlayerDamageNPCBerserkerNativeCallback4E17B0(t *testing.T) {
 		// DefaultDamage and UnitSetHP. Only fixture memory is pinned; no HP,
 		// damage, armor or collision callback is replaced.
 		if !objectDamageDispatchCallNative(target, source, source, 3, object.DamageCrush) || target.HealthData.Cur != wantHP ||
-			ud.Field547 != 2 || ud.Field546 != uint32(object.DamageCrush) || target.Obj130 != source ||
-			target.Field131 != uint32(object.DamageCrush) || target.Frame134 != srv.Frame() ||
+			ud.Field547 != 2 || ud.Field546 != uint32(object.DamageCrush) || target.DamageSource != source ||
+			target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != srv.Frame() ||
 			*source != beforeSource || *playerUD != beforeUD || *player != beforePlayer {
 			t.Fatalf("C entry charge=%d HP=%d marker=%d/%d", hit, target.HealthData.Cur, ud.Field547, ud.Field546)
 		}

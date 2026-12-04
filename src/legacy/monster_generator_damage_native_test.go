@@ -134,7 +134,7 @@ func (v *generatorDamageArena) state() generatorDamageState {
 		if o.HealthData != nil && h < 0 || o.UpdateData != nil && u < 0 {
 			panic("unmapped native generator link")
 		}
-		s.Objects[i] = generatorDamageObjectState{uint32(o.ObjFlags), o.Field5, [2]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y)}, o.Frame134, h, u}
+		s.Objects[i] = generatorDamageObjectState{uint32(o.ObjFlags), o.Field5, [2]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y)}, o.DamageFrame, h, u}
 	}
 	for i, h := range v.health {
 		s.Health[i] = [3]uint16{h.Cur, h.Field2, h.Max}
@@ -269,7 +269,7 @@ func (v *generatorDamageArena) run(t *testing.T, route int, c generatorDamageCas
 			case "health":
 				u.HealthData = v.health[m.Value]
 			case "effect-frame":
-				u.Frame134 = m.Value
+				u.DamageFrame = m.Value
 			default:
 				i := int(m.Action[len(m.Action)-1] - '0')
 				if strings.HasPrefix(m.Action, "health-cur-") {
@@ -384,7 +384,7 @@ func (v *generatorDamageArena) run(t *testing.T, route int, c generatorDamageCas
 
 func TestMonsterGeneratorDamageNativeLayout(t *testing.T) {
 	o, h, u := server.Object{}, server.HealthData{}, server.MonsterGenUpdateData{}
-	want := [19]uintptr{unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.Field5), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.Frame134), unsafe.Offsetof(o.HealthData), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.Damage), unsafe.Sizeof(h), unsafe.Offsetof(h.Cur), unsafe.Offsetof(h.Max), unsafe.Sizeof(u), unsafe.Offsetof(u.Field48), unsafe.Offsetof(u.FuncInd52), unsafe.Sizeof(server.ScriptCallback{}), unsafe.Offsetof(h.Field2), unsafe.Sizeof(types.Pointf{}), unsafe.Offsetof(types.Pointf{}.Y)}
+	want := [19]uintptr{unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.Field5), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.DamageFrame), unsafe.Offsetof(o.HealthData), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.Damage), unsafe.Sizeof(h), unsafe.Offsetof(h.Cur), unsafe.Offsetof(h.Max), unsafe.Sizeof(u), unsafe.Offsetof(u.Field48), unsafe.Offsetof(u.FuncInd52), unsafe.Sizeof(server.ScriptCallback{}), unsafe.Offsetof(h.Field2), unsafe.Sizeof(types.Pointf{}), unsafe.Offsetof(types.Pointf{}.Y)}
 	if got := cfixture.GeneratorDamageLayoutC(); got != want || got[0] > unsafe.Sizeof(o) {
 		t.Fatalf("independent C/native Go shared layouts got%v want%v", got, want)
 	}

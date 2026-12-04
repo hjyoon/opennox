@@ -177,11 +177,11 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 		}
 		switch item.source {
 		case 0, 1:
-			units[0].Obj130 = units[item.source]
+			units[0].DamageSource = units[item.source]
 		case 3:
-			units[0].Obj130 = monster
+			units[0].DamageSource = monster
 		case 4:
-			units[0].Obj130 = ownedAttack
+			units[0].DamageSource = ownedAttack
 		}
 		for slot := 0; slot < 6; slot++ {
 			*memmap.PtrUint16(0x5D4594, 3488+2*uintptr(slot)) = item.limit

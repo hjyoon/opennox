@@ -37,9 +37,9 @@ func TestPlayerDamageSourceLessPhysicalNativeCallback4E17B0(t *testing.T) {
 				wantHP, wantCarry = 193, 0
 			}
 			if !objectDamageDispatchCallNative(target, nil, nil, 9, typ) || target.HealthData.Cur != wantHP ||
-				target.Field38 != math.MaxUint32 || target.Obj130 != nil || target.Pos132 != (types.Pointf{}) || target.Field131 != uint32(typ) || target.Frame134 != 1400 ||
+				target.Field38 != math.MaxUint32 || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageType != uint32(typ) || target.DamageFrame != 1400 ||
 				ud.Field76 != 2 || ud.Field75 != uint32(typ) || ud.Field21 != math.Float32bits(wantCarry) {
-				t.Fatalf("C->PlayerDamage->DefaultDamage->UnitSetHP type=%d HP=%d/%d marker=%d/%d carry=%x attribution=%p", typ, target.HealthData.Cur, wantHP, ud.Field76, ud.Field75, ud.Field21, target.Obj130)
+				t.Fatalf("C->PlayerDamage->DefaultDamage->UnitSetHP type=%d HP=%d/%d marker=%d/%d carry=%x attribution=%p", typ, target.HealthData.Cur, wantHP, ud.Field76, ud.Field75, ud.Field21, target.DamageSource)
 			}
 			runtime.KeepAlive(npc)
 			runtime.KeepAlive(target)

@@ -48,9 +48,9 @@ func TestDefaultDamagePlayerWeaponlessExplosionNativeCallback4E0B30(t *testing.T
 			}
 			for hit, wantHP := range []uint16{191, 182, 173} {
 				if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP ||
-					target.Field38 != math.MaxUint32 || target.Obj130 != source || target.Pos132 != wantPos || target.Field131 != 7 || target.Frame134 != 1400 ||
+					target.Field38 != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != wantPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
 					ud.Field76 != 99 || ud.Field75 != 77 || ud.Field21 != math.Float32bits(0.25) || ud.Field57 != math.Float32bits(0.5) {
-					t.Fatalf("C->DefaultDamage weapon-less EXPLOSION hit=%d HP=%d sync=%x source=%p marker=%d/%d carry=%#x", hit, target.HealthData.Cur, target.Field38, target.Obj130, ud.Field76, ud.Field75, ud.Field21)
+					t.Fatalf("C->DefaultDamage weapon-less EXPLOSION hit=%d HP=%d sync=%x source=%p marker=%d/%d carry=%#x", hit, target.HealthData.Cur, target.Field38, target.DamageSource, ud.Field76, ud.Field75, ud.Field21)
 				}
 			}
 			t.Logf("C->DefaultDamage->UnitSetHP: target=%p source=%p HP=200->191->182->173; prefix untouched", target, source)

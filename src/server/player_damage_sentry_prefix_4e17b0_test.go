@@ -402,8 +402,8 @@ func TestPlayerDamageSentryPrefixLiveHurtFault4E17B0(t *testing.T) {
 				if fault == "missing-service" {
 					want = "unsupported live player hurt-state service"
 				}
-				if !h || !result || reason != want || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || target.Obj130 != weapon || target.Field131 != uint32(object.DamageZapRay) || target.Frame134 != 700 {
-					t.Fatalf("live fault=%t/%t reason=%s marker=%d/%d attribution=%p hp=%d", h, result, reason, cached.Field76, cached.Field75, target.Obj130, hp)
+				if !h || !result || reason != want || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || target.DamageSource != weapon || target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 700 {
+					t.Fatalf("live fault=%t/%t reason=%s marker=%d/%d attribution=%p hp=%d", h, result, reason, cached.Field76, cached.Field75, target.DamageSource, hp)
 				}
 			}
 		})
@@ -420,7 +420,7 @@ func TestPlayerDamageSentryPrefixLiveClassBoundary4E17B0(t *testing.T) {
 				r.DamageClear = func(*Object, int32) { hp++ }
 				r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 				h, result := PlayerDamageNative4E17B0(target, source, weapon, 19, object.DamageZapRay, r)
-				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || cached.Field21 != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.Obj130 != nil || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || cached.Field21 != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.DamageSource != nil || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
 					t.Fatalf("live class=%v handled=%t/%t reason=%s hp=%d marker=%d/%d", class, h, result, reason, hp, cached.Field76, cached.Field75)
 				}
 			})

@@ -211,7 +211,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						panic("foreign player")
 					}
 					for i := range objs {
-						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Buffs: in.Buffs[i], Frame134: in.DamageFrames[i], UpdateData: updates[in.Updates[i]], Field38: in.SyncFlags[i]}
+						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: updates[in.Updates[i]], Field38: in.SyncFlags[i]}
 						objs[i].TeamVal.ID = TeamID(in.TeamIDs[i])
 						if in.Health[i] != 0 {
 							objs[i].HealthData = &health[i]
@@ -269,7 +269,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 							if o.HealthData != nil {
 								s.Health[i] = 1
 							}
-							s.DamageFrames[i] = o.Frame134
+							s.DamageFrames[i] = o.DamageFrame
 							s.Updates[i] = ui(o.UpdateData)
 							s.Mana[i] = pd(i).ManaCur
 							s.Maximum[i] = pd(i).ManaMax

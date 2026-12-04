@@ -1181,7 +1181,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 		}
 	}
 	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
-		obj.Obj130 = nil
+		obj.DamageSource = nil
 		if legacy.Nox_xxx_isUnit_4E5B50(obj) != 0 && obj.Class().Has(object.ClassMonster) {
 			ud := obj.UpdateDataMonster()
 			ud.ScriptEnemySighted.Func = -1

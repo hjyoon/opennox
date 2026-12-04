@@ -71,7 +71,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpactNative4E17B0CRecords(t *testin
 				*au = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(.375)}
 				*hp = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
 				v.TypeInd, v.ObjClass, v.ObjSubClass, v.Material = 71, object.ClassMonster|object.ClassComplex, 0x11012, 0x4000
-				v.UpdateData, v.HealthData, v.Frame134 = unsafe.Pointer(u), hp, 77
+				v.UpdateData, v.HealthData, v.DamageFrame = unsafe.Pointer(u), hp, 77
 				a.TypeInd, a.ObjClass, a.ObjSubClass, a.UpdateData = 1339, object.ClassMonster|object.ClassComplex, 0x70001, unsafe.Pointer(au)
 				a.PrevPos = types.Ptf(101, 103)
 				w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjOwner = 525, object.ClassSimple|object.ClassMissile, 0, a
@@ -99,7 +99,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpactNative4E17B0CRecords(t *testin
 				}
 				if !objectDamageDispatchCallNative(v, a, w, raw, object.DamageImpact) || hp.Cur != uint16(2000-effective) || hp.Field2 != 2000 || hp.Max != 2000 ||
 					u.Field1 != carry || u.Field518 != math.Float32bits(absorption) || u.Field547 != 1 || u.Field546 != 525 || u.Field523_2 != 88 ||
-					!u.StatusFlags.Has(object.MonStatusInjured) || v.Obj130 != w || v.Pos132 != w.PrevPos || v.Field131 != 11 || v.Frame134 != 1400 ||
+					!u.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 11 || v.DamageFrame != 1400 ||
 					*a != beforeA || *au != beforeAU || *w != beforeW {
 					t.Fatalf("C->NPC stone raw=%d armor=%g HP=%d effective=%d carry=%g marker=%d/%d source/projectile unchanged=%t/%t/%t", raw, absorption, hp.Cur, effective, math.Float32frombits(u.Field1), u.Field547, u.Field546, *a == beforeA, *au == beforeAU, *w == beforeW)
 				}

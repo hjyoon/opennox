@@ -47,7 +47,7 @@ func TestPlayerDamageSelfArrow4E17B0ArmorAndDefaultHP(t *testing.T) {
 					}
 					marker, kind, carry := damageMeleeMarker4E17B0(v)
 					if marker != 2 || kind != 3 || carry != []float32{0.25, 0.5, -0.25}[hit] ||
-						v.Obj130 != w || v.Pos132 != w.PrevPos || v.Field131 != 3 || *w != before {
+						v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 3 || *w != before {
 						t.Fatalf("self-arrow marker=%d/%d carry=%g", marker, kind, carry)
 					}
 				}

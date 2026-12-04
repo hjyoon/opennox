@@ -79,7 +79,7 @@ type FumbleCastRuntime52C060 struct {
 
 // CastFumble52C060 retains the spell-selector signature and uses the existing
 // native drop, physics and owner services. Unlike Wink, Fumble does not clear
-// ball flags/Obj130 or send a ball-status message. Selector one emits the
+// ball flags/DamageSource or send a ball-status message. Selector one emits the
 // effect sound on the live target, not a cast sound on the audio owner.
 func (s *Server) CastFumble52C060(id int32, _ *Object, _ *Object, caster *Object, arg *SpellAcceptArg, _ int32, runtime FumbleCastRuntime52C060) int32 {
 	return fumbleCast52C060(id, caster, arg, fumbleCastDeps52C060{

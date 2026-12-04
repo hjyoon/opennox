@@ -38,8 +38,8 @@ func TestPlayerDamageArmedExplosion4E17B0RepeatedHP(t *testing.T) {
 							t.Fatalf("hit %d handled/result=%t/%t", hit, h, result)
 						}
 						mark, kind, carry := damageMeleeMarker4E17B0(v)
-						if v.HealthData.Cur != want || mark != 1 || kind != uint32(w.TypeInd) || v.Obj130 != w || v.Pos132 != a.PrevPos || v.Field131 != 7 || carry != []float32{.5, 0, .5}[hit] {
-							t.Fatalf("hit %d HP=%d/%d marker=%d/%d carry=%g type=%d", hit, v.HealthData.Cur, want, mark, kind, carry, v.Field131)
+						if v.HealthData.Cur != want || mark != 1 || kind != uint32(w.TypeInd) || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || carry != []float32{.5, 0, .5}[hit] {
+							t.Fatalf("hit %d HP=%d/%d marker=%d/%d carry=%g type=%d", hit, v.HealthData.Cur, want, mark, kind, carry, v.DamageType)
 						}
 					}
 				})

@@ -32,9 +32,9 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpact4E17B0Carry(t *testing.T) {
 			t.Fatalf("hit%d handled/result=%t/%t", i, handled, result)
 		}
 		if v.HealthData.Cur != wantHP || u.Field1 != original.Carry ||
-			u.Field547 != 1 || u.Field546 != 525 || v.Obj130 != w || v.Pos132 != w.PrevPos ||
-			v.Field131 != uint32(object.DamageImpact) || v.Frame134 != 1400 {
-			t.Fatalf("hit%d HP=%d carry=%g marker=%d/%d attribution=%p pos=%v", i, v.HealthData.Cur, math.Float32frombits(u.Field1), u.Field547, u.Field546, v.Obj130, v.Pos132)
+			u.Field547 != 1 || u.Field546 != 525 || v.DamageSource != w || v.DamageOrigin != w.PrevPos ||
+			v.DamageType != uint32(object.DamageImpact) || v.DamageFrame != 1400 {
+			t.Fatalf("hit%d HP=%d carry=%g marker=%d/%d attribution=%p pos=%v", i, v.HealthData.Cur, math.Float32frombits(u.Field1), u.Field547, u.Field546, v.DamageSource, v.DamageOrigin)
 		}
 	}
 	// The real DefaultDamage enemy-hit tail records the attacking monster's

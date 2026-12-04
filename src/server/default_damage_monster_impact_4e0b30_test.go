@@ -37,13 +37,13 @@ func TestDefaultDamageMonsterSelfImpact4E0B30(t *testing.T) {
 						v.UpdateDataMonster().Field547 = 99
 					}
 					r.BuffOff = func(target *Object, enchant EnchantID) {
-						if target != v || enchant != 0 || v.Pos132 != a.PrevPos {
+						if target != v || enchant != 0 || v.DamageOrigin != a.PrevPos {
 							t.Fatal("position/visibility order")
 						}
 						events = append(events, "buff")
 					}
 					r.MonsterHasHitSound = func(source *Object) bool {
-						if source != a || v.Obj130 != a || v.Field131 != 11 || v.Frame134 != 1400 {
+						if source != a || v.DamageSource != a || v.DamageType != 11 || v.DamageFrame != 1400 {
 							t.Fatal("sound/attribution order")
 						}
 						events = append(events, "lookup")
@@ -120,7 +120,7 @@ func TestDefaultDamageMonsterSelfImpactFriendlyGates4E0B30(t *testing.T) {
 				r.IsEnemy = func(*Object, *Object) bool { return false }
 				r.BuffOff = func(*Object, EnchantID) { t.Fatal("friendly hit reached BuffOff") }
 				r.DamageClear = func(*Object, int32) { t.Fatal("friendly hit damaged HP") }
-				if !DefaultDamageWorld4E0B30(v, a, a, 40, object.DamageImpact, r) || v.HealthData.Cur != 200 || v.Obj130 != nil || a.UpdateDataMonster().Field130 != 0 {
+				if !DefaultDamageWorld4E0B30(v, a, a, 40, object.DamageImpact, r) || v.HealthData.Cur != 200 || v.DamageSource != nil || a.UpdateDataMonster().Field130 != 0 {
 					t.Fatal("friendly IMPACT mutated hit metadata")
 				}
 			})

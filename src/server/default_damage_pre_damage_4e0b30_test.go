@@ -29,7 +29,7 @@ func TestDefaultDamageWorld4E0B30PreDamageAfterEarlierCallbacks(t *testing.T) {
 				target.InvFirstItem = &Object{ObjFlags: object.FlagEquipped,
 					InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{2: defaultDamageLateEffectFixture4E0B30()}})}
 			}
-			target.Obj130, target.Field131, target.Frame134 = source, 99, 77
+			target.DamageSource, target.DamageType, target.DamageFrame = source, 99, 77
 			var events []string
 			r := damageMeleeWorldRuntime4E0B30(t)
 			r.FireProtection = func(*Object) float64 {
@@ -47,7 +47,7 @@ func TestDefaultDamageWorld4E0B30PreDamageAfterEarlierCallbacks(t *testing.T) {
 			}
 			r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 			r.ApplyLateDefend = func(_ *ModifierEff, _, owner, w, attacker *Object, d int32, gotType object.DamageType) int32 {
-				if owner != target || w != weapon || attacker != source || d != input || gotType != typ || target.Field131 != 99 || target.Frame134 != 77 {
+				if owner != target || w != weapon || attacker != source || d != input || gotType != typ || target.DamageType != 99 || target.DamageFrame != 77 {
 					t.Fatal("late Defend prefix changed")
 				}
 				events = append(events, "defend")
@@ -57,7 +57,7 @@ func TestDefaultDamageWorld4E0B30PreDamageAfterEarlierCallbacks(t *testing.T) {
 			r.CanApplyPreDamage = func(*ModifierEff) bool { return true }
 			r.ApplyPreDamage = func(m *ModifierEff, w, attacker, owner *Object, d *int32) {
 				if m != live || w != weapon || attacker != source || owner != target || *d != wantPreDamage ||
-					target.Obj130 != weapon || target.Field131 != uint32(typ) || target.Frame134 != 1400 || target.Pos132 != source.PrevPos {
+					target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos {
 					t.Fatal("pre-Damage used an eager effect plan or ran before attribution")
 				}
 				if stage == "late defend" {
@@ -100,7 +100,7 @@ func TestDefaultDamageWorld4E0B30PreDamageLiveSlotsCachedBaseAndRawWord(t *testi
 	r := damageMeleeWorldRuntime4E0B30(t)
 	r.CanApplyPreDamage = func(*ModifierEff) bool { return true }
 	r.ApplyPreDamage = func(m *ModifierEff, w, attacker, owner *Object, d *int32) {
-		if w != weapon || attacker != source || owner != target || target.Obj130 != weapon || target.Frame134 != 1400 {
+		if w != weapon || attacker != source || owner != target || target.DamageSource != weapon || target.DamageFrame != 1400 {
 			t.Fatal("pre-Damage arguments/prefix")
 		}
 		if originalAddress == nil {
@@ -208,7 +208,7 @@ func TestDefaultDamageWorld4E0B30PreDamageNilInitFaultAtUse(t *testing.T) {
 				want = []string{"buff", "sound", "HP"}
 			}
 			ud := target.UpdateDataMonster()
-			if (caught == nil) != skip || !slices.Equal(events, want) || target.Obj130 != weapon || target.Frame134 != 1400 || target.Field131 != uint32(object.DamageBlade) ||
+			if (caught == nil) != skip || !slices.Equal(events, want) || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) ||
 				ud.Field547 != 1 || ud.Field546 != 777 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.HealthData.Cur != 200 {
 				t.Fatalf("at-use prefix: caught=%v events=%v", caught, events)
 			}
@@ -266,7 +266,7 @@ func TestDefaultDamageWorld4E0B30PreDamageIntroducedMissingService(t *testing.T)
 			}
 			if missing != "availability" {
 				r.CanApplyPreDamage = func(got *ModifierEff) bool {
-					if got != m || target.Obj130 != weapon || target.Frame134 != 1400 {
+					if got != m || target.DamageSource != weapon || target.DamageFrame != 1400 {
 						t.Fatal("availability did not observe the at-use prefix")
 					}
 					return missing != "unsupported effect"
@@ -291,8 +291,8 @@ func TestDefaultDamageWorld4E0B30PreDamageIntroducedMissingService(t *testing.T)
 				events = append(events, "HP")
 			}
 			if !DefaultDamageWorld4E0B30(target, source, weapon, 5, object.DamageBlade, r) ||
-				!slices.Equal(events, []string{"buff", "reject", "sound", "HP"}) || target.Obj130 != weapon || target.Field131 != uint32(object.DamageBlade) ||
-				target.Frame134 != 1400 || target.UpdateDataMonster().Field547 != 1 {
+				!slices.Equal(events, []string{"buff", "reject", "sound", "HP"}) || target.DamageSource != weapon || target.DamageType != uint32(object.DamageBlade) ||
+				target.DamageFrame != 1400 || target.UpdateDataMonster().Field547 != 1 {
 				t.Fatalf("unavailable live callback prefix/tail=%v", events)
 			}
 		})
@@ -365,7 +365,7 @@ func TestDefaultDamageWorld4E0B30PreDamageLiveGameBallGuard(t *testing.T) {
 			if tc.reason == "" {
 				want = []string{"pre", "sound", "drop", "hurt", "HP"}
 			}
-			if !slices.Equal(events, want) || target.Obj130 != weapon || target.Frame134 != 1400 || target.HealthData.Cur != 200 {
+			if !slices.Equal(events, want) || target.DamageSource != weapon || target.DamageFrame != 1400 || target.HealthData.Cur != 200 {
 				t.Fatalf("tail order=%v want=%v", events, want)
 			}
 		})

@@ -56,7 +56,7 @@ func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, ty
 		return 0
 	}
 	frame := rt.Frame()
-	if frame-unit.Frame134 > 20 || frame%30 == 0 {
+	if frame-unit.DamageFrame > 20 || frame%30 == 0 {
 		if weapon == nil {
 			rt.PointFX(0xf0, 26, &unit.PosVec)
 		} else {

@@ -52,7 +52,7 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 					CanApplyPreDamage: func(got *ModifierEff) bool { return got == modifier },
 					ApplyPreDamage: func(got *ModifierEff, gotWeapon, gotSource, gotTarget *Object, damage *int32) {
 						if got != modifier || gotWeapon != weapon || gotSource != source || gotTarget != target ||
-							*damage != 22 || target.Obj130 != weapon || target.Frame134 != 1401 ||
+							*damage != 22 || target.DamageSource != weapon || target.DamageFrame != 1401 ||
 							!update.StatusFlags.Has(object.MonStatusInjured) {
 							t.Fatal("invalid pre-damage callback arguments or hit prefix")
 						}
@@ -86,11 +86,11 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 				if !DefaultDamageWorld4E0B30(target, source, weapon, 22, object.DamageBlade, runtime) {
 					t.Fatal("monster Sword damage returned false")
 				}
-				if target.HealthData.Cur != 61 || target.Pos132 != source.PrevPos || target.Obj130 != weapon ||
-					target.Field131 != uint32(object.DamageBlade) || target.Frame134 != 1401 ||
+				if target.HealthData.Cur != 61 || target.DamageOrigin != source.PrevPos || target.DamageSource != weapon ||
+					target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1401 ||
 					update.Field547 != 1 || update.Field546 != uint32(weapon.TypeInd) {
 					t.Fatalf("hit state: health=%d pos=%v source=%p type=%d frame=%d latch=%d/%d",
-						target.HealthData.Cur, target.Pos132, target.Obj130, target.Field131, target.Frame134,
+						target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame,
 						update.Field547, update.Field546)
 				}
 				want := []string{"buff-off", "pre-damage", "hit-sound"}
@@ -131,7 +131,7 @@ func TestDefaultDamageWorld4E0B30MonsterSwordFriendlyAndMissingSound(t *testing.
 				runtime.MonsterHasHitSound = func(*Object) bool { calls++; return false }
 			}
 			if !DefaultDamageWorld4E0B30(target, source, weapon, 22, object.DamageBlade, runtime) ||
-				target.HealthData.Cur != 80 || calls != 0 || update.Field547 != 0 || target.Obj130 != nil {
+				target.HealthData.Cur != 80 || calls != 0 || update.Field547 != 0 || target.DamageSource != nil {
 				t.Fatal("friendly/missing-service branch changed the damage tail")
 			}
 			want := ""
@@ -177,8 +177,8 @@ func TestDefaultDamageWorld4E0B30MonsterSwordAdmissionBoundary(t *testing.T) {
 				},
 			}
 			DefaultDamageWorld4E0B30(target, source, weapon, 22, tc.typ, runtime)
-			if reason != "unsupported monster damage shape" || target.HealthData.Cur != 80 || target.Obj130 != nil {
-				t.Fatalf("unported branch: reason=%q health=%d source=%p", reason, target.HealthData.Cur, target.Obj130)
+			if reason != "unsupported monster damage shape" || target.HealthData.Cur != 80 || target.DamageSource != nil {
+				t.Fatalf("unported branch: reason=%q health=%d source=%p", reason, target.HealthData.Cur, target.DamageSource)
 			}
 		})
 	}

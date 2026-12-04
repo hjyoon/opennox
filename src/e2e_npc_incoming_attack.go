@@ -76,33 +76,33 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 			e2eError(fmt.Errorf("stock enemy melee definition mismatch: %s want-type=%d", kind, wantType))
 			return
 		}
-		if !e2eObjectInWorld(target) || !e2eObjectInWorld(enemy) || target.ObjOwner != host || !noxServer.S().IsEnemyTo(enemy, target) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SeenEnemyCount != 0 || enemy.Obj130 != nil || ud.StatusFlags.Has(object.MonStatusInjured) || ud.Aggression <= 0.33 {
+		if !e2eObjectInWorld(target) || !e2eObjectInWorld(enemy) || target.ObjOwner != host || !noxServer.S().IsEnemyTo(enemy, target) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SeenEnemyCount != 0 || enemy.DamageSource != nil || ud.StatusFlags.Has(object.MonStatusInjured) || ud.Aggression <= 0.33 {
 			e2eError(fmt.Errorf("NPC/enemy setup is not naturally hostile: %s owner=%p host=%p enemy=%t", kind, target.ObjOwner, host, noxServer.S().IsEnemyTo(enemy, target)))
 			return
 		}
 		previousHP, enemyHP = target.HealthData.Cur, enemy.HealthData.Cur
-		lastDamageFrame, enemyIncoming, start = target.Frame134, enemy.Frame134, noxServer.Frame()
+		lastDamageFrame, enemyIncoming, start = target.DamageFrame, enemy.DamageFrame, noxServer.Frame()
 		e2eLog.Printf("NPC INCOMING PREPARED: kind=%s NPC=%p enemy=%p owner=%p type=%d pos=%v/%v/%v armor=%g", kind, target, enemy, host, wantType, enemy.PosVec, target.PosVec, host.PosVec, math.Float32frombits(target.UpdateDataMonster().Field518))
 	})
 	sc.addWhen(1, name+" three natural enemy hits on NPC", 1200, func() bool {
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
 		ud := enemy.UpdateDataMonster()
-		if target.HealthData.Cur == 0 || target.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || enemy.HealthData.Cur != enemyHP || enemy.Frame134 != enemyIncoming || enemy.Obj130 != nil {
+		if target.HealthData.Cur == 0 || target.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || enemy.HealthData.Cur != enemyHP || enemy.DamageFrame != enemyIncoming || enemy.DamageSource != nil {
 			e2eError(fmt.Errorf("NPC incoming fixture died or enemy received an injected/retaliatory hit: %s", kind))
 			return true
 		}
 		acquired = acquired || ud.CurrentEnemy == target
 		fought = fought || ud.HasAction(ai.ACTION_FIGHT)
 		hp := target.HealthData.Cur
-		if hp < previousHP && target.Frame134 != lastDamageFrame && object.DamageType(target.Field131) != object.DamagePoison {
-			if !acquired || !fought || target.Obj130 != enemy || object.DamageType(target.Field131) != wantType {
-				e2eError(fmt.Errorf("NPC %s damage lacks natural acquisition/identity/type: type=%d source=%p acquired=%t fought=%t", kind, target.Field131, target.Obj130, acquired, fought))
+		if hp < previousHP && target.DamageFrame != lastDamageFrame && object.DamageType(target.DamageType) != object.DamagePoison {
+			if !acquired || !fought || target.DamageSource != enemy || object.DamageType(target.DamageType) != wantType {
+				e2eError(fmt.Errorf("NPC %s damage lacks natural acquisition/identity/type: type=%d source=%p acquired=%t fought=%t", kind, target.DamageType, target.DamageSource, acquired, fought))
 				return true
 			}
 			hits++
-			e2eLog.Printf("NPC INCOMING HIT: kind=%s hit=%d frame=%d NPC-HP=%d->%d type=%d marker=%d/%d source=%p", kind, hits, target.Frame134, previousHP, hp, target.Field131, target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546, target.Obj130)
+			e2eLog.Printf("NPC INCOMING HIT: kind=%s hit=%d frame=%d NPC-HP=%d->%d type=%d marker=%d/%d source=%p", kind, hits, target.DamageFrame, previousHP, hp, target.DamageType, target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546, target.DamageSource)
 		}
-		previousHP, lastDamageFrame = hp, target.Frame134
+		previousHP, lastDamageFrame = hp, target.DamageFrame
 		if noxServer.Frame()-lastLog >= 30 {
 			lastLog = noxServer.Frame()
 			e2eLog.Printf("NPC INCOMING TICK: kind=%s elapsed=%d hits=%d HP=%d current=%p acquired=%t fought=%t enemy-stack=%v NPC-stack=%v positions=%v/%v", kind, noxServer.Frame()-start, hits, hp, ud.CurrentEnemy, acquired, fought, ud.GetAIStack(), target.UpdateDataMonster().GetAIStack(), enemy.PosVec, target.PosVec)

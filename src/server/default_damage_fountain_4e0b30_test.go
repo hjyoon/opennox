@@ -205,11 +205,11 @@ func TestDefaultDamageFountain4E0B30OriginalTranscript(t *testing.T) {
 			got.Marker, got.MarkerType, got.Status = ud.Field547, ud.Field546, uint32(ud.StatusFlags)
 			got.Buffs = v.Buffs
 			got.WeaponAttributed = 0
-			if v.Obj130 == w {
+			if v.DamageSource == w {
 				got.WeaponAttributed = 1
 			}
-			got.Position = [2]uint32{math.Float32bits(v.Pos132.X), math.Float32bits(v.Pos132.Y)}
-			got.DamageType, got.Frame, got.State, got.Carry = v.Field131, v.Frame134, ud.Field523_2, ud.Field1
+			got.Position = [2]uint32{math.Float32bits(v.DamageOrigin.X), math.Float32bits(v.DamageOrigin.Y)}
+			got.DamageType, got.Frame, got.State, got.Carry = v.DamageType, v.DamageFrame, ud.Field523_2, ud.Field1
 			if !reflect.DeepEqual(got, row) || *w != beforeW {
 				t.Fatalf("original transcript differs:\n got=%+v\nwant=%+v", got, row)
 			}
@@ -237,7 +237,7 @@ func TestDefaultDamageFountain4E0B30ImmuneNeedsNoHPTail(t *testing.T) {
 				Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) },
 			}
 			if !DefaultDamageWorld4E0B30(v, w, w, 3, object.DamageFlame, r) ||
-				!slices.Equal(events, []string{"enemy"}) || v.UpdateDataMonster().Field547 != 0 || v.Obj130 != nil || v.Frame134 != 77 {
+				!slices.Equal(events, []string{"enemy"}) || v.UpdateDataMonster().Field547 != 0 || v.DamageSource != nil || v.DamageFrame != 77 {
 				t.Fatal("immunity must precede health/protection/tail-service admission")
 			}
 		})

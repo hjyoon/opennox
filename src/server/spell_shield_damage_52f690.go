@@ -115,11 +115,11 @@ func SpellShieldReduceDamage52F710(
 	if runtime.ShieldDamage != nil {
 		runtime.ShieldDamage(target, 999999)
 	}
-	target.Obj130 = source
-	target.Field131 = uint32(typ)
+	target.DamageSource = source
+	target.DamageType = uint32(typ)
 	if runtime.Frame != nil {
-		target.Frame134 = runtime.Frame()
+		target.DamageFrame = runtime.Frame()
 	} else {
-		target.Frame134 = 0
+		target.DamageFrame = 0
 	}
 }

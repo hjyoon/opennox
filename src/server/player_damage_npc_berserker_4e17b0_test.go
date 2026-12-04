@@ -37,7 +37,7 @@ func TestPlayerDamageNPCBerserker4E17B0FractionalCarry(t *testing.T) {
 		}
 		if target.HealthData.Cur != hit.hp || math.Float32frombits(ud.Field1) != hit.carry ||
 			ud.Field547 != 2 || ud.Field546 != uint32(object.DamageCrush) ||
-			target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(object.DamageCrush) || target.Frame134 != 1400 {
+			target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 1400 {
 			t.Fatalf("charge %d HP=%d carry=%g marker=%d/%d", i, target.HealthData.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546)
 		}
 	}
@@ -268,7 +268,7 @@ func TestPlayerDamageNPCBerserker4E17B0AdjacentShapes(t *testing.T) {
 			h, result := PlayerDamageNative4E17B0(target, source, source, 150, tc.typ, r)
 			if ported {
 				ud := target.UpdateDataMonster()
-				if !h || !result || why != "" || target.HealthData.Cur != 50 || ud.Field547 != 2 || ud.Field546 != uint32(tc.typ) || ud.Field1 != before.Field1 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.Obj130 != source || target.Field131 != uint32(tc.typ) {
+				if !h || !result || why != "" || target.HealthData.Cur != 50 || ud.Field547 != 2 || ud.Field546 != uint32(tc.typ) || ud.Field1 != before.Field1 || !ud.StatusFlags.Has(object.MonStatusInjured) || target.DamageSource != source || target.DamageType != uint32(tc.typ) {
 					t.Fatalf("initialized player source=%t/%t HP=%d marker=%d/%d reason=%q", h, result, target.HealthData.Cur, ud.Field547, ud.Field546, why)
 				}
 			} else if h || result || why != "unsupported monster damage shape" ||

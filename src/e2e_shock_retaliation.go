@@ -162,7 +162,7 @@ func (f *e2eShockRetaliationFixture) observe() {
 		return
 	}
 	attacker, victim := f.attacker, f.spell.target
-	if attacker.Frame134 != f.struckFrame || victim.Frame134 != f.struckFrame {
+	if attacker.DamageFrame != f.struckFrame || victim.DamageFrame != f.struckFrame {
 		return
 	}
 	var marker, rawType uint32
@@ -184,15 +184,15 @@ func (f *e2eShockRetaliationFixture) observe() {
 			return
 		}
 	}
-	if attacker.HealthData.Cur != f.health-f.damage || attacker.Obj130 != victim || attacker.Field131 != uint32(object.DamageElectric) ||
+	if attacker.HealthData.Cur != f.health-f.damage || attacker.DamageSource != victim || attacker.DamageType != uint32(object.DamageElectric) ||
 		marker != 2 || rawType != uint32(object.DamageElectric) || victim.HealthData.Cur >= f.spell.health ||
-		victim.Obj130 != f.weapon || victim.Field131 != uint32(object.DamageBlade) ||
+		victim.DamageSource != f.weapon || victim.DamageType != uint32(object.DamageBlade) ||
 		victim.HasEnchant(server.ENCHANT_SHOCK) || victim.EnchantDur(server.ENCHANT_SHOCK) != 0 || f.spell.offAudio != 1 {
-		e2eError(fmt.Errorf("Shock real retaliation mismatch mode=%s HP=%d->%d expected=%d source=%p marker=%d/%d incoming=%d->%d/%p on/off=%d/%d", f.mode, f.health, attacker.HealthData.Cur, f.damage, attacker.Obj130, marker, rawType, f.spell.health, victim.HealthData.Cur, victim.Obj130, f.spell.onAudio, f.spell.offAudio))
+		e2eError(fmt.Errorf("Shock real retaliation mismatch mode=%s HP=%d->%d expected=%d source=%p marker=%d/%d incoming=%d->%d/%p on/off=%d/%d", f.mode, f.health, attacker.HealthData.Cur, f.damage, attacker.DamageSource, marker, rawType, f.spell.health, victim.HealthData.Cur, victim.DamageSource, f.spell.onAudio, f.spell.offAudio))
 		return
 	}
 	f.hit, f.hitHealth, f.incomingHealth = true, attacker.HealthData.Cur, victim.HealthData.Cur
-	e2eLog.Printf("SHOCK RETALIATION HIT: mode=%s HP=%d->%d electric=%d original-melee=%d->%d frame=%d nil-weapon-source=%p", f.mode, f.health, f.hitHealth, f.damage, f.spell.health, f.incomingHealth, f.struckFrame, attacker.Obj130)
+	e2eLog.Printf("SHOCK RETALIATION HIT: mode=%s HP=%d->%d electric=%d original-melee=%d->%d frame=%d nil-weapon-source=%p", f.mode, f.health, f.hitHealth, f.damage, f.spell.health, f.incomingHealth, f.struckFrame, attacker.DamageSource)
 }
 
 func (f *e2eShockRetaliationFixture) complete() bool {

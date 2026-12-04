@@ -77,7 +77,7 @@ func TestDefaultDamageWorldFlame4E0B30SignedTail(t *testing.T) {
 								events = append(events, "voice")
 							},
 							BuffOff: func(got *Object, enchant EnchantID) {
-								if got != v || enchant != 0 || v.Pos132 != wantPosition {
+								if got != v || enchant != 0 || v.DamageOrigin != wantPosition {
 									t.Fatal("visibility order")
 								}
 								events = append(events, "buff")
@@ -85,7 +85,7 @@ func TestDefaultDamageWorldFlame4E0B30SignedTail(t *testing.T) {
 							},
 							MonsterHasHitSound: func(*Object) bool { events = append(events, "lookup"); return false },
 							DefaultDamageSound: func(got, attack *Object) {
-								if got != v || attack != w || v.Obj130 != w || v.Field131 != 1 || v.Frame134 != 1400 {
+								if got != v || attack != w || v.DamageSource != w || v.DamageType != 1 || v.DamageFrame != 1400 {
 									t.Fatal("sound attribution")
 								}
 								events = append(events, "sound")
@@ -136,7 +136,7 @@ func TestDefaultDamageWorldFlame4E0B30SignedTail(t *testing.T) {
 							want = append(want, "enemy")
 						}
 						want = append(want, "hp")
-						if !slices.Equal(events, want) || v.HealthData.Cur != uint16(max(20-wantDamage, 0)) || v.Pos132 != wantPosition || !v.HasEnchant(22) || v.HasEnchant(0) != (a == nil) {
+						if !slices.Equal(events, want) || v.HealthData.Cur != uint16(max(20-wantDamage, 0)) || v.DamageOrigin != wantPosition || !v.HasEnchant(22) || v.HasEnchant(0) != (a == nil) {
 							t.Fatalf("events=%v want=%v HP=%d", events, want, v.HealthData.Cur)
 						}
 						if victim != "player" {
@@ -201,7 +201,7 @@ func TestDefaultDamageWorldFlame4E0B30EarlyOrder(t *testing.T) {
 			if gate == "invulnerable" {
 				wantMarker = 99
 			}
-			if queries != wantQueries || ud.Field547 != wantMarker || ud.Field546 != 91 || v.Frame134 != 77 || v.Pos132 != types.Ptf(31, 47) || ud.StatusFlags.Has(object.MonStatusOnFire) != (gate != "invulnerable") {
+			if queries != wantQueries || ud.Field547 != wantMarker || ud.Field546 != 91 || v.DamageFrame != 77 || v.DamageOrigin != types.Ptf(31, 47) || ud.StatusFlags.Has(object.MonStatusOnFire) != (gate != "invulnerable") {
 				t.Fatalf("queries=%d marker=%d status=%x", queries, ud.Field547, ud.StatusFlags)
 			}
 		})
@@ -227,7 +227,7 @@ func TestDefaultDamageWorldFlame4E0B30Shield(t *testing.T) {
 		DamageClear: func(*Object, int32) { t.Fatal("depleted Shield reached HP") },
 		Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { t.Fatal(why) },
 	}
-	if DefaultDamageWorld4E0B30(v, a, w, 9, object.DamageFlame, r) || !slices.Equal(events, []string{"fire", "buff", "shield"}) || v.HealthData.Cur != 20 || v.Obj130 != w || v.Field131 != 1 {
+	if DefaultDamageWorld4E0B30(v, a, w, 9, object.DamageFlame, r) || !slices.Equal(events, []string{"fire", "buff", "shield"}) || v.HealthData.Cur != 20 || v.DamageSource != w || v.DamageType != 1 {
 		t.Fatalf("Shield events=%v", events)
 	}
 }

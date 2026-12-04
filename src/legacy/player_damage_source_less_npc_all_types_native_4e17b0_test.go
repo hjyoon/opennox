@@ -58,7 +58,7 @@ func TestSourceLessNPCAllTypesNativeCallback4E17B0(t *testing.T) {
 					target.HealthData = nil
 				}
 				target.ObjSubClass = row.Subclass
-				target.Obj130, target.Pos132, target.Frame134 = player, types.Ptf(29, 31), 77
+				target.DamageSource, target.DamageOrigin, target.DamageFrame = player, types.Ptf(29, 31), 77
 				ud := target.UpdateDataMonster()
 				ud.Field518, ud.Field1 = math.Float32bits(.5), math.Float32bits(.25)
 				ud.Field523_2, ud.Field523_3 = 0x11, 0xab
@@ -78,7 +78,7 @@ func TestSourceLessNPCAllTypesNativeCallback4E17B0(t *testing.T) {
 					t.Fatalf("C NPC result=%t HP-valid=%t want=%d carry=%x/%x marker=%d/%d kind=%d/%d status=%x/%x electric=%x,%x", result, hpOK, wantHP, ud.Field1, row.Carry, ud.Field547, row.Marker, ud.Field546, row.Kind, ud.StatusFlags, row.Status, ud.Field523_2, ud.Field523_3)
 				}
 				if len(row.Forward) == 0 {
-					if target.Field38 != 0 || target.Obj130 != player || target.Pos132 != types.Ptf(29, 31) || target.Frame134 != 77 {
+					if target.Field38 != 0 || target.DamageSource != player || target.DamageOrigin != types.Ptf(29, 31) || target.DamageFrame != 77 {
 						t.Fatal("immune NPC crossed attribution/HP boundary")
 					}
 				} else {
@@ -86,7 +86,7 @@ func TestSourceLessNPCAllTypesNativeCallback4E17B0(t *testing.T) {
 					if mode.nilHP {
 						wantSync = 0
 					}
-					if target.Field38 != wantSync || target.Obj130 != nil || target.Pos132 != (types.Pointf{}) || target.Frame134 != 1400 || target.Field131 != uint32(row.Type) {
+					if target.Field38 != wantSync || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
 						t.Fatal("source-less NPC attribution/HP sync")
 					}
 				}

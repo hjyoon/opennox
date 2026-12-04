@@ -21,7 +21,7 @@ func TestBasicSenderHealthSnapshotAndPostFrameUpdate5188A0(t *testing.T) {
 	before, after := &MonsterGenUpdateData{}, &MonsterGenUpdateData{}
 	before.HealthSamples[3], after.HealthSamples[3] = 211, 222
 	oldHealth, newHealth := &HealthData{Cur: 199}, &HealthData{Cur: 444}
-	unit := &Object{ObjClass: object.ClassMonsterGenerator, UpdateData: unsafe.Pointer(before), HealthData: oldHealth, NetCode: 0x2345, Frame134: 97}
+	unit := &Object{ObjClass: object.ClassMonsterGenerator, UpdateData: unsafe.Pointer(before), HealthData: oldHealth, NetCode: 0x2345, DamageFrame: 97}
 	rt := basicSenderOrderRuntime5187E0()
 	frames, reports := 0, 0
 	rt.Frame = func() uint32 {
@@ -43,10 +43,10 @@ func TestBasicSenderHealthSnapshotAndPostFrameUpdate5188A0(t *testing.T) {
 func TestBasicSenderDamageTimestampAfterFrame5188A0(t *testing.T) {
 	update := &MonsterGenUpdateData{}
 	update.HealthSamples[3] = 211
-	unit := &Object{ObjClass: object.ClassMonsterGenerator, UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 199}, Frame134: 97}
+	unit := &Object{ObjClass: object.ClassMonsterGenerator, UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 199}, DamageFrame: 97}
 	rt := basicSenderOrderRuntime5187E0()
 	frames := 0
-	rt.Frame = func() uint32 { frames++; unit.Frame134 = 100; unit.UpdateData = nil; return 100 }
+	rt.Frame = func() uint32 { frames++; unit.DamageFrame = 100; unit.UpdateData = nil; return 100 }
 	rt.HealthDelta = func(int32, uint16, int16) { t.Fatal("damage timestamp read before Frame") }
 	if got := SimpleObjectSendNative5188A0(3, unit, rt); uint32(got) != 0x87654321 || frames != 1 || update.HealthSamples[3] != 211 {
 		t.Fatal("young damage or nil cached update was eagerly dereferenced")
@@ -107,7 +107,7 @@ func TestBasicSenderOrdinaryGuardedHealthPolicy5188A0(t *testing.T) {
 	for _, name := range []string{"missing cache", "negative sample slot", "past last sample slot"} {
 		t.Run(name, func(t *testing.T) {
 			update := &MonsterGenUpdateData{}
-			unit := &Object{ObjClass: object.ClassMonsterGenerator, UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 199}, Frame134: 97}
+			unit := &Object{ObjClass: object.ClassMonsterGenerator, UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 199}, DamageFrame: 97}
 			index := int32(3)
 			switch name {
 			case "missing cache":

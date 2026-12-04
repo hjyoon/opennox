@@ -385,8 +385,8 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 	if !f.hit && f.target.HealthData.Cur < f.health {
 		for i := range f.flames {
 			p := &f.flames[i]
-			if f.target.Obj130 == p.obj && e2eFistInWorld(p.obj, p.wire, p.script) &&
-				f.target.Field131 == uint32(object.DamageFlame) && f.target.HealthData.Cur != 0 {
+			if f.target.DamageSource == p.obj && e2eFistInWorld(p.obj, p.wire, p.script) &&
+				f.target.DamageType == uint32(object.DamageFlame) && f.target.HealthData.Cur != 0 {
 				f.hit = true
 				e2eLog.Printf("CLEANSING FLAME HP HIT: mode=%s flame=%p HP=%d->%d elapsed=%d",
 					f.mode, p.obj, f.health, f.target.HealthData.Cur, now-f.frame)

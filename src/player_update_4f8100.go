@@ -11,7 +11,7 @@ type playerUpdateHurtHooks4F8100[P any] struct {
 
 // playerUpdateHurt4F8100 preserves 004F8292..004F832B. Player is loaded from
 // the cached update record only after NeedSync has returned at the call site.
-// The original then reads the gender byte before it reads Object.Field131.
+// The original then reads the gender byte before it reads Object.DamageType.
 func playerUpdateHurt4F8100[P any](damage int32, h playerUpdateHurtHooks4F8100[P]) {
 	if damage <= 0 {
 		return

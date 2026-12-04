@@ -10,5 +10,5 @@ func unitWasDamagedRecently_4E6BD0(unit *server.Object, currentFrame func() uint
 		return false
 	}
 	frame := currentFrame()
-	return frame-unit.Frame134 <= 1
+	return frame-unit.DamageFrame <= 1
 }

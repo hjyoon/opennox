@@ -29,7 +29,7 @@ func TestEffectRegeneration4E01D0TimingAndGates(t *testing.T) {
 		{name: "DWORD product wrap", frame: 16, fps: 16, rate: 0x10000001, cur: 15, max: 16, heal: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			owner := &Object{HealthData: &HealthData{Cur: tc.cur, Max: tc.max}, Frame134: tc.last}
+			owner := &Object{HealthData: &HealthData{Cur: tc.cur, Max: tc.max}, DamageFrame: tc.last}
 			if tc.dead {
 				owner.ObjFlags |= object.FlagDead
 			}

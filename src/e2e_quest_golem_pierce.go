@@ -168,11 +168,11 @@ func (f *e2eQuestGolemPierceFixture) observe() bool {
 		f.arrows[missile] = arrow
 	}
 	currentHP := unit.HealthData.Cur
-	arrow, known := f.arrows[unit.Obj130]
+	arrow, known := f.arrows[unit.DamageSource]
 	if e2eQuestGolemPierceSample(arrow, known, f.arrowType, frame, f.combat.startFrame,
-		f.lastHitFrame, unit.Frame134, unit.Field131, f.previousHP, currentHP) {
+		f.lastHitFrame, unit.DamageFrame, unit.DamageType, f.previousHP, currentHP) {
 		f.hits++
-		f.lastHitFrame, f.lastHP = unit.Frame134, currentHP
+		f.lastHitFrame, f.lastHP = unit.DamageFrame, currentHP
 		f.lastDelta = int16(currentHP) - int16(f.previousHP)
 		if pl := unit.ControllingPlayer(); pl != nil {
 			if sample := unitHealthSampleNative4D8760(unit, int(pl.PlayerIndex())); sample != nil {
@@ -181,14 +181,14 @@ func (f *e2eQuestGolemPierceFixture) observe() bool {
 		}
 		ud := unit.UpdateDataPlayer()
 		e2eLog.Printf("QUEST GOLEM PIERCE HIT: hit=%d frame=%d damage-frame=%d arrow-last-live=%d arrow=%p hp=%d->%d damage-type=%d raw-damage=%d armor=%g carry=%g marker=%d/%d",
-			f.hits, frame, unit.Frame134, arrow.lastFrame, unit.Obj130, f.previousHP, currentHP, unit.Field131,
+			f.hits, frame, unit.DamageFrame, arrow.lastFrame, unit.DamageSource, f.previousHP, currentHP, unit.DamageType,
 			arrow.otherDamage, math.Float32frombits(ud.Field57), math.Float32frombits(ud.Field21), ud.Field75, ud.Field76)
 	}
 	f.previousHP = currentHP
 	f.ticks++
 	if f.ticks%120 == 0 {
 		e2eLog.Printf("QUEST GOLEM PIERCE WAIT: frame=%d hits=%d/%d hp=%d damage-type=%d damage-frame=%d cached-arrows=%d",
-			frame, f.hits, f.required, currentHP, unit.Field131, unit.Frame134, len(f.arrows))
+			frame, f.hits, f.required, currentHP, unit.DamageType, unit.DamageFrame, len(f.arrows))
 		f.combat.logState()
 	}
 	return true

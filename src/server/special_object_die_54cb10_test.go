@@ -275,10 +275,10 @@ func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testin
 	update := &MonsterGenUpdateData{Field56: 0x01020304, FuncInd60: 0x10203040}
 	attribution := new(Object)
 	source := &Object{
-		ObjClass:   object.ClassMonsterGenerator,
-		PosVec:     types.Pointf{X: 12.5, Y: -3.5},
-		Obj130:     attribution,
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:     object.ClassMonsterGenerator,
+		PosVec:       types.Pointf{X: 12.5, Y: -3.5},
+		DamageSource: attribution,
+		UpdateData:   unsafe.Pointer(update),
 	}
 	player := &Player{questGeneratorsDestroyed: 9, questStatsChanged: 0x20}
 	playerUpdate := &PlayerUpdateData{Player: player}

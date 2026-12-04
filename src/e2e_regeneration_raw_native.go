@@ -183,7 +183,7 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 		owner, health, maximum = f.robeOwner, f.robeHealth, f.robeMaximum
 	}
 	frame := noxServer.Frame()
-	originalHP, originalFlags, originalFrame := health.Cur, owner.Flags(), owner.Frame134
+	originalHP, originalFlags, originalFrame := health.Cur, owner.Flags(), owner.DamageFrame
 	var holder *server.Object
 	if item != nil {
 		holder = item.InvHolder
@@ -194,9 +194,9 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 			item.InvHolder = holder
 		}
 		owner.SetFlags(originalFlags)
-		owner.Frame134 = originalFrame
+		owner.DamageFrame = originalFrame
 		legacy.Nox_xxx_unitSetHP_4E4560(owner, originalHP)
-		if owner.HealthData != health || health.Cur != originalHP || owner.Flags() != originalFlags || owner.Frame134 != originalFrame ||
+		if owner.HealthData != health || health.Cur != originalHP || owner.Flags() != originalFlags || owner.DamageFrame != originalFrame ||
 			(item != nil && item.InvHolder != holder) {
 			e2eError(fmt.Errorf("case=%s fixture pointer/HP/flags/cooldown restoration failed", row.name))
 			return
@@ -211,9 +211,9 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 	if health.Cur != before {
 		return fmt.Errorf("real HP setter did not prepare initial injury")
 	}
-	owner.Frame134 = frame - f.fps - 1
+	owner.DamageFrame = frame - f.fps - 1
 	if row.gate == "cooldown" {
-		owner.Frame134 = frame
+		owner.DamageFrame = frame
 	}
 	if row.gate == "dead20" {
 		owner.SetFlags(owner.Flags() | object.Flags(0x20))
@@ -221,7 +221,7 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 	if row.gate == "dead8000" {
 		owner.SetFlags(owner.Flags() | object.Flags(0x8000))
 	}
-	preparedFlags, preparedFrame := owner.Flags(), owner.Frame134
+	preparedFlags, preparedFrame := owner.Flags(), owner.DamageFrame
 	if row.gate == "holder" {
 		item.InvHolder = nil
 	}
@@ -259,7 +259,7 @@ func (f *e2eRawRegenerationFixture) run(row e2eRawRegenerationCase) error {
 		want.Cur++
 	}
 	if *health != want || *otherHealth != otherHealthBefore || owner.HealthData != healthPointerBefore || (item != nil && item.InvHolder != holderBefore) ||
-		owner.Flags() != preparedFlags || owner.Frame134 != preparedFrame ||
+		owner.Flags() != preparedFlags || owner.DamageFrame != preparedFrame ||
 		noxServer.Frame() != frame || noxServer.TickRate() != f.fps || *f.modifier != f.modifierBefore {
 		return fmt.Errorf("case=%s direct raw health/whole-health guards/flags/cooldown/clock/descriptor mismatch: HP=%d->%d want=%d frame=%d", row.name, before, health.Cur, want.Cur, frame)
 	}

@@ -76,7 +76,7 @@ func playerResetNative4EFF10(unit *Object, runtime PlayerResetRuntime4EFF10) int
 		reportTotalHealth:  runtime.ReportTotalHealth,
 		reportTotalMana:    runtime.ReportTotalMana,
 		storeObject130: func(unit, value *Object) {
-			unit.Obj130 = value
+			unit.DamageSource = value
 		},
 		storePlayerMarker3664: func(player *Player, value uint32) {
 			player.field3664 = value

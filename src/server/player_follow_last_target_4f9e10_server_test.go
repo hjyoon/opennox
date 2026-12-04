@@ -29,7 +29,7 @@ func TestPlayerFollowLastTargetNative4F9E10Layouts(t *testing.T) {
 	}{
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantLast},
+		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantLast},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
 		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerStatus},
@@ -46,7 +46,7 @@ func TestPlayerFollowLastTargetNative4F9E10PreservesPointers(t *testing.T) {
 	update := &PlayerUpdateData{Player: pl}
 	target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	leaf := &Object{ObjOwner: target}
-	unit := &Object{Obj130: leaf}
+	unit := &Object{DamageSource: leaf}
 	var gotUnit, gotTarget *Object
 
 	got := playerFollowLastTargetNative4F9E10(unit, PlayerFollowLastTargetRuntime4F9E10{
@@ -70,11 +70,11 @@ func TestPlayerFollowLastTargetNative4F9E10RejectsObserverAndMonster(t *testing.
 	pl := &Player{StatusFlags: playerFollowObserverBit4F9E10}
 	update := &PlayerUpdateData{Player: pl}
 	playerTarget := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
-	if got := playerFollowLastTargetNative4F9E10(&Object{Obj130: playerTarget}, follow); got != 0 {
+	if got := playerFollowLastTargetNative4F9E10(&Object{DamageSource: playerTarget}, follow); got != 0 {
 		t.Fatalf("observer result = %d, want 0", got)
 	}
 	monster := &Object{ObjClass: object.ClassMonster}
-	if got := playerFollowLastTargetNative4F9E10(&Object{Obj130: monster}, follow); got != 0 {
+	if got := playerFollowLastTargetNative4F9E10(&Object{DamageSource: monster}, follow); got != 0 {
 		t.Fatalf("monster result = %d, want 0", got)
 	}
 	if called {

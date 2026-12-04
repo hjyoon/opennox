@@ -247,13 +247,13 @@ func (f *e2eToxicCloudFixture) observeTick() {
 	// Source-less periodic poison also lowers HP, but carries no cloud
 	// attribution. Require this live cloud so that timer damage alone
 	// cannot satisfy the instant world-POISON observation.
-	if !f.hit && e2eObjectInWorld(f.target) && f.target.Obj130 == f.cloud && f.target.HealthData.Cur < f.health {
-		if f.target.HealthData.Cur == 0 || f.target.Field131 != uint32(object.DamagePoison) {
+	if !f.hit && e2eObjectInWorld(f.target) && f.target.DamageSource == f.cloud && f.target.HealthData.Cur < f.health {
+		if f.target.HealthData.Cur == 0 || f.target.DamageType != uint32(object.DamagePoison) {
 			e2eError(fmt.Errorf("Toxic Cloud target was damaged by another type"))
 			return
 		}
 		f.hit = true
-		e2eLog.Printf("TOXIC CLOUD HIT: mode=%s level=%d cloud-attribution=%p HP=%d->%d poison=%d elapsed=%d", f.mode, f.level, f.target.Obj130, f.health, f.target.HealthData.Cur, f.target.Poison540, noxServer.Frame()-f.frame)
+		e2eLog.Printf("TOXIC CLOUD HIT: mode=%s level=%d cloud-attribution=%p HP=%d->%d poison=%d elapsed=%d", f.mode, f.level, f.target.DamageSource, f.health, f.target.HealthData.Cur, f.target.Poison540, noxServer.Frame()-f.frame)
 	}
 }
 

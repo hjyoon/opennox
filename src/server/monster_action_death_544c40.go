@@ -177,7 +177,7 @@ func (s *Server) MonsterActionDeadStart544D80(unit *Object, runtime MonsterActio
 	if (runtime.ZombieDeadDuration == nil || runtime.RandomInt == nil) && runtime.IsZombie(unit) {
 		return monsterActionDeadUnsupported544D80(runtime, "zombie dead duration", unit)
 	}
-	needsReleasedSoul := unit.Field131 == 14 && uint32(unit.SubClass())&0x10000 != 0
+	needsReleasedSoul := unit.DamageType == 14 && uint32(unit.SubClass())&0x10000 != 0
 	if needsReleasedSoul && runtime.CreateReleasedSoul == nil {
 		return monsterActionDeadUnsupported544D80(runtime, "released soul creation", unit)
 	}

@@ -59,7 +59,7 @@ func TestPlayerDamagePlayerSelfSourceNativeDamage4E17B0(t *testing.T) {
 						attacker.PrevPos = types.Ptf(32.5, -18.25)
 						attacker.TeamVal.ID, target.TeamVal.ID = 1, 2
 						target.Damage = srv.Types.ByID("NativePlayerSelfSource" + callback).Damage
-						target.Field38, target.Frame134, target.Obj130, target.Pos132 = 0, 77, nil, types.Ptf(29, 31)
+						target.Field38, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
 						var carry, marker, kindField *uint32
 						if kind == "player" {
 							u := target.UpdateDataPlayer()
@@ -93,10 +93,10 @@ func TestPlayerDamagePlayerSelfSourceNativeDamage4E17B0(t *testing.T) {
 							t.Fatalf("initialized player source result=%t HP=%d/%d carry=%x/%x marker=%d/%d log=%s", result, target.HealthData.Cur, wantHP, *carry, math.Float32bits(wantCarry), *marker, *kindField, diagnostics.String())
 						}
 						if blocked {
-							if target.Field38 != 0 || target.Frame134 != 77 || target.Obj130 != nil || target.Pos132 != types.Ptf(29, 31) {
+							if target.Field38 != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 								t.Fatal("GodMode crossed HP/attribution boundary")
 							}
-						} else if target.Field38 != math.MaxUint32 || target.Frame134 != 1400 || target.Obj130 != attacker || target.Pos132 != attacker.PrevPos || target.Field131 != uint32(typ) {
+						} else if target.Field38 != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != attacker || target.DamageOrigin != attacker.PrevPos || target.DamageType != uint32(typ) {
 							t.Fatal("native player-source attribution/HP sync")
 						}
 						runtime.KeepAlive(target)

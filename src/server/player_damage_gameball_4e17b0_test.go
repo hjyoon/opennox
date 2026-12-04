@@ -19,7 +19,7 @@ func TestPlayerDamageNative4E17B0ChargeDropsGameBallBeforeShield(t *testing.T) {
 	target.Buffs = 1 << playerDamageShieldEnchant4E17B0
 	var events []string
 	runtime.GameBallOnDamage = func(attacker, victim *Object, damage int32) {
-		if attacker != source || victim != target || damage != 150 || victim.HealthData.Cur != 2000 || victim.Obj130 != source {
+		if attacker != source || victim != target || damage != 150 || victim.HealthData.Cur != 2000 || victim.DamageSource != source {
 			t.Fatal("GameBall tail arguments/order")
 		}
 		events = append(events, "drop")

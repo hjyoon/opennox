@@ -105,7 +105,7 @@ func specialDeathMarkerSlot54E460(data *PlayerUpdateData, unit *Object) {
 func specialDeathSourceUpdate54E460(unit *Object) unsafe.Pointer { return unit.UpdateData }
 
 //go:noinline
-func specialDeathSourceOwner54E460(unit *Object) *Object { return unit.Obj130 }
+func specialDeathSourceOwner54E460(unit *Object) *Object { return unit.DamageSource }
 
 //go:noinline
 func specialDeathParentClass54E460(unit *Object) byte {

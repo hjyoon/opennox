@@ -262,7 +262,7 @@ func (f *e2eTrapProjectileFixture) prepare() {
 	}
 	asObjectS(f.unit).SetMaxHealth(2000)
 	f.place(f.unit, f.outside)
-	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.Frame134
+	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.DamageFrame
 	noxServer.TickHook(f.observe)
 }
 
@@ -307,7 +307,7 @@ func e2eTrapProjectilePoisonHP(applied, frame, fps uint32, maximum, initial uint
 }
 
 func (f *e2eTrapProjectileFixture) begin() {
-	if f.unit.HealthData.Cur != f.health || f.unit.Frame134 != f.baseline {
+	if f.unit.HealthData.Cur != f.health || f.unit.DamageFrame != f.baseline {
 		e2eError(fmt.Errorf("trap safe baseline was damaged"))
 		return
 	}
@@ -415,7 +415,7 @@ func (f *e2eTrapProjectileFixture) observe() {
 			wantMarker, wantType = 2, uint32(object.DamagePoison)
 			f.damage = int32(f.health - f.unit.HealthData.Cur)
 			if f.damage < 3 || f.damage > 10 || f.unit.Poison540 != 1 {
-				e2eError(fmt.Errorf("Polyp cloud did not apply stock 3..10 damage + dose one: loss=%d dose=%d source=%p expected-cloud=%p frame=%d", f.damage, f.unit.Poison540, f.unit.Obj130, f.projectile, f.unit.Frame134))
+				e2eError(fmt.Errorf("Polyp cloud did not apply stock 3..10 damage + dose one: loss=%d dose=%d source=%p expected-cloud=%p frame=%d", f.damage, f.unit.Poison540, f.unit.DamageSource, f.projectile, f.unit.DamageFrame))
 				return
 			}
 			f.poisonApplied = f.unit.HealthData.Field16
@@ -426,12 +426,12 @@ func (f *e2eTrapProjectileFixture) observe() {
 				return
 			}
 		}
-		if !f.launched || f.unit.HealthData.Cur != f.health-uint16(f.damage) || f.unit.Obj130 != f.projectile || f.unit.Field131 != uint32(f.typ) || f.unit.Frame134 < f.start || marker != wantMarker || kind != wantType || carry != f.carry {
-			e2eError(fmt.Errorf("trap hit mismatch %s/%s launched=%t HP=%d/%d source=%p/%p type=%d marker=%d/%d expected=%d/%d carry=%x/%x frame=%d/%d", f.kind, f.victim, f.launched, f.unit.HealthData.Cur, f.health-uint16(f.damage), f.unit.Obj130, f.projectile, f.unit.Field131, marker, kind, wantMarker, wantType, carry, f.carry, f.unit.Frame134, f.start))
+		if !f.launched || f.unit.HealthData.Cur != f.health-uint16(f.damage) || f.unit.DamageSource != f.projectile || f.unit.DamageType != uint32(f.typ) || f.unit.DamageFrame < f.start || marker != wantMarker || kind != wantType || carry != f.carry {
+			e2eError(fmt.Errorf("trap hit mismatch %s/%s launched=%t HP=%d/%d source=%p/%p type=%d marker=%d/%d expected=%d/%d carry=%x/%x frame=%d/%d", f.kind, f.victim, f.launched, f.unit.HealthData.Cur, f.health-uint16(f.damage), f.unit.DamageSource, f.projectile, f.unit.DamageType, marker, kind, wantMarker, wantType, carry, f.carry, f.unit.DamageFrame, f.start))
 			return
 		}
 		f.marker, f.markerType, f.hit = marker, kind, true
-		e2eLog.Printf("TRAP ACTUAL HIT: kind=%s target=%s HP=%d->%d loss=%d marker=%d/%d frame=%d source=%p", f.kind, f.victim, f.health, f.unit.HealthData.Cur, f.damage, marker, kind, f.unit.Frame134, f.unit.Obj130)
+		e2eLog.Printf("TRAP ACTUAL HIT: kind=%s target=%s HP=%d->%d loss=%d marker=%d/%d frame=%d source=%p", f.kind, f.victim, f.health, f.unit.HealthData.Cur, f.damage, marker, kind, f.unit.DamageFrame, f.unit.DamageSource)
 		f.place(f.unit, f.outside)
 		noxServer.DelayedDelete(f.projectile)
 		if f.kind != "Polyp" && f.kind != "chapter8-tower" {
@@ -446,7 +446,7 @@ func (f *e2eTrapProjectileFixture) observe() {
 		}
 		if dot {
 			marker, kind, carry := e2eSpellUnitMatrixMarker(f.unit)
-			if f.unit.Frame134 != f.poisonFirst || f.unit.Obj130 != nil || f.unit.Field131 != uint32(object.DamagePoison) || marker != 2 || kind != uint32(object.DamagePoison) || carry != f.carry {
+			if f.unit.DamageFrame != f.poisonFirst || f.unit.DamageSource != nil || f.unit.DamageType != uint32(object.DamagePoison) || marker != 2 || kind != uint32(object.DamagePoison) || carry != f.carry {
 				e2eError(fmt.Errorf("Polyp first natural DOT attribution mismatch"))
 				return
 			}

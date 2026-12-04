@@ -78,7 +78,7 @@ func (f *e2ePlayerRegenerationFixture) prepare() {
 	legacy.Nox_xxx_unitSetHP_4E4560(f.unit, f.before)
 	f.frame = noxServer.Frame()
 	f.keepaliveFrame = f.frame
-	f.unit.Frame134 = f.frame
+	f.unit.DamageFrame = f.frame
 	if f.unit.HealthData.Cur != f.before {
 		e2eError(fmt.Errorf("regeneration fixture injury did not reach HP %d", f.before))
 		return
@@ -112,7 +112,7 @@ func (f *e2ePlayerRegenerationFixture) observeHealing() bool {
 		return false
 	}
 	if f.unit != noxServer.Players.HostUnit() || f.unit.HealthData == nil || f.unit.HealthData.Max != f.maximum ||
-		f.unit.Frame134 != f.frame || f.unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || f.unit.ControllingPlayer().StatusFlags&1 != 0 ||
+		f.unit.DamageFrame != f.frame || f.unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || f.unit.ControllingPlayer().StatusFlags&1 != 0 ||
 		f.item.InvHolder != f.unit || !f.item.Flags().Has(object.FlagEquipped) || f.unit.UpdateDataPlayer().EquippedWeapon != f.item {
 		e2eError(fmt.Errorf("regeneration owner, injury timestamp or equipped item changed during observation"))
 		return true

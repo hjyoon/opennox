@@ -128,7 +128,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) tick() {
 	}
 	f.unitDrawn, f.foodDrawn = f.unitDrawn || noxClient.Objs.ByNetCode(f.unitWire) != nil, f.foodDrawn || noxClient.Objs.ByNetCode(f.foodWire) != nil
 	ext := f.unit.GetExt()
-	wantHP, validHP := e2eAIRetreatFoodRegenerationHP(f.start, noxServer.Frame(), f.unit.Frame134, noxServer.TickRate(), f.initialHP, f.injuredHP)
+	wantHP, validHP := e2eAIRetreatFoodRegenerationHP(f.start, noxServer.Frame(), f.unit.DamageFrame, noxServer.TickRate(), f.initialHP, f.injuredHP)
 	if f.unit.HealthData.Max != f.initialHP || ext.HealthRegenToMax > 0 || ext.HealthRegenPerFrame >= 0 ||
 		!f.ate && (!validHP || f.unit.HealthData.Cur != wantHP || !e2eObjectInWorld(f.food)) {
 		e2eError(fmt.Errorf("RETREAT periodic HP/deletion differs from classic regeneration or observed consumption: %s frame=%d HP=%d expected=%d valid=%t food-live=%t ate=%t stack=%v", f.mode, noxServer.Frame(), f.unit.HealthData.Cur, wantHP, validHP, e2eObjectInWorld(f.food), f.ate, update.GetAIStack()))

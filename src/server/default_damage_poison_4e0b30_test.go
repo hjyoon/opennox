@@ -25,7 +25,7 @@ func defaultDamagePoisonFixture4E0B30(t *testing.T, subclass object.SubClass) *O
 	*health = HealthData{Cur: 20, Max: 20, Field2: 20}
 	*target = Object{ObjClass: object.ClassMonster, ObjSubClass: subclass,
 		UpdateData: unsafe.Pointer(update), HealthData: health,
-		Pos132: types.Ptf(31, 47), Frame134: 77,
+		DamageOrigin: types.Ptf(31, 47), DamageFrame: 77,
 		Buffs: 1<<defaultDamageInvisibleEnchant4E0B30 | 1<<defaultDamageShieldEnchant4E0B30 | 1<<defaultDamageShockEnchant4E0B30,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -54,7 +54,7 @@ func TestDefaultDamageWorld4E0B30SourceLessMonsterPoison(t *testing.T) {
 					ElectricProtection: func(*Object) float64 { t.Fatal("poison used electric protection"); return 0 },
 					ShieldReduce:       func(*Object, *int32, object.DamageType, *Object) { t.Fatal("Shield reduced poison") },
 					DefaultDamageSound: func(got, source *Object) {
-						if got != target || source != nil || update.Field547 != 2 || update.Field546 != 5 || target.Field131 != 5 {
+						if got != target || source != nil || update.Field547 != 2 || update.Field546 != 5 || target.DamageType != 5 {
 							t.Fatal("damage-sound target or raw poison marker changed")
 						}
 						events = append(events, "sound")
@@ -82,10 +82,10 @@ func TestDefaultDamageWorld4E0B30SourceLessMonsterPoison(t *testing.T) {
 					t.Fatal("source-less poison returned false")
 				}
 				if !slices.Equal(events, []string{"sound", "field-guide", "damage"}) ||
-					target.HealthData.Cur != uint16(max(20-amount, 0)) || target.Pos132 != (types.Pointf{}) ||
-					target.Obj130 != nil || target.Frame134 != 1400 || target.Buffs != before.Buffs ||
+					target.HealthData.Cur != uint16(max(20-amount, 0)) || target.DamageOrigin != (types.Pointf{}) ||
+					target.DamageSource != nil || target.DamageFrame != 1400 || target.Buffs != before.Buffs ||
 					update.Field1 != math.Float32bits(0.25) {
-					t.Fatalf("events=%v HP=%d metadata=%d/%d status=%x", events, target.HealthData.Cur, target.Field131, target.Frame134, update.StatusFlags)
+					t.Fatalf("events=%v HP=%d metadata=%d/%d status=%x", events, target.HealthData.Cur, target.DamageType, target.DamageFrame, update.StatusFlags)
 				}
 				if !update.StatusFlags.Has(object.MonStatusInjured) || update.StatusFlags.Has(object.MonStatusOnFire) {
 					t.Fatalf("poison status=%x, want injured without fire", update.StatusFlags)
@@ -133,7 +133,7 @@ func TestDefaultDamageWorld4E0B30MonsterPoisonEarlyGates(t *testing.T) {
 				wantLatch, wantAudio = 99, 1
 			}
 			if audio != wantAudio || update.Field547 != wantLatch || update.Field546 != 91 ||
-				update.StatusFlags != 0 || target.Pos132 != types.Ptf(31, 47) || target.Frame134 != 77 {
+				update.StatusFlags != 0 || target.DamageOrigin != types.Ptf(31, 47) || target.DamageFrame != 77 {
 				t.Fatalf("gate=%s audio=%d latch=%d marker=%d", gate, audio, update.Field547, update.Field546)
 			}
 		})
@@ -196,7 +196,7 @@ func TestDefaultDamageWorld4E0B30MonsterPoisonAdmissionBoundary(t *testing.T) {
 				DamageClear:   func(*Object, int32) { t.Fatal("admitted sourced poison") },
 				Unsupported:   func(s string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = s },
 			})
-			if reason != "unsupported monster damage shape" || target.HealthData.Cur != 20 || target.Frame134 != 77 || target.UpdateDataMonster().Field547 != 0 {
+			if reason != "unsupported monster damage shape" || target.HealthData.Cur != 20 || target.DamageFrame != 77 || target.UpdateDataMonster().Field547 != 0 {
 				t.Fatalf("reason=%q HP=%d", reason, target.HealthData.Cur)
 			}
 		})

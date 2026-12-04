@@ -55,7 +55,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 					},
 					MonsterHasHitSound: func(*Object) bool { t.Fatal("player source read as monster"); return false },
 					DefaultDamageSound: func(victim, attacker *Object) {
-						if victim != target || attacker != source || target.Obj130 != source || target.Field131 != uint32(typ) || target.Frame134 != 702 {
+						if victim != target || attacker != source || target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != 702 {
 							t.Fatal("electric attribution/sound order")
 						}
 						events = append(events, "sound")
@@ -104,8 +104,8 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 					want = append(want, "ball", "hurt")
 				}
 				want = append(want, "shield", "damage")
-				if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.Pos132 != source.PrevPos || !target.HasEnchant(defaultDamageShockEnchant4E0B30) {
-					t.Fatalf("events=%v HP=%d position=%v Shock=%t", events, target.HealthData.Cur, target.Pos132, target.HasEnchant(defaultDamageShockEnchant4E0B30))
+				if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.DamageOrigin != source.PrevPos || !target.HasEnchant(defaultDamageShockEnchant4E0B30) {
+					t.Fatalf("events=%v HP=%d position=%v Shock=%t", events, target.HealthData.Cur, target.DamageOrigin, target.HasEnchant(defaultDamageShockEnchant4E0B30))
 				}
 				if !playerTarget {
 					ud := target.UpdateDataMonster()

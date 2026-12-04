@@ -41,7 +41,7 @@ func TestDefaultDamagePlayerSpellMissileImpact4E0B30(t *testing.T) {
 						return enemy
 					}
 					r.BuffOff = func(target *Object, enchant EnchantID) {
-						if target != v || enchant != 0 || v.Pos132 != w.PrevPos || v.Obj130 != nil {
+						if target != v || enchant != 0 || v.DamageOrigin != w.PrevPos || v.DamageSource != nil {
 							t.Fatal("position/visibility ordering changed")
 						}
 						events = append(events, "buff")
@@ -54,7 +54,7 @@ func TestDefaultDamagePlayerSpellMissileImpact4E0B30(t *testing.T) {
 						return false
 					}
 					r.DefaultDamageSound = func(target, weapon *Object) {
-						if target != v || weapon != w || v.Obj130 != w || v.Field131 != 11 || v.Frame134 != 1400 {
+						if target != v || weapon != w || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 {
 							t.Fatal("attribution/sound identity")
 						}
 						events = append(events, "sound")
@@ -137,7 +137,7 @@ func TestDefaultDamagePlayerSpellMissileImpactEarlyGates4E0B30(t *testing.T) {
 			}
 			r.BuffOff = func(*Object, EnchantID) { t.Fatal("early gate reached BuffOff") }
 			r.DamageClear = func(*Object, int32) { t.Fatal("early gate reached HP") }
-			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || queries != wantQueries || v.Obj130 != nil || v.HealthData.Cur != 200 {
+			if !DefaultDamageWorld4E0B30(v, a, w, 8, object.DamageImpact, r) || queries != wantQueries || v.DamageSource != nil || v.HealthData.Cur != 200 {
 				t.Fatalf("queries=%d want=%d", queries, wantQueries)
 			}
 		})
@@ -161,7 +161,7 @@ func TestDefaultDamagePlayerSpellMissileImpactShield4E0B30(t *testing.T) {
 				}
 			}
 			r.ShieldReduce = func(target *Object, amount *int32, typ object.DamageType, weapon *Object) {
-				if target != v || weapon != w || *amount != 8 || typ != object.DamageImpact || v.Obj130 != w {
+				if target != v || weapon != w || *amount != 8 || typ != object.DamageImpact || v.DamageSource != w {
 					t.Fatal("Shield identity/order")
 				}
 				shield++
@@ -195,7 +195,7 @@ func TestDefaultDamagePlayerSpellMissileImpactLateDefend4E0B30(t *testing.T) {
 	var events []string
 	r.CanApplyLateDefend = func(effect *ModifierEff) bool { return effect == m }
 	r.ApplyLateDefend = func(effect *ModifierEff, equipped, owner, weapon, source *Object, amount int32, typ object.DamageType) int32 {
-		if effect != m || equipped != item || owner != v || weapon != w || source != a || amount != 8 || typ != object.DamageImpact || v.Obj130 != nil {
+		if effect != m || equipped != item || owner != v || weapon != w || source != a || amount != 8 || typ != object.DamageImpact || v.DamageSource != nil {
 			t.Fatal("late Defend identity/order")
 		}
 		events = append(events, "defend")
@@ -203,7 +203,7 @@ func TestDefaultDamagePlayerSpellMissileImpactLateDefend4E0B30(t *testing.T) {
 	}
 	r.Frame = func() uint32 { events = append(events, "frame"); return 1407 }
 	r.GameBallOnDamage = func(source, target *Object, amount int32) {
-		if source != a || target != v || amount != 33 || v.Frame134 != 1407 {
+		if source != a || target != v || amount != 33 || v.DamageFrame != 1407 {
 			t.Fatal("live GameBall damage")
 		}
 		events = append(events, "ball")

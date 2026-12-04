@@ -144,7 +144,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 	asObjectS(f.unit).SetPos(pos)
 	f.unit.VelVec, f.unit.ForceVec, f.unit.Pos24 = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.Nox_xxx_unitHasCollideOrUpdateFn_537610(f.unit)
-	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.Frame134
+	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.DamageFrame
 	noxServer.TickHook(f.observe)
 }
 
@@ -177,8 +177,8 @@ func (f *e2eEnvironmentFixture) spectatorPosition() (types.Pointf, bool) {
 }
 
 func (f *e2eEnvironmentFixture) startContact() {
-	if f.unit.HealthData.Cur != f.health || f.unit.Frame134 != f.baseline || f.switched && (f.hazard.IsEnabled() || !f.hazard.Flags().Has(object.FlagNoCollide)) {
-		e2eError(fmt.Errorf("environment safe/disabled baseline changed: %s/%s HP=%d/%d frame=%d/%d", f.kind, f.victim, f.unit.HealthData.Cur, f.health, f.unit.Frame134, f.baseline))
+	if f.unit.HealthData.Cur != f.health || f.unit.DamageFrame != f.baseline || f.switched && (f.hazard.IsEnabled() || !f.hazard.Flags().Has(object.FlagNoCollide)) {
+		e2eError(fmt.Errorf("environment safe/disabled baseline changed: %s/%s HP=%d/%d frame=%d/%d", f.kind, f.victim, f.unit.HealthData.Cur, f.health, f.unit.DamageFrame, f.baseline))
 		return
 	}
 	armor, carry := float32(0), float32(0)
@@ -211,7 +211,7 @@ func (f *e2eEnvironmentFixture) observe() {
 	}
 	if f.unit != f.host && f.host.HealthData.Cur != f.hostHP {
 		e2eError(fmt.Errorf("environment spectator was damaged: %s/%s HP=%d/%d position=%v damage=%d source=%p hazard=%p",
-			f.kind, f.victim, f.host.HealthData.Cur, f.hostHP, f.host.PosVec, f.host.Field131, f.host.Obj130, f.hazard))
+			f.kind, f.victim, f.host.HealthData.Cur, f.hostHP, f.host.PosVec, f.host.DamageType, f.host.DamageSource, f.hazard))
 		return
 	}
 	if f.unit.HealthData.Cur >= f.health {
@@ -231,8 +231,8 @@ func (f *e2eEnvironmentFixture) observe() {
 		ud := u.UpdateDataMonster()
 		marker, kind, carry = ud.Field547, ud.Field546, ud.Field1
 	}
-	if u.HealthData.Cur != f.health-uint16(f.damage) || u.Obj130 != f.hazard || u.Field131 != uint32(f.typ) || u.Frame134 < f.start || marker != 2 || kind != wantKind || carry != f.carry {
-		e2eError(fmt.Errorf("environment actual hit mismatch: %s/%s HP=%d/%d source=%p/%p type=%d marker=%x/%x carry=%x/%x frame=%d/%d", f.kind, f.victim, u.HealthData.Cur, f.health-uint16(f.damage), u.Obj130, f.hazard, u.Field131, marker, kind, carry, f.carry, u.Frame134, f.start))
+	if u.HealthData.Cur != f.health-uint16(f.damage) || u.DamageSource != f.hazard || u.DamageType != uint32(f.typ) || u.DamageFrame < f.start || marker != 2 || kind != wantKind || carry != f.carry {
+		e2eError(fmt.Errorf("environment actual hit mismatch: %s/%s HP=%d/%d source=%p/%p type=%d marker=%x/%x carry=%x/%x frame=%d/%d", f.kind, f.victim, u.HealthData.Cur, f.health-uint16(f.damage), u.DamageSource, f.hazard, u.DamageType, marker, kind, carry, f.carry, u.DamageFrame, f.start))
 		return
 	}
 	if f.hazard != nil && *(*server.DamageCollideData)(f.hazard.CollideData) != f.data {
@@ -240,7 +240,7 @@ func (f *e2eEnvironmentFixture) observe() {
 		return
 	}
 	f.hit = true
-	e2eLog.Printf("ENVIRONMENT ACTUAL HIT: kind=%s target=%s HP=%d->%d loss=%d marker=%x/%x frame=%d native-source=%p stock-collision-data=unchanged", f.kind, f.victim, f.health, u.HealthData.Cur, f.damage, marker, kind, u.Frame134, u.Obj130)
+	e2eLog.Printf("ENVIRONMENT ACTUAL HIT: kind=%s target=%s HP=%d->%d loss=%d marker=%x/%x frame=%d native-source=%p stock-collision-data=unchanged", f.kind, f.victim, f.health, u.HealthData.Cur, f.damage, marker, kind, u.DamageFrame, u.DamageSource)
 	// Stop the fixture only after one complete natural collision has been
 	// observed, before another tick can hide its exact damage/carry result.
 	asObjectS(u).SetPos(f.outside)
@@ -253,7 +253,7 @@ func (f *e2eEnvironmentFixture) observe() {
 
 func (f *e2eEnvironmentFixture) logContactGeometry() {
 	u := f.unit
-	e2eLog.Printf("ENVIRONMENT GEOMETRY: kind=%s target=%s elapsed=%d position=%v next=%v previous=%v bounds=%v flags=%x HP=%d source=%p type=%d hit-frame=%d", f.kind, f.victim, noxServer.Frame()-f.start, u.PosVec, u.NewPos, u.PrevPos, u.CollideP1, uint32(u.Flags()), u.HealthData.Cur, u.Obj130, u.Field131, u.Frame134)
+	e2eLog.Printf("ENVIRONMENT GEOMETRY: kind=%s target=%s elapsed=%d position=%v next=%v previous=%v bounds=%v flags=%x HP=%d source=%p type=%d hit-frame=%d", f.kind, f.victim, noxServer.Frame()-f.start, u.PosVec, u.NewPos, u.PrevPos, u.CollideP1, uint32(u.Flags()), u.HealthData.Cur, u.DamageSource, u.DamageType, u.DamageFrame)
 	if f.victim == "player" {
 		ud := u.UpdateDataPlayer()
 		e2eLog.Printf("ENVIRONMENT PLAYER GEOMETRY: marker=%x/%x carry=%x state=%d flags3680=%x equipment=%x/%x buffs=%x", ud.Field76, ud.Field75, ud.Field21, ud.State, ud.Player.StatusFlags, ud.Player.WeaponEquip, ud.Player.ArmorEquip, u.Buffs)

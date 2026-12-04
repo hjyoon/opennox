@@ -163,14 +163,14 @@ func (f *e2eFistFixture) observeHit() bool {
 	if f.prop.HealthData.Cur == f.health {
 		return false
 	}
-	if f.prop.HealthData.Cur != f.health-uint16(f.damage) || f.prop.Obj130 != f.fist || f.prop.Field131 != uint32(object.DamageCrush) {
+	if f.prop.HealthData.Cur != f.health-uint16(f.damage) || f.prop.DamageSource != f.fist || f.prop.DamageType != uint32(object.DamageCrush) {
 		e2eError(fmt.Errorf("Fist level %d collision mismatch: health=%d->%d want=%d weapon=%p/%p damage-type=%d",
-			f.level, f.health, f.prop.HealthData.Cur, f.health-uint16(f.damage), f.prop.Obj130, f.fist, f.prop.Field131))
+			f.level, f.health, f.prop.HealthData.Cur, f.health-uint16(f.damage), f.prop.DamageSource, f.fist, f.prop.DamageType))
 		return true
 	}
 	f.seenHit = true
 	e2eLog.Printf("FIST HIT: level=%d health=%d->%d damage=%d attribution=%p type=%d elapsed=%d",
-		f.level, f.health, f.prop.HealthData.Cur, f.damage, f.prop.Obj130, f.prop.Field131, noxServer.Frame()-f.frame)
+		f.level, f.health, f.prop.HealthData.Cur, f.damage, f.prop.DamageSource, f.prop.DamageType, noxServer.Frame()-f.frame)
 	return true
 }
 

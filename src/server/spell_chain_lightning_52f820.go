@@ -238,7 +238,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 	if uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) == 0 {
 		return 1
 	}
-	if frame-record.Frame60 > 2 && caster.HealthData != nil && frame-caster.Frame134 <= 1 {
+	if frame-record.Frame60 > 2 && caster.HealthData != nil && frame-caster.DamageFrame <= 1 {
 		return 1
 	}
 	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {

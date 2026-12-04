@@ -49,7 +49,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30RepeatedHP(t *testing.T) {
 				}
 				before := *v.UpdateDataPlayer()
 				for hit := range 3 {
-					if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || v.HealthData.Cur != uint16(1997-3*hit) || *v.UpdateDataPlayer() != before || v.Obj130 != w || v.Pos132 != a.PrevPos || v.Field131 != 7 || v.Frame134 != 1400 {
+					if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || v.HealthData.Cur != uint16(1997-3*hit) || *v.UpdateDataPlayer() != before || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 {
 						t.Fatalf("hit=%d HP=%d; EXPLOSION attribution or independent prefix changed", hit, v.HealthData.Cur)
 					}
 				}
@@ -242,7 +242,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30OriginalTranscript(t *testing.T)
 		if si == 1 {
 			hitFrame = a.UpdateDataMonster().Field130
 		}
-		row := []int64{int64(si), int64(ti), int64(wi), 7, int64(di), int64(pi), int64(mode), bit(result), int64(u.Field76), int64(u.Field75), int64(v.Buffs), bit(v.Obj130 == w), int64(math.Float32bits(v.Pos132.X)), int64(math.Float32bits(v.Pos132.Y)), int64(v.Field131), int64(v.Frame134), int64(u.State), int64(u.Field21), int64(amount), calls, int64(hitFrame)}
+		row := []int64{int64(si), int64(ti), int64(wi), 7, int64(di), int64(pi), int64(mode), bit(result), int64(u.Field76), int64(u.Field75), int64(v.Buffs), bit(v.DamageSource == w), int64(math.Float32bits(v.DamageOrigin.X)), int64(math.Float32bits(v.DamageOrigin.Y)), int64(v.DamageType), int64(v.DamageFrame), int64(u.State), int64(u.Field21), int64(amount), calls, int64(hitFrame)}
 		line, err := json.Marshal(append(row, events...))
 		if err != nil {
 			t.Fatal(err)
@@ -334,7 +334,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30ServiceBoundaries(t *testing.T) 
 				}
 				calls++
 			}
-			if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || calls != 1 || v.Obj130 != w || v.Field131 != 7 {
+			if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || calls != 1 || v.DamageSource != w || v.DamageType != 7 {
 				t.Fatal("early nil-health guard replaced original late HP guard")
 			}
 		})

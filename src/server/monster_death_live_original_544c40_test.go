@@ -99,7 +99,7 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 				entry.SoundSet122 = unsafe.Pointer(&sounds[0])
 			}
 			if row.Input.Soul {
-				unit.Field131 = 14
+				unit.DamageType = 14
 				unit.ObjSubClass = 0x10000
 			}
 			mutate := func(at string) {
@@ -302,7 +302,7 @@ func TestMonsterDeathLiveUnsupportedCallbacks544C40(t *testing.T) {
 				}
 			} else {
 				entry.MonsterDef.DeadFunc232 = accepted
-				unit.Field131 = 14
+				unit.DamageType = 14
 				unit.ObjSubClass = 0x10000
 				missing := name == "dead-soul-missing-service"
 				if missing {

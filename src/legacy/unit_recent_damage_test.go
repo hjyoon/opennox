@@ -35,7 +35,7 @@ func TestUnitWasDamagedRecently4E6BD0FrameBoundaries(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			unit := &server.Object{HealthData: &server.HealthData{}, Frame134: tc.damaged}
+			unit := &server.Object{HealthData: &server.HealthData{}, DamageFrame: tc.damaged}
 			calls := 0
 			got := unitWasDamagedRecently_4E6BD0(unit, func() uint32 {
 				calls++
@@ -53,10 +53,10 @@ func TestUnitWasDamagedRecently4E6BD0FrameBoundaries(t *testing.T) {
 
 func TestUnitWasDamagedRecently4E6BD0ReadsTimestampAfterFrame(t *testing.T) {
 	health := &server.HealthData{}
-	unit := &server.Object{HealthData: health, Frame134: 200}
+	unit := &server.Object{HealthData: health, DamageFrame: 200}
 	got := unitWasDamagedRecently_4E6BD0(unit, func() uint32 {
 		unit.HealthData = nil
-		unit.Frame134 = 99
+		unit.DamageFrame = 99
 		return 100
 	})
 	if !got {

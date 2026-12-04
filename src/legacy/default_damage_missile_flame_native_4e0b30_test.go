@@ -48,9 +48,9 @@ func TestDefaultDamageMissileFlameNativeCallback4E0B30(t *testing.T) {
 					source, weapon = missile, nil
 				}
 				if !objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageFlame) ||
-					target.HealthData.Cur != 191 || target.Field38 != math.MaxUint32 || target.Obj130 != missile ||
-					target.Pos132 != missile.PrevPos || target.Frame134 != 1400 || target.Field131 != 1 {
-					t.Fatalf("C->DefaultDamage FLAME HP=%d sync=%x attribution=%p", target.HealthData.Cur, target.Field38, target.Obj130)
+					target.HealthData.Cur != 191 || target.Field38 != math.MaxUint32 || target.DamageSource != missile ||
+					target.DamageOrigin != missile.PrevPos || target.DamageFrame != 1400 || target.DamageType != 1 {
+					t.Fatalf("C->DefaultDamage FLAME HP=%d sync=%x attribution=%p", target.HealthData.Cur, target.Field38, target.DamageSource)
 				}
 				if !toPlayer && !target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) {
 					t.Fatal("NPC fire/injured status missing")

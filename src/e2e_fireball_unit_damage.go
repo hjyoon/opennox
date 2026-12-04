@@ -219,10 +219,10 @@ func (f *e2eFireballUnitFixture) observeHit() {
 			return
 		}
 	}
-	if f.target.HealthData.Cur != f.health-uint16(f.damage) || f.target.Obj130 != f.projectile ||
-		f.target.Field131 != uint32(object.DamageFlame) || marker != 1 || markerType != uint32(f.projectileType) || carry != f.carry {
+	if f.target.HealthData.Cur != f.health-uint16(f.damage) || f.target.DamageSource != f.projectile ||
+		f.target.DamageType != uint32(object.DamageFlame) || marker != 1 || markerType != uint32(f.projectileType) || carry != f.carry {
 		e2eError(fmt.Errorf("Fireball hit mismatch: direction=%s level=%d HP=%d->%d want=%d attribution=%p/%p marker=%d/%d carry=%#x/%#x",
-			f.direction, f.level, f.health, f.target.HealthData.Cur, f.health-uint16(f.damage), f.target.Obj130, f.projectile, marker, markerType, carry, f.carry))
+			f.direction, f.level, f.health, f.target.HealthData.Cur, f.health-uint16(f.damage), f.target.DamageSource, f.projectile, marker, markerType, carry, f.carry))
 		return
 	}
 	f.hit = true

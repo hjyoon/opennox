@@ -191,7 +191,7 @@ func (f *e2eQuestDeathFixture) naturallyDead() bool {
 		return true
 	}
 	f.combat.ticks++
-	if e2eObjectInWorld(target) && state.health < f.before.health && e2eQuestCombatAttributedTo(unit.Obj130, target) {
+	if e2eObjectInWorld(target) && state.health < f.before.health && e2eQuestCombatAttributedTo(unit.DamageSource, target) {
 		f.incoming = true
 	}
 	if drawable := noxClient.ClientPlayerUnit(); drawable != nil {
@@ -204,8 +204,8 @@ func (f *e2eQuestDeathFixture) naturallyDead() bool {
 		// leave the world during the death animation; never dereference it
 		// after waiting for the ordinary input-ready dead state.
 		f.lethalSeen = true
-		f.lethalMinion = e2eQuestCombatAttributedTo(unit.Obj130, target)
-		f.lethalSource, f.lethalType, f.lethalFrame = unit.Obj130, unit.Field131, unit.Frame134
+		f.lethalMinion = e2eQuestCombatAttributedTo(unit.DamageSource, target)
+		f.lethalSource, f.lethalType, f.lethalFrame = unit.DamageSource, unit.DamageType, unit.DamageFrame
 		e2eLog.Printf("QUEST PLAYER LETHAL DAMAGE: cycle=%d frame=%d state=%d source=%p type=%d damage-frame=%d minion=%p attributed=%t source-in-world=%t", f.cycle+1, noxServer.Frame(), state.state, f.lethalSource, f.lethalType, f.lethalFrame, target, f.lethalMinion, e2eObjectInWorld(f.lethalSource))
 	}
 	now := noxServer.Frame()

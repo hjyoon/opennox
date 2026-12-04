@@ -72,7 +72,7 @@ func TestMonsterDyingEndNativeComposition544CA0(t *testing.T) {
 	if uint32(zombieEntryCProbe534A10(1, unit)) != query {
 		t.Fatal("real native C IsZombie predicate")
 	}
-	if s.Types.ByID("ScorchMarkFloorMediumA") != nil || unit.ObjOwner != nil || unit.Obj130 != nil {
+	if s.Types.ByID("ScorchMarkFloorMediumA") != nil || unit.ObjOwner != nil || unit.DamageSource != nil {
 		t.Fatal("frozen no-owner, unavailable scorch and attribution boundaries")
 	}
 	path := "../server/testdata/monster_dying_end_native_original_544ca0.json"

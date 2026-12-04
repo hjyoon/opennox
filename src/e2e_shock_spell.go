@@ -283,16 +283,16 @@ func (f *e2eShockFixture) observe() {
 		}
 	}
 	if f.target.PosVec.Sub(f.walkFrom).Len() < 8 || f.target.HealthData.Cur != f.health-f.damage || f.target.Buffs != 0 ||
-		f.target.Obj130 != f.caster || f.target.Field131 != uint32(object.DamageElectric) ||
+		f.target.DamageSource != f.caster || f.target.DamageType != uint32(object.DamageElectric) ||
 		marker != 2 || typ != uint32(object.DamageElectric) || *legacy.Get_dword_5d4594_2487712_ptr() != uint32(f.glyphType) {
-		e2eError(fmt.Errorf("Shock Glyph damage mismatch mode=%s HP=%d->%d expected=%d marker=%d/%d source=%p expected=%p cache=%d", f.mode, f.health, f.target.HealthData.Cur, f.damage, marker, typ, f.target.Obj130, f.caster, *legacy.Get_dword_5d4594_2487712_ptr()))
+		e2eError(fmt.Errorf("Shock Glyph damage mismatch mode=%s HP=%d->%d expected=%d marker=%d/%d source=%p expected=%p cache=%d", f.mode, f.health, f.target.HealthData.Cur, f.damage, marker, typ, f.target.DamageSource, f.caster, *legacy.Get_dword_5d4594_2487712_ptr()))
 		return
 	}
 	f.hit = true
 	if f.mode == "glyph-to-player" {
 		e2eQueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: false})
 	}
-	e2eLog.Printf("SHOCK GLYPH HIT: mode=%s HP=%d->%d electric=%d frame=%d native-source=%p", f.mode, f.health, f.target.HealthData.Cur, f.damage, f.target.Frame134, f.target.Obj130)
+	e2eLog.Printf("SHOCK GLYPH HIT: mode=%s HP=%d->%d electric=%d frame=%d native-source=%p", f.mode, f.health, f.target.HealthData.Cur, f.damage, f.target.DamageFrame, f.target.DamageSource)
 }
 
 func (f *e2eShockFixture) particles() (alive, pixels int, newest uint32) {

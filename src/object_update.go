@@ -83,7 +83,7 @@ func nox_xxx_updatePlayer_4F8100(u *server.Object) {
 				return player.Info().IsFemale()
 			},
 			loadDamageType: func() uint32 {
-				return u.Field131
+				return u.DamageType
 			},
 			audio: func(id sound.ID) {
 				s.Audio.EventObj(id, u, 0, 0)
@@ -655,7 +655,7 @@ func sub_4F9ED0(u *server.Object) {
 	if u.Flags().Has(object.FlagDead) {
 		return
 	}
-	if h != nil && (s.Frame()-u.Frame134) > s.TickRate() {
+	if h != nil && (s.Frame()-u.DamageFrame) > s.TickRate() {
 		if h.Cur < h.Max && h.Max != 0 {
 			div := 300 * s.TickRate() / uint32(h.Max)
 			if div == 0 {

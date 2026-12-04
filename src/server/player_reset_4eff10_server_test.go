@@ -47,7 +47,7 @@ func TestPlayerReset4EFF10NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
-		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantObject130},
+		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantObject130},
 		{"Object.Field541", unsafe.Offsetof(Object{}.Field541), wantObjectField541},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
@@ -88,10 +88,10 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 		Player:        players[0],
 	}
 	unit := &Object{
-		ObjFlags:   0xffffffff,
-		Obj130:     &Object{},
-		Field541:   0xff,
-		UpdateData: unsafe.Pointer(update),
+		ObjFlags:     0xffffffff,
+		DamageSource: &Object{},
+		Field541:     0xff,
+		UpdateData:   unsafe.Pointer(update),
 	}
 
 	var events []string
@@ -179,8 +179,8 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
-	if got != playerResetResult4EFF10 || unit.Obj130 != nil {
-		t.Fatalf("result/Obj130 = %#x/%p", uint32(got), unit.Obj130)
+	if got != playerResetResult4EFF10 || unit.DamageSource != nil {
+		t.Fatalf("result/DamageSource = %#x/%p", uint32(got), unit.DamageSource)
 	}
 	if players[8].field3664 != playerResetMarker4EFF10 || players[8].field3660 != playerResetMarker4EFF10 {
 		t.Fatalf("markers = %#x/%#x", players[8].field3664, players[8].field3660)

@@ -69,9 +69,9 @@ func TestPlayerDamageLateDefendNative4E17B0CDispatcher(t *testing.T) {
 	if !objectDamageDispatchCallNative(target, nil, nil, 7, object.DamagePoison) {
 		t.Fatal("registered PlayerDamage rejected poison")
 	}
-	if health.Cur != 19 || target.Frame134 != 1400 || target.Field131 != uint32(object.DamagePoison) ||
+	if health.Cur != 19 || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamagePoison) ||
 		update.Field76 != 2 || update.Field75 != uint32(object.DamagePoison) || target.Field38 != math.MaxUint32 {
-		t.Fatalf("ordered C dispatch: HP=%d marker=%d/%d frame=%d", health.Cur, update.Field76, update.Field75, target.Frame134)
+		t.Fatalf("ordered C dispatch: HP=%d marker=%d/%d frame=%d", health.Cur, update.Field76, update.Field75, target.DamageFrame)
 	}
 	// A zero overwritten by Inversion must reach the HP tail as zero, not
 	// be raised to the original pre-Defend minimum of one.

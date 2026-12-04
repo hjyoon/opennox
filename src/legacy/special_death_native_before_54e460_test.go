@@ -39,7 +39,7 @@ func TestSpecialDeathRawNativeLayout54E460(t *testing.T) {
 		prefix, unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjFlags),
 		unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4,
 		unsafe.Offsetof(o.Field27), unsafe.Offsetof(o.Field29),
-		unsafe.Offsetof(o.ObjOwner), unsafe.Offsetof(o.Obj130), unsafe.Offsetof(o.UpdateData),
+		unsafe.Offsetof(o.ObjOwner), unsafe.Offsetof(o.DamageSource), unsafe.Offsetof(o.UpdateData),
 		unsafe.Sizeof(d), unsafe.Offsetof(d.TeleportMarkers), unsafe.Offsetof(d.Player),
 		unsafe.Sizeof(g), unsafe.Offsetof(g.Field56), unsafe.Offsetof(g.FuncInd60),
 		unsafe.Sizeof(p), counter.Offset, flags.Offset, unsafe.Offsetof(d.ExtraLives), unsafe.Offsetof(d.QuestEliminationFrame),
@@ -139,7 +139,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 	g := (*server.MonsterGenUpdateData)(out[2].UpdateData)
 	g.Field0[0], g.Field56, g.FuncInd60, g.Field64, g.FuncInd68 = out[0], 0x11223344, 0xffffffff, 0x55667788, 0xfffffffe
 	for _, u := range out[:3] {
-		u.ObjOwner, u.Obj130 = parent, parent
+		u.ObjOwner, u.DamageSource = parent, parent
 	}
 	var records [][]byte
 	for _, u := range units {
@@ -155,7 +155,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 	}
 	for _, u := range units {
 		pointers, words := specialDeathOriginalObject54E460(u)
-		wantPointers := [8]uintptr{uintptr(unsafe.Pointer(u)), uintptr(u.UpdateData), uintptr(unsafe.Pointer(u.ObjOwner)), uintptr(unsafe.Pointer(u.Obj130)), uintptr(unsafe.Pointer(&u.PosVec.X)), uintptr(unsafe.Pointer(&u.PosVec.Y)), uintptr(unsafe.Pointer(&u.Field27)), uintptr(unsafe.Pointer(&u.Field29))}
+		wantPointers := [8]uintptr{uintptr(unsafe.Pointer(u)), uintptr(u.UpdateData), uintptr(unsafe.Pointer(u.ObjOwner)), uintptr(unsafe.Pointer(u.DamageSource)), uintptr(unsafe.Pointer(&u.PosVec.X)), uintptr(unsafe.Pointer(&u.PosVec.Y)), uintptr(unsafe.Pointer(&u.Field27)), uintptr(unsafe.Pointer(&u.Field29))}
 		wantWords := [7]uint32{uint32(u.TypeInd), uint32(u.ObjClass), uint32(u.ObjFlags), math.Float32bits(u.PosVec.X), math.Float32bits(u.PosVec.Y), math.Float32bits(u.Field27), u.Field29}
 		if pointers != wantPointers || words != wantWords {
 			t.Fatal("actual C constructor/typed C object reader", pointers, words)

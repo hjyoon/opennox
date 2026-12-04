@@ -98,8 +98,8 @@ func TestPlayerDamageNPCPierce4E17B0FractionalCarry(t *testing.T) {
 					}
 					if !reflect.DeepEqual(*damages, []int32{2, 2, 2}) || target.HealthData.Cur != 14 ||
 						update.Field523_2 != 0x34 || !update.StatusFlags.Has(object.MonStatusInjured) ||
-						target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != 700 || target.Pos132 != wantPos || (!playerSource && source.UpdateDataMonster().Field130 != 700) {
-						t.Fatalf("damage=%v HP=%d position=%v", *damages, target.HealthData.Cur, target.Pos132)
+						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != wantPos || (!playerSource && source.UpdateDataMonster().Field130 != 700) {
+						t.Fatalf("damage=%v HP=%d position=%v", *damages, target.HealthData.Cur, target.DamageOrigin)
 					}
 				})
 			}
@@ -408,7 +408,7 @@ func TestPlayerDamageNPCPierce4E17B0PlayerFriendlyCampaignStillWearsArmor(t *tes
 		target.HealthData.Cur != 20 || item.HealthData.Cur != 49 || wear != 1 ||
 		target.UpdateDataMonster().Field1 != math.Float32bits(0.25) || target.UpdateDataMonster().Field547 != 0 ||
 		target.UpdateDataMonster().Field546 != uint32(arrow.TypeInd) ||
-		target.Obj130 != nil || target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) {
+		target.DamageSource != nil || target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) {
 		t.Fatalf("friendly result=%t/%t HP=%d armor=%d wear=%d", h, result, target.HealthData.Cur, item.HealthData.Cur, wear)
 	}
 }

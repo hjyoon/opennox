@@ -51,7 +51,7 @@ func TestPlayerDamagePlayerPierceNativeCallback4E17B0(t *testing.T) {
 					// -> UnitSetHP. No HP or damage callback is replaced.
 					if !objectDamageDispatchCallNative(target, source, arrow, 3, object.DamageImpale) || target.HealthData.Cur != []uint16{58, 56, 54}[hit] ||
 						ud.Field21 != math.Float32bits(carry) || ud.Field76 != 1 || ud.Field75 != 529 || ud.Field40_0 != 0x1234 || ud.Field40_1 != 0xabcd || ud.State != server.PlayerState13 ||
-						target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != srv.Frame() || target.Field38 != math.MaxUint32 ||
+						target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != srv.Frame() || target.Field38 != math.MaxUint32 ||
 						(playerSource && (*source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer)) || *arrow != beforeArrow {
 						t.Fatalf("C entry hit=%d HP=%d marker=%d/%d carry=%g", hit, target.HealthData.Cur, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21))
 					}

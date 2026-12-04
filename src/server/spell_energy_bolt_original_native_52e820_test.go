@@ -146,7 +146,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						panic("foreign update")
 					}
 					for i := range objs {
-						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Direction1: Dir16(in.Directions[i]), Buffs: in.Buffs[i], Frame134: in.DamageFrames[i], UpdateData: unsafe.Pointer(&updates[in.Updates[i]])}
+						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Direction1: Dir16(in.Directions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: unsafe.Pointer(&updates[in.Updates[i]])}
 						if in.Health[i] != 0 {
 							objs[i].HealthData = &health[i]
 						}
@@ -200,7 +200,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 							if o.HealthData != nil {
 								s.Health[i] = 1
 							}
-							s.DamageFrames[i] = o.Frame134
+							s.DamageFrames[i] = o.DamageFrame
 							s.Updates[i] = ui(o.UpdateData)
 							s.Cursors[i] = idx(d.CursorTarget)
 							s.Mana[i] = d.ManaCur

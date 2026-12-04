@@ -128,7 +128,7 @@ func TestE2EEarthquakeFixtureDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	protected := map[string]bool{
-		"ObjOwner": true, "Obj130": true, "Field131": true, "Frame134": true,
+		"ObjOwner": true, "DamageSource": true, "Field131": true, "DamageType": true, "DamageFrame": true,
 		"Buffs": true, "Cur": true, "Jiggle12": true, "Field120_1": true, "Field120_2": true,
 		"NetCode": true, "ScriptIDVal": true,
 	}

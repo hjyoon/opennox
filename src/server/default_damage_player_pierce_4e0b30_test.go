@@ -60,13 +60,13 @@ func TestDefaultDamageWorld4E0B30PlayerMissilePierce(t *testing.T) {
 				r.FireProtection = func(*Object) float64 { t.Fatal("PIERCE used fire protection"); return 0 }
 				r.ElectricProtection = func(*Object) float64 { t.Fatal("PIERCE used electric protection"); return 0 }
 				r.BuffOff = func(got *Object, e EnchantID) {
-					if got != v || e != 0 || v.Pos132 != wantPos {
+					if got != v || e != 0 || v.DamageOrigin != wantPos {
 						t.Fatal("missile hit position/invisibility order")
 					}
 					events = append(events, "buff-off")
 				}
 				sound := func(got, attack *Object) {
-					if got != v || attack != w || v.Obj130 != w || v.Field131 != 3 || v.Frame134 != 700 {
+					if got != v || attack != w || v.DamageSource != w || v.DamageType != 3 || v.DamageFrame != 700 {
 						t.Fatal("sound/attribution order")
 					}
 					events = append(events, "sound")
@@ -123,7 +123,7 @@ func TestDefaultDamageWorld4E0B30PlayerPierceOrderedNPCTail(t *testing.T) {
 			}
 			r.CanApplyPreDamage = func(m *ModifierEff) bool { return m == pre }
 			r.ApplyPreDamage = func(m *ModifierEff, weapon, source, target *Object, d *int32) {
-				if m != pre || weapon != w || source != a || target != v || ud.Field547 != 2 || ud.Field546 != 3 || v.Obj130 != w {
+				if m != pre || weapon != w || source != a || target != v || ud.Field547 != 2 || ud.Field546 != 3 || v.DamageSource != w {
 					t.Fatal("pre-damage attribution/fallback order")
 				}
 				events = append(events, "pre")

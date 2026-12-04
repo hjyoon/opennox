@@ -52,7 +52,7 @@ type playerResetHooks4EFF10[O, U, P comparable] struct {
 // ManaMax is loaded before the fifth Player. ManaCur and ManaPrev are stored
 // before that cached Player's protection token is read. TrapSpellsCnt and the
 // unit's field 541 are low-byte stores, object flags use the exact 32-bit
-// mask, and Obj130 is a native-width nil store. No nil guard is added.
+// mask, and DamageSource is a native-width nil store. No nil guard is added.
 func playerReset4EFF10[O, U, P comparable](
 	h playerResetHooks4EFF10[O, U, P],
 ) int32 {

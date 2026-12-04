@@ -329,11 +329,11 @@ func TestPlayerDamageNative4E17B0BerserkerCharge(t *testing.T) {
 	// 004E1F42 writes the integer 2 into both player damage-marker DWORDs.
 	if !reflect.DeepEqual(*damages, []int32{original.Damage}) || target.HealthData.Cur != uint16(2000-original.Damage) ||
 		update.Field76 != 2 || update.Field75 != 2 || update.Field21 != original.Carry || update.State != PlayerState30 ||
-		target.Obj130 != source || target.Pos132 != source.PrevPos ||
-		target.Field131 != uint32(object.DamageCrush) || target.Frame134 != 700 {
+		target.DamageSource != source || target.DamageOrigin != source.PrevPos ||
+		target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 700 {
 		t.Fatalf("charge state = damage:%v hp:%d marker:%d/%d carry:%#x state:%d source:%p pos:%v type/frame:%d/%d",
 			*damages, target.HealthData.Cur, update.Field76, update.Field75, update.Field21, update.State,
-			target.Obj130, target.Pos132, target.Field131, target.Frame134)
+			target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
 	}
 	if want := []string{"buff-off", "sound", "hurt", "damage"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("charge events = %v, want %v", events, want)

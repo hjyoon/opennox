@@ -43,7 +43,7 @@ func TestPlayerDamageMonsterSelfStrikeNative4E17B0(t *testing.T) {
 				if !srv.IsEnemyTo(v, a) {
 					t.Fatal("native self-strike fixture is not hostile")
 				}
-				if !objectDamageDispatchCallNative(v, a, a, 10, typ) || v.HealthData.Cur != uint16(200-effective) || v.Field38 != math.MaxUint32 || ud.Field21 != math.Float32bits(carry) || ud.Field76 != 2 || ud.Field75 != uint32(typ) || v.Obj130 != a || v.Field131 != uint32(typ) || v.Frame134 != 1400 || attackerUD.Field130 != 1400 {
+				if !objectDamageDispatchCallNative(v, a, a, 10, typ) || v.HealthData.Cur != uint16(200-effective) || v.Field38 != math.MaxUint32 || ud.Field21 != math.Float32bits(carry) || ud.Field76 != 2 || ud.Field75 != uint32(typ) || v.DamageSource != a || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || attackerUD.Field130 != 1400 {
 					t.Fatalf("native self-strike: HP=%d want=%d marker=%d/%d", v.HealthData.Cur, 200-effective, ud.Field76, ud.Field75)
 				}
 				if a.HealthData.Cur != 200 {

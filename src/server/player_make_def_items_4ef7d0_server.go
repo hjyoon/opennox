@@ -146,7 +146,7 @@ func playerMakeDefItemsNative4EF7D0(
 		},
 		resetPlayerRuntime: deps.resetPlayerRuntime,
 		storeObject130: func(unit, value *Object) {
-			unit.Obj130 = value
+			unit.DamageSource = value
 		},
 		gameFlag: deps.gameFlag,
 		loadPlayerIndex: func(player *Player) uint8 {

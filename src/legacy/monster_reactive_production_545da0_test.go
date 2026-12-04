@@ -62,8 +62,8 @@ func TestMonsterReactiveProduction545DA0(t *testing.T) {
 	s.SetTickRate(30)
 	s.Rand.Logic = prand.New(seed)
 	s.AI.StackChanged = false
-	unit.Pos132.X = math.Float32frombits(0x7f812345)
-	unit.Pos132.Y = math.Float32frombits(0x80000000)
+	unit.DamageOrigin.X = math.Float32frombits(0x7f812345)
+	unit.DamageOrigin.Y = math.Float32frombits(0x80000000)
 	update.StatusFlags = object.MonStatusInjured
 	update.HeardSoundID, update.HeardSoundFrame = 7, 99
 	update.HeardSoundX, update.HeardSoundY = 12.5, -6.25

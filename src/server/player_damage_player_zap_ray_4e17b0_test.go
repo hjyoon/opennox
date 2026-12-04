@@ -390,7 +390,7 @@ func TestPlayerDamagePlayerZapRayAtUseFailures4E17B0(t *testing.T) {
 				}
 				h, result := PlayerDamageNative4E17B0(target, source, ray, 19, object.DamageZapRay, r)
 				unused := fault == "observe" && !observe
-				if h != unused || result != unused || (reason == "") != unused || cached.Field76 != marker || cached.Field75 != markerType || target.HealthData.Cur != 200 || target.Obj130 != nil {
+				if h != unused || result != unused || (reason == "") != unused || cached.Field76 != marker || cached.Field75 != markerType || target.HealthData.Cur != 200 || target.DamageSource != nil {
 					t.Fatalf("fault=%t/%t reason=%s marker=%d/%d", h, result, reason, cached.Field76, cached.Field75)
 				}
 			})

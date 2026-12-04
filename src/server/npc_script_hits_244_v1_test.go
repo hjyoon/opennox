@@ -33,8 +33,8 @@ func TestNPCScriptHits244V1Matrix(t *testing.T) {
 							ud := npc.UpdateDataMonster()
 							ud.Field518, ud.Field1 = math.Float32bits(absorption), math.Float32bits(carry)
 							ud.Field547, ud.Field546 = 99, 77
-							npc.Obj130, npc.Field131, npc.Frame134 = &Object{}, 999, 777
-							npc.Pos132 = types.Ptf(123, -123)
+							npc.DamageSource, npc.DamageType, npc.DamageFrame = &Object{}, 999, 777
+							npc.DamageOrigin = types.Ptf(123, -123)
 							npc.Buffs = 1 << playerDamageReflectEnchant4E17B0
 							original := sourceLessPhysicalHistoricalCase4E17B0(t, "NPC244-matrix", false, typ, raw, absorption, carry, mode.quest, mode.scale)
 							want, wantCarry := int32(original.ExpectedDamage[0]), original.ExpectedCarry
@@ -72,13 +72,13 @@ func TestNPCScriptHits244V1Matrix(t *testing.T) {
 							}
 							h, result := PlayerDamageNative4E17B0(npc, nil, nil, raw, typ, r)
 							if !h || !result || health != 1 || defaults != 1 || gods != 1 || scales != map[bool]int{false: 0, true: 1}[mode.quest] ||
-								ud.Field1 != wantCarry || ud.Field547 != 2 || ud.Field546 != uint32(typ) || npc.Obj130 != nil || npc.Pos132 != (types.Pointf{}) ||
-								npc.Field131 != uint32(typ) || npc.Frame134 != 1400 || !ud.StatusFlags.Has(object.MonStatusInjured) || npc.HealthData.Cur != uint16(1000-want) {
+								ud.Field1 != wantCarry || ud.Field547 != 2 || ud.Field546 != uint32(typ) || npc.DamageSource != nil || npc.DamageOrigin != (types.Pointf{}) ||
+								npc.DamageType != uint32(typ) || npc.DamageFrame != 1400 || !ud.StatusFlags.Has(object.MonStatusInjured) || npc.HealthData.Cur != uint16(1000-want) {
 								t.Fatalf("handled/result=%t/%t calls=%d/%d/%d/%d HP=%d carry=%x marker=%d/%d", h, result, health, defaults, gods, scales, npc.HealthData.Cur, ud.Field1, ud.Field547, ud.Field546)
 							}
 							row, err := json.Marshal(map[string]any{"typ": typ, "damage": raw, "absorption": absorption, "carry": carry, "quest": mode.quest, "scale": mode.scale,
 								"result": 1, "carry_bits": ud.Field1, "marker": ud.Field547, "marker_type": ud.Field546, "status": ud.StatusFlags,
-								"attacker": 0, "damage_type": npc.Field131, "frame": npc.Frame134, "position": [2]int{0, 0}, "hp": npc.HealthData.Cur})
+								"attacker": 0, "damage_type": npc.DamageType, "frame": npc.DamageFrame, "position": [2]int{0, 0}, "hp": npc.HealthData.Cur})
 							if err != nil {
 								t.Fatal(err)
 							}
@@ -189,7 +189,7 @@ func TestNPCScriptHits244V1GatesAndLateDefense(t *testing.T) {
 					}
 				}
 				world.DefaultDamageSound = func(target, source *Object) {
-					if target != npc || source != nil || npc.Field131 != uint32(typ) || npc.Frame134 != 1400 || ud.Field547 != 2 {
+					if target != npc || source != nil || npc.DamageType != uint32(typ) || npc.DamageFrame != 1400 || ud.Field547 != 2 {
 						t.Fatal("sound attribution/order")
 					}
 					events = append(events, "sound")

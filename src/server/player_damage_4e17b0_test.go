@@ -61,7 +61,7 @@ func playerDamageRuntime4E17B0(t *testing.T, sound unsafe.Pointer, damages *[]in
 func TestPlayerDamageNative4E17B0SourceLessLava(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.UpdateDataPlayer().Field57 = 0
-	target.Pos132.X = 99
+	target.DamageOrigin.X = 99
 	var damages []int32
 	var events []string
 	runtime := playerDamageRuntime4E17B0(t, sound, &damages)
@@ -107,16 +107,16 @@ func TestPlayerDamageNative4E17B0SourceLessLava(t *testing.T) {
 	}
 	update := target.UpdateDataPlayer()
 	if update.Field76 != 2 || update.Field75 != uint32(object.DamageLava) ||
-		target.Pos132 != (types.Pointf{}) || target.Obj130 != nil || target.Field131 != uint32(object.DamageLava) || target.Frame134 != 700 {
+		target.DamageOrigin != (types.Pointf{}) || target.DamageSource != nil || target.DamageType != uint32(object.DamageLava) || target.DamageFrame != 700 {
 		t.Fatalf("LAVA metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.Pos132, target.Obj130, target.Field131, target.Frame134)
+			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
 func TestPlayerDamageNative4E17B0WorldFlameCollision(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.UpdateDataPlayer().Field57 = 0
-	target.Pos132 = types.Ptf(99, 77)
+	target.DamageOrigin = types.Ptf(99, 77)
 	flame := &Object{ObjClass: object.ClassFire, PrevPos: types.Ptf(12, 34)}
 	var damages []int32
 	var events []string
@@ -162,10 +162,10 @@ func TestPlayerDamageNative4E17B0WorldFlameCollision(t *testing.T) {
 	}
 	update := target.UpdateDataPlayer()
 	if update.Field76 != 2 || update.Field75 != uint32(object.DamageFlame) ||
-		target.Pos132 != (types.Pointf{}) || target.Obj130 != flame ||
-		target.Field131 != uint32(object.DamageFlame) || target.Frame134 != 700 {
+		target.DamageOrigin != (types.Pointf{}) || target.DamageSource != flame ||
+		target.DamageType != uint32(object.DamageFlame) || target.DamageFrame != 700 {
 		t.Fatalf("FLAME metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.Pos132, target.Obj130, target.Field131, target.Frame134)
+			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -332,7 +332,7 @@ func TestPlayerDamageNative4E17B0SourceLessPoisonSkipsEquipment(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.UpdateDataPlayer().Player.ArmorEquip = 0x3000000
 	target.Buffs |= 1 << playerDamageShieldEnchant4E17B0
-	target.Pos132.X = 99
+	target.DamageOrigin.X = 99
 	carry := float32(0.4)
 	armor := &Object{
 		ObjClass:   object.ClassArmor,
@@ -373,9 +373,9 @@ func TestPlayerDamageNative4E17B0SourceLessPoisonSkipsEquipment(t *testing.T) {
 	}
 	update := target.UpdateDataPlayer()
 	if update.Field76 != 2 || update.Field75 != uint32(object.DamagePoison) ||
-		target.Pos132 != (types.Pointf{}) || target.Obj130 != nil || target.Field131 != uint32(object.DamagePoison) || target.Frame134 != 700 {
+		target.DamageOrigin != (types.Pointf{}) || target.DamageSource != nil || target.DamageType != uint32(object.DamagePoison) || target.DamageFrame != 700 {
 		t.Fatalf("POISON metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.Pos132, target.Obj130, target.Field131, target.Frame134)
+			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -420,10 +420,10 @@ func TestPlayerDamageNative4E17B0SpiderBiteSequence(t *testing.T) {
 			t.Fatalf("damages = %v, want %v", damages, want)
 		}
 	}
-	if target.HealthData.Cur != 0 || target.Obj130 != source || target.Field131 != uint32(object.DamageBite) ||
-		target.Frame134 != 700 || target.Pos132.X != 44 {
+	if target.HealthData.Cur != 0 || target.DamageSource != source || target.DamageType != uint32(object.DamageBite) ||
+		target.DamageFrame != 700 || target.DamageOrigin.X != 44 {
 		t.Fatalf("final target state = hp:%d source:%p type:%d frame:%d pos:%v",
-			target.HealthData.Cur, target.Obj130, target.Field131, target.Frame134, target.Pos132)
+			target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame, target.DamageOrigin)
 	}
 	update := target.UpdateDataPlayer()
 	if update.Field76 != 2 || update.Field75 != uint32(object.DamageBite) {
@@ -456,10 +456,10 @@ func TestPlayerDamageNative4E17B0MonsterMissileImpact(t *testing.T) {
 	}
 	update := target.UpdateDataPlayer()
 	if update.Field76 != 1 || update.Field75 != uint32(missile.TypeInd) ||
-		target.Pos132 != missile.PrevPos || target.Obj130 != missile ||
-		target.Field131 != uint32(object.DamageImpact) || target.Frame134 != 700 {
+		target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
+		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 700 {
 		t.Fatalf("IMPACT metadata = marker:%#x/%#x pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, target.Pos132, target.Obj130, target.Field131, target.Frame134)
+			update.Field75, update.Field76, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 	if source.UpdateDataMonster().Field130 != 700 || soundCalls != 1 {
 		t.Fatalf("source combat state = frame:%d sound calls:%d", source.UpdateDataMonster().Field130, soundCalls)
@@ -536,17 +536,17 @@ func TestPlayerDamageNative4E17B0SentryGlobeZapRay(t *testing.T) {
 	}
 	update := target.UpdateDataPlayer()
 	if update.Field76 != 1 || update.Field75 != uint32(sentry.TypeInd) ||
-		update.State != PlayerState30 || target.Pos132 != sentry.PrevPos || target.Obj130 != sentry ||
-		target.Field131 != uint32(object.DamageZapRay) || target.Frame134 != 700 {
+		update.State != PlayerState30 || target.DamageOrigin != sentry.PrevPos || target.DamageSource != sentry ||
+		target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 700 {
 		t.Fatalf("SentryGlobe metadata = marker:%#x/%#x state:%d pos:%v source:%p type:%d frame:%d",
-			update.Field75, update.Field76, update.State, target.Pos132, target.Obj130, target.Field131, target.Frame134)
+			update.Field75, update.Field76, update.State, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
 func TestPlayerDamageNative4E17B0SentryGlobeSuppressesFriendlyZapRay(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.HealthData = &HealthData{Cur: 600, Max: 600}
-	target.Pos132 = types.Pointf{X: 12, Y: 34}
+	target.DamageOrigin = types.Pointf{X: 12, Y: 34}
 	source := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{}})}
 	const sentryType = uint16(0x51)
 	sentry := &Object{TypeInd: sentryType, ObjClass: object.ClassSimple | object.ClassImmobile}
@@ -575,9 +575,9 @@ func TestPlayerDamageNative4E17B0SentryGlobeSuppressesFriendlyZapRay(t *testing.
 	update := target.UpdateDataPlayer()
 	if len(damages) != 0 || target.HealthData.Cur != 600 || update.Field76 != 1 ||
 		update.Field75 != uint32(sentry.TypeInd) ||
-		target.Pos132 != (types.Pointf{X: 12, Y: 34}) || target.Obj130 != nil {
+		target.DamageOrigin != (types.Pointf{X: 12, Y: 34}) || target.DamageSource != nil {
 		t.Fatalf("friendly SentryGlobe state = damage:%v health:%d marker:%#x/%#x pos:%v source:%p",
-			damages, target.HealthData.Cur, update.Field75, update.Field76, target.Pos132, target.Obj130)
+			damages, target.HealthData.Cur, update.Field75, update.Field76, target.DamageOrigin, target.DamageSource)
 	}
 }
 
@@ -836,10 +836,10 @@ func TestPlayerDamageNative4E17B0SpiderBiteQuestDamageScale(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("quest bite events = %v, want %v", events, wantEvents)
 	}
-	if target.UpdateDataPlayer().Field21 != original.Carry || target.Pos132 != source.PrevPos ||
-		target.Obj130 != source || target.Field131 != uint32(object.DamageBite) || target.Frame134 != 700 {
+	if target.UpdateDataPlayer().Field21 != original.Carry || target.DamageOrigin != source.PrevPos ||
+		target.DamageSource != source || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 700 {
 		t.Fatalf("quest bite state = carry:%#x pos:%v source:%p type:%d frame:%d",
-			target.UpdateDataPlayer().Field21, target.Pos132, target.Obj130, target.Field131, target.Frame134)
+			target.UpdateDataPlayer().Field21, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
@@ -1274,8 +1274,8 @@ func TestPlayerDamageNative4E17B0AppliesLateDefendInInventoryOrder(t *testing.T)
 			t.Fatalf("late defend args = modifier:%p item:%p target:%p weapon:%p source:%p damage:%d type:%d",
 				modifier, gotItem, gotTarget, gotWeapon, gotSource, damage, typ)
 		}
-		if target.UpdateDataPlayer().Field76 != 2 || target.Pos132 != source.PrevPos {
-			t.Fatalf("late defend order = marker:%d position:%+v", target.UpdateDataPlayer().Field76, target.Pos132)
+		if target.UpdateDataPlayer().Field76 != 2 || target.DamageOrigin != source.PrevPos {
+			t.Fatalf("late defend order = marker:%d position:%+v", target.UpdateDataPlayer().Field76, target.DamageOrigin)
 		}
 		switch modifier {
 		case first:

@@ -94,10 +94,10 @@ func unitBuffUpdateServerDeps4FF620(
 			unit.ObjFlags = object.Flags(flags)
 		},
 		storeObj130: func(unit, value *Object) {
-			unit.Obj130 = value
+			unit.DamageSource = value
 		},
 		storeDamageType: func(unit *Object, value uint32) {
-			unit.Field131 = value
+			unit.DamageType = value
 		},
 		damageClear: runtime.DamageClear,
 		loadClassLow: func(unit *Object) uint8 {
@@ -125,7 +125,7 @@ func unitBuffUpdateServerDeps4FF620(
 }
 
 // UnitBuffUpdate4FF620 binds GAME.EXE 004FF620 to native-width Object state.
-// All fixed-width fields use their typed native layout; Obj130 and every
+// All fixed-width fields use their typed native layout; DamageSource and every
 // callback object retain their complete pointer identity. A nil object faults
 // at the original initial buff-dword load.
 //

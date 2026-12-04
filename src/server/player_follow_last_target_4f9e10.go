@@ -21,7 +21,7 @@ type playerFollowLastTargetHooks4F9E10[O comparable, U, P any] struct {
 }
 
 // playerFollowLastTarget4F9E10 preserves GAME.EXE 004F9E10. It follows the
-// player's Obj130 attribution link to its terminal/player owner, rejects
+// player's DamageSource attribution link to its terminal/player owner, rejects
 // destroyed, Monster, and observing Player targets, and otherwise delegates
 // to the original camera-toggle operation. The conditional update/player
 // dereferences deliberately remain unguarded, matching the original fault

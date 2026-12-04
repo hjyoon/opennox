@@ -184,7 +184,7 @@ func TestE2EToxicCloudObserverDoesNotSupplyResults(t *testing.T) {
 	}
 	fields := map[string]bool{"Cur": true, "Buffs": true, "Poison540": true, "Duration": true,
 		"Field120_1": true, "Field120_2": true, "Field120_3": true, "Field330": true,
-		"Damage": true, "ObjOwner": true, "UpdateData": true, "ObjFlags": true, "Obj130": true, "Field131": true}
+		"Damage": true, "ObjOwner": true, "UpdateData": true, "ObjFlags": true, "DamageSource": true, "Field131": true, "DamageType": true}
 	calls := map[string]bool{"CastToxicCloud52DB60": true, "Nox_xxx_castToxicCloud_52DB60": true,
 		"MonsterActionCast5413B0": true, "ToxicCloudUpdate53D850": true, "CallDamage": true,
 		"DefaultDamageWorld4E0B30": true, "Poison": true, "PoisonActivate": true, "Raise": true,
@@ -333,7 +333,7 @@ func TestE2EToxicCloudHitRequiresLiveCloudAttribution(t *testing.T) {
 					continue
 				}
 				hits++
-				if !conjunct(branch.Cond, token.EQL, "f.target.Obj130", "f.cloud") ||
+				if !conjunct(branch.Cond, token.EQL, "f.target.DamageSource", "f.cloud") ||
 					!conjunct(branch.Cond, token.LSS, "f.target.HealthData.Cur", "f.health") {
 					t.Error("cloud hit accepts timer/other-source damage without matching cloud attribution and HP loss")
 				}

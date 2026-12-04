@@ -125,8 +125,8 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricArmorAndDefault(t *testing.T)
 						want = append(want, "report")
 					}
 					want = append(want, "quest", "default", "protection")
-					if !slices.Equal(events, want) || !slices.Equal(damages, []int32{1}) || target.HealthData.Cur != 59 || *carry != 0.75 || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) {
-						t.Fatalf("events=%v damage=%v HP=%d armor-carry=%g source=%p", events, damages, target.HealthData.Cur, *carry, target.Obj130)
+					if !slices.Equal(events, want) || !slices.Equal(damages, []int32{1}) || target.HealthData.Cur != 59 || *carry != 0.75 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) {
+						t.Fatalf("events=%v damage=%v HP=%d armor-carry=%g source=%p", events, damages, target.HealthData.Cur, *carry, target.DamageSource)
 					}
 					if playerTarget {
 						if ud := target.UpdateDataPlayer(); ud.Field40_0 != 2 || ud.Field40_1 != 0xabcd {
@@ -302,7 +302,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricMissingService(t *testing.T) 
 						t.Fatalf("missing service=%t/%t reason=%q", handled, result, reason)
 					}
 					marker, rawType, residual := playerDamageElectricSelfMetadata4E17B0(target)
-					if marker != 99 || rawType != 77 || residual != math.Float32bits(0.25) || *carry != 0.25 || armor.HealthData.Cur != 100 || target.HealthData.Cur != 60 || target.Obj130 != nil || len(damages) != 0 {
+					if marker != 99 || rawType != 77 || residual != math.Float32bits(0.25) || *carry != 0.25 || armor.HealthData.Cur != 100 || target.HealthData.Cur != 60 || target.DamageSource != nil || len(damages) != 0 {
 						t.Fatal("unsupported self-weapon changed damage state")
 					}
 				})
@@ -358,7 +358,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricAdmission(t *testing.T) {
 				handled, result := PlayerDamageNative4E17B0(target, source, weapon, 8, typ, r)
 				if variant == "non-electric" {
 					marker, kind, carry := playerDamageElectricSelfMetadata4E17B0(target)
-					if !handled || !result || reason != "" || defaults != 1 || marker != 2 || kind != uint32(typ) || carry != beforeCarry || target.HealthData.Cur != 60 || target.Obj130 != nil {
+					if !handled || !result || reason != "" || defaults != 1 || marker != 2 || kind != uint32(typ) || carry != beforeCarry || target.HealthData.Cur != 60 || target.DamageSource != nil {
 						t.Fatal("supported PLASMA control changed raw/carry/HP boundary")
 					}
 					return
@@ -367,7 +367,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricAdmission(t *testing.T) {
 					t.Fatalf("unsupported shape=%t/%t reason=%q", handled, result, reason)
 				}
 				marker, rawType, residual := playerDamageElectricSelfMetadata4E17B0(target)
-				if marker != beforeMarker || rawType != beforeType || residual != beforeCarry || target.HealthData.Cur != 60 || target.Obj130 != nil {
+				if marker != beforeMarker || rawType != beforeType || residual != beforeCarry || target.HealthData.Cur != 60 || target.DamageSource != nil {
 					t.Fatal("unported self-weapon shape mutated target")
 				}
 			})

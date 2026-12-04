@@ -35,10 +35,10 @@ func TestPlayerDamageNPCHarpoon4E17B0FractionalCarry(t *testing.T) {
 			t.Fatalf("harpoon %d handled/result=%t/%t", i, h, result)
 		}
 		if target.HealthData.Cur != wantHP || ud.Field1 != original.Carry ||
-			ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) || target.Obj130 != bolt ||
-			target.Pos132 != bolt.PrevPos || target.Field131 != uint32(object.DamageImpact) || target.Frame134 != 1400 {
+			ud.Field547 != 1 || ud.Field546 != uint32(bolt.TypeInd) || target.DamageSource != bolt ||
+			target.DamageOrigin != bolt.PrevPos || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 {
 			t.Fatalf("hit=%d HP=%d carry=%g marker=%d/%d attribution=%p/%d", i,
-				target.HealthData.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546, target.Obj130, target.Field131)
+				target.HealthData.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546, target.DamageSource, target.DamageType)
 		}
 	}
 	if *source != beforeSource || *source.UpdateDataPlayer() != beforeUD || *bolt != beforeBolt {
@@ -54,7 +54,7 @@ func TestPlayerDamageNPCHarpoon4E17B0StockRangedClassFlags(t *testing.T) {
 	bolt.InitData = unsafe.Pointer(&ModifierInitData{})
 	source.PrevPos = types.Ptf(44, 9)
 	if h, result := PlayerDamageNative4E17B0(target, source, bolt, 1, object.DamageImpact, r); !h || !result ||
-		target.HealthData.Cur != 199 || target.Obj130 != bolt || target.Pos132 != source.PrevPos || target.Field131 != uint32(object.DamageImpact) {
+		target.HealthData.Cur != 199 || target.DamageSource != bolt || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageImpact) {
 		t.Fatalf("stock HarpoonBolt handled/result=%t/%t HP=%d", h, result, target.HealthData.Cur)
 	}
 }
@@ -317,8 +317,8 @@ func TestPlayerDamageNPCHarpoon4E17B0AdjacentShapes(t *testing.T) {
 				godQueries := 0
 				r.GodMode = func() bool { godQueries++; return true }
 				if h, result := PlayerDamageNative4E17B0(target, source, bolt, 20, tc.typ, r); !h || !result || why != "" ||
-					target.HealthData.Cur != 180 || target.Obj130 != source || target.Pos132 != source.PrevPos ||
-					target.Field131 != uint32(object.DamageImpact) || target.Frame134 != 1400 || godQueries != 1 {
+					target.HealthData.Cur != 180 || target.DamageSource != source || target.DamageOrigin != source.PrevPos ||
+					target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 || godQueries != 1 {
 					t.Fatalf("caster IMPACT handled/result=%t/%t reason=%q HP=%d God queries=%d", h, result, why, target.HealthData.Cur, godQueries)
 				}
 				before.Field547, before.Field546 = 2, uint32(object.DamageImpact)

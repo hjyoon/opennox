@@ -492,9 +492,9 @@ func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *Monst
 	}
 	if target := enemyAggro(unit, 100); target != nil && target.ObjClass.HasAny(object.MaskUnits) {
 		update.StatusFlags |= object.MonStatusInjured
-		unit.Obj130 = update.CurrentEnemy
-		unit.Field131 = 11
-		unit.Frame134 = s.Frame()
+		unit.DamageSource = update.CurrentEnemy
+		unit.DamageType = 11
+		unit.DamageFrame = s.Frame()
 	}
 }
 

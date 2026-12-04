@@ -114,7 +114,7 @@ func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [12]byte {
 		state = 50
 		animFrame = 0xff
 	}
-	if (update.State == server.PlayerState3 || update.State == server.PlayerState4) && unit.Field131 == 16 {
+	if (update.State == server.PlayerState3 || update.State == server.PlayerState4) && unit.DamageType == 16 {
 		state = 51
 		animFrame = 0xff
 	}

@@ -51,8 +51,8 @@ func TestPlayerDamageNative4E17B0NPCMissileFlameArmor(t *testing.T) {
 						wantMarker, wantKind = 2, 1
 					}
 					if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 16 || marker != wantMarker || kind != wantKind ||
-						carry != 0.4 || target.Obj130 != missile || target.Pos132 != missile.PrevPos || target.Field131 != 1 || target.Frame134 != 1400 {
-						t.Fatalf("HP=%d armor=%d marker=%d/%d carry=%g source=%p", target.HealthData.Cur, armor.HealthData.Cur, marker, kind, carry, target.Obj130)
+						carry != 0.4 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 1 || target.DamageFrame != 1400 {
+						t.Fatalf("HP=%d armor=%d marker=%d/%d carry=%g source=%p", target.HealthData.Cur, armor.HealthData.Cur, marker, kind, carry, target.DamageSource)
 					}
 					if !target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured | object.MonStatusOnFire) {
 						t.Fatal("missing injured/fire status")

@@ -78,9 +78,9 @@ func TestPlayerDamageSimpleCrushNativeCallback4E17B0BidirectionalHP(t *testing.T
 					} else {
 						srv.FistCollide4EADF0(fist, target, nil)
 					}
-					if target.HealthData.Cur != 190 || target.Field38 != math.MaxUint32 || target.Obj130 != fist ||
-						target.Field131 != uint32(object.DamageCrush) || target.Pos132 != fist.PrevPos {
-						t.Fatalf("native %s HP=200->%d sync=%x attribution=%p position=%v", path, target.HealthData.Cur, target.Field38, target.Obj130, target.Pos132)
+					if target.HealthData.Cur != 190 || target.Field38 != math.MaxUint32 || target.DamageSource != fist ||
+						target.DamageType != uint32(object.DamageCrush) || target.DamageOrigin != fist.PrevPos {
+						t.Fatalf("native %s HP=200->%d sync=%x attribution=%p position=%v", path, target.HealthData.Cur, target.Field38, target.DamageSource, target.DamageOrigin)
 					}
 					if toPlayer {
 						if playerUpdate.Field76 != 1 || playerUpdate.Field75 != uint32(fist.TypeInd) {

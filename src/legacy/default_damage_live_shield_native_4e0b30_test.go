@@ -64,7 +64,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
 				if owner != target || id != server.ENCHANT_INVISIBLE || update.Field547 != 1 || update.Field546 != 777 ||
-					target.Pos132 != source.PrevPos || health.Cur != 20 || duration.Field72 != 42 {
+					target.DamageOrigin != source.PrevPos || health.Cur != 20 || duration.Field72 != 42 {
 					t.Fatal("Shield mutation ran outside the original pre-attribution hit prefix")
 				}
 				buffOff(owner, id)
@@ -80,7 +80,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 				wantHP, wantShieldHP = 12, 42
 			}
 			if !server.DefaultDamageWorld4E0B30(target, source, weapon, 8, object.DamageBlade, r) || calls != 1 || health.Cur != wantHP || duration.Field72 != wantShieldHP ||
-				target.HasEnchant(server.ENCHANT_SHIELD) == initial || target.Obj130 != weapon || target.Frame134 != 1400 || target.Field131 != uint32(object.DamageBlade) ||
+				target.HasEnchant(server.ENCHANT_SHIELD) == initial || target.DamageSource != weapon || target.DamageFrame != 1400 || target.DamageType != uint32(object.DamageBlade) ||
 				target.Field38 != math.MaxUint32 || update.Field547 != 1 || update.Field546 != 777 || !update.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("native live Shield: initial=%t live=%t HP=%d want=%d duration=%d want=%d mutations=%d", initial, target.HasEnchant(server.ENCHANT_SHIELD), health.Cur, wantHP, duration.Field72, wantShieldHP, calls)
 			}

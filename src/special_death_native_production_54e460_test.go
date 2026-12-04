@@ -131,7 +131,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 		g := (*server.MonsterGenUpdateData)(unit.UpdateData)
 		g.Field56, g.FuncInd60 = math.MaxUint32, 0
 		if mode != "generator-quest-no-owner" {
-			unit.Obj130 = parent
+			unit.DamageSource = parent
 		}
 	}
 	sourceFrame := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))))

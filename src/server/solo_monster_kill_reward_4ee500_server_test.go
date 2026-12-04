@@ -33,7 +33,7 @@ func TestSoloMonsterKillReward4EE500NativeLayout(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.Experience", unsafe.Offsetof(Object{}.Experience), wantExperience},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
-		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantAttribution},
+		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantAttribution},
 	} {
 		if check.got != check.want {
 			t.Errorf("%s on %s/%s = %d, want %d", check.name, runtime.GOOS, runtime.GOARCH, check.got, check.want)
@@ -45,7 +45,7 @@ func TestSoloMonsterKillRewardNative4EE500BindsFieldsAndLiveOwner(t *testing.T) 
 	player := &Object{ObjClass: object.ClassPlayer}
 	second := &Object{ObjClass: object.ClassMonster}
 	monster := &Object{ObjClass: object.ClassMonster, ObjOwner: player}
-	killed := &Object{Obj130: monster, Experience: math.Float32frombits(0x41480000)}
+	killed := &Object{DamageSource: monster, Experience: math.Float32frombits(0x41480000)}
 
 	monitoredCalls := 0
 	giveCalls := 0
@@ -96,7 +96,7 @@ func TestSoloMonsterKillRewardNative4EE500BindsFieldsAndLiveOwner(t *testing.T) 
 }
 
 func TestSoloMonsterKillRewardNative4EE500PreservesNilParentFault(t *testing.T) {
-	killed := &Object{Obj130: &Object{}}
+	killed := &Object{DamageSource: &Object{}}
 	defer func() {
 		if recover() == nil {
 			t.Fatal("expected nil parent class panic")
@@ -128,7 +128,7 @@ func TestSoloMonsterKillReward4EE500ServerBindingUsesCoopGate(t *testing.T) {
 	defer noxflags.SetGame(oldFlags)
 	noxflags.SetGame(oldFlags &^ noxflags.GameModeCoop)
 
-	killed := &Object{Obj130: &Object{}}
+	killed := &Object{DamageSource: &Object{}}
 	s := &Server{}
 	s.SoloMonsterKillReward4EE500(killed, SoloMonsterKillRewardRuntime4EE500{
 		GiveXP: func(*Object, float32) float64 {

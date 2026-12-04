@@ -193,7 +193,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ActualHPAttribution(t *testin
 			r.DefaultDamage = func(got, a, w *Object, d int32, typ object.DamageType) bool {
 				return DefaultDamageWorld4E0B30(got, a, w, d, typ, world)
 			}
-			if h, ok := PlayerDamageNative4E17B0(v, p, p, 8, object.DamageImpact, r); !h || !ok || damaged != 1 || enemy != 1 || v.HealthData.Cur != 200-uint16(amount) || v.Obj130 != p || v.Pos132 != p.PrevPos || v.Field131 != 11 || v.Frame134 != 1400 || v.UpdateDataMonster().Field547 != 2 || v.UpdateDataMonster().Field546 != 11 || !v.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) || *p != before {
+			if h, ok := PlayerDamageNative4E17B0(v, p, p, 8, object.DamageImpact, r); !h || !ok || damaged != 1 || enemy != 1 || v.HealthData.Cur != 200-uint16(amount) || v.DamageSource != p || v.DamageOrigin != p.PrevPos || v.DamageType != 11 || v.DamageFrame != 1400 || v.UpdateDataMonster().Field547 != 2 || v.UpdateDataMonster().Field546 != 11 || !v.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) || *p != before {
 				t.Fatal("actual default HP/attribution or source immutability")
 			}
 		})
@@ -236,7 +236,7 @@ func TestPixieCollideNative4EA080NPCSelfSourcePlayerDamage(t *testing.T) {
 		events = append(events, "delete")
 	}
 	pixieCollideNative4EA080(p, v, nil, deps)
-	if !slices.Equal(events, []string{"parent", "PlayerDamage", "audio", "delete"}) || v.HealthData.Cur != 192 || v.Obj130 != p || v.Field131 != 11 || v.UpdateDataMonster().Field547 != 2 || v.UpdateDataMonster().Field546 != 11 || p.UpdateData != nil || (*ProjectileCollideData)(p.CollideData).Field4 != 0x12345678 {
+	if !slices.Equal(events, []string{"parent", "PlayerDamage", "audio", "delete"}) || v.HealthData.Cur != 192 || v.DamageSource != p || v.DamageType != 11 || v.UpdateDataMonster().Field547 != 2 || v.UpdateDataMonster().Field546 != 11 || p.UpdateData != nil || (*ProjectileCollideData)(p.CollideData).Field4 != 0x12345678 {
 		t.Fatal("PixieCollide→NPC PlayerDamage→DefaultDamage integration")
 	}
 }

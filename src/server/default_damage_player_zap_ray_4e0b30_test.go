@@ -52,7 +52,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRaySignedTail(t *testing.T) {
 							return false // A non-melee ray has no second friendly-hit gate.
 						}
 						r.BuffOff = func(victim *Object, id EnchantID) {
-							if victim != target || id != 0 || victim.Pos132 != ray.PrevPos || victim.Obj130 != nil || *ud != before {
+							if victim != target || id != 0 || victim.DamageOrigin != ray.PrevPos || victim.DamageSource != nil || *ud != before {
 								t.Fatal("default ray BuffOff/marker order")
 							}
 							events = append(events, "buff")
@@ -66,7 +66,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRaySignedTail(t *testing.T) {
 							return false
 						}
 						play := func(victim, attacker *Object) {
-							if victim != target || attacker != ray || victim.Obj130 != ray || victim.Field131 != 16 || victim.Frame134 != 1400 {
+							if victim != target || attacker != ray || victim.DamageSource != ray || victim.DamageType != 16 || victim.DamageFrame != 1400 {
 								t.Fatal("default ray sound/metadata order")
 							}
 							events = append(events, "sound")
@@ -152,7 +152,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayOwnerGate(t *testing.T) {
 						r.DamageClear = func(*Object, int32) { calls++ }
 						DefaultDamageWorld4E0B30(target, source, ray, 19, object.DamageZapRay, r)
 						admitted := gameplay || owner == "world" || enemy
-						if (calls == 1) != admitted || calls > 1 || (target.Obj130 == ray) != admitted {
+						if (calls == 1) != admitted || calls > 1 || (target.DamageSource == ray) != admitted {
 							t.Fatalf("owner gate calls=%d admitted=%t", calls, admitted)
 						}
 					})
@@ -213,7 +213,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 					readies := 0
 					r.CanApplyLateDefend = func(m *ModifierEff) bool { readies++; return m == modifier }
 					r.ApplyLateDefend = func(m *ModifierEff, item, victim, weapon, attacker *Object, d int32, typ object.DamageType) int32 {
-						if m != modifier || item != armor || victim != target || weapon != ray || attacker != source || d != 19 || typ != object.DamageZapRay || target.Frame134 != 0 {
+						if m != modifier || item != armor || victim != target || weapon != ray || attacker != source || d != 19 || typ != object.DamageZapRay || target.DamageFrame != 0 {
 							t.Fatal("ray late defend identity/order")
 						}
 						events = append(events, "defend")
@@ -222,7 +222,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 					}
 					r.MonsterHasHitSound = func(*Object) bool { events = append(events, "hit-sound"); return suppress }
 					r.DefaultDamageSound = func(victim, attacker *Object) {
-						if victim != target || attacker != ray || target.Frame134 != 1400 {
+						if victim != target || attacker != ray || target.DamageFrame != 1400 {
 							t.Fatal("ray sound")
 						}
 						events = append(events, "sound")
@@ -391,7 +391,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 			r.DamageClear = func(*Object, int32) { calls++ }
 			DefaultDamageWorld4E0B30(target, source, ray, 27, object.DamageZapRay, r)
 			fault := mutation == "nil update" || mutation == "missing hurt"
-			if (why != "") != fault || (calls == 0) != fault || calls > 1 || target.Obj130 != ray || target.Pos132 != ray.PrevPos || target.Frame134 != 1400 {
+			if (why != "") != fault || (calls == 0) != fault || calls > 1 || target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageFrame != 1400 {
 				t.Fatalf("live class/hurt fault=%s reason=%q calls=%d", mutation, why, calls)
 			}
 		})
@@ -429,7 +429,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayRequiredServices(t *testing.T) {
 					}
 					return
 				}
-				if !strings.HasPrefix(why, "missing player") || calls != 0 || target.Obj130 != nil || target.Frame134 != 0 || *target.UpdateDataPlayer() != before {
+				if !strings.HasPrefix(why, "missing player") || calls != 0 || target.DamageSource != nil || target.DamageFrame != 0 || *target.UpdateDataPlayer() != before {
 					t.Fatalf("missing %s committed default Player ray: %q calls=%d", missing, why, calls)
 				}
 			})
@@ -453,7 +453,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayRequiredServices(t *testing.T) {
 				r.GameBallType = 777
 			}
 			DefaultDamageWorld4E0B30(target, source, ray, 31, object.DamageZapRay, r)
-			if !strings.Contains(why, "unsupported live "+liveService) || calls != 0 || target.Obj130 != ray || target.Frame134 != 1400 || target.UpdateDataPlayer().Field76 != 88 {
+			if !strings.Contains(why, "unsupported live "+liveService) || calls != 0 || target.DamageSource != ray || target.DamageFrame != 1400 || target.UpdateDataPlayer().Field76 != 88 {
 				t.Fatalf("live service=%s reason=%q calls=%d", liveService, why, calls)
 			}
 		})
@@ -479,10 +479,10 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayEarlyGatesAndBoundary(t *testing.T)
 				t.Fatal("Player ray early gate changed update/HP")
 			}
 			if gate == "Zombie" {
-				if target.Obj130 != ray || target.Frame134 != 1400 || target.Field131 != 16 {
+				if target.DamageSource != ray || target.DamageFrame != 1400 || target.DamageType != 16 {
 					t.Fatal("zombie ray metadata")
 				}
-			} else if target.Obj130 != nil || target.Frame134 != 0 {
+			} else if target.DamageSource != nil || target.DamageFrame != 0 {
 				t.Fatal("early ray gate committed metadata")
 			}
 		})
@@ -547,12 +547,12 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayEarlyGatesAndBoundary(t *testing.T)
 				}
 				// Unchanged original DefaultDamage forwards raw500 for all four.
 				u := target.UpdateDataPlayer()
-				if why != "" || calls != 1 || amount != 500 || target.Obj130 != attributed || target.Pos132 != wantPos || target.Frame134 != 1400 || target.Field131 != uint32(typ) || u.Field76 != 88 || u.Field75 != 77 || u.State != PlayerState30 {
+				if why != "" || calls != 1 || amount != 500 || target.DamageSource != attributed || target.DamageOrigin != wantPos || target.DamageFrame != 1400 || target.DamageType != uint32(typ) || u.Field76 != 88 || u.Field75 != 77 || u.State != PlayerState30 {
 					t.Fatalf("supported non-item player control %s reason=%q", invalid, why)
 				}
 				return
 			}
-			if why == "" || target.Obj130 != nil || target.Pos132 != (types.Pointf{}) || target.Frame134 != 0 {
+			if why == "" || target.DamageSource != nil || target.DamageOrigin != (types.Pointf{}) || target.DamageFrame != 0 {
 				t.Fatalf("ray boundary admitted: %s reason=%q", invalid, why)
 			}
 		})

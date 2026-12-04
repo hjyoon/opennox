@@ -39,8 +39,8 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionMatrix(t *testing.T) {
 				if source != nil {
 					pos = source.PrevPos
 				}
-				if amount != tc.want || target.Obj130 != source || target.Pos132 != pos || target.Field131 != 7 || target.Frame134 != 1400 {
-					t.Fatalf("damage=%d want=%d source=%p/%p pos=%v/%v type/frame=%d/%d", amount, tc.want, target.Obj130, source, target.Pos132, pos, target.Field131, target.Frame134)
+				if amount != tc.want || target.DamageSource != source || target.DamageOrigin != pos || target.DamageType != 7 || target.DamageFrame != 1400 {
+					t.Fatalf("damage=%d want=%d source=%p/%p pos=%v/%v type/frame=%d/%d", amount, tc.want, target.DamageSource, source, target.DamageOrigin, pos, target.DamageType, target.DamageFrame)
 				}
 				wantState := PlayerState13
 				if tc.want >= 20 {
@@ -119,7 +119,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionOrder(t *testing.T) {
 				events = append(events, "fire-sound")
 			}
 			r.BuffOff = func(v *Object, e EnchantID) {
-				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || target.Pos132 != source.PrevPos {
+				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || target.DamageOrigin != source.PrevPos {
 					t.Fatal("BuffOff precedes position")
 				}
 				events = append(events, "buff")
@@ -134,7 +134,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionOrder(t *testing.T) {
 				return 24
 			}
 			r.DefaultDamageSound = func(v, s *Object) {
-				if v != target || s != source || target.Obj130 != source || target.Frame134 != 1404 {
+				if v != target || s != source || target.DamageSource != source || target.DamageFrame != 1404 {
 					t.Fatal("sound precedes live attribution")
 				}
 				events = append(events, "sound")
@@ -207,7 +207,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionMissingServices(t *tes
 			if reason == "" || target.HealthData.Cur != 200 {
 				t.Fatal("missing service silently consumed a hit")
 			}
-			if missing != "hurt" && (target.Obj130 != nil || target.Frame134 != 0) {
+			if missing != "hurt" && (target.DamageSource != nil || target.DamageFrame != 0) {
 				t.Fatal("admission failure partially attributed damage")
 			}
 		})

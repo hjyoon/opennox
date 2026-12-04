@@ -307,8 +307,8 @@ func (f *e2eMagicMissileUnitFixture) observeDetonation(missile *server.Object, k
 		missile.UpdateDataMissile().Target != f.target || missile.UpdateDataMissile().Owner != f.caster ||
 		f.lastHP <= uint16(damage) || f.target.HealthData.Cur != f.lastHP-uint16(damage) ||
 		armor != f.armor || math.Float32bits(carry) != math.Float32bits(nextCarry) ||
-		f.target.Obj130 != missile || f.target.Field131 != uint32(object.DamageExplosion) ||
-		f.target.Frame134 != noxServer.Frame() || marker != wantMarker || markerType != wantType {
+		f.target.DamageSource != missile || f.target.DamageType != uint32(object.DamageExplosion) ||
+		f.target.DamageFrame != noxServer.Frame() || marker != wantMarker || markerType != wantType {
 		e2eError(fmt.Errorf("Magic Missile direct+splash mismatch: direction=%s level=%d HP=%d->%d want=%d direct=%d splash=%d marker=%d/%d armor=%g/%g carry=%#x/%#x",
 			f.direction, f.level, f.lastHP, f.target.HealthData.Cur, f.lastHP-uint16(damage), direct, splash,
 			marker, markerType, armor, f.armor, math.Float32bits(carry), math.Float32bits(nextCarry)))

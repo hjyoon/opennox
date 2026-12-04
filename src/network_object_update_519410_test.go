@@ -379,9 +379,9 @@ func TestNetSendReportNPCNative4D93A0ReplaysEquippedInventory(t *testing.T) {
 
 func TestHealthDeltaPacketNative4D8760DamageHealingAndDelay(t *testing.T) {
 	obj := &server.Object{
-		NetCode:    0x2345,
-		Frame134:   100,
-		HealthData: &server.HealthData{Cur: 80, Max: 120},
+		NetCode:     0x2345,
+		DamageFrame: 100,
+		HealthData:  &server.HealthData{Cur: 80, Max: 120},
 	}
 	cached := uint16(100)
 	if _, ok := healthDeltaPacketNative4D8760(102, obj, &cached); ok || cached != 100 {
@@ -453,11 +453,11 @@ func TestReportUnitHealthDeltaNative4D8760SendsOriginalPacketMode(t *testing.T) 
 	update := new(server.MonsterUpdateData)
 	update.HealthGraph103[4] = 70
 	obj := &server.Object{
-		ObjClass:   object.ClassMonster,
-		NetCode:    0x3456,
-		Frame134:   47,
-		HealthData: &server.HealthData{Cur: 55, Max: 100},
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:    object.ClassMonster,
+		NetCode:     0x3456,
+		DamageFrame: 47,
+		HealthData:  &server.HealthData{Cur: 55, Max: 100},
+		UpdateData:  unsafe.Pointer(update),
 	}
 	(&Server{Server: base}).reportUnitHealthDeltaNative4D8760(4, obj)
 
@@ -483,11 +483,11 @@ func TestMonsterGeneratorHealthDeltaNative4D8760UsesRecipientCache(t *testing.T)
 	update := new(server.MonsterGenUpdateData)
 	update.HealthSamples[6] = 90
 	obj := &server.Object{
-		ObjClass:   object.ClassSimple | object.ClassMonsterGenerator,
-		NetCode:    0x4567,
-		Frame134:   77,
-		HealthData: &server.HealthData{Cur: 72, Max: 100},
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:    object.ClassSimple | object.ClassMonsterGenerator,
+		NetCode:     0x4567,
+		DamageFrame: 77,
+		HealthData:  &server.HealthData{Cur: 72, Max: 100},
+		UpdateData:  unsafe.Pointer(update),
 	}
 	(&Server{Server: base}).reportUnitHealthDeltaNative4D8760(6, obj)
 

@@ -100,11 +100,11 @@ func rawParentInitialGoOffsets4E0B30() [27]uintptr {
 		unsafe.Offsetof(server.Object{}.PrevPos),
 		unsafe.Offsetof(server.Object{}.PrevPos) + 4,
 		unsafe.Offsetof(server.Object{}.ObjOwner),
-		unsafe.Offsetof(server.Object{}.Obj130),
-		unsafe.Offsetof(server.Object{}.Field131),
-		unsafe.Offsetof(server.Object{}.Pos132),
-		unsafe.Offsetof(server.Object{}.Pos132) + 4,
-		unsafe.Offsetof(server.Object{}.Frame134),
+		unsafe.Offsetof(server.Object{}.DamageSource),
+		unsafe.Offsetof(server.Object{}.DamageType),
+		unsafe.Offsetof(server.Object{}.DamageOrigin),
+		unsafe.Offsetof(server.Object{}.DamageOrigin) + 4,
+		unsafe.Offsetof(server.Object{}.DamageFrame),
 		unsafe.Offsetof(server.Object{}.HealthData),
 		unsafe.Offsetof(server.Object{}.Damage),
 		unsafe.Offsetof(server.Object{}.DamageSound),
@@ -194,7 +194,7 @@ func rawParentInitialGoNamedPointer4E0B30(base unsafe.Pointer, id int) uintptr {
 	case 8:
 		value = unsafe.Pointer(o.ObjOwner)
 	case 9:
-		value = unsafe.Pointer(o.Obj130)
+		value = unsafe.Pointer(o.DamageSource)
 	case 14:
 		value = unsafe.Pointer(o.HealthData)
 	case 15:

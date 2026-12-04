@@ -34,8 +34,8 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 	s := &server.Server{}
 	marker := &server.Object{}
 	ball := &server.Object{
-		ObjFlags: object.Flags(0xffffffff),
-		Obj130:   marker,
+		ObjFlags:     object.Flags(0xffffffff),
+		DamageSource: marker,
 	}
 	player := &server.Object{
 		PosVec:     types.Pointf{X: -9.5, Y: 12.25},
@@ -51,8 +51,8 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 		if gotBall != ball || pos != player.PosVec || force != 100 {
 			t.Fatalf("force = ball:%p pos:%v value:%g", gotBall, pos, force)
 		}
-		if gotBall.ObjFlags != object.Flags(0xffffffbf) || gotBall.Obj130 != marker {
-			t.Fatalf("force-time ball = flags:%#x obj130:%p", gotBall.ObjFlags, gotBall.Obj130)
+		if gotBall.ObjFlags != object.Flags(0xffffffbf) || gotBall.DamageSource != marker {
+			t.Fatalf("force-time ball = flags:%#x obj130:%p", gotBall.ObjFlags, gotBall.DamageSource)
 		}
 	}
 	oldGetServer := GetServer
@@ -93,10 +93,10 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 	if forces != 1 || statuses != 1 {
 		t.Fatalf("forces/statuses = %d/%d, want 1/1", forces, statuses)
 	}
-	if ball.ObjFlags != object.Flags(0xffffffbf) || ball.Obj130 != nil ||
+	if ball.ObjFlags != object.Flags(0xffffffbf) || ball.DamageSource != nil ||
 		ball.ObjOwner != nil || player.OwnedFirst != nil {
 		t.Fatalf("released ball = flags:%#x obj130:%p owner:%p head:%p",
-			ball.ObjFlags, ball.Obj130, ball.ObjOwner, player.OwnedFirst)
+			ball.ObjFlags, ball.DamageSource, ball.ObjOwner, player.OwnedFirst)
 	}
 	runtime.KeepAlive(marker)
 	runtime.KeepAlive(ball)

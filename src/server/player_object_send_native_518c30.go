@@ -31,7 +31,7 @@ func PlayerObjectSendNative518C30(recipient, unit *Object, stream, health int32,
 		data := unit.HealthData
 		if data != nil && (!runtime.GuardedInputs || index < 32) {
 			frame := runtime.Frame()
-			if frame-unit.Frame134 > 2 {
+			if frame-unit.DamageFrame > 2 {
 				current := data.Cur
 				previous := unitUpdate.HealthSamples[index]
 				if current != previous {
@@ -70,7 +70,7 @@ func PlayerObjectSendNative518C30(recipient, unit *Object, stream, health int32,
 	if unitUpdate.Field40_0 != 0 && runtime.Random(0, 10) >= 8 {
 		packet[11], packet[10] = 50, 0xff
 	}
-	if (unitUpdate.State == 3 || unitUpdate.State == 4) && unit.Field131 == 16 {
+	if (unitUpdate.State == 3 || unitUpdate.State == 4) && unit.DamageType == 16 {
 		packet[11], packet[10] = 51, 0xff
 	}
 	if unitUpdate.State != 30 && unitUpdate.Field41 != 0 {

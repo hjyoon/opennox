@@ -121,7 +121,7 @@ func rddPinnedNewGraph4E0B30(t *testing.T, fixture *ddiFixture4E0B30, chosen ddi
 		g.Canonical[original] = pointer
 	}
 	// Input-only audit: every selected input has the same opaque token in
-	// Obj130 of its six Object roles. It is not one of those roles, a callback,
+	// DamageSource of its six Object roles. It is not one of those roles, a callback,
 	// or a dereferenced address. Bind it to one additional typed Go allocation.
 	// Never turn its numeric bits into a Go pointer or alias it to a known role.
 	const opaqueToken = uint32(0x10203040)
@@ -151,7 +151,7 @@ func rddPinnedNewGraph4E0B30(t *testing.T, fixture *ddiFixture4E0B30, chosen ddi
 		g.put(t, field.Role, field.Field, data)
 	}
 	if opaqueAliases != 6 {
-		t.Fatal("selected original Obj130 opaque alias group must contain all six object roles")
+		t.Fatal("selected original DamageSource opaque alias group must contain all six object roles")
 	}
 	clockFound := false
 	for _, init := range input.ImageInitializers {
@@ -216,7 +216,7 @@ func (g *rddPinnedGraph4E0B30) put(t *testing.T, role string, id int, data []byt
 			if !isObject {
 				t.Fatal("attribution destination must be a separately pinned typed Object")
 			}
-			unit.Obj130 = (*server.Object)(pointer)
+			unit.DamageSource = (*server.Object)(pointer)
 		case 14:
 			if pointer != nil && pointer != unsafe.Pointer(g.Health) {
 				t.Fatal("actual pinned HealthData destination")

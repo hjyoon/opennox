@@ -190,17 +190,17 @@ func TestDefaultDamageInitializedWeaponOriginalOrdering4E0B30(t *testing.T) {
 				}
 				return true
 			}
-			if result != (row.Return != 0) || !reflect.DeepEqual(events, wantEvents) || !equalNumbers(forward, row.Forward) || !equalNumbers(retaliation, row.Retaliation) || marker != row.Marker || kind != row.Kind || status != row.Status || v.Frame134 != row.Frame || len(row.Position) != 2 || v.Pos132 != types.Ptf(row.Position[0], row.Position[1]) {
-				t.Fatalf("result=%t/%d events=%v/%v HP=%v/%v retaliation=%v/%v marker=%d/%d kind=%d/%d status=%x/%x frame=%d/%d pos=%v/%v", result, row.Return, events, wantEvents, forward, row.Forward, retaliation, row.Retaliation, marker, row.Marker, kind, row.Kind, status, row.Status, v.Frame134, row.Frame, v.Pos132, row.Position)
+			if result != (row.Return != 0) || !reflect.DeepEqual(events, wantEvents) || !equalNumbers(forward, row.Forward) || !equalNumbers(retaliation, row.Retaliation) || marker != row.Marker || kind != row.Kind || status != row.Status || v.DamageFrame != row.Frame || len(row.Position) != 2 || v.DamageOrigin != types.Ptf(row.Position[0], row.Position[1]) {
+				t.Fatalf("result=%t/%d events=%v/%v HP=%v/%v retaliation=%v/%v marker=%d/%d kind=%d/%d status=%x/%x frame=%d/%d pos=%v/%v", result, row.Return, events, wantEvents, forward, row.Forward, retaliation, row.Retaliation, marker, row.Marker, kind, row.Kind, status, row.Status, v.DamageFrame, row.Frame, v.DamageOrigin, row.Position)
 			}
 			if row.Source == "player" && a.UpdateDataPlayer().State != row.SourceState {
 				t.Fatal("source state")
 			}
 			if len(forward) > 0 {
-				if v.Obj130 != w || v.Field131 != uint32(row.Type) || v.HealthData.Cur != 191 {
+				if v.DamageSource != w || v.DamageType != uint32(row.Type) || v.HealthData.Cur != 191 {
 					t.Fatal("actual weapon/HP attribution")
 				}
-			} else if v.Obj130 != nil || v.HealthData.Cur != 200 {
+			} else if v.DamageSource != nil || v.HealthData.Cur != 200 {
 				t.Fatal("early-exit attribution/HP")
 			}
 		})

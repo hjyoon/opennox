@@ -368,7 +368,7 @@ func (f *senderFixture518960) prepare(row *senderRow518960, phaseB bool) {
 	u.ObjSubClass = object.SubClass(n.Subclass)
 	u.NetCode = n.Primary
 	u.Extent = n.Secondary
-	u.Frame134 = n.LastFrame
+	u.DamageFrame = n.LastFrame
 	u.PosVec.X, u.PosVec.Y = math.Float32frombits(n.X), math.Float32frombits(n.Y)
 	u.Direction1 = server.Dir16(n.Direction)
 	f.health.Value = server.HealthData{Cur: n.CurrentHP, Max: 65535}

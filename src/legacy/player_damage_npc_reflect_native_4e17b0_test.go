@@ -85,11 +85,11 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0ElectricHP(t *testing.T) {
 					result := objectDamageDispatchCallNative(target, source, weapon, 8, typ)
 					if reflected {
 						before.Field547 = 0
-						if result || target.HealthData.Cur != 200 || *ud != before || target.Obj130 != nil || target.Field38 != 0 {
+						if result || target.HealthData.Cur != 200 || *ud != before || target.DamageSource != nil || target.Field38 != 0 {
 							t.Fatalf("frontal reflection: result=%t HP=%d marker=%d/%d", result, target.HealthData.Cur, ud.Field547, ud.Field546)
 						}
-					} else if !result || target.HealthData.Cur != 192 || ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.Field523_2 != 2 || target.Obj130 != source || target.Field131 != uint32(typ) || target.Frame134 != 1400 || target.Field38 != math.MaxUint32 {
-						t.Fatalf("rear/type-9 native damage: result=%t HP=%d marker=%d/%d source=%p", result, target.HealthData.Cur, ud.Field547, ud.Field546, target.Obj130)
+					} else if !result || target.HealthData.Cur != 192 || ud.Field547 != 2 || ud.Field546 != uint32(typ) || ud.Field523_2 != 2 || target.DamageSource != source || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.Field38 != math.MaxUint32 {
+						t.Fatalf("rear/type-9 native damage: result=%t HP=%d marker=%d/%d source=%p", result, target.HealthData.Cur, ud.Field547, ud.Field546, target.DamageSource)
 					}
 					if target.Buffs != 1<<server.ENCHANT_REFLECTIVE_SHIELD {
 						t.Fatal("native reflection removed the buff")

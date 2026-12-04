@@ -43,8 +43,8 @@ func TestPlasmaDamageNative4E17B0UnitPairs(t *testing.T) {
 					} else if handled, result := PlayerDamageNative4E17B0(target, source, nil, 9, object.DamagePlasma, prefix); !handled || !result {
 						t.Fatal("player/NPC Plasma prefix rejected")
 					}
-					if target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != 14 || target.Frame134 != 1400 {
-						t.Fatalf("hit=%d HP=%d source=%p type=%d frame=%d", hit, target.HealthData.Cur, target.Obj130, target.Field131, target.Frame134)
+					if target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 14 || target.DamageFrame != 1400 {
+						t.Fatalf("hit=%d HP=%d source=%p type=%d frame=%d", hit, target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame)
 					}
 					if to != "player" {
 						ud := target.UpdateDataMonster()
@@ -217,7 +217,7 @@ func TestPlasmaDamageWorld4E0B30LateDefenseAndShield(t *testing.T) {
 			}
 			r.DefaultDamageSound = func(*Object, *Object) { events = append(events, "sound") }
 			r.ShieldReduce = func(got *Object, d *int32, k object.DamageType, a *Object) {
-				if got != target || *d != 11 || k != object.DamagePlasma || a != source || target.Obj130 != source {
+				if got != target || *d != 11 || k != object.DamagePlasma || a != source || target.DamageSource != source {
 					t.Fatal("Plasma Shield context")
 				}
 				events = append(events, "shield")
@@ -269,7 +269,7 @@ func TestPlasmaDamageNative4E17B0EarlyGates(t *testing.T) {
 				if gate == "Invulnerable" {
 					wantAudio = 1
 				}
-				if !h || result != want || target.HealthData.Cur != 200 || target.Obj130 != nil || audio != wantAudio {
+				if !h || result != want || target.HealthData.Cur != 200 || target.DamageSource != nil || audio != wantAudio {
 					t.Fatalf("gate handled/result/HP/audio=%t/%t/%d/%d", h, result, target.HealthData.Cur, audio)
 				}
 			})

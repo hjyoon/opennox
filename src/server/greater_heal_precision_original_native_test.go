@@ -122,11 +122,11 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 					caster.VelVec = types.Ptf(0, 0)
 					caster.Buffs = c.Buffs
 					caster.HealthData = ch
-					caster.Frame134 = 0
+					caster.DamageFrame = 0
 					caster.UpdateData = unsafe.Pointer(update)
 					caster.ObjOwner = nil
 					if c.Damaged {
-						caster.Frame134 = 100
+						caster.DamageFrame = 100
 					}
 					target.ObjClass = object.ClassPlayer
 					target.ObjSubClass = 0

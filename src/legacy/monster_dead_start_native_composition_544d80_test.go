@@ -96,10 +96,10 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 	if kind == "vile" {
 		unit.TypeInd = 200
 	}
-	unit.Field131 = 0
+	unit.DamageType = 0
 	unit.ObjSubClass = 0
 	if kind == "soul" {
-		unit.Field131 = 14
+		unit.DamageType = 14
 		unit.ObjSubClass = 0x10000
 	}
 	if s.Types.ByID("ReleasedSoul") != nil {
@@ -170,7 +170,7 @@ func TestMonsterDeadStartNativeComposition544D80(t *testing.T) {
 	var ref *deadStartCompositionRow544D80
 	for i := range f.Rows {
 		row := &f.Rows[i]
-		if row.Input.Field131 != unit.Field131 || row.Input.Subclass != uint32(unit.ObjSubClass) || row.Input.Flags != uint32(unit.ObjFlags) || row.Input.Callback != 0 || row.Input.Definition != 0 || row.Input.Mutation.Stage != "" {
+		if row.Input.Field131 != unit.DamageType || row.Input.Subclass != uint32(unit.ObjSubClass) || row.Input.Flags != uint32(unit.ObjFlags) || row.Input.Callback != 0 || row.Input.Definition != 0 || row.Input.Mutation.Stage != "" {
 			continue
 		}
 		if zombie {

@@ -206,8 +206,8 @@ func (f *e2eSentryFixture) prepare() {
 		// and its frame instead of disabling regeneration for the fixture.
 		if kind != 0 || f.hits > 12 || f.hits == 1 && f.target.HealthData.Cur != f.health-500 || int(f.target.HealthData.Cur) < wantHP ||
 			int(f.target.HealthData.Cur) > wantHP+10*int(noxServer.Frame()-f.frame) ||
-			f.target.Obj130 != f.globe || f.target.Field131 != uint32(object.DamageZapRay) {
-			e2eError(fmt.Errorf("Sentry real hit mismatch: mode=%s count=%d kind=%d HP=%d/%d source=%p/%p type=%d", f.mode, f.hits, kind, f.target.HealthData.Cur, f.health, f.target.Obj130, f.globe, f.target.Field131))
+			f.target.DamageSource != f.globe || f.target.DamageType != uint32(object.DamageZapRay) {
+			e2eError(fmt.Errorf("Sentry real hit mismatch: mode=%s count=%d kind=%d HP=%d/%d source=%p/%p type=%d", f.mode, f.hits, kind, f.target.HealthData.Cur, f.health, f.target.DamageSource, f.globe, f.target.DamageType))
 			return
 		}
 		e2eLog.Printf("SENTRY ACTUAL HIT: mode=%s count=%d frame=%d HP=%d->%d source=%p type=16", f.mode, f.hits, noxServer.Frame(), f.health, f.target.HealthData.Cur, f.globe)
@@ -260,7 +260,7 @@ func (f *e2eSentryFixture) renderedHit() bool {
 		return true
 	}
 	f.beamPixels, f.stoppedHP, f.stopped = count, f.target.HealthData.Cur, true
-	f.hitFrame = f.target.Frame134
+	f.hitFrame = f.target.DamageFrame
 	path, err := e2eWriteMagicFrame("", noxClient.r.CopyPixBuffer())
 	if err != nil {
 		e2eError(err)
@@ -283,7 +283,7 @@ func (f *e2eSentryFixture) clientResult() bool {
 	if !ok || delta >= 0 {
 		return false
 	}
-	if int32(delta)%500 != 0 || -int32(delta) > int32(500*f.hits) || f.target.HealthData.Cur < f.stoppedHP || f.target.Frame134 != f.hitFrame {
+	if int32(delta)%500 != 0 || -int32(delta) > int32(500*f.hits) || f.target.HealthData.Cur < f.stoppedHP || f.target.DamageFrame != f.hitFrame {
 		e2eError(fmt.Errorf("Sentry client result mismatch: mode=%s delta=%d hits=%d HP=%d/%d", f.mode, delta, f.hits, f.target.HealthData.Cur, f.stoppedHP))
 		return true
 	}
@@ -300,7 +300,7 @@ func (f *e2eSentryFixture) ended() bool {
 	if !ok || count > f.baselinePixels+4 {
 		return false
 	}
-	if f.target.HealthData.Cur < f.stoppedHP || f.target.Frame134 != f.hitFrame || f.globe.UpdateDataSentry().Field0 != f.globe.UpdateDataSentry().Field4 || legacy.SentryRayCount4C5020() != 0 {
+	if f.target.HealthData.Cur < f.stoppedHP || f.target.DamageFrame != f.hitFrame || f.globe.UpdateDataSentry().Field0 != f.globe.UpdateDataSentry().Field4 || legacy.SentryRayCount4C5020() != 0 {
 		e2eError(fmt.Errorf("Sentry disabled/consumed queue regression: mode=%s HP=%d/%d rays=%d", f.mode, f.target.HealthData.Cur, f.stoppedHP, legacy.SentryRayCount4C5020()))
 		return true
 	}

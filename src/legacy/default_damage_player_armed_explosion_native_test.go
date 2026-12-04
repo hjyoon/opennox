@@ -87,10 +87,10 @@ func TestDefaultDamagePlayerArmedExplosionNative4E0B30(t *testing.T) {
 							t.Fatalf("actual C EXPLOSION hit=%d HP=%d/%d or independent prefix changed", hit, hp.Cur, want)
 						}
 						if !invulnerable {
-							if v.Obj130 != w || v.Pos132 != a.PrevPos || v.Field131 != 7 || v.Frame134 != 1400 || v.Field38 != math.MaxUint32 || (!playerSource && au.Field130 != 1400) {
+							if v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.Field38 != math.MaxUint32 || (!playerSource && au.Field130 != 1400) {
 								t.Fatal("actual C attribution/source hit latch/HP synchronization lost")
 							}
-						} else if v.Obj130 != nil || v.Frame134 != 0 || au.Field130 != 0 {
+						} else if v.DamageSource != nil || v.DamageFrame != 0 || au.Field130 != 0 {
 							t.Fatal("invulnerable player acquired damage metadata")
 						}
 						steps[hit] = hp.Cur

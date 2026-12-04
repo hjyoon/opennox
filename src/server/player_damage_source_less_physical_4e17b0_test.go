@@ -99,8 +99,8 @@ func TestPlayerDamageSourceLessPhysical4E17B0ArmorAndHP(t *testing.T) {
 			}
 			marker, kind, carry := damageMeleeMarker4E17B0(v)
 			if marker != 2 || kind != uint32(tc.typ) || carry != tc.carry || armor.HealthData.Cur != tc.armor ||
-				v.Obj130 != nil || v.Field131 != uint32(tc.typ) || v.Frame134 != 1400 {
-				t.Fatalf("marker=%d/%d carry=%g armor=%d attribution=%p", marker, kind, carry, armor.HealthData.Cur, v.Obj130)
+				v.DamageSource != nil || v.DamageType != uint32(tc.typ) || v.DamageFrame != 1400 {
+				t.Fatalf("marker=%d/%d carry=%g armor=%d attribution=%p", marker, kind, carry, armor.HealthData.Cur, v.DamageSource)
 			}
 		})
 	}

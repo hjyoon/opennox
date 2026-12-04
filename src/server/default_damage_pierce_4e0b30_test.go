@@ -55,7 +55,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 			r.FireProtection = func(*Object) float64 { t.Fatal("PIERCE used fire protection"); return 0 }
 			r.ElectricProtection = func(*Object) float64 { t.Fatal("PIERCE used electric protection"); return 0 }
 			r.BuffOff = func(v *Object, enchant EnchantID) {
-				if v != target || enchant != 0 || v.Pos132 != source.PrevPos {
+				if v != target || enchant != 0 || v.DamageOrigin != source.PrevPos {
 					t.Fatal("hit position/invisibility order")
 				}
 				events = append(events, "buff-off")
@@ -68,7 +68,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 				return false
 			}
 			sound := func(v, a *Object) {
-				if v != target || a != arrow || v.Obj130 != arrow || v.Field131 != 3 || v.Frame134 != 700 {
+				if v != target || a != arrow || v.DamageSource != arrow || v.DamageType != 3 || v.DamageFrame != 700 {
 					t.Fatal("damage sound/attribution order")
 				}
 				events = append(events, "sound")
@@ -103,7 +103,7 @@ func TestDefaultDamageWorld4E0B30PiercePureMissileStillAdmitted(t *testing.T) {
 	target, source, arrow, r := defaultDamagePierceFixture4E0B30(t)
 	arrow.ObjClass = object.ClassMissile
 	if !DefaultDamageWorld4E0B30(target, source, arrow, 3, object.DamageImpale, r) ||
-		target.HealthData.Cur != 17 || target.Pos132 != arrow.PrevPos || target.Obj130 != arrow {
+		target.HealthData.Cur != 17 || target.DamageOrigin != arrow.PrevPos || target.DamageSource != arrow {
 		t.Fatal("pure-missile PIERCE or its previous-position contract regressed")
 	}
 }
@@ -140,7 +140,7 @@ func TestDefaultDamageWorld4E0B30PiercePlayerDefenseTail(t *testing.T) {
 	}
 	r.MonsterHasHitSound = func(*Object) bool { events = append(events, "hit-sound"); return false }
 	r.PlayerDamageSound = func(v, w *Object) {
-		if v != target || w != arrow || v.Obj130 != arrow {
+		if v != target || w != arrow || v.DamageSource != arrow {
 			t.Fatal("player damage sound")
 		}
 		events = append(events, "sound")
@@ -263,7 +263,7 @@ func TestDefaultDamageWorld4E0B30PierceMissingServicesBeforeMutation(t *testing.
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			v, a, w, r := defaultDamagePierceFixture4E0B30(t)
-			v.Pos132, v.Obj130, v.Frame134, v.Field131 = types.Ptf(98, 76), a, 42, 99
+			v.DamageOrigin, v.DamageSource, v.DamageFrame, v.DamageType = types.Ptf(98, 76), a, 42, 99
 			v.UpdateDataPlayer().Field75, v.UpdateDataPlayer().Field76 = 529, 1
 			tc.omit(v, &r)
 			before := *v
@@ -318,12 +318,12 @@ func TestDefaultDamageWorld4E0B30PierceAdmissionBoundary(t *testing.T) {
 				if a.Class().Has(object.ClassMonster) {
 					wantLatch = 700
 				}
-				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.Obj130 != w || v.Pos132 != a.PrevPos || v.Frame134 != 700 || v.Field131 != uint32(tc.typ) || u.Field75 != beforeKind || u.Field76 != beforeMarker || sourceUpdate.Field130 != wantLatch {
+				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageFrame != 700 || v.DamageType != uint32(tc.typ) || u.Field75 != beforeKind || u.Field76 != beforeMarker || sourceUpdate.Field130 != wantLatch {
 					t.Fatal("original mixed-missile positive control changed")
 				}
 				return
 			}
-			if reason == "" || v.Obj130 != nil || v.Frame134 != 0 {
+			if reason == "" || v.DamageSource != nil || v.DamageFrame != 0 {
 				t.Fatal("unsupported shape was admitted/mutated")
 			}
 		})

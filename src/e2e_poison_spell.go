@@ -229,18 +229,18 @@ func (f *e2ePoisonFixture) observeDOT() {
 		ud := f.target.UpdateDataMonster()
 		marker, markerType, wantType = ud.Field547, ud.Field546, uint32(object.DamagePoison)
 		if !ud.StatusFlags.Has(object.MonStatusInjured) {
-			e2eError(fmt.Errorf("Poison NPC injured latch missing: HP=%d->%d hit=%d expected=%d observed=%d status=%#x", f.health, f.target.HealthData.Cur, f.target.Frame134, f.firstTick, noxServer.Frame(), ud.StatusFlags))
+			e2eError(fmt.Errorf("Poison NPC injured latch missing: HP=%d->%d hit=%d expected=%d observed=%d status=%#x", f.health, f.target.HealthData.Cur, f.target.DamageFrame, f.firstTick, noxServer.Frame(), ud.StatusFlags))
 			return
 		}
 	}
-	if f.target.HealthData.Cur != f.health-1 || f.target.Frame134 != f.firstTick || f.target.HealthData.Field16 != f.applied ||
-		f.target.Obj130 != nil || f.target.Field131 != uint32(object.DamagePoison) || f.target.Pos132 != (types.Pointf{}) ||
+	if f.target.HealthData.Cur != f.health-1 || f.target.DamageFrame != f.firstTick || f.target.HealthData.Field16 != f.applied ||
+		f.target.DamageSource != nil || f.target.DamageType != uint32(object.DamagePoison) || f.target.DamageOrigin != (types.Pointf{}) ||
 		marker != 2 || markerType != wantType {
-		e2eError(fmt.Errorf("Poison DOT mismatch: direction=%s HP=%d->%d hit=%d/%d marker=%d/%#x/%#x attribution=%p", f.direction, f.health, f.target.HealthData.Cur, f.target.Frame134, f.firstTick, marker, markerType, wantType, f.target.Obj130))
+		e2eError(fmt.Errorf("Poison DOT mismatch: direction=%s HP=%d->%d hit=%d/%d marker=%d/%#x/%#x attribution=%p", f.direction, f.health, f.target.HealthData.Cur, f.target.DamageFrame, f.firstTick, marker, markerType, wantType, f.target.DamageSource))
 		return
 	}
 	f.hitSeen = true
-	e2eLog.Printf("POISON DOT: direction=%s HP=%d->%d applied=%d hit=%d observed=%d marker=%d/%#x", f.direction, f.health, f.target.HealthData.Cur, f.applied, f.target.Frame134, noxServer.Frame(), marker, markerType)
+	e2eLog.Printf("POISON DOT: direction=%s HP=%d->%d applied=%d hit=%d observed=%d marker=%d/%#x", f.direction, f.health, f.target.HealthData.Cur, f.applied, f.target.DamageFrame, noxServer.Frame(), marker, markerType)
 }
 
 func (f *e2ePoisonFixture) complete() bool {
@@ -274,7 +274,7 @@ func (f *e2ePoisonFixture) complete() bool {
 	} else if delta, ok := legacy.HealthChangeForDrawable(drawable.NetCode32); !ok || delta != -1 {
 		return false
 	}
-	e2eLog.Printf("POISON COMPLETE: direction=%s requested-level=%d actual-power=%d HP=%d->%d applied=%d DOT=%d client-replay=verified projectile=removed NPC-natural=%t", f.direction, f.level, f.power, f.health, f.target.HealthData.Cur, f.applied, f.target.Frame134, f.naturalSeen)
+	e2eLog.Printf("POISON COMPLETE: direction=%s requested-level=%d actual-power=%d HP=%d->%d applied=%d DOT=%d client-replay=verified projectile=removed NPC-natural=%t", f.direction, f.level, f.power, f.health, f.target.HealthData.Cur, f.applied, f.target.DamageFrame, f.naturalSeen)
 	return true
 }
 

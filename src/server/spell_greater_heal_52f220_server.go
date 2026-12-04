@@ -64,7 +64,7 @@ func (s *Server) SpellGreaterHealUpdate52F2E0(record *DurSpell, runtime SpellGre
 			return s.PositionDelta4FEA70(caster, &record.Pos)
 		},
 		wasDamaged: func(caster *Object) bool {
-			return caster.HealthData != nil && s.Frame()-caster.Frame134 <= 1
+			return caster.HealthData != nil && s.Frame()-caster.DamageFrame <= 1
 		},
 		maxHP:        UnitGetMaxHP4EE7A0,
 		getHP:        UnitGetHP4EE780,

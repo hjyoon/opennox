@@ -84,7 +84,7 @@ func e2ePowderBarrelUnitDamage(raw int32, armored, immune bool, armor, carry flo
 }
 
 // RunTickHooks is after ordinary 0050A5C0 AI: it consumes INJURED in the
-// same tick and retains ON_FIRE for three seconds after Frame134. Native
+// same tick and retains ON_FIRE for three seconds after DamageFrame. Native
 // damage-entry tests separately require both bits before that AI update.
 func e2ePowderBarrelPostAIStatus(status uint32) bool {
 	mask := uint32(object.MonStatusInjured | object.MonStatusOnFire)
@@ -281,7 +281,7 @@ func (f *e2ePowderBarrelFixture) ignite() {
 		e2eLog.Printf("POWDER BARREL PREPARED: kind=%s target=%s object=%p update=%p distance=%g raw=%d armor=%g carry=%g expected=%d HP=%d",
 			f.kind, v.name, v.unit, v.unit.UpdateData, distance, raw, armor, carry, v.damage, v.health)
 	}
-	f.controlHP, f.controlFrame = f.control.HealthData.Cur, f.control.Frame134
+	f.controlHP, f.controlFrame = f.control.HealthData.Cur, f.control.DamageFrame
 	f.start, f.active = noxServer.Frame(), true
 	// Ignite only the barrel with the ordinary script damage entry. Its real
 	// FlammableDamage/death spawn and natural 1..5-tick fuse must perform
@@ -315,7 +315,7 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 	if !f.active || f.source == nil {
 		return
 	}
-	if f.control.HealthData.Cur != f.controlHP || f.control.Frame134 != f.controlFrame {
+	if f.control.HealthData.Cur != f.controlHP || f.control.DamageFrame != f.controlFrame {
 		e2eError(fmt.Errorf("powder barrel damaged the outside-radius control"))
 		return
 	}
@@ -331,10 +331,10 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 		if v.hit || v.unit.HealthData.Cur == v.health {
 			continue
 		}
-		if v.unit.HealthData.Cur != v.health-uint16(v.damage) || v.unit.Obj130 != f.source ||
-			v.unit.Field131 != uint32(object.DamageExplosion) || v.unit.Pos132 != f.source.PrevPos || v.unit.Frame134 != f.fuse {
+		if v.unit.HealthData.Cur != v.health-uint16(v.damage) || v.unit.DamageSource != f.source ||
+			v.unit.DamageType != uint32(object.DamageExplosion) || v.unit.DamageOrigin != f.source.PrevPos || v.unit.DamageFrame != f.fuse {
 			e2eError(fmt.Errorf("powder barrel %s hit mismatch: HP=%d->%d want=%d source=%p/%p type=%d frame=%d fuse=%d",
-				v.name, v.health, v.unit.HealthData.Cur, v.health-uint16(v.damage), v.unit.Obj130, f.source, v.unit.Field131, v.unit.Frame134, f.fuse))
+				v.name, v.health, v.unit.HealthData.Cur, v.health-uint16(v.damage), v.unit.DamageSource, f.source, v.unit.DamageType, v.unit.DamageFrame, f.fuse))
 			return
 		}
 		if v.armored {
@@ -360,7 +360,7 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 		}
 		v.hit = true
 		e2eLog.Printf("POWDER BARREL HIT: kind=%s target=%s HP=%d->%d damage=%d type=%d source=%p natural-fuse=%d elapsed=%d",
-			f.kind, v.name, v.health, v.unit.HealthData.Cur, v.damage, v.unit.Field131, f.source, f.fuse, noxServer.Frame()-f.start)
+			f.kind, v.name, v.health, v.unit.HealthData.Cur, v.damage, v.unit.DamageType, f.source, f.fuse, noxServer.Frame()-f.start)
 	}
 }
 

@@ -63,7 +63,7 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 					t.Fatal("native fountain source/weapon identity")
 				}
 				v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = target.typ, target.class, target.subclass, target.flags
-				v.Frame134, v.Pos132, v.Buffs = 77, types.Ptf(31, 47), 0
+				v.DamageFrame, v.DamageOrigin, v.Buffs = 77, types.Ptf(31, 47), 0
 				v.Damage = srv.Types.ByID(id).Damage
 				if target.playerPath {
 					v.Damage = playerDamageMeleeCallbackNative4E17B0()
@@ -110,10 +110,10 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 						t.Fatalf("native fountain hit=%d HP=%d/%d marker=%d/%d type=%d/%d result=%t", hit, v.HealthData.Cur, wantHP, *marker, wantMarker, *markerType, wantType, result)
 					}
 					if immune {
-						if v.Obj130 != nil || v.Frame134 != 77 || v.Field131 != 0 || v.Pos132 != types.Ptf(31, 47) || v.Field38 != beforeSync {
+						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.Field38 != beforeSync {
 							t.Fatal("immune fountain hit entered HP attribution/synchronization")
 						}
-					} else if v.Obj130 != w || v.Frame134 != 1400 || v.Field131 != 1 || v.Pos132 != w.PrevPos || v.Field38 != math.MaxUint32 {
+					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 1 || v.DamageOrigin != w.PrevPos || v.Field38 != math.MaxUint32 {
 						t.Fatal("native fountain lost HP attribution/synchronization")
 					}
 					if ud != nil && (!ud.StatusFlags.Has(object.MonStatusOnFire) || ud.StatusFlags.Has(object.MonStatusInjured) == immune ||

@@ -209,12 +209,12 @@ func TestPixieCollideNative4EA080DamagesMonsterThroughDefaultDamage(t *testing.T
 		t.Fatalf("Pixie collision = health:%d damage:%d audio:%d delete:%d, want 17/1/1/1",
 			urchin.HealthData.Cur, damaged, audio, deleted)
 	}
-	if urchin.Obj130 != pixie || urchin.Pos132 != pixie.PrevPos ||
-		urchin.Field131 != uint32(object.DamageImpact) || urchin.Frame134 != 1400 ||
+	if urchin.DamageSource != pixie || urchin.DamageOrigin != pixie.PrevPos ||
+		urchin.DamageType != uint32(object.DamageImpact) || urchin.DamageFrame != 1400 ||
 		!update.StatusFlags.Has(object.MonStatusInjured) || update.Field546 != uint32(pixie.TypeInd) ||
 		update.Field547 != 1 {
 		t.Fatalf("Urchin damage state = source:%p pos:%v type:%d frame:%d status:%#x hit:%d latch:%d",
-			urchin.Obj130, urchin.Pos132, urchin.Field131, urchin.Frame134,
+			urchin.DamageSource, urchin.DamageOrigin, urchin.DamageType, urchin.DamageFrame,
 			update.StatusFlags, update.Field546, update.Field547)
 	}
 }

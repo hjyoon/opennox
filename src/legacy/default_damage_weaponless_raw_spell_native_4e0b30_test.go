@@ -53,8 +53,8 @@ func TestDefaultDamageWorldWeaponlessRawSpellNativeCallback4E0B30(t *testing.T) 
 					target.Damage = srv.Types.ByID(id).Damage
 					for hit, want := range []uint16{191, 182, 173} {
 						if !objectDamageDispatchCallNative(target, source, nil, 9, typ) || target.HealthData.Cur != want || source.HealthData.Cur != 200 ||
-							target.Field38 != math.MaxUint32 || target.Obj130 != source || target.Pos132 != source.PrevPos || target.Field131 != uint32(typ) || target.Frame134 != 1400 {
-							t.Fatalf("hit=%d HP=%d/%d type=%d source=%p", hit, target.HealthData.Cur, want, target.Field131, target.Obj130)
+							target.Field38 != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
+							t.Fatalf("hit=%d HP=%d/%d type=%d source=%p", hit, target.HealthData.Cur, want, target.DamageType, target.DamageSource)
 						}
 						if to != "player" && (target.UpdateDataMonster().Field547 != 2 || target.UpdateDataMonster().Field546 != uint32(typ)) {
 							t.Fatal("native raw hit marker missing")

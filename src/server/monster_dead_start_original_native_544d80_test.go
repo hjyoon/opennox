@@ -117,7 +117,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			}
 			unit := &p.Unit
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, object.SubClass(row.Input.Subclass), object.Flags(row.Input.Flags)
-			unit.Field131 = row.Input.Field131
+			unit.DamageType = row.Input.Field131
 			unit.UpdateData = unsafe.Pointer(&p.Primary)
 			unit.VelVec, unit.ForceVec, unit.Pos24 = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 			p.Primary.MonsterDef, p.Alternate.MonsterDef = &p.Defs[row.Input.Definition], &p.Defs[2]
@@ -138,7 +138,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 				} else if unit.UpdateData != unsafe.Pointer(&p.Primary) {
 					t.Fatal("unknown current native update identity")
 				}
-				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.Field131, Motion: [6]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.Pos24.X), math.Float32bits(unit.Pos24.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadFunc232), fnIndex(p.Defs[1].DeadFunc232), fnIndex(p.Defs[2].DeadFunc232)}, Durations: [2]uint32{p.Primary.Field123, p.Alternate.Field123}, Balance: balance}
+				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.DamageType, Motion: [6]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.Pos24.X), math.Float32bits(unit.Pos24.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadFunc232), fnIndex(p.Defs[1].DeadFunc232), fnIndex(p.Defs[2].DeadFunc232)}, Durations: [2]uint32{p.Primary.Field123, p.Alternate.Field123}, Balance: balance}
 			}
 			mutate := func(stage string) {
 				m := row.Input.Mutation
@@ -180,7 +180,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 					unit.ObjSubClass = object.SubClass(0xfedcba98)
 				}
 				if m.Action == "field131" || m.Action == "all" {
-					unit.Field131 = 0x3344
+					unit.DamageType = 0x3344
 				}
 				if m.Action == "balance" || m.Action == "all" {
 					balance = [2]uint32{0x40200000, 0x40600000}
@@ -236,7 +236,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			}
 			want := row.Result.State
 			expected.Unit.ObjClass, expected.Unit.ObjSubClass, expected.Unit.ObjFlags = object.Class(want.Class), object.SubClass(want.Subclass), object.Flags(want.Flags)
-			expected.Unit.Field131 = want.Field131
+			expected.Unit.DamageType = want.Field131
 			if want.Update == 1 {
 				expected.Unit.UpdateData = unsafe.Pointer(&p.Alternate)
 			}

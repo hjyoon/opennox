@@ -92,7 +92,7 @@ func TestPlayerDamagePureMissileImpactNativeDamage4E17B0(t *testing.T) {
 									weapon.ObjOwner = nil
 								}
 								target.Damage = srv.Types.ByID("NativePureMissileImpact" + callback).Damage
-								target.Field38, target.Frame134, target.Obj130, target.Pos132 = 0, 77, nil, types.Ptf(29, 31)
+								target.Field38, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
 								var carry, marker, kindField *uint32
 								if kind == "player" {
 									u := target.UpdateDataPlayer()
@@ -137,10 +137,10 @@ func TestPlayerDamagePureMissileImpactNativeDamage4E17B0(t *testing.T) {
 									t.Fatalf("pure missile result=%t HP=%d/%d carry=%x/%x marker=%d/%d log=%s", result, target.HealthData.Cur, wantHP, *carry, math.Float32bits(wantCarry), *marker, *kindField, diagnostics.String())
 								}
 								if blocked {
-									if target.Field38 != 0 || target.Frame134 != 77 || target.Obj130 != nil || target.Pos132 != types.Ptf(29, 31) {
+									if target.Field38 != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 										t.Fatal("GodMode crossed HP/attribution boundary")
 									}
-								} else if target.Field38 != math.MaxUint32 || target.Frame134 != 1400 || target.Obj130 != weapon || target.Pos132 != weapon.PrevPos || target.Field131 != uint32(typ) {
+								} else if target.Field38 != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageType != uint32(typ) {
 									t.Fatal("native player-source attribution/HP sync")
 								}
 								runtime.KeepAlive(target)
@@ -241,7 +241,7 @@ func TestPlayerDamagePureMissileImpactImmunityNative4E17B0(t *testing.T) {
 					player = weapon
 					weapon.ObjOwner = nil
 				}
-				target.Obj130, target.Pos132, target.Frame134 = player, types.Ptf(29, 31), 77
+				target.DamageSource, target.DamageOrigin, target.DamageFrame = player, types.Ptf(29, 31), 77
 				ud := target.UpdateDataMonster()
 				ud.Field518, ud.Field1 = math.Float32bits(.5), math.Float32bits(.25)
 				ud.Field523_2, ud.Field523_3 = 0x11, 0xab
@@ -270,7 +270,7 @@ func TestPlayerDamagePureMissileImpactImmunityNative4E17B0(t *testing.T) {
 					t.Fatal("distinct weapon timestamp changed")
 				}
 				if len(row.Forward) == 0 {
-					if target.Field38 != 0 || target.Obj130 != player || target.Pos132 != types.Ptf(29, 31) || target.Frame134 != 77 {
+					if target.Field38 != 0 || target.DamageSource != player || target.DamageOrigin != types.Ptf(29, 31) || target.DamageFrame != 77 {
 						t.Fatal("immune NPC crossed attribution/HP boundary")
 					}
 				} else {
@@ -278,7 +278,7 @@ func TestPlayerDamagePureMissileImpactImmunityNative4E17B0(t *testing.T) {
 					if mode.nilHP {
 						wantSync = 0
 					}
-					if target.Field38 != wantSync || target.Obj130 != weapon || target.Pos132 != weapon.PrevPos || target.Frame134 != 1400 || target.Field131 != uint32(row.Type) {
+					if target.Field38 != wantSync || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
 						t.Fatal("monster-source NPC attribution/HP sync")
 					}
 				}

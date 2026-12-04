@@ -131,11 +131,11 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	ballOwner := &server.Object{}
 	ballMarker := &server.Object{}
 	ball := &server.Object{
-		TypeInd:   22,
-		ObjFlags:  object.FlagActive | object.FlagNoCollide,
-		ObjOwner:  ballOwner,
-		Obj130:    ballMarker,
-		OwnedNext: stale,
+		TypeInd:      22,
+		ObjFlags:     object.FlagActive | object.FlagNoCollide,
+		ObjOwner:     ballOwner,
+		DamageSource: ballMarker,
+		OwnedNext:    stale,
 	}
 	flag := &server.Object{TypeInd: 33, ObjClass: object.ClassFlag}
 	ownedUnit.OwnedFirst = crown
@@ -203,7 +203,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	}
 	h.clearOwner = func(item *server.Object) {
 		add("clear-owner")
-		if item != ball || item.Obj130 != nil || item.ObjFlags != object.FlagActive {
+		if item != ball || item.DamageSource != nil || item.ObjFlags != object.FlagActive {
 			t.Fatalf("ball state before clear = %#v", item)
 		}
 		item.ObjOwner = nil

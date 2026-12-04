@@ -179,7 +179,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 			return true
 		}
 		f.outcome.after[i] = target.HealthData.Cur
-		f.outcome.attributed[i] = target.Obj130 == f.weapon && target.Field131 == uint32(object.DamageCrush) && target.Frame134 >= f.frame
+		f.outcome.attributed[i] = target.DamageSource == f.weapon && target.DamageType == uint32(object.DamageCrush) && target.DamageFrame >= f.frame
 	}
 	if f.unit.Field34 != f.attackFrame && noxServer.PlayerActionState4FA2B0(f.unit) == 39 && f.unit.UpdateDataPlayer().Field0 != 0 {
 		f.outcome.started = true
@@ -210,7 +210,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 			e2eLog.Printf("PLAYER HAMMER GEOMETRY: player=%v direction=%d center=%v target=%s/%v/r=%g bounds=%v/%v facing=%d trace=%t source=%p damage-type=%d damage-frame=%d",
 				f.unit.PosVec, f.unit.Direction1, center, target.ObjectTypeC().ID(), target.PosVec, target.Shape.Circle.R,
 				target.CollideP1, target.CollideP2, legacy.Nox_server_testTwoPointsAndDirection_4E6E50(f.unit.PosVec, int16(f.unit.Direction1), target.PosVec),
-				noxServer.MapTraceRay(f.unit.PosVec, target.PosVec, 5), target.Obj130, target.Field131, target.Frame134)
+				noxServer.MapTraceRay(f.unit.PosVec, target.PosVec, 5), target.DamageSource, target.DamageType, target.DamageFrame)
 		}
 	}
 	return false

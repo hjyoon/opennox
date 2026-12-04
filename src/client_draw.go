@@ -350,7 +350,7 @@ func (c *Client) sub_4C5500(vp *noxrender.Viewport) {
 	}
 	legacy.Sub_49F6D0(v16)
 	if noxflags.HasEngine(noxflags.EngineSoftShadowEdge) {
-		c.Sub_498AE0()
+		c.DrawSightEdges_498AE0()
 	}
 }
 

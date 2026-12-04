@@ -154,28 +154,28 @@ func nox_xxx_client_4984B0_drawable(dr *nox_drawable) int32 {
 func sub_4992B0(a_cgo, b_cgo int32) int32 {
 	a := int(a_cgo)
 	b := int(b_cgo)
-	return int32(GetClient().Cli().Sight.Sub_4992B0(a, b))
+	return int32(GetClient().Cli().Sight.SightContainsPoint_4992B0(a, b))
 }
 
 //export sub_498C20
 func sub_498C20(a, b *C.nox_point, a3 int32) int32 {
 	p1, p2 := (*ntype.Point32)(unsafe.Pointer(a)), (*ntype.Point32)(unsafe.Pointer(b))
-	var v1, v2 *image.Point
+	var startPoint, endPoint *image.Point
 	if p1 != nil {
 		v := p1.Point()
-		v1 = &v
+		startPoint = &v
 	}
 	if p2 != nil {
 		v := p2.Point()
-		v2 = &v
+		endPoint = &v
 	}
-	return GetClient().Cli().Sight.Sub_498C20(v1, v2, a3)
+	return GetClient().Cli().Sight.FindSightCrossings_498C20(startPoint, endPoint, a3)
 }
 
 //export sub_499290
 func sub_499290(a1_cgo int32) C.nox_point {
-	a1 := int(a1_cgo)
-	p := GetClient().Cli().Sight.Sub_499290(a1)
+	crossingIndex := int(a1_cgo)
+	p := GetClient().Cli().Sight.SightCrossingAt_499290(crossingIndex)
 	return C.nox_point{x: C.int(p.X), y: C.int(p.Y)}
 }
 

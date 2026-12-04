@@ -72,15 +72,15 @@ func (c *Client) Nox_xxx_client_4984B0_drawable(dr *client.Drawable) bool {
 	panic("unreachable")
 }
 
-func (c *Client) Sub_498C20(a1 *ntype.Point32, a2 *ntype.Point32, a3 int32) int32 {
+func (c *Client) FindSightCrossings_498C20(start *ntype.Point32, end *ntype.Point32, enabled int32) int32 {
 	panic("unreachable")
 }
 
-func (c *Client) Sub_499290(a1 int) ntype.Point32 {
+func (c *Client) SightCrossingAt_499290(index int) ntype.Point32 {
 	panic("unreachable")
 }
 
-func (c *Client) Sub_4992B0(a1 int, a2 int) int {
+func (c *Client) SightContainsPoint_4992B0(x int, y int) int {
 	panic("unreachable")
 }
 

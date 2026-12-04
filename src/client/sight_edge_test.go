@@ -56,7 +56,7 @@ func TestSightSoftEdgeAcrossDirections(t *testing.T) {
 			client := &Client{r: r}
 			client.Sight.addSightPoint(origin, 0, sightKindOK)
 			client.Sight.addSightPoint(origin.Add(tc.delta), 0, sightKindWall)
-			client.Sub_498AE0()
+			client.DrawSightEdges_498AE0()
 
 			r.SetPixBuffer(want)
 			data.SetAlphaEnabled(true)

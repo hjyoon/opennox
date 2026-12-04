@@ -43,13 +43,13 @@ func drawSentryRays4C5060(vp *noxrender.Viewport) int32 {
 	for index := 0; ; index++ {
 		from, to := sentryRayScreenPosition4C5060(vp, *sentryRaySlot4C5020(index))
 		x, y := from.X, from.Y
-		visible := sight.Sub_4992B0(x, y)
+		visible := sight.SightContainsPoint_4992B0(x, y)
 		if x <= 0 || x >= int(int32(vp.Size.X))-1 || y <= 0 || y >= int(int32(vp.Size.Y))-1 {
 			visible = 0
 		}
-		crossings := sight.Sub_498C20(&from, &to, 1)
+		crossings := sight.FindSightCrossings_498C20(&from, &to, 1)
 		for i := int32(0); i < crossings; i++ {
-			point := sight.Sub_499290(int(i))
+			point := sight.SightCrossingAt_499290(int(i))
 			next := image.Pt(int(int32(point.X)), int(int32(point.Y)))
 			if visible != 0 {
 				drawSentryRaySegment4C51D0(from, next)

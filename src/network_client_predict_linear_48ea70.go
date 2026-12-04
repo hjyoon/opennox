@@ -160,7 +160,7 @@ func (c *Client) updateClientPredictLinear4CA540(vp *noxrender.Viewport, dr *cli
 	return updateClientPredictLinearNative4CA540(vp, dr, clientPredictLinearUpdateHooks4CA540{
 		frame:   c.Server.Frame,
 		move:    c.Nox_xxx_updateSpritePosition_49AA90,
-		visible: c.Sight.Sub_4992B0,
+		visible: c.Sight.SightContainsPoint_4992B0,
 		remove:  c.Nox_xxx_spriteDeleteStatic_45A4E0_drawable,
 	})
 }

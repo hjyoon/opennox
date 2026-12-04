@@ -80,20 +80,20 @@ func (c *Client) Nox_xxx_drawBlack_496150(vp *noxrender.Viewport) {
 	})
 }
 
-func (c *Client) Sub_498AE0() {
+func (c *Client) DrawSightEdges_498AE0() {
 	r := c.Render()
 	r.Data().SetAlphaEnabled(true)
 	defer r.Data().SetAlphaEnabled(false)
 	cl := noxcolor.RGB5551Color(0, 0, 0)
 	r.Data().SetColor2(cl)
-	c.Sight.Sub_498AE0_B(func(p1, p2 image.Point) {
-		c.sub_498B50(cl, p1, p2)
+	c.Sight.forEachSightEdge_498AE0(func(p1, p2 image.Point) {
+		c.drawSoftSightEdge_498B50(cl, p1, p2)
 	})
 }
 
-func (c *Client) sub_498B50(cl color.Color, p1, p2 image.Point) {
+func (c *Client) drawSoftSightEdge_498B50(edgeColor color.Color, edgeStart, edgeEnd image.Point) {
 	r := c.Render()
-	delta := p2.Sub(p1)
+	delta := edgeEnd.Sub(edgeStart)
 	width, height := delta.X, delta.Y
 	if width < 0 {
 		width = -width
@@ -114,11 +114,11 @@ func (c *Client) sub_498B50(cl color.Color, p1, p2 image.Point) {
 		}
 	}
 	alpha := byte(208)
-	start := p1
+	start := edgeStart
 	for i := 0; i < 10; i++ {
 		r.Data().SetAlpha(alpha)
 		alpha -= 20
-		r.DrawVector(start, delta, cl)
+		r.DrawVector(start, delta, edgeColor)
 		start = start.Add(step)
 	}
 }
@@ -228,8 +228,8 @@ type clientSight struct {
 	sightPointsSrc  [sightPointsMax]uint32
 	sightPointsKind [sightPointsMax]sightObjKind
 
-	arr_5d4594_1212068   [32]image.Point
-	dword_5d4594_1217452 int
+	sightCrossings_6FC438     [32]image.Point
+	sightCrossingCount_6FD940 int
 }
 
 func (c *clientSight) addSightPoint(p image.Point, id uint32, kind sightObjKind) {
@@ -549,7 +549,7 @@ func (c *clientSight) Nox_xxx_drawBlack_496150_F(vp *noxrender.Viewport, walls W
 			}
 			sp1 := vp.ToScreenPos(pos1.Point())
 			sp2 := vp.ToScreenPos(pos2.Point())
-			if sub_57BA30(&sp1, &sp2, vp.Screen) != 0 {
+			if clipLineToRect_57BA30(&sp1, &sp2, vp.Screen) != 0 {
 				c.addSightLine(sp1, sp2, ss.UID(), ss.Kind56)
 			}
 		}
@@ -791,192 +791,192 @@ func (c *clientSight) Nox_xxx_client_4984B0_drawable_A(vp *noxrender.Viewport, d
 	return true
 }
 
-func (c *clientSight) Sub_498AE0_B(draw func(p1, p2 image.Point)) {
-	v1 := 0
-	v0 := c.sightPointsCnt
-	for i := c.sightPointsCnt - 1; v1 < v0; v1++ {
-		if c.sightPointsKind[i] == sightKindOK {
-			draw(c.sightPointsArr[i], c.sightPointsArr[v1])
-			v0 = c.sightPointsCnt
+func (c *clientSight) forEachSightEdge_498AE0(draw func(start, end image.Point)) {
+	pointIndex := 0
+	pointCount := c.sightPointsCnt
+	for previousIndex := c.sightPointsCnt - 1; pointIndex < pointCount; pointIndex++ {
+		if c.sightPointsKind[previousIndex] == sightKindOK {
+			draw(c.sightPointsArr[previousIndex], c.sightPointsArr[pointIndex])
+			pointCount = c.sightPointsCnt
 		}
-		i = v1
+		previousIndex = pointIndex
 	}
 }
 
-func (c *clientSight) Sub_498C20(a1p *image.Point, a2p *image.Point, a3 int32) int32 {
-	if a1p == nil || a2p == nil {
+func (c *clientSight) FindSightCrossings_498C20(startPoint *image.Point, endPoint *image.Point, enabled int32) int32 {
+	if startPoint == nil || endPoint == nil {
 		return 0
 	}
-	if a3 == 0 {
+	if enabled == 0 {
 		return 0
 	}
 	var (
-		v27 float32
-		v29 float32
-		v31 int
-		a1a image.Point
+		startSlopeProduct float32
+		segmentSlope      float32
+		segmentIntercept  int
+		intersection      image.Point
 	)
-	a1 := *a1p
-	v3 := a1
-	a2 := *a2p
-	v4 := a2
-	c.dword_5d4594_1217452 = 0
-	v5 := sub_4990D0(a1, a2)
-	v6 := v5
-	v37 := v5
-	if v5 == 0 {
+	start := *startPoint
+	segmentStart := start
+	end := *endPoint
+	segmentEnd := end
+	c.sightCrossingCount_6FD940 = 0
+	initialDirection := segmentDirectionBits_4990D0(start, end)
+	segmentDirection := initialDirection
+	savedDirection := initialDirection
+	if initialDirection == 0 {
 		return 0
 	}
-	if v5 != 4 && v5 != 8 {
-		v29 = float32(float64(a2.Y-v3.Y) / float64(a2.X-v3.X))
-		v27 = float32(float64(v3.X) * float64(v29))
-		v31 = v3.Y - int(v27)
+	if initialDirection != 4 && initialDirection != 8 {
+		segmentSlope = float32(float64(end.Y-segmentStart.Y) / float64(end.X-segmentStart.X))
+		startSlopeProduct = float32(float64(segmentStart.X) * float64(segmentSlope))
+		segmentIntercept = segmentStart.Y - int(startSlopeProduct)
 	}
-	v7 := c.sightPointsCnt
+	pointCount := c.sightPointsCnt
 	if c.sightPointsCnt > 0 {
-		for v32 := 0; ; {
-			a2a := c.sightPointsArr[v32]
-			var a3a image.Point
-			if v32 == v7-1 {
-				a3a = c.sightPointsArr[0]
+		for edgeIndex := 0; ; {
+			edgeStart := c.sightPointsArr[edgeIndex]
+			var edgeEnd image.Point
+			if edgeIndex == pointCount-1 {
+				edgeEnd = c.sightPointsArr[0]
 			} else {
-				a3a = c.sightPointsArr[v32+1]
+				edgeEnd = c.sightPointsArr[edgeIndex+1]
 			}
-			v38 := sub_4990D0(a2a, a3a)
-			if v38 != 0 && (v6&1 == 0 || a2a.X <= v3.X || a2a.X <= v4.X || a3a.X <= v3.X || a3a.X <= v4.X) && (v37&2 == 0 || a2a.X >= v3.X || a2a.X >= v4.X || a3a.X >= v3.X) {
-				if v37&4 == 0 || a2a.Y <= v3.Y || a2a.Y <= a2.Y || a3a.Y <= v3.Y || a3a.Y <= a2.Y {
-					if v37&8 == 0 || a2a.Y >= v3.Y || a2a.Y >= a2.Y || a3a.Y >= v3.Y || a3a.Y >= a2.Y {
-						if a2a.X == a3a.X {
-							if v37 == 4 || v37 == 8 {
-								goto LABEL_65
+			edgeDirection := segmentDirectionBits_4990D0(edgeStart, edgeEnd)
+			if edgeDirection != 0 && (segmentDirection&1 == 0 || edgeStart.X <= segmentStart.X || edgeStart.X <= segmentEnd.X || edgeEnd.X <= segmentStart.X || edgeEnd.X <= segmentEnd.X) && (savedDirection&2 == 0 || edgeStart.X >= segmentStart.X || edgeStart.X >= segmentEnd.X || edgeEnd.X >= segmentStart.X) {
+				if savedDirection&4 == 0 || edgeStart.Y <= segmentStart.Y || edgeStart.Y <= end.Y || edgeEnd.Y <= segmentStart.Y || edgeEnd.Y <= end.Y {
+					if savedDirection&8 == 0 || edgeStart.Y >= segmentStart.Y || edgeStart.Y >= end.Y || edgeEnd.Y >= segmentStart.Y || edgeEnd.Y >= end.Y {
+						if edgeStart.X == edgeEnd.X {
+							if savedDirection == 4 || savedDirection == 8 {
+								goto nextEdge
 							}
-							if v37 != 1 && v37 != 2 {
-								a1a.X = a2a.X
-								v26 := float32(float64(a2a.X) * float64(v29))
-								a1a.Y = v31 + int(v26)
-								if sub_499160(a1a, a2a, a3a) && sub_499160(a1a, v3, a2) {
-									c.sub_499130(a1a)
+							if savedDirection != 1 && savedDirection != 2 {
+								intersection.X = edgeStart.X
+								segmentIntersectionYTerm := float32(float64(edgeStart.X) * float64(segmentSlope))
+								intersection.Y = segmentIntercept + int(segmentIntersectionYTerm)
+								if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
+									c.appendSightCrossing_499130(intersection)
 								}
-								goto LABEL_65
+								goto nextEdge
 							}
-							a1a.Y = v3.X
-							a1a.X = a2a.X
-							if sub_499160(a1a, a2a, a3a) && sub_499160(a1a, v3, a2) {
-								c.sub_499130(a1a)
-								goto LABEL_65
+							intersection.Y = segmentStart.X
+							intersection.X = edgeStart.X
+							if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
+								c.appendSightCrossing_499130(intersection)
+								goto nextEdge
 							}
 						} else {
-							v28 := float32(float64(a3a.Y-a2a.Y) / float64(a3a.X-a2a.X))
-							v21 := float32(float64(a2a.X) * float64(v28))
-							v15 := int(v21)
-							v16 := a2a.Y - v15
-							if v37 == 4 || v37 == 8 {
-								if v38 == 1 || v38 == 2 {
-									a1a.X = v3.X
-									a1a.Y = a2a.X
-									if sub_499160(a1a, a2a, a3a) && sub_499160(a1a, v3, a2) {
-										c.sub_499130(a1a)
+							edgeSlope := float32(float64(edgeEnd.Y-edgeStart.Y) / float64(edgeEnd.X-edgeStart.X))
+							edgeStartSlopeProduct := float32(float64(edgeStart.X) * float64(edgeSlope))
+							edgeStartYOffset := int(edgeStartSlopeProduct)
+							edgeIntercept := edgeStart.Y - edgeStartYOffset
+							if savedDirection == 4 || savedDirection == 8 {
+								if edgeDirection == 1 || edgeDirection == 2 {
+									intersection.X = segmentStart.X
+									intersection.Y = edgeStart.X
+									if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
+										c.appendSightCrossing_499130(intersection)
 									}
 								} else {
-									a1a.X = v3.X
-									v22 := float32(float64(a1a.X) * float64(v28))
-									a1a.Y = v16 + int(v22)
-									if sub_499160(a1a, a2a, a3a) && sub_499160(a1a, v3, a2) {
-										c.sub_499130(a1a)
+									intersection.X = segmentStart.X
+									edgeIntersectionYTerm := float32(float64(intersection.X) * float64(edgeSlope))
+									intersection.Y = edgeIntercept + int(edgeIntersectionYTerm)
+									if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
+										c.appendSightCrossing_499130(intersection)
 									}
 								}
 							}
-							if v37 == 1 || v37 == 2 {
-								if v38 == 1 || v38 == 2 {
-									goto LABEL_65
+							if savedDirection == 1 || savedDirection == 2 {
+								if edgeDirection == 1 || edgeDirection == 2 {
+									goto nextEdge
 								}
-								v25 := float32(float64(v31-v16) / float64(v28))
-								v17 := int(v25)
-								v18 := v3.Y
-								a1a.X = v17
-								a1a.Y = v18
-								if sub_499160(a1a, a2a, a3a) && sub_499160(a1a, v3, a2) {
-									c.sub_499130(a1a)
+								intersectionXFloat := float32(float64(segmentIntercept-edgeIntercept) / float64(edgeSlope))
+								intersectionX := int(intersectionXFloat)
+								intersectionY := segmentStart.Y
+								intersection.X = intersectionX
+								intersection.Y = intersectionY
+								if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
+									c.appendSightCrossing_499130(intersection)
 								}
-								goto LABEL_65
+								goto nextEdge
 							}
-							if v29 != v28 {
-								v39 := float32(float64(v31 - v16))
-								v30 := v28 - v29
-								v23 := v39 / v30
-								a1a.X = int(v23)
-								v24 := v39 * v28 / v30
-								a1a.Y = v16 + int(v24)
-								if sub_499160(a1a, a2a, a3a) && sub_499160(a1a, v3, a2) {
-									c.sub_499130(a1a)
-									goto LABEL_65
+							if segmentSlope != edgeSlope {
+								interceptDelta := float32(float64(segmentIntercept - edgeIntercept))
+								slopeDelta := edgeSlope - segmentSlope
+								crossingX := interceptDelta / slopeDelta
+								intersection.X = int(crossingX)
+								crossingYTerm := interceptDelta * edgeSlope / slopeDelta
+								intersection.Y = edgeIntercept + int(crossingYTerm)
+								if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
+									c.appendSightCrossing_499130(intersection)
+									goto nextEdge
 								}
 							}
 						}
 					}
 				}
 			}
-		LABEL_65:
-			v7 = c.sightPointsCnt
-			v32++
-			if v32 >= c.sightPointsCnt {
+		nextEdge:
+			pointCount = c.sightPointsCnt
+			edgeIndex++
+			if edgeIndex >= c.sightPointsCnt {
 				break
 			}
-			v6 = v37
-			v4 = a2
+			segmentDirection = savedDirection
+			segmentEnd = end
 		}
 	}
-	c.sub_4991E0(v3)
-	return int32(c.dword_5d4594_1217452)
+	c.sortSightCrossingsByDistance_4991E0(segmentStart)
+	return int32(c.sightCrossingCount_6FD940)
 }
 
-func (c *clientSight) Sub_4992B0(a1 int, a2 int) int {
+func (c *clientSight) SightContainsPoint_4992B0(pointX int, pointY int) int {
 	result := 0
-	v7 := 0
-	v8 := 0
+	crossingParity := 0
+	pointIndex := 0
 	if c.sightPointsCnt <= 0 {
 		return 0
 	}
-	v3 := (c.sightPointsCnt - 1) * 8
-	for v8 < c.sightPointsCnt {
-		v4 := c.sightPointsArr[v3/8].X
-		v5 := c.sightPointsArr[v3/8].Y
-		v6 := c.sightPointsArr[v8].Y
-		if v6 > a2 {
-			if v5 > a2 {
-				v3 = func() int {
-					p := &v8
+	previousPointOffset := (c.sightPointsCnt - 1) * 8
+	for pointIndex < c.sightPointsCnt {
+		previousX := c.sightPointsArr[previousPointOffset/8].X
+		previousY := c.sightPointsArr[previousPointOffset/8].Y
+		edgeEndY := c.sightPointsArr[pointIndex].Y
+		if edgeEndY > pointY {
+			if previousY > pointY {
+				previousPointOffset = func() int {
+					p := &pointIndex
 					x := *p
 					*p++
 					return x
 				}() * 8
 				continue
 			}
-		} else if a2 < v5 {
-			goto LABEL_8
+		} else if pointY < previousY {
+			goto checkCrossing
 		}
-		if a2 >= v6 {
-			v3 = func() int {
-				p := &v8
+		if pointY >= edgeEndY {
+			previousPointOffset = func() int {
+				p := &pointIndex
 				x := *p
 				*p++
 				return x
 			}() * 8
 			continue
 		}
-	LABEL_8:
-		if a1 >= c.sightPointsArr[v8].X+(a2-v6)*(v4-c.sightPointsArr[v8].X)/(v5-v6) {
-			result = v7
+	checkCrossing:
+		if pointX >= c.sightPointsArr[pointIndex].X+(pointY-edgeEndY)*(previousX-c.sightPointsArr[pointIndex].X)/(previousY-edgeEndY) {
+			result = crossingParity
 		} else {
-			if v7 == 0 {
-				v7 = 1
+			if crossingParity == 0 {
+				crossingParity = 1
 			} else {
-				v7 = 0
+				crossingParity = 0
 			}
-			result = v7
+			result = crossingParity
 		}
-		v3 = func() int {
-			p := &v8
+		previousPointOffset = func() int {
+			p := &pointIndex
 			x := *p
 			*p++
 			return x
@@ -1482,60 +1482,60 @@ func sub_4CAA90(pos ntype.Point32, rect types.Rectf, dpx, dpy int32) (out types.
 	}
 	return out
 }
-func (c *clientSight) sub_499130(a1 image.Point) {
-	if c.dword_5d4594_1217452 >= len(c.arr_5d4594_1212068) {
+func (c *clientSight) appendSightCrossing_499130(point image.Point) {
+	if c.sightCrossingCount_6FD940 >= len(c.sightCrossings_6FC438) {
 		return
 	}
-	c.arr_5d4594_1212068[c.dword_5d4594_1217452] = a1
-	c.dword_5d4594_1217452++
+	c.sightCrossings_6FC438[c.sightCrossingCount_6FD940] = point
+	c.sightCrossingCount_6FD940++
 }
-func (c *clientSight) Sub_499290(a1 int) image.Point {
-	return c.arr_5d4594_1212068[a1]
+func (c *clientSight) SightCrossingAt_499290(index int) image.Point {
+	return c.sightCrossings_6FC438[index]
 }
-func (c *clientSight) sub_4991E0(a1 image.Point) {
-	v1 := c.dword_5d4594_1217452
-	if c.dword_5d4594_1217452 <= 0 {
+func (c *clientSight) sortSightCrossingsByDistance_4991E0(start image.Point) {
+	crossingCount := c.sightCrossingCount_6FD940
+	if c.sightCrossingCount_6FD940 <= 0 {
 		return
 	}
-	v2 := a1
-	v3 := 1
-	v12 := 1
+	origin := start
+	firstCandidate := 1
+	savedFirstCandidate := 1
 	for {
-		v4 := &c.arr_5d4594_1212068[v3-1]
-		v5 := v4.Y - v2.Y
-		v6 := (v4.X-v2.X)*(v4.X-v2.X) + v5*v5
-		if v3 < v1 {
-			for i := 0; i < v1-v3; i++ {
-				v7 := &c.arr_5d4594_1212068[v3+i]
-				v8 := v7.Y - v2.Y
-				v9 := (v7.X-v2.X)*(v7.X-v2.X) + v8*v8
-				if v9 < v6 {
-					v10 := v4.Y
-					v6 = v9
-					v11 := v4.X
-					v4.X = v7.X
-					v4.Y = v7.Y
-					v7.X = v11
-					v7.Y = v10
+		nearest := &c.sightCrossings_6FC438[firstCandidate-1]
+		nearestDY := nearest.Y - origin.Y
+		nearestDistanceSq := (nearest.X-origin.X)*(nearest.X-origin.X) + nearestDY*nearestDY
+		if firstCandidate < crossingCount {
+			for i := 0; i < crossingCount-firstCandidate; i++ {
+				candidate := &c.sightCrossings_6FC438[firstCandidate+i]
+				candidateDY := candidate.Y - origin.Y
+				candidateDistanceSq := (candidate.X-origin.X)*(candidate.X-origin.X) + candidateDY*candidateDY
+				if candidateDistanceSq < nearestDistanceSq {
+					savedY := nearest.Y
+					nearestDistanceSq = candidateDistanceSq
+					savedX := nearest.X
+					nearest.X = candidate.X
+					nearest.Y = candidate.Y
+					candidate.X = savedX
+					candidate.Y = savedY
 				}
 			}
-			v1 = c.dword_5d4594_1217452
-			v3 = v12
+			crossingCount = c.sightCrossingCount_6FD940
+			firstCandidate = savedFirstCandidate
 		}
-		v3++
-		v12 = v3
-		if v3-1 >= v1 {
+		firstCandidate++
+		savedFirstCandidate = firstCandidate
+		if firstCandidate-1 >= crossingCount {
 			break
 		}
 	}
 }
-func sub_4990D0(a1, a2 image.Point) int8 {
-	if a1.X <= a2.X {
-		if a1.X >= a2.X {
-			v7 := a1.Y
-			v8 := a2.Y
-			if v7 <= v8 {
-				if v7 >= v8 {
+func segmentDirectionBits_4990D0(start, end image.Point) int8 {
+	if start.X <= end.X {
+		if start.X >= end.X {
+			startY := start.Y
+			endY := end.Y
+			if startY <= endY {
+				if startY >= endY {
 					return 0
 				} else {
 					return 8
@@ -1544,10 +1544,10 @@ func sub_4990D0(a1, a2 image.Point) int8 {
 				return 4
 			}
 		} else {
-			v5 := a1.Y
-			v6 := a2.Y
-			if v5 <= v6 {
-				if v5 < v6 {
+			startY := start.Y
+			endY := end.Y
+			if startY <= endY {
+				if startY < endY {
 					return 10
 				}
 			} else {
@@ -1556,10 +1556,10 @@ func sub_4990D0(a1, a2 image.Point) int8 {
 			return 2
 		}
 	} else {
-		v2 := a1.Y
-		v3 := a2.Y
-		if v2 <= v3 {
-			if v2 < v3 {
+		startY := start.Y
+		endY := end.Y
+		if startY <= endY {
+			if startY < endY {
 				return 9
 			}
 		} else {
@@ -1568,44 +1568,44 @@ func sub_4990D0(a1, a2 image.Point) int8 {
 		return 1
 	}
 }
-func sub_499160(a1, a2, a3 image.Point) bool {
+func segmentBoundsContain_499160(point, start, end image.Point) bool {
 	var (
-		v3 int
-		v4 int
-		v5 int
-		v6 int
-		v7 int
+		maxX   int
+		minY   int
+		maxY   int
+		minX   int
+		pointY int
 	)
-	v3 = a3.X
-	if a3.X > a2.X {
-		v4 = a3.Y
-		if v4 > a2.Y {
-			v3 = a3.X
-			v6 = a2.X
-			v4 = a2.Y
-			v5 = a3.Y
+	maxX = end.X
+	if end.X > start.X {
+		minY = end.Y
+		if minY > start.Y {
+			maxX = end.X
+			minX = start.X
+			minY = start.Y
+			maxY = end.Y
 		} else {
-			v6 = a2.X
-			v5 = a2.Y
+			minX = start.X
+			maxY = start.Y
 		}
 	} else {
-		v4 = a2.Y
-		if a3.Y > v4 {
-			v6 = a3.X
-			v3 = a2.X
-			v5 = a3.Y
+		minY = start.Y
+		if end.Y > minY {
+			minX = end.X
+			maxX = start.X
+			maxY = end.Y
 		} else {
-			v5 = a2.Y
-			v6 = a3.X
-			v4 = a3.Y
-			v3 = a2.X
+			maxY = start.Y
+			minX = end.X
+			minY = end.Y
+			maxX = start.X
 		}
 	}
-	if !(a1.X >= v6 && a1.X <= v3) {
+	if !(point.X >= minX && point.X <= maxX) {
 		return false
 	}
-	v7 = a1.Y
-	if v7 >= v4 && v7 <= v5 {
+	pointY = point.Y
+	if pointY >= minY && pointY <= maxY {
 		return true
 	}
 	return false
@@ -1709,60 +1709,60 @@ func sightFarAtAngleY(ang int32) int {
 	}
 	return int(memmap.Int32(0x85B3FC, uintptr(((v1<<12)/sightAngVal4)*4+12260)))
 }
-func sub_57BA30(p1, p2 *image.Point, r image.Rectangle) int {
-	swap := false
+func clipLineToRect_57BA30(start, end *image.Point, rect image.Rectangle) int {
+	swapped := false
 	for {
-		var fx byte
-		if p1.X < r.Min.X {
-			fx |= 8
-		} else if p1.X > r.Max.X {
-			fx |= 4
+		var startCode byte
+		if start.X < rect.Min.X {
+			startCode |= 8
+		} else if start.X > rect.Max.X {
+			startCode |= 4
 		}
-		if p1.Y < r.Min.Y {
-			fx |= 2
-		} else if p1.Y > r.Max.Y {
-			fx |= 1
+		if start.Y < rect.Min.Y {
+			startCode |= 2
+		} else if start.Y > rect.Max.Y {
+			startCode |= 1
 		}
-		var fy byte
-		if p2.X < r.Min.X {
-			fy |= 8
-		} else if p2.X > r.Max.X {
-			fy |= 4
+		var endCode byte
+		if end.X < rect.Min.X {
+			endCode |= 8
+		} else if end.X > rect.Max.X {
+			endCode |= 4
 		}
-		if p2.Y < r.Min.Y {
-			fy |= 2
-		} else if p2.Y > r.Max.Y {
-			fy |= 1
+		if end.Y < rect.Min.Y {
+			endCode |= 2
+		} else if end.Y > rect.Max.Y {
+			endCode |= 1
 		}
-		if fy&fx != 0 {
-			if swap {
-				*p1, *p2 = *p2, *p1
+		if endCode&startCode != 0 {
+			if swapped {
+				*start, *end = *end, *start
 			}
 			return 0
 		}
-		if fx == 0 {
-			if fy == 0 {
-				if swap {
-					*p1, *p2 = *p2, *p1
+		if startCode == 0 {
+			if endCode == 0 {
+				if swapped {
+					*start, *end = *end, *start
 				}
 				return 1
 			}
-			*p1, *p2 = *p2, *p1
-			fx = fy
-			swap = !swap
+			*start, *end = *end, *start
+			startCode = endCode
+			swapped = !swapped
 		}
-		if fx&1 != 0 {
-			p1.X += (r.Max.Y - p1.Y) * (p2.X - p1.X) / (p2.Y - p1.Y)
-			p1.Y = r.Max.Y
-		} else if fx&2 != 0 {
-			p1.X += (r.Min.Y - p1.Y) * (p2.X - p1.X) / (p2.Y - p1.Y)
-			p1.Y = r.Min.Y
-		} else if fx&4 != 0 {
-			p1.Y += (r.Max.X - p1.X) * (p2.Y - p1.Y) / (p2.X - p1.X)
-			p1.X = r.Max.X
-		} else if fx&8 != 0 {
-			p1.Y += (r.Min.X - p1.X) * (p2.Y - p1.Y) / (p2.X - p1.X)
-			p1.X = r.Min.X
+		if startCode&1 != 0 {
+			start.X += (rect.Max.Y - start.Y) * (end.X - start.X) / (end.Y - start.Y)
+			start.Y = rect.Max.Y
+		} else if startCode&2 != 0 {
+			start.X += (rect.Min.Y - start.Y) * (end.X - start.X) / (end.Y - start.Y)
+			start.Y = rect.Min.Y
+		} else if startCode&4 != 0 {
+			start.Y += (rect.Max.X - start.X) * (end.Y - start.Y) / (end.X - start.X)
+			start.X = rect.Max.X
+		} else if startCode&8 != 0 {
+			start.Y += (rect.Min.X - start.X) * (end.Y - start.Y) / (end.X - start.X)
+			start.X = rect.Min.X
 		}
 	}
 }

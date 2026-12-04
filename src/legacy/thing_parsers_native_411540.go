@@ -182,12 +182,12 @@ func readFloorDefinition_411540(f *binfile.MemFile, scratch unsafe.Pointer) int3
 	if !cursor.ok {
 		return 0
 	}
-	definition.Field40 = int32(v)
+	definition.SurfaceFlags = int32(v)
 	b := cursor.u8()
 	if !cursor.ok {
 		return 0
 	}
-	definition.Field57 = b
+	definition.ReservedVariantByte = b
 	b = cursor.u8()
 	if !cursor.ok {
 		return 0
@@ -208,7 +208,7 @@ func readFloorDefinition_411540(f *binfile.MemFile, scratch unsafe.Pointer) int3
 	if !cursor.ok {
 		return 0
 	}
-	definition.Field55, definition.Field56 = b, b
+	definition.SurfaceTag, definition.SurfaceTagCopy = b, b
 	definition.VariantCount = uint16(uint32(definition.VariantColumns) * uint32(definition.VariantRows))
 	imageCount := int(definition.VariantColumns) * int(definition.VariantRows) * int(definition.ImagesPerVariant)
 	definition.ImageReferences = nil

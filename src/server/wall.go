@@ -70,8 +70,8 @@ func (s *serverWalls) ReadWall(file *binfile.MemFile) error {
 	alloc.StrCopyZero(definition.NameBytes[:], name)
 	definition.Flags = file.ReadU32()
 	definition.Material = uint16(int16(file.ReadI32()))
-	definition.Field38 = uint16(int16(file.ReadI32()))
-	definition.Field40 = file.ReadU8()
+	definition.ReservedMaterialWord = uint16(int16(file.ReadI32()))
+	definition.ReservedBeforeHealth = file.ReadU8()
 	definition.Health = file.ReadU8()
 	brickCount := file.ReadU64Align()
 	definition.BrickCount = uint8(int8(brickCount))
@@ -668,25 +668,25 @@ var wallDirNames = []string{
 
 // WallDef uses the GAME.EXE record at 00865C20 with a PE32 stride of 12332 bytes.
 type WallDef struct {
-	NameBytes       [32]byte                  // PE32 offset 0.
-	Flags           uint32                    // PE32 offset 32.
-	Material        uint16                    // PE32 offset 36.
-	Field38         uint16                    // PE32 offset 38. Loaded at 004109DC.
-	Field40         byte                      // PE32 offset 40. Loaded at 00410A00.
-	Health          byte                      // PE32 offset 41.
-	BrickCount      byte                      // PE32 offset 42.
-	BrickNames      [8][64]byte               // PE32 offset 43.
-	OpenSoundName   [64]byte                  // PE32 offset 555.
-	CloseSoundName  [64]byte                  // PE32 offset 619.
-	BreakSoundName  [64]byte                  // PE32 offset 683.
-	Field747        byte                      // PE32 offset 747.
-	Field748        byte                      // PE32 offset 748.
-	VariationPeriod byte                      // PE32 offset 749. X-axis variation period read at 00410E12.
-	Field750        byte                      // PE32 offset 750.
-	Field751        byte                      // PE32 offset 751.
-	DrawOffsets     [4][15][16]image.Point    // PE32 offset 752.
-	Sprites         [4][15][16]unsafe.Pointer // PE32 offset 8432.
-	VariationCounts [4][15]byte               // PE32 offset 12272.
+	NameBytes                  [32]byte                  // PE32 offset 0.
+	Flags                      uint32                    // PE32 offset 32.
+	Material                   uint16                    // PE32 offset 36.
+	ReservedMaterialWord       uint16                    // PE32 +0x26. GAME.EXE 004109DC retains the low word from WALL.
+	ReservedBeforeHealth       byte                      // PE32 +0x28. GAME.EXE 00410A00 reads the byte before health.
+	Health                     byte                      // PE32 offset 41.
+	BrickCount                 byte                      // PE32 offset 42.
+	BrickNames                 [8][64]byte               // PE32 offset 43.
+	OpenSoundName              [64]byte                  // PE32 offset 555.
+	CloseSoundName             [64]byte                  // PE32 offset 619.
+	BreakSoundName             [64]byte                  // PE32 offset 683.
+	reservedAfterSoundNames0   byte                      // PE32 +0x2EB. The WALL parser leaves it intact.
+	reservedAfterSoundNames1   byte                      // PE32 +0x2EC. The WALL parser leaves it intact.
+	VariationPeriod            byte                      // PE32 offset 749. X-axis variation period read at 00410E12.
+	reservedBeforeDrawOffsets0 byte                      // PE32 +0x2EE. The WALL parser leaves it intact.
+	reservedBeforeDrawOffsets1 byte                      // PE32 +0x2EF. The WALL parser leaves it intact.
+	DrawOffsets                [4][15][16]image.Point    // PE32 offset 752.
+	Sprites                    [4][15][16]unsafe.Pointer // PE32 offset 8432.
+	VariationCounts            [4][15]byte               // PE32 offset 12272.
 }
 
 func (w *WallDef) Name() string {

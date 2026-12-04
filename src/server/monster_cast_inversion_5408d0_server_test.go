@@ -47,7 +47,7 @@ func monsterInversionNativeFixture5408D0(t *testing.T) (*Server, *Object, *Monst
 	}
 	unit.ObjFlags = object.FlagEnabled
 	unit.PosVec = types.Ptf(100, 100)
-	unit.HealthData = &HealthData{Cur: 100, Field2: 100, Max: 100}
+	unit.HealthData = &HealthData{Cur: 100, Baseline: 100, Max: 100}
 	update.StatusFlags = object.MonStatusCanCastSpells
 	update.InversionCooldownMin, update.InversionCooldownMax = 7, 7
 	update.InversionReadyFrame = 200

@@ -116,7 +116,7 @@ func TestPlayerDamageChargePrefixOrder4E17B0(t *testing.T) {
 						} else {
 							want = append(want, "god", "quest", "buff", "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) || *shield.HealthData != (HealthData{Cur: 10, Max: 10}) {
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Baseline: 200, Max: 200}) || *shield.HealthData != (HealthData{Cur: 10, Max: 10}) {
 							t.Fatalf("charge order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})

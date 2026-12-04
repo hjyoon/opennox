@@ -44,7 +44,7 @@ func TestPlayerDamagePoisonNativeCallback4E17B0MonsterHP(t *testing.T) {
 			*update = server.MonsterUpdateData{DamageCarryBits: math.Float32bits(0.25), ArmorAbsorptionBits: math.Float32bits(0.5), LastHitKind: 99, LastHitCode: 91}
 			health, freeHealth := alloc.NewHigh(server.HealthData{})
 			defer freeHealth()
-			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
+			*health = server.HealthData{Cur: 20, Max: 20, Baseline: 20}
 			*target = server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, Material: 0x4000,
 				UpdateData: unsafe.Pointer(update), HealthData: health, Damage: playerDamageMeleeCallbackNative4E17B0(),
 				Buffs:        1<<server.ENCHANT_SHIELD | 1<<server.ENCHANT_REFLECTIVE_SHIELD,

@@ -14,7 +14,7 @@ func float32FromBits4E7700(v uint32) float32 {
 }
 
 func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
-	health := &server.HealthData{Cur: 0xa003, Field2: 0x9002, Max: 0x8001, Field16: 0xdeadbeef}
+	health := &server.HealthData{Cur: 0xa003, Baseline: 0x9002, Max: 0x8001, PoisonAppliedFrame: 0xdeadbeef}
 	obj := &server.Object{
 		TypeInd:            0x8001,
 		ObjFlags:           object.Flags(0x31323334),
@@ -79,7 +79,7 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 		outerRectVisitGeneration: 0x62626262,
 		healthPresent:            true,
 		healthMax:                0x8001,
-		healthField2:             0x9002,
+		healthBaseline:           0x9002,
 		healthCur:                0xa003,
 	})
 	if got := ObjectReplayChecksum_4E7700(obj); got != want {
@@ -97,7 +97,7 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 	obj.HostilityMask = 0xffffffff
 	obj.RectVisitGenerations[1] ^= 0xffffffff
 	obj.BuffsDur[0] = 0xffff
-	health.Field16 ^= 0xffffffff
+	health.PoisonAppliedFrame ^= 0xffffffff
 	if got := ObjectReplayChecksum_4E7700(obj); got != before {
 		t.Fatalf("checksum changed for unobserved fields: got %#08x, want %#08x", got, before)
 	}

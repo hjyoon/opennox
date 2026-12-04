@@ -66,19 +66,19 @@ func TestWeaponCreate54C710NativeLayouts(t *testing.T) {
 }
 
 func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
-	health := &HealthData{Cur: 0x1111, Field2: 0x2222, Max: 0x3333, field6: 0x4444}
+	health := &HealthData{Cur: 0x1111, Baseline: 0x2222, Max: 0x3333, maxHealthPadding: 0x4444}
 	initData := &ModifierInitData{Field16: 0x51515151}
 	useData := new(WandUseData)
 	useData.Charge = 3
 	useData.MaxCharge = 5
 	obj := &Object{
-		TypeInd:     12,
-		Field1_2:    0x789a,
-		ObjClass:    object.Class(weaponCreateAmmoClass54C710 | weaponCreateStaffClass54C710),
-		ObjSubClass: object.SubClass(weaponCreateAmmoChargeMask54C710 | weaponCreateDoubleChargeMask54C710),
-		HealthData:  health,
-		InitData:    unsafe.Pointer(initData),
-		UseData:     UseDataPtr{Ptr: unsafe.Pointer(useData)},
+		TypeInd:          12,
+		TypeIndexPadding: 0x789a,
+		ObjClass:         object.Class(weaponCreateAmmoClass54C710 | weaponCreateStaffClass54C710),
+		ObjSubClass:      object.SubClass(weaponCreateAmmoChargeMask54C710 | weaponCreateDoubleChargeMask54C710),
+		HealthData:       health,
+		InitData:         unsafe.Pointer(initData),
+		UseData:          UseDataPtr{Ptr: unsafe.Pointer(useData)},
 	}
 	definition := &Modifier{TypeInd: 12, Durability: 0xabcd0003}
 	vampirism := new(ModifierEff)
@@ -160,7 +160,7 @@ func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 	if health.Cur != 4 || health.Max != 4 {
 		t.Fatalf("durability = %d/%d, want 4/4", health.Cur, health.Max)
 	}
-	if health.Field2 != 0x2222 || health.field6 != 0x4444 {
+	if health.Baseline != 0x2222 || health.maxHealthPadding != 0x4444 {
 		t.Fatalf("neighboring health fields changed: %+v", health)
 	}
 	if initData.Modifiers[2] != vampirism || initData.Modifiers[3] != lightning || initData.Field16 != 0x51515151 {
@@ -172,7 +172,7 @@ func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 	if useData.Charge != 9 || useData.MaxCharge != 15 {
 		t.Fatalf("staff charge = %d/%d, want 9/15", useData.Charge, useData.MaxCharge)
 	}
-	if obj.TypeInd != 12 || obj.Field1_2 != 0x789a || obj.InitData != unsafe.Pointer(initData) || obj.UseData.Ptr != unsafe.Pointer(useData) {
+	if obj.TypeInd != 12 || obj.TypeIndexPadding != 0x789a || obj.InitData != unsafe.Pointer(initData) || obj.UseData.Ptr != unsafe.Pointer(useData) {
 		t.Fatalf("neighboring object fields changed")
 	}
 	if definition.Durability != 0xabcd0003 {

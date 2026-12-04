@@ -78,7 +78,7 @@ func TestPlayerDamagePossessionMagicNative4E17B0(t *testing.T) {
 					*sourceUD = server.MonsterUpdateData{}
 					*sourcePlayer = server.Player{PlayerInd: 8}
 					*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
-					*health = server.HealthData{Cur: 60, Max: 60, Field2: 60}
+					*health = server.HealthData{Cur: 60, Max: 60, Baseline: 60}
 					target.ObjClass, target.UpdateData, target.HealthData, target.Material = object.ClassPlayer, unsafe.Pointer(ud), health, 0x4000
 					source.ObjClass, source.UpdateData = object.ClassMonster, unsafe.Pointer(sourceUD)
 					if playerSource {

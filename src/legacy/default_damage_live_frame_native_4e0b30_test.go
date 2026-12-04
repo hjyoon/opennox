@@ -40,7 +40,7 @@ func TestDefaultDamageLiveFrameNative4E0B30CRecords(t *testing.T) {
 			*update = server.MonsterUpdateData{StatusFlags: 0x40000000, LastHitKind: 99, LastHitCode: 88}
 			*player = server.Player{PlayerInd: 7}
 			*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
+			*health = server.HealthData{Cur: 20, Max: 20, Baseline: 20}
 			*initData = server.ModifierInitData{}
 			target.TypeInd, target.ObjClass, target.ObjFlags, target.ObjSubClass = 71, object.ClassMonster, 0, 0x10
 			target.UpdateData, target.HealthData = unsafe.Pointer(update), health

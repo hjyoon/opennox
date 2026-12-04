@@ -82,7 +82,7 @@ func activatePoisonNative4EE7E0(
 		},
 		frame: deps.frame,
 		storePoisonFrame: func(health *HealthData, frame uint32) {
-			health.Field16 = frame
+			health.PoisonAppliedFrame = frame
 		},
 	})
 }

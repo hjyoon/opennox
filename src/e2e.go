@@ -2725,7 +2725,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		monster.Buffs = 0
 		monster.XStatusFlags = 0
 		monster.HealthData.Cur = monster.HealthData.Max / 2
-		monster.HealthData.Field2 = monster.HealthData.Cur
+		monster.HealthData.Baseline = monster.HealthData.Cur
 		// Keep the assertion window shorter than one second and reset the
 		// regeneration origin as a second guard. Any health increase observed by
 		// this fixture must come from ConsumeUse, not monsterRegenerateHP.
@@ -6723,7 +6723,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 		if monster.HealthData != nil {
 			healthCur = monster.HealthData.Cur
 			healthMax = monster.HealthData.Max
-			healthBase = monster.HealthData.Field2
+			healthBase = monster.HealthData.Baseline
 		}
 		var defStatus object.MonsterStatus
 		var meleeRange, missileRange float32
@@ -6851,7 +6851,7 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 		if monster.HealthData != nil {
 			healthCur = monster.HealthData.Cur
 			healthMax = monster.HealthData.Max
-			healthBase = monster.HealthData.Field2
+			healthBase = monster.HealthData.Baseline
 		}
 		var defStatus object.MonsterStatus
 		var meleeRange, missileRange float32

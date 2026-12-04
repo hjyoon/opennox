@@ -17,7 +17,7 @@ func TestPlayerDamageNPCScriptBlade300NativeCallback4E17B0HP(t *testing.T) {
 	// Keep HP nonlethal here to exercise the actual C/Go/native HP chain;
 	// the stock Wiz01a observer separately proves the real death tail.
 	npc.TypeInd, npc.ObjClass, npc.ObjSubClass, npc.ObjFlags = 1343, object.Class(2097154), 69650, object.Flags(150995460)
-	*npc.HealthData = server.HealthData{Cur: 1000, Field2: 1000, Max: 1000}
+	*npc.HealthData = server.HealthData{Cur: 1000, Baseline: 1000, Max: 1000}
 	ud := npc.UpdateDataMonster()
 	for i, want := range []uint16{700, 400, 100} {
 		if !objectDamageDispatchCallNative(npc, nil, nil, 300, object.DamageBlade) || npc.HealthData.Cur != want ||

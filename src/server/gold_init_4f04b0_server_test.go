@@ -51,8 +51,8 @@ func TestGoldInit4F04B0NativeCachesInitDataAndUsesExactFields(t *testing.T) {
 	}
 	entry := &guardedData{guard: 0xa5a5a5a5}
 	replacement := &guardedData{data: GoldInitData{Amount: 0x11111111}, guard: 0x5a5a5a5a}
-	gold := &Object{Field6_2: 0x1234, Worth: 0x55667788, InitData: unsafe.Pointer(&entry.data)}
-	firstUnit := &Object{Field6_2: 0xaaaa, Experience: 1000, Worth: 0xbbbbbbbb}
+	gold := &Object{MaterialPadding: 0x1234, Worth: 0x55667788, InitData: unsafe.Pointer(&entry.data)}
+	firstUnit := &Object{MaterialPadding: 0xaaaa, Experience: 1000, Worth: 0xbbbbbbbb}
 	first := &Player{PlayerUnit: firstUnit}
 	second := &Player{}
 	nextCalls := 0
@@ -100,10 +100,10 @@ func TestGoldInit4F04B0NativeCachesInitDataAndUsesExactFields(t *testing.T) {
 	if entry.guard != 0xa5a5a5a5 || replacement.data.Amount != 0x11111111 || replacement.guard != 0x5a5a5a5a {
 		t.Fatalf("records changed unexpectedly: entry=%+v replacement=%+v", *entry, *replacement)
 	}
-	if gold.InitData != unsafe.Pointer(&replacement.data) || gold.Field6_2 != 0x1234 || gold.Worth != 0x55667788 {
-		t.Fatalf("gold object fields changed: InitData=%p Field6_2=%#x Worth=%#x", gold.InitData, gold.Field6_2, gold.Worth)
+	if gold.InitData != unsafe.Pointer(&replacement.data) || gold.MaterialPadding != 0x1234 || gold.Worth != 0x55667788 {
+		t.Fatalf("gold object fields changed: InitData=%p MaterialPadding=%#x Worth=%#x", gold.InitData, gold.MaterialPadding, gold.Worth)
 	}
-	if firstUnit.Experience != 1000 || firstUnit.Field6_2 != 0xaaaa || firstUnit.Worth != 0xbbbbbbbb {
+	if firstUnit.Experience != 1000 || firstUnit.MaterialPadding != 0xaaaa || firstUnit.Worth != 0xbbbbbbbb {
 		t.Fatalf("player unit fields changed: %+v", firstUnit)
 	}
 }

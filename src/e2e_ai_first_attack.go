@@ -237,7 +237,7 @@ func (f *e2eAIFirstAttackFixture) cleanup() {
 	// A stock Spider can poison on its actual first hit. Cure only after the
 	// damage/client assertions, so its later DOT cannot count as the next AI's hit.
 	noxServer.Server.RemovePoison4EE9D0(f.host)
-	if f.host.PoisonLevel != 0 || f.host.HealthData.Field16 != 0 {
+	if f.host.PoisonLevel != 0 || f.host.HealthData.PoisonAppliedFrame != 0 {
 		e2eError(fmt.Errorf("AI first-attack ordinary poison cleanup failed: %s", f.mode))
 		return
 	}

@@ -56,8 +56,8 @@ func TestPlayerDamageMeleeNativeCallback4E17B0BidirectionalHP(t *testing.T) {
 				player := &server.Player{}
 				playerUpdate := &server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 				npcUpdate := &server.MonsterUpdateData{}
-				playerUnit := &server.Object{TypeInd: 71, ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200, Field2: 200}, Material: 0x4000}
-				npc := &server.Object{TypeInd: 72, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(npcUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200, Field2: 200}, Material: 0x4000}
+				playerUnit := &server.Object{TypeInd: 71, ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200, Baseline: 200}, Material: 0x4000}
+				npc := &server.Object{TypeInd: 72, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(npcUpdate), HealthData: &server.HealthData{Cur: 200, Max: 200, Baseline: 200}, Material: 0x4000}
 				target, source := npc, playerUnit
 				if toPlayer {
 					target, source = playerUnit, npc

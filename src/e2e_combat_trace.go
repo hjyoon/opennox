@@ -51,7 +51,7 @@ func e2eCombatTraceSnapshot(unit *server.Object) (e2eCombatTraceUnit, bool) {
 		AttackStart:  unit.StateFrame, DamageFrame: unit.DamageFrame, StackIndex: -1,
 	}
 	if unit.HealthData != nil {
-		state.Health = [3]uint16{unit.HealthData.Cur, unit.HealthData.Max, unit.HealthData.Field2}
+		state.Health = [3]uint16{unit.HealthData.Cur, unit.HealthData.Max, unit.HealthData.Baseline}
 	}
 	if unit.UpdateData == nil {
 		return state, true

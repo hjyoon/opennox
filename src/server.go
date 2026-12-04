@@ -211,7 +211,7 @@ func (s *Server) updateUnitsCCC() {
 				if noxflags.HasGame(noxflags.GameModeQuest) {
 					dmg += 1
 				}
-				if h.Field16 == 0 || (noxServer.Frame()-h.Field16) > 60 {
+				if h.PoisonAppliedFrame == 0 || (noxServer.Frame()-h.PoisonAppliedFrame) > 60 {
 					if v31 > 8 || noxServer.Frame()%uint32(128>>(v31-1)) == 0 {
 						obj.CallDamage(nil, nil, dmg, object.DamagePoison)
 					}

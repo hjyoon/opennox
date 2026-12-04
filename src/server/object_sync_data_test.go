@@ -60,8 +60,8 @@ func TestObjectSyncDataMatchesGAMEEXEContract(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			objHealth := &HealthData{Cur: 0x2468, Max: 0xACE0, Field16: 0x13579BDF}
-			typeHealth := &HealthData{Cur: objHealth.Cur, Max: 0xFFFF, Field16: 0x89ABCDEF}
+			objHealth := &HealthData{Cur: 0x2468, Max: 0xACE0, PoisonAppliedFrame: 0x13579BDF}
+			typeHealth := &HealthData{Cur: objHealth.Cur, Max: 0xFFFF, PoisonAppliedFrame: 0x89ABCDEF}
 			typ := &ObjectType{
 				flags:               object.FlagEnabled,
 				DefaultXStatusFlags: 0x10203040,

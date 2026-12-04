@@ -222,7 +222,7 @@ func TestMonsterMainDodgePrecision547C50NativeProgressBoundary(t *testing.T) {
 		t.Run(base.String(), func(t *testing.T) {
 			s, unit, update := monsterHealthRetreatNativeFixture547807(t)
 			unit.PosVec, unit.NewPos, unit.Shape.Circle.R, unit.Direction1 = types.Ptf(0, 0), types.Ptf(0, 0), 4, 0
-			*unit.HealthData = HealthData{Cur: 100, Field2: 100, Max: 100}
+			*unit.HealthData = HealthData{Cur: 100, Baseline: 100, Max: 100}
 			update.AIStack[0] = AIStackItem{Action: uint32(base)}
 			update.AIStackIndex = 1
 			update.AIStack[1].Action = uint32(ai.ACTION_MOVE_TO)

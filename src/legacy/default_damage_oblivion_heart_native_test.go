@@ -51,7 +51,7 @@ func TestDefaultDamageOblivionHeartNative4E0B30CRecords(t *testing.T) {
 						t.Cleanup(free)
 					}
 					*u = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
-					*hp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}
+					*hp = server.HealthData{Cur: 2000, Max: 2000, Baseline: 2000}
 					*info = server.Player{PlayerInd: 9}
 					*au = server.PlayerUpdateData{Player: info, State: server.PlayerState13}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = tc.typeID, object.Class(2097154), object.SubClass(tc.subclass), object.Flags(tc.flags), 0x4000
@@ -84,7 +84,7 @@ func TestDefaultDamageOblivionHeartNative4E0B30CRecords(t *testing.T) {
 						if defense == "invulnerable" {
 							marker = 99
 						}
-						if !objectDamageDispatchCallNative(v, a, w, 12, typ) || hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || u.LastHitKind != marker || u.DamageCarryBits != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *au != beforeAU || v.HasEnchant(server.ENCHANT_SHOCK) {
+						if !objectDamageDispatchCallNative(v, a, w, 12, typ) || hp.Cur != want || hp.Max != 2000 || hp.Baseline != 2000 || u.LastHitKind != marker || u.DamageCarryBits != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *au != beforeAU || v.HasEnchant(server.ENCHANT_SHOCK) {
 							t.Fatalf("actual C electric hit=%d HP=%d/%d marker=%d/%d type=%d", hit, hp.Cur, want, u.LastHitKind, marker, typ)
 						}
 						if defense == "none" && (v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitCode != 223 || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured)) {

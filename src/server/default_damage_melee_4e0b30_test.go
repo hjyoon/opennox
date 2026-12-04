@@ -14,7 +14,7 @@ func damageMeleeUnitFixture4E17B0(t *testing.T, player bool) *Object {
 	t.Helper()
 	unit := &Object{
 		TypeInd: 71, ObjFlags: object.FlagActive | object.FlagEnabled,
-		HealthData: &HealthData{Cur: 200, Max: 200, Field2: 200},
+		HealthData: &HealthData{Cur: 200, Max: 200, Baseline: 200},
 		PrevPos:    types.Pointf{X: 32.5, Y: -18.25},
 	}
 	if player {

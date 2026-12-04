@@ -142,7 +142,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_DEAD)}
 	unit.ObjFlags = object.FlagActive | object.FlagEnabled | object.FlagDead | object.FlagAllowOverlap | object.FlagShort | object.FlagNoCollide
 	unit.HealthData.Cur = 7
-	unit.HealthData.Field2 = 9
+	unit.HealthData.Baseline = 9
 	s.SetFrame(frame)
 	s.AI.StackChanged = false
 	if query == 0 && !cleanup {
@@ -262,7 +262,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 		}
 		if wantRaise {
 			blocked := object.FlagDead | object.FlagAllowOverlap | object.FlagShort | object.FlagNoCollide
-			if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE || update.AIStack[1].Type() != ai.ACTION_GET_UP || unit.ObjFlags.HasAny(blocked) || unit.HealthData.Cur != unit.HealthData.Max || unit.HealthData.Field2 != unit.HealthData.Cur || !s.AI.StackChanged {
+			if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.DEPENDENCY_UNINTERRUPTABLE || update.AIStack[1].Type() != ai.ACTION_GET_UP || unit.ObjFlags.HasAny(blocked) || unit.HealthData.Cur != unit.HealthData.Max || unit.HealthData.Baseline != unit.HealthData.Cur || !s.AI.StackChanged {
 				t.Fatal("real native Raise/Pop/Push/HP effects")
 			}
 		} else {

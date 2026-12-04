@@ -87,7 +87,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 								t.Cleanup(freePlayer)
 								t.Cleanup(freeUpdate)
 								t.Cleanup(freeHealth)
-								*health = server.HealthData{Cur: 17, Max: 31, Field2: 0x4321, Field16: 0x87654321}
+								*health = server.HealthData{Cur: 17, Max: 31, Baseline: 0x4321, PoisonAppliedFrame: 0x87654321}
 								*player = server.Player{PlayerInd: 7, PlayerUnit: unit}
 								*update = server.PlayerUpdateData{Player: player}
 								*sentinel = server.Object{ObjFlags: object.FlagDestroyed, DeletedAt: 11, Extent: 0xe9876543}

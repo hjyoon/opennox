@@ -317,7 +317,7 @@ func (f *e2eTrollCloudFixture) observeVictim(victim *e2eTrollCloudVictim) {
 		return
 	}
 	if victim.applied == 0 && unit.PoisonLevel != 0 {
-		victim.applied = unit.HealthData.Field16
+		victim.applied = unit.HealthData.PoisonAppliedFrame
 		var ok bool
 		victim.firstTick, ok = e2ePoisonFirstTick(victim.applied, 1)
 		if !ok || unit.PoisonLevel != 1 || unit.HealthData.Cur != victim.hp {
@@ -365,7 +365,7 @@ func (f *e2eTrollCloudFixture) finish() {
 			return
 		}
 		noxServer.Server.RemovePoison4EE9D0(victim.unit)
-		if victim.unit.PoisonLevel != 0 || victim.unit.HealthData.Field16 != 0 {
+		if victim.unit.PoisonLevel != 0 || victim.unit.HealthData.PoisonAppliedFrame != 0 {
 			e2eError(fmt.Errorf("Troll cloud cleanup did not use the ordinary cure service"))
 			return
 		}

@@ -20,7 +20,7 @@ func playerDamageFixture4E17B0(t *testing.T) (*Object, *Object, unsafe.Pointer) 
 		ObjClass:    object.ClassPlayer,
 		ObjFlags:    object.FlagActive | object.FlagEnabled,
 		UpdateData:  unsafe.Pointer(update),
-		HealthData:  &HealthData{Cur: 20, Field2: 20, Max: 20},
+		HealthData:  &HealthData{Cur: 20, Baseline: 20, Max: 20},
 		DamageSound: sound,
 	}
 	source := monsterActionTestObject50A910(t)

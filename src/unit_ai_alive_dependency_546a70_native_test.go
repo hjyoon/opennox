@@ -153,7 +153,7 @@ func TestAIAliveDependency546A70NativeTargetAndGroup(t *testing.T) {
 		for _, shape := range aiAliveDependencyShapes546A70 {
 			t.Run(tc.name+"/"+shape, func(t *testing.T) {
 				target.ObjClass, target.ObjFlags, target.HealthData = tc.class, tc.flags, nil
-				*health = server.HealthData{Cur: tc.cur, Max: tc.max, Field2: 0xabcd, Field16: 0x12345678}
+				*health = server.HealthData{Cur: tc.cur, Max: tc.max, Baseline: 0xabcd, PoisonAppliedFrame: 0x12345678}
 				if tc.hasHealth {
 					target.HealthData = health
 				}

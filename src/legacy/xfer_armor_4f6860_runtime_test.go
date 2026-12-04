@@ -59,7 +59,7 @@ func TestArmorXferNativeLayout4F6860(t *testing.T) {
 	}{
 		{name: "HealthData size", got: unsafe.Sizeof(server.HealthData{}), want: 20},
 		{name: "HealthData.Cur", got: unsafe.Offsetof(server.HealthData{}.Cur), want: 0},
-		{name: "HealthData.Field2", got: unsafe.Offsetof(server.HealthData{}.Field2), want: 2},
+		{name: "HealthData.Baseline", got: unsafe.Offsetof(server.HealthData{}.Baseline), want: 2},
 		{name: "HealthData.Max", got: unsafe.Offsetof(server.HealthData{}.Max), want: 4},
 		{name: "WeaponArmorUpdateData size", got: unsafe.Sizeof(server.WeaponArmorUpdateData{}), want: 8},
 		{name: "WeaponArmorUpdateData.Field4", got: unsafe.Offsetof(server.WeaponArmorUpdateData{}.Field4), want: 4},
@@ -76,13 +76,13 @@ func TestArmorXferNativeWrite4F6860PreservesPointersAndExactWire(t *testing.T) {
 	defer freeObject()
 	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{})
 	defer freeInitData()
-	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 73, Field2: 90, Max: 100})
+	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 73, Baseline: 90, Max: 100})
 	defer freeHealth()
 	update, freeUpdate := alloc.NewHigh(server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4})
 	defer freeUpdate()
 	id, freeID := alloc.CStringHigh("armor-native")
 	defer freeID()
-	*health = server.HealthData{Cur: 73, Field2: 90, Max: 100}
+	*health = server.HealthData{Cur: 73, Baseline: 90, Max: 100}
 	*update = server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4}
 
 	for name, pointer := range map[string]unsafe.Pointer{
@@ -235,7 +235,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	defer freeObject()
 	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{Field16: 0x11223344})
 	defer freeInitData()
-	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 50, Field2: 90, Max: 100})
+	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 50, Baseline: 90, Max: 100})
 	defer freeHealth()
 	update, freeUpdate := alloc.NewHigh(server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4})
 	defer freeUpdate()
@@ -244,7 +244,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	armor, freeArmor := alloc.NewHigh(server.Modifier{Durability: 0x12340077})
 	defer freeArmor()
 	*initData = server.ModifierInitData{Field16: 0x11223344}
-	*health = server.HealthData{Cur: 50, Field2: 90, Max: 100}
+	*health = server.HealthData{Cur: 50, Baseline: 90, Max: 100}
 	*update = server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4}
 	*armor = server.Modifier{Durability: 0x12340077}
 	object.ObjClass = objectlib.ClassArmor | objectlib.ClassClientPersist
@@ -328,9 +328,9 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 		t.Fatalf("applied modifiers = %+v, want nil slots and %#x tail", applied, uint32(math.MaxUint32))
 	}
 	if len(setHPCalls) != 1 || setHPCalls[0] != armorDurability ||
-		health.Cur != armorDurability || health.Field2 != armorDurability || health.Max != armorDurability {
+		health.Cur != armorDurability || health.Baseline != armorDurability || health.Max != armorDurability {
 		t.Fatalf("HP calls/record = %v/%d/%d/%d, want [%d]/%d/%d/%d",
-			setHPCalls, health.Cur, health.Field2, health.Max,
+			setHPCalls, health.Cur, health.Baseline, health.Max,
 			armorDurability, armorDurability, armorDurability, armorDurability)
 	}
 	if update.Field0 != 0x10203040 || update.Field4 != newUpdate {

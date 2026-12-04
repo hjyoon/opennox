@@ -20,7 +20,7 @@ func defaultDamagePlayerZapRayFixture4E0B30(t *testing.T, owner string) (target,
 	t.Helper()
 	_, source, ray = defaultDamageZapRayFixture4E0B30(t, owner, 0x202)
 	target = damageMeleeUnitFixture4E17B0(t, true)
-	target.HealthData = &HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+	target.HealthData = &HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 	ud := target.UpdateDataPlayer()
 	ud.LastHitCode, ud.LastHitKind = 77, 88
 	ud.ElectricZapFrames, ud.Field40_1 = 0x1122, 0xabcd

@@ -57,7 +57,7 @@ func TestPoisonState4EE8F0NativeLayouts(t *testing.T) {
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealth},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
-		{"HealthData.Field16", unsafe.Offsetof(HealthData{}.Field16), 16},
+		{"HealthData.PoisonAppliedFrame", unsafe.Offsetof(HealthData{}.PoisonAppliedFrame), 16},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerInUpdate},
 		{"Player.PlayerUnit", unsafe.Offsetof(Player{}.PlayerUnit), 2056},
 		{"poison timer width", unsafe.Sizeof(Object{}.StatusTimer), 2},
@@ -70,7 +70,7 @@ func TestPoisonState4EE8F0NativeLayouts(t *testing.T) {
 }
 
 func TestUpdatePoisonNative4EE8F0BindsPlayerEffects(t *testing.T) {
-	health := &HealthData{Field16: 77}
+	health := &HealthData{PoisonAppliedFrame: 77}
 	player := new(Player)
 	update := &PlayerUpdateData{Player: player}
 	unit := &Object{
@@ -97,8 +97,8 @@ func TestUpdatePoisonNative4EE8F0BindsPlayerEffects(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"unset", "message"}) {
 		t.Fatalf("events = %q, want [unset message]", events)
 	}
-	if unit.PoisonLevel != 0 || health.Field16 != 0 {
-		t.Fatalf("poison/frame = %d/%d, want 0/0", unit.PoisonLevel, health.Field16)
+	if unit.PoisonLevel != 0 || health.PoisonAppliedFrame != 0 {
+		t.Fatalf("poison/frame = %d/%d, want 0/0", unit.PoisonLevel, health.PoisonAppliedFrame)
 	}
 }
 
@@ -161,8 +161,8 @@ func TestSetPoisonNative4EEA90BindsWholeValueAndPlayerStatus(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"frame", "need"}) {
 		t.Fatalf("events = %q, want [frame need]", events)
 	}
-	if unit.PoisonLevel != 0 || unit.StatusTimer != 1000 || health.Field16 != 55 {
-		t.Fatalf("poison/timer/frame = %d/%d/%d, want 0/1000/55", unit.PoisonLevel, unit.StatusTimer, health.Field16)
+	if unit.PoisonLevel != 0 || unit.StatusTimer != 1000 || health.PoisonAppliedFrame != 55 {
+		t.Fatalf("poison/timer/frame = %d/%d/%d, want 0/1000/55", unit.PoisonLevel, unit.StatusTimer, health.PoisonAppliedFrame)
 	}
 }
 
@@ -210,8 +210,8 @@ func TestPoisonState4EE8F0ServerMethodsUseNativeFields(t *testing.T) {
 		t.Fatalf("removed poison = %d, want 0", unit.PoisonLevel)
 	}
 	s.SetPoison4EEA90(unit, 2)
-	if unit.PoisonLevel != 2 || unit.StatusTimer != 1000 || unit.HealthData.Field16 != 88 {
-		t.Fatalf("set poison/timer/frame = %d/%d/%d, want 2/1000/88", unit.PoisonLevel, unit.StatusTimer, unit.HealthData.Field16)
+	if unit.PoisonLevel != 2 || unit.StatusTimer != 1000 || unit.HealthData.PoisonAppliedFrame != 88 {
+		t.Fatalf("set poison/timer/frame = %d/%d/%d, want 2/1000/88", unit.PoisonLevel, unit.StatusTimer, unit.HealthData.PoisonAppliedFrame)
 	}
 }
 

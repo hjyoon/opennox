@@ -51,8 +51,8 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				*update = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25), LastHitKind: 99, LastHitCode: 77}
 				*player = server.Player{PlayerInd: 7}
 				*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-				*health = server.HealthData{Cur: 60, Max: 60, Field2: 60}
-				*armorHealth = server.HealthData{Cur: 25, Max: 25, Field2: 25}
+				*health = server.HealthData{Cur: 60, Max: 60, Baseline: 60}
+				*armorHealth = server.HealthData{Cur: 25, Max: 25, Baseline: 25}
 				*armorUpdate = server.WeaponArmorUpdateData{Field0: math.Float32bits(0.25)}
 				target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags, target.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 				target.UpdateData, target.HealthData, target.InvFirstItem = unsafe.Pointer(update), health, armor

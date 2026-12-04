@@ -94,8 +94,8 @@ func TestItemPreDamageCEntry4E13B0(t *testing.T) {
 			t.Fatalf("native HP pointer=%p, want above 4 GiB", ptr)
 		}
 	}
-	*sourceHP = server.HealthData{Cur: 19, Max: 20, Field2: 20}
-	*targetHP = server.HealthData{Cur: 20, Max: 20, Field2: 20}
+	*sourceHP = server.HealthData{Cur: 19, Max: 20, Baseline: 20}
+	*targetHP = server.HealthData{Cur: 20, Max: 20, Baseline: 20}
 	source.ObjClass, source.HealthData = object.ClassMonster, sourceHP
 	target.ObjClass, target.HealthData = object.ClassMonster, targetHP
 	*effect = server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: fns.vampirism, FloatArg: 0.5}}

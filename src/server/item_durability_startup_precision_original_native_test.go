@@ -66,7 +66,7 @@ func observeItemDurabilityOriginalNative(t *testing.T, c itemDurabilityOriginalC
 	*init = ModifierInitData{}
 	hp, f := alloc.NewHigh(HealthData{})
 	frees = append(frees, f)
-	*hp = HealthData{Cur: 100, Field2: 100, Max: 100}
+	*hp = HealthData{Cur: 100, Baseline: 100, Max: 100}
 	owner, f := alloc.NewHigh(Object{})
 	frees = append(frees, f)
 	ownerUpdate, f := alloc.NewHigh(PlayerUpdateData{})

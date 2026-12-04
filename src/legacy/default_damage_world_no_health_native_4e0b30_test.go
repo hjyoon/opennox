@@ -50,7 +50,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 						a := srv.Objs.NewObject(&server.ObjectType{})
 						h, freeH := alloc.NewHigh(server.HealthData{})
 						defer freeH()
-						*h = server.HealthData{Cur: 120, Max: 120, Field2: 119}
+						*h = server.HealthData{Cur: 120, Max: 120, Baseline: 119}
 						v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = meta.typ, meta.class, 0, meta.flags
 						v.Damage, v.Material = srv.Types.ByID(id).Damage, 0x4000
 						v.DamageFrame, v.DamageType, v.DamageOrigin = 77, 19, types.Ptf(31, 47)
@@ -88,7 +88,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 								t.Fatalf("reported world no-health shape rejected: %s", diagnostics.String())
 							}
 							if !result || *v != want || *a != beforeA || v.UpdateData != beforeU ||
-								h.Cur != wantHP || h.Max != beforeH.Max || h.Field2 != beforeH.Field2 {
+								h.Cur != wantHP || h.Max != beforeH.Max || h.Baseline != beforeH.Baseline {
 								t.Fatalf("C world no-health hit=%d result=%t HP=%d/%d source=%p/%p frame=%d", hit, result, h.Cur, wantHP, v.DamageSource, a, v.DamageFrame)
 							}
 						}

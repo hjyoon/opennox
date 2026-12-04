@@ -14,7 +14,7 @@ import (
 func playerChargeFixture4E17B0(t *testing.T) (*Object, *Object, PlayerDamageRuntime4E17B0, *[]int32) {
 	t.Helper()
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.HealthData = &HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+	target.HealthData = &HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 	source := &Object{
 		ObjClass: object.ClassPlayer, PrevPos: types.Ptf(44, 19),
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, State: PlayerState13}),

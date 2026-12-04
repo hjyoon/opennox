@@ -52,7 +52,7 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 					*player, *victimPlayer = server.Player{PlayerInd: 9}, server.Player{PlayerInd: 10}
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 					*victimPlayerUD = server.PlayerUpdateData{Player: victimPlayer, State: server.PlayerState13, DamageCarryBits: math.Float32bits(0.25)}
-					*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+					*health = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = 71, object.ClassMonster, 2, 0, 0x4000
 					v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
 					switch victim {
@@ -102,7 +102,7 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 					if a == nil {
 						position = types.Pointf{}
 					}
-					if health.Cur != uint16(2000-raw) || health.Field2 != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.PendingSyncMask != math.MaxUint32 {
+					if health.Cur != uint16(2000-raw) || health.Baseline != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.PendingSyncMask != math.MaxUint32 {
 						t.Fatalf("C->DefaultDamage->UnitSetHP: HP=%d want=%d attribution=%p want=%p frame=%d", health.Cur, 2000-raw, v.DamageSource, w, v.DamageFrame)
 					}
 					if victim != "player" && victim != "world" {

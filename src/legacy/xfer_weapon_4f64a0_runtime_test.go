@@ -60,7 +60,7 @@ func TestWeaponXferNativeLayout4F64A0(t *testing.T) {
 	}{
 		{name: "HealthData size", got: unsafe.Sizeof(server.HealthData{}), want: 20},
 		{name: "HealthData.Cur", got: unsafe.Offsetof(server.HealthData{}.Cur), want: 0},
-		{name: "HealthData.Field2", got: unsafe.Offsetof(server.HealthData{}.Field2), want: 2},
+		{name: "HealthData.Baseline", got: unsafe.Offsetof(server.HealthData{}.Baseline), want: 2},
 		{name: "HealthData.Max", got: unsafe.Offsetof(server.HealthData{}.Max), want: 4},
 		{name: "WandUseData size", got: unsafe.Sizeof(server.WandUseData{}), want: 116},
 		{name: "WandUseData.ProjectileName", got: unsafe.Offsetof(server.WandUseData{}.ProjectileName), want: 4},
@@ -88,13 +88,13 @@ func TestWeaponXferNativeWrite4F64A0PreservesPointersAndExactWire(t *testing.T) 
 	defer freeObject()
 	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{})
 	defer freeInitData()
-	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 73, Field2: 90, Max: 100})
+	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 73, Baseline: 90, Max: 100})
 	defer freeHealth()
 	update, freeUpdate := alloc.NewHigh(server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4})
 	defer freeUpdate()
 	id, freeID := alloc.CStringHigh("weapon-native")
 	defer freeID()
-	*health = server.HealthData{Cur: 73, Field2: 90, Max: 100}
+	*health = server.HealthData{Cur: 73, Baseline: 90, Max: 100}
 	*update = server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4}
 
 	for name, pointer := range map[string]unsafe.Pointer{
@@ -251,7 +251,7 @@ func TestWeaponXferNativeRead4F64A0UsesNativeRecordsAndRestoresCount(t *testing.
 	defer freeObject()
 	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{Field16: 0x11223344})
 	defer freeInitData()
-	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 50, Field2: 90, Max: 100})
+	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 50, Baseline: 90, Max: 100})
 	defer freeHealth()
 	useData, freeUseData := alloc.NewHigh(server.WandUseData{Charge: 9, MaxCharge: maximumCharge, Progress: 100})
 	defer freeUseData()
@@ -260,7 +260,7 @@ func TestWeaponXferNativeRead4F64A0UsesNativeRecordsAndRestoresCount(t *testing.
 	oldID, freeOldID := alloc.CStringHigh("")
 	defer freeOldID()
 	*initData = server.ModifierInitData{Field16: 0x11223344}
-	*health = server.HealthData{Cur: 50, Field2: 90, Max: 100}
+	*health = server.HealthData{Cur: 50, Baseline: 90, Max: 100}
 	*useData = server.WandUseData{Charge: 9, MaxCharge: maximumCharge, Progress: 100}
 	*update = server.WeaponArmorUpdateData{Field0: 0x10203040, Field4: 0xa1b2c3d4}
 	object.ObjClass = objectlib.ClassWand | objectlib.ClassClientPersist

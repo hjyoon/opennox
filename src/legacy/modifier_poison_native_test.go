@@ -139,7 +139,7 @@ func TestModifierPoisonActualPreDamage(t *testing.T) {
 		} {
 			t.Run(fmt.Sprintf("slot-%d/%s", slot, row.name), func(t *testing.T) {
 				srv := npcReflectLegacyServer4E17B0(t)
-				health := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 77, Max: 80, Field16: 99})
+				health := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 77, Max: 80, PoisonAppliedFrame: 99})
 				target := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, HealthData: health, PoisonLevel: row.start, StatusTimer: 1234})
 				source := selfWeaponElectricNativeAlloc(t, server.Object{})
 				effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{Callback: itemPreDamageFunctionsNative4E13B0().poison, IntArg: row.power}})
@@ -157,7 +157,7 @@ func TestModifierPoisonActualPreDamage(t *testing.T) {
 				if row.start == 0 && row.want > 0 {
 					wantFrame = 1400
 				}
-				if health.Cur != 77 || health.Max != 80 || health.Field16 != wantFrame || target.StatusTimer != wantTimer || effect.AttackPreDamage.IntArg != row.power || data.Modifiers[slot] != effect {
+				if health.Cur != 77 || health.Max != 80 || health.PoisonAppliedFrame != wantFrame || target.StatusTimer != wantTimer || effect.AttackPreDamage.IntArg != row.power || data.Modifiers[slot] != effect {
 					t.Fatal("actual poison setter, cap, frame or nonoutput state changed")
 				}
 			})

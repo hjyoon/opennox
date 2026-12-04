@@ -69,7 +69,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpactNative4E17B0CRecords(t *testin
 				t.Cleanup(freeHP)
 				*u = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(absorption), DamageCarryBits: math.Float32bits(.125), LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88}
 				*au = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(.375)}
-				*hp = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+				*hp = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 				v.TypeInd, v.ObjClass, v.ObjSubClass, v.Material = 71, object.ClassMonster|object.ClassComplex, 0x11012, 0x4000
 				v.UpdateData, v.HealthData, v.DamageFrame = unsafe.Pointer(u), hp, 77
 				a.TypeInd, a.ObjClass, a.ObjSubClass, a.UpdateData = 1339, object.ClassMonster|object.ClassComplex, 0x70001, unsafe.Pointer(au)
@@ -97,7 +97,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpactNative4E17B0CRecords(t *testin
 				if !found {
 					t.Fatal("missing original physical numeric input")
 				}
-				if !objectDamageDispatchCallNative(v, a, w, raw, object.DamageImpact) || hp.Cur != uint16(2000-effective) || hp.Field2 != 2000 || hp.Max != 2000 ||
+				if !objectDamageDispatchCallNative(v, a, w, raw, object.DamageImpact) || hp.Cur != uint16(2000-effective) || hp.Baseline != 2000 || hp.Max != 2000 ||
 					u.DamageCarryBits != carry || u.ArmorAbsorptionBits != math.Float32bits(absorption) || u.LastHitKind != 1 || u.LastHitCode != 525 || u.ElectricHitTicks != 88 ||
 					!u.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 11 || v.DamageFrame != 1400 ||
 					*a != beforeA || *au != beforeAU || *w != beforeW {

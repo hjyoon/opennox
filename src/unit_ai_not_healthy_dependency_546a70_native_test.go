@@ -102,7 +102,7 @@ func TestAINotHealthyDependency546A70NativeOriginalFractionAndGroup(t *testing.T
 	} {
 		for _, shape := range aiLocationDependencyShapes546A70 {
 			t.Run(tc.name+"/"+shape, func(t *testing.T) {
-				*health = server.HealthData{Cur: tc.cur, Max: tc.max, Field2: 0xabcd, Field16: 0x12345678}
+				*health = server.HealthData{Cur: tc.cur, Max: tc.max, Baseline: 0xabcd, PoisonAppliedFrame: 0x12345678}
 				beforeHealth := *health
 				beforeUnit := aiObjectDistanceInputWords546B13(unit)
 				aiNotHealthyDependencyCheck546A70(t, s, unit, shape, tc.level, tc.valid, false)
@@ -117,7 +117,7 @@ func TestAINotHealthyDependency546A70NativeOriginalFractionAndGroup(t *testing.T
 func TestAINotHealthyDependency546A70NativeNilHealthFaultPrefix(t *testing.T) {
 	s, unit, _, health := aiAliveDependencyNative546A70(t)
 	unit.HealthData = nil
-	*health = server.HealthData{Cur: 7, Max: 80, Field2: 0xabcd, Field16: 0x12345678}
+	*health = server.HealthData{Cur: 7, Max: 80, Baseline: 0xabcd, PoisonAppliedFrame: 0x12345678}
 	before := *health
 	for _, shape := range aiLocationDependencyShapes546A70 {
 		t.Run(shape, func(t *testing.T) {

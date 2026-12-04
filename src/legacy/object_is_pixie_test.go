@@ -13,13 +13,13 @@ func TestObjectIsCoopPlayerPixie4E5B80MatchesGAMEEXEContract(t *testing.T) {
 	player := &server.Object{ObjClass: object.ClassPlayer}
 	intermediate := &server.Object{ObjClass: object.ClassMonster, ObjOwner: player}
 	playerPixie := &server.Object{
-		TypeInd:         pixieTypeInd,
-		ObjClass:        object.ClassMissile,
-		ObjOwner:        intermediate,
-		ObjFlags:        object.FlagDestroyed,
-		Field1_2:        0xCAFE,
-		KnownPlayerMask: 0xDEADBEEF,
-		PendingSyncMask: 0x12345678,
+		TypeInd:          pixieTypeInd,
+		ObjClass:         object.ClassMissile,
+		ObjOwner:         intermediate,
+		ObjFlags:         object.FlagDestroyed,
+		TypeIndexPadding: 0xCAFE,
+		KnownPlayerMask:  0xDEADBEEF,
+		PendingSyncMask:  0x12345678,
 	}
 
 	tests := []struct {
@@ -123,7 +123,7 @@ func TestObjectIsCoopPlayerPixie4E5B80MatchesGAMEEXEContract(t *testing.T) {
 				before.class = tc.obj.ObjClass
 				before.owner = tc.obj.ObjOwner
 				before.flags = tc.obj.ObjFlags
-				before.field1_2 = tc.obj.Field1_2
+				before.field1_2 = tc.obj.TypeIndexPadding
 				before.field37 = tc.obj.KnownPlayerMask
 				before.field38 = tc.obj.PendingSyncMask
 			}
@@ -135,7 +135,7 @@ func TestObjectIsCoopPlayerPixie4E5B80MatchesGAMEEXEContract(t *testing.T) {
 			}
 			if tc.obj != nil && (tc.obj.TypeInd != before.typeInd || tc.obj.ObjClass != before.class ||
 				tc.obj.ObjOwner != before.owner || tc.obj.ObjFlags != before.flags ||
-				tc.obj.Field1_2 != before.field1_2 || tc.obj.KnownPlayerMask != before.field37 ||
+				tc.obj.TypeIndexPadding != before.field1_2 || tc.obj.KnownPlayerMask != before.field37 ||
 				tc.obj.PendingSyncMask != before.field38) {
 				t.Fatal("predicate changed observed input fields")
 			}

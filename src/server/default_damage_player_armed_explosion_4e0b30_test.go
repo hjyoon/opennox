@@ -18,7 +18,7 @@ func playerArmedExplosionFixture4E0B30(t *testing.T, playerSource bool) (*Object
 	t.Helper()
 	v, a := damageMeleeUnitFixture4E17B0(t, true), damageMeleeUnitFixture4E17B0(t, playerSource)
 	v.TypeInd, v.ObjClass, v.ObjFlags = 713, object.Class(2621444), object.Flags(16777732)
-	v.HealthData = &HealthData{Cur: 2000, Max: 2000, Field2: 2000}
+	v.HealthData = &HealthData{Cur: 2000, Max: 2000, Baseline: 2000}
 	u := v.UpdateDataPlayer()
 	u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.125), math.Float32bits(.5)
 	a.ObjFlags = object.Flags(16777732)

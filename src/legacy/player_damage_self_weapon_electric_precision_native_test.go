@@ -44,7 +44,7 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 			for _, typ := range []object.DamageType{object.DamageElectric, object.DamageAirborneElectric} {
 				t.Run(fmt.Sprintf("player-%t/source-player-%t/type-%d", playerTarget, playerSource, typ), func(t *testing.T) {
 					makeUnit := func(player bool, index int) *server.Object {
-						hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Field2: 200})
+						hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Baseline: 200})
 						u := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 1343, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, HealthData: hp, Material: 0x4000})
 						if player {
 							info := selfWeaponElectricNativeAlloc(t, server.Player{PlayerUnit: u, PlayerInd: byte(index)})

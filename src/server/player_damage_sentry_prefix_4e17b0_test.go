@@ -140,7 +140,7 @@ func TestPlayerDamageSentryPrefixOrder4E17B0(t *testing.T) {
 							}
 							want = append(want, "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != math.Float32bits(0.125) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != math.Float32bits(0.125) || *target.HealthData != (HealthData{Cur: 200, Baseline: 200, Max: 200}) {
 							t.Fatalf("Sentry order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})
@@ -420,7 +420,7 @@ func TestPlayerDamageSentryPrefixLiveClassBoundary4E17B0(t *testing.T) {
 				r.DamageClear = func(*Object, int32) { hp++ }
 				r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 				h, result := PlayerDamageNative4E17B0(target, source, weapon, 19, object.DamageZapRay, r)
-				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.LastHitKind != 1 || cached.LastHitCode != 71 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.DamageSource != nil || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.LastHitKind != 1 || cached.LastHitCode != 71 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.DamageSource != nil || *target.HealthData != (HealthData{Cur: 200, Baseline: 200, Max: 200}) {
 					t.Fatalf("live class=%v handled=%t/%t reason=%s hp=%d marker=%d/%d", class, h, result, reason, hp, cached.LastHitKind, cached.LastHitCode)
 				}
 			})

@@ -360,12 +360,12 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		typ.Experience = float32(thg.Experience)
 	}
 	if thg.ZSize != nil {
-		v1, v2 := thg.ZSize.Bottom, thg.ZSize.Top
-		if v2 < v1 {
-			v2 = v1
+		bottom, top := thg.ZSize.Bottom, thg.ZSize.Top
+		if top < bottom {
+			top = bottom
 		}
-		typ.ZSize1 = float32(v1)
-		typ.ZSize2 = float32(v2)
+		typ.ZSize1 = float32(bottom)
+		typ.ZSize2 = float32(top)
 	}
 	if thg.Speed != nil {
 		fv := float32(float64(*thg.Speed) / 32)
@@ -478,15 +478,15 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		typ.Mass = 1e10
 	}
 	if typ.Class().Has(object.ClassMissile) {
-		typ.Field13 = 1.0
+		typ.DefaultLinearDrag = 1.0
 		typ.Speed *= 2
 		typ.SpeedBase *= 2
 	} else {
-		typ.Field13 = 0.5
+		typ.DefaultLinearDrag = 0.5
 	}
 	switch thg.Name {
 	case "Boulder", "RollingBoulder", "BoulderIndestructible":
-		typ.Field13 = 0.01
+		typ.DefaultLinearDrag = 0.01
 		typ.Mass = 100.0
 	case "Rock7":
 		typ.Mass = 0.25
@@ -787,19 +787,19 @@ func shapeBoxSpill428270(value float64) float32 {
 }
 
 type HealthData struct {
-	Cur     uint16 // 0, 0
-	Field2  uint16 // 0, 2
-	Max     uint16 // 1, 4
-	field6  uint16 // 1, 6
-	field8  uint32 // 2, 8
-	field12 uint32 // 3, 12
-	Field16 uint32 // 4, 16
+	Cur                uint16 // PE32 +0x00.
+	Baseline           uint16 // PE32 +0x02. Health snapshot copied from Cur at 004EE71A.
+	Max                uint16 // PE32 +0x04.
+	maxHealthPadding   uint16 // PE32 +0x06. Padding before the list links.
+	listNextPE32       uint32 // PE32 +0x08. Original successor relinked at 004EE41B.
+	listPrevPE32       uint32 // PE32 +0x0C. Original predecessor relinked at 004EE402.
+	PoisonAppliedFrame uint32 // PE32 +0x10. Poison application frame set at 004EE8E4 and 004EEAC1.
 }
 
 var (
 	_ = [1]struct{}{}[20-unsafe.Sizeof(HealthData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(HealthData{}.Cur)]
-	_ = [1]struct{}{}[2-unsafe.Offsetof(HealthData{}.Field2)]
+	_ = [1]struct{}{}[2-unsafe.Offsetof(HealthData{}.Baseline)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(HealthData{}.Max)]
 )
 
@@ -821,7 +821,7 @@ type ObjectType struct {
 	material            object.Material
 	Experience          float32
 	Worth               int
-	Field13             float32
+	DefaultLinearDrag   float32 // PE32 +0x34. 004E34DC loads the default for Object.LinearDrag.
 	Mass                float32
 	Shape               Shape
 	ZSize1              float32

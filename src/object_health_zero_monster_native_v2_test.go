@@ -51,7 +51,7 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 							health, freeHealth := alloc.NewHigh(server.HealthData{})
 							t.Cleanup(freeHealth)
 							t.Cleanup(freeUpdate)
-							*health = server.HealthData{Cur: 17, Max: 31, Field2: 0x4321, Field16: 0x87654321}
+							*health = server.HealthData{Cur: 17, Max: 31, Baseline: 0x4321, PoisonAppliedFrame: 0x87654321}
 							*update = server.MonsterUpdateData{AIStackIndex: 0, DetailedPathCount: 19, DetailedPathIndex: 23, WaypointCount: 29,
 								MoveProgressFrame: 101, ActionResetFrame: 103}
 							update.AIStack[0] = server.AIStackItem{Action: uint32(action), Args: [4]uintptr{101, 102, 103, 104}}

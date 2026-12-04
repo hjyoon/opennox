@@ -658,7 +658,7 @@ func TestBuildShopStartPacketBounds50F0F0(t *testing.T) {
 }
 
 func TestBuildShopItemPacket50F2B0(t *testing.T) {
-	health := &HealthData{Cur: 0x1122, Field2: 0x3344}
+	health := &HealthData{Cur: 0x1122, Baseline: 0x3344}
 	item := &Object{TypeInd: 0x5566, NetCode: 0x778899aa, HealthData: health}
 	packet := BuildShopItemPacket50F2B0(item, 0xaabbccdd)
 	if len(packet) != ShopItemPacketSize50F2B0 || packet[0] != byte(netmsg.MSG_TRADE) || packet[1] != 0x08 {

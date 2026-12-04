@@ -373,7 +373,7 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 		Material:     uint16(t.Material()),
 		Experience:   t.Experience,
 		Worth:        uint32(t.Worth),
-		LinearDrag:   t.Field13,
+		LinearDrag:   t.DefaultLinearDrag,
 		Mass:         t.Mass,
 		ZSize1:       t.ZSize1,
 		ZSize2:       t.ZSize2,
@@ -653,21 +653,21 @@ func (obj *ObjectExt) defaults() {
 }
 
 type Object struct {
-	IDPtr        unsafe.Pointer  // 0, 0
-	TypeInd      uint16          // 1, 4
-	Field1_2     uint16          // 1, 6
-	ObjClass     object.Class    // 2, 8
-	ObjSubClass  object.SubClass // 3, 12
-	ObjFlags     object.Flags    // 4, 16
-	XStatusFlags uint32          // PE32 offset 20. Object status flags written at 004E4811 and reported at 004D8254.
-	Material     uint16          // 6, 24
-	Field6_2     uint16          // 6, 26
-	Experience   float32         // 7, 28
-	Worth        uint32          // 8, 32
-	NetCode      uint32          // 9, 36
-	Extent       uint32          // 10, 40
-	ScriptIDVal  int32           // 11, 44; C int is fixed-width
-	TeamVal      ObjectTeam      // 12, 48
+	IDPtr            unsafe.Pointer  // 0, 0
+	TypeInd          uint16          // 1, 4
+	TypeIndexPadding uint16          // PE32 +0x06. Padding after the type index written at 004E34AC.
+	ObjClass         object.Class    // 2, 8
+	ObjSubClass      object.SubClass // 3, 12
+	ObjFlags         object.Flags    // 4, 16
+	XStatusFlags     uint32          // PE32 offset 20. Object status flags written at 004E4811 and reported at 004D8254.
+	Material         uint16          // 6, 24
+	MaterialPadding  uint16          // PE32 +0x1A. Padding after the material written at 004E34CC.
+	Experience       float32         // 7, 28
+	Worth            uint32          // 8, 32
+	NetCode          uint32          // 9, 36
+	Extent           uint32          // 10, 40
+	ScriptIDVal      int32           // 11, 44; C int is fixed-width
+	TeamVal          ObjectTeam      // 12, 48
 
 	PosVec          types.Pointf // 14, 56
 	NewPos          types.Pointf // 16, 64
@@ -714,53 +714,53 @@ type Object struct {
 	ShadowNextPE32      uint32 // PE32 offset 468. Original shadow successor stored by 004DA9C8.
 	ShadowPrevPE32      uint32 // PE32 offset 472. Original shadow predecessor stored by 004DA9D8.
 
-	UpdatableNext      *Object        // 119, 476
-	UpdatablePrev      *Object        // 120, 480
-	IsUpdatable        uint32         // 121, 484
-	Weight             uint8          // 122, 488
-	Field122_1         uint8          // 122, 489
-	CarryCapacity      uint16         // 122, 490
-	InvHolder          *Object        // 123, 492
-	InvNextItem        *Object        // 124, 496
-	InvPrevItem        *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
-	InvFirstItem       *Object        // 126, 504
-	ObjOwner           *Object        // 127, 508
-	OwnedNext          *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
-	OwnedFirst         *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
-	DamageSource       *Object        // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
-	DamageType         uint32         // PE32 offset 524. Raw damage type written at 004E0F94.
-	DamageOrigin       types.Pointf   // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
-	DamageFrame        uint32         // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
-	PoisonLevel        byte           // PE32 offset 540. Poison dose updated at 004EEAD0.
-	SlowStacks         byte           // PE32 offset 541. Slow stacks added at 004EA35A and consumed at 0051B516.
-	StatusTimer        uint16         // PE32 offset 542. Poison and slow countdown. ManaDrain stores the low word of its last sound frame at 004E94F7.
-	SpeedCur           float32        // 136, 544
-	SpeedBase          float32        // 137, 548
-	SpeedBonus         float32        // 138, 552
-	HealthData         *HealthData    // 139, 556
-	RecipientSyncFlags [32]uint32     // PE32 offset 560. Per-recipient baseline and pending field masks, updated by 004E4500.
-	Init               unsafe.Pointer // 172, 688
-	InitData           unsafe.Pointer // 173, 692
-	Collide            unsafe.Pointer // PE32 +0x2B8. func(obj, other *Object, collision unsafe.Pointer)
-	CollideData        unsafe.Pointer // 175, 700
-	Xfer               unsafe.Pointer // 176, 704; func(*Object, int) int
-	Pickup             PickupFuncPtr  // PE32 offset 708. Pickup callback loaded at 004F374B.
-	Drop               DropFuncPtr    // 178, 712
-	Damage             unsafe.Pointer // PE32 +0x2CC. func(target, source, weapon *Object, damage int32, damageType uint32) int32
-	DamageSound        unsafe.Pointer // 180, 720
-	Death              unsafe.Pointer // 181, 724
-	DeathData          unsafe.Pointer // 182, 728
-	Use                UseFuncPtr     // 183, 732
-	UseData            UseDataPtr     // 184, 736
-	Field185           uint32         // 185, 740
-	Update             unsafe.Pointer // 186, 744; func(*Object)
-	UpdateData         unsafe.Pointer // 187, 748
-	Field188           uint32         // 188, 752
-	ExtendedMapData    unsafe.Pointer // PE32 +0x2F4. 004E376E stores the pointer to the 2572-byte callback and map data block.
-	ScriptVars         unsafe.Pointer // 190, 760; []uint32
-	ScriptPickup       ScriptCallback // 191, 764
-	serverHandle       uintptr        // EXT
-	objectHandle       uintptr        // EXT
+	UpdatableNext           *Object        // 119, 476
+	UpdatablePrev           *Object        // 120, 480
+	IsUpdatable             uint32         // 121, 484
+	Weight                  uint8          // 122, 488
+	WeightPadding           uint8          // PE32 +0x1E9. Between weight and carrying capacity written at 004E3508 and 004E3512.
+	CarryCapacity           uint16         // 122, 490
+	InvHolder               *Object        // 123, 492
+	InvNextItem             *Object        // 124, 496
+	InvPrevItem             *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
+	InvFirstItem            *Object        // 126, 504
+	ObjOwner                *Object        // 127, 508
+	OwnedNext               *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
+	OwnedFirst              *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
+	DamageSource            *Object        // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
+	DamageType              uint32         // PE32 offset 524. Raw damage type written at 004E0F94.
+	DamageOrigin            types.Pointf   // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.
+	DamageFrame             uint32         // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
+	PoisonLevel             byte           // PE32 offset 540. Poison dose updated at 004EEAD0.
+	SlowStacks              byte           // PE32 offset 541. Slow stacks added at 004EA35A and consumed at 0051B516.
+	StatusTimer             uint16         // PE32 offset 542. Poison and slow countdown. ManaDrain stores the low word of its last sound frame at 004E94F7.
+	SpeedCur                float32        // 136, 544
+	SpeedBase               float32        // 137, 548
+	SpeedBonus              float32        // 138, 552
+	HealthData              *HealthData    // 139, 556
+	RecipientSyncFlags      [32]uint32     // PE32 offset 560. Per-recipient baseline and pending field masks, updated by 004E4500.
+	Init                    unsafe.Pointer // 172, 688
+	InitData                unsafe.Pointer // 173, 692
+	Collide                 unsafe.Pointer // PE32 +0x2B8. func(obj, other *Object, collision unsafe.Pointer)
+	CollideData             unsafe.Pointer // 175, 700
+	Xfer                    unsafe.Pointer // 176, 704; func(*Object, int) int
+	Pickup                  PickupFuncPtr  // PE32 offset 708. Pickup callback loaded at 004F374B.
+	Drop                    DropFuncPtr    // 178, 712
+	Damage                  unsafe.Pointer // PE32 +0x2CC. func(target, source, weapon *Object, damage int32, damageType uint32) int32
+	DamageSound             unsafe.Pointer // 180, 720
+	Death                   unsafe.Pointer // 181, 724
+	DeathData               unsafe.Pointer // 182, 728
+	Use                     UseFuncPtr     // 183, 732
+	UseData                 UseDataPtr     // 184, 736
+	ReservedAfterUseData    uint32         // PE32 +0x2E4. Reserved word after the use data pointer stored at 004E3654.
+	Update                  unsafe.Pointer // 186, 744; func(*Object)
+	UpdateData              unsafe.Pointer // 187, 748
+	ReservedAfterUpdateData uint32         // PE32 +0x2F0. Reserved word after the update data pointer stored at 004E36A1.
+	ExtendedMapData         unsafe.Pointer // PE32 +0x2F4. 004E376E stores the pointer to the 2572-byte callback and map data block.
+	ScriptVars              unsafe.Pointer // 190, 760; []uint32
+	ScriptPickup            ScriptCallback // 191, 764
+	serverHandle            uintptr        // EXT
+	objectHandle            uintptr        // EXT
 }
 
 func (obj *Object) CObj() unsafe.Pointer {

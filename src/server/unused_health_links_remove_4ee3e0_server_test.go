@@ -4,9 +4,9 @@ import "testing"
 
 func TestUnusedHealthLinksRemove4EE3E0NativeMiddleUsesPointerWidthSidecar(t *testing.T) {
 	s := &Server{}
-	removedHealth := &HealthData{field8: 0x11111111, field12: 0x22222222}
-	nextHealth := &HealthData{field8: 0x33333333, field12: 0x44444444}
-	previousHealth := &HealthData{field8: 0x55555555, field12: 0x66666666}
+	removedHealth := &HealthData{listNextPE32: 0x11111111, listPrevPE32: 0x22222222}
+	nextHealth := &HealthData{listNextPE32: 0x33333333, listPrevPE32: 0x44444444}
+	previousHealth := &HealthData{listNextPE32: 0x55555555, listPrevPE32: 0x66666666}
 	removed := &Object{HealthData: removedHealth}
 	next := &Object{HealthData: nextHealth}
 	previous := &Object{HealthData: previousHealth}
@@ -28,17 +28,17 @@ func TestUnusedHealthLinksRemove4EE3E0NativeMiddleUsesPointerWidthSidecar(t *tes
 	if s.healthLinks.head != oldHead {
 		t.Fatalf("head = %p, want %p", s.healthLinks.head, oldHead)
 	}
-	if removedHealth.field8 != 0x11111111 || removedHealth.field12 != 0x22222222 ||
-		nextHealth.field8 != 0x33333333 || nextHealth.field12 != 0x44444444 ||
-		previousHealth.field8 != 0x55555555 || previousHealth.field12 != 0x66666666 {
+	if removedHealth.listNextPE32 != 0x11111111 || removedHealth.listPrevPE32 != 0x22222222 ||
+		nextHealth.listNextPE32 != 0x33333333 || nextHealth.listPrevPE32 != 0x44444444 ||
+		previousHealth.listNextPE32 != 0x55555555 || previousHealth.listPrevPE32 != 0x66666666 {
 		t.Fatal("native removal changed fixed-width ABI32 link words")
 	}
 }
 
 func TestUnusedHealthLinksRemove4EE3E0NativeHeadRepairsSuccessor(t *testing.T) {
 	s := &Server{}
-	removedHealth := &HealthData{field8: 0x11111111, field12: 0x22222222}
-	nextHealth := &HealthData{field8: 0x33333333, field12: 0x44444444}
+	removedHealth := &HealthData{listNextPE32: 0x11111111, listPrevPE32: 0x22222222}
+	nextHealth := &HealthData{listNextPE32: 0x33333333, listPrevPE32: 0x44444444}
 	removed := &Object{HealthData: removedHealth}
 	next := &Object{HealthData: nextHealth}
 	s.healthLinks.head = removed
@@ -53,8 +53,8 @@ func TestUnusedHealthLinksRemove4EE3E0NativeHeadRepairsSuccessor(t *testing.T) {
 	if s.healthLinks.next[removedHealth] != next {
 		t.Fatalf("removed next = %p, want %p", s.healthLinks.next[removedHealth], next)
 	}
-	if removedHealth.field8 != 0x11111111 || removedHealth.field12 != 0x22222222 ||
-		nextHealth.field8 != 0x33333333 || nextHealth.field12 != 0x44444444 {
+	if removedHealth.listNextPE32 != 0x11111111 || removedHealth.listPrevPE32 != 0x22222222 ||
+		nextHealth.listNextPE32 != 0x33333333 || nextHealth.listPrevPE32 != 0x44444444 {
 		t.Fatal("native head removal changed fixed-width ABI32 link words")
 	}
 }
@@ -112,7 +112,7 @@ func TestUnusedHealthLinksRemove4EE3E0NativePreservesIntermediateNullHealthFault
 
 func TestUnusedHealthLinksReset4EE390ServerBindingClearsNativeSidecar(t *testing.T) {
 	s := &Server{}
-	health := &HealthData{field8: 0x11223344, field12: 0x55667788}
+	health := &HealthData{listNextPE32: 0x11223344, listPrevPE32: 0x55667788}
 	obj := &Object{HealthData: health}
 	s.healthLinks.storeNext(health, &Object{})
 	s.healthLinks.storePrevious(health, &Object{})
@@ -123,8 +123,8 @@ func TestUnusedHealthLinksReset4EE390ServerBindingClearsNativeSidecar(t *testing
 	if s.healthLinks.next[health] != nil || s.healthLinks.previous[health] != nil {
 		t.Fatalf("native links = next %p previous %p, want nil", s.healthLinks.next[health], s.healthLinks.previous[health])
 	}
-	if health.field8 != 0 || health.field12 != 0 {
-		t.Fatalf("ABI32 compatibility links = %08x/%08x, want zero", health.field8, health.field12)
+	if health.listNextPE32 != 0 || health.listPrevPE32 != 0 {
+		t.Fatalf("ABI32 compatibility links = %08x/%08x, want zero", health.listNextPE32, health.listPrevPE32)
 	}
 }
 
@@ -147,15 +147,15 @@ func TestUnusedHealthLinksNext4EE440ServerBindingPreservesPointerIdentity(t *tes
 		t.Fatalf("null object result = %p, want nil", got)
 	}
 
-	health := &HealthData{field8: 0x11223344}
+	health := &HealthData{listNextPE32: 0x11223344}
 	obj := &Object{HealthData: health}
 	next := &Object{}
 	s.healthLinks.storeNext(health, next)
 	if got := s.UnusedHealthLinksNext4EE440(obj); got != next {
 		t.Fatalf("next = %p, want %p", got, next)
 	}
-	if health.field8 != 0x11223344 {
-		t.Fatalf("ABI32 next word = %08x, want unchanged", health.field8)
+	if health.listNextPE32 != 0x11223344 {
+		t.Fatalf("ABI32 next word = %08x, want unchanged", health.listNextPE32)
 	}
 }
 

@@ -66,7 +66,7 @@ func monsterTailObject242(t *testing.T, srv *server.Server, typ *server.ObjectTy
 	health, freeHealth := alloc.NewHigh(server.HealthData{})
 	shop, freeShop := alloc.NewHigh(server.ShopkeeperInitData{})
 	// alloc.New takes a type witness, not an initial value.
-	*health = server.HealthData{Cur: 50, Field2: 22, Max: 75}
+	*health = server.HealthData{Cur: 50, Baseline: 22, Max: 75}
 	*shop = server.ShopkeeperInitData{BuyMultiplier: 1.25, SellMultiplier: 2.5}
 	t.Cleanup(freeUD)
 	t.Cleanup(freeHealth)
@@ -94,7 +94,7 @@ func checkMonsterTailState242(t *testing.T, obj *server.Object, version int, sub
 	if mode == "read" && host && dormant != 0 {
 		wantHealth = [3]uint16{0, 22, 0}
 	}
-	if got := [3]uint16{health.Cur, health.Field2, health.Max}; got != wantHealth {
+	if got := [3]uint16{health.Cur, health.Baseline, health.Max}; got != wantHealth {
 		t.Errorf("health = %v, want %v", got, wantHealth)
 	}
 	if ud.CurrentPolygonID != 0xdeadface || ud.UseDefaultResumeLevel != 0x11223301 || ud.UseDefaultRetreatLevel != 0x44556602 ||
@@ -125,7 +125,7 @@ func checkMonsterTailState242(t *testing.T, obj *server.Object, version int, sub
 	}
 	row, err := json.Marshal(map[string]any{
 		"test": t.Name(), "version": version, "subclass": uint32(subclass), "mode": mode, "host": host, "dormant": dormant,
-		"health": [3]uint16{health.Cur, health.Field2, health.Max}, "field0": ud.CurrentPolygonID,
+		"health": [3]uint16{health.Cur, health.Baseline, health.Max}, "field0": ud.CurrentPolygonID,
 		"field337": ud.UseDefaultResumeLevel, "field335": ud.UseDefaultRetreatLevel, "field361": ud.DefinitionLoadOptions, "field509": ud.UseDefaultSpells,
 		"shop_sell_bits": math.Float32bits(shop.SellMultiplier), "subclass_after": uint32(obj.ObjSubClass), "poison": obj.PoisonLevel,
 	})

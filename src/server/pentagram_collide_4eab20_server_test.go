@@ -187,8 +187,8 @@ func TestPentagramCollideNative4EAB20UsesNativeUpdatePointer(t *testing.T) {
 		Reserved0: [4]byte{1, 2, 3, 4},
 		Triggered: 0xaabbccdd,
 	}
-	source := &Object{UpdateData: unsafe.Pointer(data), Field188: 0x11223344}
-	target := &Object{Field188: 0x55667788}
+	source := &Object{UpdateData: unsafe.Pointer(data), ReservedAfterUpdateData: 0x11223344}
+	target := &Object{ReservedAfterUpdateData: 0x55667788}
 	collision := &types.Pointf{X: 3, Y: 4}
 	got := pentagramCollideNative4EAB20(source, target, collision)
 	if got != source {
@@ -197,8 +197,8 @@ func TestPentagramCollideNative4EAB20UsesNativeUpdatePointer(t *testing.T) {
 	if data.Reserved0 != [4]byte{1, 2, 3, 4} || data.Triggered != 1 {
 		t.Fatalf("data = %+v", data)
 	}
-	if source.Field188 != 0x11223344 || target.Field188 != 0x55667788 || collision.X != 3 || collision.Y != 4 {
-		t.Fatalf("state = source %#x target %#x collision %+v", source.Field188, target.Field188, collision)
+	if source.ReservedAfterUpdateData != 0x11223344 || target.ReservedAfterUpdateData != 0x55667788 || collision.X != 3 || collision.Y != 4 {
+		t.Fatalf("state = source %#x target %#x collision %+v", source.ReservedAfterUpdateData, target.ReservedAfterUpdateData, collision)
 	}
 }
 
@@ -206,11 +206,11 @@ func TestPentagramCollide4EAB20ServerBinding(t *testing.T) {
 	s := &Server{}
 	data := &PentagramUpdateDataPrefix{Triggered: 9}
 	source := &Object{UpdateData: unsafe.Pointer(data)}
-	target := &Object{Field188: 0x89abcdef}
+	target := &Object{ReservedAfterUpdateData: 0x89abcdef}
 	collision := &types.Pointf{X: 5, Y: 6}
 	s.PentagramCollide4EAB20(source, target, collision)
-	if data.Triggered != 1 || target.Field188 != 0x89abcdef || collision.X != 5 || collision.Y != 6 {
-		t.Fatalf("data/target/collision = %#x/%#x/%+v", data.Triggered, target.Field188, collision)
+	if data.Triggered != 1 || target.ReservedAfterUpdateData != 0x89abcdef || collision.X != 5 || collision.Y != 6 {
+		t.Fatalf("data/target/collision = %#x/%#x/%+v", data.Triggered, target.ReservedAfterUpdateData, collision)
 	}
 }
 

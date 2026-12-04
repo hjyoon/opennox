@@ -104,7 +104,7 @@ func TestMonsterDeadRandomFloat549D80ActualRuntimeBinding(t *testing.T) {
 			t.Cleanup(func() { GetServer = previousGet })
 			unit := s.Objs.NewObject(&server.ObjectType{})
 			update, freeUpdate := alloc.NewHigh(server.MonsterUpdateData{DetailedPathIndex: 67, MoveProgressFrame: 124})
-			health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 19, Max: 80, Field2: 80})
+			health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 19, Max: 80, Baseline: 80})
 			t.Cleanup(freeUpdate)
 			t.Cleanup(freeHealth)
 			unit.ObjClass, unit.PosVec = object.ClassMonster, types.Ptf(300, 300)

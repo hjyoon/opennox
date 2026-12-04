@@ -24,7 +24,7 @@ func spellMissileImpactCRecords4E17B0(t *testing.T, srv *server.Server, owner st
 	health, freeHealth := alloc.NewHigh(server.HealthData{})
 	*player = server.Player{PlayerInd: 7}
 	*update = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-	*health = server.HealthData{Cur: 60, Max: 60, Field2: 60}
+	*health = server.HealthData{Cur: 60, Max: 60, Baseline: 60}
 	target.ObjClass, target.ObjFlags, target.Material = object.ClassPlayer, 0, 0x4000
 	target.UpdateData, target.HealthData = unsafe.Pointer(update), health
 	missile.TypeInd, missile.ObjClass, missile.ObjSubClass, missile.ObjFlags = 991, object.Class(0x180001), 3, 0

@@ -36,7 +36,7 @@ func TestQuestHealthScale4E3DD0NativeFieldsAndScalarCache(t *testing.T) {
 	for _, free := range []func(){freeGen, freeMonster, freeGenHP, freeMonsterHP, freeUpdate, freeDefinition} {
 		t.Cleanup(free)
 	}
-	*genHP, *monsterHP = HealthData{Cur: 3, Max: 3, Field2: 0x1234}, HealthData{Cur: 3, Max: 3, Field2: 0xabcd}
+	*genHP, *monsterHP = HealthData{Cur: 3, Max: 3, Baseline: 0x1234}, HealthData{Cur: 3, Max: 3, Baseline: 0xabcd}
 	*gen = Object{ObjClass: object.Class(0x20000), TypeInd: uint16(typ.Ind()), HealthData: genHP, ObjNext: monster}
 	*monster = Object{ObjClass: object.ClassMonster, TypeInd: uint16(typ.Ind()), HealthData: monsterHP, UpdateData: unsafe.Pointer(update)}
 	definition.HealthQuest72 = 0x12340003
@@ -67,7 +67,7 @@ func TestQuestHealthScale4E3DD0NativeFieldsAndScalarCache(t *testing.T) {
 	if ready != 1 || damageInit != 1.5 || healthInit != 1.5 || damageCoeff != 0.25 || healthCoeff != 1 || damage != 1.75 || factor != 2.5 || writes != 2 {
 		t.Fatalf("cache=%d %v/%v/%v/%v scales=%v/%v writes=%d", ready, damageInit, healthInit, damageCoeff, healthCoeff, damage, factor, writes)
 	}
-	if genHP.Cur != 2 || genHP.Max != 8 || monsterHP.Cur != 8 || monsterHP.Max != 8 || genHP.Field2 != 0x1234 || monsterHP.Field2 != 0xabcd {
+	if genHP.Cur != 2 || genHP.Max != 8 || monsterHP.Cur != 8 || monsterHP.Max != 8 || genHP.Baseline != 0x1234 || monsterHP.Baseline != 0xabcd {
 		t.Fatalf("native hp=%+v/%+v", genHP, monsterHP)
 	}
 	for i, value := range update.HealthSamples {

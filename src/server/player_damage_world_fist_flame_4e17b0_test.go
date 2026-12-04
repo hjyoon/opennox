@@ -12,7 +12,7 @@ import (
 func worldFistFlameFixture4E17B0(t *testing.T, player, flame bool) (*Object, *Object, *Object, int32, object.DamageType) {
 	t.Helper()
 	v, _ := selfArrowFixture4E17B0(t, player)
-	v.HealthData.Cur, v.HealthData.Max, v.HealthData.Field2 = 2000, 2000, 2000
+	v.HealthData.Cur, v.HealthData.Max, v.HealthData.Baseline = 2000, 2000, 2000
 	a := &Object{TypeInd: 734, ObjClass: object.Class(4194816), ObjFlags: object.Flags(525)}
 	w := &Object{TypeInd: 1217, ObjClass: object.Class(1048576), ObjFlags: object.Flags(25166348), PrevPos: types.Ptf(17, 9), PosVec: types.Ptf(19, 11)}
 	damage, typ := int32(200), object.DamageCrush

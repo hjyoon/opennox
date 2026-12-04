@@ -21,7 +21,7 @@ func TestNPCScriptHits244V1NativeCallbackHP(t *testing.T) {
 			defer pin.Unpin()
 			npc, _ := npcReflectLegacyObjects4E17B0(t, &pin)
 			npc.TypeInd, npc.ObjClass, npc.ObjSubClass, npc.ObjFlags = 1343, 2097154, 69650, 16777732
-			*npc.HealthData = server.HealthData{Cur: 1000, Field2: 1000, Max: 1000}
+			*npc.HealthData = server.HealthData{Cur: 1000, Baseline: 1000, Max: 1000}
 			ud := npc.UpdateDataMonster()
 			for i, want := range tc.want {
 				// Actual C dispatcher -> registered PlayerDamage -> DefaultDamage

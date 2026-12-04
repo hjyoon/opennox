@@ -69,7 +69,7 @@ func TestPlayerDamageBitePrefixNative4E17B0(t *testing.T) {
 					player.StatusFlags, player.CameraFollowObj = 0x22, source
 				}
 				*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 88, LastHitCode: 77}
-				*health = server.HealthData{Cur: 200, Field2: 200, Max: 200}
+				*health = server.HealthData{Cur: 200, Baseline: 200, Max: 200}
 				target.ObjClass, target.ObjFlags, target.UpdateData, target.HealthData, target.Material, target.TypeInd = object.ClassPlayer, 0, unsafe.Pointer(ud), health, 0x4000, 71
 				source.ObjClass, source.ObjFlags, source.ObjSubClass, source.UpdateData, source.TypeInd = object.ClassMonster, 0, 0x11012, unsafe.Pointer(sourceUD), 777
 				source.PrevPos = types.Ptf(44, 7)
@@ -88,7 +88,7 @@ func TestPlayerDamageBitePrefixNative4E17B0(t *testing.T) {
 				if observe {
 					wantStatus, wantUpdate = 0x20, legacy.Get_nox_xxx_updatePlayer_4F8100()
 				}
-				if health.Cur != wantHP || health.Field2 != 200 || health.Max != 200 || ud.DamageCarryBits != math.Float32bits(0.25) || ud.LastHitKind != 2 || ud.LastHitCode != uint32(object.DamageBite) || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD {
+				if health.Cur != wantHP || health.Baseline != 200 || health.Max != 200 || ud.DamageCarryBits != math.Float32bits(0.25) || ud.LastHitKind != 2 || ud.LastHitCode != uint32(object.DamageBite) || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD {
 					t.Fatalf("native BITE: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), sourceUD.PendingHitFrame)
 				}
 				t.Logf("real C->BITE: target=%p update=%p player=%p source=%p raw=%d HP=200->%d observe=%t carry=0.25 marker=2/8 status=%x", target, ud, player, source, raw, wantHP, observe, player.StatusFlags)

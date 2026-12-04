@@ -113,7 +113,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 				*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
 				*sourceMonsterUD, *initData = server.MonsterUpdateData{}, server.ModifierInitData{}
 				*itemUD = server.WeaponArmorUpdateData{Field0: math.Float32bits(tc.itemCarry)}
-				*hp, *itemHP = server.HealthData{Cur: 200, Max: 200, Field2: 200}, server.HealthData{Cur: 25, Max: 25}
+				*hp, *itemHP = server.HealthData{Cur: 200, Max: 200, Baseline: 200}, server.HealthData{Cur: 25, Max: 25}
 				*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: tc.armorDef}
 				oldDef := s.Modif.ArmorDefinitions_611C6C
 				s.Modif.ArmorDefinitions_611C6C = armorDef

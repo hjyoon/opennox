@@ -49,7 +49,7 @@ func TestPlayerDamageNPCCasterImpactNative4E17B0CRecords(t *testing.T) {
 					*casterUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.375)}
 					*player = server.Player{PlayerInd: 9}
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-					*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+					*health = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 					v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
 					a.TypeInd, a.PrevPos = 713, types.Ptf(101, 103)
@@ -96,7 +96,7 @@ func TestPlayerDamageNPCCasterImpactNative4E17B0CRecords(t *testing.T) {
 					if a != nil && a != w {
 						marker, markerType = 1, uint32(w.TypeInd)
 					}
-					if health.Cur != uint16(2000-effective) || health.Field2 != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.PendingSyncMask != math.MaxUint32 ||
+					if health.Cur != uint16(2000-effective) || health.Baseline != 2000 || health.Max != 2000 || v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != position || v.PendingSyncMask != math.MaxUint32 ||
 						ud.LastHitKind != marker || ud.LastHitCode != markerType || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.ElectricHitTicks != 88 ||
 						ud.DamageCarryBits != math.Float32bits(accumulated-float32(rounded)) || ud.ArmorAbsorptionBits != math.Float32bits(absorption) {
 						t.Fatalf("C->NPC PlayerDamage->DefaultDamage->UnitSetHP: HP=%d want=%d marker=%d/%d carry=%g", health.Cur, 2000-effective, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits))

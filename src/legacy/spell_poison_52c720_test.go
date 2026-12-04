@@ -63,8 +63,8 @@ func TestPoisonCastGoEntryUsesNativePoisonState52C720(t *testing.T) {
 	t.Cleanup(func() { GetServer = previous })
 	GetServer = func() Server { return &poisonCastLegacyServer52C720{srv: s} }
 	if got := CastPoison_52C720(spell.SPELL_POISON, nil, nil, nil, arg, 3); got != 1 ||
-		target.PoisonLevel != 3 || target.StatusTimer != 1000 || health.Field16 != 91 || s.Rand.Logic.Index() != 1 {
-		t.Fatalf("Poison result/state/timer/frame/RNG=%d/%d/%d/%d/%d", got, target.PoisonLevel, target.StatusTimer, health.Field16, s.Rand.Logic.Index())
+		target.PoisonLevel != 3 || target.StatusTimer != 1000 || health.PoisonAppliedFrame != 91 || s.Rand.Logic.Index() != 1 {
+		t.Fatalf("Poison result/state/timer/frame/RNG=%d/%d/%d/%d/%d", got, target.PoisonLevel, target.StatusTimer, health.PoisonAppliedFrame, s.Rand.Logic.Index())
 	}
 }
 

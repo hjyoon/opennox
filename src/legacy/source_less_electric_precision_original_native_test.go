@@ -55,7 +55,7 @@ func observeSourceLessElectricOriginalNative(t *testing.T, s *server.Server, c s
 	free = append(free, f)
 	hp, f := alloc.NewHigh(server.HealthData{})
 	free = append(free, f)
-	*hp = server.HealthData{Cur: 200, Max: 200, Field2: 200}
+	*hp = server.HealthData{Cur: 200, Max: 200, Baseline: 200}
 	*v = server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, HealthData: hp}
 	var carry, marker, kind *uint32
 	var update []byte

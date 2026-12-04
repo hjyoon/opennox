@@ -58,7 +58,7 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 						*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(.5), LastHitKind: 99, LastHitCode: 77}
 						*mu = server.MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), LastHitKind: 99, LastHitCode: 77}
 						*apu = server.PlayerUpdateData{Player: ainfo, State: server.PlayerState13}
-						*hp, *ahp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}, server.HealthData{Cur: 100, Max: 100, Field2: 100}
+						*hp, *ahp = server.HealthData{Cur: 2000, Max: 2000, Baseline: 2000}, server.HealthData{Cur: 100, Max: 100, Baseline: 100}
 						v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material, v.UpdateData = 1343, object.Class(2097154), 69650, object.Flags(16777732), 0x4000, unsafe.Pointer(mu)
 						if playerTarget {
 							v.TypeInd, v.ObjClass, v.ObjSubClass, v.UpdateData = 713, object.Class(2621444), 0, unsafe.Pointer(pu)

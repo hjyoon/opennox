@@ -53,7 +53,7 @@ func TestDefaultDamageLateDefendNative4E0B30CDispatcher(t *testing.T) {
 			*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 			*sourceUpdate = *playerUpdate
 			*monsterUpdate = server.MonsterUpdateData{}
-			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
+			*health = server.HealthData{Cur: 20, Max: 20, Baseline: 20}
 			*initData = server.ModifierInitData{}
 			target.ObjClass, target.ObjFlags, target.ObjSubClass = object.ClassMonster, 0, 0x10
 			target.UpdateData = unsafe.Pointer(monsterUpdate)

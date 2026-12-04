@@ -132,7 +132,7 @@ func TestPlayerDamageImpactPrefixOrder4E17B0(t *testing.T) {
 						} else {
 							want = append(want, "god", "quest", "buff", "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Baseline: 200, Max: 200}) {
 							t.Fatalf("IMPACT order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})

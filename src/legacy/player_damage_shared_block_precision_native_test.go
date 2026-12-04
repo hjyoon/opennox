@@ -86,7 +86,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 				t.Fatal("original chain did not forward two item damage")
 			}
 			makeUnit := func(player bool, index byte) *server.Object {
-				hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Field2: 200})
+				hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Baseline: 200})
 				u := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 1343, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, HealthData: hp, Material: 0x4000})
 				if player {
 					info := selfWeaponElectricNativeAlloc(t, server.Player{PlayerUnit: u, PlayerInd: index})
@@ -105,7 +105,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 			target.Damage = srv.Types.ByID("NativeSharedBlockPlayerDamage").Damage
 			weapon := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 73, ObjClass: object.ClassMissile, ObjSubClass: 0x10, ObjOwner: source, PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9)})
 			carry := selfWeaponElectricNativeAlloc(t, server.WeaponArmorUpdateData{Field0: math.Float32bits(.3)})
-			hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100, Field2: 100})
+			hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100, Baseline: 100})
 			init := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{})
 			item := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, InvHolder: target, HealthData: hp, UpdateData: unsafe.Pointer(carry), InitData: unsafe.Pointer(init), Damage: srv.Types.ByID("NativeSharedBlockArmorDamage").Damage})
 			target.InvFirstItem = item

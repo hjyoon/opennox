@@ -113,7 +113,7 @@ func TestPlayerDamageNPCEnvironment4E17B0ShieldAndSnapshot(t *testing.T) {
 	for _, mode := range []string{"front", "rear", "excluded", "lava"} {
 		t.Run(mode, func(t *testing.T) {
 			v, source, w := worldFlameFixture4E17B0(t, "NPC", "NPC")
-			v.HealthData.Cur, v.HealthData.Max, v.HealthData.Field2 = 200, 200, 200
+			v.HealthData.Cur, v.HealthData.Max, v.HealthData.Baseline = 200, 200, 200
 			w.ObjClass = object.ClassDangerous | object.ClassSimple
 			ud := v.UpdateDataMonster()
 			ud.ArmorEquipFlags, ud.LastHitKind, ud.LastHitCode = 0x3000000, 99, 77

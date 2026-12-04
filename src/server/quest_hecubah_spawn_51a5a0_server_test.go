@@ -15,7 +15,7 @@ func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T
 	srv.Balance.file = &balance.File{Global: balance.Config{"hecubahquestskill": balance.Float(123)}}
 	definition := &MonsterDef{HealthQuest72: 25}
 	update := &MonsterUpdateData{MonsterDef: definition, SpellAimAccuracy: 0.75, SpellDetectMagicFlags: 0x11223344}
-	health := &HealthData{Cur: 7, Max: 9, Field2: 0x1234}
+	health := &HealthData{Cur: 7, Max: 9, Baseline: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
 	marker, reward := new(Object), new(Object)
 	position := &types.Pointf{X: 41, Y: 43}
@@ -84,7 +84,7 @@ func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T
 	}
 	questHecubahSpawn51A5A0(h)
 	want := []string{"balance", "create", "stage", "reward", "inventory", "stage", "reward", "inventory", "stage", "reward", "inventory", "stage", "reward", "inventory", "free"}
-	if health.Cur != 37 || health.Max != 38 || health.Field2 != 0x1234 || update.MonsterDef != definition || update.SpellDetectMagicFlags != 0x11223344 ||
+	if health.Cur != 37 || health.Max != 38 || health.Baseline != 0x1234 || update.MonsterDef != definition || update.SpellDetectMagicFlags != 0x11223344 ||
 		update.InitialAction != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
 		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.SpellPower != 3 || update.SpellInversionFlags != 0x08000000 ||
 		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 0x40000000 || math.Float32bits(update.SpellAimAccuracy) != 0x3f59999a ||

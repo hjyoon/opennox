@@ -17,7 +17,7 @@ func monsterMainHealthRetreatFixture547210(t *testing.T) (*Server, *Object, *Mon
 	noxflags.ResetGame()
 	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) })
 	unit.ObjSubClass = 0
-	unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 25}
+	unit.HealthData = &HealthData{Cur: 1, Baseline: 1, Max: 25}
 	update.CurrentEnemy, update.PreferredEnemy = nil, nil
 	update.Aggression, update.RetreatLevel, update.FleeRange = 0.83, 0.04, 0
 	update.InversionReadyFrame = s.Frame() + 1

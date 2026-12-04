@@ -125,9 +125,9 @@ func TestNPCRestoreEquipped52ADE0(t *testing.T) {
 }
 
 func TestNPCApplyDormantHealth52ADE0(t *testing.T) {
-	health := &server.HealthData{Cur: 11, Field2: 22, Max: 33}
+	health := &server.HealthData{Cur: 11, Baseline: 22, Max: 33}
 	npcApplyDormantHealth52ADE0(health)
-	if health.Cur != 0 || health.Max != 0 || health.Field2 != 22 {
-		t.Fatalf("health = {%d %d %d}, want {0 22 0}", health.Cur, health.Field2, health.Max)
+	if health.Cur != 0 || health.Max != 0 || health.Baseline != 22 {
+		t.Fatalf("health = {%d %d %d}, want {0 22 0}", health.Cur, health.Baseline, health.Max)
 	}
 }

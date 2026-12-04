@@ -52,7 +52,7 @@ func observeNilSourceNPCExplosionOriginalNative(t *testing.T, c nilSourceNPCExpl
 	*info = Player{}
 	hp, f := alloc.NewHigh(HealthData{})
 	frees = append(frees, f)
-	*hp = HealthData{Cur: 200, Max: 200, Field2: 200}
+	*hp = HealthData{Cur: 200, Max: 200, Baseline: 200}
 	*u = MonsterUpdateData{ArmorAbsorptionBits: c.Armor, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 	*v = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(u), HealthData: hp}
 	source, f := alloc.NewHigh(Object{})

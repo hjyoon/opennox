@@ -65,7 +65,7 @@ func TestActivatePoison4EE7E0NativeLayouts(t *testing.T) {
 		{"Player size", unsafe.Sizeof(Player{}), wantPlayerSize},
 		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
-		{"HealthData.Field16", unsafe.Offsetof(HealthData{}.Field16), 16},
+		{"HealthData.PoisonAppliedFrame", unsafe.Offsetof(HealthData{}.PoisonAppliedFrame), 16},
 		{"poison argument width", unsafe.Sizeof(int32(0)), 4},
 		{"poison storage width", unsafe.Sizeof(Object{}.PoisonLevel), 1},
 	}
@@ -125,8 +125,8 @@ func TestActivatePoisonNative4EE7E0BindsEffectsAndLiveHealth(t *testing.T) {
 	if !reflect.DeepEqual(events, []string{"protection", "random", "set", "audio", "frame"}) {
 		t.Fatalf("events = %q", events)
 	}
-	if unit.PoisonLevel != 2 || health.Field16 != 77 {
-		t.Fatalf("poison/frame = %d/%d, want 2/77", unit.PoisonLevel, health.Field16)
+	if unit.PoisonLevel != 2 || health.PoisonAppliedFrame != 77 {
+		t.Fatalf("poison/frame = %d/%d, want 2/77", unit.PoisonLevel, health.PoisonAppliedFrame)
 	}
 }
 
@@ -198,7 +198,7 @@ func TestActivatePoison4EE7E0ServerUsesRestoredSetter(t *testing.T) {
 	if got := s.ActivatePoison4EE7E0(unit, 2, 3, runtime); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if unit.PoisonLevel != 2 || unit.StatusTimer != 1000 || health.Field16 != 91 {
-		t.Fatalf("poison/timer/frame = %d/%d/%d, want 2/1000/91", unit.PoisonLevel, unit.StatusTimer, health.Field16)
+	if unit.PoisonLevel != 2 || unit.StatusTimer != 1000 || health.PoisonAppliedFrame != 91 {
+		t.Fatalf("poison/timer/frame = %d/%d/%d, want 2/1000/91", unit.PoisonLevel, unit.StatusTimer, health.PoisonAppliedFrame)
 	}
 }

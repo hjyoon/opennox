@@ -165,7 +165,7 @@ func TestResourceSpellsNativeDefaultComposition(t *testing.T) {
 				pl := resourceSpellCompositionOwner(t, server.Player{})
 				pl.Info().SetPlayerClass(c.class)
 				update := resourceSpellCompositionOwner(t, server.PlayerUpdateData{Player: pl, ManaCur: c.mana, ManaPrev: 99, ManaMax: c.maximumMana})
-				health := resourceSpellCompositionOwner(t, server.HealthData{Cur: c.hp, Field2: 9, Max: 100})
+				health := resourceSpellCompositionOwner(t, server.HealthData{Cur: c.hp, Baseline: 9, Max: 100})
 				obj := resourceSpellCompositionOwner(t, server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), HealthData: health})
 				arg := resourceSpellCompositionOwner(t, server.SpellAcceptArg{Obj: obj, Pos: types.Pointf{X: 17.5, Y: -23.25}})
 				if c.nilTarget {
@@ -184,7 +184,7 @@ func TestResourceSpellsNativeDefaultComposition(t *testing.T) {
 				if c.nilTarget {
 					wantResult = 0
 				}
-				if result != wantResult || health.Cur != c.wantHP || health.Field2 != c.wantField2 || update.ManaCur != c.wantMana || update.ManaPrev != c.wantPrev || update.ManaMax != c.maximumMana || *arg != beforeArg {
+				if result != wantResult || health.Cur != c.wantHP || health.Baseline != c.wantField2 || update.ManaCur != c.wantMana || update.ManaPrev != c.wantPrev || update.ManaMax != c.maximumMana || *arg != beforeArg {
 					t.Fatal("actual resource helper composition", result, *health, *update, *arg)
 				}
 				var want []sound.ID

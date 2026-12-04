@@ -21,7 +21,7 @@ func monsterOnSpawnNative529BC0(obj *server.Object, getServer func() *server.Ser
 		health := uint16(def.Health68)
 		obj.HealthData.Cur = health
 		obj.HealthData.Max = health
-		obj.HealthData.Field2 = health
+		obj.HealthData.Baseline = health
 	}
 	if byte(ud.DefinitionLoadOptions) == 1 {
 		ud.StatusFlags = def.StatusFlags92

@@ -46,15 +46,15 @@ func TestArmorCreate54C950NativeLayouts(t *testing.T) {
 
 func TestArmorCreateNative54C950UsesNativeObjectAndModifier(t *testing.T) {
 	health := &HealthData{
-		Cur:     0x1111,
-		Field2:  0x2222,
-		Max:     0x3333,
-		field6:  0x4444,
-		field8:  0x55555555,
-		field12: 0x66666666,
-		Field16: 0x77777777,
+		Cur:                0x1111,
+		Baseline:           0x2222,
+		Max:                0x3333,
+		maxHealthPadding:   0x4444,
+		listNextPE32:       0x55555555,
+		listPrevPE32:       0x66666666,
+		PoisonAppliedFrame: 0x77777777,
 	}
-	obj := &Object{TypeInd: 0x3456, Field1_2: 0x789a, HealthData: health}
+	obj := &Object{TypeInd: 0x3456, TypeIndexPadding: 0x789a, HealthData: health}
 	definition := &Modifier{
 		TypeInd:                  0x3456,
 		EffectivenessIndex:       0x36363636,
@@ -100,12 +100,12 @@ func TestArmorCreateNative54C950UsesNativeObjectAndModifier(t *testing.T) {
 	if health.Cur != 0x5678 || health.Max != 0x5678 {
 		t.Fatalf("durability = %#x/%#x, want 0x5678/0x5678", health.Cur, health.Max)
 	}
-	if health.Field2 != 0x2222 || health.field6 != 0x4444 || health.field8 != 0x55555555 ||
-		health.field12 != 0x66666666 || health.Field16 != 0x77777777 {
+	if health.Baseline != 0x2222 || health.maxHealthPadding != 0x4444 || health.listNextPE32 != 0x55555555 ||
+		health.listPrevPE32 != 0x66666666 || health.PoisonAppliedFrame != 0x77777777 {
 		t.Fatalf("neighboring health fields changed: %+v", health)
 	}
-	if obj.TypeInd != 0x3456 || obj.Field1_2 != 0x789a || obj.HealthData != health {
-		t.Fatalf("neighboring object fields changed: Type=%#x Field=%#x Health=%p", obj.TypeInd, obj.Field1_2, obj.HealthData)
+	if obj.TypeInd != 0x3456 || obj.TypeIndexPadding != 0x789a || obj.HealthData != health {
+		t.Fatalf("neighboring object fields changed: Type=%#x Field=%#x Health=%p", obj.TypeInd, obj.TypeIndexPadding, obj.HealthData)
 	}
 	if definition.Durability != 0xabcd5678 || definition.EffectivenessIndex != 0x36363636 ||
 		definition.Field56 != 0x56565656 || definition.DamageCoefficientOrArmor != 64.5 {
@@ -134,14 +134,14 @@ func TestServerArmorCreate54C950BindsQuestMultiplier(t *testing.T) {
 		},
 		Tags: make(map[balance.Tag]balance.Config),
 	}
-	health := &HealthData{Field2: 0xaaaa, field6: 0xbbbb}
+	health := &HealthData{Baseline: 0xaaaa, maxHealthPadding: 0xbbbb}
 	obj := &Object{TypeInd: 0x45, HealthData: health}
 
 	srv.ArmorCreate54C950(obj)
 	if health.Cur != 4 || health.Max != 4 {
 		t.Fatalf("Quest durability = %d/%d, want ties-to-even 4/4", health.Cur, health.Max)
 	}
-	if health.Field2 != 0xaaaa || health.field6 != 0xbbbb {
-		t.Fatalf("neighboring fields = %#x/%#x", health.Field2, health.field6)
+	if health.Baseline != 0xaaaa || health.maxHealthPadding != 0xbbbb {
+		t.Fatalf("neighboring fields = %#x/%#x", health.Baseline, health.maxHealthPadding)
 	}
 }

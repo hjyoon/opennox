@@ -180,7 +180,7 @@ func armorXferNative4F6860(
 				health.Max = value
 			},
 			storeHealthField2: func(health *server.HealthData, value uint16) {
-				health.Field2 = value
+				health.Baseline = value
 			},
 			rwDummyByte: func() {
 				// GAME.EXE used an uninitialized stack byte here. Preserve the one-byte

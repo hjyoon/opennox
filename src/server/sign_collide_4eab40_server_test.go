@@ -38,8 +38,8 @@ func TestSignCollideNative4EAB40UsesLowClassAndCachedUse(t *testing.T) {
 	var tokenA, tokenB byte
 	ptrA := unsafe.Pointer(&tokenA)
 	ptrB := unsafe.Pointer(&tokenB)
-	source := &Object{Use: UseFuncPtr{Ptr: ptrA}, Field188: 0x11223344}
-	target := &Object{ObjClass: object.ClassPlayer | object.Class(0x80000000), Field188: 0x55667788}
+	source := &Object{Use: UseFuncPtr{Ptr: ptrA}, ReservedAfterUpdateData: 0x11223344}
+	target := &Object{ObjClass: object.ClassPlayer | object.Class(0x80000000), ReservedAfterUpdateData: 0x55667788}
 	collision := &types.Pointf{X: 3, Y: 4}
 	calls := 0
 	objUse.Register(ptrA, func(gotTarget, gotSource *Object) bool {
@@ -48,7 +48,7 @@ func TestSignCollideNative4EAB40UsesLowClassAndCachedUse(t *testing.T) {
 			t.Fatalf("Use args = %p/%p", gotTarget, gotSource)
 		}
 		source.Use.Ptr = ptrB
-		target.Field188++
+		target.ReservedAfterUpdateData++
 		return true
 	})
 	objUse.Register(ptrB, func(*Object, *Object) bool {
@@ -57,8 +57,8 @@ func TestSignCollideNative4EAB40UsesLowClassAndCachedUse(t *testing.T) {
 	})
 
 	signCollideNative4EAB40(source, target, collision)
-	if calls != 1 || source.Use.Ptr != ptrB || source.Field188 != 0x11223344 || target.Field188 != 0x55667789 || collision.X != 3 || collision.Y != 4 {
-		t.Fatalf("calls/state = %d/%#x/%#x/%+v", calls, source.Field188, target.Field188, collision)
+	if calls != 1 || source.Use.Ptr != ptrB || source.ReservedAfterUpdateData != 0x11223344 || target.ReservedAfterUpdateData != 0x55667789 || collision.X != 3 || collision.Y != 4 {
+		t.Fatalf("calls/state = %d/%#x/%#x/%+v", calls, source.ReservedAfterUpdateData, target.ReservedAfterUpdateData, collision)
 	}
 }
 

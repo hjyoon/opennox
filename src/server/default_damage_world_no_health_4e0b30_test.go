@@ -67,7 +67,7 @@ func TestDefaultDamageWorldNoHealthMatchesGAMEEXE4E0B30(t *testing.T) {
 			*v = Object{TypeInd: row.Type, ObjClass: object.Class(row.Class), ObjFlags: object.Flags(row.Flags),
 				Buffs: row.InitialBuffs, DamageType: 19, DamageFrame: 77, DamageOrigin: types.Ptf(31, 47)}
 			*a = Object{TypeInd: 706, ObjClass: 1572865, ObjSubClass: 1, ObjFlags: 553665028, PrevPos: types.Ptf(17, 19)}
-			*h = HealthData{Cur: 120, Field2: 119}
+			*h = HealthData{Cur: 120, Baseline: 119}
 			if row.Health == "zero-max" {
 				v.HealthData = h
 			} else if row.Health != "nil" {

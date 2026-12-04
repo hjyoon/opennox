@@ -76,7 +76,7 @@ func TestPlayerDamageSentryPrefixNative4E17B0(t *testing.T) {
 				*sourcePlayer = server.Player{PlayerInd: 9}
 				*sourceUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, LastHitKind: 51, LastHitCode: 53}
 				*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.125), LastHitKind: 88, LastHitCode: 77}
-				*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+				*health = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 				target.ObjClass, target.ObjFlags, target.UpdateData, target.HealthData, target.Material, target.TypeInd = object.ClassPlayer, 0, unsafe.Pointer(ud), health, 0x4000, 71
 				source.ObjClass, source.ObjFlags, source.UpdateData, source.TypeInd = object.ClassPlayer, 0, unsafe.Pointer(sourceUD), 777
 				weapon.ObjClass, weapon.ObjFlags, weapon.TypeInd, weapon.PrevPos, weapon.PosVec = object.ClassSimple|object.ClassImmobile, 0, uint16(s.Types.ByID("SentryGlobe").Ind()), types.Ptf(44, 7), types.Ptf(-20, 0)
@@ -97,7 +97,7 @@ func TestPlayerDamageSentryPrefixNative4E17B0(t *testing.T) {
 					wantState = server.PlayerStateRecoil
 				}
 				wantHP := uint16(2000 - raw)
-				if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.LastHitKind != 1 || ud.LastHitCode != uint32(weapon.TypeInd) || ud.State != wantState || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || *weapon != beforeWeapon {
+				if health.Cur != wantHP || health.Baseline != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.LastHitKind != 1 || ud.LastHitCode != uint32(weapon.TypeInd) || ud.State != wantState || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageType != uint32(object.DamageZapRay) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || *weapon != beforeWeapon {
 					t.Fatalf("native Sentry: HP=%d want=%d status=%x camera=%p update=%p state=%d want=%d marker=%d/%d carry=%g", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.State, wantState, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits))
 				}
 				t.Logf("real C->Sentry: target=%p update=%p player=%p source=%p weapon=%p raw=%d HP=2000->%d observe=%t carry=0.125 marker=1/%d status=%x state=%d", target, ud, player, source, weapon, raw, wantHP, observe, weapon.TypeInd, player.StatusFlags, ud.State)

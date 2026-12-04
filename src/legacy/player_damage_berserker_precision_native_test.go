@@ -94,7 +94,7 @@ func testPhysicalDamageNative4E17B0ProductionHP(t *testing.T, troll bool) {
 	for _, playerTarget := range []bool{false, true} {
 		t.Run(fmt.Sprintf("player-%t", playerTarget), func(t *testing.T) {
 			makeUnit := func(player bool, index byte) *server.Object {
-				hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Field2: 200})
+				hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Baseline: 200})
 				u := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 1343, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, HealthData: hp, Material: 0x4000})
 				if player {
 					info := selfWeaponElectricNativeAlloc(t, server.Player{PlayerUnit: u, PlayerInd: index})
@@ -120,7 +120,7 @@ func testPhysicalDamageNative4E17B0ProductionHP(t *testing.T, troll bool) {
 				ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(.25), math.Float32bits(.5)
 				carry = &ud.DamageCarryBits
 			}
-			itemHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100, Field2: 100})
+			itemHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100, Baseline: 100})
 			itemCarry := selfWeaponElectricNativeAlloc(t, server.WeaponArmorUpdateData{})
 			init := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{})
 			armor := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 301, ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped | object.FlagEnabled, InvHolder: target, HealthData: itemHP, UpdateData: unsafe.Pointer(itemCarry), InitData: unsafe.Pointer(init), Damage: srv.Types.ByID("NativeChargeArmorDamage").Damage})

@@ -128,7 +128,7 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 		},
 		setHealth: runtime.SetHealth,
 		storeHealthPrev: func(health *HealthData, value uint16) {
-			health.Field2 = value
+			health.Baseline = value
 		},
 		storeHealthGraph: func(update *MonsterUpdateData, index int, value uint16) {
 			update.HealthSamples[index] = value

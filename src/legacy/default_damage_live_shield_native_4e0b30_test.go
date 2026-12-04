@@ -41,7 +41,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			}
 			*player = server.Player{PlayerInd: 7}
 			*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
+			*health = server.HealthData{Cur: 20, Max: 20, Baseline: 20}
 			target.TypeInd, target.ObjClass, target.ObjFlags, target.ObjSubClass = 71, object.ClassMonster, 0, 0x10
 			target.UpdateData, target.HealthData = unsafe.Pointer(update), health
 			source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer, 0

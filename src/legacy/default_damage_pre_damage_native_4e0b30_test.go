@@ -50,8 +50,8 @@ func TestDefaultDamagePreDamageNative4E0B30CDispatcher(t *testing.T) {
 	*player = server.Player{PlayerInd: 7}
 	*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 	*monsterUpdate = server.MonsterUpdateData{}
-	*targetHP = server.HealthData{Cur: 20, Max: 20, Field2: 20}
-	*sourceHP = server.HealthData{Cur: 19, Max: 20, Field2: 20}
+	*targetHP = server.HealthData{Cur: 20, Max: 20, Baseline: 20}
+	*sourceHP = server.HealthData{Cur: 19, Max: 20, Baseline: 20}
 	*initData = server.ModifierInitData{}
 	target.TypeInd, target.ObjClass, target.ObjFlags = 71, object.ClassPlayer, 0
 	target.UpdateData, target.HealthData = unsafe.Pointer(playerUpdate), targetHP

@@ -30,7 +30,7 @@ func bitePrefixFixture4E17B0(t *testing.T, observe bool) (*Object, *Object, *Pla
 	if observe {
 		update.Player.StatusFlags, update.Player.CameraFollowObj = 0x22, source
 	}
-	target.HealthData.Cur, target.HealthData.Field2, target.HealthData.Max = 200, 200, 200
+	target.HealthData.Cur, target.HealthData.Baseline, target.HealthData.Max = 200, 200, 200
 	source.TypeInd, source.PrevPos, source.PosVec = 777, types.Ptf(20, 0), types.Ptf(-20, 0)
 	r := playerDamageRuntime4E17B0(t, sound, new([]int32))
 	r.DamageClear = func(*Object, int32) { t.Fatal("unexpected HP callback") }
@@ -149,7 +149,7 @@ func TestPlayerDamageBitePrefixOrder4E17B0(t *testing.T) {
 						} else {
 							want = append(want, "god", "quest", "buff", "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Baseline: 200, Max: 200}) {
 							t.Fatalf("BITE order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})

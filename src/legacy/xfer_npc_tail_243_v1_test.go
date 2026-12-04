@@ -61,7 +61,7 @@ func npcTailObject243(t *testing.T, mode string, dormant byte, flag8000, namedVo
 	t.Cleanup(freeObj)
 	t.Cleanup(freeUD)
 	t.Cleanup(freeHealth)
-	*health = server.HealthData{Cur: 50, Field2: 22, Max: 75}
+	*health = server.HealthData{Cur: 50, Baseline: 22, Max: 75}
 	*obj = server.Object{
 		ObjClass: object.ClassMonster, ObjSubClass: 0x8381, ObjFlags: 0x1000204,
 		UpdateData: unsafe.Pointer(ud), HealthData: health, Experience: math.Float32frombits(0x47afc800),
@@ -89,7 +89,7 @@ func checkNPCTailState243(t *testing.T, obj *server.Object, version int, mode st
 	if mode == "read" && host && dormant != 0 {
 		wantHealth = [3]uint16{0, 22, 0}
 	}
-	if got := [3]uint16{health.Cur, health.Field2, health.Max}; got != wantHealth {
+	if got := [3]uint16{health.Cur, health.Baseline, health.Max}; got != wantHealth {
 		t.Errorf("health = %v, want %v", got, wantHealth)
 	}
 	wantExperience, wantVoice := uint32(0x47afc800), unsafe.Pointer(nil)
@@ -132,7 +132,7 @@ func checkNPCTailState243(t *testing.T, obj *server.Object, version int, mode st
 	row, err := json.Marshal(map[string]any{
 		"test": t.Name(), "version": version, "mode": mode, "host": host, "dormant": dormant,
 		"flag8000": flag8000, "named_voice": namedVoice,
-		"health": [3]uint16{health.Cur, health.Field2, health.Max}, "field0": ud.CurrentPolygonID, "field361": ud.DefinitionLoadOptions,
+		"health": [3]uint16{health.Cur, health.Baseline, health.Max}, "field0": ud.CurrentPolygonID, "field361": ud.DefinitionLoadOptions,
 		"experience_bits": math.Float32bits(obj.Experience), "subclass_after": uint32(obj.ObjSubClass),
 		"flags_after": uint32(obj.ObjFlags), "voice_after": voiceName, "poison": obj.PoisonLevel,
 	})

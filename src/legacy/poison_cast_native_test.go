@@ -354,7 +354,7 @@ func TestPoisonNativeDefaultBindings(t *testing.T) {
 					if kind == "state-increase" {
 						a.expect(unsafe.Pointer(&target.PoisonLevel), unsafe.Sizeof(target.PoisonLevel), 3)
 						a.expect(unsafe.Pointer(&target.StatusTimer), unsafe.Sizeof(target.StatusTimer), 1000)
-						a.expect(unsafe.Pointer(&health.Field16), unsafe.Sizeof(health.Field16), 91)
+						a.expect(unsafe.Pointer(&health.PoisonAppliedFrame), unsafe.Sizeof(health.PoisonAppliedFrame), 91)
 					} else if targetPlayer != nil {
 						expected := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(targetPlayer)), int(unsafe.Sizeof(*targetPlayer))))
 						player := (*server.Player)(unsafe.Pointer(&expected[0]))

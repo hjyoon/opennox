@@ -19,7 +19,7 @@ func passiveMonsterTestObject547210(t *testing.T) *Object {
 	unit := monsterActionTestObject50A910(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterFemaleNPC | object.MonsterNoTarget | object.MonsterHasSoul)
 	unit.ObjFlags = object.FlagActive | object.FlagEnabled
-	unit.HealthData = &HealthData{Field2: 75}
+	unit.HealthData = &HealthData{Baseline: 75}
 	unit.SpeedBase = 1.95
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
@@ -189,7 +189,7 @@ func TestMonsterMainNative547210PassiveAfterConversationCheck(t *testing.T) {
 	unit.NetCode = 3800
 	unit.XStatusFlags = 0x10
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
-	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
+	unit.HealthData = &HealthData{Cur: 5000, Baseline: 5000, Max: 5000}
 	unit.SpeedBase = 1.9052104
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
@@ -237,7 +237,7 @@ func TestMonsterMainNative547210QuiescentDodgeMonster(t *testing.T) {
 	s.SetFrame(1)
 	unit := passiveMonsterTestObject547210(t)
 	unit.NetCode = 15
-	unit.HealthData = &HealthData{Cur: 8, Max: 8, Field2: 8}
+	unit.HealthData = &HealthData{Cur: 8, Max: 8, Baseline: 8}
 	unit.UpdateDataMonster().Aggression = 0.5
 	unit.UpdateDataMonster().RetreatLevel = 0.25
 	unit.UpdateDataMonster().StatusFlags = object.MonStatusCanDodge
@@ -321,7 +321,7 @@ func TestMonsterMainNative547210RetreatTransition(t *testing.T) {
 	unit.serverHandle = s.handle
 	unit.NetCode = 6
 	unit.ObjSubClass = object.SubClass(object.MonsterMedium | object.MonsterUndead | object.MonsterImmuneFear | object.MonsterHasSoul)
-	unit.HealthData = &HealthData{Cur: 4, Field2: 4, Max: 400}
+	unit.HealthData = &HealthData{Cur: 4, Baseline: 4, Max: 400}
 	unit.SpeedBase = 2.99
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
@@ -502,7 +502,7 @@ func TestMonsterMainNative547210MaidenScriptedMoveRetreat(t *testing.T) {
 	unit.NetCode = 605
 	unit.ObjSubClass = object.SubClass(0x11022)
 	unit.XStatusFlags = 0
-	unit.HealthData = &HealthData{Cur: 11, Field2: 11, Max: 75}
+	unit.HealthData = &HealthData{Cur: 11, Baseline: 11, Max: 75}
 	unit.SpeedBase = 1.95
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 6
@@ -580,7 +580,7 @@ func TestMonsterMainNative547210ConjurerModerateRetreat(t *testing.T) {
 	unit.ObjSubClass = object.SubClass(0x10002)
 	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(1953, 4361)
-	unit.HealthData = &HealthData{Cur: 75, Field2: 74, Max: 5000}
+	unit.HealthData = &HealthData{Cur: 75, Baseline: 74, Max: 5000}
 	unit.SpeedBase = 1.8085278
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
@@ -640,7 +640,7 @@ func TestMonsterMainNative547210ModerateMeleeCombat(t *testing.T) {
 	unit.NetCode = 3816
 	unit.ObjSubClass = object.SubClass(object.MonsterMedium | object.MonsterImmunePoison)
 	unit.PosVec = types.Ptf(4484.5, 2104.5)
-	unit.HealthData = &HealthData{Cur: 12, Field2: 12, Max: 12}
+	unit.HealthData = &HealthData{Cur: 12, Baseline: 12, Max: 12}
 	unit.SpeedBase = 1.8233368
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
@@ -739,7 +739,7 @@ func TestMonsterMainNative547210InjuredMonsterConsumesNeededFood(t *testing.T) {
 			s.SetFrame(672)
 			unit := passiveMonsterTestObject547210(t)
 			unit.NetCode = 16
-			unit.HealthData = &HealthData{Cur: 50, Field2: 100, Max: 100}
+			unit.HealthData = &HealthData{Cur: 50, Baseline: 100, Max: 100}
 			unit.PoisonLevel = tc.poison
 			update := unit.UpdateDataMonster()
 			update.AIStackIndex = 0
@@ -854,7 +854,7 @@ func TestMonsterMainNative547210GuardMoveNearbyEnemyStimulus(t *testing.T) {
 	unit.NewPos = unit.PosVec
 	unit.PrevPos = types.Ptf(4504.5, 2104.5)
 	unit.SpeedBase = 2.4523568
-	unit.HealthData = &HealthData{Cur: 8, Field2: 8, Max: 8}
+	unit.HealthData = &HealthData{Cur: 8, Baseline: 8, Max: 8}
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 2
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_GUARD), Started: 1}
@@ -934,7 +934,7 @@ func TestMonsterMainNative547210RetreatAllowsMovementStatus(t *testing.T) {
 	unit := passiveMonsterTestObject547210(t)
 	unit.serverHandle = s.handle
 	unit.NetCode = 12
-	unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 75}
+	unit.HealthData = &HealthData{Cur: 1, Baseline: 1, Max: 75}
 	update := unit.UpdateDataMonster()
 	update.MonsterDef = &MonsterDef{}
 	update.MoveAttemptFrame = 0
@@ -967,7 +967,7 @@ func TestMonsterMainNative547210PassiveCaster(t *testing.T) {
 	unit := passiveMonsterTestObject547210(t)
 	unit.NetCode = 1
 	unit.ObjSubClass = object.SubClass(object.MonsterMedium | object.MonsterNPC | object.MonsterImmuneFear | object.MonsterHasSoul)
-	unit.HealthData = &HealthData{Cur: 1000, Field2: 1000, Max: 1000}
+	unit.HealthData = &HealthData{Cur: 1000, Baseline: 1000, Max: 1000}
 	unit.InvFirstItem = &Object{}
 	unit.Buffs = 1<<ENCHANT_INVISIBLE | 1<<ENCHANT_SHIELD
 	update := unit.UpdateDataMonster()
@@ -996,7 +996,7 @@ func TestMonsterMainNative547210FullHealthWaitCadence(t *testing.T) {
 	s.SetFrame(16)
 	unit := passiveMonsterTestObject547210(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterSmall | object.MonsterWarcryStun | object.MonsterLookAround)
-	unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 1}
+	unit.HealthData = &HealthData{Cur: 1, Baseline: 1, Max: 1}
 	unit.SpeedBase = 1.7
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_WAIT)
@@ -1028,7 +1028,7 @@ func TestMonsterMainNative547210AmbientIdle(t *testing.T) {
 	unit.NetCode = 5
 	unit.ObjSubClass = object.SubClass(object.MonsterSmall | object.MonsterWarcryStun | object.MonsterLookAround)
 	unit.PosVec = types.Ptf(100, 100)
-	unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 1}
+	unit.HealthData = &HealthData{Cur: 1, Baseline: 1, Max: 1}
 	unit.SpeedBase = 1.35
 	update := unit.UpdateDataMonster()
 	update.Aggression = 0.16
@@ -1071,7 +1071,7 @@ func TestMonsterMainNative547210LowAggressionRandomWalk(t *testing.T) {
 	unit.NetCode = 3816
 	unit.ObjSubClass = object.SubClass(object.MonsterSmall | object.MonsterWarcryStun | object.MonsterLookAround)
 	unit.PosVec = types.Ptf(4484.5, 2104.5)
-	unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 1}
+	unit.HealthData = &HealthData{Cur: 1, Baseline: 1, Max: 1}
 	unit.SpeedBase = 1.2155579
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)
@@ -1223,7 +1223,7 @@ func TestMonsterMainNative547210LoadedScriptedFaceLocation(t *testing.T) {
 	unit.ObjFlags = object.Flags(0x1080204)
 	unit.XStatusFlags = 0x10
 	unit.PosVec = types.Ptf(4441.215, 2049.9827)
-	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
+	unit.HealthData = &HealthData{Cur: 5000, Baseline: 5000, Max: 5000}
 	unit.SpeedBase = 1.8544486
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 1
@@ -1266,7 +1266,7 @@ func TestMonsterMainNative547210RoamTracking(t *testing.T) {
 		unit := passiveMonsterTestObject547210(t)
 		unit.ObjSubClass = object.SubClass(object.MonsterSmall | object.MonsterWarcryStun | object.MonsterLookAround)
 		unit.PosVec.X, unit.PosVec.Y = 100, 200
-		unit.HealthData = &HealthData{Cur: 1, Field2: 1, Max: 1}
+		unit.HealthData = &HealthData{Cur: 1, Baseline: 1, Max: 1}
 		unit.SpeedBase = 1.7
 		update := unit.UpdateDataMonster()
 		update.AIStack[0].Action = uint32(ai.ACTION_ROAM)
@@ -1330,7 +1330,7 @@ func TestMonsterMainNative547210PassiveRetreatRoamTracking(t *testing.T) {
 	unit.ObjSubClass = object.SubClass(object.MonsterMedium | object.MonsterUndead | object.MonsterHasSoul)
 	unit.ObjFlags |= object.FlagEnabled
 	unit.PosVec = types.Ptf(400, 500)
-	unit.HealthData = &HealthData{Cur: 5, Field2: 4, Max: 400}
+	unit.HealthData = &HealthData{Cur: 5, Baseline: 4, Max: 400}
 	unit.SpeedBase = 2.99
 	update := unit.UpdateDataMonster()
 	update.Aggression = 0
@@ -1382,7 +1382,7 @@ func TestMonsterMainNative547210MaidenFrustrationWait(t *testing.T) {
 	unit.PosVec = types.Ptf(1121.1504, 3458.7422)
 	unit.SpeedCur = 1.95
 	unit.SpeedBase = 1.95
-	unit.HealthData = &HealthData{Cur: 11, Field2: 11, Max: 75}
+	unit.HealthData = &HealthData{Cur: 11, Baseline: 11, Max: 75}
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 6
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.DEPENDENCY_NOT_CORNERED)}
@@ -1516,7 +1516,7 @@ func TestMonsterMainNative547210PassiveRetreatWait(t *testing.T) {
 	s.SetTickRate(30)
 	s.SetFrame(92)
 	unit := passiveMonsterTestObject547210(t)
-	unit.HealthData = &HealthData{Cur: 5, Field2: 5, Max: 400}
+	unit.HealthData = &HealthData{Cur: 5, Baseline: 5, Max: 400}
 	update := unit.UpdateDataMonster()
 	update.Aggression = 0
 	update.RetreatLevel = 0.07
@@ -1553,7 +1553,7 @@ func TestMonsterMainNative547210ConversationNPCSoundWait(t *testing.T) {
 	unit := passiveMonsterTestObject547210(t)
 	unit.ObjSubClass = object.SubClass(0x10002)
 	unit.XStatusFlags = 0x10
-	unit.HealthData = &HealthData{Cur: 5000, Field2: 5000, Max: 5000}
+	unit.HealthData = &HealthData{Cur: 5000, Baseline: 5000, Max: 5000}
 	unit.SpeedBase = 1.9052104
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 3
@@ -1833,7 +1833,7 @@ func TestMonsterMainPassiveShopkeeper547210RejectsActiveBranches(t *testing.T) {
 		{name: "armor", setup: func(_ *Object, update *MonsterUpdateData) { update.ArmorEquipFlags = 0x1000000 }},
 		{name: "dodge definition", setup: func(_ *Object, update *MonsterUpdateData) { update.MonsterDef.StatusFlags92 = 8 }},
 		{name: "missing definition", setup: func(_ *Object, update *MonsterUpdateData) { update.MonsterDef = nil }},
-		{name: "hungry", setup: func(unit *Object, _ *MonsterUpdateData) { unit.HealthData.Field2 = 1 }},
+		{name: "hungry", setup: func(unit *Object, _ *MonsterUpdateData) { unit.HealthData.Baseline = 1 }},
 		{name: "injured", setup: func(unit *Object, _ *MonsterUpdateData) { unit.HealthData = &HealthData{Cur: 4, Max: 5} }},
 	}
 	for _, tc := range tests {

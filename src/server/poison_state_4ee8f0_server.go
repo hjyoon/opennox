@@ -39,7 +39,7 @@ func poisonClearNativeHooks4EE8F0(
 			return unit.HealthData
 		},
 		clearHealthFrame: func(health *HealthData) {
-			health.Field16 = 0
+			health.PoisonAppliedFrame = 0
 		},
 		loadClass: func(unit *Object) uint32 {
 			return uint32(unit.ObjClass)
@@ -91,7 +91,7 @@ func setPoisonNative4EEA90(unit *Object, value int32, deps poisonStateNativeDeps
 		},
 		frame: deps.frame,
 		storeHealthFrame: func(health *HealthData, frame uint32) {
-			health.Field16 = frame
+			health.PoisonAppliedFrame = frame
 		},
 		loadClass: func(unit *Object) uint32 {
 			return uint32(unit.ObjClass)

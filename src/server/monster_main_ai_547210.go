@@ -268,7 +268,7 @@ func (s *Server) monsterMainPassiveRetreatRoamTrackingRuntime547210(unit *Object
 		return false
 	}
 	health := unit.HealthData
-	if health == nil || health.Cur < health.Field2 {
+	if health == nil || health.Cur < health.Baseline {
 		return false
 	}
 	dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
@@ -596,7 +596,7 @@ func (s *Server) monsterMainPassiveCasterNoop547210(unit *Object, update *Monste
 		return false
 	}
 	health := unit.HealthData
-	if health == nil || health.Cur < health.Field2 {
+	if health == nil || health.Cur < health.Baseline {
 		return false
 	}
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
@@ -679,7 +679,7 @@ func (s *Server) monsterMainScriptedFaceNoop547210(unit *Object, update *Monster
 		return false
 	}
 	health := unit.HealthData
-	if health == nil || health.Cur < health.Field2 {
+	if health == nil || health.Cur < health.Baseline {
 		return false
 	}
 	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
@@ -787,7 +787,7 @@ func (s *Server) monsterMainDialogNoop547210(unit *Object, update *MonsterUpdate
 		return false
 	}
 	health := unit.HealthData
-	return health != nil && health.Cur >= health.Field2 &&
+	return health != nil && health.Cur >= health.Baseline &&
 		(health.Max == 0 || unit.SpeedBase < 0.0099999998 ||
 			float64(health.Cur)/float64(health.Max) > float64(update.RetreatLevel))
 }
@@ -1016,7 +1016,7 @@ func (s *Server) MonsterMainPassiveShopkeeper547210(unit *Object) bool {
 		return false
 	}
 	health := unit.HealthData
-	if health == nil || health.Cur < health.Field2 || health.Max != 0 && health.Cur < health.Max {
+	if health == nil || health.Cur < health.Baseline || health.Max != 0 && health.Cur < health.Max {
 		return false
 	}
 	return true

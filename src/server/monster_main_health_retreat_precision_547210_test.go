@@ -86,7 +86,7 @@ func monsterHealthRetreatNativeFixture547807(t *testing.T) (*Server, *Object, *M
 
 func monsterHealthRetreatAssertNative547807(t *testing.T, s *Server, unit *Object, update *MonsterUpdateData, cur, maximum uint16, threshold float32, fullEntry bool) {
 	t.Helper()
-	*unit.HealthData = HealthData{Cur: cur, Field2: 0x1234, Max: maximum, field6: 0x5678}
+	*unit.HealthData = HealthData{Cur: cur, Baseline: 0x1234, Max: maximum, maxHealthPadding: 0x5678}
 	*update = MonsterUpdateData{AIStackIndex: 0, InversionReadyFrame: 102, RetreatLevel: threshold, SoundSet: update.SoundSet}
 	update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 	s.AI.StackChanged = false

@@ -615,7 +615,7 @@ func (f *e2eSpellUnitMatrixFixture) observePoisonHit() {
 		return
 	}
 	marker, kind, _ := e2eSpellUnitMatrixMarker(p.target)
-	if p.target.HealthData.Cur != p.health-1 || p.target.PoisonLevel != p.power || p.target.DamageFrame != p.firstTick || p.target.HealthData.Field16 != p.applied ||
+	if p.target.HealthData.Cur != p.health-1 || p.target.PoisonLevel != p.power || p.target.DamageFrame != p.firstTick || p.target.HealthData.PoisonAppliedFrame != p.applied ||
 		p.target.DamageSource != nil || p.target.DamageType != uint32(object.DamagePoison) || p.target.DamageOrigin != (types.Pointf{}) || marker != 2 || kind != uint32(object.DamagePoison) {
 		e2eError(fmt.Errorf("spell matrix Poison DOT mismatch: %s->%s HP=%d->%d frame=%d/%d marker=%d/%d", f.from, f.to, p.health, p.target.HealthData.Cur, p.target.DamageFrame, p.firstTick, marker, kind))
 		return
@@ -869,7 +869,7 @@ func (f *e2eSpellUnitMatrixFixture) cleanup() {
 		f.poison.active = false
 		// Ordinary cure is cleanup only, after real application/DOT/client HP.
 		noxServer.Server.RemovePoison4EE9D0(f.target)
-		if f.target.PoisonLevel != 0 || f.target.HealthData.Field16 != 0 {
+		if f.target.PoisonLevel != 0 || f.target.HealthData.PoisonAppliedFrame != 0 {
 			e2eError(fmt.Errorf("spell matrix ordinary poison cure failed"))
 			return
 		}

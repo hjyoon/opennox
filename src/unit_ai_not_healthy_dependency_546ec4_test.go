@@ -30,7 +30,7 @@ func aiNotHealthyReferenceFraction546EC4(current, maximum uint16) float64 {
 
 func aiNotHealthyCheckFractionModel546EC4(t *testing.T, current, maximum uint16) {
 	t.Helper()
-	health := server.HealthData{Cur: current, Max: maximum, Field2: 0xabcd, Field16: 0x12345678}
+	health := server.HealthData{Cur: current, Max: maximum, Baseline: 0xabcd, PoisonAppliedFrame: 0x12345678}
 	before := health
 	want := aiNotHealthyReferenceFraction546EC4(current, maximum)
 	got := aiDependencyHealthFraction546EC4(&health)
@@ -109,7 +109,7 @@ func TestAINotHealthyDependency546EC4MissingInputFaultPrefix(t *testing.T) {
 		{name: "nil-update-after-zero-max-fallback", noUpdate: true, maxZero: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			*health = server.HealthData{Cur: 24, Max: 80, Field2: 0xabcd, Field16: 0x12345678}
+			*health = server.HealthData{Cur: 24, Max: 80, Baseline: 0xabcd, PoisonAppliedFrame: 0x12345678}
 			if tc.maxZero {
 				health.Max = 0
 			}
@@ -148,7 +148,7 @@ func TestAINotHealthyDependency546EC4CachedUpdateAndLiveHealth(t *testing.T) {
 	cached.ResumeLevel = math.Float32frombits(0x3e99999a)
 	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{ResumeLevel: 0, HeardSoundID: 91, HeardSoundFrame: 92})
 	t.Cleanup(freeOther)
-	replacement, freeReplacement := alloc.NewHigh(server.HealthData{Cur: 45, Max: 150, Field2: 0xabcd, Field16: 0x12345678})
+	replacement, freeReplacement := alloc.NewHigh(server.HealthData{Cur: 45, Max: 150, Baseline: 0xabcd, PoisonAppliedFrame: 0x12345678})
 	t.Cleanup(freeReplacement)
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(other), unsafe.Pointer(replacement)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {

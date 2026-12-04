@@ -22,7 +22,7 @@ func nox_xxx_monsterCreateFn_54C480(u *server.Object) {
 		h := u.HealthData
 		u.Experience = float32(def.Experience64)
 		h.Cur = uint16(def.Health68)
-		h.Field2 = uint16(def.Health68)
+		h.Baseline = uint16(def.Health68)
 		h.Max = uint16(def.Health68)
 		speed := float64(def.Speed76) / 32
 		u.SpeedBase = float32(speed)

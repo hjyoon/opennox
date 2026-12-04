@@ -13,7 +13,7 @@ func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	srv := new(Server)
 	definition := &MonsterDef{HealthQuest72: 25}
 	update := &MonsterUpdateData{MonsterDef: definition, SpellDeathRayFlags: 1234, SpellAimAccuracy: 0.75}
-	health := &HealthData{Cur: 7, Max: 9, Field2: 0x1234}
+	health := &HealthData{Cur: 7, Max: 9, Baseline: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
 	marker, reward := new(Object), new(Object)
 	position := &types.Pointf{X: 41, Y: 43}
@@ -72,7 +72,7 @@ func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 		trace = append(trace, "free")
 	}
 	questNecroSpawn51A7A0(h)
-	if health.Cur != 37 || health.Max != 38 || health.Field2 != 0x1234 || update.MonsterDef != definition ||
+	if health.Cur != 37 || health.Max != 38 || health.Baseline != 0x1234 || update.MonsterDef != definition ||
 		update.InitialAction != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
 		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.SpellPower != 1 || update.SpellInversionFlags != 0x08000000 ||
 		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 1234 || update.SpellAimAccuracy != 0.75 ||

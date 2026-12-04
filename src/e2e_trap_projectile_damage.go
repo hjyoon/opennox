@@ -418,7 +418,7 @@ func (f *e2eTrapProjectileFixture) observe() {
 				e2eError(fmt.Errorf("Polyp cloud did not apply stock 3..10 damage + dose one: loss=%d dose=%d source=%p expected-cloud=%p frame=%d", f.damage, f.unit.PoisonLevel, f.unit.DamageSource, f.projectile, f.unit.DamageFrame))
 				return
 			}
-			f.poisonApplied = f.unit.HealthData.Field16
+			f.poisonApplied = f.unit.HealthData.PoisonAppliedFrame
 			var ok bool
 			f.poisonFirst, ok = e2ePoisonFirstTick(f.poisonApplied, 1)
 			if !ok {
@@ -440,7 +440,7 @@ func (f *e2eTrapProjectileFixture) observe() {
 	}
 	if f.kind == "Polyp" && f.hit && !f.dot {
 		want, dot, ok := e2eTrapProjectilePoisonHP(f.poisonApplied, noxServer.Frame(), noxServer.TickRate(), f.unit.HealthData.Max, f.health-uint16(f.damage), f.victim == "player")
-		if !ok || f.unit.HealthData.Cur != want || f.unit.PoisonLevel != 1 || f.unit.HealthData.Field16 != f.poisonApplied {
+		if !ok || f.unit.HealthData.Cur != want || f.unit.PoisonLevel != 1 || f.unit.HealthData.PoisonAppliedFrame != f.poisonApplied {
 			e2eError(fmt.Errorf("Polyp natural regen/DOT HP mismatch: target=%s HP=%d/%d frame=%d applied=%d first=%d", f.victim, f.unit.HealthData.Cur, want, noxServer.Frame(), f.poisonApplied, f.poisonFirst))
 			return
 		}

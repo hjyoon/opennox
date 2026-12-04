@@ -129,7 +129,7 @@ func killableRun528190(t *testing.T, path int, fault bool) {
 			for i := range unsafe.Slice((*byte)(unsafe.Pointer(hp)), int(unsafe.Sizeof(*hp))) {
 				unsafe.Slice((*byte)(unsafe.Pointer(hp)), int(unsafe.Sizeof(*hp)))[i] = 0xa5
 			}
-			hp.Cur, hp.Field2, hp.Max = row.Input.Cur, row.Input.Middle, row.Input.Max
+			hp.Cur, hp.Baseline, hp.Max = row.Input.Cur, row.Input.Middle, row.Input.Max
 			*(*uint16)(unsafe.Add(unsafe.Pointer(hp), 6)) = row.Input.Tail
 			u := &g.Value
 			u.ObjClass = object.Class(row.Input.Class)

@@ -76,7 +76,7 @@ func TestPlayerDamagePossessionElectricNative4E17B0(t *testing.T) {
 					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, DamageCarryBits: math.Float32bits(0.5), LastHitKind: 99, LastHitCode: 77}
 					*sourcePlayer = server.Player{PlayerInd: 8}
 					*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
-					*health = server.HealthData{Cur: 60, Max: 60, Field2: 60}
+					*health = server.HealthData{Cur: 60, Max: 60, Baseline: 60}
 					target.ObjClass, target.UpdateData, target.HealthData, target.Material = object.ClassPlayer, unsafe.Pointer(ud), health, 0x4000
 					source.ObjClass, source.ObjSubClass, source.UpdateData = object.ClassMonster, 0x11012, unsafe.Pointer(sourceUD)
 					if playerSource {

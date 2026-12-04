@@ -14,7 +14,7 @@ func unusedHealthLinksResetNativeWithState4EE390(state *healthLinksState4EE390, 
 			if previous != nil {
 				panic("GAME.EXE 004EE390 attempted a native pointer store into the ABI32 previous link")
 			}
-			health.field12 = 0
+			health.listPrevPE32 = 0
 			if state != nil {
 				state.storePrevious(health, nil)
 			}
@@ -23,7 +23,7 @@ func unusedHealthLinksResetNativeWithState4EE390(state *healthLinksState4EE390, 
 			if next != nil {
 				panic("GAME.EXE 004EE390 attempted a native pointer store into the ABI32 next link")
 			}
-			health.field8 = 0
+			health.listNextPE32 = 0
 			if state != nil {
 				state.storeNext(health, nil)
 			}

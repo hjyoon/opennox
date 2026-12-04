@@ -278,7 +278,7 @@ func TestCurePoisonCast52CDB0NativeStateMessageAndActualAudio(t *testing.T) {
 			defer freeHealth()
 			arg, freeArg := alloc.NewHigh(SpellAcceptArg{})
 			defer freeArg()
-			*health = HealthData{Cur: 77, Max: 80, Field16: 91}
+			*health = HealthData{Cur: 77, Max: 80, PoisonAppliedFrame: 91}
 			*target = Object{HealthData: health, PoisonLevel: 3, StatusTimer: 1234, ObjFlags: object.FlagDestroyed}
 			*arg = SpellAcceptArg{Obj: target, Pos: types.Ptf(-1000, 2000)}
 			if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -308,7 +308,7 @@ func TestCurePoisonCast52CDB0NativeStateMessageAndActualAudio(t *testing.T) {
 			if power < 3 {
 				wantPoison, wantFrame = uint8(3)-uint8(power), 91
 			}
-			if got != 1 || messages != 1 || target.PoisonLevel != wantPoison || health.Field16 != wantFrame || health.Cur != 77 || health.Max != 80 || target.StatusTimer != 1234 || arg.Pos != types.Ptf(-1000, 2000) || len(s.Audio.delayedObj) != 1 {
+			if got != 1 || messages != 1 || target.PoisonLevel != wantPoison || health.PoisonAppliedFrame != wantFrame || health.Cur != 77 || health.Max != 80 || target.StatusTimer != 1234 || arg.Pos != types.Ptf(-1000, 2000) || len(s.Audio.delayedObj) != 1 {
 				t.Fatalf("native state/result=%d target=%+v health=%+v arg=%+v audio=%+v", got, target, health, arg, s.Audio.delayedObj)
 			}
 			if event := s.Audio.delayedObj[0]; event.ID != sound.SoundCurePoisonEffect || event.Obj != replacement || event.Kind != 0 || event.Code != 0 {

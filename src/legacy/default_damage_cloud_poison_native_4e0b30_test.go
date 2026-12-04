@@ -48,7 +48,7 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 					*npcUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.25)}
 					*player = server.Player{PlayerInd: 9}
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-					*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+					*health = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = 71, object.ClassMonster, object.SubClass(subclass), 0, 0x4000
 					v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
 					v.Buffs = 1<<22 | 1<<26
@@ -91,7 +91,7 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 						!ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
 						t.Fatalf("native poison tail attribution=%p frame=%d latch=%d/%d status=%x", v.DamageSource, v.DamageFrame, ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 					}
-					if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 ||
+					if health.Cur != wantHP || health.Baseline != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 ||
 						*a != beforeSource || *w != beforeCloud || *player != beforePlayer || *playerUD != beforePlayerUD || npcUD.DamageCarryBits != math.Float32bits(0.25) || npcUD.ElectricHitTicks != 66 ||
 						!v.HasEnchant(22) || !v.HasEnchant(26) {
 						t.Fatalf("native cloud poison HP=%d want=%d", health.Cur, wantHP)

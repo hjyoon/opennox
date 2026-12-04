@@ -463,15 +463,15 @@ func TestObjectNullableGettersCMatchGAMEEXEContract(t *testing.T) {
 	defer freeAdjacent()
 
 	obj := &server.Object{
-		IDPtr:    id,
-		TypeInd:  0xFEDC,
-		Field1_2: 0x2468,
-		Worth:    0x13579BDF,
-		NetCode:  0x89ABCDEF,
-		Extent:   0x10203040,
-		Init:     adjacent,
-		InitData: initData,
-		Collide:  adjacent,
+		IDPtr:            id,
+		TypeInd:          0xFEDC,
+		TypeIndexPadding: 0x2468,
+		Worth:            0x13579BDF,
+		NetCode:          0x89ABCDEF,
+		Extent:           0x10203040,
+		Init:             adjacent,
+		InitData:         initData,
+		Collide:          adjacent,
 	}
 	objectInitDataSizeByTypeInd = func(ind int) *server.ObjectType {
 		lookups++
@@ -499,7 +499,7 @@ func TestObjectNullableGettersCMatchGAMEEXEContract(t *testing.T) {
 	if lookups != 1 {
 		t.Fatalf("non-nil object performed %d type lookups, want 1", lookups)
 	}
-	if obj.IDPtr != id || obj.TypeInd != 0xFEDC || obj.Field1_2 != 0x2468 ||
+	if obj.IDPtr != id || obj.TypeInd != 0xFEDC || obj.TypeIndexPadding != 0x2468 ||
 		obj.Worth != 0x13579BDF || obj.NetCode != 0x89ABCDEF || obj.Extent != 0x10203040 ||
 		obj.Init != adjacent || obj.InitData != initData || obj.Collide != adjacent {
 		t.Fatal("nullable getter modified the object or an adjacent field")
@@ -521,7 +521,7 @@ func TestObjectHasSyncDataCWrapperPreservesWidth(t *testing.T) {
 
 	obj := &server.Object{
 		TypeInd:            0xFEDC,
-		Field1_2:           0x2468,
+		TypeIndexPadding:   0x2468,
 		LifetimeStartFrame: 0x13579BDF,
 		StateFrame:         0x89ABCDEF,
 	}
@@ -543,7 +543,7 @@ func TestObjectHasSyncDataCWrapperPreservesWidth(t *testing.T) {
 	if len(keys) != 2 || keys[0] != ^uint32(0) || keys[1] != 0x80000000 {
 		t.Fatalf("keys across CGo: got %#v, want [%#x %#x]", keys, ^uint32(0), uint32(0x80000000))
 	}
-	if obj.TypeInd != 0xFEDC || obj.Field1_2 != 0x2468 || obj.LifetimeStartFrame != 0x13579BDF || obj.StateFrame != 0x89ABCDEF {
+	if obj.TypeInd != 0xFEDC || obj.TypeIndexPadding != 0x2468 || obj.LifetimeStartFrame != 0x13579BDF || obj.StateFrame != 0x89ABCDEF {
 		t.Fatal("C wrapper modified the object or an adjacent field")
 	}
 }

@@ -177,7 +177,7 @@ func TestCreatureStatusPacketsKeepHealthOrderingAndMetadata(t *testing.T) {
 	}
 	health, freeHealth := alloc.NewHigh(server.HealthData{})
 	t.Cleanup(freeHealth)
-	*health = server.HealthData{Cur: 0x5123, Field2: 0xcafe, Max: 0x7a99}
+	*health = server.HealthData{Cur: 0x5123, Baseline: 0xcafe, Max: 0x7a99}
 	creature.HealthData = health
 	healthPacket := []byte{0xdd, 0x45, 0x23, 0x23, 0x51, 0x99, 0x7a}
 	for i, tc := range []struct {

@@ -29,7 +29,7 @@ func TestNPCScriptHits244V1Matrix(t *testing.T) {
 						t.Run(fmt.Sprintf("type-%d/raw-%d/armor-%g/carry-%g/quest-%t-%g", typ, raw, absorption, carry, mode.quest, mode.scale), func(t *testing.T) {
 							npc := damageMeleeUnitFixture4E17B0(t, false)
 							npc.TypeInd, npc.ObjClass, npc.ObjSubClass, npc.ObjFlags = 1343, 2097154, 69650, 16777732
-							*npc.HealthData = HealthData{Cur: 1000, Field2: 1000, Max: 1000}
+							*npc.HealthData = HealthData{Cur: 1000, Baseline: 1000, Max: 1000}
 							ud := npc.UpdateDataMonster()
 							ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(carry)
 							ud.LastHitKind, ud.LastHitCode = 99, 77

@@ -48,7 +48,7 @@ func TestDefaultDamagePlayerArmedExplosionNative4E0B30(t *testing.T) {
 					*info, *ainfo = server.Player{PlayerInd: 9}, server.Player{PlayerInd: 10}
 					*u = server.PlayerUpdateData{Player: info, State: server.PlayerState13, LastHitKind: 99, LastHitCode: 77, DamageCarryBits: math.Float32bits(.125), ArmorAbsorptionBits: math.Float32bits(.5)}
 					*apu = server.PlayerUpdateData{Player: ainfo, State: server.PlayerState13}
-					*hp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}
+					*hp = server.HealthData{Cur: 2000, Max: 2000, Baseline: 2000}
 					v.TypeInd, v.ObjClass, v.ObjFlags, v.Material = 713, object.Class(2621444), object.Flags(16777732), 0x4000
 					v.UpdateData, v.HealthData, v.Damage = unsafe.Pointer(u), hp, srv.Types.ByID("NativePlayerArmedExplosionDefault").Damage
 					a.TypeInd, a.ObjClass, a.ObjSubClass, a.ObjFlags, a.UpdateData = 1343, object.Class(2097154), 69778, object.Flags(16777732), unsafe.Pointer(au)
@@ -83,7 +83,7 @@ func TestDefaultDamagePlayerArmedExplosionNative4E0B30(t *testing.T) {
 						if invulnerable {
 							want = 2000
 						}
-						if !objectDamageDispatchCallNative(v, a, w, 3, object.DamageExplosion) || hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || *u != before || *w != beforeW || *apu != beforeAPU {
+						if !objectDamageDispatchCallNative(v, a, w, 3, object.DamageExplosion) || hp.Cur != want || hp.Max != 2000 || hp.Baseline != 2000 || *u != before || *w != beforeW || *apu != beforeAPU {
 							t.Fatalf("actual C EXPLOSION hit=%d HP=%d/%d or independent prefix changed", hit, hp.Cur, want)
 						}
 						if !invulnerable {

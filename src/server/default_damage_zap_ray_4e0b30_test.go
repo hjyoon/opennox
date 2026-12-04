@@ -19,7 +19,7 @@ func defaultDamageZapRayFixture4E0B30(t *testing.T, owner string, subclass uint3
 	t.Helper()
 	target = damageMeleeUnitFixture4E17B0(t, false)
 	target.ObjSubClass = object.SubClass(subclass)
-	target.HealthData = &HealthData{Cur: 2000, Field2: 2000, Max: 2000}
+	target.HealthData = &HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 	*target.UpdateDataMonster() = MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
 	ray = &Object{TypeInd: 801, ObjClass: object.ClassLight | object.ClassSimple | object.ClassImmobile | object.ClassVisibleEnable,
 		PrevPos: types.Ptf(44, 7), PosVec: types.Ptf(10, 20)}

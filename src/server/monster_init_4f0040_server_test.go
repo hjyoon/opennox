@@ -114,7 +114,7 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"MonsterDef.MeleeAttackRange112", unsafe.Offsetof(MonsterDef{}.MeleeAttackRange112), 112},
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
 		{"HealthData.Cur", unsafe.Offsetof(HealthData{}.Cur), 0},
-		{"HealthData.Field2", unsafe.Offsetof(HealthData{}.Field2), 2},
+		{"HealthData.Baseline", unsafe.Offsetof(HealthData{}.Baseline), 2},
 		{"HealthData.Max", unsafe.Offsetof(HealthData{}.Max), 4},
 	}
 	for _, check := range checks {
@@ -160,7 +160,7 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 		Color: colors,
 	}
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-	health := &HealthData{Cur: 100, Field2: 1, Max: 100}
+	health := &HealthData{Cur: 100, Baseline: 1, Max: 100}
 	unit := &Object{
 		TypeInd:     7,
 		ObjClass:    object.ClassMonster,
@@ -188,7 +188,7 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 		},
 	})
 
-	if healthCalls != 1 || health.Cur != 150 || health.Field2 != 150 {
+	if healthCalls != 1 || health.Cur != 150 || health.Baseline != 150 {
 		t.Fatalf("health calls/state = %d/%+v", healthCalls, health)
 	}
 	for index, value := range update.HealthSamples {

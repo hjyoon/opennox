@@ -69,7 +69,7 @@ func TestPlayerDamageSelfMissileFlameNative4E17B0(t *testing.T) {
 				}
 				*p = server.Player{PlayerInd: 7}
 				*u = server.PlayerUpdateData{Player: p, State: server.PlayerState13, LastHitKind: 99, LastHitCode: 77, DamageCarryBits: math.Float32bits(.4)}
-				*h = server.HealthData{Cur: 400, Max: 400, Field2: 400}
+				*h = server.HealthData{Cur: 400, Max: 400, Baseline: 400}
 				v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = 713, 2621444, 0, 16777732
 				v.UpdateData, v.HealthData, v.Material = unsafe.Pointer(u), h, 0x4000
 				w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags = 694, 2621441, 1, 553665028

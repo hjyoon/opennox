@@ -22,7 +22,7 @@ func defaultDamagePoisonFixture4E0B30(t *testing.T, subclass object.SubClass) *O
 	health, freeHealth := alloc.NewHigh(HealthData{})
 	t.Cleanup(freeHealth)
 	*update = MonsterUpdateData{LastHitKind: 99, LastHitCode: 91, DamageCarryBits: math.Float32bits(0.25)}
-	*health = HealthData{Cur: 20, Max: 20, Field2: 20}
+	*health = HealthData{Cur: 20, Max: 20, Baseline: 20}
 	*target = Object{ObjClass: object.ClassMonster, ObjSubClass: subclass,
 		UpdateData: unsafe.Pointer(update), HealthData: health,
 		DamageOrigin: types.Ptf(31, 47), DamageFrame: 77,

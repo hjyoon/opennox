@@ -54,8 +54,8 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 						*npcUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.25)}
 						*player = server.Player{PlayerInd: 9}
 						*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-						*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
-						*armorHealth = server.HealthData{Cur: 50, Field2: 50, Max: 50}
+						*health = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
+						*armorHealth = server.HealthData{Cur: 50, Baseline: 50, Max: 50}
 						v.TypeInd, v.ObjClass, v.ObjSubClass, v.Material = 71, object.ClassMonster, 0x11012, 0x4000
 						if immune {
 							v.ObjSubClass |= 0x200
@@ -96,7 +96,7 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 						if immune {
 							wantHP = 2000
 						}
-						if health.Cur != wantHP || health.Field2 != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ArmorAbsorptionBits != math.Float32bits(0.9) || ud.ElectricHitTicks != 88 || *a != beforeSource || *w != beforeCloud || *armor != beforeArmor || *armorHealth != beforeArmorHealth || *player != beforePlayer || *playerUD != beforePlayerUD {
+						if health.Cur != wantHP || health.Baseline != 2000 || health.Max != 2000 || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ArmorAbsorptionBits != math.Float32bits(0.9) || ud.ElectricHitTicks != 88 || *a != beforeSource || *w != beforeCloud || *armor != beforeArmor || *armorHealth != beforeArmorHealth || *player != beforePlayer || *playerUD != beforePlayerUD {
 							t.Fatalf("native NPC cloud HP=%d want=%d armor=%d", health.Cur, wantHP, armorHealth.Cur)
 						}
 						if immune {

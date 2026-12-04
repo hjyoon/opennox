@@ -43,7 +43,7 @@ func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
 		}
 		legacy.Nox_xxx_updateFallLogic_51B870(obj.SObj())
 		if h := obj.HealthData; h != nil {
-			h.Field2 = h.Cur
+			h.Baseline = h.Cur
 		}
 		obj.ObjFlags &^= object.FlagOnObject
 		dxr := fabs(obj.NewPos.X - obj.PosVec.X)

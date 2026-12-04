@@ -94,7 +94,7 @@ func TestActivatePoisonPrecisionOriginal4EE7E0Native(t *testing.T) {
 			if want.Input.Player {
 				unit.ObjClass = object.ClassPlayer
 			}
-			*health = HealthData{Cur: 20, Max: 20, Field16: 77}
+			*health = HealthData{Cur: 20, Max: 20, PoisonAppliedFrame: 77}
 			*update = PlayerUpdateData{Player: info}
 			*item = Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(init)}
 			if want.Input.ModifierBits != nil {
@@ -129,7 +129,7 @@ func TestActivatePoisonPrecisionOriginal4EE7E0Native(t *testing.T) {
 			watch(unsafe.Pointer(token), unsafe.Sizeof(*token))
 			for i := range frames {
 				if frames[i].p == unsafe.Pointer(health) {
-					start := unsafe.Offsetof(health.Field16)
+					start := unsafe.Offsetof(health.PoisonAppliedFrame)
 					for j := start; j < start+4; j++ {
 						frames[i].allowed[j] = true
 					}
@@ -194,8 +194,8 @@ func TestActivatePoisonPrecisionOriginal4EE7E0Native(t *testing.T) {
 			result := activatePoisonNative4EE7E0(unit, 1, 3, deps)
 			scaled := activatePoisonScaleProtection4EE7E0(protection)
 			threshold := activatePoisonRound4EE7E0(scaled)
-			if math.Float32bits(scaled) != want.ScaledBits || threshold != want.Threshold || result != want.Result || health.Field16 != want.HealthFrame || !slices.Equal(events, want.Services) {
-				t.Errorf("original poison mismatch scaled=%08x/%08x threshold=%d/%d result=%d/%d frame=%d/%d services=%+v want=%+v", math.Float32bits(scaled), want.ScaledBits, threshold, want.Threshold, result, want.Result, health.Field16, want.HealthFrame, events, want.Services)
+			if math.Float32bits(scaled) != want.ScaledBits || threshold != want.Threshold || result != want.Result || health.PoisonAppliedFrame != want.HealthFrame || !slices.Equal(events, want.Services) {
+				t.Errorf("original poison mismatch scaled=%08x/%08x threshold=%d/%d result=%d/%d frame=%d/%d services=%+v want=%+v", math.Float32bits(scaled), want.ScaledBits, threshold, want.Threshold, result, want.Result, health.PoisonAppliedFrame, want.HealthFrame, events, want.Services)
 			}
 		})
 	}

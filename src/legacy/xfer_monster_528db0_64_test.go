@@ -69,12 +69,12 @@ func TestMonsterXferTail528DB0DormantHealth(t *testing.T) {
 			defer cf.Close()
 
 			update := new(server.MonsterUpdateData)
-			health := &server.HealthData{Cur: 99, Field2: 22, Max: 75}
+			health := &server.HealthData{Cur: 99, Baseline: 22, Max: 75}
 			unit := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), HealthData: health}
 			if err := monsterXferTail528DB0(cf, unit, 64); err != nil {
 				t.Fatal(err)
 			}
-			if *health != (server.HealthData{Cur: tc.wantCur, Field2: 22, Max: tc.wantMax}) {
+			if *health != (server.HealthData{Cur: tc.wantCur, Baseline: 22, Max: tc.wantMax}) {
 				t.Fatalf("health = %v, want Cur=%d Field2=22 Max=%d", health, tc.wantCur, tc.wantMax)
 			}
 			if update.DefinitionLoadOptions != uint32(tc.dormant)<<8|4 || update.CurrentPolygonID != 0x12345678 {

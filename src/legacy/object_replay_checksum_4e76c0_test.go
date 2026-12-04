@@ -115,9 +115,9 @@ func TestObjectReplayChecksum4E7700FieldWidths(t *testing.T) {
 		{name: "buffs", set: func(v *objectReplayChecksumInput4E7700) { v.buffs = 0x85858585 }, want: 0x85858585},
 		{name: "outer rectangle visit generation", set: func(v *objectReplayChecksumInput4E7700) { v.outerRectVisitGeneration = 0x62626262 }, want: 0x62626262},
 		{name: "health max word", set: func(v *objectReplayChecksumInput4E7700) { v.healthPresent, v.healthMax = true, 0x8001 }, want: 0x8001},
-		{name: "health field two word", set: func(v *objectReplayChecksumInput4E7700) { v.healthPresent, v.healthField2 = true, 0x9002 }, want: 0x9002},
+		{name: "health baseline word", set: func(v *objectReplayChecksumInput4E7700) { v.healthPresent, v.healthBaseline = true, 0x9002 }, want: 0x9002},
 		{name: "health current word", set: func(v *objectReplayChecksumInput4E7700) { v.healthPresent, v.healthCur = true, 0xa003 }, want: 0xa003},
-		{name: "absent health ignores words", set: func(v *objectReplayChecksumInput4E7700) { v.healthMax, v.healthField2, v.healthCur = 1, 2, 4 }, want: 0},
+		{name: "absent health ignores words", set: func(v *objectReplayChecksumInput4E7700) { v.healthMax, v.healthBaseline, v.healthCur = 1, 2, 4 }, want: 0},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

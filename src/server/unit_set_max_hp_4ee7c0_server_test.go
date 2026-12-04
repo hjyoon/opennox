@@ -22,7 +22,7 @@ func TestUnitSetMaxHP4EE7C0NativeLayouts(t *testing.T) {
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealth},
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
 		{"HealthData.Cur", unsafe.Offsetof(HealthData{}.Cur), 0},
-		{"HealthData.Field2", unsafe.Offsetof(HealthData{}.Field2), 2},
+		{"HealthData.Baseline", unsafe.Offsetof(HealthData{}.Baseline), 2},
 		{"HealthData.Max", unsafe.Offsetof(HealthData{}.Max), 4},
 		{"HP width", unsafe.Sizeof(uint16(0)), 2},
 	}
@@ -43,7 +43,7 @@ func TestUnitSetMaxHP4EE7C0NativeEntryGates(t *testing.T) {
 }
 
 func TestUnitSetMaxHP4EE7C0NativeStoresAndReturnsHealth(t *testing.T) {
-	health := &HealthData{Cur: 0x1234, Field2: 0x5678, Max: 0x9abc, Field16: 0xdef01234}
+	health := &HealthData{Cur: 0x1234, Baseline: 0x5678, Max: 0x9abc, PoisonAppliedFrame: 0xdef01234}
 	unit := &Object{HealthData: health}
 	if got := UnitSetMaxHP4EE7C0(unit, 0xfedc); got != health {
 		t.Fatalf("result = %p, want HealthData %p", got, health)
@@ -51,7 +51,7 @@ func TestUnitSetMaxHP4EE7C0NativeStoresAndReturnsHealth(t *testing.T) {
 	if health.Max != 0xfedc {
 		t.Fatalf("maximum = %#04x, want 0xfedc", health.Max)
 	}
-	if health.Cur != 0x1234 || health.Field2 != 0x5678 || health.Field16 != 0xdef01234 {
+	if health.Cur != 0x1234 || health.Baseline != 0x5678 || health.PoisonAppliedFrame != 0xdef01234 {
 		t.Fatalf("adjacent HealthData changed: %+v", *health)
 	}
 }

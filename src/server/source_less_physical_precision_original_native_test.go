@@ -37,7 +37,7 @@ func observeSourceLessPhysicalOriginalNative(c sourceLessPhysicalOriginalInput) 
 	defer freeV()
 	hp, freeHP := alloc.NewHigh(HealthData{})
 	defer freeHP()
-	*hp = HealthData{Cur: 200, Max: 200, Field2: 200}
+	*hp = HealthData{Cur: 200, Max: 200, Baseline: 200}
 	*v = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, HealthData: hp}
 	var carry, marker, kind *uint32
 	var updateBefore []byte

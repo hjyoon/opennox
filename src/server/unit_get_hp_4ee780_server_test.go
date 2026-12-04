@@ -41,7 +41,7 @@ func TestUnitGetHP4EE780NativeEntryGates(t *testing.T) {
 }
 
 func TestUnitGetHP4EE780NativeBindsCurrentWord(t *testing.T) {
-	unit := &Object{HealthData: &HealthData{Cur: 0xfedc, Field2: 0x1234, Max: 0xabcd}}
+	unit := &Object{HealthData: &HealthData{Cur: 0xfedc, Baseline: 0x1234, Max: 0xabcd}}
 	if got := UnitGetHP4EE780(unit); got != 0xfedc {
 		t.Fatalf("result = %#04x, want 0xfedc", got)
 	}

@@ -77,7 +77,7 @@ func TestModifierDefendAdaptersNativeHP(t *testing.T) {
 				if row.Function == "DurabilityMultiplierEffect" {
 					fn = fns.durabilityMultiplier
 				}
-				hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Field2: 200})
+				hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Baseline: 200})
 				target := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 713, ObjClass: object.ClassPlayer, HealthData: hp, Material: 0x4000})
 				info := selfWeaponElectricNativeAlloc(t, server.Player{PlayerUnit: target, PlayerInd: 8})
 				target.UpdateData = unsafe.Pointer(selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: info, State: server.PlayerState13}))

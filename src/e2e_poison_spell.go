@@ -195,7 +195,7 @@ func (f *e2ePoisonFixture) observeNaturalCast() {
 }
 
 func (f *e2ePoisonFixture) observeEffect() {
-	f.applied = f.target.HealthData.Field16
+	f.applied = f.target.HealthData.PoisonAppliedFrame
 	var ok bool
 	f.firstTick, ok = e2ePoisonFirstTick(f.applied, f.power)
 	// Events queued outside the audio loop may be replayed on the next frame;
@@ -233,7 +233,7 @@ func (f *e2ePoisonFixture) observeDOT() {
 			return
 		}
 	}
-	if f.target.HealthData.Cur != f.health-1 || f.target.DamageFrame != f.firstTick || f.target.HealthData.Field16 != f.applied ||
+	if f.target.HealthData.Cur != f.health-1 || f.target.DamageFrame != f.firstTick || f.target.HealthData.PoisonAppliedFrame != f.applied ||
 		f.target.DamageSource != nil || f.target.DamageType != uint32(object.DamagePoison) || f.target.DamageOrigin != (types.Pointf{}) ||
 		marker != 2 || markerType != wantType {
 		e2eError(fmt.Errorf("Poison DOT mismatch: direction=%s HP=%d->%d hit=%d/%d marker=%d/%#x/%#x attribution=%p", f.direction, f.health, f.target.HealthData.Cur, f.target.DamageFrame, f.firstTick, marker, markerType, wantType, f.target.DamageSource))
@@ -299,7 +299,7 @@ func (sc *e2eScenario) CheckPoisonSpell(level int, direction, name string) {
 	sc.addWhen(1, name+" actual DOT and client replay", 300, f.complete, func() {
 		f.active = false
 		noxServer.Server.RemovePoison4EE9D0(f.target)
-		if f.target.PoisonLevel != 0 || f.target.HealthData.Field16 != 0 {
+		if f.target.PoisonLevel != 0 || f.target.HealthData.PoisonAppliedFrame != 0 {
 			e2eError(fmt.Errorf("Poison cleanup did not use the normal cure service"))
 			return
 		}

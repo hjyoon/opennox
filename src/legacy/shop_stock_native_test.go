@@ -98,7 +98,7 @@ func checkShopStockOriginalCase(t *testing.T, row shopStockOriginalCase, entry, 
 			NetCode:     input.Code,
 		})
 		if input.Health != nil {
-			item.HealthData = game4ConsumerValue(t, server.HealthData{Cur: input.Health[0], Field2: input.Health[1]})
+			item.HealthData = game4ConsumerValue(t, server.HealthData{Cur: input.Health[0], Baseline: input.Health[1]})
 		}
 		if input.Mods != nil {
 			mods := game4ConsumerValue(t, server.ModifierInitData{})

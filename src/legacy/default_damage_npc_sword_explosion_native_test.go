@@ -55,7 +55,7 @@ func TestDefaultDamageNPCSwordExplosionNative4E0B30(t *testing.T) {
 						t.Cleanup(free)
 					}
 					*u = server.MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
-					*hp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}
+					*hp = server.HealthData{Cur: 2000, Max: 2000, Baseline: 2000}
 					*info = server.Player{PlayerInd: 9}
 					*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = tc.typeID, object.Class(2097154), object.SubClass(tc.subclass), object.Flags(tc.flags), 0x4000
@@ -96,7 +96,7 @@ func TestDefaultDamageNPCSwordExplosionNative4E0B30(t *testing.T) {
 						if defense == "invulnerable" {
 							want, marker = 2000, 99
 						}
-						if !objectDamageDispatchCallNative(v, a, w, 3, object.DamageExplosion) || hp.Cur != want || hp.Max != 2000 || hp.Field2 != 2000 || u.LastHitKind != marker || u.DamageCarryBits != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *pu != beforePU {
+						if !objectDamageDispatchCallNative(v, a, w, 3, object.DamageExplosion) || hp.Cur != want || hp.Max != 2000 || hp.Baseline != 2000 || u.LastHitKind != marker || u.DamageCarryBits != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *pu != beforePU {
 							t.Fatalf("actual C EXPLOSION hit=%d HP=%d/%d marker=%d/%d", hit, hp.Cur, want, u.LastHitKind, marker)
 						}
 						if defense != "invulnerable" {

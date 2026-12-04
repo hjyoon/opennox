@@ -120,8 +120,8 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 	r := plasmaNativeAllocation531580[server.DurSpell](t)
 	*info = server.Player{PlayerInd: 7}
 	*update = server.PlayerUpdateData{Player: info, ManaCur: 3, ManaMax: 10, ManaPrev: 3, State: server.PlayerState13}
-	*health = server.HealthData{Cur: 200, Max: 200, Field2: 200}
-	*sourceHealth = server.HealthData{Cur: 200, Max: 200, Field2: 200}
+	*health = server.HealthData{Cur: 200, Max: 200, Baseline: 200}
+	*sourceHealth = server.HealthData{Cur: 200, Max: 200, Baseline: 200}
 	source.UpdateData = unsafe.Pointer(update)
 	source.PosVec = types.Ptf(100, 200)
 	source.PrevPos = types.Ptf(90, 190)

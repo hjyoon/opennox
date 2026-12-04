@@ -44,7 +44,7 @@ func objectReplayChecksumNative4E7700(obj *server.Object) uint32 {
 	if health := obj.HealthData; health != nil {
 		in.healthPresent = true
 		in.healthMax = health.Max
-		in.healthField2 = health.Field2
+		in.healthBaseline = health.Baseline
 		in.healthCur = health.Cur
 	}
 	return objectReplayChecksum4E7700(in)

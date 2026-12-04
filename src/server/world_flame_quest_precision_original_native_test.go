@@ -65,7 +65,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 	*player = Player{}
 	*pu = PlayerUpdateData{Player: player, State: PlayerState13, ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
 	*mu = MonsterUpdateData{ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, LastHitKind: 99, LastHitCode: 77}
-	*hp = HealthData{Cur: 20, Max: 20, Field2: 20}
+	*hp = HealthData{Cur: 20, Max: 20, Baseline: 20}
 	*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(mu), HealthData: hp}
 	marker, kind, carry := &mu.LastHitKind, &mu.LastHitCode, &mu.DamageCarryBits
 	if c.Player {

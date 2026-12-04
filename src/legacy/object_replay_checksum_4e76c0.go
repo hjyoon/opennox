@@ -57,10 +57,10 @@ type objectReplayChecksumInput4E7700 struct {
 	buffs                    uint32
 	outerRectVisitGeneration uint32 // PE32 Object +0xF8 read at 004E77B0.
 
-	healthPresent bool
-	healthMax     uint16
-	healthField2  uint16
-	healthCur     uint16
+	healthPresent  bool
+	healthMax      uint16
+	healthBaseline uint16
+	healthCur      uint16
 }
 
 // objectReplayChecksum4E7700 reproduces GAME.EXE 004E7700 using explicitly
@@ -101,7 +101,7 @@ func objectReplayChecksum4E7700(v objectReplayChecksumInput4E7700) uint32 {
 	checksum ^= v.outerRectVisitGeneration
 	if v.healthPresent {
 		checksum ^= uint32(v.healthMax)
-		checksum ^= uint32(v.healthField2)
+		checksum ^= uint32(v.healthBaseline)
 		checksum ^= uint32(v.healthCur)
 	}
 	return checksum

@@ -40,7 +40,7 @@ func TestPlayerDamageNPCCachedLiveNative4E17B0ElectricCRecords(t *testing.T) {
 			*live = server.MonsterUpdateData{DamageCarryBits: math.Float32bits(0.25), StatusFlags: 0x20000000}
 			*player = server.Player{PlayerInd: 7}
 			*playerUpdate = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-			*health = server.HealthData{Cur: 20, Max: 20, Field2: 20}
+			*health = server.HealthData{Cur: 20, Max: 20, Baseline: 20}
 			target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags, target.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 			target.UpdateData, target.HealthData = unsafe.Pointer(old), health
 			source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer, 0

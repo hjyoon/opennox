@@ -171,7 +171,7 @@ func TestPoisonCastServerUsesExistingStateAndAudio52C720(t *testing.T) {
 		},
 		RecordPlayerAttribution: func(owner, got *Object) {
 			records++
-			if owner != nil || got != target || target.PoisonLevel != 3 || target.StatusTimer != 1000 || health.Field16 != 91 || len(s.Audio.delayedObj) != 1 {
+			if owner != nil || got != target || target.PoisonLevel != 3 || target.StatusTimer != 1000 || health.PoisonAppliedFrame != 91 || len(s.Audio.delayedObj) != 1 {
 				t.Fatal("attribution did not follow the real native poison services")
 			}
 		},

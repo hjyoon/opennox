@@ -151,7 +151,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	r := plasmaNativeAllocation531580[server.DurSpell](t)
 	*info = server.Player{PlayerInd: 7}
 	*update = server.PlayerUpdateData{Player: info, EquippedWeapon: wand, State: server.PlayerState13}
-	*health = server.HealthData{Cur: 200, Max: 200, Field2: 200}
+	*health = server.HealthData{Cur: 200, Max: 200, Baseline: 200}
 	*data = server.WandUseData{Flags: 0x87654324, Charge: 3, MaxCharge: 4, Progress: 75}
 	source.UpdateData = unsafe.Pointer(update)
 	source.PosVec = types.Ptf(100, 200)

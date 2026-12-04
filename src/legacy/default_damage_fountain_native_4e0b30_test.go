@@ -105,7 +105,7 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 					if strings.Contains(diagnostics.String(), "native branch is not ported") {
 						t.Fatalf("reported shape remains unsupported: %s", diagnostics.String())
 					}
-					if !result || v.HealthData.Cur != wantHP || v.HealthData.Max != 60 || v.HealthData.Field2 != 60 ||
+					if !result || v.HealthData.Cur != wantHP || v.HealthData.Max != 60 || v.HealthData.Baseline != 60 ||
 						*carry != math.Float32bits(.25) || *marker != wantMarker || *markerType != wantType || *w != beforeW {
 						t.Fatalf("native fountain hit=%d HP=%d/%d marker=%d/%d type=%d/%d result=%t", hit, v.HealthData.Cur, wantHP, *marker, wantMarker, *markerType, wantType, result)
 					}

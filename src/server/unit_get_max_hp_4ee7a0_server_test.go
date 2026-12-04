@@ -41,7 +41,7 @@ func TestUnitGetMaxHP4EE7A0NativeEntryGates(t *testing.T) {
 }
 
 func TestUnitGetMaxHP4EE7A0NativeBindsMaximumWord(t *testing.T) {
-	unit := &Object{HealthData: &HealthData{Cur: 0xfedc, Field2: 0x1234, Max: 0xabcd}}
+	unit := &Object{HealthData: &HealthData{Cur: 0xfedc, Baseline: 0x1234, Max: 0xabcd}}
 	if got := UnitGetMaxHP4EE7A0(unit); got != 0xabcd {
 		t.Fatalf("result = %#04x, want 0xabcd", got)
 	}

@@ -113,7 +113,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 					*pu = server.PlayerUpdateData{Player: info, State: server.PlayerState13,
 						ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25), LastHitKind: 99, LastHitCode: 77}
 					*apu = server.PlayerUpdateData{Player: ainfo, State: server.PlayerState13}
-					*hp, *ihp = server.HealthData{Cur: 2000, Max: 2000, Field2: 2000}, server.HealthData{Cur: 20, Max: 20, Field2: 20}
+					*hp, *ihp = server.HealthData{Cur: 2000, Max: 2000, Baseline: 2000}, server.HealthData{Cur: 20, Max: 20, Baseline: 20}
 					v.ObjClass, v.ObjFlags, v.UpdateData, v.HealthData = object.Class(2621444), object.Flags(16777732), unsafe.Pointer(pu), hp
 					a.ObjClass, a.ObjSubClass, a.ObjFlags, a.UpdateData = object.Class(2097154), 69778, object.Flags(16777732), unsafe.Pointer(amu)
 					if playerSource {

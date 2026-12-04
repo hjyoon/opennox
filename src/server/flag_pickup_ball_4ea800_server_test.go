@@ -134,10 +134,10 @@ func TestFlagPickupBall4EA800NativeLayout(t *testing.T) {
 }
 
 func TestFlagPickupBallSetHPMax4EE6F0UsesNativeHealth(t *testing.T) {
-	health := &HealthData{Cur: 3, Field2: 4, Max: 97}
+	health := &HealthData{Cur: 3, Baseline: 4, Max: 97}
 	ball := &Object{HealthData: health}
 	flagPickupBallSetHPMax4EE6F0(ball)
-	if health.Cur != 97 || health.Field2 != 97 || health.Max != 97 {
+	if health.Cur != 97 || health.Baseline != 97 || health.Max != 97 {
 		t.Fatalf("health = %+v", *health)
 	}
 	flagPickupBallSetHPMax4EE6F0(nil)

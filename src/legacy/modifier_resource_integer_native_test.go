@@ -185,8 +185,8 @@ func TestModifierResourceVampirismActualHP(t *testing.T) {
 		{"qword-invalid", 0x7f800000, 1, 201},
 	} {
 		t.Run(row.name, func(t *testing.T) {
-			ownerHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 500, Field2: 200})
-			targetHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Field2: 200})
+			ownerHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 500, Baseline: 200})
+			targetHP := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 200, Max: 200, Baseline: 200})
 			owner := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, HealthData: ownerHP})
 			target := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, HealthData: targetHP})
 			weapon := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassWeapon})

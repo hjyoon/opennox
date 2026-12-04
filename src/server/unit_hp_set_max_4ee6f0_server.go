@@ -28,7 +28,7 @@ func unitHPSetOnMaxNative4EE6F0(unit *Object, deps unitHPSetOnMaxNativeDeps4EE6F
 			return health.Cur
 		},
 		storeField2: func(health *HealthData, value uint16) {
-			health.Field2 = value
+			health.Baseline = value
 		},
 		loadClassLow: func(unit *Object) uint8 {
 			return uint8(unit.ObjClass)

@@ -107,8 +107,8 @@ func TestUnitSyncSetterFrozenOriginal4E4560(t *testing.T) {
 			*replacement = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: replaceInfo})}
 			holders := map[string]*Object{"nil": nil, "holder": holder, "replacement": replacement}
 			healthRecords := map[string]*HealthData{"nil": nil, "health": health, "replacement": newHealth}
-			*health = HealthData{Cur: 0x1234, Field2: 0xa6a6, Max: 1000}
-			*newHealth = HealthData{Cur: 0x4321, Field2: 0xb5b5, Max: 2000}
+			*health = HealthData{Cur: 0x1234, Baseline: 0xa6a6, Max: 1000}
+			*newHealth = HealthData{Cur: 0x4321, Baseline: 0xb5b5, Max: 2000}
 			*target = Object{
 				TypeInd: uint16(typ.Ind()), ObjClass: object.Class(in.Class), ObjSubClass: object.SubClass(in.Subclass),
 				ObjFlags: object.Flags(in.Flags), UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: selfInfo}),
@@ -181,7 +181,7 @@ func TestUnitSyncSetterFrozenOriginal4E4560(t *testing.T) {
 			default:
 				t.Fatalf("unexpected original entry %q", in.Entry)
 			}
-			words := [2]uint32{uint32(health.Field2)<<16 | uint32(health.Cur), uint32(newHealth.Field2)<<16 | uint32(newHealth.Cur)}
+			words := [2]uint32{uint32(health.Baseline)<<16 | uint32(health.Cur), uint32(newHealth.Baseline)<<16 | uint32(newHealth.Cur)}
 			if uint32(target.ObjFlags) != want.Flags || math.Float32bits(target.ZVal) != want.Z ||
 				target.SyncAnimFrame != want.Frame || target.PendingSyncMask != want.SyncPending ||
 				target.RecipientSyncFlags != want.Masks || words != want.Health {

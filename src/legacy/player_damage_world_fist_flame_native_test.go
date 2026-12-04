@@ -46,7 +46,7 @@ func TestPlayerDamageWorldFistFlameCRecords4E17B0(t *testing.T) {
 				t.Run(fmt.Sprintf("flame-%t/%s/armor-%g", flame, target, absorption), func(t *testing.T) {
 					v, a, w := spellMissileImpactCRecords4E17B0(t, srv, "NPC")
 					v.TypeInd, v.ObjClass, v.ObjFlags = 713, object.Class(2621444), object.Flags(16777732)
-					v.HealthData.Cur, v.HealthData.Max, v.HealthData.Field2 = 2000, 2000, 2000
+					v.HealthData.Cur, v.HealthData.Max, v.HealthData.Baseline = 2000, 2000, 2000
 					v.Damage = playerDamageMeleeCallbackNative4E17B0()
 					a.TypeInd, a.ObjClass, a.ObjSubClass, a.ObjFlags, a.UpdateData = 734, object.Class(4194816), 0, object.Flags(525), nil
 					w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags, w.ObjOwner = 1217, object.Class(1048576), 0, object.Flags(25166348), nil

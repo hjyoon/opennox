@@ -18,7 +18,7 @@ import (
 func TestE2ECombatTraceSnapshotAdmission(t *testing.T) {
 	for _, name := range []string{"nil", "other-class", "player-no-update", "monster-no-update", "no-health"} {
 		t.Run(name, func(t *testing.T) {
-			unit := &server.Object{ObjClass: object.ClassPlayer, HealthData: &server.HealthData{Cur: 17, Max: 20, Field2: 20}}
+			unit := &server.Object{ObjClass: object.ClassPlayer, HealthData: &server.HealthData{Cur: 17, Max: 20, Baseline: 20}}
 			switch name {
 			case "nil":
 				unit = nil
@@ -52,7 +52,7 @@ func TestE2ECombatTraceSnapshotPlayerNativeGraph(t *testing.T) {
 	update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, CursorTarget: cursor,
 		State: server.PlayerState1, AnimationFrame: 3, Stamina: 83, NextAttackFrame: 708, ArmorAbsorptionBits: 0x3cf5c28f}
 	unit := &server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(update),
-		HealthData: &server.HealthData{Cur: 14, Max: 20, Field2: 20}, DamageSource: source, StateFrame: 687, DamageFrame: 700}
+		HealthData: &server.HealthData{Cur: 14, Max: 20, Baseline: 20}, DamageSource: source, StateFrame: 687, DamageFrame: 700}
 	unit.PosVec.X, unit.PosVec.Y = math.Float32frombits(0x4589a400), math.Float32frombits(0x45038800)
 	unit.PrevPos, unit.VelVec, unit.Direction1, unit.Direction2 = unit.PosVec, unit.PosVec, 7, 8
 	beforeUnit, beforeUpdate, beforePlayer, beforeHealth := *unit, *update, *player, *unit.HealthData
@@ -92,7 +92,7 @@ func TestE2ECombatTraceSnapshotMonsterNativeWords(t *testing.T) {
 				update.AIStackIndex = int8(len(update.AIStack))
 			}
 			unit := &server.Object{ObjClass: object.ClassMonster, TypeInd: 1314, ObjSubClass: 70210,
-				UpdateData: unsafe.Pointer(update), HealthData: &server.HealthData{Cur: 29, Max: 40, Field2: 40}, StateFrame: 689}
+				UpdateData: unsafe.Pointer(update), HealthData: &server.HealthData{Cur: 29, Max: 40, Baseline: 40}, StateFrame: 689}
 			beforeUnit, beforeUpdate, beforeHealth := *unit, *update, *unit.HealthData
 			state, ok := e2eCombatTraceSnapshot(unit)
 			if !ok || state.StackIndex != update.AIStackIndex || state.Animation != 5 || state.AnimationFlags != [3]uint8{8, 1, 0} ||

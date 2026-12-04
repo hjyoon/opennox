@@ -64,7 +64,7 @@ func clientSpellSlotPacket45DA50(class player.Class, spell uint32, flags byte) (
 }
 
 func clientInvokeSpellSlot45DA50(slot int) {
-	pl := Get_dword_8531A0_2576()
+	pl := LocalClientPlayer_853BB0()
 	dr := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
 	if pl == nil || clientPlayerAnimationBlocked45DA50(dr) {
 		return
@@ -74,7 +74,7 @@ func clientInvokeSpellSlot45DA50(slot int) {
 		return
 	}
 	packet, size, send := clientSpellSlotPacket45DA50(pl.PlayerClass(), spell, flags)
-	if memmap.Uint32(0x5D4594, 1096672) == 0 && send {
+	if memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) == 0 && send {
 		GetServer().S().NetList.AddToMsgListCli(server.HostPlayerIndex, netlist.Kind0, packet[:size])
 	}
 	*memmap.PtrUint32(0x587000, 133484) = uint32(slot)

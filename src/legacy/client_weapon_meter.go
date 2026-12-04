@@ -80,7 +80,7 @@ func equippedWeaponMeterTooltip() int32 {
 }
 
 func inventoryEquippedDurability() *client.Drawable {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return nil
 	}

@@ -168,7 +168,7 @@ func (c *Client) clientSendInput(pli ntype.PlayerInd) bool {
 }
 
 func (c *Client) clientSendInputMouse(pli ntype.PlayerInd, mp image.Point) bool {
-	sp := legacy.Nox_xxx_spriteGetMB_476F80()
+	sp := legacy.HighlightedDrawable_476F80()
 	if sp != nil {
 		mp.Y = sp.Pos().Y
 	}
@@ -390,11 +390,11 @@ func sub_43C7A0(v uint32) {
 }
 
 func getCurPlayer() *server.Player {
-	return legacy.Get_dword_8531A0_2576()
+	return legacy.LocalClientPlayer_853BB0()
 }
 
 func setCurPlayer(p *Player) {
-	legacy.Set_dword_8531A0_2576(p)
+	legacy.SetLocalClientPlayer_853BB0(p)
 }
 
 func nox_xxx_netTestHighBit_578B70(v uint16) bool    { return (v>>15)&1 != 0 }

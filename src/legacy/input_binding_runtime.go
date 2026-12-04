@@ -165,7 +165,7 @@ func (p *inputBindingPanel) setMouseButtons() {
 	for id, end := 971, 971+int(InputMouseButtonCount47DBC0()); id < end; id++ {
 		root.ChildByID(uint(id)).SetEnabled(true)
 	}
-	inputBindingResponse(root.ChildByID(uint(971+Nox_client_mousePriKey_430AF0())), 16392, 1, 0)
+	inputBindingResponse(root.ChildByID(uint(971+PickupMouseButton_430AF0())), 16392, 1, 0)
 }
 
 func (p *inputBindingPanel) handleList(win *gui.Window, event int32, a, b uintptr) int32 {
@@ -467,7 +467,7 @@ func copyPotionShortcutLabel(key keybind.Event, offset uintptr) *uint16 {
 }
 
 func refreshPotionShortcutLabels() unsafe.Pointer {
-	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word))
+	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
 	if player == nil {
 		return nil
 	}

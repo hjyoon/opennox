@@ -100,14 +100,14 @@ func (c *Client) runClientFrame_435F80() bool {
 		return false
 	}
 	legacy.Sub_437100()
-	if legacy.Sub_478030() == 0 && nox_xxx_guiCursor_477600() == 0 {
+	if legacy.Sub_478030() == 0 && inGameHUDHidden_477600() == 0 {
 		legacy.Sub_470DE0()
 	}
 	c.ctrl.nox_xxx_input_42D220(c.Inp)
 	if c.inDraw1 {
 		c.inDraw1 = false
 	}
-	legacy.Nox_xxx_clientEnumHover_476FA0()
+	legacy.UpdateCursorTargets_476FA0()
 	if !c.clientSendInput(server.HostPlayerIndex) {
 		return true
 	}
@@ -246,7 +246,7 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	} else if vp.Jiggle12 > 0 {
 		vp.Jiggle12 = 1 - vp.Jiggle12
 	}
-	partViewportOff = vp.ToWorldPos(image.Pt(0, 0))
+	viewportWorldOffset_6E0080 = vp.ToWorldPos(image.Pt(0, 0))
 	xmin := int(vp.World.Min.X) / common.GridStep
 	ymin := int(vp.World.Min.Y) / common.GridStep
 	c.DepthSortedWalls = c.DepthSortedWalls[:0]

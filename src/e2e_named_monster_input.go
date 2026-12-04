@@ -75,7 +75,7 @@ func e2eReadMonsterInputTarget(npc *server.Object, offset image.Point, followGro
 	if !point.In(vp.Screen) || !movePoint.In(vp.Screen) {
 		return e2eNamedMonsterInputTarget{}, false
 	}
-	hovered := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90() == dr
+	hovered := legacy.CursorInteractionTarget_476F90() == dr
 	if hovered {
 		point = noxClient.Inp.GetMousePos()
 	}

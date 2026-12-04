@@ -22,7 +22,7 @@ func questGameOverTimerNativeHooks49B6E0() questGameOverTimerHooks49B6E0[*gui.Wi
 		fps:       gameFPS,
 		frame:     gameFrame,
 		start:     func() uint32 { return memmap.Uint32(0x5D4594, 1303456) },
-		player:    Get_dword_8531A0_2576,
+		player:    LocalClientPlayer_853BB0,
 		index:     func(player *server.Player) uint8 { return player.PlayerInd },
 		copyEmpty: func() { copyLegacyWide(questGameOverTimerBuffer49B6E0(), memmap.PtrUint16(0x5D4594, 1303464)) },
 		loadText: func(key, source string, _ int32) unsafe.Pointer {

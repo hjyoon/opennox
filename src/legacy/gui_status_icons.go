@@ -53,7 +53,7 @@ func Nox_xxx_guiChatShowHide_445730(hidden bool) { setStatusHidden(chatStatusIco
 func Nox_xxx_cliToggleObsWindow_4357A0() { toggleObserverStatusIcon() }
 
 func toggleObserverStatusIcon() int32 {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	return setStatusHidden(observerStatusIcon, player == nil || player.StatusFlags&1 == 0)
 }
 
@@ -99,7 +99,7 @@ func drawChatStatusIcon(win *gui.Window, _ *gui.WindowData) int {
 }
 
 func drawObserverStatusIcon(win *gui.Window, _ *gui.WindowData) int {
-	if win != nil && Get_dword_8531A0_2576() != nil {
+	if win != nil && LocalClientPlayer_853BB0() != nil {
 		const source = `C:\\NoxPost\\src\\client\\Gui\\guiobs.c`
 		text := alloc.GoString16(loadLocalizedString("observermode", source))
 		if observerStatusIcon != nil {

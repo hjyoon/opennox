@@ -74,7 +74,7 @@ func Nox_xxx_game_4DCCB0() int {
 	unit := host.PlayerUnit
 	if Sub_4DCC90() != 0 || isTimedCoopPauseActive_4139B0() != 0 ||
 		gameFrameHook()-*memmap.PtrUint32(0x5D4594, 1563068) < 30 ||
-		memmap.Uint32(0x5D4594, 1096672) != 0 || unit.ObjFlags.Has(object.FlagAirborne) {
+		memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0 || unit.ObjFlags.Has(object.FlagAirborne) {
 		return 0
 	}
 	return bool2int(int32(Sub_4DCC10(unit)) != 0)

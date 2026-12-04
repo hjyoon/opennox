@@ -267,7 +267,7 @@ func layoutClientBriefingText(textWin *gui.Window, credits bool) {
 }
 
 func lockClientBriefing(screen, mode int32, flags byte) int32 {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	state := briefingStorage
 	state.active, state.readyForDialogEnd = 1, 1
 	state.textSlot = 0

@@ -2,8 +2,8 @@ package legacy
 
 import "github.com/opennox/opennox/v1/common/memmap"
 
-func Nox_xxx_packetGetMarshall_476F40() uint32 {
-	return objectFieldDrawableCode578B00(Get_dword_5d4594_1096640())
+func HighlightedDrawableNetCode_476F40() uint32 {
+	return objectFieldDrawableCode578B00(CursorHighlight_6E0154())
 }
 
 func Nox_client_mapZoomIn_4724E0() {
@@ -24,20 +24,20 @@ func Sub_42EB90(value int) {
 	*memmap.PtrInt32(0x5D4594, 754052) = int32(value)
 }
 
-func Sub_430AA0(mode int) {
-	setPrimaryMouseMode(int32(mode))
+func SetPickupMouseButton_430AA0(mode int) {
+	setPickupMouseButton_430AA0(int32(mode))
 }
 
-func setPrimaryMouseMode(mode int32) int32 {
+func setPickupMouseButton_430AA0(mode int32) int32 {
 	switch mode {
 	case 1:
-		clientUIWords.mouse_primary, clientUIWords.audio_mask = 1, 9
+		clientUIWords.pickupMouseButton_699150, clientUIWords.pickupMouseDownCode_59AB84 = 1, 9
 		return 0
 	case 2:
-		clientUIWords.mouse_primary, clientUIWords.audio_mask = 2, 13
+		clientUIWords.pickupMouseButton_699150, clientUIWords.pickupMouseDownCode_59AB84 = 2, 13
 		return 0
 	default:
-		clientUIWords.mouse_primary, clientUIWords.audio_mask = 0, 5
+		clientUIWords.pickupMouseButton_699150, clientUIWords.pickupMouseDownCode_59AB84 = 0, 5
 		return mode - 2
 	}
 }

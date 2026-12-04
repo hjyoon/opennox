@@ -42,7 +42,7 @@ func Nox_xxx_clientCollideOrUse_42E810(dr *client.Drawable) {
 		return
 	}
 	var playerStatus uint32
-	if pl := Get_dword_8531A0_2576(); pl != nil {
+	if pl := LocalClientPlayer_853BB0(); pl != nil {
 		playerStatus = pl.StatusFlags
 	}
 	packet, ok := clientCollideOrUsePacket42E810(dr, playerStatus)

@@ -94,7 +94,7 @@ func g2qStyle(w *C.nox_window, on int32) int32 {
 }
 func g2qRow(p unsafe.Pointer) unsafe.Pointer { return unsafe.Pointer(nox_quickbar_selected_row(p)) }
 func g2qPlayer() *C.nox_playerInfo {
-	return *(**C.nox_playerInfo)(unsafe.Pointer(&worldOwnerStorage.local_player_word))
+	return *(**C.nox_playerInfo)(unsafe.Pointer(&worldOwnerStorage.localClientPlayerWord_853BB0))
 }
 
 // Keep window pointers in the eight native registry entries and match nil keys

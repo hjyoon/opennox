@@ -136,9 +136,9 @@ func uiStateWordPublic(i int) int64 {
 	case 0:
 		return int64(Sub_41E2F0())
 	case 1:
-		return int64(Nox_client_mousePriKey_430AF0())
+		return int64(PickupMouseButton_430AF0())
 	case 2:
-		return int64(Nox_xxx_cursor_430B00())
+		return int64(PickupMouseDownCode_430B00())
 	case 3:
 		return int64(Sub_43AF30())
 	case 4:

@@ -68,7 +68,7 @@ func (sc *e2eScenario) CheckNPCHoverSound(id, name string) {
 			if pos != noxClient.Inp.GetMousePos() {
 				e2eQueueInput(&seat.MouseMoveEvent{Pos: pos})
 			}
-			if legacy.Nox_xxx_clientGetSpriteAtCursor_476F90() == dr && npc.UpdateDataMonster().HasAction(ai.DEPENDENCY_UNDER_CURSOR) {
+			if legacy.CursorInteractionTarget_476F90() == dr && npc.UpdateDataMonster().HasAction(ai.DEPENDENCY_UNDER_CURSOR) {
 				heldFrames++
 			}
 		})
@@ -93,7 +93,7 @@ func (sc *e2eScenario) CheckNPCHoverSound(id, name string) {
 		})
 		sc.addWhen(1, fmt.Sprintf("%s entry %d actual target", name, entry), 600, func() bool {
 			dr := noxClient.Objs.ByNetCode(wire)
-			return dr != nil && legacy.Nox_xxx_clientGetSpriteAtCursor_476F90() == dr &&
+			return dr != nil && legacy.CursorInteractionTarget_476F90() == dr &&
 				npc.UpdateDataMonster().HasAction(ai.DEPENDENCY_UNDER_CURSOR)
 		}, func() {})
 		sc.Wait(180, fmt.Sprintf("%s entry %d held mouse", name, entry))

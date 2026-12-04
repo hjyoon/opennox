@@ -14,7 +14,7 @@ func clientQuestAwardNotice(data []byte) {
 	if !Nox_client_isConnected() || player == nil {
 		return
 	}
-	self := player == Get_dword_8531A0_2576()
+	self := player == LocalClientPlayer_853BB0()
 	value := int(data[2])
 	var title *uint16
 	var key string

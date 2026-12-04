@@ -15,7 +15,7 @@ import (
 
 //export sub_430AA0
 func sub_430AA0(mode C.int) C.int {
-	return C.int(setPrimaryMouseMode(int32(mode)))
+	return C.int(setPickupMouseButton_430AA0(int32(mode)))
 }
 
 //export nox_client_setMousePos_430B10

@@ -30,7 +30,7 @@ func setBookWindowCallbacks(win *gui.Window, abi bookWidgetCallbacks, event gui.
 
 func Nox_xxx_bookInit_45B9D0() int {
 	state, windows, details := clientBookStateStorage, bookWindowStorage, bookDetailStorage
-	state.playerWord = worldOwnerStorage.local_player_word
+	state.playerWord = worldOwnerStorage.localClientPlayerWord_853BB0
 	for i, name := range [...]string{"ArrowNW", "ArrowN", "ArrowNE", "ArrowW", "ArrowE", "ArrowSW", "ArrowS", "ArrowSE"} {
 		windows.arrows[i] = Nox_xxx_gLoadImg(name).C()
 		if windows.arrows[i] == nil {

@@ -66,7 +66,7 @@ func (c *Client) keyBindingsCheckActive() int {
 		return 1
 	}
 	for _, key := range c.Inp.KeyboardKeys() {
-		if !c.Inp.GetKeyFlag(key) && !c.Inp.IsPressed(key) && nox_xxx_guiCursor_477600() == 0 {
+		if !c.Inp.GetKeyFlag(key) && !c.Inp.IsPressed(key) && inGameHUDHidden_477600() == 0 {
 			if noxConsole.ExecMacros(context.Background(), key) {
 				c.Inp.SetKeyFlag(key, true)
 			}

@@ -236,9 +236,9 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	pl.NetCodeVal, pl.StatusFlags = 10, 0x10
 	pl.ArmorEquip, pl.WeaponEquip = 1, 4
 	pl.Colors = server.PlayerUnitColors{Skin: 0x7fff, Hair: 0x7fff, Mustache: 0x7fff, Goatee: 0x7fff, Beard: 0x7fff, UnkColor: 0x7fff}
-	previousPlayer := legacy.Get_dword_8531A0_2576()
-	legacy.Set_dword_8531A0_2576(pl)
-	t.Cleanup(func() { legacy.Set_dword_8531A0_2576(previousPlayer) })
+	previousPlayer := legacy.LocalClientPlayer_853BB0()
+	legacy.SetLocalClientPlayer_853BB0(pl)
+	t.Cleanup(func() { legacy.SetLocalClientPlayer_853BB0(previousPlayer) })
 	previousNetCode := legacy.ClientPlayerNetCode()
 	legacy.ClientSetPlayerNetCode(10)
 	t.Cleanup(func() { legacy.ClientSetPlayerNetCode(previousNetCode) })

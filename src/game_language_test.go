@@ -95,13 +95,13 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 	if lang.active != wantCode || c.Strings().GetString("Menu:Options") != wantText {
 		t.Fatalf("initial language = %+v, %q; want %s, %q", lang, c.Strings().GetString("Menu:Options"), wantCode, wantText)
 	}
-	previousPlayer := legacy.Get_dword_8531A0_2576()
+	previousPlayer := legacy.LocalClientPlayer_853BB0()
 	pl := c.srv.Players.ResetInd(server.HostPlayerIndex)
 	pl.Info().SetPlayerClass(player.Conjurer)
 	pl.Level = 1
 	alloc.StrCopy16(pl.NameFinal[:], "Jordan")
-	legacy.Set_dword_8531A0_2576(pl)
-	t.Cleanup(func() { legacy.Set_dword_8531A0_2576(previousPlayer) })
+	legacy.SetLocalClientPlayer_853BB0(pl)
+	t.Cleanup(func() { legacy.SetLocalClientPlayer_853BB0(previousPlayer) })
 	checkInventoryTitle := func(language string) {
 		t.Helper()
 		want := "Jordan the Initiate Conjurer"

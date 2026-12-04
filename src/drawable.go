@@ -299,11 +299,11 @@ func (c *Client) sub_49BB40() {
 }
 
 func (c *Client) nox_xxx_clientDeleteSprite_476F10_drawable(dr *client.Drawable) {
-	if legacy.Get_dword_5d4594_1096640() == dr {
-		legacy.Set_dword_5d4594_1096640(nil)
+	if legacy.CursorHighlight_6E0154() == dr {
+		legacy.SetCursorHighlight_6E0154(nil)
 	}
-	if legacy.Get_nox_client_spriteUnderCursorXxx_1096644() == dr {
-		legacy.Set_nox_client_spriteUnderCursorXxx_1096644(nil)
+	if legacy.CursorInteractionDrawable_6E0158() == dr {
+		legacy.SetCursorInteractionDrawable_6E0158(nil)
 	}
 }
 

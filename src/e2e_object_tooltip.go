@@ -128,7 +128,7 @@ func (sc *e2eScenario) CheckGroundItemTooltip(typeID, creature, text string, tex
 	var lastObservation string
 	sc.addWhen(1, name+" text", 1200, func() bool {
 		dr := noxClient.Objs.ByNetCode(wire)
-		target := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
+		target := legacy.CursorInteractionTarget_476F90()
 		observation := fmt.Sprintf("target=%p cursor=%d text=%q", target, noxClient.Nox_client_getCursorType(), e2eObjectTooltipText())
 		if observation != lastObservation {
 			e2eLog.Printf("TOOLTIP OBSERVE: item=%s want=%p %s", typeID, dr, observation)
@@ -146,7 +146,7 @@ func (sc *e2eScenario) CheckGroundItemTooltip(typeID, creature, text string, tex
 func (sc *e2eScenario) CheckObjectTooltipCleared(name string) {
 	sc.Input(0, name+" mouse", &seat.MouseMoveEvent{Pos: image.Pt(10, 10)})
 	sc.addWhen(1, name, 600, func() bool {
-		return legacy.Nox_xxx_clientGetSpriteAtCursor_476F90() == nil && e2eObjectTooltipText() == ""
+		return legacy.CursorInteractionTarget_476F90() == nil && e2eObjectTooltipText() == ""
 	}, func() { e2eLog.Printf("TOOLTIP CLEARED: target=nil text=%q", e2eObjectTooltipText()) })
 }
 
@@ -170,7 +170,7 @@ func (sc *e2eScenario) CheckObjectHoverCursor(typeID string, cursor int, name st
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: noxClient.Viewport().ToScreenPos(target.Pos())})
 	})
 	sc.addWhen(1, name, 600, func() bool {
-		return legacy.Nox_xxx_clientGetSpriteAtCursor_476F90() == target && int(noxClient.Nox_client_getCursorType()) == cursor && e2eObjectTooltipText() == ""
+		return legacy.CursorInteractionTarget_476F90() == target && int(noxClient.Nox_client_getCursorType()) == cursor && e2eObjectTooltipText() == ""
 	}, func() {
 		e2eLog.Printf("OBJECT HOVER VERIFIED: type=%s drawable=%p wire=%#x cursor=%d tooltip=%q", typeID, target, target.NetCode32, cursor, e2eObjectTooltipText())
 	})

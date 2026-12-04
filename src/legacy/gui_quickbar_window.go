@@ -60,7 +60,7 @@ func quickbarFrameEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRes
 
 func quickbarSlotEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	pos, _ := event.EventArgsC()
-	return gui.RawEventResp(handleQuickbarSlot(win, event.EventCode(), uint32(pos), Get_dword_8531A0_2576()))
+	return gui.RawEventResp(handleQuickbarSlot(win, event.EventCode(), uint32(pos), LocalClientPlayer_853BB0()))
 }
 
 func quickbarArrowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -347,7 +347,7 @@ func createQuickbarWindows() bool {
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		*memmap.PtrUint32(0x5D4594, 1049684) = uint32(uintptr(quickbarControlStorage.font))
 	}
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return false
 	}

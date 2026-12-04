@@ -22,7 +22,7 @@ var (
 	Nox_xxx_cliUpdateCameraPos_435600        func(x, y int)
 	Sub_437260                               func()
 	Get_nox_client_texturedFloors_154956     func() bool
-	Sub_473970                               func(a1 image.Point) image.Point
+	ViewportScreenToWorld_473970             func(screenPos image.Point) image.Point
 	Nox_client_isConnected                   func() bool
 	Nox_client_gui_set_flag_815132           func(v int)
 	Nox_client_onClientStatusA               func(v int)

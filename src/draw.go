@@ -32,7 +32,7 @@ var (
 	nox_client_lockHighResFloors_1193152 = false
 	nox_client_showTooltips_80840        = true
 	nox_client_drawFrontWalls_80812      = true
-	partViewportOff                      image.Point
+	viewportWorldOffset_6E0080           image.Point // PE32 X at 006E0080 and Y at 006E0084.
 )
 
 type sightScanline struct {
@@ -90,15 +90,15 @@ func (t *clientTileData) resetLightGrid(ambient noxrender.RGB) {
 	}
 }
 
-func sub_473970(a1 image.Point) image.Point {
-	return partViewportOff.Add(a1)
+func viewportScreenToWorld_473970(screenPos image.Point) image.Point {
+	return viewportWorldOffset_6E0080.Add(screenPos)
 }
 
-func partOffsetPos(p image.Point) image.Point {
-	return p.Sub(partViewportOff)
+func viewportWorldToScreen_4739A0(worldPos image.Point) image.Point {
+	return worldPos.Sub(viewportWorldOffset_6E0080)
 }
 
-func sub_4739D0(a1 int) int { return a1 - partViewportOff.Y }
+func viewportWorldToScreenY_4739D0(worldY int) int { return worldY - viewportWorldOffset_6E0080.Y }
 
 func get_nox_client_texturedFloors_154956() bool {
 	return nox_client_texturedFloors_154956

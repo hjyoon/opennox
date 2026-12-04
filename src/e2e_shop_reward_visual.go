@@ -86,7 +86,7 @@ func (sc *e2eScenario) CheckBookRewardDefault(id spell.ID, toggle bool, messageV
 	var flags things.SpellFlags
 	var restoreNotice func()
 	sc.addWhen(0, name+" prepare actual award", 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && legacy.Get_dword_8531A0_2576() != nil && legacy.Sub_45D9B0() == 0
+		return noxServer.Players.HostUnit() != nil && legacy.LocalClientPlayer_853BB0() != nil && legacy.Sub_45D9B0() == 0
 	}, func() {
 		var ok bool
 		before, row, ok = legacy.ClientQuickbarSnapshot()
@@ -153,7 +153,7 @@ func (sc *e2eScenario) CheckBookRewardDefault(id spell.ID, toggle bool, messageV
 		if flags&0x600 != 0 {
 			want[index][1] |= 1
 		}
-		if !ok || entries != want || gotRow != index/5 || legacy.Get_dword_8531A0_2576().SpellLvl[id] != 1 {
+		if !ok || entries != want || gotRow != index/5 || legacy.LocalClientPlayer_853BB0().SpellLvl[id] != 1 {
 			e2eError(fmt.Errorf("book default/preservation mismatch: spell=%d flags=%x row=%d want_row=%d entries=%v want=%v", id, uint32(flags), gotRow, index/5, entries, want))
 			return
 		}
@@ -206,7 +206,7 @@ func (sc *e2eScenario) CheckBookRewardDefault(id spell.ID, toggle bool, messageV
 		}
 	})
 	sc.addWhen(0, name+" verify existing manual choice survives repeated award", 1200, func() bool {
-		return legacy.Get_dword_8531A0_2576().SpellLvl[id] == 2 && legacy.Sub_45D9B0() == 0
+		return legacy.LocalClientPlayer_853BB0().SpellLvl[id] == 2 && legacy.Sub_45D9B0() == 0
 	}, func() {
 		entries, _, ok := legacy.ClientQuickbarSnapshot()
 		if !ok || entries != manual {

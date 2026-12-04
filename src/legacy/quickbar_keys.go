@@ -16,7 +16,7 @@ func storeLastQuickbarButton(index int32) {
 	*memmap.PtrUint32(0x5D4594, 1049540) = gameFrame()
 }
 
-var game2BookCursor = func() int32 { return memmap.Int32(0x5D4594, 1096672) }
+var game2BookCursor = func() int32 { return memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) }
 
 var game2BookSend = func(packet []byte) int32 {
 	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind(0), packet)))
@@ -128,7 +128,7 @@ func Nox_client_buildTrap_45E040() {
 	}
 	const trapSpell = 34
 	if count == 0 {
-		player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word))
+		player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
 		if player != nil && player.SpellLvl[trapSpell] != 0 {
 			text := loadLocalizedString("TrapError", quickbarStringsFile)
 			Nox_xxx_printCentered_445490(alloc.GoString16(text))

@@ -196,7 +196,7 @@ func clientInventoryIdentifyWeaponModifier(srv *server.Server, item *client.Draw
 
 func clientInventoryDescribeWeapon(d clientInventoryDescription, item *client.Drawable, cooperative bool) {
 	srv := GetServer().S()
-	pl := Get_dword_8531A0_2576()
+	pl := LocalClientPlayer_853BB0()
 	def, knownAmmo := clientInventoryIdentifyWeaponModifier(srv, item, pl)
 	if def == nil || pl == nil {
 		d.label("WeaponDamageLabelNA", 2770)

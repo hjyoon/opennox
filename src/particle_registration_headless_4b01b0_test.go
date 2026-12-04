@@ -37,9 +37,9 @@ func newParticleRegistrationHeadless4B01B0(t *testing.T) (*partFXes, *noximage.I
 	r := NewNoxRender(core)
 	r.partfx.Init(r)
 	t.Cleanup(r.partfx.Free)
-	previousOffset := partViewportOff
-	partViewportOff = image.Pt(7, 11)
-	t.Cleanup(func() { partViewportOff = previousOffset })
+	previousOffset := viewportWorldOffset_6E0080
+	viewportWorldOffset_6E0080 = image.Pt(7, 11)
+	t.Cleanup(func() { viewportWorldOffset_6E0080 = previousOffset })
 	sc := headless.New(pix.Size())
 	t.Cleanup(func() { _ = sc.Close() })
 	win, err := render.New(sc)

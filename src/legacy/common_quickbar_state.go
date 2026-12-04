@@ -85,7 +85,7 @@ func setQuickbarRow(index int32) int32 {
 			return index
 		}
 		*g2qB(data, 200) = byte(index)
-		if worldOwnerStorage.local_player_word != 0 {
+		if worldOwnerStorage.localClientPlayerWord_853BB0 != 0 {
 			g2qSound(798, 100)
 		}
 		g2qMirror(data)
@@ -260,7 +260,7 @@ func quickbarSetSpell45DC40(data unsafe.Pointer, spell, slot int32) {
 			g2qTooltip(win, uint32(spell))
 		}
 	}
-	if worldOwnerStorage.local_player_word != 0 {
+	if worldOwnerStorage.localClientPlayerWord_853BB0 != 0 {
 		g2qSound(794, 100)
 	}
 }

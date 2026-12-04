@@ -170,7 +170,7 @@ func Nox_xxx_parseFileInfoData_41C3B0(cf *cryptfile.CryptFile) error {
 }
 
 func localPlayerSaveLevel() int32 {
-	player := *(**server.Player)(unsafe.Pointer(&worldOwnerStorage.local_player_word))
+	player := *(**server.Player)(unsafe.Pointer(&worldOwnerStorage.localClientPlayerWord_853BB0))
 	if player == nil {
 		return 1
 	}

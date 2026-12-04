@@ -31,7 +31,7 @@ func clientTrade42E850(dr *client.Drawable, playerStatus uint32, npcDialogState,
 
 func Nox_xxx_clientTrade_42E850(dr *client.Drawable) {
 	var playerStatus uint32
-	if pl := Get_dword_8531A0_2576(); pl != nil {
+	if pl := LocalClientPlayer_853BB0(); pl != nil {
 		// The legacy C implementation read the original Win32 byte offset 3680
 		// directly. Player contains native-width pointers, so that offset does
 		// not address StatusFlags on 64-bit builds.

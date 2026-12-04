@@ -17,7 +17,7 @@ func drawInventoryPlayerDoll(left, top int32) int16 {
 	if *memmap.PtrPtr(0x852978, 8) == nil {
 		return 0
 	}
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return 0
 	}

@@ -155,10 +155,10 @@ func (sc *e2eScenario) ObservePlayerTarget(name string) {
 			return
 		}
 		out.Mouse, out.ClientCursor = noxClient.Inp.GetMousePos(), uint32(noxClient.Nox_client_getCursorType())
-		if dr := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90(); dr != nil {
+		if dr := legacy.CursorInteractionTarget_476F90(); dr != nil {
 			out.ClientDrawablePresent, out.ClientDrawableNetCode, out.ClientDrawableType = true, dr.NetCode32, dr.TypeIDVal
 		}
-		if pl := legacy.Get_dword_8531A0_2576(); pl != nil {
+		if pl := legacy.LocalClientPlayer_853BB0(); pl != nil {
 			out.ClientGuidePresent, out.ClientGuideLevels = true, pl.BeastScrollLvl
 		}
 		data, err := json.Marshal(out)

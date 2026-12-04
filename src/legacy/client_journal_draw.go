@@ -24,7 +24,7 @@ func clientJournalColor(kind uint16) noxcolor.RGBA5551 {
 }
 
 func drawClientJournal(left, top, scroll int32) {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return
 	}

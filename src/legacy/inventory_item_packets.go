@@ -31,7 +31,7 @@ func firstInventoryItem(typeID uint32) *inventoryCell {
 }
 
 func useInventoryPotion(typeID int32) {
-	if memmap.Int32(0x5D4594, 1096672) == 1 || checkPauseNative413A50() != 0 {
+	if memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) == 1 || checkPauseNative413A50() != 0 {
 		return
 	}
 	if cell := firstInventoryItem(uint32(typeID)); cell != nil {
@@ -41,7 +41,7 @@ func useInventoryPotion(typeID int32) {
 }
 
 func useQuickPotion(slot uintptr) {
-	if memmap.Int32(0x5D4594, 1096672) == 0 {
+	if memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) == 0 {
 		if item := memmap.Int32(0x5D4594, slot); item != 0 {
 			useInventoryPotion(item)
 		}

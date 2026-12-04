@@ -159,8 +159,8 @@ func openBook(force int32) {
 }
 
 func Nox_xxx_bookShowMB_45AD70(force int) {
-	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word))
-	if memmap.Int32(0x5D4594, 1096672) != 0 {
+	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
+	if memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0 {
 		return
 	}
 	if Nox_xxx_playerAnimCheck_4372B0() != 0 && noxflags.HasGame(noxflags.GameModeCoop) {

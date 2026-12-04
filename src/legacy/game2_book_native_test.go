@@ -34,7 +34,7 @@ func TestGame2BookForwardAndPositionReturnABI(t *testing.T) {
 	icon := g.NewWindowRaw(parent, gui.StatusEnabled, 47, -15, 8, 8, nil)
 	oldList, oldDetails, oldState := bookUI.list_window, *bookDetails, *bookState
 	oldSound := ClientPlaySoundSpecial
-	cursor := memmap.PtrUint32(0x5D4594, 1096672)
+	cursor := memmap.PtrUint32(0x5D4594, InGameHUDHiddenOffset_6E0174)
 	oldCursor := *cursor
 	ids := unsafe.Slice(game2BookU(1046960), 137)
 	oldIDs := append([]uint32(nil), ids...)
@@ -116,7 +116,7 @@ func TestGame2BookRewardReadsLiveSequenceAfterCoopGate(t *testing.T) {
 	oldClient, oldServer := GetClient, GetServer
 	oldGame := noxflags.GetGame()
 	last := g2ServerWord(1217504)
-	cursor := memmap.PtrUint32(0x5D4594, 1096672)
+	cursor := memmap.PtrUint32(0x5D4594, InGameHUDHiddenOffset_6E0174)
 	oldLast, oldCursor := *last, *cursor
 	oldList, oldPool := bookUI.list_window, screenParticles.allocator
 	defer func() {

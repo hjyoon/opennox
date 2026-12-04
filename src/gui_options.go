@@ -306,7 +306,7 @@ func sub_4AAA10() int {
 }
 
 func syncInputPickupButton(root *gui.Window) {
-	id := uint(971 + legacy.Nox_client_mousePriKey_430AF0())
+	id := uint(971 + legacy.PickupMouseButton_430AF0())
 	root.ChildByID(id).Func94(gui.AsWindowEvent(0x4008, 0, 0))
 }
 
@@ -332,7 +332,7 @@ func sub_4C3A90(a1, a2 int, a3 unsafe.Pointer, a4 int) int {
 		sub_4C3CB0()
 		syncInputPickupButton(win.Parent())
 	case 971, 972, 973:
-		legacy.Sub_430AA0(int(win.ID() - 971))
+		legacy.SetPickupMouseButton_430AA0(int(win.ID() - 971))
 	}
 	return 0
 }
@@ -359,7 +359,7 @@ func sub_4CBE70(a1, a2 int, a3 unsafe.Pointer, a4 int) int {
 		sub_4CBF40()
 		syncInputPickupButton(win.Parent())
 	case 971, 972, 973:
-		legacy.Sub_430AA0(int(win.ID() - 971))
+		legacy.SetPickupMouseButton_430AA0(int(win.ID() - 971))
 	}
 	return 0
 }

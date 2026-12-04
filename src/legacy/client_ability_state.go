@@ -69,7 +69,7 @@ func clientAbilityReward(id, value int32, notify bool) {
 			continue
 		}
 		if noxflags.HasGame(noxflags.GameClient) {
-			if p := Get_dword_8531A0_2576(); p != nil {
+			if p := LocalClientPlayer_853BB0(); p != nil {
 				p.SpellLvl[id] = uint32(value)
 			}
 		}

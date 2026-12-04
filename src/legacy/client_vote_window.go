@@ -241,7 +241,7 @@ func addVotePlayers(win *gui.Window) {
 		}
 		color = uintptr(memmap.Uint32(0x587000, 156400+8*uintptr(team.IDVal%10)))
 	}
-	currentPlayer := Get_dword_8531A0_2576()
+	currentPlayer := LocalClientPlayer_853BB0()
 	players := &GetServer().S().Players
 	names := voteCurrentNames()[:voteNameCount(legacyWords.selectedVotePlayerCount_6F8AA0)]
 	index := uintptr(0)
@@ -272,7 +272,7 @@ func openClientVoteWindow_48CB10(mode int32) uintptr {
 	legacyWords.voteWindowMode_6F8A90 = legacyUint32(mode)
 	switch mode {
 	case 4:
-		if p := Get_dword_8531A0_2576(); p != nil && p.QuestParticipation == 0 {
+		if p := LocalClientPlayer_853BB0(); p != nil && p.QuestParticipation == 0 {
 			message := voteText("GUIVote.c:NotAllowedVote", 452)
 			title := voteText("guiquit.c:Vote", 451)
 			Nox_xxx_dialogMsgBoxCreate_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)

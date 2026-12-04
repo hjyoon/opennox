@@ -72,7 +72,7 @@ func saveQuickbarContent(cf *cryptfile.CryptFile) int32 {
 		*memmap.PtrInt32(0x5D4594, 1049688) = 0
 	}
 	kind := [1]byte{}
-	if player := *(**server.Player)(unsafe.Pointer(&worldOwnerStorage.local_player_word)); player != nil {
+	if player := *(**server.Player)(unsafe.Pointer(&worldOwnerStorage.localClientPlayerWord_853BB0)); player != nil {
 		kind[0] = byte(player.PlayerClass())
 	} else {
 		kind[0] = memmap.Uint8(0x5D4594, 807172+66)

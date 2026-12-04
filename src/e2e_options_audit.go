@@ -621,8 +621,8 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 				exclusive = exclusive && peer != nil && (peer.DrawData().Field0&4 != 0) == (other == id)
 			}
 			serialized := sectionValueOptionsAudit(section, "MousePickup")
-			a.check(int(legacy.Nox_client_mousePriKey_430AF0()) == want && checked && exclusive && serialized == noxMouseSelectOpt[want],
-				fmt.Sprintf("input pickup %d applied", id), fmt.Sprintf("live=%d checked=%t exclusive=%t serialized=%q", legacy.Nox_client_mousePriKey_430AF0(), checked, exclusive, serialized))
+			a.check(int(legacy.PickupMouseButton_430AF0()) == want && checked && exclusive && serialized == noxMouseSelectOpt[want],
+				fmt.Sprintf("input pickup %d applied", id), fmt.Sprintf("live=%d checked=%t exclusive=%t serialized=%q", legacy.PickupMouseButton_430AF0(), checked, exclusive, serialized))
 		})
 	}
 	for _, id := range []uint{933, 931} {
@@ -640,7 +640,7 @@ func (a *optionsAudit) input(sc *e2eScenario) {
 				fmt.Sprintf("input defaults/reset %d discards unapplied edit", id), fmt.Sprintf("count=%d primary=%q original=%q", data.ItemCount, got, originalPrimary))
 			left := root().ChildByID(971).DrawData().Field0&4 != 0
 			right := root().ChildByID(972).DrawData().Field0&4 != 0
-			a.check(legacy.Nox_client_mousePriKey_430AF0() == 0 && left && !right,
+			a.check(legacy.PickupMouseButton_430AF0() == 0 && left && !right,
 				fmt.Sprintf("input defaults/reset %d restores pickup selection", id), fmt.Sprintf("left=%t right=%t", left, right))
 			e2eLog.Printf("OPTIONS AUDIT NOTE: E2E uses deterministic hotkeys for both nox.cfg and default.cfg; original defaults and disk reset require a separate configuration round trip")
 		})

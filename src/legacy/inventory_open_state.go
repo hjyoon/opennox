@@ -10,7 +10,7 @@ import (
 )
 
 func Nox_xxx_clientIsObserver_4372E0() int {
-	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word))
+	player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
 	// The original reads the whole active word, including three reserved bytes.
 	return bool2int(player != nil && *(*uint32)(unsafe.Pointer(&player.Active)) == 1 && player.StatusFlags&3 != 0)
 }
@@ -33,7 +33,7 @@ func openInventoryTray() int32 {
 	if inGameOptionsVisible() || inGameInputBindingsVisible() {
 		return 1
 	}
-	if result := memmap.Int32(0x5D4594, 1096672); result != 0 {
+	if result := memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174); result != 0 {
 		return result
 	}
 	if Nox_xxx_playerAnimCheck_4372B0() != 0 || pauseFXStateNative57AF30.active {

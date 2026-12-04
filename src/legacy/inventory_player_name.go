@@ -13,7 +13,7 @@ const inventoryPlayerNameSource = `C:\NoxPost\src\Client\Gui\guiinv.c`
 func Nox_xxx_j_inventoryNameSignInit_467460() int {
 	title := memmap.PtrUint16(0x5D4594, 1062588)
 	copyLegacyWide(title, memmap.PtrUint16(0x5D4594, 1063676))
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	var level int32
 	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(1556160) != 0 || *legacyQuestStateWord(1556164) != 0 {
 		level = min(int32(legacyWords.dword_5d4594_1049844), 10)

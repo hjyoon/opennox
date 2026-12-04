@@ -10,12 +10,12 @@ import (
 )
 
 func TestClientIsObserver4372E0UsesNativePlayerLayout(t *testing.T) {
-	old := Get_dword_8531A0_2576()
+	old := LocalClientPlayer_853BB0()
 	t.Cleanup(func() {
-		Set_dword_8531A0_2576(old)
+		SetLocalClientPlayer_853BB0(old)
 	})
 
-	Set_dword_8531A0_2576(nil)
+	SetLocalClientPlayer_853BB0(nil)
 	if got := Nox_xxx_clientIsObserver_4372E0(); got != 0 {
 		t.Fatalf("nil player observer state = %d, want 0", got)
 	}
@@ -27,7 +27,7 @@ func TestClientIsObserver4372E0UsesNativePlayerLayout(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(player)) <= math.MaxUint32 {
 		t.Fatalf("player pointer = %p, want native address above 4 GiB", player)
 	}
-	Set_dword_8531A0_2576(player)
+	SetLocalClientPlayer_853BB0(player)
 
 	tests := []struct {
 		name   string

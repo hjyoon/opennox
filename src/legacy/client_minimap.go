@@ -397,7 +397,7 @@ func (m clientMinimapView) drawPlayers(local *client.Drawable, localTeam *server
 		player := lookupPlayerByNetCode417040(drawable.NetCode32)
 		sameTeam := localTeam.SameAs(member)
 		if !sameTeam && !crowned && drawable != local {
-			observer := Get_dword_8531A0_2576()
+			observer := LocalClientPlayer_853BB0()
 			if observer == nil || observer.StatusFlags&1 == 0 {
 				continue
 			}

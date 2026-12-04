@@ -49,10 +49,10 @@ func inventoryEquippedWeapon(weapons uint32) *client.Drawable {
 
 func SwapAlternateEquipment_4672C0() {
 	playerDrawable := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if playerDrawable == nil || memmap.Int32(0x5D4594, 1096672) != 0 || clientAbilityActive(1) {
+	if playerDrawable == nil || memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0 || clientAbilityActive(1) {
 		return
 	}
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil || playerDrawable.AnimInd == 34 {
 		return
 	}

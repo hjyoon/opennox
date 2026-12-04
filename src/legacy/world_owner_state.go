@@ -15,7 +15,7 @@ type worldOwnerState struct {
 	focusLossCallbacks_68C740     unsafe.Pointer
 	quickbar_data                 unsafe.Pointer
 	secret_wall_head              unsafe.Pointer
-	local_player_word             uintptr
+	localClientPlayerWord_853BB0  uintptr
 	focusGainCallbackCount_68C744 int32
 	focusLossCallbackCount_68C748 int32
 }
@@ -23,14 +23,14 @@ type worldOwnerState struct {
 var worldOwnerStorage, _ = alloc.New(worldOwnerState{})
 
 // Keep a typed reference alongside the uintptr mirror consumed by legacy C.
-var currentPlayer8531A02576 atomic.Pointer[server.Player]
+var localClientPlayer_853BB0 atomic.Pointer[server.Player]
 
-func Get_dword_8531A0_2576() *server.Player {
-	return currentPlayer8531A02576.Load()
+func LocalClientPlayer_853BB0() *server.Player {
+	return localClientPlayer_853BB0.Load()
 }
-func Set_dword_8531A0_2576(p *server.Player) {
-	currentPlayer8531A02576.Store(p)
-	worldOwnerStorage.local_player_word = uintptr(p.C())
+func SetLocalClientPlayer_853BB0(player *server.Player) {
+	localClientPlayer_853BB0.Store(player)
+	worldOwnerStorage.localClientPlayerWord_853BB0 = uintptr(player.C())
 }
 
 func quickBarBase45DA50() unsafe.Pointer {

@@ -45,10 +45,10 @@ func inputClockFixtureR276(t *testing.T, host, online bool) (*Client, *inputCloc
 	previousInfo := *info
 	settings := getServerSettings()
 	previousMode, previousDelay := settings.LatencyCompensationA66, settings.LatencyCompensationB70
-	previousSprite := legacy.Get_dword_5d4594_1096640()
+	previousSprite := legacy.CursorHighlight_6E0154()
 	clock := &inputClockR276{Platform: previousPlatform, now: 1000}
 	t.Cleanup(func() {
-		legacy.Set_dword_5d4594_1096640(previousSprite)
+		legacy.SetCursorHighlight_6E0154(previousSprite)
 		settings.LatencyCompensationA66, settings.LatencyCompensationB70 = previousMode, previousDelay
 		*info = previousInfo
 		noxServer = previousServer
@@ -67,7 +67,7 @@ func inputClockFixtureR276(t *testing.T, host, online bool) (*Client, *inputCloc
 	platform.Set(clock)
 	noxServer = &Server{Server: &server.Server{}}
 	info.PlayerClassVal = byte(player.Warrior)
-	legacy.Set_dword_5d4594_1096640(nil)
+	legacy.SetCursorHighlight_6E0154(nil)
 	binary.LittleEndian.PutUint32(settings.LatencyCompensationA66[:], 3)
 	binary.LittleEndian.PutUint32(settings.LatencyCompensationB70[:], 0)
 	return inputClientFixtureR273(t), clock

@@ -102,15 +102,15 @@ func TestClientQuestNotices48EA70ActualPacketDispatcher(t *testing.T) {
 				for i, p := range slots {
 					before[i] = playerIDBytes417040(p)
 				}
-				oldPlayer := Get_dword_8531A0_2576()
-				t.Cleanup(func() { Set_dword_8531A0_2576(oldPlayer) })
+				oldPlayer := LocalClientPlayer_853BB0()
+				t.Cleanup(func() { SetLocalClientPlayer_853BB0(oldPlayer) })
 				switch tc.identity {
 				case 0:
-					Set_dword_8531A0_2576(p)
+					SetLocalClientPlayer_853BB0(p)
 				case 1:
-					Set_dword_8531A0_2576(other)
+					SetLocalClientPlayer_853BB0(other)
 				default:
-					Set_dword_8531A0_2576(nil)
+					SetLocalClientPlayer_853BB0(nil)
 				}
 				var titleCalls []int
 				oldSpell, oldAbility := Nox_xxx_spellTitle_424930, Nox_xxx_abilityGetName_0_425260

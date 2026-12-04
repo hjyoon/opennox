@@ -210,7 +210,7 @@ func TestMonsterQuickbarInputRuntimeCallsOnlyReadersAndOriginalInput(t *testing.
 	for _, name := range []string{"Errorf", "len", "uint32", "int", "uint16", "float64", "append", "Hypot",
 		"e2eMonsterInputFiniteDistance", "Class", "Has", "Flags", "HasAny", "Viewport", "ClientPlayerUnit", "HostUnit",
 		"First", "Next", "ByInd", "ID", "GetUnitNetCode", "e2eReadMonsterInputTarget", "CanInteract", "IsEnemyTo",
-		"observe", "Frame", "GetMousePos", "Nox_xxx_clientGetSpriteAtCursor_476F90", "UpdateDataPlayer",
+		"observe", "Frame", "GetMousePos", "CursorInteractionTarget_476F90", "UpdateDataPlayer",
 		"e2eMonsterQuickbarConfig", "e2eError", "addWhen", "e2eReadMonsterQuickbarSample", "Add",
 		"e2eMonsterQuickbarProbe", "step", "e2eQueueInput", "Printf",
 		"e2eLogMonsterQuickbarPosition", "e2eWatchMonsterQuickbarPositions", "e2eObserveMonsterQuickbarSwapTarget"} {

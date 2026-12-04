@@ -65,7 +65,7 @@ func drawWallEdge(sprite noxrender.ImageHandle, x, y int32, startLight, endLight
 		base[i] = uint32(value)
 		step[i] = uint32(((int32(light1[i]) << 8) - value) / sourceWidth)
 	}
-	parity := Sub_473970(image.Pt(0, int(drawY))).Y
+	parity := ViewportScreenToWorld_473970(image.Pt(0, int(drawY))).Y
 	highRes := Get_nox_client_highResFrontWalls_80820() != 0
 	pixels = pixels[17:]
 	var previous []uint16

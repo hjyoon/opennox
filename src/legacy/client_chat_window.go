@@ -162,7 +162,7 @@ func clientChatTypingProc(win *gui.Window, event gui.WindowEvent) gui.WindowEven
 	if key != 1 {
 		return gui.EntryFieldProc(win, event)
 	}
-	if pressed == 2 && memmap.Uint32(0x5D4594, 1096672) == 0 && Nox_video_inFadeTransition_44E0D0() == 0 {
+	if pressed == 2 && memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) == 0 && Nox_video_inFadeTransition_44E0D0() == 0 {
 		cancelQuickbarInputDrag()
 		closeClientChat()
 	}

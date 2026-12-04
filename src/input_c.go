@@ -70,8 +70,8 @@ func inputSetKeyTimeout(ev keybind.Event) {
 	inputKeyTimeoutsNew[ev] = noxServer.Frame()
 }
 
-func nox_xxx_guiCursor_477600() uint32 {
-	return memmap.Uint32(0x5D4594, 1096672)
+func inGameHUDHidden_477600() uint32 {
+	return memmap.Uint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174)
 }
 
 func nox_client_setMousePos_430B10(x, y int) {
@@ -299,7 +299,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	if nox_xxx_checkGameFlagPause_413A50() {
 		return
 	}
-	if nox_xxx_guiCursor_477600() != 0 {
+	if inGameHUDHidden_477600() != 0 {
 		return
 	}
 	if legacy.Nox_xxx_clientIsObserver_4372E0() != 0 {
@@ -324,11 +324,11 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	for _, code := range mouseStates[:input.MouseButtonCount] {
 		_, state := input.MouseStateCode(code).Split()
 		if state == input.NOX_MOUSE_DOWN && c.ClientPlayerUnit() != nil {
-			legacy.Nox_xxx_clientEnumHover_476FA0()
+			legacy.UpdateCursorTargets_476FA0()
 			break
 		}
 	}
-	sprite := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
+	sprite := legacy.CursorInteractionTarget_476F90()
 	if sprite == nil {
 		if legacy.Sub_479590() == 2 {
 			c.Nox_client_setCursorType(gui.CursorBuy)
@@ -396,8 +396,8 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 				} else {
 					c.Nox_client_setCursorType(gui.CursorCaution)
 				}
-				primaryButton := legacy.Nox_client_mousePriKey_430AF0()
-				if mouseStates[primaryButton] == legacy.Nox_xxx_cursor_430B00() {
+				primaryButton := legacy.PickupMouseButton_430AF0()
+				if mouseStates[primaryButton] == legacy.PickupMouseDownCode_430B00() {
 					legacy.RequestItemPickup_46C140(sprite)
 					mouseStates[primaryButton] = 0
 				}
@@ -467,7 +467,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	mousePos := c.Inp.GetMousePos()
 	wheelDelta := c.Inp.MouseWheelDelta()
 	legacy.SetCursorTooltip_4776B0("")
-	if nox_client_gui_flag_815132 != 0 || nox_xxx_guiCursor_477600() != 0 {
+	if nox_client_gui_flag_815132 != 0 || inGameHUDHidden_477600() != 0 {
 		c.Nox_client_setCursorType(gui.CursorSelect)
 	} else {
 		c.Nox_client_setCursorType(gui.CursorMoveArrow)

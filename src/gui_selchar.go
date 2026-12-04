@@ -192,14 +192,21 @@ func setCoopPaused_413A00(paused int) {
 	}
 }
 
+const (
+	hudRestoreSpellbookOffset_6E0160     = 1096652
+	hudRestoreMinimapOffset_6E0164       = 1096656
+	hudRestoreServerOptionsOffset_6E0168 = 1096660
+	hudRestoreInventoryOffset_6E016C     = 1096664
+)
+
 func setInGameHUDHidden_477530(hidden bool) {
 	if hidden {
-		*memmap.PtrUint32(0x5D4594, 1096652) = uint32(legacy.Nox_xxx_bookHideMB_45ACA0(0))
-		*memmap.PtrUint32(0x5D4594, 1096664) = uint32(legacy.Sub_467C10())
-		*memmap.PtrUint32(0x5D4594, 1096660) = uint32(legacy.Nox_xxx_guiServerOptionsTryHide_4574D0())
+		*memmap.PtrUint32(0x5D4594, hudRestoreSpellbookOffset_6E0160) = uint32(legacy.Nox_xxx_bookHideMB_45ACA0(0))
+		*memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) = uint32(legacy.Sub_467C10())
+		*memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) = uint32(legacy.Nox_xxx_guiServerOptionsTryHide_4574D0())
 		nox_client_renderGUI_80828 = false
-		*memmap.PtrUint32(0x5D4594, 1096656) = uint32(sub_473670())
-		if *memmap.PtrUint32(0x5D4594, 1096656) == 1 {
+		*memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) = uint32(sub_473670())
+		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) == 1 {
 			nox_client_toggleMap_473610()
 		}
 		guiCon.Hide()
@@ -208,19 +215,19 @@ func setInGameHUDHidden_477530(hidden bool) {
 		legacy.Sub_4C35B0(1)
 		hideCampaignSaveWindow_46D6F0()
 		legacy.Sub_460660()
-		*memmap.PtrUint32(0x5D4594, 1096672) = 1
+		*memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174) = 1
 	} else {
-		*memmap.PtrUint32(0x5D4594, 1096672) = 0
-		if *memmap.PtrUint32(0x5D4594, 1096652) != 0 {
+		*memmap.PtrUint32(0x5D4594, legacy.InGameHUDHiddenOffset_6E0174) = 0
+		if *memmap.PtrUint32(0x5D4594, hudRestoreSpellbookOffset_6E0160) != 0 {
 			legacy.Nox_xxx_bookShowMB_45AD70(0)
 		}
-		if *memmap.PtrUint32(0x5D4594, 1096664) != 0 {
+		if *memmap.PtrUint32(0x5D4594, hudRestoreInventoryOffset_6E016C) != 0 {
 			legacy.Sub_467BB0()
 		}
-		if *memmap.PtrUint32(0x5D4594, 1096660) != 0 {
+		if *memmap.PtrUint32(0x5D4594, hudRestoreServerOptionsOffset_6E0168) != 0 {
 			legacy.Nox_xxx_guiServerOptsLoad_457500()
 		}
-		if *memmap.PtrUint32(0x5D4594, 1096656) != 0 {
+		if *memmap.PtrUint32(0x5D4594, hudRestoreMinimapOffset_6E0164) != 0 {
 			nox_client_toggleMap_473610()
 		}
 		if nox_xxx_xxxRenderGUI_587000_80832 {

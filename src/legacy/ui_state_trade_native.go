@@ -32,10 +32,10 @@ var (
 func sub_41E2F0() C.int { return C.int(clientUIWords.wol_status) }
 
 //export nox_client_mousePriKey_430AF0
-func nox_client_mousePriKey_430AF0() C.int { return C.int(clientUIWords.mouse_primary) }
+func nox_client_mousePriKey_430AF0() C.int { return C.int(clientUIWords.pickupMouseButton_699150) }
 
 //export nox_xxx_cursor_430B00
-func nox_xxx_cursor_430B00() C.int { return C.int(clientUIWords.audio_mask) }
+func nox_xxx_cursor_430B00() C.int { return C.int(clientUIWords.pickupMouseDownCode_59AB84) }
 
 //export sub_43AF30
 func sub_43AF30() C.int { return C.int(clientUIWords.wol_game_data_ready) }

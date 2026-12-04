@@ -81,17 +81,17 @@ func TestQuestGameOverTimer49B6E0NativeHost(t *testing.T) {
 	buffer := unsafe.Slice((*byte)(memmap.Ptr(0x5D4594+1301852)), 64)
 	empty := unsafe.Slice((*byte)(memmap.Ptr(0x5D4594+1303464)), 4)
 	oldBuffer, oldEmpty := append([]byte(nil), buffer...), append([]byte(nil), empty...)
-	oldRoot, oldStart, oldPlayer := *rootSlot, *startSlot, Get_dword_8531A0_2576()
+	oldRoot, oldStart, oldPlayer := *rootSlot, *startSlot, LocalClientPlayer_853BB0()
 	oldFPS, oldFrame := gameFPSHook, gameFrameHook
 	t.Cleanup(func() {
 		*rootSlot, *startSlot = oldRoot, oldStart
-		Set_dword_8531A0_2576(oldPlayer)
+		SetLocalClientPlayer_853BB0(oldPlayer)
 		copy(buffer, oldBuffer)
 		copy(empty, oldEmpty)
 		gameFPSHook, gameFrameHook = oldFPS, oldFrame
 	})
 	*rootSlot, *startSlot = root, 100
-	Set_dword_8531A0_2576(player)
+	SetLocalClientPlayer_853BB0(player)
 	clear(empty)
 	gameFPSHook = func() uint32 { return 30 }
 	gameFrameHook = func() uint32 { return 100 }
@@ -149,12 +149,12 @@ func TestQuestGameOverTimer49B6E0NativeFormatAndFreshRoot(t *testing.T) {
 	startSlot := memmap.PtrUint32(0x5D4594, 1303456)
 	buffer := unsafe.Slice((*byte)(memmap.Ptr(0x5D4594+1301852)), 64)
 	oldRoot, oldStart, oldCall := *rootSlot, *startSlot, questGameOverTimerCall49B6E0
-	oldPlayer := Get_dword_8531A0_2576()
+	oldPlayer := LocalClientPlayer_853BB0()
 	oldFPS, oldFrame := gameFPSHook, gameFrameHook
 	oldBuffer := append([]byte(nil), buffer...)
 	t.Cleanup(func() {
 		*rootSlot, *startSlot, questGameOverTimerCall49B6E0 = oldRoot, oldStart, oldCall
-		Set_dword_8531A0_2576(oldPlayer)
+		SetLocalClientPlayer_853BB0(oldPlayer)
 		gameFPSHook, gameFrameHook = oldFPS, oldFrame
 		copy(buffer, oldBuffer)
 	})
@@ -176,7 +176,7 @@ func TestQuestGameOverTimer49B6E0NativeFormatAndFreshRoot(t *testing.T) {
 			t.Fatalf("native pointer=%p, want above 4 GiB", p)
 		}
 	}
-	Set_dword_8531A0_2576(nil)
+	SetLocalClientPlayer_853BB0(nil)
 	gameFPSHook = func() uint32 { return 1 }
 	gameFrameHook = func() uint32 { return 0 }
 	*startSlot = math.MaxInt32 - 30

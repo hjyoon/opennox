@@ -131,7 +131,7 @@ func drawQuestBriefingScore(draw *gui.WindowData) int32 {
 			continue
 		}
 		players++
-		if uintptr(unsafe.Pointer(row.Player)) == worldOwnerStorage.local_player_word {
+		if uintptr(unsafe.Pointer(row.Player)) == worldOwnerStorage.localClientPlayerWord_853BB0 {
 			mySecrets = int(row.CoopSecrets)
 		} else {
 			friendsSecrets += int(row.CoopSecrets)

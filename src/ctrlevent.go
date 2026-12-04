@@ -121,8 +121,8 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_orientation(mpos image.P
 	// calculates player orientation
 	x := mpos.X
 	y := mpos.Y
-	if v15 := legacy.Nox_xxx_spriteGetMB_476F80(); v15 != nil {
-		y = sub_4739D0(v15.Pos().Y)
+	if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
+		y = viewportWorldToScreenY_4739D0(highlighted.Pos().Y)
 	}
 	wsz := videoGetWindowSize()
 	cx := x - wsz.X/2
@@ -157,16 +157,16 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 				cl := noxClient
 				switch cl.Nox_client_getCursorType() {
 				case gui.CursorShop:
-					v10 := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
-					legacy.Nox_xxx_clientTrade_42E850(v10)
+					shopkeeper := legacy.CursorInteractionTarget_476F90()
+					legacy.Nox_xxx_clientTrade_42E850(shopkeeper)
 				case gui.CursorTalk:
-					v11 := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
-					if v11.XStatus()&0x10 != 0 {
-						legacy.Nox_xxx_clientTalk_42E7B0(v11)
+					speaker := legacy.CursorInteractionTarget_476F90()
+					if speaker.XStatus()&0x10 != 0 {
+						legacy.Nox_xxx_clientTalk_42E7B0(speaker)
 					}
 				case gui.CursorUse:
-					v12 := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
-					legacy.Nox_xxx_clientCollideOrUse_42E810(v12)
+					target := legacy.CursorInteractionTarget_476F90()
+					legacy.Nox_xxx_clientCollideOrUse_42E810(target)
 				default:
 					newMousePress := cl.Inp.GetMouseState(seat.MouseButtonLeft) == input.NOX_MOUSE_LEFT_DOWN &&
 						slices.Contains(it.keys, keybind.KeyLeftMouse)
@@ -227,7 +227,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 				c.nox_ctrlevent_action_42E670(player.CCReadMap, 0)
 			case keybind.EventCastQueued:
 				if !nox_xxx_guiSpellTest_45D9C0() {
-					targ := legacy.Nox_xxx_packetGetMarshall_476F40()
+					targ := legacy.HighlightedDrawableNetCode_476F40()
 					c.nox_ctrlevent_action_42E780(player.CCCastQueuedSpell, targ)
 				}
 			case keybind.EventPhonemeUN:
@@ -268,7 +268,7 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 				}
 			case keybind.EventCastRecent:
 				if !nox_xxx_guiSpellTest_45D9C0() {
-					targ := legacy.Nox_xxx_packetGetMarshall_476F40()
+					targ := legacy.HighlightedDrawableNetCode_476F40()
 					c.nox_ctrlevent_action_42E780(player.CCCastMostRecentSpell, targ)
 				}
 			case keybind.EventInvokeSlot1:
@@ -348,11 +348,11 @@ func (c *CtrlEventHandler) nox_xxx_clientControl_42D6B0_A(a4 *CtrlEventBinding) 
 			case keybind.EventToggleGUI:
 				c.nox_ctrlevent_action_42E670(player.CCToggleGUI, 0)
 			case keybind.EventAutoSave:
-				if noxflags.HasGame(noxflags.GameModeCoop) && nox_xxx_guiCursor_477600() == 0 {
+				if noxflags.HasGame(noxflags.GameModeCoop) && inGameHUDHidden_477600() == 0 {
 					c.nox_ctrlevent_action_42E670(player.CCAutoSave, 0)
 				}
 			case keybind.EventAutoLoad:
-				if noxflags.HasGame(noxflags.GameModeCoop) && nox_xxx_guiCursor_477600() == 0 {
+				if noxflags.HasGame(noxflags.GameModeCoop) && inGameHUDHidden_477600() == 0 {
 					c.nox_ctrlevent_action_42E670(player.CCAutoLoad, 0)
 				}
 			case keybind.EventScreenShot:
@@ -789,11 +789,11 @@ func nox_client_parseConfigHotkeysLine(key, val string) int {
 		val = strings.ToLower(val)
 		for i, s := range noxMouseSelectOpt {
 			if val == strings.ToLower(s) {
-				legacy.Sub_430AA0(i)
+				legacy.SetPickupMouseButton_430AA0(i)
 				return 1
 			}
 		}
-		legacy.Sub_430AA0(0)
+		legacy.SetPickupMouseButton_430AA0(0)
 		return 1
 	}
 	ce := new(CtrlEventBinding)
@@ -815,7 +815,7 @@ func nox_client_parseConfigHotkeysLine(key, val string) int {
 
 func writeConfigHotkeys(sect *cfg.Section) {
 	c := noxClient
-	v1 := int(legacy.Nox_client_mousePriKey_430AF0())
+	v1 := int(legacy.PickupMouseButton_430AF0())
 	sect.Set("MousePickup", noxMouseSelectOpt[v1])
 	for _, it := range c.ctrl.listBindings() {
 		var keys []string

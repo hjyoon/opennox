@@ -11,10 +11,10 @@ import (
 )
 
 func TestClientPlayerDollState4BF7E0UsesNativePlayerLayout(t *testing.T) {
-	oldPlayer := Get_dword_8531A0_2576()
-	t.Cleanup(func() { Set_dword_8531A0_2576(oldPlayer) })
+	oldPlayer := LocalClientPlayer_853BB0()
+	t.Cleanup(func() { SetLocalClientPlayer_853BB0(oldPlayer) })
 
-	Set_dword_8531A0_2576(nil)
+	SetLocalClientPlayer_853BB0(nil)
 	if state, ok := clientPlayerDollStateNative4BF7E0(); ok || state != (clientPlayerDollState4BF7E0{}) {
 		t.Fatalf("nil player state = %+v, %t; want zero, false", state, ok)
 	}
@@ -35,7 +35,7 @@ func TestClientPlayerDollState4BF7E0UsesNativePlayerLayout(t *testing.T) {
 	player.Colors.Beard = 0x55555555
 	player.Colors.UnkColor = 0x66666666
 	player.Info().SetIsFemale(1)
-	Set_dword_8531A0_2576(player)
+	SetLocalClientPlayer_853BB0(player)
 
 	want := clientPlayerDollState4BF7E0{
 		armorMask:     player.ArmorEquip,

@@ -44,7 +44,7 @@ func (sc *e2eScenario) InteractNamedNPC(id string, offset image.Point, name stri
 		if !point.In(noxClient.Viewport().Screen) {
 			return e2eNamedNPCInputTarget{}, false
 		}
-		hovered := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90() == dr
+		hovered := legacy.CursorInteractionTarget_476F90() == dr
 		if hovered {
 			point = noxClient.Inp.GetMousePos()
 		}

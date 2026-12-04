@@ -229,13 +229,13 @@ func clientInventoryUseFromCell(dragged *client.Drawable, column, row int32) {
 
 func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
 	defer func() { inventoryOwner.mode = 0 }()
-	world := Sub_473970(inventoryImagePoint(screen))
+	world := ViewportScreenToWorld_473970(inventoryImagePoint(screen))
 	target := GetClient().Nox_drawable_find(world, 20)
 	if target == nil {
 		printCenteredText445490(inventoryLocalizedString("NoObject"))
 		return
 	}
-	center := Sub_473970(image.Pt(int(clientDisplayStorageNative.width)/2, int(clientDisplayStorageNative.height)/2))
+	center := ViewportScreenToWorld_473970(image.Pt(int(clientDisplayStorageNative.width)/2, int(clientDisplayStorageNative.height)/2))
 	dx := int32(center.X) - int32(target.PosVec.X)
 	dy := int32(center.Y) - int32(target.PosVec.Y)
 	if dx*dx+dy*dy > 5625 {
@@ -244,7 +244,7 @@ func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
 }
 
 func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32, column, row int32) {
-	world := Sub_473970(inventoryImagePoint(screen))
+	world := ViewportScreenToWorld_473970(inventoryImagePoint(screen))
 	if legacyWords.dword_5d4594_1049856 == 1 {
 		if tradeActive == 0 {
 			dropDraggedInventoryItem(world)
@@ -532,7 +532,7 @@ func acceptInventoryDrop(position *ntype.Point32, code, _, amount, _ uint32) {
 	if amount == 0 {
 		return
 	}
-	projected := Sub_473970(inventoryImagePoint(position))
+	projected := ViewportScreenToWorld_473970(inventoryImagePoint(position))
 	cell, _ := findInventoryCode(code)
 	if cell == nil || cell.drawable == nil {
 		return

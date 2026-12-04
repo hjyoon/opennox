@@ -1013,7 +1013,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 		}
 		hit, ok := noxServer.S().NoxScriptVM.GetGlobal(148)
 		return ok && hit != 0 && noxServer.Objs.GetObjectByID("Necromancer") == nil &&
-			!host.Flags().Has(object.FlagNoUpdate) && nox_xxx_guiCursor_477600() == 0
+			!host.Flags().Has(object.FlagNoUpdate) && inGameHUDHidden_477600() == 0
 	}, func() {
 		if swordHitFrame == 0 {
 			e2eError(fmt.Errorf("Con02A setpiece ended without a real Clyde Sword hit"))
@@ -8888,12 +8888,12 @@ func (sc *e2eScenario) OpenMapShopkeeper(id, name string) {
 			e2eQueueInput(&seat.MouseMoveEvent{Pos: pos, Relative: false})
 			return false
 		}
-		target := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
+		target := legacy.CursorInteractionTarget_476F90()
 		cursor := noxClient.Nox_client_getCursorType()
 		return target != nil && target.NetCode32 == uint32(e2e.shopMerchantWireCode) &&
 			(cursor == gui.CursorShop || cursor == gui.CursorTalk)
 	}, func() {
-		target := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90()
+		target := legacy.CursorInteractionTarget_476F90()
 		if target == nil {
 			e2eError(fmt.Errorf("map shopkeeper %q is not the client target at mouse=%v", id, noxClient.Inp.GetMousePos()))
 			return

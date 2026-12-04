@@ -158,8 +158,8 @@ func TestPlayerTargetObservationRuntimeCallsOnlyReaders(t *testing.T) {
 	}
 	allowed := map[string]bool{}
 	for _, name := range []string{"add", "Errorf", "e2eError", "e2eReadPlayerTarget", "Frame", "HostUnit", "S",
-		"GetMousePos", "uint32", "Nox_client_getCursorType", "Nox_xxx_clientGetSpriteAtCursor_476F90",
-		"Get_dword_8531A0_2576", "Marshal", "Printf"} {
+		"GetMousePos", "uint32", "Nox_client_getCursorType", "CursorInteractionTarget_476F90",
+		"LocalClientPlayer_853BB0", "Marshal", "Printf"} {
 		allowed[name] = true
 	}
 	var runtime *ast.FuncDecl

@@ -12,7 +12,7 @@ import (
 func globalStateNativeSlot(index int) unsafe.Pointer {
 	switch uint32(index) {
 	case 0, 1:
-		return unsafe.Pointer(&worldOwnerStorage.local_player_word)
+		return unsafe.Pointer(&worldOwnerStorage.localClientPlayerWord_853BB0)
 	case 2:
 		return unsafe.Pointer(&clientItemStorage.secondary_selected)
 	case 3:

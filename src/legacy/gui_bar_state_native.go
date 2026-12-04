@@ -50,7 +50,7 @@ func guiBarStateNative(index int, value, maximum int32) int32 {
 		*guiBarStateNativeWord(6), *guiBarStateNativeWord(7) = first, second
 		return int32(result)
 	case 1, 3:
-		if player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.local_player_word)); player != nil {
+		if player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0)); player != nil {
 			if index == 1 {
 				player.Info().SetField2247(uint32(maximum))
 			} else {

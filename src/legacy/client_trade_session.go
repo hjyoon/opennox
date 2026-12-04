@@ -152,7 +152,7 @@ func setClientTradeNames(player *server.Player) int32 {
 }
 
 func startClientTrade(packet unsafe.Pointer) int32 {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil || packet == nil || tradeActive == 1 {
 		return 0
 	}
@@ -201,7 +201,7 @@ func finishClientTrade() int32 {
 
 func prepareClientTrade() int32 {
 	result := tradeActive
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if result != 0 && player != nil {
 		resetClientTradeContents()
 		return setClientTradeNames(player)

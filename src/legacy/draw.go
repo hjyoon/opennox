@@ -512,7 +512,7 @@ func sub_4AE6F0(cx_cgo, cy_cgo, rad_cgo, ang_cgo, ccl_cgo int32) {
 
 //export sub_473970
 func sub_473970(a1, a2p *C.int2) {
-	a2 := Sub_473970(image.Pt(int(a1.field_0), int(a1.field_4)))
+	a2 := ViewportScreenToWorld_473970(image.Pt(int(a1.field_0), int(a1.field_4)))
 	a2p.field_0 = C.int(a2.X)
 	a2p.field_4 = C.int(a2.Y)
 }

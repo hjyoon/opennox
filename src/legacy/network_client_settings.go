@@ -119,7 +119,7 @@ func clientGUISettingsPacket(data []byte) {
 			}
 			if noxflags.HasGame(noxflags.GameModeChat) {
 				if legacyWords.dword_5d4594_1200832 != 0 {
-					player := Get_dword_8531A0_2576()
+					player := LocalClientPlayer_853BB0()
 					var text [128]uint16
 					formatWideStringArgs(text[:], loadLocalizedString("NameChange", clientDecodeStringsFile), &player.NameFinal[0], nil)
 					printCenteredText445490(&text[0])

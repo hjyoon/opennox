@@ -150,7 +150,7 @@ func e2eReadMonsterQuickbarSample(typeID string, offset image.Point, selection *
 	if !available || target.dead || target.absent {
 		return sample, available
 	}
-	if dr := legacy.Nox_xxx_clientGetSpriteAtCursor_476F90(); dr != nil && !target.hovered {
+	if dr := legacy.CursorInteractionTarget_476F90(); dr != nil && !target.hovered {
 		sample.competing = true
 	}
 	if cursor := unit.UpdateDataPlayer().CursorTarget; cursor != nil {

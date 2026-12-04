@@ -274,7 +274,7 @@ func (pfx *partFXes) nox_xxx_particleFxNew_4AF990(pos image.Point, z, dur int, c
 
 func partfxDraw(p *particleFx) {
 	pos1 := image.Pt(p.x16>>16, (p.y16>>16)-(p.z16>>16))
-	pos2 := partOffsetPos(pos1)
+	pos2 := viewportWorldToScreen_4739A0(pos1)
 
 	r := p.pfx.r
 	if p.image != nil {

@@ -181,7 +181,7 @@ func Nox_xxx_monsterMainAIFn_547210(a1 *server.Object) {
 			GetServer().NoxScriptC().ScriptCallback(block, caller, trigger, event)
 		},
 		GUICursorActive: func() bool {
-			return memmap.Uint32(0x5D4594, 1096672) != 0
+			return memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0
 		},
 		FindObjectAtCursor: Nox_xxx_findObjectAtCursor_54AF40,
 		TileAt:             Nox_xxx_tileNFromPoint_411160,

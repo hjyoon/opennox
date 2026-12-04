@@ -46,7 +46,7 @@ func drawInventoryStats(left, top int) {
 	small := render.GetFonts().AsFont(inventoryFont)
 	lineHeight := render.FontHeight(nil)
 	offsetY := clientInventoryStatInt(float64(lineHeight-render.FontHeight(small))*0.5 + 0.5)
-	pl := Get_dword_8531A0_2576()
+	pl := LocalClientPlayer_853BB0()
 	if pl == nil {
 		return
 	}

@@ -53,5 +53,5 @@ func nox_client_parseConfigHotkeysLine_42CF50(a1 *C.char) int32 {
 
 //export nox_xxx_guiCursor_477600
 func nox_xxx_guiCursor_477600() C.int {
-	return C.int(*memmap.PtrUint32(0x5D4594, 1096672))
+	return C.int(*memmap.PtrUint32(0x5D4594, InGameHUDHiddenOffset_6E0174))
 }

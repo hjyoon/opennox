@@ -10,7 +10,7 @@ func sub_473670() int {
 }
 
 func nox_client_toggleMap_473610() int {
-	if nox_xxx_guiCursor_477600() != 1 {
+	if inGameHUDHidden_477600() != 1 {
 		if memmap.Uint8(0x5D4594, 1096424)&1 != 0 {
 			clientPlaySoundSpecial(sound.SoundMapClose, 100)
 			*memmap.PtrUint32(0x5D4594, 1096424) &= 0xFFFFFFFE

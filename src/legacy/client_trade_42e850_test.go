@@ -56,7 +56,7 @@ func TestClientTrade42E850PreservesNativePointersAndQueuesPacket(t *testing.T) {
 	}
 	t.Cleanup(func() { GetServer = oldGetServer })
 
-	oldPlayer := Get_dword_8531A0_2576()
+	oldPlayer := LocalClientPlayer_853BB0()
 	oldDialogState := Sub_47A260()
 	Set_dword_5d4594_1123520(0)
 
@@ -66,7 +66,7 @@ func TestClientTrade42E850PreservesNativePointersAndQueuesPacket(t *testing.T) {
 	pin.Pin(dr)
 	pin.Pin(player)
 	t.Cleanup(func() {
-		Set_dword_8531A0_2576(oldPlayer)
+		SetLocalClientPlayer_853BB0(oldPlayer)
 		Set_dword_5d4594_1123520(oldDialogState)
 		pin.Unpin()
 	})
@@ -80,7 +80,7 @@ func TestClientTrade42E850PreservesNativePointersAndQueuesPacket(t *testing.T) {
 		}
 	}
 
-	Set_dword_8531A0_2576(player)
+	SetLocalClientPlayer_853BB0(player)
 	Nox_xxx_clientTrade_42E850(dr)
 	want := []byte{0xC9, 0x15, 0x34, 0x12}
 	if got := list.CopyPacketsA(ntype.PlayerInd(31), netlist.Kind0); !bytes.Equal(got, want) {

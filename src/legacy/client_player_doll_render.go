@@ -26,7 +26,7 @@ func nox_client_getPlayerDollState_4BF7E0(state *C.nox_player_doll_state_t) C.in
 		return 0
 	}
 	*state = C.nox_player_doll_state_t{}
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return 0
 	}

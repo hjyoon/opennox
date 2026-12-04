@@ -66,7 +66,7 @@ func clientRankFillDisplay(mode int, limit int32) {
 	if member := teamObjectByNetCode418C80(local); member != nil {
 		team = GetServer().S().Teams.ByID(member.ID)
 	}
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	showRank := player != nil && !clientRankObserver(player)
 	teamCount := memmap.Uint8(0x5D4594, 1090116)
 	if teamCount != 0 && (mode == 2 || mode == 3) {

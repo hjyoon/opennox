@@ -68,7 +68,7 @@ func assignMeterPotion(slot int, countOffset, typeOffset uintptr, typeID uint32)
 }
 
 func Nox_xxx_guiHealthManaInit_4714E0() int {
-	p := Get_dword_8531A0_2576()
+	p := LocalClientPlayer_853BB0()
 	if p == nil {
 		return 0
 	}

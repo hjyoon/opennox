@@ -24,7 +24,7 @@ func requestRosterTeamChange(team *server.Team, member *server.ObjectTeam, netCo
 }
 
 func joinServerRosterTeam(team *server.Team) {
-	local := Get_dword_8531A0_2576()
+	local := LocalClientPlayer_853BB0()
 	if team == nil || (local != nil && (local.WeaponEquip&1 != 0 || local.StatusFlags&1 != 0)) {
 		return
 	}

@@ -10,7 +10,7 @@ import (
 )
 
 func (c *Client) drawSelection(vp *noxrender.Viewport) {
-	dr := legacy.Get_dword_5d4594_1096640()
+	dr := legacy.CursorHighlight_6E0154()
 	if dr == nil {
 		return
 	}

@@ -76,8 +76,8 @@ func TestClientCollideOrUse42E810PreservesNativePointerAndQueuesPacket(t *testin
 	}
 	t.Cleanup(func() { GetServer = oldGetServer })
 
-	oldPlayer := Get_dword_8531A0_2576()
-	Set_dword_8531A0_2576(nil)
+	oldPlayer := LocalClientPlayer_853BB0()
+	SetLocalClientPlayer_853BB0(nil)
 
 	dr := new(client.Drawable)
 	player := new(server.Player)
@@ -85,7 +85,7 @@ func TestClientCollideOrUse42E810PreservesNativePointerAndQueuesPacket(t *testin
 	pin.Pin(dr)
 	pin.Pin(player)
 	t.Cleanup(func() {
-		Set_dword_8531A0_2576(oldPlayer)
+		SetLocalClientPlayer_853BB0(oldPlayer)
 		pin.Unpin()
 	})
 	dr.NetCode32 = 0x1234
@@ -101,12 +101,12 @@ func TestClientCollideOrUse42E810PreservesNativePointerAndQueuesPacket(t *testin
 	}
 
 	player.StatusFlags = 2
-	Set_dword_8531A0_2576(player)
+	SetLocalClientPlayer_853BB0(player)
 	Nox_xxx_clientCollideOrUse_42E810(dr)
 	if got := list.CopyPacketsA(ntype.PlayerInd(31), netlist.Kind0); len(got) != 0 {
 		t.Fatalf("status-gated queue = % X, want empty", got)
 	}
-	Set_dword_8531A0_2576(nil)
+	SetLocalClientPlayer_853BB0(nil)
 	runtime.KeepAlive(dr)
 	runtime.KeepAlive(player)
 }

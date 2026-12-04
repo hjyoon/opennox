@@ -270,7 +270,7 @@ func init() {
 	legacy.Nox_xxx_cliUpdateCameraPos_435600 = nox_xxx_cliUpdateCameraPos_435600
 	legacy.Sub_437260 = sub_437260
 	legacy.Get_nox_client_texturedFloors_154956 = get_nox_client_texturedFloors_154956
-	legacy.Sub_473970 = sub_473970
+	legacy.ViewportScreenToWorld_473970 = viewportScreenToWorld_473970
 	legacy.Nox_client_isConnected = nox_client_isConnected
 	legacy.PickupDefault_4F31E0 = pickupDefault_4F31E0
 	legacy.PickupFood_4F3350 = pickupFood_4F3350

@@ -35,7 +35,7 @@ func clientJournalText(sm *strman.StringManager, entry *server.PlayerJournal) st
 }
 
 func Nox_xxx_cliBuildJournalString_469BC0() {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return
 	}

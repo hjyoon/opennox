@@ -165,7 +165,7 @@ func (f *e2eQuestDeathFixture) prepare() {
 }
 
 func (f *e2eQuestDeathFixture) observeLifeHUD(phase string, want uint32) error {
-	player := legacy.Get_dword_8531A0_2576()
+	player := legacy.LocalClientPlayer_853BB0()
 	code := uint32(legacy.ClientPlayerNetCode())
 	hud := memmap.Uint32(0x5D4594, 1050012)
 	if err := e2eQuestLifeHUD(f.combat.unit, player, code, hud, want); err != nil {
@@ -255,7 +255,7 @@ func (f *e2eQuestDeathFixture) respawnMouse() {
 			e2eError(fmt.Errorf("Quest game-over window unavailable"))
 			return
 		}
-		player := legacy.Get_dword_8531A0_2576()
+		player := legacy.LocalClientPlayer_853BB0()
 		if player != f.combat.unit.ControllingPlayer() {
 			e2eError(fmt.Errorf("Quest result timer lost the native client/server Player identity"))
 			return

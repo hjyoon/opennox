@@ -42,7 +42,7 @@ func game2BookNotify(id int32, page int) {
 }
 
 func applyClientSpellReward(id, level, notify, extra int32) {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return
 	}
@@ -112,7 +112,7 @@ func notifyClientAbilityReward(id int32, notify uintptr, extra int32) {
 }
 
 func removeClientBookSpell(id int32) int32 {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	result := int32(Nox_xxx_bookHideMB_45ACA0(1))
 	if player != nil {
 		player.SpellLvl[int(id)] = 0
@@ -131,7 +131,7 @@ func removeClientBookSpell(id int32) int32 {
 }
 
 func removeClientBookGuide(id int32) int32 {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	result := int32(Nox_xxx_bookHideMB_45ACA0(1))
 	if player != nil {
 		player.BeastScrollLvl[int(id)] = 0
@@ -312,7 +312,7 @@ var clientGuideRewardCall45D140 = func(guide, notify int32) {
 		int(guide),
 		notify != 0,
 		clientGuideRewardHooks45D140{
-			currentPlayer: Get_dword_8531A0_2576,
+			currentPlayer: LocalClientPlayer_853BB0,
 			relatedGuides: clientGuideRelationsNative45D140,
 			setBookModes: func() {
 				setBookPageMode(1)

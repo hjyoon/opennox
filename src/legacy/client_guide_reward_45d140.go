@@ -94,7 +94,7 @@ func clientGuidePageNative45D140(guide int) (int, bool) {
 // needed by the headless acquisition regression. The Player pointer remains
 // native width; page lookup reads the sorted guide list produced by 45D140.
 func Nox_client_guideRewardState45D140(guide int) (level uint32, guideMode, bookOpen bool, page int, found bool) {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil || guide <= 0 || guide >= len(player.BeastScrollLvl) {
 		return 0, clientBookStateStorage.guideMode != 0, clientBookStateStorage.openRequested != 0, 0, false
 	}

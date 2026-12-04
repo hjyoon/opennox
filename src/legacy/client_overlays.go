@@ -133,7 +133,7 @@ func drawClientMapDebugOverlay() int32 {
 	if local == nil {
 		return 0
 	}
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return 1
 	}

@@ -3,7 +3,7 @@ package legacy
 import "github.com/opennox/opennox/v1/common/memmap"
 
 func Nox_xxx_consoleEsc_49B7A0() {
-	if memmap.Uint32(0x5D4594, 1096672) != 0 || Nox_video_inFadeTransition_44E0D0() != 0 {
+	if memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0 || Nox_video_inFadeTransition_44E0D0() != 0 {
 		return
 	}
 	closed := cancelQuickbarInputDrag()

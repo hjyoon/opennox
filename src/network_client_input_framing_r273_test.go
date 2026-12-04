@@ -339,9 +339,9 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 			noxflags.SetEngine(noxflags.EngineReplayWrite)
 		}
 	})
-	oldSprite := legacy.Get_dword_5d4594_1096640()
-	legacy.Set_dword_5d4594_1096640(nil)
-	t.Cleanup(func() { legacy.Set_dword_5d4594_1096640(oldSprite) })
+	oldSprite := legacy.CursorHighlight_6E0154()
+	legacy.SetCursorHighlight_6E0154(nil)
+	t.Cleanup(func() { legacy.SetCursorHighlight_6E0154(oldSprite) })
 	keepalive, err := netmsg.Append(nil, &noxnet.MsgKeepAlive{})
 	if err != nil {
 		t.Fatal(err)

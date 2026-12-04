@@ -15,24 +15,33 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_xxx_clientEnumHover_476FA0() {
-	if glyph := memmap.PtrUint32(0x5D4594, 1096632); *glyph == 0 {
-		*glyph = uint32(GetServer().S().Types.IndByID("Glyph"))
+// InGameHUDHiddenOffset_6E0174 is the HUD visibility word relative to 005D4594.
+const InGameHUDHiddenOffset_6E0174 = 1096672
+
+const (
+	cursorHighlightDepthOffset_6E0148 = 1096628
+	cursorGlyphTypeOffset_6E014C      = 1096632
+	cursorPolypTypeOffset_6E015C      = 1096648
+)
+
+func UpdateCursorTargets_476FA0() {
+	if glyphType := memmap.PtrUint32(0x5D4594, cursorGlyphTypeOffset_6E014C); *glyphType == 0 {
+		*glyphType = uint32(GetServer().S().Types.IndByID("Glyph"))
 	}
 	cli := GetClient()
-	pos := Sub_473970(cli.GetMousePos())
-	Set_dword_5d4594_1096640(nil)
-	Set_nox_client_spriteUnderCursorXxx_1096644(nil)
-	*memmap.PtrUint32(0x5D4594, 1096628) = 0
-	legacyWords.dword_5d4594_1096636 = 0
+	pos := ViewportScreenToWorld_473970(cli.GetMousePos())
+	SetCursorHighlight_6E0154(nil)
+	SetCursorInteractionDrawable_6E0158(nil)
+	*memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148) = 0
+	legacyWords.interactionDepth_6E0150 = 0
 	bounds := image.Rect(pos.X-96, pos.Y-96, pos.X+96, pos.Y+96)
 	cli.Cli().Objs.EachInRect(bounds, func(dr *client.Drawable) {
-		clientOnCursorHover(dr, &pos)
+		considerCursorDrawable_477050(dr, &pos)
 	})
 }
 
-func clientOnCursorHover(dr *client.Drawable, mouse *image.Point) {
-	polyp := memmap.PtrUint32(0x5D4594, 1096648)
+func considerCursorDrawable_477050(dr *client.Drawable, mouse *image.Point) {
+	polyp := memmap.PtrUint32(0x5D4594, cursorPolypTypeOffset_6E015C)
 	if *polyp == 0 {
 		*polyp = uint32(GetClient().Cli().Things.IndByID("Polyp"))
 	}
@@ -67,23 +76,23 @@ func clientOnCursorHover(dr *client.Drawable, mouse *image.Point) {
 	}
 
 	depth := server.X87TruncateSignedDWORD419A70(float32(int16(dr.ZVal)) + float32(dr.PosVec.Y) + dr.ZSizeMin)
-	if top := memmap.PtrUint32(0x5D4594, 1096628); depth > int32(*top) {
-		*top = uint32(depth)
-		Set_dword_5d4594_1096640(dr)
+	if highlightDepth := memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148); depth > int32(*highlightDepth) {
+		*highlightDepth = uint32(depth)
+		SetCursorHighlight_6E0154(dr)
 	}
-	if depth <= int32(legacyWords.dword_5d4594_1096636) ||
+	if depth <= int32(legacyWords.interactionDepth_6E0150) ||
 		!clientGlyphAccess(dr) {
 		return
 	}
-	info := Get_dword_8531A0_2576()
-	if info != nil && info.PlayerClass() == player.Wizard && dr.TypeIDVal == *memmap.PtrUint32(0x5D4594, 1096632) {
-		if Get_nox_client_spriteUnderCursorXxx_1096644() == nil {
-			Set_nox_client_spriteUnderCursorXxx_1096644(dr)
-			legacyWords.dword_5d4594_1096636 = 0
+	info := LocalClientPlayer_853BB0()
+	if info != nil && info.PlayerClass() == player.Wizard && dr.TypeIDVal == *memmap.PtrUint32(0x5D4594, cursorGlyphTypeOffset_6E014C) {
+		if CursorInteractionDrawable_6E0158() == nil {
+			SetCursorInteractionDrawable_6E0158(dr)
+			legacyWords.interactionDepth_6E0150 = 0
 		}
 	} else {
-		legacyWords.dword_5d4594_1096636 = legacyUint32(depth)
-		Set_nox_client_spriteUnderCursorXxx_1096644(dr)
+		legacyWords.interactionDepth_6E0150 = legacyUint32(depth)
+		SetCursorInteractionDrawable_6E0158(dr)
 	}
 }
 
@@ -125,14 +134,14 @@ func cursorHoverContains(dr *client.Drawable, mouse image.Point) bool {
 	}
 }
 
-func cursorTooltipBuffer() *[256]uint16 {
+func cursorTooltipBuffer_6E0178() *[256]uint16 {
 	return memmap.PtrT[[256]uint16](0x5D4594, 1096676)
 }
 
 // SetCursorTooltip_4776B0 sets the text displayed beside the cursor.
 func SetCursorTooltip_4776B0(text string) {
 	text, _, _ = strings.Cut(text, "\x00")
-	dst := cursorTooltipBuffer()
+	dst := cursorTooltipBuffer_6E0178()
 	count := copy(dst[:len(dst)-1], utf16.Encode([]rune(text)))
 	dst[count] = 0
 }
@@ -156,7 +165,7 @@ func DrawablePickupAllowed_57B450(drawable *client.Drawable) int {
 	if drawable == nil || *memmap.PtrPtr(0x852978, 8) == nil {
 		return 0
 	}
-	playerInfo := Get_dword_8531A0_2576()
+	playerInfo := LocalClientPlayer_853BB0()
 	if playerInfo == nil || (drawable.TypeIDVal == glyph && playerInfo.PlayerClass() != player.Wizard) {
 		return 0
 	}
@@ -182,12 +191,12 @@ func Sub_57B450(drawable *client.Drawable) int {
 
 func clientGlyphAccess(drawable *client.Drawable) bool {
 	glyph := clientGlyphType57B400(2523876)
-	p := Get_dword_8531A0_2576()
+	p := LocalClientPlayer_853BB0()
 	return p != nil && (drawable.TypeIDVal != glyph || p.PlayerClass() == player.Wizard)
 }
 
 func setCursorTooltipWide(text *uint16) {
-	dst := cursorTooltipBuffer()
+	dst := cursorTooltipBuffer_6E0178()
 	if text == nil {
 		dst[0] = 0
 		return

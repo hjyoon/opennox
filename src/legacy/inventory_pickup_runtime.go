@@ -157,7 +157,7 @@ func pickupInventoryItem(code, typeID uint32, attrs *itemAmountAttributes) bool 
 
 func inventoryAlternateWeaponAllowed(typeID uint32) bool {
 	projectile := GetServer().S().Modif.WeaponDefinitionByType_413250(int(typeID))
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	return projectile == nil || player != nil && projectile.AllowedClassMask&(byte(1)<<player.PlayerClass()) != 0
 }
 

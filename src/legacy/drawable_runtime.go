@@ -12,14 +12,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var highlightedSprite, spriteUnderCursor *client.Drawable
+var highlightedDrawable_6E0154, interactionDrawable_6E0158 *client.Drawable
 
-func Nox_xxx_spriteGetMB_476F80() *client.Drawable                    { return highlightedSprite }
-func Nox_xxx_clientGetSpriteAtCursor_476F90() *client.Drawable        { return spriteUnderCursor }
-func Get_dword_5d4594_1096640() *client.Drawable                      { return highlightedSprite }
-func Set_dword_5d4594_1096640(dr *client.Drawable)                    { highlightedSprite = dr }
-func Get_nox_client_spriteUnderCursorXxx_1096644() *client.Drawable   { return spriteUnderCursor }
-func Set_nox_client_spriteUnderCursorXxx_1096644(dr *client.Drawable) { spriteUnderCursor = dr }
+func HighlightedDrawable_476F80() *client.Drawable            { return highlightedDrawable_6E0154 }
+func CursorInteractionTarget_476F90() *client.Drawable        { return interactionDrawable_6E0158 }
+func CursorHighlight_6E0154() *client.Drawable                { return highlightedDrawable_6E0154 }
+func SetCursorHighlight_6E0154(dr *client.Drawable)           { highlightedDrawable_6E0154 = dr }
+func CursorInteractionDrawable_6E0158() *client.Drawable      { return interactionDrawable_6E0158 }
+func SetCursorInteractionDrawable_6E0158(dr *client.Drawable) { interactionDrawable_6E0158 = dr }
 
 func Sub_495B50(fx *client.DrawableFX)                      { unlinkDrawableFX(fx) }
 func Sub_495FC0(fx *client.DrawableFX, dr *client.Drawable) { linkDrawableFX(fx, dr) }

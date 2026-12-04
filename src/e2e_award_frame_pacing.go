@@ -40,7 +40,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 	var oldLimit bool
 	var oldSlow time.Duration
 	sc.addWhen(0, name+" connected Solo player", 1200, func() bool {
-		return noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && legacy.Get_dword_8531A0_2576() != nil && nox_client_isConnected()
+		return noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && legacy.LocalClientPlayer_853BB0() != nil && nox_client_isConnected()
 	}, func() {
 		unit = noxServer.Players.HostUnit()
 		if !noxflags.HasGame(noxflags.GameHost) || !noxflags.HasGame(noxflags.GameClient) || !noxflags.HasGame(noxflags.GameFlag29) || !noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGame(noxflags.GamePause) || noxflags.HasEngine(noxflags.EngineNoRendering) {
@@ -94,7 +94,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 			case "new-spell":
 				var ok bool
 				beforeBook, _, ok = legacy.ClientQuickbarSnapshot()
-				if !ok || unit.ControllingPlayer().SpellLvl[spell.SPELL_HASTE] != 0 || legacy.Get_dword_8531A0_2576().SpellLvl[spell.SPELL_HASTE] != 0 {
+				if !ok || unit.ControllingPlayer().SpellLvl[spell.SPELL_HASTE] != 0 || legacy.LocalClientPlayer_853BB0().SpellLvl[spell.SPELL_HASTE] != 0 {
 					e2eError(fmt.Errorf("stock Haste is not an unlearned spell"))
 					return
 				}
@@ -142,7 +142,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 		}, func() {
 			switch award.kind {
 			case "level-up":
-				if unit.ControllingPlayer().Level != beforeLevel+1 || legacy.Get_dword_8531A0_2576().Level != beforeLevel+1 {
+				if unit.ControllingPlayer().Level != beforeLevel+1 || legacy.LocalClientPlayer_853BB0().Level != beforeLevel+1 {
 					e2eError(fmt.Errorf("level award did not reach both server and client"))
 					return
 				}
@@ -154,7 +154,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 						found = true
 					}
 				}
-				if !ok || !found || unit.ControllingPlayer().SpellLvl[spell.SPELL_HASTE] != 1 || legacy.Get_dword_8531A0_2576().SpellLvl[spell.SPELL_HASTE] != 1 {
+				if !ok || !found || unit.ControllingPlayer().SpellLvl[spell.SPELL_HASTE] != 1 || legacy.LocalClientPlayer_853BB0().SpellLvl[spell.SPELL_HASTE] != 1 {
 					e2eError(fmt.Errorf("natural new spell knowledge/quickbar reward missing"))
 					return
 				}

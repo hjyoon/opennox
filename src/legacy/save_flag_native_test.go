@@ -42,7 +42,7 @@ func TestSaveGateNativeCEntry4DCCB0(t *testing.T) {
 	oldServer, oldFrame := GetServer, gameFrameHook
 	oldBusy, oldCheck := Sub_4DCC90, Sub_4DCC10
 	oldFlags := noxflags.GetGame()
-	cursor := memmap.PtrUint32(0x5D4594, 1096672)
+	cursor := memmap.PtrUint32(0x5D4594, InGameHUDHiddenOffset_6E0174)
 	stamp := memmap.PtrUint32(0x5D4594, 1563068)
 	pause := (*uint32)(startupPauseDefaultCell4134D0(5))
 	oldCursor, oldStamp, oldPause := *cursor, *stamp, *pause

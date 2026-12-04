@@ -193,7 +193,7 @@ func drawObject4C4770(vp *noxrender.Viewport, dr *client.Drawable, img noxrender
 	}
 
 	drawObjectFade4C4770(vp, dr)
-	if !drawObjectInvisibility4C4770(dr, AsDrawableP(*memmap.PtrPtr(0x852978, 8)), Get_dword_8531A0_2576(), sameTeam, observer) {
+	if !drawObjectInvisibility4C4770(dr, AsDrawableP(*memmap.PtrPtr(0x852978, 8)), LocalClientPlayer_853BB0(), sameTeam, observer) {
 		return
 	}
 	if !dr.Class().Has(object.ClassPlayer) && dr.HasEnchant(server.ENCHANT_INVULNERABLE) && !noxflags.HasGame(noxflags.GameModeCoop) {

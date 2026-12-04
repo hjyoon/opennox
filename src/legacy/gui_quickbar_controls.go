@@ -178,7 +178,7 @@ func handleQuickbarTrapActivate(win *gui.Window, event, pos uint32) int32 {
 		return 1
 	}
 	quickbarIconStyle(quickbarControlStorage.right, 1)
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return 1
 	}
@@ -331,7 +331,7 @@ func quickbarNuggetTooltip(win *gui.Window) int32 {
 }
 
 func showQuickbarTrapControls() int32 {
-	player := Get_dword_8531A0_2576()
+	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return 0
 	}

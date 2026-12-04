@@ -74,8 +74,8 @@ func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 		EffectReferenceY:    0x1fffc + 128,
 	}
 	orb := &client.Drawable{}
-	orb.UnionEffect().Field_110 = 0x11223344
-	orb.UnionEffect().Field_111 = 0xaabbccdd
+	orb.UnionGlowOrb().TravelSpeedWord = 0x11223344
+	orb.UnionGlowOrb().RadiusAndFade = 0xaabbccdd
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		if uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(orb)) <= uintptr(^uint32(0)) {
 			t.Skipf("allocator returned a low drawable address: source=%p orb=%p", source, orb)
@@ -121,10 +121,10 @@ func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 	if got := drawUndeadKiller4B7A80(source, vp, 77, hooks); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	effect := orb.UnionEffect()
+	effect := orb.UnionGlowOrb()
 	wantEndpoints := uint32(uint16(source.EffectReferenceX)) | uint32(uint16(source.EffectReferenceY))<<16
-	if effect.Field_108 != wantEndpoints || effect.Field_110 != 0x07223344 || effect.Field_111 != 0xaa000009 {
-		t.Fatalf("orb state = endpoints:%#x field110:%#x field111:%#x", effect.Field_108, effect.Field_110, effect.Field_111)
+	if effect.DestinationXY != wantEndpoints || effect.TravelSpeedWord != 0x07223344 || effect.RadiusAndFade != 0xaa000009 {
+		t.Fatalf("orb state = endpoints:%#x field110:%#x field111:%#x", effect.DestinationXY, effect.TravelSpeedWord, effect.RadiusAndFade)
 	}
 	if randomIndex != len(randomValues) || activateCalls != 1 || deleteCalls != 0 || glowCalls != 1 {
 		t.Fatalf("calls = random:%d activate:%d delete:%d glow:%d", randomIndex, activateCalls, deleteCalls, glowCalls)

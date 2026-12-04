@@ -155,7 +155,7 @@ func TestFXPaletteActualMagicTailFrames4B5E10(t *testing.T) {
 			dr.PosVec = image.Pt(164, 280)
 			dr.ZVal, dr.ZVal2 = 8, 1
 			dr.Deadline = 100 + remaining
-			dr.UnionEffect().Field_108, dr.UnionEffect().Field_109 = 140, 250
+			dr.UnionTrail().AnchorX, dr.UnionTrail().AnchorY = 140, 250
 			dr.DrawFuncPtr = legacy.Get_nox_thing_magic_tail_link_draw()
 			if !client.IsRegisteredDrawFunc(dr.DrawFuncPtr) || (unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff)) {
 				t.Fatal("actual native registered records required")
@@ -183,7 +183,7 @@ func TestFXPaletteActualMagicTailFrames4B5E10(t *testing.T) {
 			if result != 1 || !slices.Equal(pix.Pix, want) {
 				t.Fatalf("actual initialized palette tail differs from original RGB primitive raster: remaining=%d index=%d direct=%t", remaining, state.colorIndex, direct)
 			}
-			if !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || dr.PosVec != image.Pt(164, 280) || dr.ZVal != 8 || dr.ZVal2 != 1 || dr.Deadline != 100+remaining || dr.UnionEffect().Field_108 != 140 || dr.UnionEffect().Field_109 != 250 || s.Frame() != 100 || s.TickRate() != 60 || s.Rand.Logic.Index() != 93 || s.Rand.Other.Index() != 17 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
+			if !bytes.Equal(beforeVP, registeredEffectBytes4B7540(vp)) || dr.PosVec != image.Pt(164, 280) || dr.ZVal != 8 || dr.ZVal2 != 1 || dr.Deadline != 100+remaining || dr.UnionTrail().AnchorX != 140 || dr.UnionTrail().AnchorY != 250 || s.Frame() != 100 || s.TickRate() != 60 || s.Rand.Logic.Index() != 93 || s.Rand.Other.Index() != 17 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 				t.Fatal("tail changed non-light inputs/frame/RNG/native pool")
 			}
 			presentParticleRegistration4B01B0(t, pix, output, seat, want, 0)

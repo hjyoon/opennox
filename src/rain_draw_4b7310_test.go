@@ -122,8 +122,8 @@ func TestSpawnBlueRain4B7810HighAddress(t *testing.T) {
 func TestSpawnFallingRainOrbs4B7740HighAddress(t *testing.T) {
 	source := &client.Drawable{PosVec: image.Pt(500, 600)}
 	orbs := []*client.Drawable{{}, {}}
-	orbs[0].UnionEffect().Field_110 = 0xab123456
-	orbs[1].UnionEffect().Field_110 = 0xcd123456
+	orbs[0].UnionRainOrb().LastHeightAndRadius = 0xab123456
+	orbs[1].UnionRainOrb().LastHeightAndRadius = 0xcd123456
 	requireNativeDrawableAddress4B7310(t, source, orbs[0], orbs[1])
 	vp := &noxrender.Viewport{World: image.Rect(100, 200, 740, 680)}
 	randomValues := []int{-10, 10, 8, 3, 15, -15, 12, 10}
@@ -162,9 +162,9 @@ func TestSpawnFallingRainOrbs4B7740HighAddress(t *testing.T) {
 	wantVelocity := []int8{-8, -12}
 	wantField110 := []uint32{0xab03019a, 0xcd0a0181}
 	for i, orb := range orbs {
-		effect := orb.UnionEffect()
+		effect := orb.UnionRainOrb()
 		if orb.ZVal != wantZ[i] || orb.ZVal2 != 0 || orb.VelZ != wantVelocity[i] ||
-			effect.Field_108 != 500 || effect.Field_109 != 600 || effect.Field_110 != wantField110[i] {
+			effect.OriginX != 500 || effect.OriginY != 600 || effect.LastHeightAndRadius != wantField110[i] {
 			t.Fatalf("orb %d not initialized: drawable=%+v effect=%+v", i, orb, effect)
 		}
 	}
@@ -176,20 +176,20 @@ func TestSpawnFallingRainOrbs4B7740HighAddress(t *testing.T) {
 func TestAdvanceRainOrbFall4B7310HighAddress(t *testing.T) {
 	dr := &client.Drawable{ZVal: 20, VelZ: -5}
 	requireNativeDrawableAddress4B7310(t, dr)
-	dr.UnionEffect().Field_110 = 0xab07000c
+	dr.UnionRainOrb().LastHeightAndRadius = 0xab07000c
 	z, radius, delta := advanceRainOrbFall4B7310(dr)
-	if z != 20 || radius != 7 || delta != 8 || dr.ZVal != 15 || dr.UnionEffect().Field_110 != 0xab070014 {
-		t.Fatalf("fall = z:%d radius:%d delta:%d next:%d packed:%#x", z, radius, delta, dr.ZVal, dr.UnionEffect().Field_110)
+	if z != 20 || radius != 7 || delta != 8 || dr.ZVal != 15 || dr.UnionRainOrb().LastHeightAndRadius != 0xab070014 {
+		t.Fatalf("fall = z:%d radius:%d delta:%d next:%d packed:%#x", z, radius, delta, dr.ZVal, dr.UnionRainOrb().LastHeightAndRadius)
 	}
 }
 
 func TestFinishRainOrb4B7310HighAddress(t *testing.T) {
 	source := &client.Drawable{PosVec: image.Pt(300, 400), TypeIDVal: 77}
 	move := &client.Drawable{}
-	move.UnionEffect().Field_110 = 0x00aabbcc
-	move.UnionEffect().Field_111 = 0xdd112233
-	source.UnionEffect().Field_108 = uint32(100)
-	source.UnionEffect().Field_109 = uint32(200)
+	move.UnionGlowOrb().TravelSpeedWord = 0x00aabbcc
+	move.UnionGlowOrb().RadiusAndFade = 0xdd112233
+	source.UnionRainOrb().OriginX = uint32(100)
+	source.UnionRainOrb().OriginY = uint32(200)
 	requireNativeDrawableAddress4B7310(t, source, move)
 	randomCalls, activated, deleted := 0, 0, 0
 	hooks := rainOrbMoveHooks4B7310{
@@ -246,17 +246,17 @@ func TestFinishRainOrb4B7310HighAddress(t *testing.T) {
 	if got := finishRainOrb4B7310(source, 77, hooks); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
-	effect := move.UnionEffect()
-	if effect.Field_108 != uint32(138)|uint32(125)<<16 || effect.Field_110 != 0x07aabbcc ||
-		effect.Field_111 != 0xdd010109 || randomCalls != 2 || activated != 1 || deleted != 1 {
+	effect := move.UnionGlowOrb()
+	if effect.DestinationXY != uint32(138)|uint32(125)<<16 || effect.TravelSpeedWord != 0x07aabbcc ||
+		effect.RadiusAndFade != 0xdd010109 || randomCalls != 2 || activated != 1 || deleted != 1 {
 		t.Fatalf("move orb not initialized: effect=%+v random=%d activated=%d deleted=%d", effect, randomCalls, activated, deleted)
 	}
 }
 
 func TestFinishBlueRainOrbDeletesSourceWhenSpawnFails4B7310(t *testing.T) {
 	source := &client.Drawable{PosVec: image.Pt(30, 40), TypeIDVal: 78}
-	source.UnionEffect().Field_108 = 30
-	source.UnionEffect().Field_109 = 40
+	source.UnionRainOrb().OriginX = 30
+	source.UnionRainOrb().OriginY = 40
 	requireNativeDrawableAddress4B7310(t, source)
 	deleted := 0
 	hooks := rainOrbMoveHooks4B7310{

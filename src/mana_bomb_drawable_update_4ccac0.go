@@ -100,23 +100,23 @@ func spawnManaBombOrb4CA720(typ int, start, end image.Point, angle byte, reverse
 	dx, dy := int32(endX)-int32(startX), int32(endY)-int32(startY)
 	square := int32(uint32(dx)*uint32(dx) + uint32(dy)*uint32(dy))
 	length := uint16(colorLightTruncate4CE960(aiDependencySqrtChop53_546B63(float64(square))))
-	effect := orb.UnionEffect()
-	effect.Field_108 = uint32(uint16(startX)) | uint32(uint16(startY))<<16
-	effect.Field_109 = uint32(uint16(endX)) | uint32(uint16(endY))<<16
-	effect.Field_110 = uint32(length) | uint32(angle)<<16
+	effect := orb.UnionManaBombOrb()
+	effect.CenterXY = uint32(uint16(startX)) | uint32(uint16(startY))<<16
+	effect.SpawnXY = uint32(uint16(endX)) | uint32(uint16(endY))<<16
+	effect.OrbitParameters = uint32(length) | uint32(angle)<<16
 	if reverse {
-		effect.Field_110 |= 1 << 24
+		effect.OrbitParameters |= 1 << 24
 	}
-	effect.Field_111 = effect.Field_111&0xff000000 | uint32(byte(hooks.random(3, 10)))
+	effect.RadiusAndFade = effect.RadiusAndFade&0xff000000 | uint32(byte(hooks.random(3, 10)))
 	orb.ClientUpdateFuncPtr = legacy.Get_sub_4CA720()
 	orb.EffectDirectionWord = orb.EffectDirectionWord&0xffff0000 | uint32(angle)
 	hooks.activate(orb)
 }
 
 func manaBombOrbStep4CA720(dr *client.Drawable, frame uint32) (image.Point, bool) {
-	effect := dr.UnionEffect()
+	effect := dr.UnionManaBombOrb()
 	age := int32(frame - dr.AnimationStartFrame)
-	startX, startY := int32(uint16(effect.Field_108)), int32(uint16(effect.Field_108>>16))
+	startX, startY := int32(uint16(effect.CenterXY)), int32(uint16(effect.CenterXY>>16))
 	// PE32 abs, multiplication, shifts and additions all retain DWORD wrap.
 	dx, dy := int32(dr.PosVec.X)-startX, int32(dr.PosVec.Y)-startY
 	if dx < 0 {
@@ -128,11 +128,11 @@ func manaBombOrbStep4CA720(dr *client.Drawable, frame uint32) (image.Point, bool
 	if age >= 60 || dx < 10 && dy < 10 {
 		return image.Point{}, true
 	}
-	distance := int32(int16(effect.Field_110))
+	distance := int32(int16(effect.OrbitParameters))
 	remaining := distance - age*distance/60
 	turn := (age << 8) / 120
-	angle := int32(byte(effect.Field_110 >> 16))
-	if byte(effect.Field_110>>24) != 0 {
+	angle := int32(byte(effect.OrbitParameters >> 16))
+	if byte(effect.OrbitParameters>>24) != 0 {
 		angle += turn
 	} else {
 		angle -= turn

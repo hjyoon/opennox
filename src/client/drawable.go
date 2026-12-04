@@ -584,6 +584,29 @@ type DrawableUnionBoulder struct {
 	OrientationFrameBase uint32 // PE32 +0x1BC. GAME.EXE 004B9BB6 selects the second frame bank for one orientation.
 }
 
+// DrawableUnionGlowOrb supplies the linear travel and fading glow callbacks.
+type DrawableUnionGlowOrb struct {
+	DestinationXY   uint32 // PE32 +0x1B0. GAME.EXE 004CA65D and 004CA66C read unsigned Y and X words.
+	_               uint32 // PE32 +0x1B4.
+	TravelSpeedWord uint32 // PE32 +0x1B8. GAME.EXE 004CA682 reads the high byte as the movement speed.
+	RadiusAndFade   uint32 // PE32 +0x1BC. GAME.EXE 004B6D25 reads radius and 004B6DCA checks the fade interval.
+}
+
+// DrawableUnionManaBombOrb supplies the inward orbit around the charge center.
+type DrawableUnionManaBombOrb struct {
+	CenterXY        uint32 // PE32 +0x1B0. GAME.EXE 004CA741 loads the first center coordinate.
+	SpawnXY         uint32 // PE32 +0x1B4. GAME.EXE 0049956A and 00499571 record the spawn coordinates.
+	OrbitParameters uint32 // PE32 +0x1B8. GAME.EXE 004CA772 reads distance, with angle and reverse in the upper bytes.
+	RadiusAndFade   uint32 // PE32 +0x1BC. GAME.EXE 004995C8 writes radius before the fade timers.
+}
+
+// DrawableUnionRainOrb supplies the falling orb's origin and vertical streak.
+type DrawableUnionRainOrb struct {
+	OriginX             uint32 // PE32 +0x1B0. GAME.EXE 004B737F reads the origin X for the outgoing orb.
+	OriginY             uint32 // PE32 +0x1B4. GAME.EXE 004B7394 reads the origin Y.
+	LastHeightAndRadius uint32 // PE32 +0x1B8. GAME.EXE 004B74E8 updates the low height word. Radius is the next byte.
+}
+
 // DrawableUnionSummon is the pointer-bearing view used by SummonEffect.
 // The original client stored Child in field 108 and packed Lifetime/ID into
 // field 109. Keeping those values as typed fields lets Child grow to native
@@ -748,6 +771,18 @@ func (s *Drawable) UnionTrail() *DrawableUnionTrail {
 
 func (s *Drawable) UnionBoulder() *DrawableUnionBoulder {
 	return (*DrawableUnionBoulder)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionGlowOrb() *DrawableUnionGlowOrb {
+	return (*DrawableUnionGlowOrb)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionManaBombOrb() *DrawableUnionManaBombOrb {
+	return (*DrawableUnionManaBombOrb)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionRainOrb() *DrawableUnionRainOrb {
+	return (*DrawableUnionRainOrb)(unsafe.Pointer(&s.Union))
 }
 
 func (s *Drawable) PrepareMonsterGeneratorStatus() unsafe.Pointer {

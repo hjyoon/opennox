@@ -47,8 +47,8 @@ func TestLinearOrbOriginal4CA650(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 				t.Fatal("native drawable address must exceed4GiB")
 			}
-			dr.UnionEffect().Field_108 = uint32(in.Dest[0]) | uint32(in.Dest[1])<<16
-			dr.UnionEffect().Field_110 = uint32(in.Speed)<<24 | 0x123456
+			dr.UnionGlowOrb().DestinationXY = uint32(in.Dest[0]) | uint32(in.Dest[1])<<16
+			dr.UnionGlowOrb().TravelSpeedWord = uint32(in.Speed)<<24 | 0x123456
 			before := *dr
 			next, done := linearOrbStep4CA650(dr)
 			if len(row.Events) != 1 {

@@ -411,14 +411,14 @@ func sparkDrawColors4B6970(fn unsafe.Pointer) (bright, dim noxcolor.RGBA5551, ok
 }
 
 func movingGlowOrbStep4B6B80(dr *client.Drawable) (image.Point, bool) {
-	effect := dr.UnionEffect()
-	dest := image.Pt(int(uint16(effect.Field_108)), int(uint16(effect.Field_108>>16)))
+	effect := dr.UnionGlowOrb()
+	dest := image.Pt(int(uint16(effect.DestinationXY)), int(uint16(effect.DestinationXY>>16)))
 	dx, dy := dest.X-dr.PosVec.X, dest.Y-dr.PosVec.Y
 	distance := int(math.Sqrt(float64(int64(dx)*int64(dx) + int64(dy)*int64(dy))))
 	if distance+1 <= 10 {
 		return dr.PosVec, true
 	}
-	speed := int(byte(effect.Field_110 >> 24))
+	speed := int(byte(effect.TravelSpeedWord >> 24))
 	return image.Pt(dr.PosVec.X+dx*speed/(distance+1), dr.PosVec.Y+dy*speed/(distance+1)), false
 }
 
@@ -466,8 +466,8 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 // ManaBombOrb uses the white GlowOrb visual. Its C drawer still reads PE32
 // field offsets, so draw the native-width drawable through the Go renderer.
 func (c *Client) drawManaBombOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport) int {
-	effect := dr.UnionEffect()
-	radius := byte(effect.Field_111)
+	effect := dr.UnionManaBombOrb()
+	radius := byte(effect.RadiusAndFade)
 	pos := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -22))
 	r := int(radius)
 	if pos.X-r >= vp.Screen.Min.X && pos.Y-r >= vp.Screen.Min.Y &&
@@ -484,13 +484,13 @@ func (c *Client) drawManaBombOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewpo
 }
 
 func charmOrbFields4B6B80(dr *client.Drawable) (radius, tick, countdown byte) {
-	data := dr.UnionEffect().Field_111
+	data := dr.UnionGlowOrb().RadiusAndFade
 	return byte(data), byte(data >> 8), byte(data >> 16)
 }
 
 func setCharmOrbRadiusAndCountdown4B6B80(dr *client.Drawable, radius, countdown byte) {
-	effect := dr.UnionEffect()
-	effect.Field_111 = effect.Field_111&0xff00ff00 | uint32(radius) | uint32(countdown)<<16
+	effect := dr.UnionGlowOrb()
+	effect.RadiusAndFade = effect.RadiusAndFade&0xff00ff00 | uint32(radius) | uint32(countdown)<<16
 }
 
 func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport) int {

@@ -120,18 +120,18 @@ func updateDeathBallCharge4CE0C0(dr *client.Drawable, hooks deathBallDrawableHoo
 		if hooks.random(0, 100) >= 50 {
 			continue
 		}
-		age := byte(hooks.random(6, 10))
+		travelSpeed := byte(hooks.random(6, 10))
 		dy := hooks.random(-20, 20)
 		dx := hooks.random(-20, 20)
 		orb := hooks.spawn(typ, image.Pt(dx+int(x), dy+int(y)))
 		if orb == nil {
 			continue
 		}
-		effect := orb.UnionEffect()
-		effect.Field_108 = uint32(originX) | uint32(originY)<<16
+		effect := orb.UnionGlowOrb()
+		effect.DestinationXY = uint32(originX) | uint32(originY)<<16
 		// The original routine writes bytes at 443-446 of the PE32 union.
-		effect.Field_110 = effect.Field_110&0x00ffffff | uint32(age)<<24
-		effect.Field_111 = effect.Field_111&0xff000000 | uint32(byte(hooks.random(3, 10)))
+		effect.TravelSpeedWord = effect.TravelSpeedWord&0x00ffffff | uint32(travelSpeed)<<24
+		effect.RadiusAndFade = effect.RadiusAndFade&0xff000000 | uint32(byte(hooks.random(3, 10)))
 		hooks.activate(orb)
 	}
 	return 1

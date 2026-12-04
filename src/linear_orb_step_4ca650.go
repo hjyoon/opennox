@@ -54,12 +54,12 @@ func linearOrbDistance48C6B0(dx, dy int32) int32 {
 // linearOrbStep4CA650 retains the original DWORD arithmetic, approximate
 // integer-distance lookup, byte speed, signed division and wrapped dot test.
 func linearOrbStep4CA650(dr *client.Drawable) (image.Point, bool) {
-	effect := dr.UnionEffect()
-	destX, destY := int32(uint16(effect.Field_108)), int32(uint16(effect.Field_108>>16))
+	effect := dr.UnionGlowOrb()
+	destX, destY := int32(uint16(effect.DestinationXY)), int32(uint16(effect.DestinationXY>>16))
 	x, y := int32(dr.PosVec.X), int32(dr.PosVec.Y)
 	dx, dy := destX-x, destY-y
 	divisor := linearOrbDistance48C6B0(dx, dy) + 1
-	speed := int32(byte(effect.Field_110 >> 24))
+	speed := int32(byte(effect.TravelSpeedWord >> 24))
 	nextX, nextY := x+dx*speed/divisor, y+dy*speed/divisor
 	dot := (x-destX)*(nextX-destX) + (y-destY)*(nextY-destY)
 	return image.Pt(int(nextX), int(nextY)), divisor <= 10 || dot < 0

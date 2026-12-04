@@ -62,18 +62,18 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 					t.Fatalf("spark %d not initialized: %+v, %+v", sparks, dr, effect)
 				}
 			case 2:
-				effect := dr.UnionEffect()
+				effect := dr.UnionManaBombOrb()
 				orbs++
 				if dr.ClientUpdateFuncPtr != legacy.Get_sub_4CA720() ||
-					effect.Field_108 != 100|200<<16 || effect.Field_111 != 5 {
+					effect.CenterXY != 100|200<<16 || effect.RadiusAndFade != 5 {
 					t.Fatalf("orb %d not initialized: %+v, %+v", orbs, dr, effect)
 				}
 				if orbs == 1 {
-					if dr.EffectDirectionWord != frame%51 || byte(effect.Field_110>>24) != 0 {
-						t.Fatalf("first orb direction = (%d, %#x)", dr.EffectDirectionWord, effect.Field_110)
+					if dr.EffectDirectionWord != frame%51 || byte(effect.OrbitParameters>>24) != 0 {
+						t.Fatalf("first orb direction = (%d, %#x)", dr.EffectDirectionWord, effect.OrbitParameters)
 					}
-				} else if orbs == 2 && byte(effect.Field_110>>24) != 1 {
-					t.Fatalf("reverse orb direction = %#x", effect.Field_110)
+				} else if orbs == 2 && byte(effect.OrbitParameters>>24) != 1 {
+					t.Fatalf("reverse orb direction = %#x", effect.OrbitParameters)
 				}
 			default:
 				t.Fatalf("unexpected drawable type %d", dr.TypeIDVal)
@@ -98,9 +98,9 @@ func TestManaBombOrbStep4CA720HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(orb)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", orb)
 	}
-	effect := orb.UnionEffect()
-	effect.Field_108 = 100 | 100<<16
-	effect.Field_110 = 30 | 1<<24
+	effect := orb.UnionManaBombOrb()
+	effect.CenterXY = 100 | 100<<16
+	effect.OrbitParameters = 30 | 1<<24
 	if next, done := manaBombOrbStep4CA720(orb, 500); next != image.Pt(130, 100) || done {
 		t.Fatalf("initial step = %v, done %v", next, done)
 	}

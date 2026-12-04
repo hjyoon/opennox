@@ -52,10 +52,10 @@ func spawnUndeadKillerOrb4B7A80(source *client.Drawable, whiteOrbType int, hooks
 	if orb == nil {
 		return
 	}
-	effect := orb.UnionEffect()
-	effect.Field_108 = uint32(uint16(source.EffectReferenceX)) | uint32(uint16(source.EffectReferenceY))<<16
-	effect.Field_110 = effect.Field_110&0x00ffffff | uint32(size)<<24
-	effect.Field_111 = effect.Field_111&0xff000000 | uint32(byte(hooks.random(3, 10)))
+	effect := orb.UnionGlowOrb()
+	effect.DestinationXY = uint32(uint16(source.EffectReferenceX)) | uint32(uint16(source.EffectReferenceY))<<16
+	effect.TravelSpeedWord = effect.TravelSpeedWord&0x00ffffff | uint32(size)<<24
+	effect.RadiusAndFade = effect.RadiusAndFade&0xff000000 | uint32(byte(hooks.random(3, 10)))
 	hooks.activate(orb)
 }
 

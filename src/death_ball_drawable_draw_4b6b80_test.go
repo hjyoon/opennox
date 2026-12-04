@@ -392,13 +392,13 @@ func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
 
 func TestCharmOrbFields4B6B80NativeUnion(t *testing.T) {
 	dr := &client.Drawable{}
-	dr.UnionEffect().Field_111 = 0xaa331207
+	dr.UnionGlowOrb().RadiusAndFade = 0xaa331207
 	radius, tick, countdown := charmOrbFields4B6B80(dr)
 	if radius != 7 || tick != 18 || countdown != 51 {
 		t.Fatalf("CharmOrb fields = (%d, %d, %d)", radius, tick, countdown)
 	}
 	setCharmOrbRadiusAndCountdown4B6B80(dr, 6, 50)
-	if got := dr.UnionEffect().Field_111; got != 0xaa321206 {
+	if got := dr.UnionGlowOrb().RadiusAndFade; got != 0xaa321206 {
 		t.Fatalf("CharmOrb union = %#x, want %#x", got, uint32(0xaa321206))
 	}
 }
@@ -408,9 +408,9 @@ func TestMovingGlowOrbStep4B6B80HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
-	effect := dr.UnionEffect()
-	effect.Field_108 = uint32(130) | uint32(240)<<16
-	effect.Field_110 = uint32(10) << 24
+	effect := dr.UnionGlowOrb()
+	effect.DestinationXY = uint32(130) | uint32(240)<<16
+	effect.TravelSpeedWord = uint32(10) << 24
 	pos, done := movingGlowOrbStep4B6B80(dr)
 	if done || pos != image.Pt(105, 207) {
 		t.Fatalf("moving glow orb step = %v, done=%v", pos, done)

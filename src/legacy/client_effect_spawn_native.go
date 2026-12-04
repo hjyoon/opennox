@@ -22,18 +22,18 @@ import (
 const drawFXSource = `C:\NoxPost\src\client\Draw\Fx.c`
 
 //export nox_client_orb_set_payload_499490
-func nox_client_orb_set_payload_499490(dr *nox_drawable, destination *C.nox_effect_const_destination, radius, fade, mode C.uint8_t) {
+func nox_client_orb_set_payload_499490(dr *nox_drawable, destination *C.nox_effect_const_destination, travelSpeed, glowRadius, fadeInterval C.uint8_t) {
 	if dr != nil && destination != nil {
-		setOrbPayload(asDrawable(dr), (*[2]uint16)(unsafe.Pointer(destination)), byte(radius), byte(fade), byte(mode))
+		setOrbPayload(asDrawable(dr), (*[2]uint16)(unsafe.Pointer(destination)), byte(travelSpeed), byte(glowRadius), byte(fadeInterval))
 	}
 }
 
 //export sub_499490
-func sub_499490(typeID C.int, route *C.uint16_t, dx, dy C.int, radius, mode C.char) {
-	addRouteOrb(int32(typeID), (*[4]uint16)(unsafe.Pointer(route)), int32(dx), int32(dy), byte(radius), byte(mode))
+func sub_499490(typeID C.int, route *C.uint16_t, dx, dy C.int, travelSpeed, fadeInterval C.char) {
+	addRouteOrb(int32(typeID), (*[4]uint16)(unsafe.Pointer(route)), int32(dx), int32(dy), byte(travelSpeed), byte(fadeInterval))
 }
 
-func setManaBombOrbPayload(dr *client.Drawable, path *[4]C.short, angle uint16, reverse, fade, mode byte) {
+func setManaBombOrbPayload(dr *client.Drawable, path *[4]C.short, angle uint16, reverse, glowRadius, fadeInterval byte) {
 	dx := int32(uint16(path[2])) - int32(uint16(path[0]))
 	dy := int32(uint16(path[3])) - int32(uint16(path[1]))
 	var distance uint16
@@ -46,28 +46,28 @@ func setManaBombOrbPayload(dr *client.Drawable, path *[4]C.short, angle uint16, 
 		binary.LittleEndian.PutUint16(payload[2*i:], uint16(coordinate))
 	}
 	binary.LittleEndian.PutUint16(payload[8:10], distance)
-	payload[10], payload[11], payload[12] = byte(angle), reverse, fade
-	payload[13], payload[14] = mode, mode
+	payload[10], payload[11], payload[12] = byte(angle), reverse, glowRadius
+	payload[13], payload[14] = fadeInterval, fadeInterval
 	dr.ClientUpdateFuncPtr = C.sub_4CA720
 	dr.EffectDirectionWord = dr.EffectDirectionWord&0xffff0000 | uint32(angle)
 }
 
 //export nox_client_mana_bomb_orb_set_payload_499520
-func nox_client_mana_bomb_orb_set_payload_499520(dr *nox_drawable, path *C.nox_effect_const_path, angle C.uint16_t, reverse, fade, mode C.uint8_t) {
+func nox_client_mana_bomb_orb_set_payload_499520(dr *nox_drawable, path *C.nox_effect_const_path, angle C.uint16_t, reverse, glowRadius, fadeInterval C.uint8_t) {
 	if dr != nil && path != nil {
-		setManaBombOrbPayload(asDrawable(dr), (*[4]C.short)(unsafe.Pointer(path)), uint16(angle), byte(reverse), byte(fade), byte(mode))
+		setManaBombOrbPayload(asDrawable(dr), (*[4]C.short)(unsafe.Pointer(path)), uint16(angle), byte(reverse), byte(glowRadius), byte(fadeInterval))
 	}
 }
 
 //export sub_499520
-func sub_499520(typeID C.int, path *C.short, angle C.short, reverse, mode C.char) {
+func sub_499520(typeID C.int, path *C.short, angle C.short, reverse, fadeInterval C.char) {
 	if path == nil {
 		return
 	}
 	points := (*[4]C.short)(unsafe.Pointer(path))
 	dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(uint16(points[2])), int32(uint16(points[3])))
 	if dr != nil {
-		setManaBombOrbPayload(asDrawable(dr), points, uint16(angle), byte(reverse), byte(drawFXRandom(3, 10, 182)), byte(mode))
+		setManaBombOrbPayload(asDrawable(dr), points, uint16(angle), byte(reverse), byte(drawFXRandom(3, 10, 182)), byte(fadeInterval))
 		nox_xxx_sprite_45A110_drawable(dr)
 	}
 }
@@ -89,19 +89,19 @@ func nox_xxx_drawEnergyBolt_499710(x, y C.int, z C.short, typeID C.int) C.int {
 	return C.int(spawnEnergyBoltSparks_499710(int32(x), int32(y), int16(z), int32(typeID)))
 }
 
-func setFallingSparkPayload(dr *client.Drawable, origin *C.int2, z uint16, velocity int8, fade byte) {
+func setFallingRainOrbPayload_499950(dr *client.Drawable, origin *C.int2, z uint16, velocity int8, glowRadius byte) {
 	dr.ZVal, dr.ZVal2, dr.VelZ = z, 0, velocity
 	payload := drawableEffectBytes(dr)
 	binary.LittleEndian.PutUint32(payload[:4], uint32(origin.field_0))
 	binary.LittleEndian.PutUint32(payload[4:8], uint32(origin.field_4))
 	binary.LittleEndian.PutUint16(payload[8:10], z)
-	payload[10] = fade
+	payload[10] = glowRadius
 }
 
 //export nox_client_falling_spark_set_payload_499950
-func nox_client_falling_spark_set_payload_499950(dr *nox_drawable, origin *C.nox_effect_const_origin, z C.uint16_t, velocity C.int8_t, fade C.uint8_t) {
+func nox_client_falling_spark_set_payload_499950(dr *nox_drawable, origin *C.nox_effect_const_origin, z C.uint16_t, velocity C.int8_t, glowRadius C.uint8_t) {
 	if dr != nil && origin != nil {
-		setFallingSparkPayload(asDrawable(dr), origin, uint16(z), int8(velocity), byte(fade))
+		setFallingRainOrbPayload_499950(asDrawable(dr), origin, uint16(z), int8(velocity), byte(glowRadius))
 	}
 }
 
@@ -112,7 +112,7 @@ func sub_499950(typeID C.int, spawn, origin *C.int2, z C.ushort, velocity C.char
 	}
 	dr := nox_xxx_spriteLoadAdd_45A360_drawable(int32(typeID), int32(spawn.field_0), int32(spawn.field_4))
 	if dr != nil {
-		setFallingSparkPayload(asDrawable(dr), origin, uint16(z), int8(velocity), byte(drawFXRandom(3, 10, 406)))
+		setFallingRainOrbPayload_499950(asDrawable(dr), origin, uint16(z), int8(velocity), byte(drawFXRandom(3, 10, 406)))
 		nox_xxx_sprite_45A110_drawable(dr)
 	}
 	return dr

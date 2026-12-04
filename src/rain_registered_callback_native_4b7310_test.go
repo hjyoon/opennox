@@ -223,8 +223,8 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 		spawner := kind == "blue" || kind == "level" || kind == "oblivion"
 		if !spawner {
 			source.ZVal, source.VelZ = 20, -8
-			source.UnionEffect().Field_108, source.UnionEffect().Field_109 = 150, 260
-			source.UnionEffect().Field_110 = 30 | 6<<16
+			source.UnionRainOrb().OriginX, source.UnionRainOrb().OriginY = 150, 260
+			source.UnionRainOrb().LastHeightAndRadius = 30 | 6<<16
 			switch style {
 			case "impact":
 				source.ZVal = 0

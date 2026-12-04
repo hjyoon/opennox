@@ -104,21 +104,21 @@ func spawnFallingRainOrbs4B7740(source *client.Drawable, vp *noxrender.Viewport,
 		orb.ZVal = z
 		orb.ZVal2 = 0
 		orb.VelZ = velocity
-		effect := orb.UnionEffect()
-		effect.Field_110 = effect.Field_110&0xff000000 | uint32(z) | uint32(byte(hooks.random(3, 10)))<<16
-		effect.Field_108 = uint32(source.PosVec.X)
-		effect.Field_109 = uint32(source.PosVec.Y)
+		effect := orb.UnionRainOrb()
+		effect.LastHeightAndRadius = effect.LastHeightAndRadius&0xff000000 | uint32(z) | uint32(byte(hooks.random(3, 10)))<<16
+		effect.OriginX = uint32(source.PosVec.X)
+		effect.OriginY = uint32(source.PosVec.Y)
 		hooks.activate(orb)
 	}
 	return 1
 }
 
 func advanceRainOrbFall4B7310(dr *client.Drawable) (z int16, radius byte, lineDelta int) {
-	effect := dr.UnionEffect()
+	effect := dr.UnionRainOrb()
 	z = int16(dr.ZVal)
-	radius = byte(effect.Field_110 >> 16)
-	lineDelta = int(z - int16(uint16(effect.Field_110)))
-	effect.Field_110 = effect.Field_110&0xffff0000 | uint32(dr.ZVal)
+	radius = byte(effect.LastHeightAndRadius >> 16)
+	lineDelta = int(z - int16(uint16(effect.LastHeightAndRadius)))
+	effect.LastHeightAndRadius = effect.LastHeightAndRadius&0xffff0000 | uint32(dr.ZVal)
 	dr.ZVal = uint16(z + int16(dr.VelZ))
 	return z, radius, lineDelta
 }
@@ -135,28 +135,28 @@ type rainOrbMoveHooks4B7310 struct {
 }
 
 func finishRainOrb4B7310(source *client.Drawable, whiteRainOrbType int, hooks rainOrbMoveHooks4B7310) int {
-	effect := source.UnionEffect()
+	effect := source.UnionRainOrb()
 	vector := types.Ptf(
-		float32(source.PosVec.X-int(int32(effect.Field_108))),
-		float32(source.PosVec.Y-int(int32(effect.Field_109))),
+		float32(source.PosVec.X-int(int32(effect.OriginX))),
+		float32(source.PosVec.Y-int(int32(effect.OriginY))),
 	)
 	direction := hooks.direction(vector)
 	cosine, sine := hooks.sinCos(direction)
 	destination := image.Pt(
-		int(hooks.round(cosine*150+float32(int32(effect.Field_108)))),
-		int(hooks.round(sine*150+float32(int32(effect.Field_109)))),
+		int(hooks.round(cosine*150+float32(int32(effect.OriginX)))),
+		int(hooks.round(sine*150+float32(int32(effect.OriginY)))),
 	)
 	moveType := "BlueMoveOrb"
 	if int(source.TypeIDVal) == whiteRainOrbType {
 		moveType = "WhiteMoveOrb"
 	}
-	duration := byte(hooks.random(6, 8))
+	travelSpeed := byte(hooks.random(6, 8))
 	move := hooks.spawn(hooks.typeID(moveType), image.Pt(int(uint16(source.PosVec.X)), int(uint16(source.PosVec.Y+20))))
 	if move != nil {
-		moveEffect := move.UnionEffect()
-		moveEffect.Field_108 = uint32(uint16(destination.X)) | uint32(uint16(destination.Y))<<16
-		moveEffect.Field_110 = moveEffect.Field_110&0x00ffffff | uint32(duration)<<24
-		moveEffect.Field_111 = moveEffect.Field_111&0xff000000 |
+		moveEffect := move.UnionGlowOrb()
+		moveEffect.DestinationXY = uint32(uint16(destination.X)) | uint32(uint16(destination.Y))<<16
+		moveEffect.TravelSpeedWord = moveEffect.TravelSpeedWord&0x00ffffff | uint32(travelSpeed)<<24
+		moveEffect.RadiusAndFade = moveEffect.RadiusAndFade&0xff000000 |
 			uint32(byte(hooks.random(3, 10))) | 1<<8 | 1<<16
 		hooks.activate(move)
 	}

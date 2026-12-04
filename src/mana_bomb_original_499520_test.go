@@ -147,14 +147,14 @@ func TestManaBombOriginal499520(t *testing.T) {
 			if in.Field80 != nil {
 				source.LastActivationFrame = *in.Field80
 			}
-			e := source.UnionEffect()
-			e.Field_108 = uint32(uint16(in.Path[0])) | uint32(uint16(in.Path[1]))<<16
-			e.Field_109 = uint32(uint16(in.Path[2])) | uint32(uint16(in.Path[3]))<<16
+			e := source.UnionManaBombOrb()
+			e.CenterXY = uint32(uint16(in.Path[0])) | uint32(uint16(in.Path[1]))<<16
+			e.SpawnXY = uint32(uint16(in.Path[2])) | uint32(uint16(in.Path[3]))<<16
 			distance := uint16(30)
 			if in.Distance != nil {
 				distance = *in.Distance
 			}
-			e.Field_110 = uint32(distance) | uint32(byte(in.Angle))<<16 | uint32(in.Reverse)<<24
+			e.OrbitParameters = uint32(distance) | uint32(byte(in.Angle))<<16 | uint32(in.Reverse)<<24
 			before := *source
 			var spawns []manaBombOriginalSpawn499520
 			var randoms []manaBombOriginalRandom499520

@@ -53,10 +53,10 @@ func TestUpdateDeathBallCharge4CE0C0HighAddress(t *testing.T) {
 		},
 		activate: func(orb *client.Drawable) {
 			activated++
-			effect := orb.UnionEffect()
-			if effect.Field_108 != 0xfffefffa || effect.Field_110 != 0x08000000 || effect.Field_111 != 4 {
+			effect := orb.UnionGlowOrb()
+			if effect.DestinationXY != 0xfffefffa || effect.TravelSpeedWord != 0x08000000 || effect.RadiusAndFade != 4 {
 				t.Fatalf("orb %d union = (%#x, %#x, %#x)", activated,
-					effect.Field_108, effect.Field_110, effect.Field_111)
+					effect.DestinationXY, effect.TravelSpeedWord, effect.RadiusAndFade)
 			}
 		},
 	}
@@ -137,8 +137,8 @@ func TestLinearOrbStep4CA650HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(orb)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", orb)
 	}
-	orb.UnionEffect().Field_108 = 100 | 100<<16
-	orb.UnionEffect().Field_110 = 8 << 24
+	orb.UnionGlowOrb().DestinationXY = 100 | 100<<16
+	orb.UnionGlowOrb().TravelSpeedWord = 8 << 24
 	if next, done := linearOrbStep4CA650(orb); next != image.Pt(113, 100) || done {
 		t.Fatalf("first step = %v, done %v", next, done)
 	}
@@ -147,7 +147,7 @@ func TestLinearOrbStep4CA650HighAddress(t *testing.T) {
 		t.Fatal("orb within 10 pixels was not removed")
 	}
 	orb.PosVec = image.Pt(111, 100)
-	orb.UnionEffect().Field_110 = 20 << 24
+	orb.UnionGlowOrb().TravelSpeedWord = 20 << 24
 	if next, done := linearOrbStep4CA650(orb); next.X >= 100 || !done {
 		t.Fatalf("overshoot = %v, done %v", next, done)
 	}

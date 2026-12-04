@@ -80,17 +80,18 @@ func setTransientRayPayload(dr *client.Drawable, endpoints *[8]byte) {
 	copy(ray[5:], endpoints[:])
 }
 
-func setOrbPayload(dr *client.Drawable, destination *[2]uint16, radius, fade, mode byte) {
+func setOrbPayload(dr *client.Drawable, destination *[2]uint16, travelSpeed, glowRadius, fadeInterval byte) {
 	payload := drawableEffectBytes(dr)
 	binary.LittleEndian.PutUint16(payload[:2], destination[0])
 	binary.LittleEndian.PutUint16(payload[2:4], destination[1])
-	payload[11], payload[12], payload[13], payload[14] = radius, fade, mode, mode
+	// GAME.EXE 004994EA through 00499506 set speed, radius, and the fade timers.
+	payload[11], payload[12], payload[13], payload[14] = travelSpeed, glowRadius, fadeInterval, fadeInterval
 }
 
-func addRouteOrb(typeID int32, points *[4]uint16, dx, dy int32, radius, mode byte) {
+func addRouteOrb(typeID int32, points *[4]uint16, dx, dy int32, travelSpeed, fadeInterval byte) {
 	pos := image.Pt(int(dx+int32(points[2])), int(dy+int32(points[3])))
 	if dr := GetClient().LoadAndLinkDrawable_45A360(int(typeID), pos); dr != nil {
-		setOrbPayload(dr, (*[2]uint16)(points[:2]), radius, byte(commonRandomIntMinMax(3, 10)), mode)
+		setOrbPayload(dr, (*[2]uint16)(points[:2]), travelSpeed, byte(commonRandomIntMinMax(3, 10)), fadeInterval)
 		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(dr)
 	}
 }
@@ -129,13 +130,13 @@ func loadTransientRayTypes_49BDE5() {
 	}
 }
 
-func maybeSpawnRayEndpointOrb(typeSlot uintptr, endpoints *[4]uint16, radius byte) {
+func maybeSpawnRayEndpointOrb(typeSlot uintptr, endpoints *[4]uint16, travelSpeed byte) {
 	if commonRandomIntMinMax(0, 100) >= 50 {
 		return
 	}
 	dx := commonRandomIntMinMax(-20, 20)
 	dy := commonRandomIntMinMax(-20, 20)
-	addRouteOrb(int32(transientRayType(typeSlot)), endpoints, dx, dy, radius, 0)
+	addRouteOrb(int32(transientRayType(typeSlot)), endpoints, dx, dy, travelSpeed, 0)
 }
 
 func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {

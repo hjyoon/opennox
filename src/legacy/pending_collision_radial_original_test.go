@@ -148,7 +148,7 @@ func TestPendingCollisionRadialRootNativeMapOriginal(t *testing.T) {
 			}
 			for n, o := range objects {
 				for slot, value := range row.Queue.Visits[n] {
-					binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.Field62)+uintptr(slot)*4:], value)
+					binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.RectVisitGenerations)+uintptr(slot)*4:], value)
 				}
 				binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.ForceVec):], row.Objects[n][2])
 				binary.LittleEndian.PutUint32(before[n][36+unsafe.Offsetof(o.ForceVec):], row.Objects[n][3])

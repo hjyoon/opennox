@@ -58,10 +58,10 @@ func (obj *Object) colliderStoreMaxYBits4E7290(v uint32) {
 	obj.CollideP2.Y = math.Float32frombits(v)
 }
 
-func (obj *Object) Nox_xxx_objectUnkUpdateCoords_4E7290() *Object {
+func (obj *Object) UpdateColliderAtCurrentPosition_4E7290() *Object {
 	return objectUpdateCollider4E7290(obj)
 }
 
-func (obj *Object) Sub_4E7350() *Object {
+func (obj *Object) UpdateColliderAtNextPosition_4E7350() *Object {
 	return objectUpdateCollider4E7350(obj)
 }

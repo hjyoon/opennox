@@ -313,7 +313,7 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 		// layout once pointers widen, so keep the same fields by type instead.
 		shape, zSize1, zSize2 = obj.Shape, obj.ZSize1, obj.ZSize2
 		aiPathExpandDangerousShape50B2C0(&obj.Shape)
-		obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+		obj.UpdateColliderAtCurrentPosition_4E7290()
 	}
 
 	minX, minY, maxX, maxY := aiPathGridBounds50AFA0(obj.CollideP1, obj.CollideP2)
@@ -346,7 +346,7 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 
 	if dangerous {
 		obj.Shape, obj.ZSize1, obj.ZSize2 = shape, zSize1, zSize2
-		obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+		obj.UpdateColliderAtCurrentPosition_4E7290()
 	}
 }
 

@@ -42,51 +42,51 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 		Buffs:              0x85858585,
 		HealthData:         health,
 	}
-	obj.Field62[0] = 0x62626262
-	obj.Field62[1] = 0xffffffff
+	obj.RectVisitGenerations[0] = 0x62626262
+	obj.RectVisitGenerations[1] = 0xffffffff
 
 	want := objectReplayChecksum4E7700(objectReplayChecksumInput4E7700{
-		teamID:             0x85,
-		typeInd:            0x8001,
-		scriptID:           -2,
-		posXBits:           0x80000000,
-		extent:             0x01020304,
-		netCode:            0x11121314,
-		xStatusFlags:       0x21222324,
-		objFlags:           0x31323334,
-		posYBits:           0x7fc12345,
-		newPosXBits:        0x41424344,
-		newPosYBits:        0x51525354,
-		prevPosXBits:       0x61626364,
-		prevPosYBits:       0x71727374,
-		velXBits:           0x81828384,
-		velYBits:           0x91929394,
-		forceXBits:         0xa1a2a3a4,
-		forceYBits:         0xb1b2b3b4,
-		externalAccelXBits: 0xc1c2c3c4,
-		externalAccelYBits: 0xd1d2d3d4,
-		zBits:              0xe1e2e3e4,
-		field27Bits:        0x7f812345,
-		direction1:         -32768,
-		direction2:         -2,
-		pendingSyncMask:    0x38383838,
-		knownPlayerMask:    0x37373737,
-		stateFrame:         0x34343434,
-		syncAnimFrame:      0x33333333,
-		lifetimeStartFrame: 0x32323232,
-		massBits:           0xff800000,
-		buffs:              0x85858585,
-		field62:            0x62626262,
-		healthPresent:      true,
-		healthMax:          0x8001,
-		healthField2:       0x9002,
-		healthCur:          0xa003,
+		teamID:                   0x85,
+		typeInd:                  0x8001,
+		scriptID:                 -2,
+		posXBits:                 0x80000000,
+		extent:                   0x01020304,
+		netCode:                  0x11121314,
+		xStatusFlags:             0x21222324,
+		objFlags:                 0x31323334,
+		posYBits:                 0x7fc12345,
+		newPosXBits:              0x41424344,
+		newPosYBits:              0x51525354,
+		prevPosXBits:             0x61626364,
+		prevPosYBits:             0x71727374,
+		velXBits:                 0x81828384,
+		velYBits:                 0x91929394,
+		forceXBits:               0xa1a2a3a4,
+		forceYBits:               0xb1b2b3b4,
+		externalAccelXBits:       0xc1c2c3c4,
+		externalAccelYBits:       0xd1d2d3d4,
+		zBits:                    0xe1e2e3e4,
+		verticalSpeedBits:        0x7f812345,
+		direction1:               -32768,
+		direction2:               -2,
+		pendingSyncMask:          0x38383838,
+		knownPlayerMask:          0x37373737,
+		stateFrame:               0x34343434,
+		syncAnimFrame:            0x33333333,
+		lifetimeStartFrame:       0x32323232,
+		massBits:                 0xff800000,
+		buffs:                    0x85858585,
+		outerRectVisitGeneration: 0x62626262,
+		healthPresent:            true,
+		healthMax:                0x8001,
+		healthField2:             0x9002,
+		healthCur:                0xa003,
 	})
-	if got := Sub_4E7700(obj); got != want {
+	if got := ObjectReplayChecksum_4E7700(obj); got != want {
 		t.Fatalf("checksum = %#08x, want %#08x", got, want)
 	}
 
-	before := Sub_4E7700(obj)
+	before := ObjectReplayChecksum_4E7700(obj)
 	obj.ObjClass = object.Class(0xffffffff)
 	obj.ObjSubClass = object.SubClass(0xffffffff)
 	obj.TeamVal.Field0 = 0xffffffff
@@ -95,17 +95,17 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 	obj.Worth = 0xffffffff
 	obj.HostilityDirtyMask = 0xffffffff
 	obj.HostilityMask = 0xffffffff
-	obj.Field62[1] ^= 0xffffffff
+	obj.RectVisitGenerations[1] ^= 0xffffffff
 	obj.BuffsDur[0] = 0xffff
 	health.Field16 ^= 0xffffffff
-	if got := Sub_4E7700(obj); got != before {
+	if got := ObjectReplayChecksum_4E7700(obj); got != before {
 		t.Fatalf("checksum changed for unobserved fields: got %#08x, want %#08x", got, before)
 	}
 }
 
 func TestObjectReplayChecksumNative4E7700NilHealth(t *testing.T) {
 	obj := &server.Object{TeamVal: server.ObjectTeam{ID: 7}}
-	if got := Sub_4E7700(obj); got != 7 {
+	if got := ObjectReplayChecksum_4E7700(obj); got != 7 {
 		t.Fatalf("checksum = %#08x, want 0x00000007", got)
 	}
 }
@@ -116,7 +116,7 @@ func TestObjectReplayChecksumNative4E7700NilObjectFault(t *testing.T) {
 			t.Fatal("nil object did not fault")
 		}
 	}()
-	Sub_4E7700(nil)
+	ObjectReplayChecksum_4E7700(nil)
 }
 
 func TestObjectReplayChecksumPassNative4E76C0(t *testing.T) {
@@ -140,5 +140,5 @@ func TestObjectReplayChecksumPassNative4E76C0(t *testing.T) {
 }
 
 func TestSub4E76F0AcceptsNil(t *testing.T) {
-	Sub_4E76F0(nil)
+	ObjectReplayNoop_4E76F0(nil)
 }

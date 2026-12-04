@@ -169,7 +169,7 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 			want[1][unsafe.Offsetof(update.ReturnState)] = 2
 		}
 		// The unchanged real rectangle/vision services update only their
-		// Field62 visitation tokens on indexed records. Keep exact expected
+		// RectVisitGenerations visitation tokens on indexed records. Keep exact expected
 		// tokens as declared world effects; every other byte remains guarded.
 		visited := slices.Contains([]string{"driver", "excluded-owner", "excluded-last", "invisible", "tie", "boundary400", "boundary400-circle", "callback", "callback-point-alias"}, mode)
 		if visited {
@@ -177,7 +177,7 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 				if index >= len(records) {
 					continue
 				}
-				offset := unsafe.Offsetof(target.Field62)
+				offset := unsafe.Offsetof(target.RectVisitGenerations)
 				previous := binary.LittleEndian.Uint32(want[index][offset:])
 				binary.LittleEndian.PutUint32(want[index][offset:], previous+1)
 				if !callback && accepted {

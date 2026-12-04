@@ -261,11 +261,11 @@ func TestPointOnTheLine57C8A0NativeVisionRefresh(t *testing.T) {
 							if *update != beforeUpdate {
 								t.Errorf("native refresh retained/cleared target incorrectly: visible=%t head=%+v want=%+v", want, *head, beforeUpdate.AIStack[0])
 							}
-							// Map visits may advance Field62; no other record
+							// Map visits may advance RectVisitGenerations; no other record
 							// field, health, stack tail, frame or RNG may change.
 							for index, pair := range [][2]*Object{{&beforeUnit, unit}, {&beforeTarget, target}, {&beforeObstacle, obstacle}} {
 								actual := *pair[1]
-								actual.Field62 = pair[0].Field62
+								actual.RectVisitGenerations = pair[0].RectVisitGenerations
 								if !bytes.Equal(moveToRawSnapshot5443F0(unsafe.Pointer(&actual), unsafe.Sizeof(actual)), moveToRawSnapshot5443F0(unsafe.Pointer(pair[0]), unsafe.Sizeof(*pair[0]))) {
 									t.Errorf("indexed record %d changed outside visitation token", index)
 								}

@@ -267,7 +267,7 @@ func (s *Server) CreateObjectAt(objectRef server.Obj, owner server.Obj, pos type
 	obj.PosVec = pos
 	obj.NewPos = pos
 	obj.ReferencePos = pos
-	obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+	obj.UpdateColliderAtCurrentPosition_4E7290()
 	if obj.Class().HasAny(object.MaskUnits) {
 		legacy.Nox_xxx_unitPostCreateNotify_4E7F10(obj)
 	}

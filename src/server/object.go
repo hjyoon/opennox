@@ -381,7 +381,7 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 	}
 	obj.Shape = t.Shape
 	if !obj.Flags().Has(object.FlagNoCollide) {
-		obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+		obj.UpdateColliderAtCurrentPosition_4E7290()
 	}
 	obj.Weight = t.Weight
 	obj.CarryCapacity = uint16(t.CarryCap)
@@ -681,33 +681,33 @@ type Object struct {
 	BounceScaleBits uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
 	Mass            float32      // 30, 120
 
-	Direction1            Dir16                      // 31, 124
-	Direction2            Dir16                      // 31, 126
-	LifetimeStartFrame    uint32                     // PE32 offset 128. Age origin set at 004DAB2B. Map loading stages remaining decay frames here at 004F496E.
-	SyncAnimFrame         uint32                     // PE32 offset 132. The animation frame reported by 004D81F0, stored at 004E4892.
-	StateFrame            uint32                     // PE32 offset 136. State start or deadline, initialized at 004DAB1B. Map loading stages the inventory count here at 004F47E9.
-	HostilityDirtyMask    uint32                     // PE32 offset 140. Recipients with pending hostility changes, tested at 0051945E.
-	HostilityMask         uint32                     // PE32 offset 144. Hostile recipients, read at 00519466.
-	KnownPlayerMask       uint32                     // PE32 offset 148. Recipients that know this object, tested at 0051952B.
-	PendingSyncMask       uint32                     // PE32 offset 152. Recipients awaiting object updates, tested at 00519491.
-	ReferencePos          types.Pointf               // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.
-	WarpDestXBits         uint32                     // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
-	WarpDestYBits         uint32                     // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
-	Shape                 Shape                      // 43, 172
-	ZSize1                float32                    // 56, 224
-	ZSize2                float32                    // 57, 228
-	CollideP1             types.Pointf               // 58, 232
-	CollideP2             types.Pointf               // 60, 240
-	Field62               [getInRectStackSize]uint32 // 62, 248
-	legacyMapIndex        [21]uint32                 // 64, 256; original ABI32 slots, runtime state is owned by serverMap
-	Buffs                 uint32                     // 85, 340
-	BuffsDur              [32]uint16                 // 86, 344
-	BuffsPower            [32]uint8                  // 102, 408
-	EquipmentEnchantFlags uint32                     // PE32 offset 440. Equipment modifier flags reported at 004D884D.
-	ObjNext               *Object                    // 111, 444
-	ObjPrev               *Object                    // 112, 448
-	DeletedNext           *Object                    // 113, 452
-	DeletedAt             uint32                     // 114, 456
+	Direction1            Dir16                     // 31, 124
+	Direction2            Dir16                     // 31, 126
+	LifetimeStartFrame    uint32                    // PE32 offset 128. Age origin set at 004DAB2B. Map loading stages remaining decay frames here at 004F496E.
+	SyncAnimFrame         uint32                    // PE32 offset 132. The animation frame reported by 004D81F0, stored at 004E4892.
+	StateFrame            uint32                    // PE32 offset 136. State start or deadline, initialized at 004DAB1B. Map loading stages the inventory count here at 004F47E9.
+	HostilityDirtyMask    uint32                    // PE32 offset 140. Recipients with pending hostility changes, tested at 0051945E.
+	HostilityMask         uint32                    // PE32 offset 144. Hostile recipients, read at 00519466.
+	KnownPlayerMask       uint32                    // PE32 offset 148. Recipients that know this object, tested at 0051952B.
+	PendingSyncMask       uint32                    // PE32 offset 152. Recipients awaiting object updates, tested at 00519491.
+	ReferencePos          types.Pointf              // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.
+	WarpDestXBits         uint32                    // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
+	WarpDestYBits         uint32                    // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
+	Shape                 Shape                     // 43, 172
+	ZSize1                float32                   // 56, 224
+	ZSize2                float32                   // 57, 228
+	CollideP1             types.Pointf              // 58, 232
+	CollideP2             types.Pointf              // 60, 240
+	RectVisitGenerations  [maxRectQueryDepth]uint32 // PE32 +0xF8. GAME.EXE 00517D1D marks this object visited at the active query depth.
+	legacyMapIndex        [21]uint32                // 64, 256; original ABI32 slots, runtime state is owned by serverMap
+	Buffs                 uint32                    // 85, 340
+	BuffsDur              [32]uint16                // 86, 344
+	BuffsPower            [32]uint8                 // 102, 408
+	EquipmentEnchantFlags uint32                    // PE32 offset 440. Equipment modifier flags reported at 004D884D.
+	ObjNext               *Object                   // 111, 444
+	ObjPrev               *Object                   // 112, 448
+	DeletedNext           *Object                   // 113, 452
+	DeletedAt             uint32                    // 114, 456
 
 	CollisionNextPE32   uint32 // PE32 offset 460. Original collision link, with the removal marker set by 005375F8.
 	CollisionQueueFlags uint32 // PE32 offset 464. Bit 0 indicates queue membership at 00537584.

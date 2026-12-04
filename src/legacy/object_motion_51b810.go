@@ -19,7 +19,7 @@ func nox_xxx_updateFallLogic_51B870(obj *C.nox_object_t) {
 //export nox_xxx_objectUnkUpdateCoords_4E7290
 func nox_xxx_objectUnkUpdateCoords_4E7290(obj *C.nox_object_t) *C.nox_object_t {
 	if obj != nil {
-		asObjectS(obj).Nox_xxx_objectUnkUpdateCoords_4E7290()
+		asObjectS(obj).UpdateColliderAtCurrentPosition_4E7290()
 	}
 	return obj
 }
@@ -27,7 +27,7 @@ func nox_xxx_objectUnkUpdateCoords_4E7290(obj *C.nox_object_t) *C.nox_object_t {
 //export sub_4E7350
 func sub_4E7350(obj *C.nox_object_t) *C.nox_object_t {
 	if obj != nil {
-		asObjectS(obj).Sub_4E7350()
+		asObjectS(obj).UpdateColliderAtNextPosition_4E7350()
 	}
 	return obj
 }

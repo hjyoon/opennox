@@ -201,7 +201,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	var expectedDamage int32
 	var visitDelta [2]uint32
 	if explosion {
-		beforeVisit := target.Field62
+		beforeVisit := target.RectVisitGenerations
 		legacy.MonsterDeathExplosionPushControl549D80(unit, outer, inner, force)
 		expectedForce = target.ForceVec
 		if expectedForce.X <= 0 || expectedForce.Y != 0 {
@@ -214,7 +214,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		}
 		expectedDamage = amount
 		for i := range visitDelta {
-			visitDelta[i] = target.Field62[i] - beforeVisit[i]
+			visitDelta[i] = target.RectVisitGenerations[i] - beforeVisit[i]
 		}
 		target.ForceVec = types.Pointf{}
 	}
@@ -256,7 +256,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		expectedUnit.PosVec = newPos
 		expectedTarget.ForceVec = expectedForce
 		for i := range visitDelta {
-			expectedTarget.Field62[i] += visitDelta[i]
+			expectedTarget.RectVisitGenerations[i] += visitDelta[i]
 		}
 	}
 	values := []struct {

@@ -173,7 +173,7 @@ func TestAIPathIndexObject50B2C0RestoresNativeDangerousGeometry(t *testing.T) {
 	obj.Shape.Circle.R2 = 2.25 * 2.25
 	obj.ZSize1 = math.Float32frombits(0x41234567)
 	obj.ZSize2 = math.Float32frombits(0x42345678)
-	obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+	obj.UpdateColliderAtCurrentPosition_4E7290()
 	wantShape := obj.Shape
 	wantZ1, wantZ2 := obj.ZSize1, obj.ZSize2
 	wantP1, wantP2 := obj.CollideP1, obj.CollideP2

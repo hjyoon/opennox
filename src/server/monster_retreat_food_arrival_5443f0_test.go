@@ -121,10 +121,10 @@ func TestMonsterRetreatFoodArrival5443F0VisiblePassiveContract(t *testing.T) {
 							if *update != beforeUpdate || *health != beforeHealth || s.AI.StackChanged != stackChanged {
 								t.Fatalf("pass %d popped MOVE_TO, changed the stack/path or fabricated healing", pass)
 							}
-							// Spatial queries alone can change visitation Field62.
+							// Spatial queries alone can change visitation RectVisitGenerations.
 							for _, pair := range [][2]*Object{{&beforeUnit, unit}, {&beforeFood, food}} {
 								actual := *pair[1]
-								actual.Field62 = pair[0].Field62
+								actual.RectVisitGenerations = pair[0].RectVisitGenerations
 								if !bytes.Equal(moveToRawSnapshot5443F0(unsafe.Pointer(&actual), unsafe.Sizeof(actual)),
 									moveToRawSnapshot5443F0(unsafe.Pointer(pair[0]), unsafe.Sizeof(*pair[0]))) {
 									t.Fatal("arrival changed an object outside its visitation token")

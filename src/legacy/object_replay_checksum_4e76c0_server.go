@@ -30,7 +30,7 @@ func objectReplayChecksumNative4E7700(obj *server.Object) uint32 {
 	in.externalAccelXBits = math.Float32bits(obj.ExternalAccel.X)
 	in.externalAccelYBits = math.Float32bits(obj.ExternalAccel.Y)
 	in.zBits = math.Float32bits(obj.ZVal)
-	in.field27Bits = math.Float32bits(obj.VerticalSpeed)
+	in.verticalSpeedBits = math.Float32bits(obj.VerticalSpeed)
 	in.direction1 = int16(obj.Direction1)
 	in.direction2 = int16(obj.Direction2)
 	in.pendingSyncMask = obj.PendingSyncMask
@@ -40,7 +40,7 @@ func objectReplayChecksumNative4E7700(obj *server.Object) uint32 {
 	in.lifetimeStartFrame = obj.LifetimeStartFrame
 	in.massBits = math.Float32bits(obj.Mass)
 	in.buffs = obj.Buffs
-	in.field62 = obj.Field62[0]
+	in.outerRectVisitGeneration = obj.RectVisitGenerations[0]
 	if health := obj.HealthData; health != nil {
 		in.healthPresent = true
 		in.healthMax = health.Max
@@ -50,25 +50,25 @@ func objectReplayChecksumNative4E7700(obj *server.Object) uint32 {
 	return objectReplayChecksum4E7700(in)
 }
 
-// Sub_4E76F0 is the original one-byte no-op callback.
-func Sub_4E76F0(*server.Object) {}
+// ObjectReplayNoop_4E76F0 is the original one-byte no-op callback.
+func ObjectReplayNoop_4E76F0(*server.Object) {}
 
-// Sub_4E7700 returns the replay checksum for one object.
+// ObjectReplayChecksum_4E7700 returns the replay checksum for one object.
 //
 // The pass at 004E76C0 discards the accumulated checksum, but the original
 // still performs each object read. Keep this call boundary so those reads and
 // their possible fault remain observable to the traversal.
 //
 //go:noinline
-func Sub_4E7700(obj *server.Object) uint32 {
+func ObjectReplayChecksum_4E7700(obj *server.Object) uint32 {
 	return objectReplayChecksumNative4E7700(obj)
 }
 
 func objectReplayChecksumPassNative4E76C0(first func() *server.Object) *server.Object {
 	return objectReplayChecksumPass4E76C0(objectReplayChecksumPassHooks4E76C0[*server.Object]{
 		first:    first,
-		noop:     Sub_4E76F0,
-		checksum: Sub_4E7700,
+		noop:     ObjectReplayNoop_4E76F0,
+		checksum: ObjectReplayChecksum_4E7700,
 		next: func(obj *server.Object) *server.Object {
 			return obj.Next()
 		},

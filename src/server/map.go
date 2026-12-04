@@ -35,7 +35,8 @@ type mapIndexBucket struct {
 	WaypointSearchGeneration uint32 // PE32 +0x0C. 005185E7 reads the visit stamp of this spatial bucket.
 }
 
-const getInRectStackSize = 2 // FIXME: size is a guess
+// GAME.EXE 00517C18 allows an outer rectangle query and one nested query.
+const maxRectQueryDepth = 2
 
 type serverMap struct {
 	Debug serverMapDebug
@@ -44,8 +45,8 @@ type serverMap struct {
 	bucketByPos [][]mapIndexBucket
 	objectIndex map[*Object]*objectIndexState
 
-	eachInRectStackInd int
-	eachInRectStack    [getInRectStackSize]uint32
+	rectQueryDepthIndex  int                       // PE32 0x5C3D54. Depth index stored at 00517C39.
+	rectQueryGenerations [maxRectQueryDepth]uint32 // PE32 0x81B1A8. Current generation stored at 00517C3F.
 }
 
 // objectIndexState is native runtime state. The original 32-bit object ABI
@@ -58,7 +59,7 @@ type objectIndexState struct {
 }
 
 func (s *serverMap) Init() {
-	s.eachInRectStackInd = -1
+	s.rectQueryDepthIndex = -1
 	s.indexSize = 70
 	s.bucketByPos = make([][]mapIndexBucket, s.indexSize)
 	s.objectIndex = make(map[*Object]*objectIndexState)
@@ -287,7 +288,7 @@ func (s *serverMap) AddObjectToIndex(obj *Object) {
 		return
 	}
 	if !obj.Class().Has(object.ClassMissile) {
-		obj.Sub_4E7350()
+		obj.UpdateColliderAtNextPosition_4E7350()
 		sp := RoundPos(obj.CollideP1)
 		ep := RoundPos(obj.CollideP2)
 		if sp.X < 0 {
@@ -314,17 +315,18 @@ func (s *serverMap) AddObjectToIndex(obj *Object) {
 	obj.ObjFlags |= object.FlagPartitioned
 }
 
-func (s *serverMap) EachObjInRect(rect types.Rectf, fnc func(it *Object) bool) {
-	if s.eachInRectStackInd >= 1 {
+// EachObjInRect visits intersecting objects once per query, as in GAME.EXE 00517C10.
+func (s *serverMap) EachObjInRect(rect types.Rectf, visit func(obj *Object) bool) {
+	if s.rectQueryDepthIndex >= 1 {
 		return
 	}
-	if fnc == nil {
+	if visit == nil {
 		return
 	}
-	s.eachInRectStackInd++
-	s.eachInRectStack[s.eachInRectStackInd]++
+	s.rectQueryDepthIndex++
+	s.rectQueryGenerations[s.rectQueryDepthIndex]++
 	defer func() {
-		s.eachInRectStackInd--
+		s.rectQueryDepthIndex--
 	}()
 	sx := RoundCoord(rect.Min.X)
 	sy := RoundCoord(rect.Min.Y)
@@ -344,18 +346,18 @@ func (s *serverMap) EachObjInRect(rect types.Rectf, fnc func(it *Object) bool) {
 	}
 	for y := sy; y <= ey; y++ {
 		for x := sx; x <= ex; x++ {
-			ptr := &s.bucketByPos[x][y]
-			for it := ptr.PartsList; it != nil; it = it.Next {
-				obj := it.Object
-				tok1 := &obj.Field62[s.eachInRectStackInd]
-				tok2 := s.eachInRectStack[s.eachInRectStackInd]
-				if *tok1 == tok2 {
+			bucket := &s.bucketByPos[x][y]
+			for entry := bucket.PartsList; entry != nil; entry = entry.Next {
+				obj := entry.Object
+				objectGeneration := &obj.RectVisitGenerations[s.rectQueryDepthIndex]
+				queryGeneration := s.rectQueryGenerations[s.rectQueryDepthIndex]
+				if *objectGeneration == queryGeneration {
 					continue
 				}
-				*tok1 = tok2
+				*objectGeneration = queryGeneration
 				if obj.CollideP1.X < rect.Max.X && obj.CollideP2.X > rect.Min.X &&
 					obj.CollideP1.Y < rect.Max.Y && obj.CollideP2.Y > rect.Min.Y {
-					if !fnc(obj) {
+					if !visit(obj) {
 						return
 					}
 				}

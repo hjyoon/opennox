@@ -35,7 +35,7 @@ func TestE2ELockLayoutSeparatesNativeDoorFootprint(t *testing.T) {
 				// use the actual production collider, not center-only geometry.
 				door := &server.Object{PosVec: position, Shape: server.Shape{Kind: server.ShapeKindCircle}}
 				door.Shape.Circle.R = 40
-				door.Nox_xxx_objectUnkUpdateCoords_4E7290()
+				door.UpdateColliderAtCurrentPosition_4E7290()
 				if got := e2eLockLayoutOverlaps(door, bounds); got != (index < 2) {
 					t.Fatalf("Door %d footprint %v..%v overlaps=%t bounds=%v", index, door.CollideP1, door.CollideP2, got, bounds)
 				}
@@ -62,7 +62,7 @@ func TestE2ELockFormerDiagonalOutsideDoorActuallyOverlaps(t *testing.T) {
 	}
 	door := &server.Object{PosVec: selected.Add(direction.Mul(70)), Shape: server.Shape{Kind: server.ShapeKindCircle}}
 	door.Shape.Circle.R = 32
-	door.Nox_xxx_objectUnkUpdateCoords_4E7290()
+	door.UpdateColliderAtCurrentPosition_4E7290()
 	if !e2eLockLayoutOverlaps(door, e2eLockGroupBounds(update)) {
 		t.Fatal("former 70-unit diagonal fixture no longer demonstrates footprint overlap")
 	}

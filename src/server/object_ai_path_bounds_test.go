@@ -14,7 +14,7 @@ func aiPathBoundsCircleTest(class object.Class, flags object.Flags, x, y int32, 
 	obj := aiPathCircleObject50AFA0(class, flags, x, y)
 	obj.Shape.Circle.R = radius
 	obj.Shape.Circle.R2 = radius * radius
-	obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+	obj.UpdateColliderAtCurrentPosition_4E7290()
 	return obj
 }
 
@@ -130,7 +130,7 @@ func TestAIPathRebuildTransitionBoundaryObjects(t *testing.T) {
 	// A second map rebuild must clear old border cells and index the new
 	// position; a previous out-of-grid object must not stop list traversal.
 	immobile.PosVec, immobile.NewPos = types.Ptf(70*23+11.5, 70*23+11.5), types.Ptf(70*23+11.5, 70*23+11.5)
-	immobile.Nox_xxx_objectUnkUpdateCoords_4E7290()
+	immobile.UpdateColliderAtCurrentPosition_4E7290()
 	paths.Sub50AFA0()
 	if paths.MapIndex(0, 25).Flags != 0 || paths.MapIndex(70, 70).Flags != AIIndexOccupied|AIIndexOccupiedTall {
 		t.Fatal("map rebuild retained stale border occupancy or lost moved occupancy")

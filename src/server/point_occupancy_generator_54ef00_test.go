@@ -47,7 +47,7 @@ func TestPointOccupancyGeneratorDefault54EF00(t *testing.T) {
 			unit.Shape.Circle.R, unit.Shape.Circle.R2 = 10, 100
 			s.Map.AddObjectToIndex(unit)
 			before := *unit
-			before.Field62 = [2]uint32{}
+			before.RectVisitGenerations = [2]uint32{}
 			scratch := memmap.PtrUint32(0x5D4594, 2491708)
 			old := *scratch
 			t.Cleanup(func() { *scratch = old })
@@ -61,7 +61,7 @@ func TestPointOccupancyGeneratorDefault54EF00(t *testing.T) {
 				want = 1
 			}
 			after := *unit
-			after.Field62 = [2]uint32{}
+			after.RectVisitGenerations = [2]uint32{}
 			if *scratch != want || after != before {
 				t.Fatal("original global scratch or unrelated indexed object fields differ", *scratch, want)
 			}

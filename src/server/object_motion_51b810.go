@@ -26,7 +26,7 @@ func IntegrateObjectMotion51B810(obj *Object) {
 	// the binary32 velocity stored on the stack by 0051B836.
 	obj.NewPos.X = spill(add(vx, float64(obj.NewPos.X)))
 	obj.NewPos.Y = spill(add(float64(obj.VelVec.Y), float64(obj.NewPos.Y)))
-	obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+	obj.UpdateColliderAtCurrentPosition_4E7290()
 }
 
 type ObjectFallRuntime51B870 struct {

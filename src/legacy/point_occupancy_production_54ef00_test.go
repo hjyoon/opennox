@@ -16,7 +16,7 @@ import (
 
 func pointOccupancyObjectBytes54EF00(unit *server.Object) []byte {
 	out := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))))
-	at, size := int(unsafe.Offsetof(unit.Field62)), int(unsafe.Sizeof(unit.Field62))
+	at, size := int(unsafe.Offsetof(unit.RectVisitGenerations)), int(unsafe.Sizeof(unit.RectVisitGenerations))
 	clear(out[at : at+size])
 	return out
 }

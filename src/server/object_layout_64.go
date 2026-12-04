@@ -42,7 +42,7 @@ var (
 	_ = [1]struct{}{}[176-unsafe.Offsetof(Object{}.Shape)]
 	_ = [1]struct{}{}[236-unsafe.Offsetof(Object{}.CollideP1)]
 	_ = [1]struct{}{}[244-unsafe.Offsetof(Object{}.CollideP2)]
-	_ = [1]struct{}{}[252-unsafe.Offsetof(Object{}.Field62)]
+	_ = [1]struct{}{}[252-unsafe.Offsetof(Object{}.RectVisitGenerations)]
 	_ = [1]struct{}{}[260-unsafe.Offsetof(Object{}.legacyMapIndex)]
 	_ = [1]struct{}{}[344-unsafe.Offsetof(Object{}.Buffs)]
 	_ = [1]struct{}{}[348-unsafe.Offsetof(Object{}.BuffsDur)]

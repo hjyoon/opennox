@@ -25,37 +25,37 @@ func objectReplayChecksumPass4E76C0[O comparable](h objectReplayChecksumPassHook
 }
 
 type objectReplayChecksumInput4E7700 struct {
-	teamID             uint8
-	typeInd            uint16
-	scriptID           int32
-	posXBits           uint32
-	extent             uint32
-	netCode            uint32
-	xStatusFlags       uint32
-	objFlags           uint32
-	posYBits           uint32
-	newPosXBits        uint32
-	newPosYBits        uint32
-	prevPosXBits       uint32
-	prevPosYBits       uint32
-	velXBits           uint32
-	velYBits           uint32
-	forceXBits         uint32
-	forceYBits         uint32
-	externalAccelXBits uint32
-	externalAccelYBits uint32
-	zBits              uint32
-	field27Bits        uint32
-	direction1         int16
-	direction2         int16
-	pendingSyncMask    uint32
-	knownPlayerMask    uint32
-	stateFrame         uint32
-	syncAnimFrame      uint32
-	lifetimeStartFrame uint32
-	massBits           uint32
-	buffs              uint32
-	field62            uint32
+	teamID                   uint8
+	typeInd                  uint16
+	scriptID                 int32
+	posXBits                 uint32
+	extent                   uint32
+	netCode                  uint32
+	xStatusFlags             uint32
+	objFlags                 uint32
+	posYBits                 uint32
+	newPosXBits              uint32
+	newPosYBits              uint32
+	prevPosXBits             uint32
+	prevPosYBits             uint32
+	velXBits                 uint32
+	velYBits                 uint32
+	forceXBits               uint32
+	forceYBits               uint32
+	externalAccelXBits       uint32
+	externalAccelYBits       uint32
+	zBits                    uint32
+	verticalSpeedBits        uint32
+	direction1               int16
+	direction2               int16
+	pendingSyncMask          uint32
+	knownPlayerMask          uint32
+	stateFrame               uint32
+	syncAnimFrame            uint32
+	lifetimeStartFrame       uint32
+	massBits                 uint32
+	buffs                    uint32
+	outerRectVisitGeneration uint32 // PE32 Object +0xF8 read at 004E77B0.
 
 	healthPresent bool
 	healthMax     uint16
@@ -88,7 +88,7 @@ func objectReplayChecksum4E7700(v objectReplayChecksumInput4E7700) uint32 {
 	checksum ^= v.externalAccelXBits
 	checksum ^= v.externalAccelYBits
 	checksum ^= v.zBits
-	checksum ^= v.field27Bits
+	checksum ^= v.verticalSpeedBits
 	checksum ^= uint32(int32(v.direction1))
 	checksum ^= uint32(int32(v.direction2))
 	checksum ^= v.pendingSyncMask
@@ -98,7 +98,7 @@ func objectReplayChecksum4E7700(v objectReplayChecksumInput4E7700) uint32 {
 	checksum ^= v.lifetimeStartFrame
 	checksum ^= v.massBits
 	checksum ^= v.buffs
-	checksum ^= v.field62
+	checksum ^= v.outerRectVisitGeneration
 	if v.healthPresent {
 		checksum ^= uint32(v.healthMax)
 		checksum ^= uint32(v.healthField2)

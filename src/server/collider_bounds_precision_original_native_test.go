@@ -64,9 +64,9 @@ func TestColliderBoundsPrecisionOriginalNative(t *testing.T) {
 					want := c.Current
 					var result *Object
 					if which == "PosVec" {
-						result = obj.Nox_xxx_objectUnkUpdateCoords_4E7290()
+						result = obj.UpdateColliderAtCurrentPosition_4E7290()
 					} else {
-						result = obj.Sub_4E7350()
+						result = obj.UpdateColliderAtNextPosition_4E7350()
 						want = c.Next
 					}
 					if result != obj {

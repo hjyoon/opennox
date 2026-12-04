@@ -517,6 +517,6 @@ func TestLockCast52CE90RealIndexedDoorsNativeOwnersAndAudio(t *testing.T) {
 // other field without mutating the actual world object.
 func lockTestWithoutVisitToken52CE90(obj *Object) Object {
 	value := *obj
-	value.Field62 = [2]uint32{}
+	value.RectVisitGenerations = [2]uint32{}
 	return value
 }

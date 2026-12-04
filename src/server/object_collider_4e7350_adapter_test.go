@@ -13,7 +13,7 @@ func TestObjectUpdateCollider4E7350NativeAdapterUsesNewPosition(t *testing.T) {
 		NewPos: types.Ptf(math.Float32frombits(0x7fa54321), math.Float32frombits(0x80000000)),
 	}
 	center.Shape.Kind = ShapeKindCenter
-	if got := center.Sub_4E7350(); got != center {
+	if got := center.UpdateColliderAtNextPosition_4E7350(); got != center {
 		t.Fatalf("return = %p, want %p", got, center)
 	}
 	if got, want := [4]uint32{
@@ -26,7 +26,7 @@ func TestObjectUpdateCollider4E7350NativeAdapterUsesNewPosition(t *testing.T) {
 	circle := &Object{PosVec: types.Ptf(100, 200), NewPos: types.Ptf(12.5, -3.25)}
 	circle.Shape.Kind = ShapeKindCircle
 	circle.Shape.Circle.R = 2.5
-	circle.Sub_4E7350()
+	circle.UpdateColliderAtNextPosition_4E7350()
 	if got, want := [4]float32{
 		circle.CollideP1.X, circle.CollideP1.Y,
 		circle.CollideP2.X, circle.CollideP2.Y,
@@ -40,7 +40,7 @@ func TestObjectUpdateCollider4E7350NativeAdapterUsesNewPosition(t *testing.T) {
 	box.Shape.Box.LeftBottom = -7
 	box.Shape.Box.RightTop = 6
 	box.Shape.Box.RightTop2 = 9
-	box.Sub_4E7350()
+	box.UpdateColliderAtNextPosition_4E7350()
 	if got, want := [4]float32{
 		box.CollideP1.X, box.CollideP1.Y,
 		box.CollideP2.X, box.CollideP2.Y,
@@ -56,5 +56,5 @@ func TestObjectUpdateCollider4E7350NativeNilFaults(t *testing.T) {
 		}
 	}()
 	var obj *Object
-	obj.Sub_4E7350()
+	obj.UpdateColliderAtNextPosition_4E7350()
 }

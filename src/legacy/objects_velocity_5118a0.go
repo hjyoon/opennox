@@ -34,7 +34,7 @@ func defaultObjectsVelocityRuntime5118A0() server.ObjectsVelocityRuntime5118A0 {
 			addGame5Collision(o, kind, normal)
 		},
 		Sync:   (*server.Object).NeedSync,
-		Coords: func(o *server.Object) { o.Nox_xxx_objectUnkUpdateCoords_4E7290() },
+		Coords: func(o *server.Object) { o.UpdateColliderAtCurrentPosition_4E7290() },
 		Move:   func(o *server.Object) { Nox_xxx_moveUpdateSpecial_517970(o) },
 	}
 }

@@ -146,7 +146,7 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 		for i := range in {
 			out[i] = bytes.Clone(in[i])
 		}
-		offset := int(unsafe.Offsetof(food.Field62))
+		offset := int(unsafe.Offsetof(food.RectVisitGenerations))
 		if search || found {
 			value := binary.LittleEndian.Uint32(out[3][offset:])
 			binary.LittleEndian.PutUint32(out[3][offset:], value+1)
@@ -169,7 +169,7 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 			if !bytes.Equal(want[i], unsafe.Slice((*byte)(r.ptr), int(r.size))) {
 				for offset, got := range unsafe.Slice((*byte)(r.ptr), int(r.size)) {
 					if got != want[i][offset] {
-						t.Fatalf("whole native production record %d offset=%#x got=%02x want=%02x food-stamps=%v", i, offset, got, want[i][offset], food.Field62)
+						t.Fatalf("whole native production record %d offset=%#x got=%02x want=%02x food-stamps=%v", i, offset, got, want[i][offset], food.RectVisitGenerations)
 					}
 				}
 			}
@@ -188,7 +188,7 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 	edibleNativeScratch544A00 = server.MonsterEdibleSearchState544A00{BestDistance: 10000000, BestObject: owner}
 	result := edibleOriginalC544A00(entry, unit, food, 250)
 	if !bytes.Equal(nextVisit(before, entry != 2)[3], unsafe.Slice((*byte)(unsafe.Pointer(food)), int(unsafe.Sizeof(*food)))) {
-		t.Fatalf("real search/visibility must change only predicted visit stamps: mode=%s food-stamps=%v", mode, food.Field62)
+		t.Fatalf("real search/visibility must change only predicted visit stamps: mode=%s food-stamps=%v", mode, food.RectVisitGenerations)
 	}
 	if entry == 0 {
 		actions := []ai.ActionType{ai.DEPENDENCY_NOT_HEALTHY, ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.DEPENDENCY_NO_VISIBLE_FOOD, ai.ACTION_ROAM}

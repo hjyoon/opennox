@@ -33,12 +33,12 @@ func setAudioFocusPaused(paused bool) {
 	}
 }
 
-func Sub_42EBB0(kind int, callback unsafe.Pointer, field int, name string) {
-	registerFocusCallback(uint32(kind), callback, int32(field), alloc.InternCString(name))
+func RegisterFocusCallback_42EBB0(kind int, callback unsafe.Pointer, argument int, label string) {
+	registerFocusCallback_42EBB0(uint32(kind), callback, int32(argument), alloc.InternCString(label))
 }
 
-func Get_sub_43E910() unsafe.Pointer { return audioFocusResume }
+func AudioFocusResumeCallback_43E910() unsafe.Pointer { return audioFocusResume }
 
-func Get_sub_43E8E0() unsafe.Pointer { return audioFocusPause }
+func AudioFocusPauseCallback_43E8E0() unsafe.Pointer { return audioFocusPause }
 
-func Get_nox_input_reset_430140() unsafe.Pointer { return inputFocusReset }
+func InputFocusResetCallback_430140() unsafe.Pointer { return inputFocusReset }

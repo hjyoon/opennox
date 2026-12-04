@@ -195,7 +195,7 @@ func nox_xxx_freeKeyboard_430210() {
 
 func nox_xxx_initInput_430190() error {
 	inputInitMouse()
-	legacy.Sub_42EBB0(2, legacy.Get_nox_input_reset_430140(), 0, "Input")
+	legacy.RegisterFocusCallback_42EBB0(2, legacy.InputFocusResetCallback_430140(), 0, "Input")
 	return nil
 }
 

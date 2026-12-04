@@ -10,11 +10,11 @@ func Nox_xxx_tileFree_410FC0_free() { tileFreeNative410FC0() }
 
 func Nox_xxx_initSinCosTables_414C90() { trigInitNative414C90() }
 
-func Sub_4134D0() { sub4134D0Native() }
+func InitStartupPauseState_4134D0() { initStartupPauseState_4134D0() }
 
-func Sub_413920() { sub413920Native() }
+func RegisterPauseFocusCallbacks_413920() { registerPauseFocusCallbacks_413920() }
 
-func Sub_42EDC0() { resetFocusCallbacks() }
+func ResetFocusCallbacks_42EDC0() { resetFocusCallbacks_42EDC0() }
 
 func Sub_451970() { Game2AudioShutdownNative() }
 

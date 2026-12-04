@@ -27,11 +27,11 @@ type legacyAddressableWordState struct {
 	dword_5d4594_2491588                    uint32
 	dword_5d4594_2491676                    uint32
 	dword_5d4594_2491704                    uint32
-	dword_5d4594_251708                     uint32
-	dword_5d4594_251712                     uint32
-	dword_5d4594_251716                     uint32
-	dword_5d4594_251720                     uint32
-	dword_5d4594_251744                     uint32
+	startupCDNotificationPending_611CD0     uint32
+	startupCDOpenNotification_611CD4        uint32
+	startupWasUnpaused_611CD8               uint32
+	startupMusicPaused_611CDC               uint32
+	timedPauseDeadline_611CF4               uint32
 	importantRecipientMask_85B404           uint32
 	dword_5d4594_371692                     uint32
 	dword_5d4594_3804684                    uint32

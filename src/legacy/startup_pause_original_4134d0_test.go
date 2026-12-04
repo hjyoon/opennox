@@ -338,7 +338,7 @@ func spRun4134D0(t *testing.T, in *spInput4134D0, backend string) (out spRawCall
 		if in.Entry == 0x413890 {
 			var result unsafe.Pointer
 			if backend == "Go" {
-				result = sub413890Native()
+				result = legacyCDInstallPath_413890()
 			} else {
 				result = cfixture.StartupPauseFixtureDrive4134D0()
 			}
@@ -357,19 +357,19 @@ func spRun4134D0(t *testing.T, in *spInput4134D0, backend string) (out spRawCall
 		}
 		switch in.Entry {
 		case 0x4134d0:
-			out.Result = uint32(sub4134D0Native())
+			out.Result = uint32(initStartupPauseState_4134D0())
 		case 0x4137e0:
-			sub4137E0Native()
+			resumeStartupMusic_4137E0()
 		case 0x4138e0:
-			sub4138E0Native(arg)
+			pauseOnFocusLoss_4138E0(arg)
 		case 0x413900:
-			sub413900Native(arg)
+			restorePauseOnFocusGain_413900(arg)
 		case 0x413920:
-			out.Result = uint32(sub413920Native())
+			out.Result = uint32(registerPauseFocusCallbacks_413920())
 		case 0x4139b0:
-			out.Result = uint32(sub4139B0Native())
+			out.Result = uint32(isTimedCoopPauseActive_4139B0())
 		case 0x413f60:
-			out.Result = uint32(sub413F60Native(args[0], args[1]))
+			out.Result = uint32(compareMemDumpCounts_413F60(args[0], args[1]))
 		default:
 			t.Fatal("entry")
 		}

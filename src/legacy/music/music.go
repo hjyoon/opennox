@@ -48,10 +48,10 @@ type Module struct {
 	ptr_counter_587000_81128 **timer.TimerGroup // 587000_81128
 	dword_5d4594_816348      *uint32            // 5d4594_816348
 
-	Sub_43F130    func() ail.Driver
-	checkDialogs  func() bool
-	Sub_413890    func() string
-	PlatformTicks func() uint64
+	Sub_43F130                 func() ail.Driver
+	checkDialogs               func() bool
+	LegacyCDInstallPath_413890 func() string
+	PlatformTicks              func() uint64
 }
 
 var audioTable = []string{
@@ -74,26 +74,26 @@ func NewModule(
 	dword_5d4594_816348 *uint32,
 	Sub_43F130 func() ail.Driver,
 	checkDialogs func() bool,
-	Sub_413890 func() string,
+	LegacyCDInstallPath_413890 func() string,
 	PlatformTicks func() uint64,
 ) *Module {
 	m := &Module{
 		dir:          dir,
 		counterValue: -1,
 
-		dword_5d4594_816368:      dword_5d4594_816368,
-		dword_5d4594_816372:      dword_5d4594_816372,
-		dword_5d4594_816376:      dword_5d4594_816376,
-		dword_587000_93156:       dword_587000_93156,
-		dword_587000_93160:       dword_587000_93160,
-		dword_5d4594_816340:      dword_5d4594_816340,
-		counter_5d4594_816244:    counter_5d4594_816244,
-		ptr_counter_587000_81128: ptr_counter_587000_81128,
-		dword_5d4594_816348:      dword_5d4594_816348,
-		Sub_43F130:               Sub_43F130,
-		checkDialogs:             checkDialogs,
-		Sub_413890:               Sub_413890,
-		PlatformTicks:            PlatformTicks,
+		dword_5d4594_816368:        dword_5d4594_816368,
+		dword_5d4594_816372:        dword_5d4594_816372,
+		dword_5d4594_816376:        dword_5d4594_816376,
+		dword_587000_93156:         dword_587000_93156,
+		dword_587000_93160:         dword_587000_93160,
+		dword_5d4594_816340:        dword_5d4594_816340,
+		counter_5d4594_816244:      counter_5d4594_816244,
+		ptr_counter_587000_81128:   ptr_counter_587000_81128,
+		dword_5d4594_816348:        dword_5d4594_816348,
+		Sub_43F130:                 Sub_43F130,
+		checkDialogs:               checkDialogs,
+		LegacyCDInstallPath_413890: LegacyCDInstallPath_413890,
+		PlatformTicks:              PlatformTicks,
 	}
 	return m
 }
@@ -193,7 +193,7 @@ func (m *Module) startPlay(a1p *MusicState) bool {
 		if m.checkDialogs() {
 			return false
 		}
-		v5 := m.Sub_413890()
+		v5 := m.LegacyCDInstallPath_413890()
 		if v5 == "" {
 			return false
 		}

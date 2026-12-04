@@ -74,8 +74,8 @@ func memDumpAggregate413E30(table []byte, head *memDumpNode413E30) int {
 		binary.LittleEndian.PutUint32(table[off:], binary.LittleEndian.Uint32(table[off:])+node.Count)
 	}
 	records := unsafe.Slice((*[memDumpRowSize413E30]byte)(unsafe.Pointer(unsafe.SliceData(table))), count)
-	sortLegacyQsort(records, func(a, b *[memDumpRowSize413E30]byte) int {
-		return int(sub413F60Native(unsafe.Pointer(a), unsafe.Pointer(b)))
+	sortLegacyQsort(records, func(left, right *[memDumpRowSize413E30]byte) int {
+		return int(compareMemDumpCounts_413F60(unsafe.Pointer(left), unsafe.Pointer(right)))
 	})
 	runtime.KeepAlive(head)
 	return count

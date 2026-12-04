@@ -29,7 +29,7 @@ func initDialog() {
 		memmap.PtrT[timer.TimerGroup](0x5D4594, 830980),
 		(*timer.TimerGroup)(audioPointers.ordinaryMusicTimer),
 		(*timer.TimerGroup)(audioPointers.dialogTimer),
-		Sub_413890,
+		LegacyCDInstallPath_413890,
 
 		func() ail.Driver {
 			drv := Sub_43F130()
@@ -76,7 +76,7 @@ func initMusic() {
 			return drv
 		},
 		checkDialogs,
-		Sub_413890,
+		LegacyCDInstallPath_413890,
 		PlatformTicks,
 	)
 }

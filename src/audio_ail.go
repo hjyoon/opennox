@@ -125,8 +125,8 @@ func startAudioServices() int {
 	}
 	audioTimer93944.SetFrequency(30)
 	audioTimer93944.Start()
-	legacy.Sub_42EBB0(1, legacy.Get_sub_43E910(), 0, "Audio")
-	legacy.Sub_42EBB0(2, legacy.Get_sub_43E8E0(), 0, "Audio")
+	legacy.RegisterFocusCallback_42EBB0(1, legacy.AudioFocusResumeCallback_43E910(), 0, "Audio")
+	legacy.RegisterFocusCallback_42EBB0(2, legacy.AudioFocusPauseCallback_43E8E0(), 0, "Audio")
 	return 0
 }
 

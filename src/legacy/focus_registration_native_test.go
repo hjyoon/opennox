@@ -10,8 +10,8 @@ import (
 func TestFocusRegistrationKeepsReentrantCallbacks(t *testing.T) {
 	old := *worldOwnerStorage
 	oldFocused := windowFocused
-	worldOwnerStorage.focus_primary, worldOwnerStorage.focus_secondary = nil, nil
-	worldOwnerStorage.focus_primary_count, worldOwnerStorage.focus_secondary_count = 0, 0
+	worldOwnerStorage.focusGainCallbacks_68C73C, worldOwnerStorage.focusLossCallbacks_68C740 = nil, nil
+	worldOwnerStorage.focusGainCallbackCount_68C744, worldOwnerStorage.focusLossCallbackCount_68C748 = 0, 0
 	windowFocused = true
 	t.Cleanup(func() {
 		sub_42EDC0()
@@ -20,14 +20,14 @@ func TestFocusRegistrationKeepsReentrantCallbacks(t *testing.T) {
 	})
 
 	cfixture.RegisterFocusFixture()
-	original := worldOwnerStorage.focus_primary
+	original := worldOwnerStorage.focusGainCallbacks_68C73C
 	SetWindowFocused(false)
 	SetWindowFocused(true)
 	if got := cfixture.FocusFixtureValues(); got != [4]int{4, 1, 2, 3} {
 		t.Fatalf("callback values = %v", got)
 	}
-	current := worldOwnerStorage.focus_primary
-	if (!cgoSafe && original == current) || worldOwnerStorage.focus_primary_count != 3 {
+	current := worldOwnerStorage.focusGainCallbacks_68C73C
+	if (!cgoSafe && original == current) || worldOwnerStorage.focusGainCallbackCount_68C744 != 3 {
 		t.Fatal("callback registration did not replace and extend its array")
 	}
 	if original != current && alloc.TryFreePtr(original) {
@@ -35,7 +35,7 @@ func TestFocusRegistrationKeepsReentrantCallbacks(t *testing.T) {
 	}
 
 	sub_42EDC0()
-	if worldOwnerStorage.focus_primary != nil || worldOwnerStorage.focus_secondary != nil || alloc.TryFreePtr(current) {
+	if worldOwnerStorage.focusGainCallbacks_68C73C != nil || worldOwnerStorage.focusLossCallbacks_68C740 != nil || alloc.TryFreePtr(current) {
 		t.Fatal("focus shutdown retained its record storage")
 	}
 }

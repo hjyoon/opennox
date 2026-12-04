@@ -6,11 +6,11 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func Sub_4137E0() { sub4137E0Native() }
-func Sub_473930() { loadClientStatusAnimations() }
-func Sub_473960() { clearClientStatusAnimations() }
-func Sub_43DB60() { pushScriptMusicScope() }
-func Sub_43DBA0() { popScriptMusicScope() }
+func ResumeStartupMusic_4137E0() { resumeStartupMusic_4137E0() }
+func Sub_473930()                { loadClientStatusAnimations() }
+func Sub_473960()                { clearClientStatusAnimations() }
+func Sub_43DB60()                { pushScriptMusicScope() }
+func Sub_43DBA0()                { popScriptMusicScope() }
 
 func loadClientStatusAnimations() unsafe.Pointer {
 	// GAME.EXE 00473930 publishes the first reference before loading the

@@ -722,7 +722,7 @@ func (sc *e2eScenario) WaitForcedCoopAutosave(name string) {
 		// A forced E2E map switch does not generate client input while the
 		// cooperative map-entry autosave delay is active. Release that input
 		// pause and let the normal server save path finish and clear its gate.
-		sub_413980(0)
+		setTimedCoopPause_413980(0)
 		setCoopPaused_413A00(0)
 		e2eLog.Printf("FORCED MAP AUTOSAVE: resumed frame=%d", noxServer.Frame())
 	})

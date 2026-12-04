@@ -105,14 +105,14 @@ func startupPauseService4134D0(site uint32, args ...startupPauseArg4134D0) uint3
 }
 
 // Native startup policy: the four current C owners, not removed CD/AIL state.
-func sub4134D0Native() int32 {
+func initStartupPauseState_4134D0() int32 {
 	for field := 0; field < 4; field++ {
 		startupPauseWrite4134D0(0, field, 0, true)
 	}
 	return 0
 }
 
-func sub4137E0Native() {
+func resumeStartupMusic_4137E0() {
 	if startupPauseRead4134D0(0x4137e0, 3, startupPauseCell4134D0(3), 0) != 0 {
 		startupPauseWrite4134D0(0x4137e9, 3, 0, false)
 		startupPauseService4134D0(0x4137f3)
@@ -121,7 +121,7 @@ func sub4137E0Native() {
 
 // Native music uses configured paths. The existing disabled drive fallback
 // clears exactly two bytes and returns nil; it does not restore a DOS drive.
-func sub413890Native() unsafe.Pointer {
+func legacyCDInstallPath_413890() unsafe.Pointer {
 	p := startupPauseDefaultBuffer4134D0()
 	if o := startupPauseObserverCurrent4134D0(); o != nil && o.Buffer != nil {
 		p = o.Buffer
@@ -138,13 +138,13 @@ func sub413890Native() unsafe.Pointer {
 	return nil
 }
 
-func sub4138E0Native(_ int32) {
+func pauseOnFocusLoss_4138E0(_ int32) {
 	v := startupPauseService4134D0(0x4138e0)
 	startupPauseWrite4134D0(0x4138e7, 4, v, false)
 	startupPauseService4134D0(0x4138ec, startupPauseArg4134D0{Kind: "word", Word: 1})
 }
 
-func sub413900Native(_ int32) {
+func restorePauseOnFocusGain_413900(_ int32) {
 	if startupPauseService4134D0(0x413900) != 0 {
 		return
 	}
@@ -153,7 +153,7 @@ func sub413900Native(_ int32) {
 	}
 }
 
-func sub413920Native() int32 {
+func registerPauseFocusCallbacks_413920() int32 {
 	for i, site := range []uint32{0x41392e, 0x413941} {
 		kind := uint32(i + 1)
 		callback, text := startupPauseCallback4134D0(kind), startupPauseString4134D0(kind)
@@ -167,16 +167,17 @@ func sub413920Native() int32 {
 	return 1
 }
 
-func sub4139B0Native() int32 {
+func isTimedCoopPauseActive_4139B0() int32 {
 	if startupPauseRead4134D0(0x4139b0, 5, startupPauseCell4134D0(5), 0) != 0 {
 		return 1
 	}
 	return 0
 }
 
-func sub413F60Native(a, b unsafe.Pointer) int32 {
-	defer func() { runtime.KeepAlive(a); runtime.KeepAlive(b) }()
-	x := startupPauseRead4134D0(0x413f68, 7, a, 80)
-	y := startupPauseRead4134D0(0x413f6b, 8, b, 80)
-	return int32(x - y) // raw SUB32, including wrap; do not normalize ordering.
+// compareMemDumpCounts_413F60 sorts by the DWORD count at PE32 offset 80.
+func compareMemDumpCounts_413F60(left, right unsafe.Pointer) int32 {
+	defer func() { runtime.KeepAlive(left); runtime.KeepAlive(right) }()
+	leftCount := startupPauseRead4134D0(0x413f68, 7, left, 80)
+	rightCount := startupPauseRead4134D0(0x413f6b, 8, right, 80)
+	return int32(leftCount - rightCount) // raw SUB32, including wrap; do not normalize ordering.
 }

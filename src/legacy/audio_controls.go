@@ -57,8 +57,8 @@ func Set_dword_5d4594_816376(drv ail.Driver) {
 	setMusicAudioDriver(drv)
 }
 
-func Sub_413890() string {
-	return alloc.GoString((*byte)(sub413890Native()))
+func LegacyCDInstallPath_413890() string {
+	return alloc.GoString((*byte)(legacyCDInstallPath_413890()))
 }
 
 func Sub_43DC00() { clientAudioStorage.music_enabled = 0 }

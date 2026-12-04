@@ -1339,7 +1339,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	}
 	legacy.Nox_xxx_mapLoadOrSaveMB_4DCC70(0)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		sub_413980(30)
+		setTimedCoopPause_413980(30)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.Sub_4D7140(s.Frame() + s.SecToFrames(1))
@@ -1376,19 +1376,19 @@ func sub_4DCC00() bool {
 	return dword_5d4594_1563064
 }
 
-func sub_413980(a1 int) {
-	if a1 != 0 {
+func setTimedCoopPause_413980(durationInputTicks int) {
+	if durationInputTicks != 0 {
 		setCoopPaused_413A00(1)
-		legacy.Set_dword_5d4594_251744(a1 + int(noxClient.GetInputSeq()))
+		legacy.SetTimedPauseDeadline_611CF4(durationInputTicks + int(noxClient.GetInputSeq()))
 	} else {
-		legacy.Set_dword_5d4594_251744(0)
+		legacy.SetTimedPauseDeadline_611CF4(0)
 	}
 }
 
-func sub_4139C0() {
-	if legacy.Get_dword_5d4594_251744() != 0 {
-		if int(noxClient.GetInputSeq()) >= int(legacy.Get_dword_5d4594_251744()) {
-			legacy.Set_dword_5d4594_251744(0)
+func updateTimedCoopPause_4139C0() {
+	if legacy.TimedPauseDeadline_611CF4() != 0 {
+		if int(noxClient.GetInputSeq()) >= int(legacy.TimedPauseDeadline_611CF4()) {
+			legacy.SetTimedPauseDeadline_611CF4(0)
 			if !sub_450560() {
 				setCoopPaused_413A00(0)
 			}

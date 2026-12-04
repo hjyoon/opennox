@@ -184,7 +184,7 @@ func setCoopPaused_413A00(paused int) {
 		if paused != 0 {
 			noxflags.SetGame(noxflags.GamePause)
 		} else {
-			if legacy.Get_dword_5d4594_251744() == 0 {
+			if legacy.TimedPauseDeadline_611CF4() == 0 {
 				noxflags.UnsetGame(noxflags.GamePause)
 				nox_ticks_reset_416D40()
 			}

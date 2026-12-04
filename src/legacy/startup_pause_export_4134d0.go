@@ -9,29 +9,29 @@ import "C"
 import "unsafe"
 
 //export sub_4134D0
-func sub_4134D0() C.int { return C.int(sub4134D0Native()) }
+func sub_4134D0() C.int { return C.int(initStartupPauseState_4134D0()) }
 
 //export sub_4137E0
-func sub_4137E0() { sub4137E0Native() }
+func sub_4137E0() { resumeStartupMusic_4137E0() }
 
 //export sub_413890
-func sub_413890() *C.char { return (*C.char)(sub413890Native()) }
+func sub_413890() *C.char { return (*C.char)(legacyCDInstallPath_413890()) }
 
 //export sub_4138E0
-func sub_4138E0(a C.int) { sub4138E0Native(int32(a)) }
+func sub_4138E0(a C.int) { pauseOnFocusLoss_4138E0(int32(a)) }
 
 //export sub_413900
-func sub_413900(a C.int) { sub413900Native(int32(a)) }
+func sub_413900(a C.int) { restorePauseOnFocusGain_413900(int32(a)) }
 
 //export sub_413920
-func sub_413920() C.int { return C.int(sub413920Native()) }
+func sub_413920() C.int { return C.int(registerPauseFocusCallbacks_413920()) }
 
 //export sub_4139B0
-func sub_4139B0() C.int { return C.int(sub4139B0Native()) }
+func sub_4139B0() C.int { return C.int(isTimedCoopPauseActive_4139B0()) }
 
 //export sub_413F60
 func sub_413F60(a, b *C.nox_cgo_const_void) C.int {
-	return C.int(sub413F60Native(unsafe.Pointer(a), unsafe.Pointer(b)))
+	return C.int(compareMemDumpCounts_413F60(unsafe.Pointer(a), unsafe.Pointer(b)))
 }
 
 func startupPauseCallback4134D0(kind uint32) unsafe.Pointer {

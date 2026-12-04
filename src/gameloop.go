@@ -671,7 +671,7 @@ func (c *Client) nox_game_cdMaybeSwitchState_413800() {
 		return
 	}
 	initialStateSwitch = true
-	legacy.Sub_4137E0()
+	legacy.ResumeStartupMusic_4137E0()
 	if !c.GameStateSwitch() {
 		nox_game_exit_xxx2()
 	}
@@ -1398,6 +1398,6 @@ func nox_client_quit_4460C0() {
 }
 
 func sub_413960() {
-	legacy.Set_dword_5d4594_251744(0)
+	legacy.SetTimedPauseDeadline_611CF4(0)
 	setCoopPaused_413A00(0)
 }

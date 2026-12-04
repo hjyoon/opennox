@@ -392,7 +392,7 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_E() {
 	if nox_xxx_gameGet_4DB1B0() {
 		s.nox_xxx_gameTick_4D2580_server_D()
 	}
-	sub_4139C0()
+	updateTimedCoopPause_4139C0()
 	if nox_xxx_serverIsClosing446180() {
 		sub_446190()
 	}

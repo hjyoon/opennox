@@ -187,8 +187,8 @@ func Get_dword_5d4594_527988() int {
 	return int(clientUIWords.wol_status)
 }
 
-func Get_dword_5d4594_251744() int {
-	return int(legacyAddressableWords.dword_5d4594_251744)
+func TimedPauseDeadline_611CF4() int {
+	return int(legacyAddressableWords.timedPauseDeadline_611CF4)
 }
 
 func Get_dword_5d4594_823776() int {
@@ -327,8 +327,8 @@ func Set_dword_5d4594_3799452(v int) {
 	legacyWords.dword_5d4594_3799452 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_251744(v int) {
-	legacyAddressableWords.dword_5d4594_251744 = uint32(v)
+func SetTimedPauseDeadline_611CF4(v int) {
+	legacyAddressableWords.timedPauseDeadline_611CF4 = uint32(v)
 }
 
 func Set_dword_5d4594_816340(v int) {

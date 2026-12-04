@@ -176,7 +176,7 @@ func TestStartupPauseNativeDefaults4134D0(t *testing.T) {
 		if !windowFocused || cfixture.StartupPauseFixtureFocusCount4134D0(1) != 0 || cfixture.StartupPauseFixtureFocusCount4134D0(2) != 0 {
 			t.Fatal("focus teardown retained registration state")
 		}
-		if sub413920Native() != 1 || !cfixture.StartupPauseFixtureFocusRecord4134D0(1, 0) || !cfixture.StartupPauseFixtureFocusRecord4134D0(2, 0) {
+		if registerPauseFocusCallbacks_413920() != 1 || !cfixture.StartupPauseFixtureFocusRecord4134D0(1, 0) || !cfixture.StartupPauseFixtureFocusRecord4134D0(2, 0) {
 			t.Fatal("focus callbacks could not be registered after teardown")
 		}
 	})
@@ -245,7 +245,7 @@ func TestStartupPauseNativePinnedAndReentry4134D0(t *testing.T) {
 				if backend == "C" {
 					result = cfixture.StartupPauseFixtureCall4134D0(0x413f60, 0, ap, bp)
 				} else {
-					result = sub413F60Native(ap, bp)
+					result = compareMemDumpCounts_413F60(ap, bp)
 				}
 				if uint32(result) != 0x80000000 || reads != 2 {
 					t.Fatal("unaligned fullptr/ordered cached read/GC/live second operand")

@@ -10,14 +10,14 @@ import (
 )
 
 type worldOwnerState struct {
-	tile_coordinates      unsafe.Pointer
-	focus_primary         unsafe.Pointer
-	focus_secondary       unsafe.Pointer
-	quickbar_data         unsafe.Pointer
-	secret_wall_head      unsafe.Pointer
-	local_player_word     uintptr
-	focus_primary_count   int32
-	focus_secondary_count int32
+	tile_coordinates              unsafe.Pointer
+	focusGainCallbacks_68C73C     unsafe.Pointer
+	focusLossCallbacks_68C740     unsafe.Pointer
+	quickbar_data                 unsafe.Pointer
+	secret_wall_head              unsafe.Pointer
+	local_player_word             uintptr
+	focusGainCallbackCount_68C744 int32
+	focusLossCallbackCount_68C748 int32
 }
 
 var worldOwnerStorage, _ = alloc.New(worldOwnerState{})

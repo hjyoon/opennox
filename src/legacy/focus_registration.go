@@ -8,11 +8,12 @@ import (
 )
 
 type focusRecord struct {
-	callback unsafe.Pointer
-	field    int32
-	name     [12]byte
+	callback unsafe.Pointer // PE32 offset 0.
+	argument int32          // PE32 offset 4.
+	label    [12]byte       // PE32 offset 8.
 }
 
+// windowFocused is the inverse of the focus-loss word at 0068C74C.
 var windowFocused = true
 var focusHandlers = ccall.NewFuncs(wrapForeignFocusCallback)
 
@@ -24,9 +25,9 @@ func SetWindowFocused(focused bool) {
 	}
 	if focused {
 		windowFocused = true
-		runFocusCallbacks(&worldOwnerStorage.focus_primary, &worldOwnerStorage.focus_primary_count)
+		runFocusCallbacks(&worldOwnerStorage.focusGainCallbacks_68C73C, &worldOwnerStorage.focusGainCallbackCount_68C744)
 	} else {
-		runFocusCallbacks(&worldOwnerStorage.focus_secondary, &worldOwnerStorage.focus_secondary_count)
+		runFocusCallbacks(&worldOwnerStorage.focusLossCallbacks_68C740, &worldOwnerStorage.focusLossCallbackCount_68C748)
 		windowFocused = false
 	}
 }
@@ -35,30 +36,30 @@ func runFocusCallbacks(records *unsafe.Pointer, count *int32) {
 	// A callback can register another entry and move the array.
 	for i := 0; *records != nil && i < int(*count); i++ {
 		record := unsafe.Slice((*focusRecord)(*records), int(*count))[i]
-		focusHandlers.Get(record.callback)(record.field)
+		focusHandlers.Get(record.callback)(record.argument)
 	}
 }
 
-func resetFocusCallbacks() {
-	alloc.FreeWithCRT(worldOwnerStorage.focus_primary)
-	alloc.FreeWithCRT(worldOwnerStorage.focus_secondary)
-	worldOwnerStorage.focus_primary, worldOwnerStorage.focus_secondary = nil, nil
-	worldOwnerStorage.focus_primary_count, worldOwnerStorage.focus_secondary_count = 0, 0
+func resetFocusCallbacks_42EDC0() {
+	alloc.FreeWithCRT(worldOwnerStorage.focusGainCallbacks_68C73C)
+	alloc.FreeWithCRT(worldOwnerStorage.focusLossCallbacks_68C740)
+	worldOwnerStorage.focusGainCallbacks_68C73C, worldOwnerStorage.focusLossCallbacks_68C740 = nil, nil
+	worldOwnerStorage.focusGainCallbackCount_68C744, worldOwnerStorage.focusLossCallbackCount_68C748 = 0, 0
 	windowFocused = true
 }
 
-func registerFocusCallback(kind uint32, callback unsafe.Pointer, field int32, label *byte) {
+func registerFocusCallback_42EBB0(kind uint32, callback unsafe.Pointer, argument int32, label *byte) {
 	var records *unsafe.Pointer
 	var count *int32
 	switch kind {
 	case 1:
-		records, count = &worldOwnerStorage.focus_primary, &worldOwnerStorage.focus_primary_count
+		records, count = &worldOwnerStorage.focusGainCallbacks_68C73C, &worldOwnerStorage.focusGainCallbackCount_68C744
 	case 2:
-		records, count = &worldOwnerStorage.focus_secondary, &worldOwnerStorage.focus_secondary_count
+		records, count = &worldOwnerStorage.focusLossCallbacks_68C740, &worldOwnerStorage.focusLossCallbackCount_68C748
 	default:
 		return
 	}
-	name := alloc.GoString(label)
+	callbackLabel := alloc.GoString(label)
 	n := int(*count)
 	*records = alloc.Realloc(*records, uintptr(n+1)*unsafe.Sizeof(focusRecord{}))
 	if *records == nil {
@@ -67,8 +68,8 @@ func registerFocusCallback(kind uint32, callback unsafe.Pointer, field int32, la
 	}
 	record := &unsafe.Slice((*focusRecord)(*records), n+1)[n]
 	record.callback = callback
-	record.field = field
-	end := copy(record.name[:len(record.name)-1], name)
-	record.name[end] = 0
+	record.argument = argument
+	end := copy(record.label[:len(record.label)-1], callbackLabel)
+	record.label[end] = 0
 	*count += 1
 }

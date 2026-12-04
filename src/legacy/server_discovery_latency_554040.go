@@ -27,7 +27,7 @@ func nox_server_makeServerInfoPacket_554040(src *C.nox_cgo_const_char, size C.in
 }
 
 //export sub_554290
-func sub_554290() C.uint { return C.uint(Sub_554290()) }
+func sub_554290() C.uint { return C.uint(MinimumRemotePlayerLatency_554290()) }
 
 //export sub_554300
-func sub_554300() C.int { return C.int(int32(Sub_554300())) }
+func sub_554300() C.int { return C.int(int32(AverageRemotePlayerLatency_554300())) }

@@ -5371,10 +5371,10 @@ func (sc *e2eScenario) ArmAdvancedServerOptions(name string) {
 		settings := getServerSettings()
 		e2e.advancedServerSettings = *settings
 		e2e.advancedServerSaved = true
-		binary.LittleEndian.PutUint32(settings.PlayerSkeletons58[:], 1)
-		binary.LittleEndian.PutUint32(settings.BroadcastGestures62[:], 0)
-		binary.LittleEndian.PutUint32(settings.LatencyCompensationA66[:], 2)
-		binary.LittleEndian.PutUint32(settings.LatencyCompensationB70[:], 123)
+		binary.LittleEndian.PutUint32(settings.PlayerSkeletons[:], 1)
+		binary.LittleEndian.PutUint32(settings.BroadcastGestures[:], 0)
+		binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], 2)
+		binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], 123)
 
 		legacy.Sub_4BDFD0()
 		root := legacy.Get_dword_5d4594_1316972()
@@ -5456,35 +5456,35 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 		panel := root.ChildByID(2104)
 		settings := getServerSettings()
 		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2109)}) == nil ||
-			binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]) != 3 ||
+			binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:]) != 3 ||
 			!entry.GetFlags().Has(gui.StatusEnabled) {
 			e2eError(fmt.Errorf("advanced server mode-3 callback failed: mode=%d entry-enabled=%t",
-				binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]), entry.GetFlags().Has(gui.StatusEnabled)))
+				binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:]), entry.GetFlags().Has(gui.StatusEnabled)))
 			return
 		}
 		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2108)}) == nil ||
-			binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]) != 2 ||
+			binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:]) != 2 ||
 			entry.GetFlags().Has(gui.StatusEnabled) {
 			e2eError(fmt.Errorf("advanced server mode-2 callback failed: mode=%d entry-enabled=%t",
-				binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]), entry.GetFlags().Has(gui.StatusEnabled)))
+				binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:]), entry.GetFlags().Has(gui.StatusEnabled)))
 			return
 		}
 		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2102)}) == nil ||
-			binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:]) != 0 {
+			binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]) != 0 {
 			e2eError(fmt.Errorf("advanced server checkbox callback did not clear setting: value=%d",
-				binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:])))
+				binary.LittleEndian.Uint32(settings.PlayerSkeletons[:])))
 			return
 		}
 		if panel.Func94(&WindowControlActivated{Control: root.ChildByID(2102)}) == nil ||
-			binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:]) != 1 {
+			binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]) != 1 {
 			e2eError(fmt.Errorf("advanced server checkbox callback did not restore setting: value=%d",
-				binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:])))
+				binary.LittleEndian.Uint32(settings.PlayerSkeletons[:])))
 			return
 		}
 		e2eLog.Printf("ADVANCED SERVER OPTIONS VERIFIED: root=%p frames=%d->%d checkboxes=(%t,%t) radio=2108 text=%q callback-mode=%d",
 			root, e2e.advancedServerFrame, noxServer.Frame(), checked(2102), checked(2103),
 			eventRespStr(entry.Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))),
-			binary.LittleEndian.Uint32(settings.LatencyCompensationA66[:]))
+			binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:]))
 	})
 }
 

@@ -12,7 +12,7 @@ import (
 
 func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 	settings := &Settings{}
-	binary.LittleEndian.PutUint32(settings.PlayerSkeletons58[:], 1)
+	binary.LittleEndian.PutUint32(settings.PlayerSkeletons[:], 1)
 	playerUnit := &Object{TeamVal: ObjectTeam{ID: 7}}
 	entryPlayer := &Player{PlayerUnit: playerUnit, PlayerInd: 3, DefaultItemsInitialized: 99}
 	livePlayer := &Player{PlayerInd: 5}

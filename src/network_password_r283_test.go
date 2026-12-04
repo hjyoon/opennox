@@ -15,7 +15,7 @@ import (
 )
 
 // These tests call the production callback. The retained pre-port C comparison
-// used (wchar_t*)settings + 39, whereas configuration stores ServerPass78.
+// used (wchar_t*)settings + 39, whereas configuration stores JoinPassword.
 // This is a source-backed offset contract, not original-binary execution proof.
 type networkPasswordFixtureR283 struct {
 	settings         *server.Settings
@@ -44,12 +44,12 @@ func newNetworkPasswordFixtureR283(t *testing.T, password string, minimum, maxim
 	// A valid, differently located NUL-terminated UTF-16 string at the old byte
 	// offset makes a mistaken read deterministic and in-bounds on both word sizes.
 	copy(settingsBytes[39:], []byte{'d', 0, 'e', 0, 'c', 0, 'o', 0, 'y', 0, 0, 0})
-	clear(sst.ServerPass78[:])
+	clear(sst.JoinPassword[:])
 	words := utf16.Encode([]rune(password))
 	if len(words) > 8 {
 		t.Fatal("fixture password exceeds the configured eight UTF-16-word limit")
 	}
-	copy(sst.ServerPass78[:], words)
+	copy(sst.JoinPassword[:], words)
 	binary.LittleEndian.PutUint16(sst.RestrictedPingMin[:], uint16(minimum))
 	binary.LittleEndian.PutUint16(sst.RestrictedPingMax[:], uint16(maximum))
 	return &networkPasswordFixtureR283{settings: sst, window: window, prepared: append([]byte(nil), window...), preparedSettings: *sst}
@@ -84,14 +84,14 @@ func checkNetworkPasswordResultR283(t *testing.T, got netmsg.Message, want strin
 }
 
 func TestNetworkPasswordSettingsLayoutR283(t *testing.T) {
-	if unsafe.Offsetof(server.Settings{}.ServerPass78) != 78 || unsafe.Sizeof(server.Settings{}.ServerPass78[0]) != 2 || len(server.Settings{}.ServerPass78) != 9 {
+	if unsafe.Offsetof(server.Settings{}.JoinPassword) != 78 || unsafe.Sizeof(server.Settings{}.JoinPassword[0]) != 2 || len(server.Settings{}.JoinPassword) != 9 {
 		t.Fatal("server password no longer begins at byte 78 as nine UTF-16 words")
 	}
 	if unsafe.Sizeof(server.Settings{}) != 168 || unsafe.Offsetof(server.Settings{}.RestrictedPingMin) != 105 || unsafe.Offsetof(server.Settings{}.RestrictedPingMax) != 107 {
 		t.Fatal("scalar Settings or original signed ping fields changed layout")
 	}
 	f := newNetworkPasswordFixtureR283(t, "real", -1, -1)
-	if unsafe.Pointer(&f.settings.ServerPass78[0]) != unsafe.Add(unsafe.Pointer(f.settings), 78) || binary.LittleEndian.Uint16(f.window[16+39:]) != 'd' || f.settings.ServerPass78[0] != 'r' {
+	if unsafe.Pointer(&f.settings.JoinPassword[0]) != unsafe.Add(unsafe.Pointer(f.settings), 78) || binary.LittleEndian.Uint16(f.window[16+39:]) != 'd' || f.settings.JoinPassword[0] != 'r' {
 		t.Fatal("fixture does not distinguish old byte offset 39 from UTF-16 word offset 39")
 	}
 	f.checkUnchanged(t)

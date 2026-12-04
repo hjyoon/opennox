@@ -99,7 +99,7 @@ func (c *CtrlEventHandler) buildPlayerControls_42D6B0(mousePosition image.Point,
 	c.ticks = platformTicks()
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
 		// The original CDQ/ADD/ADC sign-extends the 32-bit compensation.
-		c.ticks += uint64(int64(int32(nox_ctrlevent_add_ticks_42E630())))
+		c.ticks += uint64(int64(int32(inputLatencyCompensation_42E630())))
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.indA = 0
@@ -709,15 +709,15 @@ func (c *CtrlEventHandler) nox_ctrlevent_action_42E780(code player.CtrlCode, dat
 	}
 }
 
-func nox_ctrlevent_add_ticks_42E630() uint32 {
+func inputLatencyCompensation_42E630() uint32 {
 	sst := getServerSettings()
-	switch *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationA66)) {
+	switch *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationMode)) {
 	case 1:
-		return legacy.Sub_554290()
+		return legacy.MinimumRemotePlayerLatency_554290()
 	case 2:
-		return legacy.Sub_554300()
+		return legacy.AverageRemotePlayerLatency_554300()
 	case 3:
-		return *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationB70))
+		return *(*uint32)(unsafe.Pointer(&sst.LatencyCompensationDelay))
 	}
 	return 0
 }

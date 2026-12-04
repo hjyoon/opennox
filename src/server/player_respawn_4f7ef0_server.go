@@ -84,7 +84,7 @@ func playerRespawnNative4F7EF0(
 		audio:           deps.audio,
 		loadNetworkMode: deps.loadNetworkMode,
 		loadSkeletonSetting: func(settings *Settings) uint32 {
-			return binary.LittleEndian.Uint32(settings.PlayerSkeletons58[:])
+			return binary.LittleEndian.Uint32(settings.PlayerSkeletons[:])
 		},
 		respawnCorpse: func(unit *Object) {
 			deps.respawnCorpse(&unit.PosVec, int16(unit.Direction1))

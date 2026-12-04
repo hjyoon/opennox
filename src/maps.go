@@ -585,10 +585,10 @@ func nox_xxx_mapSetDataDefault_416500() {
 	sinfo.ExperienceLimits = math.MaxUint8
 	sinfo.PrivateTeamLimit = 32
 	sinfo.PrivateObserverLimit = 32
-	*(*uint32)(unsafe.Pointer(&sinfo.BroadcastGestures62)) = 1
-	*(*uint32)(unsafe.Pointer(&sinfo.PlayerSkeletons58)) = 0
-	*(*uint32)(unsafe.Pointer(&sinfo.LatencyCompensationA66)) = 0
-	*(*uint32)(unsafe.Pointer(&sinfo.LatencyCompensationB70)) = 0
+	*(*uint32)(unsafe.Pointer(&sinfo.BroadcastGestures)) = 1
+	*(*uint32)(unsafe.Pointer(&sinfo.PlayerSkeletons)) = 0
+	*(*uint32)(unsafe.Pointer(&sinfo.LatencyCompensationMode)) = 0
+	*(*uint32)(unsafe.Pointer(&sinfo.LatencyCompensationDelay)) = 0
 	*(*uint32)(unsafe.Pointer(&sinfo.AudioThreshold)) = 20
 	*memmap.PtrUint32(0x5D4594, 371696) = 0
 }

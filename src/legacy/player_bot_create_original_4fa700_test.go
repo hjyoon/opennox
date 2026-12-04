@@ -206,7 +206,7 @@ func playerBotCreateWorldNew4FA700(t *testing.T, row playerBotCreateRow4FA700, r
 		w.MUD.AIStack[row.Input.Index].Action = row.Input.Action
 		w.MUD2.AIStack[row.Input.Index].Action = 31
 	}
-	binary.LittleEndian.PutUint32(w.Settings.PlayerSkeletons58[:], row.Input.Setting)
+	binary.LittleEndian.PutUint32(w.Settings.PlayerSkeletons[:], row.Input.Setting)
 	put("unit", 8, 0x81220004)
 	put("unit", 12, 0x13579bdf)
 	put("unit", 56, row.Input.X)

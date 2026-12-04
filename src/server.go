@@ -271,7 +271,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 	}
 	if legacy.LatencyCompensationReportPending_40A6B0() != 0 {
 		settings := getServerSettings()
-		s.NetPrintCompToAll(int(*(*uint32)(unsafe.Pointer(&settings.LatencyCompensationA66))))
+		s.NetPrintCompToAll(int(*(*uint32)(unsafe.Pointer(&settings.LatencyCompensationMode))))
 		legacy.SetLatencyCompensationReportPending_40A6A0(0)
 	}
 	if (ticks - *memmap.PtrUint64(0x5D4594, 1548692)) > 0x1F4 {

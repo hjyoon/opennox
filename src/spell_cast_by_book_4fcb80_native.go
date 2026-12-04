@@ -160,7 +160,7 @@ func spellCastByBookNativeHooks4FCB80(deps spellCastByBookNativeDeps4FCB80) spel
 		},
 		loadGestureSuppress: deps.loadSuppress,
 		loadBroadcastGesture: func(settings *server.Settings) uint32 {
-			return binary.LittleEndian.Uint32(settings.BroadcastGestures62[:])
+			return binary.LittleEndian.Uint32(settings.BroadcastGestures[:])
 		},
 		broadcastPhoneme: func(object *server.Object, phoneme uint8) {
 			deps.broadcast(object, int8(phoneme))

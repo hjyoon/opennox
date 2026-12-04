@@ -110,7 +110,7 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 		{"Player.SpellTarget", unsafe.Offsetof(server.Player{}.SpellTarget), wantPlayerTarget},
 		{"PhonemeLeaf.Ind", unsafe.Offsetof(server.PhonemeLeaf{}.Ind), 0},
 		{"PhonemeLeaf.Pho", unsafe.Offsetof(server.PhonemeLeaf{}.Pho), wantLeafChildren},
-		{"Settings.BroadcastGestures62", unsafe.Offsetof(server.Settings{}.BroadcastGestures62), 62},
+		{"Settings.BroadcastGestures", unsafe.Offsetof(server.Settings{}.BroadcastGestures), 62},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -222,7 +222,7 @@ func TestSpellCastByBookNative4FCB80BindsMismatchPointersAndFields(t *testing.T)
 		PhonemeIndex: 0,
 	}
 	settings := new(server.Settings)
-	binary.LittleEndian.PutUint32(settings.BroadcastGestures62[:], 0x01020304)
+	binary.LittleEndian.PutUint32(settings.BroadcastGestures[:], 0x01020304)
 	phonemes := []spell.Phoneme{spell.Phoneme(5)}
 
 	deps := spellBookUnexpectedNativeDeps4FCB80(t)

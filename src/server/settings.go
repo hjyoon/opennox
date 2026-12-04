@@ -84,28 +84,28 @@ type Settings struct {
 	Field36                  uint32       // 9, 36
 	WOLGameID                uint32       // PE32 +0x28. GAME.EXE 0041667E stores the WOL game ID reported as IDNO.
 	PackedMapPosition        uint32       // PE32 offset 44. Signed 16-bit X and Y in low and high halves.
-	Version48                uint32       // 12, 48
+	ProtocolVersion          uint32       // PE32 +0x30. GAME.EXE 0043AB8D sets it for advertisement.
 	PrivateTeamLimit         byte         // PE32 offset 52. Team creation limit at 0041887F.
 	PrivateObserverLimit     byte         // PE32 offset 53. Observer capacity checked at 00553705.
 	AllowObserverReplacement [4]byte      // PE32 offset 54. Replacement enabled when nonzero at 0055375F.
-	PlayerSkeletons58        [4]byte      // 14, 58
-	BroadcastGestures62      [4]byte      // 15, 62
-	LatencyCompensationA66   [4]byte      // 16, 66
-	LatencyCompensationB70   [4]byte      // 17, 70
-	AudioThreshold           [4]byte      // 18, 74
-	ServerPass78             [9]uint16    // 19, 78
+	PlayerSkeletons          [4]byte      // PE32 +0x3A. Respawn reads it at 004F7FC6.
+	BroadcastGestures        [4]byte      // PE32 +0x3E. Spell casting reads it at 004FCE4C.
+	LatencyCompensationMode  [4]byte      // PE32 +0x42. Selects the delay source at 0042E635.
+	LatencyCompensationDelay [4]byte      // PE32 +0x46. User-provided delay read at 0042E64E.
+	AudioThreshold           [4]byte      // PE32 +0x4A. GAME.EXE 0043B695 reads it for audio.
+	JoinPassword             [9]uint16    // PE32 +0x4E. Zero-terminated UTF-16 password read at 0055354E.
 	Field96                  uint32       // 24, 96
 	AccessFlags              ServerFlags  // PE32 offset 100. Access and class restrictions checked at 0055379E.
 	ExperienceLimits         byte         // PE32 +0x65. GAME.EXE 00454CB7 writes the low minimum nibble, and 00454D3E writes the high maximum nibble.
-	Flags102                 ServerFlags2 // 25, 102
-	CurPlayers103            byte         // 25, 103
-	MaxPlayers104            byte         // 26, 104
+	DisplayModeAndFlags      ServerFlags2 // PE32 +0x66. Display mode in bits 0–6 and resolution limit in bit 7.
+	CurrentPlayerCount       byte         // PE32 +0x67. WOL advertisement writes it at 0043AB67.
+	MaxPlayerCount           byte         // PE32 +0x68. WOL advertisement writes it at 0043AB5F.
 	RestrictedPingMin        [2]byte      // PE32 offset 105. Little-endian discovery value.
 	RestrictedPingMax        [2]byte      // PE32 offset 107. Little-endian discovery value.
-	Port109                  [2]byte      // 27, 109
-	settings2                [57]byte     // 27, 111; Settings2
+	ListenPort               [2]byte      // PE32 +0x6D. Little-endian port written at 0043ABAF.
+	mapRules                 [57]byte     // PE32 +0x6F. Start of the map rules copied at 0043AACA.
 }
 
 func (d *Settings) Settings2() *Settings2 {
-	return (*Settings2)(unsafe.Pointer(&d.settings2))
+	return (*Settings2)(unsafe.Pointer(&d.mapRules))
 }

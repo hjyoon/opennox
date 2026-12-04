@@ -208,7 +208,7 @@ func (s *Server) listen(ctx context.Context, port int) error {
 func nox_xxx_servNetInitialPackets_552A80_discover(src, dst []byte) int {
 	// received a lobby info request from the client
 	// send server info packet
-	return legacy.Nox_server_makeServerInfoPacket_554040(src, dst)
+	return legacy.MakeServerDiscoveryResponse_554040(src, dst)
 }
 
 func netSendGauntlet() {
@@ -246,7 +246,7 @@ func nextBannedUser_416910(entry unsafe.Pointer) unsafe.Pointer {
 
 func noxnetCheckPassword(request *noxnet.MsgServerPass) netmsg.Message {
 	settings := getServerSettings()
-	expectedPassword := alloc.GoString16(&settings.ServerPass78[0])
+	expectedPassword := alloc.GoString16(&settings.JoinPassword[0])
 
 	if request.Pass != expectedPassword {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongPassword}
@@ -358,7 +358,7 @@ func playerLatency_554240(playerIndex ntype.PlayerInd) int {
 	if playerIndex != server.HostPlayerIndex {
 		return noxServer.NetStr.GetTimingByInd1(playerIndex)
 	}
-	return int(nox_ctrlevent_add_ticks_42E630())
+	return int(inputLatencyCompensation_42E630())
 }
 
 func sub_43CC80() {

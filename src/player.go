@@ -278,7 +278,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 		}
 	}
 	pl := s.Players.ResetInd(playerIndex)
-	if !settings.Flags102.Has(server.ServerLimitMaxRes) {
+	if !settings.DisplayModeAndFlags.Has(server.ServerLimitMaxRes) {
 		pl.ViewportHalfWidth = uint16(opts.Screen.X / 2)
 		pl.ViewportHalfHeight = uint16(opts.Screen.Y / 2)
 	} else {

@@ -52,7 +52,7 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settin
 		PlayersCur: players,
 		PlayersMax: maxPlayers,
 		MapName:    mapName,
-		Status1:    byte(settings.Flags102) | video,
+		Status1:    byte(settings.DisplayModeAndFlags) | video,
 		Status2:    byte(settings.AccessFlags),
 		Flags:      uint16(flags),
 		Token:      token,
@@ -63,7 +63,7 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settin
 	// The map name starts where the fourth weapon byte would land.
 	copy(msg.Unk2[2:], game.AllowedWeaponMask[:3])
 	msg.Unk19[0] = byte(settings.AccessFlags & server.ServerClosed)
-	binary.LittleEndian.PutUint32(msg.Unk19[3:], settings.Version48)
+	binary.LittleEndian.PutUint32(msg.Unk19[3:], settings.ProtocolVersion)
 	binary.LittleEndian.PutUint16(msg.Unk27[:], uint16(flags>>16))
 	binary.LittleEndian.PutUint32(msg.Unk29[:], game.AllowedArmorMask)
 	copy(msg.Unk29[4:6], settings.RestrictedPingMin[:])
@@ -92,16 +92,17 @@ func encodeServerDiscovery554040(dst []byte, info *discover.MsgServerInfo) int {
 	return serverDiscoveryHeaderSize + length
 }
 
-func Nox_server_makeServerInfoPacket_554040(src, dst []byte) int {
-	if len(src) < serverDiscoveryRequestSize {
+func MakeServerDiscoveryResponse_554040(request, response []byte) int {
+	if len(request) < serverDiscoveryRequestSize {
 		return 0
 	}
-	token := binary.LittleEndian.Uint32(src[serverDiscoveryTokenOffset:])
-	return encodeServerDiscovery554040(dst, serverDiscoveryInfo554040(token))
+	token := binary.LittleEndian.Uint32(request[serverDiscoveryTokenOffset:])
+	return encodeServerDiscovery554040(response, serverDiscoveryInfo554040(token))
 }
 
-func Sub_554290() uint32 {
-	var recordCount int32
+// MinimumRemotePlayerLatency_554290 selects the smallest positive remote latency.
+func MinimumRemotePlayerLatency_554290() uint32 {
+	var sampleCount int32
 	var minimum uint32 = math.MaxUint32
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
@@ -109,26 +110,27 @@ func Sub_554290() uint32 {
 			continue
 		}
 		minimum = min(minimum, uint32(int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd)))))
-		recordCount++
+		sampleCount++
 	}
-	if recordCount == 0 {
+	if sampleCount == 0 {
 		return 0
 	}
 	return minimum
 }
 
-func Sub_554300() uint32 {
-	var total, count int32
+// AverageRemotePlayerLatency_554300 averages the positive remote latencies.
+func AverageRemotePlayerLatency_554300() uint32 {
+	var total, sampleCount int32
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
 		if player.PlayerInd == byte(server.HostPlayerIndex) || int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd))) <= 0 {
 			continue
 		}
 		total += int32(PlayerLatency_554240(ntype.PlayerInd(player.PlayerInd)))
-		count++
+		sampleCount++
 	}
-	if count == 0 {
+	if sampleCount == 0 {
 		return 0
 	}
-	return uint32(total / count)
+	return uint32(total / sampleCount)
 }

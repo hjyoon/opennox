@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -24,7 +25,9 @@ func prepareWOLServerPosting_43AA70() *byte {
 	clientUIWords.wolServerRecordReady_69B560 = 1
 
 	current := cliGamedataNative416590(0)
-	record := unsafe.Slice((*byte)(serverSettingsAddress_416640()), wolServerRecordBytes)
+	recordAddress := serverSettingsAddress_416640()
+	record := unsafe.Slice((*byte)(recordAddress), wolServerRecordBytes)
+	settings := (*server.Settings)(recordAddress)
 	copy(record[111:], unsafe.Slice((*byte)(current), len(record)-111))
 	binary.LittleEndian.PutUint16(record[163:], uint16(noxflags.GetGame()))
 	for off := 135; off < 163; off++ {
@@ -44,17 +47,17 @@ func prepareWOLServerPosting_43AA70() *byte {
 		}
 		binary.LittleEndian.PutUint16(record[165:], stage)
 	}
-	record[104] = byte(Nox_xxx_servGetPlrLimit_409FA0())
-	record[103] = byte(GetServer().S().Players.Count())
+	settings.MaxPlayerCount = byte(Nox_xxx_servGetPlrLimit_409FA0())
+	settings.CurrentPlayerCount = byte(GetServer().S().Players.Count())
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
-		record[103]--
-		record[104]--
+		settings.CurrentPlayerCount--
+		settings.MaxPlayerCount--
 	}
 	mode := Sub_43BE50_get_video_mode_id()
 	binary.LittleEndian.PutUint32(record[48:], legacyProtocolVersion)
-	record[102] = record[102]&0x80 | byte(mode)
+	settings.DisplayModeAndFlags = settings.DisplayModeAndFlags&server.ServerLimitMaxRes | server.ServerFlags2(mode)
 	binary.LittleEndian.PutUint32(record[44:], memmap.Uint32(0x5D4594, lobbyHostMapXOffset_69B4D8))
-	binary.LittleEndian.PutUint16(record[109:], uint16(GetServer().ServerPort()))
+	binary.LittleEndian.PutUint16(settings.ListenPort[:], uint16(GetServer().ServerPort()))
 	ClientSetServerHost("localhost")
 
 	result := (*byte)(cliGamedataNative416590(1))

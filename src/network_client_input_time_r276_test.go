@@ -44,12 +44,12 @@ func inputClockFixtureR276(t *testing.T, host, online bool) (*Client, *inputCloc
 	info := clientPlayerInfo()
 	previousInfo := *info
 	settings := getServerSettings()
-	previousMode, previousDelay := settings.LatencyCompensationA66, settings.LatencyCompensationB70
+	previousMode, previousDelay := settings.LatencyCompensationMode, settings.LatencyCompensationDelay
 	previousSprite := legacy.CursorHighlight_6E0154()
 	clock := &inputClockR276{Platform: previousPlatform, now: 1000}
 	t.Cleanup(func() {
 		legacy.SetCursorHighlight_6E0154(previousSprite)
-		settings.LatencyCompensationA66, settings.LatencyCompensationB70 = previousMode, previousDelay
+		settings.LatencyCompensationMode, settings.LatencyCompensationDelay = previousMode, previousDelay
 		*info = previousInfo
 		noxServer = previousServer
 		platform.Set(previousPlatform)
@@ -68,15 +68,15 @@ func inputClockFixtureR276(t *testing.T, host, online bool) (*Client, *inputCloc
 	noxServer = &Server{Server: &server.Server{}}
 	info.PlayerClassVal = byte(player.Warrior)
 	legacy.SetCursorHighlight_6E0154(nil)
-	binary.LittleEndian.PutUint32(settings.LatencyCompensationA66[:], 3)
-	binary.LittleEndian.PutUint32(settings.LatencyCompensationB70[:], 0)
+	binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], 3)
+	binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], 0)
 	return inputClientFixtureR273(t), clock
 }
 
 func inputClockCompensationR276(raw uint32) {
 	settings := getServerSettings()
-	binary.LittleEndian.PutUint32(settings.LatencyCompensationA66[:], 3)
-	binary.LittleEndian.PutUint32(settings.LatencyCompensationB70[:], raw)
+	binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], 3)
+	binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], raw)
 }
 
 // Call the actual 42D6B0 owner. A nil binding list skips binding actions, Warrior
@@ -106,7 +106,7 @@ func inputClockOwnerR276(t *testing.T, c *Client, clock *inputClockR276, now, wa
 	}
 	if uint64(c.ctrl.ticks) != want || uint64(event.tick) != want {
 		t.Fatalf("actual owner timestamp now=%#x compensation=%#x: handler=%#x event=%#x, want=%#x", now,
-			binary.LittleEndian.Uint32(getServerSettings().LatencyCompensationB70[:]), uint64(c.ctrl.ticks), uint64(event.tick), want)
+			binary.LittleEndian.Uint32(getServerSettings().LatencyCompensationDelay[:]), uint64(c.ctrl.ticks), uint64(event.tick), want)
 	}
 	return event
 }
@@ -199,7 +199,7 @@ func TestClientInputClockOwnerSignedCompensationR276(t *testing.T) {
 	} {
 		t.Run(spec.name, func(t *testing.T) {
 			inputClockCompensationR276(spec.raw)
-			if got := nox_ctrlevent_add_ticks_42E630(); got != spec.raw {
+			if got := inputLatencyCompensation_42E630(); got != spec.raw {
 				t.Fatalf("compensation helper ABI raw=%#x, want=%#x", got, spec.raw)
 			}
 			inputClockOwnerR276(t, c, clock, spec.now, spec.want)

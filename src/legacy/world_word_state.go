@@ -17,7 +17,7 @@ type worldWordState struct {
 	server_subflags                    uint32
 	team_entries_limit                 uint32
 	local_player_color                 uint32
-	next_polygon_index                 uint32
+	nextMapPolygonIndex_595BC0         uint32 // GAME.EXE 00421157 advances the polygon allocation limit.
 }
 
 var worldWordStorage = func() *worldWordState {
@@ -30,7 +30,7 @@ var worldWordStorage = func() *worldWordState {
 	state := &allocation.state
 	state.wolSelectedLoginRecordIndex_595A8C = 0xffffffff
 	state.buff_iteration_count = 0x1d
-	state.next_polygon_index = 0x1
+	state.nextMapPolygonIndex_595BC0 = 0x1
 	return state
 }()
 

@@ -758,7 +758,7 @@ func (s *Server) newSession() error {
 	if legacy.AllocPendingOwnership_516EE0() == 0 {
 		return errors.New("nox_xxx_allocPendingOwnsArray_516EE0 failed")
 	}
-	legacy.Sub_421B10()
+	legacy.ResetMapPolygons_421B10()
 	resetQuestAndCoopSaveState_4DB0A0()
 	legacy.ResetQuestMapHistory_4D0F30()
 	startupFlags := noxflags.GetGame()
@@ -778,7 +778,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.maybeStopRegister()
 	s.ai.Free()
 	resetCoopSaveState_4DB100()
-	legacy.Sub_421B10()
+	legacy.ResetMapPolygons_421B10()
 	legacy.FreePendingOwnership_516F10()
 	s.nox_xxx_replayStopSave_4D33B0()
 	s.nox_xxx_replayStopReadMB_4D3530()
@@ -1138,7 +1138,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(a1 bool) {
 	}
 
 	legacy.ClearPendingOwnership_516F30()
-	legacy.Sub_421B10()
+	legacy.ResetMapPolygons_421B10()
 	acl := [3]uint32{
 		25, 25, 25,
 	}

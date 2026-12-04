@@ -137,28 +137,28 @@ var legacyWords = struct {
 	lobbyServerResultCount_69B584         legacyUint32
 	lightningMaxSubdivisions_5B2828       legacyUint32
 	nox_xxx_normalWndBits_587000_172880   legacyUint32
-	nox_xxx_polygonNextAngle_587000_60356 legacyUint32
+	nextMapPolygonVertexIndex_595BC4      legacyUint32 // GAME.EXE 00420D34 advances the vertex allocation limit.
 	nox_xxx_screenWidth_587000_184452     legacyUint32
 	doubleOneBits_583978                  legacyUint64
 	doubleHalfBits_583998                 legacyUint64
 	fixedPointScaleBits_5839A0            legacyUint64
 	qword_5d4594_1567940                  legacyUint64
 }{
-	serverOptionRulesNeedInit_5A6A78:      0x1,
-	inventoryTrayOffsetY_5A83F8:           0xffffff1f,
-	colorSelectionUseDefaults_5B0D7C:      0x1,
-	itemAmountAnchorOffsetX_5B3CA0:        0x67,
-	itemAmountAnchorOffsetY_5B3CA4:        0x26,
-	scriptObjectCacheNeedsInit_5C0DEC:     0x1,
-	lobbyListMode_59C570:                  0x1,
-	lobbySelectedRegion_59C574:            -1,
-	nox_server_sanctuaryHelp_54276:        0x1,
-	nox_server_sendMotd_108752:            0x1,
-	lightningMaxSubdivisions_5B2828:       0x8,
-	nox_xxx_normalWndBits_587000_172880:   0x8,
-	nox_xxx_polygonNextAngle_587000_60356: 0x1,
-	nox_xxx_screenWidth_587000_184452:     0x32,
-	doubleOneBits_583978:                  0x3ff0000000000000,
-	doubleHalfBits_583998:                 0x3fe0000000000000,
-	fixedPointScaleBits_5839A0:            0x40f0000000000000,
+	serverOptionRulesNeedInit_5A6A78:    0x1,
+	inventoryTrayOffsetY_5A83F8:         0xffffff1f,
+	colorSelectionUseDefaults_5B0D7C:    0x1,
+	itemAmountAnchorOffsetX_5B3CA0:      0x67,
+	itemAmountAnchorOffsetY_5B3CA4:      0x26,
+	scriptObjectCacheNeedsInit_5C0DEC:   0x1,
+	lobbyListMode_59C570:                0x1,
+	lobbySelectedRegion_59C574:          -1,
+	nox_server_sanctuaryHelp_54276:      0x1,
+	nox_server_sendMotd_108752:          0x1,
+	lightningMaxSubdivisions_5B2828:     0x8,
+	nox_xxx_normalWndBits_587000_172880: 0x8,
+	nextMapPolygonVertexIndex_595BC4:    0x1,
+	nox_xxx_screenWidth_587000_184452:   0x32,
+	doubleOneBits_583978:                0x3ff0000000000000,
+	doubleHalfBits_583998:               0x3fe0000000000000,
+	fixedPointScaleBits_5839A0:          0x40f0000000000000,
 }

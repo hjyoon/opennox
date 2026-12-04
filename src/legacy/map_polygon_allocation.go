@@ -6,31 +6,32 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-type mapAngleRemap struct {
+type mapPolygonVertexRemap struct {
 	index, original uint32
-	next            *mapAngleRemap
+	next            *mapPolygonVertexRemap
 }
 
-var mapAngleRemapHead *mapAngleRemap
+// GAME.EXE 00420C64 prepends a saved vertex index mapping to this list.
+var mapPolygonVertexRemapHead_663EB8 *mapPolygonVertexRemap
 
-func addMapAngleRemap(index, original uint32) *mapAngleRemap {
-	ptr, _ := alloc.Calloc(1, unsafe.Sizeof(mapAngleRemap{}))
+func addMapPolygonVertexRemap_420C40(index, original uint32) *mapPolygonVertexRemap {
+	ptr, _ := alloc.Calloc(1, unsafe.Sizeof(mapPolygonVertexRemap{}))
 	if ptr == nil {
 		return nil
 	}
-	p := (*mapAngleRemap)(ptr)
-	*p = mapAngleRemap{index: index, original: original, next: mapAngleRemapHead}
-	mapAngleRemapHead = p
+	p := (*mapPolygonVertexRemap)(ptr)
+	*p = mapPolygonVertexRemap{index: index, original: original, next: mapPolygonVertexRemapHead_663EB8}
+	mapPolygonVertexRemapHead_663EB8 = p
 	return p
 }
 
-func clearMapAngleRemaps() *mapAngleRemap {
-	head := mapAngleRemapHead
+func clearMapPolygonVertexRemaps_420C70() *mapPolygonVertexRemap {
+	head := mapPolygonVertexRemapHead_663EB8
 	for p := head; p != nil; {
 		next := p.next
 		alloc.Free(p)
 		p = next
 	}
-	mapAngleRemapHead = nil
+	mapPolygonVertexRemapHead_663EB8 = nil
 	return head
 }

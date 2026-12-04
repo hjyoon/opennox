@@ -26,7 +26,7 @@ func monsterPolygonTestUnit421FF0(current uint32) *server.Object {
 func TestMonsterPolygonEnterNative421FF0Initial(t *testing.T) {
 	unit := monsterPolygonTestUnit421FF0(monsterPolygonUninitialized421FF0)
 	polygon := &Nox_player_polygon_check_data{}
-	polygon.Field_0[20] = 7
+	polygon.Words[MapPolygonIndexWord] = 7
 	var callbacks []monsterPolygonCallback421FF0
 	MonsterPolygonTransition421FF0(unit, MonsterPolygonRuntime421FF0{
 		Find: func(_ [2]int32, previous uint32) *Nox_player_polygon_check_data {
@@ -52,10 +52,10 @@ func TestMonsterPolygonEnterNative421FF0Transition(t *testing.T) {
 	unit := monsterPolygonTestUnit421FF0(2)
 	unit.PosVec.X = 2
 	old := &Nox_player_polygon_check_data{}
-	old.Field_0[31] = 1
+	old.Words[MapPolygonExitFunctionWord] = 1
 	next := &Nox_player_polygon_check_data{}
-	next.Field_0[20] = 3
-	next.Field_0[29] = 1
+	next.Words[MapPolygonIndexWord] = 3
+	next.Words[MapPolygonEnterFunctionWord] = 1
 	var callbacks []monsterPolygonCallback421FF0
 	MonsterPolygonTransition421FF0(unit, MonsterPolygonRuntime421FF0{
 		Find: func([2]int32, uint32) *Nox_player_polygon_check_data { return next },
@@ -73,8 +73,8 @@ func TestMonsterPolygonEnterNative421FF0Transition(t *testing.T) {
 		t.Fatalf("polygon = %d, want 3", got)
 	}
 	want := []monsterPolygonCallback421FF0{
-		{polygon: old, word: 30, event: server.NoxEventPolygonEnterZZZ},
-		{polygon: next, word: 28, event: server.NoxEventPolygonEnterYYY},
+		{polygon: old, word: 30, event: server.NoxEventPolygonMonsterLeaveForAnother},
+		{polygon: next, word: 28, event: server.NoxEventPolygonMonsterEnter},
 	}
 	if len(callbacks) != len(want) {
 		t.Fatalf("callbacks = %#v, want %#v", callbacks, want)
@@ -90,8 +90,8 @@ func TestMonsterPolygonEnterNative421FF0Exit(t *testing.T) {
 	unit := monsterPolygonTestUnit421FF0(4)
 	unit.PosVec.Y = 1
 	old := &Nox_player_polygon_check_data{}
-	old.Field_0[21] = 1
-	old.Field_0[31] = 1
+	old.Words[MapPolygonActiveWord] = 1
+	old.Words[MapPolygonExitFunctionWord] = 1
 	var callbacks []monsterPolygonCallback421FF0
 	MonsterPolygonTransition421FF0(unit, MonsterPolygonRuntime421FF0{
 		Find: func([2]int32, uint32) *Nox_player_polygon_check_data { return nil },
@@ -103,7 +103,7 @@ func TestMonsterPolygonEnterNative421FF0Exit(t *testing.T) {
 	if got := unit.UpdateDataMonster().CurrentPolygonID; got != 0 {
 		t.Fatalf("polygon = %d, want 0", got)
 	}
-	want := monsterPolygonCallback421FF0{polygon: old, word: 30, event: server.NoxEventPolygonEnterXXX}
+	want := monsterPolygonCallback421FF0{polygon: old, word: 30, event: server.NoxEventPolygonMonsterExit}
 	if len(callbacks) != 1 || callbacks[0] != want {
 		t.Fatalf("callbacks = %#v, want %#v", callbacks, []monsterPolygonCallback421FF0{want})
 	}

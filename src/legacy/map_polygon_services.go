@@ -9,9 +9,15 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func mapAngleNext(index uint32) *Nox_polygon_angle_data {
-	for limit := uint32(legacyWords.nox_xxx_polygonNextAngle_587000_60356); index < limit; index++ {
-		angle := mapAngleByIndex(index)
+const (
+	polygonEditorNameOffset_595BCC  = 60364 // GAME.EXE 00421163 reads the active polygon name.
+	polygonEditorColorOffset_595C30 = 60464 // GAME.EXE 0042118C reads the current RGB color.
+	polygonEditorZoneOffset_595C4A  = 60490 // GAME.EXE 004211A7 reads the current audio zone.
+)
+
+func nextMapPolygonVertex(index uint32) *Nox_polygon_angle_data {
+	for limit := uint32(legacyWords.nextMapPolygonVertexIndex_595BC4); index < limit; index++ {
+		angle := mapPolygonVertexByIndex(index)
 		if angle.Active != 0 {
 			return angle
 		}
@@ -20,7 +26,7 @@ func mapAngleNext(index uint32) *Nox_polygon_angle_data {
 }
 
 func mapPolygonNext(index uint32) *mapPolygonRecord {
-	for limit := uint32(worldWordStorage.next_polygon_index); index < limit; index++ {
+	for limit := uint32(worldWordStorage.nextMapPolygonIndex_595BC0); index < limit; index++ {
 		polygon := mapPolygonByIndex(index)
 		if polygon.Active != 0 {
 			return polygon
@@ -50,15 +56,15 @@ func mapPolygonScript(polygon unsafe.Pointer) unsafe.Pointer {
 	return nil
 }
 
-func Nox_xxx_polygonSetAngle_420D40(x, y float32, index, remap uint32) *Nox_polygon_angle_data {
-	if remap != 0 {
-		addMapAngleRemap(uint32(index), uint32(remap))
+func SetMapPolygonVertex_420D40(x, y float32, index, originalIndex uint32) *Nox_polygon_angle_data {
+	if originalIndex != 0 {
+		addMapPolygonVertexRemap_420C40(uint32(index), uint32(originalIndex))
 	}
-	angle := mapAngleByIndex(uint32(index))
+	angle := mapPolygonVertexByIndex(uint32(index))
 	angle.Index, angle.Active = uint32(index), 1
 	angle.X, angle.Y = x, y
-	if legacyUint32(index) >= legacyWords.nox_xxx_polygonNextAngle_587000_60356 {
-		legacyWords.nox_xxx_polygonNextAngle_587000_60356 = legacyUint32(index) + 1
+	if legacyUint32(index) >= legacyWords.nextMapPolygonVertexIndex_595BC4 {
+		legacyWords.nextMapPolygonVertexIndex_595BC4 = legacyUint32(index) + 1
 	}
 	return angle
 }
@@ -70,7 +76,7 @@ func remapMapPolygonVertices(polygon unsafe.Pointer) {
 	}
 	vertices := unsafe.Slice(data, (*mapPolygonRecord)(polygon).VertexCount)
 	for i, index := range vertices {
-		for p := mapAngleRemapHead; p != nil; p = p.next {
+		for p := mapPolygonVertexRemapHead_663EB8; p != nil; p = p.next {
 			if uint32(index) == p.original {
 				vertices[i] = p.index
 				break
@@ -80,28 +86,28 @@ func remapMapPolygonVertices(polygon unsafe.Pointer) {
 }
 
 func nextUnusedMapPolygon() uint32 {
-	limit := worldWordStorage.next_polygon_index
+	limit := worldWordStorage.nextMapPolygonIndex_595BC0
 	for index := uint32(1); index < uint32(limit); index++ {
 		if mapPolygonByIndex(index).Active == 0 {
 			return uint32(index)
 		}
 	}
-	worldWordStorage.next_polygon_index++
+	worldWordStorage.nextMapPolygonIndex_595BC0++
 	return uint32(limit)
 }
 
-func Sub_420E80(x, y, limit float32) *Nox_polygon_angle_data {
+func NearestMapPolygonVertex_420E80(x, y, maxDistanceSquared float32) *Nox_polygon_angle_data {
 	var best *Nox_polygon_angle_data
-	for index := uint32(1); index < uint32(legacyWords.nox_xxx_polygonNextAngle_587000_60356); index++ {
-		angle := mapAngleByIndex(index)
+	for index := uint32(1); index < uint32(legacyWords.nextMapPolygonVertexIndex_595BC4); index++ {
+		angle := mapPolygonVertexByIndex(index)
 		if angle.Active == 0 {
 			continue
 		}
 		dx := float32(angle.X - float32(x))
 		dy := float64(float32(angle.Y - float32(y)))
 		distance := dy*dy + float64(float32(dx*dx))
-		if distance < float64(limit) {
-			limit = float32(distance)
+		if distance < float64(maxDistanceSquared) {
+			maxDistanceSquared = float32(distance)
 			best = angle
 		}
 	}
@@ -109,17 +115,17 @@ func Sub_420E80(x, y, limit float32) *Nox_polygon_angle_data {
 }
 
 func mapPolygonDefaultFields(polygon *mapPolygonRecord) {
-	name := memmap.PtrT[[100]byte](0x587000, 60364)
+	name := memmap.PtrT[[100]byte](0x587000, polygonEditorNameOffset_595BCC)
 	alloc.StrCopy(polygon.Name[:], alloc.GoStringS(name[:]))
-	polygon.Color = *memmap.PtrT[[3]byte](0x587000, 60464)
-	polygon.AudioZone = memmap.Uint8(0x587000, 60490)
-	polygon.Flags, polygon.Visited = 0, 0
+	polygon.Color = *memmap.PtrT[[3]byte](0x587000, polygonEditorColorOffset_595C30)
+	polygon.AudioZone = memmap.Uint8(0x587000, polygonEditorZoneOffset_595C4A)
+	polygon.Flags, polygon.VisitedPlayers = 0, 0
 }
 
 func newMapPolygon() *mapPolygonRecord {
 	index := nextUnusedMapPolygon()
 	if index >= mapPolygonCapacity {
-		worldWordStorage.next_polygon_index = uint32(index)
+		worldWordStorage.nextMapPolygonIndex_595BC0 = uint32(index)
 		return nil
 	}
 	polygon := mapPolygonByIndex(index)
@@ -141,15 +147,15 @@ func newMapPolygon() *mapPolygonRecord {
 	return polygon
 }
 
-func Nox_xxx_polygonIsPlayerInPolygon_4217B0(a1 unsafe.Pointer, a2 int) *Nox_player_polygon_check_data {
-	return (*Nox_player_polygon_check_data)(unsafe.Pointer(findMapPolygonAt((*[2]int32)(a1), uint32(a2), false)))
+func FindMapPolygonAt_4217B0(point unsafe.Pointer, previousID int) *Nox_player_polygon_check_data {
+	return (*Nox_player_polygon_check_data)(unsafe.Pointer(findMapPolygonAt((*[2]int32)(point), uint32(previousID), false)))
 }
 
-func Nox_xxx_polygonGetNext_4210A0() *Nox_player_polygon_check_data {
+func FirstActiveMapPolygon_4210A0() *Nox_player_polygon_check_data {
 	return (*Nox_player_polygon_check_data)(unsafe.Pointer(mapPolygonNext(1)))
 }
 
-func Sub_4210E0(polygon *Nox_player_polygon_check_data) *Nox_player_polygon_check_data {
+func NextActiveMapPolygon_4210E0(polygon *Nox_player_polygon_check_data) *Nox_player_polygon_check_data {
 	return (*Nox_player_polygon_check_data)(unsafe.Pointer(mapPolygonNext((*mapPolygonRecord)(unsafe.Pointer(polygon)).Index + 1)))
 }
 
@@ -161,8 +167,8 @@ func Nox_xxx_polygonGetDataNative(polygon *Nox_player_polygon_check_data) unsafe
 	return mapPolygonScript(unsafe.Pointer(polygon))
 }
 
-func Nox_xxx_polygonGetAngle_421030(index uint32) *Nox_polygon_angle_data {
-	return mapAngleByIndex(index)
+func MapPolygonVertex_421030(index uint32) *Nox_polygon_angle_data {
+	return mapPolygonVertexByIndex(index)
 }
 
 func FindScriptedPolygonAt_421F10(point unsafe.Pointer, previousID int) *Nox_player_polygon_check_data {

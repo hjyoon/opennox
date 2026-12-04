@@ -104,7 +104,7 @@ func UpdateCameraPolygonLightingAndAudio_421B80() {
 	if player == nil {
 		return
 	}
-	if worldWordStorage.next_polygon_index > 1 {
+	if worldWordStorage.nextMapPolygonIndex_595BC0 > 1 {
 		previousPolygonID := player.LocalPolygonID()
 		if previousPolygonID != 0xdeadface && cameraCenter == previousCameraCenter {
 			return

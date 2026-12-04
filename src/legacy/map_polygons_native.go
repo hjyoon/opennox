@@ -12,14 +12,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func readMapPolygonAngles(cf *cryptfile.CryptFile, version int16, debug func(string, ...any)) error {
+func readMapPolygonVertices(cf *cryptfile.CryptFile, version int16, debug func(string, ...any)) error {
 	count, err := cf.ReadU32()
 	if err != nil {
 		return err
 	}
 	debug("[polygon] angles=%d version=%d\n", count, version)
-	if count >= mapPolygonAngleCapacity {
-		return fmt.Errorf("map has %d polygon vertices, maximum %d", count, mapPolygonAngleCapacity-1)
+	if count >= mapPolygonVertexCapacity {
+		return fmt.Errorf("map has %d polygon vertices, maximum %d", count, mapPolygonVertexCapacity-1)
 	}
 	for index := uint32(1); index <= count; index++ {
 		remap, err := cf.ReadU32()
@@ -32,7 +32,7 @@ func readMapPolygonAngles(cf *cryptfile.CryptFile, version int16, debug func(str
 		}
 		x := math.Float32frombits(binary.LittleEndian.Uint32(coords[:4]))
 		y := math.Float32frombits(binary.LittleEndian.Uint32(coords[4:]))
-		if Nox_xxx_polygonSetAngle_420D40(x, y, index, remap) == nil {
+		if SetMapPolygonVertex_420D40(x, y, index, remap) == nil {
 			return fmt.Errorf("initialize map polygon vertex %d", index)
 		}
 		if version < 3 {
@@ -47,10 +47,10 @@ func readMapPolygonAngles(cf *cryptfile.CryptFile, version int16, debug func(str
 func mapPolygonBounds(vertices []uint32) ([4]int32, error) {
 	var bounds [4]int32
 	for i, index := range vertices {
-		if index >= mapPolygonAngleCapacity {
+		if index >= mapPolygonVertexCapacity {
 			return bounds, fmt.Errorf("invalid map polygon vertex index %d", index)
 		}
-		angle := Nox_xxx_polygonGetAngle_421030(index)
+		angle := MapPolygonVertex_421030(index)
 		for axis, value := range [...]float32{angle.X, angle.Y} {
 			if i == 0 {
 				bounds[axis] = server.X87TruncateSignedDWORD419A70(value)
@@ -168,18 +168,18 @@ func readMapPolygon(cf *cryptfile.CryptFile, version int16, index uint32, debug 
 		}
 		debug("[polygon] record=%d done\n", index)
 	}
-	return poly.Flags&1 != 0, nil
+	return poly.Flags&MapPolygonSecretFlag != 0, nil
 }
 
-func writeMapPolygonAngles(cf *cryptfile.CryptFile) error {
+func writeMapPolygonVertices(cf *cryptfile.CryptFile) error {
 	var count uint32
-	for angle := mapAngleNext(1); angle != nil; angle = mapAngleNext(angle.Index + 1) {
+	for angle := nextMapPolygonVertex(1); angle != nil; angle = nextMapPolygonVertex(angle.Index + 1) {
 		count++
 	}
 	if err := cf.WriteU32(count); err != nil {
 		return err
 	}
-	for angle := mapAngleNext(1); angle != nil; angle = mapAngleNext(angle.Index + 1) {
+	for angle := nextMapPolygonVertex(1); angle != nil; angle = nextMapPolygonVertex(angle.Index + 1) {
 		raw := unsafe.Slice((*byte)(unsafe.Pointer(angle)), 12)
 		if err := mapSectionTransfer(cf, raw[:4]); err != nil {
 			return err
@@ -246,7 +246,7 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 		if _, enabled := os.LookupEnv("NOX_DEBUG_POLYGONS"); enabled {
 			debug = func(format string, args ...any) { fmt.Fprintf(os.Stderr, format, args...) }
 		}
-		if err := readMapPolygonAngles(cf, int16(version), debug); err != nil {
+		if err := readMapPolygonVertices(cf, int16(version), debug); err != nil {
 			return err
 		}
 		count, err := cf.ReadU32()
@@ -271,17 +271,17 @@ func mapRWPolygons(cf *cryptfile.CryptFile, regionPresent bool) error {
 		return nil
 	}
 
-	if err := writeMapPolygonAngles(cf); err != nil {
+	if err := writeMapPolygonVertices(cf); err != nil {
 		return err
 	}
 	var count uint32
-	for p := Nox_xxx_polygonGetNext_4210A0(); p != nil; p = Sub_4210E0(p) {
+	for p := FirstActiveMapPolygon_4210A0(); p != nil; p = NextActiveMapPolygon_4210E0(p) {
 		count++
 	}
 	if err := cf.WriteU32(count); err != nil {
 		return err
 	}
-	for p := Nox_xxx_polygonGetNext_4210A0(); p != nil; p = Sub_4210E0(p) {
+	for p := FirstActiveMapPolygon_4210A0(); p != nil; p = NextActiveMapPolygon_4210E0(p) {
 		if err := writeMapPolygon(cf, (*mapPolygonRecord)(unsafe.Pointer(p))); err != nil {
 			return err
 		}

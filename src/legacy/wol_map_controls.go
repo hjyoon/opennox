@@ -33,7 +33,7 @@ func ClearLobbyServerListRows_4379C0() {
 
 func ClearLobbyMapGeometry_49FF20() { clearWOLMapGeometry() }
 
-func clearWOLMapGeometry() *mapAngleRemap {
+func clearWOLMapGeometry() *mapPolygonVertexRemap {
 	if legacyWords.lobbyMapGeometryLoaded_713250 == 0 {
 		return nil
 	}

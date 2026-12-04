@@ -10,9 +10,11 @@ import (
 )
 
 const (
-	randomMapNameOffset = 197860
-	polygonDraftCount   = 588072
+	randomMapNameOffset                  = 197860
+	polygonDraftVertexCountOffset_663EBC = 588072 // GAME.EXE 00420E2C grows the current editor vertex list.
 )
+
+const mapPolygonReleaseDataOffset_663EC0 = 588076 // GAME.EXE 00421444 checks whether to release polygon allocations.
 
 var mapgenLastWaypoint, _ = alloc.New(unsafe.Pointer(nil))
 
@@ -39,14 +41,14 @@ func Sub_4E5BF0(keepOwned bool) {
 	cleanupObjectsForMapLoadRuntime_4E5BF0(bool2int(keepOwned))
 }
 
-func Sub_421B10() { resetMapPolygonStorage() }
+func ResetMapPolygons_421B10() { resetMapPolygonStorage() }
 
-func resetMapPolygonStorage() *mapAngleRemap {
+func resetMapPolygonStorage() *mapPolygonVertexRemap {
 	clearMapPolygonRecords()
-	clearMapPolygonAngles()
-	result := clearMapAngleRemaps()
-	*memmap.PtrUint32(0x5D4594, 588076) = 1
-	*memmap.PtrUint16(0x5D4594, polygonDraftCount) = 0
+	clearMapPolygonVertexTable_421010()
+	result := clearMapPolygonVertexRemaps_420C70()
+	*memmap.PtrUint32(0x5D4594, mapPolygonReleaseDataOffset_663EC0) = 1
+	*memmap.PtrUint16(0x5D4594, polygonDraftVertexCountOffset_663EBC) = 0
 	return result
 }
 
@@ -92,7 +94,7 @@ func cleanupObjectsForMapLoadRuntime_4E5BF0(mode int) {
 
 func clearMapPolygonRecords() unsafe.Pointer {
 	var result unsafe.Pointer
-	release := memmap.Uint32(0x5D4594, 588076) != 0
+	release := memmap.Uint32(0x5D4594, mapPolygonReleaseDataOffset_663EC0) != 0
 	for index := range mapPolygonCapacity {
 		polygon := mapPolygonByIndex(uint32(index))
 		address := unsafe.Pointer(polygon)
@@ -107,15 +109,15 @@ func clearMapPolygonRecords() unsafe.Pointer {
 		polygon.VertexCount, polygon.Index, polygon.Active = 0, 0, 0
 		polygon.Handlers[0].Func, polygon.Handlers[1].Func = -1, -1
 	}
-	worldWordStorage.next_polygon_index = 1
+	worldWordStorage.nextMapPolygonIndex_595BC0 = 1
 	return result
 }
 
-func clearMapPolygonAngles() unsafe.Pointer {
-	for index := uint32(1); index < mapPolygonAngleCapacity; index++ {
-		mapAngleByIndex(index).Active = 0
+func clearMapPolygonVertexTable_421010() unsafe.Pointer {
+	for index := uint32(1); index < mapPolygonVertexCapacity; index++ {
+		mapPolygonVertexByIndex(index).Active = 0
 	}
-	legacyWords.nox_xxx_polygonNextAngle_587000_60356 = 1
+	legacyWords.nextMapPolygonVertexIndex_595BC4 = 1
 	firstPolygon := mapPolygonByIndex(0)
 	return unsafe.Add(unsafe.Pointer(firstPolygon), 12)
 }

@@ -18,25 +18,25 @@ import (
 )
 
 const (
-	polygonDraftVertices = 534820
-	polygonDraftCapacity = (mapAngleTableBase - polygonDraftVertices) / 4
+	polygonDraftVerticesOffset_656EB8 = 534820 // GAME.EXE 00420E35 appends a draft vertex index.
+	polygonDraftCapacity              = (mapPolygonVertexTableOffset_6572B8 - polygonDraftVerticesOffset_656EB8) / 4
 )
 
 //export sub_420E80
 func sub_420E80(x, y, limit C.float) *C.uint32_t {
-	return (*C.uint32_t)(unsafe.Pointer(Sub_420E80(float32(x), float32(y), float32(limit))))
+	return (*C.uint32_t)(unsafe.Pointer(NearestMapPolygonVertex_420E80(float32(x), float32(y), float32(limit))))
 }
 
 //export sub_420DA0
 func sub_420DA0(x, y C.float) *C.uint {
-	count := memmap.PtrUint16(0x5D4594, polygonDraftCount)
+	count := memmap.PtrUint16(0x5D4594, polygonDraftVertexCountOffset_663EBC)
 	if *count >= polygonDraftCapacity {
 		return nil
 	}
 	if noxflags.HasGame(noxflags.GameFlag22) {
 		if existing := sub_420E80(x, y, 900); existing != nil {
 			if sub_421B40(existing) == 0 {
-				*memmap.PtrUint32(0x5D4594, polygonDraftVertices+4*uintptr(*count)) = uint32(*existing)
+				*memmap.PtrUint32(0x5D4594, polygonDraftVerticesOffset_656EB8+4*uintptr(*count)) = uint32(*existing)
 				*count++
 			}
 			return nil
@@ -47,14 +47,14 @@ func sub_420DA0(x, y C.float) *C.uint {
 		}
 	}
 	index := sub_420D10()
-	if index >= mapPolygonAngleCapacity {
-		legacyWords.nox_xxx_polygonNextAngle_587000_60356 = C.uint32_t(index)
+	if index >= mapPolygonVertexCapacity {
+		legacyWords.nextMapPolygonVertexIndex_595BC4 = C.uint32_t(index)
 		return nil
 	}
 	bitsX := C.int(int32(math.Float32bits(float32(x))))
 	bitsY := C.int(int32(math.Float32bits(float32(y))))
 	angle := nox_xxx_polygonSetAngle_420D40(bitsX, bitsY, C.uint(index), 0)
-	*memmap.PtrUint32(0x5D4594, polygonDraftVertices+4*uintptr(*count)) = uint32(*angle)
+	*memmap.PtrUint32(0x5D4594, polygonDraftVerticesOffset_656EB8+4*uintptr(*count)) = uint32(*angle)
 	*count++
 	return angle
 }
@@ -68,11 +68,11 @@ func sub_421160(raw unsafe.Pointer) C.int {
 //export sub_4211D0
 func sub_4211D0(raw unsafe.Pointer) C.int {
 	polygon := (*mapPolygonRecord)(raw)
-	name := memmap.PtrT[[100]byte](0x587000, 60364)
+	name := memmap.PtrT[[100]byte](0x587000, polygonEditorNameOffset_595BCC)
 	alloc.StrCopy(name[:], alloc.GoStringS(polygon.Name[:]))
-	*memmap.PtrT[[3]byte](0x587000, 60464) = polygon.Color
-	*memmap.PtrUint8(0x587000, 60490) = polygon.AudioZone
-	polygon.Flags, polygon.Visited = 0, 0
+	*memmap.PtrT[[3]byte](0x587000, polygonEditorColorOffset_595C30) = polygon.Color
+	*memmap.PtrUint8(0x587000, polygonEditorZoneOffset_595C4A) = polygon.AudioZone
+	polygon.Flags, polygon.VisitedPlayers = 0, 0
 	return 0
 }
 
@@ -83,11 +83,11 @@ func sub_421230() *C.uchar {
 
 //export sub_4214D0
 func sub_4214D0() {
-	count := memmap.PtrUint16(0x5D4594, polygonDraftCount)
+	count := memmap.PtrUint16(0x5D4594, polygonDraftVertexCountOffset_663EBC)
 	if *count < 3 || *count > polygonDraftCapacity {
 		return
 	}
-	vertices := memmap.PtrT[[polygonDraftCapacity]uint32](0x5D4594, polygonDraftVertices)
+	vertices := memmap.PtrT[[polygonDraftCapacity]uint32](0x5D4594, polygonDraftVerticesOffset_656EB8)
 	bounds, err := mapPolygonBounds(vertices[:*count])
 	if err != nil {
 		return

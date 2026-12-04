@@ -33,27 +33,27 @@ func MonsterPolygonTransition421FF0(unit *server.Object, r MonsterPolygonRuntime
 	next := r.Find(point, current)
 	current = update.CurrentPolygonID
 	if next != nil {
-		if current == next.Field_0[20] {
+		if current == next.Words[MapPolygonIndexWord] {
 			return
 		}
 		if current != monsterPolygonUninitialized421FF0 {
 			if current != 0 {
-				if old := r.ByID(current); old != nil && old.Field_0[31] != ^uint32(0) {
-					r.Callback(old, 30, unit, server.NoxEventPolygonEnterZZZ)
+				if old := r.ByID(current); old != nil && old.Words[MapPolygonExitFunctionWord] != ^uint32(0) {
+					r.Callback(old, MapPolygonExitHandlerWord, unit, server.NoxEventPolygonMonsterLeaveForAnother)
 				}
 			}
-			if next.Field_0[29] != ^uint32(0) {
-				r.Callback(next, 28, unit, server.NoxEventPolygonEnterYYY)
+			if next.Words[MapPolygonEnterFunctionWord] != ^uint32(0) {
+				r.Callback(next, MapPolygonEnterHandlerWord, unit, server.NoxEventPolygonMonsterEnter)
 			}
 		}
-		update.CurrentPolygonID = next.Field_0[20]
+		update.CurrentPolygonID = next.Words[MapPolygonIndexWord]
 		return
 	}
 	if current == 0 || current == monsterPolygonUninitialized421FF0 {
 		return
 	}
-	if old := r.ByID(current); old != nil && old.Field_0[21] != 0 && old.Field_0[31] != ^uint32(0) {
-		r.Callback(old, 30, unit, server.NoxEventPolygonEnterXXX)
+	if old := r.ByID(current); old != nil && old.Words[MapPolygonActiveWord] != 0 && old.Words[MapPolygonExitFunctionWord] != ^uint32(0) {
+		r.Callback(old, MapPolygonExitHandlerWord, unit, server.NoxEventPolygonMonsterExit)
 	}
 	update.CurrentPolygonID = 0
 }

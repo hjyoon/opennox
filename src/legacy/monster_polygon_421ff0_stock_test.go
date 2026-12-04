@@ -114,14 +114,14 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 	recordID := make(map[*Nox_player_polygon_check_data]uint32, 3)
 	for i := uint32(2); i <= 4; i++ {
 		data := Nox_player_polygon_check_data{}
-		data.Field_0[20] = i
-		data.Field_0[21] = uint32(bool2int(in.Active))
-		data.Field_0[29], data.Field_0[31] = ^uint32(0), ^uint32(0)
+		data.Words[MapPolygonIndexWord] = i
+		data.Words[MapPolygonActiveWord] = uint32(bool2int(in.Active))
+		data.Words[MapPolygonEnterFunctionWord], data.Words[MapPolygonExitFunctionWord] = ^uint32(0), ^uint32(0)
 		if in.Enter {
-			data.Field_0[29] = 200 + i
+			data.Words[MapPolygonEnterFunctionWord] = 200 + i
 		}
 		if in.Leave {
-			data.Field_0[31] = 300 + i
+			data.Words[MapPolygonExitFunctionWord] = 300 + i
 		}
 		records[i] = game4ConsumerValue(t, data)
 		recordID[records[i]] = i
@@ -149,30 +149,30 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 				t.Fatalf("callback pointer %p / %p", value, p)
 			}
 			switch typ {
-			case server.NoxEventPolygonEnterZZZ:
+			case server.NoxEventPolygonMonsterLeaveForAnother:
 				if word != 30 {
 					t.Fatalf("leave callback word = %d", word)
 				}
-				event("transition-leave", recordID[p], p.Field_0[word+1], update.CurrentPolygonID)
+				event("transition-leave", recordID[p], p.Words[word+1], update.CurrentPolygonID)
 				switch in.Mutation {
 				case "leave-disable-enter":
-					records[in.Destination].Field_0[29] = ^uint32(0)
+					records[in.Destination].Words[MapPolygonEnterFunctionWord] = ^uint32(0)
 				case "leave-replace-id":
-					records[in.Destination].Field_0[20] = 37
+					records[in.Destination].Words[MapPolygonIndexWord] = 37
 				}
-			case server.NoxEventPolygonEnterYYY:
+			case server.NoxEventPolygonMonsterEnter:
 				if word != 28 {
 					t.Fatalf("enter callback word = %d", word)
 				}
-				event("transition-enter", recordID[p], p.Field_0[word+1], update.CurrentPolygonID)
+				event("transition-enter", recordID[p], p.Words[word+1], update.CurrentPolygonID)
 				if in.Mutation == "enter-replace-id" {
-					records[in.Destination].Field_0[20] = 37
+					records[in.Destination].Words[MapPolygonIndexWord] = 37
 				}
-			case server.NoxEventPolygonEnterXXX:
+			case server.NoxEventPolygonMonsterExit:
 				if word != 30 {
 					t.Fatalf("exit callback word = %d", word)
 				}
-				event("exit", recordID[p], p.Field_0[word+1], update.CurrentPolygonID)
+				event("exit", recordID[p], p.Words[word+1], update.CurrentPolygonID)
 				if in.Mutation == "exit-replace-update" {
 					unit.UpdateData = unsafe.Pointer(alternate)
 				}
@@ -189,7 +189,7 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 	if err != nil {
 		t.Fatal(err)
 	}
-	ids := [3]uint32{records[2].Field_0[20], records[3].Field_0[20], records[4].Field_0[20]}
+	ids := [3]uint32{records[2].Words[MapPolygonIndexWord], records[3].Words[MapPolygonIndexWord], records[4].Words[MapPolygonIndexWord]}
 	if update.CurrentPolygonID != want.Current || alternate.CurrentPolygonID != want.Alternate || ids != want.PolygonIDs ||
 		(unit.UpdateData == unsafe.Pointer(update)) != want.CachedUnitUpdate || !bytes.Equal(gotEvents, want.Events) {
 		t.Fatalf("current/alternate/ids = %d/%d/%v, want %d/%d/%v\ntrace: %s\nstock: %s",

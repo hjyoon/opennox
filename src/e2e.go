@@ -1278,7 +1278,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 
 	sc.addWhen(0, name+" enter polygon", 1200, func() bool {
 		return noxClient.ClientPlayerUnit() != nil && noxClient.Viewport() != nil &&
-			noxServer.Players.HostUnit() != nil && legacy.Nox_xxx_polygonGetNext_4210A0() != nil &&
+			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
 			legacy.Get_dword_5d4594_1548524() == 0
 	}, func() {
 		if got := strings.ToLower(legacy.Nox_xxx_mapGetMapName_409B40()); got != "war01a" {
@@ -1295,8 +1295,8 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 			polygon *legacy.Nox_player_polygon_check_data
 			inside  [2]int32
 		)
-		for cur := legacy.Nox_xxx_polygonGetNext_4210A0(); cur != nil; cur = legacy.Sub_4210E0(cur) {
-			if int32(cur.Field_0[29]) == int32(functionIndex) {
+		for cur := legacy.FirstActiveMapPolygon_4210A0(); cur != nil; cur = legacy.NextActiveMapPolygon_4210E0(cur) {
+			if int32(cur.Words[legacy.MapPolygonEnterFunctionWord]) == int32(functionIndex) {
 				if point, ok := e2ePolygonInsidePoint(cur); ok {
 					polygon, inside = cur, point
 				}
@@ -1306,9 +1306,9 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 			e2eError(fmt.Errorf("War01A:Setpiece polygon with StartWizardSetpiece callback is missing"))
 			return
 		}
-		polygonID = polygon.Field_0[20]
-		minX, minY := int32(polygon.Field_0[22]), int32(polygon.Field_0[23])
-		maxX, maxY := int32(polygon.Field_0[24]), int32(polygon.Field_0[25])
+		polygonID = polygon.Words[legacy.MapPolygonIndexWord]
+		minX, minY := int32(polygon.Words[legacy.MapPolygonMinXWord]), int32(polygon.Words[legacy.MapPolygonMinYWord])
+		maxX, maxY := int32(polygon.Words[legacy.MapPolygonMaxXWord]), int32(polygon.Words[legacy.MapPolygonMaxYWord])
 		midX, midY := (minX+maxX)/2, (minY+maxY)/2
 		var outside [2]int32
 		outsideFound := false
@@ -1477,7 +1477,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 
 	sc.addWhen(0, name+" enter polygon", 1200, func() bool {
 		return noxClient.ClientPlayerUnit() != nil && noxClient.Viewport() != nil &&
-			noxServer.Players.HostUnit() != nil && legacy.Nox_xxx_polygonGetNext_4210A0() != nil &&
+			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
 			legacy.Get_dword_5d4594_1548524() == 0
 	}, func() {
 		if got := strings.ToLower(legacy.Nox_xxx_mapGetMapName_409B40()); got != "con01a" {
@@ -1491,8 +1491,8 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 		}
 
 		var polygon *legacy.Nox_player_polygon_check_data
-		for cur := legacy.Nox_xxx_polygonGetNext_4210A0(); cur != nil; cur = legacy.Sub_4210E0(cur) {
-			if int32(cur.Field_0[29]) != int32(functionIndex) {
+		for cur := legacy.FirstActiveMapPolygon_4210A0(); cur != nil; cur = legacy.NextActiveMapPolygon_4210E0(cur) {
+			if int32(cur.Words[legacy.MapPolygonEnterFunctionWord]) != int32(functionIndex) {
 				continue
 			}
 			if point, ok := e2ePolygonInsidePoint(cur); ok {
@@ -1507,7 +1507,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 			e2eError(fmt.Errorf("Con01A collapse polygon with BeginCollapseSetPiece callback is missing"))
 			return
 		}
-		polygonID = polygon.Field_0[20]
+		polygonID = polygon.Words[legacy.MapPolygonIndexWord]
 
 		drawable := noxClient.ClientPlayerUnit()
 		player = noxServer.Players.ByID(int(drawable.NetCode32))
@@ -5020,7 +5020,7 @@ func e2ePolygonInsidePoint(polygon *legacy.Nox_player_polygon_check_data) ([2]in
 	if polygon == nil {
 		return [2]int32{}, false
 	}
-	n := int(uint16(polygon.Field_0[32]))
+	n := int(uint16(polygon.Words[legacy.MapPolygonVertexCountAndZoneWord]))
 	verticesPtr := legacy.Nox_xxx_polygonGetVertexIndicesNative(polygon)
 	if n < 3 || verticesPtr == nil {
 		return [2]int32{}, false
@@ -5028,7 +5028,7 @@ func e2ePolygonInsidePoint(polygon *legacy.Nox_player_polygon_check_data) ([2]in
 	vertices := unsafe.Slice(verticesPtr, n)
 	var sumX, sumY float64
 	for _, index := range vertices {
-		angle := legacy.Nox_xxx_polygonGetAngle_421030(index)
+		angle := legacy.MapPolygonVertex_421030(index)
 		if angle == nil || math.IsNaN(float64(angle.X)) || math.IsNaN(float64(angle.Y)) ||
 			math.IsInf(float64(angle.X), 0) || math.IsInf(float64(angle.Y), 0) {
 			return [2]int32{}, false
@@ -5036,14 +5036,14 @@ func e2ePolygonInsidePoint(polygon *legacy.Nox_player_polygon_check_data) ([2]in
 		sumX += float64(angle.X)
 		sumY += float64(angle.Y)
 	}
-	minX, minY := int32(polygon.Field_0[22]), int32(polygon.Field_0[23])
-	maxX, maxY := int32(polygon.Field_0[24]), int32(polygon.Field_0[25])
+	minX, minY := int32(polygon.Words[legacy.MapPolygonMinXWord]), int32(polygon.Words[legacy.MapPolygonMinYWord])
+	maxX, maxY := int32(polygon.Words[legacy.MapPolygonMaxXWord]), int32(polygon.Words[legacy.MapPolygonMaxYWord])
 	candidates := [][2]int32{
 		{polygonFloatToIntNative4217B0(float32(sumX / float64(n))), polygonFloatToIntNative4217B0(float32(sumY / float64(n)))},
 		{int32((int64(minX) + int64(maxX)) / 2), int32((int64(minY) + int64(maxY)) / 2)},
 	}
 	for _, point := range candidates {
-		if polygonAtIntPointNative4217B0(point, polygon.Field_0[20]) == polygon {
+		if polygonAtIntPointNative4217B0(point, polygon.Words[legacy.MapPolygonIndexWord]) == polygon {
 			return point, true
 		}
 	}
@@ -5056,7 +5056,7 @@ func e2ePolygonInsidePoint(polygon *legacy.Nox_player_polygon_check_data) ([2]in
 				int32(int64(minX) + (int64(maxX)-int64(minX))*x/64),
 				int32(int64(minY) + (int64(maxY)-int64(minY))*y/64),
 			}
-			if polygonAtIntPointNative4217B0(point, polygon.Field_0[20]) == polygon {
+			if polygonAtIntPointNative4217B0(point, polygon.Words[legacy.MapPolygonIndexWord]) == polygon {
 				return point, true
 			}
 		}
@@ -5072,7 +5072,7 @@ func e2ePolygonEntryPoints(
 	if polygon == nil {
 		return outside, inside, false
 	}
-	n := int(uint16(polygon.Field_0[32]))
+	n := int(uint16(polygon.Words[legacy.MapPolygonVertexCountAndZoneWord]))
 	verticesPtr := legacy.Nox_xxx_polygonGetVertexIndicesNative(polygon)
 	if n < 3 || verticesPtr == nil {
 		return outside, inside, false
@@ -5080,7 +5080,7 @@ func e2ePolygonEntryPoints(
 	vertices := unsafe.Slice(verticesPtr, n)
 	angles := make([]*legacy.Nox_polygon_angle_data, n)
 	for i, index := range vertices {
-		angle := legacy.Nox_xxx_polygonGetAngle_421030(index)
+		angle := legacy.MapPolygonVertex_421030(index)
 		if angle == nil || math.IsNaN(float64(angle.X)) || math.IsNaN(float64(angle.Y)) ||
 			math.IsInf(float64(angle.X), 0) || math.IsInf(float64(angle.Y), 0) {
 			return outside, inside, false
@@ -5108,7 +5108,7 @@ func e2ePolygonEntryPoints(
 				}
 				for side := range points {
 					inPoint, outPoint := points[side], points[1-side]
-					if inPoint == outPoint || polygonAtIntPointNative4217B0(inPoint, polygon.Field_0[20]) != polygon ||
+					if inPoint == outPoint || polygonAtIntPointNative4217B0(inPoint, polygon.Words[legacy.MapPolygonIndexWord]) != polygon ||
 						polygonAtIntPointNative4217B0(outPoint, 0) != nil ||
 						(insideUsable != nil && !insideUsable(inPoint)) {
 						continue
@@ -5128,7 +5128,7 @@ func e2ePolygonEntryPoints(
 func (sc *e2eScenario) AssertPolygons(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return noxClient.ClientPlayerUnit() != nil && noxClient.Viewport() != nil &&
-			noxServer.Players.HostUnit() != nil && legacy.Nox_xxx_polygonGetNext_4210A0() != nil
+			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil
 	}, func() {
 		const (
 			minInt32 = int64(-1 << 31)
@@ -5142,23 +5142,23 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 			haveBounds                                            bool
 			globalMinX, globalMinY, globalMaxX, globalMaxY        int32
 		)
-		for polygon := legacy.Nox_xxx_polygonGetNext_4210A0(); polygon != nil; polygon = legacy.Sub_4210E0(polygon) {
+		for polygon := legacy.FirstActiveMapPolygon_4210A0(); polygon != nil; polygon = legacy.NextActiveMapPolygon_4210E0(polygon) {
 			count++
 			if count > 254 {
 				e2eError(fmt.Errorf("polygon list is cyclic or exceeds the 254 usable records"))
 				return
 			}
-			id := polygon.Field_0[20]
-			if polygon.Field_0[21] == 0 || id == 0 || id >= 255 {
-				e2eError(fmt.Errorf("invalid active polygon record: ptr=%p id=%d active=%d", polygon, id, polygon.Field_0[21]))
+			id := polygon.Words[legacy.MapPolygonIndexWord]
+			if polygon.Words[legacy.MapPolygonActiveWord] == 0 || id == 0 || id >= 255 {
+				e2eError(fmt.Errorf("invalid active polygon record: ptr=%p id=%d active=%d", polygon, id, polygon.Words[legacy.MapPolygonActiveWord]))
 				return
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(polygon)) <= uintptr(^uint32(0)) {
 				e2eError(fmt.Errorf("polygon %d record unexpectedly allocated below 4 GiB: %p", id, polygon))
 				return
 			}
-			minX, minY := int32(polygon.Field_0[22]), int32(polygon.Field_0[23])
-			maxX, maxY := int32(polygon.Field_0[24]), int32(polygon.Field_0[25])
+			minX, minY := int32(polygon.Words[legacy.MapPolygonMinXWord]), int32(polygon.Words[legacy.MapPolygonMinYWord])
+			maxX, maxY := int32(polygon.Words[legacy.MapPolygonMaxXWord]), int32(polygon.Words[legacy.MapPolygonMaxYWord])
 			if minX > maxX || minY > maxY {
 				e2eError(fmt.Errorf("polygon %d has invalid bounds: (%d,%d)-(%d,%d)", id, minX, minY, maxX, maxY))
 				return
@@ -5171,7 +5171,7 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 				globalMaxX, globalMaxY = max(globalMaxX, maxX), max(globalMaxY, maxY)
 			}
 
-			n := int(uint16(polygon.Field_0[32]))
+			n := int(uint16(polygon.Words[legacy.MapPolygonVertexCountAndZoneWord]))
 			verticesPtr := legacy.Nox_xxx_polygonGetVertexIndicesNative(polygon)
 			if n < 3 || n > 4096 || verticesPtr == nil {
 				e2eError(fmt.Errorf("polygon %d has invalid native vertices: count=%d ptr=%p", id, n, verticesPtr))
@@ -5188,20 +5188,20 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 					return
 				}
 			}
-			if callback := int32(polygon.Field_0[29]); callback < -1 {
+			if callback := int32(polygon.Words[legacy.MapPolygonEnterFunctionWord]); callback < -1 {
 				e2eError(fmt.Errorf("polygon %d has invalid enter callback %d", id, callback))
 				return
 			} else if callback >= 0 {
 				enterCallbacks++
 			}
-			if callback := int32(polygon.Field_0[31]); callback < -1 {
+			if callback := int32(polygon.Words[legacy.MapPolygonExitFunctionWord]); callback < -1 {
 				e2eError(fmt.Errorf("polygon %d has invalid exit callback %d", id, callback))
 				return
 			} else if callback >= 0 {
 				exitCallbacks++
 			}
 			for _, index := range unsafe.Slice(verticesPtr, n) {
-				angle := legacy.Nox_xxx_polygonGetAngle_421030(index)
+				angle := legacy.MapPolygonVertex_421030(index)
 				if angle == nil || angle.Index != index || angle.Active == 0 ||
 					math.IsNaN(float64(angle.X)) || math.IsNaN(float64(angle.Y)) ||
 					math.IsInf(float64(angle.X), 0) || math.IsInf(float64(angle.Y), 0) {
@@ -5276,9 +5276,9 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 			*cache = oldCache
 		}()
 
-		id := insidePolygon.Field_0[20]
-		zone := byte(insidePolygon.Field_0[32] >> 16)
-		packedColor := insidePolygon.Field_0[26]
+		id := insidePolygon.Words[legacy.MapPolygonIndexWord]
+		zone := byte(insidePolygon.Words[legacy.MapPolygonVertexCountAndZoneWord] >> legacy.MapPolygonAudioZoneShift)
+		packedColor := insidePolygon.Words[legacy.MapPolygonLightColorWord]
 		expectedLight := oldLight
 		expectedLight.R, expectedLight.G, expectedLight.B = int(byte(packedColor)), int(byte(packedColor>>8)), int(byte(packedColor>>16))
 		sentinelLight := oldLight

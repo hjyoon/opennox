@@ -33,13 +33,13 @@ func audioEventZoneRuntime501C00() server.AudioEventZoneRuntime501C00 {
 			)
 		},
 		PolygonAtPoint: func(point [2]int32, previous uint32) unsafe.Pointer {
-			return unsafe.Pointer(Nox_xxx_polygonIsPlayerInPolygon_4217B0(
+			return unsafe.Pointer(FindMapPolygonAt_4217B0(
 				unsafe.Pointer(&point[0]),
 				int(int32(previous)),
 			))
 		},
 		PolygonZone: func(polygon unsafe.Pointer) uint8 {
-			return uint8((*Nox_player_polygon_check_data)(polygon).Field_0[32] >> 16)
+			return uint8((*Nox_player_polygon_check_data)(polygon).Words[MapPolygonVertexCountAndZoneWord] >> MapPolygonAudioZoneShift)
 		},
 	}
 }

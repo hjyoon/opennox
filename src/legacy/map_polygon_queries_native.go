@@ -55,9 +55,9 @@ func sub_421B10() *C.uint32_t {
 
 //export sub_421B40
 func sub_421B40(index *C.uint32_t) C.int {
-	count := memmap.Uint16(0x5D4594, polygonDraftCount)
+	count := memmap.Uint16(0x5D4594, polygonDraftVertexCountOffset_663EBC)
 	for i := range count {
-		if memmap.Uint32(0x5D4594, polygonDraftVertices+4*uintptr(i)) == uint32(*index) {
+		if memmap.Uint32(0x5D4594, polygonDraftVerticesOffset_656EB8+4*uintptr(i)) == uint32(*index) {
 			return 1
 		}
 	}

@@ -7,14 +7,14 @@ import (
 )
 
 func TestPolygonEditorNearestAngleUsesNativePointer420E80(t *testing.T) {
-	Sub_421B10()
-	t.Cleanup(Sub_421B10)
+	ResetMapPolygons_421B10()
+	t.Cleanup(ResetMapPolygons_421B10)
 
-	want := Nox_xxx_polygonSetAngle_420D40(123.5, -47.25, 1, 0)
+	want := SetMapPolygonVertex_420D40(123.5, -47.25, 1, 0)
 	if want == nil {
 		t.Fatal("could not allocate polygon angle")
 	}
-	got := Sub_420E80(123.5, -47.25, 900)
+	got := NearestMapPolygonVertex_420E80(123.5, -47.25, 900)
 	if got != want {
 		t.Fatalf("nearest polygon angle = %p, want %p", got, want)
 	}

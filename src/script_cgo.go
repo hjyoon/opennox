@@ -41,7 +41,7 @@ func (s *noxScript) scriptCallByEvent(ev server.ScriptEventType, a1, a2 *server.
 		obj := a1
 		//ScriptLog.Printf("secret YYY: %s", obj)
 		obj.CallOnPolygonPlayerEnter()
-	case server.NoxEventPolygonEnterYYY:
+	case server.NoxEventPolygonMonsterEnter:
 		obj := a1
 		_ = obj
 		//ScriptLog.Printf("polygon YYY: %s", v1)

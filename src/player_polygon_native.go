@@ -31,7 +31,7 @@ func polygonByIDNative4214A0(id uint32) *legacy.Nox_player_polygon_check_data {
 	if id == playerPolygonUninitialized421C70 || id >= playerPolygonRecordCount421C70 {
 		return nil
 	}
-	return (*legacy.Nox_player_polygon_check_data)(memmap.PtrOff(0x5D4594, 552228+playerPolygonRecordSize421C70*uintptr(id)))
+	return (*legacy.Nox_player_polygon_check_data)(memmap.PtrOff(0x5D4594, legacy.MapPolygonTableOffset_65B2B8+playerPolygonRecordSize421C70*uintptr(id)))
 }
 
 func polygonAtPointNative4217B0(pos types.Pointf, previous uint32) *legacy.Nox_player_polygon_check_data {
@@ -43,25 +43,25 @@ func polygonAtPointNative4217B0(pos types.Pointf, previous uint32) *legacy.Nox_p
 }
 
 func polygonAtIntPointNative4217B0(point [2]int32, previous uint32) *legacy.Nox_player_polygon_check_data {
-	return legacy.Nox_xxx_polygonIsPlayerInPolygon_4217B0(unsafe.Pointer(&point[0]), int(int32(previous)))
+	return legacy.FindMapPolygonAt_4217B0(unsafe.Pointer(&point[0]), int(int32(previous)))
 }
 
 func polygonIDNative421C70(polygon *legacy.Nox_player_polygon_check_data) uint32 {
 	if polygon == nil {
 		return 0
 	}
-	return polygon.Field_0[20]
+	return polygon.Words[legacy.MapPolygonIndexWord]
 }
 
 func polygonAudioZoneNative501C00(polygon *legacy.Nox_player_polygon_check_data) byte {
 	if polygon == nil {
 		return 0
 	}
-	return byte(polygon.Field_0[32] >> 16)
+	return byte(polygon.Words[legacy.MapPolygonVertexCountAndZoneWord] >> legacy.MapPolygonAudioZoneShift)
 }
 
-func (s *Server) polygonScriptCallbackNative421C70(polygon *legacy.Nox_player_polygon_check_data, word int, unit *server.Object, event server.ScriptEventType) {
-	callback := (*server.ScriptCallback)(unsafe.Pointer(&polygon.Field_0[word]))
+func (s *Server) polygonScriptCallbackNative421C70(polygon *legacy.Nox_player_polygon_check_data, handlerWord int, unit *server.Object, event server.ScriptEventType) {
+	callback := (*server.ScriptCallback)(unsafe.Pointer(&polygon.Words[handlerWord]))
 	if callback.Func != -1 {
 		s.noxScript.ScriptCallback(callback, unit, nil, event)
 	}
@@ -118,7 +118,7 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 		if current != 0 && current != playerPolygonUninitialized421C70 {
 			old := polygonByIDNative4214A0(current)
 			if old != nil {
-				s.polygonScriptCallbackNative421C70(old, 30, unit, server.NoxEventPolygonPlayerXXX)
+				s.polygonScriptCallbackNative421C70(old, legacy.MapPolygonExitHandlerWord, unit, server.NoxEventPolygonPlayerExit)
 			}
 			player.SetCurrentPolygonID(0)
 			player.SetAudioZone(1)
@@ -134,12 +134,12 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 		if current != 0 {
 			old := polygonByIDNative4214A0(current)
 			if old != nil {
-				s.polygonScriptCallbackNative421C70(old, 30, unit, server.NoxEventPolygonPlayerZZZ)
+				s.polygonScriptCallbackNative421C70(old, legacy.MapPolygonExitHandlerWord, unit, server.NoxEventPolygonPlayerLeaveForAnother)
 			}
 		}
 
 		playerBit := uint32(1) << uint(player.PlayerInd)
-		if polygon.Field_0[34]&playerBit == 0 && byte(polygon.Field_0[33])&1 != 0 && noxflags.HasGame(noxflags.GameModeQuest) {
+		if polygon.Words[legacy.MapPolygonVisitedPlayersWord]&playerBit == 0 && byte(polygon.Words[legacy.MapPolygonFlagsWord])&legacy.MapPolygonSecretFlag != 0 && noxflags.HasGame(noxflags.GameModeQuest) {
 			if !unit.Flags().Has(object.FlagDestroyed) {
 				player.RecordSecretFound()
 			}
@@ -150,10 +150,10 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 					s.NetInformTextMsg(other.ControllingPlayer().PlayerIndex(), 20, int(unit.NetCode))
 				}
 			}
-			polygon.Field_0[33] &^= 1
+			polygon.Words[legacy.MapPolygonFlagsWord] &^= legacy.MapPolygonSecretFlag
 		}
-		polygon.Field_0[34] |= playerBit
-		s.polygonScriptCallbackNative421C70(polygon, 28, unit, server.NoxEventPolygonPlayerEnter)
+		polygon.Words[legacy.MapPolygonVisitedPlayersWord] |= playerBit
+		s.polygonScriptCallbackNative421C70(polygon, legacy.MapPolygonEnterHandlerWord, unit, server.NoxEventPolygonPlayerEnter)
 	}
 	player.SetCurrentPolygonID(id)
 	player.SetAudioZone(polygonAudioZoneNative501C00(polygon))
@@ -168,7 +168,7 @@ func audioEventZoneRuntimeNative501C00() server.AudioEventZoneRuntime501C00 {
 			return unsafe.Pointer(polygonAtIntPointNative4217B0(point, previous))
 		},
 		PolygonZone: func(polygon unsafe.Pointer) uint8 {
-			return uint8((*legacy.Nox_player_polygon_check_data)(polygon).Field_0[32] >> 16)
+			return uint8((*legacy.Nox_player_polygon_check_data)(polygon).Words[legacy.MapPolygonVertexCountAndZoneWord] >> legacy.MapPolygonAudioZoneShift)
 		},
 	}
 }

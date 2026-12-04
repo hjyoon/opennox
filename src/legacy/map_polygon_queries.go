@@ -14,7 +14,7 @@ func mapPolygonVisitEdges(polygon *mapPolygonRecord, visit func(*[4]int32) bool)
 	}
 	vertices := unsafe.Slice(data, polygon.VertexCount)
 	coords := func(i int) (int32, int32) {
-		a := mapAngleByIndex(uint32(vertices[i]))
+		a := mapPolygonVertexByIndex(uint32(vertices[i]))
 		return server.X87TruncateSignedDWORD419A70(a.X),
 			server.X87TruncateSignedDWORD419A70(a.Y)
 	}
@@ -34,14 +34,17 @@ func mapPolygonVisitEdges(polygon *mapPolygonRecord, visit func(*[4]int32) bool)
 	return false
 }
 
+// GAME.EXE 0042169F advances the sequence used to vary the point-in-polygon ray.
+const mapPolygonRaySequenceOffset_663EC4 = 588080
+
 func mapPolygonContainsPoint(point *[2]int32, polygon *mapPolygonRecord) bool {
 	if polygon == nil {
 		return false
 	}
-	frame := memmap.PtrUint32(0x5D4594, 588080)
-	ray := [4]int32{point[0], point[1], int32((*frame & 2) * 0xb80)}
-	*frame++
-	ray[3] = int32((*frame & 2) * 0xb80)
+	raySequence := memmap.PtrUint32(0x5D4594, mapPolygonRaySequenceOffset_663EC4)
+	ray := [4]int32{point[0], point[1], int32((*raySequence & 2) * 0xb80)}
+	*raySequence++
+	ray[3] = int32((*raySequence & 2) * 0xb80)
 	inside := false
 	mapPolygonVisitEdges(polygon, func(edge *[4]int32) bool {
 		if mapSegmentsIntersect(&ray, edge) {
@@ -65,7 +68,7 @@ func findMapPolygon(previous uint32, accepts func(*mapPolygonRecord) bool) *mapP
 			return polygon
 		}
 	}
-	for index := uint32(1); index < uint32(worldWordStorage.next_polygon_index); index++ {
+	for index := uint32(1); index < uint32(worldWordStorage.nextMapPolygonIndex_595BC0); index++ {
 		polygon := mapPolygonByIndex(index)
 		if polygon.Active != 0 && polygon.Index != previous && accepts(polygon) {
 			return polygon

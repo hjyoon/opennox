@@ -87,8 +87,8 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		}
 		win.Hide()
 		win.Capture(false)
-		settings.Field54 = uint16(headSettingsGamedata409470(int16(settings.Field52)))
-		settings.Field56 = sub40A180Native(int16(settings.Field52))
+		settings.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(settings.Field52)))
+		settings.TimeLimitMinutes = gameModeTimeLimit_40A180(int16(settings.Field52))
 		applyServerOptionLimits(settings)
 		Sub_459D50(1)
 		if noxflags.GameFlag(settings.Field52).Has(noxflags.GameModeQuest) {
@@ -125,11 +125,11 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 	switch id {
 	case 10101:
 		win.DrawData().TextColorVal = noxcolor.RGB5551Color(230, 165, 65).Color32()
-		alloc.StrCopy(settings.Field0[server.SettingsMapNameSize:], name)
-		headSettingsSetName409470(unsafe.Pointer(&settings.Field0[server.SettingsMapNameSize]))
+		alloc.StrCopy(settings.MapAndServerName[server.SettingsMapNameSize:], name)
+		headSettingsSetName409470(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
 	case 10134:
 		value, _ := server.ParseCRTDecimal32(name)
-		settings.Field54 = uint16(max(value, 0))
+		settings.ScoreLimit = uint16(max(value, 0))
 		Sub_459D50(1)
 	case 10135:
 		value, _ := server.ParseCRTDecimal32(name)
@@ -138,7 +138,7 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 			value = 255
 			serverOptionIntText(win, 255, ^uintptr(0))
 		}
-		settings.Field56 = uint8(value)
+		settings.TimeLimitMinutes = uint8(value)
 		Sub_459D50(1)
 	}
 	return 1

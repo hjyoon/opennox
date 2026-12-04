@@ -354,7 +354,7 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				if err != nil {
 					return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 				}
-				noxServer.Sub40A040settings(int(configModeCodes[i]), v)
+				noxServer.SetGameModeTimeLimit_40A040(int(configModeCodes[i]), v)
 			}
 		case "PlayerSkeletons":
 			v, err := strconv.Atoi(kv.Value)
@@ -772,7 +772,7 @@ func sub_48A020(ind int) (int, []int32) {
 func sub_4337B0() string {
 	var arr []string
 	for _, m := range configModeCodes {
-		arr = append(arr, strconv.Itoa(legacy.Nox_xxx_servGamedataGet_40A020(uint16(m))))
+		arr = append(arr, strconv.Itoa(legacy.GameModeScoreLimit_40A020(uint16(m))))
 	}
 	return strings.Join(arr, ",")
 }
@@ -780,7 +780,7 @@ func sub_4337B0() string {
 func sub_433820() string {
 	var arr []string
 	for _, m := range configModeCodes {
-		arr = append(arr, strconv.Itoa(legacy.Sub_40A180(noxflags.GameFlag(m))))
+		arr = append(arr, strconv.Itoa(legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(m))))
 	}
 	return strings.Join(arr, ",")
 }

@@ -53,7 +53,7 @@ func nox_xxx_checkGameFlagPause_413A50() bool {
 }
 
 func sub_40A1A0() int {
-	return bool2int((legacy.Sub_40A180(noxflags.GetGame()) != 0 || noxServer.flag3592) &&
+	return bool2int((legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) != 0 || noxServer.flag3592) &&
 		memmap.Uint32(0x587000, 4660) != 0 &&
 		platformTicks() > memmap.Uint64(0x5D4594, 3468))
 }
@@ -312,32 +312,32 @@ func (s *Server) ServStartCountdown(sec int, id strman.ID) { // nox_xxx_servStar
 	s.flag3592 = true
 }
 
-func (s *Server) Sub40A040settings(a1 int, min int) {
-	v2 := legacy.Sub_409A70(a1)
-	if memmap.Uint8(0x5D4594, 3500+uintptr(v2)) == byte(min) {
+func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
+	modeIndex := legacy.GameModeRuleIndex_409A70(modeFlags)
+	if memmap.Uint8(0x5D4594, 3500+uintptr(modeIndex)) == byte(minutes) {
 		return
 	}
 	if !(!noxflags.HasGame(noxflags.GameSuddenDeath) && !s.flag3592) {
-		str := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
-		nox_xxx_printCentered_445490(str)
+		message := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
+		nox_xxx_printCentered_445490(message)
 		return
 	}
 	legacy.Nox_server_gameSettingsUpdated_40A670()
 	if nox_client_isConnected() {
-		if min == 0 {
-			str := s.Strings().GetStringInFile("parsecmd.c:timedisabled", "settings.c")
-			nox_xxx_printCentered_445490(str)
+		if minutes == 0 {
+			message := s.Strings().GetStringInFile("parsecmd.c:timedisabled", "settings.c")
+			nox_xxx_printCentered_445490(message)
 		} else {
-			str := s.Strings().GetStringInFile("parsecmd.c:timeset", "settings.c")
-			nox_xxx_printCentered_445490(fmt.Sprintf(str, min))
+			message := s.Strings().GetStringInFile("parsecmd.c:timeset", "settings.c")
+			nox_xxx_printCentered_445490(fmt.Sprintf(message, minutes))
 			if legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() == 0 {
-				str := s.Strings().GetStringInFile("TimeLimitDeferred", "settings.c")
-				nox_xxx_printCentered_445490(str)
+				message := s.Strings().GetStringInFile("TimeLimitDeferred", "settings.c")
+				nox_xxx_printCentered_445490(message)
 			}
 		}
 	}
-	*memmap.PtrUint8(0x5D4594, 3500+uintptr(v2)) = byte(min)
-	*memmap.PtrUint64(0x5D4594, 3468) = platformTicks() + 60000*uint64(min)
+	*memmap.PtrUint8(0x5D4594, 3500+uintptr(modeIndex)) = byte(minutes)
+	*memmap.PtrUint64(0x5D4594, 3468) = platformTicks() + 60000*uint64(minutes)
 }
 
 func (s *Server) nox_xxx_gameTick_4D2580_server_B(ticks uint64) bool {

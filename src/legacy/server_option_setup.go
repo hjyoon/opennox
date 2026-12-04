@@ -18,8 +18,8 @@ func serverOptionIntText(win *gui.Window, value int32, sentinel uintptr) uintptr
 }
 
 func applyServerOptionLimits(settings *server.Settings2) int32 {
-	serverOptionIntText(serverOptionChildren.lessonLimit, int32(settings.Field54), 0)
-	return int32(serverOptionIntText(serverOptionChildren.timeLimit, int32(settings.Field56), 0))
+	serverOptionIntText(serverOptionChildren.lessonLimit, int32(settings.ScoreLimit), 0)
+	return int32(serverOptionIntText(serverOptionChildren.timeLimit, int32(settings.TimeLimitMinutes), 0))
 }
 
 func enableServerOptionRange(root *gui.Window, first, last uint, enabled bool) {
@@ -67,8 +67,8 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 			data = input
 			updateServerOptionMapList(int32(data.Field52), alloc.InternCString(data.MapName()), false)
 		}
-		serverOptionIntText(serverOptionChildren.lessonLimit, int32(uint16(headSettingsGamedata409470(int16(data.Field52)))), 0)
-		serverOptionIntText(serverOptionChildren.timeLimit, int32(sub40A180Native(int16(data.Field52))), 0)
+		serverOptionIntText(serverOptionChildren.lessonLimit, int32(uint16(gameModeScoreLimit_40A020(int16(data.Field52)))), 0)
+		serverOptionIntText(serverOptionChildren.timeLimit, int32(gameModeTimeLimit_40A180(int16(data.Field52))), 0)
 		updateServerSettingsLabels(alloc.InternCString(data.MapName()))
 	} else {
 		serverOptionChild(root, 10161).SetEnabled(false)

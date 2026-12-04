@@ -91,8 +91,8 @@ func init() {
 
 				p := getCurrentSettings2()
 				ind := p.Field52
-				timeLimit := legacy.Sub_40A180(noxflags.GameFlag(ind))
-				lessons := legacy.Nox_xxx_servGamedataGet_40A020(ind)
+				timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(ind))
+				lessons := legacy.GameModeScoreLimit_40A020(ind)
 				maxPlayers := s.getServerMaxPlayers()
 				mname := s.nox_server_currentMapGetFilename_409B30()
 				format := c.Strings().GetStringInFile("GameInfo", "parsecmd.c")
@@ -840,10 +840,10 @@ func (s *Server) nox_xxx_gameTick_4D2580_server_A2(v2 bool) {
 		return
 	}
 	v7 := getSettings2ByInd(0)
-	if v7.Field57 != 0 {
+	if v7.NewGame != 0 {
 		v8 := legacy.Sub_409B80() + ".map"
 		s.nox_xxx_gameSetMapPath_409D70(v8)
-		v7.Field57 = 0
+		v7.NewGame = 0
 	} else if legacy.Sub_4D0D70() != 0 {
 		legacy.Nox_xxx_loadMapCycle_4D0A30()
 		v11 := legacy.Nox_xxx_getSomeMapName_4D0CF0()
@@ -1138,10 +1138,10 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	} else {
 		stt := getCurrentSettings2()
 		if noxflags.HasGame(noxflags.GameOnline) {
-			if stt.Field57 == 0 {
+			if stt.NewGame == 0 {
 				stt2, freeStt := alloc.New(server.Settings2{})
 				defer freeStt()
-				stt2.Field0 = stt.Field0
+				stt2.MapAndServerName = stt.MapAndServerName
 				v8 := legacy.Sub_459870()
 				legacy.Sub_57A1E0(stt2, "user.rul", v8, 3, noxflags.GameFlag(stt.Field52))
 				v9 := legacy.Sub_459870()
@@ -1156,7 +1156,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 			v13 := 0
 			if legacy.Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0 {
 				v12 := noxflags.GetGame()
-				if legacy.Sub_40A180(v12) != 0 {
+				if legacy.GameModeTimeLimit_40A180(v12) != 0 {
 					v13 = 1
 				}
 			}
@@ -1362,12 +1362,12 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 
 func sub_4D2230() {
 	if noxflags.HasGame(0xC000) {
-		if legacy.Nox_xxx_servGamedataGet_40A020(uint16(noxflags.GetGame())) == 0 {
-			if legacy.Sub_40A180(noxflags.GetGame()) == 0 {
+		if legacy.GameModeScoreLimit_40A020(uint16(noxflags.GetGame())) == 0 {
+			if legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) == 0 {
 				legacy.Sub_409FB0_settings(uint16(noxflags.GetGame()), 0xF)
 			}
 		}
-	} else if noxflags.HasGame(1024) && legacy.Nox_xxx_servGamedataGet_40A020(1024) == 0 {
+	} else if noxflags.HasGame(1024) && legacy.GameModeScoreLimit_40A020(1024) == 0 {
 		legacy.Sub_409FB0_settings(1024, 0xF)
 	}
 }

@@ -187,7 +187,7 @@ func clientRankUpdateTimer() byte {
 }
 
 func clientRankTimerMode() bool {
-	return !noxflags.HasGame(noxflags.GameHost) || GetServer().GetFlag3592() || sub40A180Native(int16(noxflags.GetGame())) != 0
+	return !noxflags.HasGame(noxflags.GameHost) || GetServer().GetFlag3592() || gameModeTimeLimit_40A180(int16(noxflags.GetGame())) != 0
 }
 
 func clientRankUpdateLimit() int32 {

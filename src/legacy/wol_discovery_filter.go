@@ -13,7 +13,7 @@ func wolServerMatchesRules(record *Nox_gui_server_ent_t) bool {
 		return false
 	}
 	var rules server.Settings2
-	copy(rules.Field0[:], record.MapNameBuf[:])
+	copy(rules.MapAndServerName[:], record.MapNameBuf[:])
 	readMapRuleDefaults(&rules, nil, nil, ruleSourceMap|ruleSourceInternet, uint16(record.Flags()))
 	for i, value := range rules.Field24.Vals {
 		if value != binary.LittleEndian.Uint32(record.Field_33_3[i*4:]) {

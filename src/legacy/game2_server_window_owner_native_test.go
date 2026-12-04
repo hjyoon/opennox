@@ -154,8 +154,8 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 				t.Run(tc.name, func(t *testing.T) {
 					selection, line = uintptr(tc.word), tc.text
 					textCalls, requested = 0, 0
-					record := server.Settings2{Field56: 22}
-					copy(record.Field0[:], "stale")
+					record := server.Settings2{TimeLimitMinutes: 22}
+					copy(record.MapAndServerName[:], "stale")
 					got := route.apply(unsafe.Pointer(&record))
 					if got != tc.want {
 						t.Fatalf("selection %#x returned %d, want %d", tc.word, got, tc.want)
@@ -163,9 +163,9 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 					if tc.want < 0 && textCalls != 0 || tc.want >= 0 && (textCalls != 1 || requested != selection) {
 						t.Fatalf("selection %#x requested row %#x %d times", tc.word, requested, textCalls)
 					}
-					name, _, _ := bytes.Cut(record.Field0[:9], []byte{0})
-					if string(name) != tc.mapName || string(record.Field0[9:14]) != "Host\x00" ||
-						record.Field54 != 12 || record.Field56 != 22 || record.Field57 != 1 {
+					name, _, _ := bytes.Cut(record.MapAndServerName[:9], []byte{0})
+					if string(name) != tc.mapName || string(record.MapAndServerName[9:14]) != "Host\x00" ||
+						record.ScoreLimit != 12 || record.TimeLimitMinutes != 22 || record.NewGame != 1 {
 						t.Fatalf("applied settings = %+v", record)
 					}
 				})

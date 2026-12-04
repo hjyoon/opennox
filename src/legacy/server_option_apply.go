@@ -43,7 +43,7 @@ func finishServerOptionApply() int8 {
 		}
 		noxflags.SetGamePlay(noxflags.GameplayFlag4)
 	}
-	result := int8(draft.Field57)
+	result := int8(draft.NewGame)
 	current := draft.MapName()
 	if result != 0 {
 		current = Sub_409B80()
@@ -54,18 +54,18 @@ func finishServerOptionApply() int8 {
 	different := current != Nox_xxx_mapGetMapName_409B40()
 	sub4165F0Native(1, 0)
 	settings := (*server.Settings2)(sub4165D0Native(0))
-	headSettingsSetName409470(unsafe.Pointer(&settings.Field0[server.SettingsMapNameSize]))
+	headSettingsSetName409470(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
 	mode := settings.Field52
 	if mode&0x1000 == 0 {
-		setLessons409FB0(int16(mode), settings.Field54)
-		GetServer().Sub40A040settings(int(int16(mode)), int(settings.Field56))
+		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
+		GetServer().SetGameModeTimeLimit_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
 	}
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		const optionFlags = noxflags.GameFlag15 | noxflags.GameFlag16
 		noxflags.UnsetGame(optionFlags)
 		noxflags.SetGame(noxflags.GameFlag(mode) & optionFlags)
 	}
-	settings.Field57 = 0
+	settings.NewGame = 0
 	if different {
 		suffix := memmap.PtrT[[5]byte](0x587000, 131668)
 		filename := current + alloc.GoStringS(suffix[:])

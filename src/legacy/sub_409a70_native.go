@@ -9,7 +9,7 @@ import (
 
 // The original 36-byte leaf reads the live six-DWORD table in order and
 // returns the first match. Keep the table address native-width throughout.
-func sub409A70TableNative(value int16, table unsafe.Pointer) int32 {
+func findGameModeRuleIndex_409A70(value int16, table unsafe.Pointer) int32 {
 	masked := uint32(uint16(value)) & 0x17f0
 	for index := 0; index < 6; index++ {
 		if *(*uint32)(unsafe.Add(table, 4*index)) == masked {
@@ -21,6 +21,6 @@ func sub409A70TableNative(value int16, table unsafe.Pointer) int32 {
 	return 0
 }
 
-func sub409A70Native(value int16) int32 {
-	return sub409A70TableNative(value, memmap.PtrOff(0x587000, 4704))
+func gameModeRuleIndex_409A70(value int16) int32 {
+	return findGameModeRuleIndex_409A70(value, memmap.PtrOff(0x587000, 4704))
 }

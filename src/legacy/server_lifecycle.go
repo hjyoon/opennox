@@ -14,17 +14,19 @@ import (
 
 const DeadWord = 0xacacacac
 
-func Sub_40A180(flags noxflags.GameFlag) int { return int(sub40A180Native(int16(flags))) }
-func Sub_409A70(mode int) int                { return int(sub409A70Native(int16(mode))) }
-func Sub_40AA00() int                        { return int(sub40AA00Native()) }
-func Sub_40AA20() int                        { return int(sub40AA20Native()) }
-func Sub_40AA30(value int) int               { return int(sub40AA30Native(int32(value))) }
-func Sub_40AA40() int                        { return int(sub40AA40Native()) }
-func Sub_40A770() int                        { return int(sub40A770Native()) }
-func Sub_40A6A0(value int)                   { sub40A6A0Native(int32(value)) }
-func Sub_40A6B0() int                        { return int(sub40A6B0Native()) }
-func Sub_40A1F0(value int)                   { sub40A1F0Native(int32(value)) }
-func Sub_40AA70(p *server.Player) int        { return int(sub40AA70Native(unsafe.Pointer(p))) }
+func GameModeTimeLimit_40A180(flags noxflags.GameFlag) int {
+	return int(gameModeTimeLimit_40A180(int16(flags)))
+}
+func GameModeRuleIndex_409A70(mode int) int { return int(gameModeRuleIndex_409A70(int16(mode))) }
+func Sub_40AA00() int                       { return int(sub40AA00Native()) }
+func Sub_40AA20() int                       { return int(sub40AA20Native()) }
+func Sub_40AA30(value int) int              { return int(sub40AA30Native(int32(value))) }
+func Sub_40AA40() int                       { return int(sub40AA40Native()) }
+func Sub_40A770() int                       { return int(sub40A770Native()) }
+func Sub_40A6A0(value int)                  { sub40A6A0Native(int32(value)) }
+func Sub_40A6B0() int                       { return int(sub40A6B0Native()) }
+func Sub_40A1F0(value int)                  { sub40A1F0Native(int32(value)) }
+func Sub_40AA70(p *server.Player) int       { return int(sub40AA70Native(unsafe.Pointer(p))) }
 func Nox_xxx_playerUnsetStatus_417530(p *server.Player, mask int) {
 	playerUnsetNative417530(p, uint32(mask))
 }

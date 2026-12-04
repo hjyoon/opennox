@@ -7,7 +7,7 @@ import "C"
 
 //export sub_40A180
 func sub_40A180(value C.short) C.uchar {
-	return C.uchar(sub40A180Native(int16(value)))
+	return C.uchar(gameModeTimeLimit_40A180(int16(value)))
 }
 
 //export sub_40A220

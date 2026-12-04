@@ -7,5 +7,5 @@ import "C"
 
 //export sub_409A70
 func sub_409A70(value C.short) C.int {
-	return C.int(sub409A70Native(int16(value)))
+	return C.int(gameModeRuleIndex_409A70(int16(value)))
 }

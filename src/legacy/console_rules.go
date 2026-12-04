@@ -123,7 +123,7 @@ func ConsoleSetTime(_, count int, token func(int) *uint16) bool {
 	settings := sub4165B0Native()
 	if text := token(2); text != nil {
 		time := byte(consoleCommandDecimal(text))
-		GetServer().Sub40A040settings(int(consoleSettingsModeValue(settings)), int(time))
+		GetServer().SetGameModeTimeLimit_40A040(int(consoleSettingsModeValue(settings)), int(time))
 	}
 	return true
 }
@@ -135,13 +135,13 @@ func ConsoleSetLessons(_, count int, token func(int) *uint16) bool {
 	text := token(2)
 	settings := sub4165B0Native()
 	if text != nil {
-		setLessons409FB0(consoleSettingsModeValue(settings), uint16(consoleCommandDecimal(text)))
+		setGameModeScoreLimit_409FB0(consoleSettingsModeValue(settings), uint16(consoleCommandDecimal(text)))
 	}
 	return true
 }
 
-func setLessons409FB0(mode int16, limit uint16) {
-	index := sub409A70Native(mode)
+func setGameModeScoreLimit_409FB0(mode int16, limit uint16) {
+	index := gameModeRuleIndex_409A70(mode)
 	cell := memmap.PtrUint16(0x5D4594, 3488+2*uintptr(index))
 	if *cell == limit {
 		return

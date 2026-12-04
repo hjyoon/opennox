@@ -55,9 +55,9 @@ func clientRankDraw(win *gui.Window, draw *gui.WindowData) int32 {
 
 func clientRankGameLimit() int32 {
 	if noxflags.HasGame(noxflags.GameHost) {
-		return int32(uint16(headSettingsGamedata409470(int16(noxflags.GetGame()))))
+		return int32(uint16(gameModeScoreLimit_40A020(int16(noxflags.GetGame()))))
 	}
-	return int32((*server.Settings2)(cliGamedataNative416590(0)).Field54)
+	return int32((*server.Settings2)(cliGamedataNative416590(0)).ScoreLimit)
 }
 
 func clientRankFillDisplay(mode int, limit int32) {

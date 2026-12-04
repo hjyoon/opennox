@@ -186,7 +186,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 		for slot := 0; slot < 6; slot++ {
 			*memmap.PtrUint16(0x5D4594, 3488+2*uintptr(slot)) = item.limit
 		}
-		if uint16(Nox_xxx_servGamedataGet_40A020(0x400)) != item.limit {
+		if uint16(GameModeScoreLimit_40A020(0x400)) != item.limit {
 			t.Fatal("real C limit WORD reader")
 		}
 		if (Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0) == item.noRivals {

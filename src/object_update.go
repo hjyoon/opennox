@@ -240,7 +240,7 @@ func (s *Server) unitUpdatePlayerImplA(u *server.Object) (a1, v68 bool, _ bool) 
 		if (int(s.Frame()) - int(u.Field34)) <= int(s.TickRate())/2 {
 			return a1, v68, false
 		}
-		v41 := int(legacy.Nox_xxx_servGamedataGet_40A020(1024))
+		v41 := int(legacy.GameModeScoreLimit_40A020(1024))
 		if !noxflags.HasGame(noxflags.GameModeElimination) || (v41 <= 0) || (int(pl.Field2140) < v41) {
 			if noxflags.HasGame(noxflags.GameOnline) && (pl.Field3680&1 == 0) {
 				cb := s.Players.Control.Player(pl.Index())

@@ -30,7 +30,7 @@ func TestMapRuleSaveSkipsUnknownWeaponName(t *testing.T) {
 	t.Cleanup(func() { GetServer = oldServer })
 
 	var settings server.Settings2
-	copy(settings.Field0[:], "crypt")
+	copy(settings.MapAndServerName[:], "crypt")
 	for i := range settings.Field24.Vals {
 		settings.Field24.Vals[i] = ^uint32(0)
 	}

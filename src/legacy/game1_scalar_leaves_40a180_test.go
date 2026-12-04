@@ -418,7 +418,7 @@ func TestGame1ScalarLeavesOldC40A180(t *testing.T) {
 			beforeA, beforeB := bytes.Clone(a), bytes.Clone(b)
 			for value := 0; value <= 65535; value++ {
 				wanted := reference[index*65536+value]
-				goValue := sub40A180Native(int16(uint16(value)))
+				goValue := gameModeTimeLimit_40A180(int16(uint16(value)))
 				cValue := cfixture.Game1LeafCallC40A180(0x40a180, uint32(value))
 				nativeCalls += 2
 				if goValue != wanted || cValue != uint32(wanted) {

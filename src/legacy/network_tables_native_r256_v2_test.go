@@ -227,7 +227,7 @@ func TestNetworkTables256V2LiveCgoSettingsAndModes(t *testing.T) {
 				expected[pair[0]] = pair[1]
 			}
 			for value := 0; value <= 0xffff; value++ {
-				if got, want := uint32(Sub_409A70(value)), expected[value&0x17f0]; got != want {
+				if got, want := uint32(GameModeRuleIndex_409A70(value)), expected[value&0x17f0]; got != want {
 					t.Fatalf("settings %#x = %d, GAME.EXE = %d", value, got, want)
 				}
 			}

@@ -62,7 +62,7 @@ func nox_xxx_servStartCountdown_40A2A0(a1_cgo int32, a2 *C.nox_cgo_const_char) {
 
 //export sub_40A040_settings
 func sub_40A040_settings(a1 C.short, a2 C.uchar) {
-	GetServer().Sub40A040settings(int(a1), int(a2))
+	GetServer().SetGameModeTimeLimit_40A040(int(a1), int(a2))
 }
 
 //export nox_server_SetLastObjectScriptID

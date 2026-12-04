@@ -197,7 +197,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 	s := srv.S()
 	return server.FlagPickupCTFRuntime4EA490{
 		GameData: func(key uint32) uint16 {
-			return uint16(Nox_xxx_servGamedataGet_40A020(uint16(key)))
+			return uint16(GameModeScoreLimit_40A020(uint16(key)))
 		},
 		MoveHome: func(obj *server.Object, update *server.FlagUpdateData4EA490) {
 			Nox_xxx_unitMove_4E7010(obj, update.Home)

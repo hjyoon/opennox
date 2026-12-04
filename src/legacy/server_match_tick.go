@@ -22,7 +22,7 @@ func Nox_server_checkVictory_509A60() {
 	winnerRuntime := deathmatchWinnerRuntime509x()
 	GetServer().S().CheckVictory509A60(server.CheckVictoryRuntime509A60{
 		ScoreLimit: func(flags uint16) uint16 {
-			return uint16(Nox_xxx_servGamedataGet_40A020(flags))
+			return uint16(GameModeScoreLimit_40A020(flags))
 		},
 		GameplayHasRivals: func() bool {
 			return Nox_xxx_gamePlayIsAnyPlayers_40A8A0() != 0

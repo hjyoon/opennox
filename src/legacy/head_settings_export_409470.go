@@ -36,7 +36,7 @@ func nox_xxx_servGetPlrLimit_409FA0() C.int { return C.int(headSettingsGetLimit4
 
 //export nox_xxx_servGamedataGet_40A020
 func nox_xxx_servGamedataGet_40A020(v C.short) C.short {
-	return C.short(headSettingsGamedata409470(int16(v)))
+	return C.short(gameModeScoreLimit_40A020(int16(v)))
 }
 
 //export nox_xxx_set3512_40A340

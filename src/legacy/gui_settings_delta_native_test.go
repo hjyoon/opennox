@@ -19,8 +19,8 @@ func TestGUISettingsDeltaNative4DF020(t *testing.T) {
 	previous := bytes.Clone(last)
 	t.Cleanup(func() { copy(last, previous) })
 	clear(last)
-	settings := &server.Settings2{Field52: 0x400, Field54: 25, Field56: 2, Field57: 1}
-	copy(settings.Field0[:], "estate")
+	settings := &server.Settings2{Field52: 0x400, ScoreLimit: 25, TimeLimitMinutes: 2, NewGame: 1}
+	copy(settings.MapAndServerName[:], "estate")
 	if got := reportGUISettingsIfChanged4DF020(settings, -1); got != 0 {
 		t.Fatalf("changed settings returned %d", got)
 	}

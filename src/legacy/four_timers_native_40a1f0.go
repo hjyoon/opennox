@@ -129,7 +129,7 @@ func timerNativeService40A1F0(site uint32, arguments ...uint32) timerNativeReply
 	case 0x40A258:
 		// The caller's pushed DWORD is observed above before the existing
 		// helper's public signed-short input conversion.
-		return timerNativeReply40A1F0{EAX: uint32(sub409A70Native(int16(arguments[0])))}
+		return timerNativeReply40A1F0{EAX: uint32(gameModeRuleIndex_409A70(int16(arguments[0])))}
 	case 0x40A233, 0x40A262, 0x40A311:
 		// Consume the existing full-width Go clock. The old unrelated public
 		// C.uint nox_platform_get_ticks export is deliberately unchanged.

@@ -135,11 +135,11 @@ func headSettingsSetLimit409470(v int32) int32 {
 func headSettingsGetLimit409470() int32 {
 	return int32(*(*uint32)(headSettingsCell409470(0x5d4594, 3464)))
 }
-func Nox_xxx_servGamedataGet_40A020(value uint16) int {
-	return int(headSettingsGamedata409470(int16(value)))
+func GameModeScoreLimit_40A020(value uint16) int {
+	return int(gameModeScoreLimit_40A020(int16(value)))
 }
-func headSettingsGamedata409470(v int16) int16 {
-	index := sub409A70Native(v)
+func gameModeScoreLimit_40A020(v int16) int16 {
+	index := gameModeRuleIndex_409A70(v)
 	return int16(*(*uint16)(headSettingsCell409470(0x5d4594, uintptr(3488+2*index))))
 }
 func headSettingsSet3512409470(v int32) {

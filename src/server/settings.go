@@ -13,22 +13,22 @@ type Settings3 struct {
 const SettingsMapNameSize = 9
 
 type Settings2 struct {
-	Field0  [24]byte  // 0, 0. Map name followed by server name.
-	Field24 Settings3 // 6, 24
-	Field44 [4]byte   // 11, 44
-	Field48 uint32    // 12, 48
-	Field52 uint16    // 13, 52
-	Field54 uint16    // 13, 54
-	Field56 uint8     // 14, 56
-	Field57 uint8     // 14, 57
+	MapAndServerName [24]byte  // PE32 offset 0. Map name followed by server name.
+	Field24          Settings3 // 6, 24
+	Field44          [4]byte   // 11, 44
+	Field48          uint32    // 12, 48
+	Field52          uint16    // 13, 52
+	ScoreLimit       uint16    // PE32 offset 54.
+	TimeLimitMinutes uint8     // PE32 offset 56.
+	NewGame          uint8     // PE32 offset 57. New Game selection in server options.
 }
 
 func (s *Settings2) MapName() string {
-	return alloc.GoStringS(s.Field0[:SettingsMapNameSize])
+	return alloc.GoStringS(s.MapAndServerName[:SettingsMapNameSize])
 }
 
 func (s *Settings2) SetMapName(name string) {
-	alloc.StrCopy(s.Field0[:SettingsMapNameSize], name)
+	alloc.StrCopy(s.MapAndServerName[:SettingsMapNameSize], name)
 }
 
 type ServerFlags byte

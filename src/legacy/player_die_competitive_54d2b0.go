@@ -10,7 +10,7 @@ func playerDieCompetitiveRuntime54D2B0() server.PlayerDieCompetitiveRuntime54D2B
 		Kotr:        Nox_xxx_playerHandleKotrDeathNative54DC40,
 		Elimination: Nox_xxx_playerHandleElimDeathNative54D7A0,
 		GameDataLimit: func(mode uint16) uint16 {
-			return uint16(Nox_xxx_servGamedataGet_40A020(mode))
+			return uint16(GameModeScoreLimit_40A020(mode))
 		},
 		RemoveSpawned: Nox_xxx_playerRemoveSpawnedStuff_4E5AD0,
 	}

@@ -36,10 +36,10 @@ func TestSub409A70OriginalTableVariants(t *testing.T) {
 				// signs through Go and the actual C short entry using the
 				// existing original result, rather than computing an oracle.
 				for _, input := range []uint16{uint16(pair[0]), uint16(pair[0]) | 0xe80f} {
-					if got := uint32(sub409A70Native(int16(input))); got != pair[1] {
+					if got := uint32(gameModeRuleIndex_409A70(int16(input))); got != pair[1] {
 						t.Fatalf("Go input=%#x got=%d original=%d", input, got, pair[1])
 					}
-					if got := uint32(Sub_409A70(int(input))); got != pair[1] {
+					if got := uint32(GameModeRuleIndex_409A70(int(input))); got != pair[1] {
 						t.Fatalf("C entry input=%#x got=%d original=%d", input, got, pair[1])
 					}
 				}

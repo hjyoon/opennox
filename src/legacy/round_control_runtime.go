@@ -26,7 +26,7 @@ func Sub_41D1A0(value int) {
 }
 
 func Sub_409FB0_settings(mode, limit uint16) {
-	setLessons409FB0(int16(mode), limit)
+	setGameModeScoreLimit_409FB0(int16(mode), limit)
 }
 
 func Sub_459D50(value int) {

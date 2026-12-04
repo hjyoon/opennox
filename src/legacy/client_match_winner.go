@@ -8,10 +8,10 @@ import (
 func matchScoreLimit(host bool) int32 {
 	if host {
 		flags := int16(noxflags.GetGame())
-		return int32(uint16(headSettingsGamedata409470(flags)))
+		return int32(uint16(gameModeScoreLimit_40A020(flags)))
 	}
 	settings := (*server.Settings2)(cliGamedataNative416590(0))
-	return int32(settings.Field54)
+	return int32(settings.ScoreLimit)
 }
 
 func applyMatchScore(player *server.Player, winner, elimination bool, limit int32) {

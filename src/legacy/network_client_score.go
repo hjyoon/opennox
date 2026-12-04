@@ -31,7 +31,7 @@ func clientScoreLesson(data []byte) {
 		player.Field2140 = deaths
 		player.Field2144 = gameFrame()
 	}
-	if noxflags.HasGame(noxflags.GameModeElimination) && int32(deaths) >= int32(settings.Field54) {
+	if noxflags.HasGame(noxflags.GameModeElimination) && int32(deaths) >= int32(settings.ScoreLimit) {
 		var text [256]uint16
 		clientAppendScoreFormat(text[:], "Eliminated", &player.NameFinal[0])
 		Nox_xxx_clientPlaySoundSpecial_452D80(312, 100)

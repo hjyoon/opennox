@@ -7,8 +7,8 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func sub40A180Native(value int16) uint8 {
-	index := sub409A70Native(value)
+func gameModeTimeLimit_40A180(value int16) uint8 {
+	index := gameModeRuleIndex_409A70(value)
 	return *(*uint8)(memmap.PtrOff(0x5D4594, 3500+uintptr(index)))
 }
 

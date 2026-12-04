@@ -36,7 +36,7 @@ func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 	playerLimit := memmap.PtrUint32(0x5d4594, 3464)
 	active := memmap.PtrUint32(0x587000, 4660)
 	deadline := memmap.PtrUint32(0x5d4594, 3468)
-	modeIndex := uintptr(sub409A70Native(0x10))
+	modeIndex := uintptr(gameModeRuleIndex_409A70(0x10))
 	modeLimit := memmap.PtrUint16(0x5d4594, 3488+2*modeIndex)
 	timed := memmap.PtrUint8(0x5d4594, 3500+modeIndex)
 	oldSubflags, oldLimit, oldActive, oldDeadline := *subflags, *playerLimit, *active, *deadline

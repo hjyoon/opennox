@@ -82,7 +82,7 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 
 func applyServerOptionLabels(settings *server.Settings2) int32 {
 	mode := noxflags.GameFlag(settings.Field52)
-	unlocked := settings.Field57 == 0
+	unlocked := settings.NewGame == 0
 	labelKey := "Servopts.wnd:KillLimit"
 	switch {
 	case mode.Has(noxflags.GameModeCTF):
@@ -99,13 +99,13 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	title := loadLocalizedString(labelKey, serverOptionsStringsFile)
 	copyLegacyWide(serverOptionChildren.lessonLimit.DrawData().TextUTF16(), title)
 	updateServerSettingsLabels(alloc.InternCString(settings.MapName()))
-	setServerOptionName(&settings.Field0[server.SettingsMapNameSize])
+	setServerOptionName(&settings.MapAndServerName[server.SettingsMapNameSize])
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(serverOptionsIndividualLadder|serverOptionsClanLadder) {
-		serverOptionChildren.mapPanel.SetEnabled(settings.Field57 == 0)
-		serverOptionChildren.pane10197.SetEnabled(settings.Field57 == 0)
+		serverOptionChildren.mapPanel.SetEnabled(settings.NewGame == 0)
+		serverOptionChildren.pane10197.SetEnabled(settings.NewGame == 0)
 	}
 	toggle := serverOptionChild(serverWindows.options, 10122)
-	if settings.Field57 != 0 {
+	if settings.NewGame != 0 {
 		toggle.DrawData().Field0 |= 4
 	} else {
 		toggle.DrawData().Field0 &^= 4

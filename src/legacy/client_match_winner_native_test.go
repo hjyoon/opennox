@@ -40,14 +40,14 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 			noxflags.ResetGame()
 			noxflags.SetGame(tc.flags)
 			settings := (*server.Settings2)(cliGamedataNative416590(0))
-			modeIndex := uintptr(sub409A70Native(int16(tc.flags)))
+			modeIndex := uintptr(gameModeRuleIndex_409A70(int16(tc.flags)))
 			hostLimit := memmap.PtrUint16(0x5D4594, 3488+2*modeIndex)
-			oldHost, oldClient := *hostLimit, settings.Field54
-			t.Cleanup(func() { *hostLimit, settings.Field54 = oldHost, oldClient })
+			oldHost, oldClient := *hostLimit, settings.ScoreLimit
+			t.Cleanup(func() { *hostLimit, settings.ScoreLimit = oldHost, oldClient })
 			if tc.flags.Has(noxflags.GameHost) {
-				*hostLimit, settings.Field54 = limit, 99
+				*hostLimit, settings.ScoreLimit = limit, 99
 			} else {
-				*hostLimit, settings.Field54 = 99, limit
+				*hostLimit, settings.ScoreLimit = 99, limit
 			}
 
 			world := playerIDNativeFixture417040(t)

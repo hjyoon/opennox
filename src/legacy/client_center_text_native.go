@@ -32,5 +32,5 @@ func centerMessageWithName(format, name *wchar2_t) {
 
 //export sub_409FB0_settings
 func sub_409FB0_settings(mode C.short, limit C.ushort) {
-	setLessons409FB0(int16(mode), uint16(limit))
+	setGameModeScoreLimit_409FB0(int16(mode), uint16(limit))
 }

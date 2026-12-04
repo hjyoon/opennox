@@ -854,7 +854,7 @@ func DefaultDamageWorld4E0B30(
 	}
 	// Electric resistance or late defend can raise even a small input above
 	// the ball-release threshold. Validate the carrier tail before any stores.
-	if playerTail && target.Field129 != nil {
+	if playerTail && target.OwnedFirst != nil {
 		if runtime.GameBallType == 0 {
 			return defaultDamageUnsupported4E0B30(runtime, "missing GameBall type", target, source, weapon, damage, typ)
 		}
@@ -998,7 +998,7 @@ func DefaultDamageWorld4E0B30(
 		// Newly installed live effects may raise damage and attach a ball
 		// after the carrier preflight. Preserve the executed hit prefix but
 		// stop an unsupported required drop instead of silently omitting it.
-		if damage >= 30 && target.Field129 != nil {
+		if damage >= 30 && target.OwnedFirst != nil {
 			if runtime.GameBallType == 0 {
 				return defaultDamageUnsupported4E0B30(runtime, "unsupported live GameBall type", target, source, weapon, damage, typ)
 			}

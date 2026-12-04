@@ -898,8 +898,8 @@ func nox_xxx_saveMakePlayerLocation_4DB600(a1 unsafe.Pointer) bool {
 	s.ObjectsAddPending()
 	obj.ScriptIDVal = u.ScriptIDVal
 	var next *server.Object
-	for it := u.FirstOwned516(); it != nil; it = next {
-		next = it.NextOwned512()
+	for it := u.FirstOwned(); it != nil; it = next {
+		next = it.NextOwned()
 		if it.Flags().Has(object.FlagActive) {
 			it.SetOwner(obj)
 		}

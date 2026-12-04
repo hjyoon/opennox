@@ -112,7 +112,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 					// Model a player-owned NPC. GameplayFlag1 admits ranged damage
 					// from either unit source; only a hostile MONSTER source has
 					// the monster hit-time latch, never a PLAYER update.
-					target.ObjOwner, owner.Field129 = owner, target
+					target.ObjOwner, owner.OwnedFirst = owner, target
 					player.PlayerInd, target.NetCode = 7, 0x1234
 					ownerReports := 0
 					previousSend := s.NetSendPacketXxx
@@ -181,7 +181,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 							target.Obj130 != arrow || target.Field131 != 3 || target.Frame134 != 1400 || target.Pos132 != wantPos || target.Field38 != math.MaxUint32 ||
 							item.Obj130 != arrow || item.Field131 != 3 || item.Frame134 != 1400 || (!playerSource && sourceUD.Field130 != 1400) ||
 							(playerSource && (*source != beforeSource || *sourcePlayerUD != beforeSourcePlayerUD || *sourcePlayer != beforeSourcePlayer)) ||
-							*arrow != beforeArrow || ud.AIStack[0] != beforeAction || target.Buffs != beforeBuffs || target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || target.ObjOwner != owner || owner.Field129 != target || ownerReports != hit+1 || s.Objs.DeletedList != wantDeleted {
+							*arrow != beforeArrow || ud.AIStack[0] != beforeAction || target.Buffs != beforeBuffs || target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || target.ObjOwner != owner || owner.OwnedFirst != target || ownerReports != hit+1 || s.Objs.DeletedList != wantDeleted {
 							t.Fatalf("hit=%d HP=%d armor=%d carry=%g NPC marker=%d/%d item source=%p", hit, npcHP.Cur, itemHP.Cur, math.Float32frombits(ud.Field1), ud.Field547, ud.Field546, item.Obj130)
 						}
 					}

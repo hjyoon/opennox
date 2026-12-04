@@ -23,7 +23,7 @@ func TestInventoryDetach4ED0C0NativeLayout(t *testing.T) {
 			{"Object.CarryCapacity", unsafe.Offsetof(Object{}.CarryCapacity), 490},
 			{"Object.InvHolder", unsafe.Offsetof(Object{}.InvHolder), 492},
 			{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), 496},
-			{"Object.Field125", unsafe.Offsetof(Object{}.Field125), 500},
+			{"Object.Field125", unsafe.Offsetof(Object{}.InvPrevItem), 500},
 			{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 504},
 			{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 748},
 			{"PlayerUpdateData.size", unsafe.Sizeof(PlayerUpdateData{}), 556},
@@ -53,7 +53,7 @@ func TestInventoryDetach4ED0C0NativeLayout(t *testing.T) {
 		{"Object.CarryCapacity", unsafe.Offsetof(Object{}.CarryCapacity), 518},
 		{"Object.InvHolder", unsafe.Offsetof(Object{}.InvHolder), 520},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), 528},
-		{"Object.Field125", unsafe.Offsetof(Object{}.Field125), 536},
+		{"Object.Field125", unsafe.Offsetof(Object{}.InvPrevItem), 536},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 544},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 872},
 		{"PlayerUpdateData.size", unsafe.Sizeof(PlayerUpdateData{}), 656},
@@ -82,12 +82,12 @@ func TestInventoryDetachNative4ED0C0UsesNativePointersAndLivePostClearState(t *t
 		UpdateData:    unsafe.Pointer(initialUpdate),
 	}
 	previous := &Object{}
-	next := &Object{Field125: previous}
+	next := &Object{InvPrevItem: previous}
 	item := &Object{
 		ObjClass:    object.ClassFlag,
 		InvHolder:   owner,
 		InvNextItem: next,
-		Field125:    previous,
+		InvPrevItem: previous,
 	}
 	previous.InvNextItem = item
 	owner.InvFirstItem = previous
@@ -145,11 +145,11 @@ func TestInventoryDetachNative4ED0C0UsesNativePointersAndLivePostClearState(t *t
 	if initialPlayer.WeaponEquip != 6 {
 		t.Fatalf("initial WeaponEquip = %#x, want 6", initialPlayer.WeaponEquip)
 	}
-	if previous.InvNextItem != next || next.Field125 != previous {
-		t.Fatalf("native unlink = next %p previous %p, want %p/%p", previous.InvNextItem, next.Field125, next, previous)
+	if previous.InvNextItem != next || next.InvPrevItem != previous {
+		t.Fatalf("native unlink = next %p previous %p, want %p/%p", previous.InvNextItem, next.InvPrevItem, next, previous)
 	}
-	if item.InvHolder != nil || item.InvNextItem != next || item.Field125 != previous {
-		t.Fatalf("detached item fields = holder %p next %p previous %p", item.InvHolder, item.InvNextItem, item.Field125)
+	if item.InvHolder != nil || item.InvNextItem != next || item.InvPrevItem != previous {
+		t.Fatalf("detached item fields = holder %p next %p previous %p", item.InvHolder, item.InvNextItem, item.InvPrevItem)
 	}
 	if postPlayer.Field3656 != 1 {
 		t.Fatalf("post-clear overweight = %d, want 1", postPlayer.Field3656)

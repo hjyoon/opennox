@@ -303,7 +303,7 @@ func (sc *e2eScenario) assertTransitionSummons(name string, expectedPets int) {
 			return
 		}
 		owned := make(map[*server.Object]bool)
-		for pet := host.FirstOwned516(); pet != nil; pet = pet.NextOwned512() {
+		for pet := host.FirstOwned(); pet != nil; pet = pet.NextOwned() {
 			owned[pet] = true
 		}
 		world := make(map[*server.Object]bool)
@@ -387,7 +387,7 @@ func (sc *e2eScenario) AssertQuestTransitionPetsRemoved(name string) {
 			return
 		}
 		owned := make(map[*server.Object]bool)
-		for obj := host.FirstOwned516(); obj != nil; obj = obj.NextOwned512() {
+		for obj := host.FirstOwned(); obj != nil; obj = obj.NextOwned() {
 			owned[obj] = true
 		}
 		world := make(map[*server.Object]bool)

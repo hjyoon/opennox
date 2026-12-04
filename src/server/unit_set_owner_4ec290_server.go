@@ -16,13 +16,13 @@ func unitSetOwnerNative4EC290(owner, obj *Object, deps unitSetOwnerNativeDeps4EC
 			return obj.ObjOwner
 		},
 		loadFirstOwned: func(owner *Object) *Object {
-			return owner.Field129
+			return owner.OwnedFirst
 		},
 		storeNextOwned: func(obj, next *Object) {
-			obj.Field128 = next
+			obj.OwnedNext = next
 		},
 		storeFirstOwned: func(owner, first *Object) {
-			owner.Field129 = first
+			owner.OwnedFirst = first
 		},
 		storeOwner: func(obj, owner *Object) {
 			obj.ObjOwner = owner

@@ -156,12 +156,12 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 					shield.InitData, shield.UpdateData, shield.HealthData = unsafe.Pointer(initData), unsafe.Pointer(itemUpdate), shieldHP
 					decoy.ObjClass, decoy.ObjSubClass, later.ObjClass = object.ClassSimple, 2, object.ClassSimple
 					target.InvFirstItem, decoy.InvNextItem, shield.InvNextItem = decoy, shield, later
-					shield.Field125, later.Field125 = decoy, shield
+					shield.InvPrevItem, later.InvPrevItem = decoy, shield
 					decoy.InvHolder, shield.InvHolder, later.InvHolder = target, target, target
 					missile.ObjClass, missile.ObjSubClass = object.ClassMissile, object.SubClass(flags)
 					missile.PrevPos, missile.PosVec = types.Pointf{X: 20}, types.Pointf{X: -20}
 					missile.Direction1, missile.VelVec = 128, types.Pointf{X: -4}
-					missile.ObjOwner, missile.Field128, source.Field129, target.Field129 = source, sibling, missile, firstOwned
+					missile.ObjOwner, missile.OwnedNext, source.OwnedFirst, target.OwnedFirst = source, sibling, missile, firstOwned
 					for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(missile), unsafe.Pointer(shield), unsafe.Pointer(decoy), unsafe.Pointer(later), unsafe.Pointer(sibling), unsafe.Pointer(firstOwned), target.UpdateData, source.UpdateData, shield.InitData, shield.UpdateData, unsafe.Pointer(npcHP), unsafe.Pointer(shieldHP), unsafe.Pointer(player)} {
 						if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
 							t.Fatalf("native shield pointer=%p, want address above 4 GiB", pointer)
@@ -198,22 +198,22 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 								t.Fatal("production projectile reflection lost direction/position/velocity")
 							}
 							if flags&2 == 0 {
-								if missile.ObjOwner != target || target.Field129 != missile || missile.Field128 != firstOwned || source.Field129 != sibling {
+								if missile.ObjOwner != target || target.OwnedFirst != missile || missile.OwnedNext != firstOwned || source.OwnedFirst != sibling {
 									t.Fatal("production reflection lost native owner-list links")
 								}
-							} else if missile.ObjOwner != source || source.Field129 != missile || missile.Field128 != sibling || target.Field129 != firstOwned {
+							} else if missile.ObjOwner != source || source.OwnedFirst != missile || missile.OwnedNext != sibling || target.OwnedFirst != firstOwned {
 								t.Fatal("subclass bit 2 must reflect without transferring owner")
 							}
-						} else if missile.Direction1 != 128 || missile.VelVec.X != -4 || missile.NewPos != (types.Pointf{}) || missile.ObjOwner != source || source.Field129 != missile {
+						} else if missile.Direction1 != 128 || missile.VelVec.X != -4 || missile.NewPos != (types.Pointf{}) || missile.ObjOwner != source || source.OwnedFirst != missile {
 							t.Fatal("unreflectable missile changed velocity/direction/owner")
 						}
 						if hit == 1 {
-							if shieldHP.Cur != 1 || shield.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || *ud != before || s.AI.StackChanged || shield.InvHolder != target || decoy.InvNextItem != shield || later.Field125 != shield || s.Objs.DeletedList != nil {
+							if shieldHP.Cur != 1 || shield.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || *ud != before || s.AI.StackChanged || shield.InvHolder != target || decoy.InvNextItem != shield || later.InvPrevItem != shield || s.Objs.DeletedList != nil {
 								t.Fatal("nonlethal production shield wear changed NPC action/inventory")
 							}
 							continue
 						}
-						if shieldHP.Cur != 0 || !shield.Flags().Has(object.FlagDead|object.FlagDestroyed) || shield.Flags().Has(object.FlagEquipped) || shield.InvHolder != nil || target.InvFirstItem != decoy || decoy.InvNextItem != later || later.Field125 != decoy || s.Objs.DeletedList != shield || shield.DeletedAt != 1400 {
+						if shieldHP.Cur != 0 || !shield.Flags().Has(object.FlagDead|object.FlagDestroyed) || shield.Flags().Has(object.FlagEquipped) || shield.InvHolder != nil || target.InvFirstItem != decoy || decoy.InvNextItem != later || later.InvPrevItem != decoy || s.Objs.DeletedList != shield || shield.DeletedAt != 1400 {
 							t.Fatal("lethal production shield wear did not dequip/unlink/queue deletion")
 						}
 						if ud.AIStackInd != 0 || ud.AIStack[0].Type() != ai.ACTION_GUARD || !s.AI.StackChanged || ud.Field1 != math.Float32bits(0.25) || ud.DetailedPathCount != 0 || ud.DetailedPathIndex != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.Field120_1 != 0 || ud.Field120_2 != 0 || ud.Field120_3 != 0 || ud.Field124 != 1400 || ud.Field137 != 1400 {
@@ -229,7 +229,7 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 					missile.Direction1, missile.VelVec, missile.NewPos = 128, types.Pointf{X: -4}, types.Pointf{}
 					if target.CallDamage(source, missile, 8, typ) || npcHP.Cur != 60 || blockAudio != 3 ||
 						ud.AIStackInd != 1 || s.AI.StackChanged || s.Objs.DeletedList != shield ||
-						target.InvFirstItem != decoy || decoy.InvNextItem != later || later.Field125 != decoy {
+						target.InvFirstItem != decoy || decoy.InvNextItem != later || later.InvPrevItem != decoy {
 						t.Fatal("production nil-item shield wear changed HP/action/inventory/deletion")
 					}
 					t.Logf("registered NPC shield: target=%p missile=%p shield=%p type=%d HP=60->60 durability=3->1->0 action=BLOCK_ATTACK->GUARD; post-unlink nil-item wear preserves HP/action", target, missile, shield, typ)

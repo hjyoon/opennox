@@ -66,7 +66,7 @@ func TestCleansingFlameCastNativeEntry52D5C0(t *testing.T) {
 	defer freeLast()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	second.Field129, firstOwned.TypeInd, firstOwned.Field128, lastOwned.TypeInd = firstOwned, 77, lastOwned, 321
+	second.OwnedFirst, firstOwned.TypeInd, firstOwned.OwnedNext, lastOwned.TypeInd = firstOwned, 77, lastOwned, 321
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(second), unsafe.Pointer(firstOwned), unsafe.Pointer(lastOwned), unsafe.Pointer(arg)} {
 			if uintptr(ptr) <= math.MaxUint32 {

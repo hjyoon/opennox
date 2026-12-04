@@ -36,8 +36,8 @@ func TestDropOwnedCrowns4ED050NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantType},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"CrownUpdateData size", unsafe.Sizeof(CrownUpdateData{}), wantCrownUpdateSize},
 		{"CrownUpdateData.PickupTarget", unsafe.Offsetof(CrownUpdateData{}.PickupTarget), wantPickupTarget},
@@ -57,9 +57,9 @@ func TestDropOwnedCrownsNative4ED050UsesCachedUpdateAndLiveNext(t *testing.T) {
 	secondData := &CrownUpdateData{}
 	second := &Object{TypeInd: 9, UpdateData: unsafe.Pointer(secondData)}
 	stale := &Object{TypeInd: 7, UpdateData: unsafe.Pointer(&CrownUpdateData{})}
-	first := &Object{TypeInd: 7, Field128: stale, UpdateData: unsafe.Pointer(firstData)}
-	other := &Object{TypeInd: 6, Field128: first}
-	owner := &Object{PosVec: types.Pointf{X: 12.5, Y: -7.25}, Field129: other}
+	first := &Object{TypeInd: 7, OwnedNext: stale, UpdateData: unsafe.Pointer(firstData)}
+	other := &Object{TypeInd: 6, OwnedNext: first}
+	owner := &Object{PosVec: types.Pointf{X: 12.5, Y: -7.25}, OwnedFirst: other}
 	drops := 0
 
 	dropOwnedCrownsNative4ED050(owner, target, dropOwnedCrownsNativeDeps4ED050{
@@ -79,7 +79,7 @@ func TestDropOwnedCrownsNative4ED050UsesCachedUpdateAndLiveNext(t *testing.T) {
 			}
 			if crown == first {
 				first.UpdateData = unsafe.Pointer(replacement)
-				first.Field128 = second
+				first.OwnedNext = second
 				cache = uint32(second.TypeInd)
 			} else if crown != second {
 				t.Fatalf("unexpected dropped object %p", crown)
@@ -105,7 +105,7 @@ func TestDropOwnedCrowns4ED050ServerForwardsNativeRuntime(t *testing.T) {
 	target := &Object{}
 	update := &CrownUpdateData{}
 	crown := &Object{TypeInd: 0xffff, UpdateData: unsafe.Pointer(update)}
-	owner := &Object{Field129: crown}
+	owner := &Object{OwnedFirst: crown}
 	lookupCalls := 0
 	s.DropOwnedCrowns4ED050(owner, target, DropOwnedCrownsRuntime4ED050{
 		LoadCrownTypeCache: func() uint32 {

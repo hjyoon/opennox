@@ -39,7 +39,7 @@ type e2eTelekinesisFixture struct {
 
 func (f *e2eTelekinesisFixture) hands() []*server.Object {
 	var out []*server.Object
-	for unit, remaining := f.host.Field129, 4096; unit != nil; unit, remaining = unit.Field128, remaining-1 {
+	for unit, remaining := f.host.OwnedFirst, 4096; unit != nil; unit, remaining = unit.OwnedNext, remaining-1 {
 		if remaining == 0 {
 			e2eError(fmt.Errorf("Telekinesis owned list did not terminate"))
 			return nil
@@ -161,7 +161,7 @@ func (f *e2eTelekinesisFixture) observeSound(id sound.ID, kind int, target *serv
 			return
 		}
 		projectiles := 0
-		for obj, remaining := f.caster.Field129, 4096; obj != nil; obj, remaining = obj.Field128, remaining-1 {
+		for obj, remaining := f.caster.OwnedFirst, 4096; obj != nil; obj, remaining = obj.OwnedNext, remaining-1 {
 			if remaining == 0 {
 				e2eError(fmt.Errorf("Telekinesis NPC projectile list did not terminate"))
 				return

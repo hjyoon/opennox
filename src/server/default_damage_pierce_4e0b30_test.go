@@ -115,7 +115,7 @@ func TestDefaultDamageWorld4E0B30PiercePlayerDefenseTail(t *testing.T) {
 	live := &PlayerUpdateData{Player: old.Player, State: PlayerState13}
 	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier, nil}})}
-	target.InvFirstItem, target.Field129 = armor, &Object{TypeInd: 77, ObjOwner: target}
+	target.InvFirstItem, target.OwnedFirst = armor, &Object{TypeInd: 77, ObjOwner: target}
 	target.Buffs = 1<<defaultDamageShieldEnchant4E0B30 | 1<<defaultDamageShockEnchant4E0B30
 	source.Buffs = 1 << damageVampirismEnchant4E0B30
 	var events []string
@@ -257,7 +257,7 @@ func TestDefaultDamageWorld4E0B30PierceMissingServicesBeforeMutation(t *testing.
 			r.ShieldReduce = nil
 		}},
 		{"GameBall", func(v *Object, r *DefaultDamageWorldRuntime4E0B30) {
-			v.Field129 = &Object{TypeInd: 77, ObjOwner: v}
+			v.OwnedFirst = &Object{TypeInd: 77, ObjOwner: v}
 			r.GameBallType = 77
 		}},
 	} {

@@ -718,11 +718,11 @@ type Object struct {
 	CarryCapacity  uint16                     // 122, 490
 	InvHolder      *Object                    // 123, 492
 	InvNextItem    *Object                    // 124, 496
-	Field125       *Object                    // 125, 500, TODO: an Object*? see 4ED0C0
+	InvPrevItem    *Object                    // PE32 offset 500. Previous inventory item, relinked at 004ED213.
 	InvFirstItem   *Object                    // 126, 504
 	ObjOwner       *Object                    // 127, 508
-	Field128       *Object                    // 128, 512
-	Field129       *Object                    // 129, 516
+	OwnedNext      *Object                    // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
+	OwnedFirst     *Object                    // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
 	Obj130         *Object                    // 130, 520
 	Field131       uint32                     // 131, 524
 	Pos132         types.Pointf               // 132, 528
@@ -921,12 +921,12 @@ func (obj *Object) CountInventory(filter func(it *Object) bool) int {
 	return cnt
 }
 
-func (obj *Object) NextOwned512() *Object {
-	return obj.Field128
+func (obj *Object) NextOwned() *Object {
+	return obj.OwnedNext
 }
 
-func (obj *Object) FirstOwned516() *Object {
-	return obj.Field129
+func (obj *Object) FirstOwned() *Object {
+	return obj.OwnedFirst
 }
 
 func (obj *Object) stringAs(typ string) string {
@@ -2086,9 +2086,9 @@ func (obj *Object) HasEquipment(item *Object) bool {
 	return item.Flags().Has(object.FlagEquipped)
 }
 
-func (obj *Object) GetOwned516() []*Object {
+func (obj *Object) OwnedObjects() []*Object {
 	var out []*Object
-	for p := obj.FirstOwned516(); p != nil; p = p.NextOwned512() {
+	for p := obj.FirstOwned(); p != nil; p = p.NextOwned() {
 		out = append(out, p)
 	}
 	return out
@@ -2150,7 +2150,7 @@ func (obj *Object) dump() *debugObject {
 		euip = append(euip, it.dump())
 	}
 	var f516 []*debugObject
-	for _, it := range obj.GetOwned516() {
+	for _, it := range obj.OwnedObjects() {
 		f516 = append(f516, it.dump())
 	}
 	return &debugObject{

@@ -57,7 +57,7 @@ func TestScriptMakeFriendly516720PreservesNativeOwnerAssignment(t *testing.T) {
 	flags := unit.ObjFlags
 	ns := s.noxScriptP()
 	ns.MakeFriendly(ns.toObj(unit))
-	if unit.ObjSubClass != 0x182 || unit.ObjFlags != flags || unit.ObjOwner != host || host.FirstOwned516() != unit || update.CurrentEnemy != nil {
-		t.Fatalf("MakeFriendly: subclass=%#x flags=%#x owner=%p first-owned=%p enemy=%p", uint32(unit.ObjSubClass), uint32(unit.ObjFlags), unit.ObjOwner, host.FirstOwned516(), update.CurrentEnemy)
+	if unit.ObjSubClass != 0x182 || unit.ObjFlags != flags || unit.ObjOwner != host || host.FirstOwned() != unit || update.CurrentEnemy != nil {
+		t.Fatalf("MakeFriendly: subclass=%#x flags=%#x owner=%p first-owned=%p enemy=%p", uint32(unit.ObjSubClass), uint32(unit.ObjFlags), unit.ObjOwner, host.FirstOwned(), update.CurrentEnemy)
 	}
 }

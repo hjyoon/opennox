@@ -158,7 +158,7 @@ func (f *e2ePoisonFixture) beginCast() {
 }
 
 func (f *e2ePoisonFixture) observeProjectile() {
-	for obj := f.caster.Field129; obj != nil; obj = obj.Field128 {
+	for obj := f.caster.OwnedFirst; obj != nil; obj = obj.OwnedNext {
 		if obj.ObjectTypeC().ID() != "Magic" || obj.Flags().Has(object.FlagDestroyed) {
 			continue
 		}

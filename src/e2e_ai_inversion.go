@@ -53,7 +53,7 @@ func e2eAIInversionReflection(missile, attacker, defender *server.Object, wire u
 }
 
 func e2eAIInversionOwned(owner, missile *server.Object) bool {
-	for it, remaining := owner.Field129, 4096; it != nil && remaining > 0; it, remaining = it.Field128, remaining-1 {
+	for it, remaining := owner.OwnedFirst, 4096; it != nil && remaining > 0; it, remaining = it.OwnedNext, remaining-1 {
 		if it == missile {
 			return true
 		}

@@ -290,7 +290,7 @@ func TestDefaultDamageWorld4E0B30LateDefendLiveGameBallGuard(t *testing.T) {
 			}
 			r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 			r.ApplyLateDefend = func(*ModifierEff, *Object, *Object, *Object, *Object, int32, object.DamageType) int32 {
-				target.Field129 = &Object{TypeInd: 77}
+				target.OwnedFirst = &Object{TypeInd: 77}
 				return 30
 			}
 			var reason string

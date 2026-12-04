@@ -29,7 +29,7 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 	for _, isGlyph := range []bool{false, true} {
 		t.Run(fmt.Sprintf("glyph-%t", isGlyph), func(t *testing.T) {
 			second := burnCastAlloc52C3E0(t, Object{Field29: 123})
-			owner := burnCastAlloc52C3E0(t, Object{Field129: second})
+			owner := burnCastAlloc52C3E0(t, Object{OwnedFirst: second})
 			caster := burnCastAlloc52C3E0(t, Object{TypeInd: 12, PosVec: types.Ptf(10, 20)})
 			if isGlyph {
 				caster.TypeInd = 11

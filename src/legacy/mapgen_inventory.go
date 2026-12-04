@@ -24,10 +24,10 @@ type mapGenChoiceServices struct {
 }
 
 func mapGenAttachInventory522300(holder, item *server.Object) *server.Object {
-	item.Field125 = nil
+	item.InvPrevItem = nil
 	item.InvNextItem = holder.InvFirstItem
 	if head := holder.InvFirstItem; head != nil {
-		head.Field125 = item
+		head.InvPrevItem = item
 	}
 	holder.InvFirstItem = item
 	item.InvHolder = holder

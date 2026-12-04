@@ -180,7 +180,7 @@ func (f *e2eFireballUnitFixture) beginCast() {
 
 func (f *e2eFireballUnitFixture) observeProjectile() {
 	want := e2eFireballUnitType(f.actualLevel)
-	for obj := f.caster.Field129; obj != nil; obj = obj.Field128 {
+	for obj := f.caster.OwnedFirst; obj != nil; obj = obj.OwnedNext {
 		if obj.ObjectTypeC().ID() != want || obj.Flags().Has(object.FlagDestroyed) {
 			continue
 		}

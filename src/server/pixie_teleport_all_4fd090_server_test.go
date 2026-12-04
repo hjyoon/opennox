@@ -25,11 +25,11 @@ func TestPixieTeleportAllNative4FD090UsesNativePointersAndLiveSuccessor(t *testi
 	originalEndUpdate := &PixieUpdateData{}
 	originalEnd := &Object{TypeInd: pixieType, UpdateData: unsafe.Pointer(originalEndUpdate)}
 	replacement := &Object{TypeInd: pixieType + 1}
-	owner.Field129 = mismatch
-	mismatch.Field128 = dead
-	dead.Field128 = targeted
-	targeted.Field128 = eligible
-	eligible.Field128 = originalEnd
+	owner.OwnedFirst = mismatch
+	mismatch.OwnedNext = dead
+	dead.OwnedNext = targeted
+	targeted.OwnedNext = eligible
+	eligible.OwnedNext = originalEnd
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]uintptr{
@@ -56,7 +56,7 @@ func TestPixieTeleportAllNative4FD090UsesNativePointersAndLiveSuccessor(t *testi
 			if gotPixie != eligible || gotOwner != owner {
 				t.Fatalf("teleport = (%p, %p), want (%p, %p)", gotPixie, gotOwner, eligible, owner)
 			}
-			eligible.Field128 = replacement
+			eligible.OwnedNext = replacement
 		},
 	})
 	if typeIDLoads != 5 {
@@ -90,7 +90,7 @@ func TestPixieTeleportAllNative4FD090NilOwnerFaultsBeforeTypeLoad(t *testing.T) 
 
 func TestPixieTeleportAllNative4FD090NilUpdateDataFaultsBeforeTeleport(t *testing.T) {
 	pixie := &Object{TypeInd: 1}
-	owner := &Object{Field129: pixie}
+	owner := &Object{OwnedFirst: pixie}
 	typeIDLoads := 0
 	teleports := 0
 	defer func() {
@@ -110,7 +110,7 @@ func TestPixieTeleportAllNative4FD090NilUpdateDataFaultsBeforeTeleport(t *testin
 func TestPixieTeleportAll4FD090ServerMethodUsesNativeAdapter(t *testing.T) {
 	update := &PixieUpdateData{}
 	pixie := &Object{TypeInd: 7, UpdateData: unsafe.Pointer(update)}
-	owner := &Object{Field129: pixie}
+	owner := &Object{OwnedFirst: pixie}
 	called := false
 	new(Server).PixieTeleportAll4FD090(owner, func() uint32 { return 7 }, func(gotPixie, gotOwner *Object) {
 		called = true
@@ -150,8 +150,8 @@ func TestPixieTeleportAll4FD090NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantTypeInd},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"PixieUpdateData size", unsafe.Sizeof(PixieUpdateData{}), wantPixieUpdateSize},
 		{"PixieUpdateData.Target", unsafe.Offsetof(PixieUpdateData{}.Target), wantTarget},

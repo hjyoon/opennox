@@ -125,7 +125,7 @@ func objectMapReadWriteNative4F4530(
 				return object.InvNextItem
 			},
 			loadField129: func(object *server.Object) *server.Object {
-				return object.Field129
+				return object.OwnedFirst
 			},
 			loadTypeInd: func(object *server.Object) uint16 {
 				return object.TypeInd
@@ -137,7 +137,7 @@ func objectMapReadWriteNative4F4530(
 				return 0
 			},
 			loadField128: func(object *server.Object) *server.Object {
-				return object.Field128
+				return object.OwnedNext
 			},
 			rwI32: func(value int32) int32 {
 				return objectReadOldRWI32Native4F4170(cf, value)

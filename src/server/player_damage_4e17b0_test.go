@@ -590,7 +590,7 @@ func TestPlayerDamageNative4E17B0SentryGlobeGameBallFailsClosed(t *testing.T) {
 		gameBallType = uint16(0x52)
 	)
 	sentry := &Object{TypeInd: sentryType, ObjClass: object.ClassSimple | object.ClassImmobile}
-	target.Field129 = &Object{TypeInd: gameBallType}
+	target.OwnedFirst = &Object{TypeInd: gameBallType}
 	beforeTarget := *target
 	beforeUpdate := *target.UpdateDataPlayer()
 	var reason string

@@ -103,12 +103,12 @@ func TestE2EAIInversionReflectionIdentityAndNativeFields(t *testing.T) {
 
 func TestE2EAIInversionOwnerList(t *testing.T) {
 	first, missile, absent := new(server.Object), new(server.Object), new(server.Object)
-	first.Field128 = missile
-	owner := &server.Object{Field129: first}
+	first.OwnedNext = missile
+	owner := &server.Object{OwnedFirst: first}
 	if !e2eAIInversionOwned(owner, first) || !e2eAIInversionOwned(owner, missile) || e2eAIInversionOwned(owner, absent) {
 		t.Fatal("native owner chain identity mismatch")
 	}
-	missile.Field128 = first
+	missile.OwnedNext = first
 	if e2eAIInversionOwned(owner, absent) {
 		t.Fatal("absent object accepted in malformed cyclic owner chain")
 	}

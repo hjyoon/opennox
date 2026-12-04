@@ -143,10 +143,10 @@ func TestFumbleCastNativeInventorySavedNextAndLiveTarget52C060(t *testing.T) {
 func TestFumbleCastLiveOwnedTargetAndBallOrder52C060(t *testing.T) {
 	marker := &Object{}
 	secondBall := &Object{TypeInd: 7}
-	ball := &Object{TypeInd: 7, ObjFlags: object.Flags(0xffffffff), Obj130: marker, Field128: secondBall}
-	wrong := &Object{TypeInd: 8, Field128: ball}
+	ball := &Object{TypeInd: 7, ObjFlags: object.Flags(0xffffffff), Obj130: marker, OwnedNext: secondBall}
+	wrong := &Object{TypeInd: 8, OwnedNext: ball}
 	target := &Object{ObjClass: object.ClassPlayer}
-	ownedTarget := &Object{Field129: wrong, PosVec: types.Ptf(1, 2)}
+	ownedTarget := &Object{OwnedFirst: wrong, PosVec: types.Ptf(1, 2)}
 	audioTarget := &Object{}
 	finalTarget := &Object{}
 	arg := &SpellAcceptArg{Obj: target}
@@ -170,7 +170,7 @@ func TestFumbleCastLiveOwnedTargetAndBallOrder52C060(t *testing.T) {
 		if obj != ball || pos != ownedTarget.PosVec || force != 100 || obj.Obj130 != marker || obj.ObjFlags != object.Flags(0xffffffff) {
 			t.Fatal("ball force used wrong target/position or changed unrelated fields")
 		}
-		ball.Field128 = nil // Match ends the scan; no next-owned dereference.
+		ball.OwnedNext = nil // Match ends the scan; no next-owned dereference.
 	}
 	h.clearOwner = func(obj *Object) {
 		events = append(events, "clear-owner")
@@ -214,7 +214,7 @@ func TestFumbleCastWholeTypeCacheAndZeroRetry52C060(t *testing.T) {
 		t.Run(fmt.Sprintf("%08x/%08x/%04x", tc.cache, tc.lookup, tc.kind), func(t *testing.T) {
 			cache := tc.cache
 			ball := &Object{TypeInd: tc.kind}
-			target := &Object{ObjClass: object.ClassPlayer, Field129: ball}
+			target := &Object{ObjClass: object.ClassPlayer, OwnedFirst: ball}
 			var events []string
 			h := fumbleTestDeps52C060(&events)
 			lookups, stores := 0, 0
@@ -335,7 +335,7 @@ func TestFumbleCastServiceFaultPrefixes52C060(t *testing.T) {
 			t.Run(fmt.Sprintf("%s/fault-%d", tc.name, stop), func(t *testing.T) {
 				item := &Object{ObjClass: object.Class(0x1000), ObjFlags: object.Flags(0x100)}
 				ball := &Object{TypeInd: 7}
-				target := &Object{ObjClass: object.Class(tc.class), ObjSubClass: object.SubClass(tc.sub), InvFirstItem: item, Field129: ball}
+				target := &Object{ObjClass: object.Class(tc.class), ObjSubClass: object.SubClass(tc.sub), InvFirstItem: item, OwnedFirst: ball}
 				var events []string
 				event := func(name string) {
 					events = append(events, name)
@@ -393,9 +393,9 @@ func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 		objects[i] = obj
 	}
 	target, wrong, ball, secondBall, marker := objects[0], objects[1], objects[2], objects[3], objects[4]
-	*target = Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(5, 7), Field129: wrong}
-	*wrong = Object{TypeInd: 9, Field128: ball}
-	*ball = Object{TypeInd: 0x2468, ObjOwner: target, Field128: secondBall, ObjFlags: object.Flags(0xffffffff), Obj130: marker, serverHandle: s.handle}
+	*target = Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(5, 7), OwnedFirst: wrong}
+	*wrong = Object{TypeInd: 9, OwnedNext: ball}
+	*ball = Object{TypeInd: 0x2468, ObjOwner: target, OwnedNext: secondBall, ObjFlags: object.Flags(0xffffffff), Obj130: marker, serverHandle: s.handle}
 	*secondBall = Object{TypeInd: 0x2468, ObjOwner: target}
 	arg, freeArg := alloc.NewHigh(SpellAcceptArg{})
 	t.Cleanup(freeArg)
@@ -415,7 +415,7 @@ func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 	if got != 1 || forces != 1 || *arg != before || *cache != 0x2468 || s.Types.fast.ball != 11 || s.Types.fast.winkGameBall4F7DF0 != 22 {
 		t.Fatalf("result/forces/arg/cache=%d/%d/%+v/%#x", got, forces, *arg, *cache)
 	}
-	if target.Field129 != wrong || wrong.Field128 != secondBall || ball.Field128 != secondBall || ball.ObjOwner != nil || secondBall.ObjOwner != target || ball.Obj130 != marker || ball.ObjFlags != object.Flags(0xffffffff) {
+	if target.OwnedFirst != wrong || wrong.OwnedNext != secondBall || ball.OwnedNext != secondBall || ball.ObjOwner != nil || secondBall.ObjOwner != target || ball.Obj130 != marker || ball.ObjFlags != object.Flags(0xffffffff) {
 		t.Fatal("wrong native owned-list release or unrelated ball mutation")
 	}
 	if len(s.Audio.delayedObj) != 2 {
@@ -436,7 +436,7 @@ func TestFumbleCastNativeObjectAndArgumentLayouts52C060(t *testing.T) {
 	got := []uintptr{
 		unsafe.Sizeof(Object{}), unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.ObjClass), unsafe.Offsetof(Object{}.ObjSubClass),
 		unsafe.Offsetof(Object{}.ObjFlags), unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.InvNextItem), unsafe.Offsetof(Object{}.InvFirstItem),
-		unsafe.Offsetof(Object{}.Field128), unsafe.Offsetof(Object{}.Field129), unsafe.Sizeof(SpellAcceptArg{}), unsafe.Offsetof(SpellAcceptArg{}.Obj), unsafe.Offsetof(SpellAcceptArg{}.Pos),
+		unsafe.Offsetof(Object{}.OwnedNext), unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Sizeof(SpellAcceptArg{}), unsafe.Offsetof(SpellAcceptArg{}.Obj), unsafe.Offsetof(SpellAcceptArg{}.Pos),
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("native layout=%v, want %v", got, want)

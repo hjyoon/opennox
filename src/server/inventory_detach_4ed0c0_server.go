@@ -76,7 +76,7 @@ func detachInventoryNative4ED0C0(
 		protectItem:     deps.protectItem,
 		npcSetItemEquip: deps.npcSetItemEquip,
 		loadInventoryPrev: func(item *Object) *Object {
-			return item.Field125
+			return item.InvPrevItem
 		},
 		loadInventoryNext: func(item *Object) *Object {
 			return item.InvNextItem
@@ -85,7 +85,7 @@ func detachInventoryNative4ED0C0(
 			item.InvNextItem = next
 		},
 		storeInventoryPrev: func(item, previous *Object) {
-			item.Field125 = previous
+			item.InvPrevItem = previous
 		},
 		loadInventoryFirst: func(owner *Object) *Object {
 			return owner.InvFirstItem

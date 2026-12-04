@@ -233,7 +233,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargePreflight(t *testing.T) {
 		{"hurt service", "missing player hurt-state service", func(_, _ *Object, r *PlayerDamageRuntime4E17B0) { r.PlayerSetState = nil }},
 		{"GameBall drop", "GameBall drop", func(target, _ *Object, r *PlayerDamageRuntime4E17B0) {
 			r.GameBallType = 77
-			target.Field129 = &Object{TypeInd: 77}
+			target.OwnedFirst = &Object{TypeInd: 77}
 		}},
 		{"Vampirism", "missing Vampirism service", func(_, source *Object, _ *PlayerDamageRuntime4E17B0) {
 			source.Buffs |= 1 << damageVampirismEnchant4E0B30

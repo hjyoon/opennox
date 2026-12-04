@@ -67,7 +67,7 @@ func luaCompatGuardNew(t *testing.T) *luaCompatGuardFixture {
 	t.Cleanup(freeID)
 	f.unit.IDPtr, f.unit.UpdateData = unsafe.Pointer(id), unsafe.Pointer(f.update)
 	f.unit.ObjClass, f.unit.ObjFlags = object.ClassMonster, object.FlagEnabled
-	f.unit.ObjOwner, f.unit.Field129 = f.owner, f.other
+	f.unit.ObjOwner, f.unit.OwnedFirst = f.owner, f.other
 	f.unit.TypeInd = 0x1234
 	f.unit.PosVec, f.unit.Direction2 = types.Ptf(41.25, -82.5), server.Dir16(0x1357)
 	f.s.Objs.List = f.unit

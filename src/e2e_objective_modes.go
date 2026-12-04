@@ -317,7 +317,7 @@ func (sc *e2eScenario) AssertFlagballCarried(name string) {
 		player := noxServer.Players.HostUnit()
 		update := (*server.GameBallUpdateData4EA800)(ball.UpdateData)
 		owned := false
-		for obj := player.FirstOwned516(); obj != nil; obj = obj.NextOwned512() {
+		for obj := player.FirstOwned(); obj != nil; obj = obj.NextOwned() {
 			if obj == ball {
 				owned = true
 				break

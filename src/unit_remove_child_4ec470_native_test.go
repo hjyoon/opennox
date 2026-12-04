@@ -26,8 +26,8 @@ func TestUnitRemoveChildNativeLayouts4EC470(t *testing.T) {
 	got := layout{
 		objectSize: unsafe.Sizeof(server.Object{}),
 		owner:      unsafe.Offsetof(server.Object{}.ObjOwner),
-		nextOwned:  unsafe.Offsetof(server.Object{}.Field128),
-		firstOwned: unsafe.Offsetof(server.Object{}.Field129),
+		nextOwned:  unsafe.Offsetof(server.Object{}.OwnedNext),
+		firstOwned: unsafe.Offsetof(server.Object{}.OwnedFirst),
 	}
 	if got != want {
 		t.Fatalf("native layout = %+v, want %+v", got, want)
@@ -38,13 +38,13 @@ func TestUnitRemoveChildNative4EC470ClearsWholeOwnedList(t *testing.T) {
 	foreignOwner := &server.Object{}
 	first := &server.Object{ObjOwner: foreignOwner}
 	second := &server.Object{}
-	parent := &server.Object{Field129: first}
-	first.Field128 = second
+	parent := &server.Object{OwnedFirst: first}
+	first.OwnedNext = second
 
 	unitRemoveChild4EC470(parent)
-	if parent.Field129 != nil || first.ObjOwner != nil || first.Field128 != nil || second.ObjOwner != nil || second.Field128 != nil {
+	if parent.OwnedFirst != nil || first.ObjOwner != nil || first.OwnedNext != nil || second.ObjOwner != nil || second.OwnedNext != nil {
 		t.Fatalf("links were not cleared: parent=%p first=(%p,%p) second=(%p,%p)",
-			parent.Field129, first.ObjOwner, first.Field128, second.ObjOwner, second.Field128)
+			parent.OwnedFirst, first.ObjOwner, first.OwnedNext, second.ObjOwner, second.OwnedNext)
 	}
 	unitRemoveChild4EC470(parent)
 	unitRemoveChild4EC470(nil)
@@ -53,11 +53,11 @@ func TestUnitRemoveChildNative4EC470ClearsWholeOwnedList(t *testing.T) {
 func TestUnitRemoveChildNative4EC470SelfCycle(t *testing.T) {
 	parent := &server.Object{}
 	child := &server.Object{ObjOwner: parent}
-	parent.Field129 = child
-	child.Field128 = child
+	parent.OwnedFirst = child
+	child.OwnedNext = child
 
 	unitRemoveChild4EC470(parent)
-	if parent.Field129 != nil || child.ObjOwner != nil || child.Field128 != nil {
-		t.Fatalf("self-cycle links = parent %p owner %p next %p", parent.Field129, child.ObjOwner, child.Field128)
+	if parent.OwnedFirst != nil || child.ObjOwner != nil || child.OwnedNext != nil {
+		t.Fatalf("self-cycle links = parent %p owner %p next %p", parent.OwnedFirst, child.ObjOwner, child.OwnedNext)
 	}
 }

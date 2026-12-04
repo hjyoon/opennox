@@ -108,7 +108,7 @@ func TestSentryGlobeSendToPlayer511100PacketAndDisabledReset(t *testing.T) {
 	disabled := sentryGlobeTestObject510E60(disabledData)
 	disabled.ObjFlags = object.FlagMarked
 	visible.InvNextItem = disabled
-	disabled.Field125 = visible
+	disabled.InvPrevItem = visible
 
 	nl := netlist.New()
 	nl.Init()

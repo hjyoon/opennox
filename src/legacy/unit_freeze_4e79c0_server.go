@@ -63,10 +63,10 @@ func unitFreezeNativeHooks4E79C0(gate *uint32, deps unitFreezeNativeDeps4E79C0) 
 		raiseZero:     deps.raiseZero,
 		resetPaths:    deps.resetPaths,
 		firstOwned: func(obj *server.Object) *server.Object {
-			return obj.FirstOwned516()
+			return obj.FirstOwned()
 		},
 		nextOwned: func(obj *server.Object) *server.Object {
-			return obj.NextOwned512()
+			return obj.NextOwned()
 		},
 		monsterStatus: func(obj *server.Object) (byte, bool) {
 			loadByte := byte(uintptr(obj.UpdateData))

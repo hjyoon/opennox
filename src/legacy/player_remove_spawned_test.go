@@ -33,9 +33,9 @@ func TestPlayerRemoveSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 			missile := &server.Object{ObjClass: object.ClassMissile, TypeInd: 10}
 			disallowed := &server.Object{ObjClass: object.ClassSimple, TypeInd: 11}
 			allowed := &server.Object{ObjClass: object.ClassSimple, TypeInd: 12}
-			missile.Field128 = disallowed
-			disallowed.Field128 = allowed
-			owner.Field129 = missile
+			missile.OwnedNext = disallowed
+			disallowed.OwnedNext = allowed
+			owner.OwnedFirst = missile
 
 			names := map[*server.Object]string{
 				missile:    "missile",
@@ -57,7 +57,7 @@ func TestPlayerRemoveSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 				},
 				delayedDelete: func(unit *server.Object) {
 					events = append(events, "delete:"+names[unit])
-					unit.Field128 = nil // The original saves the next owned link before deletion.
+					unit.OwnedNext = nil // The original saves the next owned link before deletion.
 				},
 			}
 			hooks.firstObject = func() *server.Object {
@@ -82,7 +82,7 @@ func TestPlayerRemoveSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 			if fmt.Sprint(events) != fmt.Sprint(want) {
 				t.Fatalf("events: got %v, want %v", events, want)
 			}
-			if owner.Field129 != missile || allowed.Field128 != nil {
+			if owner.OwnedFirst != missile || allowed.OwnedNext != nil {
 				t.Fatal("cleanup changed state outside the delayed-delete callbacks")
 			}
 		})
@@ -136,8 +136,8 @@ func TestPlayerRemoveConjurerSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 	item2 := &server.Object{}
 	item1.InvNextItem = item2
 	monitored.InvFirstItem = item1
-	monitored.Field128 = unmonitored
-	owner.Field129 = monitored
+	monitored.OwnedNext = unmonitored
+	owner.OwnedFirst = monitored
 
 	names := map[*server.Object]string{
 		monitored:   "monitored",
@@ -163,7 +163,7 @@ func TestPlayerRemoveConjurerSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 				unit.InvNextItem = nil // The original saves the next inventory link first.
 			}
 			if unit == monitored {
-				unit.Field128 = nil // The original saves the next owned link first.
+				unit.OwnedNext = nil // The original saves the next owned link first.
 			}
 		},
 	}

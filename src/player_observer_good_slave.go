@@ -49,7 +49,7 @@ func playerObserverFindGoodSlave2_4EC3E0(owner *server.Object) *server.Object {
 		*server.MonsterUpdateData,
 	]{
 		loadFirstOwned: func(owner *server.Object) *server.Object {
-			return owner.Field129
+			return owner.OwnedFirst
 		},
 		loadClassByte: func(candidate *server.Object) uint8 {
 			return uint8(candidate.ObjClass)
@@ -61,7 +61,7 @@ func playerObserverFindGoodSlave2_4EC3E0(owner *server.Object) *server.Object {
 			return uint8(data.StatusFlags)
 		},
 		loadNextOwned: func(candidate *server.Object) *server.Object {
-			return candidate.Field128
+			return candidate.OwnedNext
 		},
 	})
 }
@@ -75,7 +75,7 @@ func playerObserverFindGoodSlave_4EC420(current *server.Object) *server.Object {
 			return current.ObjOwner
 		},
 		loadNextOwned: func(obj *server.Object) *server.Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		loadClassByte: func(candidate *server.Object) uint8 {
 			return uint8(candidate.ObjClass)

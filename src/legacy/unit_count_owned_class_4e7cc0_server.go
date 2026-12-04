@@ -4,13 +4,13 @@ import "github.com/opennox/opennox/v1/server"
 
 var countOwnedClassNativeHooks4E7CC0 = countOwnedClassHooks4E7CC0[*server.Object]{
 	loadFirst: func(owner *server.Object) *server.Object {
-		return owner.Field129
+		return owner.OwnedFirst
 	},
 	loadClass: func(obj *server.Object) uint32 {
 		return uint32(obj.ObjClass)
 	},
 	loadNext: func(obj *server.Object) *server.Object {
-		return obj.Field128
+		return obj.OwnedNext
 	},
 }
 

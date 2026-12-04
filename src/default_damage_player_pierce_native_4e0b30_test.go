@@ -79,7 +79,7 @@ func TestDefaultDamagePlayerPierceNative4E0B30HPAndOwnerReport(t *testing.T) {
 				playerUD.Player, playerUD.State, player.PlayerInd = player, server.PlayerState13, 7
 				// Also prove an owned unit's real HP wire report. GameplayFlag1
 				// admits this ranged self-owned hit, as in the original prefix.
-				target.ObjOwner, source.Field129, target.NetCode = source, target, 0x1234
+				target.ObjOwner, source.OwnedFirst, target.NetCode = source, target, 0x1234
 				arrow.TypeInd, arrow.ObjClass, arrow.ObjSubClass, arrow.ObjFlags = 529, object.Class(0x05200001), 0x10, 0
 				arrow.InitData = unsafe.Pointer(weaponInit)
 				if pure {

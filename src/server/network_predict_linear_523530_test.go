@@ -44,7 +44,7 @@ func TestPredictLinear523530PacketAndLiveTraversal(t *testing.T) {
 				}
 				events = append(events, "send1")
 				*obj = Object{} // The packet is a snapshot, not rebuilt per recipient.
-				u1.Field128 = u2
+				u1.OwnedNext = u2
 				p2.PlayerInd = 31
 			} else {
 				if index != 31 {
@@ -59,7 +59,7 @@ func TestPredictLinear523530PacketAndLiveTraversal(t *testing.T) {
 			} else {
 				events = append(events, "next2")
 			}
-			return unit.Field128
+			return unit.OwnedNext
 		},
 	})
 	if got != 0 || !reflect.DeepEqual(events, []string{"code", "first", "send1", "next1", "send2", "next2"}) {

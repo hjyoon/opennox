@@ -36,7 +36,7 @@ func TestInventoryPutExport4F3070PreservesNativePointers(t *testing.T) {
 	defer freeOldPrevious()
 
 	owner.InvFirstItem = oldHead
-	item.Field125 = oldPrevious
+	item.InvPrevItem = oldPrevious
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for index, pointer := range []unsafe.Pointer{
 			unsafe.Pointer(owner),
@@ -51,11 +51,11 @@ func TestInventoryPutExport4F3070PreservesNativePointers(t *testing.T) {
 	}
 
 	inventoryPutExportCall4F3070(owner, item, -1)
-	if owner.InvFirstItem != item || item.Field125 != nil || item.InvNextItem != oldHead {
-		t.Fatalf("inventory links = head %p previous %p next %p", owner.InvFirstItem, item.Field125, item.InvNextItem)
+	if owner.InvFirstItem != item || item.InvPrevItem != nil || item.InvNextItem != oldHead {
+		t.Fatalf("inventory links = head %p previous %p next %p", owner.InvFirstItem, item.InvPrevItem, item.InvNextItem)
 	}
-	if oldHead.Field125 != item || item.InvHolder != owner || item.ObjOwner != owner {
-		t.Fatalf("back-links = old previous %p holder %p owner %p", oldHead.Field125, item.InvHolder, item.ObjOwner)
+	if oldHead.InvPrevItem != item || item.InvHolder != owner || item.ObjOwner != owner {
+		t.Fatalf("back-links = old previous %p holder %p owner %p", oldHead.InvPrevItem, item.InvHolder, item.ObjOwner)
 	}
 	runtime.KeepAlive(owner)
 	runtime.KeepAlive(item)

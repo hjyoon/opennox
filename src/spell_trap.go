@@ -124,7 +124,7 @@ func setBomberSpells(u *server.Object, spells ...spell.ID) {
 
 func countBombers(u *server.Object) int {
 	cnt := 0
-	for it := u.FirstOwned516(); it != nil; it = it.NextOwned512() {
+	for it := u.FirstOwned(); it != nil; it = it.NextOwned() {
 		if it.Class().Has(object.ClassMonster) && it.SubClass().AsMonster().Has(object.MonsterBomber) {
 			cnt++
 		}

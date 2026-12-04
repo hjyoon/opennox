@@ -136,9 +136,9 @@ func TestMapRestoreOwned4DBA30Notifications(t *testing.T) {
 	}
 	ordinaryData := new(server.MonsterUpdateData)
 	ordinary := &server.Object{ScriptIDVal: 4, ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(ordinaryData)}
-	nonMonster.Field128 = summoned
-	summoned.Field128 = monitor
-	monitor.Field128 = ordinary
+	nonMonster.OwnedNext = summoned
+	summoned.OwnedNext = monitor
+	monitor.OwnedNext = ordinary
 
 	var events []string
 	mapRestoreOwned4DBA30(0xfe, nonMonster, mapRestoreOwnedHooks4DBA30{

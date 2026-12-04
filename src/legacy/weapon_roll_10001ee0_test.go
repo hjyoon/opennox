@@ -274,7 +274,7 @@ func TestWeaponRollNative10001EE0KeepsNativeObjectLinks(t *testing.T) {
 	current := &server.Object{}
 	target := &server.Object{}
 	update.EquippedWeapon = current
-	current.Field125 = target
+	current.InvPrevItem = target
 
 	if unsafe.Sizeof(uintptr(0)) > 4 {
 		for name, ptr := range map[string]unsafe.Pointer{

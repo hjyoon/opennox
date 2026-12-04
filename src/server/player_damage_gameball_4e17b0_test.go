@@ -14,7 +14,7 @@ func TestPlayerDamageNative4E17B0ChargeDropsGameBallBeforeShield(t *testing.T) {
 	target, source, runtime, _ := playerChargeFixture4E17B0(t)
 	target.UpdateDataPlayer().Field57 = 0
 	ball := &Object{TypeInd: 77, ObjOwner: target, ObjFlags: object.FlagNoCollide}
-	target.Field129 = ball
+	target.OwnedFirst = ball
 	runtime.GameBallType = 77
 	target.Buffs = 1 << playerDamageShieldEnchant4E17B0
 	var events []string
@@ -23,7 +23,7 @@ func TestPlayerDamageNative4E17B0ChargeDropsGameBallBeforeShield(t *testing.T) {
 			t.Fatal("GameBall tail arguments/order")
 		}
 		events = append(events, "drop")
-		victim.Field129 = nil
+		victim.OwnedFirst = nil
 		ball.ObjOwner = nil
 		ball.ObjFlags &^= object.FlagNoCollide
 	}
@@ -77,7 +77,7 @@ func TestPlayerDamageNative4E17B0GameBallUsesFinalDefaultDamage(t *testing.T) {
 				weapon = source
 			}
 			ball := &Object{TypeInd: 77, ObjOwner: target, ObjFlags: object.FlagNoCollide}
-			target.Field129 = ball
+			target.OwnedFirst = ball
 			r.GameBallType = 77
 			if tc.quest != 1 {
 				r.QuestMode = func() bool { return true }
@@ -97,7 +97,7 @@ func TestPlayerDamageNative4E17B0GameBallUsesFinalDefaultDamage(t *testing.T) {
 				}
 				if d >= 30 {
 					ball.ObjOwner = nil
-					target.Field129 = nil
+					target.OwnedFirst = nil
 				}
 			}
 			if tc.typ == object.DamageZapRay {
@@ -117,7 +117,7 @@ func TestPlayerDamageNative4E17B0GameBallNilSourceAdmission(t *testing.T) {
 	for _, damage := range []int32{4, 30} {
 		t.Run(fmt.Sprint(damage), func(t *testing.T) {
 			target, _, r, _ := playerChargeFixture4E17B0(t)
-			target.Field129 = &Object{TypeInd: 77}
+			target.OwnedFirst = &Object{TypeInd: 77}
 			r.GameBallType = 77
 			target.UpdateDataPlayer().Field76 = 19
 			called := false

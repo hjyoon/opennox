@@ -156,7 +156,7 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 }
 
 func playerDamageOwnsBallE2E(owner, ball *server.Object) bool {
-	for it := owner.Field129; it != nil; it = it.Field128 {
+	for it := owner.OwnedFirst; it != nil; it = it.OwnedNext {
 		if it == ball {
 			return true
 		}

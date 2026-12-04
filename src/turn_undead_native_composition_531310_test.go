@@ -219,8 +219,8 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 	if !bytes.Equal(raw(unsafe.Pointer(f), unsafe.Sizeof(*f)), raw(unsafe.Pointer(&expected), unsafe.Sizeof(expected))) {
 		t.Fatal("destroy changed duration record/canary")
 	}
-	allowedOffset := unsafe.Offsetof(sourceFrame{}.Object) + unsafe.Offsetof(server.Object{}.Field129)
-	allowedSize := unsafe.Sizeof(server.Object{}.Field129)
+	allowedOffset := unsafe.Offsetof(sourceFrame{}.Object) + unsafe.Offsetof(server.Object{}.OwnedFirst)
+	allowedSize := unsafe.Sizeof(server.Object{}.OwnedFirst)
 	for _, pair := range []struct {
 		source *sourceFrame
 		before []byte

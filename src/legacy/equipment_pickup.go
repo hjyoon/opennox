@@ -32,7 +32,7 @@ func weaponPickup53A720(owner, item *server.Object, report, equipReport int32) i
 	if equipmentPickupRulesAllowed() && sub409F40Native(2) != 0 {
 		duplicate := uint32(item.ObjSubClass)&0x82 == 0 && Sub_4E7EC0(owner, item) != 0
 		if uint32(item.ObjSubClass)&0x40 != 0 {
-			for owned := owner.Field129; owned != nil; owned = owned.Field128 {
+			for owned := owner.OwnedFirst; owned != nil; owned = owned.OwnedNext {
 				if owned.ObjClass.Has(object.ClassWeapon) && uint32(owned.ObjSubClass)&0x40 != 0 {
 					duplicate = true
 					break

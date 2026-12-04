@@ -32,8 +32,8 @@ func TestUnitSetOwnerNative4EC290Layout(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -44,7 +44,7 @@ func TestUnitSetOwnerNative4EC290Layout(t *testing.T) {
 
 func TestUnitSetOwnerNative4EC290UsesNativeFieldsAndCallbackOrder(t *testing.T) {
 	oldFirst := &Object{}
-	terminal := &Object{Field129: oldFirst}
+	terminal := &Object{OwnedFirst: oldFirst}
 	destroyed := &Object{ObjFlags: object.FlagDestroyed, ObjOwner: terminal}
 	obj := &Object{ObjClass: object.ClassMonster}
 	events := make([]string, 0, 2)
@@ -66,26 +66,26 @@ func TestUnitSetOwnerNative4EC290UsesNativeFieldsAndCallbackOrder(t *testing.T) 
 	if !reflect.DeepEqual(events, []string{"clear", "reset"}) {
 		t.Fatalf("events = %v", events)
 	}
-	if obj.ObjOwner != terminal || obj.Field128 != oldFirst || terminal.Field129 != obj {
-		t.Fatalf("ownership = owner %p next %p first %p", obj.ObjOwner, obj.Field128, terminal.Field129)
+	if obj.ObjOwner != terminal || obj.OwnedNext != oldFirst || terminal.OwnedFirst != obj {
+		t.Fatalf("ownership = owner %p next %p first %p", obj.ObjOwner, obj.OwnedNext, terminal.OwnedFirst)
 	}
 }
 
 func TestUnitSetOwner4EC290ServerBindingReplacesOwnedListEntry(t *testing.T) {
 	s := &Server{}
 	oldTail := &Object{}
-	oldOwner := &Object{Field129: nil}
-	obj := &Object{ObjOwner: oldOwner, Field128: oldTail}
-	oldOwner.Field129 = obj
+	oldOwner := &Object{OwnedFirst: nil}
+	obj := &Object{ObjOwner: oldOwner, OwnedNext: oldTail}
+	oldOwner.OwnedFirst = obj
 	newFirst := &Object{}
-	newOwner := &Object{Field129: newFirst}
+	newOwner := &Object{OwnedFirst: newFirst}
 
 	s.ObjSetOwner(newOwner, obj)
-	if oldOwner.Field129 != oldTail {
-		t.Fatalf("old owner first = %p, want %p", oldOwner.Field129, oldTail)
+	if oldOwner.OwnedFirst != oldTail {
+		t.Fatalf("old owner first = %p, want %p", oldOwner.OwnedFirst, oldTail)
 	}
-	if obj.ObjOwner != newOwner || obj.Field128 != newFirst || newOwner.Field129 != obj {
-		t.Fatalf("new ownership = owner %p next %p first %p", obj.ObjOwner, obj.Field128, newOwner.Field129)
+	if obj.ObjOwner != newOwner || obj.OwnedNext != newFirst || newOwner.OwnedFirst != obj {
+		t.Fatalf("new ownership = owner %p next %p first %p", obj.ObjOwner, obj.OwnedNext, newOwner.OwnedFirst)
 	}
 }
 
@@ -96,8 +96,8 @@ func TestUnitSetOwner4EC290ServerBindingSkipsDestroyedOwners(t *testing.T) {
 	obj := &Object{}
 
 	s.ObjSetOwner(destroyed, obj)
-	if obj.ObjOwner != terminal || terminal.Field129 != obj {
-		t.Fatalf("resolved ownership = owner %p first %p", obj.ObjOwner, terminal.Field129)
+	if obj.ObjOwner != terminal || terminal.OwnedFirst != obj {
+		t.Fatalf("resolved ownership = owner %p first %p", obj.ObjOwner, terminal.OwnedFirst)
 	}
 	s.ObjSetOwner(nil, nil)
 }

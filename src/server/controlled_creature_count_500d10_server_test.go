@@ -28,10 +28,10 @@ func TestControlledCreatureCountNative500D10Layout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubClass},
 		{"Object.ObjSubClass width", unsafe.Sizeof(Object{}.ObjSubClass), 4},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field128 width", unsafe.Sizeof(Object{}.Field128), unsafe.Sizeof(uintptr(0))},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
-		{"Object.Field129 width", unsafe.Sizeof(Object{}.Field129), unsafe.Sizeof(uintptr(0))},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field128 width", unsafe.Sizeof(Object{}.OwnedNext), unsafe.Sizeof(uintptr(0))},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
+		{"Object.Field129 width", unsafe.Sizeof(Object{}.OwnedFirst), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -44,9 +44,9 @@ func TestControlledCreatureCountNative500D10BindsLiveObjectLinks(t *testing.T) {
 	first := &Object{ObjSubClass: object.SubClass(object.MonsterSmall)}
 	second := &Object{ObjSubClass: object.SubClass(object.MonsterMedium)}
 	third := &Object{ObjSubClass: object.SubClass(0x80000000)}
-	owner := &Object{Field129: first}
-	first.Field128 = second
-	second.Field128 = third
+	owner := &Object{OwnedFirst: first}
+	first.OwnedNext = second
+	second.OwnedNext = third
 
 	var visited []*Object
 	got := controlledCreatureCountNative500D10(owner, func(gotOwner, unit *Object) bool {
@@ -95,9 +95,9 @@ func TestControlledCreatureCount500D10PublicBinding(t *testing.T) {
 		ObjClass: object.ClassMonster,
 		ObjOwner: owner, UpdateData: unsafe.Pointer(thirdUpdate),
 	}
-	owner.Field129 = first
-	first.Field128 = second
-	second.Field128 = third
+	owner.OwnedFirst = first
+	first.OwnedNext = second
+	second.OwnedNext = third
 
 	if got := owner.Nox_xxx_countControlledCreatures_500D10(); got != 7 {
 		t.Fatalf("count = %d, want 7", got)

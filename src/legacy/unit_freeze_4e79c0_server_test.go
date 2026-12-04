@@ -59,8 +59,8 @@ func TestUnitFreezeNative4E79C0OwnedMonsterTraversal(t *testing.T) {
 	child2 := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(child2Update)}
 	child3Update := &server.MonsterUpdateData{}
 	child3 := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(child3Update)}
-	root.Field129 = child1
-	child1.Field128 = child2
+	root.OwnedFirst = child1
+	child1.OwnedNext = child2
 
 	gate := uint32(0)
 	var events []string
@@ -72,7 +72,7 @@ func TestUnitFreezeNative4E79C0OwnedMonsterTraversal(t *testing.T) {
 		pushIdle: func(obj *server.Object) byte {
 			events = append(events, "push")
 			if obj == child1 {
-				child1.Field128 = child3
+				child1.OwnedNext = child3
 			}
 			return 0x55
 		},

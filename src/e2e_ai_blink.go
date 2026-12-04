@@ -44,13 +44,13 @@ func e2eAIBlinkWake(target *server.Object) *server.Object {
 	if target == nil {
 		return nil
 	}
-	obj := target.Field129
+	obj := target.OwnedFirst
 	for count := 0; obj != nil && count < 4096; count++ {
 		if obj.ObjOwner == target && !obj.Flags().Has(object.FlagDestroyed) &&
 			obj.CollideData != nil && obj.ObjectTypeC().ID() == "TeleportWake" {
 			return obj
 		}
-		obj = obj.Field128
+		obj = obj.OwnedNext
 	}
 	return nil
 }

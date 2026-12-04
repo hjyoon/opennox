@@ -38,8 +38,8 @@ func TestObjectReadOldNativeLayout4F4170(t *testing.T) {
 		{name: "Field34", got: unsafe.Offsetof(server.Object{}.Field34), pe32: 136, wide: 140},
 		{name: "InvNextItem", got: unsafe.Offsetof(server.Object{}.InvNextItem), pe32: 496, wide: 528},
 		{name: "InvFirstItem", got: unsafe.Offsetof(server.Object{}.InvFirstItem), pe32: 504, wide: 544},
-		{name: "Field128", got: unsafe.Offsetof(server.Object{}.Field128), pe32: 512, wide: 560},
-		{name: "Field129", got: unsafe.Offsetof(server.Object{}.Field129), pe32: 516, wide: 568},
+		{name: "Field128", got: unsafe.Offsetof(server.Object{}.OwnedNext), pe32: 512, wide: 560},
+		{name: "Field129", got: unsafe.Offsetof(server.Object{}.OwnedFirst), pe32: 516, wide: 568},
 	}
 
 	wide := unsafe.Sizeof(uintptr(0)) == 8

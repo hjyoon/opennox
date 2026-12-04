@@ -2,7 +2,7 @@ package server
 
 var objectCountOwnedTypeHooks4E7C80 = countOwnedTypeHooks4E7C80[*Object]{
 	loadFirst: func(owner *Object) *Object {
-		return owner.Field129
+		return owner.OwnedFirst
 	},
 	loadType: func(obj *Object) uint16 {
 		return obj.TypeInd
@@ -11,7 +11,7 @@ var objectCountOwnedTypeHooks4E7C80 = countOwnedTypeHooks4E7C80[*Object]{
 		return uint8(obj.ObjFlags)
 	},
 	loadNext: func(obj *Object) *Object {
-		return obj.Field128
+		return obj.OwnedNext
 	},
 }
 

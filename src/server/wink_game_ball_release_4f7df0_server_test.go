@@ -34,8 +34,8 @@ func TestWinkGameBallReleaseNative4F7DF0Layout(t *testing.T) {
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantTypeInd},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 		{"Object.Obj130", unsafe.Offsetof(Object{}.Obj130), wantObj130},
 	}
 	for _, check := range checks {
@@ -52,8 +52,8 @@ func TestWinkGameBallReleaseNative4F7DF0PreservesPointersAndFieldOrder(t *testin
 		ObjFlags: object.Flags(0xa5b6c7ff),
 		Obj130:   marker,
 	}
-	wrong := &Object{TypeInd: 7, Field128: ball}
-	player := &Object{PosVec: types.Pointf{X: -12.5, Y: 33.25}, Field129: wrong}
+	wrong := &Object{TypeInd: 7, OwnedNext: ball}
+	player := &Object{PosVec: types.Pointf{X: -12.5, Y: 33.25}, OwnedFirst: wrong}
 	ball.ObjOwner = player
 
 	var pin runtime.Pinner
@@ -146,8 +146,8 @@ func TestWinkGameBallReleaseServer4F7DF0BindsServicesAndDedicatedCache(t *testin
 	s.Types.fast.flagPickupBallStart = 44
 
 	ball := &Object{TypeInd: 0x2468, ObjFlags: object.Flags(0xffffffff)}
-	wrong := &Object{TypeInd: 9, Field128: ball}
-	player := &Object{PosVec: types.Pointf{X: 5, Y: 7}, Field129: wrong}
+	wrong := &Object{TypeInd: 9, OwnedNext: ball}
+	player := &Object{PosVec: types.Pointf{X: 5, Y: 7}, OwnedFirst: wrong}
 	ball.ObjOwner = player
 	forces := 0
 	statuses := 0
@@ -178,8 +178,8 @@ func TestWinkGameBallReleaseServer4F7DF0BindsServicesAndDedicatedCache(t *testin
 			s.Types.fast.ball, s.Types.fast.flagCollideGameBall,
 			s.Types.fast.flagPickupGameBall, s.Types.fast.flagPickupBallStart)
 	}
-	if player.Field129 != wrong || wrong.Field128 != nil || ball.ObjOwner != nil {
-		t.Fatalf("owned list = head:%p next:%p owner:%p", player.Field129, wrong.Field128, ball.ObjOwner)
+	if player.OwnedFirst != wrong || wrong.OwnedNext != nil || ball.ObjOwner != nil {
+		t.Fatalf("owned list = head:%p next:%p owner:%p", player.OwnedFirst, wrong.OwnedNext, ball.ObjOwner)
 	}
 	if len(s.Audio.delayedObj) != 1 {
 		t.Fatalf("delayed audio count = %d, want 1", len(s.Audio.delayedObj))

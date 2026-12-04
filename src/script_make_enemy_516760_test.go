@@ -59,7 +59,7 @@ func TestScriptMakeEnemy516760PreservesNativeOwnerRemoval(t *testing.T) {
 	ns.MakeEnemy(ns.toObj(unit))
 	// The non-player owner avoids ClearOwner's separate monitored-player
 	// notification branch; MakeEnemy itself clears only Migrate, not Monitor.
-	if unit.ObjSubClass != 0x82 || unit.ObjFlags != flags || unit.ObjOwner != nil || owner.FirstOwned516() != nil || update.CurrentEnemy != nil {
-		t.Fatalf("MakeEnemy: subclass=%#x flags=%#x owner=%p first-owned=%p enemy=%p", uint32(unit.ObjSubClass), uint32(unit.ObjFlags), unit.ObjOwner, owner.FirstOwned516(), update.CurrentEnemy)
+	if unit.ObjSubClass != 0x82 || unit.ObjFlags != flags || unit.ObjOwner != nil || owner.FirstOwned() != nil || update.CurrentEnemy != nil {
+		t.Fatalf("MakeEnemy: subclass=%#x flags=%#x owner=%p first-owned=%p enemy=%p", uint32(unit.ObjSubClass), uint32(unit.ObjFlags), unit.ObjOwner, owner.FirstOwned(), update.CurrentEnemy)
 	}
 }

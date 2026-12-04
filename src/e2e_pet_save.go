@@ -177,7 +177,7 @@ func (sc *e2eScenario) AssertCampaignPetsReloaded(name string) {
 			return
 		}
 		owned := make(map[*server.Object]bool)
-		for obj := host.FirstOwned516(); obj != nil; obj = obj.NextOwned512() {
+		for obj := host.FirstOwned(); obj != nil; obj = obj.NextOwned() {
 			owned[obj] = true
 		}
 		// These are four pointer-free, 32-byte nox_gui_summon_records. Stock

@@ -52,7 +52,7 @@ type e2eToxicCloudFixture struct {
 
 func (f *e2eToxicCloudFixture) ownedClouds() []*server.Object {
 	var out []*server.Object
-	for obj, remaining := f.caster.Field129, 4096; obj != nil; obj, remaining = obj.Field128, remaining-1 {
+	for obj, remaining := f.caster.OwnedFirst, 4096; obj != nil; obj, remaining = obj.OwnedNext, remaining-1 {
 		if remaining == 0 {
 			e2eError(fmt.Errorf("Toxic Cloud owned list did not terminate"))
 			return nil

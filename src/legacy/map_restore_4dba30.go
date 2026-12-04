@@ -93,7 +93,7 @@ type mapRestoreOwnedHooks4DBA30 struct {
 }
 
 func mapRestoreOwned4DBA30(playerInd byte, first *server.Object, h mapRestoreOwnedHooks4DBA30) {
-	for owned := first; owned != nil; owned = owned.Field128 {
+	for owned := first; owned != nil; owned = owned.OwnedNext {
 		if !owned.Class().Has(object.ClassMonster) {
 			continue
 		}
@@ -151,7 +151,7 @@ func Sub_4DBA30(switchToSolo bool) {
 			})
 		}
 	}
-	mapRestoreOwned4DBA30(pl.PlayerInd, playerUnit.Field129, mapRestoreOwnedHooks4DBA30{
+	mapRestoreOwned4DBA30(pl.PlayerInd, playerUnit.OwnedFirst, mapRestoreOwnedHooks4DBA30{
 		reportAcquire: func(playerInd byte, obj *server.Object) {
 			Nox_xxx_netReportAcquireCreature_4D91A0(int(playerInd), obj)
 		},

@@ -56,7 +56,7 @@ func e2eFistInWorld(want *server.Object, wire uint32, scriptID int32) bool {
 
 func (f *e2eFistFixture) ownedFists() []*server.Object {
 	var out []*server.Object
-	for obj := f.unit.Field129; obj != nil; obj = obj.Field128 {
+	for obj := f.unit.OwnedFirst; obj != nil; obj = obj.OwnedNext {
 		typ := obj.ObjectTypeC()
 		if typ != nil && (typ.ID() == "SmallFist" || typ.ID() == "MediumFist" || typ.ID() == "LargeFist") {
 			out = append(out, obj)

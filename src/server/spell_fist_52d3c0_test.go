@@ -30,8 +30,8 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 	defer freeReplacement()
 	arg, freeArg := alloc.NewHigh(SpellAcceptArg{})
 	defer freeArg()
-	*owner = Object{Field129: ownA}
-	*ownA = Object{TypeInd: 101, Field128: ownB}
+	*owner = Object{OwnedFirst: ownA}
+	*ownA = Object{TypeInd: 101, OwnedNext: ownB}
 	*ownB = Object{TypeInd: 102}
 	*caster = Object{PosVec: types.Ptf(10, 20)}
 	*data = FistUpdateData{Damage: -123}
@@ -133,7 +133,7 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 		"type:LargeFist", "store:3:13", "type:LargeFist", "store:4:14", "type:LargeFist", "store:5:15", "store:0:1",
 		"load:1", "load:2", "load:3", "load:4", "load:5", "load:1", "load:2", "load:3", "load:4", "load:5",
 		"mode", "trace", "load:3", "new", "damage", "create", "raise", "speed", "audio"}
-	if got != 1 || !reflect.DeepEqual(events, want) || arg.Obj != ownB || owner.Field129 != ownA || ownA.Field128 != ownB {
+	if got != 1 || !reflect.DeepEqual(events, want) || arg.Obj != ownB || owner.OwnedFirst != ownA || ownA.OwnedNext != ownB {
 		t.Fatalf("result=%d events=%v, want %v", got, events, want)
 	}
 }
@@ -199,8 +199,8 @@ func TestFistCastOwnedListDuplicate52D3C0(t *testing.T) {
 		t.Run(fmt.Sprintf("slot-%d", slot), func(t *testing.T) {
 			cache := [6]uint32{1, 11, 12, 13, 14, 15}
 			match := &Object{TypeInd: uint16(cache[slot])}
-			first := &Object{TypeInd: 99, Field128: match}
-			owner := &Object{Field129: first}
+			first := &Object{TypeInd: 99, OwnedNext: match}
+			owner := &Object{OwnedFirst: first}
 			var loads []int32
 			messages := 0
 			got := fistCast52D3C0(29, owner, nil, nil, 3, fistCastDeps52D3C0{
@@ -226,7 +226,7 @@ func TestFistCastOwnedListDuplicate52D3C0(t *testing.T) {
 func TestFistCastCacheDWORDAndLiveOwnedNext52D3C0(t *testing.T) {
 	first := &Object{TypeInd: 11}
 	matched := &Object{TypeInd: 22}
-	owner := &Object{Field129: first}
+	owner := &Object{OwnedFirst: first}
 	cache := [6]uint32{1, 0x1000b, 22, 33, 33, 33}
 	loads, messages := 0, 0
 	got := fistCast52D3C0(29, owner, nil, nil, 3, fistCastDeps52D3C0{
@@ -234,7 +234,7 @@ func TestFistCastCacheDWORDAndLiveOwnedNext52D3C0(t *testing.T) {
 			loads++
 			if loads == 2 {
 				first.TypeInd = 22
-				first.Field128 = matched
+				first.OwnedNext = matched
 			}
 			return cache[slot]
 		},
@@ -331,7 +331,7 @@ func TestFistCastNativeLayout52D3C0(t *testing.T) {
 	}
 	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.ObjFlags), unsafe.Offsetof(Object{}.Field5),
 		unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.Field27), unsafe.Offsetof(Object{}.Field29),
-		unsafe.Offsetof(Object{}.Field128), unsafe.Offsetof(Object{}.Field129), unsafe.Offsetof(Object{}.UpdateData),
+		unsafe.Offsetof(Object{}.OwnedNext), unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData),
 		unsafe.Offsetof(PlayerUpdateData{}.Player), unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}
 	if !reflect.DeepEqual(got, want) || unsafe.Sizeof(FistUpdateData{}.Damage) != 4 {
 		t.Fatalf("layout=%v want %v", got, want)

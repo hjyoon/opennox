@@ -178,8 +178,8 @@ func TestSpellPrecheckServer4FD0E0ClassEnablementAndSummonCapacity(t *testing.T)
 	secondUpdate := &MonsterUpdateData{StatusFlags: object.MonStatusSummoned}
 	first := &Object{ObjClass: object.ClassMonster, ObjOwner: owner, UpdateData: unsafe.Pointer(firstUpdate)}
 	second := &Object{ObjClass: object.ClassMonster, ObjOwner: owner, UpdateData: unsafe.Pointer(secondUpdate)}
-	owner.Field129 = first
-	first.Field128 = second
+	owner.OwnedFirst = first
+	first.OwnedNext = second
 	if got := s.SpellPrecheck4FD0E0(effect, summon); got != spellPrecheckIllegal4FD0E0 {
 		t.Fatalf("over-capacity summon result = %d, want %d", got, spellPrecheckIllegal4FD0E0)
 	}

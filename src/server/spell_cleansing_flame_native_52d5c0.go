@@ -43,7 +43,7 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 		}
 	}
 	if second != nil {
-		for owned := second.Field129; owned != nil; owned = owned.Field128 {
+		for owned := second.OwnedFirst; owned != nil; owned = owned.OwnedNext {
 			kind := uint32(owned.TypeInd)
 			for slot := int32(0); slot < 10; slot++ {
 				if kind == rt.LoadCache(slot) {

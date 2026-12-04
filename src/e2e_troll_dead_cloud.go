@@ -279,7 +279,7 @@ func (f *e2eTrollCloudFixture) discover() {
 	if f.flatus != 1 || !e2eObjectInWorld(f.source) {
 		return
 	}
-	for obj, remaining := f.source.Field129, 4096; obj != nil; obj, remaining = obj.Field128, remaining-1 {
+	for obj, remaining := f.source.OwnedFirst, 4096; obj != nil; obj, remaining = obj.OwnedNext, remaining-1 {
 		if remaining == 0 {
 			e2eError(fmt.Errorf("Troll cloud owner list did not terminate"))
 			return

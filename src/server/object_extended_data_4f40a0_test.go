@@ -429,7 +429,7 @@ func TestObjectExtendedDataAdmission4F40A0NativeLayout(t *testing.T) {
 		{"Object.Field5", unsafe.Offsetof(Object{}.Field5), 20},
 		{"Object.TeamVal.ID", unsafe.Offsetof(Object{}.TeamVal) + unsafe.Offsetof(ObjectTeam{}.ID), 52},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 504},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), 516},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), 516},
 		{"Object.Field189", unsafe.Offsetof(Object{}.Field189), 756},
 		{"Object.ScriptPickup.Func", unsafe.Offsetof(Object{}.ScriptPickup) + unsafe.Offsetof(ScriptCallback{}.Func), 768},
 	}
@@ -441,7 +441,7 @@ func TestObjectExtendedDataAdmission4F40A0NativeLayout(t *testing.T) {
 		{"Object.Field5", unsafe.Offsetof(Object{}.Field5), 24},
 		{"Object.TeamVal.ID", unsafe.Offsetof(Object{}.TeamVal) + unsafe.Offsetof(ObjectTeam{}.ID), 56},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 544},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), 568},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), 568},
 		{"Object.Field189", unsafe.Offsetof(Object{}.Field189), 888},
 		{"Object.ScriptPickup.Func", unsafe.Offsetof(Object{}.ScriptPickup) + unsafe.Offsetof(ScriptCallback{}.Func), 908},
 	}

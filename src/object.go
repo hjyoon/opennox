@@ -576,16 +576,16 @@ func (obj *Object) Equipment() []*server.Object {
 	return obj.SObj().Equipment()
 }
 
-func (obj *Object) NextOwned512() *server.Object {
-	return obj.SObj().NextOwned512()
+func (obj *Object) NextOwned() *server.Object {
+	return obj.SObj().NextOwned()
 }
 
-func (obj *Object) FirstOwned516() *server.Object {
-	return obj.SObj().FirstOwned516()
+func (obj *Object) FirstOwned() *server.Object {
+	return obj.SObj().FirstOwned()
 }
 
-func (obj *Object) GetOwned516() []*server.Object {
-	return obj.SObj().GetOwned516()
+func (obj *Object) OwnedObjects() []*server.Object {
+	return obj.SObj().OwnedObjects()
 }
 
 func (obj *Object) HasEnchant(v server.EnchantID) bool { // nox_xxx_testUnitBuffs_4FF350

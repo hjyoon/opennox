@@ -146,7 +146,7 @@ func weaponRollNative10001EE0(
 			return object.InvNextItem
 		},
 		loadPrevItem: func(object *server.Object) *server.Object {
-			return object.Field125
+			return object.InvPrevItem
 		},
 		loadWeaponFlags: deps.loadWeaponFlags,
 		loadPlayerClass: func(playerData *server.Player) uint8 {

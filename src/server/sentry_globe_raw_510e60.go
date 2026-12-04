@@ -39,10 +39,10 @@ type SentryGlobeRawRuntime510E60 struct {
 }
 
 func sentryGlobeInsertRaw510E60(source *Object, list SentryGlobeListRuntime510E60) {
-	source.Field125 = nil
+	source.InvPrevItem = nil
 	source.InvNextItem = list.Head()
 	if previous := list.Head(); previous != nil {
-		previous.Field125 = source
+		previous.InvPrevItem = source
 	}
 	list.SetHead(source)
 	source.ObjFlags |= object.FlagMarked
@@ -52,13 +52,13 @@ func sentryGlobeInsertRaw510E60(source *Object, list SentryGlobeListRuntime510E6
 // Links are deliberately left in the removed object, as in the original.
 func SentryGlobeUnlinkRaw510FD0(source *Object, list SentryGlobeListRuntime510E60) *Object {
 	if source.ObjFlags.Has(object.FlagMarked) {
-		if previous := source.Field125; previous != nil {
+		if previous := source.InvPrevItem; previous != nil {
 			previous.InvNextItem = source.InvNextItem
 		} else {
 			list.SetHead(source.InvNextItem)
 		}
 		if next := source.InvNextItem; next != nil {
-			next.Field125 = source.Field125
+			next.InvPrevItem = source.InvPrevItem
 		}
 	}
 	source.ObjFlags &^= object.FlagMarked

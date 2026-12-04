@@ -78,10 +78,10 @@ func (s *Server) TeamCreateAtImpl4191D0(
 		},
 		markUpdate: s.Nox_xxx_monsterMarkUpdate_4E8020,
 		firstOwned: func(unit *Object) *Object {
-			return unit.Field129
+			return unit.OwnedFirst
 		},
 		nextOwned: func(unit *Object) *Object {
-			return unit.Field128
+			return unit.OwnedNext
 		},
 		loadClassLow: func(unit *Object) uint8 {
 			return uint8(unit.ObjClass)

@@ -31,8 +31,8 @@ func TestPlayerObserverFindGoodSlave2NativeLayouts4EC3E0(t *testing.T) {
 	got := layout{
 		objectSize:      unsafe.Sizeof(server.Object{}),
 		class:           unsafe.Offsetof(server.Object{}.ObjClass),
-		nextOwned:       unsafe.Offsetof(server.Object{}.Field128),
-		firstOwned:      unsafe.Offsetof(server.Object{}.Field129),
+		nextOwned:       unsafe.Offsetof(server.Object{}.OwnedNext),
+		firstOwned:      unsafe.Offsetof(server.Object{}.OwnedFirst),
 		updateData:      unsafe.Offsetof(server.Object{}.UpdateData),
 		monsterDataSize: unsafe.Sizeof(server.MonsterUpdateData{}),
 		monsterStatus:   unsafe.Offsetof(server.MonsterUpdateData{}.StatusFlags),
@@ -56,10 +56,10 @@ func TestPlayerObserverFindGoodSlave2Native4EC3E0(t *testing.T) {
 		UpdateData: unsafe.Pointer(summonedData),
 	}
 	ignored := &server.Object{}
-	owner.Field129 = nonMonster
-	nonMonster.Field128 = dormant
-	dormant.Field128 = summoned
-	summoned.Field128 = ignored
+	owner.OwnedFirst = nonMonster
+	nonMonster.OwnedNext = dormant
+	dormant.OwnedNext = summoned
+	summoned.OwnedNext = ignored
 
 	if got := playerObserverFindGoodSlave2_4EC3E0(owner); got != summoned {
 		t.Fatalf("result = %p, want summoned monster %p", got, summoned)
@@ -70,7 +70,7 @@ func TestPlayerObserverFindGoodSlave2Native4EC3E0(t *testing.T) {
 }
 
 func TestPlayerObserverFindGoodSlave2Native4EC3E0NilMonsterDataFaults(t *testing.T) {
-	owner := &server.Object{Field129: &server.Object{ObjClass: object.ClassMonster}}
+	owner := &server.Object{OwnedFirst: &server.Object{ObjClass: object.ClassMonster}}
 	defer func() {
 		if recover() == nil {
 			t.Fatal("nil Monster update data returned without fault")

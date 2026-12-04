@@ -177,7 +177,7 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 				if caster.PosVec != position.source || caster.NewPos != position.source || caster.PrevPos != position.source ||
 					caster.Direction1 != server.DirFromVec(position.target.Sub(position.source)) ||
 					*cache != math.MaxUint32 || *powerCache != 17 || nox_xxx_imagCasterUnit_1569664 != caster ||
-					caster.FirstOwned516() != nil || s.Objs.Pending != nil || vm.Caller() != nil || vm.Trigger() != nil {
+					caster.FirstOwned() != nil || s.Objs.Pending != nil || vm.Caller() != nil || vm.Trigger() != nil {
 					t.Fatal("script cast changed its native caster, cache, coordinates, owner, or VM context")
 				}
 				vm.ActRun()

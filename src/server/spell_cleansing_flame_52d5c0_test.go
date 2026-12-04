@@ -185,7 +185,7 @@ func TestCleansingFlameCast52D5C0CacheAndOwnedGuards(t *testing.T) {
 			w := newCleansingFlameWorld52D5C0(t)
 			w.cache = [10]uint32{}
 			recipient := &Object{}
-			second := &Object{Field129: &Object{TypeInd: 77, Field128: &Object{TypeInd: uint16(300 + slot)}}}
+			second := &Object{OwnedFirst: &Object{TypeInd: 77, OwnedNext: &Object{TypeInd: uint16(300 + slot)}}}
 			before := *second
 			h, lookups, messages := w.hooks(), 0, 0
 			h.lookupType = func(name string) uint32 {
@@ -215,7 +215,7 @@ func TestCleansingFlameCast52D5C0CacheAndOwnedGuards(t *testing.T) {
 	// A TypeInd WORD is zero extended, not narrowed from the DWORD cache.
 	w := newCleansingFlameWorld52D5C0(t)
 	w.cache[0] = 0x1004d
-	second := &Object{Field129: &Object{TypeInd: 77}}
+	second := &Object{OwnedFirst: &Object{TypeInd: 77}}
 	if got := cleansingFlameCast52D5C0(10, second, nil, w.owner, 0, w.hooks()); got != 1 || w.rolls != 48 || len(w.flames) != 0 {
 		t.Fatal("high cache DWORD became an owned type match")
 	}
@@ -339,7 +339,7 @@ func TestCleansingFlameCast52D5C0ZeroCacheMarkerRetries(t *testing.T) {
 func TestCleansingFlameCast52D5C0OwnedTypeSnapshotAndLiveCache(t *testing.T) {
 	w := newCleansingFlameWorld52D5C0(t)
 	owned := &Object{TypeInd: 77}
-	second, recipient := &Object{Field129: owned}, &Object{}
+	second, recipient := &Object{OwnedFirst: owned}, &Object{}
 	h := w.hooks()
 	var slots []int32
 	h.loadCache = func(slot int32) uint32 {

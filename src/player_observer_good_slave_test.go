@@ -178,9 +178,9 @@ func TestPlayerObserverGoodSlaveTraversalDependencies(t *testing.T) {
 		UpdateData: unsafe.Pointer(summonedData),
 		ObjOwner:   owner,
 	}
-	owner.Field129 = nonMonster
-	nonMonster.Field128 = notSummoned
-	notSummoned.Field128 = summoned
+	owner.OwnedFirst = nonMonster
+	nonMonster.OwnedNext = notSummoned
+	notSummoned.OwnedNext = summoned
 
 	if got := playerObserverFindGoodSlave2_4EC3E0(owner); got != summoned {
 		t.Fatalf("first good slave = %p, want summoned monster %p", got, summoned)

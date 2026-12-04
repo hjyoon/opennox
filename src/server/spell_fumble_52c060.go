@@ -54,7 +54,7 @@ func fumbleCast52C060(id int32, caster *Object, arg *SpellAcceptArg, h fumbleCas
 			h.storeTypeCache(kind)
 		}
 		ownedTarget := arg.Obj
-		for ball := ownedTarget.Field129; ball != nil; ball = ball.Field128 {
+		for ball := ownedTarget.OwnedFirst; ball != nil; ball = ball.OwnedNext {
 			if uint32(ball.TypeInd) != kind {
 				continue
 			}

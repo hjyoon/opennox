@@ -314,7 +314,7 @@ func playerDamageRound4E17B0(value float32) int32 {
 }
 
 func playerDamageOwnsType4E17B0(owner *Object, typeInd uint16) bool {
-	for obj := owner.Field129; obj != nil; obj = obj.Field128 {
+	for obj := owner.OwnedFirst; obj != nil; obj = obj.OwnedNext {
 		if obj.TypeInd == typeInd {
 			return true
 		}
@@ -1628,7 +1628,7 @@ func PlayerDamageNative4E17B0(
 	// These full-armor hits' late Quest/Defend can introduce a drop after this
 	// read-only admission. The final live GameBall guard below owns that amount.
 	mayDropBall := effective >= 30 || quest || hasLateDefend || flame || lava
-	if mayDropBall && target.Field129 != nil {
+	if mayDropBall && target.OwnedFirst != nil {
 		if runtime.GameBallType == 0 {
 			return playerDamageUnsupported4E17B0(runtime, "missing GameBall type", target, source, weapon, damage, typ)
 		}
@@ -1776,7 +1776,7 @@ func PlayerDamageNative4E17B0(
 	// A newly installed live Defend can raise damage above the drop threshold
 	// even when admission saw no effect. Do not silently skip the required
 	// service or enter its source-less fault after the already-executed prefix.
-	if effective >= 30 && target.Field129 != nil {
+	if effective >= 30 && target.OwnedFirst != nil {
 		if runtime.GameBallType == 0 {
 			return playerDamageUnsupported4E17B0(runtime, "unsupported live GameBall type", target, source, weapon, effective, typ)
 		}

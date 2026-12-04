@@ -40,7 +40,7 @@ func fistCast52D3C0(id int32, owner, caster *Object, arg *SpellAcceptArg, level 
 		}
 		h.storeCache(0, 1)
 	}
-	for owned := owner.Field129; owned != nil; owned = owned.Field128 {
+	for owned := owner.OwnedFirst; owned != nil; owned = owned.OwnedNext {
 		kind := uint32(owned.TypeInd)
 		for slot := int32(1); slot <= 5; slot++ {
 			if kind == h.loadCache(slot) {

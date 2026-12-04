@@ -41,16 +41,16 @@ func unitClearOwnerNative4EC300(obj *Object, deps unitClearOwnerNativeDeps4EC300
 		netFxShield:   deps.netFxShield,
 		unmarkMinimap: deps.unmarkMinimap,
 		loadFirstOwned: func(owner *Object) *Object {
-			return owner.Field129
+			return owner.OwnedFirst
 		},
 		loadNextOwned: func(obj *Object) *Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		storeNextOwned: func(obj, next *Object) {
-			obj.Field128 = next
+			obj.OwnedNext = next
 		},
 		storeFirstOwned: func(owner, first *Object) {
-			owner.Field129 = first
+			owner.OwnedFirst = first
 		},
 		storeOwner: func(obj, owner *Object) {
 			obj.ObjOwner = owner

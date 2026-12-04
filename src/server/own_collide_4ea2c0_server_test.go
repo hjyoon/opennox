@@ -79,7 +79,7 @@ func TestOwnCollide4EA2C0ServerBinding(t *testing.T) {
 	if source.Field34 != 0x89abcdef || source.ObjOwner != target {
 		t.Fatalf("source = frame %#x owner %p", source.Field34, source.ObjOwner)
 	}
-	if target.Field129 != source || source.Field128 != nil {
-		t.Fatalf("owner list = head %p next %p", target.Field129, source.Field128)
+	if target.OwnedFirst != source || source.OwnedNext != nil {
+		t.Fatalf("owner list = head %p next %p", target.OwnedFirst, source.OwnedNext)
 	}
 }

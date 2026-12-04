@@ -68,8 +68,8 @@ func TestBallCollide4EBA00NativeLayout(t *testing.T) {
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNetCode},
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantTeam},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantOwnedNext},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantOwnedFirst},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantOwnedNext},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantOwnedFirst},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"ObjectTeam size", unsafe.Sizeof(ObjectTeam{}), 8},
 		{"ObjectTeam.ID", unsafe.Offsetof(ObjectTeam{}.ID), 4},
@@ -91,10 +91,10 @@ func TestBallCollideNative4EBA00OwnedTypeMatchUsesNativeList(t *testing.T) {
 	update := &GameBallUpdateData4EA800{Carrier: oldCarrier}
 	ball := &Object{TypeInd: 0x44, UpdateData: unsafe.Pointer(update)}
 	match := &Object{TypeInd: 0x44}
-	first := &Object{TypeInd: 0x33, Field128: match}
+	first := &Object{TypeInd: 0x33, OwnedNext: match}
 	target := &Object{
-		ObjClass: object.ClassPlayer,
-		Field129: first,
+		ObjClass:   object.ClassPlayer,
+		OwnedFirst: first,
 	}
 	events := make([]string, 0, 2)
 	deps := defaultBallCollideNativeDeps4EBA00()
@@ -116,7 +116,7 @@ func TestBallCollideNative4EBA00OwnedTypeMatchUsesNativeList(t *testing.T) {
 	if want := []string{"team"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if update.Carrier != oldCarrier || ball.ObjOwner != nil || target.Field129 != first || first.Field128 != match {
+	if update.Carrier != oldCarrier || ball.ObjOwner != nil || target.OwnedFirst != first || first.OwnedNext != match {
 		t.Fatal("duplicate path mutated native object state")
 	}
 }

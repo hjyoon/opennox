@@ -51,8 +51,8 @@ func meteorCastTestDeps52D9D0(t *testing.T, meteor *Object, cache *uint32) meteo
 
 func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	last := meteorCastAlloc52D9D0(t, Object{TypeInd: 102})
-	first := meteorCastAlloc52D9D0(t, Object{TypeInd: 101, Field128: last})
-	owner := meteorCastAlloc52D9D0(t, Object{Field129: first, PosVec: types.Ptf(-1, -2)})
+	first := meteorCastAlloc52D9D0(t, Object{TypeInd: 101, OwnedNext: last})
+	owner := meteorCastAlloc52D9D0(t, Object{OwnedFirst: first, PosVec: types.Ptf(-1, -2)})
 	caster := meteorCastAlloc52D9D0(t, Object{PosVec: types.Ptf(10, 20)})
 	arg := meteorCastAlloc52D9D0(t, SpellAcceptArg{Obj: last, Pos: types.Ptf(30, 40)})
 	data := meteorCastAlloc52D9D0(t, MeteorUpdateData{Damage: -123})
@@ -141,8 +141,8 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	}
 	got := meteorCast52D9D0(52, owner, caster, arg, 3, h)
 	want := []string{"load", "type:Meteor", "store", "mode", "trace", "load", "new", "damage", "create", "raise", "speed", "cast-sound", "audio"}
-	if got != 1 || !reflect.DeepEqual(events, want) || owner.Field129 != first || first.Field128 != last || arg.Obj != last {
-		t.Fatalf("result/events/list/target=%d/%v/%p/%p/%p", got, events, owner.Field129, first.Field128, arg.Obj)
+	if got != 1 || !reflect.DeepEqual(events, want) || owner.OwnedFirst != first || first.OwnedNext != last || arg.Obj != last {
+		t.Fatalf("result/events/list/target=%d/%v/%p/%p/%p", got, events, owner.OwnedFirst, first.OwnedNext, arg.Obj)
 	}
 }
 
@@ -153,7 +153,7 @@ func TestMeteorCastLevelsCacheAndAllocationFailure52D9D0(t *testing.T) {
 				cache := uint32(76543) // Full DWORD reaches allocation, not a WORD.
 				data := &MeteorUpdateData{}
 				meteor := &Object{UpdateData: unsafe.Pointer(data), Field5: 0x80, ObjFlags: 0x100, Field29: 17}
-				owner, caster := &Object{}, &Object{Field129: &Object{TypeInd: 765}}
+				owner, caster := &Object{}, &Object{OwnedFirst: &Object{TypeInd: 765}}
 				arg := &SpellAcceptArg{Obj: caster, Pos: types.Ptf(1, 2)}
 				before := *arg
 				h := meteorCastTestDeps52D9D0(t, meteor, &cache)
@@ -216,15 +216,15 @@ func TestMeteorCastOwnedListAndCachedDWORD52D9D0(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			third := meteorCastAlloc52D9D0(t, Object{TypeInd: 11})
-			second := meteorCastAlloc52D9D0(t, Object{TypeInd: 11, Field128: third})
-			first := meteorCastAlloc52D9D0(t, Object{TypeInd: 11, Field128: second})
+			second := meteorCastAlloc52D9D0(t, Object{TypeInd: 11, OwnedNext: third})
+			first := meteorCastAlloc52D9D0(t, Object{TypeInd: 11, OwnedNext: second})
 			nodes := []*Object{first, second, third}
 			if tc.pos >= 0 {
 				for i := 0; i < tc.pos; i++ {
 					nodes[i].TypeInd = 99
 				}
 			}
-			owner := meteorCastAlloc52D9D0(t, Object{Field129: first})
+			owner := meteorCastAlloc52D9D0(t, Object{OwnedFirst: first})
 			cache, loads, messages := tc.kind, 0, 0
 			h := meteorCastTestDeps52D9D0(t, nil, &cache)
 			h.loadCache = func() uint32 { loads++; return cache }
@@ -253,7 +253,7 @@ func TestMeteorCastOwnedListAndCachedDWORD52D9D0(t *testing.T) {
 	}
 	for _, kind := range []uint32{0, 11} {
 		t.Run(fmt.Sprintf("lookup-result-%d-is-kept-across-store", kind), func(t *testing.T) {
-			owner := &Object{Field129: &Object{TypeInd: uint16(kind)}}
+			owner := &Object{OwnedFirst: &Object{TypeInd: uint16(kind)}}
 			cache := uint32(0)
 			h := meteorCastTestDeps52D9D0(t, nil, &cache)
 			h.lookupType = func(string) uint32 { return kind }
@@ -388,8 +388,8 @@ func TestMeteorCastNativeLayout52D9D0(t *testing.T) {
 		want = []uintptr{8, 24, 60, 108, 112, 560, 568, 872, 336, 2068, 8, 16}
 	}
 	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.Field5), unsafe.Offsetof(Object{}.PosVec),
-		unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.Field27), unsafe.Offsetof(Object{}.Field128),
-		unsafe.Offsetof(Object{}.Field129), unsafe.Offsetof(Object{}.UpdateData), unsafe.Offsetof(PlayerUpdateData{}.Player),
+		unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.Field27), unsafe.Offsetof(Object{}.OwnedNext),
+		unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData), unsafe.Offsetof(PlayerUpdateData{}.Player),
 		unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}
 	if !reflect.DeepEqual(got, want) || unsafe.Sizeof(MeteorUpdateData{}) != 4 || unsafe.Offsetof(MeteorUpdateData{}.Damage) != 0 {
 		t.Fatalf("native layout=%v want %v", got, want)

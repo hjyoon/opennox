@@ -91,7 +91,7 @@ func TestPlayerDamageNPCMonsterSelfStrikeNative4E17B0HPAndDurability(t *testing.
 				target.UpdateData, target.HealthData = unsafe.Pointer(ud), npcHP
 				source.ObjClass, source.UpdateData, source.PrevPos = object.ClassMonster, unsafe.Pointer(sourceUD), types.Ptf(-20, 7)
 				owner.ObjClass, owner.UpdateData = object.ClassPlayer, unsafe.Pointer(playerUD)
-				target.ObjOwner, owner.Field129, target.NetCode = owner, target, 0x1234
+				target.ObjOwner, owner.OwnedFirst, target.NetCode = owner, target, 0x1234
 				item.ObjClass, item.ObjSubClass, item.ObjFlags = object.ClassArmor, 2, object.FlagEquipped
 				item.HealthData, item.UpdateData, item.InitData = itemHP, unsafe.Pointer(itemUD), unsafe.Pointer(initData)
 				target.InvFirstItem, item.InvHolder = item, target

@@ -100,7 +100,7 @@ func (s *Server) Sub_4F40A0(object *Object) int8 {
 				return object.InvFirstItem
 			},
 			loadField129: func(object *Object) *Object {
-				return object.Field129
+				return object.OwnedFirst
 			},
 			loadTeamID: func(object *Object) uint8 {
 				return uint8(object.TeamVal.ID)

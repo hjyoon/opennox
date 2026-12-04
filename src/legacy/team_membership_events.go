@@ -78,7 +78,7 @@ func Sub_418E40(team *server.Team, member *server.ObjectTeam) {
 			world.RebuildObjectPlayerMasks4E8110(int32(player.PlayerInd))
 		}
 		world.Nox_xxx_monsterMarkUpdate_4E8020(unit)
-		for owned := unit.FirstOwned516(); owned != nil; owned = owned.NextOwned512() {
+		for owned := unit.FirstOwned(); owned != nil; owned = owned.NextOwned() {
 			if owned.ObjClass&(object.ClassMonster|object.ClassPlayer) != 0 {
 				world.Nox_xxx_monsterMarkUpdate_4E8020(owned)
 			}

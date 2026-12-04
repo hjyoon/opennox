@@ -121,7 +121,7 @@ func TestTrapDrop4ED580ServerBindingSetsOwner(t *testing.T) {
 	oldOwner := &Object{}
 	owner := &Object{}
 	glyph := &Object{ObjOwner: oldOwner}
-	oldOwner.Field129 = glyph
+	oldOwner.OwnedFirst = glyph
 	runtime := TrapDropRuntime4ED580{
 		MapTileAllowTeleport: func(*types.Pointf) int32 { return 0 },
 		DefaultDrop:          func(*Object, *Object, *types.Pointf) int32 { return 1 },
@@ -129,7 +129,7 @@ func TestTrapDrop4ED580ServerBindingSetsOwner(t *testing.T) {
 	if got := s.TrapDrop4ED580(owner, glyph, &types.Pointf{}, runtime); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if glyph.ObjOwner != owner || owner.Field129 != glyph || oldOwner.Field129 != nil {
-		t.Fatalf("ownership = glyph owner %p, new first %p, old first %p", glyph.ObjOwner, owner.Field129, oldOwner.Field129)
+	if glyph.ObjOwner != owner || owner.OwnedFirst != glyph || oldOwner.OwnedFirst != nil {
+		t.Fatalf("ownership = glyph owner %p, new first %p, old first %p", glyph.ObjOwner, owner.OwnedFirst, oldOwner.OwnedFirst)
 	}
 }

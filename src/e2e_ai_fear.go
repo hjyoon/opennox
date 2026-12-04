@@ -186,7 +186,7 @@ func (f *e2eAIFearFixture) cast() {
 }
 
 func (f *e2eAIFearFixture) observeMagic() {
-	for obj := f.combat.host.Field129; obj != nil; obj = obj.Field128 {
+	for obj := f.combat.host.OwnedFirst; obj != nil; obj = obj.OwnedNext {
 		if obj.ObjectTypeC().ID() != "Magic" || obj.Flags().Has(object.FlagDestroyed) {
 			continue
 		}

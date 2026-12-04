@@ -38,8 +38,8 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 		Obj130:   marker,
 	}
 	player := &server.Object{
-		PosVec:   types.Pointf{X: -9.5, Y: 12.25},
-		Field129: ball,
+		PosVec:     types.Pointf{X: -9.5, Y: 12.25},
+		OwnedFirst: ball,
 	}
 	ball.ObjOwner = player
 
@@ -94,9 +94,9 @@ func TestWinkGameBallReleaseExport4F7DF0PreservesNativePointers(t *testing.T) {
 		t.Fatalf("forces/statuses = %d/%d, want 1/1", forces, statuses)
 	}
 	if ball.ObjFlags != object.Flags(0xffffffbf) || ball.Obj130 != nil ||
-		ball.ObjOwner != nil || player.Field129 != nil {
+		ball.ObjOwner != nil || player.OwnedFirst != nil {
 		t.Fatalf("released ball = flags:%#x obj130:%p owner:%p head:%p",
-			ball.ObjFlags, ball.Obj130, ball.ObjOwner, player.Field129)
+			ball.ObjFlags, ball.Obj130, ball.ObjOwner, player.OwnedFirst)
 	}
 	runtime.KeepAlive(marker)
 	runtime.KeepAlive(ball)

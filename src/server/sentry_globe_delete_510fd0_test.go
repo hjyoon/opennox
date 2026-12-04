@@ -83,7 +83,7 @@ func TestSentryGlobeFreeObject510FD0UnlinksBeforeRelease(t *testing.T) {
 					if node != expected || node == target {
 						t.Fatalf("live Sentry node %d = %p, want %p; released = %p", i, node, expected, target)
 					}
-					if node.Field125 != previous || !node.Flags().Has(object.FlagMarked) {
+					if node.InvPrevItem != previous || !node.Flags().Has(object.FlagMarked) {
 						t.Fatalf("live Sentry node %d has a broken previous link/marker", i)
 					}
 					previous, node = node, node.InvNextItem

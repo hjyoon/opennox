@@ -120,7 +120,7 @@ func xferInventoryNative4F3E30(
 			return item.CallXfer(nil)
 		},
 		storePrevious: func(item, previous *server.Object) {
-			item.Field125 = previous
+			item.InvPrevItem = previous
 		},
 		loadFirst: func(owner *server.Object) *server.Object {
 			return owner.InvFirstItem

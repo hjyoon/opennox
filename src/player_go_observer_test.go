@@ -127,18 +127,18 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	possessUnit := &server.Object{}
 	clearUnit := &server.Object{}
 	stale := &server.Object{TypeInd: 99}
-	crown := &server.Object{TypeInd: 11, Field128: stale}
+	crown := &server.Object{TypeInd: 11, OwnedNext: stale}
 	ballOwner := &server.Object{}
 	ballMarker := &server.Object{}
 	ball := &server.Object{
-		TypeInd:  22,
-		ObjFlags: object.FlagActive | object.FlagNoCollide,
-		ObjOwner: ballOwner,
-		Obj130:   ballMarker,
-		Field128: stale,
+		TypeInd:   22,
+		ObjFlags:  object.FlagActive | object.FlagNoCollide,
+		ObjOwner:  ballOwner,
+		Obj130:    ballMarker,
+		OwnedNext: stale,
 	}
 	flag := &server.Object{TypeInd: 33, ObjClass: object.ClassFlag}
-	ownedUnit.Field129 = crown
+	ownedUnit.OwnedFirst = crown
 	pl := &server.Player{
 		PlayerUnit:      unit,
 		PlayerInd:       0xe1,
@@ -197,7 +197,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 		if owner != ownedUnit || item != crown || pos != &ownedUnit.PosVec || *pos != ownedUnit.PosVec {
 			t.Fatalf("crown drop = (%p, %p, %#v)", owner, item, pos)
 		}
-		crown.Field128 = ball
+		crown.OwnedNext = ball
 		pl.PlayerUnit = crownUnit
 		ballID = 22
 	}
@@ -207,7 +207,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 			t.Fatalf("ball state before clear = %#v", item)
 		}
 		item.ObjOwner = nil
-		ball.Field128 = flag
+		ball.OwnedNext = flag
 	}
 	h.gameBallDropped = func() {
 		add("game-ball-dropped")

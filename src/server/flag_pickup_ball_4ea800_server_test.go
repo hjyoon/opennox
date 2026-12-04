@@ -117,8 +117,8 @@ func TestFlagPickupBall4EA800NativeLayout(t *testing.T) {
 		{"Object.ForceVec", unsafe.Offsetof(Object{}.ForceVec), wantForce},
 		{"Object.Pos24", unsafe.Offsetof(Object{}.Pos24), wantPos24},
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNextObject},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"ObjectTeam.ID", unsafe.Offsetof(ObjectTeam{}.ID), 4},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerUpdatePlayer},
@@ -147,8 +147,8 @@ func TestFlagPickupBallSetHPMax4EE6F0UsesNativeHealth(t *testing.T) {
 func TestFlagPickupBallNative4EA800ResolvesOwnedListThroughNamedFields(t *testing.T) {
 	ballUpdate := &GameBallUpdateData4EA800{}
 	ball := &Object{TypeInd: 7, UpdateData: unsafe.Pointer(ballUpdate)}
-	nonBall := &Object{TypeInd: 6, Field128: ball}
-	target := &Object{ObjClass: object.ClassPlayer, Field129: nonBall}
+	nonBall := &Object{TypeInd: 6, OwnedNext: ball}
+	target := &Object{ObjClass: object.ClassPlayer, OwnedFirst: nonBall}
 	source := &Object{TeamVal: ObjectTeam{ID: 3}}
 	previousTeam := &Team{}
 	nextTeam := &Team{}
@@ -399,7 +399,7 @@ func TestFlagPickupBallUnitIsGameBall4EA800UsesCommonOwnedTypeCache(t *testing.T
 	s.Types.fast.flagPickupGameBall = 21
 	s.Types.fast.flagPickupBallStart = 22
 	ball := &Object{TypeInd: 7}
-	owner := &Object{Field129: &Object{TypeInd: 6, Field128: ball}}
+	owner := &Object{OwnedFirst: &Object{TypeInd: 6, OwnedNext: ball}}
 	if got := flagPickupBallUnitIsGameBall4EA800(s, owner); got != 1 {
 		t.Fatalf("unitIsGameBall = %d", got)
 	}

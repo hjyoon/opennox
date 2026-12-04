@@ -51,8 +51,8 @@ func TestMonstersAllBelongToHost4DB6A0OrderAndWidths(t *testing.T) {
 	second := &server.Object{ObjClass: object.ClassMonster}
 	thirdData := &server.MonsterUpdateData{StatusFlags: object.MonStatusSummoned}
 	third := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(thirdData)}
-	loc.Field129 = first
-	first.Field128 = second
+	loc.OwnedFirst = first
+	first.OwnedNext = second
 
 	var events []string
 	add := func(s string) { events = append(events, s) }
@@ -86,7 +86,7 @@ func TestMonstersAllBelongToHost4DB6A0OrderAndWidths(t *testing.T) {
 		},
 		firstOwned: func(obj *server.Object) *server.Object {
 			add("first-owned")
-			return obj.Field129
+			return obj.OwnedFirst
 		},
 		nextOwned: func(obj *server.Object) *server.Object {
 			switch obj {
@@ -97,7 +97,7 @@ func TestMonstersAllBelongToHost4DB6A0OrderAndWidths(t *testing.T) {
 			default:
 				t.Fatalf("unexpected owned object %p", obj)
 			}
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		setOwner: func(owner, obj *server.Object) {
 			switch obj {
@@ -107,7 +107,7 @@ func TestMonstersAllBelongToHost4DB6A0OrderAndWidths(t *testing.T) {
 					t.Fatalf("first owner = %p, want %p", owner, firstOwner)
 				}
 				// ObjSetOwner is allowed to rewrite both the list and later state.
-				first.Field128 = third
+				first.OwnedNext = third
 				first.ObjClass = 0
 				pl.PlayerUnit = secondOwner
 			case second:
@@ -117,7 +117,7 @@ func TestMonstersAllBelongToHost4DB6A0OrderAndWidths(t *testing.T) {
 				}
 				second.ObjClass = object.ClassMonster
 				second.UpdateData = unsafe.Pointer(thirdData)
-				second.Field128 = third
+				second.OwnedNext = third
 			default:
 				t.Fatalf("stale successor visited: %p", obj)
 			}

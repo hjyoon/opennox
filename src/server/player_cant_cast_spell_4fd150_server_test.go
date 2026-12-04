@@ -44,8 +44,8 @@ func TestPlayerCantCastSpellNative4FD150Layouts(t *testing.T) {
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantInventoryNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantInventoryFirst},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantOwnedNext},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantOwnedFirst},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantOwnedNext},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantOwnedFirst},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Player.SpellLvl", unsafe.Offsetof(Player{}.SpellLvl), wantSpellLevels},
@@ -187,14 +187,14 @@ func TestPlayerCantCastSpellNative4FD150TraversesNativeLinks(t *testing.T) {
 	}
 
 	owned := &Object{TypeInd: 0x1234}
-	unit := &Object{Field129: owned, TeamVal: ObjectTeam{ID: 9}}
+	unit := &Object{OwnedFirst: owned, TeamVal: ObjectTeam{ID: 9}}
 	if got := playerCantCastSpellNative4FD150(unit, 22, 0, deps); got != 17 {
 		t.Fatalf("KOTR result = %d, want 17", got)
 	}
 	if globals[playerCantCastCrownTypeOffset4FD150] != 0x1234 {
 		t.Fatalf("crown cache = %#x, want 0x1234", globals[playerCantCastCrownTypeOffset4FD150])
 	}
-	if unit.Field129 != owned || owned.Field128 != nil {
+	if unit.OwnedFirst != owned || owned.OwnedNext != nil {
 		t.Fatal("owned native links were mutated")
 	}
 
@@ -215,7 +215,7 @@ func TestPlayerCantCastSpellNative4FD150TraversesNativeLinks(t *testing.T) {
 func TestPlayerCantCastSpellNative4FD150CountsOwnedSummons(t *testing.T) {
 	globals := map[uintptr]uint32{playerCantCastMagicMissileOffset4FD150: 0x4321}
 	owned := &Object{TypeInd: 0x4321}
-	unit := &Object{Field129: owned}
+	unit := &Object{OwnedFirst: owned}
 	deps := playerCantCastSpellNativeDeps4FD150{
 		hasGameFlag:      func(uint32) int32 { return 0 },
 		loadGlobal:       func(offset uintptr) uint32 { return globals[offset] },

@@ -14,7 +14,7 @@ func pixieTeleportAllNative4FD090(
 			return owner
 		},
 		loadFirstOwned: func(owner *Object) *Object {
-			return owner.Field129
+			return owner.OwnedFirst
 		},
 		loadPixieTypeID: deps.loadPixieTypeID,
 		loadTypeInd: func(pixie *Object) uint16 {
@@ -31,7 +31,7 @@ func pixieTeleportAllNative4FD090(
 		},
 		teleport: deps.teleport,
 		loadNextOwned: func(pixie *Object) *Object {
-			return pixie.Field128
+			return pixie.OwnedNext
 		},
 	})
 }

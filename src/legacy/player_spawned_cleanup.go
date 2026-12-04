@@ -42,8 +42,8 @@ func playerRemoveWizardSpawnedStuff_4E5F40(owner *server.Object, hooks playerRem
 }
 
 func playerRemoveConjurerSpawnedStuff_4E5FC0(owner *server.Object, hooks playerRemoveSpawnedStuffHooks) {
-	for unit := owner.FirstOwned516(); unit != nil; {
-		nextUnit := unit.NextOwned512()
+	for unit := owner.FirstOwned(); unit != nil; {
+		nextUnit := unit.NextOwned()
 		if hooks.monitored(owner, unit) {
 			for item := unit.FirstItem(); item != nil; {
 				nextItem := item.NextItem()
@@ -66,8 +66,8 @@ func playerRemoveSpawnedStuff_4E5AD0(owner *server.Object, hooks playerRemoveSpa
 			playerRemoveConjurerSpawnedStuff_4E5FC0(owner, hooks)
 		}
 	}
-	for unit := owner.FirstOwned516(); unit != nil; {
-		nextUnit := unit.NextOwned512()
+	for unit := owner.FirstOwned(); unit != nil; {
+		nextUnit := unit.NextOwned()
 		if unit.Class().Has(object.ClassMissile) || !hooks.typeAllowed(int(unit.TypeInd)) {
 			hooks.delayedDelete(unit)
 		}

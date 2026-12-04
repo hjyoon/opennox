@@ -3,10 +3,10 @@ package server
 func unitTransferSlavesNative4EC4B0(source *Object, setOwner func(*Object, *Object)) {
 	unitTransferSlaves4EC4B0(source, unitTransferSlavesHooks4EC4B0[*Object]{
 		loadFirstOwned: func(source *Object) *Object {
-			return source.Field129
+			return source.OwnedFirst
 		},
 		loadNextOwned: func(child *Object) *Object {
-			return child.Field128
+			return child.OwnedNext
 		},
 		loadOwner: func(source *Object) *Object {
 			return source.ObjOwner

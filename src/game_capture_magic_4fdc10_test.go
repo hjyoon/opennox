@@ -16,7 +16,7 @@ func gameCaptureMagicPlayer4FDC10(weaponEquip uint32, owned *server.Object, team
 	return &server.Object{
 		ObjClass:   object.ClassPlayer,
 		TeamVal:    server.ObjectTeam{ID: team},
-		Field129:   owned,
+		OwnedFirst: owned,
 		UpdateData: unsafe.Pointer(update),
 	}
 }
@@ -61,7 +61,7 @@ func TestGameCaptureMagicAllowed4FDC10CTF(t *testing.T) {
 func TestGameCaptureMagicAllowed4FDC10FlagBall(t *testing.T) {
 	const ballID, crownID = uint16(0xf234), uint16(12)
 	ball := &server.Object{TypeInd: ballID}
-	first := &server.Object{TypeInd: 7, Field128: ball}
+	first := &server.Object{TypeInd: 7, OwnedNext: ball}
 	player := gameCaptureMagicPlayer4FDC10(0, first, 0)
 	if gameCaptureMagicAllowed4FDC10(true, player, noxflags.GameModeFlagBall, ballID, crownID) {
 		t.Fatal("GameBall carrier was accepted")
@@ -75,7 +75,7 @@ func TestGameCaptureMagicAllowed4FDC10FlagBall(t *testing.T) {
 func TestGameCaptureMagicAllowed4FDC10KOTR(t *testing.T) {
 	const ballID, crownID = uint16(11), uint16(0xf234)
 	crown := &server.Object{TypeInd: crownID}
-	first := &server.Object{TypeInd: 7, Field128: crown}
+	first := &server.Object{TypeInd: 7, OwnedNext: crown}
 
 	player := gameCaptureMagicPlayer4FDC10(0, first, 3)
 	if gameCaptureMagicAllowed4FDC10(true, player, noxflags.GameModeKOTR, ballID, crownID) {
@@ -109,8 +109,8 @@ func TestGameCaptureMagicAllowed4FDC10NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), want: wantUpdateData},
-		{name: "Object.Field129", got: unsafe.Offsetof(server.Object{}.Field129), want: wantFirstOwned},
-		{name: "Object.Field128", got: unsafe.Offsetof(server.Object{}.Field128), want: wantNextOwned},
+		{name: "Object.Field129", got: unsafe.Offsetof(server.Object{}.OwnedFirst), want: wantFirstOwned},
+		{name: "Object.Field128", got: unsafe.Offsetof(server.Object{}.OwnedNext), want: wantNextOwned},
 		{name: "PlayerUpdateData.Player", got: unsafe.Offsetof(server.PlayerUpdateData{}.Player), want: wantPlayer},
 		{name: "Player.WeaponEquip", got: unsafe.Offsetof(server.Player{}.WeaponEquip), want: 4},
 	} {

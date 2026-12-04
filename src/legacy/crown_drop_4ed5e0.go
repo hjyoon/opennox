@@ -75,9 +75,9 @@ var unitOwnedTypeNativeHooks = unitOwnedTypeHooks4E7BE0[*uint32, *server.Object]
 	loadCache:  func(cache *uint32) uint32 { return *cache },
 	storeCache: func(cache *uint32, id uint32) { *cache = id },
 	lookupType: func(name string) uint32 { return uint32(GetServer().S().Types.IndByID(name)) },
-	loadFirst:  func(owner *server.Object) *server.Object { return owner.Field129 },
+	loadFirst:  func(owner *server.Object) *server.Object { return owner.OwnedFirst },
 	loadType:   func(obj *server.Object) uint16 { return obj.TypeInd },
-	loadNext:   func(obj *server.Object) *server.Object { return obj.Field128 },
+	loadNext:   func(obj *server.Object) *server.Object { return obj.OwnedNext },
 }
 
 func unitHasCrown(owner *server.Object) bool {

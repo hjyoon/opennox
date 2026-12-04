@@ -76,7 +76,7 @@ var fumbleCastNativeOffsets = [10]uintptr{
 	unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.ObjFlags),
 	unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4,
 	unsafe.Offsetof(server.Object{}.InvFirstItem), unsafe.Offsetof(server.Object{}.InvNextItem),
-	unsafe.Offsetof(server.Object{}.Field129), unsafe.Offsetof(server.Object{}.Field128),
+	unsafe.Offsetof(server.Object{}.OwnedFirst), unsafe.Offsetof(server.Object{}.OwnedNext),
 }
 
 func fumbleCastNativeArenaNew(t *testing.T, placement int) *fumbleCastNativeArena {
@@ -161,7 +161,7 @@ func (a *fumbleCastNativeArena) words() (out [87]uint32) {
 	at := 1
 	for _, o := range a.objects {
 		values := [10]uint32{uint32(o.TypeInd), uint32(o.ObjClass), uint32(o.ObjSubClass), uint32(o.ObjFlags),
-			math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), a.role(o.InvFirstItem), a.role(o.InvNextItem), a.role(o.Field129), a.role(o.Field128)}
+			math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), a.role(o.InvFirstItem), a.role(o.InvNextItem), a.role(o.OwnedFirst), a.role(o.OwnedNext)}
 		copy(out[at:], values[:])
 		at += 10
 	}

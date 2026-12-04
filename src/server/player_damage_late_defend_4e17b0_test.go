@@ -256,7 +256,7 @@ func TestPlayerDamageNative4E17B0LateDefendLiveGameBallGuard(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			target, source, sound := playerDamageFixture4E17B0(t)
 			target.UpdateDataPlayer().Field57 = 0
-			target.Field129 = &Object{TypeInd: 77}
+			target.OwnedFirst = &Object{TypeInd: 77}
 			typ := object.DamageBite
 			if test.sourceLess {
 				source, typ = nil, object.DamagePoison

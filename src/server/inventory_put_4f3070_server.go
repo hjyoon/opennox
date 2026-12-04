@@ -40,7 +40,7 @@ func inventoryPutNative4F3070(
 			return update.Player
 		},
 		storeInventoryPrev: func(object, previous *Object) {
-			object.Field125 = previous
+			object.InvPrevItem = previous
 		},
 		loadInventoryFirst: func(owner *Object) *Object {
 			return owner.InvFirstItem

@@ -84,7 +84,7 @@ func MeteorNative52D9D0(id int32, owner, caster *Object, arg *SpellAcceptArg, le
 	}
 	// The original keeps the full cached DWORD in EAX throughout this walk;
 	// the object TypeInd is zero-extended, not the cache truncated to a WORD.
-	for owned := owner.Field129; owned != nil; owned = owned.Field128 {
+	for owned := owner.OwnedFirst; owned != nil; owned = owned.OwnedNext {
 		if uint32(owned.TypeInd) == kind {
 			rt.PriorityMsg(owner, "ExecSpel.c:TooManyMeteors", 0)
 			return 0

@@ -24,8 +24,8 @@ func TestUnitTransferSlavesNative4EC4B0Layout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantSize},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -40,8 +40,8 @@ func TestUnitTransferSlavesNative4EC4B0UsesLiveOwnerAndCachedNext(t *testing.T) 
 	replacement := &Object{}
 	first := &Object{}
 	second := &Object{}
-	source := &Object{ObjOwner: ownerA, Field129: first}
-	first.Field128 = second
+	source := &Object{ObjOwner: ownerA, OwnedFirst: first}
+	first.OwnedNext = second
 	gotOwners := make([]*Object, 0, 2)
 	gotChildren := make([]*Object, 0, 2)
 
@@ -49,7 +49,7 @@ func TestUnitTransferSlavesNative4EC4B0UsesLiveOwnerAndCachedNext(t *testing.T) 
 		gotOwners = append(gotOwners, owner)
 		gotChildren = append(gotChildren, child)
 		if child == first {
-			child.Field128 = replacement
+			child.OwnedNext = replacement
 			source.ObjOwner = ownerB
 		}
 	})
@@ -60,8 +60,8 @@ func TestUnitTransferSlavesNative4EC4B0UsesLiveOwnerAndCachedNext(t *testing.T) 
 	if !reflect.DeepEqual(gotChildren, []*Object{first, second}) {
 		t.Fatalf("children = %v, want [%p %p]", gotChildren, first, second)
 	}
-	if source.Field129 != first {
-		t.Fatalf("source first-owned was explicitly changed to %p", source.Field129)
+	if source.OwnedFirst != first {
+		t.Fatalf("source first-owned was explicitly changed to %p", source.OwnedFirst)
 	}
 }
 
@@ -69,22 +69,22 @@ func TestUnitTransferSlaves4EC4B0ServerBindingTransfersOwnedList(t *testing.T) {
 	s := &Server{}
 	grandparent := &Object{}
 	source := &Object{ObjOwner: grandparent}
-	grandparent.Field129 = source
+	grandparent.OwnedFirst = source
 	first := &Object{ObjOwner: source}
 	second := &Object{ObjOwner: source}
-	source.Field129 = first
-	first.Field128 = second
+	source.OwnedFirst = first
+	first.OwnedNext = second
 
 	s.ObjTransferSlaves(source)
 
-	if source.Field129 != nil || source.ObjOwner != grandparent {
-		t.Fatalf("source ownership = owner %p first %p", source.ObjOwner, source.Field129)
+	if source.OwnedFirst != nil || source.ObjOwner != grandparent {
+		t.Fatalf("source ownership = owner %p first %p", source.ObjOwner, source.OwnedFirst)
 	}
-	if grandparent.Field129 != second || second.ObjOwner != grandparent || second.Field128 != first {
-		t.Fatalf("second ownership = owner %p next %p grandparent first %p", second.ObjOwner, second.Field128, grandparent.Field129)
+	if grandparent.OwnedFirst != second || second.ObjOwner != grandparent || second.OwnedNext != first {
+		t.Fatalf("second ownership = owner %p next %p grandparent first %p", second.ObjOwner, second.OwnedNext, grandparent.OwnedFirst)
 	}
-	if first.ObjOwner != grandparent || first.Field128 != source {
-		t.Fatalf("first ownership = owner %p next %p", first.ObjOwner, first.Field128)
+	if first.ObjOwner != grandparent || first.OwnedNext != source {
+		t.Fatalf("first ownership = owner %p next %p", first.ObjOwner, first.OwnedNext)
 	}
 
 	s.ObjTransferSlaves(nil)

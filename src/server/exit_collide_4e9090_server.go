@@ -206,10 +206,10 @@ func exitCollideNative4E9090(
 			return player.info[66]
 		},
 		firstOwned: func(obj *Object) *Object {
-			return obj.Field129
+			return obj.OwnedFirst
 		},
 		nextOwned: func(obj *Object) *Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		loadTypeIndex: func(obj *Object) uint16 {
 			return obj.TypeInd

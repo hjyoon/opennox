@@ -169,7 +169,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 			}
 		}
 		units[0].ObjFlags |= object.FlagDead
-		units[0].Field129 = spawned
+		units[0].OwnedFirst = spawned
 		players[0].Field2140 = item.deathsBefore
 		if item.assist {
 			players[0].Field3600, players[0].Field3604 = 0x80000000, 2

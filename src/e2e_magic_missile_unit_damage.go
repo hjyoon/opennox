@@ -246,7 +246,7 @@ func (f *e2eMagicMissileUnitFixture) readArmorCarry() (float32, float32) {
 }
 
 func (f *e2eMagicMissileUnitFixture) observeProjectiles() {
-	for obj := f.caster.Field129; obj != nil; obj = obj.Field128 {
+	for obj := f.caster.OwnedFirst; obj != nil; obj = obj.OwnedNext {
 		if obj.ObjectTypeC().ID() != f.projectileType || obj.Flags().Has(object.FlagDestroyed) {
 			continue
 		}

@@ -23,7 +23,7 @@ func TestInventoryPut4F3070NativeLayout(t *testing.T) {
 		{"Object.CarryCapacity", unsafe.Offsetof(Object{}.CarryCapacity), 490},
 		{"Object.InvHolder", unsafe.Offsetof(Object{}.InvHolder), 492},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), 496},
-		{"Object.Field125", unsafe.Offsetof(Object{}.Field125), 500},
+		{"Object.Field125", unsafe.Offsetof(Object{}.InvPrevItem), 500},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 504},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), 508},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 748},
@@ -46,7 +46,7 @@ func TestInventoryPut4F3070NativeLayout(t *testing.T) {
 		{"Object.CarryCapacity", unsafe.Offsetof(Object{}.CarryCapacity), 518},
 		{"Object.InvHolder", unsafe.Offsetof(Object{}.InvHolder), 520},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), 528},
-		{"Object.Field125", unsafe.Offsetof(Object{}.Field125), 536},
+		{"Object.Field125", unsafe.Offsetof(Object{}.InvPrevItem), 536},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 544},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), 552},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 872},
@@ -74,7 +74,7 @@ func TestInventoryPutNative4F3070PreservesPointersAndLiveState(t *testing.T) {
 	update := &PlayerUpdateData{Player: initialPlayer}
 	staleHead := &Object{}
 	owner := &Object{InvFirstItem: staleHead}
-	item := &Object{Field125: new(Object)}
+	item := &Object{InvPrevItem: new(Object)}
 	weight2 := &Object{Weight: 5}
 	weight1 := &Object{Weight: 250, InvNextItem: weight2}
 
@@ -135,8 +135,8 @@ func TestInventoryPutNative4F3070PreservesPointersAndLiveState(t *testing.T) {
 	if want := []string{"owner", "report", "protect", "audio"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if item.Field125 != nil || item.InvNextItem != staleHead || staleHead.Field125 != item {
-		t.Fatalf("inserted links = prev %p next %p old-prev %p", item.Field125, item.InvNextItem, staleHead.Field125)
+	if item.InvPrevItem != nil || item.InvNextItem != staleHead || staleHead.InvPrevItem != item {
+		t.Fatalf("inserted links = prev %p next %p old-prev %p", item.InvPrevItem, item.InvNextItem, staleHead.InvPrevItem)
 	}
 	if item.InvHolder != owner || item.ObjOwner != owner {
 		t.Fatalf("holder/owner = %p/%p, want %p", item.InvHolder, item.ObjOwner, owner)

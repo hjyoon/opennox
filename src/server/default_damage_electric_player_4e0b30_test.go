@@ -87,7 +87,7 @@ func TestDefaultDamageWorld4E0B30ElectricPlayerDefenseTail(t *testing.T) {
 	modifier := &ModifierEff{Defend76: ModifierEffFnc{Fnc: unsafe.Pointer(new(byte))}}
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, modifier, nil}})}
 	target.InvFirstItem = armor
-	target.Field129 = &Object{TypeInd: 77, ObjOwner: target}
+	target.OwnedFirst = &Object{TypeInd: 77, ObjOwner: target}
 	target.Buffs = 1 << defaultDamageShieldEnchant4E0B30
 	var events []string
 	r := DefaultDamageWorldRuntime4E0B30{

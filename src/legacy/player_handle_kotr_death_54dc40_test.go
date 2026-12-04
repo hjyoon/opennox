@@ -220,7 +220,7 @@ func TestPlayerHandleKotrDeath54DC40CgoNativeCrownTeamEntry(t *testing.T) {
 		for i := range players {
 			players[i].Lessons = math.MaxInt32
 			players[i].Field2140 = math.MaxUint32
-			units[i].Field129 = nil
+			units[i].OwnedFirst = nil
 		}
 		players[0].Lessons = math.MinInt32
 		first.Lessons, second.Lessons = math.MinInt32, math.MaxInt32
@@ -228,7 +228,7 @@ func TestPlayerHandleKotrDeath54DC40CgoNativeCrownTeamEntry(t *testing.T) {
 		for i := range crowns {
 			crownUpdates[i].PickupTarget = nil
 			if item.crownMask&(1<<i) != 0 {
-				units[i].Field129 = crowns[i]
+				units[i].OwnedFirst = crowns[i]
 			}
 		}
 		var killer *server.Object

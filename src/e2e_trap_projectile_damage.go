@@ -350,7 +350,7 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 			return true
 		})
 	} else {
-		for obj, limit := f.source.Field129, 4096; obj != nil && limit > 0; obj, limit = obj.Field128, limit-1 {
+		for obj, limit := f.source.OwnedFirst, 4096; obj != nil && limit > 0; obj, limit = obj.OwnedNext, limit-1 {
 			if obj.ObjectTypeC().ID() == f.projectileID && obj.Field32 >= f.start && !obj.Flags().Has(object.FlagDestroyed) {
 				f.projectile = obj
 				break

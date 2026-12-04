@@ -359,7 +359,7 @@ func TestXferInventory4F3E30NativeLayout(t *testing.T) {
 		{"Object.size", unsafe.Sizeof(server.Object{}), 780},
 		{"Object.InvHolder", unsafe.Offsetof(server.Object{}.InvHolder), 492},
 		{"Object.InvNextItem", unsafe.Offsetof(server.Object{}.InvNextItem), 496},
-		{"Object.Field125", unsafe.Offsetof(server.Object{}.Field125), 500},
+		{"Object.Field125", unsafe.Offsetof(server.Object{}.InvPrevItem), 500},
 		{"Object.InvFirstItem", unsafe.Offsetof(server.Object{}.InvFirstItem), 504},
 		{"Object.Xfer", unsafe.Offsetof(server.Object{}.Xfer), 704},
 	}
@@ -367,7 +367,7 @@ func TestXferInventory4F3E30NativeLayout(t *testing.T) {
 		{"Object.size", unsafe.Sizeof(server.Object{}), 928},
 		{"Object.InvHolder", unsafe.Offsetof(server.Object{}.InvHolder), 520},
 		{"Object.InvNextItem", unsafe.Offsetof(server.Object{}.InvNextItem), 528},
-		{"Object.Field125", unsafe.Offsetof(server.Object{}.Field125), 536},
+		{"Object.Field125", unsafe.Offsetof(server.Object{}.InvPrevItem), 536},
 		{"Object.InvFirstItem", unsafe.Offsetof(server.Object{}.InvFirstItem), 544},
 		{"Object.Xfer", unsafe.Offsetof(server.Object{}.Xfer), 784},
 	}

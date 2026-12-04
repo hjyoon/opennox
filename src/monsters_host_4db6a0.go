@@ -83,10 +83,10 @@ func (s *Server) monstersAllBelongToHost4DB6A0() {
 			return obj.TypeInd
 		},
 		firstOwned: func(obj *server.Object) *server.Object {
-			return obj.FirstOwned516()
+			return obj.FirstOwned()
 		},
 		nextOwned: func(obj *server.Object) *server.Object {
-			return obj.NextOwned512()
+			return obj.NextOwned()
 		},
 		setOwner: s.ObjSetOwner,
 		class: func(obj *server.Object) object.Class {

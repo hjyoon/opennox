@@ -34,13 +34,13 @@ func winkGameBallReleaseNative4F7DF0(
 		lookupType:     deps.lookupType,
 		storeTypeCache: deps.storeTypeCache,
 		loadFirstOwned: func(owner *Object) *Object {
-			return owner.Field129
+			return owner.OwnedFirst
 		},
 		loadTypeInd: func(obj *Object) uint16 {
 			return obj.TypeInd
 		},
 		loadNextOwned: func(obj *Object) *Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		loadFlags: func(obj *Object) uint32 {
 			return uint32(obj.ObjFlags)

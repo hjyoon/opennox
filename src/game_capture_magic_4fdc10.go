@@ -31,13 +31,13 @@ func gameCaptureMagicAllowed4FDC10(
 		update := unit.UpdateDataPlayer()
 		return update.Player.WeaponEquip&1 == 0
 	case gameFlags.Has(noxflags.GameModeFlagBall):
-		for owned := unit.Field129; owned != nil; owned = owned.Field128 {
+		for owned := unit.OwnedFirst; owned != nil; owned = owned.OwnedNext {
 			if owned.TypeInd == gameBallID {
 				return false
 			}
 		}
 	case gameFlags.Has(noxflags.GameModeKOTR):
-		for owned := unit.Field129; owned != nil; owned = owned.Field128 {
+		for owned := unit.OwnedFirst; owned != nil; owned = owned.OwnedNext {
 			if owned.TypeInd == crownID && unit.HasTeam() {
 				return false
 			}

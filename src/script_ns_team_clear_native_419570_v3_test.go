@@ -148,9 +148,9 @@ func nsTeamClearRun419570(t *testing.T, tc nsTeamClearCase419570, route string) 
 				owned.UpdateData = newPlayerUpdate("update-owned-player")
 			}
 			if previous == nil {
-				unit.Field129 = owned
+				unit.OwnedFirst = owned
 			} else {
-				previous.Field128 = owned
+				previous.OwnedNext = owned
 			}
 			previous = owned
 		}

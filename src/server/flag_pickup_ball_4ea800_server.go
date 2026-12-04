@@ -100,10 +100,10 @@ func flagPickupBallNative4EA800(
 			},
 			unitIsGameBall: deps.unitIsGameBall,
 			firstOwned: func(obj *Object) *Object {
-				return obj.Field129
+				return obj.OwnedFirst
 			},
 			nextOwned: func(obj *Object) *Object {
-				return obj.Field128
+				return obj.OwnedNext
 			},
 			loadTypeInd: func(obj *Object) uint16 {
 				return obj.TypeInd
@@ -187,7 +187,7 @@ func flagPickupBallNative4EA800(
 
 func flagPickupBallUnitIsGameBall4EA800(s *Server, owner *Object) int32 {
 	typeInd := uint32(s.Types.GameBallID())
-	for obj := owner.Field129; obj != nil; obj = obj.Field128 {
+	for obj := owner.OwnedFirst; obj != nil; obj = obj.OwnedNext {
 		if uint32(obj.TypeInd) == typeInd {
 			return 1
 		}

@@ -70,13 +70,13 @@ func ballCollideNative4EBA00(
 			return uint8(obj.ObjClass)
 		},
 		loadOwnedFirst: func(obj *Object) *Object {
-			return obj.Field129
+			return obj.OwnedFirst
 		},
 		loadTypeInd: func(obj *Object) uint16 {
 			return obj.TypeInd
 		},
 		loadOwnedNext: func(obj *Object) *Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		setOwner: deps.setOwner,
 		hasTeam: func(obj *Object) int32 {

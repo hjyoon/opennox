@@ -131,13 +131,13 @@ func playerCantCastSpellNative4FD150(
 		lookupObjectType: deps.lookupObjectType,
 		spellHasFlags:    deps.spellHasFlags,
 		loadFirstOwned: func(obj *Object) *Object {
-			return obj.Field129
+			return obj.OwnedFirst
 		},
 		loadOwnedType: func(obj *Object) uint16 {
 			return obj.TypeInd
 		},
 		loadNextOwned: func(obj *Object) *Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		hasTeam: func(obj *Object) int32 {
 			if obj.HasTeam() {

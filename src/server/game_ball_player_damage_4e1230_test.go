@@ -23,9 +23,9 @@ func newGameBallDamageWorld4E1230() *gameBallDamageWorld4E1230 {
 		target: &Object{ObjClass: object.ClassPlayer}, team: &Team{IDVal: 0xab}}
 	w.second = &Object{TypeInd: 0x2468, ObjFlags: object.Flags(0x44)}
 	w.ball = &Object{TypeInd: 0x2468, ObjFlags: object.Flags(0xa5b6c7ff), NetCode: 0x12345678,
-		TeamVal: ObjectTeam{ID: 2}, ObjOwner: w.target, Obj130: w.source, Field128: w.second}
-	w.wrong = &Object{TypeInd: 7, Field128: w.ball}
-	w.target.Field129 = w.wrong
+		TeamVal: ObjectTeam{ID: 2}, ObjOwner: w.target, Obj130: w.source, OwnedNext: w.second}
+	w.wrong = &Object{TypeInd: 7, OwnedNext: w.ball}
+	w.target.OwnedFirst = w.wrong
 	return w
 }
 
@@ -42,8 +42,8 @@ func (w *gameBallDamageWorld4E1230) hooks() gameBallPlayerDamageHooks4E1230[*Obj
 		loadTypeCache:  func() uint32 { w.event("cache"); return w.cache },
 		lookupType:     func(s string) uint32 { w.event("lookup:" + s); return 0x2468 },
 		storeTypeCache: func(v uint32) { w.event("store-cache"); w.cache = v },
-		firstOwned:     func(o *Object) *Object { w.event("first"); return o.Field129 },
-		nextOwned:      func(o *Object) *Object { w.event("next"); return o.Field128 },
+		firstOwned:     func(o *Object) *Object { w.event("first"); return o.OwnedFirst },
+		nextOwned:      func(o *Object) *Object { w.event("next"); return o.OwnedNext },
 		loadType:       func(o *Object) uint16 { w.event(fmt.Sprintf("type:%d", o.TypeInd)); return o.TypeInd },
 		loadFlags:      func(o *Object) uint32 { w.event("flags"); return uint32(o.ObjFlags) },
 		storeFlags:     func(o *Object, flags uint32) { w.event("store-flags"); o.ObjFlags = object.Flags(flags) },
@@ -53,7 +53,7 @@ func (w *gameBallDamageWorld4E1230) hooks() gameBallPlayerDamageHooks4E1230[*Obj
 				panic("bad force")
 			}
 		},
-		clearOwner: func(o *Object) { w.event("clear-owner"); o.ObjOwner = nil; w.wrong.Field128 = o.Field128 },
+		clearOwner: func(o *Object) { w.event("clear-owner"); o.ObjOwner = nil; w.wrong.OwnedNext = o.OwnedNext },
 		carrierState: func(ball, victim *Object) {
 			w.event("carrier-state")
 			if ball != w.ball || victim != w.target || ball.ObjOwner != nil || ball.Obj130 != w.source {
@@ -117,7 +117,7 @@ func TestGameBallPlayerDamage4E1230TraceAndFaultBoundaries(t *testing.T) {
 			if !reflect.DeepEqual(w.events, want[:n]) || (recovered != nil) != (fault != 0) {
 				t.Fatalf("events=%v fault=%v", w.events, recovered)
 			}
-			if fault == 0 && (w.ball.ObjOwner != nil || w.wrong.Field128 != w.second || uint32(w.ball.ObjFlags) != 0xa5b6c7bf || w.ball.TeamVal.ID != 0xab || w.ball.Obj130 != w.source || w.second.ObjFlags != 0x44) {
+			if fault == 0 && (w.ball.ObjOwner != nil || w.wrong.OwnedNext != w.second || uint32(w.ball.ObjFlags) != 0xa5b6c7bf || w.ball.TeamVal.ID != 0xab || w.ball.Obj130 != w.source || w.second.ObjFlags != 0x44) {
 				t.Fatal("release state")
 			}
 		})
@@ -145,7 +145,7 @@ func TestGameBallPlayerDamage4E1230GatesAndFullCacheWidth(t *testing.T) {
 		t.Fatal(w.events)
 	}
 	w = newGameBallDamageWorld4E1230()
-	w.target.Field129 = nil
+	w.target.OwnedFirst = nil
 	gameBallPlayerDamage4E1230(w.source, w.target, 30, w.hooks())
 	if w.cache != 0x2468 || !reflect.DeepEqual(w.events, gameBallDamageSuccessEvents4E1230()[:5]) {
 		t.Fatal(w.events)
@@ -199,8 +199,8 @@ func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T)
 	source := &Object{TeamVal: ObjectTeam{ID: 0xab}}
 	target := &Object{ObjClass: object.ClassPlayer, TeamVal: ObjectTeam{ID: 2}, PosVec: types.Ptf(34, 56)}
 	ball := &Object{TypeInd: 0x2468, ObjFlags: object.FlagNoCollide, ObjOwner: target, Obj130: source, NetCode: 0x9876, UpdateData: unsafe.Pointer(update), serverHandle: s.handle}
-	wrong := &Object{Field128: ball}
-	target.Field129 = wrong
+	wrong := &Object{OwnedNext: ball}
+	target.OwnedFirst = wrong
 	cache := uint32(0x2468)
 	called := false
 	s.GameBallOnPlayerDamage4E1230(source, target, 30, GameBallPlayerDamageRuntime4E1230{
@@ -217,7 +217,7 @@ func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T)
 			called = true
 		},
 	})
-	if !called || wrong.Field128 != nil || ball.ObjOwner != nil || ball.Obj130 != source || update.Ticks != 0x123456789abcdef || update.PossessionDuration != 900 || update.ResetVelocity != 55 || update.Reserved != 7 {
+	if !called || wrong.OwnedNext != nil || ball.ObjOwner != nil || ball.Obj130 != source || update.Ticks != 0x123456789abcdef || update.PossessionDuration != 900 || update.ResetVelocity != 55 || update.Reserved != 7 {
 		t.Fatal("native release damaged unrelated fields")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(ball)) <= 0xffffffff || uintptr(ball.UpdateData) <= 0xffffffff) {

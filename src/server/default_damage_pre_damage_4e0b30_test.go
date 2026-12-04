@@ -325,7 +325,7 @@ func TestDefaultDamageWorld4E0B30PreDamageLiveGameBallGuard(t *testing.T) {
 				if got != m || *d != 3 {
 					t.Fatal("live pre-Damage arguments")
 				}
-				target.Field129, *d = &Object{TypeInd: 77}, 30
+				target.OwnedFirst, *d = &Object{TypeInd: 77}, 30
 				events = append(events, "pre")
 			}
 			r.DefaultDamageSound = func(*Object, *Object) { events = append(events, "sound") }

@@ -446,7 +446,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayRequiredServices(t *testing.T) {
 				if liveService == "Shield" {
 					target.Buffs |= 1 << defaultDamageShieldEnchant4E0B30
 				} else {
-					target.Field129 = &Object{TypeInd: 777, ObjOwner: target}
+					target.OwnedFirst = &Object{TypeInd: 777, ObjOwner: target}
 				}
 			}
 			if liveService == "GameBall drop" {

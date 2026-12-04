@@ -13,8 +13,8 @@ import (
 func TestSummonedCreatureLimitNative500D70PreservesNativeObjects(t *testing.T) {
 	first := &Object{ObjSubClass: object.SubClass(object.MonsterSmall)}
 	second := &Object{ObjSubClass: object.SubClass(object.MonsterMedium)}
-	owner := &Object{Field129: first}
-	first.Field128 = second
+	owner := &Object{OwnedFirst: first}
+	first.OwnedNext = second
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(owner)) <= math.MaxUint32 {
 		t.Fatalf("owner pointer = %p, want native address above 4 GiB", owner)
 	}
@@ -90,8 +90,8 @@ func TestCheckSummonedCreaturesLimit500D70PublicBinding(t *testing.T) {
 		ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterMedium),
 		ObjOwner: owner, UpdateData: unsafe.Pointer(secondUpdate),
 	}
-	owner.Field129 = first
-	first.Field128 = second
+	owner.OwnedFirst = first
+	first.OwnedNext = second
 
 	if !CheckSummonedCreaturesLimit500D70(owner, 11, func(index int32) int32 {
 		if index != 11 {

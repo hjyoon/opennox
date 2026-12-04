@@ -158,7 +158,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 	}
 	allow(unsafe.Pointer(&source.Object.Field38), unsafe.Sizeof(source.Object.Field38))
 	allow(unsafe.Pointer(&source.Object.Field140), unsafe.Sizeof(source.Object.Field140))
-	allow(unsafe.Pointer(&source.Object.Field129), unsafe.Sizeof(source.Object.Field129))
+	allow(unsafe.Pointer(&source.Object.OwnedFirst), unsafe.Sizeof(source.Object.OwnedFirst))
 	allow(unsafe.Pointer(&source.Object.Buffs), unsafe.Sizeof(source.Object.Buffs))
 	enchant := server.ENCHANT_MOONGLOW
 	if mode == "nonplayer-light" {
@@ -202,7 +202,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 				if mode == "player-cursor" {
 					point = types.Ptf(123, 456)
 				}
-				if visual == nil || visual.PosVec != point || visual.ObjOwner != &source.Object || source.Object.Field129 != visual || s.Objs.Pending != visual || visual.Field32 != 142 {
+				if visual == nil || visual.PosVec != point || visual.ObjOwner != &source.Object || source.Object.OwnedFirst != visual || s.Objs.Pending != visual || visual.Field32 != 142 {
 					t.Fatal("actual allocation/create-at/native ownership")
 				}
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(visual.CObj()) <= 0xffffffff {

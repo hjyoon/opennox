@@ -28,9 +28,9 @@ func retiredMeteorTypeCache52D9D0() *uint32 {
 func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
 	last, freeLast := alloc.NewHigh(server.Object{TypeInd: 321})
 	defer freeLast()
-	first, freeFirst := alloc.NewHigh(server.Object{TypeInd: 99, Field128: last})
+	first, freeFirst := alloc.NewHigh(server.Object{TypeInd: 99, OwnedNext: last})
 	defer freeFirst()
-	owner, freeOwner := alloc.NewHigh(server.Object{Field129: first})
+	owner, freeOwner := alloc.NewHigh(server.Object{OwnedFirst: first})
 	defer freeOwner()
 	caster, freeCaster := alloc.NewHigh(server.Object{PosVec: types.Ptf(10, 20)})
 	defer freeCaster()
@@ -39,8 +39,8 @@ func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
 	// alloc.New reserves zeroed C storage; its argument specifies the type,
 	// not an initial record value.
 	*last = server.Object{TypeInd: 321}
-	*first = server.Object{TypeInd: 99, Field128: last}
-	*owner = server.Object{Field129: first}
+	*first = server.Object{TypeInd: 99, OwnedNext: last}
+	*owner = server.Object{OwnedFirst: first}
 	*caster = server.Object{PosVec: types.Ptf(10, 20)}
 	*arg = server.SpellAcceptArg{Obj: first, Pos: types.Ptf(30, 40)}
 	cache := Get_dword_5d4594_2487804_ptr()
@@ -114,8 +114,8 @@ func TestMeteorCastGoEntryWalksNativeOwnedPointers52D9D0(t *testing.T) {
 	owner, freeOwner := alloc.NewHigh(server.Object{})
 	defer freeOwner()
 	*last = server.Object{TypeInd: 321}
-	*first = server.Object{TypeInd: 99, Field128: last}
-	*owner = server.Object{Field129: first}
+	*first = server.Object{TypeInd: 99, OwnedNext: last}
+	*owner = server.Object{OwnedFirst: first}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(first), unsafe.Pointer(last), unsafe.Pointer(owner)} {
 			if uintptr(ptr) <= math.MaxUint32 {

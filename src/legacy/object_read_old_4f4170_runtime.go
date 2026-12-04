@@ -156,7 +156,7 @@ func objectReadOldNative4F4170(
 				return int32(GetServer().S().Objs.NextObjectScriptID())
 			},
 			loadField129: func(object *server.Object) *server.Object {
-				return object.Field129
+				return object.OwnedFirst
 			},
 			loadTypeInd: func(object *server.Object) uint16 {
 				return object.TypeInd
@@ -168,7 +168,7 @@ func objectReadOldNative4F4170(
 				return 0
 			},
 			loadField128: func(object *server.Object) *server.Object {
-				return object.Field128
+				return object.OwnedNext
 			},
 			rwU16: func(value uint16) uint16 {
 				return objectReadOldRWU16Native4F4170(cf, value)

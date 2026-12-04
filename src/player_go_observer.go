@@ -70,7 +70,7 @@ func playerGoObserver_4E6860(
 		h.ensureGameBallID()
 		// The initial owner and the owner passed to each drop callback are
 		// separate PlayerUnit reads in the original function.
-		for it := pl.PlayerUnit.FirstOwned516(); it != nil; {
+		for it := pl.PlayerUnit.FirstOwned(); it != nil; {
 			crown := h.crownID()
 			typ := uint32(it.TypeInd)
 			if typ == crown {
@@ -87,7 +87,7 @@ func playerGoObserver_4E6860(
 				h.dropFlag(owner, it, &owner.PosVec)
 			}
 			// Drop and owner callbacks may rewrite the owned list.
-			it = it.Field128
+			it = it.OwnedNext
 		}
 	}
 

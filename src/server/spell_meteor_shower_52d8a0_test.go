@@ -48,7 +48,7 @@ func meteorShowerCastTestDeps52D8A0(t *testing.T, shower *Object, cache *uint32)
 
 func TestMeteorShowerCastNativePointersAndLiveOrder52D8A0(t *testing.T) {
 	owned := meteorShowerCastAlloc52D8A0(t, Object{TypeInd: 11})
-	owner := meteorShowerCastAlloc52D8A0(t, Object{Field129: owned, PosVec: types.Ptf(-1, -2)})
+	owner := meteorShowerCastAlloc52D8A0(t, Object{OwnedFirst: owned, PosVec: types.Ptf(-1, -2)})
 	caster := meteorShowerCastAlloc52D8A0(t, Object{PosVec: types.Ptf(10, 20)})
 	arg := meteorShowerCastAlloc52D8A0(t, SpellAcceptArg{Obj: owned, Pos: types.Ptf(30, 40)})
 	data := meteorShowerCastAlloc52D8A0(t, MeteorUpdateData{Damage: -123})
@@ -117,8 +117,8 @@ func TestMeteorShowerCastNativePointersAndLiveOrder52D8A0(t *testing.T) {
 	}
 	want := []string{"load", "type:MeteorShower", "store", "mode", "trace", "load", "new", "damage", "create", "cast-sound", "audio"}
 	if got := meteorShowerCast52D8A0(53, owner, caster, arg, 3, h); got != 1 || !reflect.DeepEqual(events, want) ||
-		owner.Field129 != owned || arg.Obj != owned {
-		t.Fatalf("result/events/owned/arg=%d/%v/%p/%p", got, events, owner.Field129, arg.Obj)
+		owner.OwnedFirst != owned || arg.Obj != owned {
+		t.Fatalf("result/events/owned/arg=%d/%v/%p/%p", got, events, owner.OwnedFirst, arg.Obj)
 	}
 }
 
@@ -129,7 +129,7 @@ func TestMeteorShowerCastLevelsAndAllocationFailure52D8A0(t *testing.T) {
 				cache := uint32(0xfedc0123)
 				data := &MeteorUpdateData{Damage: 99}
 				shower := &Object{UpdateData: unsafe.Pointer(data), Field5: 0x20, ZVal: 19, Field27: -3}
-				owner, caster := &Object{Field129: &Object{TypeInd: 0x123}}, &Object{}
+				owner, caster := &Object{OwnedFirst: &Object{TypeInd: 0x123}}, &Object{}
 				arg := &SpellAcceptArg{Obj: caster, Pos: types.Ptf(1, 2)}
 				before := *arg
 				h := meteorShowerCastTestDeps52D8A0(t, shower, &cache)
@@ -254,7 +254,7 @@ func TestMeteorShowerCastDamageConversion52D8A0(t *testing.T) {
 func TestMeteorShowerCastZeroLookupAndRepeatedCast52D8A0(t *testing.T) {
 	cache, lookups, allocations := uint32(0), 0, 0
 	shower := &Object{UpdateData: unsafe.Pointer(&MeteorUpdateData{})}
-	owner := &Object{Field129: &Object{TypeInd: 11}}
+	owner := &Object{OwnedFirst: &Object{TypeInd: 11}}
 	h := meteorShowerCastTestDeps52D8A0(t, shower, &cache)
 	h.lookupType = func(name string) uint32 {
 		lookups++

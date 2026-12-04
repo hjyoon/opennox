@@ -36,7 +36,7 @@ func dropOwnedCrownsNative4ED050(
 			return owner
 		},
 		firstOwned: func(obj *Object) *Object {
-			return obj.Field129
+			return obj.OwnedFirst
 		},
 		loadTargetArg: func() *Object {
 			return target
@@ -55,7 +55,7 @@ func dropOwnedCrownsNative4ED050(
 			update.PickupTarget = target
 		},
 		nextOwned: func(obj *Object) *Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 	})
 }

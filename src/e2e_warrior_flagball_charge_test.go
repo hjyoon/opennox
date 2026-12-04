@@ -44,12 +44,12 @@ func TestE2EWarriorFlagBallChargeSchedule(t *testing.T) {
 
 func TestE2EWarriorFlagBallOwnedList(t *testing.T) {
 	first, ball, last := new(server.Object), new(server.Object), new(server.Object)
-	owner := &server.Object{Field129: first}
-	first.Field128, ball.Field128 = ball, last
+	owner := &server.Object{OwnedFirst: first}
+	first.OwnedNext, ball.OwnedNext = ball, last
 	if !playerDamageOwnsBallE2E(owner, ball) || playerDamageOwnsBallE2E(owner, new(server.Object)) {
 		t.Fatal("owned-ball observation must traverse native successor pointers")
 	}
-	first.Field128 = last
+	first.OwnedNext = last
 	if playerDamageOwnsBallE2E(owner, ball) {
 		t.Fatal("detached ball is still considered owned")
 	}

@@ -25,7 +25,7 @@ func TestMeteorCastRootInstantSelectorUsesNativeEntry52D9D0(t *testing.T) {
 	owner, freeOwner := alloc.NewHigh(server.Object{})
 	defer freeOwner()
 	*owned = server.Object{TypeInd: 321}
-	*owner = server.Object{Field129: owned}
+	*owner = server.Object{OwnedFirst: owned}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(owner)) <= math.MaxUint32 || uintptr(unsafe.Pointer(owned)) <= math.MaxUint32) {
 		t.Fatalf("Meteor selector pointers owner=%p owned=%p, want >4 GiB", owner, owned)
 	}

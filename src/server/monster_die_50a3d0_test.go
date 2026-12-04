@@ -164,7 +164,7 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 		serverHandle: s.handle,
 	}
 	ownerPlayer.PlayerUnit = owner
-	owner.Field129 = unit
+	owner.OwnedFirst = unit
 	unit.ObjOwner = owner
 
 	awardPlayer := &Player{Active: 1, PlayerInd: 10}
@@ -270,8 +270,8 @@ func TestMonsterDieNative50A3D0QuestPreservesLiveOrderAndRewards(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
-	if unit.ObjOwner != nil || owner.Field129 != nil {
-		t.Fatalf("ownership = owner %p/head %p, want nil/nil", unit.ObjOwner, owner.Field129)
+	if unit.ObjOwner != nil || owner.OwnedFirst != nil {
+		t.Fatalf("ownership = owner %p/head %p, want nil/nil", unit.ObjOwner, owner.OwnedFirst)
 	}
 	if uint32(unit.ObjSubClass) != 0x1002 {
 		t.Fatalf("subclass = %#x, want 0x1002", unit.ObjSubClass)

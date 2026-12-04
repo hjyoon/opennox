@@ -42,8 +42,8 @@ func TestUnitClearOwnerNative4EC300Layout(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubClass},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
-		{"Object.Field128", unsafe.Offsetof(Object{}.Field128), wantNextOwned},
-		{"Object.Field129", unsafe.Offsetof(Object{}.Field129), wantFirstOwned},
+		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
+		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantPlayerDataSize},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
@@ -69,9 +69,9 @@ func TestUnitClearOwnerNative4EC300UsesLiveOwnersAndPlayers(t *testing.T) {
 		ObjClass:    object.ClassMonster,
 		ObjSubClass: object.SubClass(0xaabbccff),
 		ObjOwner:    entryOwner,
-		Field128:    next,
+		OwnedNext:   next,
 	}
-	listOwner.Field129 = obj
+	listOwner.OwnedFirst = obj
 	events := make([]string, 0, 5)
 	unitClearOwnerNative4EC300(obj, unitClearOwnerNativeDeps4EC300{
 		isMonitored: func(gotOwner, gotObj *Object) bool {
@@ -114,30 +114,30 @@ func TestUnitClearOwnerNative4EC300UsesLiveOwnersAndPlayers(t *testing.T) {
 	if uint32(obj.ObjSubClass) != 0xaabbcc7f {
 		t.Fatalf("subclass = %#x", obj.ObjSubClass)
 	}
-	if obj.ObjOwner != nil || obj.Field128 != next || listOwner.Field129 != next {
-		t.Fatalf("ownership = owner %p next %p head %p", obj.ObjOwner, obj.Field128, listOwner.Field129)
+	if obj.ObjOwner != nil || obj.OwnedNext != next || listOwner.OwnedFirst != next {
+		t.Fatalf("ownership = owner %p next %p head %p", obj.ObjOwner, obj.OwnedNext, listOwner.OwnedFirst)
 	}
 }
 
 func TestUnitClearOwner4EC300ServerBindingRepairsOwnedList(t *testing.T) {
 	s := &Server{}
 	tail := &Object{}
-	obj := &Object{Field128: tail}
-	first := &Object{Field128: obj}
-	owner := &Object{Field129: first}
+	obj := &Object{OwnedNext: tail}
+	first := &Object{OwnedNext: obj}
+	owner := &Object{OwnedFirst: first}
 	obj.ObjOwner = owner
 
 	s.ObjClearOwner(obj)
-	if first.Field128 != tail || obj.ObjOwner != nil || obj.Field128 != tail {
-		t.Fatalf("middle removal = predecessor %p owner %p object next %p", first.Field128, obj.ObjOwner, obj.Field128)
+	if first.OwnedNext != tail || obj.ObjOwner != nil || obj.OwnedNext != tail {
+		t.Fatalf("middle removal = predecessor %p owner %p object next %p", first.OwnedNext, obj.ObjOwner, obj.OwnedNext)
 	}
 
 	obj.ObjOwner = owner
-	obj.Field128 = tail
-	owner.Field129 = obj
+	obj.OwnedNext = tail
+	owner.OwnedFirst = obj
 	s.ObjClearOwner(obj)
-	if owner.Field129 != tail || obj.ObjOwner != nil || obj.Field128 != tail {
-		t.Fatalf("head removal = head %p owner %p object next %p", owner.Field129, obj.ObjOwner, obj.Field128)
+	if owner.OwnedFirst != tail || obj.ObjOwner != nil || obj.OwnedNext != tail {
+		t.Fatalf("head removal = head %p owner %p object next %p", owner.OwnedFirst, obj.ObjOwner, obj.OwnedNext)
 	}
 
 	s.ObjClearOwner(nil)

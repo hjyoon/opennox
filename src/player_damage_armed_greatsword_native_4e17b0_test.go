@@ -122,7 +122,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 					a.PrevPos = types.Ptf(32.5, -18.25)
 					w.InitData, w.ObjFlags = unsafe.Pointer(winit), object.Flags(17301776)
 					w.PrevPos, w.PosVec = types.Ptf(20, 0), types.Ptf(-20, 0)
-					w.ObjOwner, w.Field128, a.Field129, v.Field129 = a, sibling, w, firstOwned
+					w.ObjOwner, w.OwnedNext, a.OwnedFirst, v.OwnedFirst = a, sibling, w, firstOwned
 					item.ObjClass, item.ObjSubClass, item.ObjFlags = object.ClassWeapon, 0x400, object.FlagEquipped
 					item.InitData, item.UpdateData, item.HealthData = unsafe.Pointer(init), unsafe.Pointer(iu), ihp
 					v.InvFirstItem, item.InvHolder = item, v
@@ -174,15 +174,15 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 								t.Fatal("actual projectile reflection")
 							}
 							if subclass == 0 {
-								if w.ObjOwner != v || v.Field129 != w || w.Field128 != firstOwned || a.Field129 != sibling {
+								if w.ObjOwner != v || v.OwnedFirst != w || w.OwnedNext != firstOwned || a.OwnedFirst != sibling {
 									t.Fatal("actual reflected owner-list transfer")
 								}
-							} else if w.ObjOwner != a || a.Field129 != w || w.Field128 != sibling || v.Field129 != firstOwned {
+							} else if w.ObjOwner != a || a.OwnedFirst != w || w.OwnedNext != sibling || v.OwnedFirst != firstOwned {
 								t.Fatal("bit 2 must retain actual owner lists")
 							}
 						} else if !result || hp.Cur != uint16(2000-4*hit) || ihp.Cur != 20 || observeCalls != 0 || audioCalls != 0 ||
 							pu.State != server.PlayerState13 || v.Obj130 != w || v.Field131 != 7 || v.Frame134 != 1400 || item.Obj130 != nil ||
-							w.ObjOwner != a || a.Field129 != w || v.Field129 != firstOwned || w.Direction1 != 128 || w.NewPos != (types.Pointf{}) {
+							w.ObjOwner != a || a.OwnedFirst != w || v.OwnedFirst != firstOwned || w.Direction1 != 128 || w.NewPos != (types.Pointf{}) {
 							t.Fatalf("ordinary type-7 control hit=%d result=%t HP=%d durability=%d state=%d", hit, result, hp.Cur, ihp.Cur, pu.State)
 						}
 						if pu.Field21 != math.Float32bits(.25) || pu.Field76 != 1 || pu.Field75 != 1174 || item.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||

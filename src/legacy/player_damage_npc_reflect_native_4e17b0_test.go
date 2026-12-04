@@ -130,9 +130,9 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0MissileOwnership(t *testing.T
 				}
 				// Pin every Go-owned link before writing it into the C-owned
 				// projectile, and remove those links before its pins are released.
-				missile.ObjOwner, missile.Field128 = source, sibling
-				defer func() { missile.ObjOwner, missile.Field128 = nil, nil }()
-				source.Field129, target.Field129 = missile, firstOwned
+				missile.ObjOwner, missile.OwnedNext = source, sibling
+				defer func() { missile.ObjOwner, missile.OwnedNext = nil, nil }()
+				source.OwnedFirst, target.OwnedFirst = missile, firstOwned
 				before := *target.UpdateDataMonster()
 				// No reflection or owner-list replacement: both production helper
 				// implementations must keep the complete native pointer links.
@@ -140,10 +140,10 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0MissileOwnership(t *testing.T
 					t.Fatal("zero-damage frontal missile was not reflected before damage admission")
 				}
 				if flags&0x40 == 0 {
-					if missile.ObjOwner != target || target.Field129 != missile || missile.Field128 != firstOwned || source.Field129 != sibling {
+					if missile.ObjOwner != target || target.OwnedFirst != missile || missile.OwnedNext != firstOwned || source.OwnedFirst != sibling {
 						t.Fatal("native reflected missile lost its transferred owner-list links")
 					}
-				} else if missile.ObjOwner != source || source.Field129 != missile || missile.Field128 != sibling || target.Field129 != firstOwned {
+				} else if missile.ObjOwner != source || source.OwnedFirst != missile || missile.OwnedNext != sibling || target.OwnedFirst != firstOwned {
 					t.Fatal("subclass 0x40 changed owner-list links")
 				}
 				before.Field547 = 0

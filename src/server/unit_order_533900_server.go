@@ -113,10 +113,10 @@ func (s *Server) OrderUnit533900(owner, creature *Object, order uint32, runtime 
 			return uint8(obj.ObjClass)
 		},
 		firstOwned: func(obj *Object) *Object {
-			return obj.Field129
+			return obj.OwnedFirst
 		},
 		nextOwned: func(obj *Object) *Object {
-			return obj.Field128
+			return obj.OwnedNext
 		},
 		loadUpdate: func(obj *Object) *MonsterUpdateData {
 			return (*MonsterUpdateData)(obj.UpdateData)

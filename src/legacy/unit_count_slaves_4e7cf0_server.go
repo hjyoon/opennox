@@ -4,7 +4,7 @@ import "github.com/opennox/opennox/v1/server"
 
 var countSlavesNativeHooks4E7CF0 = countSlavesHooks4E7CF0[*server.Object]{
 	loadFirst: func(owner *server.Object) *server.Object {
-		return owner.Field129
+		return owner.OwnedFirst
 	},
 	loadClass: func(obj *server.Object) uint32 {
 		return uint32(obj.ObjClass)
@@ -13,7 +13,7 @@ var countSlavesNativeHooks4E7CF0 = countSlavesHooks4E7CF0[*server.Object]{
 		return uint32(obj.ObjSubClass)
 	},
 	loadNext: func(obj *server.Object) *server.Object {
-		return obj.Field128
+		return obj.OwnedNext
 	},
 }
 

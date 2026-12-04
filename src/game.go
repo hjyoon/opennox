@@ -1298,7 +1298,7 @@ func (s *Server) nox_xxx_mapExitAndCheckNext_4D1860_server() error {
 	s.mapSwitchWPName = ""
 	if sub_4DCC00() {
 		for _, m := range s.Players.ListUnits() {
-			for _, np := range m.GetOwned516() {
+			for _, np := range m.OwnedObjects() {
 				if legacy.Nox_xxx_isUnit_4E5B50(np) != 0 {
 					ud := np.UpdateDataMonster()
 					v61 := s.RandomReachablePointAround(50.0, m.Pos())

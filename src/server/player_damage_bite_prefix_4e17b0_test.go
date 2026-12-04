@@ -24,7 +24,7 @@ func bitePrefixFixture4E17B0(t *testing.T, observe bool) (*Object, *Object, *Pla
 	t.Helper()
 	target, source, sound := playerDamageFixture4E17B0(t)
 	update := target.UpdateDataPlayer()
-	update.Field57, update.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
+	update.ArmorAbsorptionBits, update.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 	update.Field76, update.Field75, update.State = 88, 77, PlayerState13
 	update.Player.ArmorEquip, update.Player.WeaponEquip = 0, 0
 	if observe {
@@ -105,7 +105,7 @@ func TestPlayerDamageBitePrefixOrder4E17B0(t *testing.T) {
 							}
 							events = append(events, "excluded")
 							source.PrevPos, source.TypeInd = types.Ptf(-100, 99), 888
-							cached.Field57, cached.Field21, cached.Player.ArmorEquip = math.Float32bits(0.875), math.Float32bits(0.5), 0
+							cached.ArmorAbsorptionBits, cached.DamageCarryBits, cached.Player.ArmorEquip = math.Float32bits(0.875), math.Float32bits(0.5), 0
 							return facing == "excluded"
 						}
 						r.BlockDirection = func(obj *Object, pos types.Pointf) bool {
@@ -149,8 +149,8 @@ func TestPlayerDamageBitePrefixOrder4E17B0(t *testing.T) {
 						} else {
 							want = append(want, "god", "quest", "buff", "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
-							t.Fatalf("BITE order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.Field21))
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+							t.Fatalf("BITE order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})
 				}
@@ -166,11 +166,11 @@ func TestPlayerDamageBitePrefixLiveRecord4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, cached, r := bitePrefixFixture4E17B0(t, observe)
 					cached.Player.ArmorEquip = 0x1000000
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					oldShield, shield := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}, &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}
 					target.InvFirstItem = oldShield
 					mutate := func() {
-						cached.Player.ArmorEquip, cached.Field57, cached.State = 0, math.Float32bits(0.875), PlayerState16
+						cached.Player.ArmorEquip, cached.ArmorAbsorptionBits, cached.State = 0, math.Float32bits(0.875), PlayerState16
 						target.InvFirstItem = shield
 						switch change {
 						case "class":
@@ -208,12 +208,12 @@ func TestPlayerDamageBitePrefixLiveRecord4E17B0(t *testing.T) {
 					marker, markerType := uint32(0), uint32(77)
 					switch change {
 					case "replacement-front":
-						if !h || result || calls != 0 || reason != "" || len(events) != 4 || live.Field21 != math.Float32bits(0.5) {
+						if !h || result || calls != 0 || reason != "" || len(events) != 4 || live.DamageCarryBits != math.Float32bits(0.5) {
 							t.Fatal("replacement block did not use entry mask/post-facing cached stance/live shield")
 						}
 					case "replacement-rear":
 						marker, markerType = 2, uint32(object.DamageBite)
-						if !h || !result || calls != 1 || reason != "" || len(events) != 0 || live.Field21 != math.Float32bits(0.25) {
+						if !h || !result || calls != 1 || reason != "" || len(events) != 0 || live.DamageCarryBits != math.Float32bits(0.25) {
 							t.Fatal("replacement tail did not use live carry")
 						}
 					default:
@@ -221,7 +221,7 @@ func TestPlayerDamageBitePrefixLiveRecord4E17B0(t *testing.T) {
 							t.Fatalf("live guard=%t/%t reason=%q events=%v", h, result, reason, events)
 						}
 					}
-					if cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
+					if cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
 						t.Fatal("cached marker/live carry separation or no repeated ObserveClear was lost")
 					}
 				})
@@ -242,7 +242,7 @@ func TestPlayerDamageBitePrefixLateTail4E17B0(t *testing.T) {
 					worn, quest := false, false
 					r.BlockSourceExcluded = func(*Object) bool { events = append(events, "excluded"); return false }
 					r.BlockDirection = func(*Object, types.Pointf) bool {
-						cached.Field57, cached.Field21 = math.Float32bits(0.5), math.Float32bits(0.5)
+						cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.5), math.Float32bits(0.5)
 						events = append(events, "direction")
 						return false
 					}
@@ -254,7 +254,7 @@ func TestPlayerDamageBitePrefixLateTail4E17B0(t *testing.T) {
 						return 0.5
 					}
 					r.DamageArmor = func(item, attacker, weapon *Object, amount int32, typ object.DamageType) bool {
-						if item != armor || attacker != source || weapon != source || amount != 1 || typ != object.DamageBite || cached.Field21 != math.Float32bits(0.25) || cached.Field76 != 0 {
+						if item != armor || attacker != source || weapon != source || amount != 1 || typ != object.DamageBite || cached.DamageCarryBits != math.Float32bits(0.25) || cached.Field76 != 0 {
 							t.Fatal("wear lost entry armor/live carry/prefix ordering")
 						}
 						events = append(events, "armor")
@@ -302,7 +302,7 @@ func TestPlayerDamageBitePrefixLateTail4E17B0(t *testing.T) {
 							marker, markerType = 2, uint32(object.DamageBite)
 						}
 					}
-					if !h || !result || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.25) || target.HealthData.Cur != 200 || armor.HealthData.Cur != 10 {
+					if !h || !result || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.25) || target.HealthData.Cur != 200 || armor.HealthData.Cur != 10 {
 						t.Fatalf("late BITE=%t/%t events=%v want=%v marker=%d/%d", h, result, events, want, cached.Field76, cached.Field75)
 					}
 				})
@@ -352,7 +352,7 @@ func TestPlayerDamageBitePrefixBlockUnusedTail4E17B0(t *testing.T) {
 		r.QuestMode = func() bool { t.Fatal("block evaluated unused Quest tail"); return true }
 		r.GodMode = func() bool { t.Fatal("block evaluated unused GodMode tail"); return true }
 		h, result := PlayerDamageNative4E17B0(target, source, source, 5, object.DamageBite, r)
-		if !h || result || len(events) != 4 || cached.Field76 != 0 || cached.Field75 != 77 || cached.Field21 != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
+		if !h || result || len(events) != 4 || cached.Field76 != 0 || cached.Field75 != 77 || cached.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
 			t.Fatal("unused HP/armor/Quest callbacks became block prerequisites")
 		}
 	})
@@ -434,7 +434,7 @@ func TestPlayerDamageBitePrefixShapeBoundary4E17B0(t *testing.T) {
 						calls++
 					}
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, raw, object.DamageBite, r)
-					if !h || !result || calls != 1 || cached.Field21 != original.Carry || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageBite) || target.HealthData.Cur != 200 {
+					if !h || !result || calls != 1 || cached.DamageCarryBits != original.Carry || cached.Field76 != 2 || cached.Field75 != uint32(object.DamageBite) || target.HealthData.Cur != 200 {
 						t.Fatal("original signed/zero BITE was not preserved")
 					}
 					return

@@ -52,11 +52,11 @@ func TestPlayerDamageSpikesCollisionCRecords4E17B0(t *testing.T) {
 				w.ObjClass, w.ObjSubClass, w.CollideData = hazard.class, 0, unsafe.Pointer(data)
 				v.Damage = playerDamageMeleeCallbackNative4E17B0()
 				ud := v.UpdateDataPlayer()
-				ud.Field57 = math.Float32bits(.25)
+				ud.ArmorAbsorptionBits = math.Float32bits(.25)
 				if hazard.damage == 4 {
 					// Collision forwards raw2. Original startup truncates
 					// 2*(1-.25)+0 to 1 and retains carry .5.
-					ud.Field21 = 0
+					ud.DamageCarryBits = 0
 				}
 				before := *w
 				ccall.CallVoidPtr3(callback, unsafe.Pointer(w), unsafe.Pointer(v), nil)
@@ -68,7 +68,7 @@ func TestPlayerDamageSpikesCollisionCRecords4E17B0(t *testing.T) {
 					(a != w && (ud.Field76 != 1 || ud.Field75 != uint32(w.TypeInd))) {
 					t.Fatal("collision attribution marker")
 				}
-				if hazard.damage == 4 && ud.Field21 != math.Float32bits(.5) {
+				if hazard.damage == 4 && ud.DamageCarryBits != math.Float32bits(.5) {
 					t.Fatal("native world IMPALE startup carry")
 				}
 				t.Logf("C-owned >4 GiB %s source=%s actual C collision HP=60->%d byte=%d IMPALE=3", hazard.name, owner, v.HealthData.Cur, data.Damage)

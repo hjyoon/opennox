@@ -17,7 +17,7 @@ func PlayerDamageCarry4E20F0(target *Object, output *int32, amount float32) {
 	var carry *uint32
 	switch {
 	case target.Class().Has(object.ClassPlayer):
-		carry = &target.UpdateDataPlayer().Field21
+		carry = &target.UpdateDataPlayer().DamageCarryBits
 	case target.Class().Has(object.ClassMonster):
 		carry = &target.UpdateDataMonster().Field1
 	}
@@ -31,7 +31,7 @@ func PlayerDamageCarry4E20F0(target *Object, output *int32, amount float32) {
 	switch {
 	case target.Class().Has(object.ClassPlayer):
 		remaining := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(accumulated), -float64(effective)))
-		target.UpdateDataPlayer().Field21 = math.Float32bits(remaining)
+		target.UpdateDataPlayer().DamageCarryBits = math.Float32bits(remaining)
 	case target.Class().Has(object.ClassMonster):
 		remaining := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(accumulated), -float64(effective)))
 		target.UpdateDataMonster().Field1 = math.Float32bits(remaining)

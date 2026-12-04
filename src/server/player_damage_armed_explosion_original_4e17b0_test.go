@@ -54,7 +54,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 		setup := func(ptr unsafe.Pointer, absorption, carry float32, marker, kind uint32) {
 			if player {
 				u := (*PlayerUpdateData)(ptr)
-				u.Field57, u.Field21, u.Field76, u.Field75 = math.Float32bits(absorption), math.Float32bits(carry), marker, kind
+				u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(absorption), math.Float32bits(carry), marker, kind
 				u.State = PlayerState13
 			} else {
 				u := (*MonsterUpdateData)(ptr)
@@ -306,7 +306,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 		fields := func(ptr unsafe.Pointer) (uint32, uint32, uint32, uint32) {
 			if player {
 				u := (*PlayerUpdateData)(ptr)
-				return u.Field76, u.Field75, u.Field21, u.Field57
+				return u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits
 			}
 			u := (*MonsterUpdateData)(ptr)
 			return u.Field547, u.Field546, u.Field1, u.Field518

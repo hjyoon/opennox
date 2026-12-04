@@ -20,7 +20,7 @@ func playerArmedExplosionFixture4E0B30(t *testing.T, playerSource bool) (*Object
 	v.TypeInd, v.ObjClass, v.ObjFlags = 713, object.Class(2621444), object.Flags(16777732)
 	v.HealthData = &HealthData{Cur: 2000, Max: 2000, Field2: 2000}
 	u := v.UpdateDataPlayer()
-	u.Field76, u.Field75, u.Field21, u.Field57 = 99, 77, math.Float32bits(.125), math.Float32bits(.5)
+	u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.125), math.Float32bits(.5)
 	a.ObjFlags = object.Flags(16777732)
 	if playerSource {
 		a.TypeInd, a.ObjClass = 713, object.Class(2621444)
@@ -242,7 +242,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30OriginalTranscript(t *testing.T)
 		if si == 1 {
 			hitFrame = a.UpdateDataMonster().PendingHitFrame
 		}
-		row := []int64{int64(si), int64(ti), int64(wi), 7, int64(di), int64(pi), int64(mode), bit(result), int64(u.Field76), int64(u.Field75), int64(v.Buffs), bit(v.DamageSource == w), int64(math.Float32bits(v.DamageOrigin.X)), int64(math.Float32bits(v.DamageOrigin.Y)), int64(v.DamageType), int64(v.DamageFrame), int64(u.State), int64(u.Field21), int64(amount), calls, int64(hitFrame)}
+		row := []int64{int64(si), int64(ti), int64(wi), 7, int64(di), int64(pi), int64(mode), bit(result), int64(u.Field76), int64(u.Field75), int64(v.Buffs), bit(v.DamageSource == w), int64(math.Float32bits(v.DamageOrigin.X)), int64(math.Float32bits(v.DamageOrigin.Y)), int64(v.DamageType), int64(v.DamageFrame), int64(u.State), int64(u.DamageCarryBits), int64(amount), calls, int64(hitFrame)}
 		line, err := json.Marshal(append(row, events...))
 		if err != nil {
 			t.Fatal(err)

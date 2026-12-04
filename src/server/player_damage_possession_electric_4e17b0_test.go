@@ -19,7 +19,7 @@ func possessionElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon bool
 	source.PosVec = types.Ptf(20, 10)
 	ud := target.UpdateDataPlayer()
 	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
-	ud.Field76, ud.Field75, ud.Field21 = 99, 77, math.Float32bits(0.125)
+	ud.Field76, ud.Field75, ud.DamageCarryBits = 99, 77, math.Float32bits(0.125)
 	return
 }
 
@@ -36,7 +36,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 				if defense == "Reflect removed" {
 					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x8000}, State: PlayerState21, Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x8000}, State: PlayerState21, DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				var events []string
 				var damages []int32
 				r := playerDamageRuntime4E17B0(t, nil, &damages)
@@ -132,7 +132,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 					}
 					want = append(want, "electric scale", "default", "protection")
 				}
-				if !h || result == reflected || !slices.Equal(events, want) || target.HealthData.Cur != hp || live.Field21 != math.Float32bits(carry) || cached.Field21 != math.Float32bits(0.125) || cached.Field76 != marker || cached.Field75 != markerType || live.Field76 != 31 || live.Field75 != 33 {
+				if !h || result == reflected || !slices.Equal(events, want) || target.HealthData.Cur != hp || live.DamageCarryBits != math.Float32bits(carry) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != marker || cached.Field75 != markerType || live.Field76 != 31 || live.Field75 != 33 {
 					t.Fatalf("electric possession=%t/%t HP=%d marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, cached.Field76, cached.Field75, events, want)
 				}
 				if !reflected && (!slices.Equal(damages, []int32{2}) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ)) {
@@ -258,7 +258,7 @@ func TestPlayerDamagePossessionElectricLiveRecordGuard4E17B0(t *testing.T) {
 						},
 						Unsupported: func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why },
 					}
-					if h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, typ, r); h || result || reason == "" || cached.Field76 != 0 || cached.Field75 != 77 || cached.Field21 != math.Float32bits(0.125) || target.HealthData.Cur != 60 {
+					if h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, typ, r); h || result || reason == "" || cached.Field76 != 0 || cached.Field75 != 77 || cached.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 60 {
 						t.Fatalf("electric live guard=%t/%t reason=%q", h, result, reason)
 					}
 				})

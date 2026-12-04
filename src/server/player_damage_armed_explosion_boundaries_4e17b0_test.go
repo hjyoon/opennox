@@ -22,7 +22,7 @@ func TestPlayerDamageArmedExplosion4E17B0ServiceUseBoundaries(t *testing.T) {
 				entry := v.UpdateData
 				if player {
 					u := v.UpdateDataPlayer()
-					u.Field57, u.Field21, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+					u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 				} else {
 					u := v.UpdateDataMonster()
 					u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
@@ -124,7 +124,7 @@ func TestPlayerDamageArmedExplosion4E17B0ServiceUseBoundaries(t *testing.T) {
 				var marker, kind, carry uint32
 				if player {
 					u := (*PlayerUpdateData)(entry)
-					marker, kind, carry = u.Field76, u.Field75, u.Field21
+					marker, kind, carry = u.Field76, u.Field75, u.DamageCarryBits
 				} else {
 					u := (*MonsterUpdateData)(entry)
 					marker, kind, carry = u.Field547, u.Field546, u.Field1

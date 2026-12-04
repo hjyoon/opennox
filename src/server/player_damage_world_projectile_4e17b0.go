@@ -53,7 +53,7 @@ func playerDamageWorldProjectile4E17B0(
 		if ud.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
-		absorption = math.Float32frombits(ud.Field57)
+		absorption = math.Float32frombits(ud.ArmorAbsorptionBits)
 		cached.weaponFlags, cached.armorFlags = ud.Player.WeaponEquip, ud.Player.ArmorEquip
 		cached.state, cached.marker, cached.markerType = &ud.State, &ud.Field76, &ud.Field75
 		r.playerPrefix = &playerDamagePrefix4E17B0{update: ud, armorFlags: cached.armorFlags, weaponFlags: cached.weaponFlags}
@@ -180,7 +180,7 @@ func playerDamageWorldProjectile4E17B0(
 		}
 		var carry *uint32
 		if player {
-			carry = &target.UpdateDataPlayer().Field21
+			carry = &target.UpdateDataPlayer().DamageCarryBits
 		} else {
 			carry = &target.UpdateDataMonster().Field1
 		}

@@ -45,7 +45,7 @@ func TestPlayerDamageWorldFistFlame4E17B0HPArmorAndProtection(t *testing.T) {
 								armor.HealthData.Cur, armor.HealthData.Max = 2000, 2000
 								damageMeleeArmorRuntime4E17B0(&r, armor, absorption)
 							} else if player {
-								v.UpdateDataPlayer().Field21 = math.Float32bits(0.25)
+								v.UpdateDataPlayer().DamageCarryBits = math.Float32bits(0.25)
 							} else {
 								v.UpdateDataMonster().Field1 = math.Float32bits(0.25)
 							}

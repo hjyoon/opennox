@@ -16,12 +16,12 @@ func signedElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon, observe
 	target, source, weapon = possessionElectricFixture4E17B0(t, playerSource, selfWeapon)
 	cached = target.UpdateDataPlayer()
 	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 0, nil
-	cached.Field21 = math.Float32bits(carry)
+	cached.DamageCarryBits = math.Float32bits(carry)
 	live = cached
 	if observed {
 		cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-		cached.Field21 = math.Float32bits(0.125)
-		live = &PlayerUpdateData{Player: &Player{}, State: PlayerState21, Field21: math.Float32bits(carry), Field76: 31, Field75: 33, ElectricZapFrames: 0x1122, Field40_1: 0xabcd}
+		cached.DamageCarryBits = math.Float32bits(0.125)
+		live = &PlayerUpdateData{Player: &Player{}, State: PlayerState21, DamageCarryBits: math.Float32bits(carry), Field76: 31, Field75: 33, ElectricZapFrames: 0x1122, Field40_1: 0xabcd}
 	}
 	r = playerDamageRuntime4E17B0(t, nil, damages)
 	r.ObserveClear = func(v *Object) {
@@ -127,10 +127,10 @@ func TestPlayerDamageSignedElectric4E17B0(t *testing.T) {
 							want = append(want, "Shield")
 						}
 					}
-					if !h || result == tc.shield || !slices.Equal(events, want) || target.HealthData.Cur != tc.hp || live.Field21 != math.Float32bits(tc.residual) || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
-						t.Fatalf("signed electric=%t/%t HP=%d carry=%g marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, math.Float32frombits(live.Field21), cached.Field76, cached.Field75, events, want)
+					if !h || result == tc.shield || !slices.Equal(events, want) || target.HealthData.Cur != tc.hp || live.DamageCarryBits != math.Float32bits(tc.residual) || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
+						t.Fatalf("signed electric=%t/%t HP=%d carry=%g marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, math.Float32frombits(live.DamageCarryBits), cached.Field76, cached.Field75, events, want)
 					}
-					if observed && (cached.Field21 != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33) {
+					if observed && (cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33) {
 						t.Fatal("signed electric overwrote the cached carry or replacement live marker")
 					}
 					if tc.god || tc.shield {
@@ -212,8 +212,8 @@ func TestPlayerDamageSignedElectricPossessionReflect4E17B0(t *testing.T) {
 							residual = 0
 						}
 					}
-					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || live.Field21 != math.Float32bits(residual) || cached.Field21 != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 60 {
-						t.Fatalf("signed Reflect=%t/%t events=%v marker=%d/%d carry=%g", h, result, events, cached.Field76, cached.Field75, math.Float32frombits(live.Field21))
+					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || live.DamageCarryBits != math.Float32bits(residual) || cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 60 {
+						t.Fatalf("signed Reflect=%t/%t events=%v marker=%d/%d carry=%g", h, result, events, cached.Field76, cached.Field75, math.Float32frombits(live.DamageCarryBits))
 					}
 				})
 			}
@@ -230,7 +230,7 @@ func TestPlayerDamageSignedElectricArmor4E17B0(t *testing.T) {
 					var damages []int32
 					target, source, weapon, cached, live, r := signedElectricFixture4E17B0(t, playerSource, selfWeapon, observed, 0.5, &events, &damages)
 					_, _, armor, carry, modifier := playerDamageElectricSelfArmorFixture4E17B0(t, true, playerSource)
-					target.InvFirstItem, live.Field57 = armor, math.Float32bits(0.4)
+					target.InvFirstItem, live.ArmorAbsorptionBits = armor, math.Float32bits(0.4)
 					r.ItemArmorValue = func(v *Object) float32 {
 						if v != armor || cached.Field76 != 0 {
 							t.Fatal("signed armor lookup order")
@@ -277,7 +277,7 @@ func TestPlayerDamageSignedElectricArmor4E17B0(t *testing.T) {
 					if raw < 0 {
 						residual = 0
 					}
-					if !h || !result || !slices.Equal(events, want) || target.HealthData.Cur != 60 || armor.HealthData.Cur != 99 || *carry != 0.75 || live.Field21 != math.Float32bits(residual) || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
+					if !h || !result || !slices.Equal(events, want) || target.HealthData.Cur != 60 || armor.HealthData.Cur != 99 || *carry != 0.75 || live.DamageCarryBits != math.Float32bits(residual) || cached.Field76 != 2 || cached.Field75 != uint32(typ) {
 						t.Fatalf("signed armor=%t/%t events=%v carry=%g marker=%d/%d", h, result, events, *carry, cached.Field76, cached.Field75)
 					}
 				})

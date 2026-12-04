@@ -16,9 +16,9 @@ func TestPlayerDamagePiercePrefixLiveTail4E17B0(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-				cached.Field57, cached.Field21 = math.Float32bits(0.9), math.Float32bits(0.125)
+				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.9), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 1, uint32(arrow.TypeInd)
-				live := &PlayerUpdateData{Player: &Player{}, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				target.UpdateData = unsafe.Pointer(live)
 				r.playerPrefix = &playerDamagePrefix4E17B0{update: cached}
 				r.ObserveClear = func(*Object) { t.Fatal("PIERCE tail repeated ObserveClear") }
@@ -30,7 +30,7 @@ func TestPlayerDamagePiercePrefixLiveTail4E17B0(t *testing.T) {
 				r.ItemArmorValue = func(*Object) float32 { return 0.25 }
 				r.CanDamageArmor = func(item *Object) bool { return item == armor }
 				r.DamageArmor = func(item, a, w *Object, d int32, typ object.DamageType) bool {
-					if item != armor || a != source || w != arrow || d != 1 || typ != object.DamageImpale || cached.Field76 != 1 || cached.Field75 != 529 || live.Field21 != math.Float32bits(0.25) {
+					if item != armor || a != source || w != arrow || d != 1 || typ != object.DamageImpale || cached.Field76 != 1 || cached.Field75 != 529 || live.DamageCarryBits != math.Float32bits(0.25) {
 						t.Fatal("PIERCE armor/live carry order")
 					}
 					events = append(events, "armor")
@@ -54,8 +54,8 @@ func TestPlayerDamagePiercePrefixLiveTail4E17B0(t *testing.T) {
 				if clearMarker {
 					wantMarker, wantType = 2, uint32(object.DamageImpale)
 				}
-				if !handled || !result || !reflect.DeepEqual(events, []string{"armor", "god", "quest", "scale", "default"}) || !reflect.DeepEqual(*damages, []int32{2}) || target.HealthData.Cur != 18 || armor.HealthData.Cur != 29 || *carry != 0 || cached.Field21 != math.Float32bits(0.125) || cached.Field57 != math.Float32bits(0.9) || cached.Field76 != wantMarker || cached.Field75 != wantType || live.Field76 != 31 || live.Field75 != 33 || live.Field21 != math.Float32bits(0.25) {
-					t.Fatalf("tail=%t/%t events=%v damage=%v marker=%d/%d live carry=%g armor carry=%g", handled, result, events, *damages, cached.Field76, cached.Field75, math.Float32frombits(live.Field21), *carry)
+				if !handled || !result || !reflect.DeepEqual(events, []string{"armor", "god", "quest", "scale", "default"}) || !reflect.DeepEqual(*damages, []int32{2}) || target.HealthData.Cur != 18 || armor.HealthData.Cur != 29 || *carry != 0 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.ArmorAbsorptionBits != math.Float32bits(0.9) || cached.Field76 != wantMarker || cached.Field75 != wantType || live.Field76 != 31 || live.Field75 != 33 || live.DamageCarryBits != math.Float32bits(0.25) {
+					t.Fatalf("tail=%t/%t events=%v damage=%v marker=%d/%d live carry=%g armor carry=%g", handled, result, events, *damages, cached.Field76, cached.Field75, math.Float32frombits(live.DamageCarryBits), *carry)
 				}
 			})
 		}

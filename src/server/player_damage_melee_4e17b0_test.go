@@ -39,8 +39,8 @@ func damageArmorCarryFixture4E17B0(value float32) *float32 {
 
 func damageMeleeArmorFixture4E17B0(target *Object, armorValue, carry float32) *Object {
 	if target.Class().Has(object.ClassPlayer) {
-		target.UpdateDataPlayer().Field57 = math.Float32bits(armorValue)
-		target.UpdateDataPlayer().Field21 = math.Float32bits(carry)
+		target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(armorValue)
+		target.UpdateDataPlayer().DamageCarryBits = math.Float32bits(carry)
 	} else {
 		target.UpdateDataMonster().Field518 = math.Float32bits(armorValue)
 		target.UpdateDataMonster().Field1 = math.Float32bits(carry)
@@ -68,7 +68,7 @@ func damageMeleeArmorRuntime4E17B0(r *PlayerDamageRuntime4E17B0, armor *Object, 
 func damageMeleeMarker4E17B0(target *Object) (uint32, uint32, float32) {
 	if target.Class().Has(object.ClassPlayer) {
 		ud := target.UpdateDataPlayer()
-		return ud.Field76, ud.Field75, math.Float32frombits(ud.Field21)
+		return ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits)
 	}
 	ud := target.UpdateDataMonster()
 	return ud.Field547, ud.Field546, math.Float32frombits(ud.Field1)

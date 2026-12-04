@@ -25,7 +25,7 @@ func TestPlayerDamageNPCPierceNativeCallback4E17B0(t *testing.T) {
 					HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 				source := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(sourceUD), PrevPos: types.Ptf(44, 7)}
 				player := &server.Player{PlayerInd: 7}
-				playerUD := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field57: math.Float32bits(0.125)}
+				playerUD := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.125)}
 				if playerSource {
 					source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(playerUD)
 				}

@@ -24,7 +24,7 @@ func damageGreatSwordFixture4E17B0(t *testing.T, player, splash bool) (
 	if player {
 		ud := target.UpdateDataPlayer()
 		ud.Player.WeaponEquip = 0x400
-		ud.Field76, ud.Field75, ud.Field21 = 88, 77, math.Float32bits(0.4)
+		ud.Field76, ud.Field75, ud.DamageCarryBits = 88, 77, math.Float32bits(0.4)
 		cached = playerDamageGreatSwordContext4E17B0{
 			weaponFlags: ud.Player.WeaponEquip, armorFlags: ud.Player.ArmorEquip,
 			state: &ud.State, marker: &ud.Field76, markerType: &ud.Field75,

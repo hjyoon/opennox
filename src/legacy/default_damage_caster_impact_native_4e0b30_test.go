@@ -51,7 +51,7 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 					*casterUD = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.375)}
 					*player, *victimPlayer = server.Player{PlayerInd: 9}, server.Player{PlayerInd: 10}
 					*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13}
-					*victimPlayerUD = server.PlayerUpdateData{Player: victimPlayer, State: server.PlayerState13, Field21: math.Float32bits(0.25)}
+					*victimPlayerUD = server.PlayerUpdateData{Player: victimPlayer, State: server.PlayerState13, DamageCarryBits: math.Float32bits(0.25)}
 					*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = 71, object.ClassMonster, 2, 0, 0x4000
 					v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)

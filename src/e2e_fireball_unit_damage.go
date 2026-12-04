@@ -162,7 +162,7 @@ func (f *e2eFireballUnitFixture) beginCast() {
 	}
 	f.health, f.frame, f.active = f.target.HealthData.Cur, noxServer.Frame(), true
 	if f.fromNPC {
-		f.carry = f.target.UpdateDataPlayer().Field21
+		f.carry = f.target.UpdateDataPlayer().DamageCarryBits
 	} else {
 		f.carry = f.target.UpdateDataMonster().Field1
 	}
@@ -210,7 +210,7 @@ func (f *e2eFireballUnitFixture) observeHit() {
 	var marker, markerType, carry uint32
 	if f.fromNPC {
 		ud := f.target.UpdateDataPlayer()
-		marker, markerType, carry = ud.Field76, ud.Field75, ud.Field21
+		marker, markerType, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
 	} else {
 		ud := f.target.UpdateDataMonster()
 		marker, markerType, carry = ud.Field547, ud.Field546, ud.Field1

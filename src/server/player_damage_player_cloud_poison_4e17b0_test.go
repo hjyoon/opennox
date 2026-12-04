@@ -21,7 +21,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0SignedQuest(t *testing.T) {
 					v, a, w := worldFlameFixture4E17B0(t, owner, "player")
 					w.ObjClass, w.TypeInd = 0x190008, 1221
 					ud := v.UpdateDataPlayer()
-					ud.Field57, ud.Player.ArmorEquip, ud.Player.WeaponEquip, ud.State = math.Float32bits(0.9), 0x3000000, 0x400, PlayerState16
+					ud.ArmorAbsorptionBits, ud.Player.ArmorEquip, ud.Player.WeaponEquip, ud.State = math.Float32bits(0.9), 0x3000000, 0x400, PlayerState16
 					v.Buffs |= 1<<27 | 1<<26
 					before := *ud
 					marker, kind := uint32(2), uint32(5)
@@ -91,7 +91,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 	old.Player.StatusFlags, old.Player.CameraFollowObj = 2, a
 	live, free := alloc.NewHigh(PlayerUpdateData{})
 	t.Cleanup(free)
-	*live = PlayerUpdateData{Player: old.Player, State: PlayerState16, Field76: 67, Field75: 68, Field21: math.Float32bits(-0.5)}
+	*live = PlayerUpdateData{Player: old.Player, State: PlayerState16, Field76: 67, Field75: 68, DamageCarryBits: math.Float32bits(-0.5)}
 	before, pos := *live, w.PrevPos
 	var events []string
 	r := PlayerDamageRuntime4E17B0{
@@ -133,7 +133,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0RealDefault(t *testing.T) {
 			v, a, w := worldFlameFixture4E17B0(t, owner, "player")
 			w.ObjClass, w.TypeInd = 0x190008, 1221
 			ud := v.UpdateDataPlayer()
-			ud.Field57 = math.Float32bits(0.9)
+			ud.ArmorAbsorptionBits = math.Float32bits(0.9)
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			r.BlockSourceExcluded = func(*Object) bool { return true }
 			h, ok := PlayerDamageNative4E17B0(v, a, w, 9, object.DamagePoison, r)
@@ -141,7 +141,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0RealDefault(t *testing.T) {
 			if a != nil && a != w {
 				marker, kind = 1, 1221
 			}
-			if !h || !ok || v.HealthData.Cur != 11 || v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1400 || ud.Field76 != marker || ud.Field75 != kind || ud.Field21 != math.Float32bits(0.25) {
+			if !h || !ok || v.HealthData.Cur != 11 || v.DamageSource != w || v.DamageType != 5 || v.DamageFrame != 1400 || ud.Field76 != marker || ud.Field75 != kind || ud.DamageCarryBits != math.Float32bits(0.25) {
 				t.Fatalf("real cloud HP %t/%t HP=%d marker=%d/%d", h, ok, v.HealthData.Cur, ud.Field76, ud.Field75)
 			}
 		})

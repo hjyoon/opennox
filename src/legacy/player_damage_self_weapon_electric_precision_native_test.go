@@ -62,8 +62,8 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 					var carry, marker, kind *uint32
 					if playerTarget {
 						u := target.UpdateDataPlayer()
-						u.Field21, u.Field76, u.Field75, u.Field40_1 = math.Float32bits(.75), 99, 77, 0xabcd
-						carry, marker, kind = &u.Field21, &u.Field76, &u.Field75
+						u.DamageCarryBits, u.Field76, u.Field75, u.Field40_1 = math.Float32bits(.75), 99, 77, 0xabcd
+						carry, marker, kind = &u.DamageCarryBits, &u.Field76, &u.Field75
 					} else {
 						u := target.UpdateDataMonster()
 						u.Field1, u.Field547, u.Field546 = math.Float32bits(.75), 99, 77

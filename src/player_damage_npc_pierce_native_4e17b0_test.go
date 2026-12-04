@@ -95,7 +95,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 					}
 					*ud = server.MonsterUpdateData{Field518: math.Float32bits(0.25), Field547: 99, Field546: 77, Field523_2: 0x34}
 					*sourceUD, *playerUD, *player, *initData, *itemUD = server.MonsterUpdateData{}, server.PlayerUpdateData{}, server.Player{}, server.ModifierInitData{}, server.WeaponArmorUpdateData{}
-					*sourcePlayer, *sourcePlayerUD = server.Player{PlayerInd: 8}, server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, Field57: math.Float32bits(0.125)}
+					*sourcePlayer, *sourcePlayerUD = server.Player{PlayerInd: 8}, server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.125)}
 					*npcHP, *itemHP = server.HealthData{Cur: 60, Max: 60}, server.HealthData{Cur: 3, Max: 3}
 					*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: 0.25}
 					previousArmorDef := s.Modif.ArmorDefinitions_611C6C

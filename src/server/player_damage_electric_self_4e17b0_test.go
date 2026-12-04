@@ -16,7 +16,7 @@ func playerDamageElectricSelfArmorFixture4E17B0(t *testing.T, playerTarget, play
 	target, source = defaultDamageElectricSelfFixture4E0B30(t, playerTarget, playerSource)
 	if playerTarget {
 		ud := target.UpdateDataPlayer()
-		ud.Field21, ud.Field57 = math.Float32bits(0.25), math.Float32bits(0.4)
+		ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(0.25), math.Float32bits(0.4)
 		ud.Field76, ud.Field75 = 99, 77
 	} else {
 		ud := target.UpdateDataMonster()
@@ -37,7 +37,7 @@ func playerDamageElectricSelfArmorFixture4E17B0(t *testing.T, playerTarget, play
 func playerDamageElectricSelfMetadata4E17B0(target *Object) (marker, typ, carry uint32) {
 	if target.Class().Has(object.ClassPlayer) {
 		ud := target.UpdateDataPlayer()
-		return ud.Field76, ud.Field75, ud.Field21
+		return ud.Field76, ud.Field75, ud.DamageCarryBits
 	}
 	ud := target.UpdateDataMonster()
 	return ud.Field547, ud.Field546, ud.Field1

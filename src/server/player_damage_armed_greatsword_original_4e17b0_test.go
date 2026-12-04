@@ -42,7 +42,7 @@ func armedGreatSwordFixtureR84(t *testing.T, p [6]int) (
 	setup := func(ptr unsafe.Pointer, armor, carry float32, marker, kind uint32) {
 		if player {
 			u := (*PlayerUpdateData)(ptr)
-			u.Field57, u.Field21, u.Field76, u.Field75 = math.Float32bits(armor), math.Float32bits(carry), marker, kind
+			u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(armor), math.Float32bits(carry), marker, kind
 		} else {
 			u := (*MonsterUpdateData)(ptr)
 			u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(armor), math.Float32bits(carry), marker, kind
@@ -249,7 +249,7 @@ func armedGreatSwordFixtureR84(t *testing.T, p [6]int) (
 	fields := func(ptr unsafe.Pointer) (uint32, uint32, uint32, uint32) {
 		if player {
 			u := (*PlayerUpdateData)(ptr)
-			return u.Field76, u.Field75, u.Field21, u.Field57
+			return u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits
 		}
 		u := (*MonsterUpdateData)(ptr)
 		return u.Field547, u.Field546, u.Field1, u.Field518

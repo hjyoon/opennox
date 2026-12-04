@@ -184,7 +184,7 @@ func (f *e2eEnvironmentFixture) startContact() {
 	armor, carry := float32(0), float32(0)
 	if f.victim == "player" {
 		ud := f.unit.UpdateDataPlayer()
-		armor, carry = math.Float32frombits(ud.Field57), math.Float32frombits(ud.Field21)
+		armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	} else {
 		ud := f.unit.UpdateDataMonster()
 		armor, carry = math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
@@ -226,7 +226,7 @@ func (f *e2eEnvironmentFixture) observe() {
 	wantKind := uint32(f.typ)
 	if f.victim == "player" {
 		ud := u.UpdateDataPlayer()
-		marker, kind, carry = ud.Field76, ud.Field75, ud.Field21
+		marker, kind, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
 	} else {
 		ud := u.UpdateDataMonster()
 		marker, kind, carry = ud.Field547, ud.Field546, ud.Field1
@@ -256,7 +256,7 @@ func (f *e2eEnvironmentFixture) logContactGeometry() {
 	e2eLog.Printf("ENVIRONMENT GEOMETRY: kind=%s target=%s elapsed=%d position=%v next=%v previous=%v bounds=%v flags=%x HP=%d source=%p type=%d hit-frame=%d", f.kind, f.victim, noxServer.Frame()-f.start, u.PosVec, u.NewPos, u.PrevPos, u.CollideP1, uint32(u.Flags()), u.HealthData.Cur, u.DamageSource, u.DamageType, u.DamageFrame)
 	if f.victim == "player" {
 		ud := u.UpdateDataPlayer()
-		e2eLog.Printf("ENVIRONMENT PLAYER GEOMETRY: marker=%x/%x carry=%x state=%d flags3680=%x equipment=%x/%x buffs=%x", ud.Field76, ud.Field75, ud.Field21, ud.State, ud.Player.StatusFlags, ud.Player.WeaponEquip, ud.Player.ArmorEquip, u.Buffs)
+		e2eLog.Printf("ENVIRONMENT PLAYER GEOMETRY: marker=%x/%x carry=%x state=%d flags3680=%x equipment=%x/%x buffs=%x", ud.Field76, ud.Field75, ud.DamageCarryBits, ud.State, ud.Player.StatusFlags, ud.Player.WeaponEquip, ud.Player.ArmorEquip, u.Buffs)
 	}
 	if f.hazard != nil {
 		h := f.hazard

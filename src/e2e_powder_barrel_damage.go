@@ -267,7 +267,7 @@ func (f *e2ePowderBarrelFixture) ignite() {
 		armor, carry := float32(0), float32(0)
 		if v.name == "player" {
 			ud := v.unit.UpdateDataPlayer()
-			armor, carry = math.Float32frombits(ud.Field57), math.Float32frombits(ud.Field21)
+			armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 		} else if v.armored {
 			ud := v.unit.UpdateDataMonster()
 			armor, carry = math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
@@ -341,7 +341,7 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 			var marker, typ, carry uint32
 			if v.name == "player" {
 				ud := v.unit.UpdateDataPlayer()
-				marker, typ, carry = ud.Field76, ud.Field75, ud.Field21
+				marker, typ, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
 			} else {
 				ud := v.unit.UpdateDataMonster()
 				marker, typ, carry = ud.Field547, ud.Field546, ud.Field1

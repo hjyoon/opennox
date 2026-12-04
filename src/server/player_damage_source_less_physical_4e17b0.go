@@ -61,7 +61,7 @@ func playerDamageSourceLessPlayer4E17B0(
 	if cached.Player == nil {
 		return reject("missing source-less physical player info")
 	}
-	absorption := math.Float32frombits(cached.Field57)
+	absorption := math.Float32frombits(cached.ArmorAbsorptionBits)
 	if cached.Player.StatusFlags&1 != 0 {
 		return true, false
 	}
@@ -81,7 +81,7 @@ func playerDamageSourceLessPlayer4E17B0(
 			if !target.Class().Has(object.ClassPlayer) || target.UpdateData == nil {
 				return nil
 			}
-			return &target.UpdateDataPlayer().Field21
+			return &target.UpdateDataPlayer().DamageCarryBits
 		},
 	}
 	return playerDamageSourceLessSwitch4E17B0(target, damage, typ, record, r)

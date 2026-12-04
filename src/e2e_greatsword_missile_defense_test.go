@@ -112,7 +112,7 @@ func TestE2EGreatSwordMissileDoesNotSupplyResults(t *testing.T) {
 	}
 	fields := map[string]bool{"Cur": true, "Buffs": true, "State": true, "Action": true, "WeaponEquip": true,
 		"WeaponEquipFlags": true, "ObjOwner": true, "VelVec": true, "Direction1": true,
-		"Field76": true, "Field75": true, "Field547": true, "Field546": true, "Field21": true,
+		"Field76": true, "Field75": true, "Field547": true, "Field546": true, "DamageCarryBits": true,
 		"Field1": true, "Field0": true, "DamageSource": true, "Field131": true, "DamageType": true, "Damage": true, "UpdateData": true}
 	calls := map[string]bool{"CallDamage": true, "DrawImageAt": true, "PlayerDamageNative4E17B0": true,
 		"SparkExplosionCollide4E9AC0": true, "ApplyEnchant": true, "BuffOff": true, "SetOwner": true,

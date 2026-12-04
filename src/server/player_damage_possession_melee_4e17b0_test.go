@@ -48,7 +48,7 @@ func possessionMeleeFixture4E17B0(t *testing.T, playerSource bool, kind possessi
 	}
 	ud := target.UpdateDataPlayer()
 	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
-	ud.Field57, ud.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
+	ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 	ud.Field76, ud.Field75 = 88, 77
 	return
 }
@@ -70,7 +70,7 @@ func TestPlayerDamagePossessionMelee4E17B0(t *testing.T) {
 				} else if defense == "staff" {
 					cached.Player.WeaponEquip = 0x8000
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: attack}, State: PlayerStateRecoil, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: attack}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				var events []string
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				r.ObserveClear = func(v *Object) {
@@ -78,7 +78,7 @@ func TestPlayerDamagePossessionMelee4E17B0(t *testing.T) {
 						t.Fatal("ObserveClear must follow only the cached marker reset")
 					}
 					events = append(events, "observe")
-					cached.Field57, cached.State = math.Float32bits(0.8), PlayerState1
+					cached.ArmorAbsorptionBits, cached.State = math.Float32bits(0.8), PlayerState1
 					cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
 					target.UpdateData = unsafe.Pointer(live)
 					if defense == "Reflect Shield" {
@@ -188,8 +188,8 @@ func TestPlayerDamagePossessionMelee4E17B0(t *testing.T) {
 				} else {
 					wantEvents = append(wantEvents, "default")
 				}
-				if !h || result == blocked || !slices.Equal(events, wantEvents) || target.HealthData.Cur != wantHP || live.Field21 != math.Float32bits(wantCarry) || cached.Field21 != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) || live.Field76 != 31 || live.Field75 != 33 {
-					t.Fatalf("possession melee=%t/%t HP=%d marker=%d/%d carry=%g events=%v want=%v", h, result, target.HealthData.Cur, cached.Field76, cached.Field75, math.Float32frombits(live.Field21), events, wantEvents)
+				if !h || result == blocked || !slices.Equal(events, wantEvents) || target.HealthData.Cur != wantHP || live.DamageCarryBits != math.Float32bits(wantCarry) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) || live.Field76 != 31 || live.Field75 != 33 {
+					t.Fatalf("possession melee=%t/%t HP=%d marker=%d/%d carry=%g events=%v want=%v", h, result, target.HealthData.Cur, cached.Field76, cached.Field75, math.Float32frombits(live.DamageCarryBits), events, wantEvents)
 				}
 			})
 		}
@@ -221,13 +221,16 @@ func TestPlayerDamagePossessionMeleeTail4E17B0(t *testing.T) {
 				modifier := &ModifierEff{}
 				modifier.Defend.Callback = unsafe.Pointer(new(byte))
 				armor.InitDataModifier().Modifiers[1] = modifier
-				live := &PlayerUpdateData{Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				if tc.damage == 1 {
-					live.Field21 = math.Float32bits(-0.5)
+					live.DamageCarryBits = math.Float32bits(-0.5)
 				}
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
-				r.ObserveClear = func(*Object) { target.UpdateData = unsafe.Pointer(live); cached.Field57 = math.Float32bits(0.9) }
+				r.ObserveClear = func(*Object) {
+					target.UpdateData = unsafe.Pointer(live)
+					cached.ArmorAbsorptionBits = math.Float32bits(0.9)
+				}
 				r.BlockSourceExcluded = func(*Object) bool { return false }
 				r.BlockSourceOnlyExcluded = r.BlockSourceExcluded
 				r.BlockDirection = func(*Object, types.Pointf) bool { cached.Field76, cached.Field75 = 9, 321; return false }
@@ -235,7 +238,7 @@ func TestPlayerDamagePossessionMeleeTail4E17B0(t *testing.T) {
 				if kind.typ == object.DamageCrush {
 					absorption *= 0.5
 				}
-				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(live.Field21)
+				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(live.DamageCarryBits)
 				effective := playerDamageRound4E17B0(accumulated)
 				carry := accumulated - float32(effective)
 				wearAmount := float32(tc.damage - effective) // live item/total armor = 0.5/0.5
@@ -243,7 +246,7 @@ func TestPlayerDamagePossessionMeleeTail4E17B0(t *testing.T) {
 				var events []string
 				liveQuest := false
 				r.ItemArmorValue = func(item *Object) float32 {
-					if item != armor || live.Field21 != math.Float32bits(carry) || cached.Field76 != 9 || cached.Field75 != 321 {
+					if item != armor || live.DamageCarryBits != math.Float32bits(carry) || cached.Field76 != 9 || cached.Field75 != 321 {
 						t.Fatal("armor lookup preceded live carry or lost callback marker")
 					}
 					events = append(events, "lookup")
@@ -253,7 +256,7 @@ func TestPlayerDamagePossessionMeleeTail4E17B0(t *testing.T) {
 				r.ApplyArmorDefend = func(m *ModifierEff, item, owner, w, a *Object, amount *float32) bool {
 					// Defend runs for every signed/zero amount; the subsequent
 					// Damage callback runs only when rounded item wear is positive.
-					if m != modifier || item != armor || owner != target || a != source || w != weapon || *amount != wearAmount || cached.Field76 != 9 || cached.Field75 != 321 || live.Field21 != math.Float32bits(carry) {
+					if m != modifier || item != armor || owner != target || a != source || w != weapon || *amount != wearAmount || cached.Field76 != 9 || cached.Field75 != 321 || live.DamageCarryBits != math.Float32bits(carry) {
 						t.Fatal("wear lost live carry or overwrote callback marker")
 					}
 					events = append(events, "wear")
@@ -317,7 +320,7 @@ func TestPlayerDamagePossessionMeleeTail4E17B0(t *testing.T) {
 				if tc.clearMarker {
 					marker, markerType = 2, uint32(kind.typ)
 				}
-				if !h || !result || !slices.Equal(events, wantEvents) || live.Field21 != math.Float32bits(carry) || live.Field76 != 31 || live.Field75 != 33 || cached.Field21 != math.Float32bits(0.125) || cached.Field76 != marker || cached.Field75 != markerType || armor.UpdateDataWeaponArmor().Field0 != itemCarryBits {
+				if !h || !result || !slices.Equal(events, wantEvents) || live.DamageCarryBits != math.Float32bits(carry) || live.Field76 != 31 || live.Field75 != 33 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != marker || cached.Field75 != markerType || armor.UpdateDataWeaponArmor().Field0 != itemCarryBits {
 					t.Fatalf("tail=%t/%t marker=%d/%d events=%v want=%v", h, result, cached.Field76, cached.Field75, events, wantEvents)
 				}
 			})
@@ -332,7 +335,7 @@ func TestPlayerDamagePossessionMeleeLiveRecordGuard4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack := possessionMeleeFixture4E17B0(t, playerSource, kind)
 					cached := target.UpdateDataPlayer()
-					beforeCarry := cached.Field21
+					beforeCarry := cached.DamageCarryBits
 					invalidate := func() {
 						if change == "class" {
 							target.ObjClass = object.ClassMonster
@@ -363,7 +366,7 @@ func TestPlayerDamagePossessionMeleeLiveRecordGuard4E17B0(t *testing.T) {
 					if stage == "direction" {
 						marker, markerType = 1, uint32(attack.TypeInd)
 					}
-					if h || result || reason == "" || target.HealthData.Cur != 200 || cached.Field21 != beforeCarry || cached.Field76 != marker || cached.Field75 != markerType {
+					if h || result || reason == "" || target.HealthData.Cur != 200 || cached.DamageCarryBits != beforeCarry || cached.Field76 != marker || cached.Field75 != markerType {
 						t.Fatalf("live guard=%t/%t reason=%q marker=%d/%d HP=%d", h, result, reason, cached.Field76, cached.Field75, target.HealthData.Cur)
 					}
 				})

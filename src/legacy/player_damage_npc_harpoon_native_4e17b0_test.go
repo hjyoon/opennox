@@ -20,7 +20,7 @@ func TestPlayerDamageNPCHarpoonNativeCallback4E17B0(t *testing.T) {
 	target := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(ud),
 		HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 	player := &server.Player{PlayerInd: 7}
-	playerUD := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field57: math.Float32bits(0.125)}
+	playerUD := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.125)}
 	source := &server.Object{ObjClass: object.ClassPlayer | object.ClassComplex | object.ClassLight,
 		UpdateData: unsafe.Pointer(playerUD), PrevPos: types.Ptf(44, 9)}
 	// Stock NewPlayer/HarpoonBolt carry these non-layout class flags. The

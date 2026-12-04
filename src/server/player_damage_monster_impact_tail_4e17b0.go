@@ -127,7 +127,7 @@ func playerDamageMonsterImpactTail4E17B0(
 	}
 	var carry *uint32
 	if cached.state != nil && target.Class().Has(object.ClassPlayer) && target.UpdateData != nil {
-		carry = &target.UpdateDataPlayer().Field21
+		carry = &target.UpdateDataPlayer().DamageCarryBits
 	} else if cached.state == nil && target.Class().Has(object.ClassMonster) && !target.Class().Has(object.ClassPlayer) && target.UpdateData != nil {
 		carry = &target.UpdateDataMonster().Field1
 	} else {

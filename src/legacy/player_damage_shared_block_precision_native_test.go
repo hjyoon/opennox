@@ -90,7 +90,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 				u := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 1343, ObjClass: object.ClassMonster, ObjSubClass: 0x11012, HealthData: hp, Material: 0x4000})
 				if player {
 					info := selfWeaponElectricNativeAlloc(t, server.Player{PlayerUnit: u, PlayerInd: index})
-					ud := selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: info, State: server.PlayerState16, Field21: math.Float32bits(.25)})
+					ud := selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: info, State: server.PlayerState16, DamageCarryBits: math.Float32bits(.25)})
 					info.ArmorEquip = 0x1000000
 					u.TypeInd, u.ObjClass, u.ObjSubClass, u.UpdateData = 713, object.ClassPlayer, 0, unsafe.Pointer(ud)
 				} else {

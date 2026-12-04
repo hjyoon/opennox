@@ -96,7 +96,7 @@ func TestPlayerDamageArmedExplosionShieldStartupOriginal4E17B0(t *testing.T) {
 			v.InvFirstItem = item
 			if row[1] == 1 {
 				u := v.UpdateDataPlayer()
-				u.Player.ArmorEquip, u.State, u.Field57, u.Field21 = 0x1000000, PlayerState16, math.Float32bits(.5), math.Float32bits(.25)
+				u.Player.ArmorEquip, u.State, u.ArmorAbsorptionBits, u.DamageCarryBits = 0x1000000, PlayerState16, math.Float32bits(.5), math.Float32bits(.25)
 			} else {
 				u := v.UpdateDataMonster()
 				u.ArmorEquipFlags, u.AIStack[0].Action = 0x1000000, uint32(ai.ACTION_BLOCK_ATTACK)

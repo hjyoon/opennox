@@ -56,8 +56,8 @@ func damageExplosionCachedLiveOrder4E17B0(t *testing.T, toPlayer bool) {
 	var replace func()
 	if toPlayer {
 		old := target.UpdateDataPlayer()
-		live := &PlayerUpdateData{Player: old.Player, Field57: math.Float32bits(0.25), Field21: math.Float32bits(0.25)}
-		cachedMarker, cachedType, oldCarry, liveCarry = &old.Field76, &old.Field75, &old.Field21, &live.Field21
+		live := &PlayerUpdateData{Player: old.Player, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25)}
+		cachedMarker, cachedType, oldCarry, liveCarry = &old.Field76, &old.Field75, &old.DamageCarryBits, &live.DamageCarryBits
 		replace = func() { target.UpdateData = unsafe.Pointer(live) }
 	} else {
 		old := target.UpdateDataMonster()

@@ -129,7 +129,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						}
 						events = append(events, "direction")
 						cached.State, cached.Field76, cached.Field75 = tc.state, 9, 321
-						cached.Field57 = math.Float32bits(0.9)
+						cached.ArmorAbsorptionBits = math.Float32bits(0.9)
 						cached.Player.WeaponEquip, cached.Player.ArmorEquip = 0, 0
 						return tc.front
 					}
@@ -240,8 +240,8 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						want = append(want, "God", "Quest", "default")
 					}
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, damage, kind.typ, r)
-					if !h || result == tc.blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != carry || target.HealthData.Cur != 200 {
-						t.Fatalf("normal block=%t/%t marker=%d/%d carry=%g events=%v want=%v", h, result, cached.Field76, cached.Field75, math.Float32frombits(cached.Field21), events, want)
+					if !h || result == tc.blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != carry || target.HealthData.Cur != 200 {
+						t.Fatalf("normal block=%t/%t marker=%d/%d carry=%g events=%v want=%v", h, result, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits), events, want)
 					}
 				})
 			}
@@ -276,7 +276,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixNoTail4E17B0(t *testing.T) {
 					return true
 				}
 				r.Melee.DamageBlockWeapon = r.DamageBlockItem
-				if h, result := PlayerDamageNative4E17B0(target, source, weapon, damage, kind.typ, r); !h || result || wear != 1 || ud.Field76 != 1 || ud.Field75 != uint32(attack.TypeInd) || ud.Field21 != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
+				if h, result := PlayerDamageNative4E17B0(target, source, weapon, damage, kind.typ, r); !h || result || wear != 1 || ud.Field76 != 1 || ud.Field75 != uint32(attack.TypeInd) || ud.DamageCarryBits != math.Float32bits(0.125) || target.HealthData.Cur != 200 {
 					t.Fatalf("block without HP/armor/Quest services=%t/%t wear=%d", h, result, wear)
 				}
 			})
@@ -291,10 +291,10 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
 					cached, position := target.UpdateDataPlayer(), attack.PrevPos
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerStateRecoil, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					liveItem := &Object{ObjSubClass: item.ObjSubClass, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{})}
 					replace := func() {
-						cached.Field57, cached.State = math.Float32bits(0.8), normalMeleeBlockState4E17B0(defense)
+						cached.ArmorAbsorptionBits, cached.State = math.Float32bits(0.8), normalMeleeBlockState4E17B0(defense)
 						cached.Player.WeaponEquip, cached.Player.ArmorEquip = 0, 0
 						target.InvFirstItem = liveItem
 						switch change {
@@ -357,17 +357,17 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 					r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, kind.typ, r)
 					if change == "replacement front" {
-						if !h || result || wear != 1 || defaultCalls != 0 || reason != "" || live.Field21 != math.Float32bits(0.5) {
+						if !h || result || wear != 1 || defaultCalls != 0 || reason != "" || live.DamageCarryBits != math.Float32bits(0.5) {
 							t.Fatalf("live block=%t/%t wear=%d default=%d reason=%q", h, result, wear, defaultCalls, reason)
 						}
 					} else if change == "replacement rear" {
-						if !h || !result || wear != 0 || defaultCalls != 1 || reason != "" || live.Field21 != math.Float32bits(accumulated-float32(effective)) {
+						if !h || !result || wear != 0 || defaultCalls != 1 || reason != "" || live.DamageCarryBits != math.Float32bits(accumulated-float32(effective)) {
 							t.Fatalf("live rear=%t/%t wear=%d default=%d reason=%q", h, result, wear, defaultCalls, reason)
 						}
 					} else if h || result || wear != 0 || defaultCalls != 0 || reason == "" {
 						t.Fatalf("live guard=%t/%t wear=%d default=%d reason=%q", h, result, wear, defaultCalls, reason)
 					}
-					if cached.Field21 != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 200 {
+					if cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 200 {
 						t.Fatal("live block/carry crossed cached marker base")
 					}
 				})
@@ -402,7 +402,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				armor.InitDataModifier().Modifiers[1] = modifier
 				if tc.damage == 1 {
-					ud.Field21 = math.Float32bits(-0.5)
+					ud.DamageCarryBits = math.Float32bits(-0.5)
 				}
 				r := normalMeleeBlockRuntime4E17B0(t, item)
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
@@ -428,14 +428,14 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				if kind.typ == object.DamageCrush {
 					absorption *= 0.5
 				}
-				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(ud.Field21)
+				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(ud.DamageCarryBits)
 				effective := playerDamageRound4E17B0(accumulated)
 				carry := math.Float32bits(accumulated - float32(effective))
 				wear := float32(tc.damage - effective)
 				liveQuest := false
 				r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 				r.ApplyArmorDefend = func(m *ModifierEff, v, owner, w, a *Object, d *float32) bool {
-					if m != modifier || v != armor || owner != target || w != weapon || a != source || *d != wear || ud.Field21 != carry || ud.Field76 != 9 || ud.Field75 != 321 {
+					if m != modifier || v != armor || owner != target || w != weapon || a != source || *d != wear || ud.DamageCarryBits != carry || ud.Field76 != 9 || ud.Field75 != 321 {
 						t.Fatal("equipped tail lost callback marker/live carry or signed wear")
 					}
 					events = append(events, "wear")
@@ -489,7 +489,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				if tc.clearMarker {
 					marker, markerType = 2, uint32(kind.typ)
 				}
-				if !h || !result || !slices.Equal(events, want) || ud.Field21 != carry || ud.Field76 != marker || ud.Field75 != markerType || target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 {
+				if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != carry || ud.Field76 != marker || ud.Field75 != markerType || target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 {
 					t.Fatalf("equipped tail=%t/%t marker=%d/%d events=%v want=%v", h, result, ud.Field76, ud.Field75, events, want)
 				}
 			})

@@ -19,13 +19,13 @@ func TestPlayerDamageExplosionPrefixLiveTail4E17B0(t *testing.T) {
 					target, source, weapon, missile := damageExplosionFixture4E17B0(t, playerSource, true, splash)
 					cached := target.UpdateDataPlayer()
 					cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-					cached.Field57, cached.Field21 = math.Float32bits(0.9), math.Float32bits(0.125)
+					cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.9), math.Float32bits(0.125)
 					cached.Field76, cached.Field75 = 1, 777
 					if splash {
 						cached.Field76, cached.Field75 = 0, 77
 					}
 					marker, markerType := cached.Field76, cached.Field75
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					target.UpdateData = unsafe.Pointer(live)
 					carry := damageArmorCarryFixture4E17B0(0.5)
 					armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, Damage: unsafe.Pointer(new(byte)), HealthData: &HealthData{Cur: 30}, UpdateData: unsafe.Pointer(carry), InitData: unsafe.Pointer(&ModifierInitData{})}
@@ -38,8 +38,8 @@ func TestPlayerDamageExplosionPrefixLiveTail4E17B0(t *testing.T) {
 					quest := false
 					var events []string
 					r.DamageArmor = func(item, a, w *Object, damage int32, typ object.DamageType) bool {
-						if item != armor || a != source || w != weapon || damage != 1 || typ != object.DamageExplosion || cached.Field76 != marker || cached.Field75 != markerType || live.Field21 != math.Float32bits(0.25) {
-							t.Fatalf("EXPLOSION wear/carry/marker order: damage=%d marker=%d/%d want=%d/%d carry=%g", damage, cached.Field76, cached.Field75, marker, markerType, math.Float32frombits(live.Field21))
+						if item != armor || a != source || w != weapon || damage != 1 || typ != object.DamageExplosion || cached.Field76 != marker || cached.Field75 != markerType || live.DamageCarryBits != math.Float32bits(0.25) {
+							t.Fatalf("EXPLOSION wear/carry/marker order: damage=%d marker=%d/%d want=%d/%d carry=%g", damage, cached.Field76, cached.Field75, marker, markerType, math.Float32frombits(live.DamageCarryBits))
 						}
 						events = append(events, "armor")
 						item.HealthData.Cur -= uint16(damage)
@@ -69,7 +69,7 @@ func TestPlayerDamageExplosionPrefixLiveTail4E17B0(t *testing.T) {
 					} else if markerAction == "clear" || splash {
 						wantMarker, wantType = 2, uint32(object.DamageExplosion)
 					}
-					if !h || !result || !slices.Equal(events, []string{"armor", "god", "quest", "scale", "default"}) || target.HealthData.Cur != 198 || armor.HealthData.Cur != 29 || *carry != 0 || cached.Field76 != wantMarker || cached.Field75 != wantType || cached.Field21 != math.Float32bits(0.125) || live.Field21 != math.Float32bits(0.25) || live.Field76 != 31 || live.Field75 != 33 {
+					if !h || !result || !slices.Equal(events, []string{"armor", "god", "quest", "scale", "default"}) || target.HealthData.Cur != 198 || armor.HealthData.Cur != 29 || *carry != 0 || cached.Field76 != wantMarker || cached.Field75 != wantType || cached.DamageCarryBits != math.Float32bits(0.125) || live.DamageCarryBits != math.Float32bits(0.25) || live.Field76 != 31 || live.Field75 != 33 {
 						t.Fatalf("EXPLOSION tail=%t/%t HP=%d armor=%d events=%v marker=%d/%d", h, result, target.HealthData.Cur, armor.HealthData.Cur, events, cached.Field76, cached.Field75)
 					}
 				})
@@ -85,11 +85,11 @@ func TestPlayerDamageExplosionPrefixWrapper4E17B0(t *testing.T) {
 				target, source, weapon, missile := damageExplosionFixture4E17B0(t, playerSource, true, splash)
 				cached := target.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-				cached.Field21, cached.Field76, cached.Field75 = math.Float32bits(0.125), 1, 777
+				cached.DamageCarryBits, cached.Field76, cached.Field75 = math.Float32bits(0.125), 1, 777
 				if splash {
 					cached.Field76, cached.Field75 = 0, 77
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile, ArmorEquip: 0x1000000}, State: PlayerState16, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile, ArmorEquip: 0x1000000}, State: PlayerState16, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				target.UpdateData = unsafe.Pointer(live)
 				r := damageFlameRuntime4E17B0(t, 0)
 				r.playerPrefix = &playerDamagePrefix4E17B0{update: cached}
@@ -100,7 +100,7 @@ func TestPlayerDamageExplosionPrefixWrapper4E17B0(t *testing.T) {
 				if splash {
 					marker, markerType = 2, uint32(object.DamageExplosion)
 				}
-				if !h || !result || target.HealthData.Cur != 196 || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.125) || live.Field21 != math.Float32bits(0.25) || live.Field76 != 31 || live.Field75 != 33 {
+				if !h || !result || target.HealthData.Cur != 196 || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.DamageCarryBits != math.Float32bits(0.25) || live.Field76 != 31 || live.Field75 != 33 {
 					t.Fatalf("EXPLOSION wrapper=%t/%t HP=%d cached marker=%d/%d", h, result, target.HealthData.Cur, cached.Field76, cached.Field75)
 				}
 			})

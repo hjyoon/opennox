@@ -23,7 +23,7 @@ func TestPlayerDamageArmedExplosion4E17B0RepeatedHP(t *testing.T) {
 						w.TypeInd, w.ObjClass, w.ObjSubClass = 777, object.ClassWeapon, 0x4000
 					}
 					if toPlayer {
-						v.UpdateDataPlayer().Field57 = math.Float32bits(.5)
+						v.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(.5)
 					} else {
 						v.UpdateDataMonster().Field518 = math.Float32bits(.5)
 					}

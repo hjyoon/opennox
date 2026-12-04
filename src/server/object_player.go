@@ -53,63 +53,63 @@ const (
 type QuestSoulGate = Object
 
 type PlayerUpdateData struct {
-	NextAttackFrame       uint32       // PE32 offset 0x00. Earliest frame another attack can start, checked at 004FA0F2.
-	ManaCur               uint16       // 1, 4
-	ManaPrev              uint16       // 1, 6
-	ManaMax               uint16       // 2, 8
-	Field2_1              uint16       // 2, 10
-	HealthSamples         [32]uint16   // 3..18, 12..75; initialized by GAME.EXE 004EE730
-	HealthSampleCur       uint16       // 19, 76; separately reloaded trailing sample
-	HealthSampleCooldown  uint16       // PE32 offset 78. Set to seven after a positive damage sample at 004F8200.
-	Field20_0             uint16       // 20, 80
-	Field20_1             uint16       // 20, 82
-	Field21               uint32       // 21, 84
-	State                 PlayerState  // 22, 88
-	PreviousState         PlayerState  // PE32 offset 0x59. Saved during a state change at 004FA212.
-	Field22_2             uint8        // 22, 90
-	Stamina               uint8        // 22, 91; current player stamina
-	Field23               uint32       // 23, 92
-	Field24               uint32       // 24, 96
-	Field25               uint32       // 25, 100
-	EquippedWeapon        *Object      // 26, 104; current player weapon
-	Field27               uint32       // 27, 108
-	Field28               uint32       // 28, 112
-	TeleportMarkers       [4]*Object   // PE32 offset 116. Four marker objects populated by 0052CA80.
-	HarpoonTarg           *Object      // 33, 132
-	HarpoonBolt           *Object      // 34, 136
-	Harpoon35             uint32       // 35, 140
-	HarpoonTargX          float32      // 36, 144
-	HarpoonTargY          float32      // 37, 148
-	HarpoonFrame          uint32       // 38, 152
-	TeleportMarkerCharges uint32       // PE32 offset 156. One byte per marker, set at 0052CB83.
-	ElectricZapFrames     uint16       // PE32 offset 0xA0. Set by electric damage at 004E0E6D and decremented at 004F8263.
-	Field40_1             uint16       // 40, 162
-	RecoilStartFrame      uint32       // PE32 offset 0xA4. Set on entry to recoil at 004FA235 and read by MSG_PLAYER_OBJ at 00518DE1.
-	CustomWaypoints       [3]*Object   // 42..44, 168; PlayerWaypoint objects
-	CustomWaypointWrite   uint8        // 45, 180
-	CustomWaypointRead    uint8        // 45, 181
-	Field45_2             uint16       // 45, 182
-	SpellPhonemeLeaf      *PhonemeLeaf // 46, 184
-	BookCasting           uint8        // PE32 offset 188. Set during a queued book cast.
-	Field47_1             uint8        // 47, 189
-	Field47_2             uint16       // 47, 190
-	TrapSpells            [5]uint32    // 48, 192
-	TrapSpellsCnt         uint32       // 53, 212
-	SpellCastStart        uint32       // 54, 216
-	SpellTargetX          int          // PE32 offset 220.
-	SpellTargetY          int          // PE32 offset 224.
-	Field57               uint32       // 57, 228
-	Field58               uint32       // 58, 232
-	AnimationFrame        uint8        // PE32 offset 236.
-	Field59_1             uint8        // 59, 237
-	Field59_2             uint16       // 59, 238
-	MovementFlags         uint32       // 60, 240; movement modifier and direction bits
-	CurTraps              uint32       // 61, 244
-	Field62               uint32       // 62, 248
-	Field63               uint32       // 63, 252
-	Field64               uint32       // 64, 256
-	IsCamping             uint32       // 65, 260
-	Field66               uint32       // 66, 264
+	NextAttackFrame             uint32       // PE32 offset 0x00. Earliest frame another attack can start, checked at 004FA0F2.
+	ManaCur                     uint16       // 1, 4
+	ManaPrev                    uint16       // 1, 6
+	ManaMax                     uint16       // 2, 8
+	Field2_1                    uint16       // 2, 10
+	HealthSamples               [32]uint16   // 3..18, 12..75; initialized by GAME.EXE 004EE730
+	HealthSampleCur             uint16       // 19, 76; separately reloaded trailing sample
+	HealthSampleCooldown        uint16       // PE32 offset 78. Set to seven after a positive damage sample at 004F8200.
+	Field20_0                   uint16       // 20, 80
+	Field20_1                   uint16       // 20, 82
+	DamageCarryBits             uint32       // PE32 offset 0x54. Binary32 fractional damage carried across hits at 004E2113 and 004E2157.
+	State                       PlayerState  // 22, 88
+	PreviousState               PlayerState  // PE32 offset 0x59. Saved during a state change at 004FA212.
+	Field22_2                   uint8        // 22, 90
+	Stamina                     uint8        // 22, 91; current player stamina
+	Field23                     uint32       // 23, 92
+	Field24                     uint32       // 24, 96
+	Field25                     uint32       // 25, 100
+	EquippedWeapon              *Object      // 26, 104; current player weapon
+	Field27                     uint32       // 27, 108
+	Field28                     uint32       // 28, 112
+	TeleportMarkers             [4]*Object   // PE32 offset 116. Four marker objects populated by 0052CA80.
+	HarpoonTarg                 *Object      // 33, 132
+	HarpoonBolt                 *Object      // 34, 136
+	Harpoon35                   uint32       // 35, 140
+	HarpoonTargX                float32      // 36, 144
+	HarpoonTargY                float32      // 37, 148
+	HarpoonFrame                uint32       // 38, 152
+	TeleportMarkerCharges       uint32       // PE32 offset 156. One byte per marker, set at 0052CB83.
+	ElectricZapFrames           uint16       // PE32 offset 0xA0. Set by electric damage at 004E0E6D and decremented at 004F8263.
+	Field40_1                   uint16       // 40, 162
+	RecoilStartFrame            uint32       // PE32 offset 0xA4. Set on entry to recoil at 004FA235 and read by MSG_PLAYER_OBJ at 00518DE1.
+	CustomWaypoints             [3]*Object   // 42..44, 168; PlayerWaypoint objects
+	CustomWaypointWrite         uint8        // 45, 180
+	CustomWaypointRead          uint8        // 45, 181
+	Field45_2                   uint16       // 45, 182
+	SpellPhonemeLeaf            *PhonemeLeaf // 46, 184
+	BookCasting                 uint8        // PE32 offset 188. Set during a queued book cast.
+	Field47_1                   uint8        // 47, 189
+	Field47_2                   uint16       // 47, 190
+	TrapSpells                  [5]uint32    // 48, 192
+	TrapSpellsCnt               uint32       // 53, 212
+	SpellCastStart              uint32       // 54, 216
+	SpellTargetX                int          // PE32 offset 220.
+	SpellTargetY                int          // PE32 offset 224.
+	ArmorAbsorptionBits         uint32       // PE32 offset 0xE4. Binary32 damage absorption from equipped armor, read at 004E185F.
+	ReportedArmorAbsorptionBits uint32       // PE32 offset 0xE8. Binary32 armor value last reported by 004D9900.
+	AnimationFrame              uint8        // PE32 offset 236.
+	Field59_1                   uint8        // 59, 237
+	Field59_2                   uint16       // 59, 238
+	MovementFlags               uint32       // 60, 240; movement modifier and direction bits
+	CurTraps                    uint32       // 61, 244
+	Field62                     uint32       // 62, 248
+	Field63                     uint32       // 63, 252
+	Field64                     uint32       // 64, 256
+	IsCamping                   uint32       // 65, 260
+	Field66                     uint32       // 66, 264
 
 	LastTrackedObjectRefreshFrame uint32 // PE32 offset 0x10C. Set after an offscreen tracked object update at 0051980A.
 	DrawableResetFrame            uint32 // PE32 offset 0x110. Set at 004E7107 before MSG_FORGET_DRAWABLES.

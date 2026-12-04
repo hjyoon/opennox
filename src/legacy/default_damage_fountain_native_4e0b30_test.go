@@ -74,8 +74,8 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 				var ud *server.MonsterUpdateData
 				if v.Class().Has(object.ClassPlayer) {
 					u := v.UpdateDataPlayer()
-					u.Field57, u.Field21, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 91
-					carry, marker, markerType = &u.Field21, &u.Field76, &u.Field75
+					u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 91
+					carry, marker, markerType = &u.DamageCarryBits, &u.Field76, &u.Field75
 				} else {
 					u, freeU := alloc.NewHigh(server.MonsterUpdateData{})
 					t.Cleanup(freeU)
@@ -120,7 +120,7 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 						ud.Field1 != math.Float32bits(.25) || ud.Field518 != math.Float32bits(.5) || ud.Field523_2 != 88) {
 						t.Fatal("native fountain monster status/armor/carry changed")
 					}
-					if ud == nil && (v.UpdateDataPlayer().State != server.PlayerState13 || v.UpdateDataPlayer().Field57 != math.Float32bits(.5)) {
+					if ud == nil && (v.UpdateDataPlayer().State != server.PlayerState13 || v.UpdateDataPlayer().ArmorAbsorptionBits != math.Float32bits(.5)) {
 						t.Fatal("small world FLAME changed player hurt state/absorption")
 					}
 				}

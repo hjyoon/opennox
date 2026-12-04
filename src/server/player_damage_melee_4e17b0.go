@@ -248,8 +248,8 @@ func PlayerDamageMeleeNative4E17B0(
 		if ud.Player.StatusFlags&1 != 0 {
 			return true, false
 		}
-		carry, marker, markerType = &ud.Field21, &ud.Field76, &ud.Field75
-		armorValue = math.Float32frombits(ud.Field57)
+		carry, marker, markerType = &ud.DamageCarryBits, &ud.Field76, &ud.Field75
+		armorValue = math.Float32frombits(ud.ArmorAbsorptionBits)
 		weaponFlags, armorFlags, state = ud.Player.WeaponEquip, ud.Player.ArmorEquip, ud.State
 		observe := ud.Player.ObserveTarget() != nil
 		// No-block and possessed entries retain their early tail admission.
@@ -339,7 +339,7 @@ func PlayerDamageMeleeNative4E17B0(
 			return playerDamageUnsupported4E17B0(r, "unsupported live player melee carry", target, source, weapon, damage, typ)
 		}
 		// 004E20F0 uses the live update, not the prefix marker's base.
-		carry = &target.UpdateDataPlayer().Field21
+		carry = &target.UpdateDataPlayer().DamageCarryBits
 	}
 	absorption := float64(armorValue)
 	if typ == object.DamageCrush {

@@ -108,7 +108,7 @@ func (f *e2eFistUnitFixture) prepareUnits() {
 	var armor, carry float32
 	if f.fromNPC {
 		ud := f.prop.UpdateDataPlayer()
-		armor, carry = math.Float32frombits(ud.Field57), math.Float32frombits(ud.Field21)
+		armor, carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	} else {
 		ud := f.prop.UpdateDataMonster()
 		armor, carry = math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)
@@ -177,7 +177,7 @@ func (f *e2eFistUnitFixture) observeUnitHit() bool {
 		var carry float32
 		if f.fromNPC {
 			ud := f.prop.UpdateDataPlayer()
-			marker, markerType, carry = ud.Field76, ud.Field75, math.Float32frombits(ud.Field21)
+			marker, markerType, carry = ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits)
 		} else {
 			ud := f.prop.UpdateDataMonster()
 			marker, markerType, carry = ud.Field547, ud.Field546, math.Float32frombits(ud.Field1)

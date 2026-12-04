@@ -21,13 +21,13 @@ func TestPlayerDamageSpellMissileImpactCRecords4E17B0(t *testing.T) {
 			v, a, w := spellMissileImpactCRecords4E17B0(t, srv, owner)
 			v.Damage = playerDamageMeleeCallbackNative4E17B0()
 			ud := v.UpdateDataPlayer()
-			ud.Field57, ud.Field21 = math.Float32bits(.25), math.Float32bits(.25)
+			ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.25), math.Float32bits(.25)
 			ud.Field76, ud.Field75 = 88, 77
 			beforeMissile := *w
 			for hit, hp := range []uint16{54, 48, 42} {
 				if !objectDamageDispatchCallNative(v, a, w, 8, object.DamageImpact) || v.HealthData.Cur != hp ||
 					v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != 1400 || v.DamageOrigin != w.PrevPos ||
-					v.PendingSyncMask != math.MaxUint32 || ud.Field21 != math.Float32bits(.25) || *w != beforeMissile {
+					v.PendingSyncMask != math.MaxUint32 || ud.DamageCarryBits != math.Float32bits(.25) || *w != beforeMissile {
 					t.Fatalf("C entry hit=%d HP=%d want=%d source=%p weapon=%p", hit, v.HealthData.Cur, hp, a, w)
 				}
 				if a == w {

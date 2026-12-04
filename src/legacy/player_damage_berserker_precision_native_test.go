@@ -113,8 +113,8 @@ func testPhysicalDamageNative4E17B0ProductionHP(t *testing.T, troll bool) {
 			var carry *uint32
 			if playerTarget {
 				ud := target.UpdateDataPlayer()
-				ud.Field21, ud.Field57 = math.Float32bits(.25), math.Float32bits(.5)
-				carry = &ud.Field21
+				ud.DamageCarryBits, ud.ArmorAbsorptionBits = math.Float32bits(.25), math.Float32bits(.5)
+				carry = &ud.DamageCarryBits
 			} else {
 				ud := target.UpdateDataMonster()
 				ud.Field1, ud.Field518 = math.Float32bits(.25), math.Float32bits(.5)

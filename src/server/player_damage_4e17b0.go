@@ -1053,7 +1053,7 @@ func playerDamageMissilePierce4E17B0(
 	}
 	scaled := float32((1.0 - float64(armorValue)) * float64(damage))
 	live := target.UpdateDataPlayer()
-	accumulated := scaled + math.Float32frombits(live.Field21)
+	accumulated := scaled + math.Float32frombits(live.DamageCarryBits)
 	effective := playerDamageRound4E17B0(accumulated)
 	remaining := damage - effective
 	if !playerDamageArmorReady4E17B0(target, runtime) {
@@ -1064,7 +1064,7 @@ func playerDamageMissilePierce4E17B0(
 		update.Field76 = 1
 		update.Field75 = uint32(weapon.TypeInd)
 	}
-	live.Field21 = math.Float32bits(accumulated - float32(effective))
+	live.DamageCarryBits = math.Float32bits(accumulated - float32(effective))
 	playerDamageApplyArmor4E17B0(target, source, weapon, remaining, typ, runtime)
 	if update.Field76 == 0 {
 		update.Field76 = 2
@@ -1364,7 +1364,7 @@ func PlayerDamageNative4E17B0(
 		}
 		return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 	}
-	pierceArmorValue := math.Float32frombits(update.Field57)
+	pierceArmorValue := math.Float32frombits(update.ArmorAbsorptionBits)
 	greatSword := playerDamageGreatSwordContext4E17B0{
 		weaponFlags: player.WeaponEquip, armorFlags: player.ArmorEquip,
 		state: &update.State, marker: &update.Field76, markerType: &update.Field75,
@@ -1569,7 +1569,7 @@ func PlayerDamageNative4E17B0(
 		return playerDamageUnsupported4E17B0(runtime, "missing Vampirism service", target, source, weapon, damage, typ)
 	}
 
-	armorValue := math.Float32frombits(update.Field57)
+	armorValue := math.Float32frombits(update.ArmorAbsorptionBits)
 	carryUpdate := update
 	if armorPrefixHit {
 		if !target.Class().Has(object.ClassPlayer) || target.UpdateData == nil {
@@ -1588,7 +1588,7 @@ func PlayerDamageNative4E17B0(
 	}
 	effective := damage
 	remaining := damage
-	accumulated := math.Float32frombits(carryUpdate.Field21)
+	accumulated := math.Float32frombits(carryUpdate.DamageCarryBits)
 	var physicalCarry float32
 	startupPhysical := playerCharge || bite
 	armorReduced := bite || missileImpact || playerCharge
@@ -1656,9 +1656,9 @@ func PlayerDamageNative4E17B0(
 	}
 	if armorReduced {
 		if startupPhysical {
-			carryUpdate.Field21 = math.Float32bits(physicalCarry)
+			carryUpdate.DamageCarryBits = math.Float32bits(physicalCarry)
 		} else {
-			carryUpdate.Field21 = math.Float32bits(accumulated - float32(playerDamageRound4E17B0(accumulated)))
+			carryUpdate.DamageCarryBits = math.Float32bits(accumulated - float32(playerDamageRound4E17B0(accumulated)))
 		}
 	}
 	if damageItems {

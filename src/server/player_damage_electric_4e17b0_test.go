@@ -15,8 +15,8 @@ func TestPlayerDamageNative4E17B0MonsterElectricPlayer(t *testing.T) {
 		t.Run(typ.String(), func(t *testing.T) {
 			target, source, sound := playerDamageFixture4E17B0(t)
 			update := target.UpdateDataPlayer()
-			update.Field21 = math.Float32bits(0.25)
-			update.Field57 = math.Float32bits(0.9)
+			update.DamageCarryBits = math.Float32bits(0.25)
+			update.ArmorAbsorptionBits = math.Float32bits(0.9)
 			var damages []int32
 			r := playerDamageRuntime4E17B0(t, sound, &damages)
 			r.ElectricArmorScale = func(got *Object) float32 {
@@ -43,8 +43,8 @@ func TestPlayerDamageNative4E17B0MonsterElectricPlayer(t *testing.T) {
 			if h, result := PlayerDamageNative4E17B0(target, source, nil, 5, typ, r); !h || !result {
 				t.Fatalf("electric player hit = %t/%t", h, result)
 			}
-			if !reflect.DeepEqual(damages, []int32{1}) || target.HealthData.Cur != 19 || update.Field21 != 0 || update.ElectricZapFrames != 2 || target.DamageSource != source || target.DamageOrigin != source.PrevPos {
-				t.Fatalf("damage=%v HP=%d carry=%g source=%p", damages, target.HealthData.Cur, math.Float32frombits(update.Field21), target.DamageSource)
+			if !reflect.DeepEqual(damages, []int32{1}) || target.HealthData.Cur != 19 || update.DamageCarryBits != 0 || update.ElectricZapFrames != 2 || target.DamageSource != source || target.DamageOrigin != source.PrevPos {
+				t.Fatalf("damage=%v HP=%d carry=%g source=%p", damages, target.HealthData.Cur, math.Float32frombits(update.DamageCarryBits), target.DamageSource)
 			}
 		})
 	}
@@ -63,7 +63,7 @@ func TestPlayerDamageNative4E17B0ElectricFractionalCarry(t *testing.T) {
 		if h, result := PlayerDamageNative4E17B0(target, source, nil, 5, object.DamageAirborneElectric, r); !h || !result {
 			t.Fatalf("electric tick %d = %t/%t", i, h, result)
 		}
-		if got := math.Float32frombits(target.UpdateDataPlayer().Field21); got != want {
+		if got := math.Float32frombits(target.UpdateDataPlayer().DamageCarryBits); got != want {
 			t.Fatalf("carry tick %d=%g want=%g", i, got, want)
 		}
 	}
@@ -75,7 +75,7 @@ func TestPlayerDamageNative4E17B0ElectricFractionalCarry(t *testing.T) {
 func TestPlayerDamageNative4E17B0ElectricArmorBeforeGodMode(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
 	update := target.UpdateDataPlayer()
-	update.Field57 = math.Float32bits(0.4)
+	update.ArmorAbsorptionBits = math.Float32bits(0.4)
 	carry := damageArmorCarryFixture4E17B0(0.25)
 	armor := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, Damage: unsafe.Pointer(new(byte)), HealthData: &HealthData{Cur: 100, Max: 100}, UpdateData: unsafe.Pointer(carry), InitData: unsafe.Pointer(&ModifierInitData{})}
 	target.InvFirstItem = armor
@@ -159,11 +159,11 @@ func TestPlayerDamageNative4E17B0ElectricMinimumAndReflect(t *testing.T) {
 				t.Fatalf("audio=%t inline damage=%v", audio, damages)
 			}
 			if tc.wantAudio {
-				if len(forwarded) != 0 || update.Field21 != 0 || update.Field76 != 0 {
+				if len(forwarded) != 0 || update.DamageCarryBits != 0 || update.Field76 != 0 {
 					t.Fatal("reflected hit reached electric carry/default")
 				}
-			} else if !reflect.DeepEqual(forwarded, []int32{tc.wantDamage}) || math.Float32frombits(update.Field21) != 0.25 {
-				t.Fatalf("forwarded=%v carry=%g", forwarded, math.Float32frombits(update.Field21))
+			} else if !reflect.DeepEqual(forwarded, []int32{tc.wantDamage}) || math.Float32frombits(update.DamageCarryBits) != 0.25 {
+				t.Fatalf("forwarded=%v carry=%g", forwarded, math.Float32frombits(update.DamageCarryBits))
 			}
 		})
 	}
@@ -174,7 +174,7 @@ func TestPlayerDamageNative4E17B0ElectricMissingServicesDoesNotMutate(t *testing
 		t.Run(missing, func(t *testing.T) {
 			target, source, sound := playerDamageFixture4E17B0(t)
 			update := target.UpdateDataPlayer()
-			update.Field21, update.Field75, update.Field76 = math.Float32bits(0.25), 41, 7
+			update.DamageCarryBits, update.Field75, update.Field76 = math.Float32bits(0.25), 41, 7
 			var damages []int32
 			r := playerDamageRuntime4E17B0(t, sound, &damages)
 			r.ElectricArmorScale = func(*Object) float32 { return 1 }
@@ -196,7 +196,7 @@ func TestPlayerDamageNative4E17B0ElectricMissingServicesDoesNotMutate(t *testing
 			if h, result := PlayerDamageNative4E17B0(target, source, nil, 2, object.DamageAirborneElectric, r); h || result || reason == "" {
 				t.Fatalf("unsupported electric=%t/%t reason=%q", h, result, reason)
 			}
-			if update.Field21 != math.Float32bits(0.25) || update.Field75 != 41 || update.Field76 != 7 || len(damages) != 0 || target.HealthData.Cur != 20 {
+			if update.DamageCarryBits != math.Float32bits(0.25) || update.Field75 != 41 || update.Field76 != 7 || len(damages) != 0 || target.HealthData.Cur != 20 {
 				t.Fatal("unsupported electric mutated player")
 			}
 		})

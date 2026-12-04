@@ -239,7 +239,7 @@ func (f *e2eMagicMissileUnitFixture) beginCast() {
 func (f *e2eMagicMissileUnitFixture) readArmorCarry() (float32, float32) {
 	if f.fromNPC {
 		ud := f.target.UpdateDataPlayer()
-		return math.Float32frombits(ud.Field57), math.Float32frombits(ud.Field21)
+		return math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	}
 	ud := f.target.UpdateDataMonster()
 	return math.Float32frombits(ud.Field518), math.Float32frombits(ud.Field1)

@@ -73,7 +73,7 @@ func TestPlayerReportArmorNative4D992AFloatingPointPacketAndUnchangedCache(t *te
 		for _, previous := range values {
 			for _, current := range values {
 				packets = nil
-				update.Field58, update.Field57 = previous, current
+				update.ReportedArmorAbsorptionBits, update.ArmorAbsorptionBits = previous, current
 				s.playerReportSelfNative4D9900(unit)
 				wantCache := previous
 				var wantPackets [][]byte
@@ -83,8 +83,8 @@ func TestPlayerReportArmorNative4D992AFloatingPointPacketAndUnchangedCache(t *te
 					binary.LittleEndian.PutUint32(want[1:], current)
 					wantPackets = [][]byte{want}
 				}
-				if update.Field58 != wantCache || !reflect.DeepEqual(packets, wantPackets) {
-					t.Fatalf("recipient=%d previous=%08x current=%08x cache=%08x want=%08x packets=%x want=%x", recipient, previous, current, update.Field58, wantCache, packets, wantPackets)
+				if update.ReportedArmorAbsorptionBits != wantCache || !reflect.DeepEqual(packets, wantPackets) {
+					t.Fatalf("recipient=%d previous=%08x current=%08x cache=%08x want=%08x packets=%x want=%x", recipient, previous, current, update.ReportedArmorAbsorptionBits, wantCache, packets, wantPackets)
 				}
 				packets = nil
 				s.playerReportSelfNative4D9900(unit)
@@ -100,26 +100,26 @@ func TestPlayerReportArmorNative4D992ACachedUpdateAndLivePostSendValue(t *testin
 	s, unit, entry, player := playerArmorReportFixture4D992A(t)
 	live, freeLive := alloc.NewHigh(server.PlayerUpdateData{})
 	t.Cleanup(freeLive)
-	live.Player, live.Field57, live.Field58 = player, math.Float32bits(0.875), math.Float32bits(0.125)
+	live.Player, live.ArmorAbsorptionBits, live.ReportedArmorAbsorptionBits = player, math.Float32bits(0.875), math.Float32bits(0.125)
 	player.PlayerInd = 31
-	entry.Field57 = math.Float32bits(0.5)
+	entry.ArmorAbsorptionBits = math.Float32bits(0.5)
 	var packets [][]byte
 	s.Server.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 		packets = append(packets, append([]byte(nil), packet...))
 		unit.UpdateData = unsafe.Pointer(live)
-		entry.Field57 = math.Float32bits(0.75)
+		entry.ArmorAbsorptionBits = math.Float32bits(0.75)
 		return -1
 	}
 	s.playerReportSelfNative4D9900(unit)
-	if !reflect.DeepEqual(packets, [][]byte{{73, 0, 0, 0, 0x3f}}) || entry.Field58 != math.Float32bits(0.75) || live.Field58 != math.Float32bits(0.125) {
-		t.Fatalf("packet=%x entry cache=%08x live cache=%08x", packets, entry.Field58, live.Field58)
+	if !reflect.DeepEqual(packets, [][]byte{{73, 0, 0, 0, 0x3f}}) || entry.ReportedArmorAbsorptionBits != math.Float32bits(0.75) || live.ReportedArmorAbsorptionBits != math.Float32bits(0.125) {
+		t.Fatalf("packet=%x entry cache=%08x live cache=%08x", packets, entry.ReportedArmorAbsorptionBits, live.ReportedArmorAbsorptionBits)
 	}
 }
 
 func TestPlayerReportArmorNative4D992ABeforeExistingGoldReport(t *testing.T) {
 	s, unit, update, player := playerArmorReportFixture4D992A(t)
 	player.GoldVal, player.ReportedGold, player.PlayerInd = 37, 12, 31
-	update.Field57 = math.Float32bits(0.25)
+	update.ArmorAbsorptionBits = math.Float32bits(0.25)
 	var packets [][]byte
 	s.Server.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 		packets = append(packets, append([]byte(nil), packet...))

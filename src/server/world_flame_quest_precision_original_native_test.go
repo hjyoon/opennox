@@ -63,7 +63,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 	flame, f := alloc.NewHigh(Object{})
 	frees = append(frees, f)
 	*player = Player{}
-	*pu = PlayerUpdateData{Player: player, State: PlayerState13, Field57: c.Absorption, Field21: c.Carry, Field76: 99, Field75: 77}
+	*pu = PlayerUpdateData{Player: player, State: PlayerState13, ArmorAbsorptionBits: c.Absorption, DamageCarryBits: c.Carry, Field76: 99, Field75: 77}
 	*mu = MonsterUpdateData{Field518: c.Absorption, Field1: c.Carry, Field547: 99, Field546: 77}
 	*hp = HealthData{Cur: 20, Max: 20, Field2: 20}
 	*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x11012, UpdateData: unsafe.Pointer(mu), HealthData: hp}
@@ -72,7 +72,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 		target.ObjClass = object.ClassPlayer
 		target.ObjSubClass = 0
 		target.UpdateData = unsafe.Pointer(pu)
-		marker, kind, carry = &pu.Field76, &pu.Field75, &pu.Field21
+		marker, kind, carry = &pu.Field76, &pu.Field75, &pu.DamageCarryBits
 	}
 	*sourcePlayer = Player{}
 	*sourcePU = PlayerUpdateData{Player: sourcePlayer}

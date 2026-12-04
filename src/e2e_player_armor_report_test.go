@@ -119,7 +119,7 @@ func TestE2EPlayerArmorReportPublicScenario(t *testing.T) {
 				t.Fatal("stock grant must be dequipped through actual inventory input")
 			}
 			initialDequips++
-		case "click", "wait", "slow", "quit":
+		case "open-multiplayer", "click", "wait", "slow", "quit":
 		default:
 			t.Fatalf("armor report scenario uses an unapproved action: %s", step.Action)
 		}
@@ -146,7 +146,7 @@ func TestE2EPlayerArmorReportDoesNotSupplyEquipmentOrReportResults(t *testing.T)
 		t.Fatal(err)
 	}
 	forbiddenFields := map[string]bool{
-		"Field57": true, "Field58": true, "ObjFlags": true, "ArmorEquip": true, "ArmorEquipFlags": true,
+		"ArmorAbsorptionBits": true, "ReportedArmorAbsorptionBits": true, "ObjFlags": true, "ArmorEquip": true, "ArmorEquipFlags": true,
 		"InvHolder": true, "UpdateData": true, "Player": true,
 	}
 	forbiddenCalls := map[string]bool{

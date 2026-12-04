@@ -182,7 +182,7 @@ func (f *e2eQuestGolemPierceFixture) observe() bool {
 		ud := unit.UpdateDataPlayer()
 		e2eLog.Printf("QUEST GOLEM PIERCE HIT: hit=%d frame=%d damage-frame=%d arrow-last-live=%d arrow=%p hp=%d->%d damage-type=%d raw-damage=%d armor=%g carry=%g marker=%d/%d",
 			f.hits, frame, unit.DamageFrame, arrow.lastFrame, unit.DamageSource, f.previousHP, currentHP, unit.DamageType,
-			arrow.otherDamage, math.Float32frombits(ud.Field57), math.Float32frombits(ud.Field21), ud.Field75, ud.Field76)
+			arrow.otherDamage, math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits), ud.Field75, ud.Field76)
 	}
 	f.previousHP = currentHP
 	f.ticks++

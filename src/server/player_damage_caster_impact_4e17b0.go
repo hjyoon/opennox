@@ -62,7 +62,7 @@ func playerDamageCasterImpact4E17B0(
 	if target.Class().Has(object.ClassPlayer) {
 		update := target.UpdateDataPlayer()
 		weaponFlags, armorFlags = update.Player.WeaponEquip, update.Player.ArmorEquip
-		absorption = math.Float32frombits(update.Field57)
+		absorption = math.Float32frombits(update.ArmorAbsorptionBits)
 		if update.Player.StatusFlags&1 != 0 {
 			return true, false
 		}

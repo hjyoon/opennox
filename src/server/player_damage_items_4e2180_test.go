@@ -105,7 +105,7 @@ func TestPlayerDamageItems4E2180ClassSelectionAndFaultBoundaries(t *testing.T) {
 			target.InvFirstItem = item
 			if tc.qualifying {
 				if tc.player {
-					target.UpdateData = unsafe.Pointer(&PlayerUpdateData{Field57: math.Float32bits(0.5)})
+					target.UpdateData = unsafe.Pointer(&PlayerUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5)})
 				} else {
 					target.UpdateData = unsafe.Pointer(&MonsterUpdateData{Field518: math.Float32bits(0.25)})
 				}
@@ -167,7 +167,7 @@ func TestPlayerDamageItems4E2180SignedAmountsAndZeroArmor(t *testing.T) {
 		{name: "zero ratio", armor: 0, coefficient: 0, damage: 4, nan: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Field57: math.Float32bits(tc.armor)})}
+			target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{ArmorAbsorptionBits: math.Float32bits(tc.armor)})}
 			// HealthData is deliberately nil: 004E2180 still looks up the
 			// coefficient and calls 004E16D0, which owns the health guard.
 			item := &Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped}
@@ -192,7 +192,7 @@ func TestPlayerDamageItems4E2180SignedAmountsAndZeroArmor(t *testing.T) {
 }
 
 func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) {
-	ud := &PlayerUpdateData{Field57: math.Float32bits(0.5)}
+	ud := &PlayerUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5)}
 	target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ud)}
 	source, effective := &Object{}, &Object{}
 	first, firstHP, oldCarry, firstInit := durabilityItem4E1560(object.ClassArmor, 0, 10)
@@ -215,7 +215,7 @@ func TestPlayerDamageItems4E2180OrderedEquipDamageUsesLiveRecords(t *testing.T) 
 			}
 			*value *= 0.25
 			first.UpdateData = unsafe.Pointer(liveCarry)
-			ud.Field57 = math.Float32bits(1) // denominator must not be recaptured
+			ud.ArmorAbsorptionBits = math.Float32bits(1) // denominator must not be recaptured
 			return true
 		},
 		Damage: func(item, gotSource, gotEffective *Object, damage int32, typ object.DamageType) bool {

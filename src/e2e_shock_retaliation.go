@@ -128,7 +128,7 @@ func (f *e2eShockRetaliationFixture) attack() {
 	}
 	var carry float32
 	if f.attacker.Class().Has(object.ClassPlayer) {
-		carry = math.Float32frombits(f.attacker.UpdateDataPlayer().Field21)
+		carry = math.Float32frombits(f.attacker.UpdateDataPlayer().DamageCarryBits)
 	} else {
 		carry = math.Float32frombits(f.attacker.UpdateDataMonster().Field1)
 	}

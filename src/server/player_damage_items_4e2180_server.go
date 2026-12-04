@@ -25,7 +25,7 @@ func PlayerDamageItems4E2180(
 		loadClass:       func(obj *Object) uint32 { return uint32(obj.ObjClass) },
 		loadSubclassLow: func(obj *Object) uint8 { return uint8(obj.ObjSubClass) },
 		loadPlayerArmor: func(obj *Object) float32 {
-			return math.Float32frombits(obj.UpdateDataPlayer().Field57)
+			return math.Float32frombits(obj.UpdateDataPlayer().ArmorAbsorptionBits)
 		},
 		loadMonsterArmor: func(obj *Object) float32 {
 			return math.Float32frombits(obj.UpdateDataMonster().Field518)

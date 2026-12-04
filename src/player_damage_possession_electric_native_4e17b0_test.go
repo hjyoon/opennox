@@ -73,7 +73,7 @@ func TestPlayerDamagePossessionElectricNative4E17B0(t *testing.T) {
 						t.Cleanup(free)
 					}
 					*player = server.Player{PlayerInd: 7, StatusFlags: 0x22, CameraFollowObj: source}
-					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field21: math.Float32bits(0.5), Field76: 99, Field75: 77}
+					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, DamageCarryBits: math.Float32bits(0.5), Field76: 99, Field75: 77}
 					*sourcePlayer = server.Player{PlayerInd: 8}
 					*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
 					*health = server.HealthData{Cur: 60, Max: 60, Field2: 60}
@@ -103,8 +103,8 @@ func TestPlayerDamagePossessionElectricNative4E17B0(t *testing.T) {
 					}
 					// Startup truncation: 1*5 + live carry .5 gives 5/.5.
 					wantHP, wantCarry := uint16(55), float32(0.5)
-					if !target.CallDamage(source, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.Field76 != 2 || ud.Field75 != uint32(typ) || ud.Field21 != math.Float32bits(wantCarry) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
-						t.Fatalf("native electric possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p position=%v", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), target.DamageSource, target.DamageOrigin)
+					if !target.CallDamage(source, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.Field76 != 2 || ud.Field75 != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
+						t.Fatalf("native electric possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p position=%v", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits), target.DamageSource, target.DamageOrigin)
 					}
 					t.Logf("C->possessed electric: target=%p update=%p player=%p source=%p HP=60->%d status=0x22->0x20 camera cleared, normal update restored", target, ud, player, source, wantHP)
 				})

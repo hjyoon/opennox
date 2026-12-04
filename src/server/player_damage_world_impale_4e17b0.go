@@ -55,7 +55,7 @@ func playerDamagePlayerWorldImpale4E17B0(
 		return reject("missing world IMPALE player info")
 	}
 	weaponFlags, armorFlags := update.Player.WeaponEquip, update.Player.ArmorEquip
-	absorption := math.Float32frombits(update.Field57)
+	absorption := math.Float32frombits(update.ArmorAbsorptionBits)
 	if update.Player.StatusFlags&1 != 0 {
 		return true, false
 	}

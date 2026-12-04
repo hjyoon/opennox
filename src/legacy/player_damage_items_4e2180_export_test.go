@@ -50,7 +50,7 @@ func TestPlayerDamageItemsCEntry4E2180NativePointersAndLiveLinks(t *testing.T) {
 				t.Cleanup(free)
 			}
 			*player = server.Player{PlayerInd: 7}
-			*playerUD = server.PlayerUpdateData{Player: player, Field57: math.Float32bits(0.5)}
+			*playerUD = server.PlayerUpdateData{Player: player, ArmorAbsorptionBits: math.Float32bits(0.5)}
 			*monsterUD = server.MonsterUpdateData{Field518: math.Float32bits(0.5)}
 			owner.ObjClass, owner.ObjSubClass, owner.UpdateData = object.ClassMonster, 0x10, unsafe.Pointer(monsterUD)
 			if playerOwner {
@@ -90,7 +90,7 @@ func TestPlayerDamageItemsCEntry4E2180NativePointersAndLiveLinks(t *testing.T) {
 						first.HealthData = liveHP
 						first.InvNextItem = later
 						later.ObjFlags = object.FlagEquipped
-						playerUD.Field57, monsterUD.Field518 = math.Float32bits(2), math.Float32bits(2)
+						playerUD.ArmorAbsorptionBits, monsterUD.Field518 = math.Float32bits(2), math.Float32bits(2)
 					} else if item == later {
 						if damage != 2 || laterUD.Field0 != 0 {
 							t.Fatal("C entry recaptured armor denominator or snapshotted later flags")

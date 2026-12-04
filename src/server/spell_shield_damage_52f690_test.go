@@ -187,7 +187,7 @@ func TestDefaultDamageWorld4E0B30AppliesShieldReduction(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0AppliesShieldReduction(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	target.Buffs = uint32(1) << ENCHANT_SHIELD
 	var damages []int32
 	runtime := playerDamageRuntime4E17B0(t, sound, &damages)

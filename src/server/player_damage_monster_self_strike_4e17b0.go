@@ -94,7 +94,7 @@ func playerDamageMonsterSelfStrikeTail4E17B0(target, source, weapon *Object, cac
 	effective := damage
 	// Ghost DRAIN (case 4 -> 004E1E83) is raw: no armor, carry or wear.
 	if typ != object.DamageDrain {
-		carry := &target.UpdateDataPlayer().Field21
+		carry := &target.UpdateDataPlayer().DamageCarryBits
 		scaled := playerDamageFullArmorAmount4E17B0(armorValue, damage)
 		if typ == object.DamageCrush {
 			scaled = playerDamageCrushAmount4E17B0(armorValue, damage)

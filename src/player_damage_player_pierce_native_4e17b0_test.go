@@ -90,10 +90,10 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 						t.Cleanup(free)
 					}
 					*player = server.Player{PlayerInd: 7, ArmorEquip: 0x405, WeaponEquip: 0x100}
-					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field57: math.Float32bits(0.25), Field76: 99, Field75: 77, ElectricZapFrames: 0x1234, Field40_1: 0xabcd}
+					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), Field76: 99, Field75: 77, ElectricZapFrames: 0x1234, Field40_1: 0xabcd}
 					*sourceUD, *initData, *itemUD = server.MonsterUpdateData{}, server.ModifierInitData{}, server.WeaponArmorUpdateData{}
 					*sourcePlayer = server.Player{PlayerInd: 8}
-					*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, Field57: math.Float32bits(0.125)}
+					*sourcePlayerUD = server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.125)}
 					*hp, *itemHP = server.HealthData{Cur: 60, Max: 60}, server.HealthData{Cur: 3, Max: 3}
 					*armorDef = server.Modifier{TypeInd: uint32(item.TypeInd), DamageCoefficientOrArmor: 0.25}
 					previousDef := s.Modif.ArmorDefinitions_611C6C
@@ -139,7 +139,7 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 					case "negative":
 						damages, carries, expectedHP, expectedArmor = []int{-3}, []float32{-0.25}, []uint16{62}, []uint16{3}
 					case "zero with negative carry":
-						ud.Field21 = math.Float32bits(-0.75)
+						ud.DamageCarryBits = math.Float32bits(-0.75)
 						damages, carries, expectedHP, expectedArmor = []int{0}, []float32{-0.75}, []uint16{60}, []uint16{3}
 					}
 					beforeTarget, beforeSource, beforeSourcePlayerUD, beforeSourcePlayer, beforeArrow, beforePlayer, beforeBuffs, beforeState := *target, *source, *sourcePlayerUD, *sourcePlayer, *arrow, *player, target.Buffs, ud.State
@@ -158,11 +158,11 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 								t.Fatalf("broken armor flags=%x deleted=%d/%p, want frame 1400/previous head %p", item.ObjFlags, item.DeletedAt, item.DeletedNext, beforeDeleted)
 							}
 						}
-						if hp.Cur != expectedHP[hit] || itemHP.Cur != expectedArmor[hit] || ud.Field21 != math.Float32bits(carries[hit]) || itemUD.Field0 != 0 || ud.Field76 != 1 || ud.Field75 != 529 ||
+						if hp.Cur != expectedHP[hit] || itemHP.Cur != expectedArmor[hit] || ud.DamageCarryBits != math.Float32bits(carries[hit]) || itemUD.Field0 != 0 || ud.Field76 != 1 || ud.Field75 != 529 ||
 							ud.ElectricZapFrames != 0x1234 || ud.Field40_1 != 0xabcd || ud.State != wantState || *player != beforePlayer || target.Buffs != beforeBuffs ||
 							target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || *arrow != beforeArrow ||
 							(playerSource && (*source != beforeSource || *sourcePlayerUD != beforeSourcePlayerUD || *sourcePlayer != beforeSourcePlayer)) || s.Objs.DeletedList != wantDeleted {
-							t.Fatalf("hit=%d raw=%d HP=%d armor=%d carry=%g marker=%d/%d", hit, damage, hp.Cur, itemHP.Cur, math.Float32frombits(ud.Field21), ud.Field76, ud.Field75)
+							t.Fatalf("hit=%d raw=%d HP=%d armor=%d carry=%g marker=%d/%d", hit, damage, hp.Cur, itemHP.Cur, math.Float32frombits(ud.DamageCarryBits), ud.Field76, ud.Field75)
 						}
 						if mode == "GodMode" {
 							// NewObject starts with a dirty sync mask; the GodMode

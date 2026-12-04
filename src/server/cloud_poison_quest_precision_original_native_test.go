@@ -86,13 +86,13 @@ func cloudPoisonQuestOriginalR81(t *testing.T, partial bool) {
 			npcData := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
 			sourceData := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
 			info := playerCloudGreatSwordAllocateR78[Player](t)
-			*playerData = PlayerUpdateData{Player: info, Field21: want.Input.CarryBits, Field57: want.Input.AbsorptionBits, Field76: 99, Field75: 77}
+			*playerData = PlayerUpdateData{Player: info, DamageCarryBits: want.Input.CarryBits, ArmorAbsorptionBits: want.Input.AbsorptionBits, Field76: 99, Field75: 77}
 			*npcData = MonsterUpdateData{Field1: want.Input.CarryBits, Field518: want.Input.AbsorptionBits, Field547: 99, Field546: 77}
 			*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(npcData)}
 			marker, kind, carry := &npcData.Field547, &npcData.Field546, &npcData.Field1
 			if want.Input.Player {
 				*target = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerData)}
-				marker, kind, carry = &playerData.Field76, &playerData.Field75, &playerData.Field21
+				marker, kind, carry = &playerData.Field76, &playerData.Field75, &playerData.DamageCarryBits
 			}
 			*source = Object{TypeInd: 0x6701, ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(sourceData)}
 			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PosVec: types.Ptf(100, 0), PrevPos: types.Ptf(100, 0)}

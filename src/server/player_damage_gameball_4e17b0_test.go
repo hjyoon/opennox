@@ -12,7 +12,7 @@ import (
 
 func TestPlayerDamageNative4E17B0ChargeDropsGameBallBeforeShield(t *testing.T) {
 	target, source, runtime, _ := playerChargeFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	ball := &Object{TypeInd: 77, ObjOwner: target, ObjFlags: object.FlagNoCollide}
 	target.OwnedFirst = ball
 	runtime.GameBallType = 77
@@ -59,7 +59,7 @@ func TestPlayerDamageNative4E17B0GameBallUsesFinalDefaultDamage(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			target, source, r, _ := playerChargeFixture4E17B0(t)
-			target.UpdateDataPlayer().Field57 = math.Float32bits(tc.armor)
+			target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(tc.armor)
 			weapon := source
 			switch tc.typ {
 			case object.DamageZapRay:

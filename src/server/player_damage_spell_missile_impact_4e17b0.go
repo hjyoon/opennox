@@ -58,7 +58,7 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 		return reject("missing spell-missile IMPACT player info")
 	}
 	weaponFlags, armorFlags := update.Player.WeaponEquip, update.Player.ArmorEquip
-	absorption := math.Float32frombits(update.Field57)
+	absorption := math.Float32frombits(update.ArmorAbsorptionBits)
 	if update.Player.StatusFlags&1 != 0 {
 		return true, false
 	}
@@ -215,9 +215,9 @@ func playerDamageSpellMissileImpactTail4E17B0(
 	}
 	scaled := float32((1.0 - float64(absorption)) * float64(damage))
 	live := target.UpdateDataPlayer()
-	accumulated := scaled + math.Float32frombits(live.Field21)
+	accumulated := scaled + math.Float32frombits(live.DamageCarryBits)
 	effective := playerDamageRound4E17B0(accumulated)
-	live.Field21 = math.Float32bits(accumulated - float32(effective))
+	live.DamageCarryBits = math.Float32bits(accumulated - float32(effective))
 	playerDamageApplyArmor4E17B0(target, source, weapon, damage-effective, typ, r)
 	if target.Class().Has(object.ClassPlayer) {
 		if update.Field76 == 0 {

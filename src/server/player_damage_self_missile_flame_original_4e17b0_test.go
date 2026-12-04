@@ -90,8 +90,8 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 			shieldGate := row.Gate == "shield-front" || row.Gate == "shield-back"
 			if player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.Field21, u.Field57 = 99, 91, math.Float32bits(.25), math.Float32bits(.5)
-				marker, kind, carry, armor = &u.Field76, &u.Field75, &u.Field21, &u.Field57
+				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 91, math.Float32bits(.25), math.Float32bits(.5)
+				marker, kind, carry, armor = &u.Field76, &u.Field75, &u.DamageCarryBits, &u.ArmorAbsorptionBits
 				if shieldGate {
 					u.State, u.Player.ArmorEquip = PlayerState16, 0x1000000
 				}

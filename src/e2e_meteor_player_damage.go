@@ -112,7 +112,7 @@ func (f *e2eMeteorPlayerFixture) prepare() {
 
 func (f *e2eMeteorPlayerFixture) beginCast() {
 	ud := f.cast.target.UpdateDataPlayer()
-	f.armor, f.carry = math.Float32frombits(ud.Field57), math.Float32frombits(ud.Field21)
+	f.armor, f.carry = math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
 	f.cast.beginCast()
 }
 
@@ -133,10 +133,10 @@ func (f *e2eMeteorPlayerFixture) observeHit() {
 	if c.effective <= 0 || f.effective <= 0 || f.effective >= int32(c.health) ||
 		c.target.HealthData.Cur != c.health-uint16(f.effective) || c.target.DamageSource != c.caster ||
 		c.target.DamageType != uint32(object.DamageExplosion) || ud.Field76 != 2 ||
-		ud.Field75 != uint32(object.DamageExplosion) || ud.Field21 != math.Float32bits(f.next) {
+		ud.Field75 != uint32(object.DamageExplosion) || ud.DamageCarryBits != math.Float32bits(f.next) {
 		e2eError(fmt.Errorf("Meteor player damage mismatch: HP=%d->%d expected=%d attribution=%p/%p marker=%d/%d carry=%#x/%#x",
 			c.health, c.target.HealthData.Cur, c.health-uint16(f.effective), c.target.DamageSource, c.caster,
-			ud.Field76, ud.Field75, ud.Field21, math.Float32bits(f.next)))
+			ud.Field76, ud.Field75, ud.DamageCarryBits, math.Float32bits(f.next)))
 		return
 	}
 	f.hit = true

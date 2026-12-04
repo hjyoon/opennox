@@ -314,7 +314,7 @@ func (f *e2eTrapProjectileFixture) begin() {
 	_, _, carry := e2eSpellUnitMatrixMarker(f.unit)
 	var armor uint32
 	if f.victim == "player" {
-		armor = f.unit.UpdateDataPlayer().Field57
+		armor = f.unit.UpdateDataPlayer().ArmorAbsorptionBits
 	} else {
 		armor = f.unit.UpdateDataMonster().Field518
 	}

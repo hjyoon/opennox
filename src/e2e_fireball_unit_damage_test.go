@@ -84,7 +84,7 @@ func TestE2EFireballUnitDamageDoesNotSupplyResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	fields := map[string]bool{"Cur": true, "Buffs": true, "Field76": true, "Field75": true, "Field547": true,
-		"Field546": true, "Field21": true, "Field1": true, "DamageSource": true, "Field131": true, "DamageType": true, "DamageFrame": true,
+		"Field546": true, "DamageCarryBits": true, "Field1": true, "DamageSource": true, "Field131": true, "DamageType": true, "DamageFrame": true,
 		"Damage": true, "Collide": true, "CollideData": true, "Power": true, "UpdateData": true}
 	calls := map[string]bool{"CallDamage": true, "DrawImageAt": true, "SparkExplosionCollide4E9AC0": true,
 		"PlayerDamageNative4E17B0": true, "DefaultDamageWorld4E0B30": true, "ApplyEnchant": true,

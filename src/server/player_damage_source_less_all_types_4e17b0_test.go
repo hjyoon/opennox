@@ -86,8 +86,8 @@ func TestSourceLessPlayerAllTypesMatchesGAMEEXE4E17B0(t *testing.T) {
 			if len(row.Wear) != 0 {
 				wantWear = max(int32(row.Wear[0]), 0)
 			}
-			if !h || ok != (row.Return != 0) || calls != 1 || uint32(forward) != row.Forward || ud.Field76 != row.Marker || ud.Field75 != row.Kind || ud.Field21 != row.Carry || wear != wantWear || reason != "" {
-				t.Fatalf("handled/result=%t/%t forward=%d/%d calls=%d marker=%d/%d carry=%g/%g wear=%d/%d reason=%s", h, ok, forward, int32(row.Forward), calls, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), math.Float32frombits(row.Carry), wear, wantWear, reason)
+			if !h || ok != (row.Return != 0) || calls != 1 || uint32(forward) != row.Forward || ud.Field76 != row.Marker || ud.Field75 != row.Kind || ud.DamageCarryBits != row.Carry || wear != wantWear || reason != "" {
+				t.Fatalf("handled/result=%t/%t forward=%d/%d calls=%d marker=%d/%d carry=%g/%g wear=%d/%d reason=%s", h, ok, forward, int32(row.Forward), calls, ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits), math.Float32frombits(row.Carry), wear, wantWear, reason)
 			}
 		})
 	}
@@ -100,8 +100,8 @@ func TestSourceLessPlayerElectricReloadsCarryAfterScale4E17B0(t *testing.T) {
 			armor := damageMeleeArmorFixture4E17B0(v, .5, .125)
 			cached := v.UpdateDataPlayer()
 			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, v
-			first := &PlayerUpdateData{Player: &Player{}, Field21: math.Float32bits(.5), Field76: 71, Field75: 73}
-			last := &PlayerUpdateData{Player: &Player{}, Field57: math.Float32bits(.75), Field21: math.Float32bits(.25), Field76: 81, Field75: 83}
+			first := &PlayerUpdateData{Player: &Player{}, DamageCarryBits: math.Float32bits(.5), Field76: 71, Field75: 73}
+			last := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(.75), DamageCarryBits: math.Float32bits(.25), Field76: 81, Field75: 83}
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 			r.ObserveClear = func(*Object) { v.UpdateData = unsafe.Pointer(first) }
@@ -114,7 +114,7 @@ func TestSourceLessPlayerElectricReloadsCarryAfterScale4E17B0(t *testing.T) {
 			}
 			wear, forward := int32(0), int32(0)
 			r.DamageArmor = func(_, a, w *Object, d int32, k object.DamageType) bool {
-				if a != nil || w != nil || k != typ || last.Field21 != math.Float32bits(.75) {
+				if a != nil || w != nil || k != typ || last.DamageCarryBits != math.Float32bits(.75) {
 					t.Fatal("electric wear arguments/order")
 				}
 				wear += d
@@ -128,8 +128,8 @@ func TestSourceLessPlayerElectricReloadsCarryAfterScale4E17B0(t *testing.T) {
 				return true
 			}
 			if h, ok := PlayerDamageNative4E17B0(v, nil, nil, 9, typ, r); !h || !ok || forward != 13 || wear != 6 ||
-				cached.Field76 != 2 || cached.Field75 != uint32(typ) || cached.Field21 != math.Float32bits(.125) ||
-				first.Field21 != math.Float32bits(.5) || first.Field76 != 71 || last.Field76 != 81 || last.Field75 != 83 || last.Field21 != math.Float32bits(.75) {
+				cached.Field76 != 2 || cached.Field75 != uint32(typ) || cached.DamageCarryBits != math.Float32bits(.125) ||
+				first.DamageCarryBits != math.Float32bits(.5) || first.Field76 != 71 || last.Field76 != 81 || last.Field75 != 83 || last.DamageCarryBits != math.Float32bits(.75) {
 				t.Fatalf("electric cached/live bases handled=%t/%t forward=%d wear=%d", h, ok, forward, wear)
 			}
 		})

@@ -86,7 +86,7 @@ func TestPlayerDamageCarryPrecisionOriginal4E20F0Native(t *testing.T) {
 			v.UpdateData = unsafe.Pointer(&update[64])
 			monster := (*MonsterUpdateData)(v.UpdateData)
 			player := (*PlayerUpdateData)(v.UpdateData)
-			monster.Field1, player.Field21 = c.Carry, c.Carry
+			monster.Field1, player.DamageCarryBits = c.Carry, c.Carry
 			binary.LittleEndian.PutUint32(output[4:8], 0x6b6b6b6b)
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(v), v.UpdateData, unsafe.Pointer(&output[4])} {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= 0xffffffff {
@@ -105,15 +105,15 @@ func TestPlayerDamageCarryPrecisionOriginal4E20F0Native(t *testing.T) {
 				target = nil
 			}
 			PlayerDamageCarry4E20F0(target, out, math.Float32frombits(c.Amount))
-			if binary.LittleEndian.Uint32(output[4:8]) != c.ExpectedOutput || monster.Field1 != c.ExpectedMonster || player.Field21 != c.ExpectedPlayer {
-				t.Fatalf("actual native carry output/monster/player=%08x/%08x/%08x want=%08x/%08x/%08x", binary.LittleEndian.Uint32(output[4:8]), monster.Field1, player.Field21, c.ExpectedOutput, c.ExpectedMonster, c.ExpectedPlayer)
+			if binary.LittleEndian.Uint32(output[4:8]) != c.ExpectedOutput || monster.Field1 != c.ExpectedMonster || player.DamageCarryBits != c.ExpectedPlayer {
+				t.Fatalf("actual native carry output/monster/player=%08x/%08x/%08x want=%08x/%08x/%08x", binary.LittleEndian.Uint32(output[4:8]), monster.Field1, player.DamageCarryBits, c.ExpectedOutput, c.ExpectedMonster, c.ExpectedPlayer)
 			}
 			if !c.TargetNil && !c.OutputNil {
 				copy(beforeOutput[4:8], output[4:8])
 				var off uintptr
 				switch {
 				case c.Class&4 != 0:
-					off = 64 + unsafe.Offsetof(player.Field21)
+					off = 64 + unsafe.Offsetof(player.DamageCarryBits)
 				case c.Class&2 != 0:
 					off = 64 + unsafe.Offsetof(monster.Field1)
 				}

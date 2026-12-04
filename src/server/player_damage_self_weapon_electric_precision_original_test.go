@@ -79,14 +79,14 @@ func TestPlayerDamageSelfWeaponElectricPrecisionOriginal4E17B0(t *testing.T) {
 			var entryOffsets []uintptr
 			var liveOffset uintptr
 			if input.Player {
-				u := selfWeaponElectricAllocOriginal(t, PlayerUpdateData{Player: info, Field57: math.Float32bits(.5), Field21: input.Carry, Field76: 99, Field75: 77})
-				v := selfWeaponElectricAllocOriginal(t, PlayerUpdateData{Player: info, Field57: math.Float32bits(.5), Field21: input.LiveCarry, Field76: 33, Field75: 44})
+				u := selfWeaponElectricAllocOriginal(t, PlayerUpdateData{Player: info, ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: input.Carry, Field76: 99, Field75: 77})
+				v := selfWeaponElectricAllocOriginal(t, PlayerUpdateData{Player: info, ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: input.LiveCarry, Field76: 33, Field75: 44})
 				*unit = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(u)}
 				entry, live = unsafe.Pointer(u), unsafe.Pointer(v)
-				carry, marker, kind = &u.Field21, &u.Field76, &u.Field75
-				liveCarry, liveMarker, liveKind = &v.Field21, &v.Field76, &v.Field75
+				carry, marker, kind = &u.DamageCarryBits, &u.Field76, &u.Field75
+				liveCarry, liveMarker, liveKind = &v.DamageCarryBits, &v.Field76, &v.Field75
 				entryBytes, liveBytes = unsafe.Slice((*byte)(entry), int(unsafe.Sizeof(*u))), unsafe.Slice((*byte)(live), int(unsafe.Sizeof(*v)))
-				entryOffsets, liveOffset = []uintptr{unsafe.Offsetof(u.Field21), unsafe.Offsetof(u.Field76), unsafe.Offsetof(u.Field75)}, unsafe.Offsetof(v.Field21)
+				entryOffsets, liveOffset = []uintptr{unsafe.Offsetof(u.DamageCarryBits), unsafe.Offsetof(u.Field76), unsafe.Offsetof(u.Field75)}, unsafe.Offsetof(v.DamageCarryBits)
 			} else {
 				u := selfWeaponElectricAllocOriginal(t, MonsterUpdateData{Field518: math.Float32bits(.5), Field1: input.Carry, Field547: 99, Field546: 77})
 				v := selfWeaponElectricAllocOriginal(t, MonsterUpdateData{Field518: math.Float32bits(.5), Field1: input.LiveCarry, Field547: 33, Field546: 44})

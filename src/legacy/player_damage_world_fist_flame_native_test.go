@@ -53,8 +53,8 @@ func TestPlayerDamageWorldFistFlameCRecords4E17B0(t *testing.T) {
 					var carry, marker, kind *uint32
 					if target == "player" {
 						u := v.UpdateDataPlayer()
-						u.Field57, u.Field21 = math.Float32bits(absorption), math.Float32bits(0.25)
-						carry, marker, kind = &u.Field21, &u.Field76, &u.Field75
+						u.ArmorAbsorptionBits, u.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(0.25)
+						carry, marker, kind = &u.DamageCarryBits, &u.Field76, &u.Field75
 					} else {
 						u, freeU := alloc.NewHigh(server.MonsterUpdateData{})
 						t.Cleanup(freeU)

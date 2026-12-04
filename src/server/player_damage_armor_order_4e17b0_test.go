@@ -60,7 +60,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 			setUnit := func(armor float32) {
 				if tc.player {
 					ud := target.UpdateDataPlayer()
-					ud.Field57 = math.Float32bits(armor)
+					ud.ArmorAbsorptionBits = math.Float32bits(armor)
 				} else {
 					ud := target.UpdateDataMonster()
 					ud.Field518 = math.Float32bits(armor)
@@ -69,7 +69,7 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 			setUnit(0.5)
 			if tc.player {
 				target.UpdateDataPlayer().Field76, target.UpdateDataPlayer().Field75 = 99, 77
-				target.UpdateDataPlayer().Field21 = math.Float32bits(0.25)
+				target.UpdateDataPlayer().DamageCarryBits = math.Float32bits(0.25)
 			} else {
 				target.UpdateDataMonster().Field547, target.UpdateDataMonster().Field546 = 99, 77
 				target.UpdateDataMonster().Field1 = math.Float32bits(0.25)

@@ -42,7 +42,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeFractionalCarry(t *testing.T) {
 		if handled, result := PlayerDamageNative4E17B0(target, source, source, 150, object.DamageCrush, runtime); !handled || !result {
 			t.Fatalf("charge %d = %t/%t", i, handled, result)
 		}
-		if got := target.UpdateDataPlayer().Field21; got != original.Carry {
+		if got := target.UpdateDataPlayer().DamageCarryBits; got != original.Carry {
 			t.Fatalf("charge %d fractional carry = %08x, want %08x", i, got, original.Carry)
 		}
 		inputCarry = math.Float32frombits(original.Carry)
@@ -54,7 +54,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeFractionalCarry(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0BerserkerChargeDefenseTail(t *testing.T) {
 	target, source, runtime, damages := playerChargeFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = math.Float32bits(0.4)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.4)
 	original := physicalOriginal4E17B0(t, object.DamageCrush, true, 150, .4, 0, true, .5)
 	source.Buffs = 1 << damageVampirismEnchant4E0B30
 	source.BuffsPower[damageVampirismEnchant4E0B30] = 2
@@ -296,7 +296,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeShieldBlock(t *testing.T) {
 func TestPlayerDamageNative4E17B0BerserkerCharge(t *testing.T) {
 	target, source, runtime, damages := playerChargeFixture4E17B0(t)
 	update := target.UpdateDataPlayer()
-	update.Field57 = math.Float32bits(0.4)
+	update.ArmorAbsorptionBits = math.Float32bits(0.4)
 	original := physicalOriginal4E17B0(t, object.DamageCrush, true, 150, .4, 0, false, 1)
 	beforeSource := *source.UpdateDataPlayer()
 	var events []string
@@ -328,11 +328,11 @@ func TestPlayerDamageNative4E17B0BerserkerCharge(t *testing.T) {
 	// GAME.EXE 004E1EE8 halves armor absorption, not the resulting damage.
 	// 004E1F42 writes the integer 2 into both player damage-marker DWORDs.
 	if !reflect.DeepEqual(*damages, []int32{original.Damage}) || target.HealthData.Cur != uint16(2000-original.Damage) ||
-		update.Field76 != 2 || update.Field75 != 2 || update.Field21 != original.Carry || update.State != PlayerStateRecoil ||
+		update.Field76 != 2 || update.Field75 != 2 || update.DamageCarryBits != original.Carry || update.State != PlayerStateRecoil ||
 		target.DamageSource != source || target.DamageOrigin != source.PrevPos ||
 		target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 700 {
 		t.Fatalf("charge state = damage:%v hp:%d marker:%d/%d carry:%#x state:%d source:%p pos:%v type/frame:%d/%d",
-			*damages, target.HealthData.Cur, update.Field76, update.Field75, update.Field21, update.State,
+			*damages, target.HealthData.Cur, update.Field76, update.Field75, update.DamageCarryBits, update.State,
 			target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
 	}
 	if want := []string{"buff-off", "sound", "hurt", "damage"}; !reflect.DeepEqual(events, want) {

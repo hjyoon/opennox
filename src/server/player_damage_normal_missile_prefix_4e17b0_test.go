@@ -47,7 +47,7 @@ func normalMissilePrefixFixture4E17B0(t *testing.T, playerSource bool, kind stri
 	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 0, nil
 	cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
 	cached.State = PlayerState13
-	cached.Field57, cached.Field21 = math.Float32bits(0.25), math.Float32bits(0.5)
+	cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.5)
 	cached.Field76, cached.Field75 = 88, 77
 	missile.PosVec, missile.PrevPos = types.Ptf(11, 22), types.Ptf(33, 44)
 	r.ObserveClear = nil // Neither required nor invoked for an ordinary target.
@@ -90,7 +90,7 @@ func TestPlayerDamageNormalMissilePrefix4E17B0(t *testing.T) {
 						events = append(events, "exclude")
 						missile.PrevPos, missile.TypeInd = types.Ptf(99, 77), 777
 						// These values were cached before the external prefix calls.
-						cached.Field57 = math.Float32bits(0.9)
+						cached.ArmorAbsorptionBits = math.Float32bits(0.9)
 						cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
 						return defense == "excluded shield"
 					}
@@ -185,7 +185,7 @@ func TestPlayerDamageNormalMissilePrefix4E17B0(t *testing.T) {
 						if marker == 0 {
 							marker, markerType = 2, uint32(typ)
 						}
-						if blocked || v != target || a != source || w != weapon || d != amount || gotType != typ || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(residual) {
+						if blocked || v != target || a != source || w != weapon || d != amount || gotType != typ || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(residual) {
 							t.Fatal("normal missile tail changed signed amount, cached armor, live carry, or marker")
 						}
 						events = append(events, "default")
@@ -228,8 +228,8 @@ func TestPlayerDamageNormalMissilePrefix4E17B0(t *testing.T) {
 					if blocked {
 						residual = 0.5
 					}
-					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(residual) || *target.HealthData != beforeHealth {
-						t.Fatalf("normal missile=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.Field21))
+					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(residual) || *target.HealthData != beforeHealth {
+						t.Fatalf("normal missile=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
 					}
 				})
 			}
@@ -243,8 +243,8 @@ func TestPlayerDamageNormalMissilePrefixLive4E17B0(t *testing.T) {
 			for _, marker := range []uint32{0, 42, 99} {
 				t.Run(fmt.Sprintf("%s/marker-%d", stage, marker), func(t *testing.T) {
 					target, source, weapon, missile, cached, r := normalMissilePrefixFixture4E17B0(t, playerSource, kind)
-					cached.Field21 = math.Float32bits(0.125)
-					live := &PlayerUpdateData{State: PlayerState16, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					cached.DamageCarryBits = math.Float32bits(0.125)
+					live := &PlayerUpdateData{State: PlayerState16, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					if marker != 99 {
 						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
 					}
@@ -286,14 +286,14 @@ func TestPlayerDamageNormalMissilePrefixLive4E17B0(t *testing.T) {
 						amount, residual = 5, 0.5
 					}
 					r.DefaultDamage = func(v, a, w *Object, d int32, gotType object.DamageType) bool {
-						if v != target || a != source || w != weapon || d != amount || gotType != typ || cached.Field76 != wantMarker || cached.Field75 != wantType || live.Field21 != math.Float32bits(residual) {
+						if v != target || a != source || w != weapon || d != amount || gotType != typ || cached.Field76 != wantMarker || cached.Field75 != wantType || live.DamageCarryBits != math.Float32bits(residual) {
 							t.Fatal("live tail lost cached-marker/live-carry split")
 						}
 						events = append(events, "default")
 						return true
 					}
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, typ, r)
-					if !h || !result || !slices.Equal(events, []string{"exclude", "direction", "default"}) || cached.Field21 != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 {
+					if !h || !result || !slices.Equal(events, []string{"exclude", "direction", "default"}) || cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 31 || live.Field75 != 33 {
 						t.Fatalf("live prefix=%t/%t events=%v", h, result, events)
 					}
 				})

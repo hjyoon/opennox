@@ -59,7 +59,7 @@ func worldFlameArmorFixture4E17B0(t *testing.T, target *Object) *Object {
 	*item = Object{ObjClass: object.ClassArmor, ObjFlags: object.FlagEquipped, HealthData: health, UpdateData: unsafe.Pointer(update), InitData: unsafe.Pointer(init), Damage: unsafe.Pointer(callback)}
 	target.InvFirstItem = item
 	if target.Class().Has(object.ClassPlayer) {
-		target.UpdateDataPlayer().Field57 = math.Float32bits(1)
+		target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(1)
 	} else {
 		target.UpdateDataMonster().Field518 = math.Float32bits(1)
 	}
@@ -158,7 +158,7 @@ func TestPlayerDamageWorldFlame4E17B0SignedArmorQuest(t *testing.T) {
 						if !h || !result || !slices.Equal(events, want) || v.HealthData.Cur != 20 || armor.HealthData.Cur != uint16(50-max(raw, 0)) || armor.UpdateDataWeaponArmor().Field0 != wantItemCarryBits || *marker != wantMarker || *kind != wantKind {
 							t.Fatalf("result=%t/%t events=%v want=%v", h, result, events, want)
 						}
-						if victim == "player" && v.UpdateDataPlayer().Field21 != math.Float32bits(.25) || victim == "NPC" && v.UpdateDataMonster().Field1 != math.Float32bits(.25) {
+						if victim == "player" && v.UpdateDataPlayer().DamageCarryBits != math.Float32bits(.25) || victim == "NPC" && v.UpdateDataMonster().Field1 != math.Float32bits(.25) {
 							t.Fatal("FLAME consumed HP fractional carry")
 						}
 					})
@@ -294,9 +294,9 @@ func TestPlayerDamageWorldFlame4E17B0CachedPrefixLiveArmor(t *testing.T) {
 				cached := v.UpdateDataPlayer()
 				ud, free := alloc.NewHigh(PlayerUpdateData{})
 				t.Cleanup(free)
-				*ud = PlayerUpdateData{Player: cached.Player, State: PlayerState16, Field76: 79, Field57: math.Float32bits(2)}
+				*ud = PlayerUpdateData{Player: cached.Player, State: PlayerState16, Field76: 79, ArmorAbsorptionBits: math.Float32bits(2)}
 				marker, kind, cachedArmor = &cached.Field76, &cached.Field75, &cached.Player.ArmorEquip
-				liveMarker, liveArmor, live = &ud.Field76, &ud.Field57, unsafe.Pointer(ud)
+				liveMarker, liveArmor, live = &ud.Field76, &ud.ArmorAbsorptionBits, unsafe.Pointer(ud)
 			} else {
 				cached := v.UpdateDataMonster()
 				ud, free := alloc.NewHigh(MonsterUpdateData{})

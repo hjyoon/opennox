@@ -20,7 +20,7 @@ func TestPlayerDamageMonsterSelfImpactArmor4E17B0(t *testing.T) {
 				t.Run(fmt.Sprintf("armor-%g/raw-%d/%s", absorption, raw, mode), func(t *testing.T) {
 					v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 					ud := v.UpdateDataPlayer()
-					ud.Field57, ud.Field21 = math.Float32bits(absorption), math.Float32bits(0.125)
+					ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(absorption), math.Float32bits(0.125)
 					ud.Field76, ud.Field75 = 99, 77
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					var events []string
@@ -39,7 +39,7 @@ func TestPlayerDamageMonsterSelfImpactArmor4E17B0(t *testing.T) {
 					original := physicalOriginal4E17B0(t, object.DamageImpact, true, raw, absorption, .125, mode == "quest", scale)
 					effective := original.Damage
 					r.GodMode = func() bool {
-						if ud.Field76 != 2 || ud.Field75 != 11 || ud.Field21 != original.Carry {
+						if ud.Field76 != 2 || ud.Field75 != 11 || ud.DamageCarryBits != original.Carry {
 							t.Fatal("God preceded carry/type marker")
 						}
 						events = append(events, "god")
@@ -80,7 +80,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 			t.Run(fmt.Sprintf("observe-%t/replace-%t", observe, replace), func(t *testing.T) {
 				v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
 				cached := v.UpdateDataPlayer()
-				cached.Field57, cached.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
+				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 99, 77
 				if observe {
 					cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, a
@@ -106,7 +106,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 						live = &PlayerUpdateData{Player: &Player{}, Field76: 55}
 						v.UpdateData = unsafe.Pointer(live)
 					}
-					live.Field57, live.Field21 = math.Float32bits(0.875), math.Float32bits(0.5)
+					live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(0.875), math.Float32bits(0.5)
 					a.PrevPos = types.Ptf(-100, 99)
 					events = append(events, "exclude")
 					return false
@@ -120,7 +120,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				}
 				r.ItemArmorValue = func(*Object) float32 { events = append(events, "armor-value"); return 0.875 }
 				r.DamageArmor = func(_, source, weapon *Object, amount int32, typ object.DamageType) bool {
-					if source != a || weapon != a || amount != 1 || typ != object.DamageImpact || cached.Field76 != 0 || live.Field21 != math.Float32bits(0.25) {
+					if source != a || weapon != a || amount != 1 || typ != object.DamageImpact || cached.Field76 != 0 || live.DamageCarryBits != math.Float32bits(0.25) {
 						t.Fatal("full-armor carry/wear ordering")
 					}
 					events = append(events, "wear")
@@ -140,8 +140,8 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				if observe {
 					want = append([]string{"observe"}, want...)
 				}
-				if !slices.Equal(events, want) || (replace && (cached.Field21 != math.Float32bits(0.125) || live.Field76 != 55)) {
-					t.Fatalf("events=%v carry cached=%g live=%g", events, math.Float32frombits(cached.Field21), math.Float32frombits(live.Field21))
+				if !slices.Equal(events, want) || (replace && (cached.DamageCarryBits != math.Float32bits(0.125) || live.Field76 != 55)) {
+					t.Fatalf("events=%v carry cached=%g live=%g", events, math.Float32frombits(cached.DamageCarryBits), math.Float32frombits(live.DamageCarryBits))
 				}
 			})
 		}
@@ -250,7 +250,7 @@ func TestPlayerDamageMonsterSelfImpactActualHP4E17B0(t *testing.T) {
 		for _, raw := range []int32{5, 40} {
 			t.Run(fmt.Sprintf("armor-%g/raw-%d", absorption, raw), func(t *testing.T) {
 				v, a := monsterImpactTarget4E17B0(t, "player"), monsterImpactTarget4E17B0(t, "monster")
-				v.UpdateDataPlayer().Field57 = math.Float32bits(absorption)
+				v.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(absorption)
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				effective := physicalOriginal4E17B0(t, object.DamageImpact, true, raw, absorption, 0, false, 1).Damage
 				if h, result := PlayerDamageNative4E17B0(v, a, a, raw, object.DamageImpact, r); !h || !result {

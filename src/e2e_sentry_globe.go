@@ -161,7 +161,7 @@ func (f *e2eSentryFixture) prepare() {
 	f.health = f.target.HealthData.Cur
 	if f.target == f.host {
 		ud := f.target.UpdateDataPlayer()
-		f.carry, f.armor = ud.Field21, ud.Field57
+		f.carry, f.armor = ud.DamageCarryBits, ud.ArmorAbsorptionBits
 	} else {
 		ud := f.target.UpdateDataMonster()
 		f.carry, f.armor = ud.Field1, ud.Field518
@@ -245,7 +245,7 @@ func (f *e2eSentryFixture) renderedHit() bool {
 	var marker, markerType, carry, armor uint32
 	if f.target == f.host {
 		ud := f.target.UpdateDataPlayer()
-		marker, markerType, carry, armor = ud.Field76, ud.Field75, ud.Field21, ud.Field57
+		marker, markerType, carry, armor = ud.Field76, ud.Field75, ud.DamageCarryBits, ud.ArmorAbsorptionBits
 	} else {
 		ud := f.target.UpdateDataMonster()
 		marker, markerType, carry, armor = ud.Field547, ud.Field546, ud.Field1, ud.Field518

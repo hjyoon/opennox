@@ -166,7 +166,7 @@ func (w *playerMakeDefItemsWorld4EF7D0) hooks() playerMakeDefItemsHooks4EF7D0[
 			w.record(fmt.Sprintf("unit-541:%s=%d", unit, value))
 			w.slowStacks = value
 		},
-		storeUpdateField21: func(update playerMakeDefItemsUpdate4EF7D0, value uint32) {
+		storeDamageCarryBits: func(update playerMakeDefItemsUpdate4EF7D0, value uint32) {
 			w.record(fmt.Sprintf("update-21:%s=%d", update, value))
 			w.updateField21 = value
 		},

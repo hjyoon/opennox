@@ -32,7 +32,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				missile.ObjSubClass = 0x10 // Ordinary shield absorbs; GreatSword still reflects.
 				cached := target.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-				cached.Field57, cached.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
+				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 88, 77
 				if defense == "ordinary shield" || defense == "excluded shield" {
 					cached.State, cached.Player.ArmorEquip = PlayerState16, 0x1000000
@@ -40,7 +40,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				if defense == "GreatSword" {
 					cached.Player.WeaponEquip = 0x400
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, State: PlayerState13, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				previousPosition, missileType := missile.PrevPos, uint32(missile.TypeInd)
 				prefixMarker, prefixType := uint32(1), missileType
 				if splash {
@@ -54,7 +54,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 						t.Fatal("ObserveClear must follow only the cached marker reset")
 					}
 					events = append(events, "observe")
-					cached.Field57 = math.Float32bits(0.9)
+					cached.ArmorAbsorptionBits = math.Float32bits(0.9)
 					cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
 					target.UpdateData = unsafe.Pointer(live)
 					if reflectShield {
@@ -191,7 +191,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 				} else if defense == "Reflect Shield" {
 					prefixMarker, prefixType = 0, 77
 				}
-				if !h || result != wantDamage || !slices.Equal(events, want) || target.HealthData.Cur != wantHP || live.Field21 != math.Float32bits(wantCarry) || cached.Field21 != math.Float32bits(0.125) || cached.Field76 != prefixMarker || cached.Field75 != prefixType || live.Field76 != 31 || live.Field75 != 33 {
+				if !h || result != wantDamage || !slices.Equal(events, want) || target.HealthData.Cur != wantHP || live.DamageCarryBits != math.Float32bits(wantCarry) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != prefixMarker || cached.Field75 != prefixType || live.Field76 != 31 || live.Field75 != 33 {
 					t.Fatalf("magic possession=%t/%t HP=%d marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, cached.Field76, cached.Field75, events, want)
 				}
 			})

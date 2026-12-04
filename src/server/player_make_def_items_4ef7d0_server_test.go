@@ -81,7 +81,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"PlayerUpdateData.HealthSamples", unsafe.Offsetof(PlayerUpdateData{}.HealthSamples), 12},
 		{"PlayerUpdateData.HealthSampleCur", unsafe.Offsetof(PlayerUpdateData{}.HealthSampleCur), 76},
 		{"PlayerUpdateData.Field19_1", unsafe.Offsetof(PlayerUpdateData{}.HealthSampleCooldown), 78},
-		{"PlayerUpdateData.Field21", unsafe.Offsetof(PlayerUpdateData{}.Field21), 84},
+		{"PlayerUpdateData.DamageCarryBits", unsafe.Offsetof(PlayerUpdateData{}.DamageCarryBits), 84},
 		{"PlayerUpdateData.HarpoonTarg", unsafe.Offsetof(PlayerUpdateData{}.HarpoonTarg), wantHarpoonTarget},
 		{"PlayerUpdateData.HarpoonBolt", unsafe.Offsetof(PlayerUpdateData{}.HarpoonBolt), wantHarpoonBolt},
 		{"PlayerUpdateData.BookCasting", unsafe.Offsetof(PlayerUpdateData{}.BookCasting), wantUpdateField47},
@@ -221,7 +221,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 		Player:                        player,
 		QuestExit:                     &Object{},
 		QuestWarpGate:                 &Object{},
-		Field21:                       1,
+		DamageCarryBits:               1,
 		HealthSampleCooldown:          2,
 		HealthSampleCur:               3,
 		BookCasting:                   4,
@@ -232,7 +232,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 		HarpoonTarg:                   &Object{},
 		LastTrackedObjectRefreshFrame: 11,
 	}
-	otherUpdate := &PlayerUpdateData{Field21: 0xfeedbeef}
+	otherUpdate := &PlayerUpdateData{DamageCarryBits: 0xfeedbeef}
 	unit := &Object{
 		ObjFlags:     0xffffffff,
 		SlowStacks:   0xff,
@@ -259,7 +259,7 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
-	if update.QuestExit != nil || update.QuestWarpGate != nil || update.Field21 != 0 || update.HealthSampleCooldown != 0 ||
+	if update.QuestExit != nil || update.QuestWarpGate != nil || update.DamageCarryBits != 0 || update.HealthSampleCooldown != 0 ||
 		update.HealthSampleCur != 0 || update.BookCasting != 0 || update.SpellCastStart != 0 || update.TrapSpells != [5]uint32{} ||
 		update.TrapSpellsCnt != 0xaabbcc00 || update.HarpoonBolt != nil || update.HarpoonTarg != nil || update.LastTrackedObjectRefreshFrame != 0 {
 		t.Fatalf("cached update was not reset exactly: %#v", update)
@@ -272,8 +272,8 @@ func TestPlayerMakeDefItemsNative4EF7D0ResetsCachedNativeState(t *testing.T) {
 	if unit.SlowStacks != 0 || unit.DamageSource != nil || uint32(unit.ObjFlags) != playerMakeDefItemsObjectFlagMask4EF7D0 {
 		t.Fatalf("unit reset = field541 %d obj130 %p flags %#x", unit.SlowStacks, unit.DamageSource, unit.ObjFlags)
 	}
-	if player.Field4700 != 1 || otherUpdate.Field21 != 0xfeedbeef {
-		t.Fatalf("cached/live state = done %d other field %#x", player.Field4700, otherUpdate.Field21)
+	if player.Field4700 != 1 || otherUpdate.DamageCarryBits != 0xfeedbeef {
+		t.Fatalf("cached/live state = done %d other field %#x", player.Field4700, otherUpdate.DamageCarryBits)
 	}
 }
 
@@ -391,7 +391,7 @@ func TestPlayerMakeDefItemsNative4EF7D0NilHealthFaultBoundary(t *testing.T) {
 		Player:               player,
 		QuestExit:            &Object{},
 		QuestWarpGate:        &Object{},
-		Field21:              1,
+		DamageCarryBits:      1,
 		HealthSampleCooldown: 2,
 		HealthSampleCur:      3,
 	}
@@ -402,7 +402,7 @@ func TestPlayerMakeDefItemsNative4EF7D0NilHealthFaultBoundary(t *testing.T) {
 			t.Fatal("nil HealthData did not fault at the first current-health load")
 		}
 		if update.QuestExit != nil || update.QuestWarpGate != nil || unit.SlowStacks != 0 ||
-			update.Field21 != 0 || update.HealthSampleCooldown != 0 || update.HealthSampleCur != 0 {
+			update.DamageCarryBits != 0 || update.HealthSampleCooldown != 0 || update.HealthSampleCur != 0 {
 			t.Fatalf("stores preceding HealthData fault were lost: %#v", update)
 		}
 		// reset-runtime is after the health loop and must not be reached.

@@ -285,7 +285,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricAdmission(t *testing.T) {
 
 func TestDefaultDamageWorld4E0B30SelfWeaponElectricMissingService(t *testing.T) {
 	target, source := defaultDamageElectricSelfFixture4E0B30(t, true, true)
-	target.UpdateDataPlayer().Field21 = math.Float32bits(0.25)
+	target.UpdateDataPlayer().DamageCarryBits = math.Float32bits(0.25)
 	reason := ""
 	r := DefaultDamageWorldRuntime4E0B30{
 		GameplayFlag1: func() bool { return true }, IsEnemy: func(*Object, *Object) bool { return true },

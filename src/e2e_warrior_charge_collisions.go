@@ -149,8 +149,8 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		asObjectS(target).SetPos(aim)
 		target.VelVec, target.ForceVec, target.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		f.targets, f.health = []*server.Object{target}, target.HealthData.Cur
-		armor := math.Float32frombits(target.UpdateDataPlayer().Field57)
-		carry := math.Float32frombits(target.UpdateDataPlayer().Field21)
+		armor := math.Float32frombits(target.UpdateDataPlayer().ArmorAbsorptionBits)
+		carry := math.Float32frombits(target.UpdateDataPlayer().DamageCarryBits)
 		amount := float32((1 - float64(armor)*0.5) * float64(int32(math.RoundToEven(noxServer.Balance.Float("BerserkerDamage")))))
 		f.expectedDamage = uint16(max(1, int32(math.RoundToEven(float64(amount+carry)))))
 		e2eLog.Printf("CHARGE PLAYER FIXTURE: index=%d unit=%p update=%p player=%p HP=%d armor=%g expected=%d pos=%v", index, target, target.UpdateData, f.targetPlayer, f.health, armor, f.expectedDamage, aim)

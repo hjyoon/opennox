@@ -207,7 +207,7 @@ func TestE2ESpellUnitMatrixRenewsOrdinaryInputInEveryWait(t *testing.T) {
 }
 
 func TestE2ESpellUnitMatrixNativeMarkerLayout(t *testing.T) {
-	playerUpdate := server.PlayerUpdateData{Field76: 2, Field75: 12, Field21: 0x3e800000}
+	playerUpdate := server.PlayerUpdateData{Field76: 2, Field75: 12, DamageCarryBits: 0x3e800000}
 	monsterUpdate := server.MonsterUpdateData{Field547: 1, Field546: 0xabcd, Field1: 0xbe800000}
 	for _, tc := range []struct {
 		class  object.Class

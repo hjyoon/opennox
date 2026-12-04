@@ -87,7 +87,7 @@ func TestDefaultDamagePlayerCloudPoison4E0B30SignedTail(t *testing.T) {
 						}
 					}
 					want = append(want, "hp")
-					if !slices.Equal(events, want) || *v.UpdateDataPlayer() != updateBefore || v.HealthData.Cur != uint16(max(20-raw, 0)) || !v.HasEnchant(26) || math.Float32frombits(v.UpdateDataPlayer().Field21) != 0.25 {
+					if !slices.Equal(events, want) || *v.UpdateDataPlayer() != updateBefore || v.HealthData.Cur != uint16(max(20-raw, 0)) || !v.HasEnchant(26) || math.Float32frombits(v.UpdateDataPlayer().DamageCarryBits) != 0.25 {
 						t.Fatalf("events=%v want=%v HP=%d", events, want, v.HealthData.Cur)
 					}
 				})

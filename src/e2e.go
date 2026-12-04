@@ -6766,7 +6766,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 			}
 			e2eLog.Printf("PLAYER COMBAT STATE: object=%p flags=%#x state=%d field75=%#x field76=%#x status=%#x health=%d/%d armor_value=%g buffs=%#x weapon=%#x armor=%#x inventory=[%s]",
 				player, uint32(player.ObjFlags), playerUpdate.State, playerUpdate.Field75, playerUpdate.Field76,
-				playerStatus, playerHealthCur, playerHealthMax, math.Float32frombits(playerUpdate.Field57), player.Buffs,
+				playerStatus, playerHealthCur, playerHealthMax, math.Float32frombits(playerUpdate.ArmorAbsorptionBits), player.Buffs,
 				weaponEquip, armorEquip, strings.Join(items, ","))
 		}
 		e2eLog.Printf("MONSTER FIXTURE STATE: frame=%d flags=%#x class=%#x subclass=%#x stack=%d[%s] field137=%d status=%#x def_status=%#x aggression=%g sight=%g flee=%g retreat=%g speed=%g health=%d/%d base=%d melee_range=%g missile_range=%g current=%p preferred=%p seen=%d buffs=%#x weapon=%#x armor=%#x",

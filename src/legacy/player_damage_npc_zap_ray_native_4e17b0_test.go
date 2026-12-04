@@ -39,7 +39,7 @@ func TestPlayerDamageNPCZapRayNativeCallback4E17B0CRecords(t *testing.T) {
 				*health = server.HealthData{Cur: 2000, Field2: 2000, Max: 2000}
 				*ud = server.MonsterUpdateData{Field547: 99, Field546: 77, Field523_2: 88, Field1: math.Float32bits(0.125), Field518: math.Float32bits(0.75), WeaponEquipFlags: 0x400}
 				*player = server.Player{PlayerInd: 9}
-				*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13, Field21: math.Float32bits(0.25)}
+				*playerUD = server.PlayerUpdateData{Player: player, State: server.PlayerState13, DamageCarryBits: math.Float32bits(0.25)}
 				*npcUD = server.MonsterUpdateData{Field523_2: 66, Field1: math.Float32bits(0.25)}
 				target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags, target.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 				target.UpdateData, target.HealthData = unsafe.Pointer(ud), health

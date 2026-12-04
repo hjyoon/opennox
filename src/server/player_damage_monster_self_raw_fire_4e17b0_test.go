@@ -132,7 +132,7 @@ func TestPlayerDamageMonsterSelfRawFireFrontReflectMatchesGAMEEXE4E17B0(t *testi
 			a.PosVec, a.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
 			if row.Player {
 				u := v.UpdateDataPlayer()
-				u.Field76, u.Field75, u.Field21, u.Field57 = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
+				u.Field76, u.Field75, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
 			} else {
 				u := v.UpdateDataMonster()
 				u.Field547, u.Field546, u.Field1, u.Field518 = 99, 77, math.Float32bits(.25), math.Float32bits(.5)

@@ -17,7 +17,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-				cached.Field57, cached.Field21 = math.Float32bits(0.25), math.Float32bits(0.125)
+				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 88, 77
 				cached.State = PlayerState13
 				if defense == "ordinary shield" || defense == "excluded shield" {
@@ -27,7 +27,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 					cached.Player.WeaponEquip = 0x400
 				}
 				livePlayer := &Player{StatusFlags: 2, CameraFollowObj: arrow}
-				live := &PlayerUpdateData{Player: livePlayer, State: PlayerState13, Field57: math.Float32bits(0.5), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: livePlayer, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 				previousPosition := arrow.PrevPos
 				reflectShield := defense == "Reflect Shield" || defense == "rear Reflect Shield"
 				var events []string
@@ -36,7 +36,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 						t.Fatal("ObserveClear must follow only the original marker reset")
 					}
 					events = append(events, "observe")
-					cached.Field57 = math.Float32bits(0.9)
+					cached.ArmorAbsorptionBits = math.Float32bits(0.9)
 					cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
 					target.UpdateData = unsafe.Pointer(live)
 					// Original 004E18F3 queries Reflect Shield after ObserveClear.
@@ -162,14 +162,14 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 					want = []string{"observe", "direction", "exclude", "direction", "default"}
 				}
 				wantDamage := defense == "none" || defense == "excluded shield" || defense == "rear Reflect Shield"
-				if !handled || result != wantDamage || !reflect.DeepEqual(events, want) || live.Field76 != 31 || live.Field75 != 33 || cached.Field21 != math.Float32bits(0.125) {
+				if !handled || result != wantDamage || !reflect.DeepEqual(events, want) || live.Field76 != 31 || live.Field75 != 33 || cached.DamageCarryBits != math.Float32bits(0.125) {
 					t.Fatalf("possession=%t/%t events=%v want=%v", handled, result, events, want)
 				}
 				if wantDamage {
-					if target.HealthData.Cur != 16 || !reflect.DeepEqual(*damages, []int32{4}) || live.Field21 != math.Float32bits(0.25) || cached.Field76 != 1 || cached.Field75 != 530 {
+					if target.HealthData.Cur != 16 || !reflect.DeepEqual(*damages, []int32{4}) || live.DamageCarryBits != math.Float32bits(0.25) || cached.Field76 != 1 || cached.Field75 != 530 {
 						t.Fatal("cached absorption/live carry/actual HP damage")
 					}
-				} else if target.HealthData.Cur != 20 || len(*damages) != 0 || live.Field21 != math.Float32bits(0.5) {
+				} else if target.HealthData.Cur != 20 || len(*damages) != 0 || live.DamageCarryBits != math.Float32bits(0.5) {
 					t.Fatal("defense reached HP/carry")
 				}
 				if defense == "Reflect Shield" && (cached.Field76 != 0 || cached.Field75 != 77) {
@@ -272,16 +272,16 @@ func TestPlayerDamagePossessionPierceSignedDamage4E17B0(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
 				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-				cached.Field57, cached.Field21 = math.Float32bits(tc.armor), math.Float32bits(0.125)
+				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(tc.armor), math.Float32bits(0.125)
 				cached.Field76, cached.Field75 = 88, 77
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, State: PlayerState13, Field57: math.Float32bits(0.5), Field21: math.Float32bits(tc.carry), Field76: 31, Field75: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(tc.carry), Field76: 31, Field75: 33}
 				var events []string
 				r.ObserveClear = func(v *Object) {
 					if v != target || cached.Field76 != 0 || cached.Field75 != 77 || len(events) != 0 {
 						t.Fatal("signed possession prefix order")
 					}
 					events = append(events, "observe")
-					cached.Field57 = math.Float32bits(0.9)
+					cached.ArmorAbsorptionBits = math.Float32bits(0.9)
 					target.UpdateData = unsafe.Pointer(live)
 				}
 				r.BlockSourceExcluded = func(w *Object) bool {
@@ -293,8 +293,8 @@ func TestPlayerDamagePossessionPierceSignedDamage4E17B0(t *testing.T) {
 				}
 				r.BlockDirection = func(*Object, types.Pointf) bool { events = append(events, "direction"); return false }
 				h, result := PlayerDamageNative4E17B0(target, source, arrow, tc.damage, object.DamageImpale, r)
-				if !h || !result || !reflect.DeepEqual(events, []string{"observe", "exclude", "direction"}) || !reflect.DeepEqual(*damages, []int32{tc.wantDamage}) || target.HealthData.Cur != uint16(20-tc.wantDamage) || cached.Field21 != math.Float32bits(0.125) || live.Field21 != math.Float32bits(tc.remain) || cached.Field76 != 1 || cached.Field75 != 529 || live.Field76 != 31 || live.Field75 != 33 {
-					t.Fatalf("signed possession=%t/%t events=%v damage=%v HP=%d carry=%g", h, result, events, *damages, target.HealthData.Cur, math.Float32frombits(live.Field21))
+				if !h || !result || !reflect.DeepEqual(events, []string{"observe", "exclude", "direction"}) || !reflect.DeepEqual(*damages, []int32{tc.wantDamage}) || target.HealthData.Cur != uint16(20-tc.wantDamage) || cached.DamageCarryBits != math.Float32bits(0.125) || live.DamageCarryBits != math.Float32bits(tc.remain) || cached.Field76 != 1 || cached.Field75 != 529 || live.Field76 != 31 || live.Field75 != 33 {
+					t.Fatalf("signed possession=%t/%t events=%v damage=%v HP=%d carry=%g", h, result, events, *damages, target.HealthData.Cur, math.Float32frombits(live.DamageCarryBits))
 				}
 			})
 		}

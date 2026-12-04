@@ -19,7 +19,7 @@ func normalElectricPrefixFixture4E17B0(t *testing.T, playerSource, selfWeapon bo
 	target, source, weapon = possessionElectricFixture4E17B0(t, playerSource, selfWeapon)
 	cached = target.UpdateDataPlayer()
 	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 0, nil
-	cached.Field21 = math.Float32bits(0.5)
+	cached.DamageCarryBits = math.Float32bits(0.5)
 	r = playerDamageRuntime4E17B0(t, nil, damages)
 	// A normal target does not require or invoke ObserveClear.
 	r.ObserveClear = nil
@@ -120,8 +120,8 @@ func TestPlayerDamageNormalElectricPrefix4E17B0(t *testing.T) {
 							residual = 0.5
 						}
 					}
-					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(residual) || target.HealthData.Cur != hp {
-						t.Fatalf("normal prefix=%t/%t events=%v want=%v marker=%d/%d carry=%g HP=%d", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.Field21), target.HealthData.Cur)
+					if !h || result == blocked || !slices.Equal(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(residual) || target.HealthData.Cur != hp {
+						t.Fatalf("normal prefix=%t/%t events=%v want=%v marker=%d/%d carry=%g HP=%d", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits), target.HealthData.Cur)
 					}
 					if blocked && len(damages) != 0 || !blocked && !slices.Equal(damages, []int32{amount}) {
 						t.Fatalf("normal prefix HP tail=%v", damages)
@@ -140,7 +140,7 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 					var events []string
 					var damages []int32
 					target, source, weapon, cached, r := normalElectricPrefixFixture4E17B0(t, playerSource, selfWeapon, &events, &damages)
-					live := &PlayerUpdateData{State: PlayerState16, Field21: math.Float32bits(-0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{State: PlayerState16, DamageCarryBits: math.Float32bits(-0.5), Field76: 31, Field75: 33}
 					if marker != 99 {
 						// A replacement observer must not restart an already consumed prefix.
 						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
@@ -192,8 +192,8 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 						return true
 					}
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, typ, r)
-					if !h || !result || !slices.Equal(events, []string{"exclude", "direction", "scale", "default"}) || cached.Field21 != math.Float32bits(0.5) || live.Field21 != 0 || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 60 {
-						t.Fatalf("normal live prefix=%t/%t events=%v cached/live carry=%g/%g", h, result, events, math.Float32frombits(cached.Field21), math.Float32frombits(live.Field21))
+					if !h || !result || !slices.Equal(events, []string{"exclude", "direction", "scale", "default"}) || cached.DamageCarryBits != math.Float32bits(0.5) || live.DamageCarryBits != 0 || live.Field76 != 31 || live.Field75 != 33 || target.HealthData.Cur != 60 {
+						t.Fatalf("normal live prefix=%t/%t events=%v cached/live carry=%g/%g", h, result, events, math.Float32frombits(cached.DamageCarryBits), math.Float32frombits(live.DamageCarryBits))
 					}
 				})
 			}
@@ -329,7 +329,7 @@ func TestPlayerDamageNormalElectricPrefixInvalid4E17B0(t *testing.T) {
 					reason := ""
 					r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, -5, typ, r)
-					if h || result || reason != "unsupported live player electric record" || !slices.Equal(events, []string{"exclude", "direction"}) || cached.Field76 != 0 || cached.Field75 != 77 || cached.Field21 != math.Float32bits(0.5) || target.HealthData.Cur != 60 {
+					if h || result || reason != "unsupported live player electric record" || !slices.Equal(events, []string{"exclude", "direction"}) || cached.Field76 != 0 || cached.Field75 != 77 || cached.DamageCarryBits != math.Float32bits(0.5) || target.HealthData.Cur != 60 {
 						t.Fatalf("normal invalid record=%t/%t reason=%q events=%v marker=%d", h, result, reason, events, cached.Field76)
 					}
 				})

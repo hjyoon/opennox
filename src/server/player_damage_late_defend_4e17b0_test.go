@@ -19,7 +19,7 @@ func TestPlayerDamageNative4E17B0LateDefendAfterEarlierCallbacks(t *testing.T) {
 	for _, stage := range []string{"armor report", "quest scale", "buff off"} {
 		t.Run(stage, func(t *testing.T) {
 			target, source, sound := playerDamageFixture4E17B0(t)
-			target.UpdateDataPlayer().Field57 = math.Float32bits(0.5)
+			target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.5)
 			staleEffect, liveEffect := playerDamageLateEffectFixture4E17B0(), playerDamageLateEffectFixture4E17B0()
 			stale := &Object{ObjClass: object.ClassWeapon, ObjFlags: object.FlagEquipped,
 				InitData: unsafe.Pointer(&ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, staleEffect}})}
@@ -90,7 +90,7 @@ func TestPlayerDamageNative4E17B0LateDefendAfterEarlierCallbacks(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0LateDefendLiveSlotsLinksAndFlags(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	first, stale, third, nextEffect := playerDamageLateEffectFixture4E17B0(), playerDamageLateEffectFixture4E17B0(), playerDamageLateEffectFixture4E17B0(), playerDamageLateEffectFixture4E17B0()
 	base := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, first, stale}}
 	item := &Object{ObjClass: object.ClassWeapon, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(base)}
@@ -147,7 +147,7 @@ func TestPlayerDamageNative4E17B0LateDefendLiveSlotsLinksAndFlags(t *testing.T) 
 
 func TestPlayerDamageNative4E17B0LateDefendRejectsLiveUnknownAndContinues(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	first, stale, unknown, nextEffect := playerDamageLateEffectFixture4E17B0(), playerDamageLateEffectFixture4E17B0(), playerDamageLateEffectFixture4E17B0(), playerDamageLateEffectFixture4E17B0()
 	base := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, first, stale}}
 	item := &Object{ObjClass: object.ClassWeapon, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(base)}
@@ -213,7 +213,7 @@ func TestPlayerDamageNative4E17B0LateDefendNilInitFaultAtUse(t *testing.T) {
 	for _, godMode := range []bool{false, true} {
 		t.Run(map[bool]string{false: "default tail", true: "GodMode early return"}[godMode], func(t *testing.T) {
 			target, source, sound := playerDamageFixture4E17B0(t)
-			target.UpdateDataPlayer().Field57 = 0
+			target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 			// A malformed equipped record has no modifier base. Admission
 			// cannot inspect it; only the original default-tail helper faults.
 			target.InvFirstItem = &Object{ObjFlags: object.FlagEquipped}
@@ -255,7 +255,7 @@ func TestPlayerDamageNative4E17B0LateDefendLiveGameBallGuard(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			target, source, sound := playerDamageFixture4E17B0(t)
-			target.UpdateDataPlayer().Field57 = 0
+			target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 			target.OwnedFirst = &Object{TypeInd: 77}
 			typ := object.DamageBite
 			if test.sourceLess {

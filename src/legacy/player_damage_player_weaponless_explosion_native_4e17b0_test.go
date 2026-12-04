@@ -27,7 +27,7 @@ func TestPlayerDamagePlayerWeaponlessExplosionNativeCallback4E17B0(t *testing.T)
 			npc.Buffs = 0
 			target.Damage = playerDamageMeleeCallbackNative4E17B0()
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75, ud.Field21, ud.Field57 = 99, 77, math.Float32bits(0.25), math.Float32bits(0.5)
+			ud.Field76, ud.Field75, ud.DamageCarryBits, ud.ArmorAbsorptionBits = 99, 77, math.Float32bits(0.25), math.Float32bits(0.5)
 			var source *server.Object
 			if kind == "npc" {
 				source = npc
@@ -48,9 +48,9 @@ func TestPlayerDamagePlayerWeaponlessExplosionNativeCallback4E17B0(t *testing.T)
 				}
 				if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP ||
 					target.PendingSyncMask != math.MaxUint32 || target.DamageSource != source || target.DamageOrigin != wantPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
-					ud.Field76 != 2 || ud.Field75 != 7 || ud.Field21 != math.Float32bits(wantCarry) || ud.Field57 != math.Float32bits(0.5) {
+					ud.Field76 != 2 || ud.Field75 != 7 || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.ArmorAbsorptionBits != math.Float32bits(0.5) {
 					t.Fatalf("C->PlayerDamage weapon-less EXPLOSION hit=%d HP=%d sync=%x source=%p marker=%d/%d carry=%#x",
-						hit, target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.Field76, ud.Field75, ud.Field21)
+						hit, target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.Field76, ud.Field75, ud.DamageCarryBits)
 				}
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: target=%p source=%p HP=200->%d->%d->%d; live fractional carry", target, source, wantHealth[0], wantHealth[1], wantHealth[2])

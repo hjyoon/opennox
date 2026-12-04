@@ -57,7 +57,7 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 						events = append(events, "direction")
 						ud.Field76, ud.Field75 = 9, 321
 						// New cached equipment/armor cannot restart the prefix.
-						ud.Field57, ud.State = math.Float32bits(0.9), PlayerState16
+						ud.ArmorAbsorptionBits, ud.State = math.Float32bits(0.9), PlayerState16
 						ud.Player.WeaponEquip, ud.Player.ArmorEquip = 0x400, 0x1000000
 						return defense != "rear"
 					}
@@ -87,8 +87,8 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 						marker, markerType = 9, 321
 					}
 					want = append(want, "default")
-					if !h || !result || !slices.Equal(events, want) || ud.Field21 != wantCarry || ud.Field76 != marker || ud.Field75 != markerType || target.HealthData.Cur != 200 {
-						t.Fatalf("prefix=%t/%t carry=%g marker=%d/%d events=%v want=%v", h, result, math.Float32frombits(ud.Field21), ud.Field76, ud.Field75, events, want)
+					if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != wantCarry || ud.Field76 != marker || ud.Field75 != markerType || target.HealthData.Cur != 200 {
+						t.Fatalf("prefix=%t/%t carry=%g marker=%d/%d events=%v want=%v", h, result, math.Float32frombits(ud.DamageCarryBits), ud.Field76, ud.Field75, events, want)
 					}
 				})
 			}
@@ -103,7 +103,7 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack := normalMeleePrefixFixture4E17B0(t, playerSource, kind)
 					cached := target.UpdateDataPlayer()
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, Field57: math.Float32bits(0.9), Field21: math.Float32bits(0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), Field76: 31, Field75: 33}
 					changeRecord := func() {
 						switch change {
 						case "replacement":
@@ -113,7 +113,7 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 						case "nil update":
 							target.UpdateData = nil
 						}
-						cached.Field57 = math.Float32bits(0.8)
+						cached.ArmorAbsorptionBits = math.Float32bits(0.8)
 						cached.Player.WeaponEquip, cached.Player.ArmorEquip = 0x400, 0x1000000
 					}
 					r := damageMeleeRuntimeFixture4E17B0(t)
@@ -148,13 +148,13 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 					r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, kind.typ, r)
 					if change == "replacement" {
-						if !h || !result || calls != 1 || reason != "" || live.Field21 != math.Float32bits(accumulated-float32(effective)) || live.Field76 != 31 || live.Field75 != 33 {
-							t.Fatalf("live replacement=%t/%t calls=%d reason=%q carry=%g", h, result, calls, reason, math.Float32frombits(live.Field21))
+						if !h || !result || calls != 1 || reason != "" || live.DamageCarryBits != math.Float32bits(accumulated-float32(effective)) || live.Field76 != 31 || live.Field75 != 33 {
+							t.Fatalf("live replacement=%t/%t calls=%d reason=%q carry=%g", h, result, calls, reason, math.Float32frombits(live.DamageCarryBits))
 						}
 					} else if h || result || calls != 0 || reason == "" || target.HealthData.Cur != 200 {
 						t.Fatalf("live guard=%t/%t calls=%d reason=%q", h, result, calls, reason)
 					}
-					if cached.Field21 != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) {
+					if cached.DamageCarryBits != math.Float32bits(0.125) || cached.Field76 != 1 || cached.Field75 != uint32(attack.TypeInd) {
 						t.Fatal("live carry/guard overwrote the cached prefix base")
 					}
 				})
@@ -188,7 +188,7 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				armor.InitDataModifier().Modifiers[1] = modifier
 				if tc.damage == 1 {
-					ud.Field21 = math.Float32bits(-0.5)
+					ud.DamageCarryBits = math.Float32bits(-0.5)
 				}
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
@@ -198,7 +198,7 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				if kind.typ == object.DamageCrush {
 					absorption *= 0.5
 				}
-				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(ud.Field21)
+				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(ud.DamageCarryBits)
 				effective := playerDamageRound4E17B0(accumulated)
 				carry := math.Float32bits(accumulated - float32(effective))
 				wear := float32(tc.damage - effective)
@@ -206,7 +206,7 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				liveQuest := false
 				r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 				r.ApplyArmorDefend = func(m *ModifierEff, item, v, w, a *Object, d *float32) bool {
-					if m != modifier || item != armor || v != target || w != weapon || a != source || *d != wear || ud.Field21 != carry || ud.Field76 != 9 || ud.Field75 != 321 {
+					if m != modifier || item != armor || v != target || w != weapon || a != source || *d != wear || ud.DamageCarryBits != carry || ud.Field76 != 9 || ud.Field75 != 321 {
 						t.Fatal("wear lost cached attribution/live carry or signed arguments")
 					}
 					events = append(events, "wear")
@@ -260,7 +260,7 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				if tc.clearMarker {
 					marker, markerType = 2, uint32(kind.typ)
 				}
-				if !h || !result || !slices.Equal(events, want) || ud.Field21 != carry || ud.Field76 != marker || ud.Field75 != markerType {
+				if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != carry || ud.Field76 != marker || ud.Field75 != markerType {
 					t.Fatalf("tail=%t/%t marker=%d/%d events=%v want=%v", h, result, ud.Field76, ud.Field75, events, want)
 				}
 			})

@@ -140,8 +140,8 @@ func TestPlayerDamageSentryPrefixOrder4E17B0(t *testing.T) {
 							}
 							want = append(want, "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.Field76 != 1 || cached.Field75 != 888 || cached.Field21 != math.Float32bits(0.125) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
-							t.Fatalf("Sentry order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.Field21))
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.Field76 != 1 || cached.Field75 != 888 || cached.DamageCarryBits != math.Float32bits(0.125) || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+							t.Fatalf("Sentry order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.Field76, cached.Field75, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})
 				}
@@ -198,7 +198,7 @@ func TestPlayerDamageSentryPrefixLiveHurt4E17B0(t *testing.T) {
 			for _, state := range []PlayerState{PlayerState1, PlayerState15, PlayerState13} {
 				t.Run(fmt.Sprintf("%s/state-%d", stage, state), func(t *testing.T) {
 					target, source, weapon, cached, r := sentryPrefixFixture4E17B0(t, observe)
-					live := &PlayerUpdateData{Player: &Player{}, State: state, Field21: math.Float32bits(-0.5), Field76: 31, Field75: 33}
+					live := &PlayerUpdateData{Player: &Player{}, State: state, DamageCarryBits: math.Float32bits(-0.5), Field76: 31, Field75: 33}
 					mutate := func() {
 						cached.State = PlayerState13
 						if state == PlayerState13 {
@@ -253,7 +253,7 @@ func TestPlayerDamageSentryPrefixLiveHurt4E17B0(t *testing.T) {
 					if state == PlayerState13 {
 						wantHurt = 1
 					}
-					if !h || !result || hurt != wantHurt || hp != 1 || cached.Field76 != 1 || cached.Field75 != 71 || live.Field76 != 31 || live.Field75 != 33 || live.Field21 != math.Float32bits(-0.5) || cached.Field21 != math.Float32bits(0.125) {
+					if !h || !result || hurt != wantHurt || hp != 1 || cached.Field76 != 1 || cached.Field75 != 71 || live.Field76 != 31 || live.Field75 != 33 || live.DamageCarryBits != math.Float32bits(-0.5) || cached.DamageCarryBits != math.Float32bits(0.125) {
 						t.Fatalf("live hurt=%t/%t hurt=%d want=%d hp=%d cached=%d/%d live=%d/%d", h, result, hurt, wantHurt, hp, cached.Field76, cached.Field75, live.Field76, live.Field75)
 					}
 				})
@@ -314,7 +314,7 @@ func TestPlayerDamageSentryPrefixLiveModes4E17B0(t *testing.T) {
 				if mode == "god" || mode == "friendly" {
 					wantHP = -1
 				}
-				if !h || !result || hp != wantHP || scaleCalls != wantScale || cached.Field76 != wantMarker || cached.Field75 != wantType || cached.Field21 != math.Float32bits(0.125) {
+				if !h || !result || hp != wantHP || scaleCalls != wantScale || cached.Field76 != wantMarker || cached.Field75 != wantType || cached.DamageCarryBits != math.Float32bits(0.125) {
 					t.Fatalf("live modes=%t/%t HP=%d want=%d scale=%d marker=%d/%d", h, result, hp, wantHP, scaleCalls, cached.Field76, cached.Field75)
 				}
 			})
@@ -420,7 +420,7 @@ func TestPlayerDamageSentryPrefixLiveClassBoundary4E17B0(t *testing.T) {
 				r.DamageClear = func(*Object, int32) { hp++ }
 				r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 				h, result := PlayerDamageNative4E17B0(target, source, weapon, 19, object.DamageZapRay, r)
-				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || cached.Field21 != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.DamageSource != nil || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
+				if h || result || reason != "unsupported live player ZAP_RAY tail record" || hp != 0 || cached.Field76 != 1 || cached.Field75 != 71 || cached.DamageCarryBits != math.Float32bits(0.125) || cached.Player.ObserveTarget() != nil || target.DamageSource != nil || *target.HealthData != (HealthData{Cur: 200, Field2: 200, Max: 200}) {
 					t.Fatalf("live class=%v handled=%t/%t reason=%s hp=%d marker=%d/%d", class, h, result, reason, hp, cached.Field76, cached.Field75)
 				}
 			})

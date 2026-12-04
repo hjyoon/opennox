@@ -24,7 +24,7 @@ func TestPlayerDamageFallbackNativeMarkers4E17B0(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			target := damageMeleeUnitFixture4E17B0(t, true)
 			u := target.UpdateDataPlayer()
-			u.Field57, u.Field21, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+			u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
 			if tc.source == nil {
 				target.Buffs = 1 << playerDamageReflectEnchant4E17B0
 			}

@@ -62,8 +62,8 @@ func TestPlayerDamageSelfStrikeStartupOriginal4E17B0(t *testing.T) {
 			var carry, marker, kind *uint32
 			if row[1] != 0 {
 				ud := target.UpdateDataPlayer()
-				ud.Field21, ud.Field57, ud.Field76, ud.Field75 = row[5], row[4], 99, 77
-				carry, marker, kind = &ud.Field21, &ud.Field76, &ud.Field75
+				ud.DamageCarryBits, ud.ArmorAbsorptionBits, ud.Field76, ud.Field75 = row[5], row[4], 99, 77
+				carry, marker, kind = &ud.DamageCarryBits, &ud.Field76, &ud.Field75
 			} else {
 				ud := target.UpdateDataMonster()
 				ud.Field1, ud.Field518, ud.Field547, ud.Field546 = row[5], row[4], 99, 77

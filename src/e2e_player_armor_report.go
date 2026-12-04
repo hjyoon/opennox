@@ -45,7 +45,7 @@ func (f *e2ePlayerArmorReportFixture) read() (e2ePlayerArmorReportOutcome, error
 	}
 	update := f.unit.UpdateDataPlayer()
 	return e2ePlayerArmorReportOutcome{
-		current: update.Field57, cached: update.Field58,
+		current: update.ArmorAbsorptionBits, cached: update.ReportedArmorAbsorptionBits,
 		client:   memmap.Uint32(0x5D4594, 1062548), // Actual opcode 73 receiver's value, not a supplied packet.
 		equipped: f.item.Flags().Has(object.FlagEquipped), held: f.item.InvHolder == f.unit,
 	}, nil
@@ -72,7 +72,7 @@ func (f *e2ePlayerArmorReportFixture) prepare(typeID string) {
 			}
 		}
 	}
-	f.baseline = f.unit.UpdateDataPlayer().Field57
+	f.baseline = f.unit.UpdateDataPlayer().ArmorAbsorptionBits
 	state, err := f.read()
 	if err == nil {
 		err = state.validate(f.baseline, false)

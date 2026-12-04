@@ -86,8 +86,8 @@ func testPhysicalStartupOriginalRows4E17B0(t *testing.T, rows []berserkerStartup
 			var carry, marker, kind *uint32
 			if in.Player {
 				u := target.UpdateDataPlayer()
-				u.Field21, u.Field57, u.Field76, u.Field75 = in.Carry, in.Armor, 99, 77
-				carry, marker, kind = &u.Field21, &u.Field76, &u.Field75
+				u.DamageCarryBits, u.ArmorAbsorptionBits, u.Field76, u.Field75 = in.Carry, in.Armor, 99, 77
+				carry, marker, kind = &u.DamageCarryBits, &u.Field76, &u.Field75
 			} else {
 				u := selfWeaponElectricAllocOriginal(t, MonsterUpdateData{Field1: in.Carry, Field518: in.Armor, Field547: 99, Field546: 77})
 				target.ObjClass, target.ObjSubClass, target.UpdateData = object.ClassMonster, 0x11012, unsafe.Pointer(u)

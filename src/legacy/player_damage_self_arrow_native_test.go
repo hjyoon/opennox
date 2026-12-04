@@ -39,7 +39,7 @@ func TestPlayerDamageSelfArrowCRecords4E17B0(t *testing.T) {
 				}
 				v.Damage = playerDamageMeleeCallbackNative4E17B0()
 				ud := v.UpdateDataPlayer()
-				ud.Field57 = math.Float32bits(armor)
+				ud.ArmorAbsorptionBits = math.Float32bits(armor)
 				before := *w
 				for hit := range 3 {
 					wantHP, wantCarry := uint16(60-3*(hit+1)), float32(0)
@@ -47,10 +47,10 @@ func TestPlayerDamageSelfArrowCRecords4E17B0(t *testing.T) {
 						wantHP, wantCarry = []uint16{58, 56, 54}[hit], []float32{0.25, 0.5, 0.75}[hit]
 					}
 					if !objectDamageDispatchCallNative(v, w, w, 3, object.DamageImpale) || v.HealthData.Cur != wantHP ||
-						ud.Field21 != math.Float32bits(wantCarry) || ud.Field76 != 2 || ud.Field75 != 3 ||
+						ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.Field76 != 2 || ud.Field75 != 3 ||
 						v.DamageSource != w || v.DamageType != 3 || v.DamageFrame != srv.Frame() || v.DamageOrigin != w.PrevPos ||
 						v.PendingSyncMask != math.MaxUint32 || ud.State != server.PlayerState13 || *w != before {
-						t.Fatalf("actual C self-arrow hit=%d HP=%d/%d max=%d marker=%d/%d carry=%g state=%d attribution=%p type=%d frame=%d flags=%x buffs=%x", hit, v.HealthData.Cur, wantHP, v.HealthData.Max, ud.Field76, ud.Field75, math.Float32frombits(ud.Field21), ud.State, v.DamageSource, v.DamageType, v.DamageFrame, uint32(v.ObjFlags), v.Buffs)
+						t.Fatalf("actual C self-arrow hit=%d HP=%d/%d max=%d marker=%d/%d carry=%g state=%d attribution=%p type=%d frame=%d flags=%x buffs=%x", hit, v.HealthData.Cur, wantHP, v.HealthData.Max, ud.Field76, ud.Field75, math.Float32frombits(ud.DamageCarryBits), ud.State, v.DamageSource, v.DamageType, v.DamageFrame, uint32(v.ObjFlags), v.Buffs)
 					}
 				}
 				t.Logf("C-owned >4 GiB C->registered PlayerDamage->DefaultDamage->UnitSetHP: player=%p self-source=weapon=%p owner=%s armor=%g HP=60->%d", v, w, owner, armor, v.HealthData.Cur)

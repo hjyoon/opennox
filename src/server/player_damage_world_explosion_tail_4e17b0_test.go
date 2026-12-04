@@ -37,7 +37,7 @@ func TestPlayerDamageWorldExplosionTail4E17B0CachedAbsorptionLiveCarryAndQuest(t
 	target, source := damageMeleeUnitFixture4E17B0(t, true), damageWorldExplosionSource4E17B0(t, 0)
 	armor := damageMeleeArmorFixture4E17B0(target, .5, .25)
 	cached := target.UpdateDataPlayer()
-	live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, Field57: math.Float32bits(.1), Field21: math.Float32bits(.4), Field76: 33, Field75: 44}
+	live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(.1), DamageCarryBits: math.Float32bits(.4), Field76: 33, Field75: 44}
 	target.UpdateData = unsafe.Pointer(live)
 	r := damageFlameRuntime4E17B0(t, 0)
 	damageMeleeArmorRuntime4E17B0(&r, armor, .5)
@@ -69,8 +69,8 @@ func TestPlayerDamageWorldExplosionTail4E17B0CachedAbsorptionLiveCarryAndQuest(t
 		t.Fatal("world-source carry tail rejected")
 	}
 	if target.HealthData.Cur != 198 || armor.HealthData.Cur != 0 || cached.Field76 != 2 || cached.Field75 != 7 || live.Field76 != 33 || live.Field75 != 44 ||
-		math.Abs(float64(math.Float32frombits(live.Field21))-.9) > 1e-6 || cached.Field21 != math.Float32bits(.25) || !slices.Equal(events, []string{"wear", "god", "quest", "scale", "default"}) {
-		t.Fatalf("HP=%d armor=%d cached marker/carry=%d/%d/%x live marker/carry=%d/%d/%x events=%v", target.HealthData.Cur, armor.HealthData.Cur, cached.Field76, cached.Field75, cached.Field21, live.Field76, live.Field75, live.Field21, events)
+		math.Abs(float64(math.Float32frombits(live.DamageCarryBits))-.9) > 1e-6 || cached.DamageCarryBits != math.Float32bits(.25) || !slices.Equal(events, []string{"wear", "god", "quest", "scale", "default"}) {
+		t.Fatalf("HP=%d armor=%d cached marker/carry=%d/%d/%x live marker/carry=%d/%d/%x events=%v", target.HealthData.Cur, armor.HealthData.Cur, cached.Field76, cached.Field75, cached.DamageCarryBits, live.Field76, live.Field75, live.DamageCarryBits, events)
 	}
 }
 

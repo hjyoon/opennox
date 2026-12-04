@@ -28,14 +28,14 @@ func TestPlayerDamagePlayerMissileExplosionNativeCallback4E17B0(t *testing.T) {
 			npc.Buffs = 0
 			target.Damage = playerDamageMeleeCallbackNative4E17B0()
 			ud := target.UpdateDataPlayer()
-			ud.Field57, ud.Field21 = math.Float32bits(0.5), math.Float32bits(0.25)
+			ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(0.5), math.Float32bits(0.25)
 			missile := &server.Object{TypeInd: 697, ObjClass: object.ClassMissile, ObjOwner: npc, PrevPos: types.Ptf(23, 9)}
 			pin.Pin(missile)
 			source, weapon := npc, missile
 			raw, wantHP, wantCarry := int32(8), uint16(196), math.Float32bits(0.25)
 			if splash {
 				source, weapon = missile, nil
-				ud.Field57, ud.Field21 = 0x3e6b851d, 0x3f4cccc0
+				ud.ArmorAbsorptionBits, ud.DamageCarryBits = 0x3e6b851d, 0x3f4cccc0
 				raw, wantHP, wantCarry = 7, 194, 0x3e428f20
 			}
 			wantMarker, wantType := uint32(1), uint32(missile.TypeInd)
@@ -44,8 +44,8 @@ func TestPlayerDamagePlayerMissileExplosionNativeCallback4E17B0(t *testing.T) {
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, raw, object.DamageExplosion) || target.HealthData.Cur != wantHP ||
 				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
-				ud.Field76 != wantMarker || ud.Field75 != wantType || ud.Field21 != wantCarry {
-				t.Fatalf("C->PlayerDamage->DefaultDamage EXPLOSION HP=%d sync=%x source=%p marker=%d/%d carry=%#x", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.Field76, ud.Field75, ud.Field21)
+				ud.Field76 != wantMarker || ud.Field75 != wantType || ud.DamageCarryBits != wantCarry {
+				t.Fatalf("C->PlayerDamage->DefaultDamage EXPLOSION HP=%d sync=%x source=%p marker=%d/%d carry=%#x", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.Field76, ud.Field75, ud.DamageCarryBits)
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: NPC=%p target=%p missile=%p HP=200->%d", npc, target, missile, wantHP)
 			runtime.KeepAlive(target)

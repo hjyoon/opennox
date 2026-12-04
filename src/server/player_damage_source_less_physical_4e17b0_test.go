@@ -193,7 +193,7 @@ func TestPlayerDamageSourceLessPhysical4E17B0CachedArmorAndLiveCarry(t *testing.
 	cached := v.UpdateDataPlayer()
 	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, v
 	cached.Field76, cached.Field75 = 99, 77
-	live := &PlayerUpdateData{Player: &Player{}, Field57: math.Float32bits(.9), Field21: math.Float32bits(.25), Field76: 71, Field75: 73}
+	live := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(.9), DamageCarryBits: math.Float32bits(.25), Field76: 71, Field75: 73}
 	r := damageMeleeRuntimeFixture4E17B0(t)
 	damageMeleeArmorRuntime4E17B0(&r, armor, .5)
 	observations := 0
@@ -208,15 +208,15 @@ func TestPlayerDamageSourceLessPhysical4E17B0CachedArmorAndLiveCarry(t *testing.
 		// The outer wear amount is5. The item helper distributes it using
 		// live absorption .9 and item value .5, then its existing .4 carry:
 		// round(5*.5/.9+.4) ==3. HP absorption still uses cached .5.
-		if a != nil || w != nil || d != 3 || typ != object.DamageBlade || live.Field21 != math.Float32bits(.75) {
+		if a != nil || w != nil || d != 3 || typ != object.DamageBlade || live.DamageCarryBits != math.Float32bits(.75) {
 			t.Fatal("wear did not follow cached absorption and live carry")
 		}
 		return true
 	}
 	r.DefaultDamage = func(*Object, *Object, *Object, int32, object.DamageType) bool { return true }
 	if h, ok := PlayerDamageNative4E17B0(v, nil, nil, 9, object.DamageBlade, r); !h || !ok || observations != 1 ||
-		cached.Field76 != 2 || cached.Field75 != 0 || cached.Field21 != math.Float32bits(.125) ||
-		live.Field76 != 71 || live.Field75 != 73 || live.Field21 != math.Float32bits(.75) {
+		cached.Field76 != 2 || cached.Field75 != 0 || cached.DamageCarryBits != math.Float32bits(.125) ||
+		live.Field76 != 71 || live.Field75 != 73 || live.DamageCarryBits != math.Float32bits(.75) {
 		t.Fatal("source-less cached marker/live carry contract changed")
 	}
 }

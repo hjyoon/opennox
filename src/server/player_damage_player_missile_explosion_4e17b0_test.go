@@ -19,7 +19,7 @@ func TestPlayerDamageNative4E17B0PlayerMissileExplosionArmorAndGod(t *testing.T)
 					r := damageFlameRuntime4E17B0(t, 0.5)
 					damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 					r.GodMode = func() bool {
-						if armor.HealthData.Cur != 20 || target.UpdateDataPlayer().Field21 != 0x3f666660 {
+						if armor.HealthData.Cur != 20 || target.UpdateDataPlayer().DamageCarryBits != 0x3f666660 {
 							t.Fatal("GodMode precedes armor wear or fractional carry")
 						}
 						return god
@@ -86,7 +86,7 @@ func TestPlayerDamageNative4E17B0PlayerMissileExplosionReflect(t *testing.T) {
 				}
 			}
 			if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageExplosion, r); !h || result || reflected != 1 ||
-				target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || ud.Field76 != 0 || ud.Field75 != 77 || ud.Field21 != math.Float32bits(0.4) || missile.ObjOwner != target {
+				target.HealthData.Cur != 200 || armor.HealthData.Cur != 25 || ud.Field76 != 0 || ud.Field75 != 77 || ud.DamageCarryBits != math.Float32bits(0.4) || missile.ObjOwner != target {
 				t.Fatal("Reflect Shield did not suppress EXPLOSION damage/wear")
 			}
 		})

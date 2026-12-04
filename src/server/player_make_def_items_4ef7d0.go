@@ -39,7 +39,7 @@ type playerMakeDefItemsHooks4EF7D0[O, U, P, I, H, M comparable] struct {
 	storeQuestExit           func(U, O)
 	storeQuestWarpGate       func(U, O)
 	storeSlowStacks          func(O, uint8)
-	storeUpdateField21       func(U, uint32)
+	storeDamageCarryBits     func(U, uint32)
 	storeUpdateField19       func(U, uint16)
 	storeHealthCursor        func(U, uint16)
 	loadHealthData           func(O) H
@@ -116,7 +116,7 @@ func playerMakeDefItems4EF7D0[O, U, P, I, H, M comparable](
 	h.storeQuestExit(update, zeroObject)
 	h.storeQuestWarpGate(update, zeroObject)
 	h.storeSlowStacks(unit, 0)
-	h.storeUpdateField21(update, 0)
+	h.storeDamageCarryBits(update, 0)
 	h.storeUpdateField19(update, 0)
 	h.storeHealthCursor(update, 0)
 	for i := 0; i < 32; i++ {

@@ -97,8 +97,8 @@ func playerMakeDefItemsNative4EF7D0(
 		storeSlowStacks: func(unit *Object, value uint8) {
 			unit.SlowStacks = value
 		},
-		storeUpdateField21: func(update *PlayerUpdateData, value uint32) {
-			update.Field21 = value
+		storeDamageCarryBits: func(update *PlayerUpdateData, value uint32) {
+			update.DamageCarryBits = value
 		},
 		storeUpdateField19: func(update *PlayerUpdateData, value uint16) {
 			update.HealthSampleCooldown = value

@@ -78,8 +78,8 @@ func TestPlayerDamageWorldSelfNativeDamage4E17B0(t *testing.T) {
 								u := target.UpdateDataPlayer()
 								u.Player.PlayerUnit = target
 								u.Player.PlayerInd = 8
-								u.Field57, u.Field21, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
-								carry, marker, kindField = &u.Field21, &u.Field76, &u.Field75
+								u.ArmorAbsorptionBits, u.DamageCarryBits, u.Field76, u.Field75 = math.Float32bits(.5), math.Float32bits(.25), 99, 77
+								carry, marker, kindField = &u.DamageCarryBits, &u.Field76, &u.Field75
 							} else {
 								u := target.UpdateDataMonster()
 								u.Field518, u.Field1, u.Field547, u.Field546 = math.Float32bits(.5), math.Float32bits(.25), 99, 77

@@ -31,7 +31,7 @@ func worldFlameFixture4E17B0(t *testing.T, owner, victim string) (target, source
 		t.Cleanup(freeUpdate)
 		t.Cleanup(freePlayer)
 		*player = Player{}
-		*update = PlayerUpdateData{Player: player, State: PlayerState13, Field76: 99, Field75: 91, Field21: math.Float32bits(0.25)}
+		*update = PlayerUpdateData{Player: player, State: PlayerState13, Field76: 99, Field75: 91, DamageCarryBits: math.Float32bits(0.25)}
 		target.ObjClass, target.ObjSubClass, target.UpdateData = object.ClassPlayer, 0, unsafe.Pointer(update)
 	default:
 		t.Fatalf("unknown flame victim %q", victim)
@@ -148,7 +148,7 @@ func TestDefaultDamageWorldFlame4E0B30SignedTail(t *testing.T) {
 							if ud.Field547 != marker || ud.Field546 != markerType || !ud.StatusFlags.Has(object.MonStatusOnFire|object.MonStatusInjured) || ud.Field1 != math.Float32bits(0.25) {
 								t.Fatal("fire marker/status/carry")
 							}
-						} else if v.UpdateDataPlayer().Field21 != math.Float32bits(0.25) {
+						} else if v.UpdateDataPlayer().DamageCarryBits != math.Float32bits(0.25) {
 							t.Fatal("FLAME changed player carry")
 						}
 					})

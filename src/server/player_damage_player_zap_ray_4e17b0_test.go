@@ -114,7 +114,7 @@ func TestPlayerDamagePlayerZapRaySignedQuest4E17B0(t *testing.T) {
 							if source == ray {
 								marker, markerType = 2, 16
 							}
-							if !h || result != god || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.125) || cached.Field57 != math.Float32bits(0.25) || *target.HealthData != beforeHP || *source != beforeSource || *ray != beforeRay {
+							if !h || result != god || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || cached.ArmorAbsorptionBits != math.Float32bits(0.25) || *target.HealthData != beforeHP || *source != beforeSource || *ray != beforeRay {
 								t.Fatalf("ray=%t/%t order=%v want=%v marker=%d/%d", h, result, events, want, cached.Field76, cached.Field75)
 							}
 							if observe && (cached.Player.StatusFlags != 0x20 || cached.Player.ObserveTarget() != nil) {
@@ -134,7 +134,7 @@ func TestPlayerDamagePlayerZapRayCachedLive4E17B0(t *testing.T) {
 			for _, stage := range []string{"observe", "reflect", "excluded", "direction", "scale"} {
 				t.Run(fmt.Sprintf("%s/observe-%t/%s", owner, observe, stage), func(t *testing.T) {
 					target, source, ray, cached, r := playerZapRayFixture4E17B0(t, owner, observe)
-					live := &PlayerUpdateData{Player: &Player{}, State: PlayerState1, Field76: 31, Field75: 33, Field21: math.Float32bits(-0.5)}
+					live := &PlayerUpdateData{Player: &Player{}, State: PlayerState1, Field76: 31, Field75: 33, DamageCarryBits: math.Float32bits(-0.5)}
 					mutate := func() { target.UpdateData = unsafe.Pointer(live) }
 					clear := r.ObserveClear
 					r.ObserveClear = func(o *Object) {
@@ -197,7 +197,7 @@ func TestPlayerDamagePlayerZapRayCachedLive4E17B0(t *testing.T) {
 					if source == ray {
 						marker, markerType = 2, 16
 					}
-					if !h || !result || calls != 1 || directions != 2 || cached.Field76 != marker || cached.Field75 != markerType || live.Field76 != 31 || live.Field75 != 33 || live.Field21 != math.Float32bits(-0.5) || cached.Field21 != math.Float32bits(0.125) {
+					if !h || !result || calls != 1 || directions != 2 || cached.Field76 != marker || cached.Field75 != markerType || live.Field76 != 31 || live.Field75 != 33 || live.DamageCarryBits != math.Float32bits(-0.5) || cached.DamageCarryBits != math.Float32bits(0.125) {
 						t.Fatalf("cached/live=%t/%t default=%d facing=%d marker=%d/%d", h, result, calls, directions, cached.Field76, cached.Field75)
 					}
 					if (stage != "observe" || observe) && target.UpdateDataPlayer() != live {
@@ -337,7 +337,7 @@ func TestPlayerDamagePlayerZapRayShieldCachedFlagsLiveItem4E17B0(t *testing.T) {
 						if source == ray {
 							marker, markerType = 0, 77
 						}
-						if !h || result || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.Field21 != math.Float32bits(0.125) {
+						if !h || result || !reflect.DeepEqual(events, want) || cached.Field76 != marker || cached.Field75 != markerType || cached.DamageCarryBits != math.Float32bits(0.125) {
 							t.Fatalf("shield=%t/%t events=%v want=%v marker=%d/%d", h, result, events, want, cached.Field76, cached.Field75)
 						}
 					})

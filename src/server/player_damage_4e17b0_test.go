@@ -15,7 +15,7 @@ func playerDamageFixture4E17B0(t *testing.T) (*Object, *Object, unsafe.Pointer) 
 	t.Helper()
 	sound := unsafe.Pointer(new(byte))
 	player := &Player{ArmorEquip: 0x405, WeaponEquip: 0x100}
-	update := &PlayerUpdateData{Player: player, Field57: math.Float32bits(0.03), State: PlayerState13}
+	update := &PlayerUpdateData{Player: player, ArmorAbsorptionBits: math.Float32bits(0.03), State: PlayerState13}
 	target := &Object{
 		ObjClass:    object.ClassPlayer,
 		ObjFlags:    object.FlagActive | object.FlagEnabled,
@@ -60,7 +60,7 @@ func playerDamageRuntime4E17B0(t *testing.T, sound unsafe.Pointer, damages *[]in
 
 func TestPlayerDamageNative4E17B0SourceLessLava(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	target.DamageOrigin.X = 99
 	var damages []int32
 	var events []string
@@ -115,7 +115,7 @@ func TestPlayerDamageNative4E17B0SourceLessLava(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0WorldFlameCollision(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	target.DamageOrigin = types.Ptf(99, 77)
 	flame := &Object{ObjClass: object.ClassFire, PrevPos: types.Ptf(12, 34)}
 	var damages []int32
@@ -171,7 +171,7 @@ func TestPlayerDamageNative4E17B0WorldFlameCollision(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0LavaDamagesEquippedArmor(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = math.Float32bits(0.5)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.5)
 	carry := damageArmorCarryFixture4E17B0(0.4)
 	armor := &Object{
 		ObjClass:   object.ClassArmor,
@@ -220,7 +220,7 @@ func TestPlayerDamageNative4E17B0LavaDamagesEquippedArmor(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0AppliesArmorDurabilityModifier(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = math.Float32bits(0.5)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.5)
 	carry := damageArmorCarryFixture4E17B0(0.25)
 	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	init := &ModifierInitData{}
@@ -273,7 +273,7 @@ func TestPlayerDamageNative4E17B0AppliesArmorDurabilityModifier(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0RejectsUnsupportedArmorModifierBeforeMutation(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = math.Float32bits(0.5)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.5)
 	carry := float32(0.25)
 	init := &ModifierInitData{}
 	init.Modifiers[1] = &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
@@ -315,7 +315,7 @@ func TestPlayerDamageNative4E17B0RejectsUnsupportedArmorModifierBeforeMutation(t
 
 func TestPlayerDamageNative4E17B0LavaUsesBinary64BeforeFloatSpill(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	var damages []int32
 	runtime := playerDamageRuntime4E17B0(t, sound, &damages)
 	protection := math.Float32frombits(0x3defaf0d)
@@ -433,7 +433,7 @@ func TestPlayerDamageNative4E17B0SpiderBiteSequence(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0MonsterMissileImpact(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = math.Float32bits(0.2)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.2)
 	missile := &Object{
 		ObjClass: object.ClassMissile,
 		PrevPos:  types.Pointf{X: 91, Y: 37},
@@ -469,7 +469,7 @@ func TestPlayerDamageNative4E17B0MonsterMissileImpact(t *testing.T) {
 func TestPlayerDamageNative4E17B0SentryGlobeZapRay(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.HealthData = &HealthData{Cur: 600, Max: 600}
-	target.UpdateDataPlayer().Field57 = math.Float32bits(0.75)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.75)
 	armor := &Object{
 		ObjClass:   object.ClassArmor,
 		ObjFlags:   object.FlagEquipped,
@@ -796,7 +796,7 @@ func TestPlayerDamageNative4E17B0ReflectShieldDoesNotBlockBite(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0SpiderBiteQuestDamageScale(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = math.Float32bits(0.2)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.2)
 	var events []string
 	runtime := playerDamageRuntime4E17B0(t, sound, new([]int32))
 	runtime.QuestMode = func() bool { return true }
@@ -836,16 +836,16 @@ func TestPlayerDamageNative4E17B0SpiderBiteQuestDamageScale(t *testing.T) {
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("quest bite events = %v, want %v", events, wantEvents)
 	}
-	if target.UpdateDataPlayer().Field21 != original.Carry || target.DamageOrigin != source.PrevPos ||
+	if target.UpdateDataPlayer().DamageCarryBits != original.Carry || target.DamageOrigin != source.PrevPos ||
 		target.DamageSource != source || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 700 {
 		t.Fatalf("quest bite state = carry:%#x pos:%v source:%p type:%d frame:%d",
-			target.UpdateDataPlayer().Field21, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
+			target.UpdateDataPlayer().DamageCarryBits, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 }
 
 func TestPlayerDamageNative4E17B0SpiderBiteQuestScaleKeepsPositiveDamage(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	var damages []int32
 	runtime := playerDamageRuntime4E17B0(t, sound, &damages)
 	runtime.QuestMode = func() bool { return true }
@@ -1339,7 +1339,7 @@ func TestPlayerDamageNative4E17B0EntryGates(t *testing.T) {
 
 func TestPlayerDamageNative4E17B0AppliesVampirism(t *testing.T) {
 	target, source, sound := playerDamageFixture4E17B0(t)
-	target.UpdateDataPlayer().Field57 = 0
+	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	target.PosVec = types.Pointf{X: 40.5, Y: 41.5}
 	source.PosVec = types.Pointf{X: 30.5, Y: 31.5}
 	source.Buffs = uint32(1) << damageVampirismEnchant4E0B30

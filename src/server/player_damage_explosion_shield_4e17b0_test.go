@@ -15,7 +15,7 @@ func TestPlayerDamageNative4E17B0MissileExplosionShieldMarker(t *testing.T) {
 		t.Run(fmt.Sprintf("splash-%t", splash), func(t *testing.T) {
 			target, source, weapon, missile := damageExplosionFixture4E17B0(t, false, true, splash)
 			ud := target.UpdateDataPlayer()
-			ud.Field76, ud.Field75, ud.Field21 = 99, 77, math.Float32bits(0.4)
+			ud.Field76, ud.Field75, ud.DamageCarryBits = 99, 77, math.Float32bits(0.4)
 			ud.State, ud.Player.ArmorEquip = PlayerState16, 0x1000000
 			shield := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 10},
 				Damage: unsafe.Pointer(new(byte)), InitData: unsafe.Pointer(&ModifierInitData{}), UpdateData: unsafe.Pointer(damageArmorCarryFixture4E17B0(0))}
@@ -51,7 +51,7 @@ func TestPlayerDamageNative4E17B0MissileExplosionShieldMarker(t *testing.T) {
 				return true
 			}
 			if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageExplosion, r); !h || result || target.HealthData.Cur != 200 ||
-				shield.HealthData.Cur != 6 || target.DamageSource != nil || ud.Field76 != wantMarker || ud.Field75 != wantKind || ud.Field21 != math.Float32bits(0.4) {
+				shield.HealthData.Cur != 6 || target.DamageSource != nil || ud.Field76 != wantMarker || ud.Field75 != wantKind || ud.DamageCarryBits != math.Float32bits(0.4) {
 				t.Fatal("shield block reached EXPLOSION HP/armor/carry pass")
 			}
 		})

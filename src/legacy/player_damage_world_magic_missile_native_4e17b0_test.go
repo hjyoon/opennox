@@ -55,8 +55,8 @@ func TestPlayerDamageWorldMagicMissileNativeCallback4E17B0(t *testing.T) {
 					var marker, kind, carry *uint32
 					if player {
 						ud := target.UpdateDataPlayer()
-						ud.Field57 = math.Float32bits(.5)
-						marker, kind, carry = &ud.Field76, &ud.Field75, &ud.Field21
+						ud.ArmorAbsorptionBits = math.Float32bits(.5)
+						marker, kind, carry = &ud.Field76, &ud.Field75, &ud.DamageCarryBits
 					} else {
 						ud := target.UpdateDataMonster()
 						ud.Field518 = math.Float32bits(.5)

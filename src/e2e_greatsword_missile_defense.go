@@ -239,7 +239,7 @@ func (f *e2eGreatSwordMissileFixture) complete() bool {
 		var marker, markerType, carry uint32
 		if f.fromNPC {
 			ud := f.target.UpdateDataPlayer()
-			marker, markerType, carry = ud.Field76, ud.Field75, ud.Field21
+			marker, markerType, carry = ud.Field76, ud.Field75, ud.DamageCarryBits
 			meter, ready := e2eClientHUDMeter(0)
 			if !ready || meter.Current != f.hud.Current || meter.Maximum != f.hud.Maximum {
 				return false

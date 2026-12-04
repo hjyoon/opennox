@@ -145,10 +145,10 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 					update.Player = pl
 					update.ManaCur = c.Mana
 					pl.Info().SetPlayerClass(playerlib.Class(c.PlayerClass))
-					record.Caster16 = caster
-					record.Target48 = target
+					record.Caster = caster
+					record.Target = target
 					if c.TargetNil {
-						record.Target48 = nil
+						record.Target = nil
 					}
 					record.Level = c.Level
 					record.Field72 = int32(c.Fraction)

@@ -55,7 +55,7 @@ func TestChainLightningPublicEntryNativeRecord(t *testing.T) {
 		frame.Before[i], frame.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	frame.Record = server.DurSpell{
-		ID: 0xabcd, Spell: 43, Level: 3, Flag20: 1,
+		ID: 0xabcd, Spell: 43, Level: 3, GlyphCastMode: 1,
 		Pos: types.Ptf(11.5, -22.25), Field36: 0x13579bdf,
 		Frame68: 0xf1234567, Field76: 0x3fe00000, Flags88: 0x77556601,
 	}
@@ -72,7 +72,7 @@ func TestChainLightningPublicEntryNativeRecord(t *testing.T) {
 			t.Fatalf("create return = %d, want0", got)
 		}
 	case "update":
-		frame.Record.Flag20, expected.Record.Flag20 = 0, 0
+		frame.Record.GlyphCastMode, expected.Record.GlyphCastMode = 0, 0
 		if got := ccall.CallIntPtr(legacy.SpellChainLightningUpdatePointer_52F8A0(), frame.Record.C()); got != 1 {
 			t.Fatalf("update without caster return = %d, want1", got)
 		}

@@ -19,7 +19,7 @@ func TestSpellDurationSelectiveCleanupNative4FE8A0PreservesNativePointers(t *tes
 	allocatorClass := new(alloc.Class)
 	allocator := alloc.ClassT[DurSpell]{Class: allocatorClass}
 	recordA.Next = recordB
-	recordB.Target48 = player
+	recordB.Target = player
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{
@@ -53,7 +53,7 @@ func TestSpellDurationSelectiveCleanupNative4FE8A0PreservesNativePointers(t *tes
 		},
 		loadTarget: func(record *DurSpell) *Object {
 			events = append(events, "target")
-			return record.Target48
+			return record.Target
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			events = append(events, "next")
@@ -112,8 +112,8 @@ func TestSpellResetDurations4FE8A0NativeSelectiveState(t *testing.T) {
 	if nilTarget == nil || keep == nil || nonPlayer == nil {
 		t.Fatal("native duration allocation returned nil")
 	}
-	keep.Target48 = player
-	nonPlayer.Target48 = monster
+	keep.Target = player
+	nonPlayer.Target = monster
 	spells.Add(nilTarget)
 	spells.Add(keep)
 	spells.Add(nonPlayer)

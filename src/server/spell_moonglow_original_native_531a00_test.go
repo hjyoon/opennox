@@ -99,7 +99,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		players[i].StatusFlags = input.PlayerFlags[i]
 		players[i].CursorVec = image.Pt(int(input.Cursors[i][0]), int(input.Cursors[i][1]))
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: input.Level, Target48: obj(input.Target), Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: input.Level, Target: obj(input.Target), Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
 	stored := obj(input.Visual)
 	index := func(p *Object) int {
 		if p == nil {
@@ -154,14 +154,14 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 			playerFlags[i] = players[i].StatusFlags
 			cursors[i] = [2]int32{int32(players[i].CursorVec.X), int32(players[i].CursorVec.Y)}
 		}
-		return map[string]any{"target": index(record.Target48), "level": record.Level, "visual": index(stored), "classes": classes, "flags": flags, "positions": positions, "object_updates": objectUpdates, "players": playerRefs, "player_flags": playerFlags, "cursors": cursors}
+		return map[string]any{"target": index(record.Target), "level": record.Level, "visual": index(stored), "classes": classes, "flags": flags, "positions": positions, "object_updates": objectUpdates, "players": playerRefs, "player_flags": playerFlags, "cursors": cursors}
 	}
 	if input.Kind == "create" && input.Allocated >= 0 {
 		ob[input.Allocated].allow(unsafe.Pointer(&objects[input.Allocated].PosVec), unsafe.Sizeof(objects[input.Allocated].PosVec))
 	}
 	switch input.Mutation.Action {
 	case "target-b", "target-monster", "target-nil":
-		rb.allow(unsafe.Pointer(&record.Target48), unsafe.Sizeof(record.Target48))
+		rb.allow(unsafe.Pointer(&record.Target), unsafe.Sizeof(record.Target))
 	case "level":
 		rb.allow(unsafe.Pointer(&record.Level), unsafe.Sizeof(record.Level))
 	case "target-destroyed", "target-dead":
@@ -190,11 +190,11 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		changed = true
 		switch m.Action {
 		case "target-b":
-			record.Target48 = objects[1]
+			record.Target = objects[1]
 		case "target-monster":
-			record.Target48 = objects[2]
+			record.Target = objects[2]
 		case "target-nil":
-			record.Target48 = nil
+			record.Target = nil
 		case "level":
 			record.Level = 0xfffffffe
 		case "visual-b":

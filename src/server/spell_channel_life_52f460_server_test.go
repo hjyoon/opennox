@@ -13,7 +13,7 @@ func TestChannelLife52F460NativeBindingUsesWidePointersAndFloatBits(t *testing.T
 	targetData := &PlayerUpdateData{ManaCur: 4, ManaMax: 10}
 	target := &Object{ObjClass: object.Class(4), UpdateData: unsafe.Pointer(targetData)}
 	caster := &Object{ObjClass: object.Class(4), HealthData: &HealthData{Cur: 3}}
-	r := &DurSpell{Target48: target, Caster16: caster, Level: 2, Field72: int32(math.Float32bits(0.25))}
+	r := &DurSpell{Target: target, Caster: caster, Level: 2, Field72: int32(math.Float32bits(0.25))}
 	r.Pos.X = math.Float32frombits(0x3fdccccc) // Bad PE32 target pointer in the crash.
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected target above 4 GiB")

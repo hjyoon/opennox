@@ -41,7 +41,7 @@ func teleportMarkIndex530650(id spell.ID) (int, bool) {
 
 // SpellTeleportToMarkCreate5305D0 is the native-width scheduling callback.
 func SpellTeleportToMarkCreate5305D0(record *DurSpell, rt SpellTeleportToMarkRuntime5305D0) int32 {
-	source := record.Obj12
+	source := record.Source
 	if source == nil {
 		return 1
 	}
@@ -64,10 +64,10 @@ func SpellTeleportToMarkCreate5305D0(record *DurSpell, rt SpellTeleportToMarkRun
 // PE32 object and duration offsets from native-width records. The original
 // source/caster gates test destroyed0x20; dead0x8000 is a separate flag.
 func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRuntime5305D0) int32 {
-	source, target := record.Obj12, record.Target48
+	source, target := record.Source, record.Target
 	if source == nil || source.ObjFlags.Has(object.FlagDestroyed) || target == nil ||
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
-		target != source && record.Flag20 == 0 {
+		target != source && record.GlyphCastMode == 0 {
 		return 1
 	}
 	if record.Frame68-1 != rt.Frame() {
@@ -77,7 +77,7 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 		rt.Audio(sound.ID(231), target, 0, 0)
 		return 1
 	}
-	source = record.Obj12
+	source = record.Source
 	if source.ObjClass.Has(object.ClassPlayer) {
 		index, ok := teleportMarkIndex530650(spell.ID(record.Spell))
 		if !ok || source.UpdateData == nil {
@@ -88,7 +88,7 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 		if marker == nil {
 			return 1
 		}
-		target = record.Target48
+		target = record.Target
 		origin := target.PosVec
 		if rt.Wake != nil {
 			rt.Wake(target, &target.PosVec, &marker.PosVec)
@@ -101,13 +101,13 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 			onSound := rt.OnSound(spell.ID(record.Spell))
 			rt.Audio(onSound, unit, kind, code)
 		}
-		play(record.Target48, 0, 0)
-		rt.Teleport(record.Target48, &data.TeleportMarkers[index].PosVec)
-		if !record.Target48.HasEnchant(ENCHANT_INVISIBLE) {
+		play(record.Target, 0, 0)
+		rt.Teleport(record.Target, &data.TeleportMarkers[index].PosVec)
+		if !record.Target.HasEnchant(ENCHANT_INVISIBLE) {
 			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, origin)
-			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
-			play(record.Target48, 0, 0)
-		} else if target = record.Target48; target.ObjClass.Has(object.ClassPlayer) {
+			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
+			play(record.Target, 0, 0)
+		} else if target = record.Target; target.ObjClass.Has(object.ClassPlayer) {
 			play(target, 2, target.NetCode)
 		}
 		marker = data.TeleportMarkers[index]
@@ -122,9 +122,9 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 			data.TeleportMarkers[index] = nil
 		}
 	}
-	caster := record.Caster16
+	caster := record.Caster
 	if caster != nil && !caster.ObjFlags.Has(object.FlagDestroyed) {
-		rt.Attribution(caster, record.Target48)
+		rt.Attribution(caster, record.Target)
 	}
 	return 1
 }

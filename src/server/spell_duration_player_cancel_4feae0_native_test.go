@@ -35,9 +35,9 @@ func TestPlayerCancelSpells4FEAE0NativeLayouts(t *testing.T) {
 		want uintptr
 	}{
 		{"DurSpell size", unsafe.Sizeof(DurSpell{}), wantDurSize},
-		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster16), wantCaster},
+		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster), wantCaster},
 		{"DurSpell.Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
-		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster16), unsafe.Sizeof(uintptr(0))},
+		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster), unsafe.Sizeof(uintptr(0))},
 		{"Next width", unsafe.Sizeof(DurSpell{}.Next), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {
@@ -53,11 +53,11 @@ func TestPlayerCancelSpellsNative4FEAE0PreservesPointersAndOrder(t *testing.T) {
 	recordC := new(DurSpell)
 	caster := new(Object)
 	other := new(Object)
-	recordA.Caster16 = caster
+	recordA.Caster = caster
 	recordA.Next = recordB
-	recordB.Caster16 = other
+	recordB.Caster = other
 	recordB.Next = recordC
-	recordC.Caster16 = caster
+	recordC.Caster = caster
 	requirePlayerCancelNativePointers4FEAE0(t,
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(recordC),
 		unsafe.Pointer(caster), unsafe.Pointer(other),
@@ -75,7 +75,7 @@ func TestPlayerCancelSpellsNative4FEAE0PreservesPointersAndOrder(t *testing.T) {
 			if record == recordA {
 				record.Next = recordC
 			}
-			return record.Caster16
+			return record.Caster
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			events = append(events, "next")
@@ -111,9 +111,9 @@ func TestPlayerCancelSpellsNative4FEAE0PreservesPointersAndOrder(t *testing.T) {
 func TestPlayerCancelSpells4FEAE0ServerBinding(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
-	recordA := &DurSpell{Caster16: other, Flags88: 0x12345620}
-	recordB := &DurSpell{Caster16: caster, Flags88: 0x89abcdee}
-	recordC := &DurSpell{Caster16: caster, Flags88: 0xfedcba40}
+	recordA := &DurSpell{Caster: other, Flags88: 0x12345620}
+	recordB := &DurSpell{Caster: caster, Flags88: 0x89abcdee}
+	recordC := &DurSpell{Caster: caster, Flags88: 0xfedcba40}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	durations := SpellsDuration{List: recordA}

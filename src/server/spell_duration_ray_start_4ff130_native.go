@@ -18,16 +18,16 @@ func durationRayStartNative4FF130(
 			return byte(record.Level)
 		},
 		LoadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		LoadDirectionLow: func(object *Object) byte {
 			return byte(object.Direction1)
 		},
 		LoadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
-		LoadSub108: func(record *DurSpell) *DurSpell {
-			return record.Sub108
+		LoadCurrentRayHead: func(record *DurSpell) *DurSpell {
+			return record.CurrentRayHead
 		},
 		LoadNext: func(record *DurSpell) *DurSpell {
 			return record.Next

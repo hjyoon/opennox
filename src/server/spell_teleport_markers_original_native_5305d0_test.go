@@ -120,8 +120,8 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 			data.TeleportMarkers[j] = obj(n)
 		}
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: input.Spell, Level: input.Level, Obj12: obj(input.Source), Caster16: obj(input.Caster), Target48: obj(input.Target),
-		Flag20: input.Flag, Flags88: input.Flags88, Frame68: input.Timer, Pos: types.Ptf(11.5, -22.25)}
+	*record = DurSpell{ID: 0xabcd, Spell: input.Spell, Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target),
+		GlyphCastMode: input.Flag, Flags88: input.Flags88, Frame68: input.Timer, Pos: types.Ptf(11.5, -22.25)}
 	if strings.HasSuffix(input.Kind, "create") {
 		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
 	}
@@ -131,11 +131,11 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 	}
 	switch input.Mutation.Action {
 	case "target-b":
-		rb.allow(unsafe.Pointer(&record.Target48), unsafe.Sizeof(record.Target48))
+		rb.allow(unsafe.Pointer(&record.Target), unsafe.Sizeof(record.Target))
 	case "source-b":
-		rb.allow(unsafe.Pointer(&record.Obj12), unsafe.Sizeof(record.Obj12))
+		rb.allow(unsafe.Pointer(&record.Source), unsafe.Sizeof(record.Source))
 	case "caster-b", "caster-nil":
-		rb.allow(unsafe.Pointer(&record.Caster16), unsafe.Sizeof(record.Caster16))
+		rb.allow(unsafe.Pointer(&record.Caster), unsafe.Sizeof(record.Caster))
 	case "caster-destroyed":
 		ob[1].allow(unsafe.Pointer(&objects[1].ObjFlags), unsafe.Sizeof(objects[1].ObjFlags))
 	case "spell":
@@ -189,7 +189,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 				markers[i][j] = index(o)
 			}
 		}
-		return map[string]any{"source": index(record.Obj12), "caster": index(record.Caster16), "target": index(record.Target48), "spell": record.Spell, "level": record.Level, "flag": record.Flag20, "flags88": record.Flags88, "timer": record.Frame68, "frame": frame,
+		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.Flags88, "timer": record.Frame68, "frame": frame,
 			"positions": positions, "classes": classes, "flags": flags, "buffs": buffs, "netcodes": netcodes, "field34": field34, "object_updates": objectUpdates, "markers": markers, "charges": charges}
 	}
 	ownerData := func() *PlayerUpdateData { return updates[input.ObjectUpdates[owner]] }
@@ -210,13 +210,13 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		mutated = true
 		switch m.Action {
 		case "target-b":
-			record.Target48 = objects[3]
+			record.Target = objects[3]
 		case "source-b":
-			record.Obj12 = objects[3]
+			record.Source = objects[3]
 		case "caster-b":
-			record.Caster16 = objects[3]
+			record.Caster = objects[3]
 		case "caster-nil":
-			record.Caster16 = nil
+			record.Caster = nil
 		case "caster-destroyed":
 			objects[1].ObjFlags |= object.Flags(0x20)
 		case "spell":

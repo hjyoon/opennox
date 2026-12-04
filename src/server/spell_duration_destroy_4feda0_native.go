@@ -39,7 +39,7 @@ func spellDurationDestroyNative4FEDA0(
 		unsafe.Pointer,
 	]{
 		LoadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		LoadSpell: func(record *DurSpell) uint32 {
 			return record.Spell

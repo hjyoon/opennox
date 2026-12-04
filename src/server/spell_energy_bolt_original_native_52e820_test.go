@@ -22,33 +22,33 @@ var energyBoltOriginalStartup52E820 []byte
 var energyBoltOriginalNearest52E820 []byte
 
 type energyBoltOriginalState52E820 struct {
-	Caster       int          `json:"caster"`
-	Source       int          `json:"source"`
-	Flag20       uint32       `json:"flag20"`
-	Target       int          `json:"target"`
-	Ray          int          `json:"ray"`
-	Carry        uint32       `json:"carry"`
-	Level        uint32       `json:"level"`
-	Expiry       uint32       `json:"expiry"`
-	Start        uint32       `json:"start"`
-	Position     [2]uint32    `json:"position"`
-	FPS          uint32       `json:"fps"`
-	Frame        uint32       `json:"frame"`
-	Mode         uint32       `json:"mode"`
-	Center       [2]uint32    `json:"center"`
-	Selected     int          `json:"selected"`
-	Nearest      uint32       `json:"nearest"`
-	Classes      [8]uint32    `json:"classes"`
-	Subclasses   [8]uint32    `json:"subclasses"`
-	Flags        [8]uint32    `json:"flags"`
-	Positions    [8][2]uint32 `json:"positions"`
-	Directions   [8]uint16    `json:"directions"`
-	Buffs        [8]uint32    `json:"buffs"`
-	Health       [8]int       `json:"health"`
-	DamageFrames [8]uint32    `json:"damage_frames"`
-	Updates      [8]int       `json:"updates"`
-	Cursors      [8]int       `json:"cursors"`
-	Mana         [8]uint16    `json:"mana"`
+	Caster        int          `json:"caster"`
+	Source        int          `json:"source"`
+	GlyphCastMode uint32       `json:"flag20"`
+	Target        int          `json:"target"`
+	Ray           int          `json:"ray"`
+	Carry         uint32       `json:"carry"`
+	Level         uint32       `json:"level"`
+	Expiry        uint32       `json:"expiry"`
+	Start         uint32       `json:"start"`
+	Position      [2]uint32    `json:"position"`
+	FPS           uint32       `json:"fps"`
+	Frame         uint32       `json:"frame"`
+	Mode          uint32       `json:"mode"`
+	Center        [2]uint32    `json:"center"`
+	Selected      int          `json:"selected"`
+	Nearest       uint32       `json:"nearest"`
+	Classes       [8]uint32    `json:"classes"`
+	Subclasses    [8]uint32    `json:"subclasses"`
+	Flags         [8]uint32    `json:"flags"`
+	Positions     [8][2]uint32 `json:"positions"`
+	Directions    [8]uint16    `json:"directions"`
+	Buffs         [8]uint32    `json:"buffs"`
+	Health        [8]int       `json:"health"`
+	DamageFrames  [8]uint32    `json:"damage_frames"`
+	Updates       [8]int       `json:"updates"`
+	Cursors       [8]int       `json:"cursors"`
+	Mana          [8]uint16    `json:"mana"`
 }
 type energyBoltOriginalInput52E820 struct {
 	energyBoltOriginalState52E820
@@ -153,7 +153,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						updates[i].CursorTarget = obj(in.Cursors[i])
 						updates[i].ManaCur = in.Mana[i]
 					}
-					r := &DurSpell{Caster16: obj(in.Caster), Obj12: obj(in.Source), Flag20: in.Flag20, Target48: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, Frame68: in.Expiry, Frame60: in.Start, Pos: plasmaOriginalPoint531580(in.Position)}
+					r := &DurSpell{Caster: obj(in.Caster), Source: obj(in.Source), GlyphCastMode: in.GlyphCastMode, Target: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, Frame68: in.Expiry, Frame60: in.Start, Pos: plasmaOriginalPoint531580(in.Position)}
 					ray := obj(in.Ray)
 					fps, frame := in.FPS, in.Frame
 					mode, center, selected, nearest := in.Mode, plasmaOriginalPoint531580(in.Center), obj(in.Selected), math.Float32frombits(in.Nearest)
@@ -188,7 +188,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 					storeScratch()
 					snapshot := func() energyBoltOriginalState52E820 {
 						loadScratch()
-						s := energyBoltOriginalState52E820{Caster: idx(r.Caster16), Source: idx(r.Obj12), Flag20: r.Flag20, Target: idx(r.Target48), Ray: idx(ray), Carry: uint32(r.Field72), Level: r.Level, Expiry: r.Frame68, Start: r.Frame60, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Mode: mode, Center: plasmaOriginalBits531580(center), Selected: idx(selected), Nearest: math.Float32bits(nearest)}
+						s := energyBoltOriginalState52E820{Caster: idx(r.Caster), Source: idx(r.Source), GlyphCastMode: r.GlyphCastMode, Target: idx(r.Target), Ray: idx(ray), Carry: uint32(r.Field72), Level: r.Level, Expiry: r.Frame68, Start: r.Frame60, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Mode: mode, Center: plasmaOriginalBits531580(center), Selected: idx(selected), Nearest: math.Float32bits(nearest)}
 						for i := range objs {
 							o, d := &objs[i], &updates[i]
 							s.Classes[i] = uint32(o.ObjClass)
@@ -226,15 +226,15 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						changed = true
 						switch m.Action {
 						case "caster-b":
-							r.Caster16 = obj(1)
+							r.Caster = obj(1)
 						case "caster-nil":
-							r.Caster16 = nil
+							r.Caster = nil
 						case "source-b":
-							r.Obj12 = obj(1)
+							r.Source = obj(1)
 						case "target-b":
-							r.Target48 = obj(3)
+							r.Target = obj(3)
 						case "target-nil":
-							r.Target48 = nil
+							r.Target = nil
 						case "ray-b":
 							ray = obj(4)
 						case "ray-nil":
@@ -244,7 +244,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						case "level":
 							r.Level = 0xffffffff
 						case "flag20":
-							r.Flag20 = 1
+							r.GlyphCastMode = 1
 						case "expiry":
 							r.Frame68 = 0x13579bdf
 						case "start":
@@ -294,7 +294,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 					balance := func(key string) float64 {
 						event("balance", key)
 						if key == "LightningRange" {
-							glyphPath = r.Flag20 != 0
+							glyphPath = r.GlyphCastMode != 0
 						}
 						return plasmaOriginalDouble531580(in.Balances[key])
 					}
@@ -334,7 +334,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 					rt.IsEnemy = func(a, b *Object) bool { i, j := idx(a), idx(b); event("enemy", i, j); return in.Enemy[i][j] != 0 }
 					rt.CanInteract = func(a, b *Object) bool { i, j := idx(a), idx(b); event("los", i, j); return in.LOS[i][j] != 0 }
 					rt.ObjectsInCircle = func(p types.Pointf, radius float32, visit func(*Object) bool) {
-						caster := r.Caster16
+						caster := r.Caster
 						v := plasmaOriginalBits531580(p)
 						event("circle", idx(caster), v[0], v[1], math.Float32bits(radius))
 						for _, i := range in.Candidates {
@@ -354,7 +354,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 								loadScratch()
 								owner = idx(selected)
 							} else {
-								owner = idx(r.Target48)
+								owner = idx(r.Target)
 							}
 						}
 						v := plasmaOriginalBits531580(p)

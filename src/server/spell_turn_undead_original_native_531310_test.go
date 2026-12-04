@@ -127,7 +127,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 			collisions[i].Spell = other
 		}
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: in.Level, Caster16: obj(in.Caster), Obj24: obj(in.Anchor), Flag20: in.Flag, Field72: int32(in.Budget), Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	*record = DurSpell{ID: 0xabcd, Spell: 0x66, Level: in.Level, Caster: obj(in.Caster), GlyphAnchor: obj(in.Anchor), GlyphCastMode: in.Flag, Field72: int32(in.Budget), Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
 	head, current := in.Head, 3
 	lookups, attempts := 0, 0
 	coreState := func() map[string]any {
@@ -135,7 +135,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		for i := range positions {
 			positions[i] = [2]uint32{math.Float32bits(objects[i].PosVec.X), math.Float32bits(objects[i].PosVec.Y)}
 		}
-		return map[string]any{"level": record.Level, "caster": index(record.Caster16), "anchor": index(record.Obj24), "flag": record.Flag20, "budget": uint32(record.Field72), "caches": *caches, "source_positions": positions, "lookups": lookups, "attempts": attempts}
+		return map[string]any{"level": record.Level, "caster": index(record.Caster), "anchor": index(record.GlyphAnchor), "flag": record.GlyphCastMode, "budget": uint32(record.Field72), "caches": *caches, "source_positions": positions, "lookups": lookups, "attempts": attempts}
 	}
 	state := func() map[string]any {
 		s := coreState()
@@ -162,11 +162,11 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 	}
 	switch in.Mutation.Action {
 	case "caster-b":
-		rb.allow(unsafe.Pointer(&record.Caster16), unsafe.Sizeof(record.Caster16))
+		rb.allow(unsafe.Pointer(&record.Caster), unsafe.Sizeof(record.Caster))
 	case "anchor-b":
-		rb.allow(unsafe.Pointer(&record.Obj24), unsafe.Sizeof(record.Obj24))
+		rb.allow(unsafe.Pointer(&record.GlyphAnchor), unsafe.Sizeof(record.GlyphAnchor))
 	case "flag":
-		rb.allow(unsafe.Pointer(&record.Flag20), unsafe.Sizeof(record.Flag20))
+		rb.allow(unsafe.Pointer(&record.GlyphCastMode), unsafe.Sizeof(record.GlyphCastMode))
 	case "source-pos":
 		ob[0].allow(unsafe.Pointer(&objects[0].PosVec), unsafe.Sizeof(objects[0].PosVec))
 	case "budget":
@@ -202,11 +202,11 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		changed = true
 		switch in.Mutation.Action {
 		case "caster-b":
-			record.Caster16 = objects[1]
+			record.Caster = objects[1]
 		case "anchor-b":
-			record.Obj24 = objects[2]
+			record.GlyphAnchor = objects[2]
 		case "flag":
-			record.Flag20 ^= 1
+			record.GlyphCastMode ^= 1
 		case "source-pos":
 			objects[0].PosVec = types.Ptf(777.25, -888.5)
 		case "budget":

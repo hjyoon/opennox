@@ -143,8 +143,8 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	} else if family != "pop" {
 		t.Fatal("family")
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(id), Level: 3, Obj12: &source.Object, Caster16: &source.Object, Target48: target,
-		Flag20: 1, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Field36: 0x13579bdf, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(id), Level: 3, Source: &source.Object, Caster: &source.Object, Target: target,
+		GlyphCastMode: 1, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Field36: 0x13579bdf, Flags88: 0x77556601}
 	raw := func(p unsafe.Pointer, size uintptr) []byte { return unsafe.Slice((*byte)(p), size) }
 	sourceBefore := append([]byte(nil), raw(unsafe.Pointer(source), unsafe.Sizeof(*source))...)
 	expectedData := append([]byte(nil), raw(unsafe.Pointer(data), unsafe.Sizeof(*data))...)

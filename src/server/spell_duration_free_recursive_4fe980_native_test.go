@@ -26,8 +26,8 @@ func TestSpellDurationFreeRecursiveNative4FE980PreservesPointersAndOrder(t *test
 	sub104 := new(DurSpell)
 	allocatorA := new(alloc.Class)
 	allocatorB := new(alloc.Class)
-	root.Sub108 = sub108
-	root.Sub104 = sub104
+	root.CurrentRayHead = sub108
+	root.PreviousRayHead = sub104
 	for name, value := range map[string]unsafe.Pointer{
 		"root":        unsafe.Pointer(root),
 		"Sub108":      unsafe.Pointer(sub108),
@@ -41,13 +41,13 @@ func TestSpellDurationFreeRecursiveNative4FE980PreservesPointersAndOrder(t *test
 	liveAllocator := alloc.ClassT[DurSpell]{Class: allocatorA}
 	var events []string
 	spellDurationFreeRecursiveNative4FE980(root, spellDurationFreeRecursiveNativeDeps4FE980{
-		loadSub108: func(value *DurSpell) *DurSpell {
+		loadCurrentRayHead: func(value *DurSpell) *DurSpell {
 			events = append(events, "sub108")
-			return value.Sub108
+			return value.CurrentRayHead
 		},
-		loadSub104: func(value *DurSpell) *DurSpell {
+		loadPreviousRayHead: func(value *DurSpell) *DurSpell {
 			events = append(events, "sub104")
-			return value.Sub104
+			return value.PreviousRayHead
 		},
 		loadNext: func(value *DurSpell) *DurSpell {
 			events = append(events, "next")
@@ -114,10 +114,10 @@ func TestSpellDurationFreeRecursive4FE980NativeAllocatorReuse(t *testing.T) {
 	} {
 		requireNativeSpellDurationFreePointer4FE980(t, name, unsafe.Pointer(record))
 	}
-	root.Sub108 = sub108A
-	root.Sub104 = sub104
+	root.CurrentRayHead = sub108A
+	root.PreviousRayHead = sub104
 	sub108A.Next = sub108B
-	sub108A.Sub108 = grandchild
+	sub108A.CurrentRayHead = grandchild
 
 	spells.SpellDurationFreeRecursive4FE980(root)
 
@@ -131,10 +131,10 @@ func TestSpellDurationFreeRecursive4FE980NativeAllocatorReuse(t *testing.T) {
 			t.Fatalf("reuse %d record = %#v, want zeroed DurSpell", i, *got)
 		}
 	}
-	if got, want := unsafe.Offsetof(DurSpell{}.Sub104), uintptr(152); unsafe.Sizeof(uintptr(0)) == 8 && got != want {
+	if got, want := unsafe.Offsetof(DurSpell{}.PreviousRayHead), uintptr(152); unsafe.Sizeof(uintptr(0)) == 8 && got != want {
 		t.Fatalf("64-bit Sub104 offset = %d, want %d", got, want)
 	}
-	if got, want := unsafe.Offsetof(DurSpell{}.Sub108), uintptr(160); unsafe.Sizeof(uintptr(0)) == 8 && got != want {
+	if got, want := unsafe.Offsetof(DurSpell{}.CurrentRayHead), uintptr(160); unsafe.Sizeof(uintptr(0)) == 8 && got != want {
 		t.Fatalf("64-bit Sub108 offset = %d, want %d", got, want)
 	}
 }

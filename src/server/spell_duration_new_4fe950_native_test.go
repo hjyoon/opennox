@@ -108,7 +108,7 @@ func TestSpellDurationNewNative4FE950ReusesZeroedNativeRecord(t *testing.T) {
 	t.Cleanup(freeNext)
 	staleNext.ID = 0xbbbb
 	record.Spell = 0xaaaaaaaa
-	record.Caster16 = caster
+	record.Caster = caster
 	record.Field76 = ^uintptr(0)
 	record.Next = staleNext
 	spells.alloc.FreeObjectFirst(record)

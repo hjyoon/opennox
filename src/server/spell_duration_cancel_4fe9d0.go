@@ -9,19 +9,19 @@ const (
 // callback, and low-byte flag access in GAME.EXE 004FE9D0. Comparable record
 // and object tokens preserve a native null value without imposing PE32 width.
 type SpellDurationCancelHooks4FE9D0[Record, Object comparable, Update, Player any] struct {
-	LoadCaster        func(Record) Object
-	LoadClassLowByte  func(Object) byte
-	LoadSpell         func(Record) uint32
-	LoadUpdate        func(Object) Update
-	LoadPlayer        func(Update) Player
-	LoadPlayerIndex   func(Player) byte
-	ReportSpellStat   func(byte, uint32, byte)
-	LoadSub108        func(Record) Record
-	LoadTarget        func(Record) Object
-	StopRay           func(Record, Object)
-	LoadNext          func(Record) Record
-	LoadFlagsLowByte  func(Record) byte
-	StoreFlagsLowByte func(Record, byte)
+	LoadCaster         func(Record) Object
+	LoadClassLowByte   func(Object) byte
+	LoadSpell          func(Record) uint32
+	LoadUpdate         func(Object) Update
+	LoadPlayer         func(Update) Player
+	LoadPlayerIndex    func(Player) byte
+	ReportSpellStat    func(byte, uint32, byte)
+	LoadCurrentRayHead func(Record) Record
+	LoadTarget         func(Record) Object
+	StopRay            func(Record, Object)
+	LoadNext           func(Record) Record
+	LoadFlagsLowByte   func(Record) byte
+	StoreFlagsLowByte  func(Record, byte)
 }
 
 // SpellDurationCancel4FE9D0 preserves GAME.EXE 004FE9D0's callback and live-
@@ -52,7 +52,7 @@ func SpellDurationCancel4FE9D0[Record, Object comparable, Update, Player any](
 	liveSpell := h.LoadSpell(record)
 	if liveSpell == spellDurationCancelChainLightning4FE9D0 {
 		var nilRecord Record
-		for current := h.LoadSub108(record); current != nilRecord; current = h.LoadNext(current) {
+		for current := h.LoadCurrentRayHead(record); current != nilRecord; current = h.LoadNext(current) {
 			target := h.LoadTarget(current)
 			if target != nilObject {
 				h.StopRay(current, target)

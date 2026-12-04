@@ -26,15 +26,15 @@ const (
 )
 
 type spellDurationProcessRecordState4FEEF0 struct {
-	flags   uint32
-	next    uint64
-	caster  uint64
-	obj12   uint64
-	flag20  uint32
-	obj24   uint64
-	frame60 uint32
-	frame68 uint32
-	update  uint64
+	flags       uint32
+	next        uint64
+	caster      uint64
+	source      uint64
+	flag20      uint32
+	glyphAnchor uint64
+	frame60     uint32
+	frame68     uint32
+	update      uint64
 }
 
 type spellDurationProcessWorld4FEEF0 struct {
@@ -112,17 +112,17 @@ func newSpellDurationProcessWorld4FEEF0() *spellDurationProcessWorld4FEEF0 {
 			},
 			spellDurationProcessRecordB4FEEF0: {
 				flags: 0x12345680, next: spellDurationProcessRecordC4FEEF0,
-				caster: spellDurationProcessDeadCaster4FEEF0, obj12: spellDurationProcessDeadObj124FEEF0,
-				obj24: spellDurationProcessLiveObj244FEEF0, frame60: 99, frame68: 99, update: spellDurationProcessUpdateE4FEEF0,
+				caster: spellDurationProcessDeadCaster4FEEF0, source: spellDurationProcessDeadObj124FEEF0,
+				glyphAnchor: spellDurationProcessLiveObj244FEEF0, frame60: 99, frame68: 99, update: spellDurationProcessUpdateE4FEEF0,
 			},
 			spellDurationProcessRecordC4FEEF0: {
 				next:   spellDurationProcessRecordD4FEEF0,
-				caster: spellDurationProcessLiveCaster4FEEF0, obj12: spellDurationProcessLiveObj124FEEF0,
-				obj24: spellDurationProcessDeadObj244FEEF0, frame60: 1, frame68: 10, update: spellDurationProcessUpdateE4FEEF0,
+				caster: spellDurationProcessLiveCaster4FEEF0, source: spellDurationProcessLiveObj124FEEF0,
+				glyphAnchor: spellDurationProcessDeadObj244FEEF0, frame60: 1, frame68: 10, update: spellDurationProcessUpdateE4FEEF0,
 			},
 			spellDurationProcessRecordD4FEEF0: {
 				flags: 0xffffff02, next: spellDurationProcessRecordE4FEEF0, flag20: 1,
-				obj24: spellDurationProcessLiveObj244FEEF0, frame60: 7, frame68: 7, update: spellDurationProcessUpdateD4FEEF0,
+				glyphAnchor: spellDurationProcessLiveObj244FEEF0, frame60: 7, frame68: 7, update: spellDurationProcessUpdateD4FEEF0,
 			},
 			spellDurationProcessRecordE4FEEF0: {
 				caster:  spellDurationProcessLiveCaster4FEEF0,
@@ -188,8 +188,8 @@ func (w *spellDurationProcessWorld4FEEF0) hooks() SpellDurationProcessHooks4FEEF
 			w.observe(fmt.Sprintf("store-caster:%s=%s", spellDurationProcessRecordName4FEEF0(record), spellDurationProcessObjectName4FEEF0(object)))
 			w.records[record].caster = object
 		},
-		LoadObj12: func(record uint64) uint64 {
-			value := w.records[record].obj12
+		LoadSource: func(record uint64) uint64 {
+			value := w.records[record].source
 			w.observe(fmt.Sprintf("obj12:%s=%s", spellDurationProcessRecordName4FEEF0(record), spellDurationProcessObjectName4FEEF0(value)))
 			return value
 		},
@@ -198,23 +198,23 @@ func (w *spellDurationProcessWorld4FEEF0) hooks() SpellDurationProcessHooks4FEEF
 			w.observe(fmt.Sprintf("object-flags-low:%s=%02x", spellDurationProcessObjectName4FEEF0(object), value))
 			return value
 		},
-		StoreObj12: func(record, object uint64) {
+		StoreSource: func(record, object uint64) {
 			w.observe(fmt.Sprintf("store-obj12:%s=%s", spellDurationProcessRecordName4FEEF0(record), spellDurationProcessObjectName4FEEF0(object)))
-			w.records[record].obj12 = object
+			w.records[record].source = object
 		},
-		LoadFlag20: func(record uint64) uint32 {
+		LoadGlyphCastMode: func(record uint64) uint32 {
 			value := w.records[record].flag20
 			w.observe(fmt.Sprintf("flag20:%s=%08x", spellDurationProcessRecordName4FEEF0(record), value))
 			return value
 		},
-		LoadObj24: func(record uint64) uint64 {
-			value := w.records[record].obj24
+		LoadGlyphAnchor: func(record uint64) uint64 {
+			value := w.records[record].glyphAnchor
 			w.observe(fmt.Sprintf("obj24:%s=%s", spellDurationProcessRecordName4FEEF0(record), spellDurationProcessObjectName4FEEF0(value)))
 			return value
 		},
-		StoreObj24: func(record, object uint64) {
+		StoreGlyphAnchor: func(record, object uint64) {
 			w.observe(fmt.Sprintf("store-obj24:%s=%s", spellDurationProcessRecordName4FEEF0(record), spellDurationProcessObjectName4FEEF0(object)))
-			w.records[record].obj24 = object
+			w.records[record].glyphAnchor = object
 		},
 		LoadFrame68: func(record uint64) uint32 {
 			value := w.records[record].frame68
@@ -363,8 +363,8 @@ func TestSpellDurationProcess4FEEF0ObjectMasksAndShortCircuits(t *testing.T) {
 	w.head = spellDurationProcessRecordE4FEEF0
 	record := w.records[spellDurationProcessRecordE4FEEF0]
 	record.caster = spellDurationProcessLiveCaster4FEEF0
-	record.obj12 = spellDurationProcessLiveObj124FEEF0
-	record.obj24 = spellDurationProcessLiveObj244FEEF0
+	record.source = spellDurationProcessLiveObj124FEEF0
+	record.glyphAnchor = spellDurationProcessLiveObj244FEEF0
 	record.frame60 = 1
 	record.frame68 = 2
 	w.currentFrame = 2
@@ -373,8 +373,8 @@ func TestSpellDurationProcess4FEEF0ObjectMasksAndShortCircuits(t *testing.T) {
 	w.objects[spellDurationProcessLiveObj244FEEF0] = 0x00008000
 
 	SpellDurationProcess4FEEF0(w.hooks())
-	if record.caster == 0 || record.obj12 == 0 || record.obj24 == 0 {
-		t.Fatalf("nonmatching masks cleared pointers: caster/obj12/obj24 = %#x/%#x/%#x", record.caster, record.obj12, record.obj24)
+	if record.caster == 0 || record.source == 0 || record.glyphAnchor == 0 {
+		t.Fatalf("nonmatching masks cleared pointers: caster/obj12/obj24 = %#x/%#x/%#x", record.caster, record.source, record.glyphAnchor)
 	}
 	if got := w.events[len(w.events)-1]; got != "cancel:E" {
 		t.Fatalf("last event = %q, want expiry cancellation", got)

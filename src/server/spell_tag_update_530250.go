@@ -4,7 +4,7 @@ package server
 // duration and target objects. A nil target ends the duration; otherwise the
 // result is bit 5 of the target's low object-flags byte.
 func SpellTagUpdate530250(record *DurSpell) int32 {
-	target := record.Target48
+	target := record.Target
 	if target == nil {
 		return 1
 	}

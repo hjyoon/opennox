@@ -107,17 +107,17 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 			ob[i].allow(unsafe.Pointer(&objects[i].PosVec), unsafe.Sizeof(objects[i].PosVec))
 		}
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET), Level: input.Level, Obj12: obj(input.Source), Caster16: obj(input.Caster), Target48: obj(input.Target),
-		Pos2: types.Ptf(math.Float32frombits(input.Destination[0]), math.Float32frombits(input.Destination[1])), Frame68: input.Timer, Flag20: input.Flag, Flags88: input.Flags88}
+	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET), Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target),
+		Pos2: types.Ptf(math.Float32frombits(input.Destination[0]), math.Float32frombits(input.Destination[1])), Frame68: input.Timer, GlyphCastMode: input.Flag, Flags88: input.Flags88}
 	if input.Kind == "create" {
-		rb.allow(unsafe.Pointer(&record.Target48), unsafe.Sizeof(record.Target48))
+		rb.allow(unsafe.Pointer(&record.Target), unsafe.Sizeof(record.Target))
 		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
 	}
 	switch input.Mutation.Action {
 	case "target-b":
-		rb.allow(unsafe.Pointer(&record.Target48), unsafe.Sizeof(record.Target48))
+		rb.allow(unsafe.Pointer(&record.Target), unsafe.Sizeof(record.Target))
 	case "caster-b", "caster-nil":
-		rb.allow(unsafe.Pointer(&record.Caster16), unsafe.Sizeof(record.Caster16))
+		rb.allow(unsafe.Pointer(&record.Caster), unsafe.Sizeof(record.Caster))
 	case "spell":
 		rb.allow(unsafe.Pointer(&record.Spell), unsafe.Sizeof(record.Spell))
 	case "destination":
@@ -180,7 +180,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 			positions[i], classes[i], flags[i], buffs[i], netcodes[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode
 			objectUpdates[i], updatePlayers[i], indices[i] = updateIndex(o.UpdateData), playerIndex(updates[i].Player), players[i].PlayerInd
 		}
-		return map[string]any{"source": index(record.Obj12), "caster": index(record.Caster16), "target": index(record.Target48), "spell": record.Spell, "level": record.Level, "flag": record.Flag20, "flags88": record.Flags88,
+		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.Flags88,
 			"destination": words(record.Pos2), "timer": record.Frame68, "frame": frame, "positions": positions, "classes": classes, "flags": flags, "buffs": buffs, "netcodes": netcodes,
 			"object_updates": objectUpdates, "update_players": updatePlayers, "player_indices": indices}
 	}
@@ -195,11 +195,11 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 		mutated = true
 		switch m.Action {
 		case "target-b":
-			record.Target48 = objects[3]
+			record.Target = objects[3]
 		case "caster-b":
-			record.Caster16 = objects[0]
+			record.Caster = objects[0]
 		case "caster-nil":
-			record.Caster16 = nil
+			record.Caster = nil
 		case "spell":
 			record.Spell = 43
 		case "destination":

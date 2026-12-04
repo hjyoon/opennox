@@ -193,9 +193,9 @@ func TestSpellCancellationTraversalNative4FCEB0BindsNativePointersAndFields(t *t
 	playerTarget := &server.Object{ObjClass: object.ClassPlayer | object.ClassMonster}
 	nonPlayerTarget := &server.Object{ObjClass: object.ClassMonster}
 	third := &server.DurSpell{}
-	second := &server.DurSpell{Target48: playerTarget, Next: third}
-	first := &server.DurSpell{Target48: nonPlayerTarget, Next: second}
-	decoy := &server.DurSpell{Target48: nonPlayerTarget}
+	second := &server.DurSpell{Target: playerTarget, Next: third}
+	first := &server.DurSpell{Target: nonPlayerTarget, Next: second}
+	decoy := &server.DurSpell{Target: nonPlayerTarget}
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{

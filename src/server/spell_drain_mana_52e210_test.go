@@ -57,7 +57,7 @@ func TestSpellDrainManaClosest52E610WeightedAndBlocked(t *testing.T) {
 func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 	caster, mana := drainManaTestPlayer52E210(types.Ptf(2, 3), 3, 10)
 	target, supply := drainManaTestObelisk52E210(types.Ptf(5, 3), 7)
-	record := &DurSpell{Caster16: caster, Pos: caster.PosVec, Level: 2}
+	record := &DurSpell{Caster: caster, Pos: caster.PosVec, Level: 2}
 	var previous *Object
 	var available = true
 	var events []string
@@ -93,7 +93,7 @@ func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 			events = append(events, "add")
 		},
 		StartRay: func(got *DurSpell) {
-			if got != record || got.Target48 != target {
+			if got != record || got.Target != target {
 				t.Fatal("ray starts with wrong target")
 			}
 			events = append(events, "start")
@@ -120,15 +120,15 @@ func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 	}
 	available = false
 	events = nil
-	if got := SpellDrainManaUpdate52E210(record, rt); got != 1 || previous != nil || record.Target48 != nil ||
+	if got := SpellDrainManaUpdate52E210(record, rt); got != 1 || previous != nil || record.Target != nil ||
 		!reflect.DeepEqual(events, []string{"stop"}) {
-		t.Fatalf("no target = %d, previous %p, target %p, events %v", got, previous, record.Target48, events)
+		t.Fatalf("no target = %d, previous %p, target %p, events %v", got, previous, record.Target, events)
 	}
 }
 
 func TestSpellDrainManaUpdate52E210GlyphDrainsPlayer(t *testing.T) {
 	target, mana := drainManaTestPlayer52E210(types.Ptf(2, 2), 20, 30)
-	record := &DurSpell{Flag20: 1, Pos: types.Ptf(0, 0)}
+	record := &DurSpell{GlyphCastMode: 1, Pos: types.Ptf(0, 0)}
 	var amount int32
 	rt := SpellDrainManaRuntime52E210{
 		Balance:         func(string) float32 { return 10 },

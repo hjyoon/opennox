@@ -16,7 +16,7 @@ type SpellDurationFindActiveTargetHooks4FF2D0[Record, Object comparable] struct 
 // record whose full dword spell ID and non-null target match the requested
 // values. The original loads Flags88's low byte first and gates every later
 // record access: inactive records do not load Spell, spell mismatches do not
-// load Target48, and an exact target match returns without loading Next.
+// load Target, and an exact target match returns without loading Next.
 //
 // First is called exactly once. Every mismatch calls Next with the live
 // current record and follows the returned native-width identity. No record,

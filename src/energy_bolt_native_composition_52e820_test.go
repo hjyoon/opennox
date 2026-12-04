@@ -131,11 +131,11 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 	target.ObjSubClass = 0x10202
 	target.PosVec = types.Ptf(200, 200)
 	previous.PosVec = types.Ptf(220, 200)
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_LIGHTNING), Level: 3, Obj12: source, Caster16: source, Obj24: previous, Target48: target, Pos: source.PosVec, Frame60: 140, Frame68: 0x87654321, Field72: int32(math.Float32bits(.25)), Flags88: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_LIGHTNING), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: target, Pos: source.PosVec, Frame60: 140, Frame68: 0x87654321, Field72: int32(math.Float32bits(.25)), Flags88: 0x77556601}
 	if mode == "glyph-nil-caster" {
-		r.Caster16 = nil
-		r.Flag20 = 1
-		r.Target48 = previous
+		r.Caster = nil
+		r.GlyphCastMode = 1
+		r.Target = previous
 	}
 	if mode == "monster-moved" {
 		source.ObjClass = object.ClassMonster
@@ -171,7 +171,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 		s.spells.duration.durationRayTargets = map[*server.DurSpell]*server.Object{r: previous}
 		wantTypes = append(wantTypes, 11)
 	case "cursor-acquire":
-		r.Target48 = nil
+		r.Target = nil
 		update.CursorTarget = target
 		if !s.IsEnemyTo(source, target) {
 			t.Fatal("cursor enemy prerequisite")
@@ -186,7 +186,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			t.Fatalf("surface distance %g must retain 410-unit center separation", distance)
 		}
 	case "no-target":
-		r.Target48 = nil
+		r.Target = nil
 		s.spells.duration.durationRayTargets = map[*server.DurSpell]*server.Object{r: previous}
 	case "recently-damaged":
 		r.Frame60 = 136
@@ -228,7 +228,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			}
 		}
 	case "no-target":
-		if got := ccall.CallIntPtr(legacy.SpellLightningUpdatePointer_52E850(), r.C()); got != 0 || r.Target48 != nil || s.spells.duration.durationRayTargets[r] != nil {
+		if got := ccall.CallIntPtr(legacy.SpellLightningUpdatePointer_52E850(), r.C()); got != 0 || r.Target != nil || s.spells.duration.durationRayTargets[r] != nil {
 			t.Fatal("no-target ray stop")
 		}
 		wantTypes = []byte{11}
@@ -241,7 +241,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			t.Fatal("glyph completion", got)
 		}
 		wantHP = 197
-		if health.Cur != wantHP || r.Target48 != previous || r.Frame68 != 0x87654321 || r.Field72 != int32(math.Float32bits(.25)) || s.spells.duration.energyBoltSelection.Target != target || s.spells.duration.energyBoltSelection.Mode != 1 || s.spells.duration.durationRayTargets[r] != nil || update.State != 13 {
+		if health.Cur != wantHP || r.Target != previous || r.Frame68 != 0x87654321 || r.Field72 != int32(math.Float32bits(.25)) || s.spells.duration.energyBoltSelection.Target != target || s.spells.duration.energyBoltSelection.Mode != 1 || s.spells.duration.durationRayTargets[r] != nil || update.State != 13 {
 			t.Fatal("glyph actual damage/shared selection/carry/expiry/native links")
 		}
 	default:
@@ -265,7 +265,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 			t.Fatalf("actual allocated ray packet %+v want%x", p, want)
 		}
 	}
-	if r.Obj12 != source || r.Obj24 != previous || r.Flags88 != 0x77556601 || update.Player != info || target.UpdateData != unsafe.Pointer(monster) {
+	if r.Source != source || r.GlyphAnchor != previous || r.Flags88 != 0x77556601 || update.Player != info || target.UpdateData != unsafe.Pointer(monster) {
 		t.Fatal("native links/canaries")
 	}
 	t.Logf("actual C EnergyBolt %s record=%p caster=%p target=%p HP200->%d mana3->%d rays%d startup=true", mode, r, source, target, health.Cur, update.ManaCur, len(packets))

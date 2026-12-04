@@ -26,19 +26,19 @@ type SpellDurationCreateHooks4FEBA0[Record, Object, AcceptArg, Callback comparab
 	BeforeCreate  func()
 	NewRecord     func() Record
 
-	LoadLevelArg   func() int32
-	LoadSecondArg  func() Object
-	StoreSpell     func(Record, uint32)
-	StoreLevel     func(Record, uint32)
-	StoreCaster    func(Record, Object)
-	StoreSource    func(Record, Object)
-	StoreSub108    func(Record, Record)
-	StoreSub104    func(Record, Record)
-	StoreMode      func(Record, uint32)
-	StoreAnchor    func(Record, Object)
-	LoadPositionX  func(Object) float32
-	StorePositionX func(Record, float32)
-	LoadPositionY  func(Object) float32
+	LoadLevelArg         func() int32
+	LoadSecondArg        func() Object
+	StoreSpell           func(Record, uint32)
+	StoreLevel           func(Record, uint32)
+	StoreCaster          func(Record, Object)
+	StoreSource          func(Record, Object)
+	StoreCurrentRayHead  func(Record, Record)
+	StorePreviousRayHead func(Record, Record)
+	StoreMode            func(Record, uint32)
+	StoreAnchor          func(Record, Object)
+	LoadPositionX        func(Object) float32
+	StorePositionX       func(Record, float32)
+	LoadPositionY        func(Object) float32
 
 	LoadAcceptArg  func() AcceptArg
 	StoreField36   func(Record, uint32)
@@ -118,8 +118,8 @@ func SpellDurationCreate4FEBA0[Record, Object, AcceptArg, Callback comparable](
 	h.StoreLevel(record, uint32(level))
 	h.StoreCaster(record, third)
 	h.StoreSource(record, second)
-	h.StoreSub108(record, nilRecord)
-	h.StoreSub104(record, nilRecord)
+	h.StoreCurrentRayHead(record, nilRecord)
+	h.StorePreviousRayHead(record, nilRecord)
 
 	var positionY float32
 	isGlyph := false

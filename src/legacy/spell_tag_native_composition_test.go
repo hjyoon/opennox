@@ -84,7 +84,7 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 	caster := tagNativeCompositionAlloc530160(t, server.Object{TypeInd: 713, ObjClass: object.ClassPlayer})
 	ud := tagNativeCompositionAlloc530160(t, server.PlayerUpdateData{Player: info})
 	caster.UpdateData = unsafe.Pointer(ud)
-	record := tagNativeCompositionAlloc530160(t, server.DurSpell{ID: 0xabcd, Spell: 116, Level: 19, Caster16: caster, Field36: 0x13579bdf, Flags88: 0x77556601})
+	record := tagNativeCompositionAlloc530160(t, server.DurSpell{ID: 0xabcd, Spell: 116, Level: 19, Caster: caster, Field36: 0x13579bdf, Flags88: 0x77556601})
 	type sent struct {
 		index            int
 		packet           []byte
@@ -123,7 +123,7 @@ func TestSpellTagNativeCRealMinimapAndPacket530160(t *testing.T) {
 					t.Fatal("real existing marker")
 				}
 			}
-			record.Target48 = target
+			record.Target = target
 			record.Frame68 = 0x87654321
 			s.SetFrame(0xfffffff0)
 			before := *record

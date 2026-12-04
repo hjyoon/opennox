@@ -3,19 +3,19 @@ package server
 import "github.com/opennox/libs/spell"
 
 type spellDurationCancelNativeDeps4FE9D0 struct {
-	loadCaster        func(*DurSpell) *Object
-	loadClassLowByte  func(*Object) byte
-	loadSpell         func(*DurSpell) uint32
-	loadUpdate        func(*Object) *PlayerUpdateData
-	loadPlayer        func(*PlayerUpdateData) *Player
-	loadPlayerIndex   func(*Player) byte
-	reportSpellStat   func(byte, uint32, byte)
-	loadSub108        func(*DurSpell) *DurSpell
-	loadTarget        func(*DurSpell) *Object
-	stopRay           func(*DurSpell, *Object)
-	loadNext          func(*DurSpell) *DurSpell
-	loadFlagsLowByte  func(*DurSpell) byte
-	storeFlagsLowByte func(*DurSpell, byte)
+	loadCaster         func(*DurSpell) *Object
+	loadClassLowByte   func(*Object) byte
+	loadSpell          func(*DurSpell) uint32
+	loadUpdate         func(*Object) *PlayerUpdateData
+	loadPlayer         func(*PlayerUpdateData) *Player
+	loadPlayerIndex    func(*Player) byte
+	reportSpellStat    func(byte, uint32, byte)
+	loadCurrentRayHead func(*DurSpell) *DurSpell
+	loadTarget         func(*DurSpell) *Object
+	stopRay            func(*DurSpell, *Object)
+	loadNext           func(*DurSpell) *DurSpell
+	loadFlagsLowByte   func(*DurSpell) byte
+	storeFlagsLowByte  func(*DurSpell, byte)
 }
 
 func spellDurationCancelNative4FE9D0(
@@ -28,26 +28,26 @@ func spellDurationCancelNative4FE9D0(
 		*PlayerUpdateData,
 		*Player,
 	]{
-		LoadCaster:        deps.loadCaster,
-		LoadClassLowByte:  deps.loadClassLowByte,
-		LoadSpell:         deps.loadSpell,
-		LoadUpdate:        deps.loadUpdate,
-		LoadPlayer:        deps.loadPlayer,
-		LoadPlayerIndex:   deps.loadPlayerIndex,
-		ReportSpellStat:   deps.reportSpellStat,
-		LoadSub108:        deps.loadSub108,
-		LoadTarget:        deps.loadTarget,
-		StopRay:           deps.stopRay,
-		LoadNext:          deps.loadNext,
-		LoadFlagsLowByte:  deps.loadFlagsLowByte,
-		StoreFlagsLowByte: deps.storeFlagsLowByte,
+		LoadCaster:         deps.loadCaster,
+		LoadClassLowByte:   deps.loadClassLowByte,
+		LoadSpell:          deps.loadSpell,
+		LoadUpdate:         deps.loadUpdate,
+		LoadPlayer:         deps.loadPlayer,
+		LoadPlayerIndex:    deps.loadPlayerIndex,
+		ReportSpellStat:    deps.reportSpellStat,
+		LoadCurrentRayHead: deps.loadCurrentRayHead,
+		LoadTarget:         deps.loadTarget,
+		StopRay:            deps.stopRay,
+		LoadNext:           deps.loadNext,
+		LoadFlagsLowByte:   deps.loadFlagsLowByte,
+		StoreFlagsLowByte:  deps.storeFlagsLowByte,
 	})
 }
 
 func spellDurationCancelServerDeps4FE9D0(sp *SpellsDuration) spellDurationCancelNativeDeps4FE9D0 {
 	return spellDurationCancelNativeDeps4FE9D0{
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadClassLowByte: func(object *Object) byte {
 			return byte(object.ObjClass)
@@ -67,11 +67,11 @@ func spellDurationCancelServerDeps4FE9D0(sp *SpellsDuration) spellDurationCancel
 		reportSpellStat: func(index byte, spellID uint32, status byte) {
 			_ = sp.s.NetReportSpellStat(int(index), spell.ID(spellID), status)
 		},
-		loadSub108: func(record *DurSpell) *DurSpell {
-			return record.Sub108
+		loadCurrentRayHead: func(record *DurSpell) *DurSpell {
+			return record.CurrentRayHead
 		},
 		loadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
 		stopRay: func(record *DurSpell, target *Object) {
 			sp.s.DurationRayStop4FEF90(record, target)

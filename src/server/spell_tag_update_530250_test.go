@@ -12,14 +12,14 @@ func TestSpellTagUpdate530250(t *testing.T) {
 		if got := unsafe.Offsetof(DurSpell{}.Pos); got != 48 {
 			t.Fatalf("Pos offset = %d, want 48", got)
 		}
-		if got := unsafe.Offsetof(DurSpell{}.Target48); got != 72 {
+		if got := unsafe.Offsetof(DurSpell{}.Target); got != 72 {
 			t.Fatalf("Target48 offset = %d, want 72", got)
 		}
 	} else {
 		if got := unsafe.Offsetof(DurSpell{}.Pos); got != 28 {
 			t.Fatalf("Pos offset = %d, want 28", got)
 		}
-		if got := unsafe.Offsetof(DurSpell{}.Target48); got != 48 {
+		if got := unsafe.Offsetof(DurSpell{}.Target); got != 48 {
 			t.Fatalf("Target48 offset = %d, want 48", got)
 		}
 	}
@@ -40,7 +40,7 @@ func TestSpellTagUpdate530250(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			target := &Object{ObjFlags: tc.flags}
-			record := &DurSpell{Target48: target}
+			record := &DurSpell{Target: target}
 			record.Pos.X = 1.725
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 				t.Fatal("expected a target pointer above 4 GiB")
@@ -48,7 +48,7 @@ func TestSpellTagUpdate530250(t *testing.T) {
 			if got := SpellTagUpdate530250(record); got != tc.want {
 				t.Fatalf("got %d, want %d", got, tc.want)
 			}
-			if record.Target48 != target {
+			if record.Target != target {
 				t.Fatal("target identity changed")
 			}
 		})

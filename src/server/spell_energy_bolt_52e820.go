@@ -48,7 +48,7 @@ type SpellEnergyBoltSelection52EC60 struct {
 // SpellEnergyBoltCreate52E820 cancels Chain Lightning for the same caster and
 // emits Lightning's initial point effect. The old C callback read PE32 offsets.
 func SpellEnergyBoltCreate52E820(record *DurSpell, rt SpellEnergyBoltRuntime52E820) int32 {
-	if caster := record.Caster16; caster != nil {
+	if caster := record.Caster; caster != nil {
 		rt.CancelSpell(43, caster)
 	}
 	rt.PointFX(130, record.Pos)
@@ -143,11 +143,11 @@ func energyBoltEnumerate52EC60(caster *Object, point types.Pointf, radius float3
 // ray paths with native record links. Both original PC53 rounding contexts are
 // supported; production supplies the gameplay toward-zero context explicitly.
 func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E820) int32 {
-	if caster := record.Caster16; caster != nil {
+	if caster := record.Caster; caster != nil {
 		if caster.UnitBuffTest4FF350(8) != 0 {
 			return 1
 		}
-	} else if record.Flag20 == 0 {
+	} else if record.GlyphCastMode == 0 {
 		return 1
 	}
 	if rt.Selection == nil {
@@ -155,13 +155,13 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	}
 	radius := energyBoltSpill52E850(energyBoltBalance52E850("LightningRange", rt), rt)
 	s := rt.Selection
-	if record.Flag20 != 0 {
+	if record.GlyphCastMode != 0 {
 		point := record.Pos
 		s.Center, s.Target, s.Nearest, s.Mode = point, nil, energyBoltSpill52E850(float64(radius)*float64(radius), rt), 1
-		energyBoltEnumerate52EC60(record.Caster16, point, radius, rt)
+		energyBoltEnumerate52EC60(record.Caster, point, radius, rt)
 		if s.Target != nil {
 			damage := energyBoltConvert52E850(energyBoltSpill52E850(energyBoltBalance52E850("EnergyBoltGlyphDamage", rt), rt), rt)
-			rt.Damage(s.Target, record.Obj12, damage)
+			rt.Damage(s.Target, record.Source, damage)
 			// The audio object is cached before cast-sound lookup; FX reloads
 			// the shared selected target after the audio callback.
 			target := s.Target
@@ -171,37 +171,37 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 		}
 		return 1
 	}
-	caster := record.Caster16
+	caster := record.Caster
 	if caster != nil && uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
 		return 1
 	}
 	if rt.Frame()-record.Frame60 > 2 {
-		caster = record.Caster16
+		caster = record.Caster
 		if caster.HealthData != nil && rt.Frame()-caster.DamageFrame <= 1 {
 			return 1
 		}
 	}
-	if target := record.Target48; target != nil {
-		if uint32(target.ObjFlags)&0x8020 != 0 || !rt.InFront(record.Caster16, target) ||
-			energyBoltDistance52E850(record.Target48, record.Caster16, rt) > float64(radius) || !rt.CanInteract(record.Caster16, record.Target48) {
-			record.Target48 = nil
+	if target := record.Target; target != nil {
+		if uint32(target.ObjFlags)&0x8020 != 0 || !rt.InFront(record.Caster, target) ||
+			energyBoltDistance52E850(record.Target, record.Caster, rt) > float64(radius) || !rt.CanInteract(record.Caster, record.Target) {
+			record.Target = nil
 		}
 	}
-	if record.Target48 == nil {
-		caster = record.Caster16
+	if record.Target == nil {
+		caster = record.Caster
 		if uint8(caster.ObjClass)&4 != 0 {
-			if cursor := caster.UpdateDataPlayer().CursorTarget; cursor != nil && rt.IsEnemy(caster, cursor) && !(energyBoltDistance52E850(record.Caster16, cursor, rt) > float64(radius)) {
-				record.Target48 = cursor
+			if cursor := caster.UpdateDataPlayer().CursorTarget; cursor != nil && rt.IsEnemy(caster, cursor) && !(energyBoltDistance52E850(record.Caster, cursor, rt) > float64(radius)) {
+				record.Target = cursor
 			}
 		}
-		if record.Target48 == nil {
-			caster = record.Caster16
+		if record.Target == nil {
+			caster = record.Caster
 			s.Mode, s.Target, s.Center, s.Nearest = 0, nil, caster.PosVec, energyBoltSpill52E850(float64(radius)*float64(radius), rt)
 			energyBoltEnumerate52EC60(caster, caster.PosVec, radius, rt)
-			record.Target48 = s.Target
+			record.Target = s.Target
 		}
 	}
-	if record.Target48 == nil {
+	if record.Target == nil {
 		if previous := rt.LoadRayTarget(record); previous != nil {
 			rt.StopRay(record, previous)
 			rt.StoreRayTarget(record, nil)
@@ -213,7 +213,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	carry := math.Float32frombits(uint32(record.Field72))
 	value := energyBoltSpill52E850(energyBoltAdd52E850(energyBoltBalanceLevel52E850(record.Level-1, rt), float64(carry), rt), rt)
 	damage := energyBoltConvert52E850(value, rt)
-	target, previous := record.Target48, rt.LoadRayTarget(record)
+	target, previous := record.Target, rt.LoadRayTarget(record)
 	record.Field72 = int32(math.Float32bits(energyBoltSpill52E850(energyBoltAdd52E850(float64(value), -float64(damage), rt), rt)))
 	if target != previous {
 		if previous != nil {
@@ -221,29 +221,29 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 		}
 		rt.StartRay(record)
 	}
-	rt.Damage(record.Target48, record.Caster16, energyBoltConvert52E850(value, rt))
-	if uint32(record.Target48.ObjFlags)&0x8020 != 0 {
-		rt.PointFX(130, record.Target48.PosVec)
+	rt.Damage(record.Target, record.Caster, energyBoltConvert52E850(value, rt))
+	if uint32(record.Target.ObjFlags)&0x8020 != 0 {
+		rt.PointFX(130, record.Target.PosVec)
 	}
-	rt.StoreRayTarget(record, record.Target48)
-	if caster = record.Caster16; uint8(caster.ObjClass)&4 != 0 {
+	rt.StoreRayTarget(record, record.Target)
+	if caster = record.Caster; uint8(caster.ObjClass)&4 != 0 {
 		rt.SetPlayerState(caster, 10)
 	}
 	period := rt.TickRate() / 3
 	if rt.Frame()%period == 0 {
-		rt.Audio(32, record.Caster16)
-		rt.Audio(32, record.Target48)
+		rt.Audio(32, record.Caster)
+		rt.Audio(32, record.Target)
 	}
 	search := energyBoltConvert52E850(energyBoltSpill52E850(energyBoltBalance52E850("LightningSearchTime", rt), rt), rt)
 	record.Frame68 = rt.Frame() + uint32(search)
-	if caster = record.Caster16; uint8(caster.ObjClass)&4 != 0 {
+	if caster = record.Caster; uint8(caster.ObjClass)&4 != 0 {
 		rt.SetPlayerState(caster, 10)
-		rt.ManaSub(record.Caster16, 1)
-		if UnitCurrentMana_4EEC80(record.Caster16) == 0 {
+		rt.ManaSub(record.Caster, 1)
+		if UnitCurrentMana_4EEC80(record.Caster) == 0 {
 			return 1
 		}
 	}
-	if uint32(record.Target48.ObjFlags)&0x8000 != 0 {
+	if uint32(record.Target.ObjFlags)&0x8000 != 0 {
 		record.Frame68 = rt.Frame() + 1
 	}
 	return 0

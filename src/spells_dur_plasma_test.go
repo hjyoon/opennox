@@ -42,11 +42,11 @@ func TestSpellsDurationPlasmaCreateNativeDispatch(t *testing.T) {
 	// violation can terminate the process. Then exercise the actual dispatcher.
 	assertPlasmaNativeDispatch(t, "callCreate4FEBA0", "SpellPlasmaCreate531580")
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
-	r := &server.DurSpell{Field72: -1, Field76: 999, Target48: &server.Object{}}
+	r := &server.DurSpell{Field72: -1, Field76: 999, Target: &server.Object{}}
 	if got := sp.callCreate4FEBA0(legacy.SpellPlasmaCreatePointer_531580(), r); got != 0 {
 		t.Fatal(got)
 	}
-	if r.Field72 != 0 || r.Field76 != 0 || r.Target48 != nil {
+	if r.Field72 != 0 || r.Field76 != 0 || r.Target != nil {
 		t.Fatal("native record initialization missing")
 	}
 }

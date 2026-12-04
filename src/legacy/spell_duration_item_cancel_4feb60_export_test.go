@@ -59,11 +59,11 @@ func TestItemCancelDurSpellsExport4FEB60PreservesNativePointers(t *testing.T) {
 	item.ObjClass = object.Class(0x1000)
 	item.ObjSubClass = object.SubClass(0x40000 | 0x4000000)
 	record43.Spell = 43
-	record43.Caster16 = owner
+	record43.Caster = owner
 	record43.Flags88 = 0x12345620
 	record43.Next = record59
 	record59.Spell = 59
-	record59.Caster16 = owner
+	record59.Caster = owner
 	record59.Flags88 = 0x89abcdee
 	srv.Spells.Dur.List = record43
 	requireItemCancelDurSpellsLegacyPointers4FEB60(t,

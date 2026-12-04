@@ -89,8 +89,8 @@ func spellTagDestroy530270[Record, Object comparable](record Record, h spellTagH
 
 func spellTagServerHooks530160(s *Server) spellTagHooks530160[*DurSpell, *Object] {
 	return spellTagHooks530160[*DurSpell, *Object]{
-		loadCaster: func(record *DurSpell) *Object { return record.Caster16 },
-		loadTarget: func(record *DurSpell) *Object { return record.Target48 },
+		loadCaster: func(record *DurSpell) *Object { return record.Caster },
+		loadTarget: func(record *DurSpell) *Object { return record.Target },
 		loadClass:  func(obj *Object) byte { return byte(obj.ObjClass) },
 		loadFlags:  func(obj *Object) uint32 { return uint32(obj.ObjFlags) },
 		capturePlayerIndex: func(obj *Object) func() int32 {

@@ -26,10 +26,10 @@ func TestSpellDurationCancelOffensive4FF310NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
-		{"Caster16", unsafe.Offsetof(DurSpell{}.Caster16), wantCaster},
+		{"Caster16", unsafe.Offsetof(DurSpell{}.Caster), wantCaster},
 		{"Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
 		{"Spell width", unsafe.Sizeof(DurSpell{}.Spell), 4},
-		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster16), unsafe.Sizeof(uintptr(0))},
+		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster), unsafe.Sizeof(uintptr(0))},
 		{"Next width", unsafe.Sizeof(DurSpell{}.Next), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {
@@ -147,10 +147,10 @@ func TestSpellDurationCancelOffensive4FF310ServerBinding(t *testing.T) {
 		}
 	}
 
-	recordA.Caster16, recordA.Spell, recordA.Flags88, recordA.Next = other, 31, 0x11111100, recordB
-	recordB.Caster16, recordB.Spell, recordB.Flags88, recordB.Next = caster, 32, 0x22222200, recordC
-	recordC.Caster16, recordC.Spell, recordC.Flags88, recordC.Next = caster, 31, 0xa1b2c300, recordD
-	recordD.Caster16, recordD.Spell, recordD.Flags88 = caster, unsignedHighSpell, 0x44444400
+	recordA.Caster, recordA.Spell, recordA.Flags88, recordA.Next = other, 31, 0x11111100, recordB
+	recordB.Caster, recordB.Spell, recordB.Flags88, recordB.Next = caster, 32, 0x22222200, recordC
+	recordC.Caster, recordC.Spell, recordC.Flags88, recordC.Next = caster, 31, 0xa1b2c300, recordD
+	recordD.Caster, recordD.Spell, recordD.Flags88 = caster, unsignedHighSpell, 0x44444400
 	srv.Spells.Dur.List = recordA
 
 	srv.Spells.Dur.SpellDurationCancelOffensive4FF310(caster)

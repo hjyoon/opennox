@@ -20,7 +20,7 @@ type SpellDurationCancelOffensiveHooks4FF310[Record, Object comparable] struct {
 // traversal and short-circuit order. The list head is loaded before the
 // caster argument, so an empty list returns without reading that argument.
 // On a non-empty list the requested caster identity is cached once. For each
-// record, Caster16 is loaded before Next, and Next is snapshotted before any
+// record, Caster is loaded before Next, and Next is snapshotted before any
 // comparison or callback. A caster mismatch skips both Spell and callbacks.
 // A match passes the complete signed dword spell ID to the flags callback and
 // cancels the current record only when AL has bit 0x20 set; upper return bytes

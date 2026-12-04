@@ -9,7 +9,7 @@ import (
 
 func TestShieldCallbacksUseNativeDurationAndObjectLayouts(t *testing.T) {
 	target := &server.Object{ObjClass: 4}
-	sp := &server.DurSpell{Level: 3, Target48: target}
+	sp := &server.DurSpell{Level: 3, Target: target}
 	var events []string
 	deps := shieldNativeDeps52F5A0{
 		balance: func(key string, index int) float64 {

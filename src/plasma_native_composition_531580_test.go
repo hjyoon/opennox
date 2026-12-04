@@ -164,7 +164,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	previous.PosVec = types.Ptf(220, 200)
 	wand.ObjSubClass = 0x4000000
 	wand.UseData.Ptr = unsafe.Pointer(data)
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Obj12: source, Caster16: source, Obj24: previous, Pos: source.PosVec, Frame68: 0x87654321, Flags88: 0x77556601, Field76: 99}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Pos: source.PosVec, Frame68: 0x87654321, Flags88: 0x77556601, Field76: 99}
 	type sent struct {
 		packet                              []byte
 		recipient, remove, sequence, result int
@@ -193,7 +193,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	if got := ccall.CallIntPtr(legacy.SpellPlasmaCreatePointer_531580(), r.C()); got != wantCreate {
 		t.Fatalf("actual C create=%d", got)
 	}
-	if r.Target48 != nil || r.Field76 != 0 || r.Field72 != 0 {
+	if r.Target != nil || r.Field76 != 0 || r.Field72 != 0 {
 		t.Fatal("create record initialization")
 	}
 	if mode == "player-no-weapon" || mode == "monster-moved" {
@@ -207,7 +207,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	wantCharge := uint8(3)
 	wantRayTypes := []byte{}
 	damage := uint16(1)
-	r.Target48 = target
+	r.Target = target
 	switch mode {
 	case "hecubah-retained":
 		target.TypeInd = uint16(s.Types.IndByID("Hecubah"))
@@ -216,7 +216,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 		rt.StoreRayTarget(r, previous)
 		wantRayTypes = append(wantRayTypes, 8)
 	case "cursor-acquire":
-		r.Target48 = nil
+		r.Target = nil
 		update.CursorTarget = target
 		if !s.IsEnemyTo(source, target) {
 			t.Fatal("production cursor enemy prerequisite")
@@ -229,7 +229,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 			t.Fatal("production facing grace prerequisite")
 		}
 	case "no-target":
-		r.Target48 = nil
+		r.Target = nil
 		rt.StoreRayTarget(r, previous)
 	case "monster-moved":
 		r.Pos.X -= 10
@@ -257,7 +257,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 			}
 		}
 	case "grace-expiry", "no-target":
-		if got := ccall.CallIntPtr(legacy.SpellPlasmaUpdatePointer_531600(), r.C()); got != 0 || r.Target48 != nil || rt.LoadRayTarget(r) != nil {
+		if got := ccall.CallIntPtr(legacy.SpellPlasmaUpdatePointer_531600(), r.C()); got != 0 || r.Target != nil || rt.LoadRayTarget(r) != nil {
 			t.Fatal("actual no-target stop")
 		}
 		wantRayTypes = []byte{8}
@@ -299,7 +299,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	if mode == "player-no-weapon" || mode == "monster-moved" {
 		wantFlags |= 4
 	}
-	if data.Flags != wantFlags || data.Charge != wantCharge || data.MaxCharge != 4 || r.Obj12 != source || r.Obj24 != previous || update.Player != info || wand.UseData.Ptr != unsafe.Pointer(data) {
+	if data.Flags != wantFlags || data.Charge != wantCharge || data.MaxCharge != 4 || r.Source != source || r.GlyphAnchor != previous || update.Player != info || wand.UseData.Ptr != unsafe.Pointer(data) {
 		t.Fatal("destroy flags/charge/native links")
 	}
 	t.Logf("actual C Plasma %s record=%p caster=%p target=%p wand=%p HP200->%d charge3->%d rays%d native lifetime cleanup verified", mode, r, source, target, wand, health.Cur, data.Charge, len(packets))

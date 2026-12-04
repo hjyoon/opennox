@@ -23,7 +23,7 @@ func shieldRoundNative52F5A0(value float64) int32 {
 }
 
 func shieldCreateNative52F5A0(sp *server.DurSpell, deps shieldNativeDeps52F5A0) int {
-	target := sp.Target48
+	target := sp.Target
 	if target == nil || target.ObjFlags&0x8020 != 0 ||
 		target.ObjClass&2 != 0 && target.ObjSubClass&4 != 0 ||
 		target.ObjClass&6 == 0 {
@@ -38,17 +38,17 @@ func shieldCreateNative52F5A0(sp *server.DurSpell, deps shieldNativeDeps52F5A0) 
 }
 
 func shieldUpdateNative52F650(sp *server.DurSpell) int {
-	if sp.Target48 == nil || sp.Target48.ObjFlags&0x8020 != 0 {
+	if sp.Target == nil || sp.Target.ObjFlags&0x8020 != 0 {
 		return 1
 	}
 	return 0
 }
 
 func shieldDestroyNative52F670(sp *server.DurSpell, deps shieldNativeDeps52F5A0) int {
-	if sp.Target48 == nil {
+	if sp.Target == nil {
 		return 0
 	}
-	return deps.off(sp.Target48, 26)
+	return deps.off(sp.Target, 26)
 }
 
 func shieldNativeDeps() shieldNativeDeps52F5A0 {

@@ -38,7 +38,7 @@ func spellDurationFindActiveTargetServerDeps4FF2D0(
 			return int32(record.Spell)
 		},
 		loadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
 		loadNext: SpellDurationNextNative4FE940,
 	}

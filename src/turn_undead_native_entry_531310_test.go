@@ -68,7 +68,7 @@ func TestTurnUndeadNextPublicEntryNativeRecordProbe531310(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: 0x66, Level: 3, Obj12: source, Caster16: source, Obj24: source, Target48: source, Field72: 0x55aa, Pos: types.Ptf(100, 200), Frame68: 0x87654321, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: 0x66, Level: 3, Source: source, Caster: source, GlyphAnchor: source, Target: source, Field72: 0x55aa, Pos: types.Ptf(100, 200), Frame68: 0x87654321, Flags88: 0x77556601}
 	if !s.Objs.InitHigh(8) {
 		t.Fatal("native allocator initialization")
 	}

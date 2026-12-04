@@ -23,7 +23,7 @@ type SpellMoonglowRuntime531A00 struct {
 //go:noinline
 func SpellMoonglowCreate531A00(record *DurSpell, runtime SpellMoonglowRuntime531A00) int32 {
 	duration := int16(playerReadValuesRound4EEDC0(shapeBoxSpill428270(runtime.EnchantmentDuration())))
-	target := record.Target48
+	target := record.Target
 	if target == nil || uint32(target.ObjFlags)&0x8020 != 0 {
 		return 1
 	}
@@ -36,7 +36,7 @@ func SpellMoonglowCreate531A00(record *DurSpell, runtime SpellMoonglowRuntime531
 	if visual == nil {
 		return 1
 	}
-	target = record.Target48
+	target = record.Target
 	player := target.ControllingPlayer()
 	point := types.Pointf{X: 2944, Y: 2944}
 	if player.StatusFlags&0x10 != 0 {
@@ -44,7 +44,7 @@ func SpellMoonglowCreate531A00(record *DurSpell, runtime SpellMoonglowRuntime531
 		point.Y = shapeBoxSpill428270(float64(int32(player.CursorVec.Y)))
 	}
 	runtime.CreateAt(visual, target, point)
-	runtime.ApplyBuff(record.Target48, ENCHANT_MOONGLOW, duration, int8(record.Level))
+	runtime.ApplyBuff(record.Target, ENCHANT_MOONGLOW, duration, int8(record.Level))
 	return 0
 }
 
@@ -53,7 +53,7 @@ func SpellMoonglowCreate531A00(record *DurSpell, runtime SpellMoonglowRuntime531
 //
 //go:noinline
 func SpellMoonglowDestroy531AF0(record *DurSpell, runtime SpellMoonglowRuntime531A00) {
-	target := record.Target48
+	target := record.Target
 	if target == nil {
 		return
 	}
@@ -65,5 +65,5 @@ func SpellMoonglowDestroy531AF0(record *DurSpell, runtime SpellMoonglowRuntime53
 		runtime.DelayedDelete(visual)
 	}
 	runtime.StoreVisual(record, nil)
-	runtime.BuffOff(record.Target48, ENCHANT_MOONGLOW)
+	runtime.BuffOff(record.Target, ENCHANT_MOONGLOW)
 }

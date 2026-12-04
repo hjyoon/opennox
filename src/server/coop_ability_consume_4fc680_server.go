@@ -18,7 +18,7 @@ func coopAbilityConsumeNative4FC680(s *Server, deps coopAbilityConsumeNativeDeps
 		loadCoopFlag: func() int32 {
 			return deps.gameFlag(coopAbilityModeFlag4FC680)
 		},
-		loadFlag20: func() int32 {
+		loadGlyphCastMode: func() int32 {
 			return deps.gameFlag(coopAbilityStopFlag4FC680)
 		},
 		loadState:       s.CoopAbilityState4FC670,

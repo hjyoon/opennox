@@ -52,7 +52,7 @@ func TestSpellDurationDestroy4FEDA0NativeLayouts(t *testing.T) {
 		t.Fatalf("unsupported pointer size %d", ptrSize)
 	}
 	got := layout{
-		durCaster:    unsafe.Offsetof(DurSpell{}.Caster16),
+		durCaster:    unsafe.Offsetof(DurSpell{}.Caster),
 		durDestroy:   unsafe.Offsetof(DurSpell{}.Destroy),
 		objectClass:  unsafe.Offsetof(Object{}.ObjClass),
 		objectUpdate: unsafe.Offsetof(Object{}.UpdateData),
@@ -68,7 +68,7 @@ func TestSpellDurationDestroy4FEDA0NativeLayouts(t *testing.T) {
 		want uintptr
 	}{
 		{"DurSpell.Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
-		{"DurSpell caster pointer width", unsafe.Sizeof(DurSpell{}.Caster16), ptrSize},
+		{"DurSpell caster pointer width", unsafe.Sizeof(DurSpell{}.Caster), ptrSize},
 		{"DurSpell callback pointer width", unsafe.Sizeof(DurSpell{}.Destroy), ptrSize},
 		{"Object.ObjClass width", unsafe.Sizeof(Object{}.ObjClass), 4},
 		{"PlayerState width", unsafe.Sizeof(PlayerState(0)), 1},
@@ -92,9 +92,9 @@ func TestSpellDurationDestroyNative4FEDA0PreservesPointersAndLiveReloads(t *test
 	casterC := new(Object)
 	callbackA, callbackB := new(byte), new(byte)
 	record := &DurSpell{
-		Spell:    0x8000002b,
-		Caster16: casterA,
-		Destroy:  unsafe.Pointer(callbackA),
+		Spell:   0x8000002b,
+		Caster:  casterA,
+		Destroy: unsafe.Pointer(callbackA),
 	}
 	requireSpellDurationDestroyNativePointers4FEDA0(t,
 		unsafe.Pointer(player), unsafe.Pointer(update), unsafe.Pointer(casterA),
@@ -109,7 +109,7 @@ func TestSpellDurationDestroyNative4FEDA0PreservesPointersAndLiveReloads(t *test
 			if spellID != math.MinInt32+43 || selector != 2 {
 				t.Fatalf("spell/selector = %d/%d, want %d/2", spellID, selector, int32(math.MinInt32+43))
 			}
-			record.Caster16 = casterC
+			record.Caster = casterC
 			return -123
 		},
 		audioEvent: func(id int32, caster *Object, kind, code int32) {
@@ -125,14 +125,14 @@ func TestSpellDurationDestroyNative4FEDA0PreservesPointersAndLiveReloads(t *test
 				t.Fatalf("destroy args = %p/%p, want %p/%p", callback, gotRecord, callbackB, record)
 			}
 			record.Destroy = unsafe.Pointer(callbackA)
-			record.Caster16 = casterB
+			record.Caster = casterB
 		},
 		abilityActive: func(caster *Object, ability int32) int32 {
 			events = append(events, "ability")
 			if caster != casterB || ability != 1 {
 				t.Fatalf("ability args = %p/%d, want %p/1", caster, ability, casterB)
 			}
-			record.Caster16 = casterC
+			record.Caster = casterC
 			return 0
 		},
 		setPlayerState: func(caster *Object, state int32) {
@@ -173,7 +173,7 @@ func TestSpellDurationDestroyNative4FEDA0PreservesPointersAndLiveReloads(t *test
 
 func TestSpellDurationDestroyNative4FEDA0MonsterUsesLiveSpell(t *testing.T) {
 	caster := &Object{ObjClass: object.Class(0xffffff82)}
-	record := &DurSpell{Spell: 31, Caster16: caster}
+	record := &DurSpell{Spell: 31, Caster: caster}
 	var cancelledSpell int32
 	spellDurationDestroyNative4FEDA0(record, spellDurationDestroyNativeDeps4FEDA0{
 		spellAudio: func(spellID, selector int32) int32 {
@@ -211,7 +211,7 @@ func TestSpellDurationDestroyNative4FEDA0MonsterUsesLiveSpell(t *testing.T) {
 func TestSpellDurationDestroyNative4FEDA0NilPlayerFaults(t *testing.T) {
 	update := new(PlayerUpdateData)
 	record := &DurSpell{
-		Caster16: &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)},
+		Caster: &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)},
 	}
 	defer func() {
 		if got := recover(); got == nil {
@@ -261,7 +261,7 @@ func TestSpellDurationDestroy4FEDA0ServerBinding(t *testing.T) {
 		t.Fatal("duration allocator returned nil")
 	}
 	record.Spell = 31
-	record.Caster16 = unit
+	record.Caster = unit
 	record.Destroy = unsafe.Pointer(callback)
 	srv.Spells.Dur.SpellDurationInsert4FED40(record)
 	requireSpellDurationDestroyNativePointers4FEDA0(t,

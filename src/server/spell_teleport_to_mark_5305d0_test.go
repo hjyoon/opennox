@@ -45,7 +45,7 @@ func TestSpellTeleportToMarkCreate5305D0(t *testing.T) {
 		{"coop", true, 102},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_2), Level: 3, Obj12: source}
+			record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_2), Level: 3, Source: source}
 			rt := SpellTeleportToMarkRuntime5305D0{
 				CoopMode: func() bool { return tc.coop },
 				Frame:    func() uint32 { return 100 },
@@ -61,7 +61,7 @@ func TestSpellTeleportToMarkCreate5305D0(t *testing.T) {
 			}
 		})
 	}
-	if got := SpellTeleportToMarkCreate5305D0(&DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_1), Obj12: source}, SpellTeleportToMarkRuntime5305D0{}); got != 1 {
+	if got := SpellTeleportToMarkCreate5305D0(&DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_1), Source: source}, SpellTeleportToMarkRuntime5305D0{}); got != 1 {
 		t.Fatalf("missing mark create = %d", got)
 	}
 	if got := SpellTeleportToMarkCreate5305D0(&DurSpell{}, SpellTeleportToMarkRuntime5305D0{}); got != 1 {
@@ -75,8 +75,8 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 	data.TeleportMarkers[2] = marker
 	data.TeleportMarkerCharges = uint32(1) << 16
 	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(10, 20)}
-	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_3), Obj12: player,
-		Caster16: player, Target48: player, Frame68: 101,
+	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_3), Source: player,
+		Caster: player, Target: player, Frame68: 101,
 		Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 	wakeData := &TeleportWakeCollideData{}
 	wake := &Object{CollideData: unsafe.Pointer(wakeData)}
@@ -163,8 +163,8 @@ func TestSpellTeleportToMarkUpdate530650OtherInvisible(t *testing.T) {
 	data.TeleportMarkerCharges = 2 << 8
 	source := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data)}
 	target := &Object{PosVec: types.Ptf(10, 20), Buffs: 1 << ENCHANT_INVISIBLE}
-	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_OTHER_TO_MARK_2), Obj12: source,
-		Caster16: source, Target48: target, Flag20: 1, Frame68: 101}
+	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_OTHER_TO_MARK_2), Source: source,
+		Caster: source, Target: target, GlyphCastMode: 1, Frame68: 101}
 	var audioCount, attributionCount int
 	rt := SpellTeleportToMarkRuntime5305D0{
 		Frame:     func() uint32 { return 100 },
@@ -208,12 +208,12 @@ func TestSpellTeleportToMarkUpdate530650Gates(t *testing.T) {
 		record DurSpell
 		want   int32
 	}{
-		{"nil source", DurSpell{Target48: target}, 1},
-		{"dead source", DurSpell{Obj12: &Object{ObjFlags: object.FlagDead}, Target48: target}, 1},
-		{"nil target", DurSpell{Obj12: source}, 1},
-		{"destroyed target", DurSpell{Obj12: source, Target48: &Object{ObjFlags: object.FlagDestroyed}}, 1},
-		{"other without mode", DurSpell{Obj12: source, Target48: target}, 1},
-		{"wrong frame", DurSpell{Obj12: source, Target48: target, Flag20: 1, Frame68: 103}, 0},
+		{"nil source", DurSpell{Target: target}, 1},
+		{"dead source", DurSpell{Source: &Object{ObjFlags: object.FlagDead}, Target: target}, 1},
+		{"nil target", DurSpell{Source: source}, 1},
+		{"destroyed target", DurSpell{Source: source, Target: &Object{ObjFlags: object.FlagDestroyed}}, 1},
+		{"other without mode", DurSpell{Source: source, Target: target}, 1},
+		{"wrong frame", DurSpell{Source: source, Target: target, GlyphCastMode: 1, Frame68: 103}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := SpellTeleportToMarkUpdate530650(&tc.record,
@@ -224,7 +224,7 @@ func TestSpellTeleportToMarkUpdate530650Gates(t *testing.T) {
 	}
 	target.Buffs = 1 << ENCHANT_ANCHORED
 	var heard bool
-	if got := SpellTeleportToMarkUpdate530650(&DurSpell{Obj12: source, Target48: target, Flag20: 1, Frame68: 101},
+	if got := SpellTeleportToMarkUpdate530650(&DurSpell{Source: source, Target: target, GlyphCastMode: 1, Frame68: 101},
 		SpellTeleportToMarkRuntime5305D0{
 			Frame: func() uint32 { return 100 },
 			Audio: func(id sound.ID, obj *Object, kind int, code uint32) {

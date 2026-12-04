@@ -33,7 +33,7 @@ func (w *durationRayWorld4FEF90) startHooks4FF130() DurationRayStartHooks4FF130[
 			w.observe(fmt.Sprintf("target:%s=%s", durationRayRecordName4FEF90(record), durationRayObjectName4FEF90(value)))
 			return value
 		},
-		LoadSub108: func(record uint64) uint64 {
+		LoadCurrentRayHead: func(record uint64) uint64 {
 			value := w.records[record].sub108
 			w.observe(fmt.Sprintf("sub108:%s=%s", durationRayRecordName4FEF90(record), durationRayRecordName4FEF90(value)))
 			return value

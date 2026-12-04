@@ -58,10 +58,10 @@ func TestSpellDurationFreeRecursiveExport4FE980PreservesNativeTreeAndReuseOrder(
 			t.Fatalf("%s pointer = %p, want native address above 4 GiB", name, record)
 		}
 	}
-	root.Sub108 = sub108A
-	root.Sub104 = sub104
+	root.CurrentRayHead = sub108A
+	root.PreviousRayHead = sub104
 	sub108A.Next = sub108B
-	sub108A.Sub108 = grandchild
+	sub108A.CurrentRayHead = grandchild
 
 	spellDurationFreeRecursiveExportCall4FE980(unsafe.Pointer(root))
 

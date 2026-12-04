@@ -24,10 +24,10 @@ func e2eReadMonsterQuickbarSwapTarget(frame, castFrame uint32, unit *server.Obje
 		return e2eMonsterQuickbarSwapTarget{}, false
 	}
 	for record, reads := head, 0; record != nil && reads < 4096; record, reads = record.Next, reads+1 {
-		if record.Spell != uint32(spell.SPELL_SWAP) || record.Caster16 != unit || record.Frame60-castFrame > frame-castFrame {
+		if record.Spell != uint32(spell.SPELL_SWAP) || record.Caster != unit || record.Frame60-castFrame > frame-castFrame {
 			continue
 		}
-		target := record.Target48
+		target := record.Target
 		if target == nil || !target.Class().Has(object.ClassMonster) || target.HealthData == nil || target.HealthData.Cur == 0 ||
 			target.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 			continue

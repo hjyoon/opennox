@@ -86,8 +86,8 @@ func TestItemCancelDurSpells4FEB60ServerBinding(t *testing.T) {
 		ObjSubClass: object.SubClass(itemCancelDurSpellsSpell43Bit4FEB60 |
 			itemCancelDurSpellsSpell59Bit4FEB60),
 	}
-	record43 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), Caster16: owner, Flags88: 0x12345620}
-	record59 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell59ID4FEB60), Caster16: owner, Flags88: 0x89abcdee}
+	record43 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), Caster: owner, Flags88: 0x12345620}
+	record59 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell59ID4FEB60), Caster: owner, Flags88: 0x89abcdee}
 	record43.Next = record59
 	durations := SpellsDuration{List: record43}
 	requireItemCancelDurSpellsNativePointers4FEB60(t,

@@ -3311,7 +3311,7 @@ func (sc *e2eScenario) ArmOvalShield(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_OVAL_SHIELD) ||
-			record.Caster16 != player || record.Target48 != player ||
+			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellOvalShieldCreatePointer_531490() || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
 			record.Destroy != legacy.SpellOvalShieldDestroyPointer_531560() ||
 			!player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
@@ -3319,7 +3319,7 @@ func (sc *e2eScenario) ArmOvalShield(name string) {
 				player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD)))
 			return
 		}
-		// The Linux SIGSEGV interpreted the old PE32 Target48 offset as this
+		// The Linux SIGSEGV interpreted the old PE32 Target offset as this
 		// binary32 coordinate, then dereferenced 0x3fdcccdc. The target stays
 		// valid at the native-width field while real game ticks call Update.
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
@@ -3327,7 +3327,7 @@ func (sc *e2eScenario) ArmOvalShield(name string) {
 		e2e.ovalShieldRecord = record
 		e2e.ovalShieldFrameBefore = noxServer.Frame()
 		e2eLog.Printf("OVAL SHIELD ARMED: record=%p target=%p update=%p pos-bits=%#x frame=%d buff=%#x",
-			record, record.Target48, record.Update, math.Float32bits(record.Pos.X), e2e.ovalShieldFrameBefore, player.Buffs)
+			record, record.Target, record.Update, math.Float32bits(record.Pos.X), e2e.ovalShieldFrameBefore, player.Buffs)
 	})
 }
 
@@ -3348,11 +3348,11 @@ func (sc *e2eScenario) AssertOvalShieldUpdate(name string) {
 				record, e2e.ovalShieldFrameBefore, noxServer.Frame()))
 			return
 		}
-		if record.Target48 != player || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
+		if record.Target != player || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
 			math.Float32bits(record.Pos.X) != 0x3fdccccc || record.Flags88&1 != 0 ||
 			!player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
 			e2eError(fmt.Errorf("OVAL SHIELD update state: found=%t record=%p target=%p flags=%#x pos-bits=%#x buff=%t",
-				found, record, record.Target48, record.Flags88, math.Float32bits(record.Pos.X),
+				found, record, record.Target, record.Flags88, math.Float32bits(record.Pos.X),
 				player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD)))
 			return
 		}
@@ -3381,7 +3381,7 @@ func (sc *e2eScenario) AssertShieldDamage(name string) {
 		}
 		var record *server.DurSpell
 		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
-			if cur.Spell == uint32(spell.SPELL_SHIELD) && cur.Target48 == player {
+			if cur.Spell == uint32(spell.SPELL_SHIELD) && cur.Target == player {
 				record = cur
 				break
 			}
@@ -3440,8 +3440,8 @@ func (sc *e2eScenario) ArmChannelLife(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_CHANNEL_LIFE) ||
-			record.Caster16 != player || record.Target48 != player ||
-			record.Flag20 != 0 || record.Update != legacy.SpellChannelLifeUpdatePointer_52F460() {
+			record.Caster != player || record.Target != player ||
+			record.GlyphCastMode != 0 || record.Update != legacy.SpellChannelLifeUpdatePointer_52F460() {
 			e2eError(fmt.Errorf("CHANNEL LIFE creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -3469,7 +3469,7 @@ func (sc *e2eScenario) AssertChannelLifeUpdate(name string) {
 			}
 		}
 		update := player.UpdateDataPlayer()
-		if !found || record.Target48 != player || record.Caster16 != player ||
+		if !found || record.Target != player || record.Caster != player ||
 			record.Update != legacy.SpellChannelLifeUpdatePointer_52F460() || math.Float32bits(record.Pos.X) != 0x3fdccccc ||
 			player.HealthData.Cur >= e2e.channelLifeHP || update.ManaCur == 0 {
 			e2eError(fmt.Errorf("CHANNEL LIFE update state: found=%t record=%p hp=%d->%d mana=%d/%d pos-bits=%#x",
@@ -3500,7 +3500,7 @@ func (sc *e2eScenario) ArmFirewalk(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_FIREWALK) ||
-			record.Target48 != player || record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
+			record.Target != player || record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
 			record.Frame60 != record.Frame64 {
 			e2eError(fmt.Errorf("FIREWALK creation state: record=%p player=%p", record, player))
 			return
@@ -3526,13 +3526,13 @@ func (sc *e2eScenario) AssertFirewalkUpdate(name string) {
 				break
 			}
 		}
-		if !found || record.Target48 != player || record.Frame64 != record.Frame60+1 ||
+		if !found || record.Target != player || record.Frame64 != record.Frame60+1 ||
 			record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
 			math.Float32bits(record.Pos.X) != 0x3fdccccc ||
 			math.Float32frombits(uint32(record.Field72)) != player.PosVec.X ||
 			math.Float32frombits(uint32(record.Field76)) != player.PosVec.Y {
 			e2eError(fmt.Errorf("FIREWALK update state: found=%t record=%p target=%p frame=%d/%d pos-bits=%#x previous=(%g,%g) player=%v",
-				found, record, record.Target48, record.Frame60, record.Frame64,
+				found, record, record.Target, record.Frame60, record.Frame64,
 				math.Float32bits(record.Pos.X), math.Float32frombits(uint32(record.Field72)),
 				math.Float32frombits(uint32(record.Field76)), player.PosVec))
 			return
@@ -3565,7 +3565,7 @@ func (sc *e2eScenario) ArmGreaterHeal(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_GREATER_HEAL) ||
-			record.Caster16 != player || record.Target48 != player ||
+			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellGreaterHealCreatePointer_52F220() || record.Update != legacy.SpellGreaterHealUpdatePointer_52F2E0() {
 			e2eError(fmt.Errorf("GREATER HEAL creation state: record=%p player=%p", record, player))
 			return
@@ -3595,7 +3595,7 @@ func (sc *e2eScenario) AssertGreaterHealUpdate(name string) {
 			}
 		}
 		update := player.UpdateDataPlayer()
-		if !found || record.Target48 != player || record.Caster16 != player ||
+		if !found || record.Target != player || record.Caster != player ||
 			record.Update != legacy.SpellGreaterHealUpdatePointer_52F2E0() || math.Float32bits(record.Pos.X) != 0x3fdccccc ||
 			update.ManaCur >= e2e.greaterHealMana || player.HealthData.Cur < e2e.greaterHealHP {
 			e2eError(fmt.Errorf("GREATER HEAL update state: found=%t record=%p hp=%d->%d mana=%d->%d pos-bits=%#x",
@@ -3627,7 +3627,7 @@ func (sc *e2eScenario) ArmForceOfNature(name string) {
 		record := noxServer.Spells.Dur.List
 		charge := noxServer.spells.duration.forceOfNatureCharges[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_FORCE_OF_NATURE) ||
-			record.Caster16 != player || charge == nil || record.Update != legacy.SpellForceOfNatureUpdatePointer_52EFD0() {
+			record.Caster != player || charge == nil || record.Update != legacy.SpellForceOfNatureUpdatePointer_52EFD0() {
 			e2eError(fmt.Errorf("FORCE OF NATURE creation state: record=%p caster=%p charge=%p", record, player, charge))
 			return
 		}
@@ -3655,9 +3655,9 @@ func (sc *e2eScenario) AssertForceOfNatureChargeRemoved(name string) {
 			}
 		}
 		if !found || noxServer.spells.duration.forceOfNatureCharges[record] != nil ||
-			record.Field76 != uintptr(0x3fdccccc) || record.Caster16 != e2e.forceOfNaturePlayer {
+			record.Field76 != uintptr(0x3fdccccc) || record.Caster != e2e.forceOfNaturePlayer {
 			e2eError(fmt.Errorf("FORCE OF NATURE charge state: found=%t charge=%p field76=%#x caster=%p",
-				found, noxServer.spells.duration.forceOfNatureCharges[record], record.Field76, record.Caster16))
+				found, noxServer.spells.duration.forceOfNatureCharges[record], record.Field76, record.Caster))
 			return
 		}
 		e2eLog.Printf("FORCE OF NATURE CHARGE REMOVED: record=%p charge=%p frame=%d field76=%#x",
@@ -3791,7 +3791,7 @@ func (sc *e2eScenario) ArmManaBomb(name string) {
 		record := noxServer.Spells.Dur.List
 		charge := noxServer.spells.duration.manaBombCharges[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_MANA_BOMB) ||
-			record.Caster16 != player || charge == nil || record.Update != legacy.SpellManaBombUpdatePointer_5310C0() {
+			record.Caster != player || charge == nil || record.Update != legacy.SpellManaBombUpdatePointer_5310C0() {
 			e2eError(fmt.Errorf("MANA BOMB creation state: record=%p caster=%p charge=%p", record, player, charge))
 			return
 		}
@@ -3819,11 +3819,11 @@ func (sc *e2eScenario) AssertManaBombUpdateAndCancel(name string) {
 				break
 			}
 		}
-		if !found || record.Caster16 != player || record.Field76 != uintptr(0x3fdccccc) ||
+		if !found || record.Caster != player || record.Field76 != uintptr(0x3fdccccc) ||
 			noxServer.spells.duration.manaBombCharges[record] != e2e.manaBombCharge ||
 			record.Field72 <= e2e.manaBombPower || math.Float32bits(player.Mass) != 1203982323 {
 			e2eError(fmt.Errorf("MANA BOMB update state: found=%t record=%p caster=%p charge=%p power=%d->%d mass=%#x field76=%#x",
-				found, record, record.Caster16, noxServer.spells.duration.manaBombCharges[record],
+				found, record, record.Caster, noxServer.spells.duration.manaBombCharges[record],
 				e2e.manaBombPower, record.Field72, math.Float32bits(player.Mass), record.Field76))
 			return
 		}
@@ -3878,7 +3878,7 @@ func (sc *e2eScenario) ArmChainLightning(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_CHAIN_LIGHTNING) ||
-			record.Caster16 != player || record.Update != legacy.SpellChainLightningUpdatePointer_52F8A0() {
+			record.Caster != player || record.Update != legacy.SpellChainLightningUpdatePointer_52F8A0() {
 			e2eError(fmt.Errorf("CHAIN LIGHTNING creation state: record=%p caster=%p target=%p", record, player, target))
 			return
 		}
@@ -3903,15 +3903,15 @@ func (sc *e2eScenario) AssertChainLightningUpdateAndCancel(name string) {
 				break
 			}
 		}
-		for ray := record.Sub108; ray != nil; ray = ray.Next {
-			if ray.Target48 == e2e.chainLightningTarget {
+		for ray := record.CurrentRayHead; ray != nil; ray = ray.Next {
+			if ray.Target == e2e.chainLightningTarget {
 				rayFound = true
 				break
 			}
 		}
-		if !found || !rayFound || record.Caster16 != e2e.chainLightningPlayer {
+		if !found || !rayFound || record.Caster != e2e.chainLightningPlayer {
 			e2eError(fmt.Errorf("CHAIN LIGHTNING update: linked=%t ray=%t caster=%p target=%p frame=%d",
-				found, rayFound, record.Caster16, e2e.chainLightningTarget, noxServer.Frame()))
+				found, rayFound, record.Caster, e2e.chainLightningTarget, noxServer.Frame()))
 			return
 		}
 		if health := e2e.chainLightningTarget.HealthData.Cur; health >= e2e.chainLightningHealth {
@@ -3920,7 +3920,7 @@ func (sc *e2eScenario) AssertChainLightningUpdateAndCancel(name string) {
 			return
 		}
 		e2eLog.Printf("CHAIN LIGHTNING UPDATED: record=%p ray=%p target=%p frame=%d",
-			record, record.Sub108, e2e.chainLightningTarget, noxServer.Frame())
+			record, record.CurrentRayHead, e2e.chainLightningTarget, noxServer.Frame())
 		noxServer.Spells.Dur.CancelSpell(record)
 		e2e.chainLightningFrame = noxServer.Frame()
 	})
@@ -3983,7 +3983,7 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_LIGHTNING) ||
-			record.Update != legacy.SpellLightningUpdatePointer_52E850() || record.Caster16 != player {
+			record.Update != legacy.SpellLightningUpdatePointer_52E850() || record.Caster != player {
 			e2eError(fmt.Errorf("ENERGY BOLT creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -3991,7 +3991,7 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 		e2e.energyBoltFrame = noxServer.Frame()
 		e2e.energyBoltHealth = target.HealthData.Cur
 		e2eLog.Printf("ENERGY BOLT ARMED: record=%p target=%p initial=%p frame=%d expiry=%d health=%d", record,
-			target, record.Target48, e2e.energyBoltFrame, record.Frame68, e2e.energyBoltHealth)
+			target, record.Target, e2e.energyBoltFrame, record.Frame68, e2e.energyBoltHealth)
 	})
 }
 
@@ -4092,13 +4092,13 @@ func (sc *e2eScenario) AssertEnergyBoltUpdateAndCancel(name string) {
 		player := noxServer.Players.HostUnit()
 		rt := noxServer.spells.duration.energyBoltRuntime52E820()
 		e2eLog.Printf("ENERGY BOLT CHECK: spell=%d caster=%p flags=%#x expiry=%d cursor=%p enemy=%t front=%t interact=%t target_flags=%#x player=%v target=%v",
-			record.Spell, record.Caster16, record.Flag20, record.Frame68,
+			record.Spell, record.Caster, record.GlyphCastMode, record.Frame68,
 			player.UpdateDataPlayer().CursorTarget, rt.IsEnemy(player, target), rt.InFront(player, target),
 			rt.CanInteract(player, target), uint32(target.ObjFlags), player.PosVec, target.PosVec)
-		if !linked || record.Target48 != target || noxServer.spells.duration.durationRayTargets[record] != target ||
+		if !linked || record.Target != target || noxServer.spells.duration.durationRayTargets[record] != target ||
 			target.HealthData.Cur >= e2e.energyBoltHealth {
 			e2eError(fmt.Errorf("ENERGY BOLT update: linked=%t target=%p ray=%p health=%d before=%d",
-				linked, record.Target48, noxServer.spells.duration.durationRayTargets[record],
+				linked, record.Target, noxServer.spells.duration.durationRayTargets[record],
 				target.HealthData.Cur, e2e.energyBoltHealth))
 			return
 		}
@@ -4146,7 +4146,7 @@ func (sc *e2eScenario) ArmDrainMana(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_DRAIN_MANA) ||
-			record.Update != legacy.SpellDrainManaUpdatePointer_52E210() || record.Caster16 != player {
+			record.Update != legacy.SpellDrainManaUpdatePointer_52E210() || record.Caster != player {
 			e2eError(fmt.Errorf("DRAIN MANA creation state: record=%p player=%p", record, player))
 			return
 		}
@@ -4171,10 +4171,10 @@ func (sc *e2eScenario) AssertDrainManaUpdateAndCancel(name string) {
 			}
 		}
 		mana := noxServer.Players.HostUnit().UpdateDataPlayer().ManaCur
-		if !linked || record.Target48 != target || noxServer.spells.duration.durationRayTargets[record] != target ||
+		if !linked || record.Target != target || noxServer.spells.duration.durationRayTargets[record] != target ||
 			mana <= e2e.drainManaBefore {
 			e2eError(fmt.Errorf("DRAIN MANA update: linked=%t target=%p ray=%p mana=%d before=%d",
-				linked, record.Target48, noxServer.spells.duration.durationRayTargets[record],
+				linked, record.Target, noxServer.spells.duration.durationRayTargets[record],
 				mana, e2e.drainManaBefore))
 			return
 		}
@@ -4309,7 +4309,7 @@ func (sc *e2eScenario) ArmTurnUndead(name string) {
 			}
 		}
 		if record.Spell != uint32(spell.SPELL_TURN_UNDEAD) ||
-			record.Caster16 != player || record.Field72 <= 0 || pending != 43 ||
+			record.Caster != player || record.Field72 <= 0 || pending != 43 ||
 			record.Update != legacy.SpellTurnUndeadUpdatePointer_531410() {
 			e2eError(fmt.Errorf("TURN UNDEAD creation state: record=%p player=%p budget=%d pending=%d",
 				record, player, record.Field72, pending))
@@ -4338,7 +4338,7 @@ func (sc *e2eScenario) ArmBlink(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_BLINK) ||
-			record.Caster16 != player || record.Target48 != player ||
+			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellBlinkCreatePointer_530310() ||
 			record.Update != legacy.SpellBlinkUpdatePointer_530380() {
 			e2eError(fmt.Errorf("BLINK creation state: record=%p player=%p", record, player))
@@ -4409,17 +4409,17 @@ func (sc *e2eScenario) ArmSwap(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_SWAP) ||
-			record.Caster16 != caster || record.Target48 != target ||
+			record.Caster != caster || record.Target != target ||
 			record.Create != legacy.SpellSwapCreatePointer_530CA0() || record.Update != legacy.SpellSwapUpdatePointer_530D30() {
 			e2eError(fmt.Errorf("SWAP creation state: record=%p caster=%p target=%p", record, caster, target))
 			return
 		}
 		// E2E actions run between updates. The glyph flag skips range/LOS so
 		// this checks the native teleport path independent of map geometry.
-		// The old PE32 update treated the first word of Pos as Target48 and
+		// The old PE32 update treated the first word of Pos as Target and
 		// dereferenced this sentinel at +16 (the reported 0x3fdcccdc fault).
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
-		record.Flag20 = 1
+		record.GlyphCastMode = 1
 		record.Frame68 = noxServer.Frame() + 2
 		e2e.swapCaster, e2e.swapTarget = caster, target
 		e2e.swapRecord, e2e.swapFrame = record, noxServer.Frame()
@@ -4477,13 +4477,13 @@ func (sc *e2eScenario) ArmTeleportToTarget(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_TO_TARGET) ||
-			record.Caster16 != player || record.Target48 != player || record.Pos2 != destination ||
+			record.Caster != player || record.Target != player || record.Pos2 != destination ||
 			record.Create != legacy.SpellTeleportToTargetCreatePointer_530A30() ||
 			record.Update != legacy.SpellTeleportToTargetUpdatePointer_530B70() {
 			e2eError(fmt.Errorf("TELEPORT TO TARGET creation state: record=%p player=%p", record, player))
 			return
 		}
-		// The old PE32 update reads this float as Target48 and faults at +16.
+		// The old PE32 update reads this float as Target and faults at +16.
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
 		record.Frame68 = noxServer.Frame() + 2
 		e2e.teleportTargetPlayer, e2e.teleportTargetRecord = player, record
@@ -4555,12 +4555,12 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_POP) ||
-			record.Caster16 != player || record.Target48 != player ||
+			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellTeleportPopCreatePointer_530820() || record.Update != legacy.SpellTeleportPopUpdatePointer_530880() {
 			e2eError(fmt.Errorf("TELEPORT POP creation state: record=%p player=%p", record, player))
 			return
 		}
-		// The old PE32 update reads this float as Target48 and faults at +16.
+		// The old PE32 update reads this float as Target and faults at +16.
 		record.Pos.X = math.Float32frombits(0x3fdccccc)
 		record.Frame68 = noxServer.Frame() + 2
 		e2e.teleportPopPlayer, e2e.teleportPopRecord, e2e.teleportPopMarker = player, record, marker
@@ -4638,7 +4638,7 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 		}
 		record := noxServer.Spells.Dur.List
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_TO_MARK_2) ||
-			record.Obj12 != player || record.Caster16 != player || record.Target48 != player ||
+			record.Source != player || record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellTeleportToMarkCreatePointer_5305D0() || record.Update != legacy.SpellTeleportToMarkUpdatePointer_530650() {
 			e2eError(fmt.Errorf("TELEPORT TO MARK creation state: record=%p player=%p", record, player))
 			return
@@ -4772,7 +4772,7 @@ func (sc *e2eScenario) ArmMoonglow(name string) {
 		record := noxServer.Spells.Dur.List
 		visual := noxServer.spells.duration.moonglowVisuals[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_MOONGLOW) ||
-			record.Target48 != player || record.Create != legacy.SpellMoonglowCreatePointer_531A00() ||
+			record.Target != player || record.Create != legacy.SpellMoonglowCreatePointer_531A00() ||
 			record.Destroy != legacy.SpellMoonglowDestroyPointer_531AF0() || visual == nil ||
 			!player.HasEnchant(server.ENCHANT_MOONGLOW) {
 			e2eError(fmt.Errorf("MOONGLOW creation state: record=%p player=%p visual=%p buff=%t",

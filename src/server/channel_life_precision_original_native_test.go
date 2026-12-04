@@ -116,15 +116,15 @@ func TestChannelLifePrecisionOriginal52F460Native(t *testing.T) {
 					update.Player = nil
 					record.Level = c.Level
 					record.Field72 = int32(c.Fraction)
-					record.Flag20 = c.Mode
-					record.Caster16 = caster
-					record.Target48 = target
+					record.GlyphCastMode = c.Mode
+					record.Caster = caster
+					record.Target = target
 					record.Pos = types.Ptf(300, 300)
 					if c.CasterNil {
-						record.Caster16 = nil
+						record.Caster = nil
 					}
 					if c.TargetNil {
-						record.Target48 = nil
+						record.Target = nil
 					}
 					if c.Moved {
 						record.Pos.X = 320

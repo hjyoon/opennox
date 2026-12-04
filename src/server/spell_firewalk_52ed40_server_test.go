@@ -18,7 +18,7 @@ func TestSpellFirewalkUpdate52ED40NativeWidthAndMovement(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected target above 4 GiB")
 	}
-	record := &DurSpell{Target48: target, Frame60: 100, Frame64: 100, Level: 4}
+	record := &DurSpell{Target: target, Frame60: 100, Frame64: 100, Level: 4}
 	record.Pos.X = math.Float32frombits(0x3fdccccc) // PE32's false target pointer.
 	var flames []types.Pointf
 	runtime := SpellFirewalkRuntime52ED40{SpawnFlame: func(kind int, position types.Pointf) {
@@ -63,7 +63,7 @@ func TestSpellFirewalkUpdate52ED40StopsWithoutTargetOrWithDestroyedTarget(t *tes
 	if got := s.SpellFirewalkUpdate52ED40(record, SpellFirewalkRuntime52ED40{}); got != 1 {
 		t.Fatalf("nil target update = %d", got)
 	}
-	record.Target48 = &Object{ObjFlags: object.Flags(0x8020)}
+	record.Target = &Object{ObjFlags: object.Flags(0x8020)}
 	if got := s.SpellFirewalkUpdate52ED40(record, SpellFirewalkRuntime52ED40{}); got != 1 {
 		t.Fatalf("destroyed target update = %d", got)
 	}
@@ -76,7 +76,7 @@ func TestSpellFirewalkUpdate52ED40RadiusThreshold(t *testing.T) {
 	s := &Server{}
 	target := &Object{PosVec: types.Ptf(12, 16)}
 	target.Shape.Circle.R = 5
-	record := &DurSpell{Target48: target, Frame60: 1, Frame64: 2,
+	record := &DurSpell{Target: target, Frame60: 1, Frame64: 2,
 		Field72: int32(math.Float32bits(0)), Field76: uintptr(math.Float32bits(0))}
 	if got := s.SpellFirewalkUpdate52ED40(record, SpellFirewalkRuntime52ED40{}); got != 0 {
 		t.Fatalf("at threshold update = %d", got)

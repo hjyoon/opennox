@@ -12,7 +12,7 @@ func spellOvalShieldServerHooks531490(s *Server, runtime SpellOvalShieldRuntime5
 		loadFPS:   s.TickRate,
 		loadLevel: func(record *DurSpell) uint32 { return record.Level },
 		loadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
 		loadClass: func(target *Object) uint8 { return uint8(target.ObjClass) },
 		loadFlags: func(target *Object) uint32 { return uint32(target.ObjFlags) },

@@ -27,7 +27,7 @@ func TestDurationRayStartExport4FF130PreservesNativeRecordAndObjectPointers(t *t
 	t.Cleanup(func() { GetServer = oldGetServer })
 
 	object := new(server.Object)
-	record := &server.DurSpell{Spell: 35, Caster16: object, Target48: object}
+	record := &server.DurSpell{Spell: 35, Caster: object, Target: object}
 	var pin runtime.Pinner
 	pin.Pin(object)
 	pin.Pin(record)

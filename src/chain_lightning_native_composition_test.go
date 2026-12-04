@@ -36,7 +36,7 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 	*caster, *wand, *target = server.Object{ObjClass: object.ClassPlayer}, server.Object{}, server.Object{}
 	*update = server.PlayerUpdateData{EquippedWeapon: wand}
 	*data = server.WandUseData{Flags: 0x123456fd, Charge: 7, MaxCharge: 11}
-	*record = server.DurSpell{Spell: 43, Level: 3, Caster16: caster, Pos: types.Ptf(11.5, -22.25), Flags88: 0x77556601}
+	*record = server.DurSpell{Spell: 43, Level: 3, Caster: caster, Pos: types.Ptf(11.5, -22.25), Flags88: 0x77556601}
 	caster.UpdateData, wand.UseData.Ptr, wand.ObjSubClass = unsafe.Pointer(update), unsafe.Pointer(data), 0x40000
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, pointer := range []unsafe.Pointer{caster.CObj(), wand.CObj(), target.CObj(), unsafe.Pointer(update), unsafe.Pointer(data), record.C()} {
@@ -57,14 +57,14 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 		t.Fatal("native guarded update", got, data.Charge)
 	}
 	for range 2 {
-		s.Spells.Dur.NewLightningSub(record, caster, target)
+		s.Spells.Dur.PrependChainLightningRay_52FFD0(record, caster, target)
 	}
-	record.Sub104, record.Sub108 = record.Sub108, nil
+	record.PreviousRayHead, record.CurrentRayHead = record.CurrentRayHead, nil
 	for range 2 {
-		s.Spells.Dur.NewLightningSub(record, target, caster)
+		s.Spells.Dur.PrependChainLightningRay_52FFD0(record, target, caster)
 	}
 	rays := make(map[*server.DurSpell]bool)
-	for _, head := range []*server.DurSpell{record.Sub104, record.Sub108} {
+	for _, head := range []*server.DurSpell{record.PreviousRayHead, record.CurrentRayHead} {
 		for ray := head; ray != nil; ray = ray.Next {
 			rays[ray] = true
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ray.C()) <= 0xffffffff {
@@ -77,8 +77,8 @@ func TestChainLightningNativeCRealWandAndRayAllocator(t *testing.T) {
 	}
 	got := uint8(ccall.CallIntPtr(legacy.SpellChainLightningDestroyPointer_530100(), record.C()))
 	if got != 0xf9 || data.Flags != 0x123456f9 || data.Charge != 7 || data.MaxCharge != 11 ||
-		record.Sub104 != nil || record.Sub108 != nil || s.spells.duration.chainLightningWeapons[record] != nil {
-		t.Fatalf("native destroy return/flags/rays/sidecar = %#x/%#x/%p/%p", got, data.Flags, record.Sub104, record.Sub108)
+		record.PreviousRayHead != nil || record.CurrentRayHead != nil || s.spells.duration.chainLightningWeapons[record] != nil {
+		t.Fatalf("native destroy return/flags/rays/sidecar = %#x/%#x/%p/%p", got, data.Flags, record.PreviousRayHead, record.CurrentRayHead)
 	}
 	// FreeObjectFirst must return every released ray to the real allocator.
 	for range 4 {

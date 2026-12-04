@@ -38,7 +38,7 @@ func (s *Server) MonsterFleeCastRelated541050(unit *Object) bool {
 
 func (sp *SpellsDuration) HasCasterSummon540D40(unit *Object) bool {
 	for record := sp.SpellDurationFirst4FE930(); record != nil; record = SpellDurationNextNative4FE940(record) {
-		if MonsterSpellIsSummon540D20(spell.ID(record.Spell)) && record.Caster16 == unit {
+		if MonsterSpellIsSummon540D20(spell.ID(record.Spell)) && record.Caster == unit {
 			return true
 		}
 	}

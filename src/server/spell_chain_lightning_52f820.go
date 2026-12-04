@@ -20,7 +20,7 @@ type SpellChainLightningRuntime52F820 struct {
 	PositionDelta   func(*Object, *types.Pointf) int32
 	CancelSpell     func(int32, *Object)
 	FreeDuration    func(*DurSpell)
-	NewLightningSub func(*DurSpell, *Object, *Object)
+	PrependRay      func(*DurSpell, *Object, *Object)
 	StartRay        func(*DurSpell)
 	StopRay         func(*DurSpell, *Object)
 	PointFX         func(uint8, types.Pointf)
@@ -48,13 +48,13 @@ func SpellChainLightningCreate52F820(record *DurSpell, rt SpellChainLightningRun
 	// reused duration must not retain a wand from its previous activation.
 	rt.StoreWeapon(record, nil)
 	record.Field76 = 0
-	caster := record.Caster16
+	caster := record.Caster
 	if caster != nil {
 		rt.CancelSpell(24, caster) // Lightning and Chain Lightning are exclusive.
 	}
 	// GAME.EXE reloads source+16 after cancellation can run destroy hooks.
-	caster = record.Caster16
-	if record.Flag20 == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
+	caster = record.Caster
+	if record.GlyphCastMode == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
 		if update := caster.UpdateDataPlayer(); update != nil {
 			if wand := update.EquippedWeapon; wand != nil && uint32(wand.ObjSubClass)&0x40000 != 0 {
 				if data := wand.UseData.AsWand(); data != nil && data.Flags&4 != 0 {
@@ -79,10 +79,10 @@ func chainLightningFreeList530100(head *DurSpell, rt SpellChainLightningRuntime5
 // SpellChainLightningDestroy530100 frees both ray generations and releases
 // the wand mode. A pointer to the wand never passes through Field72.
 func SpellChainLightningDestroy530100(record *DurSpell, rt SpellChainLightningRuntime52F820) uint8 {
-	chainLightningFreeList530100(record.Sub108, rt)
-	record.Sub108 = nil
-	chainLightningFreeList530100(record.Sub104, rt)
-	record.Sub104 = nil
+	chainLightningFreeList530100(record.CurrentRayHead, rt)
+	record.CurrentRayHead = nil
+	chainLightningFreeList530100(record.PreviousRayHead, rt)
+	record.PreviousRayHead = nil
 	var result uint8
 	if wand := rt.LoadWeapon(record); wand != nil {
 		if data := wand.UseData.AsWand(); data != nil {
@@ -127,7 +127,7 @@ func chainLightningClosest52FF10(center types.Pointf, radius float32, source, ow
 }
 
 func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellChainLightningRuntime52F820) {
-	owner := record.Caster16
+	owner := record.Caster
 	rt.ObjectsInCircle(record.Pos, radius, func(target *Object) bool {
 		if target == owner || uint32(target.ObjClass)&6 == 0 || uint32(target.ObjFlags)&0x8020 != 0 ||
 			uint8(target.ObjClass)&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 ||
@@ -143,7 +143,7 @@ func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellCh
 }
 
 func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLimit uint32, rt SpellChainLightningRuntime52F820) [5]*Object {
-	caster := record.Caster16
+	caster := record.Caster
 	var targets [5]*Object
 	if uint8(caster.ObjClass)&4 != 0 {
 		if update := caster.UpdateDataPlayer(); update != nil {
@@ -188,15 +188,15 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 }
 
 func chainLightningSyncRays52F8A0(record *DurSpell, rt SpellChainLightningRuntime52F820) {
-	old := record.Sub104
+	old := record.PreviousRayHead
 	damageFloat := rt.Balance("LightningDamage") + math.Float32frombits(uint32(record.Field76))
 	damage := spellDurationRoundNearestEven(damageFloat)
 	record.Field76 = uintptr(math.Float32bits(damageFloat - float32(damage)))
-	for ray := record.Sub108; ray != nil; ray = ray.Next {
+	for ray := record.CurrentRayHead; ray != nil; ray = ray.Next {
 		if old != nil {
-			if old.Target48 != ray.Target48 || old.Caster16 != ray.Caster16 {
-				if old.Target48 != nil {
-					rt.StopRay(old, old.Target48)
+			if old.Target != ray.Target || old.Caster != ray.Caster {
+				if old.Target != nil {
+					rt.StopRay(old, old.Target)
 				}
 				rt.StartRay(ray)
 			}
@@ -205,15 +205,15 @@ func chainLightningSyncRays52F8A0(record *DurSpell, rt SpellChainLightningRuntim
 			rt.StartRay(ray)
 		}
 		if damage > 0 {
-			rt.Damage(ray.Target48, record.Caster16, damage)
+			rt.Damage(ray.Target, record.Caster, damage)
 		}
-		if uint32(ray.Target48.ObjFlags)&0x8020 != 0 {
-			rt.PointFX(129, ray.Target48.PosVec)
+		if uint32(ray.Target.ObjFlags)&0x8020 != 0 {
+			rt.PointFX(129, ray.Target.PosVec)
 		}
 	}
 	for ; old != nil; old = old.Next {
-		if old.Target48 != nil {
-			rt.StopRay(old, old.Target48)
+		if old.Target != nil {
+			rt.StopRay(old, old.Target)
 		}
 	}
 }
@@ -221,16 +221,16 @@ func chainLightningSyncRays52F8A0(record *DurSpell, rt SpellChainLightningRuntim
 // SpellChainLightningUpdate52F8A0 follows GAME.EXE 0052F8A0 without the
 // decoded C float-argument ABI mismatch or 32-bit object references.
 func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRuntime52F820) int32 {
-	caster := record.Caster16
+	caster := record.Caster
 	if caster != nil {
 		if caster.UnitBuffTest4FF350(8) != 0 {
 			return 1
 		}
-	} else if record.Flag20 == 0 {
+	} else if record.GlyphCastMode == 0 {
 		return 1
 	}
 	radius := rt.Balance("LightningRange")
-	if record.Flag20 != 0 {
+	if record.GlyphCastMode != 0 {
 		chainLightningTrapEffect530020(record, radius, rt)
 		return 1
 	}
@@ -244,29 +244,29 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
 		return 1
 	}
-	chainLightningFreeList530100(record.Sub104, rt)
-	record.Sub104 = record.Sub108
-	record.Sub108 = nil
+	chainLightningFreeList530100(record.PreviousRayHead, rt)
+	record.PreviousRayHead = record.CurrentRayHead
+	record.CurrentRayHead = nil
 	// GAME.EXE indexes the 1..5 target-count table with the duration
 	// record's spell level (source+8), not with the spell ID (source+4).
 	targetLimit := rt.TargetLimit(record.Level)
 	targets := chainLightningBuildTargets52F8A0(record, radius, targetLimit, rt)
 	if targets[0] == nil {
-		for ray := record.Sub104; ray != nil; ray = ray.Next {
-			if ray.Target48 != nil {
-				rt.StopRay(ray, ray.Target48)
+		for ray := record.PreviousRayHead; ray != nil; ray = ray.Next {
+			if ray.Target != nil {
+				rt.StopRay(ray, ray.Target)
 			}
 		}
-		chainLightningFreeList530100(record.Sub104, rt)
-		record.Sub104 = nil
+		chainLightningFreeList530100(record.PreviousRayHead, rt)
+		record.PreviousRayHead = nil
 		return 0
 	}
-	rt.NewLightningSub(record, caster, targets[0])
+	rt.PrependRay(record, caster, targets[0])
 	if targetLimit > 1 && targets[1] != nil {
-		rt.NewLightningSub(record, targets[0], targets[1])
+		rt.PrependRay(record, targets[0], targets[1])
 	}
 	if targetLimit > 2 && targets[2] != nil {
-		rt.NewLightningSub(record, targets[0], targets[2])
+		rt.PrependRay(record, targets[0], targets[2])
 	}
 	if targetLimit > 3 && targets[3] != nil {
 		from := targets[1]
@@ -274,7 +274,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 			from = targets[2]
 		}
 		if from != nil {
-			rt.NewLightningSub(record, from, targets[3])
+			rt.PrependRay(record, from, targets[3])
 		}
 	}
 	if targetLimit > 4 && targets[4] != nil {
@@ -283,7 +283,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 			from = targets[1]
 		}
 		if from != nil {
-			rt.NewLightningSub(record, from, targets[4])
+			rt.PrependRay(record, from, targets[4])
 		}
 	}
 	chainLightningSyncRays52F8A0(record, rt)

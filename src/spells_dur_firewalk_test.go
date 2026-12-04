@@ -17,7 +17,7 @@ func TestSpellsDurationFirewalkDispatchAvoidsPE32TargetOffset(t *testing.T) {
 	if got := sp.callUpdate4FEEF0(legacy.SpellFirewalkUpdatePointer_52ED40(), record); got != 1 {
 		t.Fatalf("nil target update = %d", got)
 	}
-	record.Target48 = &server.Object{ObjFlags: object.Flags(0x20)}
+	record.Target = &server.Object{ObjFlags: object.Flags(0x20)}
 	if got := sp.callUpdate4FEEF0(legacy.SpellFirewalkUpdatePointer_52ED40(), record); got != 1 {
 		t.Fatalf("destroyed target update = %d", got)
 	}

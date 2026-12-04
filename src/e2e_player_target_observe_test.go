@@ -28,8 +28,8 @@ func TestPlayerTargetObservationCopiesLiveRecordsWithoutMutation(t *testing.T) {
 		Stamina: 45, CursorTarget: &monster, EquippedWeapon: &weapon}
 	player := server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001,
 		PosVec: types.Ptf(902, 1065), HealthData: &hp, PoisonLevel: 3, UpdateData: unsafe.Pointer(&ud)}
-	sd := server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_CHARM), Level: 2, Caster16: &player,
-		Target48: &monster, Flag20: 5, Pos: types.Ptf(930, 1150), Pos2: types.Ptf(928, 1148),
+	sd := server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_CHARM), Level: 2, Caster: &player,
+		Target: &monster, GlyphCastMode: 5, Pos: types.Ptf(930, 1150), Pos2: types.Ptf(928, 1148),
 		Frame60: 100, Frame64: 105, Frame68: 190}
 	playerBefore, udBefore, plBefore, hpBefore := player, ud, pl, hp
 	monsterBefore, monsterHPBefore, weaponBefore, sdBefore := monster, monsterHP, weapon, sd
@@ -86,9 +86,9 @@ func TestPlayerTargetObservationFiltersActualHostCharm(t *testing.T) {
 	ud := server.PlayerUpdateData{}
 	player := server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&ud)}
 	other := server.Object{ObjClass: object.ClassPlayer}
-	third := server.DurSpell{ID: 3, Spell: uint32(spell.SPELL_CHARM), Caster16: &player}
-	second := server.DurSpell{ID: 2, Spell: uint32(spell.SPELL_CHARM), Caster16: &other, Next: &third}
-	first := server.DurSpell{ID: 1, Spell: uint32(spell.SPELL_LESSER_HEAL), Caster16: &player, Next: &second}
+	third := server.DurSpell{ID: 3, Spell: uint32(spell.SPELL_CHARM), Caster: &player}
+	second := server.DurSpell{ID: 2, Spell: uint32(spell.SPELL_CHARM), Caster: &other, Next: &third}
+	first := server.DurSpell{ID: 1, Spell: uint32(spell.SPELL_LESSER_HEAL), Caster: &player, Next: &second}
 	got, err := e2eReadPlayerTarget(3, &player, &first)
 	if err != nil {
 		t.Fatal(err)
@@ -104,7 +104,7 @@ func TestPlayerTargetObservationBoundsDurationOutput(t *testing.T) {
 	player := server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&ud)}
 	var records [12]server.DurSpell
 	for i := range records {
-		records[i] = server.DurSpell{ID: uint16(i + 1), Spell: uint32(spell.SPELL_CHARM), Caster16: &player}
+		records[i] = server.DurSpell{ID: uint16(i + 1), Spell: uint32(spell.SPELL_CHARM), Caster: &player}
 		if i != 0 {
 			records[i-1].Next = &records[i]
 		}
@@ -123,7 +123,7 @@ func TestPlayerTargetObservationBoundsDurationOutput(t *testing.T) {
 func TestPlayerTargetObservationTerminatesCyclicDurationList(t *testing.T) {
 	ud := server.PlayerUpdateData{}
 	player := server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&ud)}
-	sd := server.DurSpell{Spell: uint32(spell.SPELL_CHARM), Caster16: &player}
+	sd := server.DurSpell{Spell: uint32(spell.SPELL_CHARM), Caster: &player}
 	sd.Next = &sd
 	got, err := e2eReadPlayerTarget(5, &player, &sd)
 	if err != nil {

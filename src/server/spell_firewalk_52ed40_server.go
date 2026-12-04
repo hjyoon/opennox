@@ -28,7 +28,7 @@ type SpellFirewalkRuntime52ED40 struct {
 //go:noinline
 func (s *Server) SpellFirewalkUpdate52ED40(record *DurSpell, runtime SpellFirewalkRuntime52ED40) int32 {
 	return spellFirewalkUpdate52ED40(record, firewalkHooks52ED40[*DurSpell, *Object]{
-		loadTarget:  func(record *DurSpell) *Object { return record.Target48 },
+		loadTarget:  func(record *DurSpell) *Object { return record.Target },
 		loadFlags:   func(target *Object) uint32 { return uint32(target.ObjFlags) },
 		loadFrame60: func(record *DurSpell) uint32 { return record.Frame60 },
 		loadFrame64: func(record *DurSpell) uint32 { return record.Frame64 },

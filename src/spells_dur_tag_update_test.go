@@ -12,7 +12,7 @@ import (
 
 func TestSpellsDurationTagUpdateUsesNativeRecord(t *testing.T) {
 	target := &server.Object{ObjFlags: object.Flags(0x20)}
-	record := &server.DurSpell{Target48: target}
+	record := &server.DurSpell{Target: target}
 	record.Pos.X = 1.725
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected a target pointer above 4 GiB")

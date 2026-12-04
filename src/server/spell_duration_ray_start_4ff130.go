@@ -15,16 +15,16 @@ const (
 // width. UnitCode deliberately returns a full dword; the packet stores only
 // its low word, exactly like the original MOV stores.
 type DurationRayStartHooks4FF130[Record, Object comparable] struct {
-	LoadSpell        func(Record) uint32
-	LoadLevelLow     func(Record) byte
-	LoadCaster       func(Record) Object
-	LoadDirectionLow func(Object) byte
-	LoadTarget       func(Record) Object
-	LoadSub108       func(Record) Record
-	LoadNext         func(Record) Record
-	UnitCode         func(Object) uint32
-	SendPacket       func(int32, [7]byte, Object, int32) int32
-	UnmarkMinimap    func(Object, uint32)
+	LoadSpell          func(Record) uint32
+	LoadLevelLow       func(Record) byte
+	LoadCaster         func(Record) Object
+	LoadDirectionLow   func(Object) byte
+	LoadTarget         func(Record) Object
+	LoadCurrentRayHead func(Record) Record
+	LoadNext           func(Record) Record
+	UnitCode           func(Object) uint32
+	SendPacket         func(int32, [7]byte, Object, int32) int32
+	UnmarkMinimap      func(Object, uint32)
 }
 
 func durationRayStartSend4FF130[Record, Object comparable](
@@ -93,14 +93,14 @@ func durationRayStartGreaterHeal4FF130[Record, Object comparable](
 // DurationRayStart4FF130 preserves GAME.EXE 004FF130's exact dispatch and
 // side-effect order. Spell is the first record access and a full dword; only
 // IDs 7, 9, 22, 24, 35, 43, and 59 have cases. Ordinary packets load their
-// value before Target48, encode a live Caster16 code in bytes 3:5 and the
-// earlier Target48 code in bytes 5:7, then reload both objects around the
-// minimap callbacks. Plasma reads Direction1 from the Caster16 value loaded
-// before Target48. GreaterHeal loads Target48 before Caster16, compares their
+// value before Target, encode a live Caster code in bytes 3:5 and the
+// earlier Target code in bytes 5:7, then reload both objects around the
+// minimap callbacks. Plasma reads Direction1 from the Caster value loaded
+// before Target. GreaterHeal loads Target before Caster, compares their
 // full native identities, reverses the packet's code fields, and delays Level
 // until after both unit-code callbacks.
 //
-// ChainLightning walks the live Sub108 list. It recurses on each child and
+// ChainLightning walks the live CurrentRayHead list. It recurses on each child and
 // loads that child's Next link only after recursion returns, so recursive
 // mutation can redirect traversal. No record, caster, GreaterHeal target,
 // callback, list-cycle, or post-callback validity guard is added. The decoded
@@ -124,7 +124,7 @@ func DurationRayStart4FF130[Record, Object comparable](
 		durationRayStartGreaterHeal4FF130(record, h)
 	case 43: // ChainLightning
 		var nilRecord Record
-		child := h.LoadSub108(record)
+		child := h.LoadCurrentRayHead(record)
 		for child != nilRecord {
 			DurationRayStart4FF130(child, h)
 			child = h.LoadNext(child)

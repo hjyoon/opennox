@@ -56,7 +56,7 @@ func TestSpellDurationCancelOffensiveExport4FF310PreservesNativePointer(t *testi
 	t.Cleanup(freeOther)
 	t.Cleanup(freeRecord)
 
-	record.Caster16 = caster
+	record.Caster = caster
 	record.Spell = 31
 	record.Flags88 = 0xa1b2c300
 	srv.Spells.Dur.List = record
@@ -84,7 +84,7 @@ func TestSpellDurationCancelOffensiveExport4FF310PreservesNativePointer(t *testi
 		t.Fatalf("nonmatching CGo call flags = %#x, want unchanged", record.Flags88)
 	}
 
-	record.Caster16 = nil
+	record.Caster = nil
 	spellDurationCancelOffensiveExportCall4FF310(nil)
 	if record.Flags88 != 0xa1b2c301 {
 		t.Fatalf("nil-identity CGo call flags = %#x, want 0xa1b2c301", record.Flags88)

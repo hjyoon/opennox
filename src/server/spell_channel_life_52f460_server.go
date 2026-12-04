@@ -16,12 +16,12 @@ type SpellChannelLifeRuntime52F460 struct {
 //go:noinline
 func (s *Server) SpellChannelLifeUpdate52F460(record *DurSpell, runtime SpellChannelLifeRuntime52F460) int32 {
 	return spellChannelLifeUpdate52F460(record, channelLifeHooks52F460[*DurSpell, *Object]{
-		loadTarget:  func(record *DurSpell) *Object { return record.Target48 },
+		loadTarget:  func(record *DurSpell) *Object { return record.Target },
 		loadFlags:   func(target *Object) uint32 { return uint32(target.ObjFlags) },
-		loadMode:    func(record *DurSpell) uint32 { return record.Flag20 },
+		loadMode:    func(record *DurSpell) uint32 { return record.GlyphCastMode },
 		addMana:     runtime.AddMana,
 		clearDamage: runtime.ClearDamage,
-		loadCaster:  func(record *DurSpell) *Object { return record.Caster16 },
+		loadCaster:  func(record *DurSpell) *Object { return record.Caster },
 		testBuff:    func(caster *Object, buff int32) int32 { return caster.UnitBuffTest4FF350(buff) },
 		loadClass:   func(target *Object) uint8 { return uint8(target.ObjClass) },
 		positionDelta: func(target *Object, record *DurSpell) int32 {

@@ -38,7 +38,7 @@ func spellDurationCancelOffensiveServerDeps4FF310(
 			return caster
 		},
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadNext: SpellDurationNextNative4FE940,
 		loadSpell: func(record *DurSpell) int32 {

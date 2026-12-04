@@ -30,10 +30,10 @@ func forceOfNatureEquippedWand52EF30(caster *Object) *Object {
 //go:noinline
 func SpellForceOfNatureCreate52EF30(record *DurSpell, runtime SpellForceOfNatureRuntime52EF30) int32 {
 	var source *Object
-	if record.Flag20 != 0 {
-		source = record.Obj24
+	if record.GlyphCastMode != 0 {
+		source = record.GlyphAnchor
 	} else {
-		source = record.Caster16
+		source = record.Caster
 		if wand := forceOfNatureEquippedWand52EF30(source); wand != nil &&
 			uint32(wand.ObjSubClass)&0x200000 != 0 && wand.UseData.Ptr != nil && wand.UseData.AsWand().Flags&4 != 0 {
 			record.Flags88 |= 2
@@ -72,7 +72,7 @@ func forceOfNatureLaunchDistance52EFD0(caster *Object) float64 {
 //
 //go:noinline
 func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNatureRuntime52EF30) int32 {
-	caster := record.Caster16
+	caster := record.Caster
 	if caster != nil && caster.UnitBuffTest4FF350(8) != 0 {
 		return 1
 	}
@@ -89,11 +89,11 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 			var source types.Pointf
 			var direction Dir16
 			var distance float64
-			if record.Flag20 != 0 {
+			if record.GlyphCastMode != 0 {
 				source = record.Pos
 				direction = Dir16(uint16(record.Field72))
 			} else {
-				caster := record.Caster16
+				caster := record.Caster
 				source = caster.PosVec
 				direction = caster.Direction1
 				distance = forceOfNatureLaunchDistance52EFD0(caster)
@@ -108,8 +108,8 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 			if !runtime.TraceRay(source, position, MapTraceFlag1|MapTraceFlag3) {
 				position = source
 			}
-			runtime.CreateAt(ball, record.Caster16, position)
-			if record.Flag20 == 1 {
+			runtime.CreateAt(ball, record.Caster, position)
+			if record.GlyphCastMode == 1 {
 				ball.VelVec = types.Pointf{}
 			} else {
 				ball.VelVec = types.Pointf{
@@ -119,12 +119,12 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 			}
 			ball.Direction1 = direction
 			ball.Direction2 = direction
-			runtime.EventObj(record.Caster16)
+			runtime.EventObj(record.Caster)
 		}
 		return 1
 	}
-	if record.Flag20 == 0 {
-		caster := record.Caster16
+	if record.GlyphCastMode == 0 {
+		caster := record.Caster
 		if caster != nil && uint8(caster.ObjClass)&4 != 0 {
 			runtime.SetPlayerState(caster, PlayerState(10))
 		}
@@ -141,7 +141,7 @@ func SpellForceOfNatureDestroy52F1D0(record *DurSpell, runtime SpellForceOfNatur
 		runtime.DelayedDelete(charge)
 	}
 	runtime.StoreCharge(record, nil)
-	if wand := forceOfNatureEquippedWand52EF30(record.Caster16); wand != nil &&
+	if wand := forceOfNatureEquippedWand52EF30(record.Caster); wand != nil &&
 		uint32(wand.ObjSubClass)&0x200000 != 0 && wand.UseData.Ptr != nil {
 		wand.UseData.AsWand().Flags &^= 4
 	}

@@ -35,7 +35,7 @@ func spellDurationCancelSelectedServerDeps4FEE90(
 		},
 		loadNext: SpellDurationNextNative4FE940,
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadSpell: func(record *DurSpell) uint32 {
 			return record.Spell

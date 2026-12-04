@@ -30,7 +30,7 @@ func (sp *SpellsDuration) PlayerCancelSpells4FEAE0(caster *Object) int32 {
 			return sp.List
 		},
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next

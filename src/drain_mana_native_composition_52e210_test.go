@@ -165,7 +165,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 	if mode == "full-dword" {
 		obelisk.Mana = 100000
 	}
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Obj12: source, Caster16: source, Obj24: previous, Target48: previous, Pos: source.PosVec, Frame60: 150, Frame68: 0x87654321, Field72: int32(math.Float32bits(.25)), Flags88: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: previous, Pos: source.PosVec, Frame60: 150, Frame68: 0x87654321, Field72: int32(math.Float32bits(.25)), Flags88: 0x77556601}
 	if mode == "full-dword" || mode == "precision-balance" {
 		r.Field72 = 0
 	}
@@ -178,8 +178,8 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		r.Pos.X -= 10
 	}
 	if mode == "glyph-nil-player" {
-		r.Caster16 = nil
-		r.Flag20 = 1
+		r.Caster = nil
+		r.GlyphCastMode = 1
 	}
 	if mode != "no-target-stop" && mode != "recent-guard" && mode != "moved-monster" {
 		target.NewPos = target.PosVec
@@ -250,7 +250,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		if mode == "quest-obelisk" {
 			wantSync = 0x11223344
 		}
-		if target.PendingSyncMask != wantSync || r.Target48 != target || s.spells.duration.durationRayTargets[r] != target {
+		if target.PendingSyncMask != wantSync || r.Target != target || s.spells.duration.durationRayTargets[r] != target {
 			t.Fatal("sync/live ray target")
 		}
 	case "player-exhaustion":
@@ -262,7 +262,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 				t.Fatalf("player debit%d return%d source%d/%d target%d/%d", i, got, update.ManaCur, wantMana, targetUpdate.ManaCur, wantTargetMana)
 			}
 		}
-		if got := call(); got != 1 || r.Target48 != nil || s.spells.duration.durationRayTargets[r] != nil {
+		if got := call(); got != 1 || r.Target != nil || s.spells.duration.durationRayTargets[r] != nil {
 			t.Fatal("exhausted player no-target stop", got)
 		}
 	case "monster-one":
@@ -279,7 +279,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 	case "no-target-stop":
 		wantTypes = []byte{12}
 		s.spells.duration.durationRayTargets = map[*server.DurSpell]*server.Object{r: previous}
-		if got := call(); got != 1 || r.Target48 != nil || s.spells.duration.durationRayTargets[r] != nil {
+		if got := call(); got != 1 || r.Target != nil || s.spells.duration.durationRayTargets[r] != nil {
 			t.Fatal("no target C stop", got)
 		}
 	case "recent-guard", "moved-monster":
@@ -288,7 +288,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		}
 	case "glyph-nil-player":
 		wantTargetMana = 0
-		if got := call(); got != 1 || targetUpdate.ManaCur != 0 || r.Target48 != previous || s.spells.duration.drainManaSelection.Target != target || s.spells.duration.durationRayTargets[r] != nil || r.Field72 != int32(math.Float32bits(.25)) {
+		if got := call(); got != 1 || targetUpdate.ManaCur != 0 || r.Target != previous || s.spells.duration.drainManaSelection.Target != target || s.spells.duration.durationRayTargets[r] != nil || r.Field72 != int32(math.Float32bits(.25)) {
 			t.Fatal("native glyph player drain", got)
 		}
 	case "full-dword":
@@ -332,7 +332,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 			t.Fatalf("allocated packet%+v want%x", p, want)
 		}
 	}
-	if r.Obj12 != source || r.Obj24 != previous || r.Flags88 != 0x77556601 || r.Frame68 != 0x87654321 || update.Player != info || targetUpdate.Player != targetInfo {
+	if r.Source != source || r.GlyphAnchor != previous || r.Flags88 != 0x77556601 || r.Frame68 != 0x87654321 || update.Player != info || targetUpdate.Player != targetInfo {
 		t.Fatal("native record/update links")
 	}
 	t.Logf("actual C DrainMana %s record=%p caster=%p target=%p mana3->%d supply->%d target-mana5->%d rays%d startup=true", mode, r, source, target, update.ManaCur, obelisk.Mana, targetUpdate.ManaCur, len(packets))

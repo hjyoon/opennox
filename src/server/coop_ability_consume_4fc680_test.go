@@ -39,7 +39,7 @@ func (w *coopAbilityConsumeTestWorld4FC680) hooks() coopAbilityConsumeHooks4FC68
 			w.record(fmt.Sprintf("coop:%#08x", uint32(value)))
 			return value
 		},
-		loadFlag20: func() int32 {
+		loadGlyphCastMode: func() int32 {
 			value := w.flag20
 			w.record(fmt.Sprintf("flag20:%#08x", uint32(value)))
 			return value

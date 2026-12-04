@@ -159,7 +159,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 	const unrelated = server.ENCHANT_LIGHT
 	source.Object.Buffs = 1 << unrelated
 	source.Object.BuffsDur[unrelated], source.Object.BuffsPower[unrelated] = 19, 2
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_OVAL_SHIELD), Level: 3, Obj12: &source.Object, Caster16: &source.Object, Target48: &source.Object, Field72: 0x55aa, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_OVAL_SHIELD), Level: 3, Source: &source.Object, Caster: &source.Object, Target: &source.Object, Field72: 0x55aa, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
 	wantDuration, wantPower, wantExpiry := uint16(1800), uint8(3), uint32(1942)
 	monster := mode == "monster-stationary-update" || mode == "monster-moved-update"
 	if monster {
@@ -176,9 +176,9 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		source.Object.Buffs |= 1<<shield | 1<<server.ENCHANT_INVISIBLE
 		source.Object.BuffsDur[shield], source.Object.BuffsPower[shield] = 9, 2
 		source.Object.BuffsDur[server.ENCHANT_INVISIBLE], source.Object.BuffsPower[server.ENCHANT_INVISIBLE] = 12, 4
-		offensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster16: &source.Object, Flags88: 0xaabbcc00, Next: &defensive.Record}
-		defensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_OVAL_SHIELD), Caster16: &source.Object, Flags88: 0x11223300, Next: &otherSpell.Record}
-		otherSpell.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster16: &other.Object, Flags88: 0x44556600}
+		offensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &source.Object, Flags88: 0xaabbcc00, Next: &defensive.Record}
+		defensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_OVAL_SHIELD), Caster: &source.Object, Flags88: 0x11223300, Next: &otherSpell.Record}
+		otherSpell.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &other.Object, Flags88: 0x44556600}
 		s.Spells.Dur.List = &offensive.Record
 		t.Cleanup(func() { s.Spells.Dur.List = nil }) // C-owned fixture nodes outlive list cleanup.
 	}

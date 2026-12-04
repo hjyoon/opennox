@@ -25,8 +25,8 @@ func TestMonsterFightSpellHooks540B90BindNativeServerState(t *testing.T) {
 	}
 	caster := new(Object)
 	other := new(Object)
-	second := &DurSpell{Spell: uint32(spell.SPELL_SUMMON_BAT), Caster16: other}
-	first := &DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster16: caster, Next: second}
+	second := &DurSpell{Spell: uint32(spell.SPELL_SUMMON_BAT), Caster: other}
+	first := &DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: caster, Next: second}
 	s.Spells.Dur.List = first
 	limitCalls := 0
 	hooks := s.monsterFightSpellHooks540B90(func(got *Object, size int) bool {
@@ -50,7 +50,7 @@ func TestMonsterFightSpellHooks540B90BindNativeServerState(t *testing.T) {
 	if hooks.activeSummon(caster) {
 		t.Fatal("another caster's summon matched")
 	}
-	second.Caster16 = caster
+	second.Caster = caster
 	if !hooks.activeSummon(caster) {
 		t.Fatal("native duration summon was not found")
 	}

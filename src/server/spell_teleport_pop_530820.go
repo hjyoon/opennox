@@ -43,7 +43,7 @@ func SpellTeleportPopCreate530820(record *DurSpell, rt SpellTeleportPopRuntime53
 //
 //go:noinline
 func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime530820) int32 {
-	caster, target := record.Caster16, record.Target48
+	caster, target := record.Caster, record.Target
 	if caster == nil || target == nil ||
 		caster.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
@@ -56,7 +56,7 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 		rt.Audio(sound.ID(231), target, 0, 0)
 		return 1
 	}
-	caster = record.Caster16
+	caster = record.Caster
 	if caster.ObjClass.Has(object.ClassPlayer) {
 		if caster.UpdateData == nil {
 			return 1
@@ -71,7 +71,7 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 		}
 		// The original saves the departure position before random selection;
 		// the wake still receives the current target's live position address.
-		origin := record.Target48.PosVec
+		origin := record.Target.PosVec
 		index := rt.RandomIndex()
 		for index >= 0 && index < len(data.TeleportMarkers) && data.TeleportMarkers[index] == nil {
 			index = rt.RandomIndex()
@@ -80,7 +80,7 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 			return 1
 		}
 		marker := data.TeleportMarkers[index]
-		target = record.Target48
+		target = record.Target
 		if rt.Wake != nil {
 			rt.Wake(target, &target.PosVec, &marker.PosVec)
 		} else {
@@ -89,13 +89,13 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 			})
 		}
 		// GAME.EXE reloads the live marker position after creating the wake.
-		rt.Teleport(record.Target48, &data.TeleportMarkers[index].PosVec)
-		if !record.Target48.HasEnchant(ENCHANT_INVISIBLE) {
+		rt.Teleport(record.Target, &data.TeleportMarkers[index].PosVec)
+		if !record.Target.HasEnchant(ENCHANT_INVISIBLE) {
 			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, origin)
-			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
+			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
 		}
 		// The audio target is fixed before the spell sound lookup.
-		target = record.Target48
+		target = record.Target
 		castSound := rt.CastSound(spell.ID(record.Spell))
 		rt.Audio(castSound, target, 0, 0)
 		shift := uint(index * 8)
@@ -108,6 +108,6 @@ func SpellTeleportPopUpdate530880(record *DurSpell, rt SpellTeleportPopRuntime53
 			data.TeleportMarkers[index] = nil
 		}
 	}
-	rt.Attribution(record.Caster16, record.Target48)
+	rt.Attribution(record.Caster, record.Target)
 	return 1
 }

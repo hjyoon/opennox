@@ -73,7 +73,7 @@ func TestSpellSwapPublicCRealMovement530CA0(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_SWAP), Level: 3, Obj12: target, Caster16: caster, Target48: target, Flag20: 1, Frame68: 0x87654321}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_SWAP), Level: 3, Source: target, Caster: caster, Target: target, GlyphCastMode: 1, Frame68: 0x87654321}
 	for _, p := range []unsafe.Pointer{f.Record.C(), caster.CObj(), target.CObj()} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {
 			t.Fatalf("native C-owned pointer must be above4GiB: %p", p)

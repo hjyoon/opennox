@@ -15,16 +15,16 @@ const (
 // width. UnitCode deliberately returns a full dword; the packet stores only
 // its low word, exactly like the original MOV stores.
 type DurationRayStopHooks4FEF90[Record, Object comparable] struct {
-	LoadCaster       func(Record) Object
-	LoadSpell        func(Record) uint32
-	LoadLevelLow     func(Record) byte
-	LoadDirectionLow func(Object) byte
-	LoadTarget       func(Record) Object
-	LoadSub108       func(Record) Record
-	LoadNext         func(Record) Record
-	UnitCode         func(Object) uint32
-	SendPacket       func(int32, [7]byte, Object, int32) int32
-	UnmarkMinimap    func(Object, uint32)
+	LoadCaster         func(Record) Object
+	LoadSpell          func(Record) uint32
+	LoadLevelLow       func(Record) byte
+	LoadDirectionLow   func(Object) byte
+	LoadTarget         func(Record) Object
+	LoadCurrentRayHead func(Record) Record
+	LoadNext           func(Record) Record
+	UnitCode           func(Object) uint32
+	SendPacket         func(int32, [7]byte, Object, int32) int32
+	UnmarkMinimap      func(Object, uint32)
 }
 
 func durationRayStopSend4FEF90[Record, Object comparable](
@@ -87,11 +87,11 @@ func durationRayStopGreaterHeal4FEF90[Record, Object comparable](
 // order. Spell is a full dword; only IDs 7, 9, 22, 24, 35, 43, and 59 have
 // cases. Ordinary packets always encode the target unit code before a live
 // reload of the caster code. Plasma reads Direction1 from the cached entry
-// caster, while GreaterHeal compares that cached caster with a live Target48
+// caster, while GreaterHeal compares that cached caster with a live Target
 // and delays its Level load until after both unit-code callbacks. Send reloads
-// Caster16 again before the first minimap callback.
+// Caster again before the first minimap callback.
 //
-// ChainLightning walks the live Sub108 list. Each child Target48 is loaded
+// ChainLightning walks the live CurrentRayHead list. Each child Target is loaded
 // before recursion and the child's Next link is loaded only after recursion
 // returns, so recursive mutation can redirect traversal. No record, object,
 // callback, list-cycle, or post-callback validity guard is added.
@@ -124,7 +124,7 @@ func DurationRayStop4FEF90[Record, Object comparable](
 	case 35: // GreaterHeal
 		durationRayStopGreaterHeal4FEF90(record, who, entryCaster, h)
 	case 43: // ChainLightning
-		child := h.LoadSub108(record)
+		child := h.LoadCurrentRayHead(record)
 		for child != nilRecord {
 			target := h.LoadTarget(child)
 			DurationRayStop4FEF90(child, target, h)

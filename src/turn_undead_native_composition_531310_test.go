@@ -126,14 +126,14 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 	}
 	caster.Object = server.Object{ObjClass: object.ClassSimple, PosVec: types.Ptf(100, 200)}
 	anchor.Object = server.Object{ObjClass: object.ClassSimple, PosVec: types.Ptf(300, 400)}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TURN_UNDEAD), Level: 1, Obj12: &caster.Object, Caster16: &caster.Object, Obj24: &anchor.Object, Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TURN_UNDEAD), Level: 1, Source: &caster.Object, Caster: &caster.Object, GlyphAnchor: &anchor.Object, Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
 	point, owner := caster.Object.PosVec, &caster.Object
 	if family == "anchor" || family == "glyph" {
-		f.Record.Flag20 = 1
+		f.Record.GlyphCastMode = 1
 		point = anchor.Object.PosVec
 	}
 	if family == "glyph" {
-		f.Record.Caster16 = nil
+		f.Record.Caster = nil
 		owner = nil
 	}
 	if !s.Objs.InitHigh(64) {

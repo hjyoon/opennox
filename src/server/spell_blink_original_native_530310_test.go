@@ -132,13 +132,13 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 	*dest = types.Ptf(math.Float32frombits(input.Destination[0]), math.Float32frombits(input.Destination[1]))
 	cache, _ := tagOriginalAllocate530160[uint32](t, &blocks)
 	*cache = input.Cache
-	*record = DurSpell{ID: 0xabcd, Spell: 4, Level: input.Level, Obj12: obj(input.Source), Caster16: obj(input.Caster), Flag20: input.Flag, Target48: obj(input.Target), Frame68: input.Timer, Field36: 0x13579bdf, Flags88: 0x77556601}
+	*record = DurSpell{ID: 0xabcd, Spell: 4, Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), GlyphCastMode: input.Flag, Target: obj(input.Target), Frame68: input.Timer, Field36: 0x13579bdf, Flags88: 0x77556601}
 	// Every allowed mutable field is also copied into every observed state;
 	// all other native bytes and all surrounding canaries remain immutable.
 	for _, field := range []struct {
 		p unsafe.Pointer
 		n uintptr
-	}{{unsafe.Pointer(&record.Obj12), unsafe.Sizeof(record.Obj12)}, {unsafe.Pointer(&record.Caster16), unsafe.Sizeof(record.Caster16)}, {unsafe.Pointer(&record.Target48), unsafe.Sizeof(record.Target48)}, {unsafe.Pointer(&record.Spell), unsafe.Sizeof(record.Spell)}, {unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68)}} {
+	}{{unsafe.Pointer(&record.Source), unsafe.Sizeof(record.Source)}, {unsafe.Pointer(&record.Caster), unsafe.Sizeof(record.Caster)}, {unsafe.Pointer(&record.Target), unsafe.Sizeof(record.Target)}, {unsafe.Pointer(&record.Spell), unsafe.Sizeof(record.Spell)}, {unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68)}} {
 		rb.allow(field.p, field.n)
 	}
 	for i, o := range objects {
@@ -187,7 +187,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		if dataIndex < 0 {
 			t.Fatal("unknown collision data")
 		}
-		return map[string]any{"source": index(record.Obj12), "caster": index(record.Caster16), "target": index(record.Target48), "spell": record.Spell, "level": record.Level, "flag": record.Flag20, "timer": record.Frame68, "frame": frame, "tick": tick, "cache": *cache, "positions": pos, "classes": cls, "flags": flags, "buffs": buffs, "gates": [2]int{index(updates[0].SoulGate), index(updates[1].SoulGate)}, "wake_expiry": objects[4].StateFrame, "wake_data": dataIndex, "wake_destinations": [2][2]uint32{words(data[0].Destination), words(data[1].Destination)}, "destination": words(*dest)}
+		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "timer": record.Frame68, "frame": frame, "tick": tick, "cache": *cache, "positions": pos, "classes": cls, "flags": flags, "buffs": buffs, "gates": [2]int{index(updates[0].SoulGate), index(updates[1].SoulGate)}, "wake_expiry": objects[4].StateFrame, "wake_data": dataIndex, "wake_destinations": [2][2]uint32{words(data[0].Destination), words(data[1].Destination)}, "destination": words(*dest)}
 	}
 	calls := map[string]int{}
 	mutated := false
@@ -201,11 +201,11 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		mutated = true
 		switch m.Action {
 		case "target-b":
-			record.Target48 = objects[3]
+			record.Target = objects[3]
 		case "caster-b":
-			record.Caster16 = objects[0]
+			record.Caster = objects[0]
 		case "source-b":
-			record.Obj12 = objects[0]
+			record.Source = objects[0]
 		case "spell":
 			record.Spell = 43
 		case "position-a":

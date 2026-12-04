@@ -85,7 +85,7 @@ func TestMonsterSpellQueriesOriginalNativeC540CE0(t *testing.T) {
 				values := make([]server.DurSpell, len(records))
 				for j := len(records) - 1; j >= 0; j-- {
 					rec := in.Records[j]
-					values[j] = server.DurSpell{Spell: uint32(rec[0]), Caster16: objects[rec[1]], Next: next}
+					values[j] = server.DurSpell{Spell: uint32(rec[0]), Caster: objects[rec[1]], Next: next}
 					records[j] = game4ConsumerValue(t, values[j])
 					next = records[j]
 				}

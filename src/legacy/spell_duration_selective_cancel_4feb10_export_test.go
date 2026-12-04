@@ -58,15 +58,15 @@ func TestSpellCancelDurSpellExport4FEB10PreservesNativePointersAndSummonRange(t 
 	t.Cleanup(freeC)
 
 	recordA.Spell = 67
-	recordA.Caster16 = caster
+	recordA.Caster = caster
 	recordA.Flags88 = 0x12345620
 	recordA.Next = recordB
 	recordB.Spell = 75
-	recordB.Caster16 = other
+	recordB.Caster = other
 	recordB.Flags88 = 0x89abcdee
 	recordB.Next = recordC
 	recordC.Spell = 114
-	recordC.Caster16 = caster
+	recordC.Caster = caster
 	recordC.Flags88 = 0xfedcba40
 	srv.Spells.Dur.List = recordA
 	requireSpellCancelDurSpellLegacyPointers4FEB10(t,
@@ -94,7 +94,7 @@ func TestSpellCancelDurSpellExport4FEB10PreservesSignedDword(t *testing.T) {
 	t.Cleanup(freeCaster)
 	t.Cleanup(freeRecord)
 	record.Spell = uint32(0x80000000)
-	record.Caster16 = caster
+	record.Caster = caster
 	record.Flags88 = 0x76543210
 	srv.Spells.Dur.List = record
 	requireSpellCancelDurSpellLegacyPointers4FEB10(t, unsafe.Pointer(caster), unsafe.Pointer(record))

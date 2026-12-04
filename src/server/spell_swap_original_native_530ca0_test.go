@@ -97,15 +97,15 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		}
 		return objects[i]
 	}
-	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_SWAP), Level: input.Level, Obj12: obj(input.Source), Caster16: obj(input.Caster), Target48: obj(input.Target), Frame68: input.Timer, Flag20: input.Flag, Flags88: input.Flags88}
+	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_SWAP), Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target), Frame68: input.Timer, GlyphCastMode: input.Flag, Flags88: input.Flags88}
 	if input.Kind == "create" {
 		rb.allow(unsafe.Pointer(&record.Frame68), unsafe.Sizeof(record.Frame68))
 	}
 	switch input.Mutation.Action {
 	case "target-b":
-		rb.allow(unsafe.Pointer(&record.Target48), unsafe.Sizeof(record.Target48))
+		rb.allow(unsafe.Pointer(&record.Target), unsafe.Sizeof(record.Target))
 	case "caster-b":
-		rb.allow(unsafe.Pointer(&record.Caster16), unsafe.Sizeof(record.Caster16))
+		rb.allow(unsafe.Pointer(&record.Caster), unsafe.Sizeof(record.Caster))
 	case "spell":
 		rb.allow(unsafe.Pointer(&record.Spell), unsafe.Sizeof(record.Spell))
 	case "invisible-target", "visible-target":
@@ -165,7 +165,7 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 			objectUpdates[i], updatePlayers[i] = updateIndex(o.UpdateData), playerIndex(updates[i].Player)
 			dimensions[i] = [2]uint16{players[i].ViewportHalfWidth, players[i].ViewportHalfHeight}
 		}
-		return map[string]any{"source": index(record.Obj12), "caster": index(record.Caster16), "target": index(record.Target48), "spell": record.Spell, "level": record.Level, "flag": record.Flag20, "flags88": record.Flags88, "timer": record.Frame68, "frame": frame, "positions": positions, "classes": classes, "subclasses": subclasses, "flags": flags, "buffs": buffs, "object_updates": objectUpdates, "update_players": updatePlayers, "dimensions": dimensions}
+		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.Flags88, "timer": record.Frame68, "frame": frame, "positions": positions, "classes": classes, "subclasses": subclasses, "flags": flags, "buffs": buffs, "object_updates": objectUpdates, "update_players": updatePlayers, "dimensions": dimensions}
 	}
 	calls := make(map[string]int)
 	mutated := false
@@ -179,9 +179,9 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		mutated = true
 		switch m.Action {
 		case "target-b":
-			record.Target48 = objects[3]
+			record.Target = objects[3]
 		case "caster-b":
-			record.Caster16 = objects[0]
+			record.Caster = objects[0]
 		case "spell":
 			record.Spell = 43
 		case "position-target":

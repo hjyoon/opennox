@@ -97,7 +97,7 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET), Level: 3, Obj12: target, Caster16: caster, Target48: target,
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET), Level: 3, Source: target, Caster: caster, Target: target,
 		Pos: types.Ptf(11.5, -22.25), Pos2: destination, Frame68: 0x87654321, Field36: 0x13579bdf, Flags88: 0x77556601}
 	for _, p := range []unsafe.Pointer{f.Record.C(), caster.CObj(), target.CObj()} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {

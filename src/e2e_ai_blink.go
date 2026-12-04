@@ -33,7 +33,7 @@ func e2eAIBlinkMode(mode string) (kind string, descending, ok bool) {
 
 func e2eAIBlinkDuration(record *server.DurSpell, target *server.Object, frame uint32) bool {
 	return record != nil && target != nil && record.Spell == uint32(spell.SPELL_BLINK) &&
-		record.Obj12 == target && record.Caster16 == target && record.Flag20 == 0 && record.Obj24 == nil && record.Target48 == target &&
+		record.Source == target && record.Caster == target && record.GlyphCastMode == 0 && record.GlyphAnchor == nil && record.Target == target &&
 		record.Frame68-1 == frame && record.Create == legacy.SpellBlinkCreatePointer_530310() &&
 		record.Update == legacy.SpellBlinkUpdatePointer_530380()
 }
@@ -203,7 +203,7 @@ func (f *e2eAIBlinkFixture) observe() bool {
 		return false
 	}
 	for record := noxServer.Spells.Dur.List; record != nil; record = record.Next {
-		if record.Spell == uint32(spell.SPELL_BLINK) && record.Caster16 == f.combat.enemy {
+		if record.Spell == uint32(spell.SPELL_BLINK) && record.Caster == f.combat.enemy {
 			return false
 		}
 	}

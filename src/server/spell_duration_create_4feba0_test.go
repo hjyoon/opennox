@@ -217,11 +217,11 @@ func (w *spellDurationCreateWorld4FEBA0) hooks() SpellDurationCreateHooks4FEBA0[
 			w.observe(fmt.Sprintf("store-source:%x:%x", record, value))
 			w.record(record).second = value
 		},
-		StoreSub108: func(record, value uint64) {
+		StoreCurrentRayHead: func(record, value uint64) {
 			w.observe(fmt.Sprintf("store-sub108:%x:%x", record, value))
 			w.record(record).sub108 = value
 		},
-		StoreSub104: func(record, value uint64) {
+		StorePreviousRayHead: func(record, value uint64) {
 			w.observe(fmt.Sprintf("store-sub104:%x:%x", record, value))
 			w.record(record).sub104 = value
 		},

@@ -171,7 +171,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				players[i].PlayerInd = in.PlayerIndices[i]
 				wands[i] = WandUseData{Flags: in.Wands[i][0], Charge: uint8(in.Wands[i][1]), MaxCharge: uint8(in.Wands[i][2]), Progress: in.Wands[i][3]}
 			}
-			r := &DurSpell{Caster16: obj(in.Caster), Target48: obj(in.Target), Field76: uintptr(in.Grace), Frame68: in.Expiry, Flags88: in.Flags, Pos: plasmaOriginalPoint531580(in.Position)}
+			r := &DurSpell{Caster: obj(in.Caster), Target: obj(in.Target), Field76: uintptr(in.Grace), Frame68: in.Expiry, Flags88: in.Flags, Pos: plasmaOriginalPoint531580(in.Position)}
 			weapon, ray := obj(in.Weapon), obj(in.Ray)
 			fps, frame, caches := in.FPS, in.Frame, in.Caches
 			selected, nearest := obj(in.Selected), math.Float32frombits(in.Nearest)
@@ -200,7 +200,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 			storeScratch()
 			snapshot := func() plasmaOriginalState531580 {
 				loadScratch()
-				s := plasmaOriginalState531580{Caster: idx(r.Caster16), Target: idx(r.Target48), Weapon: idx(weapon), Ray: idx(ray), Grace: uint32(r.Field76), Expiry: r.Frame68, Flags: r.Flags88, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Caches: caches, Selected: idx(selected), Nearest: math.Float32bits(nearest)}
+				s := plasmaOriginalState531580{Caster: idx(r.Caster), Target: idx(r.Target), Weapon: idx(weapon), Ray: idx(ray), Grace: uint32(r.Field76), Expiry: r.Frame68, Flags: r.Flags88, Position: plasmaOriginalBits531580(r.Pos), FPS: fps, Frame: frame, Caches: caches, Selected: idx(selected), Nearest: math.Float32bits(nearest)}
 				for i := range objs {
 					o, d, w := &objs[i], &updates[i], &wands[i]
 					s.Types[i] = o.TypeInd
@@ -237,13 +237,13 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				changed = true
 				switch m.Action {
 				case "caster-b":
-					r.Caster16 = obj(1)
+					r.Caster = obj(1)
 				case "caster-nil":
-					r.Caster16 = nil
+					r.Caster = nil
 				case "target-b":
-					r.Target48 = obj(3)
+					r.Target = obj(3)
 				case "target-nil":
-					r.Target48 = nil
+					r.Target = nil
 				case "weapon-b":
 					weapon = obj(7)
 				case "weapon-nil":
@@ -339,8 +339,8 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 			rt.CanInteract = func(a, b *Object) bool { i, j := idx(a), idx(b); event("los", i, j); return in.LOS[i][j] != 0 }
 			rt.ObjectsInCircle = func(p types.Pointf, radius float32, visit func(*Object) bool) {
 				// The original passes a fixed caster pointer as callback context even
-				// when a service mutates record.Caster16 during enumeration.
-				caster := r.Caster16
+				// when a service mutates record.Caster during enumeration.
+				caster := r.Caster
 				v := plasmaOriginalBits531580(p)
 				event("circle", idx(caster), v[0], v[1], math.Float32bits(radius))
 				for _, i := range in.Candidates {
@@ -356,7 +356,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 			rt.PointFX = func(code uint8, p types.Pointf) {
 				owner := -1
 				if in.Kind != "create" {
-					owner = idx(r.Target48)
+					owner = idx(r.Target)
 				}
 				v := plasmaOriginalBits531580(p)
 				event("fx", code, owner, v[0], v[1])

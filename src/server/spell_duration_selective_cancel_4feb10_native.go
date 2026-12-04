@@ -41,7 +41,7 @@ func (sp *SpellsDuration) SpellCancelDurSpell4FEB10(requestedSpell int32, caster
 			return record.Next
 		},
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		cancel: func(record *DurSpell) {
 			sp.SpellDurationCancel4FE9D0(record)

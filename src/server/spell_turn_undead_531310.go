@@ -29,9 +29,9 @@ func SpellTurnUndeadCreate531310(record *DurSpell, runtime SpellTurnUndeadRuntim
 	if *runtime.CreateType == 0 {
 		*runtime.CreateType = uint32(runtime.TypeInd("UndeadKiller"))
 	}
-	source := record.Caster16
-	if record.Flag20 != 0 {
-		source = record.Obj24
+	source := record.Caster
+	if record.GlyphCastMode != 0 {
+		source = record.GlyphAnchor
 	}
 	if source == nil {
 		// The PE32 callback dereferences a missing source. Cancel the duration
@@ -45,7 +45,7 @@ func SpellTurnUndeadCreate531310(record *DurSpell, runtime SpellTurnUndeadRuntim
 			continue
 		}
 		(*UndeadKillerCollideData)(killer.CollideData).Spell = record
-		runtime.CreateAt(killer, record.Caster16, position)
+		runtime.CreateAt(killer, record.Caster, position)
 		killer.Direction2 = Dir16(direction)
 		killer.Direction1 = Dir16(direction)
 		cos, sin := SinCosDir(byte(direction))

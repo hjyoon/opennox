@@ -13,15 +13,15 @@ func TestSpellShieldDamage52F690UsesNativeDurationPointers(t *testing.T) {
 	target := &Object{}
 	otherTarget := &Object{}
 	match := &DurSpell{
-		Spell:    uint32(spell.SPELL_SHIELD),
-		Target48: target,
-		Field72:  11,
+		Spell:   uint32(spell.SPELL_SHIELD),
+		Target:  target,
+		Field72: 11,
 	}
 	first := &DurSpell{
-		Spell:    uint32(spell.SPELL_SHIELD),
-		Target48: otherTarget,
-		Field72:  99,
-		Next:     match,
+		Spell:   uint32(spell.SPELL_SHIELD),
+		Target:  otherTarget,
+		Field72: 99,
+		Next:    match,
 	}
 	SpellShieldDamage52F690(first, target, 4, SpellShieldDamageRuntime52F690{
 		Cancel:  func(*DurSpell) { t.Fatal("live Shield duration was cancelled") },
@@ -36,9 +36,9 @@ func TestSpellShieldDamage52F690CancelsOrRemovesStaleEnchant(t *testing.T) {
 	t.Run("depleted duration", func(t *testing.T) {
 		target := &Object{}
 		record := &DurSpell{
-			Spell:    uint32(spell.SPELL_SHIELD),
-			Target48: target,
-			Field72:  5,
+			Spell:   uint32(spell.SPELL_SHIELD),
+			Target:  target,
+			Field72: 5,
 		}
 		var cancelled *DurSpell
 		SpellShieldDamage52F690(record, target, 5, SpellShieldDamageRuntime52F690{

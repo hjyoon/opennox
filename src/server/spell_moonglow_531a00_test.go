@@ -13,7 +13,7 @@ import (
 func TestSpellMoonglowCreate531A00RejectsMissingOrDestroyedTarget(t *testing.T) {
 	for _, target := range []*Object{nil, {ObjFlags: object.Flags(0x8000)}, {ObjFlags: object.Flags(0x20)}} {
 		calls := 0
-		record := &DurSpell{Target48: target}
+		record := &DurSpell{Target: target}
 		runtime := SpellMoonglowRuntime531A00{
 			EnchantmentDuration: func() float64 { calls++; return 60 },
 		}
@@ -28,7 +28,7 @@ func TestSpellMoonglowCreate531A00RejectsMissingOrDestroyedTarget(t *testing.T) 
 
 func TestSpellMoonglowCreate531A00NonPlayerAppliesLight(t *testing.T) {
 	target := &Object{ObjClass: object.ClassMonster}
-	record := &DurSpell{Target48: target, Level: 0x102, Field72: 0x55aa}
+	record := &DurSpell{Target: target, Level: 0x102, Field72: 0x55aa}
 	calls := 0
 	runtime := SpellMoonglowRuntime531A00{
 		EnchantmentDuration: func() float64 { return 60.9 },
@@ -61,7 +61,7 @@ func TestSpellMoonglowCreateAndDestroy531A00PlayerVisual(t *testing.T) {
 			update := &PlayerUpdateData{Player: player}
 			target := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 			visual := &Object{}
-			record := &DurSpell{Target48: target, Level: 0x103, Field72: 0x55aa, Pos: types.Pointf{X: 1.725}}
+			record := &DurSpell{Target: target, Level: 0x103, Field72: 0x55aa, Pos: types.Pointf{X: 1.725}}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 				t.Fatal("expected target pointer above 4 GiB")
 			}
@@ -129,7 +129,7 @@ func TestSpellMoonglowCreateAndDestroy531A00PlayerVisual(t *testing.T) {
 
 func TestSpellMoonglowCreate531A00MissingVisualAndDestroyOtherTargets(t *testing.T) {
 	target := &Object{ObjClass: object.ClassPlayer}
-	record := &DurSpell{Target48: target}
+	record := &DurSpell{Target: target}
 	storeCalls := 0
 	runtime := SpellMoonglowRuntime531A00{
 		EnchantmentDuration: func() float64 { return 60 },
@@ -142,14 +142,14 @@ func TestSpellMoonglowCreate531A00MissingVisualAndDestroyOtherTargets(t *testing
 		t.Fatalf("missing visual: result = %d, stores = %d", got, storeCalls)
 	}
 
-	record.Target48 = nil
+	record.Target = nil
 	SpellMoonglowDestroy531AF0(record, SpellMoonglowRuntime531A00{})
-	record.Target48 = &Object{ObjClass: object.ClassMonster}
+	record.Target = &Object{ObjClass: object.ClassMonster}
 	buffCalls := 0
 	SpellMoonglowDestroy531AF0(record, SpellMoonglowRuntime531A00{
 		BuffOff: func(got *Object, buff EnchantID) {
 			buffCalls++
-			if got != record.Target48 || buff != ENCHANT_LIGHT {
+			if got != record.Target || buff != ENCHANT_LIGHT {
 				t.Errorf("buff-off = %p/%d", got, buff)
 			}
 		},

@@ -35,7 +35,7 @@ type SpellBlinkRuntime530310 struct {
 // SpellBlinkCreate530310 follows GAME.EXE 00530310. Quest glyphs finish at
 // creation; other Blink durations schedule their update in Frame68.
 func SpellBlinkCreate530310(record *DurSpell, runtime SpellBlinkRuntime530310) int32 {
-	if runtime.QuestMode() && record.Flag20 == 1 {
+	if runtime.QuestMode() && record.GlyphCastMode == 1 {
 		return 1
 	}
 	if runtime.CoopMode() {
@@ -53,7 +53,7 @@ func SpellBlinkCreate530310(record *DurSpell, runtime SpellBlinkRuntime530310) i
 //
 //go:noinline
 func SpellBlinkUpdate530380(record *DurSpell, runtime SpellBlinkRuntime530310) int32 {
-	target := record.Target48
+	target := record.Target
 	if target == nil || uint32(target.ObjFlags)&0x8020 != 0 {
 		return 1
 	}
@@ -66,41 +66,41 @@ func SpellBlinkUpdate530380(record *DurSpell, runtime SpellBlinkRuntime530310) i
 	}
 
 	var destination types.Pointf
-	if runtime.QuestMode() && uint8(record.Target48.ObjClass)&4 != 0 {
-		target = record.Target48
+	if runtime.QuestMode() && uint8(record.Target.ObjClass)&4 != 0 {
+		target = record.Target
 		if gate := target.UpdateDataPlayer().SoulGate; gate != nil {
 			destination = runtime.RandomReachable(60, gate.PosVec)
 		} else {
-			destination = runtime.PlayerStart(record.Target48)
+			destination = runtime.PlayerStart(record.Target)
 		}
-	} else if runtime.Waypoint(&destination, record.Target48) == 0 {
-		destination = runtime.PlayerStart(record.Target48)
+	} else if runtime.Waypoint(&destination, record.Target) == 0 {
+		destination = runtime.PlayerStart(record.Target)
 	}
 
-	target = record.Target48
+	target = record.Target
 	SpellTeleportCreateWake530560(target, &target.PosVec, &destination, runtime)
 
-	runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
+	runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
 	// The target is already on the original call stack before sound lookup.
 	play := func(unit *Object, kind int, code uint32) {
 		castSound := runtime.CastSound(spell.ID(record.Spell))
 		runtime.Audio(castSound, unit, kind, code)
 	}
-	play(record.Target48, 0, 0)
-	if !record.Target48.HasEnchant(ENCHANT_INVISIBLE) {
-		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
+	play(record.Target, 0, 0)
+	if !record.Target.HasEnchant(ENCHANT_INVISIBLE) {
+		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
 		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, destination)
 	}
-	runtime.Teleport(record.Target48, destination)
-	invisible := record.Target48.HasEnchant(ENCHANT_INVISIBLE)
-	target = record.Target48
+	runtime.Teleport(record.Target, destination)
+	invisible := record.Target.HasEnchant(ENCHANT_INVISIBLE)
+	target = record.Target
 	if !invisible {
 		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, target.PosVec)
-		play(record.Target48, 0, 0)
+		play(record.Target, 0, 0)
 	} else if uint8(target.ObjClass)&4 != 0 {
 		play(target, 2, target.NetCode)
 	}
-	runtime.Attribution(record.Caster16, record.Target48)
+	runtime.Attribution(record.Caster, record.Target)
 	return 1
 }
 

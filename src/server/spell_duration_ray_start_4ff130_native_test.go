@@ -12,14 +12,14 @@ func TestDurationRayStartNative4FF130Layout(t *testing.T) {
 	wantDurSize := uintptr(120)
 	wantCaster := uintptr(16)
 	wantTarget := uintptr(48)
-	wantSub108 := uintptr(108)
+	wantCurrentRayHead := uintptr(108)
 	wantNext := uintptr(116)
 	wantDirection := uintptr(124)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantDurSize = 184
 		wantCaster = 24
 		wantTarget = 72
-		wantSub108 = 160
+		wantCurrentRayHead = 160
 		wantNext = 176
 		wantDirection = 128
 	}
@@ -31,14 +31,14 @@ func TestDurationRayStartNative4FF130Layout(t *testing.T) {
 		{"DurSpell size", unsafe.Sizeof(DurSpell{}), wantDurSize},
 		{"DurSpell.Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
 		{"DurSpell.Level", unsafe.Offsetof(DurSpell{}.Level), 8},
-		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster16), wantCaster},
-		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target48), wantTarget},
-		{"DurSpell.Sub108", unsafe.Offsetof(DurSpell{}.Sub108), wantSub108},
+		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster), wantCaster},
+		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
+		{"DurSpell.Sub108", unsafe.Offsetof(DurSpell{}.CurrentRayHead), wantCurrentRayHead},
 		{"DurSpell.Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
 		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection},
-		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster16), unsafe.Sizeof(uintptr(0))},
-		{"Target48 width", unsafe.Sizeof(DurSpell{}.Target48), unsafe.Sizeof(uintptr(0))},
-		{"Sub108 width", unsafe.Sizeof(DurSpell{}.Sub108), unsafe.Sizeof(uintptr(0))},
+		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster), unsafe.Sizeof(uintptr(0))},
+		{"Target48 width", unsafe.Sizeof(DurSpell{}.Target), unsafe.Sizeof(uintptr(0))},
+		{"Sub108 width", unsafe.Sizeof(DurSpell{}.CurrentRayHead), unsafe.Sizeof(uintptr(0))},
 		{"Next width", unsafe.Sizeof(DurSpell{}.Next), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {
@@ -54,7 +54,7 @@ func TestDurationRayStartNative4FF130PreservesHighPointersAndLiveReloads(t *test
 	caster3 := &Object{Direction1: 0xff}
 	target := &Object{}
 	target2 := &Object{}
-	record := &DurSpell{Spell: 59, Caster16: caster, Target48: target}
+	record := &DurSpell{Spell: 59, Caster: caster, Target: target}
 
 	var pin runtime.Pinner
 	for _, pointer := range []any{caster, caster2, caster3, target, target2, record} {
@@ -85,7 +85,7 @@ func TestDurationRayStartNative4FF130PreservesHighPointersAndLiveReloads(t *test
 		unitCode: func(object *Object) uint32 {
 			switch object {
 			case target:
-				record.Caster16 = caster2
+				record.Caster = caster2
 				return 0x12345678
 			case caster2:
 				return 0xabcdef01
@@ -96,8 +96,8 @@ func TestDurationRayStartNative4FF130PreservesHighPointersAndLiveReloads(t *test
 		},
 		sendPacket: func(recipient int32, packet [7]byte, related *Object, remove int32) int32 {
 			gotRecipient, gotPacket, gotRelated, gotRemove = recipient, packet, related, remove
-			record.Caster16 = caster3
-			record.Target48 = target2
+			record.Caster = caster3
+			record.Target = target2
 			return math.MinInt32
 		},
 		unmarkMinimap: func(object *Object, flags uint32) {
@@ -132,10 +132,10 @@ func TestDurationRayStartNative4FF130ChainUsesLiveLinks(t *testing.T) {
 	targetA := &Object{}
 	targetB := &Object{}
 	targetC := &Object{}
-	childB := &DurSpell{Spell: 9, Level: 2, Caster16: caster2, Target48: targetB}
-	childC := &DurSpell{Spell: 24, Level: 3, Caster16: caster2, Target48: targetC}
-	childA := &DurSpell{Spell: 7, Level: 1, Caster16: caster, Target48: targetA, Next: childB}
-	parent := &DurSpell{Spell: 43, Caster16: caster, Sub108: childA}
+	childB := &DurSpell{Spell: 9, Level: 2, Caster: caster2, Target: targetB}
+	childC := &DurSpell{Spell: 24, Level: 3, Caster: caster2, Target: targetC}
+	childA := &DurSpell{Spell: 7, Level: 1, Caster: caster, Target: targetA, Next: childB}
+	parent := &DurSpell{Spell: 43, Caster: caster, CurrentRayHead: childA}
 
 	codes := map[*Object]uint32{
 		caster:  0x1001,

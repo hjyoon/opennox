@@ -191,14 +191,14 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Caster16: caster, Obj12: caster, Obj24: caster, Flags88: 0x77556601, Field76: 0x3fdccccc}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Caster: caster, Source: caster, GlyphAnchor: caster, Flags88: 0x77556601, Field76: 0x3fdccccc}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(r.C()) <= math.MaxUint32 || uintptr(caster.CObj()) <= math.MaxUint32) {
 		t.Fatal("native C-owned links above4GiB")
 	}
 	raw := func(p *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	prepare := func(i int) {
 		c := fixture.Cases[i].Input
-		r.Level, r.Flag20, r.Pos, r.Frame68 = u(c, "level"), u(c, "mode"), pt(c["pos"]), u(c, "expiry")
+		r.Level, r.GlyphCastMode, r.Pos, r.Frame68 = u(c, "level"), u(c, "mode"), pt(c["pos"]), u(c, "expiry")
 		r.Field72, r.Field80, r.Field84 = int32(u(c, "power")), u(c, "saved_mass"), u(c, "exploded")
 		s.SetFrame(u(c, "frame"))
 		update.ManaCur = uint16(u(c, "mana"))

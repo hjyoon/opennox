@@ -81,7 +81,7 @@ func (w *spellDurationDuplicateWorld4FEE50) hooks() spellDurationDuplicateHooks4
 			w.observe(fmt.Sprintf("spell-arg=%08x", value))
 			return value
 		},
-		loadFlag20: func(record uint64) uint32 {
+		loadGlyphCastMode: func(record uint64) uint32 {
 			value := w.records[record].flag20
 			w.observe(fmt.Sprintf("flag:%s=%08x", spellDurationDuplicateRecordName4FEE50(record), value))
 			return value

@@ -34,10 +34,10 @@ type SpellTeleportToTargetRuntime530A30 struct {
 // SpellTeleportToTargetCreate530A30 follows ExecDur.c 00530A30. The source
 // record's PE32 offset 48 is a pointer, not the native record's Pos.X field.
 func SpellTeleportToTargetCreate530A30(record *DurSpell, rt SpellTeleportToTargetRuntime530A30) int32 {
-	if record.Target48 == nil {
-		record.Target48 = record.Caster16
+	if record.Target == nil {
+		record.Target = record.Caster
 	}
-	caster, target := record.Caster16, record.Target48
+	caster, target := record.Caster, record.Target
 	if caster == nil || target == nil {
 		return 1
 	}
@@ -47,13 +47,13 @@ func SpellTeleportToTargetCreate530A30(record *DurSpell, rt SpellTeleportToTarge
 	}
 	if rt.TileBlocksTeleport(&record.Pos2) {
 		message := rt.LookupUnseenTarget()
-		rt.SendUnseenTarget(record.Target48, message)
-		rt.Audio(sound.ID(231), record.Target48, 0, 0)
+		rt.SendUnseenTarget(record.Target, message)
+		rt.Audio(sound.ID(231), record.Target, 0, 0)
 		return 1
 	}
 	// ExecDur.c caches the original player's update data before the tile
 	// service, but reloads the target, destination, and caster for the ray.
-	if record.Caster16 != nil && !rt.TraceRay9(record.Target48.PosVec, record.Pos2) {
+	if record.Caster != nil && !rt.TraceRay9(record.Target.PosVec, record.Pos2) {
 		if playerData != nil {
 			rt.InformNoLOS(playerData)
 		}
@@ -73,7 +73,7 @@ func SpellTeleportToTargetCreate530A30(record *DurSpell, rt SpellTeleportToTarge
 //
 //go:noinline
 func SpellTeleportToTargetUpdate530B70(record *DurSpell, rt SpellTeleportToTargetRuntime530A30) int32 {
-	target, caster := record.Target48, record.Caster16
+	target, caster := record.Target, record.Caster
 	if target == nil || caster == nil ||
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		caster.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
@@ -86,15 +86,15 @@ func SpellTeleportToTargetUpdate530B70(record *DurSpell, rt SpellTeleportToTarge
 		rt.Audio(sound.ID(231), target, 0, 0)
 		return 1
 	}
-	rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
+	rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
 	// Each original sound lookup receives the current spell. Its audio
 	// target and network arguments are already fixed on the caller's stack.
 	play := func(unit *Object, kind int, code uint32) {
 		castSound := rt.CastSound(spell.ID(record.Spell))
 		rt.Audio(castSound, unit, kind, code)
 	}
-	play(record.Target48, 0, 0)
-	target = record.Target48
+	play(record.Target, 0, 0)
+	target = record.Target
 	if rt.Wake != nil {
 		rt.Wake(target, &target.PosVec, &record.Pos2)
 	} else {
@@ -102,14 +102,14 @@ func SpellTeleportToTargetUpdate530B70(record *DurSpell, rt SpellTeleportToTarge
 			NewObject: rt.NewObject, CreateAt: rt.CreateAt, Frame: rt.Frame, TickRate: rt.TickRate,
 		})
 	}
-	rt.Teleport(record.Target48, record.Pos2)
-	target = record.Target48
+	rt.Teleport(record.Target, record.Pos2)
+	target = record.Target
 	if !target.HasEnchant(ENCHANT_INVISIBLE) {
 		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, target.PosVec)
-		play(record.Target48, 0, 0)
+		play(record.Target, 0, 0)
 	} else if target.ObjClass.Has(object.ClassPlayer) {
 		play(target, 2, target.NetCode)
 	}
-	rt.Attribution(record.Caster16, record.Target48)
+	rt.Attribution(record.Caster, record.Target)
 	return 1
 }

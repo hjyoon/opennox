@@ -98,7 +98,7 @@ func (s *Server) CharmStart5011F0(record *DurSpell, runtime CharmRuntime5011F0) 
 		*Player,
 	]{
 		loadRecordFlag: func(record *DurSpell) uint32 {
-			return record.Flag20
+			return record.GlyphCastMode
 		},
 		balanceFloat: func(key string) float64 {
 			return s.Balance.Float(key)
@@ -111,13 +111,13 @@ func (s *Server) CharmStart5011F0(record *DurSpell, runtime CharmRuntime5011F0) 
 			return record.Level
 		},
 		loadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
 		storeTarget: func(record *DurSpell, target *Object) {
-			record.Target48 = target
+			record.Target = target
 		},
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadSpell: func(record *DurSpell) uint32 {
 			return record.Spell
@@ -186,10 +186,10 @@ func (s *Server) CharmFinish5013E0(record *DurSpell, runtime CharmRuntime5011F0)
 		*Player,
 	]{
 		loadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadObjectFlags: func(obj *Object) uint32 {
 			return uint32(obj.ObjFlags)
@@ -299,7 +299,7 @@ func (s *Server) CharmFinish5013E0(record *DurSpell, runtime CharmRuntime5011F0)
 func (s *Server) CharmCancel501690(record *DurSpell, runtime CharmRuntime5011F0) int32 {
 	return charmCancel501690(record, charmCancelHooks501690[*DurSpell, *Object]{
 		loadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
 		loadObjectFlags: func(obj *Object) uint32 {
 			return uint32(obj.ObjFlags)

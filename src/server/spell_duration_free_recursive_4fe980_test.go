@@ -70,11 +70,11 @@ func (w *spellDurationFreeWorld4FE980) observe(event string) {
 
 func (w *spellDurationFreeWorld4FE980) hooks() SpellDurationFreeRecursiveHooks4FE980[uint64, uint64] {
 	return SpellDurationFreeRecursiveHooks4FE980[uint64, uint64]{
-		LoadSub108: func(record uint64) uint64 {
+		LoadCurrentRayHead: func(record uint64) uint64 {
 			w.observe(fmt.Sprintf("sub108:%x", record))
 			return w.record(record).sub108
 		},
-		LoadSub104: func(record uint64) uint64 {
+		LoadPreviousRayHead: func(record uint64) uint64 {
 			w.observe(fmt.Sprintf("sub104:%x", record))
 			return w.record(record).sub104
 		},
@@ -173,7 +173,7 @@ func TestSpellDurationFreeRecursive4FE980LeafAndNilRecord(t *testing.T) {
 	func() {
 		defer func() { recovered = recover() }()
 		SpellDurationFreeRecursive4FE980(SpellDurationFreeRecursiveHooks4FE980[uint64, uint64]{
-			LoadSub108: func(record uint64) uint64 {
+			LoadCurrentRayHead: func(record uint64) uint64 {
 				events = append(events, fmt.Sprintf("sub108:%x", record))
 				panic(stop)
 			},

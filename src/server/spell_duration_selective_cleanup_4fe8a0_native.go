@@ -54,7 +54,7 @@ func (sp *SpellsDuration) SpellResetDurations4FE8A0(mode int32) {
 			return sp.List
 		},
 		loadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next

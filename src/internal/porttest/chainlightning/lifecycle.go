@@ -15,21 +15,21 @@ import (
 )
 
 type Input struct {
-	Name       string    `json:"name"`
-	Kind       string    `json:"kind"`
-	Mutation   string    `json:"mutation"`
-	Caster     int       `json:"caster"`
-	Flag       uint32    `json:"flag"`
-	Classes    [2]uint32 `json:"classes"`
-	Equipped   [2]int    `json:"equipped"`
-	Subclasses [2]uint32 `json:"subclasses"`
-	WandFlags  [2]uint32 `json:"wand_flags"`
-	Stored     int       `json:"stored"`
-	Carry      uint32    `json:"carry"`
-	Flags      uint32    `json:"flags"`
-	Pos        [2]uint32 `json:"pos"`
-	Sub104     []int     `json:"sub104"`
-	Sub108     []int     `json:"sub108"`
+	Name            string    `json:"name"`
+	Kind            string    `json:"kind"`
+	Mutation        string    `json:"mutation"`
+	Caster          int       `json:"caster"`
+	Flag            uint32    `json:"flag"`
+	Classes         [2]uint32 `json:"classes"`
+	Equipped        [2]int    `json:"equipped"`
+	Subclasses      [2]uint32 `json:"subclasses"`
+	WandFlags       [2]uint32 `json:"wand_flags"`
+	Stored          int       `json:"stored"`
+	Carry           uint32    `json:"carry"`
+	Flags           uint32    `json:"flags"`
+	Pos             [2]uint32 `json:"pos"`
+	PreviousRayHead []int     `json:"sub104"`
+	CurrentRayHead  []int     `json:"sub108"`
 }
 
 type Fixture struct {
@@ -123,22 +123,22 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 		return rays[chain[0]]
 	}
 	*record = server.DurSpell{ID: 0xabcd, Spell: 43, Level: 5,
-		Caster16: obj(input.Caster), Flag20: input.Flag,
+		Caster: obj(input.Caster), GlyphCastMode: input.Flag,
 		Pos:     types.Ptf(math.Float32frombits(input.Pos[0]), math.Float32frombits(input.Pos[1])),
 		Field36: 0x13579bdf, Field40: 0x2468ace0, Frame60: 0x12345678,
 		Field76: uintptr(input.Carry), Flags88: input.Flags,
-		Sub104: link(input.Sub104), Sub108: link(input.Sub108)}
+		PreviousRayHead: link(input.PreviousRayHead), CurrentRayHead: link(input.CurrentRayHead)}
 	for _, field := range []struct {
 		p unsafe.Pointer
 		n uintptr
 	}{
-		{unsafe.Pointer(&record.Caster16), unsafe.Sizeof(record.Caster16)},
-		{unsafe.Pointer(&record.Flag20), unsafe.Sizeof(record.Flag20)},
+		{unsafe.Pointer(&record.Caster), unsafe.Sizeof(record.Caster)},
+		{unsafe.Pointer(&record.GlyphCastMode), unsafe.Sizeof(record.GlyphCastMode)},
 		{unsafe.Pointer(&record.Pos), unsafe.Sizeof(record.Pos)},
 		{unsafe.Pointer(&record.Field76), unsafe.Sizeof(record.Field76)},
 		{unsafe.Pointer(&record.Flags88), unsafe.Sizeof(record.Flags88)},
-		{unsafe.Pointer(&record.Sub104), unsafe.Sizeof(record.Sub104)},
-		{unsafe.Pointer(&record.Sub108), unsafe.Sizeof(record.Sub108)},
+		{unsafe.Pointer(&record.PreviousRayHead), unsafe.Sizeof(record.PreviousRayHead)},
+		{unsafe.Pointer(&record.CurrentRayHead), unsafe.Sizeof(record.CurrentRayHead)},
 	} {
 		rb.allow(field.p, field.n)
 	}
@@ -167,10 +167,10 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 	}
 	state := func(final bool) map[string]any {
 		value := map[string]any{
-			"caster": objIndex(record.Caster16), "flag": record.Flag20,
+			"caster": objIndex(record.Caster), "flag": record.GlyphCastMode,
 			"pos":   [2]uint32{math.Float32bits(record.Pos.X), math.Float32bits(record.Pos.Y)},
 			"carry": uint32(record.Field76), "flags": record.Flags88,
-			"sub104": rayIndex(record.Sub104), "sub108": rayIndex(record.Sub108),
+			"sub104": rayIndex(record.PreviousRayHead), "sub108": rayIndex(record.CurrentRayHead),
 			"classes":    [2]uint32{uint32(objects[0].ObjClass), uint32(objects[1].ObjClass)},
 			"equipped":   [2]int{objIndex(players[0].EquippedWeapon), objIndex(players[1].EquippedWeapon)},
 			"subclasses": [2]uint32{uint32(objects[2].ObjSubClass), uint32(objects[3].ObjSubClass)},
@@ -190,11 +190,11 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 		mutated = true
 		switch input.Mutation {
 		case "cancel-caster-b":
-			record.Caster16 = objects[1]
+			record.Caster = objects[1]
 		case "cancel-trap-on":
-			record.Flag20 = 1
+			record.GlyphCastMode = 1
 		case "cancel-trap-off":
-			record.Flag20 = 0
+			record.GlyphCastMode = 0
 		case "cancel-equipped-none":
 			players[0].EquippedWeapon = nil
 		case "cancel-equipped-b":
@@ -208,7 +208,7 @@ func Run(input Input, invoke func(string, *server.DurSpell, server.SpellChainLig
 		case "free-next-nil":
 			ray.Next = nil
 		case "free-old-head":
-			record.Sub104 = rays[3]
+			record.PreviousRayHead = rays[3]
 		case "free-weapon-b":
 			stored = objects[3]
 		case "free-weapon-nil":

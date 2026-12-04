@@ -18,11 +18,11 @@ func TestShieldDurationDispatchUsesNativeCallbacks(t *testing.T) {
 	}
 	sp.callDestroy4FEDA0(legacy.SpellShieldDestroyPointer_52F670(), record)
 
-	record.Target48 = &server.Object{ObjClass: 4}
+	record.Target = &server.Object{ObjClass: 4}
 	if got := sp.callUpdate4FEEF0(legacy.SpellShieldUpdatePointer_52F650(), record); got != 0 {
 		t.Fatalf("update with live target = %d, want 0", got)
 	}
-	record.Target48.ObjFlags = 0x20
+	record.Target.ObjFlags = 0x20
 	if got := sp.callUpdate4FEEF0(legacy.SpellShieldUpdatePointer_52F650(), record); got != 1 {
 		t.Fatalf("update with removed target = %d, want 1", got)
 	}

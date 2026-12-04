@@ -22,7 +22,7 @@ func TestSpellsDurationChannelLifeDispatchAvoidsPE32TargetOffset(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected target above 4 GiB")
 	}
-	record.Target48 = target
+	record.Target = target
 	if got := sp.callUpdate4FEEF0(legacy.SpellChannelLifeUpdatePointer_52F460(), record); got != 1 {
 		t.Fatalf("destroyed target update = %d, want 1", got)
 	}

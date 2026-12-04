@@ -130,9 +130,9 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 		source.Object.ObjClass = object.ClassSimple | object.ClassClientPersist
 		source.Object.UpdateData = nil
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MOONGLOW), Level: 0x103, Obj12: &source.Object, Caster16: &source.Object, Target48: &source.Object, Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MOONGLOW), Level: 0x103, Source: &source.Object, Caster: &source.Object, Target: &source.Object, Field72: 0x55aa, Pos: types.Ptf(11.5, -22.25), Frame68: 0x87654321, Flags88: 0x77556601}
 	if mode == "nil-target-cleanup" {
-		f.Record.Target48 = nil
+		f.Record.Target = nil
 	}
 	if mode == "player-missing-visual" {
 		source.Object.Buffs = 1 << server.ENCHANT_MOONGLOW

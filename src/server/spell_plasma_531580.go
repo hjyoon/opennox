@@ -48,10 +48,10 @@ func SpellPlasmaCreate531580(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 	record.Field72 = 0
 	rt.StoreWeapon(record, nil)
 	record.Field76 = 0
-	record.Target48 = nil
+	record.Target = nil
 	rt.PointFX(131, record.Pos)
 	// The point-effect callback precedes the caster and equipment reads.
-	caster := record.Caster16
+	caster := record.Caster
 	if caster == nil || uint8(caster.ObjClass)&4 == 0 {
 		return 0
 	}
@@ -123,16 +123,16 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		*rt.HecubahType = rt.LookupType("Hecubah")
 		*rt.HecubahOrbType = rt.LookupType("HecubahWithOrb")
 	}
-	caster := record.Caster16
+	caster := record.Caster
 	if caster == nil || uint8(record.Flags88)&0x20 != 0 ||
 		uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
 		return 1
 	}
-	if target := record.Target48; target != nil {
+	if target := record.Target; target != nil {
 		if uint32(target.ObjFlags)&0x8020 != 0 {
-			record.Target48 = nil
+			record.Target = nil
 		} else {
-			if rt.Facing(record.Caster16, target)&2 != 0 {
+			if rt.Facing(record.Caster, target)&2 != 0 {
 				if uint32(record.Field76) == 0 {
 					record.Field76 = uintptr(3 * rt.TickRate())
 				}
@@ -140,14 +140,14 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 				record.Field76 = 0
 			}
 			// The original range is collision-surface distance, not centers.
-			if rt.Distance(record.Target48, record.Caster16) > 400 ||
-				!rt.CanInteract(record.Caster16, record.Target48) {
-				record.Target48 = nil
+			if rt.Distance(record.Target, record.Caster) > 400 ||
+				!rt.CanInteract(record.Caster, record.Target) {
+				record.Target = nil
 			}
 		}
 	}
-	if record.Target48 == nil {
-		caster = record.Caster16
+	if record.Target == nil {
+		caster = record.Caster
 		var cursor *Object
 		// +288 is CursorTarget only in PlayerUpdateData; the monster DWORD at
 		// the same PE32 offset is not a pointer in the native monster record.
@@ -157,23 +157,23 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		rt.Selection.Target = nil
 		// FCOMP tests C0|C3: unordered accepts the cursor, too. The enemy
 		// callback precedes the live caster reload for the distance call.
-		if cursor != nil && rt.IsEnemy(caster, cursor) && !(rt.Distance(record.Caster16, cursor) > 400) {
+		if cursor != nil && rt.IsEnemy(caster, cursor) && !(rt.Distance(record.Caster, cursor) > 400) {
 			rt.Selection.Target = cursor
 		}
 		if rt.Selection.Target == nil {
-			plasmaClosest531920(record.Caster16, rt)
+			plasmaClosest531920(record.Caster, rt)
 		}
-		record.Target48 = rt.Selection.Target
+		record.Target = rt.Selection.Target
 		record.Field76 = 0
 	}
 	if grace := uint32(record.Field76); grace != 0 {
 		grace--
 		record.Field76 = uintptr(grace)
 		if grace == 0 {
-			record.Target48 = nil
+			record.Target = nil
 		}
 	}
-	target, previous := record.Target48, rt.LoadRayTarget(record)
+	target, previous := record.Target, rt.LoadRayTarget(record)
 	if target == nil {
 		if previous != nil {
 			rt.StopRay(record, previous)
@@ -188,19 +188,19 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		rt.StartRay(record)
 	}
 	key := "PlasmaDamage"
-	if typ := uint32(record.Target48.TypeInd); typ == *rt.HecubahType || typ == *rt.HecubahOrbType {
+	if typ := uint32(record.Target.TypeInd); typ == *rt.HecubahType || typ == *rt.HecubahOrbType {
 		key = "PlasmaDamageHecubah"
 	}
 	damage := plasmaBalanceRuntime531600(key, rt)
-	rt.Damage(record.Target48, record.Caster16, damage)
-	if uint32(record.Target48.ObjFlags)&0x8020 != 0 {
-		rt.PointFX(131, record.Target48.PosVec)
+	rt.Damage(record.Target, record.Caster, damage)
+	if uint32(record.Target.ObjFlags)&0x8020 != 0 {
+		rt.PointFX(131, record.Target.PosVec)
 	}
-	rt.StoreRayTarget(record, record.Target48)
-	rt.SetPlayerState(record.Caster16, 22)
+	rt.StoreRayTarget(record, record.Target)
+	rt.SetPlayerState(record.Caster, 22)
 	if rt.Frame()%(rt.TickRate()/3) == 0 {
-		rt.Audio(98, record.Caster16)
-		rt.Audio(98, record.Target48)
+		rt.Audio(98, record.Caster)
+		rt.Audio(98, record.Target)
 	}
 	if uint32(record.Field76) == 0 {
 		searchTime := plasmaBalanceRuntime531600("PlasmaSearchTime", rt)
@@ -213,7 +213,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		}
 		data.Charge--
 		data.Progress = 100 * uint32(data.Charge) / uint32(data.MaxCharge)
-		if caster = record.Caster16; caster != nil && uint8(caster.ObjClass)&4 != 0 {
+		if caster = record.Caster; caster != nil && uint8(caster.ObjClass)&4 != 0 {
 			update := caster.UpdateDataPlayer()
 			rt.SetPlayerState(caster, 22)
 			rt.ReportCharges(update, rt.LoadWeapon(record), data.Charge, data.MaxCharge)

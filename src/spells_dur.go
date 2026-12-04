@@ -572,10 +572,10 @@ func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightni
 		CancelSpell: func(id int32, caster *server.Object) {
 			world.Spells.Dur.SpellCancelDurSpell4FEB10(id, caster)
 		},
-		FreeDuration:    world.Spells.Dur.FreeRecursive,
-		NewLightningSub: world.Spells.Dur.NewLightningSub,
-		StartRay:        world.NetStartDurationRaySpell,
-		StopRay:         world.NetStopRaySpell,
+		FreeDuration: world.Spells.Dur.FreeRecursive,
+		PrependRay:   world.Spells.Dur.PrependChainLightningRay_52FFD0,
+		StartRay:     world.NetStartDurationRaySpell,
+		StopRay:      world.NetStopRaySpell,
 		PointFX: func(code uint8, pos types.Pointf) {
 			world.SendPointFX_522FF0(netmsg.Op(code), pos)
 		},

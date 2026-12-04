@@ -19,7 +19,7 @@ func TestSpellOvalShield531490NativeRecordLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Pos", unsafe.Offsetof(DurSpell{}.Pos), wantPos},
-		{"Target48", unsafe.Offsetof(DurSpell{}.Target48), wantTarget},
+		{"Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
 		{"Frame68", unsafe.Offsetof(DurSpell{}.Frame68), wantFrame},
 	} {
 		if check.got != check.want {
@@ -33,7 +33,7 @@ func TestSpellOvalShield531490ServerBindingNativePointersAndPosition(t *testing.
 	s.SetTickRate(30)
 	s.SetFrame(0xfffffff0)
 	target := &Object{ObjClass: object.Class(4)}
-	record := &DurSpell{Target48: target, Level: 2, Pos: types.Pointf{X: 3, Y: 4}}
+	record := &DurSpell{Target: target, Level: 2, Pos: types.Pointf{X: 3, Y: 4}}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected a target pointer above 4 GiB")
 	}

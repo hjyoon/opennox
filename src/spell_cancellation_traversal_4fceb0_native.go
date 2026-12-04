@@ -19,7 +19,7 @@ func spellCancellationTraversalNative4FCEB0(
 				return current.Next
 			},
 			loadTarget: func(current *server.DurSpell) *server.Object {
-				return current.Target48
+				return current.Target
 			},
 			loadTargetClass: func(target *server.Object) uint32 {
 				return uint32(target.Class())

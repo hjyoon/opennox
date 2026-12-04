@@ -39,7 +39,7 @@ func TestSpellDurationCancelSelected4FEE90NativeLayouts(t *testing.T) {
 	}
 	got := layout{
 		durSize: unsafe.Sizeof(DurSpell{}),
-		caster:  unsafe.Offsetof(DurSpell{}.Caster16),
+		caster:  unsafe.Offsetof(DurSpell{}.Caster),
 		next:    unsafe.Offsetof(DurSpell{}.Next),
 		spSize:  unsafe.Sizeof(SpellsDuration{}),
 		list:    unsafe.Offsetof(SpellsDuration{}.List),
@@ -50,7 +50,7 @@ func TestSpellDurationCancelSelected4FEE90NativeLayouts(t *testing.T) {
 	if got := unsafe.Offsetof(DurSpell{}.Spell); got != 4 {
 		t.Fatalf("DurSpell.Spell offset = %d, want 4", got)
 	}
-	if got := unsafe.Sizeof(DurSpell{}.Caster16); got != ptrSize {
+	if got := unsafe.Sizeof(DurSpell{}.Caster); got != ptrSize {
 		t.Fatalf("DurSpell.Caster16 width = %d, want native pointer width %d", got, ptrSize)
 	}
 }
@@ -60,9 +60,9 @@ func TestSpellDurationCancelSelectedNative4FEE90PreservesPointersAndOrder(t *tes
 	recordB := &DurSpell{Spell: math.MaxUint32}
 	caster := new(Object)
 	other := new(Object)
-	recordA.Caster16 = other
+	recordA.Caster = other
 	recordA.Next = recordB
-	recordB.Caster16 = caster
+	recordB.Caster = caster
 	recordB.Spell = 59
 	requireSpellDurationCancelSelectedNativePointers4FEE90(t,
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(caster), unsafe.Pointer(other),
@@ -90,7 +90,7 @@ func TestSpellDurationCancelSelectedNative4FEE90PreservesPointersAndOrder(t *tes
 		},
 		loadCaster: func(record *DurSpell) *Object {
 			events = append(events, "caster:"+name(record))
-			return record.Caster16
+			return record.Caster
 		},
 		loadSpell: func(record *DurSpell) uint32 {
 			events = append(events, "spell:"+name(record))
@@ -120,10 +120,10 @@ func TestSpellDurationCancelSelectedNative4FEE90PreservesPointersAndOrder(t *tes
 func TestSpellDurationCancelSelected4FEE90ServerBinding(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
-	recordA := &DurSpell{Spell: 24, Caster16: caster, Flags88: 0x12345620}
-	recordB := &DurSpell{Spell: 23, Caster16: caster, Flags88: 0x89abcdee}
-	recordC := &DurSpell{Spell: 59, Caster16: other, Flags88: 0xfedcba40}
-	recordD := &DurSpell{Spell: 67, Caster16: caster, Flags88: 0x76543280}
+	recordA := &DurSpell{Spell: 24, Caster: caster, Flags88: 0x12345620}
+	recordB := &DurSpell{Spell: 23, Caster: caster, Flags88: 0x89abcdee}
+	recordC := &DurSpell{Spell: 59, Caster: other, Flags88: 0xfedcba40}
+	recordD := &DurSpell{Spell: 67, Caster: caster, Flags88: 0x76543280}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	recordC.Next = recordD

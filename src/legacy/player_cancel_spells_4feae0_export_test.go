@@ -57,13 +57,13 @@ func TestPlayerCancelSpellsExport4FEAE0PreservesNativePointers(t *testing.T) {
 	t.Cleanup(freeB)
 	t.Cleanup(freeC)
 
-	recordA.Caster16 = other
+	recordA.Caster = other
 	recordA.Flags88 = 0x12345620
 	recordA.Next = recordB
-	recordB.Caster16 = caster
+	recordB.Caster = caster
 	recordB.Flags88 = 0x89abcdee
 	recordB.Next = recordC
-	recordC.Caster16 = caster
+	recordC.Caster = caster
 	recordC.Flags88 = 0xfedcba40
 	srv.Spells.Dur.List = recordA
 	requirePlayerCancelSpellsLegacyPointers4FEAE0(t,

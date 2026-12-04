@@ -1,12 +1,12 @@
 package server
 
 type coopAbilityConsumeHooks4FC680[Unit comparable] struct {
-	loadCoopFlag    func() int32
-	loadFlag20      func() int32
-	loadState       func() int32
-	firstPlayerUnit func() Unit
-	executeAbility  func(Unit, int32)
-	storeState      func(int32)
+	loadCoopFlag      func() int32
+	loadGlyphCastMode func() int32
+	loadState         func() int32
+	firstPlayerUnit   func() Unit
+	executeAbility    func(Unit, int32)
+	storeState        func(int32)
 }
 
 // coopAbilityConsume4FC680 preserves GAME.EXE 004FC680. The queued state is
@@ -17,7 +17,7 @@ func coopAbilityConsume4FC680[Unit comparable](hooks coopAbilityConsumeHooks4FC6
 	if hooks.loadCoopFlag() == 0 {
 		return
 	}
-	if hooks.loadFlag20() == 1 {
+	if hooks.loadGlyphCastMode() == 1 {
 		return
 	}
 	if hooks.loadState() == 0 {

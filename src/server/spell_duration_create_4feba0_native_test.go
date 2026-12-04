@@ -33,21 +33,21 @@ func TestSpellDurationCreate4FEBA0NativeLayouts(t *testing.T) {
 	wantObjectFlags := uintptr(16)
 	wantObjectPos := uintptr(56)
 	wantDurSize := uintptr(120)
-	wantObj12 := uintptr(12)
-	wantCaster16 := uintptr(16)
-	wantFlag20 := uintptr(20)
-	wantObj24 := uintptr(24)
+	wantSource := uintptr(12)
+	wantCaster := uintptr(16)
+	wantGlyphCastMode := uintptr(20)
+	wantGlyphAnchor := uintptr(24)
 	wantPos := uintptr(28)
 	wantField36 := uintptr(36)
-	wantTarget48 := uintptr(48)
+	wantTarget := uintptr(48)
 	wantPos2 := uintptr(52)
 	wantFrame60 := uintptr(60)
 	wantFlags88 := uintptr(88)
 	wantCreate := uintptr(92)
 	wantUpdate := uintptr(96)
 	wantDestroy := uintptr(100)
-	wantSub104 := uintptr(104)
-	wantSub108 := uintptr(108)
+	wantPreviousRayHead := uintptr(104)
+	wantCurrentRayHead := uintptr(108)
 	wantAcceptPos := uintptr(4)
 	wantAcceptSize := uintptr(12)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -56,21 +56,21 @@ func TestSpellDurationCreate4FEBA0NativeLayouts(t *testing.T) {
 		wantObjectFlags = 20
 		wantObjectPos = 60
 		wantDurSize = 184
-		wantObj12 = 16
-		wantCaster16 = 24
-		wantFlag20 = 32
-		wantObj24 = 40
+		wantSource = 16
+		wantCaster = 24
+		wantGlyphCastMode = 32
+		wantGlyphAnchor = 40
 		wantPos = 48
 		wantField36 = 56
-		wantTarget48 = 72
+		wantTarget = 72
 		wantPos2 = 80
 		wantFrame60 = 88
 		wantFlags88 = 120
 		wantCreate = 128
 		wantUpdate = 136
 		wantDestroy = 144
-		wantSub104 = 152
-		wantSub108 = 160
+		wantPreviousRayHead = 152
+		wantCurrentRayHead = 160
 		wantAcceptPos = 8
 		wantAcceptSize = 16
 	}
@@ -86,25 +86,25 @@ func TestSpellDurationCreate4FEBA0NativeLayouts(t *testing.T) {
 		{"DurSpell size", unsafe.Sizeof(DurSpell{}), wantDurSize},
 		{"DurSpell.Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
 		{"DurSpell.Level", unsafe.Offsetof(DurSpell{}.Level), 8},
-		{"DurSpell.Obj12", unsafe.Offsetof(DurSpell{}.Obj12), wantObj12},
-		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster16), wantCaster16},
-		{"DurSpell.Flag20", unsafe.Offsetof(DurSpell{}.Flag20), wantFlag20},
-		{"DurSpell.Obj24", unsafe.Offsetof(DurSpell{}.Obj24), wantObj24},
+		{"DurSpell.Obj12", unsafe.Offsetof(DurSpell{}.Source), wantSource},
+		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster), wantCaster},
+		{"DurSpell.Flag20", unsafe.Offsetof(DurSpell{}.GlyphCastMode), wantGlyphCastMode},
+		{"DurSpell.Obj24", unsafe.Offsetof(DurSpell{}.GlyphAnchor), wantGlyphAnchor},
 		{"DurSpell.Pos", unsafe.Offsetof(DurSpell{}.Pos), wantPos},
 		{"DurSpell.Field36", unsafe.Offsetof(DurSpell{}.Field36), wantField36},
-		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target48), wantTarget48},
+		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
 		{"DurSpell.Pos2", unsafe.Offsetof(DurSpell{}.Pos2), wantPos2},
 		{"DurSpell.Frame60", unsafe.Offsetof(DurSpell{}.Frame60), wantFrame60},
 		{"DurSpell.Flags88", unsafe.Offsetof(DurSpell{}.Flags88), wantFlags88},
 		{"DurSpell.Create", unsafe.Offsetof(DurSpell{}.Create), wantCreate},
 		{"DurSpell.Update", unsafe.Offsetof(DurSpell{}.Update), wantUpdate},
 		{"DurSpell.Destroy", unsafe.Offsetof(DurSpell{}.Destroy), wantDestroy},
-		{"DurSpell.Sub104", unsafe.Offsetof(DurSpell{}.Sub104), wantSub104},
-		{"DurSpell.Sub108", unsafe.Offsetof(DurSpell{}.Sub108), wantSub108},
+		{"DurSpell.Sub104", unsafe.Offsetof(DurSpell{}.PreviousRayHead), wantPreviousRayHead},
+		{"DurSpell.Sub108", unsafe.Offsetof(DurSpell{}.CurrentRayHead), wantCurrentRayHead},
 		{"SpellAcceptArg size", unsafe.Sizeof(SpellAcceptArg{}), wantAcceptSize},
 		{"SpellAcceptArg.Obj", unsafe.Offsetof(SpellAcceptArg{}.Obj), 0},
 		{"SpellAcceptArg.Pos", unsafe.Offsetof(SpellAcceptArg{}.Pos), wantAcceptPos},
-		{"Object pointer width", unsafe.Sizeof(DurSpell{}.Caster16), unsafe.Sizeof(uintptr(0))},
+		{"Object pointer width", unsafe.Sizeof(DurSpell{}.Caster), unsafe.Sizeof(uintptr(0))},
 		{"callback pointer width", unsafe.Sizeof(DurSpell{}.Create), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {
@@ -121,9 +121,9 @@ func TestSpellDurationCreateNative4FEBA0PreservesPointersWidthsAndWrites(t *test
 	target := new(Object)
 	arg := &SpellAcceptArg{Obj: target, Pos: types.Pointf{X: -50.25, Y: 60.5}}
 	record := &DurSpell{
-		Flags88: 0xa1b2c3d4,
-		Sub104:  new(DurSpell),
-		Sub108:  new(DurSpell),
+		Flags88:         0xa1b2c3d4,
+		PreviousRayHead: new(DurSpell),
+		CurrentRayHead:  new(DurSpell),
 	}
 	createCell, updateCell, destroyCell := new(byte), new(byte), new(byte)
 	create := unsafe.Pointer(createCell)
@@ -237,18 +237,18 @@ func TestSpellDurationCreateNative4FEBA0PreservesPointersWidthsAndWrites(t *test
 	if record.Spell != uint32(0xffffffef) || record.Level != uint32(0x80000000) {
 		t.Fatalf("spell/level = %#x/%#x, want 0xffffffef/0x80000000", record.Spell, record.Level)
 	}
-	if record.Obj12 != second || record.Caster16 != third || record.Flag20 != 1 || record.Obj24 != fourth {
-		t.Fatalf("record objects/mode = %p/%p/%d/%p", record.Obj12, record.Caster16, record.Flag20, record.Obj24)
+	if record.Source != second || record.Caster != third || record.GlyphCastMode != 1 || record.GlyphAnchor != fourth {
+		t.Fatalf("record objects/mode = %p/%p/%d/%p", record.Source, record.Caster, record.GlyphCastMode, record.GlyphAnchor)
 	}
-	if record.Pos != fourth.PosVec || record.Field36 != 0 || record.Target48 != target || record.Pos2 != arg.Pos {
-		t.Fatalf("record positions/target = %#v/%#x/%p/%#v", record.Pos, record.Field36, record.Target48, record.Pos2)
+	if record.Pos != fourth.PosVec || record.Field36 != 0 || record.Target != target || record.Pos2 != arg.Pos {
+		t.Fatalf("record positions/target = %#v/%#x/%p/%#v", record.Pos, record.Field36, record.Target, record.Pos2)
 	}
 	if record.Create != create || record.Update != update || record.Destroy != destroy {
 		t.Fatalf("record callbacks = %p/%p/%p, want %p/%p/%p",
 			record.Create, record.Update, record.Destroy, create, update, destroy)
 	}
-	if record.Sub104 != nil || record.Sub108 != nil {
-		t.Fatalf("record sublinks = %p/%p, want nil/nil", record.Sub104, record.Sub108)
+	if record.PreviousRayHead != nil || record.CurrentRayHead != nil {
+		t.Fatalf("record sublinks = %p/%p, want nil/nil", record.PreviousRayHead, record.CurrentRayHead)
 	}
 	if record.Frame60 != math.MaxUint32-1 || record.Frame64 != math.MaxUint32 || record.Frame68 != 1 {
 		t.Fatalf("record frames = %#x/%#x/%#x", record.Frame60, record.Frame64, record.Frame68)
@@ -371,11 +371,11 @@ func TestSpellDurationCreate4FEBA0ServerBinding(t *testing.T) {
 	if srv.Types.fast.glyph != 7 {
 		t.Fatalf("Glyph cache = %d, want lookup result 7", srv.Types.fast.glyph)
 	}
-	if record.Spell != 31 || record.Level != math.MaxUint32-1 || record.Obj12 != second || record.Caster16 != third {
-		t.Fatalf("record scalar/object fields = %#x/%#x/%p/%p", record.Spell, record.Level, record.Obj12, record.Caster16)
+	if record.Spell != 31 || record.Level != math.MaxUint32-1 || record.Source != second || record.Caster != third {
+		t.Fatalf("record scalar/object fields = %#x/%#x/%p/%p", record.Spell, record.Level, record.Source, record.Caster)
 	}
-	if record.Flag20 != 1 || record.Obj24 != fourth || record.Pos != fourth.PosVec || record.Target48 != target || record.Pos2 != arg.Pos {
-		t.Fatalf("record anchor/positions = %d/%p/%#v/%p/%#v", record.Flag20, record.Obj24, record.Pos, record.Target48, record.Pos2)
+	if record.GlyphCastMode != 1 || record.GlyphAnchor != fourth || record.Pos != fourth.PosVec || record.Target != target || record.Pos2 != arg.Pos {
+		t.Fatalf("record anchor/positions = %d/%p/%#v/%p/%#v", record.GlyphCastMode, record.GlyphAnchor, record.Pos, record.Target, record.Pos2)
 	}
 	if record.Frame60 != 1234 || record.Frame64 != 1234 || record.Frame68 != 1243 || record.Flags88 != 0 {
 		t.Fatalf("record frames/flags = %d/%d/%d/%#x", record.Frame60, record.Frame64, record.Frame68, record.Flags88)
@@ -435,8 +435,8 @@ func TestSpellDurationCreate4FEBA0ServerBindingAllowsNilCasterGlyph(t *testing.T
 	if got != 1 || srv.Spells.Dur.List == nil {
 		t.Fatalf("result/list = %d/%p, want 1/non-nil", got, srv.Spells.Dur.List)
 	}
-	if record := srv.Spells.Dur.List; record.Caster16 != nil || record.Obj24 != fourth || record.Pos != fourth.PosVec {
-		t.Fatalf("nil-caster Glyph record = caster %p, anchor %p, pos %#v", record.Caster16, record.Obj24, record.Pos)
+	if record := srv.Spells.Dur.List; record.Caster != nil || record.GlyphAnchor != fourth || record.Pos != fourth.PosVec {
+		t.Fatalf("nil-caster Glyph record = caster %p, anchor %p, pos %#v", record.Caster, record.GlyphAnchor, record.Pos)
 	}
 	if audioCalls != 1 || audioObject != nil {
 		t.Fatalf("audio calls/caster = %d/%p, want 1/nil", audioCalls, audioObject)

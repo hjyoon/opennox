@@ -80,7 +80,7 @@ func (s *Server) summonPlacement500F40(
 		*Player,
 	]{
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadClassLowByte: func(obj *Object) byte {
 			return byte(obj.ObjClass)
@@ -204,13 +204,13 @@ func (s *Server) SummonStart500DA0(record *DurSpell, runtime SummonRuntime500DA0
 			return record.Spell
 		},
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadObjectFlags: func(obj *Object) uint32 {
 			return uint32(obj.ObjFlags)
 		},
 		loadRecordFlag: func(record *DurSpell) uint32 {
-			return record.Flag20
+			return record.GlyphCastMode
 		},
 		loadClassLowByte: func(obj *Object) byte {
 			return byte(obj.ObjClass)
@@ -269,7 +269,7 @@ func (s *Server) SummonFinish5010D0(record *DurSpell, runtime SummonRuntime500DA
 		*Player,
 	]{
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadObjectFlags: func(obj *Object) uint32 {
 			return uint32(obj.ObjFlags)

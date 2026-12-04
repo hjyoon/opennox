@@ -18,12 +18,12 @@ type spellDurationProcessNativeDeps4FEEF0 struct {
 	loadCaster             func(*DurSpell) *Object
 	loadObjectFlags        func(*Object) uint32
 	storeCaster            func(*DurSpell, *Object)
-	loadObj12              func(*DurSpell) *Object
+	loadSource             func(*DurSpell) *Object
 	loadObjectFlagsLowByte func(*Object) byte
-	storeObj12             func(*DurSpell, *Object)
-	loadFlag20             func(*DurSpell) uint32
-	loadObj24              func(*DurSpell) *Object
-	storeObj24             func(*DurSpell, *Object)
+	storeSource            func(*DurSpell, *Object)
+	loadGlyphCastMode      func(*DurSpell) uint32
+	loadGlyphAnchor        func(*DurSpell) *Object
+	storeGlyphAnchor       func(*DurSpell, *Object)
 	loadFrame68            func(*DurSpell) uint32
 	loadFrame60            func(*DurSpell) uint32
 	loadCurrentFrame       func() uint32
@@ -42,12 +42,12 @@ func spellDurationProcessNative4FEEF0(deps spellDurationProcessNativeDeps4FEEF0)
 			LoadCaster:             deps.loadCaster,
 			LoadObjectFlags:        deps.loadObjectFlags,
 			StoreCaster:            deps.storeCaster,
-			LoadObj12:              deps.loadObj12,
+			LoadSource:             deps.loadSource,
 			LoadObjectFlagsLowByte: deps.loadObjectFlagsLowByte,
-			StoreObj12:             deps.storeObj12,
-			LoadFlag20:             deps.loadFlag20,
-			LoadObj24:              deps.loadObj24,
-			StoreObj24:             deps.storeObj24,
+			StoreSource:            deps.storeSource,
+			LoadGlyphCastMode:      deps.loadGlyphCastMode,
+			LoadGlyphAnchor:        deps.loadGlyphAnchor,
+			StoreGlyphAnchor:       deps.storeGlyphAnchor,
 			LoadFrame68:            deps.loadFrame68,
 			LoadFrame60:            deps.loadFrame60,
 			LoadCurrentFrame:       deps.loadCurrentFrame,
@@ -70,31 +70,31 @@ func spellDurationProcessServerDeps4FEEF0(
 		loadNext: SpellDurationNextNative4FE940,
 		destroy:  runtime.Destroy,
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadObjectFlags: func(object *Object) uint32 {
 			return uint32(object.ObjFlags)
 		},
 		storeCaster: func(record *DurSpell, object *Object) {
-			record.Caster16 = object
+			record.Caster = object
 		},
-		loadObj12: func(record *DurSpell) *Object {
-			return record.Obj12
+		loadSource: func(record *DurSpell) *Object {
+			return record.Source
 		},
 		loadObjectFlagsLowByte: func(object *Object) byte {
 			return byte(object.ObjFlags)
 		},
-		storeObj12: func(record *DurSpell, object *Object) {
-			record.Obj12 = object
+		storeSource: func(record *DurSpell, object *Object) {
+			record.Source = object
 		},
-		loadFlag20: func(record *DurSpell) uint32 {
-			return record.Flag20
+		loadGlyphCastMode: func(record *DurSpell) uint32 {
+			return record.GlyphCastMode
 		},
-		loadObj24: func(record *DurSpell) *Object {
-			return record.Obj24
+		loadGlyphAnchor: func(record *DurSpell) *Object {
+			return record.GlyphAnchor
 		},
-		storeObj24: func(record *DurSpell, object *Object) {
-			record.Obj24 = object
+		storeGlyphAnchor: func(record *DurSpell, object *Object) {
+			record.GlyphAnchor = object
 		},
 		loadFrame68: func(record *DurSpell) uint32 {
 			return record.Frame68

@@ -48,7 +48,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 777, object.ClassWand, 0, 0
 			weapon.InitData = unsafe.Pointer(initData)
-			*duration = server.DurSpell{Spell: uint32(spell.SPELL_SHIELD), Target48: target, Level: 1, Field72: 42}
+			*duration = server.DurSpell{Spell: uint32(spell.SPELL_SHIELD), Target: target, Level: 1, Field72: 42}
 			oldHead := srv.Spells.Dur.List
 			srv.Spells.Dur.List = duration
 			t.Cleanup(func() { srv.Spells.Dur.List = oldHead }) // Before record free/Server.Close.

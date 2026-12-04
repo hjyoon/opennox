@@ -134,7 +134,7 @@ func (w *spellDurationCancelWorld4FE9D0) hooks() SpellDurationCancelHooks4FE9D0[
 				w.afterReport()
 			}
 		},
-		LoadSub108: func(record uint64) uint64 {
+		LoadCurrentRayHead: func(record uint64) uint64 {
 			value := w.record(record).sub108
 			w.observe(fmt.Sprintf("sub108:%x:%x", record, value))
 			return value

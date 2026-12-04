@@ -237,15 +237,15 @@ func spellDrainManaTransfer52E450(caster, target *Object, amount int32, rt Spell
 // SpellDrainManaUpdate52E210 replaces the public float-argument ABI and PE32
 // field accesses while retaining original live links and startup arithmetic.
 func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210) int32 {
-	caster := record.Caster16
+	caster := record.Caster
 	if caster != nil {
 		if caster.UnitBuffTest4FF350(8) != 0 {
 			return 1
 		}
-	} else if record.Flag20 == 0 {
+	} else if record.GlyphCastMode == 0 {
 		return 1
 	}
-	if record.Flag20 != 0 {
+	if record.GlyphCastMode != 0 {
 		point := record.Pos
 		if caster != nil {
 			point = caster.PosVec
@@ -258,11 +258,11 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 	if uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) >= PlayerGetMaxMana4EECB0(caster) {
 		return 1
 	}
-	caster = record.Caster16
+	caster = record.Caster
 	if uint8(caster.ObjClass)&2 != 0 && rt.PositionDelta(caster, &record.Pos) != 0 {
 		return 1
 	}
-	caster = record.Caster16
+	caster = record.Caster
 	dx := drainManaSubtract52E210(float64(record.Pos.X), float64(caster.PosVec.X), rt)
 	if !(dx >= 0) {
 		dx = -dx
@@ -276,9 +276,9 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 	if caster.HealthData != nil && rt.Frame()-caster.DamageFrame <= 1 || x >= 5 || y >= 5 {
 		return 1
 	}
-	caster = record.Caster16
-	record.Target48 = spellDrainManaClosestPoint52E610(&caster.PosVec, caster, rt)
-	if record.Target48 == nil {
+	caster = record.Caster
+	record.Target = spellDrainManaClosestPoint52E610(&caster.PosVec, caster, rt)
+	if record.Target == nil {
 		if previous := rt.LoadRayTarget(record); previous != nil {
 			rt.StopRay(record, previous)
 			// Unlike the original dying record's numeric +36 link, a native
@@ -290,7 +290,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 	carry := math.Float32frombits(uint32(record.Field72))
 	value := drainManaSpill52E210(drainManaAdd52E210(drainManaCoefficient52E210(record.Level-1, rt), float64(carry), rt), rt)
 	amount := drainManaConvert52E210(value, rt)
-	target, previous := record.Target48, rt.LoadRayTarget(record)
+	target, previous := record.Target, rt.LoadRayTarget(record)
 	record.Field72 = int32(math.Float32bits(drainManaSpill52E210(drainManaAdd52E210(float64(value), -float64(amount), rt), rt)))
 	if target != previous {
 		if previous != nil {
@@ -298,10 +298,10 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		}
 		rt.StartRay(record)
 	}
-	if spellDrainManaTransfer52E450(record.Caster16, record.Target48, drainManaConvert52E210(value, rt), rt) && rt.Frame()%(rt.TickRate()>>1) == 0 {
-		rt.Audio(230, record.Caster16)
-		rt.Audio(229, record.Target48)
+	if spellDrainManaTransfer52E450(record.Caster, record.Target, drainManaConvert52E210(value, rt), rt) && rt.Frame()%(rt.TickRate()>>1) == 0 {
+		rt.Audio(230, record.Caster)
+		rt.Audio(229, record.Target)
 	}
-	rt.StoreRayTarget(record, record.Target48)
+	rt.StoreRayTarget(record, record.Target)
 	return 0
 }

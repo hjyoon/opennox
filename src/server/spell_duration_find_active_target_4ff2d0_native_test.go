@@ -25,12 +25,12 @@ func TestSpellDurationFindActiveTarget4FF2D0NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
-		{"Target48", unsafe.Offsetof(DurSpell{}.Target48), wantTarget},
+		{"Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
 		{"Flags88", unsafe.Offsetof(DurSpell{}.Flags88), wantFlags},
 		{"Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
 		{"Spell width", unsafe.Sizeof(DurSpell{}.Spell), 4},
 		{"Flags88 width", unsafe.Sizeof(DurSpell{}.Flags88), 4},
-		{"Target48 width", unsafe.Sizeof(DurSpell{}.Target48), unsafe.Sizeof(uintptr(0))},
+		{"Target48 width", unsafe.Sizeof(DurSpell{}.Target), unsafe.Sizeof(uintptr(0))},
 		{"Next width", unsafe.Sizeof(DurSpell{}.Next), unsafe.Sizeof(uintptr(0))},
 	}
 	for _, check := range checks {
@@ -66,10 +66,10 @@ func TestSpellDurationFindActiveTarget4FF2D0NativeBindsLiveListAndFields(t *test
 		}
 	}
 
-	recordA.Flags88, recordA.Spell, recordA.Target48, recordA.Next = 0x12345601, 0x80000000, target, recordB
-	recordB.Flags88, recordB.Spell, recordB.Target48, recordB.Next = 0xabcdef00, math.MaxInt32, target, recordC
-	recordC.Flags88, recordC.Spell, recordC.Target48, recordC.Next = 0xfedcba00, 0x80000000, target, recordD
-	recordD.Flags88, recordD.Spell, recordD.Target48 = 0x76543200, 0x80000000, other
+	recordA.Flags88, recordA.Spell, recordA.Target, recordA.Next = 0x12345601, 0x80000000, target, recordB
+	recordB.Flags88, recordB.Spell, recordB.Target, recordB.Next = 0xabcdef00, math.MaxInt32, target, recordC
+	recordC.Flags88, recordC.Spell, recordC.Target, recordC.Next = 0xfedcba00, 0x80000000, target, recordD
+	recordD.Flags88, recordD.Spell, recordD.Target = 0x76543200, 0x80000000, other
 	durations := new(SpellsDuration)
 	durations.List = recordA
 
@@ -78,13 +78,13 @@ func TestSpellDurationFindActiveTarget4FF2D0NativeBindsLiveListAndFields(t *test
 		t.Fatalf("result = %p, want first active exact match %p", got, recordC)
 	}
 
-	recordC.Target48 = other
+	recordC.Target = other
 	if got := durations.SpellDurationFindActiveTarget4FF2D0(math.MinInt32, target); got != nil {
 		t.Fatalf("result after live target replacement = %p, want nil", got)
 	}
 
 	durations.List = recordD
-	recordD.Target48 = target
+	recordD.Target = target
 	if got := durations.SpellDurationFindActiveTarget4FF2D0(math.MinInt32, target); got != recordD {
 		t.Fatalf("result after live head replacement = %p, want %p", got, recordD)
 	}

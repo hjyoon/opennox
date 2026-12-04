@@ -16,12 +16,12 @@ type SpellDurationProcessHooks4FEEF0[Record, Object, Update comparable] struct {
 	LoadCaster             func(Record) Object
 	LoadObjectFlags        func(Object) uint32
 	StoreCaster            func(Record, Object)
-	LoadObj12              func(Record) Object
+	LoadSource             func(Record) Object
 	LoadObjectFlagsLowByte func(Object) byte
-	StoreObj12             func(Record, Object)
-	LoadFlag20             func(Record) uint32
-	LoadObj24              func(Record) Object
-	StoreObj24             func(Record, Object)
+	StoreSource            func(Record, Object)
+	LoadGlyphCastMode      func(Record) uint32
+	LoadGlyphAnchor        func(Record) Object
+	StoreGlyphAnchor       func(Record, Object)
 	LoadFrame68            func(Record) uint32
 	LoadFrame60            func(Record) uint32
 	LoadCurrentFrame       func() uint32
@@ -40,19 +40,19 @@ func spellDurationProcessLive4FEEF0[Record, Object, Update comparable](
 		h.StoreCaster(record, nilObject)
 	}
 
-	obj12 := h.LoadObj12(record)
-	if obj12 != nilObject && h.LoadObjectFlagsLowByte(obj12)&spellDurationProcessDestroyed4FEEF0 != 0 {
-		h.StoreObj12(record, nilObject)
+	source := h.LoadSource(record)
+	if source != nilObject && h.LoadObjectFlagsLowByte(source)&spellDurationProcessDestroyed4FEEF0 != 0 {
+		h.StoreSource(record, nilObject)
 	}
 
-	if h.LoadCaster(record) == nilObject && h.LoadFlag20(record) == 0 {
+	if h.LoadCaster(record) == nilObject && h.LoadGlyphCastMode(record) == 0 {
 		h.Cancel(record)
 		return
 	}
 
-	obj24 := h.LoadObj24(record)
-	if obj24 != nilObject && h.LoadObjectFlagsLowByte(obj24)&spellDurationProcessDestroyed4FEEF0 != 0 {
-		h.StoreObj24(record, nilObject)
+	glyphAnchor := h.LoadGlyphAnchor(record)
+	if glyphAnchor != nilObject && h.LoadObjectFlagsLowByte(glyphAnchor)&spellDurationProcessDestroyed4FEEF0 != 0 {
+		h.StoreGlyphAnchor(record, nilObject)
 	}
 
 	frame68 := h.LoadFrame68(record)
@@ -73,7 +73,7 @@ func spellDurationProcessLive4FEEF0[Record, Object, Update comparable](
 // and short-circuit order. Each record's low flag byte is loaded before its
 // Next link is snapshotted. Pending records go directly to destruction.
 // Otherwise dead or destroyed casters and destroyed auxiliary objects are
-// cleared in original field order. Caster is reloaded before Flag20, Frame68
+// cleared in original field order. Caster is reloaded before GlyphCastMode, Frame68
 // is cached across the Frame60/current-frame comparisons, and Update is
 // cached across its nil test and call. Expiry uses unsigned dword ordering;
 // equal Frame68/Frame60 skips the current-frame load and still reaches Update.

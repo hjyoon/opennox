@@ -215,9 +215,9 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		f.After[i] = byte(0xe7 - i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: 28, Level: in.Level, Obj12: objects[0], Caster16: objects[1], Obj24: objects[0], Pos: types.Ptf(100, 200), Frame60: in.Frame60, Frame64: in.Frame64, Frame68: 0x87654321, Field72: int32(in.Previous[0]), Field76: uintptr(in.Previous[1]), Field80: in.Anchor[0], Field84: in.Anchor[1], Flags88: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: 28, Level: in.Level, Source: objects[0], Caster: objects[1], GlyphAnchor: objects[0], Pos: types.Ptf(100, 200), Frame60: in.Frame60, Frame64: in.Frame64, Frame68: 0x87654321, Field72: int32(in.Previous[0]), Field76: uintptr(in.Previous[1]), Field80: in.Anchor[0], Field84: in.Anchor[1], Flags88: 0x77556601}
 	if in.Target >= 0 {
-		r.Target48 = objects[in.Target]
+		r.Target = objects[in.Target]
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		hi := uint64(0xa55a000000000000)
@@ -234,9 +234,9 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 	}
 	expected.Record.Field80, expected.Record.Field84 = want.State.Anchor[0], want.State.Anchor[1]
 	if want.State.Target < 0 {
-		expected.Record.Target48 = nil
+		expected.Record.Target = nil
 	} else {
-		expected.Record.Target48 = objects[want.State.Target]
+		expected.Record.Target = objects[want.State.Target]
 	}
 	var flames []*server.Object
 	var positions [][2]uint32
@@ -255,7 +255,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		case "fps":
 			s.SetTickRate(60)
 		case "target-b":
-			r.Target48 = objects[1]
+			r.Target = objects[1]
 		case "anchor":
 			r.Field80 = math.Float32bits(7.25)
 			r.Field84 = math.Float32bits(-8.5)
@@ -312,5 +312,5 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 			t.Fatal("original cache store/order")
 		}
 	}
-	t.Logf("original case=%s native C record=%p target=%p flames=%d positional events=%d FPS=%d; real create/audio/decay and full record canaries verified", mode, r, r.Target48, len(flames), audioCount, s.TickRate())
+	t.Logf("original case=%s native C record=%p target=%p flames=%d positional events=%d FPS=%d; real create/audio/decay and full record canaries verified", mode, r, r.Target, len(flames), audioCount, s.TickRate())
 }

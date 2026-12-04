@@ -29,7 +29,7 @@ func TestSpellBlinkCreate530310Modes(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var calls []string
-			record := &DurSpell{Level: 3, Flag20: tc.flag20, Frame68: 77}
+			record := &DurSpell{Level: 3, GlyphCastMode: tc.flag20, Frame68: 77}
 			runtime := SpellBlinkRuntime530310{
 				QuestMode: func() bool { calls = append(calls, "quest"); return tc.quest },
 				CoopMode:  func() bool { calls = append(calls, "coop"); return tc.coop },
@@ -73,13 +73,13 @@ func TestSpellBlinkUpdate530380EarlyGates(t *testing.T) {
 		{"wait", target, 102, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := SpellBlinkUpdate530380(&DurSpell{Target48: tc.target, Frame68: tc.frame}, runtime); got != tc.want {
+			if got := SpellBlinkUpdate530380(&DurSpell{Target: tc.target, Frame68: tc.frame}, runtime); got != tc.want {
 				t.Fatalf("update = %d, want %d", got, tc.want)
 			}
 		})
 	}
 	target.Buffs = 1 << ENCHANT_ANCHORED
-	if got := SpellBlinkUpdate530380(&DurSpell{Target48: target, Frame68: 101}, runtime); got != 1 {
+	if got := SpellBlinkUpdate530380(&DurSpell{Target: target, Frame68: 101}, runtime); got != 1 {
 		t.Fatalf("anchored update = %d, want 1", got)
 	}
 }
@@ -88,7 +88,7 @@ func TestSpellBlinkUpdate530380VisibleAndNativePointers(t *testing.T) {
 	origin, destination := types.Ptf(123.5, -456.25), types.Ptf(789.5, 234.25)
 	target := &Object{ObjClass: object.ClassPlayer, PosVec: origin, NetCode: 0xdeadbeef}
 	owner := &Object{ObjClass: object.ClassPlayer}
-	record := &DurSpell{Spell: uint32(spell.SPELL_BLINK), Obj12: owner, Caster16: owner, Target48: target, Frame68: 101}
+	record := &DurSpell{Spell: uint32(spell.SPELL_BLINK), Source: owner, Caster: owner, Target: target, Frame68: 101}
 	wakeData := &TeleportWakeCollideData{}
 	wake := &Object{CollideData: unsafe.Pointer(wakeData)}
 	var events []string
@@ -197,7 +197,7 @@ func TestSpellBlinkUpdate530380QuestSoulGateInvisible(t *testing.T) {
 		Teleport:    func(obj *Object, point types.Pointf) { obj.PosVec = point },
 		Attribution: func(*Object, *Object) {},
 	}
-	if got := SpellBlinkUpdate530380(&DurSpell{Target48: target, Frame68: 11}, runtime); got != 1 {
+	if got := SpellBlinkUpdate530380(&DurSpell{Target: target, Frame68: 11}, runtime); got != 1 {
 		t.Fatalf("update = %d", got)
 	}
 	if fx != 1 || audio != 2 || wakeData.Destination != (types.Ptf(44, 55)) || target.PosVec != (types.Ptf(44, 55)) {

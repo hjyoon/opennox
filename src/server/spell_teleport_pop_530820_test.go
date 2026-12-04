@@ -45,11 +45,11 @@ func TestSpellTeleportPopUpdate530880Gates(t *testing.T) {
 		record DurSpell
 		want   int32
 	}{
-		{"nil caster", DurSpell{Target48: target}, 1},
-		{"nil target", DurSpell{Caster16: caster}, 1},
-		{"dead caster", DurSpell{Caster16: &Object{ObjFlags: object.FlagDead}, Target48: target}, 1},
-		{"destroyed target", DurSpell{Caster16: caster, Target48: &Object{ObjFlags: object.FlagDestroyed}}, 1},
-		{"wrong frame", DurSpell{Caster16: caster, Target48: target, Frame68: 103}, 0},
+		{"nil caster", DurSpell{Target: target}, 1},
+		{"nil target", DurSpell{Caster: caster}, 1},
+		{"dead caster", DurSpell{Caster: &Object{ObjFlags: object.FlagDead}, Target: target}, 1},
+		{"destroyed target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDestroyed}}, 1},
+		{"wrong frame", DurSpell{Caster: caster, Target: target, Frame68: 103}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := SpellTeleportPopUpdate530880(&tc.record,
@@ -60,7 +60,7 @@ func TestSpellTeleportPopUpdate530880Gates(t *testing.T) {
 	}
 	target.Buffs = 1 << ENCHANT_ANCHORED
 	var heard bool
-	if got := SpellTeleportPopUpdate530880(&DurSpell{Caster16: caster, Target48: target, Frame68: 101},
+	if got := SpellTeleportPopUpdate530880(&DurSpell{Caster: caster, Target: target, Frame68: 101},
 		SpellTeleportPopRuntime530820{
 			Frame: func() uint32 { return 100 },
 			Audio: func(id sound.ID, obj *Object, kind int, code uint32) {
@@ -91,8 +91,8 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 			if tc.invisible {
 				target.Buffs = 1 << ENCHANT_INVISIBLE
 			}
-			record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_POP), Caster16: caster,
-				Target48: target, Frame68: 101, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
+			record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_POP), Caster: caster,
+				Target: target, Frame68: 101, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 			wakeData := &TeleportWakeCollideData{}
 			wake := &Object{CollideData: unsafe.Pointer(wakeData)}
 			var events []string

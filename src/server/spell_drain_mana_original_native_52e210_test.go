@@ -222,7 +222,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						infos[i].Info().SetPlayerClass(playerlib.Class(in.PlayerClasses[i]))
 						infos[i].StatusFlags = in.PlayerFlags[i]
 					}
-					*r = DurSpell{Caster16: obj(in.Caster), Obj12: obj(in.Source), Flag20: in.Glyph, Target48: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, Frame68: in.Expiry, Pos: plasmaOriginalPoint531580(in.Position)}
+					*r = DurSpell{Caster: obj(in.Caster), Source: obj(in.Source), GlyphCastMode: in.Glyph, Target: obj(in.Target), Field72: int32(in.Carry), Level: in.Level, Frame68: in.Expiry, Pos: plasmaOriginalPoint531580(in.Position)}
 					ray, selected := obj(in.Ray), obj(in.Selected)
 					center, nearest := plasmaOriginalPoint531580(in.Center), math.Float32frombits(in.Nearest)
 					fps, frame, quest := in.FPS, in.Frame, in.Quest
@@ -256,7 +256,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 					storeScratch()
 					snapshot := func() drainOriginalState52E210 {
 						loadScratch()
-						s := drainOriginalState52E210{Caster: idx(r.Caster16), Source: idx(r.Obj12), Glyph: r.Flag20, Target: idx(r.Target48), Ray: idx(ray), Carry: uint32(r.Field72), Expiry: r.Frame68, Level: r.Level, Position: plasmaOriginalBits531580(r.Pos), Selected: idx(selected), Center: plasmaOriginalBits531580(center), Nearest: math.Float32bits(nearest), FPS: fps, Frame: frame, Quest: quest, Multipliers: multipliers}
+						s := drainOriginalState52E210{Caster: idx(r.Caster), Source: idx(r.Source), Glyph: r.GlyphCastMode, Target: idx(r.Target), Ray: idx(ray), Carry: uint32(r.Field72), Expiry: r.Frame68, Level: r.Level, Position: plasmaOriginalBits531580(r.Pos), Selected: idx(selected), Center: plasmaOriginalBits531580(center), Nearest: math.Float32bits(nearest), FPS: fps, Frame: frame, Quest: quest, Multipliers: multipliers}
 						for i := range objs {
 							o := &objs[i]
 							s.Classes[i] = uint32(o.ObjClass)
@@ -300,13 +300,13 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						changed = true
 						switch m.Action {
 						case "caster-b":
-							r.Caster16 = obj(2)
+							r.Caster = obj(2)
 						case "caster-nil":
-							r.Caster16 = nil
+							r.Caster = nil
 						case "source-b":
-							r.Obj12 = obj(2)
+							r.Source = obj(2)
 						case "target-b":
-							r.Target48 = obj(3)
+							r.Target = obj(3)
 						case "ray-b":
 							ray = obj(3)
 						case "ray-nil":
@@ -316,7 +316,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						case "level":
 							r.Level = 0xffffffff
 						case "glyph":
-							r.Flag20 = 1
+							r.GlyphCastMode = 1
 						case "expiry":
 							r.Frame68 = 0x13579bdf
 						case "record-position":
@@ -399,7 +399,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						if key != "ManaDrainRange" {
 							t.Fatal("balance key")
 						}
-						enumCaster = r.Caster16
+						enumCaster = r.Caster
 						event("balance", key)
 						return plasmaOriginalDouble531580(in.Range)
 					}
@@ -487,7 +487,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 					case "update":
 						result = uint32(SpellDrainManaUpdate52E210(r, rt))
 					case "transfer":
-						if spellDrainManaTransfer52E450(r.Caster16, r.Target48, in.Amount, rt) {
+						if spellDrainManaTransfer52E450(r.Caster, r.Target, in.Amount, rt) {
 							result = 1
 						}
 					default:

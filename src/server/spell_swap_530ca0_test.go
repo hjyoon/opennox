@@ -20,13 +20,13 @@ func TestSpellSwapCreate530CA0Gates(t *testing.T) {
 		name   string
 		record DurSpell
 	}{
-		{"nil caster", DurSpell{Target48: target}},
-		{"pending flag low byte", DurSpell{Caster16: caster, Target48: target, Flags88: 0x20}},
-		{"nil target", DurSpell{Caster16: caster}},
-		{"dead target", DurSpell{Caster16: caster, Target48: &Object{ObjFlags: object.FlagDead}}},
-		{"destroyed target", DurSpell{Caster16: caster, Target48: &Object{ObjFlags: object.FlagDestroyed}}},
-		{"same object", DurSpell{Caster16: caster, Target48: caster}},
-		{"untargetable monster", DurSpell{Caster16: caster, Target48: &Object{ObjClass: object.ClassMonster, ObjSubClass: 0x4000}}},
+		{"nil caster", DurSpell{Target: target}},
+		{"pending flag low byte", DurSpell{Caster: caster, Target: target, Flags88: 0x20}},
+		{"nil target", DurSpell{Caster: caster}},
+		{"dead target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDead}}},
+		{"destroyed target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDestroyed}}},
+		{"same object", DurSpell{Caster: caster, Target: caster}},
+		{"untargetable monster", DurSpell{Caster: caster, Target: &Object{ObjClass: object.ClassMonster, ObjSubClass: 0x4000}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			tc.record.Frame68 = 77
@@ -52,7 +52,7 @@ func TestSpellSwapCreate530CA0Delay(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var calls []string
-			record := &DurSpell{Caster16: caster, Target48: target, Level: 3, Flags88: 0x2000}
+			record := &DurSpell{Caster: caster, Target: target, Level: 3, Flags88: 0x2000}
 			rt := SpellSwapRuntime530CA0{
 				CoopMode: func() bool { calls = append(calls, "coop"); return tc.coop },
 				Frame:    func() uint32 { calls = append(calls, "frame"); return 100 },
@@ -81,11 +81,11 @@ func TestSpellSwapUpdate530D30EarlyGates(t *testing.T) {
 		record DurSpell
 		want   int32
 	}{
-		{"no target", DurSpell{Caster16: caster}, 1},
-		{"no caster", DurSpell{Target48: target}, 1},
-		{"dead target", DurSpell{Caster16: caster, Target48: &Object{ObjFlags: object.FlagDead}}, 1},
-		{"destroyed caster", DurSpell{Caster16: &Object{ObjFlags: object.FlagDestroyed}, Target48: target}, 1},
-		{"wrong frame", DurSpell{Caster16: caster, Target48: target, Frame68: 103}, 0},
+		{"no target", DurSpell{Caster: caster}, 1},
+		{"no caster", DurSpell{Target: target}, 1},
+		{"dead target", DurSpell{Caster: caster, Target: &Object{ObjFlags: object.FlagDead}}, 1},
+		{"destroyed caster", DurSpell{Caster: &Object{ObjFlags: object.FlagDestroyed}, Target: target}, 1},
+		{"wrong frame", DurSpell{Caster: caster, Target: target, Frame68: 103}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			rt := SpellSwapRuntime530CA0{Frame: func() uint32 { return 100 }}
@@ -114,7 +114,7 @@ func TestSpellSwapUpdate530D30Anchored(t *testing.T) {
 				heard = append(heard, obj)
 			},
 		}
-		if got := SpellSwapUpdate530D30(&DurSpell{Caster16: caster, Target48: target, Frame68: 101}, rt); got != 1 {
+		if got := SpellSwapUpdate530D30(&DurSpell{Caster: caster, Target: target, Frame68: 101}, rt); got != 1 {
 			t.Fatalf("update = %d, want 1", got)
 		}
 		if want := []*Object{target, caster}; !reflect.DeepEqual(heard, want) {
@@ -161,7 +161,7 @@ func TestSpellSwapUpdate530D30InteractionAndPlayerBounds(t *testing.T) {
 				Audio:       func(sound.ID, *Object, int, uint32) {},
 				Attribution: func(*Object, *Object) {},
 			}
-			if got := SpellSwapUpdate530D30(&DurSpell{Caster16: caster, Target48: target, Frame68: 101, Flag20: tc.flag20}, rt); got != 1 {
+			if got := SpellSwapUpdate530D30(&DurSpell{Caster: caster, Target: target, Frame68: 101, GlyphCastMode: tc.flag20}, rt); got != 1 {
 				t.Fatalf("update = %d, want 1", got)
 			}
 			if informed != tc.wantInfo || teleported != tc.wantSwap {
@@ -178,7 +178,7 @@ func TestSpellSwapUpdate530D30EffectsAndNativePointers(t *testing.T) {
 		if invisible {
 			target.Buffs = 1 << ENCHANT_INVISIBLE
 		}
-		record := &DurSpell{Caster16: caster, Target48: target, Spell: uint32(spell.SPELL_SWAP), Flag20: 1, Frame68: 101}
+		record := &DurSpell{Caster: caster, Target: target, Spell: uint32(spell.SPELL_SWAP), GlyphCastMode: 1, Frame68: 101}
 		var events []string
 		var pointFX []types.Pointf
 		rt := SpellSwapRuntime530CA0{

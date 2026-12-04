@@ -119,11 +119,11 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 			}
 			r := &f.Record
-			*r = DurSpell{ID: 0xabcd, Level: u(c, "level"), Caster16: objects[0], Flag20: u(c, "mode"),
+			*r = DurSpell{ID: 0xabcd, Level: u(c, "level"), Caster: objects[0], GlyphCastMode: u(c, "mode"),
 				Pos: pt(c["pos"]), Frame68: u(c, "expiry"), Field72: int32(u(c, "power")),
 				Field76: 0x3fdccccc, Field80: u(c, "saved_mass"), Field84: u(c, "exploded")}
 			if c["caster_nil"].(bool) {
-				r.Caster16 = nil
+				r.Caster = nil
 			}
 			before := append([]byte(nil), unsafe.Slice((*byte)(unsafe.Pointer(r)), int(unsafe.Sizeof(*r)))...)
 			var charge *Object
@@ -138,7 +138,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 						"mass": math.Float32bits(o.Mass), "pos": pointBits(o.PosVec), "velocity": pointBits(o.VelVec),
 						"force": pointBits(o.ForceVec), "pos24": pointBits(o.ExternalAccel)}
 				}
-				return map[string]any{"level": r.Level, "caster": index(r.Caster16), "mode": r.Flag20, "pos": pointBits(r.Pos),
+				return map[string]any{"level": r.Level, "caster": index(r.Caster), "mode": r.GlyphCastMode, "pos": pointBits(r.Pos),
 					"expiry": r.Frame68, "power": uint32(r.Field72), "charge": index(charge), "saved_mass": r.Field80, "exploded": r.Field84,
 					"cache": cache, "frame": frameNumber, "fps": fps, "walls": walls, "actors": actors, "charge_pos": pointBits(objects[3].PosVec)}
 			}
@@ -156,13 +156,13 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				changed = true
 				switch mutation["action"].(string) {
 				case "caster-b":
-					r.Caster16 = objects[1]
+					r.Caster = objects[1]
 				case "caster-nil":
-					r.Caster16 = nil
+					r.Caster = nil
 				case "mode-one":
-					r.Flag20 = 1
+					r.GlyphCastMode = 1
 				case "mode-zero":
-					r.Flag20 = 0
+					r.GlyphCastMode = 0
 				case "record-position":
 					r.Pos = types.Ptf(-73.25, 97.125)
 				case "caster-position":
@@ -265,8 +265,8 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 			}
 			allowed := make([]bool, len(before))
 			for _, field := range []struct{ off, n uintptr }{
-				{unsafe.Offsetof(r.Level), unsafe.Sizeof(r.Level)}, {unsafe.Offsetof(r.Caster16), unsafe.Sizeof(r.Caster16)},
-				{unsafe.Offsetof(r.Flag20), unsafe.Sizeof(r.Flag20)}, {unsafe.Offsetof(r.Pos), unsafe.Sizeof(r.Pos)},
+				{unsafe.Offsetof(r.Level), unsafe.Sizeof(r.Level)}, {unsafe.Offsetof(r.Caster), unsafe.Sizeof(r.Caster)},
+				{unsafe.Offsetof(r.GlyphCastMode), unsafe.Sizeof(r.GlyphCastMode)}, {unsafe.Offsetof(r.Pos), unsafe.Sizeof(r.Pos)},
 				{unsafe.Offsetof(r.Frame68), unsafe.Sizeof(r.Frame68)}, {unsafe.Offsetof(r.Field72), unsafe.Sizeof(r.Field72)},
 				{unsafe.Offsetof(r.Field76), unsafe.Sizeof(r.Field76)}, {unsafe.Offsetof(r.Field80), unsafe.Sizeof(r.Field80)},
 				{unsafe.Offsetof(r.Field84), unsafe.Sizeof(r.Field84)},

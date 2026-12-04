@@ -66,8 +66,8 @@ func TestSpellTagPublicEntryNativeRecord530160(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	f.Record = server.DurSpell{
-		ID: 0xabcd, Spell: uint32(spell.SPELL_TAG), Level: 3, Obj12: target, Caster16: caster,
-		Target48: target, Pos: types.Ptf(11.5, -22.25), Field36: 0x13579bdf,
+		ID: 0xabcd, Spell: uint32(spell.SPELL_TAG), Level: 3, Source: target, Caster: caster,
+		Target: target, Pos: types.Ptf(11.5, -22.25), Field36: 0x13579bdf,
 		Frame68: 0xf1234567, Field76: 0x3fe00000, Flags88: 0x77556601,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -80,7 +80,7 @@ func TestSpellTagPublicEntryNativeRecord530160(t *testing.T) {
 	if mode == "update-dead" {
 		target.ObjFlags = object.Flags(0x20)
 	} else if mode == "update-nil" {
-		f.Record.Target48 = nil
+		f.Record.Target = nil
 	}
 	before := append([]byte(nil), unsafe.Slice((*byte)(unsafe.Pointer(f)), int(unsafe.Sizeof(*f)))...)
 	casterBefore, targetBefore := *caster, *target

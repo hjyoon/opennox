@@ -162,7 +162,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
 	r := &f.Record
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_FORCE_OF_NATURE), Level: 3, Caster16: caster, Obj24: anchor, Flag20: recordMode, Pos: types.Ptf(100, 200), Frame68: 120, Field72: 0x6a5a0080, Field76: 0x3fdccccc, Flags88: 0x12340001}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_FORCE_OF_NATURE), Level: 3, Caster: caster, GlyphAnchor: anchor, GlyphCastMode: recordMode, Pos: types.Ptf(100, 200), Frame68: 120, Field72: 0x6a5a0080, Field76: 0x3fdccccc, Flags88: 0x12340001}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(r.C()) <= math.MaxUint32 || uintptr(caster.CObj()) <= math.MaxUint32) {
 		t.Fatal("native C-owned links above4GiB")
 	}

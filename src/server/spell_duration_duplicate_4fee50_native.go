@@ -1,12 +1,12 @@
 package server
 
 type spellDurationDuplicateNativeDeps4FEE50 struct {
-	loadHead         func() *DurSpell
-	loadFlag20       func(*DurSpell) uint32
-	loadSpell        func(*DurSpell) uint32
-	loadCaster       func(*DurSpell) *Object
-	loadFlagsLowByte func(*DurSpell) byte
-	loadNext         func(*DurSpell) *DurSpell
+	loadHead          func() *DurSpell
+	loadGlyphCastMode func(*DurSpell) uint32
+	loadSpell         func(*DurSpell) uint32
+	loadCaster        func(*DurSpell) *Object
+	loadFlagsLowByte  func(*DurSpell) byte
+	loadNext          func(*DurSpell) *DurSpell
 }
 
 func spellDurationDuplicateNative4FEE50(
@@ -22,11 +22,11 @@ func spellDurationDuplicateNative4FEE50(
 		loadSpellArg: func() uint32 {
 			return uint32(requestedSpell)
 		},
-		loadFlag20:       deps.loadFlag20,
-		loadSpell:        deps.loadSpell,
-		loadCaster:       deps.loadCaster,
-		loadFlagsLowByte: deps.loadFlagsLowByte,
-		loadNext:         deps.loadNext,
+		loadGlyphCastMode: deps.loadGlyphCastMode,
+		loadSpell:         deps.loadSpell,
+		loadCaster:        deps.loadCaster,
+		loadFlagsLowByte:  deps.loadFlagsLowByte,
+		loadNext:          deps.loadNext,
 	})
 }
 
@@ -35,14 +35,14 @@ func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDup
 		loadHead: func() *DurSpell {
 			return sp.List
 		},
-		loadFlag20: func(record *DurSpell) uint32 {
-			return record.Flag20
+		loadGlyphCastMode: func(record *DurSpell) uint32 {
+			return record.GlyphCastMode
 		},
 		loadSpell: func(record *DurSpell) uint32 {
 			return record.Spell
 		},
 		loadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		loadFlagsLowByte: func(record *DurSpell) byte {
 			return byte(record.Flags88)
@@ -54,7 +54,7 @@ func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDup
 }
 
 // SpellDurationDuplicate4FEE50 binds GAME.EXE 004FEE50 to native-width
-// *DurSpell links and *Object caster identities. Spell and Flag20 remain exact
+// *DurSpell links and *Object caster identities. Spell and GlyphCastMode remain exact
 // dwords, while only the low Flags88 byte is observed. Empty and exhausted
 // paths return canonical zero, and a matching live record returns canonical
 // one before reading its Next link. Both production callers are Go-owned, so

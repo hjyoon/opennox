@@ -26,6 +26,6 @@ func writeCDurationTrace(w io.Writer, phase string, callback unsafe.Pointer, rec
 		return
 	}
 	fmt.Fprintf(w, "NOX_C_DURATION phase=%q callback=%p record=%p spell=%d level=%d obj12=%p caster=%p obj24=%p target=%p pos=(%g,%g)\n",
-		phase, callback, record, record.Spell, record.Level, record.Obj12, record.Caster16,
-		record.Obj24, record.Target48, record.Pos.X, record.Pos.Y)
+		phase, callback, record, record.Spell, record.Level, record.Source, record.Caster,
+		record.GlyphAnchor, record.Target, record.Pos.X, record.Pos.Y)
 }

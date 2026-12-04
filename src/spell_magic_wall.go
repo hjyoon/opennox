@@ -260,7 +260,7 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 	}
 	var wallSpell *server.DurSpell
 	for it := sp.s.Spells.Dur.List; it != nil; it = it.Next {
-		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster16 == caster && it.Flags88&0x1 == 0 {
+		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster == caster && it.Flags88&0x1 == 0 {
 			wallSpell = it
 			break
 		}
@@ -271,7 +271,7 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 	wallSpell.Create = legacy.SpellWallCreatePointer_4FFA90()
 	wallSpell.Update = legacy.SpellWallUpdatePointer_500070()
 	wallSpell.Destroy = legacy.SpellWallDestroyPointer_500080()
-	wallSpell.Target48 = nil
+	wallSpell.Target = nil
 
 	for _, savedWall := range sp.saved {
 		wallTile := sp.s.Walls.GetWallAtGrid(image.Pt(int(savedWall.GridX), int(savedWall.GridY)))
@@ -297,7 +297,7 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 // Create corresponds to the original duration spell callback at 004FFA90.
 func (sp *spellWall) Create(spl *server.DurSpell) int {
 	durationFrames := sp.s.SecToFrames(60 * int(spl.Level+5))
-	caster := spl.Caster16
+	caster := spl.Caster
 	if caster == nil || caster.ObjFlags&0x8020 != 0 {
 		return 1
 	}

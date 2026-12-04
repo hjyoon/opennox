@@ -27,7 +27,7 @@ func TestSpellsDurationOvalShieldDispatchUsesNativeRecord(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected a target pointer above 4 GiB")
 	}
-	record.Target48 = target
+	record.Target = target
 	if got := sp.callUpdate4FEEF0(legacy.SpellOvalShieldUpdatePointer_5314F0(), record); got != 1 {
 		t.Fatalf("flagged target update = %d, want 1", got)
 	}

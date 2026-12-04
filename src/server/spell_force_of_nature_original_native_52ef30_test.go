@@ -127,9 +127,9 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 			}
 			r := &f.Record
-			*r = DurSpell{ID: 0xabcd, Level: 3, Caster16: objects[0], Obj24: objects[1], Flag20: u(c, "mode"), Pos: pt(c["pos"]), Frame68: u(c, "expiry"), Field72: int32(u(c, "field72")), Field76: 0x3fdccccc, Flags88: u(c, "flags88")}
+			*r = DurSpell{ID: 0xabcd, Level: 3, Caster: objects[0], GlyphAnchor: objects[1], GlyphCastMode: u(c, "mode"), Pos: pt(c["pos"]), Frame68: u(c, "expiry"), Field72: int32(u(c, "field72")), Field76: 0x3fdccccc, Flags88: u(c, "flags88")}
 			if c["caster_nil"].(bool) {
-				r.Caster16 = nil
+				r.Caster = nil
 			}
 			var charge *Object
 			if c["charge"].(bool) {
@@ -138,7 +138,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 			frameNumber := u(c, "frame")
 			state := func() map[string]any {
 				return map[string]any{
-					"caster": index(r.Caster16), "mode": r.Flag20, "anchor": index(r.Obj24), "pos": pointBits(r.Pos),
+					"caster": index(r.Caster), "mode": r.GlyphCastMode, "anchor": index(r.GlyphAnchor), "pos": pointBits(r.Pos),
 					"field72": uint32(r.Field72), "charge": index(charge), "flags88": r.Flags88, "frame": frameNumber, "expiry": r.Frame68,
 					"caster_pos": pointBits(objects[0].PosVec), "caster_direction": uint16(objects[0].Direction1),
 					"wand_flags": uses[0].Flags, "alternate_wand_flags": uses[1].Flags,
@@ -161,11 +161,11 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				changed = true
 				switch mutation["action"].(string) {
 				case "caster-c":
-					r.Caster16 = objects[2]
+					r.Caster = objects[2]
 				case "mode-one":
-					r.Flag20 = 1
+					r.GlyphCastMode = 1
 				case "mode-zero":
-					r.Flag20 = 0
+					r.GlyphCastMode = 0
 				case "caster-position":
 					objects[0].PosVec = types.Ptf(8193.125, -4097.25)
 				case "caster-direction":

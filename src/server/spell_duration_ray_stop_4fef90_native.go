@@ -13,7 +13,7 @@ func durationRayStopNative4FEF90(
 ) {
 	DurationRayStop4FEF90(record, who, DurationRayStopHooks4FEF90[*DurSpell, *Object]{
 		LoadCaster: func(record *DurSpell) *Object {
-			return record.Caster16
+			return record.Caster
 		},
 		LoadSpell: func(record *DurSpell) uint32 {
 			return record.Spell
@@ -25,10 +25,10 @@ func durationRayStopNative4FEF90(
 			return byte(object.Direction1)
 		},
 		LoadTarget: func(record *DurSpell) *Object {
-			return record.Target48
+			return record.Target
 		},
-		LoadSub108: func(record *DurSpell) *DurSpell {
-			return record.Sub108
+		LoadCurrentRayHead: func(record *DurSpell) *DurSpell {
+			return record.CurrentRayHead
 		},
 		LoadNext: func(record *DurSpell) *DurSpell {
 			return record.Next

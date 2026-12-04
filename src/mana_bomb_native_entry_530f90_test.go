@@ -87,9 +87,9 @@ func TestManaBombNextPublicEntriesNativeRecordProbe530F90(t *testing.T) {
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Level: 3, Obj12: source, Caster16: source, Flag20: 1, Obj24: source, Field84: 1, Pos: types.Ptf(100, 200), Frame68: 400, Field72: 0x12340055, Field76: 0x55aa, Flags88: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_MANA_BOMB), Level: 3, Source: source, Caster: source, GlyphCastMode: 1, GlyphAnchor: source, Field84: 1, Pos: types.Ptf(100, 200), Frame68: 400, Field72: 0x12340055, Field76: 0x55aa, Flags88: 0x77556601}
 	if mode == "create-glyph-missing-type" {
-		f.Record.Obj12 = nil
+		f.Record.Source = nil
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(f.Record.C()) <= 0xffffffff || uintptr(source.CObj()) <= 0xffffffff) {
 		t.Fatal("native C-owned ManaBomb links must exceed4GiB")

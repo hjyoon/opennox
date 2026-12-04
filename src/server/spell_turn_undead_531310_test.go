@@ -24,7 +24,7 @@ func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var createType uint32
-			record := &DurSpell{Level: 2, Caster16: tc.caster, Flag20: tc.flag, Obj24: anchor,
+			record := &DurSpell{Level: 2, Caster: tc.caster, GlyphCastMode: tc.flag, GlyphAnchor: anchor,
 				Pos: types.Pointf{X: math.Float32frombits(0x3fdccccc)}}
 			var objects []*Object
 			var events []string
@@ -94,7 +94,7 @@ func TestSpellTurnUndeadCreate531310MissingObjectsAndSource(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var createType uint32
-			record := &DurSpell{Level: tc.level, Caster16: tc.caster}
+			record := &DurSpell{Level: tc.level, Caster: tc.caster}
 			var indices []uint32
 			var newCount, fxCount int
 			runtime := SpellTurnUndeadRuntime531310{

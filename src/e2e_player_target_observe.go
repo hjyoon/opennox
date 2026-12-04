@@ -31,15 +31,15 @@ type e2eTargetObjectObservation struct {
 }
 
 type e2eCharmTargetObservation struct {
-	ID      uint16                     `json:"id"`
-	Level   uint32                     `json:"level"`
-	Flag20  uint32                     `json:"flag20"`
-	Pos     types.Pointf               `json:"position"`
-	Pos2    types.Pointf               `json:"position2"`
-	Frame60 uint32                     `json:"frame60"`
-	Frame64 uint32                     `json:"frame64"`
-	Frame68 uint32                     `json:"frame68"`
-	Target  e2eTargetObjectObservation `json:"target"`
+	ID            uint16                     `json:"id"`
+	Level         uint32                     `json:"level"`
+	GlyphCastMode uint32                     `json:"flag20"`
+	Pos           types.Pointf               `json:"position"`
+	Pos2          types.Pointf               `json:"position2"`
+	Frame60       uint32                     `json:"frame60"`
+	Frame64       uint32                     `json:"frame64"`
+	Frame68       uint32                     `json:"frame68"`
+	Target        e2eTargetObjectObservation `json:"target"`
 }
 
 type e2ePlayerStatInputs struct {
@@ -123,11 +123,11 @@ func e2eReadPlayerTarget(frame uint32, player *server.Object, durations *server.
 	// reported as truncated; this observer never unlinks or repairs the list.
 	sd := durations
 	for scanned := 0; sd != nil && scanned < 1024; scanned++ {
-		if sd.Caster16 == player && sd.Spell == uint32(spell.SPELL_CHARM) {
+		if sd.Caster == player && sd.Spell == uint32(spell.SPELL_CHARM) {
 			if out.OwnedCharmCount < len(out.OwnedCharms) {
 				out.OwnedCharms[out.OwnedCharmCount] = e2eCharmTargetObservation{
-					ID: sd.ID, Level: sd.Level, Flag20: sd.Flag20, Pos: sd.Pos, Pos2: sd.Pos2,
-					Frame60: sd.Frame60, Frame64: sd.Frame64, Frame68: sd.Frame68, Target: e2eReadTargetObject(sd.Target48),
+					ID: sd.ID, Level: sd.Level, GlyphCastMode: sd.GlyphCastMode, Pos: sd.Pos, Pos2: sd.Pos2,
+					Frame60: sd.Frame60, Frame64: sd.Frame64, Frame68: sd.Frame68, Target: e2eReadTargetObject(sd.Target),
 				}
 			} else {
 				out.CharmOutputTruncated = true

@@ -78,8 +78,8 @@ func TestSpellDurationSelectiveCleanupExport4FE8A0NonzeroModePreservesNativePoin
 	if keep == nil || remove == nil {
 		t.Fatal("native duration allocation returned nil")
 	}
-	keep.Target48 = player
-	remove.Target48 = monster
+	keep.Target = player
+	remove.Target = monster
 	srv.Spells.Dur.Add(keep)
 	srv.Spells.Dur.Add(remove)
 

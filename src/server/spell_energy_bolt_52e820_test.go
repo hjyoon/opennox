@@ -12,7 +12,7 @@ import (
 
 func TestSpellEnergyBoltCreate52E820NativePointers(t *testing.T) {
 	caster := &Object{ObjClass: object.ClassMonster}
-	record := &DurSpell{Caster16: caster, Pos: types.Ptf(7, 9)}
+	record := &DurSpell{Caster: caster, Pos: types.Ptf(7, 9)}
 	var events []string
 	rt := SpellEnergyBoltRuntime52E820{
 		CancelSpell: func(id int32, got *Object) {
@@ -40,7 +40,7 @@ func TestSpellEnergyBoltUpdate52E850RayTransitions(t *testing.T) {
 	caster := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(0, 0)}
 	a := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(3, 0)}
 	b := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(4, 0)}
-	record := &DurSpell{Caster16: caster, Level: 2, Frame60: 1}
+	record := &DurSpell{Caster: caster, Level: 2, Frame60: 1}
 	var previous *Object
 	var found *Object
 	var events []string
@@ -80,7 +80,7 @@ func TestSpellEnergyBoltUpdate52E850RayTransitions(t *testing.T) {
 			events = append(events, "stop")
 		},
 		Damage: func(target, source *Object, amount int32) {
-			if source != caster || target != found && target != record.Target48 {
+			if source != caster || target != found && target != record.Target {
 				t.Fatalf("damage target/source = %p/%p", target, source)
 			}
 			events = append(events, "damage")
@@ -91,20 +91,20 @@ func TestSpellEnergyBoltUpdate52E850RayTransitions(t *testing.T) {
 		StoreRayTarget: func(_ *DurSpell, target *Object) { previous = target },
 	}
 	found = a
-	if got := SpellEnergyBoltUpdate52E850(record, rt); got != 0 || previous != a || record.Target48 != a ||
+	if got := SpellEnergyBoltUpdate52E850(record, rt); got != 0 || previous != a || record.Target != a ||
 		record.Frame68 != 7 || record.Field72 != int32(math.Float32bits(-0.25)) ||
 		!reflect.DeepEqual(events, []string{"start", "damage"}) {
-		t.Fatalf("first update = %d, previous %p, target %p, frame %d, fraction %#x, events %v", got, previous, record.Target48, record.Frame68, uint32(record.Field72), events)
+		t.Fatalf("first update = %d, previous %p, target %p, frame %d, fraction %#x, events %v", got, previous, record.Target, record.Frame68, uint32(record.Field72), events)
 	}
 	events = nil
-	record.Target48 = nil
+	record.Target = nil
 	found = b
 	if got := SpellEnergyBoltUpdate52E850(record, rt); got != 0 || previous != b ||
 		!reflect.DeepEqual(events, []string{"stop", "start", "damage"}) {
 		t.Fatalf("retarget = %d, previous %p, events %v", got, previous, events)
 	}
 	events = nil
-	record.Target48 = nil
+	record.Target = nil
 	found = nil
 	if got := SpellEnergyBoltUpdate52E850(record, rt); got != 0 || previous != nil ||
 		!reflect.DeepEqual(events, []string{"stop"}) {
@@ -115,7 +115,7 @@ func TestSpellEnergyBoltUpdate52E850RayTransitions(t *testing.T) {
 func TestSpellEnergyBoltUpdate52E850Glyph(t *testing.T) {
 	near := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(1, 0)}
 	far := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(4, 0)}
-	record := &DurSpell{Flag20: 1, Pos: types.Ptf(0, 0)}
+	record := &DurSpell{GlyphCastMode: 1, Pos: types.Ptf(0, 0)}
 	var gotTarget *Object
 	var gotDamage int32
 	rt := SpellEnergyBoltRuntime52E820{
@@ -150,7 +150,7 @@ func TestSpellEnergyBoltUpdate52E850LevelChangesDamageNotTargetCount(t *testing.
 		{ObjClass: object.ClassMonster, PosVec: types.Ptf(3, 0)},
 		{ObjClass: object.ClassMonster, PosVec: types.Ptf(6, 0)},
 	}
-	record := &DurSpell{Caster16: caster, Spell: 24, Level: 5, Pos: caster.PosVec, Frame60: 10}
+	record := &DurSpell{Caster: caster, Spell: 24, Level: 5, Pos: caster.PosVec, Frame60: 10}
 	var damaged []*Object
 	rt := SpellEnergyBoltRuntime52E820{
 		Frame:    func() uint32 { return 10 },

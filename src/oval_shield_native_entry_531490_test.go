@@ -58,7 +58,7 @@ func TestOvalShieldNextPublicEntryNativeRecordProbe531490(t *testing.T) {
 	}
 	f.Record = server.DurSpell{ID: 0xabcd, Spell: 67, Level: 3, Pos: types.Ptf(math.Float32frombits(0x3fdccccc), 200), Frame68: 0x87654321, Flags88: 0x77556601}
 	if mode == "create-nonplayer" {
-		f.Record.Target48 = target
+		f.Record.Target = target
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(f.Record.C()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff) {
 		t.Fatal("native C-owned OvalShield links must exceed 4 GiB")

@@ -85,22 +85,22 @@ func spellDurationCreateNative4FEBA0(
 			record.Level = value
 		},
 		StoreCaster: func(record *DurSpell, value *Object) {
-			record.Caster16 = value
+			record.Caster = value
 		},
 		StoreSource: func(record *DurSpell, value *Object) {
-			record.Obj12 = value
+			record.Source = value
 		},
-		StoreSub108: func(record, value *DurSpell) {
-			record.Sub108 = value
+		StoreCurrentRayHead: func(record, value *DurSpell) {
+			record.CurrentRayHead = value
 		},
-		StoreSub104: func(record, value *DurSpell) {
-			record.Sub104 = value
+		StorePreviousRayHead: func(record, value *DurSpell) {
+			record.PreviousRayHead = value
 		},
 		StoreMode: func(record *DurSpell, value uint32) {
-			record.Flag20 = value
+			record.GlyphCastMode = value
 		},
 		StoreAnchor: func(record *DurSpell, value *Object) {
-			record.Obj24 = value
+			record.GlyphAnchor = value
 		},
 		LoadPositionX: func(object *Object) float32 {
 			return object.PosVec.X
@@ -127,7 +127,7 @@ func spellDurationCreateNative4FEBA0(
 			return create
 		},
 		StoreTarget: func(record *DurSpell, value *Object) {
-			record.Target48 = value
+			record.Target = value
 		},
 		LoadAcceptX: func(arg *SpellAcceptArg) float32 {
 			return arg.Pos.X

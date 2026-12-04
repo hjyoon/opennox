@@ -50,20 +50,20 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 		runtime.StoreCharge(record, nil)
 	}
 	record.Field84 = 0
-	caster := record.Caster16
-	if caster != nil && uint8(caster.ObjClass)&4 == 0 || record.Flag20 != 0 {
+	caster := record.Caster
+	if caster != nil && uint8(caster.ObjClass)&4 == 0 || record.GlyphCastMode != 0 {
 		duration := playerReadValuesRound4EEDC0(runtime.Balance("ManaBombGlyphDuration"))
 		record.Frame68 = runtime.Frame() + uint32(duration)
 	} else {
 		for _, buff := range [...]EnchantID{5, 14, 29} {
 			duration := int16(10 * runtime.TickRate())
-			runtime.ApplyBuff(record.Caster16, buff, duration, 5)
+			runtime.ApplyBuff(record.Caster, buff, duration, 5)
 		}
-		record.Field80 = math.Float32bits(record.Caster16.Mass)
-		record.Caster16.Mass = math.Float32frombits(1203982323)
-		record.Caster16.VelVec = types.Pointf{}
-		record.Caster16.ForceVec = types.Pointf{}
-		record.Caster16.ExternalAccel = types.Pointf{}
+		record.Field80 = math.Float32bits(record.Caster.Mass)
+		record.Caster.Mass = math.Float32frombits(1203982323)
+		record.Caster.VelVec = types.Pointf{}
+		record.Caster.ForceVec = types.Pointf{}
+		record.Caster.ExternalAccel = types.Pointf{}
 	}
 	var charge *Object
 	if runtime.AllocateCharge != nil {
@@ -83,8 +83,8 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 //
 //go:noinline
 func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530F90) int32 {
-	caster := record.Caster16
-	if caster == nil && record.Flag20 == 0 {
+	caster := record.Caster
+	if caster == nil && record.GlyphCastMode == 0 {
 		return 1
 	}
 	frame := runtime.Frame()
@@ -94,7 +94,7 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 	}
 	if charge := runtime.LoadCharge(record); charge != nil {
 		keepCharge := false
-		if record.Flag20 == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
+		if record.GlyphCastMode == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
 			keepCharge = UnitCurrentMana_4EEC80(caster) >= 15
 		} else {
 			keepCharge = record.Frame68-frame >= 10
@@ -107,29 +107,29 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 	power := record.Field72
 	if explode {
 		position := record.Pos
-		if record.Flag20 == 0 {
-			if record.Caster16 == nil {
+		if record.GlyphCastMode == 0 {
+			if record.Caster == nil {
 				return 1
 			}
-			position = record.Caster16.PosVec
+			position = record.Caster.PosVec
 		}
 		if runtime.BeginDamage != nil {
 			runtime.BeginDamage()
 		}
-		owner := record.Caster16
+		owner := record.Caster
 		inner := runtime.Balance("ManaBombInRadius")
 		outer := runtime.Balance("ManaBombOutRadius")
 		runtime.DamageAround(position, outer, inner, int(power), owner)
 		runtime.Earthquake(position, int(playerReadValuesRound4EEDC0(runtime.Balance("ManaBombShakeMag"))))
 		runtime.PointFX(netmsg.Op(129), position)
 		runtime.PointFX(netmsg.Op(154), position)
-		runtime.Audio(record.Caster16)
+		runtime.Audio(record.Caster)
 		record.Field84 = 1
 		return 1
 	}
 	record.Field72 = power + playerReadValuesRound4EEDC0(runtime.BalanceLevel("ManaBombDeltaPower", record.Level-1))
-	if caster = record.Caster16; record.Flag20 == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
-		runtime.ManaSub(record.Caster16, int32(record.Level))
+	if caster = record.Caster; record.GlyphCastMode == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
+		runtime.ManaSub(record.Caster, int32(record.Level))
 	}
 	return 0
 }
@@ -143,11 +143,11 @@ func SpellManaBombDestroy531290(record *DurSpell, runtime SpellManaBombRuntime53
 		runtime.DelayedDelete(charge)
 	}
 	runtime.StoreCharge(record, nil)
-	if caster := record.Caster16; record.Flag20 == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
+	if caster := record.Caster; record.GlyphCastMode == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
 		for _, buff := range [...]EnchantID{5, 14, 29} {
-			runtime.BuffOff(record.Caster16, buff)
+			runtime.BuffOff(record.Caster, buff)
 		}
-		record.Caster16.Mass = math.Float32frombits(record.Field80)
+		record.Caster.Mass = math.Float32frombits(record.Field80)
 	}
 	if record.Field84 == 0 {
 		runtime.PointFX(netmsg.Op(163), record.Pos)

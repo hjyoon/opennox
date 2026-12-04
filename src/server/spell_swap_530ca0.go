@@ -27,7 +27,7 @@ type SpellSwapRuntime530CA0 struct {
 // SpellSwapCreate530CA0 follows GAME.EXE 00530CA0, including the glyph and
 // untargetable-monster gates and the Coop-only TeleportDelay.
 func SpellSwapCreate530CA0(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
-	caster, target := record.Caster16, record.Target48
+	caster, target := record.Caster, record.Target
 	if caster == nil || byte(record.Flags88)&0x20 != 0 || target == nil ||
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) || caster == target ||
 		target.ObjClass.Has(object.ClassMonster) && uint32(target.ObjSubClass)&0x4000 != 0 {
@@ -73,7 +73,7 @@ func spellSwapTargetInPlayerBounds530D30(caster, target *Object) bool {
 //
 //go:noinline
 func SpellSwapUpdate530D30(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
-	target, caster := record.Target48, record.Caster16
+	target, caster := record.Target, record.Caster
 	if target == nil || caster == nil ||
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		caster.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
@@ -83,30 +83,30 @@ func SpellSwapUpdate530D30(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
 		return 0
 	}
 	if target.HasEnchant(ENCHANT_ANCHORED) || caster.HasEnchant(ENCHANT_ANCHORED) {
-		rt.Audio(sound.ID(231), record.Target48, 0, 0)
-		rt.Audio(sound.ID(231), record.Caster16, 0, 0)
+		rt.Audio(sound.ID(231), record.Target, 0, 0)
+		rt.Audio(sound.ID(231), record.Caster, 0, 0)
 		return 1
 	}
-	if record.Flag20 == 0 &&
-		(!rt.CanInteract(record.Caster16, record.Target48) || !spellSwapTargetInPlayerBounds530D30(record.Caster16, record.Target48)) {
-		rt.InformNoLOS(record.Caster16)
+	if record.GlyphCastMode == 0 &&
+		(!rt.CanInteract(record.Caster, record.Target) || !spellSwapTargetInPlayerBounds530D30(record.Caster, record.Target)) {
+		rt.InformNoLOS(record.Caster)
 		return 1
 	}
-	target = record.Target48
+	target = record.Target
 	targetPos := target.PosVec
-	rt.Teleport(target, record.Caster16.PosVec)
-	rt.Teleport(record.Caster16, targetPos)
-	if !record.Target48.HasEnchant(ENCHANT_INVISIBLE) && !record.Caster16.HasEnchant(ENCHANT_INVISIBLE) {
-		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Caster16.PosVec)
-		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target48.PosVec)
+	rt.Teleport(target, record.Caster.PosVec)
+	rt.Teleport(record.Caster, targetPos)
+	if !record.Target.HasEnchant(ENCHANT_INVISIBLE) && !record.Caster.HasEnchant(ENCHANT_INVISIBLE) {
+		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Caster.PosVec)
+		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
 	}
 	// Each audio target is pushed before its corresponding sound lookup.
 	play := func(unit *Object) {
 		id := rt.CastSound(spell.ID(record.Spell))
 		rt.Audio(id, unit, 0, 0)
 	}
-	play(record.Target48)
-	play(record.Caster16)
-	rt.Attribution(record.Caster16, record.Target48)
+	play(record.Target)
+	play(record.Caster)
+	rt.Attribution(record.Caster, record.Target)
 	return 1
 }

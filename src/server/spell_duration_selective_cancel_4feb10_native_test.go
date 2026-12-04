@@ -44,9 +44,9 @@ func TestSpellCancelDurSpell4FEB10NativeLayouts(t *testing.T) {
 	}{
 		{"DurSpell size", unsafe.Sizeof(DurSpell{}), wantDurSize},
 		{"DurSpell.Spell", unsafe.Offsetof(DurSpell{}.Spell), 4},
-		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster16), wantCaster},
+		{"DurSpell.Caster16", unsafe.Offsetof(DurSpell{}.Caster), wantCaster},
 		{"DurSpell.Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
-		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster16), unsafe.Sizeof(uintptr(0))},
+		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster), unsafe.Sizeof(uintptr(0))},
 		{"Next width", unsafe.Sizeof(DurSpell{}.Next), unsafe.Sizeof(uintptr(0))},
 		{"SpellsDuration size", unsafe.Sizeof(SpellsDuration{}), wantSpellsDurationSize},
 		{"SpellsDuration.List", unsafe.Offsetof(SpellsDuration{}.List), wantList},
@@ -65,11 +65,11 @@ func TestSpellCancelDurSpellNative4FEB10PreservesPointersAndRepeatedCasterLoad(t
 	recordC := &DurSpell{Spell: 74}
 	caster := new(Object)
 	other := new(Object)
-	recordA.Caster16 = other
+	recordA.Caster = other
 	recordA.Next = recordB
-	recordB.Caster16 = caster
+	recordB.Caster = caster
 	recordB.Next = recordC
-	recordC.Caster16 = caster
+	recordC.Caster = caster
 	requireSpellCancelDurSpellNativePointers4FEB10(t,
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(recordC),
 		unsafe.Pointer(caster), unsafe.Pointer(other),
@@ -93,11 +93,11 @@ func TestSpellCancelDurSpellNative4FEB10PreservesPointersAndRepeatedCasterLoad(t
 		},
 		loadCaster: func(record *DurSpell) *Object {
 			events = append(events, "caster")
-			value := record.Caster16
+			value := record.Caster
 			if record == recordA {
 				casterReadsA++
 				if casterReadsA == 1 {
-					record.Caster16 = caster
+					record.Caster = caster
 				}
 			}
 			return value
@@ -134,9 +134,9 @@ func TestSpellCancelDurSpellNative4FEB10PreservesPointersAndRepeatedCasterLoad(t
 func TestSpellCancelDurSpell4FEB10ServerBinding(t *testing.T) {
 	caster := new(Object)
 	other := new(Object)
-	recordA := &DurSpell{Spell: 67, Caster16: caster, Flags88: 0x12345620}
-	recordB := &DurSpell{Spell: 75, Caster16: other, Flags88: 0x89abcdee}
-	recordC := &DurSpell{Spell: 114, Caster16: caster, Flags88: 0xfedcba40}
+	recordA := &DurSpell{Spell: 67, Caster: caster, Flags88: 0x12345620}
+	recordB := &DurSpell{Spell: 75, Caster: other, Flags88: 0x89abcdee}
+	recordC := &DurSpell{Spell: 114, Caster: caster, Flags88: 0xfedcba40}
 	recordA.Next = recordB
 	recordB.Next = recordC
 	durations := SpellsDuration{List: recordA}
@@ -157,7 +157,7 @@ func TestSpellCancelDurSpell4FEB10ServerBinding(t *testing.T) {
 
 func TestSpellCancelDurSpell4FEB10ServerBindingSignedDword(t *testing.T) {
 	caster := new(Object)
-	record := &DurSpell{Spell: uint32(0x80000000), Caster16: caster, Flags88: 0x76543210}
+	record := &DurSpell{Spell: uint32(0x80000000), Caster: caster, Flags88: 0x76543210}
 	durations := SpellsDuration{List: record}
 
 	if got := durations.SpellCancelDurSpell4FEB10(math.MinInt32, caster); got != 0 || record.Flags88 != 0x76543211 {
@@ -168,7 +168,7 @@ func TestSpellCancelDurSpell4FEB10ServerBindingSignedDword(t *testing.T) {
 
 func TestSpellCancelDurSpell4FEB10CancelForBinding(t *testing.T) {
 	caster := new(Object)
-	record := &DurSpell{Spell: 67, Caster16: caster, Flags88: 0xabcdef20}
+	record := &DurSpell{Spell: 67, Caster: caster, Flags88: 0xabcdef20}
 	durations := SpellsDuration{List: record}
 
 	durations.CancelFor(spell.ID(67), caster)

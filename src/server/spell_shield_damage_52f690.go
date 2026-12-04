@@ -29,10 +29,10 @@ func SpellShieldDamage52F690(
 	runtime SpellShieldDamageRuntime52F690,
 ) {
 	for record := first; record != nil; record = record.Next {
-		if record.Target48 != target || record.Spell != uint32(spell.SPELL_SHIELD) {
+		if record.Target != target || record.Spell != uint32(spell.SPELL_SHIELD) {
 			continue
 		}
-		if record.Target48 == nil || record.Target48.ObjFlags.HasAny(object.FlagDestroyed|object.FlagDead) ||
+		if record.Target == nil || record.Target.ObjFlags.HasAny(object.FlagDestroyed|object.FlagDead) ||
 			record.Field72-amount <= 0 {
 			if runtime.Cancel != nil {
 				runtime.Cancel(record)

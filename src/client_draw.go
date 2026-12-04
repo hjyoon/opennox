@@ -10,6 +10,8 @@ import (
 	"sort"
 
 	"github.com/opennox/libs/common"
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/client"
@@ -701,7 +703,7 @@ const (
 	lightSineTableOffset_85E3E0           = 12260
 )
 
-func (c *Client) updateDrawableLight_45A840(dr *client.Drawable) bool {
+func (c *Client) applyDrawableLightOverrides_45A840(dr *client.Drawable) bool {
 	if dr.HasEnchant(server.ENCHANT_INVULNERABLE) {
 		dr.SetLightColor(128, 128, 255)
 		dr.SetLightIntensity(300.0)
@@ -710,25 +712,27 @@ func (c *Client) updateDrawableLight_45A840(dr *client.Drawable) bool {
 		dr.SetLightColor(255, 255, 255)
 		dr.SetLightIntensity(200.0)
 		return true
-	} else if dr.Class()&0x2 == 0 || dr.Class()&0x80000 != 0 {
+	} else if !dr.Class().Has(object.ClassMonster) || dr.Class().Has(object.ClassLight) {
 		return false
-	} else if dr.AnimationState == 10 {
+	} else if dr.AnimationState == uint32(things.MonsterAnimDead) {
 		dr.SetLightIntensity(0.0)
 		return true
 	}
 	dr.SetLightColor(255, 255, 255)
-	if dr.SubClass()&0x1 != 0 {
+	monsterSize := dr.SubClass().AsMonster()
+	if monsterSize.Has(object.MonsterSmall) {
 		dr.SetLightIntensity(25.0)
-	} else if dr.SubClass()&0x2 != 0 {
+	} else if monsterSize.Has(object.MonsterMedium) {
 		dr.SetLightIntensity(35.0)
-	} else if dr.SubClass()&0x4 != 0 {
+	} else if monsterSize.Has(object.MonsterLarge) {
 		dr.SetLightIntensity(45.0)
 	}
 	return true
 }
 
 func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
-	if !(c.updateDrawableLight_45A840(dr) || dr.Class()&0x80000 != 0 && dr.Flags()&0x1000000 != 0 && dr.LightRadius > 0 && dr.Flags()&0x4 != 0) {
+	if !(c.applyDrawableLightOverrides_45A840(dr) || dr.Class().Has(object.ClassLight) &&
+		dr.Flags().Has(object.FlagEnabled) && dr.LightRadius > 0 && dr.Flags().Has(object.FlagActive)) {
 		return
 	}
 	if !(legacy.PauseFXActive_57AF20() == 0 || dr == c.ClientPlayerUnit() || dr.DrawFuncPtr == legacy.Get_nox_thing_glow_orb_draw()) {
@@ -736,7 +740,7 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	}
 	intensity := int(dr.LightIntensityFixed16)
 	radius := int(dr.LightRadius)
-	if dr.Flags()&0x20000000 != 0 {
+	if dr.Flags().Has(object.FlagFlicker) {
 		intensity += c.srv.Rand.Other.Int(0, int(dr.LightIntensityFixed16)>>18) << 16
 		radius = client.LightRadius(float32(intensity) / 0x10000)
 	}
@@ -751,7 +755,7 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	offsetX := pos.X - c.tiles.lightGridOriginX_85B7C8
 	offsetY := pos.Y - c.tiles.lightGridOriginY_85B7CC
 	gridOffset := image.Pt(offsetX, offsetY)
-	if dr.LightDirectionMode == 0xFFFF {
+	if dr.LightDirectionMode == client.DrawableLightRadialMode {
 		radiusSquared := radius * radius
 
 		xmin := (offsetX - radius) / common.GridStep

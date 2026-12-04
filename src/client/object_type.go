@@ -159,7 +159,7 @@ func (c *clientObjTypes) ReadType(thg *binfile.MemFile, buf []byte) error {
 	c.byInd = append(c.byInd, typ)
 	typ.ObjFlags |= 0x1000000
 	typ.LightFlags = 0
-	typ.LightDirectionMode = 0xFFFF
+	typ.LightDirectionMode = DrawableLightRadialMode
 	typ.AudioLoop = 0
 	typ.DrawFunc = ThingDrawDefault
 	typ.ZSizeMin = 0

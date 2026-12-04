@@ -6,6 +6,9 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
+// DrawableLightRadialMode selects radial falloff at GAME.EXE 00469252.
+const DrawableLightRadialMode = 0xFFFF
+
 func (s *Drawable) SetLightColor(r, g, b byte) {
 	s.SetLightColorRGB(noxrender.RGB{R: int(r), G: int(g), B: int(b)})
 }

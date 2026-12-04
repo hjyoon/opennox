@@ -687,7 +687,7 @@ type Drawable struct {
 	LightColor                   noxrender.RGB     // 38-40, 152-160, 4-6
 	LightDir                     uint16            // 41, 164
 	LightPenumbra                uint16            // 41, 166
-	LightDirectionMode           uint32            // PE32 +0x0A8. 0046924A selects radial light for 0xFFFF. Zero allows cone animation.
+	LightDirectionMode           uint32            // PE32 +0x0A8. 00469252 checks DrawableLightRadialMode. Zero allows cone animation.
 	SubtractLight                uint32            // PE32 offset 0x0AC.
 	ColorLightHeader             uint32            // PE32 +0x0B0. Flags WORD followed by the first red and green bytes.
 	colorLightColors             [5]uint32
@@ -1048,15 +1048,16 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 
 	s.ZSizeMin = typ.ZSizeMin
 	s.ZSizeMax = typ.ZSizeMax
-	intens := typ.LightIntensity
+	// GAME.EXE 0044D1E8–0044D220 uses the sign of the type intensity to select subtraction.
+	intensity := typ.LightIntensity
 	s.SubtractLight = 0
-	if intens < 0 {
-		intens = -intens
+	if intensity < 0 {
+		intensity = -intensity
 		s.SubtractLight = 1
 	}
-	s.LightIntensity = intens
-	if intens != 0.0 {
-		s.SetLightIntensity(intens)
+	s.LightIntensity = intensity
+	if intensity != 0.0 {
+		s.SetLightIntensity(intensity)
 		if s.LightFlags == 0 {
 			s.LightFlags = 1
 			s.LightColor = noxrender.RGB{R: 255, G: 255, B: 255}

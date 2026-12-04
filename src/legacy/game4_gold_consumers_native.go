@@ -67,14 +67,14 @@ func game4GoldReturn50F7F0(owner, gold *server.Object) uintptr {
 func game4TradeOfferValue50FD20(session *server.TradeSession, owner *server.Object) uint32 {
 	var gold *server.Object
 	var head *server.TradeItem
-	if session.Field8 == owner {
-		gold, head = session.Field48, session.Field32
+	if session.FirstTrader == owner {
+		gold, head = session.FirstGoldOffer, session.FirstOffer
 	} else {
-		gold, head = session.Field52, session.Field36
+		gold, head = session.SecondGoldOffer, session.SecondOffer
 	}
 	result := gold.InitDataGold().Amount
-	for node := head; node != nil; node = node.Field8 {
-		result += node.Cost4
+	for node := head; node != nil; node = node.Next {
+		result += node.Cost
 	}
 	return result
 }
@@ -82,60 +82,60 @@ func game4TradeOfferValue50FD20(session *server.TradeSession, owner *server.Obje
 // The return word carries either a scalar result or the native address of a
 // session's gold amount.
 func game4TradeReprice50FB90(session *server.TradeSession) uintptr {
-	first := session.Field8
+	first := session.FirstTrader
 	result := uintptr(uint32(first.ObjClass) & 4)
-	if result == 4 && uint8(session.Field12.ObjClass)&4 == 4 {
+	if result == 4 && uint8(session.SecondTrader.ObjClass)&4 == 4 {
 		return result
 	}
-	goldA := session.Field48.InitDataGold()
+	goldA := session.FirstGoldOffer.InitDataGold()
 	if result != 0 {
 		game4GoldAdd(first, goldA.Amount)
 	}
 	goldA.Amount = 0
-	second := session.Field12
-	goldB := session.Field52.InitDataGold()
+	second := session.SecondTrader
+	goldB := session.SecondGoldOffer.InitDataGold()
 	if uint8(second.ObjClass)&4 != 0 {
 		game4GoldAdd(second, goldB.Amount)
 	}
 	goldB.Amount = 0
-	valueA := game4TradeOfferValue50FD20(session, session.Field8)
-	second = session.Field12
-	session.Field40 = valueA
+	valueA := game4TradeOfferValue50FD20(session, session.FirstTrader)
+	second = session.SecondTrader
+	session.FirstOfferTotal = valueA
 	valueB := game4TradeOfferValue50FD20(session, second)
 	result = uintptr(valueB)
-	valueA = session.Field40
-	session.Field44 = valueB
+	valueA = session.FirstOfferTotal
+	session.SecondOfferTotal = valueB
 	if valueB < valueA {
 		delta := valueA - valueB
-		owner := session.Field12
+		owner := session.SecondTrader
 		if uint8(owner.ObjClass)&4 != 0 {
 			available := game4GoldGet(owner)
 			if available < delta {
 				delta = available
 			}
-			session.Field44 += delta
-			session.Field52.InitDataGold().Amount += delta
-			result = uintptr(game4GoldSub(session.Field12, delta))
+			session.SecondOfferTotal += delta
+			session.SecondGoldOffer.InitDataGold().Amount += delta
+			result = uintptr(game4GoldSub(session.SecondTrader, delta))
 		} else {
-			session.Field44 = valueA
-			amount := &session.Field52.InitDataGold().Amount
+			session.SecondOfferTotal = valueA
+			amount := &session.SecondGoldOffer.InitDataGold().Amount
 			*amount += delta
 			result = uintptr(unsafe.Pointer(amount))
 		}
 	} else if valueB > valueA {
 		delta := valueB - valueA
-		owner := session.Field8
+		owner := session.FirstTrader
 		if uint8(owner.ObjClass)&4 != 0 {
 			available := game4GoldGet(owner)
 			if available < delta {
 				delta = available
 			}
-			session.Field40 += delta
-			session.Field48.InitDataGold().Amount += delta
-			result = uintptr(game4GoldSub(session.Field8, delta))
+			session.FirstOfferTotal += delta
+			session.FirstGoldOffer.InitDataGold().Amount += delta
+			result = uintptr(game4GoldSub(session.FirstTrader, delta))
 		} else {
-			session.Field40 += delta
-			amount := &session.Field48.InitDataGold().Amount
+			session.FirstOfferTotal += delta
+			amount := &session.FirstGoldOffer.InitDataGold().Amount
 			*amount += delta
 			result = uintptr(unsafe.Pointer(amount))
 		}

@@ -9027,31 +9027,31 @@ func (sc *e2eScenario) AssertServerShop(active bool, typeID string, count int, n
 				e2eError(fmt.Errorf("server shop session = %p native=%t, want active native session", session, noxServer.Server.IsTradeSessionNative(session)))
 				return
 			}
-			if session.Field0 != 1 || session.Field8 != player || session.Field12 != e2e.shopMerchant || session.Field16 != 1 {
-				e2eError(fmt.Errorf("server shop session fields = active:%d player:%p merchant:%p kind:%d", session.Field0, session.Field8, session.Field12, session.Field16))
+			if session.Active != 1 || session.FirstTrader != player || session.SecondTrader != e2e.shopMerchant || session.ShopMode != 1 {
+				e2eError(fmt.Errorf("server shop session fields = active:%d player:%p merchant:%p kind:%d", session.Active, session.FirstTrader, session.SecondTrader, session.ShopMode))
 				return
 			}
 			gotCount := 0
 			var cost uint32
-			for item := session.Field20; item != nil; item = item.Field8 {
-				if item.Item0 == nil {
+			for item := session.ShopItems; item != nil; item = item.Next {
+				if item.Item == nil {
 					e2eError(fmt.Errorf("server shop item %d has nil object", gotCount))
 					return
 				}
-				typ := item.Item0.ObjectTypeC()
+				typ := item.Item.ObjectTypeC()
 				if typ == nil {
-					e2eError(fmt.Errorf("server shop item %d has unknown type index %d", gotCount, item.Item0.TypeInd))
+					e2eError(fmt.Errorf("server shop item %d has unknown type index %d", gotCount, item.Item.TypeInd))
 					return
 				}
 				if typeID != "" && typ.ID() != typeID {
 					e2eError(fmt.Errorf("server shop item %d type = %q, want %q", gotCount, typ.ID(), typeID))
 					return
 				}
-				if item.Cost4 == 0 {
+				if item.Cost == 0 {
 					e2eError(fmt.Errorf("server shop item %d has zero cost", gotCount))
 					return
 				}
-				cost = item.Cost4
+				cost = item.Cost
 				gotCount++
 			}
 			if count != 0 && gotCount != count {
@@ -9072,7 +9072,7 @@ func (sc *e2eScenario) AssertServerShop(active bool, typeID string, count int, n
 				}
 			}
 			e2e.shopSession = session
-			e2eLog.Printf("SERVER SHOP: active=true session=%p merchant=%p item=%s count=%d cost=%d", session, session.Field12, typeID, gotCount, cost)
+			e2eLog.Printf("SERVER SHOP: active=true session=%p merchant=%p item=%s count=%d cost=%d", session, session.SecondTrader, typeID, gotCount, cost)
 			return
 		}
 		if session != nil {
@@ -9100,8 +9100,8 @@ func (sc *e2eScenario) AssertServerShopFieldGuide(creature string, count int, na
 			return
 		}
 		got := 0
-		for node := session.Field20; node != nil; node = node.Field8 {
-			item := node.Item0
+		for node := session.ShopItems; node != nil; node = node.Next {
+			item := node.Item
 			if item == nil || !item.Class().Has(object.ClassInfoBook) || !item.SubClass().AsBook().Has(object.BookFieldGuide) {
 				continue
 			}
@@ -9131,8 +9131,8 @@ func (sc *e2eScenario) ClickShopFieldGuide(creature, name string) {
 			return
 		}
 		var selected *server.TradeItem
-		for node := session.Field20; node != nil; node = node.Field8 {
-			item := node.Item0
+		for node := session.ShopItems; node != nil; node = node.Next {
+			item := node.Item
 			if item != nil && item.Class().Has(object.ClassInfoBook) && item.SubClass().AsBook().Has(object.BookFieldGuide) &&
 				item.UseData.Ptr != nil && item.UseDataFieldGuide().Creature() == creature {
 				if selected != nil {
@@ -9156,13 +9156,13 @@ func (sc *e2eScenario) ClickShopFieldGuide(creature, name string) {
 			e2eError(fmt.Errorf("shop purchase %q must begin with an unknown field guide", creature))
 			return
 		}
-		item := selected.Item0
+		item := selected.Item
 		found, x, y, typeInd, count, price := legacy.Nox_client_shopItemLocation(item.NetCode)
 		pos := image.Pt(x, y)
-		if !found || typeInd != uint32(item.TypeInd) || count != 1 || price != selected.Cost4 || price == 0 ||
+		if !found || typeInd != uint32(item.TypeInd) || count != 1 || price != selected.Cost || price == 0 ||
 			!pos.In(noxClient.Viewport().Screen) || player.UpdateDataPlayer().Player.GoldVal < price {
 			e2eError(fmt.Errorf("field-guide shop cell %q = found:%t type:%d count:%d price:%d point:%v; server type:%d price:%d",
-				creature, found, typeInd, count, price, pos, item.TypeInd, selected.Cost4))
+				creature, found, typeInd, count, price, pos, item.TypeInd, selected.Cost))
 			return
 		}
 		e2e.shopPurchaseItem = item

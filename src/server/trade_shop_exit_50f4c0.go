@@ -9,9 +9,9 @@ import (
 // NotifyShopExit50F4C0 clears participant links, unfreezes the player and
 // sends the close packet. The caller retains responsibility for the session.
 func (s *Server) NotifyShopExit50F4C0(session *TradeSession, unfreeze func(*Object, int)) (int, bool) {
-	session.Field0 = 0
+	session.Active = 0
 	var player *Object
-	for _, unit := range [...]*Object{session.Field8, session.Field12} {
+	for _, unit := range [...]*Object{session.FirstTrader, session.SecondTrader} {
 		if !unit.Class().Has(object.ClassPlayer) {
 			continue
 		}

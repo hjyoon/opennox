@@ -63,11 +63,11 @@ func TestServerExplicitHighOwnerIsolation(t *testing.T) {
 		t.Fatal("trade owners did not allocate distinct sessions")
 	}
 	requireExplicitHighServerPointer(t, unsafe.Pointer(second))
-	first.Field40, second.Field40 = 53, 71
+	first.FirstOfferTotal, second.FirstOfferTotal = 53, 71
 	if !high.ReleaseTradeSessionNative510000(second) || high.IsTradeSessionNative(second) {
 		t.Fatal("high trade owner did not release its record")
 	}
-	if first.Field40 != 53 || ordinary.Players.list[31].GoldVal != 17 || high.Players.list[31].GoldVal != 29 {
+	if first.FirstOfferTotal != 53 || ordinary.Players.list[31].GoldVal != 17 || high.Players.list[31].GoldVal != 29 {
 		t.Fatal("native ownership crossed server boundaries")
 	}
 }

@@ -67,14 +67,14 @@ func checkTradeOfferRemoveCase(t *testing.T, route int, row tradeOfferRemoveCase
 	for side, values := range in.Lists {
 		for _, value := range slices.Backward(values) {
 			node := addTradeOfferFixture(t, world, session, parties[side], value.Code)
-			nodes[node], items[node.Item0] = value.Name, value.Name
+			nodes[node], items[node.Item] = value.Name, value.Name
 		}
 		for _, value := range values {
 			original[side] = append(original[side], value.Name)
 		}
 	}
 	if in.Players[0] != in.Players[1] {
-		session.Field16 = 1
+		session.ShopMode = 1
 		for index, player := range in.Players {
 			if !player && !in.Insertion {
 				// An unavailable merchant price represents a rejected child insertion.
@@ -82,17 +82,17 @@ func checkTradeOfferRemoveCase(t *testing.T, route int, row tradeOfferRemoveCase
 			}
 		}
 	}
-	session.Field24, session.Field28 = in.Flags[0], in.Flags[1]
-	session.Field40, session.Field44 = in.Before[0], in.Before[1]
+	session.FirstAccepted, session.SecondAccepted = in.Flags[0], in.Flags[1]
+	session.FirstOfferTotal, session.SecondOfferTotal = in.Before[0], in.Before[1]
 	side := func(name string) int { return slices.Index([]string{"first", "second"}, name) }
 	assertLists := func(wantLists [2][]string) {
 		t.Helper()
-		for slot, head := range [...]*server.TradeItem{session.Field32, session.Field36} {
+		for slot, head := range [...]*server.TradeItem{session.FirstOffer, session.SecondOffer} {
 			var got []string
 			var previous *server.TradeItem
-			for node := head; node != nil; node = node.Field8 {
+			for node := head; node != nil; node = node.Next {
 				label, known := nodes[node]
-				if node.Field12 != previous || !known || len(got) >= len(nodes) {
+				if node.Prev != previous || !known || len(got) >= len(nodes) {
 					t.Fatalf("bad offer links on side %d at %p", slot, node)
 				}
 				got = append(got, label)
@@ -109,7 +109,7 @@ func checkTradeOfferRemoveCase(t *testing.T, route int, row tradeOfferRemoveCase
 		if event.Service == "free_node" {
 			for node, label := range nodes {
 				if label == event.Item {
-					removedNode, removedItem = node, node.Item0
+					removedNode, removedItem = node, node.Item
 					break
 				}
 			}
@@ -119,12 +119,12 @@ func checkTradeOfferRemoveCase(t *testing.T, route int, row tradeOfferRemoveCase
 	game4ConsumerServices(t, game4TradeServices{
 		world: world,
 		reprice: func(got *server.TradeSession) {
-			if got != session || [2]uint32{session.Field24, session.Field28} != in.Flags {
+			if got != session || [2]uint32{session.FirstAccepted, session.SecondAccepted} != in.Flags {
 				t.Fatal("repricing called after approval reset or for a different session")
 			}
 			assertLists(want.Lists)
 			gotEvents = append(gotEvents, "reprice")
-			session.Field40, session.Field44 = in.Repriced[0], in.Repriced[1]
+			session.FirstOfferTotal, session.SecondOfferTotal = in.Repriced[0], in.Repriced[1]
 		},
 		p2p: func() server.TradeP2PRuntime50F3A0 {
 			return server.TradeP2PRuntime50F3A0{
@@ -134,7 +134,7 @@ func checkTradeOfferRemoveCase(t *testing.T, route int, row tradeOfferRemoveCase
 				},
 				Send: func(player *server.Player, packet []byte) {
 					assertLists(want.Lists)
-					if removedNode == nil || removedNode.Item0 != removedItem {
+					if removedNode == nil || removedNode.Item != removedItem {
 						t.Fatal("removed node was released before its notifications")
 					}
 					gotEvents = append(gotEvents, fmt.Sprintf("send:%d:%x", player.Index(), packet))
@@ -145,7 +145,7 @@ func checkTradeOfferRemoveCase(t *testing.T, route int, row tradeOfferRemoveCase
 	world.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 		assertLists(original)
 		code := tradeOfferStockCode(t, packet, related, remove, sequence)
-		if session.Field20 == nil || session.Field20.Item0 != removedItem || code != uint16(in.Code) {
+		if session.ShopItems == nil || session.ShopItems.Item != removedItem || code != uint16(in.Code) {
 			t.Fatal("stock notification did not use the removed item")
 		}
 		gotEvents = append(gotEvents, fmt.Sprintf("stock:%d", index))
@@ -190,8 +190,8 @@ func checkTradeOfferRemoveCase(t *testing.T, route int, row tradeOfferRemoveCase
 		t.Fatalf("events = %v, want %v", gotEvents, wantEvents)
 	}
 	assertLists(want.Lists)
-	if [2]uint32{session.Field24, session.Field28} != want.Flags ||
-		[2]uint32{session.Field40, session.Field44} != want.Totals {
+	if [2]uint32{session.FirstAccepted, session.SecondAccepted} != want.Flags ||
+		[2]uint32{session.FirstOfferTotal, session.SecondOfferTotal} != want.Totals {
 		t.Fatal("final approval flags or balances differ from stock")
 	}
 }

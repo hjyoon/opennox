@@ -115,21 +115,21 @@ func checkShopRemovalCase(t *testing.T, row shopRemovalCase, entry, route int) {
 		merchant := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(init)})
 		session = world.NewShopSessionNative50E8F0(owner, merchant)
 		if in.PlayerSide != 0 {
-			session.Field8, session.Field12 = session.Field12, session.Field8
+			session.FirstTrader, session.SecondTrader = session.SecondTrader, session.FirstTrader
 		}
 		if got, complete := world.LoadRegularShopItemsNative50E970(session, server.ShopItemLoadRuntime50E970{}); !complete || got != len(in.Items) {
 			t.Fatalf("load shop items: %d, complete=%t", got, complete)
 		}
 		byIdentity := map[int]*server.Object{}
 		allocated := make([]*server.Object, 0, len(in.Items))
-		for node := session.Field20; node != nil; node = node.Field8 {
-			allocated = append(allocated, node.Item0)
+		for node := session.ShopItems; node != nil; node = node.Next {
+			allocated = append(allocated, node.Item)
 			id := in.Items[len(nodes)]
-			node.Item0.NetCode = in.Code
+			node.Item.NetCode = in.Code
 			if reused := byIdentity[id]; reused != nil {
-				node.Item0 = reused
+				node.Item = reused
 			} else {
-				byIdentity[id] = node.Item0
+				byIdentity[id] = node.Item
 			}
 			nodes = append(nodes, node)
 		}
@@ -148,9 +148,9 @@ func checkShopRemovalCase(t *testing.T, row shopRemovalCase, entry, route int) {
 	checkList := func() {
 		var indexes []int
 		var previous *server.TradeItem
-		for node := session.Field20; node != nil; node = node.Field8 {
+		for node := session.ShopItems; node != nil; node = node.Next {
 			index := slices.Index(nodes, node)
-			if index < 0 || slices.Contains(indexes, index) || node.Field12 != previous {
+			if index < 0 || slices.Contains(indexes, index) || node.Prev != previous {
 				t.Fatalf("invalid native trade links at node %p", node)
 			}
 			indexes = append(indexes, index)

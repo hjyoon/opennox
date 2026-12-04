@@ -29,7 +29,7 @@ type tradeItemLookupNativeCase struct {
 func TestTradeItemLookupNativeLayout(t *testing.T) {
 	var node server.TradeItem
 	var obj server.Object
-	want := [13]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(node), unsafe.Offsetof(node.Item0), unsafe.Offsetof(node.Cost4), unsafe.Offsetof(node.Field8), unsafe.Offsetof(node.Field12), unsafe.Sizeof(node.Item0), unsafe.Sizeof(node.Cost4), unsafe.Sizeof(node.Field8), unsafe.Offsetof(obj.NetCode), unsafe.Sizeof(obj.NetCode), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(int32(0))}
+	want := [13]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(node), unsafe.Offsetof(node.Item), unsafe.Offsetof(node.Cost), unsafe.Offsetof(node.Next), unsafe.Offsetof(node.Prev), unsafe.Sizeof(node.Item), unsafe.Sizeof(node.Cost), unsafe.Sizeof(node.Next), unsafe.Offsetof(obj.NetCode), unsafe.Sizeof(obj.NetCode), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(int32(0))}
 	if got := tradeItemLookupNativeLayoutC(); got != want {
 		t.Fatal("native list/object/net-code layout", got, want)
 	}
@@ -63,8 +63,8 @@ func TestTradeItemLookupNativeOriginal(t *testing.T) {
 					for i, node := range nodes {
 						// These are seeded foreign fields: use C pointer stores so
 						// Go's deletion barrier never shades old canary bits.
-						uiStateTradeStorePointer(unsafe.Pointer(&node.Item0), unsafe.Pointer(objects[i]))
-						uiStateTradeStorePointer(unsafe.Pointer(&node.Field8), nil)
+						uiStateTradeStorePointer(unsafe.Pointer(&node.Item), unsafe.Pointer(objects[i]))
+						uiStateTradeStorePointer(unsafe.Pointer(&node.Next), nil)
 						objects[i].NetCode = c.Input.Codes[i]
 					}
 					var head *server.TradeItem
@@ -82,7 +82,7 @@ func TestTradeItemLookupNativeOriginal(t *testing.T) {
 							if next < 0 || next >= len(nodes) {
 								t.Fatal("unowned canonical link", next)
 							}
-							uiStateTradeStorePointer(unsafe.Pointer(&nodes[slot].Field8), unsafe.Pointer(nodes[next]))
+							uiStateTradeStorePointer(unsafe.Pointer(&nodes[slot].Next), unsafe.Pointer(nodes[next]))
 						}
 					}
 					var want *server.TradeItem

@@ -36,7 +36,7 @@ func TestTradeOfferEligibilityNativeCABI50FD60(t *testing.T) {
 				var head *server.TradeItem
 				for _, typ := range slices.Backward(in.Existing) {
 					item := game4ConsumerValue(t, server.Object{TypeInd: typ})
-					head = game4ConsumerValue(t, server.TradeItem{Item0: item, Field8: head})
+					head = game4ConsumerValue(t, server.TradeItem{Item: item, Next: head})
 				}
 				item := game4ConsumerValue(t, server.Object{TypeInd: in.NewType, ObjClass: in.ClassValue})
 				if got := callTradeOfferEligible50FD60(route, head, item); got != row.Observed {
@@ -100,15 +100,15 @@ func checkTradeOfferAddCase(t *testing.T, route int, row tradeOfferAddCase) {
 	for side, values := range in.Lists {
 		for i, typ := range slices.Backward(values) {
 			node := addTradeOfferFixture(t, world, session, parties[side], uint32(40+i))
-			node.Item0.TypeInd = typ
+			node.Item.TypeInd = typ
 		}
 	}
-	before := [2]*server.TradeItem{session.Field32, session.Field36}
+	before := [2]*server.TradeItem{session.FirstOffer, session.SecondOffer}
 	if in.Players[0] != in.Players[1] {
-		session.Field16 = 1
+		session.ShopMode = 1
 	}
-	session.Field24, session.Field28 = in.Flags[0], in.Flags[1]
-	session.Field40, session.Field44 = in.Before[0], in.Before[1]
+	session.FirstAccepted, session.SecondAccepted = in.Flags[0], in.Flags[1]
+	session.FirstOfferTotal, session.SecondOfferTotal = in.Before[0], in.Before[1]
 	side := func(name string) int { return slices.Index([]string{"first", "second"}, name) }
 	ownerSide := side(in.Actor)
 	actor := game4ConsumerValue(t, server.Object{})
@@ -120,9 +120,9 @@ func checkTradeOfferAddCase(t *testing.T, route int, row tradeOfferAddCase) {
 	item := game4ConsumerValue(t, server.Object{TypeInd: in.TypeID, Worth: price, NetCode: code})
 	head := func(side int) *server.TradeItem {
 		if side == 0 {
-			return session.Field32
+			return session.FirstOffer
 		}
-		return session.Field36
+		return session.SecondOffer
 	}
 	var gotEvents, wantEvents []string
 	game4ConsumerServices(t, game4TradeServices{
@@ -132,18 +132,18 @@ func checkTradeOfferAddCase(t *testing.T, route int, row tradeOfferAddCase) {
 				t.Fatal("repriced an unrelated trade")
 			}
 			node := head(ownerSide)
-			if node == nil || node == before[ownerSide] || node.Item0 != item || node.Cost4 != price ||
-				node.Field8 != before[ownerSide] || node.Field12 != nil || head(1-ownerSide) != before[1-ownerSide] {
+			if node == nil || node == before[ownerSide] || node.Item != item || node.Cost != price ||
+				node.Next != before[ownerSide] || node.Prev != nil || head(1-ownerSide) != before[1-ownerSide] {
 				t.Fatal("repriced before linking the new offer")
 			}
-			if node.Field8 != nil && node.Field8.Field12 != node {
+			if node.Next != nil && node.Next.Prev != node {
 				t.Fatal("old head is missing its backward link")
 			}
-			if flags := [2]uint32{session.Field24, session.Field28}; flags != in.Flags {
+			if flags := [2]uint32{session.FirstAccepted, session.SecondAccepted}; flags != in.Flags {
 				t.Fatalf("repriced after resetting approval flags: %v", flags)
 			}
 			gotEvents = append(gotEvents, "reprice")
-			session.Field40, session.Field44 = in.Repriced[0], in.Repriced[1]
+			session.FirstOfferTotal, session.SecondOfferTotal = in.Repriced[0], in.Repriced[1]
 		},
 		p2p: func() server.TradeP2PRuntime50F3A0 {
 			return server.TradeP2PRuntime50F3A0{Send: func(player *server.Player, packet []byte) {
@@ -190,11 +190,11 @@ func checkTradeOfferAddCase(t *testing.T, route int, row tradeOfferAddCase) {
 	if !slices.Equal(gotEvents, wantEvents) {
 		t.Fatalf("events = %v, want %v", gotEvents, wantEvents)
 	}
-	if [2]uint32{session.Field24, session.Field28} != want.Flags ||
-		[2]uint32{session.Field40, session.Field44} != want.Totals {
+	if [2]uint32{session.FirstAccepted, session.SecondAccepted} != want.Flags ||
+		[2]uint32{session.FirstOfferTotal, session.SecondOfferTotal} != want.Totals {
 		t.Fatal("final approval flags or balances differ from stock")
 	}
-	if want.Result == 0 && [2]*server.TradeItem{session.Field32, session.Field36} != before {
+	if want.Result == 0 && [2]*server.TradeItem{session.FirstOffer, session.SecondOffer} != before {
 		t.Fatal("rejected add changed an offer list")
 	}
 }

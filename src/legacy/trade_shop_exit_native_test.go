@@ -34,7 +34,7 @@ func TestShopExitNativeCABI50F4C0(t *testing.T) {
 				player.PlayerInd = 31
 				merchant := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster})
 				session := world.NewShopSessionNative50E8F0(unit, merchant)
-				session.Field0 = 1
+				session.Active = 1
 				update := unit.UpdateDataPlayer()
 				update.Trade70 = session
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(session)) <= 0xffffffff {
@@ -44,7 +44,7 @@ func TestShopExitNativeCABI50F4C0(t *testing.T) {
 				world.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 					sends++
 					if sends != 1 || index != 31 || related != nil || remove != 1 || sequence != 1 ||
-						!bytes.Equal(packet, []byte{0xc9, 0x02}) || session.Field0 != 0 || update.Trade70 != nil {
+						!bytes.Equal(packet, []byte{0xc9, 0x02}) || session.Active != 0 || update.Trade70 != nil {
 						t.Fatal("shop close state or packet")
 					}
 					return 0

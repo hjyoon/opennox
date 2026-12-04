@@ -80,10 +80,10 @@ func checkTradeReleaseOrder510000(t *testing.T, row originalTradeReleaseCase) {
 		target: label("target"), newer: label("newer"), older: label("older"), other: label("other"),
 	}
 	if in.Placement == "middle" || in.Placement == "tail" {
-		target.Field60, newer.Field56 = newer, target
+		target.Prev, newer.Next = newer, target
 	}
 	if in.Placement == "middle" || in.Placement == "head" {
-		target.Field56, older.Field60 = older, target
+		target.Next, older.Prev = older, target
 	}
 
 	allocation := &nativeTradeSessionAllocation{items: make(map[*TradeItem]nativeTradeItemAllocation)}
@@ -95,9 +95,9 @@ func checkTradeReleaseOrder510000(t *testing.T, row originalTradeReleaseCase) {
 	makeList := func(count int, name string, freeObject bool) *TradeItem {
 		var head *TradeItem
 		for i := count - 1; i >= 0; i-- {
-			node := &TradeItem{Item0: &Object{}, Field8: head}
+			node := &TradeItem{Item: &Object{}, Next: head}
 			if head != nil {
-				head.Field12 = node
+				head.Prev = node
 			}
 			nodeLabel := label(fmt.Sprintf("%s_node%d", name, i))
 			item := nativeTradeItemAllocation{freeNode: func() {
@@ -115,17 +115,17 @@ func checkTradeReleaseOrder510000(t *testing.T, row originalTradeReleaseCase) {
 		}
 		return head
 	}
-	target.Field20 = makeList(in.Stock, "stock", true)
-	target.Field32 = makeList(in.Offers[0], "offer0", false)
-	target.Field36 = makeList(in.Offers[1], "offer1", false)
+	target.ShopItems = makeList(in.Stock, "stock", true)
+	target.FirstOffer = makeList(in.Offers[0], "offer0", false)
+	target.SecondOffer = makeList(in.Offers[1], "offer1", false)
 	for i, present := range in.Gold {
 		var name *string
 		if present {
 			name = label(fmt.Sprintf("gold%d", i))
 			if i == 0 {
-				target.Field48 = &Object{}
+				target.FirstGoldOffer = &Object{}
 			} else {
-				target.Field52 = &Object{}
+				target.SecondGoldOffer = &Object{}
 			}
 		}
 		allocation.freeGold[i] = func() { record("free_object", name) }
@@ -144,7 +144,7 @@ func checkTradeReleaseOrder510000(t *testing.T, row originalTradeReleaseCase) {
 	}
 	for _, links := range []struct {
 		got, want *string
-	}{{labels[newer.Field56], want.NewerNext}, {labels[older.Field60], want.OlderPrevious}} {
+	}{{labels[newer.Next], want.NewerNext}, {labels[older.Prev], want.OlderPrevious}} {
 		if links.want != nil && *links.want == "unused" {
 			continue
 		}

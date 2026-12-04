@@ -149,7 +149,7 @@ func checkTradeStartPacketCase(t *testing.T, row tradeStartPacketCase, world *se
 		unit.TypeInd = party.Type
 		participants[i] = unit
 	}
-	session := game4ConsumerValue(t, server.TradeSession{Field8: participants[0], Field12: participants[1]})
+	session := game4ConsumerValue(t, server.TradeSession{FirstTrader: participants[0], SecondTrader: participants[1]})
 	calls := 0
 	world.NetSendPacketXxx = func(index int, packet []byte, related *server.Object, remove, sequence int) int {
 		calls++

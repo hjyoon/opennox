@@ -369,7 +369,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		case 0x0e:
 			session := u.UpdateDataPlayer().Trade70
 			if s.Server.IsTradeSessionNative(session) {
-				if session.Field16 == 0 {
+				if session.ShopMode == 0 {
 					s.Server.CancelP2PTradeNative50F3A0(session, s.tradeP2PRuntime50F3A0())
 				}
 			}
@@ -380,7 +380,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			}
 			session := u.UpdateDataPlayer().Trade70
 			if s.Server.IsTradeSessionNative(session) {
-				if session.Field16 == 0 {
+				if session.ShopMode == 0 {
 					wireCode := binary.LittleEndian.Uint16(data[2:4])
 					code := s.Server.PacketDynamicUnitCode578B40(wireCode)
 					item := server.EquippedItemByCode4F7920(u, code)
@@ -396,7 +396,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			}
 			session := u.UpdateDataPlayer().Trade70
 			if s.Server.IsTradeSessionNative(session) {
-				if session.Field16 == 0 {
+				if session.ShopMode == 0 {
 					wireCode := binary.LittleEndian.Uint16(data[2:4])
 					code := s.Server.PacketDynamicUnitCode578B40(wireCode)
 					s.Server.RemoveP2PTradeOfferNative50FE20(session, code, s.tradeP2PRuntime50F3A0())
@@ -406,7 +406,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		case 0x11:
 			session := u.UpdateDataPlayer().Trade70
 			if s.Server.IsTradeSessionNative(session) {
-				if session.Field16 == 0 {
+				if session.ShopMode == 0 {
 					s.Server.AcceptP2PTradeNative50F5A0(session, u, s.tradeP2PRuntime50F3A0())
 				}
 			}
@@ -827,7 +827,7 @@ func (s *Server) tradeExitNative50F4C0(session *server.TradeSession) {
 	if session == nil || !s.Server.IsTradeSessionNative(session) {
 		return
 	}
-	if session.Field16 == 0 {
+	if session.ShopMode == 0 {
 		s.Server.CancelP2PTradeNative50F3A0(session, s.tradeP2PRuntime50F3A0())
 		return
 	}

@@ -83,7 +83,7 @@ func TestP2PTradeNativeLifecycle50EF10(t *testing.T) {
 	if result != TradeP2PStartComplete50EF10 || session == nil {
 		t.Fatalf("start = (%p, %d), want complete", session, result)
 	}
-	if session.Field8 != first || session.Field12 != second || session.Field4 != 0x12345678 || session.Field16 != 0 || session.Field0 != 1 {
+	if session.FirstTrader != first || session.SecondTrader != second || session.StartFrame != 0x12345678 || session.ShopMode != 0 || session.Active != 1 {
 		t.Fatalf("session fields = %+v", session)
 	}
 	if firstUpdate.Trade70 != session || secondUpdate.Trade70 != session || !s.IsTradeSessionNative(session) {
@@ -108,9 +108,9 @@ func TestP2PTradeNativeLifecycle50EF10(t *testing.T) {
 		!s.AddP2PTradeOfferNative50F820(session, second, secondItem, runtime) {
 		t.Fatal("player offers were rejected")
 	}
-	if session.Field32 == nil || session.Field32.Item0 != firstItem || session.Field32.Cost4 != 25 ||
-		session.Field36 == nil || session.Field36.Item0 != secondItem || session.Field36.Cost4 != 40 {
-		t.Fatalf("offer lists = %+v / %+v", session.Field32, session.Field36)
+	if session.FirstOffer == nil || session.FirstOffer.Item != firstItem || session.FirstOffer.Cost != 25 ||
+		session.SecondOffer == nil || session.SecondOffer.Item != secondItem || session.SecondOffer.Cost != 40 {
+		t.Fatalf("offer lists = %+v / %+v", session.FirstOffer, session.SecondOffer)
 	}
 	if len(packets) != 12 {
 		t.Fatalf("offer packet count = %d, want 12", len(packets))
@@ -128,8 +128,8 @@ func TestP2PTradeNativeLifecycle50EF10(t *testing.T) {
 	if !s.AcceptP2PTradeNative50F5A0(session, first, runtime) {
 		t.Fatal("first acceptance failed")
 	}
-	if session.Field24 != 1 || session.Field28 != 0 || len(packets) != 2 || packets[0].data[2] != 1 || packets[1].data[2] != 2 {
-		t.Fatalf("first acceptance state = %d/%d packets %+v", session.Field24, session.Field28, packets)
+	if session.FirstAccepted != 1 || session.SecondAccepted != 0 || len(packets) != 2 || packets[0].data[2] != 1 || packets[1].data[2] != 2 {
+		t.Fatalf("first acceptance state = %d/%d packets %+v", session.FirstAccepted, session.SecondAccepted, packets)
 	}
 	if !s.AcceptP2PTradeNative50F5A0(session, second, runtime) {
 		t.Fatal("second acceptance failed")
@@ -166,8 +166,8 @@ func TestP2PTradeRemoveAndCancel50FE20(t *testing.T) {
 	if !s.RemoveP2PTradeOfferNative50FE20(session, firstItem.NetCode, runtime) {
 		t.Fatal("offer removal failed")
 	}
-	if session.Field32 != nil || !reflect.DeepEqual(puts[first], []*Object{firstItem}) {
-		t.Fatalf("removed offer state = %p / %p", session.Field32, puts[first])
+	if session.FirstOffer != nil || !reflect.DeepEqual(puts[first], []*Object{firstItem}) {
+		t.Fatalf("removed offer state = %p / %p", session.FirstOffer, puts[first])
 	}
 	if len(packets) != 6 || packets[1].data[1] != 0x05 || binary.LittleEndian.Uint16(packets[1].data[2:4]) != 11 {
 		t.Fatalf("remove packets = %+v", packets)

@@ -136,10 +136,10 @@ func TestNetworkInfoBookNativeTradeAndUseDataPointers51BAD0(t *testing.T) {
 	guide := &FieldGuideUseData{}
 	guide.SetCreature("UrchinShaman")
 	item := &Object{NetCode: 0x4321, Extent: extent, UseData: UseDataPtr{Ptr: unsafe.Pointer(guide)}}
-	other := &TradeItem{Item0: &Object{NetCode: 7}}
-	node := &TradeItem{Item0: item}
-	other.Field8 = node
-	update := &PlayerUpdateData{Player: &Player{PlayerInd: 6}, Trade70: &TradeSession{Field20: other}}
+	other := &TradeItem{Item: &Object{NetCode: 7}}
+	node := &TradeItem{Item: item}
+	other.Next = node
+	update := &PlayerUpdateData{Player: &Player{PlayerInd: 6}, Trade70: &TradeSession{ShopItems: other}}
 	s := &Server{}
 	s.Objs.List = item
 	packet := &[NetworkInfoBookPacketSize51BAD0]byte{0: 0xe2, 3: 2}

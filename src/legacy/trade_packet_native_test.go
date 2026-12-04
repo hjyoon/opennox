@@ -52,7 +52,7 @@ func TestTradePacketNativeLayout(t *testing.T) {
 	// C exposes the shared prefixes; Go retains its existing trailing fields.
 	objectPrefix := unsafe.Offsetof(obj.ScriptPickup) + unsafe.Sizeof(obj.ScriptPickup)
 	updatePrefix := unsafe.Offsetof(update.QuestWarpGate) + unsafe.Sizeof(update.QuestWarpGate)
-	want := [31]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(session), unsafe.Offsetof(session.Field8), unsafe.Offsetof(session.Field12), unsafe.Offsetof(session.Field24), unsafe.Offsetof(session.Field28), unsafe.Offsetof(session.Field40), unsafe.Offsetof(session.Field44), unsafe.Offsetof(session.Field48), unsafe.Offsetof(session.Field52), objectPrefix, unsafe.Offsetof(obj.ObjClass), unsafe.Offsetof(obj.UpdateData), unsafe.Sizeof(obj.UpdateData), unsafe.Offsetof(obj.InitData), unsafe.Sizeof(obj.InitData), unsafe.Offsetof(obj.NetCode), unsafe.Sizeof(obj.NetCode), updatePrefix, unsafe.Offsetof(update.Player), unsafe.Sizeof(update.Player), unsafe.Sizeof(player), unsafe.Offsetof(player.PlayerInd), unsafe.Sizeof(player.PlayerInd), unsafe.Sizeof(int32(0)), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(session.Field24), unsafe.Sizeof(session.Field40), unsafe.Sizeof(session.Field8), unsafe.Sizeof(uint32(0))}
+	want := [31]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(session), unsafe.Offsetof(session.FirstTrader), unsafe.Offsetof(session.SecondTrader), unsafe.Offsetof(session.FirstAccepted), unsafe.Offsetof(session.SecondAccepted), unsafe.Offsetof(session.FirstOfferTotal), unsafe.Offsetof(session.SecondOfferTotal), unsafe.Offsetof(session.FirstGoldOffer), unsafe.Offsetof(session.SecondGoldOffer), objectPrefix, unsafe.Offsetof(obj.ObjClass), unsafe.Offsetof(obj.UpdateData), unsafe.Sizeof(obj.UpdateData), unsafe.Offsetof(obj.InitData), unsafe.Sizeof(obj.InitData), unsafe.Offsetof(obj.NetCode), unsafe.Sizeof(obj.NetCode), updatePrefix, unsafe.Offsetof(update.Player), unsafe.Sizeof(update.Player), unsafe.Sizeof(player), unsafe.Offsetof(player.PlayerInd), unsafe.Sizeof(player.PlayerInd), unsafe.Sizeof(int32(0)), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(session.FirstAccepted), unsafe.Sizeof(session.FirstOfferTotal), unsafe.Sizeof(session.FirstTrader), unsafe.Sizeof(uint32(0))}
 	if got := tradePacketNativeLayoutC(); got != want {
 		t.Fatal("native trade/object/player/network layout", got, want)
 	}
@@ -111,16 +111,16 @@ func TestTradePacketNativeOriginal(t *testing.T) {
 						uiStateTradeStorePointer(unsafe.Pointer(&updates[i].Player), unsafe.Pointer(players[i]))
 						players[i].PlayerInd = c.Input.PlayerIndices[i]
 					}
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field8), unsafe.Pointer(owners[0]))
+					uiStateTradeStorePointer(unsafe.Pointer(&session.FirstTrader), unsafe.Pointer(owners[0]))
 					second := owners[1]
 					if c.Input.OwnersAlias {
 						second = owners[0]
 					}
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field12), unsafe.Pointer(second))
-					session.Field24, session.Field28 = c.Input.Flags[0], c.Input.Flags[1]
-					session.Field40, session.Field44 = c.Input.Values[0], c.Input.Values[1]
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field48), unsafe.Pointer(golds[0]))
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field52), unsafe.Pointer(golds[1]))
+					uiStateTradeStorePointer(unsafe.Pointer(&session.SecondTrader), unsafe.Pointer(second))
+					session.FirstAccepted, session.SecondAccepted = c.Input.Flags[0], c.Input.Flags[1]
+					session.FirstOfferTotal, session.SecondOfferTotal = c.Input.Values[0], c.Input.Values[1]
+					uiStateTradeStorePointer(unsafe.Pointer(&session.FirstGoldOffer), unsafe.Pointer(golds[0]))
+					uiStateTradeStorePointer(unsafe.Pointer(&session.SecondGoldOffer), unsafe.Pointer(golds[1]))
 					for i := range golds {
 						uiStateTradeStorePointer(unsafe.Pointer(&golds[i].InitData), unsafe.Pointer(&raw[0xe000+i*0x100+placement]))
 						golds[i].InitDataGold().Amount = c.Input.Gold[i]

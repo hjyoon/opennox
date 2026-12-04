@@ -83,8 +83,8 @@ func newTradeOfferFixture(t *testing.T, players [2]bool) (*server.Server, *serve
 		}
 		participants[side] = unit
 	}
-	session.Field0 = 1
-	session.Field8, session.Field12 = participants[0], participants[1]
+	session.Active = 1
+	session.FirstTrader, session.SecondTrader = participants[0], participants[1]
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(session)) <= 0xffffffff {
 		t.Fatalf("session did not exercise native pointer width: %p", session)
 	}
@@ -102,9 +102,9 @@ func addTradeOfferFixture(t *testing.T, world *server.Server, session *server.Tr
 	if !world.AddP2PTradeOfferNative50F820(session, party, item, server.TradeP2PRuntime50F3A0{}) {
 		t.Fatal("create offer node")
 	}
-	node := session.Field36
-	if party == session.Field8 {
-		node = session.Field32
+	node := session.SecondOffer
+	if party == session.FirstTrader {
+		node = session.FirstOffer
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(node)) <= 0xffffffff || uintptr(unsafe.Pointer(item)) <= 0xffffffff) {
 		t.Fatalf("offer did not exercise native pointer width: %p -> %p", node, item)
@@ -155,13 +155,13 @@ func TestTradeOfferTransferNativeCABI50F790(t *testing.T) {
 					nodes[i] = addTradeOfferFixture(t, world, session, parties[0], uint32(i+1))
 					// Represent a denied child insertion with an empty item.
 					if !in.Player && !in.Insert[i] {
-						nodes[i].Item0 = nil
+						nodes[i].Item = nil
 					}
 				}
 				for i, node := range nodes {
 					before[i] = *node
 				}
-				session.Field16 = 1
+				session.ShopMode = 1
 				beforeSession := *session
 				var events, want []string
 				game4ConsumerServices(t, game4TradeServices{world: world, p2p: func() server.TradeP2PRuntime50F3A0 {
@@ -186,21 +186,21 @@ func TestTradeOfferTransferNativeCABI50F790(t *testing.T) {
 						want = append(want, fmt.Sprintf("stock:%d:%s", side+1, event.Node))
 					}
 				}
-				callTradeOfferTransfer50F790(route, session, recipient, session.Field32)
-				beforeSession.Field20 = session.Field20
+				callTradeOfferTransfer50F790(route, session, recipient, session.FirstOffer)
+				beforeSession.ShopItems = session.ShopItems
 				if !slices.Equal(events, want) || *session != beforeSession {
 					t.Fatalf("transfer events = %v, want %v, session changed = %t", events, want, *session != beforeSession)
 				}
-				stock := session.Field20
+				stock := session.ShopItems
 				for i, node := range nodes {
 					if *node != before[i] {
 						t.Fatalf("offer node %d changed", i)
 					}
 					if !in.Player && in.Insert[i] {
-						if stock == nil || stock.Item0 != node.Item0 || stock.Cost4 != node.Item0.Worth {
+						if stock == nil || stock.Item != node.Item || stock.Cost != node.Item.Worth {
 							t.Fatalf("stock node for offer %d = %p", i, stock)
 						}
-						stock = stock.Field8
+						stock = stock.Next
 					}
 				}
 				if stock != nil {
@@ -266,11 +266,11 @@ func checkTradeOfferAcceptCase(t *testing.T, route int, row tradeOfferAcceptCase
 		}
 		gold[side] = game4ConsumerValue(t, server.GoldInitData{Amount: in.Gold[side]})
 	}
-	session.Field48 = game4ConsumerValue(t, server.Object{InitData: unsafe.Pointer(gold[0])})
-	session.Field52 = game4ConsumerValue(t, server.Object{InitData: unsafe.Pointer(gold[1])})
-	session.Field16 = in.Mode
-	session.Field24, session.Field28 = in.Before[0], in.Before[1]
-	session.Field40, session.Field44 = in.Totals[0], in.Totals[1]
+	session.FirstGoldOffer = game4ConsumerValue(t, server.Object{InitData: unsafe.Pointer(gold[0])})
+	session.SecondGoldOffer = game4ConsumerValue(t, server.Object{InitData: unsafe.Pointer(gold[1])})
+	session.ShopMode = in.Mode
+	session.FirstAccepted, session.SecondAccepted = in.Before[0], in.Before[1]
+	session.FirstOfferTotal, session.SecondOfferTotal = in.Totals[0], in.Totals[1]
 	side := func(name string) int { return slices.Index([]string{"first", "second"}, name) }
 	actor := game4ConsumerValue(t, server.Object{})
 	if index := side(in.Actor); index >= 0 {
@@ -279,13 +279,13 @@ func checkTradeOfferAcceptCase(t *testing.T, route int, row tradeOfferAcceptCase
 	var events, want []string
 	assertHeads := func() {
 		t.Helper()
-		if session.Field32 != heads[0] || session.Field36 != heads[1] {
+		if session.FirstOffer != heads[0] || session.SecondOffer != heads[1] {
 			t.Fatal("offer nodes released during the exchange")
 		}
 	}
 	assertSettled := func() {
 		t.Helper()
-		if session.Field32 != nil || session.Field36 != nil || session.Field40 != 0 || session.Field44 != 0 ||
+		if session.FirstOffer != nil || session.SecondOffer != nil || session.FirstOfferTotal != 0 || session.SecondOfferTotal != 0 ||
 			gold[0].Amount != 0 || gold[1].Amount != 0 {
 			t.Fatal("sent completion before clearing both offers and balances")
 		}
@@ -365,10 +365,10 @@ func checkTradeOfferAcceptCase(t *testing.T, route int, row tradeOfferAcceptCase
 		}
 	}
 	if !closed {
-		gotHeads := [2]bool{session.Field32 != nil, session.Field36 != nil}
+		gotHeads := [2]bool{session.FirstOffer != nil, session.SecondOffer != nil}
 		wantHeads := [2]bool{expected.Heads[0] != nil, expected.Heads[1] != nil}
-		if [2]uint32{session.Field24, session.Field28} != expected.Flags ||
-			[2]uint32{session.Field40, session.Field44} != expected.Totals || gotHeads != wantHeads {
+		if [2]uint32{session.FirstAccepted, session.SecondAccepted} != expected.Flags ||
+			[2]uint32{session.FirstOfferTotal, session.SecondOfferTotal} != expected.Totals || gotHeads != wantHeads {
 			t.Fatal("live session state differs from stock")
 		}
 	}
@@ -377,7 +377,7 @@ func checkTradeOfferAcceptCase(t *testing.T, route int, row tradeOfferAcceptCase
 func TestTradeOfferAcceptNativeCallbackCanRelease50F5A0(t *testing.T) {
 	world, session, parties := newTradeOfferFixture(t, [2]bool{true, true})
 	addTradeOfferFixture(t, world, session, parties[0], 1)
-	session.Field24 = 1
+	session.FirstAccepted = 1
 	sends := 0
 	game4ConsumerServices(t, game4TradeServices{world: world, p2p: func() server.TradeP2PRuntime50F3A0 {
 		return server.TradeP2PRuntime50F3A0{

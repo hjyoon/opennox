@@ -54,9 +54,9 @@ func testShopItemCostSession50E3D0(buy, sell float32) *TradeSession {
 	idata := &ShopkeeperInitData{BuyMultiplier: buy, SellMultiplier: sell}
 	merchant := &Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(idata)}
 	return &TradeSession{
-		Field8:  &Object{ObjClass: object.ClassPlayer},
-		Field12: merchant,
-		Field16: 1,
+		FirstTrader:  &Object{ObjClass: object.ClassPlayer},
+		SecondTrader: merchant,
+		ShopMode:     1,
 	}
 }
 
@@ -256,7 +256,7 @@ func TestShopItemCostNative50E3D0RejectsInvalidTransactionResult(t *testing.T) {
 	if _, ok := s.shopInventoryItemCost50E3D0(nil, item, shopPriceSell50E3D0, 0); ok {
 		t.Fatal("nil merchant session was accepted")
 	}
-	badSession := &TradeSession{Field16: 1}
+	badSession := &TradeSession{ShopMode: 1}
 	if _, ok := shopItemCostNative50E3D0(badSession, item, shopPriceBuy50E3D0, 0, rt); ok {
 		t.Fatal("active session without a merchant was accepted")
 	}

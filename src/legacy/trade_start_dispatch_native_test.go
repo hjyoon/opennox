@@ -107,9 +107,9 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 	}
 	oldStarter := world.NewTradeSessionNative50E870()
 	oldTarget := world.NewTradeSessionNative50E870()
-	oldStarter.Field4, oldTarget.Field4 = 0x9b5290c1, 0x8c4489d4
+	oldStarter.StartFrame, oldTarget.StartFrame = 0x9b5290c1, 0x8c4489d4
 	if in.Same {
-		oldStarter.Field12 = units[1]
+		oldStarter.SecondTrader = units[1]
 	}
 	previous := map[string]*server.TradeSession{"starter": oldStarter, "target": oldTarget}
 	findLink := func(name *string) *server.TradeSession {
@@ -161,9 +161,9 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 		}
 		session := world.NewShopSessionNative50E8F0(player, merchant)
 		if in.Swap {
-			session.Field8, session.Field12 = session.Field12, session.Field8
+			session.FirstTrader, session.SecondTrader = session.SecondTrader, session.FirstTrader
 		}
-		session.InsertShopItem50EE00(game4ConsumerValue(t, server.TradeItem{Item0: item, Cost4: 194}))
+		session.InsertShopItem50EE00(game4ConsumerValue(t, server.TradeItem{Item: item, Cost: 194}))
 		return session
 	}
 	freeze := func(unit *server.Object) {
@@ -178,7 +178,7 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 		}
 		session := updates[party].Trade70
 		if index != int(indices[party]) || len(packet) < 2 || packet[0] != 0xc9 || related != nil || remove != 1 || sequence != 1 ||
-			session == nil || !world.IsTradeSessionNative(session) || session.Field0 != 1 || session.Field4 != in.Frame {
+			session == nil || !world.IsTradeSessionNative(session) || session.Active != 1 || session.StartFrame != in.Frame {
 			t.Fatalf("invalid queue call for participant %d", party)
 		}
 		for i, isPlayer := range in.Players {
@@ -228,9 +228,9 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(session)) <= 0xffffffff {
 			t.Fatal("returned session must exercise high pointer bits")
 		}
-		if !world.IsTradeSessionNative(session) || session.Field0 != want.Active || session.Field4 != want.Frame ||
-			session.Field8 != units[want.Parties[0]] || session.Field12 != units[want.Parties[1]] ||
-			(session.Field16 != 0) != want.Shop {
+		if !world.IsTradeSessionNative(session) || session.Active != want.Active || session.StartFrame != want.Frame ||
+			session.FirstTrader != units[want.Parties[0]] || session.SecondTrader != units[want.Parties[1]] ||
+			(session.ShopMode != 0) != want.Shop {
 			t.Fatal("incorrect session owner, participants or start state")
 		}
 		previous["session"] = session
@@ -240,7 +240,7 @@ func checkTradeStartDispatch50EF10(t *testing.T, route int, row originalTradeSta
 			t.Fatalf("participant %d link %p, want %p", i, updates[i].Trade70, findLink(link))
 		}
 	}
-	if oldStarter.Field4 != 0x9b5290c1 || oldTarget.Field4 != 0x8c4489d4 {
+	if oldStarter.StartFrame != 0x9b5290c1 || oldTarget.StartFrame != 0x8c4489d4 {
 		t.Fatal("pre-existing trade state changed")
 	}
 }

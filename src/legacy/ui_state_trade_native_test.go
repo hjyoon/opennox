@@ -43,7 +43,7 @@ func TestUIStateTradeNativeLayout(t *testing.T) {
 	var session server.TradeSession
 	var item server.TradeItem
 	var obj server.Object
-	want := [14]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(session), unsafe.Offsetof(session.Field8), unsafe.Offsetof(session.Field32), unsafe.Offsetof(session.Field36), unsafe.Offsetof(session.Field48), unsafe.Offsetof(session.Field52), unsafe.Sizeof(item), unsafe.Offsetof(item.Cost4), unsafe.Offsetof(item.Field8), unsafe.Sizeof(item.Cost4), unsafe.Sizeof(item.Field8), unsafe.Offsetof(obj.InitData), unsafe.Sizeof(obj.InitData)}
+	want := [14]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(session), unsafe.Offsetof(session.FirstTrader), unsafe.Offsetof(session.FirstOffer), unsafe.Offsetof(session.SecondOffer), unsafe.Offsetof(session.FirstGoldOffer), unsafe.Offsetof(session.SecondGoldOffer), unsafe.Sizeof(item), unsafe.Offsetof(item.Cost), unsafe.Offsetof(item.Next), unsafe.Sizeof(item.Cost), unsafe.Sizeof(item.Next), unsafe.Offsetof(obj.InitData), unsafe.Sizeof(obj.InitData)}
 	if got := uiStateTradeLayoutC(); got != want {
 		t.Fatal("native session/list/object field layouts", got, want)
 	}
@@ -151,14 +151,14 @@ func TestUIStateTradeNativeValue(t *testing.T) {
 						}
 						return owners[i]
 					}
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field8), unsafe.Pointer(owner(c.Input.FirstIndex)))
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field48), unsafe.Pointer(golds[0]))
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field52), unsafe.Pointer(golds[1]))
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field32), nil)
-					uiStateTradeStorePointer(unsafe.Pointer(&session.Field36), nil)
+					uiStateTradeStorePointer(unsafe.Pointer(&session.FirstTrader), unsafe.Pointer(owner(c.Input.FirstIndex)))
+					uiStateTradeStorePointer(unsafe.Pointer(&session.FirstGoldOffer), unsafe.Pointer(golds[0]))
+					uiStateTradeStorePointer(unsafe.Pointer(&session.SecondGoldOffer), unsafe.Pointer(golds[1]))
+					uiStateTradeStorePointer(unsafe.Pointer(&session.FirstOffer), nil)
+					uiStateTradeStorePointer(unsafe.Pointer(&session.SecondOffer), nil)
 					for i, node := range nodes {
-						node.Cost4 = c.Input.Costs[i]
-						uiStateTradeStorePointer(unsafe.Pointer(&node.Field8), nil)
+						node.Cost = c.Input.Costs[i]
+						uiStateTradeStorePointer(unsafe.Pointer(&node.Next), nil)
 					}
 					for side, chain := range c.Input.Chains {
 						uiStateTradeStorePointer(unsafe.Pointer(&golds[side].InitData), unsafe.Pointer(data[side]))
@@ -168,14 +168,14 @@ func TestUIStateTradeNativeValue(t *testing.T) {
 								t.Fatal("unowned canonical node", i)
 							}
 							if at+1 < len(chain) {
-								uiStateTradeStorePointer(unsafe.Pointer(&nodes[i].Field8), unsafe.Pointer(nodes[chain[at+1]]))
+								uiStateTradeStorePointer(unsafe.Pointer(&nodes[i].Next), unsafe.Pointer(nodes[chain[at+1]]))
 							}
 						}
 						if len(chain) > 0 {
 							if side == 0 {
-								uiStateTradeStorePointer(unsafe.Pointer(&session.Field32), unsafe.Pointer(nodes[chain[0]]))
+								uiStateTradeStorePointer(unsafe.Pointer(&session.FirstOffer), unsafe.Pointer(nodes[chain[0]]))
 							} else {
-								uiStateTradeStorePointer(unsafe.Pointer(&session.Field36), unsafe.Pointer(nodes[chain[0]]))
+								uiStateTradeStorePointer(unsafe.Pointer(&session.SecondOffer), unsafe.Pointer(nodes[chain[0]]))
 							}
 						}
 					}

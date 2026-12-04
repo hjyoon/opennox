@@ -112,13 +112,13 @@ func checkShopStockOriginalCase(t *testing.T, row shopStockOriginalCase, entry, 
 				}
 			}
 		}
-		node := game4ConsumerValue(t, server.TradeItem{Item0: item, Cost4: input.Cost})
+		node := game4ConsumerValue(t, server.TradeItem{Item: item, Cost: input.Cost})
 		nodes[i] = node
 		if i == 0 {
-			session.Field20 = node
+			session.ShopItems = node
 		} else {
-			nodes[i-1].Field8 = node
-			node.Field12 = nodes[i-1]
+			nodes[i-1].Next = node
+			node.Prev = nodes[i-1]
 		}
 	}
 	for i, node := range nodes {

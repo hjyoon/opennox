@@ -23,9 +23,9 @@ func cancelP2PTrade50F3A0(session *server.TradeSession) {
 
 func releaseLegacyTradeItems(head *server.TradeItem, pool *alloc.Class, freeObject func(*server.Object) int) {
 	for node := head; node != nil && pool.HasActiveObject(unsafe.Pointer(node)); {
-		next := node.Field8
-		if node.Item0 != nil && freeObject != nil {
-			freeObject(node.Item0)
+		next := node.Next
+		if node.Item != nil && freeObject != nil {
+			freeObject(node.Item)
 		}
 		pool.FreeObjectFirst(unsafe.Pointer(node))
 		node = next
@@ -57,22 +57,22 @@ func releaseTradeSession(session *server.TradeSession) {
 		return
 	}
 	itemPool := alloc.AsClass(legacyTradePoolState.items)
-	releaseLegacyTradeItems(session.Field20, itemPool, world.Objs.FreeObject)
-	for _, gold := range [...]*server.Object{session.Field48, session.Field52} {
+	releaseLegacyTradeItems(session.ShopItems, itemPool, world.Objs.FreeObject)
+	for _, gold := range [...]*server.Object{session.FirstGoldOffer, session.SecondGoldOffer} {
 		if gold != nil {
 			world.Objs.FreeObject(gold)
 		}
 	}
-	releaseLegacyTradeItems(session.Field32, itemPool, nil)
-	releaseLegacyTradeItems(session.Field36, itemPool, nil)
-	if next := session.Field56; next != nil {
-		next.Field60 = session.Field60
+	releaseLegacyTradeItems(session.FirstOffer, itemPool, nil)
+	releaseLegacyTradeItems(session.SecondOffer, itemPool, nil)
+	if next := session.Next; next != nil {
+		next.Prev = session.Prev
 	}
-	if previous := session.Field60; previous != nil {
-		previous.Field56 = session.Field56
+	if previous := session.Prev; previous != nil {
+		previous.Next = session.Next
 	}
 	if legacyTradePoolState.headWord == uint32(uintptr(ptr)) {
-		legacyTradePoolState.headWord = uint32(uintptr(unsafe.Pointer(session.Field56)))
+		legacyTradePoolState.headWord = uint32(uintptr(unsafe.Pointer(session.Next)))
 	}
 	sessionPool.FreeObjectFirst(ptr)
 }
@@ -106,7 +106,7 @@ func cancelPE32TradeSession(session *server.TradeSession) {
 	if unsafe.Sizeof(uintptr(0)) != 4 || !alloc.AsClass(legacyTradePoolState.sessions).HasActiveObject(ptr) {
 		return
 	}
-	if session.Field16 != 0 {
+	if session.ShopMode != 0 {
 		shopExit50F4C0(session)
 	} else {
 		cancelP2PTrade50F3A0(session)

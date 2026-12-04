@@ -135,9 +135,9 @@ func checkShopDefinitionNativeCase(t *testing.T, route int, row shopDefinitionNa
 	otherBefore := bytes.Clone(shopDefinitionFrame(other))
 	merchant := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(stock)})
 	player := game4ConsumerValue(t, server.Object{ObjClass: object.ClassPlayer, InitData: unsafe.Pointer(other)})
-	session := game4ConsumerValue(t, server.TradeSession{Field8: merchant, Field12: player})
+	session := game4ConsumerValue(t, server.TradeSession{FirstTrader: merchant, SecondTrader: player})
 	if in.Reverse {
-		session.Field8, session.Field12 = player, merchant
+		session.FirstTrader, session.SecondTrader = player, merchant
 	}
 	beforeSession, beforePlayer, beforeMerchant := *session, *player, *merchant
 	var item *server.Object

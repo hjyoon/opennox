@@ -126,9 +126,9 @@ func (s *Server) LoadQuestShopItemsNative50E970(
 	if session == nil || !s.IsTradeSessionNative(session) || runtime.DelayedDelete == nil {
 		return 0, false
 	}
-	merchant := session.Field8
+	merchant := session.FirstTrader
 	if merchant != nil && merchant.Class().Has(object.ClassPlayer) {
-		merchant = session.Field12
+		merchant = session.SecondTrader
 	}
 	if merchant == nil || merchant.InitData == nil {
 		return 0, false

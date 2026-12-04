@@ -127,30 +127,34 @@ type ShopRepairRuntime5108D0 struct {
 	PlayRepairSound   func(*Object) uintptr
 }
 
+// TradeSession field comments retain the PE32 offsets used by GAME.EXE
+// 0050E870, 0050EF10, and 0050F5A0.
 type TradeSession struct {
-	Field0  uint32        // 0, 0
-	Field4  uint32        // 1, 4
-	Field8  *Object       // 2, 8
-	Field12 *Object       // 3, 12
-	Field16 uint32        // 4, 16
-	Field20 *TradeItem    // 5, 20
-	Field24 uint32        // 6, 24
-	Field28 uint32        // 7, 28
-	Field32 *TradeItem    // 8, 32
-	Field36 *TradeItem    // 9, 36
-	Field40 uint32        // 10, 40
-	Field44 uint32        // 11, 44
-	Field48 *Object       // 12, 48
-	Field52 *Object       // 13, 52
-	Field56 *TradeSession // 14, 56
-	Field60 *TradeSession // 15, 60
+	Active           uint32        // 0, 0
+	StartFrame       uint32        // 1, 4
+	FirstTrader      *Object       // 2, 8
+	SecondTrader     *Object       // 3, 12
+	ShopMode         uint32        // 4, 16
+	ShopItems        *TradeItem    // 5, 20
+	FirstAccepted    uint32        // 6, 24
+	SecondAccepted   uint32        // 7, 28
+	FirstOffer       *TradeItem    // 8, 32
+	SecondOffer      *TradeItem    // 9, 36
+	FirstOfferTotal  uint32        // 10, 40
+	SecondOfferTotal uint32        // 11, 44
+	FirstGoldOffer   *Object       // 12, 48
+	SecondGoldOffer  *Object       // 13, 52
+	Next             *TradeSession // 14, 56
+	Prev             *TradeSession // 15, 60
 }
 
+// TradeItem field comments retain the PE32 node offsets used by GAME.EXE
+// 0050EE00 and 0050F820.
 type TradeItem struct {
-	Item0   *Object    // 0, 0
-	Cost4   uint32     // 1, 4
-	Field8  *TradeItem // 2, 8
-	Field12 *TradeItem // 3, 12
+	Item *Object    // 0, 0
+	Cost uint32     // 1, 4
+	Next *TradeItem // 2, 8
+	Prev *TradeItem // 3, 12
 }
 
 type nativeTradeItemAllocation struct {
@@ -179,7 +183,7 @@ func (state *nativeTradeSessionAllocation) releaseItemList(head *TradeItem, rele
 		if !ok {
 			return
 		}
-		next := node.Field8
+		next := node.Next
 		delete(state.items, node)
 		allocation.release(releaseObjects)
 		node = next
@@ -225,27 +229,27 @@ func (t *serverTradeNativeState) release(session *TradeSession) bool {
 		}
 	}
 	delete(t.sessions, session)
-	state.releaseItemList(session.Field20, true)
+	state.releaseItemList(session.ShopItems, true)
 	for _, free := range state.freeGold {
 		if free != nil {
 			free()
 		}
 	}
-	state.releaseItemList(session.Field32, false)
-	state.releaseItemList(session.Field36, false)
+	state.releaseItemList(session.FirstOffer, false)
+	state.releaseItemList(session.SecondOffer, false)
 	// Construction can register an allocation before it is linked.
 	for item, allocation := range state.items {
 		delete(state.items, item)
 		allocation.release(true)
 	}
-	if next := session.Field56; next != nil {
-		next.Field60 = session.Field60
+	if next := session.Next; next != nil {
+		next.Prev = session.Prev
 	}
-	if prev := session.Field60; prev != nil {
-		prev.Field56 = session.Field56
+	if prev := session.Prev; prev != nil {
+		prev.Next = session.Next
 	}
 	if t.head == session {
-		t.head = session.Field56
+		t.head = session.Next
 	}
 	state.freeSession()
 	return true
@@ -352,12 +356,12 @@ func (s *Server) newTradeSessionNative50E870(newObject tradeSessionObjectFactory
 	}
 	s.tradeNative.sessions[session] = state
 	if newObject != nil {
-		session.Field48, state.freeGold[0] = newObject()
-		session.Field52, state.freeGold[1] = newObject()
+		session.FirstGoldOffer, state.freeGold[0] = newObject()
+		session.SecondGoldOffer, state.freeGold[1] = newObject()
 	}
-	session.Field56 = s.tradeNative.head
-	if session.Field56 != nil {
-		session.Field56.Field60 = session
+	session.Next = s.tradeNative.head
+	if session.Next != nil {
+		session.Next.Prev = session
 	}
 	s.tradeNative.head = session
 	return session
@@ -374,9 +378,9 @@ func (s *Server) NewTradeSessionNative50E870() *TradeSession {
 // regular player/shopkeeper participants and shop-mode marker.
 func (s *Server) NewShopSessionNative50E8F0(player, merchant *Object) *TradeSession {
 	session := s.NewTradeSessionNative50E870()
-	session.Field8 = player
-	session.Field12 = merchant
-	session.Field16 = 1
+	session.FirstTrader = player
+	session.SecondTrader = merchant
+	session.ShopMode = 1
 	return session
 }
 
@@ -391,9 +395,9 @@ func (s *Server) OpenShopSessionNative50E8F0(player, merchant *Object, quest boo
 	if session == nil {
 		session = s.NewTradeSessionNative50E870()
 	}
-	session.Field8 = player
-	session.Field12 = merchant
-	session.Field16 = 1
+	session.FirstTrader = player
+	session.SecondTrader = merchant
+	session.ShopMode = 1
 	return session, reused
 }
 
@@ -433,10 +437,10 @@ func (s *Server) ReleaseTradeOfferNodesNative50F6B0(head *TradeItem) bool {
 	}
 	for session, state := range s.tradeNative.sessions {
 		switch head {
-		case session.Field32:
-			session.Field32 = nil
-		case session.Field36:
-			session.Field36 = nil
+		case session.FirstOffer:
+			session.FirstOffer = nil
+		case session.SecondOffer:
+			session.SecondOffer = nil
 		default:
 			continue
 		}
@@ -481,35 +485,35 @@ func shopItemSortKey50EEC0(item *Object, cost uint32) uint32 {
 }
 
 func (node *TradeItem) ShopSortKey50EEC0() uint32 {
-	return shopItemSortKey50EEC0(node.Item0, node.Cost4)
+	return shopItemSortKey50EEC0(node.Item, node.Cost)
 }
 
 func insertShopItem50EE00(head **TradeItem, item *TradeItem) {
 	key := item.ShopSortKey50EEC0()
 	if *head == nil || key <= (*head).ShopSortKey50EEC0() {
-		item.Field8 = *head
-		if item.Field8 != nil {
-			item.Field8.Field12 = item
+		item.Next = *head
+		if item.Next != nil {
+			item.Next.Prev = item
 		}
 		*head = item
 		return
 	}
 	prev := *head
-	for prev.Field8 != nil && key > prev.Field8.ShopSortKey50EEC0() {
-		prev = prev.Field8
+	for prev.Next != nil && key > prev.Next.ShopSortKey50EEC0() {
+		prev = prev.Next
 	}
-	item.Field8 = prev.Field8
-	if item.Field8 != nil {
-		item.Field8.Field12 = item
+	item.Next = prev.Next
+	if item.Next != nil {
+		item.Next.Prev = item
 	}
-	prev.Field8 = item
-	item.Field12 = prev
+	prev.Next = item
+	item.Prev = prev
 }
 
 // InsertShopItem50EE00 links a freshly allocated node. Equal sort keys go
 // before existing nodes with the same key.
 func (session *TradeSession) InsertShopItem50EE00(node *TradeItem) {
-	insertShopItem50EE00(&session.Field20, node)
+	insertShopItem50EE00(&session.ShopItems, node)
 }
 
 // AddShopItemNative50EE00 takes ownership of item after pricing and insertion
@@ -520,13 +524,13 @@ func (s *Server) AddShopItemNative50EE00(session *TradeSession, item *Object) *T
 		return nil
 	}
 	node, freeNode := serverNativeNew(s.tradeNative.highAddresses, TradeItem{})
-	node.Item0 = item
+	node.Item = item
 	cost, ok := s.shopItemBuyCost50E3D0(session, item)
 	if !ok || s.tradeNative.sessions[session] != state {
 		freeNode()
 		return nil
 	}
-	node.Cost4 = cost
+	node.Cost = cost
 	session.InsertShopItem50EE00(node)
 	state.items[node] = nativeTradeItemAllocation{
 		freeNode: freeNode,
@@ -541,8 +545,8 @@ func (s *Server) findNativeTradeItem5100C0(session *TradeSession, netCode uint16
 	if session == nil || !s.IsTradeSessionNative(session) {
 		return nil
 	}
-	for node := session.Field20; node != nil; node = node.Field8 {
-		if node.Item0 != nil && node.Item0.NetCode == uint32(netCode) {
+	for node := session.ShopItems; node != nil; node = node.Next {
+		if node.Item != nil && node.Item.NetCode == uint32(netCode) {
 			return node
 		}
 	}
@@ -594,9 +598,9 @@ func shopDefinitions5103A0(session *TradeSession) (*ShopkeeperInitData, []Shopke
 	if session == nil {
 		return nil, nil
 	}
-	merchant := session.Field8
+	merchant := session.FirstTrader
 	if merchant.Class().Has(object.ClassPlayer) {
-		merchant = session.Field12
+		merchant = session.SecondTrader
 	}
 	if merchant == nil || merchant.InitData == nil {
 		return nil, nil
@@ -653,19 +657,19 @@ func (s *Server) detachNativeTradeItem50E7A0(session *TradeSession, node *TradeI
 	if !ok {
 		return false
 	}
-	if node.Field12 == nil && session.Field20 != node {
+	if node.Prev == nil && session.ShopItems != node {
 		return false
 	}
-	if next := node.Field8; next != nil {
-		next.Field12 = node.Field12
+	if next := node.Next; next != nil {
+		next.Prev = node.Prev
 	}
-	if prev := node.Field12; prev != nil {
-		prev.Field8 = node.Field8
+	if prev := node.Prev; prev != nil {
+		prev.Next = node.Next
 	}
-	if session.Field20 == node {
-		session.Field20 = node.Field8
+	if session.ShopItems == node {
+		session.ShopItems = node.Next
 	}
-	item := node.Item0
+	item := node.Item
 	// A synchronous send may close the session. Transfer ownership before
 	// calling it so teardown sees only the items that remain in the shop.
 	delete(state.items, node)
@@ -682,12 +686,12 @@ func (s *Server) DetachShopItemNative50E7A0(session *TradeSession, item *Object,
 	if !s.IsTradeSessionNative(session) {
 		return false
 	}
-	for node := session.Field20; node != nil; node = node.Field8 {
-		if node.Item0 == item {
+	for node := session.ShopItems; node != nil; node = node.Next {
+		if node.Item == item {
 			return s.detachNativeTradeItem50E7A0(session, node, func(removed *Object) {
-				recipient := session.Field8
+				recipient := session.FirstTrader
 				if !recipient.Class().Has(object.ClassPlayer) {
-					recipient = session.Field12
+					recipient = session.SecondTrader
 				}
 				notify(recipient, removed)
 			})
@@ -771,7 +775,7 @@ func (s *Server) BuyShopItemNative5100C0(
 	if node == nil || playerUnit == nil || !playerUnit.Class().Has(object.ClassPlayer) {
 		return ShopBuyNoItem5100C0
 	}
-	item := node.Item0
+	item := node.Item
 	cost, ok := s.shopItemBuyCost50E3D0(session, item)
 	if !ok {
 		return ShopBuyUnsupported5100C0
@@ -871,8 +875,8 @@ func (s *Server) BuyShopItemsByType510640(
 	// A synchronous report can close the shop and recycle its address.
 	for purchasedCount < int(count) && s.tradeNative.sessions[session] == allocation {
 		var node *TradeItem
-		for it := session.Field20; it != nil; it = it.Field8 {
-			if it.Item0 != nil && it.Item0.TypeInd == typeInd {
+		for it := session.ShopItems; it != nil; it = it.Next {
+			if it.Item != nil && it.Item.TypeInd == typeInd {
 				node = it
 				break
 			}
@@ -880,7 +884,7 @@ func (s *Server) BuyShopItemsByType510640(
 		if node == nil {
 			return purchasedCount, 0
 		}
-		item := node.Item0
+		item := node.Item
 		cost, ok := s.shopItemBuyCost50E3D0(session, item)
 		if !ok {
 			return purchasedCount, 0
@@ -977,7 +981,7 @@ func (s *Server) shopInventoryItemCost50E3D0(
 	mode shopPriceMode50E3D0,
 	repairCoefficient float32,
 ) (uint32, bool) {
-	if session == nil || item == nil || session.Field16 == 0 {
+	if session == nil || item == nil || session.ShopMode == 0 {
 		return 0, false
 	}
 	cost, ok := shopItemCostNative50E3D0(
@@ -1060,7 +1064,7 @@ func (s *Server) quoteShopSell5109C0(
 	if result != ShopSellQuoted5109C0 {
 		return result, word
 	}
-	if (requireShop && (!s.IsTradeSessionNative(session) || session.Field16 == 0)) || runtime.SendQuote == nil || update.Player == nil {
+	if (requireShop && (!s.IsTradeSessionNative(session) || session.ShopMode == 0)) || runtime.SendQuote == nil || update.Player == nil {
 		return ShopSellUnsupported5109C0, 0
 	}
 	price, ok := shopItemCostNative50E3D0(session, item, shopPriceSell50E3D0, 0, s.shopItemCostRuntime50E3D0())
@@ -1236,7 +1240,7 @@ func (s *Server) quoteShopRepair5108D0(
 		}
 		return ShopRepairNotDamaged5108D0, 0
 	}
-	if (requireShop && session.Field16 == 0) || runtime.SendQuote == nil {
+	if (requireShop && session.ShopMode == 0) || runtime.SendQuote == nil {
 		return ShopRepairUnsupported5108D0, 0
 	}
 	price, ok := shopItemCostNative50E3D0(session, item, shopPriceRepair50E3D0, runtime.RepairCoefficient, s.shopItemCostRuntime50E3D0())
@@ -1314,7 +1318,7 @@ func (s *Server) RepairShopItem510AE0(
 }
 
 func (s *Server) shopItemBuyCost50E3D0(session *TradeSession, item *Object) (uint32, bool) {
-	if session == nil || item == nil || session.Field16 == 0 {
+	if session == nil || item == nil || session.ShopMode == 0 {
 		return 0, false
 	}
 	cost32, ok := shopItemCostNative50E3D0(
@@ -1356,9 +1360,9 @@ func (s *Server) LoadRegularShopItemsNative50E970(
 	if session == nil || !s.IsTradeSessionNative(session) {
 		return 0, false
 	}
-	merchant := session.Field8
+	merchant := session.FirstTrader
 	if merchant != nil && merchant.Class().Has(object.ClassPlayer) {
-		merchant = session.Field12
+		merchant = session.SecondTrader
 	}
 	if merchant == nil || merchant.InitData == nil {
 		return 0, false
@@ -1442,7 +1446,7 @@ func BuildShopItemPacket50F2B0(item *Object, cost uint32) [ShopItemPacketSize50F
 }
 
 func (s *Server) SendShopItemNative50F2B0(recipient *Object, node *TradeItem) int {
-	packet := BuildShopItemPacket50F2B0(node.Item0, node.Cost4)
+	packet := BuildShopItemPacket50F2B0(node.Item, node.Cost)
 	update := (*PlayerUpdateData)(recipient.UpdateData)
 	return s.NetSendPacketXxx1(int(update.Player.PlayerInd), packet[:], nil, 1)
 }
@@ -1453,7 +1457,7 @@ func (s *Server) SendShopItemNative50F2B0(recipient *Object, node *TradeItem) in
 func (s *Server) SendShopItemsNative50F280(recipient *Object, session *TradeSession) uintptr {
 	result := uintptr(unsafe.Pointer(session))
 	owner := s.tradeNative.sessions[session]
-	for node := session.Field20; node != nil; node = node.Field8 {
+	for node := session.ShopItems; node != nil; node = node.Next {
 		result = uintptr(uint32(s.SendShopItemNative50F2B0(recipient, node)))
 		// Queue pressure can synchronously disconnect a player and release the
 		// session. Its allocation may already have been reused.
@@ -1551,7 +1555,7 @@ func (s *Server) ShopObjectName4E39F0(obj *Object) string {
 }
 
 func (s *Server) SendShopStartNative50F0F0(session *TradeSession) int {
-	merchant, recipient := session.Field8, session.Field12
+	merchant, recipient := session.FirstTrader, session.SecondTrader
 	if merchant.Class().Has(object.ClassPlayer) {
 		merchant, recipient = recipient, merchant
 	}

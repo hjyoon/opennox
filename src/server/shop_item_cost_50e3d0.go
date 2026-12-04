@@ -94,10 +94,10 @@ func shopItemCostNative50E3D0(
 	}
 
 	var shop *ShopkeeperInitData
-	if session != nil && session.Field16 != 0 {
-		merchant := session.Field8
+	if session != nil && session.ShopMode != 0 {
+		merchant := session.FirstTrader
 		if merchant != nil && merchant.Class().Has(object.ClassPlayer) {
-			merchant = session.Field12
+			merchant = session.SecondTrader
 		}
 		if merchant == nil || merchant.InitData == nil {
 			return 0, false

@@ -31,7 +31,7 @@ func TestQuestShopStartupCutoffOriginal50E970(t *testing.T) {
 		AnkhCutoffStage: 3.5,
 		DelayedDelete:   func(*Object) {},
 	})
-	if loaded != 0 || session.Field20 != nil {
+	if loaded != 0 || session.ShopItems != nil {
 		t.Fatalf("Quest shop at stage 3 loaded %d items with cutoff 3.5, original startup loads zero", loaded)
 	}
 }

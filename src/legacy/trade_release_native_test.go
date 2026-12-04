@@ -22,7 +22,7 @@ func TestTradeReleaseNativeCABI510000(t *testing.T) {
 			b, _ := game4ConsumerPlayer(t, 0)
 			older := world.NewTradeSessionNative50E870()
 			session, result := world.StartP2PTradeNative50EF10(a, b, 35, nil)
-			if result != server.TradeP2PStartComplete50EF10 || session == nil || older.Field60 != session {
+			if result != server.TradeP2PStartComplete50EF10 || session == nil || older.Prev != session {
 				t.Fatalf("start trade: %v", result)
 			}
 			first := game4ConsumerValue(t, server.Object{NetCode: 0x1acb, Worth: 41})
@@ -32,12 +32,12 @@ func TestTradeReleaseNativeCABI510000(t *testing.T) {
 					t.Fatal("offer fixture")
 				}
 			}
-			left, right := session.Field32, session.Field36
+			left, right := session.FirstOffer, session.SecondOffer
 			if unsafe.Sizeof(uintptr(0)) == 8 &&
 				(uintptr(unsafe.Pointer(session)) <= 0xffffffff || uintptr(unsafe.Pointer(left)) <= 0xffffffff) {
 				t.Fatal("session and node must exercise high addresses")
 			}
-			if got := cfixture.TradeOfferReleaseFixtureCall(route, left); got != 0 || session.Field32 != nil || session.Field36 != right {
+			if got := cfixture.TradeOfferReleaseFixtureCall(route, left); got != 0 || session.FirstOffer != nil || session.SecondOffer != right {
 				t.Fatalf("offer release returned %d or changed an unrelated list", got)
 			}
 			if first.Worth != 41 || second.Worth != 93 || !world.IsTradeSessionNative(session) {
@@ -50,7 +50,7 @@ func TestTradeReleaseNativeCABI510000(t *testing.T) {
 			b.UpdateDataPlayer().Trade70 = nil
 			cfixture.TradeReleaseFixtureCall(route, session)
 			if world.IsTradeSessionNative(session) || !world.IsTradeSessionNative(older) ||
-				older.Field60 != nil || first.NetCode != 0x1acb || second.NetCode != 0xb78d {
+				older.Prev != nil || first.NetCode != 0x1acb || second.NetCode != 0xb78d {
 				t.Fatal("session release changed an adjacent owner or freed offered objects")
 			}
 			cfixture.TradeReleaseFixtureCall(route, session)
@@ -70,12 +70,12 @@ func TestTradeReleasePE32Pools510000(t *testing.T) {
 	defer items.Free()
 	head := (*server.TradeSession)(sessions.NewObject())
 	older := (*server.TradeSession)(sessions.NewObject())
-	head.Field56, older.Field60 = older, head
+	head.Next, older.Prev = older, head
 	offer := (*server.TradeItem)(items.NewObject())
 	other := (*server.TradeItem)(items.NewObject())
 	tail := (*server.TradeItem)(items.NewObject())
-	head.Field32, head.Field36 = offer, other
-	offer.Field8, tail.Field12 = tail, offer
+	head.FirstOffer, head.SecondOffer = offer, other
+	offer.Next, tail.Prev = tail, offer
 	restore := cfixture.TradeReleaseFixtureUsePE32Pools(sessions, items, head)
 	defer restore()
 	game4ConsumerServices(t, game4TradeServices{world: &server.Server{}})
@@ -84,11 +84,11 @@ func TestTradeReleasePE32Pools510000(t *testing.T) {
 		!items.HasActiveObject(unsafe.Pointer(other)) {
 		t.Fatal("offer-path allocator ownership")
 	}
-	head.Field32 = nil
+	head.FirstOffer = nil
 	cfixture.TradeReleaseFixtureCall(0, head)
 	if sessions.HasActiveObject(unsafe.Pointer(head)) || items.HasActiveObject(unsafe.Pointer(other)) ||
 		cfixture.TradeReleaseFixturePE32Head() != uintptr(unsafe.Pointer(older)) ||
-		!sessions.HasActiveObject(unsafe.Pointer(older)) || older.Field60 != nil {
+		!sessions.HasActiveObject(unsafe.Pointer(older)) || older.Prev != nil {
 		t.Fatal("legacy pool release or linked head")
 	}
 	cfixture.TradeReleaseFixtureCall(1, head)

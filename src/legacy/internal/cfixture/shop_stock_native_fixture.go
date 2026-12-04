@@ -37,5 +37,5 @@ import (
 
 func ShopStockFixtureCall(entry, route int, recipient *server.Object, session *server.TradeSession) uintptr {
 	return uintptr(C.shop_stock_call(C.int(entry), C.int(route), (*C.nox_object_t)(recipient.CObj()),
-		unsafe.Pointer(session.Field20), unsafe.Pointer(session)))
+		unsafe.Pointer(session.ShopItems), unsafe.Pointer(session)))
 }

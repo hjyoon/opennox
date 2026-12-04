@@ -64,8 +64,8 @@ func TestGame4GoldConsumersActualCRepriceNativeFieldsAndCanaries(t *testing.T) {
 	b := game4ConsumerValue(t, server.GoldInitData{Amount: 11})
 	goldA := game4ConsumerValue(t, server.Object{InitData: unsafe.Pointer(a)})
 	goldB := game4ConsumerValue(t, server.Object{InitData: unsafe.Pointer(b)})
-	nodeA := game4ConsumerValue(t, server.TradeItem{Cost4: 30})
-	nodeB := game4ConsumerValue(t, server.TradeItem{Cost4: 10})
+	nodeA := game4ConsumerValue(t, server.TradeItem{Cost: 30})
+	nodeB := game4ConsumerValue(t, server.TradeItem{Cost: 10})
 	wrapped := game4ConsumerValue(t, struct {
 		Before  [32]byte
 		Session server.TradeSession
@@ -75,12 +75,12 @@ func TestGame4GoldConsumersActualCRepriceNativeFieldsAndCanaries(t *testing.T) {
 		wrapped.Before[i] = 0xa5
 		wrapped.After[i] = 0x5a
 	}
-	wrapped.Session = server.TradeSession{Field8: first, Field12: second, Field48: goldA, Field52: goldB, Field32: nodeA, Field36: nodeB}
+	wrapped.Session = server.TradeSession{FirstTrader: first, SecondTrader: second, FirstGoldOffer: goldA, SecondGoldOffer: goldB, FirstOffer: nodeA, SecondOffer: nodeB}
 	if got := game4ConsumerFixtureReprice(&wrapped.Session); got != uintptr(unsafe.Pointer(&b.Amount)) {
 		t.Fatalf("native amount return %#x, want %p", got, &b.Amount)
 	}
-	if player.GoldVal != 107 || a.Amount != 0 || b.Amount != 20 || wrapped.Session.Field40 != 30 || wrapped.Session.Field44 != 30 {
-		t.Fatalf("reprice state: player=%d offers=%d/%d totals=%d/%d", player.GoldVal, a.Amount, b.Amount, wrapped.Session.Field40, wrapped.Session.Field44)
+	if player.GoldVal != 107 || a.Amount != 0 || b.Amount != 20 || wrapped.Session.FirstOfferTotal != 30 || wrapped.Session.SecondOfferTotal != 30 {
+		t.Fatalf("reprice state: player=%d offers=%d/%d totals=%d/%d", player.GoldVal, a.Amount, b.Amount, wrapped.Session.FirstOfferTotal, wrapped.Session.SecondOfferTotal)
 	}
 	for i := range wrapped.Before {
 		if wrapped.Before[i] != 0xa5 || wrapped.After[i] != 0x5a {
@@ -90,25 +90,25 @@ func TestGame4GoldConsumersActualCRepriceNativeFieldsAndCanaries(t *testing.T) {
 	player.GoldVal = 5
 	a.Amount = 0
 	b.Amount = 0
-	nodeA.Cost4 = 10
-	nodeB.Cost4 = 100
+	nodeA.Cost = 10
+	nodeB.Cost = 100
 	game4ConsumerFixtureReprice(&wrapped.Session)
-	if player.GoldVal != 0 || a.Amount != 5 || wrapped.Session.Field40 != 15 || wrapped.Session.Field44 != 100 {
-		t.Fatalf("limited balance: player=%d offer=%d totals=%d/%d", player.GoldVal, a.Amount, wrapped.Session.Field40, wrapped.Session.Field44)
+	if player.GoldVal != 0 || a.Amount != 5 || wrapped.Session.FirstOfferTotal != 15 || wrapped.Session.SecondOfferTotal != 100 {
+		t.Fatalf("limited balance: player=%d offer=%d totals=%d/%d", player.GoldVal, a.Amount, wrapped.Session.FirstOfferTotal, wrapped.Session.SecondOfferTotal)
 	}
 }
 
 func TestGame4GoldConsumersPinnedSessionAcrossGC(t *testing.T) {
 	a, b := &server.Object{ObjClass: object.ClassPlayer}, &server.Object{ObjClass: object.ClassPlayer}
-	session := &server.TradeSession{Field8: a, Field12: b, Field40: 0xfedcba98, Field44: 0x87654321}
+	session := &server.TradeSession{FirstTrader: a, SecondTrader: b, FirstOfferTotal: 0xfedcba98, SecondOfferTotal: 0x87654321}
 	var pins runtime.Pinner
 	pins.Pin(a)
 	pins.Pin(b)
 	pins.Pin(session)
 	defer pins.Unpin()
 	runtime.GC()
-	if got := game4ConsumerFixtureReprice(session); got != 4 || session.Field40 != 0xfedcba98 || session.Field44 != 0x87654321 {
-		t.Fatalf("player/player early return=%#x totals=%#x/%#x", got, session.Field40, session.Field44)
+	if got := game4ConsumerFixtureReprice(session); got != 4 || session.FirstOfferTotal != 0xfedcba98 || session.SecondOfferTotal != 0x87654321 {
+		t.Fatalf("player/player early return=%#x totals=%#x/%#x", got, session.FirstOfferTotal, session.SecondOfferTotal)
 	}
 	runtime.KeepAlive(a)
 	runtime.KeepAlive(b)
@@ -322,8 +322,8 @@ func TestGame4GoldConsumersActualCCancelAndPacketHandoff(t *testing.T) {
 	a, pa := game4ConsumerPlayer(t, 20)
 	b, pb := game4ConsumerPlayer(t, 30)
 	session := world.NewTradeSessionNative50E870()
-	session.Field8 = a
-	session.Field12 = b
+	session.FirstTrader = a
+	session.SecondTrader = b
 	a.UpdateDataPlayer().Trade70 = session
 	b.UpdateDataPlayer().Trade70 = session
 	var packets [][]byte

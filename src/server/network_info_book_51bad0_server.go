@@ -16,9 +16,9 @@ func tradeItemByCode510DE0(update *PlayerUpdateData, code uint32) *Object {
 	if update.Trade70 == nil {
 		return nil
 	}
-	for node := update.Trade70.Field20; node != nil; node = node.Field8 {
-		if node.Item0.NetCode == code {
-			return node.Item0
+	for node := update.Trade70.ShopItems; node != nil; node = node.Next {
+		if node.Item.NetCode == code {
+			return node.Item
 		}
 	}
 	return nil

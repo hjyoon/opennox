@@ -58,7 +58,7 @@ func checkShopRepairQuoteCase(t *testing.T, route int, row shopRepairQuoteCase) 
 	t.Helper()
 	in, want := row.Input, row.Observed
 	world, session, parties := newTradeOfferFixture(t, [2]bool{true, false})
-	session.Field16 = 1
+	session.ShopMode = 1
 	if !in.Shop {
 		session = nil
 	}

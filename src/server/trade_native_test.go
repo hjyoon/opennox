@@ -29,9 +29,9 @@ func addTestNativeTradeItem(t *testing.T, s *Server, session *TradeSession, item
 		t.Fatal("test session is not native")
 	}
 	node, freeNode := alloc.NewHigh(TradeItem{})
-	node.Item0 = item
-	node.Cost4 = cost
-	insertShopItem50EE00(&session.Field20, node)
+	node.Item = item
+	node.Cost = cost
+	insertShopItem50EE00(&session.ShopItems, node)
 	state.items[node] = nativeTradeItemAllocation{
 		freeNode:   freeNode,
 		freeObject: func() {},
@@ -61,7 +61,7 @@ func TestShopRemovalNativeSendMayReleaseSession(t *testing.T) {
 	state.items[other] = allocation
 
 	if !srv.DetachShopItemNative50E7A0(session, item, func(recipient, removed *Object) {
-		if recipient != player || removed != item || session.Field20 != other || other.Field12 != nil || nodeFreed != 0 {
+		if recipient != player || removed != item || session.ShopItems != other || other.Prev != nil || nodeFreed != 0 {
 			t.Fatal("shop removal callback got the wrong owners or list state")
 		}
 		if !srv.ReleaseTradeSessionNative510000(session) || nodeFreed != 0 || remainingFreed != 1 {
@@ -114,7 +114,7 @@ func TestBuyShopItemsByTypeNative510640StopsAfterRemovalReplacesSession(t *testi
 				t.Fatal("session teardown during removal report failed")
 			}
 			// Simulate immediate reuse of the address by a different session.
-			*session = TradeSession{Field8: unit, Field12: merchant, Field16: 1}
+			*session = TradeSession{FirstTrader: unit, SecondTrader: merchant, ShopMode: 1}
 			srv.tradeNative.sessions[session] = &nativeTradeSessionAllocation{
 				freeSession: func() {},
 				items:       make(map[*TradeItem]nativeTradeItemAllocation),
@@ -133,7 +133,7 @@ func TestBuyShopItemsByTypeNative510640StopsAfterRemovalReplacesSession(t *testi
 	if got != 1 || moved != 1 || removed != 1 || goldReports != 1 {
 		t.Fatalf("completed %d purchases with %d moved, %d removed, %d gold reports", got, moved, removed, goldReports)
 	}
-	if !srv.IsTradeSessionNative(session) || session.Field20 == nil || session.Field20.Item0 != replacement {
+	if !srv.IsTradeSessionNative(session) || session.ShopItems == nil || session.ShopItems.Item != replacement {
 		t.Fatal("the replacement session lost its inventory")
 	}
 }
@@ -206,7 +206,7 @@ func TestNativeShopSessionAllocation50E8F0(t *testing.T) {
 	defer freeMerchant()
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(player, merchant)
-	if session.Field8 != player || session.Field12 != merchant || session.Field16 != 1 {
+	if session.FirstTrader != player || session.SecondTrader != merchant || session.ShopMode != 1 {
 		t.Fatalf("session = %+v, want native player/merchant shop session", session)
 	}
 	if !s.IsTradeSessionNative(session) {
@@ -263,10 +263,10 @@ func TestQuestShopSessionCacheLifecycle50E8F0(t *testing.T) {
 	if !reused || reopened != session {
 		t.Fatalf("reopened Quest shop = %p, reused %t; want %p/true", reopened, reused, session)
 	}
-	if reopened.Field8 != player2 || reopened.Field12 != merchant2 || reopened.Field16 != 1 {
-		t.Fatalf("reopened participants = (%p,%p,%d), want (%p,%p,1)", reopened.Field8, reopened.Field12, reopened.Field16, player2, merchant2)
+	if reopened.FirstTrader != player2 || reopened.SecondTrader != merchant2 || reopened.ShopMode != 1 {
+		t.Fatalf("reopened participants = (%p,%p,%d), want (%p,%p,1)", reopened.FirstTrader, reopened.SecondTrader, reopened.ShopMode, player2, merchant2)
 	}
-	if reopened.Field20 != node || node.Item0 != item || node.Cost4 != 41 {
+	if reopened.ShopItems != node || node.Item != item || node.Cost != 41 {
 		t.Fatal("reopened Quest shop did not retain its generated inventory")
 	}
 	if cached := s.tradeNative.questShopSession[7]; cached != nil {
@@ -325,21 +325,21 @@ func TestNativeTradeSessionAllocation50E870LinksGoldAndReleases(t *testing.T) {
 	if len(allocated) != 6 {
 		t.Fatalf("Gold allocations = %d, want 6", len(allocated))
 	}
-	if first.Field48 != allocated[0] || first.Field52 != allocated[1] ||
-		second.Field48 != allocated[2] || second.Field52 != allocated[3] ||
-		third.Field48 != allocated[4] || third.Field52 != allocated[5] {
+	if first.FirstGoldOffer != allocated[0] || first.SecondGoldOffer != allocated[1] ||
+		second.FirstGoldOffer != allocated[2] || second.SecondGoldOffer != allocated[3] ||
+		third.FirstGoldOffer != allocated[4] || third.SecondGoldOffer != allocated[5] {
 		t.Fatal("session Gold objects do not preserve the original allocation order")
 	}
-	if s.tradeNative.head != third || third.Field56 != second || third.Field60 != nil ||
-		second.Field56 != first || second.Field60 != third ||
-		first.Field56 != nil || first.Field60 != second {
+	if s.tradeNative.head != third || third.Next != second || third.Prev != nil ||
+		second.Next != first || second.Prev != third ||
+		first.Next != nil || first.Prev != second {
 		t.Fatalf("native session list = head %p; third (%p,%p), second (%p,%p), first (%p,%p)",
-			s.tradeNative.head, third.Field56, third.Field60, second.Field56, second.Field60, first.Field56, first.Field60)
+			s.tradeNative.head, third.Next, third.Prev, second.Next, second.Prev, first.Next, first.Prev)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{
 			unsafe.Pointer(first), unsafe.Pointer(second), unsafe.Pointer(third),
-			unsafe.Pointer(first.Field48), unsafe.Pointer(first.Field52),
+			unsafe.Pointer(first.FirstGoldOffer), unsafe.Pointer(first.SecondGoldOffer),
 		} {
 			if uintptr(ptr) <= uintptr(^uint32(0)) {
 				t.Fatalf("native allocation address %#x did not exercise the high half", uintptr(ptr))
@@ -350,14 +350,14 @@ func TestNativeTradeSessionAllocation50E870LinksGoldAndReleases(t *testing.T) {
 	if !s.ReleaseTradeSessionNative510000(second) {
 		t.Fatal("middle session was not released")
 	}
-	if s.tradeNative.head != third || third.Field56 != first || first.Field60 != third {
-		t.Fatalf("middle unlink left head/links = %p/(%p,%p)", s.tradeNative.head, third.Field56, first.Field60)
+	if s.tradeNative.head != third || third.Next != first || first.Prev != third {
+		t.Fatalf("middle unlink left head/links = %p/(%p,%p)", s.tradeNative.head, third.Next, first.Prev)
 	}
 	if !reflect.DeepEqual(released, allocated[2:4]) {
 		t.Fatalf("middle release order = %p, want %p", released, allocated[2:4])
 	}
-	if !s.ReleaseTradeSessionNative510000(third) || s.tradeNative.head != first || first.Field60 != nil {
-		t.Fatalf("head unlink left head/previous = %p/%p", s.tradeNative.head, first.Field60)
+	if !s.ReleaseTradeSessionNative510000(third) || s.tradeNative.head != first || first.Prev != nil {
+		t.Fatalf("head unlink left head/previous = %p/%p", s.tradeNative.head, first.Prev)
 	}
 	if !s.ReleaseTradeSessionNative510000(first) || s.tradeNative.head != nil || len(s.tradeNative.sessions) != 0 {
 		t.Fatalf("final unlink left head/sessions = %p/%d", s.tradeNative.head, len(s.tradeNative.sessions))
@@ -426,10 +426,10 @@ func TestNativeShopLifecycle50E2A0ResetAndFree(t *testing.T) {
 
 func TestInsertShopItem50EE00OriginalOrder(t *testing.T) {
 	items := []*TradeItem{
-		{Cost4: 20},
-		{Cost4: 10},
-		{Cost4: 20},
-		{Cost4: 15},
+		{Cost: 20},
+		{Cost: 10},
+		{Cost: 20},
+		{Cost: 15},
 	}
 	var head *TradeItem
 	for _, item := range items {
@@ -439,13 +439,13 @@ func TestInsertShopItem50EE00OriginalOrder(t *testing.T) {
 	var prev *TradeItem
 	for i, item := range want {
 		if head != item {
-			t.Fatalf("item[%d] = %p cost=%d, want %p cost=%d", i, head, head.Cost4, item, item.Cost4)
+			t.Fatalf("item[%d] = %p cost=%d, want %p cost=%d", i, head, head.Cost, item, item.Cost)
 		}
-		if head.Field12 != prev {
-			t.Fatalf("item[%d] previous = %p, want %p", i, head.Field12, prev)
+		if head.Prev != prev {
+			t.Fatalf("item[%d] previous = %p, want %p", i, head.Prev, prev)
 		}
 		prev = head
-		head = head.Field8
+		head = head.Next
 	}
 	if head != nil {
 		t.Fatalf("list has unexpected tail %p", head)
@@ -488,7 +488,7 @@ func TestShopItemBuyCost50E3D0(t *testing.T) {
 	idata.BuyMultiplier = 1.5
 	merchant := &Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(idata)}
 	player := &Object{ObjClass: object.ClassPlayer}
-	session := &TradeSession{Field8: player, Field12: merchant, Field16: 1}
+	session := &TradeSession{FirstTrader: player, SecondTrader: merchant, ShopMode: 1}
 	health := &HealthData{Cur: 1, Max: 2}
 	item := &Object{Worth: 101, HealthData: health}
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
@@ -708,9 +708,9 @@ func TestSendShopItemsNative50F280StopsAfterSessionReplacement(t *testing.T) {
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{PlayerInd: 3}}),
 	}
-	second := &TradeItem{Item0: &Object{TypeInd: 2}}
-	first := &TradeItem{Item0: &Object{TypeInd: 1}, Field8: second}
-	session := &TradeSession{Field20: first}
+	second := &TradeItem{Item: &Object{TypeInd: 2}}
+	first := &TradeItem{Item: &Object{TypeInd: 1}, Next: second}
+	session := &TradeSession{ShopItems: first}
 	s := &Server{}
 	s.tradeNative.init()
 	s.tradeNative.sessions[session] = &nativeTradeSessionAllocation{}
@@ -791,8 +791,8 @@ func TestBuyShopItemNative5100C0TransfersOwnershipAndGold(t *testing.T) {
 	if want := []string{"put", "sound", "removed", "protect", "gold"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if session.Field20 != otherNode || otherNode.Field12 != nil || playerUnit.InvFirstItem != item || item.InvHolder != playerUnit {
-		t.Fatalf("post-purchase ownership/list = head %p prev %p inventory %p holder %p", session.Field20, otherNode.Field12, playerUnit.InvFirstItem, item.InvHolder)
+	if session.ShopItems != otherNode || otherNode.Prev != nil || playerUnit.InvFirstItem != item || item.InvHolder != playerUnit {
+		t.Fatalf("post-purchase ownership/list = head %p prev %p inventory %p holder %p", session.ShopItems, otherNode.Prev, playerUnit.InvFirstItem, item.InvHolder)
 	}
 	if _, ok := s.tradeNative.sessions[session].items[targetNode]; ok {
 		t.Fatal("purchased node remained owned by the shop session")
@@ -836,8 +836,8 @@ func TestBuyShopItemNative5100C0RejectsMissingGold(t *testing.T) {
 		},
 		PutInventory: func(*Object, *Object) { t.Fatal("rejected purchase moved inventory") },
 	})
-	if got != ShopBuyMissingGold5100C0 || missingCalls != 1 || player.GoldVal != 3 || session.Field20 != node || idata.Items[0].Count != 1 {
-		t.Fatalf("rejected purchase = result %d calls %d gold %d head %p count %d", got, missingCalls, player.GoldVal, session.Field20, idata.Items[0].Count)
+	if got != ShopBuyMissingGold5100C0 || missingCalls != 1 || player.GoldVal != 3 || session.ShopItems != node || idata.Items[0].Count != 1 {
+		t.Fatalf("rejected purchase = result %d calls %d gold %d head %p count %d", got, missingCalls, player.GoldVal, session.ShopItems, idata.Items[0].Count)
 	}
 	if !s.ReleaseTradeSessionNative510000(session) {
 		t.Fatal("native session was not released")
@@ -872,8 +872,8 @@ func TestBuyShopItemNative5100C0EnforcesFoodLimit(t *testing.T) {
 		},
 		PutInventory: func(*Object, *Object) { t.Fatal("limited purchase moved inventory") },
 	})
-	if got != ShopBuyMaxSameItem5100C0 || maxCalls != 1 || player.GoldVal != 100 || session.Field20 != node {
-		t.Fatalf("limited purchase = result %d calls %d gold %d head %p", got, maxCalls, player.GoldVal, session.Field20)
+	if got != ShopBuyMaxSameItem5100C0 || maxCalls != 1 || player.GoldVal != 100 || session.ShopItems != node {
+		t.Fatalf("limited purchase = result %d calls %d gold %d head %p", got, maxCalls, player.GoldVal, session.ShopItems)
 	}
 	if !s.ReleaseTradeSessionNative510000(session) {
 		t.Fatal("native session was not released")
@@ -956,8 +956,8 @@ func TestBuyShopItemsByTypeNative510640UsesStartingGoldAndNativePointers(t *test
 	if protectCalls != 2 || player.GoldVal != 0 {
 		t.Fatalf("gold state = calls %d gold %d, want 2/0", protectCalls, player.GoldVal)
 	}
-	if session.Field20 != otherNode || otherNode.Field12 != nil || otherNode.Field8 != nil {
-		t.Fatalf("remaining shop list = head %p prev %p next %p, want only %p", session.Field20, otherNode.Field12, otherNode.Field8, otherNode)
+	if session.ShopItems != otherNode || otherNode.Prev != nil || otherNode.Next != nil {
+		t.Fatalf("remaining shop list = head %p prev %p next %p, want only %p", session.ShopItems, otherNode.Prev, otherNode.Next, otherNode)
 	}
 	if playerUnit.InvFirstItem != first || first.InvNextItem != second || second.InvHolder != playerUnit {
 		t.Fatalf("inventory chain = head %p next %p second holder %p", playerUnit.InvFirstItem, first.InvNextItem, second.InvHolder)
@@ -1068,8 +1068,8 @@ func TestBuyShopItemsByTypeNative510640ClonesQuestAnkhAndStopsAtLimit(t *testing
 	if clones != 1 || update.ExtraLives != 2 || player.GoldVal != 90 {
 		t.Fatalf("Quest state = clones %d lives %d gold %d, want 1/2/90", clones, update.ExtraLives, player.GoldVal)
 	}
-	if session.Field20 != node || node.Item0 != original || idata.Items[0].Count != 2 {
-		t.Fatalf("persistent shop state = head %p item %p definition count %d", session.Field20, node.Item0, idata.Items[0].Count)
+	if session.ShopItems != node || node.Item != original || idata.Items[0].Count != 2 {
+		t.Fatalf("persistent shop state = head %p item %p definition count %d", session.ShopItems, node.Item, idata.Items[0].Count)
 	}
 	if _, ok := s.tradeNative.sessions[session].items[node]; !ok {
 		t.Fatal("Quest-persistent node lost session ownership")
@@ -1120,7 +1120,7 @@ func TestShopInventoryItemCost50E3D0SellAndRepair(t *testing.T) {
 	idata.BuyMultiplier = 2
 	idata.SellMultiplier = 0.5
 	merchant := &Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(idata)}
-	session := &TradeSession{Field8: &Object{ObjClass: object.ClassPlayer}, Field12: merchant, Field16: 1}
+	session := &TradeSession{FirstTrader: &Object{ObjClass: object.ClassPlayer}, SecondTrader: merchant, ShopMode: 1}
 	attrs, freeAttrs := alloc.NewHigh(ModifierInitData{})
 	defer freeAttrs()
 	modifier := nativeTradeTestValue(t, ModifierEff{Price20: 20})

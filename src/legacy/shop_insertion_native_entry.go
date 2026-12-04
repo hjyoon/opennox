@@ -31,8 +31,8 @@ func nox_xxx_addItemToShopSession_50EE00(ptr unsafe.Pointer, obj *nox_object_t) 
 	if node == nil {
 		return nil
 	}
-	node.Item0 = item
-	node.Cost4 = uint32(world.ShopItemCostByModeNative50E3D0(1, session, item))
+	node.Item = item
+	node.Cost = uint32(world.ShopItemCostByModeNative50E3D0(1, session, item))
 	session.InsertShopItem50EE00(node)
 	return unsafe.Pointer(node)
 }

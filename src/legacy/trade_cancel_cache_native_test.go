@@ -46,7 +46,7 @@ func (s *tradeCancelCacheServer) ShopCancelSessionNative510DC0(session *server.T
 	if !s.world.IsTradeSessionNative(session) {
 		return false
 	}
-	if session.Field16 != 0 {
+	if session.ShopMode != 0 {
 		return s.world.CloseShopNative50F4C0(session, nil)
 	}
 	return s.world.CancelP2PTradeNative50F3A0(session, server.TradeP2PRuntime50F3A0{
@@ -117,17 +117,17 @@ func checkTradeCancelNative(t *testing.T, route int, row tradeCancelCacheCase, h
 	first, _ := game4ConsumerPlayer(t, 101)
 	session := world.NewTradeSessionNative50E870()
 	defer world.ReleaseTradeSessionNative510000(session)
-	session.Field0, session.Field8, session.Field16 = 1, first, row.Input.Shop
+	session.Active, session.FirstTrader, session.ShopMode = 1, first, row.Input.Shop
 	first.UpdateDataPlayer().Trade70 = session
 	second, _ := game4ConsumerPlayer(t, 179)
 	if row.Observed.Child == "p2p" {
-		session.Field12 = second
+		session.SecondTrader = second
 		second.UpdateDataPlayer().Trade70 = session
 	} else {
-		session.Field12 = game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster})
+		session.SecondTrader = game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster})
 	}
 	if row.Input.Placement != 0 {
-		session.Field8, session.Field12 = session.Field12, session.Field8
+		session.FirstTrader, session.SecondTrader = session.SecondTrader, session.FirstTrader
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(session)) <= 0xffffffff {
 		t.Fatal("test did not allocate a high session")

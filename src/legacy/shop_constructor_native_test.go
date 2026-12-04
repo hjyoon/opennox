@@ -72,32 +72,32 @@ func TestShopConstructorsNativeCABI50E87050E8F050E970(t *testing.T) {
 			second := cfixture.ShopConstructorAllocateFixture(route)
 			checkShopConstructorSession(t, world, first)
 			checkShopConstructorSession(t, world, second)
-			if second == first || second.Field56 != first || first.Field60 != second || second.Field60 != nil ||
-				first.Field8 != nil || first.Field12 != nil || first.Field16 != 0 ||
-				second.Field48 == first.Field48 || second.Field52 == first.Field52 {
+			if second == first || second.Next != first || first.Prev != second || second.Prev != nil ||
+				first.FirstTrader != nil || first.SecondTrader != nil || first.ShopMode != 0 ||
+				second.FirstGoldOffer == first.FirstGoldOffer || second.SecondGoldOffer == first.SecondGoldOffer {
 				t.Fatal("empty session allocation order or Gold ownership")
 			}
-			first.Field8, first.Field12, first.Field16 = merchant, player, 1
+			first.FirstTrader, first.SecondTrader, first.ShopMode = merchant, player, 1
 			cfixture.ShopConstructorLoadFixture(route, first)
 			checkShopConstructorStock(t, first, regularType, 3)
 
 			regular := cfixture.ShopConstructorOpenFixture(route, player, merchant)
 			checkShopConstructorSession(t, world, regular)
-			if regular.Field8 != player || regular.Field12 != merchant || regular.Field16 != 1 || loads != 2 {
+			if regular.FirstTrader != player || regular.SecondTrader != merchant || regular.ShopMode != 1 || loads != 2 {
 				t.Fatal("fresh shop participants or initial stock loading")
 			}
 			checkShopConstructorStock(t, regular, regularType, 3)
-			stock := regular.Field20
+			stock := regular.ShopItems
 			if !world.CacheQuestShopSessionNative50F4C0(info.Index(), regular) {
 				t.Fatal("Quest fixture cache")
 			}
 			quest = true
 			reused := cfixture.ShopConstructorOpenFixture(route, player, other)
-			if reused != regular || reused.Field8 != player || reused.Field12 != other || reused.Field16 != 1 ||
-				reused.Field20 != stock || loads != 2 || world.ClearQuestShopSessionNative510E20(info.Index()) {
+			if reused != regular || reused.FirstTrader != player || reused.SecondTrader != other || reused.ShopMode != 1 ||
+				reused.ShopItems != stock || loads != 2 || world.ClearQuestShopSessionNative510E20(info.Index()) {
 				t.Fatal("cached session or stock changed during reopening")
 			}
-			second.Field8, second.Field12, second.Field16 = player, merchant, 1
+			second.FirstTrader, second.SecondTrader, second.ShopMode = player, merchant, 1
 			cfixture.ShopConstructorLoadFixture(route, second)
 			checkShopConstructorStock(t, second, diamondType, 5)
 		})
@@ -106,11 +106,11 @@ func TestShopConstructorsNativeCABI50E87050E8F050E970(t *testing.T) {
 
 func checkShopConstructorSession(t *testing.T, world *server.Server, session *server.TradeSession) {
 	t.Helper()
-	if !world.IsTradeSessionNative(session) || session.Field48 == nil || session.Field52 == nil || session.Field48 == session.Field52 {
+	if !world.IsTradeSessionNative(session) || session.FirstGoldOffer == nil || session.SecondGoldOffer == nil || session.FirstGoldOffer == session.SecondGoldOffer {
 		t.Fatal("session and its two private Gold objects")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
-		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(session), unsafe.Pointer(session.Field48), unsafe.Pointer(session.Field52)} {
+		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(session), unsafe.Pointer(session.FirstGoldOffer), unsafe.Pointer(session.SecondGoldOffer)} {
 			if uintptr(ptr) <= 0xffffffff {
 				t.Fatalf("fixture did not exercise the full address of %p", ptr)
 			}
@@ -120,13 +120,13 @@ func checkShopConstructorSession(t *testing.T, world *server.Server, session *se
 
 func checkShopConstructorStock(t *testing.T, session *server.TradeSession, typeIndex uint16, count int) {
 	t.Helper()
-	node := session.Field20
+	node := session.ShopItems
 	var previous *server.TradeItem
 	for i := 0; i < count; i++ {
-		if node == nil || node.Item0.TypeInd != typeIndex || node.Cost4 != 27 || node.Field12 != previous {
+		if node == nil || node.Item.TypeInd != typeIndex || node.Cost != 27 || node.Prev != previous {
 			t.Fatalf("invalid stock node %d of %d", i, count)
 		}
-		previous, node = node, node.Field8
+		previous, node = node, node.Next
 	}
 	if node != nil {
 		t.Fatalf("stock contains more than %d nodes", count)

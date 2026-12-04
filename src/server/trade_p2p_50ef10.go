@@ -28,16 +28,16 @@ func (s *Server) SendTradeStartNative50F1A0(recipient *Object, session *TradeSes
 }
 
 func (s *Server) tradeStartPacket50F1A0(recipient *Object, session *TradeSession) [TradeP2PStartPacketSize50F1A0]byte {
-	other := session.Field12
-	if recipient != session.Field8 {
-		other = session.Field8
+	other := session.SecondTrader
+	if recipient != session.FirstTrader {
+		other = session.FirstTrader
 	}
 	var name string
 	if other.Class().Has(object.ClassPlayer) {
 		name = other.UpdateDataPlayer().Player.Name()
 	} else {
 		// Both original object-name branches resolve the second participant.
-		name = s.ShopObjectName4E39F0(session.Field12)
+		name = s.ShopObjectName4E39F0(session.SecondTrader)
 	}
 	return BuildTradeP2PStartPacket50F1A0(name)
 }
@@ -89,14 +89,14 @@ func BuildTradeP2PStatusPacket50F720(session *TradeSession, recipient *Object) [
 	if session == nil {
 		return packet
 	}
-	if session.Field24 != 0 {
+	if session.FirstAccepted != 0 {
 		packet[2] = 1
-		if session.Field8 != recipient {
+		if session.FirstTrader != recipient {
 			packet[2] = 2
 		}
 	}
-	if session.Field28 != 0 {
-		if session.Field12 == recipient {
+	if session.SecondAccepted != 0 {
+		if session.SecondTrader == recipient {
 			packet[2] |= 1
 		} else {
 			packet[2] |= 2
@@ -117,18 +117,18 @@ func BuildTradeP2PBalancePacket50FA00(session *TradeSession, recipient *Object) 
 	if session == nil {
 		return packet
 	}
-	if session.Field8 == recipient {
-		binary.LittleEndian.PutUint32(packet[2:6], tradeP2PGoldAmount50FA00(session.Field48))
-		if !session.Field12.Class().Has(object.ClassPlayer) {
-			binary.LittleEndian.PutUint32(packet[6:10], session.Field44-session.Field40)
+	if session.FirstTrader == recipient {
+		binary.LittleEndian.PutUint32(packet[2:6], tradeP2PGoldAmount50FA00(session.FirstGoldOffer))
+		if !session.SecondTrader.Class().Has(object.ClassPlayer) {
+			binary.LittleEndian.PutUint32(packet[6:10], session.SecondOfferTotal-session.FirstOfferTotal)
 		}
-		binary.LittleEndian.PutUint32(packet[10:14], tradeP2PGoldAmount50FA00(session.Field52))
-	} else if session.Field12 == recipient {
-		binary.LittleEndian.PutUint32(packet[2:6], tradeP2PGoldAmount50FA00(session.Field52))
-		if !session.Field8.Class().Has(object.ClassPlayer) {
-			binary.LittleEndian.PutUint32(packet[6:10], session.Field40-session.Field44)
+		binary.LittleEndian.PutUint32(packet[10:14], tradeP2PGoldAmount50FA00(session.SecondGoldOffer))
+	} else if session.SecondTrader == recipient {
+		binary.LittleEndian.PutUint32(packet[2:6], tradeP2PGoldAmount50FA00(session.SecondGoldOffer))
+		if !session.FirstTrader.Class().Has(object.ClassPlayer) {
+			binary.LittleEndian.PutUint32(packet[6:10], session.FirstOfferTotal-session.SecondOfferTotal)
 		}
-		binary.LittleEndian.PutUint32(packet[10:14], tradeP2PGoldAmount50FA00(session.Field48))
+		binary.LittleEndian.PutUint32(packet[10:14], tradeP2PGoldAmount50FA00(session.FirstGoldOffer))
 	}
 	return packet
 }
@@ -206,25 +206,25 @@ func (s *Server) StartTradeNative50EF10(
 	freezeShopPlayer func(*Object),
 ) (*TradeSession, TradeP2PStartResult50EF10) {
 	session, result := s.startTradeNative50EF10(starter, other, frame, openShop, func(recipient *Object, session *TradeSession) {
-		if session.Field16 != 0 {
+		if session.ShopMode != 0 {
 			s.SendShopStartNative50F0F0(session)
 		} else {
 			s.SendTradeStartNative50F1A0(recipient, session)
 		}
 	})
-	if session == nil || session.Field16 == 0 {
+	if session == nil || session.ShopMode == 0 {
 		return session, result
 	}
 	owner := s.tradeNative.sessions[session]
-	player := session.Field8
+	player := session.FirstTrader
 	if !player.Class().Has(object.ClassPlayer) {
-		player = session.Field12
+		player = session.SecondTrader
 	}
 	s.SendShopItemsNative50F280(player, session)
 	if s.tradeNative.sessions[session] != owner {
 		return nil, result
 	}
-	if session.Field16 != 0 && freezeShopPlayer != nil {
+	if session.ShopMode != 0 && freezeShopPlayer != nil {
 		freezeShopPlayer(player)
 		if s.tradeNative.sessions[session] != owner {
 			return nil, result
@@ -254,7 +254,7 @@ func (s *Server) startTradeNative50EF10(
 		// participant already attached to this session. Only a different
 		// target produces StarterAlreadyTrading feedback.
 		// On PE32, an existing slot can also refer to a legacy pool session.
-		if (s.IsTradeSessionNative(active) || unsafe.Sizeof(uintptr(0)) == 4) && active.Field12 == other {
+		if (s.IsTradeSessionNative(active) || unsafe.Sizeof(uintptr(0)) == 4) && active.SecondTrader == other {
 			return nil, TradeP2PStartSamePartner50EF10
 		}
 		return nil, TradeP2PStartStarterBusy50EF10
@@ -275,14 +275,14 @@ func (s *Server) startTradeNative50EF10(
 		session = openShop(player, merchant)
 	} else {
 		session = s.NewTradeSessionNative50E870()
-		session.Field8, session.Field12 = starter, other
+		session.FirstTrader, session.SecondTrader = starter, other
 	}
 	owner := s.tradeNative.sessions[session]
 	if owner == nil {
 		return nil, TradeP2PStartInvalid50EF10
 	}
-	session.Field0 = 1
-	session.Field4 = frame
+	session.Active = 1
+	session.StartFrame = frame
 	if starterUpdate != nil {
 		starterUpdate.Trade70 = session
 	}
@@ -308,7 +308,7 @@ func (s *Server) nativeP2PSession50F3A0(session *TradeSession) (*nativeTradeSess
 		return nil, false
 	}
 	state, ok := s.tradeNative.sessions[session]
-	if !ok || session.Field16 != 0 {
+	if !ok || session.ShopMode != 0 {
 		return nil, false
 	}
 	return state, true
@@ -344,9 +344,9 @@ func tradeP2PReturnList50F3A0(owner *Object, head *TradeItem, runtime TradeP2PRu
 	if runtime.PutInventory == nil {
 		return
 	}
-	for node := head; node != nil; node = node.Field8 {
-		if node.Item0 != nil {
-			runtime.PutInventory(owner, node.Item0)
+	for node := head; node != nil; node = node.Next {
+		if node.Item != nil {
+			runtime.PutInventory(owner, node.Item)
 		}
 	}
 }
@@ -366,10 +366,10 @@ func (s *Server) CancelP2PTradeNative50F3A0(session *TradeSession, runtime Trade
 	if !ok {
 		return false
 	}
-	tradeP2PReturnList50F3A0(session.Field8, session.Field32, runtime)
-	tradeP2PAddGold50F3A0(session.Field8, session.Field48, runtime)
-	tradeP2PReturnList50F3A0(session.Field12, session.Field36, runtime)
-	tradeP2PAddGold50F3A0(session.Field12, session.Field52, runtime)
+	tradeP2PReturnList50F3A0(session.FirstTrader, session.FirstOffer, runtime)
+	tradeP2PAddGold50F3A0(session.FirstTrader, session.FirstGoldOffer, runtime)
+	tradeP2PReturnList50F3A0(session.SecondTrader, session.SecondOffer, runtime)
+	tradeP2PAddGold50F3A0(session.SecondTrader, session.SecondGoldOffer, runtime)
 	return s.closeTradeNative50F3A0(session, state, runtime)
 }
 
@@ -378,15 +378,15 @@ func (s *Server) closeTradeNative50F3A0(session *TradeSession, state *nativeTrad
 		return false
 	}
 	closePacket := BuildTradeP2PClosePacket50F450()
-	for _, participant := range [...]*Object{session.Field8, session.Field12} {
+	for _, participant := range [...]*Object{session.FirstTrader, session.SecondTrader} {
 		tradeP2PSendClose50F450(runtime, participant, closePacket[:])
 		if s.tradeNative.sessions[session] != state {
 			return false
 		}
 	}
-	tradeP2PClearPlayer50F490(session, session.Field8)
-	tradeP2PClearPlayer50F490(session, session.Field12)
-	session.Field0 = 0
+	tradeP2PClearPlayer50F490(session, session.FirstTrader)
+	tradeP2PClearPlayer50F490(session, session.SecondTrader)
+	session.Active = 0
 	return s.ReleaseTradeSessionNative510000(session)
 }
 
@@ -398,11 +398,11 @@ func TradeOfferItemAllowed50FD60(head *TradeItem, item *Object) bool {
 	}
 	var types [4]uint16
 	unique := 0
-	for node := head; node != nil; node = node.Field8 {
-		if node.Item0 == nil || node.Item0.TypeInd == 0 {
+	for node := head; node != nil; node = node.Next {
+		if node.Item == nil || node.Item.TypeInd == 0 {
 			continue
 		}
-		typeInd := node.Item0.TypeInd
+		typeInd := node.Item.TypeInd
 		if slices.Contains(types[:unique], typeInd) {
 			continue
 		}
@@ -417,18 +417,18 @@ func TradeOfferItemAllowed50FD60(head *TradeItem, item *Object) bool {
 }
 
 func resetTradeOfferApproval(session *TradeSession) {
-	session.Field24, session.Field28 = 0, 0
-	firstPlayer := session.Field8.Class().Has(object.ClassPlayer)
-	if !firstPlayer && session.Field40 <= session.Field44 {
-		session.Field24 = 1
+	session.FirstAccepted, session.SecondAccepted = 0, 0
+	firstPlayer := session.FirstTrader.Class().Has(object.ClassPlayer)
+	if !firstPlayer && session.FirstOfferTotal <= session.SecondOfferTotal {
+		session.FirstAccepted = 1
 	}
-	if firstPlayer && !session.Field12.Class().Has(object.ClassPlayer) && session.Field44 <= session.Field40 {
-		session.Field28 = 1
+	if firstPlayer && !session.SecondTrader.Class().Has(object.ClassPlayer) && session.SecondOfferTotal <= session.FirstOfferTotal {
+		session.SecondAccepted = 1
 	}
 }
 
 func (s *Server) notifyTradeOfferChange(session *TradeSession, state *nativeTradeSessionAllocation, runtime TradeP2PRuntime50F3A0, update func(*Object) []byte) bool {
-	for _, recipient := range [...]*Object{session.Field8, session.Field12} {
+	for _, recipient := range [...]*Object{session.FirstTrader, session.SecondTrader} {
 		balance := BuildTradeP2PBalancePacket50FA00(session, recipient)
 		tradeP2PSend50F3A0(runtime, recipient, balance[:])
 		if s.tradeNative.sessions[session] != state {
@@ -474,10 +474,10 @@ func (s *Server) AddTradeOfferNative50F820(
 	}
 	var head **TradeItem
 	switch offeringPlayer {
-	case session.Field8:
-		head = &session.Field32
-	case session.Field12:
-		head = &session.Field36
+	case session.FirstTrader:
+		head = &session.FirstOffer
+	case session.SecondTrader:
+		head = &session.SecondOffer
 	default:
 		return false
 	}
@@ -490,9 +490,9 @@ func (s *Server) AddTradeOfferNative50F820(
 	}
 	cost := uint32(price)
 	node, freeNode := serverNativeNew(s.tradeNative.highAddresses, TradeItem{})
-	node.Item0, node.Cost4, node.Field8 = item, cost, *head
-	if node.Field8 != nil {
-		node.Field8.Field12 = node
+	node.Item, node.Cost, node.Next = item, cost, *head
+	if node.Next != nil {
+		node.Next.Prev = node
 	}
 	*head = node
 	state.items[node] = nativeTradeItemAllocation{freeNode: freeNode}
@@ -510,8 +510,8 @@ func (s *Server) AddTradeOfferNative50F820(
 }
 
 func tradeP2PFindOffer50FFE0(head *TradeItem, netCode uint32) *TradeItem {
-	for node := head; node != nil; node = node.Field8 {
-		if node.Item0 != nil && node.Item0.NetCode == netCode {
+	for node := head; node != nil; node = node.Next {
+		if node.Item != nil && node.Item.NetCode == netCode {
 			return node
 		}
 	}
@@ -538,16 +538,16 @@ func (s *Server) RemoveTradeOfferNative50FE20(session *TradeSession, netCode uin
 	if state == nil {
 		return false
 	}
-	head, owner := &session.Field32, session.Field8
+	head, owner := &session.FirstOffer, session.FirstTrader
 	node := tradeP2PFindOffer50FFE0(*head, netCode)
 	if node == nil {
-		head, owner = &session.Field36, session.Field12
+		head, owner = &session.SecondOffer, session.SecondTrader
 		node = tradeP2PFindOffer50FFE0(*head, netCode)
 	}
 	if _, live := state.items[node]; !live || owner == nil {
 		return false
 	}
-	item := node.Item0
+	item := node.Item
 	s.transferTradeItem50F790(session, owner, item, runtime)
 	if s.tradeNative.sessions[session] != state {
 		return false
@@ -556,14 +556,14 @@ func (s *Server) RemoveTradeOfferNative50FE20(session *TradeSession, netCode uin
 	if !live {
 		return false
 	}
-	if node.Field8 != nil {
-		node.Field8.Field12 = node.Field12
+	if node.Next != nil {
+		node.Next.Prev = node.Prev
 	}
-	if node.Field12 != nil {
-		node.Field12.Field8 = node.Field8
+	if node.Prev != nil {
+		node.Prev.Next = node.Next
 	}
 	if *head == node {
-		*head = node.Field8
+		*head = node.Next
 	}
 	// The node stays allocated through the removal notifications. If a
 	// callback releases the session, its allocation owns the cleanup.
@@ -594,9 +594,9 @@ func (s *Server) transferTradeItem50F790(session *TradeSession, recipient, item 
 		return
 	}
 	if stock := s.AddShopItemNative50EE00(session, item); stock != nil {
-		player := session.Field8
+		player := session.FirstTrader
 		if !player.Class().Has(object.ClassPlayer) {
-			player = session.Field12
+			player = session.SecondTrader
 		}
 		if _, _, ok := tradeP2PPlayer50EF10(player); ok {
 			s.SendShopItemNative50F2B0(player, stock)
@@ -611,11 +611,11 @@ func (s *Server) TransferTradeOfferNative50F790(session *TradeSession, recipient
 	if state == nil || recipient == nil {
 		return false
 	}
-	for node := head; node != nil; node = node.Field8 {
+	for node := head; node != nil; node = node.Next {
 		if _, live := state.items[node]; !live {
 			return false
 		}
-		s.transferTradeItem50F790(session, recipient, node.Item0, runtime)
+		s.transferTradeItem50F790(session, recipient, node.Item, runtime)
 		// Inventory and packet callbacks can release the session or this node.
 		if s.tradeNative.sessions[session] != state {
 			return false
@@ -636,7 +636,7 @@ func (s *Server) AcceptP2PTradeNative50F5A0(
 	if _, ok := s.nativeP2PSession50F3A0(session); !ok {
 		return false
 	}
-	if acceptingPlayer != session.Field8 && acceptingPlayer != session.Field12 {
+	if acceptingPlayer != session.FirstTrader && acceptingPlayer != session.SecondTrader {
 		return false
 	}
 	return s.AcceptTradeNative50F5A0(session, acceptingPlayer, runtime)
@@ -649,29 +649,29 @@ func (s *Server) AcceptTradeNative50F5A0(session *TradeSession, acceptingPlayer 
 	if state == nil || acceptingPlayer == nil {
 		return false
 	}
-	if session.Field8 == acceptingPlayer {
-		session.Field24 = 1
-	} else if session.Field12 == acceptingPlayer {
-		session.Field28 = 1
+	if session.FirstTrader == acceptingPlayer {
+		session.FirstAccepted = 1
+	} else if session.SecondTrader == acceptingPlayer {
+		session.SecondAccepted = 1
 	}
-	for _, recipient := range [...]*Object{session.Field8, session.Field12} {
+	for _, recipient := range [...]*Object{session.FirstTrader, session.SecondTrader} {
 		status := BuildTradeP2PStatusPacket50F720(session, recipient)
 		tradeP2PSend50F3A0(runtime, recipient, status[:])
 		if s.tradeNative.sessions[session] != state {
 			return false
 		}
 	}
-	if session.Field24 != 1 || session.Field28 != 1 {
+	if session.FirstAccepted != 1 || session.SecondAccepted != 1 {
 		return true
 	}
-	if !s.TransferTradeOfferNative50F790(session, session.Field12, session.Field32, runtime) ||
-		!s.TransferTradeOfferNative50F790(session, session.Field8, session.Field36, runtime) {
+	if !s.TransferTradeOfferNative50F790(session, session.SecondTrader, session.FirstOffer, runtime) ||
+		!s.TransferTradeOfferNative50F790(session, session.FirstTrader, session.SecondOffer, runtime) {
 		return false
 	}
 	for _, offer := range [...]struct {
 		recipient *Object
 		gold      *Object
-	}{{session.Field12, session.Field48}, {session.Field8, session.Field52}} {
+	}{{session.SecondTrader, session.FirstGoldOffer}, {session.FirstTrader, session.SecondGoldOffer}} {
 		if runtime.AddGold != nil && offer.recipient.Class().Has(object.ClassPlayer) && offer.gold != nil && offer.gold.InitData != nil {
 			runtime.AddGold(offer.recipient, offer.gold.InitDataGold().Amount)
 			if s.tradeNative.sessions[session] != state {
@@ -679,22 +679,22 @@ func (s *Server) AcceptTradeNative50F5A0(session *TradeSession, acceptingPlayer 
 			}
 		}
 	}
-	state.releaseItemList(session.Field32, false)
-	session.Field32 = nil
-	state.releaseItemList(session.Field36, false)
-	session.Field36 = nil
-	if session.Field48 != nil && session.Field48.InitData != nil {
-		session.Field48.InitDataGold().Amount = 0
+	state.releaseItemList(session.FirstOffer, false)
+	session.FirstOffer = nil
+	state.releaseItemList(session.SecondOffer, false)
+	session.SecondOffer = nil
+	if session.FirstGoldOffer != nil && session.FirstGoldOffer.InitData != nil {
+		session.FirstGoldOffer.InitDataGold().Amount = 0
 	}
-	if session.Field52 != nil && session.Field52.InitData != nil {
-		session.Field52.InitDataGold().Amount = 0
+	if session.SecondGoldOffer != nil && session.SecondGoldOffer.InitData != nil {
+		session.SecondGoldOffer.InitDataGold().Amount = 0
 	}
-	session.Field40 = 0
-	session.Field44 = 0
-	if session.Field16 == 1 {
-		player := session.Field8
+	session.FirstOfferTotal = 0
+	session.SecondOfferTotal = 0
+	if session.ShopMode == 1 {
+		player := session.FirstTrader
 		if !player.Class().Has(object.ClassPlayer) {
-			player = session.Field12
+			player = session.SecondTrader
 		}
 		packet := BuildTradeContinuePacket50F6E0()
 		tradeP2PSend50F3A0(runtime, player, packet[:])

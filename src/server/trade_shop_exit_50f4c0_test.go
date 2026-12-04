@@ -87,7 +87,7 @@ func checkShopExitOriginal50F4C0(t *testing.T, row originalShopExitCase) {
 	defer s.tradeNative.close()
 	session := s.newTradeSessionNative50E870(nil)
 	other := s.newTradeSessionNative50E870(nil)
-	session.Field0 = 0x1178ac
+	session.Active = 0x1178ac
 	role := func(name *string) *TradeSession {
 		if name == nil {
 			return nil
@@ -111,7 +111,7 @@ func checkShopExitOriginal50F4C0(t *testing.T, row originalShopExitCase) {
 		}
 		actors[i], updates[i] = shopExitActorFixture(t, class, in.PlayerIndices[i], role(in.OldLinks[i]))
 	}
-	session.Field8, session.Field12 = actors[0], actors[1]
+	session.FirstTrader, session.SecondTrader = actors[0], actors[1]
 	expectedSlots := [questShopSessionSlots50E8F0]*TradeSession{}
 	for i := range expectedSlots {
 		if i%2 == 0 {
@@ -123,7 +123,7 @@ func checkShopExitOriginal50F4C0(t *testing.T, row originalShopExitCase) {
 	unfreeze := func(unit *Object, argument int) {
 		frozen++
 		if want.Events[0].Kind != "unfreeze" || unit != actors[want.Events[0].Party] || argument != want.Events[0].Argument ||
-			session.Field0 != want.Status || frozen != 1 || sent != 0 {
+			session.Active != want.Status || frozen != 1 || sent != 0 {
 			t.Fatal("unfreeze order or participant")
 		}
 		for i, update := range updates {
@@ -184,7 +184,7 @@ func TestShopExitKeepsReplacementSession50F4C0(t *testing.T) {
 	session := s.newTradeSessionNative50E870(nil)
 	original := s.tradeNative.sessions[session]
 	unit, update := shopExitActorFixture(t, object.ClassPlayer, 3, session)
-	session.Field8 = unit
+	session.FirstTrader = unit
 	replacement := &nativeTradeSessionAllocation{freeSession: original.freeSession, items: original.items}
 	s.NetSendPacketXxx = func(_ int, _ []byte, _ *Object, _, _ int) int {
 		s.tradeNative.sessions[session] = replacement

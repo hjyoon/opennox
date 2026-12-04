@@ -176,12 +176,12 @@ func checkShopPriceNativeCase(t *testing.T, route int, row shopPriceNativeCase, 
 		merchant.InitData = unsafe.Pointer(game4ConsumerValue(t, server.ShopkeeperInitData{
 			BuyMultiplier: in.BuyMultiplier, SellMultiplier: in.SellMultiplier,
 		}))
-		session = game4ConsumerValue(t, server.TradeSession{Field8: player, Field12: merchant})
+		session = game4ConsumerValue(t, server.TradeSession{FirstTrader: player, SecondTrader: merchant})
 		if in.Session != "empty" {
-			session.Field16 = 1
+			session.ShopMode = 1
 		}
 		if in.Session == "first_shop" {
-			session.Field8, session.Field12 = merchant, player
+			session.FirstTrader, session.SecondTrader = merchant, player
 		}
 	}
 	before := *item

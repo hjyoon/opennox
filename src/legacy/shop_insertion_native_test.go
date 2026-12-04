@@ -52,8 +52,8 @@ func TestShopInsertionNativeCABI50EE00(t *testing.T) {
 					world.Objs.FreeObject(item)
 					t.Fatalf("insert cost %d", cost)
 				}
-				if node.Item0 != item || node.Cost4 != cost {
-					t.Fatalf("node item %p, cost %d, want %p %d", node.Item0, node.Cost4, item, cost)
+				if node.Item != item || node.Cost != cost {
+					t.Fatalf("node item %p, cost %d, want %p %d", node.Item, node.Cost, item, cost)
 				}
 				if unsafe.Sizeof(uintptr(0)) == 8 {
 					for _, p := range []unsafe.Pointer{unsafe.Pointer(session), unsafe.Pointer(node), unsafe.Pointer(item)} {
@@ -64,17 +64,17 @@ func TestShopInsertionNativeCABI50EE00(t *testing.T) {
 				}
 				nodes[i] = node
 			}
-			previous, head := (*server.TradeItem)(nil), session.Field20
+			previous, head := (*server.TradeItem)(nil), session.ShopItems
 			for _, i := range []int{1, 3, 2, 0, 4} {
-				if head != nodes[i] || head.Field12 != previous {
+				if head != nodes[i] || head.Prev != previous {
 					t.Fatalf("bad insertion order, linked node %p, want %p", head, nodes[i])
 				}
-				previous, head = head, head.Field8
+				previous, head = head, head.Next
 			}
 			if head != nil {
 				t.Fatal("additional linked node")
 			}
-			if node := shopInsertionFixtureCall(route, session, nil); node != nil || session.Field20 != nodes[1] {
+			if node := shopInsertionFixtureCall(route, session, nil); node != nil || session.ShopItems != nodes[1] {
 				t.Fatal("nil item changed stock")
 			}
 		})
@@ -109,15 +109,15 @@ func TestShopInsertionPE32PoolOwnership50EE00(t *testing.T) {
 	}
 	first := shopInsertionFixtureCall(0, session, objects[0])
 	second := shopInsertionFixtureCall(1, session, objects[1])
-	if first == nil || second == nil || first.Cost4 != 30 || second.Cost4 != 12 ||
-		first.Item0 != objects[0] || second.Item0 != objects[1] {
+	if first == nil || second == nil || first.Cost != 30 || second.Cost != 12 ||
+		first.Item != objects[0] || second.Item != objects[1] {
 		t.Fatalf("legacy pool insertion returned %p and %p", first, second)
 	}
-	if session.Field20 != second || second.Field8 != first || first.Field12 != second || first.Field8 != nil {
+	if session.ShopItems != second || second.Next != first || first.Prev != second || first.Next != nil {
 		t.Fatal("incorrect legacy list links")
 	}
-	if last := shopInsertionFixtureCall(0, session, objects[2]); last != nil || session.Field20 != second ||
-		second.Field8 != first || first.Field8 != nil {
+	if last := shopInsertionFixtureCall(0, session, objects[2]); last != nil || session.ShopItems != second ||
+		second.Next != first || first.Next != nil {
 		t.Fatal("exhausted legacy pool changed stock")
 	}
 	if world.IsTradeSessionNative(session) {

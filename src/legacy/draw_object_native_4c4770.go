@@ -59,7 +59,7 @@ func drawObjectLight4C4770(dr *client.Drawable) *[9]byte {
 		light = memmap.PtrOff(0x587000, 185472)
 	} else {
 		raw := dr.Pos()
-		dst := GetClient().Sub469920(image.Pt(int(int32(raw.X)), int(int32(raw.Y))))
+		dst := GetClient().SampleWorldLight_469920(image.Pt(int(int32(raw.X)), int(int32(raw.Y))))
 		light = unsafe.Pointer(&dst[0])
 	}
 	return (*[9]byte)(light)

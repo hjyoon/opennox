@@ -28,7 +28,7 @@ type Client interface {
 	ClipWallSegmentToSight_4C42A0(start, end image.Point, left *int, right *int) int32
 	SightScanlineIntersects_4C5630(left int, right int, row int) int
 	Nox_video_drawAnimatedImageOrCursorAt(ref *ImageRef, pos image.Point)
-	Sub469920(p image.Point) []uint32
+	SampleWorldLight_469920(p image.Point) []uint32
 	Nox_video_stopAllFades44E040()
 	GameAddStateCode(code gui.StateID)
 	GameGetStateCode() gui.StateID

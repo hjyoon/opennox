@@ -4960,12 +4960,12 @@ func (sc *e2eScenario) AssertColorLightRenderedAndCleanup(name string) {
 		if !e2eRebuildClientLightGrid(vp) {
 			return
 		}
-		without := noxClient.tiles.nox_arr2_853BC0
+		without := noxClient.tiles.lightGrid_853BC0
 		dr.ObjFlags = flags
 		if !e2eRebuildClientLightGrid(vp) {
 			return
 		}
-		with := noxClient.tiles.nox_arr2_853BC0
+		with := noxClient.tiles.lightGrid_853BC0
 		gridCells, maxRedDelta := 0, 0
 		for x := 0; x < lightGridW; x++ {
 			for y := 0; y < lightGridH; y++ {

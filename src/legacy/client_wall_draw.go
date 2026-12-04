@@ -61,12 +61,12 @@ func Nox_xxx_drawWalls_473C10(view *noxrender.Viewport, wall *server.Wall) {
 	var inset int32 = 50
 	if gradient {
 		from, to := clientWallLightEndpoints(grid, shape)
-		copy(firstColor[:], GetClient().Sub469920(from))
+		copy(firstColor[:], GetClient().SampleWorldLight_469920(from))
 		first = firstColor[:]
-		last = GetClient().Sub469920(to)
+		last = GetClient().SampleWorldLight_469920(to)
 		inset = 51
 	} else {
-		first = GetClient().Sub469920(grid.Add(image.Pt(11, 11)))
+		first = GetClient().SampleWorldLight_469920(grid.Add(image.Pt(11, 11)))
 	}
 	offset := definition.DrawOffset(int(spriteShape), variation, int(variant))
 	x += int32(offset.X) - inset

@@ -433,7 +433,7 @@ func sub_484C60(a1 C.float) int32 {
 
 //export sub_469920
 func sub_469920(p *C.nox_point) *C.char {
-	dst := GetClient().Sub469920(AsPoint(unsafe.Pointer(p)))
+	dst := GetClient().SampleWorldLight_469920(AsPoint(unsafe.Pointer(p)))
 	return (*C.char)(unsafe.Pointer(&dst[0]))
 }
 

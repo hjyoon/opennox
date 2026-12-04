@@ -63,7 +63,7 @@ func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
 	return out
 }
 
-func (c *Client) sub4745F0(vp *noxrender.Viewport) {
+func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 	for _, dr := range c.DrawableList2 {
 		c.drawCreatureBackEffects(vp, dr)
 		if !c.DrawableInSight_4984B0(dr) {
@@ -214,12 +214,12 @@ func (c *Client) nox_xxx_clientDrawAll_436100_draw() {
 	}
 }
 
-func (c *Client) sub_468F80(vp *noxrender.Viewport) {
+func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
 	// TODO: values here are similar to lightGridW and lightGridH
-	c.tiles.noxTilesGpx = (2*common.GridStep)*((int(vp.World.Min.X)+11)/(2*common.GridStep)-1) - 11
-	c.tiles.noxTilesGpy = (2*common.GridStep)*((int(vp.World.Min.Y)+11)/(2*common.GridStep)) - 57
-	legacy.Set_dword_5d4594_2650676(c.tiles.noxTilesGpx)
-	legacy.Set_dword_5d4594_2650680(c.tiles.noxTilesGpy)
+	c.tiles.lightGridOriginX_85B7C8 = (2*common.GridStep)*((int(vp.World.Min.X)+11)/(2*common.GridStep)-1) - 11
+	c.tiles.lightGridOriginY_85B7CC = (2*common.GridStep)*((int(vp.World.Min.Y)+11)/(2*common.GridStep)) - 57
+	legacy.SetLightGridOriginX_85B7C8(c.tiles.lightGridOriginX_85B7C8)
+	legacy.SetLightGridOriginY_85B7CC(c.tiles.lightGridOriginY_85B7CC)
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
 		c.tiles.resetLightGrid(noxrender.RGB{R: 255 << 16, G: 255 << 16, B: 255 << 16})
 		return
@@ -235,7 +235,7 @@ func (c *Client) sub_468F80(vp *noxrender.Viewport) {
 		Min: vp.World.Min.Sub(padd),
 		Max: vp.World.Min.Add(vp.Size).Add(padd),
 	}
-	c.Objs.EachInRect(rect, c.nox_xxx_cliLight16_469140)
+	c.Objs.EachInRect(rect, c.addDrawableLight_469140)
 }
 
 func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
@@ -269,12 +269,12 @@ func (c *Client) nox_xxx_drawAllMB_475810_draw(vp *noxrender.Viewport) {
 		c.GUI.ValYYY = 1
 		return
 	}
-	c.sub_468F80(vp)
+	c.updateVisibleLightGrid_468F80(vp)
 	v10 := legacy.Nox_xxx_drawAllMB_475810_draw_B(vp) != 0
 	c.sub_4765F0(vp)
 	c.sub_4754F0(vp)
 	if v10 {
-		c.nox_xxx_tileDrawMB_481C20(vp)
+		c.drawFloor_481C20(vp)
 		c.drawOutsideSightScanlines_4C5500(vp)
 	} else {
 		r.ClearScreen(color.Black)
@@ -692,8 +692,8 @@ func (c *Client) nox_xxx_drawAllMB_475810_draw_A(vp *noxrender.Viewport) {
 }
 
 const (
-	dword_587000_142328 = 0x40000
-	dword_587000_142316 = 0x40000
+	radialLightBias_5A9BF8 = 0x40000
+	coneLightBias_5A9BEC   = 0x40000
 )
 
 func (c *Client) drawableUpdateLight(dr *client.Drawable) bool {
@@ -722,7 +722,7 @@ func (c *Client) drawableUpdateLight(dr *client.Drawable) bool {
 	return true
 }
 
-func (c *Client) nox_xxx_cliLight16_469140(dr *client.Drawable) {
+func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	if !(c.drawableUpdateLight(dr) || dr.Class()&0x80000 != 0 && dr.Flags()&0x1000000 != 0 && dr.LightIntensityRad > 0 && dr.Flags()&0x4 != 0) {
 		return
 	}
@@ -743,9 +743,9 @@ func (c *Client) nox_xxx_cliLight16_469140(dr *client.Drawable) {
 		intens2 = max
 	}
 	pos := dr.Pos()
-	xx := pos.X - c.tiles.noxTilesGpx
-	yy := pos.Y - c.tiles.noxTilesGpy
-	a4 := image.Pt(xx, yy)
+	xx := pos.X - c.tiles.lightGridOriginX_85B7C8
+	yy := pos.Y - c.tiles.lightGridOriginY_85B7CC
+	gridOffset := image.Pt(xx, yy)
 	if dr.Field_42 == 0xFFFF {
 		dlimit := rad * rad
 
@@ -769,7 +769,7 @@ func (c *Client) nox_xxx_cliLight16_469140(dr *client.Drawable) {
 			ymax = lightGridH - 1
 		}
 
-		v36 := (intens >> 16) * (intens >> 16)
+		intensitySquared := (intens >> 16) * (intens >> 16)
 		for y := ymin; y <= ymax; y++ {
 			dy := yy - common.GridStep*y
 			dy2 := dy * dy
@@ -777,86 +777,86 @@ func (c *Client) nox_xxx_cliLight16_469140(dr *client.Drawable) {
 				dx := xx - common.GridStep*x
 				dx2 := dx * dx
 				if dist := dx2 + dy2; dist <= dlimit {
-					intens3 := sub_4C1C70(intens2+dword_587000_142328, 66*dist*int(memmap.Uint32(0x587000, 142324))/v36+0x10000)
-					if intens3 > dword_587000_142328 {
-						c.sub_4695E0(x, y, dr.LightColor, 8*(intens3-dword_587000_142328), dr.Field_43 != 0)
+					intens3 := divFixed16_4C1C70(intens2+radialLightBias_5A9BF8, 66*dist*int(memmap.Uint32(0x587000, 142324))/intensitySquared+0x10000)
+					if intens3 > radialLightBias_5A9BF8 {
+						c.accumulateLightCell_4695E0(x, y, dr.LightColor, 8*(intens3-radialLightBias_5A9BF8), dr.Field_43 != 0)
 					}
-					xx = a4.X
-					yy = a4.Y
+					xx = gridOffset.X
+					yy = gridOffset.Y
 				}
 			}
 		}
 	} else {
-		a1 := image.Pt(
+		coneOrigin := image.Pt(
 			(xx<<16)/common.GridStep,
 			(yy<<16)/common.GridStep,
 		)
-		v19 := (rad << 16) / common.GridStep
-		v22 := sub_4C1C60(v19, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(uint16(dr.LightDir+0x4000)>>4))))
-		v23 := sub_4C1C60(v19, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(uint16(dr.LightDir)>>4))))
+		radiusFixed := (rad << 16) / common.GridStep
+		axisDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(uint16(dr.LightDir+0x4000)>>4))))
+		axisDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(uint16(dr.LightDir)>>4))))
 
-		v22b := uint16(dr.LightDir) + uint16(dr.LightPenumbra)
-		a3 := a1.Add(image.Pt(v22, v23))
-		v44 := sub_4C1C60(v19, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr((v22b+0x4000)>>4))))
-		v24 := sub_4C1C60(v19, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(v22b>>4))))
+		edgeAngle := uint16(dr.LightDir) + uint16(dr.LightPenumbra)
+		axisEnd := coneOrigin.Add(image.Pt(axisDX, axisDY))
+		firstEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr((edgeAngle+0x4000)>>4))))
+		firstEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(edgeAngle>>4))))
 
-		v22b = uint16(dr.LightDir) + uint16(dr.LightPenumbra)
-		a2 := a1.Add(image.Pt(v44, v24))
-		v45 := sub_4C1C60(v19, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr((v22b+0x4000)>>4))))
-		v25 := sub_4C1C60(v19, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(v22b>>4))))
+		edgeAngle = uint16(dr.LightDir) + uint16(dr.LightPenumbra)
+		firstEdgeEnd := coneOrigin.Add(image.Pt(firstEdgeDX, firstEdgeDY))
+		secondEdgeDX := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr((edgeAngle+0x4000)>>4))))
+		secondEdgeDY := mulFixed16_4C1C60(radiusFixed, 16*int(memmap.Uint32(0x85B3FC, 12260+4*uintptr(edgeAngle>>4))))
 
-		v42 := a1.Add(image.Pt(v45, v25))
-		c.sub_4696B0(a1, a2, a3, a4, intens, dr.LightColor)
-		c.sub_4696B0(a1, a3, v42, a4, intens, dr.LightColor)
+		secondEdgeEnd := coneOrigin.Add(image.Pt(secondEdgeDX, secondEdgeDY))
+		c.rasterizeLightTriangle_4696B0(coneOrigin, firstEdgeEnd, axisEnd, gridOffset, intens, dr.LightColor)
+		c.rasterizeLightTriangle_4696B0(coneOrigin, axisEnd, secondEdgeEnd, gridOffset, intens, dr.LightColor)
 	}
 }
 
-func sub_4C1C60(a1, a2 int) int {
-	return int((int64(a1) * int64(a2)) >> 16)
+func mulFixed16_4C1C60(lhs, rhs int) int {
+	return int((int64(lhs) * int64(rhs)) >> 16)
 }
 
-func (c *Client) sub_4695E0(a1, a2 int, pcl noxrender.RGB, a4 int, flip bool) {
-	v5 := a4
-	if flip {
-		v5 = -a4
+func (c *Client) accumulateLightCell_4695E0(column, row int, lightColor noxrender.RGB, intensity int, subtract bool) {
+	signedIntensity := intensity
+	if subtract {
+		signedIntensity = -intensity
 	}
-	v6 := sub_4C1C60(v5, pcl.R) << 8
-	v7 := sub_4C1C60(v5, pcl.G) << 8
-	v8 := sub_4C1C60(v5, pcl.B) << 8
+	redDelta := mulFixed16_4C1C60(signedIntensity, lightColor.R) << 8
+	greenDelta := mulFixed16_4C1C60(signedIntensity, lightColor.G) << 8
+	blueDelta := mulFixed16_4C1C60(signedIntensity, lightColor.B) << 8
 
-	ptr := &c.tiles.nox_arr2_853BC0[a1][a2]
+	cell := &c.tiles.lightGrid_853BC0[column][row]
 
-	var res noxrender.RGB
-	res.R = v6 + ptr.R
-	res.G = v7 + ptr.G
-	res.B = v8 + ptr.B
+	var mixed noxrender.RGB
+	mixed.R = redDelta + cell.R
+	mixed.G = greenDelta + cell.G
+	mixed.B = blueDelta + cell.B
 
-	if res.R <= 0xFF0000 {
-		if res.R < 0 {
-			res.R = 0
+	if mixed.R <= 0xFF0000 {
+		if mixed.R < 0 {
+			mixed.R = 0
 		}
 	} else {
-		res.R = 0xFF0000
+		mixed.R = 0xFF0000
 	}
-	if res.G <= 0xFF0000 {
-		if res.G < 0 {
-			res.G = 0
+	if mixed.G <= 0xFF0000 {
+		if mixed.G < 0 {
+			mixed.G = 0
 		}
 	} else {
-		res.G = 0xFF0000
+		mixed.G = 0xFF0000
 	}
-	if res.B <= 0xFF0000 {
-		if res.B < 0 {
-			res.B = 0
+	if mixed.B <= 0xFF0000 {
+		if mixed.B < 0 {
+			mixed.B = 0
 		}
 	} else {
-		res.B = 0xFF0000
+		mixed.B = 0xFF0000
 	}
-	*ptr = res
-	c.tiles.dirtyLightCols[a1] = true
+	*cell = mixed
+	c.tiles.dirtyLightCols[column] = true
 }
 
-func (c *Client) nox_xxx_tileDrawMB_481C20(vp *noxrender.Viewport) {
+func (c *Client) drawFloor_481C20(vp *noxrender.Viewport) {
 	legacy.Inc_nox_xxx_waypointCounterMB_587000_154948()
 	dp := vp.ToWorldPos(image.Pt(0, 0))
 	if !nox_client_texturedFloors_154956 && legacy.Get_dword_5d4594_1193156() == 1 {
@@ -872,9 +872,9 @@ func (c *Client) nox_xxx_tileDrawMB_481C20(vp *noxrender.Viewport) {
 	legacy.BeginFloorFrame(vp)
 	defer legacy.EndFloorFrame()
 	if nox_client_texturedFloors_154956 {
-		c.nox_xxx_tileDrawMB_481C20_C_textured(vp, dp)
+		c.drawTexturedFloor_481C20(vp, dp)
 	} else {
-		c.nox_xxx_tileDrawMB_481C20_C_solid(vp, dp)
+		c.drawSolidFloor_481C20(vp, dp)
 	}
 }
 
@@ -1214,165 +1214,165 @@ func (c *Client) ClipWallSegmentToSight_4C42A0(start, end image.Point, left *int
 	}
 }
 
-func (c *Client) nox_xxx_tileDrawMB_481C20_C_solid(vp *noxrender.Viewport, dp image.Point) {
-	c.sub4745F0(vp)
-	y := c.tiles.sightFirstScanline_9569EC
-	if y >= c.tiles.sightLastScanline_973A20 {
+func (c *Client) drawSolidFloor_481C20(vp *noxrender.Viewport, worldOrigin image.Point) {
+	c.drawPreFloorSprites_4745F0(vp)
+	screenY := c.tiles.sightFirstScanline_9569EC
+	if screenY >= c.tiles.sightLastScanline_973A20 {
 		return
 	}
-	v67_4 := dp.Y + y
-	v78a := c.tiles.sightScanlineCrossings_957820[y:]
-	for y < c.tiles.sightLastScanline_973A20 {
-		it := v78a[0].crossings[:]
-		v36 := c.tiles.sightScanlineCrossingCounts_956A00[y]
-		pixrow := noxPixBuffer.img.Row(y)
-		if v36 > 0 {
-			for j := (v36 + 1) / 2; j != 0; j-- {
-				v37 := it[0]
+	worldY := worldOrigin.Y + screenY
+	scanlines := c.tiles.sightScanlineCrossings_957820[screenY:]
+	for screenY < c.tiles.sightLastScanline_973A20 {
+		it := scanlines[0].crossings[:]
+		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenY]
+		pixrow := noxPixBuffer.img.Row(screenY)
+		if crossingCount > 0 {
+			for j := (crossingCount + 1) / 2; j != 0; j-- {
+				spanLeft := it[0]
 				sz := it[1] - it[0]
 				it = it[2:]
-				v39i := (c.tiles.dword_5d4594_3798804/2)*(v67_4+int(legacy.Get_dword_5d4594_3798840())-int(legacy.Get_dword_5d4594_3798824())) + (v37 + dp.X + int(legacy.Get_dword_5d4594_3798836()) - int(legacy.Get_dword_5d4594_3798820()))
-				if v39i >= len(c.tiles.noxTileBuf) {
-					v39i -= len(c.tiles.noxTileBuf)
+				sourceIndex := (c.tiles.dword_5d4594_3798804/2)*(worldY+int(legacy.Get_dword_5d4594_3798840())-int(legacy.Get_dword_5d4594_3798824())) + (spanLeft + worldOrigin.X + int(legacy.Get_dword_5d4594_3798836()) - int(legacy.Get_dword_5d4594_3798820()))
+				if sourceIndex >= len(c.tiles.noxTileBuf) {
+					sourceIndex -= len(c.tiles.noxTileBuf)
 				}
-				src := c.tiles.noxTileBuf[v39i:]
-				dst := pixrow[v37:]
+				src := c.tiles.noxTileBuf[sourceIndex:]
+				dst := pixrow[spanLeft:]
 				if sz < len(c.tiles.noxTileBuf) {
 					copy(dst[:sz], src[:sz])
 				} else {
-					n1 := len(c.tiles.noxTileBuf) - v39i
-					copy(dst[:n1], src[:n1])
+					beforeWrap := len(c.tiles.noxTileBuf) - sourceIndex
+					copy(dst[:beforeWrap], src[:beforeWrap])
 					src = c.tiles.noxTileBuf[:]
-					n2 := sz - n1
-					copy(dst[n1:n1+n2], src[:n2])
+					afterWrap := sz - beforeWrap
+					copy(dst[beforeWrap:beforeWrap+afterWrap], src[:afterWrap])
 				}
 			}
 		}
-		y++
-		v78a = v78a[1:]
-		v67_4++
+		screenY++
+		scanlines = scanlines[1:]
+		worldY++
 	}
 }
 
-func (c *Client) nox_xxx_tileDrawMB_481C20_C_textured(vp *noxrender.Viewport, dp image.Point) {
+func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin image.Point) {
 	r := c.r
 
-	sy := c.tiles.sightFirstScanline_9569EC
-	ymax := c.tiles.sightLastScanline_973A20
-	gpx := c.tiles.noxTilesGpx
-	gpy := c.tiles.noxTilesGpy
-	var v67 image.Point
-	v67.Y = dp.Y + sy
-	c.sub4745F0(vp)
+	firstRow := c.tiles.sightFirstScanline_9569EC
+	lastRow := c.tiles.sightLastScanline_973A20
+	lightOriginX := c.tiles.lightGridOriginX_85B7C8
+	lightOriginY := c.tiles.lightGridOriginY_85B7CC
+	var worldPixel image.Point
+	worldPixel.Y = worldOrigin.Y + firstRow
+	c.drawPreFloorSprites_4745F0(vp)
 	softLights := !noxflags.HasEngine(noxflags.EngineNoSoftLights)
 	if softLights {
-		for i := range c.tiles.nox_arr_84EB20 {
-			c.tiles.nox_arr_84EB20[i].Y = -1
+		for i := range c.tiles.floorLightRamps_84EB20 {
+			c.tiles.floorLightRamps_84EB20[i].row = -1
 		}
 	}
-	var v66 image.Point
-	v66.Y = (v67.Y - gpy) / common.GridStep
-	v78 := v67.Y - common.GridStep*v66.Y - gpy
+	var lightCell image.Point
+	lightCell.Y = (worldPixel.Y - lightOriginY) / common.GridStep
+	rowInLightCell := worldPixel.Y - common.GridStep*lightCell.Y - lightOriginY
 	pix := r.PixBuffer()
 	highRes := legacy.Get_nox_client_highResFloors_154952() != 0
-	for yy := sy; yy < ymax; yy++ {
-		src := c.tiles.sightScanlineCrossings_957820[yy:]
-		if v78 == common.GridStep {
-			v78 = 0
-			v66.Y++
+	for screenY := firstRow; screenY < lastRow; screenY++ {
+		src := c.tiles.sightScanlineCrossings_957820[screenY:]
+		if rowInLightCell == common.GridStep {
+			rowInLightCell = 0
+			lightCell.Y++
 		}
 		cur := &src[0]
-		vv := c.tiles.sightScanlineCrossingCounts_956A00[yy]
-		if highRes || v67.Y&1 == 0 || yy == 0 {
+		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenY]
+		if highRes || worldPixel.Y&1 == 0 || screenY == 0 {
 			// high-res or each second row on low-res
-			if vv > 0 {
+			if crossingCount > 0 {
 				it := cur.crossings[:]
-				for jj := 0; jj < (vv+1)/2; jj++ {
-					v1 := int(it[0])
-					v2 := int(it[1])
+				for jj := 0; jj < (crossingCount+1)/2; jj++ {
+					spanLeft := int(it[0])
+					spanRight := int(it[1])
 					it = it[2:]
 
-					v67.X = v1 + dp.X
-					v66.X = (v1 + dp.X - gpx) / common.GridStep
+					worldPixel.X = spanLeft + worldOrigin.X
+					lightCell.X = (spanLeft + worldOrigin.X - lightOriginX) / common.GridStep
 					if softLights {
-						for col, x := v66.X, gpx+common.GridStep*v66.X; x < v2+dp.X+common.GridStep; col, x = col+1, x+common.GridStep {
-							if c.tiles.nox_arr_84EB20[col].Y != v66.Y {
-								c.noxTileUpdateLightXxx(image.Pt(col, v66.Y))
+						for col, x := lightCell.X, lightOriginX+common.GridStep*lightCell.X; x < spanRight+worldOrigin.X+common.GridStep; col, x = col+1, x+common.GridStep {
+							if c.tiles.floorLightRamps_84EB20[col].row != lightCell.Y {
+								c.updateFloorLightRamp(image.Pt(col, lightCell.Y))
 							}
 						}
 					}
-					ind := pix.PixOffset(v1, yy)
-					v66.X = c.noxTileDrawTextured(v67, v66.X, v78, v2-v1, pix.Pix[ind:])
+					ind := pix.PixOffset(spanLeft, screenY)
+					lightCell.X = c.drawTexturedFloorSpan_481C20(worldPixel, lightCell.X, rowInLightCell, spanRight-spanLeft, pix.Pix[ind:])
 				}
 			}
 		} else {
 			// low-res floors basically skip each second row (interlacing) and then duplicate result from the first row
-			if vv > 0 {
+			if crossingCount > 0 {
 				it := cur.crossings[:]
-				for jj := (vv + 1) / 2; jj != 0; jj-- {
-					v1 := it[0]
-					v2 := it[1]
+				for jj := (crossingCount + 1) / 2; jj != 0; jj-- {
+					spanLeft := it[0]
+					spanRight := it[1]
 					it = it[2:]
 
-					ind := pix.PixOffset(v1, yy)
-					ind2 := pix.PixOffset(v1, yy-1)
-					copy(pix.Pix[ind:], pix.Pix[ind2:ind2+(v2-v1)])
+					ind := pix.PixOffset(spanLeft, screenY)
+					ind2 := pix.PixOffset(spanLeft, screenY-1)
+					copy(pix.Pix[ind:], pix.Pix[ind2:ind2+(spanRight-spanLeft)])
 				}
 			}
 		}
-		v78++
-		v67.Y++
+		rowInLightCell++
+		worldPixel.Y++
 	}
 }
 
-func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []uint16) int {
+func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColumn int, rowInLightCell, remainingWidth int, destination []uint16) int {
 	buf := c.tiles.noxTileBuf
 
-	bi := (c.tiles.dword_5d4594_3798804/2)*(int(legacy.Get_dword_5d4594_3798840())+a1.Y-int(legacy.Get_dword_5d4594_3798824())) + (int(legacy.Get_dword_5d4594_3798836()) + a1.X - int(legacy.Get_dword_5d4594_3798820()))
-	if bi >= len(buf) {
-		bi -= len(buf)
+	sourceIndex := (c.tiles.dword_5d4594_3798804/2)*(int(legacy.Get_dword_5d4594_3798840())+worldPixel.Y-int(legacy.Get_dword_5d4594_3798824())) + (int(legacy.Get_dword_5d4594_3798836()) + worldPixel.X - int(legacy.Get_dword_5d4594_3798820()))
+	if sourceIndex >= len(buf) {
+		sourceIndex -= len(buf)
 	}
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
-		if bi+sz < len(buf) {
-			copy(dst[:sz], buf[bi:bi+sz])
+		if sourceIndex+remainingWidth < len(buf) {
+			copy(destination[:remainingWidth], buf[sourceIndex:sourceIndex+remainingWidth])
 		} else {
-			sz1 := len(buf) - bi
-			sz2 := sz - sz1
-			copy(dst[:sz1], buf[bi:bi+sz1])
-			copy(dst[sz1:sz1+sz2], buf[:sz2])
+			sz1 := len(buf) - sourceIndex
+			sz2 := remainingWidth - sz1
+			copy(destination[:sz1], buf[sourceIndex:sourceIndex+sz1])
+			copy(destination[sz1:sz1+sz2], buf[:sz2])
 		}
-		return a2
+		return lightColumn
 	}
-	mul := a1.X - common.GridStep*a2 - c.tiles.noxTilesGpx
-	c1 := c.tiles.nox_arr_84EB20[a2].Cl[a3]
-	c2 := c.tiles.nox_arr_84EB20[a2+1].Cl[a3]
-	lr := c.tiles.nox_light_8529A0[255+(c2.R-c1.R)>>8]
-	lg := c.tiles.nox_light_8529A0[255+(c2.G-c1.G)>>8]
-	lb := c.tiles.nox_light_8529A0[255+(c2.B-c1.B)>>8]
-	var csz int
-	if mul <= 0 {
-		csz = common.GridStep
+	columnOffset := worldPixel.X - common.GridStep*lightColumn - c.tiles.lightGridOriginX_85B7C8
+	leftColor := c.tiles.floorLightRamps_84EB20[lightColumn].colors[rowInLightCell]
+	rightColor := c.tiles.floorLightRamps_84EB20[lightColumn+1].colors[rowInLightCell]
+	redStep := c.tiles.lightStepTable_8529A0[255+(rightColor.R-leftColor.R)>>8]
+	greenStep := c.tiles.lightStepTable_8529A0[255+(rightColor.G-leftColor.G)>>8]
+	blueStep := c.tiles.lightStepTable_8529A0[255+(rightColor.B-leftColor.B)>>8]
+	var litWidth int
+	if columnOffset <= 0 {
+		litWidth = common.GridStep
 	} else {
-		c1.R += mul * lr
-		c1.G += mul * lg
-		c1.B += mul * lb
-		csz = common.GridStep - mul
+		leftColor.R += columnOffset * redStep
+		leftColor.G += columnOffset * greenStep
+		leftColor.B += columnOffset * blueStep
+		litWidth = common.GridStep - columnOffset
 	}
-	if csz > sz {
-		csz = sz
+	if litWidth > remainingWidth {
+		litWidth = remainingWidth
 	}
-	if uint(bi) >= uint(len(buf)) {
-		bi %= len(buf)
+	if uint(sourceIndex) >= uint(len(buf)) {
+		sourceIndex %= len(buf)
 	}
 	for {
-		red, green, blue := uint32(c1.R), uint32(c1.G), uint32(c1.B)
-		dr, dg, db := uint32(lr), uint32(lg), uint32(lb)
+		red, green, blue := uint32(leftColor.R), uint32(leftColor.G), uint32(leftColor.B)
+		dr, dg, db := uint32(redStep), uint32(greenStep), uint32(blueStep)
 		// Only split the lit span when the source reaches the end of the
 		// tile buffer. Carry the same light gradient through the wrap.
-		for span := dst[:csz]; len(span) > 0; {
-			width := min(len(span), len(buf)-bi)
+		for span := destination[:litWidth]; len(span) > 0; {
+			width := min(len(span), len(buf)-sourceIndex)
 			out := span[:width]
-			in := buf[bi : bi+width]
+			in := buf[sourceIndex : sourceIndex+width]
 			if dr|dg|db == 0 {
 				for i, cl := range in {
 					out[i] = noxrender.ShadeRGB555(cl, red, green, blue)
@@ -1386,144 +1386,144 @@ func (c *Client) noxTileDrawTextured(a1 image.Point, a2 int, a3, sz int, dst []u
 				}
 			}
 			span = span[width:]
-			bi += width
-			if bi == len(buf) {
-				bi = 0
+			sourceIndex += width
+			if sourceIndex == len(buf) {
+				sourceIndex = 0
 			}
 		}
-		dst = dst[csz:]
-		sz -= csz
-		if sz <= 0 {
+		destination = destination[litWidth:]
+		remainingWidth -= litWidth
+		if remainingWidth <= 0 {
 			break
 		}
-		csz = common.GridStep
-		if sz < common.GridStep {
-			csz = sz
+		litWidth = common.GridStep
+		if remainingWidth < common.GridStep {
+			litWidth = remainingWidth
 		}
-		a2++
-		c1 = c.tiles.nox_arr_84EB20[a2].Cl[a3]
-		c2 = c.tiles.nox_arr_84EB20[a2+1].Cl[a3]
-		lr = c.tiles.nox_light_8529A0[255+(c2.R-c1.R)>>8]
-		lg = c.tiles.nox_light_8529A0[255+(c2.G-c1.G)>>8]
-		lb = c.tiles.nox_light_8529A0[255+(c2.B-c1.B)>>8]
+		lightColumn++
+		leftColor = c.tiles.floorLightRamps_84EB20[lightColumn].colors[rowInLightCell]
+		rightColor = c.tiles.floorLightRamps_84EB20[lightColumn+1].colors[rowInLightCell]
+		redStep = c.tiles.lightStepTable_8529A0[255+(rightColor.R-leftColor.R)>>8]
+		greenStep = c.tiles.lightStepTable_8529A0[255+(rightColor.G-leftColor.G)>>8]
+		blueStep = c.tiles.lightStepTable_8529A0[255+(rightColor.B-leftColor.B)>>8]
 	}
-	return a2
+	return lightColumn
 }
 
-func (c *Client) sub_4696B0(a1, a2, a3, a4 image.Point, a5 int, pcl noxrender.RGB) {
-	var v8, v9, v10 image.Point
-	if a1.Y > a2.Y {
-		if a2.Y <= a3.Y {
-			v9 = a2
-			v10 = a3
-			v8 = a1
+func (c *Client) rasterizeLightTriangle_4696B0(vertexA, vertexB, vertexC, lightOrigin image.Point, intensity int, lightColor noxrender.RGB) {
+	var otherEnd, topVertex, firstEnd image.Point
+	if vertexA.Y > vertexB.Y {
+		if vertexB.Y <= vertexC.Y {
+			topVertex = vertexB
+			firstEnd = vertexC
+			otherEnd = vertexA
 		} else {
-			v9 = a3
-			v10 = a1
-			v8 = a2
+			topVertex = vertexC
+			firstEnd = vertexA
+			otherEnd = vertexB
 		}
 	} else {
-		if a1.Y <= a3.Y {
-			v9 = a1
-			v10 = a2
-			v8 = a3
+		if vertexA.Y <= vertexC.Y {
+			topVertex = vertexA
+			firstEnd = vertexB
+			otherEnd = vertexC
 		} else {
-			v9 = a3
-			v10 = a1
-			v8 = a2
+			topVertex = vertexC
+			firstEnd = vertexA
+			otherEnd = vertexB
 		}
 	}
-	var v13, v14, v15 [2 * common.GridStep]int
-	sub_484DC0(v9, v10, v15[:])
-	sub_484DC0(v9, v8, v14[:])
-	c.sub_4697C0(v15[:], v14[:], a4, a5, pcl)
-	if v10.Y < v8.Y {
-		sub_484DC0(v10, v8, v13[:])
-		c.sub_4697C0(v13[:], v14[:], a4, a5, pcl)
-	} else if v10.Y > v8.Y {
-		sub_484DC0(v8, v10, v13[:])
-		c.sub_4697C0(v15[:], v13[:], a4, a5, pcl)
+	var closingEdge, otherSide, firstSide [2 * common.GridStep]int
+	rasterizeLightEdge_484DC0(topVertex, firstEnd, firstSide[:])
+	rasterizeLightEdge_484DC0(topVertex, otherEnd, otherSide[:])
+	c.shadeLightTriangleRows_4697C0(firstSide[:], otherSide[:], lightOrigin, intensity, lightColor)
+	if firstEnd.Y < otherEnd.Y {
+		rasterizeLightEdge_484DC0(firstEnd, otherEnd, closingEdge[:])
+		c.shadeLightTriangleRows_4697C0(closingEdge[:], otherSide[:], lightOrigin, intensity, lightColor)
+	} else if firstEnd.Y > otherEnd.Y {
+		rasterizeLightEdge_484DC0(otherEnd, firstEnd, closingEdge[:])
+		c.shadeLightTriangleRows_4697C0(firstSide[:], closingEdge[:], lightOrigin, intensity, lightColor)
 	}
 }
 
-func (c *Client) sub_4697C0(a1, a2 []int, a3 image.Point, a4 int, pcl noxrender.RGB) {
-	v0 := a1[0]
-	v7 := a1[0] + a1[1]
-	if a1[0] < a2[0] {
-		v0 = a2[0]
+func (c *Client) shadeLightTriangleRows_4697C0(firstEdge, secondEdge []int, lightOrigin image.Point, intensity int, lightColor noxrender.RGB) {
+	firstRow := firstEdge[0]
+	rowLimit := firstEdge[0] + firstEdge[1]
+	if firstEdge[0] < secondEdge[0] {
+		firstRow = secondEdge[0]
 	}
-	if v7 > a2[1]+a2[0] {
-		v7 = a2[1] + a2[0]
+	if rowLimit > secondEdge[1]+secondEdge[0] {
+		rowLimit = secondEdge[1] + secondEdge[0]
 	}
-	if v7-v0 <= 1 {
+	if rowLimit-firstRow <= 1 {
 		return
 	}
-	v23 := a4
-	if max := int(memmap.Int32(0x587000, 142308)); v23 > max {
-		v23 = max
+	cappedIntensity := intensity
+	if max := int(memmap.Int32(0x587000, 142308)); cappedIntensity > max {
+		cappedIntensity = max
 	}
-	if v0 >= v7 {
+	if firstRow >= rowLimit {
 		return
 	}
-	v21 := (a4 >> 16) * (a4 >> 16)
-	v8 := common.GridStep*v0 - a3.Y
-	v12 := dword_587000_142316
-	for ii := v0; ii < v7; ii++ {
-		v10 := &a2[ii+2]
-		v13 := a1[ii+2]
-		v14 := common.GridStep*v13 - a3.X
-		if v13 < *v10 {
-			v16 := v8 * v8
-			for jj := v13; jj < *v10; jj++ {
-				v17 := sub_4C1C70(v12+v23, 66*int(memmap.Uint32(0x587000, 142312))*(v16+v14*v14)/v21+0x10000)
-				v12 = dword_587000_142316
-				if v17 > dword_587000_142316 {
-					c.sub_4695E0(jj, ii, pcl, 8*(v17-dword_587000_142316), false)
-					v12 = dword_587000_142316
+	intensitySquared := (intensity >> 16) * (intensity >> 16)
+	dy := common.GridStep*firstRow - lightOrigin.Y
+	bias := coneLightBias_5A9BEC
+	for row := firstRow; row < rowLimit; row++ {
+		rightColumn := &secondEdge[row+2]
+		leftColumn := firstEdge[row+2]
+		dx := common.GridStep*leftColumn - lightOrigin.X
+		if leftColumn < *rightColumn {
+			dySquared := dy * dy
+			for column := leftColumn; column < *rightColumn; column++ {
+				attenuatedIntensity := divFixed16_4C1C70(bias+cappedIntensity, 66*int(memmap.Uint32(0x587000, 142312))*(dySquared+dx*dx)/intensitySquared+0x10000)
+				bias = coneLightBias_5A9BEC
+				if attenuatedIntensity > coneLightBias_5A9BEC {
+					c.accumulateLightCell_4695E0(column, row, lightColor, 8*(attenuatedIntensity-coneLightBias_5A9BEC), false)
+					bias = coneLightBias_5A9BEC
 				}
-				v14 += common.GridStep
+				dx += common.GridStep
 			}
 		}
-		v0 = v7
-		v8 += common.GridStep
+		firstRow = rowLimit
+		dy += common.GridStep
 	}
 }
 
-func sub_484DC0(a1, a2 image.Point, a3 []int) {
-	a3[0] = (a1.Y + 0x8000) >> 16
-	a3[1] = ((a2.Y + 0x8000) >> 16) - a3[0] + 1
-	if a3[1] <= 0 {
+func rasterizeLightEdge_484DC0(start, end image.Point, scanlines []int) {
+	scanlines[0] = (start.Y + 0x8000) >> 16
+	scanlines[1] = ((end.Y + 0x8000) >> 16) - scanlines[0] + 1
+	if scanlines[1] <= 0 {
 		return
 	}
-	dn := (a2.X - a1.X) / a3[1]
-	v6 := a3[0] + a3[1]
-	if int(a3[0]) < 0 {
-		a3[0] = 0
-		a3[1] = v6
+	xStep := (end.X - start.X) / scanlines[1]
+	rowLimit := scanlines[0] + scanlines[1]
+	if int(scanlines[0]) < 0 {
+		scanlines[0] = 0
+		scanlines[1] = rowLimit
 	}
-	if v6 > 44 {
-		a3[1] += 44 - v6
-		v6 = 44
+	if rowLimit > 44 {
+		scanlines[1] += 44 - rowLimit
+		rowLimit = 44
 	}
-	v7 := a3[0]
-	if v7 >= v6 {
+	firstRow := scanlines[0]
+	if firstRow >= rowLimit {
 		return
 	}
-	v8 := a1.X + 0x8000
-	v9 := a3[v7+2:]
-	for v10 := v6 - v7; v10 != 0; v10-- {
-		v9[0] = v8 >> 16
-		if v8>>16 < 0 {
-			v9[0] = 0
+	xFixed := start.X + 0x8000
+	crossings := scanlines[firstRow+2:]
+	for rowsLeft := rowLimit - firstRow; rowsLeft != 0; rowsLeft-- {
+		crossings[0] = xFixed >> 16
+		if xFixed>>16 < 0 {
+			crossings[0] = 0
 		}
-		if v9[0] >= 56 {
-			v9[0] = 55
+		if crossings[0] >= 56 {
+			crossings[0] = 55
 		}
-		v8 += dn
-		v9 = v9[1:]
+		xFixed += xStep
+		crossings = crossings[1:]
 	}
 }
 
-func sub_4C1C70(a1, a2 int) int {
-	return int((uint64(a1) << 16) / uint64(a2))
+func divFixed16_4C1C70(numerator, denominator int) int {
+	return int((uint64(numerator) << 16) / uint64(denominator))
 }

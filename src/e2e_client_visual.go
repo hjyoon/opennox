@@ -11,7 +11,7 @@ import (
 )
 
 func e2eRebuildClientLightGrid(vp *noxrender.Viewport) bool {
-	noxClient.sub_468F80(vp)
+	noxClient.updateVisibleLightGrid_468F80(vp)
 	return true
 }
 

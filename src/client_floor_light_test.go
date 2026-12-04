@@ -15,7 +15,7 @@ func TestResetLightGridRestoresDrawnColumns(t *testing.T) {
 	checkAmbient := func(ambient noxrender.RGB) {
 		t.Helper()
 		c.tiles.resetLightGrid(ambient)
-		for x, column := range &c.tiles.nox_arr2_853BC0 {
+		for x, column := range &c.tiles.lightGrid_853BC0 {
 			for y, color := range column {
 				if color != ambient {
 					t.Fatalf("light at (%d, %d) = %v, want %v", x, y, color, ambient)
@@ -31,14 +31,14 @@ func TestResetLightGridRestoresDrawnColumns(t *testing.T) {
 		checkAmbient(ambient)
 		for _, pos := range []image.Point{{}, {X: 7, Y: 9}, {X: lightGridW - 1, Y: lightGridH - 1}} {
 			flip := ambient.R == 255<<16
-			c.sub_4695E0(pos.X, pos.Y, noxrender.RGB{R: 255}, 0x10000, flip)
-			if c.tiles.nox_arr2_853BC0[pos.X][pos.Y] == ambient {
+			c.accumulateLightCell_4695E0(pos.X, pos.Y, noxrender.RGB{R: 255}, 0x10000, flip)
+			if c.tiles.lightGrid_853BC0[pos.X][pos.Y] == ambient {
 				t.Fatalf("fixture did not change light at %v", pos)
 			}
 		}
 		checkAmbient(ambient)
 	}
-	c.sub_4695E0(5, 5, noxrender.RGB{G: 255}, 0x10000, true)
+	c.accumulateLightCell_4695E0(5, 5, noxrender.RGB{G: 255}, 0x10000, true)
 	checkAmbient(noxrender.RGB{})
 }
 
@@ -65,24 +65,24 @@ func TestFloorRGB555ShadingMatchesLegacyChannels(t *testing.T) {
 
 func TestFloorLightRampFollowsCurrentEndpoints(t *testing.T) {
 	var c Client
-	for i := range c.tiles.nox_light_8529A0 {
-		c.tiles.nox_light_8529A0[i] = (i - 255) * 11
+	for i := range c.tiles.lightStepTable_8529A0 {
+		c.tiles.lightStepTable_8529A0[i] = (i - 255) * 11
 	}
 	const col, row = 6, 8
 	ambient := noxrender.RGB{R: 40 << 16, G: 80 << 16, B: 120 << 16}
 	c.tiles.resetLightGrid(ambient)
 	checkRamp := func(y int) {
 		t.Helper()
-		top, bottom := c.tiles.nox_arr2_853BC0[col][y], c.tiles.nox_arr2_853BC0[col][y+1]
-		c.noxTileUpdateLightXxx(image.Pt(col, y))
-		got := &c.tiles.nox_arr_84EB20[col]
-		if got.Y != y {
-			t.Fatalf("ramp is tagged with row %d, want %d", got.Y, y)
+		top, bottom := c.tiles.lightGrid_853BC0[col][y], c.tiles.lightGrid_853BC0[col][y+1]
+		c.updateFloorLightRamp(image.Pt(col, y))
+		got := &c.tiles.floorLightRamps_84EB20[col]
+		if got.row != y {
+			t.Fatalf("ramp is tagged with row %d, want %d", got.row, y)
 		}
 		wantChannel := func(a, b, i int) int {
 			return (a >> 8) + i*(((b>>8)-(a>>8))>>8)*11
 		}
-		for i, sample := range got.Cl {
+		for i, sample := range got.colors {
 			want := noxrender.RGB{
 				R: wantChannel(top.R, bottom.R, i),
 				G: wantChannel(top.G, bottom.G, i),
@@ -95,7 +95,7 @@ func TestFloorLightRampFollowsCurrentEndpoints(t *testing.T) {
 	}
 	checkRamp(row)
 	checkRamp(row + 1)
-	c.sub_4695E0(col, row+1, noxrender.RGB{R: 128, B: 48}, 0x10000, false)
+	c.accumulateLightCell_4695E0(col, row+1, noxrender.RGB{R: 128, B: 48}, 0x10000, false)
 	checkRamp(row + 1)
 	checkRamp(row)
 	c.tiles.resetLightGrid(ambient)
@@ -125,10 +125,10 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 	c.tiles.noxTileBuf = []uint16{0x7c00, 0x03e0, 0x001f, 0x7fff, 0x4210, 0x5294, 0x1ce7}
 	const row = 3
 	for i, light := range []noxrender.RGB{{R: 64, G: 192, B: 104}, {R: 160, G: 48, B: 228}, {R: 100, G: 216, B: 60}} {
-		c.tiles.nox_arr_84EB20[i].Cl[row] = noxrender.RGB{R: light.R << 8, G: light.G << 8, B: light.B << 8}
+		c.tiles.floorLightRamps_84EB20[i].colors[row] = noxrender.RGB{R: light.R << 8, G: light.G << 8, B: light.B << 8}
 	}
-	for i := range c.tiles.nox_light_8529A0 {
-		c.tiles.nox_light_8529A0[i] = (i - 255) * 11
+	for i := range c.tiles.lightStepTable_8529A0 {
+		c.tiles.lightStepTable_8529A0[i] = (i - 255) * 11
 	}
 
 	for _, tc := range []struct {
@@ -146,7 +146,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			legacy.Set_dword_5d4594_3798820(firstX - tc.offset)
 			out := make([]uint16, len(tc.pixels)+2)
 			out[0], out[len(out)-1] = sentinel, sentinel
-			cell := c.noxTileDrawTextured(image.Pt(firstX, 0), 0, row, len(tc.pixels), out[1:])
+			cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(tc.pixels), out[1:])
 			if cell != tc.cell || !slices.Equal(out[1:len(out)-1], tc.pixels) {
 				t.Fatalf("lit pixels %04x in cell %d, want %04x in cell %d", out[1:len(out)-1], cell, tc.pixels, tc.cell)
 			}
@@ -161,10 +161,10 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 		legacy.Set_dword_5d4594_3798820(firstX - offset)
 		light := noxrender.RGB{R: 160 << 8, G: 208 << 8, B: 96 << 8}
 		for i := range 3 {
-			c.tiles.nox_arr_84EB20[i].Cl[row] = light
+			c.tiles.floorLightRamps_84EB20[i].colors[row] = light
 		}
 		out := make([]uint16, 11)
-		if cell := c.noxTileDrawTextured(image.Pt(firstX, 0), 0, row, len(out), out); cell != 1 {
+		if cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(out), out); cell != 1 {
 			t.Fatalf("ended in cell %d, want 1", cell)
 		}
 		for i, got := range out {

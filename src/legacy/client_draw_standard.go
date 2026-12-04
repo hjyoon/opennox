@@ -142,7 +142,7 @@ func drawDoorThing(viewport *noxrender.Viewport, drawable *client.Drawable) int3
 	pos := image.Pt(int(int32(drawable.PosVec.X)), int(int32(drawable.PosVec.Y)))
 	screen := viewport.ToScreenPos(pos)
 	x, y := int32(screen.X)-64, int32(screen.Y)-79
-	light := GetClient().Sub469920(pos)
+	light := GetClient().SampleWorldLight_469920(pos)
 	render := GetClient().R2()
 	render.Data().SetMultiply14(1)
 	render.SetColorMultAndIntensityRGB(byte(light[0]), byte(light[1]), byte(light[2]))

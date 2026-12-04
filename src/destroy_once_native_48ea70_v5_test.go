@@ -186,9 +186,9 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 	for i := 0; i < 3; i++ {
 		c.tiles.lightsOutBuf[i] = 255
 	}
-	for x := range c.tiles.nox_arr2_853BC0 {
-		for y := range c.tiles.nox_arr2_853BC0[x] {
-			c.tiles.nox_arr2_853BC0[x][y] = noxrender.RGB{R: 255 << 16, G: 255 << 16, B: 255 << 16}
+	for x := range c.tiles.lightGrid_853BC0 {
+		for y := range c.tiles.lightGrid_853BC0[x] {
+			c.tiles.lightGrid_853BC0[x][y] = noxrender.RGB{R: 255 << 16, G: 255 << 16, B: 255 << 16}
 		}
 	}
 	oldClient, oldServer := noxClient, noxServer

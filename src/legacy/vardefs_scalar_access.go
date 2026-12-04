@@ -371,12 +371,12 @@ func SetServerConnectionType_5D53A0(v int) {
 	legacyWords.serverConnectionType_5D53A0 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_2650676(v int) {
-	legacyWords.dword_5d4594_2650676 = legacyUint32(v)
+func SetLightGridOriginX_85B7C8(v int) {
+	legacyWords.lightGridOriginX_85B7C8 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_2650680(v int) {
-	legacyWords.dword_5d4594_2650680 = legacyUint32(v)
+func SetLightGridOriginY_85B7CC(v int) {
+	legacyWords.lightGridOriginY_85B7CC = legacyUint32(v)
 }
 
 func SetMapChangeFrame_6F9838(frame uint32) {

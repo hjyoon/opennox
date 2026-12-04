@@ -39,16 +39,16 @@ type sightScanline struct {
 	crossings [32]int
 }
 
-type nox_arr_84EB20_t struct {
-	Y           int
-	Cl          [common.GridStep]noxrender.RGB
+type floorLightRamp struct {
+	row         int                            // PE32 offset 0x00.
+	colors      [common.GridStep]noxrender.RGB // PE32 offset 0x04.
 	top, bottom noxrender.RGB
 	valid       bool
 }
 
 type clientTileData struct {
-	noxTilesGpx                        int
-	noxTilesGpy                        int
+	lightGridOriginX_85B7C8            int
+	lightGridOriginY_85B7CC            int
 	noxTileBuf                         []uint16
 	noxTileBufFree                     func()
 	sightScanlineCrossingCounts_956A00 [noxMaxHeight + 150]int
@@ -62,12 +62,12 @@ type clientTileData struct {
 	dword_5d4594_3798808      int
 	dword_5d4594_3798804      int
 
-	nox_arr2_853BC0  [lightGridW][lightGridH]noxrender.RGB
-	ambientLight     [lightGridH]noxrender.RGB
-	dirtyLightCols   [lightGridW]bool
-	nox_arr_84EB20   [lightGridW]nox_arr_84EB20_t
-	lightsOutBuf     []uint32
-	nox_light_8529A0 [512]int
+	lightGrid_853BC0       [lightGridW][lightGridH]noxrender.RGB
+	ambientLight           [lightGridH]noxrender.RGB
+	dirtyLightCols         [lightGridW]bool
+	floorLightRamps_84EB20 [lightGridW]floorLightRamp
+	lightsOutBuf           []uint32
+	lightStepTable_8529A0  [512]int
 }
 
 func (t *clientTileData) resetLightGrid(ambient noxrender.RGB) {
@@ -75,8 +75,8 @@ func (t *clientTileData) resetLightGrid(ambient noxrender.RGB) {
 		for i := range t.ambientLight {
 			t.ambientLight[i] = ambient
 		}
-		for i := range t.nox_arr2_853BC0 {
-			t.nox_arr2_853BC0[i] = t.ambientLight
+		for i := range t.lightGrid_853BC0 {
+			t.lightGrid_853BC0[i] = t.ambientLight
 		}
 		clear(t.dirtyLightCols[:])
 		return
@@ -84,7 +84,7 @@ func (t *clientTileData) resetLightGrid(ambient noxrender.RGB) {
 	// Only columns reached by a dynamic light can differ from ambient.
 	for i, dirty := range t.dirtyLightCols {
 		if dirty {
-			t.nox_arr2_853BC0[i] = t.ambientLight
+			t.lightGrid_853BC0[i] = t.ambientLight
 			t.dirtyLightCols[i] = false
 		}
 	}
@@ -341,13 +341,13 @@ const (
 	lightMinIntensity = 1.0
 )
 
-func (c *Client) Sub469920(p image.Point) []uint32 {
+func (c *Client) SampleWorldLight_469920(p image.Point) []uint32 {
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
 		return c.tiles.lightsOutBuf
 	}
 
-	x := int(int32(p.X) - int32(c.tiles.noxTilesGpx))
-	y := int(int32(p.Y) - int32(c.tiles.noxTilesGpy))
+	x := int(int32(p.X) - int32(c.tiles.lightGridOriginX_85B7C8))
+	y := int(int32(p.Y) - int32(c.tiles.lightGridOriginY_85B7CC))
 
 	xd := x / lightGrid
 	yd := y / lightGrid
@@ -358,10 +358,10 @@ func (c *Client) Sub469920(p image.Point) []uint32 {
 	xr := x % lightGrid
 	yr := y % lightGrid
 
-	c00 := c.tiles.nox_arr2_853BC0[xd+0][yd+0]
-	c10 := c.tiles.nox_arr2_853BC0[xd+1][yd+0]
-	c01 := c.tiles.nox_arr2_853BC0[xd+0][yd+1]
-	c11 := c.tiles.nox_arr2_853BC0[xd+1][yd+1]
+	c00 := c.tiles.lightGrid_853BC0[xd+0][yd+0]
+	c10 := c.tiles.lightGrid_853BC0[xd+1][yd+0]
+	c01 := c.tiles.lightGrid_853BC0[xd+0][yd+1]
+	c11 := c.tiles.lightGrid_853BC0[xd+1][yd+1]
 
 	var cr1 noxrender.RGB
 	cr1.R = c00.R + xr*(c10.R-c00.R)/lightGrid
@@ -385,11 +385,11 @@ func (c *Client) Sub469920(p image.Point) []uint32 {
 	return dst
 }
 
-func (c *Client) noxTileUpdateLightXxx(p image.Point) {
-	c1 := c.tiles.nox_arr2_853BC0[p.X][p.Y+0]
-	c2 := c.tiles.nox_arr2_853BC0[p.X][p.Y+1]
-	ramp := &c.tiles.nox_arr_84EB20[p.X]
-	ramp.Y = p.Y
+func (c *Client) updateFloorLightRamp(p image.Point) {
+	c1 := c.tiles.lightGrid_853BC0[p.X][p.Y+0]
+	c2 := c.tiles.lightGrid_853BC0[p.X][p.Y+1]
+	ramp := &c.tiles.floorLightRamps_84EB20[p.X]
+	ramp.row = p.Y
 	// The endpoints fully determine the ramp. Keep matching ramps when
 	// moving to another grid row or starting the next frame.
 	if ramp.valid && ramp.top == c1 && ramp.bottom == c2 {
@@ -404,12 +404,12 @@ func (c *Client) noxTileUpdateLightXxx(p image.Point) {
 	c2g := c2.G >> 8
 	c2b := c2.B >> 8
 
-	dcr := c.tiles.nox_light_8529A0[255+(c2r-c1r)>>8]
-	dcg := c.tiles.nox_light_8529A0[255+(c2g-c1g)>>8]
-	dcb := c.tiles.nox_light_8529A0[255+(c2b-c1b)>>8]
+	dcr := c.tiles.lightStepTable_8529A0[255+(c2r-c1r)>>8]
+	dcg := c.tiles.lightStepTable_8529A0[255+(c2g-c1g)>>8]
+	dcb := c.tiles.lightStepTable_8529A0[255+(c2b-c1b)>>8]
 
 	for i := 0; i < lightGrid; i++ {
-		ramp.Cl[i] = noxrender.RGB{R: c1r, G: c1g, B: c1b}
+		ramp.colors[i] = noxrender.RGB{R: c1r, G: c1g, B: c1b}
 		c1r += dcr
 		c1g += dcg
 		c1b += dcb
@@ -438,41 +438,41 @@ func nox_xxx_setupSomeVideo_47FEF0() {
 }
 
 func (c *Client) nox_xxx_initSight_485F80() {
-	v0 := 0
-	v1 := 0
-	v2 := 1
+	square := 0
+	index := 0
+	squareStep := 1
 	for i := common.GridStep; i > 0; i-- {
-		*memmap.PtrUint32(0x973CE0, 0+4*uintptr(v1)) = uint32(v0)
-		*memmap.PtrUint32(0x973CE0, 192+4*uintptr(v1)) = uint32(i)
-		*memmap.PtrUint32(0x973CE0, 384+4*uintptr(v1)) = uint32(v2)
-		v0 += v2
-		v1++
-		v2 += 2
+		*memmap.PtrUint32(0x973CE0, 0+4*uintptr(index)) = uint32(square)
+		*memmap.PtrUint32(0x973CE0, 192+4*uintptr(index)) = uint32(i)
+		*memmap.PtrUint32(0x973CE0, 384+4*uintptr(index)) = uint32(squareStep)
+		square += squareStep
+		index++
+		squareStep += 2
 	}
-	if v1 < 2*common.GridStep {
-		v4 := 91 - 2*v1
-		v5 := v1 - 22
-		v6 := 4 * v1
-		for v7 := 2*common.GridStep - v1; v7 != 0; v7-- {
-			*memmap.PtrUint32(0x973CE0, 0+uintptr(v6)) = uint32(v0)
-			*memmap.PtrUint32(0x973CE0, 192+uintptr(v6)) = uint32(v5)
-			*memmap.PtrUint32(0x973CE0, 384+uintptr(v6)) = uint32(v4)
-			v0 += v4
-			v5++
-			v4 -= 2
-			v6 += 4
+	if index < 2*common.GridStep {
+		descendingStep := 91 - 2*index
+		distance := index - 22
+		addressOffset := 4 * index
+		for entriesLeft := 2*common.GridStep - index; entriesLeft != 0; entriesLeft-- {
+			*memmap.PtrUint32(0x973CE0, 0+uintptr(addressOffset)) = uint32(square)
+			*memmap.PtrUint32(0x973CE0, 192+uintptr(addressOffset)) = uint32(distance)
+			*memmap.PtrUint32(0x973CE0, 384+uintptr(addressOffset)) = uint32(descendingStep)
+			square += descendingStep
+			distance++
+			descendingStep -= 2
+			addressOffset += 4
 		}
 	}
 
 	for i := 0; i < 253; i++ {
-		c.tiles.nox_light_8529A0[i] = ((i - 253) * 256) / 22
+		c.tiles.lightStepTable_8529A0[i] = ((i - 253) * 256) / 22
 	}
-	c.tiles.nox_light_8529A0[256] = 0
+	c.tiles.lightStepTable_8529A0[256] = 0
 	for i := 0; i < 256; i++ {
-		c.tiles.nox_light_8529A0[255+i] = (i * 256) / 22
+		c.tiles.lightStepTable_8529A0[255+i] = (i * 256) / 22
 	}
-	for i := range c.tiles.nox_arr_84EB20 {
-		c.tiles.nox_arr_84EB20[i].valid = false
+	for i := range c.tiles.floorLightRamps_84EB20 {
+		c.tiles.floorLightRamps_84EB20[i].valid = false
 	}
 }
 

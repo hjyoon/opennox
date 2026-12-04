@@ -133,7 +133,7 @@ func (st *westwoodLobbyScreen) showFindPage() {
 				}
 			}
 		default:
-			if ev.EventCode() == 0x401F {
+			if ev.EventCode() == gui.EventEntryCommit {
 				submit()
 				return gui.RawEventResp(1)
 			}

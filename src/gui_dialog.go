@@ -143,7 +143,7 @@ func modalDialogEntryTextResponse_449E60(entrySelector int8) gui.WindowEventResp
 	} else {
 		entry = activeModalDialog_69F0A4.ChildByID(guiDialogTextEntry2ID)
 	}
-	return entry.Func94(gui.AsWindowEvent(0x401d, 0, 0))
+	return entry.Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
 }
 
 func setModalDialogFlags_449EA0(flags gui.DialogFlags) {

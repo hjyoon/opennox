@@ -59,7 +59,7 @@ func windowText46AF00(win *gui.Window) *uint16 {
 	case style.IsStaticText():
 		event = 16386
 	case style.IsEntryField():
-		event = 16413
+		event = gui.EventEntryGetData
 	default:
 		return nil
 	}

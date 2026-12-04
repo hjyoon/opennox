@@ -29,7 +29,7 @@ func newConsoleKeyboardTextFixture(t *testing.T, language int) consoleKeyboardTe
 	noxClient = &Client{Client: &client.Client{Inp: inp, GUI: g}, ctrl: new(CtrlEventHandler)}
 	g.SetInput(inp)
 	draw := gui.WindowData{Style: gui.StyleEntryField}
-	win := gui.NewEntryFieldRaw(g, nil, gui.StatusEnabled, 0, 0, 240, 20, &draw, &gui.EntryFieldData{Field_1040: 128})
+	win := gui.NewEntryFieldRaw(g, nil, gui.StatusEnabled, 0, 0, 240, 20, &draw, &gui.EntryFieldData{TextCapacity: 128})
 	if win == nil {
 		t.Fatal("native console entry allocation failed")
 	}

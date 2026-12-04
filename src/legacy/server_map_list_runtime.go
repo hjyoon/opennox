@@ -130,5 +130,5 @@ func setServerOptionName(name *byte) uintptr {
 	wide, free := alloc.Make([]uint16{}, 100)
 	defer free()
 	copyLegacyCString(wide[:16], name)
-	return serverOptionText(serverOptionsNameEntry_6D3D84, 16414, unsafe.Pointer(&wide[0]), 0)
+	return serverOptionText(serverOptionsNameEntry_6D3D84, gui.EventEntrySetText, unsafe.Pointer(&wide[0]), 0)
 }

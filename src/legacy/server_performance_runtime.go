@@ -101,7 +101,7 @@ func refreshServerPerformance(ptr unsafe.Pointer) int32 {
 }
 
 func performanceRate(entry *gui.Window) (uint32, bool) {
-	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(entry, 16413, 0, 0)))
+	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(entry, gui.EventEntryGetData, 0, 0)))
 	if text == nil || *text == 0 {
 		return 0, false
 	}
@@ -120,7 +120,7 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 		case 16393:
 			updateServerAudioFalloff(int32(second))
 			Nox_xxx_gameSetAudioFadeoutMb_501AC0(int(int32(second)))
-		case 16415:
+		case gui.EventEntryCommit:
 			if entry := AsWindowP(alloc.PointerFromNativeWord(first)); entry != nil {
 				if value, ok := performanceRate(entry); ok && entry.ID() == 2110 {
 					binary.LittleEndian.PutUint32(settings[advancedPerfRateValue:], value)

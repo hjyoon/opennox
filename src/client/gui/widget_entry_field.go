@@ -16,16 +16,16 @@ import (
 )
 
 type EntryFieldData struct {
-	Text       [512]uint16
-	Field_1024 uint32
-	Field_1028 uint32
-	Field_1032 uint32
-	Field_1036 uint32
-	Field_1040 uint16
-	Field_1042 int16
-	Field_1044 uint32
-	Field_1048 uint32
-	Field_1052 uint32
+	Text                  [512]uint16 // PE32 +0x000. Committed text starts at +0x000 and IME composition at +0x200 (00488C94).
+	MaskText              uint32      // PE32 +0x400. GAME.EXE 00488320 selects masked rendering.
+	DigitsOnly            uint32      // PE32 +0x404. GAME.EXE 00487F2D selects the digit filter.
+	AlphanumericOnly      uint32      // PE32 +0x408. GAME.EXE 00487F3F selects the alphanumeric filter.
+	DirectKeyInput        uint32      // PE32 +0x40C. GAME.EXE 00487E91 selects the direct key path.
+	TextCapacity          uint16      // PE32 +0x410. GAME.EXE 00487F60 reserves one UTF-16 unit for the terminator.
+	MaxWidth              int16       // PE32 +0x412. GAME.EXE 0048828B reads the signed width limit in pixels.
+	CharacterInputPending uint32      // PE32 +0x414. GAME.EXE 00487DD0 checks the character latch before Return.
+	IMEListPointerPE32    uint32      // PE32 +0x418. GAME.EXE 004886B7 stores the IME candidate window.
+	TextLengths           uint32      // PE32 +0x41C. Committed UTF-16 length in the low word, composition length in the high word.
 }
 
 func (d *EntryFieldData) CWidgetData() unsafe.Pointer {
@@ -53,11 +53,11 @@ func NewEntryFieldRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h i
 	d, _ := newGUIData(g, EntryFieldData{})
 	*d = *opts
 	clear(d.Text[:])
-	if d.Field_1040 == 0 || d.Field_1040 > 256 {
-		d.Field_1040 = 256
+	if d.TextCapacity == 0 || d.TextCapacity > 256 {
+		d.TextCapacity = 256
 	}
-	d.Field_1048 = 0
-	d.Field_1052 = 0
+	d.IMEListPointerPE32 = 0
+	d.TextLengths = 0
 	win.WidgetData = unsafe.Pointer(d)
 	return win
 }
@@ -84,11 +84,11 @@ func entryFieldLen(d *EntryFieldData) int {
 	if d == nil {
 		return 0
 	}
-	return int(uint16(d.Field_1052))
+	return int(uint16(d.TextLengths))
 }
 
 func entryFieldSetLen(d *EntryFieldData, n int) {
-	d.Field_1052 = d.Field_1052&0xffff0000 | uint32(uint16(n))
+	d.TextLengths = d.TextLengths&0xffff0000 | uint32(uint16(n))
 }
 
 func entryFieldSetText(d *EntryFieldData, text string) {
@@ -97,7 +97,7 @@ func entryFieldSetText(d *EntryFieldData, text string) {
 	}
 	clear(d.Text[:])
 	units := utf16.Encode([]rune(text))
-	limit := min(int(d.Field_1040)-1, 255)
+	limit := min(int(d.TextCapacity)-1, 255)
 	if limit < 0 {
 		limit = 0
 	}
@@ -107,14 +107,14 @@ func entryFieldSetText(d *EntryFieldData, text string) {
 }
 
 func entryFieldAppend(d *EntryFieldData, ch uint16) bool {
-	if d.Field_1028 != 0 && !unicode.IsDigit(rune(ch)) {
+	if d.DigitsOnly != 0 && !unicode.IsDigit(rune(ch)) {
 		return false
 	}
-	if d.Field_1032 != 0 && !unicode.IsLetter(rune(ch)) && !unicode.IsDigit(rune(ch)) {
+	if d.AlphanumericOnly != 0 && !unicode.IsLetter(rune(ch)) && !unicode.IsDigit(rune(ch)) {
 		return false
 	}
 	n := entryFieldLen(d)
-	limit := min(int(d.Field_1040)-1, 255)
+	limit := min(int(d.TextCapacity)-1, 255)
 	if n >= limit {
 		return false
 	}
@@ -134,18 +134,18 @@ func EntryFieldOnChar(win *Window, ch uint16) bool {
 	}
 	switch ch {
 	case '\n', '\r':
-		d.Field_1044 = 0
+		d.CharacterInputPending = 0
 	case 7, '\b', '\t', 11, 12:
 	default:
-		d.Field_1044 = 1
+		d.CharacterInputPending = 1
 		entryFieldAppend(d, ch)
 	}
 	return true
 }
 
-func entryFieldNotify(win *Window, code int, a1, a2 uintptr) {
+func entryFieldNotify(win *Window, code int, arg1Word, arg2Word uintptr) {
 	if parent := win.DrawData().Window; parent != nil {
-		parent.Func94(AsWindowEvent(code, a1, a2))
+		parent.Func94(AsWindowEvent(code, arg1Word, arg2Word))
 	}
 }
 
@@ -165,19 +165,19 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 		if win.GUI().inp != nil {
 			win.GUI().inp.SetTextInput(bool(ev))
 		}
-		a1, _ := ev.EventArgsC()
-		entryFieldNotify(win, 0x4003, a1, uintptr(win.ID()))
+		focusWord, _ := ev.EventArgsC()
+		entryFieldNotify(win, EventControlFocusChanged, focusWord, uintptr(win.ID()))
 		return RawEventResp(1)
 	}
 	if d == nil {
 		return RawEventResp(0)
 	}
-	a1, _ := ev.EventArgsC()
+	textWord, _ := ev.EventArgsC()
 	switch ev.EventCode() {
-	case 0x401D:
+	case EventEntryGetData:
 		return RawEventResp(uintptr(win.WidgetData))
-	case 0x401E:
-		entryFieldSetText(d, alloc.GoString16((*uint16)(windowEventArg1Pointer(ev, a1))))
+	case EventEntrySetText:
+		entryFieldSetText(d, alloc.GoString16((*uint16)(windowEventArg1Pointer(ev, textWord))))
 	}
 	return RawEventResp(0)
 }
@@ -251,7 +251,7 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 			// CR for Return. Complete that character latch before notifying
 			// the owner, while a composing IME retains its confirming Return.
 			EntryFieldOnChar(win, '\r')
-			entryFieldNotify(win, 0x401F, uintptr(unsafe.Pointer(win)), 0)
+			entryFieldNotify(win, EventEntryCommit, uintptr(unsafe.Pointer(win)), 0)
 			return RawEventResp(1)
 		}
 		switch ev.Key {
@@ -336,7 +336,7 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	if !imageBacked {
 		// GAME.EXE (0x488160) gives the caption its own space and aligns a
 		// width-limited edit box to the right edge of the control.
-		if maxWidth := int(d.Field_1042); maxWidth > 0 && width > maxWidth {
+		if maxWidth := int(d.MaxWidth); maxWidth > 0 && width > maxWidth {
 			x = pos.X + sz.X - maxWidth
 			width = maxWidth
 		}
@@ -364,7 +364,7 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	if focused && g.inp != nil && (g.inp.Language() == 6 || g.inp.Language() == 8) {
 		composition = g.inp.GetTextEditBuf()
 	}
-	if d.Field_1024 != 0 {
+	if d.MaskText != 0 {
 		text = strings.Repeat("*", utf8.RuneCountInString(text))
 		composition = strings.Repeat("*", utf8.RuneCountInString(composition))
 	}

@@ -67,11 +67,11 @@ func TestEntryFieldCommittedTextOwnsPrintableKeys(t *testing.T) {
 				text string
 				want string
 			}{
-				{"plain", EntryFieldData{Field_1040: 64}, keybind.KeyA, "한 a", "한 a"},
-				{"numeric", EntryFieldData{Field_1040: 64, Field_1028: 1}, keybind.Key1, "1a2!", "12"},
-				{"alphanumeric", EntryFieldData{Field_1040: 64, Field_1032: 1}, keybind.KeyA, "A!한 1", "A한1"},
-				{"password", EntryFieldData{Field_1040: 64, Field_1024: 1}, keybind.KeyA, "a한1!", "a한1!"},
-				{"length-limit", EntryFieldData{Field_1040: 5}, keybind.KeyA, "abcdef", "abcd"},
+				{"plain", EntryFieldData{TextCapacity: 64}, keybind.KeyA, "한 a", "한 a"},
+				{"numeric", EntryFieldData{TextCapacity: 64, DigitsOnly: 1}, keybind.Key1, "1a2!", "12"},
+				{"alphanumeric", EntryFieldData{TextCapacity: 64, AlphanumericOnly: 1}, keybind.KeyA, "A!한 1", "A한1"},
+				{"password", EntryFieldData{TextCapacity: 64, MaskText: 1}, keybind.KeyA, "a한1!", "a한1!"},
+				{"length-limit", EntryFieldData{TextCapacity: 5}, keybind.KeyA, "abcdef", "abcd"},
 			} {
 				t.Run(tc.name, func(t *testing.T) {
 					f := newEntryTextFixture(t, language, tc.opts)
@@ -97,7 +97,7 @@ func TestEntryFieldCommittedTextOwnsPrintableKeys(t *testing.T) {
 func TestEntryFieldLegacyKeyboardTextIsPreserved(t *testing.T) {
 	for _, language := range []int{0, 1, 2, 3, 4, 5, 7, 9} {
 		t.Run(strconv.Itoa(language), func(t *testing.T) {
-			f := newEntryTextFixture(t, language, EntryFieldData{Field_1040: 64})
+			f := newEntryTextFixture(t, language, EntryFieldData{TextCapacity: 64})
 			want := string(rune(f.inp.KeyToWChar(keybind.KeyA)))
 			f.poll(&seat.KeyboardEvent{Key: keybind.KeyA, Pressed: true}, &seat.TextInputEvent{Text: want})
 			f.poll(&seat.KeyboardEvent{Key: keybind.KeyA, Pressed: false})
@@ -109,7 +109,7 @@ func TestEntryFieldLegacyKeyboardTextIsPreserved(t *testing.T) {
 }
 
 func TestEntryFieldPropagatesOriginalUnhandledKeys(t *testing.T) {
-	f := newEntryTextFixture(t, 0, EntryFieldData{Field_1040: 64})
+	f := newEntryTextFixture(t, 0, EntryFieldData{TextCapacity: 64})
 	parent := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
 	if f.win.SetParent(parent) != 0 {
 		t.Fatal("cannot attach edit field to its parent")
@@ -150,7 +150,7 @@ func TestEntryFieldPropagatesOriginalUnhandledKeys(t *testing.T) {
 }
 
 func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
-	f := newEntryTextFixture(t, 0, EntryFieldData{Field_1040: 64})
+	f := newEntryTextFixture(t, 0, EntryFieldData{TextCapacity: 64})
 	f.g.Focus(nil)
 	f.win.Flags |= StatusTabStop
 	owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
@@ -192,7 +192,7 @@ func TestEntryFieldMouseFocusEventsRespectMouseTrackStyle(t *testing.T) {
 }
 
 func TestEntryFieldKeepsMouseClick(t *testing.T) {
-	f := newEntryTextFixture(t, 0, EntryFieldData{Field_1040: 64})
+	f := newEntryTextFixture(t, 0, EntryFieldData{TextCapacity: 64})
 	f.g.Focus(nil)
 	down := &WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN}
 	for _, flags := range []StatusFlags{0, StatusEnabled | StatusNoFocus, StatusEnabled | StatusNoInput, StatusEnabled | StatusHidden} {
@@ -219,7 +219,7 @@ func TestEntryFieldEnterAfterCommittedText(t *testing.T) {
 	for _, language := range []int{0, 6, 8} {
 		for _, key := range []keybind.Key{keybind.KeyEnter, keybind.KeyKpEnter} {
 			t.Run(strconv.Itoa(language)+"/"+key.String(), func(t *testing.T) {
-				f := newEntryTextFixture(t, language, EntryFieldData{Field_1040: 64})
+				f := newEntryTextFixture(t, language, EntryFieldData{TextCapacity: 64})
 				owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
 				f.win.DrawData().Window = owner
 				var submissions []string
@@ -255,7 +255,7 @@ func TestEntryFieldEnterAfterCommittedText(t *testing.T) {
 func TestEntryFieldEnterDuringIMEComposition(t *testing.T) {
 	for _, key := range []keybind.Key{keybind.KeyEnter, keybind.KeyKpEnter} {
 		t.Run(key.String(), func(t *testing.T) {
-			f := newEntryTextFixture(t, 6, EntryFieldData{Field_1040: 64})
+			f := newEntryTextFixture(t, 6, EntryFieldData{TextCapacity: 64})
 			owner := f.g.NewWindowRaw(nil, StatusEnabled, 0, 0, 640, 480, nil)
 			f.win.DrawData().Window = owner
 			submissions := 0

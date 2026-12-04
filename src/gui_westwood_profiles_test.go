@@ -49,9 +49,9 @@ func TestWestwoodLoginUsesSavedTokenOnlyForItsName(t *testing.T) {
 	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	st := &westwoodOnlineScreen{
 		name: gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 0, 200, 20,
-			&gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{Field_1040: 10}),
+			&gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 10}),
 		password: gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 20, 200, 20,
-			&gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{Field_1040: 9, Field_1024: 1}),
+			&gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 9, MaskText: 1}),
 		save: g.NewWindowRaw(root, gui.StatusEnabled, 0, 40, 200, 20, nil),
 	}
 	profile := westwoodProfile{Name: "TestNox", Token: "akMcGcIk"}

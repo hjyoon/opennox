@@ -55,7 +55,7 @@ func Sub_459AA0(settings *server.Settings2) { game2ServerApply459AA0(unsafe.Poin
 func game2ServerApply459AA0(output unsafe.Pointer) int32 {
 	narrow, free := alloc.Make([]byte{}, 100)
 	defer free()
-	name := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionsNameEntry_6D3D84, 16413, 0, 0)))
+	name := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionsNameEntry_6D3D84, gui.EventEntryGetData, 0, 0)))
 	copyLegacyCString(narrow, name)
 	nameBytes := unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsMapNameSize)), 15)
 	count := copy(nameBytes, narrow[:alloc.StrLenS(narrow)])
@@ -64,11 +64,11 @@ func game2ServerApply459AA0(output unsafe.Pointer) int32 {
 	copy(unsafe.Slice((*byte)(unsafe.Add(output, 24)), 20), memmap.PtrT[[20]byte](0x5D4594, serverSpellFilterMaskOffset_6D3984)[:])
 	*(*uint32)(unsafe.Add(output, 44)) = memmap.Uint32(0x5D4594, serverWeaponFilterMaskOffset_6D3960)
 	*(*uint32)(unsafe.Add(output, 48)) = memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
-	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.lessonLimit, 16413, 0, 0)))
+	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.lessonLimit, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
 		*(*uint16)(unsafe.Add(output, 54)) = uint16(readServerOptionDecimal(text))
 	}
-	text = (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.timeLimit, 16413, 0, 0)))
+	text = (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.timeLimit, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
 		*(*byte)(unsafe.Add(output, 56)) = byte(readServerOptionDecimal(text))
 	}

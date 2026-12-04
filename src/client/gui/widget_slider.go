@@ -233,7 +233,7 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	case WindowFocus:
 		win.DrawData().Field0Set(0x2, bool(e))
-		sliderNotify(win, 0x4003, a1, uintptr(win.ID()))
+		sliderNotify(win, EventControlFocusChanged, a1, uintptr(win.ID()))
 		return RawEventResp(1)
 	}
 	switch e.EventCode() {

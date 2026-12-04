@@ -46,7 +46,7 @@ func initializeServerAccessSettings() {
 	s := serverAccessWindows
 	settings := unsafe.Slice((*byte)(serverSettingsAddress_416640()), 109)
 	password := serverOptionChild(s.root, 10136)
-	ownedServerWindowText(password, 16414, headSettingsPass409470(), 0)
+	ownedServerWindowText(password, gui.EventEntrySetText, headSettingsPass409470(), 0)
 	setServerAccessLatency(s.minPingEntry_6D39E4, s.minPingCheckbox_6D39D4, binary.LittleEndian.Uint16(settings[105:107]))
 	setServerAccessLatency(s.maxPingEntry_6D39E8, s.maxPingCheckbox_6D39D8, binary.LittleEndian.Uint16(settings[107:109]))
 	if int8(settings[102]) < 0 {
@@ -56,7 +56,7 @@ func initializeServerAccessSettings() {
 		s.passwordEntry_6D39C8.SetEnabled(true)
 		s.privateCheckbox_6D39A8.DrawData().Field0 |= 4
 	}
-	ownedServerWindowText(s.passwordEntry_6D39C8, 16414, unsafe.Pointer(&settings[78]), 0)
+	ownedServerWindowText(s.passwordEntry_6D39C8, gui.EventEntrySetText, unsafe.Pointer(&settings[78]), 0)
 	if SoloQuestSelectionWord_4D6F30() != 0 {
 		s.closedCheckbox_6D39A4.SetEnabled(false)
 	} else {
@@ -136,7 +136,7 @@ func refreshServerAccessUI455800() {
 func editServerAccessSetting(entry *gui.Window, id uint) {
 	controls := serverAccessFlagsAddress_416630()
 	settings := serverSettingsAddress_416640()
-	text := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(entry, 16413, 0, 0)))
+	text := (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(entry, gui.EventEntryGetData, 0, 0)))
 	var value int32
 	if text != nil && *text != 0 {
 		value = max(0, int32(readServerOptionDecimal(text)))

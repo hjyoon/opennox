@@ -242,13 +242,13 @@ func saveServerRuleListEntry(s *ruleListControls) {
 	if data := (*gui.ScrollListBoxData)(s.list.WidgetData); data != nil {
 		for i := range int(data.ItemCount) {
 			if item := ruleListRow(s.list, uintptr(i)); item != nil && compareLegacyStringWide(title, item) == 0 {
-				ownedServerWindowText(s.name, 16414, memmap.PtrOff(0x5D4594, 1523052), 0)
+				ownedServerWindowText(s.name, gui.EventEntrySetText, memmap.PtrOff(0x5D4594, 1523052), 0)
 				return
 			}
 		}
 	}
 	ownedServerWindowText(s.list, 16397, unsafe.Pointer(title), ^uintptr(0))
-	ownedServerWindowText(s.name, 16414, memmap.PtrOff(0x5D4594, 1523056), 0)
+	ownedServerWindowText(s.name, gui.EventEntrySetText, memmap.PtrOff(0x5D4594, 1523056), 0)
 	setRuleListEnabled(s.save, false)
 }
 

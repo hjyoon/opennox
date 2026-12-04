@@ -475,7 +475,7 @@ func TestEntryFieldNativeSetAndGet(t *testing.T) {
 
 	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 300, 200, nil)
 	draw := WindowData{Window: parent, Style: StyleEntryField}
-	win := NewEntryFieldRaw(g, parent, StatusEnabled, 10, 20, 120, 20, &draw, &EntryFieldData{Field_1040: 8})
+	win := NewEntryFieldRaw(g, parent, StatusEnabled, 10, 20, 120, 20, &draw, &EntryFieldData{TextCapacity: 8})
 	if win == nil {
 		t.Fatal("NewEntryFieldRaw returned nil")
 	}

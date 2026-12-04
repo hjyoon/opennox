@@ -173,7 +173,7 @@ func TestEditEventCallbackPreservesNativeWindowPointer(t *testing.T) {
 
 	parent := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
 	draw := gui.WindowData{Window: parent, Style: gui.StyleEntryField}
-	win := gui.NewEntryFieldRaw(g, parent, gui.StatusEnabled, 0, 0, 120, 20, &draw, &gui.EntryFieldData{Field_1040: 32})
+	win := gui.NewEntryFieldRaw(g, parent, gui.StatusEnabled, 0, 0, 120, 20, &draw, &gui.EntryFieldData{TextCapacity: 32})
 	if win == nil {
 		t.Fatal("NewEntryFieldRaw returned nil")
 	}
@@ -192,7 +192,7 @@ func TestEditEventCallbackPreservesNativeWindowPointer(t *testing.T) {
 	}
 
 	cDraw := gui.WindowData{Window: parent, Style: gui.StyleEntryField}
-	cWin := cfixture.EditConstructorC(parent, &cDraw, &gui.EntryFieldData{Field_1040: 32})
+	cWin := cfixture.EditConstructorC(parent, &cDraw, &gui.EntryFieldData{TextCapacity: 32})
 	if cWin == nil {
 		t.Fatal("C entry-field constructor returned nil")
 	}

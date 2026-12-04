@@ -144,7 +144,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		for _, id := range []uint{4001, 4002, 4009, 4010, 4006, 4007, 4008} {
 			g.NewWindowRaw(root, gui.StatusEnabled|gui.StatusHidden, 0, 0, 10, 10, nil).SetID(id)
 		}
-		entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 0, 40, 20, &gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{Field_1040: 64})
+		entry := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 0, 40, 20, &gui.WindowData{Style: gui.StyleEntryField}, &gui.EntryFieldData{TextCapacity: 64})
 		entry.SetID(4003)
 		text, free := alloc.CString16High("abcdefghXYZ")
 		defer free()

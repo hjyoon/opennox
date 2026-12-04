@@ -30,7 +30,7 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 			win.DrawData().Field0 &^= 0x2
 		}
 		a1, _ := e.EventArgsC()
-		radioButtonNotify(win, 0x4003, a1, uintptr(win.ID()))
+		radioButtonNotify(win, EventControlFocusChanged, a1, uintptr(win.ID()))
 		return RawEventResp(1)
 	default:
 		if e.EventCode() != 0x4008 {

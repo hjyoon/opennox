@@ -577,7 +577,7 @@ func (st *westwoodLobbyScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Windo
 			st.chooseRecipient(int(ev.RowIndex))
 		}
 	default:
-		if ev.EventCode() == 0x401F { // text entry committed with Enter
+		if ev.EventCode() == gui.EventEntryCommit { // text entry committed with Enter
 			st.send(false)
 			return gui.RawEventResp(1)
 		}

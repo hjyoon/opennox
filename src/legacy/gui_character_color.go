@@ -108,7 +108,7 @@ func showCharacterColor() int32 {
 	}
 	if legacyWords.colorSelectionUseDefaults_5B0D7C != 0 {
 		name := loadLocalizedString("DefaultName", colorSelectionStringsFile)
-		colorSelectName.Func94(gui.AsWindowPointerEvent(16414, unsafe.Pointer(name), 0))
+		colorSelectName.Func94(gui.AsWindowPointerEvent(gui.EventEntrySetText, unsafe.Pointer(name), 0))
 	}
 	palette := root.ChildByID(760)
 	colorSelectPalette = palette
@@ -141,7 +141,7 @@ func initColorSelection() int32 {
 	result := int32(legacyWords.colorSelectionUseDefaults_5B0D7C)
 	if result == 0 {
 		base := colorSelectProfile.C()
-		colorSelectName.Func94(gui.AsWindowPointerEvent(16414, base, 0))
+		colorSelectName.Func94(gui.AsWindowPointerEvent(gui.EventEntrySetText, base, 0))
 		for i, off := range [...]int{71, 68, 74, 77, 80} {
 			group := int32(1)
 			if i == 0 {
@@ -225,7 +225,7 @@ func copyColorSelectionName(dst, src *uint16) {
 
 func colorSelectionName(dst *uint16) {
 	var name *uint16
-	if result := colorSelectName.Func94(gui.AsWindowEvent(16413, 0, 0)); result != nil {
+	if result := colorSelectName.Func94(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)); result != nil {
 		name = (*uint16)(alloc.PointerFromNativeWord(result.EventRespC()))
 	}
 	if name == nil {

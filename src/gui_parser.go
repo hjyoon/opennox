@@ -352,31 +352,31 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		d := p.widgets.entryField
 		*d = gui.EntryFieldData{}
 		v, buf = gui.ParseNextUintField(buf)
-		d.Field_1040 = uint16(v)
+		d.TextCapacity = uint16(v)
 		s, buf = gui.ParseNextField(buf)
 		if s != "" {
 			v, _ := strconv.Atoi(s)
-			d.Field_1042 = int16(v)
+			d.MaxWidth = int16(v)
 		} else {
-			d.Field_1042 = -1
+			d.MaxWidth = -1
 		}
 		s, buf = gui.ParseNextField(buf)
 		if s != "" {
 			v, _ := strconv.Atoi(s)
-			d.Field_1024 = uint32(bool2int(v != 0))
+			d.MaskText = uint32(bool2int(v != 0))
 		} else {
-			d.Field_1024 = 0
+			d.MaskText = 0
 		}
 		s, buf = gui.ParseNextField(buf)
 		if s != "" {
 			v, _ := strconv.Atoi(s)
-			d.Field_1028 = uint32(bool2int(v == 1))
-			d.Field_1032 = uint32(bool2int(v == 2))
-			d.Field_1036 = uint32(bool2int(v == 3))
+			d.DigitsOnly = uint32(bool2int(v == 1))
+			d.AlphanumericOnly = uint32(bool2int(v == 2))
+			d.DirectKeyInput = uint32(bool2int(v == 3))
 		} else {
-			d.Field_1028 = 0
-			d.Field_1032 = 0
-			d.Field_1036 = 0
+			d.DigitsOnly = 0
+			d.AlphanumericOnly = 0
+			d.DirectKeyInput = 0
 		}
 		return d, true
 	case "STATICTEXT":

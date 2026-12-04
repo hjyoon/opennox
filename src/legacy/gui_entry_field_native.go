@@ -22,8 +22,8 @@ const entryFieldPE32 = unsafe.Sizeof(uintptr(0)) == 4
 var entryFieldIMEWindow *nox_window
 
 //export nox_xxx_wndEditProc_487D70
-func nox_xxx_wndEditProc_487D70(win *nox_window, event C.int, a3, a4 C.uintptr_t) C.int {
-	return C.int(nox_xxx_wndEditProc_487D70_go(win, event, a3, a4))
+func nox_xxx_wndEditProc_487D70(win *nox_window, event C.int, arg1Word, arg2Word C.uintptr_t) C.int {
+	return C.int(nox_xxx_wndEditProc_487D70_go(win, event, arg1Word, arg2Word))
 }
 
 //export nox_gui_newEntryField_488500
@@ -57,12 +57,12 @@ func newEntryFieldPE32(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 	win.CopyDrawData(draw)
 	clear(opts.Text[:128])
 	clear(opts.Text[256:384])
-	opts.Field_1044, opts.Field_1052 = 0, 0
-	if int16(opts.Field_1040) >= 256 {
-		opts.Field_1040 = 256
+	opts.CharacterInputPending, opts.TextLengths = 0, 0
+	if int16(opts.TextCapacity) >= 256 {
+		opts.TextCapacity = 256
 	}
 	data, _ := alloc.New(*opts)
-	data.Field_1048 = 0
+	data.IMEListPointerPE32 = 0
 	win.WidgetData = data.CWidgetData()
 
 	if lang := nox_strman_get_lang_code(); lang == 6 || lang == 8 {
@@ -79,7 +79,7 @@ func newEntryFieldPE32(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 			}
 			return nil
 		}
-		data.Field_1048 = uint32(uintptr(list.C()))
+		data.IMEListPointerPE32 = uint32(uintptr(list.C()))
 		list.Flags &^= gui.StatusImage
 		gui.ScrollListBoxInit(list)
 		nox_xxx_wndSetRectColor2MB_46AFE0((*nox_window)(list.C()), int32(nox_color_rgb_4344A0(0, 0, 0)))
@@ -88,17 +88,17 @@ func newEntryFieldPE32(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 }
 
 func entryFieldIMEListPE32(data *gui.EntryFieldData) *gui.Window {
-	if data == nil || data.Field_1048 == 0 {
+	if data == nil || data.IMEListPointerPE32 == 0 {
 		return nil
 	}
 	// The PE32 widget data holds this pointer in a four-byte slot.
-	return asWindow(*(**nox_window)(unsafe.Pointer(&data.Field_1048)))
+	return asWindow(*(**nox_window)(unsafe.Pointer(&data.IMEListPointerPE32)))
 }
 
 //export nox_xxx_wndEditProcPre_488710
-func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, a3, a4 C.uintptr_t) C.uintptr_t {
+func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, arg1Word, arg2Word C.uintptr_t) C.uintptr_t {
 	if !entryFieldPE32 {
-		return nox_xxx_wndEditProcPre_488710_go(native, event, a3, a4)
+		return nox_xxx_wndEditProcPre_488710_go(native, event, arg1Word, arg2Word)
 	}
 	if native == nil {
 		return 0
@@ -118,7 +118,7 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, a3, a4 C.ui
 			entryFieldIMEWindow = nil
 		}
 	case 23:
-		if a3 != 0 {
+		if arg1Word != 0 {
 			entryFieldIMEWindow = native
 			nox_input_enableTextEdit_5700CA()
 			win.DrawData().Field0 |= 6
@@ -131,20 +131,20 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, a3, a4 C.ui
 					list.Hide()
 				}
 				data.Text[256] = 0
-				data.Field_1052 &= 0xffff
+				data.TextLengths &= 0xffff
 			}
 		}
 		if owner := win.DrawData().Window; owner != nil {
-			owner.Func94(gui.AsWindowEvent(0x4003, uintptr(a3), uintptr(win.ID())))
+			owner.Func94(gui.AsWindowEvent(gui.EventControlFocusChanged, uintptr(arg1Word), uintptr(win.ID())))
 		}
 		return 1
-	case 0x401D:
+	case gui.EventEntryGetData:
 		return C.uintptr_t(uintptr(win.WidgetData))
-	case 0x401E:
+	case gui.EventEntrySetText:
 		if data != nil {
 			n := 0
-			if a3 != 0 {
-				src := unsafe.Pointer(uintptr(a3))
+			if arg1Word != 0 {
+				src := unsafe.Pointer(uintptr(arg1Word))
 				for n < 255 {
 					unit := *(*uint16)(unsafe.Add(src, 2*n))
 					if unit == 0 {
@@ -156,7 +156,7 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, a3, a4 C.ui
 			}
 			data.Text[n] = 0
 			data.Text[256] = 0
-			data.Field_1052 = uint32(n)
+			data.TextLengths = uint32(n)
 		}
 	}
 	return 0
@@ -202,7 +202,7 @@ func drawEntryFieldPE32(win *gui.Window, native *C.nox_window_data, imageBacked 
 	if data == nil {
 		return 1
 	}
-	data.Field_1044 = 0
+	data.CharacterInputPending = 0
 	flags := win.GetFlags()
 	if flags.Has(gui.StatusSmoothText) {
 		nox_draw_enableTextSmoothing_43F670(1)
@@ -234,7 +234,7 @@ func drawEntryFieldPE32(win *gui.Window, native *C.nox_window_data, imageBacked 
 		width -= int32(labelWidth) + 6
 	}
 	if !imageBacked {
-		if maxWidth := int32(data.Field_1042); maxWidth > 0 && width > maxWidth {
+		if maxWidth := int32(data.MaxWidth); maxWidth > 0 && width > maxWidth {
 			x = int32(pos.X) + int32(size.X) - maxWidth
 			width = maxWidth
 		}
@@ -260,7 +260,7 @@ func drawEntryFieldPE32(win *gui.Window, native *C.nox_window_data, imageBacked 
 	var text [256]uint16
 	count := min(alloc.StrLenS(data.Text[:256]), 255)
 	copy(text[:count], data.Text[:count])
-	if data.Field_1024 != 0 {
+	if data.MaskText != 0 {
 		for i := range count {
 			text[i] = '*'
 		}
@@ -323,17 +323,17 @@ func nox_xxx_onChar_488BD0(ch C.ushort) {
 		return
 	}
 	data := (*gui.EntryFieldData)(asWindow(native).WidgetData)
-	if data == nil || data.Field_1036 != 0 || data.Field_1032 != 0 || data.Field_1028 != 0 {
+	if data == nil || data.DirectKeyInput != 0 || data.AlphanumericOnly != 0 || data.DigitsOnly != 0 {
 		return
 	}
-	data.Field_1044 = 1
+	data.CharacterInputPending = 1
 	switch ch {
 	case 7, '\b', '\t', 11, 12:
 	case '\n', '\r':
-		data.Field_1044 = 0
+		data.CharacterInputPending = 0
 	default:
-		n := int(uint16(data.Field_1052))
-		if n < min(int(int16(data.Field_1040))-1, 255) {
+		n := int(uint16(data.TextLengths))
+		if n < min(int(int16(data.TextCapacity))-1, 255) {
 			data.Text[n], data.Text[n+1] = uint16(ch), 0
 			n++
 		}
@@ -341,7 +341,7 @@ func nox_xxx_onChar_488BD0(ch C.ushort) {
 		composition := data.Text[256:]
 		copy(composition, units)
 		composition[len(units)] = 0
-		data.Field_1052 = uint32(len(units))<<16 | uint32(n)
+		data.TextLengths = uint32(len(units))<<16 | uint32(n)
 		if list := entryFieldIMEListPE32(data); list != nil {
 			list.Hide()
 		}

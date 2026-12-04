@@ -14,7 +14,7 @@ func serverOptionIntText(win *gui.Window, value int32, sentinel uintptr) uintptr
 	text, free := alloc.Make([]uint16{}, 16)
 	defer free()
 	alloc.StrCopy16(text, strconv.FormatInt(int64(value), 10))
-	return serverOptionText(win, 16414, unsafe.Pointer(&text[0]), sentinel)
+	return serverOptionText(win, gui.EventEntrySetText, unsafe.Pointer(&text[0]), sentinel)
 }
 
 func applyServerOptionLimits(settings *server.Settings2) int32 {
@@ -32,7 +32,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 	name, free := alloc.Make([]uint16{}, 100)
 	defer free()
 	copyLegacyCString(name, (*byte)(headSettingsName409470()))
-	serverOptionText(serverOptionsNameEntry_6D3D84, 16414, unsafe.Pointer(&name[0]), 0)
+	serverOptionText(serverOptionsNameEntry_6D3D84, gui.EventEntrySetText, unsafe.Pointer(&name[0]), 0)
 	updateServerTeamCountLabel()
 	root := serverWindows.options
 	id := uint(10119)

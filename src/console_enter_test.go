@@ -33,7 +33,7 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 	noxClient = &Client{Client: &client.Client{Inp: inp, GUI: g}, ctrl: new(CtrlEventHandler)}
 	g.SetInput(inp)
 	draw := gui.WindowData{Style: gui.StyleEntryField}
-	win := gui.NewEntryFieldRaw(g, nil, gui.StatusEnabled, 0, 0, 240, 20, &draw, &gui.EntryFieldData{Field_1040: 128})
+	win := gui.NewEntryFieldRaw(g, nil, gui.StatusEnabled, 0, 0, 240, 20, &draw, &gui.EntryFieldData{TextCapacity: 128})
 	if win == nil {
 		t.Fatal("native console entry allocation failed")
 	}
@@ -59,7 +59,7 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 	for _, key := range []keybind.Key{keybind.KeyEnter, keybind.KeyKpEnter} {
 		inp.InputEvent(&seat.TextInputEvent{Text: `PROBE "한글 Name"`})
 		data := (*gui.EntryFieldData)(win.WidgetData)
-		if data.Field_1044 != 1 {
+		if data.CharacterInputPending != 1 {
 			t.Fatal("fixture did not reproduce the committed-character latch")
 		}
 		before := len(calls)
@@ -69,7 +69,7 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 		}
 		win.Func93(gui.WindowKeyPress{Key: key, Pressed: true})
 		if len(calls) != before+1 || calls[before] != "한글 Name" || eventRespStr(win.Func94(gui.AsWindowEvent(0x401d, 0, 0))) != "" {
-			t.Fatalf("committed SDL text did not execute/clear through Enter %v: calls=%q latch=%d", key, calls, data.Field_1044)
+			t.Fatalf("committed SDL text did not execute/clear through Enter %v: calls=%q latch=%d", key, calls, data.CharacterInputPending)
 		}
 	}
 

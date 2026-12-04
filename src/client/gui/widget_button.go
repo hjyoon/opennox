@@ -32,7 +32,7 @@ func buttonProc1(win *Window, e WindowEvent) WindowEventResp {
 		}
 		// TODO
 		p3, _ := e.EventArgsC()
-		win.DrawData().Window.Func94(AsWindowEvent(0x4003, p3, uintptr(win.ID())))
+		win.DrawData().Window.Func94(AsWindowEvent(EventControlFocusChanged, p3, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
 		win.DrawData().SetText(e.Str)

@@ -42,7 +42,7 @@ func Nox_client_chatStart_46A430(team int) {
 		return
 	}
 	data.Text[0] = 0
-	data.Field_1052 &^= 0xffff
+	data.TextLengths &^= 0xffff
 	root := clientChatRoot
 	root.ShowModal()
 	root.StackPush()
@@ -145,10 +145,10 @@ func clientChatRootProc(_ *gui.Window, event gui.WindowEvent) gui.WindowEventRes
 }
 
 func handleClientChatEvent(event int) {
-	if event != 16415 {
+	if event != gui.EventEntryCommit {
 		return
 	}
-	if data := clientChatEntryData(); data != nil && uint16(data.Field_1052) != 0 {
+	if data := clientChatEntryData(); data != nil && uint16(data.TextLengths) != 0 {
 		sendClientChat(&data.Text[0], memmap.Int32(0x5D4594, clientChatTeamOffset) != 0)
 	}
 	closeClientChat()

@@ -17,12 +17,13 @@ const (
 )
 
 const (
-	EventControlHeld       = 0x4000 // 004A8580 reports a held left button.
-	EventControlMouseEnter = 0x4005 // 004A8522 reports mouse entry.
-	EventControlMouseLeave = 0x4006 // 004A8560 reports mouse exit.
-	EventControlActivated  = 0x4007 // 004A85B3 reports activation.
-	EventSliderChanged     = 0x4009 // 004B49C1 reports a slider value during input.
-	EventSliderCommitted   = 0x400C // 004B544B reports the value at slider activation.
+	EventControlHeld         = 0x4000 // 004A8580 reports a held left button.
+	EventControlFocusChanged = 0x4003 // 004887B0 forwards the focus word and control ID.
+	EventControlMouseEnter   = 0x4005 // 004A8522 reports mouse entry.
+	EventControlMouseLeave   = 0x4006 // 004A8560 reports mouse exit.
+	EventControlActivated    = 0x4007 // 004A85B3 reports activation.
+	EventSliderChanged       = 0x4009 // 004B49C1 reports a slider value during input.
+	EventSliderCommitted     = 0x400C // 004B544B reports the value at slider activation.
 )
 
 const (
@@ -41,6 +42,12 @@ const (
 	EventListSetScrollbar        = 0x401A // 004A39B9 assigns the scroll slider.
 	EventListTrimFirstRows       = 0x401B // 004A38D4 removes leading rows.
 	EventListScrollToRow         = 0x401C // 004A39C7 sets the top visible row.
+)
+
+const (
+	EventEntryGetData = 0x401D // 0048871B returns the data record beginning with the text buffer.
+	EventEntrySetText = 0x401E // 004887EC replaces the text.
+	EventEntryCommit  = 0x401F // 00487DE4 notifies the owner on Return.
 )
 
 func init() {

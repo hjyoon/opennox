@@ -99,7 +99,7 @@ func TestGame2ServerNativeFilterCallbacks(t *testing.T) {
 		want []byte
 	}{{10126, "999", 1, []byte{0xAE}}, {10130, "65535", 5, []byte{0xFF, 0xFF}}} {
 		draw := gui.WindowData{Window: root, Style: gui.StyleEntryField}
-		edit := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 0, 100, 20, &draw, &gui.EntryFieldData{Field_1040: 32})
+		edit := gui.NewEntryFieldRaw(g, root, gui.StatusEnabled, 0, 0, 100, 20, &draw, &gui.EntryFieldData{TextCapacity: 32})
 		edit.SetID(uint(spec.id))
 		requireNativeWindowAddress(t, edit)
 		for i := range controls {

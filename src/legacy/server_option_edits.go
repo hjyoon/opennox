@@ -112,7 +112,7 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 		}
 		return 1
 	}
-	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, 16413, 0, 0)))
+	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, gui.EventEntryGetData, 0, 0)))
 	if text == nil {
 		return 1
 	}

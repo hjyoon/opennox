@@ -21,7 +21,7 @@ func TestEntryFieldDrawShowsIMEComposition(t *testing.T) {
 		{name: "password", password: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			f := newEntryTextFixture(t, 6, EntryFieldData{Field_1040: 16, Field_1024: tc.password})
+			f := newEntryTextFixture(t, 6, EntryFieldData{TextCapacity: 16, MaskText: tc.password})
 			f.g.r = r
 			f.win.DrawData().SetTextColor(color.White)
 			f.win.DrawData().SetFont(r.Fonts.FontPtrByName("default"))
@@ -81,7 +81,7 @@ func TestEntryFieldDrawKeepsCaptionOutsideBox(t *testing.T) {
 			draw.SetEnabledColor(noxcolor.RGB5551Color(0, 120, 0))
 			draw.SetHighlightColor(noxcolor.RGB5551Color(0, 200, 0))
 			draw.SetBackgroundColor(noxcolor.RGB5551Color(0, 0, 64))
-			opts := EntryFieldData{Field_1040: 10, Field_1042: 130, Field_1024: tc.password}
+			opts := EntryFieldData{TextCapacity: 10, MaxWidth: 130, MaskText: tc.password}
 			win := NewEntryFieldRaw(g, nil, StatusEnabled|StatusOneLine, 40, 20, 200, 20, &draw, &opts)
 			if win == nil {
 				t.Fatal("cannot create entry field")

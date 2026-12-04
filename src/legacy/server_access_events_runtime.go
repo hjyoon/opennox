@@ -19,7 +19,7 @@ func serverAccessEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp
 }
 
 func accessInputText(win *gui.Window) *uint16 {
-	return (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(win, 16413, 0, 0)))
+	return (*uint16)(alloc.PointerFromNativeWord(ownedServerWindowEvent(win, gui.EventEntryGetData, 0, 0)))
 }
 
 func drawServerAccessTab(win *gui.Window, draw *gui.WindowData) int {
@@ -48,7 +48,7 @@ func handleServerAccessEvent(event int, a, b uintptr) {
 				editServerAccessSetting(entry, uint(b))
 			}
 		}
-	case 16415:
+	case gui.EventEntryCommit:
 		if entry := AsWindowP(alloc.PointerFromNativeWord(a)); entry != nil {
 			editServerAccessSetting(entry, entry.ID())
 		}
@@ -115,7 +115,7 @@ func pressServerAccessControl(id uint) {
 		} else {
 			addServerBan_416770(0, text, nil)
 		}
-		ownedServerWindowText(s.accessNameEntry_6D39B8, 16414, memmap.PtrOff(0x5D4594, 1045600), 0)
+		ownedServerWindowText(s.accessNameEntry_6D39B8, gui.EventEntrySetText, memmap.PtrOff(0x5D4594, 1045600), 0)
 	case 10113:
 		if s.closedCheckbox_6D39A4.DrawData().Field0&4 != 0 {
 			selected := int32(ownedServerWindowEvent(s.allowedUsers_6D39B0, 16404, 0, 0))

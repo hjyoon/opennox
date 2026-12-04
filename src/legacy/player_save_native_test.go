@@ -117,8 +117,8 @@ func TestPlayerAttribReadNative41A590UsesNativePlayerLinks(t *testing.T) {
 	targetPlayer := &server.Player{
 		PlayerInd:           4,
 		ProtPlayerOrigName:  0x10,
-		ProtPlayerField2239: 0x20,
-		ProtPlayerField2235: 0x30,
+		ProtPlayerStrength:  0x20,
+		ProtPlayerSpeedStat: 0x30,
 		ProtPlayerClass:     0x40,
 		QuestStage:          99,
 	}

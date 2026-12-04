@@ -99,16 +99,16 @@ func playerReadValuesNative4EEDC0(
 			update.ManaCur = value
 		},
 		storeStrength: func(player *Player, value uint32) {
-			playerReadValuesInfoPtr4EEDC0(player).SetField2239(value)
+			playerReadValuesInfoPtr4EEDC0(player).SetStrength(value)
 		},
 		loadStrength: func(player *Player) uint32 {
-			return playerReadValuesInfoPtr4EEDC0(player).Field2239()
+			return playerReadValuesInfoPtr4EEDC0(player).Strength()
 		},
 		storeSpeedStat: func(player *Player, value uint32) {
-			playerReadValuesInfoPtr4EEDC0(player).SetField2235(value)
+			playerReadValuesInfoPtr4EEDC0(player).SetSpeedStat(value)
 		},
 		loadSpeedStat: func(player *Player) uint32 {
-			return playerReadValuesInfoPtr4EEDC0(player).Field2235()
+			return playerReadValuesInfoPtr4EEDC0(player).SpeedStat()
 		},
 		storeSpeedBase: func(obj *Object, value float32) {
 			obj.SpeedBase = value
@@ -135,10 +135,10 @@ func playerReadValuesNative4EEDC0(
 			obj.CarryCapacity = value
 		},
 		loadStrengthToken: func(player *Player) uint32 {
-			return player.ProtPlayerField2239
+			return player.ProtPlayerStrength
 		},
 		loadSpeedToken: func(player *Player) uint32 {
-			return player.ProtPlayerField2235
+			return player.ProtPlayerSpeedStat
 		},
 		loadManaMaxToken: func(player *Player) uint32 {
 			return player.ProtUnitManaMax

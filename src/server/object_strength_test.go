@@ -9,7 +9,7 @@ import (
 
 func TestObjectPlayerStrengthUsesNativePlayerInfo(t *testing.T) {
 	player := &Player{}
-	player.Info().SetField2239(37)
+	player.Info().SetStrength(37)
 	unit := &Object{
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player}),
@@ -19,7 +19,7 @@ func TestObjectPlayerStrengthUsesNativePlayerInfo(t *testing.T) {
 		t.Fatalf("Strength() = %d, want 37", got)
 	}
 	unit.SetStrength(63)
-	if got := player.Info().Field2239(); got != 63 {
+	if got := player.Info().Strength(); got != 63 {
 		t.Fatalf("player info strength = %d, want 63", got)
 	}
 }

@@ -50,13 +50,13 @@ func (s noxScriptNS) GetCharacterData(field int) int {
 	p := legacy.Nox_xxx_getHostInfoPtr_431770()
 	switch field {
 	case 0:
-		return int(p.Field2235())
+		return int(p.SpeedStat())
 	case 1:
-		return int(p.Field2239())
+		return int(p.Strength())
 	case 2:
-		return int(p.Field2243())
+		return int(p.MaxMana())
 	case 3:
-		return int(p.Field2247())
+		return int(p.MaxHealth())
 	case 4:
 		return int(p.PlayerClass())
 	case 5:

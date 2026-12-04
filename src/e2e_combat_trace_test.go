@@ -47,7 +47,7 @@ func TestE2ECombatTraceSnapshotAdmission(t *testing.T) {
 
 func TestE2ECombatTraceSnapshotPlayerNativeGraph(t *testing.T) {
 	player := &server.Player{WeaponEquip: 0x100}
-	player.Info().SetField2239(37)
+	player.Info().SetStrength(37)
 	weapon, cursor, source := new(server.Object), new(server.Object), new(server.Object)
 	update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, CursorTarget: cursor,
 		State: server.PlayerState1, AnimationFrame: 3, Stamina: 83, NextAttackFrame: 708, ArmorAbsorptionBits: 0x3cf5c28f}
@@ -180,7 +180,7 @@ func TestE2ECombatTraceWritesOnlyOwnedEvidence(t *testing.T) {
 			}
 			if sel, ok := node.Fun.(*ast.SelectorExpr); ok {
 				switch sel.Sel.Name {
-				case "Class", "Has", "HasAny", "Pointer", "Float32bits", "UpdateDataPlayer", "UpdateDataMonster", "Info", "Field2239",
+				case "Class", "Has", "HasAny", "Pointer", "Float32bits", "UpdateDataPlayer", "UpdateDataMonster", "Info", "Strength",
 					"Getenv", "Printf", "HostUnit", "Frame", "TickRate", "Index", "Marshal", "WeaponDefinitionByType_413250":
 				default:
 					t.Errorf("observer calls gameplay/input/RNG mutation: %s", sel.Sel.Name)

@@ -91,8 +91,8 @@ func TestPlayerReadValues4EEDC0NativeLayout(t *testing.T) {
 		{"Player.Level", unsafe.Offsetof(Player{}.Level), wantLevel},
 		{"Player.ProtUnitHPMax", unsafe.Offsetof(Player{}.ProtUnitHPMax), wantHPToken},
 		{"Player.ProtUnitManaMax", unsafe.Offsetof(Player{}.ProtUnitManaMax), wantManaToken},
-		{"Player.ProtPlayerField2235", unsafe.Offsetof(Player{}.ProtPlayerField2235), wantSpeedToken},
-		{"Player.ProtPlayerField2239", unsafe.Offsetof(Player{}.ProtPlayerField2239), wantStrengthToken},
+		{"Player.ProtPlayerSpeedStat", unsafe.Offsetof(Player{}.ProtPlayerSpeedStat), wantSpeedToken},
+		{"Player.ProtPlayerStrength", unsafe.Offsetof(Player{}.ProtPlayerStrength), wantStrengthToken},
 		{"Player.ProtPlayerOrigName", unsafe.Offsetof(Player{}.ProtPlayerOrigName), wantNameToken},
 	}
 	for _, check := range checks {
@@ -117,8 +117,8 @@ func TestPlayerReadValuesNative4EEDC0BindsNativeState(t *testing.T) {
 	player := &Player{
 		Level:               5,
 		carryCapacity:       0xabcd0000,
-		ProtPlayerField2239: 0x11111111,
-		ProtPlayerField2235: 0x22222222,
+		ProtPlayerStrength:  0x11111111,
+		ProtPlayerSpeedStat: 0x22222222,
 		ProtUnitManaMax:     0x33333333,
 		ProtUnitHPMax:       0x44444444,
 		ProtPlayerOrigName:  0x55555555,
@@ -176,8 +176,8 @@ func TestPlayerReadValuesNative4EEDC0BindsNativeState(t *testing.T) {
 	if health.Cur != 140 || health.Max != 140 || update.ManaCur != 120 || update.ManaMax != 120 {
 		t.Fatalf("health/mana = %d/%d/%d/%d, want 140/140/120/120", health.Cur, health.Max, update.ManaCur, update.ManaMax)
 	}
-	if player.Info().Field2239() != 70 || player.Info().Field2235() != 440 {
-		t.Fatalf("strength/speed = %d/%d, want 70/440", player.Info().Field2239(), player.Info().Field2235())
+	if player.Info().Strength() != 70 || player.Info().SpeedStat() != 440 {
+		t.Fatalf("strength/speed = %d/%d, want 70/440", player.Info().Strength(), player.Info().SpeedStat())
 	}
 	if math.Float32bits(unit.SpeedBase) != math.Float32bits(playerReadValuesScaleSpeedExtended4EEDC0(440)) || math.Float32bits(unit.Mass) != uint32(0x41bfffff) {
 		t.Fatalf("speed base/mass bits = %#x/%#x", math.Float32bits(unit.SpeedBase), math.Float32bits(unit.Mass))

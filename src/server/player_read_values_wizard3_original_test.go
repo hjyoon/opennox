@@ -50,7 +50,7 @@ func TestPlayerReadValuesWizard3Original(t *testing.T) {
 		t.Run(fmt.Sprintf("level%d", row.Level), func(t *testing.T) {
 			players := &serverPlayers{}
 			players.Stats.Base, players.Stats.Wizard, players.Stats.Warrior = stats(fixture.Inputs.Base), stats(fixture.Inputs.Maximum), stats(fixture.Inputs.Warrior)
-			pl := &Player{Level: row.Level, carryCapacity: 0xa5a5a5a5, ProtPlayerField2239: 0x11111111, ProtPlayerField2235: 0x22222222, ProtUnitManaMax: 0x33333333, ProtUnitHPMax: 0x44444444, ProtPlayerOrigName: 0x55555555}
+			pl := &Player{Level: row.Level, carryCapacity: 0xa5a5a5a5, ProtPlayerStrength: 0x11111111, ProtPlayerSpeedStat: 0x22222222, ProtUnitManaMax: 0x33333333, ProtUnitHPMax: 0x44444444, ProtPlayerOrigName: 0x55555555}
 			pl.Info().SetPlayerClass(playerlib.Wizard)
 			pl.Info().SetName("")
 			ud := &PlayerUpdateData{Player: pl, ManaCur: 99, ManaMax: 99}
@@ -74,7 +74,7 @@ func TestPlayerReadValuesWizard3Original(t *testing.T) {
 			result := playerReadValuesNative4EEDC0(unit, 0, players, deps)
 			got := map[string]uint32{
 				"health": uint32(hp.Cur), "maximum_health": uint32(hp.Max), "mana": uint32(ud.ManaCur), "maximum_mana": uint32(ud.ManaMax),
-				"strength": pl.Info().Field2239(), "speed": pl.Info().Field2235(), "speed_base_bits32": math.Float32bits(unit.SpeedBase), "mass_bits32": math.Float32bits(unit.Mass),
+				"strength": pl.Info().Strength(), "speed": pl.Info().SpeedStat(), "speed_base_bits32": math.Float32bits(unit.SpeedBase), "mass_bits32": math.Float32bits(unit.Mass),
 				"capacity": uint32(uint16(pl.carryCapacity)), "carry": uint32(unit.CarryCapacity), "overweight": pl.InventoryOverweight,
 				"initialized": uint32(*playerReadValuesInitializedPtr4EEDC0(pl)), "return_bits32": uint32(result),
 			}

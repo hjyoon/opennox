@@ -124,8 +124,8 @@ func TestStatsAndItemReportFrozenOriginalC(t *testing.T) {
 				CarryCapacity: input.Capacity}
 			*health = server.HealthData{Cur: input.CurrentHP, Max: input.MaxHP}
 			*update = server.PlayerUpdateData{ManaMax: input.MaxMana}
-			info.Info().SetField2235(input.Speed)
-			info.Info().SetField2239(input.Strength)
+			info.Info().SetSpeedStat(input.Speed)
+			info.Info().SetStrength(input.Strength)
 			info.Level = input.Level ^ 0xff
 			if !input.NullHealth {
 				unit.HealthData = health

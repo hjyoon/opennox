@@ -57,8 +57,8 @@ func playerAttribWriteNative41A590(cf *cryptfile.CryptFile, unit *server.Object,
 	if _, err := cf.Write(raw[:2*nameLen]); err != nil {
 		return err
 	}
-	// GAME.EXE writes every byte from field2235 through Field2273, although
-	// the original calls split the color triples into separate fragments.
+	// GAME.EXE 0041A590 writes the bytes from the speed stat up to the name
+	// suffix. Its separate color writes span the same bytes.
 	if _, err := cf.Write(raw[50:89]); err != nil {
 		return err
 	}
@@ -176,8 +176,8 @@ func playerAttribReadNative41A590(cf *cryptfile.CryptFile, unit *server.Object, 
 		if player == nil {
 			return fmt.Errorf("player update lost its Player link")
 		}
-		h.protectInt(player.ProtPlayerField2239, info.Field2239())
-		h.protectInt(player.ProtPlayerField2235, info.Field2235())
+		h.protectInt(player.ProtPlayerStrength, info.Strength())
+		h.protectInt(player.ProtPlayerSpeedStat, info.SpeedStat())
 	}
 	if err := playerAttribReadExact41A590(cf, raw[58:62]); err != nil {
 		return err

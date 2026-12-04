@@ -210,7 +210,7 @@ func clientInventoryDescribeWeapon(d clientInventoryDescription, item *client.Dr
 	if modifier != nil && modifier.Attack.Callback == inventoryIdentifyAttackIDs[2] {
 		scale = float64(modifier.Attack.FloatArg)
 	}
-	damage := srv.CalcBoltDamage4EF1E0(int32(pl.Info().Field2239()), def)
+	damage := srv.CalcBoltDamage4EF1E0(int32(pl.Info().Strength()), def)
 	total := float32(damage*scale + float64(lightning) + float64(fire))
 	minimum := float64(def.MinimumDamage)
 	if cooperative && def.TypeInd == memmap.Uint32(0x5D4594, 1063648) {

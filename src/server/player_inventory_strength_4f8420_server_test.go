@@ -101,7 +101,7 @@ func TestServerPlayerInventoryStrength4F8420UsesRestoredStrength(t *testing.T) {
 	s.Modif.ArmorDefinitions_611C6C = armor
 
 	playerData := &Player{}
-	playerData.Info().SetField2239(37)
+	playerData.Info().SetStrength(37)
 	player := &Object{
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: playerData}),

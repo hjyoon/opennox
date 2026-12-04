@@ -12,10 +12,10 @@ func playerInfoWireFixture(t *testing.T) PlayerInfo {
 	t.Helper()
 	var info PlayerInfo
 	info.SetName("Ada")
-	info.SetField2235(0x12345678)
-	info.SetField2239(0x90abcdef)
-	info.SetField2243(0x10203040)
-	info.SetField2247(0xfedcba98)
+	info.SetSpeedStat(0x12345678)
+	info.SetStrength(0x90abcdef)
+	info.SetMaxMana(0x10203040)
+	info.SetMaxHealth(0xfedcba98)
 	info.SetPlayerClass(player.Conjurer)
 	info.SetIsFemale(1)
 	info.Colors = PlayerColors{

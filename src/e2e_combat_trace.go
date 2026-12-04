@@ -62,7 +62,7 @@ func e2eCombatTraceSnapshot(unit *server.Object) (e2eCombatTraceUnit, bool) {
 		state.StateDeadline, state.ArmorBits = update.NextAttackFrame, update.ArmorAbsorptionBits
 		state.Player, state.Weapon, state.Cursor = uintptr(unsafe.Pointer(update.Player)), uintptr(unsafe.Pointer(update.EquippedWeapon)), uintptr(unsafe.Pointer(update.CursorTarget))
 		if update.Player != nil {
-			state.Equipment, state.Strength = update.Player.WeaponEquip, update.Player.Info().Field2239()
+			state.Equipment, state.Strength = update.Player.WeaponEquip, update.Player.Info().Strength()
 		}
 	} else {
 		update := unit.UpdateDataMonster()

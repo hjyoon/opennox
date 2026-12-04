@@ -79,7 +79,7 @@ func TestPlayerAttackExport538960KeepsNestedPlayerPointersNativeWidth(t *testing
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
 	update.EquippedWeapon = weapon
-	player.Info().SetField2239(37)
+	player.Info().SetStrength(37)
 
 	// Pin the complete graph for the duration of the C call. The regression
 	// deliberately uses the Go heap because it reliably resides above 4 GiB
@@ -110,7 +110,7 @@ func TestPlayerAttackExport538960KeepsNestedPlayerPointersNativeWidth(t *testing
 	if got := playerAttackNativeEntry538960(unit); got != 0 {
 		t.Fatalf("C player attack entry result = %d, want 0 for an unknown weapon type", got)
 	}
-	if got := player.Info().Field2239(); got != 37 {
+	if got := player.Info().Strength(); got != 37 {
 		t.Fatalf("player strength = %d, want 37 after native traversal", got)
 	}
 	runtime.KeepAlive(unit)
@@ -481,7 +481,7 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
 	update.EquippedWeapon = weapon
-	player.Info().SetField2239(37)
+	player.Info().SetStrength(37)
 	srv.Modif.WeaponDefinitions_611C64 = modifier
 
 	damagePointer := objectDamageNativeProbePtr()
@@ -544,9 +544,9 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 		t.Fatalf("weapon position = current:%+v previous:%+v, want %+v",
 			weapon.PosVec, weapon.PrevPos, unit.PosVec)
 	}
-	if update.AnimationFrame != 2 || player.Info().Field2239() != 37 {
+	if update.AnimationFrame != 2 || player.Info().Strength() != 37 {
 		t.Fatalf("armed state = frame:%d strength:%d, want 2/37",
-			update.AnimationFrame, player.Info().Field2239())
+			update.AnimationFrame, player.Info().Strength())
 	}
 	if bridge.wallDamageCalls != 1 || bridge.wallDamageAttacker != weapon {
 		t.Fatalf("armed wall damage = calls:%d attacker:%p, want 1/%p",
@@ -644,7 +644,7 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 			player := &server.Player{WeaponEquip: tc.equipment, UnarmedAttackAnimationWord: uint16(tc.action)}
 			unit.UpdateData = unsafe.Pointer(update)
 			update.Player = player
-			player.Info().SetField2239(37)
+			player.Info().SetStrength(37)
 
 			var weapon *server.Object
 			var modifier *server.Modifier
@@ -798,7 +798,7 @@ func TestPlayerAttackExport538960KeepsUnarmedTracePointersNativeWidth(t *testing
 	player := &server.Player{UnarmedAttackAnimationWord: 23}
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
-	player.Info().SetField2239(37)
+	player.Info().SetStrength(37)
 
 	var pin runtime.Pinner
 	pin.Pin(unit)

@@ -36,7 +36,7 @@ func TestPlayerAttackThrown538960InitializesPlayerAnimation(t *testing.T) {
 
 			unit := &server.Object{ObjClass: object.ClassPlayer}
 			player := &server.Player{WeaponEquip: uint32(tc.flag)}
-			player.Info().SetField2239(37)
+			player.Info().SetStrength(37)
 			weapon := &server.Object{
 				TypeInd:     0x3210,
 				ObjClass:    object.ClassWeapon,
@@ -108,7 +108,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 	}
 	f.owner.Shape.Circle.R = 6
 	f.owner.UpdateData = unsafe.Pointer(f.update)
-	f.player.Info().SetField2239(37)
+	f.player.Info().SetStrength(37)
 	f.update.Player, f.update.EquippedWeapon = f.player, f.weapon
 	f.weapon.InitData, f.weapon.InvHolder = unsafe.Pointer(f.attrs), f.owner
 	if flag == object.WeaponChakram {

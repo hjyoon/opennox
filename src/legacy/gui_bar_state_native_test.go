@@ -43,8 +43,8 @@ func TestGUIBarStateNativeLayout(t *testing.T) {
 		t.Fatal("Player info field missing")
 	}
 	infoType := reflect.TypeOf(*player.Info())
-	mana, manaOK := infoType.FieldByName("field2243")
-	health, healthOK := infoType.FieldByName("field2247")
+	mana, manaOK := infoType.FieldByName("maxMana")
+	health, healthOK := infoType.FieldByName("maxHealth")
 	if !manaOK || !healthOK {
 		t.Fatal("PlayerInfo maximum fields missing")
 	}

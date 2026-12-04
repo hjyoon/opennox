@@ -43,7 +43,7 @@ func TestPlayerCheckStrengthExport4F3180PreservesNativePointersAndIgnoresCheat(t
 	player.ObjClass = object.ClassPlayer
 	player.UpdateData = unsafe.Pointer(update)
 	update.Player = playerValue
-	playerValue.Info().SetField2239(29)
+	playerValue.Info().SetStrength(29)
 	item.ObjClass = object.ClassWeapon
 	item.TypeInd = 0xbeef
 	definition.TypeInd = 0xbeef
@@ -73,7 +73,7 @@ func TestPlayerCheckStrengthExport4F3180PreservesNativePointersAndIgnoresCheat(t
 		t.Fatal("native wrapper accepted an item above the player's strength")
 	}
 
-	playerValue.Info().SetField2239(30)
+	playerValue.Info().SetStrength(30)
 	if got := playerCheckStrengthExportCall4F3180(player, item); got != 1 {
 		t.Fatalf("CGo equality result = %d, want 1", got)
 	}

@@ -95,7 +95,7 @@ func TestServerPlayerCheckStrength4F3180UsesNativeDefinitions(t *testing.T) {
 	s.Modif.ArmorDefinitions_611C6C = armor
 
 	playerData := &Player{}
-	playerData.Info().SetField2239(37)
+	playerData.Info().SetStrength(37)
 	player := &Object{
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: playerData}),
@@ -109,7 +109,7 @@ func TestServerPlayerCheckStrength4F3180UsesNativeDefinitions(t *testing.T) {
 	if got := s.PlayerCheckStrength4F3180(player, armorItem); got != 0 {
 		t.Fatalf("armor result = %d, want 0", got)
 	}
-	playerData.Info().SetField2239(38)
+	playerData.Info().SetStrength(38)
 	if got := s.PlayerCheckStrength4F3180(player, armorItem); got != 1 {
 		t.Fatalf("armor equality result = %d, want 1", got)
 	}

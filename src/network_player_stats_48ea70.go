@@ -53,11 +53,11 @@ func applyPlayerStatsState48EA70(player *server.Player, state playerStatsState48
 		return
 	}
 	info := player.Info()
-	info.SetField2247(uint32(state.HealthMax))
-	info.SetField2243(uint32(state.ManaMax))
+	info.SetMaxHealth(uint32(state.HealthMax))
+	info.SetMaxMana(uint32(state.ManaMax))
 	player.SetStatsCapacity(state.Capacity)
-	info.SetField2235(uint32(state.Speed))
-	info.SetField2239(uint32(state.Strength))
+	info.SetSpeedStat(uint32(state.Speed))
+	info.SetStrength(uint32(state.Strength))
 	player.Level = state.Level
 }
 

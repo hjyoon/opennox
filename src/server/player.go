@@ -747,8 +747,8 @@ type Player struct {
 	ProtUnitMass               uint32       // 1152, 4608
 	ProtUnitBuffs              uint32       // 1153, 4612
 	ProtPlayerClass            uint32       // 1154, 4616
-	ProtPlayerField2235        uint32       // 1155, 4620
-	ProtPlayerField2239        uint32       // 1156, 4624
+	ProtPlayerSpeedStat        uint32       // PE32 +0x120C. GAME.EXE 004DD67C stores the speed stat's protection token.
+	ProtPlayerStrength         uint32       // PE32 +0x1210. GAME.EXE 004DD68E stores the strength protection token.
 	ProtPlayerOrigName         uint32       // 1157, 4628
 	ProtInventoryItems         uint32       // PE32 offset 0x1218. 004F3109 reads the protection token when an item enters the inventory.
 	ProtSpellLevels            uint32       // PE32 offset 0x121C. 004EFC89 reads the token for the spell and warrior ability level table.
@@ -1137,10 +1137,10 @@ type PlayerColors struct {
 
 type PlayerInfo struct {
 	name        [50]byte     // 2185 (+0) // TODO: size is a guess
-	field2235   [4]byte      // 2235 (+50)
-	field2239   [4]byte      // 2239 (+54)
-	field2243   [4]byte      // 2243 (+58)
-	field2247   [4]byte      // 2247 (+62)
+	speedStat   [4]byte      // PlayerInfo +0x32, PE32 Player +0x8BB. GAME.EXE 004EEE83 stores the speed stat.
+	strength    [4]byte      // PlayerInfo +0x36, PE32 Player +0x8BF. GAME.EXE 004EEE5E stores strength.
+	maxMana     [4]byte      // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
+	maxHealth   [4]byte      // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
 	playerClass byte         // 562, 2251 (+66)
 	isFemale    byte         // 562, 2252 (+67)
 	Colors      PlayerColors // 2253 (+68)
@@ -1163,10 +1163,10 @@ func (p *PlayerInfo) MarshalBinaryTo(data []byte) error {
 		return fmt.Errorf("cannot marshal player info: buffer too short: %d < %d", len(data), PlayerInfoWireSize)
 	}
 	copy(data[0:50], p.name[:])
-	binary.LittleEndian.PutUint32(data[50:54], p.Field2235())
-	binary.LittleEndian.PutUint32(data[54:58], p.Field2239())
-	binary.LittleEndian.PutUint32(data[58:62], p.Field2243())
-	binary.LittleEndian.PutUint32(data[62:66], p.Field2247())
+	binary.LittleEndian.PutUint32(data[50:54], p.SpeedStat())
+	binary.LittleEndian.PutUint32(data[54:58], p.Strength())
+	binary.LittleEndian.PutUint32(data[58:62], p.MaxMana())
+	binary.LittleEndian.PutUint32(data[62:66], p.MaxHealth())
 	data[66] = p.playerClass
 	data[67] = p.isFemale
 	data[68], data[69], data[70] = p.Colors.Hair.R, p.Colors.Hair.G, p.Colors.Hair.B
@@ -1202,10 +1202,10 @@ func (p *PlayerInfo) UnmarshalBinary(data []byte) error {
 		return fmt.Errorf("cannot unmarshal player info: message too short: %d < %d", len(data), PlayerInfoWireSize)
 	}
 	copy(p.name[:], data[0:50])
-	p.SetField2235(binary.LittleEndian.Uint32(data[50:54]))
-	p.SetField2239(binary.LittleEndian.Uint32(data[54:58]))
-	p.SetField2243(binary.LittleEndian.Uint32(data[58:62]))
-	p.SetField2247(binary.LittleEndian.Uint32(data[62:66]))
+	p.SetSpeedStat(binary.LittleEndian.Uint32(data[50:54]))
+	p.SetStrength(binary.LittleEndian.Uint32(data[54:58]))
+	p.SetMaxMana(binary.LittleEndian.Uint32(data[58:62]))
+	p.SetMaxHealth(binary.LittleEndian.Uint32(data[62:66]))
 	p.playerClass = data[66]
 	p.isFemale = data[67]
 	p.Colors.Hair = types.RGB{R: data[68], G: data[69], B: data[70]}
@@ -1273,36 +1273,36 @@ func (p *PlayerInfo) SetNameSuff(v string) {
 	alloc.StrCopy16(arr, v)
 }
 
-func (p *PlayerInfo) Field2235() uint32 {
-	return binary.LittleEndian.Uint32(p.field2235[:])
+func (p *PlayerInfo) SpeedStat() uint32 {
+	return binary.LittleEndian.Uint32(p.speedStat[:])
 }
 
-func (p *PlayerInfo) Field2239() uint32 {
-	return binary.LittleEndian.Uint32(p.field2239[:])
+func (p *PlayerInfo) Strength() uint32 {
+	return binary.LittleEndian.Uint32(p.strength[:])
 }
 
-func (p *PlayerInfo) Field2243() uint32 {
-	return binary.LittleEndian.Uint32(p.field2243[:])
+func (p *PlayerInfo) MaxMana() uint32 {
+	return binary.LittleEndian.Uint32(p.maxMana[:])
 }
 
-func (p *PlayerInfo) Field2247() uint32 {
-	return binary.LittleEndian.Uint32(p.field2247[:])
+func (p *PlayerInfo) MaxHealth() uint32 {
+	return binary.LittleEndian.Uint32(p.maxHealth[:])
 }
 
-func (p *PlayerInfo) SetField2235(v uint32) {
-	binary.LittleEndian.PutUint32(p.field2235[:], v)
+func (p *PlayerInfo) SetSpeedStat(value uint32) {
+	binary.LittleEndian.PutUint32(p.speedStat[:], value)
 }
 
-func (p *PlayerInfo) SetField2239(v uint32) {
-	binary.LittleEndian.PutUint32(p.field2239[:], v)
+func (p *PlayerInfo) SetStrength(value uint32) {
+	binary.LittleEndian.PutUint32(p.strength[:], value)
 }
 
-func (p *PlayerInfo) SetField2243(v uint32) {
-	binary.LittleEndian.PutUint32(p.field2243[:], v)
+func (p *PlayerInfo) SetMaxMana(value uint32) {
+	binary.LittleEndian.PutUint32(p.maxMana[:], value)
 }
 
-func (p *PlayerInfo) SetField2247(v uint32) {
-	binary.LittleEndian.PutUint32(p.field2247[:], v)
+func (p *PlayerInfo) SetMaxHealth(value uint32) {
+	binary.LittleEndian.PutUint32(p.maxHealth[:], value)
 }
 
 type debugPlayerInfo struct {

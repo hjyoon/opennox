@@ -106,34 +106,34 @@ func drawInventoryStats(left, top int) {
 
 	draw(nil, alloc.GoString16(inventoryLocalizedString("StatsHealth")), x, y, 200)
 	bar(Get_nox_color_violet_2598268(), 90)
-	bar(Get_nox_color_red_2589776(), barWidth(int32(info.Field2247()), maximum.Health))
+	bar(Get_nox_color_red_2589776(), barWidth(int32(info.MaxHealth()), maximum.Health))
 	health := int32(clientTubeMeters[0].current)
 	bar(lightRed, barWidth(health, maximum.Health))
-	limitText(int(int32(info.Field2247())), clientInventoryStatInt(float64(maximum.Health)), 1914)
+	limitText(int(int32(info.MaxHealth())), clientInventoryStatInt(float64(maximum.Health)), 1914)
 	currentText(int(health))
 	y += lineHeight + 1
 
 	if class != player.Warrior {
 		bar(darkBlue, 90)
 		draw(nil, alloc.GoString16(inventoryLocalizedString("StatsMana")), x, y, 200)
-		bar(blue, barWidth(int32(info.Field2243()), maximum.Mana))
+		bar(blue, barWidth(int32(info.MaxMana()), maximum.Mana))
 		mana := guiBarStateNative(5, 0, 0)
 		bar(Get_nox_color_cyan_2649820(), barWidth(mana, maximum.Mana))
-		limitText(int(int32(info.Field2243())), clientInventoryStatInt(float64(maximum.Mana)), 1952)
+		limitText(int(int32(info.MaxMana())), clientInventoryStatInt(float64(maximum.Mana)), 1952)
 		currentText(int(mana))
 		y += lineHeight + 1
 	}
 
 	bar(memmap.Uint32(0x85B3FC, 956), 90)
 	draw(nil, alloc.GoString16(inventoryLocalizedString("StatsStrength")), x, y, 200)
-	strength := int32(info.Field2239())
+	strength := int32(info.Strength())
 	bar(memmap.Uint32(0x5D4594, 2597996), barWidth(strength, maximum.Strength))
 	limitText(int(strength), clientInventoryStatInt(float64(maximum.Strength)), 1982)
 	currentText(int(strength))
 	y += lineHeight + 1
 
 	bar(Get_nox_color_orange_2614256(), 90)
-	speed := int32(info.Field2235())
+	speed := int32(info.SpeedStat())
 	width := clientInventoryStatInt(float64(90*speed)/float64(maximum.Speed) + 0.5)
 	draw(nil, alloc.GoString16(inventoryLocalizedString("StatsSpeed")), x, y, 200)
 	bar(yellow, width)

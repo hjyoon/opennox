@@ -148,7 +148,7 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 		t.Run(flag.String(), func(t *testing.T) {
 			srv := installPlayerAttackProjectileServer538960(t)
 			player := &server.Player{WeaponEquip: uint32(flag)}
-			player.Info().SetField2239(37)
+			player.Info().SetStrength(37)
 			weapon := &server.Object{TypeInd: 0x3214, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(flag), UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			quiver := &server.Object{ObjClass: object.ClassWeapon, ObjSubClass: 2, ObjFlags: object.FlagEquipped, UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{Charge1: 2})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, NextAttackFrame: 100, Field59_1: 0x65, Field59_2: 0x9876}

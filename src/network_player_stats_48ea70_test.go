@@ -60,10 +60,10 @@ func TestDecodePlayerStatsState48EA70(t *testing.T) {
 func TestHandlePlayerStatsNative48EA70AppliesNativePlayerFields(t *testing.T) {
 	player := new(server.Player)
 	requirePlayerStatsHighAddress48EA70(t, player)
-	player.Info().SetField2235(1)
-	player.Info().SetField2239(2)
-	player.Info().SetField2243(3)
-	player.Info().SetField2247(4)
+	player.Info().SetSpeedStat(1)
+	player.Info().SetStrength(2)
+	player.Info().SetMaxMana(3)
+	player.Info().SetMaxHealth(4)
 	player.SetStatsCapacity(5)
 	player.Level = 6
 	refreshes := 0
@@ -79,12 +79,12 @@ func TestHandlePlayerStatsNative48EA70AppliesNativePlayerFields(t *testing.T) {
 	if got := handlePlayerStatsNative48EA70(packet, hooks); got != playerStatsPacketSize48EA70 {
 		t.Fatalf("consumed bytes = %d, want %d", got, playerStatsPacketSize48EA70)
 	}
-	if player.Info().Field2247() != 0x3456 || player.Info().Field2243() != 0x2345 ||
-		player.StatsCapacity() != 0x1234 || player.Info().Field2235() != 0x5678 ||
-		player.Info().Field2239() != 0x4567 || player.Level != 9 {
+	if player.Info().MaxHealth() != 0x3456 || player.Info().MaxMana() != 0x2345 ||
+		player.StatsCapacity() != 0x1234 || player.Info().SpeedStat() != 0x5678 ||
+		player.Info().Strength() != 0x4567 || player.Level != 9 {
 		t.Fatalf("player stats = hp:%#x mana:%#x cap:%#x speed:%#x strength:%#x level:%d",
-			player.Info().Field2247(), player.Info().Field2243(), player.StatsCapacity(),
-			player.Info().Field2235(), player.Info().Field2239(), player.Level)
+			player.Info().MaxHealth(), player.Info().MaxMana(), player.StatsCapacity(),
+			player.Info().SpeedStat(), player.Info().Strength(), player.Level)
 	}
 	if refreshes != 1 {
 		t.Fatalf("inventory-name refreshes = %d, want 1", refreshes)
@@ -97,7 +97,7 @@ func TestHandlePlayerStatsNative48EA70AppliesNativePlayerFields(t *testing.T) {
 func TestHandlePlayerStatsNative48EA70GatesUpdates(t *testing.T) {
 	packet := playerStatsTestPacket48EA70()
 	player := new(server.Player)
-	player.Info().SetField2235(77)
+	player.Info().SetSpeedStat(77)
 	refreshes := 0
 	hooks := playerStatsHooks48EA70{
 		connected:   func() bool { return false },
@@ -122,8 +122,8 @@ func TestHandlePlayerStatsNative48EA70GatesUpdates(t *testing.T) {
 	if got := handlePlayerStatsNative48EA70(packet, hooks); got != playerStatsPacketSize48EA70 || refreshes != 1 {
 		t.Fatalf("host result/refreshes = %d/%d", got, refreshes)
 	}
-	if player.Info().Field2235() != 77 {
-		t.Fatalf("host path changed shared stats to %d", player.Info().Field2235())
+	if player.Info().SpeedStat() != 77 {
+		t.Fatalf("host path changed shared stats to %d", player.Info().SpeedStat())
 	}
 
 	hooks.gameHost = func() bool { return false }
@@ -140,8 +140,8 @@ func TestHandlePlayerStatsNative48EA70GatesUpdates(t *testing.T) {
 func TestPlayerStatsPacketNative4D8990UsesNamedNativeFields(t *testing.T) {
 	player := new(server.Player)
 	requirePlayerStatsHighAddress48EA70(t, player)
-	player.Info().SetField2235(0x5678)
-	player.Info().SetField2239(0x4567)
+	player.Info().SetSpeedStat(0x5678)
+	player.Info().SetStrength(0x4567)
 	player.Level = 9
 	update := &server.PlayerUpdateData{Player: player, ManaMax: 0x2345}
 	unit := &server.Object{

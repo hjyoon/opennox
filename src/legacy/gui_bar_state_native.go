@@ -52,9 +52,9 @@ func guiBarStateNative(index int, value, maximum int32) int32 {
 	case 1, 3:
 		if player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0)); player != nil {
 			if index == 1 {
-				player.Info().SetField2247(uint32(maximum))
+				player.Info().SetMaxHealth(uint32(maximum))
 			} else {
-				player.Info().SetField2243(uint32(maximum))
+				player.Info().SetMaxMana(uint32(maximum))
 			}
 		}
 		current := 4

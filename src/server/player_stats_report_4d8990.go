@@ -23,8 +23,8 @@ func BuildPlayerStatsReport4D8990(unit *Object, netCode func(*Object) int) ([14]
 	binary.LittleEndian.PutUint16(packet[3:5], unit.HealthData.Max)
 	binary.LittleEndian.PutUint16(packet[5:7], update.ManaMax)
 	binary.LittleEndian.PutUint16(packet[7:9], unit.CarryCapacity)
-	binary.LittleEndian.PutUint16(packet[9:11], uint16(info.Field2235()))
-	binary.LittleEndian.PutUint16(packet[11:13], uint16(info.Field2239()))
+	binary.LittleEndian.PutUint16(packet[9:11], uint16(info.SpeedStat()))
+	binary.LittleEndian.PutUint16(packet[11:13], uint16(info.Strength()))
 	packet[13] = player.Level
 	return packet, true
 }

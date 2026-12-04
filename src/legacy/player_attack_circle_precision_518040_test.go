@@ -91,7 +91,7 @@ func TestPlayerAttackCircle518040IndexedCFrameCycles(t *testing.T) {
 			unit.NewPos, unit.Shape.Kind = unit.PosVec, server.ShapeKindCircle
 			unit.UpdateData, update.Player, update.EquippedWeapon = unsafe.Pointer(update), player, weapon
 			player.WeaponEquip, player.UnarmedAttackAnimationWord = 0x200, 23
-			player.Info().SetField2239(37)
+			player.Info().SetStrength(37)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjSubClass = 0x1234, object.ClassWeapon, object.SubClass(object.WeaponLongSword)
 			modifier.TypeInd, modifier.RequiredStrength, modifier.DamageCoefficientOrArmor = uint32(weapon.TypeInd), 20, 1.5
 			modifier.Range, modifier.MinimumDamage = math.Float32frombits(row.Input.Radius), 10

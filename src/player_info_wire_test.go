@@ -17,10 +17,10 @@ func playerInfoPacketFixture(t *testing.T) server.PlayerInfo {
 	t.Helper()
 	var info server.PlayerInfo
 	info.SetName("Wire Player")
-	info.SetField2235(0x11223344)
-	info.SetField2239(0x55667788)
-	info.SetField2243(0x99aabbcc)
-	info.SetField2247(0xddeeff00)
+	info.SetSpeedStat(0x11223344)
+	info.SetStrength(0x55667788)
+	info.SetMaxMana(0x99aabbcc)
+	info.SetMaxHealth(0xddeeff00)
 	info.SetPlayerClass(player.Wizard)
 	info.SetIsFemale(1)
 	info.Colors = server.PlayerColors{

@@ -16,7 +16,7 @@ func TestPlayerAttackBow538960NativePlayerRoute(t *testing.T) {
 			owner := &server.Object{ObjClass: object.ClassPlayer}
 			weapon := &server.Object{TypeInd: 0x3214, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(flag)}
 			player := &server.Player{WeaponEquip: uint32(flag)}
-			player.Info().SetField2239(37)
+			player.Info().SetStrength(37)
 			update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, Field59_1: 0x65, Field59_2: 0x9876}
 			owner.UpdateData = unsafe.Pointer(update)
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}

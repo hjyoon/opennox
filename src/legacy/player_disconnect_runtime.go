@@ -69,7 +69,7 @@ func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {
 	tokens := [...]*uint32{
 		&player.ProtUnitHPCur, &player.ProtUnitHPMax, &player.ProtUnitManaCur, &player.ProtUnitManaMax,
 		&player.ProtUnitExperience, &player.ProtUnitMass, &player.ProtUnitBuffs, &player.ProtPlayerClass,
-		&player.ProtPlayerField2235, &player.ProtPlayerField2239, &player.ProtPlayerOrigName,
+		&player.ProtPlayerSpeedStat, &player.ProtPlayerStrength, &player.ProtPlayerOrigName,
 		&player.ProtInventoryItems, &player.ProtSpellLevels, &player.ProtPlayerGold, &player.ProtBeastGuides, &player.ProtPlayerLevel,
 	}
 	for _, token := range tokens {

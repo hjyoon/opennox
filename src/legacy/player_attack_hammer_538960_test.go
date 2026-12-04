@@ -119,7 +119,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 		t.Fatal("cannot allocate hammer player")
 	}
 	f.player.WeaponEquip, f.player.UnarmedAttackAnimationWord = uint32(object.WeaponHammer), 0xaa17
-	f.player.Info().SetField2239(37)
+	f.player.Info().SetStrength(37)
 	f.player.PlayerUnit, f.player.ViewCenterPos = f.unit, f.unit.PosVec
 	t.Cleanup(func() { f.player.PlayerUnit = nil })
 	f.unit.UpdateData = unsafe.Pointer(f.update)

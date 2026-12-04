@@ -202,7 +202,7 @@ func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Clas
 		return
 	}
 	if player.SpellLvl[34] == 0 && (!noxflags.HasGame(noxflags.GameOnline) ||
-		noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(1556160) != 0 || *legacyQuestStateWord(1556164) != 0) {
+		noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 || *legacyQuestStateWord(QuestJoinSelectionOffset_750458) != 0) {
 		setQuickbarIcons(root, "QuickBarWarriorRight", "QuickBarWarriorRight")
 		activate.Flags &^= 8
 		construct.Flags &^= 8

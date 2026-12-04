@@ -721,8 +721,8 @@ func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
 	gui.SetAnimGlobalState(gui.AnimIn)
 	noxWorldClearSelectedServer()
 	legacy.SetLobbyHostSelectionActive_69B55C(0)
-	noxServer.nox_xxx_setQuest_4D6F60(0)
-	legacy.Sub_4D6F80(0)
+	noxServer.setQuestModeSelection_4D6F60(0)
+	legacy.SetQuestJoinSelection_4D6F80(0)
 	noxServer.SetUpdateFunc2(noxWorldPoll)
 	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(0)
@@ -938,7 +938,7 @@ func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 	} else {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
 	}
-	noxServer.nox_xxx_setQuest_4D6F60(bool2int(plan.quest))
+	noxServer.setQuestModeSelection_4D6F60(bool2int(plan.quest))
 	legacy.Nox_xxx_cliShowHideTubes_470AA0(bool2int(plan.showTubes))
 
 	if !drawCursor {
@@ -969,13 +969,13 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 	noxflags.SetGame(noxflags.GameFlag(gameModeToFlags(srv.Mode)))
 	if srv.Mode == lobby.ModeQuest {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
-		noxServer.nox_xxx_setQuest_4D6F60(1)
-		legacy.Sub_4D6F80(1)
+		noxServer.setQuestModeSelection_4D6F60(1)
+		legacy.SetQuestJoinSelection_4D6F80(1)
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(1)
 	} else {
 		noxflags.SetGame(noxflags.GameNotQuest)
-		noxServer.nox_xxx_setQuest_4D6F60(0)
-		legacy.Sub_4D6F80(0)
+		noxServer.setQuestModeSelection_4D6F60(0)
+		legacy.SetQuestJoinSelection_4D6F80(0)
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
 	}
 
@@ -989,8 +989,8 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 func showServerBrowser_4379F0() int {
 	// GAME.EXE 4379F0 handles request 2 by exiting Solo Quest setup.
 	if memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) == 2 {
-		noxServer.nox_xxx_setQuest_4D6F60(0)
-		legacy.Sub_4D6F80(0)
+		noxServer.setQuestModeSelection_4D6F60(0)
+		legacy.SetQuestJoinSelection_4D6F80(0)
 		closeNoxWorldToPreviousMenu()
 		return 1
 	}

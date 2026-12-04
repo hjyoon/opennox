@@ -28,8 +28,8 @@ const (
 )
 
 type questServer struct {
-	mapName                   string // 0x5D4594, 1563104
-	nox_xxx_questFlag_1556148 int
+	mapName               string // 0x5D4594, 1563104
+	questStartDelayFrames int    // PE32 0x750448. GAME.EXE 004D6FE1 stores the remaining start delay.
 }
 
 var (
@@ -37,7 +37,7 @@ var (
 		Name: "nox_quest_level",
 		Help: "The level of Quest game",
 	})
-	questFlag_1556156               bool
+	soloQuestSelection_750450       bool   // GAME.EXE 004D6F44 stores the Solo Quest selection.
 	pendingQuestHostSavePath_75172C string // GAME.EXE 0x4DCF01 copies the path for the host.
 	questHostSavePending_751F40     bool   // GAME.EXE 0x4DCF13 marks the host save ready.
 	questLevelInc                   = 1
@@ -89,7 +89,7 @@ func init() {
 		Token: "startSoloQuest", HelpID: "nohelp",
 		Flags: console.Server | console.NoHelp,
 		Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
-			if noxServer.nox_xxx_isQuest_4D6F50() && !noxflags.HasGame(noxflags.GameModeQuest) {
+			if noxServer.questModeSelected_4D6F50() && !noxflags.HasGame(noxflags.GameModeQuest) {
 				noxServer.cmdStartSoloQuest()
 			}
 			return true
@@ -151,8 +151,8 @@ func (s *Server) nox_game_getQuestStage_4E3CC0() int {
 	return legacy.Nox_game_getQuestStage_4E3CC0()
 }
 
-func (s *Server) nox_xxx_getQuestStage_51A930() int {
-	return legacy.Nox_xxx_getQuestStage_51A930()
+func (s *Server) questGeneratorGroup_51A930() int {
+	return legacy.QuestGeneratorGroup_51A930()
 }
 
 func (s *Server) nox_game_setQuestStage_4E3CD0(lvl int) {
@@ -173,20 +173,20 @@ func nox_server_questNextStageThreshold_4D74F0(lvl int32) int32 {
 
 func (s *Server) nox_server_questMapNextLevel() {
 	// server loading next quest level
-	legacy.Sub_51A920(s.Rand.Logic.IntClamp(0, 2))
-	lvl := s.nox_game_getQuestStage_4E3CC0()
-	lvl += questLevelInc
-	questLog.Printf("switching level to %d", lvl)
-	questLevel.Set(float64(lvl))
-	s.nox_game_setQuestStage_4E3CD0(lvl)
-	lvl = s.nox_xxx_getQuestStage_51A930()
-	legacy.Sub_51A1F0(lvl)
-	legacy.Sub_4E3D50()
-	legacy.Sub_4E3DD0()
-	legacy.Sub_4F1F20()
+	legacy.SetQuestGeneratorGroup_51A920(s.Rand.Logic.IntClamp(0, 2))
+	stage := s.nox_game_getQuestStage_4E3CC0()
+	stage += questLevelInc
+	questLog.Printf("switching level to %d", stage)
+	questLevel.Set(float64(stage))
+	s.nox_game_setQuestStage_4E3CD0(stage)
+	group := s.questGeneratorGroup_51A930()
+	legacy.ApplyQuestTheme_51A1F0(group)
+	legacy.RecalculateQuestDifficulty_4E3D50()
+	legacy.ApplyQuestDifficultyScaling_4E3DD0()
+	legacy.PrepareQuestRewardContainers_4F1F20()
 	name := s.nox_server_currentMapGetFilename_409B30()
 	questLog.Printf("loading map: %q", name)
-	legacy.Sub_4D10F0(name)
+	legacy.RecordQuestMapUse_4D10F0(name)
 	legacy.SetQuestWarpEnabled_4D7520(1)
 	if !questLevelWarpInfinite {
 		cutoff := uint(s.Balance.Float("WarpGateCutoffStage"))
@@ -197,11 +197,11 @@ func (s *Server) nox_server_questMapNextLevel() {
 }
 
 func (s *Server) switchQuestIfRequested4D6FD0() {
-	if s.quest.nox_xxx_questFlag_1556148 == 0 {
+	if s.quest.questStartDelayFrames == 0 {
 		return
 	}
-	s.quest.nox_xxx_questFlag_1556148--
-	if s.quest.nox_xxx_questFlag_1556148 != 0 {
+	s.quest.questStartDelayFrames--
+	if s.quest.questStartDelayFrames != 0 {
 		return
 	}
 	mapName := s.getQuestMapName()
@@ -221,13 +221,13 @@ func (s *Server) switchQuestIfRequested4D6FD0() {
 func (s *Server) setupQuestGame() {
 	noxflags.UnsetGame(noxflags.GameModeMask)
 	noxflags.SetGame(noxflags.GameModeQuest)
-	if !sub4D6F30() {
+	if !soloQuestSelected_4D6F30() {
 		legacy.Nox_game_setQuestStage_4E3CD0(0)
 	}
 	legacy.ResetQuestMapHistory_4D0F30()
 	noxflags.UnsetEngine(noxflags.EngineAdmin)
 	noxflags.UnsetGame(noxflags.GameNotQuest)
-	legacy.Sub_4D9CF0(255)
+	legacy.SendQuestStartNotice_4D9CF0(255)
 	for _, u := range s.Players.ListUnits() {
 		u.ControllingPlayer().QuestParticipation = 0
 	}
@@ -245,7 +245,7 @@ func (s *Server) setupQuestGame() {
 			pl.QuestParticipation = legacy.QuestCanJoin_4E4100()
 		}
 		if pl.QuestParticipation == 1 {
-			legacy.Sub_4D9D20(255, u)
+			legacy.SendQuestParticipant_4D9D20(255, u)
 		}
 		legacy.InitPlayerUnit_4EFE80(u)
 		asObjectS(u).AddGold(-int(pl.GoldVal))
@@ -287,7 +287,7 @@ func (s *Server) setupQuestGame() {
 	if title := s.Teams.TeamTitle(server.TeamOrange); title != "" {
 		t.SetNameAnd68(title, 1)
 	}
-	legacy.Sub_4184D0(t.C())
+	legacy.SendTeamDescriptor_4184D0(t.C())
 	for _, u := range s.Players.ListUnits() {
 		if u.ControllingPlayer().QuestParticipation == 1 {
 			legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), u.TeamPtr(), 1, int(u.NetCode), 0)
@@ -297,20 +297,20 @@ func (s *Server) setupQuestGame() {
 	sub_4D6A60()
 }
 
-func (s *Server) setQuestFlag(v int) {
-	s.quest.nox_xxx_questFlag_1556148 = v
+func (s *Server) setQuestStartDelay_4D6FB0(frames int) {
+	s.quest.questStartDelayFrames = frames
 }
 
-func (s *Server) getQuestFlag() int {
-	return s.quest.nox_xxx_questFlag_1556148
+func (s *Server) questStartDelay_4D6FC0() int {
+	return s.quest.questStartDelayFrames
 }
 
 func (s *Server) cmdStartSoloQuest() {
 	legacy.Set_nox_client_gui_flag_1556112(1)
 	nox_xxx_cliPlayMapIntro_44E0B0(1)
-	*memmap.PtrUint32(0x5D4594, 1556152) = uint32(bool2int(gameIsClosed()))
+	*memmap.PtrUint32(0x5D4594, legacy.QuestServerWasClosedOffset_75044C) = uint32(bool2int(gameIsClosed()))
 	serverSetClosed()
-	noxServer.setQuestFlag(30)
+	noxServer.setQuestStartDelay_4D6FB0(30)
 }
 
 func sub_4DCE60(a1 int) {
@@ -335,7 +335,7 @@ func setPendingQuestHostSavePath_4DCEE0(path string) {
 }
 
 func applyPendingQuestHostSave_4DCF20() {
-	if questHostSavePending_751F40 && noxServer.getQuestFlag() == 0 {
+	if questHostSavePending_751F40 && noxServer.questStartDelay_4D6FC0() == 0 {
 		if pl := noxServer.Players.ByInd(server.HostPlayerIndex); pl != nil && pl.StatusFlags&0x10 != 0 {
 			path := pendingQuestHostSavePath_75172C
 			legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex)
@@ -345,14 +345,14 @@ func applyPendingQuestHostSave_4DCF20() {
 	}
 }
 
-func sub_4D6F30() int {
-	return bool2int(sub4D6F30())
+func soloQuestSelectionWord_4D6F30() int {
+	return bool2int(soloQuestSelected_4D6F30())
 }
 
-func sub4D6F30() bool { // sub_4D6F30
-	return questFlag_1556156
+func soloQuestSelected_4D6F30() bool {
+	return soloQuestSelection_750450
 }
 
-func sub4D6F40(a1 bool) {
-	questFlag_1556156 = a1
+func setSoloQuestSelection_4D6F40(selected bool) {
+	soloQuestSelection_750450 = selected
 }

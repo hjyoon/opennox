@@ -27,7 +27,7 @@ func sub_4D61F0(unit *nox_object_t) *nox_playerInfo {
 
 //export sub_4D70B0
 func sub_4D70B0() C.uintptr_t {
-	return C.uintptr_t(closeQuestSettings())
+	return C.uintptr_t(restoreQuestServerAccess_4D70B0())
 }
 
 //export nox_print_to_all_go_4D9FD0

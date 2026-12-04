@@ -215,7 +215,7 @@ func monsterGeneratorRuntime54E930() server.MonsterGeneratorRuntime54E930 {
 		QuestStage: func() uint32 {
 			return uint32(Nox_game_getQuestStage_4E3CC0())
 		},
-		QuestGroup:           Nox_xxx_getQuestStage_51A930,
+		QuestGroup:           QuestGeneratorGroup_51A930,
 		MapTileAllowTeleport: mapTileAllowTeleport411A90,
 		CreateAt: func(object, owner *server.Object, position types.Pointf) {
 			outer.CreateObjectAt(object, owner, position)

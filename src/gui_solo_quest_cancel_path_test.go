@@ -52,12 +52,12 @@ func TestSoloQuestCancellationEntryPath(t *testing.T) {
 			}
 		}},
 		{"original Quest host flag cleared", func(t *testing.T) {
-			if len(first.Body.List) < 1 || compact(first.Body.List[0]) != "noxServer.nox_xxx_setQuest_4D6F60(0)" {
+			if len(first.Body.List) < 1 || compact(first.Body.List[0]) != "noxServer.setQuestModeSelection_4D6F60(0)" {
 				t.Error("cancellation does not clear the original Quest host mode word")
 			}
 		}},
 		{"original Quest connection flag cleared", func(t *testing.T) {
-			if len(first.Body.List) < 2 || compact(first.Body.List[1]) != "legacy.Sub_4D6F80(0)" {
+			if len(first.Body.List) < 2 || compact(first.Body.List[1]) != "legacy.SetQuestJoinSelection_4D6F80(0)" {
 				t.Error("cancellation does not clear the original Quest connection mode word")
 			}
 		}},

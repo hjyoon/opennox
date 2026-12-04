@@ -37,7 +37,7 @@ func prepareWOLServerPosting_43AA70() *byte {
 	mapName := record[111:120]
 	length := copy(mapName[:len(mapName)-1], Nox_xxx_mapGetMapName_409B40())
 	mapName[length] = 0
-	if *legacyQuestStateWord(1556160) != 0 {
+	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		stage := uint16(1)
 		if reconnecting {
 			stage = uint16(Nox_game_getQuestStage_4E3CC0())

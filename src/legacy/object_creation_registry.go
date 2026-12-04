@@ -76,7 +76,7 @@ func init() {
 	server.RegisterObjectInitGo("TowerInit", objectCreationIDs.initTower, towerInitCall4F0440, 0)
 	server.RegisterObjectInitGo("BreakInit", objectCreationIDs.initBreak, breakInitCall4F0570, 0)
 	server.RegisterObjectInitGo("MonsterGeneratorInit", objectCreationIDs.initMonsterGenerator, func(obj *server.Object) {
-		_ = monsterGeneratorInitCall4F0590(obj, questGroup51A930)
+		_ = monsterGeneratorInitCall4F0590(obj, questGeneratorGroupWord_51A930)
 	}, 0)
 	server.RegisterObjectInitGo("ShopkeeperInit", objectCreationIDs.initMonster, monsterInit, unsafe.Sizeof(server.ShopkeeperInitData{}))
 	server.RegisterObjectInitGo("SkullInit", objectCreationIDs.initSkull, func(obj *server.Object) {
@@ -94,6 +94,8 @@ func Get_nox_xxx_unitInitGold_4F04B0() unsafe.Pointer {
 	return objectCreationIDs.initGold
 }
 
-func questGroup51A930() uint32 { return memmap.Uint32(0x5D4594, 2388660) }
+func questGeneratorGroupWord_51A930() uint32 {
+	return memmap.Uint32(0x5D4594, questGeneratorGroupOffset_81B848)
+}
 
-func Nox_xxx_getQuestStage_51A930() int { return int(int32(questGroup51A930())) }
+func QuestGeneratorGroup_51A930() int { return int(int32(questGeneratorGroupWord_51A930())) }

@@ -26,7 +26,7 @@ func assignTeamFlags(world *server.Server, rename bool) {
 				team.SetNameUTF16(title, 1)
 			}
 			team.ColorInd = server.TeamColor(index)
-			sub4184D0Native(team)
+			sendTeamDescriptor_4184D0(team)
 		} else {
 			team.ColorInd = server.TeamColor(index)
 		}
@@ -117,7 +117,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 		record.SetNameUTF16(&player.PrivateTeamName[0], 0)
 		record.SetInd60(uint32(player.PrivateTeamID))
 		team = record
-		sub4184D0Native(team)
+		sendTeamDescriptor_4184D0(team)
 	}
 	if unit.TeamVal.Has() {
 		Sub_4196D0(unit.TeamVal.C(), team.C(), int(unit.NetCode), 0)

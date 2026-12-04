@@ -104,7 +104,7 @@ func closeMOTD() bool {
 }
 
 func showMOTD() {
-	if EscapeMenuVisible_446360() != 0 || (*legacyQuestStateWord(1556160) != 0 && noxflags.HasGame(noxflags.GameModeChat)) {
+	if EscapeMenuVisible_446360() != 0 || (*legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 && noxflags.HasGame(noxflags.GameModeChat)) {
 		return
 	}
 	root, list := motdRoot, motdList

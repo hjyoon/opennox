@@ -16,10 +16,10 @@ func abilityGivePlayerAllRuntime4EED40() server.AbilityGivePlayerAllRuntime4EED4
 			)
 		},
 		IsQuest: func() int32 {
-			return int32(*legacyQuestStateWord(1556160))
+			return int32(*legacyQuestStateWord(QuestModeSelectionOffset_750454))
 		},
 		QuestMode: func() int32 {
-			return int32(*legacyQuestStateWord(1556164))
+			return int32(*legacyQuestStateWord(QuestJoinSelectionOffset_750458))
 		},
 		RewardAbility: func(unit *server.Object, ability, rewardArg int32) {
 			_ = GetServer().AbilityRewardServ4FB9C0(unit, ability, rewardArg)

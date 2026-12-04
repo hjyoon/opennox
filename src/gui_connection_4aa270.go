@@ -73,7 +73,7 @@ func noxGameShowConnection4AA270() int {
 		},
 		sharedProc: handleMenuEscape_4A18E0,
 		flags:      noxflags.GetGame,
-		solo:       sub4D6F30,
+		solo:       soloQuestSelected_4D6F30,
 		request:    func() uint32 { return memmap.Uint32(0x5D4594, legacy.SoloQuestMenuRequestOffset_75041C) },
 		playSound:  clientPlaySoundSpecial,
 		selectLAN: func() {

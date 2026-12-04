@@ -121,7 +121,7 @@ func init() {
 	legacy.Nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode = nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode
 	legacy.StartOptionsMenuSlideOut_4AA9C0 = startOptionsMenuSlideOut_4AA9C0
 	legacy.Nox_server_questNextStageThreshold_4D74F0 = nox_server_questNextStageThreshold_4D74F0
-	legacy.Sub_4D6F30 = sub_4D6F30
+	legacy.SoloQuestSelectionWord_4D6F30 = soloQuestSelectionWord_4D6F30
 	legacy.GetServerUpdateBytesWritten_4DFB20 = getServerUpdateBytesWritten_4DFB20
 	legacy.Nox_netlist_addToMsgListSrv = nox_netlist_addToMsgListSrv
 	legacy.Nox_client_setVersion_409AE0 = nox_client_setVersion_409AE0

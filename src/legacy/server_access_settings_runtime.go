@@ -57,7 +57,7 @@ func initializeServerAccessSettings() {
 		s.privateCheckbox_6D39A8.DrawData().Field0 |= 4
 	}
 	ownedServerWindowText(s.passwordEntry_6D39C8, 16414, unsafe.Pointer(&settings[78]), 0)
-	if Sub_4D6F30() != 0 {
+	if SoloQuestSelectionWord_4D6F30() != 0 {
 		s.closedCheckbox_6D39A4.SetEnabled(false)
 	} else {
 		s.closedCheckbox_6D39A4.SetEnabled(true)

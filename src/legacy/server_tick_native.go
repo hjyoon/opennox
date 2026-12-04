@@ -28,7 +28,7 @@ func sub_4D22B0() { ResetPlayersForMapChange_4D22B0() }
 
 //export sub_4E4170
 func sub_4E4170() {
-	Sub_4E4170()
+	RefreshQuestDifficulty_4E4170()
 }
 
 //export sub_500510
@@ -40,7 +40,7 @@ func sub_500510(name *C.nox_cgo_const_char) {
 
 //export sub_51A920
 func sub_51A920(value C.int) C.int {
-	Sub_51A920(int(value))
+	SetQuestGeneratorGroup_51A920(int(value))
 	return value
 }
 

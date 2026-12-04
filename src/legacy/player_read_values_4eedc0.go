@@ -6,7 +6,7 @@ func playerReadValuesRuntime4EEDC0() server.PlayerReadValuesRuntime4EEDC0 {
 	return server.PlayerReadValuesRuntime4EEDC0{
 		SetHP: Nox_xxx_unitSetHP_4E4560,
 		SoloMode: func() int32 {
-			return int32(Sub_4D6F30())
+			return int32(SoloQuestSelectionWord_4D6F30())
 		},
 		Ability: abilityGivePlayerAllRuntime4EED40(),
 		ProtectInt: func(token, value uint32) {

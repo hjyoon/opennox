@@ -15,7 +15,7 @@ func Nox_xxx_j_inventoryNameSignInit_467460() int {
 	copyLegacyWide(title, memmap.PtrUint16(0x5D4594, 1063676))
 	player := LocalClientPlayer_853BB0()
 	var level int32
-	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(1556160) != 0 || *legacyQuestStateWord(1556164) != 0 {
+	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 || *legacyQuestStateWord(QuestJoinSelectionOffset_750458) != 0 {
 		level = min(int32(legacyWords.inventoryQuestLevel_6D4A88), 10)
 	} else {
 		if player == nil {

@@ -39,7 +39,7 @@ func finishServerOptionApply_459150() int8 {
 				team.SetNameUTF16(source, kind)
 			}
 			team.SetDefaultIndex(which)
-			sub4184D0Native(team)
+			sendTeamDescriptor_4184D0(team)
 		}
 		noxflags.SetGamePlay(noxflags.GameplayFlag4)
 	}

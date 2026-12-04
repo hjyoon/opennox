@@ -36,7 +36,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 		if index != server.HostPlayerIndex && player.PlayerUnit != nil {
 			playerIncomingQuest4DDF60(player.PlayerUnit)
 		}
-		Sub_4D9CF0(int(index))
+		SendQuestStartNotice_4D9CF0(int(index))
 		if player.PlayerUnit != nil {
 			ResetQuestPlayerStats_4D6000(player.PlayerUnit)
 		}

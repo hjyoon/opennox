@@ -22,7 +22,7 @@ func nox_server_questNextStageThreshold_4D74F0(lvl C.int) C.int {
 }
 
 //export sub_4D6F30
-func sub_4D6F30() int32 { return int32(Sub_4D6F30()) }
+func sub_4D6F30() int32 { return int32(SoloQuestSelectionWord_4D6F30()) }
 
 //export sub_4D6000
 func sub_4D6000(a1 *nox_object_t) C.int {

@@ -97,7 +97,7 @@ func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) err
 
 	if noxflags.HasGame(noxflags.GameOnline) {
 		info.Flags &^= 1
-		if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(1556160) != 0 || *legacyQuestStateWord(1556164) != 0 {
+		if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 || *legacyQuestStateWord(QuestJoinSelectionOffset_750458) != 0 {
 			info.Flags |= 4
 		} else {
 			info.Flags |= 2

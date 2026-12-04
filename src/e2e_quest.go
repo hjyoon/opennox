@@ -184,7 +184,7 @@ func (sc *e2eScenario) AssertQuestGenerators(stage int, name string) {
 			e2eError(err)
 			return
 		}
-		group := noxServer.nox_xxx_getQuestStage_51A930()
+		group := noxServer.questGeneratorGroup_51A930()
 		threshold := math.RoundToEven(float64(float32(noxServer.Balance.Float("QuestHardcoreStage"))))
 		if group < 0 || group >= 3 || math.IsNaN(threshold) || math.IsInf(threshold, 0) || threshold <= 0 || threshold > math.MaxInt32 {
 			e2eError(fmt.Errorf("invalid stock Quest generator group/threshold: group=%d hardcore=%g", group, threshold))

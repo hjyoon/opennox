@@ -30,7 +30,7 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 		legacy.SetLobbyHostSelectionActive_69B55C(oldCreate)
 		legacy.SetClientJoinState_43AF90(oldDial)
 		*memmap.PtrUint32(0x5D4594, 1556160) = oldQuest
-		legacy.Sub_4D6F80(oldQuestConnection)
+		legacy.SetQuestJoinSelection_4D6F80(oldQuestConnection)
 	})
 	s := server.New(slog.Default(), nil, strman.New())
 	t.Cleanup(s.Close)

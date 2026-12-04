@@ -89,7 +89,7 @@ func Nox_game_setQuestStage_4E3CD0(a1 int) {
 	setQuestStageNative4E3CD0(int32(a1))
 }
 
-func Sub_4E3D50() {
+func RecalculateQuestDifficulty_4E3D50() {
 	questDifficultyNative4E3D50()
 }
 

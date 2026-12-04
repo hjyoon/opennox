@@ -130,7 +130,7 @@ func openServerOptionsWindow_457500() int {
 		hideServerOptionRange(root, 10145, 10146, true)
 	}
 	if legacyWords.serverOptionRulesNeedInit_5A6A78 != 0 {
-		if Sub_4D6F30() != 0 || *legacyQuestStateWord(1556160) != 0 {
+		if SoloQuestSelectionWord_4D6F30() != 0 || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 			ExecConsoleCmd(context.Background(), "execrul OTQuest.rul")
 		} else if noxflags.HasEngine(noxflags.EngineNoRendering) {
 			ExecConsoleCmd(context.Background(), "execrul server.rul")

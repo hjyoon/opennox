@@ -138,7 +138,7 @@ func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.W
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowControlActivated:
-		if gui.AnimGlobalState() != gui.AnimOut && gui.AnimGlobalState() != gui.AnimIn || sub4D6F30() {
+		if gui.AnimGlobalState() != gui.AnimOut && gui.AnimGlobalState() != gui.AnimIn || soloQuestSelected_4D6F30() {
 			buttonOffset := ev.Control.ID() - 151
 			if buttonOffset != 0 {
 				if buttonOffset == 1 {
@@ -151,7 +151,7 @@ func handleOptionsBackEvent_4A1AA0(window *gui.Window, ev gui.WindowEvent) gui.W
 							backFromWestwoodOnline()
 							return gui.RawEventResp(1)
 						}
-						if sub4D6F30() {
+						if soloQuestSelected_4D6F30() {
 							setSoloQuestMenuRequest_4D6F90(2)
 						}
 						if noxClient.GameGetStateCode() == client.StateOptions {
@@ -365,7 +365,7 @@ func showMainMenuLegacy_4A1C00() int {
 }
 func showMainMenu_4A1C00() bool {
 	closeWestwoodLobby()
-	sub4D6F40(false)
+	setSoloQuestSelection_4D6F40(false)
 	setSoloQuestMenuRequest_4D6F90(0)
 	noxClient.GameAddStateCode(client.StateMainMenu)
 	menuWin := newWindowFromFile(noxClient.GUI, "MainMenu.wnd", handleMainMenuEvent_4A1DC0)
@@ -433,7 +433,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 			return gui.RawEventResp(1)
 		}
 		if gui.AnimGlobalState() != gui.AnimInDone {
-			if sub4D6F30() {
+			if soloQuestSelected_4D6F30() {
 				setSoloQuestMenuRequest_4D6F90(2)
 			}
 			return gui.RawEventResp(1)
@@ -455,7 +455,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 				}
 				noxClient.returnToPreviousMenu_43C1E0()
 			}
-			if sub4D6F30() {
+			if soloQuestSelected_4D6F30() {
 				setSoloQuestMenuRequest_4D6F90(2)
 			}
 			return gui.RawEventResp(1)
@@ -488,10 +488,10 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				noxflags.UnsetGame(noxflags.GameNotQuest)
 				noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(0)
 				noxflags.UnsetEngine(noxflags.EngineAdmin | noxflags.EngineGodMode)
-				sub4D6F40(false)
+				setSoloQuestSelection_4D6F40(false)
 				setSoloQuestMenuRequest_4D6F90(0)
-				noxServer.nox_xxx_setQuest_4D6F60(0)
-				legacy.Sub_4D6F80(0)
+				noxServer.setQuestModeSelection_4D6F60(0)
+				legacy.SetQuestJoinSelection_4D6F80(0)
 				legacy.Nox_xxx_cliShowHideTubes_470AA0(0)
 				legacy.Sub_461440(0)
 				startMainMenuSlideOut_4A1D40()
@@ -528,10 +528,10 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			noxflags.SetGame(noxflags.GameNotQuest)
 			noxflags.UnsetGame(noxflags.GameModeCoop)
 			legacy.Sub_461440(0)
-			sub4D6F40(false)
+			setSoloQuestSelection_4D6F40(false)
 			setSoloQuestMenuRequest_4D6F90(0)
-			noxServer.nox_xxx_setQuest_4D6F60(0)
-			legacy.Sub_4D6F80(0)
+			noxServer.setQuestModeSelection_4D6F60(0)
+			legacy.SetQuestJoinSelection_4D6F80(0)
 			if minimapVisible_473670() == 0 {
 				toggleMinimap_473610()
 			}
@@ -571,10 +571,10 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			noxflags.SetGame(noxflags.GameOnline)
 			noxflags.SetGame(noxflags.GameNotQuest)
 			noxflags.UnsetGame(noxflags.GameModeCoop)
-			sub4D6F40(true)
+			setSoloQuestSelection_4D6F40(true)
 			setSoloQuestMenuRequest_4D6F90(1)
 			noxServer.nox_game_setQuestStage_4E3CD0(0)
-			legacy.Sub_4D7440(0)
+			legacy.SetQuestMapTransitionReady_4D7440(0)
 			legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
 			if minimapVisible_473670() == 0 {
 				toggleMinimap_473610()

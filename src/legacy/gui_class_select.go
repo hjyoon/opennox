@@ -116,7 +116,7 @@ func classSelectionHandleEvent(event int, source *gui.Window) int32 {
 		}
 		if id == 610 {
 			if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) {
-				quest := *legacyQuestStateWord(1556160) != 0 || *legacyQuestStateWord(1556164) != 0
+				quest := *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 || *legacyQuestStateWord(QuestJoinSelectionOffset_750458) != 0
 				classSelectionInitialQuickbar(int32(bool2int(quest)))
 			}
 			classSelectionStartOut()

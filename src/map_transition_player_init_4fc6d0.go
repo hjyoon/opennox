@@ -23,25 +23,25 @@ func (s *Server) mapTransitionPlayerInit4FC6D0() {
 			return int32(s.nox_game_getQuestStage_4E3CC0())
 		},
 		RestorePredicate: func() int32 {
-			return int32(sub_4D6F30())
+			return int32(soloQuestSelectionWord_4D6F30())
 		},
 		RestoreReady: func() int32 {
-			return int32(legacy.Sub_4D7430())
+			return int32(legacy.QuestMapTransitionReady_4D7430())
 		},
 		QueuedRestore: func() int32 {
-			return int32(legacy.Sub_4D76F0())
+			return int32(legacy.QuestRestoreQueued_4D76F0())
 		},
 		SendQuestStage: func(index uint8) {
 			legacy.Nox_game_sendQuestStage_4D6960(ntype.PlayerInd(index))
 		},
 		SendQuestRestore: func(index uint8, value int32) {
-			legacy.Sub_4D6880(int(index), int(value))
+			legacy.SendQuestRestoreStatus_4D6880(int(index), int(value))
 		},
 		StoreQueuedRestore: func(value int32) {
-			legacy.Sub_4D76E0(int(value))
+			legacy.SetQuestRestoreQueued_4D76E0(int(value))
 		},
 		MarkQuestReady: func(value int32) {
-			legacy.Sub_4D7440(int(value))
+			legacy.SetQuestMapTransitionReady_4D7440(int(value))
 		},
 		FinishQuestTransition: legacy.ResetAllQuestStats_4D60B0,
 		FadeBegin: func(out, menu int32) {

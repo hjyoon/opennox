@@ -281,15 +281,15 @@ func startServer() bool {
 	}
 	noxflags.UnsetGame(noxflags.GameModeCoop)
 	legacy.Sub_461440(0)
-	sub4D6F40(false)
+	setSoloQuestSelection_4D6F40(false)
 	setSoloQuestMenuRequest_4D6F90(0)
 	if !isServerQuest {
-		noxServer.nox_xxx_setQuest_4D6F60(0)
+		noxServer.setQuestModeSelection_4D6F60(0)
 	} else {
-		noxServer.nox_xxx_setQuest_4D6F60(1)
+		noxServer.setQuestModeSelection_4D6F60(1)
 		legacy.Nox_xxx_cliShowHideTubes_470AA0(1)
 	}
-	legacy.Sub_4D6F80(0)
+	legacy.SetQuestJoinSelection_4D6F80(0)
 	if minimapVisible_473670() == 0 {
 		toggleMinimap_473610()
 	}
@@ -319,12 +319,12 @@ func (s *Server) getServerMaxPlayers() int {
 	return legacy.Nox_xxx_servGetPlrLimit_409FA0()
 }
 
-func (s *Server) nox_xxx_isQuest_4D6F50() bool {
-	return memmap.Uint32(0x5D4594, 1556160) != 0
+func (s *Server) questModeSelected_4D6F50() bool {
+	return memmap.Uint32(0x5D4594, legacy.QuestModeSelectionOffset_750454) != 0
 }
 
-func (s *Server) nox_xxx_setQuest_4D6F60(v int) {
-	*memmap.PtrUint32(0x5D4594, 1556160) = uint32(v)
+func (s *Server) setQuestModeSelection_4D6F60(selected int) {
+	*memmap.PtrUint32(0x5D4594, legacy.QuestModeSelectionOffset_750454) = uint32(selected)
 }
 
 func setSoloQuestMenuRequest_4D6F90(request uint32) {
@@ -600,8 +600,8 @@ func initGameSession435CC0() error {
 	c.nox_draw_setCutSize(v1, 0)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		sendServerPlayerSave_41CC00(clientCurSave().Path())
-	} else if c.srv.nox_xxx_isQuest_4D6F50() || sub_4D6F70() {
-		if c.srv.nox_xxx_isQuest_4D6F50() || sub_4D6F70() {
+	} else if c.srv.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {
+		if c.srv.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {
 			legacy.Sub_460380()
 			legacy.Nox_xxx_cliPrepareGameplay1_460E60()
 			legacy.Nox_xxx_cliPrepareGameplay2_4721D0()

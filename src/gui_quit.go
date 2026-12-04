@@ -67,12 +67,12 @@ func startShutdown_446190() {
 	if noxflags.HasGame(noxflags.GameFlag26) {
 		changeWOLState_41E300(9)
 		legacy.Nox_xxx____setargv_4_44B000()
-	} else if s.nox_xxx_isQuest_4D6F50() {
-		if sub4D6F30() {
+	} else if s.questModeSelected_4D6F50() {
+		if soloQuestSelected_4D6F30() {
 			noxClient.returnToMainMenu_43C2F0()
 		}
-		legacy.Sub_4D70B0()
-		sub4D6F40(false)
+		legacy.RestoreQuestServerAccess_4D70B0()
+		setSoloQuestSelection_4D6F40(false)
 		setSoloQuestMenuRequest_4D6F90(0)
 	}
 	if quitStartFrame_69DF3C == 0 {
@@ -115,7 +115,7 @@ checkWOLLobbyShutdown:
 
 func finishShutdown_446380() {
 	dismissActiveDialog_44A400()
-	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !sub4D6F30() {
+	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !soloQuestSelected_4D6F30() {
 		legacy.WriteClientPlayerSave_41CEE0(unsafe.Pointer(clientCurSave()), 1)
 	}
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)

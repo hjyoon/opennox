@@ -68,7 +68,7 @@ func (f *e2eQuestGolemPierceFixture) prepare() {
 		return
 	}
 	unit := noxServer.Players.HostUnit()
-	group := noxServer.nox_xxx_getQuestStage_51A930()
+	group := noxServer.questGeneratorGroup_51A930()
 	if group < 0 || group >= 3 {
 		e2eError(fmt.Errorf("Quest GolemArrow: invalid generator group %d", group))
 		return

@@ -61,7 +61,7 @@ func TestQuestTheme51A1F0CEntryNativeObjectsAndThreeGroups(t *testing.T) {
 				})
 			}
 			defer func() { questThemeCall51A1F0 = old }()
-			Sub_51A1F0(int(group))
+			ApplyQuestTheme_51A1F0(int(group))
 			if unit.TypeInd != 0x2345 || unit.ObjNext != removed || unit.UpdateData != unsafe.Pointer(update) ||
 				update.SpawnTemplates[4*group] != creature || !reflect.DeepEqual(deleted, []*server.Object{removed}) || !reflect.DeepEqual(minions, []int32{0}) {
 				t.Fatalf("native C entry type=%x deleted=%p minions=%v", unit.TypeInd, deleted, minions)

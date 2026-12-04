@@ -356,7 +356,7 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 			s.S().MonsterSpawnTick50D890(server.MonsterSpawnDeleteRuntime50E210{
 				DelayedDelete: s.DelayedDelete,
 			})
-			legacy.Sub_4E4170()
+			legacy.RefreshQuestDifficulty_4E4170()
 		}
 		nox_xxx_spellBookReact_4FCB70()
 		s.abilities.Update()
@@ -416,7 +416,7 @@ func (s *Server) finishServerTick_4D2B4D() {
 	if legacy.PauseFXActive_57AF20() != 0 && legacy.PauseFXExpired_57B140() {
 		legacy.FinishPauseFX_57B0A0()
 	}
-	if s.nox_xxx_isQuest_4D6F50() {
+	if s.questModeSelected_4D6F50() {
 		s.switchQuestIfRequested4D6FD0()
 		applyPendingQuestHostSave_4DCF20()
 	}

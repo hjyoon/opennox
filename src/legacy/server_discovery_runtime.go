@@ -23,7 +23,7 @@ const (
 func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
 	settings := (*server.Settings)(serverSettingsAddress_416640())
 	game := (*server.Settings2)(cliGamedataNative416590(0))
-	if WOLServerRecordReady_43AF30() == 0 || Sub_4D6F30() != 0 {
+	if WOLServerRecordReady_43AF30() == 0 || SoloQuestSelectionWord_4D6F30() != 0 {
 		return nil
 	}
 	maxPlayers := headSettingsGetLimit409470()
@@ -35,7 +35,7 @@ func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
 	name := GoStringP(headSettingsName409470())
 	flags := uint32(noxflags.GetGame())
 	var stage uint16
-	if *legacyQuestStateWord(1556160) != 0 {
+	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		flags = flags&^uint32(noxflags.GameModeChat) | uint32(noxflags.GameModeQuest)
 		stage = uint16(Nox_game_getQuestStage_4E3CC0())
 	}

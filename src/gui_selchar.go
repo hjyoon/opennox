@@ -267,7 +267,7 @@ func showCharacterSelectionLegacy_4A4DB0() int {
 func showCharacterSelection_4A4DB0() bool {
 	c := noxClient
 	c.Nox_client_setCursorType(gui.CursorSelect)
-	if sub4D6F30() {
+	if soloQuestSelected_4D6F30() {
 		setSoloQuestMenuRequest_4D6F90(1)
 	}
 	c.GameAddStateCode(client.StateCharSelect)
@@ -416,7 +416,7 @@ func populateCharacterSelectionSaves_4A5150() {
 		newCharacterButton := characterSelectionWindow_713A08.ChildByID(501)
 		legacy.Nox_xxx_wnd_46ABB0(deleteButton, 1)
 		legacy.Nox_xxx_wnd_46ABB0(loadButton, 1)
-		if (noxServer.nox_xxx_isQuest_4D6F50() || sub_4D6F70()) && nox_client_countPlayerFiles04_4DC7D0() >= 14 {
+		if (noxServer.questModeSelected_4D6F50() || questJoinSelected_4D6F70()) && nox_client_countPlayerFiles04_4DC7D0() >= 14 {
 			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 0)
 		} else {
 			legacy.Nox_xxx_wnd_46ABB0(newCharacterButton, 1)
@@ -437,14 +437,14 @@ func populateCharacterSelectionSaves_4A5150() {
 
 func saveMatchesSelectedMode_4A5690(sv *server.SaveGameInfo) int {
 	if sv.Flags&4 == 0 {
-		if !noxServer.nox_xxx_isQuest_4D6F50() && !sub_4D6F70() {
+		if !noxServer.questModeSelected_4D6F50() && !questJoinSelected_4D6F70() {
 			return 1
 		}
 		if sv.Flags&4 == 0 {
 			return 0
 		}
 	}
-	if noxServer.nox_xxx_isQuest_4D6F50() || sub_4D6F70() {
+	if noxServer.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {
 		return 1
 	}
 	return 0
@@ -623,8 +623,8 @@ func newestCampaignSaveSlot_46CDC0(sarr []server.SaveGameInfo) int {
 	return ind
 }
 
-func sub_4D6F70() bool {
-	return memmap.Uint32(0x5D4594, 1556164) != 0
+func questJoinSelected_4D6F70() bool {
+	return memmap.Uint32(0x5D4594, legacy.QuestJoinSelectionOffset_750458) != 0
 }
 
 func sub_450560() bool {
@@ -741,7 +741,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, e gui.WindowEvent) gui.
 					legacy.SetCoopLoadPending_4DCC70(1)
 					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))
 					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))
-				} else if sub4D6F30() {
+				} else if soloQuestSelected_4D6F30() {
 					sub_4DCE60(int(sv.Stage))
 					noxServer.setQuestMapName(alloc.GoStringS(sv.MapNameBuf[:]))
 					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(alloc.GoStringS(sv.PathBuf[:]))

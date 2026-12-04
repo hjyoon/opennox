@@ -26,4 +26,4 @@ func sub_418390() C.int { return C.int(sub418390Native()) }
 func sub_4183C0() C.int { return C.int(sub4183C0Native()) }
 
 //export sub_4184D0
-func sub_4184D0(team *C.nox_team_t) { sub4184D0Native((*server.Team)(unsafe.Pointer(team))) }
+func sub_4184D0(team *C.nox_team_t) { sendTeamDescriptor_4184D0((*server.Team)(unsafe.Pointer(team))) }

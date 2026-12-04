@@ -101,13 +101,21 @@ func sendTeamWinnerReport(op netmsg.Op, team *server.Team, arg uint8, code uint1
 	return int32(GetServer().S().SendMatchWinner(op, code, arg, frame))
 }
 
+const (
+	questDifficultyScaleReadyOffset_7522B0   = 1563932 // GAME.EXE 004E3E38 marks these coefficients loaded.
+	questDamageScaleInitialOffset_752298     = 1563908 // GAME.EXE 004E3DFF caches PlayerDamageDiffInit.
+	questHealthScaleInitialOffset_7522A0     = 1563916 // GAME.EXE 004E3E0F caches SystemHealthDiffInit.
+	questDamageScaleCoefficientOffset_7522A4 = 1563920 // GAME.EXE 004E3E1F caches PlayerDamageDiffCoeff.
+	questHealthScaleCoefficientOffset_7522A8 = 1563924 // GAME.EXE 004E3E2F caches SystemHealthDiffCoeff.
+)
+
 func questHealthScaleRuntime4E3DD0() server.QuestHealthScaleRuntime4E3DD0 {
 	return server.QuestHealthScaleRuntime4E3DD0{
-		Ready:            memmap.PtrUint32(0x5D4594, 1563932),
-		DamageInit:       memmap.PtrFloat32(0x5D4594, 1563908),
-		HealthInit:       memmap.PtrFloat32(0x5D4594, 1563916),
-		DamageCoeff:      memmap.PtrFloat32(0x5D4594, 1563920),
-		HealthCoeff:      memmap.PtrFloat32(0x5D4594, 1563924),
+		Ready:            memmap.PtrUint32(0x5D4594, questDifficultyScaleReadyOffset_7522B0),
+		DamageInit:       memmap.PtrFloat32(0x5D4594, questDamageScaleInitialOffset_752298),
+		HealthInit:       memmap.PtrFloat32(0x5D4594, questHealthScaleInitialOffset_7522A0),
+		DamageCoeff:      memmap.PtrFloat32(0x5D4594, questDamageScaleCoefficientOffset_7522A4),
+		HealthCoeff:      memmap.PtrFloat32(0x5D4594, questHealthScaleCoefficientOffset_7522A8),
 		Difficulty:       func() float64 { return questParameterFloat(questDifficulty) },
 		StoreDamageScale: setQuestDamageScale,
 		StoreHealthScale: setQuestHealthScale,
@@ -123,7 +131,7 @@ var questHealthScaleCall4E3DD0 = func() int16 {
 	return GetServer().S().QuestHealthScale4E3DD0(questHealthScaleRuntime4E3DD0())
 }
 
-func Sub_4E4170() {
+func RefreshQuestDifficulty_4E4170() {
 	if gameFrame()%(5*gameFPS()) != 0 {
 		return
 	}

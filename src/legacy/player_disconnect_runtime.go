@@ -95,7 +95,7 @@ func resumeQuestAfterDisconnect4DE7C0(world *server.Server) {
 		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, 1567844)))
 	case questMaybeWarp4E8F60(world) != 0:
 		ResetAllQuestStats_4D60B0()
-		Sub_4D76E0(1)
+		SetQuestRestoreQueued_4D76E0(1)
 		stage := questStageNative4E3CC0()
 		setQuestStageNative4E3CD0(Nox_server_questNextStageThreshold_4D74F0(stage) - 1)
 		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, 1567844)))

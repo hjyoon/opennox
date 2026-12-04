@@ -9,5 +9,5 @@ import ()
 
 //export sub_51A1F0
 func sub_51A1F0(group C.int) {
-	Sub_51A1F0(int(group))
+	ApplyQuestTheme_51A1F0(int(group))
 }

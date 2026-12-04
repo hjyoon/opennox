@@ -36,7 +36,7 @@ func nox_xxx_unused_418840() C.int {
 		// cells if all ten name slots are occupied.
 		sub_418800((*C.wchar2_t)(team.C()), (*C.wchar2_t)(unsafe.Pointer(&record.name[0])), 0)
 		sub_418830((*nox_team_t)(record.team), C.int(record.id))
-		sub4184D0Native((*server.Team)(record.team))
+		sendTeamDescriptor_4184D0((*server.Team)(record.team))
 		created++
 
 		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {

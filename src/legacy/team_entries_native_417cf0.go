@@ -129,7 +129,7 @@ func sub4183C0Native() int32 {
 	return 0
 }
 
-func sub4184D0Native(team *server.Team) {
+func sendTeamDescriptor_4184D0(team *server.Team) {
 	if team == nil {
 		return
 	}

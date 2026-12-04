@@ -182,7 +182,7 @@ var exitCollideCall4E9090 = func(exit, unit *server.Object, collision unsafe.Poi
 				setQuestStageNative4E3CD0(int32(stage))
 			},
 			SetQuestWarping: func(value int32) {
-				*legacyQuestStateWord(1556124) = uint32(value)
+				*legacyQuestStateWord(questRestoreQueuedOffset_750430) = uint32(value)
 			},
 			MapLoad:   outer.SwitchMap,
 			Countdown: questExitCountdownRuntime4E8E60(),

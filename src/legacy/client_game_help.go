@@ -69,7 +69,7 @@ func showClientGameHelp() {
 		}
 		setServerOptionsHidden(true)
 	}
-	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(1556160) != 0 {
+	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		closeClientGameHelp()
 	}
 }

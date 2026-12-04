@@ -395,7 +395,7 @@ func TestRemainingTeamEntries4184D0NativePacket(t *testing.T) {
 					if public {
 						cfixture.TeamEntriesCall4184D0(unsafe.Pointer(team))
 					} else {
-						sub4184D0Native(team)
+						sendTeamDescriptor_4184D0(team)
 					}
 				}()
 				if len(order) == 0 {

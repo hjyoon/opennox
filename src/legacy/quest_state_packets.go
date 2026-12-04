@@ -17,22 +17,22 @@ func setLegacyQuestStateWord(offset uintptr, value C.int) C.int {
 
 //export nox_xxx_isQuest_4D6F50
 func nox_xxx_isQuest_4D6F50() C.int {
-	return C.int(int32(*legacyQuestStateWord(1556160)))
+	return C.int(int32(*legacyQuestStateWord(QuestModeSelectionOffset_750454)))
 }
 
 //export nox_xxx_setQuest_4D6F60
 func nox_xxx_setQuest_4D6F60(value C.int) C.int {
-	return setLegacyQuestStateWord(1556160, value)
+	return setLegacyQuestStateWord(QuestModeSelectionOffset_750454, value)
 }
 
 //export sub_4D6F70
 func sub_4D6F70() C.int {
-	return C.int(int32(*legacyQuestStateWord(1556164)))
+	return C.int(int32(*legacyQuestStateWord(QuestJoinSelectionOffset_750458)))
 }
 
 //export sub_4D6F80
 func sub_4D6F80(value C.int) C.int {
-	Sub_4D6F80(int(value))
+	SetQuestJoinSelection_4D6F80(int(value))
 	return value
 }
 
@@ -65,12 +65,12 @@ func sub_4D7300() C.int {
 
 //export sub_4D7430
 func sub_4D7430() C.int {
-	return C.int(Sub_4D7430())
+	return C.int(QuestMapTransitionReady_4D7430())
 }
 
 //export sub_4D7440
 func sub_4D7440(value C.int) C.int {
-	Sub_4D7440(int(value))
+	SetQuestMapTransitionReady_4D7440(int(value))
 	return value
 }
 
@@ -86,13 +86,13 @@ func sub_4D75F0(frame C.int) C.int {
 
 //export sub_4D76E0
 func sub_4D76E0(value C.int) C.int {
-	Sub_4D76E0(int(value))
+	SetQuestRestoreQueued_4D76E0(int(value))
 	return value
 }
 
 //export sub_4D76F0
 func sub_4D76F0() C.int {
-	return C.int(Sub_4D76F0())
+	return C.int(QuestRestoreQueued_4D76F0())
 }
 
 //export sub_4D79A0

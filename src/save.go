@@ -417,7 +417,7 @@ func handleReceivedTransfer_40AF90(ind ntype.PlayerInd, data netxfer.Data) {
 	case server.NetXferSaveServer:
 		path := datapath.Save("_temp_.dat")
 		if writeReceivedPlayerSave_41CD70(path, data.Data) {
-			if s.nox_xxx_isQuest_4D6F50() && ind == server.HostPlayerIndex {
+			if s.questModeSelected_4D6F50() && ind == server.HostPlayerIndex {
 				setPendingQuestHostSavePath_4DCEE0(path)
 			} else {
 				res := legacy.LoadServerPlayerSave_41A2E0(path, ind)

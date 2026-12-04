@@ -30,16 +30,16 @@ func sendQuestStats4D6770(ind ntype.PlayerInd) int {
 	)
 }
 
-func Sub_4E3DD0() {
+func ApplyQuestDifficultyScaling_4E3DD0() {
 	questHealthScaleCall4E3DD0()
 }
 
-func Sub_4F1F20() {
+func PrepareQuestRewardContainers_4F1F20() {
 	rewardContainerProcessCall4F1F20()
 }
 
-func Sub_4D9D20(a1 int, a2 *server.Object) {
-	GetServer().S().QuestNotifyPlayer4D9D20(a1, a2)
+func SendQuestParticipant_4D9D20(recipient int, unit *server.Object) {
+	GetServer().S().QuestNotifyPlayer4D9D20(recipient, unit)
 }
 func SendQuestScoreboard_4D6770(recipient ntype.PlayerInd) {
 	sendQuestStats4D6770(recipient)
@@ -91,7 +91,7 @@ func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
 	if ready {
 		packet[4] |= 1
 	}
-	if memmap.Uint32(0x5D4594, 2388656) != 0 {
+	if memmap.Uint32(0x5D4594, questMinionsEnabledOffset_81B844) != 0 {
 		packet[4] |= 2
 	}
 	binary.LittleEndian.PutUint16(packet[2:4], uint16(Nox_game_getQuestStage_4E3CC0()))
@@ -100,35 +100,35 @@ func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
 	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
 }
 
-func Sub_51A920(value int) {
-	*memmap.PtrUint32(0x5D4594, 2388660) = uint32(value)
+func SetQuestGeneratorGroup_51A920(group int) {
+	*memmap.PtrUint32(0x5D4594, questGeneratorGroupOffset_81B848) = uint32(group)
 }
 
-func Sub_4D10F0(name string) {
+func RecordQuestMapUse_4D10F0(name string) {
 	recordQuestMapUse(alloc.InternCString(name))
 }
 
-func Sub_4D7430() int {
-	return int(int32(*legacyQuestStateWord(1556116)))
+func QuestMapTransitionReady_4D7430() int {
+	return int(int32(*legacyQuestStateWord(questMapTransitionReadyOffset_750428)))
 }
 
-func Sub_4D7440(value int) {
-	*legacyQuestStateWord(1556116) = uint32(value)
+func SetQuestMapTransitionReady_4D7440(ready int) {
+	*legacyQuestStateWord(questMapTransitionReadyOffset_750428) = uint32(ready)
 }
 
-func Sub_4D76E0(value int) {
-	*legacyQuestStateWord(1556124) = uint32(value)
+func SetQuestRestoreQueued_4D76E0(queued int) {
+	*legacyQuestStateWord(questRestoreQueuedOffset_750430) = uint32(queued)
 }
 
-func Sub_4D76F0() int {
-	return int(int32(*legacyQuestStateWord(1556124)))
+func QuestRestoreQueued_4D76F0() int {
+	return int(int32(*legacyQuestStateWord(questRestoreQueuedOffset_750430)))
 }
 
-func Sub_4D6F80(value int) {
-	*legacyQuestStateWord(1556164) = uint32(value)
+func SetQuestJoinSelection_4D6F80(selected int) {
+	*legacyQuestStateWord(QuestJoinSelectionOffset_750458) = uint32(selected)
 }
 
-func Sub_4D6880(recipient, ready int) {
+func SendQuestRestoreStatus_4D6880(recipient, ready int) {
 	sendQuestStagePacket(int32(recipient), 13, int32(ready) != 0)
 }
 
@@ -141,7 +141,7 @@ func sendQuestStartNotice(recipient int32) int32 {
 	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
 }
 
-func Sub_4D9CF0(recipient int) {
+func SendQuestStartNotice_4D9CF0(recipient int) {
 	sendQuestStartNotice(int32(recipient))
 }
 
@@ -149,17 +149,17 @@ func QuestCanJoin_4E4100() uint32 {
 	return uint32(GetServer().S().QuestCanJoin4E4100())
 }
 
-func Sub_4184D0(team unsafe.Pointer) {
-	sub4184D0Native((*server.Team)(team))
+func SendTeamDescriptor_4184D0(team unsafe.Pointer) {
+	sendTeamDescriptor_4184D0((*server.Team)(team))
 }
 
-func closeQuestSettings() uintptr {
-	if state := memmap.Uint32(0x5D4594, 1556152); state != 0 {
+func restoreQuestServerAccess_4D70B0() uintptr {
+	if state := memmap.Uint32(0x5D4594, QuestServerWasClosedOffset_75044C); state != 0 {
 		return uintptr(state)
 	}
 	return uintptr(clearServerClosed_4169F0())
 }
 
-func Sub_4D70B0() {
-	closeQuestSettings()
+func RestoreQuestServerAccess_4D70B0() {
+	restoreQuestServerAccess_4D70B0()
 }

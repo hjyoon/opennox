@@ -159,7 +159,7 @@ func TestSendServerClosePeerKeepsSharedListener(t *testing.T) {
 	g, s, pc, port := serverCloseTestListen(t)
 	leaving := serverCloseTestReceiver(t)
 	remaining := serverCloseTestReceiver(t)
-	// Accepted peers share the listener socket, as in processStreamOp0.
+	// Accepted peers share the listener socket, as in processServerConnect_5539B1.
 	peer := g.newStreamAt(1, 1, &Options{BufferSize: 2048})
 	peer.pc = pc
 	peer.setAddr(leaving.LocalAddr().(*net.UDPAddr).AddrPort())

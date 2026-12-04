@@ -223,7 +223,7 @@ func (ns *Conn) replyToQueuedPing(packet udpDatagram) bool {
 		return false
 	}
 	peer := ns.g.connByAddr(packet.from)
-	if peer == nil || peer.field38 != 2 {
+	if peer == nil || peer.handshakeState != clientAcceptComplete {
 		return false
 	}
 	var data [7]byte

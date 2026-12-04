@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// These tests exercise production sendTime, processPong through RecvLoop, and
+// These tests exercise production sendJoinPingProbe_5522E0, processJoinPong_553588 through RecvLoop, and
 // ProcessStats with real owned loopback UDP. Only pending-slot setup and the
 // existing Now service are controlled; this is not authentication, gameplay,
 // a separate-process join, or execution of the original game.
@@ -80,15 +80,15 @@ func newProcessStatsFixtureR294(t *testing.T) *processStatsFixtureR294 {
 	return f
 }
 
-func (f *processStatsFixtureR294) resetSlots(slot int, selected stream2) {
+func (f *processStatsFixtureR294) resetSlots(slot int, selected joinPingProbe) {
 	f.pc.writes = nil
 	f.now = 5 * time.Second
-	for i := range f.g.streams2 {
-		f.g.streams2[i] = stream2{active: false, lost: uint8(i % 4), cur: uint8(i % 10), addr: f.decoyAddr,
-			samples: [10]time.Duration{1, 2, 3, 4, 5, 6, 7, 8, 9, time.Duration(i + 10)}, ticks: time.Duration(i + 1)}
+	for i := range f.g.joinProbes {
+		f.g.joinProbes[i] = joinPingProbe{active: false, lostSamples: uint8(i % 4), nextSample: uint8(i % 10), addr: f.decoyAddr,
+			samples: [10]time.Duration{1, 2, 3, 4, 5, 6, 7, 8, 9, time.Duration(i + 10)}, lastPingSentAt: time.Duration(i + 1)}
 	}
 	selected.addr = f.peerAddr
-	f.g.streams2[slot] = selected
+	f.g.joinProbes[slot] = selected
 }
 
 // Verify both the attempted destination and the ACTUAL resulting datagram.
@@ -128,7 +128,7 @@ func (f *processStatsFixtureR294) checkDatagram(t *testing.T, index int, wantTo 
 	}
 }
 
-func checkProcessStatsSlotsR294(t *testing.T, got, want [maxStructs]stream2) {
+func checkProcessStatsSlotsR294(t *testing.T, got, want [maxStructs]joinPingProbe) {
 	t.Helper()
 	for i := range got {
 		if got[i] != want[i] {
@@ -161,8 +161,8 @@ func TestProcessStatsAverageRecipientAllSlotsR294(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newProcessStatsFixtureR294(t)
 			for slot := 0; slot < 128; slot++ {
-				f.resetSlots(slot, stream2{active: true})
-				if _, err := f.g.sendTime(slot); err != nil {
+				f.resetSlots(slot, joinPingProbe{active: true})
+				if _, err := f.g.sendJoinPingProbe_5522E0(slot); err != nil {
 					t.Fatal(err)
 				}
 				for i, ping := range pings {
@@ -177,11 +177,11 @@ func TestProcessStatsAverageRecipientAllSlotsR294(t *testing.T) {
 						t.Fatalf("slot %d pong %d write=%d/%d err=%v", slot, i, n, len(pong), err)
 					}
 					deadline := time.Now().Add(2 * time.Second)
-					for f.g.streams2[slot].cur == uint8(i) && time.Now().Before(deadline) {
+					for f.g.joinProbes[slot].nextSample == uint8(i) && time.Now().Before(deadline) {
 						f.listener.RecvLoop(false)
 						runtime.Gosched()
 					}
-					if f.g.streams2[slot].cur != uint8(i+1) {
+					if f.g.joinProbes[slot].nextSample != uint8(i+1) {
 						t.Fatalf("slot %d real PONG %d did not reach production decoder", slot, i)
 					}
 				}
@@ -189,10 +189,10 @@ func TestProcessStatsAverageRecipientAllSlotsR294(t *testing.T) {
 					t.Fatalf("slot %d ten positive PONGs produced %d ping writes", slot, len(f.pc.writes))
 				}
 				positive := [10]time.Duration{20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond}
-				if f.g.streams2[slot].samples != positive || !f.g.streams2[slot].active {
+				if f.g.joinProbes[slot].samples != positive || !f.g.joinProbes[slot].active {
 					t.Fatalf("slot %d did not reach complete active ten-positive-sample state", slot)
 				}
-				before := f.g.streams2
+				before := f.g.joinProbes
 				want := before
 				want[slot].active = false
 				f.g.ProcessStats(tc.min, tc.max)
@@ -202,7 +202,7 @@ func TestProcessStatsAverageRecipientAllSlotsR294(t *testing.T) {
 				for i, packet := range tc.packets {
 					f.checkDatagram(t, 10+i, f.peerAddr, packet)
 				}
-				checkProcessStatsSlotsR294(t, f.g.streams2, want)
+				checkProcessStatsSlotsR294(t, f.g.joinProbes, want)
 			}
 			t.Log("all literal pending slots 0..127 completed ten actual UDP PONGs; response destination/order and all 128 slot records checked")
 		})
@@ -212,24 +212,34 @@ func TestProcessStatsAverageRecipientAllSlotsR294(t *testing.T) {
 func TestProcessStatsSiblingBranchesR294(t *testing.T) {
 	cases := []struct {
 		name     string
-		selected stream2
+		selected joinPingProbe
 		packets  [][]byte
-		change   func(*stream2)
+		change   func(*joinPingProbe)
 	}{
-		{"inactive-complete", stream2{cur: 10, ticks: 3 * time.Second}, nil, func(*stream2) {}},
-		{"pending-exact-two-seconds", stream2{active: true, cur: 3, lost: 1, ticks: 3 * time.Second}, nil, func(*stream2) {}},
-		{"pending-before-two-seconds", stream2{active: true, cur: 9, lost: 3, ticks: 3*time.Second + time.Nanosecond}, nil, func(*stream2) {}},
-		{"timeout-retry-under-limit", stream2{active: true, cur: 3, lost: 1, ticks: 3*time.Second - time.Nanosecond}, [][]byte{{0, 0, 0x10, 4, 0x88, 0x13, 0, 0}}, func(s *stream2) { s.samples[3] = -1; s.lost = 2; s.cur = 4; s.ticks = 5 * time.Second }},
-		{"timeout-retry-equal-limit", stream2{active: true, cur: 4, lost: 2, ticks: 3*time.Second - time.Nanosecond}, [][]byte{{0, 0, 0x10, 5, 0x88, 0x13, 0, 0}}, func(s *stream2) { s.samples[4] = -1; s.lost = 3; s.cur = 5; s.ticks = 5 * time.Second }},
-		{"timeout-crosses-loss-limit", stream2{active: true, cur: 4, lost: 3, ticks: 3*time.Second - time.Nanosecond}, [][]byte{{0, 0, 0x13, 1}}, func(s *stream2) { s.samples[4] = -1; s.lost = 4; s.active = false }},
-		{"complete-over-loss-limit", stream2{active: true, cur: 10, lost: 4, ticks: 3 * time.Second}, [][]byte{{0, 0, 0x13, 1}, {0, 0, 0x14}}, func(s *stream2) { s.active = false }},
+		{"inactive-complete", joinPingProbe{nextSample: 10, lastPingSentAt: 3 * time.Second}, nil, func(*joinPingProbe) {}},
+		{"pending-exact-two-seconds", joinPingProbe{active: true, nextSample: 3, lostSamples: 1, lastPingSentAt: 3 * time.Second}, nil, func(*joinPingProbe) {}},
+		{"pending-before-two-seconds", joinPingProbe{active: true, nextSample: 9, lostSamples: 3, lastPingSentAt: 3*time.Second + time.Nanosecond}, nil, func(*joinPingProbe) {}},
+		{"timeout-retry-under-limit", joinPingProbe{active: true, nextSample: 3, lostSamples: 1, lastPingSentAt: 3*time.Second - time.Nanosecond}, [][]byte{{0, 0, 0x10, 4, 0x88, 0x13, 0, 0}}, func(s *joinPingProbe) {
+			s.samples[3] = -1
+			s.lostSamples = 2
+			s.nextSample = 4
+			s.lastPingSentAt = 5 * time.Second
+		}},
+		{"timeout-retry-equal-limit", joinPingProbe{active: true, nextSample: 4, lostSamples: 2, lastPingSentAt: 3*time.Second - time.Nanosecond}, [][]byte{{0, 0, 0x10, 5, 0x88, 0x13, 0, 0}}, func(s *joinPingProbe) {
+			s.samples[4] = -1
+			s.lostSamples = 3
+			s.nextSample = 5
+			s.lastPingSentAt = 5 * time.Second
+		}},
+		{"timeout-crosses-loss-limit", joinPingProbe{active: true, nextSample: 4, lostSamples: 3, lastPingSentAt: 3*time.Second - time.Nanosecond}, [][]byte{{0, 0, 0x13, 1}}, func(s *joinPingProbe) { s.samples[4] = -1; s.lostSamples = 4; s.active = false }},
+		{"complete-over-loss-limit", joinPingProbe{active: true, nextSample: 10, lostSamples: 4, lastPingSentAt: 3 * time.Second}, [][]byte{{0, 0, 0x13, 1}, {0, 0, 0x14}}, func(s *joinPingProbe) { s.active = false }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newProcessStatsFixtureR294(t)
 			for _, slot := range []int{0, 10, 127} {
 				f.resetSlots(slot, tc.selected)
-				want := f.g.streams2
+				want := f.g.joinProbes
 				tc.change(&want[slot])
 				f.g.ProcessStats(20*time.Millisecond, 20*time.Millisecond)
 				if len(f.pc.writes) != len(tc.packets) {
@@ -238,7 +248,7 @@ func TestProcessStatsSiblingBranchesR294(t *testing.T) {
 				for i, packet := range tc.packets {
 					f.checkDatagram(t, i, f.peerAddr, packet)
 				}
-				checkProcessStatsSlotsR294(t, f.g.streams2, want)
+				checkProcessStatsSlotsR294(t, f.g.joinProbes, want)
 			}
 		})
 	}
@@ -247,11 +257,11 @@ func TestProcessStatsSiblingBranchesR294(t *testing.T) {
 func TestProcessStatsIndependentCompletedSlotsR294(t *testing.T) {
 	f := newProcessStatsFixtureR294(t)
 	positive := [10]time.Duration{20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond, 20 * time.Millisecond}
-	f.resetSlots(0, stream2{active: true, cur: 10, samples: positive})
+	f.resetSlots(0, joinPingProbe{active: true, nextSample: 10, samples: positive})
 	// Slot10 is deliberately inactive; overwriting the outer index must not
 	// retire it or redirect the two unrelated completed peers to its address.
-	f.g.streams2[127] = stream2{active: true, cur: 10, samples: positive, addr: f.decoyAddr, ticks: 1}
-	want := f.g.streams2
+	f.g.joinProbes[127] = joinPingProbe{active: true, nextSample: 10, samples: positive, addr: f.decoyAddr, lastPingSentAt: 1}
+	want := f.g.joinProbes
 	want[0].active = false
 	want[127].active = false
 	f.g.ProcessStats(20*time.Millisecond, 20*time.Millisecond)
@@ -260,8 +270,8 @@ func TestProcessStatsIndependentCompletedSlotsR294(t *testing.T) {
 	}
 	f.checkDatagram(t, 0, f.peerAddr, []byte{0, 0, 0x14})
 	f.checkDatagram(t, 1, f.decoyAddr, []byte{0, 0, 0x14})
-	checkProcessStatsSlotsR294(t, f.g.streams2, want)
-	if f.g.streams2[10].active {
+	checkProcessStatsSlotsR294(t, f.g.joinProbes, want)
+	if f.g.joinProbes[10].active {
 		t.Fatal("inactive slot10 changed")
 	}
 }

@@ -43,7 +43,7 @@ func TestUDPFrameWaitRepliesBeforeDispatch(t *testing.T) {
 	peer := g.newStreamAt(1, 1, &Options{})
 	peer.pc = local
 	peer.addr = remote.LocalAddr().(*net.UDPAddr).AddrPort()
-	peer.field38 = 2
+	peer.handshakeState = clientAcceptComplete
 	peer.xorKey = 0x5b
 	peer.seqRecv = 37
 	*peer.data2hdr() = [2]byte{0, 19}
@@ -66,9 +66,9 @@ func TestUDPFrameWaitRepliesBeforeDispatch(t *testing.T) {
 	if listener.udp.deferred[0].replied || !listener.udp.deferred[2].replied {
 		t.Fatal("only the established peer's ping should be answered during the wait")
 	}
-	if len(events) != 0 || g.timing[1].field4 != 0 || peer.data2hdr()[1] != 19 {
+	if len(events) != 0 || g.peerRoundTrips[1].clientPingSentMS != 0 || peer.data2hdr()[1] != 19 {
 		t.Fatalf("packet dispatch ran during the wait: callbacks=%v timing=%d ack=%d",
-			events, g.timing[1].field4, peer.data2hdr()[1])
+			events, g.peerRoundTrips[1].clientPingSentMS, peer.data2hdr()[1])
 	}
 
 	var wire [7]byte
@@ -82,8 +82,8 @@ func TestUDPFrameWaitRepliesBeforeDispatch(t *testing.T) {
 
 	listener.RecvLoop(false)
 	if !slices.Equal(events, []netmsg.Op{netmsg.MSG_KEEP_ALIVE, code37}) ||
-		peer.data2hdr()[1] != 20 || g.timing[1].field4 != token {
-		t.Fatalf("frame dispatch callbacks=%v timing=%d ack=%d", events, g.timing[1].field4, peer.data2hdr()[1])
+		peer.data2hdr()[1] != 20 || g.peerRoundTrips[1].clientPingSentMS != token {
+		t.Fatalf("frame dispatch callbacks=%v timing=%d ack=%d", events, g.peerRoundTrips[1].clientPingSentMS, peer.data2hdr()[1])
 	}
 	if err := remote.SetReadDeadline(time.Now().Add(20 * time.Millisecond)); err != nil {
 		t.Fatal(err)

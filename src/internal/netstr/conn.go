@@ -16,6 +16,11 @@ import (
 	"github.com/opennox/opennox/v1/server/netlib"
 )
 
+const (
+	awaitingClientAccept byte = 1 // GAME.EXE 00551EC5 checks the pending state.
+	clientAcceptComplete byte = 2 // GAME.EXE 00551F2D records MSG_CLIENT_ACCEPT.
+)
+
 func decodeMessage(packet []byte, dst netmsg.Message) bool {
 	if _, err := dst.Decode(packet[3:]); err != nil {
 		return false
@@ -48,18 +53,18 @@ type Conn struct {
 	sendBuf   []byte
 	sendWrite int
 
-	max       uint32
-	accepted  int
-	ticks24   time.Duration
-	seqRecv   int8
-	sendPoll  Handler
-	onReceive Handler
-	xorKey    byte
-	field38   byte
-	seq39     byte
-	frame40   uint32
-	onJoin    JoinCheck
-	checkPass CheckPassFunc
+	max                  uint32
+	accepted             int
+	lastRoundTrip        time.Duration // PE32 connection +0x60 in milliseconds.
+	seqRecv              int8
+	sendPoll             Handler
+	onReceive            Handler
+	xorKey               byte
+	handshakeState       byte   // PE32 connection +0x98, a DWORD in GAME.EXE.
+	serverAcceptSequence byte   // PE32 connection +0x9C.
+	serverAcceptFrame    uint32 // PE32 connection +0xA0.
+	onJoin               JoinCheck
+	checkPass            CheckPassFunc
 
 	pingSent     time.Duration
 	pingSentAt   time.Time
@@ -232,7 +237,7 @@ func (ns *Conn) SendClientClose() {
 	ns.Close()
 }
 
-func (ns *Conn) processStreamOp0(out []byte, pid handle, p1 byte, from netip.AddrPort) int {
+func (ns *Conn) processServerConnect_5539B1(out []byte, pid handle, p1 byte, from netip.AddrPort) int {
 	if ns.g.IsHost() && ns.g.IsFlag4() {
 		return 0
 	}
@@ -275,7 +280,7 @@ func (ns *Conn) processStreamOp0(out []byte, pid handle, p1 byte, from netip.Add
 	ns2.sendPoll = ns.sendPoll
 	ns2.onReceive = ns.onReceive
 
-	ns.g.timing[ind] = timingStruct{field28: 1}
+	ns.g.peerRoundTrips[ind] = peerRoundTripTiming{averageMS: 1}
 	key := byte(ns.g.KeyRand(1, 255))
 	if !ns.g.Xor {
 		key = 0
@@ -292,29 +297,29 @@ func (ns *Conn) processStreamOp0(out []byte, pid handle, p1 byte, from netip.Add
 	seq, _ := ns2.SendReliable(out[:8])
 
 	ns2.xorKey = key
-	ns2.field38 = 1
-	ns2.seq39 = byte(seq)
-	ns2.frame40 = ns.g.GameFrame()
+	ns2.handshakeState = awaitingClientAccept
+	ns2.serverAcceptSequence = byte(seq)
+	ns2.serverAcceptFrame = ns.g.GameFrame()
 	return 0
 }
 
-func (ns *Conn) processStreamOp6(ns2 *Conn, out []byte, packetCur []byte, replied bool) int {
+func (ns *Conn) processClientPing_553359(ns2 *Conn, out []byte, packetCur []byte, replied bool) int {
 	if ns2 == nil {
 		return 0
 	}
 	if len(packetCur) < 4 {
 		return 0
 	}
-	v := binary.LittleEndian.Uint32(packetCur[:4])
+	pingSentMS := binary.LittleEndian.Uint32(packetCur[:4])
 
 	out[0] = byte(code37)
 	ns.callOnReceive(ns2, out[:1])
 
-	ns.g.timing[ns2.ind].field4 = v
+	ns.g.peerRoundTrips[ns2.ind].clientPingSentMS = pingSentMS
 	if replied {
 		return 0
 	}
-	return ns.encodePingReply(ns2, out, v)
+	return ns.encodePingReply(ns2, out, pingSentMS)
 }
 
 func (ns *Conn) encodePingReply(peer *Conn, out []byte, token uint32) int {
@@ -330,11 +335,11 @@ func (ns *Conn) encodePingReply(peer *Conn, out []byte, token uint32) int {
 	return 7
 }
 
-func (ns *Conn) processStreamOp7(ns2 *Conn, out []byte) int {
+func (ns *Conn) processSpeedResponse_5534C5(ns2 *Conn, out []byte) int {
 	if ns2 == nil {
 		return 0
 	}
-	ms := uint32((ns.g.now - ns2.ticks24) / time.Millisecond)
+	ms := uint32((ns.g.now - ns2.lastRoundTrip) / time.Millisecond)
 	speed := int32(-1)
 	if ms >= 1 {
 		speed = int32(256000 / ms)
@@ -350,7 +355,7 @@ func (ns *Conn) processStreamOp7(ns2 *Conn, out []byte) int {
 	return 0
 }
 
-func (ns *Conn) processStreamOp8(ns2 *Conn, out []byte, packetCur []byte, arrived time.Time) int {
+func (ns *Conn) processClientPong_5533C1(ns2 *Conn, out []byte, packetCur []byte, arrived time.Time) int {
 	if ns2 == nil || !ns2.pingPending || len(packetCur) < 4 ||
 		binary.LittleEndian.Uint32(packetCur) != uint32(ns2.pingSent/time.Millisecond) {
 		return 0
@@ -378,7 +383,7 @@ func (ns *Conn) processStreamOp8(ns2 *Conn, out []byte, packetCur []byte, arrive
 	received := ns2.pingSent + dt
 	ns2.pingPending = false
 	ns2.pingQueuedAt = nil
-	ns2.ticks24 = dt
+	ns2.lastRoundTrip = dt
 	out[0] = byte(netmsg.MSG_PING)
 	binary.LittleEndian.PutUint32(out[1:], uint32(dt/time.Millisecond))
 	ns.callOnReceive(ns2, out[:5])
@@ -390,46 +395,43 @@ func (ns *Conn) processStreamOp8(ns2 *Conn, out []byte, packetCur []byte, arrive
 	return 7
 }
 
-type JoinCheck func(p *noxnet.MsgServerTryJoin, a4a bool, add func(pid ntype.Player) bool) netmsg.Message
+type JoinCheck func(request *noxnet.MsgServerTryJoin, atCapacity bool, trackPlayer func(player ntype.Player) bool) netmsg.Message
 
-func (ns *Conn) processTryJoin(out []byte, packet []byte, p1 byte, from netip.AddrPort) int {
-	var p noxnet.MsgServerTryJoin
-	if !decodeMessage(packet, &p) {
+func (ns *Conn) processTryJoin(out []byte, packet []byte, sequence byte, from netip.AddrPort) int {
+	var request noxnet.MsgServerTryJoin
+	if !decodeMessage(packet, &request) {
 		return 0 // TODO: send some error code
 	}
 	out[0] = 0
-	out[1] = p1
+	out[1] = sequence
 
-	a4a := false
-	if ns.accepted >= ns.g.GetMaxPlayers()-1 {
-		a4a = true
-	}
-	if m := ns.onJoin(&p, a4a, func(pl ntype.Player) bool {
-		ns2 := ns.g.ByPlayer(pl)
-		if _, ok := ns.g.playerIDs[ns2.ind]; ok {
+	atCapacity := ns.accepted >= ns.g.GetMaxPlayers()-1
+	if m := ns.onJoin(&request, atCapacity, func(player ntype.Player) bool {
+		peer := ns.g.ByPlayer(player)
+		if _, ok := ns.g.playerIDs[peer.ind]; ok {
 			return false
 		}
-		ns.g.playerIDs[ns2.ind] = struct{}{}
+		ns.g.playerIDs[peer.ind] = struct{}{}
 		ns.g.cntX++
 		return true
 	}); m != nil {
 		return encodeMessage(out, m)
 	}
 
-	ind2 := ns.g.getFreeNetStruct2Ind()
+	ind2 := ns.g.findFreeJoinPingProbe_553D10()
 	if ind2 < 0 {
 		out[2] = byte(netmsg.MSG_SERVER_JOIN_OK)
 		return 3
 	}
-	nx := &ns.g.streams2[ind2]
+	nx := &ns.g.joinProbes[ind2]
 	nx.active = true
-	nx.cur = 0
-	nx.lost = 0
+	nx.nextSample = 0
+	nx.lostSamples = 0
 	nx.addr = from
 
 	// TODO: this overwrites first 2 bytes
 	t := ns.g.Now()
-	return copy(out, nx.nextPingPacket(t))
+	return copy(out, nx.buildJoinPingPacket_552340(t))
 }
 
 func (ns *Conn) SendCode6() int {
@@ -456,19 +458,19 @@ func (ns *Conn) SendCode6() int {
 	return 0
 }
 
-func (ns *Conn) readXxx(ns2 *Conn, a3 byte, buf []byte) bool {
-	if ns2 == nil || ns2.field38 != 1 || ns2.seq39 > a3 {
+func (ns *Conn) handlePendingClientAccept_551EB0(peer *Conn, sequence byte, packet []byte) bool {
+	if peer == nil || peer.handshakeState != awaitingClientAccept || peer.serverAcceptSequence > sequence {
 		return false
 	}
 	if ns.accepted > (ns.g.GetMaxPlayers() - 1) {
-		ns2.SendServerClose()
+		peer.SendServerClose()
 		return true
 	}
-	if len(buf) >= 4 && buf[4] == 32 {
-		ns2.field38 = 2
-		ns2.seq39 = 0xff
-		ns2.frame40 = 0
-		ns.callOnReceive(ns2, buf[4:])
+	if len(packet) >= 4 && packet[4] == byte(netmsg.MSG_CLIENT_ACCEPT) {
+		peer.handshakeState = clientAcceptComplete
+		peer.serverAcceptSequence = 0xff
+		peer.serverAcceptFrame = 0
+		ns.callOnReceive(peer, packet[4:])
 	}
 	return true
 }
@@ -496,7 +498,7 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 		default:
 			return 0
 		case netmsg.MSG_SERVER_CONNECT:
-			return ns.processStreamOp0(out, pidb, p1, from)
+			return ns.processServerConnect_5539B1(out, pidb, p1, from)
 		case netmsg.MSG_SERVER_ACCEPT:
 			if len(packetCur) < 5 {
 				return 0
@@ -529,13 +531,13 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 			binary.LittleEndian.PutUint32(out[3:], v)
 			return 7
 		case netmsg.MSG_CLIENT_PING:
-			return ns.processStreamOp6(pid.Get(), out, packetCur, datagram.replied)
+			return ns.processClientPing_553359(pid.Get(), out, packetCur, datagram.replied)
 		case code7:
-			return ns.processStreamOp7(pid.Get(), out)
+			return ns.processSpeedResponse_5534C5(pid.Get(), out)
 		case netmsg.MSG_CLIENT_PONG:
-			return ns.processStreamOp8(pid.Get(), out, packetCur, datagram.arrived)
+			return ns.processClientPong_5533C1(pid.Get(), out, packetCur, datagram.arrived)
 		case code9:
-			return ns.g.processStreamOp9(pid, packetCur)
+			return ns.g.processPeerRoundTripReport_553432(pid, packetCur)
 		case netmsg.MSG_CLIENT_CLOSE:
 			return ns.processClientClose(pid.Get(), out)
 		case netmsg.MSG_SERVER_CLOSE:
@@ -552,7 +554,7 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 		case netmsg.MSG_SERVER_PASSWORD:
 			return ns.processCheckPass(out, packet, p1, from)
 		case netmsg.MSG_SERVER_PONG:
-			return ns.g.processPong(out, packet, from)
+			return ns.g.processJoinPong_553588(out, packet, from)
 		case netmsg.MSG_ACCEPTED:
 			if len(packetCur) < 1 {
 				return 0
@@ -579,13 +581,13 @@ func (ns *Conn) processStreamOp(packet []byte, out []byte, datagram udpDatagram)
 }
 
 func (ns *Conn) processClientClose(ns2 *Conn, out []byte) int {
-	if ns2 == nil || ns2.field38 == 1 {
+	if ns2 == nil || ns2.handshakeState == awaitingClientAccept {
 		return 0
 	}
 	out[0] = byte(netmsg.MSG_CLIENT_CLOSE_ACK)
 	ns.callOnReceive(ns2, out[:1])
 
-	ns.g.timing[ns.ind] = timingStruct{}
+	ns.g.peerRoundTrips[ns.ind] = peerRoundTripTiming{}
 
 	if _, ok := ns.g.playerIDs[ns2.ind]; ok {
 		delete(ns.g.playerIDs, ns2.ind)
@@ -608,20 +610,20 @@ func (ns *Conn) processCheckPass(out []byte, packet []byte, p1 byte, from netip.
 	if m := ns.checkPass(&p); m != nil {
 		return encodeMessage(out, m)
 	}
-	ind2 := ns.g.getFreeNetStruct2Ind()
+	ind2 := ns.g.findFreeJoinPingProbe_553D10()
 	if ind2 < 0 {
 		out[2] = byte(netmsg.MSG_SERVER_JOIN_OK)
 		return 3
 	}
-	nx := &ns.g.streams2[ind2]
+	nx := &ns.g.joinProbes[ind2]
 	nx.active = true
-	nx.cur = 0
-	nx.lost = 0
+	nx.nextSample = 0
+	nx.lostSamples = 0
 	nx.addr = from
 
 	// TODO: this overwrites first 2 bytes
 	t := ns.g.Now()
-	return copy(out, nx.nextPingPacket(t))
+	return copy(out, nx.buildJoinPingPacket_552340(t))
 }
 
 const (
@@ -667,8 +669,8 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 			continue
 		}
 		hdr := ns.recv.Bytes()[:3]
-		a0 := hdr[0]
-		h2 := ns.g.getForPacket(int(a0 & maskID))
+		encodedStreamID := hdr[0]
+		h2 := ns.g.getForPacket(int(encodedStreamID & maskID))
 		seq := hdr[1]
 		op := netmsg.Op(hdr[2])
 		if ns.g.Debug {
@@ -687,7 +689,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 		if op >= netmsg.MSG_SERVER_TRY_JOIN && op <= netmsg.MSG_SERVER_JOIN_OK {
 			inJoin = true
 		} else {
-			if a0 == anyID {
+			if encodedStreamID == anyID {
 				if !inJoin {
 					goto continueX
 				}
@@ -701,7 +703,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 			if ns.id == -1 {
 				dst = h2.Get()
 			}
-			if a0&reliableFlag == 0 {
+			if encodedStreamID&reliableFlag == 0 {
 				if dst == nil {
 					goto continueX
 				}
@@ -709,20 +711,15 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 					ns9 := h2.Get()
 					ns9.reliable.SetCurrent(seq)
 					dst.seqRecv = int8(seq)
-					v20 := false
-					if ns.readXxx(ns9, seq, ns.recv.Bytes()) {
-						v20 = false
-					} else {
-						v20 = true
-					}
+					handledPendingAccept := ns.handlePendingClientAccept_551EB0(ns9, seq, ns.recv.Bytes())
 					tmp[0] = byte(code38)
 					tmp[1] = byte(dst.seqRecv)
 					ns.callOnReceive(ns9, tmp[:2])
-					if !v20 {
+					if handledPendingAccept {
 						goto continueX
 					}
 				}
-			} else if a0 == anyID {
+			} else if encodedStreamID == anyID {
 				if op == 0 {
 					n = ns.processStreamOp(ns.recv.Bytes(), tmp[:], datagram)
 					if n > 0 {
@@ -742,7 +739,7 @@ func (ns *Conn) recvLoop(flags RecvFlags) int {
 					goto continueX
 				}
 				hdr2[1]++
-				if ns.readXxx(h2.Get(), seq, ns.recv.Bytes()) {
+				if ns.handlePendingClientAccept_551EB0(h2.Get(), seq, ns.recv.Bytes()) {
 					goto continueX
 				}
 			}

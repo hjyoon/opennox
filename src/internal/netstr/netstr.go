@@ -72,8 +72,8 @@ type Streams struct {
 	cntX             int
 	lis              Server
 	streams          [maxStructs]*Conn
-	streams2         [maxStructs]stream2
-	timing           [maxStructs]timingStruct
+	joinProbes       [maxStructs]joinPingProbe
+	peerRoundTrips   [maxStructs]peerRoundTripTiming
 	transfer         [maxStructs]uint32
 	playerIDs        map[int]struct{}
 	sendXorBuf       [4096]byte // TODO: remove this buffer?
@@ -102,8 +102,8 @@ func (g *Streams) reset() {
 		}
 		g.streams[i] = nil
 	}
-	for i := range g.streams2 {
-		g.streams2[i] = stream2{}
+	for i := range g.joinProbes {
+		g.joinProbes[i] = joinPingProbe{}
 	}
 }
 
@@ -115,8 +115,9 @@ func (g *Streams) getForPacket(i int) handle {
 	return handle{g, i}
 }
 
-func (g *Streams) GetTimingByInd1(ind ntype.PlayerInd) int {
-	return int(g.timing[int(ind)+1].field28)
+// GetTimingByInd1 reads the peer's average as in GAME.EXE 00554271.
+func (g *Streams) GetTimingByInd1(playerIndex ntype.PlayerInd) int {
+	return int(g.peerRoundTrips[int(playerIndex)+1].averageMS)
 }
 
 func (g *Streams) ByPlayer(p ntype.Player) *Conn {
@@ -136,33 +137,35 @@ func (g *Streams) Host() *Conn {
 }
 
 func (g *Streams) Update() {
-	g.maybeSendCode11()
+	g.refreshClockAndExpireHandshakes_5524C0()
 	g.MaybeSendReliable()
 }
 
-type timingStruct struct {
-	field0  uint32
-	field4  uint32
-	field8  [5]uint32
-	field28 uint32
+// GAME.EXE 00553432 updates a 0x20-byte record per peer at 00838D88.
+type peerRoundTripTiming struct {
+	nextSample       uint32    // PE32 +0x00. Updated at 00553498.
+	clientPingSentMS uint32    // PE32 +0x04. Copied from MSG_CLIENT_PING at 005533AA.
+	samplesMS        [5]uint32 // PE32 +0x08. Stored at 00553462.
+	averageMS        uint32    // PE32 +0x1C. Updated on wrap at 00553492.
 }
 
-type stream2 struct {
-	active  bool
-	lost    uint8
-	addr    netip.AddrPort
-	cur     uint8 // index into samples
-	samples [10]time.Duration
-	ticks   time.Duration
+// GAME.EXE 005521A0 processes the 0x44-byte join probes at 00836B88.
+type joinPingProbe struct {
+	active         bool              // PE32 +0x00.
+	lostSamples    uint8             // PE32 +0x04.
+	addr           netip.AddrPort    // PE32 +0x08. Originally a sockaddr.
+	nextSample     uint8             // PE32 +0x05. Index into samples.
+	samples        [10]time.Duration // PE32 +0x18. Originally signed milliseconds.
+	lastPingSentAt time.Duration     // PE32 +0x40. Originally platform milliseconds.
 }
 
-func (nx *stream2) nextPingPacket(t time.Duration) []byte {
-	nx.ticks = t
+func (nx *joinPingProbe) buildJoinPingPacket_552340(t time.Duration) []byte {
+	nx.lastPingSentAt = t
 
 	var buf [8]byte
 	buf[2] = byte(netmsg.MSG_SERVER_PING)
-	buf[3] = nx.cur
-	binary.LittleEndian.PutUint32(buf[4:], uint32(nx.ticks/time.Millisecond))
+	buf[3] = nx.nextSample
+	binary.LittleEndian.PutUint32(buf[4:], uint32(nx.lastPingSentAt/time.Millisecond))
 	return buf[:]
 }
 
@@ -186,9 +189,9 @@ func (g *Streams) getFreeIndexWithAddr(addr netip.AddrPort) (int, bool) {
 	return -1, false
 }
 
-func (g *Streams) getFreeNetStruct2Ind() int {
-	for i := range g.streams2 {
-		if !g.streams2[i].active {
+func (g *Streams) findFreeJoinPingProbe_553D10() int {
+	for i := range g.joinProbes {
+		if !g.joinProbes[i].active {
 			return i
 		}
 	}
@@ -208,9 +211,9 @@ func (g *Streams) connByAddr(addr netip.AddrPort) *Conn {
 	return nil
 }
 
-func (g *Streams) struct2IndByAddr(addr netip.AddrPort) int {
-	for i := range g.streams2 {
-		nx := &g.streams2[i]
+func (g *Streams) findJoinPingProbeByAddr(addr netip.AddrPort) int {
+	for i := range g.joinProbes {
+		nx := &g.joinProbes[i]
 		if addr == nx.addr {
 			return i
 		}
@@ -282,39 +285,39 @@ func (g *Streams) newStreamAt(ind int, id int, opt *Options) *Conn {
 	return ns
 }
 
-func (g *Streams) maybeSendCode11() {
+func (g *Streams) refreshClockAndExpireHandshakes_5524C0() {
 	g.now = g.Now()
 	for _, ns := range g.streams {
 		if ns == nil {
 			continue
 		}
-		if ns.field38 == 1 && ns.frame40+300 < g.GameFrame() {
+		if ns.handshakeState == awaitingClientAccept && ns.serverAcceptFrame+300 < g.GameFrame() {
 			ns.SendServerClose()
 		}
 	}
 }
 
-func (g *Streams) processStreamOp9(pid handle, packetCur []byte) int {
-	if len(packetCur) < 4 {
+func (g *Streams) processPeerRoundTripReport_553432(peer handle, payload []byte) int {
+	if len(payload) < 4 {
 		return 0
 	}
-	v := binary.LittleEndian.Uint32(packetCur[:4])
-	p := &g.timing[pid.i]
-	dv := v - p.field4
-	if dv <= 0 || dv >= 1000 {
+	pongReceivedMS := binary.LittleEndian.Uint32(payload[:4])
+	timing := &g.peerRoundTrips[peer.i]
+	roundTripMS := pongReceivedMS - timing.clientPingSentMS
+	if roundTripMS == 0 || roundTripMS >= 1000 {
 		return 0
 	}
-	ind := p.field0
-	p.field8[ind] = dv
-	v26 := (ind + 1) % 5
-	v27 := v26
-	if v26 == 0 {
-		for _, vv := range p.field8 {
-			v26 += vv
+	sampleIndex := timing.nextSample
+	timing.samplesMS[sampleIndex] = roundTripMS
+	nextSample := (sampleIndex + 1) % uint32(len(timing.samplesMS))
+	if nextSample == 0 {
+		var sampleTotalMS uint32
+		for _, sampleMS := range timing.samplesMS {
+			sampleTotalMS += sampleMS
 		}
-		p.field28 = v26 / uint32(len(p.field8))
+		timing.averageMS = sampleTotalMS / uint32(len(timing.samplesMS))
 	}
-	p.field0 = v27
+	timing.nextSample = nextSample
 	return 0
 }
 
@@ -370,73 +373,74 @@ func (g *Streams) recvRaw(pc net.PacketConn, buf []byte) (int, netip.AddrPort, e
 	return n, src, nil
 }
 
-func (g *Streams) processPong(out []byte, packet []byte, from netip.AddrPort) int {
+func (g *Streams) processJoinPong_553588(out []byte, packet []byte, from netip.AddrPort) int {
 	if len(packet) < 8 {
 		return 0
 	}
 	token := binary.LittleEndian.Uint32(packet[4:])
 	dt := g.Now() - time.Duration(token)*time.Millisecond
-	ind := g.struct2IndByAddr(from)
+	ind := g.findJoinPingProbeByAddr(from)
 	if ind < 0 {
 		return 0
 	}
-	nx := &g.streams2[ind]
-	if packet[3] != nx.cur {
+	nx := &g.joinProbes[ind]
+	if packet[3] != nx.nextSample {
 		return 0
 	}
-	nx.samples[nx.cur] = dt
-	nx.cur++
-	if int(nx.cur) >= len(nx.samples) {
+	nx.samples[nx.nextSample] = dt
+	nx.nextSample++
+	if int(nx.nextSample) >= len(nx.samples) {
 		return 0
 	}
 	// TODO: this overwrites first 2 bytes
 	t := g.Now()
-	return copy(out, nx.nextPingPacket(t))
+	return copy(out, nx.buildJoinPingPacket_552340(t))
 }
 
-func (g *Streams) sendTime(ind2 int) (int, error) {
-	ns2 := &g.streams2[ind2]
-	buf := ns2.nextPingPacket(g.Now())
+func (g *Streams) sendJoinPingProbe_5522E0(ind2 int) (int, error) {
+	ns2 := &g.joinProbes[ind2]
+	buf := ns2.buildJoinPingPacket_552340(g.Now())
 	return g.lis.writeTo(buf, ns2.addr)
 }
 
-func (g *Streams) sendCode20(ind2 int) (int, error) {
+func (g *Streams) sendJoinOK_552380(ind2 int) (int, error) {
 	var buf [3]byte
 	buf[0] = 0
 	buf[1] = 0
 	buf[2] = byte(netmsg.MSG_SERVER_JOIN_OK)
 
-	nx := &g.streams2[ind2]
+	nx := &g.joinProbes[ind2]
 	nx.active = false
 
 	return g.lis.writeTo(buf[:3], nx.addr)
 }
 
-func (g *Streams) sendCode19(code noxnet.ConnectError, ind2 int) (int, error) {
+func (g *Streams) sendJoinError_5523E0(code noxnet.ConnectError, ind2 int) (int, error) {
 	var buf [4]byte
 	buf[0] = 0
 	buf[1] = 0
 	buf[2] = byte(netmsg.MSG_SERVER_ERROR)
 	buf[3] = byte(code)
 
-	nx := &g.streams2[ind2]
+	nx := &g.joinProbes[ind2]
 	nx.active = false
 
 	return g.lis.writeTo(buf[:4], nx.addr)
 }
 
+// ProcessStats follows GAME.EXE 005521A0 for the pending join probes.
 func (g *Streams) ProcessStats(min, max time.Duration) {
 	start := g.Now()
-	for i := range g.streams2 {
-		nx := &g.streams2[i]
+	for i := range g.joinProbes {
+		nx := &g.joinProbes[i]
 		if !nx.active {
 			continue
 		}
-		v2 := nx.cur
-		if int(v2) >= len(nx.samples) {
-			if int(nx.lost) > g.MaxPacketLoss {
-				_, _ = g.sendCode19(noxnet.ErrHighPing, i)
-				_, _ = g.sendCode20(i)
+		sampleIndex := nx.nextSample
+		if int(sampleIndex) >= len(nx.samples) {
+			if int(nx.lostSamples) > g.MaxPacketLoss {
+				_, _ = g.sendJoinError_5523E0(noxnet.ErrHighPing, i)
+				_, _ = g.sendJoinOK_552380(i)
 				continue
 			}
 			cnt := 0
@@ -449,21 +453,21 @@ func (g *Streams) ProcessStats(min, max time.Duration) {
 			}
 			avg := sum / time.Duration(cnt)
 			if min != -1 && avg < min {
-				_, _ = g.sendCode19(noxnet.ErrLowPing, i)
+				_, _ = g.sendJoinError_5523E0(noxnet.ErrLowPing, i)
 			}
 			if max != -1 && avg > max {
-				_, _ = g.sendCode19(noxnet.ErrHighPing, i)
+				_, _ = g.sendJoinError_5523E0(noxnet.ErrHighPing, i)
 			}
-			_, _ = g.sendCode20(i)
+			_, _ = g.sendJoinOK_552380(i)
 		} else {
-			if start-nx.ticks > 2*time.Second {
-				g.streams2[i].samples[v2] = -1
-				nx.lost++
-				if int(nx.lost) <= g.MaxPacketLoss {
-					nx.cur++
-					_, _ = g.sendTime(i)
+			if start-nx.lastPingSentAt > 2*time.Second {
+				nx.samples[sampleIndex] = -1
+				nx.lostSamples++
+				if int(nx.lostSamples) <= g.MaxPacketLoss {
+					nx.nextSample++
+					_, _ = g.sendJoinPingProbe_5522E0(i)
 				} else {
-					_, _ = g.sendCode19(noxnet.ErrHighPing, i)
+					_, _ = g.sendJoinError_5523E0(noxnet.ErrHighPing, i)
 				}
 			}
 		}

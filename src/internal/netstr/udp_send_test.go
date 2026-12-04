@@ -167,7 +167,7 @@ func TestQueuedPingMeasuresFromTheSocketWrite(t *testing.T) {
 	var token [4]byte
 	binary.LittleEndian.PutUint32(token[:], 1000)
 	var ack [16]byte
-	if n := c.processStreamOp8(c, ack[:], token[:], time.Now()); n != 0 {
+	if n := c.processClientPong_5533C1(c, ack[:], token[:], time.Now()); n != 0 {
 		t.Fatal("processed a pong for a probe still in the send queue")
 	}
 	released := time.Now()
@@ -184,7 +184,7 @@ func TestQueuedPingMeasuresFromTheSocketWrite(t *testing.T) {
 	if sent == nil || sent.Before(released) {
 		t.Fatalf("socket write timestamp = %v, writer released at %v", sent, released)
 	}
-	n = c.processStreamOp8(c, ack[:], token[:], sent.Add(11*time.Millisecond))
+	n = c.processClientPong_5533C1(c, ack[:], token[:], sent.Add(11*time.Millisecond))
 	if n != 7 || !slices.Equal(samples, []uint32{11}) || binary.LittleEndian.Uint32(ack[3:n]) != 1011 {
 		t.Fatalf("ping sample = %v, acknowledgment = %x", samples, ack[:n])
 	}

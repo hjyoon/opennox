@@ -73,7 +73,7 @@ func TestConnectedPingExchange(t *testing.T) {
 		t.Fatalf("pong acknowledgement = %d, want 19", c.seqRecv)
 	}
 	listener.recvLoop(RecvJustOne)
-	if got := host.timing[peer.ind].field8[0]; got != 27 {
+	if got := host.peerRoundTrips[peer.ind].samplesMS[0]; got != 27 {
 		t.Fatalf("server latency protocol sample = %d, want 27", got)
 	}
 }

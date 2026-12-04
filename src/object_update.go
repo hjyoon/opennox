@@ -857,7 +857,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			}
 		} else if playerObserverMustLeaveForGameState_4E62F0(
 			observer,
-			func() bool { return legacy.Sub_40A740() != 0 },
+			func() bool { return legacy.PrivateChatTeamsEnabled_40A740() != 0 },
 			func() bool { return noxflags.HasGame(noxflags.GameFlag16) },
 			func() bool { return legacy.HasMatchOpponents_40A8A0() != 0 },
 			func(observer *server.Player) bool { return legacy.CheckMatchEntryEligibility_40AA70(observer) != 0 },

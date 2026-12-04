@@ -43,14 +43,14 @@ func openServerRoster(parent *gui.Window) *gui.Window {
 	if serverRosterDrawC != nil {
 		root.SetDrawC(serverRosterDrawC)
 	} else {
-		root.SetDraw(drawServerRoster)
+		root.SetDraw(drawServerRoster_456640)
 	}
 	accessListNativeClear416720(&serverRoster.players)
 	accessListNativeClear416720(&serverRoster.teams)
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
 	configureServerListScrollbar(root, root.ChildByID(10501), 10517, 10515, 10516, slider, lit)
 	configureServerListScrollbar(root, root.ChildByID(10502), 10520, 10518, 10519, slider, lit)
-	refreshServerRoster()
+	refreshServerRoster_456500()
 	if title := root.ChildByID(10504); title != nil && noxflags.HasGame(noxflags.GameModeChat) {
 		text := loadLocalizedString("Title1", serverPlayersStringsFile)
 		ownedServerWindowText(title, 16385, unsafe.Pointer(text), ^uintptr(0))
@@ -84,7 +84,7 @@ func selectedServerRosterTeam(index int32) (*server.Team, bool) {
 	if serverRosterSelectedName(index, &name[0]) == nil {
 		return nil, false
 	}
-	return serverRosterTeamByName(&name[0]), true
+	return serverRosterTeamByName_418A40(&name[0]), true
 }
 
 func updateServerRosterButtons(teams *gui.Window) {
@@ -98,7 +98,7 @@ func updateServerRosterButtons(teams *gui.Window) {
 		if noxflags.HasGame(noxflags.GameHost) {
 			rename.SetEnabled(true)
 		}
-		remove.SetEnabled(noxflags.HasGame(noxflags.GameModeChat) || memmap.Uint32(0x5D4594, 1045696) == 0)
+		remove.SetEnabled(noxflags.HasGame(noxflags.GameModeChat) || memmap.Uint32(0x5D4594, rosterTeamJoinRequestsOffset_6D3A54) == 0)
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasEngine(noxflags.EngineNoRendering) {
 		remove.SetEnabled(false)
@@ -132,7 +132,7 @@ func assignServerRosterPlayers(root, teams *gui.Window) {
 					continue
 				}
 				if member.Has() {
-					changeTeam4196D0(member, team, player.NetCodeVal, 1)
+					changeTeamMembership_4196D0(member, team, player.NetCodeVal, 1)
 				} else {
 					createTeamAt4191D0(team.ID(), member, 1, player.NetCodeVal, 1)
 				}
@@ -181,12 +181,12 @@ func handleServerRosterEvent(event int, sender *gui.Window) {
 		}
 		if id == 10507 {
 			if team != nil {
-				joinServerRosterTeam(team)
+				joinServerRosterTeam_456BB0(team)
 			}
 		} else {
 			name := (*uint16)(alloc.PointerFromNativeWord(ModalDialogEntryTextPointer_449E60(-88)))
-			if team != nil && name != nil && serverRosterTeamByName(name) == nil {
-				renameServerRosterTeam(team, name)
+			if team != nil && name != nil && serverRosterTeamByName_418A40(name) == nil {
+				renameServerRosterTeam_418CD0(team, name)
 			}
 		}
 	case 10503:

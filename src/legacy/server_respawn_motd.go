@@ -16,7 +16,7 @@ func Nox_xxx_modifSetItemAttrs_4E4990(obj *server.Object, attrs *server.Modifier
 	setObjectModifierAttrs4E4990(obj, attrs)
 }
 
-func Sub_4183C0() { sub4183C0Native() }
+func AssignPlayersToNearestChatTeam_4183C0() { assignPlayersToNearestChatTeam_4183C0() }
 
 func SetWOLReconnectExpired_41E4B0(value int) {
 	*memmap.PtrInt32(0x5D4594, wolReconnectExpiredOffset_655520) = int32(value)

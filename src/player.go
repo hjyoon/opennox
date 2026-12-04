@@ -340,7 +340,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	} else if pl.Index() == server.HostPlayerIndex && noxflags.HasEngine(noxflags.EngineNoRendering) {
 		s.PlayerGoObserver(pl, false, true)
 	} else if noxflags.HasGame(noxflags.GameModeChat) {
-		if legacy.Sub_40A740() != 0 {
+		if legacy.PrivateChatTeamsEnabled_40A740() != 0 {
 			if legacy.CheckMatchEntryEligibility_40AA70(pl) == 0 {
 				s.PlayerGoObserver(pl, false, true)
 			}

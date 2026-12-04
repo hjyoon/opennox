@@ -38,7 +38,8 @@ func countTeamPlayers418BC0(world *server.Server, team *server.Team) int {
 	return count
 }
 
-func Sub_418D80(team *server.Team) {
+// ClearTeamPlayerMemberships_418D80 broadcasts team message 5 and clears each player's membership.
+func ClearTeamPlayerMemberships_418D80(team *server.Team) {
 	if team == nil {
 		return
 	}
@@ -55,12 +56,13 @@ func Sub_418D80(team *server.Team) {
 		member := teamObjectByNetCode418C80(player.NetCodeVal)
 		if member != nil && member.ID == team.ID() {
 			updateTeamRoster(player.NetCodeVal, 0)
-			Sub_418E40(team, member)
+			DetachTeamMember_418E40(team, member)
 		}
 	}
 }
 
-func Sub_418E40(team *server.Team, member *server.ObjectTeam) {
+// DetachTeamMember_418E40 removes the member and refreshes affected player and unit state.
+func DetachTeamMember_418E40(team *server.Team, member *server.ObjectTeam) {
 	if team == nil || member == nil {
 		return
 	}
@@ -103,8 +105,8 @@ func Nox_xxx_netChangeTeamMb_419570(member *server.ObjectTeam, code uint32) {
 		binary.LittleEndian.PutUint32(packet[2:], code)
 		sendTeamMembershipPacket(packet[:])
 	}
-	Sub_418E40(team, member)
-	if (sub40A740Native() != 0 || noxflags.HasGame(noxflags.GameFlag16)) && countTeamPlayers418BC0(world, team) == 0 {
+	DetachTeamMember_418E40(team, member)
+	if (privateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(noxflags.GameFlag16)) && countTeamPlayers418BC0(world, team) == 0 {
 		if noxflags.HasGame(noxflags.GameModeCTF|noxflags.GameModeFlagBall) ||
 			(noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4)) {
 			team.SetPrivateTeamID(0)
@@ -115,35 +117,35 @@ func Nox_xxx_netChangeTeamMb_419570(member *server.ObjectTeam, code uint32) {
 	}
 }
 
-func Sub_4196D0(member, team unsafe.Pointer, code, flags int) {
-	changeTeam4196D0((*server.ObjectTeam)(member), (*server.Team)(team), uint32(code), int32(flags))
+func ChangeTeamMembership_4196D0(member, team unsafe.Pointer, netCode, flags int) {
+	changeTeamMembership_4196D0((*server.ObjectTeam)(member), (*server.Team)(team), uint32(netCode), int32(flags))
 }
 
-func changeTeam4196D0(member *server.ObjectTeam, team *server.Team, code uint32, flags int32) int32 {
-	if member == nil || team == nil {
+func changeTeamMembership_4196D0(member *server.ObjectTeam, destination *server.Team, netCode uint32, flags int32) int32 {
+	if member == nil || destination == nil {
 		return 0
 	}
 	world := GetServer().S()
 	if !world.Teams.ContainsObject(member, member.ID) {
 		return 0
 	}
-	lookupPlayerByNetCode417040(code)
+	lookupPlayerByNetCode417040(netCode)
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
 		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 3}
-		binary.LittleEndian.PutUint32(packet[2:], uint32(team.ID()))
-		binary.LittleEndian.PutUint16(packet[6:], uint16(code))
+		binary.LittleEndian.PutUint32(packet[2:], uint32(destination.ID()))
+		binary.LittleEndian.PutUint16(packet[6:], uint16(netCode))
 		sendTeamMembershipPacket(packet[:])
-		updateTeamRoster(code, team.ID())
+		updateTeamRoster(netCode, destination.ID())
 	}
 	previous := world.Teams.ByID(member.ID)
 	if previous == nil {
 		return 0
 	}
 	previous.DecrementMemberCount()
-	Sub_418E40(previous, member)
-	createTeamAt4191D0(team.ID(), member, 0, code, flags)
-	if code == clientPlayerNetCode {
-		selectTeamHUD(team.ID())
+	DetachTeamMember_418E40(previous, member)
+	createTeamAt4191D0(destination.ID(), member, 0, netCode, flags)
+	if netCode == clientPlayerNetCode {
+		selectTeamHUD(destination.ID())
 	}
 	return 1
 }

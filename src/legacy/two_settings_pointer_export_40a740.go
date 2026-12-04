@@ -15,7 +15,7 @@ _Static_assert(_Generic(&nox_xxx_getNextPlayerUnit_4DA7F0,two_settings_pointer_n
 import "C"
 
 //export sub_40A740
-func sub_40A740() C.int { return C.int(sub40A740Native()) }
+func sub_40A740() C.int { return C.int(privateChatTeamsEnabled_40A740()) }
 
 //export sub_40A770
 func sub_40A770() C.int { return C.int(countRoundParticipantsNative_40A770()) }

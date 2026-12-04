@@ -36,10 +36,10 @@ func sub_4567C0(unusedWindow *C.nox_window, event C.int, window *C.nox_window, u
 
 //export sub_457010
 func sub_457010(team *C.nox_team_t, name *C.wchar2_t) C.int {
-	return C.int(updateServerRosterTeamName(asTeam(team), (*uint16)(unsafe.Pointer(name))))
+	return C.int(updateServerRosterTeamName_457010(asTeam(team), (*uint16)(unsafe.Pointer(name))))
 }
 
 //export sub_457230
 func sub_457230(name *C.wchar2_t) C.uintptr_t {
-	return C.uintptr_t(addServerRosterTeam((*uint16)(unsafe.Pointer(name))))
+	return C.uintptr_t(addServerRosterTeam_457230((*uint16)(unsafe.Pointer(name))))
 }

@@ -20,10 +20,10 @@ const (
 	questSaveTransferStatusOffset_6552FC  = 527720  // GAME.EXE 0x41D1A4 stores the client-side transfer status.
 )
 
-func Sub_417DE0() int { return int(sub417DE0Native()) }
+func RegisteredTeamCount_417DE0() int { return int(registeredTeamCount_417DE0()) }
 
-func Sub_417CF0() {
-	sub417CF0Native()
+func RemoveActiveTeams_417CF0() {
+	removeActiveTeams_417CF0()
 }
 
 func MatchTimerState_40A220() int { return int(matchTimerStateNative_40A220()) }

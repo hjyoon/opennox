@@ -13,7 +13,7 @@ import (
 )
 
 func updateTeamRoster(code uint32, id server.TeamID) {
-	colorServerRosterPlayer(code, uint32(id))
+	colorServerRosterPlayer_4571A0(code, uint32(id))
 }
 
 func selectTeamHUD(id server.TeamID) {
@@ -101,8 +101,9 @@ func teamCreateAtRuntimeNative4191D0(world *server.Server) server.TeamCreateAtRu
 	}
 }
 
-func Sub_40A740() int {
-	return int(sub40A740Native())
+// PrivateChatTeamsEnabled_40A740 selects registered private teams for Chat mode.
+func PrivateChatTeamsEnabled_40A740() int {
+	return int(privateChatTeamsEnabled_40A740())
 }
 
 // TeamAutoAssign4181F0 binds the native-width server implementation to the
@@ -110,7 +111,7 @@ func Sub_40A740() int {
 func TeamAutoAssign4181F0(resetTeams bool) {
 	srv := GetServer().S()
 	srv.TeamAutoAssign4181F0(resetTeams, server.TeamAutoAssignRuntime4181F0{
-		ResetTeam: Sub_418D80,
+		ResetTeam: ClearTeamPlayerMemberships_418D80,
 		ClientNetCode: func() uint32 {
 			return uint32(ClientPlayerNetCode())
 		},
@@ -118,7 +119,7 @@ func TeamAutoAssign4181F0(resetTeams bool) {
 			return noxflags.HasEngine(noxflags.EngineNoRendering)
 		},
 		PreferConfiguredTeam: func() bool {
-			return Sub_40A740() != 0
+			return PrivateChatTeamsEnabled_40A740() != 0
 		},
 		Attach: func(teamID server.TeamID, value *server.ObjectTeam, active int32, netCode uint32, flags int32) {
 			createTeamAt4191D0(teamID, value, active, netCode, flags)

@@ -29,7 +29,7 @@ func finishServerOptionApply_459150() int8 {
 			}
 			var source *uint16
 			var kind uint32
-			if sub40A740Native() != 0 {
+			if privateChatTeamsEnabled_40A740() != 0 {
 				source = serverOptionsTextBuffer(1046564)
 			} else {
 				source = alloc.InternCString16(GetServer().S().Teams.TeamTitle(server.TeamColor(which)))

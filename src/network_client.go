@@ -254,7 +254,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			}
 			pl.InitSpriteMaterialColors_461460()
 		}
-		legacy.Sub_457140(int(playerID), &pl.NameFinal[0])
+		legacy.AddServerRosterPlayer_457140(int(playerID), &pl.NameFinal[0])
 		legacy.AddServerAccessUser_455920(&pl.NameFinal[0])
 		if gameGetPlayState() == 3 {
 			format := c.Strings().GetStringInFile("PlayerJoined", "cdecode.c")
@@ -276,7 +276,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		pl := c.srv.Players.ByID(int(playerID))
 		var msg string
 		if pl != nil {
-			legacy.Sub_456DF0(int(playerID))
+			legacy.RemoveServerRosterPlayer_456DF0(int(playerID))
 			legacy.RemoveServerAccessUser_455950(&pl.NameFinal[0])
 			format := c.Strings().GetStringInFile("PlayerLeft", "cdecode.c")
 			msg = fmt.Sprintf(format, pl.Name())

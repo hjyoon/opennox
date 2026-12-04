@@ -78,7 +78,7 @@ func fillSessionStatsHeader() {
 	*memmap.PtrUint32(0x5D4594, 599532) = uint32(binary.LittleEndian.Uint16(settings[107:]))
 	*memmap.PtrUint8(0x5D4594, 599536) = settings[102]
 	*memmap.PtrUint8(0x5D4594, 599537) = settings[100] & 0x30
-	*memmap.PtrUint8(0x5D4594, 599501) = byte(Sub_417DE0())
+	*memmap.PtrUint8(0x5D4594, 599501) = byte(RegisteredTeamCount_417DE0())
 	destination := memmap.PtrT[[16]byte](0x5D4594, 599828)
 	clear(destination[:])
 	copy(destination[:15], data[9:9+alloc.StrLenS(data[9:24])])

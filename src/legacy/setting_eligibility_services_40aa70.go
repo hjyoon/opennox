@@ -19,13 +19,13 @@ func settingEligibilityNativeServiceDefault40AA70(site uint32, arguments []setti
 	case 0x40AA96:
 		return settingEligibilityNativeReply40AA70{Word: uint32(countRoundParticipantsNative_40A770())}
 	case 0x40AAC1:
-		return settingEligibilityNativeReply40AA70{Word: uint32(sub40A740Native())}
+		return settingEligibilityNativeReply40AA70{Word: uint32(privateChatTeamsEnabled_40A740())}
 	case 0x40AAED:
 		return settingEligibilityNativeReply40AA70{Pointer: unsafe.Pointer(GetServer().S().Teams.ByPrivateTeamID_418AE0(int(int32(arguments[0].Word))))}
 	case 0x40AB1E:
 		return settingEligibilityNativeReply40AA70{Word: rawDefaultDamageGameplayFlagsNative4E0B30(int32(arguments[0].Word))}
 	case 0x40AB34, 0x40AB56:
-		return settingEligibilityNativeReply40AA70{Word: uint32(sub417DE0Native())}
+		return settingEligibilityNativeReply40AA70{Word: uint32(registeredTeamCount_417DE0())}
 	case 0x40AB63:
 		return settingEligibilityNativeReply40AA70{Word: uint32(mapFlagObjectCount_417DC0())}
 	case 0x40AB94:

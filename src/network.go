@@ -283,7 +283,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	if vers := NoxVersion(request.Version); vers != NOX_CLIENT_VERS_CODE {
 		return &noxnet.MsgServerError{Err: noxnet.ErrWrongVer}
 	}
-	if legacy.Sub_40A740() != 0 {
+	if legacy.PrivateChatTeamsEnabled_40A740() != 0 {
 		observerCount := legacy.Nox_xxx_countObserverPlayers_425BF0()
 		privateTeamID := request.Team
 		if privateTeamID == 0 {
@@ -295,7 +295,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 				canReplaceObserver = true
 			}
 		} else {
-			if byte(legacy.Sub_417DE0()) >= settings.PrivateTeamLimit {
+			if byte(legacy.RegisteredTeamCount_417DE0()) >= settings.PrivateTeamLimit {
 				if byte(observerCount) >= settings.PrivateObserverLimit {
 					return &noxnet.MsgServerError{Err: noxnet.ErrFull}
 				}

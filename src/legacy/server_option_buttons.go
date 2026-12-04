@@ -90,7 +90,7 @@ func pressServerOptionButton(button *gui.Window) {
 			Nox_xxx_toggleAllTeamFlags_418690(1)
 		} else {
 			Nox_xxx_toggleAllTeamFlags_418690(0)
-			sub418390Native()
+			enableTeamAutoAssign_418390()
 		}
 	case 10332:
 		TeamAutoAssign4181F0(true)

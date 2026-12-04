@@ -10,6 +10,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 00456BB0 increments this roster join counter, and 004573B0 clears it.
+const rosterTeamJoinRequestsOffset_6D3A54 = 1045696
+
+func ResetRosterTeamJoinRequests_4573B0() {
+	*memmap.PtrUint32(0x5D4594, rosterTeamJoinRequestsOffset_6D3A54) = 0
+}
+
 func requestRosterTeamChange(team *server.Team, member *server.ObjectTeam, netCode uint16, operation byte) int {
 	if team == nil || member == nil {
 		return 0
@@ -23,7 +30,7 @@ func requestRosterTeamChange(team *server.Team, member *server.ObjectTeam, netCo
 	return Nox_xxx_netClientSend2_4E53C0(31, packet[:], nil, 1)
 }
 
-func joinServerRosterTeam(team *server.Team) {
+func joinServerRosterTeam_456BB0(team *server.Team) {
 	local := LocalClientPlayer_853BB0()
 	if team == nil || (local != nil && (local.WeaponEquip&1 != 0 || local.StatusFlags&1 != 0)) {
 		return
@@ -37,7 +44,7 @@ func joinServerRosterTeam(team *server.Team) {
 		if !host {
 			requestRosterTeamChange(team, member, uint16(clientPlayerNetCode), 11)
 		} else {
-			changeTeam4196D0(member, team, clientPlayerNetCode, 1)
+			changeTeamMembership_4196D0(member, team, clientPlayerNetCode, 1)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
 				if player := lookupPlayerByNetCode417040(clientPlayerNetCode); player != nil && player.PlayerUnit != nil {
 					pos := GetServer().S().MapFindPlayerStart4F7AB0(player.PlayerUnit)
@@ -50,5 +57,5 @@ func joinServerRosterTeam(team *server.Team) {
 	} else {
 		requestRosterTeamChange(team, member, uint16(clientPlayerNetCode), 10)
 	}
-	*memmap.PtrUint32(0x5D4594, 1045696)++
+	*memmap.PtrUint32(0x5D4594, rosterTeamJoinRequestsOffset_6D3A54)++
 }

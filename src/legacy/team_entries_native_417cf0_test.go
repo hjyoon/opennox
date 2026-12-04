@@ -119,14 +119,14 @@ func TestRemainingTeamEntries4183C0FrozenOriginal(t *testing.T) {
 						return -1
 					}
 					rt := teamEntriesRuntime417CF0{
-						FirstUnit: func() *server.Object {
+						FirstPlayerUnit: func() *server.Object {
 							events = append(events, []any{"unit-first"})
 							if len(row.Units) == 0 {
 								return nil
 							}
 							return &units[0]
 						},
-						NextUnit: func(p *server.Object) *server.Object {
+						NextPlayerUnit: func(p *server.Object) *server.Object {
 							i := unitIndex(p)
 							events = append(events, []any{"unit-next", i})
 							if i+1 == len(row.Units) {
@@ -149,7 +149,7 @@ func TestRemainingTeamEntries4183C0FrozenOriginal(t *testing.T) {
 							}
 							return &teams[i+1]
 						},
-						ByID: func(id server.TeamID) *server.Team {
+						TeamByID: func(id server.TeamID) *server.Team {
 							events = append(events, []any{"by-id", uint32(id)})
 							for i := range row.Teams {
 								if teams[i].ID() == id {
@@ -158,11 +158,11 @@ func TestRemainingTeamEntries4183C0FrozenOriginal(t *testing.T) {
 							}
 							return nil
 						},
-						ClientCode: func() uint32 { return row.Client }, NoRendering: func() bool { return row.Engine&0x40000 != 0 },
-						Attach: func(id server.TeamID, m *server.ObjectTeam, code int32) {
+						LocalPlayerNetCode: func() uint32 { return row.Client }, NoRendering: func() bool { return row.Engine&0x40000 != 0 },
+						AttachMember: func(id server.TeamID, m *server.ObjectTeam, code int32) {
 							events = append(events, []any{"attach", uint32(id), memberIndex(m), 1, uint32(code), 0})
 						},
-						Change: func(m *server.ObjectTeam, tm *server.Team, code int32) {
+						ChangeMembership: func(m *server.ObjectTeam, tm *server.Team, code int32) {
 							events = append(events, []any{"change", memberIndex(m), teamIndex(tm), uint32(code), 0})
 						},
 					}
@@ -172,7 +172,7 @@ func TestRemainingTeamEntries4183C0FrozenOriginal(t *testing.T) {
 					if public {
 						got = cfixture.TeamEntriesCall4183C0()
 					} else {
-						got = sub4183C0Native()
+						got = assignPlayersToNearestChatTeam_4183C0()
 					}
 					if got != 0 {
 						t.Fatal("exhausted iterator return", got)
@@ -207,7 +207,7 @@ func TestRemainingTeamEntries417CF0ABIAndServices(t *testing.T) {
 	}
 	for _, value := range []int32{0, 1, -1, math.MinInt32, math.MaxInt32} {
 		var order []string
-		rt := teamEntriesRuntime417CF0{RemoveActive: func() int32 { order = append(order, "remove-false"); return value }, Limit: func() int32 { order = append(order, "actual-limit"); return value }}
+		rt := teamEntriesRuntime417CF0{RemoveActiveTeams: func() int32 { order = append(order, "remove-false"); return value }, MapFlagCount: func() int32 { order = append(order, "actual-limit"); return value }}
 		a, b := func() (int32, int32) {
 			pop := pushTeamEntriesRuntime417CF0(&rt)
 			defer pop()
@@ -219,12 +219,12 @@ func TestRemainingTeamEntries417CF0ABIAndServices(t *testing.T) {
 	}
 	for _, count := range []byte{0, 1, 128, 255} {
 		var order []int
-		rt := teamEntriesRuntime417CF0{Count: func() byte { order = append(order, 10); return count }, SetGameplay: func(v uint32) {
+		rt := teamEntriesRuntime417CF0{ActiveTeamCount: func() byte { order = append(order, 10); return count }, SetGameplayFlags: func(v uint32) {
 			if v != 2 {
 				t.Fatal(v)
 			}
 			order = append(order, 20)
-		}, AutoAssign: func(v int32) {
+		}, AutoAssignPlayers: func(v int32) {
 			if v != 0 {
 				t.Fatal(v)
 			}
@@ -342,7 +342,7 @@ func TestRemainingTeamEntries4184D0NativePacket(t *testing.T) {
 				var allocated unsafe.Pointer
 				var releasePacket func()
 				rt := teamEntriesRuntime417CF0{
-					Prepare: func(p *server.Team) {
+					AddRosterTeam: func(p *server.Team) {
 						if p != team {
 							t.Fatal("wrong Prepare owner")
 						}
@@ -356,7 +356,7 @@ func TestRemainingTeamEntries4184D0NativePacket(t *testing.T) {
 							*(*uint32)(unsafe.Add(owner, 68)) = 0xab234556
 						}
 					},
-					Flag512: func() bool { order = append(order, "flag512"); return row.Flag512 },
+					CoopTeams: func() bool { order = append(order, "flag512"); return row.Flag512 },
 					Alloc: func(n uintptr) unsafe.Pointer {
 						order = append(order, "alloc")
 						p, free := alloc.MallocHigh(n + 16)

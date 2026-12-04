@@ -278,8 +278,8 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		legacy.Nox_xxx_netReportAllLatency_4D3050()
 		*memmap.PtrUint64(0x5D4594, 1548692) = ticks
 	}
-	if noxflags.HasGame(noxflags.GameModeChat) && legacy.Sub_40A740() == 0 && s.Teams.Count() != 0 && !noxflags.HasGamePlay(noxflags.GameplayFlag2) {
-		legacy.Sub_4183C0()
+	if noxflags.HasGame(noxflags.GameModeChat) && legacy.PrivateChatTeamsEnabled_40A740() == 0 && s.Teams.Count() != 0 && !noxflags.HasGamePlay(noxflags.GameplayFlag2) {
+		legacy.AssignPlayersToNearestChatTeam_4183C0()
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		legacy.RecoverQuestObservers_4D7150()

@@ -38,7 +38,7 @@ func clientTeamCreatePacket(data []byte) {
 	team.SetPrivateTeamID(binary.LittleEndian.Uint32(data[6:10]))
 	setTeamLessons(team, int32(binary.LittleEndian.Uint32(data[10:14])))
 	team.SetDefaultIndex(color)
-	addServerRosterTeam(&name[0])
+	addServerRosterTeam_457230(&name[0])
 	if data[14]&1 == 0 {
 		return
 	}
@@ -67,7 +67,7 @@ func clientTeamAddMemberPacket(data []byte) {
 	if team := clientTeamByPacketID(data); team != nil {
 		member := &drawable.TeamVal
 		createTeamAt4191D0(team.IDVal, member, 0, uint32(rawCode), 0)
-		colorServerRosterPlayer(uint32(rawCode), uint32(team.IDVal))
+		colorServerRosterPlayer_4571A0(uint32(rawCode), uint32(team.IDVal))
 	}
 }
 
@@ -82,13 +82,13 @@ func clientTeamUpdatePacket(subtype byte, data []byte) {
 		for i := 0; i < len(name)-1; i++ {
 			name[i] = binary.LittleEndian.Uint16(data[6+2*i : 8+2*i])
 		}
-		renameServerRosterTeam(team, &name[0])
+		renameServerRosterTeam_418CD0(team, &name[0])
 	case 5:
-		Sub_418D80(team)
+		ClearTeamPlayerMemberships_418D80(team)
 	case 6:
 		name := *(*[22]uint16)(unsafe.Pointer(team.NameUTF16()))
 		GetServer().TeamRemove(team, false)
-		removeServerRosterTeam(&name[0])
+		removeServerRosterTeam_456EA0(&name[0])
 	case 8:
 		setTeamLessons(team, int32(binary.LittleEndian.Uint32(data[6:10])))
 	}
@@ -121,21 +121,21 @@ func clientTeamPacket(data []byte) int {
 		code := binary.LittleEndian.Uint32(data[2:6])
 		if member := teamObjectByNetCode418C80(code); member != nil {
 			Nox_xxx_netChangeTeamMb_419570(member, code)
-			colorServerRosterPlayer(code, 0)
+			colorServerRosterPlayer_4571A0(code, 0)
 		}
 	case 3:
 		code := uint32(binary.LittleEndian.Uint16(data[6:8]))
 		if member := teamObjectByNetCode418C80(code); member != nil {
 			team := clientTeamByPacketID(data)
-			if team != nil && changeTeam4196D0(member, team, code, 0) != 0 {
-				colorServerRosterPlayer(code, uint32(team.IDVal))
+			if team != nil && changeTeamMembership_4196D0(member, team, code, 0) != 0 {
+				colorServerRosterPlayer_4571A0(code, uint32(team.IDVal))
 			}
 		}
 	case 4, 5, 6, 8:
 		clientTeamUpdatePacket(subtype, data)
 	case 7:
 		GetServer().TeamsRemoveActive(false)
-		resetServerRosterTeams()
+		resetServerRosterTeams_456FA0()
 	case 9:
 		GetServer().ResetTeamScores_417D00()
 	case 12:

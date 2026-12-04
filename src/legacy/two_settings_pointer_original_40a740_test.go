@@ -444,7 +444,7 @@ func TestTwoSettingsPointerNativeWorker40A740(t *testing.T) {
 	pop := pushTwoSettingsPointerNativeObserver40A740(observer)
 	defer pop()
 	backend := uint64(1)
-	entry := reflect.ValueOf(sub40A740Native).Pointer()
+	entry := reflect.ValueOf(privateChatTeamsEnabled_40A740).Pointer()
 	if in.Entry == 0x40a770 {
 		entry = reflect.ValueOf(countRoundParticipantsNative_40A770).Pointer()
 	}
@@ -463,7 +463,7 @@ func TestTwoSettingsPointerNativeWorker40A740(t *testing.T) {
 	} else {
 		switch in.Entry {
 		case 0x40a740:
-			result = sub40A740Native()
+			result = privateChatTeamsEnabled_40A740()
 		case 0x40a770:
 			result = countRoundParticipantsNative_40A770()
 		default:

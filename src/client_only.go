@@ -32,7 +32,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	legacy.Sub_45D810()
 	c.info.Free()
 	c.Server.NPCs.Init()
-	legacy.Sub_4573B0()
+	legacy.ResetRosterTeamJoinRequests_4573B0()
 	ambientColor := [3]uint32{
 		25, 25, 25,
 	}

@@ -5,31 +5,32 @@ import (
 	"runtime"
 	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
 // All links refer to actual native Object/Player/Team owners. DWORD fields and
 // the 18-byte wire prefix retain their original widths.
 type teamEntriesRuntime417CF0 struct {
-	RemoveActive func() int32
-	Limit        func() int32
-	Count        func() byte
-	SetGameplay  func(uint32)
-	AutoAssign   func(int32)
-	FirstTeam    func() *server.Team
-	NextTeam     func(*server.Team) *server.Team
-	FirstUnit    func() *server.Object
-	NextUnit     func(*server.Object) *server.Object
-	ByID         func(server.TeamID) *server.Team
-	ClientCode   func() uint32
-	NoRendering  func() bool
-	Change       func(*server.ObjectTeam, *server.Team, int32)
-	Attach       func(server.TeamID, *server.ObjectTeam, int32)
-	Prepare      func(*server.Team)
-	Flag512      func() bool
-	Alloc        func(uintptr) unsafe.Pointer
-	Free         func(unsafe.Pointer)
-	Send         func(unsafe.Pointer, int)
+	RemoveActiveTeams  func() int32
+	MapFlagCount       func() int32
+	ActiveTeamCount    func() byte
+	SetGameplayFlags   func(uint32)
+	AutoAssignPlayers  func(int32)
+	FirstTeam          func() *server.Team
+	NextTeam           func(*server.Team) *server.Team
+	FirstPlayerUnit    func() *server.Object
+	NextPlayerUnit     func(*server.Object) *server.Object
+	TeamByID           func(server.TeamID) *server.Team
+	LocalPlayerNetCode func() uint32
+	NoRendering        func() bool
+	ChangeMembership   func(*server.ObjectTeam, *server.Team, int32)
+	AttachMember       func(server.TeamID, *server.ObjectTeam, int32)
+	AddRosterTeam      func(*server.Team)
+	CoopTeams          func() bool
+	Alloc              func(uintptr) unsafe.Pointer
+	Free               func(unsafe.Pointer)
+	Send               func(unsafe.Pointer, int)
 }
 
 type teamEntriesFrame417CF0 struct {
@@ -57,13 +58,16 @@ func teamEntriesCurrent417CF0() *teamEntriesRuntime417CF0 {
 	return &teamEntriesDefaults417CF0
 }
 
-func sub417CF0Native() int32           { return teamEntriesCurrent417CF0().RemoveActive() }
-func mapFlagObjectCount_417DC0() int32 { return teamEntriesCurrent417CF0().Limit() }
+// GAME.EXE 00417CF2 calls the active team removal at 00419030 with notification disabled.
+func removeActiveTeams_417CF0() int32 { return teamEntriesCurrent417CF0().RemoveActiveTeams() }
 
-func sub417DE0Native() byte {
+func mapFlagObjectCount_417DC0() int32 { return teamEntriesCurrent417CF0().MapFlagCount() }
+
+func registeredTeamCount_417DE0() byte {
 	rt := teamEntriesCurrent417CF0()
 	var count byte
 	for team := rt.FirstTeam(); team != nil; team = rt.NextTeam(team) {
+		// GAME.EXE 00417DEC reads the private team ID at PE32 Team +0x3C.
 		if team.PrivateTeamID() != 0 {
 			count++ // original char result wraps at eight bits.
 		}
@@ -71,13 +75,13 @@ func sub417DE0Native() byte {
 	return count
 }
 
-func sub418390Native() int32 {
+func enableTeamAutoAssign_418390() int32 {
 	rt := teamEntriesCurrent417CF0()
-	if rt.Count() == 0 {
+	if rt.ActiveTeamCount() == 0 {
 		return 0
 	}
-	rt.SetGameplay(2)
-	rt.AutoAssign(0)
+	rt.SetGameplayFlags(uint32(noxflags.GameplayFlag2))
+	rt.AutoAssignPlayers(0)
 	return 1
 }
 
@@ -90,20 +94,20 @@ func teamEntriesSquareChop53_4183C0(value float64) float64 {
 	return square
 }
 
-func sub4183C0Native() int32 {
+func assignPlayersToNearestChatTeam_4183C0() int32 {
 	rt := teamEntriesCurrent417CF0()
-	for unit := rt.FirstUnit(); unit != nil; unit = rt.NextUnit(unit) {
+	for unit := rt.FirstPlayerUnit(); unit != nil; unit = rt.NextPlayerUnit(unit) {
 		ud := (*server.PlayerUpdateData)(unit.UpdateData)
 		if ud != nil {
 			player := ud.Player
-			if !((player.NetCodeVal != rt.ClientCode() || !rt.NoRendering()) &&
+			if !((player.NetCodeVal != rt.LocalPlayerNetCode() || !rt.NoRendering()) &&
 				(player.StatusFlags&1 == 0 || player.StatusFlags&0x20 != 0)) {
 				continue
 			}
 		}
-		previous := rt.ByID(unit.TeamVal.ID)
+		previous := rt.TeamByID(unit.TeamVal.ID)
 		var nearest *server.Team
-		best := float32(1000000000)
+		nearestDistance := float32(1000000000)
 		for team := rt.FirstTeam(); team != nil; team = rt.NextTeam(team) {
 			flag := team.ChatSpawnFlag
 			if flag == nil {
@@ -113,16 +117,16 @@ func sub4183C0Native() int32 {
 			dx := addFloat64TowardZero(float64(flag.PosVec.X), -float64(unit.PosVec.X))
 			distance := addFloat64TowardZero(teamEntriesSquareChop53_4183C0(dy), teamEntriesSquareChop53_4183C0(dx))
 			// Original FCOM C0 admits less OR unordered, not just ordered less.
-			if !(distance >= float64(best)) {
-				best = storeFloat32TowardZero(distance)
+			if !(distance >= float64(nearestDistance)) {
+				nearestDistance = storeFloat32TowardZero(distance)
 				nearest = team
 			}
 		}
 		if nearest != nil {
 			if previous == nil {
-				rt.Attach(nearest.ID(), &unit.TeamVal, int32(unit.NetCode))
+				rt.AttachMember(nearest.ID(), &unit.TeamVal, int32(unit.NetCode))
 			} else if nearest != previous {
-				rt.Change(&unit.TeamVal, nearest, int32(unit.NetCode))
+				rt.ChangeMembership(&unit.TeamVal, nearest, int32(unit.NetCode))
 			}
 		}
 	}
@@ -134,8 +138,8 @@ func sendTeamDescriptor_4184D0(team *server.Team) {
 		return
 	}
 	rt := teamEntriesCurrent417CF0()
-	rt.Prepare(team)
-	header, size := teamDescriptorHeader(team, rt.Flag512)
+	rt.AddRosterTeam(team)
+	header, size := teamDescriptorHeader(team, rt.CoopTeams)
 	allocation := rt.Alloc(uintptr(size))
 	defer func() { rt.Free(allocation); runtime.KeepAlive(team) }()
 	packet := unsafe.Slice((*byte)(allocation), size)

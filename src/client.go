@@ -46,7 +46,7 @@ func NewClient(log *slog.Logger, pr console.Printer, srv *Server) (*Client, erro
 	c.guiAdv.Init(c)
 	c.screenshots.Init(c)
 	c.mapsend.Init(c)
-	c.srv.Teams.OnCreateOrRemove(legacy.Sub_459CD0)
+	c.srv.Teams.OnCreateOrRemove(legacy.RefreshServerTeamCountLabel_459CD0)
 	c.ctrl = new(CtrlEventHandler)
 	return c, nil
 }

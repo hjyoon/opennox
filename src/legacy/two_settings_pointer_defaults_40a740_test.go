@@ -24,7 +24,7 @@ func twoSettingsPointerExtraCall40A740(t *testing.T, backend string, entry uint3
 	}
 	switch entry {
 	case 0x40a740:
-		return sub40A740Native()
+		return privateChatTeamsEnabled_40A740()
 	case 0x40a770:
 		return countRoundParticipantsNative_40A770()
 	default:

@@ -104,7 +104,7 @@ func TestRegisteredTeamCount417DE0CGoUsesNativeServerTeams(t *testing.T) {
 			}
 			raw := unsafe.Slice((*byte)(unsafe.Pointer(&teams[0])), len(teams)*int(unsafe.Sizeof(teams[0])))
 			before := bytes.Clone(raw)
-			if got := Sub_417DE0(); got != want {
+			if got := RegisteredTeamCount_417DE0(); got != want {
 				t.Fatalf("native CGo count=%d, want %d, active=%d mode=%d", got, want, count, mode)
 			}
 			if !bytes.Equal(raw, before) {

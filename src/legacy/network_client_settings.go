@@ -164,7 +164,7 @@ func clientSettingsPacket(op netmsg.Op, data []byte) (int, bool) {
 
 func refreshClientOptionRoster() {
 	if serverWindows.players != nil {
-		refreshServerRoster()
+		refreshServerRoster_456500()
 	}
 }
 

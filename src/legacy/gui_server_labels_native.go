@@ -18,7 +18,7 @@ func sub_4580E0(name *C.char) C.int {
 }
 
 //export sub_459CD0
-func sub_459CD0() C.int { return C.int(updateServerTeamCountLabel()) }
+func sub_459CD0() C.int { return C.int(updateServerTeamCountLabel_459CD0()) }
 
 func serverOptionsText(offset uintptr) *C.wchar2_t {
 	return (*C.wchar2_t)(unsafe.Pointer(serverOptionsTextBuffer(offset)))

@@ -24,8 +24,8 @@ func nox_xxx_objGetTeamByNetCode_418C80(code int) *server.ObjectTeam {
 func (s *Server) createCoopTeam() {
 	noxflags.SetGame(noxflags.GameModeCoopTeam)
 	t := s.Teams.GetOrCreate(1)
-	if v1 := nox_xxx_objGetTeamByNetCode_418C80(legacy.ClientPlayerNetCode()); v1 != nil {
-		legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), v1, 0, legacy.ClientPlayerNetCode(), 0)
+	if localMembership := nox_xxx_objGetTeamByNetCode_418C80(legacy.ClientPlayerNetCode()); localMembership != nil {
+		legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), localMembership, 0, legacy.ClientPlayerNetCode(), 0)
 	}
 	if t != nil {
 		text := s.Strings().GetStringInFile("COOP", "C:\\NoxPost\\src\\common\\System\\team.c")
@@ -45,7 +45,7 @@ func (s *Server) TeamRemove(t *server.Team, netUpd bool) {
 	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
 		objt := nox_xxx_objGetTeamByNetCode_418C80(pl.NetCode())
 		if objt != nil && objt.ID == t.ID() {
-			legacy.Sub_418E40(t, objt)
+			legacy.DetachTeamMember_418E40(t, objt)
 		}
 	}
 	s.Teams.DetachAllObjects(t)
@@ -54,7 +54,7 @@ func (s *Server) TeamRemove(t *server.Team, netUpd bool) {
 	s.Teams.ActiveCnt--
 	s.Teams.HookCreateOrRemove()
 	if noxflags.HasGame(noxflags.GameHost) {
-		legacy.Sub_456EA0(name)
+		legacy.RemoveServerRosterTeam_456EA0(name)
 	}
 }
 
@@ -69,6 +69,6 @@ func (s *Server) TeamsRemoveActive(notifyReset bool) int {
 	if !notifyReset {
 		return 0
 	}
-	legacy.Sub_456FA0() // TODO: GUI callback?
+	legacy.ResetServerRosterTeams_456FA0() // TODO: GUI callback?
 	return s.SendTeamPacket(0x07)
 }

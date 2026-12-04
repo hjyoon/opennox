@@ -40,7 +40,7 @@ func sub_418A10() *nox_team_t {
 
 //export sub_418A40
 func sub_418A40(name *wchar2_t) *nox_team_t {
-	return (*nox_team_t)(serverRosterTeamByName((*uint16)(unsafe.Pointer(name))).C())
+	return (*nox_team_t)(serverRosterTeamByName_418A40((*uint16)(unsafe.Pointer(name))).C())
 }
 
 //export sub_418A80

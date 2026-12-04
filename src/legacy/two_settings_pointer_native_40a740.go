@@ -170,10 +170,13 @@ func twoSettingsPointerNativeService40A740(site uint32, arguments ...twoSettings
 	return twoSettingsPointerNativeServiceDefault40A740(site, arguments)
 }
 
-func sub40A740Native() int32 {
-	info := twoSettingsPointerNativeService40A740(0x40A741).Pointer
-	check := twoSettingsPointerNativeService40A740(0x40A74D, twoSettingsPointerNativeArg40A740{Word: 128}).Word
-	if check != 0 && twoSettingsPointerNativeReadByte40A740(0x40A759, 0, info, 53)&0x80 != 0 {
+func privateChatTeamsEnabled_40A740() int32 {
+	// 0040A759 tests bit 15 of Settings2.GameFlags at PE32 +0x34.
+	const settingsGameFlagsHighByte = 0x35
+	const privateTeamModeMask = 0x80
+	settings := twoSettingsPointerNativeService40A740(0x40A741).Pointer
+	chatMode := twoSettingsPointerNativeService40A740(0x40A74D, twoSettingsPointerNativeArg40A740{Word: uint32(noxflags.GameModeChat)}).Word
+	if chatMode != 0 && twoSettingsPointerNativeReadByte40A740(0x40A759, 0, settings, settingsGameFlagsHighByte)&privateTeamModeMask != 0 {
 		return 1
 	}
 	return 0

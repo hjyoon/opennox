@@ -343,7 +343,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			if tm == nil {
 				return 10, true
 			}
-			legacy.Sub_4196D0(unsafe.Pointer(u2.TeamPtr()), tm.C(), netcode, 1)
+			legacy.ChangeTeamMembership_4196D0(unsafe.Pointer(u2.TeamPtr()), tm.C(), netcode, 1)
 			return 10, true
 		default:
 			return 0, false

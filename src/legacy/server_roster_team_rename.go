@@ -22,14 +22,14 @@ func formatServerRosterTeamName(line, name *uint16, team *server.Team, settings 
 	}
 }
 
-func updateServerRosterTeamName(team *server.Team, name *uint16) int32 {
+func updateServerRosterTeamName_457010(team *server.Team, name *uint16) int32 {
 	root := serverWindows.players
 	if root == nil || team == nil || name == nil {
 		return 0
 	}
 	for node := accessListNativeNext416720(&serverRoster.teams); node != nil; node = accessListNativeNext416720(node) {
-		if entry := (*serverRosterTeamEntry)(unsafe.Pointer(node)); entry.id == uint32(team.ID()) {
-			copyLegacyWide(&entry.name[0], name)
+		if entry := (*serverRosterTeamEntry)(unsafe.Pointer(node)); entry.teamID == uint32(team.ID()) {
+			copyLegacyWide(&entry.teamName[0], name)
 			break
 		}
 	}
@@ -47,15 +47,15 @@ func updateServerRosterTeamName(team *server.Team, name *uint16) int32 {
 	row := uintptr(selected)
 	ownedServerWindowEvent(teams, 16398, row, 0)
 	ownedServerWindowEvent(teams, 16402, row, 0)
-	ownedServerWindowText(teams, 16397, unsafe.Pointer(&line[0]), uintptr(serverRosterTeamColor(team)))
+	ownedServerWindowText(teams, 16397, unsafe.Pointer(&line[0]), uintptr(serverRosterTeamColor_457120(team)))
 	return int32(ownedServerWindowEvent(teams, 16403, row, 0))
 }
 
-func renameServerRosterTeam(team *server.Team, name *uint16) {
+func renameServerRosterTeam_418CD0(team *server.Team, name *uint16) {
 	if team == nil || name == nil {
 		return
 	}
-	updateServerRosterTeamName(team, name)
+	updateServerRosterTeamName_457010(team, name)
 	team.SetNameMode(0)
 	var units [22]uint16
 	n := 0

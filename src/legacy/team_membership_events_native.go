@@ -18,17 +18,17 @@ import (
 
 //export nox_xxx_teamRenameMB_418CD0
 func nox_xxx_teamRenameMB_418CD0(team *C.nox_team_t, name *C.wchar2_t) {
-	renameServerRosterTeam(asTeam(team), (*uint16)(unsafe.Pointer(name)))
+	renameServerRosterTeam_418CD0(asTeam(team), (*uint16)(unsafe.Pointer(name)))
 }
 
 //export sub_418D80
 func sub_418D80(team *C.nox_team_t) {
-	Sub_418D80(asTeam(team))
+	ClearTeamPlayerMemberships_418D80(asTeam(team))
 }
 
 //export sub_418E40
 func sub_418E40(team *C.nox_team_t, value *C.nox_object_team_t) *C.nox_object_team_t {
-	Sub_418E40(asTeam(team), (*server.ObjectTeam)(unsafe.Pointer(value)))
+	DetachTeamMember_418E40(asTeam(team), (*server.ObjectTeam)(unsafe.Pointer(value)))
 	return value
 }
 
@@ -44,7 +44,7 @@ func nox_xxx_netChangeTeamMb_419570(value *C.nox_object_team_t, netCode C.int) {
 
 //export sub_4196D0
 func sub_4196D0(member, team unsafe.Pointer, netCode, flags C.int) C.int {
-	return C.int(changeTeam4196D0((*server.ObjectTeam)(member), (*server.Team)(team), uint32(netCode), int32(flags)))
+	return C.int(changeTeamMembership_4196D0((*server.ObjectTeam)(member), (*server.Team)(team), uint32(netCode), int32(flags)))
 }
 
 func requestTeamChange(team *C.nox_team_t, value *C.nox_object_team_t, netCode C.short, operation byte) C.char {

@@ -10,6 +10,6 @@ func sub_4181F0(resetTeams C.int) {
 	TeamAutoAssign4181F0(resetTeams != 0)
 }
 
-func Sub_4181F0(resetTeams int) {
+func AutoAssignPlayersToTeams_4181F0(resetTeams int) {
 	TeamAutoAssign4181F0(resetTeams != 0)
 }

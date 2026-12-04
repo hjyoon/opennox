@@ -21,7 +21,7 @@ func ballCollideRuntime4EBA00(s *server.Server) server.BallCollideRuntime4EBA00 
 		StoreFeedback: func(frame uint32) {
 			*memmap.PtrUint32(0x5D4594, ballCollideFeedbackFrameOffset4EBA00) = frame
 		},
-		ChangeTeam: changeTeam4196D0,
+		ChangeTeam: changeTeamMembership_4196D0,
 		CreateTeam: createTeamAt4191D0,
 		BallStatus: UpdateGameBallStatus_4E8290,
 		BuffPurge:  flagPickupBuffPurgeRuntime4EA7A0(s),

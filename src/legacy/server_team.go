@@ -86,7 +86,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 	unit := player.PlayerUnit
 	world := GetServer().S()
 	settings := serverSettingsAddress_416640()
-	if sub40A740Native() == 0 && !noxflags.HasGame(noxflags.GameFlag16) {
+	if privateChatTeamsEnabled_40A740() == 0 && !noxflags.HasGame(noxflags.GameFlag16) {
 		if world.Teams.Count() != 0 {
 			if team := teamWithFewestPlayers4189D0(); team != nil && !unit.TeamVal.Has() {
 				Nox_xxx_createAtImpl_4191D0(team.ID(), &unit.TeamVal, 1, int(unit.NetCode), 1)
@@ -106,8 +106,8 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 			noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4) {
 			maximum = min(maximum, 2)
 		}
-		if sub417DE0Native() >= maximum ||
-			noxflags.HasGame(objective) && int32(sub417DE0Native()) >= mapFlagObjectCount_417DC0() {
+		if registeredTeamCount_417DE0() >= maximum ||
+			noxflags.HasGame(objective) && int32(registeredTeamCount_417DE0()) >= mapFlagObjectCount_417DC0() {
 			return
 		}
 		record := teamWithoutPrivateID_418A10()
@@ -120,7 +120,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 		sendTeamDescriptor_4184D0(team)
 	}
 	if unit.TeamVal.Has() {
-		Sub_4196D0(unit.TeamVal.C(), team.C(), int(unit.NetCode), 0)
+		ChangeTeamMembership_4196D0(unit.TeamVal.C(), team.C(), int(unit.NetCode), 0)
 	} else {
 		Nox_xxx_createAtImpl_4191D0(team.ID(), &unit.TeamVal, 1, int(unit.NetCode), 0)
 	}

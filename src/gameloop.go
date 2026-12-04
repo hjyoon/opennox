@@ -1061,7 +1061,7 @@ func setupClientSession_437190() {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxServer.NetList.ResetAll()
 	}
-	legacy.Sub_417CF0()
+	legacy.RemoveActiveTeams_417CF0()
 	legacy.ClientSetPlayerNetCode(0)
 	c.setClientPlayerUnit(nil)
 	setCurPlayer(nil)

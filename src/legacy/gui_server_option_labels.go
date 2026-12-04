@@ -78,13 +78,13 @@ func updateServerSettingsLabels(name *byte) int32 {
 	return putServerOptionsLabel(10117, message)
 }
 
-func updateServerTeamCountLabel() int32 {
+func updateServerTeamCountLabel_459CD0() int32 {
 	if serverWindows.options == nil {
 		return 0
 	}
 	var count uint8
-	if Sub_40A740() != 0 || noxflags.HasGame(serverOptionsClanLadder) {
-		count = uint8(Sub_417DE0())
+	if PrivateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(serverOptionsClanLadder) {
+		count = uint8(RegisteredTeamCount_417DE0())
 	} else {
 		count = uint8(GetServer().S().Teams.Count())
 	}
@@ -93,9 +93,7 @@ func updateServerTeamCountLabel() int32 {
 	return putServerOptionsLabel(10110, text)
 }
 
-func Sub_459CD0() { updateServerTeamCountLabel() }
-
-func Sub_4573B0() { *memmap.PtrUint32(0x5D4594, 1045696) = 0 }
+func RefreshServerTeamCountLabel_459CD0() { updateServerTeamCountLabel_459CD0() }
 
 // The head is returned by address at the native settings boundary.
 var serverOptionsRuleNotes_6D3B58 = func() *intrusiveListNode425760 {

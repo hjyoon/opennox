@@ -43,13 +43,13 @@ func drawServerTabBackground(win *gui.Window, data *gui.WindowData, requireImage
 	return 1
 }
 
-func drawServerRoster(win *gui.Window, draw *gui.WindowData) int {
+func drawServerRoster_456640(win *gui.Window, draw *gui.WindowData) int {
 	root := serverWindows.players
 	if win == nil || draw == nil || root == nil {
 		return 0
 	}
 	drawServerTabBackground(win, draw, true)
-	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameFlag16) && sub40A740Native() == 0 {
+	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameFlag16) && privateChatTeamsEnabled_40A740() == 0 {
 		teams, assign := root.ChildByID(10502), root.ChildByID(10503)
 		if teams == nil || assign == nil {
 			return 1

@@ -33,7 +33,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 	defer free()
 	copyLegacyCString(name, (*byte)(headSettingsName409470()))
 	serverOptionText(serverOptionsNameEntry_6D3D84, gui.EventEntrySetText, unsafe.Pointer(&name[0]), 0)
-	updateServerTeamCountLabel()
+	updateServerTeamCountLabel_459CD0()
 	root := serverWindows.options
 	id := uint(10119)
 	if noxflags.HasGame(noxflags.GameModeChat) {
@@ -51,7 +51,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 			updateServerOptionMapList(int32(mode), alloc.InternCString(source.MapName()), true)
 			data = (*server.Settings2)(activeGameSettingsRecord_4165B0())
 			data.GameFlags = mode | (data.GameFlags & 0xe80f)
-			if sub40A740Native() != 0 {
+			if privateChatTeamsEnabled_40A740() != 0 {
 				pane.SetEnabled(false)
 			} else if noxflags.HasGamePlay(4) {
 				serverOptionChild(pane, 10330).DrawData().StateFlags |= 4

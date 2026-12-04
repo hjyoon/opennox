@@ -857,24 +857,24 @@ func (c *Client) accumulateLightCell_4695E0(column, row int, lightColor noxrende
 }
 
 func (c *Client) drawFloor_481C20(vp *noxrender.Viewport) {
-	legacy.Inc_nox_xxx_waypointCounterMB_587000_154948()
-	dp := vp.ToWorldPos(image.Pt(0, 0))
-	if !nox_client_texturedFloors_154956 && legacy.Get_dword_5d4594_1193156() == 1 {
+	legacy.AdvanceFloorStampPass_5ACD44()
+	worldOrigin := vp.ToWorldPos(image.Pt(0, 0))
+	if !nox_client_texturedFloors_154956 && legacy.FloorTexturesRequired_6F7A58() == 1 {
 		nox_client_texturedFloors2_154960 = false
 		nox_client_texturedFloors_154956 = true
-		nox_xxx_tileSetDrawFn_481420()
+		selectFloorDrawFunctions_481420()
 	}
-	if legacy.Get_dword_5d4594_1193156() == 1 && !nox_client_texturedFloors2_154960 && c.srv.Frame()%30 == 0 && legacy.Nox_xxx_tileCheckRedrawMB_482570(vp) == 0 {
-		legacy.Set_dword_5d4594_1193156(0)
+	if legacy.FloorTexturesRequired_6F7A58() == 1 && !nox_client_texturedFloors2_154960 && c.srv.Frame()%30 == 0 && legacy.VisibleFloorRequiresTextures_482570(vp) == 0 {
+		legacy.SetFloorTexturesRequired_6F7A58(0)
 		nox_client_texturedFloors_154956 = nox_client_texturedFloors2_154960
-		nox_xxx_tileSetDrawFn_481420()
+		selectFloorDrawFunctions_481420()
 	}
 	legacy.BeginFloorFrame(vp)
 	defer legacy.EndFloorFrame()
 	if nox_client_texturedFloors_154956 {
-		c.drawTexturedFloor_481C20(vp, dp)
+		c.drawTexturedFloor_481C20(vp, worldOrigin)
 	} else {
-		c.drawSolidFloor_481C20(vp, dp)
+		c.drawSolidFloor_481C20(vp, worldOrigin)
 	}
 }
 
@@ -1231,18 +1231,18 @@ func (c *Client) drawSolidFloor_481C20(vp *noxrender.Viewport, worldOrigin image
 				spanLeft := it[0]
 				sz := it[1] - it[0]
 				it = it[2:]
-				sourceIndex := (c.tiles.dword_5d4594_3798804/2)*(worldY+int(legacy.Get_dword_5d4594_3798840())-int(legacy.Get_dword_5d4594_3798824())) + (spanLeft + worldOrigin.X + int(legacy.Get_dword_5d4594_3798836()) - int(legacy.Get_dword_5d4594_3798820()))
-				if sourceIndex >= len(c.tiles.noxTileBuf) {
-					sourceIndex -= len(c.tiles.noxTileBuf)
+				sourceIndex := (c.tiles.floorBufferByteStride_973CA8/2)*(worldY+int(legacy.FloorBufferWrapY_973CCC())-int(legacy.FloorBufferWorldY_973CBC())) + (spanLeft + worldOrigin.X + int(legacy.FloorBufferWrapX_973CC8()) - int(legacy.FloorBufferWorldX_973CB8()))
+				if sourceIndex >= len(c.tiles.floorPixels) {
+					sourceIndex -= len(c.tiles.floorPixels)
 				}
-				src := c.tiles.noxTileBuf[sourceIndex:]
+				src := c.tiles.floorPixels[sourceIndex:]
 				dst := pixrow[spanLeft:]
-				if sz < len(c.tiles.noxTileBuf) {
+				if sz < len(c.tiles.floorPixels) {
 					copy(dst[:sz], src[:sz])
 				} else {
-					beforeWrap := len(c.tiles.noxTileBuf) - sourceIndex
+					beforeWrap := len(c.tiles.floorPixels) - sourceIndex
 					copy(dst[:beforeWrap], src[:beforeWrap])
-					src = c.tiles.noxTileBuf[:]
+					src = c.tiles.floorPixels[:]
 					afterWrap := sz - beforeWrap
 					copy(dst[beforeWrap:beforeWrap+afterWrap], src[:afterWrap])
 				}
@@ -1326,9 +1326,9 @@ func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin im
 }
 
 func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColumn int, rowInLightCell, remainingWidth int, destination []uint16) int {
-	buf := c.tiles.noxTileBuf
+	buf := c.tiles.floorPixels
 
-	sourceIndex := (c.tiles.dword_5d4594_3798804/2)*(int(legacy.Get_dword_5d4594_3798840())+worldPixel.Y-int(legacy.Get_dword_5d4594_3798824())) + (int(legacy.Get_dword_5d4594_3798836()) + worldPixel.X - int(legacy.Get_dword_5d4594_3798820()))
+	sourceIndex := (c.tiles.floorBufferByteStride_973CA8/2)*(int(legacy.FloorBufferWrapY_973CCC())+worldPixel.Y-int(legacy.FloorBufferWorldY_973CBC())) + (int(legacy.FloorBufferWrapX_973CC8()) + worldPixel.X - int(legacy.FloorBufferWorldX_973CB8()))
 	if sourceIndex >= len(buf) {
 		sourceIndex -= len(buf)
 	}

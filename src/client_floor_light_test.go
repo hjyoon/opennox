@@ -106,23 +106,23 @@ func TestFloorLightRampFollowsCurrentEndpoints(t *testing.T) {
 
 func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 	engine := noxflags.GetEngine()
-	x, y := legacy.Get_dword_5d4594_3798820(), legacy.Get_dword_5d4594_3798824()
-	dx, dy := legacy.Get_dword_5d4594_3798836(), legacy.Get_dword_5d4594_3798840()
+	x, y := legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC()
+	dx, dy := legacy.FloorBufferWrapX_973CC8(), legacy.FloorBufferWrapY_973CCC()
 	t.Cleanup(func() {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(engine)
-		legacy.Set_dword_5d4594_3798820(x)
-		legacy.Set_dword_5d4594_3798824(y)
-		legacy.Set_dword_5d4594_3798836(dx)
-		legacy.Set_dword_5d4594_3798840(dy)
+		legacy.SetFloorBufferWorldX_973CB8(x)
+		legacy.SetFloorBufferWorldY_973CBC(y)
+		legacy.SetFloorBufferWrapX_973CC8(dx)
+		legacy.SetFloorBufferWrapY_973CCC(dy)
 	})
 	noxflags.UnsetEngine(noxflags.EngineNoSoftLights)
-	legacy.Set_dword_5d4594_3798824(0)
-	legacy.Set_dword_5d4594_3798836(0)
-	legacy.Set_dword_5d4594_3798840(0)
+	legacy.SetFloorBufferWorldY_973CBC(0)
+	legacy.SetFloorBufferWrapX_973CC8(0)
+	legacy.SetFloorBufferWrapY_973CCC(0)
 
 	var c Client
-	c.tiles.noxTileBuf = []uint16{0x7c00, 0x03e0, 0x001f, 0x7fff, 0x4210, 0x5294, 0x1ce7}
+	c.tiles.floorPixels = []uint16{0x7c00, 0x03e0, 0x001f, 0x7fff, 0x4210, 0x5294, 0x1ce7}
 	const row = 3
 	for i, light := range []noxrender.RGB{{R: 64, G: 192, B: 104}, {R: 160, G: 48, B: 228}, {R: 100, G: 216, B: 60}} {
 		c.tiles.floorLightRamps_84EB20[i].colors[row] = noxrender.RGB{R: light.R << 8, G: light.G << 8, B: light.B << 8}
@@ -143,7 +143,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			const firstX, sentinel = 20, 0xdead
-			legacy.Set_dword_5d4594_3798820(firstX - tc.offset)
+			legacy.SetFloorBufferWorldX_973CB8(firstX - tc.offset)
 			out := make([]uint16, len(tc.pixels)+2)
 			out[0], out[len(out)-1] = sentinel, sentinel
 			cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(tc.pixels), out[1:])
@@ -158,7 +158,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 
 	t.Run("uniform light across a buffer wrap", func(t *testing.T) {
 		const firstX, offset = 20, 6
-		legacy.Set_dword_5d4594_3798820(firstX - offset)
+		legacy.SetFloorBufferWorldX_973CB8(firstX - offset)
 		light := noxrender.RGB{R: 160 << 8, G: 208 << 8, B: 96 << 8}
 		for i := range 3 {
 			c.tiles.floorLightRamps_84EB20[i].colors[row] = light
@@ -168,7 +168,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			t.Fatalf("ended in cell %d, want 1", cell)
 		}
 		for i, got := range out {
-			pixel := c.tiles.noxTileBuf[(i+offset)%len(c.tiles.noxTileBuf)]
+			pixel := c.tiles.floorPixels[(i+offset)%len(c.tiles.floorPixels)]
 			want := noxrender.ShadeRGB555(pixel, uint32(light.R), uint32(light.G), uint32(light.B))
 			if got != want {
 				t.Fatalf("pixel %d = %04x, want %04x", i, got, want)

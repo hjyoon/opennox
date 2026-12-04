@@ -136,8 +136,8 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 }
 
 func resetFloorDisplay486060() uint32 {
-	Set_dword_5d4594_1193188(1)
-	stride := 45 * clientDisplayStorageNative.tileStride
+	SetFloorBufferDirty_6F7A78(1)
+	stride := 45 * clientDisplayStorageNative.floorBufferByteStride_973CA8
 	*memmap.PtrUint32(0x973CE0, 376) = stride + uint32(46)<<memmap.Uint8(0x973F18, 7696)
 	return stride
 }

@@ -39,14 +39,14 @@ type floorPartRun struct{ first, end int }
 func Get_nox_xxx_tileDraw_4815E0() unsafe.Pointer             { return floorDrawIDs.texturedTile }
 func Get_nox_xxx_drawTexEdgesProbably_481900() unsafe.Pointer { return floorDrawIDs.texturedEdge }
 func Get_nox_xxx_drawNoEdges_4818F0() unsafe.Pointer          { return floorDrawIDs.noEdge }
-func Get_sub_481770() unsafe.Pointer                          { return floorDrawIDs.solidTile }
+func SolidFloorTileDrawAddress_481770() unsafe.Pointer        { return floorDrawIDs.solidTile }
 
-func Set_func_587000_154940(draw unsafe.Pointer) {
+func SetFloorTileDraw_5ACD3C(draw unsafe.Pointer) {
 	floorCache.valid = false
 	floorTileDraw = draw
 }
 
-func Set_func_587000_154944(draw unsafe.Pointer) {
+func SetFloorEdgeDraw_5ACD40(draw unsafe.Pointer) {
 	floorCache.valid = false
 	floorEdgeDraw = draw
 }
@@ -83,7 +83,7 @@ func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edge
 		if !drawTexturedFloorTile(pos, handle) {
 			floorCache.complete = false
 		}
-	case Get_sub_481770():
+	case SolidFloorTileDrawAddress_481770():
 		drawSolidFloorTile(pos, tileIndex)
 	default:
 		floorForeignTileDraw(fn, pos, handle, tileIndex)
@@ -111,9 +111,9 @@ func drawFloorColumns(left, right, row int32) {
 }
 
 func setFloorOrigin(left, top int32) {
-	legacyWords.dword_5d4594_3798828, legacyWords.dword_5d4594_3798832 = legacyUint32(left), legacyUint32(top)
-	legacyWords.dword_5d4594_3798820 = legacyUint32(floorGridStep*left - 11)
-	legacyWords.dword_5d4594_3798824 = legacyUint32(floorGridStep*top - 11)
+	legacyWords.floorBufferCellLeft_973CC0, legacyWords.floorBufferCellTop_973CC4 = legacyUint32(left), legacyUint32(top)
+	legacyWords.floorBufferWorldX_973CB8 = legacyUint32(floorGridStep*left - 11)
+	legacyWords.floorBufferWorldY_973CBC = legacyUint32(floorGridStep*top - 11)
 }
 
 func floorVisibleCells(vp *noxrender.Viewport, width, height, capacity int32) (left, top, right, bottom int32) {
@@ -135,11 +135,11 @@ func floorTileNeedsTextures(tile int32) bool {
 	return tile >= 0 && uint32(tile) < floorTileStorage.count && floorTileStorage.definitions[tile].Field58&1 != 0
 }
 
-func Nox_xxx_tileCheckRedrawMB_482570(vp *noxrender.Viewport) int {
+func VisibleFloorRequiresTextures_482570(vp *noxrender.Viewport) int {
 	if vp == nil || worldOwnerStorage.tile_coordinates == nil {
 		return 0
 	}
-	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.tileColumns), int32(clientDisplayStorageNative.tileRows), worldTileCapacity411160())
+	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
 	for y := max(0, top); y < bottom; y++ {
 		for x := max(0, left); x < right; x++ {
 			cell := mapgenFloorCellState(x, y)
@@ -152,17 +152,17 @@ func Nox_xxx_tileCheckRedrawMB_482570(vp *noxrender.Viewport) int {
 	return 0
 }
 
-func Nox_xxx_tileDrawImpl_4826A0(vp *noxrender.Viewport) {
+func RedrawFloorBuffer_4826A0(vp *noxrender.Viewport) {
 	floorCache.valid = false
 	if vp == nil || worldOwnerStorage.tile_coordinates == nil {
 		return
 	}
-	legacyWords.dword_5d4594_3798836, legacyWords.dword_5d4594_3798840 = 0, 0
-	Sub_481410()
+	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = 0, 0
+	ResetFloorStampPass_481410()
 	clear(memmap.PtrT[[176]uint32](0x85B3FC, 228)[:])
 	clear(memmap.PtrT[[64]uint32](0x5D4594, 2523980)[:])
 
-	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.tileColumns), int32(clientDisplayStorageNative.tileRows), worldTileCapacity411160())
+	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
 	if left < 0 || top < 0 || left >= right || top >= bottom {
 		return
 	}
@@ -235,12 +235,12 @@ func scrollFloorFrame(cells [4]int32) bool {
 	stepX, stepY := left-old[0], top-old[1]
 	if !floorCache.complete || stepX < -1 || stepX > 1 || stepY < -1 || stepY > 1 ||
 		right-old[2] != stepX || bottom-old[3] != stepY || left >= right || top >= bottom ||
-		(floorTileDraw != Get_nox_xxx_tileDraw_4815E0() && floorTileDraw != Get_sub_481770()) ||
+		(floorTileDraw != Get_nox_xxx_tileDraw_4815E0() && floorTileDraw != SolidFloorTileDrawAddress_481770()) ||
 		(floorEdgeDraw != nil && floorEdgeDraw != Get_nox_xxx_drawNoEdges_4818F0() && floorEdgeDraw != Get_nox_xxx_drawTexEdgesProbably_481900()) {
 		return false
 	}
-	width, height := int32(clientDisplayStorageNative.tileWidth), int32(clientDisplayStorageNative.tileHeight)
-	stride := int(clientDisplayStorageNative.tileStride)
+	width, height := int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4), int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC)
+	stride := int(clientDisplayStorageNative.floorBufferByteStride_973CA8)
 	buf := floorTileBuffer()
 	if width != floorGridStep*(right-left+1) || height != floorGridStep*(bottom-top) ||
 		stride != int(width)*2 || len(buf) != stride*int(height) || memmap.Uint8(0x973F18, 7696) != 1 {
@@ -248,7 +248,7 @@ func scrollFloorFrame(cells [4]int32) bool {
 	}
 	retainFloorOverlap(buf, stride, cells, old, stepX, stepY)
 	setFloorOrigin(left, top)
-	Sub_481410()
+	ResetFloorStampPass_481410()
 	for row := top; row < bottom; row++ {
 		if row < old[1] || row >= old[3] {
 			drawFloorColumns(left, right, row)
@@ -262,18 +262,18 @@ func scrollFloorFrame(cells [4]int32) bool {
 
 // BeginFloorFrame reuses the covered terrain and fills newly visible cells.
 func BeginFloorFrame(vp *noxrender.Viewport) {
-	if vp == nil || worldOwnerStorage.tile_coordinates == nil || floorTileBufferStart == nil {
-		Set_dword_5d4594_1193188(0)
+	if vp == nil || worldOwnerStorage.tile_coordinates == nil || floorBufferStart_973CA0 == nil {
+		SetFloorBufferDirty_6F7A78(0)
 		return
 	}
-	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.tileColumns), int32(clientDisplayStorageNative.tileRows), worldTileCapacity411160())
+	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
 	cells := [4]int32{left, top, right, bottom}
-	reuse := floorCache.valid && Get_dword_5d4594_1193188() == 0
+	reuse := floorCache.valid && FloorBufferDirty_6F7A78() == 0
 	if reuse && floorCache.cells == cells {
-		Sub_481410()
+		ResetFloorStampPass_481410()
 	} else if !reuse || !scrollFloorFrame(cells) {
-		Nox_xxx_tileDrawImpl_4826A0(vp)
-		Set_dword_5d4594_1193188(0)
+		RedrawFloorBuffer_4826A0(vp)
+		SetFloorBufferDirty_6F7A78(0)
 	}
 	floorCache.cells = cells
 	floorCache.valid = left >= 0 && top >= 0 && left < right && top < bottom
@@ -302,11 +302,11 @@ func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
 		return
 	}
 	worldX := int32(world)
-	left, origin := int32(legacyWords.dword_5d4594_3798828), int32(legacyWords.dword_5d4594_3798820)
-	top, originY := int32(legacyWords.dword_5d4594_3798832), int32(legacyWords.dword_5d4594_3798824)
-	width, height := int32(clientDisplayStorageNative.tileWidth), int32(clientDisplayStorageNative.tileHeight)
-	columns, rows := int32(clientDisplayStorageNative.tileColumns), int32(clientDisplayStorageNative.tileRows)
-	dx, dy := int32(legacyWords.dword_5d4594_3798836), int32(legacyWords.dword_5d4594_3798840)
+	left, origin := int32(legacyWords.floorBufferCellLeft_973CC0), int32(legacyWords.floorBufferWorldX_973CB8)
+	top, originY := int32(legacyWords.floorBufferCellTop_973CC4), int32(legacyWords.floorBufferWorldY_973CBC)
+	width, height := int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4), int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC)
+	columns, rows := int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4)
+	dx, dy := int32(legacyWords.floorBufferWrapX_973CC8), int32(legacyWords.floorBufferWrapY_973CCC)
 	var column, screenX int32
 	if worldX >= origin+23 {
 		right := int32(Nox_getBackbufWidth()) + worldX
@@ -314,7 +314,7 @@ func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
 			return
 		}
 		if right > width+origin {
-			Nox_xxx_tileDrawImpl_4826A0(vp)
+			RedrawFloorBuffer_4826A0(vp)
 			return
 		}
 		left++
@@ -333,7 +333,7 @@ func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
 			return
 		}
 		if worldX < origin-23 {
-			Nox_xxx_tileDrawImpl_4826A0(vp)
+			RedrawFloorBuffer_4826A0(vp)
 			return
 		}
 		left--
@@ -348,9 +348,9 @@ func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
 			}
 		}
 	}
-	legacyWords.dword_5d4594_3798828, legacyWords.dword_5d4594_3798820 = legacyUint32(left), legacyUint32(origin)
-	legacyWords.dword_5d4594_3798836, legacyWords.dword_5d4594_3798840 = legacyUint32(dx), legacyUint32(dy)
-	Sub_481410()
+	legacyWords.floorBufferCellLeft_973CC0, legacyWords.floorBufferWorldX_973CB8 = legacyUint32(left), legacyUint32(origin)
+	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = legacyUint32(dx), legacyUint32(dy)
+	ResetFloorStampPass_481410()
 	for y := top; y < top+rows; y++ {
 		drawFloorCell(mapgenFloorCellState(column, y), screenX, originY+floorGridStep*(y-top))
 	}
@@ -362,10 +362,10 @@ func Nox_xxx_tileDrawMB_481C20_B(vp *noxrender.Viewport, world int) {
 		return
 	}
 	worldY := int32(world)
-	top, origin := int32(legacyWords.dword_5d4594_3798832), int32(legacyWords.dword_5d4594_3798824)
-	left, originX := int32(legacyWords.dword_5d4594_3798828), int32(legacyWords.dword_5d4594_3798820)
-	height, dy := int32(clientDisplayStorageNative.tileHeight), int32(legacyWords.dword_5d4594_3798840)
-	columns, rows := int32(clientDisplayStorageNative.tileColumns), int32(clientDisplayStorageNative.tileRows)
+	top, origin := int32(legacyWords.floorBufferCellTop_973CC4), int32(legacyWords.floorBufferWorldY_973CBC)
+	left, originX := int32(legacyWords.floorBufferCellLeft_973CC0), int32(legacyWords.floorBufferWorldX_973CB8)
+	height, dy := int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC), int32(legacyWords.floorBufferWrapY_973CCC)
+	columns, rows := int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4)
 	var row, screenY int32
 	if worldY >= origin+23 {
 		bottom := int32(Nox_getBackbufHeight()) + worldY
@@ -373,7 +373,7 @@ func Nox_xxx_tileDrawMB_481C20_B(vp *noxrender.Viewport, world int) {
 			return
 		}
 		if bottom > origin+height+floorGridStep {
-			Nox_xxx_tileDrawImpl_4826A0(vp)
+			RedrawFloorBuffer_4826A0(vp)
 			return
 		}
 		row, screenY = top+rows, origin+height
@@ -388,7 +388,7 @@ func Nox_xxx_tileDrawMB_481C20_B(vp *noxrender.Viewport, world int) {
 			return
 		}
 		if worldY < origin-23 {
-			Nox_xxx_tileDrawImpl_4826A0(vp)
+			RedrawFloorBuffer_4826A0(vp)
 			return
 		}
 		top--
@@ -399,9 +399,9 @@ func Nox_xxx_tileDrawMB_481C20_B(vp *noxrender.Viewport, world int) {
 			dy += height
 		}
 	}
-	legacyWords.dword_5d4594_3798832, legacyWords.dword_5d4594_3798824 = legacyUint32(top), legacyUint32(origin)
-	legacyWords.dword_5d4594_3798840 = legacyUint32(dy)
-	Sub_481410()
+	legacyWords.floorBufferCellTop_973CC4, legacyWords.floorBufferWorldY_973CBC = legacyUint32(top), legacyUint32(origin)
+	legacyWords.floorBufferWrapY_973CCC = legacyUint32(dy)
+	ResetFloorStampPass_481410()
 	for x := left; x < left+columns-1; x++ {
 		drawFloorCell(mapgenFloorCellState(x, row), originX+floorGridStep*(x-left), screenY)
 	}

@@ -216,9 +216,9 @@ func nox_common_parsecfg_all(sect cfg.Section) error {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
 			nox_client_texturedFloors_154956 = v != 0
-			nox_xxx_tileSetDrawFn_481420()
+			selectFloorDrawFunctions_481420()
 			if v != 0 {
-				legacy.Set_dword_5d4594_1193156(0)
+				legacy.SetFloorTexturesRequired_6F7A58(0)
 			}
 			nox_client_texturedFloors2_154960 = nox_client_texturedFloors_154956
 		case "TranslucentConsole":

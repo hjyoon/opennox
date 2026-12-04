@@ -631,7 +631,7 @@ type Drawable struct {
 	Field_83                 *Drawable      // 83, 332
 	Field_84                 *Drawable      // 84, 336
 	LastVisibleDrawFrame     uint32         // PE32 offset 0x154.
-	Field_86                 uint32         // 86, 344
+	FloorStampPass           uint32         // PE32 offset 0x158. Pass marker checked before stamping sprites at 00476953.
 	NextExpiringDrawable     *Drawable      // PE32 offset 0x15C.
 	PreviousExpiringDrawable *Drawable      // PE32 offset 0x160.
 	Deadline                 uint32         // 89, 356

@@ -17,8 +17,8 @@ func Sub_49B3C0() {
 	legacyWords.dword_5d4594_1301796 = 0
 }
 
-func Set_dword_5d4594_1193156(v int) {
-	legacyWords.dword_5d4594_1193156 = legacyUint32(v)
+func SetFloorTexturesRequired_6F7A58(v int) {
+	legacyWords.floorTexturesRequired_6F7A58 = legacyUint32(v)
 }
 
 func Get_nox_client_fadeObjects_80836_ptr() *uint32 {
@@ -133,28 +133,28 @@ func Get_dword_5d4594_811904() int {
 	return int(legacyWords.dword_5d4594_811904)
 }
 
-func Get_dword_5d4594_1193156() int {
-	return int(legacyWords.dword_5d4594_1193156)
+func FloorTexturesRequired_6F7A58() int {
+	return int(legacyWords.floorTexturesRequired_6F7A58)
 }
 
-func Get_dword_5d4594_1193188() int {
-	return int(legacyWords.dword_5d4594_1193188)
+func FloorBufferDirty_6F7A78() int {
+	return int(legacyWords.floorBufferDirty_6F7A78)
 }
 
-func Get_dword_5d4594_3798840() int {
-	return int(int32(legacyWords.dword_5d4594_3798840))
+func FloorBufferWrapY_973CCC() int {
+	return int(int32(legacyWords.floorBufferWrapY_973CCC))
 }
 
-func Get_dword_5d4594_3798824() int {
-	return int(int32(legacyWords.dword_5d4594_3798824))
+func FloorBufferWorldY_973CBC() int {
+	return int(int32(legacyWords.floorBufferWorldY_973CBC))
 }
 
-func Get_dword_5d4594_3798836() int {
-	return int(int32(legacyWords.dword_5d4594_3798836))
+func FloorBufferWrapX_973CC8() int {
+	return int(int32(legacyWords.floorBufferWrapX_973CC8))
 }
 
-func Get_dword_5d4594_3798820() int {
-	return int(int32(legacyWords.dword_5d4594_3798820))
+func FloorBufferWorldX_973CB8() int {
+	return int(int32(legacyWords.floorBufferWorldX_973CB8))
 }
 
 func Get_dword_5d4594_2660032() int {
@@ -283,8 +283,8 @@ func Set_dword_5d4594_823776(v int) {
 	legacyWords.dword_5d4594_823776 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_1193188(v int) {
-	legacyWords.dword_5d4594_1193188 = legacyUint32(v)
+func SetFloorBufferDirty_6F7A78(v int) {
+	legacyWords.floorBufferDirty_6F7A78 = legacyUint32(v)
 }
 
 func SetImportantRecipientMask_85B404(v uint32) {
@@ -299,28 +299,28 @@ func Set_nox_client_gui_flag_1556112(v int) {
 	legacyWords.nox_client_gui_flag_1556112 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_3798820(v int) {
-	legacyWords.dword_5d4594_3798820 = legacyUint32(v)
+func SetFloorBufferWorldX_973CB8(v int) {
+	legacyWords.floorBufferWorldX_973CB8 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_3798824(v int) {
-	legacyWords.dword_5d4594_3798824 = legacyUint32(v)
+func SetFloorBufferWorldY_973CBC(v int) {
+	legacyWords.floorBufferWorldY_973CBC = legacyUint32(v)
 }
 
-func Set_dword_5d4594_3798828(v int) {
-	legacyWords.dword_5d4594_3798828 = legacyUint32(v)
+func SetFloorBufferCellLeft_973CC0(v int) {
+	legacyWords.floorBufferCellLeft_973CC0 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_3798832(v int) {
-	legacyWords.dword_5d4594_3798832 = legacyUint32(v)
+func SetFloorBufferCellTop_973CC4(v int) {
+	legacyWords.floorBufferCellTop_973CC4 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_3798836(v int) {
-	legacyWords.dword_5d4594_3798836 = legacyUint32(v)
+func SetFloorBufferWrapX_973CC8(v int) {
+	legacyWords.floorBufferWrapX_973CC8 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_3798840(v int) {
-	legacyWords.dword_5d4594_3798840 = legacyUint32(v)
+func SetFloorBufferWrapY_973CCC(v int) {
+	legacyWords.floorBufferWrapY_973CCC = legacyUint32(v)
 }
 
 func SetHorizontalSpriteClipPending_973F30(v int) {
@@ -396,12 +396,12 @@ func Set_dword_5d4594_1569672(v int) {
 	legacyWords.dword_5d4594_1569672 = legacyUint32(v)
 }
 
-func Get_nox_xxx_waypointCounterMB_587000_154948() uint32 {
-	return uint32(legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948)
+func FloorStampPass_5ACD44() uint32 {
+	return uint32(legacyAddressableWords.floorStampPass_5ACD44)
 }
 
-func Inc_nox_xxx_waypointCounterMB_587000_154948() {
-	legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948++
+func AdvanceFloorStampPass_5ACD44() {
+	legacyAddressableWords.floorStampPass_5ACD44++
 }
 
 func Inc_dword_5d4594_2386848() {

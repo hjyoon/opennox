@@ -49,18 +49,18 @@ type floorLightRamp struct {
 type clientTileData struct {
 	lightGridOriginX_85B7C8            int
 	lightGridOriginY_85B7CC            int
-	noxTileBuf                         []uint16
-	noxTileBufFree                     func()
+	floorPixels                        []uint16
+	freeFloorPixels                    func()
 	sightScanlineCrossingCounts_956A00 [noxMaxHeight + 150]int
 	sightScanlineCrossings_957820      [noxMaxHeight + 150]sightScanline
 
-	sightFirstScanline_9569EC int
-	sightLastScanline_973A20  int
-	dword_5d4594_3798812      int
-	dword_5d4594_3798800      int
-	dword_5d4594_3798816      int
-	dword_5d4594_3798808      int
-	dword_5d4594_3798804      int
+	sightFirstScanline_9569EC     int
+	sightLastScanline_973A20      int
+	floorBufferCellColumns_973CB0 int
+	floorBufferPixelWidth_973CA4  int
+	floorBufferCellRows_973CB4    int
+	floorBufferPixelHeight_973CAC int
+	floorBufferByteStride_973CA8  int
 
 	lightGrid_853BC0       [lightGridW][lightGridH]noxrender.RGB
 	ambientLight           [lightGridH]noxrender.RGB
@@ -202,7 +202,7 @@ func detectBestVideoSettings() {
 		noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(1)
 	}
-	nox_xxx_tileSetDrawFn_481420()
+	selectFloorDrawFunctions_481420()
 	if !noxflags.HasEngine(noxflags.EngineWindowed) {
 		videoUpdateGameMode(image.Point{
 			X: noxDefaultWidth,
@@ -476,28 +476,28 @@ func (c *Client) nox_xxx_initSight_485F80() {
 	}
 }
 
-func (c *Client) nox_xxx_tileInitBuf_430DB0(width, height int) {
-	c.tiles.dword_5d4594_3798812 = width/(2*common.GridStep) + 4
-	c.tiles.dword_5d4594_3798800 = (2 * common.GridStep) * c.tiles.dword_5d4594_3798812
-	c.tiles.dword_5d4594_3798816 = height/(2*common.GridStep) + 3
-	c.tiles.dword_5d4594_3798808 = (2 * common.GridStep) * c.tiles.dword_5d4594_3798816
-	c.tiles.dword_5d4594_3798804 = ((2 * common.GridStep) * c.tiles.dword_5d4594_3798812) * 2
-	legacy.Set_dword_5d4594_3798812(c.tiles.dword_5d4594_3798812)
-	legacy.Set_dword_5d4594_3798800(c.tiles.dword_5d4594_3798800)
-	legacy.Set_dword_5d4594_3798816(c.tiles.dword_5d4594_3798816)
-	legacy.Set_dword_5d4594_3798808(c.tiles.dword_5d4594_3798808)
-	legacy.Set_dword_5d4594_3798804(c.tiles.dword_5d4594_3798804)
-	legacy.Set_dword_5d4594_3798820(0)
-	legacy.Set_dword_5d4594_3798824(0)
-	legacy.Set_dword_5d4594_3798828(0)
-	legacy.Set_dword_5d4594_3798832(0)
-	legacy.Set_dword_5d4594_3798836(0)
-	legacy.Set_dword_5d4594_3798840(0)
+func (c *Client) allocateFloorBuffer_430DB0(viewportWidth, viewportHeight int) {
+	c.tiles.floorBufferCellColumns_973CB0 = viewportWidth/(2*common.GridStep) + 4
+	c.tiles.floorBufferPixelWidth_973CA4 = (2 * common.GridStep) * c.tiles.floorBufferCellColumns_973CB0
+	c.tiles.floorBufferCellRows_973CB4 = viewportHeight/(2*common.GridStep) + 3
+	c.tiles.floorBufferPixelHeight_973CAC = (2 * common.GridStep) * c.tiles.floorBufferCellRows_973CB4
+	c.tiles.floorBufferByteStride_973CA8 = ((2 * common.GridStep) * c.tiles.floorBufferCellColumns_973CB0) * 2
+	legacy.SetFloorBufferCellColumns_973CB0(c.tiles.floorBufferCellColumns_973CB0)
+	legacy.SetFloorBufferPixelWidth_973CA4(c.tiles.floorBufferPixelWidth_973CA4)
+	legacy.SetFloorBufferCellRows_973CB4(c.tiles.floorBufferCellRows_973CB4)
+	legacy.SetFloorBufferPixelHeight_973CAC(c.tiles.floorBufferPixelHeight_973CAC)
+	legacy.SetFloorBufferByteStride_973CA8(c.tiles.floorBufferByteStride_973CA8)
+	legacy.SetFloorBufferWorldX_973CB8(0)
+	legacy.SetFloorBufferWorldY_973CBC(0)
+	legacy.SetFloorBufferCellLeft_973CC0(0)
+	legacy.SetFloorBufferCellTop_973CC4(0)
+	legacy.SetFloorBufferWrapX_973CC8(0)
+	legacy.SetFloorBufferWrapY_973CCC(0)
 
-	sz := c.tiles.dword_5d4594_3798804 * (2 * common.GridStep) * c.tiles.dword_5d4594_3798816
-	c.tiles.noxTileBuf, c.tiles.noxTileBufFree = alloc.Make([]uint16{}, sz/2)
-	legacy.Set_nox_video_tileBuf_ptr_3798796(unsafe.Pointer(&c.tiles.noxTileBuf[0]))
-	legacy.Set_nox_video_tileBuf_end_3798844(unsafe.Add(unsafe.Pointer(&c.tiles.noxTileBuf[0]), sz))
+	bufferBytes := c.tiles.floorBufferByteStride_973CA8 * (2 * common.GridStep) * c.tiles.floorBufferCellRows_973CB4
+	c.tiles.floorPixels, c.tiles.freeFloorPixels = alloc.Make([]uint16{}, bufferBytes/2)
+	legacy.SetFloorBufferStart_973CA0(unsafe.Pointer(&c.tiles.floorPixels[0]))
+	legacy.SetFloorBufferEnd_973CD0(unsafe.Add(unsafe.Pointer(&c.tiles.floorPixels[0]), bufferBytes))
 
 	if c.tiles.lightsOutBuf == nil {
 		c.tiles.lightsOutBuf, _ = alloc.Make([]uint32{}, 6)
@@ -507,26 +507,26 @@ func (c *Client) nox_xxx_tileInitBuf_430DB0(width, height int) {
 	}
 }
 
-func (c *Client) nox_video_freeFloorBuffer_430EC0() {
-	if c.tiles.noxTileBuf != nil {
-		legacy.Set_nox_video_tileBuf_ptr_3798796(nil)
-		legacy.Set_nox_video_tileBuf_end_3798844(nil)
-		c.tiles.noxTileBufFree()
-		c.tiles.noxTileBuf = nil
-		c.tiles.noxTileBufFree = nil
+func (c *Client) releaseFloorBuffer_430EC0() {
+	if c.tiles.floorPixels != nil {
+		legacy.SetFloorBufferStart_973CA0(nil)
+		legacy.SetFloorBufferEnd_973CD0(nil)
+		c.tiles.freeFloorPixels()
+		c.tiles.floorPixels = nil
+		c.tiles.freeFloorPixels = nil
 	}
 	c.sub_444C50()
 }
 
-func nox_xxx_tileSetDrawFn_481420() {
+func selectFloorDrawFunctions_481420() {
 	if nox_client_texturedFloors_154956 {
-		legacy.Set_func_587000_154940(legacy.Get_nox_xxx_tileDraw_4815E0())
-		legacy.Set_func_587000_154944(legacy.Get_nox_xxx_drawTexEdgesProbably_481900())
+		legacy.SetFloorTileDraw_5ACD3C(legacy.Get_nox_xxx_tileDraw_4815E0())
+		legacy.SetFloorEdgeDraw_5ACD40(legacy.Get_nox_xxx_drawTexEdgesProbably_481900())
 	} else {
-		legacy.Set_func_587000_154940(legacy.Get_sub_481770())
-		legacy.Set_func_587000_154944(legacy.Get_nox_xxx_drawNoEdges_4818F0())
+		legacy.SetFloorTileDraw_5ACD3C(legacy.SolidFloorTileDrawAddress_481770())
+		legacy.SetFloorEdgeDraw_5ACD40(legacy.Get_nox_xxx_drawNoEdges_4818F0())
 	}
-	legacy.Set_dword_5d4594_1193188(1)
+	legacy.SetFloorBufferDirty_6F7A78(1)
 }
 
 func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {

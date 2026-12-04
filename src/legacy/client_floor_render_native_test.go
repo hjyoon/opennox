@@ -24,17 +24,17 @@ func TestFloorSpansPreserveOffsetsAcrossBufferWrap(t *testing.T) {
 }
 
 func TestFloorFrameRestoresWrappedAndOverlappingObjectPixels(t *testing.T) {
-	previous, start, end := floorCache, floorTileBufferStart, floorTileBufferEnd
+	previous, start, end := floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0
 	t.Cleanup(func() {
-		floorCache, floorTileBufferStart, floorTileBufferEnd = previous, start, end
+		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = previous, start, end
 	})
 	want := []byte{1, 2, 3, 4, 5, 6, 7, 8}
 	buffer, free := alloc.MakeHigh(want, len(want))
 	t.Cleanup(free)
 	copy(buffer, want)
 	p := unsafe.Pointer(&buffer[0])
-	Set_nox_video_tileBuf_ptr_3798796(p)
-	Set_nox_video_tileBuf_end_3798844(unsafe.Add(p, len(buffer)))
+	SetFloorBufferStart_973CA0(p)
+	SetFloorBufferEnd_973CD0(unsafe.Add(p, len(buffer)))
 	floorCache.active, floorCache.valid = true, true
 
 	copyFloorStamp(buffer, 6, []byte{11, 12, 13, 14})
@@ -47,8 +47,8 @@ func TestFloorFrameRestoresWrappedAndOverlappingObjectPixels(t *testing.T) {
 		t.Fatalf("terrain after restoring the frame = %v, want %v", buffer, want)
 	}
 
-	Set_nox_video_tileBuf_ptr_3798796(nil)
-	Set_nox_video_tileBuf_end_3798844(nil)
+	SetFloorBufferStart_973CA0(nil)
+	SetFloorBufferEnd_973CD0(nil)
 	if floorCache.valid || floorTileBuffer() != nil {
 		t.Fatal("releasing the floor buffer should invalidate the cache")
 	}
@@ -57,20 +57,20 @@ func TestFloorFrameRestoresWrappedAndOverlappingObjectPixels(t *testing.T) {
 func TestFloorBufferUsesNativeRangeUntilRelease(t *testing.T) {
 	buffer, free := alloc.MakeHigh([]byte{1, 2, 3, 4}, 4)
 	defer free()
-	start, end := floorTileBufferStart, floorTileBufferEnd
+	start, end := floorBufferStart_973CA0, floorBufferEnd_973CD0
 	defer func() {
-		Set_nox_video_tileBuf_ptr_3798796(start)
-		Set_nox_video_tileBuf_end_3798844(end)
+		SetFloorBufferStart_973CA0(start)
+		SetFloorBufferEnd_973CD0(end)
 	}()
 
 	p := unsafe.Pointer(&buffer[0])
-	Set_nox_video_tileBuf_ptr_3798796(p)
-	Set_nox_video_tileBuf_end_3798844(unsafe.Add(p, len(buffer)))
+	SetFloorBufferStart_973CA0(p)
+	SetFloorBufferEnd_973CD0(unsafe.Add(p, len(buffer)))
 	if got := floorTileBuffer(); !bytes.Equal(got, buffer) || &got[0] != &buffer[0] {
 		t.Fatalf("floor buffer view = %v, want a view of %v", got, buffer)
 	}
-	Set_nox_video_tileBuf_ptr_3798796(nil)
-	Set_nox_video_tileBuf_end_3798844(nil)
+	SetFloorBufferStart_973CA0(nil)
+	SetFloorBufferEnd_973CD0(nil)
 	if got := floorTileBuffer(); got != nil {
 		t.Fatalf("released floor buffer view = %v", got)
 	}
@@ -99,10 +99,10 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		buffer[i] = byte(i % 251)
 	}
 
-	beforeCache, beforeStart, beforeEnd := floorCache, floorTileBufferStart, floorTileBufferEnd
+	beforeCache, beforeStart, beforeEnd := floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0
 	beforeWorld, beforeDisplay, beforeTiles := worldOwnerStorage.tile_coordinates, *clientDisplayStorageNative, *floorTileStorage
 	beforeWords := legacyWords
-	beforeCounter := legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948
+	beforeCounter := legacyAddressableWords.floorStampPass_5ACD44
 	beforeTileDraw, beforeEdgeDraw := floorTileDraw, floorEdgeDraw
 	beforeTexturedFloors := Get_nox_client_texturedFloors_154956
 	Get_nox_client_texturedFloors_154956 = func() bool { return false }
@@ -113,9 +113,9 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	edgeUsage := memmap.PtrT[[64]uint32](0x5D4594, 2523980)
 	beforeTable, beforeTileUsage, beforeEdgeUsage := bytes.Clone(table), *tileUsage, *edgeUsage
 	t.Cleanup(func() {
-		floorCache, floorTileBufferStart, floorTileBufferEnd = beforeCache, beforeStart, beforeEnd
+		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = beforeCache, beforeStart, beforeEnd
 		worldOwnerStorage.tile_coordinates, *clientDisplayStorageNative, *floorTileStorage = beforeWorld, beforeDisplay, beforeTiles
-		legacyWords, legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948 = beforeWords, beforeCounter
+		legacyWords, legacyAddressableWords.floorStampPass_5ACD44 = beforeWords, beforeCounter
 		floorTileDraw, floorEdgeDraw, *shift = beforeTileDraw, beforeEdgeDraw, beforeShift
 		Get_nox_client_texturedFloors_154956 = beforeTexturedFloors
 		copy(table, beforeTable)
@@ -124,17 +124,17 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 
 	worldOwnerStorage.tile_coordinates = unsafe.Pointer(pointers)
 	start := unsafe.Pointer(&buffer[0])
-	Set_nox_video_tileBuf_ptr_3798796(start)
-	Set_nox_video_tileBuf_end_3798844(unsafe.Add(start, len(buffer)))
+	SetFloorBufferStart_973CA0(start)
+	SetFloorBufferEnd_973CD0(unsafe.Add(start, len(buffer)))
 	*clientDisplayStorageNative = clientDisplayState{
-		tileWidth: stride / 2, tileHeight: height, tileStride: stride, tileColumns: columns, tileRows: rows,
+		floorBufferPixelWidth_973CA4: stride / 2, floorBufferPixelHeight_973CAC: height, floorBufferByteStride_973CA8: stride, floorBufferCellColumns_973CB0: columns, floorBufferCellRows_973CB4: rows,
 	}
 	floorTileStorage.count = 3
 	for i, color := range []uint32{0x11111111, 0x58585858, 0xaaaaaaaa} {
 		tile := &floorTileStorage.definitions[i]
 		tile.Data32, tile.Field46, tile.Color48, tile.Field58 = unsafe.Pointer(handle), 0, color, 0
 	}
-	floorTileDraw, floorEdgeDraw, *shift = Get_sub_481770(), Get_nox_xxx_drawNoEdges_4818F0(), 1
+	floorTileDraw, floorEdgeDraw, *shift = SolidFloorTileDrawAddress_481770(), Get_nox_xxx_drawNoEdges_4818F0(), 1
 	for row := range floorGridStep {
 		width := 1 + 2*min(row, floorGridStep-1-row)
 		x := floorGridStep/2 - min(row, floorGridStep-1-row)
@@ -166,12 +166,12 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		saved := floorCache
 		saved.previousRaster = nil
 		initial := bytes.Clone(buffer)
-		Nox_xxx_tileDrawImpl_4826A0(vp)
+		RedrawFloorBuffer_4826A0(vp)
 		want := bytes.Clone(buffer)
 		copy(buffer, initial)
 		floorCache = saved
 
-		Set_dword_5d4594_1193188(bool2int(step.dirty))
+		SetFloorBufferDirty_6F7A78(bool2int(step.dirty))
 		BeginFloorFrame(vp)
 		EndFloorFrame()
 		wantReuse := !step.rebuild

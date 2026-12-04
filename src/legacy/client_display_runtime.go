@@ -160,24 +160,24 @@ func resizeClientOverlayViewport(offset uintptr, size image.Point) {
 	viewport[8], viewport[9] = uint32(size.X), uint32(size.Y)
 }
 
-func Set_dword_5d4594_3798812(v int) {
-	clientDisplayStorageNative.tileColumns = uint32(v)
+func SetFloorBufferCellColumns_973CB0(v int) {
+	clientDisplayStorageNative.floorBufferCellColumns_973CB0 = uint32(v)
 }
 
-func Set_dword_5d4594_3798800(v int) {
-	clientDisplayStorageNative.tileWidth = uint32(v)
+func SetFloorBufferPixelWidth_973CA4(v int) {
+	clientDisplayStorageNative.floorBufferPixelWidth_973CA4 = uint32(v)
 }
 
-func Set_dword_5d4594_3798816(v int) {
-	clientDisplayStorageNative.tileRows = uint32(v)
+func SetFloorBufferCellRows_973CB4(v int) {
+	clientDisplayStorageNative.floorBufferCellRows_973CB4 = uint32(v)
 }
 
-func Set_dword_5d4594_3798808(v int) {
-	clientDisplayStorageNative.tileHeight = uint32(v)
+func SetFloorBufferPixelHeight_973CAC(v int) {
+	clientDisplayStorageNative.floorBufferPixelHeight_973CAC = uint32(v)
 }
 
-func Set_dword_5d4594_3798804(v int) {
-	clientDisplayStorageNative.tileStride = uint32(v)
+func SetFloorBufferByteStride_973CA8(v int) {
+	clientDisplayStorageNative.floorBufferByteStride_973CA8 = uint32(v)
 }
 
 func Sub_435040() {

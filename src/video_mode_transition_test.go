@@ -133,7 +133,7 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 	if err := c.gameResetVideoMode(true, true); err != nil {
 		t.Fatal(err)
 	}
-	defer c.nox_video_freeFloorBuffer_430EC0()
+	defer c.releaseFloorBuffer_430EC0()
 	if phase == "back-buffer" {
 		verifyHeadlessBackBuffer(t, c, sc)
 		return
@@ -240,7 +240,7 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			t.Fatalf("video transitions changed %s: %v", name, err)
 		}
 	}
-	c.nox_video_freeFloorBuffer_430EC0()
+	c.releaseFloorBuffer_430EC0()
 	if noxPixBuffer.img != nil || noxPixBuffer.rows != nil || *legacy.VideoModeRowsC != nil || legacy.Get_dword_5d4594_823776() != 0 {
 		t.Fatal("video cleanup left live pixel/row/initialized state")
 	}

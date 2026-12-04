@@ -300,7 +300,7 @@ func gameUpdateVideoMode(inMenu bool) error {
 }
 
 func recreateBuffersAndTarget(sz image.Point) error {
-	noxClient.nox_video_freeFloorBuffer_430EC0()
+	noxClient.releaseFloorBuffer_430EC0()
 	if err := recreateRenderTarget(sz); err != nil {
 		videoLog.Println("recreate render target:", err)
 		return err
@@ -398,7 +398,7 @@ func nox_xxx_loadDefColor_4A94A0() {
 
 func (c *Client) nox_video_initFloorBuffer_430BA0(sz image.Point) error {
 	nox_xxx___cfltcvt_init_430CC0()
-	c.nox_xxx_tileInitBuf_430DB0(sz.X, sz.Y)
+	c.allocateFloorBuffer_430DB0(sz.X, sz.Y)
 	return nil
 }
 
@@ -561,7 +561,7 @@ func (c *Client) nox_draw_setCutSize(perc int, a2 int) {
 
 	vp.Size.X = vp.Screen.Dx() + 1
 	vp.Size.Y = vp.Screen.Dy() + 1
-	legacy.Set_dword_5d4594_1193188(1)
+	legacy.SetFloorBufferDirty_6F7A78(1)
 	c.GUI.ViewportMarginsDirty_973F78 = 1
 }
 

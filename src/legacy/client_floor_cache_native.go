@@ -81,12 +81,12 @@ func nox_xxx_tileCallDrawEdges_481BF0(pos *C.int2, edges *C.nox_tile_list_node_t
 
 //export nox_xxx_tileCheckRedrawMB_482570
 func nox_xxx_tileCheckRedrawMB_482570(vp *nox_draw_viewport_t) C.int {
-	return C.int(Nox_xxx_tileCheckRedrawMB_482570(asViewport(vp)))
+	return C.int(VisibleFloorRequiresTextures_482570(asViewport(vp)))
 }
 
 //export nox_xxx_tileDrawImpl_4826A0
 func nox_xxx_tileDrawImpl_4826A0(vp *nox_draw_viewport_t) C.int {
-	Nox_xxx_tileDrawImpl_4826A0(asViewport(vp))
+	RedrawFloorBuffer_4826A0(asViewport(vp))
 	return 0
 }
 

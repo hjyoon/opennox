@@ -113,8 +113,8 @@ func (c *guiAdvOptions) nox_client_advVideoOptsProc_4CB5D0(win *gui.Window, ev g
 			v := nox_client_texturedFloors2_154960
 			nox_client_texturedFloors2_154960 = !v
 			nox_client_texturedFloors_154956 = !v
-			nox_xxx_tileSetDrawFn_481420()
-			legacy.Set_dword_5d4594_1193156(0)
+			selectFloorDrawFunctions_481420()
+			legacy.SetFloorTexturesRequired_6F7A58(0)
 			return nil
 		case 2099:
 			detectBestVideoSettings()

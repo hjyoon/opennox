@@ -822,7 +822,7 @@ func sub_4D3C30() {
 func (s *Server) nox_server_loadMapFile_4CF5F0(mname string, noCrypt bool) error {
 	gameLog.Printf("loading map %q", mname)
 	cntGameMap.WithLabelValues(filepath.Base(mname)).Inc()
-	legacy.Sub_481410()
+	legacy.ResetFloorStampPass_481410()
 	s.ObjectsAddPending()
 	s.Nox_xxx_waypoint_5799C0()
 	if mname == "" {

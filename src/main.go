@@ -523,7 +523,7 @@ func cleanup() {
 	legacy.Sub_431380()
 	noxServer.Modif.FreeModifierDefinitions_413060()
 	sub_4311B0()
-	noxClient.nox_video_freeFloorBuffer_430EC0()
+	noxClient.releaseFloorBuffer_430EC0()
 	nox_xxx_freeKeyboard_430210()
 	legacy.Nox_xxx_tileFree_410FC0_free()
 	noxServer.Walls.Free()

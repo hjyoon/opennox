@@ -32,7 +32,7 @@ func globalStateNativeSlot(index int) unsafe.Pointer {
 	case 10:
 		return unsafe.Pointer(&legacyAddressableWords.sentryRayCount_7170DC)
 	case 11:
-		return unsafe.Pointer(&legacyAddressableWords.nox_xxx_waypointCounterMB_587000_154948)
+		return unsafe.Pointer(&legacyAddressableWords.floorStampPass_5ACD44)
 	case 12:
 		return unsafe.Pointer(mapgenLastWaypoint)
 	case 13, 14:
@@ -91,7 +91,7 @@ func globalStateNativeMutate(index int) {
 	case 10:
 		*word = 0
 	case 11:
-		Sub_481410()
+		ResetFloorStampPass_481410()
 	case 13:
 		Nox_client_mapZoomIn_4724E0()
 	case 14:

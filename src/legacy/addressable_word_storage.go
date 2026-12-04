@@ -53,22 +53,22 @@ type legacyAddressableWordState struct {
 	nox_wol_servers_sorting_166704          uint32
 	nox_xxx_aSpellphoneme_3_587000_123008   uint32
 	nox_xxx_minimap_587000_149232           uint32
-	nox_xxx_waypointCounterMB_587000_154948 uint32
+	floorStampPass_5ACD44                   uint32
 }
 
 var legacyAddressableWords = func() *legacyAddressableWordState {
 	state, _ := alloc.New(legacyAddressableWordState{})
 	*state = legacyAddressableWordState{
-		dword_587000_122956:                     0x1,
-		dword_587000_292488:                     0x42200000,
-		dword_587000_292492:                     0x42c80000,
-		nox_client_fadeObjects_80836:            1,
-		nox_client_highResFloors_154952:         1,
-		nox_client_highResFrontWalls_80820:      0x1,
-		nox_wol_servers_sorting_166704:          0x6,
-		nox_xxx_aSpellphoneme_3_587000_123008:   0x1,
-		nox_xxx_minimap_587000_149232:           0x456,
-		nox_xxx_waypointCounterMB_587000_154948: 0xffffffff,
+		dword_587000_122956:                   0x1,
+		dword_587000_292488:                   0x42200000,
+		dword_587000_292492:                   0x42c80000,
+		nox_client_fadeObjects_80836:          1,
+		nox_client_highResFloors_154952:       1,
+		nox_client_highResFrontWalls_80820:    0x1,
+		nox_wol_servers_sorting_166704:        0x6,
+		nox_xxx_aSpellphoneme_3_587000_123008: 0x1,
+		nox_xxx_minimap_587000_149232:         0x456,
+		floorStampPass_5ACD44:                 0xffffffff,
 	}
 	return state
 }()

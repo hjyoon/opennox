@@ -15,22 +15,22 @@ const (
 	floorTileRowTableBytes = 48 * 4 // The legacy tables reserve 48 uint32 entries.
 )
 
-var floorTileBufferStart, floorTileBufferEnd unsafe.Pointer
+var floorBufferStart_973CA0, floorBufferEnd_973CD0 unsafe.Pointer
 
-func Set_nox_video_tileBuf_ptr_3798796(start unsafe.Pointer) {
+func SetFloorBufferStart_973CA0(start unsafe.Pointer) {
 	floorCache = floorFrameCache{}
-	floorTileBufferStart = start
+	floorBufferStart_973CA0 = start
 }
 
-func Set_nox_video_tileBuf_end_3798844(end unsafe.Pointer) {
-	if end != floorTileBufferEnd {
+func SetFloorBufferEnd_973CD0(end unsafe.Pointer) {
+	if end != floorBufferEnd_973CD0 {
 		floorCache = floorFrameCache{}
 	}
-	floorTileBufferEnd = end
+	floorBufferEnd_973CD0 = end
 }
 
 func floorTileBuffer() []byte {
-	begin, end := floorTileBufferStart, floorTileBufferEnd
+	begin, end := floorBufferStart_973CA0, floorBufferEnd_973CD0
 	if begin == nil || uintptr(end) <= uintptr(begin) {
 		return nil
 	}
@@ -90,14 +90,14 @@ func fillFloorSpan(buffer []byte, offset int, color uint32, size int) {
 }
 
 func floorTileBase(x, y int32, shift uint8) int {
-	dx := int32(legacyWords.dword_5d4594_3798836) + x - int32(legacyWords.dword_5d4594_3798820)
-	dy := int32(legacyWords.dword_5d4594_3798840) + y - int32(legacyWords.dword_5d4594_3798824)
-	return int(clientDisplayStorageNative.tileStride)*int(dy) + int(dx<<shift)
+	dx := int32(legacyWords.floorBufferWrapX_973CC8) + x - int32(legacyWords.floorBufferWorldX_973CB8)
+	dy := int32(legacyWords.floorBufferWrapY_973CCC) + y - int32(legacyWords.floorBufferWorldY_973CBC)
+	return int(clientDisplayStorageNative.floorBufferByteStride_973CA8)*int(dy) + int(dx<<shift)
 }
 
 func floorTileRow(tables []byte, base, row int, shift uint8) (offset int, pixels uint32) {
 	read := binary.LittleEndian.Uint32
-	offset = base + row*int(clientDisplayStorageNative.tileStride) + int(read(tables[floorTileRowTableBytes+4*row:]))<<shift
+	offset = base + row*int(clientDisplayStorageNative.floorBufferByteStride_973CA8) + int(read(tables[floorTileRowTableBytes+4*row:]))<<shift
 	pixels = read(tables[2*floorTileRowTableBytes+4*row:])
 	return offset, pixels
 }
@@ -131,7 +131,7 @@ func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {
 	}
 	tile := &tiles.definitions[tileIndex]
 	if !Get_nox_client_texturedFloors_154956() && tile.Field58&1 != 0 {
-		Set_dword_5d4594_1193156(1)
+		SetFloorTexturesRequired_6F7A58(1)
 	}
 	shift := memmap.Uint8(0x973F18, 7696)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
@@ -243,17 +243,17 @@ func Sub_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
 	width, height := int32(read(pixels)), int32(read(pixels[4:]))
 	x := int32(read(pixels[8:])) + int32(dr.PosVec.X) - int32(byte(dr.Field_0))
 	y := int32(read(pixels[12:])) + int32(dr.PosVec.Y) - int32(dr.ZVal2) - int32(dr.ZVal) - int32(byte(dr.Field_0>>8))
-	originX, originY := int32(legacyWords.dword_5d4594_3798820), int32(legacyWords.dword_5d4594_3798824)
-	if x < originX || x+width >= originX+int32(clientDisplayStorageNative.tileWidth) ||
-		y < originY || y+height >= originY+int32(clientDisplayStorageNative.tileHeight) {
-		dr.Field_86 = 0
+	originX, originY := int32(legacyWords.floorBufferWorldX_973CB8), int32(legacyWords.floorBufferWorldY_973CBC)
+	if x < originX || x+width >= originX+int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4) ||
+		y < originY || y+height >= originY+int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC) {
+		dr.FloorStampPass = 0
 		return
 	}
-	counter := int32(Get_nox_xxx_waypointCounterMB_587000_154948())
-	if counter <= 0 {
-		dr.Field_86 = 0
-	} else if counter-int32(dr.Field_86) <= 1 {
-		dr.Field_86 = uint32(counter)
+	stampPass := int32(FloorStampPass_5ACD44())
+	if stampPass <= 0 {
+		dr.FloorStampPass = 0
+	} else if stampPass-int32(dr.FloorStampPass) <= 1 {
+		dr.FloorStampPass = uint32(stampPass)
 		return
 	}
 
@@ -284,6 +284,6 @@ func Sub_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
 			}
 			remaining -= count
 		}
-		rowOffset += int(clientDisplayStorageNative.tileStride)
+		rowOffset += int(clientDisplayStorageNative.floorBufferByteStride_973CA8)
 	}
 }

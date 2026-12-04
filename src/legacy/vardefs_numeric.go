@@ -30,8 +30,8 @@ var legacyWords = struct {
 	interactionDepth_6E0150                           legacyUint32
 	dword_5d4594_1098616                              legacyUint32
 	dword_5d4594_1098620                              legacyUint32
-	dword_5d4594_1193156                              legacyUint32
-	dword_5d4594_1193188                              legacyUint32
+	floorTexturesRequired_6F7A58                      legacyUint32
+	floorBufferDirty_6F7A78                           legacyUint32
 	voteWindowMode_6F8A90                             legacyUint32 // Selected topic or player list mode, stored at 0048CB58.
 	selectedVotePlayerCount_6F8AA0                    legacyUint32 // Current selected name count, cleared at 0048D14F.
 	previousVotePlayerCount_6F8AA4                    legacyUint32 // Previous name count copied at 0048D13A.
@@ -98,12 +98,12 @@ var legacyWords = struct {
 	lightGridOriginY_85B7CC               legacyUint32
 	dword_5d4594_2660032                  legacyUint32
 	dword_5d4594_2660652                  legacyUint32
-	dword_5d4594_3798820                  legacyUint32
-	dword_5d4594_3798824                  legacyUint32
-	dword_5d4594_3798828                  legacyUint32
-	dword_5d4594_3798832                  legacyUint32
-	dword_5d4594_3798836                  legacyUint32
-	dword_5d4594_3798840                  legacyUint32
+	floorBufferWorldX_973CB8              legacyUint32
+	floorBufferWorldY_973CBC              legacyUint32
+	floorBufferCellLeft_973CC0            legacyUint32
+	floorBufferCellTop_973CC4             legacyUint32
+	floorBufferWrapX_973CC8               legacyUint32
+	floorBufferWrapY_973CCC               legacyUint32
 	horizontalSpriteClipPending_973F30    legacyUint32
 	viewportClipRight_975D20              legacyUint32
 	viewportClipTop_975D34                legacyUint32

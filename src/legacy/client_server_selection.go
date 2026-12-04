@@ -212,14 +212,14 @@ func Nox_xxx_copyServerIPAndPort_431790(address string) {
 }
 
 func selectedLegacyServer() *Nox_gui_server_ent_t {
-	if legacyWords.dword_5d4594_815056 == 0 {
+	if legacyWords.lobbyServerInfoOpen_69B564 == 0 {
 		return nil
 	}
 	return (*Nox_gui_server_ent_t)(GetSelectedLobbyServer_69B3B4())
 }
 
 func ClientGetServerPort() int {
-	if legacyWords.dword_5d4594_815056 == 0 {
+	if legacyWords.lobbyServerInfoOpen_69B564 == 0 {
 		return 0
 	}
 	return int(memmap.Int32(0x5D4594, 814604))

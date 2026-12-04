@@ -14,12 +14,12 @@ import (
 )
 
 func TestNoxWorldAutoRefreshWaitsForTheGameList(t *testing.T) {
-	oldJoin, oldCreate := legacy.Get_dword_5d4594_815044(), legacy.Get_nox_game_createOrJoin_815048()
-	legacy.Set_dword_5d4594_815044(0)
-	legacy.Set_nox_game_createOrJoin_815048(0)
+	oldJoin, oldCreate := legacy.LobbyJoinPending_69B558(), legacy.LobbyHostSelectionActive_69B55C()
+	legacy.SetLobbyJoinPending_69B558(0)
+	legacy.SetLobbyHostSelectionActive_69B55C(0)
 	t.Cleanup(func() {
-		legacy.Set_dword_5d4594_815044(oldJoin)
-		legacy.Set_nox_game_createOrJoin_815048(oldCreate)
+		legacy.SetLobbyJoinPending_69B558(oldJoin)
+		legacy.SetLobbyHostSelectionActive_69B55C(oldCreate)
 	})
 	g := gui.New(nil)
 	t.Cleanup(g.DestroyAll)
@@ -43,11 +43,11 @@ func TestNoxWorldAutoRefreshWaitsForTheGameList(t *testing.T) {
 		t.Fatal("the filter view must defer the refresh")
 	}
 	st.list.Show()
-	legacy.Set_dword_5d4594_815044(1)
+	legacy.SetLobbyJoinPending_69B558(1)
 	if st.autoRefreshDue(120001) {
 		t.Fatal("a pending join must defer the refresh")
 	}
-	legacy.Set_dword_5d4594_815044(0)
+	legacy.SetLobbyJoinPending_69B558(0)
 	st.cancel = func() {}
 	if st.autoRefreshDue(120001) {
 		t.Fatal("refreshes must not overlap")

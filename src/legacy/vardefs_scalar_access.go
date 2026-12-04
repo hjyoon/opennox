@@ -45,28 +45,28 @@ func Sub_43AF30() uint32 {
 	return uint32(clientUIWords.wol_game_data_ready)
 }
 
-func Get_nox_wol_server_result_cnt_815088() int {
-	return int(legacyWords.nox_wol_server_result_cnt_815088)
+func LobbyServerResultCount_69B584() int {
+	return int(legacyWords.lobbyServerResultCount_69B584)
 }
 
-func Get_dword_5d4594_815044() int {
-	return int(clientItemStorageNative.menuWord815044)
+func LobbyJoinPending_69B558() int {
+	return int(clientItemStorageNative.lobbyJoinPending_69B558)
 }
 
-func Set_dword_5d4594_815044(v int) {
-	clientItemStorageNative.menuWord815044 = uint32(v)
+func SetLobbyJoinPending_69B558(v int) {
+	clientItemStorageNative.lobbyJoinPending_69B558 = uint32(v)
 }
 
-func Get_dword_587000_87412() int {
-	return int(legacyWords.dword_587000_87412)
+func LobbySelectedRegion_59C574() int {
+	return int(legacyWords.lobbySelectedRegion_59C574)
 }
 
-func Get_dword_587000_87408() int {
-	return int(legacyWords.dword_587000_87408)
+func LobbyListMode_59C570() int {
+	return int(legacyWords.lobbyListMode_59C570)
 }
 
-func Get_nox_game_createOrJoin_815048() int {
-	return int(clientUIWords.create_or_join)
+func LobbyHostSelectionActive_69B55C() int {
+	return int(clientUIWords.lobbyHostSelectionActive_69B55C)
 }
 
 func Get_dword_5d4594_528252() int {
@@ -243,24 +243,24 @@ func Get_dword_5d4594_2386852() uint32 {
 	return uint32(legacyWords.dword_5d4594_2386852)
 }
 
-func Set_dword_5d4594_815104(v int) {
-	legacyWords.dword_5d4594_815104 = legacyInt32(v)
+func SetLobbyRefreshDeferred_69B594(v int) {
+	legacyWords.lobbyRefreshDeferred_69B594 = legacyInt32(v)
 }
 
-func Set_nox_wol_server_result_cnt_815088(v int) {
-	legacyWords.nox_wol_server_result_cnt_815088 = legacyUint32(v)
+func SetLobbyServerResultCount_69B584(v int) {
+	legacyWords.lobbyServerResultCount_69B584 = legacyUint32(v)
 }
 
-func Set_dword_5d4594_815056(v int) {
-	legacyWords.dword_5d4594_815056 = legacyUint32(v)
+func SetLobbyServerInfoOpen_69B564(v int) {
+	legacyWords.lobbyServerInfoOpen_69B564 = legacyUint32(v)
 }
 
-func Set_nox_game_createOrJoin_815048(v int) {
-	clientUIWords.create_or_join = uint32(v)
+func SetLobbyHostSelectionActive_69B55C(v int) {
+	clientUIWords.lobbyHostSelectionActive_69B55C = uint32(v)
 }
 
-func Set_dword_587000_87412(v int) {
-	legacyWords.dword_587000_87412 = legacyInt32(v)
+func SetLobbySelectedRegion_59C574(v int) {
+	legacyWords.lobbySelectedRegion_59C574 = legacyInt32(v)
 }
 
 func Set_dword_5d4594_527988(v int) {
@@ -409,7 +409,7 @@ func Inc_dword_5d4594_2386848() {
 }
 
 func Inc_nox_wol_server_result_cnt_815088() {
-	legacyWords.nox_wol_server_result_cnt_815088++
+	legacyWords.lobbyServerResultCount_69B584++
 }
 
 func ImportantRecipientMaskPtr_85B404() *uint32 {

@@ -52,4 +52,4 @@ func Nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode noxflags.GameFlag) stri
 	return alloc.GoString16(serverOptionModeTitle(mode))
 }
 
-func Sub_43B6D0() int { return Get_dword_5d4594_815044() }
+func Sub_43B6D0() int { return LobbyJoinPending_69B558() }

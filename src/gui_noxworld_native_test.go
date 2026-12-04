@@ -467,12 +467,12 @@ func TestNoxWorldHostCursorPrecedesPlayerSelection(t *testing.T) {
 
 func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 	oldHost := clientGetServerHost()
-	oldJoining := legacy.Get_dword_5d4594_815044()
-	legacy.Set_dword_5d4594_815044(0)
+	oldJoining := legacy.LobbyJoinPending_69B558()
+	legacy.SetLobbyJoinPending_69B558(0)
 	t.Cleanup(func() {
 		noxWorldClearSelectedServer()
 		clientSetServerHost(oldHost)
-		legacy.Set_dword_5d4594_815044(oldJoining)
+		legacy.SetLobbyJoinPending_69B558(oldJoining)
 	})
 
 	g := gui.New(nil)
@@ -524,9 +524,9 @@ func TestNoxWorldServerInfoDismissesBeyondPointerMargin(t *testing.T) {
 		}
 		selection(0)
 
-		legacy.Set_dword_5d4594_815044(1)
+		legacy.SetLobbyJoinPending_69B558(1)
 		st.dismissInfoOutside(origin.Add(tc.outside))
-		legacy.Set_dword_5d4594_815044(0)
+		legacy.SetLobbyJoinPending_69B558(0)
 		if info.GetFlags().IsHidden() || noxWorldSelected == nil {
 			t.Fatal("pointer motion cleared the server during Join")
 		}

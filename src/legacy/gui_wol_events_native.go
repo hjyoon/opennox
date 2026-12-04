@@ -32,7 +32,7 @@ func wolClickMapServer(id int32) {
 }
 
 func wolSelectWorldRegion(region int32) {
-	Set_dword_587000_87412(int(region))
+	SetLobbySelectedRegion_59C574(int(region))
 	sub_43A810()
 	nox_client_refreshServerList_4378B0()
 	if noxflags.HasGame(noxflags.GameFlag26) {
@@ -44,7 +44,7 @@ func wolSelectWorldRegion(region int32) {
 }
 
 func wolShowLegacyFilter() {
-	Set_nox_game_createOrJoin_815048(0)
+	SetLobbyHostSelectionActive_69B55C(0)
 	nox_window_set_hidden(wolWindows.gameList, 1)
 	nox_window_set_hidden(wolWindows.mapPanel, 1)
 	nox_window_set_hidden(wolWindows.regionPanel, 1)
@@ -58,7 +58,7 @@ func wolStartLegacyHost(quest bool) {
 	if !quest && noxflags.HasGame(noxflags.GameFlag25) {
 		return
 	}
-	Set_nox_game_createOrJoin_815048(1)
+	SetLobbyHostSelectionActive_69B55C(1)
 	if quest {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
 	} else {
@@ -76,7 +76,7 @@ func wolStartLegacyHost(quest bool) {
 	} else if noxflags.HasGame(noxflags.GameFlag26) || sub_4D6F30() != 0 {
 		return
 	}
-	Set_dword_587000_87412(0)
+	SetLobbySelectedRegion_59C574(0)
 	child := nox_xxx_wndGetChildByID_46B0C0(wolWindows.root, 10020)
 	nox_window_call_field_93(child, 5, 15663512, 0)
 }
@@ -92,7 +92,7 @@ func wolConfirmLegacyDialog() {
 		address := int32(nox_client_getServerAddr_43B300())
 		sub_5550D0(address, port, (*C.char)(unsafe.Pointer(&packet[0])))
 		sub_43AF90(3)
-		Set_qword_5d4594_814956(uint64(nox_platform_get_ticks() + 20000))
+		SetLobbyConnectDeadline_69B500(uint64(nox_platform_get_ticks() + 20000))
 		sub_449EA0(0)
 	case 10:
 		sub_449E30(wolWindowString("Finding", 2209))
@@ -102,14 +102,14 @@ func wolConfirmLegacyDialog() {
 		sub_43A920()
 		nox_game_showGameSel_4379F0()
 	default:
-		if legacyWords.dword_5d4594_815104 != 0 {
+		if legacyWords.lobbyRefreshDeferred_69B594 != 0 {
 			SetLobbyRefreshDeadline_69B570(uint64(nox_platform_get_ticks() + 1000))
 		}
 	}
 }
 
 func wolJoinLegacySelected() {
-	if Get_dword_5d4594_815044() != 0 {
+	if LobbyJoinPending_69B558() != 0 {
 		return
 	}
 	if noxflags.GameFlag(sub_43B340()).Has(noxflags.GameModeQuest) {
@@ -130,7 +130,7 @@ func wolJoinLegacySelected() {
 		sub_4A7A70(0)
 		nox_game_showSelClass_4A4840()
 	}
-	Set_dword_5d4594_815044(1)
+	SetLobbyJoinPending_69B558(1)
 	sub_4A2890()
 }
 
@@ -177,16 +177,16 @@ func nox_xxx_windowMultiplayerSub_439E70(_ *C.nox_window, event C.uint, arg, val
 			case 10002, 10003:
 				wolStartLegacyHost(id == 10003)
 			case 10004:
-				Set_nox_game_createOrJoin_815048(0)
+				SetLobbyHostSelectionActive_69B55C(0)
 				sub_4383A0()
 				nox_client_refreshServerList_4378B0()
 			case 10005:
 				wolShowLegacyFilter()
 			case 10006:
-				Set_nox_game_createOrJoin_815048(0)
+				SetLobbyHostSelectionActive_69B55C(0)
 				nox_client_refreshServerList_4378B0()
 			case 10007:
-				if Get_nox_game_createOrJoin_815048() != 0 {
+				if LobbyHostSelectionActive_69B55C() != 0 {
 					sub_4373A0()
 				}
 			case 10010:

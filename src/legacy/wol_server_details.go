@@ -24,7 +24,7 @@ func constrainWOLDetails(pos image.Point) image.Point {
 		y = 331
 	}
 	minY := uint32(27)
-	if Get_dword_587000_87408() == 1 {
+	if LobbyListMode_59C570() == 1 {
 		minY = 55
 	}
 	return image.Pt(int(max(x, 216)), int(int32(max(uint32(y), minY))))
@@ -38,7 +38,7 @@ func showWOLServerDetails(pos image.Point, record *Nox_gui_server_ent_t) image.P
 	panel.StackPush()
 	panel.SetPos(pos)
 	populateWOLServerDetails(record)
-	Set_dword_5d4594_815056(1)
+	SetLobbyServerInfoOpen_69B564(1)
 	*memmap.PtrUint16(0x5D4594, 814604) = uint16(record.Port())
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		wolWindowStorage.serverInfoButton.SetEnabled(false)

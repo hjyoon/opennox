@@ -15,19 +15,19 @@ import (
 
 func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 	oldClient, oldServer := noxClient, noxServer
-	oldRoot, oldBrowser, oldBG := winNoxWorld, noxWorldNative, gui.MainBg
+	oldRoot, oldBrowser, oldBG := serverBrowserWindow_69B518, noxWorldNative, gui.MainBg
 	oldState, oldSpeed := gui.AnimGlobalState(), gui.AnimSpeed
-	oldGate, oldDial := legacy.Get_dword_5d4594_815044(), legacy.ClientJoinState_43AF80()
-	oldCreate := legacy.Get_nox_game_createOrJoin_815048()
+	oldGate, oldDial := legacy.LobbyJoinPending_69B558(), legacy.ClientJoinState_43AF80()
+	oldCreate := legacy.LobbyHostSelectionActive_69B55C()
 	oldQuest := memmap.Uint32(0x5D4594, 1556160)
 	oldQuestConnection := int(memmap.Int32(0x5D4594, 1556164))
 	t.Cleanup(func() {
 		noxClient, noxServer = oldClient, oldServer
-		winNoxWorld, noxWorldNative, gui.MainBg = oldRoot, oldBrowser, oldBG
+		serverBrowserWindow_69B518, noxWorldNative, gui.MainBg = oldRoot, oldBrowser, oldBG
 		gui.AnimSpeed = oldSpeed
 		gui.SetAnimGlobalState(oldState)
-		legacy.Set_dword_5d4594_815044(oldGate)
-		legacy.Set_nox_game_createOrJoin_815048(oldCreate)
+		legacy.SetLobbyJoinPending_69B558(oldGate)
+		legacy.SetLobbyHostSelectionActive_69B55C(oldCreate)
 		legacy.SetClientJoinState_43AF90(oldDial)
 		*memmap.PtrUint32(0x5D4594, 1556160) = oldQuest
 		legacy.Sub_4D6F80(oldQuestConnection)
@@ -49,7 +49,7 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 		root: root, info: info,
 		rows: []noxWorldServerRow{{name: "Remote Game"}}, generation: 1,
 	}
-	winNoxWorld, noxWorldNative = root, st
+	serverBrowserWindow_69B518, noxWorldNative = root, st
 	st.startSlideIn()
 	for range 24 {
 		gui.AnimTick()
@@ -60,7 +60,7 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 			info.Show()
 			st.suspendForPlayerSelection()
 			if action == "host Back" {
-				legacy.Set_nox_game_createOrJoin_815048(1)
+				legacy.SetLobbyHostSelectionActive_69B55C(1)
 			} else {
 				startNoxWorldJoin()
 			}
@@ -87,13 +87,13 @@ func TestNoxWorldPlayerSelectionReturnsToRetainedBrowser(t *testing.T) {
 			if action == "connection Cancel" {
 				legacy.SetClientJoinState_43AF90(3)
 				noxWorldJoinDialogCancel()
-			} else if noxGameShowGameSelNative() == 0 {
+			} else if showServerBrowser_4379F0() == 0 {
 				t.Fatal("picker did not reopen the server list")
 			}
-			if winNoxWorld != root || root.Flags.IsHidden() || legacy.ClientJoinState_43AF80() != 0 || legacy.Get_dword_5d4594_815044() != 0 {
+			if serverBrowserWindow_69B518 != root || root.Flags.IsHidden() || legacy.ClientJoinState_43AF80() != 0 || legacy.LobbyJoinPending_69B558() != 0 {
 				t.Fatal("return must show the retained browser and reset the attempt")
 			}
-			if legacy.Get_nox_game_createOrJoin_815048() != 0 {
+			if legacy.LobbyHostSelectionActive_69B55C() != 0 {
 				t.Fatal("browser reentered in host mode after Back")
 			}
 			if !loading.Flags.IsHidden() {

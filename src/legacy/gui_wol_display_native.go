@@ -21,13 +21,13 @@ func sub_437320(record *C.nox_gui_server_ent_t) C.int {
 }
 
 //export sub_4375C0
-func sub_4375C0(enabled C.int) { Sub_4375C0(int(enabled)) }
+func sub_4375C0(enabled C.int) { SetLobbyMapMarkersEnabled_4375C0(int(enabled)) }
 
 //export sub_437860
-func sub_437860(x, y C.int) C.int { return C.int(Sub_437860(int(x), int(y))) }
+func sub_437860(x, y C.int) C.int { return C.int(LobbyMapRegionAt_437860(int(x), int(y))) }
 
 //export sub_4379C0
-func sub_4379C0() { Sub_4379C0() }
+func sub_4379C0() { ClearLobbyServerListRows_4379C0() }
 
 //export sub_438330
 func sub_438330() C.int {

@@ -35,12 +35,12 @@ func sub_4383A0() C.int {
 	sub_46AD20(wolWindows.root, 10006, 10007, 1)
 	sub_46ACE0(wolWindows.root, 10047, 10051, 0)
 	wolSetHeading(wolWindows.heading, wolWindowString("ListJoinServer", 418))
-	legacyWords.dword_587000_87408 = 1
+	legacyWords.lobbyListMode_59C570 = 1
 	return 0
 }
 
 //export sub_438770
-func sub_438770() C.int { return C.int(bool2int(Sub_438770())) }
+func sub_438770() C.int { return C.int(bool2int(UpdateServerBrowserConnection_438770())) }
 
 //export sub_438BD0
 func sub_438BD0() C.int { return C.int(showWOLConnectionError()) }
@@ -49,14 +49,14 @@ func sub_438BD0() C.int { return C.int(showWOLConnectionError()) }
 func sub_43A810() {
 	nox_window_set_hidden(wolWindows.mapPanel, 0)
 	nox_window_set_hidden(wolWindows.regionPanel, 1)
-	region := C.int(Get_dword_587000_87412())
+	region := C.int(LobbySelectedRegion_59C574())
 	nox_xxx_wndSetIcon_46AE60(wolWindows.mapPanel, nox_wol_map_icon(region))
 	id, line := "JoinServer", int32(382)
-	if Get_nox_game_createOrJoin_815048() == 1 {
+	if LobbyHostSelectionActive_69B55C() == 1 {
 		id, line = "CreateMsg", 377
 	}
 	wolSetHeading(wolWindows.heading, wolWindowString(id, line))
-	sub_49FDB0(C.int(Get_dword_587000_87412()))
+	sub_49FDB0(C.int(LobbySelectedRegion_59C574()))
 }
 
 //export sub_43B630

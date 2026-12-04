@@ -19,8 +19,8 @@ func init() {
 		return showCharacterColor() != 0
 	})
 	showServerList := func() bool {
-		if NoxGameShowGameSelNative != nil {
-			return showGameSelectionAnimation() != 0
+		if ShowServerBrowser_4379F0 != nil {
+			return showServerBrowserAnimation_4379F0() != 0
 		}
 		return showGameSelectionStateFallback()
 	}
@@ -39,11 +39,11 @@ func showOptionsAnimation() int32 {
 	return int32(NoxGameShowOptionsNative())
 }
 
-func showGameSelectionAnimation() int32 {
-	if NoxGameShowGameSelNative == nil {
+func showServerBrowserAnimation_4379F0() int32 {
+	if ShowServerBrowser_4379F0 == nil {
 		return 0
 	}
-	return int32(NoxGameShowGameSelNative())
+	return int32(ShowServerBrowser_4379F0())
 }
 
 func drawGeneralAnimation_4A2200() int32 {

@@ -154,7 +154,7 @@ func resetScreenParticles_431510() {
 
 func sub_43B670() {
 	sst := getServerSettings()
-	if legacy.Get_nox_game_createOrJoin_815048() != 0 {
+	if legacy.LobbyHostSelectionActive_69B55C() != 0 {
 		dismissActiveDialog_44A400()
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.Nox_client_guiXxx_43A9D0()
@@ -163,7 +163,7 @@ func sub_43B670() {
 	} else {
 		legacy.Sub_43B630()
 	}
-	legacy.Sub_49FF20()
+	legacy.ClearLobbyMapGeometry_49FF20()
 }
 
 func hideCampaignSaveWindow_46D6F0() int {

@@ -14,7 +14,7 @@ func init() {
 	gui.RegisterAnimationProcC(ShowCurrentMenuStateCallback_43C0A0(), showCurrentMenuState_43C0A0)
 	gui.RegisterAnimationProcC(Get_nox_game_showOptions_4AA6B0(), showOptionsAnimation)
 	gui.RegisterAnimationProcC(ShowMainMenuCallback_4A1C00(), func() int32 { return int32(ShowMainMenu_4A1C00()) })
-	gui.RegisterAnimationProcC(Get_nox_game_showGameSel_4379F0(), showGameSelectionAnimation)
+	gui.RegisterAnimationProcC(ShowServerBrowserCallback_4379F0(), showServerBrowserAnimation_4379F0)
 	gui.RegisterAnimationProcC(Get_nox_game_showSelChar_4A4DB0(), func() int32 { return int32(ShowCharacterSelection_4A4DB0()) })
 	gui.RegisterAnimationProcC(GetCharacterSelectionSlideOutCallback_4A50A0(), func() int32 { return int32(StartCharacterSelectionSlideOut_4A50A0()) })
 	gui.RegisterAnimationProcC(GetCharacterSelectionSlideOutDoneCallback_4A50D0(), func() int32 { return int32(FinishCharacterSelectionSlideOut_4A50D0()) })
@@ -32,7 +32,7 @@ func Get_nox_game_showOptions_4AA6B0() unsafe.Pointer { return unsafe.Pointer(&m
 
 func ShowMainMenuCallback_4A1C00() unsafe.Pointer { return unsafe.Pointer(&menuCallbackTokens[2]) }
 
-func Get_nox_game_showGameSel_4379F0() unsafe.Pointer { return unsafe.Pointer(&menuCallbackTokens[3]) }
+func ShowServerBrowserCallback_4379F0() unsafe.Pointer { return unsafe.Pointer(&menuCallbackTokens[3]) }
 
 func Get_nox_game_showSelChar_4A4DB0() unsafe.Pointer { return unsafe.Pointer(&menuCallbackTokens[4]) }
 

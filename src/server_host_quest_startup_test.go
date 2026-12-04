@@ -19,14 +19,14 @@ func TestDedicatedHostQuestSelectionAndFreshHostResets(t *testing.T) {
 		for _, stale := range []uint32{0, 1, 0xffffffff} {
 			t.Run(fmt.Sprintf("quest_%t/stale_%08x", quest, stale), func(t *testing.T) {
 				consoleCommandTestFlags(t)
-				oldJoin, oldResume := legacy.Get_nox_game_createOrJoin_815048(), questFlag_1556156
+				oldJoin, oldResume := legacy.LobbyHostSelectionActive_69B55C(), questFlag_1556156
 				offsets := []uintptr{1049688, 1556104, 1556152, 1556160, 1556164}
 				oldWords := make([]uint32, len(offsets))
 				for i, off := range offsets {
 					oldWords[i] = memmap.Uint32(0x5D4594, off)
 				}
 				t.Cleanup(func() {
-					legacy.Set_nox_game_createOrJoin_815048(oldJoin)
+					legacy.SetLobbyHostSelectionActive_69B55C(oldJoin)
 					questFlag_1556156 = oldResume
 					for i, off := range offsets {
 						*memmap.PtrUint32(0x5D4594, off) = oldWords[i]
@@ -35,7 +35,7 @@ func TestDedicatedHostQuestSelectionAndFreshHostResets(t *testing.T) {
 				for _, off := range offsets {
 					*memmap.PtrUint32(0x5D4594, off) = stale
 				}
-				legacy.Set_nox_game_createOrJoin_815048(0)
+				legacy.SetLobbyHostSelectionActive_69B55C(0)
 				questFlag_1556156 = true
 				base := noxflags.GameHost | noxflags.GameClient | noxflags.GameOnline |
 					noxflags.GameModeCTF | noxflags.GameModeCoop | noxflags.GameNotQuest | noxflags.GameFlag26
@@ -58,7 +58,7 @@ func TestDedicatedHostQuestSelectionAndFreshHostResets(t *testing.T) {
 				if noxflags.GetGame() != want || noxflags.GetEngine() != engine {
 					t.Fatalf("host mode changed unrelated flags: game=%v want=%v engine=%v", noxflags.GetGame(), want, noxflags.GetEngine())
 				}
-				if legacy.Get_nox_game_createOrJoin_815048() != 1 || s.nox_xxx_isQuest_4D6F50() != quest || memmap.Uint32(0x5D4594, 1556160) != uint32(bool2int(quest)) {
+				if legacy.LobbyHostSelectionActive_69B55C() != 1 || s.nox_xxx_isQuest_4D6F50() != quest || memmap.Uint32(0x5D4594, 1556160) != uint32(bool2int(quest)) {
 					t.Fatal("dedicated entry did not establish the selected host Quest mode")
 				}
 				if questFlag_1556156 || memmap.Uint32(0x5D4594, 1049688) != 0 || memmap.Uint32(0x5D4594, 1556104) != 0 || memmap.Uint32(0x5D4594, 1556164) != 0 {

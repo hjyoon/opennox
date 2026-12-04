@@ -59,12 +59,12 @@ func DrawGeneralCallback_4A2200() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_client_drawGeneralCallback_4A2200)
 }
 
-func Get_nox_game_showGameSel_4379F0() unsafe.Pointer {
+func ShowServerBrowserCallback_4379F0() unsafe.Pointer {
 	return unsafe.Pointer(C.nox_game_showGameSel_native)
 }
 
 //export nox_game_showGameSel_native
-func nox_game_showGameSel_native() int32 { return showGameSelectionAnimation() }
+func nox_game_showGameSel_native() int32 { return showServerBrowserAnimation_4379F0() }
 
 func Get_nox_game_showSelChar_4A4DB0() unsafe.Pointer {
 	return C.nox_game_showSelChar_4A4DB0

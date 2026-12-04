@@ -15,7 +15,7 @@ func updateWOLServerPosting() *byte {
 	if Get_dword_5d4594_528252() != 0 && reconnecting {
 		NetworkLogPrint("RECON: Posting server to WOL")
 	}
-	Set_nox_game_createOrJoin_815048(0)
+	SetLobbyHostSelectionActive_69B55C(0)
 	clientUIWords.wol_game_data_ready = 1
 
 	current := cliGamedataNative416590(0)

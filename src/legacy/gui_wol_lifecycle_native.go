@@ -22,7 +22,7 @@ func sub_439D00(raw *C.int, event C.int, key C.uint, action C.int) C.int {
 	win := (*nox_window)(unsafe.Pointer(raw))
 	switch event {
 	case 5:
-		if nox_xxx_wndGetID_46B0A0(win) == 10020 && Get_nox_game_createOrJoin_815048() == 1 {
+		if nox_xxx_wndGetID_46B0A0(win) == 10020 && LobbyHostSelectionActive_69B55C() == 1 {
 			sub_439D90(C.uint(uint16(key)), key>>16)
 			return 1
 		}
@@ -47,7 +47,7 @@ func sub_439D90(x, y C.uint) C.int {
 	if result == 0 {
 		return result
 	}
-	region := uintptr(87528 + 8*Get_dword_587000_87412())
+	region := uintptr(lobbyRegionBoundsOffset_59C5E8 + 8*LobbySelectedRegion_59C574())
 	*memmap.PtrUint16(0x5D4594, 814916) = uint16(x) + memmap.Uint16(0x587000, region) - 216
 	*memmap.PtrUint16(0x5D4594, 814918) = uint16(y) + memmap.Uint16(0x587000, region+2) - 27
 	sub_43B460()

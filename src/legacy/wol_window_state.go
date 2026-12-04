@@ -5,45 +5,48 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var wolConnectDeadline uint64
+var lobbyConnectDeadline_69B500 uint64
+
+// LobbyRefreshStartedAtOffset_69B578 is relative to the 005D4594 data segment.
+const LobbyRefreshStartedAtOffset_69B578 = 815076
 
 type wolWindowState struct {
-	root             *gui.Window
-	mapPanel         *gui.Window
+	root             *gui.Window // GAME.EXE 0069B518.
+	mapPanel         *gui.Window // GAME.EXE 0069B51C.
 	regionPanel      *gui.Window
 	filter           *gui.Window
-	heading          *gui.Window
-	serverInfo       *gui.Window
-	serverDetails    *gui.Window
+	heading          *gui.Window // GAME.EXE 0069B528.
+	serverInfo       *gui.Window // GAME.EXE 0069B52C.
+	serverDetails    *gui.Window // GAME.EXE 0069B530.
 	serverInfoButton *gui.Window
-	gameList         *gui.Window
+	gameList         *gui.Window // GAME.EXE 0069B538.
 	gameColumns      [5]*gui.Window
 }
 
 var wolWindowStorage wolWindowState
 
-func Get_dword_5d4594_815000() *gui.Window {
+func LobbyServerInfoWindow_69B52C() *gui.Window {
 	return wolWindowStorage.serverInfo
 }
 
-func Get_dword_5d4594_814996() *gui.Window {
+func LobbyBrowserHeading_69B528() *gui.Window {
 	return wolWindowStorage.heading
 }
 
-func Get_dword_5d4594_814984() *gui.Window {
+func LobbyServerMapWindow_69B51C() *gui.Window {
 	return wolWindowStorage.mapPanel
 }
 
-func Get_nox_wol_wnd_world_814980() *gui.Window {
+func LobbyBrowserWindow_69B518() *gui.Window {
 	return wolWindowStorage.root
 }
 
-func Get_dword_5d4594_815004() *gui.Window {
+func LobbyServerDetailsList_69B530() *gui.Window {
 	return wolWindowStorage.serverDetails
 }
 
-func Set_qword_5d4594_814956(v uint64) {
-	wolConnectDeadline = v
+func SetLobbyConnectDeadline_69B500(deadline uint64) {
+	lobbyConnectDeadline_69B500 = deadline
 }
 
 func wolDisconnectedNotice(id string, pending *uint32) {

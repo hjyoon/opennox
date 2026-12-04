@@ -269,7 +269,7 @@ func nox_xxx_parseGamedataBinPre_4D1630() int {
 }
 
 func startServer() bool {
-	legacy.Set_nox_game_createOrJoin_815048(1)
+	legacy.SetLobbyHostSelectionActive_69B55C(1)
 	noxflags.SetEngine(noxflags.EngineAdmin)
 	noxflags.UnsetEngine(noxflags.EngineGodMode)
 	noxflags.SetGame(noxflags.GameOnline)
@@ -336,7 +336,7 @@ type srvReg struct {
 }
 
 func nox_xxx_serverHost_43B4D0() {
-	isHost := legacy.Get_nox_game_createOrJoin_815048() != 0
+	isHost := legacy.LobbyHostSelectionActive_69B55C() != 0
 	gameLog.Println("host:", isHost)
 	if isHost {
 		// host
@@ -358,7 +358,7 @@ func nox_xxx_serverHost_43B4D0() {
 		}
 		nox_client_createSockAndJoin_43B440()
 	}
-	legacy.Sub_49FF20()
+	legacy.ClearLobbyMapGeometry_49FF20()
 	if isHost {
 		noxServer.maybeRegisterGameOnline()
 	} else {

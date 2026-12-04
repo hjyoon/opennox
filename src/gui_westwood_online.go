@@ -464,7 +464,7 @@ func backFromWestwoodOnline() {
 func openWestwoodOnlineServers() {
 	setConnectionMode_43AF50(0)
 	noxServer.Announce = true
-	if noxGameShowGameSelNative() == 0 && !noxClient.GameStateSwitch() {
+	if showServerBrowser_4379F0() == 0 && !noxClient.GameStateSwitch() {
 		noxClient.GamePopStateUntil(client.StateMainMenu)
 		showMainMenuLegacy_4A1C00()
 	}

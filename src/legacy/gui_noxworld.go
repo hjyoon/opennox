@@ -20,21 +20,21 @@ func (s *Nox_gui_server_ent_t) C() *C.nox_gui_server_ent_t {
 }
 
 //export nox_client_refreshServerList_4378B0
-func nox_client_refreshServerList_4378B0() { Nox_client_refreshServerList_4378B0() }
+func nox_client_refreshServerList_4378B0() { RefreshLobbyServerList_4378B0() }
 
 //export sub_438770_waitList
-func sub_438770_waitList() { Sub_438770_waitList() }
+func sub_438770_waitList() { CollectLobbyDiscoveryResults_438770() }
 
 //export nox_xxx_createSocketLocal_554B40
 func nox_xxx_createSocketLocal_554B40(port uint16) int32 {
-	if err := Nox_xxx_createSocketLocal(int(port)); err != nil {
+	if err := OpenLobbyDiscoverySocket_554B40(int(port)); err != nil {
 		return int32(-1)
 	}
 	return int32(0)
 }
 
 //export sub_554D10
-func sub_554D10() int32 { return int32(Sub_554D10()) }
+func sub_554D10() int32 { return int32(StopLobbyDiscovery_554D10()) }
 
 //export sub_4373A0
-func sub_4373A0() { Sub_4373A0() }
+func sub_4373A0() { BackFromServerBrowser_4373A0() }

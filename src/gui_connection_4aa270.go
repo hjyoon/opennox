@@ -186,7 +186,7 @@ func (st *connectionScreen4AA270) proc4AA4D0(_ *gui.Window, ev gui.WindowEvent) 
 				if id == 411 {
 					st.openOnline = true
 				} else {
-					st.top.AfterSlideOutCallback = legacy.Get_nox_game_showGameSel_4379F0()
+					st.top.AfterSlideOutCallback = legacy.ShowServerBrowserCallback_4379F0()
 					st.services.setMode(0)
 					st.services.selectLAN()
 				}

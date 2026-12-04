@@ -23,7 +23,7 @@ func TestSoloQuestCancellationEntryPath(t *testing.T) {
 	}
 	var entry *ast.FuncDecl
 	for _, declaration := range file.Decls {
-		if function, ok := declaration.(*ast.FuncDecl); ok && function.Name.Name == "noxGameShowGameSelNative" {
+		if function, ok := declaration.(*ast.FuncDecl); ok && function.Name.Name == "showServerBrowser_4379F0" {
 			entry = function
 			break
 		}

@@ -123,7 +123,7 @@ func nox_client_joinGame() error {
 	buf[98] = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
 
 	legacy.SetClientJoinState_43AF90(3)
-	legacy.Set_qword_5d4594_814956(platformTicks() + 20000)
+	legacy.SetLobbyConnectDeadline_69B500(platformTicks() + 20000)
 
 	addr := legacy.Nox_client_getServerAddr_43B300()
 	port := legacy.ClientGetServerPort()

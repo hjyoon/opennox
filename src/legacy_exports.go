@@ -56,10 +56,10 @@ func init() {
 	}
 	legacy.Sub_473670 = sub_473670
 	legacy.Nox_client_toggleMap_473610 = nox_client_toggleMap_473610
-	legacy.Nox_client_refreshServerList_4378B0 = nox_client_refreshServerList_4378B0
-	legacy.Sub_438770_waitList = sub_438770_waitList
-	legacy.Nox_xxx_createSocketLocal = nox_xxx_createSocketLocal
-	legacy.Sub_554D10 = sub_554D10
+	legacy.RefreshLobbyServerList_4378B0 = refreshLobbyServerList_4378B0
+	legacy.CollectLobbyDiscoveryResults_438770 = collectLobbyDiscoveryResults_438770
+	legacy.OpenLobbyDiscoverySocket_554B40 = openLobbyDiscoverySocket_554B40
+	legacy.StopLobbyDiscovery_554D10 = stopLobbyDiscovery_554D10
 	legacy.Nox_gui_menu_proc_ext = nox_gui_menu_proc_ext
 	legacy.Nox_video_setMenuOptions = nox_video_setMenuOptions
 	legacy.Nox_video_applyOptions = applyOptionsVideoMode
@@ -160,7 +160,7 @@ func init() {
 		return doDamageWalls
 	}
 	legacy.Nox_video_inFadeTransition_44E0D0 = nox_video_inFadeTransition_44E0D0
-	legacy.Sub_4373A0 = sub_4373A0
+	legacy.BackFromServerBrowser_4373A0 = backFromServerBrowser_4373A0
 	legacy.Sub_43EA20 = sub_43EA20
 	legacy.Sub_43E9F0 = sub_43E9F0
 	legacy.Sub_43E940 = sub_43E940
@@ -214,7 +214,7 @@ func init() {
 	legacy.FinishMainMenuSlideOut_4A1D80 = finishMainMenuSlideOut_4A1D80
 	legacy.SetMainMenuLoadingTextHidden_4A24C0 = setMainMenuLoadingTextHiddenLegacy_4A24C0
 	legacy.ShowMainMenu_4A1C00 = showMainMenuLegacy_4A1C00
-	legacy.NoxGameShowGameSelNative = noxGameShowGameSelNative
+	legacy.ShowServerBrowser_4379F0 = showServerBrowser_4379F0
 	legacy.NoxGameShowOptionsNative = noxGameShowOptionsNative
 	legacy.SetMenuAnimationState_43BE40 = setMenuAnimationState_43BE40
 	legacy.MenuAnimationState_43BE30 = menuAnimationState_43BE30

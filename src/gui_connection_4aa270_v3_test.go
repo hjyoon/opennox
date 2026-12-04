@@ -39,7 +39,7 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 	oldAnim, oldSpeed := gui.AnimGlobalState(), gui.AnimSpeed
 	oldFlags := noxflags.GetGame()
 	oldMode, oldWOL := connectionMode_59C56C, legacy.InternetGameFlag_85B7B0()
-	oldNext := legacy.NoxGameShowGameSelNative
+	oldNext := legacy.ShowServerBrowser_4379F0
 	if oldOwner != nil || gui.FindAnimForStateID(connectionState4AA270) != nil {
 		t.Fatal("connection fixture must not replace a live owner")
 	}
@@ -94,7 +94,7 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 			}
 		},
 	}
-	legacy.NoxGameShowGameSelNative = func() int {
+	legacy.ShowServerBrowser_4379F0 = func() int {
 		f.next++
 		if winConnection4AA270 != nil || gui.FindAnimForStateID(connectionState4AA270) != nil || !f.root.Flags.Has(gui.StatusDestroyed) {
 			t.Error("next C callback ran before both animations and root were released")
@@ -107,7 +107,7 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 			winConnection4AA270 = nil
 		}
 		f.g.DestroyAll()
-		legacy.NoxGameShowGameSelNative = oldNext
+		legacy.ShowServerBrowser_4379F0 = oldNext
 		setConnectionMode_43AF50(int(oldMode))
 		legacy.SetInternetGameFlag_85B7B0(oldWOL)
 		noxflags.UnsetGame(noxflags.GetGame())
@@ -272,7 +272,7 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 					}
 				} else {
 					mode = 0
-					if st.openOnline || st.top.AfterSlideOutCallback != legacy.Get_nox_game_showGameSel_4379F0() || !reflect.DeepEqual(f.routes, []string{"LAN"}) {
+					if st.openOnline || st.top.AfterSlideOutCallback != legacy.ShowServerBrowserCallback_4379F0() || !reflect.DeepEqual(f.routes, []string{"LAN"}) {
 						t.Fatal("LAN should queue the native browser")
 					}
 				}
@@ -382,7 +382,7 @@ func TestConnectionSelector4AA270NativeStartAndBackCallbacks(t *testing.T) {
 	for range 12 {
 		gui.AnimTick()
 	}
-	st.top.AfterSlideOutCallback = legacy.Get_nox_game_showGameSel_4379F0()
+	st.top.AfterSlideOutCallback = legacy.ShowServerBrowserCallback_4379F0()
 	if st.top.StartSlideOut() != 1 {
 		t.Fatal("native out-start C callback failed")
 	}

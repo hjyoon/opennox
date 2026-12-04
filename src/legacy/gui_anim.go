@@ -22,7 +22,7 @@ func init() {
 	registerAnimationProc(GetNoxGameShowConnection4AA270(), nox_game_showConnection_4AA270_native)
 	registerAnimationProc(GetConnectionOutStart4AA450(), nox_connection_outStart_4AA450_native)
 	registerAnimationProc(GetConnectionOutDone4AA490(), nox_connection_outDone_4AA490_native)
-	registerAnimationProc(Get_nox_game_showGameSel_4379F0(), nox_game_showGameSel_native)
+	registerAnimationProc(ShowServerBrowserCallback_4379F0(), nox_game_showGameSel_native)
 	registerAnimationProc(Get_nox_game_showSelChar_4A4DB0(), nox_game_showSelChar_4A4DB0)
 	registerAnimationProc(GetCharacterSelectionSlideOutCallback_4A50A0(), sub_4A50A0)
 	registerAnimationProc(GetCharacterSelectionSlideOutDoneCallback_4A50D0(), sub_4A50D0)

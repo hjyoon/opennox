@@ -98,16 +98,16 @@ func wolAppendLANRow(record *Nox_gui_server_ent_t) {
 
 func wolCreateMapRow(record *Nox_gui_server_ent_t) *gui.Window {
 	draw := gui.WindowData{Style: 257, Window: wolWindowStorage.root}
-	region := Get_dword_587000_87412()
+	region := LobbySelectedRegion_59C574()
 	if region == -1 {
-		region = Sub_437860(int(record.MapX), int(record.MapY))
-		offset := uintptr(87528 + 8*region)
+		region = LobbyMapRegionAt_437860(int(record.MapX), int(record.MapY))
+		offset := uintptr(lobbyRegionBoundsOffset_59C5E8 + 8*region)
 		record.MapX = (record.MapX - memmap.Int16(0x587000, offset)) >> 1
 		record.MapY = (record.MapY - memmap.Int16(0x587000, offset+2)) >> 1
 		parent := legacyWindowChildByID(wolWindowStorage.regionPanel, int32(region+10054))
 		return NewButtonOrCheckbox(parent, 1185, int(record.MapX)-5, int(record.MapY)-5, 10, 10, &draw)
 	}
-	offset := uintptr(87528 + 8*region)
+	offset := uintptr(lobbyRegionBoundsOffset_59C5E8 + 8*region)
 	record.MapX -= memmap.Int16(0x587000, offset)
 	record.MapY -= memmap.Int16(0x587000, offset+2)
 	return NewButtonOrCheckbox(wolWindowStorage.mapPanel, 1192, int(record.MapX)-10, int(record.MapY)-10, 20, 20, &draw)
@@ -130,7 +130,7 @@ func updateWOLMapRowIcon(record *Nox_gui_server_ent_t) int32 {
 	for tier < 2 && record.PingVal > memmap.Int32(0x587000, 87484+4*uintptr(tier)) {
 		tier++
 	}
-	small := bool2int(Get_dword_587000_87412() == -1)
+	small := bool2int(LobbySelectedRegion_59C574() == -1)
 	images := wolServerIcons[small][tier]
 	draw := row.DrawData()
 	draw.SetBackgroundImage(images[0])
@@ -140,7 +140,7 @@ func updateWOLMapRowIcon(record *Nox_gui_server_ent_t) int32 {
 }
 
 func addWOLServerRow(record *Nox_gui_server_ent_t) {
-	if Get_dword_587000_87408() != 0 {
+	if LobbyListMode_59C570() != 0 {
 		wolAppendLANRow(record)
 		return
 	}

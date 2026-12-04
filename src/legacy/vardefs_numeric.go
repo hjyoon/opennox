@@ -10,8 +10,8 @@ var legacyWords = struct {
 	dword_587000_183456                               legacyUint32
 	dword_587000_183460                               legacyUint32
 	dword_587000_237036                               legacyUint32
-	dword_587000_87408                                legacyUint32
-	dword_587000_87412                                legacyInt32
+	lobbyListMode_59C570                              legacyUint32
+	lobbySelectedRegion_59C574                        legacyInt32
 	dword_5d4594_1045460                              legacyUint32
 	dword_5d4594_1045640                              legacyUint32
 	dword_5d4594_1047548                              legacyUint32
@@ -48,7 +48,7 @@ var legacyWords = struct {
 	dword_5d4594_1301812                              legacyUint32
 	dword_5d4594_1301816                              legacyUint32
 	orbRayType_712C9C                                 legacyUint32
-	dword_5d4594_1305788                              legacyUint32
+	lobbyMapGeometryLoaded_713250                     legacyUint32
 	dword_5d4594_1313532                              legacyUint32
 	dword_5d4594_1313536                              legacyUint32
 	dword_5d4594_1313540                              legacyUint32
@@ -122,8 +122,8 @@ var legacyWords = struct {
 	dword_5d4594_531652                   legacyUint32
 	dword_5d4594_531656                   legacyUint32
 	dword_5d4594_811904                   legacyUint32
-	dword_5d4594_815056                   legacyUint32
-	dword_5d4594_815104                   legacyInt32
+	lobbyServerInfoOpen_69B564            legacyUint32
+	lobbyRefreshDeferred_69B594           legacyInt32
 	dword_5d4594_816444                   legacyUint32
 	dword_5d4594_823776                   legacyUint32
 	dword_5d4594_830272                   legacyUint32
@@ -134,7 +134,7 @@ var legacyWords = struct {
 	serverConnectionType_5D53A0           legacyUint32
 	nox_server_sanctuaryHelp_54276        legacyUint32
 	nox_server_sendMotd_108752            legacyUint32
-	nox_wol_server_result_cnt_815088      legacyUint32
+	lobbyServerResultCount_69B584         legacyUint32
 	lightningMaxSubdivisions_5B2828       legacyUint32
 	nox_xxx_normalWndBits_587000_172880   legacyUint32
 	nox_xxx_polygonNextAngle_587000_60356 legacyUint32
@@ -150,8 +150,8 @@ var legacyWords = struct {
 	dword_587000_183456:                   0x67,
 	dword_587000_183460:                   0x26,
 	dword_587000_237036:                   0x1,
-	dword_587000_87408:                    0x1,
-	dword_587000_87412:                    -1,
+	lobbyListMode_59C570:                  0x1,
+	lobbySelectedRegion_59C574:            -1,
 	nox_server_sanctuaryHelp_54276:        0x1,
 	nox_server_sendMotd_108752:            0x1,
 	lightningMaxSubdivisions_5B2828:       0x8,

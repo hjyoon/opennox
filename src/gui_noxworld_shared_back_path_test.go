@@ -11,7 +11,7 @@ import (
 )
 
 // The unchanged shared MainBG Escape handler and C noxworld controller both
-// enter sub_4373A0. A live native owner must use its own cleanup before the
+// enter backFromServerBrowser_4373A0. A live native owner uses its cleanup before the
 // original Back function can dereference the unused legacy window globals.
 // This is source-wiring coverage; real-key headless checks verify the route.
 func TestNoxWorldSharedBackEntryPath(t *testing.T) {
@@ -24,7 +24,7 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 	for _, declaration := range file.Decls {
 		if function, ok := declaration.(*ast.FuncDecl); ok {
 			switch function.Name.Name {
-			case "sub_4373A0":
+			case "backFromServerBrowser_4373A0":
 				entry = function
 			case "closeNoxWorldToPreviousMenu":
 				closeBrowser = function
@@ -88,9 +88,9 @@ func TestNoxWorldSharedBackEntryPath(t *testing.T) {
 	t.Run("legacy info and create branches retained", func(t *testing.T) {
 		body := compact(entry.Body)
 		for _, original := range []string{
-			"legacy.Get_dword_5d4594_815000()",
-			"legacy.Get_nox_game_createOrJoin_815048()==1",
-			"legacy.Sub_4375C0(1)",
+			"legacy.LobbyServerInfoWindow_69B52C()",
+			"legacy.LobbyHostSelectionActive_69B55C()==1",
+			"legacy.SetLobbyMapMarkersEnabled_4375C0(1)",
 			"c.returnToPreviousMenu_43C1E0()",
 		} {
 			if !strings.Contains(body, original) {

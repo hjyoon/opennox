@@ -81,7 +81,7 @@ func wolWorldTrigger(event int32, senderID int32) {
 }
 
 func wolShowExistingWorld() {
-	Set_dword_5d4594_815044(0)
+	SetLobbyJoinPending_69B558(0)
 	anim := legacyPointers.wolWindowAnimation
 	anim.state = C.NOX_GUI_ANIM_IN
 	anim.fnc_done_out = (*[0]byte)(C.sub_438330)
@@ -90,10 +90,10 @@ func wolShowExistingWorld() {
 	nox_window_set_hidden(wolWindows.root, 0)
 	nox_window_set_hidden(wolWindows.serverInfo, 0)
 	nox_xxx_wnd_46ABB0_go(wolWindows.mapPanel, 1)
-	if Get_nox_game_createOrJoin_815048() != 0 {
+	if LobbyHostSelectionActive_69B55C() != 0 {
 		sub_4375C0(0)
 	}
-	sub_46ACE0(wolWindows.root, 10047, 10051, C.int(bool2int(Get_dword_587000_87408() == 0)))
+	sub_46ACE0(wolWindows.root, 10047, 10051, C.int(bool2int(LobbyListMode_59C570() == 0)))
 	if sub_4D6FA0() == 2 {
 		wolWorldTrigger(16391, 10010)
 		wolWorldTrigger(16391, 10010)
@@ -148,14 +148,14 @@ func nox_game_showGameSel_4379F0() C.int {
 	nox_xxx_setQuest_4D6F60(0)
 	sub_4D6F80(0)
 	if !noxflags.HasGame(noxflags.GameFlag26) && sub_4D6F30() == 0 {
-		Set_nox_game_createOrJoin_815048(0)
-		Set_dword_587000_87412(-1)
+		SetLobbyHostSelectionActive_69B55C(0)
+		SetLobbySelectedRegion_59C574(-1)
 	}
-	clear(memmap.PtrT[[3]uint32](0x5D4594, 815076)[:])
+	clear(memmap.PtrT[[3]uint32](0x5D4594, LobbyRefreshStartedAtOffset_69B578)[:])
 	nox_game_addStateCode_43BDD0(10000)
 	sub_4A24C0(1)
 	sub_4A1BE0(0)
-	if Get_dword_587000_87412() != -1 {
+	if LobbySelectedRegion_59C574() != -1 {
 		sub_49FDB0(0)
 	}
 	if wolWindows.root != nil {
@@ -179,7 +179,7 @@ func nox_game_showGameSel_4379F0() C.int {
 	anim.field_12 = (*[0]byte)(C.sub_438370)
 	anim.fnc_done_out = (*[0]byte)(C.sub_438330)
 	wolBindWorldControls(root)
-	Set_dword_587000_87412(0)
+	SetLobbySelectedRegion_59C574(0)
 	nox_window_set_hidden(wolWindows.regionPanel, 1)
 	wolSetHeading(wolWindows.heading, wolWindowString("JoinServer", 2517))
 	sub_46ACE0(wolWindows.mapPanel, 10620, 10631, 1)
@@ -193,16 +193,16 @@ func nox_game_showGameSel_4379F0() C.int {
 	infoThumb.width, infoThumb.height = 16, 10
 	sub_438480()
 	sub_40A3C0(C.uint(nox_xxx_servGetPort_40A430()))
-	Set_nox_game_createOrJoin_815048(0)
-	Set_dword_5d4594_815044(0)
+	SetLobbyHostSelectionActive_69B55C(0)
+	SetLobbyJoinPending_69B558(0)
 	clientUIWords.wol_game_data_ready = 0
 	sub_43AF90(0)
 	SetLobbyRefreshDeadline_69B570(uint64(nox_platform_get_ticks() + 1000))
-	if Get_dword_587000_87408() == 1 {
+	if LobbyListMode_59C570() == 1 {
 		sub_4383A0()
 	}
 	nox_xxx_createSocketLocal_554B40(0)
-	Set_nox_wol_server_result_cnt_815088(0)
+	SetLobbyServerResultCount_69B584(0)
 	Nox_xxx_loadModifyers_4158C0()
 	Nox_xxx_loadLook_415D50()
 	sub_430C30_set_video_max(C.NOX_MAX_WIDTH, C.NOX_MAX_HEIGHT)
@@ -220,7 +220,7 @@ func nox_game_showGameSel_4379F0() C.int {
 	for id := int32(10054); id <= 10057; id++ {
 		nox_xxx_wndSetDrawFn_46B340(nox_xxx_wndGetChildByID_46B0C0(root, id), C.sub_438E30)
 	}
-	if Get_dword_587000_87408() == 0 {
+	if LobbyListMode_59C570() == 0 {
 		sub_46ACE0(root, 10047, 10051, 1)
 	}
 	if sub_4D6FA0() == 1 {

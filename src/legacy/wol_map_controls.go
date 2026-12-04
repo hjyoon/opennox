@@ -5,16 +5,18 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func Sub_4375C0(enabled int) {
-	count := Get_nox_wol_server_result_cnt_815088()
+const lobbyRegionBoundsOffset_59C5E8 = 87528
+
+func SetLobbyMapMarkersEnabled_4375C0(enabled int) {
+	count := LobbyServerResultCount_69B584()
 	for id := int32(10070); id <= int32(count+10069); id++ {
 		legacyWindowChildByID(wolWindowStorage.root, id).SetEnabled(int32(enabled) != 0)
 	}
 }
 
-func Sub_437860(x, y int) int {
+func LobbyMapRegionAt_437860(x, y int) int {
 	px, py := int32(x), int32(y)
-	bounds := memmap.PtrT[[4][4]int16](0x587000, 87528)
+	bounds := memmap.PtrT[[4][4]int16](0x587000, lobbyRegionBoundsOffset_59C5E8)
 	for index, rect := range bounds {
 		if int32(rect[0]) < px && px < int32(rect[2]) && int32(rect[1]) < py && py < int32(rect[3]) {
 			return index
@@ -23,19 +25,19 @@ func Sub_437860(x, y int) int {
 	return 0
 }
 
-func Sub_4379C0() {
-	if Get_dword_587000_87408() == 1 && wolWindowStorage.gameList != nil {
+func ClearLobbyServerListRows_4379C0() {
+	if LobbyListMode_59C570() == 1 && wolWindowStorage.gameList != nil {
 		wolWindowStorage.gameList.Func94(gui.AsWindowEvent(16399, 0, 0))
 	}
 }
 
-func Sub_49FF20() { clearWOLMapGeometry() }
+func ClearLobbyMapGeometry_49FF20() { clearWOLMapGeometry() }
 
 func clearWOLMapGeometry() *mapAngleRemap {
-	if legacyWords.dword_5d4594_1305788 == 0 {
+	if legacyWords.lobbyMapGeometryLoaded_713250 == 0 {
 		return nil
 	}
 	result := resetMapPolygonStorage()
-	legacyWords.dword_5d4594_1305788 = 0
+	legacyWords.lobbyMapGeometryLoaded_713250 = 0
 	return result
 }

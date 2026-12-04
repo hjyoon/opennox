@@ -440,7 +440,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 		}
 		if !hasModalDialog_44A4A0() {
 			if noxClient.GameGetStateCode() == client.StateServerList {
-				sub_4373A0()
+				backFromServerBrowser_4373A0()
 			} else if noxClient.GameGetStateCode() == westwoodOnlineState {
 				backFromWestwoodOnline()
 			} else if noxClient.GameGetStateCode() == westwoodLobbyState {

@@ -6,6 +6,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const lobbyRetryDeadlineOffset_69B510 = 814972
+
 func wolConnectionText(id string) string {
 	const source = `C:\NoxPost\src\client\shell\noxworld.c`
 	return alloc.GoString16(loadLocalizedString(id, source))
@@ -15,32 +17,32 @@ func wolWindowVisible(win *gui.Window) bool {
 	return win != nil && !win.GetFlags().IsHidden()
 }
 
-func Sub_438770() bool {
+func UpdateServerBrowserConnection_438770() bool {
 	switch ClientJoinState_43AF80() {
 	case 0:
 		listVisible := wolWindowVisible(wolWindowStorage.mapPanel) ||
 			wolWindowVisible(wolWindowStorage.regionPanel) ||
 			wolWindowVisible(wolWindowStorage.gameList)
-		if listVisible && Get_nox_game_createOrJoin_815048() == 0 && Get_dword_5d4594_815044() == 0 &&
+		if listVisible && LobbyHostSelectionActive_69B55C() == 0 && LobbyJoinPending_69B558() == 0 &&
 			Sub_43AF30() == 0 && !wolWindowVisible(wolWindowStorage.serverInfo) {
 			if uint64(uint32(PlatformTicks())) > wolRefreshDeadline {
-				Nox_client_refreshServerList_4378B0()
+				RefreshLobbyServerList_4378B0()
 			} else {
-				Sub_438770_waitList()
+				CollectLobbyDiscoveryResults_438770()
 			}
 		}
 	case 2:
 		showWOLConnectionError()
 		SetClientJoinState_43AF90(1)
 	case 3:
-		if uint64(uint32(PlatformTicks())) >= wolConnectDeadline {
+		if uint64(uint32(PlatformTicks())) >= lobbyConnectDeadline_69B500 {
 			Set_nox_client_connError_814552(8)
 			SetClientJoinState_43AF90(2)
 		}
 	case 4:
 		SetClientJoinState_43AF90(3)
 		SetModalDialogText_449E30(wolConnectionText("TestCon"))
-		Set_qword_5d4594_814956(uint64(uint32(PlatformTicks()) + 20000))
+		SetLobbyConnectDeadline_69B500(uint64(uint32(PlatformTicks()) + 20000))
 	case 5:
 		SetModalDialogTitle_449E00(wolConnectionText("Password"))
 		SetModalDialogText_449E30(wolConnectionText("PasswordRequired"))
@@ -57,9 +59,9 @@ func Sub_438770() bool {
 	case 8:
 		ticks := uint64(uint32(PlatformTicks()))
 		SetClientJoinState_43AF90(9)
-		*memmap.PtrUint64(0x5D4594, 814972) = ticks + 1000
+		*memmap.PtrUint64(0x5D4594, lobbyRetryDeadlineOffset_69B510) = ticks + 1000
 	case 9:
-		if uint64(uint32(PlatformTicks())) > memmap.Uint64(0x5D4594, 814972) {
+		if uint64(uint32(PlatformTicks())) > memmap.Uint64(0x5D4594, lobbyRetryDeadlineOffset_69B510) {
 			Nox_client_joinGame_438A90()
 		}
 	case 10:
@@ -90,7 +92,7 @@ func showWOLConnectionError() int {
 		message = ids[code]
 	}
 	SetModalDialogText_449E30(wolConnectionText(message))
-	Set_dword_5d4594_815044(0)
+	SetLobbyJoinPending_69B558(0)
 	SetModalDialogFlags_449EA0(1)
 	SetModalDialogFont_44A360(1)
 	return SetMainMenuLoadingTextHidden_4A24C0(1)

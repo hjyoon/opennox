@@ -16,7 +16,7 @@ import (
 
 //export sub_49FDB0
 func sub_49FDB0(region C.int) {
-	if legacyWords.dword_5d4594_1305788 != 0 {
+	if legacyWords.lobbyMapGeometryLoaded_713250 != 0 {
 		return
 	}
 	const base = 0x587000
@@ -34,7 +34,7 @@ func sub_49FDB0(region C.int) {
 		C.sub_4211D0(unsafe.Pointer(&polygon[0]))
 		C.sub_4214D0()
 	}
-	legacyWords.dword_5d4594_1305788 = 1
+	legacyWords.lobbyMapGeometryLoaded_713250 = 1
 }
 
 //export sub_49FF20

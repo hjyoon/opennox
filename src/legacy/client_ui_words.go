@@ -3,17 +3,17 @@ package legacy
 import "github.com/opennox/opennox/v1/legacy/common/alloc"
 
 type clientUIWordState struct {
-	wol_status                 uint32
-	pickupMouseButton_699150   uint32
-	pickupMouseDownCode_59AB84 uint32
-	wol_game_data_ready        uint32
-	create_or_join             uint32
-	network_state              uint32
-	player_gold                uint32
-	shop_active                uint32
-	shop_mode                  uint32
-	dialog_active              uint32
-	render_bubbles             uint32
+	wol_status                      uint32
+	pickupMouseButton_699150        uint32
+	pickupMouseDownCode_59AB84      uint32
+	wol_game_data_ready             uint32
+	lobbyHostSelectionActive_69B55C uint32
+	network_state                   uint32
+	player_gold                     uint32
+	shop_active                     uint32
+	shop_mode                       uint32
+	dialog_active                   uint32
+	render_bubbles                  uint32
 }
 
 var clientUIWords = func() *clientUIWordState {

@@ -9,7 +9,7 @@ import (
 // Quest selection and fresh-host resets before accepting players or commands;
 // do not initialize the graphical tubes, minimap, or character picker here.
 func (s *Server) initDedicatedHostQuest(quest bool) {
-	legacy.Set_nox_game_createOrJoin_815048(1)
+	legacy.SetLobbyHostSelectionActive_69B55C(1)
 	if quest {
 		noxflags.UnsetGame(noxflags.GameNotQuest)
 	} else {

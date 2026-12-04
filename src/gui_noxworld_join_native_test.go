@@ -111,7 +111,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		}
 	}
 	legacy.SetClientJoinState_43AF90(3)
-	legacy.Set_qword_5d4594_814956(25000)
+	legacy.SetLobbyConnectDeadline_69B500(25000)
 	switch mode {
 	case "pending":
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 3 || len(events) != 0 {
@@ -196,7 +196,7 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 			t.Fatal("retry did not run after original one-second delay")
 		}
 	case "inactive":
-		legacy.Set_dword_5d4594_815044(0)
+		legacy.SetLobbyJoinPending_69B558(0)
 		receive(netmsg.MSG_SERVER_JOIN_OK)
 		if legacy.ClientJoinState_43AF80() != 3 || noxClient.DrawFunc != nil {
 			t.Fatal("inactive join accepted late approval")

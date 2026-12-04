@@ -38,13 +38,13 @@ import (
 )
 
 var (
-	lobbyBroadcast       *net.UDPConn
-	discoverDone         = make(chan []discover.Server, 1)
-	dword_5d4594_815060  int
-	winNoxWorld          *gui.Window
-	noxWorldNative       *noxWorldNativeState
-	noxWorldSelected     *legacy.Nox_gui_server_ent_t
-	noxWorldSelectedFree func()
+	lobbyBroadcast                *net.UDPConn
+	discoverDone                  = make(chan []discover.Server, 1)
+	lobbyDiscoveryComplete_69B568 int
+	serverBrowserWindow_69B518    *gui.Window
+	noxWorldNative                *noxWorldNativeState
+	noxWorldSelected              *legacy.Nox_gui_server_ent_t
+	noxWorldSelectedFree          func()
 )
 
 const (
@@ -216,7 +216,7 @@ func noxWorldServerProtocolVersion(srv discover.Server) NoxVersion {
 
 func noxWorldClearSelectedServer() {
 	legacy.SetSelectedLobbyServer_69B3B4(nil)
-	legacy.Set_dword_5d4594_815056(0)
+	legacy.SetLobbyServerInfoOpen_69B564(0)
 	*memmap.PtrUint32(0x5D4594, 814604) = 0
 	if noxWorldSelectedFree != nil {
 		noxWorldSelectedFree()
@@ -259,7 +259,7 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 	noxWorldSelected = rec
 	noxWorldSelectedFree = freeRec
 	legacy.SetSelectedLobbyServer_69B3B4(unsafe.Pointer(rec))
-	legacy.Set_dword_5d4594_815056(1)
+	legacy.SetLobbyServerInfoOpen_69B564(1)
 	*memmap.PtrUint32(0x5D4594, 814604) = uint32(endpoint.Port())
 	clientSetServerHost(endpoint.Addr().String())
 	return nil
@@ -603,7 +603,7 @@ func (st *noxWorldNativeState) hideInfo() {
 
 func (st *noxWorldNativeState) dismissInfoOutside(mouse image.Point) {
 	info := st.info
-	if info == nil || info.GetFlags().IsHidden() || legacy.Get_dword_5d4594_815044() != 0 {
+	if info == nil || info.GetFlags().IsHidden() || legacy.LobbyJoinPending_69B558() != 0 {
 		return
 	}
 	// GAME.EXE 438C80 expands the hit area by 32 pixels on each side.
@@ -720,7 +720,7 @@ func (st *noxWorldNativeState) resumeAfterPlayerSelection() {
 	st.anim.SetState(gui.AnimIn)
 	gui.SetAnimGlobalState(gui.AnimIn)
 	noxWorldClearSelectedServer()
-	legacy.Set_nox_game_createOrJoin_815048(0)
+	legacy.SetLobbyHostSelectionActive_69B55C(0)
 	noxServer.nox_xxx_setQuest_4D6F60(0)
 	legacy.Sub_4D6F80(0)
 	noxServer.SetUpdateFunc2(noxWorldPoll)
@@ -781,7 +781,7 @@ func (st *noxWorldNativeState) autoRefreshDue(now uint64) bool {
 	return st.nextRefresh != 0 && now > st.nextRefresh && st.cancel == nil && !st.refreshDeferred &&
 		!st.root.GetFlags().IsHidden() && st.list != nil && !st.list.GetFlags().IsHidden() &&
 		(st.info == nil || st.info.GetFlags().IsHidden()) &&
-		legacy.Get_nox_game_createOrJoin_815048() == 0 && legacy.Get_dword_5d4594_815044() == 0
+		legacy.LobbyHostSelectionActive_69B55C() == 0 && legacy.LobbyJoinPending_69B558() == 0
 }
 
 func (st *noxWorldNativeState) closeRefreshDialog() {
@@ -879,9 +879,9 @@ func closeNoxWorldNativeState() {
 
 func leaveNoxWorldForPlayerSelection() {
 	closeNoxWorldNativeState()
-	if winNoxWorld != nil {
-		winNoxWorld.Destroy()
-		winNoxWorld = nil
+	if serverBrowserWindow_69B518 != nil {
+		serverBrowserWindow_69B518.Destroy()
+		serverBrowserWindow_69B518 = nil
 	}
 }
 
@@ -910,7 +910,7 @@ func (st *noxWorldNativeState) slideToPlayerSelection(quest bool) error {
 	st.suspendForPlayerSelection()
 	if err := showNoxWorldPlayerSelection(quest); err != nil {
 		noxClient.GamePopState()
-		noxGameShowGameSelNative()
+		showServerBrowser_4379F0()
 		return err
 	}
 	return nil
@@ -927,8 +927,8 @@ func (st *noxWorldNativeState) beginHost(quest, drawCursor bool) error {
 		return nil
 	}
 	noxWorldClearSelectedServer()
-	legacy.Set_nox_game_createOrJoin_815048(plan.createOrJoin)
-	legacy.Set_dword_587000_87412(plan.mapIndex)
+	legacy.SetLobbyHostSelectionActive_69B55C(plan.createOrJoin)
+	legacy.SetLobbySelectedRegion_59C574(plan.mapIndex)
 	nox_client_setMousePos_430B10(plan.mouse.X, plan.mouse.Y)
 	if plan.flags.Has(noxflags.GameOnline) {
 		noxflags.SetGame(noxflags.GameOnline)
@@ -956,12 +956,12 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 	if err := noxWorldSetSelectedServer(srv); err != nil {
 		return err
 	}
-	if err := nox_xxx_createSocketLocal(0); err != nil {
+	if err := openLobbyDiscoverySocket_554B40(0); err != nil {
 		noxWorldClearSelectedServer()
 		return fmt.Errorf("create join socket: %w", err)
 	}
 
-	legacy.Set_nox_game_createOrJoin_815048(0)
+	legacy.SetLobbyHostSelectionActive_69B55C(0)
 	noxflags.SetGame(noxflags.GameOnline)
 	// The local Client role is independent of hosting: CONNECT_RESULT_OK
 	// needs it to initialize things and rendering before the remote map.
@@ -986,7 +986,7 @@ func (st *noxWorldNativeState) beginNoxWorldJoin(srv discover.Server) error {
 // noxGameShowGameSelNative owns the Nox World window through native pointers.
 // The original controller stores most child windows in 32-bit integer globals,
 // which truncates their addresses on 64-bit hosts before the first frame.
-func noxGameShowGameSelNative() int {
+func showServerBrowser_4379F0() int {
 	// GAME.EXE 4379F0 handles request 2 by exiting Solo Quest setup.
 	if memmap.Uint32(0x5D4594, 1556104) == 2 {
 		noxServer.nox_xxx_setQuest_4D6F60(0)
@@ -995,10 +995,10 @@ func noxGameShowGameSelNative() int {
 		return 1
 	}
 
-	legacy.Set_dword_5d4594_815044(0)
+	legacy.SetLobbyJoinPending_69B558(0)
 	legacy.SetClientJoinState_43AF90(0)
-	if winNoxWorld != nil && !winNoxWorld.GetFlags().Has(gui.StatusDestroyed) {
-		winNoxWorld.ShowModal()
+	if serverBrowserWindow_69B518 != nil && !serverBrowserWindow_69B518.GetFlags().Has(gui.StatusDestroyed) {
+		serverBrowserWindow_69B518.ShowModal()
 		if st := noxWorldNative; st == nil || st.anim == nil {
 			gui.SetAnimGlobalState(gui.AnimInDone)
 		} else if state := st.anim.State(); state == gui.AnimOut || state == gui.AnimOutDone {
@@ -1011,25 +1011,25 @@ func noxGameShowGameSelNative() int {
 	if win == nil {
 		return 0
 	}
-	winNoxWorld = win
+	serverBrowserWindow_69B518 = win
 	win.SetFunc93(noxWorldWindowProc)
 	if win.ShowModal() != 0 {
 		win.Destroy()
-		winNoxWorld = nil
+		serverBrowserWindow_69B518 = nil
 		return 0
 	}
 	noxWorldNative = newNoxWorldNativeState(win)
 	if noxWorldNative == nil {
 		noxClient.Log.Error("cannot initialize native Nox World controls")
 		win.Destroy()
-		winNoxWorld = nil
+		serverBrowserWindow_69B518 = nil
 		return 0
 	}
 	st := noxWorldNative
 	win.AddCleanup(func() {
 		if noxWorldNative == st {
 			closeNoxWorldNativeState()
-			winNoxWorld = nil
+			serverBrowserWindow_69B518 = nil
 		}
 	})
 	noxWorldNative.online = noxServer.Announce
@@ -1042,12 +1042,12 @@ func noxGameShowGameSelNative() int {
 		}
 	}
 	noxWorldClearSelectedServer()
-	legacy.Set_nox_game_createOrJoin_815048(0)
-	if err := nox_xxx_createSocketLocal(0); err != nil {
+	legacy.SetLobbyHostSelectionActive_69B55C(0)
+	if err := openLobbyDiscoverySocket_554B40(0); err != nil {
 		noxClient.Log.Error("cannot create Nox World socket", "err", err)
 		closeNoxWorldNativeState()
 		win.Destroy()
-		winNoxWorld = nil
+		serverBrowserWindow_69B518 = nil
 		return 0
 	}
 	noxServer.SetUpdateFunc2(noxWorldPoll)
@@ -1125,7 +1125,7 @@ func noxWorldWindowProc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			closeNoxWorldToPreviousMenu()
 		case 10006: // Refresh
 			if noxWorldNative != nil {
-				legacy.Set_nox_game_createOrJoin_815048(0)
+				legacy.SetLobbyHostSelectionActive_69B55C(0)
 				noxWorldNative.startRefresh()
 			}
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
@@ -1189,17 +1189,17 @@ func closeNoxWorldToPreviousMenu() {
 		}
 	}
 	closeNoxWorldNativeState()
-	legacy.Set_dword_5d4594_815044(0)
+	legacy.SetLobbyJoinPending_69B558(0)
 	legacy.SetClientJoinState_43AF90(0)
-	if winNoxWorld != nil {
-		winNoxWorld.Destroy()
-		winNoxWorld = nil
+	if serverBrowserWindow_69B518 != nil {
+		serverBrowserWindow_69B518.Destroy()
+		serverBrowserWindow_69B518 = nil
 	}
 	if noxClient.GameGetStateCode() == client.StateServerList {
 		noxClient.GamePopState()
 	}
 	noxWorldClearSelectedServer()
-	sub_554D10()
+	stopLobbyDiscovery_554D10()
 	// GAME.EXE keeps the MainBG loading label hidden on a menu return.
 	setMainMenuLoadingTextHidden_4A24C0(true)
 	setOptionsBackEnabled_4A1BE0(1)
@@ -1293,69 +1293,69 @@ func onLobbyServerPacket(log *slog.Logger, addr string, port int, name string, p
 	*/
 }
 
-func nox_client_refreshServerList_4378B0() {
+func refreshLobbyServerList_4378B0() {
 	if hasModalDialog_44A4A0() {
-		legacy.Set_dword_5d4594_815104(1)
+		legacy.SetLobbyRefreshDeferred_69B594(1)
 		return
 	}
 
-	*memmap.PtrUint64(0x5D4594, 815076) = platformTicks()
-	dword_5d4594_815060 = 0
-	legacy.Sub_4379C0()
-	legacy.Get_dword_5d4594_815004().Func94(gui.AsWindowEvent(0x400F, 0, 0))
+	*memmap.PtrUint64(0x5D4594, legacy.LobbyRefreshStartedAtOffset_69B578) = platformTicks()
+	lobbyDiscoveryComplete_69B568 = 0
+	legacy.ClearLobbyServerListRows_4379C0()
+	legacy.LobbyServerDetailsList_69B530().Func94(gui.AsWindowEvent(0x400F, 0, 0))
 	legacy.ClearLobbyServerList_49FFA0(1)
-	legacy.Set_nox_wol_server_result_cnt_815088(0)
+	legacy.SetLobbyServerResultCount_69B584(0)
 
 	ctx := context.Background()
-	winNewDialogID(legacy.Get_nox_wol_wnd_world_814980(), "Wolchat.c:PleaseWait", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
+	winNewDialogID(legacy.LobbyBrowserWindow_69B518(), "Wolchat.c:PleaseWait", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
 	noxServer.NetStr.Responded = false
 	go discoverAndPingServers(ctx, noxClient.Log)
-	legacy.Set_dword_5d4594_815104(0)
+	legacy.SetLobbyRefreshDeferred_69B594(0)
 	legacy.SetLobbyRefreshDeadline_69B570(
 		// next auto-refresh
-		*memmap.PtrUint64(0x5D4594, 815076) + noxWorldRefreshInterval)
+		*memmap.PtrUint64(0x5D4594, legacy.LobbyRefreshStartedAtOffset_69B578) + noxWorldRefreshInterval)
 }
 
-func sub_438770_waitList() {
-	if dword_5d4594_815060 != 0 {
+func collectLobbyDiscoveryResults_438770() {
+	if lobbyDiscoveryComplete_69B568 != 0 {
 		return
 	}
 	log := noxlog.WithSystem(noxClient.Log, "discover")
 	timer := time.NewTimer(10 * time.Millisecond)
 	defer timer.Stop()
-	var list []discover.Server
+	var results []discover.Server
 	select {
 	case <-timer.C:
 		return
-	case list = <-discoverDone:
+	case results = <-discoverDone:
 	}
-	for _, g := range list {
+	for _, result := range results {
 		level := 0
-		if g.Quest != nil {
-			level = g.Quest.Stage
+		if result.Quest != nil {
+			level = result.Quest.Stage
 		}
 		var status byte
-		switch g.Access {
+		switch result.Access {
 		case lobby.AccessClosed:
 			status |= 0x10
 		case lobby.AccessPassword:
 			status |= 0x20
 		}
 		clientOnLobbyServer(log, &LobbyServerInfo{
-			Server:  g,
-			Flags:   gameModeToFlags(g.Mode),
+			Server:  result,
+			Flags:   gameModeToFlags(result.Mode),
 			Status:  status,
 			Level:   uint16(level),
-			Version: uint32(noxWorldServerProtocolVersion(g)),
+			Version: uint32(noxWorldServerProtocolVersion(result)),
 		})
 	}
 	dismissActiveDialog_44A400()
-	legacy.Sub_4379C0()
+	legacy.ClearLobbyServerListRows_4379C0()
 	legacy.RefreshLobbyMapRows_4A0360()
-	dword_5d4594_815060 = 1
+	lobbyDiscoveryComplete_69B568 = 1
 }
 
-func nox_xxx_createSocketLocal(port int) error {
+func openLobbyDiscoverySocket_554B40(port int) error {
 	if lobbyBroadcast != nil {
 		return nil
 	}
@@ -1369,7 +1369,7 @@ func nox_xxx_createSocketLocal(port int) error {
 	return nil
 }
 
-func sub_554D10() int {
+func stopLobbyDiscovery_554D10() int {
 	if lobbyBroadcast != nil {
 		_ = lobbyBroadcast.Close()
 		lobbyBroadcast = nil
@@ -1381,7 +1381,7 @@ func sub_554D10() int {
 func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	log = noxlog.WithSystem(log, "discover")
 	log.Info("server response", "info", info)
-	if legacy.Get_nox_wol_server_result_cnt_815088() >= 2500 || legacy.Get_dword_5d4594_815044() != 0 || dword_5d4594_815060 != 0 {
+	if legacy.LobbyServerResultCount_69B584() >= 2500 || legacy.LobbyJoinPending_69B558() != 0 || lobbyDiscoveryComplete_69B568 != 0 {
 		log.Warn("ignoring server: don't need more results", "addr", info.Address)
 		return 0
 	}
@@ -1425,10 +1425,10 @@ func clientOnLobbyServer(log *slog.Logger, info *LobbyServerInfo) int {
 	srv.SetFlags(noxflags.GameFlag(info.Flags))
 	srv.SetQuestLevel(info.Level)
 	srv.Field_42 = 0
-	if legacy.Get_dword_587000_87412() == -1 || legacy.Sub_437860(int(srv.MapX), int(srv.MapY)) == legacy.Get_dword_587000_87412() {
+	if legacy.LobbySelectedRegion_59C574() == -1 || legacy.LobbyMapRegionAt_437860(int(srv.MapX), int(srv.MapY)) == legacy.LobbySelectedRegion_59C574() {
 		if legacy.Nox_xxx_checkSomeFlagsOnJoin_4899C0(srv) != 0 {
 			srv.SetAddr(info.Address)
-			srv.ResultIndex = uint32(legacy.Get_nox_wol_server_result_cnt_815088())
+			srv.ResultIndex = uint32(legacy.LobbyServerResultCount_69B584())
 			srv.LegacyRowPointer = 0
 			srv.SetPort(uint16(info.Port))
 			srv.SetServerName(info.Name)
@@ -1519,7 +1519,7 @@ func nox_client_setConnError_43AFA0(err noxnet.ConnectError) {
 	legacy.SetClientJoinState_43AF90(2)
 }
 
-func sub_4373A0() {
+func backFromServerBrowser_4373A0() {
 	// GAME.EXE routes the shared MainBG Escape key here. Native browser
 	// windows have their own owner, not the old C controller globals.
 	if noxWorldNative != nil {
@@ -1528,35 +1528,35 @@ func sub_4373A0() {
 	}
 
 	c := noxClient
-	if win := legacy.Get_dword_5d4594_815000(); !win.GetFlags().IsHidden() {
-		win.Hide()
-		legacy.Set_dword_5d4594_815056(0)
-		win.StackPop()
-		legacy.Get_nox_wol_wnd_world_814980().Focus()
+	if serverInfo := legacy.LobbyServerInfoWindow_69B52C(); !serverInfo.GetFlags().IsHidden() {
+		serverInfo.Hide()
+		legacy.SetLobbyServerInfoOpen_69B564(0)
+		serverInfo.StackPop()
+		legacy.LobbyBrowserWindow_69B518().Focus()
 	}
-	if legacy.Get_dword_587000_87408() == 1 || legacy.Get_dword_587000_87412() == -1 {
-		if legacy.Get_nox_game_createOrJoin_815048() == 1 {
-			legacy.Set_nox_game_createOrJoin_815048(0)
+	if legacy.LobbyListMode_59C570() == 1 || legacy.LobbySelectedRegion_59C574() == -1 {
+		if legacy.LobbyHostSelectionActive_69B55C() == 1 {
+			legacy.SetLobbyHostSelectionActive_69B55C(0)
 			c.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
-			v2 := c.Strings().GetStringInFile("ChooseArea", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
-			legacy.Get_dword_5d4594_814996().Func94(&gui.StaticTextSetText{Str: v2})
+			heading := c.Strings().GetStringInFile("ChooseArea", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
+			legacy.LobbyBrowserHeading_69B528().Func94(&gui.StaticTextSetText{Str: heading})
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 		} else {
 			c.returnToPreviousMenu_43C1E0()
-			legacy.Sub_49FF20()
+			legacy.ClearLobbyMapGeometry_49FF20()
 			setOptionsBackEnabled_4A1BE0(1)
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 		}
-	} else if legacy.Get_nox_game_createOrJoin_815048() == 1 {
-		legacy.Set_nox_game_createOrJoin_815048(0)
+	} else if legacy.LobbyHostSelectionActive_69B55C() == 1 {
+		legacy.SetLobbyHostSelectionActive_69B55C(0)
 		c.SetMouseBounds(image.Rect(0, 0, nox_win_width-1, nox_win_height-1))
-		legacy.Get_dword_5d4594_814984().Capture(false)
-		legacy.Sub_4375C0(1)
-		v0 := c.Strings().GetStringInFile("JoinServer", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
-		legacy.Get_dword_5d4594_814996().Func94(&gui.StaticTextSetText{Str: v0})
+		legacy.LobbyServerMapWindow_69B51C().Capture(false)
+		legacy.SetLobbyMapMarkersEnabled_4375C0(1)
+		heading := c.Strings().GetStringInFile("JoinServer", "C:\\NoxPost\\src\\client\\shell\\noxworld.c")
+		legacy.LobbyBrowserHeading_69B528().Func94(&gui.StaticTextSetText{Str: heading})
 		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 	} else {
-		legacy.Sub_49FF20()
+		legacy.ClearLobbyMapGeometry_49FF20()
 		c.returnToPreviousMenu_43C1E0()
 	}
 }

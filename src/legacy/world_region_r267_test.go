@@ -129,7 +129,7 @@ func TestWorldRegion437860LiveCgoR267(t *testing.T) {
 			}
 			declared := bytes.Clone(data)
 			for _, test := range row.Cases {
-				if got := Sub_437860(int(test[0]), int(test[1])); got != int(test[2]) {
+				if got := LobbyMapRegionAt_437860(int(test[0]), int(test[1])); got != int(test[2]) {
 					t.Fatalf("region(%d,%d)=%d, GAME.EXE=%d", test[0], test[1], got, test[2])
 				}
 			}

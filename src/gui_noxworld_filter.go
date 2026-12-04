@@ -12,7 +12,7 @@ func (st *noxWorldNativeState) setFilterVisible(show bool) {
 	if show && st.filter == nil {
 		return
 	}
-	legacy.Set_nox_game_createOrJoin_815048(0)
+	legacy.SetLobbyHostSelectionActive_69B55C(0)
 	st.clearSelection()
 	st.list.SetHidden(show)
 	for id := uint(10006); id <= 10007; id++ {

@@ -49,14 +49,14 @@ var (
 	SetMenuAnimationState_43BE40             func(state int)
 	MenuAnimationState_43BE30                func() int
 	HandleMenuEscape_4A18E0                  func(window *gui.Window, event, first, second int) int
-	NoxGameShowGameSelNative                 func() int
+	ShowServerBrowser_4379F0                 func() int
 	Sub_473670                               func() int
 	Nox_client_toggleMap_473610              func() int
-	Nox_client_refreshServerList_4378B0      func()
-	Sub_438770_waitList                      func()
-	Nox_xxx_createSocketLocal                func(port int) error
-	Sub_554D10                               func() int
-	Sub_4373A0                               func()
+	RefreshLobbyServerList_4378B0            func()
+	CollectLobbyDiscoveryResults_438770      func()
+	OpenLobbyDiscoverySocket_554B40          func(port int) error
+	StopLobbyDiscovery_554D10                func() int
+	BackFromServerBrowser_4373A0             func()
 	Nox_video_setMenuOptions                 func(win *gui.Window)
 	Nox_video_applyOptions                   func()
 	Nox_gui_menu_proc_ext                    func(id int) int

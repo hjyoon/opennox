@@ -19,7 +19,7 @@ import (
 func sub_438C80(win *nox_window, draw *C.nox_window_data) C.int {
 	mouse := nox_client_getMousePos_4309F0()
 	popup := wolWindows.serverInfo
-	if popup != nil && wndIsShown_nox_xxx_wndIsShown_46ACC0(popup) == 0 && Get_dword_5d4594_815044() == 0 {
+	if popup != nil && wndIsShown_nox_xxx_wndIsShown_46ACC0(popup) == 0 && LobbyJoinPending_69B558() == 0 {
 		w := asWindow(popup)
 		margin := image.Pt(32, 32)
 		origin := w.GlobalPos()
@@ -29,7 +29,7 @@ func sub_438C80(win *nox_window, draw *C.nox_window_data) C.int {
 		if x < lo.X || x > hi.X || y < lo.Y || y > hi.Y {
 			nox_window_set_hidden(wolWindows.serverInfo, 1)
 			nox_window_call_field_94_fnc(wolWindows.gameList, 16403, ^uintptr(0), 0, nil, 0)
-			Set_dword_5d4594_815056(0)
+			SetLobbyServerInfoOpen_69B564(0)
 			nox_xxx_wnd_46C6E0(wolWindows.serverInfo)
 			nox_xxx_windowFocus_46B500(wolWindows.root)
 		}
@@ -38,7 +38,7 @@ func sub_438C80(win *nox_window, draw *C.nox_window_data) C.int {
 		sub_4A2890()
 		nox_xxx_windowFocus_46B500(wolWindows.root)
 	}
-	if Get_nox_game_createOrJoin_815048() != 0 && sub_438DD0(C.uint(mouse.x), C.uint(mouse.y)) != 0 {
+	if LobbyHostSelectionActive_69B55C() != 0 && sub_438DD0(C.uint(mouse.x), C.uint(mouse.y)) != 0 {
 		C.nox_client_setCursorType_477610(9)
 	} else if C.sub_44A4A0() == 0 {
 		C.nox_client_setCursorType_477610(0)
@@ -48,7 +48,7 @@ func sub_438C80(win *nox_window, draw *C.nox_window_data) C.int {
 
 //export sub_438DD0
 func sub_438DD0(x, y C.uint) C.int {
-	if Get_dword_587000_87412() == -1 {
+	if LobbySelectedRegion_59C574() == -1 {
 		return C.int(bool2int(x > 216 && x < 600 && y > 27 && y < 451))
 	}
 	return C.int(bool2int(x > 226 && x < 590 && y > 37 && y < 441))
@@ -99,7 +99,7 @@ func sub_439050(win *nox_window, event C.uint, arg, arg2 C.uintptr_t) C.int {
 		id := nox_xxx_wndGetID_46B0A0((*nox_window)(unsafe.Pointer(uintptr(arg))))
 		if id >= 10038 && id <= 10042 {
 			wolGameColumnsSend(16403, uintptr(arg2), 0)
-			if uintptr(arg2) < uintptr(Get_nox_wol_server_result_cnt_815088()) {
+			if uintptr(arg2) < uintptr(LobbyServerResultCount_69B584()) {
 				pos := nox_client_getMousePos_4309F0()
 				record := sub_4A04C0(C.int(arg2))
 				SetSelectedLobbyServer_69B3B4(unsafe.Pointer(record))

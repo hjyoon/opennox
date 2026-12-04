@@ -12,7 +12,7 @@ import (
 func startNoxWorldJoin() {
 	// GAME.EXE 43A02B..43A06C sets 69B558 after opening the player
 	// picker. Install the join dispatcher while the native list is hidden.
-	legacy.Set_dword_5d4594_815044(1)
+	legacy.SetLobbyJoinPending_69B558(1)
 	legacy.SetClientJoinState_43AF90(0)
 	noxServer.SetUpdateFunc2(noxWorldPollJoin)
 }
@@ -25,7 +25,7 @@ func noxWorldPollJoin() bool {
 	}
 	// Retain the existing 438770 states, including the 20-second deadline,
 	// ping/password handling, delayed retry and connected draw callback.
-	return legacy.Sub_438770()
+	return legacy.UpdateServerBrowserConnection_438770()
 }
 
 func noxWorldJoinDialogOK() {
@@ -41,7 +41,7 @@ func noxWorldJoinDialogOK() {
 		addr := netip.AddrPortFrom(legacy.Nox_client_getServerAddr_43B300(), uint16(legacy.ClientGetServerPort()))
 		_, _ = sendServerPassword(addr, buf)
 		legacy.SetClientJoinState_43AF90(3)
-		legacy.Set_qword_5d4594_814956(platformTicks() + 20000)
+		legacy.SetLobbyConnectDeadline_69B500(platformTicks() + 20000)
 		setModalDialogFlags_449EA0(0)
 	case 1:
 		noxWorldJoinDialogCancel()
@@ -50,8 +50,8 @@ func noxWorldJoinDialogOK() {
 
 func noxWorldJoinDialogCancel() {
 	// GAME.EXE 43A07B closes the dialog and returns to the browser.
-	legacy.Set_dword_5d4594_815044(0)
+	legacy.SetLobbyJoinPending_69B558(0)
 	legacy.SetClientJoinState_43AF90(0)
 	dismissActiveDialog_44A400()
-	noxGameShowGameSelNative()
+	showServerBrowser_4379F0()
 }

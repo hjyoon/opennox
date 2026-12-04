@@ -50,7 +50,7 @@ func activeAbilityDeactivateNative4FC440(
 			return record.Next
 		},
 		loadExecAbility: func(record *ExecAbilityClass) Ability {
-			return record.Abil
+			return record.Ability
 		},
 		storeExecActive: func(record *ExecAbilityClass, active uint32) {
 			record.Active = active
@@ -58,14 +58,14 @@ func activeAbilityDeactivateNative4FC440(
 	})
 }
 
-// Sub4FC440 preserves GAME.EXE 004FC440. It admits only Player-class objects
+// DeactivateAbilityEffect_4FC440 preserves GAME.EXE 004FC440. It admits only Player-class objects
 // whose available Player record is exactly Warrior, then overwrites the
 // complete 32-bit Active field of the first matching global execution record
 // with zero. Object and list links remain native pointers and Ability remains
 // signed 32-bit across Go and C boundaries.
 //
 //go:noinline
-func (a *serverAbilities) Sub4FC440(unit *Object, ability Ability) {
+func (a *serverAbilities) DeactivateAbilityEffect_4FC440(unit *Object, ability Ability) {
 	activeAbilityDeactivateNative4FC440(
 		unit,
 		ability,

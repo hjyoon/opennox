@@ -20,9 +20,9 @@ func TestActiveAbilityDisableNative4FC300Layout(t *testing.T) {
 	checks := []layoutCheck{
 		{"Object.UpdateData", unsafe.Offsetof(server.Object{}.UpdateData), 748, 872},
 		{"PlayerUpdateData.HarpoonBolt", unsafe.Offsetof(server.PlayerUpdateData{}.HarpoonBolt), 136, 160},
-		{"ExecAbilityClass.Abil", unsafe.Offsetof(server.ExecAbilityClass{}.Abil), 0, 0},
+		{"ExecAbilityClass.Ability", unsafe.Offsetof(server.ExecAbilityClass{}.Ability), 0, 0},
 		{"ExecAbilityClass.Unit", unsafe.Offsetof(server.ExecAbilityClass{}.Unit), 4, 8},
-		{"ExecAbilityClass.Frame", unsafe.Offsetof(server.ExecAbilityClass{}.Frame), 8, 16},
+		{"ExecAbilityClass.EndFrame", unsafe.Offsetof(server.ExecAbilityClass{}.EndFrame), 8, 16},
 		{"ExecAbilityClass.Active", unsafe.Offsetof(server.ExecAbilityClass{}.Active), 12, 20},
 		{"ExecAbilityClass.Next", unsafe.Offsetof(server.ExecAbilityClass{}.Next), 16, 24},
 		{"ExecAbilityClass.Prev", unsafe.Offsetof(server.ExecAbilityClass{}.Prev), 20, 32},
@@ -45,9 +45,9 @@ func TestActiveAbilityDisableNative4FC300BindsFieldsCallbacksAndPointerWidth(t *
 	replacementBolt := new(server.Object)
 	update := &server.PlayerUpdateData{HarpoonBolt: bolt}
 	unit := &server.Object{UpdateData: unsafe.Pointer(update)}
-	stale := &server.ExecAbilityClass{Unit: new(server.Object), Abil: server.AbilityWarcry}
+	stale := &server.ExecAbilityClass{Unit: new(server.Object), Ability: server.AbilityWarcry}
 	match := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.AbilityHarpoon, Frame: math.MaxUint32, Active: math.MaxUint32,
+		Unit: unit, Ability: server.AbilityHarpoon, EndFrame: math.MaxUint32, Active: math.MaxUint32,
 	}
 	head := stale
 	allocator := uintptr(0x4fc300)
@@ -86,7 +86,7 @@ func TestActiveAbilityDisableNative4FC300BindsFieldsCallbacksAndPointerWidth(t *
 			if gotAllocator != allocator || record != match {
 				t.Fatalf("free = (%#x,%p), want (%#x,%p)", gotAllocator, record, allocator, match)
 			}
-			if record.Frame != math.MaxUint32 || record.Active != math.MaxUint32 {
+			if record.EndFrame != math.MaxUint32 || record.Active != math.MaxUint32 {
 				t.Fatalf("record was inspected or cleared before free: %+v", *record)
 			}
 			events = append(events, "free")

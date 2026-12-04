@@ -20,7 +20,7 @@ func nox_xxx_warriorTreadLightly_5400B0(u *server.Object, dur int) {
 			nox_xxx_playerSetState_4FA020(u, server.PlayerState13)
 		}
 		asObjectS(u).ApplyEnchant(server.ENCHANT_SNEAK, dur, int(ud.Player.SpellLvl[server.AbilityTreadLightly]))
-		s.abilities.netAbilReportActive(u, server.AbilityTreadLightly, true)
+		s.abilities.reportActiveState_4D8150(u, server.AbilityTreadLightly, true)
 		legacy.Nox_xxx_frameCounterSetCopyToNextFrame_5281D0()
 	}
 }

@@ -8,7 +8,7 @@ func playerResetRuntime4EFF10() server.PlayerResetRuntime4EFF10 {
 	return server.PlayerResetRuntime4EFF10{
 		AwardBeastScrolls: Nox_xxx_spellAwardAll1_4EFD80,
 		AwardSpells:       Nox_xxx_spellAwardAll2_4EFC80,
-		CancelAbilities:   Nox_xxx_playerCancelAbils_4FC180,
+		CancelAbilities:   CancelUnitAbilities_4FC180,
 		ReadValues: func(unit *server.Object, rewardArg int32) {
 			_ = playerReadValuesCall4EEDC0(unit, rewardArg)
 		},
@@ -38,10 +38,10 @@ func playerResetCall4EFF10(unit *server.Object) int32 {
 }
 
 var (
-	Nox_xxx_spellAwardAll1_4EFD80    func(p *server.Player)
-	Nox_xxx_spellAwardAll2_4EFC80    func(p *server.Player)
-	Nox_xxx_spellAwardAll3_4EFE10    func(p *server.Player)
-	Nox_xxx_playerCancelAbils_4FC180 func(cu *server.Object)
+	Nox_xxx_spellAwardAll1_4EFD80 func(p *server.Player)
+	Nox_xxx_spellAwardAll2_4EFC80 func(p *server.Player)
+	Nox_xxx_spellAwardAll3_4EFE10 func(p *server.Player)
+	CancelUnitAbilities_4FC180    func(cu *server.Object)
 )
 
 func Nox_xxx_removePoison_4EE9D0(obj *server.Object) {

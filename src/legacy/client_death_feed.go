@@ -174,7 +174,7 @@ func deathFeedIcon(entry *deathFeedEntry) *noxrender.Image {
 		case 1, 12:
 			icon = noxrender.ImageHandle(Nox_xxx_spellIcon_424A90(5))
 		case 2:
-			icon = Nox_xxx_spellGetAbilityIcon_425310(1, 0)
+			icon = AbilityIcon_425310(1, 0)
 		case 4:
 			icon = noxrender.ImageHandle(Nox_xxx_spellIcon_424A90(130))
 		case 5:

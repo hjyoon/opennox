@@ -41,7 +41,7 @@ func TestActiveAbilityMembershipNative4FC250Layout(t *testing.T) {
 		objectUpdateData: unsafe.Offsetof(Object{}.UpdateData),
 		updatePlayer:     unsafe.Offsetof(PlayerUpdateData{}.Player),
 		playerClass:      unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass),
-		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Abil),
+		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Ability),
 		execUnit:         unsafe.Offsetof(ExecAbilityClass{}.Unit),
 		execNext:         unsafe.Offsetof(ExecAbilityClass{}.Next),
 		execSize:         unsafe.Sizeof(ExecAbilityClass{}),
@@ -68,13 +68,13 @@ func activeAbilityMembershipWarriorUnit4FC250() (*Object, *PlayerUpdateData, *Pl
 func TestActiveAbilityMembershipNative4FC250PreservesPointersSignedAbilityAndList(t *testing.T) {
 	unit, update, player := activeAbilityMembershipWarriorUnit4FC250()
 	other := new(Object)
-	tail := &ExecAbilityClass{Unit: unit, Abil: AbilityBerserk, Frame: 31, Active: 1}
+	tail := &ExecAbilityClass{Unit: unit, Ability: AbilityBerserk, EndFrame: 31, Active: 1}
 	match := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: unit, Frame: math.MaxUint32,
+		Ability: Ability(math.MinInt32), Unit: unit, EndFrame: math.MaxUint32,
 		Active: 0, Next: tail,
 	}
 	head := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: other, Frame: 77,
+		Ability: Ability(math.MinInt32), Unit: other, EndFrame: 77,
 		Active: 1, Next: match,
 	}
 	match.Prev = head
@@ -84,15 +84,15 @@ func TestActiveAbilityMembershipNative4FC250PreservesPointersSignedAbilityAndLis
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 		t.Fatalf("unit pointer = %p, want native address above 4 GiB", unit)
 	}
-	if !a.IsActive(unit, Ability(math.MinInt32)) {
+	if !a.HasAbilityExecution_4FC250(unit, Ability(math.MinInt32)) {
 		t.Fatal("inactive record with signed minimum ability was not found")
 	}
-	if a.IsActive(unit, Ability(math.MaxInt32)) {
+	if a.HasAbilityExecution_4FC250(unit, Ability(math.MaxInt32)) {
 		t.Fatal("nonmatching signed ability was reported active")
 	}
 	if a.execList != head || head.Next != match || match.Next != tail ||
 		match.Prev != head || tail.Prev != match || match.Active != 0 ||
-		match.Frame != math.MaxUint32 {
+		match.EndFrame != math.MaxUint32 {
 		t.Fatal("membership query mutated list topology, Active, or deadline")
 	}
 	runtime.KeepAlive(update)
@@ -107,7 +107,7 @@ func TestActiveAbilityMembershipNative4FC250ClassAndNilGates(t *testing.T) {
 			}
 		}()
 		a := serverAbilities{}
-		a.IsActive(nil, AbilityBerserk)
+		a.HasAbilityExecution_4FC250(nil, AbilityBerserk)
 	})
 
 	t.Run("non-Player returns before head", func(t *testing.T) {
@@ -130,9 +130,9 @@ func TestActiveAbilityMembershipNative4FC250ClassAndNilGates(t *testing.T) {
 	t.Run("nil UpdateData skips Player class", func(t *testing.T) {
 		unit := &Object{ObjClass: object.ClassPlayer}
 		a := serverAbilities{execList: &ExecAbilityClass{
-			Unit: unit, Abil: AbilityHarpoon, Active: 0,
+			Unit: unit, Ability: AbilityHarpoon, Active: 0,
 		}}
-		if !a.IsActive(unit, AbilityHarpoon) {
+		if !a.HasAbilityExecution_4FC250(unit, AbilityHarpoon) {
 			t.Fatal("nil UpdateData did not preserve the executable's membership path")
 		}
 	})
@@ -146,7 +146,7 @@ func TestActiveAbilityMembershipNative4FC250ClassAndNilGates(t *testing.T) {
 			}
 		}()
 		a := serverAbilities{}
-		a.IsActive(unit, AbilityBerserk)
+		a.HasAbilityExecution_4FC250(unit, AbilityBerserk)
 	})
 
 	t.Run("non-Warrior returns before head", func(t *testing.T) {
@@ -161,7 +161,7 @@ func TestActiveAbilityMembershipNative4FC250ClassAndNilGates(t *testing.T) {
 			activeAbilityMembershipNativeDeps4FC250{
 				loadExecHead: func() *ExecAbilityClass {
 					headLoads++
-					return &ExecAbilityClass{Unit: unit, Abil: AbilityBerserk}
+					return &ExecAbilityClass{Unit: unit, Ability: AbilityBerserk}
 				},
 			},
 		)
@@ -175,7 +175,7 @@ func TestActiveAbilityMembershipNative4FC250ClassAndNilGates(t *testing.T) {
 	t.Run("nil head misses", func(t *testing.T) {
 		unit, update, player := activeAbilityMembershipWarriorUnit4FC250()
 		a := serverAbilities{}
-		if a.IsActive(unit, AbilityBerserk) {
+		if a.HasAbilityExecution_4FC250(unit, AbilityBerserk) {
 			t.Fatal("nil execution-list head reported a match")
 		}
 		runtime.KeepAlive(update)

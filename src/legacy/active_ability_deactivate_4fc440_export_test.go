@@ -27,14 +27,14 @@ func TestActiveAbilityDeactivateExport4FC440PreservesNativePointerSignedInt32And
 	unit := &server.Object{ObjClass: object.ClassPlayer}
 	other := new(server.Object)
 	duplicate := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.Ability(math.MinInt32), Frame: 19, Active: 0x55667788,
+		Unit: unit, Ability: server.Ability(math.MinInt32), EndFrame: 19, Active: 0x55667788,
 	}
 	match := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.Ability(math.MinInt32), Frame: math.MaxUint32,
+		Unit: unit, Ability: server.Ability(math.MinInt32), EndFrame: math.MaxUint32,
 		Active: 0x89abcdef, Next: duplicate,
 	}
 	head := &server.ExecAbilityClass{
-		Unit: other, Abil: server.Ability(math.MinInt32), Frame: 77,
+		Unit: other, Ability: server.Ability(math.MinInt32), EndFrame: 77,
 		Active: math.MaxUint32, Next: match,
 	}
 	match.Prev = head
@@ -59,7 +59,7 @@ func TestActiveAbilityDeactivateExport4FC440PreservesNativePointerSignedInt32And
 			match.Active, duplicate.Active, head.Active)
 	}
 	if srv.Abils.ExecHead() != head || head.Next != match || match.Next != duplicate ||
-		match.Prev != head || duplicate.Prev != match || match.Frame != math.MaxUint32 {
+		match.Prev != head || duplicate.Prev != match || match.EndFrame != math.MaxUint32 {
 		t.Fatal("C export mutated list topology or deadline")
 	}
 

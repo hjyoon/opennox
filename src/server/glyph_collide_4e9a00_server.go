@@ -57,7 +57,7 @@ func (s *Server) GlyphCollideAllowed4E9A30(source, target *Object) int32 {
 		},
 		findParent: (*Object).FindOwnerChainPlayer,
 		abilityActive: func(obj *Object, ability int32) int32 {
-			if s.Abils.IsActive(obj, Ability(ability)) {
+			if s.Abils.HasAbilityExecution_4FC250(obj, Ability(ability)) {
 				return 1
 			}
 			return 0

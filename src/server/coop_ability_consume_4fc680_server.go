@@ -25,7 +25,7 @@ func coopAbilityConsumeNative4FC680(s *Server, deps coopAbilityConsumeNativeDeps
 		firstPlayerUnit: deps.firstPlayerUnit,
 		executeAbility:  deps.executeAbility,
 		storeState: func(value int32) {
-			s.coopAbilityState4FC670 = value
+			s.queuedCoopAbility_753910 = value
 		},
 	})
 }

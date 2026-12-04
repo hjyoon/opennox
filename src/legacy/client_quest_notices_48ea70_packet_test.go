@@ -113,16 +113,16 @@ func TestClientQuestNotices48EA70ActualPacketDispatcher(t *testing.T) {
 					SetLocalClientPlayer_853BB0(nil)
 				}
 				var titleCalls []int
-				oldSpell, oldAbility := Nox_xxx_spellTitle_424930, Nox_xxx_abilityGetName_0_425260
+				oldSpell, oldAbility := Nox_xxx_spellTitle_424930, AbilityDisplayName_425260
 				Nox_xxx_spellTitle_424930 = func(id int) (string, bool) {
 					titleCalls = append(titleCalls, id)
 					return s.Strings().GetStringInFile(strman.ID("FixtureSpell"), "cdecode.c"), true
 				}
-				Nox_xxx_abilityGetName_0_425260 = func(id int) string {
+				AbilityDisplayName_425260 = func(id int) string {
 					titleCalls = append(titleCalls, id)
 					return s.Strings().GetStringInFile(strman.ID("FixtureAbility"), "cdecode.c")
 				}
-				t.Cleanup(func() { Nox_xxx_spellTitle_424930 = oldSpell; Nox_xxx_abilityGetName_0_425260 = oldAbility })
+				t.Cleanup(func() { Nox_xxx_spellTitle_424930 = oldSpell; AbilityDisplayName_425260 = oldAbility })
 				t.Cleanup(questNoticeGuideFixture48EA70("生物🚀"))
 				printer := new(scorePacketPrinter48EA70)
 				cn, oldConsole := console.New(printer), GetConsole

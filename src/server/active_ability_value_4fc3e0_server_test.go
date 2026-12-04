@@ -42,7 +42,7 @@ func TestActiveAbilityValueNative4FC3E0Layout(t *testing.T) {
 		objectUpdateData: unsafe.Offsetof(Object{}.UpdateData),
 		updatePlayer:     unsafe.Offsetof(PlayerUpdateData{}.Player),
 		playerClass:      unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass),
-		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Abil),
+		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Ability),
 		execUnit:         unsafe.Offsetof(ExecAbilityClass{}.Unit),
 		execActive:       unsafe.Offsetof(ExecAbilityClass{}.Active),
 		execNext:         unsafe.Offsetof(ExecAbilityClass{}.Next),
@@ -70,13 +70,13 @@ func activeAbilityValueWarriorUnit4FC3E0() (*Object, *PlayerUpdateData, *Player)
 func TestActiveAbilityValueNative4FC3E0PreservesPointersSignedAbilityRawValueAndList(t *testing.T) {
 	unit, update, player := activeAbilityValueWarriorUnit4FC3E0()
 	other := new(Object)
-	tail := &ExecAbilityClass{Unit: unit, Abil: AbilityBerserk, Frame: 31, Active: 1}
+	tail := &ExecAbilityClass{Unit: unit, Ability: AbilityBerserk, EndFrame: 31, Active: 1}
 	match := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: unit, Frame: math.MaxUint32,
+		Ability: Ability(math.MinInt32), Unit: unit, EndFrame: math.MaxUint32,
 		Active: 0x89abcdef, Next: tail,
 	}
 	head := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: other, Frame: 77,
+		Ability: Ability(math.MinInt32), Unit: other, EndFrame: 77,
 		Active: math.MaxUint32, Next: match,
 	}
 	match.Prev = head
@@ -86,18 +86,18 @@ func TestActiveAbilityValueNative4FC3E0PreservesPointersSignedAbilityRawValueAnd
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 		t.Fatalf("unit pointer = %p, want native address above 4 GiB", unit)
 	}
-	if got := a.ActiveValue4FC3E0(unit, Ability(math.MinInt32)); uint32(got) != 0x89abcdef {
+	if got := a.AbilityEffectActiveFlag_4FC3E0(unit, Ability(math.MinInt32)); uint32(got) != 0x89abcdef {
 		t.Fatalf("active bits = %08x, want 89abcdef", uint32(got))
 	}
-	if !a.IsActiveVal(unit, Ability(math.MinInt32)) {
+	if !a.IsAbilityEffectActive(unit, Ability(math.MinInt32)) {
 		t.Fatal("high-bit Active value was canonicalized to false")
 	}
-	if got := a.ActiveValue4FC3E0(unit, Ability(math.MaxInt32)); got != 0 {
+	if got := a.AbilityEffectActiveFlag_4FC3E0(unit, Ability(math.MaxInt32)); got != 0 {
 		t.Fatalf("nonmatching signed ability = %d, want 0", got)
 	}
 	if a.execList != head || head.Next != match || match.Next != tail ||
 		match.Prev != head || tail.Prev != match || match.Active != 0x89abcdef ||
-		match.Frame != math.MaxUint32 {
+		match.EndFrame != math.MaxUint32 {
 		t.Fatal("value query mutated list topology, Active, or deadline")
 	}
 	runtime.KeepAlive(update)
@@ -112,7 +112,7 @@ func TestActiveAbilityValueNative4FC3E0ClassNilAndZeroGates(t *testing.T) {
 			}
 		}()
 		a := serverAbilities{}
-		a.ActiveValue4FC3E0(nil, AbilityBerserk)
+		a.AbilityEffectActiveFlag_4FC3E0(nil, AbilityBerserk)
 	})
 
 	t.Run("non-Player returns before head", func(t *testing.T) {
@@ -135,9 +135,9 @@ func TestActiveAbilityValueNative4FC3E0ClassNilAndZeroGates(t *testing.T) {
 	t.Run("nil UpdateData skips Player class", func(t *testing.T) {
 		unit := &Object{ObjClass: object.ClassPlayer}
 		a := serverAbilities{execList: &ExecAbilityClass{
-			Unit: unit, Abil: AbilityHarpoon, Active: math.MaxUint32,
+			Unit: unit, Ability: AbilityHarpoon, Active: math.MaxUint32,
 		}}
-		if got := a.ActiveValue4FC3E0(unit, AbilityHarpoon); uint32(got) != math.MaxUint32 {
+		if got := a.AbilityEffectActiveFlag_4FC3E0(unit, AbilityHarpoon); uint32(got) != math.MaxUint32 {
 			t.Fatalf("nil UpdateData active bits = %08x, want ffffffff", uint32(got))
 		}
 	})
@@ -151,7 +151,7 @@ func TestActiveAbilityValueNative4FC3E0ClassNilAndZeroGates(t *testing.T) {
 			}
 		}()
 		a := serverAbilities{}
-		a.ActiveValue4FC3E0(unit, AbilityBerserk)
+		a.AbilityEffectActiveFlag_4FC3E0(unit, AbilityBerserk)
 	})
 
 	t.Run("non-Warrior returns before head", func(t *testing.T) {
@@ -166,7 +166,7 @@ func TestActiveAbilityValueNative4FC3E0ClassNilAndZeroGates(t *testing.T) {
 			activeAbilityValueNativeDeps4FC3E0{
 				loadExecHead: func() *ExecAbilityClass {
 					headLoads++
-					return &ExecAbilityClass{Unit: unit, Abil: AbilityBerserk, Active: 1}
+					return &ExecAbilityClass{Unit: unit, Ability: AbilityBerserk, Active: 1}
 				},
 			},
 		)
@@ -179,11 +179,11 @@ func TestActiveAbilityValueNative4FC3E0ClassNilAndZeroGates(t *testing.T) {
 
 	t.Run("zero Active is false", func(t *testing.T) {
 		unit, update, player := activeAbilityValueWarriorUnit4FC3E0()
-		a := serverAbilities{execList: &ExecAbilityClass{Unit: unit, Abil: AbilityBerserk, Active: 0}}
-		if got := a.ActiveValue4FC3E0(unit, AbilityBerserk); got != 0 {
+		a := serverAbilities{execList: &ExecAbilityClass{Unit: unit, Ability: AbilityBerserk, Active: 0}}
+		if got := a.AbilityEffectActiveFlag_4FC3E0(unit, AbilityBerserk); got != 0 {
 			t.Fatalf("zero Active = %d, want 0", got)
 		}
-		if a.IsActiveVal(unit, AbilityBerserk) {
+		if a.IsAbilityEffectActive(unit, AbilityBerserk) {
 			t.Fatal("zero Active was reported true")
 		}
 		runtime.KeepAlive(update)
@@ -193,7 +193,7 @@ func TestActiveAbilityValueNative4FC3E0ClassNilAndZeroGates(t *testing.T) {
 	t.Run("nil head misses", func(t *testing.T) {
 		unit, update, player := activeAbilityValueWarriorUnit4FC3E0()
 		a := serverAbilities{}
-		if got := a.ActiveValue4FC3E0(unit, AbilityBerserk); got != 0 {
+		if got := a.AbilityEffectActiveFlag_4FC3E0(unit, AbilityBerserk); got != 0 {
 			t.Fatalf("nil execution-list head = %d, want 0", got)
 		}
 		runtime.KeepAlive(update)

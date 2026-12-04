@@ -1,11 +1,11 @@
 package server
 
-// Sub4FC070 is the native-width replacement for GAME.EXE 004FC070. Object and
-// record links remain native pointers while the ability, delta, deadline, and
-// current frame retain the executable's exact signed or unsigned 32-bit widths.
+// SetRemainingAbilityFrames_4FC070 adds the signed frame count to the current
+// frame and replaces the end frame on the first matching record, as in
+// GAME.EXE 004FC070.
 //
 //go:noinline
-func (a *serverAbilities) Sub4FC070(unit *Object, ability Ability, delta int32) {
+func (a *serverAbilities) SetRemainingAbilityFrames_4FC070(unit *Object, ability Ability, remainingFrames int32) {
 	activeAbilityDeadline4FC070(activeAbilityDeadlineHooks4FC070[
 		*ExecAbilityClass,
 		*Object,
@@ -23,17 +23,17 @@ func (a *serverAbilities) Sub4FC070(unit *Object, ability Ability, delta int32) 
 			return record.Unit
 		},
 		loadAbility: func(record *ExecAbilityClass) Ability {
-			return record.Abil
+			return record.Ability
 		},
 		loadNext: func(record *ExecAbilityClass) *ExecAbilityClass {
 			return record.Next
 		},
 		loadDeltaArg: func() int32 {
-			return delta
+			return remainingFrames
 		},
 		loadFrame: a.s.Frame,
 		storeDeadline: func(record *ExecAbilityClass, deadline uint32) {
-			record.Frame = deadline
+			record.EndFrame = deadline
 		},
 	})
 }

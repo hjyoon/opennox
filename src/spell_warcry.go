@@ -64,5 +64,5 @@ func nox_xxx_warriorWarcry_53FF40(u *server.Object) {
 	asObjectS(u).DisableEnchant(server.ENCHANT_INVISIBLE)
 	asObjectS(u).DisableEnchant(server.ENCHANT_INVULNERABLE)
 	s.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, u)
-	s.abilities.netAbilReportActive(u, server.AbilityWarcry, true)
+	s.abilities.reportActiveState_4D8150(u, server.AbilityWarcry, true)
 }

@@ -29,8 +29,8 @@ func compareBookEntries(left, right uint32) int {
 	} else if currentBookPlayer().PlayerClass() != 0 {
 		first, second = spellTitleWide(id1), spellTitleWide(id2)
 	} else {
-		first = alloc.InternCString16(Nox_xxx_abilityGetName_0_425260(id1))
-		second = alloc.InternCString16(Nox_xxx_abilityGetName_0_425260(id2))
+		first = alloc.InternCString16(AbilityDisplayName_425260(id1))
+		second = alloc.InternCString16(AbilityDisplayName_425260(id2))
 	}
 	if first != nil && second != nil {
 		return int(compareLegacyStringWide(first, second))
@@ -131,7 +131,7 @@ func sortBookEntries(class int32) int32 {
 			}
 		}
 	default:
-		for id := int(int32(Nox_xxx_bookFirstKnownAbil_425330())); id != 0; id = int(int32(Nox_xxx_bookNextKnownAbil_425350(id))) {
+		for id := int(int32(FirstLoadedAbility_425330())); id != 0; id = int(int32(NextLoadedAbility_425350(id))) {
 			if known(id, false) {
 				appendID(uint32(id))
 			}

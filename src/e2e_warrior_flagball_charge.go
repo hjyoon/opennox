@@ -91,7 +91,7 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 		sc.Key(keybind.KeyA, label+" charge by actual keyboard input")
 		sc.addWhen(0, label+" server activation", 120, func() bool { return f.record() != nil }, func() {
 			f.exec, f.startFrame = f.record(), noxServer.Frame()
-			f.deadline = f.exec.Frame
+			f.deadline = f.exec.EndFrame
 			f.observeHUD()
 			e2eLog.Printf("FLAGBALL CHARGE STARTED: attempt=%d frame=%d cooldown=%d", attempt, f.startFrame, noxServer.Abils.GetCooldownForUnit(f.unit, server.AbilityBerserk))
 		})
@@ -128,7 +128,7 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 		sc.Wait(5, label+" process retry")
 		sc.add(0, label+" verify retry rejected", func() {
 			want := f.retryCooldown - int(noxServer.Frame()-f.retryFrame)
-			if got := noxServer.Abils.GetCooldownForUnit(f.unit, server.AbilityBerserk); want <= 0 || got != want || f.record() != nil && f.record().Frame != f.deadline {
+			if got := noxServer.Abils.GetCooldownForUnit(f.unit, server.AbilityBerserk); want <= 0 || got != want || f.record() != nil && f.record().EndFrame != f.deadline {
 				e2eError(fmt.Errorf("FlagBall charge retry restarted cooldown"))
 				return
 			}

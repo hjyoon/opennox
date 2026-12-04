@@ -149,7 +149,7 @@ func TestWarcryProximityScan4FC4C0BindsPlayersAndAbilityList(t *testing.T) {
 	s.Players.list = []Player{{Active: 1, PlayerInd: 0, PlayerUnit: unit}}
 	s.Players.list[0].Info().SetPlayerClass(playerlib.Warrior)
 	s.Abils.s = s
-	s.Abils.execList = &ExecAbilityClass{Unit: unit, Abil: AbilityWarcry}
+	s.Abils.execList = &ExecAbilityClass{Unit: unit, Ability: AbilityWarcry}
 
 	// The exact 300-unit distance rejects before MapTraceVision, allowing this
 	// test to exercise the real Player iterator and ability list without map

@@ -407,7 +407,7 @@ func (s *Server) finishServerTick_4D2B4D() {
 	s.maybeRegisterGameOnline() // TODO: not exactly the right place
 	s.maybeCallMapInit()
 	s.maybeCallMapEntry()
-	s.abilities.sub_4FC680()
+	s.abilities.executeQueuedCoopAbility_4FC680()
 	if playerInd := s.Players.ByInd(server.HostPlayerIndex); playerInd != nil {
 		if unit := playerInd.PlayerUnit; unit != nil {
 			s.spells.walls.associateSavedWalls_5003B0(unit)

@@ -54,7 +54,7 @@ var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
 			return fieldGuideNameWide(int(int32(id)))
 		},
 		abilityName: func(id uint32) *uint16 {
-			return alloc.InternCString16(Nox_xxx_abilityGetName_0_425260(int(int32(id))))
+			return alloc.InternCString16(AbilityDisplayName_425260(int(int32(id))))
 		},
 		unitCode: func(drawable *client.Drawable) uint16 {
 			return uint16(objectFieldDrawableCode578B00(drawable))

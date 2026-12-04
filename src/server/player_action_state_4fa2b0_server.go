@@ -30,10 +30,10 @@ func playerActionStateNative4FA2B0(
 			return uint8(update.State)
 		},
 		isAbilityActive: func(unit *Object, ability Ability) bool {
-			return s.Abils.IsActive(unit, ability)
+			return s.Abils.HasAbilityExecution_4FC250(unit, ability)
 		},
 		isWarcryActive: func(unit *Object, ability Ability) bool {
-			return s.Abils.IsActiveVal(unit, ability)
+			return s.Abils.IsAbilityEffectActive(unit, ability)
 		},
 		loadPlayer: func(update *PlayerUpdateData) *Player {
 			return update.Player

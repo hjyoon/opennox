@@ -26,7 +26,7 @@ func TestAllAbilityCancelNative4FC180Layout(t *testing.T) {
 		{"PlayerUpdateData.Player", unsafe.Offsetof(server.PlayerUpdateData{}.Player), 276, 336},
 		{"Player.PlayerInd", unsafe.Offsetof(server.Player{}.PlayerInd), 2064, 2068},
 		{"Player class byte", 0, 0, 0},
-		{"ExecAbilityClass.Abil", unsafe.Offsetof(server.ExecAbilityClass{}.Abil), 0, 0},
+		{"ExecAbilityClass.Ability", unsafe.Offsetof(server.ExecAbilityClass{}.Ability), 0, 0},
 		{"ExecAbilityClass.Unit", unsafe.Offsetof(server.ExecAbilityClass{}.Unit), 4, 8},
 		{"ExecAbilityClass.Next", unsafe.Offsetof(server.ExecAbilityClass{}.Next), 16, 24},
 		{"ExecAbilityClass.Prev", unsafe.Offsetof(server.ExecAbilityClass{}.Prev), 20, 32},
@@ -58,10 +58,10 @@ func TestAllAbilityCancelNative4FC180BindsFieldsCallbacksAndPointerWidth(t *test
 	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	otherUnit := new(server.Object)
 
-	tail := &server.ExecAbilityClass{Unit: otherUnit, Abil: server.AbilityBerserk, Active: 0x44}
-	match2 := &server.ExecAbilityClass{Unit: unit, Abil: server.Ability(-99), Frame: math.MaxUint32, Active: 0x33, Next: tail}
-	match1 := &server.ExecAbilityClass{Unit: unit, Abil: server.AbilityMax, Frame: math.MaxUint32, Active: 0x22, Next: match2}
-	prefix := &server.ExecAbilityClass{Unit: otherUnit, Abil: server.AbilityWarcry, Next: match1}
+	tail := &server.ExecAbilityClass{Unit: otherUnit, Ability: server.AbilityBerserk, Active: 0x44}
+	match2 := &server.ExecAbilityClass{Unit: unit, Ability: server.Ability(-99), EndFrame: math.MaxUint32, Active: 0x33, Next: tail}
+	match1 := &server.ExecAbilityClass{Unit: unit, Ability: server.AbilityMax, EndFrame: math.MaxUint32, Active: 0x22, Next: match2}
+	prefix := &server.ExecAbilityClass{Unit: otherUnit, Ability: server.AbilityWarcry, Next: match1}
 	match1.Prev = prefix
 	match2.Prev = match1
 	tail.Prev = match2

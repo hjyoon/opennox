@@ -94,10 +94,10 @@ func playerExecuteAbilityNative4FBB70(
 			exec.Unit = unit
 		},
 		storeExecAbility: func(exec *server.ExecAbilityClass, ability server.Ability) {
-			exec.Abil = ability
+			exec.Ability = ability
 		},
-		storeExecFrame: func(exec *server.ExecAbilityClass, frame uint32) {
-			exec.Frame = frame
+		storeExecEndFrame: func(exec *server.ExecAbilityClass, frame uint32) {
+			exec.EndFrame = frame
 		},
 		loadExecHead: deps.loadExecHead,
 		storeExecNext: func(exec, next *server.ExecAbilityClass) {
@@ -131,13 +131,13 @@ func (a *serverAbilities) playerExecuteAbility4FBB70(unit *server.Object, abilit
 			return 0
 		},
 		isActive: func(unit *server.Object, ability server.Ability) int32 {
-			if a.s.Abils.IsActive(unit, ability) {
+			if a.s.Abils.HasAbilityExecution_4FC250(unit, ability) {
 				return 1
 			}
 			return 0
 		},
 		isActiveVal: func(unit *server.Object, ability server.Ability) int32 {
-			if a.s.Abils.IsActiveVal(unit, ability) {
+			if a.s.Abils.IsAbilityEffectActive(unit, ability) {
 				return 1
 			}
 			return 0
@@ -152,11 +152,11 @@ func (a *serverAbilities) playerExecuteAbility4FBB70(unit *server.Object, abilit
 			a.s.Abils.SetPlayerAbilityCooldownAt(index, ability, value)
 		},
 		loadDelay: func(ability server.Ability) int32 {
-			return int32(a.getDelay(ability))
+			return int32(a.cooldownFrames(ability))
 		},
-		reportState: a.netAbilReportState,
+		reportState: a.reportCooldownState_4D8100,
 		loadDuration: func(ability server.Ability) int32 {
-			return int32(a.getDuration(ability))
+			return int32(a.activeDurationFrames(ability))
 		},
 		allocExec: func() *server.ExecAbilityClass {
 			return new(server.ExecAbilityClass)
@@ -170,7 +170,7 @@ func (a *serverAbilities) playerExecuteAbility4FBB70(unit *server.Object, abilit
 		},
 		invoke: a.nox_xxx_playerInvokeAbility_4FBAF0,
 		loadSound: func(ability server.Ability, slot int32) int32 {
-			return int32(a.getSound(ability, int(slot)))
+			return int32(a.sound(ability, int(slot)))
 		},
 		audio: func(soundID int32, unit *server.Object, kind int32, code uint32) {
 			a.s.Audio.EventObj(sound.ID(soundID), unit, int(kind), code)

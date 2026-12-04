@@ -66,7 +66,7 @@ func nox_xxx_XFer_ReadShopItem_52A840(a1 unsafe.Pointer, a2 int) {
 			case legacy.Get_nox_xxx_XFerFieldGuide_4F6390():
 				v4 = s.Types.IndByID(name)
 			case legacy.Get_nox_xxx_XFerAbilityReward_4F6240():
-				v4 = int(s.abilities.nox_xxx_abilityNameToN_424D80(name))
+				v4 = int(s.abilities.abilityIDByName_424D80(name))
 			default:
 				v4 = int(spell.ParseID(name))
 			}

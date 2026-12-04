@@ -26,7 +26,7 @@ func TestActiveAbilityMembershipExport4FC250PreservesNativePointerAndInt32Abilit
 	t.Cleanup(srv.Close)
 	unit := &server.Object{ObjClass: object.ClassPlayer}
 	record := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.Ability(math.MinInt32), Frame: math.MaxUint32, Active: 0,
+		Unit: unit, Ability: server.Ability(math.MinInt32), EndFrame: math.MaxUint32, Active: 0,
 	}
 	srv.Abils.SetExecHead(record)
 
@@ -48,8 +48,8 @@ func TestActiveAbilityMembershipExport4FC250PreservesNativePointerAndInt32Abilit
 	if got := activeAbilityMembershipExportCall4FC250(unit, math.MaxInt32); got != 0 {
 		t.Fatalf("C export miss = %d, want canonical 0", got)
 	}
-	if record.Unit != unit || record.Abil != server.Ability(math.MinInt32) ||
-		record.Frame != math.MaxUint32 || record.Active != 0 {
+	if record.Unit != unit || record.Ability != server.Ability(math.MinInt32) ||
+		record.EndFrame != math.MaxUint32 || record.Active != 0 {
 		t.Fatal("C export membership query mutated its inactive matching record")
 	}
 	runtime.KeepAlive(unit)

@@ -205,7 +205,7 @@ func (sc *e2eScenario) CheckWarriorChargeCollision(kind, name string) {
 			return f.unit != nil && f.record() != nil && noxServer.Abils.GetCooldownForUnit(f.unit, server.AbilityBerserk) > 0
 		}, func() {
 			f.exec, f.startFrame = f.record(), noxServer.Frame()
-			f.deadline = f.exec.Frame
+			f.deadline = f.exec.EndFrame
 			f.observeHUD()
 			e2eLog.Printf("CHARGE STARTED: kind=%s attempt=%d frame=%d cooldown=%d", kind, attempt, f.startFrame, noxServer.Abils.GetCooldownForUnit(f.unit, server.AbilityBerserk))
 		})
@@ -227,7 +227,7 @@ func (sc *e2eScenario) CheckWarriorChargeCollision(kind, name string) {
 		sc.Wait(5, label+" process retry")
 		sc.add(0, label+" verify retry rejected", func() {
 			want := f.retryCooldown - int(noxServer.Frame()-f.retryFrame)
-			if got := noxServer.Abils.GetCooldownForUnit(f.unit, server.AbilityBerserk); want <= 0 || got != want || f.record() != nil && f.record().Frame != f.deadline {
+			if got := noxServer.Abils.GetCooldownForUnit(f.unit, server.AbilityBerserk); want <= 0 || got != want || f.record() != nil && f.record().EndFrame != f.deadline {
 				e2eError(fmt.Errorf("charge %s retry restarted cooldown: %d want %d", kind, got, want))
 				return
 			}

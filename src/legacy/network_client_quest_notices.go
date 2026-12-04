@@ -32,7 +32,7 @@ func clientQuestAwardNotice(data []byte) {
 			key = "PlyrGide.c:AwardGuideToOther"
 		}
 	case 32:
-		title = alloc.InternCString16(Nox_xxx_abilityGetName_0_425260(value))
+		title = alloc.InternCString16(AbilityDisplayName_425260(value))
 		key = "ComAblty.c:AwardAbility"
 		if !self {
 			key = "ComAblty.c:AwardAbilityToOther"

@@ -8,7 +8,7 @@ import (
 
 func TestCoopAbilityStateSet4FC670NativeWidthStoreAndReturn(t *testing.T) {
 	s := new(Server)
-	if got := unsafe.Sizeof(s.coopAbilityState4FC670); got != 4 {
+	if got := unsafe.Sizeof(s.queuedCoopAbility_753910); got != 4 {
 		t.Fatalf("cooperative-ability state size = %d, want 4", got)
 	}
 	for _, value := range []int32{

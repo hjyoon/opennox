@@ -99,7 +99,7 @@ func (s *Server) CanSee(obj, targ *Object, flags int) bool {
 check:
 	ok := true
 	if obj.Class().Has(object.ClassMonster) && obj.SubClass().AsMonster().Has(object.MonsterBomber) {
-		if s.Abils.IsActive(targ, AbilityTreadLightly) {
+		if s.Abils.HasAbilityExecution_4FC250(targ, AbilityTreadLightly) {
 			ok = false
 		}
 	}

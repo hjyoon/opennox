@@ -1415,7 +1415,7 @@ func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerS
 	}
 	switch nextState {
 	case server.PlayerState24, server.PlayerStateShakeFist, server.PlayerStateLaugh, server.PlayerState27, server.PlayerStatePoint, server.PlayerState29:
-		if s.Abils.IsActive(unit, server.AbilityBerserk) {
+		if s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) {
 			return false
 		}
 		if update.State == server.PlayerState12 {
@@ -1426,7 +1426,7 @@ func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerS
 		if nextState == server.PlayerState1 {
 			goto checkAttackDeadline
 		}
-		if s.Abils.IsActiveVal(unit, server.AbilityWarcry) && nextState != server.PlayerState4 && nextState != server.PlayerState3 {
+		if s.Abils.IsAbilityEffectActive(unit, server.AbilityWarcry) && nextState != server.PlayerState4 && nextState != server.PlayerState3 {
 			return false
 		}
 	}

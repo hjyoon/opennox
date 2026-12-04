@@ -15,12 +15,12 @@ func TestAllAbilityCancelExport4FC180PreservesNativePointer(t *testing.T) {
 		gotUnit *server.Object
 		calls   int
 	)
-	old := Nox_xxx_playerCancelAbils_4FC180
-	Nox_xxx_playerCancelAbils_4FC180 = func(unit *server.Object) {
+	old := CancelUnitAbilities_4FC180
+	CancelUnitAbilities_4FC180 = func(unit *server.Object) {
 		gotUnit = unit
 		calls++
 	}
-	t.Cleanup(func() { Nox_xxx_playerCancelAbils_4FC180 = old })
+	t.Cleanup(func() { CancelUnitAbilities_4FC180 = old })
 
 	var pin runtime.Pinner
 	pin.Pin(unit)

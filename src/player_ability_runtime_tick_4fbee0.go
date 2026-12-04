@@ -19,30 +19,30 @@ type playerAbilityRuntimeTickHooks4FBEE0[
 	U comparable,
 	R comparable,
 ] struct {
-	firstPlayer     func() P
-	nextPlayer      func(P) P
-	loadPlayerUnit  func(P) U
-	loadPlayerClass func(P) uint8
-	loadPlayerIndex func(P) uint8
-	loadCooldown    func(uint8, server.Ability) int32
-	storeCooldown   func(uint8, server.Ability, int32)
-	reportState     func(U, server.Ability, uint8)
-	loadExecHead    func() R
-	storeExecHead   func(R)
-	loadExecUnit    func(R) U
-	loadExecAbility func(R) server.Ability
-	loadExecFrame   func(R) uint32
-	loadExecNext    func(R) R
-	loadExecPrev    func(R) R
-	storeExecNext   func(R, R)
-	storeExecPrev   func(R, R)
-	loadUnitFlags   func(U) object.Flags
-	loadFrame       func() uint32
-	loadEndingSound func(server.Ability, int32) int32
-	audio           func(int32, U, int32, uint32)
-	reportActive    func(U, server.Ability, uint8)
-	setPlayerState  func(U, uint8)
-	freeExec        func(R)
+	firstPlayer      func() P
+	nextPlayer       func(P) P
+	loadPlayerUnit   func(P) U
+	loadPlayerClass  func(P) uint8
+	loadPlayerIndex  func(P) uint8
+	loadCooldown     func(uint8, server.Ability) int32
+	storeCooldown    func(uint8, server.Ability, int32)
+	reportState      func(U, server.Ability, uint8)
+	loadExecHead     func() R
+	storeExecHead    func(R)
+	loadExecUnit     func(R) U
+	loadExecAbility  func(R) server.Ability
+	loadExecEndFrame func(R) uint32
+	loadExecNext     func(R) R
+	loadExecPrev     func(R) R
+	storeExecNext    func(R, R)
+	storeExecPrev    func(R, R)
+	loadUnitFlags    func(U) object.Flags
+	loadFrame        func() uint32
+	loadEndingSound  func(server.Ability, int32) int32
+	audio            func(int32, U, int32, uint32)
+	reportActive     func(U, server.Ability, uint8)
+	setPlayerState   func(U, uint8)
+	freeExec         func(R)
 }
 
 // playerAbilityRuntimeTick4FBEE0 preserves GAME.EXE 004FBEE0. Cooldowns are
@@ -94,7 +94,7 @@ func playerAbilityRuntimeTick4FBEE0[
 		remove := hooks.loadUnitFlags(unit).HasAny(object.FlagDestroyed | object.FlagDead)
 		if !remove {
 			frame := hooks.loadFrame()
-			deadline := hooks.loadExecFrame(exec)
+			deadline := hooks.loadExecEndFrame(exec)
 			if frame <= deadline {
 				exec = cachedNext
 				continue

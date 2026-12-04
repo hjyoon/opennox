@@ -229,7 +229,7 @@ func exitCollideNative4E9090(
 		saveCoop:           deps.saveCoop,
 		questMapFile:       deps.questMapFile,
 		abilityActive: func(obj *Object, ability uint32) int32 {
-			if s.Abils.IsActive(obj, Ability(ability)) {
+			if s.Abils.HasAbilityExecution_4FC250(obj, Ability(ability)) {
 				return 1
 			}
 			return 0

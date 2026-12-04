@@ -3,7 +3,7 @@ package server
 // CoopAbilityState4FC670 returns the complete native queued
 // cooperative-ability state dword.
 func (s *Server) CoopAbilityState4FC670() int32 {
-	return s.coopAbilityState4FC670
+	return s.queuedCoopAbility_753910
 }
 
 // SetCoopAbilityState4FC670 binds GAME.EXE 004FC670 to the native
@@ -15,7 +15,7 @@ func (s *Server) SetCoopAbilityState4FC670(value int32) int32 {
 			return value
 		},
 		storeValue: func(value int32) {
-			s.coopAbilityState4FC670 = value
+			s.queuedCoopAbility_753910 = value
 		},
 	})
 }

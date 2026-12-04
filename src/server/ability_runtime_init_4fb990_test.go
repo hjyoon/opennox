@@ -46,9 +46,9 @@ func TestExecAbilityClass4FB990UsesNativePointerWidth(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"Abil", unsafe.Offsetof(record.Abil), 0},
+		{"Ability", unsafe.Offsetof(record.Ability), 0},
 		{"Unit", unsafe.Offsetof(record.Unit), unitOffset},
-		{"Frame", unsafe.Offsetof(record.Frame), frameOffset},
+		{"Frame", unsafe.Offsetof(record.EndFrame), frameOffset},
 		{"Active", unsafe.Offsetof(record.Active), frameOffset + 4},
 		{"Next", unsafe.Offsetof(record.Next), nextOffset},
 		{"Prev", unsafe.Offsetof(record.Prev), prevOffset},
@@ -67,7 +67,7 @@ func TestExecAbilityClass4FB990UsesNativePointerWidth(t *testing.T) {
 func TestAbilityRuntimeInit4FB990ReplacesSessionState(t *testing.T) {
 	s := new(Server)
 	unit := new(Object)
-	node := &ExecAbilityClass{Unit: unit, Abil: AbilityHarpoon, Frame: 123, Active: 1}
+	node := &ExecAbilityClass{Unit: unit, Ability: AbilityHarpoon, EndFrame: 123, Active: 1}
 	a := serverAbilities{s: s, execList: node}
 	a.cooldowns[7][AbilityHarpoon] = 77
 

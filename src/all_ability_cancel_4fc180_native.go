@@ -54,7 +54,7 @@ func allAbilityCancelNative4FC180(
 			return record.Unit
 		},
 		loadExecAbility: func(record *server.ExecAbilityClass) server.Ability {
-			return record.Abil
+			return record.Ability
 		},
 		loadExecNext: func(record *server.ExecAbilityClass) *server.ExecAbilityClass {
 			return record.Next
@@ -86,10 +86,10 @@ func allAbilityCancelNative4FC180(
 func (a *serverAbilities) CancelAbilities(unit *server.Object) {
 	allAbilityCancelNative4FC180(unit, allAbilityCancelNativeDeps4FC180{
 		storeCooldown:     a.s.Abils.SetPlayerAbilityCooldownAt,
-		resetAbilities:    a.netAbilReset,
+		resetAbilities:    a.reportAbilityReset_4D80C0,
 		loadExecHead:      a.s.Abils.ExecHead,
 		storeExecHead:     a.s.Abils.SetExecHead,
-		reportActive:      a.netAbilReportActive,
+		reportActive:      a.reportActiveState_4D8150,
 		loadExecAllocator: func() uintptr { return 0 },
 		freeExec: func(_ uintptr, record *server.ExecAbilityClass) {
 			*record = server.ExecAbilityClass{}

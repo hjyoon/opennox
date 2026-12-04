@@ -133,7 +133,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		dy := float64(cursorDelta.Y)
 		runMovement = false
 		const runCursorDist = 100
-		if !(update.State != server.PlayerState5 && (dy*dy+dx*dx <= runCursorDist*runCursorDist) || s.Abils.IsActive(unit, server.AbilityTreadLightly)) {
+		if !(update.State != server.PlayerState5 && (dy*dy+dx*dx <= runCursorDist*runCursorDist) || s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly)) {
 			// switch from walking to running
 			runMovement = true
 			unit.SpeedCur *= 2
@@ -180,7 +180,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			walkAnimationClock := int(unit.NetCode) + int(noxServer.Frame())
 			previousWalkFrame := (walkAnimationClock - 1) / (frameDelay + 1) % frameCount
 			walkFrame := walkAnimationClock / (frameDelay + 1) % frameCount
-			if (!s.Abils.IsActive(unit, server.AbilityTreadLightly) || runMovement) && walkFrame != previousWalkFrame && (walkFrame == 3 || walkFrame == 9) {
+			if (!s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly) || runMovement) && walkFrame != previousWalkFrame && (walkFrame == 3 || walkFrame == 9) {
 				tiles := legacy.FloorTileDefinitions_8632E0()
 				if ti := legacy.Nox_xxx_tileNFromPoint_411160(unit.Pos()); ti >= 0 && ti < len(tiles) {
 					switch tiles[ti].FootstepMaterial {
@@ -488,13 +488,13 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 		case player.CCOrientation:
 			if !unit.HasEnchant(server.ENCHANT_FREEZE) &&
 				(!noxflags.HasGame(noxflags.GameModeQuest) || update.TradeSession == nil) &&
-				!s.Abils.IsActive(unit, server.AbilityBerserk) {
+				!s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) {
 				unit.Direction2 = server.Dir16(event.Uint16())
 			}
 		case player.CCMoveForward, player.CCMoveBackward, player.CCMoveLeft, player.CCMoveRight:
 			if legacy.PlayerCanMove_4F9BC0(unit) != 0 {
 				s.Spells.Dur.SpellDurationCancelSelected4FEE90(unit)
-				if !s.Abils.IsActive(unit, server.AbilityBerserk) &&
+				if !s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) &&
 					(update.State != server.PlayerState1 || (playerData.WeaponEquip&0x47F0000 != 0) && s.PlayerActionState4FA2B0(unit) != 29) {
 					if update.State == server.PlayerState16 {
 						nox_xxx_playerSetState_4FA020(unit, server.PlayerState17)
@@ -542,8 +542,8 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 				}
 			}
 		case player.CCJump:
-			if legacy.PlayerCanMove_4F9BC0(unit) == 0 || s.Abils.IsActive(unit, server.AbilityBerserk) ||
-				s.Abils.IsActiveVal(unit, server.AbilityWarcry) {
+			if legacy.PlayerCanMove_4F9BC0(unit) == 0 || s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) ||
+				s.Abils.IsAbilityEffectActive(unit, server.AbilityWarcry) {
 				break
 			}
 			s.Spells.Dur.SpellDurationCancelSelected4FEE90(unit)
@@ -609,7 +609,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 
 finishControls:
 	if movedThisTick && update.State != server.PlayerState0 && update.State != server.PlayerState5 {
-		if s.Abils.IsActive(unit, server.AbilityTreadLightly) {
+		if s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly) {
 			s.abilities.DisableAbility(unit, server.AbilityTreadLightly)
 		}
 	}

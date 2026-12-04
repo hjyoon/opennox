@@ -54,7 +54,7 @@ func TestPlayerDieQuest54D2B0RealCEntryNativeLivesStatsAndPenalty(t *testing.T) 
 			// legacy is below the package that registers these two common
 			// callbacks. Only those missing outer boundaries are supplied;
 			// playerDieCall and all Quest services remain the production binding.
-			oldState, oldAbilities := Nox_xxx_playerSetState_4FA020, Nox_xxx_playerCancelAbils_4FC180
+			oldState, oldAbilities := Nox_xxx_playerSetState_4FA020, CancelUnitAbilities_4FC180
 			var states, abilities int
 			Nox_xxx_playerSetState_4FA020 = func(got *server.Object, state server.PlayerState) bool {
 				states++
@@ -64,13 +64,13 @@ func TestPlayerDieQuest54D2B0RealCEntryNativeLivesStatsAndPenalty(t *testing.T) 
 				update.State = state
 				return false
 			}
-			Nox_xxx_playerCancelAbils_4FC180 = func(got *server.Object) {
+			CancelUnitAbilities_4FC180 = func(got *server.Object) {
 				abilities++
 				if got != unit {
 					t.Fatal("native ability boundary")
 				}
 			}
-			t.Cleanup(func() { Nox_xxx_playerSetState_4FA020, Nox_xxx_playerCancelAbils_4FC180 = oldState, oldAbilities })
+			t.Cleanup(func() { Nox_xxx_playerSetState_4FA020, CancelUnitAbilities_4FC180 = oldState, oldAbilities })
 
 			var packets [][]byte
 			s.NetSendPacketXxx = func(recipient int, packet []byte, related *server.Object, remove, sequence int) int {

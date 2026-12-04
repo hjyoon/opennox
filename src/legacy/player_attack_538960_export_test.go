@@ -857,7 +857,7 @@ func TestPlayerAttackExport538960RestoresWarcryWithNativePointers(t *testing.T) 
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
 	record := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.AbilityWarcry, Active: 1,
+		Unit: unit, Ability: server.AbilityWarcry, Active: 1,
 	}
 	srv.Abils.SetExecHead(record)
 
@@ -937,7 +937,7 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
 	record := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.AbilityBerserk, Active: 1,
+		Unit: unit, Ability: server.AbilityBerserk, Active: 1,
 	}
 	srv.Abils.SetExecHead(record)
 

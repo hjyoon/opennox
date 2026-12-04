@@ -59,7 +59,7 @@ type playerExecuteAbilityHooks4FBB70[
 	loadFrame          func() uint32
 	storeExecUnit      func(R, U)
 	storeExecAbility   func(R, server.Ability)
-	storeExecFrame     func(R, uint32)
+	storeExecEndFrame  func(R, uint32)
 	loadExecHead       func() R
 	storeExecNext      func(R, R)
 	storeExecActive    func(R, uint32)
@@ -206,7 +206,7 @@ func playerExecuteAbility4FBB70[
 			frame := hooks.loadFrame()
 			hooks.storeExecUnit(exec, unit)
 			hooks.storeExecAbility(exec, ability)
-			hooks.storeExecFrame(exec, frame+uint32(duration))
+			hooks.storeExecEndFrame(exec, frame+uint32(duration))
 			head := hooks.loadExecHead()
 			hooks.storeExecNext(exec, head)
 			hooks.storeExecActive(exec, 1)

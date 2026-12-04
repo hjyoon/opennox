@@ -137,7 +137,7 @@ func (w *playerAbilityRuntimeTestWorld4FBEE0) hooks() playerAbilityRuntimeTickHo
 			w.record(fmt.Sprintf("exec-ability:%s=%d", exec.name, exec.ability))
 			return exec.ability
 		},
-		loadExecFrame: func(exec *playerAbilityRuntimeTestExec4FBEE0) uint32 {
+		loadExecEndFrame: func(exec *playerAbilityRuntimeTestExec4FBEE0) uint32 {
 			w.record(fmt.Sprintf("exec-frame:%s=%d", exec.name, exec.frame))
 			return exec.frame
 		},

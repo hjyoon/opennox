@@ -67,8 +67,8 @@ func playerEquipWeapon53A420(owner, item *server.Object, report int32, playSound
 	if update == nil || update.Player == nil {
 		return 0
 	}
-	if GetServer().S().Abils.ActiveValue4FC3E0(owner, server.Ability(2)) != 0 ||
-		GetServer().S().Abils.ActiveValue4FC3E0(owner, server.Ability(1)) != 0 {
+	if GetServer().S().Abils.AbilityEffectActiveFlag_4FC3E0(owner, server.Ability(2)) != 0 ||
+		GetServer().S().Abils.AbilityEffectActiveFlag_4FC3E0(owner, server.Ability(1)) != 0 {
 		return 0
 	}
 	if !PlayerClassCanUseItem_57B3D0(item, update.Player.PlayerClass()) {

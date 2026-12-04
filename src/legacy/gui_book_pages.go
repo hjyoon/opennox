@@ -85,7 +85,7 @@ func (page bookPageLayout) drawContents(player *server.Player) {
 			}
 			title = alloc.GoString16(spellTitleWide(int(id)))
 		default:
-			title = Nox_xxx_abilityGetName_0_425260(int(id))
+			title = AbilityDisplayName_425260(int(id))
 		}
 		width := int32(page.render.GetStringSizeWrapped(nil, title, 128).X)
 		page.render.DrawString(nil, title, image.Pt(int(x-width/2), int(y)))
@@ -188,7 +188,7 @@ func drawBookList(win *gui.Window, _ *gui.WindowData) int {
 				page.drawCreature(player, id)
 			case player.PlayerClass() == playerlib.Warrior:
 				AbilityFlags_425450(int(id))
-				page.drawTitle(Nox_xxx_abilityGetName_0_425260(int(id)), page.y+53)
+				page.drawTitle(AbilityDisplayName_425260(int(id)), page.y+53)
 				page.drawDetail(AbilityDescription_4252F0(int(id)))
 			default:
 				page.drawSpell(player, id)

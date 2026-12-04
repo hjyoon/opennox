@@ -49,7 +49,7 @@ func activeAbilityValueNative4FC3E0(
 			return record.Next
 		},
 		loadExecAbility: func(record *ExecAbilityClass) Ability {
-			return record.Abil
+			return record.Ability
 		},
 		loadExecActive: func(record *ExecAbilityClass) uint32 {
 			return record.Active
@@ -57,14 +57,14 @@ func activeAbilityValueNative4FC3E0(
 	})
 }
 
-// ActiveValue4FC3E0 preserves GAME.EXE 004FC3E0. It admits only Player-class
+// AbilityEffectActiveFlag_4FC3E0 preserves GAME.EXE 004FC3E0. It admits only Player-class
 // objects whose available Player record is exactly Warrior, then returns the
 // complete 32-bit Active field of the first matching global execution record.
 // Object and list links remain native pointers and Ability remains signed
 // 32-bit across Go and C boundaries.
 //
 //go:noinline
-func (a *serverAbilities) ActiveValue4FC3E0(unit *Object, ability Ability) int32 {
+func (a *serverAbilities) AbilityEffectActiveFlag_4FC3E0(unit *Object, ability Ability) int32 {
 	return activeAbilityValueNative4FC3E0(
 		unit,
 		ability,
@@ -76,6 +76,6 @@ func (a *serverAbilities) ActiveValue4FC3E0(unit *Object, ability Ability) int32
 	)
 }
 
-func (a *serverAbilities) IsActiveVal(unit *Object, ability Ability) bool {
-	return a.ActiveValue4FC3E0(unit, ability) != 0
+func (a *serverAbilities) IsAbilityEffectActive(unit *Object, ability Ability) bool {
+	return a.AbilityEffectActiveFlag_4FC3E0(unit, ability) != 0
 }

@@ -50,7 +50,7 @@ func (a *serverAbilities) WarcryProximityScan4FC4C0(target *Object) int32 {
 		firstPlayer: a.s.Players.First,
 		nextPlayer:  a.s.Players.Next,
 		isAbilityActive: func(unit *Object, ability Ability) int32 {
-			if a.IsActive(unit, ability) {
+			if a.HasAbilityExecution_4FC250(unit, ability) {
 				return 1
 			}
 			return 0

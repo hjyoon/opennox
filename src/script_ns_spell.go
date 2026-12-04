@@ -124,7 +124,7 @@ func (s noxScriptNS) NewSpellBook(pos ns4.Positioner, name nsp.Spell) ns4.Obj {
 }
 
 func (s noxScriptNS) NewAbilityBook(pos ns4.Positioner, name nab.Ability) ns4.Obj {
-	a := s.s.abilities.nox_xxx_abilityNameToN_424D80(string(name))
+	a := s.s.abilities.abilityIDByName_424D80(string(name))
 	if !a.Valid() {
 		return s.CreateObject("AbilityBook", pos)
 	}

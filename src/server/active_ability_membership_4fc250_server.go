@@ -49,19 +49,18 @@ func activeAbilityMembershipNative4FC250(
 			return record.Next
 		},
 		loadExecAbility: func(record *ExecAbilityClass) Ability {
-			return record.Abil
+			return record.Ability
 		},
 	})
 }
 
-// IsActive preserves GAME.EXE 004FC250. It admits only Player-class objects
-// whose available Player record is exactly Warrior, then tests membership in
-// the global execution list. Record Active, deadline, and Prev are ignored.
+// HasAbilityExecution_4FC250 tests membership in the execution list after the
+// GAME.EXE 004FC250 player and class checks.
 // Object and list links remain native pointers and Ability remains signed
 // 32-bit across the Go and C boundaries.
 //
 //go:noinline
-func (a *serverAbilities) IsActive(unit *Object, ability Ability) bool {
+func (a *serverAbilities) HasAbilityExecution_4FC250(unit *Object, ability Ability) bool {
 	return activeAbilityMembershipNative4FC250(
 		unit,
 		ability,

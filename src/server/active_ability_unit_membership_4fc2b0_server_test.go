@@ -46,9 +46,9 @@ func TestActiveAbilityUnitMembershipNative4FC2B0Layout(t *testing.T) {
 		objectUpdateData: unsafe.Offsetof(Object{}.UpdateData),
 		updatePlayer:     unsafe.Offsetof(PlayerUpdateData{}.Player),
 		playerClass:      unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass),
-		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Abil),
+		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Ability),
 		execUnit:         unsafe.Offsetof(ExecAbilityClass{}.Unit),
-		execFrame:        unsafe.Offsetof(ExecAbilityClass{}.Frame),
+		execFrame:        unsafe.Offsetof(ExecAbilityClass{}.EndFrame),
 		execActive:       unsafe.Offsetof(ExecAbilityClass{}.Active),
 		execNext:         unsafe.Offsetof(ExecAbilityClass{}.Next),
 		execPrev:         unsafe.Offsetof(ExecAbilityClass{}.Prev),
@@ -74,10 +74,10 @@ func TestActiveAbilityUnitMembershipNative4FC2B0PreservesNativePointersAndList(t
 	unit, update, player := activeAbilityUnitMembershipWarriorUnit4FC2B0()
 	other := new(Object)
 	match := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: unit, Frame: math.MaxUint32, Active: 0,
+		Ability: Ability(math.MinInt32), Unit: unit, EndFrame: math.MaxUint32, Active: 0,
 	}
 	head := &ExecAbilityClass{
-		Abil: AbilityHarpoon, Unit: other, Frame: 77, Active: 1, Next: match,
+		Ability: AbilityHarpoon, Unit: other, EndFrame: 77, Active: 1, Next: match,
 	}
 	match.Prev = head
 	a := serverAbilities{execList: head}
@@ -92,7 +92,7 @@ func TestActiveAbilityUnitMembershipNative4FC2B0PreservesNativePointersAndList(t
 		t.Fatal("unlisted unit was reported present")
 	}
 	if a.execList != head || head.Next != match || match.Prev != head ||
-		match.Abil != Ability(math.MinInt32) || match.Active != 0 || match.Frame != math.MaxUint32 {
+		match.Ability != Ability(math.MinInt32) || match.Active != 0 || match.EndFrame != math.MaxUint32 {
 		t.Fatal("unit membership query mutated ignored fields or list topology")
 	}
 	runtime.KeepAlive(update)
@@ -129,7 +129,7 @@ func TestActiveAbilityUnitMembershipNative4FC2B0ClassAndNilGates(t *testing.T) {
 	t.Run("nil UpdateData skips Player class", func(t *testing.T) {
 		unit := &Object{ObjClass: object.ClassPlayer}
 		a := serverAbilities{execList: &ExecAbilityClass{
-			Unit: unit, Abil: AbilityHarpoon, Active: 0,
+			Unit: unit, Ability: AbilityHarpoon, Active: 0,
 		}}
 		if !a.IsAnyActive(unit) {
 			t.Fatal("nil UpdateData did not preserve the executable's membership path")

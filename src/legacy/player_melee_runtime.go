@@ -86,17 +86,17 @@ func (a *playerMeleeAttack538960) newMiddleFrame(current uint8, count int) bool 
 
 func (a *playerMeleeAttack538960) ability() (result int, handled bool) {
 	unit := a.unit
-	if GetServer().S().Abils.IsActive(unit, 2) && GetServer().S().Abils.ActiveValue4FC3E0(unit, 2) != 0 {
+	if GetServer().S().Abils.HasAbilityExecution_4FC250(unit, 2) && GetServer().S().Abils.AbilityEffectActiveFlag_4FC3E0(unit, 2) != 0 {
 		current, frames := a.frame(46, attackKeepDeadline538960)
 		if a.previous == 2 && current == 3 {
 			playerAttackWarcryNative538960(unit)
 		}
 		if int(current) >= frames {
-			GetServer().S().Abils.Sub4FC440(unit, 2)
+			GetServer().S().Abils.DeactivateAbilityEffect_4FC440(unit, 2)
 		}
 		return a.finish(current, frames), true
 	}
-	if GetServer().S().Abils.IsActive(unit, 1) {
+	if GetServer().S().Abils.HasAbilityExecution_4FC250(unit, 1) {
 		if unitBuffTestLegacy4FF350(unit, 25) != 0 || unitBuffTestLegacy4FF350(unit, 5) != 0 {
 			return 0, true
 		}

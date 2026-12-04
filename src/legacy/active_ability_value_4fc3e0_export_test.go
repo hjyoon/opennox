@@ -26,7 +26,7 @@ func TestActiveAbilityValueExport4FC3E0PreservesNativePointerInt32AbilityAndRawV
 	t.Cleanup(srv.Close)
 	unit := &server.Object{ObjClass: object.ClassPlayer}
 	record := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.Ability(math.MinInt32), Frame: math.MaxUint32, Active: 0x89abcdef,
+		Unit: unit, Ability: server.Ability(math.MinInt32), EndFrame: math.MaxUint32, Active: 0x89abcdef,
 	}
 	srv.Abils.SetExecHead(record)
 
@@ -52,8 +52,8 @@ func TestActiveAbilityValueExport4FC3E0PreservesNativePointerInt32AbilityAndRawV
 	if got := activeAbilityValueExportCall4FC3E0(unit, math.MinInt32); got != 0 {
 		t.Fatalf("C export inactive match = %d, want 0", got)
 	}
-	if record.Unit != unit || record.Abil != server.Ability(math.MinInt32) ||
-		record.Frame != math.MaxUint32 || record.Active != 0 {
+	if record.Unit != unit || record.Ability != server.Ability(math.MinInt32) ||
+		record.EndFrame != math.MaxUint32 || record.Active != 0 {
 		t.Fatal("C export value query mutated its matching record")
 	}
 	runtime.KeepAlive(unit)

@@ -134,7 +134,7 @@ func (s *Server) PlayerCollide4E8460(
 	runtime PlayerCollideRuntime4E8460,
 ) {
 	playerCollideNative4E8460(player, other, collision, playerCollideNativeDeps4E8460{
-		abilityActive:  s.Abils.IsActive,
+		abilityActive:  s.Abils.HasAbilityExecution_4FC250,
 		setState:       runtime.SetState,
 		earthquake:     s.Nox_xxx_earthquakeSend_4D9110,
 		disableAbility: runtime.DisableAbility,

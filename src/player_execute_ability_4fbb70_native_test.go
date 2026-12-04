@@ -21,7 +21,7 @@ func TestPlayerExecuteAbilityNative4FBB70BindsNativePointersAndWidths(t *testing
 		ObjFlags:   object.FlagSelected,
 		UpdateData: unsafe.Pointer(update),
 	}
-	old := &server.ExecAbilityClass{Abil: server.AbilityHarpoon}
+	old := &server.ExecAbilityClass{Ability: server.AbilityHarpoon}
 	allocated := new(server.ExecAbilityClass)
 	head := old
 	var cooldown int32
@@ -125,7 +125,7 @@ func TestPlayerExecuteAbilityNative4FBB70BindsNativePointersAndWidths(t *testing
 	if delayCalls != 2 {
 		t.Fatalf("delay calls = %d, want 2", delayCalls)
 	}
-	if allocated.Unit != unit || allocated.Abil != server.AbilityTreadLightly || allocated.Frame != 4 || allocated.Active != 1 {
+	if allocated.Unit != unit || allocated.Ability != server.AbilityTreadLightly || allocated.EndFrame != 4 || allocated.Active != 1 {
 		t.Fatalf("execution record = %+v", allocated)
 	}
 	if allocated.Next != old || allocated.Prev != nil || old.Prev != allocated || head != allocated {

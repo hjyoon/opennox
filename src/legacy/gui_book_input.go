@@ -336,7 +336,7 @@ func drawBookPageIcon(win *gui.Window, _ *gui.WindowData) int {
 	} else if player.PlayerClass() != 0 {
 		handle = noxrender.ImageHandle(Nox_xxx_spellIcon_424A90(int(int32(game2BookID(state.entryIndex)))))
 	} else {
-		handle = Nox_xxx_spellGetAbilityIcon_425310(int(int32(game2BookID(state.entryIndex))), 0)
+		handle = AbilityIcon_425310(int(int32(game2BookID(state.entryIndex))), 0)
 	}
 	if handle != nil {
 		render := GetClient().R2()

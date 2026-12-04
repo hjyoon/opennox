@@ -172,7 +172,7 @@ type e2eWarriorAbilityFixture struct {
 
 func (f *e2eWarriorAbilityFixture) record() *server.ExecAbilityClass {
 	for record := noxServer.Abils.ExecHead(); record != nil; record = record.Next {
-		if record.Unit == f.unit && record.Abil == f.ability {
+		if record.Unit == f.unit && record.Ability == f.ability {
 			return record
 		}
 	}
@@ -227,7 +227,7 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 		e2eError(fmt.Errorf("warrior %s was not awarded by normal regular-game initialization", f.ability))
 		return
 	}
-	delay, duration := noxServer.abilities.getDelay(f.ability), noxServer.abilities.getDuration(f.ability)
+	delay, duration := noxServer.abilities.cooldownFrames(f.ability), noxServer.abilities.activeDurationFrames(f.ability)
 	if delay <= 0 || delay > 120000 || duration < 0 || duration > 120000 || duration == 0 && f.ability != server.AbilityHarpoon {
 		e2eError(fmt.Errorf("warrior %s has invalid stock delay/duration: %d/%d", f.ability, delay, duration))
 		return
@@ -474,16 +474,16 @@ func (sc *e2eScenario) CheckWarriorAbility(ability server.Ability, name string, 
 		}, func() {
 			f.exec, f.startFrame = f.record(), noxServer.Frame()
 			if f.exec != nil {
-				f.deadline = f.exec.Frame
+				f.deadline = f.exec.EndFrame
 			}
 			f.startCooldown = noxServer.Abils.GetCooldownForUnit(f.unit, ability)
 			hud := f.observeHUD()
-			duration := noxServer.abilities.getDuration(ability)
+			duration := noxServer.abilities.activeDurationFrames(ability)
 			invalidRecord := f.exec == nil || f.exec.Active != 1 || f.deadline-f.startFrame > uint32(duration)
 			if duration == 0 && ability == server.AbilityHarpoon {
 				invalidRecord = f.exec != nil || f.unit.UpdateDataPlayer().HarpoonBolt == nil || hud.Active&(1<<ability) != 0
 			}
-			if invalidRecord || f.startCooldown > noxServer.abilities.getDelay(ability) {
+			if invalidRecord || f.startCooldown > noxServer.abilities.cooldownFrames(ability) {
 				e2eError(fmt.Errorf("warrior %s: bad active record/cooldown: %+v cooldown=%d frame=%d", ability, f.exec, f.startCooldown, f.startFrame))
 				return
 			}
@@ -510,7 +510,7 @@ func (sc *e2eScenario) CheckWarriorAbility(ability server.Ability, name string, 
 		sc.add(0, label+" verify cooldown did not restart", func() {
 			elapsed := int(noxServer.Frame() - f.retryFrame)
 			want, got := f.retryCooldown-elapsed, noxServer.Abils.GetCooldownForUnit(f.unit, ability)
-			if got != want || f.record() != nil && (f.record() != f.exec || f.record().Frame != f.deadline) {
+			if got != want || f.record() != nil && (f.record() != f.exec || f.record().EndFrame != f.deadline) {
 				e2eError(fmt.Errorf("warrior %s: repeat input restarted ability: cooldown=%d want=%d elapsed=%d record=%p original=%p", ability, got, want, elapsed, f.record(), f.exec))
 				return
 			}

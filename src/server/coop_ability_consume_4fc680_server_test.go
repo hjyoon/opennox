@@ -10,7 +10,7 @@ import (
 
 func TestCoopAbilityConsumeNative4FC680StateWidthMasksAndFirstAvailableUnit(t *testing.T) {
 	s := new(Server)
-	if got := unsafe.Sizeof(s.coopAbilityState4FC670); got != 4 {
+	if got := unsafe.Sizeof(s.queuedCoopAbility_753910); got != 4 {
 		t.Fatalf("cooperative-ability state size = %d, want 4", got)
 	}
 	first := new(Object)

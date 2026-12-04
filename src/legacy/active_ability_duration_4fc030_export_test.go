@@ -26,7 +26,7 @@ func TestActiveAbilityDurationExport4FC030PreservesNativePointerAndInt32Result(t
 	srv.SetFrame(0)
 	unit := new(server.Object)
 	srv.Abils.SetExecHead(&server.ExecAbilityClass{
-		Unit: unit, Abil: server.Ability(-7), Frame: 0x80000000, Active: 0,
+		Unit: unit, Ability: server.Ability(-7), EndFrame: 0x80000000, Active: 0,
 	})
 
 	oldGetServer := GetServer

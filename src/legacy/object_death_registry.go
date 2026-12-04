@@ -310,7 +310,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 				Nox_xxx_playerResetProtectionCRC_56F7D0(player.ProtUnitBuffs, int(flags))
 			})
 		},
-		CancelAbilities: Nox_xxx_playerCancelAbils_4FC180,
+		CancelAbilities: CancelUnitAbilities_4FC180,
 		CancelSpells:    Nox_xxx_playerCancelSpells_4FEAE0,
 		CancelTrade:     Nox_xxx_shopCancelSession_510DC0,
 		Quest: &server.PlayerDieQuestRuntime54D2B0{

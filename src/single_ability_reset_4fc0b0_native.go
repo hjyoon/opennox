@@ -58,7 +58,7 @@ func singleAbilityResetNative4FC0B0(
 			return record.Unit
 		},
 		loadExecAbility: func(record *server.ExecAbilityClass) server.Ability {
-			return record.Abil
+			return record.Ability
 		},
 		loadExecNext: func(record *server.ExecAbilityClass) *server.ExecAbilityClass {
 			return record.Next
@@ -90,10 +90,10 @@ func singleAbilityResetNative4FC0B0(
 func (a *serverAbilities) ResetAbility(unit *server.Object, ability server.Ability) {
 	singleAbilityResetNative4FC0B0(unit, ability, singleAbilityResetNativeDeps4FC0B0{
 		storeCooldown:     a.s.Abils.SetPlayerAbilityCooldownAt,
-		resetAbility:      a.netAbilReset,
+		resetAbility:      a.reportAbilityReset_4D80C0,
 		loadExecHead:      a.s.Abils.ExecHead,
 		storeExecHead:     a.s.Abils.SetExecHead,
-		reportActive:      a.netAbilReportActive,
+		reportActive:      a.reportActiveState_4D8150,
 		loadExecAllocator: func() uintptr { return 0 },
 		freeExec: func(_ uintptr, record *server.ExecAbilityClass) {
 			*record = server.ExecAbilityClass{}

@@ -1441,19 +1441,19 @@ func playerEnchantmentReadRuntime41B9C0(cf *cryptfile.CryptFile, unit *server.Ob
 			}
 		},
 		stopBerserker: func() {
-			SetCoopAbilityState_4FC670(1)
+			QueueCoopAbility_4FC670(1)
 		},
 		executeAbility: func(unit *server.Object, ability server.Ability) {
-			Nox_xxx_playerExecuteAbil_4FBB70(unit, int(ability))
+			ExecutePlayerAbility_4FBB70(unit, int(ability))
 		},
 		setAbilityDuration: func(unit *server.Object, ability server.Ability, duration int32) {
-			srv.Abils.Sub4FC070(unit, ability, duration)
+			srv.Abils.SetRemainingAbilityFrames_4FC070(unit, ability, duration)
 		},
 		setCooldown: func(unit *server.Object, ability server.Ability, cooldown int) {
 			srv.Abils.SetCooldownForUnit(unit, ability, cooldown)
 		},
 		reportCooldown: func(unit *server.Object, ability server.Ability) {
-			Nox_xxx_netAbilRepotState_4D8100(unit, ability, 0)
+			ReportAbilityCooldownState_4D8100(unit, ability, 0)
 		},
 	})
 }
@@ -1535,20 +1535,20 @@ func playerEnchantmentWriteNative41B9C0(cf *cryptfile.CryptFile, unit *server.Ob
 		return fmt.Errorf("player update has no Player link")
 	}
 	if pl.PlayerClass() == 0 {
-		abil := &GetServer().S().Abils
-		active1 := abil.IsActive(unit, server.Ability(1))
-		if err := cf.WriteU8(byte(bool2int(active1))); err != nil {
+		abilities := &GetServer().S().Abils
+		berserkExecuting := abilities.HasAbilityExecution_4FC250(unit, server.AbilityBerserk)
+		if err := cf.WriteU8(byte(bool2int(berserkExecuting))); err != nil {
 			return err
 		}
-		if err := cf.WriteU8(byte(bool2int(abil.IsActive(unit, server.Ability(4))))); err != nil {
+		if err := cf.WriteU8(byte(bool2int(abilities.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly)))); err != nil {
 			return err
 		}
-		if err := cf.WriteU32(uint32(abil.Sub4FC030(unit, server.Ability(4)))); err != nil {
+		if err := cf.WriteU32(uint32(abilities.RemainingAbilityFrames_4FC030(unit, server.AbilityTreadLightly))); err != nil {
 			return err
 		}
-		first := playerAbilityCooldownStart41B9C0(active1)
-		for ind := first; ind < 6; ind++ {
-			cooldown := abil.GetCooldownForUnit(unit, server.Ability(ind))
+		first := playerAbilityCooldownStart41B9C0(berserkExecuting)
+		for abilityID := first; abilityID < int(server.AbilityMax); abilityID++ {
+			cooldown := abilities.GetCooldownForUnit(unit, server.Ability(abilityID))
 			if err := cf.WriteU32(uint32(cooldown)); err != nil {
 				return err
 			}

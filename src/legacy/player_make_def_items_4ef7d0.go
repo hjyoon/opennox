@@ -15,7 +15,7 @@ func playerMakeDefItemsRuntime4EF7D0() server.PlayerMakeDefItemsRuntime4EF7D0 {
 		RefreshMana: func(unit *server.Object) {
 			_ = Nox_xxx_playerManaRefresh_4EECF0(unit)
 		},
-		CancelAbilities: Nox_xxx_playerCancelAbils_4FC180,
+		CancelAbilities: CancelUnitAbilities_4FC180,
 		SetPlayerState: func(unit *server.Object, state server.PlayerState) {
 			_ = Nox_xxx_playerSetState_4FA020(unit, state)
 		},

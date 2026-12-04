@@ -152,9 +152,9 @@ type Server struct {
 	sentryGlobe510E60        sentryGlobeState510E60
 	weaponCreateTypes54C710  weaponCreateTypeCache54C710
 
-	mapInitState4FC570     int32
-	mapEntryState4FC580    int32
-	coopAbilityState4FC670 int32
+	mapInitState4FC570       int32
+	mapEntryState4FC580      int32
+	queuedCoopAbility_753910 int32 // GAME.EXE 00753910. Consumed at 004FC680.
 
 	NetStr    *netstr.Streams
 	NetList   *netlist.List

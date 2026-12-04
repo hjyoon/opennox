@@ -26,7 +26,7 @@ func TestActiveAbilityDeadlineExport4FC070PreservesNativePointerAndInt32Delta(t 
 	srv.SetFrame(1)
 	unit := new(server.Object)
 	record := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.Ability(-7), Frame: 99, Active: 0,
+		Unit: unit, Ability: server.Ability(-7), EndFrame: 99, Active: 0,
 	}
 	srv.Abils.SetExecHead(record)
 
@@ -44,7 +44,7 @@ func TestActiveAbilityDeadlineExport4FC070PreservesNativePointerAndInt32Delta(t 
 	}
 
 	activeAbilityDeadlineExportCall4FC070(unit, -7, math.MinInt32)
-	if got, want := record.Frame, uint32(0x80000001); got != want {
+	if got, want := record.EndFrame, uint32(0x80000001); got != want {
 		t.Fatalf("C export deadline = %08x, want %08x", got, want)
 	}
 	if record.Active != 0 {

@@ -111,8 +111,8 @@ func drawQuickbarAbility(win *gui.Window, draw *gui.WindowData) int {
 	position := win.GlobalPos()
 	x, y := int32(position.X), int32(position.Y)
 	highlight := quickbarHighlighted(slot)
-	icon := Nox_xxx_spellGetAbilityIcon_425310(int(int32(ability)), bool2int(highlight))
-	title := Nox_xxx_abilityGetName_0_425260(int(int32(ability)))
+	icon := AbilityIcon_425310(int(int32(ability)), bool2int(highlight))
+	title := AbilityDisplayName_425260(int(int32(ability)))
 	if draw == nil {
 		draw = win.DrawData()
 	}
@@ -122,7 +122,7 @@ func drawQuickbarAbility(win *gui.Window, draw *gui.WindowData) int {
 	state := uintptr(1047764 + 24*ability)
 	if memmap.Uint32(0x5D4594, state+12) != 0 || memmap.Uint32(0x5D4594, state+8) == 0 ||
 		Nox_xxx_playerAnimCheck_4372B0() != 0 {
-		cooldown := uint32(Nox_xxx_abilityCooldown_4252D0(int(int32(ability))))
+		cooldown := uint32(AbilityCooldownFrames_4252D0(int(int32(ability))))
 		step := cooldown / gameFPS()
 		if step != 0 && !highlight {
 			passed := (gameFrame() - memmap.Uint32(0x5D4594, state+20)) / step

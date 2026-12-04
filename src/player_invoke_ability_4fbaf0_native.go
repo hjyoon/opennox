@@ -51,7 +51,7 @@ func (a *serverAbilities) nox_xxx_playerInvokeAbility_4FBAF0(unit *server.Object
 		berserk:      nox_xxx_warriorBerserker_53FEB0,
 		warcry:       nox_xxx_warriorWarcry_53FF40,
 		harpoon:      a.harpoon.Do,
-		loadDuration: a.getDuration,
+		loadDuration: a.activeDurationFrames,
 		treadLightly: nox_xxx_warriorTreadLightly_5400B0,
 		infravis:     nox_xxx_warriorInfravis_540110,
 	})

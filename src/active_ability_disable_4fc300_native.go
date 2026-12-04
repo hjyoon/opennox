@@ -48,7 +48,7 @@ func activeAbilityDisableNative4FC300(
 			return record.Unit
 		},
 		loadExecAbility: func(record *server.ExecAbilityClass) server.Ability {
-			return record.Abil
+			return record.Ability
 		},
 		loadExecNext: func(record *server.ExecAbilityClass) *server.ExecAbilityClass {
 			return record.Next
@@ -79,7 +79,7 @@ func (a *serverAbilities) DisableAbility(unit *server.Object, ability server.Abi
 		disableEnchant: func(unit *server.Object, enchant server.EnchantID) {
 			asObjectS(unit).DisableEnchant(enchant)
 		},
-		reportActive:      a.netAbilReportActive,
+		reportActive:      a.reportActiveState_4D8150,
 		loadExecHead:      a.s.Abils.ExecHead,
 		storeExecHead:     a.s.Abils.SetExecHead,
 		loadExecAllocator: func() uintptr { return 0 },

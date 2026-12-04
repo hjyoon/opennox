@@ -115,17 +115,17 @@ var (
 	Nox_xxx_spellWallCreate_4FFA90                        func(sp *server.DurSpell) int
 	Nox_xxx_spellWallUpdate_500070                        func(sp *server.DurSpell) int
 	Nox_xxx_spellWallDestroy_500080                       func(sp *server.DurSpell)
-	SetCoopAbilityState_4FC670                            func(value int32) int32
-	Nox_xxx_playerExecuteAbil_4FBB70                      func(unit *server.Object, ability int)
+	QueueCoopAbility_4FC670                               func(abilityID int32) int32
+	ExecutePlayerAbility_4FBB70                           func(unit *server.Object, ability int)
 	DisableActiveAbility_4FC300                           func(unit *server.Object, ability int32)
-	Nox_xxx_abilityGetName_0_425260                       func(ca int) string
-	Nox_xxx_abilityCooldown_4252D0                        func(ca int) int
+	AbilityDisplayName_425260                             func(abilityID int) string
+	AbilityCooldownFrames_4252D0                          func(abilityID int) int
 	AbilityDescription_4252F0                             func(ability int) string
-	Nox_xxx_spellGetAbilityIcon_425310                    func(abil, icon int) noxrender.ImageHandle
-	Nox_xxx_bookFirstKnownAbil_425330                     func() int
-	Nox_xxx_bookNextKnownAbil_425350                      func(previousAbility int) int
+	AbilityIcon_425310                                    func(abilityID, variant int) noxrender.ImageHandle
+	FirstLoadedAbility_425330                             func() int
+	NextLoadedAbility_425350                              func(previousAbility int) int
 	AbilityFlags_425450                                   func(ability int) int
-	Nox_xxx_netAbilRepotState_4D8100                      func(unit *server.Object, ability server.Ability, state byte)
+	ReportAbilityCooldownState_4D8100                     func(unit *server.Object, ability server.Ability, ready byte)
 	Nox_xxx_spellCastByPlayer_4FEEF0                      func()
 	Nox_xxx_updateSprings_5113A0                          func()
 	Nox_xxx_gameSetAudioFadeoutMb_501AC0                  func(v int)

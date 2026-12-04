@@ -25,7 +25,7 @@ func TestSingleAbilityResetNative4FC0B0Layout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(server.Object{}.UpdateData), 748, 872},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(server.PlayerUpdateData{}.Player), 276, 336},
 		{"Player.PlayerInd", unsafe.Offsetof(server.Player{}.PlayerInd), 2064, 2068},
-		{"ExecAbilityClass.Abil", unsafe.Offsetof(server.ExecAbilityClass{}.Abil), 0, 0},
+		{"ExecAbilityClass.Ability", unsafe.Offsetof(server.ExecAbilityClass{}.Ability), 0, 0},
 		{"ExecAbilityClass.Unit", unsafe.Offsetof(server.ExecAbilityClass{}.Unit), 4, 8},
 		{"ExecAbilityClass.Next", unsafe.Offsetof(server.ExecAbilityClass{}.Next), 16, 24},
 		{"ExecAbilityClass.Prev", unsafe.Offsetof(server.ExecAbilityClass{}.Prev), 20, 32},
@@ -51,9 +51,9 @@ func TestSingleAbilityResetNative4FC0B0BindsNativeFieldsAndCallbacks(t *testing.
 		ObjClass:   object.ClassPlayer,
 		UpdateData: unsafe.Pointer(update),
 	}
-	stale := &server.ExecAbilityClass{Unit: new(server.Object), Abil: server.AbilityWarcry}
+	stale := &server.ExecAbilityClass{Unit: new(server.Object), Ability: server.AbilityWarcry}
 	match := &server.ExecAbilityClass{
-		Unit: unit, Abil: server.AbilityBerserk, Frame: math.MaxUint32, Active: math.MaxUint32,
+		Unit: unit, Ability: server.AbilityBerserk, EndFrame: math.MaxUint32, Active: math.MaxUint32,
 	}
 	head := stale
 	allocator := uintptr(0x4fc0b0)

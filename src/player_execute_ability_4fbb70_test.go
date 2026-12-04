@@ -379,7 +379,7 @@ func (w *playerExecuteAbilityTestWorld4FBB70) hooks() playerExecuteAbilityHooks4
 			exec.ability = ability
 			w.finish(event)
 		},
-		storeExecFrame: func(exec *playerExecuteAbilityTestExec4FBB70, frame uint32) {
+		storeExecEndFrame: func(exec *playerExecuteAbilityTestExec4FBB70, frame uint32) {
 			event := fmt.Sprintf("exec-frame:%s=%08x", playerExecuteAbilityExecName4FBB70(exec), frame)
 			w.record(event)
 			exec.frame = frame

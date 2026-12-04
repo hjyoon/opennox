@@ -136,7 +136,7 @@ func (s *Server) TrapDoorCollide4EAB60(
 	trapDoorCollideNative4EAB60(source, target, collision, trapDoorCollideNativeDeps4EAB60{
 		mapPointInBox: MapPointInBox57B850,
 		abilityActive: func(obj *Object, ability int32) int32 {
-			if s.Abils.IsActive(obj, Ability(ability)) {
+			if s.Abils.HasAbilityExecution_4FC250(obj, Ability(ability)) {
 				return 1
 			}
 			return 0

@@ -94,7 +94,7 @@ func (sc *e2eScenario) CheckGroundItemTooltip(typeID, creature, text string, tex
 				item.UseDataAbilityReward().Ability = byte(parameter)
 				bookID = uint32(parameter)
 				if text == "" {
-					text = bookTitle(legacy.Nox_xxx_abilityGetName_0_425260(parameter))
+					text = bookTitle(legacy.AbilityDisplayName_425260(parameter))
 				}
 			}
 		}

@@ -15,55 +15,55 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func setCoopAbilityState_4FC670(value int32) int32 {
-	return noxServer.SetCoopAbilityState4FC670(value)
+func queueCoopAbility_4FC670(abilityID int32) int32 {
+	return noxServer.SetCoopAbilityState4FC670(abilityID)
 }
 
-func nox_xxx_playerExecuteAbil_4FBB70(cu *server.Object, a2 int) {
-	noxServer.abilities.Do(cu, server.Ability(a2))
+func executePlayerAbility_4FBB70(unit *server.Object, abilityID int) {
+	noxServer.abilities.Do(unit, server.Ability(abilityID))
 }
 
 func resetUnitAbility_4FC0B0(unit *server.Object, ability int32) {
 	noxServer.abilities.ResetAbility(unit, server.Ability(ability))
 }
 
-func nox_xxx_playerCancelAbils_4FC180(cu *server.Object) {
-	noxServer.abilities.CancelAbilities(cu)
+func cancelUnitAbilities_4FC180(unit *server.Object) {
+	noxServer.abilities.CancelAbilities(unit)
 }
 
 func disableActiveAbility_4FC300(unit *server.Object, ability int32) {
 	noxServer.abilities.DisableAbility(unit, server.Ability(ability))
 }
 
-func nox_xxx_abilityGetName_0_425260(ca int) string {
-	return noxServer.abilities.getName(server.Ability(ca))
+func abilityDisplayName_425260(abilityID int) string {
+	return noxServer.abilities.displayName(server.Ability(abilityID))
 }
 
-func nox_xxx_abilityCooldown_4252D0(ca int) int {
-	return noxServer.abilities.getDelay(server.Ability(ca))
+func abilityCooldownFrames_4252D0(abilityID int) int {
+	return noxServer.abilities.cooldownFrames(server.Ability(abilityID))
 }
 
 func abilityDescription_4252F0(ability int) string {
-	return noxServer.abilities.getDesc(server.Ability(ability))
+	return noxServer.abilities.description(server.Ability(ability))
 }
 
-func nox_xxx_spellGetAbilityIcon_425310(abil, icon int) noxrender.ImageHandle {
-	return noxServer.abilities.getIcon(server.Ability(abil), icon).C()
+func abilityIcon_425310(abilityID, variant int) noxrender.ImageHandle {
+	return noxServer.abilities.icon(server.Ability(abilityID), variant).C()
 }
 
-func nox_xxx_bookFirstKnownAbil_425330() int {
-	for i := server.AbilityInvalid + 1; i < server.AbilityMax; i++ {
-		if noxServer.abilities.defs[i].field24 != 0 {
-			return int(i)
+func firstLoadedAbility_425330() int {
+	for ability := server.AbilityInvalid + 1; ability < server.AbilityMax; ability++ {
+		if noxServer.abilities.defs[ability].loaded != 0 {
+			return int(ability)
 		}
 	}
 	return 0
 }
 
-func nox_xxx_bookNextKnownAbil_425350(a1 int) int {
-	for i := server.Ability(a1) + 1; i < server.AbilityMax; i++ {
-		if noxServer.abilities.defs[i].field24 != 0 {
-			return int(i)
+func nextLoadedAbility_425350(previousAbilityID int) int {
+	for ability := server.Ability(previousAbilityID) + 1; ability < server.AbilityMax; ability++ {
+		if noxServer.abilities.defs[ability].loaded != 0 {
+			return int(ability)
 		}
 	}
 	return 0
@@ -73,24 +73,25 @@ func abilityFlags_425450(ability int) int {
 	return noxServer.abilities.defs[ability].flags
 }
 
-func nox_xxx_netAbilRepotState_4D8100(a1 *server.Object, a2 server.Ability, a3 byte) {
-	noxServer.abilities.netAbilReportState(a1, a2, a3)
+func reportAbilityCooldownState_4D8100(unit *server.Object, ability server.Ability, ready byte) {
+	noxServer.abilities.reportCooldownState_4D8100(unit, ability, ready)
 }
 
+// AbilityDef corresponds to the 0x34-byte PE32 records at GAME.EXE 006669F0.
 type AbilityDef struct {
-	nameID   strman.ID        // 0, 0
-	descID   strman.ID        // 1, 4
-	icon8    *noxrender.Image // 2, 8
-	icon12   *noxrender.Image // 3, 12
-	icon16   *noxrender.Image // 4, 16
-	field20  uint32           // 5, 20
-	field24  uint32           // 6, 24
-	delay    int              // 7, 28
-	duration int              // 8, 32
-	flags    int              // PE32 offset 0x24. GAME.EXE 0042543E tests the mask and 0042545A reads it.
-	sound40  sound.ID         // 10, 40
-	sound44  sound.ID         // 11, 44
-	sound48  sound.ID         // 12, 48
+	nameID            strman.ID        // PE32 +0x00. Localized name pointer in the original record.
+	descID            strman.ID        // PE32 +0x04. Localized description pointer in the original record.
+	normalIcon        *noxrender.Image // PE32 +0x08. 0045FC70 requests variant 0.
+	highlightedIcon   *noxrender.Image // PE32 +0x0C. 0045FC59 requests variant 1.
+	alternateIcon     *noxrender.Image // PE32 +0x10. 00425310 exposes the third icon as variant 2.
+	enabled           uint32           // PE32 +0x14. Read by 004253D0 and toggled by 004253F0 and 00425410.
+	loaded            uint32           // PE32 +0x18. Set by 00425216 and tested by 00425260 and the book iterators.
+	cooldown          int              // PE32 +0x1C. Cooldown in frames, read by 004252D0.
+	activeDuration    int              // PE32 +0x20. Duration in frames, read by 00425470.
+	flags             int              // PE32 +0x24. Read by 00425430 and 00425450.
+	invokeSound       sound.ID         // PE32 +0x28. ABIL Invoke sound played by 004FBDFC.
+	activationSound   sound.ID         // PE32 +0x2C. ABIL On sound.
+	deactivationSound sound.ID         // PE32 +0x30. ABIL Off sound played by 004FBFB3.
 }
 
 type serverAbilities struct {
@@ -114,14 +115,14 @@ func (a *serverAbilities) Free() {
 	a.harpoon.Free()
 }
 
-func (a *serverAbilities) nox_xxx_abilityNameToN_424D80(name string) server.Ability {
+func (a *serverAbilities) abilityIDByName_424D80(name string) server.Ability {
 	if len(a.byName) == 0 {
 		panic("not initialized yet")
 	}
 	return a.byName[name]
 }
 
-func (a *serverAbilities) sub_4FC680() {
+func (a *serverAbilities) executeQueuedCoopAbility_4FC680() {
 	a.s.CoopAbilityConsume4FC680(server.CoopAbilityConsumeRuntime4FC680{
 		GameFlag: func(mask uint32) int32 {
 			if noxflags.HasGame(noxflags.GameFlag(mask)) {
@@ -129,72 +130,72 @@ func (a *serverAbilities) sub_4FC680() {
 			}
 			return 0
 		},
-		ExecuteAbility: func(unit *server.Object, state int32) {
-			a.Do(unit, server.Ability(state))
+		ExecuteAbility: func(unit *server.Object, abilityID int32) {
+			a.Do(unit, server.Ability(abilityID))
 		},
 	})
 }
 
-func (a *serverAbilities) Do(u *server.Object, abil server.Ability) {
-	a.playerExecuteAbility4FBB70(u, abil)
+func (a *serverAbilities) Do(unit *server.Object, ability server.Ability) {
+	a.playerExecuteAbility4FBB70(unit, ability)
 }
 
 func (a *serverAbilities) Update() {
 	a.playerAbilityRuntimeTick4FBEE0()
 }
 
-func (a *serverAbilities) netAbilReportActive(u *server.Object, abil server.Ability, active bool) {
-	if u.Class().Has(object.ClassPlayer) {
-		var buf [3]byte
-		buf[0] = byte(netmsg.MSG_REPORT_ACTIVE_ABILITIES)
-		buf[1] = byte(abil)
-		buf[2] = byte(bool2int(active))
-		pl := u.ControllingPlayer()
-		a.s.NetSendPacketXxx0(pl.Index(), buf[:3], nil, 1)
+func (a *serverAbilities) reportActiveState_4D8150(unit *server.Object, ability server.Ability, active bool) {
+	if unit.Class().Has(object.ClassPlayer) {
+		var packet [3]byte
+		packet[0] = byte(netmsg.MSG_REPORT_ACTIVE_ABILITIES)
+		packet[1] = byte(ability)
+		packet[2] = byte(bool2int(active))
+		player := unit.ControllingPlayer()
+		a.s.NetSendPacketXxx0(player.Index(), packet[:3], nil, 1)
 	}
 }
 
-func (a *serverAbilities) netAbilReportState(u *server.Object, abil server.Ability, st byte) {
-	if u.Class().Has(object.ClassPlayer) {
-		var buf [3]byte
-		buf[0] = byte(netmsg.MSG_REPORT_ABILITY_STATE)
-		buf[1] = byte(abil)
-		buf[2] = st
-		pl := u.ControllingPlayer()
-		a.s.NetSendPacketXxx0(pl.Index(), buf[:3], nil, 1)
+func (a *serverAbilities) reportCooldownState_4D8100(unit *server.Object, ability server.Ability, ready byte) {
+	if unit.Class().Has(object.ClassPlayer) {
+		var packet [3]byte
+		packet[0] = byte(netmsg.MSG_REPORT_ABILITY_STATE)
+		packet[1] = byte(ability)
+		packet[2] = ready
+		player := unit.ControllingPlayer()
+		a.s.NetSendPacketXxx0(player.Index(), packet[:3], nil, 1)
 	}
 }
 
-func (a *serverAbilities) netAbilReset(u *server.Object, abil server.Ability) {
-	if u.Class().Has(object.ClassPlayer) {
-		pl := u.ControllingPlayer()
-		var buf [2]byte
-		buf[0] = byte(netmsg.MSG_RESET_ABILITIES)
-		buf[1] = byte(abil)
-		a.s.NetSendPacketXxx0(pl.Index(), buf[:2], nil, 1)
+func (a *serverAbilities) reportAbilityReset_4D80C0(unit *server.Object, ability server.Ability) {
+	if unit.Class().Has(object.ClassPlayer) {
+		player := unit.ControllingPlayer()
+		var packet [2]byte
+		packet[0] = byte(netmsg.MSG_RESET_ABILITIES)
+		packet[1] = byte(ability)
+		a.s.NetSendPacketXxx0(player.Index(), packet[:2], nil, 1)
 	}
 }
 
-func (a *serverAbilities) thingsReadAll(f *binfile.MemFile) error {
-	n := int(f.ReadI32())
-	if n <= 0 {
+func (a *serverAbilities) readAbilityDefinitions(file *binfile.MemFile) error {
+	definitionCount := int(file.ReadI32())
+	if definitionCount <= 0 {
 		return nil
 	}
-	for i := 0; i < n; i++ {
-		if err := a.thingsRead(f); err != nil {
+	for i := 0; i < definitionCount; i++ {
+		if err := a.readAbilityDefinition_424F00(file); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func readImageRefAbil(f *binfile.MemFile) (*things.ImageRef, error) {
-	v := f.ReadI32()
-	ref := &things.ImageRef{Ind: int(v)}
+func readAbilityImageReference(file *binfile.MemFile) (*things.ImageRef, error) {
+	imageIndex := file.ReadI32()
+	ref := &things.ImageRef{Ind: int(imageIndex)}
 	if ref.Ind == -1 {
-		ref.Ind2 = int(f.ReadI8())
+		ref.Ind2 = int(file.ReadI8())
 		var err error
-		ref.Name, err = f.ReadString8()
+		ref.Name, err = file.ReadString8()
 		if err != nil {
 			return nil, fmt.Errorf("cannot read image ref: %w", err)
 		}
@@ -203,132 +204,132 @@ func readImageRefAbil(f *binfile.MemFile) (*things.ImageRef, error) {
 	return ref, nil
 }
 
-func (a *serverAbilities) thingsRead(f *binfile.MemFile) error {
-	id, err := f.ReadString8()
+func (a *serverAbilities) readAbilityDefinition_424F00(file *binfile.MemFile) error {
+	name, err := file.ReadString8()
 	if err != nil {
 		return fmt.Errorf("cannot read ability: %w", err)
 	}
-	abil := a.nox_xxx_abilityNameToN_424D80(id)
-	if !abil.Valid() {
-		return fmt.Errorf("unsupported ability: %q", id)
+	ability := a.abilityIDByName_424D80(name)
+	if !ability.Valid() {
+		return fmt.Errorf("unsupported ability: %q", name)
 	}
-	def := &a.defs[abil]
+	def := &a.defs[ability]
 	*def = AbilityDef{}
-	def.flags = int(f.ReadI8())
-	ref, err := readImageRefAbil(f)
+	def.flags = int(file.ReadI8())
+	ref, err := readAbilityImageReference(file)
 	if err != nil {
 		return fmt.Errorf("cannot read ability: %w", err)
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		def.icon8 = noxClient.r.Bag.ThingsImageRef(ref)
+		def.normalIcon = noxClient.r.Bag.ThingsImageRef(ref)
 	}
-	ref, err = readImageRefAbil(f)
+	ref, err = readAbilityImageReference(file)
 	if err != nil {
 		return fmt.Errorf("cannot read ability: %w", err)
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		def.icon12 = noxClient.r.Bag.ThingsImageRef(ref)
+		def.highlightedIcon = noxClient.r.Bag.ThingsImageRef(ref)
 	}
-	ref, err = readImageRefAbil(f)
+	ref, err = readAbilityImageReference(file)
 	if err != nil {
 		return fmt.Errorf("cannot read ability: %w", err)
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		def.icon16 = noxClient.r.Bag.ThingsImageRef(ref)
+		def.alternateIcon = noxClient.r.Bag.ThingsImageRef(ref)
 	}
-	sid, err := f.ReadString8()
+	nameID, err := file.ReadString8()
 	if err != nil {
 		return fmt.Errorf("cannot read ability name: %w", err)
 	}
-	def.nameID = strman.ID(sid)
-	sid, err = f.ReadString16()
+	def.nameID = strman.ID(nameID)
+	descriptionID, err := file.ReadString16()
 	if err != nil {
 		return fmt.Errorf("cannot read ability name: %w", err)
 	}
-	def.descID = strman.ID(sid)
-	str, err := f.ReadString8()
+	def.descID = strman.ID(descriptionID)
+	soundName, err := file.ReadString8()
 	if err != nil {
 		return fmt.Errorf("cannot read ability sound: %w", err)
 	}
-	def.sound40 = sound.ByName(str)
-	str, err = f.ReadString8()
+	def.invokeSound = sound.ByName(soundName)
+	soundName, err = file.ReadString8()
 	if err != nil {
 		return fmt.Errorf("cannot read ability sound: %w", err)
 	}
-	def.sound44 = sound.ByName(str)
-	str, err = f.ReadString8()
+	def.activationSound = sound.ByName(soundName)
+	soundName, err = file.ReadString8()
 	if err != nil {
 		return fmt.Errorf("cannot read ability sound: %w", err)
 	}
-	def.sound48 = sound.ByName(str)
-	def.field20 = 1
-	def.field24 = 1
+	def.deactivationSound = sound.ByName(soundName)
+	def.enabled = 1
+	def.loaded = 1
 	return nil
 }
 
 func (a *serverAbilities) reloadGamedata() {
-	a.defs[server.AbilityBerserk].delay = int(a.s.Balance.Float("BerserkerChargeDelay"))
-	a.defs[server.AbilityBerserk].duration = int(a.s.Balance.Float("BerserkerChargeDuration"))
-	a.defs[server.AbilityWarcry].delay = int(a.s.Balance.Float("WarcryDelay"))
-	a.defs[server.AbilityWarcry].duration = int(a.s.Balance.Float("WarCryDuration"))
-	a.defs[server.AbilityHarpoon].delay = int(a.s.Balance.Float("HarpoonDelay"))
-	a.defs[server.AbilityHarpoon].duration = int(a.s.Balance.Float("HarpoonDuration"))
-	a.defs[server.AbilityTreadLightly].delay = int(a.s.Balance.Float("TreadLightlyDelay"))
-	a.defs[server.AbilityTreadLightly].duration = int(a.s.Balance.Float("TreadLightlyDuration"))
-	a.defs[server.AbilityInfravis].delay = int(a.s.Balance.Float("EyeOfTheWolfDelay"))
-	a.defs[server.AbilityInfravis].duration = int(a.s.Balance.Float("EyeOfTheWolfDuration"))
+	a.defs[server.AbilityBerserk].cooldown = int(a.s.Balance.Float("BerserkerChargeDelay"))
+	a.defs[server.AbilityBerserk].activeDuration = int(a.s.Balance.Float("BerserkerChargeDuration"))
+	a.defs[server.AbilityWarcry].cooldown = int(a.s.Balance.Float("WarcryDelay"))
+	a.defs[server.AbilityWarcry].activeDuration = int(a.s.Balance.Float("WarCryDuration"))
+	a.defs[server.AbilityHarpoon].cooldown = int(a.s.Balance.Float("HarpoonDelay"))
+	a.defs[server.AbilityHarpoon].activeDuration = int(a.s.Balance.Float("HarpoonDuration"))
+	a.defs[server.AbilityTreadLightly].cooldown = int(a.s.Balance.Float("TreadLightlyDelay"))
+	a.defs[server.AbilityTreadLightly].activeDuration = int(a.s.Balance.Float("TreadLightlyDuration"))
+	a.defs[server.AbilityInfravis].cooldown = int(a.s.Balance.Float("EyeOfTheWolfDelay"))
+	a.defs[server.AbilityInfravis].activeDuration = int(a.s.Balance.Float("EyeOfTheWolfDuration"))
 }
 
-func (a *serverAbilities) getSound(abil server.Ability, snd int) sound.ID {
-	p := &a.defs[abil]
-	switch snd {
+func (a *serverAbilities) sound(ability server.Ability, variant int) sound.ID {
+	def := &a.defs[ability]
+	switch variant {
 	case 0:
-		return p.sound40
+		return def.invokeSound
 	case 1:
-		return p.sound44
+		return def.activationSound
 	case 2:
-		return p.sound48
+		return def.deactivationSound
 	}
 	return 0
 }
 
-func (a *serverAbilities) getDuration(abil server.Ability) int {
-	return a.defs[abil].duration
+func (a *serverAbilities) activeDurationFrames(ability server.Ability) int {
+	return a.defs[ability].activeDuration
 }
 
-func (a *serverAbilities) getName(abil server.Ability) string {
-	if !abil.Valid() || a.defs[abil].field24 == 0 {
+func (a *serverAbilities) displayName(ability server.Ability) string {
+	if !ability.Valid() || a.defs[ability].loaded == 0 {
 		return ""
 	}
-	return a.s.Strings().GetStringInFile(a.defs[abil].nameID, "ComAblty.c")
+	return a.s.Strings().GetStringInFile(a.defs[ability].nameID, "ComAblty.c")
 }
 
-func (a *serverAbilities) getDelay(abil server.Ability) int {
-	if !abil.Valid() {
+func (a *serverAbilities) cooldownFrames(ability server.Ability) int {
+	if !ability.Valid() {
 		return 0
 	}
-	return a.defs[abil].delay
+	return a.defs[ability].cooldown
 }
 
-func (a *serverAbilities) getDesc(abil server.Ability) string {
-	if !abil.Valid() || a.defs[abil].descID == "" {
+func (a *serverAbilities) description(ability server.Ability) string {
+	if !ability.Valid() || a.defs[ability].descID == "" {
 		return ""
 	}
-	return a.s.Strings().GetStringInFile(a.defs[abil].descID, "ComAblty.c")
+	return a.s.Strings().GetStringInFile(a.defs[ability].descID, "ComAblty.c")
 }
 
-func (a *serverAbilities) getIcon(abil server.Ability, icon int) *noxrender.Image {
-	if abil < 0 || int(abil) >= len(a.defs) {
+func (a *serverAbilities) icon(ability server.Ability, variant int) *noxrender.Image {
+	if ability < 0 || int(ability) >= len(a.defs) {
 		return nil
 	}
-	p := &a.defs[abil]
-	switch icon {
+	def := &a.defs[ability]
+	switch variant {
 	case 0:
-		return p.icon8
+		return def.normalIcon
 	case 1:
-		return p.icon12
+		return def.highlightedIcon
 	case 2:
-		return p.icon16
+		return def.alternateIcon
 	}
 	return nil
 }

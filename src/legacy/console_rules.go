@@ -250,7 +250,7 @@ func ConsoleCheatAbility(_, _ int, _ func(int) *uint16) bool {
 		players := &GetServer().S().Players
 		for pl := players.First(); pl != nil; pl = players.Next(pl) {
 			if pl.PlayerUnit != nil {
-				Nox_xxx_playerCancelAbils_4FC180(pl.PlayerUnit)
+				CancelUnitAbilities_4FC180(pl.PlayerUnit)
 			}
 		}
 	}

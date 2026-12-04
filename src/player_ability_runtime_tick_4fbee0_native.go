@@ -33,7 +33,7 @@ func (a *serverAbilities) playerAbilityRuntimeTick4FBEE0() {
 		storeCooldown: func(index uint8, ability server.Ability, cooldown int32) {
 			a.s.Abils.SetPlayerAbilityCooldownAt(index, ability, cooldown)
 		},
-		reportState:  a.netAbilReportState,
+		reportState:  a.reportCooldownState_4D8100,
 		loadExecHead: a.s.Abils.ExecHead,
 		storeExecHead: func(head *server.ExecAbilityClass) {
 			a.s.Abils.SetExecHead(head)
@@ -42,10 +42,10 @@ func (a *serverAbilities) playerAbilityRuntimeTick4FBEE0() {
 			return exec.Unit
 		},
 		loadExecAbility: func(exec *server.ExecAbilityClass) server.Ability {
-			return exec.Abil
+			return exec.Ability
 		},
-		loadExecFrame: func(exec *server.ExecAbilityClass) uint32 {
-			return exec.Frame
+		loadExecEndFrame: func(exec *server.ExecAbilityClass) uint32 {
+			return exec.EndFrame
 		},
 		loadExecNext: func(exec *server.ExecAbilityClass) *server.ExecAbilityClass {
 			return exec.Next
@@ -64,13 +64,13 @@ func (a *serverAbilities) playerAbilityRuntimeTick4FBEE0() {
 		},
 		loadFrame: a.s.Frame,
 		loadEndingSound: func(ability server.Ability, slot int32) int32 {
-			return int32(a.getSound(ability, int(slot)))
+			return int32(a.sound(ability, int(slot)))
 		},
 		audio: func(soundID int32, unit *server.Object, kind int32, code uint32) {
 			a.s.Audio.EventObj(sound.ID(soundID), unit, int(kind), code)
 		},
 		reportActive: func(unit *server.Object, ability server.Ability, active uint8) {
-			a.netAbilReportActive(unit, ability, active != 0)
+			a.reportActiveState_4D8150(unit, ability, active != 0)
 		},
 		setPlayerState: func(unit *server.Object, state uint8) {
 			nox_xxx_playerSetState_4FA020(unit, server.PlayerState(state))

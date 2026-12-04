@@ -46,9 +46,9 @@ func TestActiveAbilityDeactivateNative4FC440Layout(t *testing.T) {
 		objectUpdateData: unsafe.Offsetof(Object{}.UpdateData),
 		updatePlayer:     unsafe.Offsetof(PlayerUpdateData{}.Player),
 		playerClass:      unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass),
-		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Abil),
+		execAbility:      unsafe.Offsetof(ExecAbilityClass{}.Ability),
 		execUnit:         unsafe.Offsetof(ExecAbilityClass{}.Unit),
-		execFrame:        unsafe.Offsetof(ExecAbilityClass{}.Frame),
+		execFrame:        unsafe.Offsetof(ExecAbilityClass{}.EndFrame),
 		execActive:       unsafe.Offsetof(ExecAbilityClass{}.Active),
 		execNext:         unsafe.Offsetof(ExecAbilityClass{}.Next),
 		execPrev:         unsafe.Offsetof(ExecAbilityClass{}.Prev),
@@ -77,14 +77,14 @@ func TestActiveAbilityDeactivateNative4FC440PreservesPointersSignedAbilityAndLis
 	unit, update, player := activeAbilityDeactivateWarriorUnit4FC440()
 	other := new(Object)
 	duplicate := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: unit, Frame: 19, Active: 0x55667788,
+		Ability: Ability(math.MinInt32), Unit: unit, EndFrame: 19, Active: 0x55667788,
 	}
 	match := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: unit, Frame: math.MaxUint32,
+		Ability: Ability(math.MinInt32), Unit: unit, EndFrame: math.MaxUint32,
 		Active: 0x89abcdef, Next: duplicate,
 	}
 	head := &ExecAbilityClass{
-		Abil: Ability(math.MinInt32), Unit: other, Frame: 77,
+		Ability: Ability(math.MinInt32), Unit: other, EndFrame: 77,
 		Active: math.MaxUint32, Next: match,
 	}
 	match.Prev = head
@@ -94,7 +94,7 @@ func TestActiveAbilityDeactivateNative4FC440PreservesPointersSignedAbilityAndLis
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 		t.Fatalf("unit pointer = %p, want native address above 4 GiB", unit)
 	}
-	a.Sub4FC440(unit, Ability(math.MinInt32))
+	a.DeactivateAbilityEffect_4FC440(unit, Ability(math.MinInt32))
 	if match.Active != 0 {
 		t.Fatalf("matching Active = %08x, want 00000000", match.Active)
 	}
@@ -103,11 +103,11 @@ func TestActiveAbilityDeactivateNative4FC440PreservesPointersSignedAbilityAndLis
 	}
 	if head.Active != math.MaxUint32 || a.execList != head || head.Next != match ||
 		match.Next != duplicate || match.Prev != head || duplicate.Prev != match ||
-		match.Frame != math.MaxUint32 || duplicate.Frame != 19 {
+		match.EndFrame != math.MaxUint32 || duplicate.EndFrame != 19 {
 		t.Fatal("deactivation mutated another record, list topology, or deadline")
 	}
 
-	a.Sub4FC440(unit, Ability(math.MaxInt32))
+	a.DeactivateAbilityEffect_4FC440(unit, Ability(math.MaxInt32))
 	if duplicate.Active != 0x55667788 || head.Active != math.MaxUint32 {
 		t.Fatal("signed-ability miss mutated Active")
 	}
@@ -123,7 +123,7 @@ func TestActiveAbilityDeactivateNative4FC440ClassAndNilGates(t *testing.T) {
 			}
 		}()
 		a := serverAbilities{}
-		a.Sub4FC440(nil, AbilityBerserk)
+		a.DeactivateAbilityEffect_4FC440(nil, AbilityBerserk)
 	})
 
 	t.Run("non-Player returns before head", func(t *testing.T) {
@@ -146,10 +146,10 @@ func TestActiveAbilityDeactivateNative4FC440ClassAndNilGates(t *testing.T) {
 	t.Run("nil UpdateData skips Player class", func(t *testing.T) {
 		unit := &Object{ObjClass: object.ClassPlayer}
 		record := &ExecAbilityClass{
-			Unit: unit, Abil: AbilityHarpoon, Active: math.MaxUint32,
+			Unit: unit, Ability: AbilityHarpoon, Active: math.MaxUint32,
 		}
 		a := serverAbilities{execList: record}
-		a.Sub4FC440(unit, AbilityHarpoon)
+		a.DeactivateAbilityEffect_4FC440(unit, AbilityHarpoon)
 		if record.Active != 0 {
 			t.Fatalf("nil UpdateData Active = %08x, want 00000000", record.Active)
 		}
@@ -164,7 +164,7 @@ func TestActiveAbilityDeactivateNative4FC440ClassAndNilGates(t *testing.T) {
 			}
 		}()
 		a := serverAbilities{}
-		a.Sub4FC440(unit, AbilityBerserk)
+		a.DeactivateAbilityEffect_4FC440(unit, AbilityBerserk)
 	})
 
 	t.Run("non-Warrior returns before head", func(t *testing.T) {
@@ -179,7 +179,7 @@ func TestActiveAbilityDeactivateNative4FC440ClassAndNilGates(t *testing.T) {
 			activeAbilityDeactivateNativeDeps4FC440{
 				loadExecHead: func() *ExecAbilityClass {
 					headLoads++
-					return &ExecAbilityClass{Unit: unit, Abil: AbilityBerserk, Active: 1}
+					return &ExecAbilityClass{Unit: unit, Ability: AbilityBerserk, Active: 1}
 				},
 			},
 		)
@@ -193,7 +193,7 @@ func TestActiveAbilityDeactivateNative4FC440ClassAndNilGates(t *testing.T) {
 	t.Run("nil head leaves state unchanged", func(t *testing.T) {
 		unit, update, player := activeAbilityDeactivateWarriorUnit4FC440()
 		a := serverAbilities{}
-		a.Sub4FC440(unit, AbilityBerserk)
+		a.DeactivateAbilityEffect_4FC440(unit, AbilityBerserk)
 		if a.execList != nil {
 			t.Fatal("nil execution-list head changed")
 		}

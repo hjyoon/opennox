@@ -88,7 +88,7 @@ func spellDurationDestroyServerDeps4FEDA0(
 		},
 		callDestroy: runtime.CallDestroy,
 		abilityActive: func(object *Object, ability int32) int32 {
-			if sp.s.Abils.IsActive(object, Ability(ability)) {
+			if sp.s.Abils.HasAbilityExecution_4FC250(object, Ability(ability)) {
 				return 1
 			}
 			return 0

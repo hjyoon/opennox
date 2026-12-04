@@ -2,13 +2,14 @@ package server
 
 import "strconv"
 
+// ExecAbilityClass is a node of the ability execution list at GAME.EXE 00753904.
 type ExecAbilityClass struct {
-	Abil   Ability           // 0, 0
-	Unit   *Object           // 1, 4
-	Frame  uint32            // 2, 8
-	Active uint32            // 3, 12
-	Next   *ExecAbilityClass // 4, 16
-	Prev   *ExecAbilityClass // 5, 20
+	Ability  Ability           // PE32 +0x00. Ability ID compared at 004FC046.
+	Unit     *Object           // PE32 +0x04. Owner compared at 004FC041.
+	EndFrame uint32            // PE32 +0x08. 004FC030 subtracts the current server frame.
+	Active   uint32            // PE32 +0x0C. Effect flag read at 004FC42C and cleared at 004FC48A.
+	Next     *ExecAbilityClass // PE32 +0x10.
+	Prev     *ExecAbilityClass // PE32 +0x14.
 }
 
 type serverAbilities struct {
@@ -21,12 +22,12 @@ func (a *serverAbilities) init(s *Server) {
 	a.s = s
 }
 
-func (a *serverAbilities) PlayerAbilityCooldownAt(index uint8, abil Ability) int32 {
-	return a.cooldowns[index][abil]
+func (a *serverAbilities) PlayerAbilityCooldownAt(playerIndex uint8, ability Ability) int32 {
+	return a.cooldowns[playerIndex][ability]
 }
 
-func (a *serverAbilities) SetPlayerAbilityCooldownAt(index uint8, abil Ability, cooldown int32) {
-	a.PlayerAbilityCooldownIndexedSet4FC4A0(int32(index), abil, cooldown)
+func (a *serverAbilities) SetPlayerAbilityCooldownAt(playerIndex uint8, ability Ability, remainingFrames int32) {
+	a.PlayerAbilityCooldownIndexedSet4FC4A0(int32(playerIndex), ability, remainingFrames)
 }
 
 func (a *serverAbilities) ExecHead() *ExecAbilityClass {
@@ -37,34 +38,34 @@ func (a *serverAbilities) SetExecHead(head *ExecAbilityClass) {
 	a.execList = head
 }
 
-func (a *serverAbilities) GetCooldownForUnit(unit *Object, abil Ability) int {
-	return int(a.PlayerAbilityCooldownGet4FBE60(unit, abil))
+func (a *serverAbilities) GetCooldownForUnit(unit *Object, ability Ability) int {
+	return int(a.PlayerAbilityCooldownGet4FBE60(unit, ability))
 }
 
-func (a *serverAbilities) SetCooldownForUnit(unit *Object, abil Ability, cd int) {
-	a.PlayerAbilityCooldownSet4FBEA0(unit, abil, int32(cd))
+func (a *serverAbilities) SetCooldownForUnit(unit *Object, ability Ability, remainingFrames int) {
+	a.PlayerAbilityCooldownSet4FBEA0(unit, ability, int32(remainingFrames))
 }
 
-func (a *serverAbilities) DisableAbilityAaa(u *Object, abil Ability) {
-	if u == nil {
+func (a *serverAbilities) removeAbilityExecutions(unit *Object, ability Ability) {
+	if unit == nil {
 		return
 	}
-	if !abil.Valid() {
+	if !ability.Valid() {
 		return
 	}
 	var next *ExecAbilityClass
-	for it := a.execList; it != nil; it = next {
-		next = it.Next
-		if it.Unit == u && it.Abil == abil {
+	for record := a.execList; record != nil; record = next {
+		next = record.Next
+		if record.Unit == unit && record.Ability == ability {
 			if next != nil {
-				next.Prev = it.Prev
+				next.Prev = record.Prev
 			}
-			if prev := it.Prev; prev != nil {
-				prev.Next = it.Next
+			if previous := record.Prev; previous != nil {
+				previous.Next = record.Next
 			} else {
-				a.execList = it.Next
+				a.execList = record.Next
 			}
-			*it = ExecAbilityClass{}
+			*record = ExecAbilityClass{}
 		}
 	}
 }

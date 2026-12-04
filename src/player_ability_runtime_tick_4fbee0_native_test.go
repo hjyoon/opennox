@@ -33,8 +33,8 @@ func TestPlayerAbilityRuntimeTickNative4FBEE0BindsFixedMatrixAndGlobalList(t *te
 	s.Abils.SetPlayerAbilityCooldownAt(wizard.PlayerInd, server.AbilityHarpoon, 2)
 
 	dead := &server.ExecAbilityClass{
-		Unit: &server.Object{ObjFlags: object.FlagDead},
-		Abil: server.AbilityWarcry,
+		Unit:    &server.Object{ObjFlags: object.FlagDead},
+		Ability: server.AbilityWarcry,
 	}
 	s.Abils.SetExecHead(dead)
 

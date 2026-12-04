@@ -87,7 +87,7 @@ func drawBookReward(win *gui.Window, _ *gui.WindowData) int {
 	spell := int32(clientBookStateStorage.rewardID)
 	var icon noxrender.ImageHandle
 	if clientBookStateStorage.rewardAbility == 1 {
-		icon = Nox_xxx_spellGetAbilityIcon_425310(int(spell), 0)
+		icon = AbilityIcon_425310(int(spell), 0)
 	} else {
 		icon = noxrender.ImageHandle(Nox_xxx_spellIcon_424A90(int(spell)))
 	}

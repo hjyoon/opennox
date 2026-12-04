@@ -758,7 +758,7 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 				c.r.DrawImageAt((*noxrender.Image)(sp.Icon), mpos.Sub(image.Point{X: 15, Y: 15}))
 			}
 		} else {
-			img := c.srv.abilities.getIcon(server.Ability(c.draggedSpellID_6E037C), 0) // Ability icon
+			img := c.srv.abilities.icon(server.Ability(c.draggedSpellID_6E037C), 0) // Ability icon
 			if img != nil {
 				c.r.DrawImageAt(img, mpos.Sub(image.Point{X: 15, Y: 15}))
 			}

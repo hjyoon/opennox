@@ -102,7 +102,7 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 		unit.UpdateDataPlayer().State = state
 		return false
 	}
-	Nox_xxx_playerCancelAbils_4FC180 = func(unit *server.Object) {
+	CancelUnitAbilities_4FC180 = func(unit *server.Object) {
 		if unit != units[0] {
 			t.Fatal("production ability callback identity")
 		}

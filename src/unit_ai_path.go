@@ -505,7 +505,7 @@ func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y 
 			return int8(wl.Direction)
 		}
 		secret := wl.Secret()
-		if secret != nil && secret.Flags&server.SecretWallFlagOpensOnTouch == 0 && int32(secret.OpenDelay) <= 11 {
+		if secret != nil && secret.Flags&server.SecretWallFlagOpensOnTouch == 0 && secret.SlideProgress <= server.SecretWallBlockingProgress {
 			return int8(wl.Direction)
 		}
 	}

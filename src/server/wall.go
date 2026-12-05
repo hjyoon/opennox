@@ -765,21 +765,34 @@ func (wl *BreakableWall) Next() *BreakableWall {
 	return wl.NextBreakable
 }
 
-// SecretWallFlagOpensOnTouch allows a closed secret wall to open on contact at GAME.EXE 0054813E.
-const SecretWallFlagOpensOnTouch byte = 0x02
+const (
+	SecretWallFlagOpensOnTouch byte = 0x02 // GAME.EXE 0054813E checks this before opening on contact.
+	SecretWallFlagAutoReturn   byte = 0x04 // GAME.EXE 0051B64C and 0051B6D4 enable the dwell timer.
+	SecretWallFlagDefaultOpen  byte = 0x08 // GAME.EXE 0051B654 and 0051B6D8 select the open return state.
+)
+
+const (
+	SecretWallClosed  byte = 1 // GAME.EXE 0051B634 reaches this when sliding shut completes.
+	SecretWallClosing byte = 2 // GAME.EXE 0051B62A decreases the slide progress.
+	SecretWallOpen    byte = 3 // GAME.EXE 0051B612 reaches this when opening completes.
+	SecretWallOpening byte = 4 // GAME.EXE 0051B604 increases the slide progress.
+
+	SecretWallFullyOpenProgress byte = 23 // GAME.EXE 0051B60B marks the end of the opening slide.
+	SecretWallBlockingProgress  byte = 11 // GAME.EXE 0057B612 tests the slide for wall queries.
+)
 
 // SecretWall has the original 32-byte PE32 layout and uses native-width pointers.
 type SecretWall struct {
 	Next                   *SecretWall // PE32 offset 0x00.
-	X                      int32       // PE32 offset 0x04. Grid X.
-	Y                      int32       // PE32 offset 0x08. Grid Y.
+	GridX                  int32       `json:"X"` // PE32 +0x04. GAME.EXE 0051B753 loads the grid column.
+	GridY                  int32       `json:"Y"` // PE32 +0x08. GAME.EXE 0051B765 loads the grid row.
 	Wall                   *Wall       // PE32 offset 0x0C.
-	OpenWait               uint32      // PE32 offset 0x10.
-	Flags                  byte        // PE32 +0x14. Includes SecretWallFlagOpensOnTouch.
-	State                  byte        // PE32 offset 0x15.
-	OpenDelay              byte        // PE32 offset 0x16.
+	DwellSeconds           uint32      `json:"OpenWait"` // PE32 +0x10. GAME.EXE 0051B60F reads the hold duration in seconds.
+	Flags                  byte        // PE32 +0x14. GAME.EXE 0051B649 reads the automatic return flags.
+	State                  byte        // PE32 +0x15. GAME.EXE 0051B5ED selects the movement branch.
+	SlideProgress          byte        `json:"OpenDelay"` // PE32 +0x16. GAME.EXE 0051B601 and 0051B627 read the current slide.
 	_                      byte        // PE32 offset 0x17.
-	LastOpen               uint32      // PE32 offset 0x18.
+	DwellFramesRemaining   uint32      `json:"LastOpen"` // PE32 +0x18. GAME.EXE 0051B65F and 0051B6E1 decrement the dwell timer.
 	OpenStateRecipientMask uint32      // PE32 offset 0x1C. Open state per recipient, read at 0051967C.
 }
 
@@ -855,7 +868,7 @@ func (w *Wall) IsEnabled() bool {
 	if secret == nil {
 		return false
 	}
-	return secret.State == 1 || secret.State == 2
+	return secret.State == SecretWallClosed || secret.State == SecretWallClosing
 }
 
 func (w *Wall) Flags() wall.Flags {
@@ -981,7 +994,7 @@ func (s *Server) WallDirectionAt_57B500(pos image.Point, flags byte) int8 {
 	}
 	if !wallTile.WallFlags.Has(wall.FlagDoor) {
 		secret := wallTile.Secret()
-		if flags&WallDirectionIncludeWindows == 0 && wallTile.WallFlags.Has(wall.FlagWindow) || secret != nil && int32(secret.OpenDelay) > 11 {
+		if flags&WallDirectionIncludeWindows == 0 && wallTile.WallFlags.Has(wall.FlagWindow) || secret != nil && secret.SlideProgress > SecretWallBlockingProgress {
 			return -1
 		}
 		return int8(wallTile.Direction)

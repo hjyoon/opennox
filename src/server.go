@@ -161,7 +161,7 @@ func (s *Server) updateWorldObjects_51B100() {
 	s.updateMissilesAndCommitMovement_51B3C8()
 	s.resolveQueuedObjectCollisions_511850()
 	s.commitUnitMovementAndTickStatuses_51B43F()
-	legacy.Nox_xxx_updateUnits_51B100_D()
+	legacy.UpdateSecretWallMotion_51B5D8()
 	legacy.ProcessObjectDecay_511750()
 	legacy.Nox_server_checkVictory_509A60()
 }
@@ -509,8 +509,8 @@ func (s *Server) updateRemotePlayers() error {
 
 func (s *Server) eachSecretWallInWorldBounds_517F00(bounds types.Rectf, visit func(secretWall *server.SecretWall)) {
 	for secretWall := nox_xxx_wallSecretGetFirstWall_410780(); secretWall != nil; secretWall = nox_xxx_wallSecretNext_410790(secretWall) {
-		worldX := float64(secretWall.X * common.GridStep)
-		worldY := float64(secretWall.Y * common.GridStep)
+		worldX := float64(secretWall.GridX * common.GridStep)
+		worldY := float64(secretWall.GridY * common.GridStep)
 		if worldX > float64(bounds.Min.X) && worldX < float64(bounds.Max.X) &&
 			worldY > float64(bounds.Min.Y) && worldY < float64(bounds.Max.Y) {
 			visit(secretWall)
@@ -631,15 +631,15 @@ func (s *Server) replicateSecretWallState_519660(secretWall *server.SecretWall, 
 	previouslyOpen := (recipientBit & secretWall.OpenStateRecipientMask) != 0
 	var open bool
 	switch secretWall.State {
-	case 1, 4:
+	case server.SecretWallClosed, server.SecretWallOpening:
 		open = false
-	case 2, 3:
+	case server.SecretWallClosing, server.SecretWallOpen:
 		open = true
 	default:
 		open = recipientUnit != nil
 	}
 	if previouslyOpen != open {
-		wall := s.Walls.GetWallAtGrid(image.Pt(int(secretWall.X), int(secretWall.Y)))
+		wall := s.Walls.GetWallAtGrid(image.Pt(int(secretWall.GridX), int(secretWall.GridY)))
 		if !broadcastSecretWallOpenState_519660(s.Players.List(), wall, open, func(recipient int, packet []byte) {
 			s.QueueUnsequencedImportantPacket_4E5420(recipient, packet, nil, 1)
 		}) {

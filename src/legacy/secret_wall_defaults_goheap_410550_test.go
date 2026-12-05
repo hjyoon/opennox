@@ -144,9 +144,9 @@ func TestSecretWallNativePinnedGoHeap410550(t *testing.T) {
 			nodes[1].Wall = walls[1]
 			nodes[2].Wall = walls[0]
 			for i, n := range nodes {
-				n.X = int32(17 + i)
-				n.Y = int32(-23 - i)
-				n.OpenWait = uint32(0xa100 + i)
+				n.GridX = int32(17 + i)
+				n.GridY = int32(-23 - i)
+				n.DwellSeconds = uint32(0xa100 + i)
 				n.OpenStateRecipientMask = uint32(0xc200 + i)
 			}
 			var pins [5]runtime.Pinner

@@ -62,16 +62,16 @@ func TestHandleSecretWallStateNative48EA70PreservesHighAddressPointers(t *testin
 	if got := handleWallStateNative48EA70(netmsg.MSG_OPEN_WALL, packet, hooks); got != 3 {
 		t.Fatalf("open consumed bytes = %d, want 3", got)
 	}
-	if secret.OpenDelay != 23 || secret.State != 3 {
-		t.Fatalf("open state = delay %d, state %d; want 23, 3", secret.OpenDelay, secret.State)
+	if secret.SlideProgress != 23 || secret.State != 3 {
+		t.Fatalf("open state = delay %d, state %d; want 23, 3", secret.SlideProgress, secret.State)
 	}
 
 	packet[0] = byte(netmsg.MSG_CLOSE_WALL)
 	if got := handleWallStateNative48EA70(netmsg.MSG_CLOSE_WALL, packet, hooks); got != 3 {
 		t.Fatalf("close consumed bytes = %d, want 3", got)
 	}
-	if secret.OpenDelay != 0 || secret.State != 1 {
-		t.Fatalf("close state = delay %d, state %d; want 0, 1", secret.OpenDelay, secret.State)
+	if secret.SlideProgress != 0 || secret.State != 1 {
+		t.Fatalf("close state = delay %d, state %d; want 0, 1", secret.SlideProgress, secret.State)
 	}
 	if lookups != 2 {
 		t.Fatalf("secret-wall lookups = %d, want 2", lookups)

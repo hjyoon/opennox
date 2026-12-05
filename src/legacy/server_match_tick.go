@@ -7,7 +7,6 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -150,63 +149,22 @@ func RefreshQuestDifficulty_4E4170() {
 	}
 }
 
-func playSecretWallSound(wall *server.SecretWall, name string) {
-	pos := types.Pointf{X: float32(23*wall.X + 11), Y: float32(23*wall.Y + 11)}
-	id := sound.ByName(name)
-	GetServer().S().Audio.EventPos(id, pos, 0, 0)
-}
-
-func Nox_xxx_updateUnits_51B100_D() {
-	moving := false
-	for wall := secretWallFirstNative410780(); wall != nil; wall = secretWallNextNative410790(wall) {
-		switch wall.State {
-		case 1:
-			moving = false
-			if wall.Flags&0xc == 0xc {
-				wall.LastOpen--
-				if wall.LastOpen == 0 {
-					wall.State = 4
-					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.TileIndex)).OpenSound())
-				}
-			}
-		case 2:
-			wall.OpenDelay--
-			if wall.OpenDelay == 0 {
-				wall.State = 1
-				wall.LastOpen = gameFPS() * wall.OpenWait
-			}
-			moving = true
-		case 3:
-			moving = false
-			if wall.Flags&0xc == 4 {
-				wall.LastOpen--
-				if wall.LastOpen == 0 {
-					wall.State = 2
-					playSecretWallSound(wall, GetServer().S().Walls.DefByInd(int(wall.Wall.TileIndex)).CloseSound())
-				}
-			}
-		case 4:
-			wall.OpenDelay++
-			if wall.OpenDelay == 23 {
-				wall.State = 3
-				wall.LastOpen = gameFPS() * wall.OpenWait
-			}
-			moving = true
-		}
-		if moving {
-			x, y := float64(23*wall.X)+11.5, float64(23*wall.Y)+11.5
-			rect := types.Rectf{
-				Min: types.Pointf{X: float32(x - 42.5), Y: float32(y - 42.5)},
-				Max: types.Pointf{X: float32(x + 42.5), Y: float32(y + 42.5)},
-			}
-			GetServer().S().Map.EachObjInRect(rect, func(obj *server.Object) bool {
+// UpdateSecretWallMotion_51B5D8 runs the original world-tick wall pass.
+func UpdateSecretWallMotion_51B5D8() {
+	server.UpdateSecretWallMotion_51B5D8(secretWallFirstNative410780(), server.SecretWallMotionRuntime51B5D8{
+		FPS: gameFPS,
+		PlayMotionSound: func(tile *server.Wall, opening bool, position types.Pointf) {
+			GetServer().S().PlaySecretWallMotionSound(tile, opening, position)
+		},
+		QueueCollisionArea: func(area types.Rectf) {
+			GetServer().S().Map.EachObjInRect(area, func(obj *server.Object) bool {
 				if obj != nil {
 					pendingCollisionEnqueue537610(obj)
 				}
 				return true
 			})
-		}
-	}
+		},
+	})
 }
 
 var mapHazardTypeByName518770 = func(name string) int32 {

@@ -78,16 +78,23 @@ func TestGame5SecretWallPublicCStateAndAudio(t *testing.T) {
 	if !s.Audio.ReadAVNT(&doorSoundFile53AC50{name: id.String(), playerAttackHammerAudioFile538960: playerAttackHammerAudioFile538960{data: []byte{7, 1, 'x', 0, 0}}}) {
 		t.Fatal("audio definition")
 	}
-	for _, grid := range [][2]int32{{48, 62}, {math.MaxInt32, math.MinInt32}, {186737709, -186737709}} {
-		secret.X, secret.Y = grid[0], grid[1]
+	// Audio position words from GAME.EXE 005481A4.
+	for _, tc := range []struct {
+		grid         [2]int32
+		positionBits [2]uint32
+	}{
+		{grid: [2]int32{48, 62}, positionBits: [2]uint32{0x448b7000, 0x44b3b000}},
+		{grid: [2]int32{math.MaxInt32, math.MinInt32}, positionBits: [2]uint32{0x4effffff, 0xceffffff}},
+		{grid: [2]int32{186737709, -186737709}, positionBits: [2]uint32{0x41b40000, 0x3f000000}},
+	} {
+		secret.GridX, secret.GridY = tc.grid[0], tc.grid[1]
 		secret.Flags = 2
 		secret.State = 1
-		secret.OpenDelay = 255
+		secret.SlideProgress = 255
 		expected := *secret
 		expected.State = 4
-		expected.OpenDelay = 0
-		center := func(v int32) float32 { return float32(float64(int32(uint32(v)*23)) + 11.5) }
-		want := types.Ptf(center(grid[0]), center(grid[1]))
+		expected.SlideProgress = 0
+		want := types.Ptf(math.Float32frombits(tc.positionBits[0]), math.Float32frombits(tc.positionBits[1]))
 		s.Audio.Reset()
 		cfixture.Game5SecretWallTouchC([2]int32{37, 91}, owner)
 		cfixture.Game5SecretWallTouchC([2]int32{37, 91}, owner)

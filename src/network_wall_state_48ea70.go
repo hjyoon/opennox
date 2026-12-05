@@ -44,11 +44,11 @@ func handleWallStateNative48EA70(op netmsg.Op, data []byte, hooks wallStateHooks
 			return size
 		}
 		if op == netmsg.MSG_OPEN_WALL {
-			secret.OpenDelay = 23
-			secret.State = 3
+			secret.SlideProgress = server.SecretWallFullyOpenProgress
+			secret.State = server.SecretWallOpen
 		} else {
-			secret.OpenDelay = 0
-			secret.State = 1
+			secret.SlideProgress = 0
+			secret.State = server.SecretWallClosed
 		}
 		return size
 

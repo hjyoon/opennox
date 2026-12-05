@@ -3,9 +3,10 @@ package legacy
 import (
 	"image"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/libs/wall"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -142,20 +143,16 @@ func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
 
 func touchSecretWall548100(grid image.Point, obj *server.Object) {
 	w := GetServer().S().Walls.GetWallAtGrid(grid)
-	if w == nil || w.WallFlags&4 == 0 || obj.ObjClass&6 == 0 {
+	if w == nil || !w.WallFlags.Has(wall.FlagSecret) || !obj.ObjClass.HasAny(object.MaskUnits) {
 		return
 	}
-	data := (*server.SecretWall)(w.ServerAttachment)
-	if data == nil || data.State != 1 || data.Flags&server.SecretWallFlagOpensOnTouch == 0 {
+	secret := w.Secret()
+	if secret == nil || secret.State != server.SecretWallClosed || secret.Flags&server.SecretWallFlagOpensOnTouch == 0 {
 		return
 	}
-	data.State = 4
-	x := uint32(data.X)
-	data.OpenDelay = 0
-	y := uint32(data.Y)
-	pos := types.Ptf(float32(float64(int32(23*x))+11.5), float32(float64(int32(23*y))+11.5))
-	name := GetServer().S().Walls.DefByInd(int(w.TileIndex)).OpenSound()
-	GetServer().S().Audio.EventPos(sound.ByName(name), pos, 0, 0)
+	secret.State = server.SecretWallOpening
+	secret.SlideProgress = 0
+	GetServer().S().PlaySecretWallMotionSound(w, true, secret.MotionSoundCenter_548170())
 }
 
 func prepareObjectCollision5481C0(obj *server.Object) {

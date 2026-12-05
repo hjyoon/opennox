@@ -142,6 +142,7 @@ func (w *Wall) Toggle() bool {
 	return w.IsEnabled()
 }
 
+// open starts the scripted opening at GAME.EXE 00511F80, PE32 offset 0x111F80.
 func (w *Wall) open() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
@@ -150,21 +151,17 @@ func (w *Wall) open() {
 	if secret == nil {
 		return
 	}
-	if secret.State != 3 && secret.State != 4 {
-		secret.State = 4
+	if secret.State != server.SecretWallOpen && secret.State != server.SecretWallOpening {
+		secret.State = server.SecretWallOpening
 		s := w.Server()
 		if s.Walls.NoWallSounds {
 			return
 		}
-		pos := types.Pointf{
-			X: float32(secret.X*23) + 11.5,
-			Y: float32(secret.Y*23) + 11.5,
-		}
-		sndName := w.Def().OpenSound()
-		s.Audio.EventPos(sound.ByName(sndName), pos, 0, 0)
+		s.PlaySecretWallMotionSound(w.S(), true, secret.MotionSoundCenter_548170())
 	}
 }
 
+// close starts the scripted closing at GAME.EXE 00512070, PE32 offset 0x112070.
 func (w *Wall) close() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
@@ -173,21 +170,17 @@ func (w *Wall) close() {
 	if secret == nil {
 		return
 	}
-	if secret.State != 1 && secret.State != 2 {
-		secret.State = 2
+	if secret.State != server.SecretWallClosed && secret.State != server.SecretWallClosing {
+		secret.State = server.SecretWallClosing
 		s := w.Server()
 		if s.Walls.NoWallSounds {
 			return
 		}
-		pos := types.Pointf{
-			X: float32(secret.X*23) + 11.5,
-			Y: float32(secret.Y*23) + 11.5,
-		}
-		sndName := w.Def().CloseSound()
-		s.Audio.EventPos(sound.ByName(sndName), pos, 0, 0)
+		s.PlaySecretWallMotionSound(w.S(), false, secret.MotionSoundCenter_548170())
 	}
 }
 
+// toggle reverses the scripted wall motion at GAME.EXE 00512160, PE32 offset 0x112160.
 func (w *Wall) toggle() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return

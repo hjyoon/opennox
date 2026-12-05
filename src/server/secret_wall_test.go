@@ -10,25 +10,25 @@ import (
 func TestSecretWallNativeLayout(t *testing.T) {
 	ptrSize := unsafe.Sizeof(uintptr(0))
 	wantSize := uintptr(32)
-	wantX := uintptr(4)
-	wantY := uintptr(8)
+	wantGridX := uintptr(4)
+	wantGridY := uintptr(8)
 	wantWall := uintptr(12)
-	wantOpenWait := uintptr(16)
+	wantDwellSeconds := uintptr(16)
 	wantFlags := uintptr(20)
 	wantState := uintptr(21)
-	wantOpenDelay := uintptr(22)
-	wantLastOpen := uintptr(24)
+	wantSlideProgress := uintptr(22)
+	wantDwellFramesRemaining := uintptr(24)
 	wantOpenStateRecipientMask := uintptr(28)
 	if ptrSize == 8 {
 		wantSize = 40
-		wantX = 8
-		wantY = 12
+		wantGridX = 8
+		wantGridY = 12
 		wantWall = 16
-		wantOpenWait = 24
+		wantDwellSeconds = 24
 		wantFlags = 28
 		wantState = 29
-		wantOpenDelay = 30
-		wantLastOpen = 32
+		wantSlideProgress = 30
+		wantDwellFramesRemaining = 32
 		wantOpenStateRecipientMask = 36
 	}
 	tests := []struct {
@@ -38,15 +38,15 @@ func TestSecretWallNativeLayout(t *testing.T) {
 	}{
 		{"size", unsafe.Sizeof(SecretWall{}), wantSize},
 		{"next", unsafe.Offsetof(SecretWall{}.Next), 0},
-		{"x", unsafe.Offsetof(SecretWall{}.X), wantX},
-		{"y", unsafe.Offsetof(SecretWall{}.Y), wantY},
+		{"grid x", unsafe.Offsetof(SecretWall{}.GridX), wantGridX},
+		{"grid y", unsafe.Offsetof(SecretWall{}.GridY), wantGridY},
 		{"wall", unsafe.Offsetof(SecretWall{}.Wall), wantWall},
-		{"open wait", unsafe.Offsetof(SecretWall{}.OpenWait), wantOpenWait},
+		{"dwell seconds", unsafe.Offsetof(SecretWall{}.DwellSeconds), wantDwellSeconds},
 		{"flags", unsafe.Offsetof(SecretWall{}.Flags), wantFlags},
 		{"state", unsafe.Offsetof(SecretWall{}.State), wantState},
-		{"open delay", unsafe.Offsetof(SecretWall{}.OpenDelay), wantOpenDelay},
-		{"last open", unsafe.Offsetof(SecretWall{}.LastOpen), wantLastOpen},
-		{"player bits", unsafe.Offsetof(SecretWall{}.OpenStateRecipientMask), wantOpenStateRecipientMask},
+		{"slide progress", unsafe.Offsetof(SecretWall{}.SlideProgress), wantSlideProgress},
+		{"dwell frames remaining", unsafe.Offsetof(SecretWall{}.DwellFramesRemaining), wantDwellFramesRemaining},
+		{"open state recipient mask", unsafe.Offsetof(SecretWall{}.OpenStateRecipientMask), wantOpenStateRecipientMask},
 	}
 	for _, tc := range tests {
 		if tc.got != tc.want {
@@ -56,7 +56,7 @@ func TestSecretWallNativeLayout(t *testing.T) {
 }
 
 func TestWallAttachSecretNativePointer(t *testing.T) {
-	secret := &SecretWall{X: 7, Y: 11, State: 3}
+	secret := &SecretWall{GridX: 7, GridY: 11, State: 3}
 	wl := &Wall{}
 	wl.AttachSecret(secret, 0x1234)
 	if !wl.WallFlags.Has(wall.FlagSecret) {

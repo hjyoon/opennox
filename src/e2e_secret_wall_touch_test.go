@@ -285,13 +285,13 @@ func TestE2ESecretWallTouchDoesNotSupplyWallOrCollisionResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	forbiddenFields := map[string]bool{
-		"State": true, "OpenDelay": true, "Flags": true, "OpenWait": true, "LastOpen": true, "OpenStateRecipientMask": true,
-		"Next": true, "Wall": true, "ServerAttachment": true, "CollisionWall": true, "Direction": true, "TileIndex": true, "WallFlags": true,
+		"State": true, "SlideProgress": true, "Flags": true, "DwellSeconds": true, "DwellFramesRemaining": true, "OpenStateRecipientMask": true,
+		"Next": true, "Wall": true, "ServerAttachment": true, "CollisionWall": true, "Direction": true, "TileIndex": true, "WallFlags": true, "GridX": true, "GridY": true,
 		"ReplicationID": true, "UpdateData": true, "PosVec": true, "NewPos": true, "VelVec": true, "ForceVec": true,
 	}
 	forbiddenCalls := map[string]bool{
 		"AttachSecret": true, "SetData": true, "Enable": true, "Toggle": true, "open": true, "close": true,
-		"sub_548100": true, "sub_54FFC0": true, "DetachInventoryItem_4ED0C0": true, "EventPos": true, "EventObj": true,
+		"sub_548100": true, "sub_54FFC0": true, "DetachInventoryItem_4ED0C0": true, "EventPos": true, "EventObj": true, "PlaySecretWallMotionSound": true,
 		"NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "NetSendPacketXxx": true, "handleWallStatePacketNative48EA70": true,
 		"Uint8Ptr": true, "Uint32Ptr": true, "PtrOff": true, "PtrT": true, "NewObjectByTypeID": true,
 	}

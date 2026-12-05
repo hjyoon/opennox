@@ -122,7 +122,8 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 	radius := f.unit.Shape.Circle.Radius
 	for _, wall := range walls {
 		secret := wall.Secret()
-		if secret == nil || secret.State != 1 || secret.OpenDelay != 0 || secret.Flags&server.SecretWallFlagOpensOnTouch == 0 || secret.Flags&4 != 0 ||
+		if secret == nil || secret.State != server.SecretWallClosed || secret.SlideProgress != 0 ||
+			secret.Flags&server.SecretWallFlagOpensOnTouch == 0 || secret.Flags&server.SecretWallFlagAutoReturn != 0 ||
 			secret.Wall != wall || wall.Direction > 1 {
 			continue
 		}
@@ -141,7 +142,7 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 		for _, wall := range walls {
 			if secret := wall.Secret(); secret != nil {
 				e2eLog.Printf("SECRET WALL CANDIDATE: grid=%v dir=%d flags=%#x state=%d delay=%d wait=%d", wall.GridPos(),
-					wall.Direction, secret.Flags, secret.State, secret.OpenDelay, secret.OpenWait)
+					wall.Direction, secret.Flags, secret.State, secret.SlideProgress, secret.DwellSeconds)
 			}
 		}
 		e2eError(fmt.Errorf("G_Crypts has no closed touch-enabled stock wall with a clear lane on both sides"))
@@ -169,9 +170,9 @@ func (f *e2eSecretWallTouchFixture) binding() bool {
 	if f.wall == nil || f.unit == nil || f.unit.UpdateData == nil || noxClient.ClientPlayerUnit() == nil ||
 		f.wall.Secret() != f.secret || noxServer.Walls.GetWallAtGrid(f.wall.GridPos()) != f.wall ||
 		f.wall.GridPos() != f.grid || f.wall.Direction != f.direction || f.wall.TileIndex != f.tile ||
-		int(f.secret.X) != f.grid.X || int(f.secret.Y) != f.grid.Y ||
-		f.secret.Next != f.before.Next || f.secret.Wall != f.before.Wall || f.secret.X != f.before.X || f.secret.Y != f.before.Y ||
-		f.secret.Flags != f.before.Flags || f.secret.OpenWait != f.before.OpenWait {
+		int(f.secret.GridX) != f.grid.X || int(f.secret.GridY) != f.grid.Y ||
+		f.secret.Next != f.before.Next || f.secret.Wall != f.before.Wall || f.secret.GridX != f.before.GridX || f.secret.GridY != f.before.GridY ||
+		f.secret.Flags != f.before.Flags || f.secret.DwellSeconds != f.before.DwellSeconds {
 		return false
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -189,8 +190,8 @@ func (f *e2eSecretWallTouchFixture) baseline() bool {
 		types.Ptf(float32(noxClient.ClientPlayerUnit().WorldPosition.X), float32(noxClient.ClientPlayerUnit().WorldPosition.Y)).Sub(f.start).Len() > 3 {
 		return false
 	}
-	f.outcome.beforeState, f.outcome.beforeDelay = f.secret.State, f.secret.OpenDelay
-	if f.secret.State != 1 || f.secret.OpenDelay != 0 || noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors) {
+	f.outcome.beforeState, f.outcome.beforeDelay = f.secret.State, f.secret.SlideProgress
+	if f.secret.State != server.SecretWallClosed || f.secret.SlideProgress != 0 || noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors) {
 		e2eError(fmt.Errorf("secret wall changed or became passable before actual movement"))
 		return true
 	}
@@ -212,19 +213,19 @@ func (f *e2eSecretWallTouchFixture) input(sign float32) {
 }
 
 func (f *e2eSecretWallTouchFixture) observeOpening() bool {
-	if !f.binding() || f.secret.OpenDelay > 23 || f.outcome.sounds > 1 {
+	if !f.binding() || f.secret.SlideProgress > server.SecretWallFullyOpenProgress || f.outcome.sounds > 1 {
 		e2eError(fmt.Errorf("secret-wall binding, delay, or duplicate sound failed during contact"))
 		return true
 	}
 	f.outcome.moved = f.outcome.moved || f.unit.WorldPosition.Sub(f.start).Len() > 5
 	f.outcome.contact = f.outcome.contact || f.unit.UpdateDataPlayer().CollisionWall == f.wall
-	if f.secret.State == 4 || f.secret.State == 3 {
-		f.outcome.progress |= uint32(1) << f.secret.OpenDelay
+	if f.secret.State == server.SecretWallOpening || f.secret.State == server.SecretWallOpen {
+		f.outcome.progress |= uint32(1) << f.secret.SlideProgress
 	}
-	f.outcome.opening = f.outcome.opening || f.secret.State == 4
-	f.outcome.passable = f.outcome.passable || f.secret.OpenDelay > 11 &&
+	f.outcome.opening = f.outcome.opening || f.secret.State == server.SecretWallOpening
+	f.outcome.passable = f.outcome.passable || f.secret.SlideProgress > server.SecretWallBlockingProgress &&
 		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), server.WallDirectionIncludeWindows) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors)
-	if f.secret.State == 3 && f.secret.OpenDelay == 23 {
+	if f.secret.State == server.SecretWallOpen && f.secret.SlideProgress == server.SecretWallFullyOpenProgress {
 		f.outcome.full = true
 		if !f.outcome.contact || !f.outcome.opening || !f.outcome.moved || !f.outcome.passable ||
 			f.outcome.progress&0xFFFFFE != 0xFFFFFE || f.outcome.sounds != 1 {
@@ -238,14 +239,14 @@ func (f *e2eSecretWallTouchFixture) observeOpening() bool {
 	if f.lastLog == 0 || noxServer.Frame()-f.lastLog >= 10 {
 		f.lastLog = noxServer.Frame()
 		e2eLog.Printf("SECRET WALL WAIT: state=%d delay=%d contact=%t progress=%#x sounds=%d collision=%p player=%v elapsed=%d",
-			f.secret.State, f.secret.OpenDelay, f.outcome.contact, f.outcome.progress, f.outcome.sounds,
+			f.secret.State, f.secret.SlideProgress, f.outcome.contact, f.outcome.progress, f.outcome.sounds,
 			f.unit.UpdateDataPlayer().CollisionWall, f.unit.WorldPosition, noxServer.Frame()-f.frame)
 	}
 	return false
 }
 
 func (f *e2eSecretWallTouchFixture) observeCrossing(index int, sign float32) bool {
-	if !f.binding() || f.secret.State != 3 || f.secret.OpenDelay != 23 || f.outcome.sounds != 1 {
+	if !f.binding() || f.secret.State != server.SecretWallOpen || f.secret.SlideProgress != server.SecretWallFullyOpenProgress || f.outcome.sounds != 1 {
 		e2eError(fmt.Errorf("secret wall closed, duplicated sound, or lost binding during crossing"))
 		return true
 	}
@@ -267,7 +268,7 @@ func (f *e2eSecretWallTouchFixture) observeCrossing(index int, sign float32) boo
 
 func (f *e2eSecretWallTouchFixture) observeStable() bool {
 	f.outcome.bound = f.binding()
-	f.outcome.stable = f.outcome.bound && f.secret.State == 3 && f.secret.OpenDelay == 23 && f.outcome.sounds == 1 &&
+	f.outcome.stable = f.outcome.bound && f.secret.State == server.SecretWallOpen && f.secret.SlideProgress == server.SecretWallFullyOpenProgress && f.outcome.sounds == 1 &&
 		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), server.WallDirectionIncludeWindows) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors)
 	if err := f.outcome.validate(); err != nil {
 		e2eError(err)

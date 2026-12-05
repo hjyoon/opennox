@@ -246,7 +246,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 		})
 		for _, w := range walls {
 			s := w.Secret()
-			if int(w.Direction) != direction || s == nil || s.State != 1 || s.OpenDelay != 0 || s.Flags&4 != 0 || s.Wall != w {
+			if int(w.Direction) != direction || s == nil || s.State != server.SecretWallClosed || s.SlideProgress != 0 || s.Flags&server.SecretWallFlagAutoReturn != 0 || s.Wall != w {
 				continue
 			}
 			center, start, end, normal, err := e2eSecretWallTouchLane(w.GridPos(), w.Direction, f.unit.Shape.Circle.Radius,
@@ -284,7 +284,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 			check(4, true, fmt.Sprintf("cycle%d opening", cycle))
 		})
 		sc.addWhen(1, fmt.Sprintf("%s cycle%d opened", name, cycle), 180, func() bool {
-			return f.secret.State == 3 && f.secret.OpenDelay == 23
+			return f.secret.State == server.SecretWallOpen && f.secret.SlideProgress == server.SecretWallFullyOpenProgress
 		}, func() {
 			if !noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors) {
 				e2eError(fmt.Errorf("open secret wall still blocks actual map trace"))
@@ -303,7 +303,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 			check(2, false, fmt.Sprintf("cycle%d closing", cycle))
 		})
 		sc.addWhen(1, fmt.Sprintf("%s cycle%d closed", name, cycle), 180, func() bool {
-			return f.secret.State == 1 && f.secret.OpenDelay == 0
+			return f.secret.State == server.SecretWallClosed && f.secret.SlideProgress == 0
 		}, func() {
 			if noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors) {
 				e2eError(fmt.Errorf("closed secret wall no longer blocks actual map trace"))

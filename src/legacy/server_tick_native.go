@@ -47,4 +47,4 @@ func sub_51A920(value C.int) C.int {
 }
 
 //export nox_xxx_updateUnits_51B100_D
-func nox_xxx_updateUnits_51B100_D() { Nox_xxx_updateUnits_51B100_D() }
+func nox_xxx_updateUnits_51B100_D() { UpdateSecretWallMotion_51B5D8() }

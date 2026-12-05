@@ -207,13 +207,13 @@ func swBuildGraph410550(in *swInput410550, path string) (g *swGraph410550, err e
 	g.Meta = swMeta410550{Page: page, Identities: map[string]uint64{}, CLayout: cfixture.SecretWallFixtureLayout410550(), GoOffsets: secretWallNativeOffsets410550()}
 	var named server.SecretWall
 	g.Meta.CScalarOffsets = cfixture.SecretWallFixtureScalarOffsets410550()
-	g.Meta.GoScalarOffsets = [6]uintptr{unsafe.Offsetof(named.X), unsafe.Offsetof(named.Y), unsafe.Offsetof(named.OpenWait), unsafe.Offsetof(named.Flags), unsafe.Offsetof(named.LastOpen), unsafe.Offsetof(named.OpenStateRecipientMask)}
+	g.Meta.GoScalarOffsets = [6]uintptr{unsafe.Offsetof(named.GridX), unsafe.Offsetof(named.GridY), unsafe.Offsetof(named.DwellSeconds), unsafe.Offsetof(named.Flags), unsafe.Offsetof(named.DwellFramesRemaining), unsafe.Offsetof(named.OpenStateRecipientMask)}
 	for i, v := range g.Meta.GoScalarOffsets {
 		if g.Meta.CScalarOffsets[i] != v {
 			return nil, fmt.Errorf("actual named C/Go scalar offset %d", i)
 		}
 	}
-	if unsafe.Offsetof(named.LastOpen)-unsafe.Offsetof(named.Flags) != 4 {
+	if unsafe.Offsetof(named.DwellFramesRemaining)-unsafe.Offsetof(named.Flags) != 4 {
 		return nil, fmt.Errorf("four native adjacent BYTEs")
 	}
 	pw := int(unsafe.Sizeof(unsafe.Pointer(nil)))

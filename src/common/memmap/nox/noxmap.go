@@ -1341,8 +1341,8 @@ var noxMemmap = []struct {
 	{0x85B3FC, 10948, 4, "dword_5d4594_2660652"},                // 0x85DEC0
 	// {0x85B3FC, 10984, 1277, "clientCurSave"},	// TODO: extracting this could freeze character color screen (English GoG data folder)
 	{0x85B3FC, 1029608, 4, "dword_5d4594_3679312"},         // 0x9569E4
-	{0x85B3FC, 1029616, 4, "dword_5d4594_3679320"},         // 0x9569EC
-	{0x973A20, 0, 4, "dword_5d4594_3798156"},               // 0x973A20
+	{0x85B3FC, 1029616, 4, "sightFirstScanline_9569EC"},     // 0x9569EC
+	{0x973A20, 0, 4, "sightLastScanline_973A20"},            // 0x973A20
 	{0x973A20, 476, 4, "dword_5d4594_3798632"},             // 0x973BFC
 	{0x973A20, 480, 4, "dword_5d4594_3798636"},             // 0x973C00
 	{0x973A20, 484, 4, "dword_5d4594_3798640"},             // 0x973C04

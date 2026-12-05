@@ -52,15 +52,15 @@ func (c *Client) initializeClientPresentation_43C060() bool {
 	return true
 }
 
-func (c *Client) ClipWallSegment(from, to image.Point, left, right int) (int, int, bool) {
+func (c *Client) ClipWallSegment(segmentStart, segmentEnd image.Point, leftClipX, rightClipX int) (int, int, bool) {
 	panic("unreachable")
 }
 
-func (c *Client) ClipWallSegmentToSight_4C42A0(start, end image.Point, left *int, right *int) int32 {
+func (c *Client) ClipWallSegmentToSight_4C42A0(segmentStart, segmentEnd image.Point, leftClipX, rightClipX *int) int32 {
 	panic("unreachable")
 }
 
-func (c *Client) SightScanlineIntersects_4C5630(left int, right int, row int) int {
+func (c *Client) SightScanlineIntersects_4C5630(leftX, rightX, screenRow int) int {
 	panic("unreachable")
 }
 

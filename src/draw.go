@@ -38,8 +38,13 @@ var (
 	viewportWorldOffset_6E0080     image.Point // PE32 X at 006E0080 and Y at 006E0084.
 )
 
+const (
+	sightCrossingsPerRow = 32 // GAME.EXE 004C543D caps each row at 32 signed DWORDs.
+	sightRasterRows      = noxMaxHeight + 150
+)
+
 type sightScanline struct {
-	crossings [32]int
+	crossingX [sightCrossingsPerRow]int // PE32 4 bytes per crossing and 0x80 bytes per row.
 }
 
 type floorLightRamp struct {
@@ -54,11 +59,11 @@ type clientTileData struct {
 	lightGridOriginY_85B7CC            int
 	floorPixels                        []uint16
 	freeFloorPixels                    func()
-	sightScanlineCrossingCounts_956A00 [noxMaxHeight + 150]int
-	sightScanlineCrossings_957820      [noxMaxHeight + 150]sightScanline
+	sightScanlineCrossingCounts_956A00 [sightRasterRows]int           // GAME.EXE 004C52F4 clears one DWORD per screen row.
+	sightScanlineCrossings_957820      [sightRasterRows]sightScanline // GAME.EXE 004C5452 indexes the original row table.
 
-	sightFirstScanline_9569EC     int
-	sightLastScanline_973A20      int
+	sightFirstScanline_9569EC     int // GAME.EXE 004C54AC stores the smallest row with a crossing.
+	sightLastScanline_973A20      int // GAME.EXE 004C54BA stores the greatest row. Floor and mask drawing stop before it.
 	floorBufferCellColumns_973CB0 int
 	floorBufferPixelWidth_973CA4  int
 	floorBufferCellRows_973CB4    int

@@ -51,23 +51,24 @@ func get_nox_client_texturedFloors_154956() C.bool {
 	return C.bool(Get_nox_client_texturedFloors_154956())
 }
 
-// GAME.EXE 004C42A0 takes two PE32 points followed by the in/out X bounds.
+// GAME.EXE at PE32 offset 0x0C42A0 takes two 8-byte points followed by
+// the addresses of the input and output X bounds.
 //
 //export sub_4C42A0
-func sub_4C42A0(start *C.int2, end *C.int2, leftX32 *int32, rightX32 *int32) int32 {
-	leftX, finishLeft := cgoABIIntPtr(leftX32)
+func sub_4C42A0(segmentStart, segmentEnd *C.int2, leftClipX32, rightClipX32 *int32) int32 {
+	leftClipX, finishLeft := cgoABIIntPtr(leftClipX32)
 	defer finishLeft()
-	rightX, finishRight := cgoABIIntPtr(rightX32)
+	rightClipX, finishRight := cgoABIIntPtr(rightClipX32)
 	defer finishRight()
-	return GetClient().ClipWallSegmentToSight_4C42A0(AsPoint(unsafe.Pointer(start)), AsPoint(unsafe.Pointer(end)), leftX, rightX)
+	front := GetClient()
+	start := AsPoint(unsafe.Pointer(segmentStart))
+	end := AsPoint(unsafe.Pointer(segmentEnd))
+	return front.ClipWallSegmentToSight_4C42A0(start, end, leftClipX, rightClipX)
 }
 
 //export sub_4C5630
-func sub_4C5630(left32 int32, right32 int32, row32 int32) int32 {
-	left := int(left32)
-	right := int(right32)
-	row := int(row32)
-	return int32(GetClient().SightScanlineIntersects_4C5630(left, right, row))
+func sub_4C5630(leftX32, rightX32, screenRow32 int32) int32 {
+	return int32(GetClient().SightScanlineIntersects_4C5630(int(leftX32), int(rightX32), int(screenRow32)))
 }
 
 //export nox_draw_getViewport_437250

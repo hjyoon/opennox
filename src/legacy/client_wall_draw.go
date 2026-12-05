@@ -122,9 +122,9 @@ func wallClipSegmentEndpoints_473CD4(offset uintptr, screenX, screenY int32) (im
 		image.Pt(int(screenX+segment.endX), int(screenY+segment.endY))
 }
 
-func clientWallClipSegment(from, to image.Point, left, right int32) (int32, int32, bool) {
-	l, r, visible := GetClient().ClipWallSegment(from, to, int(left), int(right))
-	return int32(l), int32(r), visible
+func clientWallClipSegment(segmentStart, segmentEnd image.Point, leftClipX, rightClipX int32) (int32, int32, bool) {
+	clippedLeftX, clippedRightX, visible := GetClient().ClipWallSegment(segmentStart, segmentEnd, int(leftClipX), int(rightClipX))
+	return int32(clippedLeftX), int32(clippedRightX), visible
 }
 
 func clipWallSpriteToSight_473CBB(shape, spriteShape, screenX, screenY, screenWidth int32) (left, right, clippedSpriteShape int32, visible bool) {

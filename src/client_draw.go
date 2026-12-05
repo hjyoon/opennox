@@ -337,33 +337,36 @@ func (c *Client) restoreDrawQuality_476680() {
 	legacy.Set_nox_client_highResFrontWalls_80820(c.savedHighResFrontWalls_6E0090)
 }
 
-func (c *Client) drawOutsideSightScanlines_4C5500(vp *noxrender.Viewport) {
-	screenLeft := vp.Screen.Min.X
-	screenTop := vp.Screen.Min.Y
+// drawOutsideSightScanlines_4C5500 fills the gaps between visible spans.
+// GAME.EXE PE32 offset 0x0C5500.
+func (c *Client) drawOutsideSightScanlines_4C5500(viewport *noxrender.Viewport) {
+	screenLeft := viewport.Screen.Min.X
+	screenTop := viewport.Screen.Min.Y
+	screenRight := screenLeft + viewport.Size.X
+	screenBottom := screenTop + viewport.Size.Y
 	previousClipFlag := legacy.SwapRenderClipFlag_49F6D0(0)
 	c.r.Data().SetColor2(nox_color_black_2650656)
 
-	if ymin := c.tiles.sightFirstScanline_9569EC; screenTop < ymin { // top tile cutoff
-		c.r.DrawRectFilledOpaque(screenLeft, screenTop, vp.Size.X, ymin-screenTop, nox_color_black_2650656)
+	firstSightRow, lastSightRow := c.tiles.sightFirstScanline_9569EC, c.tiles.sightLastScanline_973A20
+	if screenTop < firstSightRow {
+		c.r.DrawRectFilledOpaque(screenLeft, screenTop, viewport.Size.X, firstSightRow-screenTop, nox_color_black_2650656)
 	}
 
-	for row := c.tiles.sightFirstScanline_9569EC; row < c.tiles.sightLastScanline_973A20; row++ {
-		scanline := &c.tiles.sightScanlineCrossings_957820[row]
+	for screenRow := firstSightRow; screenRow < lastSightRow; screenRow++ {
+		scanline := &c.tiles.sightScanlineCrossings_957820[screenRow]
+		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenRow]
 		darkStartX := screenLeft
-		darkEndX := scanline.crossings[0]
-		crossings := scanline.crossings[1:]
-		if crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[row]; crossingCount > 0 {
-			for i := 0; i < (crossingCount+1)/2; i++ {
-				c.r.DrawLineHorizontal(darkStartX, row, darkEndX, nox_color_black_2650656)
-				darkStartX = crossings[0]
-				darkEndX = crossings[1]
-				crossings = crossings[2:]
-			}
+		for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
+			visibleLeftX := scanline.crossingX[crossingIndex]
+			visibleRightX := scanline.crossingX[crossingIndex+1]
+			c.r.DrawLineHorizontal(darkStartX, screenRow, visibleLeftX, nox_color_black_2650656)
+			darkStartX = visibleRightX
 		}
-		c.r.DrawLineHorizontal(darkStartX, row, screenLeft+vp.Size.X, nox_color_black_2650656)
+		// GAME.EXE 004C55BD draws the last gap to the viewport edge.
+		c.r.DrawLineHorizontal(darkStartX, screenRow, screenRight, nox_color_black_2650656)
 	}
-	if ymax := c.tiles.sightLastScanline_973A20; vp.Size.Y+screenTop > ymax { // bottom tile cutoff
-		c.r.DrawRectFilledOpaque(screenLeft, ymax, vp.Size.X, vp.Size.Y+screenTop-ymax, nox_color_black_2650656)
+	if screenBottom > lastSightRow {
+		c.r.DrawRectFilledOpaque(screenLeft, lastSightRow, viewport.Size.X, screenBottom-lastSightRow, nox_color_black_2650656)
 	}
 	legacy.SwapRenderClipFlag_49F6D0(previousClipFlag)
 	if noxflags.HasEngine(noxflags.EngineSoftShadowEdge) {
@@ -921,340 +924,264 @@ func (c *Client) drawFloor_481C20(vp *noxrender.Viewport) {
 	}
 }
 
-func (c *Client) SightScanlineIntersects_4C5630(left int, right int, row int) int {
-	if row < 0 || row >= len(c.tiles.sightScanlineCrossingCounts_956A00) { // TODO: figure out why overflow happens on high-res
+func (t *clientTileData) sightCrossingCount(screenRow int) int {
+	// A clipped wall can step beyond the raster while looking for a visible run.
+	if screenRow < 0 || screenRow >= len(t.sightScanlineCrossingCounts_956A00) {
 		return 0
 	}
-	crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[row]
+	return t.sightScanlineCrossingCounts_956A00[screenRow]
+}
+
+// SightScanlineIntersects_4C5630 checks both endpoints of each visible span
+// inclusively. GAME.EXE PE32 offset 0x0C5630.
+func (c *Client) SightScanlineIntersects_4C5630(leftX, rightX, screenRow int) int {
+	crossingCount := c.tiles.sightCrossingCount(screenRow)
 	if crossingCount <= 0 {
 		return 0
 	}
-	scanline := &c.tiles.sightScanlineCrossings_957820[row]
-	for i := 0; i < crossingCount; i += 2 {
-		if left <= scanline.crossings[i+1] && right >= scanline.crossings[i+0] {
+	scanline := &c.tiles.sightScanlineCrossings_957820[screenRow]
+	for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
+		if leftX <= scanline.crossingX[crossingIndex+1] && rightX >= scanline.crossingX[crossingIndex] {
 			return 1
 		}
 	}
 	return 0
 }
 
-func (c *Client) insertSightScanlineCrossing_4C5430(x int, row int) {
-	if row < 0 || row >= len(c.tiles.sightScanlineCrossingCounts_956A00) {
+// insertSightScanlineCrossing_4C5430 keeps equal X crossings in insertion order.
+// GAME.EXE PE32 offset 0x0C5430.
+func (c *Client) insertSightScanlineCrossing_4C5430(crossingX, screenRow int) {
+	if screenRow < 0 || screenRow >= len(c.tiles.sightScanlineCrossingCounts_956A00) {
 		return
 	}
-	crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[row]
-	if crossingCount >= 32 {
+	crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenRow]
+	if crossingCount >= sightCrossingsPerRow {
 		return
 	}
+	scanline := &c.tiles.sightScanlineCrossings_957820[screenRow]
 	insertIndex := 0
-	if crossingCount > 0 {
-		scanline := &c.tiles.sightScanlineCrossings_957820[row]
-		for ; insertIndex < crossingCount; insertIndex++ {
-			if x < scanline.crossings[insertIndex] {
-				break
-			}
-		}
-	}
-	if insertIndex != crossingCount && crossingCount-1 >= insertIndex {
-		for shift := crossingCount - insertIndex; shift != 0; shift-- {
-			c.tiles.sightScanlineCrossings_957820[row].crossings[shift+insertIndex] = c.tiles.sightScanlineCrossings_957820[row].crossings[shift+insertIndex-1]
-		}
-	}
-	c.tiles.sightScanlineCrossingCounts_956A00[row] = crossingCount + 1
-	c.tiles.sightScanlineCrossings_957820[row].crossings[insertIndex] = x
-	if row < c.tiles.sightFirstScanline_9569EC {
-		c.tiles.sightFirstScanline_9569EC = row
-	}
-	if row > c.tiles.sightLastScanline_973A20 {
-		c.tiles.sightLastScanline_973A20 = row
-	}
-}
-
-func (c *Client) buildSightScanlines_4C52E0(points []image.Point) {
-	c.tiles.sightScanlineCrossingCounts_956A00 = [noxMaxHeight + 150]int{}
-	c.tiles.sightFirstScanline_9569EC = nox_win_height
-	c.tiles.sightLastScanline_973A20 = 0
-	for i := range points {
-		startX := points[i].X
-		startY := points[i].Y
-		var endX, endY int
-		if i == len(points)-1 {
-			endX = points[0].X
-			endY = points[0].Y
-		} else {
-			endX = points[i+1].X
-			endY = points[i+1].Y
-		}
-		if startY == endY {
-			continue
-		}
-		if startX == endX {
-			if endY < startY {
-				for ; endY < startY; endY++ {
-					c.insertSightScanlineCrossing_4C5430(startX, endY)
-				}
-			} else if endY > startY {
-				for ; startY < endY; startY++ {
-					c.insertSightScanlineCrossing_4C5430(startX, startY)
-				}
-			}
-			continue
-		}
-		var (
-			scanX  int
-			scanY  int
-			finalY int
-			xStep  int
-		)
-		if startY <= endY {
-			scanX = startX
-			scanY = startY
-			finalY = endY
-			if endX <= startX {
-				xStep = -1
-			} else {
-				xStep = 1
-			}
-		} else {
-			scanX = endX
-			scanY = endY
-			finalY = startY
-			if endX <= startX {
-				xStep = 1
-			} else {
-				xStep = -1
-			}
-		}
-		if scanY >= finalY {
-			continue
-		}
-		errorAccum := 0
-		height := finalY - scanY
-		var width int
-		if endX-startX >= 0 {
-			width = endX - startX
-		} else {
-			width = startX - endX
-		}
-		for ; scanY < finalY; scanY++ {
-			c.insertSightScanlineCrossing_4C5430(scanX, scanY)
-			errorAccum += width
-			for ; errorAccum >= height; scanX += xStep {
-				errorAccum -= height
-			}
-		}
-	}
-}
-
-func (c *Client) ClipWallSegment(from, to image.Point, left, right int) (int, int, bool) {
-	visible := c.ClipWallSegmentToSight_4C42A0(from, to, &left, &right) != 0
-	return left, right, visible
-}
-
-func (c *Client) ClipWallSegmentToSight_4C42A0(start, end image.Point, left *int, right *int) int32 {
-	startY := start.Y
-	endY := end.Y
-	if startY == endY {
-		if startY < 0 || startY >= len(c.tiles.sightScanlineCrossingCounts_956A00) || c.tiles.sightScanlineCrossingCounts_956A00[startY] == 0 {
-			return 0
-		}
-		startX := start.X
-		endX := end.X
-		var (
-			segmentLeft      float32
-			segmentRightWide float64
-		)
-		if start.X > endX {
-			segmentLeft = float32(float64(endX))
-			segmentRightWide = float64(startX)
-		} else {
-			segmentLeft = float32(float64(startX))
-			segmentRightWide = float64(endX)
-		}
-		segmentRight := float32(segmentRightWide)
-		if startY < 0 {
-			return 0
-		}
-		if startY >= nox_win_height {
-			startY = nox_win_height - 1
-		}
-		if float64(segmentLeft) < 0.0 {
-			segmentLeft = 0.0
-		}
-		screenWidth := float64(nox_win_width)
-		if float64(segmentLeft) > screenWidth {
-			segmentLeft = float32(screenWidth)
-		}
-		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[startY]
-		for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
-			span := c.tiles.sightScanlineCrossings_957820[startY].crossings[crossingIndex : crossingIndex+2]
-			spanLeft := span[0]
-			spanRight := span[1]
-			if float64(span[0]) > float64(segmentLeft) {
-				if *left < spanLeft {
-					*left = spanLeft
-				}
-				if float64(spanRight) < float64(segmentRight) && *right > spanRight {
-					*right = spanRight
-				}
-				return 1
-			}
-			if float64(segmentLeft) <= float64(spanRight) && float64(segmentRight) > float64(spanRight) {
-				if *right > spanRight {
-					*right = spanRight
-				}
-				return 1
-			}
-			if float64(segmentRight) <= float64(spanRight) {
-				return 1
-			}
-		}
-		*right = 0
-		return 1
-	}
-	startX := start.X
-	endX := end.X
-	var (
-		entryY         int
-		exitY          int
-		originalEntryY int
-		entryX         float32
-		exitXWide      float64
-	)
-	if start.X > endX {
-		entryY = endY
-		exitY = start.Y
-		originalEntryY = endY
-		entryX = float32(float64(endX))
-		exitXWide = float64(startX)
-	} else {
-		entryY = start.Y
-		exitY = endY
-		originalEntryY = start.Y
-		entryX = float32(float64(startX))
-		exitXWide = float64(endX)
-	}
-	exitX := float32(exitXWide)
-	height := exitY - entryY
-	originalHeight := exitY - entryY
-	var yStep int
-	if exitY-entryY >= 0 {
-		yStep = 1
-	} else {
-		height = entryY - exitY
-		originalHeight = entryY - exitY
-		yStep = -1
-	}
-	xStep := float32(float64(exitX-entryX) / float64(originalHeight))
-	screenHeight := nox_win_height
-	if entryY < 0 {
-		entryY = 0
-		entryX = float32(float64(entryX) - float64(originalEntryY)*float64(xStep))
-	} else if entryY >= nox_win_height {
-		if exitY >= nox_win_height {
-			return 0
-		}
-		rowsBelowScreen := entryY - nox_win_height + 1
-		entryY = nox_win_height - 1
-		entryX = float32(float64(rowsBelowScreen)*float64(xStep) + float64(entryX))
-		if *left < int(entryX) {
-			*left = int(entryX)
-		}
-	}
-	if exitY >= 0 {
-		if exitY >= screenHeight {
-			clippedHeight := screenHeight - exitY + height - 1
-			exitX = float32(float64(clippedHeight)*float64(xStep) + float64(entryX))
-			if *right > int(exitX) {
-				*right = int(exitX)
-			}
-			height = clippedHeight
-		}
-	} else {
-		height += exitY
-	}
-	if float64(entryX) < 0.0 {
-		entryX = 0.0
-		entryY -= int(0.0)
-	}
-	if float64(exitX) > float64(nox_win_width) {
-		height -= int(float32(float64(exitX) - float64(nox_win_width)))
-	}
-	entryCrossingCount := c.tiles.sightScanlineCrossingCounts_956A00[entryY]
-
-	startsOutsideSight := true
-	for i := 0; i < entryCrossingCount; i += 2 {
-		entrySpan := c.tiles.sightScanlineCrossings_957820[entryY].crossings[i : i+2]
-		if !(float64(entrySpan[0]) > float64(entryX) || float64(entrySpan[1]+2) < float64(entryX)) {
-			startsOutsideSight = false
+	for ; insertIndex < crossingCount; insertIndex++ {
+		if crossingX < scanline.crossingX[insertIndex] {
 			break
 		}
 	}
-	nextRow := yStep + entryY
-	rowsLeft := height - 1
-	sampleX := xStep + entryX
-	if startsOutsideSight {
-		if rowsLeft == 0 {
+	if insertIndex < crossingCount {
+		copy(scanline.crossingX[insertIndex+1:crossingCount+1], scanline.crossingX[insertIndex:crossingCount])
+	}
+	c.tiles.sightScanlineCrossingCounts_956A00[screenRow] = crossingCount + 1
+	scanline.crossingX[insertIndex] = crossingX
+	if screenRow < c.tiles.sightFirstScanline_9569EC {
+		c.tiles.sightFirstScanline_9569EC = screenRow
+	}
+	if screenRow > c.tiles.sightLastScanline_973A20 {
+		c.tiles.sightLastScanline_973A20 = screenRow
+	}
+}
+
+// buildSightScanlines_4C52E0 rasterizes each edge from its upper row up to
+// its exclusive lower row. GAME.EXE PE32 offset 0x0C52E0.
+func (c *Client) buildSightScanlines_4C52E0(vertices []image.Point) {
+	clear(c.tiles.sightScanlineCrossingCounts_956A00[:])
+	c.tiles.sightFirstScanline_9569EC = nox_win_height
+	c.tiles.sightLastScanline_973A20 = 0
+	for vertexIndex, edgeStart := range vertices {
+		edgeEnd := vertices[0]
+		if vertexIndex+1 < len(vertices) {
+			edgeEnd = vertices[vertexIndex+1]
+		}
+		if edgeStart.Y == edgeEnd.Y {
+			continue
+		}
+		upperVertex, lowerVertex := edgeStart, edgeEnd
+		if edgeStart.Y > edgeEnd.Y {
+			upperVertex, lowerVertex = edgeEnd, edgeStart
+		}
+		if upperVertex.X == lowerVertex.X {
+			for screenRow := upperVertex.Y; screenRow < lowerVertex.Y; screenRow++ {
+				c.insertSightScanlineCrossing_4C5430(upperVertex.X, screenRow)
+			}
+			continue
+		}
+
+		horizontalStep := 1
+		if lowerVertex.X < upperVertex.X {
+			horizontalStep = -1
+		}
+		horizontalExtent := edgeEnd.X - edgeStart.X
+		if horizontalExtent < 0 {
+			horizontalExtent = edgeStart.X - edgeEnd.X
+		}
+		verticalExtent := lowerVertex.Y - upperVertex.Y
+		crossingX, edgeError := upperVertex.X, 0
+		for screenRow := upperVertex.Y; screenRow < lowerVertex.Y; screenRow++ {
+			c.insertSightScanlineCrossing_4C5430(crossingX, screenRow)
+			edgeError += horizontalExtent
+			for ; edgeError >= verticalExtent; crossingX += horizontalStep {
+				edgeError -= verticalExtent
+			}
+		}
+	}
+}
+
+func (c *Client) ClipWallSegment(segmentStart, segmentEnd image.Point, leftClipX, rightClipX int) (int, int, bool) {
+	visible := c.ClipWallSegmentToSight_4C42A0(segmentStart, segmentEnd, &leftClipX, &rightClipX) != 0
+	return leftClipX, rightClipX, visible
+}
+
+// clipHorizontalWallSegment_4C42BD uses the first qualifying span at the segment
+// row. GAME.EXE 004C43BB reports success with right X set to zero after all spans
+// are exhausted. The horizontal path begins at PE32 offset 0x0C42BD.
+func (c *Client) clipHorizontalWallSegment_4C42BD(segmentStart, segmentEnd image.Point, leftClipX, rightClipX *int) int32 {
+	screenRow := segmentStart.Y
+	if c.tiles.sightCrossingCount(screenRow) == 0 {
+		return 0
+	}
+	segmentLeftX := float32(float64(min(segmentStart.X, segmentEnd.X)))
+	segmentRightX := float32(float64(max(segmentStart.X, segmentEnd.X)))
+	if screenRow >= nox_win_height {
+		screenRow = nox_win_height - 1
+	}
+	if float64(segmentLeftX) < 0 {
+		segmentLeftX = 0
+	}
+	screenWidth := float64(nox_win_width)
+	if float64(segmentLeftX) > screenWidth {
+		segmentLeftX = float32(screenWidth)
+	}
+	crossingCount := c.tiles.sightCrossingCount(screenRow)
+	for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
+		scanline := &c.tiles.sightScanlineCrossings_957820[screenRow]
+		spanLeftX, spanRightX := scanline.crossingX[crossingIndex], scanline.crossingX[crossingIndex+1]
+		if float64(spanLeftX) > float64(segmentLeftX) {
+			if *leftClipX < spanLeftX {
+				*leftClipX = spanLeftX
+			}
+			if float64(spanRightX) < float64(segmentRightX) && *rightClipX > spanRightX {
+				*rightClipX = spanRightX
+			}
+			return 1
+		}
+		if float64(segmentLeftX) <= float64(spanRightX) && float64(segmentRightX) > float64(spanRightX) {
+			if *rightClipX > spanRightX {
+				*rightClipX = spanRightX
+			}
+			return 1
+		}
+		if float64(segmentRightX) <= float64(spanRightX) {
+			return 1
+		}
+	}
+	*rightClipX = 0
+	return 1
+}
+
+const (
+	wallSightRightEdgeTolerance = 2 // GAME.EXE 004C45C0 includes two pixels beyond the span's right crossing.
+	wallSightEntryPadding       = 1 // GAME.EXE 004C46B7 backs up one pixel from the first visible sample.
+)
+
+func (t *clientTileData) wallSightContainsSample(screenRow int, sampleX float32) bool {
+	crossingCount := t.sightCrossingCount(screenRow)
+	if crossingCount <= 0 {
+		return false
+	}
+	scanline := &t.sightScanlineCrossings_957820[screenRow]
+	for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
+		spanLeftX, spanRightX := scanline.crossingX[crossingIndex], scanline.crossingX[crossingIndex+1]
+		if float64(spanLeftX) <= float64(sampleX) && float64(spanRightX+wallSightRightEdgeTolerance) >= float64(sampleX) {
+			return true
+		}
+	}
+	return false
+}
+
+// ClipWallSegmentToSight_4C42A0 clips the caller's X bounds to the first visible
+// run of a screen-space segment. GAME.EXE PE32 offset 0x0C42A0.
+func (c *Client) ClipWallSegmentToSight_4C42A0(segmentStart, segmentEnd image.Point, leftClipX, rightClipX *int) int32 {
+	if segmentStart.Y == segmentEnd.Y {
+		return c.clipHorizontalWallSegment_4C42BD(segmentStart, segmentEnd, leftClipX, rightClipX)
+	}
+
+	// GAME.EXE 004C4427 walks from the endpoint with smaller X. The Y step
+	// can run up or down the screen depending on the segment's orientation.
+	leftVertex, rightVertex := segmentStart, segmentEnd
+	if segmentStart.X > segmentEnd.X {
+		leftVertex, rightVertex = segmentEnd, segmentStart
+	}
+	entryRow, exitRow := leftVertex.Y, rightVertex.Y
+	entryX, exitX := float32(float64(leftVertex.X)), float32(float64(rightVertex.X))
+	rowsToScan := exitRow - entryRow
+	rowStep := 1
+	if rowsToScan < 0 {
+		rowsToScan = -rowsToScan
+		rowStep = -1
+	}
+	xPerRow := float32(float64(exitX-entryX) / float64(rowsToScan))
+	screenHeight := nox_win_height
+	if entryRow < 0 {
+		entryX = float32(float64(entryX) - float64(entryRow)*float64(xPerRow))
+		entryRow = 0
+	} else if entryRow >= screenHeight {
+		if exitRow >= screenHeight {
 			return 0
 		}
-		if rowsLeft > 0 {
-		findVisibleStart:
-			for {
-				if n := c.tiles.sightScanlineCrossingCounts_956A00[nextRow]; n > 0 {
-					for j := 0; j < n; j += 2 {
-						candidateSpan := c.tiles.sightScanlineCrossings_957820[nextRow].crossings[j : j+2]
-						if float64(candidateSpan[0]) <= float64(sampleX) && float64(candidateSpan[1]+2) >= float64(sampleX) {
-							if *left < int(sampleX)-1 {
-								*left = int(sampleX) - 1
-							}
-							break findVisibleStart
-						}
-					}
-				}
-				nextRow += yStep
-				sampleX = xStep + sampleX
-				rowsLeft--
-				if rowsLeft == 0 {
-					return 0
-				} else if rowsLeft < 0 {
-					break
-				}
-			}
+		rowsBelowScreen := entryRow - screenHeight + 1
+		entryRow = screenHeight - 1
+		entryX = float32(float64(rowsBelowScreen)*float64(xPerRow) + float64(entryX))
+		if *leftClipX < int(entryX) {
+			*leftClipX = int(entryX)
 		}
 	}
-	if rowsLeft <= 0 {
-		return 1
-	}
-	row := nextRow
-	for {
-		rowCrossingCount := c.tiles.sightScanlineCrossingCounts_956A00[row]
-		if rowCrossingCount <= 0 {
-			if *right > int(sampleX) {
-				*right = int(sampleX)
-			}
-			return 1
+	if exitRow < 0 {
+		rowsToScan += exitRow
+	} else if exitRow >= screenHeight {
+		clippedRows := screenHeight - exitRow + rowsToScan - 1
+		exitX = float32(float64(clippedRows)*float64(xPerRow) + float64(entryX))
+		if *rightClipX > int(exitX) {
+			*rightClipX = int(exitX)
 		}
-		remainingCrossings := c.tiles.sightScanlineCrossings_957820[row].crossings[:]
-		for crossingOffset := 0; ; {
-			if float64(remainingCrossings[0]) <= float64(sampleX) && float64(remainingCrossings[1]+2) >= float64(sampleX) {
+		rowsToScan = clippedRows
+	}
+	if float64(entryX) < 0 {
+		// GAME.EXE 004C4554 clears the X value before subtracting its integer value from Y.
+		entryX = 0
+	}
+	if float64(exitX) > float64(nox_win_width) {
+		rowsToScan -= int(float32(float64(exitX) - float64(nox_win_width)))
+	}
+
+	entryVisible := c.tiles.wallSightContainsSample(entryRow, entryX)
+	screenRow := entryRow + rowStep
+	remainingRows := rowsToScan - 1
+	sampleX := entryX + xPerRow
+	if !entryVisible {
+		for remainingRows > 0 {
+			if c.tiles.wallSightContainsSample(screenRow, sampleX) {
+				firstVisibleX := int(sampleX) - wallSightEntryPadding
+				if *leftClipX < firstVisibleX {
+					*leftClipX = firstVisibleX
+				}
 				break
 			}
-			crossingOffset += 2
-			remainingCrossings = remainingCrossings[2:]
-			if crossingOffset >= rowCrossingCount {
-				if *right > int(sampleX) {
-					*right = int(sampleX)
-				}
-				return 1
-			}
+			screenRow += rowStep
+			sampleX = xPerRow + sampleX
+			remainingRows--
 		}
-		rowsLeft--
-		row += yStep
-		sampleX = xStep + sampleX
-		if rowsLeft <= 0 {
-			return 1
+		if remainingRows == 0 {
+			return 0
 		}
 	}
+	for ; remainingRows > 0; remainingRows-- {
+		if !c.tiles.wallSightContainsSample(screenRow, sampleX) {
+			if *rightClipX > int(sampleX) {
+				*rightClipX = int(sampleX)
+			}
+			return 1
+		}
+		screenRow += rowStep
+		sampleX = xPerRow + sampleX
+	}
+	return 1
 }
 
 func (c *Client) drawSolidFloor_481C20(vp *noxrender.Viewport, worldOrigin image.Point) {
@@ -1266,7 +1193,7 @@ func (c *Client) drawSolidFloor_481C20(vp *noxrender.Viewport, worldOrigin image
 	worldY := worldOrigin.Y + screenY
 	scanlines := c.tiles.sightScanlineCrossings_957820[screenY:]
 	for screenY < c.tiles.sightLastScanline_973A20 {
-		it := scanlines[0].crossings[:]
+		it := scanlines[0].crossingX[:]
 		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenY]
 		pixrow := noxPixBuffer.img.Row(screenY)
 		if crossingCount > 0 {
@@ -1330,7 +1257,7 @@ func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin im
 		if highRes || worldPixel.Y&1 == 0 || screenY == 0 {
 			// high-res or each second row on low-res
 			if crossingCount > 0 {
-				it := cur.crossings[:]
+				it := cur.crossingX[:]
 				for jj := 0; jj < (crossingCount+1)/2; jj++ {
 					spanLeft := int(it[0])
 					spanRight := int(it[1])
@@ -1352,7 +1279,7 @@ func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin im
 		} else {
 			// low-res floors basically skip each second row (interlacing) and then duplicate result from the first row
 			if crossingCount > 0 {
-				it := cur.crossings[:]
+				it := cur.crossingX[:]
 				for jj := (crossingCount + 1) / 2; jj != 0; jj-- {
 					spanLeft := it[0]
 					spanRight := it[1]

@@ -4,15 +4,19 @@ package opennox
 
 import (
 	"image"
+	"log/slog"
 	"testing"
 
+	"github.com/opennox/libs/noximage"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
 func TestClipWallSegment(t *testing.T) {
 	c := new(Client)
 	c.tiles.sightScanlineCrossingCounts_956A00[4] = 2
-	c.tiles.sightScanlineCrossings_957820[4].crossings = [32]int{10, 20}
+	c.tiles.sightScanlineCrossings_957820[4].crossingX = [sightCrossingsPerRow]int{10, 20}
 	var cli legacy.Client = c
 	for _, tc := range []struct {
 		from, to    image.Point
@@ -27,5 +31,67 @@ func TestClipWallSegment(t *testing.T) {
 		if l, r, ok := cli.ClipWallSegment(tc.from, tc.to, 0, 640); l != tc.left || r != tc.right || ok != tc.visible {
 			t.Errorf("segment %v–%v = (%d, %d, %t), want (%d, %d, %t)", tc.from, tc.to, l, r, ok, tc.left, tc.right, tc.visible)
 		}
+	}
+}
+
+func TestClipWallSegmentPastTopSightRow(t *testing.T) {
+	previousWidth, previousHeight := nox_win_width, nox_win_height
+	nox_win_width, nox_win_height = 640, 480
+	t.Cleanup(func() { nox_win_width, nox_win_height = previousWidth, previousHeight })
+
+	c := new(Client)
+	// GAME.EXE 004C42A0 checks for sight while walking upward from below
+	// the viewport. With empty rows it returns false after scanning past Y=0.
+	from, to := image.Pt(14, 483), image.Pt(50, 0)
+	left, right, visible := c.ClipWallSegment(from, to, 0, 640)
+	if left != 14 || right != 640 || visible {
+		t.Fatalf("clipped segment = (%d, %d, %t), want (14, 640, false)", left, right, visible)
+	}
+}
+
+func TestSightMaskDrawsFullyPopulatedScanline_4C5500(t *testing.T) {
+	const backgroundPixel uint16 = 0x7fff
+	size := image.Pt(80, 1)
+	pix := noximage.NewImage16(image.Rectangle{Max: size})
+	for i := range pix.Pix {
+		pix.Pix[i] = backgroundPixel
+	}
+	render := noxrender.NewRender(slog.Default(), nil)
+	render.SetPixBuffer(pix)
+	data := new(noxrender.RenderData)
+	data.SetClipFlag(1)
+	render.SetData(data)
+	var previousRenderData *noxrender.RenderData
+	if noxClient != nil && noxClient.r != nil {
+		previousRenderData = noxClient.r.Data()
+	}
+	legacy.SetCurrentRenderData_973FA8(data)
+	t.Cleanup(func() { legacy.SetCurrentRenderData_973FA8(previousRenderData) })
+
+	if noxflags.HasEngine(noxflags.EngineSoftShadowEdge) {
+		noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
+		t.Cleanup(func() { noxflags.SetEngine(noxflags.EngineSoftShadowEdge) })
+	}
+	c := &Client{r: NewNoxRender(render)}
+	c.tiles.sightFirstScanline_9569EC, c.tiles.sightLastScanline_973A20 = 0, 1
+	c.tiles.sightScanlineCrossingCounts_956A00[0] = sightCrossingsPerRow
+	crossings := &c.tiles.sightScanlineCrossings_957820[0].crossingX
+	for span := 0; span < sightCrossingsPerRow/2; span++ {
+		crossings[2*span] = 5 * span
+		crossings[2*span+1] = 5*span + 2
+	}
+	c.drawOutsideSightScanlines_4C5500(&noxrender.Viewport{Screen: pix.Rect, Size: size})
+
+	for x, pixel := range pix.Row(0) {
+		want := uint16(nox_color_black_2650656)
+		if x%5 == 1 {
+			want = backgroundPixel
+		}
+		if pixel != want {
+			t.Fatalf("pixel at X=%d got %#04x, want %#04x", x, pixel, want)
+		}
+	}
+	if data.ClipFlag() != 1 {
+		t.Fatal("sight mask did not restore the incoming clip flag")
 	}
 }

@@ -24,9 +24,9 @@ type Client interface {
 	SetDrawFunc(fnc func() bool)
 	Nox_client_setCursorType(c gui.Cursor)
 	DrawGeneral(escapeOnly bool) error
-	ClipWallSegment(from, to image.Point, left, right int) (int, int, bool)
-	ClipWallSegmentToSight_4C42A0(start, end image.Point, left *int, right *int) int32
-	SightScanlineIntersects_4C5630(left int, right int, row int) int
+	ClipWallSegment(segmentStart, segmentEnd image.Point, leftClipX, rightClipX int) (int, int, bool)
+	ClipWallSegmentToSight_4C42A0(segmentStart, segmentEnd image.Point, leftClipX, rightClipX *int) int32
+	SightScanlineIntersects_4C5630(leftX, rightX, screenRow int) int
 	Nox_video_drawAnimatedImageOrCursorAt(ref *ImageRef, pos image.Point)
 	SampleWorldLight_469920(p image.Point) []uint32
 	Nox_video_stopAllFades44E040()

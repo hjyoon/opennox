@@ -75,7 +75,7 @@ func clientQuestPacket(data []byte) int {
 			player.QuestParticipation = 1
 		}
 	case 2:
-		showQuestGameOver(&data[0])
+		showQuestGameOverResults_49B4B0(&data[0])
 	case 4:
 		code := word(3)
 		if player := lookupPlayerByNetCode417040(uint32(code)); player != nil {

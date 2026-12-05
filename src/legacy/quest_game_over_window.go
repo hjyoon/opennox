@@ -12,96 +12,116 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var questGameOverWindow *gui.Window
-var questGameOverProcC unsafe.Pointer
+const (
+	questGameOverCountdownTextOffset_7122F0         = 0x7122F0 - 0x5D4594 // 0049B781 passes the timer label text.
+	questGameOverSecretsTextOffset_712330           = 0x712330 - 0x5D4594 // 0049B583 formats the secrets count.
+	questGameOverGeneratorsTextOffset_712430        = 0x712430 - 0x5D4594 // 0049B555 formats the generator count.
+	questGameOverKillsTextOffset_712530             = 0x712530 - 0x5D4594 // 0049B5B1 formats the kill count.
+	questGameOverHighStageTextOffset_712630         = 0x712630 - 0x5D4594 // 0049B616 passes child 10706's text.
+	questGameOverConsecutiveStagesTextOffset_712730 = 0x712730 - 0x5D4594 // 0049B5F4 passes child 10705's text.
+	questGameOverTotalScoreTextOffset_712830        = 0x712830 - 0x5D4594 // 0049B67B passes child 10711's text.
+	questGameOverShownFrameOffset_712934            = 0x712934 - 0x5D4594 // 0049B69C stores the frame when the results are shown.
+	questGameOverTotalScoreFormatOffset_712938      = 0x712938 - 0x5D4594 // 0049B5BB passes the format for total score text.
+	questGameOverEmptyCountdownOffset_71293C        = 0x71293C - 0x5D4594 // 0049B737 passes the host's empty timer string.
+)
 
-func Sub_49B3E0() int {
-	proc := questGameOverEvent
-	if questGameOverProcC != nil {
-		proc = gui.WrapFuncC(questGameOverProcC)
+var questGameOverWindow_712930 *gui.Window // Stored at 0049B3F2 and cleared at 0049B49E.
+var questGameOverEventProcC_49B420 unsafe.Pointer
+
+func LoadQuestGameOverWindow_49B3E0() int {
+	proc := questGameOverEvent_49B420
+	if questGameOverEventProcC_49B420 != nil {
+		proc = gui.WrapFuncC(questGameOverEventProcC_49B420)
 	}
 	root := Nox_new_window_from_file("GGOver.wnd", proc)
-	storeGUIWindowReference(&questGameOverWindow, root)
+	storeGUIWindowReference(&questGameOverWindow_712930, root)
 	if root == nil {
 		return 0
 	}
-	if questGameOverProcC != nil {
-		root.SetMessageProcC(questGameOverProcC)
+	if questGameOverEventProcC_49B420 != nil {
+		root.SetMessageProcC(questGameOverEventProcC_49B420)
 	}
 	root.Hide()
 	root.SetEnabled(false)
 	return 1
 }
 
-func questGameOverEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	sender, _ := ev.EventArgsC()
-	return gui.RawEventResp(handleQuestGameOver(ev.EventCode(), sender))
+func questGameOverEvent_49B420(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+	sender, _ := event.EventArgsC()
+	return gui.RawEventResp(handleQuestGameOverEvent_49B420(event.EventCode(), sender))
 }
 
-func handleQuestGameOver(event int, sender uintptr) int {
-	if event != 16391 {
+func handleQuestGameOverEvent_49B420(eventCode int, sender uintptr) int {
+	if eventCode != 16391 {
 		return 0
 	}
-	id := AsWindowP(alloc.PointerFromNativeWord(sender)).ID()
+	buttonID := AsWindowP(alloc.PointerFromNativeWord(sender)).ID()
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	switch id {
-	case 10701:
+	switch buttonID {
+	case 10701: // Exit.
 		RequestClientQuit_4460C0()
-		hideQuestGameOver()
-	case 10702:
+		hideQuestGameOverWindow_49B6B0()
+	case 10702: // Continue.
 		packet := [...]byte{byte(netmsg.MSG_GAUNTLET), 3}
 		Nox_xxx_netClientSend2_4E53C0(31, packet[:], nil, 1)
-		hideQuestGameOver()
+		hideQuestGameOverWindow_49B6B0()
 	}
 	return 0
 }
 
-func Sub_49B490() { destroyQuestGameOver() }
+func DestroyQuestGameOverWindow_49B490() { destroyQuestGameOverWindow_49B490() }
 
-func destroyQuestGameOver() int32 {
-	result := destroyClientWindow(questGameOverWindow)
-	questGameOverWindow = nil
+func destroyQuestGameOverWindow_49B490() int32 {
+	result := destroyClientWindow(questGameOverWindow_712930)
+	questGameOverWindow_712930 = nil
 	return result
 }
 
-func hideQuestGameOver() {
-	win := questGameOverWindow
+func hideQuestGameOverWindow_49B6B0() {
+	win := questGameOverWindow_712930
 	win.Hide()
 	win.SetEnabled(false)
 	GetClient().Cli().GUI.Focus(nil)
 }
 
-func showQuestGameOver(raw *byte) int32 {
-	window := questGameOverWindow
+func showQuestGameOverResults_49B4B0(resultPacket *byte) int32 {
+	window := questGameOverWindow_712930
 	window.Show()
 	window.SetEnabled(true)
 	Nox_xxx_clientPlaySoundSpecial_452D80(1007, 100)
 	size, display := window.Size(), clientDisplayStorageNative
 	window.SetPos(image.Pt(int(display.width/2-int32(size.X)/2), int(display.height/2-int32(size.Y)/2)))
-	words := unsafe.Slice(raw, 8)
+	packet := unsafe.Slice(resultPacket, 8)
 	counts := [...]struct {
-		key    string
-		offset uintptr
+		stringKey  string
+		textOffset uintptr
 	}{
-		{"GGOver.wnd:GeneratorsDestroyed", 1302172},
-		{"GGOver.wnd:NumSecretsFound", 1301916},
-		{"GGOver.wnd:Kills", 1302428},
+		{"GGOver.wnd:GeneratorsDestroyed", questGameOverGeneratorsTextOffset_712430},
+		{"GGOver.wnd:NumSecretsFound", questGameOverSecretsTextOffset_712330},
+		{"GGOver.wnd:Kills", questGameOverKillsTextOffset_712530},
 	}
 	for i, count := range counts {
-		number := int32(binary.LittleEndian.Uint16(words[2+2*i : 4+2*i]))
-		text := loadLocalizedString(count.key, questGameOverTimerSource49B6E0)
-		formatWithArgs(memmap.PtrUint16(0x5D4594, count.offset), 0x3fffffff, text,
+		number := int32(binary.LittleEndian.Uint16(packet[2+2*i : 4+2*i]))
+		text := loadLocalizedString(count.stringKey, questGameOverTimerSource49B6E0)
+		formatWithArgs(memmap.PtrUint16(0x5D4594, count.textOffset), 0x3fffffff, text,
 			formatArguments{values: []formatValue{{number: number}}})
 	}
-	formatWithArgs(memmap.PtrUint16(0x5D4594, 1303196), 0x3fffffff,
-		memmap.PtrUint16(0x5D4594, 1303460), formatArguments{})
+	formatWithArgs(memmap.PtrUint16(0x5D4594, questGameOverTotalScoreTextOffset_712830), 0x3fffffff,
+		memmap.PtrUint16(0x5D4594, questGameOverTotalScoreFormatOffset_712938), formatArguments{})
 	for _, text := range [...]struct {
-		id     uint
-		offset uintptr
-	}{{10710, 1302172}, {10705, 1302940}, {10706, 1302684}, {10707, 1301916}, {10708, 1302428}, {10711, 1303196}} {
-		ownedServerWindowText(legacyWindowChildByID(window, int32(text.id)), 16385, memmap.PtrOff(0x5D4594, text.offset), 0)
+		childID    uint
+		textOffset uintptr
+	}{
+		{10710, questGameOverGeneratorsTextOffset_712430},
+		{10705, questGameOverConsecutiveStagesTextOffset_712730},
+		{10706, questGameOverHighStageTextOffset_712630},
+		{10707, questGameOverSecretsTextOffset_712330},
+		{10708, questGameOverKillsTextOffset_712530},
+		{10711, questGameOverTotalScoreTextOffset_712830},
+	} {
+		ownedServerWindowText(legacyWindowChildByID(window, int32(text.childID)), 16385, memmap.PtrOff(0x5D4594, text.textOffset), 0)
 	}
 	result := int32(gameFrame())
-	*memmap.PtrUint32(0x5D4594, 1303456) = gameFrame()
+	*memmap.PtrUint32(0x5D4594, questGameOverShownFrameOffset_712934) = gameFrame()
 	return result
 }

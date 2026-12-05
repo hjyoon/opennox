@@ -9,22 +9,24 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func questGameOverTimerRootSlot49B6E0() **gui.Window { return &questGameOverWindow }
+func questGameOverTimerRootSlot49B6E0() **gui.Window { return &questGameOverWindow_712930 }
 
 func questGameOverTimerBuffer49B6E0() *uint16 {
-	return memmap.PtrUint16(0x5D4594, 1301852)
+	return memmap.PtrUint16(0x5D4594, questGameOverCountdownTextOffset_7122F0)
 }
 
 func questGameOverTimerNativeHooks49B6E0() questGameOverTimerHooks49B6E0[*gui.Window, *server.Player, unsafe.Pointer] {
 	return questGameOverTimerHooks49B6E0[*gui.Window, *server.Player, unsafe.Pointer]{
-		root:      func() *gui.Window { return *questGameOverTimerRootSlot49B6E0() },
-		hidden:    func(win *gui.Window) int32 { return int32(bool2int(win.GetFlags().IsHidden())) },
-		fps:       gameFPS,
-		frame:     gameFrame,
-		start:     func() uint32 { return memmap.Uint32(0x5D4594, 1303456) },
-		player:    LocalClientPlayer_853BB0,
-		index:     func(player *server.Player) uint8 { return player.PlayerInd },
-		copyEmpty: func() { copyLegacyWide(questGameOverTimerBuffer49B6E0(), memmap.PtrUint16(0x5D4594, 1303464)) },
+		root:   func() *gui.Window { return *questGameOverTimerRootSlot49B6E0() },
+		hidden: func(win *gui.Window) int32 { return int32(bool2int(win.GetFlags().IsHidden())) },
+		fps:    gameFPS,
+		frame:  gameFrame,
+		start:  func() uint32 { return memmap.Uint32(0x5D4594, questGameOverShownFrameOffset_712934) },
+		player: LocalClientPlayer_853BB0,
+		index:  func(player *server.Player) uint8 { return player.PlayerInd },
+		copyEmpty: func() {
+			copyLegacyWide(questGameOverTimerBuffer49B6E0(), memmap.PtrUint16(0x5D4594, questGameOverEmptyCountdownOffset_71293C))
+		},
 		loadText: func(key, source string, _ int32) unsafe.Pointer {
 			return unsafe.Pointer(loadLocalizedString(key, source))
 		},
@@ -44,4 +46,4 @@ var questGameOverTimerCall49B6E0 = func() int32 {
 	return questGameOverTimer49B6E0(questGameOverTimerNativeHooks49B6E0())
 }
 
-func Sub_49B6E0() { questGameOverTimerCall49B6E0() }
+func UpdateQuestGameOverCountdown_49B6E0() { questGameOverTimerCall49B6E0() }

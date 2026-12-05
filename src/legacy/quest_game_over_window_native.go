@@ -9,8 +9,8 @@ import "C"
 import "unsafe"
 
 //export sub_49B4B0
-func sub_49B4B0(raw *C.ushort) C.int {
-	return C.int(showQuestGameOver((*byte)(unsafe.Pointer(raw))))
+func sub_49B4B0(resultPacket *C.ushort) C.int {
+	return C.int(showQuestGameOverResults_49B4B0((*byte)(unsafe.Pointer(resultPacket))))
 }
 
 //export sub_49B6E0

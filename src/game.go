@@ -1052,7 +1052,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.InitializeShopWindow_478110() == 0 {
 		return errors.New("sub_478110 failed")
 	}
-	if legacy.Sub_49B3E0() == 0 {
+	if legacy.LoadQuestGameOverWindow_49B3E0() == 0 {
 		// This window is not present in Nox Demo and this must not prevent the game from booting
 		gameLog.Printf("failed to initialize GGOver.wnd")
 	}
@@ -1444,7 +1444,7 @@ func destroyGameplayWindows_473840() {
 	legacy.DestroyGameInputBindings_4C4220()
 	legacy.Nox_xxx_closeP2PTradeWnd_4C12A0()
 	legacy.Sub_4BFD10()
-	legacy.Sub_49B490()
+	legacy.DestroyQuestGameOverWindow_49B490()
 	legacy.DestroyShopWindow_478F80()
 	legacy.DestroyNPCDialogWindow_479D10()
 	legacy.DestroyDisconnectWindows_4AB470()

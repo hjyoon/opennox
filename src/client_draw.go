@@ -146,7 +146,7 @@ func (c *Client) runClientFrame_435F80() bool {
 		legacy.SetDeferredEscapeRequest_42EB90(0)
 		legacy.Nox_xxx_consoleEsc_49B7A0()
 	}
-	legacy.Sub_49B6E0()
+	legacy.UpdateQuestGameOverCountdown_49B6E0()
 	return !c.Objs.LoadError
 }
 

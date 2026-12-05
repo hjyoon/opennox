@@ -77,7 +77,7 @@ func TestSkullInitNative4F0450UsesCachedPointersAndExactFields(t *testing.T) {
 	update := &SkullUpdateData{
 		ScanDelay: 0x11111111, FireDelay: 0x22222222,
 		TargetReady: 0x33, ProjectileType: 0x44444444, Enabled: 0x55,
-		Field9: [3]byte{0x61, 0x62, 0x63}, Field49: [3]byte{0x71, 0x72, 0x73},
+		TargetReadyPadding: [3]byte{0x61, 0x62, 0x63}, EnabledPadding: [3]byte{0x71, 0x72, 0x73},
 	}
 	copy(update.ProjectileName[:], "MercArcherArrow")
 	replacementUpdate := &SkullUpdateData{ProjectileType: 0x66666666}
@@ -111,8 +111,8 @@ func TestSkullInitNative4F0450UsesCachedPointersAndExactFields(t *testing.T) {
 	}
 	if update.ScanDelay != 0x11111111 || update.FireDelay != 0x22222222 ||
 		update.TargetReady != 0x33 || update.Enabled != 0x55 ||
-		update.Field9 != [3]byte{0x61, 0x62, 0x63} ||
-		update.Field49 != [3]byte{0x71, 0x72, 0x73} {
+		update.TargetReadyPadding != [3]byte{0x61, 0x62, 0x63} ||
+		update.EnabledPadding != [3]byte{0x71, 0x72, 0x73} {
 		t.Fatalf("adjacent update fields changed: %+v", update)
 	}
 }

@@ -16,27 +16,27 @@ var (
 	spellDRayVioletSpark int
 )
 
-func castDeathRay(spellID spell.ID, a2, a3, a4 *server.Object, a5 *server.SpellAcceptArg, lvl int) int {
+func castDeathRay(spellID spell.ID, _, owner, castingObject *server.Object, target *server.SpellAcceptArg, lvl int) int {
 	s := noxServer
-	if a5 == nil || a4 == nil {
+	if target == nil || castingObject == nil {
 		return 0
 	}
-	pos4 := a4.Pos()
-	pos16 := a5.Pos
-	if !s.MapTraceRay9(pos4, pos16) {
-		if a4.Class().Has(object.ClassPlayer) && a3.Class().Has(object.ClassPlayer) {
-			s.NetInformTextMsg(asObjectS(a3).ControllingPlayer().PlayerIndex(), 0, 2)
+	rayOrigin := castingObject.Pos()
+	targetPosition := target.Pos
+	if !s.MapTraceRay9(rayOrigin, targetPosition) {
+		if castingObject.Class().Has(object.ClassPlayer) && owner.Class().Has(object.ClassPlayer) {
+			s.NetInformTextMsg(asObjectS(owner).ControllingPlayer().PlayerIndex(), 0, 2)
 		}
 		return 0
 	}
 	dmg := int(s.Balance.Float("DeathRayDamage"))
 	rin := float32(s.Balance.Float("DeathRayInRadius"))
 	rout := float32(s.Balance.Float("DeathRayOutRadius"))
-	s.Nox_xxx_mapDamageUnitsAround(pos16, rout, rin, dmg, object.DamageZapRay, a3, nil, false)
-	s.SendRayFX_5232F0(netmsg.MSG_FX_DEATH_RAY, pos4.Point(), pos16.Point())
+	s.Nox_xxx_mapDamageUnitsAround(targetPosition, rout, rin, dmg, object.DamageZapRay, owner, nil, false)
+	s.SendRayFX_5232F0(netmsg.MSG_FX_DEATH_RAY, rayOrigin.Point(), targetPosition.Point())
 	snd := s.Spells.DefByInd(spellID).GetCastSound()
-	s.Audio.EventObj(snd, a4, 0, 0)
-	legacy.Nox_xxx_sMakeScorch_537AF0(pos16, 1)
+	s.Audio.EventObj(snd, castingObject, 0, 0)
+	legacy.Nox_xxx_sMakeScorch_537AF0(targetPosition, 1)
 	return 1
 }
 

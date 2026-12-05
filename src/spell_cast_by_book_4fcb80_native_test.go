@@ -85,7 +85,7 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 		{"MagicEntityClass.SpellIDs", unsafe.Offsetof(server.MagicEntityClass{}.SpellIDs), wantMagicSpells},
 		{"MagicEntityClass.SpellIndex", unsafe.Offsetof(server.MagicEntityClass{}.SpellIndex), wantMagicIndex},
 		{"MagicEntityClass.GlyphMode", unsafe.Offsetof(server.MagicEntityClass{}.GlyphMode), wantMagicIndex + 1},
-		{"MagicEntityClass.Field30", unsafe.Offsetof(server.MagicEntityClass{}.Field30), wantMagicIndex + 2},
+		{"MagicEntityClass.SpellIndexPadding", unsafe.Offsetof(server.MagicEntityClass{}.SpellIndexPadding), wantMagicIndex + 2},
 		{"MagicEntityClass.PhonemeNode", unsafe.Offsetof(server.MagicEntityClass{}.PhonemeNode), wantMagicLeaf},
 		{"MagicEntityClass.PhonemeIndex", unsafe.Offsetof(server.MagicEntityClass{}.PhonemeIndex), wantMagicProgress},
 		{"MagicEntityClass.NextGestureFrame", unsafe.Offsetof(server.MagicEntityClass{}.NextGestureFrame), wantMagicFrame},
@@ -121,10 +121,10 @@ func TestSpellCastByBookNative4FCB80Layouts(t *testing.T) {
 
 func TestSpellCastByBookNative4FCB80PreservesOnePastAliases(t *testing.T) {
 	node := &server.MagicEntityClass{
-		SpellIDs:   [5]int32{1, -2, math.MinInt32, math.MaxInt32, 0x12345678},
-		SpellIndex: 0xd4,
-		GlyphMode:  0xc3,
-		Field30:    0xa1b2,
+		SpellIDs:          [5]int32{1, -2, math.MinInt32, math.MaxInt32, 0x12345678},
+		SpellIndex:        0xd4,
+		GlyphMode:         0xc3,
+		SpellIndexPadding: 0xa1b2,
 	}
 	for i, want := range node.SpellIDs {
 		if got := spellBookSpellNative4FCB80(node, i); got != want {

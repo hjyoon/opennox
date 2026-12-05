@@ -3,17 +3,16 @@ package server
 import "unsafe"
 
 // SkullUpdateData is the exact pointer-independent 52-byte update record used
-// by SkullUpdate. SkullInit resolves ProjectileName and stores ProjectileType;
-// the other fields are named only to keep those adjacent bytes protected.
+// by SkullUpdate. SkullInit resolves ProjectileName and stores ProjectileType.
 type SkullUpdateData struct {
-	ScanDelay      uint32
-	FireDelay      uint32
-	TargetReady    uint8
-	Field9         [3]byte
-	ProjectileType uint32
-	ProjectileName [32]byte
-	Enabled        uint8
-	Field49        [3]byte
+	ScanDelay          uint32   // PE32 +0x00. Cooldown before checking for a target.
+	FireDelay          uint32   // PE32 +0x04. Cooldown before firing again.
+	TargetReady        uint8    // PE32 +0x08. Tested by 0054F9EB and updated by 0054FBD1.
+	TargetReadyPadding [3]byte  // PE32 +0x09. Alignment before ProjectileType.
+	ProjectileType     uint32   // PE32 +0x0C. Set by 004F047C.
+	ProjectileName     [32]byte // PE32 +0x10. Projectile type name resolved by SkullInit.
+	Enabled            uint8    // PE32 +0x30. The update sets this byte at 0054F9D3.
+	EnabledPadding     [3]byte  // PE32 +0x31. Trailing record alignment.
 }
 
 func (obj *Object) UpdateDataSkull() *SkullUpdateData {
@@ -105,7 +104,9 @@ var (
 	_ = [1]struct{}{}[0-unsafe.Offsetof(SkullUpdateData{}.ScanDelay)]
 	_ = [1]struct{}{}[4-unsafe.Offsetof(SkullUpdateData{}.FireDelay)]
 	_ = [1]struct{}{}[8-unsafe.Offsetof(SkullUpdateData{}.TargetReady)]
+	_ = [1]struct{}{}[9-unsafe.Offsetof(SkullUpdateData{}.TargetReadyPadding)]
 	_ = [1]struct{}{}[12-unsafe.Offsetof(SkullUpdateData{}.ProjectileType)]
 	_ = [1]struct{}{}[16-unsafe.Offsetof(SkullUpdateData{}.ProjectileName)]
 	_ = [1]struct{}{}[48-unsafe.Offsetof(SkullUpdateData{}.Enabled)]
+	_ = [1]struct{}{}[49-unsafe.Offsetof(SkullUpdateData{}.EnabledPadding)]
 )

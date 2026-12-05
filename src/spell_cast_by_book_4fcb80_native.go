@@ -42,7 +42,7 @@ func spellBookSpellNative4FCB80(node *server.MagicEntityClass, index int) int32 
 		return node.SpellIDs[index]
 	}
 	if index == len(node.SpellIDs) {
-		return int32(uint32(node.SpellIndex) | uint32(node.GlyphMode)<<8 | uint32(node.Field30)<<16)
+		return int32(uint32(node.SpellIndex) | uint32(node.GlyphMode)<<8 | uint32(node.SpellIndexPadding)<<16)
 	}
 	panic("spell-book spell index crosses a native pointer")
 }

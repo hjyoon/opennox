@@ -116,21 +116,21 @@ func (p *PhonemeLeaf) Next(phoneme spell.Phoneme) *PhonemeLeaf { // nox_xxx_upda
 // dwords while every process-local reference expands with the host pointer
 // width. The original PE32 record is 60 bytes; its native 64-bit form is 80.
 type MagicEntityClass struct {
-	Field0           uint32            // PE32 offset 0
-	Caster           *Object           // PE32 offset 4
-	SpellIDs         [5]int32          // PE32 offset 8
-	SpellIndex       uint8             // PE32 offset 28
-	GlyphMode        uint8             // PE32 offset 29
-	Field30          uint16            // PE32 offset 30
-	PhonemeNode      *PhonemeLeaf      // PE32 offset 32
-	PhonemeIndex     uint8             // PE32 offset 36
-	Field37          uint8             // PE32 offset 37
-	Field38          uint16            // PE32 offset 38
-	NextGestureFrame uint32            // PE32 offset 40
-	GestureDelay     uint32            // PE32 offset 44
-	TargetMode       uint32            // PE32 offset 48
-	Next             *MagicEntityClass // PE32 offset 52
-	Prev             *MagicEntityClass // PE32 offset 56
+	ReservedHeaderWord      uint32            // PE32 +0x00. The original queue initializer starts at Caster, 004FE585.
+	Caster                  *Object           // PE32 offset 4
+	SpellIDs                [5]int32          // PE32 offset 8
+	SpellIndex              uint8             // PE32 offset 28
+	GlyphMode               uint8             // PE32 offset 29
+	SpellIndexPadding       uint16            // PE32 +0x1E. Upper word of the packed slot read by 004FCC28/004FCC38.
+	PhonemeNode             *PhonemeLeaf      // PE32 offset 32
+	PhonemeIndex            uint8             // PE32 offset 36
+	PhonemeIndexPaddingByte uint8             // PE32 +0x25. Alignment after the byte reset at 004FE58B.
+	PhonemeIndexPaddingWord uint16            // PE32 +0x26. Alignment before NextGestureFrame.
+	NextGestureFrame        uint32            // PE32 offset 40
+	GestureDelay            uint32            // PE32 offset 44
+	TargetMode              uint32            // PE32 offset 48
+	Next                    *MagicEntityClass // PE32 offset 52
+	Prev                    *MagicEntityClass // PE32 offset 56
 }
 
 const magicEntityClassNativeSize = 60 + 5*(unsafe.Sizeof(uintptr(0))-4)

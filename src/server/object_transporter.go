@@ -8,8 +8,8 @@ import "unsafe"
 // overlap TargetExtent on 64-bit systems.
 type TransporterUpdateData struct {
 	_            [12]byte
-	TargetPE32   uint32
-	TargetExtent uint32
+	TargetPE32   uint32 // PE32 +0x0C. Cleared at 004DAF7A and written at 004DAFA7.
+	TargetExtent uint32 // PE32 +0x10. Read at 004DAF77 to resolve the map target.
 }
 
 var (

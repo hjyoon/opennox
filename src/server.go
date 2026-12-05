@@ -827,8 +827,8 @@ func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
 	if err != nil {
 		return err
 	}
-	cf := cryptfile.Global()
-	mapCRC, err := readMapHeaderCRC_4AC458(cf)
+	mapFile := cryptfile.Global()
+	mapCRC, err := readMapHeaderCRC_4AC458(mapFile)
 	if err != nil {
 		cryptfile.Close()
 		return err
@@ -838,7 +838,7 @@ func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
 	// This is done because object section will need to bind to script function names.
 	// Doing VMs init after map load is too late in this case.
 	s.vmsInitMap()
-	if err := s.readServerMap_4CFCE0(cf); err != nil {
+	if err := s.readServerMapSections_4CFCE0(mapFile); err != nil {
 		cryptfile.Close()
 		gameLog.Println("server read map:", err)
 		return err

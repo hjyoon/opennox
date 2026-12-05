@@ -16,7 +16,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func openServerMapObjectDataTestFile(t *testing.T, contents []byte) *cryptfile.CryptFile {
+func openPlainMapTestFile(t *testing.T, contents []byte) *cryptfile.CryptFile {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "objects.map")
 	if err := os.WriteFile(path, contents, 0600); err != nil {
@@ -34,7 +34,7 @@ func TestServerMapObjectDataVersionUsesSignedWord(t *testing.T) {
 	for _, version := range []uint16{0, 1, 2, 0x7fff, 0x8000, 0xffff} {
 		var contents [4]byte
 		binary.LittleEndian.PutUint16(contents[:2], version)
-		mapFile := openServerMapObjectDataTestFile(t, contents[:])
+		mapFile := openPlainMapTestFile(t, contents[:])
 		if err := transferServerMapObjectData_504CF0(mapFile, nil); (err != nil) != (int16(version) > 1) {
 			t.Errorf("ObjectData version %#04x returned %v", version, err)
 		}
@@ -64,7 +64,7 @@ func TestServerMapObjectDataClosesFileWhenObjectPoolIsFull(t *testing.T) {
 	t.Cleanup(func() { noxServer, mapObjectTypeCodes_6896C0 = oldServer, oldCodes })
 
 	// Signed version 1, type code 7, aligned length 0 and the terminator.
-	mapFile := openServerMapObjectDataTestFile(t, []byte{1, 0, 7, 0, 0, 0, 0, 0, 0, 0})
+	mapFile := openPlainMapTestFile(t, []byte{1, 0, 7, 0, 0, 0, 0, 0, 0, 0})
 	err := transferServerMapObjectData_504CF0(mapFile, nil)
 	if err == nil || !strings.Contains(err.Error(), "cannot allocate map object") {
 		t.Fatalf("ObjectData read error = %v", err)

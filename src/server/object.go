@@ -186,6 +186,7 @@ func (s *Server) SendIncomingExt(pli ntype.PlayerInd) {
 }
 
 // LastObjectScriptID returns the next ID that the original counter will issue.
+// GAME.EXE 004DB090 reads 005B82A0 (PE32 file offsets 0xDB090 and 0x1B82A0).
 func (s *serverObjects) LastObjectScriptID() ObjectScriptID {
 	return s.nextObjectScriptID_5B82A0
 }
@@ -1797,42 +1798,46 @@ func (s *Server) MarkObjectsForPlayerResync_4DE4D0(recipientIndex int) {
 	}
 }
 
-func (s *Server) AttachPending() {
-	for it := s.Objs.Pending; it != nil; it = it.Next() {
-		if it.Class().Has(object.ClassElevator) {
-			ud := it.UpdateDataElevator()
-			// find elevator shaft and attach them to each other
-			for it2 := s.Objs.Pending; it2 != nil; it2 = it2.Next() {
-				if it2.Class().Has(object.ClassElevatorShaft) {
-					if ud.ShaftExtent == it2.Extent {
-						it.SetElevatorLinkFor(it.UpdateData, it2)
-						it2.SetElevatorLinkFor(it2.UpdateData, it)
-						break
-					}
+// ResolvePendingMapObjectLinks_4DAF10 resolves the first matching elevator
+// shaft or transporter in the pending list. GAME.EXE PE32 file offset 0xDAF10.
+func (s *Server) ResolvePendingMapObjectLinks_4DAF10() {
+	for pendingObject := s.Objs.Pending; pendingObject != nil; pendingObject = pendingObject.Next() {
+		if pendingObject.Class().Has(object.ClassElevator) {
+			elevatorData := pendingObject.UpdateDataElevator()
+			for shaft := s.Objs.Pending; shaft != nil; shaft = shaft.Next() {
+				if shaft.Class().Has(object.ClassElevatorShaft) && elevatorData.ShaftExtent == shaft.Extent {
+					// GAME.EXE 004DAF59 and 004DAF5C store the reciprocal pointers.
+					pendingObject.SetElevatorLinkFor(pendingObject.UpdateData, shaft)
+					shaft.SetElevatorLinkFor(shaft.UpdateData, pendingObject)
+					break
 				}
 			}
 		}
-		if it.Class().Has(object.ClassTransporter) {
-			ud := it.UpdateDataTransporter()
-			ext := ud.TargetExtent
-			var target *Object
-			// if transporter target is set - attach to it
-			if ext != 0 {
-				for it2 := s.Objs.Pending; it2 != nil; it2 = it2.Next() {
-					if it2.Class().Has(object.ClassTransporter) && ext == it2.Extent {
-						target = it2
+		if pendingObject.Class().Has(object.ClassTransporter) {
+			transporterData := pendingObject.UpdateDataTransporter()
+			targetExtent := transporterData.TargetExtent
+			var targetTransporter *Object
+			if targetExtent != 0 {
+				for candidate := s.Objs.Pending; candidate != nil; candidate = candidate.Next() {
+					if candidate.Class().Has(object.ClassTransporter) && candidate.Extent == targetExtent {
+						targetTransporter = candidate
 						break
 					}
 				}
 			}
-			if target == nil {
-				ud.TargetExtent = 0
-			} else {
-				ud.TargetExtent = target.Extent
+			// The OpenNox fix in 667814f25 also clears the serialized ID for
+			// a missing target. GAME.EXE 004DAF7A clears the pointer slot.
+			if targetTransporter == nil {
+				transporterData.TargetExtent = 0
 			}
-			it.SetTransporterTargetFor(ud, target)
+			pendingObject.SetTransporterTargetFor(transporterData, targetTransporter)
 		}
 	}
+}
+
+// Deprecated: Use ResolvePendingMapObjectLinks_4DAF10.
+func (s *Server) AttachPending() {
+	s.ResolvePendingMapObjectLinks_4DAF10()
 }
 
 // NearestEnemyDistance_5336D0 measures the closest live hostile unit within 1,000 units.

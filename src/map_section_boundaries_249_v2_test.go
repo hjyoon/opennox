@@ -119,10 +119,10 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 		}
 	}
 	cf.SetXOR(xor)
-	oldFile, oldSections := cryptfile.Global(), mapSections
+	oldFile, oldSections := cryptfile.Global(), mapSectionTransfers_598218
 	cryptfile.SetGlobal(cf)
 	defer cryptfile.SetGlobal(oldFile)
-	defer func() { mapSections = oldSections }()
+	defer func() { mapSectionTransfers_598218 = oldSections }()
 	wantCRC := uint32(0xffffffff)
 	seedData := []byte{1, 2, 3, 4, 5, 6, 7}
 	if seed {
@@ -133,9 +133,9 @@ func testMapSectionWriter249(t *testing.T, mode cryptfile.Mode, xor, seed bool, 
 	}
 	var callbacks []string
 	fault := errors.New("controlled section failure")
-	mapSections = make([]mapSection, len(mapSectionNames249))
+	mapSectionTransfers_598218 = make([]mapSection, len(mapSectionNames249))
 	for index, name := range mapSectionNames249 {
-		mapSections[index] = mapSection{Name: name, Transfer: func(actual *cryptfile.CryptFile, context unsafe.Pointer) error {
+		mapSectionTransfers_598218[index] = mapSection{Name: name, Transfer: func(actual *cryptfile.CryptFile, context unsafe.Pointer) error {
 			if actual != cf || context != arg {
 				t.Errorf("native file/context identity changed: file=%p/%p context=%p/%p", actual, cf, context, arg)
 			}

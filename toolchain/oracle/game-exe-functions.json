@@ -889,6 +889,20 @@
       "purpose": "the exact PE32 intrusive-list unlink routine used as the comparison anchor for native-width map-list cleanup"
     },
     {
+      "name": "closeMapReadStream_4269F0",
+      "address": "0x004269F0",
+      "size": 36,
+      "sha256": "bf0d8ffa83468c75acbeb5b3772ed2e432be59d5ce6d1fe85f78a8eb090bf304",
+      "purpose": "Close the active crypt stream and clear its PE32 file slot after a map read failure."
+    },
+    {
+      "name": "writeMapSections_426E20",
+      "address": "0x00426E20",
+      "size": 123,
+      "sha256": "ed2072a56ac91a9f9ab14ddb96707d83daaa44270301d024fc874551cead0255",
+      "purpose": "Write the length byte and C name in separate checksum calls, then transfer each registered section in table order."
+    },
+    {
       "name": "nox_xxx_mapReadSection_426EA0",
       "address": "0x00426EA0",
       "size": 152,
@@ -901,6 +915,13 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the eight NOP bytes before the special map section reader at 00426F40"
+    },
+    {
+      "name": "readMapSectionWithOverride_426F40",
+      "address": "0x00426F40",
+      "size": 175,
+      "sha256": "60676e459132a671411c1c48537bca3f5904e3ecca2823dea184f26abd109ed4",
+      "purpose": "Dispatch a case-sensitive registered section through the supplied handler. Close the file for a missing handler or a failed transfer."
     },
     {
       "name": "nox_xxx_guideNameByN_427230",
@@ -3668,11 +3689,25 @@
       "purpose": "Unchanged original color-light direction checkpoint: rotate; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
     },
     {
+      "name": "readServerMapSections_4CFCE0",
+      "address": "0x004CFCE0",
+      "size": 176,
+      "sha256": "7edc6e6ace54502ea6c91ca76faa52197d5b7b7ed8387dc14a9ddc81599f92b2",
+      "purpose": "Read the wall grid origin, section names and lengths, dispatch known sections, and transfer older named objects before the separately sealed placement call."
+    },
+    {
       "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_call_4CFD90",
       "address": "0x004CFD90",
       "size": 5,
       "sha256": "0ee96c630a5923f321df49f417e389ddcc6f8f9683a992ee1d53dc029dfd6e34",
       "purpose": "the exact decoded direct rel32 call from whole-map server object decoding"
+    },
+    {
+      "name": "finishServerMapSections_4CFD95",
+      "address": "0x004CFD95",
+      "size": 79,
+      "sha256": "ebab919b70fbb42587088a87c025a36fb692d666b740332a8fc3129b12fd0072",
+      "purpose": "Continue reading after object placement and resolve waypoint and object links before publishing host map state."
     },
     {
       "name": "nox_xxx_interesting_xfer_4D0010",
@@ -4310,6 +4345,20 @@
       "size": 13,
       "sha256": "aff312c80e826834eed3e424180d0b1150cd49ab4454e19d6d9cd884a2178915",
       "purpose": "the exact thirteen NOP bytes before the private-message routine at 004DA2C0"
+    },
+    {
+      "name": "resolvePendingMapObjectLinks_4DAF10",
+      "address": "0x004DAF10",
+      "size": 178,
+      "sha256": "54c862d3a87f828d851f8737d738a58188f4a18dbb457b5a9decb8209b2d028c",
+      "purpose": "Resolve reciprocal elevator and shaft links and select the first pending transporter matching the stored map extent."
+    },
+    {
+      "name": "lastObjectScriptID_4DB090",
+      "address": "0x004DB090",
+      "size": 6,
+      "sha256": "104ab346603b04c7a12261eaa0c1b3d32dfb37f21dc416a6a15b3e687c09cadf",
+      "purpose": "Read the next script object ID at 005B82A0. The map loader discards this result."
     },
     {
       "name": "sub_4DBA30",
@@ -24082,11 +24131,25 @@
       "purpose": "the exact 4096 little-endian int32 values in range 0 through 32767 shared by the logic RNG at 00416030 and other-stream RNG at 00416090"
     },
     {
+      "name": "mapSectionTransfersBeforeFloorMap_598218",
+      "address": "0x00598218",
+      "size": 16,
+      "sha256": "d765e09bd6bedaa096a39791553875d2b92c3b2a37a9426b76cd2340a5439e1b",
+      "purpose": "The first two PE32 name and transfer pointers in map writer and reader order. The FloorMap entry at 00598228 is sealed separately."
+    },
+    {
       "name": "FloorMap_dispatch_name_and_entry_598228",
       "address": "0x00598228",
       "size": 8,
       "sha256": "f3b91862cf686f715a1f204cb839868d6cc65d965fdc36122e01bd09c9d51d23",
       "purpose": "PE32 dispatch record binding the FloorMap name at 005982B0 to code entry00422230"
+    },
+    {
+      "name": "mapSectionTransfersAfterFloorMap_598230",
+      "address": "0x00598230",
+      "size": 112,
+      "sha256": "f72e70f19c748204afb2599eba1a086b1944b7b3177cb909e155676961b58c36",
+      "purpose": "The remaining PE32 map section registrations in writer and reader order, followed by the null terminator pair."
     },
     {
       "name": "FloorMap_dispatch_name_5982B0",

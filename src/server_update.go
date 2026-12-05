@@ -8,86 +8,92 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s *Server) updateUnitsAAA() { // nox_xxx_updateUnits_51B100_A
-	for _, u := range s.Players.ListUnits() {
-		s.ItemsApplyUpdateEffect(u)
-		ud := u.UpdateDataPlayer()
-		ud.CursorTarget = legacy.FindServerObjectAtCursor_54AF40(u)
+// applyPlayerEquipmentAndUpdateCursorTargets_51B107 walks the live player
+// list. GAME.EXE PE32 offset 0x11B107, with the update record cached at 0051B114.
+func (s *Server) applyPlayerEquipmentAndUpdateCursorTargets_51B107() {
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
+		playerUpdate := (*server.PlayerUpdateData)(unit.UpdateData)
+		s.ItemsApplyUpdateEffect(unit)
+		playerUpdate.CursorTarget = legacy.FindServerObjectAtCursor_54AF40(unit)
 	}
 }
 
-func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
-	var next *Object
-	for obj := asObjectS(s.Objs.UpdatableList); obj != nil; obj = next {
-		next = asObjectS(obj.UpdatableNext)
-		if obj.Flags().Has(object.FlagDestroyed) {
+// updateUpdatableObjectsAndQueueCollisions_51B13B runs the non-missile
+// update pass. GAME.EXE PE32 file offset 0x11B13B.
+func (s *Server) updateUpdatableObjectsAndQueueCollisions_51B13B() {
+	var next *server.Object
+	for unit := s.Objs.UpdatableList; unit != nil; unit = next {
+		next = unit.UpdatableNext
+		if unit.Flags().Has(object.FlagDestroyed) {
 			continue
 		}
-		if obj4 := asObjectS(obj.DamageSource); obj4 != nil && obj4.Flags().Has(object.FlagDestroyed) {
-			if obj5 := asObjectS(obj4.ObjOwner); obj5 == nil || obj5.Flags().Has(object.FlagDestroyed) {
-				obj.DamageSource = nil
+		if damageSource := unit.DamageSource; damageSource != nil && damageSource.Flags().Has(object.FlagDestroyed) {
+			if sourceOwner := damageSource.ObjOwner; sourceOwner == nil || sourceOwner.Flags().Has(object.FlagDestroyed) {
+				unit.DamageSource = nil
 			} else {
-				obj.DamageSource = obj5.SObj()
+				unit.DamageSource = sourceOwner
 			}
 		}
-		if obj.Update != nil {
-			if !obj.Flags().Has(object.FlagNoUpdate) {
-				obj.CallUpdate()
+		if unit.Update != nil {
+			// 0051B198 selects the player branch and 0051B1A1 caches
+			// its update record before the callback can change either.
+			wasPlayer := unit.Class().Has(object.ClassPlayer)
+			var playerUpdate *server.PlayerUpdateData
+			if wasPlayer {
+				playerUpdate = (*server.PlayerUpdateData)(unit.UpdateData)
 			}
-			if obj.Class().Has(object.ClassPlayer) {
-				s.Players.Control.Player(obj.ControllingPlayer().Index()).Reset()
+			if !unit.Flags().Has(object.FlagNoUpdate) {
+				asObjectS(unit).CallUpdate()
+			}
+			if wasPlayer {
+				s.Players.Control.Player(playerUpdate.Player.Index()).Reset()
 			}
 		}
-		if obj.Class().Has(object.ClassMonster) {
-			obj.NeedSync()
+		if unit.Class().Has(object.ClassMonster) {
+			unit.NeedSync()
 		}
-		legacy.Nox_xxx_updateFallLogic_51B870(obj.SObj())
-		if h := obj.HealthData; h != nil {
-			h.Baseline = h.Cur
+		legacy.Nox_xxx_updateFallLogic_51B870(unit)
+		if health := unit.HealthData; health != nil {
+			health.Baseline = health.Cur
 		}
-		obj.ObjFlags &^= object.FlagOnObject
-		dxr := fabs(obj.NextPosition.X - obj.WorldPosition.X)
-		dyr := fabs(obj.NextPosition.Y - obj.WorldPosition.Y)
-		const dpos = 0.01
-		if obj.MovementForce.X <= -dpos || obj.MovementForce.X >= dpos || obj.MovementForce.Y <= -dpos || obj.MovementForce.Y >= dpos ||
-			obj.HorizontalVelocity.X <= -dpos || obj.HorizontalVelocity.X >= dpos || obj.HorizontalVelocity.Y <= -dpos || obj.HorizontalVelocity.Y >= dpos ||
-			dxr <= -dpos || dxr >= dpos || dyr <= -dpos || dyr >= dpos ||
-			obj.Elevation <= -dpos || obj.Elevation >= dpos || obj.VerticalSpeed <= -dpos || obj.VerticalSpeed >= dpos {
-			legacy.QueueObjectCollision_537610(obj.SObj())
-			obj.ObjFlags &^= object.FlagStill
-		} else {
-			obj.MovementForce = types.Pointf{}
-			obj.HorizontalVelocity = types.Pointf{}
-			obj.SetZ(0.0)
-			obj.NextPosition = obj.WorldPosition
-			obj.VerticalSpeed = 0
-			obj.ObjFlags |= object.FlagStill
-			if obj.Update == nil {
-				s.Objs.RemoveFromUpdatable(obj.SObj())
-			}
+		unit.ObjFlags &^= object.FlagOnObject
+		if unit.HasCollisionMotion_51B1FD() {
+			legacy.QueueObjectCollision_537610(unit)
+			unit.ObjFlags &^= object.FlagStill
+			continue
+		}
+		unit.MovementForce = types.Pointf{}
+		unit.HorizontalVelocity = types.Pointf{}
+		unit.Raise(0)
+		unit.NextPosition = unit.WorldPosition
+		unit.VerticalSpeed = 0
+		unit.ObjFlags |= object.FlagStill
+		if unit.Update == nil {
+			s.Objs.RemoveFromUpdatable(unit)
 		}
 	}
 }
 
-func (s *Server) updateUnitsCallUpdate() { // nox_xxx_updateUnits_51B100_callUpdate
-	for obj := s.Objs.MissileList; obj != nil; obj = obj.Next() {
-		if obj.Flags().HasAny(object.FlagNoUpdateMask) {
+// updateMissilesAndCommitMovement_51B3C8 updates missiles, resolves their
+// collisions, and commits their motion. GAME.EXE PE32 file offset 0x11B3C8.
+func (s *Server) updateMissilesAndCommitMovement_51B3C8() {
+	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+		if missile.Flags().HasAny(object.FlagNoUpdateMask) {
 			continue
 		}
-		asObjectS(obj).CallUpdate()
-		legacy.Nox_xxx_updateFallLogic_51B870(obj)
-		legacy.IntegrateObjectMotion_51B810(obj)
-		s.ProjectileCollisionDispatch537770(obj, server.ProjectileCollisionRuntime537770{
+		asObjectS(missile).CallUpdate()
+		legacy.Nox_xxx_updateFallLogic_51B870(missile)
+		legacy.IntegrateObjectMotion_51B810(missile)
+		s.ProjectileCollisionDispatch537770(missile, server.ProjectileCollisionRuntime537770{
 			SetTraceReady:  legacy.SetProjectileWallTraceReady_833EC0,
 			StoreTraceGrid: legacy.StoreProjectileTraceGrid537850,
 			WallNormal:     legacy.ProjectileWallNormal537850,
 		})
-		prev := obj.Pos()
-		obj.FacingDirection = obj.NextFacingDirection
-		npos := obj.NextPosition
-		obj.PreviousPosition = prev
-		obj.WorldPosition = npos
-		obj.MovementForce = types.Pointf{}
-		s.nox_xxx_moveUpdateSpecial_517970(obj)
+		previousPosition := missile.WorldPosition
+		missile.FacingDirection = missile.NextFacingDirection
+		missile.PreviousPosition = previousPosition
+		missile.WorldPosition = missile.NextPosition
+		missile.MovementForce = types.Pointf{}
+		s.nox_xxx_moveUpdateSpecial_517970(missile)
 	}
 }

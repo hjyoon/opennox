@@ -1,18 +1,9 @@
 package opennox
 
-import (
-	"image"
-	"math"
-)
+import "image"
 
 func nox_xxx_math_roundDirI16(v int16) uint16 {
 	return uint16(uint8(v))
-}
-
-func fabs(v float32) float32 {
-	vi := math.Float32bits(v)
-	vi &= 0x7FFFFFFF
-	return math.Float32frombits(vi)
 }
 
 // sincosTable16 assumes circle radius of 16, and expects an angle in range [0,256).

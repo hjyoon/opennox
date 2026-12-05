@@ -153,26 +153,30 @@ func (s *Server) Update() bool {
 	return true
 }
 
-func (s *Server) updateUnits() { // nox_xxx_updateUnits_51B100
-	s.updateUnitsAAA()
-	s.updateUnitsBBB()
-	s.updateUnitsCallUpdate()
-	s.updateCollide()
+// updateWorldObjects_51B100 runs the world object simulation for one tick.
+// GAME.EXE PE32 file offset 0x11B100.
+func (s *Server) updateWorldObjects_51B100() {
+	s.applyPlayerEquipmentAndUpdateCursorTargets_51B107()
+	s.updateUpdatableObjectsAndQueueCollisions_51B13B()
+	s.updateMissilesAndCommitMovement_51B3C8()
+	s.resolveQueuedObjectCollisions_511850()
 	s.commitUnitMovementAndTickStatuses_51B43F()
 	legacy.Nox_xxx_updateUnits_51B100_D()
 	legacy.ProcessObjectDecay_511750()
 	legacy.Nox_server_checkVictory_509A60()
 }
 
-func (s *Server) updateCollide() {
+// resolveQueuedObjectCollisions_511850 integrates velocity and doors in five
+// substeps, then drains the collision queue. GAME.EXE PE32 offset 0x111850.
+func (s *Server) resolveQueuedObjectCollisions_511850() {
 	legacy.Nox_xxx_allocHitArray_5486D0()
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		legacy.Nox_xxx_updateObjectsVelocity_5118A0(0.2)
 		legacy.UpdateQueuedDoors_548B60()
 	}
 	for legacy.PendingCollisionHeadWord_833EB0() != 0 {
 		obj := legacy.PopPendingCollision_537700()
-		if int8(uint8(obj.Class())) >= 0 {
+		if !obj.Class().Has(object.ClassDoor) {
 			s.Objs.AddToUpdatable(obj)
 		}
 	}
@@ -347,7 +351,7 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 	s.MapSend.Update()
 	s.NetXfer.Update(s.FrameTS())
 	if !noxflags.HasGame(noxflags.GamePause) {
-		s.updateUnits()
+		s.updateWorldObjects_51B100()
 		legacy.UpdateItemRespawns_4EC720()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			s.S().MonsterSpawnTick50D890(server.MonsterSpawnDeleteRuntime50E210{

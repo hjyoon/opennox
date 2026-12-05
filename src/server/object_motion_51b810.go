@@ -7,6 +7,26 @@ import (
 	"github.com/opennox/libs/types"
 )
 
+// HasCollisionMotion_51B1FD reports whether this pass should queue the object
+// for collision checks. GAME.EXE PE32 file offset 0x11B1FD.
+func (obj *Object) HasCollisionMotion_51B1FD() bool {
+	// 0051B20F and 0051B221 spill the displacement toward zero. The
+	// symmetric rest interval also covers the subsequent magnitude test.
+	displacementX := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(obj.NextPosition.X), -float64(obj.WorldPosition.X)))
+	displacementY := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(obj.NextPosition.Y), -float64(obj.WorldPosition.Y)))
+	return !(insideCollisionRestRange(obj.MovementForce.X) && insideCollisionRestRange(obj.MovementForce.Y) &&
+		insideCollisionRestRange(obj.HorizontalVelocity.X) && insideCollisionRestRange(obj.HorizontalVelocity.Y) &&
+		insideCollisionRestRange(displacementX) && insideCollisionRestRange(displacementY) &&
+		insideCollisionRestRange(obj.Elevation) && insideCollisionRestRange(obj.VerticalSpeed))
+}
+
+func insideCollisionRestRange(value float32) bool {
+	const restLimit = float64(0.01) // GAME.EXE binary64 constants at 0x583C60 and 0x583CE8.
+	// The original x87 unordered result takes the collision branch.
+	motion := float64(value)
+	return -restLimit < motion && motion < restLimit
+}
+
 // CommitMovementAndRefreshSpeed_51B453 commits the current tick's movement
 // and prepares its speed for the next tick. GAME.EXE PE32 file offset 0x11B453.
 func (obj *Object) CommitMovementAndRefreshSpeed_51B453() {

@@ -29,9 +29,19 @@ func fsAccess(path string) int32 {
 	return int32(0)
 }
 
+const (
+	MapFileReadOnly   = 0x01 // GAME.EXE 004CF574 sets it after the write-access check.
+	MapFileOpened     = 0x02 // GAME.EXE 004CF595 sets it after opening the encrypted map.
+	MapFileCRCMatches = 0x04 // GAME.EXE 004CF5D0 sets it after comparing the aligned CRC.
+
+	mapDirectorySeparatorOffset_5B5CB8 = 0x5B5CB8 - 0x587000 // GAME.EXE 004CF4ED appends it.
+)
+
+// validateMapCRC_4CF470 checks the local map and reports its file status.
+// GAME.EXE PE32 file offset 0xCF470.
 func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
 	if expectedCRC == 0 {
-		return 6
+		return MapFileOpened | MapFileCRCMatches
 	}
 	if end := strings.IndexByte(mapFilename, 0); end >= 0 {
 		mapFilename = mapFilename[:end]
@@ -39,15 +49,17 @@ func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
 	mapPath := mapFilename
 	if !strings.ContainsAny(mapFilename, "/\\") {
 		prefix := "maps\\" + mapFilename[:min(len(mapFilename), 1018)]
-		separator := memmap.Slice(0x587000, 191672)[:2]
+		separator := memmap.Slice(0x587000, mapDirectorySeparatorOffset_5B5CB8)[:2]
 		mapPath = prefix[:len(prefix)-4] + alloc.GoStringS(separator) + mapFilename
 	}
-	if fsAccess(mapPath) == -1 {
+	mapInfo, err := ifs.Stat(mapPath)
+	if err != nil {
 		return 0
 	}
 	var status uint32
-	if fsAccess(mapPath) == -1 {
-		status = 1
+	// The Windows CRT used at 004CF567 tests the read-only file attribute.
+	if mapInfo.Mode().Perm()&0o222 == 0 {
+		status = MapFileReadOnly
 	}
 	if err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
 		if !os.IsNotExist(err) {
@@ -56,10 +68,10 @@ func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
 		return status
 	}
 	defer cryptfile.Close()
-	status |= 2
+	status |= MapFileOpened
 	if magic, err := cryptfile.Global().ReadU32(); err == nil && magic == maps.Magic {
 		if crc, err := cryptfile.Global().ReadAlignedU32(); err == nil && crc == expectedCRC {
-			status |= 4
+			status |= MapFileCRCMatches
 		}
 	}
 	return status

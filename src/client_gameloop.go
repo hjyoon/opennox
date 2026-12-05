@@ -95,7 +95,7 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 			c.mapsend.httpResult = errc
 			c.mapsend.useUDPTransfer = false
 
-			name := strings.TrimSuffix(remoteMapFilename(clientGetServerMap()), maps.Ext)
+			name := strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext)
 			c.mapsend.log.Info("download start", "proto", "http", "name", name)
 			go func() {
 				defer cli.Close()

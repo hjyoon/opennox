@@ -10,7 +10,6 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/opennox/libs/binenc"
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -29,8 +28,8 @@ import (
 )
 
 var (
-	noxUseMapFrame = 0
-	noxServerHost  = "localhost"
+	mapAnnouncementFrame_5D5350 int // GAME.EXE 0040A364 stores the announced server frame.
+	noxServerHost               = "localhost"
 )
 
 const (
@@ -67,15 +66,19 @@ func setClientNetworkPort_40A410(port int) {
 	*memmap.PtrUint32(0x5D4594, clientNetworkPortOffset_5D535C) = uint32(port)
 }
 
-func noxGetUseMapFrame() int {
-	return noxUseMapFrame
+// mapAnnouncementFrame_40A370 returns the frame used to finish joining.
+// GAME.EXE PE32 file offset 0xA370.
+func mapAnnouncementFrame_40A370() int {
+	return mapAnnouncementFrame_5D5350
 }
 
-func noxSetUseMapFrame(frame int) {
+// setMapAnnouncementFrame_40A360 stores the frame from MSG_USE_MAP.
+// GAME.EXE PE32 file offset 0xA360.
+func setMapAnnouncementFrame_40A360(frame int) {
 	if noxServer.NetStr.Debug {
 		netstr.Log.Printf("use map frame: %d", frame)
 	}
-	noxUseMapFrame = frame
+	mapAnnouncementFrame_5D5350 = frame
 }
 
 func noxOnCliPacketDebug(op netmsg.Op, buf []byte) {
@@ -447,40 +450,37 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, announcement[:])
 		s.Nox_xxx_netSendBySock_4DDDC0(player.PlayerIndex())
 	}
-	{
-		buf, err := netmsg.Append(nil, &noxnet.MsgUseMap{
-			MapName: binenc.String{Value: legacy.CurrentMapFilename_409B30()},
-			CRC:     currentMapCRC_409B00(),
-			T:       noxnet.Timestamp(s.Frame()),
-		})
-		if err != nil {
-			panic(err)
-		}
-		s.NetStr.ByPlayer(player).SendReliable(buf)
-		legacy.ReportJoinInventoryAppearances_4DDE10(player.Index(), player)
-	}
+	announcement := mapAnnouncementPacket_4DEE00(legacy.CurrentMapFilename_409B30(), currentMapCRC_409B00(), s.Frame())
+	s.NetStr.ByPlayer(player).SendReliable(announcement[:])
+	legacy.ReportJoinInventoryAppearances_4DDE10(player.Index(), player)
 }
 
-func (s *Server) nox_xxx_netUseMap_4DEE00(mname string, crc uint32) {
-	pck, err := netmsg.Append(nil, &noxnet.MsgUseMap{
-		MapName: binenc.String{Value: mname},
-		CRC:     crc,
-		T:       noxnet.Timestamp(s.Frame()),
-	})
-	if err != nil {
-		panic(err)
-	}
-	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-		u := pl.PlayerUnit
-		if u == nil {
+// mapAnnouncementPacket_4DEE00 encodes the 41-byte announcement shared by
+// player join and map changes. GAME.EXE PE32 file offset 0xDEE00.
+func mapAnnouncementPacket_4DEE00(mapFilename string, mapCRC uint32, serverFrame uint32) [mapAnnouncementSize_491A94]byte {
+	var announcement [mapAnnouncementSize_491A94]byte
+	announcement[0] = byte(netmsg.MSG_USE_MAP)
+	copy(announcement[mapAnnouncementFilenameOffset_491A26:mapAnnouncementCRCOffset_491A2F], mapFilename)
+	binary.LittleEndian.PutUint32(announcement[mapAnnouncementCRCOffset_491A2F:], mapCRC)
+	binary.LittleEndian.PutUint32(announcement[mapAnnouncementFrameOffset_491A0C:], serverFrame)
+	return announcement
+}
+
+// announceMapToPlayers_4DEE00 queues the map and each recipient's player object.
+func (s *Server) announceMapToPlayers_4DEE00(mapFilename string, mapCRC uint32) {
+	announcement := mapAnnouncementPacket_4DEE00(mapFilename, mapCRC, s.Frame())
+	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
+		playerUnit := player.PlayerUnit
+		if playerUnit == nil {
 			continue
 		}
-		s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, pck)
-		s.netPlayerObjectSendNative518C30(u, u, false)
-		if !noxflags.HasGame(noxflags.GameClient) || pl.PlayerIndex() != server.HostPlayerIndex {
-			buf := s.NetList.CopyPacketsA(pl.PlayerIndex(), netlist.Kind1)
-			if len(buf) != 0 {
-				s.NetStr.ByPlayer(pl).SendReliable(buf)
+		recipient := player.PlayerIndex()
+		s.NetList.AddToMsgListCli(recipient, netlist.Kind1, announcement[:])
+		s.netPlayerObjectSendNative518C30(playerUnit, playerUnit, false)
+		if !noxflags.HasGame(noxflags.GameClient) || recipient != server.HostPlayerIndex {
+			packets := s.NetList.CopyPacketsA(recipient, netlist.Kind1)
+			if len(packets) != 0 {
+				s.NetStr.ByPlayer(player).SendReliable(packets)
 			}
 		}
 	}

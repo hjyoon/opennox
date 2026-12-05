@@ -26,6 +26,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
 )
 
@@ -43,43 +44,89 @@ func remoteMapPath(filename string) string {
 	return datapath.Maps(strings.TrimSuffix(filename, maps.Ext), filename)
 }
 
-func checkMapFileCRC(path string, expected uint32) error {
-	cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, crypt.MapKey)
+func checkMapFileCRC(mapPath string, expectedCRC uint32) error {
+	mapFile, err := cryptfile.OpenFile(mapPath, cryptfile.ReadOnly, crypt.MapKey)
 	if err != nil {
 		return err
 	}
-	defer cf.Close()
-	crc, err := mapReadCryptHeader(cf)
+	defer mapFile.Close()
+	mapCRC, err := mapReadCryptHeader(mapFile)
 	if err != nil {
 		return err
 	}
-	if expected != 0 && crc != expected {
-		return fmt.Errorf("map CRC mismatch: got %#08x, expected %#08x", crc, expected)
+	if expectedCRC != 0 && mapCRC != expectedCRC {
+		return fmt.Errorf("map CRC mismatch: got %#08x, expected %#08x", mapCRC, expectedCRC)
 	}
 	return nil
 }
 
-func restoreMapFromNXZ(mapPath string, expected uint32) error {
+func mapArchivePath(mapPath string) string {
+	return strings.TrimSuffix(mapPath, filepath.Ext(mapPath)) + ".nxz"
+}
+
+func restoreMapFromNXZ(mapPath string, expectedCRC uint32) error {
 	mapPath = ifs.Normalize(mapPath)
-	nxzPath := strings.TrimSuffix(mapPath, filepath.Ext(mapPath)) + ".nxz"
-	if _, err := ifs.Stat(nxzPath); err != nil {
+	archivePath := mapArchivePath(mapPath)
+	if _, err := ifs.Stat(archivePath); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(mapPath), ".map-*.tmp")
+	tempMap, err := os.CreateTemp(filepath.Dir(mapPath), ".map-*.tmp")
 	if err != nil {
 		return err
 	}
-	defer os.Remove(tmp.Name())
-	if err := tmp.Close(); err != nil {
+	defer os.Remove(tempMap.Name())
+	if err := tempMap.Close(); err != nil {
 		return err
 	}
-	if err := cnxz.DecompressFile(nxzPath, tmp.Name()); err != nil {
-		return fmt.Errorf("cannot decompress map %q: %w", nxzPath, err)
+	if err := cnxz.DecompressFile(archivePath, tempMap.Name()); err != nil {
+		return fmt.Errorf("cannot decompress map %q: %w", archivePath, err)
 	}
-	if err := checkMapFileCRC(tmp.Name(), expected); err != nil {
-		return fmt.Errorf("cannot use map %q: %w", nxzPath, err)
+	if err := checkMapFileCRC(tempMap.Name(), expectedCRC); err != nil {
+		return fmt.Errorf("cannot use map %q: %w", archivePath, err)
 	}
-	return ifs.Rename(tmp.Name(), mapPath)
+	return ifs.Rename(tempMap.Name(), mapPath)
+}
+
+const validLocalMapStatus_43DF00 = legacy.MapFileOpened | legacy.MapFileCRCMatches
+
+// remoteClientMapStatus_43DEF6 checks the local map as at GAME.EXE file offset
+// 0x3DEF6, with OpenNox's additional recovery from a verified cached archive.
+func remoteClientMapStatus_43DEF6(mapPath string, expectedCRC uint32) int {
+	status := legacy.ValidateMapCRC_4CF470(mapPath, expectedCRC)
+	if expectedCRC == 0 && checkMapFileCRC(mapPath, expectedCRC) != nil {
+		// A zero CRC leaves the version unspecified, so require a readable header.
+		status = 0
+		if mapInfo, err := ifs.Stat(mapPath); err == nil && mapInfo.Mode().Perm()&0o222 == 0 {
+			status = legacy.MapFileReadOnly
+		}
+	}
+	if status&validLocalMapStatus_43DF00 == validLocalMapStatus_43DF00 || status&legacy.MapFileReadOnly != 0 {
+		return status
+	}
+	if err := restoreMapFromNXZ(mapPath, expectedCRC); err == nil {
+		gameLog.Printf("restored cached map: %q", filepath.Base(mapPath))
+		return status | validLocalMapStatus_43DF00
+	} else if !errors.Is(err, os.ErrNotExist) {
+		gameLog.Println("restore cached map:", err)
+	}
+	return status
+}
+
+// makeMapFilesWritable_43E230 grants write access to the map and its archive
+// after the player confirms the overwrite. GAME.EXE PE32 file offset 0x3E230.
+func makeMapFilesWritable_43E230(mapPath string) error {
+	// GAME.EXE 0043E245 changes the map before 0043E262 changes the archive.
+	for _, filename := range []string{mapPath, mapArchivePath(mapPath)} {
+		filename = ifs.Normalize(filename)
+		info, err := os.Stat(filename)
+		if err != nil {
+			return err
+		}
+		if err := os.Chmod(filename, info.Mode()|0o600); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 type clientMapDownload struct {
@@ -137,7 +184,7 @@ func (c *clientMapDownload) startUDPMapDownload_4ABAD0(mapName string, compresse
 	if compressedSize == 0 {
 		return errors.New("invalid size")
 	}
-	archivePath := strings.TrimSuffix(remoteMapPath(filename), maps.Ext) + ".nxz"
+	archivePath := mapArchivePath(remoteMapPath(filename))
 	c.log.Info("downloading map to", "path", archivePath)
 	if err := c.udpReceiver.Start(archivePath, compressedSize); err != nil {
 		return err

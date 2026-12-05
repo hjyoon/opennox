@@ -66,15 +66,17 @@ var (
 	mapSectionsByName = make(map[string]*mapSection)
 )
 
-const mapCRCOffset_5D53A8 = 0x5D53A8 - 0x5D4594
+const currentMapCRCOffset_5D53A8 = 0x5D53A8 - 0x5D4594
 
+// currentMapCRC_409B00 reads the advertised map CRC. GAME.EXE PE32 file offset 0x9B00.
 func currentMapCRC_409B00() uint32 {
-	return memmap.Uint32(0x5D4594, mapCRCOffset_5D53A8)
+	return memmap.Uint32(0x5D4594, currentMapCRCOffset_5D53A8)
 }
 
-func setCurrentMapCRC_409B10(crc uint32) {
-	if memmap.Uint32(0x5D4594, mapCRCOffset_5D53A8) != crc {
-		*memmap.PtrUint32(0x5D4594, mapCRCOffset_5D53A8) = crc
+// setCurrentMapCRC_409B10 stores the map CRC when it changes. GAME.EXE PE32 file offset 0x9B10.
+func setCurrentMapCRC_409B10(mapCRC uint32) {
+	if currentMapCRC_409B00() != mapCRC {
+		*memmap.PtrUint32(0x5D4594, currentMapCRCOffset_5D53A8) = mapCRC
 	}
 }
 

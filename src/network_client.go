@@ -9,6 +9,7 @@ import (
 	"image"
 	"unsafe"
 
+	"github.com/opennox/libs/binenc"
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -101,6 +102,44 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	return server.NewPlayerPacketSize
 }
 
+const (
+	mapAnnouncementFilenameOffset_491A26 = 0x01
+	mapAnnouncementCRCOffset_491A2F      = 0x21
+	mapAnnouncementFrameOffset_491A0C    = 0x25
+	mapAnnouncementSize_491A94           = 0x29
+)
+
+// receiveMapAnnouncement_491A0C handles MSG_USE_MAP. GAME.EXE PE32 file offset
+// 0x91A0C compares the announced frame with the last map change before changing state.
+func (c *Client) receiveMapAnnouncement_491A0C(packet []byte) int {
+	if len(packet) < mapAnnouncementSize_491A94 {
+		return -1
+	}
+	announcedFrame := binary.LittleEndian.Uint32(packet[mapAnnouncementFrameOffset_491A0C:])
+	if announcedFrame <= uint32(legacy.MapChangeFrame_6F9838()) {
+		return mapAnnouncementSize_491A94
+	}
+	mapFilename := binenc.CString(packet[mapAnnouncementFilenameOffset_491A26:mapAnnouncementCRCOffset_491A2F])
+	mapCRC := binary.LittleEndian.Uint32(packet[mapAnnouncementCRCOffset_491A2F:])
+	setMapAnnouncementFrame_40A360(int(announcedFrame))
+	c.clearClientMapState_467DF0(true)
+	c.srv.setCurrentMapFilename_409D70(mapFilename)
+	setCurrentMapCRC_409B10(mapCRC)
+	if !noxflags.HasGame(noxflags.GameHost) {
+		noxflags.UnsetGame(noxflags.GameRoundEnded)
+		if legacy.InternetGameFlag_85B7B0() != 0 {
+			legacy.ReportWOLLadderResults_41D6C0()
+		}
+	}
+	noxflags.SetGame(noxflags.GameMapChangePending)
+	legacy.SetMapChangeFrame_6F9838(c.srv.Frame()) // GAME.EXE 00491A70 saves the local frame.
+	setClientConnected_43C720(false)
+	legacy.DismissClientGameHelp_49C7A0()
+	legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
+	dismissActiveDialog_44A400()
+	return mapAnnouncementSize_491A94
+}
+
 func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, data []byte, timestamps *clientDatagramTimestamps48EA70) int {
 	if len(data) == 0 {
 		return 0
@@ -147,30 +186,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		finishShutdown_446380()
 		return 1
 	case netmsg.MSG_USE_MAP:
-		var useMap noxnet.MsgUseMap
-		read, err := useMap.Decode(data[1:])
-		if err != nil {
-			return -1
-		}
-		if mapFrame := uint32(useMap.T); mapFrame > uint32(legacy.MapChangeFrame_6F9838()) {
-			noxSetUseMapFrame(int(mapFrame))
-			c.clearClientMapState_467DF0(true)
-			c.srv.setCurrentMapFilename_409D70(useMap.MapName.Value)
-			setCurrentMapCRC_409B10(useMap.CRC)
-			if !noxflags.HasGame(noxflags.GameHost) {
-				noxflags.UnsetGame(noxflags.GameRoundEnded)
-				if legacy.InternetGameFlag_85B7B0() != 0 {
-					legacy.ReportWOLLadderResults_41D6C0()
-				}
-			}
-			noxflags.SetGame(noxflags.GameMapChangePending)
-			legacy.SetMapChangeFrame_6F9838(c.srv.Frame())
-			setClientConnected_43C720(false)
-			legacy.DismissClientGameHelp_49C7A0()
-			legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
-			dismissActiveDialog_44A400()
-		}
-		return 1 + read
+		return c.receiveMapAnnouncement_491A0C(data)
 	case netmsg.MSG_JOIN_DATA:
 		return c.receiveLocalPlayerJoinIdentity_48F664(data)
 	case netmsg.MSG_DESTROY_OBJECT:

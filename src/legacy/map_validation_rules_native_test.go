@@ -18,7 +18,7 @@ import (
 func TestMapValidationNative4CF470ChecksAlignedCRC(t *testing.T) {
 	t.Chdir(t.TempDir())
 	const expected = 0x81dead12
-	separator := memmap.Slice(0x587000, 191672)[:2]
+	separator := memmap.Slice(0x587000, mapDirectorySeparatorOffset_5B5CB8)[:2]
 	old := bytes.Clone(separator)
 	t.Cleanup(func() { copy(separator, old) })
 	separator[0], separator[1] = '\\', 0
@@ -43,6 +43,11 @@ func TestMapValidationNative4CF470ChecksAlignedCRC(t *testing.T) {
 	}
 	write(filepath.Join("maps", "arena", "arena.map"), maps.Magic, expected)
 	write("old.map", maps.MagicOld, expected)
+	write("protected.map", maps.Magic, expected)
+	if err := os.Chmod("protected.map", 0o400); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod("protected.map", 0o600) })
 	for _, row := range []struct {
 		name     string
 		expected uint32
@@ -54,6 +59,9 @@ func TestMapValidationNative4CF470ChecksAlignedCRC(t *testing.T) {
 		{"arena.map\x00ignored", expected, 6},
 		{"arena.map", expected + 1, 2},
 		{"./old.map", expected, 2},
+		{"./protected.map", expected, 7},
+		{"./protected.map", expected + 1, 3},
+		{"./protected.map", 0, 6},
 		{"absent.map", 0, 6},
 		{"absent.map", expected, 0},
 	} {

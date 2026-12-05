@@ -985,7 +985,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		return false
 	}
 	mapCRC := currentMapCRC_409B00()
-	s.nox_xxx_netUseMap_4DEE00(mapName+".map", mapCRC)
+	s.announceMapToPlayers_4DEE00(mapName+".map", mapCRC)
 	if false {
 		legacy.PublishUpdatedWOLRules_416690()
 		if noxflags.HasGame(noxflags.GameModeChat) {

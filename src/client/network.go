@@ -33,10 +33,11 @@ func classStatsFromNet(p noxnet.MsgStatMult) server.ClassStats {
 	}
 }
 
+// Nox_xxx_netSendClientReady_43C9F0 acknowledges that the client loaded the map.
+// GAME.EXE PE32 file offset 0x3C9F0.
 func (c *Client) Nox_xxx_netSendClientReady_43C9F0() int {
-	var data [1]byte
-	data[0] = byte(netmsg.MSG_CLIENT_READY)
-	c.Conn.SendReliable(data[:])
+	ready := [...]byte{byte(netmsg.MSG_CLIENT_READY)}
+	c.Conn.SendReliable(ready[:])
 	return 1
 }
 

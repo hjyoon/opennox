@@ -30,16 +30,16 @@ import (
 )
 
 var (
-	debugMainloop           = os.Getenv("NOX_DEBUG_MAINLOOP") == "true"
-	g_v20                   bool
-	mainloopConnectResultOK bool
-	mainloopContinue        = true // nox_continue_mainloop_93196
-	continueMenuOrHost      = true // nox_game_continueMenuOrHost_93200
-	initialStateSwitch      = false
-	mainloopStopError       bool
-	mainloopNoSkip          bool
-	useFrameLimit           = true
-	mainloopHook            func()
+	debugMainloop                       = os.Getenv("NOX_DEBUG_MAINLOOP") == "true"
+	g_v20                               bool
+	mainloopConnectResultOK             bool
+	mainloopContinue                    = true // nox_continue_mainloop_93196
+	continueMenuOrHost                  = true // nox_game_continueMenuOrHost_93200
+	initialGameplayStateSwitched_611CE0 bool   // GAME.EXE 00413809 sets the one-time transition gate.
+	mainloopStopError                   bool
+	mainloopNoSkip                      bool
+	useFrameLimit                       = true
+	mainloopHook                        func()
 )
 
 func nox_client_getIntroScreenDuration_44E3B0() int {
@@ -476,7 +476,7 @@ mainloop:
 			mainloopStopError = true
 			goto MAINLOOP_EXIT
 		}
-		c.nox_game_cdMaybeSwitchState_413800()
+		c.switchInitialGameplayState_413800()
 
 		if timing != nil {
 			if c.frameTimingActive() {
@@ -666,11 +666,13 @@ func mainloopReset() error {
 	return nil
 }
 
-func (c *Client) nox_game_cdMaybeSwitchState_413800() {
-	if initialStateSwitch {
+// switchInitialGameplayState_413800 enters gameplay the first time through
+// the main loop. GAME.EXE PE32 file offset 0x13800.
+func (c *Client) switchInitialGameplayState_413800() {
+	if initialGameplayStateSwitched_611CE0 {
 		return
 	}
-	initialStateSwitch = true
+	initialGameplayStateSwitched_611CE0 = true
 	legacy.ResumeStartupMusic_4137E0()
 	if !c.GameStateSwitch() {
 		nox_game_exit_xxx2()
@@ -861,12 +863,12 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 	}
 	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	legacy.SetLastGameSettingsFrame_40A340(0)
-	noxSetUseMapFrame(0)
+	setMapAnnouncementFrame_40A360(0)
 
 	if err := conn.DialWait(10*time.Second, func() {
 		s.nox_xxx_netSendBySock_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	}, func() bool {
-		return noxGetUseMapFrame() != 0
+		return mapAnnouncementFrame_40A370() != 0
 	}); err != nil {
 		return err
 	}
@@ -1137,7 +1139,7 @@ const localGameResetFilenameOffset_5D53AC = 0x5D53AC - 0x5D4594 // GAME.EXE 0040
 
 func (s *Server) resetLocalGameSettings_40A380() {
 	legacy.SetLastGameSettingsFrame_40A340(0)
-	noxSetUseMapFrame(0)
+	setMapAnnouncementFrame_40A360(0)
 	filename := memmap.String(0x5D4594, localGameResetFilenameOffset_5D53AC)
 	s.setCurrentMapFilename_409D70(filename)
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
@@ -1240,59 +1242,46 @@ var (
 	ErrMapDownload = errors.New("map download started")
 )
 
+// changeClientMap_43DEB0 validates and loads the announced map or begins a
+// transfer. GAME.EXE PE32 file offset 0x3DEB0.
 func changeClientMap_43DEB0() error {
 	c := noxClient
 	if noxflags.HasGame(noxflags.GameMapChangePending) {
 		c.Nox_client_setCursorType(gui.CursorBusy)
 
-		mapName := ""
-		if useSoloSaveMap_751F48 {
-			mapName = getSoloSaveMapPath_4DB260()
-		} else {
-			mapName = legacy.CurrentMapFilename_409B30()
-		}
-		gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapName)
+		mapFilename := clientMapFilenameForLoad_43DED8()
+		gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapFilename)
 		expectedCRC := currentMapCRC_409B00()
-		mapPath := mapName
-		remote := !useSoloSaveMap_751F48 && !noxflags.HasGame(noxflags.GameHost)
-		if remote {
-			filename := remoteMapFilename(mapName)
+		mapPath := mapFilename
+		useRemoteMapCache := !useSoloSaveMap_751F48 && !noxflags.HasGame(noxflags.GameHost)
+		var mapStatus int
+		if useRemoteMapCache {
+			filename := remoteMapFilename(mapFilename)
 			if filename == "" {
 				return errors.New("empty remote map name")
 			}
 			mapPath = remoteMapPath(filename)
+			mapStatus = remoteClientMapStatus_43DEF6(mapPath, expectedCRC)
+		} else {
+			mapStatus = legacy.ValidateMapCRC_4CF470(mapPath, expectedCRC)
 		}
-		mapStatus := legacy.ValidateMapCRC_4CF470(mapPath, expectedCRC)
-		if remote {
-			// A zero CRC leaves the version unspecified, so require a readable map header.
-			if expectedCRC == 0 && checkMapFileCRC(mapPath, expectedCRC) != nil {
-				mapStatus = 0
-			}
-			if mapStatus&6 != 6 {
-				if err := restoreMapFromNXZ(mapPath, expectedCRC); err == nil {
-					mapStatus |= 6
-					gameLog.Printf("restored cached map: %q", mapName)
-				} else if !errors.Is(err, os.ErrNotExist) {
-					gameLog.Println("restore cached map:", err)
-				}
-			}
+		if mapStatus&legacy.MapFileOpened == 0 {
+			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: invalid or missing map file: %q", mapFilename)
 		}
-		if mapStatus&0x2 == 0 {
-			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: invalid or missing map file: %q", mapName)
-		}
-		if mapStatus&0x4 == 0 {
-			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: CRC check failed: %q (expected: 0x%x)", mapName, expectedCRC)
+		if mapStatus&legacy.MapFileCRCMatches == 0 {
+			gameLog.Printf("nox_xxx_mapValidateMB_4CF470: CRC check failed: %q (expected: 0x%x)", mapFilename, expectedCRC)
 		}
 		gameLog.Println("nox_xxx_mapValidateMB_4CF470:", uint32(mapStatus))
-		if mapStatus&2 != 0 && mapStatus&4 != 0 {
+		if mapStatus&validLocalMapStatus_43DF00 == validLocalMapStatus_43DF00 {
 			serviceAudioDuringBlockingWork_43F140(500)
-			if err := loadClientMap_4AC2B0(mapPath); err != nil {
+			err := loadClientMap_4AC2B0(mapPath)
+			serviceDigitalAudio_43F1A0() // GAME.EXE 0043DF27 services audio after the load.
+			if err != nil {
 				err = fmt.Errorf("change map failed: %w", err)
 				gameLog.Println("client read map:", err)
 				c.MarkDrawableLoadError_4356E0()
 				return err
 			}
-			serviceDigitalAudio_43F1A0()
 			if noxflags.HasGame(noxflags.GameHost) {
 				legacy.Nox_xxx_gameServerReadyMB_4DD180(server.HostPlayerIndex)
 			} else {
@@ -1312,24 +1301,10 @@ func changeClientMap_43DEB0() error {
 				c.r.FadeClearScreen(true, color.Black)
 			}
 		} else if !noxflags.HasGame(noxflags.GameHost) {
-			if mapStatus&1 == 0 || mapStatus&4 != 0 {
-				noxflags.SetGame(noxflags.GameMapDownloadPending)
+			if mapStatus&legacy.MapFileReadOnly != 0 && mapStatus&legacy.MapFileCRCMatches == 0 {
+				c.showMapOverwriteWarning_43E05B(mapPath)
 			} else {
-				noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
-				setInGameHUDHidden_477530(true)
-				legacy.Nox_xxx_gui_43E1A0(1)
-				overwriteMessage := c.Strings().GetStringInFile("OverwriteReadOnly", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
-				warningTitle := c.Strings().GetStringInFile("Warning", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
-				NewDialogWindow(nil, warningTitle, overwriteMessage, 24, func() {
-					setInGameHUDHidden_477530(false)
-					noxflags.SetGame(noxflags.GameMapDownloadPending)
-					dismissActiveDialog_44A400()
-				}, func() {
-					setInGameHUDHidden_477530(false)
-					legacy.Nox_xxx_gui_43E1A0(0)
-					nox_game_exit_xxx2()
-					dismissActiveDialog_44A400()
-				})
+				noxflags.SetGame(noxflags.GameMapDownloadPending)
 			}
 		} else {
 			if !isDedicatedServer {
@@ -1349,6 +1324,42 @@ func changeClientMap_43DEB0() error {
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	}
 	return nil
+}
+
+// showMapOverwriteWarning_43E05B asks before replacing a read-only map with a
+// different CRC. GAME.EXE PE32 file offset 0x3E05B.
+func (c *Client) showMapOverwriteWarning_43E05B(mapPath string) {
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	setInGameHUDHidden_477530(true)
+	legacy.Nox_xxx_gui_43E1A0(1)
+	const sourceFile = "C:\\NoxPost\\src\\Client\\System\\gameloop.c"
+	overwriteMessage := c.Strings().GetStringInFile("OverwriteReadOnly", sourceFile)
+	warningTitle := c.Strings().GetStringInFile("Warning", sourceFile)
+	NewDialogWindow(nil, warningTitle, overwriteMessage, gui.DialogYesButton|gui.DialogNoButton, func() {
+		confirmMapOverwrite_43E230(mapPath)
+	}, cancelMapOverwrite_43E200)
+}
+
+// confirmMapOverwrite_43E230 grants write access, then starts the transfer.
+// GAME.EXE PE32 file offset 0x3E230.
+func confirmMapOverwrite_43E230(mapPath string) {
+	setInGameHUDHidden_477530(false)
+	if err := makeMapFilesWritable_43E230(mapPath); err != nil {
+		gameLog.Println("cannot make map files writable:", err)
+		cancelMapOverwrite_43E200()
+		return
+	}
+	noxflags.SetGame(noxflags.GameMapDownloadPending)
+	dismissActiveDialog_44A400()
+}
+
+// cancelMapOverwrite_43E200 dismisses the warning and leaves the game.
+// GAME.EXE PE32 file offset 0x3E200.
+func cancelMapOverwrite_43E200() {
+	setInGameHUDHidden_477530(false)
+	legacy.Nox_xxx_gui_43E1A0(0)
+	nox_game_exit_xxx2()
+	dismissActiveDialog_44A400()
 }
 
 func nox_xxx_cliDrawConnectedLoop_43B360() int {

@@ -10,53 +10,53 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// ObjectDispatchRuntimeNative519410 binds every reached child to its native
-// production service. The remaining PE32 C sender bodies are not reentered.
+// ObjectDispatchRuntimeNative519410 binds the visibility and packet callbacks
+// to the production Go services.
 func (s *Server) ObjectDispatchRuntimeNative519410() server.ObjectDispatchNativeRuntime519410 {
-	word := func(value bool) uint32 {
+	boolWord := func(value bool) uint32 {
 		if value {
 			return 1
 		}
 		return 0
 	}
 	return server.ObjectDispatchNativeRuntime519410{
-		Friend: func(index int32, unit *server.Object, add uint32) uint32 {
-			s.netFriendAddRemoveNative4D97A0(ntype.PlayerInd(index), unit, add != 0)
+		ReportFriendChange: func(recipientIndex int32, worldObject *server.Object, addFriend uint32) uint32 {
+			s.netFriendAddRemoveNative4D97A0(ntype.PlayerInd(recipientIndex), worldObject, addFriend != 0)
 			return 0
 		},
-		Owner: func(unit, recipient *server.Object) uint32 { return word(unit.HasOwner(recipient)) },
-		Game:  func(flag uint32) uint32 { return word(noxflags.HasGame(noxflags.GameFlag(flag))) },
-		Tracks: func(index int32, unit *server.Object) uint32 {
-			return word(s.Players.ByIndRaw(ntype.PlayerInd(index)).MinimapTracks(unit))
+		HasOwner:    func(worldObject, recipient *server.Object) uint32 { return boolWord(worldObject.HasOwner(recipient)) },
+		HasGameFlag: func(gameFlag uint32) uint32 { return boolWord(noxflags.HasGame(noxflags.GameFlag(gameFlag))) },
+		MinimapTracks: func(recipientIndex int32, worldObject *server.Object) uint32 {
+			return boolWord(s.Players.ByIndRaw(ntype.PlayerInd(recipientIndex)).MinimapTracks(worldObject))
 		},
-		Ray: func(bits [4]uint32, _, _ int32, flags int32) uint32 {
-			from := types.Pointf{X: math.Float32frombits(bits[0]), Y: math.Float32frombits(bits[1])}
-			to := types.Pointf{X: math.Float32frombits(bits[2]), Y: math.Float32frombits(bits[3])}
-			return word(s.MapTraceRayAt(from, to, nil, nil, server.MapTraceFlags(flags)))
+		TraceSightRay: func(endpoints [4]uint32, _, _ int32, traceFlags int32) uint32 {
+			viewCenter := types.Pointf{X: math.Float32frombits(endpoints[0]), Y: math.Float32frombits(endpoints[1])}
+			objectPosition := types.Pointf{X: math.Float32frombits(endpoints[2]), Y: math.Float32frombits(endpoints[3])}
+			return boolWord(s.MapTraceRayAt(viewCenter, objectPosition, nil, nil, server.MapTraceFlags(traceFlags)))
 		},
-		Sprite: func(recipient *server.Object, index int32, unit *server.Object) uint32 {
-			return uint32(legacy.NetSpriteUpdate518AE0(recipient, index, unit))
+		SendImmobileState: func(recipient *server.Object, recipientIndex int32, worldObject *server.Object) uint32 {
+			return uint32(legacy.NetSpriteUpdate518AE0(recipient, recipientIndex, worldObject))
 		},
-		Complex: func(index int32, unit *server.Object, health int32) uint32 {
-			return uint32(legacy.NetSendComplexObject518960(index, unit, health))
+		SendComplexMonster: func(recipientIndex int32, monster *server.Object, reportHealth int32) uint32 {
+			return uint32(legacy.NetSendComplexObject518960(recipientIndex, monster, reportHealth))
 		},
-		Player: func(recipient, unit *server.Object, stream, _ int32) uint32 {
-			return word(s.netPlayerObjectSendNative518C30(recipient, unit, stream != 0))
+		SendPlayer: func(recipient, playerUnit *server.Object, updateStream, _ int32) uint32 {
+			return boolWord(s.netPlayerObjectSendNative518C30(recipient, playerUnit, updateStream != 0))
 		},
-		Phantom: func(index int32, unit *server.Object) uint32 {
-			return uint32(legacy.NetSendPhantomObject5187E0(index, unit))
+		SendPhantom: func(recipientIndex int32, worldObject *server.Object) uint32 {
+			return uint32(legacy.NetSendPhantomObject5187E0(recipientIndex, worldObject))
 		},
-		Simple: func(index int32, unit *server.Object) uint32 {
-			return uint32(s.netSendSimpleObjectNative5188A0(index, unit))
+		SendSimple: func(recipientIndex int32, worldObject *server.Object) uint32 {
+			return uint32(s.netSendSimpleObjectNative5188A0(recipientIndex, worldObject))
 		},
-		Special: func(recipient, unit *server.Object) uint32 {
-			return word(s.netUpdateObjectSpecialNative527E50(recipient, unit))
+		SendSpecialReports: func(recipient, worldObject *server.Object) uint32 {
+			return boolWord(s.netUpdateObjectSpecialNative527E50(recipient, worldObject))
 		},
-		Out: func(index int32, unit *server.Object) uint32 {
-			return uint32(s.Nox_xxx_netObjectOutOfSight_528A60(int(index), unit))
+		SendOutOfSight: func(recipientIndex int32, worldObject *server.Object) uint32 {
+			return uint32(s.SendObjectOutOfSight_528A60(int(recipientIndex), worldObject))
 		},
-		Shadow: func(index int32, unit *server.Object) uint32 {
-			return uint32(s.Nox_xxx_netObjectInShadows_528A90(int(index), unit))
+		SendInShadows: func(recipientIndex int32, worldObject *server.Object) uint32 {
+			return uint32(s.SendObjectInShadows_528A90(int(recipientIndex), worldObject))
 		},
 	}
 }

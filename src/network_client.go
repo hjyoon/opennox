@@ -173,7 +173,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		c.tsUpperPrev = (frame & 0xffff) >> 14
 		c.srv.SetFrame(frame)
 		if p := getCurPlayer(); p != nil {
-			legacy.Nox_xxx_playerUnsetStatus_417530(p, 64)
+			legacy.Nox_xxx_playerUnsetStatus_417530(p, server.PlayerStatusFullTimestampPending)
 		}
 		legacy.RecordServerTimestampInterval_43C650()
 		return 1 + n
@@ -191,7 +191,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		}
 		fr16 := p.T
 		*localFrame16 = fr16
-		if p := getCurPlayer(); p != nil && p.StatusFlags&0x40 != 0 {
+		if p := getCurPlayer(); p != nil && p.StatusFlags&server.PlayerStatusFullTimestampPending != 0 {
 			return 1 + n
 		}
 		acceptTimestamp := true

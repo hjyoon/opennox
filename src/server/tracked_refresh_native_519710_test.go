@@ -6,7 +6,7 @@ func TestTrackedRefreshLastBeforeFrame519710(t *testing.T) {
 	update := &PlayerUpdateData{LastTrackedObjectRefreshFrame: 80, Player: &Player{PlayerInd: 31}}
 	var order []string
 	got := TrackedRefreshNative519710(update, TrackedRefreshRuntime519710{
-		Count: func(index int32) int32 {
+		MinimapCount: func(index int32) int32 {
 			if index != 31 {
 				t.Fatalf("index=%d", index)
 			}
@@ -14,7 +14,7 @@ func TestTrackedRefreshLastBeforeFrame519710(t *testing.T) {
 			update.Player = nil
 			return 4
 		},
-		Frame: func() uint32 {
+		ServerFrame: func() uint32 {
 			order = append(order, "frame")
 			// Original instruction739 loads last before instruction740's
 			// frame read. Replacing the frame accessor must retain that order.

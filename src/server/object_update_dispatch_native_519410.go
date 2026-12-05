@@ -1,109 +1,118 @@
 package server
 
-import "math"
+import (
+	"math"
 
-// Child calls are separate contracts. Words remain unnormalized so the raw
-// entry can retain its byte return independently of successful publication.
+	"github.com/opennox/libs/object"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+)
+
+// ObjectDispatchNativeRuntime519410 binds the original child calls. The raw
+// result byte depends on their full return words.
 type ObjectDispatchNativeRuntime519410 struct {
-	Friend  func(int32, *Object, uint32) uint32
-	Owner   func(*Object, *Object) uint32
-	Game    func(uint32) uint32
-	Tracks  func(int32, *Object) uint32
-	Ray     func([4]uint32, int32, int32, int32) uint32
-	Sprite  func(*Object, int32, *Object) uint32
-	Complex func(int32, *Object, int32) uint32
-	Player  func(*Object, *Object, int32, int32) uint32
-	Phantom func(int32, *Object) uint32
-	Simple  func(int32, *Object) uint32
-	Special func(*Object, *Object) uint32
-	Out     func(int32, *Object) uint32
-	Shadow  func(int32, *Object) uint32
+	ReportFriendChange func(recipientIndex int32, worldObject *Object, addFriend uint32) uint32
+	HasOwner           func(worldObject, recipient *Object) uint32
+	HasGameFlag        func(gameFlag uint32) uint32
+	MinimapTracks      func(recipientIndex int32, worldObject *Object) uint32
+	TraceSightRay      func(endpoints [4]uint32, hitPositionPointer, hitGridPointer, traceFlags int32) uint32
+	SendImmobileState  func(recipient *Object, recipientIndex int32, worldObject *Object) uint32
+	SendComplexMonster func(recipientIndex int32, monster *Object, reportHealth int32) uint32
+	SendPlayer         func(recipient, playerUnit *Object, updateStream, reportHealth int32) uint32
+	SendPhantom        func(recipientIndex int32, worldObject *Object) uint32
+	SendSimple         func(recipientIndex int32, worldObject *Object) uint32
+	SendSpecialReports func(recipient, worldObject *Object) uint32
+	SendOutOfSight     func(recipientIndex int32, worldObject *Object) uint32
+	SendInShadows      func(recipientIndex int32, worldObject *Object) uint32
 }
 
-// ObjectDispatchNative519410 shares the original visibility and sender core
-// between the public C entry and the ordinary Go adapter. Raw inputs require
-// a valid recipient/update/player and an original player index in 0..31.
-func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchNativeRuntime519410) (byte, bool) {
-	update := (*PlayerUpdateData)(recipient.UpdateData)
-	index := int32(update.Player.PlayerInd)
-	result := byte(unit.ObjFlags)
-	if result&0x20 != 0 || uint32(unit.ObjClass)&0x40000000 != 0 {
-		return result, false
+// ObjectDispatchNative519410 selects visibility and packet types at GAME.EXE
+// PE32 file offset 0x119410. Its two results carry the original AL byte and
+// whether the object sender reported success.
+func ObjectDispatchNative519410(recipient, worldObject *Object, runtime ObjectDispatchNativeRuntime519410) (byte, bool) {
+	recipientUpdate := (*PlayerUpdateData)(recipient.UpdateData)
+	recipientIndex := int32(recipientUpdate.Player.PlayerInd)
+	initialFlags := worldObject.ObjFlags
+	resultByte := byte(initialFlags)
+	if initialFlags.Has(object.FlagDestroyed) || worldObject.ObjClass.Has(object.ClassClientPredict) {
+		return resultByte, false
 	}
-	bit := uint32(1) << (uint32(index) & 31)
-	if unit != recipient && unit.FriendListDirtyMask&bit != 0 {
+	recipientBit := uint32(1) << (uint32(recipientIndex) & 31)
+	if worldObject != recipient && worldObject.FriendListDirtyMask&recipientBit != 0 {
 		var addFriend uint32
-		if unit.FriendListPlayerMask&bit != 0 {
+		if worldObject.FriendListPlayerMask&recipientBit != 0 {
 			addFriend = 1
 		}
-		runtime.Friend(index, unit, addFriend)
-		result = byte(^bit)
-		unit.FriendListDirtyMask &^= bit
+		runtime.ReportFriendChange(recipientIndex, worldObject, addFriend)
+		resultByte = byte(^recipientBit)
+		worldObject.FriendListDirtyMask &^= recipientBit
 	}
-	if unit.PendingSyncMask&bit == 0 && byte(unit.ObjClass)&1 == 0 {
-		return result, false
+	if worldObject.PendingSyncMask&recipientBit == 0 && !worldObject.ObjClass.Has(object.ClassMissile) {
+		return resultByte, false
 	}
-	if uint32(unit.ObjFlags)&0x800 != 0 && runtime.Owner(unit, recipient) == 0 && runtime.Game(512) == 0 {
+	if worldObject.ObjFlags.Has(object.FlagOwnerVisible) &&
+		runtime.HasOwner(worldObject, recipient) == 0 && runtime.HasGameFlag(uint32(noxflags.GameModeCoopTeam)) == 0 {
 		return 0, false
 	}
-	// The update record is cached before Friend/Owner/Game; its Player link is
-	// reloaded here. Copy every ray scalar before Tracks or Ray can mutate it.
-	player := update.Player
-	ray := [4]uint32{
-		math.Float32bits(player.ViewCenterPos.X), math.Float32bits(player.ViewCenterPos.Y),
-		math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y),
+	// 005194D6 reloads Player from the cached update. 005194DC through
+	// 00519502 copy the four ray coordinates before the minimap and ray calls.
+	recipientPlayer := recipientUpdate.Player
+	sightEndpoints := [4]uint32{
+		math.Float32bits(recipientPlayer.ViewCenterPos.X), math.Float32bits(recipientPlayer.ViewCenterPos.Y),
+		math.Float32bits(worldObject.WorldPosition.X), math.Float32bits(worldObject.WorldPosition.Y),
 	}
-	word := uint32(unit.ObjClass)
-	visible := word&0x20400000 != 0
-	if !visible {
-		word = runtime.Tracks(index, unit)
-		visible = word != 0
-		if !visible {
-			word = runtime.Ray(ray, 0, 0, int32(MapTraceIncludeDoors|MapTraceIgnoreWindows|MapTraceSightBlockingWallsOnly))
-			visible = word != 0
+	// EAX retains the class word or the last visibility result at 00519575.
+	visibilityWord := uint32(worldObject.ObjClass)
+	canSeeObject := object.Class(visibilityWord).HasAny(ObjectMapSyncClasses)
+	if !canSeeObject {
+		visibilityWord = runtime.MinimapTracks(recipientIndex, worldObject)
+		canSeeObject = visibilityWord != 0
+		if !canSeeObject {
+			const sightTraceFlags = MapTraceIncludeDoors | MapTraceIgnoreWindows | MapTraceSightBlockingWallsOnly
+			visibilityWord = runtime.TraceSightRay(sightEndpoints, 0, 0, int32(sightTraceFlags))
+			canSeeObject = visibilityWord != 0
 		}
 	}
-	if !visible {
-		if unit.KnownPlayerMask&bit == 0 {
-			return byte(word), false
+	if !canSeeObject {
+		if worldObject.KnownPlayerMask&recipientBit == 0 {
+			return byte(visibilityWord), false
 		}
-		if byte(unit.ObjClass)&6 != 0 {
-			runtime.Out(index, unit)
+		if worldObject.ObjClass.HasAny(object.MaskUnits) {
+			runtime.SendOutOfSight(recipientIndex, worldObject)
 		} else {
-			runtime.Shadow(index, unit)
+			runtime.SendInShadows(recipientIndex, worldObject)
 		}
-		pending, seen := unit.PendingSyncMask|bit, unit.KnownPlayerMask&^bit
-		unit.PendingSyncMask, unit.KnownPlayerMask = pending, seen
-		return byte(seen), false
+		worldObject.PendingSyncMask |= recipientBit
+		worldObject.KnownPlayerMask &^= recipientBit
+		return byte(worldObject.KnownPlayerMask), false
 	}
-	if unit.KnownPlayerMask&bit != 0 {
-		if byte(unit.XStatusFlags)&0x20 != 0 {
-			return byte(word), false
+	if worldObject.KnownPlayerMask&recipientBit != 0 {
+		if worldObject.XStatusFlags&objectXStatusClientBallistic != 0 {
+			return byte(visibilityWord), false
 		}
-	} else if state := unit.RecipientSyncFlags[index]; state&0xfff != 0 {
-		unit.RecipientSyncFlags[index] = state | (state&0xfff)<<16
+	} else if reportFlags := worldObject.RecipientSyncFlags[recipientIndex]; reportFlags&ObjectSyncBaselineMask != 0 {
+		worldObject.RecipientSyncFlags[recipientIndex] = reportFlags | (reportFlags&ObjectSyncBaselineMask)<<ObjectSyncPendingShift
 	}
-	var publication uint32
-	class := uint32(unit.ObjClass)
+	var sendResult uint32
+	class := worldObject.ObjClass
 	switch {
-	case class&0x400000 != 0:
-		publication = runtime.Sprite(recipient, index, unit)
-	case class&0x200000 != 0 && class&2 != 0:
-		publication = runtime.Complex(index, unit, 1)
-	case class&0x200000 != 0 && class&4 != 0:
-		publication = runtime.Player(recipient, unit, 1, 1)
-	case class&0x200000 != 0:
-		publication = runtime.Phantom(index, unit)
-	case class&0x100000 != 0:
-		publication = runtime.Simple(index, unit)
+	case class.Has(object.ClassImmobile):
+		sendResult = runtime.SendImmobileState(recipient, recipientIndex, worldObject)
+	case class.Has(object.ClassComplex) && class.Has(object.ClassMonster):
+		sendResult = runtime.SendComplexMonster(recipientIndex, worldObject, 1)
+	case class.Has(object.ClassComplex) && class.Has(object.ClassPlayer):
+		sendResult = runtime.SendPlayer(recipient, worldObject, 1, 1)
+	case class.Has(object.ClassComplex):
+		sendResult = runtime.SendPhantom(recipientIndex, worldObject)
+	case class.Has(object.ClassSimple):
+		sendResult = runtime.SendSimple(recipientIndex, worldObject)
 	default:
-		unit.PendingSyncMask = 0
+		worldObject.PendingSyncMask = 0
 	}
-	result = byte(runtime.Special(recipient, unit))
-	if publication != 0 {
-		pending, seen := unit.PendingSyncMask&^bit, unit.KnownPlayerMask|bit
-		unit.PendingSyncMask, unit.KnownPlayerMask = pending, seen
-		result = byte(seen)
+	resultByte = byte(runtime.SendSpecialReports(recipient, worldObject))
+	if sendResult != 0 {
+		worldObject.PendingSyncMask &^= recipientBit
+		worldObject.KnownPlayerMask |= recipientBit
+		resultByte = byte(worldObject.KnownPlayerMask)
 	}
-	return result, publication != 0
+	return resultByte, sendResult != 0
 }

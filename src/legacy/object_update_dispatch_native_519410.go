@@ -11,12 +11,12 @@ var objectDispatchRuntimeNative519410 = func() server.ObjectDispatchNativeRuntim
 	return GetServer().ObjectDispatchRuntimeNative519410()
 }
 
-func NetObjectDispatch519410(recipient, unit *server.Object) byte {
-	result, _ := server.ObjectDispatchNative519410(recipient, unit, objectDispatchRuntimeNative519410())
-	return result
+func NetObjectDispatch519410(recipientUnit, worldObject *server.Object) byte {
+	resultByte, _ := server.ObjectDispatchNative519410(recipientUnit, worldObject, objectDispatchRuntimeNative519410())
+	return resultByte
 }
 
 //export nox_xxx_netSendObjects2Plr_519410
-func nox_xxx_netSendObjects2Plr_519410(recipient, unit *C.nox_object_t) C.char {
-	return C.char(NetObjectDispatch519410(asObjectS(recipient), asObjectS(unit)))
+func nox_xxx_netSendObjects2Plr_519410(recipientUnit, worldObject *C.nox_object_t) C.char {
+	return C.char(NetObjectDispatch519410(asObjectS(recipientUnit), asObjectS(worldObject)))
 }

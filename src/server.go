@@ -507,23 +507,22 @@ func (s *Server) tickPlayerConnections_4DEC80() error {
 }
 
 func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
-	updateData := recipientUnit.UpdateDataPlayer()
-	player := updateData.Player
-	recipient := player.PlayerIndex()
-	s.NetList.InitByInd(recipient)
-	if recipient != server.HostPlayerIndex && ((s.Frame()+uint32(recipient))%s.SecToFrames(15)) == 0 {
-		s.netReportUnitHeightNative4D9020(recipient, recipientUnit)
+	recipientUpdate := recipientUnit.UpdateDataPlayer()
+	recipientIndex := recipientUpdate.Player.PlayerIndex()
+	s.NetList.InitByInd(recipientIndex)
+	if recipientIndex != server.HostPlayerIndex && ((s.Frame()+uint32(recipientIndex))%s.SecToFrames(15)) == 0 {
+		s.netReportUnitHeightNative4D9020(recipientIndex, recipientUnit)
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded) {
-		if player.StatusFlags&0x40 != 0 {
+		if recipientUpdate.Player.StatusFlags&server.PlayerStatusFullTimestampPending != 0 {
 			timestampPacket, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 				T: noxnet.Timestamp(s.Frame()),
 			})
 			if err != nil {
 				panic(err)
 			}
-			nox_netlist_addToMsgListSrv(recipient, timestampPacket)
-			legacy.Nox_xxx_playerUnsetStatus_417530(player, 64)
+			nox_netlist_addToMsgListSrv(recipientIndex, timestampPacket)
+			legacy.Nox_xxx_playerUnsetStatus_417530(recipientUpdate.Player, server.PlayerStatusFullTimestampPending)
 		} else {
 			timestampPacket, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
 				T: uint16(s.Frame()),
@@ -531,11 +530,12 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			if err != nil {
 				panic(err)
 			}
-			nox_netlist_addToMsgListSrv(recipient, timestampPacket)
+			nox_netlist_addToMsgListSrv(recipientIndex, timestampPacket)
 		}
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameRoundEnded) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
-		if player.StatusFlags&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
+		if recipientUpdate.Player.StatusFlags&(server.PlayerStatusObserver|server.PlayerStatusObservingCreature) != 0 ||
+			noxflags.HasEngine(noxflags.EngineReplayRead) {
 			if !s.queueObserverCamera_519330(recipientUnit) {
 				return
 			}
@@ -547,77 +547,99 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 				return
 			}
 		}
-		viewBounds := player.ReplicationViewBounds_519050(100) // GAME.EXE 00582A20, PE32 offset 0x182A20.
-		s.Map.EachObjAndMissileInRect(viewBounds, func(candidate *server.Object) bool {
+		updateBounds := recipientUpdate.Player.ReplicationViewBounds_519050(100) // GAME.EXE 00582A20, PE32 offset 0x182A20.
+		s.Map.EachObjAndMissileInRect(updateBounds, func(candidate *server.Object) bool {
 			s.updateObjectForNearbyPlayer_5193B0(candidate, recipientUnit)
 			return true
 		})
 
-		viewBounds = player.ReplicationViewBounds_519050(128) // GAME.EXE 00583CDC, PE32 offset 0x183CDC.
-		eachSecretWallInWorldBounds_517F00(firstSecretWall_410780(), viewBounds, func(candidate *server.SecretWall) {
+		visibilityBounds := recipientUpdate.Player.ReplicationViewBounds_519050(128) // GAME.EXE 00583CDC, PE32 offset 0x183CDC.
+		eachSecretWallInWorldBounds_517F00(firstSecretWall_410780(), visibilityBounds, func(candidate *server.SecretWall) {
 			s.syncSecretWallOpenState_519660(candidate, recipientUnit)
 		})
-		if s.netTrackedObjectRefreshDueNative519710(updateData) {
-			s.refreshOffscreenTrackedObject_519760(recipientUnit, viewBounds)
+		if s.netTrackedObjectRefreshDueNative519710(recipientUpdate) {
+			s.refreshOffscreenTrackedObject_519760(recipientUnit, visibilityBounds)
 		}
-		if s.Frame()&8 != 0 {
-			recipientBit := uint32(1 << player.Index())
-			for candidate := s.Objs.First(); candidate != nil; candidate = candidate.Next() {
-				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollisionBoundsMin.X) > float64(viewBounds.Max.X) || float64(candidate.CollisionBoundsMax.X) < float64(viewBounds.Min.X) || float64(candidate.CollisionBoundsMin.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollisionBoundsMax.Y) < float64(viewBounds.Min.Y)) {
-					if candidate.KnownPlayerMask&recipientBit != 0 {
-						s.Nox_xxx_netObjectOutOfSight_528A60(player.Index(), candidate)
-						candidate.PendingSyncMask |= recipientBit
-						candidate.KnownPlayerMask &^= recipientBit
-					}
-				}
-			}
-			for candidate := s.Objs.MissileList; candidate != nil; candidate = candidate.Next() {
-				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollisionBoundsMin.X) > float64(viewBounds.Max.X) || float64(candidate.CollisionBoundsMax.X) < float64(viewBounds.Min.X) || float64(candidate.CollisionBoundsMin.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollisionBoundsMax.Y) < float64(viewBounds.Min.Y)) {
-					if candidate.KnownPlayerMask&recipientBit != 0 {
-						s.Nox_xxx_netObjectOutOfSight_528A60(player.Index(), candidate)
-						candidate.PendingSyncMask |= recipientBit
-						candidate.KnownPlayerMask &^= recipientBit
-					}
-				}
-			}
+		const cullFrameBit = 1 << 3 // GAME.EXE 005191AB tests bit 3 of the server frame.
+		if s.Frame()&cullFrameBit != 0 {
+			s.cullWorldObjectsOutsideView_5191B8(recipientUpdate, visibilityBounds)
 		}
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded) {
-		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(player)
-		legacy.SendSentryGlobesToPlayer_511100(player.Index())
+		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(recipientUpdate.Player)
+		legacy.SendSentryGlobesToPlayer_511100(recipientUpdate.Player.Index())
 	}
 	s.netUpdateRemotePlayerNative501CA0(recipientUnit)
 }
 
+// cullWorldObjectsOutsideView_5191B8 scans the world list, then the missile
+// list. GAME.EXE starts the scan at PE32 file offset 0x1191B8.
+func (s *Server) cullWorldObjectsOutsideView_5191B8(recipientUpdate *server.PlayerUpdateData, viewBounds types.Rectf) {
+	recipientBit := uint32(1) << (uint32(recipientUpdate.Player.PlayerInd) & 31)
+	cullList := func(firstObject *server.Object) {
+		for worldObject := firstObject; worldObject != nil; worldObject = worldObject.Next() {
+			if worldObject.Class().HasAny(server.ObjectMapSyncClasses) {
+				continue
+			}
+			recipient := s.Players.ByIndRaw(recipientUpdate.Player.PlayerIndex())
+			if recipient.MinimapTracks(worldObject) {
+				continue
+			}
+			if objectBoundsOutsideView_51920A(worldObject, viewBounds) && worldObject.KnownPlayerMask&recipientBit != 0 {
+				s.SendObjectOutOfSight_528A60(int(recipientUpdate.Player.PlayerInd), worldObject)
+				worldObject.PendingSyncMask |= recipientBit
+				worldObject.KnownPlayerMask &^= recipientBit
+			}
+		}
+	}
+	cullList(s.Objs.First())
+	cullList(s.Objs.MissileList)
+}
+
+func objectBoundsOutsideView_51920A(worldObject *server.Object, viewBounds types.Rectf) bool {
+	objectMin, objectMax := worldObject.CollisionBoundsMin, worldObject.CollisionBoundsMax
+	// 00519227 and 00519249 test x87 C0, including unordered comparisons.
+	return objectMin.X > viewBounds.Max.X || !(objectMax.X >= viewBounds.Min.X) ||
+		objectMin.Y > viewBounds.Max.Y || !(objectMax.Y >= viewBounds.Min.Y)
+}
+
+// refreshOffscreenTrackedObject_519760 advances the minimap list once and
+// reports an offscreen target. GAME.EXE PE32 file offset 0x119760.
 func (s *Server) refreshOffscreenTrackedObject_519760(recipientUnit *server.Object, viewBounds types.Rectf) {
-	updateData := recipientUnit.UpdateDataPlayer()
-	player := updateData.Player
-	recipient := player.PlayerIndex()
-	trackedObject := s.Players.NextMinimapObject_4172C0(recipient)
+	recipientUpdate := recipientUnit.UpdateDataPlayer()
+	recipientIndex := recipientUpdate.Player.PlayerIndex()
+	trackedObject := s.Players.NextMinimapObject_4172C0(recipientIndex)
 	if trackedObject == nil {
 		return
 	}
 	if trackedObject.Flags().Has(object.FlagDestroyed) {
 		s.Players.UnmarkMinimapObjectForAll_417430(trackedObject)
-	} else if float64(trackedObject.WorldPosition.X) < float64(viewBounds.Min.X) || float64(trackedObject.WorldPosition.X) > float64(viewBounds.Max.X) || float64(trackedObject.WorldPosition.Y) < float64(viewBounds.Min.Y) || float64(trackedObject.WorldPosition.Y) > float64(viewBounds.Max.Y) {
-		trackedObject.PendingSyncMask |= uint32(1 << recipient)
-		s.netSendObjects2PlayerNative519410(recipientUnit, trackedObject)
-		s.netReportUnitHeightNative4D9020(recipient, trackedObject)
-		updateData.LastTrackedObjectRefreshFrame = s.Frame()
+		return
+	}
+	position := trackedObject.WorldPosition
+	// Lower-edge comparisons at 005197B5 and 005197CF also accept unordered.
+	if !(position.X >= viewBounds.Min.X) || position.X > viewBounds.Max.X ||
+		!(position.Y >= viewBounds.Min.Y) || position.Y > viewBounds.Max.Y {
+		trackedObject.PendingSyncMask |= uint32(1) << recipientIndex
+		s.sendWorldObjectToPlayer_519410(recipientUnit, trackedObject)
+		s.netReportUnitHeightNative4D9020(recipientIndex, trackedObject)
+		recipientUpdate.LastTrackedObjectRefreshFrame = s.Frame()
 	}
 }
 
-func (s *Server) updateObjectForNearbyPlayer_5193B0(object, recipientUnit *server.Object) {
-	updateData := recipientUnit.UpdateDataPlayer()
-	player := updateData.Player
-	if recipientUnit == object {
-		s.netUpdateObjectSpecialNative527E50(recipientUnit, object)
-		if player.StatusFlags&0x1 == 0 {
+// updateObjectForNearbyPlayer_5193B0 handles candidates from the viewport
+// query. GAME.EXE PE32 file offset 0x1193B0.
+func (s *Server) updateObjectForNearbyPlayer_5193B0(worldObject, recipientUnit *server.Object) {
+	recipientUpdate := recipientUnit.UpdateDataPlayer()
+	if recipientUnit == worldObject {
+		s.netUpdateObjectSpecialNative527E50(recipientUnit, worldObject)
+		// 005193CC reloads the Player link from the cached update record.
+		if recipientUpdate.Player.StatusFlags&server.PlayerStatusObserver == 0 {
 			return
 		}
 	}
-	if !noxflags.HasGame(noxflags.GameOnline) || updateData.DrawableResetFrame != s.Frame() {
-		s.netSendObjects2PlayerNative519410(recipientUnit, object)
+	if !noxflags.HasGame(noxflags.GameOnline) || recipientUpdate.DrawableResetFrame != s.Frame() {
+		s.sendWorldObjectToPlayer_519410(recipientUnit, worldObject)
 	}
 }
 

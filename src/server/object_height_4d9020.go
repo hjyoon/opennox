@@ -5,6 +5,9 @@ import (
 	"math"
 )
 
+// 004D9028 selects the ballistic packet with height, vertical speed and bounce.
+const objectXStatusClientBallistic = uint32(0x20)
+
 // UnitHeightRuntime4D9020 declares the original code and netlist boundaries.
 type UnitHeightRuntime4D9020 struct {
 	UnitCode func(*Object) uint32
@@ -15,7 +18,7 @@ type UnitHeightRuntime4D9020 struct {
 // the ordinary sender. Nil Object faults, as at the original public entry.
 func ObjectHeightPacketNative4D9020(unit *Object, unitCode func(*Object) uint32) ([6]byte, int) {
 	var packet [6]byte
-	if byte(unit.XStatusFlags)&0x20 != 0 {
+	if unit.XStatusFlags&objectXStatusClientBallistic != 0 {
 		packet[0] = 159
 		binary.LittleEndian.PutUint16(packet[1:3], uint16(unit.NetCode))
 		packet[3] = byte(x87TruncSignedQwordLow566DCC(float64(unit.Elevation)))

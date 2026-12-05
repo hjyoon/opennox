@@ -214,14 +214,14 @@ func compareRefreshOriginal519710(t *testing.T, call func(*server.PlayerUpdateDa
 			previous := trackedRefreshRuntimeNative519710
 			trackedRefreshRuntimeNative519710 = func() server.TrackedRefreshRuntime519710 {
 				return server.TrackedRefreshRuntime519710{
-					Count: func(index int32) int32 {
+					MinimapCount: func(index int32) int32 {
 						for _, m := range current.Mutations {
 							f.mutate(t, m[0].(string), m[1])
 						}
 						events = append(events, refreshEvent519710{Service: "tracked_count", Index: uint32(index), Return: uint32(current.Count), Mutations: current.Mutations})
 						return current.Count
 					},
-					Frame: func() uint32 { frameCalls++; return f.Frame },
+					ServerFrame: func() uint32 { frameCalls++; return f.Frame },
 				}
 			}
 			t.Cleanup(func() { trackedRefreshRuntimeNative519710 = previous })
@@ -284,7 +284,7 @@ func TestTrackedRefreshOriginalNilFaults519710(t *testing.T) {
 				}
 				previous := trackedRefreshRuntimeNative519710
 				trackedRefreshRuntimeNative519710 = func() server.TrackedRefreshRuntime519710 {
-					return server.TrackedRefreshRuntime519710{Count: func(int32) int32 { t.Fatal("fault must precede child"); return 0 }, Frame: func() uint32 { t.Fatal("fault must precede frame"); return 0 }}
+					return server.TrackedRefreshRuntime519710{MinimapCount: func(int32) int32 { t.Fatal("fault must precede child"); return 0 }, ServerFrame: func() uint32 { t.Fatal("fault must precede frame"); return 0 }}
 				}
 				t.Cleanup(func() { trackedRefreshRuntimeNative519710 = previous })
 				defer func() {

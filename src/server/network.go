@@ -609,14 +609,16 @@ func (s *Server) SendTeamFlagStatus_4D95A0(
 	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }
 
-func (s *Server) Nox_xxx_netObjectOutOfSight_528A60(ind int, obj *Object) int {
-	buf := visibilityPacket528A60(netmsg.MSG_OBJECT_OUT_OF_SIGHT, uint16(s.GetUnitNetCode(obj)))
-	return s.QueueUnsequencedImportantPacket_4E5420(ind, buf[:], nil, 1)
+// SendObjectOutOfSight_528A60 uses opcode 0x32 at PE32 file offset 0x128A60.
+func (s *Server) SendObjectOutOfSight_528A60(recipientIndex int, worldObject *Object) int {
+	packet := visibilityPacket528A60(netmsg.MSG_OBJECT_OUT_OF_SIGHT, uint16(s.GetUnitNetCode(worldObject)))
+	return s.QueueUnsequencedImportantPacket_4E5420(recipientIndex, packet[:], nil, 1)
 }
 
-func (s *Server) Nox_xxx_netObjectInShadows_528A90(ind int, obj *Object) int {
-	buf := visibilityPacket528A60(netmsg.MSG_OBJECT_IN_SHADOWS, uint16(s.GetUnitNetCode(obj)))
-	return s.QueueUnsequencedImportantPacket_4E5420(ind, buf[:], nil, 1)
+// SendObjectInShadows_528A90 uses opcode 0x33 at PE32 file offset 0x128A90.
+func (s *Server) SendObjectInShadows_528A90(recipientIndex int, worldObject *Object) int {
+	packet := visibilityPacket528A60(netmsg.MSG_OBJECT_IN_SHADOWS, uint16(s.GetUnitNetCode(worldObject)))
+	return s.QueueUnsequencedImportantPacket_4E5420(recipientIndex, packet[:], nil, 1)
 }
 
 // SendDestroyedWall_4DF0A0 queues the original wall packet at PE32 offset 0x0DF0A0.

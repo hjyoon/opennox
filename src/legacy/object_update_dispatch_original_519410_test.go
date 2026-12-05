@@ -138,47 +138,47 @@ func dispatchNewFixture519410(t *testing.T) *dispatchFixture519410 {
 		return f.event(kind, []any{"recipient", "object"})
 	}
 	f.runtime = server.ObjectDispatchNativeRuntime519410{
-		Friend: func(index int32, unit *server.Object, add uint32) uint32 {
+		ReportFriendChange: func(index int32, unit *server.Object, add uint32) uint32 {
 			checkIndex(index)
 			checkObject(unit)
 			return f.event("friend", []any{index, "object", add})
 		},
-		Owner: func(unit, recipient *server.Object) uint32 {
+		HasOwner: func(unit, recipient *server.Object) uint32 {
 			checkObject(unit)
 			checkRecipient(recipient)
 			return f.event("owner", []any{"object", "recipient"})
 		},
-		Game: func(flag uint32) uint32 {
+		HasGameFlag: func(flag uint32) uint32 {
 			if flag != 512 {
 				f.t.Fatal("wrong game flag")
 			}
 			return f.event("game", []any{flag})
 		},
-		Tracks: func(index int32, unit *server.Object) uint32 { return indexed("tracks", index, unit) },
-		Ray: func(bits [4]uint32, zero1, zero2, flags int32) uint32 {
+		MinimapTracks: func(index int32, unit *server.Object) uint32 { return indexed("tracks", index, unit) },
+		TraceSightRay: func(bits [4]uint32, zero1, zero2, flags int32) uint32 {
 			return f.event("ray", []any{bits, zero1, zero2, flags})
 		},
-		Sprite: func(recipient *server.Object, index int32, unit *server.Object) uint32 {
+		SendImmobileState: func(recipient *server.Object, index int32, unit *server.Object) uint32 {
 			checkRecipient(recipient)
 			checkIndex(index)
 			checkObject(unit)
 			return f.event("sprite", []any{"recipient", index, "object"})
 		},
-		Complex: func(index int32, unit *server.Object, report int32) uint32 {
+		SendComplexMonster: func(index int32, unit *server.Object, report int32) uint32 {
 			checkIndex(index)
 			checkObject(unit)
 			return f.event("complex", []any{index, "object", report})
 		},
-		Player: func(recipient, unit *server.Object, stream, health int32) uint32 {
+		SendPlayer: func(recipient, unit *server.Object, stream, health int32) uint32 {
 			checkRecipient(recipient)
 			checkObject(unit)
 			return f.event("player", []any{"recipient", "object", stream, health})
 		},
-		Phantom: func(index int32, unit *server.Object) uint32 { return indexed("phantom", index, unit) },
-		Simple:  func(index int32, unit *server.Object) uint32 { return indexed("simple", index, unit) },
-		Special: func(recipient, unit *server.Object) uint32 { return paired("special", recipient, unit) },
-		Out:     func(index int32, unit *server.Object) uint32 { return indexed("out", index, unit) },
-		Shadow:  func(index int32, unit *server.Object) uint32 { return indexed("shadow", index, unit) },
+		SendPhantom:        func(index int32, unit *server.Object) uint32 { return indexed("phantom", index, unit) },
+		SendSimple:         func(index int32, unit *server.Object) uint32 { return indexed("simple", index, unit) },
+		SendSpecialReports: func(recipient, unit *server.Object) uint32 { return paired("special", recipient, unit) },
+		SendOutOfSight:     func(index int32, unit *server.Object) uint32 { return indexed("out", index, unit) },
+		SendInShadows:      func(index int32, unit *server.Object) uint32 { return indexed("shadow", index, unit) },
 	}
 	old := objectDispatchRuntimeNative519410
 	objectDispatchRuntimeNative519410 = func() server.ObjectDispatchNativeRuntime519410 { return f.runtime }

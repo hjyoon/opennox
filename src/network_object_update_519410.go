@@ -318,26 +318,26 @@ func (s *Server) complexObjectPacketNative518960(obj *server.Object) [11]byte {
 	return s.ComplexObjectPacket518960(obj)
 }
 
-func playerMapTracksObjectNative519410(pl *server.Player, obj *server.Object) bool {
-	return pl.MinimapTracks(obj)
+func playerMapTracksObjectNative519410(recipient *server.Player, worldObject *server.Object) bool {
+	return recipient.MinimapTracks(worldObject)
 }
 
-func playerTrackedObjectCountNative519710(pl *server.Player) int {
-	return pl.MinimapTrackCount()
+func playerTrackedObjectCountNative519710(recipient *server.Player) int {
+	return recipient.MinimapTrackCount()
 }
 
-func netTrackedObjectRefreshDueNative519710(frame, last uint32, tracked int) bool {
-	return server.TrackedRefreshDue519710(frame, last, tracked)
+func netTrackedObjectRefreshDueNative519710(frame, lastRefreshFrame uint32, trackedObjectCount int) bool {
+	return server.TrackedRefreshDue519710(frame, lastRefreshFrame, trackedObjectCount)
 }
 
-func (s *Server) netTrackedObjectRefreshDueNative519710(update *server.PlayerUpdateData) bool {
-	if update == nil || update.Player == nil {
+func (s *Server) netTrackedObjectRefreshDueNative519710(recipientUpdate *server.PlayerUpdateData) bool {
+	if recipientUpdate == nil || recipientUpdate.Player == nil {
 		return false
 	}
-	player := update.Player
-	return server.TrackedRefreshNative519710(update, server.TrackedRefreshRuntime519710{
-		Count: func(int32) int32 { return int32(playerTrackedObjectCountNative519710(player)) },
-		Frame: s.Frame,
+	recipient := recipientUpdate.Player
+	return server.TrackedRefreshNative519710(recipientUpdate, server.TrackedRefreshRuntime519710{
+		MinimapCount: func(int32) int32 { return int32(playerTrackedObjectCountNative519710(recipient)) },
+		ServerFrame:  s.Frame,
 	}) != 0
 }
 
@@ -473,36 +473,35 @@ func (s *Server) netSpriteUpdateNative518AE0(ind ntype.PlayerInd, obj *server.Ob
 	}) != 0
 }
 
-// netSendObjects2PlayerNative519410 restores the architecture-independent
-// visibility and packet-selection core of GAME.EXE 00519410, including the
-// type-specific state packets for map-loaded immobile drawables.
-func (s *Server) netSendObjects2PlayerNative519410(recipient, obj *server.Object) bool {
-	if recipient == nil || obj == nil || recipient.Flags().Has(object.FlagDestroyed) || obj.Class().Has(object.ClassClientPredict) {
+// sendWorldObjectToPlayer_519410 binds the ordinary queue and map-loaded
+// drawable state services to the GAME.EXE object dispatcher.
+func (s *Server) sendWorldObjectToPlayer_519410(recipientUnit, worldObject *server.Object) bool {
+	if recipientUnit == nil || worldObject == nil || recipientUnit.Flags().Has(object.FlagDestroyed) ||
+		worldObject.Class().Has(object.ClassClientPredict) {
 		return false
 	}
-	pl := recipient.ControllingPlayer()
-	if pl == nil {
+	recipientPlayer := recipientUnit.ControllingPlayer()
+	if recipientPlayer == nil {
 		return false
 	}
-	ind := pl.PlayerIndex()
-	if ind < 0 || ind >= 32 {
+	recipientIndex := recipientPlayer.PlayerIndex()
+	if recipientIndex < 0 || recipientIndex >= 32 {
 		return false
 	}
 	runtime := s.ObjectDispatchRuntimeNative519410()
-	// Retain this convenience adapter's registry and nil/type selection policy.
-	// The public entry separately binds the raw sprite/cache contract.
-	runtime.Sprite = func(_ *server.Object, index int32, unit *server.Object) uint32 {
-		if s.netSpriteUpdateNative518AE0(ntype.PlayerInd(index), unit) {
+	// The ordinary queue uses the guarded sprite registry.
+	runtime.SendImmobileState = func(_ *server.Object, recipientIndex int32, worldObject *server.Object) uint32 {
+		if s.netSpriteUpdateNative518AE0(ntype.PlayerInd(recipientIndex), worldObject) {
 			return 1
 		}
 		return 0
 	}
-	runtime.Tracks = func(_ int32, unit *server.Object) uint32 {
-		if playerMapTracksObjectNative519410(pl, unit) {
+	runtime.MinimapTracks = func(_ int32, worldObject *server.Object) uint32 {
+		if playerMapTracksObjectNative519410(recipientPlayer, worldObject) {
 			return 1
 		}
 		return 0
 	}
-	_, sent := server.ObjectDispatchNative519410(recipient, obj, runtime)
+	_, sent := server.ObjectDispatchNative519410(recipientUnit, worldObject, runtime)
 	return sent
 }

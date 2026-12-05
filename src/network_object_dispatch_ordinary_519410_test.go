@@ -152,7 +152,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 						wantSent, wantSeen, wantPending, wantA = false, 0, 8, nil
 					}
 					if mode == 2 {
-						if got := s.netSendObjects2PlayerNative519410(recipient, unit); got != wantSent {
+						if got := s.sendWorldObjectToPlayer_519410(recipient, unit); got != wantSent {
 							t.Fatalf("ordinary sent%t want%t", got, wantSent)
 						}
 					} else {

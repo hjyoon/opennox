@@ -219,7 +219,7 @@ func TestNetSendObjects2PlayerNative519410QueuesElevatorDrawFrame(t *testing.T) 
 		UpdateData:      unsafe.Pointer(elevatorUpdate),
 	}
 
-	if !s.netSendObjects2PlayerNative519410(recipient, elevator) {
+	if !s.sendWorldObjectToPlayer_519410(recipient, elevator) {
 		t.Fatal("elevator state was not sent")
 	}
 	want := []byte{byte(netmsg.MSG_DRAW_FRAME), 0x34, 0x92, 16}

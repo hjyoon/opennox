@@ -555,17 +555,20 @@ func (s *serverPlayers) UnmarkMinimapObjectForAll_417430(obj *Object) {
 	}
 }
 
-func (s *serverPlayers) NextMinimapObject_4172C0(playerIndex ntype.PlayerInd) *Object {
-	if playerIndex < 0 && playerIndex >= common.MaxPlayers {
+// NextMinimapObject_4172C0 advances the circular tracking head after reading
+// its object. GAME.EXE at PE32 file offset 0x172C0 accepts indices 0 through 31.
+func (s *serverPlayers) NextMinimapObject_4172C0(recipientIndex ntype.PlayerInd) *Object {
+	if recipientIndex < 0 || recipientIndex >= common.MaxPlayers {
 		return nil
 	}
-	recipient := s.ByIndRaw(playerIndex)
-	if recipient.MinimapTrackHead == nil {
+	recipient := s.ByIndRaw(recipientIndex)
+	current := recipient.MinimapTrackHead
+	if current == nil {
 		return nil
 	}
-	obj := recipient.MinimapTrackHead.Object
-	recipient.MinimapTrackHead = recipient.MinimapTrackHead.Next
-	return obj
+	trackedObject := current.Object
+	recipient.MinimapTrackHead = current.Next
+	return trackedObject
 }
 
 func (s *serverPlayers) AnyPlayerSaveLoading_419EA0() bool {
@@ -669,6 +672,7 @@ const (
 	PlayerStatusObservingCreature    = 0x02  // GAME.EXE 004DDEC5 enables the creature camera. 004DDF0D clears it.
 	PlayerStatusMapReady             = 0x10  // GAME.EXE 004DD180 sets this after the client loads the map.
 	PlayerStatusEliminated           = 0x20  // GAME.EXE 004F90BE marks a player who reached the elimination death limit.
+	PlayerStatusFullTimestampPending = 0x40  // GAME.EXE 00518F66 selects MSG_FULL_TIMESTAMP.
 	PlayerStatusKickPending          = 0x80  // GAME.EXE 004DED19 checks this before disconnecting a player with reason 4.
 	PlayerStatusRoundEntryRestricted = 0x100 // GAME.EXE 004D301E restricts entry for observers after the elimination grace period.
 )

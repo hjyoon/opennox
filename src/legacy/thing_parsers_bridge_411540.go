@@ -9,20 +9,27 @@ import (
 	"unsafe"
 )
 
+// GAME.EXE 00481944 and 0048194B read the PE32 edge definition at index * 60.
+const (
+	floorEdgeDefinitionSizePE32          = 60
+	floorEdgeImageRefsOffset_862400      = 0x862400 - 0x85B3FC // Record offset 0x20.
+	floorEdgeImageBaseIndexOffset_86240E = 0x86240E - 0x85B3FC // Record offset 0x2E.
+)
+
 func thingEdgeCountCell411850() *uint32 {
 	return &clientDisplayStorageNative.edgeCount
 }
-func thingEdgeImageCell411850(i uint32) *unsafe.Pointer {
-	return &clientDisplayStorageNative.edgeImages[i]
+func thingEdgeImageCell411850(edgeIndex uint32) *unsafe.Pointer {
+	return &clientDisplayStorageNative.edgeImages[edgeIndex]
 }
-func thingEdgeBytes411850(i uint32, off uintptr, n int) []byte {
-	return unsafe.Slice((*byte)(memmap.PtrOff(0x85B3FC, off+60*uintptr(i))), n)
+func thingEdgeBytes411850(edgeIndex uint32, fieldOffset uintptr, byteCount int) []byte {
+	return unsafe.Slice((*byte)(memmap.PtrOff(0x85B3FC, fieldOffset+floorEdgeDefinitionSizePE32*uintptr(edgeIndex))), byteCount)
 }
-func thingEdgeStore32411850(i uint32, off uintptr, v uint32) {
-	binary.LittleEndian.PutUint32(thingEdgeBytes411850(i, off, 4), v)
+func thingEdgeStore32411850(edgeIndex uint32, fieldOffset uintptr, value uint32) {
+	binary.LittleEndian.PutUint32(thingEdgeBytes411850(edgeIndex, fieldOffset, 4), value)
 }
-func thingEdgeStore16411850(i uint32, off uintptr, v uint16) {
-	binary.LittleEndian.PutUint16(thingEdgeBytes411850(i, off, 2), v)
+func thingEdgeStore16411850(edgeIndex uint32, fieldOffset uintptr, value uint16) {
+	binary.LittleEndian.PutUint16(thingEdgeBytes411850(edgeIndex, fieldOffset, 2), value)
 }
 func thingFloorScratchByte411540() byte { return *memmap.PtrUint8(0x5D4594, 251576) }
 func thingEdgeScratchByte411850() byte  { return *memmap.PtrUint8(0x5D4594, 251580) }

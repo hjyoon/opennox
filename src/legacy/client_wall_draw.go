@@ -216,11 +216,11 @@ func clientDrawableVisible474B40(drawable *client.Drawable) int32 {
 	return 0
 }
 
-func Nox_xxx_drawAllMB_475810_draw_B(view *noxrender.Viewport) int {
+func CanDrawFloorAtViewportCenter_475A67(viewport *noxrender.Viewport) int {
 	if noxflags.HasEngine(noxflags.EngineNoFloorRendering) {
 		return 0
 	}
-	position := types.Pointf{X: float32(int32(view.World.Max.X)), Y: float32(int32(view.World.Max.Y))}
-	tile := tileFromPointNative411160(&position)
-	return bool2int(tile != 255 && tile != -1)
+	center := types.Pointf{X: float32(int32(viewport.World.Max.X)), Y: float32(int32(viewport.World.Max.Y))}
+	tileIndex := tileFromPointNative411160(&center)
+	return bool2int(tileIndex != 255 && tileIndex != -1)
 }

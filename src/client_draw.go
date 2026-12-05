@@ -283,7 +283,7 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 		return
 	}
 	c.updateVisibleLightGrid_468F80(viewport)
-	floorReady := legacy.Nox_xxx_drawAllMB_475810_draw_B(viewport) != 0
+	floorReady := legacy.CanDrawFloorAtViewportCenter_475A67(viewport) != 0
 	c.applyMotionDrawQuality_4765F0(viewport)
 	c.buildWorldDrawQueues_4754F0(viewport)
 	if floorReady {
@@ -1382,9 +1382,9 @@ func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColum
 	columnOffset := worldPixel.X - common.GridStep*lightColumn - c.tiles.lightGridOriginX_85B7C8
 	leftColor := c.tiles.floorLightRamps_84EB20[lightColumn].colors[rowInLightCell]
 	rightColor := c.tiles.floorLightRamps_84EB20[lightColumn+1].colors[rowInLightCell]
-	redStep := c.tiles.lightStepTable_8529A0[255+(rightColor.R-leftColor.R)>>8]
-	greenStep := c.tiles.lightStepTable_8529A0[255+(rightColor.G-leftColor.G)>>8]
-	blueStep := c.tiles.lightStepTable_8529A0[255+(rightColor.B-leftColor.B)>>8]
+	redStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.R-leftColor.R)>>8]
+	greenStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.G-leftColor.G)>>8]
+	blueStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.B-leftColor.B)>>8]
 	var litWidth int
 	if columnOffset <= 0 {
 		litWidth = common.GridStep
@@ -1440,9 +1440,9 @@ func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColum
 		lightColumn++
 		leftColor = c.tiles.floorLightRamps_84EB20[lightColumn].colors[rowInLightCell]
 		rightColor = c.tiles.floorLightRamps_84EB20[lightColumn+1].colors[rowInLightCell]
-		redStep = c.tiles.lightStepTable_8529A0[255+(rightColor.R-leftColor.R)>>8]
-		greenStep = c.tiles.lightStepTable_8529A0[255+(rightColor.G-leftColor.G)>>8]
-		blueStep = c.tiles.lightStepTable_8529A0[255+(rightColor.B-leftColor.B)>>8]
+		redStep = c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.R-leftColor.R)>>8]
+		greenStep = c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.G-leftColor.G)>>8]
+		blueStep = c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.B-leftColor.B)>>8]
 	}
 	return lightColumn
 }

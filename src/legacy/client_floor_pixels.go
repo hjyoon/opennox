@@ -11,8 +11,23 @@ import (
 )
 
 const (
-	floorTileRows          = 46
-	floorTileRowTableBytes = 48 * 4 // The legacy tables reserve 48 uint32 entries.
+	floorTileRows = 46
+
+	// GAME.EXE 00485F8F initializes the three PE32 scanline tables. Each
+	// table has 46 active uint32 entries and the starts are 192 bytes apart.
+	FloorTileRowTablesBase_973CE0         = 0x973CE0
+	FloorTileRowSourceStartsOffset_973CE0 = 0x973CE0 - FloorTileRowTablesBase_973CE0 // 004819EA indexes the packed source texture.
+	FloorTileRowStartXOffset_973DA0       = 0x973DA0 - FloorTileRowTablesBase_973CE0 // 00481674 offsets the destination X.
+	FloorTileRowWidthOffset_973E60        = 0x973E60 - FloorTileRowTablesBase_973CE0 // 00481680 reads the row's pixel count.
+	floorTileEndByteOffset_973E58         = 0x973E58 - FloorTileRowTablesBase_973CE0 // 0048164E checks the tile against the buffer end.
+	FloorPixelByteShiftOffset_975D28      = 0x975D28 - 0x973F18                      // 004819F3 loads the pixel-to-byte shift.
+)
+
+// Pixel commands read by GAME.EXE 00481A5D in the floor edge image.
+const (
+	floorEdgeRunSkipPixels    = 1
+	floorEdgeRunLiteralPixels = 2
+	floorEdgeRunTexturePixels = 3
 )
 
 var floorBufferStart_973CA0, floorBufferEnd_973CD0 unsafe.Pointer
@@ -89,17 +104,17 @@ func fillFloorSpan(buffer []byte, offset int, color uint32, size int) {
 	}
 }
 
-func floorTileBase(x, y int32, shift uint8) int {
-	dx := int32(legacyWords.floorBufferWrapX_973CC8) + x - int32(legacyWords.floorBufferWorldX_973CB8)
-	dy := int32(legacyWords.floorBufferWrapY_973CCC) + y - int32(legacyWords.floorBufferWorldY_973CBC)
-	return int(clientDisplayStorageNative.floorBufferByteStride_973CA8)*int(dy) + int(dx<<shift)
+func floorTileBase(worldX, worldY int32, pixelByteShift uint8) int {
+	bufferX := int32(legacyWords.floorBufferWrapX_973CC8) + worldX - int32(legacyWords.floorBufferWorldX_973CB8)
+	bufferY := int32(legacyWords.floorBufferWrapY_973CCC) + worldY - int32(legacyWords.floorBufferWorldY_973CBC)
+	return int(clientDisplayStorageNative.floorBufferByteStride_973CA8)*int(bufferY) + int(bufferX<<pixelByteShift)
 }
 
-func floorTileRow(tables []byte, base, row int, shift uint8) (offset int, pixels uint32) {
+func floorTileRow(tables []byte, tileBase, row int, pixelByteShift uint8) (byteOffset int, pixelCount uint32) {
 	read := binary.LittleEndian.Uint32
-	offset = base + row*int(clientDisplayStorageNative.floorBufferByteStride_973CA8) + int(read(tables[floorTileRowTableBytes+4*row:]))<<shift
-	pixels = read(tables[2*floorTileRowTableBytes+4*row:])
-	return offset, pixels
+	byteOffset = tileBase + row*int(clientDisplayStorageNative.floorBufferByteStride_973CA8) + int(read(tables[FloorTileRowStartXOffset_973DA0+4*row:]))<<pixelByteShift
+	pixelCount = read(tables[FloorTileRowWidthOffset_973E60+4*row:])
+	return byteOffset, pixelCount
 }
 
 func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) bool {
@@ -108,9 +123,9 @@ func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) bool 
 	if len(buffer) == 0 || len(pixels) == 0 {
 		return false
 	}
-	shift := memmap.Uint8(0x973F18, 7696)
+	shift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
-	tables := memmap.Slice(0x973CE0, 0)
+	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	for row := range floorTileRows {
 		offset, count := floorTileRow(tables, base, row, shift)
 		size := int(count) << shift
@@ -133,9 +148,9 @@ func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {
 	if !Get_nox_client_texturedFloors_154956() && tile.TextureFlags&1 != 0 {
 		SetFloorTexturesRequired_6F7A58(1)
 	}
-	shift := memmap.Uint8(0x973F18, 7696)
+	shift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
 	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
-	tables := memmap.Slice(0x973CE0, 0)
+	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	for row := range floorTileRows {
 		offset, count := floorTileRow(tables, base, row, shift)
 		fillFloorSpan(buffer, offset, tile.SolidColor, int(count)<<shift)
@@ -150,10 +165,10 @@ func floorImagePixels(handle noxrender.ImageHandle) []byte {
 	return GetClient().R2().GetBag().AsImage(handle).Pixdata()
 }
 
-func drawTexturedFloorEdge(pos *image.Point, edge *tileListNativeNode411350) {
+func drawTexturedFloorEdge(tilePos *image.Point, edge *tileListNativeNode411350) {
 	tiles := floorTileStorage
 	buffer := floorTileBuffer()
-	if pos == nil || edge == nil || edge.TileIndex < 0 || uint32(edge.TileIndex) >= tiles.count ||
+	if tilePos == nil || edge == nil || edge.TileIndex < 0 || uint32(edge.TileIndex) >= tiles.count ||
 		edge.EdgeIndex < 0 || edge.EdgeIndex >= 64 || len(buffer) == 0 {
 		return
 	}
@@ -162,57 +177,57 @@ func drawTexturedFloorEdge(pos *image.Point, edge *tileListNativeNode411350) {
 	if tile.ImageReferences == nil || images == nil {
 		return
 	}
-	tileIndex := int(edge.TileVariant) + int(tile.ImageIndexOffset)
-	edgeIndex := int(edge.EdgeVariant) + int(memmap.Uint16(0x85B3FC, 28690+60*uintptr(edge.EdgeIndex)))
-	if tileIndex < 0 || edgeIndex < 0 {
+	textureImageIndex := int(edge.TileVariant) + int(tile.ImageIndexOffset)
+	edgeImageIndex := int(edge.EdgeVariant) + int(memmap.Uint16(0x85B3FC, floorEdgeImageBaseIndexOffset_86240E+floorEdgeDefinitionSizePE32*uintptr(edge.EdgeIndex)))
+	if textureImageIndex < 0 || edgeImageIndex < 0 {
 		return
 	}
-	commands := floorImagePixels(floorDrawImageAt(images, edgeIndex))
-	texture := floorImagePixels(floorDrawImageAt(tile.ImageReferences, tileIndex))
+	commands := floorImagePixels(floorDrawImageAt(images, edgeImageIndex))
+	texture := floorImagePixels(floorDrawImageAt(tile.ImageReferences, textureImageIndex))
 	if len(commands) < 2 || len(texture) == 0 {
 		return
 	}
-	first, last := int(commands[0]), int(commands[1])
-	if first > last || last >= floorTileRows {
+	firstRow, lastRow := int(commands[0]), int(commands[1])
+	if firstRow > lastRow || lastRow >= floorTileRows {
 		return
 	}
 	commands = commands[2:]
-	*memmap.PtrUint32(0x5D4594, 2523980+4*uintptr(edge.EdgeIndex)) = 1
-	shift := memmap.Uint8(0x973F18, 7696)
-	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
-	tables := memmap.Slice(0x973CE0, 0)
+	*memmap.PtrUint32(0x5D4594, drawnFloorEdgeFlagsOffset_83C8E0+4*uintptr(edge.EdgeIndex)) = 1
+	pixelByteShift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
+	tileBase := floorTileBase(int32(tilePos.X), int32(tilePos.Y), pixelByteShift)
+	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	read := binary.LittleEndian.Uint32
-	for row := first; row <= last; row++ {
-		dst, count := floorTileRow(tables, base, row, shift)
-		src := int(read(tables[4*row:])) << shift
-		remaining := int(int32(count))
-		for remaining > 0 {
+	for row := firstRow; row <= lastRow; row++ {
+		destination, rowPixels := floorTileRow(tables, tileBase, row, pixelByteShift)
+		source := int(read(tables[FloorTileRowSourceStartsOffset_973CE0+4*row:])) << pixelByteShift
+		pixelsRemaining := int(int32(rowPixels))
+		for pixelsRemaining > 0 {
 			if len(commands) < 2 {
 				return
 			}
-			kind, count := commands[0], int(commands[1])
+			runKind, runPixels := commands[0], int(commands[1])
 			commands = commands[2:]
-			if count == 0 || count > remaining {
+			if runPixels == 0 || runPixels > pixelsRemaining {
 				return
 			}
-			size := count << shift
-			switch kind {
-			case 1:
-			case 2:
-				if size < 0 || size > len(commands) {
+			runBytes := runPixels << pixelByteShift
+			switch runKind {
+			case floorEdgeRunSkipPixels:
+			case floorEdgeRunLiteralPixels:
+				if runBytes < 0 || runBytes > len(commands) {
 					return
 				}
-				copyFloorSpan(buffer, dst, commands[:size])
-				commands = commands[size:]
-			case 3:
-				if src < 0 || src > len(texture) || size < 0 || size > len(texture)-src {
+				copyFloorSpan(buffer, destination, commands[:runBytes])
+				commands = commands[runBytes:]
+			case floorEdgeRunTexturePixels:
+				if source < 0 || source > len(texture) || runBytes < 0 || runBytes > len(texture)-source {
 					return
 				}
-				copyFloorSpan(buffer, dst, texture[src:src+size])
+				copyFloorSpan(buffer, destination, texture[source:source+runBytes])
 			default:
 				return
 			}
-			dst, src, remaining = dst+size, src+size, remaining-count
+			destination, source, pixelsRemaining = destination+runBytes, source+runBytes, pixelsRemaining-runPixels
 		}
 	}
 }

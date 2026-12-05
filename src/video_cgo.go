@@ -349,7 +349,7 @@ func recreateRenderTarget(sz image.Point) error {
 	legacy.SwapRenderClipFlag_49F6D0(1)
 	c.r.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, 6060) = uint32(2 * sz.X * sz.Y)
-	*memmap.PtrUint32(0x973F18, 7696) = 1
+	*memmap.PtrUint32(0x973F18, legacy.FloorPixelByteShiftOffset_975D28) = 1
 	legacy.SetViewportClipBounds_430B50(0, 0, noxDefaultWidth-1, noxDefaultHeight-1)
 	return nil
 }
@@ -401,13 +401,13 @@ func nox_xxx_loadDefColor_4A94A0() {
 }
 
 func (c *Client) nox_video_initFloorBuffer_430BA0(sz image.Point) error {
-	nox_xxx___cfltcvt_init_430CC0()
+	initFloorPixelByteShift_430CC0()
 	c.allocateFloorBuffer_430DB0(sz.X, sz.Y)
 	return nil
 }
 
-func nox_xxx___cfltcvt_init_430CC0() {
-	*memmap.PtrUint32(0x973F18, 7696) = 1
+func initFloorPixelByteShift_430CC0() {
+	*memmap.PtrUint32(0x973F18, legacy.FloorPixelByteShiftOffset_975D28) = 1
 }
 
 func initCircleSectorRenderer_4AE520() {

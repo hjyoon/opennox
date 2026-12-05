@@ -285,7 +285,7 @@ func thingReadEdgeNative411850(f *binfile.MemFile, scratch unsafe.Pointer) int32
 		return 0
 	}
 	thingEdgeBytes411850(i, 28698, 1)[0] = b
-	thingEdgeStore16411850(i, 28690, 0)
+	thingEdgeStore16411850(i, floorEdgeImageBaseIndexOffset_86240E, 0)
 	c := s.u8()
 	if !s.ok {
 		return 0
@@ -306,7 +306,7 @@ func thingReadEdgeNative411850(f *binfile.MemFile, scratch unsafe.Pointer) int32
 	}
 	thingEdgeBytes411850(i, 28696, 1)[0] = e
 	thingEdgeStore16411850(i, 28688, uint16(2*(uint32(d)+uint32(e))))
-	thingEdgeStore32411850(i, 28676, 0)
+	thingEdgeStore32411850(i, floorEdgeImageRefsOffset_862400, 0)
 	*thingEdgeImageCell411850(i) = nil
 	for j := 0; j < 2*int(b)*(int(d)+int(e)); j++ {
 		ref := s.u32()

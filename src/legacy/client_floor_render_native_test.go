@@ -134,12 +134,12 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		tile := &floorTileStorage.definitions[i]
 		tile.ImageReferences, tile.ImageIndexOffset, tile.SolidColor, tile.TextureFlags = unsafe.Pointer(handle), 0, color, 0
 	}
-	floorTileDraw, floorEdgeDraw, *shift = SolidFloorTileDrawAddress_481770(), Get_nox_xxx_drawNoEdges_4818F0(), 1
+	floorTileDraw, floorEdgeDraw, *shift = SolidFloorTileDrawAddress_481770(), NoFloorEdgeDrawAddress_4818F0(), 1
 	for row := range floorGridStep {
 		width := 1 + 2*min(row, floorGridStep-1-row)
 		x := floorGridStep/2 - min(row, floorGridStep-1-row)
-		*memmap.PtrUint32(0x973CE0, floorTileRowTableBytes+4*uintptr(row)) = uint32(x)
-		*memmap.PtrUint32(0x973CE0, 2*floorTileRowTableBytes+4*uintptr(row)) = uint32(width)
+		*memmap.PtrUint32(0x973CE0, 0x973DA0-0x973CE0+4*uintptr(row)) = uint32(x)
+		*memmap.PtrUint32(0x973CE0, 0x973E60-0x973CE0+4*uintptr(row)) = uint32(width)
 	}
 
 	view := func(x, y int) *noxrender.Viewport {

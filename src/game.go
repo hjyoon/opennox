@@ -564,7 +564,7 @@ func initGameSession435CC0() error {
 		return errors.New("nox_xxx_loadReflSheild_499360 failed")
 	}
 
-	c.nox_xxx_initSight_485F80()
+	c.initFloorRasterTables_485F80()
 	c.Sight.Init(nox_win_width, nox_win_height)
 
 	c.InitDrawableLists()

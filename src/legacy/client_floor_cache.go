@@ -11,6 +11,11 @@ import (
 
 const floorGridStep = 46
 
+const (
+	drawnFloorTileFlagsOffset_85B4E0 = 0x85B4E0 - 0x85B3FC // GAME.EXE 00481EA8 marks the tile drawn.
+	drawnFloorEdgeFlagsOffset_83C8E0 = 0x83C8E0 - 0x5D4594 // GAME.EXE 00481966 marks the edge drawn.
+)
+
 type floorDrawIdentities struct {
 	texturedTile, texturedEdge, solidTile, noEdge unsafe.Pointer
 }
@@ -18,8 +23,8 @@ type floorDrawIdentities struct {
 var (
 	floorForeignTileDraw func(unsafe.Pointer, *image.Point, noxrender.ImageHandle, uint16)
 	floorForeignEdgeDraw func(unsafe.Pointer, *image.Point, *tileListNativeNode411350)
-	floorTileDraw        = Get_nox_xxx_tileDraw_4815E0()
-	floorEdgeDraw        = Get_nox_xxx_drawTexEdgesProbably_481900()
+	floorTileDraw        = TexturedFloorTileDrawAddress_4815E0()
+	floorEdgeDraw        = TexturedFloorEdgeDrawAddress_481900()
 	floorCache           floorFrameCache
 )
 
@@ -36,10 +41,10 @@ type floorFrameCache struct {
 type floorStampSpan struct{ start, end int }
 type floorPartRun struct{ first, end int }
 
-func Get_nox_xxx_tileDraw_4815E0() unsafe.Pointer             { return floorDrawIDs.texturedTile }
-func Get_nox_xxx_drawTexEdgesProbably_481900() unsafe.Pointer { return floorDrawIDs.texturedEdge }
-func Get_nox_xxx_drawNoEdges_4818F0() unsafe.Pointer          { return floorDrawIDs.noEdge }
-func SolidFloorTileDrawAddress_481770() unsafe.Pointer        { return floorDrawIDs.solidTile }
+func TexturedFloorTileDrawAddress_4815E0() unsafe.Pointer { return floorDrawIDs.texturedTile }
+func TexturedFloorEdgeDrawAddress_481900() unsafe.Pointer { return floorDrawIDs.texturedEdge }
+func NoFloorEdgeDrawAddress_4818F0() unsafe.Pointer       { return floorDrawIDs.noEdge }
+func SolidFloorTileDrawAddress_481770() unsafe.Pointer    { return floorDrawIDs.solidTile }
 
 func SetFloorTileDraw_5ACD3C(draw unsafe.Pointer) {
 	floorCache.valid = false
@@ -54,9 +59,9 @@ func SetFloorEdgeDraw_5ACD40(draw unsafe.Pointer) {
 func drawFloorEdges(pos *image.Point, edges *tileListNativeNode411350) {
 	for edge := edges; edge != nil; edge = edge.Next {
 		switch fn := floorEdgeDraw; fn {
-		case nil, Get_nox_xxx_drawNoEdges_4818F0():
+		case nil, NoFloorEdgeDrawAddress_4818F0():
 			return
-		case Get_nox_xxx_drawTexEdgesProbably_481900():
+		case TexturedFloorEdgeDrawAddress_481900():
 			drawTexturedFloorEdge(pos, edge)
 		default:
 			floorForeignEdgeDraw(fn, pos, edge)
@@ -79,7 +84,7 @@ func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edge
 	switch fn := floorTileDraw; fn {
 	case nil:
 		return
-	case Get_nox_xxx_tileDraw_4815E0():
+	case TexturedFloorTileDrawAddress_4815E0():
 		if !drawTexturedFloorTile(pos, handle) {
 			floorCache.complete = false
 		}
@@ -88,7 +93,7 @@ func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edge
 	default:
 		floorForeignTileDraw(fn, pos, handle, tileIndex)
 	}
-	*memmap.PtrUint32(0x85B3FC, 228+4*uintptr(tileIndex)) = 1
+	*memmap.PtrUint32(0x85B3FC, drawnFloorTileFlagsOffset_85B4E0+4*uintptr(tileIndex)) = 1
 	drawFloorEdges(pos, edges)
 }
 
@@ -159,8 +164,8 @@ func RedrawFloorBuffer_4826A0(vp *noxrender.Viewport) {
 	}
 	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = 0, 0
 	ResetFloorStampPass_481410()
-	clear(memmap.PtrT[[176]uint32](0x85B3FC, 228)[:])
-	clear(memmap.PtrT[[64]uint32](0x5D4594, 2523980)[:])
+	clear(memmap.PtrT[[176]uint32](0x85B3FC, drawnFloorTileFlagsOffset_85B4E0)[:])
+	clear(memmap.PtrT[[64]uint32](0x5D4594, drawnFloorEdgeFlagsOffset_83C8E0)[:])
 
 	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
 	if left < 0 || top < 0 || left >= right || top >= bottom {
@@ -184,10 +189,10 @@ func retainFloorOverlap(buf []byte, stride int, cells, old [4]int32, stepX, step
 	x := int(keepLeft-left) * floorGridStep * 2
 	dx, dy := int(stepX)*floorGridStep*2, int(stepY)*floorGridStep*stride
 	halfRows := floorGridStep / 2
-	tables := memmap.Slice(0x973CE0, 0)
+	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	var rowStarts [floorGridStep]int
 	for row := range rowStarts {
-		rowStarts[row] = int(binary.LittleEndian.Uint32(tables[floorTileRowTableBytes+4*row:])) * 2
+		rowStarts[row] = int(binary.LittleEndian.Uint32(tables[FloorTileRowStartXOffset_973DA0+4*row:])) * 2
 	}
 	var storage [worldTileCapacity]floorPartRun
 	for row := top; row < bottom; row++ {
@@ -235,15 +240,15 @@ func scrollFloorFrame(cells [4]int32) bool {
 	stepX, stepY := left-old[0], top-old[1]
 	if !floorCache.complete || stepX < -1 || stepX > 1 || stepY < -1 || stepY > 1 ||
 		right-old[2] != stepX || bottom-old[3] != stepY || left >= right || top >= bottom ||
-		(floorTileDraw != Get_nox_xxx_tileDraw_4815E0() && floorTileDraw != SolidFloorTileDrawAddress_481770()) ||
-		(floorEdgeDraw != nil && floorEdgeDraw != Get_nox_xxx_drawNoEdges_4818F0() && floorEdgeDraw != Get_nox_xxx_drawTexEdgesProbably_481900()) {
+		(floorTileDraw != TexturedFloorTileDrawAddress_4815E0() && floorTileDraw != SolidFloorTileDrawAddress_481770()) ||
+		(floorEdgeDraw != nil && floorEdgeDraw != NoFloorEdgeDrawAddress_4818F0() && floorEdgeDraw != TexturedFloorEdgeDrawAddress_481900()) {
 		return false
 	}
 	width, height := int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4), int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC)
 	stride := int(clientDisplayStorageNative.floorBufferByteStride_973CA8)
 	buf := floorTileBuffer()
 	if width != floorGridStep*(right-left+1) || height != floorGridStep*(bottom-top) ||
-		stride != int(width)*2 || len(buf) != stride*int(height) || memmap.Uint8(0x973F18, 7696) != 1 {
+		stride != int(width)*2 || len(buf) != stride*int(height) || memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28) != 1 {
 		return false
 	}
 	retainFloorOverlap(buf, stride, cells, old, stepX, stepY)

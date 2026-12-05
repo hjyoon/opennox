@@ -24,5 +24,5 @@ func nox_thing_read_edge_485D40(file *nox_memfile, scratch *C.char) C.int {
 
 //export nox_xxx_tile_486060
 func nox_xxx_tile_486060() C.int {
-	return C.int(resetFloorDisplay486060())
+	return C.int(invalidateFloorBuffer_486060())
 }

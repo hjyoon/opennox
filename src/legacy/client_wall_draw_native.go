@@ -33,5 +33,5 @@ func sub_474B40(drawable *C.nox_drawable) C.int {
 
 //export nox_xxx_drawAllMB_475810_draw_B
 func nox_xxx_drawAllMB_475810_draw_B(view *C.nox_draw_viewport_t) C.int {
-	return C.int(Nox_xxx_drawAllMB_475810_draw_B(asViewport(view)))
+	return C.int(CanDrawFloorAtViewportCenter_475A67(asViewport(view)))
 }

@@ -131,19 +131,20 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 	}
 	clientDisplayStorageNative.edgeImages[index] = unsafe.Pointer(images)
 	floorCache.valid = false
-	*memmap.PtrUint32(0x85B3FC, 28676+60*uintptr(index)) = 0
+	*memmap.PtrUint32(0x85B3FC, floorEdgeImageRefsOffset_862400+floorEdgeDefinitionSizePE32*uintptr(index)) = 0
 	return 1
 }
 
-func resetFloorDisplay486060() uint32 {
+func invalidateFloorBuffer_486060() uint32 {
 	SetFloorBufferDirty_6F7A78(1)
-	stride := 45 * clientDisplayStorageNative.floorBufferByteStride_973CA8
-	*memmap.PtrUint32(0x973CE0, 376) = stride + uint32(46)<<memmap.Uint8(0x973F18, 7696)
-	return stride
+	lastRowByteOffset := (floorTileRows - 1) * clientDisplayStorageNative.floorBufferByteStride_973CA8
+	pixelByteShift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
+	*memmap.PtrUint32(FloorTileRowTablesBase_973CE0, floorTileEndByteOffset_973E58) = lastRowByteOffset + uint32(floorTileRows)<<pixelByteShift
+	return lastRowByteOffset
 }
 
-func Nox_xxx_tile_486060() {
-	resetFloorDisplay486060()
+func InvalidateFloorBuffer_486060() {
+	invalidateFloorBuffer_486060()
 }
 
 func freeFloorTileImages() {
@@ -172,7 +173,7 @@ func freeFloorEdgeImages() {
 			freeDrawMemory(*images)
 			*images = nil
 		}
-		thingEdgeStore32411850(uint32(i), 28676, 0)
+		thingEdgeStore32411850(uint32(i), floorEdgeImageRefsOffset_862400, 0)
 	}
 }
 

@@ -361,7 +361,7 @@ func loadClientMap_4AC2B0(path string) error {
 	legacy.RefreshQuitMenuColors_445FF0()
 	legacy.ClearRankObjectiveCarriers_470680()
 	legacy.RefreshPlayerSpriteColors_461520()
-	legacy.Nox_xxx_tile_486060()
+	legacy.InvalidateFloorBuffer_486060()
 	localPlayer := noxServer.Players.ByID(int(legacy.ClientPlayerNetCode()))
 	localPlayer.ResetPolygonTracking_422140()
 	if noxflags.HasGame(noxflags.GameHost) {

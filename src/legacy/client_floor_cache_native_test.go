@@ -67,7 +67,7 @@ func TestFloorEdgeCallbackUsesTypedNativePointers(t *testing.T) {
 	if got := cfixture.FloorEdgeCallbackCalls(); got != 2 {
 		t.Fatalf("two typed native edge callbacks in list order, got %d", got)
 	}
-	SetFloorEdgeDraw_5ACD40(Get_nox_xxx_drawNoEdges_4818F0())
+	SetFloorEdgeDraw_5ACD40(NoFloorEdgeDrawAddress_4818F0())
 	if got := cfixture.FloorEdgeCallbackCalls(); got != 0 {
 		t.Fatalf("draw-no-edges callback count = %d, want 0", got)
 	}

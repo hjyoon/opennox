@@ -66,8 +66,8 @@ func TestFloorRGB555ShadingMatchesLegacyChannels(t *testing.T) {
 
 func TestFloorLightRampFollowsCurrentEndpoints(t *testing.T) {
 	var c Client
-	for i := range c.tiles.lightStepTable_8529A0 {
-		c.tiles.lightStepTable_8529A0[i] = (i - 255) * 11
+	for i := range c.tiles.floorLightChannelSteps_8529A0 {
+		c.tiles.floorLightChannelSteps_8529A0[i] = (i - 255) * 11
 	}
 	const col, row = 6, 8
 	ambient := noxrender.RGB{R: 40 << 16, G: 80 << 16, B: 120 << 16}
@@ -128,8 +128,8 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 	for i, light := range []noxrender.RGB{{R: 64, G: 192, B: 104}, {R: 160, G: 48, B: 228}, {R: 100, G: 216, B: 60}} {
 		c.tiles.floorLightRamps_84EB20[i].colors[row] = noxrender.RGB{R: light.R << 8, G: light.G << 8, B: light.B << 8}
 	}
-	for i := range c.tiles.lightStepTable_8529A0 {
-		c.tiles.lightStepTable_8529A0[i] = (i - 255) * 11
+	for i := range c.tiles.floorLightChannelSteps_8529A0 {
+		c.tiles.floorLightChannelSteps_8529A0[i] = (i - 255) * 11
 	}
 
 	for _, tc := range []struct {
@@ -182,15 +182,15 @@ func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
 	engine := noxflags.GetEngine()
 	disableMMX := memmap.PtrUint32(0x5D4594, disableMMXOffset_699164)
 	savedMMX := *disableMMX
-	sightTables := memmap.Slice(0x973CE0, 0)
-	savedSightTables := slices.Clone(sightTables)
+	floorRowTables := memmap.Slice(0x973CE0, 0)
+	savedFloorRowTables := slices.Clone(floorRowTables)
 	x, y := legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC()
 	dx, dy := legacy.FloorBufferWrapX_973CC8(), legacy.FloorBufferWrapY_973CCC()
 	t.Cleanup(func() {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(engine)
 		*disableMMX = savedMMX
-		copy(sightTables, savedSightTables)
+		copy(floorRowTables, savedFloorRowTables)
 		legacy.SetFloorBufferWorldX_973CB8(x)
 		legacy.SetFloorBufferWorldY_973CBC(y)
 		legacy.SetFloorBufferWrapX_973CC8(dx)
@@ -199,7 +199,7 @@ func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
 	noxflags.UnsetEngine(noxflags.EngineNoSoftLights)
 
 	var c Client
-	c.nox_xxx_initSight_485F80()
+	c.initFloorRasterTables_485F80()
 	// RGB grid at (1135, 866) in the original arena lighting fixture.
 	pos := image.Pt(1135, 866)
 	c.tiles.lightGridOriginX_85B7C8, c.tiles.lightGridOriginY_85B7CC = 725, 633

@@ -65,12 +65,12 @@ type clientTileData struct {
 	floorBufferPixelHeight_973CAC int
 	floorBufferByteStride_973CA8  int
 
-	lightGrid_853BC0       [lightGridW][lightGridH]noxrender.RGB
-	ambientLight           [lightGridH]noxrender.RGB
-	dirtyLightCols         [lightGridW]bool
-	floorLightRamps_84EB20 [lightGridW]floorLightRamp
-	lightsOutBuf           []uint32
-	lightStepTable_8529A0  [512]int
+	lightGrid_853BC0              [lightGridW][lightGridH]noxrender.RGB
+	ambientLight                  [lightGridH]noxrender.RGB
+	dirtyLightCols                [lightGridW]bool
+	floorLightRamps_84EB20        [lightGridW]floorLightRamp
+	lightsOutBuf                  []uint32
+	floorLightChannelSteps_8529A0 [512]int
 }
 
 func (t *clientTileData) resetLightGrid(ambient noxrender.RGB) {
@@ -390,34 +390,34 @@ func (c *Client) SampleWorldLight_469920(p image.Point) []uint32 {
 	return dst
 }
 
-func (c *Client) updateFloorLightRamp(p image.Point) {
-	c1 := c.tiles.lightGrid_853BC0[p.X][p.Y+0]
-	c2 := c.tiles.lightGrid_853BC0[p.X][p.Y+1]
-	ramp := &c.tiles.floorLightRamps_84EB20[p.X]
-	ramp.row = p.Y
+func (c *Client) updateFloorLightRamp(cell image.Point) {
+	topLight := c.tiles.lightGrid_853BC0[cell.X][cell.Y]
+	bottomLight := c.tiles.lightGrid_853BC0[cell.X][cell.Y+1]
+	ramp := &c.tiles.floorLightRamps_84EB20[cell.X]
+	ramp.row = cell.Y
 	// The endpoints fully determine the ramp. Keep matching ramps when
 	// moving to another grid row or starting the next frame.
-	if ramp.valid && ramp.top == c1 && ramp.bottom == c2 {
+	if ramp.valid && ramp.top == topLight && ramp.bottom == bottomLight {
 		return
 	}
-	ramp.top, ramp.bottom, ramp.valid = c1, c2, true
-	c1r := c1.R >> 8
-	c1g := c1.G >> 8
-	c1b := c1.B >> 8
+	ramp.top, ramp.bottom, ramp.valid = topLight, bottomLight, true
+	red := topLight.R >> 8
+	green := topLight.G >> 8
+	blue := topLight.B >> 8
 
-	c2r := c2.R >> 8
-	c2g := c2.G >> 8
-	c2b := c2.B >> 8
+	bottomRed := bottomLight.R >> 8
+	bottomGreen := bottomLight.G >> 8
+	bottomBlue := bottomLight.B >> 8
 
-	dcr := c.tiles.lightStepTable_8529A0[255+(c2r-c1r)>>8]
-	dcg := c.tiles.lightStepTable_8529A0[255+(c2g-c1g)>>8]
-	dcb := c.tiles.lightStepTable_8529A0[255+(c2b-c1b)>>8]
+	redStep := c.tiles.floorLightChannelSteps_8529A0[255+(bottomRed-red)>>8]
+	greenStep := c.tiles.floorLightChannelSteps_8529A0[255+(bottomGreen-green)>>8]
+	blueStep := c.tiles.floorLightChannelSteps_8529A0[255+(bottomBlue-blue)>>8]
 
-	for i := 0; i < lightGrid; i++ {
-		ramp.colors[i] = noxrender.RGB{R: c1r, G: c1g, B: c1b}
-		c1r += dcr
-		c1g += dcg
-		c1b += dcb
+	for row := 0; row < lightGrid; row++ {
+		ramp.colors[row] = noxrender.RGB{R: red, G: green, B: blue}
+		red += redStep
+		green += greenStep
+		blue += blueStep
 	}
 }
 
@@ -442,39 +442,41 @@ func nox_xxx_setupSomeVideo_47FEF0() {
 	*memmap.PtrUint32(0x5D4594, 2598180) = 3
 }
 
-func (c *Client) nox_xxx_initSight_485F80() {
-	square := 0
-	index := 0
-	squareStep := 1
-	for i := common.GridStep; i > 0; i-- {
-		*memmap.PtrUint32(0x973CE0, 0+4*uintptr(index)) = uint32(square)
-		*memmap.PtrUint32(0x973CE0, 192+4*uintptr(index)) = uint32(i)
-		*memmap.PtrUint32(0x973CE0, 384+4*uintptr(index)) = uint32(squareStep)
-		square += squareStep
-		index++
-		squareStep += 2
+// initFloorRasterTables_485F80 builds the diamond scanlines and the light interpolation table.
+func (c *Client) initFloorRasterTables_485F80() {
+	const tileRows = 2 * common.GridStep
+	sourceStarts := memmap.PtrT[[tileRows]uint32](legacy.FloorTileRowTablesBase_973CE0, legacy.FloorTileRowSourceStartsOffset_973CE0)
+	rowStarts := memmap.PtrT[[tileRows]uint32](legacy.FloorTileRowTablesBase_973CE0, legacy.FloorTileRowStartXOffset_973DA0)
+	rowWidths := memmap.PtrT[[tileRows]uint32](legacy.FloorTileRowTablesBase_973CE0, legacy.FloorTileRowWidthOffset_973E60)
+
+	sourcePixelOffset := 0
+	tileRow := 0
+	rowPixelCount := 1
+	for rowStartX := common.GridStep; rowStartX > 0; rowStartX-- {
+		sourceStarts[tileRow] = uint32(sourcePixelOffset)
+		rowStarts[tileRow] = uint32(rowStartX)
+		rowWidths[tileRow] = uint32(rowPixelCount)
+		sourcePixelOffset += rowPixelCount
+		tileRow++
+		rowPixelCount += 2
 	}
-	if index < 2*common.GridStep {
-		descendingStep := 91 - 2*index
-		distance := index - 22
-		addressOffset := 4 * index
-		for entriesLeft := 2*common.GridStep - index; entriesLeft != 0; entriesLeft-- {
-			*memmap.PtrUint32(0x973CE0, 0+uintptr(addressOffset)) = uint32(square)
-			*memmap.PtrUint32(0x973CE0, 192+uintptr(addressOffset)) = uint32(distance)
-			*memmap.PtrUint32(0x973CE0, 384+uintptr(addressOffset)) = uint32(descendingStep)
-			square += descendingStep
-			distance++
-			descendingStep -= 2
-			addressOffset += 4
-		}
+	rowPixelCount = 91 - 2*tileRow
+	rowStartX := tileRow - 22
+	for ; tileRow < tileRows; tileRow++ {
+		sourceStarts[tileRow] = uint32(sourcePixelOffset)
+		rowStarts[tileRow] = uint32(rowStartX)
+		rowWidths[tileRow] = uint32(rowPixelCount)
+		sourcePixelOffset += rowPixelCount
+		rowStartX++
+		rowPixelCount -= 2
 	}
 
 	for i := 0; i < 253; i++ {
-		c.tiles.lightStepTable_8529A0[i] = ((i - 253) * 256) / 22
+		c.tiles.floorLightChannelSteps_8529A0[i] = ((i - 253) * 256) / 22
 	}
-	c.tiles.lightStepTable_8529A0[256] = 0
+	c.tiles.floorLightChannelSteps_8529A0[256] = 0
 	for i := 0; i < 256; i++ {
-		c.tiles.lightStepTable_8529A0[255+i] = (i * 256) / 22
+		c.tiles.floorLightChannelSteps_8529A0[255+i] = (i * 256) / 22
 	}
 	for i := range c.tiles.floorLightRamps_84EB20 {
 		c.tiles.floorLightRamps_84EB20[i].valid = false
@@ -525,11 +527,11 @@ func (c *Client) releaseFloorBuffer_430EC0() {
 
 func selectFloorDrawFunctions_481420() {
 	if nox_client_texturedFloors_154956 {
-		legacy.SetFloorTileDraw_5ACD3C(legacy.Get_nox_xxx_tileDraw_4815E0())
-		legacy.SetFloorEdgeDraw_5ACD40(legacy.Get_nox_xxx_drawTexEdgesProbably_481900())
+		legacy.SetFloorTileDraw_5ACD3C(legacy.TexturedFloorTileDrawAddress_4815E0())
+		legacy.SetFloorEdgeDraw_5ACD40(legacy.TexturedFloorEdgeDrawAddress_481900())
 	} else {
 		legacy.SetFloorTileDraw_5ACD3C(legacy.SolidFloorTileDrawAddress_481770())
-		legacy.SetFloorEdgeDraw_5ACD40(legacy.Get_nox_xxx_drawNoEdges_4818F0())
+		legacy.SetFloorEdgeDraw_5ACD40(legacy.NoFloorEdgeDrawAddress_4818F0())
 	}
 	legacy.SetFloorBufferDirty_6F7A78(1)
 }

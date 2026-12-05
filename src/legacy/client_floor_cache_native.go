@@ -69,9 +69,9 @@ func init() {
 func nox_xxx_tileCallDrawEdges_481BF0(pos *C.int2, edges *C.nox_tile_list_node_t) {
 	for edge := edges; edge != nil; edge = edge.next {
 		switch fn := floorEdgeDraw; fn {
-		case nil, Get_nox_xxx_drawNoEdges_4818F0():
+		case nil, NoFloorEdgeDrawAddress_4818F0():
 			return
-		case Get_nox_xxx_drawTexEdgesProbably_481900():
+		case TexturedFloorEdgeDrawAddress_481900():
 			nox_xxx_drawTexEdgesProbably_481900(pos, edge)
 		default:
 			callFloorEdgeDraw(fn, pos, edge)

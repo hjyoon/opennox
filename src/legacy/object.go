@@ -286,12 +286,12 @@ func AsPoint(p unsafe.Pointer) image.Point {
 }
 
 //export nox_xxx_createAt_4DAA50
-func nox_xxx_createAt_4DAA50(cobj *nox_object_t, cowner *nox_object_t, x C.float, y C.float) {
+func nox_xxx_createAt_4DAA50(placedObject, newOwner *nox_object_t, worldX, worldY C.float) {
 	var owner server.Obj
-	if cowner != nil {
-		owner = asObjectS(cowner)
+	if newOwner != nil {
+		owner = asObjectS(newOwner)
 	}
-	GetServer().CreateObjectAt(ToObjS(cobj), owner, types.Pointf{X: float32(x), Y: float32(y)})
+	GetServer().CreateObjectAt(ToObjS(placedObject), owner, types.Pointf{X: float32(worldX), Y: float32(worldY)})
 }
 
 //export nox_xxx_objectFreeMem_4E38A0

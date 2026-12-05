@@ -102,7 +102,7 @@ type Server struct {
 	console.Printer
 	handle     uintptr
 	sm         *strman.StringManager
-	frame      uint32
+	frame      uint32 // GAME.EXE 0084EA04. Object placement reads it for both frame fields.
 	tickRate   uint32
 	rateNext   time.Duration
 	updateFunc func() bool

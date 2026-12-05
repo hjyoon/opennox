@@ -43,35 +43,35 @@ type serverObjTypes struct {
 	pickupSoundTable audEventPickupSoundTable5367B0
 
 	fast struct {
-		frog          int
-		rat           int
-		fishSmall     int
-		fishBig       int
-		plant         int
-		polyp         int
-		wisp          int
-		mimic         int
-		ball          int
-		crown         int
-		npc           int
-		bomber        int
-		glyph         int
-		silverKey     int
-		gold          int
-		goldPile      int
-		goldChest     int
-		pixie         int
-		throwingStone uint32
-		impShot       uint32
-		arrowBolt     uint32
-		moonglow      int
-		hecubah       int
-		necrom        int
-		zombie        int
-		zombieVile    int
-		magic         int
-		deathBall     int
-		flag          int
+		frog                           int
+		rat                            int
+		fishSmall                      int
+		fishBig                        int
+		plant                          int
+		polyp                          int
+		wisp                           int
+		mimic                          int
+		ball                           int
+		crown                          int
+		npc                            int
+		bomber                         int
+		glyph                          int
+		silverKey                      int
+		goldTypeIndex_750714           int
+		questGoldPileTypeIndex_750718  int
+		questGoldChestTypeIndex_75071C int
+		pixie                          int
+		throwingStone                  uint32
+		impShot                        uint32
+		arrowBolt                      uint32
+		moonglow                       int
+		hecubah                        int
+		necrom                         int
+		zombie                         int
+		zombieVile                     int
+		magic                          int
+		deathBall                      int
+		flag                           int
 
 		// GAME.EXE 00534A10/00534A40 own independent DWORD caches. The
 		// Zombie slot alone gates initialization of both zombie identities.
@@ -265,16 +265,23 @@ func (s *serverObjTypes) SilverKeyID() int {
 	return s.cacheObjectTypeID(&s.fast.silverKey, "SilverKey")
 }
 
+// GoldID uses the three type indices cached at GAME.EXE 004DAA50.
+// A zero Gold index triggers all three lookups, even if a Quest type is cached.
 func (s *serverObjTypes) GoldID() int {
-	return s.cacheObjectTypeID(&s.fast.gold, "Gold")
+	if s.fast.goldTypeIndex_750714 == 0 {
+		s.fast.goldTypeIndex_750714 = s.IndByID("Gold")
+		s.fast.questGoldPileTypeIndex_750718 = s.IndByID("QuestGoldPile")
+		s.fast.questGoldChestTypeIndex_75071C = s.IndByID("QuestGoldChest")
+	}
+	return s.fast.goldTypeIndex_750714
 }
 
 func (s *serverObjTypes) GoldPileID() int {
-	return s.cacheObjectTypeID(&s.fast.goldPile, "QuestGoldPile")
+	return s.cacheObjectTypeID(&s.fast.questGoldPileTypeIndex_750718, "QuestGoldPile")
 }
 
 func (s *serverObjTypes) GoldChestID() int {
-	return s.cacheObjectTypeID(&s.fast.goldChest, "QuestGoldChest")
+	return s.cacheObjectTypeID(&s.fast.questGoldChestTypeIndex_75071C, "QuestGoldChest")
 }
 
 func (s *serverObjTypes) PixieID() int {

@@ -563,17 +563,19 @@ func (s *serverObjects) QueueAction(fnc func()) {
 	s.PendingActions = append(s.PendingActions, fnc)
 }
 
+// ObjectsClearPending merges pending objects directly into the world list.
+// GAME.EXE 004DB030 (PE32 offset 0xDB030) uses this link-only path during map generation.
 func (s *serverObjects) ObjectsClearPending() {
-	var next *Object
-	for it := s.Pending; it != nil; it = next {
-		next = it.ObjNext
-		it.ObjFlags &^= object.FlagPending
-		if s.List != nil {
-			s.List.ObjPrev = it
+	for pendingObject := s.Pending; pendingObject != nil; {
+		nextPendingObject := pendingObject.ObjNext
+		pendingObject.ObjFlags &^= object.FlagPending
+		if previousWorldHead := s.List; previousWorldHead != nil {
+			previousWorldHead.ObjPrev = pendingObject
 		}
-		it.ObjNext = s.List
-		it.ObjPrev = nil
-		s.List = it
+		pendingObject.ObjNext = s.List
+		pendingObject.ObjPrev = nil
+		s.List = pendingObject
+		pendingObject = nextPendingObject
 	}
 	s.Pending = nil
 }

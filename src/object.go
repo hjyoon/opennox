@@ -252,44 +252,50 @@ func (s *Server) unlinkObjectLists_4DAE50(obj *server.Object) {
 	}
 }
 
-func (s *Server) CreateObjectAt(objectRef server.Obj, owner server.Obj, pos types.Pointf) {
-	obj := server.ToObject(objectRef)
-	if obj.Flags().HasAny(object.FlagActive | object.FlagDestroyed) {
+// CreateObjectAt queues a placed object at GAME.EXE 004DAA50 (PE32 offset 0xDAA50).
+func (s *Server) CreateObjectAt(objectRef, ownerRef server.Obj, position types.Pointf) {
+	const (
+		placementFlagsMask_4DAA9C = object.Flags(0x35E9FEDB)
+		noncollidingOnlineItems   = object.ClassFood | object.ClassInfoBook | object.ClassWand | object.ClassWeapon | object.ClassArmor
+	)
+	goldTypeIndex := s.Types.GoldID()
+	placedObject := server.ToObject(objectRef)
+	if placedObject.Flags().HasAny(object.FlagActive | object.FlagDestroyed) {
 		return
 	}
-	obj.ObjFlags &= 0x35E9FEDB
-	obj.PreviousPosition = pos
-	obj.WorldPosition = pos
-	obj.NextPosition = pos
-	obj.ReferencePos = pos
-	obj.UpdateColliderAtCurrentPosition_4E7290()
-	if obj.Class().HasAny(object.MaskUnits) {
-		legacy.InitObjectFriendList_4E7F10(obj)
+	placedObject.ObjFlags &= placementFlagsMask_4DAA9C
+	placedObject.PreviousPosition = position
+	placedObject.WorldPosition = position
+	placedObject.NextPosition = position
+	placedObject.ReferencePos = position
+	placedObject.UpdateColliderAtCurrentPosition_4E7290()
+	if placedObject.Class().HasAny(object.MaskUnits) {
+		legacy.InitObjectFriendList_4E7F10(placedObject)
 	}
-	if owner != nil {
-		obj.SetOwner(server.ToObject(owner))
+	if newOwner := server.ToObject(ownerRef); newOwner != nil {
+		s.ObjSetOwner(newOwner, placedObject)
 	}
-	obj.HorizontalVelocity = types.Pointf{}
-	obj.MovementForce = types.Pointf{}
-	obj.ObjFlags |= object.FlagActive
-	obj.LifetimeStartFrame = s.Frame()
-	obj.StateFrame = s.Frame()
-	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && !obj.Class().Has(object.ClassMissile) &&
-		(int(obj.TypeInd) == s.Types.GoldID() ||
-			obj.Class().HasAny(object.ClassFood|object.ClassInfoBook|object.ClassWand|object.ClassWeapon|object.ClassArmor)) {
-		obj.ObjFlags |= object.FlagNoCollide
+	placedObject.HorizontalVelocity = types.Pointf{}
+	placedObject.MovementForce = types.Pointf{}
+	placedObject.ObjFlags |= object.FlagActive
+	placedObject.StateFrame = s.Frame()
+	placedObject.LifetimeStartFrame = s.Frame()
+	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) &&
+		(int(placedObject.TypeInd) == goldTypeIndex || placedObject.Class().HasAny(noncollidingOnlineItems)) &&
+		!placedObject.Class().Has(object.ClassMissile) {
+		placedObject.ObjFlags |= object.FlagNoCollide
 	}
-	obj.ObjNext = s.Objs.Pending
-	obj.ObjPrev = nil
-	if s.Objs.Pending != nil {
-		s.Objs.Pending.ObjPrev = obj
+	placedObject.ObjPrev = nil
+	placedObject.ObjNext = s.Objs.Pending
+	if previousPendingHead := s.Objs.Pending; previousPendingHead != nil {
+		previousPendingHead.ObjPrev = placedObject
 	}
-	s.Objs.Pending = obj
-	obj.ObjFlags |= object.FlagPending
-	if obj.TeamVal.ID != 0 && (!obj.Class().Has(object.ClassFlag) || memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) >= 0) {
-		if noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-			legacy.Nox_xxx_createAtImpl_4191D0(obj.TeamVal.ID, obj.TeamPtr(), 0, int(obj.NetCode), 0)
-		}
+	s.Objs.Pending = placedObject
+	placedObject.ObjFlags |= object.FlagPending
+	if teamID := placedObject.TeamVal.ID; teamID != 0 &&
+		(!placedObject.Class().Has(object.ClassFlag) || memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) >= 0) &&
+		(noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGamePlay(noxflags.GameplayUseTeams)) {
+		legacy.Nox_xxx_createAtImpl_4191D0(teamID, placedObject.TeamPtr(), 0, int(placedObject.NetCode), 0)
 	}
 }
 

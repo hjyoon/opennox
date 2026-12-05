@@ -12,6 +12,15 @@ import (
 
 const equipmentWeaponClasses = object.ClassWeapon | object.ClassWand | object.ClassFlag
 
+// GAME.EXE 004D82F0 (PE32 file offset 0xD82F0) reports the holder's appearance.
+const (
+	equipmentAppearanceHolderNetCodeOffset = 0x01 // 004D833A and 004D840E
+	equipmentAppearanceTypeMaskOffset      = 0x03 // 004D8355 and 004D8429
+	equipmentAppearanceModifierOffset      = 0x07 // 004D8366 and 004D843A
+	equipmentAppearancePlainSize           = 7    // 004D83C7 and 004D849B
+	equipmentAppearanceModifiedSize        = 11   // 004D8386 and 004D845A
+)
+
 func sendEquipmentPacket(recipient int32, data []byte, remove int32) int32 {
 	return int32(Nox_xxx_netSendPacket_4E5030(int(recipient), data, nil, int(remove), 1))
 }
@@ -22,47 +31,47 @@ func reportEquipmentCharges4D82B0(recipient int32, item *server.Object, current,
 	return sendEquipmentPacket(recipient, payload[:], 0)
 }
 
-func reportEquipmentAppearance4D82F0(recipient int32, item *server.Object) uintptr {
-	class := item.Class()
-	weapon := class.HasAny(equipmentWeaponClasses)
-	if !weapon && !class.Has(object.ClassArmor) {
+func reportEquipmentAppearance_4D82F0(recipient int32, item *server.Object) uintptr {
+	itemClass := item.Class()
+	isWeapon := itemClass.HasAny(equipmentWeaponClasses)
+	if !isWeapon && !itemClass.Has(object.ClassArmor) {
 		return uintptr(unsafe.Pointer(item))
 	}
-	attrs := item.InitDataModifier()
-	modified := attrs != nil && attrs.HasModifiers()
+	modifierAttributes := item.InitDataModifier()
+	hasModifiers := modifierAttributes != nil && modifierAttributes.HasModifiers()
 	holder := item.InvHolder
-	code := uint16(holder.NetCode)
+	holderNetCode := uint16(holder.NetCode)
 	if holder.Class().Has(object.ClassPlayer) {
-		code |= 0x8000
+		holderNetCode |= 0x8000 // 004D8347 marks the holder as a player.
 	}
 
-	var payload [11]byte
-	binary.LittleEndian.PutUint16(payload[1:], code)
-	var flags uint32
-	if weapon {
-		payload[0] = byte(netmsg.MSG_REPORT_MUNDANE_WEAPON_EQUIP)
-		if modified {
-			payload[0] = byte(netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP)
+	var packet [equipmentAppearanceModifiedSize]byte
+	binary.LittleEndian.PutUint16(packet[equipmentAppearanceHolderNetCodeOffset:], holderNetCode)
+	var equipmentTypeMask uint32
+	if isWeapon {
+		packet[0] = byte(netmsg.MSG_REPORT_MUNDANE_WEAPON_EQUIP)
+		if hasModifiers {
+			packet[0] = byte(netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP)
 		}
-		flags = uint32(equipmentWeaponFlags(item))
+		equipmentTypeMask = equipmentWeaponFlags(item)
 	} else {
-		payload[0] = byte(netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP)
-		if modified {
-			payload[0] = byte(netmsg.MSG_REPORT_MODIFIABLE_ARMOR_EQUIP)
+		packet[0] = byte(netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP)
+		if hasModifiers {
+			packet[0] = byte(netmsg.MSG_REPORT_MODIFIABLE_ARMOR_EQUIP)
 		}
-		flags = uint32(equipmentArmorFlags(item))
+		equipmentTypeMask = equipmentArmorFlags(item)
 	}
-	binary.LittleEndian.PutUint32(payload[3:], flags)
-	if !modified {
-		return uintptr(sendEquipmentPacket(recipient, payload[:7], 0))
+	binary.LittleEndian.PutUint32(packet[equipmentAppearanceTypeMaskOffset:], equipmentTypeMask)
+	if !hasModifiers {
+		return uintptr(sendEquipmentPacket(recipient, packet[:equipmentAppearancePlainSize], 0))
 	}
-	for i, modifier := range attrs.Modifiers {
-		payload[7+i] = 0xff
+	for slot, modifier := range modifierAttributes.Modifiers {
+		packet[equipmentAppearanceModifierOffset+slot] = 0xff
 		if modifier != nil {
-			payload[7+i] = byte(modifier.Index())
+			packet[equipmentAppearanceModifierOffset+slot] = byte(modifier.Index())
 		}
 	}
-	return uintptr(sendEquipmentPacket(recipient, payload[:], 0))
+	return uintptr(sendEquipmentPacket(recipient, packet[:], 0))
 }
 
 func reportEquipmentDequip4D84C0(recipient int32, item *server.Object) uintptr {
@@ -91,7 +100,7 @@ func reportEquipmentEquip4D8540(recipient int32, item *server.Object, notifyAll 
 	binary.LittleEndian.PutUint16(payload[1:], uint16(server.ObjectNetCode(item)))
 	sendEquipmentPacket(recipient, payload[:], 0)
 	if notifyAll != 0 {
-		return reportEquipmentAppearance4D82F0(255, item)
+		return reportEquipmentAppearance_4D82F0(255, item)
 	}
 	return 0
 }
@@ -117,7 +126,7 @@ func reportNPCEquipment4D93A0(recipient int32, unit *server.Object) uintptr {
 	result := uintptr(sendEquipmentPacket(recipient, payload[:], 1))
 	for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
 		if item.Flags().Has(object.FlagEquipped) {
-			result = reportEquipmentAppearance4D82F0(recipient, item)
+			result = reportEquipmentAppearance_4D82F0(recipient, item)
 		}
 	}
 	return result

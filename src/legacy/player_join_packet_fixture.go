@@ -35,8 +35,8 @@ func callJoinInventoryC(index int32, player *server.Player) {
 }
 
 func swapJoinFlagTypeC(value uint32) uint32 {
-	old := legacyWords.playerJoinFlagType_752020
-	legacyWords.playerJoinFlagType_752020 = C.uint32_t(value)
+	old := legacyWords.joinInventoryFlagTypeID_752020
+	legacyWords.joinInventoryFlagTypeID_752020 = C.uint32_t(value)
 	return uint32(old)
 }
 

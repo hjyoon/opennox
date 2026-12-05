@@ -163,8 +163,8 @@ func (obj *Object) observeClear() {
 	}
 }
 
-func nox_xxx_netNewPlayerMakePacket_4DDA90(buf []byte, pl *server.Player) {
-	pl.EncodeNewPlayerPacket(buf[:129])
+func encodeNewPlayerAnnouncement_4DDA90(packet []byte, player *server.Player) {
+	player.EncodeNewPlayerPacket(packet[:server.NewPlayerPacketSize])
 }
 
 // GAME.EXE 004DD8DC selects stored settings when 00459D70 returns 2 for a nil options window.
@@ -354,9 +354,9 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	if pl.Index() == server.HostPlayerIndex {
 		s.Players.SetHost(pl, punit)
 	}
-	var newPlayerPacket [132]byte
-	nox_xxx_netNewPlayerMakePacket_4DDA90(newPlayerPacket[:], pl)
-	s.QueueUnsequencedImportantPacket_4E5420(int(playerIndex)|server.ImportantExcludeRecipient, newPlayerPacket[:129], nil, 0)
+	var announcement [server.NewPlayerPacketBufferSize]byte
+	encodeNewPlayerAnnouncement_4DDA90(announcement[:], pl)
+	s.QueueUnsequencedImportantPacket_4E5420(int(playerIndex)|server.ImportantExcludeRecipient, announcement[:server.NewPlayerPacketSize], nil, 0)
 	pl.JoinPhase = server.PlayerJoinPending
 	if false && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.TrackStatsPlayer_425F10(pl)

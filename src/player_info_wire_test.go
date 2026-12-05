@@ -85,11 +85,11 @@ func TestPlayerOptsUsesPackedPlayerInfoWire(t *testing.T) {
 }
 
 func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
-	field2140 := int32(-2345)
+	deathCount := int32(-2345)
 	pl := &server.Player{
 		NetCodeVal:    0x9234,
 		Lessons:       -1234,
-		DeathCount:    uint32(field2140),
+		DeathCount:    uint32(deathCount),
 		ArmorEquip:    0x11223344,
 		WeaponEquip:   0x55667788,
 		TreasureCount: 0x1aa,
@@ -103,7 +103,7 @@ func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
 	for i := range packet {
 		packet[i] = 0xcc
 	}
-	nox_xxx_netNewPlayerMakePacket_4DDA90(packet[:], pl)
+	encodeNewPlayerAnnouncement_4DDA90(packet[:], pl)
 	if packet[0] != 45 {
 		t.Fatalf("opcode = %#x, want 45", packet[0])
 	}
@@ -121,7 +121,7 @@ func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
 		t.Fatalf("lessons = %d, want -1234", got)
 	}
 	if got := int16(binary.LittleEndian.Uint16(packet[102:104])); got != -2345 {
-		t.Fatalf("field 2140 = %d, want -2345", got)
+		t.Fatalf("death count word = %d, want -2345", got)
 	}
 	if got := binary.LittleEndian.Uint32(packet[104:108]); got != 0x11223344 {
 		t.Fatalf("armor = %#x, want 0x11223344", got)

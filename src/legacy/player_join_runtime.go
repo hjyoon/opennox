@@ -45,7 +45,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 	unit := player.PlayerUnit
 	setImportantRecipientMaskC(importantRecipientMaskC() | (uint32(1) << (uint32(index) & 31)))
 	position := unit.PosVec
-	sendExistingPlayers4DE300(index)
+	sendExistingPlayerRoster_4DE300(index)
 	initializeIncomingPlayer4DDF60(player, position, unit.CallInit)
 
 	if Get_nox_server_sendMotd_108752() != 0 && noxflags.HasGame(noxflags.GameOnline) &&
@@ -124,33 +124,35 @@ func aliasTable57B920(data unsafe.Pointer) netalias.Table {
 
 func ClearObjectAliasTable_57B920(data unsafe.Pointer) { clear(aliasTable57B920(data)) }
 
+// ReportJoinInventoryAppearances_4DDE10 walks the inventory at PE32 file offset 0xDDE10.
 func ReportJoinInventoryAppearances_4DDE10(recipient int, inventoryOwner *server.Player) {
 	unit := inventoryOwner.PlayerUnit // PE32 Player +0x808, read at 004DDE15.
 	if unit == nil {
 		return
 	}
-	flagType := legacyWords.playerJoinFlagType_752020
-	if flagType == 0 {
-		flagType = legacyUint32(GetServer().S().Types.IndByID("Flag"))
-		legacyWords.playerJoinFlagType_752020 = flagType
+	flagTypeID := legacyWords.joinInventoryFlagTypeID_752020
+	if flagTypeID == 0 {
+		flagTypeID = legacyUint32(GetServer().S().Types.IndByID("Flag"))
+		legacyWords.joinInventoryFlagTypeID_752020 = flagTypeID
 	}
-	for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
-		if item.Class().Has(object.ClassInfoBook) || legacyUint32(item.TypeInd) == flagType {
-			reportEquipmentAppearance4D82F0(int32(recipient), item)
+	for inventoryItem := unit.InvFirstItem; inventoryItem != nil; inventoryItem = inventoryItem.InvNextItem {
+		if inventoryItem.Class().Has(object.ClassInfoBook) || legacyUint32(inventoryItem.TypeInd) == flagTypeID {
+			reportEquipmentAppearance_4D82F0(int32(recipient), inventoryItem)
 		}
 	}
 }
 
-func sendExistingPlayers4DE300(recipient int32) {
+// GAME.EXE 004DE300 (PE32 file offset 0xDE300) sends each roster entry and its inventory appearances.
+func sendExistingPlayerRoster_4DE300(recipient int32) {
 	players := &GetServer().S().Players
-	var packet [132]byte
+	var announcement [server.NewPlayerPacketBufferSize]byte
 	for player := players.First(); player != nil; player = players.Next(player) {
-		index := int(player.PlayerInd)
-		if index == int(recipient) || (index == server.HostPlayerIndex && noxflags.HasEngine(noxflags.EngineNoRendering)) {
+		playerIndex := int(player.PlayerInd)
+		if playerIndex == int(recipient) || (playerIndex == server.HostPlayerIndex && noxflags.HasEngine(noxflags.EngineNoRendering)) {
 			continue
 		}
-		player.EncodeNewPlayerPacket(packet[:])
-		Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:129], nil, 0, 1)
+		player.EncodeNewPlayerPacket(announcement[:])
+		Nox_xxx_netSendPacket_4E5030(int(recipient), announcement[:server.NewPlayerPacketSize], nil, 0, 1)
 		ReportJoinInventoryAppearances_4DDE10(int(recipient), player)
 	}
 }

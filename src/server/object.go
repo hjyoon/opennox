@@ -726,10 +726,10 @@ type Object struct {
 	Weight                  uint8          // 122, 488
 	WeightPadding           uint8          // PE32 +0x1E9. Between weight and carrying capacity written at 004E3508 and 004E3512.
 	CarryCapacity           uint16         // 122, 490
-	InvHolder               *Object        // 123, 492
-	InvNextItem             *Object        // 124, 496
+	InvHolder               *Object        // PE32 +0x1EC. GAME.EXE 004D832B reads the holder for the equipment report.
+	InvNextItem             *Object        // PE32 +0x1F0. GAME.EXE 004DDE70 advances the inventory scan.
 	InvPrevItem             *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
-	InvFirstItem            *Object        // 126, 504
+	InvFirstItem            *Object        // PE32 +0x1F8. GAME.EXE 004DDE40 reads the first item for the join scan.
 	ObjOwner                *Object        // 127, 508
 	OwnedNext               *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
 	OwnedFirst              *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.

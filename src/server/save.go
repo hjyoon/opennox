@@ -25,7 +25,7 @@ type SavePlayerInfo struct {
 	Shirt2Color    byte       // 12201 (+17)
 	Shoes1Color    byte       // 12202 (+18)
 	Shoes2Color    byte       // 12203 (+19)
-	NameBuf        [25]uint16 // 12204 (+20)
+	NameBuf        [25]uint16 // PE32 +0x14. GAME.EXE 00491EAB compares the selected name at 0085E3A8.
 	PlayerClassVal byte       // 12254 (+70)
 	IsFemaleVal    byte       // 12255 (+71)
 }

@@ -445,6 +445,7 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, buf)
 	}
 	{
+		// GAME.EXE 004DDBA5 writes the player's private team ID at packet +0x03.
 		buf, err := netmsg.Append(nil, &noxnet.MsgJoinData{
 			NetCode: noxnet.NetCode(s.GetUnitNetCode(joiningUnit)),
 			Unk2:    uint32(player.PrivateTeamID),
@@ -469,9 +470,9 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 	}
 	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, details[:])
 	{
-		var buf [129]byte
-		nox_xxx_netNewPlayerMakePacket_4DDA90(buf[:], player)
-		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, buf[:129])
+		var announcement [server.NewPlayerPacketSize]byte
+		encodeNewPlayerAnnouncement_4DDA90(announcement[:], player)
+		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, announcement[:])
 		s.Nox_xxx_netSendBySock_4DDDC0(player.PlayerIndex())
 	}
 	{

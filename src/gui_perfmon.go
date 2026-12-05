@@ -51,10 +51,10 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 	c.r.DrawString(nil, fmt.Sprintf(format, c.Objs.Count), image.Pt(x, y))
 	y += 10
 
-	tsOps := *memmap.PtrUint32(0x85B3FC, 120)
-	lp := m.latePackets
+	rejectedTimestamps := *memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474)
+	latePackets := m.latePackets
 	format = c.Strings().GetStringInFile("LatePackets", "client.c")
-	c.r.DrawString(nil, fmt.Sprintf(format, lp, tsOps), image.Pt(x, y))
+	c.r.DrawString(nil, fmt.Sprintf(format, latePackets, rejectedTimestamps), image.Pt(x, y))
 	y += 10
 
 	format = c.Strings().GetStringInFile("Latency", "client.c")

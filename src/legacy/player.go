@@ -224,10 +224,10 @@ func nox_xxx_netGuiGameSettings_4DD9B0(code C.char, settings C.nox_important_pay
 
 //export nox_xxx_netNewPlayerMakePacket_4DDA90
 func nox_xxx_netNewPlayerMakePacket_4DDA90(buf *C.uchar, player *nox_playerInfo) {
-	p := asPlayerS(player)
+	announcedPlayer := asPlayerS(player)
 	// C callers reserve room for the whole profile field and its terminator.
-	size := 119 + alloc.StrLenS(p.WOLLoginNameBuf[:]) + 1
-	p.EncodeNewPlayerPacket(unsafe.Slice((*byte)(unsafe.Pointer(buf)), size))
+	size := server.NewPlayerWOLLoginOffset + alloc.StrLenS(announcedPlayer.WOLLoginNameBuf[:]) + 1
+	announcedPlayer.EncodeNewPlayerPacket(unsafe.Slice((*byte)(unsafe.Pointer(buf)), size))
 }
 
 func SpellCasterPrecheck_4FD0E0(caster *server.Object, spellID spell.ID) int {

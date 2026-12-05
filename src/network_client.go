@@ -56,6 +56,80 @@ func handleClientStreamPacket_43C860(_ netlib.StreamID, data []byte) int {
 	return 1
 }
 
+// GAME.EXE 004942B0 (PE32 file offset 0x942B0) counts rejected timestamps.
+const rejectedServerTimestampCountOffset_85B474 = 0x85B474 - 0x85B3FC
+
+// receiveLocalPlayerJoinIdentity_48F664 handles MSG_JOIN_DATA at PE32 file offset 0x8F664.
+func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
+	var joinIdentity noxnet.MsgJoinData
+	read, err := joinIdentity.Decode(packet[1:])
+	if err != nil {
+		return -1
+	}
+	playerNetCode := nox_xxx_netClearHighBit_578B30(uint16(joinIdentity.NetCode))
+	legacy.ClientSetPlayerNetCode(int(playerNetCode))
+	if player := c.srv.Players.NewRaw(int(playerNetCode)); player != nil {
+		c.Log.Info("setting player", "netcode", playerNetCode)
+		// GAME.EXE 0048F687 stores packet +0x03 in Player +0x814.
+		player.PrivateTeamID = joinIdentity.Unk2
+		setCurPlayer(player)
+	} else {
+		c.Log.Error("cannot set player", "netcode", playerNetCode)
+	}
+	if !noxflags.HasGame(noxflags.GameHost) {
+		legacy.ClearObjectAliasTable_57B920(memmap.PtrOff(0x5D4594, clientObjectAliasTableOffset_6F8D58))
+	}
+	legacy.SetMapChangeFrame_6F9838(0)
+	noxPerfmon.latePackets = 0
+	*memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474) = 0
+	noxPerfmon.ping = 0
+	legacy.SetClientNameChangeNoticePending_6F9854(0)
+	legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(0)
+	return 1 + read
+}
+
+// receiveNewPlayerAnnouncement_491D3C handles MSG_NEW_PLAYER at PE32 file offset 0x91D3C.
+func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
+	if len(packet) < server.NewPlayerPacketSize {
+		return -1
+	}
+	playerNetCode := nox_xxx_netClearHighBit_578B30(binary.LittleEndian.Uint16(packet[server.NewPlayerNetCodeOffset:]))
+	player := c.srv.Players.NewRaw(int(playerNetCode))
+	if player == nil {
+		return server.NewPlayerPacketSize
+	}
+	if !noxflags.HasGame(noxflags.GameHost) {
+		player.NetCodeVal = uint32(playerNetCode)
+		player.Lessons = int32(int16(binary.LittleEndian.Uint16(packet[server.NewPlayerLessonsOffset:])))
+		player.DeathCount = uint32(int32(int16(binary.LittleEndian.Uint16(packet[server.NewPlayerDeathCountOffset:]))))
+		player.ArmorEquip = binary.LittleEndian.Uint32(packet[server.NewPlayerArmorMaskOffset:])
+		player.WeaponEquip = binary.LittleEndian.Uint32(packet[server.NewPlayerWeaponMaskOffset:])
+		player.TreasureCount = uint32(packet[server.NewPlayerTreasureCountOffset])
+		player.TreasureGoal = uint32(packet[server.NewPlayerTreasureGoalOffset])
+		player.SetWOLLoginName(alloc.GoStringS(packet[server.NewPlayerWOLLoginOffset:server.NewPlayerPacketSize]))
+		player.StatusFlags |= binary.LittleEndian.Uint32(packet[server.NewPlayerStatusFlagsOffset:])
+		if err := player.Info().UnmarshalBinary(packet[server.NewPlayerInfoOffset:server.NewPlayerLessonsOffset]); err != nil {
+			return -1
+		}
+		player.SetName(player.Info().Name() + player.Info().NameSuff())
+		if legacy.InternetGameFlag_85B7B0() != 0 {
+			player.WOLLadderRankWord = 0
+			legacy.RequestWOLPlayerLadder_41D670(player.WOLLoginName())
+		}
+		player.InitSpriteMaterialColors_461460()
+	}
+	legacy.AddServerRosterPlayer_457140(int(playerNetCode), &player.NameFinal[0])
+	legacy.AddServerAccessUser_455920(&player.NameFinal[0])
+	if gameGetPlayState() == 3 {
+		format := c.Strings().GetStringInFile("PlayerJoined", "cdecode.c")
+		nox_xxx_printCentered_445490(fmt.Sprintf(format, player.Name()))
+	}
+	if uint32(playerNetCode) == uint32(legacy.ClientPlayerNetCode()) && alloc.GoString16(&clientPlayerInfo().NameBuf[0]) != player.Name() {
+		legacy.SetClientNameChangeNoticePending_6F9854(1)
+	}
+	return server.NewPlayerPacketSize
+}
+
 func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op netmsg.Op, data []byte, localFrame *uint32, localFrame16 *uint16) int {
 	if len(data) == 0 {
 		return 0
@@ -143,7 +217,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		*localFrame = fullFrame
 		if !noxflags.HasGame(noxflags.GameHost) && !acceptTimestamp {
 			noxPerfmon.latePackets--
-			*memmap.PtrUint32(0x85B3FC, 120)++
+			*memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474)++
 		} else {
 			if c.srv.Frame() > prevFrame+1 {
 				noxPerfmon.latePackets += int(c.srv.Frame() - prevFrame)
@@ -188,31 +262,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		}
 		return 1 + read
 	case netmsg.MSG_JOIN_DATA:
-		var p noxnet.MsgJoinData
-		n, err := p.Decode(data[1:])
-		if err != nil {
-			return -1
-		}
-		playerID := nox_xxx_netClearHighBit_578B30(uint16(p.NetCode))
-		legacy.ClientSetPlayerNetCode(int(playerID))
-		pl := c.srv.Players.NewRaw(int(playerID))
-		if pl != nil {
-			c.Log.Info("setting player", "netcode", playerID)
-			pl.PrivateTeamID = p.Unk2
-			setCurPlayer(pl)
-		} else {
-			c.Log.Error("cannot set player", "netcode", playerID)
-		}
-		if !noxflags.HasGame(noxflags.GameHost) {
-			legacy.ClearObjectAliasTable_57B920(memmap.PtrOff(0x5D4594, clientObjectAliasTableOffset_6F8D58))
-		}
-		legacy.SetMapChangeFrame_6F9838(0)
-		noxPerfmon.latePackets = 0
-		*memmap.PtrUint32(0x85B3FC, 120) = 0
-		noxPerfmon.ping = 0
-		legacy.SetClientNameChangeNoticePending_6F9854(0)
-		legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(0)
-		return 1 + n
+		return c.receiveLocalPlayerJoinIdentity_48F664(data)
 	case netmsg.MSG_DESTROY_OBJECT:
 		if len(data) < 3 {
 			return -1
@@ -226,44 +276,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 	case netmsg.MSG_PLAYER_OBJ:
 		return c.handlePlayerObjectPacketNative518C30(data)
 	case netmsg.MSG_NEW_PLAYER:
-		if len(data) < 129 {
-			return -1
-		}
-		playerID := nox_xxx_netClearHighBit_578B30(binary.LittleEndian.Uint16(data[1:]))
-		pl := c.srv.Players.NewRaw(int(playerID))
-		if pl == nil {
-			return 129
-		}
-		if !noxflags.HasGame(noxflags.GameHost) {
-			pl.NetCodeVal = uint32(playerID)
-			pl.Lessons = int32(int16(binary.LittleEndian.Uint16(data[100:])))
-			pl.DeathCount = uint32(int32(int16(binary.LittleEndian.Uint16(data[102:]))))
-			pl.ArmorEquip = binary.LittleEndian.Uint32(data[104:])
-			pl.WeaponEquip = binary.LittleEndian.Uint32(data[108:])
-			pl.TreasureCount = uint32(data[116])
-			pl.TreasureGoal = uint32(data[117])
-			pl.SetWOLLoginName(alloc.GoStringS(data[119:129]))
-			pl.StatusFlags |= binary.LittleEndian.Uint32(data[112:])
-			if err := pl.Info().UnmarshalBinary(data[3 : 3+server.PlayerInfoWireSize]); err != nil {
-				return -1
-			}
-			pl.SetName(pl.Info().Name() + pl.Info().NameSuff())
-			if legacy.InternetGameFlag_85B7B0() != 0 {
-				pl.WOLLadderRankWord = 0
-				legacy.RequestWOLPlayerLadder_41D670(pl.WOLLoginName())
-			}
-			pl.InitSpriteMaterialColors_461460()
-		}
-		legacy.AddServerRosterPlayer_457140(int(playerID), &pl.NameFinal[0])
-		legacy.AddServerAccessUser_455920(&pl.NameFinal[0])
-		if gameGetPlayState() == 3 {
-			format := c.Strings().GetStringInFile("PlayerJoined", "cdecode.c")
-			nox_xxx_printCentered_445490(fmt.Sprintf(format, pl.Name()))
-		}
-		if uint32(playerID) == uint32(legacy.ClientPlayerNetCode()) && alloc.GoString16((*uint16)(memmap.PtrOff(0x85B3FC, 12204))) != pl.Name() {
-			legacy.SetClientNameChangeNoticePending_6F9854(1)
-		}
-		return 129
+		return c.receiveNewPlayerAnnouncement_491D3C(data)
 	case netmsg.MSG_PLAYER_QUIT:
 		if len(data) < 3 {
 			return -1

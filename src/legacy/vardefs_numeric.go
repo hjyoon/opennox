@@ -70,7 +70,7 @@ var legacyWords = struct {
 	questRegionCount_750434                   legacyUint32 // GAME.EXE 004D72DE stores the loaded map's Quest region count.
 	questExitCountdownStart_75043C            legacyUint32 // GAME.EXE 004D71E4 stores the frame read by the exit timeout.
 	questObserverRecoveryAfterFrame_750444    legacyUint32 // GAME.EXE 004D7144 sets the earliest recovery frame checked by 004D7150.
-	playerJoinFlagType_752020                 legacyUint32 // GAME.EXE 004DDE35 caches the Flag type for the join state packets.
+	joinInventoryFlagTypeID_752020            legacyUint32 // GAME.EXE 004DDE35 (PE32 file offset 0xDDE35) caches the Flag object type ID.
 
 	respawnCrownType_7532B0              legacyUint32 // GAME.EXE 004EC73A caches the Crown type for item respawn.
 	spellGestureQueueHeadPE32_75391C     legacyUint32 // PE32 gesture list head cleared by GAME.EXE 004FCADC.

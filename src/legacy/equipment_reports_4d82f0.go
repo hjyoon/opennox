@@ -13,7 +13,7 @@ func nox_xxx_netReportCharges_4D82B0(recipient C.int, item *nox_object_t, curren
 
 //export sub_4D82F0
 func sub_4D82F0(recipient C.int, item *nox_object_t) C.intptr_t {
-	return C.intptr_t(reportEquipmentAppearance4D82F0(int32(recipient), asObjectS(item)))
+	return C.intptr_t(reportEquipmentAppearance_4D82F0(int32(recipient), asObjectS(item)))
 }
 
 //export nox_xxx_netReportDequip_4D84C0

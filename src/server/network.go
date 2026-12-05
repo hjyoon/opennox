@@ -24,22 +24,46 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// EncodeNewPlayerPacket writes the wire record and the NUL-terminated
-// Westwood Online login name. The supplied buffer length limits the name.
-func (p *Player) EncodeNewPlayerPacket(buf []byte) {
-	buf[0] = byte(netmsg.MSG_NEW_PLAYER)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(p.NetCode()))
-	binary.LittleEndian.PutUint16(buf[100:], uint16(p.Lessons))
-	binary.LittleEndian.PutUint16(buf[102:], uint16(p.DeathCount))
-	binary.LittleEndian.PutUint32(buf[104:], uint32(p.ArmorEquip))
-	binary.LittleEndian.PutUint32(buf[108:], uint32(p.WeaponEquip))
-	binary.LittleEndian.PutUint32(buf[112:], uint32(p.StatusFlags)&0x423)
-	buf[116], buf[117], buf[118] = byte(p.TreasureCount), byte(p.TreasureGoal), 0
+// GAME.EXE 004DDA90 (PE32 file offset 0xDDA90) packs the announcement fields.
+const (
+	NewPlayerNetCodeOffset       = 0x01 // 004DDAA6
+	NewPlayerInfoOffset          = 0x03 // 004DDB25
+	NewPlayerLessonsOffset       = 0x64 // 004DDAB1
+	NewPlayerDeathCountOffset    = 0x66 // 004DDABC
+	NewPlayerArmorMaskOffset     = 0x68 // 004DDAC2
+	NewPlayerWeaponMaskOffset    = 0x6C // 004DDAC8
+	NewPlayerStatusFlagsOffset   = 0x70 // 004DDAFF
+	NewPlayerTreasureCountOffset = 0x74 // 004DDAD1
+	NewPlayerTreasureGoalOffset  = 0x75 // 004DDADA
+	NewPlayerJoinReadyOffset     = 0x76 // 004DDAEE
+	NewPlayerWOLLoginOffset      = 0x77 // 004DDB0A
+	NewPlayerPacketSize          = 0x81 // 004DD831 sends 129 bytes.
+	NewPlayerPacketBufferSize    = 0x84 // 004DE300 reserves 132 bytes for encoding.
+)
+
+// GAME.EXE 004DDAF7 (PE32 file offset 0xDDAF7) selects the advertised status bits.
+const newPlayerAdvertisedStatusMask_4DDAF7 = 0x423
+
+var _ = [1]struct{}{}[NewPlayerLessonsOffset-NewPlayerInfoOffset-PlayerInfoWireSize]
+
+// EncodeNewPlayerPacket writes the announcement and its NUL-terminated WOL
+// login name. The supplied buffer length limits the name copy.
+func (p *Player) EncodeNewPlayerPacket(packet []byte) {
+	packet[0] = byte(netmsg.MSG_NEW_PLAYER)
+	binary.LittleEndian.PutUint16(packet[NewPlayerNetCodeOffset:], uint16(p.NetCode()))
+	binary.LittleEndian.PutUint16(packet[NewPlayerLessonsOffset:], uint16(p.Lessons))
+	binary.LittleEndian.PutUint16(packet[NewPlayerDeathCountOffset:], uint16(p.DeathCount))
+	binary.LittleEndian.PutUint32(packet[NewPlayerArmorMaskOffset:], p.ArmorEquip)
+	binary.LittleEndian.PutUint32(packet[NewPlayerWeaponMaskOffset:], p.WeaponEquip)
+	binary.LittleEndian.PutUint32(packet[NewPlayerStatusFlagsOffset:], p.StatusFlags&newPlayerAdvertisedStatusMask_4DDAF7)
+	packet[NewPlayerTreasureCountOffset] = byte(p.TreasureCount)
+	packet[NewPlayerTreasureGoalOffset] = byte(p.TreasureGoal)
+	packet[NewPlayerJoinReadyOffset] = 0
 	if p.JoinPhase == PlayerJoinReady {
-		buf[118] = 1
+		packet[NewPlayerJoinReadyOffset] = 1
 	}
-	alloc.StrCopyZero(buf[119:], p.WOLLoginName())
-	if err := p.Info().MarshalBinaryTo(buf[3 : 3+PlayerInfoWireSize]); err != nil {
+	alloc.StrCopyZero(packet[NewPlayerWOLLoginOffset:], p.WOLLoginName())
+	if err := p.Info().MarshalBinaryTo(packet[NewPlayerInfoOffset:NewPlayerLessonsOffset]); err != nil {
 		panic(err)
 	}
 }

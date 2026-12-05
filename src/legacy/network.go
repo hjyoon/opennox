@@ -171,7 +171,7 @@ func sub_4DDE10(recipient C.int, inventoryOwner *nox_playerInfo) {
 
 //export nox_xxx_newPlayerSendAllPlayers_4DE300
 func nox_xxx_newPlayerSendAllPlayers_4DE300(recipient C.int) *C.char {
-	sendExistingPlayers4DE300(int32(recipient))
+	sendExistingPlayerRoster_4DE300(int32(recipient))
 	return nil
 }
 

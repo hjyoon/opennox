@@ -670,28 +670,28 @@ const (
 )
 
 type Player struct {
-	ArmorEquip                 uint32                 // 0, 0
-	WeaponEquip                uint32                 // 1, 4
+	ArmorEquip                 uint32                 // PE32 +0x00. GAME.EXE 004DDAC0 reads the armor mask for MSG_NEW_PLAYER.
+	WeaponEquip                uint32                 // PE32 +0x04. GAME.EXE 004DDAC5 reads the weapon mask for MSG_NEW_PLAYER.
 	UnarmedAttackAnimationWord uint16                 // PE32 offset 0x08. 00538996 reads the low byte for the unarmed attack animation.
 	ViewportHalfWidth          uint16                 // PE32 offset 0x0A. Set from the negotiated screen width in 004DD466–004DD48C.
 	ViewportHalfHeight         uint16                 // PE32 offset 0x0C. Set from the negotiated screen height in 004DD481–004DD495.
 	viewportPadding            uint16                 // PE32 +0x0E. Alignment between ViewportHalfHeight and ObjectAliases.
 	ObjectAliases              [255]PlayerObjectAlias // PE32 offset 0x10. Table selected for the outgoing stream at 004DF652.
-	PlayerUnit                 *Object                // 514, 2056
-	NetCodeVal                 uint32                 // 515, 2060
+	PlayerUnit                 *Object                // PE32 +0x808. GAME.EXE 004DDE15 loads the unit that owns the inventory.
+	NetCodeVal                 uint32                 // PE32 +0x80C. GAME.EXE 004DDA9E reads the low word as the player net code.
 	PlayerInd                  byte                   // PE32 +0x810. GAME.EXE 00419E2F reads the slot for the save-load mask.
 	_                          [3]byte                // 516, 2065
 	PrivateTeamID              uint32                 // PE32 offset 0x814. 004DD517 stores the affiliation ID used to find the private team record.
 	PrivateTeamName            [10]uint16             // PE32 offset 0x818. 004DD4C0 selects the UTF-16 destination for the private team name.
 	Active                     byte                   // 523, 2092
 	_                          [3]byte                // 523, 2093
-	WOLLoginNameBuf            [12]byte               // PE32 offset 0x830. 004DD4F7 selects the login name buffer copied into MSG_NEW_PLAYER.
+	WOLLoginNameBuf            [12]byte               // PE32 +0x830. GAME.EXE 004DDAE5 selects the WOL login name for MSG_NEW_PLAYER.
 	WOLLadderRankWord          uint32                 // PE32 offset 0x83C. 0046E264 and 0046E27A set the observer and unranked markers.
 	SerialBuf                  [22]byte               // PE32 +0x840. 004DD4A1 selects the serial buffer.
 	serialTerminator           byte                   // PE32 +0x856. Last byte of the 23-byte serial buffer.
 	JoinFlags                  byte                   // PE32 offset 0x857. 004DD4D8 stores the flags after the Quest save bit was used for admission. Bit 0 signals missing solo maps.
-	Lessons                    int32                  // 534, 2136
-	DeathCount                 uint32                 // PE32 offset 2140. Death counter incremented at 004D8D62.
+	Lessons                    int32                  // PE32 +0x858. GAME.EXE 004DDAB1 sends the low word and 00491D80 sign-extends it.
+	DeathCount                 uint32                 // PE32 +0x85C. Incremented at 004D8D62 and sent as a word at 004DDABC.
 	ScoreReportFrame           uint32                 // PE32 offset 2144. Frame of the latest score update, stored at 00490A3F.
 	clientLatency              uint32                 // PE32 offset 2148. Low word receives the reported ping at 004933E5.
 	TreasureCount              uint32                 // PE32 offset 2152. Carried treasure count incremented at 004F35DD.
@@ -704,7 +704,7 @@ type Player struct {
 	HealthReportFrame          uint32 // 544, 2176
 	ManaReportFrame            uint32 // 545, 2180
 	StatsReportPending         byte
-	info                       [97]byte         // 2185
+	info                       [97]byte         // PE32 +0x889. GAME.EXE 004DDB1F selects the packed player info for MSG_NEW_PLAYER.
 	TeamHealthReportWord       uint16           // PE32 offset 0x8EA. 004932E7 stores the reported team health percentage in the low byte.
 	CursorVec                  image.Point      // 2284
 	Colors                     PlayerUnitColors // 573, 2292
@@ -775,7 +775,7 @@ type Player struct {
 
 	QuestStage              uint32     // 1174, 4696; highest Quest stage reached for warp eligibility
 	DefaultItemsInitialized uint32     // PE32 offset 0x125C. 004EF8F6 checks this marker; 004EFC1C sets it after creating default items.
-	NameFinal               [28]uint16 // 4704, server-approved player name // TODO: size is a wild guess
+	NameFinal               [28]uint16 // PE32 +0x1260. GAME.EXE 00491E03 selects the server-approved name destination. TODO: confirm the original capacity.
 	SaveNameBuf             [32]byte   // 1190, 4760; fixed GAME.EXE map-name save buffer
 	QuestParticipation      uint32     // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
 	QuestAnkhs              [5]*Object // 1199, 4796; active Quest Ankh sources

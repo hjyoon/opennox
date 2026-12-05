@@ -243,7 +243,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 			PutInventoryItem_4F3070(owner, item, int(mode))
 		},
 		ReportObject: func(recipient uint32, obj *server.Object) {
-			reportEquipmentAppearance4D82F0(int32(recipient), obj)
+			reportEquipmentAppearance_4D82F0(int32(recipient), obj)
 		},
 		BuffPurge: flagPickupBuffPurgeRuntime4EA7A0(s),
 	}

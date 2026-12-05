@@ -5,6 +5,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// GAME.EXE 0048F671 (PE32 file offset 0x8F671) stores the local net code at 0085319C.
 var clientPlayerNetCode uint32
 
 func ClientPlayerNetCode() int {

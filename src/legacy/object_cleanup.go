@@ -16,34 +16,34 @@ type objectCleanup4E5BF0Hooks struct {
 	delayedDelete             func(*server.Object)
 }
 
-func cleanupObjectsForMapLoad_4E5BF0(mode int, hooks objectCleanup4E5BF0Hooks) {
+func cleanupObjectsForMapLoad_4E5BF0(preservationMode int, hooks objectCleanup4E5BF0Hooks) {
 	moonglowTypeInd := hooks.moonglowTypeInd()
-	for obj := hooks.firstObject(); obj != nil; {
-		next := hooks.nextObject(obj)
-		keep := false
-		if mode != 0 {
-			if obj.Class().Has(object.ClassPlayer) {
-				keep = true
-			} else if holder := obj.InvHolder; holder != nil && holder.Class().Has(object.ClassPlayer) {
-				keep = true
-			} else if int(obj.TypeInd) == moonglowTypeInd && obj.ObjOwner != nil &&
-				obj.ObjOwner.Class().Has(object.ClassPlayer) {
-				keep = true
-			} else if hooks.isOfflineMigratingMonster(obj) {
-				keep = true
+	for worldObject := hooks.firstObject(); worldObject != nil; {
+		nextObject := hooks.nextObject(worldObject) // GAME.EXE 004E5C21 reads the successor before deletion.
+		keepObject := false
+		if preservationMode != MapCleanupDiscardPlayerState {
+			if worldObject.Class().Has(object.ClassPlayer) {
+				keepObject = true
+			} else if holder := worldObject.InvHolder; holder != nil && holder.Class().Has(object.ClassPlayer) {
+				keepObject = true
+			} else if int(worldObject.TypeInd) == moonglowTypeInd && worldObject.ObjOwner != nil &&
+				worldObject.ObjOwner.Class().Has(object.ClassPlayer) {
+				keepObject = true
+			} else if hooks.isOfflineMigratingMonster(worldObject) {
+				keepObject = true
 			}
 		}
-		if !keep {
-			hooks.delayedDelete(obj)
+		if !keepObject {
+			hooks.delayedDelete(worldObject)
 		}
-		obj = next
+		worldObject = nextObject
 	}
 
-	for obj := hooks.firstMissile(); obj != nil; {
-		next := hooks.nextMissile(obj)
-		if mode != 1 || !hooks.isCoopPlayerPixie(obj) {
-			hooks.delayedDelete(obj)
+	for missile := hooks.firstMissile(); missile != nil; {
+		nextMissile := hooks.nextMissile(missile)
+		if preservationMode != MapCleanupPreservePlayerState || !hooks.isCoopPlayerPixie(missile) {
+			hooks.delayedDelete(missile)
 		}
-		obj = next
+		missile = nextMissile
 	}
 }

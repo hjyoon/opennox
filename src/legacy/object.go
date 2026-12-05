@@ -109,8 +109,8 @@ func nox_server_testTwoPointsAndDirection_4E6E50(a *C.float2, dir C.int, b *C.fl
 }
 
 //export sub_4E5BF0
-func sub_4E5BF0(mode C.int) {
-	cleanupObjectsForMapLoadRuntime_4E5BF0(int(mode))
+func sub_4E5BF0(preservationMode C.int) {
+	DeleteDepartingMapObjects_4E5BF0(int32(preservationMode))
 }
 
 func ToObjS(p *nox_object_t) server.Obj {

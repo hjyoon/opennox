@@ -299,9 +299,8 @@ func nox_client_getChatMap_49FF40(cursorPosition *C.short) *C.char {
 }
 
 //export nox_xxx_mapSwitchLevel_4D12E0
-func nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState32 int32) {
-	preservePlayerState := int(preservePlayerState32)
-	Nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState != 0)
+func nox_xxx_mapSwitchLevel_4D12E0(preservationMode int32) {
+	ResetServerMapState_4D12E0(preservationMode)
 }
 
 func Nox_xxx_mapFindPlayerStart_4F7AB0(player *server.Object) types.Pointf {

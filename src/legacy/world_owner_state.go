@@ -10,7 +10,7 @@ import (
 )
 
 type worldOwnerState struct {
-	tile_coordinates              unsafe.Pointer
+	floorTileRows_85B7C0          unsafe.Pointer // GAME.EXE 004D14EC indexes the row pointer table.
 	focusGainCallbacks_68C73C     unsafe.Pointer
 	focusLossCallbacks_68C740     unsafe.Pointer
 	quickbarData_5A7968           unsafe.Pointer // GAME.EXE pointer slot. Bridge record +0x0C on 32-bit hosts.
@@ -38,7 +38,7 @@ func quickBarBase45DA50() unsafe.Pointer {
 }
 
 func worldTileHeadCell411160() unsafe.Pointer {
-	return unsafe.Pointer(&worldOwnerStorage.tile_coordinates)
+	return unsafe.Pointer(&worldOwnerStorage.floorTileRows_85B7C0)
 }
 
 func AsDrawableP(p unsafe.Pointer) *client.Drawable {

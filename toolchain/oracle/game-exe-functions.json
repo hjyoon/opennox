@@ -3780,6 +3780,13 @@
       "purpose": "the exact PE32 map-list teardown used as the comparison anchor for native-width clean process shutdown"
     },
     {
+      "name": "resetServerMapState_4D12E0",
+      "address": "0x004D12E0",
+      "size": 709,
+      "sha256": "298806068c1f81bee14ea974d901c98a3bdf40854737a2d9ddedd4230a297e06",
+      "purpose": "Reset the departing map and live player records, forward the 32-bit preservation mode to the original object and spell services, and clear old floor, collision and map service state."
+    },
+    {
       "name": "sub_4FCEB0_call_coop_4D134E",
       "address": "0x004D134E",
       "size": 5,
@@ -15645,11 +15652,25 @@
       "purpose": "the exact fourteen NOP alignment bytes separating decay teardown from sub_5117F0"
     },
     {
+      "name": "resetMapCollisionHits_511840",
+      "address": "0x00511840",
+      "size": 5,
+      "sha256": "5d4ddad18202e6c5a43a307f5b889a291fd46263d73c0e9c13970689115ce227",
+      "purpose": "Tail-jump to the collision hit pool reset during map cleanup."
+    },
+    {
       "name": "nox_xxx_updateObjectsVelocity_5118A0",
       "address": "0x005118A0",
       "size": 944,
       "sha256": "74f8bc2a87743ddd89896ecff8fd45c1ef6fafbec80d530428eae82c4a111c68",
       "purpose": "advance queued object velocity in five fractional steps and, for a health-bearing object without flag 0x4000 whose NewPos resolves to floor tile index 6, enqueue the exact zero-normal sentinel collision through the next function boundary"
+    },
+    {
+      "name": "resetMapScriptState_511E60",
+      "address": "0x00511E60",
+      "size": 68,
+      "sha256": "9f8495b4086268b984d83672b9becd6f74c9b71036b1843f247b4c30cccf57af",
+      "purpose": "Cache the Mover type index, release the current scripts and activators, and clear the three campaign pickup words."
     },
     {
       "name": "nox_server_scriptMoveTo_5123C0_call_5123A4",
@@ -26376,6 +26397,13 @@
       "size": 4,
       "sha256": "9ad7708c15a7e2ca082812b241d4278f7d878eaa5a2338c0401f82fdc7b53cd2",
       "purpose": "the exact builtin table slot for opcode 193 containing the PE32 PlayerIsTrading entrypoint 0x005166E0"
+    },
+    {
+      "name": "mapResetMoverTypeName_5C3414",
+      "address": "0x005C3414",
+      "size": 6,
+      "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
+      "purpose": "The NUL-terminated Mover type name used during the map script reset."
     },
     {
       "name": "quest_generator_type_mapping_table",

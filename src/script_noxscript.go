@@ -19,15 +19,17 @@ import (
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
-func (s *Server) scriptsReset() {
+// resetMapScriptState_511E60 releases the old map script and activators and
+// clears campaign pickup counters. GAME.EXE PE32 file offset 0x111E60.
+func (s *Server) resetMapScriptState_511E60() {
 	s.VMsShutdown()
-	s.ClearScriptTriggers()
 	if legacy.GetMoverTypeIndex_81B128() == 0 {
 		legacy.SetMoverTypeIndex_81B128(s.Types.IndByID("Mover"))
 	}
+	s.ClearScriptTriggers()
 	s.noxScript.Reset()
 	s.Activators.CancelAll()
-	*memmap.PtrUint32(0x5D4594, 2386844) = 0
+	*memmap.PtrUint32(0x5D4594, legacy.CoopPickupFrameOffset_81B130) = 0
 	legacy.SetCoopPickupCount_81B134(0)
 	legacy.SetCoopCarryLimitWarned_81B138(0)
 }

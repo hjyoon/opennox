@@ -100,7 +100,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	}
 
 	beforeCache, beforeStart, beforeEnd := floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0
-	beforeWorld, beforeDisplay, beforeTiles := worldOwnerStorage.tile_coordinates, *clientDisplayStorageNative, *floorTileStorage
+	beforeWorld, beforeDisplay, beforeTiles := worldOwnerStorage.floorTileRows_85B7C0, *clientDisplayStorageNative, *floorTileStorage
 	beforeWords := legacyWords
 	beforeCounter := legacyAddressableWords.floorStampPass_5ACD44
 	beforeTileDraw, beforeEdgeDraw := floorTileDraw, floorEdgeDraw
@@ -114,7 +114,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	beforeTable, beforeTileUsage, beforeEdgeUsage := bytes.Clone(table), *tileUsage, *edgeUsage
 	t.Cleanup(func() {
 		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = beforeCache, beforeStart, beforeEnd
-		worldOwnerStorage.tile_coordinates, *clientDisplayStorageNative, *floorTileStorage = beforeWorld, beforeDisplay, beforeTiles
+		worldOwnerStorage.floorTileRows_85B7C0, *clientDisplayStorageNative, *floorTileStorage = beforeWorld, beforeDisplay, beforeTiles
 		legacyWords, legacyAddressableWords.floorStampPass_5ACD44 = beforeWords, beforeCounter
 		floorTileDraw, floorEdgeDraw, *shift = beforeTileDraw, beforeEdgeDraw, beforeShift
 		Get_nox_client_texturedFloors_154956 = beforeTexturedFloors
@@ -122,7 +122,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		*tileUsage, *edgeUsage = beforeTileUsage, beforeEdgeUsage
 	})
 
-	worldOwnerStorage.tile_coordinates = unsafe.Pointer(pointers)
+	worldOwnerStorage.floorTileRows_85B7C0 = unsafe.Pointer(pointers)
 	start := unsafe.Pointer(&buffer[0])
 	SetFloorBufferStart_973CA0(start)
 	SetFloorBufferEnd_973CD0(unsafe.Add(start, len(buffer)))

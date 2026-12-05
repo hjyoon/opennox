@@ -15,10 +15,10 @@ const floorMapVersion = 4
 type floorMapGrid []*worldTileCell411160
 
 func liveFloorMapGrid() floorMapGrid {
-	if worldOwnerStorage.tile_coordinates == nil {
+	if worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return nil
 	}
-	return unsafe.Slice((**worldTileCell411160)(worldOwnerStorage.tile_coordinates), worldTileCapacity)
+	return unsafe.Slice((**worldTileCell411160)(worldOwnerStorage.floorTileRows_85B7C0), worldTileCapacity)
 }
 
 func (grid floorMapGrid) cell(x, y int32) *worldTileCell411160 {

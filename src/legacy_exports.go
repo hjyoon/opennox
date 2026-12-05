@@ -372,8 +372,11 @@ func init() {
 	legacy.Nox_thing_npc_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return noxClient.DrawNPC(vp, dr)
 	}
+	legacy.ResetServerMapState_4D12E0 = func(preservationMode int32) {
+		noxServer.resetServerMapState_4D12E0(preservationMode)
+	}
 	legacy.Nox_xxx_mapSwitchLevel_4D12E0 = func(preservePlayerState bool) {
-		noxServer.nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState)
+		legacy.ResetServerMapState_4D12E0(int32(bool2int(preservePlayerState)))
 	}
 	legacy.NewButtonOrCheckbox = func(parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window {
 		return gui.NewButtonOrCheckboxRaw(noxClient.GUI, parent, status, px, py, w, h, draw)

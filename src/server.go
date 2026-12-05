@@ -742,7 +742,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.Players.ResetAll()
 	legacy.FreeMOTD_446490(serverMOTDSlot)
 	legacy.FreePrivatePlayerRecords_4259F0()
-	s.nox_xxx_mapSwitchLevel_4D12E0(false)
+	s.resetServerMapState_4D12E0(legacy.MapCleanupDiscardPlayerState)
 	s.resetLocalGameSettings_40A380()
 	legacy.ResetImportantPacketQueue_4E4DE0()
 	s.Map.Debug.Reset()
@@ -800,7 +800,7 @@ func (s *Server) resolveRequestedServerMap_4CF617(requestedMapName string) (stri
 	generatedMapName := "$" + areaName + ".map"
 	s.setCurrentMapFilename_409D70(generatedMapName)
 	if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
-		s.nox_xxx_mapSwitchLevel_4D12E0(true)
+		s.resetServerMapState_4D12E0(legacy.MapCleanupPreservePlayerState)
 		return "", errors.New("could not generate server map")
 	}
 	s.releaseMapgenStaging_4D3C30()
@@ -1153,7 +1153,9 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 	questHostSavePending_751F40 = false
 }
 
-func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
+// resetServerMapState_4D12E0 releases the old map while preserving objects
+// selected by the original 32-bit mode. GAME.EXE PE32 file offset 0xD12E0.
+func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
 	noxflags.SetGame(noxflags.GameMapCleanup)
 	defer noxflags.UnsetGame(noxflags.GameMapCleanup)
 
@@ -1164,84 +1166,104 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 
 	legacy.ClearPendingOwnership_516F30()
 	legacy.ResetMapPolygons_421B10()
-	ambientColor := [3]uint32{
-		25, 25, 25,
-	}
+	const defaultMapAmbient_4D12E3 = 25
+	ambientColor := [3]uint32{defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3, defaultMapAmbient_4D12E3}
 	legacy.SetMapAmbientColor_469B90(ambientColor)
 	if noxflags.HasGame(noxflags.GameClient) {
 		setRenderAmbientColor_4349C0(ambientColor)
 	}
-	s.scriptsReset()
+	s.resetMapScriptState_511E60()
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		s.SpellCancellationTraversal4FCEB0(int32(bool2int(preservePlayerState)))
+		s.SpellCancellationTraversal4FCEB0(preservationMode)
 	} else {
-		s.SpellCancellationTraversal4FCEB0(0)
+		s.SpellCancellationTraversal4FCEB0(legacy.MapCleanupDiscardPlayerState)
 	}
 	s.spells.walls.Reset()
-	for _, pu := range s.Players.ListUnits() {
-		ud := pu.UpdateDataPlayer()
-		legacy.ClearPlayerWaypoints_4F7950(pu)
-		ud.CollisionWall = nil
-		asObjectS(pu).Freeze(false)
-		ud.ElectricZapFrames = 0
-		if ud.TradeSession != nil {
-			if s.Server.IsTradeSessionNative(ud.TradeSession) {
-				s.tradeExitNative50F4C0(ud.TradeSession)
-			} else {
-				legacy.Nox_xxx_shopCancelSession_510DC0(ud.TradeSession)
-			}
-		}
-		ud.TradeSession = nil
-		if pu.Update == legacy.Get_nox_xxx_updatePlayerMonsterBot_4FAB20() {
-			legacy.Nox_xxx_playerBotCreate_4FA700(pu)
-		}
-	}
-	for {
-		s.ObjectsAddPending()
-		legacy.CleanupObjectsForMapLoad_4E5BF0(preservePlayerState)
-		s.spells.duration.process4FEEF0()
-		s.FinalizeDeletingObjects()
-		if s.Objs.Pending == nil {
-			break
-		}
-	}
-	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
-		obj.DamageSource = nil
-		if legacy.IsOfflineMigratingMonster_4E5B50(obj) {
-			ud := obj.UpdateDataMonster()
-			ud.ScriptEnemySighted.Func = -1
-			ud.ScriptLookingForEnemy.Func = -1
-			ud.ScriptDeath.Func = -1
-			ud.ScriptChangeFocus.Func = -1
-			ud.ScriptIsHit.Func = -1
-			ud.ScriptRetreat.Func = -1
-			ud.ScriptCollision.Func = -1
-			ud.ScriptHearEnemy.Func = -1
-			ud.ScriptEndOfWaypoint.Func = -1
-			ud.ScriptLostEnemy.Func = -1
-			ud.HeardSourceNetCode = 0
-			ud.HeardSoundFrame = 0
-		}
-	}
-	s.ai.clearMonsterSoundEvents_50D1C0()
-	for obj := s.Objs.MissileList; obj != nil; obj = obj.Next() {
-		if legacy.IsCoopPlayerPixie_4E5B80(obj) != 0 {
-			legacy.ClearPixieTarget_4E81D0(obj)
-		}
-	}
+	s.resetPlayersForDepartingMap_4D136A()
+	s.drainDepartingMapObjects_4D13DD(preservationMode)
+	s.resetSurvivingMapUnits_4D13FE()
 	legacy.ClearObjectNetCodeCache_4ECFE0()
 	legacy.ClearScriptObjectCache_511E20()
 	s.Walls.Reset()
-	if preservePlayerState {
-		resetSpellGestures_4FCAC0(int32(bool2int(preservePlayerState)), 1)
-	} else {
-		resetSpellGestures_4FCAC0(0, 0)
+	resetSpellGestures_4FCAC0(preservationMode, int32(bool2int(preservationMode != legacy.MapCleanupDiscardPlayerState)))
+	s.clearDepartingMapServices_4D14DD()
+}
+
+// resetPlayersForDepartingMap_4D136A clears player navigation, forced freeze
+// and active trades before the old objects are deleted. GAME.EXE offset 0xD136A.
+func (s *Server) resetPlayersForDepartingMap_4D136A() {
+	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
+		playerUpdate := playerUnit.UpdateDataPlayer()
+		legacy.ClearPlayerWaypoints_4F7950(playerUnit)
+		playerUpdate.CollisionWall = nil
+		legacy.Nox_xxx_unitUnFreeze_4E7A60(playerUnit, 1)
+		tradeSession := playerUpdate.TradeSession
+		playerUpdate.ElectricZapFrames = 0
+		if tradeSession != nil {
+			if s.Server.IsTradeSessionNative(tradeSession) {
+				s.tradeExitNative50F4C0(tradeSession)
+			} else {
+				legacy.Nox_xxx_shopCancelSession_510DC0(tradeSession)
+			}
+		}
+		playerUpdate.TradeSession = nil
+		if playerUnit.Update == legacy.Get_nox_xxx_updatePlayerMonsterBot_4FAB20() {
+			legacy.Nox_xxx_playerBotCreate_4FA700(playerUnit)
+		}
 	}
-	legacy.Nox_xxx_mapSwitchLevel_4D12E0_tileFree()
+}
+
+// drainDepartingMapObjects_4D13DD repeats the deletion pass if spell or
+// destruction callbacks publish more pending objects. GAME.EXE offset 0xD13DD.
+func (s *Server) drainDepartingMapObjects_4D13DD(preservationMode int32) {
+	for {
+		s.ObjectsAddPending()
+		legacy.DeleteDepartingMapObjects_4E5BF0(preservationMode)
+		s.spells.duration.process4FEEF0()
+		s.FinalizeDeletingObjects()
+		if s.Objs.Pending == nil {
+			return
+		}
+	}
+}
+
+// resetSurvivingMapUnits_4D13FE clears old targets, script callbacks and
+// hearing state on surviving units. GAME.EXE PE32 file offset 0xD13FE.
+func (s *Server) resetSurvivingMapUnits_4D13FE() {
+	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		worldObject.DamageSource = nil
+		if legacy.IsOfflineMigratingMonster_4E5B50(worldObject) {
+			monsterUpdate := worldObject.UpdateDataMonster()
+			monsterUpdate.ScriptEnemySighted.Func = -1
+			monsterUpdate.ScriptLookingForEnemy.Func = -1
+			monsterUpdate.ScriptDeath.Func = -1
+			monsterUpdate.ScriptChangeFocus.Func = -1
+			monsterUpdate.ScriptIsHit.Func = -1
+			monsterUpdate.ScriptRetreat.Func = -1
+			monsterUpdate.ScriptCollision.Func = -1
+			monsterUpdate.ScriptHearEnemy.Func = -1
+			monsterUpdate.ScriptEndOfWaypoint.Func = -1
+			monsterUpdate.ScriptLostEnemy.Func = -1
+			monsterUpdate.HeardSourceNetCode = 0
+			monsterUpdate.HeardSoundFrame = 0
+		}
+	}
+	s.ai.clearMonsterSoundEvents_50D1C0()
+	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+		if legacy.IsCoopPlayerPixie_4E5B80(missile) != 0 {
+			legacy.ClearPixieTarget_4E81D0(missile)
+		}
+	}
+}
+
+// clearDepartingMapServices_4D14DD releases the floor records, map lists and
+// per-map service state. GAME.EXE PE32 file offset 0xD14DD.
+func (s *Server) clearDepartingMapServices_4D14DD() {
+	legacy.ResetMapFloorTiles_4D14DD()
 	legacy.ClearSecretWalls_410730()
 	s.Walls.ClearBreakable()
 	s.Nox_xxx_waypointDeleteAll_579DD0()
-	legacy.Nox_xxx_j_allocHitArray_511840()
+	legacy.ResetMapCollisionHits_511840()
 	legacy.ClearObjectDecayQueue_5117B0()
 	s.springs.Reset()
 	s.Map.Debug.Reset()

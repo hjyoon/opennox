@@ -16,6 +16,11 @@ const (
 
 const mapPolygonReleaseDataOffset_663EC0 = 588076 // GAME.EXE 00421444 checks whether to release polygon allocations.
 
+const (
+	MapCleanupDiscardPlayerState  = 0 // GAME.EXE 004D3234 uses this on server shutdown.
+	MapCleanupPreservePlayerState = 1 // GAME.EXE 004D18DD uses this on a map change.
+)
+
 var mapgenLastWaypoint, _ = alloc.New(unsafe.Pointer(nil))
 
 func ClearLastGeneratedWaypoint_51D0E0() {
@@ -37,8 +42,15 @@ func SetMapgenAreaName_4D42E0(name string) {
 
 func ClearSecretWalls_410730() { secretWallClearNative410730() }
 
+// DeleteDepartingMapObjects_4E5BF0 keeps eligible world objects for any
+// nonzero mode and tests for player pixies only in mode 1. GAME.EXE offset 0xE5BF0.
+func DeleteDepartingMapObjects_4E5BF0(preservationMode int32) {
+	cleanupObjectsForMapLoadRuntime_4E5BF0(int(preservationMode))
+}
+
+// Deprecated: Use DeleteDepartingMapObjects_4E5BF0.
 func CleanupObjectsForMapLoad_4E5BF0(keepOwned bool) {
-	cleanupObjectsForMapLoadRuntime_4E5BF0(bool2int(keepOwned))
+	DeleteDepartingMapObjects_4E5BF0(int32(bool2int(keepOwned)))
 }
 
 func ResetMapPolygons_421B10() { resetMapPolygonStorage() }
@@ -52,25 +64,33 @@ func resetMapPolygonStorage() *mapPolygonVertexRemap {
 	return result
 }
 
-func Nox_xxx_mapSwitchLevel_4D12E0_tileFree() {
+// ResetMapFloorTiles_4D14DD clears the two layers of each cell and releases
+// its subtile lists. GAME.EXE PE32 file offset 0xD14DD.
+func ResetMapFloorTiles_4D14DD() {
 	floorCache.valid = false
-	count := int(worldTileCapacity411160())
-	rows := unsafe.Slice((**worldTileCell411160)(worldOwnerStorage.tile_coordinates), count)
-	for column := range count {
-		offset := uintptr(column) * unsafe.Sizeof(worldTileCell411160{})
-		for _, row := range rows {
-			tile := (*worldTileCell411160)(unsafe.Add(unsafe.Pointer(row), offset))
-			tile.LayerFlags, tile.UpperTileIndex, tile.LowerTileIndex = 0, 255, 255
+	const emptyTileIndex_4D14DF = 255
+	tileCount := int(worldTileCapacity411160())
+	floorRows := unsafe.Slice((**worldTileCell411160)(worldOwnerStorage.floorTileRows_85B7C0), tileCount)
+	for column := range tileCount {
+		columnOffset := uintptr(column) * unsafe.Sizeof(worldTileCell411160{})
+		for _, rowStart := range floorRows {
+			tile := (*worldTileCell411160)(unsafe.Add(unsafe.Pointer(rowStart), columnOffset))
+			tile.LayerFlags = 0
+			tile.UpperTileIndex = emptyTileIndex_4D14DF
+			tile.LowerTileIndex = emptyTileIndex_4D14DF
 			freeFloorSubtiles(&tile.UpperEdges)
 			freeFloorSubtiles(&tile.LowerEdges)
 		}
 	}
 }
 
-func cleanupObjectsForMapLoadRuntime_4E5BF0(mode int) {
+// Deprecated: Use ResetMapFloorTiles_4D14DD.
+func Nox_xxx_mapSwitchLevel_4D12E0_tileFree() { ResetMapFloorTiles_4D14DD() }
+
+func cleanupObjectsForMapLoadRuntime_4E5BF0(preservationMode int) {
 	srv := GetServer()
 	s := srv.S()
-	cleanupObjectsForMapLoad_4E5BF0(mode, objectCleanup4E5BF0Hooks{
+	cleanupObjectsForMapLoad_4E5BF0(preservationMode, objectCleanup4E5BF0Hooks{
 		moonglowTypeInd: func() int {
 			return s.Types.MoonglowID()
 		},

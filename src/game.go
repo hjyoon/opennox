@@ -1130,7 +1130,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	s.Nox_xxx_netMsgFadeBegin_4D9800(false, true)
 	s.scriptOnEvent(script.EventMapExit)
 	legacy.SetQuestJournalMapName_500510(s.getServerMap())
-	s.nox_xxx_mapSwitchLevel_4D12E0(true)
+	s.resetServerMapState_4D12E0(legacy.MapCleanupPreservePlayerState)
 	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		worldObject.ObjFlags |= object.FlagMarked
 	}

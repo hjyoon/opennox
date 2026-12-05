@@ -141,7 +141,7 @@ func floorTileNeedsTextures(tile int32) bool {
 }
 
 func VisibleFloorRequiresTextures_482570(vp *noxrender.Viewport) int {
-	if vp == nil || worldOwnerStorage.tile_coordinates == nil {
+	if vp == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return 0
 	}
 	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
@@ -159,7 +159,7 @@ func VisibleFloorRequiresTextures_482570(vp *noxrender.Viewport) int {
 
 func RedrawFloorBuffer_4826A0(vp *noxrender.Viewport) {
 	floorCache.valid = false
-	if vp == nil || worldOwnerStorage.tile_coordinates == nil {
+	if vp == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return
 	}
 	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = 0, 0
@@ -267,7 +267,7 @@ func scrollFloorFrame(cells [4]int32) bool {
 
 // BeginFloorFrame reuses the covered terrain and fills newly visible cells.
 func BeginFloorFrame(vp *noxrender.Viewport) {
-	if vp == nil || worldOwnerStorage.tile_coordinates == nil || floorBufferStart_973CA0 == nil {
+	if vp == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil || floorBufferStart_973CA0 == nil {
 		SetFloorBufferDirty_6F7A78(0)
 		return
 	}
@@ -303,7 +303,7 @@ func EndFloorFrame() {
 
 func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
 	floorCache.valid = false
-	if worldOwnerStorage.tile_coordinates == nil {
+	if worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return
 	}
 	worldX := int32(world)
@@ -363,7 +363,7 @@ func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
 
 func Nox_xxx_tileDrawMB_481C20_B(vp *noxrender.Viewport, world int) {
 	floorCache.valid = false
-	if worldOwnerStorage.tile_coordinates == nil {
+	if worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return
 	}
 	worldY := int32(world)

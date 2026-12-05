@@ -2,9 +2,14 @@ package legacy
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -168,5 +173,63 @@ func TestCleanupObjectsForMapLoad4E5BF0MatchesGAMEEXEContract(t *testing.T) {
 				t.Fatalf("events: got %v, want %v", events, tc.wantEvents)
 			}
 		})
+	}
+}
+
+type mapCleanupTestServer struct {
+	Server
+	world   *server.Server
+	deleted []*server.Object
+}
+
+func (s *mapCleanupTestServer) S() *server.Server { return s.world }
+
+func (s *mapCleanupTestServer) DelayedDelete(obj *server.Object) {
+	s.deleted = append(s.deleted, obj)
+}
+
+func TestDeleteDepartingMapObjectsKeepsRawPreservationMode(t *testing.T) {
+	previousServer, previousFlags := GetServer, noxflags.GetGame()
+	world := server.New(nil, nil, strman.New())
+	world.FreeObjectTypes()
+	t.Cleanup(world.Close)
+	t.Cleanup(world.FreeObjectTypes)
+	t.Cleanup(func() {
+		GetServer = previousServer
+		noxflags.ResetGame()
+		noxflags.SetGame(previousFlags)
+	})
+	fixture := &mapCleanupTestServer{world: world}
+	GetServer = func() Server { return fixture }
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameHost | noxflags.GameModeCoop)
+	if err := world.Types.ReadObjectType(&things.Thing{Name: "Pixie"}); err != nil {
+		t.Fatal(err)
+	}
+	pixieType := world.Types.PixieID()
+	if pixieType == 0 {
+		t.Fatal("missing registered Pixie type")
+	}
+	ordinaryObject := &server.Object{ObjClass: object.ClassImmobile}
+	player := &server.Object{ObjClass: object.ClassPlayer, ObjNext: ordinaryObject}
+	ordinaryMissile := &server.Object{ObjClass: object.ClassMissile}
+	pixie := &server.Object{ObjClass: object.ClassMissile, TypeInd: uint16(pixieType), ObjOwner: player, ObjNext: ordinaryMissile}
+	world.Objs.List = player
+	world.Objs.MissileList = pixie
+
+	for _, test := range []struct {
+		preservationMode int32
+		deleted          []*server.Object
+	}{
+		{MapCleanupDiscardPlayerState, []*server.Object{player, ordinaryObject, pixie, ordinaryMissile}},
+		{MapCleanupPreservePlayerState, []*server.Object{ordinaryObject, ordinaryMissile}},
+		{2, []*server.Object{ordinaryObject, pixie, ordinaryMissile}},
+		{-1, []*server.Object{ordinaryObject, pixie, ordinaryMissile}},
+	} {
+		fixture.deleted = nil
+		DeleteDepartingMapObjects_4E5BF0(test.preservationMode)
+		if !slices.Equal(fixture.deleted, test.deleted) {
+			t.Errorf("mode %d deleted %p, want %p", test.preservationMode, fixture.deleted, test.deleted)
+		}
 	}
 }

@@ -36,7 +36,7 @@ func nox_xxx_tileFreeTileOne_4221E0(ptr unsafe.Pointer) *C.nox_tile_list_node_t 
 
 //export nox_xxx_mapSwitchLevel_4D12E0_tileFree
 func nox_xxx_mapSwitchLevel_4D12E0_tileFree() {
-	Nox_xxx_mapSwitchLevel_4D12E0_tileFree()
+	ResetMapFloorTiles_4D14DD()
 }
 
 //export nox_xxx_tileFreeTile_422200

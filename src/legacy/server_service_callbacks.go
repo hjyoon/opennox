@@ -32,6 +32,7 @@ var (
 	SendServerPlayerSave_41CC00                           func(savePath string)
 	SendMOTDToPlayer_4DD140                               func(playerIndex ntype.PlayerInd)
 	Nox_client_getChatMap_49FF40                          func() string
+	ResetServerMapState_4D12E0                            func(preservationMode int32)
 	Nox_xxx_mapSwitchLevel_4D12E0                         func(preservePlayerState bool)
 	DecodeNativeClientPacket                              func(op netmsg.Op, data []byte) int
 	Nox_client_getIntroScreenDuration_44E3B0              func() int

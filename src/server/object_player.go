@@ -173,11 +173,11 @@ type PlayerUpdateData struct {
 	DrawableResetFrame            uint32 // PE32 offset 0x110. Set at 004E7107 before MSG_FORGET_DRAWABLES.
 
 	Player                  *Player            // PE32 +0x114. 004DDEA4 reloads the player after leaving observer mode.
-	TradeSession            *TradeSession      // PE32 offset 280. Current shop or player trade, read by 0050E870.
+	TradeSession            *TradeSession      // PE32 +0x118. 004D1394 reads the active shop or trade during map cleanup.
 	DialogWith              *Object            // 71, 284
 	CursorTarget            *Object            // PE32 offset 288. Target read by 004F9DC0.
 	BotMonsterUpdate        *MonsterUpdateData // PE32 offset 292. Monster update data allocated at 004FA700.
-	CollisionWall           *Wall              // 74, 296; last wall recorded by movement collision
+	CollisionWall           *Wall              // PE32 +0x128. Last wall recorded by movement collision, cleared at 004D1389.
 	LastHitCode             uint32             // PE32 offset 0x12C. Thing type index at 004E1AAC or damage type at 004E1E49.
 	LastHitKind             uint32             // PE32 offset 0x130. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0054D40A.
 	SoulGate                *QuestSoulGate     // 77, 308

@@ -150,7 +150,7 @@ func RestoreSavedMapObjects_4DBA30(switchToSolo bool) {
 		restoreMapObjectOwnership_516FC0()
 		if MapRestoreMigrationCleanup_751F6C() != 0 {
 			mapRestoreCleanup4DBA30(srv.Objs.First(), srv.Objs.MissileList, *glyphType, mapRestoreCleanupHooks4DBA30{
-				isOfflineMigratingMonster: objectIsUnit_4E5B50,
+				isOfflineMigratingMonster: IsOfflineMigratingMonster_4E5B50,
 				isCoopPlayerPixie:         objectIsCoopPlayerPixieRuntime_4E5B80,
 				delayedDelete:             outer.DelayedDelete,
 			})

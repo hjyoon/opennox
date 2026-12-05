@@ -52,7 +52,7 @@ var (
 		{Name: "SecretWalls", Transfer: legacy.Nox_server_mapRWSecretWalls_4297C0},
 		{Name: "DestructableWalls", Transfer: legacy.Nox_server_mapRWDestructableWalls_429530},
 		{Name: "WayPoints", Transfer: legacy.Nox_server_mapRWWaypoints_506260},
-		{Name: "DebugData", Transfer: nox_server_mapRWDebugData_5060D0},
+		{Name: "DebugData", Transfer: transferMapDebugData_5060D0},
 		{Name: "WindowWalls", Transfer: legacy.Nox_server_mapRWWindowWalls_4292C0},
 		{Name: "GroupData", Transfer: legacy.ReadWriteMapGroups_505C30},
 		{Name: "ScriptObject", Transfer: readWriteMapScriptObject_505A40},

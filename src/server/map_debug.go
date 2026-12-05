@@ -1,100 +1,117 @@
 package server
 
 import (
-	"errors"
 	"fmt"
+	"slices"
+	"strings"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
+type mapDebugRecord struct {
+	key   string // PE32 +0x00, the 80-byte C string at GAME.EXE 0057C52D.
+	value string // PE32 +0x50, the 256-byte C string at GAME.EXE 0057C54E.
+}
+
 type serverMapDebug struct {
-	keys  []string
-	byKey map[string][]string
+	records []mapDebugRecord // GAME.EXE 0083C89C is the head of the new-to-old list.
 }
 
 func (d *serverMapDebug) Reset() {
-	d.keys = nil
-	d.byKey = nil
+	d.records = nil
 }
 
-func (d *serverMapDebug) Add(key, val string) { // sub_57C500
-	vals, ok := d.byKey[key]
-	if !ok {
-		d.keys = append(d.keys, key)
+// Add places a record at the head in GAME.EXE 0057C500 (PE32 offset 0x17C500).
+func (d *serverMapDebug) Add(key, value string) {
+	key, _, _ = strings.Cut(key, "\x00")
+	value, _, _ = strings.Cut(value, "\x00")
+	d.records = append(d.records, mapDebugRecord{key: key, value: value})
+}
+
+// Get returns records in lookup order. GAME.EXE 0057C490 (PE32 offset
+// 0x17C490) takes the first exact key match in that order.
+func (d *serverMapDebug) Get(key string) []string {
+	var values []string
+	for _, record := range slices.Backward(d.records) {
+		if record.key == key {
+			values = append(values, record.value)
+		}
 	}
-	if d.byKey == nil {
-		d.byKey = make(map[string][]string)
-	}
-	d.byKey[key] = append(vals, val)
+	return values
 }
 
-func (d *serverMapDebug) Get(key string) []string { // sub_57C490
-	return d.byKey[key]
-}
-
-func (d *serverMapDebug) mapReadDebugData(cf *cryptfile.CryptFile) error {
-	vers, err := cf.ReadU16()
+// readMapDebugRecords_5061C0 decodes DebugData and adds records on the host.
+// GAME.EXE PE32 file offset 0x1061C0.
+func (d *serverMapDebug) readMapDebugRecords_5061C0(mapFile *cryptfile.CryptFile) error {
+	version, err := mapFile.ReadU16()
 	if err != nil {
-		return errors.New("cannot read DebugData version")
+		return fmt.Errorf("cannot read DebugData version: %w", err)
 	}
-	if vers < 1 {
-		return fmt.Errorf("unsupported DebugData version: %d", vers)
+	if int16(version) < 1 {
+		return fmt.Errorf("unsupported DebugData version: %d", int16(version))
 	}
-	n, _ := cf.ReadU32()
-	for i := 0; i < int(n); i++ {
-		key, err := cf.ReadString32()
+	recordCount, err := mapFile.ReadU32()
+	if err != nil {
+		return fmt.Errorf("cannot read DebugData record count: %w", err)
+	}
+	for recordIndex := int32(0); recordIndex < int32(recordCount); recordIndex++ {
+		key, err := mapFile.ReadString32()
 		if err != nil {
 			return err
 		}
-		val, err := cf.ReadString32()
+		value, err := mapFile.ReadString32()
 		if err != nil {
 			return err
 		}
 		if !noxflags.HasGame(noxflags.GameMapGeneration) && noxflags.HasGame(noxflags.GameHost) {
-			d.Add(key, val)
+			d.Add(key, value)
 		}
 	}
 	return nil
 }
 
-func (d *serverMapDebug) Each(keys []string, fnc func(key, val string)) {
-	if len(keys) == 0 {
-		keys = d.keys
-	}
-	for _, key := range keys {
-		for _, val := range d.byKey[key] {
-			fnc(key, val)
+// Each with no keys walks the GAME.EXE list through 0057C3E0 and 0057C3F0
+// (PE32 offsets 0x17C3E0 and 0x17C3F0).
+func (d *serverMapDebug) Each(keys []string, visit func(key, value string)) {
+	if len(keys) != 0 {
+		for _, key := range keys {
+			for _, value := range d.Get(key) {
+				visit(key, value)
+			}
 		}
+		return
+	}
+	for _, record := range slices.Backward(d.records) {
+		visit(record.key, record.value)
 	}
 }
 
-func (d *serverMapDebug) mapWriteDebugData(cf *cryptfile.CryptFile) error {
-	if err := cf.WriteU16(1); err != nil {
+// writeMapDebugRecords_50610D writes the record count and C strings, including
+// the NUL in each string length. GAME.EXE PE32 file offset 0x10610D.
+func (d *serverMapDebug) writeMapDebugRecords_50610D(mapFile *cryptfile.CryptFile) error {
+	if err := mapFile.WriteU16(1); err != nil {
 		return err
 	}
-	cnt := 0
-	d.Each(nil, func(key, val string) {
-		cnt++
-	})
-	if err := cf.WriteU32(uint32(cnt)); err != nil {
+	if err := mapFile.WriteU32(uint32(len(d.records))); err != nil {
 		return err
 	}
-	var last error
-	d.Each(nil, func(key, val string) {
-		if err := cf.WriteString32(key); err != nil {
-			last = err
+	for _, record := range slices.Backward(d.records) {
+		if err := mapFile.WriteString32(record.key + "\x00"); err != nil {
+			return err
 		}
-		if err := cf.WriteString32(val); err != nil {
-			last = err
+		if err := mapFile.WriteString32(record.value + "\x00"); err != nil {
+			return err
 		}
-	})
-	return last
+	}
+	return nil
 }
 
-func (d *serverMapDebug) ReadWriteDebugData(cf *cryptfile.CryptFile) error {
-	if cf.ReadOnly() {
-		return d.mapReadDebugData(cf)
+// ReadWriteDebugData transfers the map's DebugData section at GAME.EXE
+// 005060D0 (PE32 file offset 0x1060D0).
+func (d *serverMapDebug) ReadWriteDebugData(mapFile *cryptfile.CryptFile) error {
+	if mapFile.ReadOnly() {
+		return d.readMapDebugRecords_5061C0(mapFile)
 	}
-	return d.mapWriteDebugData(cf)
+	return d.writeMapDebugRecords_50610D(mapFile)
 }

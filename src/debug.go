@@ -14,6 +14,7 @@ func setRandomMapNameFromDebugValue_57C490(key string) {
 	}
 }
 
-func nox_server_mapRWDebugData_5060D0(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
-	return noxServer.Map.Debug.ReadWriteDebugData(cf)
+// transferMapDebugData_5060D0 binds the DebugData section. GAME.EXE PE32 offset 0x1060D0.
+func transferMapDebugData_5060D0(mapFile *cryptfile.CryptFile, _ unsafe.Pointer) error {
+	return noxServer.Map.Debug.ReadWriteDebugData(mapFile)
 }

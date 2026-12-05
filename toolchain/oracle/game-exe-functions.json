@@ -3822,6 +3822,13 @@
       "purpose": "the sole decoded direct rel32 call from map-switch cleanup to the trade-session reset at 0050E360"
     },
     {
+      "name": "markServerMapLoadFailed_4D15F0",
+      "address": "0x004D15F0",
+      "size": 11,
+      "sha256": "7670a2cb7778af700b580d808206c82cd30d70b5157e451d80e739560e1c05b2",
+      "purpose": "Set the server map file load failure DWORD at 0074E67C."
+    },
+    {
       "name": "original_player_camper_reset_call_4D16D6",
       "address": "0x004D16D6",
       "size": 5,
@@ -3848,6 +3855,13 @@
       "size": 5,
       "sha256": "8c65c1efa662f3ee23a5e107b85a0f9c3ab747e264bb20fc76bd7a91a52cbf83",
       "purpose": "the sole decoded direct rel32 call from new-session initialization to the ability-runtime initializer at 004FB990"
+    },
+    {
+      "name": "loadNextServerMap_4D1860",
+      "address": "0x004D1860",
+      "size": 2304,
+      "sha256": "f713bc0a55938f9bce50706d1b49ce308e9303a4d32e37be5d0ec4f4f4fab1a6",
+      "purpose": "Exit the old map, load the selected map, reposition players and validate objective markers, apply map setup records, restore saved state and migrating monsters, and start the new round."
     },
     {
       "name": "sub_4EF660_call_4D1AAA",
@@ -3897,6 +3911,13 @@
       "size": 5,
       "sha256": "5ae9bc3b7e6a95b036c3e4ec80fd2170766453cfb3db4547622a4228196173cd",
       "purpose": "the sole decoded direct rel32 call from quest next-map processing to reward-container generation"
+    },
+    {
+      "name": "ensureDefaultScoreLimit_4D2230",
+      "address": "0x004D2230",
+      "size": 122,
+      "sha256": "448d4184a32d58a335c4ea4857639592cced7a02bd4b803f278cfa486c34b6ac",
+      "purpose": "Ensure a nonzero score limit of fifteen when ladder score and time limits are both absent or when Elimination has no score limit."
     },
     {
       "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4D236B",
@@ -13743,16 +13764,30 @@
     {
       "name": "nox_server_mapRWGroupData_505C30",
       "address": "0x00505C30",
-      "size": 1575,
-      "sha256": "aab6380b54b979a4ebf37e95adc65657065455751e9f27865683ca5c3ca9205b",
+      "size": 1169,
+      "sha256": "0f3bd3d1fc3c7aac219893236b6749b0b31dbb230953cbdf681e3f644656d5f4",
       "purpose": "read or write the version-three map-group section, including NUL-terminated length-prefixed names and type-dependent fixed-width object, waypoint, wall, or nested-group member records"
     },
     {
       "name": "nox_server_mapRWGroupData_505C30_padding",
+      "address": "0x005060C1",
+      "size": 15,
+      "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
+      "purpose": "The fifteen NOP bytes between the map group handler and DebugData transfer."
+    },
+    {
+      "name": "transferMapDebugData_5060D0",
+      "address": "0x005060D0",
+      "size": 391,
+      "sha256": "61e5ac76edda838aae086fed972812691f3f05d397fb2674d4513c97b3778f75",
+      "purpose": "Read or write the signed version and count, transfer each length-prefixed key and value with their NUL bytes, and add eligible records to the head of the host list."
+    },
+    {
+      "name": "transferMapDebugData_5060D0_padding",
       "address": "0x00506257",
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
-      "purpose": "the exact nine NOP bytes separating map-group transfer from waypoint transfer at 00506260"
+      "purpose": "The nine NOP bytes between DebugData transfer and waypoint transfer."
     },
     {
       "name": "nox_server_mapRWWaypoints_506260",
@@ -21679,6 +21714,34 @@
       "purpose": "the exact one-byte NOP separating map-group iteration from index lookup at 0057C0A0"
     },
     {
+      "name": "firstMapDebugRecord_57C3E0",
+      "address": "0x0057C3E0",
+      "size": 6,
+      "sha256": "921cbf49b27962ee9170a67d1f8b11df58ce6f00e5eb362737484eaa7bb24dbc",
+      "purpose": "Return the current map debug record head stored at 0083C89C."
+    },
+    {
+      "name": "nextMapDebugRecord_57C3F0",
+      "address": "0x0057C3F0",
+      "size": 18,
+      "sha256": "06abc4a0f0e6af001aed99cf59e5084eaadb0e54190c75669a02512f88f0361c",
+      "purpose": "Return the map debug record successor from PE32 +0x150 when the record pointer is present."
+    },
+    {
+      "name": "findMapDebugValue_57C490",
+      "address": "0x0057C490",
+      "size": 97,
+      "sha256": "4a9b3e29119b5a1e9e5cb3fcd284d66c6fe16fbf7de101f8ad6cb34887631a7e",
+      "purpose": "Walk records from the head, compare case-sensitive C string keys, and return the first matching value at PE32 +0x50."
+    },
+    {
+      "name": "prependMapDebugRecord_57C500",
+      "address": "0x0057C500",
+      "size": 147,
+      "sha256": "17292613d77b65f97bec22f5cd1c337bedc204cd963ddbd567ff7ef1206053c5",
+      "purpose": "Allocate a PE32 map debug record, copy its key and value including NUL, and prepend it to the doubly linked list."
+    },
+    {
       "name": "nox_xxx_mathPointOnTheLine_57C8A0",
       "address": "0x0057C8A0",
       "size": 251,
@@ -23851,6 +23914,13 @@
       "purpose": "the exact binary32 50.0 range used by summon placement's ordered x87 distance comparison and coordinate projection"
     },
     {
+      "name": "sentryMapRotationScales_583B60",
+      "address": "0x00583B60",
+      "size": 16,
+      "sha256": "467f15eb333098da8ee3da538e2dc5e3435e66d83ab508dea057620eb00296a7",
+      "purpose": "The two original binary64 coefficients for converting turns and degrees to radians in map DebugData."
+    },
+    {
       "name": "door_collision_half_extent",
       "address": "0x00583B88",
       "size": 4,
@@ -24920,6 +24990,13 @@
       "size": 256,
       "sha256": "2af255bdffa4216aec0971c2e063069cb80ac06450c431aac1d85d9770a7455b",
       "purpose": "32 signed int32 X/Y direction pairs indexed twice from live Door current direction by 004E9E90"
+    },
+    {
+      "name": "serverMapTransitionLiterals_5B6F74",
+      "address": "0x005B6F74",
+      "size": 364,
+      "sha256": "76df12f5e6f88172a602c1b0b0c4b482834f859311e30c0968cb5c0993ab28ff",
+      "purpose": "Original map exit script marker, rule filename, objective type and error names, DebugData directive keys, and Quest and autosave literals."
     },
     {
       "name": "quest_report_silver_key_type_name_4D9A3F",

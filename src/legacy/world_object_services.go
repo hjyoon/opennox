@@ -9,8 +9,9 @@ func MakePlayerDefaultItems_4EF7D0(unit *server.Object, restoreStats int32, keep
 	return playerMakeDefItemsCall4EF7D0(unit, restoreStats, keepItems)
 }
 
+// Deprecated: Use IsOfflineMigratingMonster_4E5B50.
 func IsUnit_4E5B50(obj *server.Object) int {
-	return bool2int(objectIsUnit_4E5B50(obj))
+	return bool2int(IsOfflineMigratingMonster_4E5B50(obj))
 }
 
 func IsCoopPlayerPixie_4E5B80(obj *server.Object) int {

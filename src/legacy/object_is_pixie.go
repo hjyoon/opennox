@@ -31,7 +31,9 @@ func objectIsOfflineMigratingMonster_4E5B50(obj *server.Object, gameOnline bool)
 		obj.SubClass().AsMonster().Has(object.MonsterMigrate)
 }
 
-func objectIsUnit_4E5B50(obj *server.Object) bool {
+// IsOfflineMigratingMonster_4E5B50 checks ClassMonster and MonsterMigrate in offline play.
+// GAME.EXE PE32 file offset 0xE5B50.
+func IsOfflineMigratingMonster_4E5B50(obj *server.Object) bool {
 	return objectIsOfflineMigratingMonster_4E5B50(obj, noxflags.HasGame(noxflags.GameOnline))
 }
 

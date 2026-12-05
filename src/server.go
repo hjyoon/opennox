@@ -99,15 +99,17 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 
 type Server struct {
 	*server.Server
-	spells          serverSpells
-	abilities       serverAbilities
-	srvReg          srvReg
-	noxScript       noxScript
-	ai              aiData
-	quest           questServer
-	springs         serverSprings
-	mapSwitchWPName string
-	configUnbind    []func()
+	spells    serverSpells
+	abilities serverAbilities
+	srvReg    srvReg
+	noxScript noxScript
+	ai        aiData
+	quest     questServer
+	springs   serverSprings
+
+	mapEntryWaypointName_74E68C string // GAME.EXE stores the name at 0074E68C and the pending flag at 0074E70C.
+
+	configUnbind []func()
 
 	eliminationObserverRulesApplied_74E734 bool // GAME.EXE 0x4D2E31 checks whether the rules were applied.
 	matchCountdownOverride_5D539C          bool // GAME.EXE 0040A2EA sets the override and 0040A578 clears it.
@@ -930,10 +932,10 @@ func (s *Server) SwitchMap(mapPath string) {
 	legacy.SetMapTransitionPending_74E680(1)
 	nextMapPath := mapPath
 	if i := strings.IndexByte(mapPath, ':'); i >= 0 {
-		s.mapSwitchWPName = nextMapPath[i+1:]
+		s.mapEntryWaypointName_74E68C = nextMapPath[i+1:]
 		nextMapPath = nextMapPath[:i]
 	} else {
-		s.mapSwitchWPName = ""
+		s.mapEntryWaypointName_74E68C = ""
 	}
 	if s.MapSend.Active() != 0 {
 		s.MapSend.AbortAll(0)
@@ -1205,7 +1207,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 	}
 	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
 		obj.DamageSource = nil
-		if legacy.IsUnit_4E5B50(obj) != 0 && obj.Class().Has(object.ClassMonster) {
+		if legacy.IsOfflineMigratingMonster_4E5B50(obj) {
 			ud := obj.UpdateDataMonster()
 			ud.ScriptEnemySighted.Func = -1
 			ud.ScriptLookingForEnemy.Func = -1

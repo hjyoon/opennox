@@ -76,7 +76,7 @@ func asObjectS(p *nox_object_t) *server.Object {
 
 //export nox_xxx_isUnit_4E5B50
 func nox_xxx_isUnit_4E5B50(obj *nox_object_t) C.int {
-	return C.int(bool2int(objectIsUnit_4E5B50(asObjectS(obj))))
+	return C.int(bool2int(IsOfflineMigratingMonster_4E5B50(asObjectS(obj))))
 }
 
 //export sub_4E5B80

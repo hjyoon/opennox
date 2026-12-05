@@ -6,10 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"math"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"unsafe"
 
@@ -33,6 +31,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/internal/version"
@@ -776,14 +775,10 @@ const (
 	// GAME.EXE 004D268E stores the end-of-round deadline in two DWORDs.
 	roundEndDeadlineOffset_74E718 = 1548676
 	// GAME.EXE 004D15F0 records a server map-load failure.
-	serverMapLoadFailureOffset_74E67C = 1548520
+	serverMapLoadFailureOffset_74E67C = 0x74E67C - 0x5D4594
 	// GAME.EXE 004D1BB7 and 004D1BD1 cache the two starting-point type indices.
-	playerStartTypeOffset_74E738   = 1548708
-	gameBallStartTypeOffset_74E73C = 1548712
-
-	// The map's SentryGlobe record uses degrees for the initial angle and turns per second for the speed.
-	sentryRadiansPerDegreeOffset_583B68 = 10008
-	sentryRadiansPerTurnOffset_583B60   = 10000
+	playerStartTypeOffset_74E738   = 0x74E738 - 0x5D4594
+	gameBallStartTypeOffset_74E73C = 0x74E73C - 0x5D4594
 )
 
 func (s *Server) tickServer_4D2580() bool {
@@ -1125,6 +1120,8 @@ func (s *Server) nox_xxx_mapFindPlayerStart_4F7AB0(playerUnit *server.Object) ty
 	return s.Server.MapFindPlayerStart4F7AB0(playerUnit)
 }
 
+// loadNextServerMap_4D1860 exits the current map, loads the next one, and
+// restores its players, objectives and saved state. GAME.EXE PE32 offset 0xD1860.
 func (s *Server) loadNextServerMap_4D1860() error {
 	if noxflags.HasGame(noxflags.GameClient) {
 		noxClient.Nox_client_setCursorType(gui.CursorBusy)
@@ -1132,215 +1129,46 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	legacy.ResetPlayersForMapChange_4D22B0()
 	s.Nox_xxx_netMsgFadeBegin_4D9800(false, true)
 	s.scriptOnEvent(script.EventMapExit)
-	exitingMap := s.getServerMap()
-	legacy.SetQuestJournalMapName_500510(exitingMap)
+	legacy.SetQuestJournalMapName_500510(s.getServerMap())
 	s.nox_xxx_mapSwitchLevel_4D12E0(true)
-	for _, obj := range s.Objs.AllNonMissiles() {
-		obj.ObjFlags |= object.FlagMarked
+	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		worldObject.ObjFlags |= object.FlagMarked
 	}
-	for _, obj := range s.Objs.AllMissiles() {
-		obj.ObjFlags |= object.FlagMarked
+	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+		missile.ObjFlags |= object.FlagMarked
 	}
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		s.Spells.EnableAll()
 		s.EnableAllEquipmentTypes_4537F0()
 	}
-	var mapLoadErr error
-	if restoreSoloMap_4DB240() {
-		savedMapPath := getSoloSaveMapPath_4DB260()
-		mapLoadErr = s.loadServerMapFile_4CF5F0(savedMapPath, false)
-	} else {
-		selectedSettings := activeGameSettingsRecord_4165B0()
-		if noxflags.HasGame(noxflags.GameOnline) {
-			if selectedSettings.NewGame == 0 {
-				rulesSnapshot, freeRulesSnapshot := alloc.New(server.Settings2{})
-				defer freeRulesSnapshot()
-				rulesSnapshot.MapAndServerName = selectedSettings.MapAndServerName
-				readRulesList := legacy.ServerOptionsRuleNotes_459870()
-				legacy.LoadMapRuleDefaults_57A1E0(rulesSnapshot, "user.rul", readRulesList, legacy.MapRulesFromMap|legacy.MapRulesFromUser, noxflags.GameFlag(selectedSettings.GameFlags))
-				writeRulesList := legacy.ServerOptionsRuleNotes_459870()
-				legacy.SaveMapRuleFile_57AAA0("user.rul", selectedSettings, writeRulesList)
-			}
-			s.Spells.EnableAll()
-			s.EnableAllEquipmentTypes_4537F0()
-		}
-		nextMapPath := legacy.CurrentMapFilename_409B30()
-		mapLoadErr = s.loadServerMapFile_4CF5F0(nextMapPath, false)
-		if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
-			enableMatchTimer := 0
-			if legacy.HasMatchOpponents_40A8A0() != 0 {
-				modeFlags := noxflags.GetGame()
-				if legacy.GameModeTimeLimitMinutes_40A180(modeFlags) != 0 {
-					enableMatchTimer = 1
-				}
-			}
-			legacy.SetMatchTimerEnabled_40A1F0(enableMatchTimer)
-			legacy.ResetMatchTimerDeadlineFromModeLimit_40A250()
-			modeFlags := noxflags.GetGame()
-			rulesList := legacy.ServerOptionsRuleNotes_459870()
-			liveSettings := gameSettingsRecord_416590(0)
-			legacy.LoadMapRuleDefaults_57A1E0(liveSettings, "user.rul", rulesList, legacy.MapRulesFromMap|legacy.MapRulesFromUser, modeFlags)
-			ensureDefaultScoreLimit_4D2230()
-		}
-	}
-	if mapLoadErr != nil {
+	if err := s.loadSelectedServerMap_4D1943(); err != nil {
+		// GAME.EXE 004D15F0 records the file load failure before returning.
 		*memmap.PtrUint32(0x5D4594, serverMapLoadFailureOffset_74E67C) = 1
-		return mapLoadErr
+		return err
 	}
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		s.MapSend.ReadMapFile()
 	}
 	s.ObjectsAddPending()
-	for _, playerUnit := range s.Players.ListUnits() {
-		s.PlayerRespawnStateReset4EF660(playerUnit)
-		spawn := s.nox_xxx_mapFindPlayerStart_4F7AB0(playerUnit)
-		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
-			!noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
-			if team := playerUnit.Team(); team != nil && team.ChatSpawnFlag != nil {
-				s.RandomReachablePointAroundInto4ED970(50, &team.ChatSpawnFlag.WorldPosition, &spawn)
-			}
-		}
-		asObjectS(playerUnit).SetPos(spawn)
-		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
-			player := playerUnit.ControllingPlayer()
-			player.Score = 0
-			player.DeathCount = 0
-			player.LastScoreReportFrame = s.Frame()
-			s.ReportPlayerScore_4D8EF0(playerUnit)
-		}
-	}
+	s.respawnPlayersForMap_4D1A9A()
 	s.AI.Paths.RebuildPathMapIndex_50AFA0()
 	s.AI.Paths.IndexObjects()
-	*memmap.PtrUint32(0x5D4594, legacy.ScavengerTreasureGoalOffset_74E684) = 0
-	legacy.SetLastFlagStart_74E688(nil)
-	if memmap.Uint32(0x5D4594, playerStartTypeOffset_74E738) == 0 {
-		*memmap.PtrUint32(0x5D4594, playerStartTypeOffset_74E738) = uint32(s.Types.ByID("PlayerStart").Ind())
+	if err := s.validateMapStarts_4D1B8F(); err != nil {
+		return err
 	}
-	if memmap.Uint32(0x5D4594, gameBallStartTypeOffset_74E73C) == 0 {
-		*memmap.PtrUint32(0x5D4594, gameBallStartTypeOffset_74E73C) = uint32(s.Types.ByID("GameBallStart").Ind())
-	}
-	var startCounts struct {
-		players int
-		flags   int
-		balls   int
-	}
-	for _, mapObject := range s.Objs.AllNonMissiles() {
-		if mapObject.Class().Has(object.ClassFlag) {
-			mapObject.StateFrame = 0
-			legacy.SetLastFlagStart_74E688(mapObject.CObj())
-			startCounts.flags++
-		}
-		typeIndex := uint32(mapObject.TypeInd)
-		if typeIndex == memmap.Uint32(0x5D4594, gameBallStartTypeOffset_74E73C) {
-			startCounts.balls++
-		}
-		if typeIndex == memmap.Uint32(0x5D4594, playerStartTypeOffset_74E738) {
-			startCounts.players++
-		}
-	}
-	if startCounts.players == 0 {
-		message := s.Strings().GetStringInFile("StartingPositionError", "C:\\NoxPost\\src\\Server\\System\\server.c")
-		legacy.PrintToPlayers(message)
-		return errors.New("cannot find player starting position")
-	}
-	if noxflags.HasGame(noxflags.GameModeCTF|noxflags.GameModeFlagBall) && startCounts.flags < 2 {
-		message := s.Strings().GetStringInFile("FlagCountError", "C:\\NoxPost\\src\\Server\\System\\server.c")
-		legacy.PrintToPlayers(message)
-		return errors.New("invalid flag starting position(s)")
-	}
-	if noxflags.HasGame(noxflags.GameModeFlagBall) && startCounts.balls < 1 {
-		message := s.Strings().GetStringInFile("BallStartCountError", "C:\\NoxPost\\src\\Server\\System\\server.c")
-		legacy.PrintToPlayers(message)
-		return errors.New("invalid ball starting position(s)")
-	}
-
 	if noxflags.HasGamePlay(noxflags.GameplayUseTeams) || noxflags.HasGame(noxflags.GameClanLadder) {
 		s.Teams.ResetScores()
 	}
-	s.Map.Debug.Each([]string{"spring", "SentryGlobe"}, func(key, val string) {
-		switch key {
-		case "spring":
-			val = strings.TrimSpace(val)
-			if fields := strings.Fields(val); len(fields) >= 2 {
-				firstObjectID, _ := strconv.Atoi(fields[0])
-				firstObject := s.Objs.GetObjectByInd(firstObjectID)
-				secondObjectID, _ := strconv.Atoi(fields[1])
-				secondObject := s.Objs.GetObjectByInd(secondObjectID)
-				if firstObject != nil && secondObject != nil {
-					s.springs.Add(firstObject, secondObject)
-				}
-			}
-		case "SentryGlobe":
-			val = strings.TrimSpace(val)
-			if fields := strings.Fields(val); len(fields) >= 3 {
-				sentryID, _ := strconv.Atoi(fields[0])
-				if sentry := s.Objs.GetObjectByInd(sentryID); sentry != nil {
-					sentryUpdate := sentry.UpdateDataSentry()
-					angleDegrees, _ := strconv.ParseFloat(fields[1], 64)
-					sentryUpdate.CurrentAngleBits = math.Float32bits(float32(angleDegrees * memmap.Float64(0x581450, sentryRadiansPerDegreeOffset_583B68)))
-					sentryUpdate.RestAngleBits = sentryUpdate.CurrentAngleBits
-					turnsPerSecond, _ := strconv.ParseFloat(fields[2], 64)
-					sentryUpdate.AngleStepBits = math.Float32bits(float32(turnsPerSecond * memmap.Float64(0x581450, sentryRadiansPerTurnOffset_583B60) / float64(s.TickRate())))
-				}
-			}
-		}
-	})
-	legacy.SetMapTransitionPending_74E680(0)
-	enteredMap := s.getServerMap()
-	legacy.SetQuestJournalMapName_500510(enteredMap)
-	if !restoreSoloMap_4DB240() {
-		s.SetMapInitState4FC570(1)
+	s.applyMapDebugObjects_4D1CBF()
+	s.restoreMapEntryState_4D1DD0()
+	s.relocateMigratingMonsters_4D1E75()
+
+	// 004D1F94 and 004D1FB7 clear the transition mark from both lists.
+	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		worldObject.ObjFlags &^= object.FlagMarked
 	}
-	noxflags.SetGame(noxflags.GameMapIOInProgress)
-	serviceAudioDuringBlockingWork_43F140(500)
-	restoringSoloMap := restoreSoloMap_4DB240()
-	legacy.RestoreSavedMapObjects_4DBA30(restoringSoloMap)
-	serviceDigitalAudio_43F1A0()
-	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
-	s.SetMapEntryState4FC580(1)
-	if s.mapSwitchWPName != "" {
-		if wp := s.WPs.ByID(s.mapSwitchWPName); wp != nil {
-			gameLog.Printf("moving player to waypoint: %q", s.mapSwitchWPName)
-			wpos := wp.Pos()
-			for _, u := range s.Players.ListUnits() {
-				asObjectS(u).SetPos(wpos)
-			}
-		} else {
-			gameLog.Printf("cannot find map waypoint %q!", s.mapSwitchWPName)
-		}
-	}
-	s.mapSwitchWPName = ""
-	if coopExitMigrationPending_4DCC00() {
-		for _, playerUnit := range s.Players.ListUnits() {
-			for _, ownedObject := range playerUnit.OwnedObjects() {
-				if legacy.IsUnit_4E5B50(ownedObject) != 0 {
-					monsterUpdate := ownedObject.UpdateDataMonster()
-					petSpawn := s.RandomReachablePointAround(50.0, playerUnit.Pos())
-					asObjectS(ownedObject).SetPos(petSpawn)
-					monsterUpdate.HeardSoundID = 0
-					ownedObject.ClearActionStack()
-					ownedObject.DamageSource = nil
-					monsterUpdate.ClearSightTargets_4D1F00()
-					monsterUpdate.PreferredEnemy = nil
-					monsterUpdate.CurrentPolygonID = 0xDEADFACE
-					ownerPos := playerUnit.Pos()
-					ownedObject.MonsterPushAction(ai.ACTION_ESCORT, ownerPos.X, ownerPos.Y, playerUnit)
-					if ownedObject.Class().Has(object.ClassMonster) && ownedObject.SubClass().AsMonster().HasAny(object.MonsterNPC|object.MonsterFemaleNPC) {
-						ownedObject.SetNPCColor_4E4A90(0, &monsterUpdate.Color[0])
-					}
-				} else if playerUnit.Class().Has(1) && legacy.IsCoopPlayerPixie_4E5B80(playerUnit) != 0 {
-					legacy.ClearPixieTarget_4E81D0(playerUnit)
-				}
-			}
-		}
-		setCoopExitMigrationPending_4DCBF0(0)
-	}
-	_ = object.FlagMarked
-	for _, obj := range s.Objs.AllNonMissiles() {
-		obj.ObjFlags &= 0x7FFFFFFF
-	}
-	for _, obj := range s.Objs.AllMissiles() {
-		obj.ObjFlags &= 0x7FFFFFFF
+	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+		missile.ObjFlags &^= object.FlagMarked
 	}
 	if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 		legacy.AssignUnheldTeamCrowns_4D2160()
@@ -1367,22 +1195,223 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		legacy.SetQuestExitCountdownStart_4D71E0(0)
 		if s.Doors.QuestSilverKeySharing_4D72C0() {
 			s.Doors.SetQuestSilverKeySharing_4D72B0(false)
-			keySharing := s.Doors.QuestSilverKeySharing_4D72C0()
-			s.SendQuestSilverKeySharing_4D7280(255, keySharing)
+			s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0())
 		}
 	}
 	return nil
 }
 
-func ensureDefaultScoreLimit_4D2230() {
-	if noxflags.HasGame(0xC000) {
-		if legacy.GameModeScoreLimit_40A020(uint16(noxflags.GetGame())) == 0 {
-			if legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) == 0 {
-				legacy.SetGameModeScoreLimit_409FB0(uint16(noxflags.GetGame()), 0xF)
+// loadSelectedServerMap_4D1943 selects a solo save or the configured map and
+// applies online rules in the original order. GAME.EXE PE32 offset 0xD1943.
+func (s *Server) loadSelectedServerMap_4D1943() error {
+	if restoreSoloMap_4DB240() {
+		savedMapPath := getSoloSaveMapPath_4DB260()
+		return s.loadServerMapFile_4CF5F0(savedMapPath, false)
+	}
+	const userRuleFile = "user.rul"
+	const mapRuleSources = legacy.MapRulesFromMap | legacy.MapRulesFromUser
+	selectedSettings := activeGameSettingsRecord_4165B0()
+	if noxflags.HasGame(noxflags.GameOnline) {
+		if selectedSettings.NewGame == 0 { // 004D197A tests Settings2 +0x39.
+			previousRules := server.Settings2{MapAndServerName: selectedSettings.MapAndServerName}
+			legacy.LoadMapRuleDefaults_57A1E0(&previousRules, userRuleFile, legacy.ServerOptionsRuleNotes_459870(),
+				mapRuleSources, noxflags.GameFlag(selectedSettings.GameFlags))
+			legacy.SaveMapRuleFile_57AAA0(userRuleFile, selectedSettings, legacy.ServerOptionsRuleNotes_459870())
+		}
+		s.Spells.EnableAll()
+		s.EnableAllEquipmentTypes_4537F0()
+	}
+	mapLoadErr := s.loadServerMapFile_4CF5F0(legacy.CurrentMapFilename_409B30(), false)
+	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
+		enableMatchTimer := legacy.HasMatchOpponents_40A8A0() != 0 &&
+			legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0
+		legacy.SetMatchTimerEnabled_40A1F0(bool2int(enableMatchTimer))
+		legacy.ResetMatchTimerDeadlineFromModeLimit_40A250()
+		liveSettings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
+		legacy.LoadMapRuleDefaults_57A1E0(liveSettings, userRuleFile, legacy.ServerOptionsRuleNotes_459870(),
+			mapRuleSources, noxflags.GetGame())
+		ensureDefaultScoreLimit_4D2230()
+	}
+	return mapLoadErr
+}
+
+// respawnPlayersForMap_4D1A9A advances through the live player records, moves
+// each player to a map start and reports reset scores. GAME.EXE offset 0xD1A9A.
+func (s *Server) respawnPlayersForMap_4D1A9A() {
+	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
+		s.PlayerRespawnStateReset4EF660(playerUnit)
+		spawnPosition := s.nox_xxx_mapFindPlayerStart_4F7AB0(playerUnit)
+		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
+			!noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
+			if team := playerUnit.Team(); team != nil && team.ChatSpawnFlag != nil {
+				s.RandomReachablePointAroundInto4ED970(50, &team.ChatSpawnFlag.WorldPosition, &spawnPosition)
 			}
 		}
-	} else if noxflags.HasGame(1024) && legacy.GameModeScoreLimit_40A020(1024) == 0 {
-		legacy.SetGameModeScoreLimit_409FB0(1024, 0xF)
+		asObjectS(playerUnit).SetPos(spawnPosition)
+		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
+			player := playerUnit.ControllingPlayer()
+			player.Score = 0
+			player.DeathCount = 0
+			player.LastScoreReportFrame = s.Frame()
+			s.ReportPlayerScore_4D8EF0(playerUnit)
+		}
+	}
+}
+
+// validateMapStarts_4D1B8F counts spawn and objective markers and reports the
+// first missing requirement. GAME.EXE PE32 file offsets 0xD1B8F to 0xD1C9A.
+func (s *Server) validateMapStarts_4D1B8F() error {
+	*memmap.PtrUint32(0x5D4594, legacy.ScavengerTreasureGoalOffset_74E684) = 0
+	legacy.SetLastFlagStart_74E688(nil)
+	playerStartType := memmap.PtrUint32(0x5D4594, playerStartTypeOffset_74E738)
+	if *playerStartType == 0 {
+		*playerStartType = uint32(s.Types.IndByID("PlayerStart"))
+	}
+	gameBallStartType := memmap.PtrUint32(0x5D4594, gameBallStartTypeOffset_74E73C)
+	if *gameBallStartType == 0 {
+		*gameBallStartType = uint32(s.Types.IndByID("GameBallStart"))
+	}
+	var playerStarts, teamFlags, ballStarts int
+	for mapObject := s.Objs.First(); mapObject != nil; mapObject = mapObject.Next() {
+		if mapObject.Class().Has(object.ClassFlag) {
+			mapObject.StateFrame = 0 // 004D1BE9 clears Object +0x88.
+			legacy.SetLastFlagStart_74E688(mapObject.CObj())
+			teamFlags++
+		}
+		typeIndex := uint32(mapObject.TypeInd)
+		if typeIndex == *gameBallStartType {
+			ballStarts++
+		}
+		if typeIndex == *playerStartType {
+			playerStarts++
+		}
+	}
+	const serverSourceFile = "C:\\NoxPost\\src\\Server\\System\\server.c"
+	switch {
+	case playerStarts == 0:
+		legacy.PrintToPlayers(s.Strings().GetStringInFile("StartingPositionError", serverSourceFile))
+		return errors.New("cannot find player starting position")
+	case noxflags.HasGame(noxflags.GameModeCTF|noxflags.GameModeFlagBall) && teamFlags < 2:
+		legacy.PrintToPlayers(s.Strings().GetStringInFile("FlagCountError", serverSourceFile))
+		return errors.New("invalid flag starting position(s)")
+	case noxflags.HasGame(noxflags.GameModeFlagBall) && ballStarts == 0:
+		legacy.PrintToPlayers(s.Strings().GetStringInFile("BallStartCountError", serverSourceFile))
+		return errors.New("invalid ball starting position(s)")
+	}
+	return nil
+}
+
+// applyMapDebugObjects_4D1CBF processes spring and SentryGlobe records in the
+// order provided by 0057C3E0. GAME.EXE PE32 file offset 0xD1CBF.
+func (s *Server) applyMapDebugObjects_4D1CBF() {
+	s.Map.Debug.Each(nil, func(key, value string) {
+		if key != "spring" && key != "SentryGlobe" {
+			return
+		}
+		// 004D1CEB and 004D1D52 split the saved record using ASCII space.
+		fields := strings.FieldsFunc(value, func(character rune) bool { return character == ' ' })
+		if len(fields) < 2 {
+			return
+		}
+		extent, _ := server.ParseCRTDecimal32(fields[0])
+		mapObject := s.Objs.GetObjectByInd(int(extent))
+		if mapObject == nil {
+			return
+		}
+		switch key {
+		case "spring":
+			otherExtent, _ := server.ParseCRTDecimal32(fields[1])
+			if otherEndpoint := s.Objs.GetObjectByInd(int(otherExtent)); otherEndpoint != nil {
+				s.springs.Add(mapObject, otherEndpoint)
+			}
+		case "SentryGlobe":
+			if len(fields) >= 3 {
+				initialAngle := legacycrt.Atof(fields[1])
+				turnsPerSecond := legacycrt.Atof(fields[2])
+				mapObject.UpdateDataSentry().ApplyMapAngles_4D1D81(initialAngle, turnsPerSecond, s.TickRate())
+			}
+		}
+	})
+}
+
+// restoreMapEntryState_4D1DD0 restores saved objects, schedules map scripts
+// and applies the requested entry waypoint. GAME.EXE PE32 offset 0xD1DD0.
+func (s *Server) restoreMapEntryState_4D1DD0() {
+	legacy.SetMapTransitionPending_74E680(0)
+	legacy.SetQuestJournalMapName_500510(s.getServerMap())
+	if !restoreSoloMap_4DB240() {
+		s.SetMapInitState4FC570(1)
+	}
+	noxflags.SetGame(noxflags.GameMapIOInProgress)
+	serviceAudioDuringBlockingWork_43F140(500)
+	legacy.RestoreSavedMapObjects_4DBA30(restoreSoloMap_4DB240())
+	serviceDigitalAudio_43F1A0()
+	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
+	s.SetMapEntryState4FC580(1)
+
+	if waypointName := s.mapEntryWaypointName_74E68C; waypointName != "" {
+		if waypoint := s.WPs.ByID(waypointName); waypoint != nil {
+			gameLog.Printf("moving player to waypoint: %q", waypointName)
+			for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
+				asObjectS(playerUnit).SetPos(waypoint.Pos())
+			}
+		} else {
+			gameLog.Printf("cannot find map waypoint %q!", waypointName)
+		}
+		s.mapEntryWaypointName_74E68C = ""
+	}
+}
+
+// relocateMigratingMonsters_4D1E75 places each campaign companion near its
+// owner and restarts escort AI. GAME.EXE PE32 file offset 0xD1E75.
+func (s *Server) relocateMigratingMonsters_4D1E75() {
+	if !coopExitMigrationPending_4DCC00() {
+		return
+	}
+	for owner := s.Players.FirstUnit(); owner != nil; owner = s.NextPlayerUnit4DA7F0(owner) {
+		for ownedObject := owner.FirstOwned(); ownedObject != nil; ownedObject = ownedObject.NextOwned() {
+			if !legacy.IsOfflineMigratingMonster_4E5B50(ownedObject) {
+				// 004D1F4C tests the owner for the legacy pixie branch.
+				if owner.Class().Has(object.ClassMissile) && legacy.IsCoopPlayerPixie_4E5B80(owner) != 0 {
+					legacy.ClearPixieTarget_4E81D0(owner)
+				}
+				continue
+			}
+			monsterUpdate := ownedObject.UpdateDataMonster()
+			var spawnPosition types.Pointf
+			s.RandomReachablePointAroundInto4ED970(50, &owner.WorldPosition, &spawnPosition)
+			asObjectS(ownedObject).SetPos(spawnPosition)
+			monsterUpdate.HeardSoundID = 0
+			ownedObject.ClearActionStack()
+			ownedObject.DamageSource = nil
+			monsterUpdate.ClearSightTargets_4D1F00()
+			monsterUpdate.PreferredEnemy = nil
+			monsterUpdate.CurrentPolygonID = 0xDEADFACE // GAME.EXE 004D1F06 forces a fresh polygon lookup.
+			escort := ownedObject.MonsterPushActionImpl(ai.ACTION_ESCORT, "go", 0)
+			escort.SetArgs(owner.WorldPosition, owner)
+			if ownedObject.Class().Has(object.ClassMonster) && ownedObject.SubClass().AsMonster().HasAny(object.MonsterNPC|object.MonsterFemaleNPC) {
+				ownedObject.SetNPCColor_4E4A90(0, &monsterUpdate.Color[0])
+			}
+		}
+	}
+	setCoopExitMigrationPending_4DCBF0(0)
+}
+
+// ensureDefaultScoreLimit_4D2230 supplies a fifteen-point goal for an
+// untimed ladder match or for unlimited Elimination. GAME.EXE offset 0xD2230.
+func ensureDefaultScoreLimit_4D2230() {
+	const defaultScoreLimit = 15
+	gameFlags := noxflags.GetGame()
+	if gameFlags.Has(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
+		if legacy.GameModeScoreLimit_40A020(uint16(gameFlags)) == 0 &&
+			legacy.GameModeTimeLimitMinutes_40A180(gameFlags) == 0 {
+			legacy.SetGameModeScoreLimit_409FB0(uint16(gameFlags), defaultScoreLimit)
+		}
+	} else if gameFlags.Has(noxflags.GameModeElimination) {
+		const elimination = uint16(noxflags.GameModeElimination)
+		if legacy.GameModeScoreLimit_40A020(elimination) == 0 {
+			legacy.SetGameModeScoreLimit_409FB0(elimination, defaultScoreLimit)
+		}
 	}
 }
 

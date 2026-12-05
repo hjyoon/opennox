@@ -86,7 +86,7 @@ func cleanupObjectsForMapLoadRuntime_4E5BF0(mode int) {
 		nextMissile: func(obj *server.Object) *server.Object {
 			return obj.Next()
 		},
-		isOfflineMigratingMonster: objectIsUnit_4E5B50,
+		isOfflineMigratingMonster: IsOfflineMigratingMonster_4E5B50,
 		isCoopPlayerPixie:         objectIsCoopPlayerPixieRuntime_4E5B80,
 		delayedDelete:             srv.DelayedDelete,
 	})

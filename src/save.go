@@ -465,7 +465,7 @@ func (s *Server) deleteMapUnitsAndCoopPixies_4DB9C0() {
 	var next *server.Object
 	for unit := s.Objs.First(); unit != nil; unit = next {
 		next = unit.Next()
-		if legacy.IsUnit_4E5B50(unit) != 0 {
+		if legacy.IsOfflineMigratingMonster_4E5B50(unit) {
 			asObjectS(unit).Delete()
 		}
 	}

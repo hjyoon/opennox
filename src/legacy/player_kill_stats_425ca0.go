@@ -13,18 +13,37 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	statsPlayerRecordsOffset_666DD0   = 0x666DD0 - 0x5D4594
+	statsKillPairRecordsOffset_668DD4 = 0x668DD4 - 0x5D4594
+
+	statsPlayerRecordSize                  = 0x20 // PE32 stride at 00425F05.
+	statsPlayerIPFieldOffset               = 0x0C // Stored at 00425E2F.
+	statsPlayerTeamFieldOffset             = 0x10 // Stored at 00425E40.
+	statsPlayerClassFieldOffset            = 0x14 // Stored at 00425E4C.
+	statsPlayerDisconnectReasonFieldOffset = 0x15 // Stored at 00425EC8.
+	statsPlayerTimeFieldOffset             = 0x18 // The join timestamp is replaced with elapsed time during reporting.
+	statsPlayerParticipationFieldOffset    = 0x1C // Stored at 00425F08.
+	statsDisconnectReasonOffset_666DE5     = statsPlayerRecordsOffset_666DD0 + statsPlayerDisconnectReasonFieldOffset
+	statsParticipationOffset_666DEC        = statsPlayerRecordsOffset_666DD0 + statsPlayerParticipationFieldOffset
+)
+
+func RecordPlayerStatsParticipation_425ED0(player *server.Player, participation int8) {
+	updateStatsPlayerByte(player, byte(participation), statsParticipationOffset_666DEC)
+}
+
 // The kill-pair cursor preserves the relocated scalar that owns the pair index.
 func playerKillStatsPairCount425CA0() uint32 {
-	return statsKillPairCount
+	return statsKillPairCount_688DD4
 }
 
 func playerKillStatsSetPairCount425CA0(value uint32) {
-	statsKillPairCount = value
+	statsKillPairCount_688DD4 = value
 }
 
 func copyStatsPlayerName(index uint32, player *server.Player) {
 	name := &player.WOLLoginNameBuf[0]
-	destination := (*byte)(memmap.PtrOff(0x5D4594, uintptr(uint32(600124)+index*32)))
+	destination := (*byte)(memmap.PtrOff(0x5D4594, uintptr(uint32(statsPlayerRecordsOffset_666DD0)+index*statsPlayerRecordSize)))
 	// Like the original strcpy, copy through the terminator without
 	// clearing the remaining record bytes or imposing a new name cap.
 	alloc.StrCopyP(unsafe.Slice(destination, alloc.StrLen(name)+1), name)
@@ -35,30 +54,28 @@ func playerKillStatsRuntime425CA0() server.PlayerKillStatsRuntime425CA0 {
 		GameFlag: func(flag uint32) bool {
 			return noxflags.HasGame(noxflags.GameFlag(flag))
 		},
-		PlayerCount: Get_dword_5d4594_608316,
-		SetCount:    Set_dword_5d4594_608316,
+		PlayerCount: TrackedStatsPlayerCount_668DD0,
+		SetCount:    SetTrackedStatsPlayerCount_668DD0,
 		CopyName:    copyStatsPlayerName,
 		ConnectionIP: func(connection int) uint32 {
 			return connectionIPWord554200(uint32(connection))
 		},
 		StoreIP: func(index, value uint32) {
-			*memmap.PtrUint32(0x5D4594, uintptr(uint32(600136)+index*32)) = value
+			*memmap.PtrUint32(0x5D4594, uintptr(statsPlayerRecordsOffset_666DD0+statsPlayerIPFieldOffset+index*statsPlayerRecordSize)) = value
 		},
 		StoreTeam: func(index, value uint32) {
-			*memmap.PtrUint32(0x5D4594, uintptr(uint32(600140)+index*32)) = value
+			*memmap.PtrUint32(0x5D4594, uintptr(statsPlayerRecordsOffset_666DD0+statsPlayerTeamFieldOffset+index*statsPlayerRecordSize)) = value
 		},
 		StoreClass: func(index uint32, value byte) {
-			*memmap.PtrUint8(0x5D4594, uintptr(uint32(600144)+index*32)) = value
+			*memmap.PtrUint8(0x5D4594, uintptr(statsPlayerRecordsOffset_666DD0+statsPlayerClassFieldOffset+index*statsPlayerRecordSize)) = value
 		},
 		PairCount: playerKillStatsPairCount425CA0,
 		StorePair: func(index uint32, first, second byte) {
-			*memmap.PtrUint8(0x5D4594, uintptr(uint32(608320)+index*2)) = first
-			*memmap.PtrUint8(0x5D4594, uintptr(uint32(608321)+index*2)) = second
+			*memmap.PtrUint8(0x5D4594, uintptr(statsKillPairRecordsOffset_668DD4+index*2)) = first
+			*memmap.PtrUint8(0x5D4594, uintptr(statsKillPairRecordsOffset_668DD4+index*2+1)) = second
 		},
 		SetPairCount: playerKillStatsSetPairCount425CA0,
-		// This is the original external bulk-report service boundary, not
-		// a claim that its remaining ABI32 internals have been ported.
-		Flush: Nox_xxx_net_4263C0,
+		Flush:        FlushGameStatsReport_4263C0,
 	}
 }
 
@@ -104,7 +121,7 @@ func updateStatsPlayerByte(player *server.Player, value byte, base uintptr) int3
 	if index == -1 {
 		return -1
 	}
-	relative := 32 * index
+	relative := statsPlayerRecordSize * index
 	*memmap.PtrUint8(0x5D4594, base+uintptr(relative)) = value
 	return relative
 }
@@ -116,21 +133,21 @@ func statsTrackPlayer425F10(player *server.Player) {
 	if player.StatsRecordIndex != -1 {
 		return
 	}
-	index := Get_dword_5d4594_608316()
-	Set_dword_5d4594_608316(index + 1)
+	index := TrackedStatsPlayerCount_668DD0()
+	SetTrackedStatsPlayerCount_668DD0(index + 1)
 	copyStatsPlayerName(index, player)
-	base := 600124 + uintptr(32*index)
+	base := statsPlayerRecordsOffset_666DD0 + uintptr(statsPlayerRecordSize*index)
 	connection := int32(player.PlayerInd) + 1
 	if player.PlayerInd == 31 {
 		connection = 0
 	}
-	*memmap.PtrUint32(0x5D4594, base+12) = bits.ReverseBytes32(connectionIPWord554200(uint32(connection)))
+	*memmap.PtrUint32(0x5D4594, base+statsPlayerIPFieldOffset) = bits.ReverseBytes32(connectionIPWord554200(uint32(connection)))
 	dedicatedHost := player.PlayerInd == 31 && noxflags.HasEngine(noxflags.EngineNoRendering)
 	observer := player.StatusFlags&1 != 0 && player.StatusFlags&0x20 == 0
-	*memmap.PtrUint8(0x5D4594, base+28) = byte(bool2int(!dedicatedHost && !observer))
-	*memmap.PtrUint32(0x5D4594, base+16) = player.PrivateTeamID
-	*memmap.PtrUint8(0x5D4594, base+20) = byte(player.Info().PlayerClass())
-	*memmap.PtrUint32(0x5D4594, base+24) = uint32(time.Now().Unix())
-	*memmap.PtrUint8(0x5D4594, base+21) = 1
+	*memmap.PtrUint8(0x5D4594, base+statsPlayerParticipationFieldOffset) = byte(bool2int(!dedicatedHost && !observer))
+	*memmap.PtrUint32(0x5D4594, base+statsPlayerTeamFieldOffset) = player.PrivateTeamID
+	*memmap.PtrUint8(0x5D4594, base+statsPlayerClassFieldOffset) = byte(player.Info().PlayerClass())
+	*memmap.PtrUint32(0x5D4594, base+statsPlayerTimeFieldOffset) = uint32(time.Now().Unix())
+	*memmap.PtrUint8(0x5D4594, base+statsPlayerDisconnectReasonFieldOffset) = 1
 	player.StatsRecordIndex = int32(index)
 }

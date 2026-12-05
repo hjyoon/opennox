@@ -11,10 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	serverOptionsDirtyOffset_6D3DA4    = 1046544 // GAME.EXE 0x459D54 stores the pending options update flag.
-	statsDisconnectReasonOffset_666DE5 = 600145  // GAME.EXE 00425EC8 writes the reason byte in each 32-byte stats record.
-)
+const serverOptionsDirtyOffset_6D3DA4 = 1046544 // GAME.EXE 0x459D54 stores the pending options update flag.
 
 const (
 	QuestDisconnectAfterSaveOffset_7504E0 = 1556300 // GAME.EXE 0x4D796B sets the disconnect-after-save player bit.

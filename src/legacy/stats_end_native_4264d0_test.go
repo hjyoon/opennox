@@ -173,7 +173,7 @@ func TestStatsEnd4264D0CgoEntry(t *testing.T) {
 			t.Fatal("actual C-owned headers must be above 4 GiB")
 		}
 		*header, *quest = [640]byte{}, [580]byte{}
-		Sub_4264D0()
+		FinishGameStats_4264D0()
 		if binary.LittleEndian.Uint16(quest[:2]) != 0 {
 			t.Fatal("empty Quest end count changed")
 		}
@@ -221,7 +221,7 @@ func TestStatsEnd4264D0CgoEntry(t *testing.T) {
 		}
 		sequence := memmap.PtrT[uint32](0x5D4594, 741672)
 		*sequence = math.MaxUint32
-		Sub_4264D0()
+		FinishGameStats_4264D0()
 		quest := memmap.PtrT[[580]byte](0x5D4594, 739396)
 		if binary.LittleEndian.Uint16(quest[:2]) != count || *sequence != 0 {
 			t.Fatalf("cycle %d Quest count/sequence changed", cycle)

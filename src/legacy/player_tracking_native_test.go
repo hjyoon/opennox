@@ -47,12 +47,12 @@ func TestPlayerTrackingNativeWidth425F10(t *testing.T) {
 
 	record := memmap.PtrT[[32]byte](0x5D4594, 600124)
 	oldRecord := *record
-	oldCount := Get_dword_5d4594_608316()
+	oldCount := TrackedStatsPlayerCount_668DD0()
 	*record = [32]byte{}
-	Set_dword_5d4594_608316(0)
+	SetTrackedStatsPlayerCount_668DD0(0)
 	t.Cleanup(func() {
 		*record = oldRecord
-		Set_dword_5d4594_608316(oldCount)
+		SetTrackedStatsPlayerCount_668DD0(oldCount)
 	})
 
 	pl, freePlayer := alloc.NewHigh(server.Player{})
@@ -67,7 +67,7 @@ func TestPlayerTrackingNativeWidth425F10(t *testing.T) {
 	}
 
 	TrackStatsPlayer_425F10(pl)
-	if got := Get_dword_5d4594_608316(); got != 1 {
+	if got := TrackedStatsPlayerCount_668DD0(); got != 1 {
 		t.Fatalf("tracking record count = %d, want 1", got)
 	}
 	if got := pl.StatsRecordIndex; got != 0 {
@@ -93,18 +93,18 @@ func TestPlayerTrackingNativeWidth425F10(t *testing.T) {
 	}
 
 	RecordPlayerStatsDisconnect_425E90(pl, 0)
-	Sub_425ED0(pl, 0)
+	RecordPlayerStatsParticipation_425ED0(pl, 0)
 	if record[21] != 0 || record[28] != 0 {
 		t.Fatalf("cleared tracking flags = active:%d status:%d, want 0/0", record[21], record[28])
 	}
 	RecordPlayerStatsDisconnect_425E90(pl, 1)
-	Sub_425ED0(pl, 1)
+	RecordPlayerStatsParticipation_425ED0(pl, 1)
 	if record[21] != 1 || record[28] != 1 {
 		t.Fatalf("restored tracking flags = active:%d status:%d, want 1/1", record[21], record[28])
 	}
 
 	TrackStatsPlayer_425F10(pl)
-	if got := Get_dword_5d4594_608316(); got != 1 {
+	if got := TrackedStatsPlayerCount_668DD0(); got != 1 {
 		t.Fatalf("duplicate registration changed record count to %d, want 1", got)
 	}
 	runtime.KeepAlive(pl)

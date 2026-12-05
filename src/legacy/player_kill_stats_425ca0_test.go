@@ -26,15 +26,15 @@ func TestPlayerKillStats425CA0NativePointers(t *testing.T) {
 		noxflags.SetGame(oldFlags)
 	})
 
-	oldPlayers := Get_dword_5d4594_608316()
+	oldPlayers := TrackedStatsPlayerCount_668DD0()
 	oldPairs := playerKillStatsPairCount425CA0()
-	Set_dword_5d4594_608316(20)
+	SetTrackedStatsPlayerCount_668DD0(20)
 	playerKillStatsSetPairCount425CA0(3)
 	pair := memmap.PtrT[[2]byte](0x5D4594, 608320+2*3)
 	oldPair := *pair
 	*pair = [2]byte{0xa5, 0x5a}
 	t.Cleanup(func() {
-		Set_dword_5d4594_608316(oldPlayers)
+		SetTrackedStatsPlayerCount_668DD0(oldPlayers)
 		playerKillStatsSetPairCount425CA0(oldPairs)
 		*pair = oldPair
 	})
@@ -54,7 +54,7 @@ func TestPlayerKillStats425CA0NativePointers(t *testing.T) {
 	if *pair != [2]byte{17, 19} || playerKillStatsPairCount425CA0() != 4 {
 		t.Fatalf("pair=%v count=%d, want [17 19]/4", *pair, playerKillStatsPairCount425CA0())
 	}
-	if Get_dword_5d4594_608316() != 20 || first.StatsRecordIndex != 17 || second.StatsRecordIndex != 19 {
+	if TrackedStatsPlayerCount_668DD0() != 20 || first.StatsRecordIndex != 17 || second.StatsRecordIndex != 19 {
 		t.Fatal("registered players or player count were changed")
 	}
 	runtime.KeepAlive(first)
@@ -77,7 +77,7 @@ func TestPlayerKillStats425CA0NativeRegistration(t *testing.T) {
 		noxflags.SetGame(oldFlags)
 	})
 
-	oldCount := Get_dword_5d4594_608316()
+	oldCount := TrackedStatsPlayerCount_668DD0()
 	oldPairs := playerKillStatsPairCount425CA0()
 	records := memmap.PtrT[[96]byte](0x5D4594, 600124)
 	pair := memmap.PtrT[[2]byte](0x5D4594, 608320)
@@ -86,11 +86,11 @@ func TestPlayerKillStats425CA0NativeRegistration(t *testing.T) {
 		records[i] = 0xa5
 	}
 	*pair = [2]byte{0xcc, 0xcc}
-	Set_dword_5d4594_608316(0)
+	SetTrackedStatsPlayerCount_668DD0(0)
 	playerKillStatsSetPairCount425CA0(0)
 	t.Cleanup(func() {
 		*records, *pair = oldRecords, oldPair
-		Set_dword_5d4594_608316(oldCount)
+		SetTrackedStatsPlayerCount_668DD0(oldCount)
 		playerKillStatsSetPairCount425CA0(oldPairs)
 	})
 
@@ -111,8 +111,8 @@ func TestPlayerKillStats425CA0NativeRegistration(t *testing.T) {
 		}
 	}
 	flagPickupObserverUpdate425CA0(first, second)
-	if first.StatsRecordIndex != 0 || second.StatsRecordIndex != 1 || Get_dword_5d4594_608316() != 2 || playerKillStatsPairCount425CA0() != 1 || *pair != [2]byte{0, 1} {
-		t.Fatalf("indices/count/pairs/pair=%d/%d/%d/%d/%v", first.StatsRecordIndex, second.StatsRecordIndex, Get_dword_5d4594_608316(), playerKillStatsPairCount425CA0(), *pair)
+	if first.StatsRecordIndex != 0 || second.StatsRecordIndex != 1 || TrackedStatsPlayerCount_668DD0() != 2 || playerKillStatsPairCount425CA0() != 1 || *pair != [2]byte{0, 1} {
+		t.Fatalf("indices/count/pairs/pair=%d/%d/%d/%d/%v", first.StatsRecordIndex, second.StatsRecordIndex, TrackedStatsPlayerCount_668DD0(), playerKillStatsPairCount425CA0(), *pair)
 	}
 	if string(records[:7]) != "Second\x00" || binary.LittleEndian.Uint32(records[12:16]) != 0 || binary.LittleEndian.Uint32(records[16:20]) != first.PrivateTeamID || records[20] != byte(playerlib.Wizard) {
 		t.Fatalf("first record = %x, want original second-name/host-IP destinations", records[:32])

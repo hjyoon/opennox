@@ -28,4 +28,4 @@ func nox_stats_quest_columns_native_get() *C.nox_stats_quest_columns_native {
 func nox_stats_quest_columns_clear_native() unsafe.Pointer { return clearQuestStatsColumns() }
 
 //export sub_426060
-func sub_426060() { Sub_426060() }
+func sub_426060() { BeginGameStats_426060() }

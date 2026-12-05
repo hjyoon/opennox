@@ -179,8 +179,8 @@ func TestStatsStart426060CgoEntry(t *testing.T) {
 			copy(game[:9], "map-1234\x00")
 			copy(game[9:24], "server-123456789")
 			binary.LittleEndian.PutUint16(game[52:54], 0x4420)
-			Set_dword_5d4594_608316(75)
-			Sub_426060()
+			SetTrackedStatsPlayerCount_668DD0(75)
+			BeginGameStats_426060()
 			if *address != [16]byte{'2', '0', '3', '.', '0', '.', '1', '1', '3', '.', '2', '5', '0'} {
 				t.Fatalf("IP truncation/padding changed: %x", address)
 			}
@@ -189,7 +189,7 @@ func TestStatsStart426060CgoEntry(t *testing.T) {
 			}
 			online := gameFlags.Has(noxflags.GameOnline) && !gameFlags.Has(noxflags.GameModeQuest)
 			if online {
-				if Get_dword_5d4594_608316() != 3 || slots[31].StatsRecordIndex != 0 || slots[0].StatsRecordIndex != 1 || slots[2].StatsRecordIndex != 2 {
+				if TrackedStatsPlayerCount_668DD0() != 3 || slots[31].StatsRecordIndex != 0 || slots[0].StatsRecordIndex != 1 || slots[2].StatsRecordIndex != 2 {
 					t.Fatal("real player callbacks did not register host first, then list order")
 				}
 				if header[25] != 2 || binary.LittleEndian.Uint32(header[20:24]) != 1 || binary.LittleEndian.Uint16(header[6:8]) != 0 ||
@@ -201,7 +201,7 @@ func TestStatsStart426060CgoEntry(t *testing.T) {
 				if got := binary.LittleEndian.Uint32(header[20:24]); got != 3 {
 					t.Fatalf("standalone header update left GSTY at %d, want 3", got)
 				}
-			} else if Get_dword_5d4594_608316() != 0 {
+			} else if TrackedStatsPlayerCount_668DD0() != 0 {
 				t.Fatal("non-online start registered players")
 			}
 			if gameFlags.Has(noxflags.GameModeQuest) {

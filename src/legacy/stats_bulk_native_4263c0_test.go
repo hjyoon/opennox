@@ -156,7 +156,7 @@ func TestStatsBulk4263C0CgoEntry(t *testing.T) {
 			record[20], record[21], record[28] = byte(i+0x80), 0xfe, 0x81
 			binary.LittleEndian.PutUint32(record[24:28], 0)
 		}
-		Set_dword_5d4594_608316(count)
+		SetTrackedStatsPlayerCount_668DD0(count)
 		playerKillStatsSetPairCount425CA0(uint32(cycle))
 		if got := cfixture.StatsBulkFlushEntry(); got != 0 {
 			t.Fatalf("cycle %d C result = %#x, want zero", cycle, got)
@@ -164,7 +164,7 @@ func TestStatsBulk4263C0CgoEntry(t *testing.T) {
 		if got := binary.LittleEndian.Uint16(header[6:8]); got != uint16(count) {
 			t.Fatalf("cycle %d header count = %d, want %d", cycle, got, count)
 		}
-		if Get_dword_5d4594_608316() != 0 || playerKillStatsPairCount425CA0() != 0 {
+		if TrackedStatsPlayerCount_668DD0() != 0 || playerKillStatsPairCount425CA0() != 0 {
 			t.Fatalf("cycle %d did not reset scalar counts", cycle)
 		}
 		if !bytes.Equal(records[:], make([]byte, len(records))) || !bytes.Equal(pairs[:], make([]byte, len(pairs))) {

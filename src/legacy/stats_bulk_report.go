@@ -11,6 +11,18 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+const (
+	gameStatsReportInitial = 0
+	gameStatsReportInterim = 1
+	gameStatsReportFinal   = 2
+
+	gameStatsHeaderOffset_666B48     = 0x666B48 - 0x5D4594
+	gameStatsPlayerCountFieldOffset  = 0x06 // PE32 +0x06. Cleared after the initial report at 0042612E.
+	gameStatsDurationFieldOffset     = 0x1C // PE32 +0x1C. Report tag DURA. Stored at 00426527.
+	gameStatsPairCountOffset_689550  = 0x689550 - 0x5D4594
+	gameStatsPacketSizeOffset_689554 = 0x689554 - 0x5D4594
+)
+
 type nativeStatsField struct {
 	name   [4]byte
 	kind   uint16
@@ -99,22 +111,24 @@ func (c *nativeStatsColumns) buildPlayers(header, records []byte, count int) {
 	c.durations = make([]uint32, count)
 	c.participants = make([]uint8, count)
 	for i := range count {
-		field := records[32*i : 32*(i+1)]
-		c.names[i] = alloc.GoStringS(field)
-		c.ips[i] = binary.NativeEndian.Uint32(field[12:])
-		c.teams[i] = binary.NativeEndian.Uint32(field[16:])
-		c.classes[i], c.active[i], c.participants[i] = field[20], field[21], field[28]
-		elapsed := uint32(time.Now().Unix()) - binary.NativeEndian.Uint32(field[24:])
-		binary.NativeEndian.PutUint32(field[24:], elapsed)
+		record := records[statsPlayerRecordSize*i : statsPlayerRecordSize*(i+1)]
+		c.names[i] = alloc.GoStringS(record)
+		c.ips[i] = binary.NativeEndian.Uint32(record[statsPlayerIPFieldOffset:])
+		c.teams[i] = binary.NativeEndian.Uint32(record[statsPlayerTeamFieldOffset:])
+		c.classes[i] = record[statsPlayerClassFieldOffset]
+		c.active[i] = record[statsPlayerDisconnectReasonFieldOffset]
+		c.participants[i] = record[statsPlayerParticipationFieldOffset]
+		elapsed := uint32(time.Now().Unix()) - binary.NativeEndian.Uint32(record[statsPlayerTimeFieldOffset:])
+		binary.NativeEndian.PutUint32(record[statsPlayerTimeFieldOffset:], elapsed)
 		c.durations[i] = elapsed
 	}
-	binary.NativeEndian.PutUint16(header[6:], uint16(count))
+	binary.NativeEndian.PutUint16(header[gameStatsPlayerCountFieldOffset:], uint16(count))
 	statsReportedPlayerCount = uint32(count)
 }
 
 func (c *nativeStatsColumns) buildPairs(records []byte, count uint32) {
 	c.pairs = append([]byte(nil), records[:2*count]...)
-	*memmap.PtrUint32(0x5D4594, 741308) = count
+	*memmap.PtrUint32(0x5D4594, gameStatsPairCountOffset_689550) = count
 }
 
 func statsFieldTag(offset uintptr) string {
@@ -138,7 +152,7 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 		{"MINP", 6, 52}, {"MAXP", 6, 56}, {"VIDM", 2, 60}, {"SVRS", 2, 61}, {"NTMS", 2, 25},
 		{"SCEN", 7, 96}, {"GNAM", 7, 352}, {"SPL1", 6, 64}, {"SPL2", 6, 68}, {"SPL3", 6, 72},
 		{"ARMR", 6, 88}, {"WPN1", 2, 84}, {"WPN2", 2, 85}, {"WPN3", 2, 86}, {"STAF", 6, 92},
-		{"DURA", 6, 28},
+		{"DURA", 6, gameStatsDurationFieldOffset},
 	}
 	for _, field := range fields {
 		data := header[field.offset:]
@@ -155,20 +169,20 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 	head = statsFieldUint8(head, "TRNY", header[26])
 	sequence := memmap.PtrUint32(0x5D4594, 741668)
 	switch mode {
-	case 0:
+	case gameStatsReportInitial:
 		*sequence = 0
 		head = statsFieldUint32(head, "SEQU", 0)
 		head = statsFieldUint8(head, "ENDF", 0)
 		head = statsFieldUint16(head, statsFieldTag(71872), 0xffff)
-	case 1, 2:
+	case gameStatsReportInterim, gameStatsReportFinal:
 		*sequence++
 		head = statsFieldUint32(head, "SEQU", *sequence)
-		head = statsFieldUint8(head, "ENDF", uint8(bool2int(mode == 2)))
+		head = statsFieldUint8(head, "ENDF", uint8(bool2int(mode == gameStatsReportFinal)))
 		playerTag, pairTag := uintptr(71928), uintptr(71936)
-		if mode == 2 {
+		if mode == gameStatsReportFinal {
 			playerTag, pairTag = 71896, 71904
 		}
-		count := binary.NativeEndian.Uint16(header[6:])
+		count := binary.NativeEndian.Uint16(header[gameStatsPlayerCountFieldOffset:])
 		head = statsFieldUint16(head, statsFieldTag(playerTag), count)
 		current := memmap.PtrUint32(0x5D4594, 741660)
 		*current = 0
@@ -191,8 +205,8 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 }
 
 func statsReport(columns *nativeStatsColumns, header []byte, mode int) int32 {
-	length := memmap.PtrUint32(0x5D4594, 741312)
-	packet := statsBuildPacket(columns, header, mode, memmap.Int16(0x5D4594, 741308), length)
+	length := memmap.PtrUint32(0x5D4594, gameStatsPacketSizeOffset_689554)
+	packet := statsBuildPacket(columns, header, mode, memmap.Int16(0x5D4594, gameStatsPairCountOffset_689550), length)
 	return encodeStatsReportNative(packet, length, uint16(mode))
 }
 
@@ -216,17 +230,17 @@ func flushStatsReport4263C0() int32 {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		return 1
 	}
-	header := memmap.Slice(0x5D4594, 599476)
-	players := memmap.Slice(0x5D4594, 600124)[:0x2000]
-	pairs := memmap.Slice(0x5D4594, 608320)[:0x20000]
-	statsBulkColumns.buildPlayers(header, players, int(statsPlayerCount))
-	statsBulkColumns.buildPairs(pairs, statsKillPairCount)
-	binary.NativeEndian.PutUint32(header[28:], uint32(time.Now().Unix())-statsStartStamp)
-	statsReport(&statsBulkColumns, header, 1)
+	header := memmap.Slice(0x5D4594, gameStatsHeaderOffset_666B48)
+	players := memmap.Slice(0x5D4594, statsPlayerRecordsOffset_666DD0)[:0x2000]
+	pairs := memmap.Slice(0x5D4594, statsKillPairRecordsOffset_668DD4)[:0x20000]
+	statsBulkColumns.buildPlayers(header, players, int(statsPlayerCount_668DD0))
+	statsBulkColumns.buildPairs(pairs, statsKillPairCount_688DD4)
+	binary.NativeEndian.PutUint32(header[gameStatsDurationFieldOffset:], uint32(time.Now().Unix())-statsStartedUnix_666DC8)
+	statsReport(&statsBulkColumns, header, gameStatsReportInterim)
 
 	clear(players)
 	clear(pairs)
-	statsPlayerCount, statsKillPairCount = 0, 0
+	statsPlayerCount_668DD0, statsKillPairCount_688DD4 = 0, 0
 	playersByIndex := &GetServer().S().Players
 	for pl := playersByIndex.First(); pl != nil; pl = playersByIndex.Next(pl) {
 		pl.StatsRecordIndex = -1
@@ -242,10 +256,15 @@ func flushStatsReport4263C0() int32 {
 	return 0
 }
 
-var statsPlayerCount, statsKillPairCount, statsStartStamp, statsReportedPlayerCount uint32
+var (
+	statsPlayerCount_668DD0   uint32 // 00425F63 increments the tracked record count.
+	statsKillPairCount_688DD4 uint32 // 00425E76 advances the kill pair count.
+	statsStartedUnix_666DC8   uint32 // 00426074 stores the session start timestamp.
+	statsReportedPlayerCount  uint32
+)
 
-func Get_dword_5d4594_608316() uint32 { return statsPlayerCount }
+func TrackedStatsPlayerCount_668DD0() uint32 { return statsPlayerCount_668DD0 }
 
-func Set_dword_5d4594_608316(value uint32) { statsPlayerCount = value }
+func SetTrackedStatsPlayerCount_668DD0(value uint32) { statsPlayerCount_668DD0 = value }
 
-func Nox_xxx_net_4263C0() { flushStatsReport4263C0() }
+func FlushGameStatsReport_4263C0() { flushStatsReport4263C0() }

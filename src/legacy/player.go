@@ -238,10 +238,6 @@ func SpellCastRejection_4FD150(caster *server.Object, spellID spell.ID, bypassMo
 	return int(GetServer().S().CheckPlayerCantCastSpell4FD150(caster, spellID, bypassModeRules))
 }
 
-func Sub_425ED0(pl *server.Player, a2 int8) {
-	sub_425ED0((*nox_playerInfo)(pl.C()), C.char(a2))
-}
-
 var (
 	_ [unsafe.Offsetof(nox_playerInfo{}.tail_padding) - unsafe.Offsetof(server.Player{}.QuestClientRank)]struct{}
 	_ [unsafe.Offsetof(server.Player{}.QuestClientRank) - unsafe.Offsetof(nox_playerInfo{}.tail_padding)]struct{}

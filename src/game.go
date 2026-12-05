@@ -971,7 +971,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		legacy.TeamAutoAssign4181F0(true)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && false && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.Sub_4264D0()
+		legacy.FinishGameStats_4264D0()
 	}
 	noxflags.SetGame(noxflags.GameFlag28)
 	serviceAudioDuringBlockingWork_43F140(500)
@@ -998,7 +998,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 			}
 			noxflags.UnsetGame(noxflags.GameFlag15 | noxflags.GameFlag16)
 		} else {
-			legacy.Sub_426060()
+			legacy.BeginGameStats_426060()
 			legacy.ReportWOLLadderResults_41D6C0()
 			markLegacyInputSlotFrame_4160D0(15)
 		}

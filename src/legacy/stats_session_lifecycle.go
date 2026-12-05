@@ -10,12 +10,18 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func Sub_426060() {
-	Set_dword_5d4594_608316(0)
-	statsStartStamp = uint32(time.Now().Unix())
+const (
+	questStatsDurationOffset_688DEC = 0x688DEC - 0x5D4594 // 00426552 stores elapsed time.
+	statsServerPortOffset_68954C    = 0x68954C - 0x5D4594
+	statsServerAddressOffset_689558 = 0x689558 - 0x5D4594
+)
+
+func BeginGameStats_426060() {
+	SetTrackedStatsPlayerCount_668DD0(0)
+	statsStartedUnix_666DC8 = uint32(time.Now().Unix())
 	srv := GetServer().S()
 	port := int32(int16(srv.ServerPort()))
-	setStatsDestination(alloc.InternCString(srv.GetOwnIP()), port)
+	setStatsDestination_4282D0(alloc.InternCString(srv.GetOwnIP()), port)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		settings := (*[44]byte)(serverSettingsAddress_416640())
 		game := (*[54]byte)(cliGamedataNative416590(0))
@@ -44,18 +50,18 @@ func Sub_426060() {
 			statsTrackPlayer425F10(player)
 		}
 	}
-	fillSessionStatsHeader()
-	sendSessionStatsReport(0)
-	*memmap.PtrUint16(0x5D4594, 599482) = 0
+	fillSessionStatsHeader_426150()
+	sendSessionStatsReport(gameStatsReportInitial)
+	*memmap.PtrUint16(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsPlayerCountFieldOffset) = 0
 }
 
-func fillSessionStatsHeader() {
+func fillSessionStatsHeader_426150() {
 	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) {
 		return
 	}
 	settings := (*[109]byte)(serverSettingsAddress_416640())
 	data := (*[124]byte)(cliGamedataNative416590(0))
-	*memmap.PtrUint16(0x5D4594, 599482) = uint16(settings[103])
+	*memmap.PtrUint16(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsPlayerCountFieldOffset) = uint16(settings[103])
 	*memmap.PtrUint32(0x5D4594, 599484) = uint32(settings[104])
 	*memmap.PtrUint32(0x5D4594, 599488) = binary.LittleEndian.Uint32(settings[40:])
 	*memmap.PtrUint32(0x5D4594, 599492) = memmap.Uint32(0x587000, 60072)
@@ -93,11 +99,11 @@ func fillSessionStatsHeader() {
 	}
 }
 
-func Sub_4264D0() { finishSessionStats() }
+func FinishGameStats_4264D0() { finishGameStats_4264D0() }
 
-func finishSessionStats() int32 {
+func finishGameStats_4264D0() int32 {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		*memmap.PtrUint32(0x5D4594, 739416) = uint32(time.Now().Unix()) - statsStartStamp
+		*memmap.PtrUint32(0x5D4594, questStatsDurationOffset_688DEC) = uint32(time.Now().Unix()) - statsStartedUnix_666DC8
 		return finishQuestStatsReport()
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {
@@ -105,25 +111,25 @@ func finishSessionStats() int32 {
 		for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
 			updateStatsPlayerByte(player, 1, statsDisconnectReasonOffset_666DE5)
 		}
-		*memmap.PtrUint32(0x5D4594, 599504) = uint32(time.Now().Unix()) - statsStartStamp
+		*memmap.PtrUint32(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsDurationFieldOffset) = uint32(time.Now().Unix()) - statsStartedUnix_666DC8
 	}
-	return sendSessionStatsReport(2)
+	return sendSessionStatsReport(gameStatsReportFinal)
 }
 
-func setStatsDestination(address *byte, port int32) *byte {
-	dst := memmap.PtrT[[16]byte](0x5D4594, 741316)
+func setStatsDestination_4282D0(address *byte, port int32) *byte {
+	dst := memmap.PtrT[[16]byte](0x5D4594, statsServerAddressOffset_689558)
 	src := unsafe.Slice(address, len(dst))
 	n := alloc.StrLenS(src)
 	copy(dst[:], src[:n])
 	clear(dst[n:])
-	*memmap.PtrUint32(0x5D4594, 741304) = uint32(port)
+	*memmap.PtrUint32(0x5D4594, statsServerPortOffset_68954C) = uint32(port)
 	return &dst[0]
 }
 
 func sendSessionStatsReport(mode int32) int32 {
-	if mode == 0 {
+	if mode == gameStatsReportInitial {
 		statsBulkColumns.names, statsBulkColumns.ips, statsBulkColumns.teams = nil, nil, nil
 		statsBulkColumns.classes, statsBulkColumns.pairs = nil, nil
 	}
-	return statsReport(&statsBulkColumns, memmap.Slice(0x5D4594, 599476), int(mode))
+	return statsReport(&statsBulkColumns, memmap.Slice(0x5D4594, gameStatsHeaderOffset_666B48), int(mode))
 }

@@ -1213,7 +1213,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			s.ReportPlayerScore_4D8EF0(playerUnit)
 		}
 	}
-	s.AI.Paths.Sub50AFA0()
+	s.AI.Paths.RebuildPathMapIndex_50AFA0()
 	s.AI.Paths.IndexObjects()
 	*memmap.PtrUint32(0x5D4594, legacy.ScavengerTreasureGoalOffset_74E684) = 0
 	legacy.SetLastFlagStart_74E688(nil)

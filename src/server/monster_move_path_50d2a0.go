@@ -16,10 +16,9 @@ const (
 )
 
 // monsterBuildWaypointPath547F70 is the native-width counterpart of
-// GAME.EXE 00547F70. The original stores the BFS parent and frontier links in
-// two PE32 pointer fields at waypoint offsets 508 and 512. Keeping those links
-// in Go maps/slices preserves full pointers on LP64 without changing the map
-// waypoint layout.
+// GAME.EXE 00547F70. The parents map replaces the original visit generation
+// and the PE32 parent link. The frontier slices replace the PE32 next link.
+// The three corresponding fields in Waypoint preserve the original layout.
 //
 // Each breadth layer is processed in the original order: newly discovered
 // nodes are prepended to the next frontier. The PE32 routine also writes a

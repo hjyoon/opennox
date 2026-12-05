@@ -23,9 +23,9 @@ type AIVisitNode struct {
 	CellY          uint16       // PE32 offset 0x02.
 	Parent         *AIVisitNode // PE32 offset 0x04.
 	Next           *AIVisitNode // PE32 offset 0x08.
-	TraversalFlags byte         // PE32 offset 0x0C.
-	Field13        byte         // PE32 offset 0x0D.
-	Field14        uint16       // PE32 offset 0x0E.
+	TraversalFlags byte         // PE32 offset 0x0C. 0050BD9A writes this byte.
+	ReservedAt0D   byte         // PE32 offset 0x0D. Tail of the 16-byte slot allocated at 0050AB9C.
+	ReservedAt0E   uint16       // PE32 offset 0x0E. Tail of the same visit-node slot.
 }
 
 type AIMapIndexFlags uint16
@@ -61,8 +61,8 @@ var pathCellSampleOffsets_5C0278 = [...]types.Pointf{
 type AIMapIndexNode struct {
 	VisitedGeneration  uint32          // PE32 offset 0x00.
 	ObstacleGeneration uint32          // PE32 offset 0x04.
-	Flags              AIMapIndexFlags // PE32 offset 0x08.
-	Field10            uint16          // PE32 offset 0x0A.
+	Flags              AIMapIndexFlags // PE32 offset 0x08. 0050AB77 reads this word.
+	ReservedAt0A       uint16          // PE32 offset 0x0A. Tail of the 12-byte cell cleared at 0050AFBC.
 }
 
 type serverAIPaths struct {
@@ -540,7 +540,9 @@ func aiPathHasNoEnemiesAround50CA60[O any](obj O, x, y int, hooks aiPathEnemySea
 	return !found
 }
 
-func (s *serverAIPaths) Sub50AFA0() {
+// RebuildPathMapIndex_50AFA0 resets the path grid and indexes object occupancy,
+// traversal objects and waypoints with a teleport link mask.
+func (s *serverAIPaths) RebuildPathMapIndex_50AFA0() {
 	s.ResetIndex()
 	for it := s.s.Objs.List; it != nil; it = it.Next() {
 		s.IndexObject(it)

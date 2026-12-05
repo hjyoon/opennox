@@ -589,11 +589,11 @@ func (v Dir16) Vec() types.Pointf {
 }
 
 type ObjectIndex struct {
-	X      uint16
-	Y      uint16
-	Next   *ObjectIndex
-	Prev   *ObjectIndex
-	Object *Object
+	X      uint16       // PE32 +0x00. Cell column read at 00517908.
+	Y      uint16       // PE32 +0x02. Cell row read at 0051790B.
+	Next   *ObjectIndex // PE32 +0x04. Read at 00517914.
+	Prev   *ObjectIndex // PE32 +0x08. Read at 005178F1.
+	Object *Object      // PE32 +0x0C. Owner of this index node.
 }
 
 type ScriptCallback struct {

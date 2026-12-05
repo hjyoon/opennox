@@ -86,7 +86,7 @@ func TestAIPathRebuild50AFA0SpecialPriorityAndWaypointRounding(t *testing.T) {
 	s.Objs.List = hole
 	s.WPs.List = &Waypoint{PosVec: types.Ptf(264.5, 287.5), LinkFlags: 0x80}
 
-	paths.Sub50AFA0()
+	paths.RebuildPathMapIndex_50AFA0()
 
 	tests := []struct {
 		x, y int
@@ -124,7 +124,7 @@ func TestAIPathRebuild50AFA0ReadsNativeObjectFlags(t *testing.T) {
 	skipped.ObjNext = short
 	s.Objs.List = skipped
 
-	paths.Sub50AFA0()
+	paths.RebuildPathMapIndex_50AFA0()
 
 	if got := paths.MapIndex(20, 20).Flags; got != 0 {
 		t.Fatalf("no-collide object flags = %#x, want 0", got)

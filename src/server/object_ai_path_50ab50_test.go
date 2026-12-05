@@ -52,15 +52,15 @@ func TestAIPathStorageNativeLayouts50AB90(t *testing.T) {
 	wantField4 := uintptr(4)
 	wantField8 := uintptr(8)
 	wantFlags12 := uintptr(12)
-	wantField13 := uintptr(13)
-	wantField14 := uintptr(14)
+	wantReservedAt0D := uintptr(13)
+	wantReservedAt0E := uintptr(14)
 	if ptrSize == 8 {
 		wantVisitSize = 32
 		wantField4 = 8
 		wantField8 = 16
 		wantFlags12 = 24
-		wantField13 = 25
-		wantField14 = 26
+		wantReservedAt0D = 25
+		wantReservedAt0E = 26
 	}
 
 	checks := []struct {
@@ -72,15 +72,15 @@ func TestAIPathStorageNativeLayouts50AB90(t *testing.T) {
 		{name: "AIMapIndexNode.VisitedGeneration", got: unsafe.Offsetof(AIMapIndexNode{}.VisitedGeneration), want: 0},
 		{name: "AIMapIndexNode.ObstacleGeneration", got: unsafe.Offsetof(AIMapIndexNode{}.ObstacleGeneration), want: 4},
 		{name: "AIMapIndexNode.Flags", got: unsafe.Offsetof(AIMapIndexNode{}.Flags), want: 8},
-		{name: "AIMapIndexNode.Field10", got: unsafe.Offsetof(AIMapIndexNode{}.Field10), want: 10},
+		{name: "AIMapIndexNode.ReservedAt0A", got: unsafe.Offsetof(AIMapIndexNode{}.ReservedAt0A), want: 10},
 		{name: "AIVisitNode size", got: unsafe.Sizeof(AIVisitNode{}), want: wantVisitSize},
 		{name: "AIVisitNode.CellX", got: unsafe.Offsetof(AIVisitNode{}.CellX), want: 0},
 		{name: "AIVisitNode.CellY", got: unsafe.Offsetof(AIVisitNode{}.CellY), want: 2},
 		{name: "AIVisitNode.Parent", got: unsafe.Offsetof(AIVisitNode{}.Parent), want: wantField4},
 		{name: "AIVisitNode.Next", got: unsafe.Offsetof(AIVisitNode{}.Next), want: wantField8},
 		{name: "AIVisitNode.TraversalFlags", got: unsafe.Offsetof(AIVisitNode{}.TraversalFlags), want: wantFlags12},
-		{name: "AIVisitNode.Field13", got: unsafe.Offsetof(AIVisitNode{}.Field13), want: wantField13},
-		{name: "AIVisitNode.Field14", got: unsafe.Offsetof(AIVisitNode{}.Field14), want: wantField14},
+		{name: "AIVisitNode.ReservedAt0D", got: unsafe.Offsetof(AIVisitNode{}.ReservedAt0D), want: wantReservedAt0D},
+		{name: "AIVisitNode.ReservedAt0E", got: unsafe.Offsetof(AIVisitNode{}.ReservedAt0E), want: wantReservedAt0E},
 		{name: "Pointf size", got: unsafe.Sizeof(types.Pointf{}), want: 8},
 		{name: "Pointf.Y", got: unsafe.Offsetof(types.Pointf{}.Y), want: 4},
 	}

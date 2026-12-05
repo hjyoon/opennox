@@ -117,7 +117,7 @@ func TestAIPathRebuildTransitionBoundaryObjects(t *testing.T) {
 	outside.ObjNext, immobile.ObjNext, combined.ObjNext = immobile, combined, inside
 	srv.Objs.List = outside
 	runtime.GC()
-	paths.Sub50AFA0()
+	paths.RebuildPathMapIndex_50AFA0()
 	if paths.MapIndex(0, 25).Flags != AIIndexOccupied|AIIndexOccupiedTall {
 		t.Fatal("immobile in-bounds overlap was dropped")
 	}
@@ -131,7 +131,7 @@ func TestAIPathRebuildTransitionBoundaryObjects(t *testing.T) {
 	// position; a previous out-of-grid object must not stop list traversal.
 	immobile.PosVec, immobile.NewPos = types.Ptf(70*23+11.5, 70*23+11.5), types.Ptf(70*23+11.5, 70*23+11.5)
 	immobile.UpdateColliderAtCurrentPosition_4E7290()
-	paths.Sub50AFA0()
+	paths.RebuildPathMapIndex_50AFA0()
 	if paths.MapIndex(0, 25).Flags != 0 || paths.MapIndex(70, 70).Flags != AIIndexOccupied|AIIndexOccupiedTall {
 		t.Fatal("map rebuild retained stale border occupancy or lost moved occupancy")
 	}
@@ -155,7 +155,7 @@ func TestAIPathRebuildOutsideSpecialMarkers(t *testing.T) {
 			valid := &Object{ObjClass: test.class, PosVec: types.Ptf(34.5, 57.5)}
 			invalid.ObjNext = valid
 			srv.Objs.List = invalid
-			paths.Sub50AFA0()
+			paths.RebuildPathMapIndex_50AFA0()
 			if got := paths.MapIndex(1, 2).Flags; got != test.want {
 				t.Fatalf("valid marker/priority changed after invalid marker: got=%#x want=%#x", got, test.want)
 			}
@@ -176,7 +176,7 @@ func TestAIPathRebuildOutsideWaypoints(t *testing.T) {
 	unflagged := &Waypoint{PosVec: types.Ptf(80.5, 103.5)}
 	negative.WpNext, far.WpNext, invalid.WpNext, valid.WpNext = far, invalid, valid, unflagged
 	srv.WPs.List = negative
-	paths.Sub50AFA0()
+	paths.RebuildPathMapIndex_50AFA0()
 	if paths.MapIndex(1, 2).Flags != AIIndexWaypoint || paths.MapIndex(0, 1).Flags != 0 || paths.MapIndex(3, 4).Flags != 0 {
 		t.Fatal("waypoint bounds, visitation or flag filtering changed")
 	}

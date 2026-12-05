@@ -170,24 +170,26 @@ func (s *serverMap) DebugIndex() map[image.Point]DebugMapIndex {
 	return m
 }
 
-func (s *serverMap) Sub5178E0(flag bool, p *ObjectIndex) {
-	if flag {
-		if prev := p.Prev; prev != nil {
-			prev.Next = p.Next
+// unlinkObjectIndexNode_5178E0 removes a node from its cell's primary object
+// list or the list of objects that overlap the cell.
+func (s *serverMap) unlinkObjectIndexNode_5178E0(overlapNode bool, node *ObjectIndex) {
+	if overlapNode {
+		if prev := node.Prev; prev != nil {
+			prev.Next = node.Next
 		} else {
-			s.bucketByPos[p.X][p.Y].PartsList = p.Next
+			s.bucketByPos[node.X][node.Y].PartsList = node.Next
 		}
-		if next := p.Next; next != nil {
-			next.Prev = p.Prev
+		if next := node.Next; next != nil {
+			next.Prev = node.Prev
 		}
 	} else {
-		if prev := p.Prev; prev != nil {
-			prev.Next = p.Next
+		if prev := node.Prev; prev != nil {
+			prev.Next = node.Next
 		} else {
-			s.bucketByPos[p.X][p.Y].List = p.Next
+			s.bucketByPos[node.X][node.Y].List = node.Next
 		}
-		if next := p.Next; next != nil {
-			next.Prev = p.Prev
+		if next := node.Next; next != nil {
+			next.Prev = node.Prev
 		}
 	}
 }
@@ -203,10 +205,10 @@ func (s *serverMap) RemoveObjectFromIndex(obj *Object) {
 	if state == nil {
 		panic("partitioned object has no native map index state")
 	}
-	s.Sub5178E0(false, &state.Base)
+	s.unlinkObjectIndexNode_5178E0(false, &state.Base)
 	if !obj.Class().Has(object.ClassMissile) {
 		for i := range state.Parts[:state.Cur] {
-			s.Sub5178E0(true, &state.Parts[i])
+			s.unlinkObjectIndexNode_5178E0(true, &state.Parts[i])
 		}
 		state.Cur = 0
 	}

@@ -91,9 +91,9 @@ func (s *serverWaypoints) FirstPendingWaypoint_579890() *Waypoint {
 	return s.Pending
 }
 
-func (s *serverWaypoints) ByInd(ind int) *Waypoint {
+func (s *serverWaypoints) ByInd(waypointIndex int) *Waypoint { // GAME.EXE 00579C40.
 	for it := s.List; it != nil; it = it.WpNext {
-		if it.Index == uint32(ind) {
+		if it.Index == uint32(waypointIndex) {
 			return it
 		}
 	}
@@ -109,9 +109,9 @@ func (s *serverWaypoints) ByID(id string) *Waypoint {
 	return nil
 }
 
-func (s *serverWaypoints) PendingByInd(ind int) *Waypoint { // sub_579C80
+func (s *serverWaypoints) PendingByInd(waypointIndex int) *Waypoint { // GAME.EXE 00579C80.
 	for it := s.Pending; it != nil; it = it.WpNext {
-		if it.Index == uint32(ind) {
+		if it.Index == uint32(waypointIndex) {
 			return it
 		}
 	}
@@ -172,25 +172,25 @@ type WaypointSub struct {
 }
 
 type Waypoint struct {
-	Index              uint32          // 0, 0
-	OriginalIndex      uint32          // PE32 +0x004. 00579CAB preserves the source index for link lookup.
-	PosVec             types.Pointf    // 2, 8
-	NameBuf            [76]byte        // 4, 16
-	Links              [32]WaypointSub // PE32 +0x05C. Links begin at the base used by 00579CD3.
-	PendingLinkIndices [32]uint32      // PE32 +0x15C. Source waypoint indexes are read at 00579CDC during link resolution.
-	LinkCount          byte            // PE32 +0x1DC. Link count read by 00579CC7.
-	LinkFlags          byte            // PE32 +0x1DD. 00579A30 combines the masks of incoming and outgoing links.
-	_                  [2]byte
-	Flags              uint32    // 480
-	WpNext             *Waypoint // 484
-	WpPrev             *Waypoint // 488
-	KeyX               uint16    // 492
-	KeyY               uint16    // 494
-	BucketNext         *Waypoint // PE32 +0x1F0. Next waypoint in the spatial bucket, written at 00517A2A.
-	BucketPrev         *Waypoint // PE32 +0x1F4. Previous waypoint in the spatial bucket, written at 00517A02.
-	Field14            uint32    // 504
-	Field15            uint32    // 508
-	Field16            uint32    // 512
+	Index                uint32          // 0, 0
+	OriginalIndex        uint32          // PE32 +0x004. 00579CAB preserves the source index for link lookup.
+	PosVec               types.Pointf    // 2, 8
+	NameBuf              [76]byte        // 4, 16
+	Links                [32]WaypointSub // PE32 +0x05C. Links begin at the base used by 00579CD3.
+	PendingLinkIndices   [32]uint32      // PE32 +0x15C. Source waypoint indexes are read at 00579CDC during link resolution.
+	LinkCount            byte            // PE32 +0x1DC. Link count read by 00579CC7.
+	LinkFlags            byte            // PE32 +0x1DD. 00579A30 combines the masks of incoming and outgoing links.
+	_                    [2]byte
+	Flags                uint32    // 480
+	WpNext               *Waypoint // 484
+	WpPrev               *Waypoint // 488
+	KeyX                 uint16    // 492
+	KeyY                 uint16    // 494
+	BucketNext           *Waypoint // PE32 +0x1F0. Next waypoint in the spatial bucket, written at 00517A2A.
+	BucketPrev           *Waypoint // PE32 +0x1F4. Previous waypoint in the spatial bucket, written at 00517A02.
+	PathVisitGeneration  uint32    // PE32 +0x1F8. 00548036 stamps a visited node.
+	PathParentPE32       uint32    // PE32 +0x1FC. 00548020 stores the node's predecessor.
+	PathFrontierNextPE32 uint32    // PE32 +0x200. 00548026 links the next node in the breadth layer.
 }
 
 func (w *Waypoint) C() unsafe.Pointer {

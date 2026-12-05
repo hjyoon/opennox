@@ -28,9 +28,8 @@ func asWaypointC(p *server.Waypoint) *nox_waypoint_t {
 }
 
 //export nox_server_getWaypointById_579C40
-func nox_server_getWaypointById_579C40(a1_cgo int32) *nox_waypoint_t {
-	a1 := int(a1_cgo)
-	return asWaypointC(GetServer().S().WPs.ByInd(a1))
+func nox_server_getWaypointById_579C40(waypointIndex int32) *nox_waypoint_t {
+	return asWaypointC(GetServer().S().WPs.ByInd(int(waypointIndex)))
 }
 
 //export nox_xxx_waypointGetList_579860
@@ -59,8 +58,8 @@ func nox_xxx_waypoint_579F00(out *C.float2, obj *nox_object_t) int32 {
 }
 
 //export sub_579C80
-func sub_579C80(a1 uint32) *nox_waypoint_t {
-	return asWaypointC(GetServer().S().WPs.PendingByInd(int(a1)))
+func sub_579C80(waypointIndex uint32) *nox_waypoint_t {
+	return asWaypointC(GetServer().S().WPs.PendingByInd(int(waypointIndex)))
 }
 
 //export sub_579E70

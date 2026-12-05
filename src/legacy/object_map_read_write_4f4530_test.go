@@ -22,9 +22,9 @@ type objectMapTestObject4F4530 struct {
 	team          uint8
 	inventoryHead *objectMapTestObject4F4530
 	inventoryNext *objectMapTestObject4F4530
-	field129      *objectMapTestObject4F4530
-	field128      *objectMapTestObject4F4530
-	typeInd       uint16
+	ownedFirst    *objectMapTestObject4F4530
+	ownedNext     *objectMapTestObject4F4530
+	typeIndex     uint16
 	field5        uint32
 	field189      int
 }
@@ -107,18 +107,18 @@ func popObjectMap4F4530[T any](values *[]T, fallback T) T {
 	return value
 }
 
-func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMapTestObject4F4530, int] {
-	return objectMapReadWriteDeps4F4530[*objectMapTestObject4F4530, int]{
+func (w *objectMapTestWorld4F4530) deps() mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int] {
+	return mapObjectRecordDeps_4F4530[*objectMapTestObject4F4530, int]{
 		loadStateFrame: func(object *objectMapTestObject4F4530) uint32 {
 			w.event("load-field34:" + objectMapTestName4F4530(object))
 			return object.field34
 		},
-		readOnly: func() int32 {
+		readMode: func() int32 {
 			w.readOnlyCalls++
 			w.event(fmt.Sprintf("read-only:%d", w.readOnlyCalls))
 			return popObjectMap4F4530(&w.readOnlyValues, w.readOnlyValue)
 		},
-		rwU16: func(value uint16) uint16 {
+		transferUint16: func(value uint16) uint16 {
 			w.u16Calls++
 			w.event(fmt.Sprintf("rw-u16:%d", w.u16Calls))
 			w.u16Args = append(w.u16Args, value)
@@ -127,7 +127,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			}
 			return value
 		},
-		readOld: func(object *objectMapTestObject4F4530, objectVersion, mapVersion int32) int32 {
+		transferLegacyRecord: func(object *objectMapTestObject4F4530, objectVersion, mapVersion int32) int32 {
 			w.event("read-old:" + objectMapTestName4F4530(object))
 			w.oldCalls = append(w.oldCalls, objectMapOldCall4F4530{object, objectVersion, mapVersion})
 			return w.oldResult
@@ -136,13 +136,13 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("store-field34:" + objectMapTestName4F4530(object))
 			object.field34 = value
 		},
-		rwExtent: func(object *objectMapTestObject4F4530) {
+		transferExtent: func(object *objectMapTestObject4F4530) {
 			w.event("rw-extent:" + objectMapTestName4F4530(object))
 			if w.readMode {
 				object.extent = w.extentInput
 			}
 		},
-		rwScriptID: func(object *objectMapTestObject4F4530) {
+		transferScriptID: func(object *objectMapTestObject4F4530) {
 			w.event("rw-script-id:" + objectMapTestName4F4530(object))
 			if w.readMode {
 				object.scriptID = w.scriptIDInput
@@ -152,7 +152,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("load-script-id:" + objectMapTestName4F4530(object))
 			return object.scriptID
 		},
-		gameFlags: func(mask uint32) int32 {
+		hasGameFlags: func(mask uint32) int32 {
 			w.event(fmt.Sprintf("game-flags:%08x", mask))
 			return w.gameResults[mask]
 		},
@@ -164,13 +164,13 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("store-script-id:" + objectMapTestName4F4530(object))
 			object.scriptID = value
 		},
-		rwPositionX: func(object *objectMapTestObject4F4530) {
+		transferPositionX: func(object *objectMapTestObject4F4530) {
 			w.event("rw-position-x:" + objectMapTestName4F4530(object))
 			if w.readMode {
 				object.x = w.positionXInput
 			}
 		},
-		rwPositionY: func(object *objectMapTestObject4F4530) {
+		transferPositionY: func(object *objectMapTestObject4F4530) {
 			w.event("rw-position-y:" + objectMapTestName4F4530(object))
 			if w.readMode {
 				object.y = w.positionYInput
@@ -192,11 +192,11 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("store-new-position-y:" + objectMapTestName4F4530(object))
 			object.newY = value
 		},
-		extendedAdmission: func(object *objectMapTestObject4F4530) int8 {
+		needsExtendedRecord: func(object *objectMapTestObject4F4530) int8 {
 			w.event("extended-admission:" + objectMapTestName4F4530(object))
 			return w.admission
 		},
-		rwU8: func(value uint8) uint8 {
+		transferByte: func(value uint8) uint8 {
 			w.u8Calls++
 			w.event(fmt.Sprintf("rw-u8:%d", w.u8Calls))
 			w.u8Args = append(w.u8Args, value)
@@ -209,7 +209,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("load-flags:" + objectMapTestName4F4530(object))
 			return object.flags
 		},
-		rwU32: func(value uint32) uint32 {
+		transferUint32: func(value uint32) uint32 {
 			w.u32Calls++
 			w.event(fmt.Sprintf("rw-u32:%d", w.u32Calls))
 			w.u32Args = append(w.u32Args, value)
@@ -245,7 +245,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("store-id:" + objectMapTestName4F4530(object))
 			object.id = pointer
 		},
-		rwIDBytes: func(pointer int, length uint8) {
+		transferIDBytes: func(pointer int, length uint8) {
 			w.event("rw-id")
 			w.idTransfers = append(w.idTransfers, [2]int{pointer, int(length)})
 		},
@@ -253,7 +253,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("terminate-id")
 			w.terminations = append(w.terminations, [2]int{pointer, int(length)})
 		},
-		rwTeamID: func(object *objectMapTestObject4F4530) {
+		transferTeamID: func(object *objectMapTestObject4F4530) {
 			w.event("rw-team:" + objectMapTestName4F4530(object))
 			if w.readMode {
 				object.team = w.teamInput
@@ -267,23 +267,23 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("load-inventory-next:" + objectMapTestName4F4530(object))
 			return object.inventoryNext
 		},
-		loadField129: func(object *objectMapTestObject4F4530) *objectMapTestObject4F4530 {
+		loadFirstOwnedObject: func(object *objectMapTestObject4F4530) *objectMapTestObject4F4530 {
 			w.event("load-field129:" + objectMapTestName4F4530(object))
-			return object.field129
+			return object.ownedFirst
 		},
-		loadTypeInd: func(object *objectMapTestObject4F4530) uint16 {
+		loadTypeIndex: func(object *objectMapTestObject4F4530) uint16 {
 			w.event("load-type-ind:" + objectMapTestName4F4530(object))
-			return object.typeInd
+			return object.typeIndex
 		},
-		ownedTypeAllowed: func(typeInd uint16) int32 {
-			w.event(fmt.Sprintf("owned-type-allowed:%04x", typeInd))
-			return w.allowedTypes[typeInd]
+		ownedTypeHasIcon: func(typeIndex uint16) int32 {
+			w.event(fmt.Sprintf("owned-type-allowed:%04x", typeIndex))
+			return w.allowedTypes[typeIndex]
 		},
-		loadField128: func(object *objectMapTestObject4F4530) *objectMapTestObject4F4530 {
+		loadNextOwnedObject: func(object *objectMapTestObject4F4530) *objectMapTestObject4F4530 {
 			w.event("load-field128:" + objectMapTestName4F4530(object))
-			return object.field128
+			return object.ownedNext
 		},
-		rwI32: func(value int32) int32 {
+		transferInt32: func(value int32) int32 {
 			w.i32Calls++
 			w.event(fmt.Sprintf("rw-i32:%d", w.i32Calls))
 			w.i32Args = append(w.i32Args, value)
@@ -292,15 +292,15 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			}
 			return value
 		},
-		readOwnedScriptID: func() int32 {
+		readOwnedObjectScriptID: func() int32 {
 			w.event("read-owned-script-id")
 			return popObjectMap4F4530(&w.ownedInputs, int32(0))
 		},
-		addPendingOwn: func(ownerScriptID, ownedScriptID int32) {
+		queueOwnershipByScriptID: func(ownerScriptID, ownedScriptID int32) {
 			w.event("add-pending-own")
 			w.pending = append(w.pending, [2]int32{ownerScriptID, ownedScriptID})
 		},
-		rwOwnedScriptID: func(object *objectMapTestObject4F4530) {
+		transferOwnedObjectScriptID: func(object *objectMapTestObject4F4530) {
 			w.event("rw-owned-script-id:" + objectMapTestName4F4530(object))
 			w.ownedWrites = append(w.ownedWrites, object.name)
 		},
@@ -320,7 +320,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("load-field189:" + objectMapTestName4F4530(object))
 			return object.field189
 		},
-		scriptHandler: func(object *objectMapTestObject4F4530, context int) int32 {
+		transferPickupScript: func(object *objectMapTestObject4F4530, context int) int32 {
 			w.event("script-handler:" + objectMapTestName4F4530(object))
 			w.scriptContexts = append(w.scriptContexts, context)
 			return w.scriptResult
@@ -329,7 +329,7 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 			w.event("game-frame")
 			return w.frame
 		},
-		storeRemainingDecayFrames: func(object *objectMapTestObject4F4530, value uint32) {
+		stageRemainingDecayFrames: func(object *objectMapTestObject4F4530, value uint32) {
 			w.event("store-field32:" + objectMapTestName4F4530(object))
 			object.field32 = value
 		},
@@ -339,15 +339,15 @@ func (w *objectMapTestWorld4F4530) deps() objectMapReadWriteDeps4F4530[*objectMa
 func newObjectMapReadWorld4F4530() (*objectMapTestWorld4F4530, *objectMapTestObject4F4530) {
 	inv2 := &objectMapTestObject4F4530{name: "inv2"}
 	inv1 := &objectMapTestObject4F4530{name: "inv1", inventoryNext: inv2}
-	owned2 := &objectMapTestObject4F4530{name: "owned2", typeInd: 2}
-	owned1 := &objectMapTestObject4F4530{name: "owned1", typeInd: 1, field128: owned2}
+	owned2 := &objectMapTestObject4F4530{name: "owned2", typeIndex: 2}
+	owned1 := &objectMapTestObject4F4530{name: "owned1", typeIndex: 1, ownedNext: owned2}
 	object := &objectMapTestObject4F4530{
 		name:          "object",
 		field34:       1000,
 		flags:         0x80000040,
 		field5:        0xa5,
 		inventoryHead: inv1,
-		field129:      owned1,
+		ownedFirst:    owned1,
 		field189:      77,
 	}
 	w := &objectMapTestWorld4F4530{
@@ -400,7 +400,7 @@ func objectMapFullReadEvents4F4530() []string {
 
 func TestObjectMapReadWrite4F4530FullReadOrderAndValues(t *testing.T) {
 	w, object := newObjectMapReadWorld4F4530()
-	if got := objectMapReadWrite4F4530(object, 40, w.deps()); got != 1 {
+	if got := transferMapObjectRecord_4F4530(object, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if !reflect.DeepEqual(w.events, objectMapFullReadEvents4F4530()) {
@@ -442,7 +442,7 @@ func TestObjectMapReadWrite4F4530FullReadFaultPrefixes(t *testing.T) {
 					t.Fatalf("fault %d did not panic", faultAt)
 				}
 			}()
-			objectMapReadWrite4F4530(object, 40, w.deps())
+			transferMapObjectRecord_4F4530(object, 40, w.deps())
 		}()
 		if !reflect.DeepEqual(w.events, want[:faultAt]) {
 			t.Fatalf("fault %d events = %q, want %q", faultAt, w.events, want[:faultAt])
@@ -454,38 +454,38 @@ func TestObjectMapReadWrite4F4530VersionRouting(t *testing.T) {
 	tests := []struct {
 		name           string
 		mapVersion     int32
-		readOnly       int32
+		readMode       int32
 		version        uint16
 		wantResult     int32
 		wantOld        *objectMapOldCall4F4530
 		wantEvents     []string
 		wantVersionArg []uint16
 	}{
-		{name: "pre40 read omits version", mapVersion: 39, readOnly: 1, wantResult: 7,
+		{name: "pre40 read omits version", mapVersion: 39, readMode: 1, wantResult: 7,
 			wantOld:    &objectMapOldCall4F4530{objectVersion: 0, mapVersion: 39},
 			wantEvents: []string{"load-field34:object", "read-only:1", "read-old:object"}},
-		{name: "pre40 write emits current version", mapVersion: 39, readOnly: 0, wantResult: 7,
+		{name: "pre40 write emits current version", mapVersion: 39, readMode: 0, wantResult: 7,
 			wantOld:    &objectMapOldCall4F4530{objectVersion: 64, mapVersion: 39},
 			wantEvents: []string{"load-field34:object", "read-only:1", "rw-u16:1", "read-old:object"}, wantVersionArg: []uint16{64}},
-		{name: "version60 delegates", mapVersion: 40, readOnly: 1, version: 60, wantResult: 7,
+		{name: "version60 delegates", mapVersion: 40, readMode: 1, version: 60, wantResult: 7,
 			wantOld:    &objectMapOldCall4F4530{objectVersion: 60, mapVersion: 40},
 			wantEvents: []string{"load-field34:object", "rw-u16:1", "read-old:object"}, wantVersionArg: []uint16{64}},
-		{name: "negative version delegates", mapVersion: 40, readOnly: 1, version: 0xffff, wantResult: 7,
+		{name: "negative version delegates", mapVersion: 40, readMode: 1, version: 0xffff, wantResult: 7,
 			wantOld:    &objectMapOldCall4F4530{objectVersion: -1, mapVersion: 40},
 			wantEvents: []string{"load-field34:object", "rw-u16:1", "read-old:object"}, wantVersionArg: []uint16{64}},
-		{name: "version65 rejects", mapVersion: 40, readOnly: 1, version: 65, wantResult: 0,
+		{name: "version65 rejects", mapVersion: 40, readMode: 1, version: 65, wantResult: 0,
 			wantEvents: []string{"load-field34:object", "rw-u16:1"}, wantVersionArg: []uint16{64}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			w, object := newObjectMapReadWorld4F4530()
-			w.readOnlyValue = tc.readOnly
+			w.readOnlyValue = tc.readMode
 			w.oldResult = 7
 			w.u16Inputs = nil
 			if tc.mapVersion >= 40 {
 				w.u16Inputs = []uint16{tc.version}
 			}
-			if got := objectMapReadWrite4F4530(object, tc.mapVersion, w.deps()); got != tc.wantResult {
+			if got := transferMapObjectRecord_4F4530(object, tc.mapVersion, w.deps()); got != tc.wantResult {
 				t.Fatalf("result = %d, want %d", got, tc.wantResult)
 			}
 			if !reflect.DeepEqual(w.events, tc.wantEvents) || !reflect.DeepEqual(w.u16Args, tc.wantVersionArg) {
@@ -512,7 +512,7 @@ func TestObjectMapReadWrite4F4530ZeroAdmissionStopsAfterByte(t *testing.T) {
 	w, object := newObjectMapReadWorld4F4530()
 	w.u16Inputs = []uint16{61}
 	w.u8Inputs = []uint8{0}
-	if got := objectMapReadWrite4F4530(object, 40, w.deps()); got != 1 {
+	if got := transferMapObjectRecord_4F4530(object, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if got := w.events[len(w.events)-1]; got != "rw-u8:1" {
@@ -528,7 +528,7 @@ func TestObjectMapReadWrite4F4530ZeroAdmissionStopsAfterByte(t *testing.T) {
 func TestObjectMapReadWrite4F4530AllocationFailureStopsBeforeIDTransfer(t *testing.T) {
 	w, object := newObjectMapReadWorld4F4530()
 	w.allocateID = 0
-	if got := objectMapReadWrite4F4530(object, 40, w.deps()); got != 0 {
+	if got := transferMapObjectRecord_4F4530(object, 40, w.deps()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	if got := w.events[len(w.events)-1]; got != "store-id:object" {
@@ -555,7 +555,7 @@ func TestObjectMapReadWrite4F4530WritePreservesBytesAndLiveChains(t *testing.T) 
 	originalFlags := object.flags
 	originalStatus := object.field5
 	w.frame = 1005
-	if got := objectMapReadWrite4F4530(object, 40, w.deps()); got != 1 {
+	if got := transferMapObjectRecord_4F4530(object, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if !reflect.DeepEqual(w.u16Args, []uint16{64, 2}) || !reflect.DeepEqual(w.u8Args, []uint8{0xff, 4, 2}) {
@@ -578,7 +578,7 @@ func TestObjectMapReadWrite4F4530WritePreservesBytesAndLiveChains(t *testing.T) 
 func TestObjectMapReadWrite4F4530ScriptFailureSkipsFrame(t *testing.T) {
 	w, object := newObjectMapReadWorld4F4530()
 	w.scriptResult = 0
-	if got := objectMapReadWrite4F4530(object, 40, w.deps()); got != 0 {
+	if got := transferMapObjectRecord_4F4530(object, 40, w.deps()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	if got := w.events[len(w.events)-1]; got != "script-handler:object" {
@@ -598,9 +598,9 @@ func TestObjectMapReadWrite4F4530NonExactReadSkipsExactOneEffects(t *testing.T) 
 	w.ownedInputs = nil
 	w.i32Inputs = []int32{9}
 	object.inventoryHead = nil
-	object.field129 = nil
+	object.ownedFirst = nil
 	object.scriptID = 8
-	if got := objectMapReadWrite4F4530(object, 40, w.deps()); got != 1 {
+	if got := transferMapObjectRecord_4F4530(object, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if object.field34 != 1000 || object.field32 != 0 {
@@ -617,7 +617,7 @@ func TestObjectMapReadWrite4F4530UsesLiveFlagsAndOwnerScriptID(t *testing.T) {
 	w, object := newObjectMapReadWorld4F4530()
 	w.after["rw-u32:1"] = func() { object.flags = 0x60000040 }
 	w.after["read-owned-script-id"] = func() { object.scriptID++ }
-	if got := objectMapReadWrite4F4530(object, 40, w.deps()); got != 1 {
+	if got := transferMapObjectRecord_4F4530(object, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	wantFlags := uint32(0x60000040)&objectMapFlagsKeepMask4F4530 | objectMapPreserveFlag4F4530 | 0x01400002

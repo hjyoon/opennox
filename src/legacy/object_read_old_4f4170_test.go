@@ -21,9 +21,9 @@ type objectReadOldTestObject4F4170 struct {
 	inventoryHead *objectReadOldTestObject4F4170
 	inventoryNext *objectReadOldTestObject4F4170
 	scriptID      int32
-	field129      *objectReadOldTestObject4F4170
-	field128      *objectReadOldTestObject4F4170
-	typeInd       uint16
+	ownedFirst    *objectReadOldTestObject4F4170
+	ownedNext     *objectReadOldTestObject4F4170
+	typeIndex     uint16
 	field5        uint32
 }
 
@@ -89,9 +89,9 @@ func popFirst4F4170[T any](values *[]T, fallback T) T {
 	return value
 }
 
-func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectReadOldTestObject4F4170, int] {
-	return objectReadOldDeps4F4170[*objectReadOldTestObject4F4170, int]{
-		readOnly: func() int32 {
+func (w *objectReadOldTestWorld4F4170) deps() legacyMapObjectRecordDeps_4F4170[*objectReadOldTestObject4F4170, int] {
+	return legacyMapObjectRecordDeps_4F4170[*objectReadOldTestObject4F4170, int]{
+		readMode: func() int32 {
 			w.event("read-only")
 			return popFirst4F4170(&w.readOnlyValues, w.readOnlyValue)
 		},
@@ -99,7 +99,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("store-field34:" + objectReadOldTestName4F4170(object))
 			object.field34 = value
 		},
-		rwExtent: func(object *objectReadOldTestObject4F4170) {
+		transferExtent: func(object *objectReadOldTestObject4F4170) {
 			w.event("rw-extent:" + objectReadOldTestName4F4170(object))
 			if w.readMode {
 				object.extent = w.extentInput
@@ -109,7 +109,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("load-flags:" + objectReadOldTestName4F4170(object))
 			return object.flags
 		},
-		rwU32: func(value uint32) uint32 {
+		transferUint32: func(value uint32) uint32 {
 			w.event("rw-u32")
 			w.u32Args = append(w.u32Args, value)
 			if w.readMode {
@@ -127,19 +127,19 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 		setOff: func(object *objectReadOldTestObject4F4170) {
 			w.event("set-off:" + objectReadOldTestName4F4170(object))
 		},
-		rwPositionX: func(object *objectReadOldTestObject4F4170) {
+		transferPositionX: func(object *objectReadOldTestObject4F4170) {
 			w.event("rw-position-x:" + objectReadOldTestName4F4170(object))
 			if w.readMode {
 				object.x = w.positionXInput
 			}
 		},
-		rwPositionY: func(object *objectReadOldTestObject4F4170) {
+		transferPositionY: func(object *objectReadOldTestObject4F4170) {
 			w.event("rw-position-y:" + objectReadOldTestName4F4170(object))
 			if w.readMode {
 				object.y = w.positionYInput
 			}
 		},
-		rwOldPosition: func(x, y int32) (int32, int32) {
+		transferIntegerPosition: func(x, y int32) (int32, int32) {
 			w.event("rw-old-position")
 			w.oldPosArgs = append(w.oldPosArgs, [2]int32{x, y})
 			if w.readMode {
@@ -179,7 +179,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("strlen")
 			return w.idLengths[pointer]
 		},
-		rwU8: func(value uint8) uint8 {
+		transferByte: func(value uint8) uint8 {
 			w.event("rw-u8")
 			w.u8Args = append(w.u8Args, value)
 			if w.readMode {
@@ -196,7 +196,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("store-id:" + objectReadOldTestName4F4170(object))
 			object.id = pointer
 		},
-		rwIDBytes: func(pointer int, length uint8) {
+		transferIDBytes: func(pointer int, length uint8) {
 			w.event("rw-id")
 			w.idTransfers = append(w.idTransfers, [2]int{pointer, int(length)})
 		},
@@ -204,7 +204,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("terminate-id")
 			w.terminations = append(w.terminations, [2]int{pointer, int(length)})
 		},
-		rwTeamID: func(object *objectReadOldTestObject4F4170) {
+		transferTeamID: func(object *objectReadOldTestObject4F4170) {
 			w.event("rw-team:" + objectReadOldTestName4F4170(object))
 			if w.readMode {
 				object.team = w.teamInput
@@ -218,7 +218,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("load-inventory-next:" + objectReadOldTestName4F4170(object))
 			return object.inventoryNext
 		},
-		rwScriptID: func(object *objectReadOldTestObject4F4170) {
+		transferScriptID: func(object *objectReadOldTestObject4F4170) {
 			w.event("rw-script-id:" + objectReadOldTestName4F4170(object))
 			if w.readMode {
 				object.scriptID = w.scriptIDInput
@@ -232,7 +232,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("store-script-id:" + objectReadOldTestName4F4170(object))
 			object.scriptID = value
 		},
-		gameFlags: func(mask uint32) int32 {
+		hasGameFlags: func(mask uint32) int32 {
 			w.event(fmt.Sprintf("game-flags:%08x", mask))
 			return w.gameResults[mask]
 		},
@@ -240,23 +240,23 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			w.event("next-script-id")
 			return w.nextID
 		},
-		loadField129: func(object *objectReadOldTestObject4F4170) *objectReadOldTestObject4F4170 {
+		loadFirstOwnedObject: func(object *objectReadOldTestObject4F4170) *objectReadOldTestObject4F4170 {
 			w.event("load-field129:" + objectReadOldTestName4F4170(object))
-			return object.field129
+			return object.ownedFirst
 		},
-		loadTypeInd: func(object *objectReadOldTestObject4F4170) uint16 {
+		loadTypeIndex: func(object *objectReadOldTestObject4F4170) uint16 {
 			w.event("load-type-ind:" + objectReadOldTestName4F4170(object))
-			return object.typeInd
+			return object.typeIndex
 		},
-		ownedTypeAllowed: func(typeInd uint16) int32 {
-			w.event(fmt.Sprintf("owned-type-allowed:%04x", typeInd))
-			return w.allowedTypes[typeInd]
+		ownedTypeHasIcon: func(typeIndex uint16) int32 {
+			w.event(fmt.Sprintf("owned-type-allowed:%04x", typeIndex))
+			return w.allowedTypes[typeIndex]
 		},
-		loadField128: func(object *objectReadOldTestObject4F4170) *objectReadOldTestObject4F4170 {
+		loadNextOwnedObject: func(object *objectReadOldTestObject4F4170) *objectReadOldTestObject4F4170 {
 			w.event("load-field128:" + objectReadOldTestName4F4170(object))
-			return object.field128
+			return object.ownedNext
 		},
-		rwU16: func(value uint16) uint16 {
+		transferUint16: func(value uint16) uint16 {
 			w.event("rw-u16")
 			w.u16Args = append(w.u16Args, value)
 			if w.readMode {
@@ -264,7 +264,7 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			}
 			return value
 		},
-		rwI32: func(value int32) int32 {
+		transferInt32: func(value int32) int32 {
 			w.event("rw-i32")
 			w.i32Args = append(w.i32Args, value)
 			if w.readMode {
@@ -272,11 +272,11 @@ func (w *objectReadOldTestWorld4F4170) deps() objectReadOldDeps4F4170[*objectRea
 			}
 			return value
 		},
-		addPendingOwn: func(ownerScriptID, ownedScriptID int32) {
+		queueOwnershipByScriptID: func(ownerScriptID, ownedScriptID int32) {
 			w.event("add-pending-own")
 			w.pending = append(w.pending, [2]int32{ownerScriptID, ownedScriptID})
 		},
-		rwOwnedScriptID: func(object *objectReadOldTestObject4F4170) {
+		transferOwnedObjectScriptID: func(object *objectReadOldTestObject4F4170) {
 			w.event("rw-owned-script-id:" + objectReadOldTestName4F4170(object))
 			w.ownedWrites = append(w.ownedWrites, object.name)
 		},
@@ -326,7 +326,7 @@ func newObjectReadOldReadWorld4F4170() (*objectReadOldTestWorld4F4170, *objectRe
 
 func TestObjectReadOldVer4F4170FullReadOrderAndValues(t *testing.T) {
 	w, object := newObjectReadOldReadWorld4F4170()
-	if got := objectReadOldVer4F4170(object, 5, 40, w.deps()); got != 1 {
+	if got := transferLegacyMapObjectRecord_4F4170(object, 5, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if object.field34 != 2 || object.extent != 0xdeadbeef || object.team != 0x80 || object.scriptID != 123 {
@@ -371,7 +371,7 @@ func TestObjectReadOldVer4F4170FullReadOrderAndValues(t *testing.T) {
 
 func TestObjectReadOldVer4F4170FullReadFaultPrefixes(t *testing.T) {
 	baseline, baselineObject := newObjectReadOldReadWorld4F4170()
-	objectReadOldVer4F4170(baselineObject, 5, 40, baseline.deps())
+	transferLegacyMapObjectRecord_4F4170(baselineObject, 5, 40, baseline.deps())
 	want := baseline.events
 	for faultAt := 1; faultAt <= len(want); faultAt++ {
 		t.Run(fmt.Sprintf("fault-%d", faultAt), func(t *testing.T) {
@@ -385,7 +385,7 @@ func TestObjectReadOldVer4F4170FullReadFaultPrefixes(t *testing.T) {
 					t.Fatalf("events = %v, want %v", w.events, want[:faultAt])
 				}
 			}()
-			objectReadOldVer4F4170(object, 5, 40, w.deps())
+			transferLegacyMapObjectRecord_4F4170(object, 5, 40, w.deps())
 		})
 	}
 }
@@ -398,7 +398,7 @@ func TestObjectReadOldVer4F4170OldPositionAndReadOnlyPredicates(t *testing.T) {
 	w.u8Inputs = nil
 	object.field34 = 77
 	object.flags = 0
-	if got := objectReadOldVer4F4170(object, 3, 9, w.deps()); got != 1 {
+	if got := transferLegacyMapObjectRecord_4F4170(object, 3, 9, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if object.field34 != 77 {
@@ -417,13 +417,35 @@ func TestObjectReadOldVer4F4170OldPositionAndReadOnlyPredicates(t *testing.T) {
 	}
 }
 
+func TestLegacyMapObjectIntegerPosition_4F426D(t *testing.T) {
+	for _, test := range []struct {
+		wirePosition  [2]int32
+		worldPosition [2]float32
+	}{
+		{[2]int32{16777219, -16777219}, [2]float32{16777218, -16777218}},
+		{[2]int32{math.MaxInt32, math.MinInt32 + 1}, [2]float32{2147483520, -2147483520}},
+	} {
+		world, object := newObjectReadOldReadWorld4F4170()
+		world.oldPosition = test.wirePosition
+		if got := transferLegacyMapObjectRecord_4F4170(object, 3, 9, world.deps()); got != 1 {
+			t.Fatalf("load %v returned %d", test.wirePosition, got)
+		}
+		position := [2]float32{object.x, object.y}
+		nextPosition := [2]float32{object.newX, object.newY}
+		if position != test.worldPosition || nextPosition != test.worldPosition {
+			t.Errorf("load %v gave position %v and next position %v, want %v",
+				test.wirePosition, position, nextPosition, test.worldPosition)
+		}
+	}
+}
+
 func TestObjectReadOldVer4F4170IDAllocationFailureStopsImmediately(t *testing.T) {
 	w, object := newObjectReadOldReadWorld4F4170()
 	w.allocateID = 0
 	w.u32Inputs = []uint32{0}
 	w.u8Inputs = []uint8{255}
 	object.flags = 0
-	if got := objectReadOldVer4F4170(object, 0, 10, w.deps()); got != 0 {
+	if got := transferLegacyMapObjectRecord_4F4170(object, 0, 10, w.deps()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	if object.id != 0 || !reflect.DeepEqual(w.allocated, []uint16{256}) {
@@ -454,7 +476,7 @@ func TestObjectReadOldVer4F4170InventoryCountWrapsAtUint8(t *testing.T) {
 		}
 	}
 	object.inventoryHead = &items[0]
-	if got := objectReadOldVer4F4170(object, 0, 30, w.deps()); got != 1 {
+	if got := transferLegacyMapObjectRecord_4F4170(object, 0, 30, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if !reflect.DeepEqual(w.u8Args, []uint8{0, 0}) {
@@ -473,12 +495,12 @@ func TestObjectReadOldVer4F4170OwnedWriteFiltersAndCountWidth(t *testing.T) {
 		{name: "uint16 count", objectVersion: 5, wantU32: []uint32{0, 0x04}, wantU16: []uint16{1}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			eligible := &objectReadOldTestObject4F4170{name: "eligible", typeInd: 0xff01, scriptID: -1}
-			skipped := &objectReadOldTestObject4F4170{name: "skipped", flags: 0x20, typeInd: 0xff01}
-			disallowed := &objectReadOldTestObject4F4170{name: "disallowed", typeInd: 0x8002}
-			eligible.field128 = skipped
-			skipped.field128 = disallowed
-			object := &objectReadOldTestObject4F4170{name: "object", field129: eligible, scriptID: 9, field5: 0x84}
+			eligible := &objectReadOldTestObject4F4170{name: "eligible", typeIndex: 0xff01, scriptID: -1}
+			skipped := &objectReadOldTestObject4F4170{name: "skipped", flags: 0x20, typeIndex: 0xff01}
+			disallowed := &objectReadOldTestObject4F4170{name: "disallowed", typeIndex: 0x8002}
+			eligible.ownedNext = skipped
+			skipped.ownedNext = disallowed
+			object := &objectReadOldTestObject4F4170{name: "object", ownedFirst: eligible, scriptID: 9, field5: 0x84}
 			w := &objectReadOldTestWorld4F4170{
 				readMode:     false,
 				idLengths:    make(map[int]uintptr),
@@ -486,7 +508,7 @@ func TestObjectReadOldVer4F4170OwnedWriteFiltersAndCountWidth(t *testing.T) {
 				allowedTypes: map[uint16]int32{0xff01: 1, 0x8002: 0},
 				after:        make(map[string]func()),
 			}
-			if got := objectReadOldVer4F4170(object, test.objectVersion, 40, w.deps()); got != 1 {
+			if got := transferLegacyMapObjectRecord_4F4170(object, test.objectVersion, 40, w.deps()); got != 1 {
 				t.Fatalf("result = %d, want 1", got)
 			}
 			if !reflect.DeepEqual(w.u32Args, test.wantU32) || !reflect.DeepEqual(w.u16Args, test.wantU16) {
@@ -515,7 +537,7 @@ func TestObjectReadOldVer4F4170LiveReloadsControlPendingOwner(t *testing.T) {
 	w.after["game-flags:00200000"] = func() {
 		w.gameResults[objectReadOldMapGenerationMask_4F4170] = 0
 	}
-	if got := objectReadOldVer4F4170(object, 5, 40, w.deps()); got != 1 {
+	if got := transferLegacyMapObjectRecord_4F4170(object, 5, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if !reflect.DeepEqual(w.pending, [][2]int32{{99, 456}}) {
@@ -531,7 +553,7 @@ func TestObjectReadOldVer4F4170GameFlagShortCircuit(t *testing.T) {
 	w.u8Inputs = []uint8{0, 0}
 	w.scriptIDInput = 7
 	w.gameResults[objectReadOldMapEditorMask_4F4170] = 1
-	if got := objectReadOldVer4F4170(object, 2, 40, w.deps()); got != 1 {
+	if got := transferLegacyMapObjectRecord_4F4170(object, 2, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if len(w.pending) != 0 {

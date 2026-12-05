@@ -140,10 +140,12 @@ type serverObjects struct {
 	MissileList         *Object // GAME.EXE 00750704. World missiles.
 	UpdatableList       *Object // GAME.EXE 00750708. Objects scheduled for updates.
 	PendingDeletionList *Object // GAME.EXE 00752928. 004E5D7A stores the latest object marked for deletion.
-	firstScriptID       ObjectScriptID
-	lastScriptID        ObjectScriptID
-	PendingActions      []func()
-	netCodeCache        objectNetCodeCache4ECCB0
+
+	firstObjectScriptID_5B82A4 ObjectScriptID // Optional reset value. PE32 file offset 0x1B82A4.
+	nextObjectScriptID_5B82A0  ObjectScriptID // ID assigned before increment at 004F4603. PE32 file offset 0x1B82A0.
+
+	PendingActions []func()
+	netCodeCache   objectNetCodeCache4ECCB0
 
 	monsterActionRefs sync.Map // *Object to *MonsterActionRefs
 
@@ -183,28 +185,31 @@ func (s *Server) SendIncomingExt(pli ntype.PlayerInd) {
 	s.NetXferSendExt(pli, batch...)
 }
 
+// LastObjectScriptID returns the next ID that the original counter will issue.
 func (s *serverObjects) LastObjectScriptID() ObjectScriptID {
-	return s.lastScriptID
+	return s.nextObjectScriptID_5B82A0
 }
 
 func (s *serverObjects) NextObjectScriptID() ObjectScriptID {
-	id := s.lastScriptID
-	s.lastScriptID++
-	return id
+	scriptID := s.nextObjectScriptID_5B82A0
+	s.nextObjectScriptID_5B82A0++
+	return scriptID
 }
 
 func (s *serverObjects) SetLastObjectScriptID(id ObjectScriptID) {
-	s.lastScriptID = id
+	s.nextObjectScriptID_5B82A0 = id
 }
 
 func (s *serverObjects) SetFirstObjectScriptID(id ObjectScriptID) {
-	s.firstScriptID = id
+	s.firstObjectScriptID_5B82A4 = id
 }
 
+// ResetObjectScriptIDs restores the start ID at GAME.EXE 004E3C70.
+// PE32 file offset 0xE3C70.
 func (s *serverObjects) ResetObjectScriptIDs() {
 	s.SetLastObjectScriptID(defaultFirstObjectScriptID)
-	if s.firstScriptID != 0 {
-		s.SetLastObjectScriptID(s.firstScriptID)
+	if s.firstObjectScriptID_5B82A4 != 0 {
+		s.SetLastObjectScriptID(s.firstObjectScriptID_5B82A4)
 	}
 }
 
@@ -736,8 +741,8 @@ type Object struct {
 	InvPrevItem             *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
 	InvFirstItem            *Object        // PE32 +0x1F8. GAME.EXE 004DDE40 reads the first item for the join scan.
 	ObjOwner                *Object        // PE32 +0x1FC. Immediate owner, checked by 004DAC13.
-	OwnedNext               *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
-	OwnedFirst              *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
+	OwnedNext               *Object        // PE32 +0x200. 004EC2C7 links the next child and 004F481F follows it when saving.
+	OwnedFirst              *Object        // PE32 +0x204. 004EC2CD links the first child and 004F47EF reads it when saving.
 	DamageSource            *Object        // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
 	DamageType              uint32         // PE32 offset 524. Raw damage type written at 004E0F94.
 	DamageOrigin            types.Pointf   // PE32 offset 528. Previous source or weapon position, written at 004E0EAD through 004E0ECA.

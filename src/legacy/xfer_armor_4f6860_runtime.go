@@ -110,10 +110,10 @@ func armorXferNative4F6860(
 				object.StateFrame = value
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			readMode: func() int32 {
 				if cf.ReadOnly() {
@@ -136,7 +136,7 @@ func armorXferNative4F6860(
 				return uint32(len(modifier.Name()))
 			},
 			rwByte: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			rwModifierName: func(modifier *server.ModifierEff, size uint8) {
 				armorXferWriteModifierNameNative4F6860(cf, modifier, size)
@@ -156,7 +156,7 @@ func armorXferNative4F6860(
 				return server.UnitGetHP4EE780(object)
 			},
 			rwWord: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			loadHealthData: func(object *server.Object) *server.HealthData {
 				return object.HealthData
@@ -185,13 +185,13 @@ func armorXferNative4F6860(
 			rwDummyByte: func() {
 				// GAME.EXE used an uninitialized stack byte here. Preserve the one-byte
 				// stream event with a deterministic write value on native platforms.
-				_ = objectReadOldRWU8Native4F4170(cf, 0)
+				_ = transferMapByte_426AC0(cf, 0)
 			},
 			loadUpdateData: func(object *server.Object) *server.WeaponArmorUpdateData {
 				return object.UpdateDataWeaponArmor()
 			},
 			rwResaleFlags: func(data *server.WeaponArmorUpdateData) {
-				data.ResaleFlags = objectReadOldRWU32Native4F4170(cf, data.ResaleFlags)
+				data.ResaleFlags = transferMapUint32_426AC0(cf, data.ResaleFlags)
 			},
 			transferInventory: deps.transferInventory,
 		},

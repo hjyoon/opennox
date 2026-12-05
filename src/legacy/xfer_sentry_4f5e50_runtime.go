@@ -34,11 +34,11 @@ func sentryXferReadWriteUpdateNative4F5E50(
 ) {
 	switch offset {
 	case sentryCurrentAngleOffset:
-		data.CurrentAngleBits = objectReadOldRWU32Native4F4170(cf, data.CurrentAngleBits)
+		data.CurrentAngleBits = transferMapUint32_426AC0(cf, data.CurrentAngleBits)
 	case sentryRestAngleOffset:
-		data.RestAngleBits = objectReadOldRWU32Native4F4170(cf, data.RestAngleBits)
+		data.RestAngleBits = transferMapUint32_426AC0(cf, data.RestAngleBits)
 	case sentryAngleStepOffset:
-		data.AngleStepBits = objectReadOldRWU32Native4F4170(cf, data.AngleStepBits)
+		data.AngleStepBits = transferMapUint32_426AC0(cf, data.AngleStepBits)
 	default:
 		panic(fmt.Sprintf("SentryXfer update offset %d", offset))
 	}
@@ -85,10 +85,10 @@ func sentryXferNative4F5E50(
 				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwUpdateData: func(data *server.SentryUpdateData, offset int) {
 				sentryXferReadWriteUpdateNative4F5E50(cf, data, offset)

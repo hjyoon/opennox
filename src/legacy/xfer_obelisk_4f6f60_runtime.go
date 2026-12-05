@@ -57,13 +57,13 @@ func obeliskXferNative4F6F60(
 				object.StateFrame = value
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwMana: func(data *server.ObeliskUpdateData) {
-				data.Mana = int32(objectReadOldRWU32Native4F4170(cf, uint32(data.Mana)))
+				data.Mana = int32(transferMapUint32_426AC0(cf, uint32(data.Mana)))
 			},
 			readMode: func() int32 {
 				if cf.ReadOnly() {
@@ -85,7 +85,7 @@ func obeliskXferNative4F6F60(
 				return drawable.NextMinimapDrawable_459EC0(drawable)
 			},
 			rwMinimapPresent: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			transferInventory: deps.transferInventory,
 		},

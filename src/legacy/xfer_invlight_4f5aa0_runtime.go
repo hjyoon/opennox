@@ -56,10 +56,10 @@ func invLightXferNative4F5AA0(
 				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			readMode: func() int32 {
 				if cf.ReadOnly() {
@@ -96,7 +96,7 @@ func invLightXferNative4F5AA0(
 				_, _ = cf.ReadWrite(light[offset : offset+size])
 			},
 			rwLegacySubtractLight: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			legacyTooBright: invLightLegacyTooBright4F5AA0,
 			clampLegacyLight: func(light *[invLightXferPayloadSize4F5AA0]byte) {

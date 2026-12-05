@@ -1,6 +1,10 @@
 package legacy
 
-import noxflags "github.com/opennox/opennox/v1/common/flags"
+import (
+	objectlib "github.com/opennox/libs/object"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+)
 
 const (
 	objectMapCurrentVersion4F4530  = uint16(64)
@@ -8,145 +12,142 @@ const (
 	objectMapScriptVersion4F4530   = int32(63)
 	objectMapFrameVersion4F4530    = int32(64)
 	objectMapVersionedMap4F4530    = int32(40)
-	objectMapDecayFlag4F4530       = uint32(0x00400000)
+	objectMapDecayFlag4F4530       = uint32(objectlib.FlagTransient) // 004F4965.
 	objectMapEditorMask_4F4530     = uint32(noxflags.GameMapEditor)
 	objectMapGenerationMask_4F4530 = uint32(noxflags.GameMapGeneration)
 	objectMapFlagsMask4F4530       = uint32(0x11408162)
 	objectMapFlagsKeepMask4F4530   = uint32(0xeebf7e9d)
-	objectMapEnabledFlag4F4530     = uint32(0x01000000)
-	objectMapPreserveFlag4F4530    = uint32(0x00000040)
-	objectMapOwnedSkipFlag4F4530   = uint32(0x00000020)
+	objectMapEnabledFlag4F4530     = uint32(objectlib.FlagEnabled)
+	objectMapPreserveFlag4F4530    = uint32(objectlib.FlagNoCollide)
+	objectMapOwnedSkipFlag4F4530   = uint32(objectlib.FlagDestroyed)
 	objectMapStatusMask4F4530      = uint32(0x0000005e)
 )
 
-// objectMapReadWriteDeps4F4530 exposes every observable object access,
-// transfer, global read, allocation, and callback in GAME.EXE 004F4530.
-// Object and text identities stay generic so this contract cannot silently
-// inherit the original PE32 pointer width.
-type objectMapReadWriteDeps4F4530[O comparable, P comparable] struct {
-	loadStateFrame func(O) uint32
-	readOnly       func() int32
-	rwU16          func(uint16) uint16
-	readOld        func(O, int32, int32) int32
+// mapObjectRecordDeps_4F4530 represents GAME.EXE's object-map accesses at
+// native pointer widths. readMode models the global at 00974E38.
+type mapObjectRecordDeps_4F4530[O comparable, P comparable] struct {
+	loadStateFrame       func(O) uint32
+	readMode             func() int32
+	transferUint16       func(uint16) uint16
+	transferLegacyRecord func(O, int32, int32) int32
 
-	storeStateFrame func(O, uint32)
-	rwExtent        func(O)
-	rwScriptID      func(O)
-	loadScriptID    func(O) int32
-	gameFlags       func(uint32) int32
-	nextScriptID    func() int32
-	storeScriptID   func(O, int32)
+	storeStateFrame  func(O, uint32)
+	transferExtent   func(O)
+	transferScriptID func(O)
+	loadScriptID     func(O) int32
+	hasGameFlags     func(uint32) int32
+	nextScriptID     func() int32
+	storeScriptID    func(O, int32)
 
-	rwPositionX       func(O)
-	rwPositionY       func(O)
+	transferPositionX func(O)
+	transferPositionY func(O)
 	loadPositionX     func(O) float32
 	loadPositionY     func(O) float32
 	storeNewPositionX func(O, float32)
 	storeNewPositionY func(O, float32)
 
-	extendedAdmission func(O) int8
-	rwU8              func(uint8) uint8
-	loadFlags         func(O) uint32
-	rwU32             func(uint32) uint32
-	storeFlags        func(O, uint32)
-	setOn             func(O)
-	setOff            func(O)
+	needsExtendedRecord func(O) int8
+	transferByte        func(uint8) uint8
+	loadFlags           func(O) uint32
+	transferUint32      func(uint32) uint32
+	storeFlags          func(O, uint32)
+	setOn               func(O)
+	setOff              func(O)
 
-	loadIDPointer  func(O) P
-	stringLength   func(P) uintptr
-	allocateID     func(uint16) P
-	storeIDPointer func(O, P)
-	rwIDBytes      func(P, uint8)
-	terminateID    func(P, uint8)
+	loadIDPointer   func(O) P
+	stringLength    func(P) uintptr
+	allocateID      func(uint16) P
+	storeIDPointer  func(O, P)
+	transferIDBytes func(P, uint8)
+	terminateID     func(P, uint8)
 
-	rwTeamID          func(O)
+	transferTeamID    func(O)
 	loadInventoryHead func(O) O
 	loadInventoryNext func(O) O
 
-	loadField129      func(O) O
-	loadTypeInd       func(O) uint16
-	ownedTypeAllowed  func(uint16) int32
-	loadField128      func(O) O
-	rwI32             func(int32) int32
-	readOwnedScriptID func() int32
-	addPendingOwn     func(int32, int32)
-	rwOwnedScriptID   func(O)
+	loadFirstOwnedObject        func(O) O
+	loadTypeIndex               func(O) uint16
+	ownedTypeHasIcon            func(uint16) int32
+	loadNextOwnedObject         func(O) O
+	transferInt32               func(int32) int32
+	readOwnedObjectScriptID     func() int32
+	queueOwnershipByScriptID    func(int32, int32)
+	transferOwnedObjectScriptID func(O)
 
 	loadXStatusFlags func(O) uint32
 	unsetStatus      func(O, uint32)
 	setStatus        func(O, uint32)
 
 	loadExtendedMapData       func(O) P
-	scriptHandler             func(O, P) int32
+	transferPickupScript      func(O, P) int32
 	gameFrame                 func() uint32
-	storeRemainingDecayFrames func(O, uint32)
+	stageRemainingDecayFrames func(O, uint32)
 }
 
-func objectMapOwned4F4530[O comparable, P comparable](
-	object O,
-	deps objectMapReadWriteDeps4F4530[O, P],
+// GAME.EXE 004F4803..004F4819 checks the destroy flag and type icon.
+func shouldTransferOwnedMapObject_4F4803[O comparable, P comparable](
+	ownedObject O,
+	deps mapObjectRecordDeps_4F4530[O, P],
 ) bool {
-	if deps.loadFlags(object)&objectMapOwnedSkipFlag4F4530 != 0 {
+	if deps.loadFlags(ownedObject)&objectMapOwnedSkipFlag4F4530 != 0 {
 		return false
 	}
-	return deps.ownedTypeAllowed(deps.loadTypeInd(object)) != 0
+	return deps.ownedTypeHasIcon(deps.loadTypeIndex(ownedObject)) != 0
 }
 
-// objectMapReadWrite4F4530 preserves GAME.EXE's common object record. The
-// inconsistent read-only comparisons, signed version checks, live reloads,
-// admission byte, and wrapping frame delta are all observable and must not be
-// normalized. There is deliberately no nil-object guard.
-func objectMapReadWrite4F4530[O comparable, P comparable](
+// transferMapObjectRecord_4F4530 reads or writes the shared base record of an
+// object. GAME.EXE PE32 file offset 0xF4530. The mode checks preserve the
+// original exact-one and any-nonzero comparisons.
+func transferMapObjectRecord_4F4530[O comparable, P comparable](
 	object O,
-	mapVersion int32,
-	deps objectMapReadWriteDeps4F4530[O, P],
+	objectRecordVersion int32,
+	deps mapObjectRecordDeps_4F4530[O, P],
 ) int32 {
 	savedStateFrame := deps.loadStateFrame(object)
 
-	var objectVersion int32
-	if mapVersion >= objectMapVersionedMap4F4530 || deps.readOnly() == 0 {
-		versionWord := deps.rwU16(objectMapCurrentVersion4F4530)
-		version := int16(versionWord)
+	var baseRecordVersion int32
+	if objectRecordVersion >= objectMapVersionedMap4F4530 || deps.readMode() == 0 {
+		version := int16(deps.transferUint16(objectMapCurrentVersion4F4530))
 		if version > int16(objectMapCurrentVersion4F4530) {
 			return 0
 		}
-		objectVersion = int32(version)
+		baseRecordVersion = int32(version)
 	}
-	if mapVersion < objectMapVersionedMap4F4530 || objectVersion < objectMapModernVersion4F4530 {
-		return deps.readOld(object, objectVersion, mapVersion)
+	if objectRecordVersion < objectMapVersionedMap4F4530 || baseRecordVersion < objectMapModernVersion4F4530 {
+		return deps.transferLegacyRecord(object, baseRecordVersion, objectRecordVersion)
 	}
 
-	if deps.readOnly() == 1 {
+	if deps.readMode() == 1 {
 		deps.storeStateFrame(object, 0)
 	}
-	deps.rwExtent(object)
-	deps.rwScriptID(object)
+	deps.transferExtent(object)
+	deps.transferScriptID(object)
 	if deps.loadScriptID(object) == 0 &&
-		deps.readOnly() == 1 &&
-		deps.gameFlags(objectMapEditorMask_4F4530) == 0 &&
-		deps.gameFlags(objectMapGenerationMask_4F4530) == 0 {
+		deps.readMode() == 1 &&
+		deps.hasGameFlags(objectMapEditorMask_4F4530) == 0 &&
+		deps.hasGameFlags(objectMapGenerationMask_4F4530) == 0 {
 		deps.storeScriptID(object, deps.nextScriptID())
 	}
 
-	if deps.readOnly() == 0 {
-		deps.rwPositionX(object)
-		deps.rwPositionY(object)
+	if deps.readMode() == 0 {
+		deps.transferPositionX(object)
+		deps.transferPositionY(object)
 	} else {
-		deps.rwPositionX(object)
-		deps.rwPositionY(object)
-		x := deps.loadPositionX(object)
-		y := deps.loadPositionY(object)
-		deps.storeNewPositionX(object, x)
-		deps.storeNewPositionY(object, y)
+		deps.transferPositionX(object)
+		deps.transferPositionY(object)
+		positionX := deps.loadPositionX(object)
+		positionY := deps.loadPositionY(object)
+		deps.storeNewPositionX(object, positionX)
+		deps.storeNewPositionY(object, positionY)
 	}
 
-	hasExtendedData := deps.rwU8(uint8(deps.extendedAdmission(object)))
-	if hasExtendedData == 0 {
+	hasExtendedRecord := deps.transferByte(uint8(deps.needsExtendedRecord(object)))
+	if hasExtendedRecord == 0 {
 		return 1
 	}
 
 	originalFlags := deps.loadFlags(object)
-	serializedFlags := deps.rwU32(originalFlags & objectMapFlagsMask4F4530)
+	serializedFlags := deps.transferUint32(originalFlags & objectMapFlagsMask4F4530)
 	flags := deps.loadFlags(object) & objectMapFlagsKeepMask4F4530
 	deps.storeFlags(object, flags)
 	if originalFlags&objectMapPreserveFlag4F4530 != 0 {
@@ -155,7 +156,7 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	}
 	flags = deps.loadFlags(object)
 	deps.storeFlags(object, flags|serializedFlags)
-	if deps.readOnly() == 1 {
+	if deps.readMode() == 1 {
 		if serializedFlags&objectMapEnabledFlag4F4530 != 0 {
 			deps.setOn(object)
 		} else {
@@ -164,81 +165,78 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	}
 
 	var zeroPointer P
-	id := deps.loadIDPointer(object)
+	objectID := deps.loadIDPointer(object)
 	var idLength uint8
-	if id != zeroPointer {
-		idLength = uint8(deps.stringLength(id))
+	if objectID != zeroPointer {
+		idLength = uint8(deps.stringLength(objectID))
 	}
-	idLength = deps.rwU8(idLength)
-	if deps.readOnly() == 1 && idLength != 0 {
-		id = deps.allocateID(uint16(idLength) + 1)
-		deps.storeIDPointer(object, id)
-		if id == zeroPointer {
+	idLength = deps.transferByte(idLength)
+	if deps.readMode() == 1 && idLength != 0 {
+		objectID = deps.allocateID(uint16(idLength) + 1)
+		deps.storeIDPointer(object, objectID)
+		if objectID == zeroPointer {
 			return 0
 		}
 	}
-	id = deps.loadIDPointer(object)
-	deps.rwIDBytes(id, idLength)
-	id = deps.loadIDPointer(object)
-	if id != zeroPointer {
-		deps.terminateID(id, idLength)
+	objectID = deps.loadIDPointer(object)
+	deps.transferIDBytes(objectID, idLength)
+	objectID = deps.loadIDPointer(object)
+	if objectID != zeroPointer {
+		deps.terminateID(objectID, idLength)
 	}
 
-	deps.rwTeamID(object)
+	deps.transferTeamID(object)
 
 	var zeroObject O
 	var inventoryCount uint8
-	for item := deps.loadInventoryHead(object); item != zeroObject; {
-		item = deps.loadInventoryNext(item)
+	for item := deps.loadInventoryHead(object); item != zeroObject; item = deps.loadInventoryNext(item) {
 		inventoryCount++
 	}
-	inventoryCount = deps.rwU8(inventoryCount)
-	if deps.readOnly() == 1 {
+	inventoryCount = deps.transferByte(inventoryCount)
+	if deps.readMode() == 1 {
 		deps.storeStateFrame(object, uint32(inventoryCount))
 	}
 
 	var ownedCount uint32
-	for owned := deps.loadField129(object); owned != zeroObject; {
-		if objectMapOwned4F4530(owned, deps) {
+	// 004F47EF loads Object +0x204. 004F481F follows each link at +0x200.
+	for owned := deps.loadFirstOwnedObject(object); owned != zeroObject; owned = deps.loadNextOwnedObject(owned) {
+		if shouldTransferOwnedMapObject_4F4803(owned, deps) {
 			ownedCount++
 		}
-		owned = deps.loadField128(owned)
 	}
-	transferredOwnedCount := deps.rwU16(uint16(ownedCount))
-	if deps.readOnly() != 0 {
-		for i := uint32(0); i < uint32(transferredOwnedCount); i++ {
-			ownedScriptID := deps.readOwnedScriptID()
-			if deps.gameFlags(objectMapEditorMask_4F4530) == 0 &&
-				deps.gameFlags(objectMapGenerationMask_4F4530) == 0 {
-				deps.addPendingOwn(deps.loadScriptID(object), ownedScriptID)
+	transferredOwnedCount := deps.transferUint16(uint16(ownedCount))
+	if deps.readMode() != 0 {
+		for index := uint32(0); index < uint32(transferredOwnedCount); index++ {
+			ownedScriptID := deps.readOwnedObjectScriptID()
+			if deps.hasGameFlags(objectMapEditorMask_4F4530) == 0 &&
+				deps.hasGameFlags(objectMapGenerationMask_4F4530) == 0 {
+				deps.queueOwnershipByScriptID(deps.loadScriptID(object), ownedScriptID)
 			}
 		}
 	} else {
-		for owned := deps.loadField129(object); owned != zeroObject; {
-			if objectMapOwned4F4530(owned, deps) {
-				deps.rwOwnedScriptID(owned)
+		for owned := deps.loadFirstOwnedObject(object); owned != zeroObject; owned = deps.loadNextOwnedObject(owned) {
+			if shouldTransferOwnedMapObject_4F4803(owned, deps) {
+				deps.transferOwnedObjectScriptID(owned)
 			}
-			owned = deps.loadField128(owned)
 		}
 	}
 
-	status := deps.rwU32(deps.loadXStatusFlags(object) & objectMapStatusMask4F4530)
+	status := deps.transferUint32(deps.loadXStatusFlags(object) & objectMapStatusMask4F4530)
 	deps.unsetStatus(object, objectMapStatusMask4F4530)
 	deps.setStatus(object, status)
 
-	if objectVersion >= objectMapScriptVersion4F4530 {
-		context := deps.loadExtendedMapData(object)
-		if deps.scriptHandler(object, context) == 0 {
+	if baseRecordVersion >= objectMapScriptVersion4F4530 {
+		pickupScriptContext := deps.loadExtendedMapData(object)
+		if deps.transferPickupScript(object, pickupScriptContext) == 0 {
 			return 0
 		}
 	}
-	if objectVersion >= objectMapFrameVersion4F4530 {
-		frameDelta := int32(savedStateFrame - deps.gameFrame())
-		frameDelta = deps.rwI32(frameDelta)
-		if frameDelta > 0 &&
-			deps.readOnly() == 1 &&
+	if baseRecordVersion >= objectMapFrameVersion4F4530 {
+		serializedFrameDelta := deps.transferInt32(int32(savedStateFrame - deps.gameFrame()))
+		if serializedFrameDelta > 0 &&
+			deps.readMode() == 1 &&
 			deps.loadFlags(object)&objectMapDecayFlag4F4530 != 0 {
-			deps.storeRemainingDecayFrames(object, uint32(frameDelta))
+			deps.stageRemainingDecayFrames(object, uint32(serializedFrameDelta))
 		}
 	}
 	return 1

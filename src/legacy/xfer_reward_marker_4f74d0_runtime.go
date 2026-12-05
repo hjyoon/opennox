@@ -87,15 +87,15 @@ func rewardMarkerXferNative4F74D0(
 				object.StateFrame = value
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, version int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, version)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, version)
 			},
 			rwHeader: func(data *server.RewardMarkerInitData, field rewardMarkerXferHeader4F74D0) {
 				switch field {
 				case rewardMarkerXferCategoryMask4F74D0:
-					data.CategoryMask = objectReadOldRWU32Native4F4170(cf, data.CategoryMask)
+					data.CategoryMask = transferMapUint32_426AC0(cf, data.CategoryMask)
 				case rewardMarkerXferRewardFlagWord4F74D0:
 					_, _ = cf.ReadWrite(unsafe.Slice(&data.RewardFlags, 4))
 				default:
@@ -109,7 +109,7 @@ func rewardMarkerXferNative4F74D0(
 				*rewardMarkerXferListValue4F74D0(data, list, index) = value
 			},
 			rwCount: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			readMode: func() int32 {
 				if cf.ReadOnly() {
@@ -118,7 +118,7 @@ func rewardMarkerXferNative4F74D0(
 				return 0
 			},
 			rwNameLength: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			rwNameBytes: func(value []byte) {
 				_, _ = cf.ReadWrite(value)
@@ -150,19 +150,19 @@ func rewardMarkerXferNative4F74D0(
 			rwField: func(data *server.RewardMarkerInitData, field rewardMarkerXferField4F74D0) {
 				switch field {
 				case rewardMarkerXferReservedMapWordC4_4F74D0:
-					data.ReservedMapWordC4 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordC4)
+					data.ReservedMapWordC4 = transferMapUint32_426AC0(cf, data.ReservedMapWordC4)
 				case rewardMarkerXferReservedMapWordC0_4F74D0:
-					data.ReservedMapWordC0 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordC0)
+					data.ReservedMapWordC0 = transferMapUint32_426AC0(cf, data.ReservedMapWordC0)
 				case rewardMarkerXferReservedMapWordC8_4F74D0:
-					data.ReservedMapWordC8 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordC8)
+					data.ReservedMapWordC8 = transferMapUint32_426AC0(cf, data.ReservedMapWordC8)
 				case rewardMarkerXferReservedMapWordCC_4F74D0:
-					data.ReservedMapWordCC = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordCC)
+					data.ReservedMapWordCC = transferMapUint32_426AC0(cf, data.ReservedMapWordCC)
 				case rewardMarkerXferReservedMapWordD0_4F74D0:
-					data.ReservedMapWordD0 = objectReadOldRWU32Native4F4170(cf, data.ReservedMapWordD0)
+					data.ReservedMapWordD0 = transferMapUint32_426AC0(cf, data.ReservedMapWordD0)
 				case rewardMarkerXferChanceMode_4F74D0:
-					data.ChanceMode = objectReadOldRWU32Native4F4170(cf, data.ChanceMode)
+					data.ChanceMode = transferMapUint32_426AC0(cf, data.ChanceMode)
 				case rewardMarkerXferPlacementFlagsByte_4F74D0:
-					low := objectReadOldRWU8Native4F4170(cf, uint8(data.PlacementFlags))
+					low := transferMapByte_426AC0(cf, uint8(data.PlacementFlags))
 					data.PlacementFlags = data.PlacementFlags&^0xff | uint32(low)
 				default:
 					panic("invalid RewardMarkerXfer field")

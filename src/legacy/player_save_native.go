@@ -1798,11 +1798,11 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	if err := cf.WriteU16(5); err != nil {
 		return err
 	}
-	lastID := uint32(GetServer().S().Objs.LastObjectScriptID())
-	if err := cf.WriteU32(lastID); err != nil {
+	nextScriptID := uint32(GetServer().S().Objs.LastObjectScriptID())
+	if err := cf.WriteU32(nextScriptID); err != nil {
 		return err
 	}
-	GetServer().S().Objs.SetLastObjectScriptID(server.ObjectScriptID(lastID))
+	GetServer().S().Objs.SetLastObjectScriptID(server.ObjectScriptID(nextScriptID))
 
 	mapName := CurrentMapName_409B40()
 	mapPayload, err := playerMapNamePayload41C080(pl, mapName)

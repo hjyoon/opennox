@@ -182,7 +182,7 @@ func Get_nox_xxx_XFerGlyph_4F5890() unsafe.Pointer {
 }
 
 func Nox_xxx_mapReadWriteObjData_4F4530(obj *server.Object, mapVersion int) int {
-	return int(objectMapReadWriteNative4F4530(cryptfile.Global(), obj, int32(mapVersion)))
+	return int(transferMapObjectRecordRuntime_4F4530(cryptfile.Global(), obj, int32(mapVersion)))
 }
 
 func Get_nox_xxx_XFerInvLight_4F5AA0() unsafe.Pointer {

@@ -42,10 +42,10 @@ func doorXferNative4F4CB0(
 				return object.UpdateDataDoor()
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			readOnly: func() int32 {
 				if cf.ReadOnly() {
@@ -63,13 +63,13 @@ func doorXferNative4F4CB0(
 				return update.TargetDirection
 			},
 			rwDirection: func(value int32) int32 {
-				return objectReadOldRWI32Native4F4170(cf, value)
+				return transferMapInt32_426AC0(cf, value)
 			},
 			rwLockCode: func(value int32) int32 {
-				return objectReadOldRWI32Native4F4170(cf, value)
+				return transferMapInt32_426AC0(cf, value)
 			},
 			rwTargetDirection: func(value int32) int32 {
-				return objectReadOldRWI32Native4F4170(cf, value)
+				return transferMapInt32_426AC0(cf, value)
 			},
 			storeCurrentDirection: func(update *server.DoorUpdateData, value int32) {
 				update.CurrentDirection = value

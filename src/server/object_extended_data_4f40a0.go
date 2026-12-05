@@ -11,19 +11,17 @@ const (
 	objectExtendedDataFlagsMask4F40A0     = uint32(0x11408162)
 	objectExtendedDataXStatusMask4F40A0   = uint8(0x5e)
 	objectExtendedDataMapBuildMask_4F40A0 = uint32(noxflags.GameMapEditor | noxflags.GameMapGeneration)
-	objectExtendedDataHostMask4F40A0      = uint32(0x00000001)
+	objectExtendedDataHostMask4F40A0      = uint32(noxflags.GameHost)
 )
 
-// objectExtendedDataDeps4F40A0 exposes every observable load and call in
-// GAME.EXE 004F40A0. ID presence is deliberately separate from string
-// contents: the original rejects every non-null ID pointer, including an
-// empty C string.
-type objectExtendedDataDeps4F40A0[O comparable, T any, S comparable] struct {
+// extendedMapObjectRecordDeps_4F40A0 represents the original checks at
+// native pointer widths. A non-null ID pointer requires the extended record.
+type extendedMapObjectRecordDeps_4F40A0[O comparable, T any, S comparable] struct {
 	loadIDPointerPresent   func(O) bool
 	loadInventoryHead      func(O) O
-	loadField129           func(O) O
+	loadFirstOwnedObject   func(O) O
 	loadTeamID             func(O) uint8
-	loadTypeInd            func(O) uint16
+	loadTypeIndex          func(O) uint16
 	lookupType             func(uint16) T
 	loadTypeFlags          func(T) uint32
 	loadObjectFlags        func(O) uint32
@@ -35,13 +33,11 @@ type objectExtendedDataDeps4F40A0[O comparable, T any, S comparable] struct {
 	loadScriptPickupFunc   func(O) int32
 }
 
-// objectExtendedDataAdmission4F40A0 preserves the original admission order,
-// live reloads, and low-byte 0/-1 return contract. Do not add guards after the
-// entry null check: a missing type record and invalid subordinate pointers can
-// fault at the same dependency boundary as GAME.EXE.
-func objectExtendedDataAdmission4F40A0[O comparable, T any, S comparable](
+// needsExtendedMapObjectRecord_4F40A0 returns the original 0/-1 flag.
+// GAME.EXE PE32 file offset 0xF40A0.
+func needsExtendedMapObjectRecord_4F40A0[O comparable, T any, S comparable](
 	object O,
-	deps objectExtendedDataDeps4F40A0[O, T, S],
+	deps extendedMapObjectRecordDeps_4F40A0[O, T, S],
 ) int8 {
 	var zeroObject O
 	if object == zeroObject {
@@ -53,15 +49,15 @@ func objectExtendedDataAdmission4F40A0[O comparable, T any, S comparable](
 	if deps.loadInventoryHead(object) != zeroObject {
 		return -1
 	}
-	if deps.loadField129(object) != zeroObject {
+	if deps.loadFirstOwnedObject(object) != zeroObject {
 		return -1
 	}
 	if deps.loadTeamID(object) != 0 {
 		return -1
 	}
 
-	typeInd := deps.loadTypeInd(object)
-	typ := deps.lookupType(typeInd)
+	typeIndex := deps.loadTypeIndex(object)
+	typ := deps.lookupType(typeIndex)
 	typeFlags := deps.loadTypeFlags(typ)
 	objectFlags := deps.loadObjectFlags(object)
 	if (typeFlags^objectFlags)&objectExtendedDataFlagsMask4F40A0 != 0 {
@@ -90,28 +86,28 @@ func objectExtendedDataAdmission4F40A0[O comparable, T any, S comparable](
 	return 0
 }
 
-// ObjectNeedsExtendedMapData_4F40A0 returns the original signed byte used by
-// the object map writer at 004F4689 to select the extended record.
+// ObjectNeedsExtendedMapData_4F40A0 returns the signed byte used by the
+// object map writer at GAME.EXE 004F4689 (PE32 file offset 0xF4689).
 func (s *Server) ObjectNeedsExtendedMapData_4F40A0(object *Object) int8 {
-	return objectExtendedDataAdmission4F40A0(object,
-		objectExtendedDataDeps4F40A0[*Object, *ObjectType, unsafe.Pointer]{
+	return needsExtendedMapObjectRecord_4F40A0(object,
+		extendedMapObjectRecordDeps_4F40A0[*Object, *ObjectType, unsafe.Pointer]{
 			loadIDPointerPresent: func(object *Object) bool {
 				return object.IDPtr != nil
 			},
 			loadInventoryHead: func(object *Object) *Object {
 				return object.InvFirstItem
 			},
-			loadField129: func(object *Object) *Object {
+			loadFirstOwnedObject: func(object *Object) *Object {
 				return object.OwnedFirst
 			},
 			loadTeamID: func(object *Object) uint8 {
 				return uint8(object.TeamVal.ID)
 			},
-			loadTypeInd: func(object *Object) uint16 {
+			loadTypeIndex: func(object *Object) uint16 {
 				return object.TypeInd
 			},
-			lookupType: func(typeInd uint16) *ObjectType {
-				return s.Types.ByInd(int(typeInd))
+			lookupType: func(typeIndex uint16) *ObjectType {
+				return s.Types.ByInd(int(typeIndex))
 			},
 			loadTypeFlags: func(typ *ObjectType) uint32 {
 				return uint32(typ.Flags())

@@ -47,7 +47,7 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 			ud.StatusFlags = ud.MonsterDef.DefaultStatusFlags
 		}
 	}
-	if objectMapReadWriteNative4F4530(cf, obj, int32(version)) == 0 {
+	if transferMapObjectRecordRuntime_4F4530(cf, obj, int32(version)) == 0 {
 		return fmt.Errorf("base object transfer failed")
 	}
 	if err := monsterXferDirectionAndCallbacks528DB0(cf, obj, version, true); err != nil {

@@ -105,7 +105,7 @@ func TestObjectReadOldNativeWrite4F4170PreservesHighPointersAndWireWidths(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := objectReadOldNative4F4170(cf, obj, 5, 40); got != 1 {
+	if got := transferLegacyMapObjectRecordRuntime_4F4170(cf, obj, 5, 40); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if err := cf.Close(); err != nil {
@@ -189,7 +189,7 @@ func TestObjectReadOldNativeRead4F4170RestoresOldPositionAndNativeID(t *testing.
 	obj.XStatusFlags = 0xa5
 	obj.StateFrame = math.MaxUint32
 
-	if got := objectReadOldNative4F4170(cf, obj, 3, 40); got != 1 {
+	if got := transferLegacyMapObjectRecordRuntime_4F4170(cf, obj, 3, 40); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if obj.IDPtr == nil {

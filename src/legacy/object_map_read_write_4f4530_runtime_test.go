@@ -150,7 +150,7 @@ func TestObjectMapReadWriteNativeWriteV64_4F4530PreservesPointersAndWire(t *test
 		t.Fatal(err)
 	}
 	setObjectMapRuntimeGlobals4F4530(t, cf, gameFrame)
-	if got := objectMapReadWriteNative4F4530(cf, obj, 40); got != 1 {
+	if got := transferMapObjectRecordRuntime_4F4530(cf, obj, 40); got != 1 {
 		_ = cf.Close()
 		t.Fatalf("result = %d, want 1", got)
 	}
@@ -260,7 +260,7 @@ func TestObjectMapReadWriteNativeReadV64_4F4530RestoresNativeState(t *testing.T)
 
 	assertObjectMapNativePointer4F4530(t, "object", unsafe.Pointer(obj))
 	assertObjectMapNativePointer4F4530(t, "old ID", unsafe.Pointer(oldID))
-	if got := objectMapReadWriteNative4F4530(cf, obj, 40); got != 1 {
+	if got := transferMapObjectRecordRuntime_4F4530(cf, obj, 40); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
 	if obj.IDPtr == unsafe.Pointer(oldID) {

@@ -46,13 +46,13 @@ func Nox_xxx_XFerReadableNative4F4AB0(
 				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwTextSize: func(value uint32) uint32 {
-				return objectReadOldRWU32Native4F4170(cf, value)
+				return transferMapUint32_426AC0(cf, value)
 			},
 			rwText: func(data *server.ReadableUseData, size uint32) {
 				readableReadWriteTextNative4F4AB0(cf, data, size)

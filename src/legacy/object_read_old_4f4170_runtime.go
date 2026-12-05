@@ -13,42 +13,44 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func objectReadOldRWU8Native4F4170(cf *cryptfile.CryptFile, value uint8) uint8 {
+// The scalar transfers use the fixed-width buffers of GAME.EXE 00426AC0
+// (PE32 file offset 0x26AC0), including the initial bytes on a partial read.
+func transferMapByte_426AC0(cf *cryptfile.CryptFile, value uint8) uint8 {
 	buf := [1]byte{value}
 	_, _ = cf.ReadWrite(buf[:])
 	return buf[0]
 }
 
-func objectReadOldRWU16Native4F4170(cf *cryptfile.CryptFile, value uint16) uint16 {
+func transferMapUint16_426AC0(cf *cryptfile.CryptFile, value uint16) uint16 {
 	var buf [2]byte
 	binary.LittleEndian.PutUint16(buf[:], value)
 	_, _ = cf.ReadWrite(buf[:])
 	return binary.LittleEndian.Uint16(buf[:])
 }
 
-func objectReadOldRWU32Native4F4170(cf *cryptfile.CryptFile, value uint32) uint32 {
+func transferMapUint32_426AC0(cf *cryptfile.CryptFile, value uint32) uint32 {
 	var buf [4]byte
 	binary.LittleEndian.PutUint32(buf[:], value)
 	_, _ = cf.ReadWrite(buf[:])
 	return binary.LittleEndian.Uint32(buf[:])
 }
 
-func objectReadOldRWI32Native4F4170(cf *cryptfile.CryptFile, value int32) int32 {
-	return int32(objectReadOldRWU32Native4F4170(cf, uint32(value)))
+func transferMapInt32_426AC0(cf *cryptfile.CryptFile, value int32) int32 {
+	return int32(transferMapUint32_426AC0(cf, uint32(value)))
 }
 
-func objectReadOldRWF32Native4F4170(cf *cryptfile.CryptFile, value float32) float32 {
-	return math.Float32frombits(objectReadOldRWU32Native4F4170(cf, math.Float32bits(value)))
+func transferMapFloat32_426AC0(cf *cryptfile.CryptFile, value float32) float32 {
+	return math.Float32frombits(transferMapUint32_426AC0(cf, math.Float32bits(value)))
 }
 
-func objectReadOldNative4F4170(
+func transferLegacyMapObjectRecordRuntime_4F4170(
 	cf *cryptfile.CryptFile,
 	object *server.Object,
-	objectVersion, mapVersion int32,
+	baseRecordVersion, objectRecordVersion int32,
 ) int32 {
-	return objectReadOldVer4F4170(object, objectVersion, mapVersion,
-		objectReadOldDeps4F4170[*server.Object, unsafe.Pointer]{
-			readOnly: func() int32 {
+	return transferLegacyMapObjectRecord_4F4170(object, baseRecordVersion, objectRecordVersion,
+		legacyMapObjectRecordDeps_4F4170[*server.Object, unsafe.Pointer]{
+			readMode: func() int32 {
 				if cf.ReadOnly() {
 					return 1
 				}
@@ -57,14 +59,14 @@ func objectReadOldNative4F4170(
 			storeStateFrame: func(object *server.Object, value uint32) {
 				object.StateFrame = value
 			},
-			rwExtent: func(object *server.Object) {
-				object.Extent = objectReadOldRWU32Native4F4170(cf, object.Extent)
+			transferExtent: func(object *server.Object) {
+				object.Extent = transferMapUint32_426AC0(cf, object.Extent)
 			},
 			loadFlags: func(object *server.Object) uint32 {
 				return uint32(object.ObjFlags)
 			},
-			rwU32: func(value uint32) uint32 {
-				return objectReadOldRWU32Native4F4170(cf, value)
+			transferUint32: func(value uint32) uint32 {
+				return transferMapUint32_426AC0(cf, value)
 			},
 			storeFlags: func(object *server.Object, value uint32) {
 				object.ObjFlags = objectlib.Flags(value)
@@ -75,13 +77,13 @@ func objectReadOldNative4F4170(
 			setOff: func(object *server.Object) {
 				objectSetOffRuntime4E7600(object)
 			},
-			rwPositionX: func(object *server.Object) {
-				object.WorldPosition.X = objectReadOldRWF32Native4F4170(cf, object.WorldPosition.X)
+			transferPositionX: func(object *server.Object) {
+				object.WorldPosition.X = transferMapFloat32_426AC0(cf, object.WorldPosition.X)
 			},
-			rwPositionY: func(object *server.Object) {
-				object.WorldPosition.Y = objectReadOldRWF32Native4F4170(cf, object.WorldPosition.Y)
+			transferPositionY: func(object *server.Object) {
+				object.WorldPosition.Y = transferMapFloat32_426AC0(cf, object.WorldPosition.Y)
 			},
-			rwOldPosition: func(x, y int32) (int32, int32) {
+			transferIntegerPosition: func(x, y int32) (int32, int32) {
 				var buf [8]byte
 				binary.LittleEndian.PutUint32(buf[0:4], uint32(x))
 				binary.LittleEndian.PutUint32(buf[4:8], uint32(y))
@@ -112,8 +114,8 @@ func objectReadOldNative4F4170(
 			stringLength: func(pointer unsafe.Pointer) uintptr {
 				return uintptr(len(alloc.GoString((*byte)(pointer))))
 			},
-			rwU8: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+			transferByte: func(value uint8) uint8 {
+				return transferMapByte_426AC0(cf, value)
 			},
 			allocateID: func(size uint16) unsafe.Pointer {
 				pointer, _ := alloc.Calloc(1, uintptr(size))
@@ -122,14 +124,14 @@ func objectReadOldNative4F4170(
 			storeIDPointer: func(object *server.Object, pointer unsafe.Pointer) {
 				object.IDPtr = pointer
 			},
-			rwIDBytes: func(pointer unsafe.Pointer, length uint8) {
+			transferIDBytes: func(pointer unsafe.Pointer, length uint8) {
 				_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), int(length)))
 			},
 			terminateID: func(pointer unsafe.Pointer, length uint8) {
 				*(*byte)(unsafe.Add(pointer, uintptr(length))) = 0
 			},
-			rwTeamID: func(object *server.Object) {
-				object.TeamVal.ID = server.TeamID(objectReadOldRWU8Native4F4170(cf, uint8(object.TeamVal.ID)))
+			transferTeamID: func(object *server.Object) {
+				object.TeamVal.ID = server.TeamID(transferMapByte_426AC0(cf, uint8(object.TeamVal.ID)))
 			},
 			loadInventoryHead: func(object *server.Object) *server.Object {
 				return object.InvFirstItem
@@ -137,8 +139,8 @@ func objectReadOldNative4F4170(
 			loadInventoryNext: func(object *server.Object) *server.Object {
 				return object.InvNextItem
 			},
-			rwScriptID: func(object *server.Object) {
-				object.ScriptIDVal = objectReadOldRWI32Native4F4170(cf, object.ScriptIDVal)
+			transferScriptID: func(object *server.Object) {
+				object.ScriptIDVal = transferMapInt32_426AC0(cf, object.ScriptIDVal)
 			},
 			loadScriptID: func(object *server.Object) int32 {
 				return object.ScriptIDVal
@@ -146,7 +148,7 @@ func objectReadOldNative4F4170(
 			storeScriptID: func(object *server.Object, value int32) {
 				object.ScriptIDVal = value
 			},
-			gameFlags: func(mask uint32) int32 {
+			hasGameFlags: func(mask uint32) int32 {
 				if noxflags.HasGame(noxflags.GameFlag(mask)) {
 					return 1
 				}
@@ -155,32 +157,32 @@ func objectReadOldNative4F4170(
 			nextScriptID: func() int32 {
 				return int32(GetServer().S().Objs.NextObjectScriptID())
 			},
-			loadField129: func(object *server.Object) *server.Object {
+			loadFirstOwnedObject: func(object *server.Object) *server.Object {
 				return object.OwnedFirst
 			},
-			loadTypeInd: func(object *server.Object) uint16 {
+			loadTypeIndex: func(object *server.Object) uint16 {
 				return object.TypeInd
 			},
-			ownedTypeAllowed: func(typeInd uint16) int32 {
-				if ObjectTypeHasIcon_4E3B80(int(typeInd)) {
+			ownedTypeHasIcon: func(typeIndex uint16) int32 {
+				if ObjectTypeHasIcon_4E3B80(int(typeIndex)) {
 					return 1
 				}
 				return 0
 			},
-			loadField128: func(object *server.Object) *server.Object {
+			loadNextOwnedObject: func(object *server.Object) *server.Object {
 				return object.OwnedNext
 			},
-			rwU16: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+			transferUint16: func(value uint16) uint16 {
+				return transferMapUint16_426AC0(cf, value)
 			},
-			rwI32: func(value int32) int32 {
-				return objectReadOldRWI32Native4F4170(cf, value)
+			transferInt32: func(value int32) int32 {
+				return transferMapInt32_426AC0(cf, value)
 			},
-			addPendingOwn: func(ownerScriptID, ownedScriptID int32) {
-				pendingOwns516EE0.add(ownerScriptID, ownedScriptID)
+			queueOwnershipByScriptID: func(ownerScriptID, ownedScriptID int32) {
+				pendingMapOwnership_81B17C.enqueue_516F90(ownerScriptID, ownedScriptID)
 			},
-			rwOwnedScriptID: func(object *server.Object) {
-				object.ScriptIDVal = objectReadOldRWI32Native4F4170(cf, object.ScriptIDVal)
+			transferOwnedObjectScriptID: func(object *server.Object) {
+				object.ScriptIDVal = transferMapInt32_426AC0(cf, object.ScriptIDVal)
 			},
 			loadXStatusFlags: func(object *server.Object) uint32 {
 				return object.XStatusFlags

@@ -151,7 +151,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 	if version > monsterXferVersion528DB0 {
 		return fmt.Errorf("unsupported version %d", version)
 	}
-	if objectMapReadWriteNative4F4530(cf, obj, int32(version)) == 0 {
+	if transferMapObjectRecordRuntime_4F4530(cf, obj, int32(version)) == 0 {
 		return fmt.Errorf("base object transfer failed")
 	}
 	if err := monsterXferDirectionAndCallbacks528DB0(cf, obj, version, false); err != nil {

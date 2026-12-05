@@ -157,7 +157,7 @@ var noxMemmap = []struct {
 	{0x587000, 201380, 4, "nox_server_firstObjectScriptID"},        // 0x5B82A4
 	{0x587000, 202404, 4, "dword_587000_202404"},                   // 0x5B86A4
 	{0x587000, 205200, 4, "nox_xxx_respawnAllow_587000_205200"},    // 0x5B9190
-	{0x587000, 201376, 4, "nox_xxx_respawnAllow_587000_205200"},
+	{0x587000, 201376, 4, "nextObjectScriptID_5B82A0"}, // PE32 file offset 0x1B82A0.
 	{0x587000, 205696, 4, "nox_server_needInitNetCodeCache"},           // 0x5B9380
 	{0x587000, 229988, 4, "nox_server_resetQuestMinVotes_229988"},      // 0x5BF264
 	{0x587000, 229992, 4, "nox_server_kickQuestPlayerMinVotes_229992"}, // 0x5BF268
@@ -1193,8 +1193,8 @@ var noxMemmap = []struct {
 	{0x5D4594, 2386852, 4, "dword_5d4594_2386852"},                  // 0x81B138
 	{0x5D4594, 2386860, 4, "nox_script_objGold"},                    // 0x81B140
 	{0x5D4594, 2386872, 4, "nox_script_objTelekinesisHand"},         // 0x81B14C
-	{0x5D4594, 2386916, 4, "nox_alloc_pendingOwn_2386916"},          // 0x81B178
-	{0x5D4594, 2386920, 4, "dword_5d4594_2386920"},                  // 0x81B17C
+	{0x5D4594, 2386916, 4, "pendingOwnershipAllocator_81B178"},          // 0x81B178
+	{0x5D4594, 2386920, 4, "pendingOwnershipHead_81B17C"},                  // 0x81B17C
 	{0x5D4594, 2386924, 4, "nox_monsterBin_head_2386924"},           // 0x81B180
 	{0x5D4594, 2386928, 4, "dword_5d4594_2386928"},                  // 0x81B184
 	{0x5D4594, 2386940, 4, "dword_5d4594_2386940"},                  // 0x81B190

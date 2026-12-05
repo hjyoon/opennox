@@ -104,25 +104,25 @@ func monsterGeneratorXferNative4F7130(
 				return object.ExtendedMapData
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, version int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, version)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, version)
 			},
 			rwSpawnSelectorCount: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			rwSpawnSelector: func(data *server.MonsterGenUpdateData, index int) {
-				data.SpawnRate[index] = objectReadOldRWU8Native4F4170(cf, data.SpawnRate[index])
+				data.SpawnRate[index] = transferMapByte_426AC0(cf, data.SpawnRate[index])
 			},
 			rwActiveCount: func(data *server.MonsterGenUpdateData) {
-				data.ActiveCount = objectReadOldRWU8Native4F4170(cf, data.ActiveCount)
+				data.ActiveCount = transferMapByte_426AC0(cf, data.ActiveCount)
 			},
 			rwMaxActive: func(data *server.MonsterGenUpdateData) {
-				data.MaxActive = objectReadOldRWU8Native4F4170(cf, data.MaxActive)
+				data.MaxActive = transferMapByte_426AC0(cf, data.MaxActive)
 			},
 			rwFrame88: func(data *server.MonsterGenUpdateData) {
-				data.LastSpawnAttemptFrame = objectReadOldRWU32Native4F4170(cf, data.LastSpawnAttemptFrame)
+				data.LastSpawnAttemptFrame = transferMapUint32_426AC0(cf, data.LastSpawnAttemptFrame)
 			},
 			transferScript: func(data *server.MonsterGenUpdateData, slot monsterGeneratorScriptSlot4F7130, scriptData unsafe.Pointer, offset uintptr) int32 {
 				return deps.transferScript(
@@ -137,24 +137,24 @@ func monsterGeneratorXferNative4F7130(
 				return 0
 			},
 			rwPrototypeGroupCount: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			loadPrototype: func(data *server.MonsterGenUpdateData, index int) *server.Object {
 				return data.SpawnTemplates[index]
 			},
 			rwPrototypeCount: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			loadTypeName: deps.loadTypeName,
 			rwNameLength: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			rwNameBytes: func(value []byte) {
 				_, _ = cf.ReadWrite(value)
 			},
 			saveObject: deps.saveObject,
 			rwPrototypeTag: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			readPrototypeCRC: func() {
 				var crc [4]byte
@@ -166,13 +166,13 @@ func monsterGeneratorXferNative4F7130(
 				data.SpawnTemplates[index] = object
 			},
 			rwQuestSelectorCount: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			rwQuestSelector: func(data *server.MonsterGenUpdateData, index int) {
-				data.QuestSpawnRate[index] = objectReadOldRWU8Native4F4170(cf, data.QuestSpawnRate[index])
+				data.QuestSpawnRate[index] = transferMapByte_426AC0(cf, data.QuestSpawnRate[index])
 			},
 			rwSpawnTriggerFlags: func(data *server.MonsterGenUpdateData) {
-				data.SpawnTriggerFlags = objectReadOldRWU32Native4F4170(cf, data.SpawnTriggerFlags)
+				data.SpawnTriggerFlags = transferMapUint32_426AC0(cf, data.SpawnTriggerFlags)
 			},
 			transferInventory: deps.transferInventory,
 		},

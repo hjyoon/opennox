@@ -50,10 +50,10 @@ func spellRewardXferNative4F5F30(
 				return object.UseDataSpellReward()
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			readMode: func() int32 {
 				if cf.ReadOnly() {
@@ -62,7 +62,7 @@ func spellRewardXferNative4F5F30(
 				return 0
 			},
 			rwByte: func(value uint8) uint8 {
-				return objectReadOldRWU8Native4F4170(cf, value)
+				return transferMapByte_426AC0(cf, value)
 			},
 			rwBytes: func(value []byte) {
 				_, _ = cf.ReadWrite(value)

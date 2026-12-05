@@ -51,10 +51,10 @@ func moverXferNative4F5730(
 				return object.StateFrame
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwSpeedUnitsBits: func(data *server.MoverUpdateData) {
 				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&data.SpeedUnitsBits), 4)

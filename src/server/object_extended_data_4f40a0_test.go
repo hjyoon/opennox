@@ -11,22 +11,22 @@ import (
 )
 
 type objectExtendedDataTestObject4F40A0 struct {
-	name         string
-	idPresent    bool
-	inventory    *objectExtendedDataTestObject4F40A0
-	field129     *objectExtendedDataTestObject4F40A0
-	teamID       uint8
-	typeInd      uint16
-	flags        uint32
-	field5       uint32
-	field189     int
-	scriptPickup int32
+	name            string
+	idPresent       bool
+	inventory       *objectExtendedDataTestObject4F40A0
+	ownedFirst      *objectExtendedDataTestObject4F40A0
+	teamID          uint8
+	typeIndex       uint16
+	flags           uint32
+	xStatusFlags    uint32
+	extendedMapData int
+	scriptPickup    int32
 }
 
 type objectExtendedDataTestType4F40A0 struct {
-	name   string
-	flags  uint32
-	field9 uint32
+	name             string
+	flags            uint32
+	typeXStatusFlags uint32
 }
 
 type objectExtendedDataTestWorld4F40A0 struct {
@@ -64,12 +64,12 @@ func (w *objectExtendedDataTestWorld4F40A0) event(value string) {
 	}
 }
 
-func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
+func (w *objectExtendedDataTestWorld4F40A0) deps() extendedMapObjectRecordDeps_4F40A0[
 	*objectExtendedDataTestObject4F40A0,
 	*objectExtendedDataTestType4F40A0,
 	int,
 ] {
-	return objectExtendedDataDeps4F40A0[
+	return extendedMapObjectRecordDeps_4F40A0[
 		*objectExtendedDataTestObject4F40A0,
 		*objectExtendedDataTestType4F40A0,
 		int,
@@ -88,8 +88,8 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 			w.event(fmt.Sprintf("inventory:%s=%s", objectExtendedDataTestObjectName4F40A0(object), objectExtendedDataTestObjectName4F40A0(value)))
 			return value
 		},
-		loadField129: func(object *objectExtendedDataTestObject4F40A0) *objectExtendedDataTestObject4F40A0 {
-			value := object.field129
+		loadFirstOwnedObject: func(object *objectExtendedDataTestObject4F40A0) *objectExtendedDataTestObject4F40A0 {
+			value := object.ownedFirst
 			w.event(fmt.Sprintf("field129:%s=%s", objectExtendedDataTestObjectName4F40A0(object), objectExtendedDataTestObjectName4F40A0(value)))
 			return value
 		},
@@ -98,14 +98,14 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 			w.event(fmt.Sprintf("team:%s=%02x", objectExtendedDataTestObjectName4F40A0(object), value))
 			return value
 		},
-		loadTypeInd: func(object *objectExtendedDataTestObject4F40A0) uint16 {
-			value := object.typeInd
+		loadTypeIndex: func(object *objectExtendedDataTestObject4F40A0) uint16 {
+			value := object.typeIndex
 			w.event(fmt.Sprintf("type-ind:%s=%04x", objectExtendedDataTestObjectName4F40A0(object), value))
 			return value
 		},
-		lookupType: func(typeInd uint16) *objectExtendedDataTestType4F40A0 {
+		lookupType: func(typeIndex uint16) *objectExtendedDataTestType4F40A0 {
 			value := w.typ
-			w.event(fmt.Sprintf("lookup:%04x=%s", typeInd, objectExtendedDataTestTypeName4F40A0(value)))
+			w.event(fmt.Sprintf("lookup:%04x=%s", typeIndex, objectExtendedDataTestTypeName4F40A0(value)))
 			return value
 		},
 		loadTypeFlags: func(typ *objectExtendedDataTestType4F40A0) uint32 {
@@ -125,12 +125,12 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 			if typ == nil {
 				panic("nil type field9")
 			}
-			value := typ.field9
+			value := typ.typeXStatusFlags
 			w.event(fmt.Sprintf("type-field9:%s=%08x", objectExtendedDataTestTypeName4F40A0(typ), value))
 			return value
 		},
 		loadObjectXStatusFlags: func(object *objectExtendedDataTestObject4F40A0) uint32 {
-			value := object.field5
+			value := object.xStatusFlags
 			w.event(fmt.Sprintf("object-field5:%s=%08x", objectExtendedDataTestObjectName4F40A0(object), value))
 			return value
 		},
@@ -148,7 +148,7 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 			return value
 		},
 		loadExtendedMapData: func(object *objectExtendedDataTestObject4F40A0) int {
-			value := object.field189
+			value := object.extendedMapData
 			w.event(fmt.Sprintf("field189:%s=%d", objectExtendedDataTestObjectName4F40A0(object), value))
 			return value
 		},
@@ -169,15 +169,15 @@ func newObjectExtendedDataTestWorld4F40A0() *objectExtendedDataTestWorld4F40A0 {
 	return &objectExtendedDataTestWorld4F40A0{
 		object: &objectExtendedDataTestObject4F40A0{
 			name:         "object",
-			typeInd:      0xabcd,
+			typeIndex:    0xabcd,
 			flags:        0x01020304,
-			field5:       0xa5,
+			xStatusFlags: 0xa5,
 			scriptPickup: -1,
 		},
 		typ: &objectExtendedDataTestType4F40A0{
-			name:   "type",
-			flags:  0x01020304,
-			field9: 0xa5,
+			name:             "type",
+			flags:            0x01020304,
+			typeXStatusFlags: 0xa5,
 		},
 		modeResult:  1,
 		textLengths: make(map[int]uintptr),
@@ -203,18 +203,18 @@ func verifyObjectExtendedDataFaultPrefixes4F40A0(
 					t.Fatalf("events = %v, want %v", w.events, want[:faultAt])
 				}
 			}()
-			objectExtendedDataAdmission4F40A0(w.object, w.deps())
+			needsExtendedMapObjectRecord_4F40A0(w.object, w.deps())
 		})
 	}
 }
 
 func TestObjectExtendedDataAdmission4F40A0NullDoesNotReadDependencies(t *testing.T) {
-	deps := objectExtendedDataDeps4F40A0[
+	deps := extendedMapObjectRecordDeps_4F40A0[
 		*objectExtendedDataTestObject4F40A0,
 		*objectExtendedDataTestType4F40A0,
 		int,
 	]{}
-	if got := objectExtendedDataAdmission4F40A0((*objectExtendedDataTestObject4F40A0)(nil), deps); got != 0 {
+	if got := needsExtendedMapObjectRecord_4F40A0((*objectExtendedDataTestObject4F40A0)(nil), deps); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 }
@@ -238,7 +238,7 @@ func TestObjectExtendedDataAdmission4F40A0EarlyRejectOrder(t *testing.T) {
 		},
 		{
 			name:   "field129",
-			mutate: func(w *objectExtendedDataTestWorld4F40A0) { w.object.field129 = item },
+			mutate: func(w *objectExtendedDataTestWorld4F40A0) { w.object.ownedFirst = item },
 			want:   []string{"id:object=0", "inventory:object=nil", "field129:object=item"},
 		},
 		{
@@ -256,7 +256,7 @@ func TestObjectExtendedDataAdmission4F40A0EarlyRejectOrder(t *testing.T) {
 		},
 		{
 			name:   "masked field5 mismatch",
-			mutate: func(w *objectExtendedDataTestWorld4F40A0) { w.object.field5 ^= 0x2 },
+			mutate: func(w *objectExtendedDataTestWorld4F40A0) { w.object.xStatusFlags ^= 0x2 },
 			want: []string{
 				"id:object=0", "inventory:object=nil", "field129:object=nil", "team:object=00",
 				"type-ind:object=abcd", "lookup:abcd=type", "type-flags:type=01020304", "object-flags:object=01020304",
@@ -268,7 +268,7 @@ func TestObjectExtendedDataAdmission4F40A0EarlyRejectOrder(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			w := newObjectExtendedDataTestWorld4F40A0()
 			test.mutate(w)
-			if got := objectExtendedDataAdmission4F40A0(w.object, w.deps()); got != -1 {
+			if got := needsExtendedMapObjectRecord_4F40A0(w.object, w.deps()); got != -1 {
 				t.Fatalf("result = %d, want -1", got)
 			}
 			if !reflect.DeepEqual(w.events, test.want) {
@@ -282,15 +282,15 @@ func TestObjectExtendedDataAdmission4F40A0LiveModeOrderAndFaultPrefixes(t *testi
 	build := func() *objectExtendedDataTestWorld4F40A0 {
 		w := newObjectExtendedDataTestWorld4F40A0()
 		w.object.flags = 0
-		w.object.field5 = 0
-		w.typ.field9 = 0
+		w.object.xStatusFlags = 0
+		w.typ.typeXStatusFlags = 0
 		w.modeResult = math.MinInt32
 		w.textLengths[1] = 0
 		w.after["type-flags:type=01020304"] = func() { w.object.flags = 0x01020304 }
-		w.after["object-flags:object=01020304"] = func() { w.typ.field9 = 0xa5 }
-		w.after["type-field9:type=000000a5"] = func() { w.object.field5 = 0xa5 }
-		w.after["game-flags:00600000=80000000"] = func() { w.object.field189 = 1 }
-		w.after["field189:object=1"] = func() { w.object.field189 = 2 }
+		w.after["object-flags:object=01020304"] = func() { w.typ.typeXStatusFlags = 0xa5 }
+		w.after["type-field9:type=000000a5"] = func() { w.object.xStatusFlags = 0xa5 }
+		w.after["game-flags:00600000=80000000"] = func() { w.object.extendedMapData = 1 }
+		w.after["field189:object=1"] = func() { w.object.extendedMapData = 2 }
 		return w
 	}
 	want := []string{
@@ -300,7 +300,7 @@ func TestObjectExtendedDataAdmission4F40A0LiveModeOrderAndFaultPrefixes(t *testi
 		"game-flags:00600000=80000000", "field189:object=1", "strlen:1=0",
 	}
 	w := build()
-	if got := objectExtendedDataAdmission4F40A0(w.object, w.deps()); got != 0 {
+	if got := needsExtendedMapObjectRecord_4F40A0(w.object, w.deps()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -324,9 +324,9 @@ func TestObjectExtendedDataAdmission4F40A0ModeTextGate(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			w := newObjectExtendedDataTestWorld4F40A0()
-			w.object.field189 = test.text
+			w.object.extendedMapData = test.text
 			w.textLengths[test.text] = test.length
-			if got := objectExtendedDataAdmission4F40A0(w.object, w.deps()); got != test.wantResult {
+			if got := needsExtendedMapObjectRecord_4F40A0(w.object, w.deps()); got != test.wantResult {
 				t.Fatalf("result = %d, want %d", got, test.wantResult)
 			}
 			if got := w.events[len(w.events)-len(test.wantTail):]; !reflect.DeepEqual(got, test.wantTail) {
@@ -357,7 +357,7 @@ func TestObjectExtendedDataAdmission4F40A0HostGateAndFaultPrefixes(t *testing.T)
 		"game-flags:00600000=00000000", "game-flags:00000001=80000000", "script-pickup:object=ffffffff",
 	}
 	w := build()
-	if got := objectExtendedDataAdmission4F40A0(w.object, w.deps()); got != 0 {
+	if got := needsExtendedMapObjectRecord_4F40A0(w.object, w.deps()); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	if !reflect.DeepEqual(w.events, want) {
@@ -370,7 +370,7 @@ func TestObjectExtendedDataAdmission4F40A0HostGateAndFaultPrefixes(t *testing.T)
 		w.modeResult = 0
 		w.hostResult = 0
 		w.object.scriptPickup = 7
-		if got := objectExtendedDataAdmission4F40A0(w.object, w.deps()); got != 0 {
+		if got := needsExtendedMapObjectRecord_4F40A0(w.object, w.deps()); got != 0 {
 			t.Fatalf("result = %d, want 0", got)
 		}
 		if got := w.events[len(w.events)-1]; got != "game-flags:00000001=00000000" {
@@ -383,7 +383,7 @@ func TestObjectExtendedDataAdmission4F40A0HostGateAndFaultPrefixes(t *testing.T)
 		w.modeResult = 0
 		w.hostResult = 2
 		w.object.scriptPickup = math.MinInt32
-		if got := objectExtendedDataAdmission4F40A0(w.object, w.deps()); got != -1 {
+		if got := needsExtendedMapObjectRecord_4F40A0(w.object, w.deps()); got != -1 {
 			t.Fatalf("result = %d, want -1", got)
 		}
 	})
@@ -404,7 +404,7 @@ func TestObjectExtendedDataAdmission4F40A0MissingTypeFaultsAtTypeFlags(t *testin
 			t.Fatalf("events = %v, want %v", w.events, want)
 		}
 	}()
-	objectExtendedDataAdmission4F40A0(w.object, w.deps())
+	needsExtendedMapObjectRecord_4F40A0(w.object, w.deps())
 }
 
 func TestObjectExtendedDataAdmission4F40A0NativeRejectsNonNullEmptyID(t *testing.T) {

@@ -14,11 +14,11 @@ import (
 //export nox_xxx_mapReadWriteObjData_4F4530
 func nox_xxx_mapReadWriteObjData_4F4530(
 	object *C.nox_object_t,
-	mapVersion C.int32_t,
+	objectRecordVersion C.int32_t,
 ) C.int32_t {
-	return C.int32_t(objectMapReadWriteNative4F4530(
+	return C.int32_t(transferMapObjectRecordRuntime_4F4530(
 		cryptfile.Global(),
 		asObjectS((*nox_object_t)(unsafe.Pointer(object))),
-		int32(mapVersion),
+		int32(objectRecordVersion),
 	))
 }

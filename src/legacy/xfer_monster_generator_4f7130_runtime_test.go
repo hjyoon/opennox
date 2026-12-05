@@ -183,8 +183,8 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 		},
 		transferScript: func(handler *server.ScriptCallback, context unsafe.Pointer) int32 {
 			scriptCalls = append(scriptCalls, monsterGeneratorXferNativeScriptCall4F7130{handler: handler, context: context})
-			handler.Flags = objectReadOldRWU32Native4F4170(cf, handler.Flags)
-			handler.Func = objectReadOldRWI32Native4F4170(cf, handler.Func)
+			handler.Flags = transferMapUint32_426AC0(cf, handler.Flags)
+			handler.Func = transferMapInt32_426AC0(cf, handler.Func)
 			return 0
 		},
 		saveObject: func(prototype *server.Object) int32 {
@@ -193,7 +193,7 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 			if prototype == prototypeB {
 				marker = 0xa002
 			}
-			objectReadOldRWU16Native4F4170(cf, marker)
+			transferMapUint16_426AC0(cf, marker)
 			return 0
 		},
 		newObjectByTypeName: func([]byte) *server.Object { return nil },
@@ -409,8 +409,8 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 		loadTypeName: func(*server.Object) []byte { return nil },
 		transferScript: func(handler *server.ScriptCallback, context unsafe.Pointer) int32 {
 			scriptCalls = append(scriptCalls, monsterGeneratorXferNativeScriptCall4F7130{handler: handler, context: context})
-			handler.Flags = objectReadOldRWU32Native4F4170(cf, handler.Flags)
-			handler.Func = objectReadOldRWI32Native4F4170(cf, handler.Func)
+			handler.Flags = transferMapUint32_426AC0(cf, handler.Flags)
+			handler.Func = transferMapInt32_426AC0(cf, handler.Func)
 			return 0
 		},
 		saveObject: func(*server.Object) int32 { return 0 },
@@ -429,7 +429,7 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 		callObjectXfer: func(created *server.Object) int32 {
 			xferCalls = append(xferCalls, created)
 			want := uint8(0xe1 + len(xferCalls) - 1)
-			if got := objectReadOldRWU8Native4F4170(cf, 0); got != want {
+			if got := transferMapByte_426AC0(cf, 0); got != want {
 				t.Fatalf("xfer marker = %#x, want %#x", got, want)
 			}
 			return 1
@@ -494,7 +494,7 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 	if object.Extent != extent || object.ScriptIDVal != scriptID || object.WorldPosition != (types.Pointf{X: positionX, Y: positionY}) {
 		t.Fatalf("common fields = extent %#x script %#x position %+v", object.Extent, uint32(object.ScriptIDVal), object.WorldPosition)
 	}
-	if got := objectReadOldRWU8Native4F4170(cf, 0); got != streamSentinel {
+	if got := transferMapByte_426AC0(cf, 0); got != streamSentinel {
 		t.Fatalf("byte after generator payload = %#x, want %#x", got, streamSentinel)
 	}
 }

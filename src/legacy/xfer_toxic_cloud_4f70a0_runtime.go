@@ -37,13 +37,13 @@ func toxicCloudXferNative4F70A0(
 				object.StateFrame = value
 			},
 			rwVersion: func(value uint16) uint16 {
-				return objectReadOldRWU16Native4F4170(cf, value)
+				return transferMapUint16_426AC0(cf, value)
 			},
 			mapReadWrite: func(object *server.Object, mapVersion int32) int32 {
-				return objectMapReadWriteNative4F4530(cf, object, mapVersion)
+				return transferMapObjectRecordRuntime_4F4530(cf, object, mapVersion)
 			},
 			rwDuration: func(data *server.ToxicCloudUpdateData) {
-				data.Duration = objectReadOldRWI32Native4F4170(cf, data.Duration)
+				data.Duration = transferMapInt32_426AC0(cf, data.Duration)
 			},
 			readMode: func() int32 {
 				if cf.ReadOnly() {

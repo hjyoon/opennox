@@ -216,13 +216,13 @@ func scriptCallbackSet509120(
 
 // SetObjectScriptCallback_509120 restores GAME.EXE 00509120 using native
 // Object, update-data, collide-data, and callback pointers. The name table is
-// still the original sequence of 128-byte slots selected by GameFlag22/23.
+// still the original sequence of 128-byte slots used during map editing and generation.
 func (s *NoxScriptVM) SetObjectScriptCallback_509120(obj *Object, event int, name string) {
 	scriptCallbackSet509120(
 		obj,
 		event,
 		name,
-		noxflags.HasGame(noxflags.GameFlag22|noxflags.GameFlag23),
+		noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration),
 		func(name string) int32 { return int32(s.ScriptIndexByName(name)) },
 	)
 }

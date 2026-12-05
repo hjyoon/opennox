@@ -176,7 +176,7 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 	oldFlags := noxflags.GetGame()
 	noxflags.ResetGame()
 	if style == "disabled" {
-		noxflags.SetGame(noxflags.GameFlag22)
+		noxflags.SetGame(noxflags.GameMapEditor)
 	}
 	flags := noxflags.GetGame()
 	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) })

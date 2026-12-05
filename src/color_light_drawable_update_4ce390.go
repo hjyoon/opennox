@@ -36,7 +36,7 @@ const (
 )
 
 type colorLightDrawableHooks4CE390 struct {
-	gameFlag22   func() bool
+	mapEditor    func() bool
 	frame        func() uint32
 	fps          func() uint32
 	delete       func(*client.Drawable)
@@ -45,10 +45,10 @@ type colorLightDrawableHooks4CE390 struct {
 
 func (c *Client) colorLightDrawableHooks4CE390() colorLightDrawableHooks4CE390 {
 	return colorLightDrawableHooks4CE390{
-		gameFlag22: func() bool { return noxflags.HasGame(noxflags.GameFlag22) },
-		frame:      c.srv.Frame,
-		fps:        c.srv.TickRate,
-		delete:     c.Objs.UnlinkUpdatingDrawable_49BCD0,
+		mapEditor: func() bool { return noxflags.HasGame(noxflags.GameMapEditor) },
+		frame:     c.srv.Frame,
+		fps:       c.srv.TickRate,
+		delete:    c.Objs.UnlinkUpdatingDrawable_49BCD0,
 		byStaticCode: func(code int) *client.Drawable {
 			return c.Objs.ByNetCodeStatic(code)
 		},
@@ -70,7 +70,7 @@ func updateColorLightDrawable4CE390(vp *noxrender.Viewport, dr *client.Drawable,
 		dr.PosVec.Y < vp.World.Min.Y-100 || dr.PosVec.Y > vp.World.Min.Y+vp.Size.Y+100 {
 		return 1
 	}
-	if hooks.gameFlag22() {
+	if hooks.mapEditor() {
 		return 1
 	}
 

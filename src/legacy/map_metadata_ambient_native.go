@@ -127,7 +127,7 @@ func mapRWAmbientColor(cf *cryptfile.CryptFile) error {
 	}
 	if cf.ReadOnly() {
 		SetMapAmbientColor_469B90(color)
-		if noxflags.HasGame(noxflags.GameClient | noxflags.GameFlag22) {
+		if noxflags.HasGame(noxflags.GameClient | noxflags.GameMapEditor) {
 			setRenderLightColor4349C0(&color)
 		}
 	}

@@ -100,13 +100,13 @@ func loadAllBinFileSections(thg *binfile.MemFile, buf []byte) error {
 				return err
 			}
 		case 0x41554420: // AUD
-			if noxflags.HasGame(noxflags.GameFlag22) {
+			if noxflags.HasGame(noxflags.GameMapEditor) {
 				legacy.Nox_thing_skip_AUD_414D40(thg)
 			} else if err := nativeAudioFX.readAUD(thg); err != nil {
 				return fmt.Errorf("failed to load audio: %w", err)
 			}
 		case 0x41564E54: // AVNT
-			if noxflags.HasGame(noxflags.GameFlag22) {
+			if noxflags.HasGame(noxflags.GameMapEditor) {
 				legacy.Nox_thing_skip_AVNT_452B00(thg)
 			} else if err := nativeAudioFX.readAVNT(thg); err != nil {
 				return fmt.Errorf("failed to load AVNT: %w", err)
@@ -271,7 +271,7 @@ func allocateMapObjectTypeTOC_42BF10() {
 		return
 	}
 	var typeCount int
-	if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
+	if noxflags.HasGame(noxflags.GameHost | noxflags.GameMapEditor) {
 		typeCount = client.srv.Types.Count()
 	} else {
 		if !noxflags.HasGame(noxflags.GameClient) {
@@ -375,7 +375,7 @@ func mapObjectTypeCodeCount_42C300() uint16 {
 
 func buildMapObjectTypeTOC_42BFE0() {
 	s := noxServer
-	if !noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
+	if !noxflags.HasGame(noxflags.GameHost | noxflags.GameMapEditor) {
 		return
 	}
 	resetMapObjectTypeTOC_42BFB0()
@@ -405,8 +405,8 @@ func buildMapObjectTypeTOC_42BFE0() {
 	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
 		registerType(missile.TypeInd)
 	}
-	if !noxflags.HasGame(noxflags.GameFlag22) && noxflags.HasGame(noxflags.GameHost) &&
-		noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameFlag23) {
+	if !noxflags.HasGame(noxflags.GameMapEditor) && noxflags.HasGame(noxflags.GameHost) &&
+		noxflags.HasGame(noxflags.GameClient) && !noxflags.HasGame(noxflags.GameMapGeneration) {
 		for drawable := noxClient.Objs.FirstDrawable_45A060(); drawable != nil; drawable = drawable.Next() {
 			typeIndex := int(drawable.TypeIDVal)
 			if objectTypeNeedsServerInstance_4E3AD0(typeIndex) == 0 && objectTypeHasIcon_4E3B80(typeIndex) {

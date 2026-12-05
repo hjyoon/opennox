@@ -319,7 +319,7 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 			}
 		}
 	}
-	if !noxflags.HasGame(noxflags.GameFlag22) {
+	if !noxflags.HasGame(noxflags.GameMapEditor) {
 		var next *Object
 		for it := obj.InvFirstItem; it != nil; it = next {
 			next = it.InvNextItem
@@ -429,13 +429,13 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 	obj.ScriptVars = nil
 	obj.DeathData = t.DeathData
 	obj.ScriptPickup.Func = -1
-	if noxflags.HasGame(noxflags.GameFlag22|noxflags.GameFlag23) && (obj.Class().HasAny(0x20A02) || obj.Xfer == s.XFerInvLight || obj.Weight != 0xff) {
+	if noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) && (obj.Class().HasAny(0x20A02) || obj.Xfer == s.XFerInvLight || obj.Weight != 0xff) {
 		obj.ExtendedMapData = s.newNativeMemory(2572)
 	}
 	if t.Create != nil {
 		CallObjectCreate(t.Create, obj)
 	}
-	if !noxflags.HasGame(noxflags.GameFlag22) {
+	if !noxflags.HasGame(noxflags.GameMapEditor) {
 		obj.ScriptIDVal = int32(s.NextObjectScriptID())
 	}
 	if obj.Class().Has(object.ClassSimple) {

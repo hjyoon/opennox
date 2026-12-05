@@ -32,7 +32,7 @@ func (s *serverBalance) Read() error {
 
 func (s *serverBalance) Tag() balance.Tag {
 	// Original 419BAF-419BD1 selects SOLO for either Coop or flag 22.
-	if noxflags.HasGame(noxflags.GameModeCoop | noxflags.GameFlag22) {
+	if noxflags.HasGame(noxflags.GameModeCoop | noxflags.GameMapEditor) {
 		return balance.TagSolo
 	}
 	return balance.TagArena

@@ -174,7 +174,7 @@ func writeMapWall(cf *cryptfile.CryptFile, wallTile *server.Wall, sparse bool) e
 			return err
 		}
 		fallbackZone = 100
-		if noxflags.HasGame(noxflags.GameFlag22) {
+		if noxflags.HasGame(noxflags.GameMapEditor) {
 			explored = 0
 		}
 	}
@@ -198,7 +198,7 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 	}
 	if cf.ReadOnly() {
 		mergeDirections := memmap.Uint32(0x5D4594, mapWallFlags)&1 != 0
-		staged := noxflags.HasGame(noxflags.GameFlag23)
+		staged := noxflags.HasGame(noxflags.GameMapGeneration)
 		if sparse {
 			for {
 				x, err := cf.ReadU8()

@@ -79,7 +79,7 @@ func setScriptHandlerXferRuntimeGlobals4F5580(t *testing.T, cf *cryptfile.CryptF
 	oldFlags := noxflags.GetGame()
 	cryptfile.SetGlobal(cf)
 	noxflags.ResetGame()
-	noxflags.SetGame(noxflags.GameFlag22)
+	noxflags.SetGame(noxflags.GameMapEditor)
 	t.Cleanup(func() {
 		cryptfile.SetGlobal(oldFile)
 		noxflags.ResetGame()

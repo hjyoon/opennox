@@ -1,20 +1,22 @@
 package legacy
 
+import noxflags "github.com/opennox/opennox/v1/common/flags"
+
 const (
-	objectMapCurrentVersion4F4530 = uint16(64)
-	objectMapModernVersion4F4530  = int32(61)
-	objectMapScriptVersion4F4530  = int32(63)
-	objectMapFrameVersion4F4530   = int32(64)
-	objectMapVersionedMap4F4530   = int32(40)
-	objectMapDecayFlag4F4530      = uint32(0x00400000)
-	objectMapGameFlag22_4F4530    = uint32(0x00200000)
-	objectMapGameFlag23_4F4530    = uint32(0x00400000)
-	objectMapFlagsMask4F4530      = uint32(0x11408162)
-	objectMapFlagsKeepMask4F4530  = uint32(0xeebf7e9d)
-	objectMapEnabledFlag4F4530    = uint32(0x01000000)
-	objectMapPreserveFlag4F4530   = uint32(0x00000040)
-	objectMapOwnedSkipFlag4F4530  = uint32(0x00000020)
-	objectMapStatusMask4F4530     = uint32(0x0000005e)
+	objectMapCurrentVersion4F4530  = uint16(64)
+	objectMapModernVersion4F4530   = int32(61)
+	objectMapScriptVersion4F4530   = int32(63)
+	objectMapFrameVersion4F4530    = int32(64)
+	objectMapVersionedMap4F4530    = int32(40)
+	objectMapDecayFlag4F4530       = uint32(0x00400000)
+	objectMapEditorMask_4F4530     = uint32(noxflags.GameMapEditor)
+	objectMapGenerationMask_4F4530 = uint32(noxflags.GameMapGeneration)
+	objectMapFlagsMask4F4530       = uint32(0x11408162)
+	objectMapFlagsKeepMask4F4530   = uint32(0xeebf7e9d)
+	objectMapEnabledFlag4F4530     = uint32(0x01000000)
+	objectMapPreserveFlag4F4530    = uint32(0x00000040)
+	objectMapOwnedSkipFlag4F4530   = uint32(0x00000020)
+	objectMapStatusMask4F4530      = uint32(0x0000005e)
 )
 
 // objectMapReadWriteDeps4F4530 exposes every observable object access,
@@ -121,8 +123,8 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	deps.rwScriptID(object)
 	if deps.loadScriptID(object) == 0 &&
 		deps.readOnly() == 1 &&
-		deps.gameFlags(objectMapGameFlag22_4F4530) == 0 &&
-		deps.gameFlags(objectMapGameFlag23_4F4530) == 0 {
+		deps.gameFlags(objectMapEditorMask_4F4530) == 0 &&
+		deps.gameFlags(objectMapGenerationMask_4F4530) == 0 {
 		deps.storeScriptID(object, deps.nextScriptID())
 	}
 
@@ -206,8 +208,8 @@ func objectMapReadWrite4F4530[O comparable, P comparable](
 	if deps.readOnly() != 0 {
 		for i := uint32(0); i < uint32(transferredOwnedCount); i++ {
 			ownedScriptID := deps.readOwnedScriptID()
-			if deps.gameFlags(objectMapGameFlag22_4F4530) == 0 &&
-				deps.gameFlags(objectMapGameFlag23_4F4530) == 0 {
+			if deps.gameFlags(objectMapEditorMask_4F4530) == 0 &&
+				deps.gameFlags(objectMapGenerationMask_4F4530) == 0 {
 				deps.addPendingOwn(deps.loadScriptID(object), ownedScriptID)
 			}
 		}

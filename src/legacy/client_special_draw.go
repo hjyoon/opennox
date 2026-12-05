@@ -28,7 +28,7 @@ func init() {
 }
 
 func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	if !noxflags.HasGame(noxflags.GameFlag22) {
+	if !noxflags.HasGame(noxflags.GameMapEditor) {
 		npc := GetServer().S().NPCs.ByNetCode_49A340(int(int32(drawable.NetCode32)))
 		if npc == nil {
 			return 1

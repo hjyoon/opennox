@@ -76,7 +76,7 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 		t.Fatal("not the frozen unchanged NPCDraw transcript")
 	}
 	previousFlags := noxflags.GetGame()
-	noxflags.UnsetGame(noxflags.GameHost | noxflags.GameFlag22)
+	noxflags.UnsetGame(noxflags.GameHost | noxflags.GameMapEditor)
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(previousFlags)

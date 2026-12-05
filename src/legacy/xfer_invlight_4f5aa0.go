@@ -3,12 +3,14 @@ package legacy
 import (
 	"encoding/binary"
 	"math"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 const (
 	invLightXferCurrentVersion4F5AA0 = uint16(60)
 	invLightXferPayloadSize4F5AA0    = 140
-	invLightXferGameMask4F5AA0       = uint32(0x00600000)
+	invLightXferMapBuildMask_4F5AA0  = uint32(noxflags.GameMapEditor | noxflags.GameMapGeneration)
 	invLightXferStaticMask4F5AA0     = uint32(0x20400000)
 )
 
@@ -122,7 +124,7 @@ func invLightXfer4F5AA0[O any, D comparable](
 	}
 
 	if deps.readMode() == 0 {
-		if deps.gameFlags(invLightXferGameMask4F5AA0) != 0 {
+		if deps.gameFlags(invLightXferMapBuildMask_4F5AA0) != 0 {
 			var zero D
 			for drawable := deps.firstDrawable(); drawable != zero; drawable = deps.nextDrawable(drawable) {
 				if deps.loadDrawableCode(drawable) == deps.loadExtent(object) {
@@ -169,7 +171,7 @@ func invLightXfer4F5AA0[O any, D comparable](
 		}
 	}
 
-	if applyLightToObject && deps.gameFlags(invLightXferGameMask4F5AA0) != 0 {
+	if applyLightToObject && deps.gameFlags(invLightXferMapBuildMask_4F5AA0) != 0 {
 		deps.copyObjectLight(object, &light)
 	}
 

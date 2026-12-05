@@ -137,7 +137,7 @@ func (w *objectExtendedDataTestWorld4F40A0) deps() objectExtendedDataDeps4F40A0[
 		gameFlags: func(mask uint32) int32 {
 			var value int32
 			switch mask {
-			case objectExtendedDataModeMask4F40A0:
+			case objectExtendedDataMapBuildMask_4F40A0:
 				value = w.modeResult
 			case objectExtendedDataHostMask4F40A0:
 				value = w.hostResult

@@ -18,16 +18,14 @@ func init() {
 
 // DrawNPC draws the material colors, body and equipment selected by GAME.EXE 004B9050.
 func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
-	if noxflags.HasGame(noxflags.GameFlag22) {
+	if noxflags.HasGame(noxflags.GameMapEditor) {
 		playerType := c.Things.TypeByID("NewPlayer")
 		drawData := (*client.PlayerDrawData)(playerType.DrawData)
 		animation := &drawData.Anim[0]
 		if animation.Base.FrameCount == 0 {
 			return 1
 		}
-		// TODO: This looks very suspicious. It's just drawing a static frame.
-		//       It would only makes sense if the engine is drawing a map preview of some sort.
-		//       So maybe GameFlag22 means "preview" or even "editor"?
+		// GAME.EXE 004B905C uses the first player animation frame in the map editor.
 		frames := animation.FramesSlice(animation.Naked.Frames[dr.AnimationDirection])
 		legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[0])
 		return 1

@@ -23,7 +23,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	srv := newMapgenTestWallGrid(t)
 	t.Cleanup(srv.Walls.ClearBreakable)
 	savedFlags := noxflags.GetGame()
-	noxflags.UnsetGame(noxflags.GameFlag23)
+	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(savedFlags)

@@ -49,7 +49,7 @@ func (s *Server) InitializeWeaponTypeTable_4157C0() {
 	s.Weapons.table = weaponTable
 	for i := range s.Weapons.table {
 		it := &s.Weapons.table[i]
-		if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameHost) {
+		if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameHost) {
 			it.TypeInd = s.Types.IndByID(it.ThingID)
 		} else {
 			it.TypeInd = s.Types.ClientTypeByID(it.ThingID)

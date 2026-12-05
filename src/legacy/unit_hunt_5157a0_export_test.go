@@ -23,8 +23,8 @@ func TestUnitHuntRealCWrapper5157A0NativeStack(t *testing.T) {
 		t.Fatal("cannot initialize server object allocator")
 	}
 	t.Cleanup(srv.Objs.FreeObjects)
-	oldGame := noxflags.GetGame() & (noxflags.GameFlag22 | noxflags.GameFlag23)
-	noxflags.UnsetGame(noxflags.GameFlag22 | noxflags.GameFlag23)
+	oldGame := noxflags.GetGame() & (noxflags.GameMapEditor | noxflags.GameMapGeneration)
+	noxflags.UnsetGame(noxflags.GameMapEditor | noxflags.GameMapGeneration)
 	t.Cleanup(func() { noxflags.SetGame(oldGame) })
 	oldEngine := noxflags.GetEngine() & noxflags.EngineShowAI
 	noxflags.UnsetEngine(noxflags.EngineShowAI)

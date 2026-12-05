@@ -8,10 +8,10 @@ import (
 )
 
 const (
-	objectExtendedDataFlagsMask4F40A0   = uint32(0x11408162)
-	objectExtendedDataXStatusMask4F40A0 = uint8(0x5e)
-	objectExtendedDataModeMask4F40A0    = uint32(0x00600000)
-	objectExtendedDataHostMask4F40A0    = uint32(0x00000001)
+	objectExtendedDataFlagsMask4F40A0     = uint32(0x11408162)
+	objectExtendedDataXStatusMask4F40A0   = uint8(0x5e)
+	objectExtendedDataMapBuildMask_4F40A0 = uint32(noxflags.GameMapEditor | noxflags.GameMapGeneration)
+	objectExtendedDataHostMask4F40A0      = uint32(0x00000001)
 )
 
 // objectExtendedDataDeps4F40A0 exposes every observable load and call in
@@ -73,7 +73,7 @@ func objectExtendedDataAdmission4F40A0[O comparable, T any, S comparable](
 		return -1
 	}
 
-	if deps.gameFlags(objectExtendedDataModeMask4F40A0) != 0 {
+	if deps.gameFlags(objectExtendedDataMapBuildMask_4F40A0) != 0 {
 		text := deps.loadExtendedMapData(object)
 		var zeroText S
 		if text != zeroText && deps.stringLength(text) != 0 {

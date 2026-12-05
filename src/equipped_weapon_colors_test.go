@@ -34,7 +34,7 @@ func TestEquippedWeaponColorsMatchGAMEEXE(t *testing.T) {
 func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 	t.Helper()
 	previousFlags := noxflags.GetGame()
-	noxflags.UnsetGame(noxflags.GameHost | noxflags.GameFlag22)
+	noxflags.UnsetGame(noxflags.GameHost | noxflags.GameMapEditor)
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(previousFlags)

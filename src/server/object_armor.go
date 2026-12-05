@@ -55,7 +55,7 @@ func (s *Server) InitializeArmorTypeTable_415AB0() {
 		if it.DestroyedThingID == "" {
 			it.DestroyedThingID = "INVALID"
 		}
-		if noxflags.HasGame(noxflags.GameFlag22 | noxflags.GameHost) {
+		if noxflags.HasGame(noxflags.GameMapEditor | noxflags.GameHost) {
 			it.TypeInd = s.Types.IndByID(it.ThingID)
 			it.DestroyedTypeInd = s.Types.IndByID(it.DestroyedThingID)
 		} else {

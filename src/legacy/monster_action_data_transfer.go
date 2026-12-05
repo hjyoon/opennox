@@ -81,7 +81,7 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		return fmt.Errorf("unsupported action version %d", version)
 	}
 	enabled := byte(0)
-	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameFlag23) {
+	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameMapGeneration) {
 		enabled = 1
 	}
 	if version >= 2 {

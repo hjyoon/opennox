@@ -33,7 +33,7 @@ func sub_420DA0(x, y C.float) *C.uint {
 	if *count >= polygonDraftCapacity {
 		return nil
 	}
-	if noxflags.HasGame(noxflags.GameFlag22) {
+	if noxflags.HasGame(noxflags.GameMapEditor) {
 		if existing := sub_420E80(x, y, 900); existing != nil {
 			if sub_421B40(existing) == 0 {
 				*memmap.PtrUint32(0x5D4594, polygonDraftVerticesOffset_656EB8+4*uintptr(*count)) = uint32(*existing)

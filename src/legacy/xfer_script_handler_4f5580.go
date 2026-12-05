@@ -1,9 +1,11 @@
 package legacy
 
+import noxflags "github.com/opennox/opennox/v1/common/flags"
+
 const (
-	scriptHandlerXferVersion4F5580  = uint16(1)
-	scriptHandlerXferMaxName4F5580  = uint32(1024)
-	scriptHandlerXferGameFlag4F5580 = uint32(0x600000)
+	scriptHandlerXferVersion4F5580   = uint16(1)
+	scriptHandlerXferMaxName4F5580   = uint32(1024)
+	scriptHandlerMapBuildMask_4F5580 = uint32(noxflags.GameMapEditor | noxflags.GameMapGeneration)
 )
 
 type scriptHandlerXferDeps4F5580[H any, C comparable] struct {
@@ -44,7 +46,7 @@ func scriptHandlerXfer4F5580[H any, C comparable](
 		name := make([]byte, int(nameLength))
 		deps.rwNameBytes(name)
 		if nameLength != 0 {
-			if deps.gameFlagCheck(scriptHandlerXferGameFlag4F5580) != 0 {
+			if deps.gameFlagCheck(scriptHandlerMapBuildMask_4F5580) != 0 {
 				deps.storeContext(context, name)
 			} else {
 				deps.storeFunc(handler, deps.indexByName(name))
@@ -54,7 +56,7 @@ func scriptHandlerXfer4F5580[H any, C comparable](
 		return 1
 	}
 
-	if deps.gameFlagCheck(scriptHandlerXferGameFlag4F5580) != 0 {
+	if deps.gameFlagCheck(scriptHandlerMapBuildMask_4F5580) != 0 {
 		var nilContext C
 		if context != nilContext {
 			name := deps.loadContextName(context)

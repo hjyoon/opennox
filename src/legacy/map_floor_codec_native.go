@@ -79,7 +79,7 @@ func floorRegionLayer(x, y int32) (column, row int32, layer byte) {
 
 func readFloorRegionTile(cf *cryptfile.CryptFile, grid floorMapGrid, x, y int32, dense bool) error {
 	column, row, layer := floorRegionLayer(x, y)
-	if noxflags.HasGame(noxflags.GameFlag23) {
+	if noxflags.HasGame(noxflags.GameMapGeneration) {
 		entry := mapStageFloorTile(column, row, layer)
 		if entry == nil || entry.layer == nil {
 			return fmt.Errorf("allocate floor layer %d at (%d, %d)", layer, column, row)

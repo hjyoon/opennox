@@ -25,7 +25,7 @@ type monsterBinMode struct {
 
 func currentMonsterBinMode() monsterBinMode {
 	return monsterBinMode{
-		solo:  noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGame(noxflags.GameFlag22),
+		solo:  noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGame(noxflags.GameMapEditor),
 		arena: noxflags.HasGame(noxflags.GameOnline),
 	}
 }

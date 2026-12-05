@@ -144,7 +144,7 @@ func readWriteMapScriptObject_505A40(cf *cryptfile.CryptFile, _ unsafe.Pointer) 
 			return err
 		}
 	}
-	if scriptSize <= 0 || noxflags.HasGame(noxflags.GameFlag22|noxflags.GameFlag23) {
+	if scriptSize <= 0 || noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) {
 		return nil
 	}
 	_, err = f.Seek(0, io.SeekStart)
@@ -449,7 +449,7 @@ func writeMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer
 			return fmt.Errorf("cannot write upd object %s", obj.String())
 		}
 	}
-	if !noxflags.HasGame(noxflags.GameFlag22) && noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameFlag23) {
+	if !noxflags.HasGame(noxflags.GameMapEditor) && noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameMapGeneration) {
 		if err := s.saveClientObjects51DED0(cf); err != nil {
 			return fmt.Errorf("write client-only objects: %w", err)
 		}

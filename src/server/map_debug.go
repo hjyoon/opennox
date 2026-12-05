@@ -51,7 +51,7 @@ func (d *serverMapDebug) mapReadDebugData(cf *cryptfile.CryptFile) error {
 		if err != nil {
 			return err
 		}
-		if !noxflags.HasGame(noxflags.GameFlag23) && noxflags.HasGame(noxflags.GameHost) {
+		if !noxflags.HasGame(noxflags.GameMapGeneration) && noxflags.HasGame(noxflags.GameHost) {
 			d.Add(key, val)
 		}
 	}

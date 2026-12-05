@@ -1,14 +1,16 @@
 package legacy
 
+import noxflags "github.com/opennox/opennox/v1/common/flags"
+
 const (
-	objectReadOldFlagsMask4F4170     = uint32(0x11408162)
-	objectReadOldFlagsKeepMask4F4170 = uint32(0xeebf7e9d)
-	objectReadOldEnabledFlag4F4170   = uint32(0x01000000)
-	objectReadOldPreserveFlag4F4170  = uint32(0x00000040)
-	objectReadOldOwnedSkipFlag4F4170 = uint32(0x00000020)
-	objectReadOldStatusMask4F4170    = uint32(0x0000005e)
-	objectReadOldGameFlag22_4F4170   = uint32(0x00200000)
-	objectReadOldGameFlag23_4F4170   = uint32(0x00400000)
+	objectReadOldFlagsMask4F4170          = uint32(0x11408162)
+	objectReadOldFlagsKeepMask4F4170      = uint32(0xeebf7e9d)
+	objectReadOldEnabledFlag4F4170        = uint32(0x01000000)
+	objectReadOldPreserveFlag4F4170       = uint32(0x00000040)
+	objectReadOldOwnedSkipFlag4F4170      = uint32(0x00000020)
+	objectReadOldStatusMask4F4170         = uint32(0x0000005e)
+	objectReadOldMapEditorMask_4F4170     = uint32(noxflags.GameMapEditor)
+	objectReadOldMapGenerationMask_4F4170 = uint32(noxflags.GameMapGeneration)
 )
 
 // objectReadOldDeps4F4170 exposes every observable field access, transfer,
@@ -175,8 +177,8 @@ func objectReadOldVer4F4170[O comparable, P comparable](
 	deps.rwScriptID(object)
 	if deps.loadScriptID(object) == 0 &&
 		deps.readOnly() == 1 &&
-		deps.gameFlags(objectReadOldGameFlag22_4F4170) == 0 &&
-		deps.gameFlags(objectReadOldGameFlag23_4F4170) == 0 {
+		deps.gameFlags(objectReadOldMapEditorMask_4F4170) == 0 &&
+		deps.gameFlags(objectReadOldMapGenerationMask_4F4170) == 0 {
 		deps.storeScriptID(object, deps.nextScriptID())
 	}
 
@@ -201,8 +203,8 @@ func objectReadOldVer4F4170[O comparable, P comparable](
 		if deps.readOnly() != 0 {
 			for i := uint32(0); i < uint32(transferredCount); i++ {
 				ownedScriptID := deps.rwI32(mapVersion)
-				if deps.gameFlags(objectReadOldGameFlag22_4F4170) == 0 &&
-					deps.gameFlags(objectReadOldGameFlag23_4F4170) == 0 {
+				if deps.gameFlags(objectReadOldMapEditorMask_4F4170) == 0 &&
+					deps.gameFlags(objectReadOldMapGenerationMask_4F4170) == 0 {
 					deps.addPendingOwn(deps.loadScriptID(object), ownedScriptID)
 				}
 			}

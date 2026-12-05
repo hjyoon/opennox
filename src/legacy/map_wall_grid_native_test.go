@@ -19,7 +19,7 @@ func TestMapWallGridNativeLegacyAndSparseVersions(t *testing.T) {
 	srv.Walls.DefByInd(0).Health = 23
 
 	flags := noxflags.GetGame()
-	noxflags.UnsetGame(noxflags.GameFlag23)
+	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	t.Cleanup(func() {
 		noxflags.ResetGame()
 		noxflags.SetGame(flags)

@@ -57,7 +57,7 @@ func mapgenUpdateProgress(code byte, currentTicks, lastUpdateTicks *uint32, serv
 }
 
 func setMapgenProgress(code byte) {
-	if noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasGame(noxflags.GameFlag22) {
+	if noxflags.HasEngine(noxflags.EngineNoRendering) || noxflags.HasGame(noxflags.GameMapEditor) {
 		return
 	}
 	mapgenUpdateProgress(code, (*uint32)(unsafe.Pointer(&legacyAddressableWords.mapgenProgressCurrentTicks_833AA0)),

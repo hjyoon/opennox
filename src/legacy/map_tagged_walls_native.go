@@ -148,7 +148,7 @@ func readMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section 
 		}
 		record.X, record.Y = record.X+dx, record.Y+dy
 	}
-	temporary := noxflags.HasGame(noxflags.GameFlag23)
+	temporary := noxflags.HasGame(noxflags.GameMapGeneration)
 	for _, record := range records {
 		if w := mapTaggedWallAt(image.Pt(int(record.X), int(record.Y)), temporary); w != nil {
 			if err := applyMapTaggedWall(w, section, version, record, temporary); err != nil {

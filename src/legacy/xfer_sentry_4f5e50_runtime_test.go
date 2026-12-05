@@ -121,8 +121,8 @@ func TestSentryXferNativeWrite4F5E50PreservesFixedRecordAndExactWire(t *testing.
 	deps := sentryXferNativeDeps4F5E50{
 		gameFlags: func(mask uint32) int32 {
 			gameFlagCalls++
-			if mask != sentryXferGameMask4F5E50 {
-				t.Fatalf("game flag mask = %#x, want %#x", mask, sentryXferGameMask4F5E50)
+			if mask != sentryXferMapEditorMask_4F5E50 {
+				t.Fatalf("game flag mask = %#x, want %#x", mask, sentryXferMapEditorMask_4F5E50)
 			}
 			return 1
 		},

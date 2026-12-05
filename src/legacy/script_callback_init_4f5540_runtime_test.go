@@ -107,25 +107,25 @@ func TestScriptCallbackInitRuntime4F5540ReadsOriginalParserWire(t *testing.T) {
 	binary.LittleEndian.PutUint32(payload[8:12], 0) // no argument records
 
 	for _, tc := range []struct {
-		name        string
-		gameFlag23  bool
-		wantResult  int32
-		initialFunc int32
-		wantFunc    int32
+		name          string
+		mapGeneration bool
+		wantResult    int32
+		initialFunc   int32
+		wantFunc      int32
 	}{
 		{
-			name:        "flag_absent_clears_function",
-			gameFlag23:  false,
-			wantResult:  0,
-			initialFunc: 17,
-			wantFunc:    -1,
+			name:          "flag_absent_clears_function",
+			mapGeneration: false,
+			wantResult:    0,
+			initialFunc:   17,
+			wantFunc:      -1,
 		},
 		{
-			name:        "flag_present_preserves_function",
-			gameFlag23:  true,
-			wantResult:  1,
-			initialFunc: 23,
-			wantFunc:    23,
+			name:          "flag_present_preserves_function",
+			mapGeneration: true,
+			wantResult:    1,
+			initialFunc:   23,
+			wantFunc:      23,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -139,19 +139,19 @@ func TestScriptCallbackInitRuntime4F5540ReadsOriginalParserWire(t *testing.T) {
 			}
 			handle := NewFileHandle(cf.File.File)
 			oldFile := cryptfile.Global()
-			oldFlag23 := noxflags.HasGame(noxflags.GameFlag23)
+			oldMapGeneration := noxflags.HasGame(noxflags.GameMapGeneration)
 			cryptfile.SetGlobal(cf)
-			if tc.gameFlag23 {
-				noxflags.SetGame(noxflags.GameFlag23)
+			if tc.mapGeneration {
+				noxflags.SetGame(noxflags.GameMapGeneration)
 			} else {
-				noxflags.UnsetGame(noxflags.GameFlag23)
+				noxflags.UnsetGame(noxflags.GameMapGeneration)
 			}
 			t.Cleanup(func() {
 				cryptfile.SetGlobal(oldFile)
-				if oldFlag23 {
-					noxflags.SetGame(noxflags.GameFlag23)
+				if oldMapGeneration {
+					noxflags.SetGame(noxflags.GameMapGeneration)
 				} else {
-					noxflags.UnsetGame(noxflags.GameFlag23)
+					noxflags.UnsetGame(noxflags.GameMapGeneration)
 				}
 				nox_fs_close(handle)
 			})

@@ -132,7 +132,7 @@ func newMapPolygon() *mapPolygonRecord {
 	raw := unsafe.Pointer(polygon)
 	setMapPolygonScriptData(raw, nil)
 	setMapPolygonVertices(raw, nil)
-	if noxflags.HasGame(noxflags.GameFlag22) {
+	if noxflags.HasGame(noxflags.GameMapEditor) {
 		data, _ := alloc.Calloc(1, 256)
 		if data == nil {
 			return nil

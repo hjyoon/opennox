@@ -42,8 +42,6 @@ const (
 	GameOnline          = GameFlag(0x2000)     // 8192
 	GameNotQuest        = GameFlag(0x10000)    // 65536
 	GamePause           = GameFlag(0x40000)    // 262144
-	GameFlag22          = GameFlag(0x200000)   // 2097152, TODO: editor? map preview?
-	GameFlag23          = GameFlag(0x400000)   // 4194304
 	GameSuddenDeath     = GameFlag(0x4000000)  // 67108864
 	GameFlag30          = GameFlag(0x20000000) // 536870912
 	GameFlag31          = GameFlag(0x40000000) // 1073741824
@@ -60,6 +58,8 @@ const (
 	GameLobbySession       = GameFlag(0x4)        // GAME.EXE 0043B368 sets it for lobby join and 0043B51F sets it for the chat map.
 	GameWOLOfficialSession = GameFlag(0x1000000)  // GAME.EXE 0041FEAD sets it when the WOL title after the first colon starts with "Official".
 	GameWOLDirectLaunch    = GameFlag(0x2000000)  // GAME.EXE 004A1D05 opens Multiplay and 004AA397 automatically selects Westwood Online.
+	GameMapEditor          = GameFlag(0x200000)   // GAME.EXE 00420DC7 snaps draft polygon vertices and 00421257 selects editor script storage.
+	GameMapGeneration      = GameFlag(0x400000)   // GAME.EXE 004D4339 and 004D5F42 set it during generation and 004D44BB and 004D5FE4 clear it on success.
 	GameIndividualLadder   = GameFlag(0x4000)     // GAME.EXE 00458010 selects the Individual ladder label.
 	GameClanLadder         = GameFlag(0x8000)     // GAME.EXE 00458069 selects the Clan ladder label.
 	GameInitialMapLoaded   = GameFlag(0x20000)    // GAME.EXE 004D1847 sets this after the first map loads and 004D2432 clears it.
@@ -89,6 +89,10 @@ const (
 	GameFlag16 = GameClanLadder
 	// Deprecated: Use GameMapDownloadPending.
 	GameFlag21 = GameMapDownloadPending
+	// Deprecated: Use GameMapEditor.
+	GameFlag22 = GameMapEditor
+	// Deprecated: Use GameMapGeneration.
+	GameFlag23 = GameMapGeneration
 	// Deprecated: Use GameMapChangePending.
 	GameFlag24 = GameMapChangePending
 	// Deprecated: Use GameWOLOfficialSession.
@@ -237,9 +241,9 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GameFlag20"
 	case GameMapDownloadPending:
 		return pkg + ".GameFlag21"
-	case GameFlag22:
+	case GameMapEditor:
 		return pkg + ".GameFlag22"
-	case GameFlag23:
+	case GameMapGeneration:
 		return pkg + ".GameFlag23"
 	case GameMapChangePending:
 		return pkg + ".GameFlag24"
@@ -310,9 +314,9 @@ func (f GameFlag) String() string {
 		return "Flag20"
 	case GameMapDownloadPending:
 		return "Flag21"
-	case GameFlag22:
+	case GameMapEditor:
 		return "Flag22"
-	case GameFlag23:
+	case GameMapGeneration:
 		return "Flag23"
 	case GameMapChangePending:
 		return "Flag24"

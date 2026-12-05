@@ -57,7 +57,7 @@ func mapgenResetHeader() []byte {
 
 func startMapGeneration(step func() int) int {
 	Nox_xxx_mapSwitchLevel_4D12E0(true)
-	noxflags.SetGame(noxflags.GameFlag23)
+	noxflags.SetGame(noxflags.GameMapGeneration)
 	previous := memmap.PtrPtr(0x5D4594, mapgenObjectHeadOffset)
 	*previous = unsafe.Pointer(GetServer().S().Objs.GetAndZeroObjects())
 	info := mapgenResetHeader()
@@ -77,18 +77,18 @@ func startMapGeneration(step func() int) int {
 	Nox_xxx_mapSwitchLevel_4D12E0(true)
 	GetServer().S().Objs.SetObjects((*server.Object)(*previous))
 	*previous = nil
-	noxflags.UnsetGame(noxflags.GameFlag23)
+	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	return 1
 }
 
 func startMapGenerationAlt(step func() int) int {
-	noxflags.SetGame(noxflags.GameFlag23)
+	noxflags.SetGame(noxflags.GameMapGeneration)
 	info := mapgenResetHeader()
 	if !mapgenGenerateWithRetries(step) || !mapgenMoveScratchObjects(false) {
 		return 0
 	}
 	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(&info[0]))
-	noxflags.UnsetGame(noxflags.GameFlag23)
+	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	return 1
 }
 

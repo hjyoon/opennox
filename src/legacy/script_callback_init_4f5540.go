@@ -1,6 +1,8 @@
 package legacy
 
-const scriptCallbackInitGameFlag4F5540 = uint32(0x400000)
+import noxflags "github.com/opennox/opennox/v1/common/flags"
+
+const scriptCallbackMapGenerationMask_4F5540 = uint32(noxflags.GameMapGeneration)
 
 type scriptCallbackInitDeps4F5540[H, F any] struct {
 	readOnly      func() int32
@@ -26,7 +28,7 @@ func scriptCallbackInit4F5540[H, F any](
 	}
 	file := deps.mapgenFile()
 	_ = deps.makeScript(file, handler)
-	result = deps.gameFlagCheck(scriptCallbackInitGameFlag4F5540)
+	result = deps.gameFlagCheck(scriptCallbackMapGenerationMask_4F5540)
 	if result == 0 {
 		deps.storeFunc(handler, -1)
 	}

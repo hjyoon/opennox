@@ -122,7 +122,7 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 	deps := invLightXferNativeDeps4F5AA0{
 		gameFlags: func(mask uint32) int32 {
 			gameFlagCalls++
-			if mask != invLightXferGameMask4F5AA0 {
+			if mask != invLightXferMapBuildMask_4F5AA0 {
 				t.Fatalf("game flag mask = %#x", mask)
 			}
 			return 0
@@ -282,7 +282,7 @@ func TestInvLightXferNativeRead4F5AA0AppliesToExtendedMapDataAndRestoresStateFra
 	deps := invLightXferNativeDeps4F5AA0{
 		gameFlags: func(mask uint32) int32 {
 			gameFlagCalls++
-			if mask != invLightXferGameMask4F5AA0 {
+			if mask != invLightXferMapBuildMask_4F5AA0 {
 				t.Fatalf("game flag mask = %#x", mask)
 			}
 			return 1

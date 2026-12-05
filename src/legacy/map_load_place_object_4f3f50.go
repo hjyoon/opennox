@@ -12,7 +12,7 @@ import (
 )
 
 type mapLoadPlaceDeps4F3F50[T comparable, W any] struct {
-	gameFlag23       func() int32
+	mapGeneration    func() int32
 	loadTypeInd      func(T) uint16
 	typeAllowed      func(uint16) int32
 	loadFirstItem    func(T) T
@@ -28,7 +28,7 @@ type mapLoadPlaceDeps4F3F50[T comparable, W any] struct {
 	storeX           func(T, float32)
 	storeY           func(T, float32)
 	stageObject      func(T)
-	gameFlag22       func() int32
+	mapEditor        func() int32
 	placeAllowed     func(uint16) int32
 	storeFirstItem   func(T, T)
 	createAt         func(T, T, float32, float32, int32)
@@ -62,15 +62,15 @@ func mapLoadPlaceFree4F3F50[T comparable, W any](
 	deps.freeObject(object)
 }
 
-// mapLoadPlaceObject4F3F50 preserves GAME.EXE's two independent GameFlag23
-// reads, the exact-one GameFlag22 gate, live field reloads, translation spill
+// mapLoadPlaceObject4F3F50 preserves GAME.EXE's two independent map generation flag
+// reads, the exact-one map editor flag check, live field reloads, translation spill
 // boundaries, and the distinct early/late inventory cleanup paths.
 func mapLoadPlaceObject4F3F50[T comparable, W any](
 	object, owner T,
 	hasTranslation bool,
 	deps mapLoadPlaceDeps4F3F50[T, W],
 ) int32 {
-	if deps.gameFlag23() == 0 {
+	if deps.mapGeneration() == 0 {
 		if deps.typeAllowed(deps.loadTypeInd(object)) == 0 {
 			mapLoadPlaceFree4F3F50(object, false, deps)
 			return 0
@@ -90,11 +90,11 @@ func mapLoadPlaceObject4F3F50[T comparable, W any](
 		deps.storeY(object, mapLoadPlaceTranslatedCoordinate4F3F50(y, height, translationY))
 	}
 
-	if deps.gameFlag23() != 0 {
+	if deps.mapGeneration() != 0 {
 		deps.stageObject(object)
 		return 1
 	}
-	if deps.gameFlag22() != 1 {
+	if deps.mapEditor() != 1 {
 		if deps.placeAllowed(deps.loadTypeInd(object)) == 0 {
 			mapLoadPlaceFree4F3F50(object, true, deps)
 			return 0
@@ -112,8 +112,8 @@ func mapLoadPlaceObjectNative4F3F50(
 	translation *ntype.Point32,
 ) int32 {
 	return mapLoadPlaceObject4F3F50(object, owner, translation != nil, mapLoadPlaceDeps4F3F50[*server.Object, *[2]uint32]{
-		gameFlag23: func() int32 {
-			return int32(bool2int(noxflags.HasGame(noxflags.GameFlag23)))
+		mapGeneration: func() int32 {
+			return int32(bool2int(noxflags.HasGame(noxflags.GameMapGeneration)))
 		},
 		loadTypeInd: func(object *server.Object) uint16 {
 			return object.TypeInd
@@ -160,8 +160,8 @@ func mapLoadPlaceObjectNative4F3F50(
 		stageObject: func(object *server.Object) {
 			mapObjectListAdd5048A0(object)
 		},
-		gameFlag22: func() int32 {
-			return int32(bool2int(noxflags.HasGame(noxflags.GameFlag22)))
+		mapEditor: func() int32 {
+			return int32(bool2int(noxflags.HasGame(noxflags.GameMapEditor)))
 		},
 		placeAllowed: func(typeInd uint16) int32 {
 			return int32(ObjectTypeNeedsServerInstance_4E3AD0(int(typeInd)))

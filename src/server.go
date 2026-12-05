@@ -718,7 +718,7 @@ func (s *Server) newSession() error {
 	if legacy.LoadMapHazardTypes_518770() == 0 {
 		return errors.New("sub_518770 failed")
 	}
-	noxflags.HasGame(noxflags.GameFlag22)
+	noxflags.HasGame(noxflags.GameMapEditor)
 	initObjects := s.Objs.Init
 	if e2e.highObjectAddresses {
 		initObjects = s.Objs.InitHigh
@@ -891,7 +891,7 @@ func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
 	}
 	s.noxScript.runInitialMapScript_507290()
 	cryptfile.Close()
-	if !noxflags.HasGame(noxflags.GameFlag22) {
+	if !noxflags.HasGame(noxflags.GameMapEditor) {
 		s.nox_xxx_mapReadSetFlags_4CF990()
 		if false {
 			legacy.PublishUpdatedWOLRules_416690()

@@ -617,14 +617,14 @@ func mainloopConnectOrHost() (again bool, _ error) {
 	if !nox_xxx_clientResetSpriteAndGui_4357D0(mainloopNoSkip) {
 		return false, nil
 	}
-	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameFlag23) && noxflags.HasEngine(noxflags.EngineFlag1) {
+	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameMapGeneration) && noxflags.HasEngine(noxflags.EngineFlag1) {
 		legacy.InitializeMapgenAreaArchive_4D39F0(datapath.Data())
 		if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
 			noxServer.nox_xxx_mapSwitchLevel_4D12E0(false)
 			return false, nil
 		}
 		releaseMapgenStaging_4D3C30()
-		noxflags.UnsetGame(noxflags.GameFlag23)
+		noxflags.UnsetGame(noxflags.GameMapGeneration)
 	}
 	err := CONNECT_OR_HOST()
 	return true, err

@@ -31,7 +31,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Poi
 	}
 	hooks := mapWaypointReadHooks506260{
 		newWaypoint: func(ind int, pos types.Pointf) *server.Waypoint {
-			if noxflags.HasGame(noxflags.GameFlag23) {
+			if noxflags.HasGame(noxflags.GameMapGeneration) {
 				if node := mapStageWaypoint(int32(ind), pos); node != nil {
 					return node.waypoint
 				}

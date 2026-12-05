@@ -42,7 +42,7 @@ func TestMapLoadPlaceObject4F3F50EarlyRejectCleanupDoesNotClearHead(t *testing.T
 
 	result := mapLoadPlaceObject4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), false,
 		mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
-			gameFlag23: func() int32 {
+			mapGeneration: func() int32 {
 				events = append(events, "flag23")
 				return 0
 			},
@@ -95,7 +95,7 @@ func TestMapLoadPlaceObject4F3F50TranslationWrapAndSecondFlagStages(t *testing.T
 
 	result := mapLoadPlaceObject4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), true,
 		mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, *mapLoadPlaceTestWall4F3F50]{
-			gameFlag23: func() int32 {
+			mapGeneration: func() int32 {
 				flagCalls++
 				events = append(events, fmt.Sprintf("flag23:%d", flagCalls))
 				if flagCalls == 1 {
@@ -163,7 +163,7 @@ func TestMapLoadPlaceObject4F3F50TranslationWrapAndSecondFlagStages(t *testing.T
 	}
 }
 
-func TestMapLoadPlaceObject4F3F50GameFlag22ExactOneAndLiveCreateReads(t *testing.T) {
+func TestMapLoadPlaceObject4F3F50MapEditorFlagExactOneAndLiveCreateReads(t *testing.T) {
 	tests := []struct {
 		name       string
 		flag22     int32
@@ -194,7 +194,7 @@ func TestMapLoadPlaceObject4F3F50GameFlag22ExactOneAndLiveCreateReads(t *testing
 			flag23Calls := 0
 			result := mapLoadPlaceObject4F3F50(object, owner, false,
 				mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
-					gameFlag23: func() int32 {
+					mapGeneration: func() int32 {
 						flag23Calls++
 						events = append(events, fmt.Sprintf("flag23:%d", flag23Calls))
 						return 0
@@ -208,7 +208,7 @@ func TestMapLoadPlaceObject4F3F50GameFlag22ExactOneAndLiveCreateReads(t *testing
 						object.typeInd = 9
 						return 1
 					},
-					gameFlag22: func() int32 {
+					mapEditor: func() int32 {
 						events = append(events, fmt.Sprintf("flag22:%d", test.flag22))
 						return test.flag22
 					},
@@ -253,7 +253,7 @@ func TestMapLoadPlaceObject4F3F50LateRejectClearsLiveHeadBeforeObjectFree(t *tes
 
 	result := mapLoadPlaceObject4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), false,
 		mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
-			gameFlag23: func() int32 {
+			mapGeneration: func() int32 {
 				flag23Calls++
 				events = append(events, fmt.Sprintf("flag23:%d", flag23Calls))
 				return 0
@@ -267,7 +267,7 @@ func TestMapLoadPlaceObject4F3F50LateRejectClearsLiveHeadBeforeObjectFree(t *tes
 				object.typeInd = 6
 				return 1
 			},
-			gameFlag22: func() int32 {
+			mapEditor: func() int32 {
 				events = append(events, "flag22:2")
 				return 2
 			},

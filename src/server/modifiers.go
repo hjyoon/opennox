@@ -219,7 +219,7 @@ func (s *Server) InitEquipmentTypeIndices_4131A0() {
 	}
 	for definition := s.Modif.WeaponDefinitions_611C64; definition != nil; definition = definition.Next {
 		var typeIndex int
-		if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
+		if noxflags.HasGame(noxflags.GameHost | noxflags.GameMapEditor) {
 			typeIndex = s.Types.IndByID(definition.Name())
 		} else {
 			if !noxflags.HasGame(noxflags.GameClient) {
@@ -231,7 +231,7 @@ func (s *Server) InitEquipmentTypeIndices_4131A0() {
 	}
 	for definition := s.Modif.ArmorDefinitions_611C6C; definition != nil; definition = definition.Next {
 		var typeIndex int
-		if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
+		if noxflags.HasGame(noxflags.GameHost | noxflags.GameMapEditor) {
 			typeIndex = s.Types.IndByID(definition.Name())
 		} else {
 			if !noxflags.HasGame(noxflags.GameClient) {

@@ -505,15 +505,15 @@ func TestObjectReadOldVer4F4170LiveReloadsControlPendingOwner(t *testing.T) {
 	w.u16Inputs = []uint16{1}
 	w.ownedIDInputs = []int32{456}
 	w.u8Inputs = []uint8{0, 0}
-	w.gameResults[objectReadOldGameFlag22_4F4170] = 1
+	w.gameResults[objectReadOldMapEditorMask_4F4170] = 1
 	object.scriptID = 10
 	w.scriptIDInput = 10
 	w.after["rw-i32"] = func() {
 		object.scriptID = 99
-		w.gameResults[objectReadOldGameFlag22_4F4170] = 0
+		w.gameResults[objectReadOldMapEditorMask_4F4170] = 0
 	}
 	w.after["game-flags:00200000"] = func() {
-		w.gameResults[objectReadOldGameFlag23_4F4170] = 0
+		w.gameResults[objectReadOldMapGenerationMask_4F4170] = 0
 	}
 	if got := objectReadOldVer4F4170(object, 5, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
@@ -530,7 +530,7 @@ func TestObjectReadOldVer4F4170GameFlagShortCircuit(t *testing.T) {
 	w.ownedIDInputs = []int32{1}
 	w.u8Inputs = []uint8{0, 0}
 	w.scriptIDInput = 7
-	w.gameResults[objectReadOldGameFlag22_4F4170] = 1
+	w.gameResults[objectReadOldMapEditorMask_4F4170] = 1
 	if got := objectReadOldVer4F4170(object, 2, 40, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}

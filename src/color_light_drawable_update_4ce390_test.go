@@ -33,7 +33,7 @@ func TestUpdateColorLightDrawable4CE390NativeWidth(t *testing.T) {
 	frameCalls := 0
 	lookupCalls := 0
 	hooks := colorLightDrawableHooks4CE390{
-		gameFlag22: func() bool { return false },
+		mapEditor: func() bool { return false },
 		frame: func() uint32 {
 			frameCalls++
 			return 5
@@ -89,7 +89,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 			delete: func(got *client.Drawable) {
 				deleted = got == dr
 			},
-			gameFlag22: func() bool {
+			mapEditor: func() bool {
 				flagCalls++
 				return false
 			},
@@ -104,7 +104,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 		*dr.ColorLightKeyframeCountsWord() = 2
 		flagCalls := 0
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{World: image.Rect(0, 0, 50, 50), Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
-			gameFlag22: func() bool {
+			mapEditor: func() bool {
 				flagCalls++
 				return false
 			},
@@ -119,7 +119,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 		*dr.ColorLightKeyframeCountsWord() = 2
 		frameCalls := 0
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{World: image.Rect(0, 0, 50, 50), Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
-			gameFlag22: func() bool { return true },
+			mapEditor: func() bool { return true },
 			frame: func() uint32 {
 				frameCalls++
 				return 0
@@ -134,7 +134,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 		dr := &client.Drawable{PosVec: image.Pt(10, 10)}
 		*dr.ColorLightKeyframeCountsWord() = 1 | 1<<8 | 1<<16
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
-			gameFlag22: func() bool { return false },
+			mapEditor: func() bool { return false },
 		})
 		if got != 1 {
 			t.Fatalf("update = %d, want 1", got)

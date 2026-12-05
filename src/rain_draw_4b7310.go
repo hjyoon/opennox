@@ -19,7 +19,7 @@ func init() {
 	// Registered C entries use the same native spawning, RNG, raster and
 	// natural landing implementation as the existing world dispatch.
 	legacy.Nox_thing_blue_rain_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
-		return spawnBlueRain4B7810(dr, vp, noxflags.HasGame(noxflags.GameFlag22), noxClient.rainSpawnHooks4B7310())
+		return spawnBlueRain4B7810(dr, vp, noxflags.HasGame(noxflags.GameMapEditor), noxClient.rainSpawnHooks4B7310())
 	}
 	legacy.Nox_thing_levelup_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return spawnFallingRainOrbs4B7740(dr, vp, "RainOrbWhite", noxClient.rainSpawnHooks4B7310())
@@ -211,7 +211,7 @@ func (c *Client) drawRainOrb4B7310(dr *client.Drawable, vp *noxrender.Viewport) 
 func (c *Client) callRainDrawableDraw4B7310(dr *client.Drawable, vp *noxrender.Viewport) (int, bool) {
 	switch rainDrawKindFor4B7310(dr.DrawFuncPtr) {
 	case rainDrawBlueRain4B7810:
-		return spawnBlueRain4B7810(dr, vp, noxflags.HasGame(noxflags.GameFlag22), c.rainSpawnHooks4B7310()), true
+		return spawnBlueRain4B7810(dr, vp, noxflags.HasGame(noxflags.GameMapEditor), c.rainSpawnHooks4B7310()), true
 	case rainDrawLevelUp4B7700:
 		return spawnFallingRainOrbs4B7740(dr, vp, "RainOrbWhite", c.rainSpawnHooks4B7310()), true
 	case rainDrawOblivionUp4B77D0:

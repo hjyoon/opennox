@@ -128,7 +128,7 @@ func scriptNSRoamFlagServer515C80(t *testing.T) *Server {
 	noxServer = s
 	t.Cleanup(func() { noxServer = oldServer })
 	oldGame := noxflags.GetGame()
-	noxflags.UnsetGame(noxflags.GameFlag22 | noxflags.GameFlag23)
+	noxflags.UnsetGame(noxflags.GameMapEditor | noxflags.GameMapGeneration)
 	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldGame) })
 	return s
 }

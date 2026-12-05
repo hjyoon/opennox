@@ -42,7 +42,7 @@ func (s *ServerMapGroups) Free() {
 }
 
 func (s *ServerMapGroups) allocMapGroup_57C330() *MapGroup {
-	if !noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
+	if !noxflags.HasGame(noxflags.GameHost | noxflags.GameMapEditor) {
 		return nil
 	}
 	return s.AllocGroup.NewObject()

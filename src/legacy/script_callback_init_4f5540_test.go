@@ -124,8 +124,8 @@ func TestScriptCallbackInit4F5540ZeroFlagOverwritesOnlyFunc(t *testing.T) {
 		},
 		gameFlagCheck: func(flag uint32) int32 {
 			events = append(events, "flag")
-			if flag != scriptCallbackInitGameFlag4F5540 {
-				t.Fatalf("game flag = %#x, want %#x", flag, scriptCallbackInitGameFlag4F5540)
+			if flag != scriptCallbackMapGenerationMask_4F5540 {
+				t.Fatalf("game flag = %#x, want %#x", flag, scriptCallbackMapGenerationMask_4F5540)
 			}
 			if h.Flags != 0xfeedbeef || h.Func != 99 {
 				t.Fatalf("flag check saw handler {%#x, %d}, want parser mutations", h.Flags, h.Func)

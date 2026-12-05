@@ -147,7 +147,7 @@ func TestMaidenDraw4BBF90MatchesGAMEEXE(t *testing.T) {
 			})
 			noxflags.ResetGame()
 			if tc.Preview {
-				noxflags.SetGame(noxflags.GameFlag22)
+				noxflags.SetGame(noxflags.GameMapEditor)
 			}
 			GetServer = func() Server { return &maidenPaletteServer4BBF90{srv: srv} }
 			viewClient := &maidenPaletteClient4BBF90{render: &maidenPaletteRender4BBF90{data: renderData}}

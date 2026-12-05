@@ -69,8 +69,8 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 	oldServer := noxServer
 	noxServer = s
 	t.Cleanup(func() { noxServer = oldServer })
-	oldGame := noxflags.GetGame() & (noxflags.GameFlag22 | noxflags.GameFlag23)
-	noxflags.UnsetGame(noxflags.GameFlag22 | noxflags.GameFlag23)
+	oldGame := noxflags.GetGame() & (noxflags.GameMapEditor | noxflags.GameMapGeneration)
+	noxflags.UnsetGame(noxflags.GameMapEditor | noxflags.GameMapGeneration)
 	t.Cleanup(func() { noxflags.SetGame(oldGame) })
 	oldEngine := noxflags.GetEngine() & noxflags.EngineShowAI
 	noxflags.UnsetEngine(noxflags.EngineShowAI)

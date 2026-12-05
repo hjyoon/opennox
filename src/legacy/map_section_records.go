@@ -48,7 +48,7 @@ func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error 
 		hooks.currentMap = s.CurrentMapXxx()
 	}
 	hooks.skip = memmap.Uint32(0x5D4594, 739992)&4 != 0
-	if noxflags.HasGame(noxflags.GameFlag23) {
+	if noxflags.HasGame(noxflags.GameMapGeneration) {
 		hooks.addGroup = func(name string, index uint32, kind server.MapGroupKind) {
 			s.MapGroups.StageMapGroup_504600(name, index, uint8(kind))
 		}
@@ -56,7 +56,7 @@ func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error 
 			s.MapGroups.AddStagedMapGroupItem_5046A0([]uint32{item.indexOrWallX, item.wallY}, index)
 		}
 	} else {
-		if noxflags.HasGame(noxflags.GameHost | noxflags.GameFlag22) {
+		if noxflags.HasGame(noxflags.GameHost | noxflags.GameMapEditor) {
 			hooks.addGroup = func(name string, index uint32, kind server.MapGroupKind) {
 				s.MapGroups.MapLoadAddGroup57C0C0(name, index, byte(kind))
 			}

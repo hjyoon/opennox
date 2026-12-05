@@ -49,7 +49,7 @@ func parseMonsterDraw(obj *client.ObjectType, f *binfile.MemFile, _ string, _ []
 
 func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 	dd := (*client.MonsterDrawData)(dr.DrawData)
-	if !noxflags.HasGame(noxflags.GameFlag22) {
+	if !noxflags.HasGame(noxflags.GameMapEditor) {
 		d := dr.UnionMonster()
 		if dr.AnimationDirection != d.AcceptedDirection {
 			if dr.AnimationState != 1 && dr.AnimationState != 3 && dr.AnimationState != 5 {
@@ -71,7 +71,7 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if int(dr.TypeIDVal) == c.Things.IndByID("Ghost") {
 		// Ghosts are only visible up close or with infravision
 		var dp image.Point
-		if !noxflags.HasGame(noxflags.GameFlag22) {
+		if !noxflags.HasGame(noxflags.GameMapEditor) {
 			dp = dr.PosVec.Sub(c.ClientPlayerUnit().PosVec)
 		}
 		if c.ClientPlayerUnit() != nil && c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) {

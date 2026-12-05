@@ -1,9 +1,11 @@
 package legacy
 
+import noxflags "github.com/opennox/opennox/v1/common/flags"
+
 const (
 	sentryXferCurrentVersion4F5E50 = uint16(61)
 	sentryXferUpdateSize4F5E50     = 12
-	sentryXferGameMask4F5E50       = uint32(0x00200000)
+	sentryXferMapEditorMask_4F5E50 = uint32(noxflags.GameMapEditor)
 
 	sentryCurrentAngleOffset = 0x00 // GAME.EXE 004F5EE4.
 	sentryRestAngleOffset    = 0x04 // GAME.EXE 004F5EA0.
@@ -54,7 +56,7 @@ func sentryXfer4F5E50[O, D any](
 	deps.rwUpdateData(data, sentryRestAngleOffset)
 	deps.rwUpdateData(data, sentryAngleStepOffset)
 	mode := deps.readMode()
-	if mode == 1 || deps.gameFlags(sentryXferGameMask4F5E50) == 1 {
+	if mode == 1 || deps.gameFlags(sentryXferMapEditorMask_4F5E50) == 1 {
 		restAngle := deps.loadUpdateU32(data, sentryRestAngleOffset)
 		deps.storeUpdateU32(data, sentryCurrentAngleOffset, restAngle)
 	}

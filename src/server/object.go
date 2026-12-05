@@ -135,10 +135,10 @@ type serverObjects struct {
 	Created         int
 	CreatedSimple   int
 	CreatedImmobile int
-	List            *Object
-	Pending         *Object
-	MissileList     *Object
-	UpdatableList   *Object
+	List            *Object // GAME.EXE 00750700. Non-missile world objects.
+	Pending         *Object // GAME.EXE 00750710. Objects awaiting publication by 004DAC00.
+	MissileList     *Object // GAME.EXE 00750704. World missiles.
+	UpdatableList   *Object // GAME.EXE 00750708. Objects scheduled for updates.
 	DeletedList     *Object
 	firstScriptID   ObjectScriptID
 	lastScriptID    ObjectScriptID
@@ -663,9 +663,9 @@ type Object struct {
 	IDPtr            unsafe.Pointer  // 0, 0
 	TypeInd          uint16          // 1, 4
 	TypeIndexPadding uint16          // PE32 +0x06. Padding after the type index written at 004E34AC.
-	ObjClass         object.Class    // 2, 8
-	ObjSubClass      object.SubClass // 3, 12
-	ObjFlags         object.Flags    // 4, 16
+	ObjClass         object.Class    // PE32 +0x08. Class bits read at 004DAC43 and 004DAD3E.
+	ObjSubClass      object.SubClass // PE32 +0x0C. The initial visibility check at 004DAD49 uses its low byte.
+	ObjFlags         object.Flags    // PE32 +0x10. Publication clears the pending bit at 004DADB3.
 	XStatusFlags     uint32          // PE32 offset 20. Object status flags written at 004E4811 and reported at 004D8254.
 	Material         uint16          // 6, 24
 	MaterialPadding  uint16          // PE32 +0x1A. Padding after the material written at 004E34CC.
@@ -711,8 +711,8 @@ type Object struct {
 	BuffsDur              [32]uint16                // 86, 344
 	BuffsPower            [32]uint8                 // 102, 408
 	EquipmentEnchantFlags uint32                    // PE32 offset 440. Equipment modifier flags reported at 004D884D.
-	ObjNext               *Object                   // 111, 444
-	ObjPrev               *Object                   // 112, 448
+	ObjNext               *Object                   // PE32 +0x1BC. Successor in the current world or pending list.
+	ObjPrev               *Object                   // PE32 +0x1C0. Predecessor in the current world or pending list.
 	DeletedNext           *Object                   // 113, 452
 	DeletedAt             uint32                    // 114, 456
 
@@ -731,7 +731,7 @@ type Object struct {
 	InvNextItem             *Object        // PE32 +0x1F0. GAME.EXE 004DDE70 advances the inventory scan.
 	InvPrevItem             *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
 	InvFirstItem            *Object        // PE32 +0x1F8. GAME.EXE 004DDE40 reads the first item for the join scan.
-	ObjOwner                *Object        // 127, 508
+	ObjOwner                *Object        // PE32 +0x1FC. Immediate owner, checked by 004DAC13.
 	OwnedNext               *Object        // PE32 offset 512. Next entry in the owner's list, written at 004EC2C7.
 	OwnedFirst              *Object        // PE32 offset 516. Head of the objects owned by this object, written at 004EC2CD.
 	DamageSource            *Object        // PE32 offset 520. Weapon or source of the latest hit, stored at 004E0F83 or 004E0F8B.
@@ -746,7 +746,7 @@ type Object struct {
 	MovementSpeedBonus      float32        `json:"SpeedBonus"` // PE32 +0x228. GAME.EXE 0051B48C loads the additive speed modifier.
 	HealthData              *HealthData    // 139, 556
 	RecipientSyncFlags      [32]uint32     // PE32 offset 560. Per-recipient baseline and pending field masks, updated by 004E4500.
-	Init                    unsafe.Pointer // 172, 688
+	Init                    unsafe.Pointer // PE32 +0x2B0. Initialization callback read at 004DAD2D.
 	InitData                unsafe.Pointer // 173, 692
 	Collide                 unsafe.Pointer // PE32 +0x2B8. func(obj, other *Object, collision unsafe.Pointer)
 	CollideData             unsafe.Pointer // 175, 700
@@ -760,7 +760,7 @@ type Object struct {
 	Use                     UseFuncPtr     // 183, 732
 	UseData                 UseDataPtr     // 184, 736
 	ReservedAfterUseData    uint32         // PE32 +0x2E4. Reserved word after the use data pointer stored at 004E3654.
-	Update                  unsafe.Pointer // 186, 744; func(*Object)
+	Update                  unsafe.Pointer // PE32 +0x2E8. Update callback checked at 004DACB3.
 	UpdateData              unsafe.Pointer // 187, 748
 	ReservedAfterUpdateData uint32         // PE32 +0x2F0. Reserved word after the update data pointer stored at 004E36A1.
 	ExtendedMapData         unsafe.Pointer // PE32 +0x2F4. 004E376E stores the pointer to the 2572-byte callback and map data block.

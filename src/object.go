@@ -162,71 +162,66 @@ func (s *Server) deletedObjectsUpdate() {
 	})
 }
 
+// ObjectsAddPending publishes the pending list at GAME.EXE 004DAC00 (PE32 offset 0xDAC00).
 func (s *Server) ObjectsAddPending() {
-	var next *server.Object
-	for it := s.Objs.Pending; it != nil; it = next {
-		next = it.Next()
-		for it2 := it.Owner(); it2 != nil; it2 = it.Owner() {
-			if !it.Flags().Has(object.FlagDestroyed) {
-				break
-			}
-			it.SetOwner(it2.Owner())
+	for pendingObject := s.Objs.Pending; pendingObject != nil; {
+		nextPendingObject := pendingObject.Next()
+		for owner := pendingObject.Owner(); owner != nil && owner.Flags().Has(object.FlagDestroyed); owner = pendingObject.Owner() {
+			s.ObjSetOwner(owner.Owner(), pendingObject)
 		}
-		if it.Class().Has(object.ClassMissile) {
-			it.ObjNext = s.Objs.MissileList
-			it.ObjPrev = nil
-			if s.Objs.MissileList != nil {
-				s.Objs.MissileList.ObjPrev = it
+
+		worldListHead := &s.Objs.MissileList
+		if !pendingObject.Class().Has(object.ClassMissile) {
+			worldListHead = &s.Objs.List
+			if pendingObject.Flags().Has(object.FlagShadow) {
+				pendingObject.ObjFlags &^= object.FlagShadow
+				legacy.AddObjectShadow_4DA9A0(pendingObject)
 			}
-			s.Objs.MissileList = it
+			if pendingObject.Flags().Has(object.FlagRespawn) && !noxflags.HasGame(noxflags.GameModeQuest) {
+				legacy.Nox_xxx_respawnAdd_4EC5E0(pendingObject)
+			}
+			velocity := pendingObject.HorizontalVelocity
+			// The x87 C3 test at 004DACC6 groups unordered comparisons with equality.
+			moving := velocity.X < 0 || velocity.X > 0 || velocity.Y < 0 || velocity.Y > 0
+			if (pendingObject.Update != nil || moving) && !pendingObject.Class().Has(object.ClassDoor) {
+				s.Objs.AddToUpdatable(pendingObject)
+			}
+		}
+		pendingObject.ObjPrev = nil
+		pendingObject.ObjNext = *worldListHead
+		if previousHead := *worldListHead; previousHead != nil {
+			previousHead.ObjPrev = pendingObject
+		}
+		*worldListHead = pendingObject
+
+		s.Map.AddObjectToIndex(pendingObject)
+		if pendingObject.Collide != nil {
+			legacy.QueueUnitCollision_5117F0(pendingObject)
+		}
+		pendingObject.CallInit()
+
+		objectClass := pendingObject.Class()
+		startsUnseen := objectClass.Has(object.ClassClientPersist)
+		if objectClass.Has(object.ClassImmobile) {
+			const visibleImmobileSubclasses = object.OtherUseable | object.OtherVisibleObelisk | object.OtherInvisibleObelisk
+			startsUnseen = !pendingObject.SubClass().AsOther().HasAny(visibleImmobileSubclasses)
+		}
+		if startsUnseen && !objectClass.Has(object.ClassVisibleEnable) {
+			pendingObject.MakeUnseen()
+			pendingObject.ClearPendingSyncFlags_527E00()
+			pendingObject.KnownPlayerMask = math.MaxUint32
 		} else {
-			if it.Flags().Has(object.FlagShadow) {
-				it.ObjFlags &^= object.FlagShadow
-				legacy.AddObjectShadow_4DA9A0(it)
+			pendingObject.NeedSync()
+			if !pendingObject.Class().HasAny(object.ClassClientPersist | object.ClassImmobile) {
+				pendingObject.KnownPlayerMask = 0
 			}
-			if it.Flags().Has(object.FlagRespawn) && !noxflags.HasGame(noxflags.GameModeQuest) {
-				legacy.Nox_xxx_respawnAdd_4EC5E0(it)
-			}
-			if it.Update != nil || it.Vel() != (types.Pointf{}) { // TODO: had a weird check: ... && *(*uint8)(&it.obj_class) >= 0
-				s.Objs.AddToUpdatable(it)
-			}
-			it.ObjNext = s.Objs.List
-			it.ObjPrev = nil
-			if s.Objs.List != nil {
-				s.Objs.List.ObjPrev = it
-			}
-			s.Objs.List = it
 		}
-		s.Map.AddObjectToIndex(it)
-		if it.Collide != nil {
-			legacy.QueueUnitCollision_5117F0(it)
-		}
-		it.CallInit()
-		var startsUnseen bool
-		if it.Class().Has(object.ClassImmobile) {
-			if it.SubClass()&0x18 != 0 {
-				startsUnseen = false
-			} else {
-				startsUnseen = (^it.SubClass() >> 7) != 0
-			}
-		} else {
-			startsUnseen = ((uint32(it.Class()) >> 29) & 1) != 0
-		}
-		if it.Class().Has(object.ClassVisibleEnable) || !startsUnseen {
-			it.NeedSync()
-			if !it.Class().HasAny(object.ClassClientPersist | object.ClassImmobile) {
-				it.KnownPlayerMask = 0
-			}
-		} else {
-			it.MakeUnseen()
-			it.ClearPendingSyncFlags_527E00()
-			it.KnownPlayerMask = math.MaxUint32
-		}
-		it.ObjFlags &^= object.FlagPending
+		pendingObject.ObjFlags &^= object.FlagPending
+		pendingObject = nextPendingObject
 	}
 	s.Objs.Pending = nil
-	for _, fnc := range s.Objs.PendingActions {
-		fnc()
+	for _, deferredAction := range s.Objs.PendingActions {
+		deferredAction()
 	}
 	s.Objs.PendingActions = nil
 }

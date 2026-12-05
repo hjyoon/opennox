@@ -51,7 +51,7 @@ func TestAIGuardLocation546010NativeDependencyPipeline(t *testing.T) {
 			}
 			before := *update
 			s.AI.StackChanged = false
-			(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
+			(&aiData{s: s}).applyMonsterActionDependencies_546A70(unit)
 			if tc.keep {
 				if *update != before || s.AI.StackChanged {
 					t.Fatalf("guard FIGHT was cancelled before it could start: index=%d stack=%+v", update.AIStackIndex, update.GetAIStack())

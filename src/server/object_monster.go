@@ -16,34 +16,34 @@ import (
 )
 
 type AIStackItem struct {
-	Action  uint32     // 0, 0
-	Args    [4]uintptr // 1, 4 (8, 12, 16)
+	Action  uint32     // PE32 +0x00. Action or condition ID read by 00546AB7.
+	Args    [4]uintptr // PE32 +0x04 through +0x10. Four operands defined by the action or condition.
 	Started uint32     // PE32 +0x14. 0050A311 clears the start flag on push and 0050A2CF checks it before cancellation.
 }
 
-func (s *AIStackItem) C() unsafe.Pointer {
-	return unsafe.Pointer(s)
+func (entry *AIStackItem) C() unsafe.Pointer {
+	return unsafe.Pointer(entry)
 }
 
-func (s *AIStackItem) Type() ai.ActionType {
-	if s == nil {
+func (entry *AIStackItem) Type() ai.ActionType {
+	if entry == nil {
 		return ai.ACTION_INVALID
 	}
-	return ai.ActionType(s.Action)
+	return ai.ActionType(entry.Action)
 }
 
-func (s *AIStackItem) ArgU32(i int) uint32 {
-	return uint32(s.Args[i])
+func (entry *AIStackItem) ArgU32(argumentIndex int) uint32 {
+	return uint32(entry.Args[argumentIndex])
 }
 
-func (s *AIStackItem) ArgF32(i int) float32 {
-	return math.Float32frombits(uint32(s.Args[i]))
+func (entry *AIStackItem) ArgF32(argumentIndex int) float32 {
+	return math.Float32frombits(uint32(entry.Args[argumentIndex]))
 }
 
-func (s *AIStackItem) ArgPos(i int) types.Pointf {
+func (entry *AIStackItem) ArgPos(argumentIndex int) types.Pointf {
 	return types.Pointf{
-		X: math.Float32frombits(uint32(s.Args[i+0])),
-		Y: math.Float32frombits(uint32(s.Args[i+1])),
+		X: math.Float32frombits(uint32(entry.Args[argumentIndex+0])),
+		Y: math.Float32frombits(uint32(entry.Args[argumentIndex+1])),
 	}
 }
 
@@ -52,39 +52,39 @@ func (s *AIStackItem) ArgPos(i int) types.Pointf {
 // the action; the uintptr representation is required by the shared stack ABI.
 //
 //go:nocheckptr
-func (s *AIStackItem) ArgObj(i int) *Object {
-	return asObjectP(unsafe.Pointer(s.Args[i]))
+func (entry *AIStackItem) ArgObj(argumentIndex int) *Object {
+	return asObjectP(unsafe.Pointer(entry.Args[argumentIndex]))
 }
 
-func (s *AIStackItem) SetArgs(args ...any) {
-	if s == nil {
+func (entry *AIStackItem) SetArgs(args ...any) {
+	if entry == nil {
 		return
 	}
-	off := 0
-	for _, v := range args {
-		switch v := v.(type) {
+	argumentIndex := 0
+	for _, argument := range args {
+		switch argument := argument.(type) {
 		case int:
-			s.Args[off] = uintptr(uint32(int32(v)))
+			entry.Args[argumentIndex] = uintptr(uint32(int32(argument)))
 		case uint:
-			s.Args[off] = uintptr(uint32(v))
+			entry.Args[argumentIndex] = uintptr(uint32(argument))
 		case int32:
-			s.Args[off] = uintptr(uint32(v))
+			entry.Args[argumentIndex] = uintptr(uint32(argument))
 		case uint32:
-			s.Args[off] = uintptr(v)
+			entry.Args[argumentIndex] = uintptr(argument)
 		case unsafe.Pointer:
-			s.Args[off] = uintptr(v)
+			entry.Args[argumentIndex] = uintptr(argument)
 		case float32:
-			s.Args[off] = uintptr(math.Float32bits(v))
+			entry.Args[argumentIndex] = uintptr(math.Float32bits(argument))
 		case Obj:
-			s.Args[off] = uintptr(ToObject(v).CObj())
+			entry.Args[argumentIndex] = uintptr(ToObject(argument).CObj())
 		case types.Pointf:
-			s.Args[off+0] = uintptr(math.Float32bits(v.X))
-			s.Args[off+1] = uintptr(math.Float32bits(v.Y))
-			off++
+			entry.Args[argumentIndex+0] = uintptr(math.Float32bits(argument.X))
+			entry.Args[argumentIndex+1] = uintptr(math.Float32bits(argument.Y))
+			argumentIndex++
 		default:
-			panic(fmt.Errorf("unsupported arg: %T", v))
+			panic(fmt.Errorf("unsupported arg: %T", argument))
 		}
-		off++
+		argumentIndex++
 	}
 }
 
@@ -139,11 +139,11 @@ type MonsterUpdateData struct {
 	WaypointTargetYBits   uint32           // PE32 offset 0x174.
 	HomeDirection         uint32           // PE32 +0x178. The saved facing direction used by 00512A00.
 	HomePosition          types.Pointf     // PE32 +0x17C. The saved destination used by 00512A00.
-	HeardSoundID          uint32           // PE32 offset 0x184.
+	HeardSoundID          uint32           // PE32 +0x184. 00546BEB clears it when the tracked unit fails ALIVE.
 	HeardSourceNetCode    uint32           // PE32 offset 0x188.
 	HeardSoundX           float32          // PE32 offset 0x18C.
 	HeardSoundY           float32          // PE32 offset 0x190.
-	HeardSoundFrame       uint32           // PE32 offset 0x194.
+	HeardSoundFrame       uint32           // PE32 +0x194. 00546BFE stores the game frame plus one second when ALIVE fails.
 	HeardSoundScore       uint32           // PE32 offset 0x198.
 	HealthSamples         [32]uint16       // PE32 +0x19C. Per-player health snapshots initialized by 004F027C.
 	AnimationTable        *[16]MonsterAnim // PE32 offset 476. Monster animation table read at 00533E43.
@@ -168,11 +168,11 @@ type MonsterUpdateData struct {
 	NextEnemySightSoundFrame uint32 // PE32 offset 536. Enemy sight sound deadline updated at 005288EC.
 	PathRetryFrame           uint32 // PE32 offset 540. Frame of path status 1, used to time retries at 005444C4.
 
-	AIStackIndex            int8            // PE32 +0x220. Signed index of the top action, read by 00546862.
+	AIStackIndex            int8            // PE32 +0x220. Signed index of the top action, read by 00546862 and 00546A8D.
 	AIStackIndexPaddingByte uint8           // PE32 +0x221. Alignment after the byte index read at 0050A02A.
 	AIStackIndexPaddingWord uint16          // PE32 +0x222. Alignment before the frame stored at 0050A149.
 	ActionResetFrame        uint32          // PE32 +0x224. The action reset records the game frame at 0050A149.
-	AIStack                 [24]AIStackItem // 138, 552
+	AIStack                 [24]AIStackItem // PE32 +0x228. 00546ABA indexes 0x18-byte action and condition entries.
 	Stamina                 uint8           // 282, 1128; current monster stamina
 	SightTargetCount        uint8           // PE32 +0x469. 00528870 increments the retained target count.
 	SightTargetCountPadding uint16          // PE32 +0x46A. Alignment after the byte count written at 005285DB.

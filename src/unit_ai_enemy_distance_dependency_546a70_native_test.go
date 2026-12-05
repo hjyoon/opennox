@@ -98,7 +98,7 @@ func TestAIEnemyDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testin
 					}
 					before := *update
 					s.AI.StackChanged = false
-					(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
+					(&aiData{s: s}).applyMonsterActionDependencies_546A70(unit)
 					want := before
 					wantPopped := !valid && (shape == "and" || shape == "or-false")
 					if wantPopped {

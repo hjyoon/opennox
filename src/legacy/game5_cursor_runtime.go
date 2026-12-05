@@ -21,8 +21,9 @@ var serverCursorScan struct {
 	target *server.Object // 0054B2AC stores the pointer at 00834A60.
 }
 
-// GAME.EXE 0054AF40 (PE32 file offset 0x14AF40) finds the server target under the player's cursor.
-func Nox_xxx_findObjectAtCursor_54AF40(cursorOwner *server.Object) *server.Object {
+// FindServerObjectAtCursor_54AF40 picks the server-side object under the player's cursor.
+// GAME.EXE 0054AF40 (PE32 file offset 0x14AF40).
+func FindServerObjectAtCursor_54AF40(cursorOwner *server.Object) *server.Object {
 	cursorWorld := cursorOwner.UpdateDataPlayer().Player.CursorPos()
 	serverCursorScan.owner, serverCursorScan.target = cursorOwner, nil
 	*memmap.PtrUint32(0x5D4594, serverCursorBestHeightOffset_834A64) = 0
@@ -31,6 +32,11 @@ func Nox_xxx_findObjectAtCursor_54AF40(cursorOwner *server.Object) *server.Objec
 		return true
 	})
 	return serverCursorScan.target
+}
+
+// Deprecated: use FindServerObjectAtCursor_54AF40.
+func Nox_xxx_findObjectAtCursor_54AF40(cursorOwner *server.Object) *server.Object {
+	return FindServerObjectAtCursor_54AF40(cursorOwner)
 }
 
 // GAME.EXE 0054AFB0 (PE32 file offset 0x14AFB0) considers each server-side candidate.

@@ -52,7 +52,7 @@ func TestAIVisibleLocationDependency546E0ATruthAndCallOrder(t *testing.T) {
 				wantPoint = target.PosVec
 			}
 			var calls []string
-			got := aiDependencyObjectAtVisibleLocation546E0A(unit, slot,
+			got := monsterDependencyObjectAtVisibleLocation_546E0A(unit, slot,
 				func(from, selected *server.Object, flags int) bool {
 					calls = append(calls, "interact")
 					if from != unit || selected != target || flags != 0 {
@@ -104,7 +104,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 					wantPoint = replacement.PosVec
 				}
 				var calls []string
-				got := aiDependencyObjectAtVisibleLocation546E0A(unit, slot,
+				got := monsterDependencyObjectAtVisibleLocation_546E0A(unit, slot,
 					func(from, selected *server.Object, flags int) bool {
 						calls = append(calls, "interact")
 						if from != unit || selected != target || flags != 0 {
@@ -157,7 +157,7 @@ func TestAIVisibleLocationDependency546E0ARawFloatWords(t *testing.T) {
 				slot.Args[0], slot.Args[1] = high|uintptr(bits[0]), high|uintptr(bits[1])
 				before := *slot
 				rayCalls := 0
-				got := aiDependencyObjectAtVisibleLocation546E0A(unit, slot,
+				got := monsterDependencyObjectAtVisibleLocation_546E0A(unit, slot,
 					func(from, selected *server.Object, flags int) bool {
 						if from != unit || selected != target || flags != 0 {
 							t.Fatal("raw words changed native target/interaction flags")
@@ -236,7 +236,7 @@ func TestAIVisibleLocationDependency546E0AFaultPrefix(t *testing.T) {
 			panicked, returned := false, false
 			func() {
 				defer func() { panicked = recover() != nil }()
-				aiDependencyObjectAtVisibleLocation546E0A(argUnit, argSlot, canInteract, traceRay)
+				monsterDependencyObjectAtVisibleLocation_546E0A(argUnit, argSlot, canInteract, traceRay)
 				returned = true
 			}()
 			if !panicked || returned || !slices.Equal(calls, wantCalls) || *slot != wantSlot {

@@ -36,7 +36,7 @@ func TestAIObjectDistanceDependency546B13RetainedSurfaceBits(t *testing.T) {
 			unit.Shape.Circle.R, target.Shape.Circle.R = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)
 			unit.Shape.Box.W, unit.Shape.Box.H = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
 			unitWords, targetWords := aiObjectDistanceInputWords546B13(&unit), aiObjectDistanceInputWords546B13(&target)
-			got := aiDependencyObjectSurfaceDistance546B13(&unit, &target)
+			got := monsterCollisionSurfaceDistance_4E6C00(&unit, &target)
 			if math.Float64bits(got) != tc.want {
 				t.Fatalf("retained surface bits=%016x want=%016x", math.Float64bits(got), tc.want)
 			}
@@ -62,7 +62,7 @@ func TestAIObjectDistanceDependency546B13OriginalHeightStore(t *testing.T) {
 		{0x7f7fffff, 0x7effffff}, {0x7f800000, 0x7f800000}, {0xff800000, 0xff800000},
 	} {
 		t.Run(fmt.Sprintf("%08x", tc.height), func(t *testing.T) {
-			got := aiDependencyBoxHeightHalf546B13(math.Float32frombits(tc.height))
+			got := monsterCollisionBoxHalfHeight_4E6C54(math.Float32frombits(tc.height))
 			want := float64(math.Float32frombits(tc.want))
 			if math.Float64bits(got) != math.Float64bits(want) {
 				t.Fatalf("height half=%016x want=%016x", math.Float64bits(got), math.Float64bits(want))
@@ -141,7 +141,7 @@ func TestAIObjectDistanceDependency546B13IndependentSurfaceModel(t *testing.T) {
 					result = minimum
 				}
 				want, accuracy := result.Float64()
-				got := aiDependencyObjectSurfaceDistance546B13(&unit, &target)
+				got := monsterCollisionSurfaceDistance_4E6C00(&unit, &target)
 				if accuracy != big.Exact || math.Float64bits(got) != math.Float64bits(want) {
 					t.Fatalf("surface model set %d differs: got=%016x want=%016x accuracy=%v", i, math.Float64bits(got), math.Float64bits(want), accuracy)
 				}
@@ -194,7 +194,7 @@ func TestAIObjectDistanceDependency546B13MissingInputFaultPrefix(t *testing.T) {
 				var got bool
 				func() {
 					defer func() { fault = recover() }()
-					got = aiDependencyObjectDistance546B13(selectedUnit, selectedSlot, closer)
+					got = monsterDependencyObjectDistance_546B13(selectedUnit, selectedSlot, closer)
 				}()
 				if (fault != nil) != tc.wantFault || got {
 					t.Fatalf("input prefix fault=%v wantFault=%t result=%t", fault, tc.wantFault, got)
@@ -221,7 +221,7 @@ func TestAIObjectDistanceDependency546B13SurfaceMissingInput(t *testing.T) {
 			var fault any
 			func() {
 				defer func() { fault = recover() }()
-				aiDependencyObjectSurfaceDistance546B13(selectedUnit, selectedTarget)
+				monsterCollisionSurfaceDistance_4E6C00(selectedUnit, selectedTarget)
 			}()
 			if fault == nil || aiObjectDistanceInputWords546B13(unit) != unitWords || aiObjectDistanceInputWords546B13(target) != targetWords {
 				t.Fatalf("surface prefix fault=%v or changed object inputs", fault)

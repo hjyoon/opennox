@@ -41,178 +41,186 @@ func (obj *Object) MaybePrintAIStack(event string) {
 	obj.SObj().MaybePrintAIStack(event)
 }
 
-func (a *aiData) evaluateMonsterActionDependencies_546A70(u *server.Object) {
-	ud := u.UpdateDataMonster()
-	stack := ud.GetAIStack()
+// applyMonsterActionDependencies_546A70 removes actions whose conditions fail.
+// GAME.EXE 00546A70 (PE32 file offset 0x146A70) starts at the signed stack head.
+// The jump table at 00547094 (PE32 file offset 0x147094) covers condition IDs 40–71.
+func (controller *aiData) applyMonsterActionDependencies_546A70(monster *server.Object) {
+	update := monster.UpdateDataMonster()
+	stack := update.GetAIStack()
 	if len(stack) == 0 {
 		return
 	}
-	isOR := false
-	okPrev := false
-	for i := len(stack) - 1; i >= 0; i-- {
-		ok := true
-		st := &stack[i]
-		typ := st.Type()
-		if !typ.IsCondition() {
-			isOR = false
+	inAlternativeGroup := false
+	anyAlternativeSatisfied := false
+	for conditionIndex := len(stack) - 1; conditionIndex >= 0; conditionIndex-- {
+		conditionSatisfied := true
+		condition := &stack[conditionIndex]
+		conditionType := condition.Type()
+		if !conditionType.IsCondition() {
+			inAlternativeGroup = false
 			continue
 		}
-		switch typ {
-		case ai.DEPENDENCY_OR:
-			isOR = true
-			okPrev = false
+		// VISIBLE_FRIEND, VISIBLE_FOOD, NO_VISIBLE_FRIEND, and unknown condition
+		// IDs share the default pass path at 00546FBE.
+		switch conditionType {
+		case ai.DEPENDENCY_OR: // 00546AE9. Start a group that accepts any member.
+			inAlternativeGroup = true
+			anyAlternativeSatisfied = false
 			continue
-		case ai.DEPENDENCY_TIME:
-			ok = st.ArgU32(0) > a.s.Frame()
-		case ai.DEPENDENCY_ALIVE:
-			obj := st.ArgObj(0)
-			ok = obj != nil && obj.Class().HasAny(object.MaskUnits)
-			if ok {
-				h := obj.HealthData
-				ok = h.Cur != 0 || h.Max == 0
+		case ai.DEPENDENCY_TIME: // 00546AFE. Unsigned expiry frame at PE32 +0x04.
+			conditionSatisfied = condition.ArgU32(0) > controller.s.Frame()
+		case ai.DEPENDENCY_ALIVE: // 00546BC1. Target pointer at PE32 +0x04.
+			target := condition.ArgObj(0)
+			conditionSatisfied = target != nil && target.Class().HasAny(object.MaskUnits)
+			if conditionSatisfied {
+				health := target.HealthData
+				conditionSatisfied = health.Cur != 0 || health.Max == 0
 			}
-			if !ok {
-				ud.HeardSoundID = 0
-				ud.HeardSoundFrame = a.s.Frame() + a.s.SecToFrames(1)
+			if !conditionSatisfied {
+				update.HeardSoundID = 0
+				update.HeardSoundFrame = controller.s.Frame() + controller.s.SecToFrames(1)
 			}
-		case ai.DEPENDENCY_UNDER_ATTACK:
-			if u.MonsterIsInjured() {
-				if u.DamageSource != nil {
-					attacker := u.DamageSource.GetOwnerUnit()
+		case ai.DEPENDENCY_UNDER_ATTACK: // 00546D7C. Last qualifying hit frame at PE32 +0x04.
+			if monster.MonsterIsInjured() {
+				if monster.DamageSource != nil {
+					attacker := monster.DamageSource.GetOwnerUnit()
 					if attacker != nil && attacker.Class().HasAny(object.MaskUnits) {
-						st.Args[0] = uintptr(a.s.Frame())
+						condition.Args[0] = uintptr(controller.s.Frame())
 					}
 				}
 			}
-			ok = a.s.Frame()-st.ArgU32(0) <= a.s.SecToFrames(10)
-		case ai.DEPENDENCY_NOT_UNDER_ATTACK:
-			if !u.MonsterIsInjured() {
+			conditionSatisfied = controller.s.Frame()-condition.ArgU32(0) <= controller.s.SecToFrames(10)
+		case ai.DEPENDENCY_NOT_UNDER_ATTACK: // 00546DD1. Inspect the live damage source.
+			if !monster.MonsterIsInjured() {
 				break
 			}
-			if u.DamageSource == nil {
+			if monster.DamageSource == nil {
 				break
 			}
-			attacker := u.DamageSource.GetOwnerUnit()
+			attacker := monster.DamageSource.GetOwnerUnit()
 			if attacker == nil {
 				break
 			}
 			if attacker.Class().HasAny(object.MaskUnits) {
-				ok = false
+				conditionSatisfied = false
 			}
-		case ai.DEPENDENCY_CAN_SEE:
-			obj := st.ArgObj(0)
-			if obj == nil || !a.s.CanInteract(u, obj, 0) {
-				ok = false
+		case ai.DEPENDENCY_CAN_SEE: // 00546C09. Target pointer at PE32 +0x04.
+			target := condition.ArgObj(0)
+			if target == nil || !controller.s.CanInteract(monster, target, 0) {
+				conditionSatisfied = false
 			}
-		case ai.DEPENDENCY_CANNOT_SEE:
-			obj := st.ArgObj(0)
-			if obj == nil || a.s.CanSeeDir(u, obj) {
-				ok = false
+		case ai.DEPENDENCY_CANNOT_SEE: // 00546C2D. Check directed sight to the target at PE32 +0x04.
+			target := condition.ArgObj(0)
+			if target == nil || controller.s.CanSeeDir(monster, target) {
+				conditionSatisfied = false
 			}
-		case ai.DEPENDENCY_BLOCKED_LINE_OF_FIRE:
-			obj := st.ArgObj(0)
-			if obj == nil {
-				ok = false
+		case ai.DEPENDENCY_BLOCKED_LINE_OF_FIRE: // 00546C4F. Trace the path to the target at PE32 +0x04.
+			target := condition.ArgObj(0)
+			if target == nil {
+				conditionSatisfied = false
 				break
 			}
-			pos, pos2 := u.Pos(), obj.Pos()
-			ok = !a.s.MapTraceObstacles(u, pos, pos2)
-		case ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION:
-			ok = aiDependencyObjectAtVisibleLocation546E0A(u, st, a.s.CanInteract, a.s.MapTraceRay)
-		case ai.DEPENDENCY_OBJECT_FARTHER_THAN:
-			ok = aiDependencyObjectDistance546B13(u, st, false)
-		case ai.DEPENDENCY_OBJECT_CLOSER_THAN:
-			ok = aiDependencyObjectDistance546B13(u, st, true)
-		case ai.DEPENDENCY_LOCATION_FARTHER_THAN:
-			ok = aiDependencyLocation546B63(u, st, false)
-		case ai.DEPENDENCY_LOCATION_CLOSER_THAN:
-			ok = aiDependencyLocation546B63(u, st, true)
-		case ai.DEPENDENCY_VISIBLE_ENEMY:
-			ok = ud.CurrentEnemy != nil
-		case ai.DEPENDENCY_NO_VISIBLE_ENEMY:
-			ok = ud.CurrentEnemy == nil
-		case ai.DEPENDENCY_NO_VISIBLE_FOOD:
-			r := 250.0
+			monsterPosition, targetPosition := monster.Pos(), target.Pos()
+			conditionSatisfied = !controller.s.MapTraceObstacles(monster, monsterPosition, targetPosition)
+		case ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION: // 00546E0A. Saved X/Y at PE32 +0x04/+0x08 and target at +0x0C.
+			conditionSatisfied = monsterDependencyObjectAtVisibleLocation_546E0A(monster, condition, controller.s.CanInteract, controller.s.MapTraceRay)
+		case ai.DEPENDENCY_OBJECT_FARTHER_THAN: // 00546B13. Radius at PE32 +0x04 and target at +0x0C.
+			conditionSatisfied = monsterDependencyObjectDistance_546B13(monster, condition, false)
+		case ai.DEPENDENCY_OBJECT_CLOSER_THAN: // 00546B3B. Radius at PE32 +0x04 and target at +0x0C.
+			conditionSatisfied = monsterDependencyObjectDistance_546B13(monster, condition, true)
+		case ai.DEPENDENCY_LOCATION_FARTHER_THAN: // 00546B63. Radius at PE32 +0x04 and X/Y at +0x0C/+0x10.
+			conditionSatisfied = monsterDependencyLocationDistance_546B63(monster, condition, false)
+		case ai.DEPENDENCY_LOCATION_CLOSER_THAN: // 00546B92. Radius at PE32 +0x04 and X/Y at +0x0C/+0x10.
+			conditionSatisfied = monsterDependencyLocationDistance_546B63(monster, condition, true)
+		case ai.DEPENDENCY_VISIBLE_ENEMY: // 00546C91. Read the cached update's current enemy.
+			conditionSatisfied = update.CurrentEnemy != nil
+		case ai.DEPENDENCY_NO_VISIBLE_ENEMY: // 00546CA4. Read the cached update's current enemy.
+			conditionSatisfied = update.CurrentEnemy == nil
+		case ai.DEPENDENCY_NO_VISIBLE_FOOD: // 00546CB7. Use the game mode's edible search radius.
+			foodSearchRadius := 250.0
 			if noxflags.HasGame(noxflags.GameModeQuest) {
-				r = 640.0
+				foodSearchRadius = 640.0
 			}
-			ok = a.s.MonsterSearchEdible544A00(u, float32(r)) == nil
-		case ai.DEPENDENCY_NO_INTERESTING_SOUND:
-			if ud.HeardSoundID != 0 && a.s.Frame()-ud.HeardSoundFrame < a.s.SecToFrames(3) {
-				ok = false
+			conditionSatisfied = controller.s.MonsterSearchEdible544A00(monster, float32(foodSearchRadius)) == nil
+		case ai.DEPENDENCY_NO_INTERESTING_SOUND: // 00546CEA. Accept when the sound is absent or at least three seconds old.
+			if update.HeardSoundID != 0 && controller.s.Frame()-update.HeardSoundFrame < controller.s.SecToFrames(3) {
+				conditionSatisfied = false
 			}
-		case ai.DEPENDENCY_NO_NEW_ENEMY:
-			ok = aiDependencyNoNewEnemy546D1B(u, ud, st)
-		case ai.DEPENDENCY_UNINTERRUPTABLE:
+		case ai.DEPENDENCY_NO_NEW_ENEMY: // 00546D1B. Previous target pointer at PE32 +0x04.
+			conditionSatisfied = monsterDependencyHasNoCloserEnemy_546D1B(monster, update, condition)
+		case ai.DEPENDENCY_UNINTERRUPTABLE: // 0054708C. Stop evaluating the stack.
 			return
-		case ai.DEPENDENCY_IS_ENCHANTED:
-			ok = u.HasEnchant(server.EnchantID(st.Args[0]))
-		case ai.DEPENDENCY_ENEMY_CLOSER_THAN:
-			ok = aiDependencyEnemyDistance546E8E(u, ud, st, true)
-		case ai.DEPENDENCY_NOT_HEALTHY:
-			ok = aiDependencyNotHealthy546EC4(u, ud)
-		case ai.DEPENDENCY_WAIT_FOR_STAMINA:
-			if int32(ud.Stamina) >= server.WeaponStaminaByType4F7E80(ud.WeaponEquipFlags) {
-				ok = false
+		case ai.DEPENDENCY_IS_ENCHANTED: // 00546E7A. Enchantment ID at PE32 +0x04.
+			conditionSatisfied = monster.HasEnchant(server.EnchantID(condition.Args[0]))
+		case ai.DEPENDENCY_ENEMY_CLOSER_THAN: // 00546E8E. Radius at PE32 +0x04.
+			conditionSatisfied = monsterDependencyEnemyDistance_546E8E(monster, update, condition, true)
+		case ai.DEPENDENCY_NOT_HEALTHY: // 00546EC4. Compare the health fraction with the recovery threshold.
+			conditionSatisfied = monsterHealthBelowResumeLevel_546EC4(monster, update)
+		case ai.DEPENDENCY_WAIT_FOR_STAMINA: // 00546F0B. Continue waiting below the equipped weapon's stamina requirement.
+			if int32(update.Stamina) >= server.WeaponStaminaByType4F7E80(update.WeaponEquipFlags) {
+				conditionSatisfied = false
 			}
-		case ai.DEPENDENCY_ENEMY_FARTHER_THAN:
-			ok = aiDependencyEnemyDistance546E8E(u, ud, st, false)
-		case ai.DEPENDENCY_UNDER_CURSOR:
-			if hu := a.s.Players.HostUnit(); hu == nil || legacy.Nox_xxx_findObjectAtCursor_54AF40(hu) != u {
-				ok = false
+		case ai.DEPENDENCY_ENEMY_FARTHER_THAN: // 00546E99. Radius at PE32 +0x04.
+			conditionSatisfied = monsterDependencyEnemyDistance_546E8E(monster, update, condition, false)
+		case ai.DEPENDENCY_UNDER_CURSOR: // 00546F2F. Use the host player's server cursor target.
+			if cursorOwner := controller.s.Players.HostUnit(); cursorOwner == nil || legacy.FindServerObjectAtCursor_54AF40(cursorOwner) != monster {
+				conditionSatisfied = false
 			}
-		case ai.DEPENDENCY_NOT_CORNERED:
-			ok = !a.s.MonsterMoveAttemptRecent534810(u)
-		case ai.DEPENDENCY_LOCATION_IS_SAFE:
+		case ai.DEPENDENCY_NOT_CORNERED: // 00546F4C. Reject a recent movement retry.
+			conditionSatisfied = !controller.s.MonsterMoveAttemptRecent534810(monster)
+		case ai.DEPENDENCY_LOCATION_IS_SAFE: // 00546F5A. Search around the X/Y at PE32 +0x04/+0x08.
+			// 00546F69 initializes the flag cleared by the danger callback at 00547120.
 			locationSafe := true
-			a.s.Map.EachObjInCircle(st.ArgPos(0), 50.0, func(it *server.Object) bool {
-				if a.s.UnitIsDangerous547120(it, u) {
+			controller.s.Map.EachObjInCircle(condition.ArgPos(0), 50.0, func(nearbyObject *server.Object) bool {
+				if controller.s.UnitIsDangerous547120(nearbyObject, monster) {
 					locationSafe = false
 				}
 				return true
 			})
 			if !locationSafe {
-				ok = false
+				conditionSatisfied = false
 			}
-		case ai.DEPENDENCY_NOT_FRUSTRATED:
-			if ud.StatusFlags.Has(object.MonStatusFrustrated) {
-				ok = false
-				ud.StatusFlags &^= object.MonStatusFrustrated
+		case ai.DEPENDENCY_NOT_FRUSTRATED: // 00546F86. Consume frustration when it rejects the condition.
+			if update.StatusFlags.Has(object.MonStatusFrustrated) {
+				conditionSatisfied = false
+				update.StatusFlags &^= object.MonStatusFrustrated
 			}
-		case ai.DEPENDENCY_NOT_MOVED:
-			ok = u.Pos() == u.PrevPos
+		case ai.DEPENDENCY_NOT_MOVED: // 00546FA2. Compare the current and previous coordinates.
+			// Go equality treats a NaN coordinate as unequal. The original tests x87 C3.
+			conditionSatisfied = monster.Pos() == monster.PrevPos
 		}
-		if !isOR {
-			if ok {
+		if !inAlternativeGroup {
+			if conditionSatisfied {
 				continue
 			}
-			// failed, pop actions
 		} else {
-			if ok {
-				okPrev = true
+			if conditionSatisfied {
+				anyAlternativeSatisfied = true
 			}
-			if i > 0 {
-				if stack[i-1].Type().IsCondition() {
+			if conditionIndex > 0 {
+				if stack[conditionIndex-1].Type().IsCondition() {
 					continue
 				}
 			}
-			if okPrev {
+			// Evaluate every member before accepting the group at 00546FE3.
+			if anyAlternativeSatisfied {
 				continue
 			}
 		}
 		if noxflags.HasEngine(noxflags.EngineShowAI) {
-			ai.Log.Printf("%d: %s DEPENDENCY '%s'@%d failed, popping:\n", a.s.Frame(), u.String(), typ.String(), i)
+			ai.Log.Printf("%d: %s DEPENDENCY '%s'@%d failed, popping:\n", controller.s.Frame(), monster.String(), conditionType.String(), conditionIndex)
 		}
+		// 0054703E removes the guarded action before 0054706A resets movement.
 		for {
-			u.MonsterPopAction()
-			if int(ud.AIStackIndex) < i || u.AIStackEmptyAndIdle() {
+			monster.MonsterPopAction()
+			if int(update.AIStackIndex) < conditionIndex || monster.AIStackEmptyAndIdle() {
 				break
 			}
 		}
-		stack = ud.GetAIStack()
-		i = len(stack) - 1
-		u.MonsterActionReset()
-		u.MaybePrintAIStack("procDep")
+		stack = update.GetAIStack()
+		conditionIndex = len(stack) - 1
+		monster.MonsterActionReset()
+		monster.MaybePrintAIStack("procDep")
 	}
 }
 
@@ -595,7 +603,7 @@ func updateMonster_50A5C0(monster *server.Object) {
 	monsterRegenerateHP(monster)
 	legacy.UpdateMonsterSight_5281F0(monster)
 	legacy.Nox_xxx_monsterMainAIFn_547210(monster)
-	world.ai.evaluateMonsterActionDependencies_546A70(monster)
+	world.ai.applyMonsterActionDependencies_546A70(monster)
 	legacy.Nox_xxx_updateNPCAnimData_50A850(monster)
 	stackChangedBeforeStart := world.AI.StackChanged
 	currentAction := ai.ACTION_IDLE

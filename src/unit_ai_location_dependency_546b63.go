@@ -8,21 +8,20 @@ import (
 
 // These operations model GAME.EXE's gameplay x87 environment: CRT startup
 // 004031F2 selects 53-bit precision and each main-loop iteration at 0043E2C1
-// selects round-toward-zero. The location dependencies retain every arithmetic
-// result until FCOMP, without a binary32 spill. Float32 coordinates bound the
-// differences, squares and exact residuals well inside binary64's exponent
-// range. Correct nearest-even operations locally; do not change the thread's
-// floating-point environment or reuse a nearest-even distance helper.
+// selects round-toward-zero. The location conditions retain each arithmetic
+// result in binary64 through FCOMP. Float32 coordinates bound the differences,
+// squares and exact residuals well within binary64's exponent range. These
+// helpers adjust the rounding result locally.
 
 //go:noinline
-func aiDependencyAddChop53_546B63(a, b float64) float64 {
-	sum := float64(a + b)
-	// TwoSum recovers the exact rounding error, also for operands separated
-	// by more than 53 bits. Nonfinite inputs produce an unordered residual
-	// and keep their original infinity/NaN result.
-	bVirtual := float64(sum - a)
-	error := float64(float64(a-float64(sum-bVirtual)) + float64(b-bVirtual))
-	if sum > 0 && error < 0 || sum < 0 && error > 0 {
+func aiDependencyAddChop53_546B63(left, right float64) float64 {
+	sum := float64(left + right)
+	// TwoSum recovers the exact rounding residual even for operands
+	// separated by more than 53 bits. Nonfinite inputs give an unordered
+	// residual and keep their original infinity or NaN result.
+	rightVirtual := float64(sum - left)
+	roundingResidual := float64(float64(left-float64(sum-rightVirtual)) + float64(right-rightVirtual))
+	if sum > 0 && roundingResidual < 0 || sum < 0 && roundingResidual > 0 {
 		return math.Nextafter(sum, 0)
 	}
 	return sum
@@ -48,21 +47,21 @@ func aiDependencySqrtChop53_546B63(square float64) float64 {
 	return root
 }
 
-// aiDependencyLocation546B63 preserves conditions 51 and 52 of 00546A70.
-// Read the entry-cached slot's X before unit X, then slot Y before unit Y;
-// only read radius after the retained Y-square, X-square, sum and FSQRT.
-// Direct PosVec reads keep missing-unit faults instead of using nil-safe Pos.
-func aiDependencyLocation546B63(unit *server.Object, slot *server.AIStackItem, closer bool) bool {
-	dx := aiDependencyAddChop53_546B63(float64(slot.ArgF32(2)), -float64(unit.PosVec.X))
-	dy := aiDependencyAddChop53_546B63(float64(slot.ArgF32(3)), -float64(unit.PosVec.Y))
-	ySquare := aiDependencySquareChop53_546B63(dy)
-	xSquare := aiDependencySquareChop53_546B63(dx)
+// monsterDependencyLocationDistance_546B63 preserves conditions 51 and 52 of 00546A70.
+// Read X at PE32 +0x0C before monster X, then Y at +0x10 before monster Y.
+// Read the limit at +0x04 after the retained Y-square, X-square, sum and FSQRT.
+// Direct PosVec reads preserve the original fault when the monster pointer is nil.
+func monsterDependencyLocationDistance_546B63(monster *server.Object, condition *server.AIStackItem, closer bool) bool {
+	horizontalDelta := aiDependencyAddChop53_546B63(float64(condition.ArgF32(2)), -float64(monster.PosVec.X))
+	verticalDelta := aiDependencyAddChop53_546B63(float64(condition.ArgF32(3)), -float64(monster.PosVec.Y))
+	ySquare := aiDependencySquareChop53_546B63(verticalDelta)
+	xSquare := aiDependencySquareChop53_546B63(horizontalDelta)
 	distance := aiDependencySqrtChop53_546B63(aiDependencyAddChop53_546B63(ySquare, xSquare))
-	radius := float64(slot.ArgF32(0))
+	distanceLimit := float64(condition.ArgF32(0))
 	if closer {
 		// FCOMP 00546BAE tests C0|C3: less, equal and unordered all pass.
-		return !(distance > radius)
+		return !(distance > distanceLimit)
 	}
 	// FCOMP 00546B7F tests C0 only: only ordered >= passes.
-	return distance >= radius
+	return distance >= distanceLimit
 }

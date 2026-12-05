@@ -3,32 +3,30 @@ package opennox
 import "github.com/opennox/opennox/v1/server"
 
 // GAME.EXE 00546D34 keeps each difference, Y-square, X-square and sum in
-// x87 registers. Ordinary gameplay uses 53-bit precision with chop; the
-// finite binary32 coordinate domain fits the binary64 exponent range.
-// Reuse the local directed-rounding operations without changing thread FPU
-// state, spilling to binary32, taking a square root or subtracting shapes.
-func aiDependencyCenterDistanceSquared546D34(unit, target *server.Object) float64 {
-	dx := aiDependencyAddChop53_546B63(float64(target.PosVec.X), -float64(unit.PosVec.X))
-	dy := aiDependencyAddChop53_546B63(float64(target.PosVec.Y), -float64(unit.PosVec.Y))
-	ySquare := aiDependencySquareChop53_546B63(dy)
-	xSquare := aiDependencySquareChop53_546B63(dx)
+// x87 registers. Gameplay uses 53-bit precision and rounds toward zero.
+// All finite binary32 coordinate differences and squares fit in binary64.
+func monsterDependencyCenterDistanceSquared_546D34(monster, target *server.Object) float64 {
+	horizontalDelta := aiDependencyAddChop53_546B63(float64(target.PosVec.X), -float64(monster.PosVec.X))
+	verticalDelta := aiDependencyAddChop53_546B63(float64(target.PosVec.Y), -float64(monster.PosVec.Y))
+	ySquare := aiDependencySquareChop53_546B63(verticalDelta)
+	xSquare := aiDependencySquareChop53_546B63(horizontalDelta)
 	return aiDependencyAddChop53_546B63(ySquare, xSquare)
 }
 
-// Original condition 60 (table 005470E4 -> 00546D1B) reads Args0 before
-// the entry-cached update's CurrentEnemy. Nil old fails, then nil enemy
-// passes without accessing positions. Ordered new >= old passes; C0 also
-// marks unordered, which fails. No class, flag, health or identity gate.
-func aiDependencyNoNewEnemy546D1B(unit *server.Object, cached *server.MonsterUpdateData, slot *server.AIStackItem) bool {
-	old := slot.ArgObj(0)
-	if old == nil {
+// Condition 60 (table entry 005470E4) reads the previous target at PE32
+// +0x04 before reading CurrentEnemy from the cached update. The previous
+// target must exist. A missing current enemy or an ordered distance at
+// least as large as the previous target's satisfies the condition.
+func monsterDependencyHasNoCloserEnemy_546D1B(monster *server.Object, update *server.MonsterUpdateData, condition *server.AIStackItem) bool {
+	previousTarget := condition.ArgObj(0)
+	if previousTarget == nil {
 		return false
 	}
-	enemy := cached.CurrentEnemy
-	if enemy == nil {
+	currentEnemy := update.CurrentEnemy
+	if currentEnemy == nil {
 		return true
 	}
-	oldSquare := aiDependencyCenterDistanceSquared546D34(unit, old)
-	newSquare := aiDependencyCenterDistanceSquared546D34(unit, enemy)
-	return newSquare >= oldSquare
+	previousDistanceSquared := monsterDependencyCenterDistanceSquared_546D34(monster, previousTarget)
+	currentDistanceSquared := monsterDependencyCenterDistanceSquared_546D34(monster, currentEnemy)
+	return currentDistanceSquared >= previousDistanceSquared
 }

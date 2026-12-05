@@ -157,7 +157,7 @@ func TestAILocationDependency546B63MissingInputFaultPrefix(t *testing.T) {
 				var fault any
 				func() {
 					defer func() { fault = recover() }()
-					aiDependencyLocation546B63(unit, selectedSlot, closer)
+					monsterDependencyLocationDistance_546B63(unit, selectedSlot, closer)
 				}()
 				if fault == nil || *slot != before {
 					t.Fatalf("missing input fault=%v or mutated entry-cached action slot", fault)

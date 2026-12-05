@@ -195,7 +195,7 @@ func Nox_xxx_monsterMainAIFn_547210(monster *server.Object) {
 		GUICursorActive: func() bool {
 			return memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) != 0
 		},
-		FindObjectAtCursor: Nox_xxx_findObjectAtCursor_54AF40,
+		FindObjectAtCursor: FindServerObjectAtCursor_54AF40,
 		TileAt:             Nox_xxx_tileNFromPoint_411160,
 		SearchEdible:       GetServer().S().MonsterSearchEdible544A00,
 		SearchWeapon: func(unit *server.Object, radius float32) *server.Object {

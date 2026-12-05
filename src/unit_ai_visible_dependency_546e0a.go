@@ -7,23 +7,23 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// aiDependencyObjectAtVisibleLocation546E0A preserves condition 48 of
-// GAME.EXE 00546A70. The cached slot, rather than the entry target or a new
-// update record, supplies the position after CanInteract. The ray always
-// runs, and only a clear ray without interaction rejects the dependency.
-func aiDependencyObjectAtVisibleLocation546E0A(
-	unit *server.Object,
-	slot *server.AIStackItem,
+// monsterDependencyObjectAtVisibleLocation_546E0A preserves condition 48 of
+// GAME.EXE 00546A70. After CanInteract, reload the pointer at PE32 +0x0C
+// and write its position at +0x04/+0x08. The ray always runs. A clear ray
+// and a failed interaction together reject the condition.
+func monsterDependencyObjectAtVisibleLocation_546E0A(
+	monster *server.Object,
+	condition *server.AIStackItem,
 	canInteract func(*server.Object, *server.Object, int) bool,
 	traceRay func(types.Pointf, types.Pointf, server.MapTraceFlags) bool,
 ) bool {
-	target := slot.ArgObj(2)
-	visible := false
-	if target != nil && canInteract(unit, target, 0) {
-		visible = true
-		pos := slot.ArgObj(2).PosVec
-		slot.Args[0] = uintptr(math.Float32bits(pos.X))
-		slot.Args[1] = uintptr(math.Float32bits(pos.Y))
+	savedTarget := condition.ArgObj(2)
+	canSeeTarget := false
+	if savedTarget != nil && canInteract(monster, savedTarget, 0) {
+		canSeeTarget = true
+		currentTargetPosition := condition.ArgObj(2).PosVec
+		condition.Args[0] = uintptr(math.Float32bits(currentTargetPosition.X))
+		condition.Args[1] = uintptr(math.Float32bits(currentTargetPosition.Y))
 	}
-	return !traceRay(unit.PosVec, slot.ArgPos(0), server.MapTraceIncludeDoors) || visible
+	return !traceRay(monster.PosVec, condition.ArgPos(0), server.MapTraceIncludeDoors) || canSeeTarget
 }

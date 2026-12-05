@@ -12,7 +12,7 @@ func (s *Server) updateUnitsAAA() { // nox_xxx_updateUnits_51B100_A
 	for _, u := range s.Players.ListUnits() {
 		s.ItemsApplyUpdateEffect(u)
 		ud := u.UpdateDataPlayer()
-		ud.CursorTarget = legacy.Nox_xxx_findObjectAtCursor_54AF40(u)
+		ud.CursorTarget = legacy.FindServerObjectAtCursor_54AF40(u)
 	}
 }
 

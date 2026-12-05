@@ -6,29 +6,29 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// aiDependencyHealthFraction546EC4 retains GAME.EXE 00546EC4's unsigned
+// monsterHealthFraction_546EC4 retains GAME.EXE 00546EC4's unsigned
 // WORD quotient in the ordinary gameplay 53-bit/round-toward-zero context.
-// Max is read first, and zero Max selects 00583068's 1.0 without reading Cur.
+// Read Max at PE32 +0x04 first. A zero Max selects 00583068's 1.0 before reading Cur.
 // Both integers and the division residual are inside binary64's range.
-func aiDependencyHealthFraction546EC4(health *server.HealthData) float64 {
-	maximum := health.Max
-	if maximum == 0 {
+func monsterHealthFraction_546EC4(health *server.HealthData) float64 {
+	maximumHealth := health.Max
+	if maximumHealth == 0 {
 		return 1
 	}
-	current := health.Cur
-	fraction := float64(current) / float64(maximum)
+	currentHealth := health.Cur
+	fraction := float64(currentHealth) / float64(maximumHealth)
 	// Correct an upward nearest-even rounding locally. FMA obtains only
 	// the exact residual sign; it does not contract an original operation
 	// or change the thread's floating-point environment.
-	if math.FMA(fraction, float64(maximum), -float64(current)) > 0 {
+	if math.FMA(fraction, float64(maximumHealth), -float64(currentHealth)) > 0 {
 		fraction = math.Nextafter(fraction, 0)
 	}
 	return fraction
 }
 
-func aiDependencyNotHealthy546EC4(unit *server.Object, update *server.MonsterUpdateData) bool {
-	fraction := aiDependencyHealthFraction546EC4(unit.HealthData)
-	// 00546EF5 reads the entry-cached update only after the quotient.
+func monsterHealthBelowResumeLevel_546EC4(monster *server.Object, update *server.MonsterUpdateData) bool {
+	fraction := monsterHealthFraction_546EC4(monster.HealthData)
+	// 00546EF5 reads the cached update's ResumeLevel at PE32 +0x540 after division.
 	// FCOMP tests C0 alone: less/unordered passes, equal/greater fails.
 	return !(fraction >= float64(update.ResumeLevel))
 }

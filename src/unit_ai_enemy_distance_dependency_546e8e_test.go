@@ -70,7 +70,7 @@ func TestAIEnemyDistanceDependency546E8EIndependentComparisonModel(t *testing.T)
 						if closer {
 							want = comparison <= 0
 						}
-						if got := aiDependencyEnemyDistance546E8E(&unit, &update, &slot, closer); got != want {
+						if got := monsterDependencyEnemyDistance_546E8E(&unit, &update, &slot, closer); got != want {
 							t.Fatalf("comparison model set=%d closer=%t radius=%08x got=%t want=%t", i, closer, math.Float32bits(radius), got, want)
 						}
 						if slot != beforeSlot || update != beforeUpdate || aiObjectDistanceInputWords546B13(&unit) != unitWords || aiObjectDistanceInputWords546B13(&target) != targetWords {
@@ -137,7 +137,7 @@ func TestAIEnemyDistanceDependency546E8EMissingInputFaultPrefix(t *testing.T) {
 				var got bool
 				func() {
 					defer func() { fault = recover() }()
-					got = aiDependencyEnemyDistance546E8E(selectedUnit, selectedUpdate, selectedSlot, closer)
+					got = monsterDependencyEnemyDistance_546E8E(selectedUnit, selectedUpdate, selectedSlot, closer)
 				}()
 				want := tc.noEnemy && !closer && !tc.wantFault
 				if (fault != nil) != tc.wantFault || got != want {
@@ -183,7 +183,7 @@ func TestAIEnemyDistanceDependency546E8ECachedUpdateAndLiveEnemy(t *testing.T) {
 				if closer {
 					want = tc.enemy != nil && !tc.far
 				}
-				if got := aiDependencyEnemyDistance546E8E(unit, cached, &slot, closer); got != want {
+				if got := monsterDependencyEnemyDistance_546E8E(unit, cached, &slot, closer); got != want {
 					t.Fatalf("entry-cached update/live enemy result=%t want=%t", got, want)
 				}
 				if slot != beforeSlot || *cached != beforeCached || *other != beforeOther || unit.UpdateData != unsafe.Pointer(other) {

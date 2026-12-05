@@ -33,7 +33,7 @@ func aiNotHealthyCheckFractionModel546EC4(t *testing.T, current, maximum uint16)
 	health := server.HealthData{Cur: current, Max: maximum, Baseline: 0xabcd, PoisonAppliedFrame: 0x12345678}
 	before := health
 	want := aiNotHealthyReferenceFraction546EC4(current, maximum)
-	got := aiDependencyHealthFraction546EC4(&health)
+	got := monsterHealthFraction_546EC4(&health)
 	if math.Float64bits(got) != math.Float64bits(want) {
 		t.Fatalf("unsigned WORD fraction %d/%d bits=%016x want=%016x", current, maximum, math.Float64bits(got), math.Float64bits(want))
 	}
@@ -84,7 +84,7 @@ func TestAINotHealthyDependency546EC4RetainedFractionBits(t *testing.T) {
 	} {
 		t.Run(fmt.Sprintf("%d-%d", tc.current, tc.maximum), func(t *testing.T) {
 			health := server.HealthData{Cur: tc.current, Max: tc.maximum}
-			if got := math.Float64bits(aiDependencyHealthFraction546EC4(&health)); got != tc.bits {
+			if got := math.Float64bits(monsterHealthFraction_546EC4(&health)); got != tc.bits {
 				t.Fatalf("retained unsigned fraction bits=%016x want=%016x", got, tc.bits)
 			}
 		})
@@ -130,7 +130,7 @@ func TestAINotHealthyDependency546EC4MissingInputFaultPrefix(t *testing.T) {
 			var result bool
 			func() {
 				defer func() { fault = recover() }()
-				result = aiDependencyNotHealthy546EC4(selectedUnit, selectedUpdate)
+				result = monsterHealthBelowResumeLevel_546EC4(selectedUnit, selectedUpdate)
 			}()
 			if fault == nil || result {
 				t.Fatalf("missing-input prefix fault=%v result=%t, want fault before completed comparison", fault, result)
@@ -182,7 +182,7 @@ func TestAINotHealthyDependency546EC4CachedUpdateAndLiveHealth(t *testing.T) {
 			var result bool
 			func() {
 				defer func() { fault = recover() }()
-				result = aiDependencyNotHealthy546EC4(unit, cached)
+				result = monsterHealthBelowResumeLevel_546EC4(unit, cached)
 			}()
 			if (fault != nil) != tc.fault || result != tc.valid {
 				t.Fatalf("cached update/live HP result=%t/%t fault=%v/%t", result, tc.valid, fault, tc.fault)

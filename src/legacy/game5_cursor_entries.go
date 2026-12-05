@@ -13,7 +13,7 @@ import (
 
 //export nox_xxx_findObjectAtCursor_54AF40
 func nox_xxx_findObjectAtCursor_54AF40(raw *nox_object_t) *nox_object_t {
-	return asObjectC(Nox_xxx_findObjectAtCursor_54AF40(asObjectS(raw)))
+	return asObjectC(FindServerObjectAtCursor_54AF40(asObjectS(raw)))
 }
 
 //export nox_xxx_playerCursorScanFn_54AFB0

@@ -73,13 +73,13 @@ func TestAINoNewEnemyDependency546D1BIndependentChopModel(t *testing.T) {
 				}
 				wantOld := aiNoNewEnemyReferenceSquare546D34(unit.PosVec, old.PosVec)
 				wantNew := aiNoNewEnemyReferenceSquare546D34(unit.PosVec, enemy.PosVec)
-				gotOld := aiDependencyCenterDistanceSquared546D34(unit, old)
-				gotNew := aiDependencyCenterDistanceSquared546D34(unit, enemy)
+				gotOld := monsterDependencyCenterDistanceSquared_546D34(unit, old)
+				gotNew := monsterDependencyCenterDistanceSquared_546D34(unit, enemy)
 				if math.Float64bits(gotOld) != math.Float64bits(wantOld) || math.Float64bits(gotNew) != math.Float64bits(wantNew) {
 					t.Fatalf("directed squared distances at %d differ: old=%016x/%016x new=%016x/%016x inputs=%v,%v,%v", i, math.Float64bits(gotOld), math.Float64bits(wantOld), math.Float64bits(gotNew), math.Float64bits(wantNew), unit.PosVec, old.PosVec, enemy.PosVec)
 				}
 				beforeSlot, beforeUpdate := slot, *update
-				if got := aiDependencyNoNewEnemy546D1B(unit, update, &slot); got != (wantNew >= wantOld) {
+				if got := monsterDependencyHasNoCloserEnemy_546D1B(unit, update, &slot); got != (wantNew >= wantOld) {
 					t.Fatalf("original C0 comparison at %d differs: got=%t old=%016x new=%016x", i, got, math.Float64bits(wantOld), math.Float64bits(wantNew))
 				}
 				if slot != beforeSlot || *update != beforeUpdate {
@@ -109,7 +109,7 @@ func TestAINoNewEnemyDependency546D1BRetainedSquareBits(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			unit := server.Object{PosVec: types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}}
 			target := server.Object{PosVec: types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}}
-			if got := math.Float64bits(aiDependencyCenterDistanceSquared546D34(&unit, &target)); got != tc.want {
+			if got := math.Float64bits(monsterDependencyCenterDistanceSquared_546D34(&unit, &target)); got != tc.want {
 				t.Fatalf("original unspilled squared-distance bits=%016x want=%016x", got, tc.want)
 			}
 		})
@@ -159,7 +159,7 @@ func TestAINoNewEnemyDependency546D1BMissingInputPrefix(t *testing.T) {
 			var got bool
 			func() {
 				defer func() { fault = recover() }()
-				got = aiDependencyNoNewEnemy546D1B(selectedUnit, selectedUpdate, selectedSlot)
+				got = monsterDependencyHasNoCloserEnemy_546D1B(selectedUnit, selectedUpdate, selectedSlot)
 			}()
 			if (fault != nil) != tc.fault || got != tc.valid || slot != beforeSlot || *update != beforeUpdate {
 				t.Fatalf("original input prefix differs: result=%t/%t fault=%v/%t or mutated cached data", got, tc.valid, fault, tc.fault)
@@ -198,7 +198,7 @@ func TestAINoNewEnemyDependency546D1BCachedUpdateAndLivePositions(t *testing.T) 
 		t.Run(tc.name, func(t *testing.T) {
 			unit.PosVec, old.PosVec, enemy.PosVec = types.Pointf{X: tc.unitX}, types.Pointf{X: tc.oldX}, types.Pointf{X: tc.enemyX}
 			beforeSlot, beforeCached, beforeOther := slot, *cached, *other
-			if got := aiDependencyNoNewEnemy546D1B(unit, cached, &slot); got != tc.valid {
+			if got := monsterDependencyHasNoCloserEnemy_546D1B(unit, cached, &slot); got != tc.valid {
 				t.Fatalf("cached enemy/live positions result=%t want=%t", got, tc.valid)
 			}
 			if slot != beforeSlot || *cached != beforeCached || *other != beforeOther || unit.UpdateData != unsafe.Pointer(other) || unit.ObjClass != object.ClassFood {

@@ -97,7 +97,7 @@ func TestAIObjectDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testi
 					update.AIStack[index].Args[2] = uintptr(unsafe.Pointer(selected))
 					before := *update
 					s.AI.StackChanged = false
-					(&aiData{s: s}).evaluateMonsterActionDependencies_546A70(unit)
+					(&aiData{s: s}).applyMonsterActionDependencies_546A70(unit)
 					want := before
 					wantPopped := !valid && (shape == "and" || shape == "or-false")
 					if wantPopped {

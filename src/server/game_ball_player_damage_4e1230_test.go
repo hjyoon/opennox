@@ -195,7 +195,7 @@ func TestGameBallPlayerDamage4E1230NilSourceFaultAfterRelease(t *testing.T) {
 func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T) {
 	s := creatureMonitoredTestServer500CC0(t)
 	s.SetFrame(0x89abcdef)
-	update := &GameBallUpdateData4EA800{Ticks: 0x123456789abcdef, PossessionDuration: 900, ResetVelocity: 55, Reserved: 7}
+	update := &GameBallUpdateData4EA800{LastActiveMillis: 0x123456789abcdef, PossessionLimitFrames: 900, CarrierClearSpeed: 55, Reserved: 7}
 	source := &Object{TeamVal: ObjectTeam{ID: 0xab}}
 	target := &Object{ObjClass: object.ClassPlayer, TeamVal: ObjectTeam{ID: 2}, PosVec: types.Ptf(34, 56)}
 	ball := &Object{TypeInd: 0x2468, ObjFlags: object.FlagNoCollide, ObjOwner: target, DamageSource: source, NetCode: 0x9876, UpdateData: unsafe.Pointer(update), serverHandle: s.handle}
@@ -211,13 +211,13 @@ func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T)
 			}
 		},
 		CreateTeam: func(id TeamID, value *ObjectTeam, active int32, code uint32, flags int32) {
-			if id != 0xab || value != ball.TeamPtr() || active != 1 || code != 0x9876 || flags != 0 || ball.ObjOwner != nil || update.Carrier != target || update.TeamID != 2 || update.CarrierFrame != 0x89abcdef {
+			if id != 0xab || value != ball.TeamPtr() || active != 1 || code != 0x9876 || flags != 0 || ball.ObjOwner != nil || update.LastCarrier != target || update.LastCarrierTeamID != 2 || update.LastCarrierFrame != 0x89abcdef {
 				t.Fatal("native team create")
 			}
 			called = true
 		},
 	})
-	if !called || wrong.OwnedNext != nil || ball.ObjOwner != nil || ball.DamageSource != source || update.Ticks != 0x123456789abcdef || update.PossessionDuration != 900 || update.ResetVelocity != 55 || update.Reserved != 7 {
+	if !called || wrong.OwnedNext != nil || ball.ObjOwner != nil || ball.DamageSource != source || update.LastActiveMillis != 0x123456789abcdef || update.PossessionLimitFrames != 900 || update.CarrierClearSpeed != 55 || update.Reserved != 7 {
 		t.Fatal("native release damaged unrelated fields")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(ball)) <= 0xffffffff || uintptr(ball.UpdateData) <= 0xffffffff) {

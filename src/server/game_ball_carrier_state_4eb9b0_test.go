@@ -47,11 +47,11 @@ func (f *gameBallCarrierStateTestFixture4EB9B0) event(format string, args ...any
 	f.events = append(f.events, fmt.Sprintf(format, args...))
 }
 
-func (f *gameBallCarrierStateTestFixture4EB9B0) hooks() gameBallCarrierStateHooks4EB9B0[
+func (f *gameBallCarrierStateTestFixture4EB9B0) hooks() gameBallCarrierRecordHooks4EB9B0[
 	*gameBallCarrierStateTestObject4EB9B0,
 	*gameBallCarrierStateTestData4EB9B0,
 ] {
-	return gameBallCarrierStateHooks4EB9B0[
+	return gameBallCarrierRecordHooks4EB9B0[
 		*gameBallCarrierStateTestObject4EB9B0,
 		*gameBallCarrierStateTestData4EB9B0,
 	]{
@@ -75,7 +75,7 @@ func (f *gameBallCarrierStateTestFixture4EB9B0) hooks() gameBallCarrierStateHook
 			f.event("class:%s=%#x", gameBallCarrierStateObjectName4EB9B0(obj), obj.class)
 			return obj.class
 		},
-		storeCarrier: func(data *gameBallCarrierStateTestData4EB9B0, carrier *gameBallCarrierStateTestObject4EB9B0) {
+		storeLastCarrier: func(data *gameBallCarrierStateTestData4EB9B0, carrier *gameBallCarrierStateTestObject4EB9B0) {
 			f.event("carrier:%s=%s", gameBallCarrierStateDataName4EB9B0(data), gameBallCarrierStateObjectName4EB9B0(carrier))
 			if data == nil {
 				panic("nil GameBall UpdateData carrier")
@@ -127,7 +127,7 @@ func TestGameBallCarrierState4EB9B0NilTargetCachesUpdateAndRetainsFrame(t *testi
 	}
 	ball := &gameBallCarrierStateTestObject4EB9B0{name: "ball", data: data}
 	f := &gameBallCarrierStateTestFixture4EB9B0{}
-	got := gameBallCarrierState4EB9B0(ball, nil, f.hooks())
+	got := recordGameBallCarrier_4EB9B0(ball, nil, f.hooks())
 	if got != nil {
 		t.Fatalf("result = %s, want nil", gameBallCarrierStateObjectName4EB9B0(got))
 	}
@@ -165,7 +165,7 @@ func TestGameBallCarrierState4EB9B0LookupFailuresPreserveExactResult(t *testing.
 			ball := &gameBallCarrierStateTestObject4EB9B0{name: "ball", data: data}
 			target := &gameBallCarrierStateTestObject4EB9B0{name: "target"}
 			f := &gameBallCarrierStateTestFixture4EB9B0{found: tc.found, frame: 123}
-			got := gameBallCarrierState4EB9B0(ball, target, f.hooks())
+			got := recordGameBallCarrier_4EB9B0(ball, target, f.hooks())
 			if got != tc.found {
 				t.Fatalf("result = %s, want %s", gameBallCarrierStateObjectName4EB9B0(got), gameBallCarrierStateObjectName4EB9B0(tc.found))
 			}
@@ -194,7 +194,7 @@ func TestGameBallCarrierState4EB9B0SuccessUsesCachedDataAndLiveValues(t *testing
 		f.frame = 0x89abcdef
 	}
 
-	got := gameBallCarrierState4EB9B0(ball, target, f.hooks())
+	got := recordGameBallCarrier_4EB9B0(ball, target, f.hooks())
 	if got != carrier {
 		t.Fatalf("result = %s, want carrier", gameBallCarrierStateObjectName4EB9B0(got))
 	}
@@ -229,5 +229,5 @@ func TestGameBallCarrierState4EB9B0NilUpdateFaultIsDelayedUntilStore(t *testing.
 			"update:ball=nil", "find:target=carrier", "class:carrier=0x4", "carrier:nil=carrier",
 		})
 	}()
-	gameBallCarrierState4EB9B0(ball, target, f.hooks())
+	recordGameBallCarrier_4EB9B0(ball, target, f.hooks())
 }

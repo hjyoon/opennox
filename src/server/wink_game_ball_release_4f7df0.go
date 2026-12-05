@@ -11,7 +11,6 @@ const (
 	heldGameBallNoCollideFlag4F7DF0 = uint32(object.FlagNoCollide)
 	gameBallReleaseForce4F7DF0      = float32(100)
 	gameBallThrowSound4F7DF0        = uint32(sound.SoundBallThrow)
-	gameBallReleasedState4F7DF0     = uint8(1)
 )
 
 type releaseHeldGameBallHooks4F7DF0[O comparable] struct {
@@ -32,7 +31,7 @@ type releaseHeldGameBallHooks4F7DF0[O comparable] struct {
 	ballStatus        func(uint8, uint16) int32
 }
 
-// releaseHeldGameBall4F7DF0 preserves GAME.EXE 004F7DF0. The private type
+// releaseHeldGameBall4F7DF0 preserves GAME.EXE 004F7DF0 (PE32 file offset 0xF7DF0). The private type
 // cache is loaded once and initialized before the player is dereferenced. The
 // first matching object in the owned-object list is released after its
 // NoCollide flag is cleared. All release callbacks retain the original order.
@@ -64,6 +63,6 @@ func releaseHeldGameBall4F7DF0[O comparable](
 	hooks.storeDamageSource(ball, zero)
 	hooks.clearOwner(ball)
 	hooks.audio(gameBallThrowSound4F7DF0, player, 0, 0)
-	hooks.ballStatus(gameBallReleasedState4F7DF0, 0)
+	hooks.ballStatus(GameBallAway, 0)
 	return 1
 }

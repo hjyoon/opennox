@@ -242,8 +242,8 @@ func (sc *e2eScenario) AssertObjectiveGameMode(mode, name string) {
 					return
 				}
 				update := (*server.GameBallUpdateData4EA800)(obj.UpdateData)
-				if update.PossessionDuration == 0 || update.ResetVelocity <= 0 {
-					e2eError(fmt.Errorf("FlagBall setup parameters are missing: duration=%d velocity=%g", update.PossessionDuration, update.ResetVelocity))
+				if update.PossessionLimitFrames == 0 || update.CarrierClearSpeed <= 0 {
+					e2eError(fmt.Errorf("FlagBall setup parameters are missing: duration=%d velocity=%g", update.PossessionLimitFrames, update.CarrierClearSpeed))
 					return
 				}
 			}
@@ -311,7 +311,7 @@ func (sc *e2eScenario) AssertFlagballCarried(name string) {
 		ball := sc.objective.ball
 		player := noxServer.Players.HostUnit()
 		return ball != nil && player != nil && ball.ObjOwner == player &&
-			(*server.GameBallUpdateData4EA800)(ball.UpdateData).Carrier == player
+			(*server.GameBallUpdateData4EA800)(ball.UpdateData).LastCarrier == player
 	}, func() {
 		ball := sc.objective.ball
 		player := noxServer.Players.HostUnit()
@@ -324,11 +324,11 @@ func (sc *e2eScenario) AssertFlagballCarried(name string) {
 			}
 		}
 		if !owned || !ball.Flags().Has(object.FlagNoCollide) || ball.TeamVal.ID != player.TeamVal.ID ||
-			update.TeamID != uint32(player.TeamVal.ID) || update.CarrierFrame == 0 || ball.InvHolder != nil {
-			e2eError(fmt.Errorf("invalid carried FlagBall: owner=%p carrier=%p team=%d carrier_team=%d owned=%t flags=%v holder=%p", ball.ObjOwner, update.Carrier, ball.TeamVal.ID, update.TeamID, owned, ball.Flags(), ball.InvHolder))
+			update.LastCarrierTeamID != uint32(player.TeamVal.ID) || update.LastCarrierFrame == 0 || ball.InvHolder != nil {
+			e2eError(fmt.Errorf("invalid carried FlagBall: owner=%p carrier=%p team=%d carrier_team=%d owned=%t flags=%v holder=%p", ball.ObjOwner, update.LastCarrier, ball.TeamVal.ID, update.LastCarrierTeamID, owned, ball.Flags(), ball.InvHolder))
 			return
 		}
-		e2eLog.Printf("FLAGBALL CARRIED: ball=%p owner=%p carrier=%p update=%p team=%d carrier_frame=%d frame=%d", ball, ball.ObjOwner, update.Carrier, update, ball.TeamVal.ID, update.CarrierFrame, noxServer.Frame())
+		e2eLog.Printf("FLAGBALL CARRIED: ball=%p owner=%p carrier=%p update=%p team=%d carrier_frame=%d frame=%d", ball, ball.ObjOwner, update.LastCarrier, update, ball.TeamVal.ID, update.LastCarrierFrame, noxServer.Frame())
 	})
 }
 
@@ -382,13 +382,13 @@ func (sc *e2eScenario) AssertFlagballScored(name string) {
 				break
 			}
 		}
-		if ball.ObjOwner != nil || update.Carrier != nil || !atStart ||
+		if ball.ObjOwner != nil || update.LastCarrier != nil || !atStart ||
 			ball.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoCollide) ||
 			ball.HealthData == nil || ball.HealthData.Cur != ball.HealthData.Max || ball.VelVec != (types.Pointf{}) {
-			e2eError(fmt.Errorf("scored FlagBall did not respawn: ball=%p owner=%p carrier=%p start=%t flags=%v pos=%v velocity=%v", ball, ball.ObjOwner, update.Carrier, atStart, ball.Flags(), ball.PosVec, ball.VelVec))
+			e2eError(fmt.Errorf("scored FlagBall did not respawn: ball=%p owner=%p carrier=%p start=%t flags=%v pos=%v velocity=%v", ball, ball.ObjOwner, update.LastCarrier, atStart, ball.Flags(), ball.PosVec, ball.VelVec))
 			return
 		}
-		e2eLog.Printf("FLAGBALL SCORED: ball=%p goal=%p player_score=%d team_score=%d owner=%p carrier=%p pos=%v frame=%d", ball, sc.objective.goal, noxServer.Players.Host().Lessons, sc.objective.team.Lessons, ball.ObjOwner, update.Carrier, ball.PosVec, noxServer.Frame())
+		e2eLog.Printf("FLAGBALL SCORED: ball=%p goal=%p player_score=%d team_score=%d owner=%p carrier=%p pos=%v frame=%d", ball, sc.objective.goal, noxServer.Players.Host().Lessons, sc.objective.team.Lessons, ball.ObjOwner, update.LastCarrier, ball.PosVec, noxServer.Frame())
 	})
 }
 

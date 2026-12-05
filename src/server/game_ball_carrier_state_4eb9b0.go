@@ -1,39 +1,38 @@
 package server
 
-type gameBallCarrierStateHooks4EB9B0[O comparable, D any] struct {
-	loadUpdateData func(O) D
-	findPlayer     func(O) O
-	loadClassLow   func(O) uint8
-	storeCarrier   func(D, O)
-	loadTeamID     func(O) uint8
-	storeTeamID    func(D, uint32)
-	loadFrame      func() uint32
-	storeFrame     func(D, uint32)
+import "github.com/opennox/libs/object"
+
+type gameBallCarrierRecordHooks4EB9B0[O comparable, D any] struct {
+	loadUpdateData   func(O) D
+	findPlayer       func(O) O
+	loadClassLow     func(O) uint8
+	storeLastCarrier func(D, O)
+	loadTeamID       func(O) uint8
+	storeTeamID      func(D, uint32)
+	loadFrame        func() uint32
+	storeFrame       func(D, uint32)
 }
 
-// gameBallCarrierState4EB9B0 preserves GAME.EXE 004EB9B0. The ball's
-// UpdateData pointer is cached before the target is examined. A nil target,
-// failed owner-chain lookup, or non-Player result clears only the carrier and
-// zero-extended team fields, retaining the previous frame. The non-Player
-// terminal result is still returned. Success stores the carrier before reading
-// its live team ID, then reads and stores the current frame.
-func gameBallCarrierState4EB9B0[O comparable, D any](
-	ball, target O,
-	hooks gameBallCarrierStateHooks4EB9B0[O, D],
+// GAME.EXE 004EB9B0 (PE32 file offset 0xEB9B0) records the player resolved
+// from a candidate's owner chain. A failed lookup clears the carrier and team
+// while retaining the previous frame. The return value is the lookup result.
+func recordGameBallCarrier_4EB9B0[O comparable, D any](
+	ball, candidate O,
+	hooks gameBallCarrierRecordHooks4EB9B0[O, D],
 ) O {
-	data := hooks.loadUpdateData(ball)
+	update := hooks.loadUpdateData(ball)
 	var zero O
-	result := target
-	if target != zero {
-		result = hooks.findPlayer(target)
-		if result != zero && hooks.loadClassLow(result)&0x4 != 0 {
-			hooks.storeCarrier(data, result)
-			hooks.storeTeamID(data, uint32(hooks.loadTeamID(result)))
-			hooks.storeFrame(data, hooks.loadFrame())
-			return result
+	resolvedCarrier := candidate
+	if candidate != zero {
+		resolvedCarrier = hooks.findPlayer(candidate)
+		if resolvedCarrier != zero && hooks.loadClassLow(resolvedCarrier)&uint8(object.ClassPlayer) != 0 {
+			hooks.storeLastCarrier(update, resolvedCarrier)
+			hooks.storeTeamID(update, uint32(hooks.loadTeamID(resolvedCarrier)))
+			hooks.storeFrame(update, hooks.loadFrame())
+			return resolvedCarrier
 		}
 	}
-	hooks.storeCarrier(data, zero)
-	hooks.storeTeamID(data, 0)
-	return result
+	hooks.storeLastCarrier(update, zero)
+	hooks.storeTeamID(update, 0)
+	return resolvedCarrier
 }

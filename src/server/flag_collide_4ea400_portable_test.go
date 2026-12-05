@@ -27,11 +27,11 @@ func TestFlagCollidePortableContract4EA400(t *testing.T) {
 				t.Fatalf("CTF args = %d/%d/%d", source, target, collision)
 			}
 		},
-		loadGameBallCache: func() uint32 { t.Fatal("CTF read FlagBall cache"); return 0 },
-		lookupGameBall:    func(string) uint32 { t.Fatal("CTF looked up GameBall"); return 0 },
-		storeGameBall:     func(uint32) { t.Fatal("CTF stored GameBall") },
-		loadTypeInd:       func(int) uint16 { t.Fatal("CTF read TypeInd"); return 0 },
-		pickupGameBall:    func(int, int, int) { t.Fatal("CTF called FlagBall") },
+		loadGameBallCache:           func() uint32 { t.Fatal("CTF read FlagBall cache"); return 0 },
+		lookupGameBall:              func(string) uint32 { t.Fatal("CTF looked up GameBall"); return 0 },
+		storeGameBall:               func(uint32) { t.Fatal("CTF stored GameBall") },
+		loadTypeInd:                 func(int) uint16 { t.Fatal("CTF read TypeInd"); return 0 },
+		handleFlagBallGoalCollision: func(int, int, int) { t.Fatal("CTF called FlagBall") },
 	})
 	want := []string{"flags", "mode", "class", "ctf"}
 	if len(events) != len(want) {

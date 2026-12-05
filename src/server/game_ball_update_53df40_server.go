@@ -44,8 +44,8 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 		storeDrag: func(obj *Object, bits uint32) {
 			obj.LinearDrag = math.Float32frombits(bits)
 		},
-		loadCarrier: func(update *GameBallUpdateData4EA800) *Object {
-			return update.Carrier
+		loadLastCarrier: func(update *GameBallUpdateData4EA800) *Object {
+			return update.LastCarrier
 		},
 		loadFlagsLow: func(obj *Object) uint8 {
 			return uint8(obj.ObjFlags)
@@ -53,20 +53,20 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 		carrierState: deps.carrierState,
 		changeTeam:   deps.changeTeam,
 		ballStatus:   deps.ballStatus,
-		loadTicks:    deps.ticks,
-		loadUpdateTicks: func(update *GameBallUpdateData4EA800) uint64 {
-			return update.Ticks
+		loadMillis:   deps.ticks,
+		loadLastActiveMillis: func(update *GameBallUpdateData4EA800) uint64 {
+			return update.LastActiveMillis
 		},
 		resetBall: deps.resetBall,
 		loadOwner: func(obj *Object) *Object {
 			return obj.ObjOwner
 		},
 		loadFrame: deps.frame,
-		loadCarrierFrame: func(update *GameBallUpdateData4EA800) uint32 {
-			return update.CarrierFrame
+		loadLastCarrierFrame: func(update *GameBallUpdateData4EA800) uint32 {
+			return update.LastCarrierFrame
 		},
-		loadPossessionDuration: func(update *GameBallUpdateData4EA800) uint32 {
-			return update.PossessionDuration
+		loadPossessionLimitFrames: func(update *GameBallUpdateData4EA800) uint32 {
+			return update.PossessionLimitFrames
 		},
 		loadFlags: func(obj *Object) uint32 {
 			return uint32(obj.ObjFlags)
@@ -74,8 +74,8 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 		storeFlags: func(obj *Object, flags uint32) {
 			obj.ObjFlags = object.Flags(flags)
 		},
-		storeUpdateTicks: func(update *GameBallUpdateData4EA800, ticks uint64) {
-			update.Ticks = ticks
+		storeLastActiveMillis: func(update *GameBallUpdateData4EA800, ticks uint64) {
+			update.LastActiveMillis = ticks
 		},
 		clearOwner: deps.clearOwner,
 		loadRadius: func(obj *Object) float32 {
@@ -102,7 +102,7 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 			return deps.trace(from, to, MapTraceFlags(flags))
 		},
 		move: deps.move,
-		storeObj130: func(obj, value *Object) {
+		storeDamageSource: func(obj, value *Object) {
 			obj.DamageSource = value
 		},
 		randomInt:  deps.randomInt,
@@ -114,11 +114,11 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 		loadVelocityY: func(obj *Object) float32 {
 			return obj.VelVec.Y
 		},
-		loadResetVelocity: func(update *GameBallUpdateData4EA800) float32 {
-			return update.ResetVelocity
+		loadCarrierClearSpeed: func(update *GameBallUpdateData4EA800) float32 {
+			return update.CarrierClearSpeed
 		},
-		storeCarrier: func(update *GameBallUpdateData4EA800, carrier *Object) {
-			update.Carrier = carrier
+		storeLastCarrier: func(update *GameBallUpdateData4EA800, carrier *Object) {
+			update.LastCarrier = carrier
 		},
 	})
 }
@@ -133,7 +133,7 @@ func gameBallUpdateServerDeps53DF40(
 			runtime.ResetBall(ball)
 		},
 		carrierState: func(ball, carrier *Object) {
-			s.GameBallCarrierState4EB9B0(ball, carrier)
+			s.RecordGameBallCarrier_4EB9B0(ball, carrier)
 		},
 		changeTeam: func(ball *Object) {
 			runtime.ChangeTeam(ball.TeamPtr(), ball.NetCode)

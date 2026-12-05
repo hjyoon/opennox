@@ -70,7 +70,7 @@ func TestHomeBaseCollide4EBB80NativeLayout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"ObjectTeam size", unsafe.Sizeof(ObjectTeam{}), 8},
 		{"ObjectTeam.ID", unsafe.Offsetof(ObjectTeam{}.ID), 4},
-		{"GameBallUpdateData.Carrier", unsafe.Offsetof(GameBallUpdateData4EA800{}.Carrier), 0},
+		{"GameBallUpdateData.LastCarrier", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrier), 0},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Team size", unsafe.Sizeof(Team{}), wantTeamSize},
 		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), 52},
@@ -92,7 +92,7 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 		TeamVal:    ObjectTeam{ID: 8},
 		UpdateData: unsafe.Pointer(playerUpdate),
 	}
-	ballUpdate := &GameBallUpdateData4EA800{Carrier: carrier}
+	ballUpdate := &GameBallUpdateData4EA800{LastCarrier: carrier}
 	ball := &Object{
 		TypeInd:       0x2222,
 		PosVec:        types.Ptf(10, 20),

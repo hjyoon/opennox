@@ -134,9 +134,9 @@ type serverObjTypes struct {
 
 		// GAME.EXE keeps these collision-local caches separate from the
 		// general GameBallID cache used by unitIsGameBall_4E7C30.
-		flagCollideGameBall uint32
-		flagPickupGameBall  uint32
-		flagPickupBallStart uint32
+		flagCollideGameBall            uint32
+		flagGoalGameBallType_75328C    uint32 // GAME.EXE 004EA800 reads this cache and 004EA819 fills it.
+		flagGoalStartMarkerType_753288 uint32 // GAME.EXE 004EA994 reads this cache and 004EA9A9 fills it.
 
 		// GAME.EXE 00537770 owns three consecutive fixed-width fist caches
 		// at 0x5D4594+2488624. Only a zero SmallFist cache initializes all

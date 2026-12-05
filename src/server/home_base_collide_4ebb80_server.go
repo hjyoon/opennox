@@ -57,7 +57,7 @@ func homeBaseCollideNative4EBB80(
 				return (*GameBallUpdateData4EA800)(obj.UpdateData)
 			},
 			loadCarrier: func(update *GameBallUpdateData4EA800) *Object {
-				return update.Carrier
+				return update.LastCarrier
 			},
 			hasTeam: func(obj *Object) bool {
 				return obj.TeamVal.Has()

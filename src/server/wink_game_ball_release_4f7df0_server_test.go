@@ -142,8 +142,8 @@ func TestReleaseHeldGameBallServer4F7DF0BindsServicesAndDedicatedCache(t *testin
 	}
 	s.Types.fast.ball = 11
 	s.Types.fast.flagCollideGameBall = 22
-	s.Types.fast.flagPickupGameBall = 33
-	s.Types.fast.flagPickupBallStart = 44
+	s.Types.fast.flagGoalGameBallType_75328C = 33
+	s.Types.fast.flagGoalStartMarkerType_753288 = 44
 
 	ball := &Object{TypeInd: 0x2468, ObjFlags: object.Flags(0xffffffff)}
 	wrong := &Object{TypeInd: 9, OwnedNext: ball}
@@ -173,10 +173,10 @@ func TestReleaseHeldGameBallServer4F7DF0BindsServicesAndDedicatedCache(t *testin
 		t.Fatalf("wink cache = %#x, want 0x2468", s.Types.fast.gameBallReleaseType_7535FC)
 	}
 	if s.Types.fast.ball != 11 || s.Types.fast.flagCollideGameBall != 22 ||
-		s.Types.fast.flagPickupGameBall != 33 || s.Types.fast.flagPickupBallStart != 44 {
+		s.Types.fast.flagGoalGameBallType_75328C != 33 || s.Types.fast.flagGoalStartMarkerType_753288 != 44 {
 		t.Fatalf("unrelated caches changed: common=%d router=%d pickup=%d start=%d",
 			s.Types.fast.ball, s.Types.fast.flagCollideGameBall,
-			s.Types.fast.flagPickupGameBall, s.Types.fast.flagPickupBallStart)
+			s.Types.fast.flagGoalGameBallType_75328C, s.Types.fast.flagGoalStartMarkerType_753288)
 	}
 	if player.OwnedFirst != wrong || wrong.OwnedNext != nil || ball.ObjOwner != nil {
 		t.Fatalf("owned list = head:%p next:%p owner:%p", player.OwnedFirst, wrong.OwnedNext, ball.ObjOwner)

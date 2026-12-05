@@ -13,15 +13,15 @@ type flagCollideTestObject4EA400 struct {
 
 func defaultFlagCollideHooks4EA400() flagCollideHooks4EA400[*flagCollideTestObject4EA400, *uint32] {
 	return flagCollideHooks4EA400[*flagCollideTestObject4EA400, *uint32]{
-		loadFlags:         func(obj *flagCollideTestObject4EA400) uint32 { return obj.flags },
-		hasGameFlag:       func(uint32) int32 { return 0 },
-		loadGameBallCache: func() uint32 { return 0 },
-		lookupGameBall:    func(string) uint32 { return 0 },
-		storeGameBall:     func(uint32) {},
-		loadTypeInd:       func(obj *flagCollideTestObject4EA400) uint16 { return obj.typeInd },
-		loadClassLow:      func(obj *flagCollideTestObject4EA400) uint8 { return obj.class },
-		pickupCTF:         func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {},
-		pickupGameBall:    func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {},
+		loadFlags:                   func(obj *flagCollideTestObject4EA400) uint32 { return obj.flags },
+		hasGameFlag:                 func(uint32) int32 { return 0 },
+		loadGameBallCache:           func() uint32 { return 0 },
+		lookupGameBall:              func(string) uint32 { return 0 },
+		storeGameBall:               func(uint32) {},
+		loadTypeInd:                 func(obj *flagCollideTestObject4EA400) uint16 { return obj.typeInd },
+		loadClassLow:                func(obj *flagCollideTestObject4EA400) uint8 { return obj.class },
+		pickupCTF:                   func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {},
+		handleFlagBallGoalCollision: func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {},
 	}
 }
 
@@ -139,7 +139,7 @@ func TestFlagCollide4EA400FlagBallCacheLookupPrecedesLiveType(t *testing.T) {
 		t.Fatal("matching type loaded class")
 		return 0
 	}
-	hooks.pickupGameBall = func(gotSource, gotTarget *flagCollideTestObject4EA400, gotCollision *uint32) {
+	hooks.handleFlagBallGoalCollision = func(gotSource, gotTarget *flagCollideTestObject4EA400, gotCollision *uint32) {
 		events = append(events, "ball")
 		if gotSource != source || gotTarget != target || gotCollision != &collision {
 			t.Fatal("FlagBall did not receive the original arguments")
@@ -169,7 +169,7 @@ func TestFlagCollide4EA400FlagBallMismatchChecksLivePlayerClass(t *testing.T) {
 		return obj.class
 	}
 	called := false
-	hooks.pickupGameBall = func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {
+	hooks.handleFlagBallGoalCollision = func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {
 		called = true
 	}
 	flagCollide4EA400(nil, target, nil, hooks)
@@ -192,7 +192,7 @@ func TestFlagCollide4EA400ZeroLookupMatchesZeroType(t *testing.T) {
 		return 0
 	}
 	called := false
-	hooks.pickupGameBall = func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {
+	hooks.handleFlagBallGoalCollision = func(*flagCollideTestObject4EA400, *flagCollideTestObject4EA400, *uint32) {
 		called = true
 	}
 	flagCollide4EA400(nil, target, nil, hooks)

@@ -99,7 +99,7 @@ func (f *ballCollideTestFixture4EBA00) hooks() ballCollideHooks4EBA00[
 			f.event("find-team:%#x=%s", id, ballCollideTeamName4EBA00(team))
 			return team
 		},
-		loadCarrier: func(data *ballCollideTestData4EBA00) *ballCollideTestObject4EBA00 {
+		loadLastCarrier: func(data *ballCollideTestData4EBA00) *ballCollideTestObject4EBA00 {
 			if data == nil {
 				f.event("carrier:nil")
 				panic("nil Ball update-data carrier")
@@ -120,7 +120,7 @@ func (f *ballCollideTestFixture4EBA00) hooks() ballCollideHooks4EBA00[
 			f.event("frame:%d=%#x", f.frameReads, frame)
 			return frame
 		},
-		loadFeedbackFrame: func() uint32 {
+		loadDeniedMessageFrame: func() uint32 {
 			f.event("feedback=%#x", f.feedback)
 			return f.feedback
 		},
@@ -130,7 +130,7 @@ func (f *ballCollideTestFixture4EBA00) hooks() ballCollideHooks4EBA00[
 				f.onMessage()
 			}
 		},
-		storeFeedback: func(frame uint32) {
+		storeDeniedMessageFrame: func(frame uint32) {
 			f.event("store-feedback=%#x", frame)
 			f.feedback = frame
 		},
@@ -194,7 +194,7 @@ func (f *ballCollideTestFixture4EBA00) hooks() ballCollideHooks4EBA00[
 				f.onCreateTeam()
 			}
 		},
-		loadTeamKind: func(team *ballCollideTestTeam4EBA00) uint8 {
+		loadTeamColor: func(team *ballCollideTestTeam4EBA00) uint8 {
 			f.event("team-kind:%s=%#x", ballCollideTeamName4EBA00(team), team.kind)
 			return team.kind
 		},

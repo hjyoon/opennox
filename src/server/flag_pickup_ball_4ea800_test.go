@@ -5,53 +5,53 @@ import (
 	"testing"
 )
 
-func defaultFlagPickupBallHooks4EA800() flagPickupBallHooks4EA800[int, int, int, int] {
-	return flagPickupBallHooks4EA800[int, int, int, int]{
-		loadBallCache:    func() uint32 { return 1 },
-		lookupType:       func(string) uint32 { return 0 },
-		storeBallCache:   func(uint32) {},
-		loadClassLow:     func(int) uint8 { return 0 },
-		unitIsGameBall:   func(int) int32 { return 0 },
-		firstOwned:       func(int) int { return 0 },
-		nextOwned:        func(int) int { return 0 },
-		loadTypeInd:      func(int) uint16 { return 0 },
-		loadUpdate:       func(int) int { return 0 },
-		loadCarrier:      func(int) int { return 0 },
-		loadFlagsLow:     func(int) uint8 { return 0 },
-		storeCarrier:     func(int, int) {},
-		loadTeamID:       func(int) uint8 { return 0 },
-		teamByID:         func(uint8) int { return 0 },
-		nextTeam:         func(int) int { return 0 },
-		firstTeam:        func() int { return 0 },
-		loadTeamIDValue:  func(int) uint8 { return 0 },
-		gameData:         func(uint32) uint16 { return 0 },
-		changeScore:      func(int, int32) {},
-		reportLesson:     func(int) {},
-		loadTeamScore:    func(int) int32 { return 0 },
-		changeTeamScore:  func(int, int32) {},
-		observerMode:     func() uint32 { return 0 },
-		playerFromUpdate: func(int) int { return 0 },
-		observerUpdate:   func(int, int) {},
-		audio:            func(uint32, int) {},
-		loadNetCode:      func(int) uint32 { return 0 },
-		informScore:      func(uint32, uint32, uint32) {},
-		pointFX:          func(uint32, int) {},
-		setGameFlags:     func(uint32) {},
-		flagBallWinner:   func(int) {},
-		loadStartCache:   func() uint32 { return 1 },
-		storeStartCache:  func(uint32) {},
-		firstObject:      func() int { return 0 },
-		nextObject:       func(int) int { return 0 },
-		randomInt:        func(int32, int32) int32 { return 0 },
-		clearOwner:       func(int) {},
-		dropBall:         func(int, int) {},
-		changeObjectTeam: func(int, uint32) {},
-		setHPMax:         func(int) {},
-		ticks:            func() uint64 { return 0 },
-		storeTicks:       func(int, uint64) {},
-		moveToMarker:     func(int, int) {},
-		ballStatus:       func(uint32, uint32) {},
-		clearMotion:      func(int) {},
+func defaultFlagPickupBallHooks4EA800() flagBallGoalHooks4EA800[int, int, int, int] {
+	return flagBallGoalHooks4EA800[int, int, int, int]{
+		loadBallCache:         func() uint32 { return 1 },
+		lookupType:            func(string) uint32 { return 0 },
+		storeBallCache:        func(uint32) {},
+		loadClassLow:          func(int) uint8 { return 0 },
+		unitIsGameBall:        func(int) int32 { return 0 },
+		firstOwned:            func(int) int { return 0 },
+		nextOwned:             func(int) int { return 0 },
+		loadTypeInd:           func(int) uint16 { return 0 },
+		loadUpdate:            func(int) int { return 0 },
+		loadLastCarrier:       func(int) int { return 0 },
+		loadFlagsLow:          func(int) uint8 { return 0 },
+		storeLastCarrier:      func(int, int) {},
+		loadTeamID:            func(int) uint8 { return 0 },
+		teamByID:              func(uint8) int { return 0 },
+		nextTeam:              func(int) int { return 0 },
+		firstTeam:             func() int { return 0 },
+		loadTeamIDValue:       func(int) uint8 { return 0 },
+		gameData:              func(uint32) uint16 { return 0 },
+		changeScore:           func(int, int32) {},
+		reportLesson:          func(int) {},
+		loadTeamScore:         func(int) int32 { return 0 },
+		changeTeamScore:       func(int, int32) {},
+		observerMode:          func() uint32 { return 0 },
+		playerFromUpdate:      func(int) int { return 0 },
+		observerUpdate:        func(int, int) {},
+		audio:                 func(uint32, int) {},
+		loadNetCode:           func(int) uint32 { return 0 },
+		informScore:           func(uint32, uint32, uint32) {},
+		pointFX:               func(uint32, int) {},
+		setGameFlags:          func(uint32) {},
+		flagBallWinner:        func(int) {},
+		loadStartCache:        func() uint32 { return 1 },
+		storeStartCache:       func(uint32) {},
+		firstObject:           func() int { return 0 },
+		nextObject:            func(int) int { return 0 },
+		randomInt:             func(int32, int32) int32 { return 0 },
+		clearOwner:            func(int) {},
+		recordCarrier:         func(int, int) {},
+		changeObjectTeam:      func(int, uint32) {},
+		setHPMax:              func(int) {},
+		ticks:                 func() uint64 { return 0 },
+		storeLastActiveMillis: func(int, uint64) {},
+		moveToMarker:          func(int, int) {},
+		ballStatus:            func(uint32, uint32) {},
+		clearMotion:           func(int) {},
 	}
 }
 
@@ -86,7 +86,7 @@ func TestFlagPickupBallResolve4EA800CachesZeroBeforePlayerGate(t *testing.T) {
 		events = append(events, "unit-is-ball")
 		return 0
 	}
-	if got := flagPickupBallResolve4EA800(2, hooks); got != 0 {
+	if got := resolveFlagBallAtGoal_4EA800(2, hooks); got != 0 {
 		t.Fatalf("resolved object = %d", got)
 	}
 	want := []string{"cache", "lookup", "store", "class", "unit-is-ball"}
@@ -133,7 +133,7 @@ func TestFlagPickupBallResolve4EA800ReloadsCacheForEachOwnedObject(t *testing.T)
 		cache = 9
 		return 4
 	}
-	if got := flagPickupBallResolve4EA800(2, hooks); got != 4 {
+	if got := resolveFlagBallAtGoal_4EA800(2, hooks); got != 4 {
 		t.Fatalf("resolved object = %d", got)
 	}
 	if cacheLoads != 3 {
@@ -167,7 +167,7 @@ func TestFlagPickupBallScore4EA800ReloadsCarrierFieldsAndFindsWinner(t *testing.
 		return 111
 	}
 	carrierLoads := 0
-	hooks.loadCarrier = func(update int) int {
+	hooks.loadLastCarrier = func(update int) int {
 		carrierLoads++
 		events = append(events, map[int]string{1: "carrier-first", 2: "carrier-reload"}[carrierLoads])
 		if update != 100 {
@@ -180,9 +180,9 @@ func TestFlagPickupBallScore4EA800ReloadsCarrierFieldsAndFindsWinner(t *testing.
 		if obj != 10 {
 			t.Fatalf("flag object = %d", obj)
 		}
-		return flagPickupBallInactiveCarrier4EA800
+		return flagBallGoalDestroyedCarrierFlag4EA800
 	}
-	hooks.storeCarrier = func(update, obj int) {
+	hooks.storeLastCarrier = func(update, obj int) {
 		events = append(events, "clear-carrier")
 		if update != 100 || obj != 0 {
 			t.Fatalf("store carrier = %d/%d", update, obj)
@@ -336,7 +336,7 @@ func TestFlagPickupBallScore4EA800ReloadsCarrierFieldsAndFindsWinner(t *testing.
 		}
 	}
 
-	if !flagPickupBallScore4EA800(1, 2, hooks) {
+	if !awardFlagBallGoal_4EA874(1, 2, hooks) {
 		t.Fatal("scoring branch did not reach respawn tail")
 	}
 	want := []string{
@@ -358,7 +358,7 @@ func TestFlagPickupBallScore4EA800SelectsTeamBeforeNilCarrierReturn(t *testing.T
 	events := make([]string, 0, 8)
 	hooks := defaultFlagPickupBallHooks4EA800()
 	hooks.loadUpdate = func(int) int { events = append(events, "update"); return 100 }
-	hooks.loadCarrier = func(int) int { events = append(events, "carrier"); return 0 }
+	hooks.loadLastCarrier = func(int) int { events = append(events, "carrier"); return 0 }
 	hooks.loadTeamID = func(int) uint8 { events = append(events, "team-id"); return 4 }
 	hooks.teamByID = func(uint8) int { events = append(events, "team-by-id"); return 20 }
 	hooks.nextTeam = func(int) int { events = append(events, "next-team"); return 21 }
@@ -370,7 +370,7 @@ func TestFlagPickupBallScore4EA800SelectsTeamBeforeNilCarrierReturn(t *testing.T
 		t.Fatal("nil carrier reached score effects")
 		return 0
 	}
-	if flagPickupBallScore4EA800(1, 2, hooks) {
+	if awardFlagBallGoal_4EA874(1, 2, hooks) {
 		t.Fatal("nil carrier reached respawn tail")
 	}
 	want := []string{"update", "carrier", "team-id", "team-by-id", "next-team", "carrier"}
@@ -436,7 +436,7 @@ func TestFlagPickupBallRespawn4EA800CountsSelectsAndPlacesWithLiveCaches(t *test
 	hooks.clearOwner = func(obj int) {
 		events = append(events, "clear-owner")
 	}
-	hooks.dropBall = func(obj, owner int) {
+	hooks.recordCarrier = func(obj, owner int) {
 		events = append(events, "drop-ball")
 		if obj != 9 || owner != 0 {
 			t.Fatalf("drop = %d/%d", obj, owner)
@@ -460,7 +460,7 @@ func TestFlagPickupBallRespawn4EA800CountsSelectsAndPlacesWithLiveCaches(t *test
 		events = append(events, "ticks")
 		return 0x1122334455667788
 	}
-	hooks.storeTicks = func(update int, ticks uint64) {
+	hooks.storeLastActiveMillis = func(update int, ticks uint64) {
 		events = append(events, "store-ticks")
 		if update != 900 || ticks != 0x1122334455667788 {
 			t.Fatalf("ticks = %d/%#x", update, ticks)
@@ -488,7 +488,7 @@ func TestFlagPickupBallRespawn4EA800CountsSelectsAndPlacesWithLiveCaches(t *test
 		events = append(events, "clear-motion")
 	}
 
-	flagPickupBallRespawn4EA800(9, hooks)
+	returnScoredGameBall_4EA994(9, hooks)
 	want := []string{
 		"cache-initial", "lookup-start", "store-start", "first-count",
 		"cache-count", "type-count-1", "next-count-1",
@@ -527,7 +527,7 @@ func TestFlagPickupBallRespawn4EA800CallsRandomForZeroMarkers(t *testing.T) {
 		return 0
 	}
 	hooks.clearOwner = func(int) { t.Fatal("zero marker count placed ball") }
-	flagPickupBallRespawn4EA800(9, hooks)
+	returnScoredGameBall_4EA994(9, hooks)
 	want := []string{"cache", "first-count", "random", "first-select"}
 	if !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
@@ -540,7 +540,7 @@ func TestFlagPickupBall4EA800DoesNotRespawnAfterCarrierDisappears(t *testing.T) 
 	hooks.loadBallCache = func() uint32 { events = append(events, "ball-cache"); return 7 }
 	hooks.loadClassLow = func(int) uint8 { events = append(events, "class"); return 0 }
 	hooks.loadUpdate = func(int) int { events = append(events, "update"); return 100 }
-	hooks.loadCarrier = func(int) int { events = append(events, "carrier"); return 0 }
+	hooks.loadLastCarrier = func(int) int { events = append(events, "carrier"); return 0 }
 	hooks.loadTeamID = func(int) uint8 { events = append(events, "source-team"); return 3 }
 	hooks.teamByID = func(uint8) int { events = append(events, "team-by-id"); return 20 }
 	hooks.nextTeam = func(int) int { events = append(events, "next-team"); return 21 }
@@ -548,7 +548,7 @@ func TestFlagPickupBall4EA800DoesNotRespawnAfterCarrierDisappears(t *testing.T) 
 		t.Fatal("nil carrier reached respawn")
 		return 0
 	}
-	flagPickupBall4EA800(1, 2, struct{ untouched uint32 }{untouched: 0xdeadbeef}, hooks)
+	handleFlagBallGoalCollision_4EA800(1, 2, struct{ untouched uint32 }{untouched: 0xdeadbeef}, hooks)
 	want := []string{
 		"ball-cache", "class", "update", "carrier", "source-team", "team-by-id", "next-team", "carrier",
 	}

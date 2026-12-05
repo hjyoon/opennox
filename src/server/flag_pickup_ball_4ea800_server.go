@@ -10,37 +10,36 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-// GameBallUpdateData4EA800 is the complete native-width GameBall update
-// record. GAME.EXE registers 32 bytes under ABI32. ABI64 expands the carrier
-// pointer and aligns the tick counter, producing a 40-byte record while all
-// fixed-width fields retain their order and meaning.
+// GameBallUpdateData4EA800 is the BallUpdate record read through PE32 Object
+// +0x2EC at 004EA874 and 0053DF49. It occupies 32 bytes in PE32 and 40 bytes
+// on 64-bit hosts.
 type GameBallUpdateData4EA800 struct {
-	Carrier            *Object
-	TeamID             uint32
-	Ticks              uint64
-	CarrierFrame       uint32
-	PossessionDuration uint32
-	ResetVelocity      float32
-	Reserved           uint32
+	LastCarrier           *Object // PE32 +0x00. Recorded at 004EB9D8 and used for goal credit at 004EA8B1.
+	LastCarrierTeamID     uint32  // PE32 +0x04. Zero-extended team ID written at 004EB9DD.
+	LastActiveMillis      uint64  // PE32 +0x08. Written on reset at 0041800B/13, on scoring at 004EAA5B/60 and while held at 0053E09B/9E.
+	LastCarrierFrame      uint32  // PE32 +0x10. Written at 004EB9E6 and read at 0053DFCA for the possession limit.
+	PossessionLimitFrames uint32  // PE32 +0x14. FlagballPossDuration, initialized at 00418028.
+	CarrierClearSpeed     float32 // PE32 +0x18. FlagballResetVel, read at 0053E168 to clear the last carrier of an unheld ball.
+	Reserved              uint32  // PE32 +0x1C.
 }
 
 const gameBallUpdateNativeWord4EA800 = unsafe.Sizeof(uintptr(0))
 
 var (
 	_ = [1]struct{}{}[24+2*gameBallUpdateNativeWord4EA800-unsafe.Sizeof(GameBallUpdateData4EA800{})]
-	_ = [1]struct{}{}[0-unsafe.Offsetof(GameBallUpdateData4EA800{}.Carrier)]
-	_ = [1]struct{}{}[gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.TeamID)]
-	_ = [1]struct{}{}[2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.Ticks)]
-	_ = [1]struct{}{}[8+2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.CarrierFrame)]
-	_ = [1]struct{}{}[12+2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.PossessionDuration)]
-	_ = [1]struct{}{}[16+2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.ResetVelocity)]
+	_ = [1]struct{}{}[0-unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrier)]
+	_ = [1]struct{}{}[gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrierTeamID)]
+	_ = [1]struct{}{}[2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.LastActiveMillis)]
+	_ = [1]struct{}{}[8+2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrierFrame)]
+	_ = [1]struct{}{}[12+2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.PossessionLimitFrames)]
+	_ = [1]struct{}{}[16+2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.CarrierClearSpeed)]
 	_ = [1]struct{}{}[20+2*gameBallUpdateNativeWord4EA800-unsafe.Offsetof(GameBallUpdateData4EA800{}.Reserved)]
 )
 
-// FlagPickupBallRuntime4EA800 supplies effects that are still owned by the
+// FlagBallGoalRuntime4EA800 supplies effects that are still owned by the
 // legacy/root runtime. Object, update-data, Player, Team, list and vector fields
 // stay native-width inside the server adapter.
-type FlagPickupBallRuntime4EA800 struct {
+type FlagBallGoalRuntime4EA800 struct {
 	GameData         func(uint32) uint16
 	ObserverMode     func() uint32
 	ObserverUpdate   func(*Player, *Player)
@@ -53,7 +52,7 @@ type FlagPickupBallRuntime4EA800 struct {
 	BallStatus       func(uint8, uint16) int32
 }
 
-type flagPickupBallNativeDeps4EA800 struct {
+type flagBallGoalNativeDeps4EA800 struct {
 	loadBallCache    func() uint32
 	lookupType       func(string) uint32
 	storeBallCache   func(uint32)
@@ -77,7 +76,7 @@ type flagPickupBallNativeDeps4EA800 struct {
 	nextObject       func(*Object) *Object
 	randomInt        func(int32, int32) int32
 	clearOwner       func(*Object)
-	dropBall         func(*Object, *Object)
+	recordCarrier    func(*Object, *Object)
 	changeObjectTeam func(*ObjectTeam, uint32)
 	setHPMax         func(*Object)
 	ticks            func() uint64
@@ -85,13 +84,13 @@ type flagPickupBallNativeDeps4EA800 struct {
 	ballStatus       func(uint8, uint16) int32
 }
 
-func flagPickupBallNative4EA800(
+func handleFlagBallGoalCollisionNative_4EA800(
 	source, target *Object,
 	collision *types.Pointf,
-	deps flagPickupBallNativeDeps4EA800,
+	deps flagBallGoalNativeDeps4EA800,
 ) {
-	flagPickupBall4EA800(source, target, collision,
-		flagPickupBallHooks4EA800[*Object, unsafe.Pointer, *Team, *Player]{
+	handleFlagBallGoalCollision_4EA800(source, target, collision,
+		flagBallGoalHooks4EA800[*Object, unsafe.Pointer, *Team, *Player]{
 			loadBallCache:  deps.loadBallCache,
 			lookupType:     deps.lookupType,
 			storeBallCache: deps.storeBallCache,
@@ -111,14 +110,14 @@ func flagPickupBallNative4EA800(
 			loadUpdate: func(obj *Object) unsafe.Pointer {
 				return obj.UpdateData
 			},
-			loadCarrier: func(update unsafe.Pointer) *Object {
-				return (*GameBallUpdateData4EA800)(update).Carrier
+			loadLastCarrier: func(update unsafe.Pointer) *Object {
+				return (*GameBallUpdateData4EA800)(update).LastCarrier
 			},
 			loadFlagsLow: func(obj *Object) uint8 {
 				return uint8(obj.ObjFlags)
 			},
-			storeCarrier: func(update unsafe.Pointer, carrier *Object) {
-				(*GameBallUpdateData4EA800)(update).Carrier = carrier
+			storeLastCarrier: func(update unsafe.Pointer, carrier *Object) {
+				(*GameBallUpdateData4EA800)(update).LastCarrier = carrier
 			},
 			loadTeamID: func(obj *Object) uint8 {
 				return uint8(obj.TeamVal.ID)
@@ -160,14 +159,14 @@ func flagPickupBallNative4EA800(
 			nextObject:      deps.nextObject,
 			randomInt:       deps.randomInt,
 			clearOwner:      deps.clearOwner,
-			dropBall:        deps.dropBall,
+			recordCarrier:   deps.recordCarrier,
 			changeObjectTeam: func(obj *Object, netCode uint32) {
 				deps.changeObjectTeam(&obj.TeamVal, netCode)
 			},
 			setHPMax: deps.setHPMax,
 			ticks:    deps.ticks,
-			storeTicks: func(update unsafe.Pointer, ticks uint64) {
-				(*GameBallUpdateData4EA800)(update).Ticks = ticks
+			storeLastActiveMillis: func(update unsafe.Pointer, ticks uint64) {
+				(*GameBallUpdateData4EA800)(update).LastActiveMillis = ticks
 			},
 			moveToMarker: func(ball, marker *Object) {
 				deps.moveTo(ball, marker.PosVec)
@@ -209,19 +208,19 @@ func flagPickupBallSetHPMax4EE6F0(ball *Object) {
 	})
 }
 
-func flagPickupBallServerDeps4EA800(
+func flagBallGoalServerDeps4EA800(
 	s *Server,
-	runtime FlagPickupBallRuntime4EA800,
-) flagPickupBallNativeDeps4EA800 {
-	return flagPickupBallNativeDeps4EA800{
+	runtime FlagBallGoalRuntime4EA800,
+) flagBallGoalNativeDeps4EA800 {
+	return flagBallGoalNativeDeps4EA800{
 		loadBallCache: func() uint32 {
-			return s.Types.fast.flagPickupGameBall
+			return s.Types.fast.flagGoalGameBallType_75328C
 		},
 		lookupType: func(name string) uint32 {
 			return uint32(s.Types.IndByID(name))
 		},
 		storeBallCache: func(ind uint32) {
-			s.Types.fast.flagPickupGameBall = ind
+			s.Types.fast.flagGoalGameBallType_75328C = ind
 		},
 		unitIsGameBall: func(owner *Object) int32 {
 			return flagPickupBallUnitIsGameBall4EA800(s, owner)
@@ -248,10 +247,10 @@ func flagPickupBallServerDeps4EA800(
 		setGameFlags:   runtime.SetGameFlags,
 		flagBallWinner: runtime.FlagBallWinner,
 		loadStartCache: func() uint32 {
-			return s.Types.fast.flagPickupBallStart
+			return s.Types.fast.flagGoalStartMarkerType_753288
 		},
 		storeStartCache: func(ind uint32) {
-			s.Types.fast.flagPickupBallStart = ind
+			s.Types.fast.flagGoalStartMarkerType_753288 = ind
 		},
 		firstObject: s.Objs.First,
 		nextObject: func(obj *Object) *Object {
@@ -261,8 +260,8 @@ func flagPickupBallServerDeps4EA800(
 			return int32(s.Rand.Logic.IntClamp(int(minimum), int(maximum)))
 		},
 		clearOwner: s.ObjClearOwner,
-		dropBall: func(ball, target *Object) {
-			s.GameBallCarrierState4EB9B0(ball, target)
+		recordCarrier: func(ball, target *Object) {
+			s.RecordGameBallCarrier_4EB9B0(ball, target)
 		},
 		changeObjectTeam: runtime.ChangeObjectTeam,
 		setHPMax:         flagPickupBallSetHPMax4EE6F0,
@@ -272,14 +271,12 @@ func flagPickupBallServerDeps4EA800(
 	}
 }
 
-// FlagPickupBall4EA800 runs the native-width FlagBall scoring and respawn
-// handler. It is reached through the shared typed legacy router together with
-// the sibling CTF handler, so no architecture can fall back into the old
-// integer-address implementation.
-func (s *Server) FlagPickupBall4EA800(
-	source, target *Object,
+// HandleFlagBallGoalCollision_4EA800 awards a FlagBall goal and returns the ball to a start marker.
+// GAME.EXE 004EA800 is at PE32 file offset 0xEA800.
+func (s *Server) HandleFlagBallGoalCollision_4EA800(
+	goal, collider *Object,
 	collision *types.Pointf,
-	runtime FlagPickupBallRuntime4EA800,
+	runtime FlagBallGoalRuntime4EA800,
 ) {
-	flagPickupBallNative4EA800(source, target, collision, flagPickupBallServerDeps4EA800(s, runtime))
+	handleFlagBallGoalCollisionNative_4EA800(goal, collider, collision, flagBallGoalServerDeps4EA800(s, runtime))
 }

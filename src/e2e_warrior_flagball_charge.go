@@ -54,12 +54,12 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 		})
 		sc.addWhen(1, label+" stock ball pickup", 180, func() bool {
 			return ball != nil && len(f.targets) == 1 && ball.ObjOwner == f.targets[0] &&
-				(*server.GameBallUpdateData4EA800)(ball.UpdateData).Carrier == f.targets[0]
+				(*server.GameBallUpdateData4EA800)(ball.UpdateData).LastCarrier == f.targets[0]
 		}, func() {
 			target := f.targets[0]
 			data := (*server.GameBallUpdateData4EA800)(ball.UpdateData)
 			if !ball.Flags().Has(object.FlagNoCollide) || !noxServer.Teams.ContainsObject(ball.TeamPtr(), target.TeamVal.ID) ||
-				data.TeamID != uint32(target.TeamVal.ID) || !playerDamageOwnsBallE2E(target, ball) {
+				data.LastCarrierTeamID != uint32(target.TeamVal.ID) || !playerDamageOwnsBallE2E(target, ball) {
 				e2eError(fmt.Errorf("FlagBall pickup failed owner/team/flags/carrier validation"))
 				return
 			}
@@ -77,7 +77,7 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 			f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			asObjectS(target).SetPos(f.targetOrigin)
 			target.VelVec, target.ForceVec, target.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-			e2eLog.Printf("FLAGBALL CHARGE CARRIED: attempt=%d ball=%p owner=%p carrier=%p team=%d HP=%d frame=%d invulnerable=%t host-pos=%v target-pos=%v", attempt, ball, ball.ObjOwner, data.Carrier, ball.TeamVal.ID, target.HealthData.Cur, noxServer.Frame(), target.HasEnchant(server.ENCHANT_INVULNERABLE), f.unit.PosVec, target.PosVec)
+			e2eLog.Printf("FLAGBALL CHARGE CARRIED: attempt=%d ball=%p owner=%p carrier=%p team=%d HP=%d frame=%d invulnerable=%t host-pos=%v target-pos=%v", attempt, ball, ball.ObjOwner, data.LastCarrier, ball.TeamVal.ID, target.HealthData.Cur, noxServer.Frame(), target.HasEnchant(server.ENCHANT_INVULNERABLE), f.unit.PosVec, target.PosVec)
 		})
 		// Wait out normal spawn protection; never remove it or inject expiry.
 		sc.addWhen(0, label+" wait for spawn protection", 1200, func() bool {
@@ -105,8 +105,8 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 				return false
 			}
 			data := (*server.GameBallUpdateData4EA800)(ball.UpdateData)
-			return data.Carrier == f.targets[0] && data.TeamID == uint32(f.targets[0].TeamVal.ID) &&
-				data.CarrierFrame >= f.startFrame && ball.TeamVal.ID == f.unit.TeamVal.ID && !ball.Flags().Has(object.FlagNoCollide)
+			return data.LastCarrier == f.targets[0] && data.LastCarrierTeamID == uint32(f.targets[0].TeamVal.ID) &&
+				data.LastCarrierFrame >= f.startFrame && ball.TeamVal.ID == f.unit.TeamVal.ID && !ball.Flags().Has(object.FlagNoCollide)
 		}, func() {
 			target := f.targets[0]
 			data := (*server.GameBallUpdateData4EA800)(ball.UpdateData)
@@ -114,8 +114,8 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 				e2eError(fmt.Errorf("dropped FlagBall retained owned-list/team link"))
 				return
 			}
-			droppedFrame = data.CarrierFrame
-			e2eLog.Printf("FLAGBALL CHARGE DROPPED: attempt=%d HP=%d->%d ball=%p owner=%p carrier=%p carrier-team=%d ball-team=%d carrier-frame=%d frame=%d force=%v velocity=%v", attempt, f.health, target.HealthData.Cur, ball, ball.ObjOwner, data.Carrier, data.TeamID, ball.TeamVal.ID, data.CarrierFrame, noxServer.Frame(), ball.ForceVec, ball.VelVec)
+			droppedFrame = data.LastCarrierFrame
+			e2eLog.Printf("FLAGBALL CHARGE DROPPED: attempt=%d HP=%d->%d ball=%p owner=%p carrier=%p carrier-team=%d ball-team=%d carrier-frame=%d frame=%d force=%v velocity=%v", attempt, f.health, target.HealthData.Cur, ball, ball.ObjOwner, data.LastCarrier, data.LastCarrierTeamID, ball.TeamVal.ID, data.LastCarrierFrame, noxServer.Frame(), ball.ForceVec, ball.VelVec)
 			// Clear the collision lane without changing the ball. The stock
 			// 45-frame previous-carrier gate and normal physics remain active.
 			asObjectS(target).SetPos(f.origin.Add(types.Ptf(0, 200)))

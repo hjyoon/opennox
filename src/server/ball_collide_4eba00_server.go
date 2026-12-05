@@ -12,29 +12,29 @@ import (
 // bodies remain separate restoration units. Object, Team, owned-list and
 // GameBall update-data pointers stay native-width across this boundary.
 type BallCollideRuntime4EBA00 struct {
-	TeamMemberCount   func(*Team) int32
-	LoadFeedbackFrame func() uint32
-	StoreFeedback     func(uint32)
-	ChangeTeam        func(*ObjectTeam, *Team, uint32, int32) int32
-	CreateTeam        func(TeamID, *ObjectTeam, int32, uint32, int32)
-	BallStatus        func(uint8, uint16) int32
-	BuffPurge         FlagPickupBuffPurgeRuntime4EA7A0
+	TeamMemberCount         func(*Team) int32
+	LoadDeniedMessageFrame  func() uint32
+	StoreDeniedMessageFrame func(uint32)
+	ChangeTeam              func(*ObjectTeam, *Team, uint32, int32) int32
+	CreateTeam              func(TeamID, *ObjectTeam, int32, uint32, int32)
+	BallStatus              func(uint8, uint16) int32
+	BuffPurge               FlagPickupBuffPurgeRuntime4EA7A0
 }
 
 type ballCollideNativeDeps4EBA00 struct {
-	teamByID        func(uint8) *Team
-	teamMemberCount func(*Team) int32
-	loadFrame       func() uint32
-	loadFeedback    func() uint32
-	priorityMessage func(*Object, string, int32)
-	storeFeedback   func(uint32)
-	audio           func(uint32, *Object)
-	setOwner        func(*Object, *Object)
-	changeTeam      func(*ObjectTeam, *Team, uint32, int32) int32
-	createTeam      func(TeamID, *ObjectTeam, int32, uint32, int32)
-	ballStatus      func(uint8, uint16) int32
-	carrierState    func(*Object, *Object) *Object
-	purgeBuffs      func(*Object)
+	teamByID                func(uint8) *Team
+	teamMemberCount         func(*Team) int32
+	loadFrame               func() uint32
+	loadDeniedMessageFrame  func() uint32
+	priorityMessage         func(*Object, string, int32)
+	storeDeniedMessageFrame func(uint32)
+	audio                   func(uint32, *Object)
+	setOwner                func(*Object, *Object)
+	changeTeam              func(*ObjectTeam, *Team, uint32, int32) int32
+	createTeam              func(TeamID, *ObjectTeam, int32, uint32, int32)
+	ballStatus              func(uint8, uint16) int32
+	carrierState            func(*Object, *Object) *Object
+	purgeBuffs              func(*Object)
 }
 
 func ballCollideNative4EBA00(
@@ -54,15 +54,15 @@ func ballCollideNative4EBA00(
 			return uint8(obj.TeamVal.ID)
 		},
 		findTeamByID: deps.teamByID,
-		loadCarrier: func(data *GameBallUpdateData4EA800) *Object {
-			return data.Carrier
+		loadLastCarrier: func(data *GameBallUpdateData4EA800) *Object {
+			return data.LastCarrier
 		},
-		teamMemberCount:   deps.teamMemberCount,
-		loadFrame:         deps.loadFrame,
-		loadFeedbackFrame: deps.loadFeedback,
-		priorityMessage:   deps.priorityMessage,
-		storeFeedback:     deps.storeFeedback,
-		audio:             deps.audio,
+		teamMemberCount:         deps.teamMemberCount,
+		loadFrame:               deps.loadFrame,
+		loadDeniedMessageFrame:  deps.loadDeniedMessageFrame,
+		priorityMessage:         deps.priorityMessage,
+		storeDeniedMessageFrame: deps.storeDeniedMessageFrame,
+		audio:                   deps.audio,
 		loadOwner: func(obj *Object) *Object {
 			return obj.ObjOwner
 		},
@@ -94,7 +94,7 @@ func ballCollideNative4EBA00(
 		createTeam: func(id uint8, obj *Object, active int32, netCode uint32, flags int32) {
 			deps.createTeam(TeamID(id), &obj.TeamVal, active, netCode, flags)
 		},
-		loadTeamKind: func(team *Team) uint8 {
+		loadTeamColor: func(team *Team) uint8 {
 			return uint8(team.ColorInd)
 		},
 		loadNetCode16: func(obj *Object) uint16 {
@@ -122,13 +122,13 @@ func ballCollideServerDeps4EBA00(
 		teamByID: func(id uint8) *Team {
 			return s.Teams.ByID(TeamID(id))
 		},
-		teamMemberCount: runtime.TeamMemberCount,
-		loadFrame:       s.Frame,
-		loadFeedback:    runtime.LoadFeedbackFrame,
+		teamMemberCount:        runtime.TeamMemberCount,
+		loadFrame:              s.Frame,
+		loadDeniedMessageFrame: runtime.LoadDeniedMessageFrame,
 		priorityMessage: func(obj *Object, message string, arg int32) {
 			s.NetPriMsgToPlayer(obj, strman.ID(message), byte(arg))
 		},
-		storeFeedback: runtime.StoreFeedback,
+		storeDeniedMessageFrame: runtime.StoreDeniedMessageFrame,
 		audio: func(id uint32, obj *Object) {
 			s.Audio.EventObj(sound.ID(id), obj, 0, 0)
 		},
@@ -137,7 +137,7 @@ func ballCollideServerDeps4EBA00(
 		createTeam: runtime.CreateTeam,
 		ballStatus: runtime.BallStatus,
 		carrierState: func(ball, target *Object) *Object {
-			return s.GameBallCarrierState4EB9B0(ball, target)
+			return s.RecordGameBallCarrier_4EB9B0(ball, target)
 		},
 		purgeBuffs: func(obj *Object) {
 			s.FlagPickupBuffPurge4EA7A0(obj, runtime.BuffPurge)

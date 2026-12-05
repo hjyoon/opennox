@@ -11,12 +11,12 @@ import (
 
 func defaultFlagCollideNativeDeps4EA400() flagCollideNativeDeps4EA400 {
 	return flagCollideNativeDeps4EA400{
-		hasGameFlag:       func(uint32) int32 { return 0 },
-		loadGameBallCache: func() uint32 { return 0 },
-		lookupGameBall:    func(string) uint32 { return 0 },
-		storeGameBall:     func(uint32) {},
-		pickupCTF:         func(*Object, *Object, *types.Pointf) {},
-		pickupGameBall:    func(*Object, *Object, *types.Pointf) {},
+		hasGameFlag:                 func(uint32) int32 { return 0 },
+		loadGameBallCache:           func() uint32 { return 0 },
+		lookupGameBall:              func(string) uint32 { return 0 },
+		storeGameBall:               func(uint32) {},
+		pickupCTF:                   func(*Object, *Object, *types.Pointf) {},
+		handleFlagBallGoalCollision: func(*Object, *Object, *types.Pointf) {},
 	}
 }
 
@@ -75,7 +75,7 @@ func TestFlagCollideNative4EA400UsesLiveFieldsAndExactOrder(t *testing.T) {
 		events = append(events, "store")
 		target.ObjClass = object.ClassPlayer
 	}
-	deps.pickupGameBall = func(gotSource, gotTarget *Object, gotCollision *types.Pointf) {
+	deps.handleFlagBallGoalCollision = func(gotSource, gotTarget *Object, gotCollision *types.Pointf) {
 		events = append(events, "ball")
 		if gotSource != source || gotTarget != target || gotCollision != collision {
 			t.Fatal("native FlagBall handler did not receive original pointers")
@@ -96,8 +96,8 @@ func TestFlagCollideServer4EA400UsesDedicatedGameBallCache(t *testing.T) {
 	s := &Server{}
 	s.Types.fast.ball = 11
 	s.Types.fast.flagCollideGameBall = 22
-	s.Types.fast.flagPickupGameBall = 33
-	s.Types.fast.flagPickupBallStart = 44
+	s.Types.fast.flagGoalGameBallType_75328C = 33
+	s.Types.fast.flagGoalStartMarkerType_753288 = 44
 
 	deps := flagCollideServerDeps4EA400(s, FlagCollideRuntime4EA400{})
 	if got := deps.loadGameBallCache(); got != 22 {
@@ -107,8 +107,8 @@ func TestFlagCollideServer4EA400UsesDedicatedGameBallCache(t *testing.T) {
 	if got := s.Types.fast.flagCollideGameBall; got != 55 {
 		t.Fatalf("stored router cache = %d, want 55", got)
 	}
-	if s.Types.fast.ball != 11 || s.Types.fast.flagPickupGameBall != 33 || s.Types.fast.flagPickupBallStart != 44 {
+	if s.Types.fast.ball != 11 || s.Types.fast.flagGoalGameBallType_75328C != 33 || s.Types.fast.flagGoalStartMarkerType_753288 != 44 {
 		t.Fatalf("unrelated caches changed: common=%d pickup=%d start=%d",
-			s.Types.fast.ball, s.Types.fast.flagPickupGameBall, s.Types.fast.flagPickupBallStart)
+			s.Types.fast.ball, s.Types.fast.flagGoalGameBallType_75328C, s.Types.fast.flagGoalStartMarkerType_753288)
 	}
 }

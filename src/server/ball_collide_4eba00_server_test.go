@@ -11,19 +11,19 @@ import (
 
 func defaultBallCollideNativeDeps4EBA00() ballCollideNativeDeps4EBA00 {
 	return ballCollideNativeDeps4EBA00{
-		teamByID:        func(uint8) *Team { return nil },
-		teamMemberCount: func(*Team) int32 { return 0 },
-		loadFrame:       func() uint32 { return 0 },
-		loadFeedback:    func() uint32 { return 0 },
-		priorityMessage: func(*Object, string, int32) {},
-		storeFeedback:   func(uint32) {},
-		audio:           func(uint32, *Object) {},
-		setOwner:        func(*Object, *Object) {},
-		changeTeam:      func(*ObjectTeam, *Team, uint32, int32) int32 { return 0 },
-		createTeam:      func(TeamID, *ObjectTeam, int32, uint32, int32) {},
-		ballStatus:      func(uint8, uint16) int32 { return 0 },
-		carrierState:    func(*Object, *Object) *Object { return nil },
-		purgeBuffs:      func(*Object) {},
+		teamByID:                func(uint8) *Team { return nil },
+		teamMemberCount:         func(*Team) int32 { return 0 },
+		loadFrame:               func() uint32 { return 0 },
+		loadDeniedMessageFrame:  func() uint32 { return 0 },
+		priorityMessage:         func(*Object, string, int32) {},
+		storeDeniedMessageFrame: func(uint32) {},
+		audio:                   func(uint32, *Object) {},
+		setOwner:                func(*Object, *Object) {},
+		changeTeam:              func(*ObjectTeam, *Team, uint32, int32) int32 { return 0 },
+		createTeam:              func(TeamID, *ObjectTeam, int32, uint32, int32) {},
+		ballStatus:              func(uint8, uint16) int32 { return 0 },
+		carrierState:            func(*Object, *Object) *Object { return nil },
+		purgeBuffs:              func(*Object) {},
 	}
 }
 
@@ -76,8 +76,8 @@ func TestBallCollide4EBA00NativeLayout(t *testing.T) {
 		{"Team size", unsafe.Sizeof(Team{}), wantTeamSize},
 		{"Team.ColorInd", unsafe.Offsetof(Team{}.ColorInd), 56},
 		{"GameBallUpdateData size", unsafe.Sizeof(GameBallUpdateData4EA800{}), wantUpdateSize},
-		{"GameBallUpdateData.Carrier", unsafe.Offsetof(GameBallUpdateData4EA800{}.Carrier), 0},
-		{"GameBallUpdateData.TeamID", unsafe.Offsetof(GameBallUpdateData4EA800{}.TeamID), wantUpdateTeamID},
+		{"GameBallUpdateData.LastCarrier", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrier), 0},
+		{"GameBallUpdateData.LastCarrierTeamID", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrierTeamID), wantUpdateTeamID},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -88,7 +88,7 @@ func TestBallCollide4EBA00NativeLayout(t *testing.T) {
 
 func TestBallCollideNative4EBA00OwnedTypeMatchUsesNativeList(t *testing.T) {
 	oldCarrier := &Object{}
-	update := &GameBallUpdateData4EA800{Carrier: oldCarrier}
+	update := &GameBallUpdateData4EA800{LastCarrier: oldCarrier}
 	ball := &Object{TypeInd: 0x44, UpdateData: unsafe.Pointer(update)}
 	match := &Object{TypeInd: 0x44}
 	first := &Object{TypeInd: 0x33, OwnedNext: match}
@@ -116,14 +116,14 @@ func TestBallCollideNative4EBA00OwnedTypeMatchUsesNativeList(t *testing.T) {
 	if want := []string{"team"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if update.Carrier != oldCarrier || ball.ObjOwner != nil || target.OwnedFirst != first || first.OwnedNext != match {
+	if update.LastCarrier != oldCarrier || ball.ObjOwner != nil || target.OwnedFirst != first || first.OwnedNext != match {
 		t.Fatal("duplicate path mutated native object state")
 	}
 }
 
 func TestBallCollideNative4EBA00ExistingTeamUsesLiveNativeFields(t *testing.T) {
 	oldCarrier := &Object{}
-	update := &GameBallUpdateData4EA800{Carrier: oldCarrier}
+	update := &GameBallUpdateData4EA800{LastCarrier: oldCarrier}
 	ball := &Object{
 		TypeInd:    0x44,
 		ObjFlags:   object.FlagEnabled,
@@ -171,7 +171,7 @@ func TestBallCollideNative4EBA00ExistingTeamUsesLiveNativeFields(t *testing.T) {
 	}
 	deps.ballStatus = func(state uint8, netCode uint16) int32 {
 		events = append(events, "status")
-		if state != ballCollideTeamStateSpecial4EBA00 || netCode != 0x7788 {
+		if state != GameBallCarriedByBlue || netCode != 0x7788 {
 			t.Fatalf("status args = %#x/%#x", state, netCode)
 		}
 		return -29
@@ -181,7 +181,7 @@ func TestBallCollideNative4EBA00ExistingTeamUsesLiveNativeFields(t *testing.T) {
 		if gotBall != ball || gotTarget != target {
 			t.Fatalf("carrier args = %p/%p", gotBall, gotTarget)
 		}
-		update.Carrier = gotTarget
+		update.LastCarrier = gotTarget
 		return oldCarrier
 	}
 	deps.audio = func(id uint32, obj *Object) {
@@ -201,8 +201,8 @@ func TestBallCollideNative4EBA00ExistingTeamUsesLiveNativeFields(t *testing.T) {
 	if want := []string{"team", "owner", "change-team", "status", "carrier", "audio", "purge"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if ball.ObjOwner != target || update.Carrier != target {
-		t.Fatalf("owner/carrier = %p/%p, want target %p", ball.ObjOwner, update.Carrier, target)
+	if ball.ObjOwner != target || update.LastCarrier != target {
+		t.Fatalf("owner/carrier = %p/%p, want target %p", ball.ObjOwner, update.LastCarrier, target)
 	}
 	wantFlags := object.FlagDestroyed | object.Flags(ballCollideNoCollideFlag4EBA00)
 	if ball.ObjFlags != wantFlags {
@@ -211,7 +211,7 @@ func TestBallCollideNative4EBA00ExistingTeamUsesLiveNativeFields(t *testing.T) {
 }
 
 func TestBallCollideNative4EBA00CreatesNativeObjectTeam(t *testing.T) {
-	update := &GameBallUpdateData4EA800{Carrier: &Object{}}
+	update := &GameBallUpdateData4EA800{LastCarrier: &Object{}}
 	ball := &Object{NetCode: 0x89abcdef, UpdateData: unsafe.Pointer(update)}
 	target := &Object{
 		ObjClass: object.ClassPlayer,
@@ -243,7 +243,7 @@ func TestBallCollideNative4EBA00CreatesNativeObjectTeam(t *testing.T) {
 		return 0
 	}
 	deps.ballStatus = func(state uint8, netCode uint16) int32 {
-		if state != ballCollideTeamStateNormal4EBA00 || netCode != 0x2468 {
+		if state != GameBallCarriedByRed || netCode != 0x2468 {
 			t.Fatalf("status args = %#x/%#x", state, netCode)
 		}
 		return 0
@@ -267,8 +267,8 @@ func TestBallCollideServerDeps4EBA00PreservesRuntimeServices(t *testing.T) {
 			}
 			return -3
 		},
-		LoadFeedbackFrame: func() uint32 { return 0x10203040 },
-		StoreFeedback:     func(frame uint32) { gotFeedback = frame },
+		LoadDeniedMessageFrame:  func() uint32 { return 0x10203040 },
+		StoreDeniedMessageFrame: func(frame uint32) { gotFeedback = frame },
 		ChangeTeam: func(*ObjectTeam, *Team, uint32, int32) int32 {
 			gotChange = true
 			return -1
@@ -286,10 +286,10 @@ func TestBallCollideServerDeps4EBA00PreservesRuntimeServices(t *testing.T) {
 	if got := deps.loadFrame(); got != 0xfedcba98 {
 		t.Fatalf("frame = %#x", got)
 	}
-	if got := deps.loadFeedback(); got != 0x10203040 {
+	if got := deps.loadDeniedMessageFrame(); got != 0x10203040 {
 		t.Fatalf("feedback = %#x", got)
 	}
-	deps.storeFeedback(0x55667788)
+	deps.storeDeniedMessageFrame(0x55667788)
 	deps.changeTeam(nil, nil, 0, 0)
 	deps.createTeam(0, nil, 0, 0, 0)
 	deps.ballStatus(0, 0)

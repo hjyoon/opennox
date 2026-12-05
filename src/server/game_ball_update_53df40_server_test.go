@@ -15,7 +15,7 @@ func defaultGameBallUpdateNativeDeps53DF40() gameBallUpdateNativeDeps53DF40 {
 		ticks:     func() uint64 { return 1000 },
 		resetBall: func(*Object) {},
 		carrierState: func(ball, carrier *Object) {
-			(*GameBallUpdateData4EA800)(ball.UpdateData).Carrier = carrier
+			(*GameBallUpdateData4EA800)(ball.UpdateData).LastCarrier = carrier
 		},
 		changeTeam: func(*Object) {},
 		ballStatus: func(uint8, uint16) {},
@@ -31,7 +31,7 @@ func defaultGameBallUpdateNativeDeps53DF40() gameBallUpdateNativeDeps53DF40 {
 
 func TestGameBallUpdateNative53DF40DeadCarrierThenTimeout(t *testing.T) {
 	carrier := &Object{ObjFlags: object.Flags(0x12340020)}
-	update := &GameBallUpdateData4EA800{Carrier: carrier, Ticks: 9}
+	update := &GameBallUpdateData4EA800{LastCarrier: carrier, LastActiveMillis: 9}
 	ball := &Object{UpdateData: unsafe.Pointer(update)}
 	deps := defaultGameBallUpdateNativeDeps53DF40()
 	events := make([]string, 0, 4)
@@ -41,7 +41,7 @@ func TestGameBallUpdateNative53DF40DeadCarrierThenTimeout(t *testing.T) {
 		if gotBall != ball || gotCarrier != nil {
 			t.Fatalf("carrier state = (%p,%p)", gotBall, gotCarrier)
 		}
-		update.Carrier = nil
+		update.LastCarrier = nil
 	}
 	deps.changeTeam = func(got *Object) {
 		events = append(events, "team")
@@ -57,8 +57,8 @@ func TestGameBallUpdateNative53DF40DeadCarrierThenTimeout(t *testing.T) {
 	}
 	deps.resetBall = func(got *Object) {
 		events = append(events, "reset")
-		if got != ball || update.Carrier != nil {
-			t.Fatalf("reset ball/carrier = (%p,%p)", got, update.Carrier)
+		if got != ball || update.LastCarrier != nil {
+			t.Fatalf("reset ball/carrier = (%p,%p)", got, update.LastCarrier)
 		}
 	}
 
@@ -75,10 +75,10 @@ func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
 	owner := &Object{PosVec: types.Pointf{X: 30, Y: -20}, Direction1: 32}
 	owner.Shape.Circle.R = 2
 	update := &GameBallUpdateData4EA800{
-		Carrier:            owner,
-		Ticks:              900,
-		CarrierFrame:       95,
-		PossessionDuration: 10,
+		LastCarrier:           owner,
+		LastActiveMillis:      900,
+		LastCarrierFrame:      95,
+		PossessionLimitFrames: 10,
 	}
 	ball := &Object{
 		ObjFlags:   object.Flags(0x100),
@@ -119,8 +119,8 @@ func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
 		t.Fatalf("trace/move = (%+v,%+v,%+v), want (%+v,%+v,%+v)",
 			tracedFrom, tracedTo, movedTo, owner.PosVec, wantTo, wantTo)
 	}
-	if update.Ticks != 1001 || ball.ObjFlags != object.Flags(0x140) {
-		t.Fatalf("ticks/flags = %d/%#x, want 1001/0x140", update.Ticks, ball.ObjFlags)
+	if update.LastActiveMillis != 1001 || ball.ObjFlags != object.Flags(0x140) {
+		t.Fatalf("ticks/flags = %d/%#x, want 1001/0x140", update.LastActiveMillis, ball.ObjFlags)
 	}
 	if len(ticks) != 0 {
 		t.Fatalf("unused tick values = %#v", ticks)
@@ -129,7 +129,7 @@ func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
 
 func TestGameBallUpdateNative53DF40BlockedOwnerDropsBall(t *testing.T) {
 	owner := &Object{ObjFlags: object.Flags(0x8000)}
-	update := &GameBallUpdateData4EA800{Carrier: owner, Ticks: 1000, CarrierFrame: 100}
+	update := &GameBallUpdateData4EA800{LastCarrier: owner, LastActiveMillis: 1000, LastCarrierFrame: 100}
 	ball := &Object{ObjOwner: owner, UpdateData: unsafe.Pointer(update)}
 	deps := defaultGameBallUpdateNativeDeps53DF40()
 	events := make([]string, 0, 4)
@@ -142,14 +142,14 @@ func TestGameBallUpdateNative53DF40BlockedOwnerDropsBall(t *testing.T) {
 		if gotBall != ball || carrier != nil {
 			t.Fatalf("carrier args = (%p,%p)", gotBall, carrier)
 		}
-		update.Carrier = nil
+		update.LastCarrier = nil
 	}
 	deps.changeTeam = func(*Object) { events = append(events, "team") }
 	deps.ballStatus = func(uint8, uint16) { events = append(events, "status") }
 
 	gameBallUpdateNative53DF40(ball, deps)
-	if ball.ObjOwner != nil || update.Carrier != nil {
-		t.Fatalf("owner/carrier = (%p,%p), want nil", ball.ObjOwner, update.Carrier)
+	if ball.ObjOwner != nil || update.LastCarrier != nil {
+		t.Fatalf("owner/carrier = (%p,%p), want nil", ball.ObjOwner, update.LastCarrier)
 	}
 	if !reflect.DeepEqual(events, []string{"clear", "carrier", "team", "status"}) {
 		t.Fatalf("events = %#v", events)
@@ -160,10 +160,10 @@ func TestGameBallUpdateNative53DF40ReleasesAfterPossessionWindow(t *testing.T) {
 	owner := &Object{Direction1: Dir16(1)}
 	marker := &Object{}
 	update := &GameBallUpdateData4EA800{
-		Carrier:            owner,
-		Ticks:              1000,
-		CarrierFrame:       10,
-		PossessionDuration: 20,
+		LastCarrier:           owner,
+		LastActiveMillis:      1000,
+		LastCarrierFrame:      10,
+		PossessionLimitFrames: 20,
 	}
 	ball := &Object{
 		ObjFlags:     object.Flags(0x140),
@@ -221,9 +221,9 @@ func TestGameBallUpdateNative53DF40ReleasesAfterPossessionWindow(t *testing.T) {
 func TestGameBallUpdateNative53DF40FreeBallClearsCarrierBelowThreshold(t *testing.T) {
 	carrier := &Object{}
 	update := &GameBallUpdateData4EA800{
-		Carrier:       carrier,
-		Ticks:         1000,
-		ResetVelocity: 5,
+		LastCarrier:       carrier,
+		LastActiveMillis:  1000,
+		CarrierClearSpeed: 5,
 	}
 	ball := &Object{
 		ObjFlags:   object.Flags(0x140),
@@ -233,16 +233,16 @@ func TestGameBallUpdateNative53DF40FreeBallClearsCarrierBelowThreshold(t *testin
 	deps := defaultGameBallUpdateNativeDeps53DF40()
 
 	gameBallUpdateNative53DF40(ball, deps)
-	if update.Carrier != carrier {
+	if update.LastCarrier != carrier {
 		t.Fatal("equal reset velocity cleared carrier")
 	}
 	if ball.ObjFlags != object.Flags(0x100) {
 		t.Fatalf("flags = %#x, want 0x100", ball.ObjFlags)
 	}
 
-	update.ResetVelocity = math.Nextafter32(5, 6)
+	update.CarrierClearSpeed = math.Nextafter32(5, 6)
 	gameBallUpdateNative53DF40(ball, deps)
-	if update.Carrier != nil {
-		t.Fatalf("carrier = %p, want nil", update.Carrier)
+	if update.LastCarrier != nil {
+		t.Fatalf("carrier = %p, want nil", update.LastCarrier)
 	}
 }

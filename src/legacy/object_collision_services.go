@@ -260,9 +260,9 @@ func flagPickupFlagWinner4D8C80(s *server.Server, team *server.Team, kind uint32
 	s.QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
-func flagPickupBallRuntime4EA800(srv Server) server.FlagPickupBallRuntime4EA800 {
+func flagBallGoalRuntime4EA800(srv Server) server.FlagBallGoalRuntime4EA800 {
 	s := srv.S()
-	return server.FlagPickupBallRuntime4EA800{
+	return server.FlagBallGoalRuntime4EA800{
 		GameData: func(key uint32) uint16 {
 			return uint16(GameModeScoreLimit_40A020(uint16(key)))
 		},
@@ -290,7 +290,7 @@ var flagCollideCall4EA400 = func(source, target *server.Object, collision unsafe
 	srv := GetServer()
 	s := srv.S()
 	ctfRuntime := flagPickupCTFRuntime4EA490(srv)
-	ballRuntime := flagPickupBallRuntime4EA800(srv)
+	ballRuntime := flagBallGoalRuntime4EA800(srv)
 	s.FlagCollide4EA400(
 		source,
 		target,
@@ -299,8 +299,8 @@ var flagCollideCall4EA400 = func(source, target *server.Object, collision unsafe
 			PickupCTF: func(source, target *server.Object, collision *types.Pointf) {
 				s.FlagPickupCTF4EA490(source, target, collision, ctfRuntime)
 			},
-			PickupGameBall: func(source, target *server.Object, collision *types.Pointf) {
-				s.FlagPickupBall4EA800(source, target, collision, ballRuntime)
+			HandleFlagBallGoalCollision: func(source, target *server.Object, collision *types.Pointf) {
+				s.HandleFlagBallGoalCollision_4EA800(source, target, collision, ballRuntime)
 			},
 		},
 	)

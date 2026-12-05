@@ -9,15 +9,15 @@ const (
 )
 
 type flagCollideHooks4EA400[O comparable, C any] struct {
-	loadFlags         func(O) uint32
-	hasGameFlag       func(uint32) int32
-	loadGameBallCache func() uint32
-	lookupGameBall    func(string) uint32
-	storeGameBall     func(uint32)
-	loadTypeInd       func(O) uint16
-	loadClassLow      func(O) uint8
-	pickupCTF         func(O, O, C)
-	pickupGameBall    func(O, O, C)
+	loadFlags                   func(O) uint32
+	hasGameFlag                 func(uint32) int32
+	loadGameBallCache           func() uint32
+	lookupGameBall              func(string) uint32
+	storeGameBall               func(uint32)
+	loadTypeInd                 func(O) uint16
+	loadClassLow                func(O) uint8
+	pickupCTF                   func(O, O, C)
+	handleFlagBallGoalCollision func(O, O, C)
 }
 
 // flagCollide4EA400 preserves the routing callback at GAME.EXE 004EA400.
@@ -55,5 +55,5 @@ func flagCollide4EA400[O comparable, C any](
 		hooks.loadClassLow(target)&flagCollidePlayerClass4EA400 == 0 {
 		return
 	}
-	hooks.pickupGameBall(source, target, collision)
+	hooks.handleFlagBallGoalCollision(source, target, collision)
 }

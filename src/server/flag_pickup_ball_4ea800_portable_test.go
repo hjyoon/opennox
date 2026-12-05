@@ -4,7 +4,7 @@ import "testing"
 
 func TestFlagPickupBallPortableContract4EA800(t *testing.T) {
 	events := make([]uint32, 0, 5)
-	flagPickupBall4EA800(1, 2, 3, flagPickupBallHooks4EA800[int, int, int, int]{
+	handleFlagBallGoalCollision_4EA800(1, 2, 3, flagBallGoalHooks4EA800[int, int, int, int]{
 		loadBallCache: func() uint32 {
 			events = append(events, 1)
 			return 0

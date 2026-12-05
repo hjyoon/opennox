@@ -9,8 +9,8 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-func defaultFlagPickupBallNativeDeps4EA800() flagPickupBallNativeDeps4EA800 {
-	return flagPickupBallNativeDeps4EA800{
+func defaultFlagPickupBallNativeDeps4EA800() flagBallGoalNativeDeps4EA800 {
+	return flagBallGoalNativeDeps4EA800{
 		loadBallCache:    func() uint32 { return 1 },
 		lookupType:       func(string) uint32 { return 0 },
 		storeBallCache:   func(uint32) {},
@@ -34,7 +34,7 @@ func defaultFlagPickupBallNativeDeps4EA800() flagPickupBallNativeDeps4EA800 {
 		nextObject:       func(*Object) *Object { return nil },
 		randomInt:        func(int32, int32) int32 { return 0 },
 		clearOwner:       func(*Object) {},
-		dropBall:         func(*Object, *Object) {},
+		recordCarrier:    func(*Object, *Object) {},
 		changeObjectTeam: func(*ObjectTeam, uint32) {},
 		setHPMax:         func(*Object) {},
 		ticks:            func() uint64 { return 0 },
@@ -100,12 +100,12 @@ func TestFlagPickupBall4EA800NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"GameBallUpdateData size", unsafe.Sizeof(GameBallUpdateData4EA800{}), wantUpdateSize},
-		{"GameBallUpdateData.Carrier", unsafe.Offsetof(GameBallUpdateData4EA800{}.Carrier), 0},
-		{"GameBallUpdateData.TeamID", unsafe.Offsetof(GameBallUpdateData4EA800{}.TeamID), wantUpdateTeam},
-		{"GameBallUpdateData.Ticks", unsafe.Offsetof(GameBallUpdateData4EA800{}.Ticks), wantUpdateTicks},
-		{"GameBallUpdateData.CarrierFrame", unsafe.Offsetof(GameBallUpdateData4EA800{}.CarrierFrame), wantUpdateFrame},
-		{"GameBallUpdateData.PossessionDuration", unsafe.Offsetof(GameBallUpdateData4EA800{}.PossessionDuration), wantUpdatePossession},
-		{"GameBallUpdateData.ResetVelocity", unsafe.Offsetof(GameBallUpdateData4EA800{}.ResetVelocity), wantUpdateVelocity},
+		{"GameBallUpdateData.LastCarrier", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrier), 0},
+		{"GameBallUpdateData.LastCarrierTeamID", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrierTeamID), wantUpdateTeam},
+		{"GameBallUpdateData.LastActiveMillis", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastActiveMillis), wantUpdateTicks},
+		{"GameBallUpdateData.LastCarrierFrame", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrierFrame), wantUpdateFrame},
+		{"GameBallUpdateData.PossessionLimitFrames", unsafe.Offsetof(GameBallUpdateData4EA800{}.PossessionLimitFrames), wantUpdatePossession},
+		{"GameBallUpdateData.CarrierClearSpeed", unsafe.Offsetof(GameBallUpdateData4EA800{}.CarrierClearSpeed), wantUpdateVelocity},
 		{"GameBallUpdateData.Reserved", unsafe.Offsetof(GameBallUpdateData4EA800{}.Reserved), wantUpdateReserved},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantType},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
@@ -176,14 +176,14 @@ func TestFlagPickupBallNative4EA800ResolvesOwnedListThroughNamedFields(t *testin
 		t.Fatal("nil carrier reached respawn")
 		return nil
 	}
-	flagPickupBallNative4EA800(source, target, nil, deps)
+	handleFlagBallGoalCollisionNative_4EA800(source, target, nil, deps)
 }
 
 func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing.T) {
 	events := make([]string, 0, 32)
 	player := &Player{Lessons: 10}
 	carrierPlayerUpdate := &PlayerUpdateData{Player: player}
-	inactiveCarrier := &Object{ObjFlags: object.Flags(flagPickupBallInactiveCarrier4EA800)}
+	inactiveCarrier := &Object{ObjFlags: object.Flags(flagBallGoalDestroyedCarrierFlag4EA800)}
 	carrier := &Object{
 		ObjClass:   object.ClassPlayer,
 		NetCode:    0x11111111,
@@ -191,9 +191,9 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 		UpdateData: unsafe.Pointer(carrierPlayerUpdate),
 	}
 	ballUpdate := &GameBallUpdateData4EA800{
-		Carrier: inactiveCarrier,
-		TeamID:  0xaabbccdd,
-		Ticks:   7,
+		LastCarrier:       inactiveCarrier,
+		LastCarrierTeamID: 0xaabbccdd,
+		LastActiveMillis:  7,
 	}
 	ball := &Object{
 		NetCode:       0x22222222,
@@ -220,10 +220,10 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 	}
 	deps.nextTeam = func(team *Team) *Team {
 		events = append(events, "next-team")
-		if team != previousTeam || ballUpdate.Carrier != nil {
-			t.Fatalf("team selection = %p, carrier = %p", team, ballUpdate.Carrier)
+		if team != previousTeam || ballUpdate.LastCarrier != nil {
+			t.Fatalf("team selection = %p, carrier = %p", team, ballUpdate.LastCarrier)
 		}
-		ballUpdate.Carrier = carrier
+		ballUpdate.LastCarrier = carrier
 		return scoringTeam
 	}
 	deps.gameData = func(mode uint32) uint16 {
@@ -306,7 +306,7 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 			t.Fatal("cleared wrong ball owner")
 		}
 	}
-	deps.dropBall = func(got, owner *Object) {
+	deps.recordCarrier = func(got, owner *Object) {
 		events = append(events, "drop-ball")
 		if got != ball || owner != nil {
 			t.Fatalf("drop = %p/%p", got, owner)
@@ -344,7 +344,7 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 		return -1
 	}
 
-	flagPickupBallNative4EA800(source, ball, nil, deps)
+	handleFlagBallGoalCollisionNative_4EA800(source, ball, nil, deps)
 	want := []string{
 		"ball-cache", "team-by-id", "next-team", "game-data", "report-lesson",
 		"change-team-score", "observer-mode", "observer-update", "audio", "inform-score",
@@ -358,7 +358,7 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 	if player.Lessons != 11 || scoringTeam.Lessons != 3 {
 		t.Fatalf("scores = player %d/team %d", player.Lessons, scoringTeam.Lessons)
 	}
-	if ballUpdate.Carrier != carrier || ballUpdate.TeamID != 0xaabbccdd || ballUpdate.Ticks != 0x1122334455667788 {
+	if ballUpdate.LastCarrier != carrier || ballUpdate.LastCarrierTeamID != 0xaabbccdd || ballUpdate.LastActiveMillis != 0x1122334455667788 {
 		t.Fatalf("ball update = %+v", ballUpdate)
 	}
 	if ball.VelVec != (types.Pointf{}) {
@@ -376,19 +376,19 @@ func TestFlagPickupBallServer4EA800KeepsFourGameBallCachesIndependent(t *testing
 	s := &Server{}
 	s.Types.fast.ball = 11
 	s.Types.fast.flagCollideGameBall = 22
-	s.Types.fast.flagPickupGameBall = 33
-	s.Types.fast.flagPickupBallStart = 44
-	deps := flagPickupBallServerDeps4EA800(s, FlagPickupBallRuntime4EA800{})
+	s.Types.fast.flagGoalGameBallType_75328C = 33
+	s.Types.fast.flagGoalStartMarkerType_753288 = 44
+	deps := flagBallGoalServerDeps4EA800(s, FlagBallGoalRuntime4EA800{})
 	if deps.loadBallCache() != 33 || deps.loadStartCache() != 44 {
 		t.Fatalf("pickup caches = %d/%d", deps.loadBallCache(), deps.loadStartCache())
 	}
 	deps.storeBallCache(55)
 	deps.storeStartCache(66)
 	if s.Types.fast.ball != 11 || s.Types.fast.flagCollideGameBall != 22 ||
-		s.Types.fast.flagPickupGameBall != 55 || s.Types.fast.flagPickupBallStart != 66 {
+		s.Types.fast.flagGoalGameBallType_75328C != 55 || s.Types.fast.flagGoalStartMarkerType_753288 != 66 {
 		t.Fatalf("caches = common %d/router %d/pickup %d/start %d",
 			s.Types.fast.ball, s.Types.fast.flagCollideGameBall,
-			s.Types.fast.flagPickupGameBall, s.Types.fast.flagPickupBallStart)
+			s.Types.fast.flagGoalGameBallType_75328C, s.Types.fast.flagGoalStartMarkerType_753288)
 	}
 }
 
@@ -396,14 +396,14 @@ func TestFlagPickupBallUnitIsGameBall4EA800UsesCommonOwnedTypeCache(t *testing.T
 	s := &Server{}
 	s.Types.fast.ball = 7
 	s.Types.fast.flagCollideGameBall = 20
-	s.Types.fast.flagPickupGameBall = 21
-	s.Types.fast.flagPickupBallStart = 22
+	s.Types.fast.flagGoalGameBallType_75328C = 21
+	s.Types.fast.flagGoalStartMarkerType_753288 = 22
 	ball := &Object{TypeInd: 7}
 	owner := &Object{OwnedFirst: &Object{TypeInd: 6, OwnedNext: ball}}
 	if got := flagPickupBallUnitIsGameBall4EA800(s, owner); got != 1 {
 		t.Fatalf("unitIsGameBall = %d", got)
 	}
-	if s.Types.fast.flagCollideGameBall != 20 || s.Types.fast.flagPickupGameBall != 21 || s.Types.fast.flagPickupBallStart != 22 {
+	if s.Types.fast.flagCollideGameBall != 20 || s.Types.fast.flagGoalGameBallType_75328C != 21 || s.Types.fast.flagGoalStartMarkerType_753288 != 22 {
 		t.Fatal("common owned-type lookup changed collision-local caches")
 	}
 }

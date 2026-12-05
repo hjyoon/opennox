@@ -9,17 +9,17 @@ import (
 // FlagCollideRuntime4EA400 supplies the two downstream pickup callbacks. They
 // remain separate restoration units at GAME.EXE 004EA490 and 004EA800.
 type FlagCollideRuntime4EA400 struct {
-	PickupCTF      func(*Object, *Object, *types.Pointf)
-	PickupGameBall func(*Object, *Object, *types.Pointf)
+	PickupCTF                   func(*Object, *Object, *types.Pointf)
+	HandleFlagBallGoalCollision func(*Object, *Object, *types.Pointf)
 }
 
 type flagCollideNativeDeps4EA400 struct {
-	hasGameFlag       func(uint32) int32
-	loadGameBallCache func() uint32
-	lookupGameBall    func(string) uint32
-	storeGameBall     func(uint32)
-	pickupCTF         func(*Object, *Object, *types.Pointf)
-	pickupGameBall    func(*Object, *Object, *types.Pointf)
+	hasGameFlag                 func(uint32) int32
+	loadGameBallCache           func() uint32
+	lookupGameBall              func(string) uint32
+	storeGameBall               func(uint32)
+	pickupCTF                   func(*Object, *Object, *types.Pointf)
+	handleFlagBallGoalCollision func(*Object, *Object, *types.Pointf)
 }
 
 func flagCollideNative4EA400(
@@ -41,8 +41,8 @@ func flagCollideNative4EA400(
 		loadClassLow: func(obj *Object) uint8 {
 			return uint8(obj.ObjClass)
 		},
-		pickupCTF:      deps.pickupCTF,
-		pickupGameBall: deps.pickupGameBall,
+		pickupCTF:                   deps.pickupCTF,
+		handleFlagBallGoalCollision: deps.handleFlagBallGoalCollision,
 	})
 }
 
@@ -66,8 +66,8 @@ func flagCollideServerDeps4EA400(
 		storeGameBall: func(ind uint32) {
 			s.Types.fast.flagCollideGameBall = ind
 		},
-		pickupCTF:      runtime.PickupCTF,
-		pickupGameBall: runtime.PickupGameBall,
+		pickupCTF:                   runtime.PickupCTF,
+		handleFlagBallGoalCollision: runtime.HandleFlagBallGoalCollision,
 	}
 }
 

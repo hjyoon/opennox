@@ -231,7 +231,7 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 			flagPickupFlagWinner4D8C80(s, team, kind)
 		},
 		TeamEligible: func(team *server.Team) int32 {
-			return flagPickupTeamEligible418BC0(s, team)
+			return countActiveTeamPlayers_418BC0(s, team)
 		},
 		ForceDrop: func(owner, item *server.Object) {
 			objectForceDropCall4ED930(owner, item)

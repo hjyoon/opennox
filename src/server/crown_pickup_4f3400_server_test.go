@@ -161,7 +161,7 @@ func TestCrownPickupNative4F3400ClearsCachedUpdateAfterFailure(t *testing.T) {
 }
 
 func TestCrownPickupInformPacket4F3400(t *testing.T) {
-	packet := crownPickupInformPacket4F3400(10, 0xf1234567, 0x000000ab)
+	packet := EncodeInformTwoValues(10, 0xf1234567, 0x000000ab)
 	if packet[0] != byte(netmsg.MSG_INFORM) || packet[1] != 10 {
 		t.Fatalf("packet header = %#v", packet[:2])
 	}

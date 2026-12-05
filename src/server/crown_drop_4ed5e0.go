@@ -4,7 +4,6 @@ const (
 	crownDropGameFlag4ED5E0     = uint32(16)
 	crownDropGameplayFlag4ED5E0 = uint32(4)
 	crownDropEnchant4ED5E0      = uint32(30)
-	crownDropInformCode4ED5E0   = uint8(11)
 	crownDropMinimapFlag4ED5E0  = uint32(1)
 )
 
@@ -94,7 +93,7 @@ func crownDrop4ED5E0[O comparable, D, U, P any](hooks crownDropHooks4ED5E0[O, D,
 	if hooks.hasTeam(owner) != 0 {
 		teamID = uint32(hooks.loadTeamID(owner))
 	}
-	hooks.informDrop(crownDropInformCode4ED5E0, netCode, teamID)
+	hooks.informDrop(InformCrownDropped, netCode, teamID)
 	hooks.markMinimap(crown, crownDropMinimapFlag4ED5E0)
 	return 1
 }

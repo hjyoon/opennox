@@ -7,8 +7,6 @@ const (
 	flagPickupCTFScoreDelta4EA490     = int32(1)
 	flagPickupCTFWinnerGameFlag4EA490 = uint32(8)
 	flagPickupCTFReturnMessage4EA490  = uint32(4)
-	flagPickupCTFScoreMessage4EA490   = uint32(5)
-	flagPickupCTFPickupMessage4EA490  = uint32(6)
 	flagPickupCTFRecipient4EA490      = uint32(255)
 	flagPickupCTFMinimapFlag4EA490    = uint32(1)
 	flagPickupCTFWeaponFlag4EA490     = uint32(1)
@@ -148,7 +146,7 @@ func flagPickupCTFSameTeam4EA490[O, U, T, P comparable](
 		hooks.storeFlagState(itemUpdate, 0)
 		hooks.flagStatus(itemTeamID, TeamFlagAtHome, uint8(itemIndex), 0)
 		netCode := hooks.loadNetCode(target)
-		hooks.informFlag(flagPickupCTFScoreMessage4EA490, netCode, itemIndex)
+		hooks.informFlag(InformFlagCaptured, netCode, itemIndex)
 
 		if int32(threshold) > 0 {
 			var zeroTeam T
@@ -210,7 +208,7 @@ func flagPickupCTFEnemyTeam4EA490[O, U, T, P comparable](
 	hooks.markPlayerPickup(targetUpdate, flagPickupCTFWeaponFlag4EA490)
 	hooks.reportObject(flagPickupCTFRecipient4EA490, source)
 	netCode := hooks.loadNetCode(target)
-	hooks.informFlag(flagPickupCTFPickupMessage4EA490, netCode, pickupIndex)
+	hooks.informFlag(InformFlagPickedUp, netCode, pickupIndex)
 	hooks.unmarkMinimap(source, flagPickupCTFMinimapFlag4EA490)
 	hooks.storeFlagState(sourceUpdate, 0)
 	carrierNetCode := uint16(hooks.loadNetCode(target))

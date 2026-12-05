@@ -203,10 +203,10 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 			Nox_xxx_unitMove_4E7010(obj, update.Home)
 		},
 		InformReturn: func(netCode uint32) {
-			flagPickupInformOne4DA180(s, 4, netCode)
+			broadcastInformSingleValue_4DA180(s, server.InformFlagRetrieved, netCode)
 		},
 		InformFlag: func(code, netCode, flagIndex uint32) {
-			flagPickupInformTwo4DA180(s, code, netCode, flagIndex)
+			broadcastInformTwoValues_4DA180(s, code, netCode, flagIndex)
 		},
 		FlagStatus: UpdateTeamFlagStatus_4E82C0,
 		ObserverMode: func() uint32 {
@@ -227,8 +227,8 @@ func flagPickupCTFRuntime4EA490(srv Server) server.FlagPickupCTFRuntime4EA490 {
 		SetGameFlags: func(flags uint32) {
 			noxflags.SetGame(noxflags.GameFlag(flags))
 		},
-		FlagWinner: func(team *server.Team, kind uint32) {
-			flagPickupFlagWinner4D8C80(s, team, kind)
+		FlagWinner: func(winningTeam *server.Team, roundEndCause uint32) {
+			s.SendFlagWinner_4D8C80(winningTeam, uint8(roundEndCause))
 		},
 		TeamEligible: func(team *server.Team) int32 {
 			return countActiveTeamPlayers_418BC0(s, team)

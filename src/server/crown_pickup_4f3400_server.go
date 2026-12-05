@@ -1,13 +1,7 @@
 package server
 
 import (
-	"encoding/binary"
-
-	"github.com/opennox/libs/noxnet/netmsg"
-
-	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/internal/netlist"
 )
 
 // CrownUpdateData is the native-pointer form of CrownUpdate's original
@@ -86,23 +80,6 @@ func crownPickupNative4F3400(
 	)
 }
 
-func crownPickupInformPacket4F3400(code uint8, netCode, teamID uint32) [10]byte {
-	var packet [10]byte
-	packet[0] = byte(netmsg.MSG_INFORM)
-	packet[1] = code
-	binary.LittleEndian.PutUint32(packet[2:6], netCode)
-	binary.LittleEndian.PutUint32(packet[6:10], teamID)
-	return packet
-}
-
-func (s *Server) crownPickupInformAll4F3400(code uint8, netCode, teamID uint32) {
-	packet := crownPickupInformPacket4F3400(code, netCode, teamID)
-	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
-		player := (*PlayerUpdateData)(unit.UpdateData).Player
-		s.NetList.AddToMsgListCli(ntype.PlayerInd(player.PlayerInd), netlist.Kind1, packet[:])
-	}
-}
-
 func crownPickupServerDeps4F3400(
 	s *Server,
 	runtime CrownPickupRuntime4F3400,
@@ -122,7 +99,7 @@ func crownPickupServerDeps4F3400(
 		playAudio: func(id sound.ID, obj *Object, kind int32, code uint32) {
 			s.Audio.EventObj(id, obj, int(kind), code)
 		},
-		informPickup: s.crownPickupInformAll4F3400,
+		informPickup: s.broadcastInformTwoValues_4DA1FE,
 		unmarkMinimap: func(obj *Object, flags uint32) {
 			s.Players.UnmarkMinimapReasonsForAll_417470(obj, flags)
 		},

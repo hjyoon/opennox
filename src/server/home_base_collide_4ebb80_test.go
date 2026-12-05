@@ -105,7 +105,7 @@ func (s *homeBaseTestState4EBB80) hooks() homeBaseCollideHooks4EBB80[
 			s.event("update:%s", homeBaseObjectName4EBB80(obj))
 			return obj.update
 		},
-		loadCarrier: func(update *homeBaseTestBallData4EBB80) *homeBaseTestObject4EBB80 {
+		loadLastCarrier: func(update *homeBaseTestBallData4EBB80) *homeBaseTestObject4EBB80 {
 			if update == nil {
 				s.event("carrier:nil-update")
 				panic("nil ball update")
@@ -137,11 +137,11 @@ func (s *homeBaseTestState4EBB80) hooks() homeBaseCollideHooks4EBB80[
 		reportLesson: func(obj *homeBaseTestObject4EBB80) {
 			s.event("report:%s", homeBaseObjectName4EBB80(obj))
 		},
-		loadTeamLessons: func(team *homeBaseTestTeam4EBB80) int32 {
+		loadTeamScore: func(team *homeBaseTestTeam4EBB80) int32 {
 			s.event("lessons:%s", homeBaseTeamName4EBB80(team))
 			return team.lessons
 		},
-		changeTeamLessons: func(team *homeBaseTestTeam4EBB80, lessons int32) {
+		changeTeamScore: func(team *homeBaseTestTeam4EBB80, lessons int32) {
 			s.event("team-score:%s:%d", homeBaseTeamName4EBB80(team), lessons)
 			team.lessons = lessons
 		},
@@ -200,7 +200,7 @@ func (s *homeBaseTestState4EBB80) hooks() homeBaseCollideHooks4EBB80[
 			s.event("store:force-x:%s:%08x", obj.name, math.Float32bits(value))
 			obj.forceX = value
 		},
-		storePos24Y: func(obj *homeBaseTestObject4EBB80, value float32) {
+		storeExternalAccelY: func(obj *homeBaseTestObject4EBB80, value float32) {
 			s.event("store:pos24-y:%s:%08x", obj.name, math.Float32bits(value))
 			obj.pos24Y = value
 		},
@@ -217,7 +217,7 @@ func assertHomeBaseEvents4EBB80(t *testing.T, got, want []string) {
 func TestHomeBaseCollide4EBB80EntryLookupsAndGuardReturns(t *testing.T) {
 	t.Run("nil target keeps full GameBallStart lookup result", func(t *testing.T) {
 		state := &homeBaseTestState4EBB80{gameBallType: 0x1234, startType: 0xf1234567}
-		got := homeBaseCollide4EBB80(
+		got := handleFlagBallHomeBaseCollision_4EBB80(
 			(*homeBaseTestObject4EBB80)(nil),
 			(*homeBaseTestObject4EBB80)(nil),
 			struct{ unread uint32 }{unread: 0xdeadbeef},
@@ -235,7 +235,7 @@ func TestHomeBaseCollide4EBB80EntryLookupsAndGuardReturns(t *testing.T) {
 	t.Run("type mismatch is zero extended", func(t *testing.T) {
 		other := &homeBaseTestObject4EBB80{name: "other", typeIndex: 0xabcd}
 		state := &homeBaseTestState4EBB80{gameBallType: 0x1234, startType: 0xf1234567}
-		got := homeBaseCollide4EBB80((*homeBaseTestObject4EBB80)(nil), other, 7, state.hooks())
+		got := handleFlagBallHomeBaseCollision_4EBB80((*homeBaseTestObject4EBB80)(nil), other, 7, state.hooks())
 		if got != 0x0000abcd {
 			t.Fatalf("return = %#x, want 0xabcd", got)
 		}
@@ -249,7 +249,7 @@ func TestHomeBaseCollide4EBB80EntryLookupsAndGuardReturns(t *testing.T) {
 	t.Run("high type lookup does not match low object word", func(t *testing.T) {
 		other := &homeBaseTestObject4EBB80{name: "other", typeIndex: 4}
 		state := &homeBaseTestState4EBB80{gameBallType: 0x00010004, startType: 9}
-		if got := homeBaseCollide4EBB80((*homeBaseTestObject4EBB80)(nil), other, 0, state.hooks()); got != 4 {
+		if got := handleFlagBallHomeBaseCollision_4EBB80((*homeBaseTestObject4EBB80)(nil), other, 0, state.hooks()); got != 4 {
 			t.Fatalf("return = %#x, want 4", got)
 		}
 		assertHomeBaseEvents4EBB80(t, state.events, []string{
@@ -309,7 +309,7 @@ func TestHomeBaseCollide4EBB80ScoringUsesLiveCarrierAndRespawns(t *testing.T) {
 		},
 	}
 
-	got := homeBaseCollide4EBB80(homeBase, ball, &struct{ unread uint32 }{unread: 0xdeadbeef}, state.hooks())
+	got := handleFlagBallHomeBaseCollision_4EBB80(homeBase, ball, &struct{ unread uint32 }{unread: 0xdeadbeef}, state.hooks())
 	if got != 0xf1234567 {
 		t.Fatalf("return = %#x, want %#x", got, uint32(0xf1234567))
 	}
@@ -381,7 +381,7 @@ func TestHomeBaseCollide4EBB80NilTeamsStillScoreNilCarrier(t *testing.T) {
 		startType:    9,
 		pointResults: map[uint32]uint32{},
 	}
-	if got := homeBaseCollide4EBB80(homeBase, ball, 0, state.hooks()); got != 0 {
+	if got := handleFlagBallHomeBaseCollision_4EBB80(homeBase, ball, 0, state.hooks()); got != 0 {
 		t.Fatalf("return = %#x, want 0", got)
 	}
 	assertHomeBaseEvents4EBB80(t, state.events, []string{
@@ -430,7 +430,7 @@ func TestHomeBaseCollide4EBB80SecondTraversalIsLive(t *testing.T) {
 		newMarker.typeIndex = 9
 	}
 
-	if got := homeBaseCollide4EBB80(homeBase, ball, 0, state.hooks()); got != 0x89abcdef {
+	if got := handleFlagBallHomeBaseCollision_4EBB80(homeBase, ball, 0, state.hooks()); got != 0x89abcdef {
 		t.Fatalf("return = %#x, want %#x", got, uint32(0x89abcdef))
 	}
 	wantTail := []string{
@@ -477,5 +477,5 @@ func TestHomeBaseCollide4EBB80NilUpdateFaultFollowsHomeTeamLookup(t *testing.T) 
 			"carrier:nil-update",
 		})
 	}()
-	homeBaseCollide4EBB80(homeBase, ball, 0, state.hooks())
+	handleFlagBallHomeBaseCollision_4EBB80(homeBase, ball, 0, state.hooks())
 }

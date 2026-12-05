@@ -11,8 +11,29 @@ import (
 
 const informStringsFile = `C:\NoxPost\src\client\Network\inform.c`
 
-var informFixedSize = [...]uint8{
-	6, 6, 6, 6, 6, 10, 10, 10, 6, 10, 10, 10, 6, 6, 11, 0, 6, 2, 6, 6, 6, 6,
+var informPacketSizeBySubtype = [...]uint8{
+	server.InformSpellResult:      server.InformSingleValueSize,
+	server.InformSpellCastSuccess: server.InformSingleValueSize,
+	server.InformAbilityResult:    server.InformSingleValueSize,
+	server.InformPlayerTimeout:    server.InformSingleValueSize,
+	server.InformFlagRetrieved:    server.InformSingleValueSize,
+	server.InformFlagCaptured:     server.InformTwoValueSize,
+	server.InformFlagPickedUp:     server.InformTwoValueSize,
+	server.InformFlagDropped:      server.InformTwoValueSize,
+	server.InformFlagRespawned:    server.InformSingleValueSize,
+	server.InformFlagBallGoal:     server.InformTwoValueSize,
+	server.InformCrownPickedUp:    server.InformTwoValueSize,
+	server.InformCrownDropped:     server.InformTwoValueSize,
+	server.InformObservationMode:  server.InformSingleValueSize,
+	server.InformPlayerCondition:  server.InformSingleValueSize,
+	server.InformPlayerDeath:      server.InformDeathSize,
+	server.InformSign:             0, // The terminated key determines the packet size.
+	server.InformWrongTeam:        server.InformSingleValueSize,
+	server.InformClassChanged:     server.InformFirstValueOffset,
+	server.InformPlayerExited:     server.InformSingleValueSize,
+	server.InformPlayerExitedWarp: server.InformSingleValueSize,
+	server.InformSecretFound:      server.InformSingleValueSize,
+	server.InformQuestStage:       server.InformSingleValueSize,
 }
 
 type informText struct {
@@ -22,14 +43,14 @@ type informText struct {
 }
 
 var informPlayerText = [...]informText{
-	3:    {"netserv.c:PlayerTimeout", 147, 0},
-	4:    {"objcoll.c:FlagRetrieveNotice", 164, 305},
-	5:    {"objcoll.c:FlagCaptureNotice", 196, 306},
-	6:    {"objcoll.c:FlagPickupNotice", 213, 303},
-	7:    {"drop.c:FlagDropNotice", 230, 304},
-	0x12: {"objcoll.c:PlayerExited", 247, 0},
-	0x13: {"objcoll.c:PlayerExitedWarp", 265, 0},
-	0x14: {"GeneralPrint:SecretFoundOther", 90, 0},
+	server.InformPlayerTimeout:    {"netserv.c:PlayerTimeout", 147, 0},
+	server.InformFlagRetrieved:    {"objcoll.c:FlagRetrieveNotice", 164, int32(sound.SoundFlagRespawn)},
+	server.InformFlagCaptured:     {"objcoll.c:FlagCaptureNotice", 196, int32(sound.SoundFlagCapture)},
+	server.InformFlagPickedUp:     {"objcoll.c:FlagPickupNotice", 213, int32(sound.SoundFlagPickup)},
+	server.InformFlagDropped:      {"drop.c:FlagDropNotice", 230, int32(sound.SoundFlagDrop)},
+	server.InformPlayerExited:     {"objcoll.c:PlayerExited", 247, 0},
+	server.InformPlayerExitedWarp: {"objcoll.c:PlayerExitedWarp", 265, 0},
+	server.InformSecretFound:      {"GeneralPrint:SecretFoundOther", 90, 0},
 }
 
 var informEffectText = [...]informText{
@@ -53,24 +74,26 @@ func informPrint(key string, line int32, name, team *uint16) {
 	informPrintTemplate(informString(key, line), name, team)
 }
 
+// GAME.EXE 004C9BF0 (PE32 file offset 0xC9BF0) dispatches MSG_INFORM and
+// returns the consumed packet size to the client network loop.
 func clientInformPacket(data []byte) int {
-	if len(data) < 2 || int(data[1]) >= len(informFixedSize) {
+	if len(data) < server.InformFirstValueOffset || int(data[server.InformSubtypeOffset]) >= len(informPacketSizeBySubtype) {
 		return 0
 	}
-	subtype := data[1]
-	size := int(informFixedSize[subtype])
-	if subtype == 0xF {
-		if len(data) < 4 {
+	subtype := data[server.InformSubtypeOffset]
+	size := int(informPacketSizeBySubtype[subtype])
+	if subtype == server.InformSign {
+		if len(data) <= server.InformSignKeyOffset {
 			return 0
 		}
-		end := bytes.IndexByte(data[3:], 0)
+		end := bytes.IndexByte(data[server.InformSignKeyOffset:], 0)
 		if end < 0 {
 			return 0
 		}
-		size = 4 + end
+		size = server.InformSignKeyOffset + end + 1
 		if GameGetPlayState() == 3 {
-			key := string(data[3 : size-1])
-			if data[2] != 0 {
+			key := string(data[server.InformSignKeyOffset : size-1])
+			if data[server.InformSignSpeakerOffset] != 0 {
 				value := informString(key, 397)
 				informPrint("use.c:SignSays", 396, value, nil)
 			} else {
@@ -83,52 +106,56 @@ func clientInformPacket(data []byte) int {
 		return 0
 	}
 	var value uint32
-	if size >= 6 {
-		value = binary.LittleEndian.Uint32(data[2:6])
+	if size >= server.InformSingleValueSize {
+		value = binary.LittleEndian.Uint32(data[server.InformFirstValueOffset:server.InformSingleValueSize])
 	}
 	switch subtype {
-	case 0:
+	case server.InformSpellResult:
 		GetClient().SpellResult4FB0B0(value)
-	case 1:
+	case server.InformSpellCastSuccess:
 		title := spellTitleWide(int(int32(value)))
 		informPrint("plyrspel.c:SpellCastSuccess", 117, title, nil)
-	case 2:
+	case server.InformAbilityResult:
 		GetClient().AbilityResult4FB960(value)
-	case 3, 4, 5, 6, 7, 0x12, 0x13, 0x14:
+	case server.InformPlayerTimeout, server.InformFlagRetrieved, server.InformFlagCaptured, server.InformFlagPickedUp,
+		server.InformFlagDropped, server.InformPlayerExited, server.InformPlayerExitedWarp, server.InformSecretFound:
 		player := lookupPlayerByNetCode417040(value)
 		if player == nil {
 			return size
 		}
 		var team *uint16
-		if size == 10 {
-			team = informTeamTitle(binary.LittleEndian.Uint32(data[6:10]))
+		if size == server.InformTwoValueSize {
+			materialIndex := binary.LittleEndian.Uint32(data[server.InformSecondValueOffset:server.InformTwoValueSize])
+			team = informTeamTitle(materialIndex)
 		}
 		message := informPlayerText[subtype]
 		informPrint(message.key, message.line, &player.NameFinal[0], team)
 		if message.sound != 0 {
 			Nox_xxx_clientPlaySoundSpecial_452D80(sound.ID(message.sound), 100)
 		}
-	case 8:
+	case server.InformFlagRespawned:
 		title := informTeamTitle(value)
 		informPrint("update.c:FlagRespawnNotice", 179, title, nil)
-		Nox_xxx_clientPlaySoundSpecial_452D80(305, 100)
-	case 9:
-		team := GetServer().S().Teams.ByID(server.TeamID(binary.LittleEndian.Uint32(data[6:10])))
-		player := lookupPlayerByNetCode417040(value)
-		if team != nil {
-			if player == nil {
-				informPrint("objcoll.c:FlagBallUnknownNotice", 374, team.NameUTF16(), nil)
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundFlagRespawn, 100)
+	case server.InformFlagBallGoal:
+		scoringTeamID := binary.LittleEndian.Uint32(data[server.InformSecondValueOffset:server.InformTwoValueSize])
+		scoringTeam := GetServer().S().Teams.ByID(server.TeamID(scoringTeamID))
+		scoringPlayer := lookupPlayerByNetCode417040(value)
+		if scoringTeam != nil {
+			if scoringPlayer == nil {
+				informPrint("objcoll.c:FlagBallUnknownNotice", 374, scoringTeam.NameUTF16(), nil)
 			} else {
-				informPrint("objcoll.c:FlagBallNotice", 365, &player.NameFinal[0], team.NameUTF16())
+				informPrint("objcoll.c:FlagBallNotice", 365, &scoringPlayer.NameFinal[0], scoringTeam.NameUTF16())
 			}
 		}
-	case 0xA, 0xB:
+	case server.InformCrownPickedUp, server.InformCrownDropped:
 		player := lookupPlayerByNetCode417040(value)
-		team := GetServer().S().Teams.ByID(server.TeamID(binary.LittleEndian.Uint32(data[6:10])))
+		teamID := binary.LittleEndian.Uint32(data[server.InformSecondValueOffset:server.InformTwoValueSize])
+		team := GetServer().S().Teams.ByID(server.TeamID(teamID))
 		if player == nil {
 			return size
 		}
-		if subtype == 0xA {
+		if subtype == server.InformCrownPickedUp {
 			if team == nil {
 				informPrint("pickup.c:PickUpCrown", 343, &player.NameFinal[0], nil)
 			} else {
@@ -139,26 +166,26 @@ func clientInformPacket(data []byte) int {
 		} else {
 			informPrint("drop.c:DropTeamCrown", 303, &player.NameFinal[0], team.NameUTF16())
 		}
-	case 0xC:
+	case server.InformObservationMode:
 		printCenteredText445490(informString("Netserv.c:InObservationMode", 128))
 		if value != 0 {
 			printCenteredText445490(informString("Netserv.c:PressJump", 132))
 		}
-	case 0xD:
+	case server.InformPlayerCondition:
 		if value < uint32(len(informEffectText)) {
 			message := informEffectText[value]
 			printCenteredText445490(informString(message.key, message.line))
 		}
-	case 0xE:
-		addDeathFeedMessage(data[:11])
-	case 0x10:
+	case server.InformPlayerDeath:
+		addDeathFeedMessage(data[:server.InformDeathSize])
+	case server.InformWrongTeam:
 		title := informTeamTitle(value)
 		informPrint("pickup.c:WrongTeam", 105, title, nil)
-	case 0x11:
+	case server.InformClassChanged:
 		message := informString("Noxworld.c:ErrChangedClass", 51)
 		title := informString("guiserv.c:Notice", 50)
 		OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)
-	case 0x15:
+	case server.InformQuestStage:
 		var text [256]uint16
 		formatWithArgs(&text[0], 0x3fffffff, informString("GeneralPrint:AdvanceToStage1", 281), formatArguments{values: []formatValue{{number: int32(value)}}})
 		informPrint("use.c:SignSays", 282, &text[0], nil)
@@ -166,6 +193,6 @@ func clientInformPacket(data []byte) int {
 	return size
 }
 
-func informTeamTitle(value uint32) *uint16 {
-	return alloc.InternCString16(GetServer().S().Teams.TeamTitle(server.TeamColor(int32(value))))
+func informTeamTitle(materialIndex uint32) *uint16 {
+	return alloc.InternCString16(GetServer().S().Teams.TeamTitle(server.TeamColor(int32(materialIndex))))
 }

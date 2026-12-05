@@ -209,7 +209,7 @@ func TestDefaultDropNative4ED290MonsterUsesNativeUpdateFields(t *testing.T) {
 }
 
 func TestDefaultDropFlagPacket4ED290ExactLayout(t *testing.T) {
-	packet := defaultDropFlagPacket4ED290(7, 0x11223344, 0xa1b2c3d4)
+	packet := EncodeInformTwoValues(7, 0x11223344, 0xa1b2c3d4)
 	want := [10]byte{
 		byte(netmsg.MSG_INFORM), 7,
 		0x44, 0x33, 0x22, 0x11,

@@ -472,7 +472,7 @@ func (s *Server) updateRemotePlayers() error {
 		if s.Frame()-uint32(pl.LastPacketFrame) > s.SecToFrames(sec) {
 			m := uint32(pl.NetCodeVal)
 			// TODO: passing Go pointer
-			legacy.Nox_xxx_netInformTextMsg2_4DA180(3, unsafe.Pointer(&m))
+			legacy.BroadcastInformPayload_4DA180(server.InformPlayerTimeout, unsafe.Pointer(&m))
 			var buf [1]byte
 			buf[0] = byte(netmsg.MSG_TIMEOUT_NOTIFICATION)
 			s.NetStr.ByPlayer(pl).SendReliable(buf[:])

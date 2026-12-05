@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"encoding/binary"
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
@@ -229,37 +227,6 @@ var fistCollideCall4EADF0 = func(source, target *server.Object, collision unsafe
 	GetServer().S().FistCollide4EADF0(source, target, (*types.Pointf)(collision))
 }
 
-func flagPickupInformTwo4DA180(s *server.Server, code, first, second uint32) {
-	var packet [10]byte
-	packet[0] = byte(netmsg.MSG_INFORM)
-	packet[1] = byte(code)
-	binary.LittleEndian.PutUint32(packet[2:], first)
-	binary.LittleEndian.PutUint32(packet[6:], second)
-	flagPickupBroadcastInform4DA180(s, packet[:])
-}
-
-func flagPickupFlagBallWinner4D8C40(s *server.Server, team *server.Team) {
-	var packet [8]byte
-	packet[0] = byte(netmsg.MSG_REPORT_FLAG_BALL_WINNER)
-	binary.LittleEndian.PutUint16(packet[1:], uint16(uint8(team.ID())))
-	packet[3] = 0
-	binary.LittleEndian.PutUint32(packet[4:], s.Frame())
-	s.QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 1)
-}
-
-func flagPickupFlagWinner4D8C80(s *server.Server, team *server.Team, kind uint32) {
-	var packet [8]byte
-	packet[0] = byte(netmsg.MSG_REPORT_FLAG_WINNER)
-	teamID := ^uint16(0)
-	if team != nil {
-		teamID = uint16(uint8(team.ID()))
-	}
-	binary.LittleEndian.PutUint16(packet[1:], teamID)
-	packet[3] = byte(kind)
-	binary.LittleEndian.PutUint32(packet[4:], s.Frame())
-	s.QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 1)
-}
-
 func flagBallGoalRuntime4EA800(srv Server) server.FlagBallGoalRuntime4EA800 {
 	s := srv.S()
 	return server.FlagBallGoalRuntime4EA800{
@@ -271,13 +238,13 @@ func flagBallGoalRuntime4EA800(srv Server) server.FlagBallGoalRuntime4EA800 {
 		},
 		ObserverUpdate: flagPickupObserverUpdate425CA0,
 		InformScore: func(code, netCode, teamID uint32) {
-			flagPickupInformTwo4DA180(s, code, netCode, teamID)
+			broadcastInformTwoValues_4DA180(s, code, netCode, teamID)
 		},
 		SetGameFlags: func(flags uint32) {
 			noxflags.SetGame(noxflags.GameFlag(flags))
 		},
-		FlagBallWinner: func(team *server.Team) {
-			flagPickupFlagBallWinner4D8C40(s, team)
+		FlagBallWinner: func(winningTeam *server.Team) {
+			s.SendFlagBallWinner_4D8C40(winningTeam)
 		},
 		ChangeObjectTeam: Nox_xxx_netChangeTeamMb_419570,
 		Ticks:            PlatformTicks,
@@ -311,7 +278,7 @@ var glyphCollideCall4E9A00 = func(source, target *server.Object, collision unsaf
 }
 
 var homeBaseCollideCall4EBB80 = func(homeBase, other *server.Object, collision unsafe.Pointer) uint32 {
-	return GetServer().S().HomeBaseCollide4EBB80(
+	return GetServer().S().HandleFlagBallHomeBaseCollision_4EBB80(
 		homeBase,
 		other,
 		(*types.Pointf)(collision),

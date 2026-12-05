@@ -1,18 +1,14 @@
 package server
 
 import (
-	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/internal/netlist"
 )
 
 const (
@@ -173,23 +169,6 @@ func defaultDropNative4ED290(
 	})
 }
 
-func defaultDropFlagPacket4ED290(code uint8, netCode, material uint32) [10]byte {
-	var packet [10]byte
-	packet[0] = byte(netmsg.MSG_INFORM)
-	packet[1] = code
-	binary.LittleEndian.PutUint32(packet[2:6], netCode)
-	binary.LittleEndian.PutUint32(packet[6:10], material)
-	return packet
-}
-
-func (s *Server) defaultDropInformAll4ED290(code uint8, netCode, material uint32) {
-	packet := defaultDropFlagPacket4ED290(code, netCode, material)
-	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
-		player := (*PlayerUpdateData)(unit.UpdateData).Player
-		s.NetList.AddToMsgListCli(ntype.PlayerInd(player.PlayerInd), netlist.Kind1, packet[:])
-	}
-}
-
 func (s *Server) defaultDropMarkMinimapAll4ED290(obj *Object, flags uint32) {
 	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
 		s.Players.MarkMinimapObject_417190(player.PlayerIndex(), obj, flags)
@@ -222,7 +201,7 @@ func defaultDropServerDeps4ED290(
 		weaponFlags:     s.Weapons.Nox_xxx_weaponInventoryEquipFlags_415820,
 		delayedDelete:   runtime.DelayedDelete,
 		materialIndex:   TeamMaterialObjectIndex4ECBD0,
-		informFlagDrop:  s.defaultDropInformAll4ED290,
+		informFlagDrop:  s.broadcastInformTwoValues_4DA1FE,
 		markMinimap:     s.defaultDropMarkMinimapAll4ED290,
 		loadFrame:       s.Frame,
 		teamFlagStatus:  runtime.TeamFlagStatus,

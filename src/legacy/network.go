@@ -114,21 +114,22 @@ func sub_43CF40() { FinishClientTimestampResync_43CF40() }
 func sub_43CF70() { RequestClientTimestampResync_43CF70() }
 
 //export nox_xxx_netInformTextMsg_4DA0F0
-func nox_xxx_netInformTextMsg_4DA0F0(index, code C.int, value *C.int) C.int {
-	var number int
-	switch code {
-	case 0, 1, 2, 12, 13, 16, 20, 21:
-		number = int(*value)
-	case 17:
+func nox_xxx_netInformTextMsg_4DA0F0(recipient, subtype C.int, payloadValue *C.int) C.int {
+	var value int
+	switch subtype {
+	case server.InformSpellResult, server.InformSpellCastSuccess, server.InformAbilityResult, server.InformObservationMode,
+		server.InformPlayerCondition, server.InformWrongTeam, server.InformSecretFound, server.InformQuestStage:
+		value = int(*payloadValue)
+	case server.InformClassChanged:
 	default:
-		return code
+		return subtype
 	}
-	return C.int(bool2int(GetServer().S().NetInformTextMsg(ntype.PlayerInd(index), byte(code), number)))
+	return C.int(bool2int(GetServer().S().NetInformTextMsg(ntype.PlayerInd(recipient), byte(subtype), value)))
 }
 
 //export nox_xxx_netInformTextMsg2_4DA180
-func nox_xxx_netInformTextMsg2_4DA180(code C.int, data *C.uint8_t) C.intptr_t {
-	return C.intptr_t(netInformTextBroadcast4DA180(int32(code), (*byte)(unsafe.Pointer(data))))
+func nox_xxx_netInformTextMsg2_4DA180(subtype C.int, payload *C.uint8_t) C.intptr_t {
+	return C.intptr_t(broadcastInformPayload_4DA180(int32(subtype), (*byte)(unsafe.Pointer(payload))))
 }
 
 //export nox_xxx_netPriMsgToPlayer_4DA2C0

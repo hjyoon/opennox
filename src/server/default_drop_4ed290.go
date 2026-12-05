@@ -130,7 +130,7 @@ func defaultDrop4ED290[O, P, U comparable](hooks defaultDropHooks4ED290[O, P, U]
 		material := hooks.materialIndex(item)
 		teamID := hooks.loadObjectTeamID(item)
 		netCode := hooks.loadObjectNetCode(owner)
-		hooks.netInformFlagDrop(7, netCode, material)
+		hooks.netInformFlagDrop(InformFlagDropped, netCode, material)
 		hooks.markMinimapForAll(item, 1)
 		frame := hooks.loadFrame()
 		hooks.storeUpdateFrame(update, frame)

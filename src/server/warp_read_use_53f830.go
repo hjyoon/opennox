@@ -2,7 +2,6 @@ package server
 
 const (
 	warpReadUsePlayerClass53F830 = uint8(0x04)
-	warpReadUseInformCode53F830  = uint8(21)
 	warpReadUseClosedKey53F830   = "GeneralPrint:WarpClosed"
 )
 
@@ -66,7 +65,7 @@ func warpReadUse53F830[O, U, D, P any](
 		threshold := hooks.nextStageThreshold(stage)
 		player := hooks.loadPlayer(update)
 		index := hooks.loadPlayerIndex(player)
-		hooks.informText(index, warpReadUseInformCode53F830, threshold)
+		hooks.informText(index, InformQuestStage, threshold)
 	} else {
 		hooks.priorityMessage(owner, warpReadUseClosedKey53F830, 1)
 	}

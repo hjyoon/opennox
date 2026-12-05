@@ -1,15 +1,11 @@
 package server
 
 import (
-	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/internal/netlist"
 )
 
 // CrownDropRuntime4ED5E0 supplies the three services still owned by legacy C.
@@ -97,23 +93,6 @@ func crownDropNative4ED5E0(
 	})
 }
 
-func crownDropInformPacket4ED5E0(code uint8, netCode, teamID uint32) [10]byte {
-	var packet [10]byte
-	packet[0] = byte(netmsg.MSG_INFORM)
-	packet[1] = code
-	binary.LittleEndian.PutUint32(packet[2:6], netCode)
-	binary.LittleEndian.PutUint32(packet[6:10], teamID)
-	return packet
-}
-
-func (s *Server) crownDropInformAll4ED5E0(code uint8, netCode, teamID uint32) {
-	packet := crownDropInformPacket4ED5E0(code, netCode, teamID)
-	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
-		player := (*PlayerUpdateData)(unit.UpdateData).Player
-		s.NetList.AddToMsgListCli(ntype.PlayerInd(player.PlayerInd), netlist.Kind1, packet[:])
-	}
-}
-
 func crownDropServerDeps4ED5E0(
 	s *Server,
 	runtime CrownDropRuntime4ED5E0,
@@ -138,7 +117,7 @@ func crownDropServerDeps4ED5E0(
 		teamContains: runtime.TeamContains,
 		clearOwner:   s.ObjClearOwner,
 		buffOff:      runtime.BuffOff,
-		informDrop:   s.crownDropInformAll4ED5E0,
+		informDrop:   s.broadcastInformTwoValues_4DA1FE,
 		markMinimapAll: func(obj *Object, flags uint32) {
 			s.defaultDropMarkMinimapAll4ED290(obj, flags)
 		},

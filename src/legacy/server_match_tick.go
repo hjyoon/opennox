@@ -75,11 +75,11 @@ var matchLimitStateCall5096F0 = func() int32 {
 
 func deathmatchWinnerRuntime509x() server.DeathmatchLowScoreWinnerRuntime5095E0 {
 	return server.DeathmatchLowScoreWinnerRuntime5095E0{
-		SendTeamWinner: func(team *server.Team, flag uint8) int32 {
-			return sendTeamWinnerReport(netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER, team, flag, 0)
+		SendTeamWinner: func(winningTeam *server.Team, roundEndCause uint8) int32 {
+			return sendTeamWinnerReport(netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER, winningTeam, roundEndCause, 0)
 		},
-		SendPlayerWinner: func(unit *server.Object, flag uint8) int32 {
-			return int32(sendPlayerWinnerReport(unit, flag))
+		SendPlayerWinner: func(winner *server.Object, roundEndCause uint8) int32 {
+			return int32(sendPlayerWinnerReport_4D8B90(winner, roundEndCause))
 		},
 	}
 }
@@ -88,22 +88,25 @@ var deathmatchLowScoreWinnerCall5095E0 = func() int32 {
 	return GetServer().S().DeathmatchLowScoreWinner5095E0(deathmatchWinnerRuntime509x())
 }
 
-func sendPlayerWinnerReport(unit *server.Object, arg uint8) uintptr {
-	if unit != nil && !unit.Class().Has(object.ClassPlayer) {
+// GAME.EXE 004D8B90 (PE32 file offset 0xD8B90) reports the winning player's net code.
+func sendPlayerWinnerReport_4D8B90(winner *server.Object, roundEndCause uint8) uintptr {
+	if winner != nil && !winner.Class().Has(object.ClassPlayer) {
 		// The original returns the input pointer for non-players.
-		return uintptr(unsafe.Pointer(unit))
+		return uintptr(unsafe.Pointer(winner))
 	}
-	code := uint16(server.ObjectNetCode(unit))
-	frame := gameFrame()
-	return uintptr(GetServer().S().SendMatchWinner(netmsg.MSG_REPORT_DEATHMATCH_WINNER, code, arg, frame))
+	winnerNetCode := uint16(server.ObjectNetCode(winner))
+	serverFrame := gameFrame()
+	return uintptr(GetServer().S().SendMatchWinner(netmsg.MSG_REPORT_DEATHMATCH_WINNER, winnerNetCode, roundEndCause, serverFrame))
 }
 
-func sendTeamWinnerReport(op netmsg.Op, team *server.Team, arg uint8, code uint16) int32 {
+// GAME.EXE 004D8BF0, 004D8C40 and 004D8C80 use the same team report fields.
+func sendTeamWinnerReport(op netmsg.Op, team *server.Team, roundEndCause uint8, noWinnerID uint16) int32 {
+	winnerTeamID := noWinnerID
 	if team != nil {
-		code = uint16(team.ID())
+		winnerTeamID = uint16(team.ID())
 	}
-	frame := gameFrame()
-	return int32(GetServer().S().SendMatchWinner(op, code, arg, frame))
+	serverFrame := gameFrame()
+	return GetServer().S().SendMatchWinner(op, winnerTeamID, roundEndCause, serverFrame)
 }
 
 const (

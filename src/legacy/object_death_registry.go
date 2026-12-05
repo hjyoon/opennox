@@ -12,7 +12,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -272,7 +271,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 		},
 		ObjectByNetCode: s.ObjectFromNetCode4ECCB0,
 		InformText: func(code int, packet [14]byte) {
-			Nox_xxx_netInformTextMsg2_4DA180(code, unsafe.Pointer(&packet[0]))
+			BroadcastInformPayload_4DA180(code, unsafe.Pointer(&packet[0]))
 		},
 		ResetAbility: func(obj *server.Object, ability int32) {
 			ResetUnitAbility_4FC0B0(obj, ability)
@@ -349,33 +348,6 @@ var glyphDieCall54DF30 = func(obj *server.Object) {
 func HasMatchOpponents_40A8A0() int {
 	return int(hasMatchOpponentsNative40A8A0())
 }
-func netInformTextBroadcast4DA180(code int32, data *byte) int32 {
-	var storage [6]byte
-	var packet []byte
-	switch code {
-	case 3, 4, 8, 18, 19, 21:
-		packet = storage[:]
-		copy(packet[2:], unsafe.Slice(data, 4))
-	case 5, 6, 7, 9, 10, 11:
-		packet = unsafe.Slice(data, 10)
-	case 14:
-		packet = unsafe.Slice(data, 11)
-	default:
-		return code
-	}
-	packet[0], packet[1] = byte(netmsg.MSG_INFORM), byte(code)
-	s := GetServer().S()
-	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
-		update := (*server.PlayerUpdateData)(unit.UpdateData)
-		s.NetList.AddToMsgListCli(ntype.PlayerInd(update.Player.PlayerInd), netlist.Kind1, packet)
-	}
-	return 0
-}
-
-func Nox_xxx_netInformTextMsg2_4DA180(informCode int, messageBuffer unsafe.Pointer) {
-	netInformTextBroadcast4DA180(int32(informCode), (*byte)(messageBuffer))
-}
-
 func scanThingWord(args string) (word, rest string) {
 	const whitespace = " \t\n\r\f\v"
 	args = strings.TrimLeft(args, whitespace)

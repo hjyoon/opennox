@@ -88,7 +88,7 @@ func TestTeamHighScoreWinner5099B0CandidateRulesAndModeOrder(t *testing.T) {
 }
 
 func TestTeamWinnerPacket5099B0(t *testing.T) {
-	packet := teamWinnerPacket5099B0(netmsg.MSG_REPORT_FLAG_WINNER, 0x12, 1, 0x78563412)
+	packet := encodeMatchWinnerReport(netmsg.MSG_REPORT_FLAG_WINNER, 0x12, 1, 0x78563412)
 	want := [8]byte{0x57, 0x12, 0, 1, 0x12, 0x34, 0x56, 0x78}
 	if !reflect.DeepEqual(packet, want) {
 		t.Fatalf("packet = %x, want %x", packet, want)
@@ -97,10 +97,10 @@ func TestTeamWinnerPacket5099B0(t *testing.T) {
 		t.Fatalf("frame = %#x", got)
 	}
 	team := &Team{IDVal: TeamID(0xfe)}
-	if got := teamWinnerID5099B0(team, 0); got != 0xfe {
+	if got := matchWinnerTeamID(team, 0); got != 0xfe {
 		t.Fatalf("team ID = %#x", got)
 	}
-	if got := teamWinnerID5099B0(nil, ^uint16(0)); got != 0xffff {
+	if got := matchWinnerTeamID(nil, ^uint16(0)); got != 0xffff {
 		t.Fatalf("nil team ID = %#x", got)
 	}
 }

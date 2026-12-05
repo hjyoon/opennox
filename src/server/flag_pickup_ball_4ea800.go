@@ -16,7 +16,6 @@ const (
 	flagPickupBallScoreMode4EA800          = uint32(noxflags.GameModeFlagBall)
 	flagPickupBallScoreDelta4EA800         = int32(1)
 	flagPickupBallScoreAudio4EA800         = uint32(sound.SoundBallHitGoal)
-	flagBallGoalInformSubtype4EA800        = uint32(9) // GAME.EXE 004EA941 passes the MSG_INFORM subtype.
 )
 
 type flagBallGoalHooks4EA800[O, U, T, P comparable] struct {
@@ -165,7 +164,7 @@ func awardFlagBallGoal_4EA874[O, U, T, P comparable](
 	hooks.audio(flagPickupBallScoreAudio4EA800, goal)
 	carrierNetCode := hooks.loadNetCode(lastCarrier)
 	scoringTeamID := uint32(hooks.loadTeamIDValue(scoringTeam))
-	hooks.informScore(flagBallGoalInformSubtype4EA800, carrierNetCode, scoringTeamID)
+	hooks.informScore(InformFlagBallGoal, carrierNetCode, scoringTeamID)
 	hooks.pointFX(uint32(netmsg.MSG_FX_WHITE_FLASH), ball)
 
 	if scoreLimit > 0 {

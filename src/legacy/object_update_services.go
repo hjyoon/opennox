@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
@@ -9,7 +8,6 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
-	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -151,22 +149,6 @@ func doorUpdateResult53AC50(door *server.Object) byte {
 	})
 }
 
-func flagPickupBroadcastInform4DA180(s *server.Server, packet []byte) {
-	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		if player.PlayerUnit != nil {
-			s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet)
-		}
-	}
-}
-
-func flagPickupInformOne4DA180(s *server.Server, code, value uint32) {
-	var packet [6]byte
-	packet[0] = byte(netmsg.MSG_INFORM)
-	packet[1] = byte(code)
-	binary.LittleEndian.PutUint32(packet[2:], value)
-	flagPickupBroadcastInform4DA180(s, packet[:])
-}
-
 func flagUpdateCall53DDF0(flag *server.Object) int32 {
 	s := GetServer().S()
 	return s.FlagUpdate53DDF0(flag, server.FlagUpdateRuntime53DDF0{
@@ -175,8 +157,8 @@ func flagUpdateCall53DDF0(flag *server.Object) int32 {
 		},
 		FlagStatus: UpdateTeamFlagStatus_4E82C0,
 		Move:       Nox_xxx_unitMove_4E7010,
-		InformHome: func(flagIndex uint32) int32 {
-			flagPickupInformOne4DA180(s, 8, flagIndex)
+		InformHome: func(flagMaterialIndex uint32) int32 {
+			broadcastInformSingleValue_4DA180(s, server.InformFlagRespawned, flagMaterialIndex)
 			return 0
 		},
 	})

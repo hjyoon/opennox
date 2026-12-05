@@ -17,28 +17,28 @@ type HomeBaseCollideRuntime4EBB80 struct {
 }
 
 type homeBaseCollideNativeDeps4EBB80 struct {
-	lookupType        func(string) uint32
-	teamByID          func(uint8) *Team
-	changeScore       func(*Object, int32)
-	reportLesson      func(*Object)
-	changeTeamLessons func(*Team, int32)
-	observerMode      func() uint32
-	observerUpdate    func(*Player, *Player)
-	audio             func(uint32, *Object)
-	pointFX           func(uint32, types.Pointf) uint32
-	firstObject       func() *Object
-	nextObject        func(*Object) *Object
-	randomInt         func(int32, int32) int32
-	clearOwner        func(*Object)
-	moveTo            func(*Object, types.Pointf)
+	lookupType      func(string) uint32
+	teamByID        func(uint8) *Team
+	changeScore     func(*Object, int32)
+	reportLesson    func(*Object)
+	changeTeamScore func(*Team, int32)
+	observerMode    func() uint32
+	observerUpdate  func(*Player, *Player)
+	audio           func(uint32, *Object)
+	pointFX         func(uint32, types.Pointf) uint32
+	firstObject     func() *Object
+	nextObject      func(*Object) *Object
+	randomInt       func(int32, int32) int32
+	clearOwner      func(*Object)
+	moveTo          func(*Object, types.Pointf)
 }
 
-func homeBaseCollideNative4EBB80(
+func handleFlagBallHomeBaseCollisionNative_4EBB80(
 	homeBase, other *Object,
 	collision *types.Pointf,
 	deps homeBaseCollideNativeDeps4EBB80,
 ) uint32 {
-	return homeBaseCollide4EBB80(
+	return handleFlagBallHomeBaseCollision_4EBB80(
 		homeBase,
 		other,
 		collision,
@@ -56,7 +56,7 @@ func homeBaseCollideNative4EBB80(
 			loadUpdate: func(obj *Object) *GameBallUpdateData4EA800 {
 				return (*GameBallUpdateData4EA800)(obj.UpdateData)
 			},
-			loadCarrier: func(update *GameBallUpdateData4EA800) *Object {
+			loadLastCarrier: func(update *GameBallUpdateData4EA800) *Object {
 				return update.LastCarrier
 			},
 			hasTeam: func(obj *Object) bool {
@@ -68,11 +68,11 @@ func homeBaseCollideNative4EBB80(
 			teamByID:     deps.teamByID,
 			changeScore:  deps.changeScore,
 			reportLesson: deps.reportLesson,
-			loadTeamLessons: func(team *Team) int32 {
+			loadTeamScore: func(team *Team) int32 {
 				return team.Lessons
 			},
-			changeTeamLessons: deps.changeTeamLessons,
-			observerMode:      deps.observerMode,
+			changeTeamScore: deps.changeTeamScore,
+			observerMode:    deps.observerMode,
 			loadPlayerUpdate: func(obj *Object) *PlayerUpdateData {
 				return (*PlayerUpdateData)(obj.UpdateData)
 			},
@@ -102,7 +102,7 @@ func homeBaseCollideNative4EBB80(
 			storeForceX: func(obj *Object, value float32) {
 				obj.ForceVec.X = value
 			},
-			storePos24Y: func(obj *Object, value float32) {
+			storeExternalAccelY: func(obj *Object, value float32) {
 				obj.ExternalAccel.Y = value
 			},
 		},
@@ -124,7 +124,7 @@ func homeBaseCollideServerDeps4EBB80(
 			obj.changeScore(int(delta))
 		},
 		reportLesson: s.ReportPlayerScore_4D8EF0,
-		changeTeamLessons: func(team *Team, lessons int32) {
+		changeTeamScore: func(team *Team, lessons int32) {
 			s.TeamChangeLessons(team, int(lessons))
 		},
 		observerMode:   runtime.ObserverMode,
@@ -145,15 +145,15 @@ func homeBaseCollideServerDeps4EBB80(
 	}
 }
 
-// HomeBaseCollide4EBB80 runs the native-width HomeBase scoring and GameBall
+// HandleFlagBallHomeBaseCollision_4EBB80 runs the native-width HomeBase scoring and GameBall
 // respawn handler. The collision point is part of the registered callback ABI
 // but, as in GAME.EXE, is never read.
-func (s *Server) HomeBaseCollide4EBB80(
+func (s *Server) HandleFlagBallHomeBaseCollision_4EBB80(
 	homeBase, other *Object,
 	collision *types.Pointf,
 	runtime HomeBaseCollideRuntime4EBB80,
 ) uint32 {
-	return homeBaseCollideNative4EBB80(
+	return handleFlagBallHomeBaseCollisionNative_4EBB80(
 		homeBase,
 		other,
 		collision,

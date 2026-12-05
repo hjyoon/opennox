@@ -190,7 +190,7 @@ func TestCrownDropNative4ED5E0DisabledSelectionRejectsNilWithoutDereference(t *t
 }
 
 func TestCrownDropInformPacket4ED5E0ExactLayout(t *testing.T) {
-	packet := crownDropInformPacket4ED5E0(11, 0xf1234567, 0x000000ab)
+	packet := EncodeInformTwoValues(11, 0xf1234567, 0x000000ab)
 	want := [10]byte{
 		byte(netmsg.MSG_INFORM), 11,
 		0x67, 0x45, 0x23, 0xf1,

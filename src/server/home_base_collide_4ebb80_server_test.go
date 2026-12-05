@@ -12,20 +12,20 @@ import (
 
 func defaultHomeBaseCollideNativeDeps4EBB80() homeBaseCollideNativeDeps4EBB80 {
 	return homeBaseCollideNativeDeps4EBB80{
-		lookupType:        func(string) uint32 { return 0 },
-		teamByID:          func(uint8) *Team { return nil },
-		changeScore:       func(*Object, int32) {},
-		reportLesson:      func(*Object) {},
-		changeTeamLessons: func(*Team, int32) {},
-		observerMode:      func() uint32 { return 0 },
-		observerUpdate:    func(*Player, *Player) {},
-		audio:             func(uint32, *Object) {},
-		pointFX:           func(uint32, types.Pointf) uint32 { return 0 },
-		firstObject:       func() *Object { return nil },
-		nextObject:        func(*Object) *Object { return nil },
-		randomInt:         func(int32, int32) int32 { return 0 },
-		clearOwner:        func(*Object) {},
-		moveTo:            func(*Object, types.Pointf) {},
+		lookupType:      func(string) uint32 { return 0 },
+		teamByID:        func(uint8) *Team { return nil },
+		changeScore:     func(*Object, int32) {},
+		reportLesson:    func(*Object) {},
+		changeTeamScore: func(*Team, int32) {},
+		observerMode:    func() uint32 { return 0 },
+		observerUpdate:  func(*Player, *Player) {},
+		audio:           func(uint32, *Object) {},
+		pointFX:         func(uint32, types.Pointf) uint32 { return 0 },
+		firstObject:     func() *Object { return nil },
+		nextObject:      func(*Object) *Object { return nil },
+		randomInt:       func(int32, int32) int32 { return 0 },
+		clearOwner:      func(*Object) {},
+		moveTo:          func(*Object, types.Pointf) {},
 	}
 }
 
@@ -136,7 +136,7 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 			t.Fatalf("report = %p, lessons = %d", got, player.Lessons)
 		}
 	}
-	deps.changeTeamLessons = func(got *Team, lessons int32) {
+	deps.changeTeamScore = func(got *Team, lessons int32) {
 		events = append(events, "team-score")
 		if got != team || lessons != math.MinInt32 {
 			t.Fatalf("team score = %p/%d", got, lessons)
@@ -203,7 +203,7 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 		got.PosVec = pos
 	}
 
-	got := homeBaseCollideNative4EBB80(homeBase, ball, collision, deps)
+	got := handleFlagBallHomeBaseCollisionNative_4EBB80(homeBase, ball, collision, deps)
 	if got != 0xf1234567 {
 		t.Fatalf("return = %#x, want %#x", got, uint32(0xf1234567))
 	}

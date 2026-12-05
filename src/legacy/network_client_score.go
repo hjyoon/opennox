@@ -71,8 +71,8 @@ func clientAppendScoreText(out []uint16, text *uint16) {
 	out[end+n] = 0
 }
 
-func clientMatchTimeLimit(op netmsg.Op, reason byte, text []uint16) {
-	if reason != 1 {
+func clientMatchTimeLimit(op netmsg.Op, roundEndCause byte, text []uint16) {
+	if roundEndCause != server.MatchWinnerByTimeLimit {
 		return
 	}
 	switch op {
@@ -85,7 +85,7 @@ func clientMatchTimeLimit(op netmsg.Op, reason byte, text []uint16) {
 	}
 }
 
-func clientMatchPlayerText(text []uint16, rawCode uint16, reason byte) int32 {
+func clientMatchPlayerText(text []uint16, rawCode uint16, roundEndCause byte) int32 {
 	code := int32(rawCode & 0x7fff)
 	player := lookupPlayerByNetCode417040(uint32(code))
 	self := int(code) == ClientPlayerNetCode()
@@ -102,7 +102,7 @@ func clientMatchPlayerText(text []uint16, rawCode uint16, reason byte) int32 {
 		}
 		if player != nil {
 			clientAppendScoreFormat(text, "HL_Victory", &player.NameFinal[0])
-			if reason == 0 {
+			if roundEndCause == server.MatchWinnerByScore {
 				applyPlayerMatchWinner(player)
 			}
 		}
@@ -115,7 +115,7 @@ func clientMatchPlayerText(text []uint16, rawCode uint16, reason byte) int32 {
 	if player == nil {
 		return 1
 	}
-	if reason == 0 {
+	if roundEndCause == server.MatchWinnerByScore {
 		applyPlayerMatchWinner(player)
 	}
 	if !self {
@@ -130,7 +130,7 @@ func clientMatchPlayerText(text []uint16, rawCode uint16, reason byte) int32 {
 	return 0
 }
 
-func clientMatchTeamText(op netmsg.Op, text []uint16, team *server.Team, rawCode uint16, reason byte) int32 {
+func clientMatchTeamText(op netmsg.Op, text []uint16, team *server.Team, rawCode uint16, roundEndCause byte) int32 {
 	local := teamObjectByNetCode418C80(uint32(ClientPlayerNetCode()))
 	var name *uint16
 	var member bool
@@ -185,31 +185,33 @@ func clientMatchTeamText(op netmsg.Op, text []uint16, team *server.Team, rawCode
 		clientAppendScoreFormat(teamText[:], "Team", name)
 		clientAppendScoreFormat(text, "DM_Loss", &teamText[0])
 	}
-	if reason == 0 {
+	if roundEndCause == server.MatchWinnerByScore {
 		applyTeamMatchWinner(team)
 	}
 	return int32(bool2int(!member))
 }
 
+// The GAME.EXE packet switch receives the winner at 00490DCE (FlagBall),
+// 00490F20 (player), 00491205 (team) and 0049151D (flag team).
 func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
-	code := binary.LittleEndian.Uint16(data[1:3])
+	winnerID := binary.LittleEndian.Uint16(data[server.MatchWinnerReportIDOffset:server.MatchWinnerReportCauseOffset])
 	var team *server.Team
 	if op != netmsg.MSG_REPORT_DEATHMATCH_WINNER {
-		team = GetServer().S().Teams.ByID(server.TeamID(code))
+		team = GetServer().S().Teams.ByID(server.TeamID(winnerID))
 	}
 	if !Nox_client_isConnected() {
 		return
 	}
-	frame := binary.LittleEndian.Uint32(data[4:8])
-	last := uint32(legacyWords.mapChangeFrame_6F9838)
+	serverFrame := binary.LittleEndian.Uint32(data[server.MatchWinnerReportFrameOffset:server.MatchWinnerReportSize])
+	mapChangeFrame := uint32(legacyWords.mapChangeFrame_6F9838)
 	signedFrame := op == netmsg.MSG_REPORT_FLAG_BALL_WINNER || op == netmsg.MSG_REPORT_DEATHMATCH_WINNER
-	if signedFrame && int32(frame) <= int32(last) || !signedFrame && frame <= last {
+	if signedFrame && int32(serverFrame) <= int32(mapChangeFrame) || !signedFrame && serverFrame <= mapChangeFrame {
 		return
 	}
 
 	var text [256]uint16
-	reason := data[3]
-	clientMatchTimeLimit(op, reason, text[:])
+	roundEndCause := data[server.MatchWinnerReportCauseOffset]
+	clientMatchTimeLimit(op, roundEndCause, text[:])
 	Nox_xxx_clientPlaySoundSpecial_452D80(309, 100)
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxflags.SetGame(noxflags.GameRoundEnded)
@@ -223,9 +225,9 @@ func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
 	var style int32
 	if op == netmsg.MSG_REPORT_DEATHMATCH_WINNER {
 		initClientGameTime()
-		style = clientMatchPlayerText(text[:], code, reason)
+		style = clientMatchPlayerText(text[:], winnerID, roundEndCause)
 	} else {
-		style = clientMatchTeamText(op, text[:], team, code, reason)
+		style = clientMatchTeamText(op, text[:], team, winnerID, roundEndCause)
 	}
 	setClientResultText(&text[0], style)
 	closeServerOptionsWindow_4597E0(false)
@@ -240,7 +242,7 @@ func clientScorePacket(op netmsg.Op, data []byte) int {
 		size = 7
 	case netmsg.MSG_REPORT_FLAG_BALL_WINNER, netmsg.MSG_REPORT_FLAG_WINNER,
 		netmsg.MSG_REPORT_DEATHMATCH_WINNER, netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER:
-		size = 8
+		size = server.MatchWinnerReportSize
 	default:
 		return 0
 	}

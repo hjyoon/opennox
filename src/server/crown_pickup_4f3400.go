@@ -6,7 +6,6 @@ const (
 	crownPickupEnchantDur4F3400   = uint32(0)
 	crownPickupEnchantPower4F3400 = uint32(5)
 	crownPickupSound4F3400        = uint32(313)
-	crownPickupInformCode4F3400   = uint8(10)
 	crownPickupMinimapFlag4F3400  = uint32(1)
 )
 
@@ -60,7 +59,7 @@ func crownPickup4F3400[O, D, U any](
 		if hooks.hasTeam(who) {
 			teamID = uint32(hooks.loadTeamID(who))
 		}
-		hooks.informPickup(crownPickupInformCode4F3400, netCode, teamID)
+		hooks.informPickup(InformCrownPickedUp, netCode, teamID)
 		hooks.unmarkMinimap(crown, crownPickupMinimapFlag4F3400)
 	}
 	hooks.clearPending(update)

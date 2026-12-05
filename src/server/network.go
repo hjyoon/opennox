@@ -370,19 +370,19 @@ func decodePlayerInputRecords_51AAA0(body []byte, controls []PlayerCtrl) ([]Play
 	return controls, nil
 }
 
-func (s *Server) NetInformTextMsg(pid ntype.PlayerInd, code byte, ind int) bool {
-	if pid < 0 {
+// NetInformTextMsg sends a message to one player at GAME.EXE 004DA0F0 (PE32 file offset 0xDA0F0).
+func (s *Server) NetInformTextMsg(recipient ntype.PlayerInd, subtype byte, value int) bool {
+	if recipient < 0 {
 		return false
 	}
-	var buf [6]byte
-	buf[0] = byte(netmsg.MSG_INFORM)
-	buf[1] = code
-	switch code {
-	case 0, 1, 2, 12, 13, 16, 20, 21:
-		binary.LittleEndian.PutUint32(buf[2:], uint32(ind))
-		return s.NetList.AddToMsgListCli(pid, netlist.Kind1, buf[:6])
-	case 17:
-		return s.NetList.AddToMsgListCli(pid, netlist.Kind1, buf[:2])
+	switch subtype {
+	case InformSpellResult, InformSpellCastSuccess, InformAbilityResult, InformObservationMode,
+		InformPlayerCondition, InformWrongTeam, InformSecretFound, InformQuestStage:
+		packet := EncodeInformSingleValue(subtype, uint32(value))
+		return s.NetList.AddToMsgListCli(recipient, netlist.Kind1, packet[:])
+	case InformClassChanged:
+		packet := [InformFirstValueOffset]byte{byte(netmsg.MSG_INFORM), subtype}
+		return s.NetList.AddToMsgListCli(recipient, netlist.Kind1, packet[:])
 	default:
 		return true
 	}
@@ -398,15 +398,17 @@ func (s *Server) NetPrintLineToAll(id strman.ID) { // nox_xxx_netPrintLineToAll_
 // selects the client's SignSays template when it is nonzero.
 func (s *Server) NetPriMsgToPlayer(unit *Object, messageID strman.ID, formatAsSign byte) {
 	var buf [52]byte
-	if unit == nil || !unit.Class().Has(object.ClassPlayer) || messageID == "" || len(messageID) > len(buf)-4 || s.Players.IsPlayerSaveLoading_419E60(unit) {
+	if unit == nil || !unit.Class().Has(object.ClassPlayer) || messageID == "" ||
+		len(messageID) > len(buf)-InformSignKeyOffset-1 || s.Players.IsPlayerSaveLoading_419E60(unit) {
 		return
 	}
 	buf[0] = byte(netmsg.MSG_INFORM)
-	buf[1] = 15
-	buf[2] = formatAsSign
-	n := copy(buf[3:len(buf)-1], string(messageID))
-	buf[3+n] = 0
-	s.NetList.AddToMsgListCli(unit.ControllingPlayer().PlayerIndex(), netlist.Kind1, buf[:n+4])
+	buf[InformSubtypeOffset] = InformSign
+	buf[InformSignSpeakerOffset] = formatAsSign
+	keyLength := copy(buf[InformSignKeyOffset:len(buf)-1], string(messageID))
+	keyEnd := InformSignKeyOffset + keyLength
+	buf[keyEnd] = 0
+	s.NetList.AddToMsgListCli(unit.ControllingPlayer().PlayerIndex(), netlist.Kind1, buf[:keyEnd+1])
 }
 
 func (s *Server) NetPrintCompToAll(i int) {

@@ -195,9 +195,12 @@ func clientSavePlayerChar(path string, data []byte) int {
 		networkLogPrint("SavePlayerOnClient: Unable to save client data to file\n")
 		return 0
 	}
-	str := strMan.GetStringInFile("CharacterSaved", "XferPlyr.c")
-	noxConsole.Print(console.ColorBlue, str)
-	nox_xxx_printCentered_445490(str)
+	const savedNoticeID = "XferPlyr.c:CharacterSaved"
+	notice := strMan.GetString(savedNoticeID)
+	noxConsole.Print(console.ColorBlue, notice)
+	if notice != "" {
+		legacy.PrintCenteredMessage_445490(notice, savedNoticeID)
+	}
 	return 1
 }
 

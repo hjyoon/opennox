@@ -1238,9 +1238,9 @@ var noxMemmap = []struct {
 	{0x5D4594, 2487912, 4, "nox_xxx_lightningClosestTargetDistance_5d4594_2487912"}, // 0x833BFC
 	{0x5D4594, 2487932, 4, "dword_5d4594_2487932"},                                  // 0x833C10
 	{0x5D4594, 2487948, 4, "dword_5d4594_2487948"},                                  // 0x833C20
-	{0x5D4594, 2487980, 4, "dword_5d4594_2487980"},                                  // 0x833C40
-	{0x5D4594, 2487984, 4, "dword_5d4594_2487984"},                                  // 0x833C44
-	{0x5D4594, 2487992, 4, "dword_5d4594_2487992"},                                  // 0x833C4C
+	{0x5D4594, 2487980, 4, "enemySearchBestDistanceScore_833C40"},                   // 0x833C40
+	{0x5D4594, 2487984, 4, "enemySearchBestTarget_833C44"},                          // 0x833C44
+	{0x5D4594, 2487992, 4, "enemySearchRequireForwardCone_833C4C"},                  // 0x833C4C
 	{0x5D4594, 2488604, 4, "dword_5d4594_2488604"},                                  // 0x833EB0
 	{0x5D4594, 2488608, 4, "dword_5d4594_2488608"},                                  // 0x833EB4
 	{0x5D4594, 2488620, 4, "dword_5d4594_2488620"},                                  // 0x833EC0

@@ -664,8 +664,10 @@ const (
 	PlayerJoinReady   = 3 // GAME.EXE 004DE01B completes incoming initialization; 0051C59F accepts MSG_RECEIVED_MAP.
 )
 
-// PlayerStatusMapReady is set by GAME.EXE 004DD180 after the client loads the map.
-const PlayerStatusMapReady = 0x10
+const (
+	PlayerStatusObserver = 0x01 // GAME.EXE 00533257 excludes observers from enemy targeting.
+	PlayerStatusMapReady = 0x10 // GAME.EXE 004DD180 sets this after the client loads the map.
+)
 
 type Player struct {
 	ArmorEquip                 uint32                 // 0, 0
@@ -687,17 +689,17 @@ type Player struct {
 	WOLLadderRankWord          uint32                 // PE32 offset 0x83C. 0046E264 and 0046E27A set the observer and unranked markers.
 	SerialBuf                  [22]byte               // PE32 +0x840. 004DD4A1 selects the serial buffer.
 	serialTerminator           byte                   // PE32 +0x856. Last byte of the 23-byte serial buffer.
-	JoinFlags                  byte   // PE32 offset 0x857. 004DD4D8 stores the flags after the Quest save bit was used for admission. Bit 0 signals missing solo maps.
-	Lessons                    int32  // 534, 2136
-	DeathCount                 uint32 // PE32 offset 2140. Death counter incremented at 004D8D62.
-	ScoreReportFrame           uint32 // PE32 offset 2144. Frame of the latest score update, stored at 00490A3F.
-	clientLatency              uint32 // PE32 offset 2148. Low word receives the reported ping at 004933E5.
-	TreasureCount              uint32 // PE32 offset 2152. Carried treasure count incremented at 004F35DD.
-	TreasureGoal               uint32 // PE32 offset 2156. Scavenger target from 004D1600, stored at 004F35EF.
-	TreasureReportFrame        uint32 // 540, 2160
-	GoldVal                    uint32 // 541, 2164
-	ReportedGold               uint32 // PE32 offset 2168. Most recently reported gold cached at 004D99A1.
-	EquipmentEnchantCache      byte   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.
+	JoinFlags                  byte                   // PE32 offset 0x857. 004DD4D8 stores the flags after the Quest save bit was used for admission. Bit 0 signals missing solo maps.
+	Lessons                    int32                  // 534, 2136
+	DeathCount                 uint32                 // PE32 offset 2140. Death counter incremented at 004D8D62.
+	ScoreReportFrame           uint32                 // PE32 offset 2144. Frame of the latest score update, stored at 00490A3F.
+	clientLatency              uint32                 // PE32 offset 2148. Low word receives the reported ping at 004933E5.
+	TreasureCount              uint32                 // PE32 offset 2152. Carried treasure count incremented at 004F35DD.
+	TreasureGoal               uint32                 // PE32 offset 2156. Scavenger target from 004D1600, stored at 004F35EF.
+	TreasureReportFrame        uint32                 // 540, 2160
+	GoldVal                    uint32                 // 541, 2164
+	ReportedGold               uint32                 // PE32 offset 2168. Most recently reported gold cached at 004D99A1.
+	EquipmentEnchantCache      byte                   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.
 	_                          [3]byte
 	HealthReportFrame          uint32 // 544, 2176
 	ManaReportFrame            uint32 // 545, 2180

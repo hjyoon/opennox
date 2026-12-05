@@ -208,7 +208,7 @@ func (sc *e2eScenario) CreateTransitionPixies(name string) {
 		return true
 	}, func() {
 		for _, pet := range e2eTransitionPets.pixies {
-			e2eLog.Printf("PET PIXIE READY: object=%p wire=%#x pos=%v deadline=%d frame=%d", pet.object, pet.wire, pet.object.PosVec, pet.object.UpdateDataPixie().Deadline, noxServer.Frame())
+			e2eLog.Printf("PET PIXIE READY: object=%p wire=%#x pos=%v deadline=%d frame=%d", pet.object, pet.wire, pet.object.PosVec, pet.object.UpdateDataPixie().ExpirationFrame, noxServer.Frame())
 		}
 	})
 }
@@ -357,7 +357,7 @@ func (sc *e2eScenario) assertTransitionSummons(name string, expectedPets int) {
 			drawable := noxClient.Objs.ByNetCode(pet.wire)
 			if obj.ObjOwner != host || obj.UpdateDataPixie().Owner != host || distance > 150 || drawable == nil ||
 				obj.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
-				e2eError(fmt.Errorf("pet transition: Pixie did not restore beside player: object=%p owner=%p/%p pos=%v player=%v distance=%.3f drawable=%p deadline=%d frame=%d", obj, obj.ObjOwner, obj.UpdateDataPixie().Owner, obj.PosVec, host.PosVec, distance, drawable, obj.UpdateDataPixie().Deadline, noxServer.Frame()))
+				e2eError(fmt.Errorf("pet transition: Pixie did not restore beside player: object=%p owner=%p/%p pos=%v player=%v distance=%.3f drawable=%p deadline=%d frame=%d", obj, obj.ObjOwner, obj.UpdateDataPixie().Owner, obj.PosVec, host.PosVec, distance, drawable, obj.UpdateDataPixie().ExpirationFrame, noxServer.Frame()))
 				return
 			}
 			clientDistance := math.Hypot(float64(drawable.PosVec.X)-float64(obj.PosVec.X), float64(drawable.PosVec.Y)-float64(obj.PosVec.Y))
@@ -366,7 +366,7 @@ func (sc *e2eScenario) assertTransitionSummons(name string, expectedPets int) {
 					e2eTransitionPets.from, e2eTransitionPets.to, obj.PosVec, drawable.PosVec, clientDistance, uint32(drawable.ObjFlags)))
 				return
 			}
-			e2eLog.Printf("PET PIXIE PRESERVED: object=%p owner=%p wire=%#x distance=%.3f server-pos=%v client-pos=%v client-delta=%.3f client-flags=%#x deadline=%d frame=%d", obj, obj.ObjOwner, pet.wire, distance, obj.PosVec, drawable.PosVec, clientDistance, uint32(drawable.ObjFlags), obj.UpdateDataPixie().Deadline, noxServer.Frame())
+			e2eLog.Printf("PET PIXIE PRESERVED: object=%p owner=%p wire=%#x distance=%.3f server-pos=%v client-pos=%v client-delta=%.3f client-flags=%#x deadline=%d frame=%d", obj, obj.ObjOwner, pet.wire, distance, obj.PosVec, drawable.PosVec, clientDistance, uint32(drawable.ObjFlags), obj.UpdateDataPixie().ExpirationFrame, noxServer.Frame())
 		}
 	})
 }

@@ -13,6 +13,6 @@ var (
 	_ = [1]struct{}{}[16-unsafe.Offsetof(PixieUpdateData{}.Reserved08)]
 	_ = [1]struct{}{}[20-unsafe.Offsetof(PixieUpdateData{}.SpellID)]
 	_ = [1]struct{}{}[24-unsafe.Offsetof(PixieUpdateData{}.Reserved10)]
-	_ = [1]struct{}{}[28-unsafe.Offsetof(PixieUpdateData{}.Deadline)]
+	_ = [1]struct{}{}[28-unsafe.Offsetof(PixieUpdateData{}.ExpirationFrame)]
 	_ = [1]struct{}{}[32-unsafe.Offsetof(PixieUpdateData{}.LastOwnerVisibleFrame)]
 )

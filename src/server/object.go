@@ -77,41 +77,47 @@ func ObjectNetCode(obj *Object) int {
 	return int(ext)
 }
 
-func (s *Server) CanSee(obj, targ *Object, flags int) bool {
-	if obj.HasEnchant(ENCHANT_BLINDED) {
+// CanSee checks the perception rules at GAME.EXE 00536FB0.
+func (s *Server) CanSee(observer, target *Object, visibilityFlags int) bool {
+	const (
+		ignoreInvisibility_53700B      = 1
+		invisibleTargetMaxSpeed_5CA8FC = 6
+	)
+	if observer.HasEnchant(ENCHANT_BLINDED) {
 		return false
 	}
-	if flags&0x1 == 0 && targ.HasEnchant(ENCHANT_INVISIBLE) {
+	if visibilityFlags&ignoreInvisibility_53700B == 0 && target.HasEnchant(ENCHANT_INVISIBLE) {
 		if noxflags.HasGame(noxflags.GameModeQuest) {
-			switch int(obj.TypeInd) {
+			switch int(observer.TypeInd) {
 			case s.Types.HecubahID(), s.Types.NecromancerID():
-				goto check
+				goto checkBomberStealth
 			}
-		} else if obj.HasEnchant(ENCHANT_INFRAVISION) {
-			goto check
+		} else if observer.HasEnchant(ENCHANT_INFRAVISION) {
+			goto checkBomberStealth
 		}
-		if int(obj.TypeInd) != s.Types.PixieID() || obj.ObjOwner == nil || !obj.ObjOwner.HasEnchant(ENCHANT_INFRAVISION) {
-			if math.Abs(float64(targ.VelVec.X)) <= 6 && math.Abs(float64(targ.VelVec.Y)) <= 6 {
+		if int(observer.TypeInd) != s.Types.PixieID() || observer.ObjOwner == nil || !observer.ObjOwner.HasEnchant(ENCHANT_INFRAVISION) {
+			if math.Abs(float64(target.VelVec.X)) <= invisibleTargetMaxSpeed_5CA8FC && math.Abs(float64(target.VelVec.Y)) <= invisibleTargetMaxSpeed_5CA8FC {
 				return false
 			}
 		}
 	}
-check:
-	ok := true
-	if obj.Class().Has(object.ClassMonster) && obj.SubClass().AsMonster().Has(object.MonsterBomber) {
-		if s.Abils.HasAbilityExecution_4FC250(targ, AbilityTreadLightly) {
-			ok = false
+checkBomberStealth:
+	visible := true
+	if observer.Class().Has(object.ClassMonster) && observer.SubClass().AsMonster().Has(object.MonsterBomber) {
+		if s.Abils.HasAbilityExecution_4FC250(target, AbilityTreadLightly) {
+			visible = false
 		}
 	}
-	return ok
+	return visible
 }
 
-func (s *Server) CanInteract(obj, targ *Object, flags int) bool {
-	ok := s.CanSee(obj, targ, flags)
-	if ok {
-		ok = s.MapTraceVision(obj, targ)
+// CanInteract combines perception and a map sight trace at GAME.EXE 005370E0.
+func (s *Server) CanInteract(observer, target *Object, visibilityFlags int) bool {
+	visible := s.CanSee(observer, target, visibilityFlags)
+	if visible {
+		visible = s.MapTraceVision(observer, target)
 	}
-	return ok
+	return visible
 }
 
 func (s *Server) CanSeeDir(obj, targ *Object) bool {
@@ -1653,97 +1659,99 @@ func (s *Server) IsZombie(obj *Object) bool { // nox_xxx_unitIsZombie_534A40
 	return UnitIsZombie534A40(obj, s.TypePredicateRuntime534A10()) != 0
 }
 
-func (obj *Object) IsEnemyTo(obj2 *Object) bool { // nox_xxx_unitIsEnemyTo_5330C0
-	if obj == nil || obj2 == nil {
+// IsEnemyTo checks the relationship from this object to the target.
+func (obj *Object) IsEnemyTo(target *Object) bool {
+	if obj == nil || target == nil {
 		return false
 	}
-	if obj == obj2 {
+	if obj == target {
 		return false
 	}
-	return obj.Server().IsEnemyTo(obj, obj2)
+	return obj.Server().IsEnemyTo(obj, target)
 }
 
-func (s *Server) IsEnemyTo(obj, obj2 *Object) bool {
-	if obj == nil || obj2 == nil {
+// IsEnemyTo evaluates the directed relationship at GAME.EXE 005330C0.
+func (s *Server) IsEnemyTo(observer, target *Object) bool {
+	if observer == nil || target == nil {
 		return false
 	}
-	if obj == obj2 {
+	if observer == target {
 		return false
 	}
-	if obj2.Class().HasAny(object.ClassMonster) {
-		if ud := obj2.UpdateDataMonster(); ud.StatusFlags.Has(object.MonStatusMorphed) {
+	if target.Class().HasAny(object.ClassMonster) {
+		if targetUpdate := target.UpdateDataMonster(); targetUpdate.StatusFlags.Has(object.MonStatusMorphed) {
 			return false
 		}
 	}
-	if obj.Class().HasAny(object.ClassPlayer) && int(obj2.TypeInd) == s.Types.PolypID() {
+	if observer.Class().HasAny(object.ClassPlayer) && int(target.TypeInd) == s.Types.PolypID() {
 		return true
 	}
-	if obj.Class().HasAny(object.ClassPlayer) && obj2.Class().HasAny(object.ClassMonsterGenerator) {
+	if observer.Class().HasAny(object.ClassPlayer) && target.Class().HasAny(object.ClassMonsterGenerator) {
 		return true
 	}
-	if obj.Class().HasAny(object.ClassMonster) && obj2.Class().HasAny(object.ClassMonsterGenerator) {
+	if observer.Class().HasAny(object.ClassMonster) && target.Class().HasAny(object.ClassMonsterGenerator) {
 		return false
 	}
-	if obj.Class().HasAny(object.ClassPlayer) && obj2.Class().HasAny(object.ClassMonster) && (obj2.SubClass()&0x20 != 0) {
+	if observer.Class().HasAny(object.ClassPlayer) && target.Class().HasAny(object.ClassMonster) && target.SubClass().AsMonster().Has(object.MonsterFemaleNPC) {
 		return false
 	}
-	if obj.Class().HasAny(object.ClassMonster) && obj2.Class().HasAny(object.ClassPlayer) && (obj.SubClass()&0x20 != 0) {
+	if observer.Class().HasAny(object.ClassMonster) && target.Class().HasAny(object.ClassPlayer) && observer.SubClass().AsMonster().Has(object.MonsterFemaleNPC) {
 		return false
 	}
-	if s.IsFish(obj) || s.IsFrog(obj) {
-		return !s.IsFish(obj2) && !s.IsFrog(obj2)
+	if s.IsFish(observer) || s.IsFrog(observer) {
+		return !s.IsFish(target) && !s.IsFrog(target)
 	}
-	if s.IsRat(obj) {
-		return !s.IsRat(obj2)
+	if s.IsRat(observer) {
+		return !s.IsRat(target)
 	}
-	if s.IsFish(obj2) {
+	if s.IsFish(target) {
 		return false
 	}
-	if obj2.Class().HasAny(object.ClassMonster) && (obj2.SubClass()&0x8 != 0) {
+	if target.Class().HasAny(object.ClassMonster) && target.SubClass().AsMonster().Has(object.MonsterShopkeeper) {
 		return false
 	}
-	if obj.Class().HasAny(object.ClassMonster) && (obj.SubClass()&0x8 != 0) {
+	if observer.Class().HasAny(object.ClassMonster) && observer.SubClass().AsMonster().Has(object.MonsterShopkeeper) {
 		return false
 	}
-	if obj.HasEnchant(ENCHANT_CHARMING) || obj2.HasEnchant(ENCHANT_CHARMING) {
+	if observer.HasEnchant(ENCHANT_CHARMING) || target.HasEnchant(ENCHANT_CHARMING) {
 		return false
 	}
-	if obj2.Class().HasAny(object.ClassPlayer) {
-		if pl := obj2.ControllingPlayer(); pl.StatusFlags&0x1 != 0 {
+	if target.Class().HasAny(object.ClassPlayer) {
+		if player := target.ControllingPlayer(); player.StatusFlags&PlayerStatusObserver != 0 {
 			return false
 		}
 	}
-	own1 := obj.FindOwnerChainPlayer()
-	own2 := obj2.FindOwnerChainPlayer()
-	if own1 == own2 {
+	observerController := observer.FindOwnerChainPlayer()
+	targetController := target.FindOwnerChainPlayer()
+	if observerController == targetController {
 		return false
 	}
-	if own1.TeamPtr().SameAs(own2.TeamPtr()) {
+	if observerController.TeamPtr().SameAs(targetController.TeamPtr()) {
 		return false
 	}
-	if own1.Class().HasAny(object.ClassPlayer) && own2.Class().HasAny(object.ClassMonsterGenerator) {
+	if observerController.Class().HasAny(object.ClassPlayer) && targetController.Class().HasAny(object.ClassMonsterGenerator) {
 		return true
 	}
-	if own1.Class().HasAny(object.ClassMonster) && own2.Class().HasAny(object.ClassMonsterGenerator) {
+	if observerController.Class().HasAny(object.ClassMonster) && targetController.Class().HasAny(object.ClassMonsterGenerator) {
 		return false
 	}
-	if !noxflags.HasGame(noxflags.GameModeQuest) && obj.Class().HasAny(object.ClassMonster) && int(obj2.TypeInd) == s.Types.WillOWispID() {
-		return obj2.UpdateDataMonster().HasAction(ai.ACTION_FIGHT)
+	if !noxflags.HasGame(noxflags.GameModeQuest) && observer.Class().HasAny(object.ClassMonster) && int(target.TypeInd) == s.Types.WillOWispID() {
+		return target.UpdateDataMonster().HasAction(ai.ACTION_FIGHT)
 	}
-	if own1.HasTeam() || own2.HasTeam() {
+	if observerController.HasTeam() || targetController.HasTeam() {
 		return true
 	}
-	if own1.Class().HasAny(object.ClassMonster) && own2.Class().HasAny(object.ClassMonster) {
+	if observerController.Class().HasAny(object.ClassMonster) && targetController.Class().HasAny(object.ClassMonster) {
 		return false
 	}
 	return true
 }
 
-func (obj *Object) IsAttackedBy(obj2 *Object) bool {
-	if obj2 == nil {
+func (obj *Object) IsAttackedBy(attacker *Object) bool {
+	if attacker == nil {
 		return false
 	}
-	return obj.Server().IsEnemyTo(obj, obj2)
+	return obj.Server().IsEnemyTo(obj, attacker)
 }
 
 func (obj *Object) CanSee(obj2 *Object) bool {
@@ -1806,24 +1814,30 @@ func (s *Server) AttachPending() {
 	}
 }
 
-func (s *Server) NearestEnemyDistance_5336D0(origin *Object) float64 {
-	var (
-		nearest                *Object
-		nearestDistanceSquared = float32(math.MaxFloat32)
+// NearestEnemyDistance_5336D0 measures the closest live hostile unit within 1,000 units.
+// GAME.EXE 005336DF registers the distance callback at 00533720.
+func (s *Server) NearestEnemyDistance_5336D0(searcher *Object) float64 {
+	const (
+		searchRadius_5336E7    = 1000.0
+		noEnemyDistance_583094 = -1.0
 	)
-	s.Map.EachObjInCircle(origin.Pos(), 1000.0, func(enemy *Object) bool {
-		if enemy.Class().HasAny(object.MaskUnits) && s.IsEnemyTo(origin, enemy) && !enemy.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
-			delta := origin.Pos().Sub(enemy.Pos())
+	var (
+		nearestEnemy           *Object                    // PE32 00833C44, saved at 00533774.
+		nearestDistanceSquared = float32(math.MaxFloat32) // PE32 00833C40, saved at 0053376E.
+	)
+	s.Map.EachObjInCircle(searcher.Pos(), searchRadius_5336E7, func(candidate *Object) bool {
+		if candidate.Class().HasAny(object.MaskUnits) && s.IsEnemyTo(searcher, candidate) && !candidate.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
+			delta := searcher.Pos().Sub(candidate.Pos())
 			distanceSquared := delta.X*delta.X + delta.Y*delta.Y
 			if distanceSquared < nearestDistanceSquared {
 				nearestDistanceSquared = distanceSquared
-				nearest = enemy
+				nearestEnemy = candidate
 			}
 		}
 		return true
 	})
-	if nearest == nil {
-		return -1.0
+	if nearestEnemy == nil {
+		return noEnemyDistance_583094
 	}
 	return math.Sqrt(float64(nearestDistanceSquared))
 }

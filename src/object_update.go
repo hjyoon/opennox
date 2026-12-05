@@ -15,7 +15,7 @@ import (
 )
 
 var (
-	noxPixieObjID            int
+	cachedPixieTypeID        int // GAME.EXE 0053D029 caches the type for the nearby Pixie query.
 	spellTimeout             uint32
 	resetCountdownPerPhoneme = false
 )
@@ -689,7 +689,7 @@ func updatePixie_53CD20(pixie *server.Object) {
 		*memmap.PtrUint32(0x5D4594, pixieReturnTimeoutFramesOffset_833F0C) = s.SecToFramesF(returnTimeoutSeconds)
 	}
 
-	if deadline := update.Deadline; deadline != 0 && s.Frame() > deadline {
+	if expirationFrame := update.ExpirationFrame; expirationFrame != 0 && s.Frame() > expirationFrame {
 		asObjectS(pixie).Delete()
 		return
 	}
@@ -701,8 +701,10 @@ func updatePixie_53CD20(pixie *server.Object) {
 	}
 	owner := pixie.ObjOwner
 	if pixie.Flags().Has(object.FlagEnabled) {
-		if s.Frame()-pixie.StateFrame > s.TickRate()/4 {
-			target := s.PixieFindTarget(pixie)
+		currentFrame := s.Frame()
+		lastTargetSearchFrame := pixie.StateFrame // PE32 +0x88, read at GAME.EXE 0053CDB2.
+		if currentFrame-lastTargetSearchFrame > s.TickRate()/4 {
+			target := s.FindPixieTarget_533570(pixie)
 			update.Target = target
 			if target == owner {
 				update.Target = nil
@@ -719,10 +721,10 @@ func updatePixie_53CD20(pixie *server.Object) {
 		server.TurnPixieToward_53CF90(pixie, target.Pos().Sub(pixie.Pos()), 32)
 	} else {
 		s.Map.EachMissileInCircle(pixie.PosVec, 200.0, func(neighbor *server.Object) bool {
-			if noxPixieObjID == 0 {
-				noxPixieObjID = noxServer.Types.PixieID()
+			if cachedPixieTypeID == 0 {
+				cachedPixieTypeID = noxServer.Types.PixieID()
 			}
-			if int(neighbor.TypeInd) != noxPixieObjID {
+			if int(neighbor.TypeInd) != cachedPixieTypeID {
 				return true
 			}
 			if neighbor != pixie && pixie.ObjOwner == neighbor.ObjOwner {
@@ -762,7 +764,7 @@ func (s *Server) teleportPixieToOwner_4FD050(pixie *server.Object, owner *server
 func (s *Server) teleportOwnedPixies_4FD090(owner *server.Object) {
 	s.Server.PixieTeleportAll4FD090(
 		owner,
-		func() uint32 { return uint32(noxPixieObjID) },
+		func() uint32 { return uint32(cachedPixieTypeID) },
 		s.teleportPixieToOwner_4FD050,
 	)
 }

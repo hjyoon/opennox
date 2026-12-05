@@ -57,7 +57,7 @@ func CastPixiesNative540440(id spell.ID, owner, caster *Object, level int, r Pix
 		update.SpellID = int32(id)
 		pixie.ReferencePos = caster.PosVec
 		lifetime := uint32(r.RandomInt(30, 90))
-		update.Deadline = lifetime*r.TickRate() + r.Frame()
+		update.ExpirationFrame = lifetime*r.TickRate() + r.Frame()
 		update.LastOwnerVisibleFrame = r.Frame()
 	}
 	r.PlayCastAudio(id, caster)

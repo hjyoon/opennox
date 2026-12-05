@@ -486,11 +486,12 @@ func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *Monst
 		head == ai.ACTION_GUARD || live.HasAction(ai.ACTION_FIGHT) {
 		return
 	}
-	enemyAggro := runtime.EnemyAggro
-	if enemyAggro == nil {
-		enemyAggro = s.EnemyAggroYyy
+	findVisibleEnemy := runtime.EnemyAggro
+	if findVisibleEnemy == nil {
+		findVisibleEnemy = s.FindVisibleEnemy_5335D0
 	}
-	if target := enemyAggro(unit, 100); target != nil && target.ObjClass.HasAny(object.MaskUnits) {
+	const guardEnemySearchRadius_547522 = 100 // GAME.EXE 00547528 calls the visible enemy search.
+	if target := findVisibleEnemy(unit, guardEnemySearchRadius_547522); target != nil && target.ObjClass.HasAny(object.MaskUnits) {
 		update.StatusFlags |= object.MonStatusInjured
 		unit.DamageSource = update.CurrentEnemy
 		unit.DamageType = 11

@@ -112,13 +112,13 @@ func nox_xxx_objectApplyForce_52DF80(vec *C.float, obj *nox_object_t, force C.fl
 func nox_xxx_updatePixie_53CD20(cobj *nox_object_t) { Nox_xxx_updatePixie_53CD20(asObjectS(cobj)) }
 
 //export nox_xxx_enemyAggro_5335D0
-func nox_xxx_enemyAggro_5335D0(cobj *nox_object_t, r float32) *nox_object_t {
-	return asObjectC(GetServer().S().EnemyAggroYyy(asObjectS(cobj), r))
+func nox_xxx_enemyAggro_5335D0(searcher *nox_object_t, searchRadius float32) *nox_object_t {
+	return asObjectC(GetServer().S().FindVisibleEnemy_5335D0(asObjectS(searcher), searchRadius))
 }
 
 //export sub_5336D0
-func sub_5336D0(cobj *nox_object_t) C.double {
-	return C.double(GetServer().S().NearestEnemyDistance_5336D0(asObjectS(cobj)))
+func sub_5336D0(searcher *nox_object_t) C.double {
+	return C.double(GetServer().S().NearestEnemyDistance_5336D0(asObjectS(searcher)))
 }
 
 //export nox_xxx_updatePlayerObserver_4E62F0

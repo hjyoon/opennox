@@ -117,9 +117,9 @@ func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 			t.Errorf("pixie %d motion = directions %d/%d velocity %v", i, pixie.Direction1, pixie.Direction2, pixie.VelVec)
 		}
 		if pixie.ReferencePos != caster.PosVec || update.SpellID != int32(spell.SPELL_PIXIE_SWARM) ||
-			update.Deadline != wantLifetimes[i] || update.LastOwnerVisibleFrame != 100 {
+			update.ExpirationFrame != wantLifetimes[i] || update.LastOwnerVisibleFrame != 100 {
 			t.Errorf("pixie %d state = pos39:%v spell:%d deadline:%d visible:%d", i,
-				pixie.ReferencePos, update.SpellID, update.Deadline, update.LastOwnerVisibleFrame)
+				pixie.ReferencePos, update.SpellID, update.ExpirationFrame, update.LastOwnerVisibleFrame)
 		}
 	}
 }

@@ -16,7 +16,7 @@ type PixieUpdateData struct {
 	Reserved08            uint32  // PE32 +0x08.
 	SpellID               int32   // PE32 +0x0C. GAME.EXE 0054058C records the casting spell.
 	Reserved10            uint32  // PE32 +0x10.
-	Deadline              uint32  // PE32 +0x14. GAME.EXE 005405C6 sets the lifetime deadline.
+	ExpirationFrame       uint32  // PE32 +0x14. GAME.EXE 005405C6 sets the lifetime deadline.
 	LastOwnerVisibleFrame uint32  // PE32 +0x18. GAME.EXE 0053CF4C updates it on a clear line of sight.
 }
 
@@ -24,12 +24,18 @@ func (obj *Object) UpdateDataPixie() *PixieUpdateData {
 	return updateDataAs[PixieUpdateData](obj)
 }
 
-func (s *Server) PixieFindTarget(pixie *Object) *Object {
-	radius := float32(640.0)
+// FindPixieTarget_533570 uses the game mode to select a circular search radius.
+func (s *Server) FindPixieTarget_533570(pixie *Object) *Object {
+	searchRadius := float32(640.0) // GAME.EXE 0053357E sets the Quest radius.
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
-		radius = 250.0
+		searchRadius = 250.0 // GAME.EXE 0053358A sets the standard radius.
 	}
-	return s.EnemyAggroXxx(pixie, radius, math.MaxFloat32)
+	return s.findVisibleEnemyInCircle_533460(pixie, searchRadius, math.MaxFloat32)
+}
+
+// Deprecated: Use FindPixieTarget_533570.
+func (s *Server) PixieFindTarget(pixie *Object) *Object {
+	return s.FindPixieTarget_533570(pixie)
 }
 
 func TurnPixieToward_53CF90(pixie *Object, targetDelta types.Pointf, turnStep int) {

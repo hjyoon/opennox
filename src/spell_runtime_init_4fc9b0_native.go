@@ -83,7 +83,7 @@ func nox_xxx_allocSpellRelatedArrays_4FC9B0() int32 {
 		},
 		storeSpellObjectTypeID: func(index int, value uint32) {
 			if index == 0 {
-				noxPixieObjID = int(value)
+				cachedPixieTypeID = int(value)
 			}
 			*memmap.PtrUint32(0x5D4594, spellRuntimeObjectTypeOffsets4FC9B0[index]) = value
 		},

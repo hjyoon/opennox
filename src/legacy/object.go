@@ -312,8 +312,8 @@ func nox_xxx_unitHasThatParent_4EC4F0(obj, owner *nox_object_t) C.int {
 }
 
 //export nox_xxx_unitIsEnemyTo_5330C0
-func nox_xxx_unitIsEnemyTo_5330C0(a, b *nox_object_t) int32 {
-	return int32(bool2int(GetServer().S().IsEnemyTo(asObjectS(a), asObjectS(b))))
+func nox_xxx_unitIsEnemyTo_5330C0(observer, target *nox_object_t) int32 {
+	return int32(bool2int(GetServer().S().IsEnemyTo(asObjectS(observer), asObjectS(target))))
 }
 
 //export nox_get_and_zero_server_objects_4DA3C0

@@ -22,7 +22,7 @@ func TestObjectPixieTargetClearNative4E81D0UsesNamedUpdateFields(t *testing.T) {
 		Reserved08:            0x11223344,
 		SpellID:               -17,
 		Reserved10:            0x55667788,
-		Deadline:              0x99aabbcc,
+		ExpirationFrame:       0x99aabbcc,
 		LastOwnerVisibleFrame: 0xddeeff00,
 	}
 	obj := &Object{TypeInd: 37, UpdateData: unsafe.Pointer(&update)}
@@ -31,7 +31,7 @@ func TestObjectPixieTargetClearNative4E81D0UsesNamedUpdateFields(t *testing.T) {
 		t.Fatalf("result/target = (%#v, %p), want matched nil target", got, update.Target)
 	}
 	if update.Owner != owner || update.Reserved08 != 0x11223344 || update.SpellID != -17 ||
-		update.Reserved10 != 0x55667788 || update.Deadline != 0x99aabbcc || update.LastOwnerVisibleFrame != 0xddeeff00 {
+		update.Reserved10 != 0x55667788 || update.ExpirationFrame != 0x99aabbcc || update.LastOwnerVisibleFrame != 0xddeeff00 {
 		t.Fatalf("adjacent update fields changed: %#v", update)
 	}
 }
@@ -70,12 +70,12 @@ func TestPixieUpdateDataNativeLayout(t *testing.T) {
 	ptrSize := unsafe.Sizeof(uintptr(0))
 	wantSize := uintptr(28)
 	wantTarget := uintptr(4)
-	wantDeadline := uintptr(20)
+	wantExpirationFrame := uintptr(20)
 	wantLast := uintptr(24)
 	if ptrSize == 8 {
 		wantSize = 40
 		wantTarget = 8
-		wantDeadline = 28
+		wantExpirationFrame = 28
 		wantLast = 32
 	}
 	if got := unsafe.Sizeof(PixieUpdateData{}); got != wantSize {
@@ -84,8 +84,8 @@ func TestPixieUpdateDataNativeLayout(t *testing.T) {
 	if got := unsafe.Offsetof(PixieUpdateData{}.Target); got != wantTarget {
 		t.Fatalf("Target offset = %d, want %d", got, wantTarget)
 	}
-	if got := unsafe.Offsetof(PixieUpdateData{}.Deadline); got != wantDeadline {
-		t.Fatalf("Deadline offset = %d, want %d", got, wantDeadline)
+	if got := unsafe.Offsetof(PixieUpdateData{}.ExpirationFrame); got != wantExpirationFrame {
+		t.Fatalf("ExpirationFrame offset = %d, want %d", got, wantExpirationFrame)
 	}
 	if got := unsafe.Offsetof(PixieUpdateData{}.LastOwnerVisibleFrame); got != wantLast {
 		t.Fatalf("LastOwnerVisibleFrame offset = %d, want %d", got, wantLast)

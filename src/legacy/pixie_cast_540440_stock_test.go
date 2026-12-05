@@ -229,7 +229,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 		got := pixieCastObject540440{
 			Update: updateRole(pixie.UpdateDataPixie()), Owner: objectRole(u.Owner), Target: objectRole(u.Target),
 			Direction: uint32(pixie.Direction1) | uint32(pixie.Direction2)<<16, Spell: uint32(u.SpellID),
-			Deadline: u.Deadline, LastVisible: u.LastOwnerVisibleFrame,
+			Deadline: u.ExpirationFrame, LastVisible: u.LastOwnerVisibleFrame,
 			Velocity: [2]uint32{bits(pixie.VelVec.X), bits(pixie.VelVec.Y)},
 			Origin:   [2]uint32{bits(pixie.ReferencePos.X), bits(pixie.ReferencePos.Y)},
 		}

@@ -240,46 +240,61 @@ func (obj *Object) ReactToRecentDamage_545E60() int {
 	return 0
 }
 
-func (s *Server) EnemyAggroYyy(obj *Object, r float32) *Object {
-	return s.EnemyAggroXxx(obj, r, r)
+// FindVisibleEnemy_5335D0 uses the search radius as the initial distance score.
+// GAME.EXE 005335F1 stores this bound before the circular map query.
+func (s *Server) FindVisibleEnemy_5335D0(searcher *Object, searchRadius float32) *Object {
+	return s.findVisibleEnemyInCircle_533460(searcher, searchRadius, searchRadius)
 }
 
-func (s *Server) EnemyAggroXxx(self *Object, r, max float32) *Object {
-	var (
-		found    *Object
-		min      = max
-		someFlag = false
+// Deprecated: Use FindVisibleEnemy_5335D0.
+func (s *Server) EnemyAggroYyy(searcher *Object, searchRadius float32) *Object {
+	return s.FindVisibleEnemy_5335D0(searcher, searchRadius)
+}
+
+// Deprecated: Use FindVisibleEnemy_5335D0 or FindPixieTarget_533570 for their original search rules.
+func (s *Server) EnemyAggroXxx(searcher *Object, searchRadius, initialDistanceScore float32) *Object {
+	return s.findVisibleEnemyInCircle_533460(searcher, searchRadius, initialDistanceScore)
+}
+
+func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius, initialDistanceScore float32) *Object {
+	const (
+		distanceBias_583B28   = 0.001 // GAME.EXE 005334E3 biases the distance before normalization.
+		forwardDotMin_58350C  = 0.5   // GAME.EXE 0053351D compares the facing dot product.
+		villainDistanceFactor = 3     // The reciprocal at 00583BF4 weights ENCHANT_VILLAIN targets.
+		requireForwardCone    = false // Entries 00533570 and 005335D0 clear the PE32 flag at 00833C4C.
 	)
-	s.Map.EachObjInCircle(self.Pos(), r, func(it *Object) bool {
-		if self == it {
+	var bestTarget *Object                    // PE32 00833C44, saved at 00533556.
+	bestDistanceScore := initialDistanceScore // PE32 00833C40, saved at 00533550.
+	s.Map.EachObjInCircle(searcher.Pos(), searchRadius, func(candidate *Object) bool {
+		if candidate == searcher {
 			return true
 		}
-		if !it.Class().HasAny(object.ClassMonsterGenerator | object.MaskUnits) {
+		if !candidate.Class().HasAny(object.ClassMonsterGenerator | object.MaskUnits) {
 			return true
 		}
-		if !s.IsEnemyTo(self, it) {
+		if !s.IsEnemyTo(searcher, candidate) {
 			return true
 		}
-		if it.Flags().HasAny(object.FlagDead) {
+		if candidate.Flags().HasAny(object.FlagDead) {
 			return true
 		}
-		if !s.CanInteract(self, it, 0) {
+		if !s.CanInteract(searcher, candidate, 0) {
 			return true
 		}
-		vec := it.Pos().Sub(self.Pos())
-		dist := float32(math.Sqrt(float64(vec.X*vec.X+vec.Y*vec.Y)) + 0.001)
-		dv := self.Direction1.Vec()
-		if !someFlag || vec.Y/dist*dv.Y+vec.X/dist*dv.X > 0.5 {
-			dist2 := dist
-			if it.HasEnchant(ENCHANT_VILLAIN) {
-				dist2 /= 3
+		targetDelta := candidate.Pos().Sub(searcher.Pos())
+		distance := float32(math.Sqrt(float64(targetDelta.X*targetDelta.X+targetDelta.Y*targetDelta.Y)) + distanceBias_583B28)
+		facing := searcher.Direction1.Vec()
+		if !requireForwardCone || targetDelta.Y/distance*facing.Y+targetDelta.X/distance*facing.X > forwardDotMin_58350C {
+			distanceScore := distance
+			if candidate.HasEnchant(ENCHANT_VILLAIN) {
+				distanceScore /= villainDistanceFactor
 			}
-			if dist2 < min {
-				min = dist2
-				found = it
+			if distanceScore < bestDistanceScore {
+				bestDistanceScore = distanceScore
+				bestTarget = candidate
 			}
 		}
 		return true
 	})
-	return found
+	return bestTarget
 }

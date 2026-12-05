@@ -7213,7 +7213,7 @@ func (sc *e2eScenario) WaitUrchinPixieDamage(name string) {
 			if pixie.ObjOwner == player || update.Owner == player {
 				e2e.urchinPixieSeen = true
 				if pixie.ObjOwner == player && update.Owner == player && update.Target == monster &&
-					update.SpellID == int32(spell.SPELL_PIXIE_SWARM) && update.Deadline > noxServer.Frame() &&
+					update.SpellID == int32(spell.SPELL_PIXIE_SWARM) && update.ExpirationFrame > noxServer.Frame() &&
 					update.LastOwnerVisibleFrame != 0 {
 					e2e.urchinPixieState = true
 				}

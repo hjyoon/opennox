@@ -25,6 +25,48 @@ func TestCopyPacketsAReusesBackingBuffer(t *testing.T) {
 	}
 }
 
+func TestServerUpdateFlushReplaysHeadersBeforePendingObjects(t *testing.T) {
+	const playerIndex = ntype.PlayerInd(7)
+	list := New()
+	list.Init()
+	t.Cleanup(list.Free)
+
+	timestamp := []byte{0x27, 0x34, 0x12}
+	playerAnchor := []byte{0xc3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}
+	pendingObject := []byte{0x31, 2, 3, 4, 5, 6, 7, 8, 9}
+	nextObject := []byte{0x31, 9, 8, 7, 6, 5, 4, 3, 2}
+	filler := bytes.Repeat([]byte{0x31}, bufSize-len(timestamp)-len(playerAnchor)-len(pendingObject))
+	for _, packet := range [][]byte{timestamp, playerAnchor, filler, pendingObject} {
+		if !list.AddToMsgListSrv(playerIndex, packet, nil) {
+			t.Fatal("initial packet was rejected")
+		}
+	}
+	queuedUpdates := list.ByInd(playerIndex, Kind2)
+	flushCalls := 0
+	flushed := list.AddToMsgListSrv(playerIndex, nextObject, func(index ntype.PlayerInd) {
+		if index != playerIndex {
+			t.Fatalf("flushed recipient %d, want %d", index, playerIndex)
+		}
+		flushCalls++
+		for _, want := range [][]byte{timestamp, playerAnchor, filler} {
+			if got := queuedUpdates.Get(); !bytes.Equal(got, want) {
+				t.Fatal("flush read a different packet")
+			}
+		}
+	})
+	if !flushed || flushCalls != 1 {
+		t.Fatalf("enqueue = %t, flush calls = %d", flushed, flushCalls)
+	}
+	for index, want := range [][]byte{timestamp, playerAnchor, pendingObject, nextObject} {
+		if got := queuedUpdates.Get(); !bytes.Equal(got, want) {
+			t.Fatalf("packet %d = % x, want % x", index, got, want)
+		}
+	}
+	if queuedUpdates.Count() != 0 {
+		t.Fatal("extra packets after the replay")
+	}
+}
+
 func TestCopyPacketsAIntoPacksAndClearsTheClientQueue(t *testing.T) {
 	const ind = ntype.PlayerInd(hostIndex)
 	list := New()

@@ -7,6 +7,6 @@ package legacy
 import "C"
 
 //export nox_xxx_netPlayerObjSend_518C30
-func nox_xxx_netPlayerObjSend_518C30(recipient, unit *C.nox_object_t, stream, health C.int) C.int {
-	return C.int(NetPlayerObjectSend518C30(asObjectS(recipient), asObjectS(unit), int32(stream), int32(health)))
+func nox_xxx_netPlayerObjSend_518C30(recipientUnit, reportedUnit *C.nox_object_t, useUpdateStream, reportHealthDelta C.int) C.int {
+	return C.int(NetPlayerObjectSend518C30(asObjectS(recipientUnit), asObjectS(reportedUnit), int32(useUpdateStream), int32(reportHealthDelta)))
 }

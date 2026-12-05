@@ -29,13 +29,22 @@ func playerObjectTestUnit518C30(state server.PlayerState) (*server.Object, *serv
 func TestPlayerObjectPacketNative518C30UsesNamedNativeFields(t *testing.T) {
 	unit, _ := playerObjectTestUnit518C30(server.PlayerState0)
 	s := &Server{Server: &server.Server{}}
-	got := s.playerObjectPacketNative518C30(unit)
+	runtime := s.PlayerObjectSendRuntimeNative518C30()
+	runtime.ReportSelf = func(*server.Object) {}
+	var got [server.PlayerObjectPacketSize]byte
+	runtime.QueueUpdateStream = func(_ int32, packet [server.PlayerObjectPacketSize]byte) int32 {
+		got = packet
+		return 1
+	}
+	if sent := server.PlayerObjectSendNative518C30(unit, unit, 1, 0, runtime); sent != 1 {
+		t.Fatalf("player packet publication = %d, want 1", sent)
+	}
 	want := [12]byte{
 		0xc3,
 		0x45, 0x23,
 		0x34, 0x12,
 		0x0a, 0x00,
-		0x0c, 0x00,
+		0x0b, 0x00,
 		0x40,
 		0xff,
 		0x04,
@@ -91,7 +100,7 @@ func TestPlayerAnimationStateNative4FA2B0FixedMappings(t *testing.T) {
 	}
 	for _, tc := range tests {
 		unit, _ := playerObjectTestUnit518C30(tc.state)
-		if got := s.playerAnimationStateNative4FA2B0(unit); got != tc.want {
+		if got := byte(s.Server.PlayerActionState4FA2B0(unit)); got != tc.want {
 			t.Errorf("state %d mapped to %d, want %d", tc.state, got, tc.want)
 		}
 	}

@@ -30,22 +30,22 @@ var playerObjectSendRuntimeNative518C30 = func() server.PlayerObjectSendRuntime5
 	return GetServer().PlayerObjectSendRuntimeNative518C30()
 }
 
-func NetPlayerObjectSend518C30(recipient, unit *server.Object, stream, health int32) int32 {
-	return server.PlayerObjectSendNative518C30(recipient, unit, stream, health, playerObjectSendRuntimeNative518C30())
+func NetPlayerObjectSend518C30(recipientUnit, reportedUnit *server.Object, useUpdateStream, reportHealthDelta int32) int32 {
+	return server.PlayerObjectSendNative518C30(recipientUnit, reportedUnit, useUpdateStream, reportHealthDelta, playerObjectSendRuntimeNative518C30())
 }
 
-func PlayerSendHealthDeltaNative4D8760(index int32, code uint16, delta int16) {
-	netReportHealthDelta4D8760(int(index), code, delta)
+func PlayerSendHealthDeltaNative4D8760(recipientIndex int32, wireCode uint16, healthDelta int16) {
+	netReportHealthDelta4D8760(int(recipientIndex), wireCode, healthDelta)
 }
 
-func PlayerSendFloatToIntNative419A70(value float32) int32 {
-	return server.X87TruncateSignedDWORD419A70(value)
+func PlayerSendFloatToIntNative419A70(worldCoordinate float32) int32 {
+	return server.X87TruncateSignedDWORD419A70(worldCoordinate)
 }
 
-func PlayerSendDirectionNative509E20(index int32) server.IndexedDirectionVector509E20 {
-	var value server.IndexedDirectionVector509E20
-	server.IndexedDirection509E20(index, &value)
-	return value
+func PlayerSendDirectionNative509E20(facingDirection int32) server.IndexedDirectionVector509E20 {
+	var facingVector server.IndexedDirectionVector509E20
+	server.IndexedDirection509E20(facingDirection, &facingVector)
+	return facingVector
 }
 
 var playerAnimFrames4F9F90 = func(action int) (int, int) {

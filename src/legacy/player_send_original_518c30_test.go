@@ -434,8 +434,8 @@ func playerSendReturnPointer518C30(value uint32) *uint32 { return &value }
 
 func (f *playerSendFixture518C30) runtime() server.PlayerObjectSendRuntime518C30 {
 	return server.PlayerObjectSendRuntime518C30{
-		Frame: func() uint32 { value := f.s.Frame(); f.frames = append(f.frames, value); return value },
-		HealthDelta: func(index int32, code uint16, delta int16) {
+		ServerFrame: func() uint32 { value := f.s.Frame(); f.frames = append(f.frames, value); return value },
+		ReportHealthDelta: func(index int32, code uint16, delta int16) {
 			f.event("health_delta", []any{uint32(index), int16(code), delta}, nil, nil)
 			// Exercise the real C ABI entry and the important-packet queue.
 			first, _ := importantNativeListC()
@@ -452,13 +452,13 @@ func (f *playerSendFixture518C30) runtime() server.PlayerObjectSendRuntime518C30
 				f.t.Fatal("actual health packet leaked")
 			}
 		},
-		Self: func(unit *server.Object) {
+		ReportSelf: func(unit *server.Object) {
 			if unit != f.r {
 				f.t.Fatal("self pointer")
 			}
 			f.event("self", []any{"recipient"}, playerSendReturnPointer518C30(0x76543210), nil)
 		},
-		UnitCode: func(unit *server.Object) uint32 {
+		WireObjectCode: func(unit *server.Object) uint32 {
 			if unit != f.u {
 				f.t.Fatal("code pointer")
 			}
@@ -466,7 +466,7 @@ func (f *playerSendFixture518C30) runtime() server.PlayerObjectSendRuntime518C30
 			f.event("unit_code", []any{"unit"}, &value, nil)
 			return value
 		},
-		FloatToInt: func(value float32) int32 {
+		ConvertCoordinate: func(value float32) int32 {
 			var result int32
 			if f.nearest {
 				// Alternate x87 mode is an explicit converter boundary replay.
@@ -482,7 +482,7 @@ func (f *playerSendFixture518C30) runtime() server.PlayerObjectSendRuntime518C30
 			f.event("convert", []any{math.Float32bits(value)}, playerSendReturnPointer518C30(uint32(result)), nil)
 			return result
 		},
-		Action: func(unit *server.Object) uint32 {
+		AnimationState: func(unit *server.Object) uint32 {
 			if unit != f.u {
 				f.t.Fatal("action pointer")
 			}
@@ -490,30 +490,30 @@ func (f *playerSendFixture518C30) runtime() server.PlayerObjectSendRuntime518C30
 			f.event("action", []any{"unit"}, &value, nil)
 			return value
 		},
-		Random: func(min, max int32) int32 {
+		RandomInt: func(min, max int32) int32 {
 			value := playerSendNumber518C30(f.input["random_return"])
 			// The original immutable debug filename/line are retained in the
 			// observed trace; the native415FA0 export consumes min/max only.
 			f.event("random", []any{min, max, `C:\NoxPost\src\Server\Network\upclient.c`, 399}, &value, nil)
 			return int32(value)
 		},
-		Frames: func(index int32) (int32, int32) {
+		AnimationFrames: func(index int32) (int32, int32) {
 			count, delay := playerSendNumber518C30(f.input["range_count"]), playerSendNumber518C30(f.input["range_delay"])
 			f.event("range", []any{index}, playerSendReturnPointer518C30(0x76543210), []any{count, delay})
 			return int32(count), int32(delay)
 		},
-		Direction: func(index int32) server.IndexedDirectionVector509E20 {
+		IndexedDirection: func(index int32) server.IndexedDirectionVector509E20 {
 			words := f.input["direction_out"].([]any)
 			x, y := playerSendNumber518C30(words[0]), playerSendNumber518C30(words[1])
 			f.event("direction", []any{uint32(index)}, playerSendReturnPointer518C30(0x76543210), []any{x, y})
 			return server.IndexedDirectionVector509E20{X: int32(x), Y: int32(y)}
 		},
-		ServerPacket: func(index int32, packet [12]byte) int32 {
+		QueueUpdateStream: func(index int32, packet [12]byte) int32 {
 			value := playerSendNumber518C30(f.input["publication_return"])
 			f.event("server_packet", []any{uint32(index), fmt.Sprintf("%x", packet[:]), 12}, &value, nil)
 			return int32(value)
 		},
-		ClientPacket: func(index, kind int32, packet [12]byte) int32 {
+		QueueDirectReport: func(index, kind int32, packet [12]byte) int32 {
 			value := playerSendNumber518C30(f.input["publication_return"])
 			f.event("client_packet", []any{uint32(index), kind, fmt.Sprintf("%x", packet[:]), 12}, &value, nil)
 			return int32(value)

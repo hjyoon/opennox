@@ -26,15 +26,9 @@ func updateStreamTestHooks494A60(
 	frame uint32,
 ) updateStreamHooks494A60 {
 	return updateStreamHooks494A60{
-		frame:       func() uint32 { return frame },
-		lookupAlias: func(ind byte) netalias.Entry { return entries[ind] },
-		reserveAlias: func(code, typeID uint16, now, deadline uint32) (byte, bool) {
-			return reserveUpdateStreamAlias494A60(
-				code, typeID, now, deadline,
-				func(ind byte) netalias.Entry { return entries[ind] },
-				func(ind byte, entry netalias.Entry) { entries[ind] = entry },
-			)
-		},
+		frame:             func() uint32 { return frame },
+		lookupAlias:       func(ind byte) netalias.Entry { return entries[ind] },
+		storeAlias:        func(ind byte, entry netalias.Entry) { entries[ind] = entry },
 		sendAlias:         func(byte, netalias.Entry) {},
 		placeDrawable:     func(int, uint16, int, int) *client.Drawable { return nil },
 		updateCamera:      func(int, int) {},
@@ -218,28 +212,68 @@ func TestHandleUpdateStreamNative494A60StopsAtInvalidPosition(t *testing.T) {
 	}
 }
 
-func TestReserveUpdateStreamAlias494A60UsesMatchExpiryAndFullSentinel(t *testing.T) {
+func TestUpdateStreamIdentity494A60UsesMatchExpiryAndFullSentinel(t *testing.T) {
 	entries := new([netalias.Count]netalias.Entry)
-	lookup := func(ind byte) netalias.Entry { return entries[ind] }
-	store := func(ind byte, entry netalias.Entry) { entries[ind] = entry }
+	hooks := updateStreamTestHooks494A60(entries, 50)
+	readExplicitIdentity := func(wireCode, typeID uint16) (byte, bool) {
+		t.Helper()
+		replyAlias, sent := byte(netalias.NoAlias), false
+		hooks.sendAlias = func(alias byte, entry netalias.Entry) {
+			replyAlias, sent = alias, true
+			if entry != entries[alias] {
+				t.Fatalf("acknowledged alias %+v, registered %+v", entry, entries[alias])
+			}
+		}
+		reader := updateStreamReader494A60{
+			data: []byte{netalias.NoAlias, byte(wireCode), byte(wireCode >> 8), byte(typeID), byte(typeID >> 8)},
+		}
+		if code, decodedType, ok := readUpdateStreamIdentity494A60(&reader, hooks, false); !ok || code != wireCode || decodedType != typeID {
+			t.Fatalf("explicit identity = %#x/%#x/%t", code, decodedType, ok)
+		}
+		return replyAlias, sent
+	}
 
 	entries[0x34] = netalias.Entry{Code: 0x1234, TypeID: 7, Deadline: 100}
-	if ind, ok := reserveUpdateStreamAlias494A60(0x1234, 7, 50, 200, lookup, store); !ok || ind != 0x34 {
+	if ind, ok := readExplicitIdentity(0x1234, 7); !ok || ind != 0x34 {
 		t.Fatalf("matching alias = %#x/%v, want 0x34/true", ind, ok)
 	}
-	if entries[0x34].Deadline != 200 {
-		t.Fatalf("matching alias deadline = %d, want 200", entries[0x34].Deadline)
+	if entries[0x34].Deadline != 110 {
+		t.Fatalf("matching alias deadline = %d, want 110", entries[0x34].Deadline)
 	}
 
 	entries[1] = netalias.Entry{Code: 9, TypeID: 9, Deadline: 49}
-	if ind, ok := reserveUpdateStreamAlias494A60(0xff00, 8, 50, 300, lookup, store); !ok || ind != 1 {
+	if ind, ok := readExplicitIdentity(0xff00, 8); !ok || ind != 1 {
 		t.Fatalf("expired alias = %#x/%v, want 1/true", ind, ok)
 	}
 
 	for i := 1; i < 0xff; i++ {
 		entries[i] = netalias.Entry{Code: uint16(i + 1), TypeID: 1, Deadline: math.MaxUint32}
 	}
-	if ind, ok := reserveUpdateStreamAlias494A60(1, 2, 50, 400, lookup, store); ok || ind != 0xff {
+	if ind, ok := readExplicitIdentity(1, 2); ok || ind != 0xff {
 		t.Fatalf("full alias table = %#x/%v, want 0xff/false", ind, ok)
+	}
+}
+
+func TestWorldUpdateAlias494C30ReadsLiveDeadlines(t *testing.T) {
+	entries := new([netalias.Count]netalias.Entry)
+	hooks := updateStreamTestHooks494A60(entries, 0)
+	serverFrame := uint32(100)
+	hooks.frame = func() uint32 {
+		serverFrame++
+		return serverFrame
+	}
+	var acknowledged netalias.Entry
+	hooks.sendAlias = func(alias byte, entry netalias.Entry) {
+		if alias != 0x34 || entries[alias].Deadline != 162 {
+			t.Fatalf("registered alias %#x = %+v", alias, entries[alias])
+		}
+		acknowledged = entry
+	}
+	reader := updateStreamReader494A60{data: []byte{netalias.NoAlias, 0x34, 0x12, 7, 0}}
+	if _, _, ok := readUpdateStreamIdentity494A60(&reader, hooks, false); !ok {
+		t.Fatal("explicit world identity was rejected")
+	}
+	if acknowledged != (netalias.Entry{Code: 0x1234, TypeID: 7, Deadline: 163}) {
+		t.Fatalf("acknowledged alias = %+v", acknowledged)
 	}
 }

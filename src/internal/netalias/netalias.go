@@ -10,9 +10,9 @@ const (
 )
 
 type Entry struct {
-	Code     uint16
-	TypeID   uint16
-	Deadline uint32
+	Code     uint16 // PE32 +0x00. Object code stored at GAME.EXE 0057BA15.
+	TypeID   uint16 // PE32 +0x02. Type index stored beside the code.
+	Deadline uint32 // PE32 +0x04. Last valid server frame, tested at 0057B98A.
 }
 
 func (e Entry) PutRecord(dst []byte) {

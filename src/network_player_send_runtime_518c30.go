@@ -8,30 +8,30 @@ import (
 )
 
 func (s *Server) PlayerObjectSendRuntimeNative518C30() server.PlayerObjectSendRuntime518C30 {
-	word := func(value bool) int32 {
+	queueResult := func(value bool) int32 {
 		if value {
 			return 1
 		}
 		return 0
 	}
 	return server.PlayerObjectSendRuntime518C30{
-		Frame:       s.Frame,
-		HealthDelta: legacy.PlayerSendHealthDeltaNative4D8760,
-		Self:        s.playerReportSelfNative4D9900,
-		UnitCode:    func(unit *server.Object) uint32 { return uint32(s.GetUnitNetCode(unit)) },
-		FloatToInt:  legacy.PlayerSendFloatToIntNative419A70,
-		Action:      func(unit *server.Object) uint32 { return uint32(s.Server.PlayerActionState4FA2B0(unit)) },
-		Random:      func(min, max int32) int32 { return int32(s.Rand.Logic.IntClamp(int(min), int(max))) },
-		Frames: func(index int32) (int32, int32) {
-			count, delay := s.PlayerAnimFrames(int(index))
-			return int32(count), int32(delay)
+		ServerFrame:       s.Frame,
+		ReportHealthDelta: legacy.PlayerSendHealthDeltaNative4D8760,
+		ReportSelf:        s.playerReportSelfNative4D9900,
+		WireObjectCode:    func(unit *server.Object) uint32 { return uint32(s.GetUnitNetCode(unit)) },
+		ConvertCoordinate: legacy.PlayerSendFloatToIntNative419A70,
+		AnimationState:    func(unit *server.Object) uint32 { return uint32(s.Server.PlayerActionState4FA2B0(unit)) },
+		RandomInt:         func(min, max int32) int32 { return int32(s.Rand.Logic.IntClamp(int(min), int(max))) },
+		AnimationFrames: func(animationIndex int32) (int32, int32) {
+			frameCount, frameDelay := s.PlayerAnimFrames(int(animationIndex))
+			return int32(frameCount), int32(frameDelay)
 		},
-		Direction: legacy.PlayerSendDirectionNative509E20,
-		ServerPacket: func(index int32, packet [12]byte) int32 {
-			return word(nox_netlist_addToMsgListSrv(ntype.PlayerInd(index), packet[:]))
+		IndexedDirection: legacy.PlayerSendDirectionNative509E20,
+		QueueUpdateStream: func(recipientIndex int32, packet [server.PlayerObjectPacketSize]byte) int32 {
+			return queueResult(nox_netlist_addToMsgListSrv(ntype.PlayerInd(recipientIndex), packet[:]))
 		},
-		ClientPacket: func(index, kind int32, packet [12]byte) int32 {
-			return word(s.NetList.AddToMsgListCli(ntype.PlayerInd(index), netlist.Kind(kind), packet[:]))
+		QueueDirectReport: func(recipientIndex, queueKind int32, packet [server.PlayerObjectPacketSize]byte) int32 {
+			return queueResult(s.NetList.AddToMsgListCli(ntype.PlayerInd(recipientIndex), netlist.Kind(queueKind), packet[:]))
 		},
 	}
 }

@@ -116,7 +116,7 @@ type PlayerUpdateData struct {
 	ManaPrev                    uint16       // 1, 6
 	ManaMax                     uint16       // 2, 8
 	ReportedHealth              uint16       // PE32 +0x0A. Last health value reported to the client, cached at 004D9BE8 and 005280D7.
-	HealthSamples               [32]uint16   // 3..18, 12..75; initialized by GAME.EXE 004EE730
+	HealthSamples               [32]uint16   // PE32 +0x0C. Per-recipient health samples initialized by 004EE730 and updated at 00518CAA.
 	HealthSampleCur             uint16       // 19, 76; separately reloaded trailing sample
 	HealthSampleCooldown        uint16       // PE32 offset 78. Set to seven after a positive damage sample at 004F8200.
 	InsufficientManaCost        uint16       // PE32 offset 0x50. Type 1 spell cost stored on insufficient mana at 004FD005.

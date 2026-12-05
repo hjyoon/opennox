@@ -245,35 +245,51 @@ func (s *List) AddToMsgListSrv(ind ntype.PlayerInd, buf []byte, flush func(ind n
 	if len(buf) == 0 {
 		return true
 	}
-	// If there are too many updates, then we may run out of space in a single
-	// packet. Instead of fragmenting, we can instead send additional packets.
-	var out []byte
-	l := s.ByInd(ind, Kind2)
-	if !s.checkSizesC(ind, len(buf)) || !(func() bool { out = s.allocBuffer0(ind, buf); return out != nil }()) {
-		p := &s.buffersList[0][ind]
-
-		// The new update packet needs to have correct bytes at the
-		// beginning. Save the length of the first two queued datas so we
-		// can replay them.
-		len1 := len(l.first.buf)
-		len2 := len(l.first.next.buf)
-
-		// Flush old data to network.
-		flush(ind)
-
-		// Set buffer length and re-queue updates.
-		p.cur = len1 + len2
-		l.add(p.buf[0:len1], true)
-		l.add(p.buf[len1:len2], true)
-
-		// Retry original allocation.
-		out = s.allocBuffer0(ind, buf)
-	}
-	if out == nil {
+	if len(buf) > bufSize {
 		return false
 	}
-	l.add(out[:len(buf)], true)
-	return true
+	updates := s.ByInd(ind, Kind2)
+	if s.checkSizesC(ind, len(buf)) {
+		if stored := s.allocBuffer0(ind, buf); stored != nil {
+			return updates.add(stored, true)
+		}
+	}
+
+	timestamp := updates.first
+	if flush == nil || timestamp == nil || timestamp.next == nil {
+		return false
+	}
+	playerAnchor := timestamp.next
+	timestampSize, anchorSize := len(timestamp.buf), len(playerAnchor.buf)
+	headerSize := timestampSize + anchorSize
+	flush(ind)
+	if updates.first == timestamp {
+		return false
+	}
+	if updates.first == playerAnchor {
+		updates.Get()
+	}
+
+	// GAME.EXE 00980E9C and 00980EB2 (PE32 0x1D6E9C and 0x1D6EB2)
+	// replay the complete timestamp and camera anchor for the next datagram.
+	buffer := &s.buffersList[0][ind]
+	buffer.cur = headerSize
+	for pending := updates.first; pending != nil; pending = pending.next {
+		compacted := buffer.buf[buffer.cur : buffer.cur+len(pending.buf)]
+		copy(compacted, pending.buf)
+		pending.buf = compacted
+		buffer.cur += len(compacted)
+	}
+	updates.add(buffer.buf[timestampSize:headerSize], false)
+	updates.add(buffer.buf[:timestampSize], false)
+	if !s.checkSizesC(ind, len(buf)) {
+		return false
+	}
+	stored := s.allocBuffer0(ind, buf)
+	if stored == nil {
+		return false
+	}
+	return updates.add(stored, true)
 }
 
 func (s *List) ByInd(ind ntype.PlayerInd, kind Kind) *MsgList {

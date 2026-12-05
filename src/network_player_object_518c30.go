@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"math"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
@@ -13,11 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	playerObjectPacketSize              = 12
-	playerObjectDefaultAnimationFrame   = 0xFF // GAME.EXE 00518D2D.
-	playerObjectRecoilOverlayFrameLimit = 4    // GAME.EXE 00518E20.
-)
+const playerObjectPacketSize = server.PlayerObjectPacketSize
 
 // playerObjectVisualState518C30 is the visual state in bytes 5 through 11 of
 // MSG_PLAYER_OBJ, sent by GAME.EXE 00518C30 and read by its 0048EA70 decoder.
@@ -100,56 +95,6 @@ func playerObjectDirection518C30(direction server.Dir16) byte {
 	return byte(facingIndex)
 }
 
-func (s *Server) playerAnimationStateNative4FA2B0(unit *server.Object) byte {
-	return byte(s.Server.PlayerActionState4FA2B0(unit))
-}
-
-func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [playerObjectPacketSize]byte {
-	update := unit.UpdateDataPlayer()
-	animationIndex := s.playerAnimationStateNative4FA2B0(unit)
-	frameIndex := byte(playerObjectDefaultAnimationFrame)
-	switch update.State {
-	case server.PlayerStateAttack, server.PlayerStateCastSpell, server.PlayerStateChannelSpell,
-		server.PlayerStateRaiseShield, server.PlayerStateShieldRaised, server.PlayerStateLowerShield,
-		server.PlayerStateBowRecovery, server.PlayerStateGreatSwordParry, server.PlayerStateGreatSwordBlockLeft,
-		server.PlayerStateGreatSwordBlockRight, server.PlayerStateStaffBlock, server.PlayerStateChannelWeaponSpell,
-		server.PlayerStateTalk, server.PlayerStateShakeFist, server.PlayerStatePointStart,
-		server.PlayerStatePoint, server.PlayerStatePointEnd, server.PlayerStateLaugh,
-		server.PlayerStateRecoil, server.PlayerStateHarpoonThrow:
-		frameIndex = update.AnimationFrame
-	}
-	if update.ElectricZapFrames != 0 && s.Rand.Logic.IntClamp(0, 10) >= 8 {
-		animationIndex = server.PlayerAnimElectricZap
-		frameIndex = playerObjectDefaultAnimationFrame
-	}
-	if (update.State == server.PlayerStateDying || update.State == server.PlayerStateDead) && unit.DamageType == uint32(object.DamageZapRay) {
-		animationIndex = server.PlayerAnimDust
-		frameIndex = playerObjectDefaultAnimationFrame
-	}
-	if update.State != server.PlayerStateRecoil && update.RecoilStartFrame != 0 {
-		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimRecoil)
-		elapsed := s.Frame() - update.RecoilStartFrame
-		recoilFrame := elapsed / uint32(frameDelay+1)
-		if int(recoilFrame) >= frameCount || elapsed >= playerObjectRecoilOverlayFrameLimit {
-			update.RecoilStartFrame = 0
-		} else {
-			animationIndex = server.PlayerAnimRecoil
-			frameIndex = byte(recoilFrame)
-		}
-	}
-
-	var out [playerObjectPacketSize]byte
-	out[0] = byte(netmsg.MSG_PLAYER_OBJ)
-	binary.LittleEndian.PutUint16(out[1:], uint16(s.GetUnitNetCode(unit)))
-	binary.LittleEndian.PutUint16(out[3:], unit.TypeInd)
-	binary.LittleEndian.PutUint16(out[5:], uint16(int32(math.RoundToEven(float64(unit.WorldPosition.X)))))
-	binary.LittleEndian.PutUint16(out[7:], uint16(int32(math.RoundToEven(float64(unit.WorldPosition.Y)))))
-	out[9] = playerObjectDirection518C30(unit.FacingDirection) << packedAnimationFacingShift
-	out[10] = frameIndex
-	out[11] = animationIndex
-	return out
-}
-
 // playerReportVitalsNative4D9900 restores the immediate health and mana
 // change-reporting tail of GAME.EXE 004D9900. The reported caches are loaded
 // again after each callback because the original does the same after sending.
@@ -194,18 +139,17 @@ func (s *Server) playerHealthReportNative4D86E0(playerInd byte, unit *server.Obj
 // netPlayerObjectSendNative518C30 restores the packet-producing part of
 // GAME.EXE 00518C30 without interpreting Object, PlayerUpdateData, or Player
 // through their Win32 byte offsets.
-func (s *Server) netPlayerObjectSendNative518C30(recipient, unit *server.Object, updateStream bool) bool {
-	player := recipient.ControllingPlayer()
-	if player == nil {
+func (s *Server) netPlayerObjectSendNative518C30(recipientUnit, reportedUnit *server.Object, updateStream bool) bool {
+	if recipientUnit.ControllingPlayer() == nil {
 		return false
 	}
 	runtime := s.PlayerObjectSendRuntimeNative518C30()
 	runtime.GuardedInputs = true
-	var stream, health int32
+	var useUpdateStream, reportHealthDelta int32
 	if updateStream {
-		stream, health = 1, 1
+		useUpdateStream, reportHealthDelta = 1, 1
 	}
-	return server.PlayerObjectSendNative518C30(recipient, unit, stream, health, runtime) != 0
+	return server.PlayerObjectSendNative518C30(recipientUnit, reportedUnit, useUpdateStream, reportHealthDelta, runtime) != 0
 }
 
 // Keep the armor/item-enchantment/Quest slices' update pointer cached before callbacks,

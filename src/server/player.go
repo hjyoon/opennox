@@ -755,7 +755,7 @@ type Player struct {
 	SpellLvl                   [137]uint32 // 3696
 	BeastScrollLvl             [41]uint32  // 4244
 	chapterLossSeen            [11]uint32
-	PeerUpdateFrames           [32]uint32   `json:"-"` // original4452; recipient cache indexed by the reported player slot
+	PeerUpdateFrames           [32]uint32   `json:"-"` // PE32 +0x1164. 00518CDB stores the frame by reported player slot.
 	MinimapTrackHead           *MinimapItem // PE32 offset 4580. Circular tracking list head stored at 00417241.
 	ProtUnitHPCur              uint32       // 1146, 4584
 	ProtPlayerGold             uint32       // 1147, 4588

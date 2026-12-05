@@ -15,6 +15,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -126,6 +127,63 @@ func TestInventoryAlternateHammerRejectionRestoresWeaponAndShield(t *testing.T) 
 	if hammerCell.count != 1 || hammerCell.codes[0] != hammer.NetCode32 || hammerCell.alternate != 0 {
 		t.Fatal("rejected hammer must return to its inventory cell")
 	}
+
+	t.Run("joining a host", func(t *testing.T) {
+		remotePlayer := new(server.Player)
+		remotePlayer.Info().SetStrength(requiredStrength - 1)
+		oldPlayer := LocalClientPlayer_853BB0()
+		SetLocalClientPlayer_853BB0(remotePlayer)
+		noxflags.UnsetGame(noxflags.GameHost)
+		t.Cleanup(func() {
+			SetLocalClientPlayer_853BB0(oldPlayer)
+			noxflags.SetGame(noxflags.GameHost)
+		})
+		previousQueue := importantQueue
+		if previousQueue.pool == nil {
+			handles.Init()
+			t.Cleanup(handles.Release)
+		}
+		t.Cleanup(func() {
+			for importantQueue.first != previousQueue.first {
+				removeImportantPacket(importantQueue.first)
+			}
+			if importantQueue.pool != previousQueue.pool {
+				alloc.AsClass(importantQueue.pool).Free()
+				setImportantAllocClassC(previousQueue.pool)
+				setImportantCapacityC(previousQueue.capacity)
+			}
+		})
+		for range 2 {
+			*hammerCell = inventoryCell{}
+			if !clientInventoryReleaseOnAlternate(hammer) || inventoryAlternateWeaponDrawable() != weapon.drawable || InventoryAlternateShieldDrawable() != shield.drawable {
+				t.Fatal("dropping an under-strength hammer must preserve both alternate items while joined to a host")
+			}
+			if importantQueue.first != previousQueue.first {
+				t.Fatal("under-strength hammer queued a remote replacement")
+			}
+			if hammerCell.count != 1 || hammerCell.codes[0] != hammer.NetCode32 || hammerCell.alternate != 0 {
+				t.Fatal("rejected hammer must return to its inventory cell")
+			}
+		}
+		remotePlayer.Info().SetStrength(requiredStrength)
+		*hammerCell = inventoryCell{}
+		if !clientInventoryReleaseOnAlternate(hammer) || inventoryAlternateWeaponDrawable() != hammer || InventoryAlternateShieldDrawable() != nil {
+			t.Fatal("dropping a usable hammer must select the hammer alone")
+		}
+		packet := importantQueue.first
+		if packet == previousQueue.first || !bytes.Equal(packet.payload[:packet.payloadSize], []byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 14, 0}) {
+			t.Fatal("usable hammer did not queue a remote selection")
+		}
+		// The actual host can still reject the request after its stats report.
+		clientInventoryReportPacket(netmsg.MSG_REPORT_SECONDARY_WEAPON, []byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 0, 0, 1})
+		if inventoryAlternateWeaponDrawable() != weapon.drawable || InventoryAlternateShieldDrawable() != shield.drawable {
+			t.Fatal("remote rejection must restore both alternate items")
+		}
+	})
+	if t.Failed() {
+		return
+	}
+
 	// Starting the next drag removes the inventory entry until release.
 	*hammerCell = inventoryCell{}
 	player.Info().SetStrength(requiredStrength)

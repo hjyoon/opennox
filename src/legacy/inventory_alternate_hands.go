@@ -81,16 +81,9 @@ func selectInventoryAlternateWeapon(cell *inventoryCell, index uint32) {
 		return
 	}
 	clearsShield := inventoryAlternateHands.shield != 0 && inventoryAlternateWeaponBlocksShield(cell.drawable)
-	if clearsShield && noxflags.HasGame(noxflags.GameHost) {
-		// Check the live item using GAME.EXE 004F3180 before changing either slot.
-		world := GetServer().S()
-		if owner := world.Players.HostUnit(); owner != nil {
-			item := playerInventoryFindNetCode41AC30(owner, cell.codes[index])
-			if item != nil && world.PlayerCheckStrength4F3180(owner, item) == 0 {
-				printInventoryMessage("Weapon2CantUse")
-				return
-			}
-		}
+	if clearsShield && inventoryAlternateWeaponLacksStrength(cell.drawable.TypeIDVal, cell.codes[index]) {
+		printInventoryMessage("Weapon2CantUse")
+		return
 	}
 	previous := inventoryAlternateHands.inventoryAlternateSelection
 	if inventoryAlternateHands.shield == 0 || clearsShield {
@@ -101,6 +94,29 @@ func selectInventoryAlternateWeapon(cell *inventoryCell, index uint32) {
 	// The original server reports only a rejection. Keep the off-hand state
 	// for the same selection as the previous weapon code until it is replaced.
 	inventoryAlternateHands.previousSelection = previous
+}
+
+func inventoryAlternateWeaponLacksStrength(typeIndex, code uint32) bool {
+	world := GetServer().S()
+	if noxflags.HasGame(noxflags.GameHost) {
+		// The listen server can check the live item using GAME.EXE 004F3180.
+		if owner := world.Players.HostUnit(); owner != nil {
+			item := playerInventoryFindNetCode41AC30(owner, code)
+			return item != nil && world.PlayerCheckStrength4F3180(owner, item) == 0
+		}
+		return false
+	}
+	player := LocalClientPlayer_853BB0()
+	if player == nil {
+		return false
+	}
+	strength := player.Info().Strength()
+	// Allow host validation while waiting for the first MSG_REPORT_STATS.
+	if strength == 0 {
+		return false
+	}
+	weapon := world.Modif.WeaponDefinitionByType_413250(int(typeIndex))
+	return weapon != nil && strength < uint32(weapon.RequiredStrength)
 }
 
 func selectInventoryAlternateShield(code uint32) {

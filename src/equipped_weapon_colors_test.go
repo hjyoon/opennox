@@ -168,7 +168,7 @@ func checkEquippedColorsMatchGAMEEXE(t *testing.T, weapon bool) {
 					} else {
 						server.ClientEquipNPCNative49A3D0(h.(*server.NPC), weapon, bit, mods)
 					}
-					arr[position].Field20 = 0x13579bdf
+					arr[position].TrailingWord = 0x13579bdf
 					if tc.missingRecord {
 						arr[position].AppearanceBit = 0
 					}

@@ -45,7 +45,7 @@ func TestClientEquipNPCNative49A3D0ArmorUsesFirstEmptySlot(t *testing.T) {
 	npc := highAddressNPC49A3D0(t)
 	npc.ArmorEquipMask = 0x10
 	npc.ArmorSlots[0].AppearanceBit = 0x10
-	npc.ArmorSlots[0].Field20 = 77
+	npc.ArmorSlots[0].TrailingWord = 77
 	modifiers := [4]unsafe.Pointer{nil, unsafe.Pointer(new(byte)), nil, unsafe.Pointer(new(byte))}
 
 	clientEquipNPCNative49A3D0(npc, 82, 0x800000, modifiers)
@@ -53,7 +53,7 @@ func TestClientEquipNPCNative49A3D0ArmorUsesFirstEmptySlot(t *testing.T) {
 	if npc.ArmorEquipMask != 0x800010 {
 		t.Fatalf("armor mask = %#x, want 0x800010", npc.ArmorEquipMask)
 	}
-	if npc.ArmorSlots[0].AppearanceBit != 0x10 || npc.ArmorSlots[0].Field20 != 77 {
+	if npc.ArmorSlots[0].AppearanceBit != 0x10 || npc.ArmorSlots[0].TrailingWord != 77 {
 		t.Fatalf("occupied armor slot changed: %#v", npc.ArmorSlots[0])
 	}
 	if npc.ArmorSlots[1].AppearanceBit != 0x800000 || npc.ArmorSlots[1].ModifierEffects != modifiers {

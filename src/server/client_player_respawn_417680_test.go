@@ -47,14 +47,14 @@ func TestClientPlayerRespawn417680ClearsNativeEquipment(t *testing.T) {
 		player.Weapon[i] = EquipmentData{
 			AppearanceBit:   uint32(i + 1),
 			ModifierEffects: [4]unsafe.Pointer{modifier, modifier, modifier, modifier},
-			Field20:         uint32(1000 + i),
+			TrailingWord:    uint32(1000 + i),
 		}
 	}
 	for i := range player.Armor {
 		player.Armor[i] = EquipmentData{
 			AppearanceBit:   uint32(i + 1),
 			ModifierEffects: [4]unsafe.Pointer{modifier, modifier, modifier, modifier},
-			Field20:         uint32(2000 + i),
+			TrailingWord:    uint32(2000 + i),
 		}
 	}
 	var gameFlags []uint32
@@ -86,12 +86,12 @@ func TestClientPlayerRespawn417680ClearsNativeEquipment(t *testing.T) {
 		t.Fatalf("game flags = %v, want [1 1]", gameFlags)
 	}
 	for i, got := range player.Weapon {
-		if got.AppearanceBit != 0 || got.ModifierEffects != [4]unsafe.Pointer{} || got.Field20 != uint32(1000+i) {
+		if got.AppearanceBit != 0 || got.ModifierEffects != [4]unsafe.Pointer{} || got.TrailingWord != uint32(1000+i) {
 			t.Fatalf("weapon slot %d = %#v", i, got)
 		}
 	}
 	for i, got := range player.Armor {
-		if got.AppearanceBit != 0 || got.ModifierEffects != [4]unsafe.Pointer{} || got.Field20 != uint32(2000+i) {
+		if got.AppearanceBit != 0 || got.ModifierEffects != [4]unsafe.Pointer{} || got.TrailingWord != uint32(2000+i) {
 			t.Fatalf("armor slot %d = %#v", i, got)
 		}
 	}

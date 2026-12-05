@@ -635,7 +635,7 @@ func (p *Player) MinimapTrackCount() int {
 type EquipmentData struct {
 	AppearanceBit   uint32            // PE32 offset 0x00. Zero marks a free appearance record.
 	ModifierEffects [4]unsafe.Pointer // PE32 offset 0x04. Four modifier effect pointers for material overrides.
-	Field20         uint32            // PE32 offset 0x14. Cleared in weapon records by MSG_PLAYER_DIED.
+	TrailingWord    uint32            // PE32 +0x14. 00417B12–00417B78 writes the four preceding modifier slots.
 }
 
 type EquipWeaponData = [PlayerWeaponCnt]EquipmentData
@@ -685,8 +685,8 @@ type Player struct {
 	_                          [3]byte                // 523, 2093
 	WOLLoginNameBuf            [12]byte               // PE32 offset 0x830. 004DD4F7 selects the login name buffer copied into MSG_NEW_PLAYER.
 	WOLLadderRankWord          uint32                 // PE32 offset 0x83C. 0046E264 and 0046E27A set the observer and unranked markers.
-	SerialBuf                  [22]byte               // 528, 2112
-	field2134                  byte
+	SerialBuf                  [22]byte               // PE32 +0x840. 004DD4A1 selects the serial buffer.
+	serialTerminator           byte                   // PE32 +0x856. Last byte of the 23-byte serial buffer.
 	JoinFlags                  byte   // PE32 offset 0x857. 004DD4D8 stores the flags after the Quest save bit was used for admission. Bit 0 signals missing solo maps.
 	Lessons                    int32  // 534, 2136
 	DeathCount                 uint32 // PE32 offset 2140. Death counter incremented at 004D8D62.

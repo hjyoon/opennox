@@ -9,15 +9,14 @@ import (
 
 const playerDiedPersistentArmorMask48EA70 = uint32(0x0c0d)
 
-// clearClientPlayerEquipmentOnDeath48EA70 preserves MSG_PLAYER_DIED's
-// non-Quest equipment cleanup without walking GAME.EXE's 24-byte PE32 records.
-// EquipmentData grows to 48 bytes on a 64-bit host because it contains four
-// pointers, while its semantic fields remain unchanged.
+// clearClientPlayerEquipmentOnDeath48EA70 handles non-Quest MSG_PLAYER_DIED.
+// 004906C5 clears each weapon appearance word in GAME.EXE. The native path
+// clears TrailingWord and the four modifier pointers in each weapon record.
 func clearClientPlayerEquipmentOnDeath48EA70(player *server.Player) {
 	player.WeaponEquip = 0
 	for i := range player.Weapon {
 		player.Weapon[i].ModifierEffects = [4]unsafe.Pointer{}
-		player.Weapon[i].Field20 = 0
+		player.Weapon[i].TrailingWord = 0
 	}
 	for i := range player.Armor {
 		mask := player.Armor[i].AppearanceBit

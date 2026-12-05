@@ -11,6 +11,7 @@ var (
 	_ = [1]struct{}{}[72-unsafe.Offsetof(PlayerJournal{}.EntryType)]
 	_ = [1]struct{}{}[16-unsafe.Sizeof(MinimapItem{})]
 	_ = [1]struct{}{}[24-unsafe.Sizeof(EquipmentData{})]
+	_ = [1]struct{}{}[20-unsafe.Offsetof(EquipmentData{}.TrailingWord)]
 
 	_ = [1]struct{}{}[556-unsafe.Sizeof(PlayerUpdateData{})]
 	_ = [1]struct{}{}[104-unsafe.Offsetof(PlayerUpdateData{}.EquippedWeapon)]
@@ -40,6 +41,7 @@ var (
 	_ = [1]struct{}{}[2068-unsafe.Offsetof(Player{}.PrivateTeamID)]
 	_ = [1]struct{}{}[2092-unsafe.Offsetof(Player{}.Active)]
 	_ = [1]struct{}{}[2096-unsafe.Offsetof(Player{}.WOLLoginNameBuf)]
+	_ = [1]struct{}{}[2134-unsafe.Offsetof(Player{}.serialTerminator)]
 	_ = [1]struct{}{}[2185-unsafe.Offsetof(Player{}.info)]
 	_ = [1]struct{}{}[2284-unsafe.Offsetof(Player{}.CursorVec)]
 	_ = [1]struct{}{}[3600-unsafe.Offsetof(Player{}.LastAggressorPending)]

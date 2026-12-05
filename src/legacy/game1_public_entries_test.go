@@ -77,9 +77,9 @@ func TestGame1PublicEntriesNativeCABI(t *testing.T) {
 				player.ArmorEquip != armor || player.Armor[0].AppearanceBit != armor {
 				t.Fatal("armor equip changed the pointer or nil modifier handling")
 			}
-			player.Armor[0].Field20 = 0x8900
+			player.Armor[0].TrailingWord = 0x8900
 			callGame1RespawnNative(route, player, 0xff)
-			if player.ArmorEquip != 0 || player.Armor[0].AppearanceBit != 0 || player.Armor[0].Field20 != 0x8900 {
+			if player.ArmorEquip != 0 || player.Armor[0].AppearanceBit != 0 || player.Armor[0].TrailingWord != 0x8900 {
 				t.Fatal("respawn failed to clear the armor record and preserve its trailing word")
 			}
 		})

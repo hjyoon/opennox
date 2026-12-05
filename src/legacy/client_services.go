@@ -45,11 +45,11 @@ type Client interface {
 	GUIAdvVideoOptsLoad()
 	Nox_drawable_find(pt image.Point, r int) *client.Drawable
 	LoadAndLinkDrawable_45A360(thingInd int, pos image.Point) *client.Drawable
-	DeleteStaleDrawables_45A670(a1 uint32)
+	DeleteStaleDrawables_45A670(cutoffFrame uint32)
 	FreeDrawable_45A4B0(dr *client.Drawable) int
 	NewDrawableForThing_45A240(i int) *client.Drawable
 	DeleteDrawable_45A4E0(dr *client.Drawable)
-	DeleteAllDrawables_45A5E0(a1 bool)
+	DeleteAllDrawables_45A5E0(preservePlayers bool)
 	DrawableInSight_4984B0(dr *client.Drawable) bool
 	CreateNetworkDrawable_48E970(typeID int, code uint16, x, y int) *client.Drawable
 	AddLegacyDurationRay(packet [7]byte) *client.Drawable

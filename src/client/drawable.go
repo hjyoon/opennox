@@ -1076,8 +1076,8 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.Shape.Kind = server.ShapeKind(typ.ShapeKind)
 	s.Shape.Circle.R = typ.ShapeR
 	s.Shape.Circle.R2 = typ.ShapeR * typ.ShapeR
-	s.Shape.Box.W = typ.ShapeW
-	s.Shape.Box.H = typ.ShapeH
+	s.Shape.Box.Width = typ.ShapeW
+	s.Shape.Box.Height = typ.ShapeH
 	if s.Shape.Kind == server.ShapeKindBox {
 		s.Shape.Box.Calc()
 	}

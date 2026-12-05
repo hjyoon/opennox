@@ -1880,17 +1880,17 @@ func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 				e2eError(fmt.Errorf("TriggerXfer object is not a native Trigger: object=%p class=%#x update=%p", obj, uint32(obj.Class()), obj.UpdateData))
 				return
 			}
-			if obj.Shape.Box.W > 60 || obj.Shape.Box.H > 60 {
-				e2eError(fmt.Errorf("TriggerXfer box escaped load clamp: object=%p size=(%.3f,%.3f)", obj, obj.Shape.Box.W, obj.Shape.Box.H))
+			if obj.Shape.Box.Width > 60 || obj.Shape.Box.Height > 60 {
+				e2eError(fmt.Errorf("TriggerXfer box escaped load clamp: object=%p size=(%.3f,%.3f)", obj, obj.Shape.Box.Width, obj.Shape.Box.Height))
 				return
 			}
 			wantBox := obj.Shape.Box
 			wantBox.Calc()
-			if obj.Shape.Box.LeftTop != wantBox.LeftTop ||
-				obj.Shape.Box.LeftBottom != wantBox.LeftBottom ||
-				obj.Shape.Box.RightTop != wantBox.RightTop ||
-				obj.Shape.Box.RightBottom != wantBox.RightBottom {
-				e2eError(fmt.Errorf("TriggerXfer box was not recalculated after load: object=%p size=(%.3f,%.3f)", obj, obj.Shape.Box.W, obj.Shape.Box.H))
+			if obj.Shape.Box.NorthX != wantBox.NorthX ||
+				obj.Shape.Box.NorthY != wantBox.NorthY ||
+				obj.Shape.Box.EastX != wantBox.EastX ||
+				obj.Shape.Box.EastY != wantBox.EastY {
+				e2eError(fmt.Errorf("TriggerXfer box was not recalculated after load: object=%p size=(%.3f,%.3f)", obj, obj.Shape.Box.Width, obj.Shape.Box.Height))
 				return
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 &&
@@ -1916,7 +1916,7 @@ func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 		update := sample.UpdateDataTrigger()
 		e2eLog.Printf("TRIGGER XFER LOADED: map=%q count=%d scripts=%d callback=%p object=%p update=%p script=%p size=(%.3f,%.3f) flags=%#x state=%d/%d class=%#x/%#x team=%d/%d colors=%v pointers=native",
 			legacy.CurrentMapName_409B40(), count, scriptDataCount, xfer, sample, sample.UpdateData, sample.ExtendedMapData,
-			sample.Shape.Box.W, sample.Shape.Box.H, update.Flags, update.State, update.SavedStateByte,
+			sample.Shape.Box.Width, sample.Shape.Box.Height, update.Flags, update.State, update.SavedStateByte,
 			update.ClassInclude, update.ClassExclude, update.TeamInclude, update.TeamExclude, update.Colors)
 	})
 }

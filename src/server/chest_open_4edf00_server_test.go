@@ -50,8 +50,8 @@ func TestChestOpenNative4EDF00ObjectAndRayLayout(t *testing.T) {
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
 		{"Object.Shape.Circle.R", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.R), wantCircleRadius},
-		{"Object.Shape.Box.W", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Box) + unsafe.Offsetof(ShapeBox{}.W), wantBoxW},
-		{"Object.Shape.Box.H", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Box) + unsafe.Offsetof(ShapeBox{}.H), wantBoxH},
+		{"Object.Shape.Box.Width", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Box) + unsafe.Offsetof(ShapeBox{}.Width), wantBoxW},
+		{"Object.Shape.Box.Height", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Box) + unsafe.Offsetof(ShapeBox{}.Height), wantBoxH},
 		{"Object.Weight", unsafe.Offsetof(Object{}.Weight), wantWeight},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantFirst},
@@ -76,8 +76,8 @@ func TestChestShapeExtentNative4EE2A0UsesNamedLiveShapeFields(t *testing.T) {
 	}
 
 	obj.Shape.Kind = ShapeKindBox
-	obj.Shape.Box.W = 8
-	obj.Shape.Box.H = 12
+	obj.Shape.Box.Width = 8
+	obj.Shape.Box.Height = 12
 	if got := chestShapeExtentNative4EE2A0(obj); got != 6 {
 		t.Fatalf("box extent = %v, want 6", got)
 	}
@@ -100,8 +100,8 @@ func TestChestOpenNative4EDF00BindsPointersLiveFieldsAndServices(t *testing.T) {
 		InvFirstItem: item,
 	}
 	chest.Shape.Kind = ShapeKindBox
-	chest.Shape.Box.W = 4
-	chest.Shape.Box.H = 8
+	chest.Shape.Box.Width = 4
+	chest.Shape.Box.Height = 8
 	unit := &Object{PosVec: types.Pointf{X: 100, Y: 20}}
 
 	var traceRay *chestOpenRay4EDF00

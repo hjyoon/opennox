@@ -172,7 +172,7 @@ func (f *e2eTrapProjectileFixture) prepare() {
 			case server.ShapeKindCircle:
 				launchDistance = tower.Shape.Circle.R + 4
 			case server.ShapeKindBox:
-				launchDistance = max(tower.Shape.Box.W, tower.Shape.Box.H) + 4
+				launchDistance = max(tower.Shape.Box.Width, tower.Shape.Box.Height) + 4
 			}
 			// Search along the real flight ray without treating its original
 			// source as an obstruction. Other solid props stay intact.

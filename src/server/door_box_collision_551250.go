@@ -150,8 +150,8 @@ func doorBoxCollision551250(door, box *Object, moveBox int32, hooks doorBoxColli
 		spill(mul(add(float64(box.NewPos.Y), memory(box.NewPos.X)), k)),
 		spill(mul(sub(float64(box.NewPos.Y), memory(box.NewPos.X)), k)),
 	)
-	halfW := mul(float64(box.Shape.Box.W), .5)
-	halfH := spill(mul(float64(box.Shape.Box.H), .5))
+	halfW := mul(float64(box.Shape.Box.Width), .5)
+	halfH := spill(mul(float64(box.Shape.Box.Height), .5))
 	boxBounds := doorBoxRect551250{
 		minX: spill(sub(float64(boxCenter.X), halfW)),
 		minY: spill(sub(float64(boxCenter.Y), memory(halfH))),

@@ -23,10 +23,10 @@ func CircleBoxGeometry54A990(center types.Pointf, radius float32, box *Object, n
 	corner := func(x, y float32) types.Pointf {
 		return types.Ptf(spill(add(float64(x), memory(box.NewPos.X))), spill(add(float64(y), memory(box.NewPos.Y))))
 	}
-	lt := corner(box.Shape.Box.LeftTop, box.Shape.Box.LeftBottom)
-	lb := corner(box.Shape.Box.LeftBottom2, box.Shape.Box.LeftTop2)
-	rt := corner(box.Shape.Box.RightTop, box.Shape.Box.RightBottom)
-	rb := corner(box.Shape.Box.RightBottom2, box.Shape.Box.RightTop2)
+	lt := corner(box.Shape.Box.NorthX, box.Shape.Box.NorthY)
+	lb := corner(box.Shape.Box.WestX, box.Shape.Box.WestY)
+	rt := corner(box.Shape.Box.EastX, box.Shape.Box.EastY)
+	rb := corner(box.Shape.Box.SouthX, box.Shape.Box.SouthY)
 	diagonal := func(p types.Pointf, sum bool) float32 {
 		if sum {
 			return spill(mul(sub(sub(add(float64(p.Y), memory(p.X)), memory(center.X)), memory(center.Y)), k))

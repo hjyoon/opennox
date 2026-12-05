@@ -59,7 +59,7 @@ func (c *Client) drawSelectionRing_477470(viewport *noxrender.Viewport, ringColo
 	case server.ShapeKindCircle:
 		ringRadius += int(target.Shape.Circle.R)
 	case server.ShapeKindBox:
-		ringRadius += int(target.Shape.Box.H+target.Shape.Box.W) / 2
+		ringRadius += int(target.Shape.Box.Height+target.Shape.Box.Width) / 2
 	}
 	screenCenter := viewport.ToScreenPos(target.PosVec)
 	drawState := c.r.Data()

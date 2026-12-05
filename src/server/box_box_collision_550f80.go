@@ -26,8 +26,8 @@ func boxBoxCollision550F80(first, second *Object, hooks boxBoxCollisionHooks550F
 	bounds := func(obj *Object) (x, y, minX, minY, maxX, maxY float32) {
 		x = spill(mul(add(float64(obj.NewPos.X), memory(obj.NewPos.Y)), k))
 		y = spill(mul(sub(float64(obj.NewPos.Y), memory(obj.NewPos.X)), k))
-		halfW := mul(float64(obj.Shape.Box.W), .5)
-		halfH := spill(mul(float64(obj.Shape.Box.H), .5))
+		halfW := mul(float64(obj.Shape.Box.Width), .5)
+		halfH := spill(mul(float64(obj.Shape.Box.Height), .5))
 		return x, y, spill(sub(float64(x), halfW)), spill(sub(float64(y), memory(halfH))),
 			spill(add(halfW, memory(x))), spill(add(float64(halfH), memory(y)))
 	}

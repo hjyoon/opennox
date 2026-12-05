@@ -130,7 +130,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 			}
 			*obj = Object{ObjClass: object.Class(i.Class), NewPos: point(i.New), PrevPos: point(i.Previous), VelVec: point(i.Velocity), ExternalAccel: point(i.Accumulator), Mass: math.Float32frombits(i.Mass), CollideP1: point([2]uint32{i.Collide[0], i.Collide[1]}), CollideP2: point([2]uint32{i.Collide[2], i.Collide[3]}), BounceScaleBits: 0x13572468}
 			obj.Shape.Kind = ShapeKindBox
-			obj.Shape.Box.W, obj.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
+			obj.Shape.Box.Width, obj.Shape.Box.Height = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
 			raw := func() []byte { return unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj))) }
 			expected := bytes.Clone(raw())
 			write32 := func(p unsafe.Pointer, w uint32) {
@@ -147,8 +147,8 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 			writePoint(&obj.PrevPos, row.Previous)
 			write32(unsafe.Pointer(&obj.ObjClass), row.Class)
 			write32(unsafe.Pointer(&obj.Mass), row.Mass)
-			write32(unsafe.Pointer(&obj.Shape.Box.W), row.Size[0])
-			write32(unsafe.Pointer(&obj.Shape.Box.H), row.Size[1])
+			write32(unsafe.Pointer(&obj.Shape.Box.Width), row.Size[0])
+			write32(unsafe.Pointer(&obj.Shape.Box.Height), row.Size[1])
 			defs, err := hex.DecodeString(fixture.Definitions)
 			if err != nil || len(defs) != 11*24 {
 				t.Fatal("invalid original wall definitions")
@@ -188,8 +188,8 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 						obj.Mass = 5.5
 						obj.VelVec = types.Ptf(2.5, -3.25)
 						obj.NewPos = types.Ptf(371.25, 359.5)
-						obj.Shape.Box.W = 24
-						obj.Shape.Box.H = 14
+						obj.Shape.Box.Width = 24
+						obj.Shape.Box.Height = 14
 					}
 					if collisions == 1 && i.Mutation == 2 {
 						defs[int(i.WallType)*24+12] = 0

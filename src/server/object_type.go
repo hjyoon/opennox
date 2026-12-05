@@ -427,8 +427,8 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		typ.Shape.Circle.R2 = v.R * v.R
 	case things.Box:
 		typ.Shape.Kind = ShapeKindBox
-		typ.Shape.Box.W = v.W
-		typ.Shape.Box.H = v.H
+		typ.Shape.Box.Width = v.W
+		typ.Shape.Box.Height = v.H
 		typ.Shape.Box.Calc()
 	default:
 		return fmt.Errorf("unsupported shape type: %T", v)
@@ -676,9 +676,9 @@ func (s *serverObjTypes) checkObjSizes() error {
 			}
 		} else if shape.Kind == ShapeKindBox {
 			shape.Box.Calc()
-			if sz := shape.Box.RightTop - shape.Box.LeftBottom2; sz >= 85.0 {
+			if sz := shape.Box.EastX - shape.Box.WestX; sz >= 85.0 {
 				return fmt.Errorf("object %q is too large: %v >= %v", typ.ID(), sz, maxSize)
-			} else if sz = shape.Box.RightTop2 - shape.Box.LeftBottom; sz >= 85.0 {
+			} else if sz = shape.Box.SouthY - shape.Box.NorthY; sz >= 85.0 {
 				return fmt.Errorf("object %q is too large: %v >= %v", typ.ID(), sz, maxSize)
 			}
 		}
@@ -712,12 +712,17 @@ var (
 	_ = ([1]struct{}{})[0-unsafe.Offsetof(Shape{}.Kind)]
 	_ = ([1]struct{}{})[4-unsafe.Offsetof(Shape{}.Circle)]
 	_ = ([1]struct{}{})[12-unsafe.Offsetof(Shape{}.Box)]
-	_ = ([1]struct{}{})[0-unsafe.Offsetof(ShapeBox{}.W)]
-	_ = ([1]struct{}{})[4-unsafe.Offsetof(ShapeBox{}.H)]
-	_ = ([1]struct{}{})[12-unsafe.Offsetof(ShapeBox{}.LeftBottom)]
-	_ = ([1]struct{}{})[16-unsafe.Offsetof(ShapeBox{}.LeftBottom2)]
-	_ = ([1]struct{}{})[24-unsafe.Offsetof(ShapeBox{}.RightTop)]
-	_ = ([1]struct{}{})[36-unsafe.Offsetof(ShapeBox{}.RightTop2)]
+	_ = ([1]struct{}{})[40-unsafe.Sizeof(ShapeBox{})]
+	_ = ([1]struct{}{})[0-unsafe.Offsetof(ShapeBox{}.Width)]
+	_ = ([1]struct{}{})[4-unsafe.Offsetof(ShapeBox{}.Height)]
+	_ = ([1]struct{}{})[8-unsafe.Offsetof(ShapeBox{}.NorthX)]
+	_ = ([1]struct{}{})[12-unsafe.Offsetof(ShapeBox{}.NorthY)]
+	_ = ([1]struct{}{})[16-unsafe.Offsetof(ShapeBox{}.WestX)]
+	_ = ([1]struct{}{})[20-unsafe.Offsetof(ShapeBox{}.WestY)]
+	_ = ([1]struct{}{})[24-unsafe.Offsetof(ShapeBox{}.EastX)]
+	_ = ([1]struct{}{})[28-unsafe.Offsetof(ShapeBox{}.EastY)]
+	_ = ([1]struct{}{})[32-unsafe.Offsetof(ShapeBox{}.SouthX)]
+	_ = ([1]struct{}{})[36-unsafe.Offsetof(ShapeBox{}.SouthY)]
 )
 
 type Shape struct {
@@ -729,49 +734,56 @@ type Shape struct {
 	Box ShapeBox
 }
 
+// ShapeBox stores dimensions and four center-relative corner offsets.
+// GAME.EXE operates on the enclosing Shape at PE32 +0x0C through +0x30.
+// With positive dimensions and Y increasing downward, the stored corners
+// point north, west, east, and south in that order.
+// The JSON keys match the existing geometry diagnostics.
 type ShapeBox struct {
-	W            float32 // 3, 0xC, (46)
-	H            float32 // 4, 0x10, (47)
-	LeftTop      float32 // 5, 0x14, (48)
-	LeftBottom   float32 // 6, 0x18, (49)
-	LeftBottom2  float32 // 7, 0x1C, (50)
-	LeftTop2     float32 // 8, 0x20, (51)
-	RightTop     float32 // 9, 0x24, (52)
-	RightBottom  float32 // 10, 0x28, (53)
-	RightBottom2 float32 // 11, 0x2C, (54)
-	RightTop2    float32 // 12, 0x30, (55)
+	Width  float32 `json:"W"`            // PE32 +0x00.
+	Height float32 `json:"H"`            // PE32 +0x04.
+	NorthX float32 `json:"LeftTop"`      // PE32 +0x08.
+	NorthY float32 `json:"LeftBottom"`   // PE32 +0x0C.
+	WestX  float32 `json:"LeftBottom2"`  // PE32 +0x10.
+	WestY  float32 `json:"LeftTop2"`     // PE32 +0x14.
+	EastX  float32 `json:"RightTop"`     // PE32 +0x18.
+	EastY  float32 `json:"RightBottom"`  // PE32 +0x1C.
+	SouthX float32 `json:"RightBottom2"` // PE32 +0x20.
+	SouthY float32 `json:"RightTop2"`    // PE32 +0x24.
 }
 
-func (s *ShapeBox) Calc() {
-	const mul = float64(float32(0.35354999)) // original binary32 constant at 5834CC
-	px := shapeBoxSpill428270(float64(s.W) * mul)
-	pyLive := float64(s.H) * mul
-	py := shapeBoxSpill428270(pyLive)
+// Calc initializes the packed corner offsets from the dimensions.
+// GAME.EXE PE32 file offset 0x028270.
+func (box *ShapeBox) Calc() {
+	const diagonalScale = float64(float32(0.35354999)) // GAME.EXE PE32 file offset 0x1834CC.
+	scaledWidth := shapeBoxSpill428270(float64(box.Width) * diagonalScale)
+	scaledHeightInRegister := float64(box.Height) * diagonalScale
+	scaledHeight := shapeBoxSpill428270(scaledHeightInRegister)
 
-	// 42828B stores py without popping it. LeftTop retains that product;
-	// the other corners reload the two binary32 stack slots.
-	leftTop := shapeBoxSpill428270(shapeBoxAdd53_428270(pyLive, -float64(px)))
-	s.LeftTop = leftTop
-	leftBottom := shapeBoxSpill428270(shapeBoxAdd53_428270(-float64(px), -float64(py)))
-	s.LeftBottom = leftBottom
-	s.LeftBottom2 = leftBottom
-	s.LeftTop2 = leftTop
-	rightTop := shapeBoxSpill428270(shapeBoxAdd53_428270(float64(py), float64(px)))
-	s.RightTop = rightTop
-	rightBottom := shapeBoxSpill428270(shapeBoxAdd53_428270(float64(px), -float64(py)))
-	s.RightBottom = rightBottom
-	s.RightBottom2 = rightBottom
-	s.RightTop2 = rightTop
+	// At file offset 0x02828B the height store leaves the original
+	// product on the x87 stack for NorthX and WestY.
+	northX := shapeBoxSpill428270(shapeBoxAdd53_428270(scaledHeightInRegister, -float64(scaledWidth)))
+	box.NorthX = northX
+	northY := shapeBoxSpill428270(shapeBoxAdd53_428270(-float64(scaledWidth), -float64(scaledHeight)))
+	box.NorthY = northY
+	box.WestX = northY
+	box.WestY = northX
+	eastX := shapeBoxSpill428270(shapeBoxAdd53_428270(float64(scaledHeight), float64(scaledWidth)))
+	box.EastX = eastX
+	eastY := shapeBoxSpill428270(shapeBoxAdd53_428270(float64(scaledWidth), -float64(scaledHeight)))
+	box.EastY = eastY
+	box.SouthX = eastY
+	box.SouthY = eastX
 }
 
 // Binary32 inputs make each product exact in binary64. Recover the add's
 // residual to reproduce startup 53-bit precision toward zero locally.
 //
 //go:noinline
-func shapeBoxAdd53_428270(a, b float64) float64 {
-	sum := float64(a + b)
-	bVirtual := float64(sum - a)
-	residual := float64(float64(a-float64(sum-bVirtual)) + float64(b-bVirtual))
+func shapeBoxAdd53_428270(left, right float64) float64 {
+	sum := float64(left + right)
+	roundedRight := float64(sum - left)
+	residual := float64(float64(left-float64(sum-roundedRight)) + float64(right-roundedRight))
 	if sum > 0 && residual < 0 || sum < 0 && residual > 0 {
 		return math.Nextafter(sum, 0)
 	}

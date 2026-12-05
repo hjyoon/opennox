@@ -131,8 +131,8 @@ func boxWallCollisionSecond550760(obj *Object, current, previous *types.Pointf, 
 		}
 		obj.NewPos.X = spill(mul(sub(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
 		obj.NewPos.Y = spill(mul(add(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
-		bounds.minY = spill(sub(float64(current.Y), mul(float64(obj.Shape.Box.H), .5)))
-		bounds.maxY = spill(add(mul(float64(obj.Shape.Box.H), .5), memory(current.Y)))
+		bounds.minY = spill(sub(float64(current.Y), mul(float64(obj.Shape.Box.Height), .5)))
+		bounds.maxY = spill(add(mul(float64(obj.Shape.Box.Height), .5), memory(current.Y)))
 		delta = sub(float64(current.Y), memory(line.Y))
 	}
 	if bounds.minY > line.Y || !(bounds.maxY >= line.Y) {
@@ -182,8 +182,8 @@ func boxWallCollisionFirst550A10(obj *Object, current, previous *types.Pointf, b
 		}
 		obj.NewPos.X = spill(mul(sub(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
 		obj.NewPos.Y = spill(mul(add(float64(current.Y), memory(current.X)), float64(boxWallSqrtHalf5504B0)))
-		bounds.minX = spill(sub(float64(current.X), mul(float64(obj.Shape.Box.W), .5)))
-		bounds.maxX = spill(add(mul(float64(obj.Shape.Box.W), .5), memory(current.X)))
+		bounds.minX = spill(sub(float64(current.X), mul(float64(obj.Shape.Box.Width), .5)))
+		bounds.maxX = spill(add(mul(float64(obj.Shape.Box.Width), .5), memory(current.X)))
 		delta = sub(float64(current.X), memory(line.X))
 	}
 	if bounds.minX > line.X || !(bounds.maxX >= line.X) {
@@ -225,8 +225,8 @@ func boxWallCollisionAt550580(grid image.Point, obj *Object, hooks boxWallCollis
 		spill(mul(add(float64(obj.PrevPos.Y), memory(obj.PrevPos.X)), k)),
 		spill(mul(sub(float64(obj.PrevPos.Y), memory(obj.PrevPos.X)), k)),
 	)
-	halfW := mul(float64(obj.Shape.Box.W), .5)
-	halfH := spill(mul(float64(obj.Shape.Box.H), .5))
+	halfW := mul(float64(obj.Shape.Box.Width), .5)
+	halfH := spill(mul(float64(obj.Shape.Box.Height), .5))
 	bounds := boxWallBounds5504B0{
 		minX: spill(sub(float64(current.X), halfW)),
 		minY: spill(sub(float64(current.Y), memory(halfH))),

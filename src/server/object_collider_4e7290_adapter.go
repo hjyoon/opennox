@@ -27,19 +27,19 @@ func (obj *Object) colliderRadiusBits4E7290() uint32 {
 }
 
 func (obj *Object) colliderBoxMinXBits4E7290() uint32 {
-	return math.Float32bits(obj.Shape.Box.LeftBottom2)
+	return math.Float32bits(obj.Shape.Box.WestX)
 }
 
 func (obj *Object) colliderBoxMinYBits4E7290() uint32 {
-	return math.Float32bits(obj.Shape.Box.LeftBottom)
+	return math.Float32bits(obj.Shape.Box.NorthY)
 }
 
 func (obj *Object) colliderBoxMaxXBits4E7290() uint32 {
-	return math.Float32bits(obj.Shape.Box.RightTop)
+	return math.Float32bits(obj.Shape.Box.EastX)
 }
 
 func (obj *Object) colliderBoxMaxYBits4E7290() uint32 {
-	return math.Float32bits(obj.Shape.Box.RightTop2)
+	return math.Float32bits(obj.Shape.Box.SouthY)
 }
 
 func (obj *Object) colliderStoreMinXBits4E7290(v uint32) {

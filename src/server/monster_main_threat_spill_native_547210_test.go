@@ -268,7 +268,7 @@ func TestMonsterMainThreatSpill547210NativeDefaultDistance(t *testing.T) {
 					if kind != ShapeKindCenter {
 						unit.PosVec.X = 34.5
 						unit.Shape.Circle.R, enemy.Shape.Circle.R = 1, 1
-						unit.Shape.Box, enemy.Shape.Box = ShapeBox{W: 2, H: 1}, ShapeBox{W: 1, H: 2}
+						unit.Shape.Box, enemy.Shape.Box = ShapeBox{Width: 2, Height: 1}, ShapeBox{Width: 1, Height: 2}
 					}
 					distance := objectDistanceReferenceRetained4E6C00(unit, enemy)
 					monsterThreatSpillAssert547210(t, s, unit, update, enemy, distance, public, true)

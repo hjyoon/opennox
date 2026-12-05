@@ -127,7 +127,7 @@ func (f *e2eAIFirstAttackFixture) prepare() {
 	}
 	if f.obstacle {
 		for _, typ := range noxServer.Types.List() {
-			if typ.Class().HasAny(object.ClassObstacle|object.ClassImmobile) && typ.Flags().Has(object.FlagShadow) && typ.Shape.Kind == server.ShapeKindBox && typ.Shape.Box.W > 0 && typ.Shape.Box.H > 0 && typ.Shape.Box.W <= 36 && typ.Shape.Box.H <= 36 && typ.Update == nil {
+			if typ.Class().HasAny(object.ClassObstacle|object.ClassImmobile) && typ.Flags().Has(object.FlagShadow) && typ.Shape.Kind == server.ShapeKindBox && typ.Shape.Box.Width > 0 && typ.Shape.Box.Height > 0 && typ.Shape.Box.Width <= 36 && typ.Shape.Box.Height <= 36 && typ.Update == nil {
 				f.propKind = typ.ID()
 				f.prop = noxServer.NewObjectByTypeID(f.propKind)
 				break

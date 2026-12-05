@@ -57,20 +57,20 @@ func mapTraceObstacles50B580(from *Object, p1, p2 types.Pointf, hooks mapTraceOb
 		case ShapeKindBox:
 			edges := [...]types.Rectf{
 				{
-					Min: pos.Add(types.Ptf(shape.Box.LeftTop, shape.Box.LeftBottom)),
-					Max: pos.Add(types.Ptf(shape.Box.LeftBottom2, shape.Box.LeftTop2)),
+					Min: pos.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
+					Max: pos.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
 				},
 				{
-					Min: pos.Add(types.Ptf(shape.Box.LeftTop, shape.Box.LeftBottom)),
-					Max: pos.Add(types.Ptf(shape.Box.RightTop, shape.Box.RightBottom)),
+					Min: pos.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
+					Max: pos.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
 				},
 				{
-					Min: pos.Add(types.Ptf(shape.Box.RightBottom2, shape.Box.RightTop2)),
-					Max: pos.Add(types.Ptf(shape.Box.RightTop, shape.Box.RightBottom)),
+					Min: pos.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
+					Max: pos.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
 				},
 				{
-					Min: pos.Add(types.Ptf(shape.Box.RightBottom2, shape.Box.RightTop2)),
-					Max: pos.Add(types.Ptf(shape.Box.LeftBottom2, shape.Box.LeftTop2)),
+					Min: pos.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
+					Max: pos.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
 				},
 			}
 			for _, edge := range edges {

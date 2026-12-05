@@ -142,19 +142,19 @@ func pressurePlateDrawStateFor4BBB30(dr *client.Drawable, vp *noxrender.Viewport
 		return state
 	}
 
-	base := vp.ToScreenPos(dr.PosVec)
+	screenCenter := vp.ToScreenPos(dr.PosVec)
 	box := &dr.Shape.Box
-	a := pressurePlateAddPoint4BBB30(base, image.Pt(pressurePlateFloatToInt4BBB30(box.LeftTop), pressurePlateFloatToInt4BBB30(box.LeftBottom)))
-	b := pressurePlateAddPoint4BBB30(base, image.Pt(pressurePlateFloatToInt4BBB30(box.RightBottom2), pressurePlateFloatToInt4BBB30(box.RightTop2)))
-	c := pressurePlateAddPoint4BBB30(base, image.Pt(pressurePlateFloatToInt4BBB30(box.LeftBottom2), pressurePlateFloatToInt4BBB30(box.LeftTop2)))
-	d := pressurePlateAddPoint4BBB30(base, image.Pt(pressurePlateFloatToInt4BBB30(box.RightTop), pressurePlateFloatToInt4BBB30(box.RightBottom)))
+	north := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.NorthX), pressurePlateFloatToInt4BBB30(box.NorthY)))
+	south := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.SouthX), pressurePlateFloatToInt4BBB30(box.SouthY)))
+	west := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.WestX), pressurePlateFloatToInt4BBB30(box.WestY)))
+	east := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.EastX), pressurePlateFloatToInt4BBB30(box.EastY)))
 	for layer := range state.lines {
 		off := image.Pt(layer, 0)
 		state.lines[layer] = [4]indicatorLine4B9790{
-			{from: pressurePlateAddPoint4BBB30(a, off), to: pressurePlateAddPoint4BBB30(d, off)},
-			{from: pressurePlateAddPoint4BBB30(b, off), to: pressurePlateAddPoint4BBB30(d, off)},
-			{from: pressurePlateAddPoint4BBB30(a, off), to: pressurePlateAddPoint4BBB30(c, off)},
-			{from: pressurePlateAddPoint4BBB30(b, off), to: pressurePlateAddPoint4BBB30(c, off)},
+			{from: pressurePlateAddPoint4BBB30(north, off), to: pressurePlateAddPoint4BBB30(east, off)},
+			{from: pressurePlateAddPoint4BBB30(south, off), to: pressurePlateAddPoint4BBB30(east, off)},
+			{from: pressurePlateAddPoint4BBB30(north, off), to: pressurePlateAddPoint4BBB30(west, off)},
+			{from: pressurePlateAddPoint4BBB30(south, off), to: pressurePlateAddPoint4BBB30(west, off)},
 		}
 	}
 	return state

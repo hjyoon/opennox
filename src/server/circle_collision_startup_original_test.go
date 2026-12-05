@@ -171,8 +171,8 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 	*b = Object{TypeInd: 102, ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), NewPos: rigidPointOriginal(i.SecondNew), PosVec: rigidPointOriginal(i.SecondPosition), VelVec: rigidPointOriginal(i.SecondVelocity), ExternalAccel: rigidPointOriginal(i.SecondAccumulator), Mass: math.Float32frombits(i.SecondMass), BounceScaleBits: 0x87654321}
 	a.Shape.Kind, b.Shape.Kind = ShapeKindCircle, ShapeKindBox
 	a.Shape.Circle.R, b.Shape.Circle.R = math.Float32frombits(i.FirstRadius), math.Float32frombits(i.SecondRadius)
-	b.Shape.Box.W, b.Shape.Box.H = math.Float32frombits(i.BoxSize[0]), math.Float32frombits(i.BoxSize[1])
-	fields := []*float32{&b.Shape.Box.LeftTop, &b.Shape.Box.LeftBottom, &b.Shape.Box.LeftBottom2, &b.Shape.Box.LeftTop2, &b.Shape.Box.RightTop, &b.Shape.Box.RightBottom, &b.Shape.Box.RightBottom2, &b.Shape.Box.RightTop2}
+	b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(i.BoxSize[0]), math.Float32frombits(i.BoxSize[1])
+	fields := []*float32{&b.Shape.Box.NorthX, &b.Shape.Box.NorthY, &b.Shape.Box.WestX, &b.Shape.Box.WestY, &b.Shape.Box.EastX, &b.Shape.Box.EastY, &b.Shape.Box.SouthX, &b.Shape.Box.SouthY}
 	for index, p := range fields {
 		*p = math.Float32frombits(i.BoxOffsets[index])
 	}

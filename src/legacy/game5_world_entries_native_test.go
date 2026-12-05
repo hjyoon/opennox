@@ -147,8 +147,8 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 		}
 	}
 	obj.Shape.Kind = 3
-	obj.Shape.Box.W = 20
-	obj.Shape.Box.H = 20
+	obj.Shape.Box.Width = 20
+	obj.Shape.Box.Height = 20
 	obj.Shape.Box.Calc()
 	center := types.Ptf(100, 80)
 	if !cursorHitsServerObjectProjection_54B0A6(obj, &center) {

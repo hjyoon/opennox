@@ -77,8 +77,8 @@ func TestAIEnemyDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testin
 					unit.Shape = server.Shape{Kind: server.ShapeKind(tc.unitKind)}
 					target.Shape = server.Shape{Kind: server.ShapeKind(tc.targetKind)}
 					unit.Shape.Circle.R, target.Shape.Circle.R = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)
-					unit.Shape.Box.W, unit.Shape.Box.H = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
-					target.Shape.Box.W, target.Shape.Box.H = math.Float32frombits(tc.targetW), math.Float32frombits(tc.targetH)
+					unit.Shape.Box.Width, unit.Shape.Box.Height = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
+					target.Shape.Box.Width, target.Shape.Box.Height = math.Float32frombits(tc.targetW), math.Float32frombits(tc.targetH)
 					// Neither original branch inspects class, flags or health.
 					unit.ObjFlags, target.ObjFlags = object.FlagDead|object.FlagNoUpdate|object.FlagDestroyed, object.FlagDead|object.FlagNoUpdate|object.FlagDestroyed
 					target.ObjClass, target.HealthData = object.ClassFood, nil

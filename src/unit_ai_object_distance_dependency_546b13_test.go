@@ -34,7 +34,7 @@ func TestAIObjectDistanceDependency546B13RetainedSurfaceBits(t *testing.T) {
 			unit, target := server.Object{}, server.Object{PosVec: types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}}
 			unit.Shape.Kind, target.Shape.Kind = server.ShapeKind(tc.unitKind), server.ShapeKind(tc.targetKind)
 			unit.Shape.Circle.R, target.Shape.Circle.R = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)
-			unit.Shape.Box.W, unit.Shape.Box.H = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
+			unit.Shape.Box.Width, unit.Shape.Box.Height = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
 			unitWords, targetWords := aiObjectDistanceInputWords546B13(&unit), aiObjectDistanceInputWords546B13(&target)
 			got := monsterCollisionSurfaceDistance_4E6C00(&unit, &target)
 			if math.Float64bits(got) != tc.want {
@@ -69,7 +69,7 @@ func TestAIObjectDistanceDependency546B13OriginalHeightStore(t *testing.T) {
 			}
 			if tc.height&0x7f800000 != 0x7f800000 {
 				shape := server.Shape{Kind: server.ShapeKindBox}
-				shape.Box.W, shape.Box.H = math.Float32frombits(0xff7fffff), math.Float32frombits(tc.height)
+				shape.Box.Width, shape.Box.Height = math.Float32frombits(0xff7fffff), math.Float32frombits(tc.height)
 				if math.Float64bits(aiObjectDistanceReferenceExtent546B13(&shape)) != math.Float64bits(want) {
 					t.Fatal("independent finite height-store reference differs from literal")
 				}
@@ -89,8 +89,8 @@ func aiObjectDistanceReferenceExtent546B13(shape *server.Shape) float64 {
 	if shape.Kind != server.ShapeKindBox {
 		return 0
 	}
-	width := float64(shape.Box.W) / 2
-	bits := math.Float32bits(shape.Box.H)
+	width := float64(shape.Box.Width) / 2
+	bits := math.Float32bits(shape.Box.Height)
 	magnitude, sign := bits&0x7fffffff, bits&0x80000000
 	var half uint32
 	if magnitude < 0x01000000 {
@@ -126,7 +126,7 @@ func TestAIObjectDistanceDependency546B13IndependentSurfaceModel(t *testing.T) {
 				target := server.Object{PosVec: types.Pointf{X: next(), Y: next()}}
 				for index, obj := range []*server.Object{&unit, &target} {
 					obj.Shape.Kind = shapes[index]
-					obj.Shape.Circle.R, obj.Shape.Box.W, obj.Shape.Box.H = next(), next(), next()
+					obj.Shape.Circle.R, obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next(), next()
 				}
 				dx := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.X)), aiLocationReferenceChop53_546B63(float64(target.PosVec.X)))
 				dy := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.Y)), aiLocationReferenceChop53_546B63(float64(target.PosVec.Y)))

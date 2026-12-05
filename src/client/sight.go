@@ -146,8 +146,8 @@ func (c *Client) collectDrawableOccluders_497260(viewport *noxrender.Viewport) {
 					}
 				}
 			case server.ShapeKindBox:
-				if (worldPosition.X+drawable.Shape.Box.LeftBottom2) < float32(viewport.World.Min.X+viewport.Size.X) && (worldPosition.X+drawable.Shape.Box.RightTop) > float32(viewport.World.Min.X) {
-					if (worldPosition.Y+drawable.Shape.Box.LeftBottom) < float32(viewport.World.Min.Y+viewport.Size.Y) && (worldPosition.Y+drawable.Shape.Box.RightTop2) > float32(viewport.World.Min.Y) {
+				if (worldPosition.X+drawable.Shape.Box.WestX) < float32(viewport.World.Min.X+viewport.Size.X) && (worldPosition.X+drawable.Shape.Box.EastX) > float32(viewport.World.Min.X) {
+					if (worldPosition.Y+drawable.Shape.Box.NorthY) < float32(viewport.World.Min.Y+viewport.Size.Y) && (worldPosition.Y+drawable.Shape.Box.SouthY) > float32(viewport.World.Min.Y) {
 						c.Sight.addBoxOccluder_4977C0(drawable)
 					}
 				}
@@ -496,10 +496,10 @@ func projectSightSpanOntoSegment(viewCenter image.Point, span *SightObject, segm
 func boxSightSegment(drawable *Drawable, kind sightObjKind) types.Rectf {
 	origin := types.Point2f(drawable.PosVec)
 	box := &drawable.Shape.Box
-	north := origin.Add(types.Pointf{X: box.LeftTop, Y: box.LeftBottom})
-	west := origin.Add(types.Pointf{X: box.LeftBottom2, Y: box.LeftTop2})
-	east := origin.Add(types.Pointf{X: box.RightTop, Y: box.RightBottom})
-	south := origin.Add(types.Pointf{X: box.RightBottom2, Y: box.RightTop2})
+	north := origin.Add(types.Pointf{X: box.NorthX, Y: box.NorthY})
+	west := origin.Add(types.Pointf{X: box.WestX, Y: box.WestY})
+	east := origin.Add(types.Pointf{X: box.EastX, Y: box.EastY})
+	south := origin.Add(types.Pointf{X: box.SouthX, Y: box.SouthY})
 	switch kind {
 	case sightKindBoxNorthWest:
 		return types.Rectf{Min: north, Max: west}
@@ -651,15 +651,15 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 	} else {
 		if hasImageBounds {
 			boundsMin.X = pos.X - (imageWidth >> 1) - viewportOrigin.X
-			boundsMax.Y = int(dr.Shape.Box.RightTop2) + pos.Y + int(dr.Elevation) - viewportOrigin.Y
+			boundsMax.Y = int(dr.Shape.Box.SouthY) + pos.Y + int(dr.Elevation) - viewportOrigin.Y
 			boundsMin.Y = boundsMax.Y - imageHeight
 			boundsMax.X = boundsMin.X + imageWidth
 		} else {
-			boundsMin.X = screenX + int(dr.Shape.Box.LeftBottom2)
+			boundsMin.X = screenX + int(dr.Shape.Box.WestX)
 			boxBaseY := pos.Y - viewportOrigin.Y - int(dr.ZSizeMax)
-			boundsMin.Y = int(dr.Shape.Box.LeftBottom) + boxBaseY
-			boundsMax.X = screenX + int(dr.Shape.Box.RightTop)
-			boundsMax.Y = int(dr.Shape.Box.RightTop2) + pos.Y + int(dr.Elevation) - boundsOrigin.Y
+			boundsMin.Y = int(dr.Shape.Box.NorthY) + boxBaseY
+			boundsMax.X = screenX + int(dr.Shape.Box.EastX)
+			boundsMax.Y = int(dr.Shape.Box.SouthY) + pos.Y + int(dr.Elevation) - boundsOrigin.Y
 		}
 	}
 	edgesOutsideView := 0
@@ -1130,16 +1130,16 @@ func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
 	)
 	box := drawable
 	centerX := float64(drawable.PosVec.X)
-	corners[0] = float32(centerX + float64(drawable.Shape.Box.LeftTop))
+	corners[0] = float32(centerX + float64(drawable.Shape.Box.NorthX))
 	centerY := float64(drawable.PosVec.Y)
 	centerYFloat = float32(centerY)
-	corners[1] = float32(centerY + float64(box.Shape.Box.LeftBottom))
-	corners[2] = float32(centerX + float64(box.Shape.Box.LeftBottom2))
-	corners[3] = centerYFloat + box.Shape.Box.LeftTop2
-	corners[4] = float32(centerX + float64(box.Shape.Box.RightTop))
-	corners[5] = centerYFloat + box.Shape.Box.RightBottom
-	corners[6] = float32(centerX + float64(box.Shape.Box.RightBottom2))
-	corners[7] = centerYFloat + box.Shape.Box.RightTop2
+	corners[1] = float32(centerY + float64(box.Shape.Box.NorthY))
+	corners[2] = float32(centerX + float64(box.Shape.Box.WestX))
+	corners[3] = centerYFloat + box.Shape.Box.WestY
+	corners[4] = float32(centerX + float64(box.Shape.Box.EastX))
+	corners[5] = centerYFloat + box.Shape.Box.EastY
+	corners[6] = float32(centerX + float64(box.Shape.Box.SouthX))
+	corners[7] = centerYFloat + box.Shape.Box.SouthY
 	northDeltaX := int32(corners[0]) - int32(c.sightViewCenter_6FD938.X)
 	northWorldY := int32(corners[1])
 	northAngle := c.sightAngleFromOffset_4CA8B0(northWorldY-int32(c.sightViewCenter_6FD938.Y), northDeltaX)

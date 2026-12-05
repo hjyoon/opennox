@@ -699,7 +699,7 @@ type Object struct {
 	ReferencePos          types.Pointf              // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.
 	WarpDestXBits         uint32                    // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
 	WarpDestYBits         uint32                    // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
-	Shape                 Shape                     // 43, 172
+	Shape                 Shape                     // PE32 +0xAC. Shape read by the GAME.EXE collider update at 004E7290.
 	ZSize1                float32                   // 56, 224
 	ZSize2                float32                   // 57, 228
 	CollideP1             types.Pointf              // 58, 232

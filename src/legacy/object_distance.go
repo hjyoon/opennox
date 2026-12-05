@@ -15,8 +15,8 @@ func objectDistanceShapeExtent_4E6C00(shape *server.Shape) float64 {
 	case server.ShapeKindCircle:
 		return float64(shape.Circle.R)
 	case server.ShapeKindBox:
-		width := float64(shape.Box.W) * 0.5
-		height := shape.Box.H * 0.5
+		width := float64(shape.Box.Width) * 0.5
+		height := shape.Box.Height * 0.5
 		if width > float64(height) {
 			return width
 		}

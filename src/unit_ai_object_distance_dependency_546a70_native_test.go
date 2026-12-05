@@ -15,7 +15,7 @@ import (
 func aiObjectDistanceInputWords546B13(obj *server.Object) [6]uint32 {
 	return [6]uint32{
 		math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y), uint32(obj.Shape.Kind),
-		math.Float32bits(obj.Shape.Circle.R), math.Float32bits(obj.Shape.Box.W), math.Float32bits(obj.Shape.Box.H),
+		math.Float32bits(obj.Shape.Circle.R), math.Float32bits(obj.Shape.Box.Width), math.Float32bits(obj.Shape.Box.Height),
 	}
 }
 
@@ -78,8 +78,8 @@ func TestAIObjectDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testi
 					unit.Shape = server.Shape{Kind: server.ShapeKind(tc.unitKind)}
 					target.Shape = server.Shape{Kind: server.ShapeKind(tc.targetKind)}
 					unit.Shape.Circle.R, target.Shape.Circle.R = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)
-					unit.Shape.Box.W, unit.Shape.Box.H = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
-					target.Shape.Box.W, target.Shape.Box.H = math.Float32frombits(tc.targetW), math.Float32frombits(tc.targetH)
+					unit.Shape.Box.Width, unit.Shape.Box.Height = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
+					target.Shape.Box.Width, target.Shape.Box.Height = math.Float32frombits(tc.targetW), math.Float32frombits(tc.targetH)
 					// Original distance conditions do not inspect class/health/flags.
 					unit.ObjFlags, target.ObjFlags = object.FlagDead|object.FlagNoUpdate|object.FlagDestroyed, object.FlagDead|object.FlagNoUpdate|object.FlagDestroyed
 					target.ObjClass, target.HealthData = object.ClassFood, health

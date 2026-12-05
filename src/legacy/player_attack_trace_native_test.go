@@ -55,7 +55,7 @@ func TestUnitRadiusNativeCABI518040(t *testing.T) {
 
 	boxPos := types.Ptf(1004, 1001)
 	box := game4ConsumerValue(t, server.Object{PosVec: boxPos, NewPos: boxPos})
-	box.Shape.Kind, box.Shape.Box.W, box.Shape.Box.H = server.ShapeKindBox, 8, 6
+	box.Shape.Kind, box.Shape.Box.Width, box.Shape.Box.Height = server.ShapeKindBox, 8, 6
 	box.Shape.Box.Calc()
 	callUnitRadiusCandidateC5180B0(box, center, 35, probe)
 	if probe.calls != 3 || probe.candidate != uintptr(box.CObj()) || probe.data != uintptr(unsafe.Pointer(probe)) {

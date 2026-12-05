@@ -229,12 +229,12 @@ func TestAIPathExpandDangerousShape50B2C0MatchesX87CirclePrecision(t *testing.T)
 
 func TestAIPathExpandDangerousShape50B2C0RecalculatesBox(t *testing.T) {
 	shape := Shape{Kind: ShapeKindBox}
-	shape.Box.W = 13.25
-	shape.Box.H = 7.75
+	shape.Box.Width = 13.25
+	shape.Box.Height = 7.75
 	shape.Box.Calc()
 	want := shape
-	want.Box.W += 2 * aiPathDangerousMargin50B2C0
-	want.Box.H += 2 * aiPathDangerousMargin50B2C0
+	want.Box.Width += 2 * aiPathDangerousMargin50B2C0
+	want.Box.Height += 2 * aiPathDangerousMargin50B2C0
 	want.Box.Calc()
 
 	aiPathExpandDangerousShape50B2C0(&shape)

@@ -67,10 +67,10 @@ func TestPointOccupancyProduction54EF00(t *testing.T) {
 			unit.Shape = server.Shape{Kind: tc.kind}
 			unit.Shape.Circle.R, unit.Shape.Circle.R2 = tc.radius, tc.radius2
 			if tc.kind == server.ShapeKindBox {
-				unit.Shape.Box.LeftTop, unit.Shape.Box.LeftBottom = 0, -10
-				unit.Shape.Box.LeftBottom2, unit.Shape.Box.LeftTop2 = -10, 0
-				unit.Shape.Box.RightTop, unit.Shape.Box.RightBottom = 10, 0
-				unit.Shape.Box.RightBottom2, unit.Shape.Box.RightTop2 = 0, 10
+				unit.Shape.Box.NorthX, unit.Shape.Box.NorthY = 0, -10
+				unit.Shape.Box.WestX, unit.Shape.Box.WestY = -10, 0
+				unit.Shape.Box.EastX, unit.Shape.Box.EastY = 10, 0
+				unit.Shape.Box.SouthX, unit.Shape.Box.SouthY = 0, 10
 			}
 			srv.Map.AddObjectToIndex(unit)
 			before := pointOccupancyObjectBytes54EF00(unit)

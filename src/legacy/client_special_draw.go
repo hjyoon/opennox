@@ -54,18 +54,18 @@ func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) in
 }
 
 func drawTriggerThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	x := int32(viewport.Screen.Min.X) - int32(viewport.World.Min.X) + int32(drawable.PosVec.X)
-	y := int32(viewport.Screen.Min.Y) - int32(viewport.World.Min.Y) + int32(drawable.PosVec.Y)
+	screenCenterX := int32(viewport.Screen.Min.X) - int32(viewport.World.Min.X) + int32(drawable.PosVec.X)
+	screenCenterY := int32(viewport.Screen.Min.Y) - int32(viewport.World.Min.Y) + int32(drawable.PosVec.Y)
 	box := &drawable.Shape.Box
-	left := image.Pt(int(triggerDrawCoordinate(x, box.LeftTop)), int(triggerDrawCoordinate(y, box.LeftBottom)))
-	bottom := image.Pt(int(triggerDrawCoordinate(x, box.RightBottom2)), int(triggerDrawCoordinate(y, box.RightTop2)))
-	top := image.Pt(int(triggerDrawCoordinate(x, box.LeftBottom2)), int(triggerDrawCoordinate(y, box.LeftTop2)))
-	right := image.Pt(int(triggerDrawCoordinate(x, box.RightTop)), int(triggerDrawCoordinate(y, box.RightBottom)))
+	north := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.NorthX)), int(triggerDrawCoordinate(screenCenterY, box.NorthY)))
+	south := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.SouthX)), int(triggerDrawCoordinate(screenCenterY, box.SouthY)))
+	west := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.WestX)), int(triggerDrawCoordinate(screenCenterY, box.WestY)))
+	east := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.EastX)), int(triggerDrawCoordinate(screenCenterY, box.EastY)))
 
 	render := GetClient().R2()
 	render.Data().SetColor2(noxcolor.RGBA5551(int(int32(clientRenderColors.black))))
 	render.Data().SetAlphaEnabled(true)
-	for _, line := range [...][2]image.Point{{left, right}, {bottom, right}, {left, top}, {bottom, top}} {
+	for _, line := range [...][2]image.Point{{north, east}, {south, east}, {north, west}, {south, west}} {
 		render.AddPoint(line[0])
 		render.AddPoint(line[1])
 		render.DrawLineFromPoints(render.Data().Color2())

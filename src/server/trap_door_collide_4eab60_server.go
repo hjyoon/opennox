@@ -62,10 +62,10 @@ func trapDoorCollideNative4EAB60(
 				return uint32(obj.Shape.Kind)
 			},
 			loadBoxWidth: func(obj *Object) float32 {
-				return obj.Shape.Box.W
+				return obj.Shape.Box.Width
 			},
 			loadBoxHeight: func(obj *Object) float32 {
-				return obj.Shape.Box.H
+				return obj.Shape.Box.Height
 			},
 			loadCircleRadius: func(obj *Object) float32 {
 				return obj.Shape.Circle.R

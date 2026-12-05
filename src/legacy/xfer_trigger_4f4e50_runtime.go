@@ -83,10 +83,10 @@ func triggerXferNative4F4E50(
 				return 0
 			},
 			loadBoxWidth: func(object *server.Object) float32 {
-				return object.Shape.Box.W
+				return object.Shape.Box.Width
 			},
 			loadBoxHeight: func(object *server.Object) float32 {
-				return object.Shape.Box.H
+				return object.Shape.Box.Height
 			},
 			truncFloatDword: triggerXferTruncFloatDword4F4E50,
 			rwBoxWidth: func(value int32) int32 {
@@ -96,10 +96,10 @@ func triggerXferNative4F4E50(
 				return objectReadOldRWI32Native4F4170(cf, value)
 			},
 			storeBoxWidth: func(object *server.Object, value float32) {
-				object.Shape.Box.W = value
+				object.Shape.Box.Width = value
 			},
 			storeBoxHeight: func(object *server.Object, value float32) {
-				object.Shape.Box.H = value
+				object.Shape.Box.Height = value
 			},
 			calcBox: func(object *server.Object) {
 				object.Shape.Box.Calc()

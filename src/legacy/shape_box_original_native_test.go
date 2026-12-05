@@ -39,7 +39,7 @@ func TestShapeBoxOriginal428270Native(t *testing.T) {
 	if fixture.Contexts != 1246 || len(fixture.Cases) != 1246 {
 		t.Fatal("incomplete original contexts")
 	}
-	if unsafe.Sizeof(server.Shape{}) != 52 || unsafe.Offsetof(server.Shape{}.Box) != 12 || unsafe.Offsetof(server.ShapeBox{}.W) != 0 || unsafe.Offsetof(server.ShapeBox{}.H) != 4 || unsafe.Offsetof(server.ShapeBox{}.LeftTop) != 8 || unsafe.Offsetof(server.ShapeBox{}.RightTop2) != 36 {
+	if unsafe.Sizeof(server.Shape{}) != 52 || unsafe.Offsetof(server.Shape{}.Box) != 12 || unsafe.Offsetof(server.ShapeBox{}.Width) != 0 || unsafe.Offsetof(server.ShapeBox{}.Height) != 4 || unsafe.Offsetof(server.ShapeBox{}.NorthX) != 8 || unsafe.Offsetof(server.ShapeBox{}.SouthY) != 36 {
 		t.Fatal("native shape layout changed")
 	}
 	for _, group := range []string{"stock", "finite_edges"} {

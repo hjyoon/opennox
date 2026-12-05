@@ -548,29 +548,29 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 		case ShapeKindBox:
 			p := candidate.Pos()
 			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.LeftTop, candidate.Shape.Box.LeftBottom)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.LeftBottom2, candidate.Shape.Box.LeftTop2)),
+				Min: p.Add(types.Ptf(candidate.Shape.Box.NorthX, candidate.Shape.Box.NorthY)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.WestX, candidate.Shape.Box.WestY)),
 			}) {
 				clear = false
 				return false
 			}
 			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.LeftTop, candidate.Shape.Box.LeftBottom)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.RightTop, candidate.Shape.Box.RightBottom)),
+				Min: p.Add(types.Ptf(candidate.Shape.Box.NorthX, candidate.Shape.Box.NorthY)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.EastX, candidate.Shape.Box.EastY)),
 			}) {
 				clear = false
 				return false
 			}
 			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.RightBottom2, candidate.Shape.Box.RightTop2)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.RightTop, candidate.Shape.Box.RightBottom)),
+				Min: p.Add(types.Ptf(candidate.Shape.Box.SouthX, candidate.Shape.Box.SouthY)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.EastX, candidate.Shape.Box.EastY)),
 			}) {
 				clear = false
 				return false
 			}
 			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.RightBottom2, candidate.Shape.Box.RightTop2)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.LeftBottom2, candidate.Shape.Box.LeftTop2)),
+				Min: p.Add(types.Ptf(candidate.Shape.Box.SouthX, candidate.Shape.Box.SouthY)),
+				Max: p.Add(types.Ptf(candidate.Shape.Box.WestX, candidate.Shape.Box.WestY)),
 			}) {
 				clear = false
 				return false

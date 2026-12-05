@@ -177,13 +177,13 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	b.Elevation = math.Float32frombits(i.Z)
 	b.VerticalSpeed = math.Float32frombits(i.Vertical)
 	a.Shape.Kind = ShapeKindBox
-	a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
-	fields := []*float32{&a.Shape.Box.LeftTop, &a.Shape.Box.LeftBottom, &a.Shape.Box.LeftBottom2, &a.Shape.Box.LeftTop2, &a.Shape.Box.RightTop, &a.Shape.Box.RightBottom, &a.Shape.Box.RightBottom2, &a.Shape.Box.RightTop2}
+	a.Shape.Box.Width, a.Shape.Box.Height = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
+	fields := []*float32{&a.Shape.Box.NorthX, &a.Shape.Box.NorthY, &a.Shape.Box.WestX, &a.Shape.Box.WestY, &a.Shape.Box.EastX, &a.Shape.Box.EastY, &a.Shape.Box.SouthX, &a.Shape.Box.SouthY}
 	for index, p := range fields {
 		*p = math.Float32frombits(i.Corners[index])
 	}
 	b.Shape.Kind = i.CandidateKind
-	b.Shape.Box.W, b.Shape.Box.H = math.Float32frombits(i.CandidateSize[0]), math.Float32frombits(i.CandidateSize[1])
+	b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(i.CandidateSize[0]), math.Float32frombits(i.CandidateSize[1])
 	b.Shape.Circle.R = math.Float32frombits(i.CandidateRadius)
 	rawU := func(p *ElevatorUpdateData) []byte {
 		return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p)))

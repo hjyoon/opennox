@@ -40,8 +40,8 @@ func TestTriggerXferNativeLayout4F4E50(t *testing.T) {
 		{name: "Object.Field33", got: unsafe.Offsetof(server.Object{}.SyncAnimFrame), pe32: 132, wide: 136},
 		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.Shape", got: unsafe.Offsetof(server.Object{}.Shape), pe32: 172, wide: 176},
-		{name: "Object.Shape.Box.W", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.W), pe32: 184, wide: 188},
-		{name: "Object.Shape.Box.H", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.H), pe32: 188, wide: 192},
+		{name: "Object.Shape.Box.Width", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.Width), pe32: 184, wide: 188},
+		{name: "Object.Shape.Box.Height", got: unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Box) + unsafe.Offsetof(server.ShapeBox{}.Height), pe32: 188, wide: 192},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 		{name: "Object.ExtendedMapData", got: unsafe.Offsetof(server.Object{}.ExtendedMapData), pe32: 756, wide: 888},
 	}
@@ -166,8 +166,8 @@ func TestTriggerXferNativeWrite4F4E50PreservesPointersAndWire(t *testing.T) {
 	object.SyncAnimFrame = field33
 	object.StateFrame = objectFrame
 	object.Shape.Kind = server.ShapeKindBox
-	object.Shape.Box.W = width
-	object.Shape.Box.H = height
+	object.Shape.Box.Width = width
+	object.Shape.Box.Height = height
 	object.UpdateData = unsafe.Pointer(update)
 	object.ExtendedMapData = scriptData
 
@@ -436,8 +436,8 @@ func TestTriggerXferNativeRead4F4E50PreservesNativePointersAndEntryCaches(t *tes
 	if object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("ID pointer = %p, want entry pointer %p", object.IDPtr, oldID)
 	}
-	if object.Shape.Box.W != 60 || object.Shape.Box.H != -5 {
-		t.Errorf("shape = %g x %g, want 60 x -5", object.Shape.Box.W, object.Shape.Box.H)
+	if object.Shape.Box.Width != 60 || object.Shape.Box.Height != -5 {
+		t.Errorf("shape = %g x %g, want 60 x -5", object.Shape.Box.Width, object.Shape.Box.Height)
 	}
 	if update.Colors != colors || update.Flags != triggerFlags ||
 		update.ClassInclude != classInclude || update.ClassExclude != classExclude ||

@@ -253,7 +253,7 @@ func TestMonsterMainThreatFlee547210UsesCollisionSurfaces(t *testing.T) {
 		s, unit, update, enemy := newMonsterMainFleeTest547210(t)
 		enemy.PosVec = types.Ptf(200, 100) // centers exceed range, surfaces do not
 		unit.Shape.Kind, unit.Shape.Circle.R = shape, 40
-		unit.Shape.Box = ShapeBox{W: 80, H: 10}
+		unit.Shape.Box = ShapeBox{Width: 80, Height: 10}
 		if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{RandomInt: func(int, int) int { return 0 }}) ||
 			update.AIStackIndex != 4 || update.AIStackHead().Type() != ai.ACTION_FLEE {
 			t.Fatal("MainAI still compared center-distance instead of collision surfaces")

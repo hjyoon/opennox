@@ -32,13 +32,13 @@ func elevatorShaftCollision551C40(shaft, candidate *Object, hooks elevatorShaftC
 	}
 	switch candidate.Shape.Kind {
 	case ShapeKindBox:
-		if !(shaft.Shape.Box.W >= candidate.Shape.Box.W) || !(shaft.Shape.Box.H >= candidate.Shape.Box.H) {
+		if !(shaft.Shape.Box.Width >= candidate.Shape.Box.Width) || !(shaft.Shape.Box.Height >= candidate.Shape.Box.Height) {
 			return
 		}
 	case ShapeKindCircle:
 		radius := float64(candidate.Shape.Circle.R)
 		diameter := objectForceAdd53_52DF80(radius, radius)
-		if diameter > float64(shaft.Shape.Box.W) || diameter > float64(shaft.Shape.Box.H) {
+		if diameter > float64(shaft.Shape.Box.Width) || diameter > float64(shaft.Shape.Box.Height) {
 			return
 		}
 	}

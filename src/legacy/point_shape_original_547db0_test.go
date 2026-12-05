@@ -83,7 +83,7 @@ func TestPointShapeOriginal547DB0(t *testing.T) {
 					w.Unit.NewPos = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 					w.Unit.Shape.Kind = server.ShapeKind(row.Input.Kind)
 					w.Unit.Shape.Circle.R2 = math.Float32frombits(row.Input.Radius2)
-					fields := []*float32{&w.Unit.Shape.Box.LeftTop, &w.Unit.Shape.Box.LeftBottom, &w.Unit.Shape.Box.LeftBottom2, &w.Unit.Shape.Box.LeftTop2, &w.Unit.Shape.Box.RightTop, &w.Unit.Shape.Box.RightBottom}
+					fields := []*float32{&w.Unit.Shape.Box.NorthX, &w.Unit.Shape.Box.NorthY, &w.Unit.Shape.Box.WestX, &w.Unit.Shape.Box.WestY, &w.Unit.Shape.Box.EastX, &w.Unit.Shape.Box.EastY}
 					for i, target := range fields {
 						*target = math.Float32frombits(row.Input.Box[i])
 					}

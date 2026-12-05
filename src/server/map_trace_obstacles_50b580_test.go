@@ -134,14 +134,14 @@ func TestMapTraceObstacles50B580CircleUsesExtendedPrecision(t *testing.T) {
 func TestMapTraceObstacles50B580TestsBoxEdgesInOriginalOrder(t *testing.T) {
 	obj := &Object{ObjClass: object.ClassObstacle, PosVec: types.Ptf(100, 200)}
 	obj.Shape.Kind = ShapeKindBox
-	obj.Shape.Box.LeftTop = 1
-	obj.Shape.Box.LeftBottom = 2
-	obj.Shape.Box.LeftBottom2 = 3
-	obj.Shape.Box.LeftTop2 = 4
-	obj.Shape.Box.RightTop = 5
-	obj.Shape.Box.RightBottom = 6
-	obj.Shape.Box.RightBottom2 = 7
-	obj.Shape.Box.RightTop2 = 8
+	obj.Shape.Box.NorthX = 1
+	obj.Shape.Box.NorthY = 2
+	obj.Shape.Box.WestX = 3
+	obj.Shape.Box.WestY = 4
+	obj.Shape.Box.EastX = 5
+	obj.Shape.Box.EastY = 6
+	obj.Shape.Box.SouthX = 7
+	obj.Shape.Box.SouthY = 8
 
 	wantLine := types.Rectf{Min: types.Ptf(9, 8), Max: types.Ptf(1, 2)}
 	wantEdges := []types.Rectf{

@@ -109,7 +109,7 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 	}{
 		{"center", Shape{Kind: ShapeKindCenter}, 4, true},
 		{"circle", Shape{Kind: ShapeKindCircle, Circle: struct{ R, R2 float32 }{R: 9}}, 13, true},
-		{"box", Shape{Kind: ShapeKindBox, Box: ShapeBox{W: 6, H: 10}}, 14, true},
+		{"box", Shape{Kind: ShapeKindBox, Box: ShapeBox{Width: 6, Height: 10}}, 14, true},
 		{"fallback", Shape{}, 24, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

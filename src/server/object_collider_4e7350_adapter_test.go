@@ -36,10 +36,10 @@ func TestObjectUpdateCollider4E7350NativeAdapterUsesNewPosition(t *testing.T) {
 
 	box := &Object{PosVec: types.Ptf(100, 200), NewPos: types.Ptf(10, 20)}
 	box.Shape.Kind = ShapeKindBox
-	box.Shape.Box.LeftBottom2 = -4
-	box.Shape.Box.LeftBottom = -7
-	box.Shape.Box.RightTop = 6
-	box.Shape.Box.RightTop2 = 9
+	box.Shape.Box.WestX = -4
+	box.Shape.Box.NorthY = -7
+	box.Shape.Box.EastX = 6
+	box.Shape.Box.SouthY = 9
 	box.UpdateColliderAtNextPosition_4E7350()
 	if got, want := [4]float32{
 		box.CollideP1.X, box.CollideP1.Y,

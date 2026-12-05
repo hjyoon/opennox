@@ -124,13 +124,13 @@ func TestObjectDistance4E6C00X87UnorderedAndFloor(t *testing.T) {
 
 func TestObjectDistanceShapeExtent4E6C00RoundsOnlyHeight(t *testing.T) {
 	shape := server.Shape{Kind: server.ShapeKindBox}
-	shape.Box.W = math.SmallestNonzeroFloat32
-	shape.Box.H = 0
+	shape.Box.Width = math.SmallestNonzeroFloat32
+	shape.Box.Height = 0
 	if got, want := objectDistanceShapeExtent_4E6C00(&shape), float64(math.SmallestNonzeroFloat32)*0.5; got != want {
 		t.Fatalf("width half = %.17g, want %.17g", got, want)
 	}
-	shape.Box.W = 0
-	shape.Box.H = math.SmallestNonzeroFloat32
+	shape.Box.Width = 0
+	shape.Box.Height = math.SmallestNonzeroFloat32
 	if got := objectDistanceShapeExtent_4E6C00(&shape); got != 0 {
 		t.Fatalf("rounded height half = %.17g, want 0", got)
 	}
@@ -163,7 +163,7 @@ func TestObjectDistance4E6C00InfinityAndNil(t *testing.T) {
 func boxDistanceObject4E6C00(x, y, width, height float32) server.Object {
 	obj := server.Object{PosVec: types.Ptf(x, y)}
 	obj.Shape.Kind = server.ShapeKindBox
-	obj.Shape.Box.W = width
-	obj.Shape.Box.H = height
+	obj.Shape.Box.Width = width
+	obj.Shape.Box.Height = height
 	return obj
 }

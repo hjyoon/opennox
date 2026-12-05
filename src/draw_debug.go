@@ -149,44 +149,44 @@ func debugDrawShape(r *NoxRender, dr *client.Drawable, p image.Point, cl color.C
 		drawDebugBox(r, box, p2, cl)
 		r.Data().SetColor2(cl)
 		r.DrawLine(
-			p1.Add(image.Pt(int(box.LeftBottom2), int(box.LeftTop2))),
-			p2.Add(image.Pt(int(box.LeftBottom2), int(box.LeftTop2))),
+			p1.Add(image.Pt(int(box.WestX), int(box.WestY))),
+			p2.Add(image.Pt(int(box.WestX), int(box.WestY))),
 			cl,
 		)
 		r.DrawLine(
-			p1.Add(image.Pt(int(box.RightTop), int(box.RightBottom))),
-			p2.Add(image.Pt(int(box.RightTop), int(box.RightBottom))),
+			p1.Add(image.Pt(int(box.EastX), int(box.EastY))),
+			p2.Add(image.Pt(int(box.EastX), int(box.EastY))),
 			cl,
 		)
 		r.DrawLine(
-			p1.Add(image.Pt(int(box.RightBottom2), int(box.RightTop2))),
-			p2.Add(image.Pt(int(box.RightBottom2), int(box.RightTop2))),
+			p1.Add(image.Pt(int(box.SouthX), int(box.SouthY))),
+			p2.Add(image.Pt(int(box.SouthX), int(box.SouthY))),
 			cl,
 		)
 	}
 }
 
-func drawDebugBox(r *NoxRender, b *server.ShapeBox, p image.Point, cl color.Color) {
-	p1 := p.Add(image.Point{
-		X: int(b.LeftTop),
-		Y: int(b.LeftBottom),
+func drawDebugBox(render *NoxRender, box *server.ShapeBox, screenCenter image.Point, edgeColor color.Color) {
+	north := screenCenter.Add(image.Point{
+		X: int(box.NorthX),
+		Y: int(box.NorthY),
 	})
-	p2 := p.Add(image.Point{
-		X: int(b.LeftBottom2),
-		Y: int(b.LeftTop2),
+	west := screenCenter.Add(image.Point{
+		X: int(box.WestX),
+		Y: int(box.WestY),
 	})
-	p3 := p.Add(image.Point{
-		X: int(b.RightTop),
-		Y: int(b.RightBottom),
+	east := screenCenter.Add(image.Point{
+		X: int(box.EastX),
+		Y: int(box.EastY),
 	})
-	p4 := p.Add(image.Point{
-		X: int(b.RightBottom2),
-		Y: int(b.RightTop2),
+	south := screenCenter.Add(image.Point{
+		X: int(box.SouthX),
+		Y: int(box.SouthY),
 	})
-	r.DrawLine(p1, p3, cl)
-	r.DrawLine(p4, p3, cl)
-	r.DrawLine(p1, p2, cl)
-	r.DrawLine(p4, p2, cl)
+	render.DrawLine(north, east, edgeColor)
+	render.DrawLine(south, east, edgeColor)
+	render.DrawLine(north, west, edgeColor)
+	render.DrawLine(south, west, edgeColor)
 }
 
 func drawDebugAI_476270(vp *noxrender.Viewport) {

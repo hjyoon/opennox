@@ -143,11 +143,11 @@ func cursorHitsDrawableProjection_477140(drawable *client.Drawable, cursorWorld 
 			return true
 		}
 		box := &drawable.Shape.Box
-		leftEdgeX, leftEdgeY := toInt(box.LeftBottom2), toInt(box.LeftTop2)
+		leftEdgeX, leftEdgeY := toInt(box.WestX), toInt(box.WestY)
 		if cursorX > centerX+leftEdgeX && cursorX < centerX && cursorY > topY+leftEdgeY && cursorY < bottomY+leftEdgeY {
 			return true
 		}
-		rightEdgeX, rightEdgeY := toInt(box.RightTop), toInt(box.RightBottom)
+		rightEdgeX, rightEdgeY := toInt(box.EastX), toInt(box.EastY)
 		return cursorX >= centerX && cursorX < centerX+rightEdgeX && cursorY > topY+rightEdgeY && cursorY < bottomY+rightEdgeY
 	default:
 		return false

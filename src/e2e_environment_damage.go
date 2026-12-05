@@ -93,7 +93,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 		}
 		extent := f.hazard.Shape.Circle.R
 		if f.hazard.Shape.Kind == server.ShapeKindBox {
-			extent = float32(math.Hypot(float64(f.hazard.Shape.Box.W), float64(f.hazard.Shape.Box.H)) / 2)
+			extent = float32(math.Hypot(float64(f.hazard.Shape.Box.Width), float64(f.hazard.Shape.Box.Height)) / 2)
 		}
 		origin, direction, err := e2ePlayerSpikeArena(f.original, extent+f.unit.Shape.Circle.R+6, func(a, b types.Pointf) bool { return e2eWarriorLaneClear(f.host, a, b) })
 		if err != nil {

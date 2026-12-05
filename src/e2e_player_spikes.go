@@ -106,7 +106,7 @@ func (f *e2ePlayerSpikeFixture) prepare() {
 	case server.ShapeKindCircle:
 		extent = f.hazard.Shape.Circle.R
 	case server.ShapeKindBox:
-		extent = float32(math.Hypot(float64(f.hazard.Shape.Box.W), float64(f.hazard.Shape.Box.H)) / 2)
+		extent = float32(math.Hypot(float64(f.hazard.Shape.Box.Width), float64(f.hazard.Shape.Box.Height)) / 2)
 	default:
 		e2eError(fmt.Errorf("unsupported stock spike fixture shape %d", f.hazard.Shape.Kind))
 		return

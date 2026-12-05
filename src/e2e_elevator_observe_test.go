@@ -28,7 +28,7 @@ func TestElevatorBoardingObservationCopiesLiveValuesWithoutMutation(t *testing.T
 		UpdateData: unsafe.Pointer(&data),
 	}
 	elevator.Shape.Kind = server.ShapeKindBox
-	elevator.Shape.Box.W, elevator.Shape.Box.H = 32, 32
+	elevator.Shape.Box.Width, elevator.Shape.Box.Height = 32, 32
 	elevator.Shape.Box.Calc()
 	playerBefore, elevatorBefore, dataBefore, healthBefore, playerDataBefore := *player, *elevator, data, health, playerData
 	got, err := e2eReadElevatorBoarding(674, player, elevator)
@@ -46,8 +46,8 @@ func TestElevatorBoardingObservationCopiesLiveValuesWithoutMutation(t *testing.T
 		t.Fatalf("missing original boarding-height observations: %+v", got)
 	}
 	data.PlatformHeight, player.Elevation, health.Cur = 42, 40, 3
-	player.PosVec.X, elevator.Shape.Box.W = 600, 64
-	if got.Height != 20 || got.Player.Z != 4 || got.PlayerHealth != 17 || got.Player.Pos.X != 99 || got.Elevator.Shape.Box.W != 32 {
+	player.PosVec.X, elevator.Shape.Box.Width = 600, 64
+	if got.Height != 20 || got.Player.Z != 4 || got.PlayerHealth != 17 || got.Player.Pos.X != 99 || got.Elevator.Shape.Box.Width != 32 {
 		t.Fatal("later world updates must not change an earlier observation")
 	}
 	if _, err := json.Marshal(got); err != nil {

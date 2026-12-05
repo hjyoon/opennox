@@ -48,8 +48,8 @@ func TestTrapDoorCollide4EAB60NativeLayout(t *testing.T) {
 		{"Shape.Kind", unsafe.Offsetof(Shape{}.Kind), 0},
 		{"Shape.Circle", unsafe.Offsetof(Shape{}.Circle), 4},
 		{"Shape.Box", unsafe.Offsetof(Shape{}.Box), 12},
-		{"ShapeBox.W", unsafe.Offsetof(ShapeBox{}.W), 0},
-		{"ShapeBox.H", unsafe.Offsetof(ShapeBox{}.H), 4},
+		{"ShapeBox.Width", unsafe.Offsetof(ShapeBox{}.Width), 0},
+		{"ShapeBox.Height", unsafe.Offsetof(ShapeBox{}.Height), 4},
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjFlags},
@@ -75,8 +75,8 @@ func TestTrapDoorCollideNative4EAB60EnabledUsesExactMapAndFloatBits(t *testing.T
 		CollideData: unsafe.Pointer(data),
 	}
 	source.Shape.Kind = ShapeKindBox
-	source.Shape.Box.W = 20
-	source.Shape.Box.H = 20
+	source.Shape.Box.Width = 20
+	source.Shape.Box.Height = 20
 	source.Shape.Box.Calc()
 	target := &Object{
 		ObjFlags:      object.Flags(0x20),

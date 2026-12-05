@@ -134,8 +134,8 @@ func e2eWarriorLaneClear(unit *server.Object, from, to types.Pointf) bool {
 		case server.ShapeKindBox:
 			box := obj.Shape.Box
 			for _, corner := range []types.Pointf{
-				types.Ptf(box.LeftTop, box.LeftBottom), types.Ptf(box.LeftBottom2, box.LeftTop2),
-				types.Ptf(box.RightTop, box.RightBottom), types.Ptf(box.RightBottom2, box.RightTop2),
+				types.Ptf(box.NorthX, box.NorthY), types.Ptf(box.WestX, box.WestY),
+				types.Ptf(box.EastX, box.EastY), types.Ptf(box.SouthX, box.SouthY),
 			} {
 				radius = max(radius, float32(math.Hypot(float64(corner.X), float64(corner.Y))))
 			}

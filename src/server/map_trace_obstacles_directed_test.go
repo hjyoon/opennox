@@ -21,7 +21,7 @@ func TestMapTraceObstaclesDirectedIndexedGeometry(t *testing.T) {
 					point := from.Add(to.Sub(from).Mul(0.25))
 					it := &Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive, PosVec: point, NewPos: point}
 					it.Shape.Kind = ShapeKindBox
-					it.Shape.Box.W, it.Shape.Box.H = 16, 16
+					it.Shape.Box.Width, it.Shape.Box.Height = 16, 16
 					it.Shape.Box.Calc()
 					want := false
 					switch kind {

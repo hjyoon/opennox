@@ -29,10 +29,10 @@ func PlayerCursorGeometry54AFB0(candidate *Object, cursorWorld *types.Pointf, tr
 			return true
 		}
 		box := &candidate.Shape.Box
-		return add(float64(box.LeftBottom2), memory(candidate.PosVec.X)) < float64(cursorWorld.X) && cursorWorld.X < candidate.PosVec.X &&
-			add(float64(projectedY), memory(box.LeftTop2)) < float64(cursorWorld.Y) && add(float64(projectedY), memory(box.LeftTop2)) > float64(cursorWorld.Y) ||
-			cursorWorld.X >= candidate.PosVec.X && add(float64(box.RightTop), memory(candidate.PosVec.X)) > float64(cursorWorld.X) &&
-				add(float64(projectedY), memory(box.RightBottom)) < float64(cursorWorld.Y) && add(float64(projectedY), memory(box.RightBottom)) > float64(cursorWorld.Y)
+		return add(float64(box.WestX), memory(candidate.PosVec.X)) < float64(cursorWorld.X) && cursorWorld.X < candidate.PosVec.X &&
+			add(float64(projectedY), memory(box.WestY)) < float64(cursorWorld.Y) && add(float64(projectedY), memory(box.WestY)) > float64(cursorWorld.Y) ||
+			cursorWorld.X >= candidate.PosVec.X && add(float64(box.EastX), memory(candidate.PosVec.X)) > float64(cursorWorld.X) &&
+				add(float64(projectedY), memory(box.EastY)) < float64(cursorWorld.Y) && add(float64(projectedY), memory(box.EastY)) > float64(cursorWorld.Y)
 	}
 	return false
 }

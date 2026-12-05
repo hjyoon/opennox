@@ -253,8 +253,8 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 				if ht > 60 {
 					ht = 60
 				}
-				d.Shape.Box.W = w
-				d.Shape.Box.H = ht
+				d.Shape.Box.Width = w
+				d.Shape.Box.Height = ht
 				d.Shape.Box.Calc()
 			}
 		} else {
@@ -291,8 +291,8 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 	case 3:
 		d.LastNetworkUpdateFrame = 0
 		d.SetActive()
-		d.Shape.Box.W = float32(int32(s.u32()))
-		d.Shape.Box.H = float32(int32(s.u32()))
+		d.Shape.Box.Width = float32(int32(s.u32()))
+		d.Shape.Box.Height = float32(int32(s.u32()))
 		d.Shape.Box.Calc()
 		data := (*[6]byte)(unsafe.Pointer(&d.Union))
 		copy(data[:], []byte{90, 90, 90, 10, 10, 10})

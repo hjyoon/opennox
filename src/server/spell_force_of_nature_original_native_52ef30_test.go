@@ -115,8 +115,8 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 			objects[2].PosVec, objects[2].Direction1 = types.Ptf(211.25, -41.5), 33
 			objects[0].Shape.Kind = ShapeKind(u(c, "shape"))
 			objects[0].Shape.Circle.R = math.Float32frombits(u(c, "radius"))
-			objects[0].Shape.Box.W = math.Float32frombits(u(c, "width"))
-			objects[0].Shape.Box.H = math.Float32frombits(u(c, "height"))
+			objects[0].Shape.Box.Width = math.Float32frombits(u(c, "width"))
+			objects[0].Shape.Box.Height = math.Float32frombits(u(c, "height"))
 			type frame struct {
 				Before [32]byte
 				Record DurSpell

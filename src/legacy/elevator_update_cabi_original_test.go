@@ -122,14 +122,14 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 				p.NewPos = p.PosVec
 				p.PrevPos = p.PosVec
 				p.Shape.Kind = server.ShapeKindBox
-				p.Shape.Box.W, p.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
-				fields := []*float32{&p.Shape.Box.LeftTop, &p.Shape.Box.LeftBottom, &p.Shape.Box.LeftBottom2, &p.Shape.Box.LeftTop2, &p.Shape.Box.RightTop, &p.Shape.Box.RightBottom, &p.Shape.Box.RightBottom2, &p.Shape.Box.RightTop2}
+				p.Shape.Box.Width, p.Shape.Box.Height = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
+				fields := []*float32{&p.Shape.Box.NorthX, &p.Shape.Box.NorthY, &p.Shape.Box.WestX, &p.Shape.Box.WestY, &p.Shape.Box.EastX, &p.Shape.Box.EastY, &p.Shape.Box.SouthX, &p.Shape.Box.SouthY}
 				for k, f := range fields {
 					*f = math.Float32frombits(i.Corners[k])
 				}
 				if n == 1 || n == 2 {
 					p.Shape.Kind = i.CandidateKind
-					p.Shape.Box.W, p.Shape.Box.H = math.Float32frombits(i.CandidateSize[0]), math.Float32frombits(i.CandidateSize[1])
+					p.Shape.Box.Width, p.Shape.Box.Height = math.Float32frombits(i.CandidateSize[0]), math.Float32frombits(i.CandidateSize[1])
 					p.Shape.Circle.R = math.Float32frombits(i.Radius)
 					p.ObjClass = object.Class(i.Class)
 					p.ObjFlags = 0x100040

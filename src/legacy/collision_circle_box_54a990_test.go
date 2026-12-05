@@ -11,8 +11,8 @@ import (
 func TestCircleBoxCollisionNative54A990GAMEEXERegions(t *testing.T) {
 	box := &server.Object{NewPos: types.Ptf(100, 100)}
 	box.Shape.Kind = server.ShapeKindBox
-	box.Shape.Box.W = 20
-	box.Shape.Box.H = 20
+	box.Shape.Box.Width = 20
+	box.Shape.Box.Height = 20
 	box.Shape.Box.Calc()
 
 	tests := []struct {
@@ -50,8 +50,8 @@ func TestCircleBoxCollisionNative54A990GAMEEXERegions(t *testing.T) {
 func TestCircleBoxCollisionNative54A990RejectedCornerKeepsNormal(t *testing.T) {
 	box := &server.Object{NewPos: types.Ptf(100, 100)}
 	box.Shape.Kind = server.ShapeKindBox
-	box.Shape.Box.W = 20
-	box.Shape.Box.H = 20
+	box.Shape.Box.Width = 20
+	box.Shape.Box.Height = 20
 	box.Shape.Box.Calc()
 
 	gotResult, gotNormal := circleBoxCollisionNative54A990(types.Ptf(100, 60), 10, box)

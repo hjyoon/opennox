@@ -24,8 +24,8 @@ func subtractMonsterCollisionExtent_4E6C00(distance float64, shape *server.Shape
 	case server.ShapeKindCircle:
 		return aiDependencyAddChop53_546B63(distance, -float64(shape.Circle.R))
 	case server.ShapeKindBox:
-		halfWidth := float64(shape.Box.W) * 0.5
-		halfHeight := monsterCollisionBoxHalfHeight_4E6C54(shape.Box.H)
+		halfWidth := float64(shape.Box.Width) * 0.5
+		halfHeight := monsterCollisionBoxHalfHeight_4E6C54(shape.Box.Height)
 		// The original C0/C3 check selects the half-width on ordered strict >.
 		extent := halfHeight
 		if halfWidth > halfHeight {

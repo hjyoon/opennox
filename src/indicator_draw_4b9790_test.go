@@ -73,14 +73,14 @@ func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
-	dr.Shape.Box.LeftTop = -10.5
-	dr.Shape.Box.LeftBottom = -20.5
-	dr.Shape.Box.LeftBottom2 = -30.5
-	dr.Shape.Box.LeftTop2 = 40.5
-	dr.Shape.Box.RightTop = 50.5
-	dr.Shape.Box.RightBottom = -60.5
-	dr.Shape.Box.RightBottom2 = 70.5
-	dr.Shape.Box.RightTop2 = 80.5
+	dr.Shape.Box.NorthX = -10.5
+	dr.Shape.Box.NorthY = -20.5
+	dr.Shape.Box.WestX = -30.5
+	dr.Shape.Box.WestY = 40.5
+	dr.Shape.Box.EastX = 50.5
+	dr.Shape.Box.EastY = -60.5
+	dr.Shape.Box.SouthX = 70.5
+	dr.Shape.Box.SouthY = 80.5
 	dr.UnionPlateColors().PrimaryRGBAndSecondaryRed = 0x04030201
 	dr.UnionPlateColors().SecondaryGreenBlue = 0x00000605
 	vp := &noxrender.Viewport{

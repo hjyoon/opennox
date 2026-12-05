@@ -363,8 +363,8 @@ func aiPathExpandDangerousShape50B2C0(shape *Shape) {
 		shape.Circle.R2 = shapeBoxSpill428270(monsterMoveToRunSquareChop53_544434(radius))
 	case ShapeKindBox:
 		margin := float64(2 * aiPathDangerousMargin50B2C0)
-		shape.Box.W = shapeBoxSpill428270(monsterMoveToRunAddChop53_544434(float64(shape.Box.W), margin))
-		shape.Box.H = shapeBoxSpill428270(monsterMoveToRunAddChop53_544434(float64(shape.Box.H), margin))
+		shape.Box.Width = shapeBoxSpill428270(monsterMoveToRunAddChop53_544434(float64(shape.Box.Width), margin))
+		shape.Box.Height = shapeBoxSpill428270(monsterMoveToRunAddChop53_544434(float64(shape.Box.Height), margin))
 		shape.Box.Calc()
 	}
 }

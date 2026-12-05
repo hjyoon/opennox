@@ -74,7 +74,7 @@ func loadTriggerOriginal4BB9D0(t *testing.T) triggerOriginalOracle4BB9D0 {
 
 func applyTriggerOriginalRow4BB9D0(dr *client.Drawable, row triggerOriginalRow4BB9D0) {
 	box := &dr.Shape.Box
-	fields := []*float32{&box.LeftTop, &box.LeftBottom, &box.LeftBottom2, &box.LeftTop2, &box.RightTop, &box.RightBottom, &box.RightBottom2, &box.RightTop2}
+	fields := []*float32{&box.NorthX, &box.NorthY, &box.WestX, &box.WestY, &box.EastX, &box.EastY, &box.SouthX, &box.SouthY}
 	for i, ptr := range fields {
 		*ptr = math.Float32frombits(row.ShapeBits[i])
 	}

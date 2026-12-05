@@ -83,8 +83,8 @@ func noxLoadMap(name string, opts mapLoadOptions) error {
 				legacy.Nox_xxx_wndGuiTeamCreate_4185B0()
 			}
 		} else if !ignoreMode && !noxflags.GetGame().Has(mode) {
-			v6 := strMan.GetStringInFile("NoMapLoadNewMode", "parsecmd.c")
-			nox_xxx_printCentered_445490(v6)
+			message := strMan.GetStringInFile("NoMapLoadNewMode", "parsecmd.c")
+			nox_xxx_printCentered_445490(message)
 			return errors.New("Swithing to a different mode is not allowed")
 		}
 	} else {

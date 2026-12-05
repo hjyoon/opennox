@@ -186,7 +186,8 @@ func nox_xxx_replayWriteFrame_4D39B0() {
 	}
 }
 
-func (s *Server) nox_xxx_replayTickMB(a1 bool) error {
+// The replay dispatcher selects the packet and console passes at GAME.EXE 004D3644 and 004D36AA.
+func (s *Server) nox_xxx_replayTickMB(consolePass bool) error {
 	if err := replay.err; err != nil {
 		return err
 	}
@@ -211,7 +212,7 @@ func (s *Server) nox_xxx_replayTickMB(a1 bool) error {
 		}
 		switch replay.op {
 		case replayOpMsg:
-			if a1 {
+			if consolePass {
 				return nil
 			}
 			if _, err := io.ReadFull(replay.reader, buf[:5]); err != nil {
@@ -229,7 +230,7 @@ func (s *Server) nox_xxx_replayTickMB(a1 bool) error {
 			}
 			s.onPacket(ind, data)
 		case replayOpInit:
-			if a1 {
+			if consolePass {
 				return nil
 			}
 			if _, err := io.ReadFull(replay.reader, buf[:1]); err != nil {
@@ -248,13 +249,13 @@ func (s *Server) nox_xxx_replayTickMB(a1 bool) error {
 			if _, err := io.ReadFull(replay.reader, buf[:4]); err != nil {
 				return fmt.Errorf("cannot read version: %w", err)
 			}
-			v7 := binary.LittleEndian.Uint32(buf[0:4])
-			if (v7 & 0xFF0000) != 0x10000 {
+			versionWord := binary.LittleEndian.Uint32(buf[0:4])
+			if (versionWord & 0xFF0000) != 0x10000 {
 				nox_game_exit_xxx2()
 				return errors.New("replay playback error")
 			}
 		case replayOpConsole:
-			if a1 {
+			if consolePass {
 				if _, err := io.ReadFull(replay.reader, buf[:4]); err != nil {
 					return fmt.Errorf("cannot cmd header: %w", err)
 				}
@@ -271,7 +272,7 @@ func (s *Server) nox_xxx_replayTickMB(a1 bool) error {
 				execConsoleCmd(ctx, string(data))
 			}
 		case replayOpFrame:
-			if a1 {
+			if consolePass {
 				return nil
 			}
 			nox_game_exit_xxx2()
@@ -285,8 +286,8 @@ func (s *Server) nox_xxx_replayTickMB(a1 bool) error {
 	}
 }
 
-func (s *Server) nox_xxx_replayTickMB_4D3580_net_playback(a1 bool) error {
-	if err := s.nox_xxx_replayTickMB(a1); err != nil {
+func (s *Server) nox_xxx_replayTickMB_4D3580_net_playback(consolePass bool) error {
+	if err := s.nox_xxx_replayTickMB(consolePass); err != nil {
 		replayLog.Println(err)
 		s.nox_xxx_replayStopReadMB_4D3530()
 		nox_game_exit_xxx2()

@@ -86,9 +86,9 @@ func init() {
 				str := c.Strings().GetStringInFile("Name", "parsecmd.c")
 				c.Printf(console.ColorRed, "%s %s", str, sname)
 
-				v16 := legacy.Nox_xxx_guiServerOptionsGetGametypeName_4573C0(noxflags.GetGame())
+				modeName := legacy.Nox_xxx_guiServerOptionsGetGametypeName_4573C0(noxflags.GetGame())
 				str = c.Strings().GetStringInFile("Type", "parsecmd.c")
-				c.Printf(console.ColorRed, "%s %s", str, v16)
+				c.Printf(console.ColorRed, "%s %s", str, modeName)
 
 				p := getCurrentSettings2()
 				ind := p.GameFlags
@@ -379,12 +379,12 @@ type xwisInfoShort struct {
 	Res        image.Point
 }
 
-func (v *xwisInfoShort) Equal(v2 *xwisInfoShort) bool {
-	return v.Name == v2.Name && v.Map == v2.Map &&
-		v.Port == v2.Port && v.Flags == v2.Flags &&
-		v.Access == v2.Access && slices.Equal(v.Players, v2.Players) &&
-		v.MaxPlayers == v2.MaxPlayers && v.Level == v2.Level &&
-		v.Res == v2.Res
+func (info *xwisInfoShort) Equal(other *xwisInfoShort) bool {
+	return info.Name == other.Name && info.Map == other.Map &&
+		info.Port == other.Port && info.Flags == other.Flags &&
+		info.Access == other.Access && slices.Equal(info.Players, other.Players) &&
+		info.MaxPlayers == other.MaxPlayers && info.Level == other.Level &&
+		info.Res == other.Res
 }
 
 func (s *Server) getGameInfo() xwisInfoShort {

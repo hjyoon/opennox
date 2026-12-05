@@ -76,14 +76,14 @@ func (m *Perfmon) LogBandwidth(s *server.Server, nets netlib.Streams) {
 	m.logger.Print("\n")
 	for _, pl := range s.Players.List() {
 		d := m.bandData(pl.PlayerIndex())
-		v4 := s.Frame()
+		frame := s.Frame()
 		var bps uint32
 		if pl.Index() == server.HostPlayerIndex {
 			bps = m.TransferStats(nets.HostStream())
 		} else {
 			bps = m.TransferStats(nets.StreamByPlayerInd(pl.PlayerIndex()))
 		}
-		m.logger.Printf("%s, %d, %d, %d, %d, %d\n", pl.Name(), bps, v4, d.th, d.ri, d.rpu)
+		m.logger.Printf("%s, %d, %d, %d, %d, %d\n", pl.Name(), bps, frame, d.th, d.ri, d.rpu)
 	}
 }
 

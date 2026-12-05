@@ -16,12 +16,12 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 
 	oldAllow := loadItemRespawnRegistration_4EC5E0()
 	oldAllocator := respawnAllocatorLoad4ECA60()
-	oldHead := respawnAddLoadHead4EC5E0()
+	oldHead := loadItemRespawnHead_7532AC()
 	oldWeaponFlags := objectNPCWeaponEquipFlags
 
 	class := alloc.NewClassHigh("RespawnAdd4EC5E0Test", unsafe.Sizeof(respawnRecord4EC5E0{}), 3)
 	defer func() {
-		respawnAddStoreHead4EC5E0(oldHead)
+		storeItemRespawnHead_7532AC(oldHead)
 		respawnAllocatorStore4ECA60(oldAllocator)
 		storeItemRespawnRegistration_4EC5E0(oldAllow)
 		objectNPCWeaponEquipFlags = oldWeaponFlags
@@ -53,7 +53,7 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	previous.TypeInd = 0x12345678
 	storeItemRespawnRegistration_4EC5E0(1)
 	respawnAllocatorStore4ECA60(class.UPtr())
-	respawnAddStoreHead4EC5E0(previous)
+	storeItemRespawnHead_7532AC(previous)
 
 	weaponCalls := 0
 	objectNPCWeaponEquipFlags = func(got *server.Object) uint32 {
@@ -66,7 +66,7 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 
 	Nox_xxx_respawnAdd_4EC5E0(obj)
 
-	rec := respawnAddLoadHead4EC5E0()
+	rec := loadItemRespawnHead_7532AC()
 	if rec == nil || rec == previous {
 		t.Fatalf("new head = %p, previous = %p", rec, previous)
 	}

@@ -76,7 +76,7 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 		LookupTypeByName:         runtime.LookupTypeByName,
 		StoreCrown:               respawnSchedulerStoreCrown4EC720,
 		GameFlagsCheck:           runtime.GameFlagsCheck,
-		LoadHead:                 respawnAddLoadHead4EC5E0,
+		LoadHead:                 loadItemRespawnHead_7532AC,
 		StoreRegistrationEnabled: storeItemRespawnRegistration_4EC5E0,
 		LoadPending: func(rec *respawnRecord4EC5E0) uint32 {
 			return rec.Pending

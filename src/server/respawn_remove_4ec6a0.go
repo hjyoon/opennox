@@ -14,48 +14,47 @@ type RespawnRemoveHooks4EC6A0[O comparable, R comparable, A any] struct {
 	FreeFirst     func(A, R)
 }
 
-// RespawnRemove4EC6A0 preserves GAME.EXE 004EC6A0, including its head
-// fast-path and live link reloads. In particular, the first head object's
-// identity is read before the head is checked for zero.
-func RespawnRemove4EC6A0[O comparable, R comparable, A any](obj O, hooks RespawnRemoveHooks4EC6A0[O, R, A]) {
-	var zero R
-	head := hooks.LoadHead()
-	if hooks.LoadObject(head) == obj {
-		firstNext := hooks.LoadNext(head)
-		hooks.StoreHead(firstNext)
-		secondNext := hooks.LoadNext(head)
-		if secondNext != zero {
-			hooks.StorePrev(secondNext, zero)
+// RespawnRemove4EC6A0 preserves GAME.EXE 004EC6A0 (PE32 offset 0xEC6A0).
+// The head object's identity is read before the head is checked for zero.
+func RespawnRemove4EC6A0[O comparable, R comparable, A any](worldObject O, hooks RespawnRemoveHooks4EC6A0[O, R, A]) {
+	var emptyRecord R
+	headRecord := hooks.LoadHead()
+	if hooks.LoadObject(headRecord) == worldObject {
+		replacementHead := hooks.LoadNext(headRecord)
+		hooks.StoreHead(replacementHead)
+		nextRecordAfterPublish := hooks.LoadNext(headRecord)
+		if nextRecordAfterPublish != emptyRecord {
+			hooks.StorePrev(nextRecordAfterPublish, emptyRecord)
 		}
 		allocator := hooks.LoadAllocator()
-		hooks.FreeFirst(allocator, head)
+		hooks.FreeFirst(allocator, headRecord)
 		return
 	}
-	if head == zero {
+	if headRecord == emptyRecord {
 		return
 	}
 
-	rec := head
+	record := headRecord
 	for {
-		if hooks.LoadObject(rec) == obj {
+		if hooks.LoadObject(record) == worldObject {
 			break
 		}
-		rec = hooks.LoadNext(rec)
-		if rec == zero {
+		record = hooks.LoadNext(record)
+		if record == emptyRecord {
 			return
 		}
 	}
 
-	firstPrev := hooks.LoadPrev(rec)
-	if firstPrev != zero {
-		firstNext := hooks.LoadNext(rec)
-		hooks.StoreNext(firstPrev, firstNext)
+	previousRecord := hooks.LoadPrev(record)
+	if previousRecord != emptyRecord {
+		nextRecord := hooks.LoadNext(record)
+		hooks.StoreNext(previousRecord, nextRecord)
 	}
-	secondNext := hooks.LoadNext(rec)
-	if secondNext != zero {
-		secondPrev := hooks.LoadPrev(rec)
-		hooks.StorePrev(secondNext, secondPrev)
+	nextRecordAfterUnlink := hooks.LoadNext(record)
+	if nextRecordAfterUnlink != emptyRecord {
+		previousRecordAfterUnlink := hooks.LoadPrev(record)
+		hooks.StorePrev(nextRecordAfterUnlink, previousRecordAfterUnlink)
 	}
 	allocator := hooks.LoadAllocator()
-	hooks.FreeFirst(allocator, rec)
+	hooks.FreeFirst(allocator, record)
 }

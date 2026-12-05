@@ -12,6 +12,14 @@ var itemRespawnStorage, _ = alloc.New(struct {
 	allocator unsafe.Pointer       // PE32 007532A8. Allocator handle stored at 004ECA7B.
 }{})
 
+func loadItemRespawnHead_7532AC() *respawnRecord4EC5E0 {
+	return itemRespawnStorage.head
+}
+
+func storeItemRespawnHead_7532AC(headRecord *respawnRecord4EC5E0) {
+	storeForeignPointer(unsafe.Pointer(&itemRespawnStorage.head), unsafe.Pointer(headRecord))
+}
+
 // GAME.EXE 004EC5E0 reads the registration gate before allocating a record.
 var itemRespawnRegistrationEnabled_5B9190 uint32 = 1
 

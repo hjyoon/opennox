@@ -12,7 +12,7 @@ var (
 
 //export nox_xxx_mapFindCrown_4CFC30
 func nox_xxx_mapFindCrown_4CFC30() {
-	Nox_xxx_mapFindCrown_4CFC30()
+	RemoveMapCrowns_4CFC30()
 }
 
 //export sub_4CFDF0

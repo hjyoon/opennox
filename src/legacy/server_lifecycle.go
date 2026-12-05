@@ -15,6 +15,7 @@ import (
 const (
 	serverSessionLatchOffset_74E670    = 1548508 // GAME.EXE 0x4D1660 clears this word at session initialization.
 	questDefaultItemFlagsOffset_748314 = 1523072 // GAME.EXE 0x4CFDF4 stores the default item flags.
+	crownTypeIndexOffset_748318        = 0x748318 - 0x5D4594
 	ScavengerTreasureGoalOffset_74E684 = 1548528 // GAME.EXE 0x4D1600 reads the configured treasure goal.
 )
 const DeadWord = 0xacacacac
@@ -129,30 +130,39 @@ func MarkWorldObjectsForPlayerSync_4DE410(playerIndex ntype.PlayerInd) {
 	}
 }
 
-func Nox_xxx_respawnRemove_4EC6A0(obj *server.Object) {
-	server.RespawnRemove4EC6A0(obj, server.RespawnRemoveHooks4EC6A0[
+// RemoveItemRespawnRecord_4EC6A0 keeps OpenNox's empty-list guard for map
+// cleanup. A map loaded while Quest is still active can contain crowns with
+// no respawn records.
+func RemoveItemRespawnRecord_4EC6A0(worldObject *server.Object) {
+	if loadItemRespawnHead_7532AC() != nil {
+		removeItemRespawnRecordNative_4EC6A0(worldObject)
+	}
+}
+
+func removeItemRespawnRecordNative_4EC6A0(worldObject *server.Object) {
+	server.RespawnRemove4EC6A0(worldObject, server.RespawnRemoveHooks4EC6A0[
 		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer,
 	]{
-		LoadHead: respawnAddLoadHead4EC5E0,
-		LoadObject: func(rec *respawnRecord4EC5E0) *server.Object {
-			return rec.Object
+		LoadHead: loadItemRespawnHead_7532AC,
+		LoadObject: func(record *respawnRecord4EC5E0) *server.Object {
+			return record.Object
 		},
-		LoadNext: func(rec *respawnRecord4EC5E0) *respawnRecord4EC5E0 {
-			return rec.Next
+		LoadNext: func(record *respawnRecord4EC5E0) *respawnRecord4EC5E0 {
+			return record.Next
 		},
-		LoadPrev: func(rec *respawnRecord4EC5E0) *respawnRecord4EC5E0 {
-			return rec.Prev
+		LoadPrev: func(record *respawnRecord4EC5E0) *respawnRecord4EC5E0 {
+			return record.Prev
 		},
-		StoreHead: respawnAddStoreHead4EC5E0,
-		StoreNext: func(rec, next *respawnRecord4EC5E0) {
-			rec.Next = next
+		StoreHead: storeItemRespawnHead_7532AC,
+		StoreNext: func(record, nextRecord *respawnRecord4EC5E0) {
+			record.Next = nextRecord
 		},
-		StorePrev: func(rec, prev *respawnRecord4EC5E0) {
-			rec.Prev = prev
+		StorePrev: func(record, previousRecord *respawnRecord4EC5E0) {
+			record.Prev = previousRecord
 		},
 		LoadAllocator: respawnAllocatorLoad4ECA60,
-		FreeFirst: func(allocator unsafe.Pointer, rec *respawnRecord4EC5E0) {
-			alloc.AsClass(allocator).FreeObjectFirst(unsafe.Pointer(rec))
+		FreeFirst: func(allocator unsafe.Pointer, record *respawnRecord4EC5E0) {
+			alloc.AsClass(allocator).FreeObjectFirst(unsafe.Pointer(record))
 		},
 	})
 }
@@ -250,20 +260,21 @@ func game5CollisionPeer(word uintptr) *server.Object {
 	return (*server.Object)(alloc.PointerFromNativeWord(word))
 }
 
-func Nox_xxx_mapFindCrown_4CFC30() {
-	outer := GetServer()
-	world := outer.S()
-	crownType := memmap.PtrUint32(0x5d4594, 1523076)
-	if *crownType == 0 {
-		*crownType = uint32(world.Types.IndByID("Crown"))
+// RemoveMapCrowns_4CFC30 queues crown deletion in GAME.EXE (PE32 offset 0xCFC30).
+func RemoveMapCrowns_4CFC30() {
+	services := GetServer()
+	world := services.S()
+	cachedCrownTypeIndex := memmap.PtrUint32(0x5D4594, crownTypeIndexOffset_748318)
+	if *cachedCrownTypeIndex == 0 {
+		*cachedCrownTypeIndex = uint32(world.Types.IndByID("Crown"))
 	}
-	for obj := world.Objs.First(); obj != nil; {
-		next := obj.Next()
-		if uint32(obj.TypeInd) == *crownType {
-			outer.DelayedDelete(obj)
-			Nox_xxx_respawnRemove_4EC6A0(obj)
+	for worldObject := world.Objs.First(); worldObject != nil; {
+		nextObject := worldObject.Next()
+		if uint32(worldObject.TypeInd) == *cachedCrownTypeIndex {
+			services.DelayedDelete(worldObject)
+			RemoveItemRespawnRecord_4EC6A0(worldObject)
 		}
-		obj = next
+		worldObject = nextObject
 	}
 }
 

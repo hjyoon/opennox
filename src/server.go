@@ -971,7 +971,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 			settings.GameFlags = uint16(preferredModeFromMapMetadata(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880)) | noxflags.GameFlag(settings.GameFlags)&0xE80F)
 		}
 		if settings.GameFlags&0x10 == 0 {
-			legacy.Nox_xxx_mapFindCrown_4CFC30()
+			legacy.RemoveMapCrowns_4CFC30()
 		}
 		mode := noxflags.GameFlag(settings.GameFlags)
 		if mode.Has(noxflags.GameModeCTF) {

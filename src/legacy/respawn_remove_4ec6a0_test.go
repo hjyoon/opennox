@@ -15,7 +15,7 @@ func withRespawnRemove4EC6A0Class(t *testing.T, count int, fn func(*alloc.Class,
 	t.Cleanup(handles.Release)
 
 	oldAllocator := respawnAllocatorLoad4ECA60()
-	oldHead := respawnAddLoadHead4EC5E0()
+	oldHead := loadItemRespawnHead_7532AC()
 	class := alloc.NewClassHigh("RespawnRemove4EC6A0Test", unsafe.Sizeof(respawnRecord4EC5E0{}), count+1)
 	objects := make([]*server.Object, count)
 	freeObjects := make([]func(), count)
@@ -26,7 +26,7 @@ func withRespawnRemove4EC6A0Class(t *testing.T, count int, fn func(*alloc.Class,
 		records[i].Object = objects[i]
 	}
 	defer func() {
-		respawnAddStoreHead4EC5E0(oldHead)
+		storeItemRespawnHead_7532AC(oldHead)
 		respawnAllocatorStore4ECA60(oldAllocator)
 		for _, freeObject := range freeObjects {
 			freeObject()
@@ -37,18 +37,18 @@ func withRespawnRemove4EC6A0Class(t *testing.T, count int, fn func(*alloc.Class,
 	fn(class, records, objects)
 }
 
-func TestNoxXxxRespawnRemove4EC6A0HeadFastPathIgnoresPrev(t *testing.T) {
+func TestRawRespawnRemove4EC6A0HeadFastPathIgnoresPrev(t *testing.T) {
 	withRespawnRemove4EC6A0Class(t, 3, func(class *alloc.Class, records []*respawnRecord4EC5E0, objects []*server.Object) {
 		head, next, sentinel := records[0], records[1], records[2]
 		head.Next = next
 		head.Prev = sentinel
 		next.Prev = head
 		sentinel.Next = head
-		respawnAddStoreHead4EC5E0(head)
+		storeItemRespawnHead_7532AC(head)
 
-		Nox_xxx_respawnRemove_4EC6A0(objects[0])
+		removeItemRespawnRecordNative_4EC6A0(objects[0])
 
-		if got := respawnAddLoadHead4EC5E0(); got != next {
+		if got := loadItemRespawnHead_7532AC(); got != next {
 			t.Fatalf("head = %p, want %p", got, next)
 		}
 		if next.Prev != nil {
@@ -63,18 +63,18 @@ func TestNoxXxxRespawnRemove4EC6A0HeadFastPathIgnoresPrev(t *testing.T) {
 	})
 }
 
-func TestNoxXxxRespawnRemove4EC6A0InteriorRecord(t *testing.T) {
+func TestRawRespawnRemove4EC6A0InteriorRecord(t *testing.T) {
 	withRespawnRemove4EC6A0Class(t, 3, func(class *alloc.Class, records []*respawnRecord4EC5E0, objects []*server.Object) {
 		head, middle, tail := records[0], records[1], records[2]
 		head.Next = middle
 		middle.Prev = head
 		middle.Next = tail
 		tail.Prev = middle
-		respawnAddStoreHead4EC5E0(head)
+		storeItemRespawnHead_7532AC(head)
 
-		Nox_xxx_respawnRemove_4EC6A0(objects[1])
+		removeItemRespawnRecordNative_4EC6A0(objects[1])
 
-		if got := respawnAddLoadHead4EC5E0(); got != head {
+		if got := loadItemRespawnHead_7532AC(); got != head {
 			t.Fatalf("head = %p, want %p", got, head)
 		}
 		if head.Next != tail || tail.Prev != head {
@@ -86,16 +86,16 @@ func TestNoxXxxRespawnRemove4EC6A0InteriorRecord(t *testing.T) {
 	})
 }
 
-func TestNoxXxxRespawnRemove4EC6A0MissingRecord(t *testing.T) {
+func TestRawRespawnRemove4EC6A0MissingRecord(t *testing.T) {
 	withRespawnRemove4EC6A0Class(t, 3, func(class *alloc.Class, records []*respawnRecord4EC5E0, objects []*server.Object) {
 		head, middle := records[0], records[1]
 		head.Next = middle
 		middle.Prev = head
-		respawnAddStoreHead4EC5E0(head)
+		storeItemRespawnHead_7532AC(head)
 
-		Nox_xxx_respawnRemove_4EC6A0(objects[2])
+		removeItemRespawnRecordNative_4EC6A0(objects[2])
 
-		if got := respawnAddLoadHead4EC5E0(); got != head {
+		if got := loadItemRespawnHead_7532AC(); got != head {
 			t.Fatalf("head = %p, want %p", got, head)
 		}
 		if head.Next != middle || middle.Prev != head {
@@ -104,14 +104,33 @@ func TestNoxXxxRespawnRemove4EC6A0MissingRecord(t *testing.T) {
 	})
 }
 
-func TestNoxXxxRespawnRemove4EC6A0EmptyHeadFaults(t *testing.T) {
+func TestRawRespawnRemove4EC6A0EmptyHeadFaults(t *testing.T) {
 	withRespawnRemove4EC6A0Class(t, 1, func(_ *alloc.Class, _ []*respawnRecord4EC5E0, objects []*server.Object) {
-		respawnAddStoreHead4EC5E0(nil)
+		storeItemRespawnHead_7532AC(nil)
 		defer func() {
 			if recover() == nil {
 				t.Fatal("empty head did not fault before the zero check")
 			}
 		}()
-		Nox_xxx_respawnRemove_4EC6A0(objects[0])
+		removeItemRespawnRecordNative_4EC6A0(objects[0])
+	})
+}
+
+func TestRemoveItemRespawnRecord4EC6A0DuringMapCleanup(t *testing.T) {
+	withRespawnRemove4EC6A0Class(t, 2, func(class *alloc.Class, records []*respawnRecord4EC5E0, objects []*server.Object) {
+		registeredCrown, unregisteredCrown := objects[0], objects[1]
+		storeItemRespawnHead_7532AC(records[0])
+		RemoveItemRespawnRecord_4EC6A0(registeredCrown)
+		if got := loadItemRespawnHead_7532AC(); got != nil {
+			t.Fatalf("head after removing the last record = %p, want nil", got)
+		}
+
+		RemoveItemRespawnRecord_4EC6A0(unregisteredCrown)
+		if got := loadItemRespawnHead_7532AC(); got != nil {
+			t.Fatalf("head after removing an unregistered crown = %p, want nil", got)
+		}
+		if reused := (*respawnRecord4EC5E0)(class.NewObject()); reused != records[0] {
+			t.Fatalf("freed record reuse = %p, want %p", reused, records[0])
+		}
 	})
 }

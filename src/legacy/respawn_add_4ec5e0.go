@@ -16,14 +16,6 @@ func storeItemRespawnRegistration_4EC5E0(value uint32) {
 	itemRespawnRegistrationEnabled_5B9190 = value
 }
 
-func respawnAddLoadHead4EC5E0() *respawnRecord4EC5E0 {
-	return itemRespawnStorage.head
-}
-
-func respawnAddStoreHead4EC5E0(value *respawnRecord4EC5E0) {
-	storeForeignPointer(unsafe.Pointer(&itemRespawnStorage.head), unsafe.Pointer(value))
-}
-
 // Nox_xxx_respawnAdd_4EC5E0 restores GAME.EXE 004EC5E0 while retaining the
 // native list representation consumed by the adjacent legacy routines.
 func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
@@ -85,13 +77,13 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 		StoreAmmoCapacityOrReloadCount: func(rec *respawnRecord4EC5E0, value uint8) {
 			rec.AmmoCapacityOrReloadCount = value
 		},
-		LoadHead: respawnAddLoadHead4EC5E0,
+		LoadHead: loadItemRespawnHead_7532AC,
 		StoreNext: func(rec *respawnRecord4EC5E0, next *respawnRecord4EC5E0) {
 			rec.Next = next
 		},
 		StorePrev: func(rec *respawnRecord4EC5E0, prev *respawnRecord4EC5E0) {
 			rec.Prev = prev
 		},
-		StoreHead: respawnAddStoreHead4EC5E0,
+		StoreHead: storeItemRespawnHead_7532AC,
 	})
 }

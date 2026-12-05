@@ -13,7 +13,7 @@ func ResetItemRespawnRegistry_4EC5B0() {
 	server.RespawnReset4EC5B0(server.RespawnResetHooks4EC5B0[unsafe.Pointer]{
 		LoadAllocator: respawnAllocatorLoad4ECA60,
 		ClearHead: func() {
-			respawnAddStoreHead4EC5E0(nil)
+			storeItemRespawnHead_7532AC(nil)
 		},
 		FreeAll: func(allocator unsafe.Pointer) {
 			alloc.AsClass(allocator).FreeAllObjects()

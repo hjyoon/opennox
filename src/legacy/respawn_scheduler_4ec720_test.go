@@ -99,11 +99,11 @@ func withRespawnSchedulerNative4EC720(t *testing.T, fn func()) {
 	t.Cleanup(handles.Release)
 
 	oldAllow := loadItemRespawnRegistration_4EC5E0()
-	oldHead := respawnAddLoadHead4EC5E0()
+	oldHead := loadItemRespawnHead_7532AC()
 	oldCrown := respawnSchedulerLoadCrown4EC720()
 	defer func() {
 		respawnSchedulerStoreCrown4EC720(oldCrown)
-		respawnAddStoreHead4EC5E0(oldHead)
+		storeItemRespawnHead_7532AC(oldHead)
 		storeItemRespawnRegistration_4EC5E0(oldAllow)
 	}()
 	fn()
@@ -133,7 +133,7 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		oldObj.ObjClass = object.ClassMonster
 		newObj.ObjClass = object.ClassWeapon | object.ClassWand
 		newObj.UseData.Ptr = unsafe.Pointer(useData)
-		respawnAddStoreHead4EC5E0(rec)
+		storeItemRespawnHead_7532AC(rec)
 		storeItemRespawnRegistration_4EC5E0(99)
 		respawnSchedulerStoreCrown4EC720(0)
 
@@ -246,7 +246,7 @@ func TestRespawnSchedulerNative4EC720RestoresMovedWand(t *testing.T) {
 		obj.HealthData = health
 		data.MaxCharge = 12
 		health.Max = 77
-		respawnAddStoreHead4EC5E0(rec)
+		storeItemRespawnHead_7532AC(rec)
 		storeItemRespawnRegistration_4EC5E0(1)
 		respawnSchedulerStoreCrown4EC720(8)
 

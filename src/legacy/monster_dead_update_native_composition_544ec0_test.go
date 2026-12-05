@@ -276,7 +276,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 			}
 		}
 		if query == 0 && !cleanup {
-			if unit.IsUpdatable != 0 || s.Objs.UpdatableList != nil {
+			if unit.InUpdateList != 0 || s.Objs.UpdatableList != nil {
 				t.Fatal("real native RemoveUpdatable did not unlink")
 			}
 		}
@@ -299,7 +299,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	s.AI.StackChanged = false
 	native.deleted = nil
 	s.Objs.UpdatableList = nil
-	if unit.IsUpdatable != 0 {
+	if unit.InUpdateList != 0 {
 		s.Objs.UpdatableList = unit
 	}
 	if cleanup {

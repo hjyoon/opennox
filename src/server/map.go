@@ -45,8 +45,8 @@ const (
 )
 
 type mapIndexBucket struct {
-	List                     *ObjectIndex
-	PartsList                *ObjectIndex
+	PositionNodes            *ObjectIndex // PE32 +0x00. 0051795A updates the head for objects positioned in this cell.
+	OverlapNodes             *ObjectIndex // PE32 +0x04. 0051791A updates the head for objects overlapping this cell.
 	Waypoints                *Waypoint
 	WaypointSearchGeneration uint32 // PE32 +0x0C. 005185E7 reads the visit stamp of this spatial bucket.
 }
@@ -65,13 +65,11 @@ type serverMap struct {
 	rectQueryGenerations [maxRectQueryDepth]uint32 // PE32 0x81B1A8. Current generation stored at 00517C3F.
 }
 
-// objectIndexState is native runtime state. The original 32-bit object ABI
-// reserved fields 64 through 84 for this data, but native pointers cannot be
-// stored in those fixed-width slots on 64-bit targets.
+// objectIndexState stores the PE32 object index records at native pointer width.
 type objectIndexState struct {
-	Base  ObjectIndex
-	Parts [4]ObjectIndex
-	Cur   uint32
+	PositionNode ObjectIndex    // Object PE32 +0x100. 0051787D passes this node to the unlinker.
+	OverlapNodes [4]ObjectIndex // Object PE32 +0x110. 005178A3 loads the first overlap node.
+	OverlapCount uint32         // Object PE32 +0x150. 005178C5 clears the original byte count.
 }
 
 func (s *serverMap) Init() {
@@ -93,43 +91,33 @@ func (s *serverMap) Center() types.Pointf {
 	return types.Pointf{X: MapSize / 2, Y: MapSize / 2}
 }
 
-func (s *serverMap) addObjToMap(large bool, pos image.Point, obj *Object) {
-	if pos.X < 0 || pos.Y < 0 || pos.X >= s.indexSize || pos.Y >= s.indexSize { // see #403
+// GAME.EXE 00517780 (PE32 offset 0x117780) links a new position or overlap node.
+func (s *serverMap) linkObjectIndexNode_517780(isOverlapNode bool, cell image.Point, indexedObject *Object) {
+	if cell.X < 0 || cell.Y < 0 || cell.X >= s.indexSize || cell.Y >= s.indexSize { // see #403
 		return
 	}
-	state := s.indexState(obj)
-	if large {
-		i := int(state.Cur)
-		if i >= len(state.Parts) {
+	state := s.indexState(indexedObject)
+	bucket := &s.bucketByPos[cell.X][cell.Y]
+	newNode := &state.PositionNode
+	listHead := &bucket.PositionNodes
+	if isOverlapNode {
+		if state.OverlapCount >= uint32(len(state.OverlapNodes)) {
 			return
 		}
-		p := &state.Parts[i]
-		state.Cur++
-		*p = ObjectIndex{
-			X:      uint16(int16(pos.X)),
-			Y:      uint16(int16(pos.Y)),
-			Object: obj,
-		}
-		p2 := s.bucketByPos[pos.X][pos.Y].PartsList
-		p.Next = p2
-		if p2 != nil {
-			p2.Prev = p
-		}
-		s.bucketByPos[pos.X][pos.Y].PartsList = p
-	} else {
-		p := &state.Base
-		*p = ObjectIndex{
-			X:      uint16(int16(pos.X)),
-			Y:      uint16(int16(pos.Y)),
-			Object: obj,
-		}
-		p2 := s.bucketByPos[pos.X][pos.Y].List
-		p.Next = p2
-		if p2 != nil {
-			p2.Prev = p
-		}
-		s.bucketByPos[pos.X][pos.Y].List = p
+		newNode = &state.OverlapNodes[state.OverlapCount]
+		state.OverlapCount++
+		listHead = &bucket.OverlapNodes
 	}
+	*newNode = ObjectIndex{
+		X:      uint16(cell.X),
+		Y:      uint16(cell.Y),
+		Object: indexedObject,
+	}
+	newNode.Next = *listHead
+	if previousHead := *listHead; previousHead != nil {
+		previousHead.Prev = newNode
+	}
+	*listHead = newNode
 }
 
 func (s *serverMap) indexState(obj *Object) *objectIndexState {
@@ -164,17 +152,17 @@ func (s *serverMap) DebugIndex() map[image.Point]DebugMapIndex {
 	for x := 0; x < len(s.bucketByPos); x++ {
 		for y := 0; y < len(s.bucketByPos[x]); y++ {
 			b := s.bucketByPos[x][y]
-			if b.List == nil && b.PartsList == nil {
+			if b.PositionNodes == nil && b.OverlapNodes == nil {
 				continue
 			}
 			var d DebugMapIndex
-			for it := b.List; it != nil; it = it.Next {
+			for it := b.PositionNodes; it != nil; it = it.Next {
 				d.List = append(d.List, DebugObjectIndex{
 					Pos: image.Point{X: int(it.X), Y: int(it.Y)},
 					Obj: it.Object,
 				})
 			}
-			for it := b.PartsList; it != nil; it = it.Next {
+			for it := b.OverlapNodes; it != nil; it = it.Next {
 				d.Parts = append(d.Parts, DebugObjectIndex{
 					Pos: image.Point{X: int(it.X), Y: int(it.Y)},
 					Obj: it.Object,
@@ -186,49 +174,40 @@ func (s *serverMap) DebugIndex() map[image.Point]DebugMapIndex {
 	return m
 }
 
-// unlinkObjectIndexNode_5178E0 removes a node from its cell's primary object
-// list or the list of objects that overlap the cell.
-func (s *serverMap) unlinkObjectIndexNode_5178E0(overlapNode bool, node *ObjectIndex) {
-	if overlapNode {
-		if prev := node.Prev; prev != nil {
-			prev.Next = node.Next
-		} else {
-			s.bucketByPos[node.X][node.Y].PartsList = node.Next
-		}
-		if next := node.Next; next != nil {
-			next.Prev = node.Prev
-		}
+// GAME.EXE 005178E0 (PE32 offset 0x1178E0) removes a position or overlap node.
+func (s *serverMap) unlinkObjectIndexNode_5178E0(isOverlapNode bool, node *ObjectIndex) {
+	if previousNode := node.Prev; previousNode != nil {
+		previousNode.Next = node.Next
 	} else {
-		if prev := node.Prev; prev != nil {
-			prev.Next = node.Next
+		bucket := &s.bucketByPos[node.X][node.Y]
+		if isOverlapNode {
+			bucket.OverlapNodes = node.Next
 		} else {
-			s.bucketByPos[node.X][node.Y].List = node.Next
+			bucket.PositionNodes = node.Next
 		}
-		if next := node.Next; next != nil {
-			next.Prev = node.Prev
-		}
+	}
+	if nextNode := node.Next; nextNode != nil {
+		nextNode.Prev = node.Prev
 	}
 }
 
-// RemoveObjectFromIndex unlinks all map index nodes owned by obj. It preserves
-// the original sub_517870 behavior while keeping native pointers outside the
-// fixed-width nox_object_t compatibility region.
-func (s *serverMap) RemoveObjectFromIndex(obj *Object) {
-	if !obj.Flags().Has(object.FlagPartitioned) {
+// RemoveObjectFromIndex unlinks the object's nodes at GAME.EXE 00517870 (PE32 offset 0x117870).
+func (s *serverMap) RemoveObjectFromIndex(indexedObject *Object) {
+	if !indexedObject.Flags().Has(object.FlagPartitioned) {
 		return
 	}
-	state := s.objectIndex[obj]
+	state := s.objectIndex[indexedObject]
 	if state == nil {
 		panic("partitioned object has no native map index state")
 	}
-	s.unlinkObjectIndexNode_5178E0(false, &state.Base)
-	if !obj.Class().Has(object.ClassMissile) {
-		for i := range state.Parts[:state.Cur] {
-			s.unlinkObjectIndexNode_5178E0(true, &state.Parts[i])
+	s.unlinkObjectIndexNode_5178E0(false, &state.PositionNode)
+	if !indexedObject.Class().Has(object.ClassMissile) {
+		for nodeIndex := range state.OverlapNodes[:state.OverlapCount] {
+			s.unlinkObjectIndexNode_5178E0(true, &state.OverlapNodes[nodeIndex])
 		}
-		state.Cur = 0
+		state.OverlapCount = 0
 	}
-	obj.ObjFlags &^= object.FlagPartitioned
+	indexedObject.ObjFlags &^= object.FlagPartitioned
 }
 
 func (s *serverMap) RegisterWaypointInMap_5179B0(wp *Waypoint) {
@@ -282,7 +261,7 @@ func (s *serverMap) EachObjectInMapCell_517B70(pos types.Pointf, visit func(*Obj
 	} else if y >= s.indexSize {
 		y = s.indexSize - 1
 	}
-	for part := s.bucketByPos[x][y].PartsList; part != nil; part = part.Next {
+	for part := s.bucketByPos[x][y].OverlapNodes; part != nil; part = part.Next {
 		visit(part.Object)
 	}
 }
@@ -324,15 +303,15 @@ func (s *serverMap) AddObjectToIndex(obj *Object) {
 		if maxCell.Y >= s.indexSize {
 			maxCell.Y = s.indexSize - 1
 		}
-		s.indexState(obj).Cur = 0
+		s.indexState(obj).OverlapCount = 0
 		for y := minCell.Y; y <= maxCell.Y; y++ {
 			for x := minCell.X; x <= maxCell.X; x++ {
-				s.addObjToMap(true, image.Pt(x, y), obj)
+				s.linkObjectIndexNode_517780(true, image.Pt(x, y), obj)
 			}
 		}
 	}
 	centerCell := RoundPos(obj.NextPosition)
-	s.addObjToMap(false, centerCell, obj)
+	s.linkObjectIndexNode_517780(false, centerCell, obj)
 	obj.ObjFlags |= object.FlagPartitioned
 }
 
@@ -368,7 +347,7 @@ func (s *serverMap) EachObjInRect(rect types.Rectf, visit func(obj *Object) bool
 	for y := sy; y <= ey; y++ {
 		for x := sx; x <= ex; x++ {
 			bucket := &s.bucketByPos[x][y]
-			for entry := bucket.PartsList; entry != nil; entry = entry.Next {
+			for entry := bucket.OverlapNodes; entry != nil; entry = entry.Next {
 				obj := entry.Object
 				objectGeneration := &obj.RectVisitGenerations[s.rectQueryDepthIndex]
 				queryGeneration := s.rectQueryGenerations[s.rectQueryDepthIndex]
@@ -434,7 +413,7 @@ func (s *serverMap) EachMissileInRect(rect types.Rectf, fnc func(it *Object) boo
 	}
 	for y := sy; y <= ey; y++ {
 		for x := sx; x <= ex; x++ {
-			for it := s.bucketByPos[x][y].List; it != nil; it = it.Next {
+			for it := s.bucketByPos[x][y].PositionNodes; it != nil; it = it.Next {
 				obj := it.Object
 				if obj.Class().Has(object.ClassMissile) {
 					if !fnc(obj) {

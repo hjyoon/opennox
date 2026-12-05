@@ -40,8 +40,8 @@ func TestBreakUpdate53DB30TransitionsAndNativePointer(t *testing.T) {
 
 	s.Objs.AddToUpdatable(source)
 	s.BreakUpdate53DB30(source)
-	if source.IsUpdatable != 0 || s.Objs.UpdatableList != nil {
-		t.Fatalf("terminal source remained updatable: %d/%p", source.IsUpdatable, s.Objs.UpdatableList)
+	if source.InUpdateList != 0 || s.Objs.UpdatableList != nil {
+		t.Fatalf("terminal source remained updatable: %d/%p", source.InUpdateList, s.Objs.UpdatableList)
 	}
 }
 
@@ -98,8 +98,8 @@ func TestBreakAndRemoveUpdate53DC30ExactStates(t *testing.T) {
 	s.BreakAndRemoveUpdate53DC30(source, BreakAndRemoveUpdateRuntime53DC30{
 		DelayedDelete: func(got *Object) { deleted = got },
 	})
-	if source.IsUpdatable != 0 || s.Objs.UpdatableList != nil || deleted != source {
-		t.Fatalf("terminal state = updatable %d/%p, deleted %p; want removed and %p", source.IsUpdatable, s.Objs.UpdatableList, deleted, source)
+	if source.InUpdateList != 0 || s.Objs.UpdatableList != nil || deleted != source {
+		t.Fatalf("terminal state = updatable %d/%p, deleted %p; want removed and %p", source.InUpdateList, s.Objs.UpdatableList, deleted, source)
 	}
 }
 
@@ -108,8 +108,8 @@ func TestBreakAndRemoveUpdate53DC30MissingDeleteStillRemoves(t *testing.T) {
 	source := &Object{XStatusFlags: 0x8}
 	s.Objs.AddToUpdatable(source)
 	s.BreakAndRemoveUpdate53DC30(source, BreakAndRemoveUpdateRuntime53DC30{})
-	if source.IsUpdatable != 0 || s.Objs.UpdatableList != nil {
-		t.Fatalf("source remained updatable: %d/%p", source.IsUpdatable, s.Objs.UpdatableList)
+	if source.InUpdateList != 0 || s.Objs.UpdatableList != nil {
+		t.Fatalf("source remained updatable: %d/%p", source.InUpdateList, s.Objs.UpdatableList)
 	}
 	s.BreakAndRemoveUpdate53DC30(nil, BreakAndRemoveUpdateRuntime53DC30{
 		DelayedDelete: func(*Object) { t.Fatal("nil source reached deletion") },

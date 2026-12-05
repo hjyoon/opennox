@@ -131,7 +131,7 @@ func init() {
 					wire = uint16(noxServer.GetUnitNetCode(cloud))
 					fallthrough
 				case 2:
-					if !source.Flags().Has(object.FlagDestroyed) || noxServer.Objs.DeletedList != source {
+					if !source.Flags().Has(object.FlagDestroyed) || noxServer.Objs.PendingDeletionList != source {
 						e2eError(fmt.Errorf("actual C source not delayed-deleted after audio"))
 						return true
 					}

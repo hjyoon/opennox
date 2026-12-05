@@ -56,7 +56,7 @@ func scriptNSGroupDeleteNew(t *testing.T, class object.Class, frame uint32) *scr
 		}
 		unit.ObjClass, unit.ObjFlags = object.ClassMonster, object.FlagEnabled
 		unit.Extent, unit.NetCode = 0xe1234500+uint32(i), 201+uint32(i)
-		unit.DeletedAt = 0x12345678
+		unit.DeletionMarkedFrame = 0x12345678
 		update, free := alloc.NewHigh(server.MonsterUpdateData{})
 		t.Cleanup(free)
 		unit.UpdateData = unsafe.Pointer(update)
@@ -75,15 +75,15 @@ func scriptNSGroupDeleteNew(t *testing.T, class object.Class, frame uint32) *scr
 	f.units[4].ObjClass = object.ClassSimple
 	f.units[5].ObjFlags |= object.FlagNoUpdate
 	f.s.Objs.List = f.units[0]
-	f.s.Objs.DeletedList, f.s.Objs.Pending = nil, nil
+	f.s.Objs.PendingDeletionList, f.s.Objs.Pending = nil, nil
 	sentinel, freeSentinel := alloc.NewHigh(server.Object{})
-	f.s.Objs.DeletedList = sentinel
-	f.s.Objs.DeletedList.ObjFlags = object.FlagDestroyed
-	f.s.Objs.DeletedList.DeletedAt = 17
-	f.s.Objs.DeletedList.Extent = 0xe7777777
-	f.sentinel = f.s.Objs.DeletedList
+	f.s.Objs.PendingDeletionList = sentinel
+	f.s.Objs.PendingDeletionList.ObjFlags = object.FlagDestroyed
+	f.s.Objs.PendingDeletionList.DeletionMarkedFrame = 17
+	f.s.Objs.PendingDeletionList.Extent = 0xe7777777
+	f.sentinel = f.s.Objs.PendingDeletionList
 	t.Cleanup(freeSentinel)
-	t.Cleanup(func() { f.s.Objs.List, f.s.Objs.DeletedList, f.s.Objs.Pending = nil, nil, nil })
+	t.Cleanup(func() { f.s.Objs.List, f.s.Objs.PendingDeletionList, f.s.Objs.Pending = nil, nil, nil })
 	snapshot("sentinel", unsafe.Pointer(f.sentinel), unsafe.Sizeof(*f.sentinel))
 	for i, spec := range []struct {
 		name string
@@ -178,7 +178,7 @@ func (f *scriptNSGroupDeleteFixture) reset() {
 	for i, unit := range f.units {
 		copy(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))), f.objects[i])
 	}
-	f.s.Objs.DeletedList = f.sentinel
+	f.s.Objs.PendingDeletionList = f.sentinel
 }
 
 func (f *scriptNSGroupDeleteFixture) check(t *testing.T, route string, members []int, frame uint32) {
@@ -192,16 +192,16 @@ func (f *scriptNSGroupDeleteFixture) check(t *testing.T, route string, members [
 		var obj server.Object
 		copy(unsafe.Slice((*byte)(unsafe.Pointer(&obj)), int(unsafe.Sizeof(obj))), want[i])
 		obj.ObjFlags |= object.FlagDestroyed
-		obj.DeletedAt, obj.DeletedNext = frame, head
+		obj.DeletionMarkedFrame, obj.NextPendingDeletion = frame, head
 		want[i] = scriptNSRoamFlagBytes515C80(unsafe.Pointer(&obj), unsafe.Sizeof(obj))
 		head = f.units[i]
 	}
-	if f.s.Objs.DeletedList != head || f.s.Objs.List != f.units[0] || f.s.Objs.Pending != nil || f.s.Frame() != frame {
+	if f.s.Objs.PendingDeletionList != head || f.s.Objs.List != f.units[0] || f.s.Objs.Pending != nil || f.s.Frame() != frame {
 		t.Errorf("%s changed deletion head, active/pending list, or game frame", route)
 	}
 	for i, unit := range f.units {
 		if !bytes.Equal(want[i], scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) {
-			t.Errorf("%s object %d: flags=%x deletedAt=%x next=%p; unexpected native record bytes", route, i, unit.ObjFlags, unit.DeletedAt, unit.DeletedNext)
+			t.Errorf("%s object %d: flags=%x deletedAt=%x next=%p; unexpected native record bytes", route, i, unit.ObjFlags, unit.DeletionMarkedFrame, unit.NextPendingDeletion)
 		}
 	}
 	for _, r := range f.records {

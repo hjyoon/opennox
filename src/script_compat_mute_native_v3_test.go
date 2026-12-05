@@ -98,7 +98,7 @@ func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
 									unit.NetCode, unit.Extent, unit.PendingSyncMask = code.net, code.extent, 0x12345678
 									unit.WorldPosition = types.Ptf(-640.75, 19.5)
 									s.Objs.List = unit
-									t.Cleanup(func() { s.Objs.List, s.Objs.DeletedList = nil, nil })
+									t.Cleanup(func() { s.Objs.List, s.Objs.PendingDeletionList = nil, nil })
 									indices := []ntype.PlayerInd{7, 17, 31}
 									var listeners []*server.Object
 									var updates []*server.PlayerUpdateData
@@ -277,7 +277,7 @@ func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
 											}
 										}
 										if s.Frame() != 37 || s.TickRate() != 60 || noxflags.GetGame() != initialGame ||
-											noxflags.GetEngine() != initialEngine || s.Objs.List != unit || s.Objs.DeletedList != nil ||
+											noxflags.GetEngine() != initialEngine || s.Objs.List != unit || s.Objs.PendingDeletionList != nil ||
 											nox_client_isConnected() != connected {
 											t.Errorf("%s modified unrelated runtime state", route)
 										}

@@ -213,7 +213,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 			if source.Object.Buffs != 0 || source.Object.BuffsDur[enchant] != 0 || source.Object.BuffsPower[enchant] != 0 || s.spells.duration.moonglowVisuals[&f.Record] != nil {
 				t.Fatal("actual C destruction must clear buff and sidecar")
 			}
-			if visual != nil && (!visual.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != visual) {
+			if visual != nil && (!visual.Flags().Has(object.FlagDestroyed) || s.Objs.PendingDeletionList != visual) {
 				t.Fatal("actual delayed deletion must own the visual")
 			}
 		}
@@ -226,7 +226,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 		}
 	case "player-missing-visual":
 		ccall.CallVoidPtr(legacy.SpellMoonglowDestroyPointer_531AF0(), f.Record.C())
-		if source.Object.Buffs != 0 || source.Object.BuffsDur[enchant] != 0 || source.Object.BuffsPower[enchant] != 0 || s.Objs.DeletedList != nil {
+		if source.Object.Buffs != 0 || source.Object.BuffsDur[enchant] != 0 || source.Object.BuffsPower[enchant] != 0 || s.Objs.PendingDeletionList != nil {
 			t.Fatal("missing visual must still remove the actual player buff")
 		}
 	default:

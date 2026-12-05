@@ -130,15 +130,15 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 				cache := memmap.PtrUint32(0x5D4594, 2487808)
 				powerCache := memmap.PtrUint32(0x5D4594, 1569720)
 				oldCache, oldPower := *cache, *powerCache
-				oldServer, oldCaster, oldGame := noxServer, nox_xxx_imagCasterUnit_1569664, noxflags.GetGame()
+				oldServer, oldCaster, oldGame := noxServer, scriptSpellCaster_753914, noxflags.GetGame()
 				t.Cleanup(func() {
 					*cache, *powerCache = oldCache, oldPower
-					noxServer, nox_xxx_imagCasterUnit_1569664 = oldServer, oldCaster
+					noxServer, scriptSpellCaster_753914 = oldServer, oldCaster
 					noxflags.UnsetGame(noxflags.GetGame())
 					noxflags.SetGame(oldGame)
 				})
 				*cache, *powerCache = math.MaxUint32, uint32(caster.TypeInd)
-				noxServer, nox_xxx_imagCasterUnit_1569664 = s, caster
+				noxServer, scriptSpellCaster_753914 = s, caster
 				noxflags.UnsetGame(noxflags.GetGame())
 				s.SetFrame(702)
 				vm := &s.Server.NoxScriptVM
@@ -176,7 +176,7 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 				}
 				if caster.WorldPosition != position.source || caster.NextPosition != position.source || caster.PreviousPosition != position.source ||
 					caster.FacingDirection != server.DirFromVec(position.target.Sub(position.source)) ||
-					*cache != math.MaxUint32 || *powerCache != 17 || nox_xxx_imagCasterUnit_1569664 != caster ||
+					*cache != math.MaxUint32 || *powerCache != 17 || scriptSpellCaster_753914 != caster ||
 					caster.FirstOwned() != nil || s.Objs.Pending != nil || vm.Caller() != nil || vm.Trigger() != nil {
 					t.Fatal("script cast changed its native caster, cache, coordinates, owner, or VM context")
 				}

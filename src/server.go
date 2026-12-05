@@ -1019,22 +1019,20 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 	}
 }
 
-func (s *Server) nox_xxx_moveUpdateSpecial_517970(u *server.Object) {
-	s.removeObjectFromIndex_517870(u)
-	if s.Map.ValidIndexPos(u.NextPosition) {
-		s.Map.AddObjectToIndex(u)
-	} else {
-		if u.Class().Has(object.ClassPlayer) {
-			gameLog.Printf("attempting to delete player unit; stopping the map")
-			mainloopStop()
-			return
-		}
-		asObjectS(u).Delete()
+// GAME.EXE 00517970 (PE32 offset 0x117970) moves the object's spatial links.
+func (s *Server) reindexObjectAfterMovement_517970(movedObject *server.Object) {
+	s.Map.RemoveObjectFromIndex(movedObject)
+	if s.Map.ValidIndexPos(movedObject.NextPosition) {
+		s.Map.AddObjectToIndex(movedObject)
+		return
 	}
-}
-
-func (s *Server) removeObjectFromIndex_517870(obj *server.Object) {
-	s.Map.RemoveObjectFromIndex(obj)
+	// Stop the map when an invalid position would delete a player unit (#401).
+	if movedObject.Class().Has(object.ClassPlayer) {
+		gameLog.Printf("attempting to delete player unit; stopping the map")
+		mainloopStop()
+		return
+	}
+	asObjectS(movedObject).Delete()
 }
 
 func resetQuestAndCoopSaveState_4DB0A0() {

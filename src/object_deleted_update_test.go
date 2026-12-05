@@ -10,11 +10,11 @@ func TestDeletedObjectsUpdate4E5E20Empty(t *testing.T) {
 	getCalls := 0
 	setCalls := 0
 	deletedObjectsUpdate_4E5E20(deletedObjectsUpdate4E5E20Hooks{
-		deletedList: func() *server.Object {
+		getPendingDeletionHead: func() *server.Object {
 			getCalls++
 			return nil
 		},
-		setDeletedList: func(obj *server.Object) {
+		setPendingDeletionHead: func(obj *server.Object) {
 			setCalls++
 			if obj != nil {
 				t.Fatalf("empty update published %p, want nil", obj)
@@ -38,13 +38,13 @@ func TestDeletedObjectsUpdate4E5E20Empty(t *testing.T) {
 
 func TestDeletedObjectsUpdate4E5E20OrderAndRetainedList(t *testing.T) {
 	const frame = 50
-	keep1 := &server.Object{DeletedAt: frame}
-	finish1 := &server.Object{DeletedAt: frame - 1}
-	keep2 := &server.Object{DeletedAt: frame}
-	finish2 := &server.Object{DeletedAt: frame + 1}
-	keep1.DeletedNext = finish1
-	finish1.DeletedNext = keep2
-	keep2.DeletedNext = finish2
+	keep1 := &server.Object{DeletionMarkedFrame: frame}
+	finish1 := &server.Object{DeletionMarkedFrame: frame - 1}
+	keep2 := &server.Object{DeletionMarkedFrame: frame}
+	finish2 := &server.Object{DeletionMarkedFrame: frame + 1}
+	keep1.NextPendingDeletion = finish1
+	finish1.NextPendingDeletion = keep2
+	keep2.NextPendingDeletion = finish2
 
 	head := keep1
 	wantOrder := []*server.Object{keep1, finish1, keep2, finish2}
@@ -52,10 +52,10 @@ func TestDeletedObjectsUpdate4E5E20OrderAndRetainedList(t *testing.T) {
 	frameCalls := 0
 	setCalls := 0
 	deletedObjectsUpdate_4E5E20(deletedObjectsUpdate4E5E20Hooks{
-		deletedList: func() *server.Object {
+		getPendingDeletionHead: func() *server.Object {
 			return head
 		},
-		setDeletedList: func(obj *server.Object) {
+		setPendingDeletionHead: func(obj *server.Object) {
 			setCalls++
 			if len(gotOrder) != len(wantOrder) {
 				t.Fatalf("published deleted list after %d callbacks, want %d", len(gotOrder), len(wantOrder))
@@ -77,7 +77,7 @@ func TestDeletedObjectsUpdate4E5E20OrderAndRetainedList(t *testing.T) {
 				t.Fatal("deleted-list head was published before traversal completed")
 			}
 			gotOrder = append(gotOrder, obj)
-			obj.DeletedNext = nil
+			obj.NextPendingDeletion = nil
 		},
 	})
 	if frameCalls != len(wantOrder) || setCalls != 1 {
@@ -91,35 +91,35 @@ func TestDeletedObjectsUpdate4E5E20OrderAndRetainedList(t *testing.T) {
 			t.Fatalf("callback %d = %p, want %p", i, gotOrder[i], wantOrder[i])
 		}
 	}
-	if head != keep2 || head.DeletedNext != keep1 || keep1.DeletedNext != nil {
-		t.Fatalf("retained list = %p -> %p -> %p, want keep2 -> keep1 -> nil", head, head.DeletedNext, keep1.DeletedNext)
+	if head != keep2 || head.NextPendingDeletion != keep1 || keep1.NextPendingDeletion != nil {
+		t.Fatalf("retained list = %p -> %p -> %p, want keep2 -> keep1 -> nil", head, head.NextPendingDeletion, keep1.NextPendingDeletion)
 	}
 }
 
 func TestDeletedObjectsUpdate4E5E20ReadOrder(t *testing.T) {
 	const frame = 7
-	first := &server.Object{DeletedAt: frame}
-	originalNext := &server.Object{DeletedAt: frame}
-	replacementNext := &server.Object{DeletedAt: frame}
-	first.DeletedNext = originalNext
+	first := &server.Object{DeletionMarkedFrame: frame}
+	originalNext := &server.Object{DeletionMarkedFrame: frame}
+	replacementNext := &server.Object{DeletionMarkedFrame: frame}
+	first.NextPendingDeletion = originalNext
 
 	current := first
 	var removed []*server.Object
 	deletedObjectsUpdate_4E5E20(deletedObjectsUpdate4E5E20Hooks{
-		deletedList: func() *server.Object {
+		getPendingDeletionHead: func() *server.Object {
 			return first
 		},
-		setDeletedList: func(*server.Object) {},
+		setPendingDeletionHead: func(*server.Object) {},
 		frame: func() uint32 {
 			if current == first {
-				first.DeletedAt = frame + 1
-				first.DeletedNext = replacementNext
+				first.DeletionMarkedFrame = frame + 1
+				first.NextPendingDeletion = replacementNext
 			}
 			return frame
 		},
 		removeFromUpdatable: func(obj *server.Object) {
 			removed = append(removed, obj)
-			current = obj.DeletedNext
+			current = obj.NextPendingDeletion
 		},
 		finish: func(obj *server.Object) {
 			t.Fatalf("unexpected finalization of %p", obj)
@@ -131,7 +131,7 @@ func TestDeletedObjectsUpdate4E5E20ReadOrder(t *testing.T) {
 	if removed[0] != first || removed[1] != replacementNext {
 		t.Fatalf("removed order = %p then %p, want %p then %p", removed[0], removed[1], first, replacementNext)
 	}
-	if originalNext.DeletedNext != nil {
+	if originalNext.NextPendingDeletion != nil {
 		t.Fatal("unvisited original successor was modified")
 	}
 }

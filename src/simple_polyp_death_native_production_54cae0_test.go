@@ -186,7 +186,7 @@ func TestSimplePolypDeathActualCProduction54CAE0(t *testing.T) {
 		t.Fatal("actual typed C entry with default services required")
 	}
 	if mode == "polyp-nil-allocation-failure" {
-		if sounds != 0 || s.Objs.DeletedList != nil || s.Objs.Pending != nil || *cache != 0 {
+		if sounds != 0 || s.Objs.PendingDeletionList != nil || s.Objs.Pending != nil || *cache != 0 {
 			t.Fatal("actual failed allocation skips nil source, nil audio and nil deletion")
 		}
 	} else {
@@ -198,15 +198,15 @@ func TestSimplePolypDeathActualCProduction54CAE0(t *testing.T) {
 			if mode == "egg-live-flags" {
 				expectedFlags = 0xabcdefc1
 			}
-			if value != uint32(expectedFlags) || unit.ObjFlags != expectedFlags || s.Objs.DeletedList != nil {
+			if value != uint32(expectedFlags) || unit.ObjFlags != expectedFlags || s.Objs.PendingDeletionList != nil {
 				t.Fatal("actual full flags return/reload and no deletion", value, unit.ObjFlags)
 			}
 			binary.LittleEndian.PutUint32(sourceFrame[unsafe.Offsetof(unit.ObjFlags):], uint32(expectedFlags))
 			if !bytes.Equal(sourceFrame, unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit)))) {
 				t.Fatal("whole actual ImpEgg source outside flags")
 			}
-		} else if !unit.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != unit {
-			t.Fatal("actual source delayed deletion after audio", unit.ObjFlags, s.Objs.DeletedList)
+		} else if !unit.Flags().Has(object.FlagDestroyed) || s.Objs.PendingDeletionList != unit {
+			t.Fatal("actual source delayed deletion after audio", unit.ObjFlags, s.Objs.PendingDeletionList)
 		}
 		if polyp && !allocationFailure {
 			cloud := s.Objs.Pending

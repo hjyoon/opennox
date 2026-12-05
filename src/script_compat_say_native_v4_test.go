@@ -115,7 +115,7 @@ func TestLuaCompatSayNativePackets(t *testing.T) {
 								unit.NetCode, unit.Extent, unit.PendingSyncMask = 0x1234, 0x2345, 0x12345678
 								unit.WorldPosition, unit.IDPtr = types.Ptf(-640.75, 19.5), unsafe.Pointer(id)
 								s.Objs.List = unit
-								t.Cleanup(func() { s.Objs.List, s.Objs.DeletedList = nil, nil })
+								t.Cleanup(func() { s.Objs.List, s.Objs.PendingDeletionList = nil, nil })
 								var recipientUnits []*server.Object
 								var updates []*server.PlayerUpdateData
 								indices := []ntype.PlayerInd{7, 17, 31}
@@ -247,7 +247,7 @@ func TestLuaCompatSayNativePackets(t *testing.T) {
 										}
 									}
 									if s.Frame() != 37 || s.TickRate() != 60 || noxflags.GetGame() != initialGame ||
-										noxflags.GetEngine() != initialEngine || s.Objs.List != unit || s.Objs.DeletedList != nil {
+										noxflags.GetEngine() != initialEngine || s.Objs.List != unit || s.Objs.PendingDeletionList != nil {
 										t.Errorf("%s modified unrelated runtime state", route)
 									}
 									if events, _ := luaCompatAudioEvents(t, s); len(events) != 0 {

@@ -82,7 +82,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 		o.WorldPosition = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
 		o.LifetimeStartFrame = v[4]
 		o.StateFrame = v[5]
-		o.IsUpdatable = v[6]
+		o.InUpdateList = v[6]
 		o.ObjOwner = ref(in.Owners[n])
 	}
 	for n := range objs {
@@ -91,7 +91,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	snapshot := func() stateOriginal53DA60 {
 		s := stateOriginal53DA60{Frame: in.Frame, FPS: in.FPS, Cache: in.Cache}
 		for n, o := range objs {
-			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), o.LifetimeStartFrame, o.StateFrame, o.IsUpdatable}
+			s.Objects[n] = [7]uint32{uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), o.LifetimeStartFrame, o.StateFrame, o.InUpdateList}
 			s.Owners[n] = id(o.ObjOwner)
 		}
 		return s
@@ -166,7 +166,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 			o.XStatusFlags |= v
 			mutate("set")
 		},
-		RemoveFromUpdatable: func(o *server.Object) { event("remove", int64(id(o))); o.IsUpdatable = 0; mutate("remove") },
+		RemoveFromUpdatable: func(o *server.Object) { event("remove", int64(id(o))); o.InUpdateList = 0; mutate("remove") },
 		DelayedDelete:       a.DelayedDelete,
 	}
 	var recovered any
@@ -180,7 +180,7 @@ func stateOriginalRun53DA60(t *testing.T, in stateInput53DA60, sourceRef int, wa
 	}()
 	for n, o := range objs {
 		expected := append([]byte(nil), before[n]...)
-		offsets := []uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.XStatusFlags), unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4, unsafe.Offsetof(o.LifetimeStartFrame), unsafe.Offsetof(o.StateFrame), unsafe.Offsetof(o.IsUpdatable)}
+		offsets := []uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.XStatusFlags), unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4, unsafe.Offsetof(o.LifetimeStartFrame), unsafe.Offsetof(o.StateFrame), unsafe.Offsetof(o.InUpdateList)}
 		for k, off := range offsets {
 			binary.LittleEndian.PutUint32(expected[32+off:], want.Objects[n][k])
 		}

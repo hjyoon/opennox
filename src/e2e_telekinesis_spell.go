@@ -222,13 +222,13 @@ func (f *e2eTelekinesisFixture) observeTick() {
 		duration := f.host.EnchantDur(server.ENCHANT_TELEKINESIS)
 		destroyed := f.hand.Flags().Has(object.FlagDestroyed)
 		if age > f.duration+1 || age <= f.duration && destroyed ||
-			age == f.duration+1 && (!destroyed || f.hand.DeletedAt != f.created+age || f.previousAge != f.duration) ||
+			age == f.duration+1 && (!destroyed || f.hand.DeletionMarkedFrame != f.created+age || f.previousAge != f.duration) ||
 			duration > f.previousDuration || f.previousDuration-duration > 1 {
 			e2eError(fmt.Errorf("Telekinesis hand/timer changed before the original lifetime boundary: age=%d timer=%d->%d", age, f.previousDuration, duration))
 			return
 		}
 		if age == f.duration+1 {
-			e2eLog.Printf("TELEKINESIS DELETE QUEUED: mode=%s level=%d age=%d destroyed=%t deletedAt=%d", f.mode, f.level, age, destroyed, f.hand.DeletedAt)
+			e2eLog.Printf("TELEKINESIS DELETE QUEUED: mode=%s level=%d age=%d destroyed=%t deletedAt=%d", f.mode, f.level, age, destroyed, f.hand.DeletionMarkedFrame)
 		}
 		f.previousAge, f.previousDuration = age, duration
 	} else {

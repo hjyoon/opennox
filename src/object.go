@@ -53,8 +53,9 @@ func (s *Server) getObjectFromNetCode(code int) *server.Object { // nox_server_g
 	return s.S().ObjectFromNetCode4ECCB0(uint32(code))
 }
 
-func (s *Server) DelayedDelete(obj *server.Object) {
-	delayedDeleteObject_4E5CC0(obj, delayedDeleteObject4E5CC0Hooks{
+// DelayedDelete marks an object for removal at GAME.EXE 004E5CC0 (PE32 offset 0xE5CC0).
+func (s *Server) DelayedDelete(deletingObject *server.Object) {
+	delayedDeleteObject_4E5CC0(deletingObject, delayedDeleteObject4E5CC0Hooks{
 		isCreatureMonitored:   server.Nox_xxx_creatureIsMonitored_500CC0,
 		removeMonsterMonitors: legacy.UnitBecomeEnemy_4E7B60,
 		removeFromInventory:   legacy.DetachInventoryItem_4ED0C0,
@@ -62,17 +63,17 @@ func (s *Server) DelayedDelete(obj *server.Object) {
 		questMode: func() bool {
 			return noxflags.HasGame(noxflags.GameModeQuest)
 		},
-		questDeleteMonster: func(obj *server.Object) {
-			s.S().MonsterSpawnDelete50E210(obj, server.MonsterSpawnDeleteRuntime50E210{
+		questDeleteMonster: func(monster *server.Object) {
+			s.S().MonsterSpawnDelete50E210(monster, server.MonsterSpawnDeleteRuntime50E210{
 				DelayedDelete: s.DelayedDelete,
 			})
 		},
-		deletePlayer: legacy.RemovePlayerVotes_506740,
-		deletedList: func() *server.Object {
-			return s.Objs.DeletedList
+		removePlayerVotes: legacy.RemovePlayerVotes_506740,
+		getPendingDeletionHead: func() *server.Object {
+			return s.Objs.PendingDeletionList
 		},
-		setDeletedList: func(obj *server.Object) {
-			s.Objs.DeletedList = obj
+		setPendingDeletionHead: func(head *server.Object) {
+			s.Objs.PendingDeletionList = head
 		},
 		frame:      s.Frame,
 		changeTeam: legacy.Nox_xxx_netChangeTeamMb_419570,
@@ -83,78 +84,79 @@ func (s *Server) DeleteAfter(obj *server.Object, frames uint32) {
 	legacy.Nox_xxx_unitSetDecayTime_511660(obj, int(frames))
 }
 
+// FinalizeDeletingObjects drains the list at GAME.EXE 004E5EC0 (PE32 offset 0xE5EC0).
 func (s *Server) FinalizeDeletingObjects() {
 	finalizeDeletingObjects_4E5EC0(finalizeDeletingObjects4E5EC0Hooks{
-		deletedList: func() *server.Object {
-			return s.Objs.DeletedList
+		getPendingDeletionHead: func() *server.Object {
+			return s.Objs.PendingDeletionList
 		},
-		setDeletedList: func(obj *server.Object) {
-			s.Objs.DeletedList = obj
+		setPendingDeletionHead: func(head *server.Object) {
+			s.Objs.PendingDeletionList = head
 		},
 		finish: s.objectDeleteFinish,
 	})
 }
 
 func (s *Server) visitDeletedObjects_4E5F00(callback deletedObjectVisit4E5F00, arg int32) {
-	visitDeletedObjects_4E5F00(s.Objs.DeletedList, s.Frame, callback, arg)
+	visitDeletedObjects_4E5F00(s.Objs.PendingDeletionList, s.Frame, callback, arg)
 }
 
-func (s *Server) objectDeleteFinish(obj *server.Object) {
-	objectDeleteFinish_4E5E80(obj, objectDeleteFinish4E5E80Hooks{
+func (s *Server) objectDeleteFinish(deletingObject *server.Object) {
+	objectDeleteFinish_4E5E80(deletingObject, objectDeleteFinish4E5E80Hooks{
 		transferSlaves: s.S().ObjTransferSlaves,
-		clearOwner: func(obj *server.Object) {
-			obj.SetOwner(nil)
+		clearOwner: func(deletingObject *server.Object) {
+			deletingObject.SetOwner(nil)
 		},
 		clearActivators: s.Activators.ClearOnObject,
 		decay:           legacy.CancelObjectDecay_5116F0,
-		dropAllItems: func(obj *server.Object) {
-			asObjectS(obj).dropAllItems()
+		dropAllItems: func(deletingObject *server.Object) {
+			asObjectS(deletingObject).dropAllItems()
 		},
 		finalize: s.ObjectDeleteLast,
-		free: func(obj *server.Object) {
-			s.Objs.FreeObject(obj)
+		free: func(deletingObject *server.Object) {
+			s.Objs.FreeObject(deletingObject)
 		},
 	})
 }
 
-func (s *Server) ObjectDeleteLast(obj *server.Object) {
-	if obj == nil {
+// ObjectDeleteLast detaches a world object at GAME.EXE 004DADE0 (PE32 offset 0xDADE0).
+// Pickup can reuse the detached object. Deferred deletion frees it separately.
+func (s *Server) ObjectDeleteLast(worldObject *server.Object) {
+	if worldObject == nil {
 		return
 	}
-	// GAME.EXE stores this reference in its native global block. Our extracted
-	// Go reference must be cleared explicitly before the object allocator
-	// releases the map object, otherwise session shutdown observes a stale Go
-	// pointer and attempts to delete it a second time.
-	if nox_xxx_imagCasterUnit_1569664 == obj {
-		nox_xxx_imagCasterUnit_1569664 = nil
+	// Invalidate the Go caster pointer before map teardown can free the object
+	// and spell-runtime shutdown attempts to delete it again.
+	if scriptSpellCaster_753914 == worldObject {
+		scriptSpellCaster_753914 = nil
 	}
-	if !obj.Flags().Has(object.FlagActive) {
+	if !worldObject.Flags().Has(object.FlagActive) {
 		return
 	}
-	obj.ObjFlags &^= object.FlagActive
-	s.nox_xxx_playerLeaveObsByObserved_4E60A0(obj)
+	worldObject.ObjFlags &^= object.FlagActive
+	s.nox_xxx_playerLeaveObsByObserved_4E60A0(worldObject)
 	if !noxflags.HasGame(noxflags.GameMapCleanup) {
-		legacy.Nox_xxx_netReportDestroyObject_5289D0(obj)
+		legacy.Nox_xxx_netReportDestroyObject_5289D0(worldObject)
 	}
-	legacy.RemoveUnitCollision_511810(obj)
-	asObjectS(obj).SetOwner(nil)
-	unitRemoveChild4EC470(obj)
-	s.removeObjectFromIndex_517870(obj)
-	s.unlinkObjectLists_4DAE50(obj)
-	legacy.RemoveObjectFromNetCodeCache_4ECFA0(obj)
-	legacy.ForgetCachedScriptObject_511DE0(obj)
-	if obj.Class().HasAny(object.MaskUnits) {
-		legacy.ForgetTargetForMonsters_528990(obj)
+	legacy.RemoveUnitCollision_511810(worldObject)
+	worldObject.SetOwner(nil)
+	clearOwnedObjectLinks_4EC470(worldObject)
+	s.Map.RemoveObjectFromIndex(worldObject)
+	s.unlinkObjectFromWorldLists_4DAE50(worldObject)
+	legacy.RemoveObjectFromNetCodeCache_4ECFA0(worldObject)
+	legacy.ForgetCachedScriptObject_511DE0(worldObject)
+	if worldObject.Class().HasAny(object.MaskUnits) {
+		legacy.ForgetTargetForMonsters_528990(worldObject)
 	}
 }
 
 func (s *Server) deletedObjectsUpdate() {
 	deletedObjectsUpdate_4E5E20(deletedObjectsUpdate4E5E20Hooks{
-		deletedList: func() *server.Object {
-			return s.Objs.DeletedList
+		getPendingDeletionHead: func() *server.Object {
+			return s.Objs.PendingDeletionList
 		},
-		setDeletedList: func(obj *server.Object) {
-			s.Objs.DeletedList = obj
+		setPendingDeletionHead: func(head *server.Object) {
+			s.Objs.PendingDeletionList = head
 		},
 		frame:               s.Frame,
 		removeFromUpdatable: s.Objs.RemoveFromUpdatable,
@@ -226,29 +228,22 @@ func (s *Server) ObjectsAddPending() {
 	s.Objs.PendingActions = nil
 }
 
-func (s *Server) unlinkObjectLists_4DAE50(obj *server.Object) {
-	legacy.RemoveObjectShadow_4DA9F0(obj)
-	if obj.Class().Has(object.ClassMissile) {
-		prev := obj.ObjPrev
-		if prev != nil {
-			prev.ObjNext = obj.ObjNext
-		} else {
-			s.Objs.MissileList = obj.ObjNext
-		}
-		if next := obj.ObjNext; next != nil {
-			next.ObjPrev = prev
-		}
+// GAME.EXE 004DAE50 (PE32 offset 0xDAE50) splices the list around the departing object.
+func (s *Server) unlinkObjectFromWorldLists_4DAE50(worldObject *server.Object) {
+	legacy.RemoveObjectShadow_4DA9F0(worldObject)
+	worldListHead := &s.Objs.MissileList
+	if !worldObject.Class().Has(object.ClassMissile) {
+		s.Objs.RemoveFromUpdatable(worldObject)
+		worldListHead = &s.Objs.List
+	}
+	previousObject := worldObject.ObjPrev
+	if previousObject != nil {
+		previousObject.ObjNext = worldObject.ObjNext
 	} else {
-		s.Objs.RemoveFromUpdatable(obj)
-		prev := obj.ObjPrev
-		if prev != nil {
-			prev.ObjNext = obj.ObjNext
-		} else {
-			s.Objs.List = obj.ObjNext
-		}
-		if next := obj.ObjNext; next != nil {
-			next.ObjPrev = prev
-		}
+		*worldListHead = worldObject.ObjNext
+	}
+	if nextObject := worldObject.ObjNext; nextObject != nil {
+		nextObject.ObjPrev = previousObject
 	}
 }
 
@@ -715,7 +710,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	obj.NextPosition = pos
 	obj.WorldPosition = pos
 	obj.PreviousPosition = pos
-	ss.nox_xxx_moveUpdateSpecial_517970(obj.SObj())
+	ss.reindexObjectAfterMovement_517970(obj.SObj())
 	if obj.Collide != nil {
 		legacy.QueueObjectCollision_537610(obj.SObj())
 	}

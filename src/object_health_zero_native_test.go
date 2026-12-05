@@ -90,12 +90,12 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 								*health = server.HealthData{Cur: 17, Max: 31, Baseline: 0x4321, PoisonAppliedFrame: 0x87654321}
 								*player = server.Player{PlayerInd: 7, PlayerUnit: unit}
 								*update = server.PlayerUpdateData{Player: player}
-								*sentinel = server.Object{ObjFlags: object.FlagDestroyed, DeletedAt: 11, Extent: 0xe9876543}
+								*sentinel = server.Object{ObjFlags: object.FlagDestroyed, DeletionMarkedFrame: 11, Extent: 0xe9876543}
 								unit.ObjClass, unit.ObjFlags = class, flags
 								unit.TypeInd, unit.Extent = 420, 0xe1234567
 								unit.HealthData, unit.UpdateData = health, unsafe.Pointer(update)
 								unit.WorldPosition = types.Ptf(31.25, -17.5)
-								unit.PendingSyncMask, unit.DeletedAt = 0x12345678, 0xabcdef01
+								unit.PendingSyncMask, unit.DeletionMarkedFrame = 0x12345678, 0xabcdef01
 								if handler != "none" {
 									fn, size, ok := server.ObjectDeathHandler(handler)
 									if !ok || fn == nil || size != 0 {
@@ -111,8 +111,8 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 								case "no-health":
 									unit.HealthData = nil
 								}
-								s.Objs.List, s.Objs.DeletedList = unit, sentinel
-								t.Cleanup(func() { s.Objs.List, s.Objs.DeletedList = nil, nil })
+								s.Objs.List, s.Objs.PendingDeletionList = unit, sentinel
+								t.Cleanup(func() { s.Objs.List, s.Objs.PendingDeletionList = nil, nil })
 								for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(health), unsafe.Pointer(update), unsafe.Pointer(player), unsafe.Pointer(sentinel)} {
 									if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {
 										t.Fatalf("health/death fixture is not native-width: %p", p)
@@ -122,7 +122,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 								initialHealth, initialPlayer, initialUpdate, initialSentinel := *health, *player, *update, *sentinel
 								reset := func() {
 									*unit, *health, *player, *update, *sentinel = initialUnit, initialHealth, initialPlayer, initialUpdate, initialSentinel
-									s.Objs.DeletedList = sentinel
+									s.Objs.PendingDeletionList = sentinel
 									s.Audio.Reset()
 								}
 								wantHP := int(initialHealth.Cur)
@@ -157,7 +157,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 										case "none", "PotionDie":
 											if !initialUnit.ObjFlags.Has(object.FlagDestroyed) {
 												wantUnit.ObjFlags |= object.FlagDestroyed
-												wantUnit.DeletedAt, wantUnit.DeletedNext = 37, sentinel
+												wantUnit.DeletionMarkedFrame, wantUnit.NextPendingDeletion = 37, sentinel
 												wantHead = unit
 											}
 										case "ImpEggDie":
@@ -167,8 +167,8 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 									if !bytes.Equal(scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit)),
 										scriptNSRoamFlagBytes515C80(unsafe.Pointer(&wantUnit), unsafe.Sizeof(wantUnit))) ||
 										*health != wantHealth || *player != initialPlayer || *update != initialUpdate || *sentinel != initialSentinel ||
-										s.Objs.DeletedList != wantHead || s.Objs.List != unit || s.Frame() != 37 {
-										t.Errorf("%s HP/death/native record differs: HP=%d want=%d flags=%x want=%x head=%p want=%p", route, health.Cur, wantHP, unit.ObjFlags, wantUnit.ObjFlags, s.Objs.DeletedList, wantHead)
+										s.Objs.PendingDeletionList != wantHead || s.Objs.List != unit || s.Frame() != 37 {
+										t.Errorf("%s HP/death/native record differs: HP=%d want=%d flags=%x want=%x head=%p want=%p", route, health.Cur, wantHP, unit.ObjFlags, wantUnit.ObjFlags, s.Objs.PendingDeletionList, wantHead)
 									}
 									got, _ := luaCompatAudioEvents(t, s)
 									var expected []luaCompatAudioSnapshot

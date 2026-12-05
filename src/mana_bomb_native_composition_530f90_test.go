@@ -290,7 +290,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		if (s.spells.duration.manaBombCharges[r] != nil) != wantCharge || charge.Flags().Has(object.FlagDestroyed) == wantCharge {
 			t.Fatal("original charge retirement through real deletion list")
 		}
-		if !wantCharge && s.Objs.DeletedList != charge {
+		if !wantCharge && s.Objs.PendingDeletionList != charge {
 			t.Fatal("real charge deletion list")
 		}
 		for _, ev := range fixture.Cases[i].Result["events"].([]any) {

@@ -79,7 +79,7 @@ func init() {
 	legacy.ClientSetServerHost = clientSetServerHost
 	legacy.Nox_client_joinGame_438A90 = nox_client_joinGame_438A90
 	legacy.Nox_xxx_moveUpdateSpecial_517970 = func(obj *server.Object) {
-		noxServer.nox_xxx_moveUpdateSpecial_517970(obj)
+		noxServer.reindexObjectAfterMovement_517970(obj)
 	}
 	legacy.Nox_xxx_unitMove_4E7010 = func(unit *server.Object, position types.Pointf) {
 		asObjectS(unit).SetPos(position)

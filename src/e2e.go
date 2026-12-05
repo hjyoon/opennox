@@ -2532,7 +2532,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		e2eLog.Printf("LAVA CONTACT ARMED: map=%q tile=6/%q pos=(%.3f,%.3f) player=%p update=%p collide=%p damage=%p health=%d/%d frame=%d flags=%#x->%#x buffs=%#x active=%d queue=%#x->%#x pending=%d tiles=%d/%d",
 			legacy.CurrentMapName_409B40(), tileName, pos.X, pos.Y, player, player.Update, player.Collide, player.Damage,
 			player.HealthData.Cur, player.HealthData.Max, e2e.lavaFrameBefore, uint32(flagsBefore), uint32(player.ObjFlags),
-			player.Buffs, player.IsUpdatable, queuedBefore, player.CollisionQueueFlags, legacy.PendingCollisionHeadWord_833EB0(),
+			player.Buffs, player.InUpdateList, queuedBefore, player.CollisionQueueFlags, legacy.PendingCollisionHeadWord_833EB0(),
 			legacy.Nox_xxx_tileNFromPoint_411160(player.WorldPosition), legacy.Nox_xxx_tileNFromPoint_411160(player.NextPosition))
 	})
 }
@@ -2570,7 +2570,7 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		if after >= e2e.lavaHealthBefore {
 			e2eError(fmt.Errorf("LAVA did not reduce player health: before=%d after=%d frames=%d->%d pos=%v new=%v tiles=%d/%d flags=%#x active=%d queue=%#x pending=%d marker=%#x/%#x type=%d player-state=%#x",
 				e2e.lavaHealthBefore, after, e2e.lavaFrameBefore, frame, posBeforeRestore, newPosBeforeRestore,
-				tilePosBeforeRestore, tileNewBeforeRestore, uint32(flagsBeforeRestore), player.IsUpdatable,
+				tilePosBeforeRestore, tileNewBeforeRestore, uint32(flagsBeforeRestore), player.InUpdateList,
 				queuedBeforeRestore, pendingBeforeRestore, markerBeforeRestore, markerStateBeforeRestore,
 				damageTypeBeforeRestore, playerStateBeforeRestore))
 			return
@@ -3761,13 +3761,13 @@ func (sc *e2eScenario) AssertDeathBallFragmentExpired(name string) {
 	}, func() {
 		fragment := e2e.deathBallFrag
 		boundary := e2e.deathBallFragFrame + 2*noxServer.TickRate()
-		if fragment.DeletedAt <= boundary {
+		if fragment.DeletionMarkedFrame <= boundary {
 			e2eError(fmt.Errorf("DeathBallFragment expiry state: object=%p deleted=%d boundary=%d flags=%#x",
-				fragment, fragment.DeletedAt, boundary, uint32(fragment.Flags())))
+				fragment, fragment.DeletionMarkedFrame, boundary, uint32(fragment.Flags())))
 			return
 		}
 		e2eLog.Printf("DEATH BALL FRAGMENT EXPIRED: object=%p created=%d deleted=%d frame=%d flags=%#x",
-			fragment, e2e.deathBallFragFrame, fragment.DeletedAt, noxServer.Frame(), uint32(fragment.Flags()))
+			fragment, e2e.deathBallFragFrame, fragment.DeletionMarkedFrame, noxServer.Frame(), uint32(fragment.Flags()))
 	})
 }
 

@@ -125,25 +125,25 @@ func (s *Server) CanSeeDir(obj, targ *Object) bool {
 }
 
 type serverObjects struct {
-	handle          uintptr
-	alloc           alloc.ClassT[Object]
-	highAddresses   bool
-	ext             map[uintptr]*ObjectExt
-	extLast         uintptr
-	Alive           int
-	MaxAlive        int
-	Created         int
-	CreatedSimple   int
-	CreatedImmobile int
-	List            *Object // GAME.EXE 00750700. Non-missile world objects.
-	Pending         *Object // GAME.EXE 00750710. Objects awaiting publication by 004DAC00.
-	MissileList     *Object // GAME.EXE 00750704. World missiles.
-	UpdatableList   *Object // GAME.EXE 00750708. Objects scheduled for updates.
-	DeletedList     *Object
-	firstScriptID   ObjectScriptID
-	lastScriptID    ObjectScriptID
-	PendingActions  []func()
-	netCodeCache    objectNetCodeCache4ECCB0
+	handle              uintptr
+	alloc               alloc.ClassT[Object]
+	highAddresses       bool
+	ext                 map[uintptr]*ObjectExt
+	extLast             uintptr
+	Alive               int
+	MaxAlive            int
+	Created             int
+	CreatedSimple       int
+	CreatedImmobile     int
+	List                *Object // GAME.EXE 00750700. Non-missile world objects.
+	Pending             *Object // GAME.EXE 00750710. Objects awaiting publication by 004DAC00.
+	MissileList         *Object // GAME.EXE 00750704. World missiles.
+	UpdatableList       *Object // GAME.EXE 00750708. Objects scheduled for updates.
+	PendingDeletionList *Object // GAME.EXE 00752928. 004E5D7A stores the latest object marked for deletion.
+	firstScriptID       ObjectScriptID
+	lastScriptID        ObjectScriptID
+	PendingActions      []func()
+	netCodeCache        objectNetCodeCache4ECCB0
 
 	monsterActionRefs sync.Map // *Object to *MonsterActionRefs
 
@@ -501,34 +501,36 @@ func (s *serverObjects) AllMissiles() []*Object {
 	return out
 }
 
-func (s *serverObjects) AddToUpdatable(obj *Object) {
-	if obj.IsUpdatable == 0 && !obj.Class().Has(object.ClassMissile) {
-		obj.UpdatablePrev = nil
-		obj.UpdatableNext = s.UpdatableList
-		if s.UpdatableList != nil {
-			s.UpdatableList.UpdatablePrev = obj
+// AddToUpdatable registers the object at GAME.EXE 004DA8D0 (PE32 offset 0xDA8D0).
+func (s *serverObjects) AddToUpdatable(updateObject *Object) {
+	if updateObject.InUpdateList == 0 && !updateObject.Class().Has(object.ClassMissile) {
+		updateObject.UpdatablePrev = nil
+		updateObject.UpdatableNext = s.UpdatableList
+		if previousHead := s.UpdatableList; previousHead != nil {
+			previousHead.UpdatablePrev = updateObject
 		}
-		s.UpdatableList = obj
-		obj.IsUpdatable = 1
-		obj.DamageSource = nil
+		s.UpdatableList = updateObject
+		updateObject.InUpdateList = 1
+		updateObject.DamageSource = nil
 	}
 }
 
-func (s *serverObjects) RemoveFromUpdatable(obj *Object) {
-	if obj.IsUpdatable == 0 {
+// RemoveFromUpdatable unlinks the object at GAME.EXE 004DA920 (PE32 offset 0xDA920).
+func (s *serverObjects) RemoveFromUpdatable(updateObject *Object) {
+	if updateObject.InUpdateList == 0 {
 		return
 	}
-	prev := obj.UpdatablePrev
-	if prev != nil {
-		prev.UpdatableNext = obj.UpdatableNext
+	previousObject := updateObject.UpdatablePrev
+	if previousObject != nil {
+		previousObject.UpdatableNext = updateObject.UpdatableNext
 	} else {
-		s.UpdatableList = obj.UpdatableNext
+		s.UpdatableList = updateObject.UpdatableNext
 	}
-	if next := obj.UpdatableNext; next != nil {
-		next.UpdatablePrev = prev
+	if nextObject := updateObject.UpdatableNext; nextObject != nil {
+		nextObject.UpdatablePrev = previousObject
 	}
-	obj.IsUpdatable = 0
-	obj.DamageSource = nil
+	updateObject.InUpdateList = 0
+	updateObject.DamageSource = nil
 }
 
 func (s *serverObjects) GetObjectByInd(ind int) *Object { // aka nox_xxx_netGetUnitByExtent_4ED020
@@ -708,24 +710,24 @@ type Object struct {
 	CollisionBoundsMin    types.Pointf              `json:"CollideP1"` // PE32 +0xE8. Minimum world X and Y read by the rectangle query at 00517D22 and 00517D41.
 	CollisionBoundsMax    types.Pointf              `json:"CollideP2"` // PE32 +0xF0. Maximum world X and Y read by the rectangle query at 00517D32 and 00517D51.
 	RectVisitGenerations  [maxRectQueryDepth]uint32 // PE32 +0xF8. GAME.EXE 00517D1D marks this object visited at the active query depth.
-	legacyMapIndex        [21]uint32                // 64, 256; original ABI32 slots, runtime state is owned by serverMap
+	legacyMapIndex        [21]uint32                // PE32 +0x100. Position/overlap nodes and their count are owned by serverMap.
 	Buffs                 uint32                    // 85, 340
 	BuffsDur              [32]uint16                // 86, 344
 	BuffsPower            [32]uint8                 // 102, 408
 	EquipmentEnchantFlags uint32                    // PE32 offset 440. Equipment modifier flags reported at 004D884D.
 	ObjNext               *Object                   // PE32 +0x1BC. Successor in the current world or pending list.
 	ObjPrev               *Object                   // PE32 +0x1C0. Predecessor in the current world or pending list.
-	DeletedNext           *Object                   // 113, 452
-	DeletedAt             uint32                    // 114, 456
+	NextPendingDeletion   *Object                   // PE32 +0x1C4. 004E5D6E links the next object marked for deletion.
+	DeletionMarkedFrame   uint32                    // PE32 +0x1C8. 004E5D80 records when deletion was requested.
 
 	CollisionNextPE32   uint32 // PE32 offset 460. Original collision link, with the removal marker set by 005375F8.
 	CollisionQueueFlags uint32 // PE32 offset 464. Bit 0 indicates queue membership at 00537584.
 	ShadowNextPE32      uint32 // PE32 offset 468. Original shadow successor stored by 004DA9C8.
 	ShadowPrevPE32      uint32 // PE32 offset 472. Original shadow predecessor stored by 004DA9D8.
 
-	UpdatableNext           *Object        // 119, 476
-	UpdatablePrev           *Object        // 120, 480
-	IsUpdatable             uint32         // 121, 484
+	UpdatableNext           *Object        // PE32 +0x1DC. Successor read at 004DA939.
+	UpdatablePrev           *Object        // PE32 +0x1E0. Predecessor read at 004DA92E.
+	InUpdateList            uint32         // PE32 +0x1E4. 004DA926 gates removal on this word.
 	Weight                  uint8          // 122, 488
 	WeightPadding           uint8          // PE32 +0x1E9. Between weight and carrying capacity written at 004E3508 and 004E3512.
 	CarryCapacity           uint16         // 122, 490

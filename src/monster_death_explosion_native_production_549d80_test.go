@@ -252,7 +252,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	expectedUnit, expectedTarget := *unit, *target
 	if explosion {
 		expectedUnit.ObjFlags |= object.FlagDestroyed
-		expectedUnit.DeletedAt, expectedUnit.DeletedNext = s.Frame(), s.Objs.DeletedList
+		expectedUnit.DeletionMarkedFrame, expectedUnit.NextPendingDeletion = s.Frame(), s.Objs.PendingDeletionList
 		expectedUnit.WorldPosition = newPos
 		expectedTarget.MovementForce = expectedForce
 		for i := range visitDelta {
@@ -297,7 +297,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		}
 	}
 	if explosion {
-		if !audioOrderOK || !slices.Equal(audioIDs, []sound.ID{42}) || !bytes.Equal(audioPacket, packet) || s.Objs.DeletedList != unit {
+		if !audioOrderOK || !slices.Equal(audioIDs, []sound.ID{42}) || !bytes.Equal(audioPacket, packet) || s.Objs.PendingDeletionList != unit {
 			t.Fatal("actual C push/damage/spark/audio/delete order or wire packet", audioOrderOK, audioIDs, audioPacket)
 		}
 		var audio []*server.AudioEvent
@@ -305,7 +305,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		if len(audio) != 1 || audio[0].Sound != 42 || audio[0].Obj != unit || audio[0].Pos != newPos || audio[0].Kind != 0 || audio[0].Code != 0 {
 			t.Fatal("real native AudioEvent allocation")
 		}
-	} else if len(audioIDs) != 0 || !bytes.Equal(s.NetList.CopyPacketsA(ntype.PlayerInd(pl.PlayerInd), netlist.Kind1), packet) || s.Objs.DeletedList != nil {
+	} else if len(audioIDs) != 0 || !bytes.Equal(s.NetList.CopyPacketsA(ntype.PlayerInd(pl.PlayerInd), netlist.Kind1), packet) || s.Objs.PendingDeletionList != nil {
 		t.Fatal("point-only original packet/lifecycle")
 	}
 	t.Logf("MONSTER_DEATH_ACTUAL_C_PRODUCTION mode=%s unit=%p target=%p real-root-map-ray-C-target-packet-audio-delete=true whole-native-records=9", mode, unit, target)

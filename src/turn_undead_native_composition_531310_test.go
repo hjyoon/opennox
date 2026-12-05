@@ -202,7 +202,7 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 		t.Fatal("actual destroy cache")
 	}
 	deleted := 0
-	for o := s.Objs.DeletedList; o != nil; o = o.DeletedNext {
+	for o := s.Objs.PendingDeletionList; o != nil; o = o.NextPendingDeletion {
 		deleted++
 	}
 	if deleted != count {

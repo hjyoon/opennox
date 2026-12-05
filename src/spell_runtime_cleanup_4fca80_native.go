@@ -43,14 +43,14 @@ func nox_xxx_freeSpellRelated_4FCA80() int32 {
 			value.Free()
 		},
 		loadImaginaryCaster: func() *server.Object {
-			return nox_xxx_imagCasterUnit_1569664
+			return scriptSpellCaster_753914
 		},
 		clearMagicEntityHead: func() {
 			spellGestureQueueHead_75391C = nil
 		},
 		delayedDelete: s.DelayedDelete,
 		clearImaginaryCaster: func() {
-			nox_xxx_imagCasterUnit_1569664 = nil
+			scriptSpellCaster_753914 = nil
 		},
 	})
 }

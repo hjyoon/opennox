@@ -758,7 +758,7 @@ func updatePixie_53CD20(pixie *server.Object) {
 }
 
 func (s *Server) teleportPixieToOwner_4FD050(pixie *server.Object, owner *server.Object) {
-	s.Server.PixieTeleport4FD050(pixie, owner, s.nox_xxx_moveUpdateSpecial_517970)
+	s.Server.PixieTeleport4FD050(pixie, owner, s.reindexObjectAfterMovement_517970)
 }
 
 func (s *Server) teleportOwnedPixies_4FD090(owner *server.Object) {

@@ -95,7 +95,7 @@ func (f *e2eToxicCloudFixture) prepare() {
 	f.caster = f.host
 	switch f.mode {
 	case "script-pos-pos":
-		f.caster = nox_xxx_imagCasterUnit_1569664
+		f.caster = scriptSpellCaster_753914
 		if f.caster == nil {
 			e2eError(fmt.Errorf("Toxic Cloud requires the normal ImaginaryCaster"))
 			return

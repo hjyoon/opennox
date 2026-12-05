@@ -134,7 +134,7 @@ func TestPlayerDamageItemsNative4E2180RegisteredArmorDamage(t *testing.T) {
 					legacy.Nox_xxx_playerDamageItems_4E2180(owner, source, effective, damage, tc.typ)
 					carry, wantCarry := math.Float32frombits(itemUD.DurabilityCarryBits), tc.carries[hit]
 					carryOK := math.Float32bits(carry) == math.Float32bits(wantCarry) || (math.IsNaN(float64(carry)) && math.IsNaN(float64(wantCarry)))
-					if itemHP.Cur != tc.health[hit] || !carryOK || *owner != beforeOwner || *source != beforeSource || *effective != beforeEffective || *playerUD != beforePlayerUD || *monsterUD != beforeMonsterUD || item.InvHolder != owner || s.Objs.DeletedList != nil {
+					if itemHP.Cur != tc.health[hit] || !carryOK || *owner != beforeOwner || *source != beforeSource || *effective != beforeEffective || *playerUD != beforePlayerUD || *monsterUD != beforeMonsterUD || item.InvHolder != owner || s.Objs.PendingDeletionList != nil {
 						t.Fatalf("hit=%d raw=%d HP=%d carry=%g, want HP=%d carry=%g", hit, damage, itemHP.Cur, carry, tc.health[hit], wantCarry)
 					}
 					if itemHP.Cur != beforeHP {

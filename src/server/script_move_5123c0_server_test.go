@@ -157,8 +157,8 @@ func TestScriptMoveNative5123C0DirectMoverUsesCachedUpdate(t *testing.T) {
 	if replacement.MovementState != 7 || replacement.StartWaypointIndex != -2 {
 		t.Fatalf("replacement update was modified: %+v", *replacement)
 	}
-	if unit.IsUpdatable != 1 || s.Objs.UpdatableList != unit {
-		t.Fatalf("updatable state = %d/%p, want 1/%p", unit.IsUpdatable, s.Objs.UpdatableList, unit)
+	if unit.InUpdateList != 1 || s.Objs.UpdatableList != unit {
+		t.Fatalf("updatable state = %d/%p, want 1/%p", unit.InUpdateList, s.Objs.UpdatableList, unit)
 	}
 }
 
@@ -191,11 +191,11 @@ func TestScriptMoveNative5123C0FindsMoversBySourceExtent(t *testing.T) {
 	if len(setOn) != 1 || setOn[0] != matching {
 		t.Fatalf("SetOn objects = %p, want only %p", setOn, matching)
 	}
-	if matchingData.MovementState != 0 || matchingData.StartWaypointIndex != 73 || matching.IsUpdatable != 1 {
-		t.Fatalf("matching mover = %+v/updatable %d", *matchingData, matching.IsUpdatable)
+	if matchingData.MovementState != 0 || matchingData.StartWaypointIndex != 73 || matching.InUpdateList != 1 {
+		t.Fatalf("matching mover = %+v/updatable %d", *matchingData, matching.InUpdateList)
 	}
-	if otherData.MovementState != 8 || otherData.StartWaypointIndex != 0 || other.IsUpdatable != 0 {
-		t.Fatalf("nonmatching mover changed = %+v/updatable %d", *otherData, other.IsUpdatable)
+	if otherData.MovementState != 8 || otherData.StartWaypointIndex != 0 || other.InUpdateList != 0 {
+		t.Fatalf("nonmatching mover changed = %+v/updatable %d", *otherData, other.InUpdateList)
 	}
 }
 

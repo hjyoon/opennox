@@ -55,7 +55,7 @@ type e2eCleansingFlameUpdateInput struct {
 func e2eCleansingFlameInput(obj *server.Object, frame uint32) e2eCleansingFlameUpdateInput {
 	// server_E increments Frame before the deferred TickHook runs. Label
 	// these post-physics values with the completed update frame, so the
-	// next original 0053D510 call and DeletedAt are exactly frame+1.
+	// next original 0053D510 call and DeletionMarkedFrame are exactly frame+1.
 	return e2eCleansingFlameUpdateInput{
 		frame: frame - 1, created: obj.LifetimeStartFrame, current: obj.WorldPosition, previous: obj.PreviousPosition,
 		rayClear: noxServer.MapTraceRay(obj.ReferencePos, obj.WorldPosition, server.MapTraceIncludeDoors|server.MapTraceSightBlockingWallsOnly),
@@ -282,7 +282,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 	for _, obj := range owned {
 		blue := strings.Contains(obj.ObjectTypeC().ID(), "Blue")
 		if blue != (f.mode == "blue-npc") || obj.ObjOwner != f.caster ||
-			obj.Update != legacy.Get_nox_xxx_updateFlameCleanse_53D510() || obj.IsUpdatable == 0 ||
+			obj.Update != legacy.Get_nox_xxx_updateFlameCleanse_53D510() || obj.InUpdateList == 0 ||
 			!obj.Class().Has(object.ClassClientPredict) || obj.LinearDrag != 0 ||
 			obj.FacingDirection != obj.NextFacingDirection || obj.StateFrame-now < 3*fps || obj.StateFrame-now > 6*fps {
 			e2eError(fmt.Errorf("Cleansing Flame lost stock type/owner/update/prediction/lifetime contract"))
@@ -316,13 +316,13 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 		if e2eFistInWorld(p.obj, p.wire, p.script) {
 			if p.obj.Flags().Has(object.FlagDestroyed) {
 				if p.termination == "" {
-					p.termination = e2eCleansingFlameTermination(p.input, p.deadline, p.obj.DeletedAt)
+					p.termination = e2eCleansingFlameTermination(p.input, p.deadline, p.obj.DeletionMarkedFrame)
 					if p.termination == "" {
-						e2eError(fmt.Errorf("Cleansing Flame unexplained deletion: wire=%d deleted=%d deadline=%d snapshot=%+v", p.wire, p.obj.DeletedAt, p.deadline, p.input))
+						e2eError(fmt.Errorf("Cleansing Flame unexplained deletion: wire=%d deleted=%d deadline=%d snapshot=%+v", p.wire, p.obj.DeletionMarkedFrame, p.deadline, p.input))
 						return
 					}
 					e2eLog.Printf("CLEANSING FLAME TERMINATION: mode=%s requested=%d wire=%d cause=%s deleted=%d deadline=%d previous-snapshot=%d",
-						f.mode, f.level, p.wire, p.termination, p.obj.DeletedAt, p.deadline, p.input.frame)
+						f.mode, f.level, p.wire, p.termination, p.obj.DeletionMarkedFrame, p.deadline, p.input.frame)
 				}
 				continue
 			}

@@ -1,6 +1,6 @@
 package opennox
 
-type unitRemoveChildHooks4EC470[O comparable] struct {
+type clearOwnedObjectLinksHooks[O comparable] struct {
 	loadFirstOwned  func(O) O
 	loadNextOwned   func(O) O
 	storeOwner      func(O, O)
@@ -8,10 +8,10 @@ type unitRemoveChildHooks4EC470[O comparable] struct {
 	storeFirstOwned func(O, O)
 }
 
-// unitRemoveChildContract4EC470 preserves GAME.EXE 004EC470. Each child's
+// clearOwnedObjectLinks implements GAME.EXE 004EC470 (PE32 offset 0xEC470). Each child's
 // next-owned link is cached before its owner and next-owned fields are cleared.
 // The parent's first-owned field is cleared last, including for an empty list.
-func unitRemoveChildContract4EC470[O comparable](parent O, hooks unitRemoveChildHooks4EC470[O]) {
+func clearOwnedObjectLinks[O comparable](parent O, hooks clearOwnedObjectLinksHooks[O]) {
 	var zero O
 	if parent == zero {
 		return

@@ -10,11 +10,11 @@ func TestFinalizeDeletingObjects4E5EC0Empty(t *testing.T) {
 	getCalls := 0
 	setCalls := 0
 	finalizeDeletingObjects_4E5EC0(finalizeDeletingObjects4E5EC0Hooks{
-		deletedList: func() *server.Object {
+		getPendingDeletionHead: func() *server.Object {
 			getCalls++
 			return nil
 		},
-		setDeletedList: func(obj *server.Object) {
+		setPendingDeletionHead: func(obj *server.Object) {
 			setCalls++
 			if obj != nil {
 				t.Fatalf("empty finalize published %p, want nil", obj)
@@ -33,18 +33,18 @@ func TestFinalizeDeletingObjects4E5EC0OrderAndSavedSuccessors(t *testing.T) {
 	first := &server.Object{}
 	second := &server.Object{}
 	third := &server.Object{}
-	first.DeletedNext = second
-	second.DeletedNext = third
+	first.NextPendingDeletion = second
+	second.NextPendingDeletion = third
 
 	head := first
 	setCalls := 0
 	want := []*server.Object{first, second, third}
 	var got []*server.Object
 	finalizeDeletingObjects_4E5EC0(finalizeDeletingObjects4E5EC0Hooks{
-		deletedList: func() *server.Object {
+		getPendingDeletionHead: func() *server.Object {
 			return head
 		},
-		setDeletedList: func(obj *server.Object) {
+		setPendingDeletionHead: func(obj *server.Object) {
 			setCalls++
 			if len(got) != len(want) {
 				t.Fatalf("published deleted list after %d callbacks, want %d", len(got), len(want))
@@ -56,7 +56,7 @@ func TestFinalizeDeletingObjects4E5EC0OrderAndSavedSuccessors(t *testing.T) {
 				t.Fatal("deleted-list head was published before traversal completed")
 			}
 			got = append(got, obj)
-			obj.DeletedNext = nil
+			obj.NextPendingDeletion = nil
 			if obj == first {
 				head = &server.Object{}
 			}
@@ -80,19 +80,19 @@ func TestFinalizeDeletingObjects4E5EC0ReadsSuccessorPerObject(t *testing.T) {
 	second := &server.Object{}
 	originalThird := &server.Object{}
 	replacementThird := &server.Object{}
-	first.DeletedNext = second
-	second.DeletedNext = originalThird
+	first.NextPendingDeletion = second
+	second.NextPendingDeletion = originalThird
 
 	var got []*server.Object
 	finalizeDeletingObjects_4E5EC0(finalizeDeletingObjects4E5EC0Hooks{
-		deletedList: func() *server.Object {
+		getPendingDeletionHead: func() *server.Object {
 			return first
 		},
-		setDeletedList: func(*server.Object) {},
+		setPendingDeletionHead: func(*server.Object) {},
 		finish: func(obj *server.Object) {
 			got = append(got, obj)
 			if obj == first {
-				second.DeletedNext = replacementThird
+				second.NextPendingDeletion = replacementThird
 			}
 		},
 	})
@@ -105,7 +105,7 @@ func TestFinalizeDeletingObjects4E5EC0ReadsSuccessorPerObject(t *testing.T) {
 			t.Fatalf("finish %d = %p, want %p", i, got[i], want[i])
 		}
 	}
-	if originalThird.DeletedNext != nil {
+	if originalThird.NextPendingDeletion != nil {
 		t.Fatal("unvisited original successor was modified")
 	}
 }

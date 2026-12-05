@@ -30,7 +30,7 @@ func (s *serverMap) EachMissileInCirclePtr518170(origin *types.Pointf, radius fl
 	r2 := experienceSpill32TowardZero(objectForceMul53_52DF80(float64(radius), float64(radius)))
 	for y := sy; y <= ey; y++ {
 		for x := sx; x <= ex; x++ {
-			for it := s.bucketByPos[x][y].List; it != nil; it = it.Next {
+			for it := s.bucketByPos[x][y].PositionNodes; it != nil; it = it.Next {
 				obj := it.Object
 				if uint8(obj.ObjClass)&1 == 0 {
 					continue

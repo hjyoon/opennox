@@ -189,7 +189,7 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	if family != "pop" && marker.StateFrame != 142 || family == "pop" && charges == 2 && marker.StateFrame != 0x12345678 {
 		t.Fatalf("marker timer=%#x", marker.StateFrame)
 	}
-	if charges == 1 && (!marker.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != marker) || charges == 2 && marker.Flags().Has(object.FlagDestroyed) {
+	if charges == 1 && (!marker.Flags().Has(object.FlagDestroyed) || s.Objs.PendingDeletionList != marker) || charges == 2 && marker.Flags().Has(object.FlagDestroyed) {
 		t.Fatal("marker delayed deletion mismatch")
 	}
 	for _, p := range []unsafe.Pointer{wake.CObj(), wake.CollideData} {

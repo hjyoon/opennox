@@ -245,7 +245,7 @@ func TestE2EToxicCloudFixtureUsesNormalScriptAndNPCAcceptance(t *testing.T) {
 				for i, lhs := range assignment.Lhs {
 					if field(lhs, "caster") && i < len(assignment.Rhs) {
 						id, ok := assignment.Rhs[i].(*ast.Ident)
-						imaginary = imaginary || ok && id.Name == "nox_xxx_imagCasterUnit_1569664"
+						imaginary = imaginary || ok && id.Name == "scriptSpellCaster_753914"
 					}
 				}
 			}

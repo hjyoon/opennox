@@ -198,7 +198,7 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 		bolt.HorizontalVelocity = types.Pointf{}
 		bolt.MovementForce = types.Pointf{}
 		bolt.FacingDirection = target.FacingDirection
-		a.s.nox_xxx_moveUpdateSpecial_517970(bolt)
+		a.s.reindexObjectAfterMovement_517970(bolt)
 	} else if distance > a.maxFlightDistance {
 		a.breakForOwner(owner, true)
 		return

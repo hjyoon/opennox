@@ -2,8 +2,8 @@ package opennox
 
 import "github.com/opennox/opennox/v1/server"
 
-func unitRemoveChild4EC470(parent *server.Object) {
-	unitRemoveChildContract4EC470(parent, unitRemoveChildHooks4EC470[*server.Object]{
+func clearOwnedObjectLinks_4EC470(parent *server.Object) {
+	clearOwnedObjectLinks(parent, clearOwnedObjectLinksHooks[*server.Object]{
 		loadFirstOwned: func(parent *server.Object) *server.Object {
 			return parent.OwnedFirst
 		},

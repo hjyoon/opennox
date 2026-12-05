@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/opennox/opennox/v1/server"
@@ -80,15 +81,21 @@ func TestDeleteAllObjectsOfType4E5DB0SavesSuccessors(t *testing.T) {
 
 func TestDeleteAllObjectsOfType4E5DB0UsesUnsigned16BitType(t *testing.T) {
 	obj := &server.Object{TypeInd: 0xffff}
-	for _, tc := range []struct {
+	type typeIndexCase struct {
 		name    string
 		typeInd int
 		want    int
-	}{
+	}
+	cases := []typeIndexCase{
 		{name: "exact", typeInd: 0xffff, want: 1},
 		{name: "wider", typeInd: 0x1ffff, want: 0},
 		{name: "negative", typeInd: -1, want: 0},
-	} {
+	}
+	if strconv.IntSize == 64 {
+		wideTypeIndex := uint64(0x1_0000_ffff)
+		cases = append(cases, typeIndexCase{name: "PE32 argument word", typeInd: int(wideTypeIndex), want: 1})
+	}
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			got := 0
 			deleteAllObjectsOfType_4E5DB0(obj, tc.typeInd, func(*server.Object) {

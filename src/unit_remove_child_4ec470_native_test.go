@@ -41,13 +41,13 @@ func TestUnitRemoveChildNative4EC470ClearsWholeOwnedList(t *testing.T) {
 	parent := &server.Object{OwnedFirst: first}
 	first.OwnedNext = second
 
-	unitRemoveChild4EC470(parent)
+	clearOwnedObjectLinks_4EC470(parent)
 	if parent.OwnedFirst != nil || first.ObjOwner != nil || first.OwnedNext != nil || second.ObjOwner != nil || second.OwnedNext != nil {
 		t.Fatalf("links were not cleared: parent=%p first=(%p,%p) second=(%p,%p)",
 			parent.OwnedFirst, first.ObjOwner, first.OwnedNext, second.ObjOwner, second.OwnedNext)
 	}
-	unitRemoveChild4EC470(parent)
-	unitRemoveChild4EC470(nil)
+	clearOwnedObjectLinks_4EC470(parent)
+	clearOwnedObjectLinks_4EC470(nil)
 }
 
 func TestUnitRemoveChildNative4EC470SelfCycle(t *testing.T) {
@@ -56,7 +56,7 @@ func TestUnitRemoveChildNative4EC470SelfCycle(t *testing.T) {
 	parent.OwnedFirst = child
 	child.OwnedNext = child
 
-	unitRemoveChild4EC470(parent)
+	clearOwnedObjectLinks_4EC470(parent)
 	if parent.OwnedFirst != nil || child.ObjOwner != nil || child.OwnedNext != nil {
 		t.Fatalf("self-cycle links = parent %p owner %p next %p", parent.OwnedFirst, child.ObjOwner, child.OwnedNext)
 	}

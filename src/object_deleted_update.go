@@ -3,27 +3,28 @@ package opennox
 import "github.com/opennox/opennox/v1/server"
 
 type deletedObjectsUpdate4E5E20Hooks struct {
-	deletedList         func() *server.Object
-	setDeletedList      func(*server.Object)
-	frame               func() uint32
-	removeFromUpdatable func(*server.Object)
-	finish              func(*server.Object)
+	getPendingDeletionHead func() *server.Object
+	setPendingDeletionHead func(*server.Object)
+	frame                  func() uint32
+	removeFromUpdatable    func(*server.Object)
+	finish                 func(*server.Object)
 }
 
+// GAME.EXE 004E5E20 (PE32 offset 0xE5E20) defers objects marked in this frame.
 func deletedObjectsUpdate_4E5E20(hooks deletedObjectsUpdate4E5E20Hooks) {
-	var list *server.Object
-	for it := hooks.deletedList(); it != nil; {
-		deletedAt := it.DeletedAt
-		frame := hooks.frame()
-		next := it.DeletedNext
-		if deletedAt == frame {
-			it.DeletedNext = list
-			list = it
-			hooks.removeFromUpdatable(it)
+	var retainedHead *server.Object
+	for deletingObject := hooks.getPendingDeletionHead(); deletingObject != nil; {
+		markedFrame := deletingObject.DeletionMarkedFrame
+		currentFrame := hooks.frame()
+		nextDeletion := deletingObject.NextPendingDeletion
+		if markedFrame == currentFrame {
+			deletingObject.NextPendingDeletion = retainedHead
+			retainedHead = deletingObject
+			hooks.removeFromUpdatable(deletingObject)
 		} else {
-			hooks.finish(it)
+			hooks.finish(deletingObject)
 		}
-		it = next
+		deletingObject = nextDeletion
 	}
-	hooks.setDeletedList(list)
+	hooks.setPendingDeletionHead(retainedHead)
 }

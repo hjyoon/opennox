@@ -217,12 +217,12 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 		}
 	}
 	deleted := mode != "boulder-allocation-failure" && !wantFault
-	if unit.Flags().Has(object.FlagDestroyed) != deleted || (deleted && (s.Objs.DeletedList != unit || unit.DeletedAt != 1400)) {
+	if unit.Flags().Has(object.FlagDestroyed) != deleted || (deleted && (s.Objs.PendingDeletionList != unit || unit.DeletionMarkedFrame != 1400)) {
 		t.Fatal("actual delayed delete, including allocation failure contract")
 	}
 	if deleted {
 		binary.LittleEndian.PutUint32(sourceFrame[unsafe.Offsetof(unit.ObjFlags):], uint32(unit.ObjFlags))
-		binary.LittleEndian.PutUint32(sourceFrame[unsafe.Offsetof(unit.DeletedAt):], unit.DeletedAt)
+		binary.LittleEndian.PutUint32(sourceFrame[unsafe.Offsetof(unit.DeletionMarkedFrame):], unit.DeletionMarkedFrame)
 	}
 	if !bytes.Equal(sourceFrame, unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit)))) || !bytes.Equal(parentFrame, unsafe.Slice((*byte)(unsafe.Pointer(parent)), int(unsafe.Sizeof(*parent)))) {
 		t.Fatal("complete actual source/parent native guards outside exact lifecycle writes")
@@ -264,7 +264,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 		for _, o := range created {
 			s.Objs.FreeObject(o)
 		}
-		s.Objs.Pending, s.Objs.DeletedList = nil, nil
+		s.Objs.Pending, s.Objs.PendingDeletionList = nil, nil
 		s.Objs.FreeObject(unit)
 		s.Objs.FreeObject(parent)
 	})

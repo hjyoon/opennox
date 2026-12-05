@@ -64,7 +64,7 @@ func TestStateUpdateNativeStatusAndListServices53DB30(t *testing.T) {
 			h.FPS = func() uint32 { return 30 }
 			h.RemoveFromUpdatable = world.Objs.RemoveFromUpdatable
 			h.DelayedDelete = func(o *server.Object) {
-				if o != source || o.IsUpdatable != 0 || world.Objs.UpdatableList != nil {
+				if o != source || o.InUpdateList != 0 || world.Objs.UpdatableList != nil {
 					t.Fatal("delete before list removal")
 				}
 				deletes++
@@ -96,7 +96,7 @@ func TestStateUpdateNativeStatusAndListServices53DB30(t *testing.T) {
 			if kind == 3 {
 				wantDeletes = 1
 			}
-			if source.IsUpdatable != 0 || world.Objs.UpdatableList != nil || deletes != wantDeletes {
+			if source.InUpdateList != 0 || world.Objs.UpdatableList != nil || deletes != wantDeletes {
 				t.Fatal("final removal/deletion")
 			}
 		})

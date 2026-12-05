@@ -12,9 +12,9 @@ import (
 )
 
 func TestShadowObjectNativeCEntries(t *testing.T) {
-	old := shadowObjects
-	shadowObjects = list.New()
-	t.Cleanup(func() { shadowObjects = old })
+	old := shadowObjectList_75070C
+	shadowObjectList_75070C = list.New()
+	t.Cleanup(func() { shadowObjectList_75070C = old })
 	var objs [4]*server.Object
 	for i := range objs {
 		obj, free := alloc.NewHigh(server.Object{})
@@ -33,10 +33,10 @@ func TestShadowObjectNativeCEntries(t *testing.T) {
 	}
 	order := func(want ...*server.Object) {
 		t.Helper()
-		if shadowObjects.Len() != len(want) {
-			t.Fatalf("shadow list length %d, want %d", shadowObjects.Len(), len(want))
+		if shadowObjectList_75070C.Len() != len(want) {
+			t.Fatalf("shadow list length %d, want %d", shadowObjectList_75070C.Len(), len(want))
 		}
-		link := shadowObjects.Front()
+		link := shadowObjectList_75070C.Front()
 		for i, obj := range want {
 			if got := link.Value; got != obj {
 				t.Fatalf("shadow list member %d = %p, want %p", i, got, obj)
@@ -62,10 +62,11 @@ func TestShadowObjectNativeCEntries(t *testing.T) {
 	check(middle, object.FlagActive|object.FlagShadow, 23, 24)
 	order(last, middle, first)
 	for _, obj := range []*server.Object{middle, first, last} {
+		previousNext, previousPrev := obj.ShadowNextPE32, obj.ShadowPrevPE32
 		if got := removeObjectShadowC(obj); got != unsafe.Pointer(obj) {
 			t.Fatalf("remove returned %p, want %p", got, obj)
 		}
-		check(obj, object.FlagActive, 0, 0)
+		check(obj, object.FlagActive, previousNext, previousPrev)
 		switch obj {
 		case middle:
 			order(last, first)

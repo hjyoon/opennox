@@ -73,7 +73,7 @@ func nox_xxx_allocSpellRelatedArrays_4FC9B0() int32 {
 		},
 		newObjectByTypeID: s.NewObjectByTypeID,
 		storeImaginaryCaster: func(value *server.Object) {
-			nox_xxx_imagCasterUnit_1569664 = value
+			scriptSpellCaster_753914 = value
 		},
 		createObjectAt: func(object, owner *server.Object, pos types.Pointf) {
 			s.CreateObjectAt(object, owner, pos)

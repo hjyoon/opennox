@@ -15,7 +15,7 @@ type unitRemoveChildTestObject4EC470 struct {
 func TestUnitRemoveChildContract4EC470NilAndEmptyParent(t *testing.T) {
 	parent := &unitRemoveChildTestObject4EC470{name: "parent"}
 	events := make([]string, 0, 2)
-	hooks := unitRemoveChildHooks4EC470[*unitRemoveChildTestObject4EC470]{
+	hooks := clearOwnedObjectLinksHooks[*unitRemoveChildTestObject4EC470]{
 		loadFirstOwned: func(obj *unitRemoveChildTestObject4EC470) *unitRemoveChildTestObject4EC470 {
 			events = append(events, "first:"+obj.name)
 			return obj.firstOwned
@@ -36,11 +36,11 @@ func TestUnitRemoveChildContract4EC470NilAndEmptyParent(t *testing.T) {
 		},
 	}
 
-	unitRemoveChildContract4EC470(nil, hooks)
+	clearOwnedObjectLinks(nil, hooks)
 	if len(events) != 0 {
 		t.Fatalf("nil parent events = %v", events)
 	}
-	unitRemoveChildContract4EC470(parent, hooks)
+	clearOwnedObjectLinks(parent, hooks)
 	want := []string{"first:parent", "store-first:parent"}
 	if !reflect.DeepEqual(events, want) {
 		t.Fatalf("empty parent events = %v, want %v", events, want)
@@ -54,7 +54,7 @@ func TestUnitRemoveChildContract4EC470TraversalAndStoreOrder(t *testing.T) {
 	parent := &unitRemoveChildTestObject4EC470{name: "parent", firstOwned: first}
 	first.nextOwned = second
 	events := make([]string, 0, 8)
-	hooks := unitRemoveChildHooks4EC470[*unitRemoveChildTestObject4EC470]{
+	hooks := clearOwnedObjectLinksHooks[*unitRemoveChildTestObject4EC470]{
 		loadFirstOwned: func(obj *unitRemoveChildTestObject4EC470) *unitRemoveChildTestObject4EC470 {
 			events = append(events, "first:"+obj.name)
 			return obj.firstOwned
@@ -77,7 +77,7 @@ func TestUnitRemoveChildContract4EC470TraversalAndStoreOrder(t *testing.T) {
 		},
 	}
 
-	unitRemoveChildContract4EC470(parent, hooks)
+	clearOwnedObjectLinks(parent, hooks)
 	want := []string{
 		"first:parent",
 		"next:first", "store-owner:first", "store-next:first",
@@ -99,7 +99,7 @@ func TestUnitRemoveChildContract4EC470CachesNextBeforeStores(t *testing.T) {
 	first := &unitRemoveChildTestObject4EC470{name: "first", nextOwned: cached}
 	parent := &unitRemoveChildTestObject4EC470{name: "parent", firstOwned: first}
 	visited := make([]string, 0, 2)
-	hooks := unitRemoveChildHooks4EC470[*unitRemoveChildTestObject4EC470]{
+	hooks := clearOwnedObjectLinksHooks[*unitRemoveChildTestObject4EC470]{
 		loadFirstOwned: func(obj *unitRemoveChildTestObject4EC470) *unitRemoveChildTestObject4EC470 {
 			return obj.firstOwned
 		},
@@ -121,7 +121,7 @@ func TestUnitRemoveChildContract4EC470CachesNextBeforeStores(t *testing.T) {
 		},
 	}
 
-	unitRemoveChildContract4EC470(parent, hooks)
+	clearOwnedObjectLinks(parent, hooks)
 	if want := []string{"first", "cached"}; !reflect.DeepEqual(visited, want) {
 		t.Fatalf("visited = %v, want cached successor %v", visited, want)
 	}
@@ -137,7 +137,7 @@ func TestUnitRemoveChildContract4EC470SelfCycleRevisitsClearedNode(t *testing.T)
 	nextLoads := 0
 	ownerStores := 0
 	nextStores := 0
-	hooks := unitRemoveChildHooks4EC470[*unitRemoveChildTestObject4EC470]{
+	hooks := clearOwnedObjectLinksHooks[*unitRemoveChildTestObject4EC470]{
 		loadFirstOwned: func(obj *unitRemoveChildTestObject4EC470) *unitRemoveChildTestObject4EC470 {
 			return obj.firstOwned
 		},
@@ -158,7 +158,7 @@ func TestUnitRemoveChildContract4EC470SelfCycleRevisitsClearedNode(t *testing.T)
 		},
 	}
 
-	unitRemoveChildContract4EC470(parent, hooks)
+	clearOwnedObjectLinks(parent, hooks)
 	if nextLoads != 2 || ownerStores != 2 || nextStores != 2 {
 		t.Fatalf("self-cycle counts = next loads %d, owner stores %d, next stores %d", nextLoads, ownerStores, nextStores)
 	}

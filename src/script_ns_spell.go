@@ -33,8 +33,8 @@ func (s noxScriptNS) CastSpellLvl(name nsp.Spell, lvl int, source, target ns4.Po
 	}
 	targPos := target.Pos()
 	if src == nil {
-		asObjectS(nox_xxx_imagCasterUnit_1569664).SetPos(source.Pos())
-		src = nox_xxx_imagCasterUnit_1569664
+		asObjectS(scriptSpellCaster_753914).SetPos(source.Pos())
+		src = scriptSpellCaster_753914
 	}
 	src.FacingDirection = server.DirFromVec(targPos.Sub(src.Pos()))
 	// TODO: pass spell level

@@ -44,14 +44,14 @@ func TestOpenUpdate53DBB0PriorityAndRemoval(t *testing.T) {
 	obj := &Object{ObjClass: object.ClassImmobile, ObjFlags: 0x8000, XStatusFlags: 0x106}
 	s.Objs.AddToUpdatable(obj)
 	s.OpenUpdate53DBB0(obj)
-	if obj.XStatusFlags != 0x104 || obj.IsUpdatable != 1 {
-		t.Fatalf("priority state = (%#x, %d), want (0x104, 1)", obj.XStatusFlags, obj.IsUpdatable)
+	if obj.XStatusFlags != 0x104 || obj.InUpdateList != 1 {
+		t.Fatalf("priority state = (%#x, %d), want (0x104, 1)", obj.XStatusFlags, obj.InUpdateList)
 	}
 
 	obj.XStatusFlags = 0x108
 	s.OpenUpdate53DBB0(obj)
-	if obj.IsUpdatable != 0 || s.Objs.UpdatableList != nil {
-		t.Fatalf("finished object remained updatable: %d/%p", obj.IsUpdatable, s.Objs.UpdatableList)
+	if obj.InUpdateList != 0 || s.Objs.UpdatableList != nil {
+		t.Fatalf("finished object remained updatable: %d/%p", obj.InUpdateList, s.Objs.UpdatableList)
 	}
 	s.OpenUpdate53DBB0(nil)
 }

@@ -165,7 +165,7 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 				}
 				carry := math.Float32frombits(itemUD.DurabilityCarryBits)
 				carryOK := math.Abs(float64(carry-tc.wantItemCarry)) < 1e-6 || (math.IsNaN(float64(carry)) && math.IsNaN(float64(tc.wantItemCarry)))
-				if hp.Cur != wantHP || itemHP.Cur != tc.wantArmor || !carryOK || math.Abs(float64(hpCarry-tc.wantHPCarry)) > 1e-6 || marker != 1 || markerType != 777 || target.InvFirstItem != item || item.InvHolder != target || s.Objs.DeletedList != nil {
+				if hp.Cur != wantHP || itemHP.Cur != tc.wantArmor || !carryOK || math.Abs(float64(hpCarry-tc.wantHPCarry)) > 1e-6 || marker != 1 || markerType != 777 || target.InvFirstItem != item || item.InvHolder != target || s.Objs.PendingDeletionList != nil {
 					t.Fatalf("HP=%d armor=%d carry=%g/%g marker=%d/%d, want HP=%d armor=%d", hp.Cur, itemHP.Cur, hpCarry, carry, marker, markerType, wantHP, tc.wantArmor)
 				}
 				if tc.god && playerTarget {

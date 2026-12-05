@@ -4,15 +4,14 @@ import "github.com/opennox/opennox/v1/server"
 
 type deletedObjectVisit4E5F00 func(*server.Object, int32) int32
 
-// visitDeletedObjects_4E5F00 calls visit for objects not marked in the
-// current frame. The successor is intentionally read after the callback.
-func visitDeletedObjects_4E5F00(first *server.Object, frame func() uint32, visit deletedObjectVisit4E5F00, arg int32) {
-	for it := first; it != nil; {
-		deletedAt := it.DeletedAt
+// GAME.EXE 004E5F00 (PE32 offset 0xE5F00) visits objects marked in other frames.
+// The successor is read after the visitor returns.
+func visitDeletedObjects_4E5F00(deletionHead *server.Object, frame func() uint32, visit deletedObjectVisit4E5F00, visitorArg int32) {
+	for deletingObject := deletionHead; deletingObject != nil; deletingObject = deletingObject.NextPendingDeletion {
+		markedFrame := deletingObject.DeletionMarkedFrame
 		currentFrame := frame()
-		if deletedAt != currentFrame {
-			visit(it, arg)
+		if markedFrame != currentFrame {
+			visit(deletingObject, visitorArg)
 		}
-		it = it.DeletedNext
 	}
 }

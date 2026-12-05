@@ -94,6 +94,6 @@ func (s *Server) updateMissilesAndCommitMovement_51B3C8() {
 		missile.PreviousPosition = previousPosition
 		missile.WorldPosition = missile.NextPosition
 		missile.MovementForce = types.Pointf{}
-		s.nox_xxx_moveUpdateSpecial_517970(missile)
+		s.reindexObjectAfterMovement_517970(missile)
 	}
 }

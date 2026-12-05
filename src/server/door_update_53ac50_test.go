@@ -27,8 +27,8 @@ func TestDoorUpdate53AC50SoundsAndStatus(t *testing.T) {
 	arriving := &Object{ObjClass: object.ClassDoor, ObjSubClass: 1, UpdateData: unsafe.Pointer(arrivingData)}
 	s.Objs.AddToUpdatable(arriving)
 	s.DoorUpdate53AC50(arriving, DoorUpdateRuntime53AC50{AudioEvent: func(id uint32, _ *Object) { gotSound = id }})
-	if gotSound != 248 || arrivingData.SyncedDirection != 4 || arriving.IsUpdatable != 0 {
-		t.Fatalf("arriving = sound %d, sync %d, updatable %d", gotSound, arrivingData.SyncedDirection, arriving.IsUpdatable)
+	if gotSound != 248 || arrivingData.SyncedDirection != 4 || arriving.InUpdateList != 0 {
+		t.Fatalf("arriving = sound %d, sync %d, updatable %d", gotSound, arrivingData.SyncedDirection, arriving.InUpdateList)
 	}
 
 	gotSound = 0

@@ -13,13 +13,13 @@ func TestDelayedDeleteObject4E5CC0Guards(t *testing.T) {
 
 	oldNext := &server.Object{}
 	obj := &server.Object{
-		ObjFlags:    object.FlagActive | object.FlagDestroyed,
-		DeletedNext: oldNext,
-		DeletedAt:   0x89ABCDEF,
+		ObjFlags:            object.FlagActive | object.FlagDestroyed,
+		NextPendingDeletion: oldNext,
+		DeletionMarkedFrame: 0x89ABCDEF,
 	}
 	delayedDeleteObject_4E5CC0(obj, delayedDeleteObject4E5CC0Hooks{})
-	if obj.ObjFlags != object.FlagActive|object.FlagDestroyed || obj.DeletedNext != oldNext ||
-		obj.DeletedAt != 0x89ABCDEF {
+	if obj.ObjFlags != object.FlagActive|object.FlagDestroyed || obj.NextPendingDeletion != oldNext ||
+		obj.DeletionMarkedFrame != 0x89ABCDEF {
 		t.Fatal("nil or already-destroyed guard changed object state")
 	}
 }
@@ -36,15 +36,15 @@ func TestDelayedDeleteObject4E5CC0MatchesGAMEEXEOrder(t *testing.T) {
 	oldHead := &server.Object{}
 	staleNext := &server.Object{}
 	obj := &server.Object{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: object.SubClass(object.MonsterMigrate),
-		ObjFlags:    object.FlagActive,
-		NetCode:     netCode,
-		InvHolder:   holder,
-		ObjOwner:    oldOwner,
-		DeletedNext: staleNext,
-		DeletedAt:   initialDeletedAt,
-		TeamVal:     server.ObjectTeam{ID: server.TeamID(3)},
+		ObjClass:            object.ClassMonster,
+		ObjSubClass:         object.SubClass(object.MonsterMigrate),
+		ObjFlags:            object.FlagActive,
+		NetCode:             netCode,
+		InvHolder:           holder,
+		ObjOwner:            oldOwner,
+		NextPendingDeletion: staleNext,
+		DeletionMarkedFrame: initialDeletedAt,
+		TeamVal:             server.ObjectTeam{ID: server.TeamID(3)},
 	}
 	listHead := oldHead
 	var events []string
@@ -86,36 +86,36 @@ func TestDelayedDeleteObject4E5CC0MatchesGAMEEXEOrder(t *testing.T) {
 			}
 			obj.ObjClass = object.ClassPlayer
 		},
-		deletePlayer: func(gotObj *server.Object) {
+		removePlayerVotes: func(gotObj *server.Object) {
 			events = append(events, "player")
 			if gotObj != obj {
 				t.Fatal("player cleanup received wrong object")
 			}
 		},
-		deletedList: func() *server.Object {
+		getPendingDeletionHead: func() *server.Object {
 			events = append(events, "deleted-list")
-			if !obj.Flags().Has(object.FlagDestroyed) || obj.DeletedNext != staleNext {
+			if !obj.Flags().Has(object.FlagDestroyed) || obj.NextPendingDeletion != staleNext {
 				t.Fatal("deleted-list head was read at the wrong mutation point")
 			}
 			return listHead
 		},
 		frame: func() uint32 {
 			events = append(events, "frame")
-			if listHead != oldHead || obj.DeletedNext != oldHead || obj.DeletedAt != initialDeletedAt {
+			if listHead != oldHead || obj.NextPendingDeletion != oldHead || obj.DeletionMarkedFrame != initialDeletedAt {
 				t.Fatal("frame was read at the wrong list mutation point")
 			}
 			return frame
 		},
-		setDeletedList: func(gotObj *server.Object) {
+		setPendingDeletionHead: func(gotObj *server.Object) {
 			events = append(events, "set-deleted-list")
-			if gotObj != obj || listHead != oldHead || obj.DeletedAt != initialDeletedAt {
+			if gotObj != obj || listHead != oldHead || obj.DeletionMarkedFrame != initialDeletedAt {
 				t.Fatal("deleted-list head was written at the wrong mutation point")
 			}
 			listHead = gotObj
 		},
 		changeTeam: func(team *server.ObjectTeam, gotNetCode uint32) {
 			events = append(events, "team")
-			if team != obj.TeamPtr() || gotNetCode != netCode || listHead != obj || obj.DeletedAt != frame {
+			if team != obj.TeamPtr() || gotNetCode != netCode || listHead != obj || obj.DeletionMarkedFrame != frame {
 				t.Fatal("team change received wrong final deletion state")
 			}
 		},
@@ -129,8 +129,8 @@ func TestDelayedDeleteObject4E5CC0MatchesGAMEEXEOrder(t *testing.T) {
 	if fmt.Sprint(events) != fmt.Sprint(wantEvents) {
 		t.Fatalf("events: got %v, want %v", events, wantEvents)
 	}
-	if obj.ObjFlags != object.FlagActive|object.FlagDestroyed || obj.DeletedNext != oldHead ||
-		obj.DeletedAt != frame || listHead != obj || obj.ObjOwner != newOwner {
+	if obj.ObjFlags != object.FlagActive|object.FlagDestroyed || obj.NextPendingDeletion != oldHead ||
+		obj.DeletionMarkedFrame != frame || listHead != obj || obj.ObjOwner != newOwner {
 		t.Fatal("final delayed-delete state does not match GAME.EXE")
 	}
 
@@ -214,10 +214,10 @@ func TestDelayedDeleteObject4E5CC0ShortCircuits(t *testing.T) {
 				questDeleteMonster: func(_ *server.Object) {
 					events = append(events, "quest-monster")
 				},
-				deletePlayer: func(_ *server.Object) {
+				removePlayerVotes: func(_ *server.Object) {
 					events = append(events, "player")
 				},
-				deletedList: func() *server.Object {
+				getPendingDeletionHead: func() *server.Object {
 					events = append(events, "deleted-list")
 					return nil
 				},
@@ -225,7 +225,7 @@ func TestDelayedDeleteObject4E5CC0ShortCircuits(t *testing.T) {
 					events = append(events, "frame")
 					return 1
 				},
-				setDeletedList: func(_ *server.Object) {
+				setPendingDeletionHead: func(_ *server.Object) {
 					events = append(events, "set-deleted-list")
 				},
 				changeTeam: func(_ *server.ObjectTeam, _ uint32) {

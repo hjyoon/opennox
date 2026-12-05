@@ -14,7 +14,7 @@ func TestVisitDeletedObjects4E5F00Empty(t *testing.T) {
 }
 
 func TestVisitDeletedObjects4E5F00CurrentFrameDoesNotCallNilVisitor(t *testing.T) {
-	obj := &server.Object{DeletedAt: 42}
+	obj := &server.Object{DeletionMarkedFrame: 42}
 	frameCalls := 0
 	visitDeletedObjects_4E5F00(obj, func() uint32 {
 		frameCalls++
@@ -30,13 +30,13 @@ func TestVisitDeletedObjects4E5F00OrderFilterAndArgument(t *testing.T) {
 		frame = 100
 		arg   = int32(-0x1234567)
 	)
-	first := &server.Object{DeletedAt: frame}
-	second := &server.Object{DeletedAt: frame - 1}
-	third := &server.Object{DeletedAt: frame}
-	fourth := &server.Object{DeletedAt: frame + 1}
-	first.DeletedNext = second
-	second.DeletedNext = third
-	third.DeletedNext = fourth
+	first := &server.Object{DeletionMarkedFrame: frame}
+	second := &server.Object{DeletionMarkedFrame: frame - 1}
+	third := &server.Object{DeletionMarkedFrame: frame}
+	fourth := &server.Object{DeletionMarkedFrame: frame + 1}
+	first.NextPendingDeletion = second
+	second.NextPendingDeletion = third
+	third.NextPendingDeletion = fourth
 
 	frameCalls := 0
 	want := []*server.Object{second, fourth}
@@ -66,26 +66,26 @@ func TestVisitDeletedObjects4E5F00OrderFilterAndArgument(t *testing.T) {
 
 func TestVisitDeletedObjects4E5F00ReadOrder(t *testing.T) {
 	const frame = 7
-	first := &server.Object{DeletedAt: frame}
-	originalNext := &server.Object{DeletedAt: frame - 1}
-	replacementNext := &server.Object{DeletedAt: frame - 1}
-	final := &server.Object{DeletedAt: frame - 1}
-	first.DeletedNext = originalNext
-	replacementNext.DeletedNext = originalNext
+	first := &server.Object{DeletionMarkedFrame: frame}
+	originalNext := &server.Object{DeletionMarkedFrame: frame - 1}
+	replacementNext := &server.Object{DeletionMarkedFrame: frame - 1}
+	final := &server.Object{DeletionMarkedFrame: frame - 1}
+	first.NextPendingDeletion = originalNext
+	replacementNext.NextPendingDeletion = originalNext
 
 	frameCalls := 0
 	var got []*server.Object
 	visitDeletedObjects_4E5F00(first, func() uint32 {
 		frameCalls++
 		if frameCalls == 1 {
-			first.DeletedAt = frame + 1
-			first.DeletedNext = replacementNext
+			first.DeletionMarkedFrame = frame + 1
+			first.NextPendingDeletion = replacementNext
 		}
 		return frame
 	}, func(obj *server.Object, _ int32) int32 {
 		got = append(got, obj)
 		if obj == replacementNext {
-			replacementNext.DeletedNext = final
+			replacementNext.NextPendingDeletion = final
 		}
 		return -1
 	}, 0)

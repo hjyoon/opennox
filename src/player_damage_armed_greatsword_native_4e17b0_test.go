@@ -186,7 +186,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 							t.Fatalf("ordinary type-7 control hit=%d result=%t HP=%d durability=%d state=%d", hit, result, hp.Cur, ihp.Cur, pu.State)
 						}
 						if pu.DamageCarryBits != math.Float32bits(.25) || pu.LastHitKind != 1 || pu.LastHitCode != 1174 || item.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
-							item.InvHolder != v || v.InvFirstItem != item || s.Objs.DeletedList != nil {
+							item.InvHolder != v || v.InvFirstItem != item || s.Objs.PendingDeletionList != nil {
 							t.Fatal("nonlethal registered damage changed carry/inventory/deletion")
 						}
 						hpSteps[hit-1], wearSteps[hit-1] = hp.Cur, ihp.Cur

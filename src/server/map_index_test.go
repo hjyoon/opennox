@@ -60,20 +60,20 @@ func TestMapIndexLargeObjectParts(t *testing.T) {
 	m.AddObjectToIndex(obj)
 
 	state := m.objectIndex[obj]
-	if state == nil || state.Cur != uint32(len(state.Parts)) {
-		t.Fatalf("part count = %v, want %d", state, len(state.Parts))
+	if state == nil || state.OverlapCount != uint32(len(state.OverlapNodes)) {
+		t.Fatalf("part count = %v, want %d", state, len(state.OverlapNodes))
 	}
 	// Original 00517640 under the game's PC53/ToZero startup mode.
 	want := []image.Point{{X: 1, Y: 1}, {X: 2, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2}}
 	for i, p := range want {
-		if got := image.Pt(int(state.Parts[i].X), int(state.Parts[i].Y)); got != p {
+		if got := image.Pt(int(state.OverlapNodes[i].X), int(state.OverlapNodes[i].Y)); got != p {
 			t.Fatalf("part %d = %v, want %v", i, got, p)
 		}
 	}
 
 	m.RemoveObjectFromIndex(obj)
-	if state.Cur != 0 {
-		t.Fatalf("part count after removal = %d, want 0", state.Cur)
+	if state.OverlapCount != 0 {
+		t.Fatalf("part count after removal = %d, want 0", state.OverlapCount)
 	}
 	for pos, bucket := range m.DebugIndex() {
 		if len(bucket.List) != 0 || len(bucket.Parts) != 0 {

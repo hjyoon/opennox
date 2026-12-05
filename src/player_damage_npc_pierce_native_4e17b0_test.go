@@ -159,7 +159,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 					}
 					beforeSource, beforeSourcePlayerUD, beforeSourcePlayer := *source, *sourcePlayerUD, *sourcePlayer
 					beforeArrow, beforeAction, beforeBuffs := *arrow, ud.AIStack[0], target.Buffs
-					beforeDeleted := s.Objs.DeletedList
+					beforeDeleted := s.Objs.PendingDeletionList
 					for hit, carry := range []float32{0.25, 0.5, 0.75} {
 						if !target.CallDamage(source, arrow, 3, object.DamageImpale) {
 							t.Fatalf("registered hit %d rejected", hit)
@@ -172,8 +172,8 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 						wantInventory, wantHolder, wantDeleted := item, target, beforeDeleted
 						if wantArmor == 0 {
 							wantInventory, wantHolder, wantDeleted = nil, nil, item
-							if !item.Flags().Has(object.FlagDestroyed) || item.Flags().Has(object.FlagEquipped) || item.DeletedNext != beforeDeleted || item.DeletedAt != 1400 {
-								t.Fatalf("broken armor flags=%x deleted=%d/%p, want frame 1400/previous head %p", item.ObjFlags, item.DeletedAt, item.DeletedNext, beforeDeleted)
+							if !item.Flags().Has(object.FlagDestroyed) || item.Flags().Has(object.FlagEquipped) || item.NextPendingDeletion != beforeDeleted || item.DeletionMarkedFrame != 1400 {
+								t.Fatalf("broken armor flags=%x deleted=%d/%p, want frame 1400/previous head %p", item.ObjFlags, item.DeletionMarkedFrame, item.NextPendingDeletion, beforeDeleted)
 							}
 						}
 						if npcHP.Cur != wantHP || itemHP.Cur != wantArmor || ud.DamageCarryBits != math.Float32bits(carry) || itemUD.DurabilityCarryBits != 0 ||
@@ -181,7 +181,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 							target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos || target.PendingSyncMask != math.MaxUint32 ||
 							item.DamageSource != arrow || item.DamageType != 3 || item.DamageFrame != 1400 || (!playerSource && sourceUD.PendingHitFrame != 1400) ||
 							(playerSource && (*source != beforeSource || *sourcePlayerUD != beforeSourcePlayerUD || *sourcePlayer != beforeSourcePlayer)) ||
-							*arrow != beforeArrow || ud.AIStack[0] != beforeAction || target.Buffs != beforeBuffs || target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || target.ObjOwner != owner || owner.OwnedFirst != target || ownerReports != hit+1 || s.Objs.DeletedList != wantDeleted {
+							*arrow != beforeArrow || ud.AIStack[0] != beforeAction || target.Buffs != beforeBuffs || target.InvFirstItem != wantInventory || item.InvHolder != wantHolder || target.ObjOwner != owner || owner.OwnedFirst != target || ownerReports != hit+1 || s.Objs.PendingDeletionList != wantDeleted {
 							t.Fatalf("hit=%d HP=%d armor=%d carry=%g NPC marker=%d/%d item source=%p", hit, npcHP.Cur, itemHP.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode, item.DamageSource)
 						}
 					}

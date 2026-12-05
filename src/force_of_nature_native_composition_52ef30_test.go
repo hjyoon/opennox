@@ -185,14 +185,14 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	}
 	if mode == "cancel-charge" {
 		ccall.CallVoidPtr(legacy.SpellForceOfNatureDestroyPointer_52F1D0(), r.C())
-		if s.spells.duration.forceOfNatureCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != charge || !bytes.Equal(raw(f), raw(&expected)) {
+		if s.spells.duration.forceOfNatureCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || s.Objs.PendingDeletionList != charge || !bytes.Equal(raw(f), raw(&expected)) {
 			t.Fatal("real C cancellation/deletion/sidecar cleanup")
 		}
 		t.Logf("C cancel record=%p charge=%p real deletion and native canaries verified", r, charge)
 		return
 	}
 	s.SetFrame(113)
-	if got := ccall.CallIntPtr(legacy.SpellForceOfNatureUpdatePointer_52EFD0(), r.C()); got != 0 || s.spells.duration.forceOfNatureCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || s.Objs.DeletedList != charge {
+	if got := ccall.CallIntPtr(legacy.SpellForceOfNatureUpdatePointer_52EFD0(), r.C()); got != 0 || s.spells.duration.forceOfNatureCharges[r] != nil || !charge.Flags().Has(object.FlagDestroyed) || s.Objs.PendingDeletionList != charge {
 		t.Fatal("real seven-frame charge retirement")
 	}
 	launch := fixture.Cases[launchIndex]

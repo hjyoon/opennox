@@ -64,7 +64,7 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 							unit.HealthData, unit.UpdateData = health, unsafe.Pointer(update)
 							unit.Buffs, unit.BuffsDur[3], unit.BuffsPower[3] = 1<<3, 77, 8
 							s.Objs.List = unit
-							t.Cleanup(func() { s.Objs.List, s.Objs.DeletedList = nil, nil })
+							t.Cleanup(func() { s.Objs.List, s.Objs.PendingDeletionList = nil, nil })
 							for _, ptr := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update), unsafe.Pointer(health)} {
 								if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
 									t.Fatal("monster death fixture is not above 4 GiB")
@@ -73,14 +73,14 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 							initialUnit, initialUpdate, initialHealth := *unit, *update, *health
 							reset := func() {
 								*unit, *update, *health = initialUnit, initialUpdate, initialHealth
-								s.Objs.List, s.Objs.DeletedList = unit, nil
+								s.Objs.List, s.Objs.PendingDeletionList = unit, nil
 								s.Audio.Reset()
 								s.AI.StackChanged = false
 							}
 							// Actual registered native lethal damage is the independent
 							// lifecycle control, including its whole-record side effects.
 							legacy.ApplyDirectDamage_4EE5E0(unit, int(initialHealth.Cur))
-							if health.Cur != 0 || !unit.Flags().Has(object.FlagDead) || s.Objs.DeletedList != nil {
+							if health.Cur != 0 || !unit.Flags().Has(object.FlagDead) || s.Objs.PendingDeletionList != nil {
 								t.Fatal("native lethal control did not enter monster death")
 							}
 							if !dead && (update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_DEAD ||
@@ -97,7 +97,7 @@ func TestObjectSetHealthZeroNativeMonsterLifecycle(t *testing.T) {
 								if !bytes.Equal(wantedUnit, scriptNSRoamFlagBytes515C80(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 									!bytes.Equal(wantedUpdate, scriptNSRoamFlagBytes515C80(unsafe.Pointer(update), unsafe.Sizeof(*update))) ||
 									*health != wantedHealth || s.AI.StackChanged != wantedStack ||
-									s.Objs.List != unit || s.Objs.DeletedList != nil || s.Frame() != 37 ||
+									s.Objs.List != unit || s.Objs.PendingDeletionList != nil || s.Frame() != 37 ||
 									noxflags.HasEngine(noxflags.EngineGodMode) != god {
 									t.Errorf("%s differs from actual native monster death: HP=%d dead=%t stack=%v", label, health.Cur, unit.Flags().Has(object.FlagDead), update.GetAIStack())
 								}

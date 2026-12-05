@@ -12,14 +12,13 @@ type objectDeleteFinish4E5E80Hooks struct {
 	free            func(*server.Object)
 }
 
-// objectDeleteFinish_4E5E80 preserves the original teardown sequence. Each
-// callback may invalidate relationships used by the callbacks that follow it.
-func objectDeleteFinish_4E5E80(obj *server.Object, hooks objectDeleteFinish4E5E80Hooks) {
-	hooks.transferSlaves(obj)
-	hooks.clearOwner(obj)
-	hooks.clearActivators(obj)
-	hooks.decay(obj)
-	hooks.dropAllItems(obj)
-	hooks.finalize(obj)
-	hooks.free(obj)
+// GAME.EXE 004E5E80 (PE32 offset 0xE5E80) tears down an object before freeing it.
+func objectDeleteFinish_4E5E80(deletingObject *server.Object, hooks objectDeleteFinish4E5E80Hooks) {
+	hooks.transferSlaves(deletingObject)
+	hooks.clearOwner(deletingObject)
+	hooks.clearActivators(deletingObject)
+	hooks.decay(deletingObject)
+	hooks.dropAllItems(deletingObject)
+	hooks.finalize(deletingObject)
+	hooks.free(deletingObject)
 }

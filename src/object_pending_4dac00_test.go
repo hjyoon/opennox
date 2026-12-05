@@ -101,7 +101,7 @@ func TestObjectsAddPendingUpdatesAndVisibility4DAC00(t *testing.T) {
 			if listHead != pendingObject {
 				t.Fatal("object was not published in its world list")
 			}
-			if got := world.Objs.UpdatableList == pendingObject && pendingObject.IsUpdatable != 0; got != tt.updatable {
+			if got := world.Objs.UpdatableList == pendingObject && pendingObject.InUpdateList != 0; got != tt.updatable {
 				t.Errorf("initial update registration = %t, want %t", got, tt.updatable)
 			}
 

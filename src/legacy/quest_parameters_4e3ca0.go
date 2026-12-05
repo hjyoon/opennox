@@ -85,8 +85,8 @@ func Nox_game_getQuestStage_4E3CC0() int {
 	return int(questStageNative4E3CC0())
 }
 
-func Nox_game_setQuestStage_4E3CD0(a1 int) {
-	setQuestStageNative4E3CD0(int32(a1))
+func Nox_game_setQuestStage_4E3CD0(stage int) {
+	setQuestStageNative4E3CD0(int32(stage))
 }
 
 func RecalculateQuestDifficulty_4E3D50() {

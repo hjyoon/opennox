@@ -281,8 +281,8 @@ func exitCollideNative4E9090(
 				NextStageThreshold: deps.nextStageThreshold,
 			})
 		},
-		audio: func(id uint32, obj *Object, a3, a4 int32) {
-			s.Audio.EventObj(sound.ID(id), obj, int(a3), uint32(a4))
+		audio: func(soundID uint32, source *Object, kind, code int32) {
+			s.Audio.EventObj(sound.ID(soundID), source, int(kind), uint32(code))
 		},
 		exitCountdown: func() int32 {
 			return s.QuestExitCountdown4E8E60(deps.countdown)

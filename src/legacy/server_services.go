@@ -38,7 +38,7 @@ type Server interface {
 	TeamsRemoveActive(notifyReset bool) int
 	TeamRemove(t *server.Team, netUpd bool)
 	DelayedDelete(obj *server.Object)
-	PublishStagedMapGroups_504720(a1, a2 uint32) int32
+	PublishStagedMapGroups_504720(deltaX, deltaY uint32) int32
 	ApplyForce(obj *server.Object, vec types.Pointf, force float64)
 	PlayerSpell(u *server.Object)
 	PlayerIncrementElimDeath4D8D40(obj *server.Object)
@@ -104,7 +104,7 @@ type Server interface {
 	ClearQuestShopSessionNative510E20(playerIndex int) bool
 	DamageWallsInArea_534FC0(rect image.Rectangle, pos types.Pointf, rad float32, dmg int, dtyp object.DamageType, who *server.Object) bool
 	DamageWallAt_534BC0(gx, gy int, dmg int, dtyp object.DamageType, who *server.Object) int
-	SendWallAndDoorState_4DF1E0(a1 int)
+	SendWallAndDoorState_4DF1E0(recipient int)
 }
 
 var (

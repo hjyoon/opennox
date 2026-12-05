@@ -81,8 +81,8 @@ func init() {
 	legacy.Nox_xxx_moveUpdateSpecial_517970 = func(obj *server.Object) {
 		noxServer.nox_xxx_moveUpdateSpecial_517970(obj)
 	}
-	legacy.Nox_xxx_unitMove_4E7010 = func(a1 *server.Object, pos types.Pointf) {
-		asObjectS(a1).SetPos(pos)
+	legacy.Nox_xxx_unitMove_4E7010 = func(unit *server.Object, position types.Pointf) {
+		asObjectS(unit).SetPos(position)
 	}
 	legacy.Nox_mapToGameFlags = mapTypeFlagsToGameFlags_4CFF50
 	legacy.MatchTimerExpired_40A1A0 = matchTimerExpired_40A1A0
@@ -346,11 +346,11 @@ func init() {
 	legacy.ApplyMagicWallDirections_5004F0 = func() {
 		noxServer.spells.walls.applyMagicWallDirections_5004F0()
 	}
-	legacy.ClearMagicWallRecipientBits_4FF990 = func(a1 uint32) {
-		noxServer.spells.walls.clearMagicWallRecipientBits_4FF990(a1)
+	legacy.ClearMagicWallRecipientBits_4FF990 = func(recipientMask uint32) {
+		noxServer.spells.walls.clearMagicWallRecipientBits_4FF990(recipientMask)
 	}
-	legacy.TransferMagicWallSave_5000B0 = func(a1 *server.Object) int {
-		return noxServer.spells.walls.transferMagicWallSave_5000B0(cryptfile.Global(), a1)
+	legacy.TransferMagicWallSave_5000B0 = func(playerUnit *server.Object) int {
+		return noxServer.spells.walls.transferMagicWallSave_5000B0(cryptfile.Global(), playerUnit)
 	}
 	legacy.Nox_xxx_monsterCreateFn_54C480 = nox_xxx_monsterCreateFn_54C480
 	legacy.SetOptionsButtonEnabled_4A1A40 = setOptionsButtonEnabled_4A1A40
@@ -372,8 +372,8 @@ func init() {
 	legacy.Nox_thing_npc_draw = func(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return noxClient.DrawNPC(vp, dr)
 	}
-	legacy.Nox_xxx_mapSwitchLevel_4D12E0 = func(a1 bool) {
-		noxServer.nox_xxx_mapSwitchLevel_4D12E0(a1)
+	legacy.Nox_xxx_mapSwitchLevel_4D12E0 = func(preservePlayerState bool) {
+		noxServer.nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState)
 	}
 	legacy.NewButtonOrCheckbox = func(parent *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData) *gui.Window {
 		return gui.NewButtonOrCheckboxRaw(noxClient.GUI, parent, status, px, py, w, h, draw)

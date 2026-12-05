@@ -25,10 +25,10 @@ func nox_server_questNextStageThreshold_4D74F0(lvl C.int) C.int {
 func sub_4D6F30() int32 { return int32(SoloQuestSelectionWord_4D6F30()) }
 
 //export sub_4D6000
-func sub_4D6000(a1 *nox_object_t) C.int {
-	obj := asObjectS(a1)
-	ResetQuestPlayerStats_4D6000(obj)
-	return C.int(bool2int(obj != nil))
+func sub_4D6000(playerUnit *nox_object_t) C.int {
+	unit := asObjectS(playerUnit)
+	ResetQuestPlayerStats_4D6000(unit)
+	return C.int(bool2int(unit != nil))
 }
 
 //export sub_4D60B0

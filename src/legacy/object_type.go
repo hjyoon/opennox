@@ -66,8 +66,8 @@ func nox_xxx_objectGetInitDataSize_4E4C50(cobj *nox_object_t) C.uint32_t {
 }
 
 //export sub_4F40A0
-func sub_4F40A0(a1 *nox_object_t) C.int8_t {
-	return C.int8_t(GetServer().S().ObjectNeedsExtendedMapData_4F40A0(asObjectS(a1)))
+func sub_4F40A0(object *nox_object_t) C.int8_t {
+	return C.int8_t(GetServer().S().ObjectNeedsExtendedMapData_4F40A0(asObjectS(object)))
 }
 
 //export nox_xxx_objectHasSyncData_4E4C90
@@ -154,6 +154,6 @@ func sub_415EC0(thingID *C.char) int32 {
 	return int32(armorType.Ind())
 }
 
-func Nox_call_objectType_new_go(a1 unsafe.Pointer, a2 *server.Object) {
-	callObjectTypeConstructor(a1, asObjectC(a2))
+func Nox_call_objectType_new_go(constructor unsafe.Pointer, object *server.Object) {
+	callObjectTypeConstructor(constructor, asObjectC(object))
 }

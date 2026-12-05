@@ -11,8 +11,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s *Server) playerLeaveObserver_4E6AA0(pl *server.Player) {
-	playerLeaveObserver_4E6AA0(pl, playerLeaveObserverHooks_4E6AA0{
+func (s *Server) playerLeaveObserver_4E6AA0(player *server.Player) {
+	playerLeaveObserver_4E6AA0(player, playerLeaveObserverHooks_4E6AA0{
 		isMonsterBot: func(unit *server.Object) bool {
 			return unit.Update == legacy.Get_nox_xxx_updatePlayerMonsterBot_4FAB20()
 		},
@@ -29,11 +29,11 @@ func (s *Server) playerLeaveObserver_4E6AA0(pl *server.Player) {
 		},
 		gameFlag:     noxflags.HasGame,
 		gameplayFlag: noxflags.HasGamePlay,
-		teamFlag: func(unit *server.Object) *server.Object {
+		teamCrown: func(unit *server.Object) *server.Object {
 			return s.Teams.TeamFlag(s.Teams.ByID(unit.TeamVal.ID))
 		},
-		pickupTeamFlag: func(unit, flag *server.Object) {
-			flag.CallPickup(unit, 1, 1)
+		pickupTeamCrown: func(unit, crown *server.Object) {
+			legacy.PickupCrown_4F3400(s.S(), unit, crown, 1, 1)
 		},
 		questListed:     legacy.HasQuestPlayerLogin_509D80,
 		rememberQuest:   legacy.RememberQuestPlayerIdentity_509C30,

@@ -169,7 +169,7 @@ var boomCollideCall4E9770 = func(source, target *server.Object, collision unsafe
 func crownCollideRuntime4EBB50(s *server.Server) server.CrownCollideRuntime4EBB50 {
 	return server.CrownCollideRuntime4EBB50{
 		Pickup: func(who, crown *server.Object, flag1, flag2 int32) uint32 {
-			return crownPickupCall4F3400(s, who, crown, flag1, flag2)
+			return PickupCrown_4F3400(s, who, crown, flag1, flag2)
 		},
 	}
 }

@@ -108,7 +108,7 @@ func ResetPlayersForMapChange_4D22B0() {
 			restoreStats := !RestoreSoloMapPending_4DB240()
 			playerMakeDefItemsCall4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(keepItems))
 		}
-		if uint32(player.StatusFlags)&0x20 != 0 {
+		if player.StatusFlags&server.PlayerStatusEliminated != 0 {
 			LeaveObserverMode_4E6AA0(player)
 			Nox_xxx_playerCameraUnlock_4E6040(player.PlayerUnit)
 		}

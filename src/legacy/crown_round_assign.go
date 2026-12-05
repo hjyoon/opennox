@@ -22,7 +22,7 @@ func AssignUnheldTeamCrowns_4D2160() {
 				continue
 			}
 			crown := teams.TeamFlag(team)
-			crownPickupCall4F3400(world, player.PlayerUnit, crown, 1, 1)
+			PickupCrown_4F3400(world, player.PlayerUnit, crown, 1, 1)
 			break
 		}
 	}

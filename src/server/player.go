@@ -667,9 +667,11 @@ const (
 )
 
 const (
-	PlayerStatusObserver          = 0x01 // GAME.EXE 00533257 excludes observers from enemy targeting.
-	PlayerStatusObservingCreature = 0x02 // GAME.EXE 004DDEC5 enables the creature camera. 004DDF0D clears it.
-	PlayerStatusMapReady          = 0x10 // GAME.EXE 004DD180 sets this after the client loads the map.
+	PlayerStatusObserver             = 0x01  // GAME.EXE 00533257 excludes observers from enemy targeting.
+	PlayerStatusObservingCreature    = 0x02  // GAME.EXE 004DDEC5 enables the creature camera. 004DDF0D clears it.
+	PlayerStatusMapReady             = 0x10  // GAME.EXE 004DD180 sets this after the client loads the map.
+	PlayerStatusEliminated           = 0x20  // GAME.EXE 004F90BE marks a player who reached the elimination death limit.
+	PlayerStatusRoundEntryRestricted = 0x100 // GAME.EXE 004D301E restricts entry for observers after the elimination grace period.
 )
 
 type Player struct {
@@ -1149,7 +1151,7 @@ type PlayerInfo struct {
 	strength               [4]byte      // PlayerInfo +0x36, PE32 Player +0x8BF. GAME.EXE 004EEE5E stores strength.
 	maxMana                [4]byte      // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
 	maxHealth              [4]byte      // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
-	playerClass            byte         // 562, 2251 (+66)
+	playerClass            byte         // PlayerInfo +0x42, PE32 Player +0x8CB. GAME.EXE 004E5AE7 reads the class for spawn cleanup.
 	isFemale               byte         // 562, 2252 (+67)
 	Colors                 PlayerColors // 2253 (+68)
 	AppearanceReservedByte byte         // PE32 Player +0x8E1, or +0x58 in the packed PlayerInfo record.

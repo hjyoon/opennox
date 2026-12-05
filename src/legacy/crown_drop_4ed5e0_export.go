@@ -16,7 +16,7 @@ func nox_xxx_dropCrown_4ED5E0(
 	owner, crown *C.nox_object_t,
 	point *C.float2,
 ) C.int {
-	return C.int(crownDropCall4ED5E0(
+	return C.int(DropCrown_4ED5E0(
 		asObjectS((*nox_object_t)(owner)),
 		asObjectS((*nox_object_t)(crown)),
 		(*types.Pointf)(unsafe.Pointer(point)),

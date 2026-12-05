@@ -107,7 +107,7 @@ func playerRespawnRuntime4F7EF0() server.PlayerRespawnRuntime4F7EF0 {
 		MapTileAllowTeleport: mapTileAllowTeleport411A90,
 		Move:                 Nox_xxx_unitMove_4E7010,
 		CrownPickup: func(who, crown *server.Object, first, second int32) {
-			_ = crownPickupCall4F3400(s, who, crown, first, second)
+			_ = PickupCrown_4F3400(s, who, crown, first, second)
 		},
 		ApplyBuff: func(unit *server.Object, enchant server.EnchantID, duration uint16, power uint8) {
 			Nox_xxx_buffApplyTo_4FF380(unit, enchant, int(duration), int(power))

@@ -16,8 +16,8 @@ type playerLeaveObserverHooks_4E6AA0 struct {
 	markUpdate      func(*server.Object)
 	gameFlag        func(noxflags.GameFlag) bool
 	gameplayFlag    func(noxflags.GameplayFlag) bool
-	teamFlag        func(*server.Object) *server.Object
-	pickupTeamFlag  func(*server.Object, *server.Object)
+	teamCrown       func(*server.Object) *server.Object
+	pickupTeamCrown func(*server.Object, *server.Object)
 	questListed     func(*server.Player) int
 	rememberQuest   func(*server.Player)
 	firstPlayerUnit func() *server.Object
@@ -25,37 +25,38 @@ type playerLeaveObserverHooks_4E6AA0 struct {
 	reportEnchant   func(ntype.PlayerInd, *server.Object)
 }
 
-// playerLeaveObserver_4E6AA0 preserves GAME.EXE's initial unit cache and the
-// deliberate PlayerUnit and PlayerInd reloads around callbacks.
-func playerLeaveObserver_4E6AA0(pl *server.Player, h playerLeaveObserverHooks_4E6AA0) {
-	if pl == nil {
+// playerLeaveObserver_4E6AA0 resumes player control at PE32 file offset 0xE6AA0.
+// The initial unit drives the update swap. Crown and replication callbacks
+// read the current PlayerUnit and PlayerInd.
+func playerLeaveObserver_4E6AA0(observer *server.Player, hooks playerLeaveObserverHooks_4E6AA0) {
+	if observer == nil {
 		return
 	}
-	unit := pl.PlayerUnit
-	if unit == nil || h.isMonsterBot(unit) {
+	observingUnit := observer.PlayerUnit
+	if observingUnit == nil || hooks.isMonsterBot(observingUnit) {
 		return
 	}
 
-	h.unsetStatus(pl, 0x121)
-	h.disableEnchant(unit, server.ENCHANT_INVISIBLE)
-	flags := unit.ObjFlags
-	h.setPlayerUpdate(unit)
-	unit.ObjFlags = flags &^ object.FlagNoCollide
-	h.markUpdate(pl.PlayerUnit)
+	hooks.unsetStatus(observer, server.PlayerStatusObserver|server.PlayerStatusEliminated|server.PlayerStatusRoundEntryRestricted)
+	hooks.disableEnchant(observingUnit, server.ENCHANT_INVISIBLE)
+	objectFlags := observingUnit.ObjFlags
+	hooks.setPlayerUpdate(observingUnit)
+	observingUnit.ObjFlags = objectFlags &^ object.FlagNoCollide
+	hooks.markUpdate(observer.PlayerUnit)
 
-	if h.gameFlag(noxflags.GameModeKOTR) && h.gameplayFlag(noxflags.GameplayUseTeams) {
-		flag := h.teamFlag(pl.PlayerUnit)
-		if flag != nil && flag.InvHolder == nil {
-			h.pickupTeamFlag(pl.PlayerUnit, flag)
+	if hooks.gameFlag(noxflags.GameModeKOTR) && hooks.gameplayFlag(noxflags.GameplayUseTeams) {
+		crown := hooks.teamCrown(observer.PlayerUnit)
+		if crown != nil && crown.InvHolder == nil {
+			hooks.pickupTeamCrown(observer.PlayerUnit, crown)
 		}
 	}
-	if h.gameFlag(noxflags.GameIndividualLadder|noxflags.GameClanLadder) && h.questListed(pl) == 0 {
-		h.rememberQuest(pl)
+	if hooks.gameFlag(noxflags.GameIndividualLadder|noxflags.GameClanLadder) && hooks.questListed(observer) == 0 {
+		hooks.rememberQuest(observer)
 	}
-	if h.gameFlag(noxflags.GameModeQuest) {
-		for it := h.firstPlayerUnit(); it != nil; it = h.nextPlayerUnit(it) {
-			if it.UpdateDataPlayer().Player.QuestParticipation == 1 {
-				h.reportEnchant(ntype.PlayerInd(pl.PlayerInd), it)
+	if hooks.gameFlag(noxflags.GameModeQuest) {
+		for questUnit := hooks.firstPlayerUnit(); questUnit != nil; questUnit = hooks.nextPlayerUnit(questUnit) {
+			if questUnit.UpdateDataPlayer().Player.QuestParticipation == 1 {
+				hooks.reportEnchant(ntype.PlayerInd(observer.PlayerInd), questUnit)
 			}
 		}
 	}

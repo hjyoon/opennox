@@ -37,7 +37,7 @@ func init() {
 	server.RegisterObjectDrop("PotionDrop", dropHandlerIDs.potion, potionDropCall4EDDE0)
 	server.RegisterObjectDrop("TrapDrop", dropHandlerIDs.trap, trapDropCall4ED580)
 	server.RegisterObjectDrop("FoodDrop", dropHandlerIDs.food, foodDropCall4EDE50)
-	server.RegisterObjectDrop("CrownDrop", dropHandlerIDs.crown, crownDropCall4ED5E0)
+	server.RegisterObjectDrop("CrownDrop", dropHandlerIDs.crown, DropCrown_4ED5E0)
 	server.RegisterObjectDrop("AudEventDrop", dropHandlerIDs.audEvent, audEventDropCall4EE2F0)
 	server.RegisterObjectDrop("AnkhTradableDrop", dropHandlerIDs.ankhTradable, ankhTradableDropCall4EE370)
 }

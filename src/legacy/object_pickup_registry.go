@@ -44,7 +44,7 @@ func init() {
 	server.RegisterObjectPickupResult("SpellBookPickup", objectPickupIDs.SpellBook, pickupSpellBookCall4F3C60)
 	server.RegisterObjectPickupResult("AbilityBookPickup", objectPickupIDs.AbilityBook, pickupAbilityBookCall4F3CE0)
 	server.RegisterObjectPickupResult("CrownPickup", objectPickupIDs.Crown, func(owner, crown *server.Object, reportPickup, reportEquip int32) int32 {
-		return int32(crownPickupCall4F3400(GetServer().S(), owner, crown, reportPickup, reportEquip))
+		return int32(PickupCrown_4F3400(GetServer().S(), owner, crown, reportPickup, reportEquip))
 	})
 	server.RegisterObjectPickupResult("AudEventPickup", objectPickupIDs.AudEvent, audEventPickupCall4F3D50)
 	server.RegisterObjectPickupResult("AnkhTradablePickup", objectPickupIDs.AnkhTradable, pickupAnkhTradableCall4F3DD0)

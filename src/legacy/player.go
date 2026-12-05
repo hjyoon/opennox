@@ -41,18 +41,18 @@ func nox_xxx_netNeedTimestampStatus_4174F0(player *nox_playerInfo, mask C.int) C
 
 //export nox_xxx_playerRemoveSpawnedStuff_4E5AD0
 func nox_xxx_playerRemoveSpawnedStuff_4E5AD0(owner *nox_object_t) {
-	playerRemoveSpawnedStuff_4E5AD0(asObjectS(owner), defaultPlayerRemoveSpawnedStuffHooks())
+	removeSpawnedObjects_4E5AD0(asObjectS(owner), defaultSpawnedObjectCleanupHooks())
 }
 
 //export sub_4E5F40
 func sub_4E5F40(owner *nox_object_t) C.int {
-	playerRemoveWizardSpawnedStuff_4E5F40(asObjectS(owner), defaultPlayerRemoveSpawnedStuffHooks())
+	removeWizardGlyphs_4E5F40(asObjectS(owner), defaultSpawnedObjectCleanupHooks())
 	return 0
 }
 
 //export sub_4E5FC0
 func sub_4E5FC0(owner *nox_object_t) {
-	playerRemoveConjurerSpawnedStuff_4E5FC0(asObjectS(owner), defaultPlayerRemoveSpawnedStuffHooks())
+	removeMonitoredCreatures_4E5FC0(asObjectS(owner), defaultSpawnedObjectCleanupHooks())
 }
 
 func AsPlayerP(p unsafe.Pointer) *server.Player {

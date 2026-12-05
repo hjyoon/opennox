@@ -17,12 +17,13 @@ func crownDropRuntime4ED5E0() server.CrownDropRuntime4ED5E0 {
 	}
 }
 
-func crownDropCall4ED5E0(
-	owner, crown *server.Object,
-	point *types.Pointf,
+// DropCrown_4ED5E0 applies the Crown drop routine at PE32 offset 0xED5E0.
+func DropCrown_4ED5E0(
+	carrier, crown *server.Object,
+	dropPosition *types.Pointf,
 ) int32 {
 	s := GetServer().S()
-	return s.CrownDrop4ED5E0(owner, crown, point, crownDropRuntime4ED5E0())
+	return s.CrownDrop4ED5E0(carrier, crown, dropPosition, crownDropRuntime4ED5E0())
 }
 
 func Nox_xxx_teamCompare2_419180(value *server.ObjectTeam, id server.TeamID) int {
@@ -40,16 +41,17 @@ func crownPickupRuntime4F3400(_ *server.Server) server.CrownPickupRuntime4F3400 
 	}
 }
 
-func crownPickupCall4F3400(
+// PickupCrown_4F3400 applies the Crown pickup routine at PE32 offset 0xF3400.
+func PickupCrown_4F3400(
 	s *server.Server,
-	who, crown *server.Object,
-	flag1, flag2 int32,
+	playerUnit, crown *server.Object,
+	reportPickup, reportEquip int32,
 ) uint32 {
 	return s.CrownPickup4F3400(
-		who,
+		playerUnit,
 		crown,
-		flag1,
-		flag2,
+		reportPickup,
+		reportEquip,
 		crownPickupRuntime4F3400(s),
 	)
 }

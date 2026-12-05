@@ -283,14 +283,16 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 	}
 }
 
+// applyEliminationObserverRules_4D2FF0 marks observers after the grace period.
+// GAME.EXE 004D2FF0 starts at PE32 file offset 0xD2FF0.
 func (s *Server) applyEliminationObserverRules_4D2FF0() {
 	if legacy.CheckMatchEntryEligibility_40AA70(nil) != 0 {
 		s.eliminationObserverRulesApplied_74E734 = true
 		return
 	}
 	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		if player.StatusFlags&1 != 0 {
-			legacy.SetPlayerStatus_4174F0(player, 256)
+		if player.StatusFlags&server.PlayerStatusObserver != 0 {
+			legacy.SetPlayerStatus_4174F0(player, server.PlayerStatusRoundEntryRestricted)
 		}
 	}
 	s.eliminationObserverRulesApplied_74E734 = true

@@ -263,12 +263,12 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			playerData.CameraUnlock()
 			for _, candidateUnit := range s.Players.ListUnits() {
 				candidatePlayer := s.Players.ByID(int(candidateUnit.NetCode))
-				if !candidateUnit.Flags().Has(object.FlagDead) && (candidatePlayer.StatusFlags&1 == 0) {
+				if !candidateUnit.Flags().Has(object.FlagDead) && candidatePlayer.StatusFlags&server.PlayerStatusObserver == 0 {
 					playerData.CameraToggle(candidateUnit)
 				}
 			}
 		} else {
-			legacy.SetPlayerStatus_4174F0(playerData, 32)
+			legacy.SetPlayerStatus_4174F0(playerData, server.PlayerStatusEliminated)
 			s.PlayerGoObserver(playerData, false, false)
 			playerData.CameraUnlock()
 			s.retargetObserversWatchingObject_4E60A0(unit)
@@ -828,7 +828,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			control.Active = false
 			continue
 		}
-		if observer.StatusFlags&0x20 != 0 {
+		if observer.StatusFlags&server.PlayerStatusEliminated != 0 {
 			s.PlayerLeaveMonsterObserver(observer)
 			control.Active = false
 			continue

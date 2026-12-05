@@ -104,17 +104,18 @@ func playerObserverPanCamera_4E62F0(
 }
 
 // playerObserverMustLeaveForGameState_4E62F0 preserves the short-circuit
-// order at 004E65C8..004E6614. anyPlayers must not run unless both earlier
-// checks fail and status bit 0x100 is set.
+// order at 004E65C8..004E6614. It checks for remaining opponents when round
+// entry is restricted and both earlier conditions are false.
 func playerObserverMustLeaveForGameState_4E62F0(
-	pl *server.Player,
-	stateRestricted func() bool,
-	flag16 func() bool,
-	anyPlayers func() bool,
-	allow func(*server.Player) bool,
+	observer *server.Player,
+	privateChatTeamsEnabled func() bool,
+	clanLadderEnabled func() bool,
+	hasMatchOpponents func() bool,
+	canEnterMatch func(*server.Player) bool,
 ) bool {
-	if stateRestricted() || flag16() || pl.StatusFlags&0x100 != 0 && anyPlayers() {
-		return !allow(pl)
+	if privateChatTeamsEnabled() || clanLadderEnabled() ||
+		observer.StatusFlags&server.PlayerStatusRoundEntryRestricted != 0 && hasMatchOpponents() {
+		return !canEnterMatch(observer)
 	}
 	return false
 }

@@ -8,73 +8,79 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type playerRemoveSpawnedStuffHooks struct {
-	firstObject   func() *server.Object
-	glyphTypeInd  func() int
-	monitored     func(owner, unit *server.Object) bool
-	pointFx       func(unit *server.Object)
-	typeAllowed   func(typeInd int) bool
-	delayedDelete func(unit *server.Object)
+type spawnedObjectCleanupHooks struct {
+	firstWorldObject func() *server.Object
+	initGlyphType    func()
+	glyphTypeIndex   func() uint32
+	isMonitored      func(owner, creature *server.Object) bool
+	emitVanishSparks func(spawnedObject *server.Object)
+	typeHasIcon      func(typeIndex int) bool
+	delayedDelete    func(spawnedObject *server.Object)
 }
 
-func defaultPlayerRemoveSpawnedStuffHooks() playerRemoveSpawnedStuffHooks {
+func defaultSpawnedObjectCleanupHooks() spawnedObjectCleanupHooks {
 	s := GetServer()
-	return playerRemoveSpawnedStuffHooks{
-		firstObject:  s.S().Objs.First,
-		glyphTypeInd: s.S().Types.GlyphID,
-		monitored:    server.Nox_xxx_creatureIsMonitored_500CC0,
-		pointFx: func(unit *server.Object) {
-			s.S().SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, unit.Pos())
+	return spawnedObjectCleanupHooks{
+		firstWorldObject: s.S().Objs.First,
+		initGlyphType:    s.S().Types.InitSpawnedGlyphType_752934,
+		glyphTypeIndex:   s.S().Types.SpawnedGlyphType_752934,
+		isMonitored:      server.Nox_xxx_creatureIsMonitored_500CC0,
+		emitVanishSparks: func(spawnedObject *server.Object) {
+			s.S().SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, spawnedObject.Pos())
 		},
-		typeAllowed:   ObjectTypeHasIcon_4E3B80,
+		typeHasIcon:   ObjectTypeHasIcon_4E3B80,
 		delayedDelete: s.DelayedDelete,
 	}
 }
 
-func playerRemoveWizardSpawnedStuff_4E5F40(owner *server.Object, hooks playerRemoveSpawnedStuffHooks) {
-	glyphTypeInd := hooks.glyphTypeInd()
-	for unit := hooks.firstObject(); unit != nil; unit = unit.Next() {
-		if unit.HasOwner(owner) && int(unit.TypeInd) == glyphTypeInd && !unit.Flags().Has(object.FlagDestroyed) {
-			hooks.pointFx(unit)
-			hooks.delayedDelete(unit)
+// removeWizardGlyphs_4E5F40 starts at PE32 file offset 0xE5F40.
+func removeWizardGlyphs_4E5F40(owner *server.Object, hooks spawnedObjectCleanupHooks) {
+	hooks.initGlyphType()
+	for worldObject := hooks.firstWorldObject(); worldObject != nil; worldObject = worldObject.Next() {
+		if worldObject.HasOwner(owner) && hooks.glyphTypeIndex() == uint32(worldObject.TypeInd) &&
+			!worldObject.Flags().Has(object.FlagDestroyed) {
+			hooks.emitVanishSparks(worldObject)
+			hooks.delayedDelete(worldObject)
 		}
 	}
 }
 
-func playerRemoveConjurerSpawnedStuff_4E5FC0(owner *server.Object, hooks playerRemoveSpawnedStuffHooks) {
-	for unit := owner.FirstOwned(); unit != nil; {
-		nextUnit := unit.NextOwned()
-		if hooks.monitored(owner, unit) {
-			for item := unit.FirstItem(); item != nil; {
+// removeMonitoredCreatures_4E5FC0 starts at PE32 file offset 0xE5FC0.
+func removeMonitoredCreatures_4E5FC0(owner *server.Object, hooks spawnedObjectCleanupHooks) {
+	for creature := owner.FirstOwned(); creature != nil; {
+		nextOwnedObject := creature.NextOwned()
+		if hooks.isMonitored(owner, creature) {
+			for item := creature.FirstItem(); item != nil; {
 				nextItem := item.NextItem()
 				hooks.delayedDelete(item)
 				item = nextItem
 			}
-			hooks.pointFx(unit)
-			hooks.delayedDelete(unit)
+			hooks.emitVanishSparks(creature)
+			hooks.delayedDelete(creature)
 		}
-		unit = nextUnit
+		creature = nextOwnedObject
 	}
 }
 
-func playerRemoveSpawnedStuff_4E5AD0(owner *server.Object, hooks playerRemoveSpawnedStuffHooks) {
+// removeSpawnedObjects_4E5AD0 starts at PE32 file offset 0xE5AD0.
+func removeSpawnedObjects_4E5AD0(owner *server.Object, hooks spawnedObjectCleanupHooks) {
 	if owner.Class().Has(object.ClassPlayer) {
 		switch owner.ControllingPlayer().PlayerClass() {
 		case player.Wizard:
-			playerRemoveWizardSpawnedStuff_4E5F40(owner, hooks)
+			removeWizardGlyphs_4E5F40(owner, hooks)
 		case player.Conjurer:
-			playerRemoveConjurerSpawnedStuff_4E5FC0(owner, hooks)
+			removeMonitoredCreatures_4E5FC0(owner, hooks)
 		}
 	}
-	for unit := owner.FirstOwned(); unit != nil; {
-		nextUnit := unit.NextOwned()
-		if unit.Class().Has(object.ClassMissile) || !hooks.typeAllowed(int(unit.TypeInd)) {
-			hooks.delayedDelete(unit)
+	for ownedObject := owner.FirstOwned(); ownedObject != nil; {
+		nextOwnedObject := ownedObject.NextOwned()
+		if ownedObject.Class().Has(object.ClassMissile) || !hooks.typeHasIcon(int(ownedObject.TypeInd)) {
+			hooks.delayedDelete(ownedObject)
 		}
-		unit = nextUnit
+		ownedObject = nextOwnedObject
 	}
 }
 
-func Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(u *server.Object) {
-	playerRemoveSpawnedStuff_4E5AD0(u, defaultPlayerRemoveSpawnedStuffHooks())
+func Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(owner *server.Object) {
+	removeSpawnedObjects_4E5AD0(owner, defaultSpawnedObjectCleanupHooks())
 }

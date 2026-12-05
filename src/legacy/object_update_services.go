@@ -117,7 +117,7 @@ var chakramInMotionUpdateCall53DCC0 = chakramInMotionUpdateNative53DCC0
 func crownUpdateRuntime53E1D0(s *server.Server) server.CrownUpdateRuntime53E1D0 {
 	return server.CrownUpdateRuntime53E1D0{
 		Pickup: func(who, crown *server.Object, flag1, flag2 int32) uint32 {
-			return crownPickupCall4F3400(s, who, crown, flag1, flag2)
+			return PickupCrown_4F3400(s, who, crown, flag1, flag2)
 		},
 		Move: func(crown *server.Object, destination types.Pointf) {
 			Nox_xxx_unitMove_4E7010(crown, destination)

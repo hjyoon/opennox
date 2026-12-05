@@ -55,6 +55,7 @@ type serverObjTypes struct {
 		crown                          int
 		observerGameBallType_752944    uint32 // 004E6166, 004E6246 and 004E68F8 initialize this shared observer cache.
 		observerCrownType_752948       uint32 // 004E68DD initializes the crown cache for entering observer mode.
+		spawnedGlyphType_752934        uint32 // 004E5F56 initializes the wizard cleanup cache. 004E5F7A reads it for each owned object.
 		npc                            int
 		bomber                         int
 		glyph                          int
@@ -249,6 +250,18 @@ func (s *serverObjTypes) BomberID() int {
 
 func (s *serverObjTypes) GlyphID() int {
 	return s.cacheObjectTypeID(&s.fast.glyph, "Glyph")
+}
+
+// InitSpawnedGlyphType_752934 resolves the type used to clean up wizard glyphs.
+func (s *serverObjTypes) InitSpawnedGlyphType_752934() {
+	if s.fast.spawnedGlyphType_752934 == 0 {
+		s.fast.spawnedGlyphType_752934 = uint32(s.IndByID("Glyph"))
+	}
+}
+
+// SpawnedGlyphType_752934 reads the current wizard cleanup type index.
+func (s *serverObjTypes) SpawnedGlyphType_752934() uint32 {
+	return s.fast.spawnedGlyphType_752934
 }
 
 func (s *serverObjTypes) banishGlyphIDCached5017F0() uint32 {

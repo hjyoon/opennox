@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
@@ -40,10 +38,9 @@ type enterObserverModeHooks_4E6860 struct {
 	resetCamping         func(*server.Object)
 }
 
-// enterObserverMode_4E6860 preserves GAME.EXE's cached unit and update data
-// and the deliberate PlayerUnit reloads around callbacks. MSG_INFORM subtype
-// 12 carries the full 32-bit showJumpPrompt value. A nonzero forceEntry skips
-// the active-ability check and the Flag Ball camera fallback.
+// enterObserverMode_4E6860 starts spectating at PE32 offset 0xE6860. MSG_INFORM
+// subtype 12 carries the full 32-bit jump prompt. Forced entry skips the
+// active-ability check and the Flag Ball camera fallback.
 func enterObserverMode_4E6860(
 	player *server.Player,
 	showJumpPrompt, forceEntry int,
@@ -52,17 +49,17 @@ func enterObserverMode_4E6860(
 	if player == nil {
 		return 1
 	}
-	unit := player.PlayerUnit
-	if unit == nil {
+	entryUnit := player.PlayerUnit
+	if entryUnit == nil {
 		return 1
 	}
-	// GAME.EXE reads +748 before either early-return callback and uses this
-	// exact pointer to clear ActiveGlyphCount near the end of the function.
-	entryUpdate := (*server.PlayerUpdateData)(unit.UpdateData)
-	if forceEntry == 0 && hooks.abilityActive(unit) == 1 {
+	// 004E687C saves the update data that 004E6A78 uses to clear the glyph count.
+	entryUpdate := (*server.PlayerUpdateData)(entryUnit.UpdateData)
+	forcedEntry := uint32(forceEntry) != 0
+	if !forcedEntry && hooks.abilityActive(entryUnit) == 1 {
 		return 0
 	}
-	if hooks.isMonsterBot(unit) {
+	if hooks.isMonsterBot(entryUnit) {
 		return 0
 	}
 
@@ -71,24 +68,24 @@ func enterObserverMode_4E6860(
 		hooks.ensureGameBallID()
 		// The initial owner and the owner passed to each drop callback are
 		// separate PlayerUnit reads in the original function.
-		for owned := player.PlayerUnit.FirstOwned(); owned != nil; {
-			crownTypeID := hooks.crownID()
-			typeID := uint32(owned.TypeInd)
-			if typeID == crownTypeID {
-				owner := player.PlayerUnit
-				hooks.dropCrown(owner, owned, &owner.WorldPosition)
-			} else if typeID == hooks.gameBallID() {
-				flags := owned.ObjFlags &^ object.FlagNoCollide
-				owned.DamageSource = nil
-				owned.ObjFlags = flags
-				hooks.clearOwner(owned)
+		for ownedObject := player.PlayerUnit.FirstOwned(); ownedObject != nil; {
+			crownTypeIndex := hooks.crownID()
+			ownedTypeIndex := uint32(ownedObject.TypeInd)
+			if ownedTypeIndex == crownTypeIndex {
+				carrier := player.PlayerUnit
+				hooks.dropCrown(carrier, ownedObject, &carrier.WorldPosition)
+			} else if ownedTypeIndex == hooks.gameBallID() {
+				ballFlags := ownedObject.ObjFlags &^ object.FlagNoCollide
+				ownedObject.DamageSource = nil
+				ownedObject.ObjFlags = ballFlags
+				hooks.clearOwner(ownedObject)
 				hooks.gameBallDropped()
-			} else if owned.ObjClass&object.ClassFlag != 0 {
-				owner := player.PlayerUnit
-				hooks.dropFlag(owner, owned, &owner.WorldPosition)
+			} else if ownedObject.ObjClass.Has(object.ClassFlag) {
+				carrier := player.PlayerUnit
+				hooks.dropFlag(carrier, ownedObject, &carrier.WorldPosition)
 			}
 			// Drop and owner callbacks may rewrite the owned list.
-			owned = owned.OwnedNext
+			ownedObject = ownedObject.OwnedNext
 		}
 	}
 
@@ -103,21 +100,20 @@ func enterObserverMode_4E6860(
 		hooks.resetSuddenDeath()
 	}
 	hooks.inform(ntype.PlayerInd(player.PlayerInd), 12, uint32(showJumpPrompt))
-	hooks.applyInvisible(unit)
-	unit.ObjFlags |= object.FlagNoCollide
-	player.ViewCenterPos.X = unit.WorldPosition.X
-	player.ViewCenterPos.Y = unit.WorldPosition.Y
-	hooks.unlockCamera(unit)
+	hooks.applyInvisible(entryUnit)
+	entryUnit.ObjFlags |= object.FlagNoCollide
+	player.ViewCenterPos = entryUnit.WorldPosition
+	hooks.unlockCamera(entryUnit)
 	if hooks.gameFlag(noxflags.GameModeCoop) {
 		player.ObserverFreeCamera = 1
 		player.CameraFollowTarget = nil
-	} else if hooks.gameFlag(noxflags.GameModeFlagBall) && forceEntry == 0 {
+	} else if hooks.gameFlag(noxflags.GameModeFlagBall) && !forcedEntry {
 		hooks.leaveMonsterObserver(player)
 	}
-	hooks.removeSpawned(unit)
+	hooks.removeSpawned(entryUnit)
 	// 004E6A78 is a byte store even though ActiveGlyphCount occupies a uint32 slot.
-	*(*uint8)(unsafe.Pointer(&entryUpdate.ActiveGlyphCount)) = 0
-	hooks.setObserverUpdate(unit)
-	hooks.resetCamping(unit)
+	entryUpdate.ActiveGlyphCount &^= 0xff
+	hooks.setObserverUpdate(entryUnit)
+	hooks.resetCamping(entryUnit)
 	return 1
 }

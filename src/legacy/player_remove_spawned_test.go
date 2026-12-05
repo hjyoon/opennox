@@ -31,58 +31,52 @@ func TestPlayerRemoveSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 				owner.UpdateData = unsafe.Pointer(&server.PlayerUpdateData{Player: pl})
 			}
 			missile := &server.Object{ObjClass: object.ClassMissile, TypeInd: 10}
-			disallowed := &server.Object{ObjClass: object.ClassSimple, TypeInd: 11}
-			allowed := &server.Object{ObjClass: object.ClassSimple, TypeInd: 12}
-			missile.OwnedNext = disallowed
-			disallowed.OwnedNext = allowed
+			withoutIcon := &server.Object{ObjClass: object.ClassSimple, TypeInd: 11}
+			withIcon := &server.Object{ObjClass: object.ClassSimple, TypeInd: 12}
+			missile.OwnedNext = withoutIcon
+			withoutIcon.OwnedNext = withIcon
 			owner.OwnedFirst = missile
 
 			names := map[*server.Object]string{
-				missile:    "missile",
-				disallowed: "disallowed",
-				allowed:    "allowed",
+				missile:     "missile",
+				withoutIcon: "without icon",
+				withIcon:    "with icon",
 			}
 			var events []string
-			hooks := playerRemoveSpawnedStuffHooks{
-				firstObject:  func() *server.Object { t.Fatal("unexpected wizard implementation"); return nil },
-				glyphTypeInd: func() int { t.Fatal("unexpected glyph lookup"); return 0 },
-				monitored: func(*server.Object, *server.Object) bool {
-					t.Fatal("unexpected conjurer implementation")
+			hooks := spawnedObjectCleanupHooks{
+				firstWorldObject: func() *server.Object {
+					events = append(events, "wizard")
+					return nil
+				},
+				initGlyphType:  func() {},
+				glyphTypeIndex: func() uint32 { t.Fatal("world list is empty"); return 0 },
+				isMonitored: func(*server.Object, *server.Object) bool {
+					events = append(events, "conjurer")
 					return false
 				},
-				pointFx: func(*server.Object) { t.Fatal("unexpected point effect") },
-				typeAllowed: func(typeInd int) bool {
-					events = append(events, fmt.Sprintf("allowed:%d", typeInd))
-					return typeInd == 12
+				emitVanishSparks: func(*server.Object) { t.Fatal("unexpected point effect") },
+				typeHasIcon: func(typeIndex int) bool {
+					events = append(events, fmt.Sprintf("icon:%d", typeIndex))
+					return typeIndex == 12
 				},
 				delayedDelete: func(unit *server.Object) {
 					events = append(events, "delete:"+names[unit])
 					unit.OwnedNext = nil // The original saves the next owned link before deletion.
 				},
 			}
-			hooks.firstObject = func() *server.Object {
-				events = append(events, "wizard")
-				return nil
-			}
-			hooks.glyphTypeInd = func() int { return 77 }
-			hooks.monitored = func(*server.Object, *server.Object) bool {
-				events = append(events, "conjurer")
-				return false
-			}
-
-			playerRemoveSpawnedStuff_4E5AD0(owner, hooks)
+			removeSpawnedObjects_4E5AD0(owner, hooks)
 
 			want := []string{
 				"delete:missile",
-				"allowed:11",
-				"delete:disallowed",
-				"allowed:12",
+				"icon:11",
+				"delete:without icon",
+				"icon:12",
 			}
 			want = append(append([]string(nil), tc.wantPrefix...), want...)
 			if fmt.Sprint(events) != fmt.Sprint(want) {
 				t.Fatalf("events: got %v, want %v", events, want)
 			}
-			if owner.OwnedFirst != missile || allowed.OwnedNext != nil {
+			if owner.OwnedFirst != missile || withIcon.OwnedNext != nil {
 				t.Fatal("cleanup changed state outside the delayed-delete callbacks")
 			}
 		})
@@ -103,16 +97,17 @@ func TestPlayerRemoveWizardSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 
 	names := map[*server.Object]string{ownedGlyph: "owned", nestedGlyph: "nested"}
 	var events []string
-	hooks := playerRemoveSpawnedStuffHooks{
-		firstObject: func() *server.Object {
+	hooks := spawnedObjectCleanupHooks{
+		firstWorldObject: func() *server.Object {
 			events = append(events, "first")
 			return unownedGlyph
 		},
-		glyphTypeInd: func() int {
-			events = append(events, "glyph")
+		initGlyphType: func() { events = append(events, "init glyph type") },
+		glyphTypeIndex: func() uint32 {
+			events = append(events, "read glyph type")
 			return 77
 		},
-		pointFx: func(unit *server.Object) {
+		emitVanishSparks: func(unit *server.Object) {
 			events = append(events, "fx:"+names[unit])
 		},
 		delayedDelete: func(unit *server.Object) {
@@ -120,11 +115,36 @@ func TestPlayerRemoveWizardSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 		},
 	}
 
-	playerRemoveWizardSpawnedStuff_4E5F40(owner, hooks)
+	removeWizardGlyphs_4E5F40(owner, hooks)
 
-	want := []string{"glyph", "first", "fx:owned", "delete:owned", "fx:nested", "delete:nested"}
+	want := []string{"init glyph type", "first", "read glyph type", "read glyph type",
+		"read glyph type", "fx:owned", "delete:owned", "read glyph type", "fx:nested", "delete:nested"}
 	if fmt.Sprint(events) != fmt.Sprint(want) {
 		t.Fatalf("events: got %v, want %v", events, want)
+	}
+}
+
+func TestPlayerRemoveWizardSpawnedStuffReloadsGlyphIndex4E5F40(t *testing.T) {
+	owner := &server.Object{}
+	firstGlyph := &server.Object{TypeInd: 77, ObjOwner: owner}
+	secondGlyph := &server.Object{TypeInd: 88, ObjOwner: owner}
+	firstGlyph.ObjNext = secondGlyph
+	glyphTypeIndex := uint32(77)
+	var deletions []*server.Object
+	removeWizardGlyphs_4E5F40(owner, spawnedObjectCleanupHooks{
+		firstWorldObject: func() *server.Object { return firstGlyph },
+		initGlyphType:    func() {},
+		glyphTypeIndex:   func() uint32 { return glyphTypeIndex },
+		emitVanishSparks: func(*server.Object) { glyphTypeIndex = 88 },
+		delayedDelete: func(unit *server.Object) {
+			deletions = append(deletions, unit)
+		},
+	})
+	if len(deletions) != 2 {
+		t.Fatalf("deleted %d glyphs, want two", len(deletions))
+	}
+	if deletions[0] != firstGlyph || deletions[1] != secondGlyph {
+		t.Fatal("glyphs were not deleted in world-list order")
 	}
 }
 
@@ -146,15 +166,15 @@ func TestPlayerRemoveConjurerSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 		item2:       "item2",
 	}
 	var events []string
-	hooks := playerRemoveSpawnedStuffHooks{
-		monitored: func(gotOwner, unit *server.Object) bool {
+	hooks := spawnedObjectCleanupHooks{
+		isMonitored: func(gotOwner, unit *server.Object) bool {
 			if gotOwner != owner {
 				t.Fatalf("owner: got %p, want %p", gotOwner, owner)
 			}
 			events = append(events, "monitor:"+names[unit])
 			return unit == monitored
 		},
-		pointFx: func(unit *server.Object) {
+		emitVanishSparks: func(unit *server.Object) {
 			events = append(events, "fx:"+names[unit])
 		},
 		delayedDelete: func(unit *server.Object) {
@@ -168,7 +188,7 @@ func TestPlayerRemoveConjurerSpawnedStuffMatchesGAMEEXEContract(t *testing.T) {
 		},
 	}
 
-	playerRemoveConjurerSpawnedStuff_4E5FC0(owner, hooks)
+	removeMonitoredCreatures_4E5FC0(owner, hooks)
 
 	want := []string{
 		"monitor:monitored",

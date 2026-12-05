@@ -162,7 +162,7 @@ type PlayerUpdateData struct {
 	AnimationPaddingByte        uint8        // PE32 +0xED. First byte of the alignment gap before MovementFlags.
 	AnimationPaddingWord        uint16       // PE32 +0xEE. Last two bytes of the alignment gap before MovementFlags.
 	MovementFlags               uint32       // 60, 240; movement modifier and direction bits
-	ActiveGlyphCount            uint32       // PE32 +0xF4. The wizard's placed-glyph count is incremented at 00538239.
+	ActiveGlyphCount            uint32       // PE32 +0xF4. 00538239 increments the placed-glyph count. 004E6A78 clears its low byte.
 	CampPreviousXBits           uint32       // PE32 offset 0xF8. Binary32 X coordinate sampled at 004D7D5F.
 	CampPreviousYBits           uint32       // PE32 offset 0xFC. Binary32 Y coordinate sampled at 004D7D68.
 	CampStationaryFrame         uint32       // PE32 offset 0x100. Frame of the latest position sample inside the camping radius, stored at 004D7D56.

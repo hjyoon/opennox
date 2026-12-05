@@ -22,8 +22,8 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		ensureGameBallID: s.Types.InitObserverGameBallType_752944,
 		crownID:          s.Types.ObserverCrownType_752948,
 		gameBallID:       s.Types.ObserverGameBallType_752944,
-		dropCrown: func(owner, item *server.Object, pos *types.Pointf) {
-			legacy.DropObject_4ED790(owner, item, *pos)
+		dropCrown: func(carrier, crown *server.Object, dropPosition *types.Pointf) {
+			legacy.DropCrown_4ED5E0(carrier, crown, dropPosition)
 		},
 		clearOwner: func(item *server.Object) {
 			item.SetOwner(nil)
@@ -31,8 +31,8 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		gameBallDropped: func() {
 			s.setGameBallStatus4E8290(1, 0)
 		},
-		dropFlag: func(owner, item *server.Object, pos *types.Pointf) {
-			asObjectS(owner).forceDropAt(item, *pos)
+		dropFlag: func(carrier, flag *server.Object, dropPosition *types.Pointf) {
+			legacy.ObjectDropDispatchCall4ED790(carrier, flag, dropPosition)
 		},
 		possessedUnit:   observedCreature_4DDF30,
 		clearPossession: clearCreatureObservation_4DDEF0,
@@ -54,7 +54,7 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 			s.NetInformTextMsg(ind, code, int(value))
 		},
 		applyInvisible: func(unit *server.Object) {
-			asObjectS(unit).ApplyEnchant(server.ENCHANT_INVISIBLE, 0, 5)
+			legacy.Nox_xxx_buffApplyTo_4FF380(unit, server.ENCHANT_INVISIBLE, 0, 5)
 		},
 		unlockCamera:         playerCameraUnlock_4E6040,
 		leaveMonsterObserver: s.PlayerLeaveMonsterObserver,

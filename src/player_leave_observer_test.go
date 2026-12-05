@@ -23,8 +23,8 @@ func failPlayerLeaveObserverHooks4E6AA0(t *testing.T) playerLeaveObserverHooks_4
 		markUpdate:      func(*server.Object) { fail("mark-update") },
 		gameFlag:        func(noxflags.GameFlag) bool { fail("game-flag"); return false },
 		gameplayFlag:    func(noxflags.GameplayFlag) bool { fail("gameplay-flag"); return false },
-		teamFlag:        func(*server.Object) *server.Object { fail("team-flag"); return nil },
-		pickupTeamFlag:  func(*server.Object, *server.Object) { fail("pickup-team-flag") },
+		teamCrown:       func(*server.Object) *server.Object { fail("team-flag"); return nil },
+		pickupTeamCrown: func(*server.Object, *server.Object) { fail("pickup-team-flag") },
 		questListed:     func(*server.Player) int { fail("quest-listed"); return 0 },
 		rememberQuest:   func(*server.Player) { fail("remember-quest") },
 		firstPlayerUnit: func() *server.Object { fail("first-player-unit"); return nil },
@@ -118,7 +118,7 @@ func TestPlayerLeaveObserver4E6AA0ReloadsAndOrder(t *testing.T) {
 		calls = append(calls, "gameplay")
 		return flag == noxflags.GameplayFlag4
 	}
-	h.teamFlag = func(got *server.Object) *server.Object {
+	h.teamCrown = func(got *server.Object) *server.Object {
 		calls = append(calls, "team-flag")
 		if got != teamLookupUnit {
 			t.Fatalf("team lookup unit = %p, want %p", got, teamLookupUnit)
@@ -126,7 +126,7 @@ func TestPlayerLeaveObserver4E6AA0ReloadsAndOrder(t *testing.T) {
 		pl.PlayerUnit = pickupUnit
 		return flag
 	}
-	h.pickupTeamFlag = func(gotUnit, gotFlag *server.Object) {
+	h.pickupTeamCrown = func(gotUnit, gotFlag *server.Object) {
 		calls = append(calls, "pickup")
 		if gotUnit != pickupUnit || gotFlag != flag {
 			t.Fatalf("pickup = (%p, %p), want (%p, %p)", gotUnit, gotFlag, pickupUnit, flag)
@@ -200,8 +200,8 @@ func TestPlayerLeaveObserver4E6AA0ExactGates(t *testing.T) {
 	h.markUpdate = func(*server.Object) {}
 	h.gameFlag = func(noxflags.GameFlag) bool { return true }
 	h.gameplayFlag = func(noxflags.GameplayFlag) bool { return true }
-	h.teamFlag = func(*server.Object) *server.Object { return flagInInventory }
-	h.pickupTeamFlag = func(*server.Object, *server.Object) { pickup = true }
+	h.teamCrown = func(*server.Object) *server.Object { return flagInInventory }
+	h.pickupTeamCrown = func(*server.Object, *server.Object) { pickup = true }
 	h.questListed = func(*server.Player) int { return -1 }
 	h.rememberQuest = func(*server.Player) { remember = true }
 	h.firstPlayerUnit = func() *server.Object { return quest }

@@ -879,10 +879,6 @@ func (obj *Object) forceDrop(item *server.Object) int { // nox_xxx_invForceDropI
 	return legacy.Nox_xxx_invForceDropItem_4ED930(obj.SObj(), item)
 }
 
-func (obj *Object) forceDropAt(item *server.Object, pos types.Pointf) int { // nox_xxx_drop_4ED790
-	return legacy.DropObject_4ED790(obj.SObj(), item, pos)
-}
-
 func (obj *Object) CanSee(obj2 *server.Object) bool {
 	return obj.SObj().CanSee(obj2)
 }

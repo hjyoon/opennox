@@ -277,7 +277,7 @@ func mapgenHallPointsFixture(kind int32, linked bool) (points [3][2]float32, wor
 		return [3][2]float32{}, words, 0
 	}
 	for i, point := range output {
-		points[i] = [2]float32{float32(point.field_0), float32(point.field_4)}
+		points[i] = [2]float32{float32(point.x), float32(point.y)}
 	}
 	return
 }
@@ -355,12 +355,12 @@ func mapgenHallMergeRateFixture(rate int32) (joined bool, hallLength int32, targ
 	if root == nil {
 		return
 	}
-	mapgenPlaceStartingRoom(root, &C.float2{})
+	mapgenPlaceStartingRoom(root, &mapgenWaypointPoint{})
 	target := nox_xxx_mapGenMakeRoomStruct_521940(5, 5)
 	if target == nil {
 		return
 	}
-	mapgenPlaceStartingRoom(target, &C.float2{field_0: C.float(9 * mapgenCellSize)})
+	mapgenPlaceStartingRoom(target, &mapgenWaypointPoint{x: C.float(9 * mapgenCellSize)})
 
 	hall := nox_mapgenMakeHallStructNative_523E30(4, 2, 6)
 	if hall == nil {

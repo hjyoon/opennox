@@ -9,11 +9,21 @@ import "unsafe"
 
 type mapgenDimension = C.int32_t
 
+func asMapgenWaypointPoint(point *C.float2) *mapgenWaypointPoint {
+	return (*mapgenWaypointPoint)(unsafe.Pointer(point))
+}
+
+var (
+	_ = [1]struct{}{}[unsafe.Sizeof(C.float2{})-unsafe.Sizeof(mapgenWaypointPoint{})]
+	_ = [1]struct{}{}[unsafe.Offsetof(C.float2{}.field_4)-unsafe.Offsetof(mapgenWaypointPoint{}.y)]
+)
+
 //export nox_xxx_mapGenRoundFloatToPtr_520DF0
 func nox_xxx_mapGenRoundFloatToPtr_520DF0(pos *C.float2, destination *C.uint32_t) C.longlong {
 	cell := unsafe.Slice(destination, 2)
-	cell[0] = C.uint32_t(mapgenGridCoordinate(float32(pos.field_0)))
-	y := mapgenGridCoordinate(float32(pos.field_4))
+	point := asMapgenWaypointPoint(pos)
+	cell[0] = C.uint32_t(mapgenGridCoordinate(float32(point.x)))
+	y := mapgenGridCoordinate(float32(point.y))
 	cell[1] = C.uint32_t(y)
 	return C.longlong(y)
 }

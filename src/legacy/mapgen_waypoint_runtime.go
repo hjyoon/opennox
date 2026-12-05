@@ -9,6 +9,18 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// mapgenWaypointPoint is the two-float position shared by room origins, hall
+// connection points, and waypoints during map generation.
+type mapgenWaypointPoint struct {
+	x mapgenDecorFloat // PE32 +0x00. 00521889 reads the room origin's X coordinate.
+	y mapgenDecorFloat // PE32 +0x04. 0052188E reads the room origin's Y coordinate.
+}
+
+var (
+	_ = [1]struct{}{}[8-unsafe.Sizeof(mapgenWaypointPoint{})]
+	_ = [1]struct{}{}[4-unsafe.Offsetof(mapgenWaypointPoint{}.y)]
+)
+
 func mapgenLinkWaypoints(from, to *server.Waypoint, kind byte) bool {
 	if from == nil || to == nil || from == to || from.LinkCount >= 31 {
 		return false

@@ -30,7 +30,7 @@ func TestMapgenRoomFloorInterior(t *testing.T) {
 	check := func(wantOrigin [2]float32, wantCells [2]int32, first, last int) {
 		t.Helper()
 		point, cells := mapgenRoomFloorInterior(room)
-		gotOrigin := [2]uint32{math.Float32bits(float32(point.field_0)), math.Float32bits(float32(point.field_4))}
+		gotOrigin := [2]uint32{math.Float32bits(float32(point.x)), math.Float32bits(float32(point.y))}
 		wantBits := [2]uint32{math.Float32bits(wantOrigin[0]), math.Float32bits(wantOrigin[1])}
 		gotCells := [2]int32{int32(cells[0]), int32(cells[1])}
 		if gotOrigin != wantBits || gotCells != wantCells {

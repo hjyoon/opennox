@@ -75,8 +75,8 @@ func mapgenReplacePrefabRoom(prefab *mapgenThemePrefabRecord) bool {
 	}
 	inset := float64(int32(prefab.maxMarkerCount)) * 65.053825
 	position := mapgenWaypointPoint{
-		field_0: mapgenDecorFloat(float64(mapgenRoomFloat(old.position[0])) + inset),
-		field_4: mapgenDecorFloat(float64(mapgenRoomFloat(old.position[1])) + inset),
+		x: mapgenDecorFloat(float64(mapgenRoomFloat(old.position[0])) + inset),
+		y: mapgenDecorFloat(float64(mapgenRoomFloat(old.position[1])) + inset),
 	}
 	removeMapgenListedRoom((*mapgenRoomListNode)(unsafe.Pointer(old)))
 	freeMapgenRoom(unsafe.Pointer(old))

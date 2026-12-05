@@ -22,20 +22,20 @@ func nox_xxx_mapgen_525570(_ C.int, room, neighbor, direction C.int) {
 
 //export nox_xxx_mapgen_525690
 func nox_xxx_mapgen_525690(room C.int, point *C.float2, span C.int) C.int {
-	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), point, span, 0, false)
+	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), asMapgenWaypointPoint(point), span, 0, false)
 }
 
 //export nox_xxx_mapgen_525740
 func nox_xxx_mapgen_525740(room C.int, point *C.float2, span C.int) C.int {
-	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), point, span, 0, true)
+	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), asMapgenWaypointPoint(point), span, 0, true)
 }
 
 //export nox_xxx_mapgen_525830
 func nox_xxx_mapgen_525830(room C.int, point *C.float2, span C.int) C.int {
-	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), point, span, 1, false)
+	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), asMapgenWaypointPoint(point), span, 1, false)
 }
 
 //export nox_xxx_mapgen_5258E0
 func nox_xxx_mapgen_5258E0(room C.int, point *C.float2, span C.int) C.int {
-	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), point, span, 1, true)
+	return mapgenPlaceRoomDoor(mapgenThemeByToken(room), asMapgenWaypointPoint(point), span, 1, true)
 }

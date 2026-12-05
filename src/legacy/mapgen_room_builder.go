@@ -13,7 +13,7 @@ func mapgenGenerateBackdrop(theme *mapgenDecorByte) {
 	size := legacyInt32(2*half + 1)
 	room := unsafe.Pointer(allocateMapgenRoom(int32(size), int32(size)))
 	start := mapgenDecorFloat(float64(-half) * 32.526913)
-	pos := mapgenWaypointPoint{field_0: start, field_4: start}
+	pos := mapgenWaypointPoint{x: start, y: start}
 	setMapgenRoomPosBits((*legacyUint32)(room), &pos)
 	for node := mapgenRooms.head; node != nil; node = mapgenNextListedRoom(node, mapgenResolveListedRoom) {
 		other := (*mapgenRoomGeometry)(unsafe.Pointer(node))

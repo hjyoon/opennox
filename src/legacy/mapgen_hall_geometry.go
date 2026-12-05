@@ -9,7 +9,7 @@ import "unsafe"
 
 //export nox_mapgenConnectionPointNearNative_523C30
 func nox_mapgenConnectionPointNearNative_523C30(room *C.uint8_t, point *C.float2) C.int {
-	return mapgenHallPointOnEdge(room, point, false)
+	return mapgenHallPointOnEdge(room, asMapgenWaypointPoint(point), false)
 }
 
 //export sub_523C30
@@ -21,7 +21,7 @@ func sub_523C30(room, point C.int) C.int {
 
 //export nox_mapgenConnectionPointFarNative_523CB0
 func nox_mapgenConnectionPointFarNative_523CB0(room *C.uint8_t, point *C.float2) C.int {
-	return mapgenHallPointOnEdge(room, point, true)
+	return mapgenHallPointOnEdge(room, asMapgenWaypointPoint(point), true)
 }
 
 //export sub_523CB0
@@ -34,7 +34,7 @@ func sub_523CB0(room, point C.int) C.int {
 //export nox_mapgenConnectionPointCenterNative_523D30
 func nox_mapgenConnectionPointCenterNative_523D30(room *C.uint8_t, point *C.float2) *C.float {
 	if room != nil && point != nil {
-		mapgenHallPointCenter((*mapgenRoomGeometry)(unsafe.Pointer(room)), point)
+		mapgenHallPointCenter((*mapgenRoomGeometry)(unsafe.Pointer(room)), asMapgenWaypointPoint(point))
 	}
 	return (*C.float)(unsafe.Pointer(room))
 }

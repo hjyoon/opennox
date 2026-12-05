@@ -22,8 +22,8 @@ func mapgenHallPointOnEdge(room *mapgenDecorByte, point *mapgenWaypointPoint, fa
 		if far && hall.kind == 2 || !far && hall.kind == 3 {
 			edge = 3
 		}
-		point.field_0 = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.field_4 = mapgenDecorFloat(math.Float32frombits(uint32(hall.bounds[edge])))
+		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
+		point.y = mapgenDecorFloat(math.Float32frombits(uint32(hall.bounds[edge])))
 		if hall.kind == 2 {
 			result = legacyInt32(hall.bounds[edge])
 		}
@@ -32,8 +32,8 @@ func mapgenHallPointOnEdge(room *mapgenDecorByte, point *mapgenWaypointPoint, fa
 		if far && hall.kind == 5 || !far && hall.kind == 4 {
 			edge = 2
 		}
-		point.field_0 = mapgenDecorFloat(math.Float32frombits(uint32(hall.bounds[edge])))
-		point.field_4 = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
+		point.x = mapgenDecorFloat(math.Float32frombits(uint32(hall.bounds[edge])))
+		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
 		result = legacyInt32(hall.bounds[edge])
 	}
 	return result
@@ -48,8 +48,8 @@ func mapgenHallPointCenter(hall *mapgenRoomGeometry, point *mapgenWaypointPoint)
 	first := mapgenResolveRoomLinkRecord(links.links[direction][0])
 	second := mapgenResolveRoomLinkRecord(links.links[direction+1][0])
 	if first != nil && second != nil && first.kind == 1 && second.kind == 1 {
-		point.field_0 = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.field_4 = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
+		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
+		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
 		return
 	}
 
@@ -57,17 +57,17 @@ func mapgenHallPointCenter(hall *mapgenRoomGeometry, point *mapgenWaypointPoint)
 	width := func(index int) float64 { return float64(math.Float32frombits(uint32(hall.dimensions[index]))) }
 	switch hall.kind {
 	case 2:
-		point.field_0 = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.field_4 = mapgenDecorFloat(bound(1) + width(0)*0.5)
+		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
+		point.y = mapgenDecorFloat(bound(1) + width(0)*0.5)
 	case 3:
-		point.field_0 = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
-		point.field_4 = mapgenDecorFloat(bound(3) - width(0)*0.5)
+		point.x = mapgenHallMidpoint(hall.bounds[0], hall.bounds[2])
+		point.y = mapgenDecorFloat(bound(3) - width(0)*0.5)
 	case 4:
-		point.field_0 = mapgenDecorFloat(bound(2) - width(1)*0.5)
-		point.field_4 = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
+		point.x = mapgenDecorFloat(bound(2) - width(1)*0.5)
+		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
 	case 5:
-		point.field_0 = mapgenDecorFloat(bound(0) + width(1)*0.5)
-		point.field_4 = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
+		point.x = mapgenDecorFloat(bound(0) + width(1)*0.5)
+		point.y = mapgenHallMidpoint(hall.bounds[1], hall.bounds[3])
 	}
 }
 

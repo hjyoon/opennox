@@ -79,7 +79,7 @@ func mapgenRoomFloorInterior(room *mapgenRoomGeometry) (mapgenWaypointPoint, [2]
 	default:
 		return mapgenWaypointPoint{}, [2]legacyInt32{}
 	}
-	return mapgenWaypointPoint{field_0: x, field_4: y}, [2]legacyInt32{width, height}
+	return mapgenWaypointPoint{x: x, y: y}, [2]legacyInt32{width, height}
 }
 
 func generateMapgenRoomFloor(theme, raw *mapgenDecorByte, surface *mapgenWallFloor) legacyInt32 {
@@ -98,15 +98,15 @@ func generateMapgenRoomFloor(theme, raw *mapgenDecorByte, surface *mapgenWallFlo
 			break
 		}
 		area := mapgenFloorFillArea{
-			origin: mapgenWorldPoint{x: float32(origin.field_0), y: float32(origin.field_4)},
+			origin: mapgenWorldPoint{x: float32(origin.x), y: float32(origin.y)},
 			width:  int32(dimensions[0]),
 			height: int32(dimensions[1]),
 		}
 		mapgenPlaceFloorFill(fill, area, uint32(fill._type))
 		dimensions[0] -= 2
 		dimensions[1] -= 2
-		origin.field_0 += mapgenCellSize
-		origin.field_4 += mapgenCellSize
+		origin.x += mapgenCellSize
+		origin.y += mapgenCellSize
 		token = fill.next_token
 	}
 	return dimensions[0]

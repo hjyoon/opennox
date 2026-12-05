@@ -8,8 +8,6 @@ import "C"
 
 import "unsafe"
 
-type mapgenWaypointPoint = C.float2
-
 //export nox_mapgenResetRoomRankingNative
 func nox_mapgenResetRoomRankingNative() { resetMapgenRoomRanking() }
 

@@ -51,26 +51,26 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 			edge := legacyInt32(-1)
 			switch direction {
 			case 2:
-				cursor.field_4 -= mapgenRingHallStep
+				cursor.y -= mapgenRingHallStep
 				edge = 1
 			case 3:
 				if priorKind == 4 {
-					cursor.field_0 += mapgenDecorFloat(mapgenCellSize)
-					cursor.field_4 += 130.10765
+					cursor.x += mapgenDecorFloat(mapgenCellSize)
+					cursor.y += 130.10765
 				} else {
-					cursor.field_4 += mapgenRingHallStep
+					cursor.y += mapgenRingHallStep
 				}
 				edge = 0
 			case 4:
 				if previous != nil {
-					cursor.field_0 += mapgenRingHallStep
+					cursor.x += mapgenRingHallStep
 					edge = 3
 				}
 			case 5:
 				if priorKind == 3 {
-					cursor.field_4 += mapgenDecorFloat(mapgenCellSize)
+					cursor.y += mapgenDecorFloat(mapgenCellSize)
 				}
-				cursor.field_0 -= mapgenRingHallStep
+				cursor.x -= mapgenRingHallStep
 				edge = 2
 				if i == 5 {
 					branch = hall
@@ -80,7 +80,7 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 				mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(hall)), (*mapgenDecorByte)(unsafe.Pointer(previous)), edge)
 				mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(previous)), (*mapgenDecorByte)(unsafe.Pointer(hall)), edge^1)
 			}
-			position := mapgenWaypointPoint{field_0: cursor.field_0 - mapgenRingOrigin, field_4: cursor.field_4 - mapgenRingOrigin}
+			position := mapgenWaypointPoint{x: cursor.x - mapgenRingOrigin, y: cursor.y - mapgenRingOrigin}
 			mapgenPlaceStartingRoom(hall, &position)
 			previous = hall
 		}
@@ -94,8 +94,8 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 
 	previous = branch
 	geometry := (*mapgenRoomGeometry)(unsafe.Pointer(branch))
-	cursor.field_0 = mapgenDecorFloat(math.Float32frombits(uint32(geometry.position[0])))
-	cursor.field_4 = mapgenDecorFloat(math.Float32frombits(uint32(geometry.position[1])) +
+	cursor.x = mapgenDecorFloat(math.Float32frombits(uint32(geometry.position[0])))
+	cursor.y = mapgenDecorFloat(math.Float32frombits(uint32(geometry.position[1])) +
 		math.Float32frombits(uint32(geometry.dimensions[1])))
 	for range mapgenRingBranchLength {
 		hall := allocateMapgenHall(3, 4, 5)
@@ -108,7 +108,7 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 		mapgenLinkRoom((*mapgenDecorByte)(unsafe.Pointer(previous)), (*mapgenDecorByte)(unsafe.Pointer(hall)), 1)
 		mapgenPlaceStartingRoom(hall, &cursor)
 		previous = hall
-		cursor.field_4 += mapgenRingHallStep
+		cursor.y += mapgenRingHallStep
 	}
 	stride := legacyInt32(max(1, count/5))
 	for i := rollMapgenRange(0, stride); i < legacyInt32(count); i += rollMapgenRange(1, stride) {
@@ -148,7 +148,7 @@ func makeMapgenStartingRoom(theme *mapgenDecorByte) *mapgenDecorFloat {
 	}
 	mapArchive.roomHead = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(room)))
 	size := (*mapgenRoomGeometry)(unsafe.Pointer(room)).dimensions[1]
-	position := mapgenWaypointPoint{field_4: mapgenStartingRoomY(int32(words[17]), math.Float32frombits(uint32(size)))}
+	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(words[17]), math.Float32frombits(uint32(size)))}
 	mapgenPlaceStartingRoom(room, &position)
 	mapgenTrackExpansionRoom(room)
 	return room

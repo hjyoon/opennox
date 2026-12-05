@@ -23,30 +23,30 @@ func sub_526D50(direction C.int) C.int {
 
 //export sub_524500
 func sub_524500(pos *C.float2, count C.int) C.int {
-	return mapgenPlaceWallStrip(pos, count, 0)
+	return mapgenPlaceWallStrip(asMapgenWaypointPoint(pos), count, 0)
 }
 
 //export sub_524550
 func sub_524550(pos *C.int, count C.int) C.int {
-	return mapgenPlaceWallStrip((*C.float2)(unsafe.Pointer(pos)), count, 1)
+	return mapgenPlaceWallStrip((*mapgenWaypointPoint)(unsafe.Pointer(pos)), count, 1)
 }
 
 //export sub_525330
 func sub_525330(pos *C.float2, count C.int) {
-	mapgenRemoveWallStrip(pos, count, 0)
+	mapgenRemoveWallStrip(asMapgenWaypointPoint(pos), count, 0)
 }
 
 //export sub_525370
 func sub_525370(pos *C.float2, count C.int) {
-	mapgenRemoveWallStrip(pos, count, 1)
+	mapgenRemoveWallStrip(asMapgenWaypointPoint(pos), count, 1)
 }
 
 //export sub_526DD0
 func sub_526DD0(pos *C.float2, out *unsafe.Pointer) C.int {
-	return lookupMapgenWall(pos, out)
+	return lookupMapgenWall(asMapgenWaypointPoint(pos), out)
 }
 
 //export sub_527030
 func sub_527030(pos *C.float2) C.int {
-	return removeMapgenWall(pos)
+	return removeMapgenWall(asMapgenWaypointPoint(pos))
 }

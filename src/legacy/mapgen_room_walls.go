@@ -24,18 +24,18 @@ func mapgenPlaceRoomBoundary(room *mapgenRoomGeometry) {
 		{top, 8, 9},
 		{bottom, 7, 10},
 	} {
-		point := mapgenWaypointPoint{field_0: left, field_4: edge.y}
+		point := mapgenWaypointPoint{x: left, y: edge.y}
 		selectMapgenWallDirection(edge.leftDirection)
-		placeMapgenWall(&point.field_0)
-		point.field_0 += mapgenCellSize
+		placeMapgenWall(&point.x)
+		point.x += mapgenCellSize
 		mapgenPlaceWallStrip(&point, horizontalCount, 0)
 
-		point = mapgenWaypointPoint{field_0: right, field_4: edge.y}
+		point = mapgenWaypointPoint{x: right, y: edge.y}
 		selectMapgenWallDirection(edge.rightDirection)
-		placeMapgenWall(&point.field_0)
+		placeMapgenWall(&point.x)
 	}
 	for _, x := range [...]mapgenDecorFloat{left, right} {
-		point := mapgenWaypointPoint{field_0: x, field_4: top + mapgenCellSize}
+		point := mapgenWaypointPoint{x: x, y: top + mapgenCellSize}
 		mapgenPlaceWallStrip(&point, verticalCount, 1)
 	}
 }

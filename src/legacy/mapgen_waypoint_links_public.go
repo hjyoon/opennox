@@ -22,22 +22,22 @@ func sub_51D100(mode C.int) C.int { return C.int(setMapgenWaypointAutoLink(int32
 
 //export sub_51D120
 func sub_51D120(position *C.float2) *C.nox_waypoint_t {
-	return asWaypointC(addMapgenWaypoint(position))
+	return asWaypointC(addMapgenWaypoint(asMapgenWaypointPoint(position)))
 }
 
 //export sub_51D1A0
 func sub_51D1A0(position *C.float2) *C.nox_waypoint_t {
-	return asWaypointC(mapgenFindWaypoint(position))
+	return asWaypointC(mapgenFindWaypoint(asMapgenWaypointPoint(position)))
 }
 
 //export sub_51D3F0
 func sub_51D3F0(from, to *C.float2) C.int {
-	return C.int(bool2int(linkMapgenWaypointPositions(from, to)))
+	return C.int(bool2int(linkMapgenWaypointPositions(asMapgenWaypointPoint(from), asMapgenWaypointPoint(to))))
 }
 
 //export sub_522C80
 func sub_522C80(position *C.float2) *C.nox_waypoint_t {
-	return asWaypointC(ensureMapgenWaypoint(position))
+	return asWaypointC(ensureMapgenWaypoint(asMapgenWaypointPoint(position)))
 }
 
 //export nox_mapgenWaypointLinkNative_51D300

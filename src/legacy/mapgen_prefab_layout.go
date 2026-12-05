@@ -196,7 +196,7 @@ func makeMapgenPrefabRoom(theme, raw *mapgenDecorByte) legacyInt32 {
 	prefab.room = mapgenRegisterListedRoom((*mapgenRoomListNode)(room))
 	native := (*mapgenDecorByte)(room)
 	var position mapgenWaypointPoint
-	mapgenPositionPrefabRoom(native, &position.field_0)
+	mapgenPositionPrefabRoom(native, &position.x)
 	setMapgenRoomPosBits((*legacyUint32)(room), &position)
 
 	blocker := findMapgenRoomAt(native)

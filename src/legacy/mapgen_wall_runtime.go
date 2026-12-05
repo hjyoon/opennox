@@ -43,22 +43,22 @@ func mapgenWalkWallStrip(point [2]float32, count int32, axis int, visit func([2]
 }
 
 func mapgenPlaceWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int) legacyInt32 {
-	point := [2]float32{float32(pos.field_0), float32(pos.field_4)}
+	point := [2]float32{float32(pos.x), float32(pos.y)}
 	result := selectMapgenWallDirection(legacyInt32(axis))
 	if axis == 0 {
 		result = count
 	}
 	mapgenWalkWallStrip(point, int32(count), axis, func(at [2]float32) {
-		point := mapgenWaypointPoint{field_0: mapgenDecorFloat(at[0]), field_4: mapgenDecorFloat(at[1])}
-		result = placeMapgenWall(&point.field_0)
+		point := mapgenWaypointPoint{x: mapgenDecorFloat(at[0]), y: mapgenDecorFloat(at[1])}
+		result = placeMapgenWall(&point.x)
 	})
 	return result
 }
 
 func mapgenRemoveWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int) {
-	point := [2]float32{float32(pos.field_0), float32(pos.field_4)}
+	point := [2]float32{float32(pos.x), float32(pos.y)}
 	mapgenWalkWallStrip(point, int32(count), axis, func(at [2]float32) {
-		visit := mapgenWaypointPoint{field_0: mapgenDecorFloat(at[0]), field_4: mapgenDecorFloat(at[1])}
+		visit := mapgenWaypointPoint{x: mapgenDecorFloat(at[0]), y: mapgenDecorFloat(at[1])}
 		removeMapgenWall(&visit)
 	})
 }

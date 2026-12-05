@@ -57,7 +57,7 @@ func addMapgenRoomPoint(raw *mapgenDecorByte, source *mapgenWaypointPoint) byte 
 		return byte(count)
 	}
 	for _, old := range room.points[:count] {
-		if mapgenNearCoordinate(old.field_0, point.field_0) && mapgenNearCoordinate(old.field_4, point.field_4) {
+		if mapgenNearCoordinate(old.x, point.x) && mapgenNearCoordinate(old.y, point.y) {
 			return 1
 		}
 	}

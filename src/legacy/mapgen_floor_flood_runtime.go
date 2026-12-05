@@ -184,7 +184,7 @@ func paintMapgenFloodTile(x, y, layer, tile int32, brush *mapgenFloorBrush, edge
 
 func paintMapgenSubtile(position *mapgenWaypointPoint) int32 {
 	floorEditorState.brushMode = 1
-	x, y, dx, dy := floorBrushGridPosition(float64(position.field_0), float64(position.field_4))
+	x, y, dx, dy := floorBrushGridPosition(float64(position.x), float64(position.y))
 	brush := selectedFloorEdgeBrush()
 	brush.anchorX, brush.anchorY = -1, -1
 	var selected *mapgenFloorBrush

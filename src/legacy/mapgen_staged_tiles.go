@@ -58,7 +58,7 @@ func placeMapgenStagedTiles(x, y int32) int32 {
 	if entry != nil {
 		baseX, baseY := float32(x), float32(y)
 		for entry != nil {
-			at := mapgenWaypointPoint{field_0: mapgenDecorFloat(baseX + float32(entry.x)), field_4: mapgenDecorFloat(baseY + float32(entry.y))}
+			at := mapgenWaypointPoint{x: mapgenDecorFloat(baseX + float32(entry.x)), y: mapgenDecorFloat(baseY + float32(entry.y))}
 			services.image(int32(entry.layer.fields[0]))
 			services.variation(int32(entry.layer.fields[1]))
 			services.mode(1)

@@ -19,16 +19,16 @@ func mapgenExpansionGeometry(room *mapgenDecorByte) (position, dimensions [2]map
 func mapgenPositionBeyond(kind legacyUint32, parent, child *mapgenDecorByte) mapgenWaypointPoint {
 	start, size := mapgenExpansionGeometry(parent)
 	_, childSize := mapgenExpansionGeometry(child)
-	point := mapgenWaypointPoint{field_0: start[0], field_4: start[1]}
+	point := mapgenWaypointPoint{x: start[0], y: start[1]}
 	switch kind {
 	case 2:
-		point.field_4 -= childSize[1]
+		point.y -= childSize[1]
 	case 3:
-		point.field_4 += size[1]
+		point.y += size[1]
 	case 4:
-		point.field_0 += size[0]
+		point.x += size[0]
 	case 5:
-		point.field_0 -= childSize[0]
+		point.x -= childSize[0]
 	}
 	return point
 }
@@ -68,7 +68,7 @@ func mapgenPositionAlongSide(kind legacyUint32, parent, hall *mapgenDecorByte, l
 			y = start[1] + size[1]
 		}
 	}
-	return mapgenWaypointPoint{field_0: x, field_4: y}
+	return mapgenWaypointPoint{x: x, y: y}
 }
 
 func mapgenFinishHall(hall, parent, avoid *mapgenDecorByte, depth, hallDepth, width legacyInt32, fromRoom bool) bool {
@@ -133,9 +133,9 @@ func mapgenExpandOrdinaryRoom(room *mapgenDecorByte, depth, hallDepth, hallWidth
 		parent := (*mapgenDecorByte)(unsafe.Pointer(room))
 		child := (*mapgenDecorByte)(unsafe.Pointer(hall))
 		if kind == 2 || kind == 3 {
-			positioned.field_0 = mapgenRoomOffset(parent, child, 0, false)
+			positioned.x = mapgenRoomOffset(parent, child, 0, false)
 		} else {
-			positioned.field_4 = mapgenRoomOffset(parent, child, 1, false)
+			positioned.y = mapgenRoomOffset(parent, child, 1, false)
 		}
 		setMapgenRoomPosBits((*legacyUint32)(unsafe.Pointer(hall)), &positioned)
 		if mapgenThemeContainsRoom(theme, hall) == 0 {
@@ -161,9 +161,9 @@ func mapgenGrowRoomAtHall(theme, hall *mapgenDecorByte, kind legacyUint32, depth
 		child := (*mapgenDecorByte)(unsafe.Pointer(room))
 		parent := (*mapgenDecorByte)(unsafe.Pointer(hall))
 		if kind == 2 || kind == 3 {
-			point.field_0 = mapgenRoomOffset(child, parent, 0, true)
+			point.x = mapgenRoomOffset(child, parent, 0, true)
 		} else {
-			point.field_4 = mapgenRoomOffset(child, parent, 1, true)
+			point.y = mapgenRoomOffset(child, parent, 1, true)
 		}
 		raw := unsafe.Pointer(room)
 		setMapgenRoomPosBits((*legacyUint32)(raw), &point)

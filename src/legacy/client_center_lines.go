@@ -46,13 +46,14 @@ func drawClientMessageLinesWith(services centerLineRenderServices) int32 {
 	y := 3*height/4 + top - 15
 	index := clientItemStorageNative.centerMessageIndex
 	result := int32(0)
-	for line := 0; line < 3; line++ {
+	for line := 0; line < centerMessageCount; line++ {
 		result = int32(services.frame())
-		if *(*uint32)(services.memory(0x5D4594, 824440+uintptr(644*index))) < services.frame() {
+		offset := centerMessageStride * uintptr(index)
+		if *(*uint32)(services.memory(centerMessageBase, centerMessageExpirationFrameOffset_69DA0C+offset)) < services.frame() {
 			break
 		}
 		services.color(uint32(clientRenderColors.black))
-		text := (*uint16)(services.memory(0x5D4594, 823804+uintptr(644*index)))
+		text := (*uint16)(services.memory(centerMessageBase, centerMessageTextOffset_69D790+offset))
 		width := services.width(text)
 		x := (int32(clientDisplayStorageNative.width) - width) / 2
 		for shadow := uintptr(0); shadow < 4; shadow++ {
@@ -69,7 +70,7 @@ func drawClientMessageLinesWith(services centerLineRenderServices) int32 {
 		y -= 4 + services.fontHeight()
 		result = int32(index)
 		if index == 0 {
-			index = 2
+			index = centerMessageCount - 1
 		} else {
 			index--
 		}

@@ -868,10 +868,9 @@ func initCampaignSaveWindow_46C730() int {
 			child.Flags |= 1024
 		}
 	}
-	saveLabel := strMan.GetStringInFile("SaveGUISave", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-	setWindowText_46AEE0(saveButton, saveLabel)
-	loadLabel := strMan.GetStringInFile("SaveGUILoad", "C:\\NoxPost\\src\\client\\Gui\\GUISave.c")
-	setWindowText_46AEE0(loadButton, loadLabel)
+	sm := noxClient.Strings()
+	saveButton.SetLocalizedText(func() string { return sm.GetString("GUISave.c:SaveGUISave") })
+	loadButton.SetLocalizedText(func() string { return sm.GetString("GUISave.c:SaveGUILoad") })
 	campaignSaveWindow_6DCB7C.SetPos(image.Point{
 		X: (nox_win_width - campaignSaveWindow_6DCB7C.Size().X) / 2,
 	})

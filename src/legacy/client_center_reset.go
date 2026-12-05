@@ -14,23 +14,17 @@ func copyCenterMessage(dst, src *uint16) *uint16 {
 }
 
 func resetCenterMessages445450(memory func(uintptr, uintptr) unsafe.Pointer, copyText func(*uint16, *uint16) *uint16) *uint16 {
-	const base = 0x5D4594
-	const (
-		centerMessageTextOffset_69D790            = 0x69D790 - base
-		centerMessageExpirationFrameOffset_69DA0C = 0x69DA0C - base
-		centerMessageTrailingByteOffset_69DA10    = 0x69DA10 - base
-		centerMessageEmptyTextOffset_69DF20       = 0x69DF20 - base
-		centerMessageStride                       = 0x284
-	)
+	const centerMessageEmptyTextOffset_69DF20 = 0x69DF20 - centerMessageBase
 	var result *uint16
-	for slot := uintptr(0); slot < 3; slot++ {
+	for slot := uintptr(0); slot < centerMessageCount; slot++ {
 		offset := centerMessageStride * slot
-		dst := (*uint16)(memory(base, centerMessageTextOffset_69D790+offset))
-		src := (*uint16)(memory(base, centerMessageEmptyTextOffset_69DF20))
+		dst := (*uint16)(memory(centerMessageBase, centerMessageTextOffset_69D790+offset))
+		src := (*uint16)(memory(centerMessageBase, centerMessageEmptyTextOffset_69DF20))
 		result = copyText(dst, src)
-		*(*uint32)(memory(base, centerMessageExpirationFrameOffset_69DA0C+offset)) = 0
-		*(*byte)(memory(base, centerMessageTrailingByteOffset_69DA10+offset)) = 0
+		*(*uint32)(memory(centerMessageBase, centerMessageExpirationFrameOffset_69DA0C+offset)) = 0
+		*(*byte)(memory(centerMessageBase, centerMessageTrailingByteOffset_69DA10+offset)) = 0
 	}
 	clientItemStorageNative.centerMessageIndex = 0
+	clear(centerMessageSources[:])
 	return result
 }

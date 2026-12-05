@@ -4,7 +4,9 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
+	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -88,4 +90,11 @@ func Nox_xxx_netSendChat_528AC0(speaker *server.Object, message string, duration
 func PrintToPlayers(text string) {
 	words := append(utf16.Encode([]rune(text)), 0)
 	broadcastFormattedPlayerText(0, &words[0], formatArguments{})
+}
+
+// PrintLocalizedToPlayers sends an ASCII string-table ID. GAME.EXE 00491ABE
+// (PE32 file offset 0x91ABE) resolves this MSG_TEXT_MESSAGE form on the client.
+func PrintLocalizedToPlayers(id strman.ID) {
+	words := append(utf16.Encode([]rune(id)), 0)
+	broadcastPlayerText(byte(noxnet.TextLocalized), &words[0])
 }

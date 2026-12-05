@@ -433,9 +433,10 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 
 		// Buffer size in vanilla: 636
 		text := p.Text()
+		var textSource strman.ID
 		if p.Flags.Has(noxnet.TextLocalized) { // Localized
-			name := strman.ID(text)
-			text = c.Strings().GetStringInFile(name, "cdecode.c")
+			textSource = strman.ID(text)
+			text = c.Strings().GetStringInFile(textSource, "cdecode.c")
 		} else {
 			if p.Flags.Has(noxnet.TextTeam) { // Team chat
 				tstr := c.Strings().GetStringInFile("Guirank.c:team", "cdecode.c")
@@ -455,7 +456,9 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			return msz
 		}
 		if netcode == 0 { // From server
-			nox_xxx_printCentered_445490(text)
+			if text != "" {
+				legacy.PrintCenteredMessage_445490(text, textSource)
+			}
 			return msz
 		}
 		pl := c.Server.Players.ByID(int(netcode))

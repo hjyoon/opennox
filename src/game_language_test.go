@@ -4,6 +4,7 @@ package opennox
 
 import (
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -66,13 +67,35 @@ func TestGameLanguageFallsBackWithMissingOrInvalidTranslation(t *testing.T) {
 func TestOptionsLanguageRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options",
+		strman.Entry{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "Save"}}},
+		strman.Entry{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "Load"}}},
+		strman.Entry{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "Game Saved."}}},
 		strman.Entry{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s the %s"}}},
 		strman.Entry{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "Initiate Conjurer"}}},
 	)
 	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션",
+		strman.Entry{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "저장"}}},
+		strman.Entry{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "불러오기"}}},
+		strman.Entry{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "저장 완료."}}},
 		strman.Entry{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s %s."}}},
 		strman.Entry{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "초보 소환술사"}}},
 	)
+	windowDir := filepath.Join(dir, "window")
+	if err := os.MkdirAll(windowDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	var saveWindow strings.Builder
+	saveWindow.WriteString("WINDOW\n500 0 0 400 250 USER;\nSTATUS = ENABLED;\nCHILD\n")
+	for id := 501; id <= 505; id++ {
+		fmt.Fprintf(&saveWindow, "WINDOW\n%d 0 0 100 20 PUSHBUTTON;\nSTATUS = ENABLED;\nTEXT = Menu:Options;\nEND\n", id)
+	}
+	for id := 510; id <= 512; id++ {
+		fmt.Fprintf(&saveWindow, "WINDOW\n%d 0 0 100 20 USER;\nSTATUS = ENABLED;\nEND\n", id)
+	}
+	saveWindow.WriteString("END\nEND\n")
+	if err := os.WriteFile(filepath.Join(windowDir, "selchar.wnd"), []byte(saveWindow.String()), 0600); err != nil {
+		t.Fatal(err)
+	}
 	for _, phase := range []string{"language-save", "language-revert", "language-load"} {
 		runOptionsConfigChild(t, dir, phase, 0)
 	}
@@ -88,6 +111,23 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 		t.Fatalf("cannot load language choices: %+v, %v", lang, err)
 	}
 	c.language = lang
+	strMan = c.Strings()
+	if initCampaignSaveWindow_46C730() == 0 {
+		t.Fatal("cannot initialize the campaign save window")
+	}
+	t.Cleanup(destroyCampaignSaveWindow_46CCB0)
+	checkSaveCaptions := func(language string) {
+		t.Helper()
+		wantSave, wantLoad := "Save", "Load"
+		if language == languageKorean {
+			wantSave, wantLoad = "저장", "불러오기"
+		}
+		save := campaignSaveWindow_6DCB7C.ChildByID(501).DrawData().Text()
+		load := campaignSaveWindow_6DCB7C.ChildByID(502).DrawData().Text()
+		if save != wantSave || load != wantLoad {
+			t.Fatalf("campaign save buttons = %q, %q, want %q, %q", save, load, wantSave, wantLoad)
+		}
+	}
 	wantCode, wantText := languageEnglish, "Options"
 	if phase == "language-revert" {
 		wantCode, wantText = languageKorean, "옵션"
@@ -95,6 +135,24 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 	if lang.active != wantCode || c.Strings().GetString("Menu:Options") != wantText {
 		t.Fatalf("initial language = %+v, %q; want %s, %q", lang, c.Strings().GetString("Menu:Options"), wantCode, wantText)
 	}
+	checkSaveCaptions(wantCode)
+	const (
+		saveNoticeID        = "SaveGame.c:AutoSaveComplete"
+		centerMessageBase   = 0x5D4594
+		centerMessageStride = 0x284
+		centerMessageText   = 0x69D790 - centerMessageBase
+		centerMessageExpiry = 0x69DA0C - centerMessageBase
+	)
+	c.srv.SetTickRate(30)
+	legacy.ResetCenterMessages_445450()
+	t.Cleanup(legacy.ResetCenterMessages_445450)
+	legacy.PrintCenteredMessage_445490(c.Strings().GetString(saveNoticeID), saveNoticeID)
+	legacy.Nox_xxx_printCentered_445490("A literal server notice")
+	saveNotice := memmap.PtrUint16(centerMessageBase, centerMessageText+centerMessageStride)
+	literalNotice := memmap.PtrUint16(centerMessageBase, centerMessageText+2*centerMessageStride)
+	expiry := memmap.PtrUint32(centerMessageBase, centerMessageExpiry+centerMessageStride)
+	beforeExpiry := *expiry
+	c.srv.SetFrame(25)
 	previousPlayer := legacy.LocalClientPlayer_853BB0()
 	pl := c.srv.Players.ResetInd(server.HostPlayerIndex)
 	pl.Info().SetPlayerClass(player.Conjurer)
@@ -157,6 +215,13 @@ END
 		t.Fatalf("game strings did not change to %s during the current session", wantCode)
 	}
 	checkInventoryTitle(wantCode)
+	checkSaveCaptions(wantCode)
+	if text, want := alloc.GoString16(saveNotice), c.Strings().GetString(saveNoticeID); text != want || *expiry != beforeExpiry {
+		t.Fatalf("save notice = %q until frame %d, want %q until frame %d", text, *expiry, want, beforeExpiry)
+	}
+	if text := alloc.GoString16(literalNotice); text != "A literal server notice" {
+		t.Fatalf("literal HUD notice changed to %q", text)
+	}
 	if label.DrawData().Text() != wantText || label.DrawData().Tooltip() != wantText ||
 		dynamic.DrawData().Text() != "A player name" || alloc.GoString16(obj.PrettyName) != wantText {
 		t.Fatal("localized resource text was not refreshed correctly in place")

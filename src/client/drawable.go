@@ -668,23 +668,23 @@ type Drawable struct {
 	ImageAnchorAndBoundsFlag     uint32            // PE32 +0x000. X/Y anchors in bytes 0 and 1. 004C4E8E sets the upper WORD when bounds are valid.
 	ImageBoundsSize              uint32            // PE32 +0x004. Width in the low WORD and height in the high WORD, stored by 004C4E9A and 004C4EA5.
 	LastDrawnImage               unsafe.Pointer    // PE32 +0x008. Image handle stored by 004C4EA9 and read by 004AF8C0.
-	PosVec                       image.Point       // 3, 12
+	PosVec                       image.Point       // PE32 +0x00C. World X/Y read by the 00477050 cursor hit test.
 	PositionUpdateFrame          uint32            // PE32 offset 0x014.
 	TeamVal                      server.ObjectTeam // 6, 24
 	PreviousPositionX            uint32            // PE32 offset 0x020.
 	PreviousPositionY            uint32            // PE32 offset 0x024.
 	PreviousPositionFrame        uint32            // PE32 offset 0x028.
-	Shape                        server.Shape      // 11, 44
-	ZSizeMin                     float32           // 24, 96
-	ZSizeMax                     float32           // 25, 100
-	ZVal                         uint16            // 26, 104
-	ZVal2                        uint16            // 26, 106
-	TypeIDVal                    uint32            // 27, 108, thing ID? pointer? union?
-	ObjClass                     object.Class      // 28, 112
-	ObjSubClass                  object.SubClass   // 29, 116
-	ObjFlags                     object.Flags      // 30, 120
-	Buffs                        uint32            // 31, 124
-	NetCode32                    uint32            // 32, 128, npc ID?
+	Shape                        server.Shape      // PE32 +0x02C. Projected hit shape kind read at 00477185.
+	ZSizeMin                     float32           // PE32 +0x060. Lower height bound used at 00477162.
+	ZSizeMax                     float32           // PE32 +0x064. Upper height bound used at 00477147.
+	ZVal                         uint16            // PE32 +0x068. Elevation, read as a signed WORD at 00477143.
+	ZVal2                        uint16            // PE32 +0x06A.
+	TypeIDVal                    uint32            // PE32 +0x06C. Thing type index used by the glyph access check at 0057B42D.
+	ObjClass                     object.Class      // PE32 +0x070. Class mask passed to the pickup check at 0057B4AA.
+	ObjSubClass                  object.SubClass   // PE32 +0x074. Subclass mask passed at 0057B4A7.
+	ObjFlags                     object.Flags      // PE32 +0x078. Hover checks the dead flag at 00477086.
+	Buffs                        uint32            // PE32 +0x07C. Drawable enchantment bitset.
+	NetCode32                    uint32            // PE32 +0x080. Player network code used for the observer check at 004770F7.
 	SightEdgeVisible             uint32            // PE32 offset 0x084.
 	LightFlags                   uint32            // PE32 +0x088. RGB color source copied from type +0x0F by 0044D171.
 	LightIntensity               float32           // PE32 +0x08C. Binary32 intensity stored by 00484D70.

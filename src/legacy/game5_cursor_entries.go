@@ -18,5 +18,5 @@ func nox_xxx_findObjectAtCursor_54AF40(raw *nox_object_t) *nox_object_t {
 
 //export nox_xxx_playerCursorScanFn_54AFB0
 func nox_xxx_playerCursorScanFn_54AFB0(raw *nox_object_t, cursor *C.float2) {
-	game5CursorScan(asObjectS(raw), (*types.Pointf)(unsafe.Pointer(cursor)))
+	considerServerCursorObject_54AFB0(asObjectS(raw), (*types.Pointf)(unsafe.Pointer(cursor)))
 }

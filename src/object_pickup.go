@@ -220,31 +220,31 @@ func pickupOblivion_53A9C0(owner, item *server.Object, reportPickup, reportEquip
 	)
 }
 
-// itemAllowedClassMask_57B370 reads the equipment class mask at PE32
-// offset 62 of its Modifier definition, as in 0057B396. Food uses its
-// subclass to determine whether Warriors can use it.
+// GAME.EXE 0057B370 (PE32 file offset 0x17B370) reads the equipment class mask
+// from Modifier +0x3E. The food branch tests the mana potion bit at 0057B3B5.
 func itemAllowedClassMask_57B370(itemClass object.Class, itemSubclass object.SubClass, typeIndex int) byte {
 	s := noxServer
 	if itemClass.HasAny(object.ClassWeapon | object.ClassWand) {
-		m := s.Modif.WeaponDefinitionByType_413250(typeIndex)
-		if m == nil {
+		definition := s.Modif.WeaponDefinitionByType_413250(typeIndex)
+		if definition == nil {
 			return 0
 		}
-		return m.AllowedClassMask
+		return definition.AllowedClassMask
 	}
 	if itemClass.Has(object.ClassArmor) {
-		m := s.Modif.ArmorDefinitionByType_413270(typeIndex)
-		if m == nil {
+		definition := s.Modif.ArmorDefinitionByType_413270(typeIndex)
+		if definition == nil {
 			return 0
 		}
-		return m.AllowedClassMask
+		return definition.AllowedClassMask
 	}
-	if itemClass.Has(object.ClassFood) {
-		return byte(^(uint32(itemSubclass) >> 5) | 0xFE)
+	if itemClass.Has(object.ClassFood) && itemSubclass.AsFood().Has(object.FoodManaPotion) {
+		return 0xFF &^ (1 << player.Warrior)
 	}
 	return 0xFF
 }
 
+// GAME.EXE 0057B3D0 (PE32 file offset 0x17B3D0) tests the class bit for a server object.
 func playerClassCanUseItem_57B3D0(item *server.Object, playerClass player.Class) bool {
 	if cheatAllowAll {
 		return true

@@ -7,7 +7,7 @@ import "C"
 
 //export nox_xxx_client_57B400
 func nox_xxx_client_57B400(drawable *C.nox_drawable) C.int {
-	return C.int(bool2int(clientGlyphAccess(asDrawable(drawable))))
+	return C.int(bool2int(cursorGlyphInteractionAllowed_57B400(asDrawable(drawable))))
 }
 
 //export sub_57B450

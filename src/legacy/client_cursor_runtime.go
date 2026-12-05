@@ -7,7 +7,9 @@ import (
 	"unicode/utf16"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
+	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/client"
@@ -16,131 +18,144 @@ import (
 )
 
 // InGameHUDHiddenOffset_6E0174 is the HUD visibility word relative to 005D4594.
-const InGameHUDHiddenOffset_6E0174 = 1096672
+const InGameHUDHiddenOffset_6E0174 = 0x6E0174 - 0x5D4594
 
 const (
-	cursorHighlightDepthOffset_6E0148 = 1096628
-	cursorGlyphTypeOffset_6E014C      = 1096632
-	cursorPolypTypeOffset_6E015C      = 1096648
+	cursorHighlightDepthOffset_6E0148  = 0x6E0148 - 0x5D4594 // GAME.EXE 0047733A stores the winning highlight depth.
+	cursorSearchGlyphTypeOffset_6E014C = 0x6E014C - 0x5D4594 // 00476FBD caches the server type index for wizard target priority.
+	cursorSearchPolypTypeOffset_6E015C = 0x6E015C - 0x5D4594 // 00477069 caches the client type index for the hover class exception.
+	cursorTooltipTextOffset_6E0178     = 0x6E0178 - 0x5D4594 // 004776B0 uses this wide string buffer.
+	cursorGlyphAccessTypeOffset_83C878 = 0x83C878 - 0x5D4594 // 0057B416 caches the client type index for the glyph interaction check.
+	pickupGlyphTypeOffset_83C87C       = 0x83C87C - 0x5D4594 // 0057B466 caches the client type index for the pickup indicator.
+	localPlayerDrawableOffset_852980   = 0x852980 - 0x852978 // 0047706E reads the local drawable from this native pointer slot.
+	cursorSearchHalfExtent_476FA0      = 96                  // 00477000 and 00477016 form the world-space search bounds.
+	cursorHoverClasses_4770C9          = object.MaskUnits | object.ClassTrigger | object.ClassImmobile | object.ClassPickup
 )
 
+// UpdateCursorTargets_476FA0 refreshes the two cursor targets from the current pointer position.
+// GAME.EXE 00476FA0 is at PE32 file offset 0x76FA0.
 func UpdateCursorTargets_476FA0() {
 	UpdateCursorTargetsAt(GetClient().GetMousePos())
 }
 
 // UpdateCursorTargetsAt resolves the highlight and interaction at a screen point.
 func UpdateCursorTargetsAt(screenPos image.Point) {
-	if glyphType := memmap.PtrUint32(0x5D4594, cursorGlyphTypeOffset_6E014C); *glyphType == 0 {
-		*glyphType = uint32(GetServer().S().Types.IndByID("Glyph"))
+	if glyphTypeIndex := memmap.PtrUint32(0x5D4594, cursorSearchGlyphTypeOffset_6E014C); *glyphTypeIndex == 0 {
+		*glyphTypeIndex = uint32(GetServer().S().Types.IndByID("Glyph"))
 	}
 	cli := GetClient()
-	pos := ViewportScreenToWorld_473970(screenPos)
+	cursorWorld := ViewportScreenToWorld_473970(screenPos)
 	SetCursorHighlight_6E0154(nil)
 	SetCursorInteractionDrawable_6E0158(nil)
 	*memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148) = 0
-	legacyWords.interactionDepth_6E0150 = 0
-	bounds := image.Rect(pos.X-96, pos.Y-96, pos.X+96, pos.Y+96)
-	cli.Cli().Objs.ForEachDrawableInRect_49AB00(bounds, func(dr *client.Drawable) {
-		considerCursorDrawable_477050(dr, &pos)
+	legacyWords.cursorInteractionDepth_6E0150 = 0
+	searchBounds := image.Rect(cursorWorld.X-cursorSearchHalfExtent_476FA0, cursorWorld.Y-cursorSearchHalfExtent_476FA0,
+		cursorWorld.X+cursorSearchHalfExtent_476FA0, cursorWorld.Y+cursorSearchHalfExtent_476FA0)
+	cli.Cli().Objs.ForEachDrawableInRect_49AB00(searchBounds, func(candidate *client.Drawable) {
+		considerCursorDrawable_477050(candidate, &cursorWorld)
 	})
 }
 
-func considerCursorDrawable_477050(dr *client.Drawable, mouse *image.Point) {
-	polyp := memmap.PtrUint32(0x5D4594, cursorPolypTypeOffset_6E015C)
-	if *polyp == 0 {
-		*polyp = uint32(GetClient().Cli().Things.IndByID("Polyp"))
+// GAME.EXE 00477050 (PE32 file offset 0x77050) ranks hit-tested candidates for highlighting and interaction separately.
+func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *image.Point) {
+	polypTypeIndex := memmap.PtrUint32(0x5D4594, cursorSearchPolypTypeOffset_6E015C)
+	if *polypTypeIndex == 0 {
+		*polypTypeIndex = uint32(GetClient().Cli().Things.IndByID("Polyp"))
 	}
-	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if dr == nil || mouse == nil || dr == local {
+	localDrawable := AsDrawableP(*memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980))
+	if candidate == nil || cursorWorld == nil || candidate == localDrawable {
 		return
 	}
-	if dr.ObjFlags&0x8000 != 0 || (dr.HasEnchant(0) && !local.HasEnchant(21)) {
+	if candidate.Flags().Has(object.FlagDead) ||
+		(candidate.HasEnchant(server.ENCHANT_INVISIBLE) && !localDrawable.HasEnchant(server.ENCHANT_INFRAVISION)) {
 		return
 	}
-	class, subclass := dr.ObjClass, dr.ObjSubClass
-	if class&2 != 0 && subclass&0x4000 != 0 {
+	drawableClass, drawableSubclass := candidate.Class(), candidate.SubClass()
+	if drawableClass.Has(object.ClassMonster) && drawableSubclass.AsMonster().Has(object.MonsterNoTarget) {
 		return
 	}
-	if class&0x80400206 == 0 && dr.TypeIDVal != *polyp {
+	if !drawableClass.HasAny(cursorHoverClasses_4770C9) && candidate.TypeIDVal != *polypTypeIndex {
 		return
 	}
-	if !GetClient().DrawableInSight_4984B0(dr) {
+	if !GetClient().DrawableInSight_4984B0(candidate) {
 		return
 	}
-	if class&4 != 0 {
-		info := lookupPlayerByNetCode417040(dr.NetCode32)
-		if info == nil || info.StatusFlags&1 != 0 {
+	if drawableClass.Has(object.ClassPlayer) {
+		targetPlayer := lookupPlayerByNetCode417040(candidate.NetCode32)
+		if targetPlayer == nil || targetPlayer.StatusFlags&server.PlayerStatusObserver != 0 {
 			return
 		}
 	}
-	if (class&0x400000 != 0 && subclass&0x80 == 0) || (class&2 != 0 && dr.AnimationState == 10) {
+	if (drawableClass.Has(object.ClassImmobile) && !drawableSubclass.AsOther().Has(object.OtherUseable)) ||
+		(drawableClass.Has(object.ClassMonster) && candidate.AnimationState == uint32(things.MonsterAnimDead)) {
 		return
 	}
-	if !cursorHoverContains(dr, *mouse) {
+	if !cursorHitsDrawableProjection_477140(candidate, *cursorWorld) {
 		return
 	}
 
-	depth := server.X87TruncateSignedDWORD419A70(float32(int16(dr.ZVal)) + float32(dr.PosVec.Y) + dr.ZSizeMin)
-	if highlightDepth := memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148); depth > int32(*highlightDepth) {
-		*highlightDepth = uint32(depth)
-		SetCursorHighlight_6E0154(dr)
+	candidateDepth := server.X87TruncateSignedDWORD419A70(float32(int16(candidate.ZVal)) + float32(candidate.PosVec.Y) + candidate.ZSizeMin)
+	if highlightDepth := memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148); candidateDepth > int32(*highlightDepth) {
+		*highlightDepth = uint32(candidateDepth)
+		SetCursorHighlight_6E0154(candidate)
 	}
-	if depth <= int32(legacyWords.interactionDepth_6E0150) ||
-		!clientGlyphAccess(dr) {
+	if candidateDepth <= int32(legacyWords.cursorInteractionDepth_6E0150) ||
+		!cursorGlyphInteractionAllowed_57B400(candidate) {
 		return
 	}
-	info := LocalClientPlayer_853BB0()
-	if info != nil && info.PlayerClass() == player.Wizard && dr.TypeIDVal == *memmap.PtrUint32(0x5D4594, cursorGlyphTypeOffset_6E014C) {
+	localPlayer := LocalClientPlayer_853BB0()
+	if localPlayer != nil && localPlayer.PlayerClass() == player.Wizard && candidate.TypeIDVal == memmap.Uint32(0x5D4594, cursorSearchGlyphTypeOffset_6E014C) {
 		if CursorInteractionDrawable_6E0158() == nil {
-			SetCursorInteractionDrawable_6E0158(dr)
-			legacyWords.interactionDepth_6E0150 = 0
+			SetCursorInteractionDrawable_6E0158(candidate)
+			legacyWords.cursorInteractionDepth_6E0150 = 0
 		}
 	} else {
-		legacyWords.interactionDepth_6E0150 = legacyUint32(depth)
-		SetCursorInteractionDrawable_6E0158(dr)
+		legacyWords.cursorInteractionDepth_6E0150 = legacyUint32(candidateDepth)
+		SetCursorInteractionDrawable_6E0158(candidate)
 	}
 }
 
-func cursorHoverContains(dr *client.Drawable, mouse image.Point) bool {
+// GAME.EXE 00477140 (PE32 file offset 0x77140) begins the projected shape test in the hover callback.
+func cursorHitsDrawableProjection_477140(drawable *client.Drawable, cursorWorld image.Point) bool {
 	toInt := server.X87TruncateSignedDWORD419A70
-	z := float32(int16(dr.ZVal))
-	cx, cy := int32(dr.PosVec.X), float32(dr.PosVec.Y)
-	x, y := int32(mouse.X), int32(mouse.Y)
-	lower := toInt(cy - dr.ZSizeMax - z)
-	upper := toInt(cy - dr.ZSizeMin - z)
-	switch dr.Shape.Kind {
+	height := float32(int16(drawable.ZVal))
+	centerX, groundY := int32(drawable.PosVec.X), float32(drawable.PosVec.Y)
+	cursorX, cursorY := int32(cursorWorld.X), int32(cursorWorld.Y)
+	topY := toInt(groundY - drawable.ZSizeMax - height)
+	bottomY := toInt(groundY - drawable.ZSizeMin - height)
+	switch drawable.Shape.Kind {
 	case server.ShapeKindCircle:
-		r := dr.Shape.Circle.R
-		radius := toInt(r)
-		if y >= lower && y <= upper {
-			return x > cx-radius && x < cx+radius
+		radius := drawable.Shape.Circle.R
+		horizontalRadius := toInt(radius)
+		if cursorY >= topY && cursorY <= bottomY {
+			return cursorX > centerX-horizontalRadius && cursorX < centerX+horizontalRadius
 		}
-		dx, dy := x-cx, y-upper
-		return dx*dx+dy*dy < toInt(r*r)
+		deltaX, deltaY := cursorX-centerX, cursorY-bottomY
+		return deltaX*deltaX+deltaY*deltaY < toInt(radius*radius)
 	case server.ShapeKindBox:
-		cursor := types.Pointf{X: float32(x), Y: float32(y)}
-		origin := types.Pointf{X: float32(dr.PosVec.X), Y: float32(upper)}
-		if server.MapPointInBox57B850(&origin, &dr.Shape, &cursor) {
+		cursor := types.Pointf{X: float32(cursorX), Y: float32(cursorY)}
+		shapeOrigin := types.Pointf{X: float32(drawable.PosVec.X), Y: float32(bottomY)}
+		if server.MapPointInBox57B850(&shapeOrigin, &drawable.Shape, &cursor) {
 			return true
 		}
-		origin.Y = float32(lower)
-		if server.MapPointInBox57B850(&origin, &dr.Shape, &cursor) {
+		shapeOrigin.Y = float32(topY)
+		if server.MapPointInBox57B850(&shapeOrigin, &drawable.Shape, &cursor) {
 			return true
 		}
-		box := &dr.Shape.Box
-		left, leftY := toInt(box.LeftBottom2), toInt(box.LeftTop2)
-		if x > cx+left && x < cx && y > lower+leftY && y < upper+leftY {
+		box := &drawable.Shape.Box
+		leftEdgeX, leftEdgeY := toInt(box.LeftBottom2), toInt(box.LeftTop2)
+		if cursorX > centerX+leftEdgeX && cursorX < centerX && cursorY > topY+leftEdgeY && cursorY < bottomY+leftEdgeY {
 			return true
 		}
-		right, rightY := toInt(box.RightTop), toInt(box.RightBottom)
-		return x >= cx && x < cx+right && y > lower+rightY && y < upper+rightY
+		rightEdgeX, rightEdgeY := toInt(box.RightTop), toInt(box.RightBottom)
+		return cursorX >= centerX && cursorX < centerX+rightEdgeX && cursorY > topY+rightEdgeY && cursorY < bottomY+rightEdgeY
 	default:
 		return false
 	}
 }
 
 func cursorTooltipBuffer_6E0178() *[256]uint16 {
-	return memmap.PtrT[[256]uint16](0x5D4594, 1096676)
+	return memmap.PtrT[[256]uint16](0x5D4594, cursorTooltipTextOffset_6E0178)
 }
 
 // SetCursorTooltip_4776B0 sets the text displayed beside the cursor.
@@ -156,7 +171,7 @@ func Nox_xxx_cursorSetTooltip_4776B0(text string) {
 	SetCursorTooltip_4776B0(text)
 }
 
-func clientGlyphType57B400(offset uintptr) uint32 {
+func cachedClientGlyphTypeIndex(offset uintptr) uint32 {
 	cache := memmap.PtrUint32(0x5D4594, offset)
 	if *cache == 0 {
 		*cache = uint32(GetClient().Cli().Things.IndByID("Glyph"))
@@ -164,23 +179,24 @@ func clientGlyphType57B400(offset uintptr) uint32 {
 	return *cache
 }
 
-// DrawablePickupAllowed_57B450 reports whether the local player can pick up the drawable.
+// DrawablePickupAllowed_57B450 checks the local player's pickup indicator class mask.
+// GAME.EXE 0057B450 is at PE32 file offset 0x17B450.
 func DrawablePickupAllowed_57B450(drawable *client.Drawable) int {
-	glyph := clientGlyphType57B400(2523880)
-	if drawable == nil || *memmap.PtrPtr(0x852978, 8) == nil {
+	glyphTypeIndex := cachedClientGlyphTypeIndex(pickupGlyphTypeOffset_83C87C)
+	if drawable == nil || *memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980) == nil {
 		return 0
 	}
-	playerInfo := LocalClientPlayer_853BB0()
-	if playerInfo == nil || (drawable.TypeIDVal == glyph && playerInfo.PlayerClass() != player.Wizard) {
+	localPlayer := LocalClientPlayer_853BB0()
+	if localPlayer == nil || (drawable.TypeIDVal == glyphTypeIndex && localPlayer.PlayerClass() != player.Wizard) {
 		return 0
 	}
 	if cheatEquipAll.Load() {
 		return 1
 	}
 	// The original x86 byte shift uses the low five bits of the class.
-	classBit := byte(1 << (playerInfo.PlayerClass() & 31))
-	allowed := ItemAllowedClassMask_57B370(drawable.ObjClass, drawable.ObjSubClass, int(int32(drawable.TypeIDVal)))
-	return bool2int(classBit&allowed != 0)
+	playerClassBit := byte(1 << (localPlayer.PlayerClass() & 31))
+	allowedClassMask := ItemAllowedClassMask_57B370(drawable.ObjClass, drawable.ObjSubClass, int(int32(drawable.TypeIDVal)))
+	return bool2int(playerClassBit&allowedClassMask != 0)
 }
 
 var cheatEquipAll atomic.Bool
@@ -194,10 +210,11 @@ func Sub_57B450(drawable *client.Drawable) int {
 	return DrawablePickupAllowed_57B450(drawable)
 }
 
-func clientGlyphAccess(drawable *client.Drawable) bool {
-	glyph := clientGlyphType57B400(2523876)
-	p := LocalClientPlayer_853BB0()
-	return p != nil && (drawable.TypeIDVal != glyph || p.PlayerClass() == player.Wizard)
+// GAME.EXE 0057B400 (PE32 file offset 0x17B400) permits only wizards to target a glyph for interaction.
+func cursorGlyphInteractionAllowed_57B400(drawable *client.Drawable) bool {
+	glyphTypeIndex := cachedClientGlyphTypeIndex(cursorGlyphAccessTypeOffset_83C878)
+	localPlayer := LocalClientPlayer_853BB0()
+	return localPlayer != nil && (drawable.TypeIDVal != glyphTypeIndex || localPlayer.PlayerClass() == player.Wizard)
 }
 
 func setCursorTooltipWide(text *uint16) {

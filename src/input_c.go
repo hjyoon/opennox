@@ -8,6 +8,7 @@ import (
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
+	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
@@ -289,6 +290,16 @@ func loadRect(p unsafe.Pointer) image.Rectangle {
 	)
 }
 
+const (
+	worldCursorMimicTypeOffset_6D8584     = 0x6D8584 - 0x5D4594 // GAME.EXE 0046BE71 caches the Mimic type index.
+	worldCursorDialogStatus_46BE4E        = 0x10                // Drawable PE32 +0x118 allows the talk cursor.
+	worldCursorUseBlockedMask_46BE89      = 0x0C                // Drawable PE32 +0x118 blocks the use cursor.
+	worldCursorNPCBlockedStatus_46C07F    = 0x0200              // Player PE32 +0xE60 suppresses talk and shop cursors.
+	worldCursorPickupUseRange_46C000      = 75
+	worldCursorNPCInteractionRange_46C068 = 125
+)
+
+// GAME.EXE 0046B740 (PE32 file offset 0x6B740) selects the world cursor and dispatches pickup input.
 func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool, mouseStates []int) {
 	if gameGetPlayState() != 3 {
 		return
@@ -332,8 +343,8 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			break
 		}
 	}
-	sprite := legacy.CursorInteractionTarget_476F90()
-	if sprite == nil {
+	target := legacy.CursorInteractionTarget_476F90()
+	if target == nil {
 		if legacy.ShopInteractionMode_479590() == legacy.ShopModeStock {
 			c.Nox_client_setCursorType(gui.CursorBuy)
 		} else if legacy.ShopInteractionMode_479590() == legacy.ShopModeSell {
@@ -344,8 +355,10 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		}
 		return
 	}
-	var referencePos image.Point
-	if sprite.Class()&0x400006 == 0 || legacy.DrawableHasActiveSummon_4C3220(sprite) != 0 || sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 || sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
+	if !target.Class().HasAny(object.ClassImmobile|object.MaskUnits) ||
+		legacy.DrawableHasActiveSummon_4C3220(target) != 0 ||
+		target.Class().Has(object.ClassMonster) && target.SubClass().AsMonster().Has(object.MonsterShopkeeper) ||
+		target.Class().Has(object.ClassMonster) && target.XStatus()&worldCursorDialogStatus_46BE4E != 0 {
 		inventoryWindow := legacy.InventoryWindow_4676A0()
 		for window := c.GUI.Last(); window != nil; window = window.Prev() {
 			if window.Flags.Has(gui.StatusHidden) {
@@ -354,37 +367,36 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			mousePos := c.Inp.GetMousePos()
 			if window.PointIn(mousePos) {
 				if window == inventoryWindow {
-					referencePos = mousePos
 					firstInventoryRect := loadRect(memmap.PtrOff(0x587000, 136384))
-					if referencePos.In(firstInventoryRect) {
+					if mousePos.In(firstInventoryRect) {
 						showWorldTooltip = true
 						break
 					}
 					secondInventoryRect := loadRect(memmap.PtrOff(0x587000, 136400))
-					if referencePos.In(secondInventoryRect) {
+					if mousePos.In(secondInventoryRect) {
 						showWorldTooltip = true
 						break
 					}
 				}
-				if window != nil && nox_xxx_wnd_46C2A0(window) != 1 {
+				if window != nil && windowOrAncestorHidden_46C2A0(window) != 1 {
 					return
 				}
 				break
 			}
 		}
 
-		referencePos = c.Viewport().World.Max
-		spritePos := sprite.Pos()
-		deltaX := referencePos.X - spritePos.X
-		deltaY := referencePos.Y - spritePos.Y
+		cameraCenter := c.Viewport().World.Max
+		targetPosition := target.Pos()
+		deltaX := cameraCenter.X - targetPosition.X
+		deltaY := cameraCenter.Y - targetPosition.Y
 		distanceSquared := deltaX*deltaX + deltaY*deltaY
-		if sprite.Class()&0x80000000 == 0 || c.dragndropGetItem() != nil {
-			if distanceSquared < 125*125 {
-				if p := getCurPlayer(); p != nil {
-					if p.StatusFlags&0x200 == 0 && legacy.ShopWindowActive_478030() == 0 {
-						if sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
+		if !target.Class().Has(object.ClassPickup) || c.dragndropGetItem() != nil {
+			if distanceSquared < worldCursorNPCInteractionRange_46C068*worldCursorNPCInteractionRange_46C068 {
+				if localPlayer := getCurPlayer(); localPlayer != nil {
+					if localPlayer.StatusFlags&worldCursorNPCBlockedStatus_46C07F == 0 && legacy.ShopWindowActive_478030() == 0 {
+						if target.Class().Has(object.ClassMonster) && target.XStatus()&worldCursorDialogStatus_46BE4E != 0 {
 							c.Nox_client_setCursorType(gui.CursorTalk)
-						} else if sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 {
+						} else if target.Class().Has(object.ClassMonster) && target.SubClass().AsMonster().Has(object.MonsterShopkeeper) {
 							c.Nox_client_setCursorType(gui.CursorShop)
 						}
 					}
@@ -392,36 +404,38 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			}
 		} else {
 			if showWorldTooltip {
-				tooltip := legacy.ClientItemTooltip_4BF050(sprite)
+				tooltip := legacy.ClientItemTooltip_4BF050(target)
 				legacy.SetCursorTooltip_4776B0(tooltip)
 			}
-			if distanceSquared >= 75*75 {
+			if distanceSquared >= worldCursorPickupUseRange_46C000*worldCursorPickupUseRange_46C000 {
 				c.Nox_client_setCursorType(gui.CursorPickupFar)
 			} else {
-				if noxflags.HasGame(noxflags.GameModeCoop|noxflags.GameModeQuest) || legacy.DrawablePickupAllowed_57B450(sprite) != 0 {
+				if noxflags.HasGame(noxflags.GameModeCoop|noxflags.GameModeQuest) || legacy.DrawablePickupAllowed_57B450(target) != 0 {
 					c.Nox_client_setCursorType(gui.CursorPickup)
 				} else {
 					c.Nox_client_setCursorType(gui.CursorCaution)
 				}
-				primaryButton := legacy.PickupMouseButton_430AF0()
-				if mouseStates[primaryButton] == legacy.PickupMouseDownCode_430B00() {
-					legacy.RequestItemPickup_46C140(sprite)
-					mouseStates[primaryButton] = 0
+				pickupButton := legacy.PickupMouseButton_430AF0()
+				if mouseStates[pickupButton] == legacy.PickupMouseDownCode_430B00() {
+					legacy.RequestItemPickup_46C140(target)
+					mouseStates[pickupButton] = 0
 				}
 			}
 		}
 	} else {
-		mimic := memmap.Uint32(0x5D4594, 1064944)
-		if mimic == 0 {
-			mimic = uint32(c.Things.IndByID("Mimic"))
-			*memmap.PtrUint32(0x5D4594, 1064944) = mimic
+		mimicTypeIndex := memmap.Uint32(0x5D4594, worldCursorMimicTypeOffset_6D8584)
+		if mimicTypeIndex == 0 {
+			mimicTypeIndex = uint32(c.Things.IndByID("Mimic"))
+			*memmap.PtrUint32(0x5D4594, worldCursorMimicTypeOffset_6D8584) = mimicTypeIndex
 		}
-		if sprite.Class()&0x400000 != 0 && sprite.SubClass()&0x80 != 0 && sprite.XStatus()&0xC == 0 || uint32(sprite.TypeIDVal) == mimic && sprite.AnimationState == 0 {
-			referencePos = c.Viewport().World.Max
-			spritePos := sprite.Pos()
-			deltaX := referencePos.X - spritePos.X
-			deltaY := referencePos.Y - spritePos.Y
-			if deltaX*deltaX+deltaY*deltaY < 75*75 && sprite.Flags()&0x1000000 != 0 && sprite.XStatus()&0xC == 0 {
+		if target.Class().Has(object.ClassImmobile) && target.SubClass().AsOther().Has(object.OtherUseable) &&
+			target.XStatus()&worldCursorUseBlockedMask_46BE89 == 0 || target.TypeIDVal == mimicTypeIndex && target.AnimationState == 0 {
+			cameraCenter := c.Viewport().World.Max
+			targetPosition := target.Pos()
+			deltaX := cameraCenter.X - targetPosition.X
+			deltaY := cameraCenter.Y - targetPosition.Y
+			if deltaX*deltaX+deltaY*deltaY < worldCursorPickupUseRange_46C000*worldCursorPickupUseRange_46C000 &&
+				target.Flags().Has(object.FlagEnabled) && target.XStatus()&worldCursorUseBlockedMask_46BE89 == 0 {
 				c.Nox_client_setCursorType(gui.CursorUse)
 			}
 		}
@@ -720,7 +734,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			tooltipWindow = tooltipCandidate
 		}
 	resolveTooltip:
-		if tooltipWindow == nil && nox_xxx_wnd_46C2A0(pointerWindow) != 0 {
+		if tooltipWindow == nil && windowOrAncestorHidden_46C2A0(pointerWindow) != 0 {
 			tooltipWindow = pointerWindow
 		}
 		if c.Inp.GetDistSlow() {

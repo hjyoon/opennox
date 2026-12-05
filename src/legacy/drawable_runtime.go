@@ -12,7 +12,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var highlightedDrawable_6E0154, interactionDrawable_6E0158 *client.Drawable
+var (
+	highlightedDrawable_6E0154 *client.Drawable // GAME.EXE 00477340 stores the drawable chosen for highlighting.
+	interactionDrawable_6E0158 *client.Drawable // 0047738B and 004773A9 store the drawable chosen for interaction.
+)
 
 func HighlightedDrawable_476F80() *client.Drawable            { return highlightedDrawable_6E0154 }
 func CursorInteractionTarget_476F90() *client.Drawable        { return interactionDrawable_6E0158 }

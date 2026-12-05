@@ -111,8 +111,8 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	s := npcReflectLegacyServer4E17B0(t)
 	s.Map.Init()
 	defer func() {
-		game5Cursor.source = nil
-		game5Cursor.result = nil
+		serverCursorScan.owner = nil
+		serverCursorScan.target = nil
 	}()
 	defer s.Map.Free()
 	source := game5HighObject(t, 1)
@@ -142,7 +142,7 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 		{types.Ptf(100, 89), true}, {types.Ptf(100, 90), false}, {types.Ptf(100, 71), true},
 		{types.Ptf(100, 70), false}, {types.Ptf(109, 89), false},
 	} {
-		if got := game5CursorContains(obj, &tc.point); got != tc.want {
+		if got := cursorHitsServerObjectProjection_54B0A6(obj, &tc.point); got != tc.want {
 			t.Fatal("projected circle boundary", tc.point, got, tc.want)
 		}
 	}
@@ -151,12 +151,12 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	obj.Shape.Box.H = 20
 	obj.Shape.Box.Calc()
 	center := types.Ptf(100, 80)
-	if !game5CursorContains(obj, &center) {
+	if !cursorHitsServerObjectProjection_54B0A6(obj, &center) {
 		t.Fatal("native box projection")
 	}
 	obj.ObjFlags = 0x20
 	cfixture.Game5CursorScanC(obj, &center)
-	if game5Cursor.result != nil {
+	if serverCursorScan.target != nil {
 		t.Fatal("disabled cursor candidate selected")
 	}
 }

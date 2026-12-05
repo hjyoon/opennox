@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -8,60 +9,69 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var game5Cursor struct {
-	source, result *server.Object
+const (
+	serverCursorBestHeightOffset_834A64 = 0x834A64 - 0x5D4594 // GAME.EXE 0054B2A6 stores the winning elevation.
+	serverCursorPolypTypeOffset_834A68  = 0x834A68 - 0x5D4594 // 0054AFC9 caches the server Polyp type index.
+	serverCursorSearchRadius_54AF7B     = 100
+	serverCursorClasses_54B016          = object.MaskUnits | object.ClassTrigger | object.ClassPickup
+)
+
+var serverCursorScan struct {
+	owner  *server.Object // GAME.EXE 0054AF67 stores the pointer at 00834A5C.
+	target *server.Object // 0054B2AC stores the pointer at 00834A60.
 }
 
-func Nox_xxx_findObjectAtCursor_54AF40(source *server.Object) *server.Object {
-	cursor := source.UpdateDataPlayer().Player.CursorPos()
-	game5Cursor.source, game5Cursor.result = source, nil
-	*memmap.PtrUint32(0x5D4594, 2491600) = 0
-	GetServer().S().Map.EachObjInCircle(cursor, 100, func(obj *server.Object) bool {
-		game5CursorScan(obj, &cursor)
+// GAME.EXE 0054AF40 (PE32 file offset 0x14AF40) finds the server target under the player's cursor.
+func Nox_xxx_findObjectAtCursor_54AF40(cursorOwner *server.Object) *server.Object {
+	cursorWorld := cursorOwner.UpdateDataPlayer().Player.CursorPos()
+	serverCursorScan.owner, serverCursorScan.target = cursorOwner, nil
+	*memmap.PtrUint32(0x5D4594, serverCursorBestHeightOffset_834A64) = 0
+	GetServer().S().Map.EachObjInCircle(cursorWorld, serverCursorSearchRadius_54AF7B, func(candidate *server.Object) bool {
+		considerServerCursorObject_54AFB0(candidate, &cursorWorld)
 		return true
 	})
-	return game5Cursor.result
+	return serverCursorScan.target
 }
 
-func game5CursorScan(obj *server.Object, cursor *types.Pointf) {
-	polyp := memmap.PtrUint32(0x5D4594, 2491604)
-	if *polyp == 0 {
-		*polyp = uint32(GetServer().S().Types.IndByID("Polyp"))
+// GAME.EXE 0054AFB0 (PE32 file offset 0x14AFB0) considers each server-side candidate.
+func considerServerCursorObject_54AFB0(candidate *server.Object, cursorWorld *types.Pointf) {
+	polypTypeIndex := memmap.PtrUint32(0x5D4594, serverCursorPolypTypeOffset_834A68)
+	if *polypTypeIndex == 0 {
+		*polypTypeIndex = uint32(GetServer().S().Types.IndByID("Polyp"))
 	}
-	source := game5Cursor.source
-	if obj == source || obj.Flags()&0x8020 != 0 || obj.HasEnchant(0) && !source.HasEnchant(21) || obj.ObjClass&0x80000206 == 0 && uint32(obj.TypeInd) != *polyp {
+	cursorOwner := serverCursorScan.owner
+	if candidate == cursorOwner || candidate.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
+		candidate.HasEnchant(server.ENCHANT_INVISIBLE) && !cursorOwner.HasEnchant(server.ENCHANT_INFRAVISION) ||
+		!candidate.Class().HasAny(serverCursorClasses_54B016) && uint32(candidate.TypeInd) != *polypTypeIndex {
 		return
 	}
-	if !GetServer().S().MapTraceVision(obj, source) {
+	if !GetServer().S().MapTraceVision(candidate, cursorOwner) {
 		return
 	}
-	if obj.ObjClass&4 != 0 {
-		if obj.NetCode == uint32(ClientPlayerNetCode()) && noxflags.HasEngine(noxflags.EngineNoRendering) {
+	if candidate.Class().Has(object.ClassPlayer) {
+		if candidate.NetCode == uint32(ClientPlayerNetCode()) && noxflags.HasEngine(noxflags.EngineNoRendering) {
 			return
 		}
-		player := GetServer().S().Players.ByID(int(obj.NetCode))
-		if player == nil || player.StatusFlags&1 != 0 {
+		targetPlayer := GetServer().S().Players.ByID(int(candidate.NetCode))
+		if targetPlayer == nil || targetPlayer.StatusFlags&server.PlayerStatusObserver != 0 {
 			return
 		}
 	}
-	if obj.ObjClass&0x200 != 0 && obj.Flags()&0x4000 == 0 {
+	if candidate.Class().Has(object.ClassTrigger) && !candidate.Flags().Has(object.FlagAirborne) {
 		return
 	}
-	if !game5CursorContains(obj, cursor) {
+	if !cursorHitsServerObjectProjection_54B0A6(candidate, cursorWorld) {
 		return
 	}
-	height := server.PlayerCursorHeight54AFB0(obj)
-	best := memmap.PtrFloat32(0x5D4594, 2491600)
-	if height > float64(*best) {
-		*best = float32(height)
-		game5Cursor.result = obj
+	candidateHeight := server.PlayerCursorHeight54AFB0(candidate)
+	bestHeight := memmap.PtrFloat32(0x5D4594, serverCursorBestHeightOffset_834A64)
+	if candidateHeight > float64(*bestHeight) {
+		*bestHeight = float32(candidateHeight)
+		serverCursorScan.target = candidate
 	}
 }
 
-// Keep the projected-circle and box tests in the same coordinate space as the
-// original cursor scan. The shape is addressed by its native field location.
-func game5CursorContains(obj *server.Object, cursor *types.Pointf) bool {
-	return server.PlayerCursorGeometry54AFB0(obj, cursor, func(radius float32) int32 {
-		return server.X87TruncateSignedDWORD419A70(radius)
-	})
+// GAME.EXE 0054B0A6 (PE32 file offset 0x14B0A6) begins the server's projected shape test.
+func cursorHitsServerObjectProjection_54B0A6(candidate *server.Object, cursorWorld *types.Pointf) bool {
+	return server.PlayerCursorGeometry54AFB0(candidate, cursorWorld, server.X87TruncateSignedDWORD419A70)
 }

@@ -27,7 +27,7 @@ var legacyWords = struct {
 	inventoryPanelScrollY_6D7C04              legacyUint32 // GAME.EXE 0x463644 reads the active panel scroll position.
 	inventorySavedGridScrollY_6D7C08          legacyUint32 // GAME.EXE 0x46375F saves the inventory grid scroll position.
 	inventorySavedJournalScrollY_6D7C0C       legacyUint32 // GAME.EXE 0x463771 saves the journal scroll position.
-	interactionDepth_6E0150                   legacyUint32
+	cursorInteractionDepth_6E0150             legacyUint32 // GAME.EXE 004773A3 stores the best signed interaction depth.
 	shopSellDialogActive_6E090C               legacyUint32 // GAME.EXE 0x479671 marks the sell prompt active.
 	shopRepairDialogActive_6E0910             legacyUint32 // GAME.EXE 0x4797E3 marks the repair prompt active.
 	floorTexturesRequired_6F7A58              legacyUint32

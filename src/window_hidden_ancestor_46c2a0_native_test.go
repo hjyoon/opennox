@@ -23,30 +23,30 @@ func TestWindowHiddenAncestorNative46C2A0HighPointersAndLowByteFlags(t *testing.
 		}
 	}
 
-	if got := nox_xxx_wnd_46C2A0(nil); got != 1 {
+	if got := windowOrAncestorHidden_46C2A0(nil); got != 1 {
 		t.Fatalf("nil result = %d, want 1", got)
 	}
-	if got := nox_xxx_wnd_46C2A0(win); got != 0 {
+	if got := windowOrAncestorHidden_46C2A0(win); got != 0 {
 		t.Fatalf("visible chain result = %d, want 0", got)
 	}
 
 	root.Flags |= gui.StatusHidden
-	if got := nox_xxx_wnd_46C2A0(win); got != 1 {
+	if got := windowOrAncestorHidden_46C2A0(win); got != 1 {
 		t.Fatalf("hidden root result = %d, want 1", got)
 	}
 	root.Flags &^= gui.StatusHidden
 	parent.Flags |= gui.StatusHidden
-	if got := nox_xxx_wnd_46C2A0(win); got != 1 {
+	if got := windowOrAncestorHidden_46C2A0(win); got != 1 {
 		t.Fatalf("hidden parent result = %d, want 1", got)
 	}
 	parent.Flags &^= gui.StatusHidden
 	win.Flags |= gui.StatusHidden
-	if got := nox_xxx_wnd_46C2A0(win); got != 1 {
+	if got := windowOrAncestorHidden_46C2A0(win); got != 1 {
 		t.Fatalf("hidden self result = %d, want 1", got)
 	}
 
 	win.Flags = gui.StatusDestroyed
-	if got := nox_xxx_wnd_46C2A0(win); got != 0 {
+	if got := windowOrAncestorHidden_46C2A0(win); got != 0 {
 		t.Fatalf("upper-byte-only flags result = %d, want 0", got)
 	}
 	win.Flags = gui.StatusEnabled

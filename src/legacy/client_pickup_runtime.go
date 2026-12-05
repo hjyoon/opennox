@@ -8,7 +8,16 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 )
+
+const pickupGoldTypeIndicesOffset_6D8574 = 0x6D8574 - 0x5D4594
+
+type pickupGoldTypeIndices struct {
+	gold           uint32 // GAME.EXE 0046C159 stores this index at 006D8574.
+	questGoldPile  uint32 // 0046C168 stores this index at 006D8578.
+	questGoldChest uint32 // 0046C175 stores this index at 006D857C.
+}
 
 type alternateWeaponPickup struct {
 	typeID  uint32
@@ -17,19 +26,22 @@ type alternateWeaponPickup struct {
 
 var pendingAlternateWeaponPickups = make(map[uint32]alternateWeaponPickup)
 
+// RequestItemPickup_46C140 checks inventory capacity and queues MSG_TRY_GET.
+// GAME.EXE 0046C140 is at PE32 file offset 0x6C140.
 func RequestItemPickup_46C140(drawable *client.Drawable) {
-	gold := memmap.PtrT[[3]uint32](0x5D4594, 1064928)
-	if gold[0] == 0 {
+	currencyTypes := memmap.PtrT[pickupGoldTypeIndices](0x5D4594, pickupGoldTypeIndicesOffset_6D8574)
+	if currencyTypes.gold == 0 {
 		things := &GetClient().Cli().Things
-		gold[0] = uint32(things.IndByID("Gold"))
-		gold[1] = uint32(things.IndByID("QuestGoldPile"))
-		gold[2] = uint32(things.IndByID("QuestGoldChest"))
+		currencyTypes.gold = uint32(things.IndByID("Gold"))
+		currencyTypes.questGoldPile = uint32(things.IndByID("QuestGoldPile"))
+		currencyTypes.questGoldChest = uint32(things.IndByID("QuestGoldChest"))
 	}
 	if drawable == nil {
 		return
 	}
-	typeID := drawable.TypeIDVal
-	if typeID == gold[0] || typeID == gold[1] || typeID == gold[2] || inventoryCapacity(typeID, 1) != 0 {
+	itemTypeIndex := drawable.TypeIDVal
+	if itemTypeIndex == currencyTypes.gold || itemTypeIndex == currencyTypes.questGoldPile ||
+		itemTypeIndex == currencyTypes.questGoldChest || inventoryCapacity(itemTypeIndex, 1) != 0 {
 		if sendInventoryItem(netmsg.MSG_TRY_GET, drawable) != 0 &&
 			drawable.Class().HasAny(object.ClassWeapon|object.ClassWand) &&
 			!inventoryAlternateWeaponBlocksShield(drawable) {
@@ -40,11 +52,11 @@ func RequestItemPickup_46C140(drawable *client.Drawable) {
 				}
 			}
 			if code := objectFieldDrawableCode578B00(drawable) & 0x7fff; code != 0 {
-				pendingAlternateWeaponPickups[code] = alternateWeaponPickup{typeID, now.Add(5 * time.Second)}
+				pendingAlternateWeaponPickups[code] = alternateWeaponPickup{itemTypeIndex, now.Add(5 * time.Second)}
 			}
 		}
 		return
 	}
-	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundNoCanDo, 100)
 	printCenteredText445490(loadLocalizedString("pickup.c:CarryingTooMuch", `C:\\NoxPost\\src\\Client\\Gui\\GameWin\\gamewin.c`))
 }

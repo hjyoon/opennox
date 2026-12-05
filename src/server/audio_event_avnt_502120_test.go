@@ -122,7 +122,7 @@ func (w *audioEventAVNTWorld502120) hooks() audioEventAVNTHooks502120[uint32, ui
 			w.observe(fmt.Sprintf("max:%#x=%d", descriptor, value))
 			w.field(descriptor).maxDistance = value
 		},
-		storeFlags: func(descriptor uint64, value uint32) {
+		storeHearingFlags: func(descriptor uint64, value uint32) {
 			w.observe(fmt.Sprintf("flags:%#x=%08x", descriptor, value))
 			w.field(descriptor).flags = value
 		},

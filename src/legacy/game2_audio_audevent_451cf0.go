@@ -1,6 +1,10 @@
 package legacy
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/sound"
+)
 
 // These five dependencies used PE32 packed event offsets in a separate C file.
 // Selection arrays are scalar DWORDs; sample and buffer results are pointers.
@@ -27,7 +31,7 @@ func game2AudioNext451CF0(e *game2AudioEvent) unsafe.Pointer {
 		if e.Remaining > 32 {
 			return nil
 		}
-		if d.word(1)&2 != 0 {
+		if d.word(audioDefPlaybackFlagsWord)&sound.EventRandomSampleOrder != 0 {
 			i := int(game2AudioRandom(0, int32(e.Remaining)-1, 376))
 			if i < 0 || i >= int(e.Remaining) {
 				return nil
@@ -45,7 +49,7 @@ func game2AudioNext451CF0(e *game2AudioEvent) unsafe.Pointer {
 		// token; only the native backend may interpret it, never packed C.
 		return e.Samples[e.Cursor]
 	}
-	if d.word(1)&1 != 0 {
+	if d.word(audioDefPlaybackFlagsWord)&sound.EventRepeatSequence != 0 {
 		if d.word(game2AudioMaxLoopCyclesWord_4529F2) != 0 {
 			e.Loops++
 			if int32(e.Loops) >= int32(d.word(game2AudioMaxLoopCyclesWord_4529F2)) {
@@ -88,27 +92,27 @@ func game2AudioLoad451DC0(e *game2AudioEvent) int32 {
 		return 0
 	}
 	if e.SampleCount != 0 {
-		if d.word(17) < 33 {
+		if d.word(audioDefMinSampleDelayWord) < 33 {
 			return int32(e.SampleCount)
 		}
 		game2AudioReleaseSamples451F90(e)
 	}
-	if d.word(1)&4 != 0 {
-		if d.word(17) >= 33 {
+	if d.word(audioDefPlaybackFlagsWord)&sound.EventPlaySampleSequence != 0 {
+		if d.word(audioDefMinSampleDelayWord) >= 33 {
 			return game2AudioLoadSample451F30(e, game2AudioShuffle451E80(e))
 		}
-		count := int32(d.word(48))
+		count := int32(d.word(audioDefSampleCountWord))
 		if count > 32 {
 			count = 32
 		}
 		for i := int32(0); i < count; i++ {
 			game2AudioLoadSample451F30(e, i)
 		}
-		return int32(d.word(48))
+		return int32(d.word(audioDefSampleCountWord))
 	}
 	i := int32(0)
-	if d.word(1)&2 != 0 {
-		i = game2AudioRandom(0, int32(d.word(48))-1, 536)
+	if d.word(audioDefPlaybackFlagsWord)&sound.EventRandomSampleOrder != 0 {
+		i = game2AudioRandom(0, int32(d.word(audioDefSampleCountWord))-1, 536)
 	}
 	return game2AudioLoadSample451F30(e, i)
 }
@@ -118,7 +122,7 @@ func game2AudioShuffle451E80(e *game2AudioEvent) int32 {
 		return 0
 	}
 	if int32(e.ShuffleRemaining) <= 0 {
-		e.ShuffleRemaining = d.word(48)
+		e.ShuffleRemaining = d.word(audioDefSampleCountWord)
 		if e.ShuffleRemaining > 32 {
 			return 0
 		}
@@ -130,7 +134,7 @@ func game2AudioShuffle451E80(e *game2AudioEvent) int32 {
 		return 0
 	}
 	e.ShuffleRemaining--
-	if d.word(1)&2 == 0 {
+	if d.word(audioDefPlaybackFlagsWord)&sound.EventRandomSampleOrder == 0 {
 		return int32(e.Shuffle[e.ShuffleRemaining])
 	}
 	i := int(game2AudioRandom(0, int32(e.ShuffleRemaining), 431))
@@ -143,22 +147,22 @@ func game2AudioShuffle451E80(e *game2AudioEvent) int32 {
 }
 func game2AudioSetup452580(e *game2AudioEvent) int32 {
 	d := game2AudioDef(e.Definition)
-	if d == nil || d.word(48) == 0 {
+	if d == nil || d.word(audioDefSampleCountWord) == 0 {
 		return 0
 	}
 	e.Loops = 0
-	e.Voice = game2AudioAcquire452810(int32(d.word(12))+e.Category, 0)
+	e.Voice = game2AudioAcquire452810(int32(d.word(audioDefVoicePriorityClassWord))+e.Category, 0)
 	v := e.Voice
 	if v == nil {
 		return 0
 	}
-	pitch := game2AudioRandom(int32(d.word(19)), int32(d.word(20)), 1482)
+	pitch := game2AudioRandom(int32(d.word(audioDefMinPitchWord)), int32(d.word(audioDefMaxPitchWord)), 1482)
 	v.Group.Timers[1].SetRaw(uint32(pitch + 100))
 	v.Flags |= 0x10
 	v.Owner = e
 	e.State = 1
-	if d.word(1)&8 != 0 {
-		delay := game2AudioRandom(int32(d.word(17)), int32(d.word(18)), 1497)
+	if d.word(audioDefPlaybackFlagsWord)&sound.EventUseSampleDelay != 0 {
+		delay := game2AudioRandom(int32(d.word(audioDefMinSampleDelayWord)), int32(d.word(audioDefMaxSampleDelayWord)), 1497)
 		if delay > 33 {
 			game2AudioDelay452690(e, int64(delay), 1)
 		}
@@ -175,7 +179,7 @@ func game2AudioNeedBuffer452770(v *game2AudioVoice) int32 {
 		return 0
 	}
 	p := game2AudioNext451CF0(e)
-	if d.word(18) < 33 {
+	if d.word(audioDefMaxSampleDelayWord) < 33 {
 		v.Buffer = p
 		if p != nil {
 			game2AudioVoicePlay(v)
@@ -183,8 +187,8 @@ func game2AudioNeedBuffer452770(v *game2AudioVoice) int32 {
 		return 0
 	}
 	v.Buffer = nil
-	if d.word(1)&8 == 0 || p != nil || e.ShuffleRemaining != 0 {
-		delay := game2AudioRandom(int32(d.word(17)), int32(d.word(18)), 706)
+	if d.word(audioDefPlaybackFlagsWord)&sound.EventUseSampleDelay == 0 || p != nil || e.ShuffleRemaining != 0 {
+		delay := game2AudioRandom(int32(d.word(audioDefMinSampleDelayWord)), int32(d.word(audioDefMaxSampleDelayWord)), 706)
 		if delay < 33 {
 			v.Buffer = p
 			if p != nil {

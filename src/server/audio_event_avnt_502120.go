@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/common/sound"
+
 const audioEventAVNTDistanceScale502120 = int32(15)
 
 // audioEventAVNTHooks502120 describes every observable read, lookup, skip,
@@ -17,7 +19,7 @@ type audioEventAVNTHooks502120[S comparable, D any] struct {
 
 	descriptor                    func(S) D
 	storeMaxDistance              func(D, int32)
-	storeFlags                    func(D, uint32)
+	storeHearingFlags             func(D, uint32)
 	storeBaseVolumePercent        func(D, uint32)
 	incrementSampleReferenceCount func(D)
 	storeSelectionFlags           func(D, uint32)
@@ -37,58 +39,58 @@ func readAudioEventAVNT502120[S comparable, D any](
 	if err != nil {
 		return false
 	}
-	sound := hooks.resolveSound(name)
-	update := initialized && sound != hooks.zeroSound
+	soundID := hooks.resolveSound(name)
+	update := initialized && soundID != hooks.zeroSound
 
 	for {
 		switch opcode := hooks.readU8(); opcode {
-		case 0:
+		case sound.AVNTEnd:
 			return true
-		case 1, 5:
+		case sound.AVNTVoicePriorityClass, sound.AVNTLoopCycleLimit:
 			hooks.skip(1)
-		case 2:
+		case sound.AVNTPlaybackFlags:
 			value := hooks.readU8()
 			if update {
-				descriptor := hooks.descriptor(sound)
+				descriptor := hooks.descriptor(soundID)
 				hooks.storeSelectionFlags(descriptor, uint32(value))
 			}
-		case 3:
+		case sound.AVNTVolumePercent:
 			value := hooks.readU8()
 			if update {
-				descriptor := hooks.descriptor(sound)
+				descriptor := hooks.descriptor(soundID)
 				hooks.storeBaseVolumePercent(descriptor, uint32(value))
 			}
-		case 4:
+		case sound.AVNTConcurrentEventLimit:
 			value := hooks.readU8()
 			if update {
-				descriptor := hooks.descriptor(sound)
+				descriptor := hooks.descriptor(soundID)
 				hooks.storePerListenerLimit(descriptor, uint32(value))
 			}
-		case 6:
+		case sound.AVNTPitchRange:
 			hooks.skip(2)
-		case 7:
+		case sound.AVNTSampleList:
 			for {
 				length := hooks.readU8()
 				if length == 0 {
 					break
 				}
 				hooks.skip(int(length))
-				descriptor := hooks.descriptor(sound)
+				descriptor := hooks.descriptor(soundID)
 				hooks.incrementSampleReferenceCount(descriptor)
 			}
-		case 8:
+		case sound.AVNTSampleDelayRange:
 			hooks.skip(8)
-		case 9:
+		case sound.AVNTAudibleDistance:
 			value := hooks.readI16()
 			if update {
-				descriptor := hooks.descriptor(sound)
+				descriptor := hooks.descriptor(soundID)
 				hooks.storeMaxDistance(descriptor, int32(value)*audioEventAVNTDistanceScale502120)
 			}
-		case 10:
+		case sound.AVNTHearingFlags:
 			value := hooks.readI16()
 			if update {
-				descriptor := hooks.descriptor(sound)
-				hooks.storeFlags(descriptor, uint32(int32(value)))
+				descriptor := hooks.descriptor(soundID)
+				hooks.storeHearingFlags(descriptor, uint32(int32(value)))
 			}
 		default:
 			return false

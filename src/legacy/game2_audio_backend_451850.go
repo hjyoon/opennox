@@ -69,7 +69,7 @@ func game2AudioDefinitionPointer(i int) unsafe.Pointer {
 	if game2AudioDefinitionService != nil {
 		return game2AudioDefinitionService(i)
 	}
-	return memmap.PtrOff(0x5d4594, uintptr(840628+200*i))
+	return memmap.PtrOff(0x5d4594, uintptr(game2AudioDefinitionsOffset_6A1948+game2AudioDefinitionSizePE32*i))
 }
 func game2AudioBankFor(p unsafe.Pointer) *game2AudioBank { return game2AudioBanks[p] }
 

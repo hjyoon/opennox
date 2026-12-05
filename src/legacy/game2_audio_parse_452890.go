@@ -3,11 +3,12 @@ package legacy
 import (
 	"encoding/binary"
 	"fmt"
+	"strings"
+	"unsafe"
+
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"strings"
-	"unsafe"
 )
 
 // The native client loader already decodes these sections for its platform FX
@@ -177,41 +178,41 @@ func game2AudioParseAVNT452890(f *binfile.MemFile, scratch unsafe.Pointer) int32
 			return 0
 		}
 		switch op {
-		case 0:
-			d.set(0, 1)
+		case sound.AVNTEnd:
+			d.set(audioDefEnabledWord, 1)
 			return 1
-		case 1:
+		case sound.AVNTVoicePriorityClass:
 			v := r.u8()
 			if !r.bad {
-				d.set(12, uint32(v))
+				d.set(audioDefVoicePriorityClassWord, uint32(v))
 			}
-		case 2:
+		case sound.AVNTPlaybackFlags:
 			v := r.u8()
 			if !r.bad {
-				d.set(1, uint32(v))
+				d.set(audioDefPlaybackFlagsWord, uint32(v))
 			}
-		case 3:
+		case sound.AVNTVolumePercent:
 			v := r.u8()
 			if !r.bad {
 				d.volume().Init(163 * int32(v))
 			}
-		case 4:
+		case sound.AVNTConcurrentEventLimit:
 			v := r.u8()
 			if !r.bad {
 				d.set(game2AudioMaxConcurrentEventsWord_4529D6, uint32(v))
 			}
-		case 5:
+		case sound.AVNTLoopCycleLimit:
 			v := r.u8()
 			if !r.bad {
 				d.set(game2AudioMaxLoopCyclesWord_4529F2, uint32(v))
 			}
-		case 6:
-			a, b := r.i8(), r.i8()
+		case sound.AVNTPitchRange:
+			minPitch, maxPitch := r.i8(), r.i8()
 			if !r.bad {
-				d.set(19, uint32(int32(a)))
-				d.set(20, uint32(int32(b)))
+				d.set(audioDefMinPitchWord, uint32(int32(minPitch)))
+				d.set(audioDefMaxPitchWord, uint32(int32(maxPitch)))
 			}
-		case 7:
+		case sound.AVNTSampleList:
 			n := 0
 			for !r.bad {
 				name := r.sampleName()
@@ -229,22 +230,22 @@ func game2AudioParseAVNT452890(f *binfile.MemFile, scratch unsafe.Pointer) int32
 					}
 				}
 			}
-			d.set(48, uint32(n))
-		case 8:
-			a, b := r.u32(), r.u32()
+			d.set(audioDefSampleCountWord, uint32(n))
+		case sound.AVNTSampleDelayRange:
+			minDelay, maxDelay := r.u32(), r.u32()
 			if !r.bad {
-				d.set(17, a)
-				d.set(18, b)
+				d.set(audioDefMinSampleDelayWord, minDelay)
+				d.set(audioDefMaxSampleDelayWord, maxDelay)
 			}
-		case 9:
+		case sound.AVNTAudibleDistance:
 			v := r.i16()
 			if !r.bad && v > 0 {
-				d.set(16, 15*uint32(v))
+				d.set(audioDefAudibleDistanceWord, 15*uint32(v))
 			}
-		case 10:
+		case sound.AVNTHearingFlags:
 			v := r.i16()
 			if !r.bad {
-				d.set(2, uint32(int32(v)))
+				d.set(audioDefHearingFlagsWord, uint32(int32(v)))
 			}
 		default:
 			return 0
@@ -259,13 +260,13 @@ func game2AudioSkipInner(r *game2AudioReader) int32 {
 			return 0
 		}
 		switch op {
-		case 0:
+		case sound.AVNTEnd:
 			return 1
-		case 1, 2, 3, 4, 5:
+		case sound.AVNTVoicePriorityClass, sound.AVNTPlaybackFlags, sound.AVNTVolumePercent, sound.AVNTConcurrentEventLimit, sound.AVNTLoopCycleLimit:
 			r.take(1)
-		case 6, 9, 10:
+		case sound.AVNTPitchRange, sound.AVNTAudibleDistance, sound.AVNTHearingFlags:
 			r.take(2)
-		case 7:
+		case sound.AVNTSampleList:
 			for !r.bad {
 				n := int(r.u8())
 				if n == 0 {
@@ -273,7 +274,7 @@ func game2AudioSkipInner(r *game2AudioReader) int32 {
 				}
 				r.take(n)
 			}
-		case 8:
+		case sound.AVNTSampleDelayRange:
 			r.take(8)
 		default:
 			return 0
@@ -310,37 +311,37 @@ func game2AudioParseAUD452BD0(f *binfile.MemFile, scratch unsafe.Pointer) int32 
 		return 0
 	}
 	d := game2AudioDef(p)
-	d.set(1, 2)
-	priority := r.i16()
+	d.set(audioDefPlaybackFlagsWord, sound.EventRandomSampleOrder)
+	hearingFlags := r.i16()
 	if r.bad {
 		return 0
 	}
-	d.set(2, uint32(int32(priority)))
+	d.set(audioDefHearingFlagsWord, uint32(int32(hearingFlags)))
 	gain := r.u8()
 	if r.bad {
 		return 0
 	}
 	d.volume().Init(163 * int32(gain))
-	duration := r.i16()
+	distanceUnits := r.i16()
 	if r.bad {
 		return 0
 	}
-	if duration > 0 {
-		d.set(16, 15*uint32(duration))
+	if distanceUnits > 0 {
+		d.set(audioDefAudibleDistanceWord, 15*uint32(distanceUnits))
 	}
-	for _, field := range []int{14, 19, 20} {
+	for _, field := range []int{game2AudioMaxConcurrentEventsWord_4529D6, audioDefMinPitchWord, audioDefMaxPitchWord} {
 		v := r.i8()
 		if r.bad {
 			return 0
 		}
 		d.set(field, uint32(int32(v)))
 	}
-	mode := r.i8()
+	voicePriorityClass := r.i8()
 	if r.bad {
 		return 0
 	}
-	d.set(12, uint32(int32(mode)))
-	if mode >= 3 {
+	d.set(audioDefVoicePriorityClassWord, uint32(int32(voicePriorityClass)))
+	if voicePriorityClass >= 3 {
 		return 0
 	}
 	count := 0
@@ -372,7 +373,7 @@ func game2AudioParseAUD452BD0(f *binfile.MemFile, scratch unsafe.Pointer) int32 
 	if r.bad {
 		return 0
 	}
-	d.set(0, 1)
-	d.set(48, uint32(count))
+	d.set(audioDefEnabledWord, 1)
+	d.set(audioDefSampleCountWord, uint32(count))
 	return 1
 }

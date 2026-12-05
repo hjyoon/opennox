@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/common/sound"
+
 const audioEventAUDDistanceScale502370 = int32(15)
 
 // audioEventAUDListHooks502320 describes the signed count read and record
@@ -40,7 +42,7 @@ type audioEventAUDRecordHooks502370[S comparable, D any] struct {
 
 	descriptor                    func(S) D
 	storeMaxDistance              func(D, int32)
-	storeFlags                    func(D, uint32)
+	storeHearingFlags             func(D, uint32)
 	storeBaseVolumePercent        func(D, uint32)
 	incrementSampleReferenceCount func(D)
 	storeSelectionFlags           func(D, uint32)
@@ -59,8 +61,8 @@ func readAudioEventAUDRecord502370[S comparable, D any](
 	if err != nil {
 		return false
 	}
-	sound := hooks.resolveSound(name)
-	if sound == hooks.zeroSound || !hooks.loadInitialized() {
+	soundID := hooks.resolveSound(name)
+	if soundID == hooks.zeroSound || !hooks.loadInitialized() {
 		hooks.skip(9)
 		for {
 			length := hooks.readI8()
@@ -71,15 +73,15 @@ func readAudioEventAUDRecord502370[S comparable, D any](
 		}
 	}
 
-	flags := hooks.readI16()
+	hearingFlags := hooks.readI16()
 	baseVolumePercent := hooks.readU8()
-	maxDistance := hooks.readI16()
+	distanceUnits := hooks.readI16()
 	perListenerLimit := hooks.readU8()
-	descriptor := hooks.descriptor(sound)
-	if maxDistance > 0 {
-		hooks.storeMaxDistance(descriptor, int32(maxDistance)*audioEventAUDDistanceScale502370)
+	descriptor := hooks.descriptor(soundID)
+	if distanceUnits > 0 {
+		hooks.storeMaxDistance(descriptor, int32(distanceUnits)*audioEventAUDDistanceScale502370)
 	}
-	hooks.storeFlags(descriptor, uint32(int32(flags)))
+	hooks.storeHearingFlags(descriptor, uint32(int32(hearingFlags)))
 	hooks.storeBaseVolumePercent(descriptor, uint32(baseVolumePercent))
 	hooks.storePerListenerLimit(descriptor, uint32(perListenerLimit))
 	hooks.skip(3)
@@ -92,6 +94,6 @@ func readAudioEventAUDRecord502370[S comparable, D any](
 		hooks.skip(int(length))
 		hooks.incrementSampleReferenceCount(descriptor)
 	}
-	hooks.storeSelectionFlags(descriptor, 2)
+	hooks.storeSelectionFlags(descriptor, sound.EventRandomSampleOrder)
 	return true
 }

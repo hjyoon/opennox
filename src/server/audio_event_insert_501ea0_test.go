@@ -394,7 +394,7 @@ func TestAudioEventInsertNativeLayout501EA0(t *testing.T) {
 		{"AudioEvent.nextForSound", unsafe.Offsetof(AudioEvent{}.nextForSound), wantEventNext},
 		{"AudioEvent.AudibilityPercent", unsafe.Offsetof(AudioEvent{}.AudibilityPercent), wantEventPercent},
 		{"serverSoundDescriptor size", unsafe.Sizeof(serverSoundDescriptor{}), wantDescriptorSize},
-		{"serverSoundDescriptor.Flags", unsafe.Offsetof(serverSoundDescriptor{}.Flags), wantDescriptorFlags},
+		{"serverSoundDescriptor.HearingFlags", unsafe.Offsetof(serverSoundDescriptor{}.HearingFlags), wantDescriptorFlags},
 		{"serverSoundDescriptor.SelectionFlags", unsafe.Offsetof(serverSoundDescriptor{}.SelectionFlags), wantDescriptorSelectionFlags},
 		{"serverSoundDescriptor.PerListenerLimit", unsafe.Offsetof(serverSoundDescriptor{}.PerListenerLimit), wantDescriptorLimit},
 		{"serverSoundDescriptor.ListenerListHead", unsafe.Offsetof(serverSoundDescriptor{}.ListenerListHead), wantDescriptorHead},

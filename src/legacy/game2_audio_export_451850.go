@@ -130,7 +130,7 @@ func nox_xxx_draw_452270(id C.int) unsafe.Pointer {
 func sub_4522A0(p unsafe.Pointer) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioDuration4522A0(p))
+	return C.int(game2AudioAudibleDistance_4522A0(p))
 }
 
 //export nox_xxx_draw_452300

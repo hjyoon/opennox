@@ -90,11 +90,11 @@ func TestGame2AudioBridgeDisabledMirrors(t *testing.T) {
 	var s nativeAudioEffectsState
 	s.resetDefsLocked()
 	game2AudioBridgeParse(t, &s, true, game2AudioBridgeAUD())
-	if !s.defs[sound.SoundShellClick].enabled || s.defs[sound.SoundShellClick].priority != -7 {
+	if !s.defs[sound.SoundShellClick].enabled || s.defs[sound.SoundShellClick].hearingFlags != -7 {
 		t.Fatal("ordinary AUD decode")
 	}
 	game2AudioBridgeParse(t, &s, false, game2AudioBridgeAVNT())
-	if s.defs[sound.SoundShellClick].behavior != 4 || s.defs[sound.SoundShellClick].priority != -3 {
+	if s.defs[sound.SoundShellClick].playbackFlags != 4 || s.defs[sound.SoundShellClick].hearingFlags != -3 {
 		t.Fatal("ordinary AVNT decode")
 	}
 	after := legacy.Game2AudioBridgeSnapshot(int(sound.SoundShellClick))

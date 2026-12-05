@@ -85,7 +85,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 		nativeAudioFX.voices = append(nativeAudioFX.voices, v)
 	}
 	def := defaultNativeSoundDef()
-	def.enabled, def.behavior, def.sampleIDs = true, 7, []string{"ambient"}
+	def.enabled, def.playbackFlags, def.sampleIDs = true, 7, []string{"ambient"}
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = def
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}

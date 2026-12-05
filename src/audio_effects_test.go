@@ -79,10 +79,10 @@ func TestParseNativeAUDAndAVNT(t *testing.T) {
 		t.Fatalf("consumed %d/%d bytes and %d records", n, len(aud), records)
 	}
 	def := state.defs[sound.SoundShellClick]
-	if !def.enabled || def.behavior != 2 || def.priority != -7 || def.volume != 163*80 || def.maxDist != 150 {
+	if !def.enabled || def.playbackFlags != 2 || def.hearingFlags != -7 || def.volume != 163*80 || def.maxDist != 150 {
 		t.Fatalf("AUD definition = %+v", def)
 	}
-	if def.maxConcurrentEvents != 4 || def.pitchMin != -2 || def.pitchMax != 3 || def.mode != 1 {
+	if def.maxConcurrentEvents != 4 || def.pitchMin != -2 || def.pitchMax != 3 || def.voicePriorityClass != 1 {
 		t.Fatalf("AUD fields = %+v", def)
 	}
 	if len(def.sampleIDs) != 2 || def.sampleIDs[0] != "first" || def.sampleIDs[1] != "second" {
@@ -114,10 +114,10 @@ func TestParseNativeAUDAndAVNT(t *testing.T) {
 		t.Fatalf("consumed %d/%d AVNT bytes", n, len(avnt))
 	}
 	def = state.defs[sound.SoundShellClick]
-	if def.behavior != 4 || def.volume != 163*90 || def.maxLoopCycles != 6 || def.pitchMin != -3 || def.pitchMax != 8 {
+	if def.playbackFlags != 4 || def.volume != 163*90 || def.maxLoopCycles != 6 || def.pitchMin != -3 || def.pitchMax != 8 {
 		t.Fatalf("AVNT definition = %+v", def)
 	}
-	if def.delayMin != 33 || def.delayMax != 44 || def.maxDist != 375 || def.priority != -3 {
+	if def.delayMin != 33 || def.delayMax != 44 || def.maxDist != 375 || def.hearingFlags != -3 {
 		t.Fatalf("AVNT timing fields = %+v", def)
 	}
 	if len(def.sampleIDs) != 1 || def.sampleIDs[0] != "override" {

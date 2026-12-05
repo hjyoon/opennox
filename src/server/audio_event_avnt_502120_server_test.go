@@ -77,7 +77,7 @@ func TestServerAudioReadAVNT502120SignedFieldsAndConsumption(t *testing.T) {
 		t.Fatalf("offset = %d, want %d", f.offset, len(f.data))
 	}
 	descriptor := &audio.bySound[soundID]
-	if descriptor.MaxDist != -15 || descriptor.Flags != 0xffff8000 ||
+	if descriptor.MaxDist != -15 || descriptor.HearingFlags != 0xffff8000 ||
 		descriptor.BaseVolumePercent != 0xa3 || descriptor.SampleReferenceCount != 2 ||
 		descriptor.SelectionFlags != 0xa2 || descriptor.PerListenerLimit != 0xa4 {
 		t.Fatalf("descriptor = %+v", descriptor)
@@ -97,7 +97,7 @@ func TestServerAudioReadAVNT502120ZeroSoundCountsAndGates(t *testing.T) {
 	audio := &serverAudio{inited: true}
 	descriptor := &audio.bySound[sound.SoundNone]
 	descriptor.MaxDist = 10
-	descriptor.Flags = 11
+	descriptor.HearingFlags = 11
 	descriptor.BaseVolumePercent = 12
 	descriptor.SampleReferenceCount = math.MaxUint32
 	descriptor.SelectionFlags = 14
@@ -106,7 +106,7 @@ func TestServerAudioReadAVNT502120ZeroSoundCountsAndGates(t *testing.T) {
 	if !audio.ReadAVNT(f) {
 		t.Fatal("ReadAVNT = false")
 	}
-	if descriptor.MaxDist != 10 || descriptor.Flags != 11 ||
+	if descriptor.MaxDist != 10 || descriptor.HearingFlags != 11 ||
 		descriptor.BaseVolumePercent != 12 || descriptor.SampleReferenceCount != 0 ||
 		descriptor.SelectionFlags != 14 || descriptor.PerListenerLimit != 15 {
 		t.Fatalf("sound-zero descriptor = %+v", descriptor)

@@ -58,7 +58,7 @@ type AudioEvent struct {
 // The GAME.EXE table at 00753B80 uses 0x1C-byte PE32 entries.
 type serverSoundDescriptor struct {
 	MaxDist              int         // PE32 +0x00.
-	Flags                uint32      // PE32 +0x04.
+	HearingFlags         uint32      // PE32 +0x04. GAME.EXE 0050190D reads the flags used by monster hearing.
 	BaseVolumePercent    uint32      // PE32 +0x08, the AUD volume byte or AVNT opcode 3.
 	SampleReferenceCount uint32      // PE32 +0x0C, incremented for each nonempty sample name.
 	SelectionFlags       uint32      // PE32 +0x10. Bit 0x10 prefers the new event at similar audibility in 00501F30.
@@ -114,8 +114,13 @@ func (s *serverAudio) OnSound(fnc OnSoundFunc) {
 	s.onSound = append(s.onSound, fnc)
 }
 
+func (s *serverAudio) HearingFlags_501900(id sound.ID) int {
+	return int(s.bySound[id].HearingFlags)
+}
+
+// Deprecated: Use HearingFlags_501900.
 func (s *serverAudio) Flags(id sound.ID) int {
-	return int(s.bySound[id].Flags)
+	return s.HearingFlags_501900(id)
 }
 
 func (s *serverAudio) MaxDist(id sound.ID) int {

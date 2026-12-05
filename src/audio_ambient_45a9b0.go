@@ -74,7 +74,7 @@ type nativeAmbientLoop struct {
 }
 
 func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef) uint64 {
-	if def.behavior&8 == 0 {
+	if def.playbackFlags&sound.EventUseSampleDelay == 0 {
 		return 0
 	}
 	delay := def.delayMin
@@ -89,14 +89,14 @@ func (s *nativeAudioEffectsState) ambientDelayLocked(def *nativeSoundDef) uint64
 
 func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoop, def *nativeSoundDef) *nativeAudioBankEntry {
 	if len(loop.remaining) == 0 {
-		if loop.cycles != 0 && (def.behavior&1 == 0 || def.maxLoopCycles != 0 && loop.cycles >= uint32(def.maxLoopCycles)) {
+		if loop.cycles != 0 && (def.playbackFlags&sound.EventRepeatSequence == 0 || def.maxLoopCycles != 0 && loop.cycles >= uint32(def.maxLoopCycles)) {
 			loop.exhausted = true
 			return nil
 		}
 		loop.remaining = append(loop.remaining[:0], def.sampleIDs...)
-		if def.behavior&4 == 0 && len(loop.remaining) > 1 {
+		if def.playbackFlags&sound.EventPlaySampleSequence == 0 && len(loop.remaining) > 1 {
 			pick := 0
-			if def.behavior&2 != 0 {
+			if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
 				pick = s.randomAudioIndexLocked(len(loop.remaining))
 			}
 			loop.remaining = []string{loop.remaining[pick]}
@@ -105,7 +105,7 @@ func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoo
 	}
 	for len(loop.remaining) != 0 {
 		pick := 0
-		if def.behavior&2 != 0 {
+		if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
 			pick = s.randomAudioIndexLocked(len(loop.remaining))
 		}
 		name := loop.remaining[pick]
@@ -241,7 +241,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 				setNativeAudioVoiceVolume(voice, gain)
 				// Continuous sequences feed the second AIL buffer ahead of completion;
 				// a moving emitter changes gain/pan without restarting either buffer.
-				if def.behavior&8 == 0 && !loop.exhausted {
+				if def.playbackFlags&sound.EventUseSampleDelay == 0 && !loop.exhausted {
 					if ready := voice.BufferReady(); ready >= 0 && ready < 2 {
 						entry := s.nextAmbientSampleLocked(loop, def)
 						if entry != nil {
@@ -284,7 +284,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 		return
 	}
 	event := &nativeAudioEffectEvent{id: loop.id, bank: s.bank, volume: gain}
-	if !s.playSamplePannedLocked(loop.id, def, entry.name, loop.volume, loop.pan, int(def.mode), s.playbackPitchLocked(def)) {
+	if !s.playSamplePannedLocked(loop.id, def, entry.name, loop.volume, loop.pan, int(def.voicePriorityClass), s.playbackPitchLocked(def)) {
 		return
 	}
 	s.trackAudioEventVoiceLocked(event)

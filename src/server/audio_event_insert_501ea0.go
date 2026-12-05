@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/common/sound"
+
 // audioEventInsertHooks501EA0 describes the observable loads, stores, and
 // calls made by GAME.EXE 00501EA0. Descriptor and event handles remain
 // native-width; only fields that were dwords in the PE32 oracle use int32.
@@ -99,7 +101,7 @@ func insertAudioEventList501F30[D, E comparable](
 		} else {
 			soundID := hooks.loadSound(event)
 			soundDescriptor := hooks.descriptor(soundID)
-			insertBefore = hooks.loadSelectionFlagsLow(soundDescriptor)&0x10 != 0
+			insertBefore = hooks.loadSelectionFlagsLow(soundDescriptor)&sound.EventPreferNewAtSimilarVolume != 0
 		}
 		if insertBefore {
 			break

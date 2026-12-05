@@ -242,7 +242,7 @@ func (a *aiData) Free() {
 }
 
 func (a *aiData) NewSound(snd sound.ID, obj *server.Object, pos types.Pointf) {
-	if a.s.Audio.Flags(snd) == 0 {
+	if a.s.Audio.HearingFlags_501900(snd) == 0 {
 		return
 	}
 	if a.allocListen.Class == nil {
@@ -322,15 +322,15 @@ func monsterListenShouldEmitNative50CDD0(eventFrame, previousFrame uint32, score
 }
 
 func (a *aiData) scoreMonsterSound_50D000(listener *server.Object, event *MonsterListen) int {
-	flags := a.s.Audio.Flags(event.snd)
+	hearingFlags := a.s.Audio.HearingFlags_501900(event.snd)
 	score := a.soundFadePerc(event.snd, event.pos, listener.Pos())
-	if !a.checkSoundThreshold(flags, score) {
+	if !a.checkSoundThreshold(hearingFlags, score) {
 		return -1
 	}
 	if !a.s.MapTraceRayAt(listener.Pos(), event.pos, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		score = soundOccludedPercentNative50D000(score)
 	}
-	if !a.checkSoundThreshold(flags, score) {
+	if !a.checkSoundThreshold(hearingFlags, score) {
 		return -1
 	}
 	return score
@@ -416,37 +416,42 @@ func soundOccludedPercentNative50D000(percentage int) int {
 	return int(polygonFloatToIntNative4217B0(scaled))
 }
 
-func (a *aiData) checkSoundThreshold(flags, perc int) bool {
-	return soundPassesThresholdNative50D0C0(flags, perc)
+func (a *aiData) checkSoundThreshold(hearingFlags, percentage int) bool {
+	return soundPassesThresholdNative50D0C0(hearingFlags, percentage)
 }
 
-func soundPassesThresholdNative50D0C0(flags, perc int) bool {
-	threshold := 50
-	if flags&0x20 != 0 { // walk?
-		threshold = 89
-	} else if flags&0x40 != 0 { // run?
-		threshold = 20
+func soundPassesThresholdNative50D0C0(hearingFlags, percentage int) bool {
+	const (
+		highAudibilityThreshold_5C0494    = 89
+		defaultAudibilityThreshold_5C0498 = 50
+		lowAudibilityThreshold_5C049C     = 20
+	)
+	threshold := defaultAudibilityThreshold_5C0498
+	if hearingFlags&sound.HearingRequireHighAudibility != 0 {
+		threshold = highAudibilityThreshold_5C0494
+	} else if hearingFlags&sound.HearingAllowLowAudibility != 0 {
+		threshold = lowAudibilityThreshold_5C049C
 	}
-	return perc >= threshold
+	return percentage >= threshold
 }
 
 func (a *aiData) monsterCanHearSound_50CF10(listener *server.Object, event *MonsterListen) bool {
 	ud := listener.UpdateDataMonster()
 	sourcePlayer := event.obj.FindOwnerChainPlayer()
-	flags := a.s.Audio.Flags(event.snd)
+	hearingFlags := a.s.Audio.HearingFlags_501900(event.snd)
 	if ud.HeardSoundFrame > a.s.Frame() {
 		return false
 	}
 	if sourcePlayer == nil {
-		if flags == 0 {
+		if hearingFlags == 0 {
 			return false
 		}
 	} else {
 		if a.s.IsEnemyTo(listener, sourcePlayer) {
-			if flags == 0 {
+			if hearingFlags == 0 {
 				return false
 			}
-		} else if flags&0x10 == 0 {
+		} else if hearingFlags&sound.HearingFromFriendlySources == 0 {
 			return false
 		}
 	}

@@ -33,9 +33,9 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 
 	pitch := s.playbackPitchLocked(def)
 	samples := def.sampleIDs
-	if def.behavior&4 == 0 {
+	if def.playbackFlags&sound.EventPlaySampleSequence == 0 {
 		choice := 0
-		if def.behavior&2 != 0 {
+		if def.playbackFlags&sound.EventRandomSampleOrder != 0 {
 			choice = s.randomAudioIndexLocked(len(samples))
 		}
 		samples = samples[choice : choice+1]
@@ -49,7 +49,7 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 		return false
 	}
 	event := &nativeAudioEffectEvent{id: id, bank: s.bank, volume: volume}
-	priority := int(def.mode) + priorityBonus
+	priority := int(def.voicePriorityClass) + priorityBonus
 	played := false
 	for _, sample := range samples {
 		if s.playSamplePannedLocked(id, def, sample, requestedVolume, pan, priority, pitch) {

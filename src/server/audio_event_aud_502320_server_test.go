@@ -117,7 +117,7 @@ func TestServerAudioReadAUD502320PositiveCompletionAndSignedFields(t *testing.T)
 	if f.offset != len(f.data) {
 		t.Fatalf("offset = %d, want %d", f.offset, len(f.data))
 	}
-	if descriptor.MaxDist != 30 || descriptor.Flags != math.MaxUint32 ||
+	if descriptor.MaxDist != 30 || descriptor.HearingFlags != math.MaxUint32 ||
 		descriptor.BaseVolumePercent != 0xfe || descriptor.SampleReferenceCount != 1 ||
 		descriptor.SelectionFlags != 2 || descriptor.PerListenerLimit != 0xfd {
 		t.Fatalf("descriptor = %+v", descriptor)
@@ -134,8 +134,8 @@ func TestServerAudioReadAUD502320StopsOnTruncatedRecord(t *testing.T) {
 	if audio.ReadAUD(f) {
 		t.Fatal("ReadAUD = true, want second-record name failure")
 	}
-	if f.offset != len(f.data) || audio.bySound[soundID].Flags != 7 {
-		t.Fatalf("offset/first flags = %d/%d, want %d/7", f.offset, audio.bySound[soundID].Flags, len(f.data))
+	if f.offset != len(f.data) || audio.bySound[soundID].HearingFlags != 7 {
+		t.Fatalf("offset/first flags = %d/%d, want %d/7", f.offset, audio.bySound[soundID].HearingFlags, len(f.data))
 	}
 }
 
@@ -149,7 +149,7 @@ func TestServerAudioReadAUD502320InactiveRecordConsumption(t *testing.T) {
 	f := &audioEventAUDFile502320{data: audioEventAUDListWire502320(1, record)}
 	audio := &serverAudio{inited: true}
 	descriptor := &audio.bySound[sound.SoundNone]
-	*descriptor = serverSoundDescriptor{MaxDist: 11, Flags: 12, BaseVolumePercent: 13, SampleReferenceCount: 14, SelectionFlags: 15, PerListenerLimit: 16}
+	*descriptor = serverSoundDescriptor{MaxDist: 11, HearingFlags: 12, BaseVolumePercent: 13, SampleReferenceCount: 14, SelectionFlags: 15, PerListenerLimit: 16}
 
 	if !audio.ReadAUD(f) {
 		t.Fatal("ReadAUD = false")
@@ -157,7 +157,7 @@ func TestServerAudioReadAUD502320InactiveRecordConsumption(t *testing.T) {
 	if f.offset != len(f.data) {
 		t.Fatalf("offset = %d, want %d", f.offset, len(f.data))
 	}
-	want := serverSoundDescriptor{MaxDist: 11, Flags: 12, BaseVolumePercent: 13, SampleReferenceCount: 14, SelectionFlags: 15, PerListenerLimit: 16}
+	want := serverSoundDescriptor{MaxDist: 11, HearingFlags: 12, BaseVolumePercent: 13, SampleReferenceCount: 14, SelectionFlags: 15, PerListenerLimit: 16}
 	if !reflect.DeepEqual(*descriptor, want) {
 		t.Fatalf("sound-zero descriptor = %+v, want %+v", *descriptor, want)
 	}
@@ -221,7 +221,7 @@ func TestServerAudioReadAUDRecord502370UsesSignedReadersAndSkips(t *testing.T) {
 	if want := []int{3, -1}; !reflect.DeepEqual(f.skips, want) {
 		t.Fatalf("skips = %v, want %v", f.skips, want)
 	}
-	if descriptor.MaxDist != 123 || descriptor.Flags != math.MaxUint32 ||
+	if descriptor.MaxDist != 123 || descriptor.HearingFlags != math.MaxUint32 ||
 		descriptor.BaseVolumePercent != 3 || descriptor.SampleReferenceCount != 6 ||
 		descriptor.SelectionFlags != 2 || descriptor.PerListenerLimit != 4 {
 		t.Fatalf("descriptor = %+v", descriptor)

@@ -64,7 +64,7 @@ func (s *nativeAudioEffectsState) audioEventInsertionLocked(id sound.ID, def *na
 			delta = -delta
 		}
 		if delta < int64(def.volume/10) {
-			if def.behavior&0x10 != 0 {
+			if def.playbackFlags&sound.EventPreferNewAtSimilarVolume != 0 {
 				return i
 			}
 		} else if event.volume < volume {

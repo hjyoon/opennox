@@ -91,7 +91,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		}
 		t.Cleanup(s.close)
 		def := defaultNativeSoundDef()
-		def.enabled, def.behavior, def.maxConcurrentEvents, def.volume = true, behavior, limit, 163*30
+		def.enabled, def.playbackFlags, def.maxConcurrentEvents, def.volume = true, behavior, limit, 163*30
 		def.sampleIDs = []string{"long"}
 		if multi {
 			def.sampleIDs = []string{"long", "long"}
@@ -137,7 +137,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 			queued()-before != 2 || s.play(heavy, 25) || s.play(heavy, 95) {
 			t.Fatal("original louder-first/equal-active ordering was not retained")
 		}
-		s.defs[heavy].behavior |= 0x10
+		s.defs[heavy].playbackFlags |= sound.EventPreferNewAtSimilarVolume
 		if !s.play(heavy, 100) || queued()-before != 3 {
 			t.Fatal("explicit newest-event behavior did not replace the old event")
 		}
@@ -184,7 +184,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 		def := defaultNativeSoundDef()
 		def.enabled, def.sampleIDs = true, []string{"long"}
 		nativeAudioFX.defs[hurt] = def
-		def.mode = 2
+		def.voicePriorityClass = 2
 		nativeAudioFX.defs[world], nativeAudioFX.defs[death] = def, def
 		connected := memmap.PtrUint32(0x5D4594, 815764)
 		*connected = 1

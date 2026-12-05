@@ -1,8 +1,10 @@
 package legacy
 
 import (
-	"github.com/opennox/opennox/v1/legacy/timer"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 // Only C-owned pointers are stored in these C-compatible structs. Definitions
@@ -57,24 +59,49 @@ type game2AudioDefinition struct {
 }
 
 const (
-	game2AudioMaxConcurrentEventsWord_4529D6 = 14 // PE32 +0x38.
-	game2AudioMaxLoopCyclesWord_4529F2       = 15 // PE32 +0x3C.
+	game2AudioDefinitionCount          = 1023 // GAME.EXE 00452281 bounds the definition index.
+	game2AudioDefinitionSizePE32       = 200  // GAME.EXE 00452288 through 0045228E scale the index.
+	game2AudioDefinitionsOffset_6A1948 = 0x6A1948 - 0x5D4594
+
+	audioDefEnabledWord                      = 0   // PE32 +0x00. GAME.EXE 00452D3C enables the loaded definition.
+	audioDefPlaybackFlagsWord                = 1   // PE32 +0x04. GAME.EXE 00452A0E stores the AVNT flags.
+	audioDefHearingFlagsWord                 = 2   // PE32 +0x08. GAME.EXE 00452A45 stores the flags used by monster hearing at 0050190D.
+	audioDefVolumeTimerOffset                = 16  // PE32 +0x10. GAME.EXE 00452A86 addresses the gain timer.
+	audioDefVoicePriorityClassWord           = 12  // PE32 +0x30. GAME.EXE 004525A8 adds this to the event category.
+	audioDefRankedEventCountWord             = 13  // PE32 +0x34. GAME.EXE 00451C70 checks the ranked count against the limit.
+	game2AudioMaxConcurrentEventsWord_4529D6 = 14  // PE32 +0x38.
+	game2AudioMaxLoopCyclesWord_4529F2       = 15  // PE32 +0x3C.
+	audioDefAudibleDistanceWord              = 16  // PE32 +0x40. GAME.EXE 00452A31 stores the scaled distance.
+	audioDefMinSampleDelayWord               = 17  // PE32 +0x44. GAME.EXE 004529AC stores the lower delay.
+	audioDefMaxSampleDelayWord               = 18  // PE32 +0x48. GAME.EXE 004529BA stores the upper delay.
+	audioDefMinPitchWord                     = 19  // PE32 +0x4C. GAME.EXE 00452A56 stores the lower pitch offset.
+	audioDefMaxPitchWord                     = 20  // PE32 +0x50. GAME.EXE 00452A65 stores the upper pitch offset.
+	audioDefRankingFrameWord                 = 25  // PE32 +0x64. GAME.EXE 00451A45 records the event ranking frame.
+	audioDefBucketFrameWord                  = 26  // PE32 +0x68. GAME.EXE 004520EF records the mix bucket frame.
+	audioDefBucketCategoryWord               = 27  // PE32 +0x6C. GAME.EXE 004520F2 stores the bucket category.
+	audioDefBucketVolumeWord                 = 31  // PE32 +0x7C. GAME.EXE 004520F5 stores the bucket volume.
+	audioDefSampleTableOffset                = 128 // PE32 +0x80. GAME.EXE 00452CC2 addresses the sample IDs.
+	audioDefSampleCountWord                  = 48  // PE32 +0xC0. GAME.EXE 00452D42 stores the loaded sample count.
 )
+
+var _ = [1]struct{}{}[0x14-audioDefVolumeTimerOffset-unsafe.Offsetof(timer.Timer{}.Current)]
 
 func (d *game2AudioDefinition) word(i int) uint32   { return *(*uint32)(unsafe.Add(d.Pointer, 4*i)) }
 func (d *game2AudioDefinition) set(i int, v uint32) { *(*uint32)(unsafe.Add(d.Pointer, 4*i)) = v }
 func (d *game2AudioDefinition) volume() *timer.Timer {
-	return (*timer.Timer)(unsafe.Add(d.Pointer, 16))
+	return (*timer.Timer)(unsafe.Add(d.Pointer, audioDefVolumeTimerOffset))
 }
-func (d *game2AudioDefinition) sample(i int) int16 { return *(*int16)(unsafe.Add(d.Pointer, 128+2*i)) }
+func (d *game2AudioDefinition) sample(i int) int16 {
+	return *(*int16)(unsafe.Add(d.Pointer, audioDefSampleTableOffset+2*i))
+}
 func (d *game2AudioDefinition) setSample(i int, v int16) {
-	*(*int16)(unsafe.Add(d.Pointer, 128+2*i)) = v
+	*(*int16)(unsafe.Add(d.Pointer, audioDefSampleTableOffset+2*i)) = v
 }
 
 type game2AudioState struct {
 	Initialized   bool // PE32 006D394C. Audio event service is ready.
 	Busy          bool // PE32 006D395C. Audio frame reentrancy guard.
-	Definitions   [1023]game2AudioDefinition
+	Definitions   [game2AudioDefinitionCount]game2AudioDefinition
 	DefinitionMap map[unsafe.Pointer]*game2AudioDefinition
 	Pool          []*game2AudioEvent
 	Free          []*game2AudioEvent
@@ -97,7 +124,7 @@ func game2AudioEnabled() bool                              { return game2AudioFX
 func initAudioEventService_451850(context unsafe.Pointer, bank unsafe.Pointer) int32 {
 	game2AudioShutdown451970()
 	s := &game2Audio
-	s.DefinitionMap = make(map[unsafe.Pointer]*game2AudioDefinition, 1023)
+	s.DefinitionMap = make(map[unsafe.Pointer]*game2AudioDefinition, game2AudioDefinitionCount)
 	for i := range s.Definitions {
 		d := &s.Definitions[i]
 		// Actual existing C-owned scalar owner, preserving record stride.
@@ -139,12 +166,17 @@ func game2AudioReset451920(p unsafe.Pointer) int32 {
 	if p == nil {
 		return 0
 	}
-	for _, i := range []int{0, 1, 2, 14, 15, 19, 20, 48, 18, 17, 25, 26} {
-		*(*uint32)(unsafe.Add(p, 4*i)) = 0
+	for _, word := range []int{
+		audioDefEnabledWord, audioDefPlaybackFlagsWord, audioDefHearingFlagsWord,
+		game2AudioMaxConcurrentEventsWord_4529D6, game2AudioMaxLoopCyclesWord_4529F2,
+		audioDefMinPitchWord, audioDefMaxPitchWord, audioDefSampleCountWord,
+		audioDefMaxSampleDelayWord, audioDefMinSampleDelayWord, audioDefRankingFrameWord, audioDefBucketFrameWord,
+	} {
+		*(*uint32)(unsafe.Add(p, 4*word)) = 0
 	}
-	*(*uint32)(unsafe.Add(p, 48)) = 1
-	*(*uint32)(unsafe.Add(p, 64)) = 600
-	return game2AudioBool((*timer.Timer)(unsafe.Add(p, 16)).Init(0x4000))
+	*(*uint32)(unsafe.Add(p, 4*audioDefVoicePriorityClassWord)) = 1
+	*(*uint32)(unsafe.Add(p, 4*audioDefAudibleDistanceWord)) = 600
+	return game2AudioBool((*timer.Timer)(unsafe.Add(p, audioDefVolumeTimerOffset)).Init(0x4000))
 }
 func game2AudioShutdown451970() {
 	s := &game2Audio
@@ -223,7 +255,7 @@ func game2AudioUnrank(d *game2AudioDefinition, e *game2AudioEvent) {
 func game2AudioAllocate452300(p unsafe.Pointer) *game2AudioEvent {
 	s := &game2Audio
 	d := game2AudioDef(p)
-	if !s.Initialized || !game2AudioEnabled() || d == nil || d.word(0) == 0 {
+	if !s.Initialized || !game2AudioEnabled() || d == nil || d.word(audioDefEnabledWord) == 0 {
 		return nil
 	}
 	if len(s.Free) == 0 {
@@ -243,16 +275,18 @@ func game2AudioAllocate452300(p unsafe.Pointer) *game2AudioEvent {
 	return e
 }
 func game2AudioLookup452270(i int32) unsafe.Pointer {
-	if !game2Audio.Initialized || i < 0 || i >= 1023 {
+	if !game2Audio.Initialized || i < 0 || i >= game2AudioDefinitionCount {
 		return nil
 	}
 	return game2Audio.Definitions[i].Pointer
 }
-func game2AudioDuration4522A0(p unsafe.Pointer) int32 {
-	if !game2Audio.Initialized || p == nil {
+
+// game2AudioAudibleDistance_4522A0 supplies the range used by the ambient calculation at 0045AA23.
+func game2AudioAudibleDistance_4522A0(definition unsafe.Pointer) int32 {
+	if !game2Audio.Initialized || definition == nil {
 		return 0
 	}
-	return int32(*(*uint32)(unsafe.Add(p, 64)))
+	return *(*int32)(unsafe.Add(definition, 4*audioDefAudibleDistanceWord))
 }
 func game2AudioClear4521F0() uintptr {
 	if !game2Audio.Initialized {
@@ -314,17 +348,17 @@ func game2AudioBucket452050(e *game2AudioEvent) {
 	if d == nil {
 		return
 	}
-	cat := int32(d.word(12)) + e.Category
+	cat := int32(d.word(audioDefVoicePriorityClassWord)) + e.Category
 	vol := int32((e.Group.Timers[0].Current >> 16) / 0x666)
-	if d.word(26) == game2Audio.BucketFrame {
+	if d.word(audioDefBucketFrameWord) == game2Audio.BucketFrame {
 		if cat < d.BucketCategory || (cat == d.BucketCategory && vol <= d.BucketVolume) {
 			return
 		}
 		game2AudioBucketRemove452190(d)
 	}
-	d.set(26, game2Audio.BucketFrame)
-	d.set(27, uint32(cat))
-	d.set(31, uint32(vol))
+	d.set(audioDefBucketFrameWord, game2Audio.BucketFrame)
+	d.set(audioDefBucketCategoryWord, uint32(cat))
+	d.set(audioDefBucketVolumeWord, uint32(vol))
 	d.BucketCategory, d.BucketVolume = cat, vol
 	// Values outside the six-by-ten table were old out-of-bounds C accesses.
 	// They are explicitly rejected rather than relocated to another owner.
@@ -352,7 +386,7 @@ func game2AudioSteal452120(e *game2AudioEvent) int32 {
 	if d == nil {
 		return 0
 	}
-	victim := game2AudioFindBucket4521A0(int32(d.word(12)) + e.Category)
+	victim := game2AudioFindBucket4521A0(int32(d.word(audioDefVoicePriorityClassWord)) + e.Category)
 	if victim == nil {
 		return 0
 	}
@@ -384,12 +418,12 @@ func game2AudioRank451BE0(e *game2AudioEvent) int32 {
 		if delta < 0 {
 			delta = int32(level - ov)
 		}
-		if uint32(delta) >= (d.word(5)>>16)/10 {
+		if uint32(delta) >= (d.volume().Current>>16)/10 {
 			if ov < level {
 				break
 			}
 		} else {
-			if d.word(1)&0x10 != 0 {
+			if d.word(audioDefPlaybackFlagsWord)&sound.EventPreferNewAtSimilarVolume != 0 {
 				if other.State != 0 {
 					break
 				}
@@ -402,14 +436,14 @@ func game2AudioRank451BE0(e *game2AudioEvent) int32 {
 	d.Ranked = append(d.Ranked, nil)
 	copy(d.Ranked[i+1:], d.Ranked[i:])
 	d.Ranked[i] = e
-	d.set(13, d.word(13)+1)
+	d.set(audioDefRankedEventCountWord, d.word(audioDefRankedEventCountWord)+1)
 	ret := int32(d.word(game2AudioMaxConcurrentEventsWord_4529D6))
-	if ret != 0 && int32(d.word(13)) > ret {
+	if ret != 0 && int32(d.word(audioDefRankedEventCountWord)) > ret {
 		last := d.Ranked[len(d.Ranked)-1]
 		game2AudioUnrank(d, last)
 		game2AudioStop4523D0(last)
-		d.set(13, d.word(13)-1)
-		ret = int32(d.word(13))
+		d.set(audioDefRankedEventCountWord, d.word(audioDefRankedEventCountWord)-1)
+		ret = int32(d.word(audioDefRankedEventCountWord))
 	}
 	return ret
 }
@@ -527,7 +561,7 @@ func game2AudioVolume452F10(e *game2AudioEvent, volume int32) uint32 {
 	if d == nil {
 		return 0
 	}
-	return (uint32(163) * uint32(volume) * (d.word(5) >> 16)) >> 14
+	return (uint32(163) * uint32(volume) * (d.volume().Current >> 16)) >> 14
 }
 func game2AudioPan452FA0(pan int32) int32 {
 	if pan < -50 {
@@ -603,10 +637,10 @@ func game2AudioFrame4519C0() {
 	s.Frame++
 	for e := s.First; e != nil; e = e.Next {
 		d := game2AudioDef(e.Definition)
-		if d.word(25) != s.Frame {
+		if d.word(audioDefRankingFrameWord) != s.Frame {
 			d.Ranked = nil
-			d.set(13, 0)
-			d.set(25, s.Frame)
+			d.set(audioDefRankedEventCountWord, 0)
+			d.set(audioDefRankingFrameWord, s.Frame)
 		}
 		e.Group.Update()
 		if e.State != 4 {

@@ -64,7 +64,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	}
 	nativeAudioFX.resetDefs()
 	def := defaultNativeSoundDef()
-	def.enabled, def.behavior, def.sampleIDs = true, 7, []string{"owned"}
+	def.enabled, def.playbackFlags, def.sampleIDs = true, 7, []string{"owned"}
 	for _, id := range []sound.ID{sound.SoundLoopAmbBrook2, sound.SoundShellClick, sound.SoundShellSelect} {
 		nativeAudioFX.defs[id] = def
 	}

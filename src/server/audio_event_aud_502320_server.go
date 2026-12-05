@@ -36,8 +36,8 @@ func (s *serverAudio) readAUDRec(f File) bool {
 		storeMaxDistance: func(descriptor *serverSoundDescriptor, value int32) {
 			descriptor.MaxDist = int(value)
 		},
-		storeFlags: func(descriptor *serverSoundDescriptor, value uint32) {
-			descriptor.Flags = value
+		storeHearingFlags: func(descriptor *serverSoundDescriptor, value uint32) {
+			descriptor.HearingFlags = value
 		},
 		storeBaseVolumePercent: func(descriptor *serverSoundDescriptor, value uint32) {
 			descriptor.BaseVolumePercent = value

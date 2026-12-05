@@ -136,11 +136,11 @@ func parseNativeAudioBank(idx, bag []byte) (*nativeAudioBank, error) {
 
 type nativeSoundDef struct {
 	enabled             bool
-	behavior            uint8
-	priority            int16
+	playbackFlags       uint8
+	hearingFlags        int16
 	volume              uint32
 	maxDist             int
-	mode                int8
+	voicePriorityClass  int8
 	maxConcurrentEvents uint8 // PE32 definition +0x38. The limit for instances of the same sound.
 	maxLoopCycles       uint8 // PE32 definition +0x3C. The limit for complete loop cycles.
 	pitchMin            int8
@@ -152,9 +152,9 @@ type nativeSoundDef struct {
 
 func defaultNativeSoundDef() nativeSoundDef {
 	return nativeSoundDef{
-		volume:  0x4000,
-		maxDist: 600,
-		mode:    1,
+		volume:             0x4000,
+		maxDist:            600,
+		voicePriorityClass: 1,
 	}
 }
 
@@ -280,8 +280,8 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 			return r.off, i, fmt.Errorf("AUD record %d name: %w", i, err)
 		}
 		def := defaultNativeSoundDef()
-		def.behavior = 2
-		if def.priority, err = r.i16(); err != nil {
+		def.playbackFlags = sound.EventRandomSampleOrder
+		if def.hearingFlags, err = r.i16(); err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q priority: %w", name, err)
 		}
 		volume, err := r.u8()
@@ -305,13 +305,13 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 		if def.pitchMax, err = r.i8(); err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q maximum pitch: %w", name, err)
 		}
-		mode, err := r.i8()
+		voicePriorityClass, err := r.i8()
 		if err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q mode: %w", name, err)
 		}
-		def.mode = mode
-		if mode >= 3 {
-			return r.off, i, fmt.Errorf("AUD record %q has unsupported mode %d", name, mode)
+		def.voicePriorityClass = voicePriorityClass
+		if voicePriorityClass >= 3 {
+			return r.off, i, fmt.Errorf("AUD record %q has unsupported mode %d", name, voicePriorityClass)
 		}
 		for {
 			sample, err := r.string8()
@@ -348,55 +348,55 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 		def = s.defs[id]
 	}
 	for {
-		typ, err := r.u8()
+		property, err := r.u8()
 		if err != nil {
 			return r.off, fmt.Errorf("AVNT %q property: %w", name, err)
 		}
-		switch typ {
-		case 0:
+		switch property {
+		case sound.AVNTEnd:
 			if update {
 				def.enabled = true
 				s.defs[id] = def
 			}
 			return r.off, nil
-		case 1:
+		case sound.AVNTVoicePriorityClass:
 			v, err := r.i8()
 			if err != nil {
 				return r.off, err
 			}
-			def.mode = v
-		case 2:
+			def.voicePriorityClass = v
+		case sound.AVNTPlaybackFlags:
 			v, err := r.u8()
 			if err != nil {
 				return r.off, err
 			}
-			def.behavior = v
-		case 3:
+			def.playbackFlags = v
+		case sound.AVNTVolumePercent:
 			v, err := r.u8()
 			if err != nil {
 				return r.off, err
 			}
 			def.volume = 163 * uint32(v)
-		case 4:
+		case sound.AVNTConcurrentEventLimit:
 			v, err := r.u8()
 			if err != nil {
 				return r.off, err
 			}
 			def.maxConcurrentEvents = v
-		case 5:
+		case sound.AVNTLoopCycleLimit:
 			v, err := r.u8()
 			if err != nil {
 				return r.off, err
 			}
 			def.maxLoopCycles = v
-		case 6:
+		case sound.AVNTPitchRange:
 			if def.pitchMin, err = r.i8(); err != nil {
 				return r.off, err
 			}
 			if def.pitchMax, err = r.i8(); err != nil {
 				return r.off, err
 			}
-		case 7:
+		case sound.AVNTSampleList:
 			def.sampleIDs = def.sampleIDs[:0]
 			for {
 				sample, err := r.string8()
@@ -410,14 +410,14 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 					def.sampleIDs = append(def.sampleIDs, sample)
 				}
 			}
-		case 8:
+		case sound.AVNTSampleDelayRange:
 			if def.delayMin, err = r.u32(); err != nil {
 				return r.off, err
 			}
 			if def.delayMax, err = r.u32(); err != nil {
 				return r.off, err
 			}
-		case 9:
+		case sound.AVNTAudibleDistance:
 			v, err := r.i16()
 			if err != nil {
 				return r.off, err
@@ -425,12 +425,12 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 			if v > 0 {
 				def.maxDist = 15 * int(v)
 			}
-		case 10:
-			if def.priority, err = r.i16(); err != nil {
+		case sound.AVNTHearingFlags:
+			if def.hearingFlags, err = r.i16(); err != nil {
 				return r.off, err
 			}
 		default:
-			return r.off, fmt.Errorf("AVNT %q has unknown property %d", name, typ)
+			return r.off, fmt.Errorf("AVNT %q has unknown property %d", name, property)
 		}
 	}
 }
@@ -505,7 +505,7 @@ func (s *nativeAudioEffectsState) play(id sound.ID, requestedVolume int) bool {
 }
 
 func (s *nativeAudioEffectsState) playSampleLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume int) bool {
-	return s.playSamplePannedLocked(id, def, sample, requestedVolume, 0, int(def.mode), s.playbackPitchLocked(def))
+	return s.playSamplePannedLocked(id, def, sample, requestedVolume, 0, int(def.voicePriorityClass), s.playbackPitchLocked(def))
 }
 
 func (s *nativeAudioEffectsState) takeVoiceLocked(priority int) ail.Sample {

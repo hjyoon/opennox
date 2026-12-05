@@ -392,10 +392,11 @@ func InitGameInputBindings_4C3760() int {
 	prompt.Hide()
 	prompt.SetPos(image.Pt(int((width-int32(prompt.Size().X))/2), int(int32(prompt.Offs().Y))))
 	prompt.AnchorToCanvas(gui.CanvasCenter, gui.CanvasStart)
-	back := root.ChildByID(932)
+	backButton := root.ChildByID(932)
 	// GAME.EXE 4C3A30 sets the in-game button caption from WindowDir:Back.
-	back.DrawData().SetTextUTF16(loadLocalizedString("WindowDir:Back", p.source))
-	back.SetEnabled(true)
+	strings := GetServer().S().Strings()
+	backButton.SetLocalizedText(func() string { return strings.GetStringInFile("WindowDir:Back", p.source) })
+	backButton.SetEnabled(true)
 	root.Hide()
 	return 1
 }

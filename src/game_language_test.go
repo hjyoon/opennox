@@ -67,6 +67,7 @@ func TestGameLanguageFallsBackWithMissingOrInvalidTranslation(t *testing.T) {
 func TestOptionsLanguageRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options",
+		strman.Entry{ID: "WindowDir:Back", Vals: []strman.Variant{{Str: "Back"}}},
 		strman.Entry{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "Save"}}},
 		strman.Entry{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "Load"}}},
 		strman.Entry{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "Game Saved."}}},
@@ -74,6 +75,7 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 		strman.Entry{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "Initiate Conjurer"}}},
 	)
 	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션",
+		strman.Entry{ID: "WindowDir:Back", Vals: []strman.Variant{{Str: "이전"}}},
 		strman.Entry{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "저장"}}},
 		strman.Entry{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "불러오기"}}},
 		strman.Entry{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "저장 완료."}}},
@@ -96,6 +98,20 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(windowDir, "selchar.wnd"), []byte(saveWindow.String()), 0600); err != nil {
 		t.Fatal(err)
 	}
+	var inputWindow strings.Builder
+	inputWindow.WriteString("WINDOW\n900 0 0 640 423 USER;\nSTATUS = ENABLED;\nCHILD\n")
+	for id := 910; id <= 913; id++ {
+		ownsScrollbar := 0
+		if id == 910 {
+			ownsScrollbar = 1
+		}
+		fmt.Fprintf(&inputWindow, "WINDOW\n%d 0 0 100 100 SCROLLLISTBOX;\nSTATUS = ENABLED;\nDATA = 8 16 0 0 %d 0 0;\nEND\n", id, ownsScrollbar)
+	}
+	inputWindow.WriteString("WINDOW\n932 0 0 100 24 PUSHBUTTON;\nSTATUS = NOFOCUS;\nEND\n")
+	inputWindow.WriteString("WINDOW\n980 0 0 160 120 USER;\nSTATUS = ENABLED;\nEND\nEND\nEND\n")
+	if err := os.WriteFile(filepath.Join(windowDir, "InputCfg.wnd"), []byte(inputWindow.String()), 0600); err != nil {
+		t.Fatal(err)
+	}
 	for _, phase := range []string{"language-save", "language-revert", "language-load"} {
 		runOptionsConfigChild(t, dir, phase, 0)
 	}
@@ -116,16 +132,24 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 		t.Fatal("cannot initialize the campaign save window")
 	}
 	t.Cleanup(destroyCampaignSaveWindow_46CCB0)
-	checkSaveCaptions := func(language string) {
+	if legacy.InitGameInputBindings_4C3760() == 0 {
+		t.Fatal("cannot initialize the in-game input settings window")
+	}
+	t.Cleanup(legacy.DestroyGameInputBindings_4C4220)
+	inputBack := c.GUI.ChildByID(900).ChildByID(932)
+	checkCaptions := func(language string) {
 		t.Helper()
-		wantSave, wantLoad := "Save", "Load"
+		wantSave, wantLoad, wantBack := "Save", "Load", "Back"
 		if language == languageKorean {
-			wantSave, wantLoad = "저장", "불러오기"
+			wantSave, wantLoad, wantBack = "저장", "불러오기", "이전"
 		}
 		save := campaignSaveWindow_6DCB7C.ChildByID(501).DrawData().Text()
 		load := campaignSaveWindow_6DCB7C.ChildByID(502).DrawData().Text()
 		if save != wantSave || load != wantLoad {
 			t.Fatalf("campaign save buttons = %q, %q, want %q, %q", save, load, wantSave, wantLoad)
+		}
+		if back := inputBack.DrawData().Text(); back != wantBack {
+			t.Fatalf("in-game input Back button = %q, want %q", back, wantBack)
 		}
 	}
 	wantCode, wantText := languageEnglish, "Options"
@@ -135,7 +159,7 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 	if lang.active != wantCode || c.Strings().GetString("Menu:Options") != wantText {
 		t.Fatalf("initial language = %+v, %q; want %s, %q", lang, c.Strings().GetString("Menu:Options"), wantCode, wantText)
 	}
-	checkSaveCaptions(wantCode)
+	checkCaptions(wantCode)
 	const (
 		saveNoticeID        = "SaveGame.c:AutoSaveComplete"
 		centerMessageBase   = 0x5D4594
@@ -215,7 +239,7 @@ END
 		t.Fatalf("game strings did not change to %s during the current session", wantCode)
 	}
 	checkInventoryTitle(wantCode)
-	checkSaveCaptions(wantCode)
+	checkCaptions(wantCode)
 	if text, want := alloc.GoString16(saveNotice), c.Strings().GetString(saveNoticeID); text != want || *expiry != beforeExpiry {
 		t.Fatalf("save notice = %q until frame %d, want %q until frame %d", text, *expiry, want, beforeExpiry)
 	}

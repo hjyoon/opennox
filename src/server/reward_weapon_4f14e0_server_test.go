@@ -16,7 +16,7 @@ import (
 
 func TestRewardWeaponNativeLayouts4F14E0(t *testing.T) {
 	wantInitSize := uintptr(20)
-	wantField16 := uintptr(16)
+	wantTrailingWord := uintptr(16)
 	wantModifierSize := uintptr(144)
 	wantAllowWeapons := uintptr(28)
 	wantAllowPos := uintptr(36)
@@ -24,7 +24,7 @@ func TestRewardWeaponNativeLayouts4F14E0(t *testing.T) {
 	wantObjectSubClass := uintptr(12)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantInitSize = 40
-		wantField16 = 32
+		wantTrailingWord = 32
 		wantModifierSize = 208
 		wantAllowWeapons = 48
 		wantAllowPos = 56
@@ -38,7 +38,7 @@ func TestRewardWeaponNativeLayouts4F14E0(t *testing.T) {
 	}{
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantInitSize},
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
-		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantField16},
+		{"ModifierInitData.TrailingWord", unsafe.Offsetof(ModifierInitData{}.TrailingWord), wantTrailingWord},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
 		{"ModifierEff.AllowedWeaponMask", unsafe.Offsetof(ModifierEff{}.AllowedWeaponMask), wantAllowWeapons},
 		{"ModifierEff.AllowedSlotMask", unsafe.Offsetof(ModifierEff{}.AllowedSlotMask), wantAllowPos},
@@ -141,8 +141,8 @@ func TestRewardWeaponNativeUsesNativeModifierPointers4F14E0(t *testing.T) {
 			applied = *attrs
 		},
 	})
-	if got != created || applied.Modifiers != [4]*ModifierEff{power, material, first, second} || applied.Field16 != 0 {
-		t.Fatalf("result/attributes = %p/%#v, want native modifier identities and zero Field16", got, applied)
+	if got != created || applied.Modifiers != [4]*ModifierEff{power, material, first, second} || applied.TrailingWord != 0 {
+		t.Fatalf("result/attributes = %p/%#v, want native modifier identities and zero TrailingWord", got, applied)
 	}
 	if call != len(wantBounds) {
 		t.Fatalf("RNG calls = %d, want %d", call, len(wantBounds))
@@ -318,7 +318,7 @@ func TestRewardWeaponServerResolvesReplenishment4F14E0(t *testing.T) {
 		t.Fatalf("server result = %#v, want native wand", got)
 	}
 	attrs := got.InitDataModifier()
-	if attrs.Modifiers != [4]*ModifierEff{nil, nil, replenishment, nil} || attrs.Field16 != 0 {
+	if attrs.Modifiers != [4]*ModifierEff{nil, nil, replenishment, nil} || attrs.TrailingWord != 0 {
 		t.Fatalf("wand attributes = %#v, want native Replenishment1 in slot 2", *attrs)
 	}
 	if got.PendingSyncMask != math.MaxUint32 {

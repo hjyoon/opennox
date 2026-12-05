@@ -193,7 +193,7 @@ func (w *defaultDropTestWorld4ED290) hooks() defaultDropHooks4ED290[
 			w.event("next:" + defaultDropObjectName4ED290(obj))
 			return obj.next
 		},
-		loadUpdateByte2: func(update *defaultDropTestUpdate4ED290) uint8 {
+		loadInfiniteAmmo: func(update *defaultDropTestUpdate4ED290) uint8 {
 			w.event("update-byte2:" + defaultDropUpdateName4ED290(update))
 			return update.byte2
 		},

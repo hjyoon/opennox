@@ -127,7 +127,7 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		rec.Direction = 0x9876
 		rec.RespawnAt = 10
 		rec.Pending = 1
-		rec.Attrs.Field16 = 0x12345678
+		rec.Attrs.TrailingWord = 0x12345678
 		rec.RemainingAmmoCharges = 0x56
 		rec.AmmoCapacityOrReloadCount = 0x34
 		oldObj.ObjClass = object.ClassMonster
@@ -190,7 +190,7 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 				events = append(events, fmt.Sprintf("create:%t:%t:%.0f:%.0f", obj == newObj, owner == nil, pos.X, pos.Y))
 			},
 			CopyModifierAttrs: func(obj *server.Object, attrs *server.ModifierInitData) {
-				events = append(events, fmt.Sprintf("copy:%t:%#x", obj == newObj, attrs.Field16))
+				events = append(events, fmt.Sprintf("copy:%t:%#x", obj == newObj, attrs.TrailingWord))
 			},
 			DelayedDelete: func(obj *server.Object) {
 				events = append(events, fmt.Sprintf("delete:%t", obj == oldObj))

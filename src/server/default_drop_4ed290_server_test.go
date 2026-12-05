@@ -27,7 +27,7 @@ func TestDefaultDrop4ED290NativeLayout(t *testing.T) {
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), 496, 528},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), 504, 544},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), 748, 872},
-		{"equip update byte +2", unsafe.Offsetof(DefaultDropEquipUpdatePrefix4ED290{}.Field2), 2, 2},
+		{"infinite ammo byte", unsafe.Offsetof(DefaultDropEquipUpdatePrefix4ED290{}.InfiniteAmmo), 2, 2},
 		{"Flag update frame +8", unsafe.Offsetof(FlagUpdateData4EA490{}.State), 8, 8},
 		{"Monster AI action", unsafe.Offsetof(MonsterUpdateData{}.InitialAction), 1360, 2100},
 		{"Monster status", unsafe.Offsetof(MonsterUpdateData{}.StatusFlags), 1440, 2180},
@@ -83,7 +83,7 @@ func defaultDefaultDropNativeDeps4ED290() defaultDropNativeDeps4ED290 {
 func TestDefaultDropNative4ED290WeaponReplacementUsesNativeLinks(t *testing.T) {
 	owner := &Object{}
 	item := &Object{ObjClass: object.ClassWeapon, InvHolder: owner, TypeInd: 10}
-	prefix := &DefaultDropEquipUpdatePrefix4ED290{Field2: 1}
+	prefix := &DefaultDropEquipUpdatePrefix4ED290{InfiniteAmmo: 1}
 	candidate := &Object{ObjClass: object.ClassWeapon, UpdateData: unsafe.Pointer(prefix)}
 	owner.InvFirstItem = candidate
 	point := &types.Pointf{X: 3.5, Y: -9.25}

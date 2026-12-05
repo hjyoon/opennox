@@ -132,7 +132,7 @@ func weaponXferNative4F64A0(
 					// GAME.EXE initializes only the four pointer slots in this
 					// legacy branch. Preserve the live native trailing value rather
 					// than manufacturing architecture-dependent stack garbage.
-					attrs.Field16 = object.InitDataModifier().Field16
+					attrs.TrailingWord = object.InitDataModifier().TrailingWord
 				}
 				deps.applyModifiers(object, &attrs)
 			},
@@ -158,8 +158,8 @@ func weaponXferNative4F64A0(
 			modifierByID:     deps.modifierByID,
 			applyModifiers: func(object *server.Object, modifiers [4]*server.ModifierEff, tail uint32) {
 				deps.applyModifiers(object, &server.ModifierInitData{
-					Modifiers: modifiers,
-					Field16:   tail,
+					Modifiers:    modifiers,
+					TrailingWord: tail,
 				})
 			},
 			loadClass: func(object *server.Object) uint32 {

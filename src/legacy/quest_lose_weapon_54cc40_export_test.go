@@ -52,7 +52,7 @@ func TestQuestLoseWeapon54CC40NativeCGoRoundTrip(t *testing.T) {
 	changed.Info().SetPlayerClass(player.Class(255))
 	replaced.Info().SetPlayerClass(player.Class(17))
 	update.Player, replacement.Player = p, replaced
-	data.Modifiers[0], data.Field16 = mod, 0xfedcba98
+	data.Modifiers[0], data.TrailingWord = mod, 0xfedcba98
 	*u = server.Object{UpdateData: unsafe.Pointer(update), InvFirstItem: w, Worth: 0xaabbccdd}
 	*w = server.Object{ObjFlags: 0x80000100, ObjClass: 0x1000, ObjSubClass: 0x104, InitData: unsafe.Pointer(data), InvNextItem: a}
 	*a = server.Object{ObjClass: 0x01000000, InvNextItem: b}

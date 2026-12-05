@@ -92,7 +92,7 @@ func init() {
 						items++
 						if entry == 1 {
 							attrs := o.InitDataModifier()
-							if name != "SteelShield" || attrs == nil || attrs.Modifiers[1] == nil || attrs.Modifiers[1].Name() != "Material2" || attrs.Modifiers[0] != nil || attrs.Modifiers[2] != nil || attrs.Modifiers[3] != nil || attrs.Field16 != 0 {
+							if name != "SteelShield" || attrs == nil || attrs.Modifiers[1] == nil || attrs.Modifiers[1].Name() != "Material2" || attrs.Modifiers[0] != nil || attrs.Modifiers[2] != nil || attrs.Modifiers[3] != nil || attrs.TrailingWord != 0 {
 								e2eError(fmt.Errorf("actual default C stock material modifier"))
 								return true
 							}

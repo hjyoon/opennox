@@ -14,7 +14,7 @@ func TestPlayerRespawnItem4EF750NativeLayout(t *testing.T) {
 	wantInit := uintptr(688)
 	wantUpdateData := uintptr(748)
 	wantModifierSize := uintptr(20)
-	wantModifierField16 := uintptr(16)
+	wantModifierTrailingWord := uintptr(16)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantObjectSize = 928
 		wantClass = 12
@@ -22,7 +22,7 @@ func TestPlayerRespawnItem4EF750NativeLayout(t *testing.T) {
 		wantInit = 752
 		wantUpdateData = 872
 		wantModifierSize = 40
-		wantModifierField16 = 32
+		wantModifierTrailingWord = 32
 	}
 
 	checks := []struct {
@@ -37,7 +37,7 @@ func TestPlayerRespawnItem4EF750NativeLayout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantModifierSize},
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
-		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantModifierField16},
+		{"ModifierInitData.TrailingWord", unsafe.Offsetof(ModifierInitData{}.TrailingWord), wantModifierTrailingWord},
 		{"weapon and armor update size", unsafe.Sizeof(WeaponArmorUpdateData{}), 8},
 		{"weapon and armor resale flags", unsafe.Offsetof(WeaponArmorUpdateData{}.ResaleFlags), 4},
 		{"placement int32 size", unsafe.Sizeof(int32(0)), 4},
@@ -51,7 +51,7 @@ func TestPlayerRespawnItem4EF750NativeLayout(t *testing.T) {
 
 func TestPlayerRespawnItem4EF750NativeFieldsAndCallbacks(t *testing.T) {
 	player := &Object{}
-	attrs := &ModifierInitData{Field16: 0x12345678}
+	attrs := &ModifierInitData{TrailingWord: 0x12345678}
 	update := &WeaponArmorUpdateData{DurabilityCarryBits: 0xaabbccdd, ResaleFlags: 0x10}
 	initToken := uint32(0xfeedface)
 	init := unsafe.Pointer(&initToken)

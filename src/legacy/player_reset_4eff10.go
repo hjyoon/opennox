@@ -48,8 +48,8 @@ func Nox_xxx_removePoison_4EE9D0(obj *server.Object) {
 	GetServer().S().RemovePoison4EE9D0(obj)
 }
 
-func Nox_xxx_playerCancelSpells_4FEAE0(a1 *server.Object) {
-	_ = playerCancelSpellsLegacy4FEAE0(a1)
+func Nox_xxx_playerCancelSpells_4FEAE0(caster *server.Object) {
+	_ = playerCancelSpellsLegacy4FEAE0(caster)
 }
 
 func playerCancelSpellsLegacy4FEAE0(caster *server.Object) int32 {

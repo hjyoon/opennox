@@ -70,7 +70,7 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 			for i := range src.Modifiers {
 				rec.Attrs.Modifiers[i] = src.Modifiers[i]
 			}
-			rec.Attrs.Field16 = src.Field16
+			rec.Attrs.TrailingWord = src.TrailingWord
 		},
 		WeaponEquipFlags: objectNPCWeaponEquipFlags,
 		LoadUseData: func(obj *server.Object) unsafe.Pointer {

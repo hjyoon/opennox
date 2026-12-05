@@ -116,8 +116,8 @@ func teamXferNative4F6D20(
 			modifierByID:     deps.modifierByID,
 			applyModifiers: func(object *server.Object, modifiers [4]*server.ModifierEff, tail uint32) {
 				deps.applyModifiers(object, &server.ModifierInitData{
-					Modifiers: modifiers,
-					Field16:   tail,
+					Modifiers:    modifiers,
+					TrailingWord: tail,
 				})
 			},
 			loadObjClass: func(object *server.Object) uint32 {

@@ -212,12 +212,12 @@ func playerMakeDefItemsNative4EF7D0(
 				panic("unexpected PlayerInfo byte")
 			}
 		},
-		respawnItem: func(unit *Object, typeID string, attrs *[4]*ModifierEff, a4, a5 int32) *Object {
+		respawnItem: func(unit *Object, typeID string, attrs *[4]*ModifierEff, pickupReport, equipReport int32) *Object {
 			if attrs == nil {
-				return deps.respawnItem(unit, typeID, nil, a4, a5)
+				return deps.respawnItem(unit, typeID, nil, pickupReport, equipReport)
 			}
 			data := &ModifierInitData{Modifiers: *attrs}
-			return deps.respawnItem(unit, typeID, data, a4, a5)
+			return deps.respawnItem(unit, typeID, data, pickupReport, equipReport)
 		},
 		loadMode2048Type: func(class uint8) string {
 			return playerMakeDefItemsMode2048Types4EF7D0[class]

@@ -39,7 +39,7 @@ func TestTeamXferNativeLayout4F6D20(t *testing.T) {
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), pe32: 692, wide: 760},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 		{name: "ModifierInitData size", got: unsafe.Sizeof(server.ModifierInitData{}), pe32: 20, wide: 40},
-		{name: "ModifierInitData.Field16", got: unsafe.Offsetof(server.ModifierInitData{}.Field16), pe32: 16, wide: 32},
+		{name: "ModifierInitData.TrailingWord", got: unsafe.Offsetof(server.ModifierInitData{}.TrailingWord), pe32: 16, wide: 32},
 	}
 	wide := unsafe.Sizeof(uintptr(0)) == 8
 	for _, field := range fields {
@@ -223,7 +223,7 @@ func TestTeamXferNativeRead4F6D20ResetsFlagHomeAndRestoresCount(t *testing.T) {
 
 	object, freeObject := alloc.NewHigh(server.Object{})
 	defer freeObject()
-	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{Field16: 0x11223344})
+	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{TrailingWord: 0x11223344})
 	defer freeInitData()
 	update, freeUpdate := alloc.NewHigh(server.FlagUpdateData4EA490{
 		Home:  types.Pointf{X: 1, Y: 2},
@@ -290,7 +290,7 @@ func TestTeamXferNativeRead4F6D20ResetsFlagHomeAndRestoresCount(t *testing.T) {
 	if got := teamXferNative4F6D20(cf, object, deps); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if modifierLookups != 4 || applied.Field16 != math.MaxUint32 ||
+	if modifierLookups != 4 || applied.TrailingWord != math.MaxUint32 ||
 		applied.Modifiers != ([4]*server.ModifierEff{}) {
 		t.Fatalf("modifier lookups/applied = %d/%+v, want 4/nil slots and max tail",
 			modifierLookups, applied)

@@ -37,7 +37,7 @@ func TestArmorXferNativeLayout4F6860(t *testing.T) {
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), pe32: 692, wide: 760},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 		{name: "ModifierInitData size", got: unsafe.Sizeof(server.ModifierInitData{}), pe32: 20, wide: 40},
-		{name: "ModifierInitData.Field16", got: unsafe.Offsetof(server.ModifierInitData{}.Field16), pe32: 16, wide: 32},
+		{name: "ModifierInitData.TrailingWord", got: unsafe.Offsetof(server.ModifierInitData{}.TrailingWord), pe32: 16, wide: 32},
 		{name: "Modifier size", got: unsafe.Sizeof(server.Modifier{}), pe32: 88, wide: 112},
 		{name: "Modifier.Durability", got: unsafe.Offsetof(server.Modifier{}.Durability), pe32: 52, wide: 64},
 	}
@@ -233,7 +233,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 
 	object, freeObject := alloc.NewHigh(server.Object{})
 	defer freeObject()
-	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{Field16: 0x11223344})
+	initData, freeInitData := alloc.NewHigh(server.ModifierInitData{TrailingWord: 0x11223344})
 	defer freeInitData()
 	health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 50, Baseline: 90, Max: 100})
 	defer freeHealth()
@@ -243,7 +243,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	defer freeOldID()
 	armor, freeArmor := alloc.NewHigh(server.Modifier{Durability: 0x12340077})
 	defer freeArmor()
-	*initData = server.ModifierInitData{Field16: 0x11223344}
+	*initData = server.ModifierInitData{TrailingWord: 0x11223344}
 	*health = server.HealthData{Cur: 50, Baseline: 90, Max: 100}
 	*update = server.WeaponArmorUpdateData{DurabilityCarryBits: 0x10203040, ResaleFlags: 0xa1b2c3d4}
 	*armor = server.Modifier{Durability: 0x12340077}
@@ -324,7 +324,7 @@ func TestArmorXferNativeRead4F6860UsesNativeArmorAndRestoresCount(t *testing.T) 
 	if got := armorXferNative4F6860(cf, object, deps); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if applied.Field16 != math.MaxUint32 || applied.Modifiers != ([4]*server.ModifierEff{}) {
+	if applied.TrailingWord != math.MaxUint32 || applied.Modifiers != ([4]*server.ModifierEff{}) {
 		t.Fatalf("applied modifiers = %+v, want nil slots and %#x tail", applied, uint32(math.MaxUint32))
 	}
 	if len(setHPCalls) != 1 || setHPCalls[0] != armorDurability ||

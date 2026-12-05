@@ -123,7 +123,7 @@ func armorXferNative4F6860(
 			},
 			applyLegacyEmptyModifiers: func(object *server.Object) {
 				// Armor modifier application observes the four slots only. The PE32
-				// routine left Field16 uninitialized in this legacy branch.
+				// routine left TrailingWord uninitialized in this legacy branch.
 				deps.applyModifiers(object, &server.ModifierInitData{})
 			},
 			loadModifierData: func(object *server.Object) *server.ModifierInitData {
@@ -148,8 +148,8 @@ func armorXferNative4F6860(
 			modifierByID:     deps.modifierByID,
 			applyModifiers: func(object *server.Object, modifiers [4]*server.ModifierEff, tail uint32) {
 				deps.applyModifiers(object, &server.ModifierInitData{
-					Modifiers: modifiers,
-					Field16:   tail,
+					Modifiers:    modifiers,
+					TrailingWord: tail,
 				})
 			},
 			unitGetHP: func(object *server.Object) uint16 {

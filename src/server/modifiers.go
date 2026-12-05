@@ -22,8 +22,8 @@ func init() {
 }
 
 type ModifierInitData struct {
-	Modifiers [4]*ModifierEff // 0, 0
-	Field16   uint32          // 4, 16
+	Modifiers    [4]*ModifierEff // PE32 +0x00. 004E49B5 scans these four slots.
+	TrailingWord uint32          // PE32 +0x10. 004E4A0C copies this DWORD with the four slots.
 }
 
 // ItemHasMaterial7Modifier4133D0 preserves sub_4133D0 without reading the
@@ -254,15 +254,15 @@ type Modifier struct {
 	PrimaryEnchantmentIndex   int32        // PE32 offset 44. One-based primary enchantment color slot.
 	SecondaryEnchantmentIndex int32        // PE32 offset 48. One-based secondary enchantment color slot.
 	Durability                uint32       // PE32 offset 52. Configured durability stored at 00411F0F.
-	Field56                   uint32       // PE32 offset 56.
-	RequiredStrength          uint16       // PE32 offset 60.
-	AllowedClassMask          byte         // PE32 offset 62. Player class mask returned by 0057B396.
-	Field63                   byte         // PE32 offset 63.
-	DamageCoefficientOrArmor  float32      // PE32 offset 64.
-	Range                     float32      // PE32 offset 68.
-	MinimumDamage             uint16       // PE32 offset 72.
-	Field74                   uint16       // PE32 offset 74.
-	DamageType                uint32       // PE32 offset 76.
+	ReservedAfterDurability   uint32       // PE32 +0x38. The equipment parser table at 0058DFB8 has no setter for this word.
+	RequiredStrength          uint16       // PE32 +0x3C. 00411F5F stores one WORD.
+	AllowedClassMask          byte         // PE32 +0x3E. 00411EB1 stores the class mask.
+	ClassMaskPadding          byte         // PE32 +0x3F. Padding before the coefficient at +0x40.
+	DamageCoefficientOrArmor  float32      // PE32 +0x40. Written by 00412004 and 004120F4.
+	Range                     float32      // PE32 +0x44. Written by 004120A4.
+	MinimumDamage             uint16       // PE32 +0x48. 00411FAF stores one WORD.
+	MinimumDamagePadding      uint16       // PE32 +0x4A. Padding before the damage type at +0x4C.
+	DamageType                uint32       // PE32 +0x4C. Written by 00412057.
 	Next                      *Modifier    // PE32 offset 80. Next definition linked at 00412D98.
 	Prev                      *Modifier    // PE32 offset 84. Previous definition linked at 00412DA4.
 }

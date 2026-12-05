@@ -11,10 +11,10 @@ import (
 func TestObjectSetModifierAttrsMatchesGAMEEXEContract(t *testing.T) {
 	mods := [4]ModifierEff{}
 	full := ModifierInitData{
-		Modifiers: [4]*ModifierEff{&mods[0], nil, &mods[2], &mods[3]},
-		Field16:   0x89ABCDEF,
+		Modifiers:    [4]*ModifierEff{&mods[0], nil, &mods[2], &mods[3]},
+		TrailingWord: 0x89ABCDEF,
 	}
-	empty := ModifierInitData{Field16: 0x13579BDF}
+	empty := ModifierInitData{TrailingWord: 0x13579BDF}
 	tests := []struct {
 		name     string
 		class    object.Class
@@ -34,8 +34,8 @@ func TestObjectSetModifierAttrsMatchesGAMEEXEContract(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			dst := ModifierInitData{
-				Modifiers: [4]*ModifierEff{nil, &mods[1], nil, &mods[0]},
-				Field16:   0x2468ACE0,
+				Modifiers:    [4]*ModifierEff{nil, &mods[1], nil, &mods[0]},
+				TrailingWord: 0x2468ACE0,
 			}
 			obj := &Object{
 				TypeInd:         tc.typeInd,

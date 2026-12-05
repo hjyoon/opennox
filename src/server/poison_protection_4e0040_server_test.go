@@ -19,7 +19,7 @@ func TestPoisonProtection4E0040NativeLayouts(t *testing.T) {
 	wantFirst := uintptr(504)
 	wantInit := uintptr(692)
 	wantInitSize := uintptr(20)
-	wantInitField16 := uintptr(16)
+	wantInitTrailingWord := uintptr(16)
 	wantModifierSize := uintptr(144)
 	wantEngage := uintptr(112)
 	wantEngageFloat := uintptr(120)
@@ -33,7 +33,7 @@ func TestPoisonProtection4E0040NativeLayouts(t *testing.T) {
 		wantFirst = 544
 		wantInit = 760
 		wantInitSize = 40
-		wantInitField16 = 32
+		wantInitTrailingWord = 32
 		wantModifierSize = 208
 		wantEngage = 160
 		wantEngageFloat = 176
@@ -53,7 +53,7 @@ func TestPoisonProtection4E0040NativeLayouts(t *testing.T) {
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantInit},
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantInitSize},
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
-		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantInitField16},
+		{"ModifierInitData.TrailingWord", unsafe.Offsetof(ModifierInitData{}.TrailingWord), wantInitTrailingWord},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
 		{"ModifierEff.Engage", unsafe.Offsetof(ModifierEff{}.Engage), wantEngage},
 		{"ModifierEff.EngageFloatArg", unsafe.Offsetof(ModifierEff{}.EngageFloatArg), wantEngageFloat},

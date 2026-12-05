@@ -19,7 +19,8 @@ func setObjectModifierAttrs4E4990(obj *server.Object, attrs *server.ModifierInit
 			}
 		}
 		if !hasModifiers {
-			return uintptr(unsafe.Pointer(&attrs.Field16))
+			// 004E49BF leaves EAX just past the fourth PE32 pointer.
+			return uintptr(unsafe.Pointer(&attrs.TrailingWord))
 		}
 	}
 	cache := memmap.PtrUint32(0x5D4594, 1564960)

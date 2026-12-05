@@ -59,7 +59,7 @@ func TestArmorCreateNative54C950UsesNativeObjectAndModifier(t *testing.T) {
 		TypeInd:                  0x3456,
 		EffectivenessIndex:       0x36363636,
 		Durability:               0xabcd5678,
-		Field56:                  0x56565656,
+		ReservedAfterDurability:  0x56565656,
 		DamageCoefficientOrArmor: 64.5,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -108,7 +108,7 @@ func TestArmorCreateNative54C950UsesNativeObjectAndModifier(t *testing.T) {
 		t.Fatalf("neighboring object fields changed: Type=%#x Field=%#x Health=%p", obj.TypeInd, obj.TypeIndexPadding, obj.HealthData)
 	}
 	if definition.Durability != 0xabcd5678 || definition.EffectivenessIndex != 0x36363636 ||
-		definition.Field56 != 0x56565656 || definition.DamageCoefficientOrArmor != 64.5 {
+		definition.ReservedAfterDurability != 0x56565656 || definition.DamageCoefficientOrArmor != 64.5 {
 		t.Fatalf("definition changed: %+v", definition)
 	}
 	runtime.KeepAlive(obj)

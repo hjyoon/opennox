@@ -73,12 +73,12 @@ func game4GoldGet(unit *server.Object) uint32 {
 	return u.Player.GoldVal
 }
 
-func Nox_xxx_playerSubGold_4FA5D0(a1 *server.Object, a2 int) {
-	game4GoldSub(a1, uint32(a2))
+func Nox_xxx_playerSubGold_4FA5D0(playerUnit *server.Object, amount int) {
+	game4GoldSub(playerUnit, uint32(amount))
 }
 
-func Nox_xxx_playerAddGold_4FA590(a1 *server.Object, a2 int) {
-	game4GoldAdd(a1, uint32(a2))
+func Nox_xxx_playerAddGold_4FA590(playerUnit *server.Object, amount int) {
+	game4GoldAdd(playerUnit, uint32(amount))
 }
 
 func Nox_xxx_protectGoldDelta_56F920(token uint32, delta int32) {

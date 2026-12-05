@@ -150,8 +150,8 @@ func ammoXferNative4F6B20(
 			modifierByID:     deps.modifierByID,
 			applyModifiers: func(object *server.Object, modifiers [4]*server.ModifierEff, tail uint32) {
 				deps.applyModifiers(object, &server.ModifierInitData{
-					Modifiers: modifiers,
-					Field16:   tail,
+					Modifiers:    modifiers,
+					TrailingWord: tail,
 				})
 			},
 			loadUseByte:       ammoXferLoadUseByteNative4F6B20,

@@ -119,6 +119,6 @@ func playerRespawnCall4F7EF0(unit *server.Object) int16 {
 	return GetServer().S().PlayerRespawn4F7EF0(unit, playerRespawnRuntime4F7EF0())
 }
 
-func Nox_xxx_playerRespawn_4F7EF0(a1 *server.Object) {
-	_ = playerRespawnCall4F7EF0(a1)
+func Nox_xxx_playerRespawn_4F7EF0(playerUnit *server.Object) {
+	_ = playerRespawnCall4F7EF0(playerUnit)
 }

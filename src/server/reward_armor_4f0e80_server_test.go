@@ -14,13 +14,13 @@ import (
 
 func TestRewardArmorNativeLayouts4F0E80(t *testing.T) {
 	wantInitSize := uintptr(20)
-	wantField16 := uintptr(16)
+	wantTrailingWord := uintptr(16)
 	wantModifierSize := uintptr(144)
 	wantAllowArmor := uintptr(32)
 	wantAllowPos := uintptr(36)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantInitSize = 40
-		wantField16 = 32
+		wantTrailingWord = 32
 		wantModifierSize = 208
 		wantAllowArmor = 52
 		wantAllowPos = 56
@@ -32,7 +32,7 @@ func TestRewardArmorNativeLayouts4F0E80(t *testing.T) {
 	}{
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantInitSize},
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
-		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantField16},
+		{"ModifierInitData.TrailingWord", unsafe.Offsetof(ModifierInitData{}.TrailingWord), wantTrailingWord},
 		{"ModifierEff size", unsafe.Sizeof(ModifierEff{}), wantModifierSize},
 		{"ModifierEff.AllowedArmorMask", unsafe.Offsetof(ModifierEff{}.AllowedArmorMask), wantAllowArmor},
 		{"ModifierEff.AllowedSlotMask", unsafe.Offsetof(ModifierEff{}.AllowedSlotMask), wantAllowPos},
@@ -129,8 +129,8 @@ func TestRewardArmorNativeUsesNativeModifierPointers4F0E80(t *testing.T) {
 			applied = *attrs
 		},
 	})
-	if got != created || applied.Modifiers != [4]*ModifierEff{quality, material, first, second} || applied.Field16 != 0 {
-		t.Fatalf("result/attributes = %p/%#v, want native modifier identities and zero Field16", got, applied)
+	if got != created || applied.Modifiers != [4]*ModifierEff{quality, material, first, second} || applied.TrailingWord != 0 {
+		t.Fatalf("result/attributes = %p/%#v, want native modifier identities and zero TrailingWord", got, applied)
 	}
 	if call != len(wantBounds) {
 		t.Fatalf("RNG calls = %d, want %d", call, len(wantBounds))

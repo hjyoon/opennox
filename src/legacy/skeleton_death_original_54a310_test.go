@@ -468,7 +468,7 @@ func skeletonRunOriginal54A310(t *testing.T, in skeletonInput54A310, mode string
 			ids[i] = descriptorID(unsafe.Pointer(v))
 		}
 		e["modifiers"] = ids
-		if attrs.Field16 != 0 {
+		if attrs.TrailingWord != 0 {
 			t.Fatal("uninitialized original scratch is now explicitly zero")
 		}
 		r := sentinel(e)

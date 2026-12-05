@@ -38,7 +38,7 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	defer freeUseData()
 
 	attrs.Modifiers[0] = modifier
-	attrs.Field16 = 0x89abcdef
+	attrs.TrailingWord = 0x89abcdef
 	useData[0] = 0x34
 	useData[1] = 0x56
 	obj.TypeInd = 0xfedc
@@ -88,8 +88,8 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	if rec.Reserved18 != 0 || rec.RespawnAt != 0 || rec.Pending != 0 || rec.Reserved50 != 0 {
 		t.Fatalf("zero fields = (%#x, %#x, %#x, %#x)", rec.Reserved18, rec.RespawnAt, rec.Pending, rec.Reserved50)
 	}
-	if rec.Attrs.Modifiers != attrs.Modifiers || rec.Attrs.Field16 != attrs.Field16 {
-		t.Fatalf("attrs = %#v/%#x, want %#v/%#x", rec.Attrs.Modifiers, rec.Attrs.Field16, attrs.Modifiers, attrs.Field16)
+	if rec.Attrs.Modifiers != attrs.Modifiers || rec.Attrs.TrailingWord != attrs.TrailingWord {
+		t.Fatalf("attrs = %#v/%#x, want %#v/%#x", rec.Attrs.Modifiers, rec.Attrs.TrailingWord, attrs.Modifiers, attrs.TrailingWord)
 	}
 	if rec.RemainingAmmoCharges != useData[1] || rec.AmmoCapacityOrReloadCount != useData[0] {
 		t.Fatalf("charges = (%#x, %#x), want (%#x, %#x)", rec.RemainingAmmoCharges, rec.AmmoCapacityOrReloadCount, useData[1], useData[0])

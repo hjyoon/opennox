@@ -27,7 +27,7 @@ const (
 // source reference so the original nil-base offset is not a Go GC pointer.
 // RandomSite represents the original RNG caller metadata, not another draw.
 // Apply receives the four initialized modifier pointers; the original fifth
-// stack DWORD was uninitialized. Native Field16 is explicitly zero.
+// stack DWORD was uninitialized. Native TrailingWord is explicitly zero.
 type SkeletonDeathRuntime54A310 struct {
 	Names                   SkeletonDeathNames54A310
 	RandomInt               func(int32, int32, SkeletonRandomSite54A310) int32

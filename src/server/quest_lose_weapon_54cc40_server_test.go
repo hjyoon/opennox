@@ -16,7 +16,7 @@ func TestQuestLoseWeapon54CC40NativeCachedUpdateLivePlayerAndNext(t *testing.T) 
 	replaced.Info().SetPlayerClass(player.Class(17))
 	update, replacement := &PlayerUpdateData{Player: p}, &PlayerUpdateData{Player: replaced}
 	mod := &ModifierEff{}
-	data := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, nil, mod}, Field16: 0xaabbccdd}
+	data := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, nil, nil, mod}, TrailingWord: 0xaabbccdd}
 	tail, bypassed := &Object{ObjClass: 0x1000}, &Object{ObjClass: 0x1000}
 	b := &Object{ObjClass: 0x01000000, ObjSubClass: 0x10002, InvNextItem: bypassed}
 	a := &Object{ObjClass: 0x1000, InvNextItem: b}

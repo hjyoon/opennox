@@ -33,7 +33,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 	wantPlayerInfo := uintptr(2185)
 	wantPlayerDone := uintptr(4700)
 	wantModifierSize := uintptr(20)
-	wantModifierField16 := uintptr(16)
+	wantModifierTrailingWord := uintptr(16)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantObjectSize = 928
 		wantObjectClass = 12
@@ -60,7 +60,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		wantPlayerInfo = 2189
 		wantPlayerDone = 6004
 		wantModifierSize = 40
-		wantModifierField16 = 32
+		wantModifierTrailingWord = 32
 	}
 
 	checks := []struct {
@@ -110,7 +110,7 @@ func TestPlayerMakeDefItems4EF7D0NativeLayout(t *testing.T) {
 		{"HealthData.Cur", unsafe.Offsetof(HealthData{}.Cur), 0},
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantModifierSize},
 		{"ModifierInitData.Modifiers", unsafe.Offsetof(ModifierInitData{}.Modifiers), 0},
-		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantModifierField16},
+		{"ModifierInitData.TrailingWord", unsafe.Offsetof(ModifierInitData{}.TrailingWord), wantModifierTrailingWord},
 		{"int32 width", unsafe.Sizeof(int32(0)), 4},
 		{"uint8 width", unsafe.Sizeof(uint8(0)), 1},
 	}

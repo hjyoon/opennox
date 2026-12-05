@@ -103,7 +103,7 @@ func weaponXfer4F64A0[
 	if version < 11 && modifierMode == 1 {
 		// Only the four PE32 modifier slots are cleared here. The fifth dword
 		// in the stack record is not initialized, so this remains a distinct
-		// hook rather than fabricating a stable Field16 value in Go.
+		// hook rather than fabricating a stable TrailingWord value in Go.
 		deps.applyLegacyEmptyModifiers(object)
 		return 1
 	}

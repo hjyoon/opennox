@@ -149,7 +149,7 @@ func TestNPCWeaponEquip53A2C0ReloadsSubclassAfterCallbacks(t *testing.T) {
 				}
 				item.ObjSubClass, item.ObjFlags = object.SubClass(subclasses[index]), object.Flags(initialFlags[index])
 				item.InvHolder, item.InitData = owner, unsafe.Pointer(attr)
-				item.KnownPlayerMask, attr.Field16 = 0xabc00000|uint32(index), 0xdef00000|uint32(index)
+				item.KnownPlayerMask, attr.TrailingWord = 0xabc00000|uint32(index), 0xdef00000|uint32(index)
 				if index == 1 || index == 2 {
 					attr.Modifiers[2] = fire
 				} else if index == 3 {

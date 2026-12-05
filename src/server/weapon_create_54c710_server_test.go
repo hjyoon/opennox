@@ -20,7 +20,7 @@ func TestWeaponCreate54C710NativeLayouts(t *testing.T) {
 	wantModifierSize := uintptr(88)
 	wantDurability := uintptr(52)
 	wantInitSize := uintptr(20)
-	wantInitField16 := uintptr(16)
+	wantInitTrailingWord := uintptr(16)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		wantObjectSize = 928
 		wantTypeInd = 8
@@ -32,7 +32,7 @@ func TestWeaponCreate54C710NativeLayouts(t *testing.T) {
 		wantModifierSize = 112
 		wantDurability = 64
 		wantInitSize = 40
-		wantInitField16 = 32
+		wantInitTrailingWord = 32
 	}
 	checks := []struct {
 		name string
@@ -49,7 +49,7 @@ func TestWeaponCreate54C710NativeLayouts(t *testing.T) {
 		{"Modifier size", unsafe.Sizeof(Modifier{}), wantModifierSize},
 		{"Modifier.Durability", unsafe.Offsetof(Modifier{}.Durability), wantDurability},
 		{"ModifierInitData size", unsafe.Sizeof(ModifierInitData{}), wantInitSize},
-		{"ModifierInitData.Field16", unsafe.Offsetof(ModifierInitData{}.Field16), wantInitField16},
+		{"ModifierInitData.TrailingWord", unsafe.Offsetof(ModifierInitData{}.TrailingWord), wantInitTrailingWord},
 		{"AmmoUseData size", unsafe.Sizeof(AmmoUseData{}), 3},
 		{"AmmoUseData.CapacityOrReloadCount", unsafe.Offsetof(AmmoUseData{}.CapacityOrReloadCount), 0},
 		{"AmmoUseData.RemainingCharges", unsafe.Offsetof(AmmoUseData{}.RemainingCharges), 1},
@@ -67,7 +67,7 @@ func TestWeaponCreate54C710NativeLayouts(t *testing.T) {
 
 func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 	health := &HealthData{Cur: 0x1111, Baseline: 0x2222, Max: 0x3333, maxHealthPadding: 0x4444}
-	initData := &ModifierInitData{Field16: 0x51515151}
+	initData := &ModifierInitData{TrailingWord: 0x51515151}
 	useData := new(WandUseData)
 	useData.Charge = 3
 	useData.MaxCharge = 5
@@ -163,7 +163,7 @@ func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 	if health.Baseline != 0x2222 || health.maxHealthPadding != 0x4444 {
 		t.Fatalf("neighboring health fields changed: %+v", health)
 	}
-	if initData.Modifiers[2] != vampirism || initData.Modifiers[3] != lightning || initData.Field16 != 0x51515151 {
+	if initData.Modifiers[2] != vampirism || initData.Modifiers[3] != lightning || initData.TrailingWord != 0x51515151 {
 		t.Fatalf("modifier init data = %+v", initData)
 	}
 	if raw := (*[116]byte)(unsafe.Pointer(useData)); raw[0] != 6 || raw[1] != 6 || raw[2] != 0 {

@@ -31,14 +31,14 @@ func playerMakeDefItemsRuntime4EF7D0() server.PlayerMakeDefItemsRuntime4EF7D0 {
 			return uint8(s.NetSendPlayerRespawn4EFC30(unit, keepItems))
 		},
 		DelayedDelete: outer.DelayedDelete,
-		RespawnItem: func(unit *server.Object, typeID string, attrs *server.ModifierInitData, a4, a5 int32) *server.Object {
+		RespawnItem: func(unit *server.Object, typeID string, attrs *server.ModifierInitData, pickupReport, equipReport int32) *server.Object {
 			if attrs == nil {
-				return playerRespawnItemCall4EF750(unit, typeID, nil, a4, a5)
+				return playerRespawnItemCall4EF750(unit, typeID, nil, pickupReport, equipReport)
 			}
-			cattrs, free := alloc.New(server.ModifierInitData{})
+			nativeAttrs, free := alloc.New(server.ModifierInitData{})
 			defer free()
-			*cattrs = *attrs
-			return playerRespawnItemCall4EF750(unit, typeID, cattrs, a4, a5)
+			*nativeAttrs = *attrs
+			return playerRespawnItemCall4EF750(unit, typeID, nativeAttrs, pickupReport, equipReport)
 		},
 		QuestDefaultsReady: questDefaultItemsReady4CFE00,
 	}

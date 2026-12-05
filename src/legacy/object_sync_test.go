@@ -156,10 +156,10 @@ func TestObjectSetModifierAttrsCWrapperMatchesGo(t *testing.T) {
 	mod1, freeMod1 := alloc.NewHigh(server.ModifierEff{})
 	defer freeMod1()
 	full := server.ModifierInitData{
-		Modifiers: [4]*server.ModifierEff{mod0, nil, mod1, nil},
-		Field16:   0x89ABCDEF,
+		Modifiers:    [4]*server.ModifierEff{mod0, nil, mod1, nil},
+		TrailingWord: 0x89ABCDEF,
 	}
-	empty := server.ModifierInitData{Field16: 0x13579BDF}
+	empty := server.ModifierInitData{TrailingWord: 0x13579BDF}
 	tests := []struct {
 		name     string
 		class    object.Class
@@ -181,8 +181,8 @@ func TestObjectSetModifierAttrsCWrapperMatchesGo(t *testing.T) {
 			dst, freeDst := alloc.NewHigh(server.ModifierInitData{})
 			defer freeDst()
 			*dst = server.ModifierInitData{
-				Modifiers: [4]*server.ModifierEff{nil, mod1, nil, mod0},
-				Field16:   0x2468ACE0,
+				Modifiers:    [4]*server.ModifierEff{nil, mod1, nil, mod0},
+				TrailingWord: 0x2468ACE0,
 			}
 			wantDst := *dst
 			got := &server.Object{
@@ -206,7 +206,7 @@ func TestObjectSetModifierAttrsCWrapperMatchesGo(t *testing.T) {
 			var wantResult uintptr
 			switch {
 			case !forced && !tc.attrs.HasModifiers():
-				wantResult = uintptr(unsafe.Pointer(attrs)) + unsafe.Offsetof(server.ModifierInitData{}.Field16)
+				wantResult = uintptr(unsafe.Pointer(attrs)) + unsafe.Offsetof(server.ModifierInitData{}.TrailingWord)
 			case !applied:
 				wantResult = uintptr(tc.teamBase)
 			default:

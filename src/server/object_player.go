@@ -66,14 +66,14 @@ type PlayerUpdateData struct {
 	DamageCarryBits             uint32       // PE32 offset 0x54. Binary32 fractional damage carried across hits at 004E2113 and 004E2157.
 	State                       PlayerState  // 22, 88
 	PreviousState               PlayerState  // PE32 offset 0x59. Saved during a state change at 004FA212.
-	Field22_2                   uint8        // 22, 90
+	StatePaddingBeforeStamina   uint8        // PE32 +0x5A. Between PreviousState, stored at 004FA212, and Stamina.
 	Stamina                     uint8        // 22, 91; current player stamina
-	Field23                     uint32       // 23, 92
-	Field24                     uint32       // 24, 96
-	Field25                     uint32       // 25, 100
+	ReservedBeforeWeaponWord1   uint32       // PE32 +0x5C. Start of reserved_to_equipped_weapon in nox_player_update_data_t.
+	ReservedBeforeWeaponWord2   uint32       // PE32 +0x60.
+	ReservedBeforeWeaponWord3   uint32       // PE32 +0x64. Last word before EquippedWeapon.
 	EquippedWeapon              *Object      // 26, 104; current player weapon
 	SecondaryWeaponPE32         uint32       // PE32 +0x6C. Secondary weapon pointer word stored at 0053ABEE.
-	Field28                     uint32       // 28, 112
+	SecondaryWeaponReservedWord uint32       // PE32 +0x70. Between the 0053ABEE secondary weapon store and the marker array read at 0052CB13.
 	TeleportMarkers             [4]*Object   // PE32 offset 116. Four marker objects populated by 0052CA80.
 	HarpoonTarget               *Object      // PE32 +0x84. The tethered target stored by 004EB742.
 	HarpoonBolt                 *Object      // PE32 +0x88. The fired bolt stored by 00538938.

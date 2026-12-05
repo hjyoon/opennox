@@ -706,18 +706,18 @@ type Player struct {
 	TeamHealthReportWord       uint16           // PE32 offset 0x8EA. 004932E7 stores the reported team health percentage in the low byte.
 	CursorVec                  image.Point      // 2284
 	Colors                     PlayerUnitColors // 573, 2292
-	Field2316                  uint32           // 579, 2316
-	Field2320                  uint32           // 580, 2320
+	ReservedAfterColorsWord1   uint32           // PE32 +0x90C. After the last 0046150D material color store.
+	ReservedAfterColorsWord2   uint32           // PE32 +0x910. Last word before the weapon appearance record.
 	Weapon                     EquipWeaponData  // 581, 2324
 	Armor                      EquipArmorData   // 743, 2972
 	LastPacketFrame            uint32           // PE32 offset 0xE0C. 0051CE56 records the packet frame; 004DECAD reads it for the timeout.
 	LastAggressorPending       uint32           // PE32 offset 0xE10. 004E75A1 marks a pending attacker; 0054D674 clears it on death.
 	LastAggressorPlayerIndex   uint32           // PE32 offset 0xE14. 004E7583 stores the source player's slot.
 	lastAggressorFrame         uint32           // PE32 offset 0xE18. 004E7595 stores the frame; 0054D32A reads it for the ten-second assist window.
-	field3612                  uint32           // 903, 3612
-	field3616                  uint32           // 904, 3616
-	field3620                  uint32           // 905, 3620
-	field3624                  uint32           // 906, 3624
+	reservedBeforeCameraWord1  uint32           // PE32 +0xE1C. After the last aggressor frame stored at 004E7595.
+	reservedBeforeCameraWord2  uint32           // PE32 +0xE20.
+	reservedBeforeCameraWord3  uint32           // PE32 +0xE24.
+	reservedBeforeCameraWord4  uint32           // PE32 +0xE28. Before the 004E608A camera target store.
 	CameraFollowObj            *Object          // PE32 offset 3628. Follow target assigned at 004E608A.
 	ViewCenterPos              types.Pointf     // PE32 offset 3632. Camera center copied at 004E6367 and read for visibility at 005194DC.
 	SpellTarget                *Object          // PE32 offset 3640.

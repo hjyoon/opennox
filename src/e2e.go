@@ -14,6 +14,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 	"unsafe"
@@ -5357,6 +5358,7 @@ func e2eCleanupAdvancedServerOptions() {
 	}
 	if e2e.advancedServerSaved {
 		*getServerSettings() = e2e.advancedServerSettings
+		noxServer.ai.setSoundFadeCutoff_501AC0(int(binary.LittleEndian.Uint32(e2e.advancedServerSettings.AudioThreshold[:])))
 		e2e.advancedServerSaved = false
 	}
 	e2e.advancedServerRoot = nil
@@ -5368,6 +5370,11 @@ func (sc *e2eScenario) ArmAdvancedServerOptions(name string) {
 			e2eError(fmt.Errorf("advanced server options window is already open: %p", root))
 			return
 		}
+		advancedButton := noxClient.Cli().GUI.ChildByID(10319)
+		if advancedButton == nil || advancedButton.GetFlags().IsHidden() || !advancedButton.GetFlags().Has(gui.StatusEnabled) {
+			e2eError(fmt.Errorf("Advanced button is unavailable in Server General"))
+			return
+		}
 		settings := getServerSettings()
 		e2e.advancedServerSettings = *settings
 		e2e.advancedServerSaved = true
@@ -5375,8 +5382,15 @@ func (sc *e2eScenario) ArmAdvancedServerOptions(name string) {
 		binary.LittleEndian.PutUint32(settings.BroadcastGestures[:], 0)
 		binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], 2)
 		binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], 123)
-
-		legacy.OpenServerPerformanceOptions_4BDFD0()
+		binary.LittleEndian.PutUint32(settings.AudioThreshold[:], 37)
+		size := advancedButton.Size()
+		e2eQueueRawInput(&seat.MouseMoveEvent{Pos: advancedButton.GlobalPos().Add(image.Pt(size.X/2, size.Y/2))})
+	})
+	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
+	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})
+	sc.addWhen(0, "wait for Advanced from Server General", 120, func() bool {
+		return legacy.ServerPerformanceWindow_715E00() != nil
+	}, func() {
 		root := legacy.ServerPerformanceWindow_715E00()
 		fail := func(err error) {
 			e2eCleanupAdvancedServerOptions()
@@ -5390,7 +5404,7 @@ func (sc *e2eScenario) ArmAdvancedServerOptions(name string) {
 			fail(fmt.Errorf("advanced server options window unexpectedly allocated below 4 GiB: %p", root))
 			return
 		}
-		for _, id := range []uint{2102, 2103, 2104, 2106, 2107, 2108, 2109, 2110, 2130} {
+		for _, id := range []uint{2102, 2103, 2104, 2106, 2107, 2108, 2109, 2110, 2119, 2120, 2130} {
 			if root.ChildByID(id) == nil {
 				fail(fmt.Errorf("advanced server options child %d is missing from root %p", id, root))
 				return
@@ -5403,7 +5417,7 @@ func (sc *e2eScenario) ArmAdvancedServerOptions(name string) {
 		e2e.advancedServerRoot = root
 		e2e.advancedServerFrame = noxServer.Frame()
 		e2eLog.Printf("ADVANCED SERVER OPTIONS ARMED: root=%p settings=%p frame=%d flags=%v",
-			root, settings, e2e.advancedServerFrame, root.GetFlags())
+			root, getServerSettings(), e2e.advancedServerFrame, root.GetFlags())
 	})
 }
 
@@ -5411,7 +5425,6 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.advancedServerRoot != nil && noxServer.Frame() >= e2e.advancedServerFrame+4
 	}, func() {
-		defer e2eCleanupAdvancedServerOptions()
 		root := legacy.ServerPerformanceWindow_715E00()
 		if root == nil || root != e2e.advancedServerRoot || root.GetFlags().IsHidden() {
 			e2eError(fmt.Errorf("advanced server options root changed after rendering: got=%p want=%p flags=%v",
@@ -5421,6 +5434,20 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 					}
 					return root.GetFlags()
 				}()))
+			return
+		}
+
+		options := noxClient.Cli().GUI.ChildByID(10100)
+		if options == nil || root.Offs() != options.Offs().Add(image.Pt(15, 55)) || root.Size().Y != 310 {
+			e2eError(fmt.Errorf("Westwood Online Advanced geometry = pos %v size %v", root.Offs(), root.Size()))
+			return
+		}
+		audioSlider := root.ChildByID(2119)
+		description := root.ChildByID(2120)
+		sliderData := (*gui.SliderData)(audioSlider.WidgetData)
+		audioText := eventRespStr(description.DispatchWindowMessage(gui.StaticTextGetText{}))
+		if audioSlider.DrawData().Window != root || sliderData == nil || sliderData.Value != 37 || !strings.Contains(audioText, "37") {
+			e2eError(fmt.Errorf("Advanced audio threshold was not initialized to 37: slider=%v label=%q", sliderData, audioText))
 			return
 		}
 
@@ -5485,6 +5512,24 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 			root, e2e.advancedServerFrame, noxServer.Frame(), checked(2102), checked(2103),
 			eventRespStr(entry.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))),
 			binary.LittleEndian.Uint32(settings.LatencyCompensationMode[:]))
+
+		sliderSize := audioSlider.Size()
+		e2eQueueRawInput(&seat.MouseMoveEvent{Pos: audioSlider.GlobalPos().Add(image.Pt(sliderSize.X-8, sliderSize.Y/2))})
+	})
+	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
+	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})
+	sc.add(2, "verify Audio Culling responds to mouse input", func() {
+		defer e2eCleanupAdvancedServerOptions()
+		root := e2e.advancedServerRoot
+		sliderData := (*gui.SliderData)(root.ChildByID(2119).WidgetData)
+		value := binary.LittleEndian.Uint32(getServerSettings().AudioThreshold[:])
+		label := eventRespStr(root.ChildByID(2120).DispatchWindowMessage(gui.StaticTextGetText{}))
+		if value <= 37 || value != sliderData.Value || !strings.Contains(label, strconv.Itoa(int(value))) {
+			e2eError(fmt.Errorf("Advanced audio threshold did not follow the clicked slider: value=%d slider=%d label=%q",
+				value, sliderData.Value, label))
+			return
+		}
+		e2eLog.Printf("ADVANCED SERVER AUDIO THRESHOLD: initial=37 clicked=%d label=%q", value, label)
 	})
 }
 

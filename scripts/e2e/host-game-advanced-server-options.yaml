@@ -55,14 +55,14 @@ steps:
     text: User Game
     name: verify the stock default server name
   - action: click
-    x: 700
-    y: 380
-    name: apply server options
+    x: 797
+    y: 10
+    name: open Server and General
   - action: wait
-    dt: 120
-    name: settle after server options
+    dt: 24
+    name: settle after opening General
   - action: arm-advanced-server-options
-    name: open advanced server options with high native pointers
+    name: click Advanced in General
   - action: assert-advanced-server-options-and-cleanup
     name: verify advanced server options state and callbacks
   - action: quit

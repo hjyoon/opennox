@@ -28,5 +28,5 @@ func nox_script_writeFloat_542BD0(value C.float, file *C.FILE) C.int {
 
 //export nox_script_readWriteYyy_542380
 func nox_script_readWriteYyy_542380(source, destination *C.FILE, relocate C.int) C.int {
-	return C.int(relocateScriptBytecode(fileByHandle(source), fileByHandle(destination), int32(relocate)))
+	return C.int(relocateScriptBytecode_542380(fileByHandle(source), fileByHandle(destination), int32(relocate)))
 }

@@ -10,14 +10,20 @@ import (
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
-func nox_script_shouldReadMoreXxx(fi asm.Builtin) bool {
-	return fi == 9 || fi == 10 ||
-		fi == 46 || fi == 47 ||
-		fi == 190 || fi == 126
+// GAME.EXE 00542904 through 0054292C recognize the builtins whose last operand is a function index.
+func hasTrailingBuiltinCallbackOperand_542904(builtin asm.Builtin) bool {
+	switch builtin {
+	case asm.BuiltinSecondTimer, asm.BuiltinFrameTimer, asm.BuiltinSecondTimerWithArg,
+		asm.BuiltinFrameTimerWithArg, asm.BuiltinSetCallback, asm.BuiltinSetDialog:
+		return true
+	default:
+		return false
+	}
 }
 
-func nox_script_shouldReadEvenMoreXxx(fi asm.Builtin) bool {
-	return fi == asm.BuiltinSetDialog
+// GAME.EXE 0054297F selects SetDialog for relocation of its opening callback as well.
+func hasDialogStartCallbackOperand_54297F(builtin asm.Builtin) bool {
+	return builtin == asm.BuiltinSetDialog
 }
 
 var errStopScript = errors.New("noxscript: exit")

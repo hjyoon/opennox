@@ -14,13 +14,11 @@ import (
 )
 
 //export nox_script_shouldReadMoreXxx
-func nox_script_shouldReadMoreXxx(fi_cgo int32) C.bool {
-	fi := int(fi_cgo)
-	return C.bool(Nox_script_shouldReadMoreXxx(asm.Builtin(fi)))
+func nox_script_shouldReadMoreXxx(builtinWord int32) C.bool {
+	return C.bool(hasTrailingBuiltinCallbackOperand_542904(asm.Builtin(builtinWord)))
 }
 
 //export nox_script_shouldReadEvenMoreXxx
-func nox_script_shouldReadEvenMoreXxx(fi_cgo int32) C.bool {
-	fi := int(fi_cgo)
-	return C.bool(Nox_script_shouldReadEvenMoreXxx(asm.Builtin(fi)))
+func nox_script_shouldReadEvenMoreXxx(builtinWord int32) C.bool {
+	return C.bool(hasDialogStartCallbackOperand_54297F(asm.Builtin(builtinWord)))
 }

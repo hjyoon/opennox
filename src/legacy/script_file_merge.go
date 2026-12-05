@@ -33,28 +33,28 @@ func copyLengthPrefixedScriptBytes(source, destination *binfile.File) bool {
 	return copyScriptBytes(source, destination, int64(size))
 }
 
-func mergeScriptStrings(first, second, destination *binfile.File) int32 {
+func mergeScriptStrings_5418C0(first, second, destination *binfile.File) int32 {
 	if !transferScriptPairHeader(first, second, destination, 4) {
 		return 0
 	}
-	countFirst, firstOK := readScriptInt32(first)
-	countSecond, secondOK := readScriptInt32(second)
-	if !firstOK || !secondOK || countFirst < 0 || countSecond < 0 {
+	firstCount, firstOK := readScriptInt32(first)
+	secondCount, secondOK := readScriptInt32(second)
+	if !firstOK || !secondOK || firstCount < 0 || secondCount < 0 {
 		return 0
 	}
-	legacyWords.scriptMergeFirstStringCount_8341E4 = legacyUint32(countFirst)
-	writeScriptInt(countFirst+countSecond, destination)
+	legacyWords.scriptMergeFirstStringCount_8341E4 = legacyUint32(firstCount)
+	writeScriptInt(firstCount+secondCount, destination)
 	for _, input := range [...]struct {
 		file  *binfile.File
 		count int32
-	}{{first, countFirst}, {second, countSecond}} {
+	}{{first, firstCount}, {second, secondCount}} {
 		for range input.count {
 			if !copyLengthPrefixedScriptBytes(input.file, destination) {
 				return 0
 			}
 		}
 	}
-	return countSecond
+	return secondCount
 }
 
 func transferScriptGlobalsPrefix(first, second, destination *binfile.File) bool {
@@ -65,56 +65,56 @@ func transferScriptGlobalsPrefix(first, second, destination *binfile.File) bool 
 		transferScriptPairHeader(first, second, destination, 4)
 }
 
-func mergeScriptGlobals(first, second, destination *binfile.File) int32 {
+func mergeScriptGlobals_541E40(first, second, destination *binfile.File) int32 {
 	if !transferScriptGlobalsPrefix(first, second, destination) {
 		return 0
 	}
-	countFirst, firstOK := readScriptInt32(first)
-	countSecond, secondOK := readScriptInt32(second)
-	if !firstOK || !secondOK || countFirst < 0 || countSecond < 0 {
+	firstCount, firstOK := readScriptInt32(first)
+	secondCount, secondOK := readScriptInt32(second)
+	if !firstOK || !secondOK || firstCount < 0 || secondCount < 0 {
 		return 0
 	}
-	writeScriptInt(countFirst+countSecond, destination)
+	writeScriptInt(firstCount+secondCount, destination)
 	if !transferScriptPairHeader(first, second, destination, 4) ||
 		!transferScriptPairHeader(first, second, destination, 4) {
 		return 0
 	}
-	codeFirst, firstOK := readScriptInt32(first)
+	firstCodeBytes, firstOK := readScriptInt32(first)
 	_, secondOK = readScriptInt32(second)
 	if !firstOK || !secondOK {
 		return 0
 	}
-	writeScriptInt(codeFirst, destination)
+	writeScriptInt(firstCodeBytes, destination)
 	if !transferScriptPairHeader(first, second, destination, 4) ||
 		!transferScriptGlobalsPrefix(first, second, destination) {
 		return 0
 	}
-	countFirst, firstOK = readScriptInt32(first)
-	countSecond, secondOK = readScriptInt32(second)
-	if !firstOK || !secondOK || countFirst < 0 || countSecond < 4 {
+	firstCount, firstOK = readScriptInt32(first)
+	secondCount, secondOK = readScriptInt32(second)
+	if !firstOK || !secondOK || firstCount < 0 || secondCount < sharedScriptGlobalSlots_5423C4 {
 		return 0
 	}
-	legacyWords.scriptMergeFirstGlobalCount_8341E0 = legacyUint32(countFirst)
-	writeScriptInt(countFirst+countSecond-4, destination)
+	legacyWords.scriptMergeFirstGlobalCount_8341E0 = legacyUint32(firstCount)
+	writeScriptInt(firstCount+secondCount-sharedScriptGlobalSlots_5423C4, destination)
 	if !transferScriptPairHeader(first, second, destination, 4) ||
-		!copyScriptBytes(first, destination, 4*int64(countFirst)) ||
-		!copyScriptBytes(second, nil, 16) ||
-		!copyScriptBytes(second, destination, 4*int64(countSecond-4)) ||
+		!copyScriptBytes(first, destination, compiledScriptWordBytes*int64(firstCount)) ||
+		!copyScriptBytes(second, nil, compiledScriptWordBytes*sharedScriptGlobalSlots_5423C4) ||
+		!copyScriptBytes(second, destination, compiledScriptWordBytes*int64(secondCount-sharedScriptGlobalSlots_5423C4)) ||
 		!transferScriptPairHeader(first, second, destination, 4) {
 		return 0
 	}
-	codeFirst, firstOK = readScriptInt32(first)
-	codeSecond, secondOK := readScriptInt32(second)
+	firstCodeBytes, firstOK = readScriptInt32(first)
+	secondCodeBytes, secondOK := readScriptInt32(second)
 	if !firstOK || !secondOK {
 		return 0
 	}
-	writeScriptInt(codeFirst+codeSecond-4, destination)
-	relocateScriptBytecode(first, destination, 0)
-	destination.Seek(-4, io.SeekCurrent)
-	return relocateScriptBytecode(second, destination, 1)
+	writeScriptInt(firstCodeBytes+secondCodeBytes-compiledScriptWordBytes, destination)
+	relocateScriptBytecode_542380(first, destination, 0)
+	destination.Seek(-compiledScriptWordBytes, io.SeekCurrent)
+	return relocateScriptBytecode_542380(second, destination, 1)
 }
 
-func transferScriptLocals(source, destination *binfile.File) int32 {
+func transferScriptLocals_541D80(source, destination *binfile.File) int32 {
 	if !copyScriptBytes(source, destination, 4) {
 		return 0
 	}
@@ -129,34 +129,35 @@ func transferScriptLocals(source, destination *binfile.File) int32 {
 	return count
 }
 
-func transferScriptFunction(source, destination *binfile.File, relocate int32) {
+// transferScriptFunction groups the two inline copy paths that call GAME.EXE 00542380 at 00541C36 and 00541D5D.
+func transferScriptFunction(source, destination *binfile.File, relocateIndices int32) {
 	if !copyScriptBytes(source, destination, 4) ||
 		!copyLengthPrefixedScriptBytes(source, destination) ||
 		!copyScriptBytes(source, destination, 8) {
 		return
 	}
-	transferScriptLocals(source, destination)
+	transferScriptLocals_541D80(source, destination)
 	if copyScriptBytes(source, destination, 8) {
-		relocateScriptBytecode(source, destination, relocate)
+		relocateScriptBytecode_542380(source, destination, relocateIndices)
 	}
 }
 
-func mergeScriptFunctions(first, second, destination *binfile.File) int32 {
+func mergeScriptFunctions_541A50(first, second, destination *binfile.File) int32 {
 	if !transferScriptPairHeader(first, second, destination, 4) {
 		return 0
 	}
-	countFirst, firstOK := readScriptInt32(first)
-	countSecond, secondOK := readScriptInt32(second)
-	if !firstOK || !secondOK || countFirst < 2 || countSecond < 2 {
+	firstCount, firstOK := readScriptInt32(first)
+	secondCount, secondOK := readScriptInt32(second)
+	if !firstOK || !secondOK || firstCount < sharedScriptFunctionSlots_542961 || secondCount < sharedScriptFunctionSlots_542961 {
 		return 0
 	}
-	legacyWords.scriptMergeFirstFunctionCount_8341E8 = legacyUint32(countFirst)
-	writeScriptInt(countFirst+countSecond-2, destination)
-	result := mergeScriptGlobals(first, second, destination)
+	legacyWords.scriptMergeFirstFunctionCount_8341E8 = legacyUint32(firstCount)
+	writeScriptInt(firstCount+secondCount-sharedScriptFunctionSlots_542961, destination)
+	result := mergeScriptGlobals_541E40(first, second, destination)
 	for mode, input := range [...]struct {
 		file  *binfile.File
 		count int32
-	}{{first, countFirst - 2}, {second, countSecond - 2}} {
+	}{{first, firstCount - sharedScriptFunctionSlots_542961}, {second, secondCount - sharedScriptFunctionSlots_542961}} {
 		for range input.count {
 			transferScriptFunction(input.file, destination, int32(mode))
 			result = input.count
@@ -165,13 +166,13 @@ func mergeScriptFunctions(first, second, destination *binfile.File) int32 {
 	return result
 }
 
-func mergeScriptFiles(first, second, destination *binfile.File) uintptr {
+func mergeScriptFiles_5417C0(first, second, destination *binfile.File) uintptr {
 	legacyWords.scriptMergeFirstGlobalCount_8341E0, legacyWords.scriptMergeFirstStringCount_8341E4, legacyWords.scriptMergeFirstFunctionCount_8341E8 = 0, 0, 0
 	if !transferScriptPairHeader(first, second, destination, 8) {
 		return 0
 	}
-	mergeScriptStrings(first, second, destination)
-	mergeScriptFunctions(first, second, destination)
+	mergeScriptStrings_5418C0(first, second, destination)
+	mergeScriptFunctions_541A50(first, second, destination)
 	if !transferScriptPairHeader(first, second, destination, 4) {
 		return 0
 	}
@@ -179,5 +180,5 @@ func mergeScriptFiles(first, second, destination *binfile.File) uintptr {
 }
 
 func MergeMapScripts_5417C0(first, second, destination *binfile.File) {
-	mergeScriptFiles(first, second, destination)
+	mergeScriptFiles_5417C0(first, second, destination)
 }

@@ -40,7 +40,7 @@ func qualifyScriptFileFunctions(source, destination *binfile.File, count int32, 
 		if !copyScriptBytes(source, destination, 8) {
 			return false
 		}
-		transferScriptLocals(source, destination)
+		transferScriptLocals_541D80(source, destination)
 		if !copyScriptBytes(source, destination, 4) {
 			return false
 		}
@@ -48,7 +48,7 @@ func qualifyScriptFileFunctions(source, destination *binfile.File, count int32, 
 		if lengthPos < 0 || !copyScriptBytes(source, destination, 4) {
 			return false
 		}
-		if relocateScriptBytecode(source, destination, 0) != 1 {
+		if relocateScriptBytecode_542380(source, destination, 0) != 1 {
 			return false
 		}
 		length := scriptQualifyFilePosition(destination) - lengthPos - 4

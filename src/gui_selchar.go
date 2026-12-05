@@ -716,11 +716,11 @@ func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) 
 				noxClient.GamePopState()
 				switch clientPlayerInfo().PlayerClass() {
 				case player.Warrior:
-					noxServer.nox_xxx_gameSetMapPath_409D70("war01a.map")
+					noxServer.setCurrentMapFilename_409D70("war01a.map")
 				case player.Wizard:
-					noxServer.nox_xxx_gameSetMapPath_409D70("wiz01a.map")
+					noxServer.setCurrentMapFilename_409D70("wiz01a.map")
 				case player.Conjurer:
-					noxServer.nox_xxx_gameSetMapPath_409D70("con01a.map")
+					noxServer.setCurrentMapFilename_409D70("con01a.map")
 				}
 				if noxflags.HasGame(noxflags.GameModeCoop) {
 					setRestoreSoloMapPending_4DB220(1)
@@ -732,7 +732,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) 
 						mapPath = datapath.Maps(mapName, mapFileName)
 					}
 					setSoloSaveMapPath_4DB270(mapPath)
-					noxServer.nox_xxx_gameSetMapPath_409D70(mapFileName)
+					noxServer.setCurrentMapFilename_409D70(mapFileName)
 					legacy.SetCoopLoadPending_4DCC70(1)
 					firstScriptObjectID, _ := readFirstSaveScriptObjectID_41D090(save.Path())
 					noxServer.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptObjectID))

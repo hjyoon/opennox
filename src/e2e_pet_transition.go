@@ -52,7 +52,7 @@ func (sc *e2eScenario) CreateTransitionSummons(name string) {
 			}
 			e2eTransitionPets.pets = append(e2eTransitionPets.pets, e2eTransitionPet{object: pet, typeID: typeID})
 			e2eLog.Printf("PET CREATED: map=%q type=%s object=%p owner=%p subclass=%#x status=%#x flags=%#x",
-				legacy.Nox_xxx_mapGetMapName_409B40(), typeID, pet, pet.ObjOwner,
+				legacy.CurrentMapName_409B40(), typeID, pet, pet.ObjOwner,
 				uint32(pet.ObjSubClass), uint32(pet.UpdateDataMonster().StatusFlags), uint32(pet.ObjFlags))
 		}
 	})
@@ -73,7 +73,7 @@ func (sc *e2eScenario) CreateTransitionSpellPets(name string) {
 		e2eTransitionPets.pets = nil
 		e2eTransitionPets.pixies = nil
 		e2eTransitionPets.questStage = noxServer.nox_game_getQuestStage_4E3CC0()
-		e2eLog.Printf("PET SPELL MODE: map=%q quest-stage=%d game-flags=%#x", legacy.Nox_xxx_mapGetMapName_409B40(), e2eTransitionPets.questStage, uint32(noxflags.GetGame()))
+		e2eLog.Printf("PET SPELL MODE: map=%q quest-stage=%d game-flags=%#x", legacy.CurrentMapName_409B40(), e2eTransitionPets.questStage, uint32(noxflags.GetGame()))
 		for _, id := range []spell.ID{spell.SPELL_SUMMON_WOLF, spell.SPELL_SUMMON_URCHIN} {
 			guide := int32(id) - 74
 			noxServer.AwardBeastGuide4FAE80(host, guide, 1)
@@ -259,7 +259,7 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 			target = target[:i]
 		}
 		target, _, _ = strings.Cut(target, ":")
-		e2eTransitionPets.from = e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40())
+		e2eTransitionPets.from = e2eMapBaseName(legacy.CurrentMapName_409B40())
 		e2eTransitionPets.to = e2eMapBaseName(target)
 		if e2eTransitionPets.to == "" || e2eTransitionPets.to == e2eTransitionPets.from {
 			e2eError(fmt.Errorf("pet transition: invalid stock exit destination %q", target))
@@ -283,7 +283,7 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 		e2eLog.Printf("PET TRANSITION EXIT: %s -> %s exit=%p collision=%p pets=%d game-flags=%#x", e2eTransitionPets.from, e2eTransitionPets.to, exit, exit.Collide, len(e2eTransitionPets.pets), uint32(noxflags.GetGame()))
 	})
 	sc.addWhen(0, name+" wait for destination map", 2400, func() bool {
-		return e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) == e2eTransitionPets.to &&
+		return e2eMapBaseName(legacy.CurrentMapName_409B40()) == e2eTransitionPets.to &&
 			legacy.MapTransitionPending_74E680() == 0 && noxServer.Players.HostUnit() != nil &&
 			noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, func() {

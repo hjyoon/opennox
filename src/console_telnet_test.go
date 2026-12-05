@@ -166,13 +166,13 @@ func TestConsoleTelnetNativeLoopAndPermissionGuards(t *testing.T) {
 	consoleCommandTestFlags(t)
 	srv := NewServer(nil, nil, strman.New())
 	oldServer, oldConsole := noxServer, noxConsole
-	oldPassword := legacy.Nox_xxx_sysopGetPass_40A630()
+	oldPassword := legacy.SysopPassword_40A630()
 	noxServer = srv
 	noxflags.SetGame(noxflags.GameHost)
 	noxConsole = console.New(&consoleTelnetOutput)
 	noxConsole.Localize(strman.New())
 	t.Cleanup(func() {
-		legacy.Nox_xxx_sysopSetPass_40A610(oldPassword)
+		legacy.SetSysopPassword_40A610(oldPassword)
 		noxServer, noxConsole = oldServer, oldConsole
 		srv.Close()
 	})
@@ -204,11 +204,11 @@ func TestConsoleTelnetNativeLoopAndPermissionGuards(t *testing.T) {
 			}
 		}
 	}
-	legacy.Nox_xxx_sysopSetPass_40A610("")
+	legacy.SetSysopPassword_40A610("")
 	if ok, _ := run(true, ""); ok {
 		t.Fatal("empty sysop password authenticated")
 	}
-	legacy.Nox_xxx_sysopSetPass_40A610("SeCrEt")
+	legacy.SetSysopPassword_40A610("SeCrEt")
 	if ok, _ := run(true, "secret"); !ok {
 		t.Fatal("native password/case-insensitive authentication failed")
 	}

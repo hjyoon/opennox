@@ -126,7 +126,7 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 	case 10101:
 		win.DrawData().TextColorVal = noxcolor.RGB5551Color(230, 165, 65).Color32()
 		alloc.StrCopy(settings.MapAndServerName[server.SettingsMapNameSize:], name)
-		headSettingsSetName409470(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
+		setServerName_40A440(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
 	case 10134:
 		value, _ := server.ParseCRTDecimal32(name)
 		settings.ScoreLimit = uint16(max(value, 0))

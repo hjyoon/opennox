@@ -29,19 +29,19 @@ func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 	copy(pending[9:25], "Rules Host")
 	binary.LittleEndian.PutUint16(pending[52:], uint16(noxflags.GameModeQuest))
 
-	mapName := unsafe.Slice((*byte)(headSettingsMap409470()), 9)
-	serverName := unsafe.Slice((*byte)(headSettingsName409470()), 16)
+	mapName := unsafe.Slice((*byte)(currentMapNamePtr_409B40()), 9)
+	serverName := unsafe.Slice((*byte)(serverNamePtr_40A4C0()), 16)
 	mapSuffix := unsafe.Slice((*byte)(g2ServerMemOff(0x587000, 131668)), 5)
 	previousMap, previousName := slices.Clone(mapName), slices.Clone(serverName)
 	previousSuffix := slices.Clone(mapSuffix)
-	previousDirty := headSettingsDirtyGet409470()
+	previousDirty := serverSettingsDirty_40A680()
 	previousServer, previousWindow := GetServer, serverSharedWindows.options
 	chatMode := noxflags.HasGame(noxflags.GameModeChat)
 	defer func() {
 		copy(mapName, previousMap)
 		copy(serverName, previousName)
 		copy(mapSuffix, previousSuffix)
-		headSettingsDirty409470(previousDirty)
+		setServerSettingsDirty_5D5360(previousDirty)
 		GetServer, serverSharedWindows.options = previousServer, previousWindow
 		if chatMode {
 			noxflags.SetGame(noxflags.GameModeChat)
@@ -61,7 +61,7 @@ func TestServerOptionsApplySwitchesSelectedMap459150(t *testing.T) {
 		if !slices.Equal(active, pending) || gameSettingsDWORD4161E0(371688) != 0 {
 			t.Error("map callback must see the applied settings")
 		}
-		if GoStringP(headSettingsName409470()) != "Rules Host" {
+		if GoStringP(serverNamePtr_40A4C0()) != "Rules Host" {
 			t.Error("map callback must see the applied server name")
 		}
 	}}

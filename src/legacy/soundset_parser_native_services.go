@@ -50,7 +50,7 @@ func soundSetParserToken424170(file, out unsafe.Pointer) int32 {
 	if o := soundSetParserObserved424170; o != nil && o.Token != nil {
 		return o.Token(file, out)
 	}
-	return headSettingsParse409470(file, out)
+	return readLegacyTextToken_409470(file, out)
 }
 
 func soundSetParserSound424170(name unsafe.Pointer) uint32 {

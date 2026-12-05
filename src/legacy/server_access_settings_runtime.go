@@ -49,7 +49,7 @@ func initializeServerAccessSettings() {
 	s := serverAccessWindows
 	settings := (*server.Settings)(serverSettingsAddress_416640())
 	password := serverOptionChild(s.root, 10136)
-	ownedServerWindowText(password, gui.EventEntrySetText, headSettingsPass409470(), 0)
+	ownedServerWindowText(password, gui.EventEntrySetText, sysopPasswordPtr_40A630(), 0)
 	setServerAccessLatency(s.minPingEntry_6D39E4, s.minPingCheckbox_6D39D4, binary.LittleEndian.Uint16(settings.RestrictedPingMin[:]))
 	setServerAccessLatency(s.maxPingEntry_6D39E8, s.maxPingCheckbox_6D39D8, binary.LittleEndian.Uint16(settings.RestrictedPingMax[:]))
 	if settings.DisplayModeAndFlags.Has(server.ServerLimitMaxRes) {
@@ -112,7 +112,7 @@ func refreshServerAccessUI455800() {
 	if s.root == nil {
 		return
 	}
-	serverOptionIntText(s.maxPlayersEntry_6D39EC, int32(headSettingsGetLimit409470()), 0)
+	serverOptionIntText(s.maxPlayersEntry_6D39EC, int32(serverPlayerLimit_409FA0()), 0)
 	if !noxflags.HasGame(noxflags.GameHost) {
 		return
 	}
@@ -168,9 +168,9 @@ func editServerAccessSetting(entry *gui.Window, id uint) {
 		if clamped != value {
 			serverOptionIntText(entry, clamped, ^uintptr(0))
 		}
-		headSettingsSetLimit409470(clamped)
+		setServerPlayerLimit_409F80(clamped)
 		settings.MaxPlayerCount = byte(clamped)
 	case 10136:
-		headSettingsSetPass409470(unsafe.Pointer(text))
+		setSysopPassword_40A610(unsafe.Pointer(text))
 	}
 }

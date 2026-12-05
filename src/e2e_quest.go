@@ -48,7 +48,7 @@ func e2eReadQuestPlayer() (e2eQuestPlayerState, error) {
 	}
 	player := host.ControllingPlayer()
 	return e2eQuestPlayerState{
-		mapName: legacy.Nox_xxx_mapGetMapName_409B40(), stage: noxServer.nox_game_getQuestStage_4E3CC0(),
+		mapName: legacy.CurrentMapName_409B40(), stage: noxServer.nox_game_getQuestStage_4E3CC0(),
 		quest: noxflags.HasGame(noxflags.GameModeQuest), connected: nox_client_isConnected(),
 		loading:    legacy.MapTransitionPending_74E680() != 0,
 		briefing:   legacy.BriefingActive_450560() != 0 || noxClient.GUI.Captured() != nil,
@@ -259,7 +259,7 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 			}
 		}
 		if exit == nil || exit.Collide == nil {
-			e2eError(fmt.Errorf("Quest map %q has no stock stage exit", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("Quest map %q has no stock stage exit", legacy.CurrentMapName_409B40()))
 			return
 		}
 		beforeStage = noxServer.nox_game_getQuestStage_4E3CC0()
@@ -272,7 +272,7 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 		host.ExternalAccel = types.Pointf{}
 		legacy.QueueObjectCollision_537610(host)
 		e2eLog.Printf("QUEST EXIT CONTACT ARMED: map=%q stage=%d frame=%d exit=%p player=%p pos=%v",
-			legacy.Nox_xxx_mapGetMapName_409B40(), beforeStage, noxServer.Frame(), exit, host, pos)
+			legacy.CurrentMapName_409B40(), beforeStage, noxServer.Frame(), exit, host, pos)
 	})
 	sc.addWhen(0, name+" destination ready", 2400, func() bool {
 		return noxServer.nox_game_getQuestStage_4E3CC0() == beforeStage+1 &&
@@ -281,7 +281,7 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 	}, func() {
 		host := noxServer.Players.HostUnit()
 		e2eLog.Printf("QUEST NEXT STAGE READY: map=%q stage=%d frame=%d player=%p drawable=%p pos=%v health=%d/%d",
-			legacy.Nox_xxx_mapGetMapName_409B40(), noxServer.nox_game_getQuestStage_4E3CC0(), noxServer.Frame(),
+			legacy.CurrentMapName_409B40(), noxServer.nox_game_getQuestStage_4E3CC0(), noxServer.Frame(),
 			host, noxClient.ClientPlayerUnit(), host.PosVec, host.HealthData.Cur, host.HealthData.Max)
 	})
 }

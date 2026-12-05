@@ -23,7 +23,7 @@ var e2ePurchasedWolves struct {
 func (sc *e2eScenario) PrepareWar03bWolfPurchase(name string) {
 	sc.add(0, name, func() {
 		host := noxServer.Players.HostUnit()
-		if e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) != "war03b" ||
+		if e2eMapBaseName(legacy.CurrentMapName_409B40()) != "war03b" ||
 			!noxflags.HasGame(noxflags.GameModeCoop) || host == nil {
 			e2eError(fmt.Errorf("purchased wolves require a live War03b campaign player"))
 			return
@@ -60,7 +60,7 @@ func (sc *e2eScenario) PrepareWar03bWolfPurchase(name string) {
 func (sc *e2eScenario) OpenHenrickDialog(name string) {
 	sc.add(0, name, func() {
 		npc := noxServer.noxScriptP().Object("Henrick")
-		if npc == nil || e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) != "war03b" {
+		if npc == nil || e2eMapBaseName(legacy.CurrentMapName_409B40()) != "war03b" {
 			e2eError(fmt.Errorf("War03b Henrick is missing"))
 			return
 		}
@@ -167,6 +167,6 @@ func (sc *e2eScenario) AssertPurchasedWolfTransition(name string) {
 				return
 			}
 		}
-		e2eLog.Printf("PURCHASED WOLVES TRANSITION VERIFIED: map=%s same-two-objects=true no-duplicates=true gold=%d", legacy.Nox_xxx_mapGetMapName_409B40(), asObjectS(host).GetGold())
+		e2eLog.Printf("PURCHASED WOLVES TRANSITION VERIFIED: map=%s same-two-objects=true no-duplicates=true gold=%d", legacy.CurrentMapName_409B40(), asObjectS(host).GetGold())
 	})
 }

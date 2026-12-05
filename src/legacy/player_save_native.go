@@ -1804,7 +1804,7 @@ func playerGameWriteNative41C080(cf *cryptfile.CryptFile, unit *server.Object, i
 	}
 	GetServer().S().Objs.SetLastObjectScriptID(server.ObjectScriptID(lastID))
 
-	mapName := Nox_xxx_mapGetMapName_409B40()
+	mapName := CurrentMapName_409B40()
 	mapPayload, err := playerMapNamePayload41C080(pl, mapName)
 	if err != nil {
 		return err

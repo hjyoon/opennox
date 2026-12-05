@@ -255,7 +255,7 @@ func (sc *e2eScenario) AssertObjectiveGameMode(mode, name string) {
 			return
 		}
 		e2eLog.Printf("OBJECTIVE MODE READY: mode=%s map=%q frame=%d objectives=%d player=%p",
-			flag, legacy.Nox_xxx_mapGetMapName_409B40(), noxServer.Frame(), count, player.PlayerUnit)
+			flag, legacy.CurrentMapName_409B40(), noxServer.Frame(), count, player.PlayerUnit)
 	})
 }
 

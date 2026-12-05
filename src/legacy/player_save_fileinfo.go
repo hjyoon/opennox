@@ -155,7 +155,7 @@ func saveFileInfoSection(cf *cryptfile.CryptFile, info *server.SaveGameInfo) err
 		return err
 	}
 	if int16(version) >= 11 {
-		length := copy(info.MapNameBuf[:len(info.MapNameBuf)-1], Nox_xxx_mapGetMapName_409B40())
+		length := copy(info.MapNameBuf[:len(info.MapNameBuf)-1], CurrentMapName_409B40())
 		info.MapNameBuf[length] = 0
 		if err := saveFileInfoString(cf, info.MapNameBuf[:], false); err != nil {
 			return err

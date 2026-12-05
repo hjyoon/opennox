@@ -679,7 +679,7 @@ func triggerActivateCallbackName54FCD0(srv *server.Server, trigger *server.Objec
 var triggerCollideCall54FCD0 = func(trigger, candidate *server.Object, _ unsafe.Pointer) {
 	srv := GetServer()
 	if candidate != nil && !triggerCollideCompatibilityAllowed54FCD0(
-		Nox_xxx_mapGetMapName_409B40(),
+		CurrentMapName_409B40(),
 		triggerActivateCallbackName54FCD0(srv.S(), trigger),
 		candidate.ID(),
 	) {

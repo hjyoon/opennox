@@ -27,7 +27,7 @@ func resetRoundPlayers() int32 {
 	world.MapSend.ClearMapTransferCache_51A100()
 	noxflags.UnsetGame(noxflags.GameInitialMapLoaded)
 	sendGameSettings()
-	headSettingsDirty409470(0)
+	setServerSettingsDirty_5D5360(0)
 	return 1
 }
 func sendGameSettings() int32 {
@@ -35,10 +35,10 @@ func sendGameSettings() int32 {
 	frame := gameFrameHook()
 	flags := uint32(noxflags.GetGame())
 	subflags := uint32(serverRuleFlags_409E60())
-	limit := byte(headSettingsGetLimit409470())
+	limit := byte(serverPlayerLimit_409FA0())
 	game := server.GameSettingsPacket(frame, legacyProtocolVersion, flags, subflags, limit,
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimit_40A180(int16(settings.GameFlags)))
-	name := alloc.GoStringS(memmap.Slice(0x5d4594, 1324)[:16])
+	name := alloc.GoStringS(memmap.Slice(0x5D4594, serverNameOffset_5D4AC0)[:serverNameBufferBytes_40A487])
 	details := server.GameSettingsDetailsPacket(name, settings)
 	if matchTimerStateNative_40A220() != 0 && (GetServer().MatchCountdownActive_5D539C() || gameModeTimeLimit_40A180(int16(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[45:49], uint32(matchTimerRemainingMillisNative_40A230()))

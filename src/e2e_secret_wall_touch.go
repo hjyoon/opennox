@@ -110,7 +110,7 @@ type e2eSecretWallTouchFixture struct {
 func (f *e2eSecretWallTouchFixture) prepare() {
 	f.unit = noxServer.Players.HostUnit()
 	if f.unit == nil || f.unit.UpdateData == nil || f.unit.ControllingPlayer() == nil ||
-		f.unit.Shape.Kind != server.ShapeKindCircle || e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) != "g_crypts" {
+		f.unit.Shape.Kind != server.ShapeKindCircle || e2eMapBaseName(legacy.CurrentMapName_409B40()) != "g_crypts" {
 		e2eError(fmt.Errorf("secret-wall touch requires a real connected G_Crypts player"))
 		return
 	}

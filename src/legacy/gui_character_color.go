@@ -327,7 +327,7 @@ func saveColorSelection() bool {
 	if coop {
 		firstMap := [...]string{"War01a.map", "Wiz01a.map", "Con01a.map"}
 		if class := int(save.Player.PlayerClassVal); class < len(firstMap) {
-			Nox_xxx_gameSetMapPath_409D70(firstMap[class])
+			SetCurrentMapFilename_409D70(firstMap[class])
 		}
 	}
 	return writeClientSaveHeader(unsafe.Pointer(&save), true) == nil
@@ -380,7 +380,7 @@ func handleColorSelectionEvent_4A7330(event int, senderWord, packedMousePos uint
 		if saveColorSelection() {
 			firstMap := [...]string{"war01a.map", "wiz01a.map", "con01a.map"}
 			if class := int(colorSelectProfile.PlayerClass()); class < len(firstMap) {
-				Nox_xxx_gameSetMapPath_409D70(firstMap[class])
+				SetCurrentMapFilename_409D70(firstMap[class])
 			}
 			SetMainMenuLoadingTextHidden_4A24C0(0)
 			colorSelectionStartOut()

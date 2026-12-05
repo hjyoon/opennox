@@ -31,7 +31,7 @@ func enableServerOptionRange(root *gui.Window, first, last uint, enabled bool) {
 func refreshServerOptionControls(input *server.Settings2) int32 {
 	name, free := alloc.Make([]uint16{}, 100)
 	defer free()
-	copyLegacyCString(name, (*byte)(headSettingsName409470()))
+	copyLegacyCString(name, (*byte)(serverNamePtr_40A4C0()))
 	serverOptionText(serverOptionsNameEntry_6D3D84, gui.EventEntrySetText, unsafe.Pointer(&name[0]), 0)
 	updateServerTeamCountLabel_459CD0()
 	root := serverWindows.options

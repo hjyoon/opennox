@@ -51,10 +51,10 @@ func finishServerOptionApply_459150() int8 {
 	if current == "" {
 		return result
 	}
-	different := current != Nox_xxx_mapGetMapName_409B40()
+	different := current != CurrentMapName_409B40()
 	copyGameSettingsRecord_4165F0(1, 0)
 	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
-	headSettingsSetName409470(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
+	setServerName_40A440(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
 	mode := settings.GameFlags
 	if mode&0x1000 == 0 {
 		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
@@ -77,7 +77,7 @@ func finishServerOptionApply_459150() int8 {
 		GetServer().S().EnableAllEquipmentTypes_4537F0()
 		current := (*server.Settings2)(cliGamedataNative416590(1))
 		saveMapRuleFile_57AAA0("user.rul", current, serverOptionsRuleNotes_6D3B58)
-		applySelectedMapRules_57A950(alloc.GoString((*byte)(headSettingsPath409470())))
+		applySelectedMapRules_57A950(alloc.GoString((*byte)(currentMapFilenamePtr_409B30())))
 		mode := uint16(noxflags.GetGame())
 		loadMapRuleDefaults_57A1E0((*server.Settings2)(cliGamedataNative416590(0)), alloc.InternCString("user.rul"),
 			serverOptionsRuleNotes_6D3B58, MapRulesFromMap|MapRulesFromUser, mode)

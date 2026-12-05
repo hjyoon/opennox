@@ -68,7 +68,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 		Server: server.New(log, pr, sm),
 	}
 	s.Server.ExtServer = unsafe.Pointer(s)
-	s.Server.CurrentMapXxx = s.nox_server_currentMapGetFilename_409B30
+	s.Server.CurrentMapFilename_409B30 = legacy.CurrentMapFilename_409B30
 	s.NetSendPacketXxx = legacy.QueueImportantPacket_4E5030
 	s.NetStr.OnDiscover = nox_xxx_servNetInitialPackets_552A80_discover
 	s.NetStr.OnExtPacket = handleGameExPacket_10002680
@@ -322,7 +322,7 @@ func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
 		nox_xxx_printCentered_445490(message)
 		return
 	}
-	legacy.Nox_server_gameSettingsUpdated_40A670()
+	legacy.MarkServerSettingsDirty_40A670()
 	if nox_client_isConnected() {
 		if minutes == 0 {
 			message := s.Strings().GetStringInFile("parsecmd.c:timedisabled", "settings.c")
@@ -762,13 +762,13 @@ func (s *Server) newSession() error {
 	resetQuestAndCoopSaveState_4DB0A0()
 	legacy.ResetQuestMapHistory_4D0F30()
 	startupFlags := noxflags.GetGame()
-	startupMap := s.nox_server_currentMapGetFilename_409B30()
+	startupMap := legacy.CurrentMapFilename_409B30()
 	return completeServerSessionStartup(func() error {
 		return s.StartServices(isDedicatedServer)
 	}, s.nox_xxx_servEndSession_4D3200, func() {
 		// Normal session teardown selects the menu/default map and mode. A
 		// startup retry must retain the caller's original selection instead.
-		s.nox_xxx_gameSetMapPath_409D70(startupMap)
+		s.setCurrentMapFilename_409D70(startupMap)
 		noxflags.UnsetGame(noxflags.GetGame() &^ startupFlags)
 		noxflags.SetGame(startupFlags)
 	})
@@ -786,7 +786,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	legacy.FreeMOTD_446490(serverMOTDSlot)
 	legacy.FreePrivatePlayerRecords_4259F0()
 	s.nox_xxx_mapSwitchLevel_4D12E0(false)
-	s.nox_xxx_mapLoad_40A380()
+	s.resetLocalGameSettings_40A380()
 	legacy.ResetImportantPacketQueue_4E4DE0()
 	s.Map.Debug.Reset()
 	s.MapGroups.Free()
@@ -839,7 +839,7 @@ func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
 		}
 		legacy.SetMapgenAreaName_4D42E0(areaName)
 		generatedMapName := fmt.Sprintf("$%s.map", areaName)
-		s.nox_xxx_gameSetMapPath_409D70(generatedMapName)
+		s.setCurrentMapFilename_409D70(generatedMapName)
 		if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
 			s.nox_xxx_mapSwitchLevel_4D12E0(true)
 			return errors.New("nox_xxx_mapGenStart_4D4320 failed")
@@ -936,7 +936,7 @@ func (s *Server) SwitchMap(mapPath string) {
 		s.MapSend.AbortAll(0)
 	}
 	nextMapPath = strings.ToLower(nextMapPath)
-	s.nox_xxx_gameSetMapPath_409D70(nextMapPath)
+	s.setCurrentMapFilename_409D70(nextMapPath)
 }
 
 func preferredModeFromMapMetadata(metadata unsafe.Pointer) noxflags.GameFlag {
@@ -1002,7 +1002,7 @@ func mapMetadataGameFlags_4CFFA0(metadata unsafe.Pointer) noxflags.GameFlag {
 func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 	settings := getCurrentSettings2()
 	if noxflags.HasGame(noxflags.GameModeElimination) && (memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 || (settings.GameFlags&0x400 == 0)) {
-		legacy.Nox_xxx_ruleSetNoRespawn_40A5E0(0)
+		legacy.SetServerNoRespawnRule_40A5E0(0)
 	}
 	legacy.HideCTFHUD_455C10()
 	legacy.HideFlagBallHUD_456050()
@@ -1066,7 +1066,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 		} else if mode.Has(noxflags.GameModeElimination) {
 			gameLog.Println("setting elimination mode")
 			if !noxflags.HasGame(noxflags.GameModeElimination) {
-				legacy.Nox_xxx_ruleSetNoRespawn_40A5E0(1)
+				legacy.SetServerNoRespawnRule_40A5E0(1)
 			}
 			noxflags.UnsetGame(noxflags.GameModeMask)
 			noxflags.SetGame(noxflags.GameModeElimination)

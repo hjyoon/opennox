@@ -259,7 +259,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		}
 		var buf [2]byte
 		buf[0] = byte(netmsg.MSG_SYSOP_RESULT)
-		pass := legacy.Nox_xxx_sysopGetPass_40A630()
+		pass := legacy.SysopPassword_40A630()
 		got := alloc.GoString16B(data[1:])
 		if pass == "" || pass != got {
 			buf[1] = 0

@@ -511,7 +511,7 @@ func loadCoopGame(name string) bool {
 	host := s.Players.ByInd(server.HostPlayerIndex)
 	host.Name()
 	mapName := host.SaveName()
-	s.nox_xxx_gameSetMapPath_409D70(mapName + ".map")
+	s.setCurrentMapFilename_409D70(mapName + ".map")
 	soloSaveMapPath_75132C = datapath.Save(common.SaveTmp, mapName, mapName+".map")
 	s.SwitchMap(mapName + ".map")
 	nox_xxx_cliPlayMapIntro_44E0B0(0)

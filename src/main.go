@@ -272,7 +272,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	noxflags.ResetGame()
 	noxflags.OnGameChange(func(f noxflags.GameFlag) {
 		if f.Has(noxflags.GameServerSettings) {
-			legacy.Nox_server_gameSettingsUpdated_40A670()
+			legacy.MarkServerSettingsDirty_40A670()
 		}
 	})
 	noxflags.OnGameSet(func(f noxflags.GameFlag) {
@@ -363,7 +363,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 			return err
 		}
 	}
-	legacy.Nox_xxx_servSetPlrLimit_409F80(32)
+	legacy.SetServerPlayerLimit_409F80(32)
 
 	// manual spell cast timeout (in seconds)
 	msmul := viper.GetFloat64(configManualSpellCastDelay)

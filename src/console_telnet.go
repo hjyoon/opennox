@@ -51,7 +51,7 @@ func consoleTelnetOn(_ context.Context, c *console.Console, args []string) bool 
 		c.Print(console.ColorRed, "No game server is available.")
 		return true
 	}
-	if legacy.Nox_xxx_sysopGetPass_40A630() == "" {
+	if legacy.SysopPassword_40A630() == "" {
 		c.Print(console.ColorRed, "Set a non-empty sysop password before enabling telnet.")
 		return true
 	}
@@ -96,7 +96,7 @@ func consoleTelnetExecutor(srv *Server) consoleTelnetExec {
 				return
 			}
 			if authenticate {
-				password := legacy.Nox_xxx_sysopGetPass_40A630()
+				password := legacy.SysopPassword_40A630()
 				done <- result{ok: password != "" && strings.EqualFold(password, line)}
 				return
 			}

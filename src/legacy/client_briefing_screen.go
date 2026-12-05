@@ -320,7 +320,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		sound = 24
 		state.mode = BriefingModeCredits
 	case 254:
-		headSettingsPath409470()
+		currentMapFilenamePtr_409B30()
 		windowFieldImage(panel, loadBriefingImage("GauntletStartMines"), 1)
 		setBriefingText(textWin, memmap.PtrOff(0x5D4594, 832540))
 		switch {

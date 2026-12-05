@@ -15,7 +15,7 @@ func gameSettingsDefaultWord4161E0(service int, arg int32) uint32 {
 	case gameSettingsPlayerCount4161E0:
 		return uint32(GetServer().S().Players.Count())
 	case gameSettingsPlayerLimit4161E0:
-		return uint32(headSettingsGetLimit409470())
+		return uint32(serverPlayerLimit_409FA0())
 	case gameSettingsHeadless4161E0:
 		return uint32(bool2int(noxflags.HasEngine(noxflags.EngineFlag(arg))))
 	case gameSettingsVideo4161E0:
@@ -37,9 +37,9 @@ func gameSettingsDefaultWord4161E0(service int, arg int32) uint32 {
 
 func gameSettingsDefaultString4161E0(service int) unsafe.Pointer {
 	if int32(service) == gameSettingsServerName4161E0 {
-		return headSettingsName409470()
+		return serverNamePtr_40A4C0()
 	}
-	return headSettingsMap409470()
+	return currentMapNamePtr_409B40()
 }
 
 func gameSettingsDefaultFill4161E0(service int, out []byte) {

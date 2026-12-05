@@ -81,7 +81,7 @@ const (
 )
 
 func writeQuestStageName(dst []byte, offset uintptr) {
-	headSettingsPath409470()
+	currentMapFilenamePtr_409B30()
 	source := memmap.Slice(0x973F18, offset)[:len(dst)]
 	alloc.StrCopyZero(dst, alloc.GoStringS(source))
 }

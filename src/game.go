@@ -95,14 +95,14 @@ func init() {
 				timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(ind))
 				lessons := legacy.GameModeScoreLimit_40A020(ind)
 				maxPlayers := s.getServerMaxPlayers()
-				mname := s.nox_server_currentMapGetFilename_409B30()
+				mname := legacy.CurrentMapFilename_409B30()
 				format := c.Strings().GetStringInFile("GameInfo", "parsecmd.c")
 				format = strings.ReplaceAll(format, "%S", "%s")
 				c.Printf(console.ColorRed, format, mname, players, maxPlayers, lessons, timeLimit)
 				c.Print(console.ColorRed, s.GetExtIP(s.NetStr.Host()).String())
 			} else {
 				maxPlayers := s.getServerMaxPlayers()
-				mname := s.nox_server_currentMapGetFilename_409B30()
+				mname := legacy.CurrentMapFilename_409B30()
 				format := c.Strings().GetStringInFile("GameInfo", "parsecmd.c")
 				format = strings.ReplaceAll(format, "%S", "%s")
 				c.Printf(console.ColorRed, format, mname, players, maxPlayers, 0, 0)
@@ -308,15 +308,15 @@ func startServer() bool {
 }
 
 func (s *Server) getServerName() string {
-	return legacy.Nox_xxx_serverOptionsGetServername_40A4C0()
+	return legacy.ServerName_40A4C0()
 }
 
 func (s *Server) getServerMap() string {
-	return legacy.Nox_xxx_mapGetMapName_409B40()
+	return legacy.CurrentMapName_409B40()
 }
 
 func (s *Server) getServerMaxPlayers() int {
-	return legacy.Nox_xxx_servGetPlrLimit_409FA0()
+	return legacy.ServerPlayerLimit_409FA0()
 }
 
 func (s *Server) questModeSelected_4D6F50() bool {
@@ -343,7 +343,7 @@ func nox_xxx_serverHost_43B4D0() {
 		// host
 		if strings.TrimSpace(noxServer.getServerName()) == "" {
 			// The stock default.cfg supplies User_Game for a new host.
-			legacy.Nox_xxx_gameSetServername_40A440("User Game")
+			legacy.SetServerName_40A440("User Game")
 		}
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.CloseLobbyBrowser_43A9D0()
@@ -736,10 +736,6 @@ func serverCmdLoadMap(name string) {
 	execServerCmd("load " + name)
 }
 
-func (s *Server) nox_server_currentMapGetFilename_409B30() string {
-	return memmap.String(0x5D4594, 2598188)
-}
-
 func getSoloSaveMapPath_4DB260() string {
 	return soloSaveMapPath_75132C
 }
@@ -750,8 +746,8 @@ func nox_client_getChatMap_49FF40() string {
 
 func (s *Server) InitialMapLoad() error {
 	legacy.SetUnitFreezeGate_4E79B0(0)
-	if s.nox_server_currentMapGetFilename_409B30() == "" {
-		s.nox_xxx_gameSetMapPath_409D70("tutorial.map")
+	if legacy.CurrentMapFilename_409B30() == "" {
+		s.setCurrentMapFilename_409D70("tutorial.map")
 	}
 	s.MapSend.Reset()
 	if err := s.loadNextServerMap_4D1860(); err != nil {
@@ -764,7 +760,7 @@ func (s *Server) InitialMapLoad() error {
 	s.NetList.ResetAllInd(netlist.Kind1)
 	noxflags.SetGame(noxflags.GameInitialMapLoaded)
 	legacy.Nox_xxx_netGameSettings_4DEF00()
-	legacy.Nox_server_gameUnsetMapLoad_40A690()
+	legacy.ClearServerSettingsDirty_40A690()
 	return nil
 }
 
@@ -860,18 +856,18 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 	liveSettings := getSettings2ByInd(0)
 	if liveSettings.NewGame != 0 {
 		requestedMapPath := legacy.PendingMapStem_409B80() + ".map"
-		s.nox_xxx_gameSetMapPath_409D70(requestedMapPath)
+		s.setCurrentMapFilename_409D70(requestedMapPath)
 		liveSettings.NewGame = 0
 	} else if legacy.MapCycleEnabled_4D0D70() != 0 {
 		legacy.LoadMapCycle_4D0A30()
 		nextMapPath := legacy.NextMapCycleName_4D0CF0()
 		if nextMapPath != "" {
-			currentMapPath := s.nox_server_currentMapGetFilename_409B30()
+			currentMapPath := legacy.CurrentMapFilename_409B30()
 			if strings.ToLower(nextMapPath) == strings.ToLower(currentMapPath) {
 				nextMapPath = legacy.NextMapCycleName_4D0CF0()
 			}
 			if nextMapPath != "" {
-				s.nox_xxx_gameSetMapPath_409D70(nextMapPath)
+				s.setCurrentMapFilename_409D70(nextMapPath)
 			}
 		}
 	}
@@ -1168,7 +1164,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			s.Spells.EnableAll()
 			s.EnableAllEquipmentTypes_4537F0()
 		}
-		nextMapPath := s.nox_server_currentMapGetFilename_409B30()
+		nextMapPath := legacy.CurrentMapFilename_409B30()
 		mapLoadErr = s.loadMapFile_4CF5F0(nextMapPath, false)
 		if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 			enableMatchTimer := 0

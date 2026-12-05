@@ -56,7 +56,7 @@ func noxCmdSetArmor(ctx context.Context, c *console.Console, tokens []string) bo
 	case "on":
 		if !s.Types.ByInd(t.Ind()).Allowed() {
 			t.SetAllowed(true)
-			legacy.Nox_server_gameSettingsUpdated_40A670()
+			legacy.MarkServerSettingsDirty_40A670()
 			str := c.Strings().GetStringInFile("armorEnabled", "parsecmd.c")
 			c.Printf(console.ColorRed, str, id)
 		}
@@ -65,7 +65,7 @@ func noxCmdSetArmor(ctx context.Context, c *console.Console, tokens []string) bo
 		if s.Types.ByInd(t.Ind()).Allowed() {
 			t.SetAllowed(false)
 			s.deleteAllObjectsOfType(t.Ind())
-			legacy.Nox_server_gameSettingsUpdated_40A670()
+			legacy.MarkServerSettingsDirty_40A670()
 			str := c.Strings().GetStringInFile("armorDisabled", "parsecmd.c")
 			c.Printf(console.ColorRed, str, id)
 		}
@@ -144,7 +144,7 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 			return true
 		}
 		t.SetAllowed(true)
-		legacy.Nox_server_gameSettingsUpdated_40A670()
+		legacy.MarkServerSettingsDirty_40A670()
 		str := c.Strings().GetStringInFile("weaponEnabled", "parsecmd.c")
 		c.Printf(console.ColorRed, str, id)
 		return true
@@ -154,7 +154,7 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 		}
 		t.SetAllowed(false)
 		s.deleteAllObjectsOfType(t.Ind())
-		legacy.Nox_server_gameSettingsUpdated_40A670()
+		legacy.MarkServerSettingsDirty_40A670()
 		str := c.Strings().GetStringInFile("weaponDisabled", "parsecmd.c")
 		c.Printf(console.ColorRed, str, id)
 		return true

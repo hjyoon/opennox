@@ -172,7 +172,8 @@ type Server struct {
 
 	updateFunc2 func() bool
 
-	CurrentMapXxx func() string
+	// CurrentMapFilename_409B30 supplies the full filename for map transfers.
+	CurrentMapFilename_409B30 func() string
 	// NetSendPacketXxx installs the legacy queue implementation for GAME.EXE 004E5030.
 	NetSendPacketXxx func(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected, sequenceMode int) int
 	ClientConn       func() *netstr.Client

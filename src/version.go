@@ -43,6 +43,6 @@ func nox_client_setVersion_409AE0(v uint32) {
 func setVersionCode(vers NoxVersion) {
 	if versionCode != vers {
 		versionCode = vers
-		legacy.Nox_server_gameSettingsUpdated_40A670()
+		legacy.MarkServerSettingsDirty_40A670()
 	}
 }

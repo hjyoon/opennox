@@ -140,7 +140,7 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 	sc.consoleCommand("RACOIAWS", "", func() bool { return noxConsole.Cheats() })
 	sc.consoleCommand("HELP LIST", "", func() bool { return e2eConsoleHasHelp("list maps") })
 	sc.consoleCommand("HELP TELNET ON", "", func() bool { return e2eConsoleHasHelp("telnet on") })
-	sc.consoleCommand(`SET NAME "한글Console"`, "", func() bool { return legacy.Nox_xxx_serverOptionsGetServername_40A4C0() == "한글Console" })
+	sc.consoleCommand(`SET NAME "한글Console"`, "", func() bool { return legacy.ServerName_40A4C0() == "한글Console" })
 	for _, setting := range []struct {
 		name string
 		mask uint32
@@ -150,7 +150,7 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 	}
 	sc.consoleCommand("SET CYCLE OFF", "", func() bool { return legacy.MapCycleEnabled_4D0D70() == 0 })
 	sc.consoleCommand("SET CYCLE ON", "", func() bool { return legacy.MapCycleEnabled_4D0D70() != 0 })
-	sc.consoleCommand("SET PLAYERS 7", "", func() bool { return legacy.Nox_xxx_servGetPlrLimit_409FA0() == 7 })
+	sc.consoleCommand("SET PLAYERS 7", "", func() bool { return legacy.ServerPlayerLimit_409FA0() == 7 })
 	sc.consoleCommand("SET QUALITY lan", "", func() bool { return legacy.ServerConnectionType_5D53A0() == 1 })
 	sc.consoleCommand("SET FRAMERATELIMITER", "", func() bool { return useFrameLimit })
 	sc.consoleCommand("UNSET FRAMERATELIMITER", "", func() bool { return !useFrameLimit })
@@ -193,7 +193,7 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 	})
 	sc.Key(keybind.KeyByName("F2"), "execute bound macro with real F2")
 	sc.add(4, "verify real macro effect", func() {
-		if legacy.Nox_xxx_serverOptionsGetServername_40A4C0() != "Macro Proof" {
+		if legacy.ServerName_40A4C0() != "Macro Proof" {
 			e2eError(fmt.Errorf("F2 macro failed to preserve and execute quoted command"))
 		}
 	})

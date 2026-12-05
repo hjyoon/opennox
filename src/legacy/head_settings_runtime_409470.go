@@ -3,6 +3,8 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/noxnet/netmsg"
+
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
@@ -25,19 +27,19 @@ func headSettingsObserve409470(o *headSettingsObserver409470) func() {
 		headSettingsObserved409470 = previous
 	}
 }
-func headSettingsFlags409470(mask uint32) bool {
+func hasServerSettingsGameFlags_40A5C0(mask uint32) bool {
 	if o := headSettingsObserved409470; o != nil && o.Flags != nil {
 		return o.Flags(mask)
 	}
 	return noxflags.HasGame(noxflags.GameFlag(mask))
 }
-func headSettingsNotify409470(v int32) int32 {
+func sendServerUpdateRatePacket_4D7F10(recipient int32) int32 {
 	if o := headSettingsObserved409470; o != nil && o.Notify != nil {
-		return o.Notify(v)
+		return o.Notify(recipient)
 	}
-	packet := [2]byte{0xec, byte(serverUpdateRate_40A6C0())}
-	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(v), packet[:], nil, 1))
+	packet := [2]byte{byte(netmsg.MSG_RATE_CHANGE), byte(serverUpdateRate_40A6C0())}
+	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }
-func headSettingsCompare409470(a, b unsafe.Pointer) int32 {
-	return compareLegacyStringBytes(a, b, -1)
+func compareSettingsCStringsIgnoreCase_407B00(left, right unsafe.Pointer) int32 {
+	return compareLegacyStringBytes(left, right, -1)
 }

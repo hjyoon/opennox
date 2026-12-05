@@ -5,6 +5,8 @@ import (
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/maps"
+
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 var mapsend struct {
@@ -24,5 +26,5 @@ func clientGetServerMap() string {
 	if useSoloSaveMap_751F48 {
 		return getSoloSaveMapPath_4DB260()
 	}
-	return noxServer.nox_server_currentMapGetFilename_409B30()
+	return legacy.CurrentMapFilename_409B30()
 }

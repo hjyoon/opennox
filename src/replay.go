@@ -163,7 +163,7 @@ func (s *Server) nox_xxx_replayStartReadingOrSaving_4D38D0() error {
 		var buf [6]byte
 		binary.LittleEndian.PutUint32(buf[0:4], s.Frame())
 		buf[4] = replayOpInit
-		mapname := s.nox_server_currentMapGetFilename_409B30()
+		mapname := legacy.CurrentMapFilename_409B30()
 		buf[5] = byte(len(mapname))
 		replay.writer.Write(buf[:])
 		replay.writer.Write([]byte(mapname))
@@ -245,7 +245,7 @@ func (s *Server) nox_xxx_replayTickMB(consolePass bool) error {
 			if _, err := io.ReadFull(replay.reader, data); err != nil {
 				return fmt.Errorf("cannot read map name: %w", err)
 			}
-			s.nox_xxx_gameSetMapPath_409D70(string(data))
+			s.setCurrentMapFilename_409D70(string(data))
 			if _, err := io.ReadFull(replay.reader, buf[:4]); err != nil {
 				return fmt.Errorf("cannot read version: %w", err)
 			}

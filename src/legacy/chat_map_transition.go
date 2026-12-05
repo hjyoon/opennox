@@ -23,7 +23,7 @@ func Nox_client_xxx_switchChatMap_43B510() {
 	extension := memmap.PtrT[[4]byte](0x587000, 90856)
 	if !noxflags.HasEngine(noxflags.EngineReplayRead) {
 		path, _, _ := strings.Cut(name+string(extension[:]), "\x00")
-		Nox_xxx_gameSetMapPath_409D70(path)
+		SetCurrentMapFilename_409D70(path)
 	}
 	noxflags.UnsetGame(55280)
 	noxflags.SetGame(noxflags.GameModeChat)

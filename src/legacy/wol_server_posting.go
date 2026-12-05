@@ -36,9 +36,9 @@ func prepareWOLServerPosting_43AA70() *byte {
 
 	serverName := record[120:135]
 	clear(serverName)
-	copy(serverName, Nox_xxx_serverOptionsGetServername_40A4C0())
+	copy(serverName, ServerName_40A4C0())
 	mapName := record[111:120]
-	length := copy(mapName[:len(mapName)-1], Nox_xxx_mapGetMapName_409B40())
+	length := copy(mapName[:len(mapName)-1], CurrentMapName_409B40())
 	mapName[length] = 0
 	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
 		stage := uint16(1)
@@ -47,7 +47,7 @@ func prepareWOLServerPosting_43AA70() *byte {
 		}
 		binary.LittleEndian.PutUint16(record[165:], stage)
 	}
-	settings.MaxPlayerCount = byte(Nox_xxx_servGetPlrLimit_409FA0())
+	settings.MaxPlayerCount = byte(ServerPlayerLimit_409FA0())
 	settings.CurrentPlayerCount = byte(GetServer().S().Players.Count())
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		settings.CurrentPlayerCount--

@@ -204,7 +204,7 @@ func (s *serverMapSend) SetMapFile(path string) {
 }
 
 func (s *serverMapSend) ReadMapFile() error {
-	s.mapName = s.s.CurrentMapXxx()
+	s.mapName = s.s.CurrentMapFilename_409B30()
 	s.currentData = nil
 	if s.mapName == "" || s.mapPath == "" {
 		str := s.s.Strings().GetStringInFile("CompressFail", "mapsend.c")

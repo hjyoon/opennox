@@ -11,7 +11,7 @@ import "C"
 //
 //export head_settings_reference_flags_409470
 func head_settings_reference_flags_409470(mask C.uint32_t) C.int {
-	if headSettingsFlags409470(uint32(mask)) {
+	if hasServerSettingsGameFlags_40A5C0(uint32(mask)) {
 		return 1
 	}
 	return 0
@@ -19,5 +19,5 @@ func head_settings_reference_flags_409470(mask C.uint32_t) C.int {
 
 //export head_settings_reference_notify_409470
 func head_settings_reference_notify_409470(v C.int) C.int {
-	return C.int(headSettingsNotify409470(int32(v)))
+	return C.int(sendServerUpdateRatePacket_4D7F10(int32(v)))
 }

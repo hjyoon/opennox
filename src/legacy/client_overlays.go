@@ -130,7 +130,7 @@ func drawClientMapDebugOverlay() int32 {
 	x, y := int32(view.Screen.Min.X)+10, int32(view.Screen.Min.Y)+90
 	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
 	text := memmap.PtrUint16(0x5D4594, 811120)
-	formatBriefingText(text, alloc.InternCString16("%S"), formatValue{text: headSettingsPath409470()})
+	formatBriefingText(text, alloc.InternCString16("%S"), formatValue{text: currentMapFilenamePtr_409B30()})
 	render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y)))
 	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
 	if local == nil {

@@ -4,63 +4,85 @@ import (
 	"runtime"
 	"unsafe"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-// Pointers always originate in a real owner. The packed settings storage is
-// unchanged; the two independent C globals are not memmap shadows or a struct.
-func headSettingsCell409470(base, off uintptr) unsafe.Pointer { return memmap.PtrOff(base, off) }
-func headSettingsDirty409470(v int32) {
-	*(*int32)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360)) = v
+const (
+	currentMapFilenameOffset_84EAC0      = 0x84EAC0 - 0x5D4594 // GAME.EXE 00409B30 returns the full map filename.
+	currentMapNameOffset_85B420          = 0x85B420 - 0x85B3FC // GAME.EXE 00409B40 returns the name without the extension.
+	currentMapFilenameBufferBytes_409D88 = 80                  // GAME.EXE 00409D88 passes 0x50 to the filename copy.
+	currentMapNameBufferBytes_85B420     = 0x85B470 - 0x85B420 // The next registered field starts at 0085B470.
+	mapFilenameExtensionBytes_409DBC     = 4                   // GAME.EXE 00409DBC drops four bytes from the basename.
+
+	serverPlayerLimitOffset_5D531C       = 0x5D531C - 0x5D4594 // GAME.EXE 00409F8E stores the player limit DWORD.
+	gameModeScoreLimitTableOffset_5D5334 = 0x5D5334 - 0x5D4594 // GAME.EXE 0040A02A indexes the WORD table.
+	lastGameSettingsFrameOffset_5D534C   = 0x5D534C - 0x5D4594 // GAME.EXE 0048F2AB rejects older or duplicate frames.
+	serverNameOffset_5D4AC0              = 0x5D4AC0 - 0x5D4594 // GAME.EXE 0040A4C0 returns the server name buffer.
+	serverNameBufferBytes_40A487         = 16                  // GAME.EXE 0040A487 terminates the name at byte 15.
+	sysopPasswordOffset_5D5368           = 0x5D5368 - 0x5D4594 // GAME.EXE 0040A630 returns the UTF-16 password buffer.
+	serverNoRespawnRuleOffset_5D5394     = 0x5D5394 - 0x5D4594 // GAME.EXE 0040A5E4 stores the no-respawn rule DWORD.
+	serverUpdateRateOffset_588278        = 0x588278 - 0x587000 // GAME.EXE 0040A6FD stores the update rate DWORD.
+)
+
+func setServerSettingsDirty_5D5360(dirty int32) {
+	*(*int32)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360)) = dirty
 }
-func headSettingsDirtyGet409470() int32 {
+func serverSettingsDirty_40A680() int32 {
 	return *(*int32)(settingFlagsNativeCell409E40(serverRuleDirtyCell_5D5360))
 }
-func headSettingsPath409470() unsafe.Pointer { return headSettingsCell409470(0x5d4594, 2598188) }
-func headSettingsMap409470() unsafe.Pointer  { return headSettingsCell409470(0x85b3fc, 36) }
-func headSettingsName409470() unsafe.Pointer { return headSettingsCell409470(0x5d4594, 1324) }
-func headSettingsPass409470() unsafe.Pointer { return headSettingsCell409470(0x5d4594, 3540) }
+func currentMapFilenamePtr_409B30() unsafe.Pointer {
+	return memmap.PtrOff(0x5D4594, currentMapFilenameOffset_84EAC0)
+}
+func currentMapNamePtr_409B40() unsafe.Pointer {
+	return memmap.PtrOff(0x85B3FC, currentMapNameOffset_85B420)
+}
+func serverNamePtr_40A4C0() unsafe.Pointer {
+	return memmap.PtrOff(0x5D4594, serverNameOffset_5D4AC0)
+}
+func sysopPasswordPtr_40A630() unsafe.Pointer {
+	return memmap.PtrOff(0x5D4594, sysopPasswordOffset_5D5368)
+}
 
-// This ABI supplies no destination length. As in the old C entry, the caller
-// owns sufficient token storage. EOF leaves the exact partial bytes unclosed.
-// Read's count is deliberately ignored; LastErr is checked immediately after
-// every read, and the previous byte survives whitespace and skipLine calls.
-func headSettingsParse409470(file, out unsafe.Pointer) int32 {
-	var word uint32
-	var current uint32
-	off := uintptr(0)
-	leading := true
+// The caller supplies the token buffer. EOF leaves any partial token without
+// a terminator. GAME.EXE 0040949A checks the file status after each byte, and
+// the previous byte survives whitespace and the comment-line skip.
+func readLegacyTextToken_409470(file, token unsafe.Pointer) int32 {
+	var fileByte uint32
+	var currentByte uint32
+	tokenLength := uintptr(0)
+	atTokenStart := true
 	for {
-		previous := current
-		binfileRead408E40(unsafe.Pointer(&word), 1, 1, file)
+		previousByte := currentByte
+		binfileRead408E40(unsafe.Pointer(&fileByte), 1, 1, file)
 		if binfileLastErr409370(file) == -1 {
-			runtime.KeepAlive(out)
+			runtime.KeepAlive(token)
 			return 0
 		}
-		current = word
-		if isLegacyTokenSpace(byte(word)) {
-			if leading {
+		currentByte = fileByte
+		if isLegacyTokenSpace(byte(fileByte)) {
+			if atTokenStart {
 				continue
 			}
-			*(*byte)(unsafe.Add(out, off)) = 0
+			*(*byte)(unsafe.Add(token, tokenLength)) = 0
 			runtime.KeepAlive(file)
-			runtime.KeepAlive(out)
+			runtime.KeepAlive(token)
 			return 1
 		}
-		leading = false
-		if current != '/' || previous != '/' {
-			*(*byte)(unsafe.Add(out, off)) = byte(current)
-			off++
+		atTokenStart = false
+		if currentByte != '/' || previousByte != '/' {
+			*(*byte)(unsafe.Add(token, tokenLength)) = byte(currentByte)
+			tokenLength++
 		} else {
 			binfileSkipLine409520(file)
-			off = 0
-			current = word
-			leading = true
+			tokenLength = 0
+			currentByte = fileByte
+			atTokenStart = true
 		}
 	}
 }
 
-func headSettingsCStringLen409470(p unsafe.Pointer) uintptr {
+func legacyMapPathCStringLength(p unsafe.Pointer) uintptr {
 	var n uintptr
 	for *(*byte)(unsafe.Add(p, n)) != 0 {
 		n++
@@ -68,7 +90,7 @@ func headSettingsCStringLen409470(p unsafe.Pointer) uintptr {
 	runtime.KeepAlive(p)
 	return n
 }
-func headSettingsStrncpy409470(dst, src unsafe.Pointer, n uintptr) {
+func copyPaddedSettingsCString_406780(dst, src unsafe.Pointer, n uintptr) {
 	ended := false
 	for i := uintptr(0); i < n; i++ {
 		var b byte
@@ -82,110 +104,108 @@ func headSettingsStrncpy409470(dst, src unsafe.Pointer, n uintptr) {
 	runtime.KeepAlive(dst)
 }
 
-func headSettingsSetPath409470(src unsafe.Pointer) unsafe.Pointer {
-	// Native safety policy only: nil is a no-op; a basename shorter than the
-	// four-byte extension becomes empty; oversized basenames are clipped to
-	// 79 bytes before the next registered memmap field at offset 116. The old
-	// normal domain (non-nil, basename length 4..83 inclusive) is unchanged.
-	if src == nil {
+func setCurrentMapFilename_409D70(filename unsafe.Pointer) unsafe.Pointer {
+	// The native entry accepts nil and clamps the extension-stripped name to
+	// fit its buffer, including when the basename has fewer than four bytes.
+	if filename == nil {
 		return nil
 	}
-	dst := headSettingsPath409470()
-	if headSettingsCompare409470(dst, src) == 0 {
-		runtime.KeepAlive(src)
+	storedFilename := currentMapFilenamePtr_409B30()
+	if compareSettingsCStringsIgnoreCase_407B00(storedFilename, filename) == 0 {
+		runtime.KeepAlive(filename)
 		return nil
 	}
-	headSettingsStrncpy409470(dst, src, 80)
-	*(*byte)(unsafe.Add(dst, 79)) = 0
-	var suffix unsafe.Pointer
-	for i := uintptr(0); ; i++ {
-		b := *(*byte)(unsafe.Add(src, i))
-		if b == 0 {
+	copyPaddedSettingsCString_406780(storedFilename, filename, currentMapFilenameBufferBytes_409D88)
+	*(*byte)(unsafe.Add(storedFilename, currentMapFilenameBufferBytes_409D88-1)) = 0
+	var basename unsafe.Pointer
+	for offset := uintptr(0); ; offset++ {
+		pathByte := *(*byte)(unsafe.Add(filename, offset))
+		if pathByte == 0 {
 			break
 		}
-		if b == '\\' {
-			suffix = unsafe.Add(src, i+1)
+		if pathByte == '\\' {
+			basename = unsafe.Add(filename, offset+1)
 		}
 	}
-	if suffix == nil {
-		suffix = dst
+	if basename == nil {
+		basename = storedFilename
 	}
-	n := headSettingsCStringLen409470(suffix)
-	if n >= 4 {
-		n -= 4
+	nameLength := legacyMapPathCStringLength(basename)
+	if nameLength >= mapFilenameExtensionBytes_409DBC {
+		nameLength -= mapFilenameExtensionBytes_409DBC
 	} else {
-		n = 0
+		nameLength = 0
 	}
-	if n > 79 {
-		n = 79
+	if nameLength > currentMapNameBufferBytes_85B420-1 {
+		nameLength = currentMapNameBufferBytes_85B420 - 1
 	}
-	name := headSettingsMap409470()
-	headSettingsStrncpy409470(name, suffix, n)
-	*(*byte)(unsafe.Add(name, n)) = 0
-	headSettingsDirty409470(1)
-	runtime.KeepAlive(src)
-	return name
+	storedMapName := currentMapNamePtr_409B40()
+	copyPaddedSettingsCString_406780(storedMapName, basename, nameLength)
+	*(*byte)(unsafe.Add(storedMapName, nameLength)) = 0
+	setServerSettingsDirty_5D5360(1)
+	runtime.KeepAlive(filename)
+	return storedMapName
 }
 
 func serverRuleFlags_409E60() int32 {
 	return int32(*(*uint32)(settingFlagsNativeCell409E40(serverRuleFlagsCell_5D5330)))
 }
-func headSettingsSetLimit409470(v int32) int32 {
-	p := (*uint32)(headSettingsCell409470(0x5d4594, 3464))
-	if *p != uint32(v) {
-		*p = uint32(v)
-		headSettingsDirty409470(1)
+func setServerPlayerLimit_409F80(limit int32) int32 {
+	storedLimit := memmap.PtrUint32(0x5D4594, serverPlayerLimitOffset_5D531C)
+	if *storedLimit != uint32(limit) {
+		*storedLimit = uint32(limit)
+		setServerSettingsDirty_5D5360(1)
 	}
-	return v
+	return limit
 }
-func headSettingsGetLimit409470() int32 {
-	return int32(*(*uint32)(headSettingsCell409470(0x5d4594, 3464)))
+func serverPlayerLimit_409FA0() int32 {
+	return *memmap.PtrInt32(0x5D4594, serverPlayerLimitOffset_5D531C)
 }
-func GameModeScoreLimit_40A020(value uint16) int {
-	return int(gameModeScoreLimit_40A020(int16(value)))
+func GameModeScoreLimit_40A020(mode uint16) int {
+	return int(gameModeScoreLimit_40A020(int16(mode)))
 }
-func gameModeScoreLimit_40A020(v int16) int16 {
-	index := gameModeRuleIndex_409A70(v)
-	return int16(*(*uint16)(headSettingsCell409470(0x5d4594, uintptr(3488+2*index))))
+func gameModeScoreLimit_40A020(mode int16) int16 {
+	index := gameModeRuleIndex_409A70(mode)
+	return *memmap.PtrInt16(0x5D4594, uintptr(gameModeScoreLimitTableOffset_5D5334+2*index))
 }
-func headSettingsSet3512409470(v int32) {
-	*(*uint32)(headSettingsCell409470(0x5d4594, 3512)) = uint32(v)
+func setLastGameSettingsFrame_40A340(frame int32) {
+	*memmap.PtrUint32(0x5D4594, lastGameSettingsFrameOffset_5D534C) = uint32(frame)
 }
-func headSettingsGet3512409470() int32 {
-	return int32(*(*uint32)(headSettingsCell409470(0x5d4594, 3512)))
+func lastGameSettingsFrame_40A350() int32 {
+	return *memmap.PtrInt32(0x5D4594, lastGameSettingsFrameOffset_5D534C)
 }
 
-func headSettingsSetName409470(src unsafe.Pointer) unsafe.Pointer {
-	dst := headSettingsName409470()
-	if src == nil {
-		*(*byte)(dst) = 0
-		headSettingsDirty409470(1)
+func setServerName_40A440(name unsafe.Pointer) unsafe.Pointer {
+	storedName := serverNamePtr_40A4C0()
+	if name == nil {
+		*(*byte)(storedName) = 0
+		setServerSettingsDirty_5D5360(1)
 		return nil
 	}
-	var tmp [16]byte
-	headSettingsStrncpy409470(unsafe.Pointer(&tmp[0]), src, 15)
-	if headSettingsCompare409470(dst, unsafe.Pointer(&tmp[0])) == 0 {
-		runtime.KeepAlive(src)
+	var boundedName [serverNameBufferBytes_40A487]byte
+	copyPaddedSettingsCString_406780(unsafe.Pointer(&boundedName[0]), name, serverNameBufferBytes_40A487-1)
+	if compareSettingsCStringsIgnoreCase_407B00(storedName, unsafe.Pointer(&boundedName[0])) == 0 {
+		runtime.KeepAlive(name)
 		return nil
 	}
-	headSettingsStrncpy409470(dst, unsafe.Pointer(&tmp[0]), 15)
-	*(*byte)(unsafe.Add(dst, 15)) = 0
-	headSettingsDirty409470(1)
-	runtime.KeepAlive(src)
-	return dst
+	copyPaddedSettingsCString_406780(storedName, unsafe.Pointer(&boundedName[0]), serverNameBufferBytes_40A487-1)
+	*(*byte)(unsafe.Add(storedName, serverNameBufferBytes_40A487-1)) = 0
+	setServerSettingsDirty_5D5360(1)
+	runtime.KeepAlive(name)
+	return storedName
 }
-func headSettingsSetRespawn409470(v int32) int32 {
-	*(*uint32)(headSettingsCell409470(0x5d4594, 3584)) = uint32(v)
-	return v
+func setServerNoRespawnRule_40A5E0(noRespawn int32) int32 {
+	*memmap.PtrUint32(0x5D4594, serverNoRespawnRuleOffset_5D5394) = uint32(noRespawn)
+	return noRespawn
 }
-func headSettingsRespawn409470() int32 {
-	if headSettingsFlags409470(4096) {
+func serverNoRespawnRule_40A5F0() int32 {
+	if hasServerSettingsGameFlags_40A5C0(uint32(noxflags.GameModeQuest)) {
 		return 0
 	}
-	return int32(*(*uint32)(headSettingsCell409470(0x5d4594, 3584)))
+	return *memmap.PtrInt32(0x5D4594, serverNoRespawnRuleOffset_5D5394)
 }
-func headSettingsSetPass409470(src unsafe.Pointer) unsafe.Pointer {
-	dst := headSettingsPass409470()
+func setSysopPassword_40A610(src unsafe.Pointer) unsafe.Pointer {
+	dst := sysopPasswordPtr_40A630()
 	// Public nox_wcscpy ABI has no capacity. Preserve its caller-capacity
 	// contract and forward copy order; do not infer a new struct or widen it.
 	for off := uintptr(0); ; off += 2 {
@@ -199,15 +219,15 @@ func headSettingsSetPass409470(src unsafe.Pointer) unsafe.Pointer {
 	return dst
 }
 func serverUpdateRate_40A6C0() int32 {
-	return int32(*(*uint32)(headSettingsCell409470(0x587000, 4728)))
+	return *memmap.PtrInt32(0x587000, serverUpdateRateOffset_588278)
 }
 func setServerUpdateRate_40A6D0(rate int32) int32 {
-	storedRate := (*uint32)(headSettingsCell409470(0x587000, 4728))
+	storedRate := memmap.PtrUint32(0x587000, serverUpdateRateOffset_588278)
 	result := int32(*storedRate)
 	if uint32(rate) != *storedRate {
 		result = 0
-		if headSettingsFlags409470(0x20000) {
-			result = headSettingsNotify409470(159)
+		if hasServerSettingsGameFlags_40A5C0(uint32(noxflags.GameInitialMapLoaded)) {
+			result = sendServerUpdateRatePacket_4D7F10(159)
 		}
 	}
 	// In particular, callbacks see the OLD rate and their mutation is then

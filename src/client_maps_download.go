@@ -98,7 +98,7 @@ type clientMapDownload struct {
 func (c *clientMapDownload) Init(cl *Client) {
 	c.log = noxlog.WithSystem(cl.Log, "mapsend")
 	c.ndl = maps.NewNativeDownloader(datapath.Maps())
-	c.iface.setMapPath = cl.srv.nox_xxx_gameSetMapPath_409D70
+	c.iface.setMapPath = cl.srv.setCurrentMapFilename_409D70
 	c.iface.sendCancelMap = cl.Nox_xxx_cliSendCancelMap_43CAB0
 	c.iface.sendReceivedMap = cl.Nox_xxx_netMapReceived_43CA80
 }

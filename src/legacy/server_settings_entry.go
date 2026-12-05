@@ -3,50 +3,55 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func Nox_server_gameSettingsUpdated_40A670() { headSettingsDirty409470(1) }
+func MarkServerSettingsDirty_40A670() { setServerSettingsDirty_5D5360(1) }
 
-func Nox_server_gameUnsetMapLoad_40A690() { headSettingsDirty409470(0) }
+func ClearServerSettingsDirty_40A690() { setServerSettingsDirty_5D5360(0) }
 
-func Nox_server_gameDoSwitchMap_40A680() int { return int(headSettingsDirtyGet409470()) }
+func ServerSettingsDirty_40A680() int { return int(serverSettingsDirty_40A680()) }
 
 func ResetInternetGameFlag_43AF50() { SetInternetGameFlag_85B7B0(0) }
 
-func Nox_xxx_gameSetMapPath_409D70(path string) {
-	headSettingsSetPath409470(unsafe.Pointer(alloc.InternCString(path)))
+func SetCurrentMapFilename_409D70(filename string) {
+	setCurrentMapFilename_409D70(unsafe.Pointer(alloc.InternCString(filename)))
 }
 
-func Nox_xxx_mapGetMapName_409B40() string {
-	return alloc.GoString((*byte)(headSettingsMap409470()))
+func CurrentMapFilename_409B30() string {
+	return memmap.String(0x5D4594, currentMapFilenameOffset_84EAC0)
 }
 
-func Nox_xxx_gameSetServername_40A440(name string) {
-	headSettingsSetName409470(unsafe.Pointer(alloc.InternCString(name)))
+func CurrentMapName_409B40() string {
+	return alloc.GoString((*byte)(currentMapNamePtr_409B40()))
 }
 
-func Nox_xxx_serverOptionsGetServername_40A4C0() string {
-	return alloc.GoString((*byte)(headSettingsName409470()))
+func SetServerName_40A440(name string) {
+	setServerName_40A440(unsafe.Pointer(alloc.InternCString(name)))
 }
 
-func Nox_xxx_sysopSetPass_40A610(password string) {
-	headSettingsSetPass409470(unsafe.Pointer(alloc.InternCString16(password)))
+func ServerName_40A4C0() string {
+	return alloc.GoString((*byte)(serverNamePtr_40A4C0()))
 }
 
-func Nox_xxx_sysopGetPass_40A630() string {
-	return alloc.GoString16((*uint16)(headSettingsPass409470()))
+func SetSysopPassword_40A610(password string) {
+	setSysopPassword_40A610(unsafe.Pointer(alloc.InternCString16(password)))
 }
 
-func Nox_xxx_set3512_40A340(value int) { headSettingsSet3512409470(int32(value)) }
+func SysopPassword_40A630() string {
+	return alloc.GoString16((*uint16)(sysopPasswordPtr_40A630()))
+}
 
-func Nox_xxx_servSetPlrLimit_409F80(value int) { headSettingsSetLimit409470(int32(value)) }
+func SetLastGameSettingsFrame_40A340(frame int) { setLastGameSettingsFrame_40A340(int32(frame)) }
 
-func Nox_xxx_servGetPlrLimit_409FA0() int { return int(headSettingsGetLimit409470()) }
+func SetServerPlayerLimit_409F80(limit int) { setServerPlayerLimit_409F80(int32(limit)) }
 
-func Nox_xxx_ruleSetNoRespawn_40A5E0(value int) { headSettingsSetRespawn409470(int32(value)) }
+func ServerPlayerLimit_409FA0() int { return int(serverPlayerLimit_409FA0()) }
 
-func Nox_server_doPlayersAutoRespawn_40A5F0() int { return int(headSettingsRespawn409470()) }
+func SetServerNoRespawnRule_40A5E0(noRespawn int) { setServerNoRespawnRule_40A5E0(int32(noRespawn)) }
+
+func ServerNoRespawnRule_40A5F0() int { return int(serverNoRespawnRule_40A5F0()) }
 
 func ServerRuleFlags_409E60() uint32 { return uint32(serverRuleFlags_409E60()) }
 

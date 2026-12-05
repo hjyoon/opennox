@@ -96,7 +96,7 @@ func consoleSetName(_ context.Context, c *console.Console, args []string) bool {
 				bounded = bounded[:len(bounded)-1]
 			}
 		}
-		legacy.Nox_xxx_gameSetServername_40A440(bounded)
+		legacy.SetServerName_40A440(bounded)
 		consoleMessage(c, "setgamename", name)
 	}
 	return true
@@ -127,7 +127,7 @@ func consoleSetMonsters(_ context.Context, c *console.Console, args []string) bo
 	default:
 		return false
 	}
-	legacy.Nox_server_gameSettingsUpdated_40A670()
+	legacy.MarkServerSettingsDirty_40A670()
 	consoleMessage(c, message, c.Strings().GetStringInFile(strman.ID("cmd_token:"+strings.ToLower(state)), "parsecmd.c"))
 	return true
 }
@@ -168,7 +168,7 @@ func consoleSetSpell(_ context.Context, c *console.Console, args []string) bool 
 	}
 	if sp.Enabled != enabled {
 		noxServer.Spells.Enable(id, enabled)
-		legacy.Nox_server_gameSettingsUpdated_40A670()
+		legacy.MarkServerSettingsDirty_40A670()
 		consoleMessage(c, message, args[0])
 	}
 	return true

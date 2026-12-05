@@ -122,13 +122,13 @@ func TestConsoleDedicatedModeRuntimeGate(t *testing.T) {
 
 func TestConsoleSetNameAndQuotedMacro(t *testing.T) {
 	c, _ := consoleCommandTestConsole(t)
-	oldName := legacy.Nox_xxx_serverOptionsGetServername_40A4C0()
-	t.Cleanup(func() { legacy.Nox_xxx_gameSetServername_40A440(oldName) })
+	oldName := legacy.ServerName_40A4C0()
+	t.Cleanup(func() { legacy.SetServerName_40A440(oldName) })
 	for _, name := range []string{"Red Dragon", "한글 서버", strings.Repeat("한", 10), "abcdefghijklmnop"} {
 		if !consoleCommandTestExec(c, `SET NAME "`+name+`"`) {
 			t.Fatal("name command was rejected")
 		}
-		got := legacy.Nox_xxx_serverOptionsGetServername_40A4C0()
+		got := legacy.ServerName_40A4C0()
 		if !utf8.ValidString(got) || len(got) > 15 || !strings.HasPrefix(name, got) {
 			t.Fatalf("unsafe server name: %q from %q", got, name)
 		}
@@ -137,7 +137,7 @@ func TestConsoleSetNameAndQuotedMacro(t *testing.T) {
 	if !consoleCommandTestExec(c, `BIND f2 SET NAME "Red Dragon"`) || !c.ExecMacros(context.Background(), keybind.KeyByName("F2")) {
 		t.Fatal("quoted macro failed")
 	}
-	if got := legacy.Nox_xxx_serverOptionsGetServername_40A4C0(); got != "Red Dragon" {
+	if got := legacy.ServerName_40A4C0(); got != "Red Dragon" {
 		t.Fatalf("macro lost name quoting: %q", got)
 	}
 	if !consoleCommandTestExec(c, "UNBIND f2") || c.ExecMacros(context.Background(), keybind.KeyByName("F2")) {

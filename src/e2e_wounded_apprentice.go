@@ -41,7 +41,7 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 	sc.addWhen(0, name+" stock fixture", 1200, func() bool {
 		return noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && legacy.MapTransitionPending_74E680() == 0
 	}, func() {
-		if e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) != "wiz01a" {
+		if e2eMapBaseName(legacy.CurrentMapName_409B40()) != "wiz01a" {
 			e2eError(fmt.Errorf("WoundedApprentice requires stock Wiz01a"))
 			return
 		}

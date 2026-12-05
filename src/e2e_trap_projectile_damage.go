@@ -152,7 +152,7 @@ func (f *e2eTrapProjectileFixture) prepare() {
 	clear := func(a, b types.Pointf) bool { return e2eWarriorLaneClear(f.host, a, b) }
 	distance := float32(160)
 	if f.kind == "chapter8-tower" {
-		if !noxflags.HasGame(noxflags.GameModeCoop) || e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) != "wiz08e" {
+		if !noxflags.HasGame(noxflags.GameModeCoop) || e2eMapBaseName(legacy.CurrentMapName_409B40()) != "wiz08e" {
 			e2eError(fmt.Errorf("Tower case requires original solo Wiz08e, not a fabricated gameplay mode"))
 			return
 		}

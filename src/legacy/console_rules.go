@@ -82,7 +82,7 @@ func toggleConsoleInfo435F60() int32 {
 }
 
 func ConsoleShowMem(_, _ int, _ func(int) *uint16) bool {
-	headSettingsPath409470()
+	currentMapFilenamePtr_409B30()
 	memDumpNative413E30()
 	return true
 }
@@ -142,13 +142,13 @@ func ConsoleSetLessons(_, count int, token func(int) *uint16) bool {
 
 func setGameModeScoreLimit_409FB0(mode int16, limit uint16) {
 	index := gameModeRuleIndex_409A70(mode)
-	cell := memmap.PtrUint16(0x5D4594, 3488+2*uintptr(index))
+	cell := memmap.PtrUint16(0x5D4594, gameModeScoreLimitTableOffset_5D5334+2*uintptr(index))
 	if *cell == limit {
 		return
 	}
 	limit = min(999, limit)
 	*cell = limit
-	Nox_server_gameSettingsUpdated_40A670()
+	MarkServerSettingsDirty_40A670()
 	if Nox_client_isConnected() {
 		format := loadLocalizedString("parsecmd.c:lessonsset", `C:\NoxPost\src\Common\System\settings.c`)
 		centerConsoleNumber(format, int32(limit))
@@ -174,7 +174,7 @@ func setConsoleEquipmentRule(token *uint16, bit int32, label string) bool {
 	default:
 		return false
 	}
-	Nox_server_gameSettingsUpdated_40A670()
+	MarkServerSettingsDirty_40A670()
 	value := consoleCommandString(state)
 	format := consoleCommandString(label)
 	printConsoleCommand(format, formatValue{text: unsafe.Pointer(value)})
@@ -196,10 +196,10 @@ func ConsoleSetPlayers(_, count int, token func(int) *uint16) bool {
 	var limit int
 	if text := token(2); text != nil {
 		limit = min(999, max(0, int(int32(consoleCommandDecimal(text)))))
-		if Nox_xxx_servGetPlrLimit_409FA0() == limit {
+		if ServerPlayerLimit_409FA0() == limit {
 			return true
 		}
-		Nox_xxx_servSetPlrLimit_409F80(limit)
+		SetServerPlayerLimit_409F80(limit)
 		if accessListRefreshUI416720 != nil {
 			accessListRefreshUI416720()
 		}

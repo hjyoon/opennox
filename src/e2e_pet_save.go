@@ -92,7 +92,7 @@ func (sc *e2eScenario) CaptureCampaignPetSave(name string) {
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {
 			world[obj] = true
 		}
-		snap := e2eCampaignPetSnapshot{Version: 1, Map: e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40())}
+		snap := e2eCampaignPetSnapshot{Version: 1, Map: e2eMapBaseName(legacy.CurrentMapName_409B40())}
 		for _, pet := range e2eTransitionPets.pets {
 			if !world[pet.object] || pet.object.HealthData == nil {
 				e2eError(fmt.Errorf("campaign pet snapshot: %s is no longer live", pet.typeID))
@@ -172,7 +172,7 @@ func (sc *e2eScenario) AssertCampaignPetsReloaded(name string) {
 			}
 			records = append(records, e2ePetSaveRecord(pet))
 		}
-		if err := snap.compare(legacy.Nox_xxx_mapGetMapName_409B40(), records); err != nil {
+		if err := snap.compare(legacy.CurrentMapName_409B40(), records); err != nil {
 			e2eError(err)
 			return
 		}

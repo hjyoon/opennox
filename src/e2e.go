@@ -487,7 +487,7 @@ func (sc *e2eScenario) AssertNativeExitSaveLocation(name string) {
 		}
 		exit := e2eExitWithDestination()
 		if exit == nil {
-			e2eError(fmt.Errorf("exit save location: map %q has no loaded exit with a destination", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("exit save location: map %q has no loaded exit with a destination", legacy.CurrentMapName_409B40()))
 			return
 		}
 		before := make(map[*server.Object]struct{})
@@ -511,7 +511,7 @@ func (sc *e2eScenario) AssertNativeExitSaveLocation(name string) {
 					e2eError(fmt.Errorf("exit save location: got pos=%v script=%d, want pos=%v script=%d", obj.PosVec, obj.ScriptIDVal, want, player.ScriptIDVal))
 					return
 				}
-				e2eLog.Printf("EXIT SAVE LOCATION: map=%q exit=%p collide=%p saved=%p destination=%v pointers=native", legacy.Nox_xxx_mapGetMapName_409B40(), exit, exit.CollideData, obj, want)
+				e2eLog.Printf("EXIT SAVE LOCATION: map=%q exit=%p collide=%p saved=%p destination=%v pointers=native", legacy.CurrentMapName_409B40(), exit, exit.CollideData, obj, want)
 				return
 			}
 		}
@@ -680,7 +680,7 @@ func (sc *e2eScenario) SwitchMap(mapName, name string) {
 		if filepath.Ext(fileName) == "" {
 			fileName += ".map"
 		}
-		e2eLog.Printf("MAP SWITCH: current=%q requested=%q", legacy.Nox_xxx_mapGetMapName_409B40(), fileName)
+		e2eLog.Printf("MAP SWITCH: current=%q requested=%q", legacy.CurrentMapName_409B40(), fileName)
 		noxServer.SwitchMap(fileName)
 	})
 }
@@ -689,12 +689,12 @@ func (sc *e2eScenario) WaitMap(mapName, name string) {
 	want := e2eMapBaseName(mapName)
 	sc.addWhen(0, name, 2400, func() bool {
 		return legacy.MapTransitionPending_74E680() == 0 &&
-			e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) == want &&
+			e2eMapBaseName(legacy.CurrentMapName_409B40()) == want &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, func() {
 		player := noxServer.Players.HostUnit()
 		e2eLog.Printf("MAP READY: map=%q frame=%d player=%p drawable=%p pos=(%.3f,%.3f)",
-			legacy.Nox_xxx_mapGetMapName_409B40(), noxServer.Frame(), player,
+			legacy.CurrentMapName_409B40(), noxServer.Frame(), player,
 			noxClient.ClientPlayerUnit(), player.PosVec.X, player.PosVec.Y)
 	})
 }
@@ -743,7 +743,7 @@ func (sc *e2eScenario) CallNoxScriptFunction(function, name string) {
 		}
 		_, index := noxServer.S().NoxScriptVM.FuncByName(function)
 		if index < 0 {
-			e2eError(fmt.Errorf("NoxScript function %q not found on map %q", function, legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("NoxScript function %q not found on map %q", function, legacy.CurrentMapName_409B40()))
 			return
 		}
 		player := noxServer.Players.HostUnit()
@@ -751,7 +751,7 @@ func (sc *e2eScenario) CallNoxScriptFunction(function, name string) {
 			e2eError(fmt.Errorf("NoxScript function %q failed: %w", function, err))
 			return
 		}
-		e2eLog.Printf("NOXSCRIPT FUNCTION: map=%q function=%q frame=%d", legacy.Nox_xxx_mapGetMapName_409B40(), function, noxServer.Frame())
+		e2eLog.Printf("NOXSCRIPT FUNCTION: map=%q function=%q frame=%d", legacy.CurrentMapName_409B40(), function, noxServer.Frame())
 	})
 }
 
@@ -779,7 +779,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 	}
 
 	sc.addWhen(0, name+" inspect map event", 1200, func() bool {
-		return e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) == "con02a" &&
+		return e2eMapBaseName(legacy.CurrentMapName_409B40()) == "con02a" &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil &&
 			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
@@ -1048,7 +1048,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 	}
 
 	sc.addWhen(0, name+" inspect map event", 1200, func() bool {
-		return e2eMapBaseName(legacy.Nox_xxx_mapGetMapName_409B40()) == "con02a" &&
+		return e2eMapBaseName(legacy.CurrentMapName_409B40()) == "con02a" &&
 			noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil &&
 			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
@@ -1281,7 +1281,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
 			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
-		if got := strings.ToLower(legacy.Nox_xxx_mapGetMapName_409B40()); got != "war01a" {
+		if got := strings.ToLower(legacy.CurrentMapName_409B40()); got != "war01a" {
 			e2eError(fmt.Errorf("War01a setpiece simulation is on map %q", got))
 			return
 		}
@@ -1480,7 +1480,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 			noxServer.Players.HostUnit() != nil && legacy.FirstActiveMapPolygon_4210A0() != nil &&
 			legacy.MapTransitionPending_74E680() == 0
 	}, func() {
-		if got := strings.ToLower(legacy.Nox_xxx_mapGetMapName_409B40()); got != "con01a" {
+		if got := strings.ToLower(legacy.CurrentMapName_409B40()); got != "con01a" {
 			e2eError(fmt.Errorf("Con01a bear setpiece simulation is on map %q", got))
 			return
 		}
@@ -1851,12 +1851,12 @@ func (sc *e2eScenario) AssertDoorXferLoaded(name string) {
 			}
 		}
 		if count == 0 {
-			e2eError(fmt.Errorf("map %q contains no object bound to DoorXfer", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q contains no object bound to DoorXfer", legacy.CurrentMapName_409B40()))
 			return
 		}
 		update := sample.UpdateDataDoor()
 		e2eLog.Printf("DOOR XFER LOADED: map=%q count=%d callback=%p object=%p update=%p direction=%d/%d/%d fractional=%d tile=(%d,%d) pointers=native",
-			legacy.Nox_xxx_mapGetMapName_409B40(), count, xfer, sample, sample.UpdateData,
+			legacy.CurrentMapName_409B40(), count, xfer, sample, sample.UpdateData,
 			update.CurrentDirection, update.TargetDirection, update.SyncedDirection, update.FractionalDir,
 			update.TileX, update.TileY)
 	})
@@ -1910,12 +1910,12 @@ func (sc *e2eScenario) AssertTriggerXferLoaded(name string) {
 			}
 		}
 		if count == 0 {
-			e2eError(fmt.Errorf("map %q contains no object bound to TriggerXfer", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q contains no object bound to TriggerXfer", legacy.CurrentMapName_409B40()))
 			return
 		}
 		update := sample.UpdateDataTrigger()
 		e2eLog.Printf("TRIGGER XFER LOADED: map=%q count=%d scripts=%d callback=%p object=%p update=%p script=%p size=(%.3f,%.3f) flags=%#x state=%d/%d class=%#x/%#x team=%d/%d colors=%v pointers=native",
-			legacy.Nox_xxx_mapGetMapName_409B40(), count, scriptDataCount, xfer, sample, sample.UpdateData, sample.ExtendedMapData,
+			legacy.CurrentMapName_409B40(), count, scriptDataCount, xfer, sample, sample.UpdateData, sample.ExtendedMapData,
 			sample.Shape.Box.W, sample.Shape.Box.H, update.Flags, update.State, update.SavedStateByte,
 			update.ClassInclude, update.ClassExclude, update.TeamInclude, update.TeamExclude, update.Colors)
 	})
@@ -1961,16 +1961,16 @@ func (sc *e2eScenario) AssertHoleXferLoaded(name string) {
 			}
 		}
 		if count == 0 {
-			e2eError(fmt.Errorf("map %q contains no object bound to HoleXfer", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q contains no object bound to HoleXfer", legacy.CurrentMapName_409B40()))
 			return
 		}
 		if destinationCount == 0 {
-			e2eError(fmt.Errorf("map %q HoleXfer objects contain no destination payload", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q HoleXfer objects contain no destination payload", legacy.CurrentMapName_409B40()))
 			return
 		}
 		data := (*server.HoleCollideData)(sample.CollideData)
 		e2eLog.Printf("HOLE XFER LOADED: map=%q count=%d destinations=%d scripts=%d callback=%p object=%p collide=%p script=%p callback_data=%#x/%d destination=(%d,%d) extent=%d netcode=%d reserved=%d activated=%#x pointers=native",
-			legacy.Nox_xxx_mapGetMapName_409B40(), count, destinationCount, scriptDataCount, xfer, sample, sample.CollideData, sample.ExtendedMapData,
+			legacy.CurrentMapName_409B40(), count, destinationCount, scriptDataCount, xfer, sample, sample.CollideData, sample.ExtendedMapData,
 			data.Script.Flags, data.Script.Func, data.DestinationX, data.DestinationY,
 			data.DestinationExtent, data.DestinationNetCode, data.Reserved22, data.Activated)
 	})
@@ -2026,16 +2026,16 @@ func (sc *e2eScenario) AssertTransporterXferLoaded(name string) {
 			}
 		}
 		if count == 0 {
-			e2eError(fmt.Errorf("map %q contains no object bound to TransporterXfer", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q contains no object bound to TransporterXfer", legacy.CurrentMapName_409B40()))
 			return
 		}
 		if linkedCount == 0 {
-			e2eError(fmt.Errorf("map %q TransporterXfer objects contain no native target links", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q TransporterXfer objects contain no native target links", legacy.CurrentMapName_409B40()))
 			return
 		}
 		data := sample.UpdateDataTransporter()
 		e2eLog.Printf("TRANSPORTER XFER LOADED: map=%q count=%d linked=%d callback=%p object=%p update=%p target=%p target_pe32=%#x extent=%d pointers=native",
-			legacy.Nox_xxx_mapGetMapName_409B40(), count, linkedCount, xfer, sample, sample.UpdateData, sampleTarget,
+			legacy.CurrentMapName_409B40(), count, linkedCount, xfer, sample, sample.UpdateData, sampleTarget,
 			data.TargetPE32, data.TargetExtent)
 	})
 }
@@ -2109,17 +2109,17 @@ func (sc *e2eScenario) AssertElevatorXferLoaded(name string) {
 			}
 		}
 		if count == 0 {
-			e2eError(fmt.Errorf("map %q contains no object bound to ElevatorXfer", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q contains no object bound to ElevatorXfer", legacy.CurrentMapName_409B40()))
 			return
 		}
 		if linkedCount == 0 {
-			e2eError(fmt.Errorf("map %q ElevatorXfer objects contain no native shaft links", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q ElevatorXfer objects contain no native shaft links", legacy.CurrentMapName_409B40()))
 			return
 		}
 		data := sample.UpdateDataElevator()
 		shaftData := sampleShaft.UpdateDataElevatorShaft()
 		e2eLog.Printf("ELEVATOR XFER LOADED: map=%q count=%d linked=%d callback=%p shaft_callback=%p elevator=%p update=%p shaft=%p shaft_update=%p link_pe32=%#x shaft_link_pe32=%#x extent=%d pointers=native",
-			legacy.Nox_xxx_mapGetMapName_409B40(), count, linkedCount, xfer, shaftXfer, sample, sample.UpdateData,
+			legacy.CurrentMapName_409B40(), count, linkedCount, xfer, shaftXfer, sample, sample.UpdateData,
 			sampleShaft, sampleShaft.UpdateData, data.ShaftPointerPE32, shaftData.ElevatorPointerPE32, data.ShaftExtent)
 	})
 }
@@ -2499,7 +2499,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 		player := noxServer.Players.HostUnit()
 		pos, ok := e2eFindLavaTile()
 		if !ok {
-			e2eError(fmt.Errorf("map %q contains no tile index 6", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q contains no tile index 6", legacy.CurrentMapName_409B40()))
 			return
 		}
 		if player.Damage == nil {
@@ -2529,7 +2529,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 			tileName = tiles[6].Name()
 		}
 		e2eLog.Printf("LAVA CONTACT ARMED: map=%q tile=6/%q pos=(%.3f,%.3f) player=%p update=%p collide=%p damage=%p health=%d/%d frame=%d flags=%#x->%#x buffs=%#x active=%d queue=%#x->%#x pending=%d tiles=%d/%d",
-			legacy.Nox_xxx_mapGetMapName_409B40(), tileName, pos.X, pos.Y, player, player.Update, player.Collide, player.Damage,
+			legacy.CurrentMapName_409B40(), tileName, pos.X, pos.Y, player, player.Update, player.Collide, player.Damage,
 			player.HealthData.Cur, player.HealthData.Max, e2e.lavaFrameBefore, uint32(flagsBefore), uint32(player.ObjFlags),
 			player.Buffs, player.IsUpdatable, queuedBefore, player.CollisionQueueFlags, legacy.PendingCollisionHeadWord_833EB0(),
 			legacy.Nox_xxx_tileNFromPoint_411160(player.PosVec), legacy.Nox_xxx_tileNFromPoint_411160(player.NewPos))
@@ -5680,7 +5680,7 @@ func (sc *e2eScenario) PlaceGroundItemOnLava(name string) {
 		item := e2e.groundItem
 		pos, ok := e2eFindLavaTile()
 		if !ok {
-			e2eError(fmt.Errorf("map %q contains no tile index 6", legacy.Nox_xxx_mapGetMapName_409B40()))
+			e2eError(fmt.Errorf("map %q contains no tile index 6", legacy.CurrentMapName_409B40()))
 			return
 		}
 		if item.Damage == nil {
@@ -8480,7 +8480,7 @@ func (sc *e2eScenario) ClickChapterBriefing(name string) {
 		// exercising in-game dialogs; releasing the autosave pause alone
 		// leaves the briefing intercepting all subsequent button clicks.
 		pos := briefing.GlobalPos().Add(briefing.Size().Div(2))
-		e2eLog.Printf("CHAPTER BRIEFING CLICK: point=%v map=%q", pos, legacy.Nox_xxx_mapGetMapName_409B40())
+		e2eLog.Printf("CHAPTER BRIEFING CLICK: point=%v map=%q", pos, legacy.CurrentMapName_409B40())
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos, Relative: false})
 	})
 	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
@@ -8488,7 +8488,7 @@ func (sc *e2eScenario) ClickChapterBriefing(name string) {
 	sc.addWhen(0, name+" wait for release", 1200, func() bool {
 		return briefing != nil && noxClient.GUI.Captured() != briefing && legacy.BriefingActive_450560() == 0
 	}, func() {
-		e2eLog.Printf("CHAPTER BRIEFING CLOSED: map=%q frame=%d", legacy.Nox_xxx_mapGetMapName_409B40(), noxServer.Frame())
+		e2eLog.Printf("CHAPTER BRIEFING CLOSED: map=%q frame=%d", legacy.CurrentMapName_409B40(), noxServer.Frame())
 	})
 }
 

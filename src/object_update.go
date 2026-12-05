@@ -252,7 +252,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 					}
 				}
 			}
-			if legacy.Nox_server_doPlayersAutoRespawn_40A5F0() == 0 {
+			if legacy.ServerNoRespawnRule_40A5F0() == 0 {
 				return runMovement, movedThisTick, false
 			}
 			legacy.Nox_xxx_playerRespawn_4F7EF0(unit)

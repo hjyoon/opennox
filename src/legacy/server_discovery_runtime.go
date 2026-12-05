@@ -26,13 +26,13 @@ func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
 	if WOLServerRecordReady_43AF30() == 0 || SoloQuestSelectionWord_4D6F30() != 0 {
 		return nil
 	}
-	maxPlayers := headSettingsGetLimit409470()
+	maxPlayers := serverPlayerLimit_409FA0()
 	players := GetServer().S().Players.Count()
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		maxPlayers--
 		players--
 	}
-	name := GoStringP(headSettingsName409470())
+	name := GoStringP(serverNamePtr_40A4C0())
 	flags := uint32(noxflags.GetGame())
 	var stage uint16
 	if *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
@@ -40,7 +40,7 @@ func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
 		stage = uint16(Nox_game_getQuestStage_4E3CC0())
 	}
 	video := byte(Sub_43BE50_get_video_mode_id())
-	mapName := GoStringP(headSettingsMap409470())
+	mapName := GoStringP(currentMapNamePtr_409B40())
 	return newServerDiscoveryInfo554040(settings, game, byte(players), byte(maxPlayers),
 		name, mapName, flags, stage, video, token)
 }

@@ -184,7 +184,7 @@ func (s *Server) nox_server_questMapNextLevel() {
 	legacy.RecalculateQuestDifficulty_4E3D50()
 	legacy.ApplyQuestDifficultyScaling_4E3DD0()
 	legacy.PrepareQuestRewardContainers_4F1F20()
-	name := s.nox_server_currentMapGetFilename_409B30()
+	name := legacy.CurrentMapFilename_409B30()
 	questLog.Printf("loading map: %q", name)
 	legacy.RecordQuestMapUse_4D10F0(name)
 	legacy.SetQuestWarpEnabled_4D7520(1)

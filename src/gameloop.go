@@ -537,7 +537,7 @@ mainloop:
 }
 
 func (s *Server) mainloopInit() {
-	*memmap.PtrUint32(0x5D4594, 816400) = s.SecToFrames(60)
+	*memmap.PtrUint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4) = s.SecToFrames(60)
 }
 
 func (s *Server) mainloopPre(readyOnly bool) {
@@ -559,7 +559,7 @@ func (s *Server) MainLoop() error {
 	noxflags.SetEngine(noxflags.EngineAdmin)
 	noxflags.UnsetEngine(noxflags.EngineGodMode)
 	s.initDedicatedHostQuest(isServerQuest)
-	s.nox_xxx_gameSetMapPath_409D70("so_beach.map")
+	s.setCurrentMapFilename_409D70("so_beach.map")
 	setVersionCode(NOX_CLIENT_VERS_CODE)
 	// RunServerArgs bypasses the menu/startServer path. Initialize the same
 	// balance, class stats, abilities and monster data before accepting players.
@@ -856,7 +856,7 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 		*legacy.ImportantRecipientMaskPtr_85B404() |= 0x80000000
 	}
 	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
-	legacy.Nox_xxx_set3512_40A340(0)
+	legacy.SetLastGameSettingsFrame_40A340(0)
 	noxSetUseMapFrame(0)
 
 	if err := conn.DialWait(10*time.Second, func() {
@@ -986,26 +986,28 @@ func CONNECT_RESULT_OK() error {
 	return nil
 }
 
-func mainloopMaybeSwitchMapXXX() {
+const nextServerRulesPublishFrameOffset_69BAA4 = 0x69BAA4 - 0x5D4594 // GAME.EXE 0043E446 schedules the next rules publish.
+
+func publishPendingServerSettings_43E3B5() {
 	if menuShellActive_69B5B0 != 0 {
 		return
 	}
 	if !noxflags.HasGame(noxflags.GameOnline) {
 		return
 	}
-	if legacy.Nox_server_gameDoSwitchMap_40A680() != 0 {
+	if legacy.ServerSettingsDirty_40A680() != 0 {
 		legacy.Nox_xxx_netGameSettings_4DEF00()
-		legacy.Nox_server_gameUnsetMapLoad_40A690()
+		legacy.ClearServerSettingsDirty_40A690()
 	} else if legacy.ServerOptionsDirty_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
 		if legacy.ServerOptionsOpen_459DA0() != 0 {
 			legacy.PublishChangedServerGUISettings_4DF020()
 		}
 		legacy.SetServerOptionsDirty_459D50(0)
 	}
-	if noxServer.Frame() >= memmap.Uint32(0x5D4594, 816400) {
+	if noxServer.Frame() >= memmap.Uint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4) {
 		legacy.RefreshGameSettings_4161E0()
 		legacy.PublishUpdatedWOLRules_416690()
-		*memmap.PtrUint32(0x5D4594, 816400) = noxServer.Frame() + noxServer.SecToFrames(60)
+		*memmap.PtrUint32(0x5D4594, nextServerRulesPublishFrameOffset_69BAA4) = noxServer.Frame() + noxServer.SecToFrames(60)
 	}
 }
 
@@ -1054,7 +1056,7 @@ func setupClientSession_437190() {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		legacy.ResetImportantPacketQueue_4E4DE0()
 	}
-	noxServer.nox_xxx_mapLoad_40A380()
+	noxServer.resetLocalGameSettings_40A380()
 	clientSetServerHost("")
 	freeIncomingTransferBuffer_446580(1)
 	legacy.ReleaseClientSequenceQueue_48D760()
@@ -1127,19 +1129,21 @@ func setRankView(mode int) {
 	}
 }
 
-func (s *Server) nox_xxx_mapLoad_40A380() {
-	legacy.Nox_xxx_set3512_40A340(0)
+const localGameResetFilenameOffset_5D53AC = 0x5D53AC - 0x5D4594 // GAME.EXE 0040A38E passes the filename used during reset.
+
+func (s *Server) resetLocalGameSettings_40A380() {
+	legacy.SetLastGameSettingsFrame_40A340(0)
 	noxSetUseMapFrame(0)
-	name := memmap.String(0x5D4594, 3608)
-	s.nox_xxx_gameSetMapPath_409D70(name)
+	filename := memmap.String(0x5D4594, localGameResetFilenameOffset_5D53AC)
+	s.setCurrentMapFilename_409D70(filename)
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
 	noxflags.UnsetGame(noxflags.GameLobbySession | noxflags.GameRoundEnded | noxflags.GameModeMask | noxflags.GameInitialMapLoaded) // TODO
-	legacy.Nox_server_gameSettingsUpdated_40A670()
+	legacy.MarkServerSettingsDirty_40A670()
 }
 
-func (s *Server) nox_xxx_gameSetMapPath_409D70(path string) {
-	log.Printf("set map path: %q", path)
-	legacy.Nox_xxx_gameSetMapPath_409D70(path)
+func (s *Server) setCurrentMapFilename_409D70(filename string) {
+	log.Printf("set map path: %q", filename)
+	legacy.SetCurrentMapFilename_409D70(filename)
 }
 
 func (c *Client) finishMapDownload() int {
@@ -1162,7 +1166,7 @@ func (c *Client) finishMapDownload() int {
 		legacy.SetWorldDrawSuppressed_85B7C4(1)
 		c.r.FadeClearScreen(true, color.Black)
 	}
-	fname := remoteMapFilename(noxServer.nox_server_currentMapGetFilename_409B30())
+	fname := remoteMapFilename(legacy.CurrentMapFilename_409B30())
 	path := remoteMapPath(fname)
 	crc := currentMapCRC_409B00()
 	var err error
@@ -1238,7 +1242,7 @@ func changeClientMap_43DEB0() error {
 		if useSoloSaveMap_751F48 {
 			mapName = getSoloSaveMapPath_4DB260()
 		} else {
-			mapName = c.srv.nox_server_currentMapGetFilename_409B30()
+			mapName = legacy.CurrentMapFilename_409B30()
 		}
 		gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapName)
 		expectedCRC := currentMapCRC_409B00()

@@ -28,10 +28,10 @@ func clientSettingsRecord(index byte) []byte {
 func clientGameSettingsPacket(data []byte) {
 	legacyWords.clientGameSettingsChanged_6F9814 = 0
 	frame := binary.LittleEndian.Uint32(data[1:5])
-	if uint32(headSettingsGet3512409470()) >= frame {
+	if uint32(lastGameSettingsFrame_40A350()) >= frame {
 		return
 	}
-	headSettingsSet3512409470(int32(frame))
+	setLastGameSettingsFrame_40A340(int32(frame))
 	hadCTF := noxflags.HasGame(noxflags.GameModeCTF)
 	hadQuest := noxflags.HasGame(noxflags.GameModeQuest)
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -41,7 +41,7 @@ func clientGameSettingsPacket(data []byte) {
 	noxflags.SetGame(noxflags.GameFlag(binary.LittleEndian.Uint32(data[9:13])))
 	replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[13:17])))
 	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[5:9]))
-	headSettingsSetLimit409470(int32(data[17]))
+	setServerPlayerLimit_409F80(int32(data[17]))
 
 	settings := clientSettingsRecord(0)
 	if int(int8(settings[56])) != int(data[19]) || binary.LittleEndian.Uint16(settings[54:56]) != uint16(data[18]) {
@@ -51,7 +51,7 @@ func clientGameSettingsPacket(data []byte) {
 	settings[56] = data[19]
 	if int8(data[9]) >= 0 {
 		copy(settings[52:54], data[9:11])
-		alloc.StrCopy(settings[:server.SettingsMapNameSize], Nox_xxx_mapGetMapName_409B40())
+		alloc.StrCopy(settings[:server.SettingsMapNameSize], CurrentMapName_409B40())
 	}
 	if !noxflags.HasGame(noxflags.GameModeCTF) {
 		hideCTFHUD455C10()

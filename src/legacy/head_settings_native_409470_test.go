@@ -56,7 +56,7 @@ func headSettingsSetup409470(t *testing.T) headSettingsState409470 {
 			b[j] = byte(0xa0 + i)
 		}
 	}
-	for _, p := range []unsafe.Pointer{headSettingsPath409470(), headSettingsMap409470(), headSettingsName409470(), headSettingsPass409470()} {
+	for _, p := range []unsafe.Pointer{currentMapFilenamePtr_409B30(), currentMapNamePtr_409B40(), serverNamePtr_40A4C0(), sysopPasswordPtr_40A630()} {
 		*(*byte)(p) = 0
 	}
 	for i := 0; i < 6; i++ {
@@ -129,7 +129,7 @@ func TestHeadSettings21ActualCABIAndCurrentCReference(t *testing.T) {
 	for _, x := range []struct {
 		entry uint32
 		p     unsafe.Pointer
-	}{{0x409b30, headSettingsPath409470()}, {0x409b40, headSettingsMap409470()}, {0x40a4c0, headSettingsName409470()}, {0x40a630, headSettingsPass409470()}} {
+	}{{0x409b30, currentMapFilenamePtr_409B30()}, {0x409b40, currentMapNamePtr_409B40()}, {0x40a4c0, serverNamePtr_40A4C0()}, {0x40a630, sysopPasswordPtr_40A630()}} {
 		got := cfixture.HeadSettingsPointer(false, x.entry, nil)
 		if got != x.p || got != cfixture.HeadSettingsPointer(true, x.entry, nil) {
 			t.Fatalf("getter%x native alias", x.entry)
@@ -172,9 +172,9 @@ func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {
 			if tc.entry != 0x40a610 {
 				// Stored path/server name compare uses the truncated live string.
 				// Valid short unchanged names must return nil and preserve dirty.
-				headSettingsDirty409470(0x12345678)
+				setServerSettingsDirty_5D5360(0x12345678)
 				if tc.entry == 0x40a440 || len(tc.value) <= 79 {
-					if got := cfixture.HeadSettingsPointer(false, tc.entry, p); got != nil || headSettingsDirtyGet409470() != 0x12345678 {
+					if got := cfixture.HeadSettingsPointer(false, tc.entry, p); got != nil || serverSettingsDirty_40A680() != 0x12345678 {
 						t.Fatal("unchanged string rewrote state")
 					}
 				}
@@ -183,7 +183,7 @@ func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {
 	}
 	// Nil server-name policy is OLD behavior: clear byte0 only, dirty=1.
 	headSettingsRestore409470(initial)
-	name := unsafe.Slice((*byte)(headSettingsName409470()), 16)
+	name := unsafe.Slice((*byte)(serverNamePtr_40A4C0()), 16)
 	for i := range name {
 		name[i] = 0x6f
 	}
@@ -192,7 +192,7 @@ func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {
 		t.Fatal("nil name return")
 	}
 	before[0] = 0
-	if !bytes.Equal(name, before) || headSettingsDirtyGet409470() != 1 {
+	if !bytes.Equal(name, before) || serverSettingsDirty_40A680() != 1 {
 		t.Fatal("nil name byte-only side effect")
 	}
 	// Native-only safety domain: never run the old undefined huge strncpy.
@@ -203,14 +203,14 @@ func TestHeadSettingsStringsCurrentCAndNativePolicy(t *testing.T) {
 		p := headSettingsString409470(t, s, false)
 		guard := [4]byte(retiredColor)
 		cyan := Get_nox_color_cyan_2649820()
-		if cfixture.HeadSettingsPointer(false, 0x409d70, p) != headSettingsMap409470() {
+		if cfixture.HeadSettingsPointer(false, 0x409d70, p) != currentMapNamePtr_409B40() {
 			t.Fatal("native policy result")
 		}
 		n := 0
 		if len(s) > 8 {
 			n = 79
 		}
-		if *(*byte)(unsafe.Add(headSettingsMap409470(), n)) != 0 || [4]byte(retiredColor) != guard || Get_nox_color_cyan_2649820() != cyan {
+		if *(*byte)(unsafe.Add(currentMapNamePtr_409B40(), n)) != 0 || [4]byte(retiredColor) != guard || Get_nox_color_cyan_2649820() != cyan {
 			t.Fatal("native basename policy boundary")
 		}
 	}
@@ -252,7 +252,7 @@ func TestHeadSettingsRateServiceOrderingAndObserverReentry(t *testing.T) {
 		}
 		func() {
 			defer headSettingsObserve409470(outer)()
-			headSettingsSetRespawn409470(-99)
+			setServerNoRespawnRule_40A5E0(-99)
 			if got := cfixture.HeadSettingsWord(ref, 0x40a6d0, -2147483648); got != 0xfffffff9 {
 				t.Fatalf("notify return%x", got)
 			}
@@ -392,7 +392,7 @@ func TestHeadSettingsDWORDNeighborsAndCaseInsensitiveNoChange(t *testing.T) {
 	}{{0x409d70, "maps\\War01a.map", "MAPS\\war01A.MAP"}, {0x40a440, "ServerOne", "sERVERoNE"}, {0x40a440, "123456789012345A", "123456789012345B"}} {
 		p := headSettingsString409470(t, tc.first, false)
 		cfixture.HeadSettingsPointer(false, tc.entry, p)
-		headSettingsDirty409470(0x76543210)
+		setServerSettingsDirty_5D5360(0x76543210)
 		snapshot := headSettingsSnapshot409470()
 		q := headSettingsString409470(t, tc.second, false)
 		if cfixture.HeadSettingsPointer(false, tc.entry, q) != nil || !reflect.DeepEqual(snapshot, headSettingsSnapshot409470()) {

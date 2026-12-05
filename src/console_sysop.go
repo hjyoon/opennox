@@ -22,7 +22,7 @@ func consoleSetSysop(_ context.Context, c *console.Console, args []string) bool 
 		c.Print(console.ColorRed, "Sysop password must fit in 9 UTF-16 units without NUL characters.")
 		return true
 	}
-	legacy.Nox_xxx_sysopSetPass_40A610(password)
+	legacy.SetSysopPassword_40A610(password)
 	consoleMessage(c, "sysoppasswordset")
 	return true
 }

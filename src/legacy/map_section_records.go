@@ -44,8 +44,8 @@ func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error 
 		return mapWriteGroups505C30(cf, s.MapGroups.GetFirstMapGroup())
 	}
 	hooks := mapGroupReadHooks505C30{}
-	if s.CurrentMapXxx != nil {
-		hooks.currentMap = s.CurrentMapXxx()
+	if s.CurrentMapFilename_409B30 != nil {
+		hooks.currentMap = s.CurrentMapFilename_409B30()
 	}
 	hooks.skip = memmap.Uint32(0x5D4594, 739992)&4 != 0
 	if noxflags.HasGame(noxflags.GameMapGeneration) {

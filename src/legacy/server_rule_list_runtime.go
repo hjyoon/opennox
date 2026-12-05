@@ -207,7 +207,7 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 	switch id {
 	case 10173:
 		name := encodeRuleListFilename(title, 191592)
-		game2ServerApply459AA0(unsafe.Pointer(settings))
+		readServerGUISettings_459AA0(unsafe.Pointer(settings))
 		saveMapRuleFile_57AAA0(name, settings, nil)
 		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
 	case 10174:
@@ -237,7 +237,7 @@ func saveServerRuleListEntry(s *ruleListControls) {
 		return
 	}
 	name := encodeRuleListFilename(title, 191640)
-	game2ServerApply459AA0(unsafe.Pointer(settings))
+	readServerGUISettings_459AA0(unsafe.Pointer(settings))
 	saveMapRuleFile_57AAA0(name, settings, nil)
 	if data := (*gui.ScrollListBoxData)(s.list.WidgetData); data != nil {
 		for i := range int(data.ItemCount) {

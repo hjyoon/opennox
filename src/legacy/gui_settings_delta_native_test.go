@@ -21,7 +21,7 @@ func TestGUISettingsDeltaNative4DF020(t *testing.T) {
 	clear(last)
 	settings := &server.Settings2{GameFlags: 0x400, ScoreLimit: 25, TimeLimitMinutes: 2, NewGame: 1}
 	copy(settings.MapAndServerName[:], "estate")
-	if got := reportGUISettingsIfChanged4DF020(settings, -1); got != 0 {
+	if got := publishServerGUISettingsDelta_4DF020(settings, -1); got != 0 {
 		t.Fatalf("changed settings returned %d", got)
 	}
 	want := []byte{0xb1, 1}
@@ -32,7 +32,7 @@ func TestGUISettingsDeltaNative4DF020(t *testing.T) {
 	if importantPacketNextC(packet) != nil || !bytes.Equal(last, wire) {
 		t.Fatal("settings report included the host or failed to update its snapshot")
 	}
-	if got := reportGUISettingsIfChanged4DF020(settings, -1); got != -1 {
+	if got := publishServerGUISettingsDelta_4DF020(settings, -1); got != -1 {
 		t.Fatalf("same settings returned %d", got)
 	}
 	if same, _ := importantNativeListC(); same != packet {

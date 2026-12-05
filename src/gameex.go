@@ -374,8 +374,8 @@ func handleGameExOptionsEvent_100024A0(_ *gui.Window, ev gui.WindowEvent) gui.Wi
 			destroyGameExWindow()
 		case 1938:
 			if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
-				legacy.Sub_4BDFD0()
-				legacy.Get_dword_5d4594_1316972().SetPos(image.Point{X: 200, Y: 100})
+				legacy.OpenServerPerformanceOptions_4BDFD0()
+				legacy.ServerPerformanceWindow_715E00().SetPos(image.Point{X: 200, Y: 100})
 			}
 		case 1521:
 			if legacy.GameExFlags_98085A()&legacy.GameExGreatSwordWalkingBlock != 0 {

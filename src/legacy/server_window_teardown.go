@@ -105,7 +105,7 @@ func closeServerOptionsWindow_4597E0(save bool) *intrusiveListNode425760 {
 		destroyClientWindow(root)
 		serverWindows.options = nil
 		clearServerRosterWindows(false)
-		closeServerPerformanceWindow()
+		CloseServerPerformanceOptions_4BE610()
 		serverOptionChildren.playersTab = nil
 		clearServerAccessWindows(0)
 		serverOptionChildren.accessTab = nil

@@ -88,7 +88,7 @@ func finishServerOptionApply_459150() int8 {
 
 func applyServerOptionsFromWindow() {
 	record := cliGamedataNative416590(1)
-	game2ServerApply459AA0(record)
+	readServerGUISettings_459AA0(record)
 	copyGameSettingsRecord_4165F0(1, 0)
 	count := int(uint8(GetServer().S().Teams.Count()))
 	root := serverWindows.options

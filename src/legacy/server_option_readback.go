@@ -50,9 +50,11 @@ func readServerOptionDecimal(text *uint16) int64 {
 	return value
 }
 
-func Sub_459AA0(settings *server.Settings2) { game2ServerApply459AA0(unsafe.Pointer(settings)) }
+func ReadServerGUISettings_459AA0(settings *server.Settings2) {
+	readServerGUISettings_459AA0(unsafe.Pointer(settings))
+}
 
-func game2ServerApply459AA0(output unsafe.Pointer) int32 {
+func readServerGUISettings_459AA0(output unsafe.Pointer) int32 {
 	narrow, free := alloc.Make([]byte{}, 100)
 	defer free()
 	name := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionsNameEntry_6D3D84, gui.EventEntryGetData, 0, 0)))
@@ -91,26 +93,26 @@ func game2ServerApply459AA0(output unsafe.Pointer) int32 {
 	return 0
 }
 
-func Sub_4DF020() { applyServerGUISettings() }
+func PublishChangedServerGUISettings_4DF020() { publishChangedServerGUISettings_4DF020() }
 
-func applyServerGUISettings() int32 {
+func publishChangedServerGUISettings_4DF020() int32 {
 	// Empty GUI fields preserve the values in the live settings.
 	settings := *(*server.Settings2)(cliGamedataNative416590(1))
-	status := game2ServerApply459AA0(unsafe.Pointer(&settings))
-	return reportGUISettingsIfChanged4DF020(&settings, status)
+	status := readServerGUISettings_459AA0(unsafe.Pointer(&settings))
+	return publishServerGUISettingsDelta_4DF020(&settings, status)
 }
 
-func reportGUISettingsIfChanged4DF020(settings *server.Settings2, status int32) int32 {
-	const wireSize = 58
-	wire := unsafe.Slice((*byte)(unsafe.Pointer(settings)), wireSize)
-	last := memmap.Slice(0x5D4594, 1563214)[:wireSize]
+func publishServerGUISettingsDelta_4DF020(settings *server.Settings2, status int32) int32 {
+	const lastPublishedServerGUISettingsOffset_751FE2 = 1563214 // Compared at 004DF042.
+	wire := unsafe.Slice((*byte)(unsafe.Pointer(settings)), serverGUISettingsWireSize)
+	last := memmap.Slice(0x5D4594, lastPublishedServerGUISettingsOffset_751FE2)[:serverGUISettingsWireSize]
 	if bytes.Equal(wire, last) {
 		return status
 	}
 	world := GetServer().S()
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
 		if player.Index() != server.HostPlayerIndex {
-			Nox_xxx_netGuiGameSettings_4DD9B0(1, settings, player.Index())
+			SendServerGUISettings_4DD9B0(1, settings, player.Index())
 		}
 	}
 	copy(last, wire)

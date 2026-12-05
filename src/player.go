@@ -378,12 +378,12 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	if playerIndex != server.HostPlayerIndex {
 		if useStoredJoinSettings_459D70() {
 			storedSettings := getSettings2ByInd(1)
-			legacy.Nox_xxx_netGuiGameSettings_4DD9B0(1, storedSettings, pl.Index())
+			legacy.SendServerGUISettings_4DD9B0(1, storedSettings, pl.Index())
 		} else {
 			settingsSnapshot, freeSettingsSnapshot := alloc.New(server.Settings2{})
 			defer freeSettingsSnapshot()
-			legacy.Sub_459AA0(settingsSnapshot)
-			legacy.Nox_xxx_netGuiGameSettings_4DD9B0(1, settingsSnapshot, pl.Index())
+			legacy.ReadServerGUISettings_459AA0(settingsSnapshot)
+			legacy.SendServerGUISettings_4DD9B0(1, settingsSnapshot, pl.Index())
 		}
 	}
 	if noxflags.HasGame(noxflags.GameFlag15 | noxflags.GameFlag16) {

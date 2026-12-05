@@ -5352,8 +5352,8 @@ func (sc *e2eScenario) AssertPolygons(name string) {
 }
 
 func e2eCleanupAdvancedServerOptions() {
-	if legacy.Get_dword_5d4594_1316972() != nil {
-		legacy.Sub_4BE610()
+	if legacy.ServerPerformanceWindow_715E00() != nil {
+		legacy.CloseServerPerformanceOptions_4BE610()
 	}
 	if e2e.advancedServerSaved {
 		*getServerSettings() = e2e.advancedServerSettings
@@ -5364,7 +5364,7 @@ func e2eCleanupAdvancedServerOptions() {
 
 func (sc *e2eScenario) ArmAdvancedServerOptions(name string) {
 	sc.add(0, name, func() {
-		if root := legacy.Get_dword_5d4594_1316972(); root != nil {
+		if root := legacy.ServerPerformanceWindow_715E00(); root != nil {
 			e2eError(fmt.Errorf("advanced server options window is already open: %p", root))
 			return
 		}
@@ -5376,8 +5376,8 @@ func (sc *e2eScenario) ArmAdvancedServerOptions(name string) {
 		binary.LittleEndian.PutUint32(settings.LatencyCompensationMode[:], 2)
 		binary.LittleEndian.PutUint32(settings.LatencyCompensationDelay[:], 123)
 
-		legacy.Sub_4BDFD0()
-		root := legacy.Get_dword_5d4594_1316972()
+		legacy.OpenServerPerformanceOptions_4BDFD0()
+		root := legacy.ServerPerformanceWindow_715E00()
 		fail := func(err error) {
 			e2eCleanupAdvancedServerOptions()
 			e2eError(err)
@@ -5412,7 +5412,7 @@ func (sc *e2eScenario) AssertAdvancedServerOptionsAndCleanup(name string) {
 		return e2e.advancedServerRoot != nil && noxServer.Frame() >= e2e.advancedServerFrame+4
 	}, func() {
 		defer e2eCleanupAdvancedServerOptions()
-		root := legacy.Get_dword_5d4594_1316972()
+		root := legacy.ServerPerformanceWindow_715E00()
 		if root == nil || root != e2e.advancedServerRoot || root.GetFlags().IsHidden() {
 			e2eError(fmt.Errorf("advanced server options root changed after rendering: got=%p want=%p flags=%v",
 				root, e2e.advancedServerRoot, func() gui.StatusFlags {

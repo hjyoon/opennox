@@ -2,13 +2,11 @@ package legacy
 
 import "github.com/opennox/opennox/v1/client/gui"
 
-var serverPerformanceWindow *gui.Window
+var serverPerformanceWindow *gui.Window // PE32 00715E00. Published by 004BE01F.
 
-func Get_dword_5d4594_1316972() *gui.Window { return serverPerformanceWindow }
+func ServerPerformanceWindow_715E00() *gui.Window { return serverPerformanceWindow }
 
-func Sub_4BE610() { closeServerPerformanceWindow() }
-
-func closeServerPerformanceWindow() {
+func CloseServerPerformanceOptions_4BE610() {
 	if root := serverPerformanceWindow; root != nil {
 		root.StackPop()
 		destroyClientWindow(root)
@@ -22,5 +20,5 @@ func closeServerGeneralWindow() {
 		destroyClientWindow(serverGeneralWindow)
 	}
 	serverGeneralWindow = nil
-	closeServerPerformanceWindow()
+	CloseServerPerformanceOptions_4BE610()
 }

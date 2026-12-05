@@ -219,7 +219,7 @@ func nox_xxx_playerInitColors_461460(pl *nox_playerInfo) {
 
 //export nox_xxx_netGuiGameSettings_4DD9B0
 func nox_xxx_netGuiGameSettings_4DD9B0(code C.char, settings C.nox_important_payload_t, index C.int) C.int {
-	return C.int(sendGUISettings(byte(code), unsafe.Pointer(settings), int32(index)))
+	return C.int(sendServerGUISettings_4DD9B0(byte(code), unsafe.Pointer(settings), int32(index)))
 }
 
 //export nox_xxx_netNewPlayerMakePacket_4DDA90

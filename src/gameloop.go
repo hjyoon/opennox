@@ -998,7 +998,7 @@ func mainloopMaybeSwitchMapXXX() {
 		legacy.Nox_server_gameUnsetMapLoad_40A690()
 	} else if legacy.ServerOptionsDirty_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
 		if legacy.ServerOptionsOpen_459DA0() != 0 {
-			legacy.Sub_4DF020()
+			legacy.PublishChangedServerGUISettings_4DF020()
 		}
 		legacy.SetServerOptionsDirty_459D50(0)
 	}

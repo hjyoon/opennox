@@ -11,10 +11,10 @@ import (
 )
 
 const (
-	advancedPerfDrawMode  = 58
-	advancedPerfLockMode  = 62
-	advancedPerfRateMode  = 66
-	advancedPerfRateValue = 70
+	advancedPerfDrawMode  = 58 // PE32 +0x3A. Read at 004BE147.
+	advancedPerfLockMode  = 62 // PE32 +0x3E. Read at 004BE16B.
+	advancedPerfRateMode  = 66 // PE32 +0x42. Read at 004BE1B9.
+	advancedPerfRateValue = 70 // PE32 +0x46. Read at 004BE194.
 )
 
 var serverPerformanceProcC, serverPerformanceClickC unsafe.Pointer
@@ -23,9 +23,9 @@ func performanceRecord(ptr unsafe.Pointer) []byte {
 	return unsafe.Slice((*byte)(ptr), advancedPerfRateValue+4)
 }
 
-func Sub_4BDFD0() { openServerPerformance() }
+func OpenServerPerformanceOptions_4BDFD0() { openServerPerformanceOptions_4BDFD0() }
 
-func openServerPerformance() int32 {
+func openServerPerformanceOptions_4BDFD0() int32 {
 	settings := serverSettingsAddress_416640()
 	language := int(GetServer().S().Strings().Lang())
 	render := GetClient().R2()
@@ -157,7 +157,7 @@ func handleServerPerformanceEvent(event int32, first, second uintptr) int32 {
 		binary.LittleEndian.PutUint32(settings[advancedPerfRateMode:], uint32(id-2106))
 		setLatencyCompensationReportPendingNative_40A6A0(1)
 	case 2130:
-		closeServerPerformanceWindow()
+		CloseServerPerformanceOptions_4BE610()
 	}
 	return 1
 }

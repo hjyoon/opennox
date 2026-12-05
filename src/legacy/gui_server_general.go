@@ -214,7 +214,7 @@ func handleServerGeneral(event int, pointer unsafe.Pointer, arg uintptr) int {
 				list.Capture(true)
 			}
 		case 10319:
-			openServerPerformance()
+			openServerPerformanceOptions_4BDFD0()
 		}
 		return 0
 	}

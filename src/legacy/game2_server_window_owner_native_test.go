@@ -136,7 +136,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 	for _, route := range []struct {
 		name  string
 		apply func(unsafe.Pointer) int32
-	}{{"Go", game2ServerApply459AA0}, {"C", cfixture.Game2ServerApply459AA0}} {
+	}{{"Go", readServerGUISettings_459AA0}, {"C", cfixture.Game2ServerApply459AA0}} {
 		t.Run(route.name, func(t *testing.T) {
 			for _, tc := range []struct {
 				name    string

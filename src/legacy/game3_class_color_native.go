@@ -221,8 +221,10 @@ func sub_4AB340(win *C.nox_window, event, keyCode, _ C.int) C.int {
 	return C.int(handleDisconnectKey_4AB340(asWindow(win), int32(event), int32(keyCode)))
 }
 
+// GAME.EXE 004AB390 dispatches the disconnect dialog by event and sender ID.
+//
 //export sub_4AB390
-func sub_4AB390(_ *C.nox_window, event C.int, sender *C.nox_window, _ C.int) C.int {
+func sub_4AB390(dialog *C.nox_window, event C.int, sender *C.nox_window, eventData C.int) C.int {
 	return C.int(handleDisconnectDialog_4AB390(int32(event), asWindow(sender)))
 }
 

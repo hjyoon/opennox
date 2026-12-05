@@ -277,7 +277,7 @@ func mapgenHallPointsFixture(kind int32, linked bool) (points [3][2]float32, wor
 		return [3][2]float32{}, words, 0
 	}
 	for i, point := range output {
-		points[i] = [2]float32{float32(point.x), float32(point.y)}
+		points[i] = [2]float32{float32(point.field_0), float32(point.field_4)}
 	}
 	return
 }

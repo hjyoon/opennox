@@ -90,7 +90,10 @@ func nox_xxx_crypt_426D40() {
 	cryptfile.Global().SectionEnd()
 }
 
+// GAME.EXE 0041A3E2 passes the player unit and PE32 player info to this
+// PAD_DATA transfer. 0041C200 uses the current crypt stream for the padding.
+//
 //export sub_41C200
-func sub_41C200(_ unsafe.Pointer, _ int32) int32 {
+func sub_41C200(playerUnit unsafe.Pointer, playerInfoPE32 int32) int32 {
 	return int32(cryptfile.Global().ReadWriteAlign())
 }

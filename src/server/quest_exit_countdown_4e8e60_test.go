@@ -25,15 +25,15 @@ type questExitTestObject4E8E60 struct {
 }
 
 type questExitTestState4E8E60 struct {
-	events         []string
-	balance        float64
-	timerActive    int32
-	remaining      int32
-	first          *questExitTestObject4E8E60
-	stopResult     int32
-	countdown      int32
-	sendResult     int32
-	mutateExitLoad func(*questExitTestUpdate4E8E60)
+	events            []string
+	balance           float64
+	matchTimerEnabled int32
+	remaining         int32
+	first             *questExitTestObject4E8E60
+	stopResult        int32
+	countdown         int32
+	sendResult        int32
+	mutateExitLoad    func(*questExitTestUpdate4E8E60)
 }
 
 func (s *questExitTestState4E8E60) event(format string, args ...any) {
@@ -58,11 +58,11 @@ func (s *questExitTestState4E8E60) hooks() questExitCountdownHooks4E8E60[
 			s.event("round:%08x", math.Float32bits(value))
 			return questExitRound4E8E60(value)
 		},
-		timerActive: func() int32 {
+		matchTimerEnabled: func() int32 {
 			s.event("timer-active")
-			return s.timerActive
+			return s.matchTimerEnabled
 		},
-		timerRemainingMillis: func() int32 {
+		matchTimerRemainingMillis: func() int32 {
 			s.event("timer-remaining")
 			return s.remaining
 		},
@@ -93,15 +93,15 @@ func (s *questExitTestState4E8E60) hooks() questExitCountdownHooks4E8E60[
 			}
 			return update.exit
 		},
-		stopTimer: func(value int32) int32 {
+		setMatchTimerEnabled: func(value int32) int32 {
 			s.event("stop:%d", value)
 			return s.stopResult
 		},
-		countdownStarted: func() int32 {
+		countdownOverrideActive: func() int32 {
 			s.event("countdown")
 			return s.countdown
 		},
-		startCountdown: func(seconds int32, id string) {
+		startCountdownOverride: func(seconds int32, id string) {
 			s.event("start:%d:%s", seconds, id)
 		},
 		sendGauntlet: func(recipient int32) int32 {
@@ -138,7 +138,7 @@ func TestQuestExitCountdown4E8E60EmptyStopsAfterBalanceAndTimerRead(t *testing.T
 func TestQuestExitCountdown4E8E60ActiveTimerUsesSignedTruncation(t *testing.T) {
 	unit := questExitTestUnit4E8E60("inactive", 0, true)
 	state := &questExitTestState4E8E60{
-		balance: 7.5, timerActive: -1, remaining: -1999, first: unit, stopResult: -73,
+		balance: 7.5, matchTimerEnabled: -1, remaining: -1999, first: unit, stopResult: -73,
 	}
 	if got := questExitCountdown4E8E60(state.hooks()); got != -73 {
 		t.Fatalf("result = %d, want -73", got)
@@ -155,7 +155,7 @@ func TestQuestExitCountdown4E8E60ActiveTimerUsesSignedTruncation(t *testing.T) {
 func TestQuestExitCountdown4E8E60ActiveTimerStartsTruncatedNegativeSecond(t *testing.T) {
 	unit := questExitTestUnit4E8E60("player", 1, false)
 	state := &questExitTestState4E8E60{
-		balance: 7.5, timerActive: 2, remaining: -1999, first: unit, sendResult: 81,
+		balance: 7.5, matchTimerEnabled: 2, remaining: -1999, first: unit, sendResult: 81,
 	}
 	if got := questExitCountdown4E8E60(state.hooks()); got != 81 {
 		t.Fatalf("result = %d, want 81", got)

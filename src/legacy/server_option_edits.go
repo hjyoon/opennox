@@ -88,7 +88,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		win.Hide()
 		win.Capture(false)
 		settings.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(settings.GameFlags)))
-		settings.TimeLimitMinutes = gameModeTimeLimit_40A180(int16(settings.GameFlags))
+		settings.TimeLimitMinutes = gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags))
 		applyServerOptionLimits(settings)
 		SetServerOptionsDirty_459D50(1)
 		if noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest) {

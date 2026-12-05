@@ -36,18 +36,18 @@ func playerNeedStatus4174F0[P any](hooks playerNeedStatusHooks4174F0[P]) int32 {
 }
 
 type playerUnsetStatusHooks417530[P any] struct {
-	loadMaskArg    func() uint32
-	loadPlayerArg  func() P
-	loadFlags      func(P) uint32
-	storeFlags     func(P, uint32)
-	gameFlag       func(uint32) int32
-	anyPlayers     func() int32
-	timerStatus    func() int32
-	gameFlagsValue func() uint32
-	modeEnabled    func(int16) uint8
-	startTimer     func()
-	setTimerStatus func(int32) int32
-	reportStatus   func(P) int32
+	loadMaskArg              func() uint32
+	loadPlayerArg            func() P
+	loadFlags                func(P) uint32
+	storeFlags               func(P, uint32)
+	gameFlag                 func(uint32) int32
+	anyPlayers               func() int32
+	matchTimerEnabled        func() int32
+	gameFlagsValue           func() uint32
+	gameModeTimeLimitMinutes func(int16) uint8
+	resetMatchTimerDeadline  func()
+	setMatchTimerEnabled     func(int32) int32
+	reportStatus             func(P) int32
 }
 
 // playerUnsetStatus417530 preserves GAME.EXE 00417530. Unlike the setter it
@@ -69,12 +69,12 @@ func playerUnsetStatus417530[P any](hooks playerUnsetStatusHooks417530[P]) int32
 		if result == 0 {
 			result = hooks.anyPlayers()
 			if result != 0 {
-				result = hooks.timerStatus()
+				result = hooks.matchTimerEnabled()
 				if result == 0 {
 					gameFlags := hooks.gameFlagsValue()
-					if hooks.modeEnabled(int16(uint16(gameFlags))) != 0 {
-						hooks.startTimer()
-						result = hooks.setTimerStatus(1)
+					if hooks.gameModeTimeLimitMinutes(int16(uint16(gameFlags))) != 0 {
+						hooks.resetMatchTimerDeadline()
+						result = hooks.setMatchTimerEnabled(1)
 					}
 				}
 			}

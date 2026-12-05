@@ -12,12 +12,13 @@ import (
 )
 
 const (
-	clientRankFirstWindow        = 1090052
-	playerRankLabelOffset_6DE7C8 = 1090100
-	clientRankTimerOffset        = 1090108
-	clientRankLimitOffset        = 1090112
-	clientRankLastWindow         = clientRankLimitOffset
-	clientRankTransparent        = 0x80000000
+	clientRankFirstWindow                = 1090052
+	playerRankLabelOffset_6DE7C8         = 1090100
+	rankTimeRemainingWindowOffset_6DE7D0 = 0x6DE7D0 - 0x5D4594 // GAME.EXE 0046FCB7 loads the timer label.
+	rankTimeRemainingTextOffset_6DD038   = 0x6DD038 - 0x5D4594 // 0046FD28 selects the formatted text buffer.
+	clientRankLimitOffset                = 1090112
+	clientRankLastWindow                 = clientRankLimitOffset
+	clientRankTransparent                = 0x80000000
 )
 
 var (
@@ -118,7 +119,7 @@ func newClientRankWindow() *gui.Window {
 	}{
 		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank", 1772},
 		{clientRankLimitOffset, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
-		{clientRankTimerOffset, 3 * height, uint32(memmap.Uint32(0x85B3FC, 940)), "WindowDir:Empty", 1790},
+		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, uint32(memmap.Uint32(0x85B3FC, 940)), "WindowDir:Empty", 1790},
 		{1090104, 0, uint32(worldWordStorage.clientHighlightColor_853BAC), "TeamPlayerRank", 1798},
 	}
 	for _, label := range labels {
@@ -166,29 +167,31 @@ func clientRankMeasureColumns() *[5]int32 {
 	return columns
 }
 
-func clientRankUpdateTimer() byte {
-	win := clientRankWindow(clientRankTimerOffset)
+// GAME.EXE 0046FC50 (PE32 file offset 0x6FC50) refreshes the rank window timer label.
+func updateRankTimeRemaining_46FC50() byte {
+	win := clientRankWindow(rankTimeRemainingWindowOffset_6DE7D0)
 	if win == nil {
 		return 0
 	}
-	if matchTimerStateNative_40A220() == 0 || !clientRankTimerMode() {
+	if matchTimerEnabledNative_40A220() == 0 || !rankTimeRemainingApplicable() {
 		return byte(clientRankHideLabel(win))
 	}
-	if !clientRankTimerMode() {
+	if !rankTimeRemainingApplicable() {
 		return 0
 	}
 	if win.GetFlags().IsHidden() {
 		win.Show()
 	}
-	remaining := matchTimerRemainingMillisNative_40A230()
+	remainingMillis := matchTimerRemainingMillisNative_40A230()
+	minutes, seconds := remainingMillis/60_000, remainingMillis%60_000/1_000
 	format := alloc.GoString16(clientRankLocalized("TimeRemaining", 352))
-	buffer := memmap.PtrT[[32]uint16](0x5D4594, 1084068)
-	alloc.StrCopyZero16(buffer[:], fmt.Sprintf(format, remaining/60000, remaining%60000/1000))
-	return byte(clientRankSetText(win, (*uint16)(&buffer[0])))
+	textBuffer := memmap.PtrT[[32]uint16](0x5D4594, rankTimeRemainingTextOffset_6DD038)
+	alloc.StrCopyZero16(textBuffer[:], fmt.Sprintf(format, minutes, seconds))
+	return byte(clientRankSetText(win, &textBuffer[0]))
 }
 
-func clientRankTimerMode() bool {
-	return !noxflags.HasGame(noxflags.GameHost) || GetServer().MatchCountdownActive_5D539C() || gameModeTimeLimit_40A180(int16(noxflags.GetGame())) != 0
+func rankTimeRemainingApplicable() bool {
+	return !noxflags.HasGame(noxflags.GameHost) || GetServer().MatchCountdownOverrideActive_40A300() || gameModeTimeLimitMinutes_40A180(int16(noxflags.GetGame())) != 0
 }
 
 func clientRankUpdateLimit() int32 {

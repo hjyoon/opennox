@@ -44,7 +44,7 @@ func clientRankDraw(win *gui.Window, draw *gui.WindowData) int32 {
 		refreshClientRankRows_46DCC0()
 		clientRankDirty = 0
 		clientRankFillDisplay(int(clientRankViewMode), limit)
-		clientRankUpdateTimer()
+		updateRankTimeRemaining_46FC50()
 		clientRankUpdateLimit()
 	}
 	if int32(clientRankHighlightRow) >= 0 {

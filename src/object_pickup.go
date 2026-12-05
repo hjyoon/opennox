@@ -143,7 +143,7 @@ func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 		}
 		legacy.SetEliminationDeathStatusReported_40AA30(1)
 	}
-	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.MatchCountdownActive_5D539C() || legacy.EliminationGraceElapsed_40AA00() == 0 {
+	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.MatchCountdownOverrideActive_40A300() || legacy.EliminationGraceElapsed_40AA00() == 0 {
 		return
 	}
 
@@ -167,7 +167,7 @@ func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 
 func (s *Server) startEliminationCountdown4D8D40() {
 	seconds := server.EliminationCountdownSeconds(s.Balance.Float("SuddenDeathCountdown"))
-	s.ServStartCountdown(seconds, "Settings.c:SuddenDeathImminent")
+	s.StartMatchCountdownOverride_40A2A0(seconds, "Settings.c:SuddenDeathImminent")
 }
 
 // PlayerIncrementElimDeath4D8D40 exposes the native-pointer service to the

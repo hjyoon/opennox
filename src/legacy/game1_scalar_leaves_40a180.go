@@ -12,13 +12,15 @@ const (
 	latencyCompensationReportPendingOffset_5D5398 = 3588 // GAME.EXE 0x40A6A4 stores the pending report word.
 )
 
-func gameModeTimeLimit_40A180(value int16) uint8 {
-	index := gameModeRuleIndex_409A70(value)
-	return *(*uint8)(memmap.PtrOff(0x5D4594, 3500+uintptr(index)))
+// GAME.EXE 0040A180 (PE32 file offset 0xA180) loads the mode's time-limit minute byte.
+func gameModeTimeLimitMinutes_40A180(modeFlags int16) uint8 {
+	modeRuleIndex := gameModeRuleIndex_409A70(modeFlags)
+	return memmap.Uint8(0x5D4594, GameModeTimeLimitMinutesOffset_5D5340+uintptr(modeRuleIndex))
 }
 
-func matchTimerStateNative_40A220() int32 {
-	return int32(*(*uint32)(memmap.PtrOff(0x587000, MatchTimerStateOffset_588234)))
+// GAME.EXE 0040A220 (PE32 file offset 0xA220) returns the raw timer enabled word.
+func matchTimerEnabledNative_40A220() int32 {
+	return memmap.Int32(0x587000, MatchTimerEnabledOffset_588234)
 }
 
 func setDefaultServerPort_40A3C0(value uint32) uint32 {

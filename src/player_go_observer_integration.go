@@ -47,7 +47,7 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		},
 		hasMatchOpponents: legacy.HasMatchOpponents_40A8A0,
 		resetMatchTimer: func() {
-			legacy.SetMatchTimerState_40A1F0(0)
+			legacy.SetMatchTimerEnabled_40A1F0(0)
 		},
 		resetPlayerScores: func() {
 			legacy.ResetPlayerScores_416E50(1)

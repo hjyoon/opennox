@@ -13,28 +13,28 @@ import (
 // Only external service boundaries are replaceable. Object fields and wire
 // widths below always use the actual native layouts and original DWORDs.
 type worldPlayerRuntime40A830 struct {
-	PlayerFirst       func() *server.Player
-	PlayerNext        func(*server.Player) *server.Player
-	UnitFirst         func() *server.Object
-	UnitNext          func(*server.Object) *server.Object
-	TeamFirst         func() *server.Team
-	TeamNext          func(*server.Team) *server.Team
-	TeamContains      func(*server.ObjectTeam, server.TeamID) bool
-	EngineNoRendering func() bool
-	GameplayTeams     func() bool
-	GameFlag          func(uint32) uint32
-	GameFlags         func() uint32
-	TimerStatus       func() int32
-	TimerMode         func(int16) byte
-	TimerStart        func()
-	TimerSet          func(int32) int32
-	Send              func(int32, []byte) int32
-	ReportPlayerScore func(*server.Object)
-	Minimap           func(mark bool, index byte, object *server.Object, flags uint32)
-	WallCreate        func(int32, int32) *server.Wall
-	WallAttach        func(*server.Wall, *server.Object) unsafe.Pointer
-	ArmorDefinition   func(uint16) *server.Modifier
-	CompareNames      func(*uint16, *uint16) int32
+	PlayerFirst              func() *server.Player
+	PlayerNext               func(*server.Player) *server.Player
+	UnitFirst                func() *server.Object
+	UnitNext                 func(*server.Object) *server.Object
+	TeamFirst                func() *server.Team
+	TeamNext                 func(*server.Team) *server.Team
+	TeamContains             func(*server.ObjectTeam, server.TeamID) bool
+	EngineNoRendering        func() bool
+	GameplayTeams            func() bool
+	GameFlag                 func(uint32) uint32
+	GameFlags                func() uint32
+	MatchTimerEnabled        func() int32
+	GameModeTimeLimitMinutes func(int16) byte
+	ResetMatchTimerDeadline  func()
+	SetMatchTimerEnabled     func(int32) int32
+	Send                     func(int32, []byte) int32
+	ReportPlayerScore        func(*server.Object)
+	Minimap                  func(mark bool, index byte, object *server.Object, flags uint32)
+	WallCreate               func(int32, int32) *server.Wall
+	WallAttach               func(*server.Wall, *server.Object) unsafe.Pointer
+	ArmorDefinition          func(uint16) *server.Modifier
+	CompareNames             func(*uint16, *uint16) int32
 }
 
 type worldPlayerRuntimeFrame40A830 struct {
@@ -218,13 +218,13 @@ func playerUnsetNative417530(player *server.Player, mask uint32) byte {
 			if result == 0 {
 				result = uint32(hasMatchOpponentsNative40A8A0())
 				if result != 0 {
-					result = uint32(r.TimerStatus())
+					result = uint32(r.MatchTimerEnabled())
 					if result == 0 {
-						mode := r.TimerMode(int16(uint16(r.GameFlags())))
+						mode := r.GameModeTimeLimitMinutes(int16(uint16(r.GameFlags())))
 						result = result&0xffffff00 | uint32(mode)
 						if mode != 0 {
-							r.TimerStart()
-							result = result&0xffffff00 | uint32(byte(r.TimerSet(1)))
+							r.ResetMatchTimerDeadline()
+							result = result&0xffffff00 | uint32(byte(r.SetMatchTimerEnabled(1)))
 						}
 					}
 				}

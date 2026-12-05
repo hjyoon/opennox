@@ -6,51 +6,59 @@ import (
 	"testing"
 )
 
-func matchLimitBaseHooks5096F0(events *[]string) matchLimitStateHooks5096F0[int, int, int] {
-	return matchLimitStateHooks5096F0[int, int, int]{
-		limitExpired: func() int32 { return 1 },
+// Immediate masks passed by the original 005096F0 branches.
+const (
+	originalQuestModeMask           = 0x1000
+	originalTeamWinnerModeMask      = 0x60
+	originalHighScoreWinnerModeMask = 0x110
+	originalLowScoreWinnerModeMask  = 0x400
+)
+
+func matchTimerExpiryTestHooks5096F0(events *[]string) matchTimerExpiryHooks5096F0[int, int, int] {
+	return matchTimerExpiryHooks5096F0[int, int, int]{
+		timerExpired: func() int32 { return 1 },
 		hasGameFlags: func(mask uint32) bool {
 			*events = append(*events, fmt.Sprintf("flags:%x", mask))
 			return false
 		},
-		switchToNextMap: func() { *events = append(*events, "switch") },
-		printAutoExit:   func() { *events = append(*events, "print") },
-		firstPlayer:     func() int { return 0 },
-		nextPlayer:      func(int) int { return 0 },
-		loadUpdate:      func(unit int) int { return unit + 10 },
-		loadQuestExit:   func(int) int { return 0 },
-		loadPlayer:      func(update int) int { return update + 100 },
-		loadQuestState:  func(int) uint32 { return 0 },
+		switchToNextMap:        func() { *events = append(*events, "switch") },
+		printAutoExit:          func() { *events = append(*events, "print") },
+		firstPlayerUnit:        func() int { return 0 },
+		nextPlayerUnit:         func(int) int { return 0 },
+		loadUpdate:             func(unit int) int { return unit + 10 },
+		loadQuestExitObject:    func(int) int { return 0 },
+		loadPlayer:             func(update int) int { return update + 100 },
+		loadQuestParticipation: func(int) uint32 { return 0 },
 		recordQuestProgress: func(unit int) {
 			*events = append(*events, fmt.Sprintf("progress:%d", unit))
 		},
-		matchStateActive: func() int32 { return 0 },
-		resolveTeamMode: func() int32 {
+		countdownOverrideActive: func() int32 { return 0 },
+		resolveTeamWinner: func() int32 {
 			*events = append(*events, "resolve-team")
 			return 11
 		},
-		resolveHighScore: func() int32 {
+		resolveHighScoreWinner: func() int32 {
 			*events = append(*events, "resolve-high")
 			return 12
 		},
-		resolveLowScore: func() int32 {
+		resolveLowScoreWinner: func() int32 {
 			*events = append(*events, "resolve-low")
 			return 13
 		},
 		setGameFlags: func(flags uint32) {
 			*events = append(*events, fmt.Sprintf("set:%x", flags))
 		},
-		loadPositionX:   func(int) float32 { return 0 },
-		loadPositionY:   func(int) float32 { return 0 },
+		loadViewCenterX: func(int) float32 { return 0 },
+		loadViewCenterY: func(int) float32 { return 0 },
 		loadPlayerIndex: func(int) uint8 { return 0 },
-		sendPosition: func(index uint8, packet [5]byte) {
+		sendSuddenDeathWhiteFlash: func(index uint8, packet [5]byte) {
 			*events = append(*events, fmt.Sprintf("send:%d:%x", index, packet))
 		},
 		loadNetCode: func(unit int) uint32 { return uint32(unit) },
 		audioEvent: func(id uint32, unit int, kind int32, code uint32) {
 			*events = append(*events, fmt.Sprintf("audio:%d:%d:%d:%d", id, unit, kind, code))
 		},
-		clearTimer: func() int32 {
+		disableMatchTimer: func() int32 {
 			*events = append(*events, "clear")
 			return -37
 		},
@@ -59,25 +67,25 @@ func matchLimitBaseHooks5096F0(events *[]string) matchLimitStateHooks5096F0[int,
 
 func TestMatchLimitState5096F0InactiveReturnsExactProbeResult(t *testing.T) {
 	var events []string
-	hooks := matchLimitBaseHooks5096F0(&events)
-	hooks.limitExpired = func() int32 { return 0 }
-	if got := matchLimitState5096F0(hooks); got != 0 || len(events) != 0 {
+	hooks := matchTimerExpiryTestHooks5096F0(&events)
+	hooks.timerExpired = func() int32 { return 0 }
+	if got := handleMatchTimerExpiry_5096F0(hooks); got != 0 || len(events) != 0 {
 		t.Fatalf("result/events = %d/%q, want 0/empty", got, events)
 	}
 }
 
 func TestMatchLimitState5096F0QuestOrderAndProgress(t *testing.T) {
 	var events []string
-	hooks := matchLimitBaseHooks5096F0(&events)
+	hooks := matchTimerExpiryTestHooks5096F0(&events)
 	hooks.hasGameFlags = func(mask uint32) bool {
 		events = append(events, fmt.Sprintf("flags:%x", mask))
-		return mask == matchLimitQuestMask5096F0
+		return mask == originalQuestModeMask
 	}
-	hooks.firstPlayer = func() int {
+	hooks.firstPlayerUnit = func() int {
 		events = append(events, "first")
 		return 1
 	}
-	hooks.nextPlayer = func(unit int) int {
+	hooks.nextPlayerUnit = func(unit int) int {
 		events = append(events, fmt.Sprintf("next:%d", unit))
 		if unit == 1 {
 			return 2
@@ -88,7 +96,7 @@ func TestMatchLimitState5096F0QuestOrderAndProgress(t *testing.T) {
 		events = append(events, fmt.Sprintf("update:%d", unit))
 		return unit + 10
 	}
-	hooks.loadQuestExit = func(update int) int {
+	hooks.loadQuestExitObject = func(update int) int {
 		events = append(events, fmt.Sprintf("exit:%d", update))
 		if update == 11 {
 			return 99
@@ -99,12 +107,12 @@ func TestMatchLimitState5096F0QuestOrderAndProgress(t *testing.T) {
 		events = append(events, fmt.Sprintf("player:%d", update))
 		return update + 100
 	}
-	hooks.loadQuestState = func(player int) uint32 {
+	hooks.loadQuestParticipation = func(player int) uint32 {
 		events = append(events, fmt.Sprintf("quest:%d", player))
 		return 1
 	}
 
-	if got := matchLimitState5096F0(hooks); got != -37 {
+	if got := handleMatchTimerExpiry_5096F0(hooks); got != -37 {
 		t.Fatalf("result = %d, want -37", got)
 	}
 	want := []string{
@@ -125,28 +133,28 @@ func TestMatchLimitState5096F0WinnerModePriority(t *testing.T) {
 		wantMasks []uint32
 	}{
 		{name: "team before high and low", active: map[uint32]bool{
-			matchLimitTeamModeMask5096F0: true, matchLimitHighScoreMask5096F0: true, matchLimitLowScoreMask5096F0: true,
-		}, wantEvent: "resolve-team", wantMasks: []uint32{matchLimitQuestMask5096F0, matchLimitTeamModeMask5096F0}},
+			originalTeamWinnerModeMask: true, originalHighScoreWinnerModeMask: true, originalLowScoreWinnerModeMask: true,
+		}, wantEvent: "resolve-team", wantMasks: []uint32{originalQuestModeMask, originalTeamWinnerModeMask}},
 		{name: "high before low", active: map[uint32]bool{
-			matchLimitHighScoreMask5096F0: true, matchLimitLowScoreMask5096F0: true,
-		}, wantEvent: "resolve-high", wantMasks: []uint32{matchLimitQuestMask5096F0, matchLimitTeamModeMask5096F0, matchLimitHighScoreMask5096F0}},
-		{name: "low", active: map[uint32]bool{matchLimitLowScoreMask5096F0: true}, wantEvent: "resolve-low", wantMasks: []uint32{
-			matchLimitQuestMask5096F0, matchLimitTeamModeMask5096F0, matchLimitHighScoreMask5096F0, matchLimitLowScoreMask5096F0,
+			originalHighScoreWinnerModeMask: true, originalLowScoreWinnerModeMask: true,
+		}, wantEvent: "resolve-high", wantMasks: []uint32{originalQuestModeMask, originalTeamWinnerModeMask, originalHighScoreWinnerModeMask}},
+		{name: "low", active: map[uint32]bool{originalLowScoreWinnerModeMask: true}, wantEvent: "resolve-low", wantMasks: []uint32{
+			originalQuestModeMask, originalTeamWinnerModeMask, originalHighScoreWinnerModeMask, originalLowScoreWinnerModeMask,
 		}},
 		{name: "none", active: map[uint32]bool{}, wantMasks: []uint32{
-			matchLimitQuestMask5096F0, matchLimitTeamModeMask5096F0, matchLimitHighScoreMask5096F0, matchLimitLowScoreMask5096F0,
+			originalQuestModeMask, originalTeamWinnerModeMask, originalHighScoreWinnerModeMask, originalLowScoreWinnerModeMask,
 		}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			var events []string
 			var masks []uint32
-			hooks := matchLimitBaseHooks5096F0(&events)
+			hooks := matchTimerExpiryTestHooks5096F0(&events)
 			hooks.hasGameFlags = func(mask uint32) bool {
 				masks = append(masks, mask)
 				return tc.active[mask]
 			}
-			if got := matchLimitState5096F0(hooks); got != -37 {
+			if got := handleMatchTimerExpiry_5096F0(hooks); got != -37 {
 				t.Fatalf("result = %d, want -37", got)
 			}
 			if !reflect.DeepEqual(masks, tc.wantMasks) {
@@ -165,10 +173,10 @@ func TestMatchLimitState5096F0WinnerModePriority(t *testing.T) {
 
 func TestMatchLimitState5096F0SuddenDeathReloadsPlayerAndBroadcastsAudio(t *testing.T) {
 	var events []string
-	hooks := matchLimitBaseHooks5096F0(&events)
-	hooks.matchStateActive = func() int32 { return 1 }
-	hooks.firstPlayer = func() int { return 1 }
-	hooks.nextPlayer = func(unit int) int {
+	hooks := matchTimerExpiryTestHooks5096F0(&events)
+	hooks.countdownOverrideActive = func() int32 { return 1 }
+	hooks.firstPlayerUnit = func() int { return 1 }
+	hooks.nextPlayerUnit = func(unit int) int {
 		events = append(events, fmt.Sprintf("next:%d", unit))
 		if unit == 1 {
 			return 2
@@ -188,11 +196,11 @@ func TestMatchLimitState5096F0SuddenDeathReloadsPlayerAndBroadcastsAudio(t *test
 		events = append(events, fmt.Sprintf("player:%d:%d", update, playerLoads))
 		return 100 + playerLoads
 	}
-	hooks.loadPositionX = func(player int) float32 {
+	hooks.loadViewCenterX = func(player int) float32 {
 		events = append(events, fmt.Sprintf("x:%d", player))
 		return -2.9
 	}
-	hooks.loadPositionY = func(player int) float32 {
+	hooks.loadViewCenterY = func(player int) float32 {
 		events = append(events, fmt.Sprintf("y:%d", player))
 		return 65537.9
 	}
@@ -205,7 +213,7 @@ func TestMatchLimitState5096F0SuddenDeathReloadsPlayerAndBroadcastsAudio(t *test
 		return uint32(0x1000 + unit)
 	}
 
-	if got := matchLimitState5096F0(hooks); got != -37 {
+	if got := handleMatchTimerExpiry_5096F0(hooks); got != -37 {
 		t.Fatalf("result = %d, want -37", got)
 	}
 	want := []string{
@@ -220,7 +228,7 @@ func TestMatchLimitState5096F0SuddenDeathReloadsPlayerAndBroadcastsAudio(t *test
 }
 
 func TestMatchLimitPositionPacket5096F0(t *testing.T) {
-	if got, want := matchLimitPositionPacket5096F0(32768.9, -32769.9), [5]byte{0x9a, 0x00, 0x80, 0xff, 0x7f}; got != want {
+	if got, want := encodeSuddenDeathWhiteFlash_5096F0(32768.9, -32769.9), [5]byte{0x9a, 0x00, 0x80, 0xff, 0x7f}; got != want {
 		t.Fatalf("packet = %x, want %x", got, want)
 	}
 }

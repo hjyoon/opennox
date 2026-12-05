@@ -123,7 +123,7 @@ func ConsoleSetTime(_, count int, token func(int) *uint16) bool {
 	settings := activeGameSettingsRecord_4165B0()
 	if text := token(2); text != nil {
 		time := byte(consoleCommandDecimal(text))
-		GetServer().SetGameModeTimeLimit_40A040(int(consoleSettingsModeValue(settings)), int(time))
+		GetServer().SetGameModeTimeLimitMinutes_40A040(int(consoleSettingsModeValue(settings)), int(time))
 	}
 	return true
 }

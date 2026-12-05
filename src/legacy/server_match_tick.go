@@ -17,7 +17,7 @@ const (
 	mapHazardTypeIndicesOffset_81B1B0       = 2386972 // GAME.EXE 0051877D stores the first of four type indices.
 )
 
-func CheckMatchTimeLimit_5096F0() { matchLimitStateCall5096F0() }
+func CheckMatchTimeLimit_5096F0() { handleMatchTimerExpiryCall_5096F0() }
 
 func Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team *server.Team) int {
 	return int(countNonEliminatedNative40A830(team))
@@ -45,11 +45,11 @@ var teamHighScoreWinnerCall5099B0 = func() int32 {
 	return GetServer().S().TeamHighScoreWinner5099B0()
 }
 
-var matchLimitStateCall5096F0 = func() int32 {
+var handleMatchTimerExpiryCall_5096F0 = func() int32 {
 	outer := GetServer()
 	srv := outer.S()
-	return srv.MatchLimitState5096F0(server.MatchLimitStateRuntime5096F0{
-		LimitExpired: func() int32 {
+	return srv.HandleMatchTimerExpiry_5096F0(server.MatchTimerExpiryRuntime5096F0{
+		TimerExpired: func() int32 {
 			return int32(MatchTimerExpired_40A1A0())
 		},
 		SwitchToNextMap: func() {
@@ -58,17 +58,17 @@ var matchLimitStateCall5096F0 = func() int32 {
 		PrintAutoExit: func() {
 			srv.NetPrintLineToAll("chklimit.c:AutoExitToNextMap")
 		},
-		MatchStateActive: func() int32 {
-			if outer.MatchCountdownActive_5D539C() {
+		CountdownOverrideActive: func() int32 {
+			if outer.MatchCountdownOverrideActive_40A300() {
 				return 1
 			}
 			return 0
 		},
-		ResolveTeamMode:  teamHighScoreWinnerCall5099B0,
-		ResolveHighScore: deathmatchHighScoreWinnerCall5098A0,
-		ResolveLowScore:  deathmatchLowScoreWinnerCall5095E0,
-		ClearTimer: func() int32 {
-			return setMatchTimerStateNative_40A1F0(0)
+		ResolveTeamWinner:      teamHighScoreWinnerCall5099B0,
+		ResolveHighScoreWinner: deathmatchHighScoreWinnerCall5098A0,
+		ResolveLowScoreWinner:  deathmatchLowScoreWinnerCall5095E0,
+		DisableMatchTimer: func() int32 {
+			return setMatchTimerEnabledNative_40A1F0(0)
 		},
 	})
 }

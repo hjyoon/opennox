@@ -5,12 +5,22 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
-	MatchTimerStateOffset_588234        = 4660 // GAME.EXE 0x40A1F7 stores the timer state.
-	MatchTimerDeadlineOffset_5D5320     = 3468 // GAME.EXE 0x40A28A stores the low deadline word.
-	matchTimerDeadlineHighOffset_5D5324 = 3472 // GAME.EXE 0x40A290 stores the high deadline word.
+	MatchTimerEnabledOffset_588234            = 0x588234 - 0x587000 // GAME.EXE 0040A1F7 stores the enabled DWORD.
+	MatchTimerDeadlineMillisOffset_5D5320     = 0x5D5320 - 0x5D4594 // 0040A28A stores the low deadline DWORD.
+	matchTimerDeadlineMillisHighOffset_5D5324 = 0x5D5324 - 0x5D4594 // 0040A290 stores the high deadline DWORD.
+	GameModeTimeLimitMinutesOffset_5D5340     = 0x5D5340 - 0x5D4594 // 0040A26B reads the selected mode's limit byte.
+)
+
+// These operand indices match the retained instruction trace fixtures.
+const (
+	matchTimerEnabledOperand = iota
+	matchTimerDeadlineLowOperand
+	matchTimerDeadlineHighOperand
+	gameModeTimeLimitMinutesOperand
 )
 
 // Field 0 is the live active DWORD, fields 1/2 the deadline low/high DWORDs,
@@ -64,27 +74,27 @@ func timerNativeObserverCurrent40A1F0() *timerNativeObserver40A1F0 {
 	return nil
 }
 
-func timerNativeCell40A1F0(field int, index uint32) unsafe.Pointer {
+func timerNativeCell40A1F0(field int, modeRuleIndex uint32) unsafe.Pointer {
 	switch field {
-	case 0:
-		return memmap.PtrOff(0x587000, MatchTimerStateOffset_588234)
-	case 1:
-		return memmap.PtrOff(0x5D4594, MatchTimerDeadlineOffset_5D5320)
-	case 2:
-		return memmap.PtrOff(0x5D4594, matchTimerDeadlineHighOffset_5D5324)
-	case 3:
+	case matchTimerEnabledOperand:
+		return memmap.PtrOff(0x587000, MatchTimerEnabledOffset_588234)
+	case matchTimerDeadlineLowOperand:
+		return memmap.PtrOff(0x5D4594, MatchTimerDeadlineMillisOffset_5D5320)
+	case matchTimerDeadlineHighOperand:
+		return memmap.PtrOff(0x5D4594, matchTimerDeadlineMillisHighOffset_5D5324)
+	case gameModeTimeLimitMinutesOperand:
 		// Preserve DWORD offset arithmetic. The frozen independent ModeLookup
 		// reply domain is indices 0..5; no new bounds guard or clamp is added.
-		return memmap.PtrOff(0x5D4594, uintptr(uint32(3500)+index))
+		return memmap.PtrOff(0x5D4594, uintptr(uint32(GameModeTimeLimitMinutesOffset_5D5340)+modeRuleIndex))
 	default:
 		panic("unknown timer live field")
 	}
 }
 
-func timerNativeRead40A1F0(site uint32, field int, index uint32) uint32 {
-	address := timerNativeCell40A1F0(field, index)
+func timerNativeRead40A1F0(site uint32, field int, modeRuleIndex uint32) uint32 {
+	address := timerNativeCell40A1F0(field, modeRuleIndex)
 	width := uint32(4)
-	if field == 3 {
+	if field == gameModeTimeLimitMinutesOperand {
 		width = 1
 	}
 	observer := timerNativeObserverCurrent40A1F0()
@@ -129,7 +139,7 @@ func timerNativeService40A1F0(site uint32, arguments ...uint32) timerNativeReply
 		// remain unmodified, including nonzero values with a zero low byte.
 		return timerNativeReply40A1F0{EAX: rawDefaultDamageGameFlagsNative4E0B30(arguments[0])}
 	case 0x40A20F:
-		return timerNativeReply40A1F0{EAX: uint32(timerNativeNotify40A1F0(int32(arguments[0]), int32(arguments[1])))}
+		return timerNativeReply40A1F0{EAX: uint32(sendMatchTimerStatus_4D8F50(int32(arguments[0]), int32(arguments[1])))}
 	case 0x40A252:
 		return timerNativeReply40A1F0{EAX: uint32(noxflags.GetGame())}
 	case 0x40A258:
@@ -146,44 +156,45 @@ func timerNativeService40A1F0(site uint32, arguments ...uint32) timerNativeReply
 	}
 }
 
-// These bodies follow the complete sealed original caller instructions. The
-// seven external services retain their explicit, separately qualified scope.
-func setMatchTimerStateNative_40A1F0(state int32) int32 {
-	word := uint32(state)
-	timerNativeWrite40A1F0(0x40A1F7, 0, word)
-	result := timerNativeService40A1F0(0x40A1FD, 1).EAX
+// GAME.EXE 0040A1F0 (PE32 file offset 0xA1F0) stores the enabled word and sends a host report.
+func setMatchTimerEnabledNative_40A1F0(enabled int32) int32 {
+	enabledWord := uint32(enabled)
+	timerNativeWrite40A1F0(0x40A1F7, matchTimerEnabledOperand, enabledWord)
+	result := timerNativeService40A1F0(0x40A1FD, uint32(noxflags.GameHost)).EAX
 	if result != 0 {
-		result = timerNativeService40A1F0(0x40A20F, 159, word).EAX
+		result = timerNativeService40A1F0(0x40A20F, server.ImportantExcludeRecipient|server.HostPlayerIndex, enabledWord).EAX
 	}
 	return int32(result)
 }
 
+// GAME.EXE 0040A230 (PE32 file offset 0xA230) subtracts the low clock DWORD from the low deadline DWORD.
 func matchTimerRemainingMillisNative_40A230() int32 {
 	clock := timerNativeService40A1F0(0x40A233)
-	deadlineLow := timerNativeRead40A1F0(0x40A23A, 1, 0)
+	deadlineLow := timerNativeRead40A1F0(0x40A23A, matchTimerDeadlineLowOperand, 0)
 	return int32(deadlineLow - clock.EAX)
 }
 
-func resetMatchTimerFromModeLimitNative_40A250() int64 {
-	flags := timerNativeService40A1F0(0x40A252).EAX
-	index := timerNativeService40A1F0(0x40A258, flags).EAX
+// GAME.EXE 0040A250 (PE32 file offset 0xA250) resets the deadline from the selected mode's minute limit.
+func resetMatchTimerDeadlineFromModeLimitNative_40A250() int64 {
+	gameFlags := timerNativeService40A1F0(0x40A252).EAX
+	modeRuleIndex := timerNativeService40A1F0(0x40A258, gameFlags).EAX
 	clock := timerNativeService40A1F0(0x40A262)
-	limit := timerNativeRead40A1F0(0x40A26B, 3, index)
+	limitMinutes := timerNativeRead40A1F0(0x40A26B, gameModeTimeLimitMinutesOperand, modeRuleIndex)
 	// Original LEA/SHL operations are DWORD arithmetic followed by CDQ.
-	duration := limit * 60000
-	signedDuration := int64(int32(duration))
-	deadline := (uint64(clock.EDX)<<32 | uint64(clock.EAX)) + uint64(signedDuration)
-	timerNativeWrite40A1F0(0x40A28A, 1, uint32(deadline))
-	timerNativeWrite40A1F0(0x40A290, 2, uint32(deadline>>32))
-	return signedDuration
+	durationMillis := int64(int32(limitMinutes * 60_000))
+	deadlineMillis := (uint64(clock.EDX)<<32 | uint64(clock.EAX)) + uint64(durationMillis)
+	timerNativeWrite40A1F0(0x40A28A, matchTimerDeadlineLowOperand, uint32(deadlineMillis))
+	timerNativeWrite40A1F0(0x40A290, matchTimerDeadlineHighOperand, uint32(deadlineMillis>>32))
+	return durationMillis
 }
 
-func setMatchTimerRemainingMillisNative_40A310(milliseconds int32) int64 {
+// GAME.EXE 0040A310 (PE32 file offset 0xA310) applies the signed time remaining to the local clock.
+func setMatchTimerDeadlineFromRemainingMillisNative_40A310(remainingMillis int32) int64 {
 	clock := timerNativeService40A1F0(0x40A311)
 	// Original CDQ sign-extends the raw input DWORD before ADD/ADC.
-	result := int64(milliseconds)
-	deadline := (uint64(clock.EDX)<<32 | uint64(clock.EAX)) + uint64(result)
-	timerNativeWrite40A1F0(0x40A323, 1, uint32(deadline))
-	timerNativeWrite40A1F0(0x40A329, 2, uint32(deadline>>32))
-	return result
+	durationMillis := int64(remainingMillis)
+	deadlineMillis := (uint64(clock.EDX)<<32 | uint64(clock.EAX)) + uint64(durationMillis)
+	timerNativeWrite40A1F0(0x40A323, matchTimerDeadlineLowOperand, uint32(deadlineMillis))
+	timerNativeWrite40A1F0(0x40A329, matchTimerDeadlineHighOperand, uint32(deadlineMillis>>32))
+	return durationMillis
 }

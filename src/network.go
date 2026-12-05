@@ -458,14 +458,14 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 	}
 
 	settings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
-	timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(settings.GameFlags))
+	timeLimitMinutes := legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(settings.GameFlags))
 	packet := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
 		legacy.ServerRuleFlags_409E60(), byte(s.getServerMaxPlayers()),
-		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)), byte(timeLimit))
+		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)), byte(timeLimitMinutes))
 	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet[:])
 
 	details := server.GameSettingsDetailsPacket(s.getServerName(), settings)
-	if legacy.MatchTimerState_40A220() != 0 && (s.MatchCountdownActive_5D539C() || timeLimit != 0) {
+	if legacy.MatchTimerEnabled_40A220() != 0 && (s.MatchCountdownOverrideActive_40A300() || timeLimitMinutes != 0) {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], legacy.MatchTimerRemainingMillis_40A230())
 	}
 	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, details[:])
@@ -514,14 +514,11 @@ func (s *Server) nox_xxx_netUseMap_4DEE00(mname string, crc uint32) {
 	}
 }
 
-func sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, timerState int) {
+func sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, enabled int) {
 	s := noxServer
-	var buf [13]byte
-	buf[0] = byte(netmsg.MSG_TIMER_STATUS)
-	binary.LittleEndian.PutUint32(buf[1:], uint32(timerState))
-	binary.LittleEndian.PutUint32(buf[5:], uint32(legacy.MatchTimerRemainingMillis_40A230()))
-	binary.LittleEndian.PutUint32(buf[9:], s.Frame())
-	s.QueueSequencedImportantPacket_4E5390(int(recipient), buf[:13], nil, 1)
+	remainingMillis := int32(legacy.MatchTimerRemainingMillis_40A230())
+	packet := server.EncodeMatchTimerStatus_4D8F50(int32(enabled), remainingMillis, s.Frame())
+	s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1)
 }
 
 func (s *Server) netSendAudioEvent(u *server.Object, ev *server.AudioEvent, perc int32) bool {

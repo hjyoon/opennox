@@ -367,7 +367,7 @@ func game1LeafReference40A180(t *testing.T, source, input []byte) ([]byte, strin
 func game1LeafCallGo40A180(entry, argument uint32) uint32 {
 	switch entry {
 	case 0x40a220:
-		return uint32(matchTimerStateNative_40A220())
+		return uint32(matchTimerEnabledNative_40A220())
 	case 0x40a3c0:
 		return setDefaultServerPort_40A3C0(argument)
 	case 0x40a6a0:
@@ -418,7 +418,7 @@ func TestGame1ScalarLeavesOldC40A180(t *testing.T) {
 			beforeA, beforeB := bytes.Clone(a), bytes.Clone(b)
 			for value := 0; value <= 65535; value++ {
 				wanted := reference[index*65536+value]
-				goValue := gameModeTimeLimit_40A180(int16(uint16(value)))
+				goValue := gameModeTimeLimitMinutes_40A180(int16(uint16(value)))
 				cValue := cfixture.Game1LeafCallC40A180(0x40a180, uint32(value))
 				nativeCalls += 2
 				if goValue != wanted || cValue != uint32(wanted) {

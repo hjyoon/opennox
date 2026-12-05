@@ -68,7 +68,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 			updateServerOptionMapList(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		}
 		serverOptionIntText(serverOptionChildren.lessonLimit, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
-		serverOptionIntText(serverOptionChildren.timeLimit, int32(gameModeTimeLimit_40A180(int16(data.GameFlags))), 0)
+		serverOptionIntText(serverOptionChildren.timeLimit, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
 		updateServerSettingsLabels(alloc.InternCString(data.MapName()))
 	} else {
 		serverOptionChild(root, 10161).SetEnabled(false)

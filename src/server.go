@@ -52,10 +52,11 @@ func nox_xxx_checkGameFlagPause_413A50() bool {
 	return noxflags.HasGame(noxflags.GamePause)
 }
 
+// GAME.EXE 0040A1A0 (PE32 file offset 0xA1A0) expires the enabled timer after its deadline.
 func matchTimerExpired_40A1A0() int {
-	return bool2int((legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) != 0 || noxServer.matchCountdownActive_5D539C) &&
-		memmap.Uint32(0x587000, legacy.MatchTimerStateOffset_588234) != 0 &&
-		platformTicks() > memmap.Uint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320))
+	return bool2int((legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) != 0 || noxServer.matchCountdownOverride_5D539C) &&
+		legacy.MatchTimerEnabled_40A220() != 0 &&
+		platformTicks() > memmap.Uint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320))
 }
 
 func init() {
@@ -111,7 +112,7 @@ type Server struct {
 	configUnbind    []func()
 
 	eliminationObserverRulesApplied_74E734 bool // GAME.EXE 0x4D2E31 checks whether the rules were applied.
-	matchCountdownActive_5D539C            bool // GAME.EXE 0x40A2EA records the active countdown.
+	matchCountdownOverride_5D539C          bool // GAME.EXE 0040A2EA sets the override and 0040A578 clears it.
 }
 
 func (s *Server) Close() {
@@ -131,8 +132,10 @@ func (s *Server) EliminationObserverRulesApplied_74E734() bool {
 	return s.eliminationObserverRulesApplied_74E734
 }
 
-func (s *Server) MatchCountdownActive_5D539C() bool {
-	return s.matchCountdownActive_5D539C
+// MatchCountdownOverrideActive_40A300 reads the flag used for sudden death and Quest exits.
+// GAME.EXE 0040A300 is at PE32 file offset 0xA300.
+func (s *Server) MatchCountdownOverrideActive_40A300() bool {
+	return s.matchCountdownOverride_5D539C
 }
 
 func (s *Server) NoxScriptC() legacy.NoxScript {
@@ -243,7 +246,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		} else {
 			s.eliminationObserverRulesApplied_74E734 = false
 		}
-		if !noxflags.HasGame(noxflags.GameSuddenDeath) && !s.matchCountdownActive_5D539C {
+		if !noxflags.HasGame(noxflags.GameSuddenDeath) && !s.matchCountdownOverride_5D539C {
 			for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
 				if int(player.DeathCount) > 0 {
 					if legacy.EliminationGraceElapsed_40AA00() == 0 {
@@ -255,13 +258,13 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 						}
 						for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
 							if legacy.Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team) == 1 {
-								s.ServStartCountdown(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
+								s.StartMatchCountdownOverride_40A2A0(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
 								break
 							}
 						}
 					} else {
 						if legacy.CountRoundParticipants_40A770() < legacy.SuddenDeathPlayerThreshold_40AA40() {
-							s.ServStartCountdown(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
+							s.StartMatchCountdownOverride_40A2A0(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
 						}
 					}
 					break
@@ -303,21 +306,26 @@ func (s *Server) applyEliminationObserverRules_4D2FF0() {
 	s.eliminationObserverRulesApplied_74E734 = true
 }
 
-func (s *Server) ServStartCountdown(sec int, id strman.ID) { // nox_xxx_servStartCountdown_40A2A0
-	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320) = platformTicks() + 1000*uint64(sec)
-	legacy.SetMatchTimerState_40A1F0(1)
-	if id != "" {
-		s.NetPrintLineToAll(id)
+// StartMatchCountdownOverride_40A2A0 installs a countdown for sudden death or a Quest exit.
+// GAME.EXE 0040A2A0 is at PE32 file offset 0xA2A0.
+func (s *Server) StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strman.ID) {
+	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = platformTicks() + 1_000*uint64(seconds)
+	legacy.SetMatchTimerEnabled_40A1F0(1)
+	if noticeKey != "" {
+		s.NetPrintLineToAll(noticeKey)
 	}
-	s.matchCountdownActive_5D539C = true
+	s.matchCountdownOverride_5D539C = true
 }
 
-func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
-	modeIndex := legacy.GameModeRuleIndex_409A70(modeFlags)
-	if memmap.Uint8(0x5D4594, 3500+uintptr(modeIndex)) == byte(minutes) {
+// SetGameModeTimeLimitMinutes_40A040 updates the mode's limit byte and the live deadline.
+// GAME.EXE 0040A040 is at PE32 file offset 0xA040.
+func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) {
+	modeRuleIndex := legacy.GameModeRuleIndex_409A70(modeFlags)
+	limitOffset := legacy.GameModeTimeLimitMinutesOffset_5D5340 + uintptr(modeRuleIndex)
+	if memmap.Uint8(0x5D4594, limitOffset) == byte(minutes) {
 		return
 	}
-	if !(!noxflags.HasGame(noxflags.GameSuddenDeath) && !s.matchCountdownActive_5D539C) {
+	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.matchCountdownOverride_5D539C {
 		message := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
 		nox_xxx_printCentered_445490(message)
 		return
@@ -336,8 +344,8 @@ func (s *Server) SetGameModeTimeLimit_40A040(modeFlags int, minutes int) {
 			}
 		}
 	}
-	*memmap.PtrUint8(0x5D4594, 3500+uintptr(modeIndex)) = byte(minutes)
-	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineOffset_5D5320) = platformTicks() + 60000*uint64(minutes)
+	*memmap.PtrUint8(0x5D4594, limitOffset) = byte(minutes)
+	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = platformTicks() + 60_000*uint64(minutes)
 }
 
 func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
@@ -1077,7 +1085,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 		}
 	} else {
 		gameLog.Println("setting chat mode")
-		legacy.SetMatchTimerState_40A1F0(0)
+		legacy.SetMatchTimerEnabled_40A1F0(0)
 		noxflags.UnsetGame(noxflags.GameModeMask)
 		noxflags.SetGame(noxflags.GameModeChat)
 		if s.Teams.Count() != 0 {

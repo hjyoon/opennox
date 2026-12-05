@@ -19,19 +19,19 @@ func TestQuestExitCountdownNative4E8E60UsesNamedPointers(t *testing.T) {
 	unit2 := &Object{UpdateData: unsafe.Pointer(update2)}
 	events := make([]string, 0, 2)
 	got := questExitCountdownNative4E8E60(questExitCountdownNativeDeps4E8E60{
-		balanceFloat:         func(string) float64 { return 12 },
-		timerActive:          func() int32 { return 0 },
-		timerRemainingMillis: func() int32 { t.Fatal("inactive timer read remaining"); return 0 },
-		firstUnit:            func() *Object { return unit1 },
+		balanceFloat:              func(string) float64 { return 12 },
+		matchTimerEnabled:         func() int32 { return 0 },
+		matchTimerRemainingMillis: func() int32 { t.Fatal("inactive timer read remaining"); return 0 },
+		firstUnit:                 func() *Object { return unit1 },
 		nextUnit: func(unit *Object) *Object {
 			if unit == unit1 {
 				return unit2
 			}
 			return nil
 		},
-		stopTimer:        func(int32) int32 { t.Fatal("eligible players stopped timer"); return 0 },
-		countdownStarted: func() int32 { t.Fatal("positive portion queried timer flag"); return 0 },
-		startCountdown: func(seconds int32, id string) {
+		setMatchTimerEnabled:    func(int32) int32 { t.Fatal("eligible players stopped timer"); return 0 },
+		countdownOverrideActive: func() int32 { t.Fatal("positive portion queried timer flag"); return 0 },
+		startCountdownOverride: func(seconds int32, id string) {
 			events = append(events, id)
 			if seconds != 6 {
 				t.Fatalf("seconds = %d, want 6", seconds)

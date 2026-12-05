@@ -26,11 +26,11 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 		}
 		return 0
 	},
-	GameFlags:   func() uint32 { return uint32(noxflags.GetGame()) },
-	TimerStatus: matchTimerStateNative_40A220,
-	TimerMode:   gameModeTimeLimit_40A180,
-	TimerStart:  func() { resetMatchTimerFromModeLimitNative_40A250() },
-	TimerSet:    setMatchTimerStateNative_40A1F0,
+	GameFlags:                func() uint32 { return uint32(noxflags.GetGame()) },
+	MatchTimerEnabled:        matchTimerEnabledNative_40A220,
+	GameModeTimeLimitMinutes: gameModeTimeLimitMinutes_40A180,
+	ResetMatchTimerDeadline:  func() { resetMatchTimerDeadlineFromModeLimitNative_40A250() },
+	SetMatchTimerEnabled:     setMatchTimerEnabledNative_40A1F0,
 	Send: func(recipient int32, packet []byte) int32 {
 		return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet, nil, 0))
 	},

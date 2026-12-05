@@ -19,8 +19,8 @@ const (
 )
 const DeadWord = 0xacacacac
 
-func GameModeTimeLimit_40A180(flags noxflags.GameFlag) int {
-	return int(gameModeTimeLimit_40A180(int16(flags)))
+func GameModeTimeLimitMinutes_40A180(flags noxflags.GameFlag) int {
+	return int(gameModeTimeLimitMinutes_40A180(int16(flags)))
 }
 func GameModeRuleIndex_409A70(mode int) int { return int(gameModeRuleIndex_409A70(int16(mode))) }
 func EliminationGraceElapsed_40AA00() int   { return int(eliminationGraceElapsedNative_40AA00()) }
@@ -38,7 +38,9 @@ func SetLatencyCompensationReportPending_40A6A0(value int) {
 func LatencyCompensationReportPending_40A6B0() int {
 	return int(latencyCompensationReportPendingNative_40A6B0())
 }
-func SetMatchTimerState_40A1F0(value int) { setMatchTimerStateNative_40A1F0(int32(value)) }
+func SetMatchTimerEnabled_40A1F0(enabled int) {
+	setMatchTimerEnabledNative_40A1F0(int32(enabled))
+}
 func CheckMatchEntryEligibility_40AA70(p *server.Player) int {
 	return int(checkMatchEntryEligibilityNative_40AA70(unsafe.Pointer(p)))
 }

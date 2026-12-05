@@ -63,13 +63,13 @@ func worldPlayerReferenceWord(op int32, p unsafe.Pointer, a, b uint32, q unsafe.
 	case 5:
 		word = r.GameFlags()
 	case 6:
-		word = uint32(r.TimerStatus())
+		word = uint32(r.MatchTimerEnabled())
 	case 7:
-		word = uint32(r.TimerMode(int16(uint16(a))))
+		word = uint32(r.GameModeTimeLimitMinutes(int16(uint16(a))))
 	case 8:
-		r.TimerStart()
+		r.ResetMatchTimerDeadline()
 	case 9:
-		word = uint32(r.TimerSet(int32(a)))
+		word = uint32(r.SetMatchTimerEnabled(int32(a)))
 	case 10:
 		if n != 7 || b != 0 || q != nil {
 			panic("world/player reference fixed seven-byte packet ABI")

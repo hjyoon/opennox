@@ -11,14 +11,14 @@ import (
 
 func defaultPlayerStatusNativeDeps4174F0() playerStatusNativeDeps4174F0 {
 	return playerStatusNativeDeps4174F0{
-		gameFlag:       func(uint32) int32 { return 0 },
-		reportStatus:   func(*Player) int32 { return 0 },
-		anyPlayers:     func() int32 { return 0 },
-		timerStatus:    func() int32 { return 0 },
-		gameFlagsValue: func() uint32 { return 0 },
-		modeEnabled:    func(int16) uint8 { return 0 },
-		startTimer:     func() {},
-		setTimerStatus: func(int32) int32 { return 0 },
+		gameFlag:                 func(uint32) int32 { return 0 },
+		reportStatus:             func(*Player) int32 { return 0 },
+		anyPlayers:               func() int32 { return 0 },
+		matchTimerEnabled:        func() int32 { return 0 },
+		gameFlagsValue:           func() uint32 { return 0 },
+		gameModeTimeLimitMinutes: func(int16) uint8 { return 0 },
+		resetMatchTimerDeadline:  func() {},
+		setMatchTimerEnabled:     func(int32) int32 { return 0 },
 	}
 }
 
@@ -85,11 +85,11 @@ func TestPlayerUnsetStatusNative417530PoisonMaskSkipsObserverServices(t *testing
 		return 1
 	}
 	deps.anyPlayers = func() int32 { t.Fatal("poison mask reached observer any-player service"); return 0 }
-	deps.timerStatus = func() int32 { t.Fatal("poison mask reached observer timer service"); return 0 }
+	deps.matchTimerEnabled = func() int32 { t.Fatal("poison mask reached observer timer service"); return 0 }
 	deps.gameFlagsValue = func() uint32 { t.Fatal("poison mask reached observer game flags"); return 0 }
-	deps.modeEnabled = func(int16) uint8 { t.Fatal("poison mask reached observer mode service"); return 0 }
-	deps.startTimer = func() { t.Fatal("poison mask reached observer timer start") }
-	deps.setTimerStatus = func(int32) int32 { t.Fatal("poison mask reached observer timer state"); return 0 }
+	deps.gameModeTimeLimitMinutes = func(int16) uint8 { t.Fatal("poison mask reached observer mode service"); return 0 }
+	deps.resetMatchTimerDeadline = func() { t.Fatal("poison mask reached observer timer start") }
+	deps.setMatchTimerEnabled = func(int32) int32 { t.Fatal("poison mask reached observer timer state"); return 0 }
 	deps.reportStatus = func(got *Player) int32 {
 		if got != player || got.StatusFlags != 0x20 {
 			t.Fatalf("report player/state = %p/%#x, want %p/0x20", got, got.StatusFlags, player)
@@ -113,17 +113,17 @@ func TestPlayerUnsetStatusNative417530BindsObserverChain(t *testing.T) {
 		return 0
 	}
 	deps.anyPlayers = func() int32 { events = append(events, "any"); return 1 }
-	deps.timerStatus = func() int32 { events = append(events, "timer"); return 0 }
+	deps.matchTimerEnabled = func() int32 { events = append(events, "timer"); return 0 }
 	deps.gameFlagsValue = func() uint32 { events = append(events, "flags"); return 0xabcd }
-	deps.modeEnabled = func(value int16) uint8 {
+	deps.gameModeTimeLimitMinutes = func(value int16) uint8 {
 		events = append(events, "mode")
 		if uint16(value) != 0xabcd {
 			t.Fatalf("mode value = %#x, want 0xabcd", uint16(value))
 		}
 		return 1
 	}
-	deps.startTimer = func() { events = append(events, "start") }
-	deps.setTimerStatus = func(value int32) int32 {
+	deps.resetMatchTimerDeadline = func() { events = append(events, "start") }
+	deps.setMatchTimerEnabled = func(value int32) int32 {
 		events = append(events, "set")
 		if value != 1 {
 			t.Fatalf("timer state = %d, want 1", value)

@@ -143,8 +143,8 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		nox_xxx_playerDisconnFinish_4DE530(pl.PlayerIndex(), 2)
 		return 1, true
 	case netmsg.MSG_REQUEST_TIMER_STATUS:
-		timerState := legacy.MatchTimerState_40A220()
-		sendMatchTimerStatus_4D8F50(pli, timerState)
+		// GAME.EXE 0051C279 (PE32 file offset 0x11C279) replies to the requesting player.
+		sendMatchTimerStatus_4D8F50(pli, legacy.MatchTimerEnabled_40A220())
 		return 1, true
 	case netmsg.MSG_NEW_ALIAS:
 		if len(data) < server.NetworkNewAliasPacketSize51BAD0 {

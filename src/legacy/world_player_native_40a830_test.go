@@ -141,13 +141,13 @@ func worldPlayerTestEnvNew40A830(t *testing.T, teams, host bool) *worldPlayerTes
 		return 0
 	}
 	e.r.GameFlags = func() uint32 { e.events = append(e.events, "flags-value"); runtime.GC(); return 0x80008123 }
-	e.r.TimerStatus = func() int32 { e.events = append(e.events, "timer-status"); return 0 }
-	e.r.TimerMode = func(v int16) byte {
+	e.r.MatchTimerEnabled = func() int32 { e.events = append(e.events, "timer-status"); return 0 }
+	e.r.GameModeTimeLimitMinutes = func(v int16) byte {
 		e.events = append(e.events, fmt.Sprintf("timer-mode:%04x", uint16(v)))
 		return 0x81
 	}
-	e.r.TimerStart = func() { e.events = append(e.events, "timer-start") }
-	e.r.TimerSet = func(v int32) int32 { e.events = append(e.events, fmt.Sprint("timer-set:", v)); return -2 }
+	e.r.ResetMatchTimerDeadline = func() { e.events = append(e.events, "timer-start") }
+	e.r.SetMatchTimerEnabled = func(v int32) int32 { e.events = append(e.events, fmt.Sprint("timer-set:", v)); return -2 }
 	e.r.Send = func(recipient int32, packet []byte) int32 {
 		e.events = append(e.events, fmt.Sprintf("send:%d:%x", recipient, packet))
 		e.packets = append(e.packets, append([]byte(nil), packet...))

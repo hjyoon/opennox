@@ -56,12 +56,12 @@ func nox_getHostPlayerUnit() *nox_object_t {
 
 //export nox_xxx_servStartCountdown_40A2A0
 func nox_xxx_servStartCountdown_40A2A0(seconds int32, noticeKey *C.nox_cgo_const_char) {
-	GetServer().ServStartCountdown(int(seconds), strman.ID(GoString(noticeKey)))
+	GetServer().StartMatchCountdownOverride_40A2A0(int(seconds), strman.ID(GoString(noticeKey)))
 }
 
 //export sub_40A040_settings
 func sub_40A040_settings(modeFlags C.short, minutes C.uchar) {
-	GetServer().SetGameModeTimeLimit_40A040(int(modeFlags), int(minutes))
+	GetServer().SetGameModeTimeLimitMinutes_40A040(int(modeFlags), int(minutes))
 }
 
 //export nox_server_SetLastObjectScriptID
@@ -86,7 +86,7 @@ func nox_xxx_servGetPort_40A430() int32 {
 
 //export sub_40A300
 func sub_40A300() int32 {
-	return int32(bool2int(GetServer().MatchCountdownActive_5D539C()))
+	return int32(bool2int(GetServer().MatchCountdownOverrideActive_40A300()))
 }
 
 //export nox_xxx_mapLoad_4D2450

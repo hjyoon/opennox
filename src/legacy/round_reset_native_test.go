@@ -12,7 +12,7 @@ import (
 
 type roundResetSettingsTestServer struct{ Server }
 
-func (roundResetSettingsTestServer) MatchCountdownActive_5D539C() bool { return false }
+func (roundResetSettingsTestServer) MatchCountdownOverrideActive_40A300() bool { return false }
 
 func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 	objectStatusTestServer(t, 4)

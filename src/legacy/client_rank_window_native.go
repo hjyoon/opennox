@@ -36,7 +36,7 @@ func nox_xxx_guiDrawRank_46E870() *C.nox_window {
 
 //export sub_46FC50
 func sub_46FC50() C.char {
-	return C.char(clientRankUpdateTimer())
+	return C.char(updateRankTimeRemaining_46FC50())
 }
 
 //export sub_46FD80

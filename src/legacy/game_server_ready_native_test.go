@@ -28,7 +28,7 @@ func (s *gameServerReadyFixture) SendWallAndDoorState_4DF1E0(index int) {
 	s.walls(index)
 }
 
-func (s *gameServerReadyFixture) MatchCountdownActive_5D539C() bool {
+func (s *gameServerReadyFixture) MatchCountdownOverrideActive_40A300() bool {
 	return s.gauntlet()
 }
 

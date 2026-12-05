@@ -7,7 +7,7 @@ package legacy
 */
 import "C"
 
-func matchLimitStateExportCall5096F0() int32 {
+func handleMatchTimerExpiryExportCall_5096F0() int32 {
 	return int32(C.sub_5096F0())
 }
 
@@ -21,7 +21,7 @@ func teamHighScoreWinnerExportCall5099B0() int32 {
 
 //export sub_5096F0
 func sub_5096F0() C.int32_t {
-	return C.int32_t(matchLimitStateCall5096F0())
+	return C.int32_t(handleMatchTimerExpiryCall_5096F0())
 }
 
 //export sub_5098A0

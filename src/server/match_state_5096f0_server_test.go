@@ -144,14 +144,14 @@ func TestMatchState509xServerPreservesNativePointers(t *testing.T) {
 	var audioUnit *Object
 	var audioID, audioCode uint32
 	var audioKind int32
-	got := srv.matchLimitStateNative5096F0(MatchLimitStateRuntime5096F0{
-		LimitExpired:     func() int32 { return 1 },
-		MatchStateActive: func() int32 { return 1 },
-		ClearTimer:       func() int32 { return -123 },
-	}, matchLimitStateNativeDeps5096F0{
-		firstPlayer: func() *Object { return unit },
-		nextPlayer:  func(*Object) *Object { return nil },
-		sendPosition: func(index uint8, packet [5]byte) {
+	got := srv.handleMatchTimerExpiryNative_5096F0(MatchTimerExpiryRuntime5096F0{
+		TimerExpired:            func() int32 { return 1 },
+		CountdownOverrideActive: func() int32 { return 1 },
+		DisableMatchTimer:       func() int32 { return -123 },
+	}, matchTimerExpiryNativeDeps5096F0{
+		firstPlayerUnit: func() *Object { return unit },
+		nextPlayerUnit:  func(*Object) *Object { return nil },
+		sendSuddenDeathWhiteFlash: func(index uint8, packet [5]byte) {
 			positionIndex, positionPacket = index, packet
 		},
 		audioEvent: func(id uint32, gotUnit *Object, kind int32, code uint32) {
@@ -168,7 +168,7 @@ func TestMatchState509xServerPreservesNativePointers(t *testing.T) {
 	if audioID != 582 || audioUnit != unit || audioKind != 2 || audioCode != unit.NetCode {
 		t.Fatalf("audio = %d/%p/%d/%#x, want 582/%p/2/%#x", audioID, audioUnit, audioKind, audioCode, unit, unit.NetCode)
 	}
-	if !noxflags.HasGame(noxflags.GameFlag(matchLimitSuddenDeathFlag5096F0)) {
+	if !noxflags.HasGame(noxflags.GameSuddenDeath) {
 		t.Fatal("sudden-death game flag was not set")
 	}
 

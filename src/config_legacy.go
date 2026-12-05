@@ -361,7 +361,7 @@ func parseLegacyConfigSettings_431890(sect cfg.Section) error {
 				if err != nil {
 					return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 				}
-				noxServer.SetGameModeTimeLimit_40A040(int(configLimitModeOrder_59AD48[modeIndex]), timeLimit)
+				noxServer.SetGameModeTimeLimitMinutes_40A040(int(configLimitModeOrder_59AD48[modeIndex]), timeLimit)
 			}
 		case "PlayerSkeletons":
 			v, err := strconv.Atoi(kv.Value)
@@ -782,7 +782,7 @@ func formatLegacyConfigScoreLimits_4337B0() string {
 func formatLegacyConfigTimeLimits_433820() string {
 	var limits []string
 	for _, mode := range configLimitModeOrder_59AD48 {
-		limits = append(limits, strconv.Itoa(legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(mode))))
+		limits = append(limits, strconv.Itoa(legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(mode))))
 	}
 	return strings.Join(limits, ",")
 }

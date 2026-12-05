@@ -91,14 +91,14 @@ func init() {
 				c.Printf(console.ColorRed, "%s %s", str, modeName)
 
 				p := activeGameSettingsRecord_4165B0()
-				ind := p.GameFlags
-				timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(ind))
-				lessons := legacy.GameModeScoreLimit_40A020(ind)
+				modeFlags := p.GameFlags
+				timeLimitMinutes := legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(modeFlags))
+				scoreLimit := legacy.GameModeScoreLimit_40A020(modeFlags)
 				maxPlayers := s.getServerMaxPlayers()
 				mname := legacy.CurrentMapFilename_409B30()
 				format := c.Strings().GetStringInFile("GameInfo", "parsecmd.c")
 				format = strings.ReplaceAll(format, "%S", "%s")
-				c.Printf(console.ColorRed, format, mname, players, maxPlayers, lessons, timeLimit)
+				c.Printf(console.ColorRed, format, mname, players, maxPlayers, scoreLimit, timeLimitMinutes)
 				c.Print(console.ColorRed, s.GetExtIP(s.NetStr.Host()).String())
 			} else {
 				maxPlayers := s.getServerMaxPlayers()
@@ -1170,12 +1170,12 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			enableMatchTimer := 0
 			if legacy.HasMatchOpponents_40A8A0() != 0 {
 				modeFlags := noxflags.GetGame()
-				if legacy.GameModeTimeLimit_40A180(modeFlags) != 0 {
+				if legacy.GameModeTimeLimitMinutes_40A180(modeFlags) != 0 {
 					enableMatchTimer = 1
 				}
 			}
-			legacy.SetMatchTimerState_40A1F0(enableMatchTimer)
-			legacy.ResetMatchTimerFromModeLimit_40A250()
+			legacy.SetMatchTimerEnabled_40A1F0(enableMatchTimer)
+			legacy.ResetMatchTimerDeadlineFromModeLimit_40A250()
 			modeFlags := noxflags.GetGame()
 			rulesList := legacy.ServerOptionsRuleNotes_459870()
 			liveSettings := gameSettingsRecord_416590(0)
@@ -1377,7 +1377,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 func ensureDefaultScoreLimit_4D2230() {
 	if noxflags.HasGame(0xC000) {
 		if legacy.GameModeScoreLimit_40A020(uint16(noxflags.GetGame())) == 0 {
-			if legacy.GameModeTimeLimit_40A180(noxflags.GetGame()) == 0 {
+			if legacy.GameModeTimeLimitMinutes_40A180(noxflags.GetGame()) == 0 {
 				legacy.SetGameModeScoreLimit_409FB0(uint16(noxflags.GetGame()), 0xF)
 			}
 		}

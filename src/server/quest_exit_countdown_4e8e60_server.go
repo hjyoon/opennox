@@ -1,35 +1,35 @@
 package server
 
 type questExitCountdownNativeDeps4E8E60 struct {
-	balanceFloat         func(string) float64
-	timerActive          func() int32
-	timerRemainingMillis func() int32
-	firstUnit            func() *Object
-	nextUnit             func(*Object) *Object
-	stopTimer            func(int32) int32
-	countdownStarted     func() int32
-	startCountdown       func(int32, string)
-	sendGauntlet         func(int32) int32
+	balanceFloat              func(string) float64
+	matchTimerEnabled         func() int32
+	matchTimerRemainingMillis func() int32
+	firstUnit                 func() *Object
+	nextUnit                  func(*Object) *Object
+	setMatchTimerEnabled      func(int32) int32
+	countdownOverrideActive   func() int32
+	startCountdownOverride    func(int32, string)
+	sendGauntlet              func(int32) int32
 }
 
 // QuestExitCountdownRuntime4E8E60 supplies the timer operations whose storage
 // remains in the legacy runtime.
 type QuestExitCountdownRuntime4E8E60 struct {
-	TimerActive          func() int32
-	TimerRemainingMillis func() int32
-	StopTimer            func(int32) int32
-	CountdownStarted     func() int32
-	StartCountdown       func(int32, string)
+	MatchTimerEnabled         func() int32
+	MatchTimerRemainingMillis func() int32
+	SetMatchTimerEnabled      func(int32) int32
+	CountdownOverrideActive   func() int32
+	StartCountdownOverride    func(int32, string)
 }
 
 func questExitCountdownNative4E8E60(deps questExitCountdownNativeDeps4E8E60) int32 {
 	return questExitCountdown4E8E60(questExitCountdownHooks4E8E60[*Object, *PlayerUpdateData, *Player]{
-		balanceFloat:         deps.balanceFloat,
-		floatToInt:           questExitRound4E8E60,
-		timerActive:          deps.timerActive,
-		timerRemainingMillis: deps.timerRemainingMillis,
-		firstUnit:            deps.firstUnit,
-		nextUnit:             deps.nextUnit,
+		balanceFloat:              deps.balanceFloat,
+		floatToInt:                questExitRound4E8E60,
+		matchTimerEnabled:         deps.matchTimerEnabled,
+		matchTimerRemainingMillis: deps.matchTimerRemainingMillis,
+		firstUnit:                 deps.firstUnit,
+		nextUnit:                  deps.nextUnit,
 		loadUpdateData: func(obj *Object) *PlayerUpdateData {
 			return (*PlayerUpdateData)(obj.UpdateData)
 		},
@@ -42,10 +42,10 @@ func questExitCountdownNative4E8E60(deps questExitCountdownNativeDeps4E8E60) int
 		loadQuestExit: func(update *PlayerUpdateData) *Object {
 			return update.QuestExit
 		},
-		stopTimer:        deps.stopTimer,
-		countdownStarted: deps.countdownStarted,
-		startCountdown:   deps.startCountdown,
-		sendGauntlet:     deps.sendGauntlet,
+		setMatchTimerEnabled:    deps.setMatchTimerEnabled,
+		countdownOverrideActive: deps.countdownOverrideActive,
+		startCountdownOverride:  deps.startCountdownOverride,
+		sendGauntlet:            deps.sendGauntlet,
 	})
 }
 
@@ -58,14 +58,14 @@ func (s *Server) questExitSendGauntlet4E8E60(recipient int32) int32 {
 // Object and Player pointers while retaining the legacy timer boundary.
 func (s *Server) QuestExitCountdown4E8E60(runtime QuestExitCountdownRuntime4E8E60) int32 {
 	return questExitCountdownNative4E8E60(questExitCountdownNativeDeps4E8E60{
-		balanceFloat:         s.Balance.Float,
-		timerActive:          runtime.TimerActive,
-		timerRemainingMillis: runtime.TimerRemainingMillis,
-		firstUnit:            s.Players.FirstUnit,
-		nextUnit:             s.questNextPlayerUnit4DA7F0,
-		stopTimer:            runtime.StopTimer,
-		countdownStarted:     runtime.CountdownStarted,
-		startCountdown:       runtime.StartCountdown,
-		sendGauntlet:         s.questExitSendGauntlet4E8E60,
+		balanceFloat:              s.Balance.Float,
+		matchTimerEnabled:         runtime.MatchTimerEnabled,
+		matchTimerRemainingMillis: runtime.MatchTimerRemainingMillis,
+		firstUnit:                 s.Players.FirstUnit,
+		nextUnit:                  s.questNextPlayerUnit4DA7F0,
+		setMatchTimerEnabled:      runtime.SetMatchTimerEnabled,
+		countdownOverrideActive:   runtime.CountdownOverrideActive,
+		startCountdownOverride:    runtime.StartCountdownOverride,
+		sendGauntlet:              s.questExitSendGauntlet4E8E60,
 	})
 }

@@ -6,7 +6,11 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/server"
 )
+
+// GAME.EXE 0048F23C requests a new report when this unsigned frame age is reached.
+const matchTimerStatusRefreshAgeFrames_48F23C = 30
 
 var clientControlPacketSizes = [256]uint8{
 	netmsg.MSG_IMPORTANT_ACK:        5,
@@ -15,7 +19,7 @@ var clientControlPacketSizes = [256]uint8{
 	netmsg.MSG_TIMEOUT_NOTIFICATION: 1,
 	netmsg.MSG_CHAT_KILL:            3,
 	netmsg.MSG_MESSAGES_KILL:        1,
-	netmsg.MSG_TIMER_STATUS:         13,
+	netmsg.MSG_TIMER_STATUS:         server.MatchTimerStatusPacketSize,
 	netmsg.MSG_REPORT_ALL_LATENCY:   5,
 	netmsg.MSG_MUSIC_EVENT:          3,
 	netmsg.MSG_MUSIC_PUSH_EVENT:     3,
@@ -79,15 +83,7 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 	case netmsg.MSG_MESSAGES_KILL:
 		ResetCenterMessages_445450()
 	case netmsg.MSG_TIMER_STATUS:
-		frame := binary.LittleEndian.Uint32(data[9:13])
-		if gameFrame()-frame >= 30 {
-			Nox_xxx_netClientSend2_4E53C0(31, []byte{byte(netmsg.MSG_REQUEST_TIMER_STATUS)}, nil, 1)
-		} else if binary.LittleEndian.Uint32(data[1:5]) != 0 {
-			setMatchTimerStateNative_40A1F0(1)
-			setMatchTimerRemainingMillisNative_40A310(int32(binary.LittleEndian.Uint32(data[5:9])))
-		} else {
-			setMatchTimerStateNative_40A1F0(0)
-		}
+		receiveMatchTimerStatus_48F229(data)
 	case netmsg.MSG_MUSIC_EVENT:
 		QueueMusicTrack_43D9B0(uint32(data[1]), uint32(data[2]))
 	case netmsg.MSG_MUSIC_PUSH_EVENT:
@@ -96,4 +92,20 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 		restoreScriptMusic_43DAD0()
 	}
 	return size, true
+}
+
+// GAME.EXE 0048F229 (PE32 file offset 0x8F229) applies a connected client's timer report.
+func receiveMatchTimerStatus_48F229(packet []byte) {
+	serverFrame := binary.LittleEndian.Uint32(packet[server.MatchTimerStatusServerFrameOffset:])
+	if gameFrame()-serverFrame >= matchTimerStatusRefreshAgeFrames_48F23C {
+		Nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, []byte{byte(netmsg.MSG_REQUEST_TIMER_STATUS)}, nil, 1)
+		return
+	}
+	if binary.LittleEndian.Uint32(packet[server.MatchTimerStatusEnabledOffset:]) != 0 {
+		setMatchTimerEnabledNative_40A1F0(1)
+		remainingMillis := int32(binary.LittleEndian.Uint32(packet[server.MatchTimerStatusRemainingMillisOffset:]))
+		setMatchTimerDeadlineFromRemainingMillisNative_40A310(remainingMillis)
+	} else {
+		setMatchTimerEnabledNative_40A1F0(0)
+	}
 }

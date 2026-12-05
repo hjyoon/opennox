@@ -39,10 +39,10 @@ func broadcastGameSettings_4DEF00() int32 {
 	ruleFlags := uint32(serverRuleFlags_409E60())
 	playerLimit := byte(serverPlayerLimit_409FA0())
 	primary := server.GameSettingsPacket(serverFrame, legacyProtocolVersion, gameFlags, ruleFlags, playerLimit,
-		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimit_40A180(int16(settings.GameFlags)))
+		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)))
 	serverName := alloc.GoStringS(memmap.Slice(0x5D4594, serverNameOffset_5D4AC0)[:serverNameBufferBytes_40A487])
 	details := server.GameSettingsDetailsPacket(serverName, settings)
-	if matchTimerStateNative_40A220() != 0 && (GetServer().MatchCountdownActive_5D539C() || gameModeTimeLimit_40A180(int16(settings.GameFlags)) != 0) {
+	if matchTimerEnabledNative_40A220() != 0 && (GetServer().MatchCountdownOverrideActive_40A300() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(matchTimerRemainingMillisNative_40A230()))
 	}
 	const clients = int32(0x80 | server.HostPlayerIndex)
@@ -62,8 +62,8 @@ func PendingMapStem_409B80() string {
 	return alloc.GoString((*byte)(pendingMapStemPointer_409B80()))
 }
 
-func ResetMatchTimerFromModeLimit_40A250() {
-	resetMatchTimerFromModeLimitNative_40A250()
+func ResetMatchTimerDeadlineFromModeLimit_40A250() {
+	resetMatchTimerDeadlineFromModeLimitNative_40A250()
 }
 
 func ResetSuddenDeath_40A970() {

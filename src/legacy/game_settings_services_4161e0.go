@@ -25,7 +25,7 @@ func gameSettingsDefaultWord4161E0(service int, arg int32) uint32 {
 	case gameSettingsGameData4161E0:
 		return uint32(int32(gameModeScoreLimit_40A020(int16(arg))))
 	case gameSettingsModeByte4161E0:
-		return uint32(gameModeTimeLimit_40A180(int16(arg)))
+		return uint32(gameModeTimeLimitMinutes_40A180(int16(arg)))
 	case gameSettingsCheckFlag4161E0:
 		return uint32(bool2int(noxflags.HasGame(noxflags.GameFlag(arg))))
 	case gameSettingsEquipmentMask4161E0:

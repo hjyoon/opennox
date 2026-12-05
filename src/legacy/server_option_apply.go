@@ -58,7 +58,7 @@ func finishServerOptionApply_459150() int8 {
 	mode := settings.GameFlags
 	if mode&0x1000 == 0 {
 		setGameModeScoreLimit_409FB0(int16(mode), settings.ScoreLimit)
-		GetServer().SetGameModeTimeLimit_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
+		GetServer().SetGameModeTimeLimitMinutes_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
 	}
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		const optionFlags = noxflags.GameIndividualLadder | noxflags.GameClanLadder

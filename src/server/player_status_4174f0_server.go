@@ -6,22 +6,22 @@ import noxflags "github.com/opennox/opennox/v1/common/flags"
 // reached only when status bit one is removed. Poison uses status 0x400 and
 // therefore does not enter this boundary.
 type PlayerUnsetStatusRuntime417530 struct {
-	AnyPlayers     func() int32
-	TimerStatus    func() int32
-	ModeEnabled    func(int16) uint8
-	StartTimer     func()
-	SetTimerStatus func(int32) int32
+	AnyPlayers               func() int32
+	MatchTimerEnabled        func() int32
+	GameModeTimeLimitMinutes func(int16) uint8
+	ResetMatchTimerDeadline  func()
+	SetMatchTimerEnabled     func(int32) int32
 }
 
 type playerStatusNativeDeps4174F0 struct {
-	gameFlag       func(uint32) int32
-	reportStatus   func(*Player) int32
-	anyPlayers     func() int32
-	timerStatus    func() int32
-	gameFlagsValue func() uint32
-	modeEnabled    func(int16) uint8
-	startTimer     func()
-	setTimerStatus func(int32) int32
+	gameFlag                 func(uint32) int32
+	reportStatus             func(*Player) int32
+	anyPlayers               func() int32
+	matchTimerEnabled        func() int32
+	gameFlagsValue           func() uint32
+	gameModeTimeLimitMinutes func(int16) uint8
+	resetMatchTimerDeadline  func()
+	setMatchTimerEnabled     func(int32) int32
 }
 
 func playerNeedStatusNative4174F0(player *Player, mask uint32, deps playerStatusNativeDeps4174F0) int32 {
@@ -57,14 +57,14 @@ func playerUnsetStatusNative417530(player *Player, mask uint32, deps playerStatu
 		storeFlags: func(player *Player, flags uint32) {
 			player.StatusFlags = flags
 		},
-		gameFlag:       deps.gameFlag,
-		anyPlayers:     deps.anyPlayers,
-		timerStatus:    deps.timerStatus,
-		gameFlagsValue: deps.gameFlagsValue,
-		modeEnabled:    deps.modeEnabled,
-		startTimer:     deps.startTimer,
-		setTimerStatus: deps.setTimerStatus,
-		reportStatus:   deps.reportStatus,
+		gameFlag:                 deps.gameFlag,
+		anyPlayers:               deps.anyPlayers,
+		matchTimerEnabled:        deps.matchTimerEnabled,
+		gameFlagsValue:           deps.gameFlagsValue,
+		gameModeTimeLimitMinutes: deps.gameModeTimeLimitMinutes,
+		resetMatchTimerDeadline:  deps.resetMatchTimerDeadline,
+		setMatchTimerEnabled:     deps.setMatchTimerEnabled,
+		reportStatus:             deps.reportStatus,
 	})
 }
 
@@ -99,12 +99,12 @@ func (s *Server) playerStatusNativeDeps4174F0(runtime PlayerUnsetStatusRuntime41
 		reportStatus: func(player *Player) int32 {
 			return s.NetReportPlayerStatus417630(player)
 		},
-		anyPlayers:     runtime.AnyPlayers,
-		timerStatus:    runtime.TimerStatus,
-		gameFlagsValue: func() uint32 { return uint32(noxflags.GetGame()) },
-		modeEnabled:    runtime.ModeEnabled,
-		startTimer:     runtime.StartTimer,
-		setTimerStatus: runtime.SetTimerStatus,
+		anyPlayers:               runtime.AnyPlayers,
+		matchTimerEnabled:        runtime.MatchTimerEnabled,
+		gameFlagsValue:           func() uint32 { return uint32(noxflags.GetGame()) },
+		gameModeTimeLimitMinutes: runtime.GameModeTimeLimitMinutes,
+		resetMatchTimerDeadline:  runtime.ResetMatchTimerDeadline,
+		setMatchTimerEnabled:     runtime.SetMatchTimerEnabled,
 	}
 }
 

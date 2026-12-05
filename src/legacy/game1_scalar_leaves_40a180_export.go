@@ -7,12 +7,12 @@ import "C"
 
 //export sub_40A180
 func sub_40A180(value C.short) C.uchar {
-	return C.uchar(gameModeTimeLimit_40A180(int16(value)))
+	return C.uchar(gameModeTimeLimitMinutes_40A180(int16(value)))
 }
 
 //export sub_40A220
 func sub_40A220() C.int {
-	return C.int(matchTimerStateNative_40A220())
+	return C.int(matchTimerEnabledNative_40A220())
 }
 
 //export sub_40A3C0

@@ -101,10 +101,10 @@ func receiveGameSettingsDetails_48F468(data []byte) {
 	copy(settings[server.SettingsWeaponMaskOffset:server.SettingsModeFlagsOffset],
 		data[server.GameSettingsDetailsWeaponMaskOffset:server.GameSettingsDetailsRemainingMillisOffset])
 	if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
-		setMatchTimerStateNative_40A1F0(1)
-		setMatchTimerRemainingMillisNative_40A310(int32(remainingMillis))
+		setMatchTimerEnabledNative_40A1F0(1)
+		setMatchTimerDeadlineFromRemainingMillisNative_40A310(int32(remainingMillis))
 	} else {
-		setMatchTimerStateNative_40A1F0(0)
+		setMatchTimerEnabledNative_40A1F0(0)
 	}
 	copy(previousSettings, settings)
 	if Nox_client_isConnected() && legacyWords.clientGameSettingsChanged_6F9814 != 0 {

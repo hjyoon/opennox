@@ -1,16 +1,13 @@
 package legacy
 
-import "encoding/binary"
+import "github.com/opennox/opennox/v1/server"
 
-func timerStatusPacket4D8F50(status int32) [13]byte {
-	packet := [13]byte{0xd3}
-	binary.LittleEndian.PutUint32(packet[1:5], uint32(status))
-	binary.LittleEndian.PutUint32(packet[5:9], uint32(matchTimerRemainingMillisNative_40A230()))
-	binary.LittleEndian.PutUint32(packet[9:13], gameFrame())
-	return packet
+func encodeLiveMatchTimerStatus_4D8F50(enabled int32) [server.MatchTimerStatusPacketSize]byte {
+	remainingMillis := matchTimerRemainingMillisNative_40A230()
+	return server.EncodeMatchTimerStatus_4D8F50(enabled, remainingMillis, gameFrame())
 }
 
-func timerNativeNotify40A1F0(recipient, active int32) int32 {
-	packet := timerStatusPacket4D8F50(active)
+func sendMatchTimerStatus_4D8F50(recipient, enabled int32) int32 {
+	packet := encodeLiveMatchTimerStatus_4D8F50(enabled)
 	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }

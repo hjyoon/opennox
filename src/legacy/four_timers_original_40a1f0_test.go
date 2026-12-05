@@ -622,13 +622,13 @@ func timerCall40A1F0(backend string, in timerInput40A1F0) uint64 {
 	}
 	switch in.Entry {
 	case 0x40a1f0:
-		return uint64(uint32(setMatchTimerStateNative_40A1F0(int32(arg))))
+		return uint64(uint32(setMatchTimerEnabledNative_40A1F0(int32(arg))))
 	case 0x40a230:
 		return uint64(uint32(matchTimerRemainingMillisNative_40A230()))
 	case 0x40a250:
-		return uint64(resetMatchTimerFromModeLimitNative_40A250())
+		return uint64(resetMatchTimerDeadlineFromModeLimitNative_40A250())
 	case 0x40a310:
-		return uint64(setMatchTimerRemainingMillisNative_40A310(int32(arg)))
+		return uint64(setMatchTimerDeadlineFromRemainingMillisNative_40A310(int32(arg)))
 	default:
 		panic("selected timer entry")
 	}

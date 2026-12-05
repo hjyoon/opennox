@@ -13,18 +13,18 @@ type playerStatusTestPlayer4174F0 struct {
 }
 
 type playerStatusTestWorld4174F0 struct {
-	player       *playerStatusTestPlayer4174F0
-	mask         uint32
-	host         int32
-	chat         int32
-	anyPlayers   int32
-	timerStatus  int32
-	gameFlags    uint32
-	modeEnabled  uint8
-	setTimer     int32
-	reportResult int32
-	events       []string
-	faultAt      int
+	player                   *playerStatusTestPlayer4174F0
+	mask                     uint32
+	host                     int32
+	chat                     int32
+	anyPlayers               int32
+	matchTimerEnabled        int32
+	gameFlags                uint32
+	gameModeTimeLimitMinutes uint8
+	setTimer                 int32
+	reportResult             int32
+	events                   []string
+	faultAt                  int
 
 	afterNetCode func(*playerStatusTestWorld4174F0, *playerStatusTestPlayer4174F0)
 	afterFlags   func(*playerStatusTestWorld4174F0, *playerStatusTestPlayer4174F0)
@@ -32,14 +32,14 @@ type playerStatusTestWorld4174F0 struct {
 
 func newPlayerStatusTestWorld4174F0() *playerStatusTestWorld4174F0 {
 	return &playerStatusTestWorld4174F0{
-		player:       &playerStatusTestPlayer4174F0{name: "player", flags: 0x40000020, netCode: 0xabcd},
-		mask:         1,
-		host:         1,
-		anyPlayers:   1,
-		gameFlags:    0x12345678,
-		modeEnabled:  1,
-		setTimer:     0x22222222,
-		reportResult: 0x33333333,
+		player:                   &playerStatusTestPlayer4174F0{name: "player", flags: 0x40000020, netCode: 0xabcd},
+		mask:                     1,
+		host:                     1,
+		anyPlayers:               1,
+		gameFlags:                0x12345678,
+		gameModeTimeLimitMinutes: 1,
+		setTimer:                 0x22222222,
+		reportResult:             0x33333333,
 	}
 }
 
@@ -122,22 +122,22 @@ func (w *playerStatusTestWorld4174F0) unsetHooks() playerUnsetStatusHooks417530[
 			w.record("any-players")
 			return w.anyPlayers
 		},
-		timerStatus: func() int32 {
+		matchTimerEnabled: func() int32 {
 			w.record("timer-status")
-			return w.timerStatus
+			return w.matchTimerEnabled
 		},
 		gameFlagsValue: func() uint32 {
 			w.record("game-flags")
 			return w.gameFlags
 		},
-		modeEnabled: func(value int16) uint8 {
+		gameModeTimeLimitMinutes: func(value int16) uint8 {
 			w.record(fmt.Sprintf("mode:%04x", uint16(value)))
-			return w.modeEnabled
+			return w.gameModeTimeLimitMinutes
 		},
-		startTimer: func() {
+		resetMatchTimerDeadline: func() {
 			w.record("start-timer")
 		},
-		setTimerStatus: func(value int32) int32 {
+		setMatchTimerEnabled: func(value int32) int32 {
 			w.record(fmt.Sprintf("set-timer:%d", value))
 			return w.setTimer
 		},
@@ -225,12 +225,12 @@ func TestPlayerUnsetStatus417530ServiceGates(t *testing.T) {
 		},
 		{
 			name: "timer already active",
-			edit: func(w *playerStatusTestWorld4174F0) { w.timerStatus = 1 },
+			edit: func(w *playerStatusTestWorld4174F0) { w.matchTimerEnabled = 1 },
 			want: []string{"mask:00000001", "player:player", "flags:player", "store:player:40000020", "game:1", "game:80", "any-players", "timer-status", "report:player"},
 		},
 		{
 			name: "mode disabled",
-			edit: func(w *playerStatusTestWorld4174F0) { w.modeEnabled = 0 },
+			edit: func(w *playerStatusTestWorld4174F0) { w.gameModeTimeLimitMinutes = 0 },
 			want: []string{"mask:00000001", "player:player", "flags:player", "store:player:40000020", "game:1", "game:80", "any-players", "timer-status", "game-flags", "mode:5678", "report:player"},
 		},
 	}

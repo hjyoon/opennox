@@ -9,20 +9,20 @@ const (
 )
 
 type questExitCountdownHooks4E8E60[O comparable, U, P any] struct {
-	balanceFloat         func(string) float64
-	floatToInt           func(float32) int32
-	timerActive          func() int32
-	timerRemainingMillis func() int32
-	firstUnit            func() O
-	nextUnit             func(O) O
-	loadUpdateData       func(O) U
-	loadPlayer           func(U) P
-	loadQuestState       func(P) uint32
-	loadQuestExit        func(U) O
-	stopTimer            func(int32) int32
-	countdownStarted     func() int32
-	startCountdown       func(int32, string)
-	sendGauntlet         func(int32) int32
+	balanceFloat              func(string) float64
+	floatToInt                func(float32) int32
+	matchTimerEnabled         func() int32
+	matchTimerRemainingMillis func() int32
+	firstUnit                 func() O
+	nextUnit                  func(O) O
+	loadUpdateData            func(O) U
+	loadPlayer                func(U) P
+	loadQuestState            func(P) uint32
+	loadQuestExit             func(U) O
+	setMatchTimerEnabled      func(int32) int32
+	countdownOverrideActive   func() int32
+	startCountdownOverride    func(int32, string)
+	sendGauntlet              func(int32) int32
 }
 
 // questExitCountdown4E8E60 preserves GAME.EXE 004E8E60. It derives the
@@ -34,14 +34,14 @@ func questExitCountdown4E8E60[O comparable, U, P any](
 	hooks questExitCountdownHooks4E8E60[O, U, P],
 ) int32 {
 	seconds := hooks.floatToInt(float32(hooks.balanceFloat(questExitTimerBalance4E8E60)))
-	if hooks.timerActive() != 0 {
-		seconds = hooks.timerRemainingMillis() / 1000
+	if hooks.matchTimerEnabled() != 0 {
+		seconds = hooks.matchTimerRemainingMillis() / 1000
 	}
 
 	var zero O
 	unit := hooks.firstUnit()
 	if unit == zero {
-		return hooks.stopTimer(0)
+		return hooks.setMatchTimerEnabled(0)
 	}
 
 	var total int32
@@ -58,7 +58,7 @@ func questExitCountdown4E8E60[O comparable, U, P any](
 		unit = hooks.nextUnit(unit)
 	}
 	if total == 0 {
-		return hooks.stopTimer(0)
+		return hooks.setMatchTimerEnabled(0)
 	}
 
 	ratio := questExitDiv64_4E8E60(float64(ready), float64(total))
@@ -68,13 +68,13 @@ func questExitCountdown4E8E60[O comparable, U, P any](
 	if candidate < seconds {
 		seconds = candidate
 	} else {
-		result := hooks.countdownStarted()
+		result := hooks.countdownOverrideActive()
 		if result != 0 {
 			return result
 		}
 	}
 
-	hooks.startCountdown(seconds, questExitCountdownID4E8E60)
+	hooks.startCountdownOverride(seconds, questExitCountdownID4E8E60)
 	return hooks.sendGauntlet(questExitRecipient4E8E60)
 }
 

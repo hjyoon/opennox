@@ -1,113 +1,112 @@
 package server
 
-import "encoding/binary"
+import (
+	"encoding/binary"
 
-const (
-	matchLimitQuestMask5096F0       = uint32(0x00001000)
-	matchLimitTeamModeMask5096F0    = uint32(0x00000060)
-	matchLimitHighScoreMask5096F0   = uint32(0x00000110)
-	matchLimitLowScoreMask5096F0    = uint32(0x00000400)
-	matchLimitSuddenDeathFlag5096F0 = uint32(0x04000000)
-	matchLimitQuestActive5096F0     = uint32(1)
-	matchLimitPositionOp5096F0      = byte(0x9a)
-	matchLimitAudioID5096F0         = uint32(582)
-	matchLimitAudioKind5096F0       = int32(2)
+	"github.com/opennox/libs/noxnet/netmsg"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/sound"
 )
 
-type matchLimitStateHooks5096F0[O, U, P comparable] struct {
-	limitExpired        func() int32
-	hasGameFlags        func(uint32) bool
-	switchToNextMap     func()
-	printAutoExit       func()
-	firstPlayer         func() O
-	nextPlayer          func(O) O
-	loadUpdate          func(O) U
-	loadQuestExit       func(U) O
-	loadPlayer          func(U) P
-	loadQuestState      func(P) uint32
-	recordQuestProgress func(O)
-	matchStateActive    func() int32
-	resolveTeamMode     func() int32
-	resolveHighScore    func() int32
-	resolveLowScore     func() int32
-	setGameFlags        func(uint32)
-	loadPositionX       func(P) float32
-	loadPositionY       func(P) float32
-	loadPlayerIndex     func(P) uint8
-	sendPosition        func(uint8, [5]byte)
-	loadNetCode         func(O) uint32
-	audioEvent          func(uint32, O, int32, uint32)
-	clearTimer          func() int32
+const (
+	timerExpiryTeamModes5096F0      = uint32(noxflags.GameModeCTF | noxflags.GameModeFlagBall) // GAME.EXE 00509832.
+	timerExpiryHighScoreModes5096F0 = uint32(noxflags.GameModeKOTR | noxflags.GameModeArena)   // 00509854.
+	timerExpiryQuestPlaying5096F0   = uint32(1)                                                // 0050974F checks Player PE32 +0x12B8.
+	suddenDeathAudioKind5096F0      = int32(2)                                                 // 00509807 passes the object sound kind.
+)
+
+type matchTimerExpiryHooks5096F0[O, U, P comparable] struct {
+	timerExpired              func() int32
+	hasGameFlags              func(uint32) bool
+	switchToNextMap           func()
+	printAutoExit             func()
+	firstPlayerUnit           func() O
+	nextPlayerUnit            func(O) O
+	loadUpdate                func(O) U
+	loadQuestExitObject       func(U) O
+	loadPlayer                func(U) P
+	loadQuestParticipation    func(P) uint32
+	recordQuestProgress       func(O)
+	countdownOverrideActive   func() int32
+	resolveTeamWinner         func() int32
+	resolveHighScoreWinner    func() int32
+	resolveLowScoreWinner     func() int32
+	setGameFlags              func(uint32)
+	loadViewCenterX           func(P) float32
+	loadViewCenterY           func(P) float32
+	loadPlayerIndex           func(P) uint8
+	sendSuddenDeathWhiteFlash func(uint8, [5]byte)
+	loadNetCode               func(O) uint32
+	audioEvent                func(uint32, O, int32, uint32)
+	disableMatchTimer         func() int32
 }
 
-func matchLimitPositionPacket5096F0(x, y float32) [5]byte {
-	var packet [5]byte
-	packet[0] = matchLimitPositionOp5096F0
-	binary.LittleEndian.PutUint16(packet[1:], uint16(x87TruncSignedQwordLow566DCC(float64(x))))
-	binary.LittleEndian.PutUint16(packet[3:], uint16(x87TruncSignedQwordLow566DCC(float64(y))))
+func encodeSuddenDeathWhiteFlash_5096F0(viewCenterX, viewCenterY float32) [5]byte {
+	packet := [5]byte{byte(netmsg.MSG_FX_WHITE_FLASH)}                                                    // 00509798 sets the opcode.
+	binary.LittleEndian.PutUint16(packet[1:], uint16(x87TruncSignedQwordLow566DCC(float64(viewCenterX)))) // 005097C8.
+	binary.LittleEndian.PutUint16(packet[3:], uint16(x87TruncSignedQwordLow566DCC(float64(viewCenterY)))) // 005097DE.
 	return packet
 }
 
-// matchLimitState5096F0 preserves GAME.EXE 005096F0, including its live
-// Player reloads for X, Y, and recipient index and the exact winner-mode test
-// order. Pointer-bearing storage is abstracted so the server binding can use
-// native layouts on every architecture.
-func matchLimitState5096F0[O, U, P comparable](hooks matchLimitStateHooks5096F0[O, U, P]) int32 {
-	result := hooks.limitExpired()
+// GAME.EXE 005096F0 (PE32 file offset 0x1096F0) dispatches an expired timer to
+// the Quest transition, round winner, or sudden-death path. The flash reloads
+// Player for both view-center coordinates and the recipient index.
+func handleMatchTimerExpiry_5096F0[O, U, P comparable](hooks matchTimerExpiryHooks5096F0[O, U, P]) int32 {
+	result := hooks.timerExpired()
 	if result == 0 {
 		return result
 	}
 
 	var nilObject O
 	var nilUpdate U
-	if hooks.hasGameFlags(matchLimitQuestMask5096F0) {
+	if hooks.hasGameFlags(uint32(noxflags.GameModeQuest)) {
 		hooks.switchToNextMap()
 		hooks.printAutoExit()
-		for unit := hooks.firstPlayer(); unit != nilObject; unit = hooks.nextPlayer(unit) {
+		for unit := hooks.firstPlayerUnit(); unit != nilObject; unit = hooks.nextPlayerUnit(unit) {
 			update := hooks.loadUpdate(unit)
-			if hooks.loadQuestExit(update) == nilObject {
+			if hooks.loadQuestExitObject(update) == nilObject {
 				player := hooks.loadPlayer(update)
-				if hooks.loadQuestState(player) == matchLimitQuestActive5096F0 {
+				if hooks.loadQuestParticipation(player) == timerExpiryQuestPlaying5096F0 {
 					hooks.recordQuestProgress(unit)
 				}
 			}
 		}
-		return hooks.clearTimer()
+		return hooks.disableMatchTimer()
 	}
 
-	if hooks.matchStateActive() == 0 {
-		if hooks.hasGameFlags(matchLimitTeamModeMask5096F0) {
-			_ = hooks.resolveTeamMode()
-			return hooks.clearTimer()
+	if hooks.countdownOverrideActive() == 0 {
+		if hooks.hasGameFlags(timerExpiryTeamModes5096F0) {
+			_ = hooks.resolveTeamWinner()
+			return hooks.disableMatchTimer()
 		}
-		if hooks.hasGameFlags(matchLimitHighScoreMask5096F0) {
-			_ = hooks.resolveHighScore()
-			return hooks.clearTimer()
+		if hooks.hasGameFlags(timerExpiryHighScoreModes5096F0) {
+			_ = hooks.resolveHighScoreWinner()
+			return hooks.disableMatchTimer()
 		}
-		if hooks.hasGameFlags(matchLimitLowScoreMask5096F0) {
-			_ = hooks.resolveLowScore()
+		if hooks.hasGameFlags(uint32(noxflags.GameModeElimination)) {
+			_ = hooks.resolveLowScoreWinner()
 		}
-		return hooks.clearTimer()
+		return hooks.disableMatchTimer()
 	}
 
-	hooks.setGameFlags(matchLimitSuddenDeathFlag5096F0)
-	for unit := hooks.firstPlayer(); unit != nilObject; unit = hooks.nextPlayer(unit) {
+	hooks.setGameFlags(uint32(noxflags.GameSuddenDeath))
+	for unit := hooks.firstPlayerUnit(); unit != nilObject; unit = hooks.nextPlayerUnit(unit) {
 		update := hooks.loadUpdate(unit)
 		if update != nilUpdate {
 			player := hooks.loadPlayer(update)
-			x := hooks.loadPositionX(player)
+			viewCenterX := hooks.loadViewCenterX(player)
 			player = hooks.loadPlayer(update)
-			y := hooks.loadPositionY(player)
+			viewCenterY := hooks.loadViewCenterY(player)
 			player = hooks.loadPlayer(update)
-			index := hooks.loadPlayerIndex(player)
-			hooks.sendPosition(index, matchLimitPositionPacket5096F0(x, y))
+			recipient := hooks.loadPlayerIndex(player)
+			hooks.sendSuddenDeathWhiteFlash(recipient, encodeSuddenDeathWhiteFlash_5096F0(viewCenterX, viewCenterY))
 		}
 		hooks.audioEvent(
-			matchLimitAudioID5096F0,
+			uint32(sound.SoundHecubahTaunt), // GAME.EXE 0050980A pushes 582.
 			unit,
-			matchLimitAudioKind5096F0,
+			suddenDeathAudioKind5096F0,
 			hooks.loadNetCode(unit),
 		)
 	}
-	return hooks.clearTimer()
+	return hooks.disableMatchTimer()
 }

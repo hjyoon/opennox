@@ -24,7 +24,7 @@ func RemoveActiveTeams_417CF0() {
 	removeActiveTeams_417CF0()
 }
 
-func MatchTimerState_40A220() int { return int(matchTimerStateNative_40A220()) }
+func MatchTimerEnabled_40A220() int { return int(matchTimerEnabledNative_40A220()) }
 
 func MatchTimerRemainingMillis_40A230() uint32 {
 	return uint32(matchTimerRemainingMillisNative_40A230())

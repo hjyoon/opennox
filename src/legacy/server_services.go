@@ -23,10 +23,10 @@ type Server interface {
 	ObjectSpecialRuntimeNative527E50() server.ObjectSpecialRuntime527E50
 	SetUpdateFunc2(fnc func() bool)
 	ServerPort() int
-	ServStartCountdown(dt int, text strman.ID)
+	StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strman.ID)
 	SwitchMap(name string)
-	MatchCountdownActive_5D539C() bool
-	SetGameModeTimeLimit_40A040(modeFlags int, minutes int)
+	MatchCountdownOverrideActive_40A300() bool
+	SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int)
 	CreateObjectAt(obj, owner server.Obj, pt types.Pointf)
 	Nox_xxx_mapDamageUnitsAround(center types.Pointf, outerRadius, innerRadius float32, damage int, damageType object.DamageType, source *server.Object, excluded server.Obj, damageWalls bool)
 	ResetMapStaging_5028E0()

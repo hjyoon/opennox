@@ -264,17 +264,17 @@ func homeBaseCollideRuntime4EBB80() server.HomeBaseCollideRuntime4EBB80 {
 
 func questExitCountdownRuntime4E8E60() server.QuestExitCountdownRuntime4E8E60 {
 	return server.QuestExitCountdownRuntime4E8E60{
-		TimerActive:          matchTimerStateNative_40A220,
-		TimerRemainingMillis: matchTimerRemainingMillisNative_40A230,
-		StopTimer:            setMatchTimerStateNative_40A1F0,
-		CountdownStarted: func() int32 {
-			if GetServer().MatchCountdownActive_5D539C() {
+		MatchTimerEnabled:         matchTimerEnabledNative_40A220,
+		MatchTimerRemainingMillis: matchTimerRemainingMillisNative_40A230,
+		SetMatchTimerEnabled:      setMatchTimerEnabledNative_40A1F0,
+		CountdownOverrideActive: func() int32 {
+			if GetServer().MatchCountdownOverrideActive_40A300() {
 				return 1
 			}
 			return 0
 		},
-		StartCountdown: func(seconds int32, id string) {
-			GetServer().ServStartCountdown(int(seconds), strman.ID(id))
+		StartCountdownOverride: func(seconds int32, id string) {
+			GetServer().StartMatchCountdownOverride_40A2A0(int(seconds), strman.ID(id))
 		},
 	}
 }

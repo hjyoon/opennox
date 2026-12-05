@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"path/filepath"
 	"strings"
@@ -767,64 +768,106 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	_ = ifs.Remove(datapath.Save("_temp_.dat"))
 }
 
-func releaseMapgenStaging_4D3C30() {
-	noxServer.FreeMapStaging_503F40()
+// releaseMapgenStaging_4D3C30 frees the staging state and closes its archive.
+// GAME.EXE PE32 file offset 0xD3C30. The original then samples its clock.
+func (s *Server) releaseMapgenStaging_4D3C30() {
+	s.FreeMapStaging_503F40()
 	legacy.ClearLastGeneratedWaypoint_51D0E0()
 	legacy.CloseMapgenArchive_502DF0()
 }
 
-func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
-	gameLog.Printf("loading map %q", mapName)
-	cntGameMap.WithLabelValues(filepath.Base(mapName)).Inc()
+// lastLoadedServerMapName_74831C holds the name copied at GAME.EXE 004CF969
+// (PE32 file offset 0xCF969) and reused when the map request is #return.
+func lastLoadedServerMapName_74831C() []byte {
+	return memmap.Slice(0x5D4594, 0x74831C-0x5D4594)[:1024]
+}
+
+// resolveRequestedServerMap_4CF617 handles #return and generated area names.
+// GAME.EXE PE32 file offset 0xCF617.
+func (s *Server) resolveRequestedServerMap_4CF617(requestedMapName string) (string, error) {
+	if strings.EqualFold(requestedMapName, "#return") {
+		return alloc.GoStringS(lastLoadedServerMapName_74831C()), nil
+	}
+	if !strings.HasPrefix(requestedMapName, "#") {
+		return requestedMapName, nil
+	}
+	legacy.InitializeMapgenAreaArchive_4D39F0(datapath.Data())
+	// GAME.EXE 004CF672 strips the first dot before naming the generated area.
+	areaName, _, _ := strings.Cut(requestedMapName[1:], ".")
+	legacy.SetMapgenAreaName_4D42E0(areaName)
+	generatedMapName := "$" + areaName + ".map"
+	s.setCurrentMapFilename_409D70(generatedMapName)
+	if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
+		s.nox_xxx_mapSwitchLevel_4D12E0(true)
+		return "", errors.New("could not generate server map")
+	}
+	s.releaseMapgenStaging_4D3C30()
+	return generatedMapName, nil
+}
+
+// serverMapPath_4CF6D4 prefixes a bare map name with its directory. Qualified
+// paths include saved maps and map overrides. GAME.EXE PE32 offset 0xCF6D4.
+func serverMapPath_4CF6D4(mapName string) string {
+	mapPath := filepath.FromSlash(strings.ReplaceAll(mapName, "\\", "/"))
+	if strings.ContainsRune(mapPath, filepath.Separator) {
+		return mapPath
+	}
+	mapDirectory := strings.TrimSuffix(mapPath, filepath.Ext(mapPath))
+	return filepath.Join("maps", mapDirectory, mapPath)
+}
+
+// ensureServerMapFile_4CF77C unpacks a missing map, as GAME.EXE does at PE32
+// offset 0xCF811. OpenNox also supports a sibling NXZ in a dotted directory.
+func ensureServerMapFile_4CF77C(mapPath string) error {
+	if _, err := ifs.Stat(mapPath); err == nil {
+		return nil
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	archivePath := mapArchivePath(mapPath)
+	if _, err := ifs.Stat(archivePath); errors.Is(err, fs.ErrNotExist) {
+		// 004CF794 searches for the first dot in the full map path.
+		legacyArchiveStem, _, foundDot := strings.Cut(mapPath, ".")
+		legacyArchivePath := legacyArchiveStem + ".nxz"
+		if !foundDot || legacyArchivePath == archivePath {
+			return err
+		}
+		archivePath = legacyArchivePath
+	} else if err != nil {
+		return err
+	}
+	if err := cnxz.DecompressFile(archivePath, mapPath); err != nil {
+		return fmt.Errorf("cannot decompress map %q: %w", archivePath, err)
+	}
+	return nil
+}
+
+// loadServerMapFile_4CF5F0 loads the server map, runs its startup script, and
+// applies its rules. GAME.EXE PE32 file offset 0xCF5F0.
+func (s *Server) loadServerMapFile_4CF5F0(requestedMapName string, unencryptedMap bool) error {
+	gameLog.Printf("loading map %q", requestedMapName)
+	cntGameMap.WithLabelValues(filepath.Base(requestedMapName)).Inc()
 	legacy.ResetFloorStampPass_481410()
 	s.ObjectsAddPending()
 	s.PublishPendingWaypoints_5799C0()
+	mapName, err := s.resolveRequestedServerMap_4CF617(requestedMapName)
+	if err != nil {
+		return err
+	}
 	if mapName == "" {
 		return errors.New("empty map name")
 	}
-	if strings.ToLower(mapName) == "#return" {
-		mapName = alloc.GoString((*byte)(memmap.PtrOff(0x5D4594, 1523080)))
-	} else if strings.HasPrefix(mapName, "#") {
-		dataDir := datapath.Data()
-		legacy.InitializeMapgenAreaArchive_4D39F0(dataDir)
-		areaName := mapName[1:]
-		if i := strings.IndexByte(mapName, '.'); i > 0 {
-			areaName = mapName[1:i]
-		}
-		legacy.SetMapgenAreaName_4D42E0(areaName)
-		generatedMapName := fmt.Sprintf("$%s.map", areaName)
-		s.setCurrentMapFilename_409D70(generatedMapName)
-		if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
-			s.nox_xxx_mapSwitchLevel_4D12E0(true)
-			return errors.New("nox_xxx_mapGenStart_4D4320 failed")
-		}
-		releaseMapgenStaging_4D3C30()
-		mapName = generatedMapName
+	mapPath := serverMapPath_4CF6D4(mapName)
+	if err := ensureServerMapFile_4CF77C(mapPath); err != nil {
+		return err
 	}
-	var mapPath string
-	if strings.ContainsAny(mapName, "\\/") {
-		mapPath = mapName
-	} else {
-		dir := strings.TrimSuffix(mapName, filepath.Ext(mapName))
-		mapPath = filepath.Join("maps", dir, mapName)
+	// 004CF823 probes the selected map's metadata before opening the stream.
+	_ = readNamedMapMetadata_4CFE10(s.getServerMap())
+	mapCryptKey := crypt.MapKey
+	if unencryptedMap {
+		mapCryptKey = -1
 	}
-	if _, err := ifs.Stat(mapPath); err != nil {
-		zname := strings.TrimSuffix(mapPath, filepath.Ext(mapName)) + ".nxz"
-		if _, err := ifs.Stat(zname); err != nil {
-			return err
-		}
-		if err := cnxz.DecompressFile(zname, mapPath); err != nil {
-			return fmt.Errorf("cannot decompress map %q: %w", zname, err)
-		}
-	}
-	activeMapName := s.getServerMap()
-	nox_common_checkMapFile(activeMapName)
-	cryptKey := crypt.MapKey
-	if noCrypt {
-		cryptKey = -1
-	}
-	err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, cryptKey)
-	if err != nil {
+	if err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, mapCryptKey); err != nil {
 		return err
 	}
 	mapFile := cryptfile.Global()
@@ -845,22 +888,28 @@ func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
 	}
 	s.noxScript.runInitialMapScript_507290()
 	cryptfile.Close()
-	if !noxflags.HasGame(noxflags.GameMapEditor) {
-		s.nox_xxx_mapReadSetFlags_4CF990()
-		if false {
-			legacy.PublishUpdatedWOLRules_416690()
-		}
-		noxflags.UnsetGame(noxflags.GameSuddenDeath)
-		legacy.ClearRankObjectiveCarriers_470680()
-		legacy.LoadMapRules_4D0550(mapPath)
-		legacy.RefreshGameSettings_4161E0()
-		if !noxflags.HasGame(noxflags.GameModeChat) {
-			legacy.CopyGameSettingsRecord_4165F0(0, 1)
-		}
-	}
-	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 1523080)), 1024), mapName)
+	s.applyLoadedServerMapRules_4CF8E0(mapPath)
+	alloc.StrCopy(lastLoadedServerMapName_74831C(), mapName)
 	s.MapSend.SetMapFile(mapPath)
 	return nil
+}
+
+// applyLoadedServerMapRules_4CF8E0 updates the active server after the map
+// script runs. GAME.EXE PE32 file offset 0xCF8E0.
+func (s *Server) applyLoadedServerMapRules_4CF8E0(mapPath string) {
+	if noxflags.HasGame(noxflags.GameMapEditor) {
+		return
+	}
+	s.applyServerMapMode_4CF990()
+	// The original WOL registration update at 004CF905 belongs to the retired WOL transport.
+	noxflags.UnsetGame(noxflags.GameSuddenDeath)
+	legacy.ClearRankObjectiveCarriers_470680()
+	// 004D0550 locates the directory's user.rul using a backslash separator.
+	legacy.LoadMapRules_4D0550(ifs.Denormalize(mapPath))
+	legacy.RefreshGameSettings_4161E0()
+	if !noxflags.HasGame(noxflags.GameModeChat) {
+		legacy.CopyGameSettingsRecord_4165F0(0, 1)
+	}
 }
 
 func (s *Server) SwitchMap(mapPath string) {
@@ -875,7 +924,7 @@ func (s *Server) SwitchMap(mapPath string) {
 		mapLookupName = strings.TrimSuffix(mapLookupName, ext)
 	}
 	mapLookupName = strings.ToLower(mapLookupName)
-	nox_common_checkMapFile(mapLookupName)
+	_ = readNamedMapMetadata_4CFE10(mapLookupName)
 	legacy.SetQuestDefaultItemFlags_4CFDF0(int(memmap.Uint32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0)))
 	copy(currentMetadata, previousMetadata[:])
 	legacy.SetMapTransitionPending_74E680(1)
@@ -893,80 +942,100 @@ func (s *Server) SwitchMap(mapPath string) {
 	s.setCurrentMapFilename_409D70(nextMapPath)
 }
 
-func preferredModeFromMapMetadata(metadata unsafe.Pointer) noxflags.GameFlag {
-	mapTypeFlags := *(*uint32)(unsafe.Pointer(uintptr(metadata) + legacy.MapMetadataModeFlagsFieldOffset_4CFFA4))
-	if mapTypeFlags&0x4 != 0 {
+// mapModeFlags are the four bytes at MapInfo +0x570, read at 004CFC94 and
+// 004CFFA4. Their bit positions differ from the live GameFlag values.
+type mapModeFlags uint32
+
+const (
+	mapModeCampaign    mapModeFlags = 0x00000001
+	mapModeQuest       mapModeFlags = 0x00000002
+	mapModeArena       mapModeFlags = 0x00000004
+	mapModeCTF         mapModeFlags = 0x00000008
+	mapModeKOTR        mapModeFlags = 0x00000010
+	mapModeElimination mapModeFlags = 0x00000020
+	mapModeFlagBall    mapModeFlags = 0x00000040
+	mapModeChat        mapModeFlags = 0x80000000
+)
+
+// preferredMapGameMode_4CFC90 is the fallback when the selected mode is
+// unavailable on the map. GAME.EXE PE32 file offset 0xCFC90.
+func preferredMapGameMode_4CFC90(mapModes mapModeFlags) noxflags.GameFlag {
+	switch {
+	case mapModes&mapModeArena != 0:
 		return noxflags.GameModeArena
-	}
-	if mapTypeFlags&0x20 != 0 {
+	case mapModes&mapModeElimination != 0:
 		return noxflags.GameModeElimination
-	}
-	if mapTypeFlags&0x8 != 0 {
+	case mapModes&mapModeCTF != 0:
 		return noxflags.GameModeCTF
-	}
-	if mapTypeFlags&0x10 != 0 {
+	case mapModes&mapModeKOTR != 0:
 		return noxflags.GameModeKOTR
-	}
-	if mapTypeFlags&0x40 != 0 {
+	case mapModes&mapModeFlagBall != 0:
 		return noxflags.GameModeFlagBall
-	}
-	if mapTypeFlags&0x2 != 0 {
+	case mapModes&mapModeQuest != 0:
 		return noxflags.GameModeQuest
+	default:
+		return noxflags.GameModeChat
 	}
-	if mapTypeFlags&0x1 != 0 {
-		return noxflags.GameModeCoopTeam
-	}
-	return noxflags.GameModeChat
 }
 
-func mapTypeFlagsToGameFlags_4CFF50(mapTypeFlags int) noxflags.GameFlag {
+// mapTypeFlagsToGameFlags_4CFF50 translates the 32-bit map flags regardless of
+// the host int width. GAME.EXE PE32 file offset 0xCFF50.
+func mapTypeFlagsToGameFlags_4CFF50(rawMapModes int) noxflags.GameFlag {
+	mapModes := mapModeFlags(rawMapModes)
 	var gameFlags noxflags.GameFlag
-	if mapTypeFlags&1 != 0 {
+	if mapModes&mapModeCampaign != 0 {
 		gameFlags |= noxflags.GameModeCoopTeam
 	}
-	if mapTypeFlags&2 != 0 {
+	if mapModes&mapModeQuest != 0 {
 		gameFlags |= noxflags.GameModeQuest
 	}
-	if mapTypeFlags&4 != 0 {
+	if mapModes&mapModeArena != 0 {
 		gameFlags |= noxflags.GameModeArena
 	}
-	if mapTypeFlags&0x20 != 0 {
+	if mapModes&mapModeElimination != 0 {
 		gameFlags |= noxflags.GameModeElimination
 	}
-	if mapTypeFlags&8 != 0 {
+	if mapModes&mapModeCTF != 0 {
 		gameFlags |= noxflags.GameModeCTF
 	}
-	if mapTypeFlags&0x10 != 0 {
+	if mapModes&mapModeKOTR != 0 {
 		gameFlags |= noxflags.GameModeKOTR
 	}
-	if mapTypeFlags&0x40 != 0 {
+	if mapModes&mapModeFlagBall != 0 {
 		gameFlags |= noxflags.GameModeFlagBall
 	}
-	if mapTypeFlags < 0 {
+	if mapModes&mapModeChat != 0 {
 		gameFlags |= noxflags.GameModeChat
 	}
 	return gameFlags
 }
 
-func mapMetadataGameFlags_4CFFA0(metadata unsafe.Pointer) noxflags.GameFlag {
-	mapTypeFlags := *(*int32)(unsafe.Pointer(uintptr(metadata) + legacy.MapMetadataModeFlagsFieldOffset_4CFFA4))
-	return mapTypeFlagsToGameFlags_4CFF50(int(mapTypeFlags))
+// mapMetadataGameFlags_4CFFA0 translates the flags in the MapInfo record.
+// GAME.EXE PE32 file offset 0xCFFA0.
+func mapMetadataGameFlags_4CFFA0(mapMetadata unsafe.Pointer) noxflags.GameFlag {
+	mapModes := *(*mapModeFlags)(unsafe.Add(mapMetadata, legacy.MapMetadataModeFlagsFieldOffset_4CFFA4))
+	return mapTypeFlagsToGameFlags_4CFF50(int(mapModes))
 }
 
-func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
+// applyServerMapMode_4CF990 selects the live mode after refreshing the map
+// metadata. GAME.EXE PE32 file offset 0xCF990.
+func (s *Server) applyServerMapMode_4CF990() {
 	settings := activeGameSettingsRecord_4165B0()
-	if noxflags.HasGame(noxflags.GameModeElimination) && (memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 || (settings.GameFlags&0x400 == 0)) {
+	mapMetadata := memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880)
+	loadedMapModes := (*mapModeFlags)(unsafe.Add(mapMetadata, legacy.MapMetadataModeFlagsFieldOffset_4CFFA4))
+	if noxflags.HasGame(noxflags.GameModeElimination) &&
+		(*loadedMapModes&mapModeChat != 0 || !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeElimination)) {
 		legacy.SetServerNoRespawnRule_40A5E0(0)
 	}
 	legacy.HideCTFHUD_455C10()
 	legacy.HideFlagBallHUD_456050()
-	if noxflags.HasGame(noxflags.GameModeQuest) && memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 {
+	if noxflags.HasGame(noxflags.GameModeQuest) && *loadedMapModes&mapModeChat != 0 {
 		s.restoreSavedPlayerStats_4D6B10(true)
 		s.TeamsRemoveActive(true)
 	}
 	mapName := s.getServerMap()
 	gameLog.Printf("checking map flags for %q", filepath.Base(mapName))
-	if err := nox_common_checkMapFile(mapName); err != nil {
+	if err := readNamedMapMetadata_4CFE10(mapName); err != nil {
 		gameLog.Println("check map file:", err)
 		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			noxflags.UnsetGame(noxflags.GameModeMask)
@@ -975,61 +1044,22 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 		}
 		return
 	}
-	allowedGameModes := mapMetadataGameFlags_4CFFA0(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880))
-	mapModeFlags := memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0)
-	if mapModeFlags&1 != 0 {
+	mapModes := *loadedMapModes
+	switch {
+	case mapModes&mapModeCampaign != 0:
 		gameLog.Println("setting coop mode")
 		noxflags.UnsetGame(noxflags.GameModeMask)
 		s.createCoopTeam()
 		noxflags.SetGame(noxflags.GameModeCoop)
-	} else if mapModeFlags&2 != 0 {
+	case mapModes&mapModeQuest != 0:
 		gameLog.Println("setting quest mode")
-		isChat := noxflags.HasGame(noxflags.GameModeChat)
+		wasChat := noxflags.HasGame(noxflags.GameModeChat)
 		noxflags.UnsetGame(noxflags.GameModeMask)
 		noxflags.SetGame(noxflags.GameModeQuest)
-		if isChat {
+		if wasChat {
 			s.setupQuestGame()
 		}
-	} else if mapModeFlags >= 0 {
-		if noxflags.GameFlag(settings.GameFlags)&allowedGameModes == 0 {
-			settings.GameFlags = uint16(preferredModeFromMapMetadata(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880)) | noxflags.GameFlag(settings.GameFlags)&0xE80F)
-		}
-		if settings.GameFlags&0x10 == 0 {
-			legacy.RemoveMapCrowns_4CFC30()
-		}
-		mode := noxflags.GameFlag(settings.GameFlags)
-		if mode.Has(noxflags.GameModeCTF) {
-			gameLog.Println("setting CTF mode")
-			if s.MapInfoSetCapflag417EA0() != 0 {
-				noxflags.UnsetGame(noxflags.GameModeMask)
-				noxflags.SetGame(noxflags.GameModeCTF)
-			}
-		} else if mode.Has(noxflags.GameModeFlagBall) {
-			gameLog.Println("setting flagball mode")
-			if s.MapInfoSetFlagball417F30() != 0 {
-				noxflags.UnsetGame(noxflags.GameModeMask)
-				noxflags.SetGame(noxflags.GameModeFlagBall)
-				s.Spells.Enable(spell.SPELL_WALL, false)
-			}
-		} else if mode.Has(noxflags.GameModeKOTR) {
-			gameLog.Println("setting KOTR mode")
-			if s.MapInfoSetKotr4180D0() != 0 {
-				noxflags.UnsetGame(noxflags.GameModeMask)
-				noxflags.SetGame(noxflags.GameModeKOTR)
-			}
-		} else if mode.Has(noxflags.GameModeElimination) {
-			gameLog.Println("setting elimination mode")
-			if !noxflags.HasGame(noxflags.GameModeElimination) {
-				legacy.SetServerNoRespawnRule_40A5E0(1)
-			}
-			noxflags.UnsetGame(noxflags.GameModeMask)
-			noxflags.SetGame(noxflags.GameModeElimination)
-		} else {
-			gameLog.Println("setting arena mode")
-			noxflags.UnsetGame(noxflags.GameModeMask)
-			noxflags.SetGame(noxflags.GameModeArena)
-		}
-	} else {
+	case mapModes&mapModeChat != 0:
 		gameLog.Println("setting chat mode")
 		legacy.SetMatchTimerEnabled_40A1F0(0)
 		noxflags.UnsetGame(noxflags.GameModeMask)
@@ -1040,6 +1070,53 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 				legacy.Nox_xxx_toggleAllTeamFlags_418690(1)
 			}
 		}
+	default:
+		s.applyCompetitiveMapMode_4CFAEB(settings, mapModes)
+	}
+}
+
+// applyCompetitiveMapMode_4CFAEB chooses an allowed settings mode and prepares
+// its objectives. GAME.EXE PE32 file offset 0xCFAEB.
+func (s *Server) applyCompetitiveMapMode_4CFAEB(settings *server.Settings2, mapModes mapModeFlags) {
+	const preservedRuleBits_4CFB06 = 0xE80F
+	if allowedModes := mapTypeFlagsToGameFlags_4CFF50(int(mapModes)); noxflags.GameFlag(settings.GameFlags)&allowedModes == 0 {
+		settings.GameFlags = settings.GameFlags&preservedRuleBits_4CFB06 | uint16(preferredMapGameMode_4CFC90(mapModes))
+	}
+	if !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeKOTR) {
+		legacy.RemoveMapCrowns_4CFC30()
+	}
+	selectedMode := noxflags.GameFlag(settings.GameFlags)
+	switch {
+	case selectedMode.Has(noxflags.GameModeCTF):
+		gameLog.Println("setting CTF mode")
+		if s.MapInfoSetCapflag417EA0() != 0 {
+			noxflags.UnsetGame(noxflags.GameModeMask)
+			noxflags.SetGame(noxflags.GameModeCTF)
+		}
+	case selectedMode.Has(noxflags.GameModeFlagBall):
+		gameLog.Println("setting flagball mode")
+		if s.MapInfoSetFlagball417F30() != 0 {
+			noxflags.UnsetGame(noxflags.GameModeMask)
+			noxflags.SetGame(noxflags.GameModeFlagBall)
+			s.Spells.Enable(spell.SPELL_WALL, false)
+		}
+	case selectedMode.Has(noxflags.GameModeKOTR):
+		gameLog.Println("setting KOTR mode")
+		if s.MapInfoSetKotr4180D0() != 0 {
+			noxflags.UnsetGame(noxflags.GameModeMask)
+			noxflags.SetGame(noxflags.GameModeKOTR)
+		}
+	case selectedMode.Has(noxflags.GameModeElimination):
+		gameLog.Println("setting elimination mode")
+		if !noxflags.HasGame(noxflags.GameModeElimination) {
+			legacy.SetServerNoRespawnRule_40A5E0(1)
+		}
+		noxflags.UnsetGame(noxflags.GameModeMask)
+		noxflags.SetGame(noxflags.GameModeElimination)
+	default:
+		gameLog.Println("setting arena mode")
+		noxflags.UnsetGame(noxflags.GameModeMask)
+		noxflags.SetGame(noxflags.GameModeArena)
 	}
 }
 

@@ -186,9 +186,11 @@ func readMapHeaderCRC_4AC458(mapFile *cryptfile.CryptFile) (uint32, error) {
 	}
 }
 
-func nox_common_checkMapFile(name string) error {
-	path := datapath.Maps(name, name+".map")
-	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.MapKey); err != nil {
+// readNamedMapMetadata_4CFE10 opens maps/<name>/<name>.map and reads its MapInfo
+// section into the metadata record at 00974880. GAME.EXE PE32 offset 0xCFE10.
+func readNamedMapMetadata_4CFE10(mapName string) error {
+	mapPath := datapath.Maps(mapName, mapName+".map")
+	if err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
 		return err
 	}
 	defer cryptfile.Close()
@@ -196,10 +198,11 @@ func nox_common_checkMapFile(name string) error {
 	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err
 	}
+	// 004CFF1E skips the wall origin, MapInfo name, alignment and payload length.
 	var prefixBeforeMapInfo [32]byte
 	mapFile.ReadWrite(prefixBeforeMapInfo[:])
 	if err := legacy.Nox_server_mapRWMapInfo_42A6E0(mapFile, nil); err != nil {
-		return fmt.Errorf("cannot read map info: %q: %w", name, err)
+		return fmt.Errorf("cannot read map info: %q: %w", mapName, err)
 	}
 	return nil
 }

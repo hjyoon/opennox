@@ -38,7 +38,7 @@ func nox_common_scanAddMap(filename string) {
 	if len(name) > 9 {
 		name = name[:8] // FIXME: can we split by path separator? extension?
 	}
-	if err := nox_common_checkMapFile(name); err != nil {
+	if err := readNamedMapMetadata_4CFE10(name); err != nil {
 		gameLog.Println("map list:", err)
 		return
 	}

@@ -69,7 +69,7 @@ type mapLoadOptions struct {
 func noxLoadMap(name string, opts mapLoadOptions) error {
 	ignoreMode := opts.Force
 	if len(name) != 0 && name[0] != '#' {
-		if err := nox_common_checkMapFile(name); err != nil {
+		if err := readNamedMapMetadata_4CFE10(name); err != nil {
 			return fmt.Errorf("Error checking map file %q: %w", name, err)
 		}
 	}

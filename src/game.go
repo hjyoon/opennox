@@ -1148,7 +1148,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	var mapLoadErr error
 	if restoreSoloMap_4DB240() {
 		savedMapPath := getSoloSaveMapPath_4DB260()
-		mapLoadErr = s.loadMapFile_4CF5F0(savedMapPath, false)
+		mapLoadErr = s.loadServerMapFile_4CF5F0(savedMapPath, false)
 	} else {
 		selectedSettings := activeGameSettingsRecord_4165B0()
 		if noxflags.HasGame(noxflags.GameOnline) {
@@ -1165,7 +1165,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			s.EnableAllEquipmentTypes_4537F0()
 		}
 		nextMapPath := legacy.CurrentMapFilename_409B30()
-		mapLoadErr = s.loadMapFile_4CF5F0(nextMapPath, false)
+		mapLoadErr = s.loadServerMapFile_4CF5F0(nextMapPath, false)
 		if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
 			enableMatchTimer := 0
 			if legacy.HasMatchOpponents_40A8A0() != 0 {

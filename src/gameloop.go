@@ -623,7 +623,7 @@ func mainloopConnectOrHost() (again bool, _ error) {
 			noxServer.nox_xxx_mapSwitchLevel_4D12E0(false)
 			return false, nil
 		}
-		releaseMapgenStaging_4D3C30()
+		noxServer.releaseMapgenStaging_4D3C30()
 		noxflags.UnsetGame(noxflags.GameMapGeneration)
 	}
 	err := CONNECT_OR_HOST()

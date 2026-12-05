@@ -3689,6 +3689,27 @@
       "purpose": "Unchanged original color-light direction checkpoint: rotate; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
     },
     {
+      "name": "loadServerMapFile_4CF5F0",
+      "address": "0x004CF5F0",
+      "size": 901,
+      "sha256": "eddf5fb59ee45a68336a8e6d18f332acf4f39defb1f3e4d73f5abafda2bd014f",
+      "purpose": "Publish pending world state, resolve the requested map, extract a missing MAP from NXZ, load its stream and initial script, apply non-editor rules, and remember the last successful name."
+    },
+    {
+      "name": "applyServerMapMode_4CF990",
+      "address": "0x004CF990",
+      "size": 659,
+      "sha256": "2140052a924287c0cb952065cce078bf82159a835fdcecef9d2e3f0e5a7cadf7",
+      "purpose": "Refresh MapInfo, restore or initialize campaign and Quest state, and select the appropriate Chat or competitive rules and objectives."
+    },
+    {
+      "name": "preferredMapGameMode_4CFC90",
+      "address": "0x004CFC90",
+      "size": 77,
+      "sha256": "0135f1032d000c3ce35bcb855bd40b9c0c9bb232b81888a78aaf374b964a46ae",
+      "purpose": "Choose Arena, Elimination, CTF, King of the Realm, FlagBall, or Quest in order, with Chat as the default."
+    },
+    {
       "name": "readServerMapSections_4CFCE0",
       "address": "0x004CFCE0",
       "size": 176,
@@ -3708,6 +3729,27 @@
       "size": 79,
       "sha256": "ebab919b70fbb42587088a87c025a36fb692d666b740332a8fc3129b12fd0072",
       "purpose": "Continue reading after object placement and resolve waypoint and object links before publishing host map state."
+    },
+    {
+      "name": "readNamedMapMetadata_4CFE10",
+      "address": "0x004CFE10",
+      "size": 320,
+      "sha256": "bbc7be0159daaa3d69a0a4f5d49f49eadf26ba86a9e8fa3c7ac5fcb9a03de626",
+      "purpose": "Open the named encrypted MAP, check its format marker and optional CRC block, skip 32 prefix bytes, and read MapInfo."
+    },
+    {
+      "name": "mapTypeFlagsToGameFlags_4CFF50",
+      "address": "0x004CFF50",
+      "size": 72,
+      "sha256": "b8cddbc94bcb6b76f5035753a613ba64264c267167fa97a03fe2813ce608cc5c",
+      "purpose": "Translate the low seven bits and bit 31 of the PE32 map flags to live game modes."
+    },
+    {
+      "name": "mapMetadataGameFlags_4CFFA0",
+      "address": "0x004CFFA0",
+      "size": 20,
+      "sha256": "339187581a8b3d6d792744e319b9b8dbf31aaf5bc17092a39a26f21d14dad200",
+      "purpose": "Read the DWORD at MapInfo +0x570 and pass it to the mode flag translator."
     },
     {
       "name": "nox_xxx_interesting_xfer_4D0010",
@@ -3960,6 +4002,13 @@
       "size": 5,
       "sha256": "b16465f2876bcd37cce12721331e2bc475bf0e24189b447cdd27bcdc38e0b966",
       "purpose": "the sole decoded direct rel32 call from session teardown to trade allocation cleanup at 0050E300"
+    },
+    {
+      "name": "releaseMapgenStaging_4D3C30",
+      "address": "0x004D3C30",
+      "size": 20,
+      "sha256": "06e65de70ece309e5ba8520b9bf59b85084e9cbe7b1449baa6fffe79a3913e95",
+      "purpose": "Release map generator staging, clear its last waypoint, and close the area archive before returning a platform clock sample."
     },
     {
       "name": "sub_4D3C80",
@@ -24843,6 +24892,13 @@
       "size": 24,
       "sha256": "d158cdb2099ac623603bbc0b4ed2b502f55d1b526fa97395238d793d9a1af9f1",
       "purpose": "the exact aligned InputCfg.wnd filename and nox.cfg exit-write filename used by the shell constructor and its animated start-out callback"
+    },
+    {
+      "name": "server_map_path_literals_5B5CBC",
+      "address": "0x005B5CBC",
+      "size": 44,
+      "sha256": "5f765c8af6797095fc415e1d61596c90b3cad997e242619bdc21d71fcb98b48b",
+      "purpose": "Original #return marker, generated map name format, map directory prefix, backslash, NXZ extension, and archive name format with their padding."
     },
     {
       "name": "indexed_direction_vectors",

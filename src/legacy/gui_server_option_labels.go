@@ -19,7 +19,7 @@ func formatServerOptionLabel(dst, format *uint16, values ...formatValue) {
 	formatWithArgs(dst, 0x3fffffff, format, formatArguments{values: values})
 }
 
-func putServerOptionsLabel(id uint, text *uint16) int32 {
+func putServerOptionsLabel(id uint, resolve func() *uint16) int32 {
 	root := serverWindows.options
 	var win *gui.Window
 	if root == nil {
@@ -27,7 +27,10 @@ func putServerOptionsLabel(id uint, text *uint16) int32 {
 	} else {
 		win = root.ChildByID(id)
 	}
-	result := win.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(text), ^uintptr(0)))
+	result := win.DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(resolve()), ^uintptr(0)))
+	win.TrackTextSources(nil, gui.TextSources{StaticText: func() string {
+		return alloc.GoString16(resolve())
+	}})
 	if result == nil {
 		return 0
 	}
@@ -35,57 +38,71 @@ func putServerOptionsLabel(id uint, text *uint16) int32 {
 }
 
 func updateServerLadderLabel() int32 {
-	text := serverOptionsTextBuffer(1045700)
-	switch {
-	case noxflags.HasGame(noxflags.GameIndividualLadder):
-		kind := loadLocalizedString("Servopts.wnd:Individual", serverOptionsStringsFile)
-		ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
-		formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
-	case noxflags.HasGame(noxflags.GameClanLadder):
-		kind := loadLocalizedString("Servopts.wnd:Clan", serverOptionsStringsFile)
-		ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
-		formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
-	default:
-		formatServerOptionLabel(text, loadLocalizedString("WindowDir:Empty", serverOptionsStringsFile))
-	}
-	return putServerOptionsLabel(10210, text)
+	return putServerOptionsLabel(10210, func() *uint16 {
+		text := serverOptionsTextBuffer(1045700)
+		switch {
+		case noxflags.HasGame(noxflags.GameIndividualLadder):
+			kind := loadLocalizedString("Servopts.wnd:Individual", serverOptionsStringsFile)
+			ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
+			formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
+		case noxflags.HasGame(noxflags.GameClanLadder):
+			kind := loadLocalizedString("Servopts.wnd:Clan", serverOptionsStringsFile)
+			ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
+			formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
+		default:
+			formatServerOptionLabel(text, loadLocalizedString("WindowDir:Empty", serverOptionsStringsFile))
+		}
+		return text
+	})
 }
 
 func updateServerSettingsLabels(name *byte) int32 {
-	settings := serverOptionsTextBuffer(1045968)
-	formatServerOptionLabel(settings, loadLocalizedString("SettingsMsg", serverOptionsStringsFile), formatValue{text: unsafe.Pointer(name)})
-	mode := serverOptionsTextBuffer(1046096)
-	if noxflags.HasGame(noxflags.GameModeChat) {
-		formatServerOptionLabel(mode, loadLocalizedString("GameType", serverOptionsStringsFile))
-	} else {
-		title := serverOptionModeTitle(noxflags.GetGame())
-		file := alloc.GoString((*byte)(memmap.PtrOff(0x587000, 131072)))
-		formatServerOptionLabel(mode, loadLocalizedString("GameTypeIs", file), formatValue{text: unsafe.Pointer(title)})
+	var mapName *byte
+	if name != nil {
+		mapName = alloc.InternCString(alloc.GoString(name))
 	}
-	message := serverOptionsTextBuffer(1046224)
-	if noxflags.HasGame(noxflags.GameHost) {
-		formatServerOptionLabel(message, loadLocalizedString("GoMessage", serverOptionsStringsFile))
-	} else {
-		formatServerOptionLabel(message, loadLocalizedString("OptsMessage", serverOptionsStringsFile))
-	}
-	putServerOptionsLabel(10121, settings)
-	putServerOptionsLabel(10118, mode)
-	return putServerOptionsLabel(10117, message)
+	putServerOptionsLabel(10121, func() *uint16 {
+		text := serverOptionsTextBuffer(1045968)
+		formatServerOptionLabel(text, loadLocalizedString("SettingsMsg", serverOptionsStringsFile), formatValue{text: unsafe.Pointer(mapName)})
+		return text
+	})
+	putServerOptionsLabel(10118, func() *uint16 {
+		text := serverOptionsTextBuffer(1046096)
+		if noxflags.HasGame(noxflags.GameModeChat) {
+			formatServerOptionLabel(text, loadLocalizedString("GameType", serverOptionsStringsFile))
+		} else {
+			title := serverOptionModeTitle(noxflags.GetGame())
+			file := alloc.GoString((*byte)(memmap.PtrOff(0x587000, 131072)))
+			formatServerOptionLabel(text, loadLocalizedString("GameTypeIs", file), formatValue{text: unsafe.Pointer(title)})
+		}
+		return text
+	})
+	return putServerOptionsLabel(10117, func() *uint16 {
+		text := serverOptionsTextBuffer(1046224)
+		key := "OptsMessage"
+		if noxflags.HasGame(noxflags.GameHost) {
+			key = "GoMessage"
+		}
+		formatServerOptionLabel(text, loadLocalizedString(key, serverOptionsStringsFile))
+		return text
+	})
 }
 
 func updateServerTeamCountLabel_459CD0() int32 {
 	if serverWindows.options == nil {
 		return 0
 	}
-	var count uint8
-	if PrivateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(noxflags.GameClanLadder) {
-		count = uint8(RegisteredTeamCount_417DE0())
-	} else {
-		count = uint8(GetServer().S().Teams.Count())
-	}
-	text := serverOptionsTextBuffer(1046364)
-	formatServerOptionLabel(text, loadLocalizedString("NumTeamsMsg", serverOptionsStringsFile), formatValue{number: int32(count)})
-	return putServerOptionsLabel(10110, text)
+	return putServerOptionsLabel(10110, func() *uint16 {
+		var count uint8
+		if PrivateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(noxflags.GameClanLadder) {
+			count = uint8(RegisteredTeamCount_417DE0())
+		} else {
+			count = uint8(GetServer().S().Teams.Count())
+		}
+		text := serverOptionsTextBuffer(1046364)
+		formatServerOptionLabel(text, loadLocalizedString("NumTeamsMsg", serverOptionsStringsFile), formatValue{number: int32(count)})
+		return text
+	})
 }
 
 func RefreshServerTeamCountLabel_459CD0() { updateServerTeamCountLabel_459CD0() }

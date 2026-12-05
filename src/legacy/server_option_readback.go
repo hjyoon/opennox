@@ -25,9 +25,8 @@ func serverOptionEvent(win *gui.Window, event int, a, b uintptr) uintptr {
 }
 
 func serverOptionModeForTitle(title *uint16) uint16 {
-	loadServerOptionModeStrings()
 	for _, mode := range serverOptionModes {
-		if equalLegacyWide(mode.title, title) {
+		if equalLegacyWide(mode.localizedTitle(), title) {
 			return uint16(mode.flag)
 		}
 	}

@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -113,6 +111,5 @@ func refreshServerOptionsFromLive_459C30() int32 {
 	refreshOpenAdvancedServerOptions(settings)
 	updateServerOptionMapList(int32(settings.GameFlags), alloc.InternCString(settings.MapName()), false)
 	applyServerOptionLimits(settings)
-	name := serverOptionModeTitle(noxflags.GameFlag(settings.GameFlags))
-	return int32(serverOptionText(serverOptionChild(serverWindows.options, 10119), 16385, unsafe.Pointer(name), 0))
+	return int32(setServerOptionModeCaption(serverOptionChild(serverWindows.options, 10119), noxflags.GameFlag(settings.GameFlags), 0))
 }

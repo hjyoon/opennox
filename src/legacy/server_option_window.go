@@ -113,7 +113,6 @@ func openServerOptionsWindow_457500() int {
 	if noxflags.HasGame(noxflags.GameHost) {
 		refreshGameSettings_4161E0()
 	}
-	loadServerOptionModeStrings()
 	refreshServerOptionControls(settings)
 	sizeServerOptionModeList()
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -121,10 +120,15 @@ func openServerOptionsWindow_457500() int {
 		selectGameSettingsRecord_4165D0(1)
 	} else {
 		team := root.ChildByID(10159)
-		title := loadLocalizedString("servopts.wnd:teams", serverOptionsStringsFile)
-		ownedServerWindowText(team, 16385, unsafe.Pointer(title), ^uintptr(0))
-		tip := alloc.GoString16(loadLocalizedString("servopts.wnd:TeamTT", serverOptionsStringsFile))
-		team.DrawData().SetTooltip(GetClient().Cli().Strings(), tip)
+		team.SetLocalizedText(func() string {
+			return alloc.GoString16(loadLocalizedString("servopts.wnd:teams", serverOptionsStringsFile))
+		})
+		teamTooltip := func() string {
+			return alloc.GoString16(loadLocalizedString("servopts.wnd:TeamTT", serverOptionsStringsFile))
+		}
+		sm := GetClient().Cli().Strings()
+		team.DrawData().SetTooltip(sm, teamTooltip())
+		team.TrackTextSources(sm, gui.TextSources{Tooltip: teamTooltip})
 		root.ChildByID(10149).SetHidden(false)
 		children.teamSettingsPanel_6D3D80.SetHidden(true)
 		hideServerOptionRange(root, 10145, 10146, true)
@@ -155,4 +159,25 @@ func installServerOptionTooltip(win *gui.Window, callback unsafe.Pointer, active
 		}
 		setCursorTooltipWide(loadLocalizedString(key, serverOptionsStringsFile))
 	})
+}
+
+// RefreshLocalizedServerOptionLists remeasures the mode menu and updates
+// populated rows after the game's translation table changes.
+func RefreshLocalizedServerOptionLists() {
+	root := serverWindows.options
+	if root == nil {
+		return
+	}
+	if modes := root.ChildByID(10120); modes != nil {
+		sizeServerOptionModeList()
+		var row uintptr
+		for _, mode := range serverOptionModes {
+			if mode.hidden {
+				continue
+			}
+			serverOptionText(modes, gui.EventListSetItemText, unsafe.Pointer(mode.localizedTitle()), row)
+			row++
+		}
+	}
+	refreshServerOptionMapRowsText(serverOptionChildren.mapList)
 }

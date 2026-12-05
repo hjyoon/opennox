@@ -36,6 +36,38 @@ func readServerOptionMapName(text *uint16) string {
 	return name
 }
 
+func formatServerOptionMapRow(text *uint16, mapInfo *Nox_map_list_item) {
+	formatServerOptionLabel(text, loadLocalizedString("RecPlayers", serverOptionsStringsFile),
+		formatValue{text: unsafe.Pointer(&mapInfo.Name[0])},
+		formatValue{number: int32(mapInfo.MinRecommendedPlayers)},
+		formatValue{number: int32(mapInfo.MaxRecommendedPlayers)},
+	)
+}
+
+func refreshServerOptionMapRowsText(list *gui.Window) {
+	if list == nil || list.WidgetData == nil {
+		return
+	}
+	data := (*gui.ScrollListBoxData)(list.WidgetData)
+	if data.ItemCount == 0 {
+		return
+	}
+	maps := make(map[string]*Nox_map_list_item)
+	for entry := firstMapListEntry_4D09B0(); entry != nil; entry = nextMapListEntry_4D09C0(entry) {
+		if entry.Available != 0 {
+			maps[alloc.GoStringS(entry.Name[:])] = entry
+		}
+	}
+	var title [100]uint16
+	for row := uintptr(0); row < uintptr(data.ItemCount); row++ {
+		name := readServerOptionMapName(serverOptionListRow(list, row))
+		if entry := maps[name]; entry != nil {
+			formatServerOptionMapRow(&title[0], entry)
+			serverOptionText(list, gui.EventListSetItemText, unsafe.Pointer(&title[0]), row)
+		}
+	}
+}
+
 func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 	list := serverOptionChildren.mapList
 	serverOptionEvent(list, 16399, 0, 0)
@@ -50,8 +82,7 @@ func updateServerOptionMapList(mode int32, current *byte, apply bool) {
 		}
 		name := &mapInfo.Name[0]
 		color := serverOptionMapRowColor(&lookup, alloc.GoString(name), uint16(mode))
-		format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
-		formatServerOptionLabel(&title[0], format, formatValue{text: unsafe.Pointer(name)}, formatValue{number: int32(mapInfo.MinRecommendedPlayers)}, formatValue{number: int32(mapInfo.MaxRecommendedPlayers)})
+		formatServerOptionMapRow(&title[0], mapInfo)
 		serverOptionText(list, 16397, unsafe.Pointer(&title[0]), color)
 		if compareLegacyStringBytes(unsafe.Pointer(current), unsafe.Pointer(name), -1) == 0 {
 			matched = true
@@ -96,8 +127,9 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 		serverOptionChildren.lessonLimit.SetEnabled(true)
 		serverOptionChildren.timeLimit.SetEnabled(true)
 	}
-	title := loadLocalizedString(labelKey, serverOptionsStringsFile)
-	copyLegacyWide(serverOptionChildren.lessonLimit.DrawData().TextUTF16(), title)
+	serverOptionChildren.lessonLimit.SetLocalizedText(func() string {
+		return alloc.GoString16(loadLocalizedString(labelKey, serverOptionsStringsFile))
+	})
 	updateServerSettingsLabels(alloc.InternCString(settings.MapName()))
 	setServerOptionName(&settings.MapAndServerName[server.SettingsMapNameSize])
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {

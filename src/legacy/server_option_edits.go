@@ -48,11 +48,10 @@ func fillServerOptionModeList() {
 	if win == nil {
 		return
 	}
-	loadServerOptionModeStrings()
-	serverOptionEvent(win, 16399, 0, 0)
+	serverOptionEvent(win, gui.EventListClear, 0, 0)
 	for _, mode := range serverOptionModes {
 		if !mode.hidden {
-			serverOptionText(win, 16397, unsafe.Pointer(mode.title), ^uintptr(0))
+			serverOptionText(win, gui.EventListAddText, unsafe.Pointer(mode.localizedTitle()), ^uintptr(0))
 		}
 	}
 }
@@ -78,10 +77,14 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 			return
 		}
 		title := serverOptionListRow(win, row)
-		serverOptionText(modeButton, 16385, unsafe.Pointer(title), ^uintptr(0))
+		mode := serverOptionModeForTitle(title)
+		if mode == 0 {
+			return
+		}
+		setServerOptionModeCaption(modeButton, noxflags.GameFlag(mode), ^uintptr(0))
 		mask := uint16(noxflags.GameModeMask)
 		oldMode := settings.GameFlags & mask
-		settings.GameFlags = settings.GameFlags&^mask | serverOptionModeForTitle(title)
+		settings.GameFlags = settings.GameFlags&^mask | mode
 		if settings.GameFlags&mask != oldMode {
 			updateServerOptionMapList(int32(settings.GameFlags), memmap.PtrUint8(0x5D4594, 1046556), true)
 		}

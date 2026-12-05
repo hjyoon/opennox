@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"sync"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -13,7 +11,6 @@ type serverOptionMode struct {
 	key    string
 	flag   noxflags.GameFlag
 	hidden bool
-	title  *uint16
 }
 
 var serverOptionModes = [...]serverOptionMode{
@@ -26,28 +23,29 @@ var serverOptionModes = [...]serverOptionMode{
 	{key: "Noxworld.c:Chat", flag: noxflags.GameModeChat},
 }
 
-var loadServerOptionModes sync.Once
+func (m serverOptionMode) localizedTitle() *uint16 {
+	return loadLocalizedString(m.key, serverOptionsStringsFile)
+}
 
+// loadServerOptionModeStrings warms the active locale for the 00457410 entry.
 func loadServerOptionModeStrings() {
-	loadServerOptionModes.Do(func() {
-		for i := range serverOptionModes {
-			mode := &serverOptionModes[i]
-			mode.title = loadLocalizedString(mode.key, serverOptionsStringsFile)
-		}
-	})
+	for _, mode := range serverOptionModes {
+		mode.localizedTitle()
+	}
 }
 
 func serverOptionModeTitle(mode noxflags.GameFlag) *uint16 {
-	loadServerOptionModeStrings()
 	flag := noxflags.GameFlag(uint16(mode)) & noxflags.GameModeMask
 	for _, choice := range serverOptionModes {
 		if choice.flag == flag {
-			return choice.title
+			return choice.localizedTitle()
 		}
 	}
-	return serverOptionModes[1].title
+	return serverOptionModes[1].localizedTitle()
 }
 
+// Nox_xxx_guiServerOptionsGetGametypeName_4573C0 resolves the mode in the active locale.
+// GAME.EXE PE32 offset 0x0573C0.
 func Nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode noxflags.GameFlag) string {
 	return alloc.GoString16(serverOptionModeTitle(mode))
 }

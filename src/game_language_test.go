@@ -16,11 +16,27 @@ import (
 	"github.com/spf13/viper"
 
 	"github.com/opennox/opennox/v1/client"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+var gameplayControlModeTranslations = []struct {
+	flag    noxflags.GameFlag
+	key     strman.ID
+	english string
+	korean  string
+}{
+	{noxflags.GameModeCTF, "guiserv.c:CTF", "Capture The Flag", "깃발뺏기"},
+	{noxflags.GameModeArena, "guiserv.c:Arena", "Arena", "아레나"},
+	{noxflags.GameModeElimination, "guiserv.c:Highlander", "Elimination", "엘리미네이션"},
+	{noxflags.GameModeKOTR, "guiserv.c:KotR", "King of the Realm", "킹 오브 더 렐름"},
+	{noxflags.GameModeFlagBall, "guiserv.c:Flagball", "Flag Ball", "플래그 볼"},
+	{noxflags.GameModeQuest, "guiserv.c:Quest", "Quest", "퀘스트"},
+	{noxflags.GameModeChat, "Noxworld.c:Chat", "Chat", "채팅"},
+}
 
 func writeLanguageFixture(t *testing.T, path, label string, entries ...strman.Entry) {
 	t.Helper()
@@ -67,21 +83,23 @@ func TestGameLanguageFallsBackWithMissingOrInvalidTranslation(t *testing.T) {
 func TestOptionsLanguageRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options",
-		strman.Entry{ID: "WindowDir:Back", Vals: []strman.Variant{{Str: "Back"}}},
-		strman.Entry{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "Save"}}},
-		strman.Entry{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "Load"}}},
-		strman.Entry{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "Game Saved."}}},
-		strman.Entry{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s the %s"}}},
-		strman.Entry{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "Initiate Conjurer"}}},
-	)
+		append([]strman.Entry{
+			{ID: "WindowDir:Back", Vals: []strman.Variant{{Str: "Back"}}},
+			{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "Save"}}},
+			{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "Load"}}},
+			{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "Game Saved."}}},
+			{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s the %s"}}},
+			{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "Initiate Conjurer"}}},
+		}, gameplayControlModeEntries(languageEnglish)...)...)
 	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션",
-		strman.Entry{ID: "WindowDir:Back", Vals: []strman.Variant{{Str: "이전"}}},
-		strman.Entry{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "저장"}}},
-		strman.Entry{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "불러오기"}}},
-		strman.Entry{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "저장 완료."}}},
-		strman.Entry{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s %s."}}},
-		strman.Entry{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "초보 소환술사"}}},
-	)
+		append([]strman.Entry{
+			{ID: "WindowDir:Back", Vals: []strman.Variant{{Str: "이전"}}},
+			{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "저장"}}},
+			{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "불러오기"}}},
+			{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "저장 완료."}}},
+			{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s %s."}}},
+			{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "초보 소환술사"}}},
+		}, gameplayControlModeEntries(languageKorean)...)...)
 	windowDir := filepath.Join(dir, "window")
 	if err := os.MkdirAll(windowDir, 0700); err != nil {
 		t.Fatal(err)
@@ -117,6 +135,18 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 	}
 }
 
+func gameplayControlModeEntries(language string) []strman.Entry {
+	entries := make([]strman.Entry, 0, len(gameplayControlModeTranslations))
+	for _, mode := range gameplayControlModeTranslations {
+		label := mode.english
+		if language == languageKorean {
+			label = mode.korean
+		}
+		entries = append(entries, strman.Entry{ID: mode.key, Vals: []strman.Variant{{Str: label}}})
+	}
+	return entries
+}
+
 func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 	t.Helper()
 	if err := readConfig("opennox.yml"); err != nil {
@@ -150,6 +180,15 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 		}
 		if back := inputBack.DrawData().Text(); back != wantBack {
 			t.Fatalf("in-game input Back button = %q, want %q", back, wantBack)
+		}
+		for _, mode := range gameplayControlModeTranslations {
+			want := mode.english
+			if language == languageKorean {
+				want = mode.korean
+			}
+			if got := legacy.Nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode.flag); got != want {
+				t.Errorf("Gameplay Controls %s in %s = %q, want %q", mode.key, language, got, want)
+			}
 		}
 	}
 	wantCode, wantText := languageEnglish, "Options"

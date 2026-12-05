@@ -87,10 +87,18 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 	if noxflags.HasGamePlay(noxflags.GameplayTeamDamage) {
 		serverOptionChild(pane, 10333).DrawData().StateFlags |= 4
 	}
-	title := serverOptionModeTitle(noxflags.GameFlag(data.GameFlags))
-	serverOptionText(serverOptionChild(root, 10119), 16385, unsafe.Pointer(title), 0)
+	setServerOptionModeCaption(serverOptionChild(root, 10119), noxflags.GameFlag(data.GameFlags), 0)
 	applyServerOptionLabels(data)
 	return showServerOptionQuestControls(int32(data.GameFlags >> 12 & 1))
+}
+
+func setServerOptionModeCaption(win *gui.Window, mode noxflags.GameFlag, value uintptr) uintptr {
+	title := serverOptionModeTitle(mode)
+	result := serverOptionText(win, 16385, unsafe.Pointer(title), value)
+	win.TrackTextSources(nil, gui.TextSources{Caption: func() string {
+		return Nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode)
+	}})
+	return result
 }
 
 func showServerOptionQuestControls(value int32) int32 {
@@ -119,7 +127,6 @@ func sizeServerOptionModeList() {
 	if win == nil {
 		return
 	}
-	loadServerOptionModeStrings()
 	render := GetClient().R2()
 	font := render.GetFonts().AsFont(win.DrawData().FontC())
 	var widest, count int
@@ -128,7 +135,7 @@ func sizeServerOptionModeList() {
 			continue
 		}
 		count++
-		widest = max(widest, render.GetStringSizeWrapped(font, alloc.GoString16(mode.title), 0).X)
+		widest = max(widest, render.GetStringSizeWrapped(font, alloc.GoString16(mode.localizedTitle()), 0).X)
 	}
 	height := count*(render.FontHeight(font)+1) + 2
 	width := widest + 7

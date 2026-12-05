@@ -14,7 +14,7 @@ import "unsafe"
 
 //export sub_435F60
 func sub_435F60() C.int {
-	return C.int(toggleConsoleInfo435F60())
+	return C.int(toggleClientMapInfoOverlay_435F60())
 }
 
 func Get_nox_alloc_magicEnt_1569668() unsafe.Pointer {

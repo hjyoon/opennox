@@ -75,3 +75,33 @@ func TestDrawStringUsesCurrentCanvasAndColor(t *testing.T) {
 		}
 	}
 }
+
+func TestDrawStringUsesOriginalTabStops(t *testing.T) {
+	bitmap := &noxfont.Bitmap{Rect: image.Rect(0, 0, 8, 2), Stride: 1, Pix: []byte{0x87, 0x32}}
+	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{bitmap}}}}
+	r := NewRender(slog.Default(), nil)
+	bounds := image.Rect(0, 0, 420, 12)
+	data := newRenderData(bounds.Dx(), bounds.Dy())
+	r.SetData(data)
+	data.SetImageClipBounds(bounds)
+	fill := noxcolor.RGB5551Color(255, 255, 255)
+	data.SetTextColor(fill)
+	pos := image.Pt(11, 3)
+
+	for _, tabWidth := range []int{64, 100} {
+		pix, want := noximage.NewImage16(bounds), noximage.NewImage16(bounds)
+		r.SetPixBuffer(pix)
+		r.SetTabWidth(tabWidth)
+		ref := font.Drawer{Face: face, Dst: want, Src: image.NewUniform(fill)}
+		for _, column := range []int{1, 3} {
+			ref.Dot = fixed.P(pos.X+column*tabWidth, pos.Y+face.Metrics().CapHeight.Round())
+			ref.DrawString("A")
+		}
+		if got := r.DrawString(face, "\tA\t\tA\t", pos); got != pos.X+4*tabWidth {
+			t.Fatalf("tab width %d ended at X=%d, want %d", tabWidth, got, pos.X+4*tabWidth)
+		}
+		if !slices.Equal(pix.Pix, want.Pix) {
+			t.Fatalf("tab width %d changed glyphs or line-relative positions", tabWidth)
+		}
+	}
+}

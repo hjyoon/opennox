@@ -24,6 +24,8 @@ const (
 	roundEndOverlayTextOffset_69A704            = 0x69A704 - 0x5D4594 // GAME.EXE 00435705 copies the result text here.
 	roundEndOverlayBackgroundsOffset_69A904     = 0x69A904 - 0x5D4594 // GAME.EXE 00436421 looks up a cached image by style.
 	roundEndOverlayBackgroundNamesOffset_59BED0 = 0x59BED0 - 0x587000 // GAME.EXE 00436435 looks up its resource name.
+	clientMapInfoTextOffset_69A604              = 0x69A604 - 0x5D4594 // GAME.EXE 00436F82 formats all three lines in this buffer.
+	clientMapInfoClassKeysOffset_58E310         = 0x58E310 - 0x587000 // GAME.EXE 00436FF9 indexes the class localization keys.
 )
 
 // progressOverlayVisible_436550 checks the UI blockers and their trailing frame.
@@ -131,18 +133,20 @@ func DrawRoundEndOverlay_4363E8() {
 	}
 }
 
-func DrawClientMapDebugOverlay_436F50() { drawClientMapDebugOverlay() }
+// DrawClientMapInfoOverlay_436F50 draws the map, position, level, and class.
+// GAME.EXE PE32 file offset 0x036F50.
+func DrawClientMapInfoOverlay_436F50() { drawClientMapInfoOverlay_436F50() }
 
-func drawClientMapDebugOverlay() int32 {
+func drawClientMapInfoOverlay_436F50() int32 {
 	render := GetClient().R2()
 	height := int32(render.FontHeight(nil))
 	view := GetClient().Viewport()
 	x, y := int32(view.Screen.Min.X)+10, int32(view.Screen.Min.Y)+90
 	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
-	text := memmap.PtrUint16(0x5D4594, 811120)
+	text := memmap.PtrUint16(0x5D4594, clientMapInfoTextOffset_69A604)
 	formatBriefingText(text, alloc.InternCString16("%S"), formatValue{text: currentMapFilenamePtr_409B30()})
 	render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y)))
-	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
+	local := AsDrawableP(*memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980))
 	if local == nil {
 		return 0
 	}
@@ -154,9 +158,11 @@ func drawClientMapDebugOverlay() int32 {
 	formatBriefingText(text, alloc.InternCString16("X:%d\tY:%d"),
 		formatValue{number: int32(local.WorldPosition.X)}, formatValue{number: int32(local.WorldPosition.Y)})
 	render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y)))
-	name := (*byte)(*memmap.PtrPtr(0x587000, 29456+4*uintptr(player.PlayerClass())))
+	classKey := clientMapInfoClassKeysOffset_58E310 + 4*uintptr(player.PlayerClass())
+	name := (*byte)(*memmap.PtrPtr(0x587000, classKey))
 	class := loadLocalizedString(alloc.GoString(name), clientOverlayStrings)
 	format := loadLocalizedString("PlayerInfo", clientOverlayStrings)
-	formatBriefingText(text, format, formatValue{number: int32(player.Level)}, formatValue{text: unsafe.Pointer(class)})
+	level := int32(int8(player.Level)) // GAME.EXE 0043700F sign-extends the profile's level byte.
+	formatBriefingText(text, format, formatValue{number: level}, formatValue{text: unsafe.Pointer(class)})
 	return int32(render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y+height))))
 }

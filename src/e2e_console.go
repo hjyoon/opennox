@@ -137,6 +137,8 @@ func (sc *e2eScenario) CheckConsoleCommands(name string) {
 			e2eError(fmt.Errorf("F1 failed to open and focus the native console"))
 		}
 	})
+	sc.consoleCommand("show info", "", func() bool { return legacy.ClientMapInfoOverlayEnabled_69A914() == 1 })
+	sc.consoleCommand("show info", "", func() bool { return legacy.ClientMapInfoOverlayEnabled_69A914() == 0 })
 	sc.consoleCommand("RACOIAWS", "", func() bool { return noxConsole.Cheats() })
 	sc.consoleCommand("HELP LIST", "", func() bool { return e2eConsoleHasHelp("list maps") })
 	sc.consoleCommand("HELP TELNET ON", "", func() bool { return e2eConsoleHasHelp("telnet on") })

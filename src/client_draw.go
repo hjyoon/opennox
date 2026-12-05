@@ -207,8 +207,8 @@ func (c *Client) drawClientScene_436100() {
 		c.r.ClearScreen(color.Black)
 	}
 	c.DrawPerfmon(noxPerfmon)
-	if legacy.ClientMapDebugOverlayEnabled_69A914() != 0 {
-		legacy.DrawClientMapDebugOverlay_436F50()
+	if legacy.ClientMapInfoOverlayEnabled_69A914() != 0 {
+		legacy.DrawClientMapInfoOverlay_436F50()
 	}
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		roundEndElapsedMS := platformTicks() - memmap.Uint64(0x5D4594, legacy.RoundEndDisplayStartTicksOffset_69A918)

@@ -69,16 +69,18 @@ func ConsoleUnsetNetDebug(_, count int, _ func(int) *uint16) bool {
 	return true
 }
 
-func ConsoleShowInfo(_, _ int, _ func(int) *uint16) bool {
+// ConsoleShowInfo_4414E0 plays the command sound and toggles the map info overlay.
+// GAME.EXE PE32 file offset 0x0414E0.
+func ConsoleShowInfo_4414E0(_, _ int, _ func(int) *uint16) bool {
 	Nox_xxx_clientPlaySoundSpecial_452D80(921, 100)
-	toggleConsoleInfo435F60()
+	toggleClientMapInfoOverlay_435F60()
 	return true
 }
 
-func toggleConsoleInfo435F60() int32 {
-	store := &legacyWords.clientMapDebugOverlayEnabled_69A914
-	*store = 1 - *store
-	return int32(*store)
+func toggleClientMapInfoOverlay_435F60() int32 {
+	enabled := &legacyWords.clientMapInfoOverlayEnabled_69A914
+	*enabled = 1 - *enabled
+	return int32(*enabled)
 }
 
 func ConsoleShowMem(_, _ int, _ func(int) *uint16) bool {

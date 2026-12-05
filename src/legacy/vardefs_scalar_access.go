@@ -131,8 +131,8 @@ func MusicPlaybackPhase_69BA70() int {
 	return int(clientAudioStorage.musicPlaybackPhase_69BA70)
 }
 
-func ClientMapDebugOverlayEnabled_69A914() int {
-	return int(legacyWords.clientMapDebugOverlayEnabled_69A914)
+func ClientMapInfoOverlayEnabled_69A914() int {
+	return int(legacyWords.clientMapInfoOverlayEnabled_69A914)
 }
 
 func FloorTexturesRequired_6F7A58() int {

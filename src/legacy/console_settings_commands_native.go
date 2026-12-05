@@ -40,7 +40,7 @@ func nox_cmd_unset_net_debug(i, n C.int, tokens **C.wchar2_t) C.int {
 
 //export nox_cmd_show_info
 func nox_cmd_show_info(i, n C.int, tokens **C.wchar2_t) C.int {
-	return callNativeConsoleCommand(ConsoleShowInfo, i, n, tokens)
+	return callNativeConsoleCommand(ConsoleShowInfo_4414E0, i, n, tokens)
 }
 
 //export nox_cmd_show_mem

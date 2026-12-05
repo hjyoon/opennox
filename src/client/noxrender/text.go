@@ -301,8 +301,14 @@ func (r *NoxRender) drawStringLine(font font.Face, str string, pos image.Point) 
 	return r.drawString(font, lineBreakRemover.Replace(str), pos)
 }
 
+// nextTextTabOffset follows the signed remainder in both GAME.EXE glyph
+// renderers at PE32 file offsets 0x03FEC1 and 0x040391.
+func nextTextTabOffset(offset, tabWidth int) int {
+	next := offset + tabWidth
+	return next - next%tabWidth
+}
+
 func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {
-	// FIXME: handle tab characters properly
 	if fnt == nil {
 		return pos.X
 	}
@@ -312,8 +318,17 @@ func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {
 	r.text.src.C = r.p.TextColor()
 	r.text.dst.Image16 = *r.pix.SubImage(r.p.ImageClipBounds())
 	r.text.Dot = fixed.P(pos.X, pos.Y+dy)
-	r.text.DrawString(s)
-	return r.text.Dot.X.Round()
+	for {
+		text, rest, hasTab := strings.Cut(s, "\t")
+		r.text.DrawString(text)
+		x := r.text.Dot.X.Round()
+		if !hasTab {
+			return x
+		}
+		lineStart := r.text.lineStart
+		r.text.Dot.X = fixed.I(lineStart + nextTextTabOffset(x-lineStart, r.text.tabWidth))
+		s = rest
+	}
 }
 
 func (r *NoxRender) DrawStringWrapped(font font.Face, s string, rect image.Rectangle) int { // nox_xxx_drawStringWrap_43FAF0
@@ -396,9 +411,7 @@ func (r *NoxRender) doStringWrapped(font font.Face, s string, rect image.Rectang
 		case '\t':
 			procWord()
 			line = append(line, c)
-			tab := r.text.tabWidth
-			wordP.X += tab
-			wordP.X -= wordP.X % tab
+			wordP.X = nextTextTabOffset(wordP.X, r.text.tabWidth)
 			continue
 		case '\r', '\n':
 			if i != 0 && str[i-1] == '\r' {

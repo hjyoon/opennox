@@ -393,7 +393,7 @@ var noxMemmap = []struct {
 	{0x5D4594, 811068, 52, "nox_draw_viewport"},                      // 0x69A5D0
 	{0x5D4594, 811372, 4, "nox_game_playState_811372"},               // 0x69A700
 	{0x5D4594, 811896, 4, "nox_perfmon_enable_811896"},               // 0x69A90C
-	{0x5D4594, 811904, 4, "dword_5d4594_811904"},                     // 0x69A914
+	{0x5D4594, 811904, 4, "clientMapInfoOverlayEnabled_69A914"},      // 0x69A914
 	{0x5D4594, 814548, 4, "dword_5d4594_814548"},                     // 0x69B368
 	{0x5D4594, 814552, 4, "nox_client_connError_814552"},             // 0x69B36C
 	{0x5D4594, 814624, 4, "dword_5d4594_814624"},                     // 0x69B3B4

@@ -115,7 +115,7 @@ var (
 			noxflags.ToggleEngine(noxflags.EngineShowAI)
 			return true
 		}},
-		{Token: "info", HelpID: "showinfohelp", Flags: console.ClientServer | console.NoHelp, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowInfo)},
+		{Token: "info", HelpID: "showinfohelp", Flags: console.ClientServer | console.NoHelp, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowInfo_4414E0)},
 		{Token: "mem", HelpID: "showmemhelp", Flags: console.ClientServer | console.Cheat, LegacyFunc: legacy.BindConsoleCommand(legacy.ConsoleShowMem)},
 		{Token: "netstat", HelpID: "shownetstathelp", Flags: console.ClientServer, Func: func(ctx context.Context, c *console.Console, tokens []string) bool {
 			noxClient.guiFPS.toggleFPSCounter_470A60()

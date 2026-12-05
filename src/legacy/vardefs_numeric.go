@@ -121,7 +121,7 @@ var legacyWords = struct {
 	wolSelectedChannelGroup_655950      legacyUint32 // GAME.EXE 0x41EBE6 stores the selected channel group pointer.
 	wolGameListTail_656258              legacyUint32 // GAME.EXE 0x41F5C1 updates the game list tail after appending a record.
 	wolGameListCursor_65625C            legacyUint32 // GAME.EXE 0x41F733 advances the game list cursor.
-	clientMapDebugOverlayEnabled_69A914 legacyUint32
+	clientMapInfoOverlayEnabled_69A914  legacyUint32 // GAME.EXE 00436380 reads the console overlay state.
 	lobbyServerInfoOpen_69B564          legacyUint32
 	lobbyRefreshDeferred_69B594         legacyInt32
 	legacyFontCount_69BAD0              legacyUint32

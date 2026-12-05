@@ -22,7 +22,15 @@ func init() {
 }
 
 const (
-	EngineFlag1            = EngineFlag(1 << 0)
+	// GAME.EXE 004017AF (PE32 file offset 0x17AF) tests bit 0 of 0085B7A0
+	// before loading the map generation archive and running the generator.
+	EngineGenerateMapAtStartup = EngineFlag(1 << 0)
+
+	// Deprecated: Use EngineGenerateMapAtStartup.
+	EngineFlag1 = EngineGenerateMapAtStartup
+)
+
+const (
 	EngineShowExtents      = EngineFlag(1 << 1)
 	EngineFlag3            = EngineFlag(1 << 2)
 	EngineShowAI           = EngineFlag(1 << 3)
@@ -134,7 +142,7 @@ func (f EngineFlag) MarshalJSON() ([]byte, error) {
 
 func (f EngineFlag) GoString() string {
 	switch f {
-	case EngineFlag1:
+	case EngineGenerateMapAtStartup:
 		return pkg + ".EngineFlag1"
 	case EngineShowExtents:
 		return pkg + ".EngineShowExtents"
@@ -207,7 +215,7 @@ func (f EngineFlag) GoString() string {
 
 func (f EngineFlag) String() string {
 	switch f {
-	case EngineFlag1:
+	case EngineGenerateMapAtStartup:
 		return "Flag1"
 	case EngineShowExtents:
 		return "ShowExtents"

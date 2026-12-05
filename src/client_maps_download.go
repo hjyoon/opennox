@@ -203,23 +203,23 @@ func (c *clientMapDownload) Cancel() {
 }
 
 func (c *clientMapDownload) abortAndClose(path string) {
-	c.CloseDialog()
+	c.closeMapDownloadDialog_4CC930()
 	c.Cancel()
 	c.iface.setMapPath(path)
 	c.setDownloading(false)
 	c.setDownloadOK(false)
 }
 
-func (c *clientMapDownload) CloseDialog() {
+func (c *clientMapDownload) closeMapDownloadDialog_4CC930() {
 	if c.win != nil {
 		c.win.Destroy()
 	}
 	c.win = nil
 }
 
-func (c *Client) ShowMapDownload() {
-	c.mapsend.win = newWindowFromFile(c.GUI, "mapdnld.wnd", c.dialogProc)
-	c.mapsend.win.SetAllFuncs(c.dialogEvents, nil, nil)
+func (c *Client) ShowMapDownloadDialog_4CC770() {
+	c.mapsend.win = newWindowFromFile(c.GUI, "mapdnld.wnd", c.handleMapDownloadMessage_4CC890)
+	c.mapsend.win.SetAllFuncs(c.handleMapDownloadInput_4CC830, nil, nil)
 	mode := c.videoGetGameMode()
 	x, y := mode.X, mode.Y
 	max := videoGetMaxSize()
@@ -233,7 +233,13 @@ func (c *Client) ShowMapDownload() {
 	c.mapsend.win.ShowModal()
 }
 
-func (c *Client) dialogEvents(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+const (
+	mapDownloadEscapeMapPathOffset_74828C = 1522936 // GAME.EXE 004CC85C.
+	mapDownloadButtonMapPathOffset_748290 = 1522940 // GAME.EXE 004CC8CC.
+	mapDownloadCancelButtonID             = 1601
+)
+
+func (c *Client) handleMapDownloadInput_4CC830(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	ekey, ok := ev.(gui.WindowKeyPress)
 	if !ok {
 		return nil
@@ -243,21 +249,21 @@ func (c *Client) dialogEvents(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEven
 	}
 	if ekey.Pressed {
 		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
-		c.mapsend.abortAndClose(memmap.String(0x5D4594, 1522936))
+		c.mapsend.abortAndClose(memmap.String(0x5D4594, mapDownloadEscapeMapPathOffset_74828C))
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 	}
 	return gui.RawEventResp(1)
 }
 
-func (c *Client) dialogProc(a1 *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+func (c *Client) handleMapDownloadMessage_4CC890(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowControlActivated:
 		id := ev.Control.ID()
 		clientPlaySoundSpecial(sound.SoundButtonPress, 100)
-		if id != 1601 {
+		if id != mapDownloadCancelButtonID {
 			return nil
 		}
-		c.mapsend.abortAndClose(memmap.String(0x5D4594, 1522940))
+		c.mapsend.abortAndClose(memmap.String(0x5D4594, mapDownloadButtonMapPathOffset_748290))
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		return gui.RawEventResp(1)
 	}

@@ -25,7 +25,7 @@ var clientControlPacketSizes = [256]uint8{
 func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, bool) {
 	switch op {
 	case netmsg.MSG_SEQ_IMPORTANT:
-		return ClientSequencePacket48D5A0(data, Nox_client_isConnected()), true
+		return QueueClientSequencePacket_48D5A0(data, Nox_client_isConnected()), true
 	case netmsg.MSG_VOTE:
 		if len(data) >= 2 {
 			switch data[1] {

@@ -10,7 +10,7 @@ import "unsafe"
 
 //export sub_48D4F0
 func sub_48D4F0(expected, sequence C.ushort) C.int {
-	return C.int(bool2int(clientOldSequence(uint16(expected), uint16(sequence))))
+	return C.int(bool2int(clientSequenceAlreadyPassed_48D4F0(uint16(expected), uint16(sequence))))
 }
 
 //export sub_48D560
@@ -31,18 +31,18 @@ func sub_48D5A0(data *C.nox_seq_const_byte) C.int {
 
 //export sub_48D660
 func sub_48D660() C.int {
-	return C.int(drainClientSequencePackets())
+	return C.int(dispatchClientSequencePackets_48D660())
 }
 
 //export sub_48D740
 func sub_48D740() C.int {
-	resetClientSequencePackets()
+	InitClientSequenceQueue_48D740()
 	return 0
 }
 
 //export sub_48D760
 func sub_48D760() {
-	resetClientSequencePackets()
+	ReleaseClientSequenceQueue_48D760()
 }
 
 //export sub_48D7B0

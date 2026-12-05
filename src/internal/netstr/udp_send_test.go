@@ -159,7 +159,7 @@ func TestQueuedPingMeasuresFromTheSocketWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitForTestWrite(t, pc)
-	c.SendCode6()
+	c.SendClientPing_552E70()
 	stamp := c.pingQueuedAt
 	if stamp == nil || stamp.Load() != nil {
 		t.Fatal("ping timestamp was recorded while the probe was queued")

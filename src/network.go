@@ -29,7 +29,7 @@ import (
 )
 
 var (
-	lastCliHandlePackets                uint64
+	lastServerPacketTick_69B7F8         uint64 // GAME.EXE 0043C8B3 records the receive time.
 	clientNetworkWaitSince_69B808       uint64
 	clientWaitingForPackets_69B7EC      bool
 	clientTimestampResyncPending_69B7F0 bool

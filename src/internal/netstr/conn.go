@@ -434,7 +434,10 @@ func (ns *Conn) processTryJoin(out []byte, packet []byte, sequence byte, from ne
 	return copy(out, nx.buildJoinPingPacket_552340(t))
 }
 
-func (ns *Conn) SendCode6() int {
+// SendCode6 implements the netlib.SendStream method.
+func (ns *Conn) SendCode6() int { return ns.SendClientPing_552E70() }
+
+func (ns *Conn) SendClientPing_552E70() int {
 	if ns == nil {
 		return -3
 	}

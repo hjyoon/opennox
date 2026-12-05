@@ -697,7 +697,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 		return false
 	}
 	legacy.ResetImportantRateControls_4E4EF0()
-	legacy.Sub_48D740()
+	legacy.InitClientSequenceQueue_48D740()
 	nox_xxx_gameSetCliConnected(false)
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	legacy.LoadClientStatusAnimations_473930()
@@ -777,7 +777,7 @@ func CONNECT_OR_HOST() error {
 	info.Colors.Shirt2 = ci.Shirt2Color
 	info.Colors.Shoes1 = ci.Shoes1Color
 	info.Colors.Shoes2 = ci.Shoes2Color
-	legacy.Sub_48D740()
+	legacy.InitClientSequenceQueue_48D740()
 
 	var popts PlayerOpts
 	popts.Screen = mode
@@ -835,7 +835,7 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 	narg := &netstr.Options{
 		BufferSize: 2048,
 		Port:       port,
-		OnReceive:  nox_xxx_netHandleCliPacket_43C860,
+		OnReceive:  handleClientStreamPacket_43C860,
 		OnJoin:     noxnetJoinCheck,
 		CheckPass:  noxnetCheckPassword,
 	}
@@ -1057,7 +1057,7 @@ func setupClientSession_437190() {
 	noxServer.nox_xxx_mapLoad_40A380()
 	clientSetServerHost("")
 	freeIncomingTransferBuffer_446580(1)
-	legacy.Sub_48D760()
+	legacy.ReleaseClientSequenceQueue_48D760()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxServer.NetList.ResetAll()
 	}
@@ -1143,7 +1143,7 @@ func (s *Server) nox_xxx_gameSetMapPath_409D70(path string) {
 }
 
 func (c *Client) finishMapDownload() int {
-	c.mapsend.CloseDialog()
+	c.mapsend.closeMapDownloadDialog_4CC930()
 	if c.mapsend.downloadOK {
 		if mode := c.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
 			mode.X = noxDefaultWidth

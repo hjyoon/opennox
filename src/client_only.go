@@ -53,7 +53,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	}
 }
 
-func sub_43CCA0() {
+func processClientNetworkFrame_43CCA0() {
 	s := noxServer
 	c := noxClient
 	legacy.ClearTransientRays_49C4B0()
@@ -84,29 +84,29 @@ func sub_43CCA0() {
 		}
 	}
 
-	if dt := platformTicks() - ticks815724; dt >= 2000 {
-		ticks815724 = platformTicks()
-		c.Conn.SendCode6()
+	if dt := platformTicks() - lastClientPingTick_69B800; dt >= 2000 {
+		lastClientPingTick_69B800 = platformTicks()
+		c.Conn.SendClientPing_552E70()
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		legacy.Nox_xxx_netImportant_4E5770(0x1F, 0)
 	}
 	s.nox_xxx_netSendBySock_40EE10(c.Conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	s.NetStr.MaybeSendReliable()
-	if lastCliHandlePackets == 0 {
+	if lastServerPacketTick_69B7F8 == 0 {
 		return
 	}
 
-	if dt := platformTicks() - lastCliHandlePackets; dt > 2000 && !clientWaitingForPackets_69B7EC {
+	if dt := platformTicks() - lastServerPacketTick_69B7F8; dt > 2000 && !clientWaitingForPackets_69B7EC {
 		clientWaitingForPackets_69B7EC = true
 		legacy.ShowDisconnectIndicator_4AB4A0(1)
 		clientNetworkWaitSince_69B808 = platformTicks()
 	}
-	if lastCliHandlePackets == 0 {
+	if lastServerPacketTick_69B7F8 == 0 {
 		return
 	}
 
-	if dt := platformTicks() - lastCliHandlePackets; dt <= 20000 || clientTimestampResyncPending_69B7F0 {
+	if dt := platformTicks() - lastServerPacketTick_69B7F8; dt <= 20000 || clientTimestampResyncPending_69B7F0 {
 		return
 	}
 

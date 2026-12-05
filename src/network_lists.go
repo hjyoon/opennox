@@ -38,7 +38,7 @@ func (c *Client) nox_netlist_receiveCli_494E90() int {
 	c.nox_xxx_netOnPacketRecvCli48EA70(ind, c.srv.NetList.CopyPacketsB(ind))
 	res := c.nox_xxx_netOnPacketRecvCli48EA70(ind, c.srv.NetList.CopyPacketsA(ind, netlist.Kind1))
 	if res != 0 {
-		legacy.Sub_48D660()
+		legacy.DispatchClientSequencePackets_48D660()
 	}
 	return res
 }

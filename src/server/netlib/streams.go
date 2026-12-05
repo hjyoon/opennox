@@ -17,8 +17,8 @@ const (
 
 type RecvFlags int
 
-func (v RecvFlags) Has(v2 RecvFlags) bool {
-	return v&v2 != 0
+func (v RecvFlags) Has(mask RecvFlags) bool {
+	return v&mask != 0
 }
 
 type StreamID interface {

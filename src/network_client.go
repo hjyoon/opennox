@@ -32,7 +32,7 @@ func nox_xxx_netOnPacketRecvCli_48EA70(ind ntype.PlayerInd, buf *byte, sz int) i
 	return noxClient.nox_xxx_netOnPacketRecvCli48EA70(ind, unsafe.Slice(buf, sz))
 }
 
-func nox_xxx_netHandleCliPacket_43C860(_ netlib.StreamID, data []byte) int {
+func handleClientStreamPacket_43C860(_ netlib.StreamID, data []byte) int {
 	op := netmsg.Op(data[0])
 	noxPerfmon.packetSizeCli = len(data)
 	if op == netmsg.MSG_SERVER_CLOSE_ACK {
@@ -42,10 +42,10 @@ func nox_xxx_netHandleCliPacket_43C860(_ netlib.StreamID, data []byte) int {
 	} else if op >= netmsg.MSG_TIMESTAMP {
 		noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, data)
 		if nox_client_isConnected() {
-			legacy.Sub_48D660()
+			legacy.DispatchClientSequencePackets_48D660()
 		}
 	}
-	lastCliHandlePackets = platformTicks()
+	lastServerPacketTick_69B7F8 = platformTicks()
 	if clientWaitingForPackets_69B7EC {
 		legacy.ShowDisconnectIndicator_4AB4A0(0)
 		clientWaitingForPackets_69B7EC = false
@@ -73,7 +73,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 	}
 	switch op {
 	case netmsg.MSG_SEQ_IMPORTANT:
-		return legacy.ClientSequencePacket48D5A0(data, nox_client_isConnected())
+		return legacy.QueueClientSequencePacket_48D5A0(data, nox_client_isConnected())
 	case netmsg.MSG_REPORT_MUNDANE_ARMOR_EQUIP,
 		netmsg.MSG_REPORT_MUNDANE_WEAPON_EQUIP,
 		netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP,

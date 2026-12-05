@@ -113,7 +113,7 @@ func TestQueuedPongUsesSocketArrival(t *testing.T) {
 	t.Cleanup(func() { _ = c.Close() })
 	now := time.Second
 	c.g.Now = func() time.Duration { return now }
-	c.SendCode6()
+	c.SendClientPing_552E70()
 
 	var wire [7]byte
 	n, from, err := remote.ReadFromUDPAddrPort(wire[:])

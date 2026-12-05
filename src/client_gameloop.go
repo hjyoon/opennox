@@ -27,9 +27,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var (
-	ticks815724 uint64
-)
+// GAME.EXE 0043CD85 and 0043CD92 store the two halves of the ping timestamp.
+var lastClientPingTick_69B800 uint64
 
 func (c *Client) drawAndPresent() {
 	if menuShellActive_69B5B0 != 0 {
@@ -48,7 +47,7 @@ func (c *Client) drawAndPresent() {
 
 func (c *Client) startMapDownload() {
 	c.clearClientMapState_467DF0(true)
-	c.ShowMapDownload()
+	c.ShowMapDownloadDialog_4CC770()
 	c.mapsend.setDownloading(true)
 	c.mapsend.setDownloadOK(true)
 	if _, err := c.mapDownloadLoop(true); err != nil {
@@ -66,7 +65,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 
 	c.srv.SetRateLimit(30)
 	c.processInput()
-	sub_43CCA0()
+	processClientNetworkFrame_43CCA0()
 
 	if first {
 		ctx, cancel := context.WithCancel(context.Background())

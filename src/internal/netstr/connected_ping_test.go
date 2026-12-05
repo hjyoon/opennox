@@ -60,7 +60,7 @@ func TestConnectedPingExchange(t *testing.T) {
 	now := 5 * time.Second
 	c.g.Now = func() time.Duration { return now }
 	c.g.now = now
-	c.SendCode6()
+	c.SendClientPing_552E70()
 	listener.recvLoop(RecvJustOne)
 	now += 27 * time.Millisecond
 	c.g.now = now
@@ -85,7 +85,7 @@ func TestConnectedPingUsesPacketTimes(t *testing.T) {
 	now := 1060*time.Millisecond + 750*time.Microsecond
 	c.g.Now = func() time.Duration { return now }
 	c.g.now = time.Second // Last frame ran well before this probe was sent.
-	c.SendCode6()
+	c.SendClientPing_552E70()
 	var wire [7]byte
 	n, from, err := remote.ReadFromUDP(wire[:])
 	if err != nil || n != len(wire) || wire[0] != 1 || wire[2] != byte(netmsg.MSG_CLIENT_PING) {

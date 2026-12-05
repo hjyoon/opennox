@@ -9,17 +9,17 @@ const (
 	frogInitDirectionMaximum4F03B0    = int32(255)
 	frogInitDirectionRandomPath4F03B0 = `C:\NoxPost\src\Server\Object\init\Init.c`
 	frogInitDirectionRandomLine4F03B0 = int32(947)
-	frogInitByte1Value4F03B0          = uint8(1)
-	frogInitByte2Value4F03B0          = uint8(0)
+	frogInitSetByteValue4F03B0        = uint8(1)
+	frogInitClearByteValue4F03B0      = uint8(0)
 )
 
 type frogInitHooks4F03B0[O, D any] struct {
-	loadUpdateData func(O) D
-	randomInt      func(int32, int32, string, int32) int32
-	storeDelay     func(D, uint8)
-	storeByte1     func(D, uint8)
-	storeByte2     func(D, uint8)
-	storeDirection func(O, uint16)
+	loadUpdateData     func(O) D
+	randomInt          func(int32, int32, string, int32) int32
+	storeDelay         func(D, uint8)
+	storeInitSetByte   func(D, uint8)
+	storeInitClearByte func(D, uint8)
+	storeDirection     func(O, uint16)
 }
 
 // frogInit4F03B0 preserves the exact observable order of GAME.EXE 004F03B0.
@@ -36,8 +36,8 @@ func frogInit4F03B0[O, D any](unit O, hooks frogInitHooks4F03B0[O, D]) int32 {
 		frogInitDelayRandomLine4F03B0,
 	)
 	hooks.storeDelay(update, uint8(delay))
-	hooks.storeByte1(update, frogInitByte1Value4F03B0)
-	hooks.storeByte2(update, frogInitByte2Value4F03B0)
+	hooks.storeInitSetByte(update, frogInitSetByteValue4F03B0)
+	hooks.storeInitClearByte(update, frogInitClearByteValue4F03B0)
 	direction := hooks.randomInt(
 		frogInitDirectionMinimum4F03B0,
 		frogInitDirectionMaximum4F03B0,

@@ -16,5 +16,5 @@ type MonsterGenUpdateData struct {
 	LastSpawnAttemptFrame uint32         // PE32 +0x58. Written at 0054EB74 after an attempt at an accepted position.
 	SpawnTriggerFlags     uint32         // PE32 +0x5C. 0054EC09 and 0054EC2D select proximity or line of sight.
 	HealthSamples         [32]uint16     // 24, 96; per-recipient damage-number cache
-	Field160              uint32         // 40, 160
+	UpdateRecordTailWord  uint32         // PE32 +0xA0. Last word of the 0xA4-byte record registered at 005C9388.
 }

@@ -6,10 +6,10 @@ import (
 )
 
 type frogInitTestData4F03B0 struct {
-	delay uint8
-	byte1 uint8
-	byte2 uint8
-	guard uint8
+	delay         uint8
+	initSetByte   uint8
+	initClearByte uint8
+	guard         uint8
 }
 
 type frogInitTestObject4F03B0 struct {
@@ -33,13 +33,13 @@ func frogInitTestHooks4F03B0(events *[]string) frogInitHooks4F03B0[
 			*events = append(*events, "store-delay")
 			update.delay = value
 		},
-		storeByte1: func(update *frogInitTestData4F03B0, value uint8) {
-			*events = append(*events, "store-byte1")
-			update.byte1 = value
+		storeInitSetByte: func(update *frogInitTestData4F03B0, value uint8) {
+			*events = append(*events, "store-set-byte")
+			update.initSetByte = value
 		},
-		storeByte2: func(update *frogInitTestData4F03B0, value uint8) {
-			*events = append(*events, "store-byte2")
-			update.byte2 = value
+		storeInitClearByte: func(update *frogInitTestData4F03B0, value uint8) {
+			*events = append(*events, "store-clear-byte")
+			update.initClearByte = value
 		},
 		storeDirection: func(unit *frogInitTestObject4F03B0, value uint16) {
 			*events = append(*events, "store-direction")
@@ -49,8 +49,8 @@ func frogInitTestHooks4F03B0(events *[]string) frogInitHooks4F03B0[
 }
 
 func TestFrogInit4F03B0CachesUpdatePreservesOrderAndNarrowsResults(t *testing.T) {
-	entry := &frogInitTestData4F03B0{delay: 0x11, byte1: 0x22, byte2: 0x33, guard: 0xa5}
-	live := &frogInitTestData4F03B0{delay: 0x44, byte1: 0x55, byte2: 0x66, guard: 0x5a}
+	entry := &frogInitTestData4F03B0{delay: 0x11, initSetByte: 0x22, initClearByte: 0x33, guard: 0xa5}
+	live := &frogInitTestData4F03B0{delay: 0x44, initSetByte: 0x55, initClearByte: 0x66, guard: 0x5a}
 	unit := &frogInitTestObject4F03B0{update: entry, direction2: 0x7777}
 	events := make([]string, 0, 7)
 	hooks := frogInitTestHooks4F03B0(&events)
@@ -72,8 +72,8 @@ func TestFrogInit4F03B0CachesUpdatePreservesOrderAndNarrowsResults(t *testing.T)
 				path != frogInitDirectionRandomPath4F03B0 || line != frogInitDirectionRandomLine4F03B0 {
 				t.Fatalf("direction RNG args = %d/%d/%q/%d", minimum, maximum, path, line)
 			}
-			if entry.delay != 0x3a || entry.byte1 != 1 || entry.byte2 != 0 {
-				t.Fatalf("second RNG observed entry bytes = %#x/%#x/%#x", entry.delay, entry.byte1, entry.byte2)
+			if entry.delay != 0x3a || entry.initSetByte != 1 || entry.initClearByte != 0 {
+				t.Fatalf("second RNG observed entry bytes = %#x/%#x/%#x", entry.delay, entry.initSetByte, entry.initClearByte)
 			}
 			return 0x1234abcd
 		default:
@@ -90,18 +90,18 @@ func TestFrogInit4F03B0CachesUpdatePreservesOrderAndNarrowsResults(t *testing.T)
 		"load-update",
 		"random-delay",
 		"store-delay",
-		"store-byte1",
-		"store-byte2",
+		"store-set-byte",
+		"store-clear-byte",
 		"random-direction",
 		"store-direction",
 	}
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
-	if entry.delay != 0x3a || entry.byte1 != 1 || entry.byte2 != 0 || entry.guard != 0xa5 {
+	if entry.delay != 0x3a || entry.initSetByte != 1 || entry.initClearByte != 0 || entry.guard != 0xa5 {
 		t.Fatalf("entry update = %+v", *entry)
 	}
-	if *live != (frogInitTestData4F03B0{delay: 0x44, byte1: 0x55, byte2: 0x66, guard: 0x5a}) {
+	if *live != (frogInitTestData4F03B0{delay: 0x44, initSetByte: 0x55, initClearByte: 0x66, guard: 0x5a}) {
 		t.Fatalf("live update was touched: %+v", *live)
 	}
 	if unit.direction2 != 0xabcd {
@@ -117,10 +117,10 @@ func TestFrogInit4F03B0FaultPrefixes(t *testing.T) {
 		{stage: "load-update", wantEvents: []string{"load-update"}},
 		{stage: "random-delay", wantEvents: []string{"load-update", "random-delay"}},
 		{stage: "store-delay", wantEvents: []string{"load-update", "random-delay", "store-delay"}},
-		{stage: "store-byte1", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-byte1"}},
-		{stage: "store-byte2", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-byte1", "store-byte2"}},
-		{stage: "random-direction", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-byte1", "store-byte2", "random-direction"}},
-		{stage: "store-direction", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-byte1", "store-byte2", "random-direction", "store-direction"}},
+		{stage: "store-set-byte", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-set-byte"}},
+		{stage: "store-clear-byte", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-set-byte", "store-clear-byte"}},
+		{stage: "random-direction", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-set-byte", "store-clear-byte", "random-direction"}},
+		{stage: "store-direction", wantEvents: []string{"load-update", "random-delay", "store-delay", "store-set-byte", "store-clear-byte", "random-direction", "store-direction"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.stage, func(t *testing.T) {
@@ -153,19 +153,19 @@ func TestFrogInit4F03B0FaultPrefixes(t *testing.T) {
 				}
 				update.delay = value
 			}
-			hooks.storeByte1 = func(update *frogInitTestData4F03B0, value uint8) {
-				events = append(events, "store-byte1")
-				if tc.stage == "store-byte1" {
+			hooks.storeInitSetByte = func(update *frogInitTestData4F03B0, value uint8) {
+				events = append(events, "store-set-byte")
+				if tc.stage == "store-set-byte" {
 					panic(tc.stage)
 				}
-				update.byte1 = value
+				update.initSetByte = value
 			}
-			hooks.storeByte2 = func(update *frogInitTestData4F03B0, value uint8) {
-				events = append(events, "store-byte2")
-				if tc.stage == "store-byte2" {
+			hooks.storeInitClearByte = func(update *frogInitTestData4F03B0, value uint8) {
+				events = append(events, "store-clear-byte")
+				if tc.stage == "store-clear-byte" {
 					panic(tc.stage)
 				}
-				update.byte2 = value
+				update.initClearByte = value
 			}
 			hooks.storeDirection = func(unit *frogInitTestObject4F03B0, value uint16) {
 				events = append(events, "store-direction")

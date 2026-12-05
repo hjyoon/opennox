@@ -8,23 +8,24 @@ import (
 func TestObjectTypeNativeLayout(t *testing.T) {
 	typ := ObjectType{}
 	ptrSize := unsafe.Sizeof(uintptr(0))
-	want := struct {
-		typeIndex, lightColor, drawFunc, drawData, clientUpdate, next, size uintptr
-	}{28, 48, 88, 92, 100, 108, 128}
-	if ptrSize == 8 {
-		want = struct {
-			typeIndex, lightColor, drawFunc, drawData, clientUpdate, next, size uintptr
-		}{40, 64, 120, 128, 144, 160, 184}
+	type layout struct {
+		typeIndex, lightColor, reservedRGB, drawFunc, drawData uintptr
+		clientUpdate, next, health, healthPadding, size        uintptr
 	}
-	got := struct {
-		typeIndex, lightColor, drawFunc, drawData, clientUpdate, next, size uintptr
-	}{
+	want := layout{28, 48, 60, 88, 92, 100, 108, 124, 126, 128}
+	if ptrSize == 8 {
+		want = layout{40, 64, 88, 120, 128, 144, 160, 180, 182, 184}
+	}
+	got := layout{
 		unsafe.Offsetof(typ.TypeIndex),
 		unsafe.Offsetof(typ.LightColor),
+		unsafe.Offsetof(typ.ReservedAfterLightRGB),
 		unsafe.Offsetof(typ.DrawFunc),
 		unsafe.Offsetof(typ.DrawData),
 		unsafe.Offsetof(typ.ClientUpdate),
 		unsafe.Offsetof(typ.ObjNext),
+		unsafe.Offsetof(typ.Health),
+		unsafe.Offsetof(typ.HealthPadding),
 		unsafe.Sizeof(typ),
 	}
 	if got != want {

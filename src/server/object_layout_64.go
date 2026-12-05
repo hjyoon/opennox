@@ -125,6 +125,7 @@ var (
 	_ = [1]struct{}{}[136-unsafe.Offsetof(MonsterGenUpdateData{}.LastSpawnAttemptFrame)]
 	_ = [1]struct{}{}[144-unsafe.Offsetof(MonsterGenUpdateData{}.HealthSamples)]
 	_ = [1]struct{}{}[64-unsafe.Sizeof(MonsterGenUpdateData{}.HealthSamples)]
+	_ = [1]struct{}{}[208-unsafe.Offsetof(MonsterGenUpdateData{}.UpdateRecordTailWord)]
 	_ = [1]struct{}{}[48-unsafe.Sizeof(AIStackItem{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(AIStackItem{}.Action)]
 	_ = [1]struct{}{}[8-unsafe.Offsetof(AIStackItem{}.Args)]

@@ -7,9 +7,9 @@ import "unsafe"
 // record supplies this prefix, so the remaining update record is deliberately
 // not assumed here.
 type FrogInitUpdateData struct {
-	Delay  uint8
-	Field1 uint8
-	Field2 uint8
+	Delay         uint8 // PE32 +0x00. 004F03E0 stores the randomized delay.
+	InitSetByte   uint8 // PE32 +0x01. 004F03E2 sets this byte to 1 before the direction roll.
+	InitClearByte uint8 // PE32 +0x02. 004F03E6 clears this byte before the direction roll.
 }
 
 type frogInitNativeDeps4F03B0 struct {
@@ -25,11 +25,11 @@ func frogInitNative4F03B0(unit *Object, deps frogInitNativeDeps4F03B0) int32 {
 		storeDelay: func(update *FrogInitUpdateData, value uint8) {
 			update.Delay = value
 		},
-		storeByte1: func(update *FrogInitUpdateData, value uint8) {
-			update.Field1 = value
+		storeInitSetByte: func(update *FrogInitUpdateData, value uint8) {
+			update.InitSetByte = value
 		},
-		storeByte2: func(update *FrogInitUpdateData, value uint8) {
-			update.Field2 = value
+		storeInitClearByte: func(update *FrogInitUpdateData, value uint8) {
+			update.InitClearByte = value
 		},
 		storeDirection: func(unit *Object, value uint16) {
 			unit.Direction2 = Dir16(value)
@@ -54,6 +54,6 @@ func (s *Server) FrogInit4F03B0(unit *Object) int32 {
 var (
 	_ = [1]struct{}{}[3-unsafe.Sizeof(FrogInitUpdateData{})]
 	_ = [1]struct{}{}[0-unsafe.Offsetof(FrogInitUpdateData{}.Delay)]
-	_ = [1]struct{}{}[1-unsafe.Offsetof(FrogInitUpdateData{}.Field1)]
-	_ = [1]struct{}{}[2-unsafe.Offsetof(FrogInitUpdateData{}.Field2)]
+	_ = [1]struct{}{}[1-unsafe.Offsetof(FrogInitUpdateData{}.InitSetByte)]
+	_ = [1]struct{}{}[2-unsafe.Offsetof(FrogInitUpdateData{}.InitClearByte)]
 )

@@ -221,7 +221,7 @@ type ObjectType struct {
 	ObjFlags              object.Flags    // 10, 0x28, 40
 	LightIntensity        float32         // PE32 +0x2C. LIGHTINTENSITY parser 0044B230.
 	LightColor            noxrender.RGB   // PE32 +0x30, +0x34, +0x38. LIGHTCOLOR parser 0044B250 writes the RGB integers.
-	Field_3c              uint32          // 15, 0x3c
+	ReservedAfterLightRGB uint32          // PE32 +0x3C. The slot between the LIGHTCOLOR triplet and ShapeR, retained in the 0044C997 allocation.
 	ShapeR                float32         // 16, 0x40, 64
 	ZSizeMin              float32         // 17, 0x44, 68
 	ZSizeMax              float32         // 18, 0x48, 72
@@ -238,7 +238,7 @@ type ObjectType struct {
 	MenuIcon              int32           // 29, 0x74, 116
 	Lifetime              int32           // 30, 0x78, 120
 	Health                uint16          // 31, 0x7c, 124
-	Field_7e              uint16          // 31, 0x7e, 126
+	HealthPadding         uint16          // PE32 +0x7E. Completes the 0x80-byte type record after the health store at 0044C4F1.
 }
 
 func (t *ObjectType) C() unsafe.Pointer {

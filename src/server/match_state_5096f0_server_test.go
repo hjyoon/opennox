@@ -74,7 +74,7 @@ func TestMatchState509xServerPreservesNativePointers(t *testing.T) {
 	}
 
 	teams[1].active = 1
-	teams[1].ind = 1
+	teams[1].slotIndex = 1
 	teams[1].IDVal = 0x7e
 	teams[1].Lessons = 10
 	players[0].Active = 1

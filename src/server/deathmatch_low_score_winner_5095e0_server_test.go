@@ -71,7 +71,7 @@ func TestDeathmatchLowScoreWinner5095E0ServerPreservesNativePointers(t *testing.
 	}
 
 	teams[1].active = 1
-	teams[1].ind = 1
+	teams[1].slotIndex = 1
 	teams[1].Lessons = 7
 	players[0].Active = 1
 	players[0].PlayerInd = 0

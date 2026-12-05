@@ -25,7 +25,7 @@ func Nox_xxx_netOnPacketRecvCli_48EA70_switch(playerIndex ntype.PlayerInd, op ne
 	case netmsg.MSG_TRADE:
 		return clientTradePacket(data)
 	case netmsg.MSG_TEAM_MSG:
-		return clientTeamPacket(data)
+		return receiveTeamMessage_492F3C(data)
 	}
 	if size := clientInventoryReportPacket(op, data); size != 0 {
 		return size

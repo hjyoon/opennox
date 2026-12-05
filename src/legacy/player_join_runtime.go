@@ -5,7 +5,6 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
@@ -64,8 +63,8 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 			world.NetSendTeamHealth4D8670(int(index), peer.PlayerUnit)
 		}
 	}
-	revealMinimapObjectives4DE380(index)
-	sendTeamRoster4DF2E0(index)
+	revealJoinMinimapObjectives_4DE380(index)
+	sendJoiningPlayerTeamRoster_4DF2E0(index)
 	if noxflags.HasGame(noxflags.GameModeElimination) && checkMatchEntryEligibilityNative_40AA70(player.C()) == 0 {
 		world.NeedPlayerStatus4174F0(player, 256)
 	}
@@ -157,43 +156,49 @@ func sendExistingPlayerRoster_4DE300(recipient int32) {
 	}
 }
 
-func revealMinimapObjectives4DE380(recipient int32) {
-	s := GetServer().S()
-	ball := memmap.PtrUint32(0x5D4594, 1563284)
-	crown := memmap.PtrUint32(0x5D4594, 1563272)
-	if *ball == 0 {
-		*ball = uint32(s.Types.IndByID("GameBall"))
+const (
+	joinObjectiveGameBallTypeIDOffset_752028 = 0x752028 - 0x5D4594 // Cached at 004DE396.
+	joinObjectiveCrownTypeIDOffset_75201C    = 0x75201C - 0x5D4594 // Cached at 004DE3B1.
+	joinObjectiveMinimapReason_4DE3E5        = 1
+)
+
+// GAME.EXE 004DE380 (PE32 file offset 0xDE380) reveals active objective objects to the joining player.
+func revealJoinMinimapObjectives_4DE380(recipient int32) {
+	world := GetServer().S()
+	gameBallTypeID := memmap.PtrUint32(0x5D4594, joinObjectiveGameBallTypeIDOffset_752028)
+	crownTypeID := memmap.PtrUint32(0x5D4594, joinObjectiveCrownTypeIDOffset_75201C)
+	if *gameBallTypeID == 0 {
+		*gameBallTypeID = uint32(world.Types.IndByID("GameBall"))
 	}
-	if *crown == 0 {
-		*crown = uint32(s.Types.IndByID("Crown"))
+	if *crownTypeID == 0 {
+		*crownTypeID = uint32(world.Types.IndByID("Crown"))
 	}
-	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
-		typeID := uint32(obj.TypeInd)
-		if obj.Flags().Has(object.FlagActive) && (typeID == *ball || typeID == *crown) {
-			s.Players.MarkMinimapObject_417190(ntype.PlayerInd(recipient), obj, 1)
+	for mapObject := world.Objs.First(); mapObject != nil; mapObject = mapObject.Next() {
+		typeID := uint32(mapObject.TypeInd)
+		if mapObject.Flags().Has(object.FlagActive) && (typeID == *gameBallTypeID || typeID == *crownTypeID) {
+			world.Players.MarkMinimapObject_417190(ntype.PlayerInd(recipient), mapObject, joinObjectiveMinimapReason_4DE3E5)
 		}
 	}
 }
-func sendTeamMember4198A0(world *server.Server, member *server.ObjectTeam, recipient int32, code uint32) {
-	if object := world.ObjectFromNetCode4ECCB0(code); object != nil {
-		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 1}
-		binary.LittleEndian.PutUint32(packet[2:6], uint32(member.ID))
-		binary.LittleEndian.PutUint16(packet[6:8], uint16(code))
-		binary.LittleEndian.PutUint16(packet[8:10], object.TypeInd)
+
+func sendTeamMemberAnnouncement_4198A0(world *server.Server, member *server.ObjectTeam, recipient int32, objectNetCode uint32) {
+	if unit := world.ObjectFromNetCode4ECCB0(objectNetCode); unit != nil {
+		packet := encodeTeamMemberAnnouncement_4198A0(member.ID, uint16(objectNetCode), unit.TypeInd)
 		Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:], nil, 1, 1)
 	}
 }
 
-func sendTeamRoster4DF2E0(recipient int32) {
+// GAME.EXE 004DF2E0 (PE32 file offset 0xDF2E0) sends each active team followed by its player members.
+func sendJoiningPlayerTeamRoster_4DF2E0(recipient int32) {
 	if recipient == server.HostPlayerIndex {
 		return
 	}
 	world := GetServer().S()
 	for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-		sendTeamDescriptor4197C0(team, int32(recipient))
-		for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
-			if world.Teams.ContainsObject(&unit.TeamVal, team.ID()) {
-				sendTeamMember4198A0(world, &unit.TeamVal, recipient, unit.NetCode)
+		sendTeamDescriptor_4197C0(team, recipient)
+		for playerUnit := world.Players.FirstUnit(); playerUnit != nil; playerUnit = world.NextPlayerUnit4DA7F0(playerUnit) {
+			if world.Teams.ContainsObject(&playerUnit.TeamVal, team.ID()) {
+				sendTeamMemberAnnouncement_4198A0(world, &playerUnit.TeamVal, recipient, playerUnit.NetCode)
 			}
 		}
 	}

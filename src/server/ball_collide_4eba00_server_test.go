@@ -254,7 +254,7 @@ func TestBallCollideNative4EBA00CreatesNativeObjectTeam(t *testing.T) {
 func TestBallCollideServerDeps4EBA00PreservesRuntimeServices(t *testing.T) {
 	s := &Server{}
 	s.SetFrame(0xfedcba98)
-	team := Team{IDVal: 6, active: 1, ind: 1}
+	team := Team{IDVal: 6, active: 1, slotIndex: 1}
 	s.Teams.Arr = []Team{{}, team}
 	gotFeedback := uint32(0)
 	gotChange := false

@@ -10,31 +10,63 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func teamDescriptorHeader(team *server.Team, coopTeam func() bool) (header [18]byte, size int) {
-	// GAME.EXE reads these fields before checking the mode and scanning the name.
-	binary.LittleEndian.PutUint32(header[6:10], uint32(team.PrivateTeamID()))
-	binary.LittleEndian.PutUint32(header[2:6], uint32(team.ID()))
+const (
+	teamMessageOperationOffset = 0x01
+	teamMessageTeamIDOffset    = 0x02
+	teamMessageDescribe        = 0 // GAME.EXE 004197F3.
+	teamMessageAddMember       = 1 // GAME.EXE 004198C8.
+
+	teamDescriptorPrivateTeamIDOffset = 0x06 // 004197D8 serializes Team +0x3C.
+	teamDescriptorLessonsOffset       = 0x0A // 004197F8 serializes Team +0x34.
+	teamDescriptorJoinFlagsOffset     = 0x0E // 00419815 enables auto-join in CoopTeam.
+	teamDescriptorNameLengthOffset    = 0x0F // 00419823 stores the UTF-16 code-unit count.
+	teamDescriptorColorOffset         = 0x10 // 00419801 sends Team +0x38.
+	teamDescriptorNameModeOffset      = 0x11 // 00419805 sends the low byte of Team +0x44.
+	teamDescriptorHeaderSize          = 0x12 // 00419868 starts the UTF-16 name.
+	teamDescriptorAutoJoinFlag        = 1    // 00493014 tests this bit on receipt.
+
+	teamMemberNetCodeOffset = 0x06 // 004198CD writes the low word of the object net code.
+	teamMemberTypeIDOffset  = 0x08 // 004198EA writes Object +0x04.
+	teamMemberPacketSize    = 0x0A // 004198E6 sends ten bytes.
+)
+
+func teamDescriptorHeader(team *server.Team, coopTeam func() bool) (header [teamDescriptorHeaderSize]byte, size int) {
+	// GAME.EXE 004197D0 reads the team fields before checking the mode and scanning the name.
+	binary.LittleEndian.PutUint32(header[teamDescriptorPrivateTeamIDOffset:], uint32(team.PrivateTeamID()))
+	binary.LittleEndian.PutUint32(header[teamMessageTeamIDOffset:], uint32(team.ID()))
 	header[0] = byte(netmsg.MSG_TEAM_MSG)
-	binary.LittleEndian.PutUint32(header[10:14], uint32(team.Lessons))
-	header[16], header[17] = byte(team.ColorInd), byte(team.NameMode())
+	header[teamMessageOperationOffset] = teamMessageDescribe
+	binary.LittleEndian.PutUint32(header[teamDescriptorLessonsOffset:], uint32(team.Lessons))
+	header[teamDescriptorColorOffset] = byte(team.ColorInd)
+	header[teamDescriptorNameModeOffset] = byte(team.NameMode())
 	if coopTeam() {
-		header[14] = 1
+		header[teamDescriptorJoinFlagsOffset] = teamDescriptorAutoJoinFlag
 	}
-	header[15] = byte(alloc.StrLen(team.NameUTF16()))
-	return header, len(header) + 2*int(header[15])
+	header[teamDescriptorNameLengthOffset] = byte(alloc.StrLen(team.NameUTF16()))
+	return header, len(header) + 2*int(header[teamDescriptorNameLengthOffset])
 }
 
-func writeTeamDescriptor(packet []byte, header [18]byte, team *server.Team) {
+func writeTeamDescriptor(packet []byte, header [teamDescriptorHeaderSize]byte, team *server.Team) {
 	copy(packet, header[:])
 	copy(packet[len(header):], unsafe.Slice((*byte)(team.C()), len(packet)-len(header)))
 }
 
-func sendTeamDescriptor4197C0(team *server.Team, recipient int32) {
+// GAME.EXE 004197C0 (PE32 file offset 0x197C0) sends one team description to a recipient.
+func sendTeamDescriptor_4197C0(team *server.Team, recipient int32) {
 	header, size := teamDescriptorHeader(team, func() bool {
 		return noxflags.HasGame(noxflags.GameModeCoopTeam)
 	})
-	var storage [18 + 2*255]byte
+	var storage [teamDescriptorHeaderSize + 2*255]byte
 	packet := storage[:size]
 	writeTeamDescriptor(packet, header, team)
 	Nox_xxx_netSendPacket_4E5030(int(recipient), packet, nil, 1, 1)
+}
+
+// GAME.EXE 004198A0 (PE32 file offset 0x198A0) packs one team membership announcement.
+func encodeTeamMemberAnnouncement_4198A0(teamID server.TeamID, objectNetCode, objectTypeID uint16) [teamMemberPacketSize]byte {
+	packet := [teamMemberPacketSize]byte{byte(netmsg.MSG_TEAM_MSG), teamMessageAddMember}
+	binary.LittleEndian.PutUint32(packet[teamMessageTeamIDOffset:], uint32(teamID))
+	binary.LittleEndian.PutUint16(packet[teamMemberNetCodeOffset:], objectNetCode)
+	binary.LittleEndian.PutUint16(packet[teamMemberTypeIDOffset:], objectTypeID)
+	return packet
 }

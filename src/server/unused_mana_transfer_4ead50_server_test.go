@@ -140,7 +140,7 @@ func TestUnusedManaTransfer4EAD50ServerBinding(t *testing.T) {
 		UpdateData: unsafe.Pointer(playerUpdate),
 	}
 	s := &Server{}
-	s.Teams.Arr = []Team{{}, {IDVal: 7, ind: 1, active: 1}}
+	s.Teams.Arr = []Team{{}, {IDVal: 7, slotIndex: 1, active: 1}}
 	containsCalls := 0
 	addCalls := 0
 

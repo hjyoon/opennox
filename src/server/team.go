@@ -124,14 +124,14 @@ func (s *serverTeams) First() *Team { // nox_server_teamFirst_418B10
 	return nil
 }
 
-func (s *serverTeams) Next(t *Team) *Team { // nox_server_teamNext_418B60
-	if t == nil {
+func (s *serverTeams) Next(team *Team) *Team { // nox_server_teamNext_418B60
+	if team == nil {
 		return nil
 	}
-	for i := int(t.ind) + 1; i < len(s.Arr); i++ {
-		t2 := &s.Arr[i]
-		if t2.Active() {
-			return t2
+	for slotIndex := int(team.slotIndex) + 1; slotIndex < len(s.Arr); slotIndex++ {
+		nextTeam := &s.Arr[slotIndex]
+		if nextTeam.Active() {
+			return nextTeam
 		}
 	}
 	return nil
@@ -420,22 +420,22 @@ func (s *serverTeams) getFreeID() TeamID {
 }
 
 func (s *serverTeams) create(id TeamID) *Team {
-	t, ind := s.getInactive()
-	delete(s.teamFlags, t)
-	t.name[0] = 0
-	t.Lessons = 0
-	t.ColorInd = TeamColor(ind)
-	t.ind = byte(ind)
-	t.active = 1
-	t.memberHeadPE32 = 0
-	t.memberCount = 0
-	t.privateTeamID = 0
-	t.nameMode = 0
+	team, slotIndex := s.getInactive()
+	delete(s.teamFlags, team)
+	team.name[0] = 0
+	team.Lessons = 0
+	team.ColorInd = TeamColor(slotIndex)
+	team.slotIndex = byte(slotIndex)
+	team.active = 1
+	team.memberHeadPE32 = 0
+	team.memberCount = 0
+	team.privateTeamID = 0
+	team.nameMode = 0
 	if id == 0 {
 		id = s.getFreeID()
 	}
-	t.IDVal = id
-	return t
+	team.IDVal = id
+	return team
 }
 
 // TeamFlag returns the KOTR flag object associated with a team. GAME.EXE kept
@@ -521,7 +521,7 @@ func (s *Server) ResetTeamScores_417D00() int {
 
 type ObjectTeam struct {
 	NextMemberPE32 uint32 // PE32 +0x00. Original next-member pointer written at 00419247.
-	ID             TeamID
+	ID             TeamID // PE32 +0x04. GAME.EXE 004198C5 reads the team ID for a member report.
 	_              [3]byte
 }
 
@@ -557,10 +557,10 @@ type Team struct {
 	name           [22]uint16 // PE32 +0x00. UTF-16 name and the reserved word at +0x2A.
 	memberHeadPE32 uint32     // PE32 +0x2C. Original member-list head written at 00419249.
 	memberCount    uint32     // PE32 +0x30. Published member count for team selection.
-	Lessons        int32      // PE32 +0x34. Team score.
-	ColorInd       TeamColor  // PE32 +0x38. Team color definition.
-	IDVal          TeamID     // PE32 +0x39. The team ID used by object membership.
-	ind            byte       // PE32 +0x3A. Team array index used by 00418B60.
+	Lessons        int32      // PE32 +0x34. GAME.EXE 004197D3 reads the team score for the descriptor.
+	ColorInd       TeamColor  // PE32 +0x38. GAME.EXE 004197E6 reads the team color and 00493006 stores it on receipt.
+	IDVal          TeamID     // PE32 +0x39. GAME.EXE 004197DC reads the team ID used by object membership.
+	slotIndex      byte       // PE32 +0x3A. GAME.EXE 00418B69 reads the slot before advancing to the next team.
 	_              byte       // PE32 +0x3B. Alignment before privateTeamID.
 	privateTeamID  uint32     // PE32 +0x3C. Private roster ID set at 0041883C.
 	active         uint32     // PE32 +0x40. Active-team gate read by 00418B10.
@@ -572,6 +572,7 @@ type Team struct {
 var (
 	_ = [1]struct{}{}[44-unsafe.Offsetof(Team{}.memberHeadPE32)]
 	_ = [1]struct{}{}[48-unsafe.Offsetof(Team{}.memberCount)]
+	_ = [1]struct{}{}[0x3A-unsafe.Offsetof(Team{}.slotIndex)]
 	_ = [1]struct{}{}[60-unsafe.Offsetof(Team{}.privateTeamID)]
 	_ = [1]struct{}{}[68-unsafe.Offsetof(Team{}.nameMode)]
 )
@@ -592,9 +593,9 @@ func (t *Team) C() unsafe.Pointer {
 	return unsafe.Pointer(t)
 }
 
-func (t *Team) DefaultIndex() byte { return t.ind }
+func (t *Team) DefaultIndex() byte { return t.slotIndex }
 
-func (t *Team) SetDefaultIndex(index byte) { t.ind = index }
+func (t *Team) SetDefaultIndex(slotIndex byte) { t.slotIndex = slotIndex }
 
 func (t *Team) Name() string {
 	return alloc.GoString16S(t.name[:])
@@ -635,7 +636,7 @@ func (t *Team) Ind() int {
 	if t == nil {
 		return 0
 	}
-	return int(t.ind)
+	return int(t.slotIndex)
 }
 
 func (t *Team) PrivateTeamID() int {

@@ -72,7 +72,7 @@ func TestCheckVictory509A60PreservesNativePointers(t *testing.T) {
 	}
 
 	teams[1].active = 1
-	teams[1].ind = 1
+	teams[1].slotIndex = 1
 	teams[1].IDVal = 7
 	players[0].Active = 1
 	players[0].PlayerInd = 0

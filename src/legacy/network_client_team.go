@@ -8,103 +8,135 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-var clientTeamPacketSizes = [...]uint8{
-	0: 18, 1: 10, 2: 6, 3: 10, 4: 46, 5: 6, 6: 6, 7: 2, 8: 10, 9: 2, 12: 5,
+// GAME.EXE 00492F4A jumps to these handlers through the table at 00494690.
+const (
+	teamMessageRemoveMember = 2  // 0049311E
+	teamMessageMoveMember   = 3  // 00493157
+	teamMessageRename       = 4  // 004931BB
+	teamMessageClearMembers = 5  // 004931E9
+	teamMessageRemoveTeam   = 6  // 00493213
+	teamMessageRemoveAll    = 7  // 0049325C
+	teamMessageSetScore     = 8  // 0049327C
+	teamMessageResetScores  = 9  // 004932B2
+	teamMessageMemberHealth = 12 // 004932C8
+
+	teamRemoveMemberNetCodeOffset = 0x02 // 00493127
+	teamRenameNameOffset          = 0x06 // 004931D4
+	teamScoreOffset               = 0x06 // 0049329D
+	teamHealthNetCodeOffset       = 0x02 // 004932D3
+	teamHealthPercentOffset       = 0x04 // 004932E4
+)
+
+var clientTeamMessageSizes = [...]uint8{
+	teamMessageDescribe:     teamDescriptorHeaderSize,
+	teamMessageAddMember:    teamMemberPacketSize,
+	teamMessageRemoveMember: 6,
+	teamMessageMoveMember:   10,
+	teamMessageRename:       46,
+	teamMessageClearMembers: 6,
+	teamMessageRemoveTeam:   6,
+	teamMessageRemoveAll:    2,
+	teamMessageSetScore:     10,
+	teamMessageResetScores:  2,
+	teamMessageMemberHealth: 5,
 }
 
-func clientTeamByPacketID(data []byte) *server.Team {
-	return GetServer().S().Teams.ByID(server.TeamID(binary.LittleEndian.Uint32(data[2:6])))
+func clientTeamByPacketID(packet []byte) *server.Team {
+	return GetServer().S().Teams.ByID(server.TeamID(binary.LittleEndian.Uint32(packet[teamMessageTeamIDOffset:])))
 }
 
-func clientTeamCreatePacket(data []byte) {
+// GAME.EXE 00492F51 (PE32 file offset 0x92F51) receives a team descriptor.
+func receiveTeamDescriptor_492F51(packet []byte) {
 	var name [256]uint16
-	count := int(data[15])
-	for i := range count {
-		name[i] = binary.LittleEndian.Uint16(data[18+2*i : 20+2*i])
+	nameCodeUnits := int(packet[teamDescriptorNameLengthOffset])
+	for i := range nameCodeUnits {
+		name[i] = binary.LittleEndian.Uint16(packet[teamDescriptorHeaderSize+2*i:])
 	}
-	color := data[16]
-	if data[17] != 0 {
-		title := informTeamTitle(uint32(color))
+	colorIndex := packet[teamDescriptorColorOffset]
+	if packet[teamDescriptorNameModeOffset] != 0 {
+		title := informTeamTitle(uint32(colorIndex))
 		formatWideStringArgs(name[:], title, nil, nil)
 	}
-	team := clientTeamByPacketID(data)
+	team := clientTeamByPacketID(packet)
 	if team == nil {
-		team = GetServer().S().Teams.Create(server.TeamID(data[2]))
+		team = GetServer().S().Teams.Create(server.TeamID(packet[teamMessageTeamIDOffset]))
 		if team == nil {
 			return
 		}
 	}
 	team.SetNameUTF16(&name[0], 0)
-	team.SetPrivateTeamID(binary.LittleEndian.Uint32(data[6:10]))
-	setTeamLessons(team, int32(binary.LittleEndian.Uint32(data[10:14])))
-	team.SetDefaultIndex(color)
+	team.SetPrivateTeamID(binary.LittleEndian.Uint32(packet[teamDescriptorPrivateTeamIDOffset:]))
+	setTeamLessons(team, int32(binary.LittleEndian.Uint32(packet[teamDescriptorLessonsOffset:])))
+	team.SetDefaultIndex(colorIndex)
 	addServerRosterTeam_457230(&name[0])
-	if data[14]&1 == 0 {
+	if packet[teamDescriptorJoinFlagsOffset]&teamDescriptorAutoJoinFlag == 0 {
 		return
 	}
-	code := uint32(ClientPlayerNetCode())
-	member := teamObjectByNetCode418C80(code)
+	localNetCode := uint32(ClientPlayerNetCode())
+	member := teamObjectByNetCode418C80(localNetCode)
 	if member == nil {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
-		createTeamAt4191D0(team.IDVal, member, 1, code, 1)
+		createTeamAt4191D0(team.IDVal, member, 1, localNetCode, 1)
 	} else {
-		requestRosterTeamChange(team, member, uint16(code), 10)
+		requestRosterTeamChange(team, member, uint16(localNetCode), 10)
 	}
 }
 
-func clientTeamAddMemberPacket(data []byte) {
-	rawCode := binary.LittleEndian.Uint16(data[6:8])
-	drawable := GetClient().Cli().Objs.ByNetCode(rawCode)
+// GAME.EXE 00493080 (PE32 file offset 0x93080) receives a team member announcement.
+func receiveTeamMemberAnnouncement_493080(packet []byte) {
+	wireNetCode := binary.LittleEndian.Uint16(packet[teamMemberNetCodeOffset:])
+	drawable := GetClient().Cli().Objs.ByNetCode(wireNetCode)
 	if drawable == nil {
-		id := binary.LittleEndian.Uint16(data[8:10])
-		drawable = GetClient().CreateNetworkDrawable_48E970(int(id), rawCode&0x7fff, 0, 0)
+		objectTypeID := binary.LittleEndian.Uint16(packet[teamMemberTypeIDOffset:])
+		drawable = GetClient().CreateNetworkDrawable_48E970(int(objectTypeID), wireNetCode&0x7fff, 0, 0)
 	}
 	if drawable == nil {
 		return
 	}
-	if team := clientTeamByPacketID(data); team != nil {
+	if team := clientTeamByPacketID(packet); team != nil {
 		member := &drawable.TeamVal
-		createTeamAt4191D0(team.IDVal, member, 0, uint32(rawCode), 0)
-		colorServerRosterPlayer_4571A0(uint32(rawCode), uint32(team.IDVal))
+		createTeamAt4191D0(team.IDVal, member, 0, uint32(wireNetCode), 0)
+		colorServerRosterPlayer_4571A0(uint32(wireNetCode), uint32(team.IDVal))
 	}
 }
 
-func clientTeamUpdatePacket(subtype byte, data []byte) {
+func clientTeamUpdatePacket(operation byte, data []byte) {
 	team := clientTeamByPacketID(data)
 	if team == nil {
 		return
 	}
-	switch subtype {
-	case 4:
+	switch operation {
+	case teamMessageRename:
 		var name [21]uint16
 		for i := 0; i < len(name)-1; i++ {
-			name[i] = binary.LittleEndian.Uint16(data[6+2*i : 8+2*i])
+			name[i] = binary.LittleEndian.Uint16(data[teamRenameNameOffset+2*i:])
 		}
 		renameServerRosterTeam_418CD0(team, &name[0])
-	case 5:
+	case teamMessageClearMembers:
 		ClearTeamPlayerMemberships_418D80(team)
-	case 6:
+	case teamMessageRemoveTeam:
 		name := *(*[22]uint16)(unsafe.Pointer(team.NameUTF16()))
 		GetServer().TeamRemove(team, false)
 		removeServerRosterTeam_456EA0(&name[0])
-	case 8:
-		setTeamLessons(team, int32(binary.LittleEndian.Uint32(data[6:10])))
+	case teamMessageSetScore:
+		setTeamLessons(team, int32(binary.LittleEndian.Uint32(data[teamScoreOffset:])))
 	}
 }
 
-func clientTeamPacket(data []byte) int {
-	if len(data) < 2 || int(data[1]) >= len(clientTeamPacketSizes) {
+// GAME.EXE 00492F3C (PE32 file offset 0x92F3C) dispatches MSG_TEAM_MSG by operation.
+func receiveTeamMessage_492F3C(data []byte) int {
+	if len(data) <= teamMessageOperationOffset || int(data[teamMessageOperationOffset]) >= len(clientTeamMessageSizes) {
 		return -1
 	}
-	subtype := data[1]
-	size := int(clientTeamPacketSizes[subtype])
+	operation := data[teamMessageOperationOffset]
+	size := int(clientTeamMessageSizes[operation])
 	if size == 0 || len(data) < size {
 		return -1
 	}
-	if subtype == 0 {
-		size += 2 * int(data[15])
+	if operation == teamMessageDescribe {
+		size += 2 * int(data[teamDescriptorNameLengthOffset])
 		if len(data) < size {
 			return -1
 		}
@@ -112,36 +144,36 @@ func clientTeamPacket(data []byte) int {
 	if !Nox_client_isConnected() {
 		return size
 	}
-	switch subtype {
-	case 0:
-		clientTeamCreatePacket(data)
-	case 1:
-		clientTeamAddMemberPacket(data)
-	case 2:
-		code := binary.LittleEndian.Uint32(data[2:6])
-		if member := teamObjectByNetCode418C80(code); member != nil {
-			Nox_xxx_netChangeTeamMb_419570(member, code)
-			colorServerRosterPlayer_4571A0(code, 0)
+	switch operation {
+	case teamMessageDescribe:
+		receiveTeamDescriptor_492F51(data)
+	case teamMessageAddMember:
+		receiveTeamMemberAnnouncement_493080(data)
+	case teamMessageRemoveMember:
+		memberNetCode := binary.LittleEndian.Uint32(data[teamRemoveMemberNetCodeOffset:])
+		if member := teamObjectByNetCode418C80(memberNetCode); member != nil {
+			Nox_xxx_netChangeTeamMb_419570(member, memberNetCode)
+			colorServerRosterPlayer_4571A0(memberNetCode, 0)
 		}
-	case 3:
-		code := uint32(binary.LittleEndian.Uint16(data[6:8]))
-		if member := teamObjectByNetCode418C80(code); member != nil {
+	case teamMessageMoveMember:
+		memberNetCode := uint32(binary.LittleEndian.Uint16(data[teamMemberNetCodeOffset:]))
+		if member := teamObjectByNetCode418C80(memberNetCode); member != nil {
 			team := clientTeamByPacketID(data)
-			if team != nil && changeTeamMembership_4196D0(member, team, code, 0) != 0 {
-				colorServerRosterPlayer_4571A0(code, uint32(team.IDVal))
+			if team != nil && changeTeamMembership_4196D0(member, team, memberNetCode, 0) != 0 {
+				colorServerRosterPlayer_4571A0(memberNetCode, uint32(team.IDVal))
 			}
 		}
-	case 4, 5, 6, 8:
-		clientTeamUpdatePacket(subtype, data)
-	case 7:
+	case teamMessageRename, teamMessageClearMembers, teamMessageRemoveTeam, teamMessageSetScore:
+		clientTeamUpdatePacket(operation, data)
+	case teamMessageRemoveAll:
 		GetServer().TeamsRemoveActive(false)
 		resetServerRosterTeams_456FA0()
-	case 9:
+	case teamMessageResetScores:
 		GetServer().ResetTeamScores_417D00()
-	case 12:
-		code := binary.LittleEndian.Uint16(data[2:4])
-		if player := lookupPlayerByNetCode417040(uint32(code)); player != nil {
-			player.TeamHealthReportWord = player.TeamHealthReportWord&0xff00 | uint16(data[4])
+	case teamMessageMemberHealth:
+		memberNetCode := binary.LittleEndian.Uint16(data[teamHealthNetCodeOffset:])
+		if player := lookupPlayerByNetCode417040(uint32(memberNetCode)); player != nil {
+			player.TeamHealthReportWord = player.TeamHealthReportWord&0xff00 | uint16(data[teamHealthPercentOffset])
 		}
 	}
 	return size

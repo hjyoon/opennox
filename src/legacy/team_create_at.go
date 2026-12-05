@@ -1,10 +1,8 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
@@ -72,10 +70,7 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 		}
 	}
 	if active != 0 && unit != nil && (player != nil || unit.TypeInd == gameBall) {
-		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 1}
-		binary.LittleEndian.PutUint32(packet[2:6], uint32(team.ID()))
-		binary.LittleEndian.PutUint16(packet[6:8], uint16(code))
-		binary.LittleEndian.PutUint16(packet[8:10], unit.TypeInd)
+		packet := encodeTeamMemberAnnouncement_4198A0(team.ID(), uint16(code), unit.TypeInd)
 		updateTeamRoster(code, team.ID())
 		world.QueueSequencedImportantPacket_4E5390(server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:], nil, 1)
 	}

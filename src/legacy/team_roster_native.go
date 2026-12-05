@@ -67,18 +67,18 @@ func nox_xxx_objGetTeamByNetCode_418C80(code C.int) *C.nox_object_team_t {
 }
 
 //export sub_4197C0
-func sub_4197C0(name *C.wchar2_t, recipient C.int) {
-	if name != nil {
-		sendTeamDescriptor4197C0((*server.Team)(unsafe.Pointer(name)), int32(recipient))
+func sub_4197C0(teamRecord *C.wchar2_t, recipient C.int) {
+	if teamRecord != nil {
+		sendTeamDescriptor_4197C0((*server.Team)(unsafe.Pointer(teamRecord)), int32(recipient))
 	}
 }
 
 //export sub_4198A0
-func sub_4198A0(member *C.nox_object_team_t, recipient, code C.int) {
+func sub_4198A0(member *C.nox_object_team_t, recipient, objectNetCode C.int) {
 	if member != nil {
-		sendTeamMember4198A0(GetServer().S(), (*server.ObjectTeam)(unsafe.Pointer(member)), int32(recipient), uint32(code))
+		sendTeamMemberAnnouncement_4198A0(GetServer().S(), (*server.ObjectTeam)(unsafe.Pointer(member)), int32(recipient), uint32(objectNetCode))
 	}
 }
 
 //export sub_4DF2E0
-func sub_4DF2E0(recipient C.int) { sendTeamRoster4DF2E0(int32(recipient)) }
+func sub_4DF2E0(recipient C.int) { sendJoiningPlayerTeamRoster_4DF2E0(int32(recipient)) }

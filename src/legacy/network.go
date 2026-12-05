@@ -182,7 +182,7 @@ func nox_xxx_netGauntlet_4D9E70(recipient C.int) C.int {
 
 //export nox_xxx_servMinimapRevealFlag_4DE380
 func nox_xxx_servMinimapRevealFlag_4DE380(recipient C.int) C.int {
-	revealMinimapObjectives4DE380(int32(recipient))
+	revealJoinMinimapObjectives_4DE380(int32(recipient))
 	return 0
 }
 

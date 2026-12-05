@@ -30,8 +30,9 @@ const (
 	sightTrigThreeQuarterTurn = 3 * sightTrigQuarterTurn
 	sightTrigFullTurn         = 4 * sightTrigQuarterTurn
 
-	sightPointsMax   = 1024
-	sightAngTableMax = 100000
+	sightPointsMax    = 1024
+	sightCrossingsMax = 32 // GAME.EXE 00499135 caps the result buffer.
+	sightAngTableMax  = 100000
 )
 
 func sightAngleFromRad(rad float64) sightAngle {
@@ -225,13 +226,13 @@ type clientSight struct {
 
 	angleTable [sightAngTableMax]sightAngle
 
-	sightPointCount_6FD94C     int
-	sightPoints_6FA438         [sightPointsMax]image.Point
+	sightPointCount_6FD94C     int                         // PE32 DWORD, read at 004992B3.
+	sightPoints_6FA438         [sightPointsMax]image.Point // PE32 8 bytes per screen-space vertex, read at 004992DE.
 	sightPointSourceIDs_6FC938 [sightPointsMax]uint32
 	sightPointKinds_6FC538     [sightPointsMax]sightObjKind
 
-	sightCrossings_6FC438     [32]image.Point
-	sightCrossingCount_6FD940 int
+	sightCrossings_6FC438     [sightCrossingsMax]image.Point // PE32 8 bytes per result, read at 00499294.
+	sightCrossingCount_6FD940 int                            // PE32 DWORD, cleared at 00498C4C.
 }
 
 func (c *clientSight) addSightPoint(p image.Point, id uint32, kind sightObjKind) {
@@ -644,17 +645,14 @@ func (c *clientSight) emitSightPolygon_496150(vp *noxrender.Viewport, walls Wall
 	}
 }
 
-func (c *clientSight) sightPolygonIntersectsSegment(r image.Rectangle) bool {
-	prev := c.sightPoints_6FA438[c.sightPointCount_6FD94C-1]
-	for i := 0; i < c.sightPointCount_6FD94C; i++ {
-		p := c.sightPoints_6FA438[i]
-		var r2 image.Rectangle
-		r2.Min = prev
-		r2.Max = p
-		if sightSegmentsIntersect_427C80(r, r2) {
+func (c *clientSight) sightPolygonIntersectsSegment(screenSegment image.Rectangle) bool {
+	edgeStart := c.sightPoints_6FA438[c.sightPointCount_6FD94C-1]
+	for vertexIndex := 0; vertexIndex < c.sightPointCount_6FD94C; vertexIndex++ {
+		edgeEnd := c.sightPoints_6FA438[vertexIndex]
+		if sightSegmentsIntersect_427C80(screenSegment, image.Rectangle{Min: edgeStart, Max: edgeEnd}) {
 			return true
 		}
-		prev = p
+		edgeStart = edgeEnd
 	}
 	return false
 }
@@ -804,186 +802,129 @@ func (c *clientSight) forEachSightEdge_498AE0(draw func(start, end image.Point))
 	}
 }
 
-func (c *clientSight) FindSightCrossings_498C20(startPoint *image.Point, endPoint *image.Point, enabled int32) int32 {
-	if startPoint == nil || endPoint == nil {
+// FindSightCrossings_498C20 stores the crossings of a screen-space segment
+// with the sight polygon, in order from the segment start. GAME.EXE PE32 file
+// offset 0x098C20. An inactive request leaves the previous result buffer intact.
+func (c *clientSight) FindSightCrossings_498C20(segmentStart, segmentEnd *image.Point, enabled int32) int32 {
+	if segmentStart == nil || segmentEnd == nil || enabled == 0 {
 		return 0
 	}
-	if enabled == 0 {
-		return 0
-	}
-	var (
-		startSlopeProduct float32
-		segmentSlope      float32
-		segmentIntercept  int
-		intersection      image.Point
-	)
-	start := *startPoint
-	segmentStart := start
-	end := *endPoint
-	segmentEnd := end
+	queryStart, queryEnd := *segmentStart, *segmentEnd
 	c.sightCrossingCount_6FD940 = 0
-	initialDirection := segmentDirectionBits_4990D0(start, end)
-	segmentDirection := initialDirection
-	savedDirection := initialDirection
-	if initialDirection == 0 {
+	queryDirection := segmentDirectionBits_4990D0(queryStart, queryEnd)
+	if queryDirection == 0 {
 		return 0
 	}
-	if initialDirection != 4 && initialDirection != 8 {
-		segmentSlope = float32(float64(end.Y-segmentStart.Y) / float64(end.X-segmentStart.X))
-		startSlopeProduct = float32(float64(segmentStart.X) * float64(segmentSlope))
-		segmentIntercept = segmentStart.Y - int(startSlopeProduct)
+	queryVertical := queryDirection == sightSegmentUp || queryDirection == sightSegmentDown
+	queryHorizontal := queryDirection == sightSegmentLeft || queryDirection == sightSegmentRight
+	var querySlope float32
+	var queryInterceptY int
+	if !queryVertical {
+		querySlope = float32(float64(queryEnd.Y-queryStart.Y) / float64(queryEnd.X-queryStart.X))
+		queryStartSlopeProduct := float32(float64(queryStart.X) * float64(querySlope))
+		queryInterceptY = queryStart.Y - int(queryStartSlopeProduct)
 	}
-	pointCount := c.sightPointCount_6FD94C
-	if c.sightPointCount_6FD94C > 0 {
-		for edgeIndex := 0; ; {
-			edgeStart := c.sightPoints_6FA438[edgeIndex]
-			var edgeEnd image.Point
-			if edgeIndex == pointCount-1 {
-				edgeEnd = c.sightPoints_6FA438[0]
+
+	vertexCount := c.sightPointCount_6FD94C
+	for edgeIndex := 0; edgeIndex < vertexCount; edgeIndex++ {
+		edgeStart := c.sightPoints_6FA438[edgeIndex]
+		edgeEndIndex := edgeIndex + 1
+		if edgeEndIndex == vertexCount {
+			edgeEndIndex = 0
+		}
+		edgeEnd := c.sightPoints_6FA438[edgeEndIndex]
+		if edgeStart == edgeEnd {
+			continue
+		}
+		// GAME.EXE 00498D36 through 00498DC3 rejects edges wholly behind
+		// the query start on either axis along which the query travels.
+		if (queryDirection&sightSegmentLeft != 0 && min(edgeStart.X, edgeEnd.X) > queryStart.X) ||
+			(queryDirection&sightSegmentRight != 0 && max(edgeStart.X, edgeEnd.X) < queryStart.X) ||
+			(queryDirection&sightSegmentUp != 0 && min(edgeStart.Y, edgeEnd.Y) > queryStart.Y) ||
+			(queryDirection&sightSegmentDown != 0 && max(edgeStart.Y, edgeEnd.Y) < queryStart.Y) {
+			continue
+		}
+
+		var crossing image.Point
+		if edgeStart.X == edgeEnd.X {
+			if queryVertical {
+				continue
+			}
+			crossing.X = edgeStart.X
+			if queryHorizontal {
+				// GAME.EXE 00499031 takes Y from the query start's X.
+				crossing.Y = queryStart.X
 			} else {
-				edgeEnd = c.sightPoints_6FA438[edgeIndex+1]
+				querySlopeProduct := float32(float64(edgeStart.X) * float64(querySlope))
+				crossing.Y = queryInterceptY + int(querySlopeProduct)
 			}
-			edgeDirection := segmentDirectionBits_4990D0(edgeStart, edgeEnd)
-			if edgeDirection != 0 && (segmentDirection&1 == 0 || edgeStart.X <= segmentStart.X || edgeStart.X <= segmentEnd.X || edgeEnd.X <= segmentStart.X || edgeEnd.X <= segmentEnd.X) && (savedDirection&2 == 0 || edgeStart.X >= segmentStart.X || edgeStart.X >= segmentEnd.X || edgeEnd.X >= segmentStart.X) {
-				if savedDirection&4 == 0 || edgeStart.Y <= segmentStart.Y || edgeStart.Y <= end.Y || edgeEnd.Y <= segmentStart.Y || edgeEnd.Y <= end.Y {
-					if savedDirection&8 == 0 || edgeStart.Y >= segmentStart.Y || edgeStart.Y >= end.Y || edgeEnd.Y >= segmentStart.Y || edgeEnd.Y >= end.Y {
-						if edgeStart.X == edgeEnd.X {
-							if savedDirection == 4 || savedDirection == 8 {
-								goto nextEdge
-							}
-							if savedDirection != 1 && savedDirection != 2 {
-								intersection.X = edgeStart.X
-								segmentIntersectionYTerm := float32(float64(edgeStart.X) * float64(segmentSlope))
-								intersection.Y = segmentIntercept + int(segmentIntersectionYTerm)
-								if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
-									c.appendSightCrossing_499130(intersection)
-								}
-								goto nextEdge
-							}
-							intersection.Y = segmentStart.X
-							intersection.X = edgeStart.X
-							if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
-								c.appendSightCrossing_499130(intersection)
-								goto nextEdge
-							}
-						} else {
-							edgeSlope := float32(float64(edgeEnd.Y-edgeStart.Y) / float64(edgeEnd.X-edgeStart.X))
-							edgeStartSlopeProduct := float32(float64(edgeStart.X) * float64(edgeSlope))
-							edgeStartYOffset := int(edgeStartSlopeProduct)
-							edgeIntercept := edgeStart.Y - edgeStartYOffset
-							if savedDirection == 4 || savedDirection == 8 {
-								if edgeDirection == 1 || edgeDirection == 2 {
-									intersection.X = segmentStart.X
-									intersection.Y = edgeStart.X
-									if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
-										c.appendSightCrossing_499130(intersection)
-									}
-								} else {
-									intersection.X = segmentStart.X
-									edgeIntersectionYTerm := float32(float64(intersection.X) * float64(edgeSlope))
-									intersection.Y = edgeIntercept + int(edgeIntersectionYTerm)
-									if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
-										c.appendSightCrossing_499130(intersection)
-									}
-								}
-							}
-							if savedDirection == 1 || savedDirection == 2 {
-								if edgeDirection == 1 || edgeDirection == 2 {
-									goto nextEdge
-								}
-								intersectionXFloat := float32(float64(segmentIntercept-edgeIntercept) / float64(edgeSlope))
-								intersectionX := int(intersectionXFloat)
-								intersectionY := segmentStart.Y
-								intersection.X = intersectionX
-								intersection.Y = intersectionY
-								if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
-									c.appendSightCrossing_499130(intersection)
-								}
-								goto nextEdge
-							}
-							if segmentSlope != edgeSlope {
-								interceptDelta := float32(float64(segmentIntercept - edgeIntercept))
-								slopeDelta := edgeSlope - segmentSlope
-								crossingX := interceptDelta / slopeDelta
-								intersection.X = int(crossingX)
-								crossingYTerm := interceptDelta * edgeSlope / slopeDelta
-								intersection.Y = edgeIntercept + int(crossingYTerm)
-								if segmentBoundsContain_499160(intersection, edgeStart, edgeEnd) && segmentBoundsContain_499160(intersection, segmentStart, end) {
-									c.appendSightCrossing_499130(intersection)
-									goto nextEdge
-								}
-							}
-						}
-					}
+		} else {
+			edgeSlope := float32(float64(edgeEnd.Y-edgeStart.Y) / float64(edgeEnd.X-edgeStart.X))
+			edgeStartSlopeProduct := float32(float64(edgeStart.X) * float64(edgeSlope))
+			edgeInterceptY := edgeStart.Y - int(edgeStartSlopeProduct)
+			edgeHorizontal := edgeStart.Y == edgeEnd.Y
+			if queryVertical {
+				verticalCrossing := image.Point{X: queryStart.X}
+				if edgeHorizontal {
+					// GAME.EXE 00498E7F takes Y from the edge start's X.
+					verticalCrossing.Y = edgeStart.X
+				} else {
+					edgeSlopeProduct := float32(float64(queryStart.X) * float64(edgeSlope))
+					verticalCrossing.Y = edgeInterceptY + int(edgeSlopeProduct)
 				}
+				if segmentBoundsContain_499160(verticalCrossing, edgeStart, edgeEnd) &&
+					segmentBoundsContain_499160(verticalCrossing, queryStart, queryEnd) {
+					c.appendSightCrossing_499130(verticalCrossing)
+				}
+				// GAME.EXE continues to the slope comparison at 00498ECE.
 			}
-		nextEdge:
-			pointCount = c.sightPointCount_6FD94C
-			edgeIndex++
-			if edgeIndex >= c.sightPointCount_6FD94C {
-				break
+			if queryHorizontal {
+				if edgeHorizontal {
+					continue
+				}
+				crossingX := float32(float64(queryInterceptY-edgeInterceptY) / float64(edgeSlope))
+				crossing = image.Point{X: int(crossingX), Y: queryStart.Y}
+			} else {
+				if querySlope == edgeSlope {
+					continue
+				}
+				interceptDelta := float32(float64(queryInterceptY - edgeInterceptY))
+				slopeDelta := edgeSlope - querySlope
+				crossing.X = int(interceptDelta / slopeDelta)
+				crossing.Y = edgeInterceptY + int(interceptDelta*edgeSlope/slopeDelta)
 			}
-			segmentDirection = savedDirection
-			segmentEnd = end
+		}
+		if segmentBoundsContain_499160(crossing, edgeStart, edgeEnd) &&
+			segmentBoundsContain_499160(crossing, queryStart, queryEnd) {
+			c.appendSightCrossing_499130(crossing)
 		}
 	}
-	c.sortSightCrossingsByDistance_4991E0(segmentStart)
+
+	c.sortSightCrossingsByDistance_4991E0(queryStart)
 	return int32(c.sightCrossingCount_6FD940)
 }
 
-func (c *clientSight) SightContainsPoint_4992B0(pointX int, pointY int) int {
-	result := 0
-	crossingParity := 0
-	pointIndex := 0
-	if c.sightPointCount_6FD94C <= 0 {
+// SightContainsPoint_4992B0 tests the parity of crossings to the right of a screen point.
+// GAME.EXE PE32 file offset 0x0992B0.
+func (c *clientSight) SightContainsPoint_4992B0(screenX, screenY int) int {
+	vertexCount := c.sightPointCount_6FD94C
+	if vertexCount <= 0 {
 		return 0
 	}
-	previousPointOffset := (c.sightPointCount_6FD94C - 1) * 8
-	for pointIndex < c.sightPointCount_6FD94C {
-		previousX := c.sightPoints_6FA438[previousPointOffset/8].X
-		previousY := c.sightPoints_6FA438[previousPointOffset/8].Y
-		edgeEndY := c.sightPoints_6FA438[pointIndex].Y
-		if edgeEndY > pointY {
-			if previousY > pointY {
-				previousPointOffset = func() int {
-					p := &pointIndex
-					x := *p
-					*p++
-					return x
-				}() * 8
-				continue
+	edgeStart := c.sightPoints_6FA438[vertexCount-1]
+	crossingParity := 0
+	for vertexIndex := 0; vertexIndex < vertexCount; vertexIndex++ {
+		edgeEnd := c.sightPoints_6FA438[vertexIndex]
+		if (edgeStart.Y > screenY) != (edgeEnd.Y > screenY) {
+			// GAME.EXE 0049930F evaluates the integer quotient from the edge end.
+			crossingX := edgeEnd.X + (screenY-edgeEnd.Y)*(edgeStart.X-edgeEnd.X)/(edgeStart.Y-edgeEnd.Y)
+			if screenX < crossingX {
+				crossingParity ^= 1
 			}
-		} else if pointY < previousY {
-			goto checkCrossing
 		}
-		if pointY >= edgeEndY {
-			previousPointOffset = func() int {
-				p := &pointIndex
-				x := *p
-				*p++
-				return x
-			}() * 8
-			continue
-		}
-	checkCrossing:
-		if pointX >= c.sightPoints_6FA438[pointIndex].X+(pointY-edgeEndY)*(previousX-c.sightPoints_6FA438[pointIndex].X)/(previousY-edgeEndY) {
-			result = crossingParity
-		} else {
-			if crossingParity == 0 {
-				crossingParity = 1
-			} else {
-				crossingParity = 0
-			}
-			result = crossingParity
-		}
-		previousPointOffset = func() int {
-			p := &pointIndex
-			x := *p
-			*p++
-			return x
-		}() * 8
+		edgeStart = edgeEnd
 	}
-	return result
+	return crossingParity
 }
 
 func (c *clientSight) insertSightSpanAt_498220(ss *SightObject, i int) {
@@ -1483,134 +1424,75 @@ func intersectNegativeSlopeWall_4CAA90(pos ntype.Point32, rect types.Rectf, dpx,
 	}
 	return out
 }
-func (c *clientSight) appendSightCrossing_499130(point image.Point) {
+
+// appendSightCrossing_499130 saves a crossing while there is room in the
+// original 32-entry table. GAME.EXE PE32 file offset 0x099130.
+func (c *clientSight) appendSightCrossing_499130(screenCrossing image.Point) {
 	if c.sightCrossingCount_6FD940 >= len(c.sightCrossings_6FC438) {
 		return
 	}
-	c.sightCrossings_6FC438[c.sightCrossingCount_6FD940] = point
+	c.sightCrossings_6FC438[c.sightCrossingCount_6FD940] = screenCrossing
 	c.sightCrossingCount_6FD940++
 }
-func (c *clientSight) SightCrossingAt_499290(index int) image.Point {
-	return c.sightCrossings_6FC438[index]
+
+// SightCrossingAt_499290 returns the saved X and Y. GAME.EXE PE32 file offset
+// 0x099290 returns the two signed DWORDs in EAX and EDX.
+func (c *clientSight) SightCrossingAt_499290(crossingIndex int) image.Point {
+	return c.sightCrossings_6FC438[crossingIndex]
 }
-func (c *clientSight) sortSightCrossingsByDistance_4991E0(start image.Point) {
+
+// sortSightCrossingsByDistance_4991E0 swaps each closer crossing into the
+// current slot immediately. GAME.EXE PE32 file offset 0x0991E0.
+func (c *clientSight) sortSightCrossingsByDistance_4991E0(queryStart image.Point) {
 	crossingCount := c.sightCrossingCount_6FD940
-	if c.sightCrossingCount_6FD940 <= 0 {
-		return
-	}
-	origin := start
-	firstCandidate := 1
-	savedFirstCandidate := 1
-	for {
-		nearest := &c.sightCrossings_6FC438[firstCandidate-1]
-		nearestDY := nearest.Y - origin.Y
-		nearestDistanceSq := (nearest.X-origin.X)*(nearest.X-origin.X) + nearestDY*nearestDY
-		if firstCandidate < crossingCount {
-			for i := 0; i < crossingCount-firstCandidate; i++ {
-				candidate := &c.sightCrossings_6FC438[firstCandidate+i]
-				candidateDY := candidate.Y - origin.Y
-				candidateDistanceSq := (candidate.X-origin.X)*(candidate.X-origin.X) + candidateDY*candidateDY
-				if candidateDistanceSq < nearestDistanceSq {
-					savedY := nearest.Y
-					nearestDistanceSq = candidateDistanceSq
-					savedX := nearest.X
-					nearest.X = candidate.X
-					nearest.Y = candidate.Y
-					candidate.X = savedX
-					candidate.Y = savedY
-				}
+	for nearestIndex := 0; nearestIndex < crossingCount; nearestIndex++ {
+		nearestOffset := c.sightCrossings_6FC438[nearestIndex].Sub(queryStart)
+		nearestDistanceSquared := nearestOffset.X*nearestOffset.X + nearestOffset.Y*nearestOffset.Y
+		for candidateIndex := nearestIndex + 1; candidateIndex < crossingCount; candidateIndex++ {
+			candidateOffset := c.sightCrossings_6FC438[candidateIndex].Sub(queryStart)
+			candidateDistanceSquared := candidateOffset.X*candidateOffset.X + candidateOffset.Y*candidateOffset.Y
+			if candidateDistanceSquared < nearestDistanceSquared {
+				nearestDistanceSquared = candidateDistanceSquared
+				c.sightCrossings_6FC438[nearestIndex], c.sightCrossings_6FC438[candidateIndex] =
+					c.sightCrossings_6FC438[candidateIndex], c.sightCrossings_6FC438[nearestIndex]
 			}
-			crossingCount = c.sightCrossingCount_6FD940
-			firstCandidate = savedFirstCandidate
-		}
-		firstCandidate++
-		savedFirstCandidate = firstCandidate
-		if firstCandidate-1 >= crossingCount {
-			break
 		}
 	}
 }
-func segmentDirectionBits_4990D0(start, end image.Point) int8 {
-	if start.X <= end.X {
-		if start.X >= end.X {
-			startY := start.Y
-			endY := end.Y
-			if startY <= endY {
-				if startY >= endY {
-					return 0
-				} else {
-					return 8
-				}
-			} else {
-				return 4
-			}
-		} else {
-			startY := start.Y
-			endY := end.Y
-			if startY <= endY {
-				if startY < endY {
-					return 10
-				}
-			} else {
-				return 6
-			}
-			return 2
-		}
-	} else {
-		startY := start.Y
-		endY := end.Y
-		if startY <= endY {
-			if startY < endY {
-				return 9
-			}
-		} else {
-			return 5
-		}
-		return 1
+
+const (
+	sightSegmentLeft int8 = 1 << iota
+	sightSegmentRight
+	sightSegmentUp
+	sightSegmentDown
+)
+
+// segmentDirectionBits_4990D0 returns one travel bit per axis.
+// GAME.EXE PE32 file offset 0x0990D0.
+func segmentDirectionBits_4990D0(segmentStart, segmentEnd image.Point) int8 {
+	var direction int8
+	switch {
+	case segmentEnd.X < segmentStart.X:
+		direction = sightSegmentLeft
+	case segmentEnd.X > segmentStart.X:
+		direction = sightSegmentRight
 	}
+	switch {
+	case segmentEnd.Y < segmentStart.Y:
+		direction |= sightSegmentUp
+	case segmentEnd.Y > segmentStart.Y:
+		direction |= sightSegmentDown
+	}
+	return direction
 }
-func segmentBoundsContain_499160(point, start, end image.Point) bool {
-	var (
-		maxX   int
-		minY   int
-		maxY   int
-		minX   int
-		pointY int
-	)
-	maxX = end.X
-	if end.X > start.X {
-		minY = end.Y
-		if minY > start.Y {
-			maxX = end.X
-			minX = start.X
-			minY = start.Y
-			maxY = end.Y
-		} else {
-			minX = start.X
-			maxY = start.Y
-		}
-	} else {
-		minY = start.Y
-		if end.Y > minY {
-			minX = end.X
-			maxX = start.X
-			maxY = end.Y
-		} else {
-			maxY = start.Y
-			minX = end.X
-			minY = end.Y
-			maxX = start.X
-		}
-	}
-	if !(point.X >= minX && point.X <= maxX) {
-		return false
-	}
-	pointY = point.Y
-	if pointY >= minY && pointY <= maxY {
-		return true
-	}
-	return false
+
+// segmentBoundsContain_499160 checks inclusive X and Y bounds.
+// GAME.EXE PE32 file offset 0x099160.
+func segmentBoundsContain_499160(screenPoint, segmentStart, segmentEnd image.Point) bool {
+	return screenPoint.X >= min(segmentStart.X, segmentEnd.X) && screenPoint.X <= max(segmentStart.X, segmentEnd.X) &&
+		screenPoint.Y >= min(segmentStart.Y, segmentEnd.Y) && screenPoint.Y <= max(segmentStart.Y, segmentEnd.Y)
 }
+
 func (c *clientSight) addSightSpan_497F60(firstAngle, secondAngle sightAngle, kind sightObjKind, distanceSquared int32, dr *Drawable) {
 	ss := c.allocateSightObject_4CADD0()
 	ss.Kind = kind
@@ -1851,85 +1733,41 @@ func (c *clientSight) clipOccludedSightSpans_498380(incoming *SightObject, exist
 		}
 	}
 }
-func sightSegmentsIntersect_427C80(first, second image.Rectangle) bool {
-	firstStartX := first.Min.X
-	firstStartY := first.Min.Y
-	firstMaxX := first.Max.X
-	firstEndY := first.Max.Y
-	secondStartX := second.Min.X
-	secondStartY := second.Min.Y
-	secondEndY := second.Max.Y
-	secondEndX := second.Max.X
-	firstDeltaX := firstMaxX - firstStartX
-	secondReverseDX := second.Min.X - secondEndX
-	secondOriginX := second.Min.X
-	var firstMinX int
-	if firstMaxX-firstStartX >= 0 {
-		secondEndX = second.Max.X
-		firstMinX = firstStartX
-	} else {
-		firstMinX = firstMaxX
-		firstMaxX = firstStartX
+
+// sightSegmentsIntersect_427C80 treats each rectangle's Min and Max as
+// ordered segment endpoints. GAME.EXE PE32 file offset 0x027C80.
+func sightSegmentsIntersect_427C80(firstSegment, secondSegment image.Rectangle) bool {
+	firstStart, firstEnd := firstSegment.Min, firstSegment.Max
+	secondStart, secondEnd := secondSegment.Min, secondSegment.Max
+	firstDelta := firstEnd.Sub(firstStart)
+	secondReverseDelta := secondStart.Sub(secondEnd)
+	firstMinX, firstMaxX := firstStart.X, firstEnd.X
+	firstMinY, firstMaxY := firstStart.Y, firstEnd.Y
+	secondMinX, secondMaxX := secondStart.X, secondEnd.X
+	secondMinY, secondMaxY := secondStart.Y, secondEnd.Y
+	if firstDelta.X < 0 {
+		firstMinX, firstMaxX = firstMaxX, firstMinX
 	}
-	if secondReverseDX <= 0 {
-		if firstMaxX < secondStartX || secondEndX < firstMinX {
-			return false
-		}
-	} else if firstMaxX < secondEndX || secondStartX < firstMinX {
+	if firstDelta.Y < 0 {
+		firstMinY, firstMaxY = firstMaxY, firstMinY
+	}
+	if secondReverseDelta.X > 0 {
+		secondMinX, secondMaxX = secondMaxX, secondMinX
+	}
+	if secondReverseDelta.Y > 0 {
+		secondMinY, secondMaxY = secondMaxY, secondMinY
+	}
+	if firstMaxX < secondMinX || secondMaxX < firstMinX || firstMaxY < secondMinY || secondMaxY < firstMinY {
 		return false
 	}
-	firstMaxY := firstEndY
-	secondReverseDY := secondStartY - secondEndY
-	firstDeltaY := firstEndY - firstStartY
-	var firstMinY int
-	if firstEndY-firstStartY >= 0 {
-		firstMinY = firstStartY
-	} else {
-		firstMinY = firstEndY
-		firstMaxY = firstStartY
-	}
-	if secondReverseDY <= 0 {
-		if firstMaxY < secondStartY || secondEndY < firstMinY {
-			return false
-		}
-	} else {
-		if firstMaxY < secondEndY {
-			return false
-		}
-		if secondStartY < firstMinY {
-			return false
-		}
-	}
-	relativeStartX := firstStartX - secondOriginX
-	relativeStartY := firstStartY - secondStartY
-	firstCrossProduct := secondReverseDY*(firstStartX-secondOriginX) - secondReverseDX*(firstStartY-secondStartY)
-	determinant := secondReverseDX*firstDeltaY - firstDeltaX*secondReverseDY
-	if determinant <= 0 {
-		if firstCrossProduct > 0 || firstCrossProduct < determinant {
-			return false
-		}
-	} else {
-		if firstCrossProduct < 0 {
-			return false
-		}
-		if firstCrossProduct > determinant {
-			return false
-		}
-	}
-	secondCrossProduct := firstDeltaX*relativeStartY - firstDeltaY*relativeStartX
-	if determinant <= 0 {
-		if secondCrossProduct <= 0 && secondCrossProduct >= determinant {
-			return true
-		}
-		return false
-	}
-	if secondCrossProduct < 0 {
-		return false
-	}
-	if secondCrossProduct > determinant {
-		return false
-	}
-	return true
+
+	relativeStart := firstStart.Sub(secondStart)
+	determinant := secondReverseDelta.X*firstDelta.Y - firstDelta.X*secondReverseDelta.Y
+	firstCrossProduct := secondReverseDelta.Y*relativeStart.X - secondReverseDelta.X*relativeStart.Y
+	secondCrossProduct := firstDelta.X*relativeStart.Y - firstDelta.Y*relativeStart.X
+	lowerBound, upperBound := min(0, determinant), max(0, determinant)
+	return firstCrossProduct >= lowerBound && firstCrossProduct <= upperBound &&
+		secondCrossProduct >= lowerBound && secondCrossProduct <= upperBound
 }
 
 func (c *clientSight) SightMaskPolygon_496150() []image.Point {

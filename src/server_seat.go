@@ -72,15 +72,15 @@ func (c *Client) DrawableInSight_4984B0(dr *client.Drawable) bool {
 	panic("unreachable")
 }
 
-func (c *Client) FindSightCrossings_498C20(start *ntype.Point32, end *ntype.Point32, enabled int32) int32 {
+func (c *Client) FindSightCrossings_498C20(segmentStart, segmentEnd *ntype.Point32, enabled int32) int32 {
 	panic("unreachable")
 }
 
-func (c *Client) SightCrossingAt_499290(index int) ntype.Point32 {
+func (c *Client) SightCrossingAt_499290(crossingIndex int) ntype.Point32 {
 	panic("unreachable")
 }
 
-func (c *Client) SightContainsPoint_4992B0(x int, y int) int {
+func (c *Client) SightContainsPoint_4992B0(screenX, screenY int) int {
 	panic("unreachable")
 }
 

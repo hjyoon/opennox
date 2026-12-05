@@ -150,28 +150,28 @@ func nox_xxx_client_4984B0_drawable(dr *nox_drawable) int32 {
 }
 
 //export sub_4992B0
-func sub_4992B0(pointX, pointY int32) int32 {
-	return int32(GetClient().Cli().Sight.SightContainsPoint_4992B0(int(pointX), int(pointY)))
+func sub_4992B0(screenX, screenY int32) int32 {
+	return int32(GetClient().Cli().Sight.SightContainsPoint_4992B0(int(screenX), int(screenY)))
 }
 
 //export sub_498C20
-func sub_498C20(start, end *C.nox_point, enabled int32) int32 {
-	var startPoint, endPoint *image.Point
-	if start != nil {
-		point := (*ntype.Point32)(unsafe.Pointer(start)).Point()
-		startPoint = &point
+func sub_498C20(segmentStart, segmentEnd *C.nox_point, enabled int32) int32 {
+	var screenStart, screenEnd *image.Point
+	if segmentStart != nil {
+		point := (*ntype.Point32)(unsafe.Pointer(segmentStart)).Point()
+		screenStart = &point
 	}
-	if end != nil {
-		point := (*ntype.Point32)(unsafe.Pointer(end)).Point()
-		endPoint = &point
+	if segmentEnd != nil {
+		point := (*ntype.Point32)(unsafe.Pointer(segmentEnd)).Point()
+		screenEnd = &point
 	}
-	return GetClient().Cli().Sight.FindSightCrossings_498C20(startPoint, endPoint, enabled)
+	return GetClient().Cli().Sight.FindSightCrossings_498C20(screenStart, screenEnd, enabled)
 }
 
 //export sub_499290
 func sub_499290(crossingIndex int32) C.nox_point {
-	point := GetClient().Cli().Sight.SightCrossingAt_499290(int(crossingIndex))
-	return C.nox_point{x: C.int(point.X), y: C.int(point.Y)}
+	screenCrossing := GetClient().Cli().Sight.SightCrossingAt_499290(int(crossingIndex))
+	return C.nox_point{x: C.int(screenCrossing.X), y: C.int(screenCrossing.Y)}
 }
 
 //export nox_xxx_updateSpritePosition_49AA90

@@ -3,6 +3,7 @@ package client
 import (
 	"image"
 	"log/slog"
+	"slices"
 	"testing"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -10,6 +11,30 @@ import (
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
+
+func TestSightAxisAlignedCrossingsMatchGAMEEXE_498C20(t *testing.T) {
+	sight := new(clientSight)
+	for _, vertex := range []image.Point{image.Pt(8, 8), image.Pt(44, 8), image.Pt(44, 44), image.Pt(8, 44)} {
+		sight.addSightPoint(vertex, 0, sightKindWall)
+	}
+	for _, tc := range []struct {
+		name       string
+		start, end image.Point
+		crossings  []image.Point
+	}{
+		{"horizontal along top", image.Pt(8, 8), image.Pt(44, 8), []image.Point{image.Pt(8, 8), image.Pt(44, 8)}},
+		{"horizontal along top reversed", image.Pt(44, 8), image.Pt(8, 8), nil},
+		{"vertical descending", image.Pt(25, -12), image.Pt(25, 64), []image.Point{image.Pt(25, 8), image.Pt(25, 44)}},
+		{"vertical ascending", image.Pt(25, 64), image.Pt(25, -12), []image.Point{image.Pt(25, 44), image.Pt(25, 8)}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			count := int(sight.FindSightCrossings_498C20(&tc.start, &tc.end, 1))
+			if got := sight.sightCrossings_6FC438[:count]; !slices.Equal(got, tc.crossings) {
+				t.Fatalf("crossings = %v, want %v", got, tc.crossings)
+			}
+		})
+	}
+}
 
 func TestSightSoftEdgeAcrossDirections(t *testing.T) {
 	// GAME.EXE 498B50 steps by one signed pixel on the minor axis.

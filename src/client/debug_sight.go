@@ -42,28 +42,28 @@ func (c *Client) DrawDebugSight(vp *noxrender.Viewport) {
 	c.drawDebugSightObjs(vp)
 }
 
-func (c *Client) drawDebugSightObjs(vp *noxrender.Viewport) {
+func (c *Client) drawDebugSightObjs(viewport *noxrender.Viewport) {
 	draw := c.r.Data()
 	draw.SetAlpha(255)
 	draw.SetAlphaEnabled(false)
-	for _, ss := range c.Sight.getSightObjs() {
-		pos1, pos2 := c.Sight.sightSpanEndpoints(vp, ss)
-		cl := noxcolor.RGB5551Color(255, 0, 0)
-		switch ss.Kind {
+	for _, span := range c.Sight.getSightObjs() {
+		worldStart, worldEnd := c.Sight.projectSightSpan(viewport, span)
+		edgeColor := noxcolor.RGB5551Color(255, 0, 0)
+		switch span.Kind {
 		case sightKindWall:
-			cl = noxcolor.RGB5551Color(0, 255, 0)
-		case sightKindDrCircle:
-			cl = noxcolor.RGB5551Color(0, 0, 255)
-		case sightKindDrDoor:
-			cl = noxcolor.RGB5551Color(255, 0, 255)
-		case sightKindDrBox1, sightKindDrBox2, sightKindDrBox3, sightKindDrBox4, sightKindDrBox5, sightKindDrBox6:
-			cl = noxcolor.RGB5551Color(0, 255, 255)
+			edgeColor = noxcolor.RGB5551Color(0, 255, 0)
+		case sightKindCircle:
+			edgeColor = noxcolor.RGB5551Color(0, 0, 255)
+		case sightKindDoor:
+			edgeColor = noxcolor.RGB5551Color(255, 0, 255)
+		case sightKindBoxNorthWest, sightKindBoxNorthEast, sightKindBoxSouthWest, sightKindBoxSouthEast, sightKindBoxNorthSouth, sightKindBoxWestEast:
+			edgeColor = noxcolor.RGB5551Color(0, 255, 255)
 		case sightKindSoftEdge:
-			cl = noxcolor.RGB5551Color(255, 255, 255)
+			edgeColor = noxcolor.RGB5551Color(255, 255, 255)
 		}
-		sp1 := vp.ToScreenPos(pos1.Point())
-		sp2 := vp.ToScreenPos(pos2.Point())
-		c.r.DrawLine(sp1, sp2, cl)
+		screenStart := viewport.ToScreenPos(worldStart.Point())
+		screenEnd := viewport.ToScreenPos(worldEnd.Point())
+		c.r.DrawLine(screenStart, screenEnd, edgeColor)
 	}
 }
 

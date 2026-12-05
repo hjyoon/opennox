@@ -851,7 +851,7 @@ var noxMemmap = []struct {
 	{0x5D4594, 1203840, 4, "dword_5d4594_1203840"},                 // 0x6FA414
 	{0x5D4594, 1203860, 4, "nox_alloc_friendList_1203860"},         // 0x6FA428
 	{0x5D4594, 1203864, 4, "clientFriendHead_6FA42C"},                 // 0x6FA42C
-	{0x5D4594, 1217448, 4, "dword_5d4594_1217448"},                 // 0x6FD93C
+	{0x5D4594, 1217448, 4, "sightViewCenterY_6FD93C"},              // 0x6FD93C
 	{0x5D4594, 1217452, 4, "sightCrossingCount_6FD940"},            // 0x6FD940
 	{0x5D4594, 1217456, 4, "visibleSightSpans_6FD944"},             // 0x6FD944
 	{0x5D4594, 1217460, 4, "visibleSightSpanCount_6FD948"},         // 0x6FD948

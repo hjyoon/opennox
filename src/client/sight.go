@@ -70,13 +70,15 @@ type WallChecker interface {
 	DefByInd(i int) *server.WallDef
 }
 
-func (c *Client) BuildSightPolygon_496150(vp *noxrender.Viewport) {
-	c.Sight.sightReset(vp)
-	c.Sight.addViewportSightBounds_498030(vp)
-	c.collectDrawableOccluders_497260(vp)
-	c.Sight.collectSightWalls_496150(vp, &c.Server.Walls, c.Server.WallDirectionAt_57B500, c.AppendDepthSortedWall)
+// BuildSightPolygon_496150 resolves the occluders and emits the screen
+// polygon. GAME.EXE starts this pass at PE32 file offset 0x096150.
+func (c *Client) BuildSightPolygon_496150(viewport *noxrender.Viewport) {
+	c.Sight.sightReset(viewport)
+	c.Sight.addViewportSightBounds_498030(viewport)
+	c.collectDrawableOccluders_497260(viewport)
+	c.Sight.collectSightWalls_496150(viewport, &c.Server.Walls, c.Server.WallDirectionAt_57B500, c.AppendDepthSortedWall)
 	c.Sight.resolvePendingSightSpans_498110()
-	c.Sight.emitSightPolygon_496150(vp, &c.Server.Walls, func() {
+	c.Sight.emitSightPolygon_496150(viewport, &c.Server.Walls, func() {
 		if c.Debug.ShowSight {
 			c.DebugSightAdd()
 		}
@@ -126,38 +128,42 @@ func (c *Client) drawSoftSightEdge_498B50(edgeColor color.Color, edgeStart, edge
 	}
 }
 
-func (c *Client) collectDrawableOccluders_497260(vp *noxrender.Viewport) {
-	for dr := c.Objs.FirstSightOccluder_45A030(); dr != nil; dr = dr.NextSightOccluder {
-		dr.OnVisibleSightBoundary = 0
-		if dr.HasEnchant(server.ENCHANT_INVISIBLE) {
+// collectDrawableOccluders_497260 clears the boundary flag and queues visible
+// occluder shapes. GAME.EXE PE32 file offset 0x097260.
+func (c *Client) collectDrawableOccluders_497260(viewport *noxrender.Viewport) {
+	for drawable := c.Objs.FirstSightOccluder_45A030(); drawable != nil; drawable = drawable.NextSightOccluder {
+		drawable.OnVisibleSightBoundary = 0
+		if drawable.HasEnchant(server.ENCHANT_INVISIBLE) {
 			continue
 		}
-		pos := types.Point2f(dr.Pos())
-		if !dr.Class().Has(object.ClassDoor) {
-			switch dr.Shape.Kind {
+		worldPosition := types.Point2f(drawable.Pos())
+		if !drawable.Class().Has(object.ClassDoor) {
+			switch drawable.Shape.Kind {
 			case server.ShapeKindCircle:
-				if (pos.X-dr.Shape.Circle.R) < float32(vp.World.Min.X+vp.Size.X) && (pos.X+dr.Shape.Circle.R) > float32(vp.World.Min.X) {
-					if (pos.Y-dr.Shape.Circle.R) < float32(vp.World.Min.Y+vp.Size.Y) && (pos.Y+dr.Shape.Circle.R) > float32(vp.World.Min.Y) {
-						c.Sight.addCircleOccluder_497650(dr)
+				if (worldPosition.X-drawable.Shape.Circle.R) < float32(viewport.World.Min.X+viewport.Size.X) && (worldPosition.X+drawable.Shape.Circle.R) > float32(viewport.World.Min.X) {
+					if (worldPosition.Y-drawable.Shape.Circle.R) < float32(viewport.World.Min.Y+viewport.Size.Y) && (worldPosition.Y+drawable.Shape.Circle.R) > float32(viewport.World.Min.Y) {
+						c.Sight.addCircleOccluder_497650(drawable)
 					}
 				}
 			case server.ShapeKindBox:
-				if (pos.X+dr.Shape.Box.LeftBottom2) < float32(vp.World.Min.X+vp.Size.X) && (pos.X+dr.Shape.Box.RightTop) > float32(vp.World.Min.X) {
-					if (pos.Y+dr.Shape.Box.LeftBottom) < float32(vp.World.Min.Y+vp.Size.Y) && (pos.Y+dr.Shape.Box.RightTop2) > float32(vp.World.Min.Y) {
-						c.Sight.addBoxOccluder_4977C0(dr)
+				if (worldPosition.X+drawable.Shape.Box.LeftBottom2) < float32(viewport.World.Min.X+viewport.Size.X) && (worldPosition.X+drawable.Shape.Box.RightTop) > float32(viewport.World.Min.X) {
+					if (worldPosition.Y+drawable.Shape.Box.LeftBottom) < float32(viewport.World.Min.Y+viewport.Size.Y) && (worldPosition.Y+drawable.Shape.Box.RightTop2) > float32(viewport.World.Min.Y) {
+						c.Sight.addBoxOccluder_4977C0(drawable)
 					}
 				}
 			}
 		} else {
-			if (pos.X-32) < float32(vp.World.Min.X+vp.Size.X) && (pos.X+32) > float32(vp.World.Min.X) {
-				if (pos.Y-32) < float32(vp.World.Min.Y+vp.Size.Y) && (pos.Y+32) > float32(vp.World.Min.Y) {
-					c.Sight.addDoorOccluder_4974B0(dr)
+			if (worldPosition.X-32) < float32(viewport.World.Min.X+viewport.Size.X) && (worldPosition.X+32) > float32(viewport.World.Min.X) {
+				if (worldPosition.Y-32) < float32(viewport.World.Min.Y+viewport.Size.Y) && (worldPosition.Y+32) > float32(viewport.World.Min.Y) {
+					c.Sight.addDoorOccluder_4974B0(drawable)
 				}
 			}
 		}
 	}
 }
 
+// sightObjKind is the original byte at SightObject+0x38. GAME.EXE dispatches
+// the projection by kind through the PE32 jump table at file offset 0x097124.
 type sightObjKind byte
 
 const (
@@ -166,15 +172,15 @@ const (
 	sightKindViewportBottom = sightObjKind(2)
 	sightKindViewportLeft   = sightObjKind(3)
 	sightKindViewportRight  = sightObjKind(4)
-	sightKindDrDoor         = sightObjKind(6)
-	sightKindDrCircle       = sightObjKind(7)
-	sightKindDrBox1         = sightObjKind(8)
-	sightKindDrBox2         = sightObjKind(9)
-	sightKindDrBox3         = sightObjKind(10)
-	sightKindDrBox4         = sightObjKind(11)
+	sightKindDoor           = sightObjKind(6)
+	sightKindCircle         = sightObjKind(7)
+	sightKindBoxNorthWest   = sightObjKind(8)
+	sightKindBoxNorthEast   = sightObjKind(9)
+	sightKindBoxSouthWest   = sightObjKind(10)
+	sightKindBoxSouthEast   = sightObjKind(11)
 	sightKindSoftEdge       = sightObjKind(12)
-	sightKindDrBox5         = sightObjKind(13)
-	sightKindDrBox6         = sightObjKind(14)
+	sightKindBoxNorthSouth  = sightObjKind(13)
+	sightKindBoxWestEast    = sightObjKind(14)
 )
 
 // SightObject stores a wall, drawable, or viewport edge in the sight polygon.
@@ -202,22 +208,25 @@ type SightObject struct {
 	KindPaddingWord        uint16        // PE32 +0x3A.
 }
 
-func (ss *SightObject) UID() uint32 {
-	switch ss.Kind {
+// UID returns the source code recorded with each projected vertex. GAME.EXE
+// packs a wall grid position at PE32 file offset 0x096595 and reads the
+// original drawable network code at 0x096EDB.
+func (span *SightObject) UID() uint32 {
+	switch span.Kind {
 	default:
 		return 0
 	case sightKindWall:
-		return uint32(ss.WallPos.X)&0xffff + ((uint32(ss.WallPos.Y) & 0xffff) << 8)
+		return uint32(span.WallPos.X)&0xffff + ((uint32(span.WallPos.Y) & 0xffff) << 8)
 	case sightKindViewportTop, sightKindViewportBottom, sightKindViewportLeft, sightKindViewportRight:
 		return 0
-	case sightKindDrDoor, sightKindDrCircle,
-		sightKindDrBox1, sightKindDrBox2, sightKindDrBox3, sightKindDrBox4, sightKindDrBox5, sightKindDrBox6:
-		return ss.Drawable.NetCode32
+	case sightKindDoor, sightKindCircle,
+		sightKindBoxNorthWest, sightKindBoxNorthEast, sightKindBoxSouthWest, sightKindBoxSouthEast, sightKindBoxNorthSouth, sightKindBoxWestEast:
+		return span.Drawable.NetCode32
 	}
 }
 
 type clientSight struct {
-	sightViewCenter_6FD938       image.Point
+	sightViewCenter_6FD938       image.Point    // PE32 X/Y DWORDs set at file offsets 0x0961F2 and 0x096209.
 	visibleSightSpans_6FD944     []*SightObject // PE32 pointer to the span array, read at file offset 0x098237.
 	visibleSightSpanCount_6FD948 int            // PE32 DWORD, incremented at file offset 0x098265.
 
@@ -228,26 +237,28 @@ type clientSight struct {
 
 	sightAngleBySlope_7173EC [sightSlopeTableSize]sightAngle // PE32 signed words, loaded at file offset 0x0CA91E.
 
-	sightPointCount_6FD94C     int                         // PE32 DWORD, read at 004992B3.
-	sightPoints_6FA438         [sightPointsMax]image.Point // PE32 8 bytes per screen-space vertex, read at 004992DE.
-	sightPointSourceIDs_6FC938 [sightPointsMax]uint32
-	sightPointKinds_6FC538     [sightPointsMax]sightObjKind
+	sightPointCount_6FD94C     int                          // PE32 DWORD, read at 004992B3.
+	sightPoints_6FA438         [sightPointsMax]image.Point  // PE32 8 bytes per screen-space vertex, read at 004992DE.
+	sightPointSourceIDs_6FC938 [sightPointsMax]uint32       // PE32 DWORDs written at file offset 0x096F7A.
+	sightPointKinds_6FC538     [sightPointsMax]sightObjKind // PE32 outgoing edge kind bytes written at file offset 0x096F84.
 
 	sightCrossings_6FC438     [sightCrossingsMax]image.Point // PE32 8 bytes per result, read at 00499294.
 	sightCrossingCount_6FD940 int                            // PE32 DWORD, cleared at 00498C4C.
 }
 
-func (c *clientSight) addSightPoint(p image.Point, id uint32, kind sightObjKind) {
-	ind := c.sightPointCount_6FD94C
-	c.sightPoints_6FA438[ind] = p
-	c.sightPointSourceIDs_6FC938[ind] = id
-	c.sightPointKinds_6FC538[ind] = kind
+// appendSightVertex writes the parallel vertex, source and outgoing-edge
+// kind arrays. GAME.EXE PE32 file offsets 0x096F64, 0x096F7A and 0x096F84.
+func (c *clientSight) appendSightVertex(screenVertex image.Point, sourceID uint32, kind sightObjKind) {
+	vertexIndex := c.sightPointCount_6FD94C
+	c.sightPoints_6FA438[vertexIndex] = screenVertex
+	c.sightPointSourceIDs_6FC938[vertexIndex] = sourceID
+	c.sightPointKinds_6FC538[vertexIndex] = kind
 	c.sightPointCount_6FD94C++
 }
 
-func (c *clientSight) addSightLine(p1, p2 image.Point, id uint32, kind sightObjKind) {
-	c.addSightPoint(p1, id, kind)
-	c.addSightPoint(p2, id, kind)
+func (c *clientSight) appendSightSegment(screenStart, screenEnd image.Point, sourceID uint32, kind sightObjKind) {
+	c.appendSightVertex(screenStart, sourceID, kind)
+	c.appendSightVertex(screenEnd, sourceID, kind)
 }
 
 func (c *clientSight) GetSightPoints() []image.Point {
@@ -318,70 +329,79 @@ func (c *clientSight) sightReset(vp *noxrender.Viewport) {
 	c.sightViewCenter_6FD938.Y = vp.World.Min.Y + vp.Size.Y/2 + vp.CameraShakeY
 }
 
-func (c *clientSight) collectSightWalls_496150(vp *noxrender.Viewport, walls WallChecker, checkDoor func(pos image.Point, flags byte) int8, addWall func(w *server.Wall)) {
-	viewX := int32(vp.World.Min.X)
-	viewY := int32(vp.World.Min.Y)
-	viewWidth := int32(vp.Size.X)
-	firstGridX := viewX / common.GridStep
-	firstGridY := viewY / common.GridStep
-	visibleGridWidth := (viewWidth+viewX)/common.GridStep - viewX/common.GridStep
-	visibleGridHeight := (vp.Size.Y+int(viewY))/common.GridStep - int(viewY/common.GridStep)
+// sightWallSegmentMasksOffset_5AE7E4 locates the per-orientation byte mask.
+// GAME.EXE reads the table at PE32 file offset 0x096375.
+const sightWallSegmentMasksOffset_5AE7E4 = 0x5AE7E4 - 0x587000
+
+// collectSightWalls_496150 visits one parity of wall cells on each row.
+// GAME.EXE PE32 file offsets 0x096224 through 0x0963FE.
+func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, walls WallChecker, wallDirection func(pos image.Point, flags byte) int8, queueWall func(w *server.Wall)) {
+	worldLeft := int32(viewport.World.Min.X)
+	worldTop := int32(viewport.World.Min.Y)
+	viewWidth := int32(viewport.Size.X)
+	firstGridX := worldLeft / common.GridStep
+	firstGridY := worldTop / common.GridStep
+	visibleGridWidth := (viewWidth+worldLeft)/common.GridStep - worldLeft/common.GridStep
+	visibleGridHeight := (viewport.Size.Y+int(worldTop))/common.GridStep - int(worldTop/common.GridStep)
 	if visibleGridHeight < 0 {
 		return
 	}
-	for yi := 0; yi < visibleGridHeight+1; yi++ {
-		gy := int(firstGridY) + yi
-		wallY := int32(common.GridStep * gy)
-		rowParity := (int32(uint8(int8(gy))) + int32(uint8(int8(firstGridX)))) & 1
+	for rowOffset := 0; rowOffset < visibleGridHeight+1; rowOffset++ {
+		gridY := int(firstGridY) + rowOffset
+		wallY := int32(common.GridStep * gridY)
+		rowParity := (int32(uint8(int8(gridY))) + int32(uint8(int8(firstGridX)))) & 1
 		if rowParity > visibleGridWidth {
 			continue
 		}
-		for xi := 0; xi < int(visibleGridWidth-rowParity+2)/2; xi++ {
-			gx := int(rowParity + firstGridX + 2*int32(xi))
-			wallX := int32(common.GridStep * gx)
-			wl := walls.GetWallAtGrid(image.Pt(gx, gy))
-			if wl == nil {
+		for cellIndex := 0; cellIndex < int(visibleGridWidth-rowParity+2)/2; cellIndex++ {
+			gridX := int(rowParity + firstGridX + 2*int32(cellIndex))
+			wallX := int32(common.GridStep * gridX)
+			cell := walls.GetWallAtGrid(image.Pt(gridX, gridY))
+			if cell == nil {
 				continue
 			}
-			wallOrientation := checkDoor(image.Pt(gx, gy), server.WallDirectionIncludeWindows)
+			wallOrientation := wallDirection(image.Pt(gridX, gridY), server.WallDirectionIncludeWindows)
 			if wallOrientation == -1 {
 				continue
 			}
-			def := walls.DefByInd(int(wl.TileIndex))
-			if def.Flags&server.WallDefBlocksSight == 0 {
-				wl.WallFlags |= server.WallFlagDrawThisPass
-				if int(wl.GridY)*common.GridStep <= c.sightViewCenter_6FD938.Y {
-					wl.WallFlags &^= wall.FlagFront
+			definition := walls.DefByInd(int(cell.TileIndex))
+			if definition.Flags&server.WallDefBlocksSight == 0 {
+				cell.WallFlags |= server.WallFlagDrawThisPass
+				if int(cell.GridY)*common.GridStep <= c.sightViewCenter_6FD938.Y {
+					cell.WallFlags &^= wall.FlagFront
 				} else {
-					wl.WallFlags |= wall.FlagFront
+					cell.WallFlags |= wall.FlagFront
 				}
-				if def.Flags&4 != 0 {
-					addWall(wl)
+				if definition.Flags&server.WallDefOmitFromRenderQueue != 0 {
+					queueWall(cell)
 				}
 			} else {
-				if wl.WallFlags.Has(wall.FlagWindow) {
-					if (int32(c.sightViewCenter_6FD938.X)-wallX-11)*(int32(c.sightViewCenter_6FD938.X)-wallX-11)+(int32(c.sightViewCenter_6FD938.Y)-wallY-11)*(int32(c.sightViewCenter_6FD938.Y)-wallY-11) < 3600 {
-						wl.WallFlags |= server.WallFlagDrawThisPass
+				if cell.WallFlags.Has(wall.FlagWindow) {
+					const windowSightRadius = 60
+					deltaX := int32(c.sightViewCenter_6FD938.X) - wallX - common.GridStep/2
+					deltaY := int32(c.sightViewCenter_6FD938.Y) - wallY - common.GridStep/2
+					if deltaX*deltaX+deltaY*deltaY < windowSightRadius*windowSightRadius {
+						cell.WallFlags |= server.WallFlagDrawThisPass
 						continue
 					}
 				}
 				if wallOrientation == 0 {
-					c.addWallOccluder_497C40(gx, gy, 9)
+					c.addWallOccluder_497C40(gridX, gridY, 9)
 				} else if wallOrientation == 1 {
-					c.addWallOccluder_497C40(gx, gy, 6)
+					c.addWallOccluder_497C40(gridX, gridY, 6)
 				} else {
-					wallSegmentMask := memmap.Uint8(0x587000, uintptr(wallOrientation)+161764)
+					wallSegmentMask := memmap.Uint8(0x587000, sightWallSegmentMasksOffset_5AE7E4+uintptr(wallOrientation))
 					if wallSegmentMask&2 != 0 {
-						c.addWallOccluder_497C40(gx, gy, 2)
+						c.addWallOccluder_497C40(gridX, gridY, 2)
 					}
 					if wallSegmentMask&1 != 0 {
-						c.addWallOccluder_497C40(gx, gy, 1)
+						c.addWallOccluder_497C40(gridX, gridY, 1)
 					}
 					if wallSegmentMask&8 != 0 {
-						c.addWallOccluder_497C40(gx, gy, 8)
+						c.addWallOccluder_497C40(gridX, gridY, 8)
 					}
 					if wallSegmentMask&4 != 0 {
-						c.addWallOccluder_497C40(gx, gy, 4)
+						c.addWallOccluder_497C40(gridX, gridY, 4)
 					}
 				}
 			}
@@ -389,268 +409,177 @@ func (c *clientSight) collectSightWalls_496150(vp *noxrender.Viewport, walls Wal
 	}
 }
 
-func (c *clientSight) sightSpanEndpoints(vp *noxrender.Viewport, ss *SightObject) (startPoint, endPoint types.Pointf) {
-	var viewRay types.Rectf
-	viewRay.Min.X = float32(c.sightViewCenter_6FD938.X)
-	viewRay.Min.Y = float32(c.sightViewCenter_6FD938.Y)
-	switch ss.Kind {
-	default:
-		return
+// projectSightSpan returns the world-space endpoints of a resolved span.
+// GAME.EXE projects walls at PE32 file offset 0x096450, viewport edges at
+// 0x0965A4 through 0x096861, and drawable shapes at 0x09693B through 0x096ED8.
+func (c *clientSight) projectSightSpan(viewport *noxrender.Viewport, span *SightObject) (worldStart, worldEnd types.Pointf) {
+	viewCenter := c.sightViewCenter_6FD938
+	switch span.Kind {
 	case sightKindWall:
-		startAngle := ss.StartAngle.ConvA()
-		endAngle := ss.EndAngle.ConvA()
-
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(startAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(startAngle))
-		startPoint = intersectSightRayWithWall_4CA960(ss.WallPos, ss.WallSegmentMask, viewRay)
-
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(endAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(endAngle))
-		endPoint = intersectSightRayWithWall_4CA960(ss.WallPos, ss.WallSegmentMask, viewRay)
-
-		return startPoint, endPoint
+		worldStart = intersectSightRayWithWall_4CA960(span.WallPos, span.WallSegmentMask, sightRayAtAngle(viewCenter, span.StartAngle))
+		worldEnd = intersectSightRayWithWall_4CA960(span.WallPos, span.WallSegmentMask, sightRayAtAngle(viewCenter, span.EndAngle))
 	case sightKindViewportTop:
-		startPoint.X = float32(c.sightViewCenter_6FD938.X + fixedTangent_414C50(ss.StartAngle.ConvA()-sightTrigThreeQuarterTurn)*(vp.Size.Y/2)/4096)
-		startPoint.Y = float32(vp.World.Min.Y)
-		endPoint.X = float32(c.sightViewCenter_6FD938.X + fixedTangent_414C50(ss.EndAngle.ConvA()-sightTrigThreeQuarterTurn)*(vp.Size.Y/2)/4096)
-		endPoint.Y = float32(vp.World.Min.Y)
-		return startPoint, endPoint
+		halfHeight := viewport.Size.Y / 2
+		edgeY := float32(viewport.World.Min.Y)
+		worldStart.X = float32(viewCenter.X + fixedTangent_414C50(span.StartAngle.ConvA()-sightTrigThreeQuarterTurn)*halfHeight/4096)
+		worldEnd.X = float32(viewCenter.X + fixedTangent_414C50(span.EndAngle.ConvA()-sightTrigThreeQuarterTurn)*halfHeight/4096)
+		worldStart.Y, worldEnd.Y = edgeY, edgeY
 	case sightKindViewportBottom:
-		startPoint.X = float32(c.sightViewCenter_6FD938.X - fixedTangent_414C50(ss.StartAngle.ConvA()-sightTrigQuarterTurn)*(vp.Size.Y/2)/4096)
-		startPoint.Y = float32(vp.World.Min.Y + vp.Size.Y - 1)
-		endPoint.X = float32(c.sightViewCenter_6FD938.X - fixedTangent_414C50(ss.EndAngle.ConvA()-sightTrigQuarterTurn)*(vp.Size.Y/2)/4096)
-		endPoint.Y = float32(vp.World.Min.Y + vp.Size.Y - 1)
-		return startPoint, endPoint
+		halfHeight := viewport.Size.Y / 2
+		edgeY := float32(viewport.World.Min.Y + viewport.Size.Y - 1)
+		worldStart.X = float32(viewCenter.X - fixedTangent_414C50(span.StartAngle.ConvA()-sightTrigQuarterTurn)*halfHeight/4096)
+		worldEnd.X = float32(viewCenter.X - fixedTangent_414C50(span.EndAngle.ConvA()-sightTrigQuarterTurn)*halfHeight/4096)
+		worldStart.Y, worldEnd.Y = edgeY, edgeY
 	case sightKindViewportLeft:
-		startPoint.X = float32(vp.World.Min.X)
-		startPoint.Y = float32(c.sightViewCenter_6FD938.Y - fixedTangent_414C50(ss.StartAngle.ConvA()-sightTrigHalfTurn)*(vp.Size.X/2)/4096)
-		endPoint.X = float32(vp.World.Min.X)
-		endPoint.Y = float32(c.sightViewCenter_6FD938.Y - fixedTangent_414C50(ss.EndAngle.ConvA()-sightTrigHalfTurn)*(vp.Size.X/2)/4096)
-		return startPoint, endPoint
+		halfWidth := viewport.Size.X / 2
+		edgeX := float32(viewport.World.Min.X)
+		worldStart.X, worldEnd.X = edgeX, edgeX
+		worldStart.Y = float32(viewCenter.Y - fixedTangent_414C50(span.StartAngle.ConvA()-sightTrigHalfTurn)*halfWidth/4096)
+		worldEnd.Y = float32(viewCenter.Y - fixedTangent_414C50(span.EndAngle.ConvA()-sightTrigHalfTurn)*halfWidth/4096)
 	case sightKindViewportRight:
-		startPoint.X = float32(vp.Size.X + vp.World.Min.X - 1)
-		startPoint.Y = float32(c.sightViewCenter_6FD938.Y + fixedTangent_414C50(ss.StartAngle.ConvA()-0)*(vp.Size.X/2)/4096)
-		endPoint.X = float32(vp.World.Min.X + vp.Size.X - 1)
-		endPoint.Y = float32(c.sightViewCenter_6FD938.Y + fixedTangent_414C50(ss.EndAngle.ConvA()-0)*(vp.Size.X/2)/4096)
-		return startPoint, endPoint
-	case sightKindDrDoor:
-		dr := ss.Drawable
-		var rect types.Rectf
-		rect.Min.X = float32(float64(dr.PosVec.X))
-		rect.Min.Y = float32(float64(dr.PosVec.Y))
-		rect.Max.X = float32(float64(dr.PosVec.X + int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))))
-		rect.Max.Y = float32(float64(dr.PosVec.Y + int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))))
-		startAngle := ss.StartAngle.ConvA()
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(startAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(startAngle))
-		var ok bool
-		startPoint, ok = server.IntersectLines(viewRay, rect)
-		if !ok {
-			startPoint = rect.Min
-		}
-		endAngle := ss.EndAngle.ConvA()
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(endAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(endAngle))
-		endPoint, ok = server.IntersectLines(viewRay, rect)
-		if !ok {
-			endPoint = rect.Max
-		}
-		return startPoint, endPoint
-	case sightKindDrCircle:
-		dr := ss.Drawable
-		dx := dr.PosVec.X - c.sightViewCenter_6FD938.X
-		dy := dr.PosVec.Y - c.sightViewCenter_6FD938.Y
-		// Might be wrong, but looks like it works by increasing the width of the shadow depending on the distance.
-		// So if we are further in X coord, shadow size on Y will grow longer by exactly that amount,
-		// Shadow width will be mush longer when we need, but that might be intentional, since we will then check for intersection.
-		dx, dy = dy, dx
-		// We then swap some of the signs to rotate the shadow front by 90 deg.
-		var rect types.Rectf
-		rect.Min.X = float32(dr.PosVec.X + dx)
-		rect.Min.Y = float32(dr.PosVec.Y - dy)
-		rect.Max.X = float32(dr.PosVec.X - dx)
-		rect.Max.Y = float32(dr.PosVec.Y + dy)
-		// Intersect with the left and right view lines.
-		startAngle := ss.StartAngle.ConvA()
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(startAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(startAngle))
-		var ok bool
-		startPoint, ok = server.IntersectLines(viewRay, rect)
-		if !ok {
-			startPoint = rect.Min
-		}
-		endAngle := ss.EndAngle.ConvA()
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(endAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(endAngle))
-		endPoint, ok = server.IntersectLines(viewRay, rect)
-		if !ok {
-			endPoint = rect.Max
-		}
-		return startPoint, endPoint
-	case sightKindDrBox1, sightKindDrBox2, sightKindDrBox3, sightKindDrBox4, sightKindDrBox5, sightKindDrBox6:
-		dr := ss.Drawable
-		var rect types.Rectf
-		switch ss.Kind {
-		case sightKindDrBox1:
-			rect.Min.X = float32(dr.PosVec.X) + dr.Shape.Box.LeftTop
-			rect.Min.Y = float32(dr.PosVec.Y) + dr.Shape.Box.LeftBottom
-			rect.Max.X = float32(dr.PosVec.X) + dr.Shape.Box.LeftBottom2
-			rect.Max.Y = float32(dr.PosVec.Y) + dr.Shape.Box.LeftTop2
-		case sightKindDrBox2:
-			rect.Min.X = float32(dr.PosVec.X) + dr.Shape.Box.LeftTop
-			rect.Min.Y = float32(dr.PosVec.Y) + dr.Shape.Box.LeftBottom
-			rect.Max.X = float32(dr.PosVec.X) + dr.Shape.Box.RightTop
-			rect.Max.Y = float32(dr.PosVec.Y) + dr.Shape.Box.RightBottom
-		case sightKindDrBox3:
-			rect.Min.X = float32(dr.PosVec.X) + dr.Shape.Box.RightBottom2
-			rect.Min.Y = float32(dr.PosVec.Y) + dr.Shape.Box.RightTop2
-			rect.Max.X = float32(dr.PosVec.X) + dr.Shape.Box.LeftBottom2
-			rect.Max.Y = float32(dr.PosVec.Y) + dr.Shape.Box.LeftTop2
-		case sightKindDrBox4:
-			rect.Min.X = float32(dr.PosVec.X) + dr.Shape.Box.RightBottom2
-			rect.Min.Y = float32(dr.PosVec.Y) + dr.Shape.Box.RightTop2
-			rect.Max.X = float32(dr.PosVec.X) + dr.Shape.Box.RightTop
-			rect.Max.Y = float32(dr.PosVec.Y) + dr.Shape.Box.RightBottom
-		case sightKindDrBox5:
-			rect.Min.X = float32(dr.PosVec.X) + dr.Shape.Box.LeftTop
-			rect.Min.Y = float32(dr.PosVec.Y) + dr.Shape.Box.LeftBottom
-			rect.Max.X = float32(dr.PosVec.X) + dr.Shape.Box.RightBottom2
-			rect.Max.Y = float32(dr.PosVec.Y) + dr.Shape.Box.RightTop2
-		case sightKindDrBox6:
-			rect.Min.X = float32(dr.PosVec.X) + dr.Shape.Box.LeftBottom2
-			rect.Min.Y = float32(dr.PosVec.Y) + dr.Shape.Box.LeftTop2
-			rect.Max.X = float32(dr.PosVec.X) + dr.Shape.Box.RightTop
-			rect.Max.Y = float32(dr.PosVec.Y) + dr.Shape.Box.RightBottom
-		}
-		startAngle := ss.StartAngle.ConvA()
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(startAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(startAngle))
-		var ok bool
-		startPoint, ok = server.IntersectLines(viewRay, rect)
-		if !ok {
-			startPoint = rect.Min
-		}
-		endAngle := ss.EndAngle.ConvA()
-		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(endAngle))
-		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(endAngle))
-		endPoint, ok = server.IntersectLines(viewRay, rect)
-		if !ok {
-			endPoint = rect.Max
-		}
-		return startPoint, endPoint
+		halfWidth := viewport.Size.X / 2
+		edgeX := float32(viewport.World.Min.X + viewport.Size.X - 1)
+		worldStart.X, worldEnd.X = edgeX, edgeX
+		worldStart.Y = float32(viewCenter.Y + fixedTangent_414C50(span.StartAngle.ConvA())*halfWidth/4096)
+		worldEnd.Y = float32(viewCenter.Y + fixedTangent_414C50(span.EndAngle.ConvA())*halfWidth/4096)
+	case sightKindDoor:
+		door := span.Drawable
+		hinge := door.PosVec
+		directionOffset := DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(door.AngleOrIdleState)
+		tip := hinge.Add(image.Pt(int(memmap.Int32(0x587000, directionOffset)), int(memmap.Int32(0x587000, directionOffset+4))))
+		return projectSightSpanOntoSegment(viewCenter, span, types.Rectf{Min: types.Point2f(hinge), Max: types.Point2f(tip)})
+	case sightKindCircle:
+		center := span.Drawable.PosVec
+		viewOffset := center.Sub(viewCenter)
+		// GAME.EXE forms a line through the center perpendicular to the view
+		// offset. Its endpoint construction starts at PE32 file offset 0x096B14.
+		perpendicular := image.Pt(viewOffset.Y, -viewOffset.X)
+		crossSection := types.Rectf{Min: types.Point2f(center.Add(perpendicular)), Max: types.Point2f(center.Sub(perpendicular))}
+		return projectSightSpanOntoSegment(viewCenter, span, crossSection)
+	case sightKindBoxNorthWest, sightKindBoxNorthEast, sightKindBoxSouthWest, sightKindBoxSouthEast, sightKindBoxNorthSouth, sightKindBoxWestEast:
+		return projectSightSpanOntoSegment(viewCenter, span, boxSightSegment(span.Drawable, span.Kind))
+	}
+	return worldStart, worldEnd
+}
+
+// sightRayAtAngle builds the ordered view ray used by the wall and drawable
+// projection paths. GAME.EXE builds the first wall ray at PE32 file offset
+// 0x096450 and looks up its signed offsets through 0x013BD0.
+func sightRayAtAngle(viewCenter image.Point, angle sightAngle) types.Rectf {
+	trigAngle := angle.ConvA()
+	return types.Rectf{
+		Min: types.Point2f(viewCenter),
+		Max: types.Pointf{
+			X: float32(viewCenter.X + sightRayOffsetX(trigAngle)),
+			Y: float32(viewCenter.Y + sightRayOffsetY_414BD0(trigAngle)),
+		},
 	}
 }
 
-func (c *clientSight) emitSightPolygon_496150(vp *noxrender.Viewport, walls WallChecker, debug func()) {
-	if c.visibleSightSpanCount_6FD948 > 0 {
-		for i := 0; i < c.visibleSightSpanCount_6FD948; i++ {
-			ss := c.visibleSightSpans_6FD944[i]
-			startPoint, endPoint := c.sightSpanEndpoints(vp, ss)
-			switch ss.Kind {
-			case sightKindWall:
-				wl := walls.GetWallAtGrid(image.Pt(int(ss.WallPos.X), int(ss.WallPos.Y)))
-				wl.Explored = 1
-				wl.WallFlags |= server.WallFlagDrawThisPass
-				if endPoint.X < startPoint.X {
-					wl.WallFlags |= wall.FlagFront
-				}
-				wl.SightSegments |= ss.WallSegmentMask
-			case sightKindDrDoor, sightKindDrCircle,
-				sightKindDrBox1, sightKindDrBox2, sightKindDrBox3, sightKindDrBox4, sightKindDrBox5, sightKindDrBox6:
-				ss.Drawable.OnVisibleSightBoundary = 1
+// projectSightSpanOntoSegment uses the ordered segment endpoints when an
+// intersection is unavailable. GAME.EXE uses 0x497180 for the intersection.
+func projectSightSpanOntoSegment(viewCenter image.Point, span *SightObject, segment types.Rectf) (worldStart, worldEnd types.Pointf) {
+	worldStart, startIntersects := server.IntersectLines(sightRayAtAngle(viewCenter, span.StartAngle), segment)
+	if !startIntersects {
+		worldStart = segment.Min
+	}
+	worldEnd, endIntersects := server.IntersectLines(sightRayAtAngle(viewCenter, span.EndAngle), segment)
+	if !endIntersects {
+		worldEnd = segment.Max
+	}
+	return worldStart, worldEnd
+}
+
+// boxSightSegment selects an ordered side or diagonal. GAME.EXE reads the
+// eight box components at drawable +0x40 through +0x5C using the jump table
+// at PE32 file offset 0x097160.
+func boxSightSegment(drawable *Drawable, kind sightObjKind) types.Rectf {
+	origin := types.Point2f(drawable.PosVec)
+	box := &drawable.Shape.Box
+	north := origin.Add(types.Pointf{X: box.LeftTop, Y: box.LeftBottom})
+	west := origin.Add(types.Pointf{X: box.LeftBottom2, Y: box.LeftTop2})
+	east := origin.Add(types.Pointf{X: box.RightTop, Y: box.RightBottom})
+	south := origin.Add(types.Pointf{X: box.RightBottom2, Y: box.RightTop2})
+	switch kind {
+	case sightKindBoxNorthWest:
+		return types.Rectf{Min: north, Max: west}
+	case sightKindBoxNorthEast:
+		return types.Rectf{Min: north, Max: east}
+	case sightKindBoxSouthWest:
+		return types.Rectf{Min: south, Max: west}
+	case sightKindBoxSouthEast:
+		return types.Rectf{Min: south, Max: east}
+	case sightKindBoxNorthSouth:
+		return types.Rectf{Min: north, Max: south}
+	case sightKindBoxWestEast:
+		return types.Rectf{Min: west, Max: east}
+	default:
+		return types.Rectf{}
+	}
+}
+
+// emitSightPolygon_496150 marks the visible sources and emits their clipped
+// screen segments. GAME.EXE PE32 file offsets 0x096403 through 0x096FDD.
+func (c *clientSight) emitSightPolygon_496150(viewport *noxrender.Viewport, walls WallChecker, debug func()) {
+	for spanIndex := 0; spanIndex < c.visibleSightSpanCount_6FD948; spanIndex++ {
+		span := c.visibleSightSpans_6FD944[spanIndex]
+		worldStart, worldEnd := c.projectSightSpan(viewport, span)
+		switch span.Kind {
+		case sightKindWall:
+			gridPos := image.Pt(int(span.WallPos.X), int(span.WallPos.Y))
+			visibleWall := walls.GetWallAtGrid(gridPos)
+			visibleWall.Explored = 1
+			visibleWall.WallFlags |= server.WallFlagDrawThisPass
+			if worldEnd.X < worldStart.X {
+				visibleWall.WallFlags |= wall.FlagFront
 			}
-			screenStart := vp.ToScreenPos(startPoint.Point())
-			screenEnd := vp.ToScreenPos(endPoint.Point())
-			if clipLineToRect_57BA30(&screenStart, &screenEnd, vp.Screen) != 0 {
-				c.addSightLine(screenStart, screenEnd, ss.UID(), ss.Kind)
-			}
+			visibleWall.SightSegments |= span.WallSegmentMask
+		case sightKindDoor, sightKindCircle,
+			sightKindBoxNorthWest, sightKindBoxNorthEast, sightKindBoxSouthWest, sightKindBoxSouthEast, sightKindBoxNorthSouth, sightKindBoxWestEast:
+			span.Drawable.OnVisibleSightBoundary = 1
+		}
+
+		screenStart := viewport.ToScreenPos(worldStart.Point())
+		screenEnd := viewport.ToScreenPos(worldEnd.Point())
+		if clipLineToRect_57BA30(&screenStart, &screenEnd, viewport.Screen) != 0 {
+			c.appendSightSegment(screenStart, screenEnd, span.UID(), span.Kind)
 		}
 	}
+
 	debug()
 	c.sightPointCount_6FD94C--
-	previousIndex := c.sightPointCount_6FD94C - 1
-	for i := 0; i < c.sightPointCount_6FD94C; previousIndex, i = i, i+1 {
-		previousKind := c.sightPointKinds_6FC538[previousIndex]
-		var gapX, gapY int
-		if previousKind != sightKindWall {
-			currentKind := c.sightPointKinds_6FC538[i]
-			if currentKind == sightKindWall {
-				if previousKind == sightKindDrDoor || c.sightPointKinds_6FC538[i] == sightKindDrDoor {
-					previousX := c.sightPoints_6FA438[previousIndex].X
-					var gapX int
-					if c.sightPoints_6FA438[i].X-previousX >= 0 {
-						gapX = c.sightPoints_6FA438[i].X - previousX
-					} else {
-						gapX = previousX - c.sightPoints_6FA438[i].X
-					}
-					previousY := c.sightPoints_6FA438[previousIndex].Y
-					var gapY int
-					if c.sightPoints_6FA438[i].Y-previousY >= 0 {
-						gapY = c.sightPoints_6FA438[i].Y - previousY
-					} else {
-						gapY = previousY - c.sightPoints_6FA438[i].Y
-					}
-					if gapX <= 4 && gapY <= 4 {
-						continue
-					}
-				}
-				c.sightPointKinds_6FC538[previousIndex] = sightKindSoftEdge
+	c.markSoftSightEdges()
+}
+
+// markSoftSightEdges labels gaps before the mask compacts the vertices.
+// GAME.EXE PE32 file offsets 0x096FE8 through 0x097103. Equal sources of the
+// same kind keep their edge. Different kinds form a soft edge by default,
+// with the same four-pixel tolerance at a wall and door boundary.
+func (c *clientSight) markSoftSightEdges() {
+	const edgeGapTolerance = 4
+	edgeStartIndex := c.sightPointCount_6FD94C - 1
+	for edgeEndIndex := 0; edgeEndIndex < c.sightPointCount_6FD94C; edgeStartIndex, edgeEndIndex = edgeEndIndex, edgeEndIndex+1 {
+		startKind := c.sightPointKinds_6FC538[edgeStartIndex]
+		endKind := c.sightPointKinds_6FC538[edgeEndIndex]
+		if startKind == endKind {
+			if c.sightPointSourceIDs_6FC938[edgeStartIndex] == c.sightPointSourceIDs_6FC938[edgeEndIndex] {
 				continue
 			}
-			if currentKind != previousKind {
-				c.sightPointKinds_6FC538[previousIndex] = sightKindSoftEdge
-				continue
-			}
-			if c.sightPointSourceIDs_6FC938[i] == c.sightPointSourceIDs_6FC938[previousIndex] {
-				continue
-			}
-			previousX := c.sightPoints_6FA438[previousIndex].X
-			deltaX := c.sightPoints_6FA438[i].X - previousX
-			if deltaX < 0 {
-				gapX = previousX - c.sightPoints_6FA438[i].X
-			} else {
-				gapX = deltaX
-			}
-		} else {
-			if c.sightPointKinds_6FC538[i] != sightKindWall {
-				if previousKind == sightKindDrDoor || c.sightPointKinds_6FC538[i] == sightKindDrDoor {
-					previousX := c.sightPoints_6FA438[previousIndex].X
-					var gapX int
-					if c.sightPoints_6FA438[i].X-previousX >= 0 {
-						gapX = c.sightPoints_6FA438[i].X - previousX
-					} else {
-						gapX = previousX - c.sightPoints_6FA438[i].X
-					}
-					previousY := c.sightPoints_6FA438[previousIndex].Y
-					var gapY int
-					if c.sightPoints_6FA438[i].Y-previousY >= 0 {
-						gapY = c.sightPoints_6FA438[i].Y - previousY
-					} else {
-						gapY = previousY - c.sightPoints_6FA438[i].Y
-					}
-					if gapX <= 4 && gapY <= 4 {
-						continue
-					}
-				}
-				c.sightPointKinds_6FC538[previousIndex] = sightKindSoftEdge
-				continue
-			}
-			if c.sightPointSourceIDs_6FC938[previousIndex] == c.sightPointSourceIDs_6FC938[i] {
-				continue
-			}
-			if currentX, previousX := c.sightPoints_6FA438[i].X, c.sightPoints_6FA438[previousIndex].X; currentX-previousX < 0 {
-				gapX = previousX - currentX
-			} else {
-				gapX = currentX - previousX
-			}
+		} else if (startKind != sightKindWall || endKind != sightKindDoor) &&
+			(startKind != sightKindDoor || endKind != sightKindWall) {
+			c.sightPointKinds_6FC538[edgeStartIndex] = sightKindSoftEdge
+			continue
 		}
-		if currentY, previousY := c.sightPoints_6FA438[i].Y, c.sightPoints_6FA438[previousIndex].Y; currentY-previousY < 0 {
-			gapY = previousY - currentY
-		} else {
-			gapY = currentY - previousY
+
+		gap := c.sightPoints_6FA438[edgeEndIndex].Sub(c.sightPoints_6FA438[edgeStartIndex])
+		if gap.X < 0 {
+			gap.X = -gap.X
 		}
-		if gapX > 4 || gapY > 4 {
-			c.sightPointKinds_6FC538[previousIndex] = sightKindSoftEdge
+		if gap.Y < 0 {
+			gap.Y = -gap.Y
+		}
+		if gap.X > edgeGapTolerance || gap.Y > edgeGapTolerance {
+			c.sightPointKinds_6FC538[edgeStartIndex] = sightKindSoftEdge
 		}
 	}
 }
@@ -1147,7 +1076,7 @@ func (c *clientSight) addDoorOccluder_4974B0(door *Drawable) {
 	}
 	span := c.allocateSightObject_4CADD0()
 	span.SpanVisible = 1
-	span.Kind = sightKindDrDoor
+	span.Kind = sightKindDoor
 	span.Drawable = door
 	doorDirectionOffset := int32(door.AngleOrIdleState) * 8
 	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58)/2 - int32(door.PosVec.X))
@@ -1169,7 +1098,7 @@ func (c *clientSight) addDoorOccluder_4974B0(door *Drawable) {
 func (c *clientSight) addCircleOccluder_497650(drawable *Drawable) {
 	span := c.allocateSightObject_4CADD0()
 	span.SpanVisible = 1
-	span.Kind = sightKindDrCircle
+	span.Kind = sightKindCircle
 	span.Drawable = drawable
 	centerY := int32(drawable.PosVec.Y)
 	deltaX := float32(float64(int32(drawable.PosVec.X - c.sightViewCenter_6FD938.X)))
@@ -1192,6 +1121,8 @@ func (c *clientSight) addCircleOccluder_497650(drawable *Drawable) {
 	c.pushPendingSpanWithAngleWrap(span)
 }
 
+// addBoxOccluder_4977C0 queues a side or diagonal using the four projected
+// corner angles. GAME.EXE PE32 file offset 0x0977C0.
 func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
 	var (
 		corners      [8]float32
@@ -1209,54 +1140,54 @@ func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
 	corners[5] = centerYFloat + box.Shape.Box.RightBottom
 	corners[6] = float32(centerX + float64(box.Shape.Box.RightBottom2))
 	corners[7] = centerYFloat + box.Shape.Box.RightTop2
-	cornerAXOffset := int32(corners[0]) - int32(c.sightViewCenter_6FD938.X)
-	cornerAY := int32(corners[1])
-	cornerAAngle := c.sightAngleFromOffset_4CA8B0(cornerAY-int32(c.sightViewCenter_6FD938.Y), cornerAXOffset)
-	cornerBXOffset := int32(corners[2]) - int32(c.sightViewCenter_6FD938.X)
-	cornerBY := int32(corners[3])
-	cornerBAngle := c.sightAngleFromOffset_4CA8B0(cornerBY-int32(c.sightViewCenter_6FD938.Y), cornerBXOffset)
-	cornerCXOffset := int32(corners[4]) - int32(c.sightViewCenter_6FD938.X)
-	cornerCY := int32(corners[5])
-	cornerCAngle := c.sightAngleFromOffset_4CA8B0(cornerCY-int32(c.sightViewCenter_6FD938.Y), cornerCXOffset)
-	cornerDXOffset := int32(corners[6]) - int32(c.sightViewCenter_6FD938.X)
-	cornerDY := int32(corners[7])
-	cornerDAngle := c.sightAngleFromOffset_4CA8B0(cornerDY-int32(c.sightViewCenter_6FD938.Y), cornerDXOffset)
-	result := boxSidesFacingPoint_497B80(&corners, c.sightViewCenter_6FD938) - 1
-	switch result {
+	northDeltaX := int32(corners[0]) - int32(c.sightViewCenter_6FD938.X)
+	northWorldY := int32(corners[1])
+	northAngle := c.sightAngleFromOffset_4CA8B0(northWorldY-int32(c.sightViewCenter_6FD938.Y), northDeltaX)
+	westDeltaX := int32(corners[2]) - int32(c.sightViewCenter_6FD938.X)
+	westWorldY := int32(corners[3])
+	westAngle := c.sightAngleFromOffset_4CA8B0(westWorldY-int32(c.sightViewCenter_6FD938.Y), westDeltaX)
+	eastDeltaX := int32(corners[4]) - int32(c.sightViewCenter_6FD938.X)
+	eastWorldY := int32(corners[5])
+	eastAngle := c.sightAngleFromOffset_4CA8B0(eastWorldY-int32(c.sightViewCenter_6FD938.Y), eastDeltaX)
+	southDeltaX := int32(corners[6]) - int32(c.sightViewCenter_6FD938.X)
+	southWorldY := int32(corners[7])
+	southAngle := c.sightAngleFromOffset_4CA8B0(southWorldY-int32(c.sightViewCenter_6FD938.Y), southDeltaX)
+	visibleSideCase := boxSidesFacingPoint_497B80(&corners, c.sightViewCenter_6FD938) - 1
+	switch visibleSideCase {
 	case 0:
 		sideCenterY := float32(float64(corners[5]+corners[1]) * 0.5)
 		sideDeltaX := float64(corners[4]+corners[0])*0.5 - float64(c.sightViewCenter_6FD938.X)
 		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(cornerAAngle, cornerCAngle, sightKindDrBox2, distanceSquared, box)
+		c.addSightSpan_497F60(northAngle, eastAngle, sightKindBoxNorthEast, distanceSquared, box)
 	case 1:
 		sideCenterY := float32(float64(corners[7]+corners[3]) * 0.5)
 		sideDeltaX := float64(corners[6]+corners[2])*0.5 - float64(c.sightViewCenter_6FD938.X)
 		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(cornerDAngle, cornerBAngle, sightKindDrBox3, distanceSquared, box)
+		c.addSightSpan_497F60(southAngle, westAngle, sightKindBoxSouthWest, distanceSquared, box)
 	case 3:
 		sideCenterY := float32(float64(corners[3]+corners[1]) * 0.5)
 		sideDeltaX := float64(corners[2]+corners[0])*0.5 - float64(c.sightViewCenter_6FD938.X)
 		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(cornerAAngle, cornerBAngle, sightKindDrBox1, distanceSquared, box)
+		c.addSightSpan_497F60(northAngle, westAngle, sightKindBoxNorthWest, distanceSquared, box)
 	case 4, 9:
 		boxDeltaX := float64(int32(box.PosVec.X - int(c.sightViewCenter_6FD938.X)))
 		distanceSquaredFloat := float32(float64(int32(box.PosVec.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.PosVec.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(cornerBAngle, cornerCAngle, sightKindDrBox6, distanceSquared, box)
+		c.addSightSpan_497F60(westAngle, eastAngle, sightKindBoxWestEast, distanceSquared, box)
 	case 5, 8:
 		boxDeltaX := float64(int32(box.PosVec.X - int(c.sightViewCenter_6FD938.X)))
 		distanceSquaredFloat := float32(float64(int32(box.PosVec.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.PosVec.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(cornerAAngle, cornerDAngle, sightKindDrBox5, distanceSquared, box)
+		c.addSightSpan_497F60(northAngle, southAngle, sightKindBoxNorthSouth, distanceSquared, box)
 	case 7:
 		sideCenterY := float32(float64(corners[7]+corners[5]) * 0.5)
 		sideDeltaX := float64(corners[6]+corners[4])*0.5 - float64(c.sightViewCenter_6FD938.X)
 		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(cornerDAngle, cornerCAngle, sightKindDrBox4, distanceSquared, box)
+		c.addSightSpan_497F60(southAngle, eastAngle, sightKindBoxSouthEast, distanceSquared, box)
 	}
 }
 
@@ -1332,75 +1263,81 @@ func (c *clientSight) sightAngleFromOffset_4CA8B0(deltaY, deltaX int32) sightAng
 		return firstQuadrantAngle
 	}
 }
-func intersectSightRayWithWall_4CA960(gpos ntype.Point32, typ byte, r types.Rectf) types.Pointf {
-	pos := ntype.Point32{
-		X: gpos.X * common.GridStep,
-		Y: gpos.Y * common.GridStep,
+
+// intersectSightRayWithWall_4CA960 dispatches by wall-segment mask.
+// GAME.EXE PE32 file offset 0x0CA960.
+func intersectSightRayWithWall_4CA960(gridPos ntype.Point32, segmentMask byte, viewRay types.Rectf) types.Pointf {
+	cellOrigin := ntype.Point32{
+		X: gridPos.X * common.GridStep,
+		Y: gridPos.Y * common.GridStep,
 	}
-	switch typ {
+	switch segmentMask {
 	case 1:
-		return intersectNegativeSlopeWall_4CAA90(pos, r, common.GridStep/2, common.GridStep)
+		return intersectNegativeSlopeWall_4CAA90(cellOrigin, viewRay, common.GridStep/2, common.GridStep)
 	case 2:
-		return intersectPositiveSlopeWall_4CAC30(pos, r, 0, common.GridStep/2)
+		return intersectPositiveSlopeWall_4CAC30(cellOrigin, viewRay, 0, common.GridStep/2)
 	case 4:
-		return intersectPositiveSlopeWall_4CAC30(pos, r, common.GridStep/2, common.GridStep)
+		return intersectPositiveSlopeWall_4CAC30(cellOrigin, viewRay, common.GridStep/2, common.GridStep)
 	case 6:
-		return intersectPositiveSlopeWall_4CAC30(pos, r, 0, common.GridStep)
+		return intersectPositiveSlopeWall_4CAC30(cellOrigin, viewRay, 0, common.GridStep)
 	case 8:
-		return intersectNegativeSlopeWall_4CAA90(pos, r, 0, common.GridStep/2)
+		return intersectNegativeSlopeWall_4CAA90(cellOrigin, viewRay, 0, common.GridStep/2)
 	case 9:
-		return intersectNegativeSlopeWall_4CAA90(pos, r, 0, common.GridStep)
+		return intersectNegativeSlopeWall_4CAA90(cellOrigin, viewRay, 0, common.GridStep)
 	default:
 		return types.Pointf{}
 	}
 }
-func intersectNegativeSlopeWall_4CAA90(pos ntype.Point32, rect types.Rectf, dpx, dpy int32) (out types.Pointf) {
-	endXInt := dpy + pos.X
-	wallEndY := pos.Y - dpy + 22
-	startX := float32(pos.X + dpx)
+
+// intersectNegativeSlopeWall_4CAA90 bounds the intersection to a wall segment
+// with slope -1. GAME.EXE PE32 file offset 0x0CAA90.
+func intersectNegativeSlopeWall_4CAA90(cellOrigin ntype.Point32, viewRay types.Rectf, firstXOffset, lastXOffset int32) (intersection types.Pointf) {
+	endXInt := lastXOffset + cellOrigin.X
+	wallEndY := cellOrigin.Y - lastXOffset + 22
+	startX := float32(cellOrigin.X + firstXOffset)
 	endXWide := float64(endXInt)
 	endX := float32(endXWide)
 	wallInterceptFloat := float32(endXWide + float64(wallEndY))
 	wallIntercept := int32(wallInterceptFloat)
-	if rect.Max.X == rect.Min.X {
-		out.X = rect.Max.X
-		out.Y = float32(wallIntercept) - rect.Max.X
-		return out
+	if viewRay.Max.X == viewRay.Min.X {
+		intersection.X = viewRay.Max.X
+		intersection.Y = float32(wallIntercept) - viewRay.Max.X
+		return intersection
 	}
-	if rect.Max.Y == rect.Min.Y {
-		out.X = float32(wallIntercept) - rect.Max.Y
-		out.Y = rect.Max.Y
-		return out
+	if viewRay.Max.Y == viewRay.Min.Y {
+		intersection.X = float32(wallIntercept) - viewRay.Max.Y
+		intersection.Y = viewRay.Max.Y
+		return intersection
 	}
-	rayEndY := float64(rect.Max.Y)
-	raySlope := (rayEndY - float64(rect.Min.Y)) / float64(rect.Max.X-rect.Min.X)
+	rayEndY := float64(viewRay.Max.Y)
+	raySlope := (rayEndY - float64(viewRay.Min.Y)) / float64(viewRay.Max.X-viewRay.Min.X)
 	if raySlope == -1.0 {
 		raySlope = -0.99000001
 	}
 	wallInterceptWide := float64(wallIntercept)
 	intercept := float32(wallInterceptWide)
-	intersectionX := float64(float32((wallInterceptWide - (float64(rect.Min.Y) - raySlope*float64(rect.Min.X))) / (raySlope + 1.0)))
+	intersectionX := float64(float32((wallInterceptWide - (float64(viewRay.Min.Y) - raySlope*float64(viewRay.Min.X))) / (raySlope + 1.0)))
 	wholeX, fractionX := math.Modf(intersectionX)
 	fraction := float32(fractionX)
 	whole := float64(float32(wholeX))
-	out.X = float32(whole)
+	intersection.X = float32(whole)
 	if float64(fraction) <= 0.5 {
 		if float64(fraction) < memmap.Float64(0x581450, 9968) {
-			out.X = float32(whole - 1.0)
+			intersection.X = float32(whole - 1.0)
 		}
 	} else {
-		out.X = float32(whole + 1.0)
+		intersection.X = float32(whole + 1.0)
 	}
-	if float64(out.X) >= float64(startX) {
-		if float64(out.X) > float64(endX) {
-			out.X = endX
+	if float64(intersection.X) >= float64(startX) {
+		if float64(intersection.X) > float64(endX) {
+			intersection.X = endX
 		}
-		out.Y = intercept - out.X
+		intersection.Y = intercept - intersection.X
 	} else {
-		out.X = startX
-		out.Y = intercept - out.X
+		intersection.X = startX
+		intersection.Y = intercept - intersection.X
 	}
-	return out
+	return intersection
 }
 
 // appendSightCrossing_499130 saves a crossing while there is room in the
@@ -1502,77 +1439,90 @@ func (c *clientSight) pushPendingSpanWithAngleWrap(span *SightObject) {
 	c.pushPendingSightObject_4CAE90(span)
 }
 
-func intersectPositiveSlopeWall_4CAC30(pos ntype.Point32, rect types.Rectf, dpx, dpy int32) (out types.Pointf) {
-	wallStartY := dpx + pos.Y
-	endXInt := dpy + pos.X
-	startX := float32(float64(pos.X + dpx))
+// intersectPositiveSlopeWall_4CAC30 bounds the intersection to a wall segment
+// with slope +1. GAME.EXE PE32 file offset 0x0CAC30.
+func intersectPositiveSlopeWall_4CAC30(cellOrigin ntype.Point32, viewRay types.Rectf, firstXOffset, lastXOffset int32) (intersection types.Pointf) {
+	wallStartY := firstXOffset + cellOrigin.Y
+	endXInt := lastXOffset + cellOrigin.X
+	startX := float32(float64(cellOrigin.X + firstXOffset))
 	endX := float32(float64(endXInt))
 	wallInterceptFloat := float32(float64(wallStartY) - float64(startX))
 	wallIntercept := int32(wallInterceptFloat)
-	if rect.Max.X == rect.Min.X {
-		out.X = rect.Max.X
-		out.Y = float32(float64(wallIntercept) + float64(rect.Max.X))
-		return out
-	} else if rect.Max.Y == rect.Min.Y {
-		out.X = float32(float64(rect.Max.Y) - float64(wallIntercept))
-		out.Y = rect.Max.Y
-		return out
+	if viewRay.Max.X == viewRay.Min.X {
+		intersection.X = viewRay.Max.X
+		intersection.Y = float32(float64(wallIntercept) + float64(viewRay.Max.X))
+		return intersection
+	} else if viewRay.Max.Y == viewRay.Min.Y {
+		intersection.X = float32(float64(viewRay.Max.Y) - float64(wallIntercept))
+		intersection.Y = viewRay.Max.Y
+		return intersection
 	}
-	raySlope := float64((rect.Max.Y - rect.Min.Y) / (rect.Max.X - rect.Min.X))
+	raySlope := float64((viewRay.Max.Y - viewRay.Min.Y) / (viewRay.Max.X - viewRay.Min.X))
 	if raySlope == 1.0 {
 		raySlope = 0.99000001
 	}
 	wallInterceptWide := float64(wallIntercept)
 	intercept := float32(wallInterceptWide)
-	intersectionX := float64(float32((wallInterceptWide - (float64(rect.Min.Y) - raySlope*float64(rect.Min.X))) / (raySlope - 1.0)))
+	intersectionX := float64(float32((wallInterceptWide - (float64(viewRay.Min.Y) - raySlope*float64(viewRay.Min.X))) / (raySlope - 1.0)))
 	wholeX, fractionX := math.Modf(intersectionX)
 	fraction := float32(fractionX)
 	whole := float64(float32(wholeX))
-	out.X = float32(whole)
+	intersection.X = float32(whole)
 	if float64(fraction) <= 0.5 {
 		if float64(fraction) < memmap.Float64(0x581450, 9968) {
-			out.X = float32(whole - 1.0)
+			intersection.X = float32(whole - 1.0)
 		}
 	} else {
-		out.X = float32(whole + 1.0)
+		intersection.X = float32(whole + 1.0)
 	}
-	if float64(out.X) >= float64(startX) {
-		if float64(out.X) > float64(endX) {
-			out.X = endX
+	if float64(intersection.X) >= float64(startX) {
+		if float64(intersection.X) > float64(endX) {
+			intersection.X = endX
 		}
-		out.Y = intercept + out.X
+		intersection.Y = intercept + intersection.X
 	} else {
-		out.X = startX
-		out.Y = intercept + out.X
+		intersection.X = startX
+		intersection.Y = intercept + intersection.X
 	}
-	return out
+	return intersection
 }
-func fixedTangent_414C50(ang int32) int {
-	x := sightFarAtAngleX(ang)
-	y := sightFarAtAngleY(ang)
-	if x != 0 {
-		return (y << 12) / x
+
+// fixedTangent_414C50 returns the tangent of the angle with twelve
+// fractional bits. GAME.EXE PE32 file offset 0x013C50.
+func fixedTangent_414C50(angle int32) int {
+	cosine := sightRayOffsetX(angle)
+	sine := sightRayOffsetY_414BD0(angle)
+	if cosine != 0 {
+		return (sine << 12) / cosine
 	} else {
-		signAdjustment := 0
-		if y <= 0 {
-			signAdjustment = 1
+		zeroCosineAdjustment := 0
+		if sine <= 0 {
+			zeroCosineAdjustment = 1
 		}
-		return signAdjustment + math.MaxInt32
+		return zeroCosineAdjustment + math.MaxInt32
 	}
 }
-func sightFarAtAngleX(ang int32) int {
-	return sightFarAtAngleY(sightTrigQuarterTurn - ang)
+func sightRayOffsetX(angle int32) int {
+	return sightRayOffsetY_414BD0(sightTrigQuarterTurn - angle)
 }
-func sightFarAtAngleY(ang int32) int {
-	normalizedAngle := ang
-	if ang < 0 {
-		normalizedAngle = ang + ((sightTrigFullTurn-ang-1)/sightTrigFullTurn)*sightTrigFullTurn
+
+// sightRayOffsetY_414BD0 looks up a signed sine offset for the view ray.
+// GAME.EXE PE32 file offset 0x013BD0, table read at 0x013C3B.
+func sightRayOffsetY_414BD0(angle int32) int {
+	normalizedAngle := angle
+	if angle < 0 {
+		normalizedAngle = angle + ((sightTrigFullTurn-angle-1)/sightTrigFullTurn)*sightTrigFullTurn
 	}
 	if normalizedAngle >= sightTrigFullTurn {
 		normalizedAngle %= sightTrigFullTurn
 	}
-	return int(memmap.Int32(0x85B3FC, uintptr(((normalizedAngle<<12)/sightTrigFullTurn)*4+12260)))
+	const sightSineTableOffset_85E3E0 = 0x85E3E0 - 0x85B3FC
+	tableIndex := (normalizedAngle << 12) / sightTrigFullTurn
+	return int(memmap.Int32(0x85B3FC, sightSineTableOffset_85E3E0+4*uintptr(tableIndex)))
 }
+
+// clipLineToRect_57BA30 clips an ordered screen segment to inclusive bounds.
+// GAME.EXE PE32 file offset 0x17BA30.
 func clipLineToRect_57BA30(start, end *image.Point, rect image.Rectangle) int {
 	swapped := false
 	for {
@@ -1738,30 +1688,34 @@ func (c *clientSight) SightMaskPolygon_496150() []image.Point {
 	c.mergeCollinearSightEdges_4989A0()
 	return c.GetSightPoints()
 }
+
+// mergeCollinearSightEdges_4989A0 compacts successive collinear vertices of
+// the same kind. The last vertex supplies the retained source ID.
+// GAME.EXE PE32 file offset 0x0989A0.
 func (c *clientSight) mergeCollinearSightEdges_4989A0() {
-	points := c.GetSightPoints()
-	if len(points) < 3 {
+	vertices := c.GetSightPoints()
+	if len(vertices) < 3 {
 		return
 	}
 
 	kinds := c.sightPointKinds_6FC538[:]
 	sourceIDs := c.sightPointSourceIDs_6FC938[:]
-
-	anchor := points[0]
-	previousPoint := points[1]
-
-	outputIndex := 1
-	for i := 2; i < len(points); i++ {
-		point := points[i]
-		kind := kinds[i]
-		if ((anchor.X-previousPoint.X)*(point.Y-previousPoint.Y) != (anchor.Y-previousPoint.Y)*(point.X-previousPoint.X)) || kind != kinds[outputIndex] {
-			outputIndex++
-			anchor = previousPoint
+	edgeAnchor := vertices[0]
+	previousVertex := vertices[1]
+	retainedIndex := 1
+	for vertexIndex := 2; vertexIndex < len(vertices); vertexIndex++ {
+		vertex := vertices[vertexIndex]
+		kind := kinds[vertexIndex]
+		edgeDelta := edgeAnchor.Sub(previousVertex)
+		nextDelta := vertex.Sub(previousVertex)
+		if edgeDelta.X*nextDelta.Y != edgeDelta.Y*nextDelta.X || kind != kinds[retainedIndex] {
+			retainedIndex++
+			edgeAnchor = previousVertex
 		}
-		points[outputIndex] = point
-		kinds[outputIndex] = kind
-		sourceIDs[outputIndex] = sourceIDs[i]
-		previousPoint = point
+		vertices[retainedIndex] = vertex
+		kinds[retainedIndex] = kind
+		sourceIDs[retainedIndex] = sourceIDs[vertexIndex]
+		previousVertex = vertex
 	}
-	c.sightPointCount_6FD94C = outputIndex + 1
+	c.sightPointCount_6FD94C = retainedIndex + 1
 }

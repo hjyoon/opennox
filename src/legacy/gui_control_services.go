@@ -11,8 +11,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_client_invokeSpellSlot_45DA50(a1 int) {
-	clientInvokeSpellSlot45DA50(a1)
+func Nox_client_invokeSpellSlot_45DA50(slotIndex int) {
+	clientInvokeSpellSlot45DA50(slotIndex)
 }
 
 func CallDrawFunc(s *client.Drawable, vp *noxrender.Viewport) int {
@@ -61,8 +61,8 @@ func GetFlagValueFromFlagIndex(index int) uint32 {
 	return uint32(1) << uint32(exponent)
 }
 
-func Nox_xxx_wndEditProc_487D70(a1 *gui.Window, ev gui.WindowEvent) gui.RawEventResp {
-	return gui.RawEventResp(gui.EventRespInt(gui.EntryFieldProc(a1, ev)))
+func Nox_xxx_wndEditProc_487D70(window *gui.Window, event gui.WindowEvent) gui.RawEventResp {
+	return gui.RawEventResp(gui.EventRespInt(gui.EntryFieldProc(window, event)))
 }
 
 func InventoryScrollOffset() int {

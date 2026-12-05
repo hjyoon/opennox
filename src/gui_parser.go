@@ -485,22 +485,23 @@ var parseWindowFuncs = []struct {
 	}},
 }
 
-func guiFlagsFromNames(str string, values []string) int {
-	str = strings.TrimSpace(str)
-	if str == "NULL" {
+// GAME.EXE 004A0A00 and 004A0A30 call 00423930 with the STATUS and STYLE tables.
+func guiFlagsFromNames(input string, flagNames []string) int {
+	input = strings.TrimSpace(input)
+	if input == "NULL" {
 		return 0
 	}
-	out := 0
-	for _, v := range strings.Split(str, "+") {
-		v = strings.TrimSpace(v)
-		for j, v2 := range values {
-			if v == v2 {
-				out |= 1 << j
+	flags := 0
+	for _, token := range strings.Split(input, "+") {
+		name := strings.TrimSpace(token)
+		for index, flagName := range flagNames {
+			if name == flagName {
+				flags |= 1 << index
 				break
 			}
 		}
 	}
-	return out
+	return flags
 }
 
 func makeColorParseFunc(field func(*gui.WindowData, color.Color)) guiWindowParseFunc {

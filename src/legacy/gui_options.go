@@ -62,9 +62,8 @@ func sub_4CBE70(window *nox_window, eventID C.int, senderWord, eventDataWord C.u
 }
 
 //export sub_4A1A40
-func sub_4A1A40(a1_cgo int32) {
-	enabled := int(a1_cgo)
-	SetOptionsButtonEnabled_4A1A40(enabled)
+func sub_4A1A40(enabled int32) {
+	SetOptionsButtonEnabled_4A1A40(int(enabled))
 }
 
 func OptionsInGameProc4ADF30() unsafe.Pointer { return C.nox_xxx_windowOptionsProc_4ADF30 }

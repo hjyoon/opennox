@@ -33,16 +33,15 @@ func sub_44E320() { FinishBriefingFadeIn_44E320() }
 func winMainMenuAnimOutDoneFnc() int32 { return int32(FinishMainMenuSlideOut_4A1D80()) }
 
 //export sub_4A24C0
-func sub_4A24C0(a1_cgo int32) int32 {
-	hidden := int(a1_cgo)
-	return int32(SetMainMenuLoadingTextHidden_4A24C0(hidden))
+func sub_4A24C0(hidden int32) int32 {
+	return int32(SetMainMenuLoadingTextHidden_4A24C0(int(hidden)))
 }
 
 //export nox_game_showMainMenu_4A1C00
 func nox_game_showMainMenu_4A1C00() int32 { return int32(ShowMainMenu_4A1C00()) }
 
 //export sub_43BE40
-func sub_43BE40(a1_cgo int32) { state := int(a1_cgo); SetMenuAnimationState_43BE40(state) }
+func sub_43BE40(state int32) { SetMenuAnimationState_43BE40(int(state)) }
 
 //export sub_43BE30
 func sub_43BE30() int32 { return int32(MenuAnimationState_43BE30()) }

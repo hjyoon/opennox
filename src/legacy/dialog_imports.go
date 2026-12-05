@@ -13,7 +13,6 @@ func sub_44D930() int32 {
 }
 
 //export nox_xxx_playDialogFile_44D900
-func nox_xxx_playDialogFile_44D900(a1p *byte, a2_cgo int32) int32 {
-	a2 := int(a2_cgo)
-	return int32(Dialogs.QueueDialogFile_44D900(alloc.GoString(a1p), a2))
+func nox_xxx_playDialogFile_44D900(filePath *byte, volume int32) int32 {
+	return int32(Dialogs.QueueDialogFile_44D900(alloc.GoString(filePath), int(volume)))
 }

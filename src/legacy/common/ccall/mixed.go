@@ -13,13 +13,13 @@ func CallWindowProc(fnc, win unsafe.Pointer, event int, a, b uintptr) int {
 }
 
 // CallUPtrPtrIntUPtr2 invokes a window initializer with a native-width result.
-func CallUPtrPtrIntUPtr2(fnc unsafe.Pointer, a1 unsafe.Pointer, a2 int, a3, a4 uintptr) uintptr {
+func CallUPtrPtrIntUPtr2(callback, window unsafe.Pointer, event int, firstArgument, secondArgument uintptr) uintptr {
 	return uintptr(C.nox_ccall_uptr_ptr_int_uptr2(
-		(*[0]byte)(fnc),
-		(*C.nox_window)(a1),
-		C.int(a2),
-		C.uintptr_t(a3),
-		C.uintptr_t(a4),
+		(*[0]byte)(callback),
+		(*C.nox_window)(window),
+		C.int(event),
+		C.uintptr_t(firstArgument),
+		C.uintptr_t(secondArgument),
 	))
 }
 

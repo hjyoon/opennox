@@ -311,7 +311,7 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	if c.Debug.ShowSight {
 		c.DrawDebugSight(viewport)
 	}
-	c.updateDrawableAudioLoops_45AB40()
+	c.updateAmbientLoopDrawables_45AB40()
 	renderer.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 1
 	c.restoreDrawQuality_476680()

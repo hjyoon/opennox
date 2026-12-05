@@ -108,8 +108,8 @@ func (c *Client) LoadAndLinkDrawable_45A360(typeID int, pos image.Point) *client
 	if dr.Flags().Has(object.FlagSightDestroy) {
 		c.Objs.LinkOffscreenCleanupDrawable_49BAB0(dr)
 	}
-	if dr.AudioLoop != 0 {
-		c.Objs.LinkAudioLoopDrawable_459F40(dr)
+	if dr.AmbientLoopSoundID != 0 {
+		c.Objs.LinkAmbientLoopDrawable_459F40(dr)
 	}
 	dr.PosVec.X = pos.X
 	dr.PreviousPositionX = uint32(pos.X)
@@ -249,7 +249,7 @@ func (c *Client) DeleteDrawable_45A4E0(dr *client.Drawable) {
 	c.Objs.UnlinkOffscreenCleanupDrawable_49BAF0(dr)
 	c.Objs.CancelDrawableExpiry_49BA10(dr)
 	c.Objs.RemoveMinimapMarkerReasons_459E30(dr, ntype.MinimapMarkerObject|ntype.MinimapMarkerCamping)
-	c.unlinkAudioLoopDrawable_459F70(dr)
+	c.unlinkAmbientLoopDrawable_459F70(dr)
 	if dr.Class().Has(object.ClassPlayer) {
 		c.Objs.UnlinkPlayerDrawable_459F00(dr)
 	}
@@ -259,20 +259,22 @@ func (c *Client) DeleteDrawable_45A4E0(dr *client.Drawable) {
 	c.FreeDrawable_45A4B0(dr)
 }
 
-func (c *Client) unlinkAudioLoopDrawable_459F70(dr *client.Drawable) {
-	nativeAudioFX.stopDrawableLoop(dr)
-	if next := dr.NextAudioDrawable; next != nil {
-		next.PreviousAudioDrawable = dr.PreviousAudioDrawable
-	} else if dr.PreviousAudioDrawable == nil && c.Objs.AudioLoopHead_6D3DC4 != dr {
+// unlinkAmbientLoopDrawable_459F70 detaches playback and the source's list
+// links. The GAME.EXE entry is at PE32 file offset 0x059F70.
+func (c *Client) unlinkAmbientLoopDrawable_459F70(source *client.Drawable) {
+	nativeAudioFX.stopDrawableLoop(source)
+	if next := source.NextAmbientLoopDrawable; next != nil {
+		next.PreviousAmbientLoopDrawable = source.PreviousAmbientLoopDrawable
+	} else if source.PreviousAmbientLoopDrawable == nil && c.Objs.AmbientLoopListHead_6D3DC4 != source {
 		return
 	}
-	if previous := dr.PreviousAudioDrawable; previous != nil {
-		previous.NextAudioDrawable = dr.NextAudioDrawable
+	if previous := source.PreviousAmbientLoopDrawable; previous != nil {
+		previous.NextAmbientLoopDrawable = source.NextAmbientLoopDrawable
 	} else {
-		c.Objs.AudioLoopHead_6D3DC4 = dr.NextAudioDrawable
+		c.Objs.AmbientLoopListHead_6D3DC4 = source.NextAmbientLoopDrawable
 	}
-	dr.NextAudioDrawable = nil
-	dr.PreviousAudioDrawable = nil
+	source.NextAmbientLoopDrawable = nil
+	source.PreviousAmbientLoopDrawable = nil
 }
 
 // deleteExpiredDrawables_49BA70 removes due entries from the expiry list.
@@ -360,8 +362,10 @@ func (c *Client) DeleteStaleDrawables_45A670(cutoffFrame uint32) {
 	}
 }
 
-func (c *Client) updateDrawableAudioLoops_45AB40() {
-	nativeAudioFX.updateDrawableLoops(c.Objs.FirstAudioLoopDrawable_45A090(), c.ClientPlayerUnit(), c.Viewport(), nox_win_width)
+// updateAmbientLoopDrawables_45AB40 updates the sources traversed by GAME.EXE
+// starting at PE32 file offset 0x05AB40.
+func (c *Client) updateAmbientLoopDrawables_45AB40() {
+	nativeAudioFX.updateDrawableLoops(c.Objs.FirstAmbientLoopDrawable_45A090(), c.ClientPlayerUnit(), c.Viewport(), nox_win_width)
 }
 
 // updateClientDrawables_49BD70 saves the next drawable before invoking callbacks.

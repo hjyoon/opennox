@@ -5,6 +5,8 @@ import (
 	"math"
 	"strings"
 
+	"github.com/opennox/libs/object"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
@@ -27,40 +29,46 @@ func init() {
 	}
 }
 
-// Original45A9B0 uses DWORD integer coordinates, wrapping IMUL/LEA and the
-// CRT's truncating int64 conversion after FSQRT. A negative wrapped square
-// yields integer-indefinite INT64_MIN, whose observed low DWORD is zero.
-func ambientParameters45A9B0(source, listener image.Point, objectFlags, extendedStatus uint32, screenX, worldX, width, radius int32) (volume, pan int32) {
-	if objectFlags&0x1000000 == 0 || extendedStatus&12 != 0 {
+// ambientParameters45A9B0 calculates volume and pan as at GAME.EXE PE32 file
+// offset 0x05A9B0. The squared distance wraps to a DWORD before FSQRT, and a
+// negative square produces INT64_MIN on conversion, whose low DWORD is zero.
+func ambientParameters45A9B0(
+	source, listener image.Point,
+	objectFlags, extendedStatus uint32,
+	viewportScreenLeft, viewportWorldLeft, displayWidth, audibleRadius int32,
+) (volumePercent, stereoPan int32) {
+	const ambientMuteStatusMask = 0x0C // GAME.EXE 0045A9FD tests drawable PE32 +0x118.
+	if !object.Flags(objectFlags).Has(object.FlagEnabled) || extendedStatus&ambientMuteStatusMask != 0 {
 		return
 	}
 	dx, dy := int32(listener.X)-int32(source.X), int32(listener.Y)-int32(source.Y)
-	if dx >= radius || dy >= radius || radius <= 0 {
+	if dx >= audibleRadius || dy >= audibleRadius || audibleRadius <= 0 {
 		return
 	}
-	square := dx*dx + dy*dy + 1
+	distanceSquared := dx*dx + dy*dy + 1
 	distance := int32(0)
-	if square >= 0 {
-		distance = int32(math.Sqrt(float64(square)))
+	if distanceSquared >= 0 {
+		distance = int32(math.Sqrt(float64(distanceSquared)))
 	}
-	if distance >= radius {
+	if distance >= audibleRadius {
 		return
 	}
-	volume = 100 * (radius - distance) / radius
-	if volume < 0 {
-		volume = 0
-	} else if volume > 100 {
-		volume = 100
+	volumePercent = 100 * (audibleRadius - distance) / audibleRadius
+	if volumePercent < 0 {
+		volumePercent = 0
+	} else if volumePercent > 100 {
+		volumePercent = 100
 	}
-	if half := width / 2; half != 0 {
-		pan = 50 * (int32(source.X) - worldX - screenX) / half
+	if halfWidth := displayWidth / 2; halfWidth != 0 {
+		stereoPan = 50 * (int32(source.X) - viewportWorldLeft - viewportScreenLeft) / halfWidth
 	}
 	return
 }
 
-// These owners live outside C-owned Drawable and its obsolete PE32 channel
-// handle. Their voices participate in the same bounded FX pool and event
-// limits as UI/network effects, and are detached before drawable memory reuse.
+// Each nativeAmbientLoop owns playback for one drawable in the Go mixer. The
+// original handle at drawable PE32 +0x1F0 cached the event, serial, and sound
+// definition. Playback uses the shared FX voice pool and is detached before
+// drawable memory reuse.
 type nativeAmbientLoop struct {
 	id          sound.ID
 	bank        *nativeAudioBank
@@ -142,40 +150,44 @@ func (s *nativeAudioEffectsState) stopDrawableLoop(source *client.Drawable) {
 	s.stopAmbientOwnerLocked(source)
 }
 
-func (s *nativeAudioEffectsState) updateDrawableLoop(source, listener *client.Drawable, screenX, worldX, width int) {
+func (s *nativeAudioEffectsState) updateDrawableLoop(source, listener *client.Drawable, viewportScreenLeft, viewportWorldLeft, displayWidth int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	pruned := false
-	s.updateDrawableLoopLocked(source, listener, screenX, worldX, width, &pruned)
+	s.updateDrawableLoopLocked(source, listener, viewportScreenLeft, viewportWorldLeft, displayWidth, &pruned)
 }
 
-func (s *nativeAudioEffectsState) updateDrawableLoops(first, listener *client.Drawable, vp *noxrender.Viewport, width int) {
-	if first == nil {
+func (s *nativeAudioEffectsState) updateDrawableLoops(firstSource, listener *client.Drawable, vp *noxrender.Viewport, displayWidth int) {
+	if firstSource == nil {
 		return
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	pruned := false
-	for source := first; source != nil; source = source.NextAudioDrawable {
-		if source.AudioLoop == 0 {
+	for source := firstSource; source != nil; source = source.NextAmbientLoopDrawable {
+		if source.AmbientLoopSoundID == 0 {
 			continue
 		}
 		if listener == nil || vp == nil {
 			s.stopAmbientOwnerLocked(source)
 			continue
 		}
-		s.updateDrawableLoopLocked(source, listener, vp.Screen.Min.X, vp.World.Min.X, width, &pruned)
+		s.updateDrawableLoopLocked(source, listener, vp.Screen.Min.X, vp.World.Min.X, displayWidth, &pruned)
 	}
 }
 
-func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *client.Drawable, screenX, worldX, width int, pruned *bool) {
-	id := sound.ID(source.AudioLoop)
+func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *client.Drawable, viewportScreenLeft, viewportWorldLeft, displayWidth int, pruned *bool) {
+	id := sound.ID(source.AmbientLoopSoundID)
 	if int(id) <= 0 || int(id) >= len(s.defs) {
 		s.stopAmbientOwnerLocked(source)
 		return
 	}
 	def := &s.defs[id]
-	volume, pan := ambientParameters45A9B0(source.PosVec, listener.PosVec, uint32(source.ObjFlags), source.XStatusFlags, int32(screenX), int32(worldX), int32(width), int32(def.maxDist))
+	volume, pan := ambientParameters45A9B0(
+		source.PosVec, listener.PosVec,
+		uint32(source.ObjFlags), source.XStatusFlags,
+		int32(viewportScreenLeft), int32(viewportWorldLeft), int32(displayWidth), int32(def.audibleRadius),
+	)
 	if volume == 0 || !def.enabled || s.bank == nil || len(s.voices) == 0 || legacy.EffectsAudioEnabled_453070() == 0 || !s.hasPlayableEventSamplesLocked(def.sampleIDs) {
 		s.stopAmbientOwnerLocked(source)
 		return

@@ -74,7 +74,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	listener := plasmaNativeAllocation531580[client.Drawable](t)
 	a, b := plasmaNativeAllocation531580[client.Drawable](t), plasmaNativeAllocation531580[client.Drawable](t)
 	for _, dr := range []*client.Drawable{a, b} {
-		dr.AudioLoop = uint32(sound.SoundLoopAmbBrook2)
+		dr.AmbientLoopSoundID = uint32(sound.SoundLoopAmbBrook2)
 		dr.ObjFlags = object.Flags(0x1000000)
 	}
 	update := func(dr *client.Drawable) { nativeAudioFX.updateDrawableLoop(dr, listener, 0, 0, 640) }

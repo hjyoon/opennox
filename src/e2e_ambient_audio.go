@@ -73,11 +73,11 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 					return
 				}
 				count++
-				if typ.AudioLoop == 0 || int(typ.AudioLoop) >= len(nativeAudioFX.defs) {
+				if typ.AmbientLoopSoundID == 0 || int(typ.AmbientLoopSoundID) >= len(nativeAudioFX.defs) {
 					invalid = append(invalid, typ.ID())
 					return
 				}
-				def := &nativeAudioFX.defs[typ.AudioLoop]
+				def := &nativeAudioFX.defs[typ.AmbientLoopSoundID]
 				if !def.enabled || !nativeAudioFX.hasPlayableEventSamplesLocked(def.sampleIDs) {
 					invalid = append(invalid, typ.ID())
 				}
@@ -105,7 +105,7 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 				}
 				dr.ObjFlags |= object.Flags(0x1000000)
 				e2eAmbientFixture.sources = append(e2eAmbientFixture.sources, dr)
-				e2eLog.Printf("AMBIENT STOCK ARMED: type=%s drawable=%p sound=%d pos=%v", id, dr, dr.AudioLoop, dr.PosVec)
+				e2eLog.Printf("AMBIENT STOCK ARMED: type=%s drawable=%p sound=%d pos=%v", id, dr, dr.AmbientLoopSoundID, dr.PosVec)
 			}
 			e2eLog.Printf("AMBIENT STOCK CATALOG VERIFIED: types=%d ordinary AVNT/bank/dispatch, original delays unchanged", count)
 		case 2:

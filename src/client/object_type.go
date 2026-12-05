@@ -161,7 +161,7 @@ func (c *clientObjTypes) ReadType(thg *binfile.MemFile, buf []byte) error {
 	typ.ObjFlags |= 0x1000000
 	typ.LightFlags = lightColorSourceUnset
 	typ.LightDirectionMode = DrawableLightRadialMode
-	typ.AudioLoop = 0
+	typ.AmbientLoopSoundID = 0
 	typ.DrawFunc = ThingDrawDefault
 	typ.ZSizeMin = 0
 	typ.ZSizeMax = 30.0
@@ -232,7 +232,7 @@ type ObjectType struct {
 	DrawData              unsafe.Pointer  // 23, 0x5c, 92
 	InitialAnimationFrame uint32          // PE32 +0x60. 0044D151 copies it to the drawable frame at +0x134.
 	ClientUpdate          unsafe.Pointer  // 25, 0x64, 100
-	AudioLoop             uint32          // 26, 0x68, 104
+	AmbientLoopSoundID    uint32          // PE32 +0x68. AUDIOLOOP parser 0044C401 stores the sound ID returned by 0040AF50.
 	ObjNext               *ObjectType     // 27, 0x6c, 108
 	PrettyImage           uint32          // 28, 0x70, 112
 	MenuIcon              int32           // 29, 0x74, 116
@@ -392,8 +392,8 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 		typ.LightColor = noxrender.RGB{R: channels[0], G: channels[1], B: channels[2]}
 		return nil
 	},
-	"AUDIOLOOP": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		typ.AudioLoop = uint32(sound.ByName(str))
+	"AUDIOLOOP": func(typ *ObjectType, _ *binfile.MemFile, soundName string, _ []byte) error {
+		typ.AmbientLoopSoundID = uint32(sound.ByName(soundName))
 		return nil
 	},
 	"LIFETIME": func(typ *ObjectType, _ *binfile.MemFile, attributeValue string, _ []byte) error {

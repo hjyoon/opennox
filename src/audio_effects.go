@@ -21,6 +21,7 @@ import (
 const (
 	nativeAudioVoiceCount = 16
 	nativeSoundDefCount   = 1024
+	audioDistanceScale    = 15 // GAME.EXE 00452A31 stores the scaled AVNT distance.
 )
 
 var (
@@ -133,7 +134,7 @@ type nativeSoundDef struct {
 	playbackFlags       uint8
 	hearingFlags        int16
 	volume              uint32
-	maxDist             int
+	audibleRadius       int // PE32 sound definition +0x40. Read by GAME.EXE 004522B0.
 	voicePriorityClass  int8
 	maxConcurrentEvents uint8 // PE32 definition +0x38. The limit for instances of the same sound.
 	maxLoopCycles       uint8 // PE32 definition +0x3C. The limit for complete loop cycles.
@@ -147,7 +148,7 @@ type nativeSoundDef struct {
 func defaultNativeSoundDef() nativeSoundDef {
 	return nativeSoundDef{
 		volume:             0x4000,
-		maxDist:            600,
+		audibleRadius:      600,
 		voicePriorityClass: 1,
 	}
 }
@@ -288,7 +289,7 @@ func (s *nativeAudioEffectsState) parseAUDLocked(data []byte) (int, int, error) 
 			return r.off, i, fmt.Errorf("AUD record %q distance: %w", name, err)
 		}
 		if distanceUnits > 0 {
-			def.maxDist = 15 * int(distanceUnits)
+			def.audibleRadius = audioDistanceScale * int(distanceUnits)
 		}
 		if def.maxConcurrentEvents, err = r.u8(); err != nil {
 			return r.off, i, fmt.Errorf("AUD record %q field14: %w", name, err)
@@ -417,7 +418,7 @@ func (s *nativeAudioEffectsState) parseAVNTLocked(data []byte) (int, error) {
 				return r.off, err
 			}
 			if v > 0 {
-				def.maxDist = 15 * int(v)
+				def.audibleRadius = audioDistanceScale * int(v)
 			}
 		case sound.AVNTHearingFlags:
 			if def.hearingFlags, err = r.i16(); err != nil {

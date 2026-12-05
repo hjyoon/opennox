@@ -108,12 +108,12 @@ type clientDrawables struct {
 	SightOccluderHead_6D3DBC    *Drawable
 	evictableHead_6D3DC8        *Drawable
 	EvictableTail_6D3DCC        *Drawable
-	updateListHead_712984       *Drawable // GAME.EXE 0049BCB4 stores the head, 0049BD40 reads it.
-	playerListHead_6D3DDC       *Drawable // GAME.EXE 00459EFA stores the head, 0045A000 reads it.
-	minimapListHead_6D3DD8      *Drawable // GAME.EXE 00459E18 stores the head, 00459EB0 reads it.
-	OffscreenCleanupHead_712944 *Drawable // GAME.EXE 0049BADA stores the head, 0049BB41 reads it.
-	ExpiryHead_712940           *Drawable // GAME.EXE 0049B990 stores the first expiry, 0049BA70 reads it.
-	AudioLoopHead_6D3DC4        *Drawable
+	updateListHead_712984       *Drawable     // GAME.EXE 0049BCB4 stores the head, 0049BD40 reads it.
+	playerListHead_6D3DDC       *Drawable     // GAME.EXE 00459EFA stores the head, 0045A000 reads it.
+	minimapListHead_6D3DD8      *Drawable     // GAME.EXE 00459E18 stores the head, 00459EB0 reads it.
+	OffscreenCleanupHead_712944 *Drawable     // GAME.EXE 0049BADA stores the head, 0049BB41 reads it.
+	ExpiryHead_712940           *Drawable     // GAME.EXE 0049B990 stores the first expiry, 0049BA70 reads it.
+	AmbientLoopListHead_6D3DC4  *Drawable     // GAME.EXE 00459F6A sets the head, 0045A090 reads it.
 	SpatialCells_7122AC         [][]*Drawable // PE32 grid pointer assigned by 0049A8F8. Indexed by column, then row.
 	SpatialGridSide_7122B0      int           // PE32 cells per axis set by 0049A8E6.
 	LoadError                   bool
@@ -197,8 +197,8 @@ func (c *clientDrawables) FirstUpdatingDrawable_49BD40() *Drawable {
 	return c.updateListHead_712984
 }
 
-func (c *clientDrawables) FirstAudioLoopDrawable_45A090() *Drawable {
-	return c.AudioLoopHead_6D3DC4
+func (c *clientDrawables) FirstAmbientLoopDrawable_45A090() *Drawable {
+	return c.AmbientLoopListHead_6D3DC4
 }
 
 func (c *clientDrawables) FirstMinimapDrawable_459EB0() *Drawable {
@@ -300,13 +300,15 @@ func (c *clientDrawables) UnlinkOffscreenCleanupDrawable_49BAF0(drawable *Drawab
 	drawable.ObjFlags &^= object.FlagSightDestroy
 }
 
-func (c *clientDrawables) LinkAudioLoopDrawable_459F40(dr *Drawable) {
-	dr.NextAudioDrawable = c.AudioLoopHead_6D3DC4
-	dr.PreviousAudioDrawable = nil
-	if c.AudioLoopHead_6D3DC4 != nil {
-		c.AudioLoopHead_6D3DC4.PreviousAudioDrawable = dr
+// LinkAmbientLoopDrawable_459F40 prepends an emitter to the ambient loop list.
+// The GAME.EXE entry is at PE32 file offset 0x059F40.
+func (c *clientDrawables) LinkAmbientLoopDrawable_459F40(source *Drawable) {
+	source.NextAmbientLoopDrawable = c.AmbientLoopListHead_6D3DC4
+	source.PreviousAmbientLoopDrawable = nil
+	if c.AmbientLoopListHead_6D3DC4 != nil {
+		c.AmbientLoopListHead_6D3DC4.PreviousAmbientLoopDrawable = source
 	}
-	c.AudioLoopHead_6D3DC4 = dr
+	c.AmbientLoopListHead_6D3DC4 = source
 }
 
 // RemoveMinimapMarkerReasons_459E30 unlinks the drawable when its last reason
@@ -766,8 +768,8 @@ type Drawable struct {
 	PreviousMinimapDrawable      *Drawable      // PE32 +0x19C. Read when unlinking at 00459E69.
 	NextPlayerDrawable           *Drawable      // PE32 +0x1A0. Traversed by 0045A010.
 	PreviousPlayerDrawable       *Drawable      // PE32 +0x1A4. Read when unlinking at 00459F1A.
-	NextAudioDrawable            *Drawable      // PE32 offset 0x1A8.
-	PreviousAudioDrawable        *Drawable      // PE32 offset 0x1AC.
+	NextAmbientLoopDrawable      *Drawable      // PE32 +0x1A8. GAME.EXE 00459F4A links the source, 0045A0A8 reads the next one.
+	PreviousAmbientLoopDrawable  *Drawable      // PE32 +0x1AC. GAME.EXE 00459F7E reads the previous source when unlinking.
 	Union                        DrawableUnion  // 108, 432
 	InventoryCopyTail            uint32         // PE32 +0x1C4. Sixth word of the item payload copied by GAME.EXE 00464A84 and 00465B20.
 	EffectListHead               *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
@@ -779,10 +781,10 @@ type Drawable struct {
 	FadingOut                    uint32         // PE32 offset 0x1E0.
 	WasVisible                   uint32         // PE32 offset 0x1E4.
 	HiddenByServer               uint32         // PE32 offset 0x1E8.
-	AudioLoop                    uint32         // 123, 492
-	ParticleEffectHandle         unsafe.Pointer // Go particle backlink in the PE32 layout at +0x1F0. 004AFE50 stored the original backlink at +0x1B0.
-	ReservedTailAt1F4            uint32         // PE32 +0x1F4. Within the record cleared by GAME.EXE 0044D0EA.
-	ReservedTailAt1F8            uint32         // PE32 +0x1F8. Within the record cleared by GAME.EXE 0044D0EA.
+	AmbientLoopSoundID           uint32         // PE32 +0x1EC. Copied from the thing by 0044D165 and read by 0045A9BC.
+	ParticleEffectHandle         unsafe.Pointer // PE32 +0x1F0 holds the Go particle backlink. GAME.EXE used +0x1F0 for the ambient event pointer and +0x1B0 for the particle backlink.
+	LegacyAmbientEventSerial     uint32         // PE32 +0x1F4. GAME.EXE 00452EA4 copies the ambient event serial.
+	LegacyAmbientEventDefinition uint32         // PE32 +0x1F8. GAME.EXE 00452EAA copies the ambient event's sound definition address.
 	EffectDirectionWord          uint32         // PE32 +0x1FC. 0048F175, 004995EE and 004998C8 write the direction in the low WORD.
 	clientHandle                 uintptr        // EXT
 }
@@ -1059,7 +1061,7 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.DrawData = typ.DrawData
 	s.AnimationFrame = typ.InitialAnimationFrame
 	s.ClientUpdateFuncPtr = typ.ClientUpdate
-	s.AudioLoop = typ.AudioLoop
+	s.AmbientLoopSoundID = typ.AmbientLoopSoundID
 	s.LightFlags = uint32(typ.LightFlags)
 	s.LightDirectionMode = typ.LightDirectionMode
 	s.LightColor = typ.LightColor

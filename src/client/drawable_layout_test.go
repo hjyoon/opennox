@@ -205,8 +205,28 @@ func TestDrawableFXNativeLayout(t *testing.T) {
 
 func TestDrawableNativeLayout(t *testing.T) {
 	var dr Drawable
-	if unsafe.Sizeof(uintptr(0)) == 4 && unsafe.Offsetof(dr.ExpiryFrame) != 0x164 {
+	pointerSize := unsafe.Sizeof(uintptr(0))
+	if pointerSize == 4 && unsafe.Offsetof(dr.ExpiryFrame) != 0x164 {
 		t.Errorf("Drawable.ExpiryFrame = %#x, want PE32 offset 0x164", unsafe.Offsetof(dr.ExpiryFrame))
+	}
+	wantAmbientNext, wantAmbientSound, wantAmbientSerial := uintptr(0x1A8), uintptr(0x1EC), uintptr(0x1F4)
+	if pointerSize == 8 {
+		wantAmbientNext, wantAmbientSound, wantAmbientSerial = 544, 656, 672
+	}
+	ambientFields := []struct {
+		name      string
+		off, want uintptr
+	}{
+		{"NextAmbientLoopDrawable", unsafe.Offsetof(dr.NextAmbientLoopDrawable), wantAmbientNext},
+		{"PreviousAmbientLoopDrawable", unsafe.Offsetof(dr.PreviousAmbientLoopDrawable), wantAmbientNext + pointerSize},
+		{"AmbientLoopSoundID", unsafe.Offsetof(dr.AmbientLoopSoundID), wantAmbientSound},
+		{"LegacyAmbientEventSerial", unsafe.Offsetof(dr.LegacyAmbientEventSerial), wantAmbientSerial},
+		{"LegacyAmbientEventDefinition", unsafe.Offsetof(dr.LegacyAmbientEventDefinition), wantAmbientSerial + 4},
+	}
+	for _, field := range ambientFields {
+		if field.off != field.want {
+			t.Errorf("Drawable.%s offset = %#x, want %#x", field.name, field.off, field.want)
+		}
 	}
 	checks := []struct {
 		name string
@@ -242,14 +262,15 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_100", unsafe.Offsetof(dr.NextInSpatialCell)},
 		{"NextMinimapDrawable", unsafe.Offsetof(dr.NextMinimapDrawable)},
 		{"NextPlayerDrawable", unsafe.Offsetof(dr.NextPlayerDrawable)},
-		{"Field_106", unsafe.Offsetof(dr.NextAudioDrawable)},
+		{"NextAmbientLoopDrawable", unsafe.Offsetof(dr.NextAmbientLoopDrawable)},
 		{"Union", unsafe.Offsetof(dr.Union)},
 		{"InventoryCopyTail", unsafe.Offsetof(dr.InventoryCopyTail)},
 		{"EffectListHead", unsafe.Offsetof(dr.EffectListHead)},
 		{"ClientUpdateFuncPtr", unsafe.Offsetof(dr.ClientUpdateFuncPtr)},
 		{"PredictionVelocityXBits", unsafe.Offsetof(dr.PredictionVelocityXBits)},
 		{"ParticleEffectHandle", unsafe.Offsetof(dr.ParticleEffectHandle)},
-		{"ReservedTailAt1F4", unsafe.Offsetof(dr.ReservedTailAt1F4)},
+		{"LegacyAmbientEventSerial", unsafe.Offsetof(dr.LegacyAmbientEventSerial)},
+		{"LegacyAmbientEventDefinition", unsafe.Offsetof(dr.LegacyAmbientEventDefinition)},
 		{"clientHandle", unsafe.Offsetof(dr.clientHandle)},
 	}
 	for _, check := range checks {

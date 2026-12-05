@@ -128,7 +128,7 @@ func (f *playerSelectorFixtureR277) checkSelection(t *testing.T, mapped, frame i
 	if otherOracle != nil {
 		wantOther = *otherOracle
 	}
-	img, panim, got := f.c.sub_4B8FA0(f.dr)
+	img, panim, got := f.c.selectPlayerBodyFrame_4B8FA0(f.dr)
 	if frame < 0 {
 		if img != nil || panim != nil || got != -1 {
 			t.Errorf("negative/empty selection returned img=%p panim=%p frame=%d, want nil/nil/-1", img, panim, got)

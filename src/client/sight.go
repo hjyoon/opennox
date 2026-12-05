@@ -427,8 +427,8 @@ func (c *clientSight) sightSpanEndpoints(vp *noxrender.Viewport, ss *SightObject
 		var rect types.Rectf
 		rect.Min.X = float32(float64(dr.PosVec.X))
 		rect.Min.Y = float32(float64(dr.PosVec.Y))
-		rect.Max.X = float32(float64(dr.PosVec.X + int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+196184))))
-		rect.Max.Y = float32(float64(dr.PosVec.Y + int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+196188))))
+		rect.Max.X = float32(float64(dr.PosVec.X + int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))))
+		rect.Max.Y = float32(float64(dr.PosVec.Y + int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))))
 		startAngle := ss.StartAngle.ConvA()
 		viewRay.Max.X = float32(c.sightViewCenter_6FD938.X + sightFarAtAngleX(startAngle))
 		viewRay.Max.Y = float32(c.sightViewCenter_6FD938.Y + sightFarAtAngleY(startAngle))
@@ -673,8 +673,8 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 		}
 		ind := int32(dr.AngleOrIdleState)
 		pos = dr.PosVec.Add(image.Point{
-			X: int(memmap.Int32(0x587000, 8*uintptr(ind)+196184) / 2),
-			Y: int(memmap.Int32(0x587000, 8*uintptr(ind)+196188) / 2),
+			X: int(memmap.Int32(0x587000, 8*uintptr(ind)+DoorDirectionVectorsOffset_5B6E58) / 2),
+			Y: int(memmap.Int32(0x587000, 8*uintptr(ind)+DoorDirectionVectorsOffset_5B6E58+4) / 2),
 		})
 	}
 	if dr.Flags().Has(object.FlagShadow) {
@@ -1205,13 +1205,13 @@ func (c *clientSight) addDoorOccluder_4974B0(dr *Drawable) {
 	ss.Kind = sightKindDrDoor
 	ss.Drawable = dr
 	doorDirectionOffset := int32(dr.AngleOrIdleState) * 8
-	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+196184)/2 - int32(dr.PosVec.X))
-	doorCenterDeltaY := int32(c.sightViewCenter_6FD938.Y) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+196188)/2 - int32(dr.PosVec.Y)
+	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58)/2 - int32(dr.PosVec.X))
+	doorCenterDeltaY := int32(c.sightViewCenter_6FD938.Y) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58+4)/2 - int32(dr.PosVec.Y)
 	distanceSquared := float32(float64(doorCenterDeltaY)*float64(doorCenterDeltaY) + doorCenterDeltaX*doorCenterDeltaX)
 	ss.DistanceSquared = int32(distanceSquared)
 	ss.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(dr.PosVec.Y-c.sightViewCenter_6FD938.Y), int32(dr.PosVec.X-c.sightViewCenter_6FD938.X))
 	ss.StartAngle = ss.StartAngle.Normalize()
-	ss.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(dr.PosVec.Y+int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+196188))-c.sightViewCenter_6FD938.Y), int32(dr.PosVec.X+int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+196184))-c.sightViewCenter_6FD938.X))
+	ss.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(dr.PosVec.Y+int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))-c.sightViewCenter_6FD938.Y), int32(dr.PosVec.X+int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))-c.sightViewCenter_6FD938.X))
 	ss.EndAngle = ss.EndAngle.Normalize()
 	endAngle := ss.EndAngle
 	startAngle := ss.StartAngle

@@ -560,7 +560,7 @@ func initGameSession435CC0() error {
 		}
 	}
 	c.Server.NPCs.Init()
-	if legacy.Nox_xxx_loadReflSheild_499360() == 0 {
+	if legacy.LoadReflectiveShieldDrawables_499360() == 0 {
 		return errors.New("nox_xxx_loadReflSheild_499360 failed")
 	}
 
@@ -593,11 +593,11 @@ func initGameSession435CC0() error {
 	vp := c.Viewport()
 	vp.Screen = image.Rect(0, 0, sz.X-1, sz.Y-1)
 	vp.Size = sz
-	vp.Field10 = 0
-	vp.Field11 = 0
+	vp.ReservedAt28 = 0
+	vp.ReservedAt2C = 0
 	vp.CameraShakeY = 0
-	v1 := nox_video_getCutSize()
-	c.nox_draw_setCutSize(v1, 0)
+	cutSize := nox_video_getCutSize()
+	c.nox_draw_setCutSize(cutSize, 0)
 	if noxflags.HasGame(noxflags.GameModeCoop) {
 		sendServerPlayerSave_41CC00(clientCurSave().Path())
 	} else if c.srv.questModeSelected_4D6F50() || questJoinSelected_4D6F70() {

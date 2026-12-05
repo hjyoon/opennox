@@ -18,6 +18,10 @@ const (
 	DrawableSpatialCellSize = 128
 )
 
+// DoorDirectionVectorsOffset_5B6E58 locates the signed X/Y pairs indexed by the
+// doorway angle at GAME.EXE 004BCD38 and 004984F8.
+const DoorDirectionVectorsOffset_5B6E58 = 196184
+
 const (
 	nox_drawable_list_1_cap = 8192
 	nox_drawable_lists_cap  = 512

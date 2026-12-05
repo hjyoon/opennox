@@ -735,7 +735,7 @@ func (c *Client) cmainLoop() {
 	}
 	serviceAudioDuringBlockingWork_43F140(300)
 	if !isDedicatedServer {
-		if !noxClient.sub_43C060() {
+		if !noxClient.initializeClientPresentation_43C060() {
 			return
 		}
 	}
@@ -1203,7 +1203,7 @@ func teardownClientSession_435EB0() {
 	} else {
 		c.Nox_xxx_cliSendOutgoingClient_43CB50()
 	}
-	legacy.Sub_499450()
+	legacy.ReleaseReflectiveShieldDrawables_499450()
 	c.clearClientMapState_467DF0(false)
 	freeDrawableEffectPool_495AE0()
 	legacy.FreeClientFriendList_4959D0()

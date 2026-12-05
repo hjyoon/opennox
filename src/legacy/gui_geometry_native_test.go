@@ -70,7 +70,7 @@ func TestGuiGeometryNativeLayout(t *testing.T) {
 	if got := cfixture.GUIGeometryLayout(); got != want {
 		t.Fatal("native Window/viewport and fixed32 geometry layouts", got, want)
 	}
-	if unsafe.Offsetof(vp.World) != 4*word || unsafe.Offsetof(vp.Size) != 8*word || unsafe.Offsetof(vp.Field10) != 10*word || unsafe.Offsetof(vp.Field11) != 11*word || unsafe.Offsetof(vp.CameraShakeY) != 12*word {
+	if unsafe.Offsetof(vp.World) != 4*word || unsafe.Offsetof(vp.Size) != 8*word || unsafe.Offsetof(vp.ReservedAt28) != 10*word || unsafe.Offsetof(vp.ReservedAt2C) != 11*word || unsafe.Offsetof(vp.CameraShakeY) != 12*word {
 		t.Fatal("native viewport field grouping")
 	}
 }

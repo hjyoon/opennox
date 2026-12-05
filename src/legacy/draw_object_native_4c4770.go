@@ -23,32 +23,32 @@ func drawObjectWallVisible4C4770(vp *noxrender.Viewport, dr *client.Drawable, wo
 	if memmap.Uint32(0x587000, 80808) == 0 || dr.Flags()&0x40000001 != 0 || dr.Class()&0x80 == 0 {
 		return true
 	}
-	client := GetClient()
+	cl := GetClient()
 	from := [2]int32{int32(vp.Screen.Min.X) + worldDX,
 		int32(vp.Screen.Min.Y) + int32(dr.Pos().Y) - int32(vp.World.Min.Y)}
 	direction := dr.AngleOrIdleState
-	offset := 196184 + 8*uintptr(direction)
+	offset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(direction)
 	to := [2]int32{
 		from[0] + memmap.Int32(0x587000, offset),
 		from[1] + memmap.Int32(0x587000, offset+4),
 	}
 	x, y := (from[0]+to[0])>>1, (from[1]+to[1])>>1
 	if direction != 0 && direction < 24 && (direction < 8 || direction > 16) {
-		if client.SightScanlineIntersects_4C5630(int(x-5), int(x-5), int(y)) != 0 {
+		if cl.SightScanlineIntersects_4C5630(int(x-5), int(x-5), int(y)) != 0 {
 			from[0] -= 2
 			to[0] -= 2
-		} else if client.SightScanlineIntersects_4C5630(int(x+5), int(x+5), int(y)) != 0 {
+		} else if cl.SightScanlineIntersects_4C5630(int(x+5), int(x+5), int(y)) != 0 {
 			from[0] += 2
 			to[0] += 2
 		}
-	} else if client.SightScanlineIntersects_4C5630(int(x), int(x), int(y-5)) != 0 {
+	} else if cl.SightScanlineIntersects_4C5630(int(x), int(x), int(y-5)) != 0 {
 		from[1] -= 2
 		to[1] -= 2
-	} else if client.SightScanlineIntersects_4C5630(int(x), int(x), int(y+5)) != 0 {
+	} else if cl.SightScanlineIntersects_4C5630(int(x), int(x), int(y+5)) != 0 {
 		from[1] += 2
 		to[1] += 2
 	}
-	_, _, visible := client.ClipWallSegment(image.Pt(int(from[0]), int(from[1])), image.Pt(int(to[0]), int(to[1])),
+	_, _, visible := cl.ClipWallSegment(image.Pt(int(from[0]), int(from[1])), image.Pt(int(to[0]), int(to[1])),
 		0, int(clientDisplayStorageNative.width))
 	return visible
 }

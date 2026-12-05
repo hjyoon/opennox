@@ -131,7 +131,7 @@ func (c *Client) nox_xxx_loadPal_4A96C0_video_read_palette() {
 	}
 }
 
-func (c *Client) sub_43C060() bool {
+func (c *Client) initializeClientPresentation_43C060() bool {
 	c.nox_xxx_loadPal_4A96C0_video_read_palette()
 	c.guiLoadBorderImages()
 	c.loadMainMenuBackground_4A2210()

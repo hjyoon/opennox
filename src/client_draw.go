@@ -292,7 +292,7 @@ func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
 	c.nox_client_maybeDrawFrontWalls(vp)
 	r.DrawFade(false)
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
-		drawDebugAI(vp)
+		drawDebugAI_476270(vp)
 	}
 	if c.Debug.ShowSight {
 		c.DrawDebugSight(vp)
@@ -436,8 +436,8 @@ func (c *Client) drawOverlaySprites_475FE0(vp *noxrender.Viewport) {
 
 func drawableSortKey4761B0(dr, player *client.Drawable) int32 {
 	dirOff := uintptr(dr.AngleOrIdleState) * 8
-	dirX := memmap.Int32(0x587000, 196184+dirOff)
-	dirY := memmap.Int32(0x587000, 196188+dirOff)
+	dirX := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+dirOff)
+	dirY := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+4+dirOff)
 	y := int32(dr.PosVec.Y)
 	if player == nil {
 		return y + dirY/2

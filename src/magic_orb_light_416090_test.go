@@ -58,7 +58,7 @@ func magicOrbFixture416090(t *testing.T, glow bool) (*Client, *client.Drawable, 
 	*dr = client.Drawable{PosVec: image.Pt(132, 241), ZVal: 12, ZVal2: 4}
 	vp, freeViewport := alloc.NewHigh(noxrender.Viewport{})
 	t.Cleanup(freeViewport)
-	*vp = noxrender.Viewport{Screen: image.Rect(2, 3, 62, 63), World: image.Rect(100, 200, 160, 260), Size: image.Pt(60, 60), Field10: 7, Field11: 9, CameraShakeY: -3}
+	*vp = noxrender.Viewport{Screen: image.Rect(2, 3, 62, 63), World: image.Rect(100, 200, 160, 260), Size: image.Pt(60, 60), ReservedAt28: 7, ReservedAt2C: 9, CameraShakeY: -3}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{"drawable": dr.C(), "render-data": data.C(), "viewport": vp.C()} {
 			if uintptr(pointer) <= uintptr(^uint32(0)) {

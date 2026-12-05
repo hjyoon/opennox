@@ -9,6 +9,11 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+const (
+	reflectiveShieldDrawableSlotsOffset_6FD950 = 1217468 // GAME.EXE 00499375 stores the first shield.
+	reflectiveShieldPositionOffsets_5AE7F0     = 161776  // Signed XY pairs read by 00499827–00499863.
+)
+
 var reflectiveShieldTypes = [...]string{
 	"ReflectiveShieldNW", "ReflectiveShieldN", "ReflectiveShieldNE",
 	"ReflectiveShieldW", "", "ReflectiveShieldE",
@@ -16,10 +21,10 @@ var reflectiveShieldTypes = [...]string{
 }
 
 func shieldDrawableSlot(direction int) **client.Drawable {
-	return (**client.Drawable)(unsafe.Pointer(memmap.PtrPtr(0x5D4594, 1217468+4*uintptr(direction))))
+	return (**client.Drawable)(unsafe.Pointer(memmap.PtrPtr(0x5D4594, reflectiveShieldDrawableSlotsOffset_6FD950+4*uintptr(direction))))
 }
 
-func Nox_xxx_loadReflSheild_499360() int {
+func LoadReflectiveShieldDrawables_499360() int {
 	for direction, name := range reflectiveShieldTypes {
 		var shield *client.Drawable
 		if name != "" {
@@ -32,11 +37,11 @@ func Nox_xxx_loadReflSheild_499360() int {
 		}
 		*shieldDrawableSlot(direction) = shield
 	}
-	*memmap.PtrUint32(0x5D4594, 1217504) = 0
+	*memmap.PtrUint32(0x5D4594, lastBookRewardInputTickOffset_6FD974) = 0
 	return 1
 }
 
-func releaseReflectiveShields() int32 {
+func releaseReflectiveShieldDrawables_499450() int32 {
 	var result int32
 	for direction := range reflectiveShieldTypes {
 		slot := shieldDrawableSlot(direction)
@@ -45,7 +50,7 @@ func releaseReflectiveShields() int32 {
 		}
 		*slot = nil
 	}
-	*memmap.PtrUint32(0x5D4594, 1217504) = 0
+	*memmap.PtrUint32(0x5D4594, lastBookRewardInputTickOffset_6FD974) = 0
 	return result
 }
 
@@ -56,13 +61,13 @@ func Nox_xxx_drawShield_499810(view *noxrender.Viewport, d *client.Drawable) {
 	}
 	shield := *shieldDrawableSlot(direction)
 	if shield != nil {
-		offsets := memmap.PtrT[[9][2]int32](0x587000, 161776)
+		offsets := memmap.PtrT[[9][2]int32](0x587000, reflectiveShieldPositionOffsets_5AE7F0)
 		at := offsets[direction]
 		shield.SetPos(d.Pos().Add(image.Pt(int(at[0]), int(d.ZVal)+int(at[1]))))
 		shield.CallDraw(view)
 	}
 }
 
-func Sub_499450() {
-	releaseReflectiveShields()
+func ReleaseReflectiveShieldDrawables_499450() {
+	releaseReflectiveShieldDrawables_499450()
 }

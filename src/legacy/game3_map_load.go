@@ -270,8 +270,8 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 				index = s.u32()
 			}
 			d.AngleOrIdleState = byte(direction)
-			x := int32(d.PosVec.X) + memmap.Int32(0x587000, uintptr(uint32(196184+8*index)))/2
-			y := int32(d.PosVec.Y) + memmap.Int32(0x587000, uintptr(uint32(196188+8*index)))/2
+			x := int32(d.PosVec.X) + memmap.Int32(0x587000, uintptr(uint32(client.DoorDirectionVectorsOffset_5B6E58+8*index)))/2
+			y := int32(d.PosVec.Y) + memmap.Int32(0x587000, uintptr(uint32(client.DoorDirectionVectorsOffset_5B6E58+4+8*index)))/2
 			h.attachWall(d, int32(x/23), int32(y/23))
 		}
 	case 1:

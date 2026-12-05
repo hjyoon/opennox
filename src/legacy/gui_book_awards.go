@@ -262,8 +262,10 @@ func storeBookRewardPathSegment(a, b *rayPoint) int32 {
 	return int32(result)
 }
 
+const lastBookRewardInputTickOffset_6FD974 = 1217504 // GAME.EXE 00499D2A stores the effect's input tick.
+
 func notifyBookReward(kind uintptr, id, extra int32) {
-	last := memmap.PtrUint32(0x5D4594, 1217504)
+	last := memmap.PtrUint32(0x5D4594, lastBookRewardInputTickOffset_6FD974)
 	if noxflags.HasGame(noxflags.GameModeCoop) && uint32(GetClient().GetInputSeq())-*last < 2 {
 		return
 	}

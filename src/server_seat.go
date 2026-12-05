@@ -48,7 +48,7 @@ func (c *Client) resetRenderer(sz image.Point, _ bool) error {
 func (c *Client) copyPixBuffer() {
 }
 
-func (c *Client) sub_43C060() bool {
+func (c *Client) initializeClientPresentation_43C060() bool {
 	return true
 }
 
@@ -85,8 +85,3 @@ func (c *Client) SightContainsPoint_4992B0(x int, y int) int {
 }
 
 func playMovieFile(name string) {}
-
-func sub_4960B0() int {
-	return 1
-}
-func sub_496120_free() {}

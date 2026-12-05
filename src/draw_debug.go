@@ -35,6 +35,8 @@ func init() {
 	client.RegisterDraw("DebugDraw", legacy.Get_nox_thing_debug_draw(), 0, nil)
 }
 
+const drawableFacingVectorsOffset_5B2EA8 = 179880 // GAME.EXE 004BCDFF reads a signed XY pair.
+
 func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	c := noxClient
 	r := c.r
@@ -49,16 +51,16 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if dr.Class()&0x80 != 0 {
 		y1 := p.Y - int(dr.ZSizeMin)
 		y2 := p.Y - int(dr.ZSizeMax)
-		v11 := int(memmap.Int32(0x587000, 196184+8*uintptr(dr.AngleOrIdleState)))
-		v18 := int(memmap.Int32(0x587000, 196188+8*uintptr(dr.AngleOrIdleState)))
+		directionOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(dr.AngleOrIdleState)
+		doorVector := image.Pt(int(memmap.Int32(0x587000, directionOffset)), int(memmap.Int32(0x587000, directionOffset+4)))
 		r.DrawVector(
 			image.Pt(p.X, y1),
-			image.Pt(v11, v18),
+			doorVector,
 			cl,
 		)
 		r.DrawVector(
 			image.Pt(p.X, y2),
-			image.Pt(v11, v18),
+			doorVector,
 			cl,
 		)
 		r.DrawLine(
@@ -67,8 +69,8 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 			cl,
 		)
 		r.DrawLine(
-			image.Pt(p.X+v11, y1+v18),
-			image.Pt(p.X+v11, y2+v18),
+			image.Pt(p.X+doorVector.X, y1+doorVector.Y),
+			image.Pt(p.X+doorVector.X, y2+doorVector.Y),
 			cl,
 		)
 	} else if dr.Class()&0x2 != 0 {
@@ -76,8 +78,8 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 		r.DrawVector(
 			p,
 			image.Point{
-				X: int(memmap.Int32(0x587000, 179880+8*uintptr(dr.AnimationDirection))),
-				Y: int(memmap.Int32(0x587000, 179884+8*uintptr(dr.AnimationDirection))),
+				X: int(memmap.Int32(0x587000, drawableFacingVectorsOffset_5B2EA8+8*uintptr(dr.AnimationDirection))),
+				Y: int(memmap.Int32(0x587000, drawableFacingVectorsOffset_5B2EA8+4+8*uintptr(dr.AnimationDirection))),
 			},
 			cl,
 		)
@@ -89,8 +91,8 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 		r.DrawVector(
 			p,
 			image.Point{
-				X: int(memmap.Int32(0x587000, 179880+8*uintptr(dr.AnimationDirection))),
-				Y: int(memmap.Int32(0x587000, 179884+8*uintptr(dr.AnimationDirection))),
+				X: int(memmap.Int32(0x587000, drawableFacingVectorsOffset_5B2EA8+8*uintptr(dr.AnimationDirection))),
+				Y: int(memmap.Int32(0x587000, drawableFacingVectorsOffset_5B2EA8+4+8*uintptr(dr.AnimationDirection))),
 			},
 			cl,
 		)
@@ -187,20 +189,21 @@ func drawDebugBox(r *NoxRender, b *server.ShapeBox, p image.Point, cl color.Colo
 	r.DrawLine(p4, p2, cl)
 }
 
-func sub_50D210() int {
-	return int(memmap.Int32(0x5D4594, 2386204))
+func selectedAIPathPoint_50D210() int {
+	const selectedAIPathPointOffset_81AEB0 = 2386204 // GAME.EXE 00476282 uses the index to mark the selected point.
+	return int(memmap.Int32(0x5D4594, selectedAIPathPointOffset_81AEB0))
 }
 
-func drawDebugAI(vp *noxrender.Viewport) {
+func drawDebugAI_476270(vp *noxrender.Viewport) {
 	c := noxClient
 	r := c.r
 
 	if arr := c.srv.AI.Paths.Points(); len(arr) >= 2 {
-		cur := sub_50D210()
+		selectedPoint := selectedAIPathPoint_50D210()
 		var lp image.Point
 		for i := 0; i < len(arr)-1; i++ {
 			var cl color.Color
-			if i == cur {
+			if i == selectedPoint {
 				cl = nox_color_red
 			} else if arr[i].X < 0.0 || arr[i].Y < 0.0 {
 				cl = nox_color_blue_2650684

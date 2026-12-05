@@ -127,8 +127,8 @@ func legacyViewportFromWords32(words *[13]uint32) noxrender.Viewport {
 		Screen:       image.Rectangle{Min: point(0), Max: point(2)},
 		World:        image.Rectangle{Min: point(4), Max: point(6)},
 		Size:         point(8),
-		Field10:      uint(words[10]),
-		Field11:      uint(words[11]),
+		ReservedAt28: uint(words[10]),
+		ReservedAt2C: uint(words[11]),
 		CameraShakeY: int(int32(words[12])),
 	}
 }

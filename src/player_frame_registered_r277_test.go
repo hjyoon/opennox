@@ -98,7 +98,7 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 	}
 
 	// These literal frame/color expectations do not call selectAnimationFrame_4BC5D0,
-	// sub_4B8FA0, or any independent copy of the production selector.
+	// selectPlayerBodyFrame_4B8FA0, or any independent copy of the production selector.
 	tests := []struct {
 		name      string
 		kind      client.AnimKind

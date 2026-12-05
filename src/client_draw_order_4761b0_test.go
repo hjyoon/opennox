@@ -21,8 +21,8 @@ func TestDrawableSortKey4761B0(t *testing.T) {
 	const dir = byte(251)
 	dr.AngleOrIdleState = dir
 	dirOff := uintptr(dir) * 8
-	dirX := memmap.PtrInt32(0x587000, 196184+dirOff)
-	dirY := memmap.PtrInt32(0x587000, 196188+dirOff)
+	dirX := memmap.PtrInt32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+dirOff)
+	dirY := memmap.PtrInt32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+4+dirOff)
 	oldX, oldY := *dirX, *dirY
 	t.Cleanup(func() {
 		*dirX, *dirY = oldX, oldY
@@ -67,8 +67,8 @@ func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 		}
 	}
 	dirOff := uintptr(dr.AngleOrIdleState) * 8
-	dirX := memmap.PtrInt32(0x587000, 196184+dirOff)
-	dirY := memmap.PtrInt32(0x587000, 196188+dirOff)
+	dirX := memmap.PtrInt32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+dirOff)
+	dirY := memmap.PtrInt32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+4+dirOff)
 	oldX, oldY := *dirX, *dirY
 	*dirX, *dirY = 4, -6
 	t.Cleanup(func() {
@@ -82,12 +82,11 @@ func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 		*playerSlot = oldPlayer
 	})
 
-	c := new(Client)
-	if !c.sub_476160(dr, other) {
+	c := &Client{Client: &client.Client{}}
+	c.DrawableQueue = []*client.Drawable{other, dr}
+	c.sortWorldDrawQueues()
+	if c.DrawableQueue[0] != dr || c.DrawableQueue[1] != other {
 		t.Fatal("special key 14 should sort before ordinary key 15")
-	}
-	if c.sub_476160(other, dr) {
-		t.Fatal("ordinary key 15 should not sort before special key 14")
 	}
 
 	signedZ := &client.Drawable{PosVec: image.Pt(0, 20), ZVal: 0xffff}

@@ -18,10 +18,10 @@ func reflectiveShieldSlot(direction int) **nox_drawable {
 }
 
 //export nox_xxx_loadReflSheild_499360
-func nox_xxx_loadReflSheild_499360() C.int { return C.int(Nox_xxx_loadReflSheild_499360()) }
+func nox_xxx_loadReflSheild_499360() C.int { return C.int(LoadReflectiveShieldDrawables_499360()) }
 
 //export sub_499450
-func sub_499450() C.int { return C.int(releaseReflectiveShields()) }
+func sub_499450() C.int { return C.int(releaseReflectiveShieldDrawables_499450()) }
 
 //export nox_xxx_drawShield_499810
 func nox_xxx_drawShield_499810(view *nox_draw_viewport_t, drawable *nox_drawable) C.int {

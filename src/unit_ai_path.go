@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/libs/wall"
 
+	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
@@ -446,8 +447,8 @@ func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y 
 			ud := door.UpdateData
 			currentDirection := *(*uint32)(unsafe.Add(ud, 12))
 			if currentDirection == *(*uint32)(unsafe.Add(ud, 4)) {
-				doorDeltaX := memmap.Int32(0x587000, uintptr(currentDirection)*8+196184)
-				doorDeltaY := memmap.Int32(0x587000, uintptr(currentDirection)*8+196188)
+				doorDeltaX := memmap.Int32(0x587000, uintptr(currentDirection)*8+client.DoorDirectionVectorsOffset_5B6E58)
+				doorDeltaY := memmap.Int32(0x587000, uintptr(currentDirection)*8+client.DoorDirectionVectorsOffset_5B6E58+4)
 				if doorDeltaX > 0 {
 					if doorDeltaY > 0 {
 						if door.ObjOwner != nil {

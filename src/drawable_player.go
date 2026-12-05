@@ -166,9 +166,9 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if pl == nil {
 		return 1
 	}
-	v30 := false
-	if pl2 := getCurPlayer(); pl2 != nil && pl2.StatusFlags&0x1 != 0 {
-		v30 = true
+	viewerIsObserver := false
+	if viewer := getCurPlayer(); viewer != nil && viewer.StatusFlags&0x1 != 0 {
+		viewerIsObserver = true
 	}
 	var (
 		sameTeam = false
@@ -203,16 +203,16 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	for i, cl := range colors {
 		c.r.Data().SetMaterial(i+1, cl)
 	}
-	img, panim, fi := c.sub_4B8FA0(dr)
-	if img == nil {
+	bodyImage, animation, frameIndex := c.selectPlayerBodyFrame_4B8FA0(dr)
+	if bodyImage == nil {
 		return 0
 	}
-	legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, img)
-	c.DrawArmorAndWeapon(vp, dr, pl, panim, fi)
+	legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, bodyImage)
+	c.DrawArmorAndWeapon(vp, dr, pl, animation, frameIndex)
 	for i := range colors {
 		c.r.Data().SetMaterial(i+1, nox_color_white_2523948)
 	}
-	if !(v30 || !dr.HasEnchant(0) || int(dr.NetCode32) == legacy.ClientPlayerNetCode() || c.ClientPlayerUnit() != nil && (c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) || sameTeam)) {
+	if !(viewerIsObserver || !dr.HasEnchant(0) || int(dr.NetCode32) == legacy.ClientPlayerNetCode() || c.ClientPlayerUnit() != nil && (c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) || sameTeam)) {
 		return 1
 	}
 	c.DrawObjectName(vp, dr, tm, pl.Name())
@@ -230,33 +230,33 @@ func hasChatBubble(dr *client.Drawable) bool {
 	return legacy.Nox_xxx_netCode2ChatBubble_48D850(int(dr.NetCode32)) != 0
 }
 
-func (c *Client) sub_4B8FA0(dr *client.Drawable) (noxrender.ImageHandle, *client.PlayerAnimation, int) {
-	dd := (*client.PlayerDrawData)(dr.DrawData)
-	var aind int32
+func (c *Client) selectPlayerBodyFrame_4B8FA0(dr *client.Drawable) (noxrender.ImageHandle, *client.PlayerAnimation, int) {
+	data := (*client.PlayerDrawData)(dr.DrawData)
+	var animationIndex int32
 	if dr.AnimationState != 0 || !hasChatBubble(dr) {
 		if dr.AnimationState != 4 {
-			aind = int32(dr.AnimationState)
+			animationIndex = int32(dr.AnimationState)
 		} else if !dr.HasEnchant(server.ENCHANT_SNEAK) {
-			aind = int32(dr.AnimationState)
+			animationIndex = int32(dr.AnimationState)
 		} else {
-			aind = 53
+			animationIndex = 53
 		}
 	} else {
-		aind = 19
+		animationIndex = 19
 	}
-	panim := &dd.Anim[aind]
-	if panim.Base.FrameCount == 0 {
+	animation := &data.Anim[animationIndex]
+	if animation.Base.FrameCount == 0 {
 		return nil, nil, -1
 	}
-	ind := c.selectAnimationFrame_4BC5D0(dr, &panim.Base)
-	if ind < 0 {
+	frameIndex := c.selectAnimationFrame_4BC5D0(dr, &animation.Base)
+	if frameIndex < 0 {
 		return nil, nil, -1
 	}
-	arr := panim.FramesSlice(panim.Naked.Frames[dr.AnimationDirection])
-	if ind >= len(arr) {
-		ind = len(arr) - 1
+	frames := animation.FramesSlice(animation.Naked.Frames[dr.AnimationDirection])
+	if frameIndex >= len(frames) {
+		frameIndex = len(frames) - 1
 	}
-	return arr[ind], panim, ind
+	return frames[frameIndex], animation, frameIndex
 }
 
 func (c *Client) DrawObjectName(vp *noxrender.Viewport, dr *client.Drawable, tm *server.Team, name string) {

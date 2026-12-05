@@ -22,7 +22,7 @@ func highAddressWall48EA70(t *testing.T) *server.Wall {
 	return wl
 }
 
-func TestFindSecretWallByIDNative48EA70PreservesHighAddressPointers(t *testing.T) {
+func TestFindSecretWallByReplicationID410550PreservesHighAddressPointers(t *testing.T) {
 	firstWall := highAddressWall48EA70(t)
 	firstWall.ReplicationID = 0x1111
 	want := highAddressWall48EA70(t)
@@ -30,10 +30,10 @@ func TestFindSecretWallByIDNative48EA70PreservesHighAddressPointers(t *testing.T
 	second := &server.SecretWall{Wall: want}
 	first := &server.SecretWall{Next: second, Wall: firstWall}
 
-	if got := findSecretWallByIDNative48EA70(first, 0x9234); got != want {
+	if got := findSecretWallByReplicationID_410550(first, 0x9234); got != want {
 		t.Fatalf("secret-wall lookup = %p, want %p", got, want)
 	}
-	if got := findSecretWallByIDNative48EA70(first, 0xffff); got != nil {
+	if got := findSecretWallByReplicationID_410550(first, 0xffff); got != nil {
 		t.Fatalf("missing secret-wall lookup = %p, want nil", got)
 	}
 }

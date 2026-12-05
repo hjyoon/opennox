@@ -2,16 +2,13 @@ package opennox
 
 import (
 	"context"
-	"encoding/binary"
 	"errors"
 	"fmt"
-	"image"
 	"log/slog"
 	"path/filepath"
 	"strings"
 	"unsafe"
 
-	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/log"
@@ -507,17 +504,6 @@ func (s *Server) updateRemotePlayers() error {
 	return nil
 }
 
-func (s *Server) eachSecretWallInWorldBounds_517F00(bounds types.Rectf, visit func(secretWall *server.SecretWall)) {
-	for secretWall := nox_xxx_wallSecretGetFirstWall_410780(); secretWall != nil; secretWall = nox_xxx_wallSecretNext_410790(secretWall) {
-		worldX := float64(secretWall.GridX * common.GridStep)
-		worldY := float64(secretWall.GridY * common.GridStep)
-		if worldX > float64(bounds.Min.X) && worldX < float64(bounds.Max.X) &&
-			worldY > float64(bounds.Min.Y) && worldY < float64(bounds.Max.Y) {
-			visit(secretWall)
-		}
-	}
-}
-
 func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 	updateData := recipientUnit.UpdateDataPlayer()
 	player := updateData.Player
@@ -559,21 +545,15 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 				return
 			}
 		}
-		viewExtents := types.Ptf(float32(player.ViewportHalfWidth), float32(player.ViewportHalfHeight)).Add(types.Ptf(100, 100))
-		viewMin := player.ViewCenter().Sub(viewExtents)
-		viewMax := player.ViewCenter().Add(viewExtents)
-		viewBounds := types.RectFromPointsf(viewMin, viewMax)
+		viewBounds := player.ReplicationViewBounds_519050(100) // GAME.EXE 00582A20, PE32 offset 0x182A20.
 		s.Map.EachObjAndMissileInRect(viewBounds, func(candidate *server.Object) bool {
 			s.updateObjectForNearbyPlayer_5193B0(candidate, recipientUnit)
 			return true
 		})
 
-		viewExtents = types.Ptf(float32(player.ViewportHalfWidth), float32(player.ViewportHalfHeight)).Add(types.Ptf(128, 128))
-		viewMin = player.ViewCenter().Sub(viewExtents)
-		viewMax = player.ViewCenter().Add(viewExtents)
-		viewBounds = types.RectFromPointsf(viewMin, viewMax)
-		s.eachSecretWallInWorldBounds_517F00(viewBounds, func(candidate *server.SecretWall) {
-			s.replicateSecretWallState_519660(candidate, recipientUnit)
+		viewBounds = player.ReplicationViewBounds_519050(128) // GAME.EXE 00583CDC, PE32 offset 0x183CDC.
+		eachSecretWallInWorldBounds_517F00(firstSecretWall_410780(), viewBounds, func(candidate *server.SecretWall) {
+			s.syncSecretWallOpenState_519660(candidate, recipientUnit)
 		})
 		if s.netTrackedObjectRefreshDueNative519710(updateData) {
 			s.refreshOffscreenTrackedObject_519760(recipientUnit, viewBounds)
@@ -623,57 +603,6 @@ func (s *Server) refreshOffscreenTrackedObject_519760(recipientUnit *server.Obje
 		s.netReportUnitHeightNative4D9020(recipient, trackedObject)
 		updateData.LastTrackedObjectRefreshFrame = s.Frame()
 	}
-}
-
-func (s *Server) replicateSecretWallState_519660(secretWall *server.SecretWall, recipientUnit *server.Object) {
-	player := recipientUnit.ControllingPlayer()
-	recipientBit := uint32(1 << player.Index())
-	previouslyOpen := (recipientBit & secretWall.OpenStateRecipientMask) != 0
-	var open bool
-	switch secretWall.State {
-	case server.SecretWallClosed, server.SecretWallOpening:
-		open = false
-	case server.SecretWallClosing, server.SecretWallOpen:
-		open = true
-	default:
-		open = recipientUnit != nil
-	}
-	if previouslyOpen != open {
-		wall := s.Walls.GetWallAtGrid(image.Pt(int(secretWall.GridX), int(secretWall.GridY)))
-		if !broadcastSecretWallOpenState_519660(s.Players.List(), wall, open, func(recipient int, packet []byte) {
-			s.QueueUnsequencedImportantPacket_4E5420(recipient, packet, nil, 1)
-		}) {
-			return
-		}
-		if open {
-			secretWall.OpenStateRecipientMask |= recipientBit
-		} else {
-			secretWall.OpenStateRecipientMask &^= recipientBit
-		}
-	}
-}
-
-// sendSecretWallState519660 is the native replacement for sub_4DF120 and
-// sub_4DF180. The legacy functions walk Object.UpdateData and Player through
-// fixed PE32 offsets, which truncates native pointers on 64-bit builds.
-func broadcastSecretWallOpenState_519660(players []*server.Player, wall *server.Wall, open bool, send func(recipient int, packet []byte)) bool {
-	if wall == nil {
-		return false
-	}
-	opcode := netmsg.MSG_CLOSE_WALL
-	if open {
-		opcode = netmsg.MSG_OPEN_WALL
-	}
-	var packet [3]byte
-	packet[0] = byte(opcode)
-	binary.LittleEndian.PutUint16(packet[1:], wall.ReplicationID)
-	for _, player := range players {
-		if player == nil || !player.IsActive() || player.PlayerUnit == nil {
-			continue
-		}
-		send(player.Index(), packet[:])
-	}
-	return true
 }
 
 func (s *Server) updateObjectForNearbyPlayer_5193B0(object, recipientUnit *server.Object) {

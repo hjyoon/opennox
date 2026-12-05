@@ -19,10 +19,12 @@ type wallStateHooks48EA70 struct {
 	deleteAtGrid func(image.Point)
 }
 
-func findSecretWallByIDNative48EA70(first *server.SecretWall, id uint16) *server.Wall {
-	for it := first; it != nil; it = it.NextWall() {
-		if it.Wall.ReplicationID == id {
-			return it.Wall
+// findSecretWallByReplicationID_410550 walks the map list using the wire ID.
+// GAME.EXE PE32 offset 0x00F550.
+func findSecretWallByReplicationID_410550(first *server.SecretWall, replicationID uint16) *server.Wall {
+	for secret := first; secret != nil; secret = secret.NextWall() {
+		if secret.Wall.ReplicationID == replicationID {
+			return secret.Wall
 		}
 	}
 	return nil
@@ -31,6 +33,7 @@ func findSecretWallByIDNative48EA70(first *server.SecretWall, id uint16) *server
 func handleWallStateNative48EA70(op netmsg.Op, data []byte, hooks wallStateHooks48EA70) int {
 	switch op {
 	case netmsg.MSG_OPEN_WALL, netmsg.MSG_CLOSE_WALL:
+		// GAME.EXE 0048FC58 and 0048FCA6, PE32 0x08FC58 and 0x08FCA6.
 		const size = 3
 		if len(data) < size {
 			return -1
@@ -38,8 +41,9 @@ func handleWallStateNative48EA70(op netmsg.Op, data []byte, hooks wallStateHooks
 		if !hooks.connected() || hooks.host() {
 			return size
 		}
-		wl := hooks.secretByID(binary.LittleEndian.Uint16(data[1:size]))
-		secret := wl.Secret()
+		replicationID := binary.LittleEndian.Uint16(data[1:size])
+		wallTile := hooks.secretByID(replicationID)
+		secret := wallTile.Secret()
 		if secret == nil {
 			return size
 		}
@@ -93,8 +97,8 @@ func (c *Client) handleWallStatePacketNative48EA70(op netmsg.Op, data []byte) in
 	return handleWallStateNative48EA70(op, data, wallStateHooks48EA70{
 		connected: nox_client_isConnected,
 		host:      func() bool { return noxflags.HasGame(noxflags.GameHost) },
-		secretByID: func(id uint16) *server.Wall {
-			return findSecretWallByIDNative48EA70(nox_xxx_wallSecretGetFirstWall_410780(), id)
+		secretByID: func(replicationID uint16) *server.Wall {
+			return findSecretWallByReplicationID_410550(firstSecretWall_410780(), replicationID)
 		},
 		wallAtGrid:   c.srv.Walls.GetWallAtGrid,
 		createAtGrid: c.srv.Walls.CreateAtGrid,

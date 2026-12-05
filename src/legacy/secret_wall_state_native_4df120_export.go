@@ -4,8 +4,8 @@ package legacy
 #include "GAME3_2.h"
 #include "GAME3_3.h"
 #include "map_temp_lists_503f40.h"
-_Static_assert(_Generic(&sub_4DF120,int (*)(nox_map_wall_504290*):1,default:0), "native close-wall public pointer ABI");
-_Static_assert(_Generic(&sub_4DF180,int (*)(nox_map_wall_504290*):1,default:0), "native open-wall public pointer ABI");
+_Static_assert(_Generic(&sub_4DF120,int (*)(nox_map_wall_504290*):1,default:0), "native open-wall public pointer ABI");
+_Static_assert(_Generic(&sub_4DF180,int (*)(nox_map_wall_504290*):1,default:0), "native close-wall public pointer ABI");
 */
 import "C"
 
@@ -34,10 +34,10 @@ func secretWallPacketRuntime4DF120() server.SecretWallPacketRuntime4DF120 {
 
 //export sub_4DF120
 func sub_4DF120(wall *C.nox_map_wall_504290) C.int {
-	return C.int((*server.Wall)(unsafe.Pointer(wall)).SecretWallStateNative4DF120(false, secretWallPacketRuntime4DF120()))
+	return C.int((*server.Wall)(unsafe.Pointer(wall)).BroadcastSecretWallOpenState_4DF120(true, secretWallPacketRuntime4DF120()))
 }
 
 //export sub_4DF180
 func sub_4DF180(wall *C.nox_map_wall_504290) C.int {
-	return C.int((*server.Wall)(unsafe.Pointer(wall)).SecretWallStateNative4DF120(true, secretWallPacketRuntime4DF120()))
+	return C.int((*server.Wall)(unsafe.Pointer(wall)).BroadcastSecretWallOpenState_4DF120(false, secretWallPacketRuntime4DF120()))
 }

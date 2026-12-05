@@ -19,7 +19,7 @@ import (
 )
 
 type secretWallRawContract4DF120 interface {
-	SecretWallStateNative4DF120(bool, server.SecretWallPacketRuntime4DF120) int
+	BroadcastSecretWallOpenState_4DF120(bool, server.SecretWallPacketRuntime4DF120) int
 }
 
 type secretWallOriginalInput4DF120 struct {
@@ -254,7 +254,7 @@ func TestSecretWallStateOriginal4DF120(t *testing.T) {
 						if !ok {
 							t.Fatal("raw native original contract is not implemented")
 						}
-						result = native.SecretWallStateNative4DF120(in.Entry == "4DF180", runtime)
+						result = native.BroadcastSecretWallOpenState_4DF120(in.Entry == "4DF120", runtime)
 					}()
 					if (fault != nil) != (len(row.Output.Fault) != 0) {
 						t.Fatal("original fault boundary", fault, row.Output.Fault)

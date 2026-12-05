@@ -226,7 +226,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		legacy.AttemptWOLReconnect_41E390()
 	}
 	legacy.CheckMatchTimeLimit_5096F0()
-	if noxflags.HasGame(noxflags.GameFlag4) {
+	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameOnline) {
@@ -499,7 +499,7 @@ func (s *Server) updateRemotePlayers() error {
 		}
 		if pl.PlayerUnit == s.Players.HostUnit() {
 			legacy.Nox_xxx_netImportant_4E5770(byte(pl.Index()), 1)
-		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameFlag4) {
+		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
 			s.NetStr.ByPlayer(pl).FlushAndPoll()
 		}
 	}
@@ -525,7 +525,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 	if recipient != server.HostPlayerIndex && ((s.Frame()+uint32(recipient))%s.SecToFrames(15)) == 0 {
 		s.netReportUnitHeightNative4D9020(recipient, recipientUnit)
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
+	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded) {
 		if player.StatusFlags&0x40 != 0 {
 			timestampPacket, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 				T: noxnet.Timestamp(s.Frame()),
@@ -545,7 +545,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			nox_netlist_addToMsgListSrv(recipient, timestampPacket)
 		}
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameFlag4) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
+	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameRoundEnded) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
 		if player.StatusFlags&3 != 0 || noxflags.HasEngine(noxflags.EngineReplayRead) {
 			if !s.queueObserverCamera_519330(recipientUnit) {
 				return
@@ -599,7 +599,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			}
 		}
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameFlag4) {
+	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded) {
 		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(player)
 		legacy.SendSentryGlobesToPlayer_511100(player.Index())
 	}

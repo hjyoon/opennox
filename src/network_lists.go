@@ -208,7 +208,7 @@ func (s *Server) writeServerUpdate_4DF630(conn netlib.StreamID, output []byte) i
 		}
 	}
 	serverUpdateBytesWritten_752044 = written
-	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameFlag4) {
+	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
 		legacy.Nox_xxx_netImportant_4E5770(byte(recipient), 1)
 		for packet := s.NetList.ByInd(recipient, netlist.Kind1).Get(); len(packet) != 0; packet = s.NetList.ByInd(recipient, netlist.Kind1).Get() {
 			packetBytes := writeServerUpdateMessage_4DFAF0(output[written:], packet)

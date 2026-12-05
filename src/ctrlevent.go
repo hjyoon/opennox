@@ -550,7 +550,7 @@ func (c *CtrlEventHandler) dispatchLocalControls_42DE76() {
 			legacy.Nox_client_buildTrap_45E040()
 			event.Active = false
 		case player.CCServerOptions:
-			if !(noxflags.HasGame(noxflags.GameFlag4) || !noxflags.HasGame(noxflags.GameOnline)) {
+			if !(noxflags.HasGame(noxflags.GameRoundEnded) || !noxflags.HasGame(noxflags.GameOnline)) {
 				legacy.Nox_xxx_guiServerOptsLoad_457500()
 			}
 			event.Active = false

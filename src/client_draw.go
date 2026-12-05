@@ -97,7 +97,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	if isShutdownRequested() {
 		startShutdown_446190()
 	}
-	if c.keyBindingsCheckActive() == 0 && !noxflags.HasGame(noxflags.GameFlag4) {
+	if c.keyBindingsCheckActive() == 0 && !noxflags.HasGame(noxflags.GameRoundEnded) {
 		nox_xxx_setContinueMenuOrHost_43DDD0(0)
 		return false
 	}
@@ -200,13 +200,13 @@ func (c *Client) drawClientScene_436100() {
 	if legacy.ClientMapDebugOverlayEnabled_69A914() != 0 {
 		legacy.DrawClientMapDebugOverlay_436F50()
 	}
-	if noxflags.HasGame(noxflags.GameFlag4) {
+	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		disconnectElapsed := platformTicks() - memmap.Uint64(0x5D4594, 811908)
 		if disconnectElapsed > 10000 && !noxflags.HasGame(noxflags.GameHost) {
-			noxflags.UnsetGame(noxflags.GameFlag4)
+			noxflags.UnsetGame(noxflags.GameRoundEnded)
 		}
 	}
-	if noxflags.HasGame(noxflags.GameFlag4) {
+	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		legacy.Nox_xxx_clientDrawAll_436100_draw_B()
 	}
 	if memmap.Uint32(0x587000, 85744) != 0 {

@@ -70,7 +70,7 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 		return noxflags.HasGame(noxflags.GameHost)
 	}
 	s.NetStr.IsFlag4 = func() bool {
-		return noxflags.HasGame(noxflags.GameFlag4)
+		return noxflags.HasGame(noxflags.GameRoundEnded)
 	}
 	s.NetStr.GameFrame = s.Frame
 	s.NetStr.KeyRand = s.Rand.Logic.IntClamp

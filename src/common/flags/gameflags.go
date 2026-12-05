@@ -30,7 +30,7 @@ const (
 	GameHost            = GameFlag(0x1)        // 1
 	GameClient          = GameFlag(0x2)        // 2
 	GameFlag3           = GameFlag(0x4)        // 4
-	GameFlag4           = GameFlag(0x8)        // 8
+	GameRoundEnded      = GameFlag(0x8)        // GAME.EXE 00509B0F sets it and 004D2660 selects the post-round path.
 	GameModeKOTR        = GameFlag(0x10)       // 16
 	GameModeCTF         = GameFlag(0x20)       // 32
 	GameModeFlagBall    = GameFlag(0x40)       // 64
@@ -47,10 +47,8 @@ const (
 	GameFlag18          = GameFlag(0x20000)    // 131072
 	GamePause           = GameFlag(0x40000)    // 262144
 	GameFlag20          = GameFlag(0x80000)    // 524288
-	GameFlag21          = GameFlag(0x100000)   // 1048576
 	GameFlag22          = GameFlag(0x200000)   // 2097152, TODO: editor? map preview?
 	GameFlag23          = GameFlag(0x400000)   // 4194304
-	GameFlag24          = GameFlag(0x800000)   // 8388608
 	GameFlag25          = GameFlag(0x1000000)  // 16777216
 	GameFlag26          = GameFlag(0x2000000)  // 33554432
 	GameSuddenDeath     = GameFlag(0x4000000)  // 67108864
@@ -68,8 +66,17 @@ const (
 )
 
 const (
-	GameMapDownloadPending = GameFlag21
-	GameMapChangePending   = GameFlag24
+	GameMapDownloadPending = GameFlag(0x100000) // GAME.EXE 0043E0CA sets it when opening map download.
+	GameMapChangePending   = GameFlag(0x800000) // GAME.EXE 00491A63 sets it on receipt of MSG_USE_MAP.
+)
+
+const (
+	// Deprecated: Use GameRoundEnded.
+	GameFlag4 = GameRoundEnded
+	// Deprecated: Use GameMapDownloadPending.
+	GameFlag21 = GameMapDownloadPending
+	// Deprecated: Use GameMapChangePending.
+	GameFlag24 = GameMapChangePending
 )
 
 var (
@@ -176,7 +183,7 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GameClient"
 	case GameFlag3:
 		return pkg + ".GameFlag3"
-	case GameFlag4:
+	case GameRoundEnded:
 		return pkg + ".GameFlag4"
 	case GameModeKOTR:
 		return pkg + ".GameModeKOTR"
@@ -210,13 +217,13 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GamePause"
 	case GameFlag20:
 		return pkg + ".GameFlag20"
-	case GameFlag21:
+	case GameMapDownloadPending:
 		return pkg + ".GameFlag21"
 	case GameFlag22:
 		return pkg + ".GameFlag22"
 	case GameFlag23:
 		return pkg + ".GameFlag23"
-	case GameFlag24:
+	case GameMapChangePending:
 		return pkg + ".GameFlag24"
 	case GameFlag25:
 		return pkg + ".GameFlag25"
@@ -249,7 +256,7 @@ func (f GameFlag) String() string {
 		return "Client"
 	case GameFlag3:
 		return "Flag3"
-	case GameFlag4:
+	case GameRoundEnded:
 		return "Flag4"
 	case GameModeKOTR:
 		return "KOTR"
@@ -283,13 +290,13 @@ func (f GameFlag) String() string {
 		return "Pause"
 	case GameFlag20:
 		return "Flag20"
-	case GameFlag21:
+	case GameMapDownloadPending:
 		return "Flag21"
 	case GameFlag22:
 		return "Flag22"
 	case GameFlag23:
 		return "Flag23"
-	case GameFlag24:
+	case GameMapChangePending:
 		return "Flag24"
 	case GameFlag25:
 		return "Flag25"

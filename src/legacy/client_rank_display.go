@@ -14,7 +14,7 @@ func clientRankDraw(win *gui.Window, draw *gui.WindowData) int32 {
 	if win == nil || draw == nil {
 		return 0
 	}
-	if !noxflags.HasGame(noxflags.GameFlag4) && clientRankPendingMode != 6 {
+	if !noxflags.HasGame(noxflags.GameRoundEnded) && clientRankPendingMode != 6 {
 		next := clientRankPendingMode
 		if next == 0 {
 			next = 6

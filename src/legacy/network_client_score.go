@@ -212,7 +212,7 @@ func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
 	clientMatchTimeLimit(op, reason, text[:])
 	Nox_xxx_clientPlaySoundSpecial_452D80(309, 100)
 	if !noxflags.HasGame(noxflags.GameHost) {
-		noxflags.SetGame(noxflags.GameFlag4)
+		noxflags.SetGame(noxflags.GameRoundEnded)
 	}
 	if op != netmsg.MSG_REPORT_DEATHMATCH_WINNER {
 		initClientGameTime()

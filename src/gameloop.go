@@ -259,7 +259,7 @@ func (c *Client) prepareFrameLimit() {
 func (c *Client) canAdvanceJoinedFrame() bool {
 	if c.Client == nil || c.Inp == nil || c.GUI == nil || c.Conn == nil ||
 		gameGetPlayState() != 3 || menuShellActive_69B5B0 != 0 || c.mapsend.Downloading() ||
-		noxflags.HasGame(noxflags.GameFlag4|noxflags.GamePause) ||
+		noxflags.HasGame(noxflags.GameRoundEnded|noxflags.GamePause) ||
 		noxflags.HasEngine(noxflags.EngineReplayRead|noxflags.EngineReplayWrite) || env.IsE2EVirtualTime() {
 		return false
 	}
@@ -1133,7 +1133,7 @@ func (s *Server) nox_xxx_mapLoad_40A380() {
 	name := memmap.String(0x5D4594, 3608)
 	s.nox_xxx_gameSetMapPath_409D70(name)
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
-	noxflags.UnsetGame(noxflags.GameFlag3 | noxflags.GameFlag4 | noxflags.GameModeMask | noxflags.GameFlag18) // TODO
+	noxflags.UnsetGame(noxflags.GameFlag3 | noxflags.GameRoundEnded | noxflags.GameModeMask | noxflags.GameFlag18) // TODO
 	legacy.Nox_server_gameSettingsUpdated_40A670()
 }
 

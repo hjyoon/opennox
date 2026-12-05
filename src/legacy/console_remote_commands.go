@@ -73,7 +73,7 @@ func consoleRemoteAuthorized(pl *server.Player) bool {
 }
 
 func consolePlayerObserve(pl *server.Player, text string) {
-	if noxflags.HasGame(noxflags.GameFlag4|noxflags.GameModeQuest) || pl.StatusFlags&1 != 0 {
+	if noxflags.HasGame(noxflags.GameRoundEnded|noxflags.GameModeQuest) || pl.StatusFlags&1 != 0 {
 		return
 	}
 	forced := text == "\uf00d\uf0ad"

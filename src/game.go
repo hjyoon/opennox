@@ -801,7 +801,7 @@ func (s *Server) tickServer_4D2580() bool {
 		if legacy.WOLGameListingUpdatePending_416650() != 0 && legacy.WOLState_41E2F0() == 8 {
 			wolListingUpdatePending = true
 		}
-		if clientUpdateInterval == 1 || noxflags.HasGame(noxflags.GameFlag4) || s.Frame()%uint32(clientUpdateInterval) == 1 {
+		if clientUpdateInterval == 1 || noxflags.HasGame(noxflags.GameRoundEnded) || s.Frame()%uint32(clientUpdateInterval) == 1 {
 			s.NetList.ResetAllInd(netlist.Kind1)
 		}
 	}
@@ -813,7 +813,7 @@ func (s *Server) tickServer_4D2580() bool {
 	if noxflags.HasEngine(noxflags.EngineLogBand) {
 		noxPerfmon.LogBandwidth(s.Server, s.NetStr)
 	}
-	if noxflags.HasGame(noxflags.GameFlag4) {
+	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		beginRoundEndDelay_4D2670()
 		s.waitForNextRound_4D26EE(wolListingUpdatePending)
 	} else if legacy.MapTransitionPending_74E680() == 0 {
@@ -848,7 +848,7 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 	*memmap.PtrUint32(0x5D4594, roundEndDeadlineOffset_74E718+4) = 0
 	legacy.SetMapTransitionPending_74E680(1)
 	clearLegacyInputSlotFrame_416170(12)
-	noxflags.UnsetGame(noxflags.GameFlag4)
+	noxflags.UnsetGame(noxflags.GameRoundEnded)
 	for _, playerUnit := range s.Players.ListUnits() {
 		asObjectS(playerUnit).dropAllItems()
 		legacy.MakePlayerDefaultItems_4EF7D0(playerUnit, 1, 0)

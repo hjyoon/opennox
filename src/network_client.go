@@ -174,7 +174,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			c.srv.nox_xxx_gameSetMapPath_409D70(useMap.MapName.Value)
 			setCurrentMapCRC_409B10(useMap.CRC)
 			if !noxflags.HasGame(noxflags.GameHost) {
-				noxflags.UnsetGame(noxflags.GameFlag4)
+				noxflags.UnsetGame(noxflags.GameRoundEnded)
 				if legacy.InternetGameFlag_85B7B0() != 0 {
 					legacy.ReportWOLLadderResults_41D6C0()
 				}

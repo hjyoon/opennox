@@ -77,5 +77,5 @@ func nox_get_thing_pretty_image(i_cgo int32) int32 {
 //export nox_drawable_link_thing
 func nox_drawable_link_thing(a1c *nox_drawable, i_cgo int32) int32 {
 	i := int(i_cgo)
-	return int32(GetClient().Cli().DrawableLinkThing(asDrawable(a1c), i))
+	return int32(GetClient().Cli().LinkDrawableThing_44D0C0(asDrawable(a1c), i))
 }

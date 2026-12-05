@@ -61,7 +61,7 @@ func assignMeterPotion(slot int, countOffset, typeOffset uintptr, typeID uint32)
 	front := GetClient().Cli()
 	if thing := front.Things.TypeByInd(int(int32(typeID))); thing != nil {
 		drawable := &quickPotionDrawables[slot]
-		front.DrawableLinkThing(drawable, thing.Index())
+		front.LinkDrawableThing_44D0C0(drawable, thing.Index())
 		drawable.ObjFlags |= 0x40000000
 	}
 	*memmap.PtrUint32(0x5D4594, typeOffset) = typeID

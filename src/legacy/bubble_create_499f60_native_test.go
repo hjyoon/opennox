@@ -115,9 +115,9 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 				t.Fatalf("effect payload = %+v; want %+v", got, want)
 			}
 			if c.cli.Objs.OffscreenCleanupHead_712944 != dr || c.cli.Objs.ExpiryHead_712940 != dr || c.cli.Objs.EvictableTail_6D3DCC != dr ||
-				dr.Deadline != 107 || dr.ObjFlags != 0x600000 {
+				dr.ExpiryFrame != 107 || dr.ObjFlags != 0x600000 {
 				t.Fatalf("native list insertion failed: sight=%p decay=%p update=%p deadline=%d flags=%#x",
-					c.cli.Objs.OffscreenCleanupHead_712944, c.cli.Objs.ExpiryHead_712940, c.cli.Objs.EvictableTail_6D3DCC, dr.Deadline, dr.ObjFlags)
+					c.cli.Objs.OffscreenCleanupHead_712944, c.cli.Objs.ExpiryHead_712940, c.cli.Objs.EvictableTail_6D3DCC, dr.ExpiryFrame, dr.ObjFlags)
 			}
 			if got := c.cli.Objs.ByNetCodeDynamic(0x1234); got != sentinel {
 				t.Fatalf("dynamic list lookup = %p; want unmodified next sprite %p", got, sentinel)

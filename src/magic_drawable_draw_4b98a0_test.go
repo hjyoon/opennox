@@ -61,7 +61,7 @@ func TestMagicTailDrawStateFor4B5E10HighAddress(t *testing.T) {
 		PosVec:        image.Pt(150, 260),
 		Elevation:     12,
 		SpriteZOffset: 4,
-		Deadline:      130,
+		ExpiryFrame:   130,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)

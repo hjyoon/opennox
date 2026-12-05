@@ -194,10 +194,10 @@ func testRegisteredSimpleProjectileChild4B9D70(t *testing.T, name string) {
 			dr.Elevation, dr.SpriteZOffset = 0, 0
 		}
 		dr.PreviousPositionX, dr.PreviousPositionY = uint32(int32(previous.X)), uint32(int32(previous.Y))
-		dr.Deadline = frame + 30
+		dr.ExpiryFrame = frame + 30
 		if style == "expired-deadline" {
 			// Like the original, these draw callbacks do not own deadline removal.
-			dr.Deadline = frame - 1
+			dr.ExpiryFrame = frame - 1
 		}
 		dr.UnionEffect().WordAt1B0, dr.UnionEffect().WordAt1BC = 0xaabbccdd, 0xabcddcba
 		beforeDR := registeredEffectBytes4B7540(dr)

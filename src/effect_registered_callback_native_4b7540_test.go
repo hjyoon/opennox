@@ -125,7 +125,7 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 			case "bubble-shrink":
 				effect.WordAt1B8 = 1 | 2<<8 | 1<<16 | 6<<24
 			case "bubble-deadline":
-				dr.Deadline = 1
+				dr.ExpiryFrame = 1
 			case "bubble-remove-before-draw":
 				effect.WordAt1B8 = 3<<8 | 4<<16 | 4<<24
 			case "bubble-remove-after-draw":

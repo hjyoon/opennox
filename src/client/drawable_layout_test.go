@@ -195,6 +195,9 @@ func TestDrawableFXNativeLayout(t *testing.T) {
 
 func TestDrawableNativeLayout(t *testing.T) {
 	var dr Drawable
+	if unsafe.Sizeof(uintptr(0)) == 4 && unsafe.Offsetof(dr.ExpiryFrame) != 0x164 {
+		t.Errorf("Drawable.ExpiryFrame = %#x, want PE32 offset 0x164", unsafe.Offsetof(dr.ExpiryFrame))
+	}
 	checks := []struct {
 		name string
 		off  uintptr
@@ -219,7 +222,7 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"Field_85", unsafe.Offsetof(dr.LastVisibleDrawFrame)},
 		{"Field_87", unsafe.Offsetof(dr.NextExpiringDrawable)},
 		{"Field_88", unsafe.Offsetof(dr.PreviousExpiringDrawable)},
-		{"Deadline", unsafe.Offsetof(dr.Deadline)},
+		{"ExpiryFrame", unsafe.Offsetof(dr.ExpiryFrame)},
 		{"Field_90", unsafe.Offsetof(dr.NextSightOccluder)},
 		{"Field_94", unsafe.Offsetof(dr.NextUpdatingDrawable)},
 		{"Field_95", unsafe.Offsetof(dr.PreviousUpdatingDrawable)},

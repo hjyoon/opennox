@@ -103,7 +103,7 @@ func TestMagicTailLightMatchesGAMEEXE(t *testing.T) {
 			c, dr, vp, _ := magicOrbFixture416090(t, false)
 			c.srv.SetTickRate(tc.tickRate)
 			c.srv.SetFrame(100)
-			dr.Deadline = c.srv.Frame() + tc.remaining
+			dr.ExpiryFrame = c.srv.Frame() + tc.remaining
 			dr.UnionTrail().AnchorX, dr.UnionTrail().AnchorY = 120, 230
 			dr.DrawFuncPtr = legacy.Get_nox_thing_magic_tail_link_draw()
 			if tc.missile {

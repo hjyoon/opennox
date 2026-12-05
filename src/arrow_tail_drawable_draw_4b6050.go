@@ -63,7 +63,7 @@ type arrowTailDrawState4B6050 struct {
 }
 
 func arrowTailDrawStateFor4B6050(dr *client.Drawable, vp *noxrender.Viewport, frame, span uint32) arrowTailDrawState4B6050 {
-	remaining := int32(dr.Deadline - frame)
+	remaining := int32(dr.ExpiryFrame - frame)
 	if remaining <= 0 || span == 0 {
 		return arrowTailDrawState4B6050{}
 	}

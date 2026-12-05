@@ -71,7 +71,7 @@ func (c *Client) NewDrawableForThing_45A240(typeID int) *client.Drawable {
 	if dr == nil {
 		return nil
 	}
-	if c.DrawableLinkThing(dr, typeID) == 0 {
+	if c.LinkDrawableThing_44D0C0(dr, typeID) == 0 {
 		return nil
 	}
 	draw := dr.DrawFuncPtr
@@ -104,7 +104,7 @@ func (c *Client) LoadAndLinkDrawable_45A360(typeID int, pos image.Point) *client
 	if dr.ClientUpdateFuncPtr != nil {
 		c.Objs.LinkUpdatingDrawable_49BC80(dr)
 	}
-	if dr.Flags()&0x200000 != 0 {
+	if dr.Flags().Has(object.FlagSightDestroy) {
 		c.Objs.LinkOffscreenCleanupDrawable_49BAB0(dr)
 	}
 	if dr.AudioLoop != 0 {
@@ -122,7 +122,7 @@ func (c *Client) LoadAndLinkDrawable_45A360(typeID int, pos image.Point) *client
 	}
 	c.Objs.DrawableHead_6D3DC0 = dr
 	c.Objs.UpdateDrawableSpatialCell_49AA00(dr)
-	if dr.Flags()&0x10000 != 0 {
+	if dr.Flags().Has(object.FlagShadow) {
 		oldSightHead := c.Objs.SightOccluderHead_6D3DBC
 		dr.PreviousSightOccluder = nil
 		dr.NextSightOccluder = oldSightHead
@@ -131,10 +131,10 @@ func (c *Client) LoadAndLinkDrawable_45A360(typeID int, pos image.Point) *client
 		}
 		c.Objs.SightOccluderHead_6D3DBC = dr
 	}
-	if dr.Class()&0x4 != 0 {
+	if dr.Class().Has(object.ClassPlayer) {
 		c.Objs.LinkPlayerDrawable_459ED0(dr)
 	}
-	dr.ObjFlags |= 0x1000000
+	dr.ObjFlags |= object.FlagEnabled
 	dr.SetActive()
 	dr.FadingOut = 0
 	dr.WasVisible = 0
@@ -207,7 +207,7 @@ func (c *Client) DeleteAllDrawables_45A5E0(preservePlayers bool) {
 	var next *client.Drawable
 	for dr := c.Objs.DrawableHead_6D3DC0; dr != nil; dr = next {
 		next = dr.NextDrawable
-		if dr.Class()&0x4 == 0 || !preservePlayers || !c.Objs.IsPlayer(dr) {
+		if !dr.Class().Has(object.ClassPlayer) || !preservePlayers || !c.Objs.IsPlayer(dr) {
 			c.DeleteDrawable_45A4E0(dr)
 		}
 	}
@@ -233,7 +233,7 @@ func (c *Client) DeleteDrawable_45A4E0(dr *client.Drawable) {
 	}
 	c.Objs.UnlinkDrawableSpatialCell_49A9B0(dr, dr.SetExt())
 	c.clearDrawableCursorReferences_476F10(dr)
-	if dr.Flags()&0x10000 != 0 {
+	if dr.Flags().Has(object.FlagShadow) {
 		if dr.PreviousSightOccluder != nil {
 			dr.PreviousSightOccluder.NextSightOccluder = dr.NextSightOccluder
 		} else {
@@ -249,7 +249,7 @@ func (c *Client) DeleteDrawable_45A4E0(dr *client.Drawable) {
 	c.Objs.CancelDrawableExpiry_49BA10(dr)
 	c.Objs.RemoveMinimapReasons_459E30(dr, 3)
 	c.unlinkAudioLoopDrawable_459F70(dr)
-	if dr.Class()&0x4 != 0 {
+	if dr.Class().Has(object.ClassPlayer) {
 		c.Objs.UnlinkPlayerDrawable_459F00(dr)
 	}
 	if dr.HasTeam() {
@@ -274,30 +274,35 @@ func (c *Client) unlinkAudioLoopDrawable_459F70(dr *client.Drawable) {
 	dr.PreviousAudioDrawable = nil
 }
 
+// deleteExpiredDrawables_49BA70 removes due entries from the expiry list.
+// GAME.EXE starts at PE32 file offset 0x09BA70.
 func (c *Client) deleteExpiredDrawables_49BA70() {
 	var next *client.Drawable
-	for dr := c.Objs.ExpiryHead_712940; dr != nil; dr = next {
-		next = dr.NextExpiringDrawable
-		if dr.Deadline > c.srv.Frame() {
+	for drawable := c.Objs.ExpiryHead_712940; drawable != nil; drawable = next {
+		next = drawable.NextExpiringDrawable
+		if drawable.ExpiryFrame > c.srv.Frame() {
 			break
 		}
-		c.DeleteDrawable_45A4E0(dr)
+		c.DeleteDrawable_45A4E0(drawable)
 	}
 }
 
 // GAME.EXE 004361B3 records the scene's game frame at 0069A920.
-const lastSceneDrawFrameOffset_69A920 = 811916
+const lastSceneDrawFrameOffset_69A920 = 0x69A920 - 0x5D4594
 
+// lastSceneDrawFrame_435590 reads that stamp at PE32 file offset 0x035590.
 func lastSceneDrawFrame_435590() uint32 {
 	return memmap.Uint32(0x5D4594, lastSceneDrawFrameOffset_69A920)
 }
 
+// deleteOffscreenDrawables_49BB40 removes entries that missed the latest scene
+// draw. GAME.EXE starts at PE32 file offset 0x09BB40.
 func (c *Client) deleteOffscreenDrawables_49BB40() {
 	var next *client.Drawable
-	for dr := c.Objs.OffscreenCleanupHead_712944; dr != nil; dr = next {
-		next = dr.NextOffscreenCleanup
-		if dr.LastVisibleDrawFrame < lastSceneDrawFrame_435590() {
-			c.DeleteDrawable_45A4E0(dr)
+	for drawable := c.Objs.OffscreenCleanupHead_712944; drawable != nil; drawable = next {
+		next = drawable.NextOffscreenCleanup
+		if drawable.LastVisibleDrawFrame < lastSceneDrawFrame_435590() {
+			c.DeleteDrawable_45A4E0(drawable)
 		}
 	}
 }
@@ -336,13 +341,15 @@ func (c *Client) freeDrawableEffects_495B00(dr *client.Drawable) {
 }
 
 func (c *Client) DeleteStaleDrawables_45A670(cutoffFrame uint32) {
+	// GAME.EXE 0045A6A5 excludes these classes from activation-frame cleanup.
+	const persistentClasses = object.ClassClientPersist | object.ClassImmobile | object.MaskUnits
 	if c.summonEffectType_6D3DE0 == 0 {
 		c.summonEffectType_6D3DE0 = c.Things.IndByID("SummonEffect")
 	}
 	var next *client.Drawable
 	for dr := c.Objs.DrawableHead_6D3DC0; dr != nil; dr = next {
 		next = dr.NextDrawable
-		if dr.Class()&0x20400006 == 0 {
+		if !dr.Class().HasAny(persistentClasses) {
 			if !c.IsDurationRayDrawable(dr) && !legacy.ClientTransientRayContains(dr) {
 				if int(dr.TypeIDVal) != c.summonEffectType_6D3DE0 && dr.LastActivationFrame < cutoffFrame {
 					c.DeleteDrawable_45A4E0(dr)
@@ -356,15 +363,17 @@ func (c *Client) updateDrawableAudioLoops_45AB40() {
 	nativeAudioFX.updateDrawableLoops(c.Objs.FirstAudioLoopDrawable_45A090(), c.ClientPlayerUnit(), c.Viewport(), nox_win_width)
 }
 
-func (c *Client) updateClientDrawables_49BD70(vp *noxrender.Viewport) {
+// updateClientDrawables_49BD70 saves the next drawable before invoking callbacks.
+// GAME.EXE starts at PE32 file offset 0x09BD70.
+func (c *Client) updateClientDrawables_49BD70(viewport *noxrender.Viewport) {
 	if nox_xxx_checkGameFlagPause_413A50() {
 		return
 	}
 	var next *client.Drawable
-	for it := c.Objs.FirstUpdatingDrawable_49BD40(); it != nil; it = next {
-		next = it.NextUpdatingDrawable
-		if c.callDrawableUpdate49BD70(vp, it) != 0 {
-			c.callDrawableSecondaryUpdate49BD70(vp, it)
+	for drawable := c.Objs.FirstUpdatingDrawable_49BD40(); drawable != nil; drawable = next {
+		next = drawable.NextUpdatingDrawable
+		if c.callDrawableUpdate49BD70(viewport, drawable) != 0 {
+			c.callDrawableSecondaryUpdate49BD70(viewport, drawable)
 		}
 	}
 }

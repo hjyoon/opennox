@@ -91,7 +91,7 @@ func prepareBubbleDraw4B7540(dr *client.Drawable, frame uint32) (startDecay, rem
 	if phase == 3 {
 		return false, radius == 0
 	}
-	if dr.Deadline != 0 && dr.Deadline <= frame {
+	if dr.ExpiryFrame != 0 && dr.ExpiryFrame <= frame {
 		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 8, 3)
 		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 16, 4)
 		effect.RadiusAnimation = setPackedEffectByte4B7540(effect.RadiusAnimation, 24, 4)

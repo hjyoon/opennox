@@ -59,14 +59,17 @@ func (c *Client) AppendDepthSortedWall(p *server.Wall) {
 	c.DepthSortedWalls = append(c.DepthSortedWalls, p)
 }
 
-func (c *Client) DrawableLinkThing(dr *Drawable, typeID int) int {
-	typ := c.Things.TypeByInd(typeID)
+// LinkDrawableThing_44D0C0 looks up a thing type, initializes its drawable and
+// schedules its expiry when LIFETIME is set. The GAME.EXE entry is at PE32 file
+// offset 0x04D0C0.
+func (c *Client) LinkDrawableThing_44D0C0(drawable *Drawable, typeIndex int) int {
+	typ := c.Things.TypeByInd(typeIndex)
 	if typ == nil {
 		return 0
 	}
-	dr.LinkType(typeID, typ)
-	if typ.Lifetime != 0 {
-		c.Objs.ScheduleDrawableExpiry_49B950(dr, int(typ.Lifetime))
+	drawable.LinkType(typeIndex, typ)
+	if typ.LifetimeFrames != 0 {
+		c.Objs.ScheduleDrawableExpiry_49B950(drawable, int(typ.LifetimeFrames))
 	}
 	return 1
 }
@@ -90,9 +93,9 @@ func (c *Client) SetDrawablePosition_49AA90(drawable *Drawable, worldX, worldY i
 	c.Objs.UpdateDrawableSpatialCell_49AA00(drawable)
 }
 
-func (c *Client) DeactivateDrawable_45A9A0(dr *Drawable) {
-	//c.Objs.Ext.Delete(dr)
-	dr.ObjFlags &= 0xFFFFFFFB
+func (c *Client) DeactivateDrawable_45A9A0(drawable *Drawable) {
+	//c.Objs.Ext.Delete(drawable)
+	drawable.ObjFlags &^= object.FlagActive
 }
 
 type clientDrawables struct {
@@ -105,11 +108,11 @@ type clientDrawables struct {
 	SightOccluderHead_6D3DBC    *Drawable
 	evictableHead_6D3DC8        *Drawable
 	EvictableTail_6D3DCC        *Drawable
-	updateHead_712984           *Drawable
+	updateListHead_712984       *Drawable // GAME.EXE 0049BCB4 stores the head, 0049BD40 reads it.
 	playerHead_6D3DDC           *Drawable
 	minimapHead_6D3DD8          *Drawable
-	OffscreenCleanupHead_712944 *Drawable
-	ExpiryHead_712940           *Drawable
+	OffscreenCleanupHead_712944 *Drawable // GAME.EXE 0049BADA stores the head, 0049BB41 reads it.
+	ExpiryHead_712940           *Drawable // GAME.EXE 0049B990 stores the first expiry, 0049BA70 reads it.
 	AudioLoopHead_6D3DC4        *Drawable
 	SpatialCells_7122AC         [][]*Drawable // PE32 grid pointer assigned by 0049A8F8. Indexed by column, then row.
 	SpatialGridSide_7122B0      int           // PE32 cells per axis set by 0049A8E6.
@@ -191,7 +194,7 @@ func (c *clientDrawables) FirstSightOccluder_45A030() *Drawable {
 }
 
 func (c *clientDrawables) FirstUpdatingDrawable_49BD40() *Drawable {
-	return c.updateHead_712984
+	return c.updateListHead_712984
 }
 
 func (c *clientDrawables) FirstAudioLoopDrawable_45A090() *Drawable {
@@ -235,62 +238,66 @@ func (c *clientDrawables) UnlinkEvictableDrawable_45A160(dr *Drawable) {
 	dr.ObjFlags &^= object.FlagTransient
 }
 
-func (c *clientDrawables) LinkUpdatingDrawable_49BC80(dr *Drawable) {
-	if dr.InClientUpdateList != 0 {
+// LinkUpdatingDrawable_49BC80 prepends a drawable once to the callback list.
+// GAME.EXE starts at PE32 file offset 0x09BC80.
+func (c *clientDrawables) LinkUpdatingDrawable_49BC80(drawable *Drawable) {
+	if drawable.InClientUpdateList != 0 {
 		return
 	}
-	dr.PreviousUpdatingDrawable = nil
-	dr.NextUpdatingDrawable = c.updateHead_712984
-	if c.updateHead_712984 != nil {
-		c.updateHead_712984.PreviousUpdatingDrawable = dr
+	drawable.PreviousUpdatingDrawable = nil
+	drawable.NextUpdatingDrawable = c.updateListHead_712984
+	if c.updateListHead_712984 != nil {
+		c.updateListHead_712984.PreviousUpdatingDrawable = drawable
 	}
-	c.updateHead_712984 = dr
-	dr.InClientUpdateList = 1
+	c.updateListHead_712984 = drawable
+	drawable.InClientUpdateList = 1
 }
 
-func (c *clientDrawables) UnlinkUpdatingDrawable_49BCD0(dr *Drawable) {
-	if dr.InClientUpdateList == 0 {
+func (c *clientDrawables) UnlinkUpdatingDrawable_49BCD0(drawable *Drawable) {
+	if drawable.InClientUpdateList == 0 {
 		return
 	}
-	if previous := dr.PreviousUpdatingDrawable; previous != nil {
-		previous.NextUpdatingDrawable = dr.NextUpdatingDrawable
-		if next := dr.NextUpdatingDrawable; next != nil {
-			next.PreviousUpdatingDrawable = dr.PreviousUpdatingDrawable
-			dr.InClientUpdateList = 0
+	if previous := drawable.PreviousUpdatingDrawable; previous != nil {
+		previous.NextUpdatingDrawable = drawable.NextUpdatingDrawable
+		if next := drawable.NextUpdatingDrawable; next != nil {
+			next.PreviousUpdatingDrawable = drawable.PreviousUpdatingDrawable
+			drawable.InClientUpdateList = 0
 			return
 		}
 	} else {
-		c.updateHead_712984 = dr.NextUpdatingDrawable
-		if next := dr.NextUpdatingDrawable; next != nil {
+		c.updateListHead_712984 = drawable.NextUpdatingDrawable
+		if next := drawable.NextUpdatingDrawable; next != nil {
 			next.PreviousUpdatingDrawable = nil
 		}
 	}
-	dr.InClientUpdateList = 0
+	drawable.InClientUpdateList = 0
 }
 
-func (c *clientDrawables) LinkOffscreenCleanupDrawable_49BAB0(dr *Drawable) {
-	dr.PreviousOffscreenCleanup = nil
-	dr.NextOffscreenCleanup = c.OffscreenCleanupHead_712944
+// LinkOffscreenCleanupDrawable_49BAB0 prepends a drawable for removal when it
+// leaves the rendered scene. GAME.EXE starts at PE32 file offset 0x09BAB0.
+func (c *clientDrawables) LinkOffscreenCleanupDrawable_49BAB0(drawable *Drawable) {
+	drawable.PreviousOffscreenCleanup = nil
+	drawable.NextOffscreenCleanup = c.OffscreenCleanupHead_712944
 	if c.OffscreenCleanupHead_712944 != nil {
-		c.OffscreenCleanupHead_712944.PreviousOffscreenCleanup = dr
+		c.OffscreenCleanupHead_712944.PreviousOffscreenCleanup = drawable
 	}
-	c.OffscreenCleanupHead_712944 = dr
-	dr.ObjFlags |= 0x200000
+	c.OffscreenCleanupHead_712944 = drawable
+	drawable.ObjFlags |= object.FlagSightDestroy
 }
 
-func (c *clientDrawables) UnlinkOffscreenCleanupDrawable_49BAF0(dr *Drawable) {
-	if dr.Flags()&0x200000 == 0 {
+func (c *clientDrawables) UnlinkOffscreenCleanupDrawable_49BAF0(drawable *Drawable) {
+	if !drawable.Flags().Has(object.FlagSightDestroy) {
 		return
 	}
-	if previous := dr.PreviousOffscreenCleanup; previous != nil {
-		previous.NextOffscreenCleanup = dr.NextOffscreenCleanup
+	if previous := drawable.PreviousOffscreenCleanup; previous != nil {
+		previous.NextOffscreenCleanup = drawable.NextOffscreenCleanup
 	} else {
-		c.OffscreenCleanupHead_712944 = dr.NextOffscreenCleanup
+		c.OffscreenCleanupHead_712944 = drawable.NextOffscreenCleanup
 	}
-	if next := dr.NextOffscreenCleanup; next != nil {
-		next.PreviousOffscreenCleanup = dr.PreviousOffscreenCleanup
+	if next := drawable.NextOffscreenCleanup; next != nil {
+		next.PreviousOffscreenCleanup = drawable.PreviousOffscreenCleanup
 	}
-	dr.ObjFlags &= 0xFFDFFFFF
+	drawable.ObjFlags &^= object.FlagSightDestroy
 }
 
 func (c *clientDrawables) LinkAudioLoopDrawable_459F40(dr *Drawable) {
@@ -346,52 +353,54 @@ func (c *clientDrawables) AddMinimapReasons_459DD0(dr *Drawable, reasons uint8) 
 	dr.ObjFlags |= 0x80000000
 }
 
-func (c *clientDrawables) CancelDrawableExpiry_49BA10(dr *Drawable) {
-	if dr.Deadline == 0 {
+func (c *clientDrawables) CancelDrawableExpiry_49BA10(drawable *Drawable) {
+	if drawable.ExpiryFrame == 0 {
 		return
 	}
-	if previous := dr.PreviousExpiringDrawable; previous != nil {
-		previous.NextExpiringDrawable = dr.NextExpiringDrawable
+	if previous := drawable.PreviousExpiringDrawable; previous != nil {
+		previous.NextExpiringDrawable = drawable.NextExpiringDrawable
 	} else {
-		c.ExpiryHead_712940 = dr.NextExpiringDrawable
+		c.ExpiryHead_712940 = drawable.NextExpiringDrawable
 	}
-	if next := dr.NextExpiringDrawable; next != nil {
-		next.PreviousExpiringDrawable = dr.PreviousExpiringDrawable
+	if next := drawable.NextExpiringDrawable; next != nil {
+		next.PreviousExpiringDrawable = drawable.PreviousExpiringDrawable
 	}
-	dr.Deadline = 0
+	drawable.ExpiryFrame = 0
 }
 
-func (c *clientDrawables) ScheduleDrawableExpiry_49B950(dr *Drawable, lifetime int) {
-	if dr.Deadline != 0 {
-		c.CancelDrawableExpiry_49BA10(dr)
+// ScheduleDrawableExpiry_49B950 inserts by unsigned expiry frame, ahead of
+// existing entries at the same frame. GAME.EXE starts at file offset 0x09B950.
+func (c *clientDrawables) ScheduleDrawableExpiry_49B950(drawable *Drawable, lifetimeFrames int) {
+	if drawable.ExpiryFrame != 0 {
+		c.CancelDrawableExpiry_49BA10(drawable)
 	}
-	expireAt := c.c.Server.Frame() + uint32(lifetime)
-	dr.Deadline = expireAt
+	expiryFrame := c.c.Server.Frame() + uint32(lifetimeFrames)
+	drawable.ExpiryFrame = expiryFrame
 	if c.ExpiryHead_712940 == nil {
-		dr.NextExpiringDrawable = nil
-		dr.PreviousExpiringDrawable = nil
-		c.ExpiryHead_712940 = dr
+		drawable.NextExpiringDrawable = nil
+		drawable.PreviousExpiringDrawable = nil
+		c.ExpiryHead_712940 = drawable
 		return
 	}
 
 	var last *Drawable
-	for it := c.ExpiryHead_712940; it != nil; it = it.NextExpiringDrawable {
-		if it.Deadline >= expireAt {
-			dr.NextExpiringDrawable = it
-			dr.PreviousExpiringDrawable = it.PreviousExpiringDrawable
-			if previous := it.PreviousExpiringDrawable; previous != nil {
-				previous.NextExpiringDrawable = dr
+	for queued := c.ExpiryHead_712940; queued != nil; queued = queued.NextExpiringDrawable {
+		if queued.ExpiryFrame >= expiryFrame {
+			drawable.NextExpiringDrawable = queued
+			drawable.PreviousExpiringDrawable = queued.PreviousExpiringDrawable
+			if previous := queued.PreviousExpiringDrawable; previous != nil {
+				previous.NextExpiringDrawable = drawable
 			} else {
-				c.ExpiryHead_712940 = dr
+				c.ExpiryHead_712940 = drawable
 			}
-			it.PreviousExpiringDrawable = dr
+			queued.PreviousExpiringDrawable = drawable
 			return
 		}
-		last = it
+		last = queued
 	}
-	last.NextExpiringDrawable = dr
-	dr.NextExpiringDrawable = nil
-	dr.PreviousExpiringDrawable = last
+	last.NextExpiringDrawable = drawable
+	drawable.NextExpiringDrawable = nil
+	drawable.PreviousExpiringDrawable = last
 }
 
 func (c *clientDrawables) ByNetCode(code uint16) *Drawable {
@@ -726,23 +735,23 @@ type Drawable struct {
 	AnimationFrame               uint32         // PE32 +0x134. Frame supplied by the caller or update callback.
 	PreviousAnimationFrame       uint32         // PE32 +0x138. Saved by 0045AB80 before the frame changes.
 	AnimationStartFrame          uint32         // PE32 +0x13C. Used by animation and effect callbacks.
-	LastActivationFrame          uint32         // PE32 +0x140. Set by 0045A360 and refreshed by 0048E970.
+	LastActivationFrame          uint32         // PE32 +0x140. Set by 0045A3DE, refreshed by 0048E970, and checked at 0045A6C6.
 	EffectReferenceX             uint32         // PE32 +0x144. Prediction origin (004CA540), arrow trail origin (004B7920/004B79D0), or UndeadKiller target (004B7A80).
 	EffectReferenceY             uint32         // PE32 +0x148. Y coordinate of the effect reference point.
 	NextOffscreenCleanup         *Drawable      // PE32 +0x14C. Linked by 0049BAB0.
 	PreviousOffscreenCleanup     *Drawable      // PE32 +0x150. Linked by 0049BAB0.
-	LastVisibleDrawFrame         uint32         // PE32 offset 0x154.
+	LastVisibleDrawFrame         uint32         // PE32 +0x154. Compared to the scene frame at 0049BB57.
 	FloorStampPass               uint32         // PE32 offset 0x158. Pass marker checked before stamping sprites at 00476953.
-	NextExpiringDrawable         *Drawable      // PE32 offset 0x15C.
-	PreviousExpiringDrawable     *Drawable      // PE32 offset 0x160.
-	Deadline                     uint32         // PE32 +0x164. Expiry frame set by 0049B950.
+	NextExpiringDrawable         *Drawable      // PE32 +0x15C. Saved before deletion by 0049BA86.
+	PreviousExpiringDrawable     *Drawable      // PE32 +0x160. Read when inserting before a drawable at 0049B9D2.
+	ExpiryFrame                  uint32         // PE32 +0x164. Absolute game frame stored by 0049B975, cleared by 0049BA58.
 	NextSightOccluder            *Drawable      // PE32 offset 0x168.
 	PreviousSightOccluder        *Drawable      // PE32 offset 0x16C.
 	NextDrawable                 *Drawable      // PE32 offset 0x170.
 	PreviousDrawable             *Drawable      // PE32 offset 0x174.
-	NextUpdatingDrawable         *Drawable      // PE32 offset 0x178.
-	PreviousUpdatingDrawable     *Drawable      // PE32 offset 0x17C.
-	InClientUpdateList           uint32         // 96, 384
+	NextUpdatingDrawable         *Drawable      // PE32 +0x178. Read by 0049BD58 before invoking the current callbacks.
+	PreviousUpdatingDrawable     *Drawable      // PE32 +0x17C. Read by 0049BCDE when unlinking.
+	InClientUpdateList           uint32         // PE32 +0x180. Set by 0049BCB9 and cleared by 0049BCD0.
 	NextEvictableDrawable        *Drawable      // PE32 +0x184. Linked by 0045A110.
 	PreviousEvictableDrawable    *Drawable      // PE32 +0x188. Linked by 0045A110.
 	SpatialCellHeadSlot          **Drawable     // PE32 +0x18C. Address of the cell head slot stored by 0049AA87.
@@ -757,8 +766,8 @@ type Drawable struct {
 	Union                        DrawableUnion  // 108, 432
 	InventoryCopyTail            uint32         // PE32 +0x1C4. Sixth word of the item payload copied by GAME.EXE 00464A84 and 00465B20.
 	EffectListHead               *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
-	SecondaryClientUpdateFuncPtr unsafe.Pointer // PE32 +0x1CC. Dispatched by 0049BD70.
-	ClientUpdateFuncPtr          unsafe.Pointer // 116, 464
+	SecondaryClientUpdateFuncPtr unsafe.Pointer // PE32 +0x1CC. Called by 0049BDB8 when the primary callback is absent or returns nonzero.
+	ClientUpdateFuncPtr          unsafe.Pointer // PE32 +0x1D0. Read by 0049BD94 for the primary callback.
 	PredictionVelocityXBits      uint32         // PE32 +0x1D4. Float32 bits stored by 0048F18E and read by 004CA540.
 	PredictionVelocityYBits      uint32         // PE32 +0x1D8. Float32 bits stored by 0048F1A6 and read by 004CA540.
 	PredictionDampingBits        uint32         // PE32 +0x1DC. Float32 bits stored by 0048F1C0 and read by 004CA540.
@@ -1029,8 +1038,8 @@ func (s *Drawable) SetAnimationFrame_45AB80(frame int) {
 	}
 }
 
-// LinkType initializes a drawable from its thing definition. GAME.EXE starts
-// the initializer at 0044D0C0, PE32 file offset 0x04D0C0.
+// LinkType copies the thing definition into the drawable as in GAME.EXE
+// 0044D0EA–0044D28C, within LinkDrawableThing_44D0C0.
 func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	*s = Drawable{clientHandle: s.clientHandle}
 	s.TypeIDVal = uint32(typeID)

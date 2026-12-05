@@ -131,7 +131,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		dr.ObjFlags = 0x1000000
 		dr.PosVec = image.Pt(164, 280)
 		dr.Elevation, dr.SpriteZOffset = 8, 3
-		dr.Deadline = frame + 30
+		dr.ExpiryFrame = frame + 30
 		dr.LightFlags, dr.LightColor = 0x80, noxrender.RGB{R: 11, G: 22, B: 33}
 		dr.LightIntensity, dr.LightRadius, dr.LightIntensityFixed16 = 7, 123, 456
 		dr.UnionTrail().AnchorX, dr.UnionTrail().AnchorY = 120, 250
@@ -148,16 +148,16 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		switch style {
 		case "boundary":
 			dr.PosVec.X = 110
-			dr.Deadline = frame + 1
+			dr.ExpiryFrame = frame + 1
 		case "negative-z":
 			dr.Elevation, dr.SpriteZOffset = 0xfffe, 0xfffd
-			dr.Deadline = frame + 200
+			dr.ExpiryFrame = frame + 200
 		case "outside":
 			dr.PosVec.X = 400
 		case "expired":
-			dr.Deadline = frame - 1
+			dr.ExpiryFrame = frame - 1
 		case "wrap":
-			dr.Deadline = frame + 10
+			dr.ExpiryFrame = frame + 10
 		}
 		if !client.IsRegisteredDrawFunc(dr.DrawFuncPtr) {
 			t.Fatal("actual DRAW registry does not contain magic callback")

@@ -236,7 +236,7 @@ type ObjectType struct {
 	ObjNext               *ObjectType     // 27, 0x6c, 108
 	PrettyImage           uint32          // 28, 0x70, 112
 	MenuIcon              int32           // 29, 0x74, 116
-	Lifetime              int32           // 30, 0x78, 120
+	LifetimeFrames        int32           // PE32 +0x78. LIFETIME parsed at 0044C410 and passed to the expiry scheduler at 0044D2A5.
 	Health                uint16          // 31, 0x7c, 124
 	HealthPadding         uint16          // PE32 +0x7E. Completes the 0x80-byte type record after the health store at 0044C4F1.
 }
@@ -396,12 +396,12 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 		typ.AudioLoop = uint32(sound.ByName(str))
 		return nil
 	},
-	"LIFETIME": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		v, err := strconv.ParseInt(firstWord(str), 10, 32)
+	"LIFETIME": func(typ *ObjectType, _ *binfile.MemFile, attributeValue string, _ []byte) error {
+		lifetimeFrames, err := strconv.ParseInt(firstWord(attributeValue), 10, 32)
 		if err != nil {
 			return err
 		}
-		typ.Lifetime = int32(v)
+		typ.LifetimeFrames = int32(lifetimeFrames)
 		return nil
 	},
 	"WEIGHT": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {

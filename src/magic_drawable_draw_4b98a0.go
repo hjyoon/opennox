@@ -115,7 +115,7 @@ type magicTailDrawState4B5E10 struct {
 }
 
 func magicTailDrawStateFor4B5E10(dr *client.Drawable, vp *noxrender.Viewport, frame, span uint32) magicTailDrawState4B5E10 {
-	remaining := int32(dr.Deadline - frame)
+	remaining := int32(dr.ExpiryFrame - frame)
 	if remaining <= 0 || span == 0 {
 		return magicTailDrawState4B5E10{}
 	}

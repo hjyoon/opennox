@@ -349,7 +349,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 				if got.Returned != 0 || cl.Objs.Count != wantCount || cl.Objs.DrawableHead_6D3DC0 != target || cl.Objs.ExpiryHead_712940 != nil {
 					t.Fatalf("actual target/animation-end removal differs: direct=%t", direct)
 				}
-			} else if got.Returned != 1 || cl.Objs.Count != 2 || cl.Objs.DrawableHead_6D3DC0 != shield || shield.PosVec != target.PosVec.Add(image.Pt(0, 3)) || shield.Deadline != frame+50 || cl.Objs.ExpiryHead_712940 != shield || *shield.ShieldTargetNetCodeWord() != uint32(code) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() {
+			} else if got.Returned != 1 || cl.Objs.Count != 2 || cl.Objs.DrawableHead_6D3DC0 != shield || shield.PosVec != target.PosVec.Add(image.Pt(0, 3)) || shield.ExpiryFrame != frame+50 || cl.Objs.ExpiryHead_712940 != shield || *shield.ShieldTargetNetCodeWord() != uint32(code) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() {
 				t.Fatalf("actual native target position/image callback/lifetime differs: direct=%t", direct)
 			}
 		}

@@ -52,7 +52,7 @@ func linkQuickPotionDrawable(index int, typeID uint32) {
 	}
 	cli := GetClient().Cli()
 	if thing := cli.Things.TypeByInd(int(int32(typeID))); thing != nil {
-		cli.DrawableLinkThing(drawable, thing.Index())
+		cli.LinkDrawableThing_44D0C0(drawable, thing.Index())
 		drawable.ObjFlags |= 0x40000000
 	}
 }

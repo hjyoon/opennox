@@ -345,7 +345,7 @@ func nox_xxx_motdAddSomeTextMB_446730(input *C.uint8_t) C.uintptr_t {
 func sub_446780() C.int { return C.int(bool2int(closeMOTD())) }
 
 //export nox_xxx_motd_4467F0
-func nox_xxx_motd_4467F0() { showMOTD() }
+func nox_xxx_motd_4467F0() { ShowClientMOTD_4467F0() }
 
 //export sub_446950
 func sub_446950() C.int {

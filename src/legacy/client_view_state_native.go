@@ -46,7 +46,7 @@ func nox_xxx_getHostInfoPtr_431770() *C.char {
 }
 
 //export nox_xxx_initTime_435570
-func nox_xxx_initTime_435570() C.longlong { return C.longlong(initClientGameTime()) }
+func nox_xxx_initTime_435570() C.longlong { return C.longlong(resetRoundEndDisplayTimer_435570()) }
 
 //export sub_435690
 func sub_435690(dst *C.uint32_t) *C.uint32_t {
@@ -60,5 +60,5 @@ func sub_435690(dst *C.uint32_t) *C.uint32_t {
 
 //export sub_435700
 func sub_435700(text *wchar2_t, style C.int) *wchar2_t {
-	return (*wchar2_t)(unsafe.Pointer(setClientResultText((*uint16)(unsafe.Pointer(text)), int32(style))))
+	return (*wchar2_t)(unsafe.Pointer(setRoundEndOverlayText_435700((*uint16)(unsafe.Pointer(text)), int32(style))))
 }

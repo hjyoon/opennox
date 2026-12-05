@@ -72,14 +72,18 @@ func ResetSuddenDeath_40A970() {
 func Nox_xxx_math_509ED0(pos types.Pointf) int {
 	return int(server.DirFromVec(pos))
 }
-func initClientGameTime() uint64 {
+
+// GAME.EXE 00435575 stores the two timer words read by the round-end overlay.
+const RoundEndDisplayStartTicksOffset_69A918 = 0x69A918 - 0x5D4594
+
+func resetRoundEndDisplayTimer_435570() uint64 {
 	ticks := uint64(uint32(PlatformTicks()))
-	*memmap.PtrUint64(0x5D4594, 811908) = ticks
+	*memmap.PtrUint64(0x5D4594, RoundEndDisplayStartTicksOffset_69A918) = ticks
 	return ticks
 }
 
-func Nox_xxx_initTime_435570() {
-	initClientGameTime()
+func ResetRoundEndDisplayTimer_435570() {
+	resetRoundEndDisplayTimer_435570()
 }
 func ResetPlayersForMapChange_4D22B0() {
 	players := &GetServer().S().Players

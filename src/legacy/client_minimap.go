@@ -15,6 +15,13 @@ import (
 // MinimapFlagsOffset_6E007C addresses the word whose bit 0 is toggled at GAME.EXE 00473610.
 const MinimapFlagsOffset_6E007C = 1096424
 
+// GAME.EXE 00473920 requests one white world frame. 00475A43 consumes the request.
+const WorldWhiteFlashPendingOffset_6E00DC = 0x6E00DC - 0x5D4594
+
+func requestWorldWhiteFlash_473920() {
+	*memmap.PtrUint32(0x5D4594, WorldWhiteFlashPendingOffset_6E00DC) = 1
+}
+
 func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
 	if drawable == nil || local == nil || local.HasEnchant(2) {

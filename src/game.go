@@ -533,7 +533,7 @@ func initGameSession435CC0() error {
 	legacy.ResetCenterMessages_445450()
 	legacy.ResetSpellFlashCounters_45DB90()
 	legacy.SetQuestSaveTransferStatus_41D1A0(0)
-	legacy.Nox_xxx_initTime_435570()
+	legacy.ResetRoundEndDisplayTimer_435570()
 	legacy.Set_nox_client_gui_flag_1556112(0)
 
 	c.Objs.Init(5000)
@@ -577,7 +577,7 @@ func initGameSession435CC0() error {
 		return errors.New("nox_xxx_allocClassListFriends_495980 failed")
 	}
 	legacy.InitDeathFeed_4958F0()
-	nox_xxx_gameSetCliConnected(false)
+	setClientConnected_43C720(false)
 	noxflags.SetGame(noxflags.GameMapChangePending)
 	if noxflags.HasGame(noxflags.GameHost) {
 		if !isDedicatedServer {

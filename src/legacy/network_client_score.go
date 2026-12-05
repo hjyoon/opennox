@@ -221,19 +221,19 @@ func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
 		noxflags.SetGame(noxflags.GameRoundEnded)
 	}
 	if op != netmsg.MSG_REPORT_DEATHMATCH_WINNER {
-		initClientGameTime()
+		resetRoundEndDisplayTimer_435570()
 	}
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		ShowRoundEndRankView_470510()
 	}
-	var style int32
+	var backgroundStyle int32
 	if op == netmsg.MSG_REPORT_DEATHMATCH_WINNER {
-		initClientGameTime()
-		style = clientMatchPlayerText(text[:], winnerID, roundEndCause)
+		resetRoundEndDisplayTimer_435570()
+		backgroundStyle = clientMatchPlayerText(text[:], winnerID, roundEndCause)
 	} else {
-		style = clientMatchTeamText(op, text[:], team, winnerID, roundEndCause)
+		backgroundStyle = clientMatchTeamText(op, text[:], team, winnerID, roundEndCause)
 	}
-	setClientResultText(&text[0], style)
+	setRoundEndOverlayText_435700(&text[0], backgroundStyle)
 	closeServerOptionsWindow_4597E0(false)
 }
 

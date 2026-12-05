@@ -255,7 +255,7 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			}
 			noxflags.SetGame(noxflags.GameMapChangePending)
 			legacy.SetMapChangeFrame_6F9838(c.srv.Frame())
-			nox_xxx_gameSetCliConnected(false)
+			setClientConnected_43C720(false)
 			legacy.DismissClientGameHelp_49C7A0()
 			legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 			dismissActiveDialog_44A400()

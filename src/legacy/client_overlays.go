@@ -17,16 +17,26 @@ const clientOverlayStrings = "C:\\NoxPost\\src\\client\\System\\client.c"
 // ClientHUDVisibilityAppliedOffset_69A5CC records the visibility propagated by 0043711C.
 const ClientHUDVisibilityAppliedOffset_69A5CC = 811064
 
-func clientOverlayInProgress() bool {
-	blocked := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
+const (
+	progressOverlayTriggerFrameOffset_69A924    = 0x69A924 - 0x5D4594 // GAME.EXE 004365AB records the last triggering frame.
+	progressOverlayBackgroundOffset_69B360      = 0x69B360 - 0x5D4594 // GAME.EXE 00436291 caches MenuSystemBG.
+	roundEndOverlayStyleOffset_69A5C8           = 0x69A5C8 - 0x5D4594 // GAME.EXE 00435716 stores the result's background style.
+	roundEndOverlayTextOffset_69A704            = 0x69A704 - 0x5D4594 // GAME.EXE 00435705 copies the result text here.
+	roundEndOverlayBackgroundsOffset_69A904     = 0x69A904 - 0x5D4594 // GAME.EXE 00436421 looks up a cached image by style.
+	roundEndOverlayBackgroundNamesOffset_59BED0 = 0x59BED0 - 0x587000 // GAME.EXE 00436435 looks up its resource name.
+)
+
+// progressOverlayVisible_436550 checks the UI blockers and their trailing frame.
+func progressOverlayVisible_436550() bool {
+	overlayRequested := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
 		gameSetupWindows.connection != nil || gameSetupWindows.help != nil ||
 		(motdRoot != nil && !motdRoot.GetFlags().IsHidden()) ||
 		clientRankHasMode() != 0 || Nox_gui_console_flagXxx_451410() != 0
 	frame := gameFrame()
-	if !blocked && gameFrame() != 2 {
-		return gameFrame()-memmap.Uint32(0x5D4594, 811920) == 1
+	if !overlayRequested && gameFrame() != 2 {
+		return gameFrame()-memmap.Uint32(0x5D4594, progressOverlayTriggerFrameOffset_69A924) == 1
 	}
-	*memmap.PtrUint32(0x5D4594, 811920) = frame
+	*memmap.PtrUint32(0x5D4594, progressOverlayTriggerFrameOffset_69A924) = frame
 	return true
 }
 
@@ -50,53 +60,53 @@ func SyncClientHUDVisibility_437100() {
 	}
 }
 
-func Nox_xxx_clientDrawAll_436100_draw_A() {
-	if clientOverlayInProgress() {
+func DrawClientProgressOverlay_43625C() {
+	if progressOverlayVisible_436550() {
 		noxflags.SetEngine(noxflags.EngineProgressOverlay)
 	} else {
 		noxflags.UnsetEngine(noxflags.EngineProgressOverlay)
 	}
-	handle := memmap.PtrPtr(0x5D4594, 814540)
-	if *handle == nil {
-		*handle = unsafe.Pointer(Nox_xxx_gLoadImg("MenuSystemBG").C())
+	background := memmap.PtrPtr(0x5D4594, progressOverlayBackgroundOffset_69B360)
+	if *background == nil {
+		*background = unsafe.Pointer(Nox_xxx_gLoadImg("MenuSystemBG").C())
 	}
 	if !noxflags.HasEngine(noxflags.EngineProgressOverlay) {
 		return
 	}
 	render := GetClient().R2()
 	font := render.GetFonts().FontByName("large")
-	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*handle)), image.Point{})
+	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*background)), image.Point{})
 	title := alloc.GoString16(loadLocalizedString("InProgress", clientOverlayStrings))
 	width := int32(render.GetStringSizeWrapped(font, title, 0).X)
 	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
-	x, y := (clientDisplayStorageNative.width-width)/2, clientDisplayStorageNative.height/2
+	titleX, titleY := (clientDisplayStorageNative.width-width)/2, clientDisplayStorageNative.height/2
 	title = alloc.GoString16(loadLocalizedString("InProgress", clientOverlayStrings))
-	render.DrawString(font, title, image.Pt(int(x), int(y)))
+	render.DrawString(font, title, image.Pt(int(titleX), int(titleY)))
 }
 
 func overlayLineBreak(word uint16) bool { return word == '\n' || word == '\r' }
 
-func Nox_xxx_clientDrawAll_436100_draw_B() {
-	style := memmap.Uint32(0x5D4594, 811060)
-	if style >= 2 {
-		style = 0
+func DrawRoundEndOverlay_4363E8() {
+	backgroundStyle := memmap.Uint32(0x5D4594, roundEndOverlayStyleOffset_69A5C8)
+	if backgroundStyle >= 2 {
+		backgroundStyle = 0
 	}
-	offset := 4 * uintptr(style)
-	handle := memmap.PtrPtr(0x5D4594, 811888+offset)
-	if *handle == nil {
-		name := (*byte)(*memmap.PtrPtr(0x587000, 85712+offset))
-		*handle = unsafe.Pointer(Nox_xxx_gLoadImg(alloc.GoString(name)).C())
+	styleOffset := 4 * uintptr(backgroundStyle) // PE32 pointer table stride.
+	background := memmap.PtrPtr(0x5D4594, roundEndOverlayBackgroundsOffset_69A904+styleOffset)
+	if *background == nil {
+		resourceName := (*byte)(*memmap.PtrPtr(0x587000, roundEndOverlayBackgroundNamesOffset_59BED0+styleOffset))
+		*background = unsafe.Pointer(Nox_xxx_gLoadImg(alloc.GoString(resourceName)).C())
 	}
-	x, y := (clientDisplayStorageNative.width-310)/2, (clientDisplayStorageNative.height-200)/2
+	panelX, panelY := (clientDisplayStorageNative.width-310)/2, (clientDisplayStorageNative.height-200)/2
 	render := GetClient().R2()
-	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*handle)), image.Pt(int(x), int(y)))
+	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*background)), image.Pt(int(panelX), int(panelY)))
 	var text [264]uint16
-	stored := memmap.PtrT[[264]uint16](0x5D4594, 811376)
-	copy(text[:len(text)-1], stored[:])
+	resultText := memmap.PtrT[[264]uint16](0x5D4594, roundEndOverlayTextOffset_69A704)
+	copy(text[:len(text)-1], resultText[:])
 	length := alloc.StrLenN(&text[0], len(text))
-	height := int32(render.GetStringSizeWrapped(nil, alloc.GoString16S(text[:]), 220).Y)
-	x += 45
-	y += (49-height)/2 + 143
+	textHeight := int32(render.GetStringSizeWrapped(nil, alloc.GoString16S(text[:]), 220).Y)
+	textX := panelX + 45
+	lineY := panelY + (49-textHeight)/2 + 143
 	white := noxcolor.RGBA5551(Get_nox_color_white_2523948())
 	render.Data().SetColor2(white)
 	for next := 0; next < length; {
@@ -114,9 +124,9 @@ func Nox_xxx_clientDrawAll_436100_draw_B() {
 		render.Data().SetTextColor(white)
 		line := alloc.GoString16S(text[start:next])
 		width := int32(render.GetStringSizeWrapped(nil, line, 0).X)
-		left := int(x + (220-width)/2)
-		render.DrawStringWrapped(nil, line, image.Rect(left, int(y), left+220, int(y)))
-		y += int32(render.FontHeight(nil))
+		left := int(textX + (220-width)/2)
+		render.DrawStringWrapped(nil, line, image.Rect(left, int(lineY), left+220, int(lineY)))
+		lineY += int32(render.FontHeight(nil))
 		next++
 	}
 }

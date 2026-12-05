@@ -21,7 +21,7 @@ func sub_42EBA0() C.int {
 }
 
 //export sub_436550
-func sub_436550() C.int { return C.int(bool2int(clientOverlayInProgress())) }
+func sub_436550() C.int { return C.int(bool2int(progressOverlayVisible_436550())) }
 
 //export sub_437100
 func sub_437100() { SyncClientHUDVisibility_437100() }

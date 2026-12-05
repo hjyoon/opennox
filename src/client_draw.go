@@ -22,6 +22,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	sceneViewportRefitPendingOffset_59BEF0 = 0x59BEF0 - 0x587000 // GAME.EXE 0043618E refits the viewport and 00436538 clears the request.
+	sceneClockResetIntervalMSOffset_59BEF4 = 0x59BEF4 - 0x587000 // GAME.EXE 0043610E compares elapsed milliseconds with this interval.
+	lastSceneDrawTicksOffset_69B358        = 0x69B358 - 0x5D4594 // GAME.EXE 00436199 and 004361AD store the two PE32 words.
+	crownDrawableTypeIndexOffset_6E0094    = 0x6E0094 - 0x5D4594 // GAME.EXE 0047582F caches the Crown type index.
+)
+
 func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
 	xs := (pt.X - r) / client.DrawableSpatialCellSize
 	if xs < 0 {
@@ -93,7 +100,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	if c.Inp == nil && noxflags.HasEngine(noxflags.EngineNoRendering) {
 		return true
 	}
-	mpos := c.Inp.GetMousePos()
+	mouseScreenPos := c.Inp.GetMousePos()
 	if isShutdownRequested() {
 		startShutdown_446190()
 	}
@@ -106,16 +113,16 @@ func (c *Client) runClientFrame_435F80() bool {
 		legacy.PlayLowHealthHeartbeat_470DE0()
 	}
 	c.ctrl.processControlBindings_42D220(c.Inp)
-	if c.inDraw1 {
-		c.inDraw1 = false
+	if c.frameCallbackActive_699144 {
+		c.frameCallbackActive_699144 = false
 	}
 	legacy.UpdateCursorTargets_476FA0()
 	if !c.clientSendInput(server.HostPlayerIndex) {
 		return true
 	}
-	vp := c.Viewport()
-	ipos := vp.ToWorldPos(mpos)
-	if !c.clientSendInputMouse(server.HostPlayerIndex, ipos) {
+	viewport := c.Viewport()
+	mouseWorldPos := viewport.ToWorldPos(mouseScreenPos)
+	if !c.clientSendInputMouse(server.HostPlayerIndex, mouseWorldPos) {
 		return true
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
@@ -129,7 +136,7 @@ func (c *Client) runClientFrame_435F80() bool {
 	} else {
 		processClientNetworkFrame_43CCA0()
 	}
-	c.updateClientDrawables_49BD70(vp)
+	c.updateClientDrawables_49BD70(viewport)
 	legacy.AdvanceClientSpellGesture_49BBC0()
 	legacy.UpdateCameraPolygonLightingAndAudio_421B80()
 	if nox_client_isConnected() {
@@ -139,8 +146,8 @@ func (c *Client) runClientFrame_435F80() bool {
 	c.deleteOffscreenDrawables_49BB40()
 	c.deleteExpiredDrawables_49BA70()
 	c.maybeScreenshot()
-	if memmap.Uint32(0x5D4594, 826068) != 0 {
-		legacy.Nox_xxx_motd_4467F0()
+	if memmap.Uint32(0x5D4594, legacy.ClientMOTDRequestedOffset_69E068) != 0 {
+		legacy.ShowClientMOTD_4467F0()
 	}
 	if legacy.DeferredEscapeRequest_42EBA0() == 1 {
 		legacy.SetDeferredEscapeRequest_42EB90(0)
@@ -153,45 +160,45 @@ func (c *Client) runClientFrame_435F80() bool {
 func (c *Client) drawClientScene_436100() {
 	c.Debug.DrawCnt++
 	frameTicks := platformTicks()
-	isTick := false
-	if int(frameTicks-memmap.Uint64(0x5D4594, 814532)) >= int(memmap.Int32(0x587000, 85748)) {
-		isTick = true
+	sceneClockReset := false
+	if int(frameTicks-memmap.Uint64(0x5D4594, lastSceneDrawTicksOffset_69B358)) >= int(memmap.Int32(0x587000, sceneClockResetIntervalMSOffset_59BEF4)) {
+		sceneClockReset = true
 		nox_ticks_reset_416D40()
 	}
-	if !c.usesLocalHostPacing() && memmap.Uint32(0x587000, 85724) != 0 && !isTick &&
+	if !c.usesLocalHostPacing() && memmap.Uint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) != 0 && !sceneClockReset &&
 		noxflags.HasGame(noxflags.GameHost) && nox_ticks_getNext() < 0 && menuShellActive_69B5B0 == 0 &&
 		!nox_xxx_checkGameFlagPause_413A50() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		noxflags.SetEngine(noxflags.EnginePause)
 		return
 	}
 	noxflags.UnsetEngine(noxflags.EnginePause)
-	*memmap.PtrUint64(0x5D4594, 814532) = frameTicks
+	*memmap.PtrUint64(0x5D4594, lastSceneDrawTicksOffset_69B358) = frameTicks
 	*memmap.PtrUint32(0x5D4594, lastSceneDrawFrameOffset_69A920) = c.srv.Frame()
-	vp := c.Viewport()
-	if memmap.Uint32(0x587000, 85744) != 0 {
-		vp.Size.Y = vp.Size.X * nox_win_height / nox_win_width
-		sx := (nox_win_width - vp.Size.X) / 2
-		sy := (nox_win_height - vp.Size.Y) / 2
-		vp.Screen.Min.X = sx
-		vp.Screen.Min.Y = sy
-		vp.Screen.Max.X = sx + vp.Size.X - 1
-		vp.Screen.Max.Y = sy + vp.Size.Y - 1
+	viewport := c.Viewport()
+	if memmap.Uint32(0x587000, sceneViewportRefitPendingOffset_59BEF0) != 0 {
+		viewport.Size.Y = viewport.Size.X * nox_win_height / nox_win_width
+		left := (nox_win_width - viewport.Size.X) / 2
+		top := (nox_win_height - viewport.Size.Y) / 2
+		viewport.Screen.Min.X = left
+		viewport.Screen.Min.Y = top
+		viewport.Screen.Max.X = left + viewport.Size.X - 1
+		viewport.Screen.Max.Y = top + viewport.Size.Y - 1
 	}
-	legacy.SetViewportClipBounds_430B50(vp.Screen.Min.X, vp.Screen.Min.Y, vp.Screen.Max.X, vp.Screen.Max.Y)
-	if id := legacy.ClientPlayerNetCode(); id != 0 {
-		pu := c.Objs.ByNetCodeDynamic(id)
-		if pu != nil {
-			c.setClientPlayerUnit(pu)
+	legacy.SetViewportClipBounds_430B50(viewport.Screen.Min.X, viewport.Screen.Min.Y, viewport.Screen.Max.X, viewport.Screen.Max.Y)
+	if localNetCode := legacy.ClientPlayerNetCode(); localNetCode != 0 {
+		localDrawable := c.Objs.ByNetCodeDynamic(localNetCode)
+		if localDrawable != nil {
+			c.setClientPlayerUnit(localDrawable)
 		} else {
 			if c.Debug.DrawCnt%30 == 0 {
-				c.Log.Error("cannot get player unit", "connected", nox_client_isConnected(), "netcode", id)
+				c.Log.Error("cannot get player unit", "connected", nox_client_isConnected(), "netcode", localNetCode)
 			}
 		}
 	}
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
-		legacy.Nox_xxx_clientDrawAll_436100_draw_A()
+		legacy.DrawClientProgressOverlay_43625C()
 	} else if c.ClientPlayerUnit() != nil && nox_client_isConnected() {
-		c.drawWorldScene_475810(vp)
+		c.drawWorldScene_475810(viewport)
 		legacy.Nox_xxx_drawMinimapAndLines_4738E0()
 	} else {
 		c.r.ClearScreen(color.Black)
@@ -201,18 +208,18 @@ func (c *Client) drawClientScene_436100() {
 		legacy.DrawClientMapDebugOverlay_436F50()
 	}
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
-		disconnectElapsed := platformTicks() - memmap.Uint64(0x5D4594, 811908)
-		if disconnectElapsed > 10000 && !noxflags.HasGame(noxflags.GameHost) {
+		roundEndElapsedMS := platformTicks() - memmap.Uint64(0x5D4594, legacy.RoundEndDisplayStartTicksOffset_69A918)
+		if roundEndElapsedMS > 10000 && !noxflags.HasGame(noxflags.GameHost) {
 			noxflags.UnsetGame(noxflags.GameRoundEnded)
 		}
 	}
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
-		legacy.Nox_xxx_clientDrawAll_436100_draw_B()
+		legacy.DrawRoundEndOverlay_4363E8()
 	}
-	if memmap.Uint32(0x587000, 85744) != 0 {
+	if memmap.Uint32(0x587000, sceneViewportRefitPendingOffset_59BEF0) != 0 {
 		legacy.SetViewportClipBounds_430B50(0, 0, nox_win_width-1, nox_win_height-1)
 		c.r.ClearScreen(color.Black)
-		*memmap.PtrUint32(0x587000, 85744) = 0
+		*memmap.PtrUint32(0x587000, sceneViewportRefitPendingOffset_59BEF0) = 0
 	}
 }
 
@@ -244,65 +251,65 @@ func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
 	c.Objs.ForEachDrawableInRect_49AB00(rect, c.addDrawableLight_469140)
 }
 
-func (c *Client) drawWorldScene_475810(vp *noxrender.Viewport) {
-	r := c.r
-	c.prepareWorldViewport_475810(vp)
-	if vp.CameraShakeY < 0 {
-		vp.CameraShakeY = -1 - vp.CameraShakeY
-	} else if vp.CameraShakeY > 0 {
-		vp.CameraShakeY = 1 - vp.CameraShakeY
+func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
+	renderer := c.r
+	c.prepareWorldViewport_475810(viewport)
+	if viewport.CameraShakeY < 0 {
+		viewport.CameraShakeY = -1 - viewport.CameraShakeY
+	} else if viewport.CameraShakeY > 0 {
+		viewport.CameraShakeY = 1 - viewport.CameraShakeY
 	}
-	viewportWorldOffset_6E0080 = vp.ToWorldPos(image.Pt(0, 0))
-	xmin := int(vp.World.Min.X) / common.GridStep
-	ymin := int(vp.World.Min.Y) / common.GridStep
+	viewportWorldOffset_6E0080 = viewport.ToWorldPos(image.Pt(0, 0))
+	firstTileColumn := int(viewport.World.Min.X) / common.GridStep
+	firstTileRow := int(viewport.World.Min.Y) / common.GridStep
 	c.DepthSortedWalls = c.DepthSortedWalls[:0]
-	c.BuildSightPolygon_496150(vp)
+	c.BuildSightPolygon_496150(viewport)
 	c.drawSightMask_496150()
-	disableDraw := false
+	worldDrawSuppressed := false
 	if c.ClientPlayerUnit().HasEnchant(server.ENCHANT_BLINDED) || legacy.WorldDrawSuppressed_85B7C4() != 0 {
-		disableDraw = true
+		worldDrawSuppressed = true
 	}
-	if legacy.Get_nox_client_gui_flag_1556112() != 0 || disableDraw {
-		r.ClearScreen(color.Black)
-		r.SetFullRenderClip_437290()
+	if legacy.Get_nox_client_gui_flag_1556112() != 0 || worldDrawSuppressed {
+		renderer.ClearScreen(color.Black)
+		renderer.SetFullRenderClip_437290()
 		c.GUI.ViewportMarginsDirty_973F78 = 1
 		return
 	}
-	if memmap.Uint32(0x5D4594, 1096520) != 0 {
-		r.ClearScreen(color.White)
-		*memmap.PtrUint32(0x5D4594, 1096520) = 0
-		r.SetFullRenderClip_437290()
+	if memmap.Uint32(0x5D4594, legacy.WorldWhiteFlashPendingOffset_6E00DC) != 0 {
+		renderer.ClearScreen(color.White)
+		*memmap.PtrUint32(0x5D4594, legacy.WorldWhiteFlashPendingOffset_6E00DC) = 0
+		renderer.SetFullRenderClip_437290()
 		c.GUI.ViewportMarginsDirty_973F78 = 1
 		return
 	}
-	c.updateVisibleLightGrid_468F80(vp)
-	floorReady := legacy.Nox_xxx_drawAllMB_475810_draw_B(vp) != 0
-	c.applyMotionDrawQuality_4765F0(vp)
-	c.buildWorldDrawQueues_4754F0(vp)
+	c.updateVisibleLightGrid_468F80(viewport)
+	floorReady := legacy.Nox_xxx_drawAllMB_475810_draw_B(viewport) != 0
+	c.applyMotionDrawQuality_4765F0(viewport)
+	c.buildWorldDrawQueues_4754F0(viewport)
 	if floorReady {
-		c.drawFloor_481C20(vp)
-		c.drawOutsideSightScanlines_4C5500(vp)
+		c.drawFloor_481C20(viewport)
+		c.drawOutsideSightScanlines_4C5500(viewport)
 	} else {
-		r.ClearScreen(color.Black)
+		renderer.ClearScreen(color.Black)
 	}
-	c.drawPreWallSprites_475F10(vp)
-	c.queueWorldWalls_475810(vp, xmin, ymin)
-	c.nox_client_drawBackWalls(vp)
-	c.drawOverlaySprites_475FE0(vp)
-	c.drawSelection(vp)
-	c.drawDepthSortedWorld_475810(vp)
-	r.partfx.Draw()
-	legacy.DrawSentryRays_4C5060(vp)
-	c.nox_client_maybeDrawFrontWalls(vp)
-	r.DrawFade(false)
+	c.drawPreWallSprites_475F10(viewport)
+	c.queueWorldWalls_475810(viewport, firstTileColumn, firstTileRow)
+	c.nox_client_drawBackWalls(viewport)
+	c.drawOverlaySprites_475FE0(viewport)
+	c.drawSelection(viewport)
+	c.drawDepthSortedWorld_475810(viewport)
+	renderer.partfx.Draw()
+	legacy.DrawSentryRays_4C5060(viewport)
+	c.nox_client_maybeDrawFrontWalls(viewport)
+	renderer.DrawFade(false)
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
-		drawDebugAI_476270(vp)
+		drawDebugAI_476270(viewport)
 	}
 	if c.Debug.ShowSight {
-		c.DrawDebugSight(vp)
+		c.DrawDebugSight(viewport)
 	}
 	c.updateDrawableAudioLoops_45AB40()
-	r.SetFullRenderClip_437290()
+	renderer.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 1
 	c.restoreDrawQuality_476680()
 }
@@ -548,7 +555,7 @@ LOOP:
 		}
 		// Each team has its own crown. GAME.EXE only hides the ground sprite
 		// in free-for-all games when a crown is already held.
-		if dr.TypeIDVal == memmap.Uint32(0x5D4594, 1096448) && c.srv.Teams.First() == nil {
+		if dr.TypeIDVal == memmap.Uint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094) && c.srv.Teams.First() == nil {
 			for player := c.Objs.FirstPlayerDrawable_45A000(); player != nil; player = player.NextPlayerDrawable_45A010() {
 				if player.HasEnchant(server.ENCHANT_CROWN) {
 					continue LOOP
@@ -670,8 +677,8 @@ func spriteWorldQueueNative4757D0(dr *client.Drawable) bool {
 }
 
 func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
-	if *memmap.PtrUint32(0x5D4594, 1096448) == 0 {
-		*memmap.PtrUint32(0x5D4594, 1096448) = uint32(c.Things.IndByID("Crown"))
+	if *memmap.PtrUint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094) == 0 {
+		*memmap.PtrUint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094) = uint32(c.Things.IndByID("Crown"))
 	}
 	c.clearCursorOutsideViewport_477F80()
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 0

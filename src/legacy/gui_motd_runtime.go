@@ -11,6 +11,9 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+// GAME.EXE 004360BF checks this request before showing the message of the day.
+const ClientMOTDRequestedOffset_69E068 = 0x69E068 - 0x5D4594
+
 type gameSetupWindowSlots struct {
 	help, connection *gui.Window
 }
@@ -103,7 +106,7 @@ func closeMOTD() bool {
 	return true
 }
 
-func showMOTD() {
+func ShowClientMOTD_4467F0() {
 	if EscapeMenuVisible_446360() != 0 || (*legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 && noxflags.HasGame(noxflags.GameModeChat)) {
 		return
 	}
@@ -138,15 +141,13 @@ func showMOTD() {
 		}
 		root.GUI().Focus(root.ChildByID(4202))
 	}
-	*memmap.PtrUint32(0x5D4594, 826068) = 0
+	*memmap.PtrUint32(0x5D4594, ClientMOTDRequestedOffset_69E068) = 0
 }
 
 func ConsoleShowMOTD(_, count int, _ func(int) *uint16) bool {
 	if count != 2 {
 		return false
 	}
-	showMOTD()
+	ShowClientMOTD_4467F0()
 	return true
 }
-
-func Nox_xxx_motd_4467F0() { showMOTD() }

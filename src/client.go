@@ -74,7 +74,7 @@ type Client struct {
 	joinedPresentation            joinedPresentationPacing
 	pendingGameVideoMode          image.Point
 	language                      gameLanguage
-	inDraw1                       bool
+	frameCallbackActive_699144    bool // Global cleared by GAME.EXE 00430215 and 00435FE7.
 	draggedSpellID_6E037C         uint32
 	draggedSpellKind_6E0380       int
 	dragndropItem                 *client.Drawable
@@ -183,14 +183,14 @@ func (c *Client) Update() bool {
 		mark = time.Now()
 	}
 	if !isDedicatedServer {
-		c.inDraw1 = true
+		c.frameCallbackActive_699144 = true
 		if c.DrawFunc != nil && !c.DrawFunc() {
 			if debugMainloop {
 				gameLog.Println("call_nox_draw_unk1 exit")
 			}
 			return false
 		}
-		c.inDraw1 = false
+		c.frameCallbackActive_699144 = false
 	}
 	if timing != nil {
 		now := time.Now()

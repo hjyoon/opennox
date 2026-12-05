@@ -103,7 +103,7 @@ func clientSessionPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_ITEM_ENCHANTMENT:
 		clientItemEnchantPacket(data[1])
 	case netmsg.MSG_FX_WHITE_FLASH:
-		*memmap.PtrUint32(0x5D4594, 1096520) = 1
+		requestWorldWhiteFlash_473920()
 	case netmsg.MSG_SYSOP_RESULT:
 		clientSysopResultPacket(data[1] == 1)
 	case netmsg.MSG_REPORT_FLAG_STATUS:

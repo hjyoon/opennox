@@ -74,7 +74,7 @@ func nox_game_exit_xxx_43DE60() {
 		log.Println("nox_game_exit_xxx_43DE60")
 	}
 	mainloopContinue = false
-	nox_xxx_gameSetCliConnected(false)
+	setClientConnected_43C720(false)
 }
 
 func nox_game_exit_xxx2() {
@@ -677,6 +677,9 @@ func (c *Client) nox_game_cdMaybeSwitchState_413800() {
 	}
 }
 
+// GAME.EXE 00435835 clears the scene-skip gate read by 00436132.
+const hostSceneSkipEnabledOffset_59BEDC = 0x59BEDC - 0x587000
+
 func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	c := noxClient
 	c.Log.Info("reset client state")
@@ -686,7 +689,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	// TODO: size is a guess
 	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 811280)), 1024), legacy.Nox_xxx_getRandomName_4358A0())
 	if noSkip {
-		*memmap.PtrUint32(0x587000, 85724) = 0
+		*memmap.PtrUint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) = 0
 	}
 	*memmap.PtrUint32(0x5D4594, legacy.ClientHUDVisibilityAppliedOffset_69A5CC) = uint32(bool2int(renderGUIEnabled_59ABBC))
 	noxServer.NetList.ResetAll()
@@ -698,7 +701,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	}
 	legacy.ResetImportantRateControls_4E4EF0()
 	legacy.InitClientSequenceQueue_48D740()
-	nox_xxx_gameSetCliConnected(false)
+	setClientConnected_43C720(false)
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	legacy.LoadClientStatusAnimations_473930()
 	legacy.SetVoteIndicatorMode_48D4B0(0)
@@ -1191,7 +1194,7 @@ func (c *Client) finishMapDownload() int {
 	} else {
 		c.Nox_xxx_netSendClientReady_43C9F0()
 	}
-	nox_xxx_gameSetCliConnected(true)
+	setClientConnected_43C720(true)
 
 	if noxflags.HasGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending) {
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
@@ -1291,7 +1294,7 @@ func changeClientMap_43DEB0() error {
 			} else {
 				c.Nox_xxx_netSendClientReady_43C9F0()
 			}
-			nox_xxx_gameSetCliConnected(true)
+			setClientConnected_43C720(true)
 			if memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 {
 				enteredChatMessage := c.Strings().GetStringInFile("cdecode.c:EnterChat", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
 				nox_xxx_printCentered_445490(enteredChatMessage)

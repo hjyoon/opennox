@@ -5,10 +5,7 @@ package legacy
 */
 import "C"
 
-import (
-	"github.com/opennox/opennox/v1/common/memmap"
-	"unsafe"
-)
+import "unsafe"
 
 //export nox_xxx_cliSetMinimapZoom_472520
 func nox_xxx_cliSetMinimapZoom_472520(zoom C.int) C.int {
@@ -63,5 +60,5 @@ func nox_xxx_drawMinimapAndLines_4738E0() C.int { return C.int(drawMinimapAndMes
 
 //export nox_xxx____setargv_11_473920
 func nox_xxx____setargv_11_473920() {
-	*memmap.PtrUint32(0x5D4594, 1096520) = 1
+	requestWorldWhiteFlash_473920()
 }

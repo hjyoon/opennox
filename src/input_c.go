@@ -194,7 +194,7 @@ func resetClientInput_430140(_ int) {
 }
 
 func releaseKeyboardInput_430210() {
-	noxClient.inDraw1 = false
+	noxClient.frameCallbackActive_699144 = false
 }
 
 func initializeClientInput_430190() error {

@@ -50,7 +50,7 @@ func checkMapFileCRC(mapPath string, expectedCRC uint32) error {
 		return err
 	}
 	defer mapFile.Close()
-	mapCRC, err := mapReadCryptHeader(mapFile)
+	mapCRC, err := readMapHeaderCRC_4AC458(mapFile)
 	if err != nil {
 		return err
 	}

@@ -828,12 +828,12 @@ func (s *Server) loadMapFile_4CF5F0(mapName string, noCrypt bool) error {
 		return err
 	}
 	cf := cryptfile.Global()
-	crc, err := mapReadCryptHeader(cf)
+	mapCRC, err := readMapHeaderCRC_4AC458(cf)
 	if err != nil {
 		cryptfile.Close()
 		return err
 	}
-	setCurrentMapCRC_409B10(crc)
+	setCurrentMapCRC_409B10(mapCRC)
 	// Script VM init must be done before map sections are read.
 	// This is done because object section will need to bind to script function names.
 	// Doing VMs init after map load is too late in this case.

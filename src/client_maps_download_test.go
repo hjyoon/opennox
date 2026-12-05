@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/opennox/libs/maps"
@@ -128,6 +129,50 @@ func TestRemoteMapReadOnlyOverwrite43E230(t *testing.T) {
 	}
 	if got, err := os.ReadFile(mapPath); err != nil || !bytes.Equal(got, expectedMap) {
 		t.Fatalf("confirmed replacement: bytes=%x err=%v", got, err)
+	}
+}
+
+func TestClientMapLoaderKeepsQualifiedPath4AC2D6(t *testing.T) {
+	t.Chdir(t.TempDir())
+	cipher, err := crypt.NewCipher(crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var header [8]byte
+	binary.LittleEndian.PutUint32(header[:4], 0x1234abcd)
+	cipher.Encrypt(header[:], header[:])
+	for _, tc := range []struct {
+		name        string
+		archiveOnly bool
+	}{
+		{name: "saved map"},
+		{name: "sibling archive", archiveOnly: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := filepath.Join("Save", tc.name)
+			if err := os.MkdirAll(dir, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			mapPath := filepath.Join(dir, "arena.map")
+			if tc.archiveOnly {
+				compressed, err := cnxz.Encode(header[:])
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "arena.nxz"), compressed, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			} else if err := os.WriteFile(mapPath, header[:], 0o600); err != nil {
+				t.Fatal(err)
+			}
+			// The marker identifies which file the production loader opened.
+			if err := loadClientMap_4AC2B0(mapPath); err == nil || !strings.Contains(err.Error(), "unexpected magic: 0x1234ABCD") {
+				t.Fatalf("loader did not open the explicitly selected map: %v", err)
+			}
+			if got, err := os.ReadFile(mapPath); err != nil || !bytes.Equal(got, header[:]) {
+				t.Fatalf("selected map changed or was not unpacked: %x, %v", got, err)
+			}
+		})
 	}
 }
 

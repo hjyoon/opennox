@@ -15,6 +15,7 @@ import (
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/log"
+	"github.com/opennox/libs/maps"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/noxcrypt"
 	"github.com/opennox/noxscript/ns/asm"
@@ -167,18 +168,21 @@ func init() {
 	}
 }
 
-func mapReadCryptHeader(cf *cryptfile.CryptFile) (uint32, error) {
-	magic, err := cf.ReadU32()
+// readMapHeaderCRC_4AC458 reads the map format marker and the optional aligned
+// CRC. GAME.EXE PE32 file offset 0xAC458.
+func readMapHeaderCRC_4AC458(mapFile *cryptfile.CryptFile) (uint32, error) {
+	formatMarker, err := mapFile.ReadU32()
 	if err != nil {
 		return 0, err
 	}
-	if magic == 0xFADEBEEF {
+	switch formatMarker {
+	case maps.MagicOld:
 		return 0, nil
+	case maps.Magic:
+		return mapFile.ReadAlignedU32()
+	default:
+		return 0, fmt.Errorf("unexpected magic: 0x%X", formatMarker)
 	}
-	if magic != 0xFADEFACE {
-		return 0, fmt.Errorf("unexpected magic: 0x%X", magic)
-	}
-	return cf.ReadAlignedU32()
 }
 
 func nox_common_checkMapFile(name string) error {
@@ -187,13 +191,13 @@ func nox_common_checkMapFile(name string) error {
 		return err
 	}
 	defer cryptfile.Close()
-	cf := cryptfile.Global()
-	if _, err := mapReadCryptHeader(cf); err != nil {
+	mapFile := cryptfile.Global()
+	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err
 	}
-	var pbuf [32]byte
-	cf.ReadWrite(pbuf[:32])
-	if err := legacy.Nox_server_mapRWMapInfo_42A6E0(cf, nil); err != nil {
+	var prefixBeforeMapInfo [32]byte
+	mapFile.ReadWrite(prefixBeforeMapInfo[:])
+	if err := legacy.Nox_server_mapRWMapInfo_42A6E0(mapFile, nil); err != nil {
 		return fmt.Errorf("cannot read map info: %q: %w", name, err)
 	}
 	return nil
@@ -286,37 +290,42 @@ func readMapSectionWithOverride_426F40(name string, readOverride func() int32) e
 	return nil
 }
 
-// readClientMapFile reads the archive portion of GAME.EXE's 004AC2B0 loader.
-func readClientMapFile(path string) error {
-	mapLog.Printf("client reading map: %q", path)
-	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.MapKey); err != nil {
+// readClientMapSections_4AC432 opens the decrypted map stream and dispatches
+// its sections. GAME.EXE PE32 file offset 0xAC432.
+func readClientMapSections_4AC432(mapPath string) error {
+	mapLog.Printf("client reading map: %q", mapPath)
+	if err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
 		return err
 	}
 	defer cryptfile.Close()
-	cf := cryptfile.Global()
-	if _, err := mapReadCryptHeader(cf); err != nil {
+	mapFile := cryptfile.Global()
+	if _, err := readMapHeaderCRC_4AC458(mapFile); err != nil {
 		return err
 	}
-	wallOffsetX, _ := cf.ReadU32()
-	wallOffsetY, _ := cf.ReadU32()
-	legacy.SetMapWallOffset(wallOffsetX, wallOffsetY)
+	// GAME.EXE 004AC4A0 and 004AC4AC read the wall grid origin.
+	wallOriginX, _ := mapFile.ReadU32()
+	wallOriginY, _ := mapFile.ReadU32()
+	legacy.SetMapWallOffset(wallOriginX, wallOriginY)
 	for {
-		sect, err := cf.ReadString8()
+		sectionName, err := mapFile.ReadString8()
 		if err != nil {
 			return fmt.Errorf("cannot read next section: %w", err)
 		}
-		mapLog.Printf("section: %q", sect)
-		if sect == "" {
+		mapLog.Printf("section: %q", sectionName)
+		if sectionName == "" {
 			break
 		}
-		sectionSize, _ := cf.ReadAlignedU32()
+		sectionPayloadSize, _ := mapFile.ReadAlignedU32() // GAME.EXE 004AC4F2.
 		var sectionErr error
-		if sect == "ObjectData" {
-			sectionErr = readMapSectionWithOverride_426F40(sect, legacy.Nox_client_mapSpecialRWObjectData_4AC610)
-		} else if noxflags.HasGame(noxflags.GameHost) {
-			cf.Seek(int64(sectionSize), io.SeekCurrent) // skip section
-		} else {
-			_, sectionErr = readMapSection_426EA0(cf, nil, sect)
+		switch {
+		case sectionName == "ObjectData":
+			// GAME.EXE 004AC52C binds the client ObjectData reader for both roles.
+			sectionErr = readMapSectionWithOverride_426F40(sectionName, legacy.Nox_client_mapSpecialRWObjectData_4AC610)
+		case noxflags.HasGame(noxflags.GameHost):
+			// The local server already loaded this section. GAME.EXE 004AC561 skips its payload.
+			mapFile.Seek(int64(sectionPayloadSize), io.SeekCurrent)
+		default:
+			_, sectionErr = readMapSection_426EA0(mapFile, nil, sectionName)
 		}
 		if sectionErr != nil {
 			return sectionErr
@@ -325,36 +334,45 @@ func readClientMapFile(path string) error {
 	return nil
 }
 
-func loadClientMap_4AC2B0(path string) error {
-	if path == "" {
+// clientMapPath_4AC2D6 retains the supplied directory or uses maps/<name>
+// for a bare filename. GAME.EXE PE32 file offset 0xAC2D6.
+func clientMapPath_4AC2D6(mapFilename string) string {
+	mapPath := filepath.FromSlash(strings.ReplaceAll(mapFilename, "\\", "/"))
+	directory, filename := filepath.Split(mapPath)
+	drive := filepath.VolumeName(directory)
+	if directory == drive {
+		mapName := strings.TrimSuffix(filename, filepath.Ext(filename))
+		mapPath = drive + filepath.Join(common.MapsDir, mapName, filename)
+	}
+	return mapPath
+}
+
+// loadClientMap_4AC2B0 unpacks a sibling archive when needed, reads the map,
+// and refreshes the client display state. GAME.EXE PE32 file offset 0xAC2B0.
+func loadClientMap_4AC2B0(mapFilename string) error {
+	if mapFilename == "" {
 		return errors.New("empty map name")
 	}
-	path = ifs.Normalize(path)
-	dir := filepath.Dir(path)
-	fname := filepath.Base(path)
-	name := strings.TrimSuffix(fname, filepath.Ext(fname))
-	if !strings.HasSuffix(strings.TrimRight(dir, "/\\"), name) {
-		dir = filepath.Join(common.MapsDir, name)
-	}
-	fpath := filepath.Join(dir, fname)
-	_, err := ifs.Stat(fpath)
-	if os.IsNotExist(err) {
-		err1 := err
-		zname := filepath.Join(dir, name+".nxz")
-		if _, err := ifs.Stat(zname); os.IsNotExist(err) {
-			return err1
+	mapPath := ifs.Normalize(clientMapPath_4AC2D6(mapFilename))
+	_, mapStatErr := ifs.Stat(mapPath)
+	if os.IsNotExist(mapStatErr) {
+		// GAME.EXE 004AC3EC keeps the directory and stem when it adds .nxz.
+		archivePath := mapArchivePath(mapPath)
+		if _, err := ifs.Stat(archivePath); os.IsNotExist(err) {
+			return mapStatErr
 		} else if err != nil {
 			return err
 		}
-		if err := cnxz.DecompressFile(zname, fpath); err != nil {
-			return fmt.Errorf("cannot decompress map %q: %w", zname, err)
+		if err := cnxz.DecompressFile(archivePath, mapPath); err != nil {
+			return fmt.Errorf("cannot decompress map %q: %w", archivePath, err)
 		}
-	} else if err != nil {
+	} else if mapStatErr != nil {
+		return mapStatErr
+	}
+	if err := readClientMapSections_4AC432(mapPath); err != nil {
 		return err
 	}
-	if err := readClientMapFile(fpath); err != nil {
-		return err
-	}
+	// GAME.EXE 004AC584 starts the display refresh after the stream closes.
 	legacy.InitLightningEffects_4BAB30()
 	legacy.InitEffectPalette_4B64C0()
 	legacy.InitBookTextColors_45AC40()
@@ -364,13 +382,15 @@ func loadClientMap_4AC2B0(path string) error {
 	legacy.ClearRankObjectiveCarriers_470680()
 	legacy.RefreshPlayerSpriteColors_461520()
 	legacy.InvalidateFloorBuffer_486060()
-	localPlayer := noxServer.Players.ByID(int(legacy.ClientPlayerNetCode()))
+	localPlayerNetCode := legacy.ClientPlayerNetCode() // GAME.EXE 004AC5B6 reads 0085319C.
+	localPlayer := noxServer.Players.ByID(int(localPlayerNetCode))
 	localPlayer.ResetPolygonTracking_422140()
 	if noxflags.HasGame(noxflags.GameHost) {
 		noxClient.preloadLocalPlayerSprites(localPlayer)
 	}
 	setUseSoloSaveMap_4DB230(0)
-	if *memmap.PtrInt32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 {
+	// GAME.EXE 004AC5D7 tests the high bit of the map metadata flags for chat.
+	if mapModeFlags := memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0); mapModeFlags < 0 {
 		if legacy.QuickbarRestorePending_461450() == 1 {
 			legacy.RestoreQuickbarBackup_461400()
 			legacy.SetQuickbarRestorePending_461440(0)

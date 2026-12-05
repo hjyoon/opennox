@@ -12,8 +12,10 @@ import (
 
 // Window messages used by the mouse dispatcher and widget procedures in GAME.EXE.
 const (
-	EventMouseEnter = 17 // 0046BD8E sends enter to the new hovered window.
-	EventMouseLeave = 18 // 0046BD68 sends leave to the previous hovered window.
+	EventMouseEnter  = 17 // 0046BD8E sends enter to the new hovered window.
+	EventMouseLeave  = 18 // 0046BD68 sends leave to the previous hovered window.
+	EventKeyPress    = 21 // 004C3EB0 handles key transitions during input capture.
+	EventWindowFocus = 23 // 004C3A90 acknowledges focus changes.
 )
 
 const (
@@ -64,7 +66,7 @@ func init() {
 		return WindowDestroy{}
 	})
 	RegisterWindowEvent(WindowKeyPress{}, func(keyWord, pressWord uintptr) WindowEvent {
-		return WindowKeyPress{Key: keybind.Key(keyWord), Pressed: pressWord >= 2}
+		return WindowKeyPress{Key: keybind.Key(keyWord), Pressed: pressWord >= KeyPressWord}
 	})
 	RegisterWindowEvent(WindowNewChild{}, func(childIDWord, reservedWord uintptr) WindowEvent {
 		if reservedWord != 0 {
@@ -276,12 +278,17 @@ type WindowKeyPress struct {
 	Pressed bool
 }
 
-func (WindowKeyPress) EventCode() int { return 21 }
+const (
+	KeyReleaseWord = 1
+	KeyPressWord   = 2
+)
+
+func (WindowKeyPress) EventCode() int { return EventKeyPress }
 func (ev WindowKeyPress) EventArgsC() (uintptr, uintptr) {
 	if ev.Pressed {
-		return uintptr(ev.Key), 2
+		return uintptr(ev.Key), KeyPressWord
 	}
-	return uintptr(ev.Key), 1
+	return uintptr(ev.Key), KeyReleaseWord
 }
 
 var _ WindowEvent = WindowNewChild{}
@@ -299,7 +306,7 @@ var _ WindowEvent = WindowFocus(false)
 
 type WindowFocus bool
 
-func (WindowFocus) EventCode() int { return 23 }
+func (WindowFocus) EventCode() int { return EventWindowFocus }
 func (ev WindowFocus) EventArgsC() (uintptr, uintptr) {
 	if ev {
 		return 1, 0

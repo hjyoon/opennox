@@ -99,7 +99,7 @@ func handleQuickbarArrow(win *gui.Window, event uint32) int32 {
 		return 0
 	}
 	control := win.UserDataWord()
-	if !localQuickbarPlayerHasFlag(2) && !inGameOptionsVisible() && !inGameInputBindingsVisible() {
+	if !localQuickbarPlayerHasFlag(2) && !inGameOptionsVisible() && !gameInputBindingsVisible_4C4280() {
 		if event == 5 {
 			if control <= 2 && quickbarControlStorage.left != nil {
 				quickbarControlStorage.left.DrawData().BgImageHnd = nil

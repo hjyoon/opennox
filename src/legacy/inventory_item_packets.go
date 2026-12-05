@@ -40,14 +40,14 @@ func useInventoryPotion(typeID int32) {
 	}
 }
 
-func useQuickPotion(slot uintptr) {
+func useQuickPotion(itemTypeOffset uintptr) {
 	if memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) == 0 {
-		if item := memmap.Int32(0x5D4594, slot); item != 0 {
+		if item := memmap.Int32(0x5D4594, itemTypeOffset); item != 0 {
 			useInventoryPotion(item)
 		}
 	}
 }
 
-func Nox_client_quickHealthPotion_472220()     { useQuickPotion(healthQuickItem) }
-func Nox_client_quickManaPotion_472240()       { useQuickPotion(manaQuickItem) }
-func Nox_client_quickCurePoisonPotion_472260() { useQuickPotion(cureQuickItem) }
+func Nox_client_quickHealthPotion_472220()     { useQuickPotion(quickHealthItemTypeOffset_6DE898) }
+func Nox_client_quickManaPotion_472240()       { useQuickPotion(quickManaItemTypeOffset_6DEAB0) }
+func Nox_client_quickCurePoisonPotion_472260() { useQuickPotion(quickCureItemTypeOffset_6DECC8) }

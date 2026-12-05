@@ -36,7 +36,7 @@ func openInventoryTray_467BB0() int32 {
 	if result := EscapeMenuVisible_446360(); result != 0 {
 		return int32(result)
 	}
-	if inGameOptionsVisible() || inGameInputBindingsVisible() {
+	if inGameOptionsVisible() || gameInputBindingsVisible_4C4280() {
 		return 1
 	}
 	if result := memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174); result != 0 {

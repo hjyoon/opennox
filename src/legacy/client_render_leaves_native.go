@@ -6,11 +6,7 @@ package legacy
 */
 import "C"
 
-import (
-	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-)
+import "unsafe"
 
 //export sub_476080
 func sub_476080(record *C.uchar) C.int {
@@ -23,7 +19,7 @@ func sub_47D380(a, b C.int) C.int {
 }
 
 //export sub_47DBC0
-func sub_47DBC0() C.uchar { return C.uchar(memmap.Uint8(0x5D4594, 1193128)) }
+func sub_47DBC0() C.uchar { return C.uchar(InputMouseButtonCount47DBC0()) }
 
 //export sub_47FCE0
 func sub_47FCE0(descriptor *C.uint32_t, unused C.int) C.int {

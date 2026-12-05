@@ -99,18 +99,18 @@ func Nox_xxx_guiHealthManaInit_4714E0() int {
 	root.OnCanvasResize(func(_, size image.Point) { resizeClientOverlayViewport(1091908, size) })
 	root.DrawData().SetBackgroundImage(clientHealthManaImages[0])
 	newMeterBottle(root, 6, 2, "CurePoisonSlotTT")
-	assignMeterPotion(2, 1091384, 1091380, state.curePotion)
+	assignMeterPotion(2, quickCureItemTypeOffset_6DECC8+quickPotionCountAfterType, quickCureItemTypeOffset_6DECC8, state.curePotion)
 	newMeterBottle(root, 34, 0, "HealthSlotTT")
-	*memmap.PtrUint16(0x5D4594, 1090312) = 0
+	*memmap.PtrUint16(0x5D4594, quickHealthItemTypeOffset_6DE898+quickPotionCountAfterType) = 0
 	*memmap.PtrUint32(0x5D4594, 1090296) = 0
-	*memmap.PtrUint32(0x5D4594, 1090308) = 0
+	*memmap.PtrUint32(0x5D4594, quickHealthItemTypeOffset_6DE898) = 0
 
 	mana := p.PlayerClass() != player.Warrior
 	parentIcon, poisonIcon := "WarriorHealthTube", "WarriorPoisonTube"
 	floatingFlags := gui.StatusFlags(24)
 	if mana {
 		newMeterBottle(root, 62, 1, "ManaSlotTT")
-		assignMeterPotion(1, 1090848, 1090844, state.bluePotion)
+		assignMeterPotion(1, quickManaItemTypeOffset_6DEAB0+quickPotionCountAfterType, quickManaItemTypeOffset_6DEAB0, state.bluePotion)
 		parentIcon, poisonIcon = "HealthManaTubes", "PoisonTube"
 		floatingFlags = 8
 	}
@@ -132,7 +132,7 @@ func Nox_xxx_guiHealthManaInit_4714E0() int {
 	} else {
 		clientTubeMeters[3].win = nil
 	}
-	refreshPotionShortcutLabels()
+	refreshPotionShortcutLabels_472280()
 	initClientMeterColors()
 	state.barsVisible = uint32(bool2int(noxflags.HasGame(noxflags.GameModeQuest)))
 	if state.barsVisible == 0 {

@@ -14,7 +14,7 @@ type RadioButtonData struct {
 	CenterLabel uint32 // PE32 +0x00, tested at 004A8919 and 004A8ADF.
 }
 
-const radioButtonSelectEvent = 0x4008 // Programmatic selection in GAME.EXE 004A93C0.
+const EventRadioButtonSelect = 0x4008 // Programmatic selection in GAME.EXE 004A93C0.
 
 func (d *RadioButtonData) CWidgetData() unsafe.Pointer {
 	return unsafe.Pointer(d)
@@ -35,7 +35,7 @@ func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 		radioButtonNotify(win, EventControlFocusChanged, focusWord, uintptr(win.ID()))
 		return RawEventResp(1)
 	default:
-		if e.EventCode() != radioButtonSelectEvent {
+		if e.EventCode() != EventRadioButtonSelect {
 			return RawEventResp(0)
 		}
 		notifyParent, _ := e.EventArgsC()

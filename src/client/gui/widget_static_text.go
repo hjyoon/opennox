@@ -33,7 +33,7 @@ func init() {
 
 const (
 	eventStaticTextPref    = 0x4000
-	eventStaticTextSetText = eventStaticTextPref + 1 // 0x4001
+	EventStaticTextSetText = eventStaticTextPref + 1 // 0x4001
 	eventStaticTextGetText = eventStaticTextPref + 2 // 0x4002
 )
 
@@ -295,7 +295,7 @@ type StaticTextSetText struct {
 	cstr *uint16
 }
 
-func (*StaticTextSetText) EventCode() int { return eventStaticTextSetText }
+func (*StaticTextSetText) EventCode() int { return EventStaticTextSetText }
 func (ev *StaticTextSetText) cStr() *uint16 {
 	if ev.cstr == nil {
 		ev.cstr = alloc.InternCString16(ev.Str)

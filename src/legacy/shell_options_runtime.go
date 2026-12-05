@@ -139,7 +139,7 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			StartOptionsMenuSlideOut_4AA9C0()
 			anim := shellOptionsAnimation_7141C0
 			anim.SlideOutDoneCallback = shellOptionsIDs.keyboardOut
-			anim.AfterSlideOutCallback = inputBindingIDs.shellEntry
+			anim.AfterSlideOutCallback = inputBindingABI.shellEntry_4CB880
 		case 361:
 			if EffectsAudioEnabled_453070() == 1 {
 				DisableEffectsAudio_453050()

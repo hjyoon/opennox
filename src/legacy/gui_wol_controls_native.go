@@ -92,7 +92,7 @@ func sub_439050(win *nox_window, event C.uint, arg, arg2 C.uintptr_t) C.int {
 		}
 	case 0x4009:
 		nox_xxx_wndListboxProcPre_4A30D0(win, event, arg, arg2)
-		wolGameColumnsSend(16412, uintptr(game3ListFirst(game3ListData(win))), 0)
+		wolGameColumnsSend(16412, uintptr(firstVisibleListRow_4A4800(game3ListData(win))), 0)
 	case 0x400e, 0x400f:
 		wolGameColumnsSend(int32(event), uintptr(arg), uintptr(arg2))
 	case 16400:

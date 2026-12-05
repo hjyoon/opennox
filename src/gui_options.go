@@ -306,60 +306,62 @@ func finishOptionsMenuSlideOut_4AAA10() int {
 }
 
 func syncInputPickupButton(root *gui.Window) {
-	id := uint(971 + legacy.PickupMouseButton_430AF0())
-	root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(0x4008, 0, 0))
+	selectedPickupID := uint(legacy.InputConfigPickupLeftID + legacy.PickupMouseButton_430AF0())
+	root.ChildByID(selectedPickupID).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, 0, 0))
 }
 
-func handleGameInputOptionsEvent_4C3A90(windowWord, event int, sender unsafe.Pointer, eventData int) int {
-	if event == 23 {
+// handleGameInputOptionsEvent_4C3A90 dispatches the in-game controls at GAME.EXE PE32 offset 0x0C3A90.
+func handleGameInputOptionsEvent_4C3A90(_ int, eventCode int, controlPointer unsafe.Pointer, _ int) int {
+	if eventCode == gui.EventWindowFocus {
 		return 1
 	}
-	if event != 16391 {
+	if eventCode != gui.EventControlActivated {
 		return 0
 	}
 	c := noxClient
-	button := legacy.AsWindowP(sender)
+	button := legacy.AsWindowP(controlPointer)
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
 	switch button.ID() {
-	case 931:
+	case legacy.InputConfigResetID:
 		c.ctrl.Reset()
 		readLegacyConfig_4317B0("nox.cfg", true)
 		refreshGameInputBindingLists_4C3B70()
 		syncInputPickupButton(button.Parent())
-	case 932:
+	case legacy.InputConfigBackID:
 		legacy.CloseGameInputBindings_4C35B0(0)
-	case 933:
+	case legacy.InputConfigDefaultsID:
 		restoreDefaultGameInputBindings_4C3CB0()
 		syncInputPickupButton(button.Parent())
-	case 971, 972, 973:
-		legacy.SetPickupMouseButton_430AA0(int(button.ID() - 971))
+	case legacy.InputConfigPickupLeftID, legacy.InputConfigPickupRightID, legacy.InputConfigPickupMiddleID:
+		legacy.SetPickupMouseButton_430AA0(int(button.ID() - legacy.InputConfigPickupLeftID))
 	}
 	return 0
 }
 
-func handleMenuInputOptionsEvent_4CBE70(windowWord, event int, sender unsafe.Pointer, eventData int) int {
-	if event == 23 {
+// handleMenuInputOptionsEvent_4CBE70 dispatches the shell controls at GAME.EXE PE32 offset 0x0CBE70.
+func handleMenuInputOptionsEvent_4CBE70(_ int, eventCode int, controlPointer unsafe.Pointer, _ int) int {
+	if eventCode == gui.EventWindowFocus {
 		return 1
 	}
-	if event != 16391 {
+	if eventCode != gui.EventControlActivated {
 		return 0
 	}
 	c := noxClient
-	button := legacy.AsWindowP(sender)
+	button := legacy.AsWindowP(controlPointer)
 	clientPlaySoundSpecial(sound.SoundShellClick, 100)
 	switch button.ID() {
-	case 931:
+	case legacy.InputConfigResetID:
 		c.ctrl.Reset()
 		readLegacyConfig_4317B0("nox.cfg", true)
 		refreshMenuInputBindingLists_4CBBF0()
 		syncInputPickupButton(button.Parent())
-	case 932:
+	case legacy.InputConfigBackID:
 		legacy.ApplyMenuInputBindings_4CBD30()
-	case 933:
+	case legacy.InputConfigDefaultsID:
 		restoreDefaultMenuInputBindings_4CBF40()
 		syncInputPickupButton(button.Parent())
-	case 971, 972, 973:
-		legacy.SetPickupMouseButton_430AA0(int(button.ID() - 971))
+	case legacy.InputConfigPickupLeftID, legacy.InputConfigPickupRightID, legacy.InputConfigPickupMiddleID:
+		legacy.SetPickupMouseButton_430AA0(int(button.ID() - legacy.InputConfigPickupLeftID))
 	}
 	return 0
 }

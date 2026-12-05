@@ -68,25 +68,25 @@ func handleClientTubeEvent(event int) int {
 }
 
 func drawClientBottle(win *gui.Window, _ *gui.WindowData) int {
-	index := uintptr(win.WidgetData)
-	offset := healthQuickItem + 536*index
+	bottleIndex := uintptr(win.WidgetData)
+	itemTypeOffset := quickHealthItemTypeOffset_6DE898 + quickPotionRecordStride_471BBF*bottleIndex
 	pos := win.GlobalPos()
 	renderer := GetClient().R2()
 	font := renderer.GetFonts().AsFont(clientTubeState.font)
-	if memmap.Uint16(0x5D4594, offset+4) != 0 {
-		drawable := &quickPotionDrawables[index]
+	if memmap.Uint16(0x5D4594, itemTypeOffset+quickPotionCountAfterType) != 0 {
+		drawable := &quickPotionDrawables[bottleIndex]
 		if drawable.DrawFuncPtr != nil {
 			drawable.PosVec = pos.Add(image.Pt(14, 15))
 			viewport := legacyViewportFromWords32(memmap.PtrT[[13]uint32](0x5D4594, 1091908))
 			drawable.CallDrawUnchecked(&viewport)
 		}
 		renderer.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
-		count := memmap.Uint16(0x5D4594, offset+4)
+		count := memmap.Uint16(0x5D4594, itemTypeOffset+quickPotionCountAfterType)
 		text := strconv.FormatUint(uint64(count), 10)
 		height := renderer.FontHeight(font)
 		renderer.DrawString(font, text, pos.Add(image.Pt(-2, 10-height)))
 	}
-	label := alloc.GoString16(memmap.PtrUint16(0x5D4594, offset-8))
+	label := alloc.GoString16(memmap.PtrUint16(0x5D4594, itemTypeOffset-quickPotionLabelBeforeType))
 	height := renderer.FontHeight(font)
 	renderer.DrawString(font, label, pos.Add(image.Pt(-2, 33-height)))
 	return 1
@@ -95,9 +95,9 @@ func drawClientBottle(win *gui.Window, _ *gui.WindowData) int {
 func handleClientBottleEvent(win *gui.Window, event int) int {
 	switch event {
 	case 5:
-		offset := healthQuickItem + 536*uintptr(win.WidgetData)
-		if id := memmap.Int32(0x5D4594, offset); id != 0 {
-			useInventoryPotion(id)
+		itemTypeOffset := quickHealthItemTypeOffset_6DE898 + quickPotionRecordStride_471BBF*uintptr(win.WidgetData)
+		if typeID := memmap.Int32(0x5D4594, itemTypeOffset); typeID != 0 {
+			useInventoryPotion(typeID)
 		}
 		return 1
 	case 8, 12, 16:

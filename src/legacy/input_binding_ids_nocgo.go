@@ -8,47 +8,47 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-var inputBindingTokens [11]byte
+var inputBindingCallbackTokens [11]byte
 
-var inputBindingIDs = inputBindingWindowIdentities{
-	gameRoot:      unsafe.Pointer(&inputBindingTokens[0]),
-	shellRoot:     unsafe.Pointer(&inputBindingTokens[1]),
-	gameList:      unsafe.Pointer(&inputBindingTokens[2]),
-	shellList:     unsafe.Pointer(&inputBindingTokens[3]),
-	gameListKey:   unsafe.Pointer(&inputBindingTokens[4]),
-	shellListKey:  unsafe.Pointer(&inputBindingTokens[10]),
-	gameCapture:   unsafe.Pointer(&inputBindingTokens[5]),
-	shellCapture:  unsafe.Pointer(&inputBindingTokens[6]),
-	shellStartOut: unsafe.Pointer(&inputBindingTokens[7]),
-	shellDoneOut:  unsafe.Pointer(&inputBindingTokens[8]),
-	shellEntry:    unsafe.Pointer(&inputBindingTokens[9]),
+var inputBindingABI = inputBindingCallbacks{
+	gameWindowProc_4C3A90:     unsafe.Pointer(&inputBindingCallbackTokens[0]),
+	shellWindowProc_4CBE70:    unsafe.Pointer(&inputBindingCallbackTokens[1]),
+	gameListProc_4C3CD0:       unsafe.Pointer(&inputBindingCallbackTokens[2]),
+	shellListProc_4CBF60:      unsafe.Pointer(&inputBindingCallbackTokens[3]),
+	gameKeyColumnProc_4C3A60:  unsafe.Pointer(&inputBindingCallbackTokens[4]),
+	shellKeyColumnProc_4CC140: unsafe.Pointer(&inputBindingCallbackTokens[10]),
+	gameCaptureProc_4C3EB0:    unsafe.Pointer(&inputBindingCallbackTokens[5]),
+	shellCaptureProc_4CC170:   unsafe.Pointer(&inputBindingCallbackTokens[6]),
+	shellStartOut_4CBB70:      unsafe.Pointer(&inputBindingCallbackTokens[7]),
+	shellDoneOut_4CBBB0:       unsafe.Pointer(&inputBindingCallbackTokens[8]),
+	shellEntry_4CB880:         unsafe.Pointer(&inputBindingCallbackTokens[9]),
 }
 
 func init() {
-	gui.RegisterWindowProcC(inputBindingIDs.gameRoot, func(win *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(inputBindingAction(HandleGameInputOptionsEvent_4C3A90, win, int32(ev), a, b)))
+	gui.RegisterWindowProcC(inputBindingABI.gameWindowProc_4C3A90, func(win *gui.Window, eventCode int, valueWord, detailWord uintptr) uintptr {
+		return uintptr(uint32(dispatchInputBindingRootEvent(HandleGameInputOptionsEvent_4C3A90, win, int32(eventCode), valueWord, detailWord)))
 	})
-	gui.RegisterWindowProcC(inputBindingIDs.shellRoot, func(win *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(inputBindingAction(HandleMenuInputOptionsEvent_4CBE70, win, int32(ev), a, b)))
+	gui.RegisterWindowProcC(inputBindingABI.shellWindowProc_4CBE70, func(win *gui.Window, eventCode int, valueWord, detailWord uintptr) uintptr {
+		return uintptr(uint32(dispatchInputBindingRootEvent(HandleMenuInputOptionsEvent_4CBE70, win, int32(eventCode), valueWord, detailWord)))
 	})
-	gui.RegisterWindowProcC(inputBindingIDs.gameList, func(win *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(gameInputBindings.handleList(win, int32(ev), a, b)))
+	gui.RegisterWindowProcC(inputBindingABI.gameListProc_4C3CD0, func(win *gui.Window, eventCode int, valueWord, detailWord uintptr) uintptr {
+		return uintptr(uint32(gameInputBindings.handleBindingListEvent(win, int32(eventCode), valueWord, detailWord)))
 	})
-	gui.RegisterWindowProcC(inputBindingIDs.shellList, func(win *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(shellInputBindings.handleList(win, int32(ev), a, b)))
+	gui.RegisterWindowProcC(inputBindingABI.shellListProc_4CBF60, func(win *gui.Window, eventCode int, valueWord, detailWord uintptr) uintptr {
+		return uintptr(uint32(shellInputBindings.handleBindingListEvent(win, int32(eventCode), valueWord, detailWord)))
 	})
-	listKey := func(win *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(inputBindingKeyProc(win, int32(ev), a, b)))
+	keyColumnProc := func(win *gui.Window, eventCode int, valueWord, detailWord uintptr) uintptr {
+		return uintptr(uint32(handleBindingKeyColumn(win, int32(eventCode), valueWord, detailWord)))
 	}
-	gui.RegisterWindowProcC(inputBindingIDs.gameListKey, listKey)
-	gui.RegisterWindowProcC(inputBindingIDs.shellListKey, listKey)
-	gui.RegisterWindowProcC(inputBindingIDs.gameCapture, func(_ *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(gameInputBindings.handleCapture(int32(ev), a, b)))
+	gui.RegisterWindowProcC(inputBindingABI.gameKeyColumnProc_4C3A60, keyColumnProc)
+	gui.RegisterWindowProcC(inputBindingABI.shellKeyColumnProc_4CC140, keyColumnProc)
+	gui.RegisterWindowProcC(inputBindingABI.gameCaptureProc_4C3EB0, func(_ *gui.Window, eventCode int, keyWord, keyTransition uintptr) uintptr {
+		return uintptr(uint32(gameInputBindings.handleBindingCaptureEvent(int32(eventCode), keyWord, keyTransition)))
 	})
-	gui.RegisterWindowProcC(inputBindingIDs.shellCapture, func(_ *gui.Window, ev int, a, b uintptr) uintptr {
-		return uintptr(uint32(shellInputBindings.handleCapture(int32(ev), a, b)))
+	gui.RegisterWindowProcC(inputBindingABI.shellCaptureProc_4CC170, func(_ *gui.Window, eventCode int, keyWord, keyTransition uintptr) uintptr {
+		return uintptr(uint32(shellInputBindings.handleBindingCaptureEvent(int32(eventCode), keyWord, keyTransition)))
 	})
-	gui.RegisterAnimationProcC(inputBindingIDs.shellEntry, showShellInputBindings)
-	gui.RegisterAnimationProcC(inputBindingIDs.shellStartOut, shellInputStartOut)
-	gui.RegisterAnimationProcC(inputBindingIDs.shellDoneOut, shellInputDoneOut)
+	gui.RegisterAnimationProcC(inputBindingABI.shellEntry_4CB880, openShellInputBindings_4CB880)
+	gui.RegisterAnimationProcC(inputBindingABI.shellStartOut_4CBB70, startShellInputSlideOut_4CBB70)
+	gui.RegisterAnimationProcC(inputBindingABI.shellDoneOut_4CBBB0, finishShellInputSlideOut_4CBBB0)
 }

@@ -115,7 +115,7 @@ func sub_4AE3B0() C.int { return C.int(destroyInGameOptions_4AE3B0()) }
 
 //export sub_4AE3D0
 func sub_4AE3D0() C.int {
-	return C.int(bool2int(inGameOptionsVisible() || inGameInputBindingsVisible()))
+	return C.int(bool2int(inGameOptionsVisible() || gameInputBindingsVisible_4C4280()))
 }
 
 //export sub_4AEE30

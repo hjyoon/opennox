@@ -13,10 +13,10 @@ var quickPotionDrawables, _ = alloc.New([3]client.Drawable{})
 
 func refreshQuickPotionItems() *client.Drawable {
 	cure, mana := clientTubeState.curePotion, clientTubeState.bluePotion
-	*memmap.PtrUint16(0x5D4594, cureQuickItem+4) = quickPotionInventoryCount(cure)
-	*memmap.PtrUint16(0x5D4594, manaQuickItem+4) = quickPotionInventoryCount(mana)
+	*memmap.PtrUint16(0x5D4594, quickCureItemTypeOffset_6DECC8+quickPotionCountAfterType) = quickPotionInventoryCount(cure)
+	*memmap.PtrUint16(0x5D4594, quickManaItemTypeOffset_6DEAB0+quickPotionCountAfterType) = quickPotionInventoryCount(mana)
 
-	healthCount := memmap.PtrUint16(0x5D4594, healthQuickItem+4)
+	healthCount := memmap.PtrUint16(0x5D4594, quickHealthItemTypeOffset_6DE898+quickPotionCountAfterType)
 	var health uint32
 	for _, id := range [...]uint32{memmap.Uint32(0x5D4594, 1096268), clientTubeState.meat, clientTubeState.apple} {
 		*healthCount = quickPotionInventoryCount(id)
@@ -25,9 +25,9 @@ func refreshQuickPotionItems() *client.Drawable {
 			break
 		}
 	}
-	*memmap.PtrUint32(0x5D4594, healthQuickItem) = health
-	*memmap.PtrUint32(0x5D4594, manaQuickItem) = mana
-	*memmap.PtrUint32(0x5D4594, cureQuickItem) = cure
+	*memmap.PtrUint32(0x5D4594, quickHealthItemTypeOffset_6DE898) = health
+	*memmap.PtrUint32(0x5D4594, quickManaItemTypeOffset_6DEAB0) = mana
+	*memmap.PtrUint32(0x5D4594, quickCureItemTypeOffset_6DECC8) = cure
 	linkQuickPotionDrawable(0, health)
 	linkQuickPotionDrawable(1, mana)
 	linkQuickPotionDrawable(2, cure)

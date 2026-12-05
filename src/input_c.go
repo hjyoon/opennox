@@ -115,64 +115,38 @@ func restoreDefaultMenuInputBindings_4CBF40() {
 }
 
 func refreshGameInputBindingLists_4C3B70() {
-	c := noxClient
-	actions := legacy.GameInputActionList_716EA8()
-	labels := legacy.GameInputLabelList_716EAC()
-	primaryKeys := legacy.GameInputPrimaryKeyList_716EB0()
-	secondaryKeys := legacy.GameInputSecondaryKeyList_716EB4()
-	actions.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	labels.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	primaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	secondaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	for _, binding := range keyBinding.Events() {
-		if binding.Event == keybind.EventToggleQuitMenu {
-			continue
-		}
-		labels.DispatchWindowMessage(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
-		actions.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
-		primaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 1)
-		secondaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 2)
-		if primaryTitle != "" {
-			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
-		} else {
-			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
-		}
-		if secondaryTitle != "" && primaryTitle != secondaryTitle {
-			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
-		} else {
-			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
-		}
-	}
+	refreshInputBindingLists(legacy.GameInputActionList_716EA8(), legacy.GameInputLabelList_716EAC(),
+		legacy.GameInputPrimaryKeyList_716EB0(), legacy.GameInputSecondaryKeyList_716EB4())
 }
 
 func refreshMenuInputBindingLists_4CBBF0() {
+	refreshInputBindingLists(legacy.MenuInputActionList_74814C(), legacy.MenuInputLabelList_748150(),
+		legacy.MenuInputPrimaryKeyList_748154(), legacy.MenuInputSecondaryKeyList_748158())
+}
+
+// refreshInputBindingLists follows GAME.EXE at PE32 offsets 0x0C3B70 and
+// 0x0CBBF0. The scroll owner receives a blank row for every action shown in the columns.
+func refreshInputBindingLists(scrollOwner, actionLabels, primaryKeys, secondaryKeys *gui.Window) {
 	c := noxClient
-	actions := legacy.MenuInputActionList_74814C()
-	labels := legacy.MenuInputLabelList_748150()
-	primaryKeys := legacy.MenuInputPrimaryKeyList_748154()
-	secondaryKeys := legacy.MenuInputSecondaryKeyList_748158()
-	actions.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	labels.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	primaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	secondaryKeys.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	for _, list := range [...]*gui.Window{scrollOwner, actionLabels, primaryKeys, secondaryKeys} {
+		list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
+	}
 	for _, binding := range keyBinding.Events() {
 		if binding.Event == keybind.EventToggleQuitMenu {
 			continue
 		}
-		labels.DispatchWindowMessage(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
-		actions.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
+		actionLabels.DispatchWindowMessage(&WindowListAddText{Text: binding.Title, ColorIndex: -1})
+		scrollOwner.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
 		primaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 1)
 		secondaryTitle := c.ctrl.BindingTitle_42E8E0(binding.Event, 2)
-		if primaryTitle != "" {
-			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
-		} else {
-			primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
+		if secondaryTitle == "" || secondaryTitle == primaryTitle {
+			secondaryTitle = " "
 		}
-		if secondaryTitle != "" && primaryTitle != secondaryTitle {
-			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
-		} else {
-			secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: " ", ColorIndex: -1})
+		if primaryTitle == "" {
+			primaryTitle = " "
 		}
+		primaryKeys.DispatchWindowMessage(&WindowListAddText{Text: primaryTitle, ColorIndex: -1})
+		secondaryKeys.DispatchWindowMessage(&WindowListAddText{Text: secondaryTitle, ColorIndex: -1})
 	}
 }
 

@@ -90,7 +90,7 @@ func nox_client_quickManaPotion_472240() { Nox_client_quickManaPotion_472240() }
 func nox_client_quickCurePoisonPotion_472260() { Nox_client_quickCurePoisonPotion_472260() }
 
 //export sub_472280
-func sub_472280() *C.wchar2_t { return (*C.wchar2_t)(refreshPotionShortcutLabels()) }
+func sub_472280() *C.wchar2_t { return (*C.wchar2_t)(refreshPotionShortcutLabels_472280()) }
 
 //export sub_472310
 func sub_472310() *C.uchar {

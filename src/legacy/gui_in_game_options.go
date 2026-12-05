@@ -18,18 +18,19 @@ var inGameOptionsWindows struct {
 }
 
 var (
-	inGameOptionsProcC                          unsafe.Pointer
-	gameInputBindingRoot, shellInputBindingRoot *gui.Window
+	inGameOptionsProcC      unsafe.Pointer
+	gameInputWindow_716EA0  *gui.Window // GAME.EXE 004C3772 stores the in-game InputCfg root.
+	shellInputWindow_748140 *gui.Window // GAME.EXE 004CB89C stores the shell InputCfg root.
 )
 
-func openInGameInputBindings() {
+func openInGameInputBindings_4C4260() {
 	RefreshGameInputBindingLists_4C3B70()
-	gameInputBindingRoot.ShowModal()
+	gameInputWindow_716EA0.ShowModal()
 	SetCoopPaused_413A00(1)
 }
 
-func inGameInputBindingsVisible() bool {
-	return gameInputBindingRoot != nil && !gameInputBindingRoot.GetFlags().IsHidden()
+func gameInputBindingsVisible_4C4280() bool {
+	return gameInputWindow_716EA0 != nil && !gameInputWindow_716EA0.GetFlags().IsHidden()
 }
 
 func inGameOptionsVisible() bool {
@@ -185,7 +186,7 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		case 341:
 			closeInGameOptions(false)
 			ToggleEscapeMenu_445C40()
-			openInGameInputBindings()
+			openInGameInputBindings_4C4260()
 		case 361:
 			if EffectsAudioEnabled_453070() == 1 {
 				DisableEffectsAudio_453050()

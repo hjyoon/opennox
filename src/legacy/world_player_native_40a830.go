@@ -29,7 +29,7 @@ type worldPlayerRuntime40A830 struct {
 	TimerStart        func()
 	TimerSet          func(int32) int32
 	Send              func(int32, []byte) int32
-	Lesson            func(*server.Object)
+	ReportPlayerScore func(*server.Object)
 	Minimap           func(mark bool, index byte, object *server.Object, flags uint32)
 	WallCreate        func(int32, int32) *server.Wall
 	WallAttach        func(*server.Wall, *server.Object) unsafe.Pointer
@@ -175,12 +175,14 @@ func settingsAcquiredNative4169D0(value int32) int32 {
 	*(*uint32)(memmap.PtrOff(0x5D4594, clientGameSettingsAcquiredOffset_62F18C)) = uint32(value)
 	return value
 }
-func resetPlayerScoresNative416E50(reportScores int32) unsafe.Pointer {
-	r := worldPlayerRuntimeCurrent40A830()
-	for p := r.PlayerFirst(); p != nil; p = r.PlayerNext(p) {
-		p.Lessons, p.DeathCount = 0, 0
-		if reportScores != 0 && p.PlayerUnit != nil {
-			r.Lesson(p.PlayerUnit)
+
+// GAME.EXE 00416E50 (PE32 file offset 0x16E50) clears each player's score and deaths.
+func resetPlayerScores_416E50(reportScores int32) unsafe.Pointer {
+	runtime := worldPlayerRuntimeCurrent40A830()
+	for player := runtime.PlayerFirst(); player != nil; player = runtime.PlayerNext(player) {
+		player.Score, player.DeathCount = 0, 0
+		if reportScores != 0 && player.PlayerUnit != nil {
+			runtime.ReportPlayerScore(player.PlayerUnit)
 		}
 	}
 	return nil

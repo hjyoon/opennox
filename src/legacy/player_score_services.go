@@ -44,10 +44,10 @@ func playerUpdateScoreRuntime54D980(srv Server) server.PlayerUpdateScoreRuntime5
 		SubtractScore: func(unit *server.Object, value uint32) {
 			server.PlayerScoreSubtract4D8EC0(unit, value)
 		},
-		ReportLesson:       s.ReportPlayerScore_4D8EF0,
+		ReportPlayerScore:  s.ReportPlayerScore_4D8EF0,
 		IncrementElimDeath: srv.PlayerIncrementElimDeath4D8D40,
-		TeamChangeLessons: func(team *server.Team, value int32) {
-			s.TeamChangeLessons(team, int(value))
+		SetTeamScore: func(team *server.Team, value int32) {
+			s.SetTeamScore_419090(team, int(value))
 		},
 		ObserverMode:   func() uint32 { return uint32(InternetGameFlag_85B7B0()) },
 		ObserverUpdate: flagPickupObserverUpdate425CA0,

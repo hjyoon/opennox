@@ -134,7 +134,7 @@ func (s *homeBaseTestState4EBB80) hooks() homeBaseCollideHooks4EBB80[
 		changeScore: func(obj *homeBaseTestObject4EBB80, delta int32) {
 			s.event("score:%s:%d", homeBaseObjectName4EBB80(obj), delta)
 		},
-		reportLesson: func(obj *homeBaseTestObject4EBB80) {
+		reportPlayerScore: func(obj *homeBaseTestObject4EBB80) {
 			s.event("report:%s", homeBaseObjectName4EBB80(obj))
 		},
 		loadTeamScore: func(team *homeBaseTestTeam4EBB80) int32 {

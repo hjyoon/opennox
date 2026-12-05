@@ -30,7 +30,7 @@ func checkVictoryNative509A60(
 		firstTeam:      firstTeam,
 		nextTeam:       nextTeam,
 		loadTeamScore: func(team *Team) int32 {
-			return team.Lessons
+			return team.Score
 		},
 		firstPlayer: firstPlayer,
 		nextPlayer:  nextPlayer,
@@ -44,7 +44,7 @@ func checkVictoryNative509A60(
 			return player.StatusFlags
 		},
 		loadPlayerScore: func(player *Player) int32 {
-			return player.Lessons
+			return player.Score
 		},
 		loadPlayerDeaths: func(player *Player) uint32 {
 			return player.DeathCount

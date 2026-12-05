@@ -108,7 +108,7 @@ func (w *unitBuffUpdateWorld4FF620) hooks() UnitBuffUpdateHooks4FF620[uint64] {
 		IncrementElimDeath: func(unit uint64) {
 			w.observe(fmt.Sprintf("increment-death:%016x", unit))
 		},
-		ReportLesson: func(unit uint64) {
+		ReportPlayerScore: func(unit uint64) {
 			w.observe(fmt.Sprintf("report-lesson:%016x", unit))
 		},
 		BuffOff: func(unit uint64, buff int32) int32 {

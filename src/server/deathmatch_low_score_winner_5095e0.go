@@ -28,7 +28,7 @@ type deathmatchLowScoreWinnerHooks5095E0[T comparable, O comparable, U, P any] s
 }
 
 // deathmatchLowScoreWinner5095E0 preserves the low-score winner resolver at
-// GAME.EXE 005095E0. Team Lessons and Player.DeathCount are compared as signed
+// GAME.EXE 005095E0. Team Score and Player.DeathCount are compared as signed
 // 32-bit values. The original keeps separate team and player candidates: the
 // first unteamed player tying a team replaces it without declaring a tie, but
 // a second player with the same score does declare one. A later lower score

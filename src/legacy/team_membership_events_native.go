@@ -33,8 +33,8 @@ func sub_418E40(team *C.nox_team_t, value *C.nox_object_team_t) *C.nox_object_te
 }
 
 //export nox_xxx_netChangeTeamID_419090
-func nox_xxx_netChangeTeamID_419090(team *C.nox_team_t, lessons C.int) {
-	setTeamLessons(asTeam(team), int32(lessons))
+func nox_xxx_netChangeTeamID_419090(team *C.nox_team_t, score C.int) {
+	applyTeamScore_419090(asTeam(team), int32(score))
 }
 
 //export nox_xxx_netChangeTeamMb_419570

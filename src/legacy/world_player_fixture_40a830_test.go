@@ -77,7 +77,7 @@ func worldPlayerReferenceWord(op int32, p unsafe.Pointer, a, b uint32, q unsafe.
 		packet := append([]byte(nil), unsafe.Slice((*byte)(p), int(n))...)
 		word = uint32(r.Send(int32(a), packet))
 	case 11:
-		r.Lesson((*server.Object)(p))
+		r.ReportPlayerScore((*server.Object)(p))
 	case 12:
 		r.Minimap(true, byte(a), (*server.Object)(p), uint32(b))
 	case 13:
@@ -139,7 +139,7 @@ func worldPlayerFixturePointer40A830(backend string, entry int, p, q unsafe.Poin
 	case 5:
 		return gameSettingsRecordPointer_416590(a)
 	case 6:
-		return resetPlayerScoresNative416E50(a)
+		return resetPlayerScores_416E50(a)
 	case 7:
 		return unsafe.Pointer(playerByNameNative4170D0((*uint16)(p)))
 	case 8:

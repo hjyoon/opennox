@@ -67,7 +67,7 @@ func teamHighScoreWinnerNative5099B0(
 		firstTeam: firstTeam,
 		nextTeam:  nextTeam,
 		loadTeamScore: func(team *Team) int32 {
-			return team.Lessons
+			return team.Score
 		},
 		setGameFlags: func(flags uint32) {
 			noxflags.SetGame(noxflags.GameFlag(flags))

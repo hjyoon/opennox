@@ -22,7 +22,7 @@ func resetRoundPlayers() int32 {
 		player.JoinPhase = server.PlayerJoinPending
 		playerMakeDefItemsCall4EF7D0(player.PlayerUnit, 1, 0)
 		player.DeathCount = 0
-		player.Lessons = 0
+		player.Score = 0
 	}
 	world.MapSend.ClearMapTransferCache_51A100()
 	noxflags.UnsetGame(noxflags.GameInitialMapLoaded)

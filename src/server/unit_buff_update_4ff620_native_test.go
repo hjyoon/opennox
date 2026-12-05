@@ -153,7 +153,7 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 			events = append(events, "increment")
 			checkUnit("increment", got)
 		},
-		reportLesson: func(got *Object) {
+		reportPlayerScore: func(got *Object) {
 			events = append(events, "report")
 			checkUnit("report", got)
 		},

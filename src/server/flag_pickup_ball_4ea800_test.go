@@ -26,7 +26,7 @@ func defaultFlagPickupBallHooks4EA800() flagBallGoalHooks4EA800[int, int, int, i
 		loadTeamIDValue:       func(int) uint8 { return 0 },
 		gameData:              func(uint32) uint16 { return 0 },
 		changeScore:           func(int, int32) {},
-		reportLesson:          func(int) {},
+		reportPlayerScore:     func(int) {},
 		loadTeamScore:         func(int) int32 { return 0 },
 		changeTeamScore:       func(int, int32) {},
 		observerMode:          func() uint32 { return 0 },
@@ -255,7 +255,7 @@ func TestFlagPickupBallScore4EA800ReloadsCarrierFieldsAndFindsWinner(t *testing.
 			t.Fatalf("score = %d/%d", obj, delta)
 		}
 	}
-	hooks.reportLesson = func(obj int) {
+	hooks.reportPlayerScore = func(obj int) {
 		events = append(events, "report-lesson")
 	}
 	hooks.loadTeamScore = func(team int) int32 {

@@ -18,7 +18,7 @@ func deathmatchHighScoreWinnerNative5098A0(
 			firstTeam: firstTeam,
 			nextTeam:  nextTeam,
 			loadTeamScore: func(team *Team) int32 {
-				return team.Lessons
+				return team.Score
 			},
 			firstPlayer: firstPlayer,
 			loadUpdate: func(unit *Object) *PlayerUpdateData {
@@ -34,7 +34,7 @@ func deathmatchHighScoreWinnerNative5098A0(
 				return player.StatusFlags
 			},
 			loadPlayerScore: func(player *Player) int32 {
-				return player.Lessons
+				return player.Score
 			},
 			nextPlayer: nextPlayer,
 			setGameFlags: func(flags uint32) {

@@ -33,11 +33,11 @@ func arenaScoreRun54D980(parameters []uint32) arenaScoreSnapshot54D980 {
 	mode := parameters[6]
 	snapshot := arenaScoreSnapshot54D980{Parameters: parameters, Events: make([][]uint32, 0)}
 	for i := range players {
-		players[i] = &Player{Lessons: -1, DeathCount: 0x81234560 + uint32(i)}
+		players[i] = &Player{Score: -1, DeathCount: 0x81234560 + uint32(i)}
 		if parameters[7] != 0 {
-			players[i].Lessons = math.MaxInt32
+			players[i].Score = math.MaxInt32
 		}
-		players[i].Lessons = int32(uint32(players[i].Lessons) ^ uint32(i*0x10203))
+		players[i].Score = int32(uint32(players[i].Score) ^ uint32(i*0x10203))
 		updates[i] = &PlayerUpdateData{Player: players[i]}
 	}
 	players[0].DeathCount = math.MaxUint32
@@ -45,9 +45,9 @@ func arenaScoreRun54D980(parameters []uint32) arenaScoreSnapshot54D980 {
 		units[i] = &Object{ObjClass: 0x80000004, UpdateData: unsafe.Pointer(updates[i]), TeamVal: ObjectTeam{ID: TeamID(parameters[2+i])}}
 	}
 	units[2].ObjClass = 0x80000002
-	teams[1].Lessons, teams[2].Lessons = -1, math.MaxInt32
+	teams[1].Score, teams[2].Score = -1, math.MaxInt32
 	if parameters[7] != 0 {
-		teams[1].Lessons, teams[2].Lessons = math.MaxInt32, 0
+		teams[1].Score, teams[2].Score = math.MaxInt32, 0
 	}
 	switch parameters[9] {
 	case 1:
@@ -87,7 +87,7 @@ func arenaScoreRun54D980(parameters []uint32) arenaScoreSnapshot54D980 {
 			units[i].UpdateData = unsafe.Pointer(updates[i+3])
 			updates[i].Player = players[(i+1)%3]
 		}
-		mode, teams[1].Lessons, teams[2].Lessons = 0x80000000, math.MinInt32, -1
+		mode, teams[1].Score, teams[2].Score = 0x80000000, math.MinInt32, -1
 	}
 	rt := PlayerUpdateScoreRuntime54D980{
 		HasTeam: func(team *ObjectTeam) bool {
@@ -112,9 +112,9 @@ func arenaScoreRun54D980(parameters []uint32) arenaScoreSnapshot54D980 {
 			event([]uint32{4, unitID(unit), value})
 			PlayerScoreSubtract4D8EC0(unit, value)
 		},
-		ReportLesson: func(unit *Object) {
+		ReportPlayerScore: func(unit *Object) {
 			player := (*PlayerUpdateData)(unit.UpdateData).Player
-			event([]uint32{5, unitID(unit), uint32(player.Lessons), player.DeathCount})
+			event([]uint32{5, unitID(unit), uint32(player.Score), player.DeathCount})
 		},
 		IncrementElimDeath: func(unit *Object) {
 			event([]uint32{6, unitID(unit)})
@@ -122,11 +122,11 @@ func arenaScoreRun54D980(parameters []uint32) arenaScoreSnapshot54D980 {
 				(*PlayerUpdateData)(unit.UpdateData).Player.DeathCount++
 			}
 		},
-		TeamChangeLessons: func(team *Team, value int32) {
+		SetTeamScore: func(team *Team, value int32) {
 			for i, current := range teams {
 				if team == current {
 					event([]uint32{7, uint32(i), uint32(value)})
-					team.Lessons = value
+					team.Score = value
 					return
 				}
 			}
@@ -161,9 +161,9 @@ func arenaScoreRun54D980(parameters []uint32) arenaScoreSnapshot54D980 {
 	}
 	for i := range updates {
 		snapshot.Updates[i] = playerID(updates[i].Player)
-		snapshot.Players[i] = [2]uint32{uint32(players[i].Lessons), players[i].DeathCount}
+		snapshot.Players[i] = [2]uint32{uint32(players[i].Score), players[i].DeathCount}
 	}
-	snapshot.Teams = [2]uint32{uint32(teams[1].Lessons), uint32(teams[2].Lessons)}
+	snapshot.Teams = [2]uint32{uint32(teams[1].Score), uint32(teams[2].Score)}
 	snapshot.Mode = mode
 	return snapshot
 }
@@ -233,7 +233,7 @@ func TestPlayerUpdateScore54D980OriginalTranscript(t *testing.T) {
 func TestPlayerScore54D980ScalarWrapAndReturn(t *testing.T) {
 	for _, value := range []uint32{0, 1, 0x80000000, math.MaxUint32} {
 		for _, class := range []object.Class{object.ClassMonster, object.ClassPlayer, 0x80000004} {
-			player := &Player{Lessons: math.MaxInt32}
+			player := &Player{Score: math.MaxInt32}
 			update := &PlayerUpdateData{Player: player}
 			unit := &Object{ObjClass: class, UpdateData: unsafe.Pointer(update)}
 			wantReturn := unsafe.Pointer(unit)
@@ -241,11 +241,11 @@ func TestPlayerScore54D980ScalarWrapAndReturn(t *testing.T) {
 			if class.Has(object.ClassPlayer) {
 				wantReturn, want = unsafe.Pointer(player), want+value
 			}
-			if result := PlayerScoreAdd4D8E90(unit, value); result != wantReturn || uint32(player.Lessons) != want {
-				t.Fatalf("add class/value=%x/%x return=%p score=%x", class, value, result, player.Lessons)
+			if result := PlayerScoreAdd4D8E90(unit, value); result != wantReturn || uint32(player.Score) != want {
+				t.Fatalf("add class/value=%x/%x return=%p score=%x", class, value, result, player.Score)
 			}
-			if result := PlayerScoreSubtract4D8EC0(unit, value); result != wantReturn || player.Lessons != math.MaxInt32 {
-				t.Fatalf("subtract class/value=%x/%x return=%p score=%x", class, value, result, player.Lessons)
+			if result := PlayerScoreSubtract4D8EC0(unit, value); result != wantReturn || player.Score != math.MaxInt32 {
+				t.Fatalf("subtract class/value=%x/%x return=%p score=%x", class, value, result, player.Score)
 			}
 		}
 	}
@@ -259,7 +259,7 @@ func TestPlayerScore54D980ScalarOriginalTranscript(t *testing.T) {
 	var transcript []byte
 	cases, faults := 0, 0
 	run := func(operation uint32, class object.Class, value, invalid uint32) {
-		player := &Player{Lessons: math.MaxInt32}
+		player := &Player{Score: math.MaxInt32}
 		update := &PlayerUpdateData{Player: player}
 		unit := &Object{ObjClass: class, UpdateData: unsafe.Pointer(update)}
 		switch invalid {
@@ -285,7 +285,7 @@ func TestPlayerScore54D980ScalarOriginalTranscript(t *testing.T) {
 				result = PlayerScoreSubtract4D8EC0(unit, value)
 			}
 		}()
-		snapshot.Score = uint32(player.Lessons)
+		snapshot.Score = uint32(player.Score)
 		if snapshot.Fault {
 			faults++
 		} else if result == unsafe.Pointer(unit) {

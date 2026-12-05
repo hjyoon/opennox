@@ -57,7 +57,7 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 			oldClientGetter := GetClient
 			GetClient = func() Client { return front }
 			t.Cleanup(func() { GetClient = oldClientGetter })
-			winTeam.Lessons, loseTeam.Lessons = 4, 22
+			winTeam.Score, loseTeam.Score = 4, 22
 
 			for i, player := range slots[:3] {
 				*player = server.Player{PlayerInd: byte(i), Active: 1, NetCodeVal: 0x80000000 + uint32(i)}
@@ -82,15 +82,15 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 
 			setScores := func() {
 				for _, player := range slots[:3] {
-					player.Lessons, player.DeathCount = 22, 2
+					player.Score, player.DeathCount = 22, 2
 				}
 				slots[0].DeathCount = 22
 			}
 			check := func(lessons [3]int32, deaths [3]uint32) {
 				t.Helper()
 				for i, player := range slots[:3] {
-					if player.Lessons != lessons[i] || player.DeathCount != deaths[i] {
-						t.Fatalf("player %d score/deaths = %d/%d, want %d/%d", i, player.Lessons, player.DeathCount, lessons[i], deaths[i])
+					if player.Score != lessons[i] || player.DeathCount != deaths[i] {
+						t.Fatalf("player %d score/deaths = %d/%d, want %d/%d", i, player.Score, player.DeathCount, lessons[i], deaths[i])
 					}
 				}
 			}
@@ -107,13 +107,13 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 			sub_4948B0((*nox_team_t)(winTeam.C()))
 			if elimination {
 				check([3]int32{22, 22, 22}, [3]uint32{22, 12, 2})
-				if winTeam.Lessons != 4 || loseTeam.Lessons != 22 {
+				if winTeam.Score != 4 || loseTeam.Score != 22 {
 					t.Fatal("elimination winner changed team points")
 				}
 			} else {
 				check([3]int32{22, 11, 22}, [3]uint32{22, 2, 2})
-				if winTeam.Lessons != 12 || loseTeam.Lessons != 11 {
-					t.Fatalf("team scores = %d/%d, want 12/11", winTeam.Lessons, loseTeam.Lessons)
+				if winTeam.Score != 12 || loseTeam.Score != 11 {
+					t.Fatalf("team scores = %d/%d, want 12/11", winTeam.Score, loseTeam.Score)
 				}
 			}
 		})

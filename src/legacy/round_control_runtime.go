@@ -72,7 +72,7 @@ func TrackStatsPlayer_425F10(player *server.Player) {
 }
 
 func ResetPlayerScores_416E50(reportScores int) {
-	resetPlayerScoresNative416E50(int32(reportScores))
+	resetPlayerScores_416E50(int32(reportScores))
 }
 
 func sendServerGUISettings_4DD9B0(recordIndex byte, settings unsafe.Pointer, recipient int32) int32 {

@@ -26,7 +26,7 @@ type homeBaseCollideHooks4EBB80[O, D, T, U, P comparable] struct {
 	loadTeamID          func(O) uint8
 	teamByID            func(uint8) T
 	changeScore         func(O, int32)
-	reportLesson        func(O)
+	reportPlayerScore   func(O)
 	loadTeamScore       func(T) int32
 	changeTeamScore     func(T, int32)
 	observerMode        func() uint32
@@ -84,7 +84,7 @@ func handleFlagBallHomeBaseCollision_4EBB80[O, D, T, U, P comparable, C any](
 		lastCarrier = hooks.loadLastCarrier(update)
 		hooks.changeScore(lastCarrier, homeBaseScoreDelta4EBB80)
 		lastCarrier = hooks.loadLastCarrier(update)
-		hooks.reportLesson(lastCarrier)
+		hooks.reportPlayerScore(lastCarrier)
 	}
 
 	if homeTeam != zeroTeam {

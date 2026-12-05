@@ -76,11 +76,11 @@ func TestMatchState509xServerPreservesNativePointers(t *testing.T) {
 	teams[1].active = 1
 	teams[1].slotIndex = 1
 	teams[1].IDVal = 0x7e
-	teams[1].Lessons = 10
+	teams[1].Score = 10
 	players[0].Active = 1
 	players[0].PlayerInd = 0
 	players[0].PlayerUnit = unit
-	players[0].Lessons = 11
+	players[0].Score = 11
 	players[0].ViewCenterPos.X = -2.9
 	players[0].ViewCenterPos.Y = 65537.9
 	unit.ObjClass = object.ClassPlayer
@@ -116,7 +116,7 @@ func TestMatchState509xServerPreservesNativePointers(t *testing.T) {
 	}
 
 	noxflags.ResetGame()
-	teams[1].Lessons = 12
+	teams[1].Score = 12
 	srv.SetFrame(0x89abcdef)
 	var recipient, remove, sequence int
 	var sent []byte

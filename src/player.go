@@ -526,7 +526,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason in
 			}
 		}
 		pl.DeathCount = 0
-		pl.Lessons = 0
+		pl.Score = 0
 		*legacy.ImportantRecipientMaskPtr_85B404() &^= 1 << pli
 		pl.JoinPhase = server.PlayerJoinPending
 		legacy.Nox_xxx_playerUnsetStatus_417530(pl, 16)

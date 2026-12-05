@@ -17,20 +17,20 @@ type HomeBaseCollideRuntime4EBB80 struct {
 }
 
 type homeBaseCollideNativeDeps4EBB80 struct {
-	lookupType      func(string) uint32
-	teamByID        func(uint8) *Team
-	changeScore     func(*Object, int32)
-	reportLesson    func(*Object)
-	changeTeamScore func(*Team, int32)
-	observerMode    func() uint32
-	observerUpdate  func(*Player, *Player)
-	audio           func(uint32, *Object)
-	pointFX         func(uint32, types.Pointf) uint32
-	firstObject     func() *Object
-	nextObject      func(*Object) *Object
-	randomInt       func(int32, int32) int32
-	clearOwner      func(*Object)
-	moveTo          func(*Object, types.Pointf)
+	lookupType        func(string) uint32
+	teamByID          func(uint8) *Team
+	changeScore       func(*Object, int32)
+	reportPlayerScore func(*Object)
+	changeTeamScore   func(*Team, int32)
+	observerMode      func() uint32
+	observerUpdate    func(*Player, *Player)
+	audio             func(uint32, *Object)
+	pointFX           func(uint32, types.Pointf) uint32
+	firstObject       func() *Object
+	nextObject        func(*Object) *Object
+	randomInt         func(int32, int32) int32
+	clearOwner        func(*Object)
+	moveTo            func(*Object, types.Pointf)
 }
 
 func handleFlagBallHomeBaseCollisionNative_4EBB80(
@@ -65,11 +65,11 @@ func handleFlagBallHomeBaseCollisionNative_4EBB80(
 			loadTeamID: func(obj *Object) uint8 {
 				return uint8(obj.TeamVal.ID)
 			},
-			teamByID:     deps.teamByID,
-			changeScore:  deps.changeScore,
-			reportLesson: deps.reportLesson,
+			teamByID:          deps.teamByID,
+			changeScore:       deps.changeScore,
+			reportPlayerScore: deps.reportPlayerScore,
 			loadTeamScore: func(team *Team) int32 {
-				return team.Lessons
+				return team.Score
 			},
 			changeTeamScore: deps.changeTeamScore,
 			observerMode:    deps.observerMode,
@@ -121,11 +121,11 @@ func homeBaseCollideServerDeps4EBB80(
 			return s.Teams.ByID(TeamID(id))
 		},
 		changeScore: func(obj *Object, delta int32) {
-			obj.changeScore(int(delta))
+			obj.addPlayerScore_4D8E90(int(delta))
 		},
-		reportLesson: s.ReportPlayerScore_4D8EF0,
+		reportPlayerScore: s.ReportPlayerScore_4D8EF0,
 		changeTeamScore: func(team *Team, lessons int32) {
-			s.TeamChangeLessons(team, int(lessons))
+			s.SetTeamScore_419090(team, int(lessons))
 		},
 		observerMode:   runtime.ObserverMode,
 		observerUpdate: runtime.ObserverUpdate,

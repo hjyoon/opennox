@@ -144,14 +144,14 @@ func TestPlayerHandleElimDeath54D7A0CgoNativeTeamEntry(t *testing.T) {
 		}
 	}
 	units[2].ObjClass = object.ClassMonster
-	players[0].DeathCount, players[1].Lessons = math.MaxUint32, math.MaxInt32
+	players[0].DeathCount, players[1].Score = math.MaxUint32, math.MaxInt32
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[1])
-	players[0].Lessons = math.MinInt32
+	players[0].Score = math.MinInt32
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[0])
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], nil)
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[2])
 
-	// Actual native team creation, Has/ByID and TeamChangeLessons, including
+	// Actual native team creation, Has/ByID and SetTeamScore_419090, including
 	// real lesson/team packet construction. Only count/network are intercepted.
 	noxflags.SetGame(noxflags.GameModeCoopTeam)
 	first, second := srv.Teams.Create(1), srv.Teams.Create(2)
@@ -161,14 +161,14 @@ func TestPlayerHandleElimDeath54D7A0CgoNativeTeamEntry(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(first)) <= math.MaxUint32 || uintptr(unsafe.Pointer(second)) <= math.MaxUint32) {
 		t.Fatal("actual C-owned teams must be above 4 GiB")
 	}
-	first.Lessons, second.Lessons = math.MaxInt32, -1
+	first.Score, second.Score = math.MaxInt32, -1
 	units[0].TeamVal.ID, units[1].TeamVal.ID = 1, 2
 	noxflags.SetGame(noxflags.GameHost)
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[1])
 	units[1].TeamVal.ID = 1
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[1])
 	Nox_xxx_playerHandleElimDeathNative54D7A0(units[0], units[0])
-	if players[0].Lessons != math.MaxInt32-1 || players[0].DeathCount != 6 || players[1].Lessons != math.MinInt32 || first.Lessons != math.MinInt32+2 || second.Lessons != -1 || len(bridge.deaths) != 7 {
+	if players[0].Score != math.MaxInt32-1 || players[0].DeathCount != 6 || players[1].Score != math.MinInt32 || first.Score != math.MinInt32+2 || second.Score != -1 || len(bridge.deaths) != 7 {
 		t.Fatal("native score/death/team wrap or unchanged killer team mismatch")
 	}
 	for _, unit := range bridge.deaths {

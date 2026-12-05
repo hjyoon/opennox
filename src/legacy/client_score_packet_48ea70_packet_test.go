@@ -120,7 +120,7 @@ func TestClientScorePackets48EA70ActualPacketDispatcher(t *testing.T) {
 				const index = 17
 				p := slots[index]
 				*p = server.Player{Active: 1, NetCodeVal: 0x1234, PlayerInd: 99,
-					Lessons: -17, DeathCount: 0x77778888, ScoreReportFrame: 0xaabbccdd,
+					Score: -17, DeathCount: 0x77778888, LastScoreReportFrame: 0xaabbccdd,
 					TreasureCount: tc.cached, TreasureGoal: tc.total, GoldVal: 0x5a5a5a5a}
 				p.SetName("플레이어🚀")
 				cfixture.SetScorePacketStamp48EA70(p, tc.stamp)
@@ -185,9 +185,9 @@ func TestClientScorePackets48EA70ActualPacketDispatcher(t *testing.T) {
 				}
 				if tc.updated {
 					if tc.op == lesson {
-						put(unsafe.Offsetof(p.Lessons), tc.first)
+						put(unsafe.Offsetof(p.Score), tc.first)
 						put(unsafe.Offsetof(p.DeathCount), tc.second)
-						put(unsafe.Offsetof(p.ScoreReportFrame), tc.frame)
+						put(unsafe.Offsetof(p.LastScoreReportFrame), tc.frame)
 					} else {
 						put(unsafe.Offsetof(p.TreasureCount), tc.first)
 						put(unsafe.Offsetof(p.TreasureGoal), tc.second)
@@ -231,7 +231,7 @@ func TestClientScorePackets48EA70ActualPacketDispatcher(t *testing.T) {
 					}
 				}
 				t.Logf("actual op%d Player=%p score=%08x/%08x/%08x treasure=%08x/%08x/%08x centered=%d->%d announce=%t",
-					tc.op, p, uint32(p.Lessons), p.DeathCount, p.ScoreReportFrame, p.TreasureCount, p.TreasureGoal, cfixture.ScorePacketStamp48EA70(p), prior, wantIndex, tc.announce)
+					tc.op, p, uint32(p.Score), p.DeathCount, p.LastScoreReportFrame, p.TreasureCount, p.TreasureGoal, cfixture.ScorePacketStamp48EA70(p), prior, wantIndex, tc.announce)
 			})
 		}
 	}

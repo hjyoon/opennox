@@ -53,35 +53,35 @@ type FlagBallGoalRuntime4EA800 struct {
 }
 
 type flagBallGoalNativeDeps4EA800 struct {
-	loadBallCache    func() uint32
-	lookupType       func(string) uint32
-	storeBallCache   func(uint32)
-	unitIsGameBall   func(*Object) int32
-	gameData         func(uint32) uint16
-	teamByID         func(uint8) *Team
-	nextTeam         func(*Team) *Team
-	firstTeam        func() *Team
-	reportLesson     func(*Object)
-	changeTeamScore  func(*Team, int32)
-	observerMode     func() uint32
-	observerUpdate   func(*Player, *Player)
-	audio            func(uint32, *Object)
-	informScore      func(uint32, uint32, uint32)
-	pointFX          func(uint32, types.Pointf)
-	setGameFlags     func(uint32)
-	flagBallWinner   func(*Team)
-	loadStartCache   func() uint32
-	storeStartCache  func(uint32)
-	firstObject      func() *Object
-	nextObject       func(*Object) *Object
-	randomInt        func(int32, int32) int32
-	clearOwner       func(*Object)
-	recordCarrier    func(*Object, *Object)
-	changeObjectTeam func(*ObjectTeam, uint32)
-	setHPMax         func(*Object)
-	ticks            func() uint64
-	moveTo           func(*Object, types.Pointf)
-	ballStatus       func(uint8, uint16) int32
+	loadBallCache     func() uint32
+	lookupType        func(string) uint32
+	storeBallCache    func(uint32)
+	unitIsGameBall    func(*Object) int32
+	gameData          func(uint32) uint16
+	teamByID          func(uint8) *Team
+	nextTeam          func(*Team) *Team
+	firstTeam         func() *Team
+	reportPlayerScore func(*Object)
+	changeTeamScore   func(*Team, int32)
+	observerMode      func() uint32
+	observerUpdate    func(*Player, *Player)
+	audio             func(uint32, *Object)
+	informScore       func(uint32, uint32, uint32)
+	pointFX           func(uint32, types.Pointf)
+	setGameFlags      func(uint32)
+	flagBallWinner    func(*Team)
+	loadStartCache    func() uint32
+	storeStartCache   func(uint32)
+	firstObject       func() *Object
+	nextObject        func(*Object) *Object
+	randomInt         func(int32, int32) int32
+	clearOwner        func(*Object)
+	recordCarrier     func(*Object, *Object)
+	changeObjectTeam  func(*ObjectTeam, uint32)
+	setHPMax          func(*Object)
+	ticks             func() uint64
+	moveTo            func(*Object, types.Pointf)
+	ballStatus        func(uint8, uint16) int32
 }
 
 func handleFlagBallGoalCollisionNative_4EA800(
@@ -132,13 +132,13 @@ func handleFlagBallGoalCollisionNative_4EA800(
 			changeScore: func(obj *Object, delta int32) {
 				if uint8(obj.ObjClass)&uint8(object.ClassPlayer) != 0 {
 					update := (*PlayerUpdateData)(obj.UpdateData)
-					update.Player.Lessons += delta
+					update.Player.Score += delta
 				}
 			},
-			reportLesson:    deps.reportLesson,
-			loadTeamScore:   func(team *Team) int32 { return int32(team.Lessons) },
-			changeTeamScore: deps.changeTeamScore,
-			observerMode:    deps.observerMode,
+			reportPlayerScore: deps.reportPlayerScore,
+			loadTeamScore:     func(team *Team) int32 { return int32(team.Score) },
+			changeTeamScore:   deps.changeTeamScore,
+			observerMode:      deps.observerMode,
 			playerFromUpdate: func(update unsafe.Pointer) *Player {
 				return (*PlayerUpdateData)(update).Player
 			},
@@ -229,11 +229,11 @@ func flagBallGoalServerDeps4EA800(
 		teamByID: func(id uint8) *Team {
 			return s.Teams.ByID(TeamID(id))
 		},
-		nextTeam:     s.Teams.Next,
-		firstTeam:    s.Teams.First,
-		reportLesson: s.ReportPlayerScore_4D8EF0,
+		nextTeam:          s.Teams.Next,
+		firstTeam:         s.Teams.First,
+		reportPlayerScore: s.ReportPlayerScore_4D8EF0,
 		changeTeamScore: func(team *Team, score int32) {
-			s.TeamChangeLessons(team, int(score))
+			s.SetTeamScore_419090(team, int(score))
 		},
 		observerMode:   runtime.ObserverMode,
 		observerUpdate: runtime.ObserverUpdate,

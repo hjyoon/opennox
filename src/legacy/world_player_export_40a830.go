@@ -92,7 +92,7 @@ func nox_xxx_cliSetSettingsAcquired_4169D0(value C.int) C.int {
 
 //export nox_xxx_playerForceSendLessons_416E50
 func nox_xxx_playerForceSendLessons_416E50(send C.int) *C.char {
-	return (*C.char)(resetPlayerScoresNative416E50(int32(send)))
+	return (*C.char)(resetPlayerScores_416E50(int32(send)))
 }
 
 //export nox_xxx_playerByName_4170D0

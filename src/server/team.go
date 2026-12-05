@@ -423,7 +423,7 @@ func (s *serverTeams) create(id TeamID) *Team {
 	team, slotIndex := s.getInactive()
 	delete(s.teamFlags, team)
 	team.name[0] = 0
-	team.Lessons = 0
+	team.Score = 0
 	team.ColorInd = TeamColor(slotIndex)
 	team.slotIndex = byte(slotIndex)
 	team.active = 1
@@ -489,7 +489,7 @@ func (s *serverTeams) Create(id TeamID) *Team {
 func (s *serverTeams) ResetScores() {
 	for i := 1; i < len(s.Arr); i++ {
 		t := &s.Arr[i]
-		t.Lessons = 0
+		t.Score = 0
 	}
 }
 
@@ -500,23 +500,26 @@ func (s *Server) TeamsReset() {
 	noxflags.UnsetGamePlay(noxflags.GameplayUseTeams)
 }
 
-func (s *Server) TeamChangeLessons(tm *Team, val int) { // nox_xxx_netChangeTeamID_419090
-	if tm == nil {
+// SetTeamScore_419090 stores the absolute score and reports it to peers when hosting.
+func (s *Server) SetTeamScore_419090(team *Team, score int) {
+	if team == nil {
 		return
 	}
-	tm.Lessons = int32(val)
+	team.Score = int32(score)
 	if !noxflags.HasGame(noxflags.GameHost) {
 		return
 	}
-	s.NetTeamChangeLessons(tm, val)
+	s.sendTeamScore_419090(team, int32(score))
 }
 
+// ResetTeamScores_417D00 clears the scores in team slot order.
+// GAME.EXE 00417D00 is at PE32 file offset 0x17D00.
 func (s *Server) ResetTeamScores_417D00() int {
 	s.Teams.ResetScores()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		return 0
 	}
-	return s.SendTeamPacket(0x09)
+	return s.SendTeamPacket(TeamScoreResetOperation)
 }
 
 type ObjectTeam struct {
@@ -557,7 +560,7 @@ type Team struct {
 	name           [22]uint16 // PE32 +0x00. UTF-16 name and the reserved word at +0x2A.
 	memberHeadPE32 uint32     // PE32 +0x2C. Original member-list head written at 00419249.
 	memberCount    uint32     // PE32 +0x30. Published member count for team selection.
-	Lessons        int32      // PE32 +0x34. GAME.EXE 004197D3 reads the team score for the descriptor.
+	Score          int32      // PE32 +0x34. Written at 004190A2 and read for the team descriptor at 004197D3.
 	ColorInd       TeamColor  // PE32 +0x38. GAME.EXE 004197E6 reads the team color and 00493006 stores it on receipt.
 	IDVal          TeamID     // PE32 +0x39. GAME.EXE 004197DC reads the team ID used by object membership.
 	slotIndex      byte       // PE32 +0x3A. GAME.EXE 00418B69 reads the slot before advancing to the next team.

@@ -88,7 +88,7 @@ func TestNewPlayerPacketBoundsPackedFields(t *testing.T) {
 	deathCount := int32(-2345)
 	pl := &server.Player{
 		NetCodeVal:    0x9234,
-		Lessons:       -1234,
+		Score:         -1234,
 		DeathCount:    uint32(deathCount),
 		ArmorEquip:    0x11223344,
 		WeaponEquip:   0x55667788,

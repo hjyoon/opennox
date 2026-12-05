@@ -150,15 +150,14 @@ func changeTeamMembership_4196D0(member *server.ObjectTeam, destination *server.
 	return 1
 }
 
-func setTeamLessons(team *server.Team, lessons int32) {
+// GAME.EXE 00419090 (PE32 file offset 0x19090) updates the team score and reports it when hosting.
+func applyTeamScore_419090(team *server.Team, score int32) {
 	if team == nil {
 		return
 	}
-	team.Lessons = lessons
+	team.Score = score
 	if noxflags.HasGame(noxflags.GameHost) {
-		packet := [10]byte{byte(netmsg.MSG_TEAM_MSG), 8}
-		binary.LittleEndian.PutUint32(packet[2:], uint32(team.IDVal))
-		binary.LittleEndian.PutUint32(packet[6:], uint32(lessons))
+		packet := server.EncodeTeamScoreReport_419090(team.ID(), score)
 		sendTeamMembershipPacket(packet[:])
 	}
 }

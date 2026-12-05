@@ -11,35 +11,35 @@ import (
 
 func defaultFlagPickupBallNativeDeps4EA800() flagBallGoalNativeDeps4EA800 {
 	return flagBallGoalNativeDeps4EA800{
-		loadBallCache:    func() uint32 { return 1 },
-		lookupType:       func(string) uint32 { return 0 },
-		storeBallCache:   func(uint32) {},
-		unitIsGameBall:   func(*Object) int32 { return 0 },
-		gameData:         func(uint32) uint16 { return 0 },
-		teamByID:         func(uint8) *Team { return nil },
-		nextTeam:         func(*Team) *Team { return nil },
-		firstTeam:        func() *Team { return nil },
-		reportLesson:     func(*Object) {},
-		changeTeamScore:  func(*Team, int32) {},
-		observerMode:     func() uint32 { return 0 },
-		observerUpdate:   func(*Player, *Player) {},
-		audio:            func(uint32, *Object) {},
-		informScore:      func(uint32, uint32, uint32) {},
-		pointFX:          func(uint32, types.Pointf) {},
-		setGameFlags:     func(uint32) {},
-		flagBallWinner:   func(*Team) {},
-		loadStartCache:   func() uint32 { return 1 },
-		storeStartCache:  func(uint32) {},
-		firstObject:      func() *Object { return nil },
-		nextObject:       func(*Object) *Object { return nil },
-		randomInt:        func(int32, int32) int32 { return 0 },
-		clearOwner:       func(*Object) {},
-		recordCarrier:    func(*Object, *Object) {},
-		changeObjectTeam: func(*ObjectTeam, uint32) {},
-		setHPMax:         func(*Object) {},
-		ticks:            func() uint64 { return 0 },
-		moveTo:           func(*Object, types.Pointf) {},
-		ballStatus:       func(uint8, uint16) int32 { return 0 },
+		loadBallCache:     func() uint32 { return 1 },
+		lookupType:        func(string) uint32 { return 0 },
+		storeBallCache:    func(uint32) {},
+		unitIsGameBall:    func(*Object) int32 { return 0 },
+		gameData:          func(uint32) uint16 { return 0 },
+		teamByID:          func(uint8) *Team { return nil },
+		nextTeam:          func(*Team) *Team { return nil },
+		firstTeam:         func() *Team { return nil },
+		reportPlayerScore: func(*Object) {},
+		changeTeamScore:   func(*Team, int32) {},
+		observerMode:      func() uint32 { return 0 },
+		observerUpdate:    func(*Player, *Player) {},
+		audio:             func(uint32, *Object) {},
+		informScore:       func(uint32, uint32, uint32) {},
+		pointFX:           func(uint32, types.Pointf) {},
+		setGameFlags:      func(uint32) {},
+		flagBallWinner:    func(*Team) {},
+		loadStartCache:    func() uint32 { return 1 },
+		storeStartCache:   func(uint32) {},
+		firstObject:       func() *Object { return nil },
+		nextObject:        func(*Object) *Object { return nil },
+		randomInt:         func(int32, int32) int32 { return 0 },
+		clearOwner:        func(*Object) {},
+		recordCarrier:     func(*Object, *Object) {},
+		changeObjectTeam:  func(*ObjectTeam, uint32) {},
+		setHPMax:          func(*Object) {},
+		ticks:             func() uint64 { return 0 },
+		moveTo:            func(*Object, types.Pointf) {},
+		ballStatus:        func(uint8, uint16) int32 { return 0 },
 	}
 }
 
@@ -122,8 +122,8 @@ func TestFlagPickupBall4EA800NativeLayout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"ObjectTeam.ID", unsafe.Offsetof(ObjectTeam{}.ID), 4},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerUpdatePlayer},
-		{"Player.Lessons", unsafe.Offsetof(Player{}.Lessons), wantPlayerLessons},
-		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), wantTeamLessons},
+		{"Player.Score", unsafe.Offsetof(Player{}.Score), wantPlayerLessons},
+		{"Team.Score", unsafe.Offsetof(Team{}.Score), wantTeamLessons},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), wantTeamID},
 	}
 	for _, check := range checks {
@@ -181,7 +181,7 @@ func TestFlagPickupBallNative4EA800ResolvesOwnedListThroughNamedFields(t *testin
 
 func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing.T) {
 	events := make([]string, 0, 32)
-	player := &Player{Lessons: 10}
+	player := &Player{Score: 10}
 	carrierPlayerUpdate := &PlayerUpdateData{Player: player}
 	inactiveCarrier := &Object{ObjFlags: object.Flags(flagBallGoalDestroyedCarrierFlag4EA800)}
 	carrier := &Object{
@@ -206,7 +206,7 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 	}
 	source := &Object{TeamVal: ObjectTeam{ID: 4}}
 	previousTeam := &Team{}
-	scoringTeam := &Team{Lessons: 2, IDVal: 5}
+	scoringTeam := &Team{Score: 2, IDVal: 5}
 	marker := &Object{TypeInd: 9, PosVec: types.Pointf{X: 30, Y: 40}}
 	firstObjectCalls := 0
 	deps := defaultFlagPickupBallNativeDeps4EA800()
@@ -233,7 +233,7 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 		}
 		return 0
 	}
-	deps.reportLesson = func(got *Object) {
+	deps.reportPlayerScore = func(got *Object) {
 		events = append(events, "report-lesson")
 		if got != carrier {
 			t.Fatal("reported wrong carrier")
@@ -244,7 +244,7 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 		if team != scoringTeam || score != 3 {
 			t.Fatalf("team score = %p/%d", team, score)
 		}
-		team.Lessons = score
+		team.Score = score
 	}
 	deps.observerMode = func() uint32 { events = append(events, "observer-mode"); return 1 }
 	deps.observerUpdate = func(got, other *Player) {
@@ -355,8 +355,8 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 	if !reflect.DeepEqual(events, want) {
 		t.Fatalf("events =\n%v\nwant =\n%v", events, want)
 	}
-	if player.Lessons != 11 || scoringTeam.Lessons != 3 {
-		t.Fatalf("scores = player %d/team %d", player.Lessons, scoringTeam.Lessons)
+	if player.Score != 11 || scoringTeam.Score != 3 {
+		t.Fatalf("scores = player %d/team %d", player.Score, scoringTeam.Score)
 	}
 	if ballUpdate.LastCarrier != carrier || ballUpdate.LastCarrierTeamID != 0xaabbccdd || ballUpdate.LastActiveMillis != 0x1122334455667788 {
 		t.Fatalf("ball update = %+v", ballUpdate)

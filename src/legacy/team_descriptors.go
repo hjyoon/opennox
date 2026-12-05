@@ -17,7 +17,7 @@ const (
 	teamMessageAddMember       = 1 // GAME.EXE 004198C8.
 
 	teamDescriptorPrivateTeamIDOffset = 0x06 // 004197D8 serializes Team +0x3C.
-	teamDescriptorLessonsOffset       = 0x0A // 004197F8 serializes Team +0x34.
+	teamDescriptorScoreOffset         = 0x0A // 004197F8 serializes Team +0x34.
 	teamDescriptorJoinFlagsOffset     = 0x0E // 00419815 enables auto-join in CoopTeam.
 	teamDescriptorNameLengthOffset    = 0x0F // 00419823 stores the UTF-16 code-unit count.
 	teamDescriptorColorOffset         = 0x10 // 00419801 sends Team +0x38.
@@ -36,7 +36,7 @@ func teamDescriptorHeader(team *server.Team, coopTeam func() bool) (header [team
 	binary.LittleEndian.PutUint32(header[teamMessageTeamIDOffset:], uint32(team.ID()))
 	header[0] = byte(netmsg.MSG_TEAM_MSG)
 	header[teamMessageOperationOffset] = teamMessageDescribe
-	binary.LittleEndian.PutUint32(header[teamDescriptorLessonsOffset:], uint32(team.Lessons))
+	binary.LittleEndian.PutUint32(header[teamDescriptorScoreOffset:], uint32(team.Score))
 	header[teamDescriptorColorOffset] = byte(team.ColorInd)
 	header[teamDescriptorNameModeOffset] = byte(team.NameMode())
 	if coopTeam() {

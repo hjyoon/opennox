@@ -218,12 +218,12 @@ func TestPlayerHandleKotrDeath54DC40CgoNativeCrownTeamEntry(t *testing.T) {
 		bridge.deaths = nil
 		drops = 0
 		for i := range players {
-			players[i].Lessons = math.MaxInt32
+			players[i].Score = math.MaxInt32
 			players[i].DeathCount = math.MaxUint32
 			units[i].OwnedFirst = nil
 		}
-		players[0].Lessons = math.MinInt32
-		first.Lessons, second.Lessons = math.MinInt32, math.MaxInt32
+		players[0].Score = math.MinInt32
+		first.Score, second.Score = math.MinInt32, math.MaxInt32
 		units[0].TeamVal.ID, units[1].TeamVal.ID = item.victimTeam, item.killerTeam
 		for i := range crowns {
 			crownUpdates[i].PickupTarget = nil

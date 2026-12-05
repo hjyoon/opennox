@@ -24,7 +24,7 @@ func defaultPickupTreasureNativeDeps4F3580() pickupTreasureNativeDeps4F3580 {
 		nextPlayer:         func(*Object) *Object { return nil },
 		setGameFlags:       func(uint32) {},
 		changeScore:        func(*Object, int32) {},
-		reportLesson:       func(*Object) {},
+		reportPlayerScore:  func(*Object) {},
 		incrementElimDeath: func(*Object) {},
 	}
 }
@@ -143,7 +143,7 @@ func TestPickupTreasureNative4F3580SoloBindsFieldsAndEffects(t *testing.T) {
 			t.Fatalf("score args = %p/%d", gotOwner, value)
 		}
 	}
-	deps.reportLesson = func(obj *Object) {
+	deps.reportPlayerScore = func(obj *Object) {
 		if obj == owner {
 			events = append(events, "lesson-owner")
 		} else if obj == other {

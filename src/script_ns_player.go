@@ -227,7 +227,7 @@ func (p nsPlayer) HasTeam(t ns.Team) bool {
 }
 
 func (p nsPlayer) GetScore() int {
-	return int(p.p.Lessons)
+	return int(p.p.Score)
 }
 
 func (p nsPlayer) ChangeScore(score int) {
@@ -235,9 +235,9 @@ func (p nsPlayer) ChangeScore(score int) {
 	if u == nil {
 		return
 	}
-	p.p.Lessons += int32(score)
+	p.p.Score += int32(score)
 	if tm := u.Team(); tm != nil {
-		p.s.TeamChangeLessons(tm, score+int(tm.Lessons))
+		p.s.SetTeamScore_419090(tm, score+int(tm.Score))
 	}
 	p.s.ReportPlayerScore_4D8EF0(u)
 }

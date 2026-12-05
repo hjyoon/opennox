@@ -44,33 +44,33 @@ type FlagPickupCTFRuntime4EA490 struct {
 }
 
 type flagPickupCTFNativeDeps4EA490 struct {
-	flagIndex       func(*Object) uint32
-	gameData        func(uint32) uint16
-	moveHome        func(*Object, *FlagUpdateData4EA490)
-	informReturn    func(uint32)
-	informFlag      func(uint32, uint32, uint32)
-	flagStatus      func(uint8, uint8, uint8, uint16) int32
-	reportLesson    func(*Object)
-	teamByID        func(uint8) *Team
-	changeTeamScore func(*Team, int32)
-	observerMode    func() uint32
-	observerUpdate  func(*Player, *Player)
-	detachInventory func(*Object, *Object)
-	createAt        func(*Object, *Object, types.Pointf)
-	raise           func(*Object, float32)
-	markMinimap     func(*Object, uint32)
-	firstTeam       func() *Team
-	nextTeam        func(*Team) *Team
-	setGameFlags    func(uint32)
-	flagWinner      func(*Team, uint32)
-	teamEligible    func(*Team) int32
-	forceDrop       func(*Object, *Object)
-	finalizeDelete  func(*Object)
-	inventoryPut    func(*Object, *Object, int32)
-	reportObject    func(uint32, *Object)
-	unmarkMinimap   func(*Object, uint32)
-	purgeBuffs      func(*Object)
-	priorityMessage func(*Object, string, uint32)
+	flagIndex         func(*Object) uint32
+	gameData          func(uint32) uint16
+	moveHome          func(*Object, *FlagUpdateData4EA490)
+	informReturn      func(uint32)
+	informFlag        func(uint32, uint32, uint32)
+	flagStatus        func(uint8, uint8, uint8, uint16) int32
+	reportPlayerScore func(*Object)
+	teamByID          func(uint8) *Team
+	changeTeamScore   func(*Team, int32)
+	observerMode      func() uint32
+	observerUpdate    func(*Player, *Player)
+	detachInventory   func(*Object, *Object)
+	createAt          func(*Object, *Object, types.Pointf)
+	raise             func(*Object, float32)
+	markMinimap       func(*Object, uint32)
+	firstTeam         func() *Team
+	nextTeam          func(*Team) *Team
+	setGameFlags      func(uint32)
+	flagWinner        func(*Team, uint32)
+	teamEligible      func(*Team) int32
+	forceDrop         func(*Object, *Object)
+	finalizeDelete    func(*Object)
+	inventoryPut      func(*Object, *Object, int32)
+	reportObject      func(uint32, *Object)
+	unmarkMinimap     func(*Object, uint32)
+	purgeBuffs        func(*Object)
+	priorityMessage   func(*Object, string, uint32)
 }
 
 func flagPickupCTFNative4EA490(
@@ -130,10 +130,10 @@ func flagPickupCTFNative4EA490(
 			changeScore: func(obj *Object, delta int32) {
 				if uint8(obj.ObjClass)&uint8(object.ClassPlayer) != 0 {
 					update := (*PlayerUpdateData)(obj.UpdateData)
-					update.Player.Lessons += delta
+					update.Player.Score += delta
 				}
 			},
-			reportLesson: deps.reportLesson,
+			reportPlayerScore: deps.reportPlayerScore,
 			hasTeam: func(obj *Object) int32 {
 				if obj.TeamVal.Has() {
 					return 1
@@ -142,7 +142,7 @@ func flagPickupCTFNative4EA490(
 			},
 			teamByID: deps.teamByID,
 			loadTeamScore: func(team *Team) int32 {
-				return int32(team.Lessons)
+				return int32(team.Score)
 			},
 			changeTeamScore: deps.changeTeamScore,
 			observerMode:    deps.observerMode,
@@ -189,18 +189,18 @@ func flagPickupCTFServerDeps4EA490(
 	runtime FlagPickupCTFRuntime4EA490,
 ) flagPickupCTFNativeDeps4EA490 {
 	return flagPickupCTFNativeDeps4EA490{
-		flagIndex:    TeamMaterialObjectIndex4ECBD0,
-		gameData:     runtime.GameData,
-		moveHome:     runtime.MoveHome,
-		informReturn: runtime.InformReturn,
-		informFlag:   runtime.InformFlag,
-		flagStatus:   runtime.FlagStatus,
-		reportLesson: s.ReportPlayerScore_4D8EF0,
+		flagIndex:         TeamMaterialObjectIndex4ECBD0,
+		gameData:          runtime.GameData,
+		moveHome:          runtime.MoveHome,
+		informReturn:      runtime.InformReturn,
+		informFlag:        runtime.InformFlag,
+		flagStatus:        runtime.FlagStatus,
+		reportPlayerScore: s.ReportPlayerScore_4D8EF0,
 		teamByID: func(id uint8) *Team {
 			return s.Teams.ByID(TeamID(id))
 		},
 		changeTeamScore: func(team *Team, score int32) {
-			s.TeamChangeLessons(team, int(score))
+			s.SetTeamScore_419090(team, int(score))
 		},
 		observerMode:    runtime.ObserverMode,
 		observerUpdate:  runtime.ObserverUpdate,

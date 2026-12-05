@@ -113,7 +113,7 @@ func clientRankFillDisplay(mode int, limit int32) {
 		case 3:
 			var position uint8
 			if team != nil {
-				position = uint8(clientRankTeamPosition(int32(team.Lessons)))
+				position = uint8(clientRankTeamPosition(int32(team.Score)))
 			}
 			text := alloc.GoString16(clientRankLocalized("yourteamrank", 1525))
 			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d / %d", text, position, memmap.Uint8(0x5D4594, 1090116)))

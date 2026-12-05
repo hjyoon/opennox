@@ -219,7 +219,7 @@ func (w *pickupTreasureTestWorld4F3580) hooks() pickupTreasureHooks4F3580[
 			w.event(fmt.Sprintf("change-score:%s=%d", pickupTreasureTestObjectName4F3580(obj), value))
 			obj.score += value
 		},
-		reportLesson: func(obj *pickupTreasureTestObject4F3580) {
+		reportPlayerScore: func(obj *pickupTreasureTestObject4F3580) {
 			w.event("report-lesson:" + pickupTreasureTestObjectName4F3580(obj))
 		},
 		incrementDeaths: func(obj *pickupTreasureTestObject4F3580) {

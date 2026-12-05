@@ -53,7 +53,7 @@ func disconnectPlayer4DE7C0(index int32) {
 		}
 	} else {
 		setMatchTimerStateNative_40A1F0(0)
-		resetPlayerScoresNative416E50(1)
+		resetPlayerScores_416E50(1)
 		world.ResetTeamScores_417D00()
 		resetSuddenDeathNative40A970()
 	}

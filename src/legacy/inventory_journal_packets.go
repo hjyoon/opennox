@@ -13,6 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/opennox/v1/server"
 )
 
 //export nox_xxx_netCreatureCmd_4D7EE0
@@ -45,8 +46,8 @@ func nox_xxx_netReportDrop_4D8B50(recipient C.int, object *C.object_field_const_
 
 //export nox_xxx_netReportLesson_4D8EF0
 func nox_xxx_netReportLesson_4D8EF0(unit *nox_object_t) C.int {
-	packet := playerLessonPacket4D8EF0(asObjectS(unit))
-	return sendImportantPacketBytes(255, packet[:], true, true)
+	packet := encodeUnitScoreReport_4D8EF0(asObjectS(unit))
+	return sendImportantPacketBytes(server.ImportantBroadcastRecipient, packet[:], true, true)
 }
 
 //export nox_xxx_netTimerStatus_4D8F50

@@ -122,7 +122,7 @@ func teamClearRun419570(t *testing.T, tc teamClearCase419570, route string) team
 	}
 	team, second := s.Teams.Create(7), s.Teams.Create(9)
 	team.SetNameAndMode_418800("original team", 0x10203040)
-	team.Lessons = 0x7654321
+	team.Score = 0x7654321
 	team.ChatSpawnFlag = nil
 	type record struct {
 		Pointer unsafe.Pointer

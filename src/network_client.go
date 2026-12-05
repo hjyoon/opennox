@@ -100,7 +100,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		player.NetCodeVal = uint32(playerNetCode)
-		player.Lessons = int32(int16(binary.LittleEndian.Uint16(packet[server.NewPlayerLessonsOffset:])))
+		player.Score = int32(int16(binary.LittleEndian.Uint16(packet[server.NewPlayerScoreOffset:])))
 		player.DeathCount = uint32(int32(int16(binary.LittleEndian.Uint16(packet[server.NewPlayerDeathCountOffset:]))))
 		player.ArmorEquip = binary.LittleEndian.Uint32(packet[server.NewPlayerArmorMaskOffset:])
 		player.WeaponEquip = binary.LittleEndian.Uint32(packet[server.NewPlayerWeaponMaskOffset:])
@@ -108,7 +108,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 		player.TreasureGoal = uint32(packet[server.NewPlayerTreasureGoalOffset])
 		player.SetWOLLoginName(alloc.GoStringS(packet[server.NewPlayerWOLLoginOffset:server.NewPlayerPacketSize]))
 		player.StatusFlags |= binary.LittleEndian.Uint32(packet[server.NewPlayerStatusFlagsOffset:])
-		if err := player.Info().UnmarshalBinary(packet[server.NewPlayerInfoOffset:server.NewPlayerLessonsOffset]); err != nil {
+		if err := player.Info().UnmarshalBinary(packet[server.NewPlayerInfoOffset:server.NewPlayerScoreOffset]); err != nil {
 			return -1
 		}
 		player.SetName(player.Info().Name() + player.Info().NameSuff())

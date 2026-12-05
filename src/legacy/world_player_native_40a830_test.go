@@ -50,7 +50,7 @@ func worldPlayerTestEnvNew40A830(t *testing.T, teams, host bool) *worldPlayerTes
 		e.players[i].PlayerUnit = e.units[i]
 		e.players[i].PlayerInd = byte(i + 2)
 		e.players[i].NetCodeVal = 0xf000be00 + uint32(i)
-		e.players[i].Lessons = int32(5 + i)
+		e.players[i].Score = int32(5 + i)
 		e.players[i].DeathCount = 0x80000100 + uint32(i)
 		e.updates[i].Player = e.players[i]
 		e.units[i].UpdateData = unsafe.Pointer(e.updates[i])
@@ -155,10 +155,10 @@ func worldPlayerTestEnvNew40A830(t *testing.T, teams, host bool) *worldPlayerTes
 		e.players[1].StatusFlags ^= 0x20
 		return -77
 	}
-	e.r.Lesson = func(unit *server.Object) {
+	e.r.ReportPlayerScore = func(unit *server.Object) {
 		i := ui(unit)
 		e.events = append(e.events, fmt.Sprint("lesson:", i))
-		if i < 0 || e.players[i].Lessons != 0 || e.players[i].DeathCount != 0 {
+		if i < 0 || e.players[i].Score != 0 || e.players[i].DeathCount != 0 {
 			e.badLesson = true
 		}
 		runtime.GC()
@@ -224,7 +224,7 @@ func TestWorldPlayerNativeCurrentC40A830(t *testing.T) {
 						t.Fatal("lessons reset before report")
 					}
 					for i, p := range e.players {
-						got.fields[i] = [3]uint32{p.StatusFlags, uint32(p.Lessons), p.DeathCount}
+						got.fields[i] = [3]uint32{p.StatusFlags, uint32(p.Score), p.DeathCount}
 					}
 					got.events, got.packets = e.events, e.packets
 					for _, packet := range got.packets {
@@ -457,7 +457,7 @@ func TestWorldPlayerNativeTileOwnership411160(t *testing.T) {
 	var player server.Player
 	var object server.Object
 	var cell worldTileCell411160
-	expected := []uintptr{unsafe.Sizeof(player), unsafe.Offsetof(player.PlayerUnit), unsafe.Offsetof(player.StatusFlags), unsafe.Offsetof(player.Lessons), unsafe.Offsetof(player.DeathCount), unsafe.Offsetof(player.NameFinal), unsafe.Offsetof(object.UpdateData), unsafe.Offsetof(object.TeamVal), 0, unsafe.Sizeof(server.ModifierEff{}), unsafe.Sizeof(cell), unsafe.Offsetof(cell.UpperEdges), unsafe.Offsetof(cell.LowerEdges), unsafe.Sizeof(server.TileDef{})}
+	expected := []uintptr{unsafe.Sizeof(player), unsafe.Offsetof(player.PlayerUnit), unsafe.Offsetof(player.StatusFlags), unsafe.Offsetof(player.Score), unsafe.Offsetof(player.DeathCount), unsafe.Offsetof(player.NameFinal), unsafe.Offsetof(object.UpdateData), unsafe.Offsetof(object.TeamVal), 0, unsafe.Sizeof(server.ModifierEff{}), unsafe.Sizeof(cell), unsafe.Offsetof(cell.UpperEdges), unsafe.Offsetof(cell.LowerEdges), unsafe.Sizeof(server.TileDef{})}
 	for i, v := range expected {
 		if i != 8 && worldPlayerFixtureLayout40A830(i) != v {
 			t.Fatalf("actual C/Go named layout field%d", i)

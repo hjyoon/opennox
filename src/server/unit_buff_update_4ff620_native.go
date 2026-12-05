@@ -29,7 +29,7 @@ type unitBuffUpdateNativeDeps4FF620 struct {
 	damageClear        func(*Object, int32)
 	loadClassLow       func(*Object) uint8
 	incrementElimDeath func(*Object)
-	reportLesson       func(*Object)
+	reportPlayerScore  func(*Object)
 	buffOff            func(*Object, int32) int32
 	storePower         func(*Object, int32, uint8)
 	testBuff           func(*Object, int32) int32
@@ -57,7 +57,7 @@ func unitBuffUpdateNative4FF620(
 		DamageClear:        deps.damageClear,
 		LoadClassLow:       deps.loadClassLow,
 		IncrementElimDeath: deps.incrementElimDeath,
-		ReportLesson:       deps.reportLesson,
+		ReportPlayerScore:  deps.reportPlayerScore,
 		BuffOff:            deps.buffOff,
 		StorePower:         deps.storePower,
 		TestBuff:           deps.testBuff,
@@ -104,7 +104,7 @@ func unitBuffUpdateServerDeps4FF620(
 			return uint8(unit.ObjClass)
 		},
 		incrementElimDeath: runtime.IncrementElimDeath,
-		reportLesson:       s.ReportPlayerScore_4D8EF0,
+		reportPlayerScore:  s.ReportPlayerScore_4D8EF0,
 		buffOff: func(unit *Object, buff int32) int32 {
 			runtime.BuffOff(unit, EnchantID(buff))
 			return 0

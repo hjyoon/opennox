@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"image"
 	"runtime"
 	"unsafe"
@@ -35,8 +34,8 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 	Send: func(recipient int32, packet []byte) int32 {
 		return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet, nil, 0))
 	},
-	Lesson: func(unit *server.Object) {
-		packet := playerLessonPacket4D8EF0(unit)
+	ReportPlayerScore: func(unit *server.Object) {
+		packet := encodeUnitScoreReport_4D8EF0(unit)
 		GetServer().S().QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 1)
 	},
 	Minimap: func(mark bool, index byte, object *server.Object, flags uint32) {
@@ -62,13 +61,9 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 	CompareNames: compareLegacyStringWide,
 }
 
-func playerLessonPacket4D8EF0(unit *server.Object) [11]byte {
+func encodeUnitScoreReport_4D8EF0(unit *server.Object) [server.PlayerScoreReportSize]byte {
 	player := unit.UpdateDataPlayer().Player
-	packet := [11]byte{78}
-	binary.LittleEndian.PutUint16(packet[1:3], uint16(unit.NetCode))
-	binary.LittleEndian.PutUint32(packet[3:7], uint32(player.Lessons))
-	binary.LittleEndian.PutUint32(packet[7:11], player.DeathCount)
-	return packet
+	return server.EncodePlayerScoreReport_4D8EF0(uint16(unit.NetCode), player.Score, player.DeathCount)
 }
 
 func worldPlayerCallDefend415C00(callback unsafe.Pointer, effect *server.ModifierEff, item *server.Object, value *float32) {

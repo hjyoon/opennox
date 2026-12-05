@@ -69,7 +69,7 @@ func TestTeamRosterNativeReportsDescriptorsAndMembers4DF2E0(t *testing.T) {
 	team := (*nox_team_t)(first.C())
 	sub_418800((*wchar2_t)(first.C()), internWStr("Téam"), 0x9c)
 	sub_418830(team, 0x78563412)
-	first.Lessons = -1
+	first.Score = -1
 
 	const code = 0x1234abcd
 	player := world.Players.NewRaw(code)

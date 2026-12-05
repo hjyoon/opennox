@@ -63,9 +63,9 @@ func PlayerHandleKotrDeath54DC40(victim, killer *Object, rt PlayerHandleKotrDeat
 	if killer == victim || victimTeam != nil && victimTeam == killerTeam {
 		if rt.IsCrown(killer) {
 			rt.SubtractScore(killer, 1)
-			rt.ReportLesson(killer)
+			rt.ReportPlayerScore(killer)
 			if killerTeam != nil {
-				rt.TeamChangeLessons(killerTeam, int32(uint32(killerTeam.Lessons)-1))
+				rt.SetTeamScore(killerTeam, int32(uint32(killerTeam.Score)-1))
 			}
 			if rt.ObserverMode() != 0 && killerUpdate != nil {
 				player := killerUpdate.Player
@@ -80,7 +80,7 @@ func PlayerHandleKotrDeath54DC40(victim, killer *Object, rt PlayerHandleKotrDeat
 			}
 			points := rt.FloatToInt(PlayerKotrSpill54DC40(rt.BalanceFloat(key)))
 			rt.AddScore(killer, points)
-			rt.ReportLesson(killer)
+			rt.ReportPlayerScore(killer)
 			if rt.ObserverMode() != 0 && killerUpdate != nil && victimUpdate != nil {
 				second := victimUpdate.Player
 				first := killerUpdate.Player
@@ -103,8 +103,8 @@ func PlayerHandleKotrDeath54DC40(victim, killer *Object, rt PlayerHandleKotrDeat
 		if key != "" {
 			points := rt.FloatToInt(PlayerKotrSpill54DC40(rt.BalanceFloat(key)))
 			rt.AddScore(killer, points)
-			rt.TeamChangeLessons(killerTeam, int32(uint32(killerTeam.Lessons)+points))
-			rt.ReportLesson(killer)
+			rt.SetTeamScore(killerTeam, int32(uint32(killerTeam.Score)+points))
+			rt.ReportPlayerScore(killer)
 			if rt.ObserverMode() != 0 && killerUpdate != nil && victimUpdate != nil {
 				second := victimUpdate.Player
 				first := killerUpdate.Player
@@ -113,5 +113,5 @@ func PlayerHandleKotrDeath54DC40(victim, killer *Object, rt PlayerHandleKotrDeat
 		}
 	}
 	rt.IncrementElimDeath(victim)
-	rt.ReportLesson(victim)
+	rt.ReportPlayerScore(victim)
 }

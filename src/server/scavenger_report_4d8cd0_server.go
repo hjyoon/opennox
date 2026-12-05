@@ -1,8 +1,8 @@
 package server
 
 type scavengerReportNativeDeps4D8CD0 struct {
-	unitCode   func(*Object) uint32
-	sendPacket func(int32, [7]byte, *Object, int32) int32
+	unitWireCode func(*Object) uint32
+	sendPacket   func(int32, [TreasureReportSize]byte, *Object, int32) int32
 }
 
 func scavengerReportNative4D8CD0(
@@ -14,7 +14,7 @@ func scavengerReportNative4D8CD0(
 		*PlayerUpdateData,
 		*Player,
 	]{
-		loadOwnerArg: func() *Object {
+		loadUnitArg: func() *Object {
 			return owner
 		},
 		loadClassLow: func(obj *Object) uint8 {
@@ -23,14 +23,14 @@ func scavengerReportNative4D8CD0(
 		loadUpdate: func(obj *Object) *PlayerUpdateData {
 			return (*PlayerUpdateData)(obj.UpdateData)
 		},
-		unitCode: deps.unitCode,
+		unitWireCode: deps.unitWireCode,
 		loadPlayer: func(update *PlayerUpdateData) *Player {
 			return update.Player
 		},
-		loadCount: func(player *Player) uint16 {
+		loadTreasureCount: func(player *Player) uint16 {
 			return uint16(player.TreasureCount)
 		},
-		loadMaximum: func(player *Player) uint16 {
+		loadTreasureGoal: func(player *Player) uint16 {
 			return uint16(player.TreasureGoal)
 		},
 		sendPacket: deps.sendPacket,
@@ -46,10 +46,10 @@ func (s *Server) ScavengerHuntReport4D8CD0(owner *Object) {
 // packet-send result with a nil owner.
 func ScavengerHuntReportResult4D8CD0(owner *Object, send func(int, []byte, *Object, int) int) (*Object, int32) {
 	result := scavengerReportNative4D8CD0(owner, scavengerReportNativeDeps4D8CD0{
-		unitCode: func(obj *Object) uint32 {
+		unitWireCode: func(obj *Object) uint32 {
 			return uint32(ObjectNetCode(obj))
 		},
-		sendPacket: func(recipient int32, packet [7]byte, related *Object, remove int32) int32 {
+		sendPacket: func(recipient int32, packet [TreasureReportSize]byte, related *Object, remove int32) int32 {
 			return int32(send(int(recipient), packet[:], related, int(remove)))
 		},
 	})

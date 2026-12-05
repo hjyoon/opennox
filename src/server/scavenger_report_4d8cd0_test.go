@@ -26,12 +26,12 @@ type scavengerReportTestObject4D8CD0 struct {
 
 type scavengerReportTestWorld4D8CD0 struct {
 	owner, ownerArg *scavengerReportTestObject4D8CD0
-	unitCode        uint32
+	unitWireCode    uint32
 	sendResult      int32
 	events          []string
 	faultAt         int
 	afterUnitCode   func(*scavengerReportTestWorld4D8CD0)
-	packet          [7]byte
+	packet          [TreasureReportSize]byte
 }
 
 func newScavengerReportTestWorld4D8CD0() *scavengerReportTestWorld4D8CD0 {
@@ -41,7 +41,7 @@ func newScavengerReportTestWorld4D8CD0() *scavengerReportTestWorld4D8CD0 {
 	update := &scavengerReportTestUpdate4D8CD0{name: "update-a", player: player}
 	owner := &scavengerReportTestObject4D8CD0{name: "owner-a", classLow: 4, update: update}
 	return &scavengerReportTestWorld4D8CD0{
-		owner: owner, ownerArg: owner, unitCode: 0xfeed1234, sendResult: -17,
+		owner: owner, ownerArg: owner, unitWireCode: 0xfeed1234, sendResult: -17,
 	}
 }
 
@@ -76,7 +76,7 @@ func (w *scavengerReportTestWorld4D8CD0) hooks() scavengerReportHooks4D8CD0[
 		*scavengerReportTestUpdate4D8CD0,
 		*scavengerReportTestPlayer4D8CD0,
 	]{
-		loadOwnerArg: func() *scavengerReportTestObject4D8CD0 {
+		loadUnitArg: func() *scavengerReportTestObject4D8CD0 {
 			w.event("owner-arg:" + scavengerReportObjectName4D8CD0(w.ownerArg))
 			return w.ownerArg
 		},
@@ -88,9 +88,9 @@ func (w *scavengerReportTestWorld4D8CD0) hooks() scavengerReportHooks4D8CD0[
 			w.event("update:" + owner.name + ":" + owner.update.name)
 			return owner.update
 		},
-		unitCode: func(owner *scavengerReportTestObject4D8CD0) uint32 {
-			w.event(fmt.Sprintf("unit-code:%s:%#x", owner.name, w.unitCode))
-			value := w.unitCode
+		unitWireCode: func(owner *scavengerReportTestObject4D8CD0) uint32 {
+			w.event(fmt.Sprintf("unit-code:%s:%#x", owner.name, w.unitWireCode))
+			value := w.unitWireCode
 			if w.afterUnitCode != nil {
 				w.afterUnitCode(w)
 			}
@@ -100,7 +100,7 @@ func (w *scavengerReportTestWorld4D8CD0) hooks() scavengerReportHooks4D8CD0[
 			w.event("player:" + update.name + ":" + scavengerReportPlayerName4D8CD0(update.player))
 			return update.player
 		},
-		loadCount: func(player *scavengerReportTestPlayer4D8CD0) uint16 {
+		loadTreasureCount: func(player *scavengerReportTestPlayer4D8CD0) uint16 {
 			w.event(fmt.Sprintf("count:%s:%#x", player.name, player.count))
 			value := uint16(player.count)
 			if player.afterCountLoaded != nil {
@@ -108,11 +108,11 @@ func (w *scavengerReportTestWorld4D8CD0) hooks() scavengerReportHooks4D8CD0[
 			}
 			return value
 		},
-		loadMaximum: func(player *scavengerReportTestPlayer4D8CD0) uint16 {
+		loadTreasureGoal: func(player *scavengerReportTestPlayer4D8CD0) uint16 {
 			w.event(fmt.Sprintf("maximum:%s:%#x", player.name, player.maximum))
 			return uint16(player.maximum)
 		},
-		sendPacket: func(recipient int32, packet [7]byte, related *scavengerReportTestObject4D8CD0, remove int32) int32 {
+		sendPacket: func(recipient int32, packet [TreasureReportSize]byte, related *scavengerReportTestObject4D8CD0, remove int32) int32 {
 			w.event(fmt.Sprintf("send:%d:%x:%s:%d", recipient, packet, scavengerReportObjectName4D8CD0(related), remove))
 			w.packet = packet
 			return w.sendResult
@@ -158,7 +158,7 @@ func TestScavengerReport4D8CD0ExactPacketTraceAndFaultPrefixes(t *testing.T) {
 	if !reflect.DeepEqual(w.events, wantEvents) {
 		t.Fatalf("events = %#v, want %#v", w.events, wantEvents)
 	}
-	wantPacket := [7]byte{85, 0x34, 0x12, 0x78, 0x56, 0xde, 0xbc}
+	wantPacket := [TreasureReportSize]byte{85, 0x34, 0x12, 0x78, 0x56, 0xde, 0xbc}
 	if w.packet != wantPacket {
 		t.Fatalf("packet = % x, want % x", w.packet, wantPacket)
 	}

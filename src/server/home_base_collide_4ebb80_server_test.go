@@ -12,20 +12,20 @@ import (
 
 func defaultHomeBaseCollideNativeDeps4EBB80() homeBaseCollideNativeDeps4EBB80 {
 	return homeBaseCollideNativeDeps4EBB80{
-		lookupType:      func(string) uint32 { return 0 },
-		teamByID:        func(uint8) *Team { return nil },
-		changeScore:     func(*Object, int32) {},
-		reportLesson:    func(*Object) {},
-		changeTeamScore: func(*Team, int32) {},
-		observerMode:    func() uint32 { return 0 },
-		observerUpdate:  func(*Player, *Player) {},
-		audio:           func(uint32, *Object) {},
-		pointFX:         func(uint32, types.Pointf) uint32 { return 0 },
-		firstObject:     func() *Object { return nil },
-		nextObject:      func(*Object) *Object { return nil },
-		randomInt:       func(int32, int32) int32 { return 0 },
-		clearOwner:      func(*Object) {},
-		moveTo:          func(*Object, types.Pointf) {},
+		lookupType:        func(string) uint32 { return 0 },
+		teamByID:          func(uint8) *Team { return nil },
+		changeScore:       func(*Object, int32) {},
+		reportPlayerScore: func(*Object) {},
+		changeTeamScore:   func(*Team, int32) {},
+		observerMode:      func() uint32 { return 0 },
+		observerUpdate:    func(*Player, *Player) {},
+		audio:             func(uint32, *Object) {},
+		pointFX:           func(uint32, types.Pointf) uint32 { return 0 },
+		firstObject:       func() *Object { return nil },
+		nextObject:        func(*Object) *Object { return nil },
+		randomInt:         func(int32, int32) int32 { return 0 },
+		clearOwner:        func(*Object) {},
+		moveTo:            func(*Object, types.Pointf) {},
 	}
 }
 
@@ -73,7 +73,7 @@ func TestHomeBaseCollide4EBB80NativeLayout(t *testing.T) {
 		{"GameBallUpdateData.LastCarrier", unsafe.Offsetof(GameBallUpdateData4EA800{}.LastCarrier), 0},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayer},
 		{"Team size", unsafe.Sizeof(Team{}), wantTeamSize},
-		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), 52},
+		{"Team.Score", unsafe.Offsetof(Team{}.Score), 52},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -84,8 +84,8 @@ func TestHomeBaseCollide4EBB80NativeLayout(t *testing.T) {
 
 func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 	events := make([]string, 0, 32)
-	team := &Team{Lessons: math.MaxInt32}
-	player := &Player{Lessons: 41}
+	team := &Team{Score: math.MaxInt32}
+	player := &Player{Score: 41}
 	playerUpdate := &PlayerUpdateData{Player: player}
 	carrier := &Object{
 		ObjClass:   object.ClassPlayer,
@@ -128,12 +128,12 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 		if got != carrier || delta != 1 {
 			t.Fatalf("score = %p/%d", got, delta)
 		}
-		got.changeScore(int(delta))
+		got.addPlayerScore_4D8E90(int(delta))
 	}
-	deps.reportLesson = func(got *Object) {
+	deps.reportPlayerScore = func(got *Object) {
 		events = append(events, "report")
-		if got != carrier || player.Lessons != 42 {
-			t.Fatalf("report = %p, lessons = %d", got, player.Lessons)
+		if got != carrier || player.Score != 42 {
+			t.Fatalf("report = %p, lessons = %d", got, player.Score)
 		}
 	}
 	deps.changeTeamScore = func(got *Team, lessons int32) {
@@ -141,7 +141,7 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 		if got != team || lessons != math.MinInt32 {
 			t.Fatalf("team score = %p/%d", got, lessons)
 		}
-		got.Lessons = lessons
+		got.Score = lessons
 	}
 	deps.observerMode = func() uint32 {
 		events = append(events, "observer-mode")
@@ -210,8 +210,8 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 	if firstCalls != 2 {
 		t.Fatalf("first-object calls = %d, want 2", firstCalls)
 	}
-	if team.Lessons != math.MinInt32 || player.Lessons != 42 {
-		t.Fatalf("scores = team %d/player %d", team.Lessons, player.Lessons)
+	if team.Score != math.MinInt32 || player.Score != 42 {
+		t.Fatalf("scores = team %d/player %d", team.Score, player.Score)
 	}
 	if ball.PosVec != marker.PosVec {
 		t.Fatalf("ball position = %v, want %v", ball.PosVec, marker.PosVec)
@@ -236,7 +236,7 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 }
 
 func TestHomeBaseCollide4EBB80ServerDepsUsePlayerScoreField(t *testing.T) {
-	player := &Player{Lessons: 17}
+	player := &Player{Score: 17}
 	carrier := &Object{
 		ObjClass: object.ClassPlayer,
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{
@@ -245,7 +245,7 @@ func TestHomeBaseCollide4EBB80ServerDepsUsePlayerScoreField(t *testing.T) {
 	}
 	deps := homeBaseCollideServerDeps4EBB80(&Server{}, HomeBaseCollideRuntime4EBB80{})
 	deps.changeScore(carrier, 1)
-	if player.Lessons != 18 {
-		t.Fatalf("player lessons = %d, want 18", player.Lessons)
+	if player.Score != 18 {
+		t.Fatalf("player lessons = %d, want 18", player.Score)
 	}
 }

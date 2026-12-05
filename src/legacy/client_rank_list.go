@@ -184,7 +184,7 @@ func clientRankStoreTeams(ascending bool) {
 		var next *server.Team
 		nextScore := boundary
 		for team := teams.First(); team != nil; team = teams.Next(team) {
-			score := int64(team.Lessons)
+			score := int64(team.Score)
 			if clientRankHasTeam(int32(team.ID())) == 0 && clientRankScoreInRange(ascending, score, previous, nextScore) {
 				next, nextScore = team, score
 			}
@@ -193,7 +193,7 @@ func clientRankStoreTeams(ascending bool) {
 			break
 		}
 		row := clientRankTeamAt(*count)
-		row.ID, row.Score, row.Color = uint32(next.ID()), next.Lessons, byte(next.ColorInd)
+		row.ID, row.Score, row.Color = uint32(next.ID()), next.Score, byte(next.ColorInd)
 		alloc.StrCopyZero16P(row.Name[:], (*uint16)(next.C()))
 		clientRankClipName((*uint16)(&row.Name[0]))
 		(*count)++
@@ -241,9 +241,9 @@ func (mode clientRankMode) adjust(player *server.Player, entering bool) {
 	case clientRankLessons:
 		if clientRankObserver(player) {
 			if entering {
-				player.Lessons -= rankObserverPenalty
+				player.Score -= rankObserverPenalty
 			} else {
-				player.Lessons += rankObserverPenalty
+				player.Score += rankObserverPenalty
 			}
 		}
 	}
@@ -256,7 +256,7 @@ func (mode clientRankMode) sortScore(player *server.Player) int64 {
 	case clientRankElimination:
 		return int64(int32(player.DeathCount))
 	default:
-		return int64(player.Lessons)
+		return int64(player.Score)
 	}
 }
 
@@ -279,7 +279,7 @@ func (mode clientRankMode) displayScore(player *server.Player) (uint32, bool) {
 		}
 		return score, !observer
 	default:
-		score := uint32(player.Lessons)
+		score := uint32(player.Score)
 		if observer {
 			score += rankObserverPenalty
 		}

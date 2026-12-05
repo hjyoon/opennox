@@ -22,9 +22,9 @@ func PlayerHandleElimDeath54D7A0(victim, killer *Object, rt PlayerUpdateScoreRun
 	if killer == victim {
 		rt.SubtractScore(victim, 1)
 		rt.IncrementElimDeath(victim)
-		rt.ReportLesson(victim)
+		rt.ReportPlayerScore(victim)
 		if victimTeam != nil {
-			rt.TeamChangeLessons(victimTeam, int32(uint32(victimTeam.Lessons)+1))
+			rt.SetTeamScore(victimTeam, int32(uint32(victimTeam.Score)+1))
 		}
 		if rt.ObserverMode() != 0 && killerUpdate != nil {
 			player := killerUpdate.Player
@@ -37,14 +37,14 @@ func PlayerHandleElimDeath54D7A0(victim, killer *Object, rt PlayerUpdateScoreRun
 		if killer.ObjClass.Has(object.ClassPlayer) {
 			if killerTeam != nil && killerTeam == victimTeam {
 				rt.SubtractScore(killer, 1)
-				rt.ReportLesson(killer)
+				rt.ReportPlayerScore(killer)
 				if rt.ObserverMode() != 0 && killerUpdate != nil {
 					player := killerUpdate.Player
 					rt.ObserverUpdate(player, player)
 				}
 			} else {
 				rt.AddScore(killer, 1)
-				rt.ReportLesson(killer)
+				rt.ReportPlayerScore(killer)
 				if rt.ObserverMode() != 0 && killerUpdate != nil && victimUpdate != nil {
 					// Both 0054D8B7 and 0054D8F1 read victim's Player first.
 					second := victimUpdate.Player
@@ -59,8 +59,8 @@ func PlayerHandleElimDeath54D7A0(victim, killer *Object, rt PlayerUpdateScoreRun
 	}
 
 	rt.IncrementElimDeath(victim)
-	rt.ReportLesson(victim)
+	rt.ReportPlayerScore(victim)
 	if victimTeam != nil {
-		rt.TeamChangeLessons(victimTeam, int32(uint32(victimTeam.Lessons)+1))
+		rt.SetTeamScore(victimTeam, int32(uint32(victimTeam.Score)+1))
 	}
 }

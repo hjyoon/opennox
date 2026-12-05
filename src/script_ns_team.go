@@ -37,11 +37,11 @@ func (t nsTeam) Players() []ns.Player {
 }
 
 func (t nsTeam) GetScore() int {
-	return int(t.t.Lessons)
+	return int(t.t.Score)
 }
 
 func (t nsTeam) ChangeScore(score int) {
-	t.s.TeamChangeLessons(t.t, score+int(t.t.Lessons))
+	t.s.SetTeamScore_419090(t.t, score+int(t.t.Score))
 }
 
 func (t nsTeam) Color() color.Color {

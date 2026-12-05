@@ -33,7 +33,7 @@ type UnitBuffUpdateHooks4FF620[Object any] struct {
 	DamageClear        func(Object, int32)
 	LoadClassLow       func(Object) uint8
 	IncrementElimDeath func(Object)
-	ReportLesson       func(Object)
+	ReportPlayerScore  func(Object)
 	BuffOff            func(Object, int32) int32
 	StorePower         func(Object, int32, uint8)
 	TestBuff           func(Object, int32) int32
@@ -96,7 +96,7 @@ func UnitBuffUpdate4FF620[Object any](h UnitBuffUpdateHooks4FF620[Object]) {
 			h.Audio(unitBuffUpdateExpireAudio4FF620, unit, 0, 0)
 			if h.LoadClassLow(unit)&unitBuffUpdateObjectClass4FF620 != 0 {
 				h.IncrementElimDeath(unit)
-				h.ReportLesson(unit)
+				h.ReportPlayerScore(unit)
 			}
 		}
 

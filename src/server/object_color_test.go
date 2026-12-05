@@ -31,7 +31,7 @@ func TestPlayerObjectSetColor(t *testing.T) {
 		{"past last material", 6, -1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			player := &Player{NetCodeVal: 123, Lessons: 9}
+			player := &Player{NetCodeVal: 123, Score: 9}
 			player.Info().Colors = PlayerColors{
 				Hair: types.RGB{R: 40}, Skin: types.RGB{R: 64},
 				Mustache: types.RGB{G: 72}, Goatee: types.RGB{G: 80}, Beard: types.RGB{B: 88},

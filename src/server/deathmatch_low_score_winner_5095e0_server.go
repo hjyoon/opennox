@@ -22,7 +22,7 @@ func deathmatchLowScoreWinnerNative5095E0(
 			firstTeam: firstTeam,
 			nextTeam:  nextTeam,
 			loadTeamScore: func(team *Team) int32 {
-				return team.Lessons
+				return team.Score
 			},
 			firstPlayer: firstPlayer,
 			loadUpdate: func(unit *Object) *PlayerUpdateData {

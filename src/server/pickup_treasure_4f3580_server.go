@@ -25,7 +25,7 @@ type pickupTreasureNativeDeps4F3580 struct {
 	nextPlayer         func(*Object) *Object
 	setGameFlags       func(uint32)
 	changeScore        func(*Object, int32)
-	reportLesson       func(*Object)
+	reportPlayerScore  func(*Object)
 	incrementElimDeath func(*Object)
 }
 
@@ -86,12 +86,12 @@ func pickupTreasureNative4F3580(
 				}
 				return 0
 			},
-			firstPlayer:     deps.firstPlayer,
-			nextPlayer:      deps.nextPlayer,
-			setGameFlags:    deps.setGameFlags,
-			changeScore:     deps.changeScore,
-			reportLesson:    deps.reportLesson,
-			incrementDeaths: deps.incrementElimDeath,
+			firstPlayer:       deps.firstPlayer,
+			nextPlayer:        deps.nextPlayer,
+			setGameFlags:      deps.setGameFlags,
+			changeScore:       deps.changeScore,
+			reportPlayerScore: deps.reportPlayerScore,
+			incrementDeaths:   deps.incrementElimDeath,
 		},
 	)
 }
@@ -124,9 +124,9 @@ func pickupTreasureServerDeps4F3580(
 			noxflags.SetGame(noxflags.GameFlag(flags))
 		},
 		changeScore: func(owner *Object, value int32) {
-			owner.changeScore(int(value))
+			owner.addPlayerScore_4D8E90(int(value))
 		},
-		reportLesson:       s.ReportPlayerScore_4D8EF0,
+		reportPlayerScore:  s.ReportPlayerScore_4D8EF0,
 		incrementElimDeath: runtime.IncrementElimDeath,
 	}
 }

@@ -359,18 +359,18 @@ func (sc *e2eScenario) ApproachFlagballGoal(name string) {
 		}
 		sc.objective.goal = goal
 		sc.objective.team = team
-		sc.objective.playerScore = player.Lessons
-		sc.objective.teamScore = team.Lessons
+		sc.objective.playerScore = player.Score
+		sc.objective.teamScore = team.Score
 		asObjectS(player.PlayerUnit).SetPos(goal.PosVec)
-		e2eLog.Printf("FLAGBALL GOAL APPROACH: goal=%p goal_team=%d carrier_team=%d player_score=%d team_score=%d pos=%v frame=%d", goal, goal.TeamVal.ID, team.ID(), player.Lessons, team.Lessons, goal.PosVec, noxServer.Frame())
+		e2eLog.Printf("FLAGBALL GOAL APPROACH: goal=%p goal_team=%d carrier_team=%d player_score=%d team_score=%d pos=%v frame=%d", goal, goal.TeamVal.ID, team.ID(), player.Score, team.Score, goal.PosVec, noxServer.Frame())
 	})
 }
 
 func (sc *e2eScenario) AssertFlagballScored(name string) {
 	sc.addWhen(0, name, 120, func() bool {
 		player := noxServer.Players.Host()
-		return player != nil && sc.objective.team != nil && player.Lessons == sc.objective.playerScore+1 &&
-			sc.objective.team.Lessons == sc.objective.teamScore+1
+		return player != nil && sc.objective.team != nil && player.Score == sc.objective.playerScore+1 &&
+			sc.objective.team.Score == sc.objective.teamScore+1
 	}, func() {
 		ball := sc.objective.ball
 		update := (*server.GameBallUpdateData4EA800)(ball.UpdateData)
@@ -388,7 +388,7 @@ func (sc *e2eScenario) AssertFlagballScored(name string) {
 			e2eError(fmt.Errorf("scored FlagBall did not respawn: ball=%p owner=%p carrier=%p start=%t flags=%v pos=%v velocity=%v", ball, ball.ObjOwner, update.LastCarrier, atStart, ball.Flags(), ball.PosVec, ball.VelVec))
 			return
 		}
-		e2eLog.Printf("FLAGBALL SCORED: ball=%p goal=%p player_score=%d team_score=%d owner=%p carrier=%p pos=%v frame=%d", ball, sc.objective.goal, noxServer.Players.Host().Lessons, sc.objective.team.Lessons, ball.ObjOwner, update.LastCarrier, ball.PosVec, noxServer.Frame())
+		e2eLog.Printf("FLAGBALL SCORED: ball=%p goal=%p player_score=%d team_score=%d owner=%p carrier=%p pos=%v frame=%d", ball, sc.objective.goal, noxServer.Players.Host().Score, sc.objective.team.Score, ball.ObjOwner, update.LastCarrier, ball.PosVec, noxServer.Frame())
 	})
 }
 

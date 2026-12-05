@@ -28,7 +28,7 @@ import (
 const (
 	NewPlayerNetCodeOffset       = 0x01 // 004DDAA6
 	NewPlayerInfoOffset          = 0x03 // 004DDB25
-	NewPlayerLessonsOffset       = 0x64 // 004DDAB1
+	NewPlayerScoreOffset         = 0x64 // 004DDAB1
 	NewPlayerDeathCountOffset    = 0x66 // 004DDABC
 	NewPlayerArmorMaskOffset     = 0x68 // 004DDAC2
 	NewPlayerWeaponMaskOffset    = 0x6C // 004DDAC8
@@ -44,14 +44,14 @@ const (
 // GAME.EXE 004DDAF7 (PE32 file offset 0xDDAF7) selects the advertised status bits.
 const newPlayerAdvertisedStatusMask_4DDAF7 = 0x423
 
-var _ = [1]struct{}{}[NewPlayerLessonsOffset-NewPlayerInfoOffset-PlayerInfoWireSize]
+var _ = [1]struct{}{}[NewPlayerScoreOffset-NewPlayerInfoOffset-PlayerInfoWireSize]
 
 // EncodeNewPlayerPacket writes the announcement and its NUL-terminated WOL
 // login name. The supplied buffer length limits the name copy.
 func (p *Player) EncodeNewPlayerPacket(packet []byte) {
 	packet[0] = byte(netmsg.MSG_NEW_PLAYER)
 	binary.LittleEndian.PutUint16(packet[NewPlayerNetCodeOffset:], uint16(p.NetCode()))
-	binary.LittleEndian.PutUint16(packet[NewPlayerLessonsOffset:], uint16(p.Lessons))
+	binary.LittleEndian.PutUint16(packet[NewPlayerScoreOffset:], uint16(p.Score))
 	binary.LittleEndian.PutUint16(packet[NewPlayerDeathCountOffset:], uint16(p.DeathCount))
 	binary.LittleEndian.PutUint32(packet[NewPlayerArmorMaskOffset:], p.ArmorEquip)
 	binary.LittleEndian.PutUint32(packet[NewPlayerWeaponMaskOffset:], p.WeaponEquip)
@@ -63,7 +63,7 @@ func (p *Player) EncodeNewPlayerPacket(packet []byte) {
 		packet[NewPlayerJoinReadyOffset] = 1
 	}
 	alloc.StrCopyZero(packet[NewPlayerWOLLoginOffset:], p.WOLLoginName())
-	if err := p.Info().MarshalBinaryTo(packet[NewPlayerInfoOffset:NewPlayerLessonsOffset]); err != nil {
+	if err := p.Info().MarshalBinaryTo(packet[NewPlayerInfoOffset:NewPlayerScoreOffset]); err != nil {
 		panic(err)
 	}
 }
@@ -442,13 +442,9 @@ func (s *Server) NetTeamRemove(tm *Team) {
 	s.QueueSequencedImportantPacket_4E5390(ImportantExcludeRecipient|HostPlayerIndex, buf[:6], nil, 1)
 }
 
-func (s *Server) NetTeamChangeLessons(tm *Team, val int) {
-	var buf [10]byte
-	buf[0] = byte(netmsg.MSG_TEAM_MSG)
-	buf[1] = 0x8
-	binary.LittleEndian.PutUint32(buf[2:], uint32(tm.ID()))
-	binary.LittleEndian.PutUint32(buf[6:], uint32(val))
-	s.QueueSequencedImportantPacket_4E5390(ImportantExcludeRecipient|HostPlayerIndex, buf[:10], nil, 1)
+func (s *Server) sendTeamScore_419090(team *Team, score int32) {
+	packet := EncodeTeamScoreReport_419090(team.ID(), score)
+	s.QueueSequencedImportantPacket_4E5390(ImportantExcludeRecipient|HostPlayerIndex, packet[:], nil, 1)
 }
 
 func (s *Server) SendTeamPacket(op byte) int {
@@ -540,14 +536,11 @@ func (s *Server) ReportSpellFlash_4D9630(recipient int, spellID spell.ID, flashC
 	return s.QueueUnsequencedImportantPacket_4E5420(recipient, buf[:], nil, 1) != 0
 }
 
+// ReportPlayerScore_4D8EF0 publishes a player's score and deaths as a sequenced report.
 func (s *Server) ReportPlayerScore_4D8EF0(unit *Object) {
-	var packet [11]byte
-	packet[0] = byte(netmsg.MSG_REPORT_LESSON)
 	player := unit.ControllingPlayer()
-	binary.LittleEndian.PutUint16(packet[1:], uint16(unit.NetCode))
-	binary.LittleEndian.PutUint32(packet[3:], uint32(player.Lessons))
-	binary.LittleEndian.PutUint32(packet[7:], uint32(player.DeathCount))
-	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, packet[:11], nil, 1)
+	packet := EncodePlayerScoreReport_4D8EF0(uint16(unit.NetCode), player.Score, player.DeathCount)
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netScriptMessageKill_4D9760(u *Object) {

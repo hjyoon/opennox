@@ -1203,9 +1203,9 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		asObjectS(playerUnit).SetPos(spawn)
 		if !noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			player := playerUnit.ControllingPlayer()
-			player.Lessons = 0
+			player.Score = 0
 			player.DeathCount = 0
-			player.ScoreReportFrame = s.Frame()
+			player.LastScoreReportFrame = s.Frame()
 			s.ReportPlayerScore_4D8EF0(playerUnit)
 		}
 	}

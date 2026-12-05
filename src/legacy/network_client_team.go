@@ -16,29 +16,26 @@ const (
 	teamMessageClearMembers = 5  // 004931E9
 	teamMessageRemoveTeam   = 6  // 00493213
 	teamMessageRemoveAll    = 7  // 0049325C
-	teamMessageSetScore     = 8  // 0049327C
-	teamMessageResetScores  = 9  // 004932B2
 	teamMessageMemberHealth = 12 // 004932C8
 
 	teamRemoveMemberNetCodeOffset = 0x02 // 00493127
 	teamRenameNameOffset          = 0x06 // 004931D4
-	teamScoreOffset               = 0x06 // 0049329D
 	teamHealthNetCodeOffset       = 0x02 // 004932D3
 	teamHealthPercentOffset       = 0x04 // 004932E4
 )
 
 var clientTeamMessageSizes = [...]uint8{
-	teamMessageDescribe:     teamDescriptorHeaderSize,
-	teamMessageAddMember:    teamMemberPacketSize,
-	teamMessageRemoveMember: 6,
-	teamMessageMoveMember:   10,
-	teamMessageRename:       46,
-	teamMessageClearMembers: 6,
-	teamMessageRemoveTeam:   6,
-	teamMessageRemoveAll:    2,
-	teamMessageSetScore:     10,
-	teamMessageResetScores:  2,
-	teamMessageMemberHealth: 5,
+	teamMessageDescribe:            teamDescriptorHeaderSize,
+	teamMessageAddMember:           teamMemberPacketSize,
+	teamMessageRemoveMember:        6,
+	teamMessageMoveMember:          10,
+	teamMessageRename:              46,
+	teamMessageClearMembers:        6,
+	teamMessageRemoveTeam:          6,
+	teamMessageRemoveAll:           2,
+	server.TeamScoreSetOperation:   server.TeamScoreReportSize,
+	server.TeamScoreResetOperation: 2,
+	teamMessageMemberHealth:        5,
 }
 
 func clientTeamByPacketID(packet []byte) *server.Team {
@@ -66,7 +63,7 @@ func receiveTeamDescriptor_492F51(packet []byte) {
 	}
 	team.SetNameUTF16(&name[0], 0)
 	team.SetPrivateTeamID(binary.LittleEndian.Uint32(packet[teamDescriptorPrivateTeamIDOffset:]))
-	setTeamLessons(team, int32(binary.LittleEndian.Uint32(packet[teamDescriptorLessonsOffset:])))
+	applyTeamScore_419090(team, int32(binary.LittleEndian.Uint32(packet[teamDescriptorScoreOffset:])))
 	team.SetDefaultIndex(colorIndex)
 	addServerRosterTeam_457230(&name[0])
 	if packet[teamDescriptorJoinFlagsOffset]&teamDescriptorAutoJoinFlag == 0 {
@@ -120,8 +117,9 @@ func clientTeamUpdatePacket(operation byte, data []byte) {
 		name := *(*[22]uint16)(unsafe.Pointer(team.NameUTF16()))
 		GetServer().TeamRemove(team, false)
 		removeServerRosterTeam_456EA0(&name[0])
-	case teamMessageSetScore:
-		setTeamLessons(team, int32(binary.LittleEndian.Uint32(data[teamScoreOffset:])))
+	case server.TeamScoreSetOperation:
+		score := int32(binary.LittleEndian.Uint32(data[server.TeamScoreReportOffset:])) // GAME.EXE 0049329D.
+		applyTeamScore_419090(team, score)
 	}
 }
 
@@ -163,12 +161,12 @@ func receiveTeamMessage_492F3C(data []byte) int {
 				colorServerRosterPlayer_4571A0(memberNetCode, uint32(team.IDVal))
 			}
 		}
-	case teamMessageRename, teamMessageClearMembers, teamMessageRemoveTeam, teamMessageSetScore:
+	case teamMessageRename, teamMessageClearMembers, teamMessageRemoveTeam, server.TeamScoreSetOperation:
 		clientTeamUpdatePacket(operation, data)
 	case teamMessageRemoveAll:
 		GetServer().TeamsRemoveActive(false)
 		resetServerRosterTeams_456FA0()
-	case teamMessageResetScores:
+	case server.TeamScoreResetOperation:
 		GetServer().ResetTeamScores_417D00()
 	case teamMessageMemberHealth:
 		memberNetCode := binary.LittleEndian.Uint16(data[teamHealthNetCodeOffset:])

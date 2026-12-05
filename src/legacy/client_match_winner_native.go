@@ -6,7 +6,7 @@ package legacy
 import "C"
 
 //export sub_4947E0
-func sub_4947E0(winner *nox_playerInfo) { applyPlayerMatchWinner(asPlayerS(winner)) }
+func sub_4947E0(winner *nox_playerInfo) { applyPlayerRoundResult_4947E0(asPlayerS(winner)) }
 
 //export sub_4948B0
-func sub_4948B0(winner *nox_team_t) { applyTeamMatchWinner(asTeam(winner)) }
+func sub_4948B0(winner *nox_team_t) { applyTeamRoundResult_4948B0(asTeam(winner)) }

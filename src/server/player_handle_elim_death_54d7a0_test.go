@@ -38,7 +38,7 @@ func elimScoreRun54D7A0(parameters []uint32) elimScoreSnapshot54D7A0 {
 		if parameters[5] != 0 {
 			score = math.MaxInt32
 		}
-		players[i] = &Player{Lessons: int32(score ^ uint32(i*0x10203)), DeathCount: 0x81234560 + uint32(i)}
+		players[i] = &Player{Score: int32(score ^ uint32(i*0x10203)), DeathCount: 0x81234560 + uint32(i)}
 		updates[i] = &PlayerUpdateData{Player: players[i]}
 	}
 	players[0].DeathCount = math.MaxUint32
@@ -49,9 +49,9 @@ func elimScoreRun54D7A0(parameters []uint32) elimScoreSnapshot54D7A0 {
 	units[1].TeamVal.ID = TeamID(parameters[2])
 	units[1].ObjClass = object.Class(parameters[3])
 	units[2].ObjClass = 0x80000002
-	teams[1].Lessons, teams[2].Lessons = -1, math.MaxInt32
+	teams[1].Score, teams[2].Score = -1, math.MaxInt32
 	if parameters[5] != 0 {
-		teams[1].Lessons, teams[2].Lessons = math.MaxInt32, 0
+		teams[1].Score, teams[2].Score = math.MaxInt32, 0
 	}
 	switch parameters[7] {
 	case 1:
@@ -93,7 +93,7 @@ func elimScoreRun54D7A0(parameters []uint32) elimScoreSnapshot54D7A0 {
 			units[i].TeamVal.ID = (units[i].TeamVal.ID + 1) % 3
 		}
 		units[1].ObjClass ^= 6
-		mode, teams[1].Lessons, teams[2].Lessons = 0x80000000, math.MinInt32, -1
+		mode, teams[1].Score, teams[2].Score = 0x80000000, math.MinInt32, -1
 	}
 	rt := PlayerUpdateScoreRuntime54D980{
 		HasTeam: func(team *ObjectTeam) bool {
@@ -121,9 +121,9 @@ func elimScoreRun54D7A0(parameters []uint32) elimScoreSnapshot54D7A0 {
 			event([]uint32{4, unitID(unit), value})
 			PlayerScoreSubtract4D8EC0(unit, value)
 		},
-		ReportLesson: func(unit *Object) {
+		ReportPlayerScore: func(unit *Object) {
 			player := (*PlayerUpdateData)(unit.UpdateData).Player
-			event([]uint32{5, unitID(unit), uint32(player.Lessons), player.DeathCount})
+			event([]uint32{5, unitID(unit), uint32(player.Score), player.DeathCount})
 		},
 		IncrementElimDeath: func(unit *Object) {
 			event([]uint32{6, unitID(unit)})
@@ -131,11 +131,11 @@ func elimScoreRun54D7A0(parameters []uint32) elimScoreSnapshot54D7A0 {
 				(*PlayerUpdateData)(unit.UpdateData).Player.DeathCount++
 			}
 		},
-		TeamChangeLessons: func(team *Team, value int32) {
+		SetTeamScore: func(team *Team, value int32) {
 			for i, current := range teams {
 				if team == current {
 					event([]uint32{7, uint32(i), uint32(value)})
-					team.Lessons = value
+					team.Score = value
 					return
 				}
 			}
@@ -181,9 +181,9 @@ func elimScoreRun54D7A0(parameters []uint32) elimScoreSnapshot54D7A0 {
 	}
 	for i := range updates {
 		snapshot.Updates[i] = playerID(updates[i].Player)
-		snapshot.Players[i] = [2]uint32{uint32(players[i].Lessons), players[i].DeathCount}
+		snapshot.Players[i] = [2]uint32{uint32(players[i].Score), players[i].DeathCount}
 	}
-	snapshot.Teams = [2]uint32{uint32(teams[1].Lessons), uint32(teams[2].Lessons)}
+	snapshot.Teams = [2]uint32{uint32(teams[1].Score), uint32(teams[2].Score)}
 	snapshot.Mode = mode
 	return snapshot
 }

@@ -55,16 +55,3 @@ func pointerChainLookup510DE0(owner *server.Object, code uint32) *server.Object 
 	}
 	return nil
 }
-
-func pointerChainLessons(owner *server.Object, delta int32, subtract bool) unsafe.Pointer {
-	if owner.ObjClass&4 == 0 {
-		return unsafe.Pointer(owner)
-	}
-	player := (*server.PlayerUpdateData)(owner.UpdateData).Player
-	if subtract {
-		player.Lessons -= delta
-	} else {
-		player.Lessons += delta
-	}
-	return unsafe.Pointer(player)
-}

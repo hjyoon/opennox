@@ -27,17 +27,17 @@ type pickupTreasureHooks4F3580[O comparable, U, P any, T comparable] struct {
 	storeMax     func(P, uint32)
 	report       func(O)
 
-	hasTeam         func(O) int32
-	loadObjectTeam  func(O) uint8
-	findTeam        func(uint8) T
-	loadTeamID      func(T) uint8
-	teamContains    func(O, uint8) int32
-	firstPlayer     func() O
-	nextPlayer      func(O) O
-	setGameFlags    func(uint32)
-	changeScore     func(O, int32)
-	reportLesson    func(O)
-	incrementDeaths func(O)
+	hasTeam           func(O) int32
+	loadObjectTeam    func(O) uint8
+	findTeam          func(uint8) T
+	loadTeamID        func(T) uint8
+	teamContains      func(O, uint8) int32
+	firstPlayer       func() O
+	nextPlayer        func(O) O
+	setGameFlags      func(uint32)
+	changeScore       func(O, int32)
+	reportPlayerScore func(O)
+	incrementDeaths   func(O)
 }
 
 // pickupTreasure4F3580 preserves GAME.EXE 004F3580. DefaultPickup receives all
@@ -79,12 +79,12 @@ func pickupTreasure4F3580[O comparable, U, P any, T comparable](
 		if hooks.loadCount(player) == maximum {
 			hooks.setGameFlags(pickupTreasureCompleteFlag4F3580)
 			hooks.changeScore(owner, 1)
-			hooks.reportLesson(owner)
+			hooks.reportPlayerScore(owner)
 			var nilObject O
 			for current := hooks.firstPlayer(); current != nilObject; current = hooks.nextPlayer(current) {
 				if current != owner {
 					hooks.incrementDeaths(current)
-					hooks.reportLesson(current)
+					hooks.reportPlayerScore(current)
 				}
 			}
 		}

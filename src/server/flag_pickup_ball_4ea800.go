@@ -38,7 +38,7 @@ type flagBallGoalHooks4EA800[O, U, T, P comparable] struct {
 	loadTeamIDValue       func(T) uint8
 	gameData              func(uint32) uint16
 	changeScore           func(O, int32)
-	reportLesson          func(O)
+	reportPlayerScore     func(O)
 	loadTeamScore         func(T) int32
 	changeTeamScore       func(T, int32)
 	observerMode          func() uint32
@@ -148,7 +148,7 @@ func awardFlagBallGoal_4EA874[O, U, T, P comparable](
 
 	scoreLimit := int32(hooks.gameData(flagPickupBallScoreMode4EA800))
 	hooks.changeScore(lastCarrier, flagPickupBallScoreDelta4EA800)
-	hooks.reportLesson(lastCarrier)
+	hooks.reportPlayerScore(lastCarrier)
 	teamScore := hooks.loadTeamScore(scoringTeam)
 	hooks.changeTeamScore(scoringTeam, teamScore+flagPickupBallScoreDelta4EA800)
 	if hooks.observerMode() != 0 {

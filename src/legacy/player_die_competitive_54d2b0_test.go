@@ -204,8 +204,8 @@ func TestPlayerDieCompetitive54D2B0ProductionCEntry(t *testing.T) {
 			if i == 0 {
 				wantDeaths = item.wantDeaths
 			}
-			if p.Lessons != item.wantLessons[i] || p.DeathCount != wantDeaths {
-				t.Fatalf("%s player %d lessons/deaths=%d/%x want=%d/%x", item.name, i, p.Lessons, p.DeathCount, item.wantLessons[i], wantDeaths)
+			if p.Score != item.wantLessons[i] || p.DeathCount != wantDeaths {
+				t.Fatalf("%s player %d lessons/deaths=%d/%x want=%d/%x", item.name, i, p.Score, p.DeathCount, item.wantLessons[i], wantDeaths)
 			}
 		}
 		for _, unit := range bridge.deaths {

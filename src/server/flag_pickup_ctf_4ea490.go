@@ -14,51 +14,51 @@ const (
 )
 
 type flagPickupCTFHooks4EA490[O, U, T, P comparable] struct {
-	loadUpdate       func(O) U
-	flagIndex        func(O) uint32
-	loadTeamID       func(O) uint8
-	teamsSame        func(O, O) int32
-	loadPosX         func(O) float32
-	loadPosY         func(O) float32
-	loadHomeX        func(U) float32
-	loadHomeY        func(U) float32
-	moveHome         func(O, U)
-	loadNetCode      func(O) uint32
-	informReturn     func(uint32)
-	informFlag       func(uint32, uint32, uint32)
-	storeFlagState   func(U, uint32)
-	flagStatus       func(uint8, uint8, uint8, uint16) int32
-	firstInventory   func(O) O
-	nextInventory    func(O) O
-	loadClass        func(O) uint32
-	gameData         func(uint32) uint16
-	changeScore      func(O, int32)
-	reportLesson     func(O)
-	hasTeam          func(O) int32
-	teamByID         func(uint8) T
-	loadTeamScore    func(T) int32
-	changeTeamScore  func(T, int32)
-	observerMode     func() uint32
-	playerFromUpdate func(U) P
-	observerUpdate   func(P, P)
-	detachInventory  func(O, O)
-	createAt         func(O, O, float32, float32)
-	raise            func(O, float32)
-	markMinimap      func(O, uint32)
-	firstTeam        func() T
-	nextTeam         func(T) T
-	setGameFlags     func(uint32)
-	flagWinner       func(T, uint32)
-	inventoryHolder  func(O) O
-	teamEligible     func(T) int32
-	forceDrop        func(O, O)
-	finalizeDelete   func(O)
-	inventoryPut     func(O, O, int32)
-	markPlayerPickup func(U, uint32)
-	reportObject     func(uint32, O)
-	unmarkMinimap    func(O, uint32)
-	purgeBuffs       func(O)
-	priorityMessage  func(O, string, uint32)
+	loadUpdate        func(O) U
+	flagIndex         func(O) uint32
+	loadTeamID        func(O) uint8
+	teamsSame         func(O, O) int32
+	loadPosX          func(O) float32
+	loadPosY          func(O) float32
+	loadHomeX         func(U) float32
+	loadHomeY         func(U) float32
+	moveHome          func(O, U)
+	loadNetCode       func(O) uint32
+	informReturn      func(uint32)
+	informFlag        func(uint32, uint32, uint32)
+	storeFlagState    func(U, uint32)
+	flagStatus        func(uint8, uint8, uint8, uint16) int32
+	firstInventory    func(O) O
+	nextInventory     func(O) O
+	loadClass         func(O) uint32
+	gameData          func(uint32) uint16
+	changeScore       func(O, int32)
+	reportPlayerScore func(O)
+	hasTeam           func(O) int32
+	teamByID          func(uint8) T
+	loadTeamScore     func(T) int32
+	changeTeamScore   func(T, int32)
+	observerMode      func() uint32
+	playerFromUpdate  func(U) P
+	observerUpdate    func(P, P)
+	detachInventory   func(O, O)
+	createAt          func(O, O, float32, float32)
+	raise             func(O, float32)
+	markMinimap       func(O, uint32)
+	firstTeam         func() T
+	nextTeam          func(T) T
+	setGameFlags      func(uint32)
+	flagWinner        func(T, uint32)
+	inventoryHolder   func(O) O
+	teamEligible      func(T) int32
+	forceDrop         func(O, O)
+	finalizeDelete    func(O)
+	inventoryPut      func(O, O, int32)
+	markPlayerPickup  func(U, uint32)
+	reportObject      func(uint32, O)
+	unmarkMinimap     func(O, uint32)
+	purgeBuffs        func(O)
+	priorityMessage   func(O, string, uint32)
 }
 
 // flagPickupCTFOutsideHome4EA490 matches the two x87 FABS/FCOMP gates. A
@@ -122,7 +122,7 @@ func flagPickupCTFSameTeam4EA490[O, U, T, P comparable](
 		itemIndex := hooks.flagIndex(item)
 		itemTeamID := hooks.loadTeamID(item)
 		hooks.changeScore(target, flagPickupCTFScoreDelta4EA490)
-		hooks.reportLesson(target)
+		hooks.reportPlayerScore(target)
 		if hooks.hasTeam(target) != 0 {
 			teamID := hooks.loadTeamID(target)
 			team := hooks.teamByID(teamID)

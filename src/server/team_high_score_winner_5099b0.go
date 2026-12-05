@@ -13,7 +13,7 @@ type teamHighScoreWinnerHooks5099B0[T comparable] struct {
 }
 
 // GAME.EXE 005099B0 (PE32 file offset 0x1099B0) compares signed team scores.
-// Team Lessons are
+// Team Score are
 // signed dwords, -1 is the initial threshold, equal leaders produce a nil
 // winner, and the mode test occurs only after game flag 8 is set.
 func teamHighScoreWinner5099B0[T comparable](hooks teamHighScoreWinnerHooks5099B0[T]) int32 {

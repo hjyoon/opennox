@@ -55,33 +55,33 @@ func TestFlagPickupCTFFlagIndex4ECBD0GatesClassAndNilMaterial(t *testing.T) {
 
 func defaultFlagPickupCTFNativeDeps4EA490() flagPickupCTFNativeDeps4EA490 {
 	return flagPickupCTFNativeDeps4EA490{
-		flagIndex:       func(*Object) uint32 { return 0 },
-		gameData:        func(uint32) uint16 { return 0 },
-		moveHome:        func(*Object, *FlagUpdateData4EA490) {},
-		informReturn:    func(uint32) {},
-		informFlag:      func(uint32, uint32, uint32) {},
-		flagStatus:      func(uint8, uint8, uint8, uint16) int32 { return 0 },
-		reportLesson:    func(*Object) {},
-		teamByID:        func(uint8) *Team { return nil },
-		changeTeamScore: func(*Team, int32) {},
-		observerMode:    func() uint32 { return 0 },
-		observerUpdate:  func(*Player, *Player) {},
-		detachInventory: func(*Object, *Object) {},
-		createAt:        func(*Object, *Object, types.Pointf) {},
-		raise:           func(*Object, float32) {},
-		markMinimap:     func(*Object, uint32) {},
-		firstTeam:       func() *Team { return nil },
-		nextTeam:        func(*Team) *Team { return nil },
-		setGameFlags:    func(uint32) {},
-		flagWinner:      func(*Team, uint32) {},
-		teamEligible:    func(*Team) int32 { return 0 },
-		forceDrop:       func(*Object, *Object) {},
-		finalizeDelete:  func(*Object) {},
-		inventoryPut:    func(*Object, *Object, int32) {},
-		reportObject:    func(uint32, *Object) {},
-		unmarkMinimap:   func(*Object, uint32) {},
-		purgeBuffs:      func(*Object) {},
-		priorityMessage: func(*Object, string, uint32) {},
+		flagIndex:         func(*Object) uint32 { return 0 },
+		gameData:          func(uint32) uint16 { return 0 },
+		moveHome:          func(*Object, *FlagUpdateData4EA490) {},
+		informReturn:      func(uint32) {},
+		informFlag:        func(uint32, uint32, uint32) {},
+		flagStatus:        func(uint8, uint8, uint8, uint16) int32 { return 0 },
+		reportPlayerScore: func(*Object) {},
+		teamByID:          func(uint8) *Team { return nil },
+		changeTeamScore:   func(*Team, int32) {},
+		observerMode:      func() uint32 { return 0 },
+		observerUpdate:    func(*Player, *Player) {},
+		detachInventory:   func(*Object, *Object) {},
+		createAt:          func(*Object, *Object, types.Pointf) {},
+		raise:             func(*Object, float32) {},
+		markMinimap:       func(*Object, uint32) {},
+		firstTeam:         func() *Team { return nil },
+		nextTeam:          func(*Team) *Team { return nil },
+		setGameFlags:      func(uint32) {},
+		flagWinner:        func(*Team, uint32) {},
+		teamEligible:      func(*Team) int32 { return 0 },
+		forceDrop:         func(*Object, *Object) {},
+		finalizeDelete:    func(*Object) {},
+		inventoryPut:      func(*Object, *Object, int32) {},
+		reportObject:      func(uint32, *Object) {},
+		unmarkMinimap:     func(*Object, uint32) {},
+		purgeBuffs:        func(*Object) {},
+		priorityMessage:   func(*Object, string, uint32) {},
 	}
 }
 
@@ -127,8 +127,8 @@ func TestFlagPickupCTF4EA490NativeLayout(t *testing.T) {
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantObjectFirst},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantPlayerUpdatePlayer},
 		{"Player.WeaponEquip", unsafe.Offsetof(Player{}.WeaponEquip), 4},
-		{"Player.Lessons", unsafe.Offsetof(Player{}.Lessons), wantPlayerLessons},
-		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), wantTeamLessons},
+		{"Player.Score", unsafe.Offsetof(Player{}.Score), wantPlayerLessons},
+		{"Team.Score", unsafe.Offsetof(Team{}.Score), wantTeamLessons},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), wantTeamID},
 	}
 	for _, check := range checks {
@@ -185,7 +185,7 @@ func TestFlagPickupCTFNative4EA490ReturnHomeUsesTypedUpdate(t *testing.T) {
 func TestFlagPickupCTFNative4EA490ScoresThroughNamedFields(t *testing.T) {
 	sourceUpdate := &FlagUpdateData4EA490{Home: types.Pointf{X: 10, Y: 20}}
 	itemUpdate := &FlagUpdateData4EA490{Home: types.Pointf{X: 30, Y: 40}, State: 7}
-	player := &Player{Lessons: 41}
+	player := &Player{Score: 41}
 	targetUpdate := &PlayerUpdateData{Player: player}
 	item := &Object{
 		ObjClass:   object.ClassFlag,
@@ -204,7 +204,7 @@ func TestFlagPickupCTFNative4EA490ScoresThroughNamedFields(t *testing.T) {
 		InvFirstItem: item,
 		UpdateData:   unsafe.Pointer(targetUpdate),
 	}
-	team := &Team{Lessons: 5}
+	team := &Team{Score: 5}
 	deps := defaultFlagPickupCTFNativeDeps4EA490()
 	deps.flagIndex = func(obj *Object) uint32 {
 		if obj == item {
@@ -246,8 +246,8 @@ func TestFlagPickupCTFNative4EA490ScoresThroughNamedFields(t *testing.T) {
 		}
 	}
 	flagPickupCTFNative4EA490(source, target, nil, deps)
-	if player.Lessons != 42 {
-		t.Fatalf("player lessons = %d", player.Lessons)
+	if player.Score != 42 {
+		t.Fatalf("player lessons = %d", player.Score)
 	}
 	if itemUpdate.State != 0 {
 		t.Fatalf("item state = %d", itemUpdate.State)

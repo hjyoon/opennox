@@ -53,12 +53,12 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 	var players []*server.Player
 	for i, entry := range input {
 		player := world.Players.NewRaw(101 + i)
-		player.Lessons, player.DeathCount, player.WOLLadderRankWord, player.StatusFlags = entry.lessons, entry.deaths, entry.ladder, entry.status
+		player.Score, player.DeathCount, player.WOLLadderRankWord, player.StatusFlags = entry.lessons, entry.deaths, entry.ladder, entry.status
 		player.SetName("Håna")
 		players = append(players, player)
 	}
 	alpha, beta := world.Teams.Create(5), world.Teams.Create(7)
-	alpha.Lessons, beta.Lessons = 10, -2
+	alpha.Score, beta.Score = 10, -2
 	alpha.SetNameAndMode_418800("Alpha", 0)
 	beta.SetNameAndMode_418800("Beta", 0)
 
@@ -90,8 +90,8 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 			}
 			for i, player := range players {
 				entry := input[i]
-				if player.Lessons != entry.lessons || player.DeathCount != entry.deaths || player.WOLLadderRankWord != entry.ladder {
-					t.Fatalf("player %d scores changed to %d/%d/%d", i, player.Lessons, player.DeathCount, player.WOLLadderRankWord)
+				if player.Score != entry.lessons || player.DeathCount != entry.deaths || player.WOLLadderRankWord != entry.ladder {
+					t.Fatalf("player %d scores changed to %d/%d/%d", i, player.Score, player.DeathCount, player.WOLLadderRankWord)
 				}
 			}
 		})
@@ -107,9 +107,9 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 		}
 		for i, team := range []*server.Team{first, second} {
 			row := clientRankTeamAt(byte(i))
-			if row.ID != uint32(team.ID()) || row.Score != team.Lessons ||
+			if row.ID != uint32(team.ID()) || row.Score != team.Score ||
 				row.Color != byte(team.ColorInd) || alloc.GoString16S(row.Name[:]) != team.Name() {
-				t.Fatalf("team row %d = %+v, want %s and score %d", i, *row, team.Name(), team.Lessons)
+				t.Fatalf("team row %d = %+v, want %s and score %d", i, *row, team.Name(), team.Score)
 			}
 		}
 	}

@@ -11,27 +11,29 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func clientScorePlayer(data []byte) *server.Player {
-	code := binary.LittleEndian.Uint16(data[1:3]) & 0x7fff
-	return lookupPlayerByNetCode417040(uint32(code))
+func lookupScoreReportPlayer(encodedNetCode uint16) *server.Player {
+	// GAME.EXE 00578B34 clears the static-object bit before the player lookup.
+	return lookupPlayerByNetCode417040(uint32(encodedNetCode & 0x7fff))
 }
 
-func clientScoreLesson(data []byte) {
+// GAME.EXE 004909DF (PE32 file offset 0x909DF) receives the score and death count.
+func receivePlayerScoreReport_4909DF(packet []byte) {
 	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
 	if !Nox_client_isConnected() {
 		return
 	}
-	player := clientScorePlayer(data)
+	playerNetCode := binary.LittleEndian.Uint16(packet[server.PlayerScoreReportNetCodeOffset:])
+	player := lookupScoreReportPlayer(playerNetCode)
 	if player == nil {
 		return
 	}
-	deaths := binary.LittleEndian.Uint32(data[7:11])
+	deathCount := binary.LittleEndian.Uint32(packet[server.PlayerScoreReportDeathCountOffset:])
 	if !noxflags.HasGame(noxflags.GameHost) {
-		player.Lessons = int32(binary.LittleEndian.Uint32(data[3:7]))
-		player.DeathCount = deaths
-		player.ScoreReportFrame = gameFrame()
+		player.Score = int32(binary.LittleEndian.Uint32(packet[server.PlayerScoreReportScoreOffset:]))
+		player.DeathCount = deathCount
+		player.LastScoreReportFrame = gameFrame()
 	}
-	if noxflags.HasGame(noxflags.GameModeElimination) && int32(deaths) >= int32(settings.ScoreLimit) {
+	if noxflags.HasGame(noxflags.GameModeElimination) && int32(deathCount) >= int32(settings.ScoreLimit) {
 		var text [256]uint16
 		clientAppendScoreFormat(text[:], "Eliminated", &player.NameFinal[0])
 		Nox_xxx_clientPlaySoundSpecial_452D80(312, 100)
@@ -39,18 +41,20 @@ func clientScoreLesson(data []byte) {
 	}
 }
 
-func clientScoreTreasure(data []byte) {
+// GAME.EXE 00490CED (PE32 file offset 0x90CED) handles the Scavenger report.
+func receiveScavengerTreasureReport_490CED(packet []byte) {
 	if !Nox_client_isConnected() {
 		return
 	}
-	player := clientScorePlayer(data)
+	playerNetCode := binary.LittleEndian.Uint16(packet[server.TreasureReportNetCodeOffset:])
+	player := lookupScoreReportPlayer(playerNetCode)
 	if player == nil {
 		return
 	}
-	if !noxflags.HasGame(noxflags.GameHost) && gameFrame() > player.TreasureReportFrame {
-		player.TreasureCount = uint32(binary.LittleEndian.Uint16(data[3:5]))
-		player.TreasureGoal = uint32(binary.LittleEndian.Uint16(data[5:7]))
-		player.TreasureReportFrame = gameFrame()
+	if !noxflags.HasGame(noxflags.GameHost) && gameFrame() > player.LastTreasureReportFrame {
+		player.TreasureCount = uint32(binary.LittleEndian.Uint16(packet[server.TreasureReportCountOffset:]))
+		player.TreasureGoal = uint32(binary.LittleEndian.Uint16(packet[server.TreasureReportGoalOffset:]))
+		player.LastTreasureReportFrame = gameFrame()
 	}
 	if player.TreasureCount == player.TreasureGoal-1 {
 		var text [256]uint16
@@ -103,7 +107,7 @@ func clientMatchPlayerText(text []uint16, rawCode uint16, roundEndCause byte) in
 		if player != nil {
 			clientAppendScoreFormat(text, "HL_Victory", &player.NameFinal[0])
 			if roundEndCause == server.MatchWinnerByScore {
-				applyPlayerMatchWinner(player)
+				applyPlayerRoundResult_4947E0(player)
 			}
 		}
 		return 1
@@ -116,7 +120,7 @@ func clientMatchPlayerText(text []uint16, rawCode uint16, roundEndCause byte) in
 		return 1
 	}
 	if roundEndCause == server.MatchWinnerByScore {
-		applyPlayerMatchWinner(player)
+		applyPlayerRoundResult_4947E0(player)
 	}
 	if !self {
 		clientAppendScoreFormat(text, "DM_Loss", &player.NameFinal[0])
@@ -186,7 +190,7 @@ func clientMatchTeamText(op netmsg.Op, text []uint16, team *server.Team, rawCode
 		clientAppendScoreFormat(text, "DM_Loss", &teamText[0])
 	}
 	if roundEndCause == server.MatchWinnerByScore {
-		applyTeamMatchWinner(team)
+		applyTeamRoundResult_4948B0(team)
 	}
 	return int32(bool2int(!member))
 }
@@ -237,9 +241,9 @@ func clientScorePacket(op netmsg.Op, data []byte) int {
 	var size int
 	switch op {
 	case netmsg.MSG_REPORT_LESSON:
-		size = 11
+		size = server.PlayerScoreReportSize
 	case netmsg.MSG_REPORT_TREASURE_COUNT:
-		size = 7
+		size = server.TreasureReportSize
 	case netmsg.MSG_REPORT_FLAG_BALL_WINNER, netmsg.MSG_REPORT_FLAG_WINNER,
 		netmsg.MSG_REPORT_DEATHMATCH_WINNER, netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER:
 		size = server.MatchWinnerReportSize
@@ -251,9 +255,9 @@ func clientScorePacket(op netmsg.Op, data []byte) int {
 	}
 	switch op {
 	case netmsg.MSG_REPORT_LESSON:
-		clientScoreLesson(data)
+		receivePlayerScoreReport_4909DF(data)
 	case netmsg.MSG_REPORT_TREASURE_COUNT:
-		clientScoreTreasure(data)
+		receiveScavengerTreasureReport_490CED(data)
 	default:
 		clientMatchWinnerPacket(op, data)
 	}

@@ -690,13 +690,13 @@ type Player struct {
 	SerialBuf                  [22]byte               // PE32 +0x840. 004DD4A1 selects the serial buffer.
 	serialTerminator           byte                   // PE32 +0x856. Last byte of the 23-byte serial buffer.
 	JoinFlags                  byte                   // PE32 offset 0x857. 004DD4D8 stores the flags after the Quest save bit was used for admission. Bit 0 signals missing solo maps.
-	Lessons                    int32                  // PE32 +0x858. GAME.EXE 004DDAB1 sends the low word and 00491D80 sign-extends it.
-	DeathCount                 uint32                 // PE32 +0x85C. Incremented at 004D8D62 and sent as a word at 004DDABC.
-	ScoreReportFrame           uint32                 // PE32 offset 2144. Frame of the latest score update, stored at 00490A3F.
+	Score                      int32                  // PE32 +0x858. 004D8EAC adds points, 004D8F17 reads the full score, and 00491D80 sign-extends the join score.
+	DeathCount                 uint32                 // PE32 +0x85C. Incremented at 004D8D62 and read for a score report at 004D8F2B.
+	LastScoreReportFrame       uint32                 // PE32 +0x860. Client frame stored at 00490A3F after applying the score and death count.
 	clientLatency              uint32                 // PE32 offset 2148. Low word receives the reported ping at 004933E5.
-	TreasureCount              uint32                 // PE32 offset 2152. Carried treasure count incremented at 004F35DD.
-	TreasureGoal               uint32                 // PE32 offset 2156. Scavenger target from 004D1600, stored at 004F35EF.
-	TreasureReportFrame        uint32                 // 540, 2160
+	TreasureCount              uint32                 // PE32 +0x868. Carried treasure count incremented at 004F35DD and received at 00490D5C.
+	TreasureGoal               uint32                 // PE32 +0x86C. Scavenger target stored at 004F35EF and received at 00490D66.
+	LastTreasureReportFrame    uint32                 // PE32 +0x870. Read at 00490D4A and advanced at 00490D71 for newer reports.
 	GoldVal                    uint32                 // 541, 2164
 	ReportedGold               uint32                 // PE32 offset 2168. Most recently reported gold cached at 004D99A1.
 	EquipmentEnchantCache      byte                   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.

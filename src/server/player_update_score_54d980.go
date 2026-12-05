@@ -13,9 +13,9 @@ type PlayerUpdateScoreRuntime54D980 struct {
 	TeamByID           func(uint8) *Team
 	AddScore           func(*Object, uint32)
 	SubtractScore      func(*Object, uint32)
-	ReportLesson       func(*Object)
+	ReportPlayerScore  func(*Object)
 	IncrementElimDeath func(*Object)
-	TeamChangeLessons  func(*Team, int32)
+	SetTeamScore       func(*Team, int32)
 	ObserverMode       func() uint32
 	ObserverUpdate     func(*Player, *Player)
 }
@@ -28,7 +28,7 @@ func PlayerScoreAdd4D8E90(unit *Object, value uint32) unsafe.Pointer {
 	update := (*PlayerUpdateData)(unit.UpdateData)
 	if class.Has(object.ClassPlayer) {
 		player := update.Player
-		player.Lessons = int32(uint32(player.Lessons) + value)
+		player.Score = int32(uint32(player.Score) + value)
 		return unsafe.Pointer(player)
 	}
 	return unsafe.Pointer(unit)
@@ -40,7 +40,7 @@ func PlayerScoreSubtract4D8EC0(unit *Object, value uint32) unsafe.Pointer {
 	update := (*PlayerUpdateData)(unit.UpdateData)
 	if class.Has(object.ClassPlayer) {
 		player := update.Player
-		player.Lessons = int32(uint32(player.Lessons) - value)
+		player.Score = int32(uint32(player.Score) - value)
 		return unsafe.Pointer(player)
 	}
 	return unsafe.Pointer(unit)
@@ -72,9 +72,9 @@ func PlayerUpdateScore54D980(victim, killer, assist *Object, tracking uint32, rt
 
 	if killer == victim || killer == nil && assist == nil {
 		rt.SubtractScore(victim, 1)
-		rt.ReportLesson(victim)
+		rt.ReportPlayerScore(victim)
 		if victimTeam != nil {
-			rt.TeamChangeLessons(victimTeam, int32(uint32(victimTeam.Lessons)-1))
+			rt.SetTeamScore(victimTeam, int32(uint32(victimTeam.Score)-1))
 		}
 		if rt.ObserverMode() != 0 && killerUpdate != nil {
 			player := killerUpdate.Player
@@ -84,15 +84,15 @@ func PlayerUpdateScore54D980(victim, killer, assist *Object, tracking uint32, rt
 		if killer != nil && killer.ObjClass.Has(object.ClassPlayer) {
 			if killerTeam != nil && killerTeam == victimTeam {
 				rt.SubtractScore(killer, 1)
-				rt.ReportLesson(killer)
-				rt.TeamChangeLessons(killerTeam, int32(uint32(killerTeam.Lessons)-1))
+				rt.ReportPlayerScore(killer)
+				rt.SetTeamScore(killerTeam, int32(uint32(killerTeam.Score)-1))
 				if rt.ObserverMode() != 0 && killerUpdate != nil {
 					player := killerUpdate.Player
 					rt.ObserverUpdate(player, player)
 				}
 			} else if killerTeam == nil && victimTeam == nil {
 				rt.AddScore(killer, 1)
-				rt.ReportLesson(killer)
+				rt.ReportPlayerScore(killer)
 				if rt.ObserverMode() != 0 && killerUpdate != nil && victimUpdate != nil {
 					// 0054DA9A loads victim's Player before killer's Player.
 					second := victimUpdate.Player
@@ -101,9 +101,9 @@ func PlayerUpdateScore54D980(victim, killer, assist *Object, tracking uint32, rt
 				}
 			} else {
 				rt.AddScore(killer, 1)
-				rt.ReportLesson(killer)
+				rt.ReportPlayerScore(killer)
 				// 0054DABB reads this even when only the victim has a team.
-				rt.TeamChangeLessons(killerTeam, int32(uint32(killerTeam.Lessons)+1))
+				rt.SetTeamScore(killerTeam, int32(uint32(killerTeam.Score)+1))
 				if rt.ObserverMode() != 0 && killerUpdate != nil && victimUpdate != nil {
 					first := killerUpdate.Player
 					second := victimUpdate.Player
@@ -112,7 +112,7 @@ func PlayerUpdateScore54D980(victim, killer, assist *Object, tracking uint32, rt
 			}
 		}
 		rt.IncrementElimDeath(victim)
-		rt.ReportLesson(victim)
+		rt.ReportPlayerScore(victim)
 	}
 
 	if assist == nil {
@@ -125,7 +125,7 @@ func PlayerUpdateScore54D980(victim, killer, assist *Object, tracking uint32, rt
 	} else if assistTeam == nil {
 		// 0054DB9A skips the victim-team comparison for two nil teams.
 		rt.AddScore(assist, 1)
-		rt.ReportLesson(assist)
+		rt.ReportPlayerScore(assist)
 		if rt.ObserverMode() != 0 && assistUpdate != nil && victimUpdate != nil {
 			second := victimUpdate.Player
 			first := assistUpdate.Player
@@ -137,9 +137,9 @@ func PlayerUpdateScore54D980(victim, killer, assist *Object, tracking uint32, rt
 		return
 	}
 	rt.AddScore(assist, 1)
-	rt.ReportLesson(assist)
+	rt.ReportPlayerScore(assist)
 	if assistTeam != nil {
-		rt.TeamChangeLessons(assistTeam, int32(uint32(assistTeam.Lessons)+1))
+		rt.SetTeamScore(assistTeam, int32(uint32(assistTeam.Score)+1))
 	}
 	if rt.ObserverMode() != 0 && assistUpdate != nil && victimUpdate != nil {
 		second := victimUpdate.Player

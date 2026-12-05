@@ -35,10 +35,10 @@ func TestCheckVictory509A60NativeLayouts(t *testing.T) {
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantObjectTeam},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
-		{"Player.Lessons", unsafe.Offsetof(Player{}.Lessons), wantPlayerLessons},
+		{"Player.Score", unsafe.Offsetof(Player{}.Score), wantPlayerLessons},
 		{"Player.DeathCount", unsafe.Offsetof(Player{}.DeathCount), wantPlayerDeaths},
 		{"Player.Field3680", unsafe.Offsetof(Player{}.StatusFlags), wantPlayerFlags},
-		{"Team.Lessons", unsafe.Offsetof(Team{}.Lessons), 52},
+		{"Team.Score", unsafe.Offsetof(Team{}.Score), 52},
 		{"Team.IDVal", unsafe.Offsetof(Team{}.IDVal), 57},
 	}
 	for _, check := range checks {
@@ -123,8 +123,8 @@ func TestCheckVictory509A60PreservesNativePointers(t *testing.T) {
 	}
 
 	noxflags.ResetGame()
-	teams[1].Lessons = 4
-	players[0].Lessons = 5
+	teams[1].Score = 4
+	players[0].Score = 5
 	var playerWinner *Object
 	srv.CheckVictory509A60(CheckVictoryRuntime509A60{
 		ScoreLimit: func(flags uint16) uint16 {

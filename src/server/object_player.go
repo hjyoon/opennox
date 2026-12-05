@@ -196,20 +196,21 @@ func (obj *Object) ChangeScore(val int) {
 	if !obj.Class().Has(object.ClassPlayer) {
 		return
 	}
-	obj.changeScore(val)
+	obj.addPlayerScore_4D8E90(val)
 	s := obj.Server()
 	if tm := obj.Team(); tm != nil {
-		s.TeamChangeLessons(tm, val+int(tm.Lessons))
+		s.SetTeamScore_419090(tm, val+int(tm.Score))
 	}
 	s.ReportPlayerScore_4D8EF0(obj)
 }
 
-func (obj *Object) changeScore(val int) { // nox_xxx_playerSubLessons_4D8EC0(-v), nox_xxx_changeScore_4D8E90(v)
+// GAME.EXE 004D8E90 (PE32 file offset 0xD8E90) adds the signed score delta.
+func (obj *Object) addPlayerScore_4D8E90(delta int) {
 	if !obj.Class().Has(object.ClassPlayer) {
 		return
 	}
 	pl := obj.ControllingPlayer()
-	pl.Lessons += int32(val)
+	pl.Score += int32(delta)
 }
 
 func (obj *Object) PlayerSpellPhoneme(ph spell.Phoneme, aud sound.ID, resetTimer bool) {

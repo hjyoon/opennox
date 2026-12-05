@@ -39,10 +39,10 @@ func sub_510DE0(owner *C.nox_object_t, code C.int) *C.nox_object_t {
 
 //export nox_xxx_changeScore_4D8E90
 func nox_xxx_changeScore_4D8E90(owner *C.nox_object_t, delta C.int) unsafe.Pointer {
-	return pointerChainLessons(asObjectS((*nox_object_t)(owner)), int32(delta), false)
+	return server.PlayerScoreAdd4D8E90(asObjectS((*nox_object_t)(owner)), uint32(delta))
 }
 
 //export nox_xxx_playerSubLessons_4D8EC0
 func nox_xxx_playerSubLessons_4D8EC0(owner *C.nox_object_t, delta C.int) unsafe.Pointer {
-	return pointerChainLessons(asObjectS((*nox_object_t)(owner)), int32(delta), true)
+	return server.PlayerScoreSubtract4D8EC0(asObjectS((*nox_object_t)(owner)), uint32(delta))
 }

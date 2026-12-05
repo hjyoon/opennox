@@ -82,7 +82,7 @@ func nox_game_showLegal_4CC4E0() {
 	win.ChildByID(9998).DispatchWindowMessage(&gui.StaticTextSetText{Str: " "})
 	win.ChildByID(9970).SetDraw(drawLegalSplashOverlay_4CC6F0)
 	legalSplashFramesRemaining_748284 = 300
-	if noxflags.HasGame(noxflags.GameFlag26) {
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		dismissButton := win.ChildByID(9901)
 		win.DispatchWindowMessage(&WindowControlActivated{Control: dismissButton})
 	}

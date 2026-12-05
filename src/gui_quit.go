@@ -64,7 +64,7 @@ func startShutdown_446190() {
 		str := strMan.GetStringInFile("ServerManualShutdown", "guiquit.c")
 		netstr.Log.Println(str)
 	}
-	if noxflags.HasGame(noxflags.GameFlag26) {
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		changeWOLState_41E300(9)
 		legacy.MarkWOLConnectionLost_44B000()
 	} else if s.questModeSelected_4D6F50() {

@@ -411,11 +411,11 @@ func TestNoxWorldHostButtonsChooseExactOriginalMode(t *testing.T) {
 	if want := (base | noxflags.GameOnline) &^ noxflags.GameNotQuest; quest.flags != want {
 		t.Fatalf("quest flags = %v, want %v", quest.flags, want)
 	}
-	disabled := noxWorldPlanHost(base|noxflags.GameFlag25, false)
+	disabled := noxWorldPlanHost(base|noxflags.GameWOLOfficialSession, false)
 	if disabled.allowed {
 		t.Fatalf("regular host must remain disabled for GAME.EXE flag 0x1000000: %+v", disabled)
 	}
-	if noxWorldRegularHostEnabled(base | noxflags.GameFlag25) {
+	if noxWorldRegularHostEnabled(base | noxflags.GameWOLOfficialSession) {
 		t.Fatal("regular host button remained enabled for GAME.EXE flag 0x1000000")
 	}
 	if !noxWorldRegularHostEnabled(base) {

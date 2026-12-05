@@ -116,7 +116,7 @@ func wolBindWorldControls(root *nox_window) {
 		wolWindows.gameColumns[i] = nox_xxx_wndGetChildByID_46B0C0(root, int32(10038+i))
 	}
 	host := nox_xxx_wndGetChildByID_46B0C0(root, 10002)
-	if noxflags.HasGame(noxflags.GameFlag25) {
+	if noxflags.HasGame(noxflags.GameWOLOfficialSession) {
 		nox_xxx_wnd_46ABB0_go(host, 0)
 	}
 	join := nox_xxx_wndGetChildByID_46B0C0(root, 10003)
@@ -147,7 +147,7 @@ func showGameSelectionStateFallback() bool { return nox_game_showGameSel_4379F0(
 func nox_game_showGameSel_4379F0() C.int {
 	nox_xxx_setQuest_4D6F60(0)
 	sub_4D6F80(0)
-	if !noxflags.HasGame(noxflags.GameFlag26) && sub_4D6F30() == 0 {
+	if !noxflags.HasGame(noxflags.GameWOLDirectLaunch) && sub_4D6F30() == 0 {
 		SetLobbyHostSelectionActive_69B55C(0)
 		SetLobbySelectedRegion_59C574(-1)
 	}

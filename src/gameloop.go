@@ -1133,7 +1133,7 @@ func (s *Server) nox_xxx_mapLoad_40A380() {
 	name := memmap.String(0x5D4594, 3608)
 	s.nox_xxx_gameSetMapPath_409D70(name)
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
-	noxflags.UnsetGame(noxflags.GameFlag3 | noxflags.GameRoundEnded | noxflags.GameModeMask | noxflags.GameInitialMapLoaded) // TODO
+	noxflags.UnsetGame(noxflags.GameLobbySession | noxflags.GameRoundEnded | noxflags.GameModeMask | noxflags.GameInitialMapLoaded) // TODO
 	legacy.Nox_server_gameSettingsUpdated_40A670()
 }
 
@@ -1341,7 +1341,7 @@ func changeClientMap_43DEB0() error {
 }
 
 func nox_xxx_cliDrawConnectedLoop_43B360() int {
-	noxflags.SetGame(noxflags.GameFlag3)
+	noxflags.SetGame(noxflags.GameLobbySession)
 	noxflags.UnsetGame(noxflags.GameHost)
 	serverHost := alloc.GoString((*byte)(unsafe.Add(legacy.GetSelectedLobbyServer_69B3B4(), 12)))
 	if serverHost == "" {

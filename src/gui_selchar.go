@@ -333,7 +333,7 @@ func showCharacterSelection_4A4DB0() bool {
 		noxflags.UnsetEngine(noxflags.EngineAdmin)
 		legacy.ClearQuickbarSlots_4602F0()
 	}
-	if noxflags.HasGame(noxflags.GameFlag26) {
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		loadButton := win.ChildByID(502)
 		win.DispatchWindowMessage(&WindowControlActivated{Control: loadButton})
 	}

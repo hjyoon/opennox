@@ -207,7 +207,7 @@ func nox_game_rollLogoAndStart_4AB1F0() bool {
 		return startServer()
 	}
 	noxClient.GamePopState()
-	if noxflags.HasGame(noxflags.GameFlag26) {
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		nox_game_rollIntroAndStart_4AB170()
 		return true
 	}
@@ -225,7 +225,7 @@ func nox_game_rollLogoAndStart_4AB1F0() bool {
 }
 
 func nox_game_rollIntroAndStart_4AB170() {
-	if getCampaignProgressFlags_578DF0()&0x80 != 0 || noxflags.HasGame(noxflags.GameFlag26) {
+	if getCampaignProgressFlags_578DF0()&0x80 != 0 || noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		nox_game_rollNoxLogoAndStart_4AB0F0()
 		return
 	}
@@ -243,7 +243,7 @@ func nox_game_rollIntroAndStart_4AB170() {
 }
 
 func nox_game_rollNoxLogoAndStart_4AB0F0() {
-	if noxflags.HasGame(noxflags.GameFlag26) {
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		nox_game_showLegal_4CC4E0()
 		return
 	}

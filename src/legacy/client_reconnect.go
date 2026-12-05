@@ -110,9 +110,9 @@ func restoreWOLSessionRecord_41FDE0() int32 {
 	const official = "Official"
 	prefix := unsafe.Slice((*byte)(unsafe.Add(record, titleOffset+separator+1)), len(official))
 	if bytes.Equal(prefix, []byte(official)) {
-		noxflags.SetGame(noxflags.GameFlag25)
+		noxflags.SetGame(noxflags.GameWOLOfficialSession)
 	} else {
-		noxflags.UnsetGame(noxflags.GameFlag25)
+		noxflags.UnsetGame(noxflags.GameWOLOfficialSession)
 	}
 	return 1
 }

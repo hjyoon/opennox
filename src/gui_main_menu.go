@@ -395,7 +395,7 @@ func showMainMenu_4A1C00() bool {
 	freeGameBalanceAndMonsterList_4D1650()
 	playCampaignEndingMovie_578CD0()
 	legacy.QueueMusicTrack_43D9B0(25, 100)
-	if noxflags.HasGame(noxflags.GameFlag26) {
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		mpBtn := menuWin.ChildByID(112)
 		menuWin.DispatchWindowMessage(&WindowControlActivated{Control: mpBtn})
 	}
@@ -475,7 +475,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
 		return gui.RawEventResp(1)
 	case *WindowControlActivated:
-		if mainMenuTopAnimation_713840.State() != gui.AnimInDone && !noxflags.HasGame(noxflags.GameFlag26) {
+		if mainMenuTopAnimation_713840.State() != gui.AnimInDone && !noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			return gui.RawEventResp(1)
 		}

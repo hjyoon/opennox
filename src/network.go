@@ -44,7 +44,7 @@ const (
 )
 
 func networkLogPrint(str string) {
-	if !noxflags.HasGame(noxflags.GameFlag3) {
+	if !noxflags.HasGame(noxflags.GameLobbySession) {
 		return
 	}
 	netstr.Log.Println(str)

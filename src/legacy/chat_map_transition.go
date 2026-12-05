@@ -12,7 +12,7 @@ import (
 
 func Nox_client_xxx_switchChatMap_43B510() {
 	SetMenuShellActive_69B5B0(0)
-	noxflags.SetGame(noxflags.GameHost | noxflags.GameFlag3)
+	noxflags.SetGame(noxflags.GameHost | noxflags.GameLobbySession)
 	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
 	GetClient().SetMouseBounds(image.Rect(0, 0, int(width-1), int(height-1)))
 	name, _, _ := strings.Cut(Nox_client_getChatMap_49FF40(), "\x00")

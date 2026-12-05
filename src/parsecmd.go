@@ -146,7 +146,7 @@ var (
 			if noxflags.HasGame(noxflags.GameModeQuest) && noxflags.HasGame(noxflags.GameHost) {
 				noxServer.restoreSavedPlayerStats_4D6B10(false)
 			}
-			if noxflags.HasGame(noxflags.GameFlag26) {
+			if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 				requestClientQuit_4460C0()
 			}
 			nox_game_exit_xxx2()

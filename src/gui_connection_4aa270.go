@@ -122,8 +122,8 @@ func showConnection4AA270(services connectionServices4AA270) int {
 		return 0
 	}
 	// GAME.EXE dispatches these clicks before the slide-in has completed.
-	// Flag 26 has priority over both Quest request words.
-	if services.flags().Has(noxflags.GameFlag26) {
+	// Direct WOL launch takes priority over both Quest requests.
+	if services.flags().Has(noxflags.GameWOLDirectLaunch) {
 		root.DispatchWindowMessage(&WindowControlActivated{Control: root.ChildByID(411)})
 	} else if services.request() == 1 {
 		root.DispatchWindowMessage(&WindowControlActivated{Control: root.ChildByID(421)})
@@ -179,7 +179,7 @@ func (st *connectionScreen4AA270) proc4AA4D0(_ *gui.Window, ev gui.WindowEvent) 
 			return nil
 		}
 		if state := st.top.State(); state == gui.AnimInDone ||
-			state == gui.AnimIn && (st.services.flags().Has(noxflags.GameFlag26) || st.services.solo()) {
+			state == gui.AnimIn && (st.services.flags().Has(noxflags.GameWOLDirectLaunch) || st.services.solo()) {
 			switch id := ev.Control.ID(); id {
 			case 411, 421: // Westwood Online and Network
 				connectionOutStart4AA450()
@@ -190,7 +190,7 @@ func (st *connectionScreen4AA270) proc4AA4D0(_ *gui.Window, ev gui.WindowEvent) 
 					st.services.setMode(0)
 					st.services.selectLAN()
 				}
-				noxflags.UnsetGame(noxflags.GameFlag25)
+				noxflags.UnsetGame(noxflags.GameWOLOfficialSession)
 			}
 		}
 		st.services.playSound(sound.SoundShellClick, 100)

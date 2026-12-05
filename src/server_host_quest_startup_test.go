@@ -38,7 +38,7 @@ func TestDedicatedHostQuestSelectionAndFreshHostResets(t *testing.T) {
 				legacy.SetLobbyHostSelectionActive_69B55C(0)
 				soloQuestSelection_750450 = true
 				base := noxflags.GameHost | noxflags.GameClient | noxflags.GameOnline |
-					noxflags.GameModeCTF | noxflags.GameModeCoop | noxflags.GameNotQuest | noxflags.GameFlag26
+					noxflags.GameModeCTF | noxflags.GameModeCoop | noxflags.GameNotQuest | noxflags.GameWOLDirectLaunch
 				if stale == 0 {
 					base &^= noxflags.GameNotQuest
 				}

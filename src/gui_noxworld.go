@@ -168,7 +168,7 @@ func noxWorldPlanHost(flags noxflags.GameFlag, quest bool) noxWorldHostPlan {
 }
 
 func noxWorldRegularHostEnabled(flags noxflags.GameFlag) bool {
-	return !flags.Has(noxflags.GameFlag25)
+	return !flags.Has(noxflags.GameWOLOfficialSession)
 }
 
 func noxWorldServerEndpoint(srv discover.Server) (netip.AddrPort, error) {

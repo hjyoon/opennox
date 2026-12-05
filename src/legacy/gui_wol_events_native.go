@@ -35,7 +35,7 @@ func wolSelectWorldRegion(region int32) {
 	SetLobbySelectedRegion_59C574(int(region))
 	sub_43A810()
 	nox_client_refreshServerList_4378B0()
-	if noxflags.HasGame(noxflags.GameFlag26) {
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		point := (*[2]C.uint)(unsafe.Pointer(sub_4A7EF0()))
 		sub_439D90(point[0]+216, point[1]+27)
 	} else {
@@ -55,7 +55,7 @@ func wolShowLegacyFilter() {
 }
 
 func wolStartLegacyHost(quest bool) {
-	if !quest && noxflags.HasGame(noxflags.GameFlag25) {
+	if !quest && noxflags.HasGame(noxflags.GameWOLOfficialSession) {
 		return
 	}
 	SetLobbyHostSelectionActive_69B55C(1)
@@ -73,7 +73,7 @@ func wolStartLegacyHost(quest bool) {
 	if quest {
 		nox_xxx_setQuest_4D6F60(1)
 		nox_xxx_cliShowHideTubes_470AA0(1)
-	} else if noxflags.HasGame(noxflags.GameFlag26) || sub_4D6F30() != 0 {
+	} else if noxflags.HasGame(noxflags.GameWOLDirectLaunch) || sub_4D6F30() != 0 {
 		return
 	}
 	SetLobbySelectedRegion_59C574(0)

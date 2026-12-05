@@ -244,11 +244,11 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 		want    string
 	}{
 		{"ordinary waits for selection", 0, 0, false, "wait"},
-		{"Solo request1 selects LAN during slide-in", 1, noxflags.GameFlag25, true, "LAN"},
-		{"request2 selects shared Back", 2, noxflags.GameFlag25, true, "Back"},
-		{"flag26 WOL wins over request1", 1, noxflags.GameFlag25 | noxflags.GameFlag26, true, "WOL"},
-		{"flag26 WOL wins over request2", 2, noxflags.GameFlag25 | noxflags.GameFlag26, true, "WOL"},
-		{"unknown request is not auto LAN", 3, noxflags.GameFlag25, true, "wait"},
+		{"Solo request1 selects LAN during slide-in", 1, noxflags.GameWOLOfficialSession, true, "LAN"},
+		{"request2 selects shared Back", 2, noxflags.GameWOLOfficialSession, true, "Back"},
+		{"direct WOL launch wins over request1", 1, noxflags.GameWOLOfficialSession | noxflags.GameWOLDirectLaunch, true, "WOL"},
+		{"direct WOL launch wins over request2", 2, noxflags.GameWOLOfficialSession | noxflags.GameWOLDirectLaunch, true, "WOL"},
+		{"unknown request is not auto LAN", 3, noxflags.GameWOLOfficialSession, true, "wait"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newConnectionFixture4AA270(t)
@@ -276,7 +276,7 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 						t.Fatal("LAN should queue the native browser")
 					}
 				}
-				if connectionMode_59C56C != mode || legacy.InternetGameFlag_85B7B0() != 0 || noxflags.HasGame(noxflags.GameFlag25) {
+				if connectionMode_59C56C != mode || legacy.InternetGameFlag_85B7B0() != 0 || noxflags.HasGame(noxflags.GameWOLOfficialSession) {
 					t.Fatal("browser transport mode or flag cleanup differs")
 				}
 				if f.next != 0 {
@@ -324,7 +324,7 @@ func TestConnectionSelector4AA270ClickGuard(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newConnectionFixture4AA270(t)
 			f.solo = tc.solo
-			noxflags.SetGame(noxflags.GameFlag25)
+			noxflags.SetGame(noxflags.GameWOLOfficialSession)
 			if showConnection4AA270(f.services) != 1 {
 				t.Fatal("entry failed")
 			}
@@ -334,10 +334,10 @@ func TestConnectionSelector4AA270ClickGuard(t *testing.T) {
 				t.Fatal("click result differs")
 			}
 			if tc.allowed {
-				if st.top.AfterSlideOutCallback == nil || noxflags.HasGame(noxflags.GameFlag25) {
+				if st.top.AfterSlideOutCallback == nil || noxflags.HasGame(noxflags.GameWOLOfficialSession) {
 					t.Fatal("eligible LAN click was not handled")
 				}
-			} else if st.top.State() != tc.state || st.top.AfterSlideOutCallback != nil || !noxflags.HasGame(noxflags.GameFlag25) {
+			} else if st.top.State() != tc.state || st.top.AfterSlideOutCallback != nil || !noxflags.HasGame(noxflags.GameWOLOfficialSession) {
 				t.Fatal("blocked click changed mode/animation")
 			}
 			if f.sounds[len(f.sounds)-1] != sound.SoundShellClick {

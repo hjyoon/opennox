@@ -29,7 +29,6 @@ func init() {
 const (
 	GameHost            = GameFlag(0x1)        // 1
 	GameClient          = GameFlag(0x2)        // 2
-	GameFlag3           = GameFlag(0x4)        // 4
 	GameRoundEnded      = GameFlag(0x8)        // GAME.EXE 00509B0F sets it and 004D2660 selects the post-round path.
 	GameModeKOTR        = GameFlag(0x10)       // 16
 	GameModeCTF         = GameFlag(0x20)       // 32
@@ -45,8 +44,6 @@ const (
 	GamePause           = GameFlag(0x40000)    // 262144
 	GameFlag22          = GameFlag(0x200000)   // 2097152, TODO: editor? map preview?
 	GameFlag23          = GameFlag(0x400000)   // 4194304
-	GameFlag25          = GameFlag(0x1000000)  // 16777216
-	GameFlag26          = GameFlag(0x2000000)  // 33554432
 	GameSuddenDeath     = GameFlag(0x4000000)  // 67108864
 	GameFlag30          = GameFlag(0x20000000) // 536870912
 	GameFlag31          = GameFlag(0x40000000) // 1073741824
@@ -60,6 +57,9 @@ const (
 )
 
 const (
+	GameLobbySession       = GameFlag(0x4)        // GAME.EXE 0043B368 sets it for lobby join and 0043B51F sets it for the chat map.
+	GameWOLOfficialSession = GameFlag(0x1000000)  // GAME.EXE 0041FEAD sets it when the WOL title after the first colon starts with "Official".
+	GameWOLDirectLaunch    = GameFlag(0x2000000)  // GAME.EXE 004A1D05 opens Multiplay and 004AA397 automatically selects Westwood Online.
 	GameIndividualLadder   = GameFlag(0x4000)     // GAME.EXE 00458010 selects the Individual ladder label.
 	GameClanLadder         = GameFlag(0x8000)     // GAME.EXE 00458069 selects the Clan ladder label.
 	GameInitialMapLoaded   = GameFlag(0x20000)    // GAME.EXE 004D1847 sets this after the first map loads and 004D2432 clears it.
@@ -71,6 +71,8 @@ const (
 )
 
 const (
+	// Deprecated: Use GameLobbySession.
+	GameFlag3 = GameLobbySession
 	// Deprecated: Use GameRoundEnded.
 	GameFlag4 = GameRoundEnded
 	// Deprecated: Use GameInitialMapLoaded.
@@ -89,6 +91,10 @@ const (
 	GameFlag21 = GameMapDownloadPending
 	// Deprecated: Use GameMapChangePending.
 	GameFlag24 = GameMapChangePending
+	// Deprecated: Use GameWOLOfficialSession.
+	GameFlag25 = GameWOLOfficialSession
+	// Deprecated: Use GameWOLDirectLaunch.
+	GameFlag26 = GameWOLDirectLaunch
 )
 
 var (
@@ -193,7 +199,7 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GameHost"
 	case GameClient:
 		return pkg + ".GameClient"
-	case GameFlag3:
+	case GameLobbySession:
 		return pkg + ".GameFlag3"
 	case GameRoundEnded:
 		return pkg + ".GameFlag4"
@@ -237,9 +243,9 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GameFlag23"
 	case GameMapChangePending:
 		return pkg + ".GameFlag24"
-	case GameFlag25:
+	case GameWOLOfficialSession:
 		return pkg + ".GameFlag25"
-	case GameFlag26:
+	case GameWOLDirectLaunch:
 		return pkg + ".GameFlag26"
 	case GameSuddenDeath:
 		return pkg + ".GameSuddenDeath"
@@ -266,7 +272,7 @@ func (f GameFlag) String() string {
 		return "Host"
 	case GameClient:
 		return "Client"
-	case GameFlag3:
+	case GameLobbySession:
 		return "Flag3"
 	case GameRoundEnded:
 		return "Flag4"
@@ -310,9 +316,9 @@ func (f GameFlag) String() string {
 		return "Flag23"
 	case GameMapChangePending:
 		return "Flag24"
-	case GameFlag25:
+	case GameWOLOfficialSession:
 		return "Flag25"
-	case GameFlag26:
+	case GameWOLDirectLaunch:
 		return "Flag26"
 	case GameSuddenDeath:
 		return "SuddenDeath"

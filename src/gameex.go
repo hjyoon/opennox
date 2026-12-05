@@ -255,7 +255,7 @@ var gameExOptionLabels = [...][35]uint16{
 
 func gameexDropTrap() {
 	c := noxClient
-	if noxflags.HasGame(noxflags.GameFlag3 | noxflags.GameModeCoopTeam) {
+	if noxflags.HasGame(noxflags.GameLobbySession | noxflags.GameModeCoopTeam) {
 		if legacy.ClientChatActive_6D8538() != 0 || c.GUI.Captured() != nil {
 			return
 		}
@@ -283,7 +283,7 @@ func (c *Client) gameexMouseWheel(delta int) {
 	if legacy.GameExFlags_98085A()&legacy.GameExWeaponCycle == 0 {
 		return
 	}
-	if !noxflags.HasGame(noxflags.GameFlag3 | noxflags.GameModeCoopTeam) {
+	if !noxflags.HasGame(noxflags.GameLobbySession | noxflags.GameModeCoopTeam) {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -305,7 +305,7 @@ func gameexOnKeyboardPress(key keybind.Key) {
 	if legacy.GameExFlags_98085A()&legacy.GameExWeaponCycle != 0 && (key == keybind.KeyLBracket || key == keybind.KeyRBracket) {
 		direction := byte(bool2int(key == keybind.KeyLBracket))
 		// checks some gameFlags that are yet undiscovered
-		if noxflags.HasGame(noxflags.GameFlag3 | noxflags.GameModeCoopTeam) {
+		if noxflags.HasGame(noxflags.GameLobbySession | noxflags.GameModeCoopTeam) {
 			if legacy.ClientChatActive_6D8538() != 0 || noxClient.GUI.Captured() != nil {
 				return
 			}
@@ -328,7 +328,7 @@ func gameexOnKeyboardPress(key keybind.Key) {
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 			return
 		}
-		if !noxflags.HasGame(noxflags.GameFlag3 | noxflags.GameModeCoopTeam) {
+		if !noxflags.HasGame(noxflags.GameLobbySession | noxflags.GameModeCoopTeam) {
 			return
 		}
 		clientPlaySoundSpecial(sound.SoundShellClick, 100)

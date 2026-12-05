@@ -55,7 +55,7 @@ func TestWOLOfficialServerRecordNative(t *testing.T) {
 	selected := cfixture.GlobalRecordNativeSelectedC(false, 0)
 	owner := memmap.PtrPtr(0x5D4594, 534812)
 	oldRecord := *owner
-	official := noxflags.HasGame(noxflags.GameFlag25)
+	official := noxflags.HasGame(noxflags.GameWOLOfficialSession)
 	scratch := memmap.Slice(0x85B3FC, 10307)[:0x6e]
 	source := memmap.Slice(0x5D4594, 531660)[:24]
 	login := memmap.Slice(0x5D4594, 534756)[:10]
@@ -69,9 +69,9 @@ func TestWOLOfficialServerRecordNative(t *testing.T) {
 		copy(source, oldSource)
 		copy(login, oldLogin)
 		if official {
-			noxflags.SetGame(noxflags.GameFlag25)
+			noxflags.SetGame(noxflags.GameWOLOfficialSession)
 		} else {
-			noxflags.UnsetGame(noxflags.GameFlag25)
+			noxflags.UnsetGame(noxflags.GameWOLOfficialSession)
 		}
 	})
 	for i := range scratch {
@@ -93,12 +93,12 @@ func TestWOLOfficialServerRecordNative(t *testing.T) {
 	copy(source, "testname\x00")
 	copy(source[10:], "key\x00")
 	copy(record[24:], "Service:Official ladder\x00")
-	if result := nox_xxx_officialStringCmp_41FDE0(); result != 1 || !noxflags.HasGame(noxflags.GameFlag25) ||
+	if result := nox_xxx_officialStringCmp_41FDE0(); result != 1 || !noxflags.HasGame(noxflags.GameWOLOfficialSession) ||
 		string(record[228:237]) != "testname\x00" || string(record[238:242]) != "key\x00" || string(login[:9]) != "testname\x00" {
-		t.Fatalf("official record = %d, flag %t, name %q, key %q, login %q", result, noxflags.HasGame(noxflags.GameFlag25), record[228:237], record[238:242], login[:9])
+		t.Fatalf("official record = %d, flag %t, name %q, key %q, login %q", result, noxflags.HasGame(noxflags.GameWOLOfficialSession), record[228:237], record[238:242], login[:9])
 	}
 	copy(record[24:], "Service:official ladder\x00")
-	if result := nox_xxx_officialStringCmp_41FDE0(); result != 1 || noxflags.HasGame(noxflags.GameFlag25) {
-		t.Fatalf("unofficial record = %d, flag %t", result, noxflags.HasGame(noxflags.GameFlag25))
+	if result := nox_xxx_officialStringCmp_41FDE0(); result != 1 || noxflags.HasGame(noxflags.GameWOLOfficialSession) {
+		t.Fatalf("unofficial record = %d, flag %t", result, noxflags.HasGame(noxflags.GameWOLOfficialSession))
 	}
 }

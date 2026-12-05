@@ -62,7 +62,7 @@ var spriteUpdateRuntimeNative518AE0 = func() server.SpriteUpdateNativeRuntime518
 		},
 		ElevatorLink: (*server.Object).ElevatorLinkFor,
 		Important: func(player int32, packet [4]byte, _ int32, reliable int32) int32 {
-			return sendImportantPacketNative(player, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, reliable, 1)
+			return enqueueImportantPacket_4E5030(player, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, reliable, server.ImportantPacketSequenced)
 		},
 		Queue: func(player, kind int32, packet [4]byte) int32 {
 			return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(player), netlist.Kind(kind), packet[:])))

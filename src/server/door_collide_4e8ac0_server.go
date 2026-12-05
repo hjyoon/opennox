@@ -165,5 +165,5 @@ func (s *Server) doorCollideKeyMessage4E8AC0(unit *Object, message string, lockC
 		return
 	}
 	player := unit.UpdateDataPlayer().Player
-	s.NetSendPacketXxx0(int(player.PlayerInd), packet[:], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(int(player.PlayerInd), packet[:], nil, 1)
 }

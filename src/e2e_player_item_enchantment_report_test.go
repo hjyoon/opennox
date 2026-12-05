@@ -141,7 +141,7 @@ func TestE2EPlayerItemEnchantmentReportDoesNotSupplyResults(t *testing.T) {
 		"InvHolder": true, "UpdateData": true, "Player": true, "EquippedWeapon": true,
 	}
 	forbiddenCalls := map[string]bool{
-		"PlayerReportItemEnchantment4D99A7": true, "NetSendPacketXxx0": true, "NetSendPacketXxx": true,
+		"PlayerReportItemEnchantment4D99A7": true, "NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "NetSendPacketXxx": true,
 		"Nox_xxx_playerTryEquip_4F2F70": true, "SetFlags": true, "Uint8Ptr": true, "PtrUint8": true,
 		"PtrUint32": true, "DrawImageAt": true, "DrawImage16": true, "Sub_413480": true,
 		"nox_xxx_cursorSetTooltip_4776B0": true, "Nox_xxx_gLoadImg_42F970": true,

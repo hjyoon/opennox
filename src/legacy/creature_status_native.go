@@ -31,7 +31,7 @@ func creatureUnmonitorPacket(unit *server.Object) [3]byte {
 
 func reportCreaturePacketSender(s *server.Server) func(int, []byte) int {
 	return func(recipient int, packet []byte) int {
-		return s.NetSendPacketXxx1(recipient, packet, nil, 1)
+		return s.QueueSequencedImportantPacket_4E5390(recipient, packet, nil, 1)
 	}
 }
 

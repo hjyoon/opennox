@@ -128,6 +128,6 @@ func (s *Server) UnsetPlayerStatus417530(
 // packet to the broadcast recipient and preserves the send result.
 func (s *Server) NetReportPlayerStatus417630(player *Player) int32 {
 	return playerStatusReportNative417630(player, func(recipient byte, packet []byte, remove int32) int32 {
-		return int32(s.NetSendPacketXxx1(int(recipient), packet, nil, int(remove)))
+		return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), packet, nil, int(remove)))
 	})
 }

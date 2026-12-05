@@ -12,9 +12,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func sendShopTradePacket(world *server.Server, recipient *server.Object, packet []byte, sequence int) C.int {
+func sendShopTradePacket(world *server.Server, recipient *server.Object, packet []byte, sequenceMode int) C.int {
 	update := (*server.PlayerUpdateData)(recipient.UpdateData)
-	return C.int(world.NetSendPacketXxx(int(update.Player.PlayerInd), packet, nil, 1, sequence))
+	return C.int(world.QueueImportantPacket_4E5030(int(update.Player.PlayerInd), packet, nil, 1, sequenceMode))
 }
 
 func sendShopItemRemove50E820(world *server.Server, recipient, item *server.Object) C.int {

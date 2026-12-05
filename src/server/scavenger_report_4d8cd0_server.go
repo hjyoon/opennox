@@ -39,7 +39,7 @@ func scavengerReportNative4D8CD0(
 
 // ScavengerHuntReport4D8CD0 emits the original seven-byte report.
 func (s *Server) ScavengerHuntReport4D8CD0(owner *Object) {
-	ScavengerHuntReportResult4D8CD0(owner, s.NetSendPacketXxx0)
+	ScavengerHuntReportResult4D8CD0(owner, s.QueueUnsequencedImportantPacket_4E5420)
 }
 
 // ScavengerHuntReportResult4D8CD0 returns the non-player owner or the signed

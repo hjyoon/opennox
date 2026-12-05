@@ -150,7 +150,7 @@ func TestE2EPlayerArmorReportDoesNotSupplyEquipmentOrReportResults(t *testing.T)
 		"InvHolder": true, "UpdateData": true, "Player": true,
 	}
 	forbiddenCalls := map[string]bool{
-		"PlayerArmorReport4D992A": true, "NetSendPacketXxx0": true, "NetSendPacketXxx": true,
+		"PlayerArmorReport4D992A": true, "NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "NetSendPacketXxx": true,
 		"nox_xxx_playerEquipArmor_53E650": true, "sub_53E430": true,
 		"Nox_xxx_playerTryEquip_4F2F70": true, "SetFlags": true,
 		"SetArmor": true, "Uint32Ptr": true, "PtrOff": true,

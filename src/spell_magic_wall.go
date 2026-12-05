@@ -115,14 +115,14 @@ func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWal
 				buf[3] = record.RestoreVariation
 				buf[4] = wallTile.GridX
 				buf[5] = wallTile.GridY
-				sp.s.NetSendPacketXxx0(i, buf[:6], nil, 1)
+				sp.s.QueueUnsequencedImportantPacket_4E5420(i, buf[:6], nil, 1)
 			} else {
 				wallTile := record.Wall
 				var buf [3]byte
 				buf[0] = byte(netmsg.MSG_REMOVE_WALL_MAGIC)
 				buf[1] = wallTile.GridX
 				buf[2] = wallTile.GridY
-				sp.s.NetSendPacketXxx0(i, buf[:3], nil, 1)
+				sp.s.QueueUnsequencedImportantPacket_4E5420(i, buf[:3], nil, 1)
 			}
 		}
 	}
@@ -183,7 +183,7 @@ func (sp *spellWall) replicateMagicWallsToPlayer_4FF7B0(player *server.Player) {
 				buf[3] = wallTile.Variation
 				buf[4] = wallTile.GridX
 				buf[5] = wallTile.GridY
-				sp.s.NetSendPacketXxx0(player.Index(), buf[:6], nil, 1)
+				sp.s.QueueUnsequencedImportantPacket_4E5420(player.Index(), buf[:6], nil, 1)
 				record.ReplicatedPlayers |= recipientBit
 			}
 		}

@@ -142,7 +142,7 @@ func TestE2EPlayerQuestKeysReportDoesNotSupplyKeyOrPacketResults(t *testing.T) {
 			"UpdateData": true, "Player": true, "PlayerInd": true, "NetCode": true, "NetCodeVal": true,
 		}
 		forbiddenCalls := map[string]bool{
-			"PlayerQuestKeysReport4D9A3F": true, "QuestKeyReport4D9DF0": true, "NetSendPacketXxx0": true, "NetSendPacketXxx": true,
+			"PlayerQuestKeysReport4D9A3F": true, "QuestKeyReport4D9DF0": true, "NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "NetSendPacketXxx": true,
 			"ClientSetPlayerNetCode": true, "SetFlags": true, "SetGame": true, "UnsetGame": true,
 			"DetachInventoryItem_4ED0C0": true, "DelayedDelete": true, "Delete": true, "PutInventoryItem_4F3070": true,
 			"CreatePlayerInventoryItem_4EF750": true, "Uint8Ptr": true, "Uint32Ptr": true, "PtrOff": true, "PtrT": true,

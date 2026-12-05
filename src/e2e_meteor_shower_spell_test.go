@@ -104,7 +104,7 @@ func TestE2EMeteorShowerObserverDoesNotSupplyResults(t *testing.T) {
 		"CastMeteor52D9D0": true, "CastMeteor_52D9D0": true, "MonsterActionCast5413B0": true,
 		"MeteorShowerUpdate53D5A0": true, "MeteorUpdate53D6E0": true, "CallDamage": true,
 		"DefaultDamageWorld4E0B30": true, "Raise": true, "DrawImageAt": true, "NetSendPacketXxx": true,
-		"NetSendPacketXxx0": true, "SetHealth": true, "SetMaxHealth": true, "DelayedDelete": true}
+		"NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "SetHealth": true, "SetMaxHealth": true, "DelayedDelete": true}
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
 		if !ok {

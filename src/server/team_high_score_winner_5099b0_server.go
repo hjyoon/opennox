@@ -27,7 +27,7 @@ func teamWinnerPacket5099B0(op netmsg.Op, teamID uint16, arg uint8, frame uint32
 // SendMatchWinner publishes the original eight-byte reliable winner report.
 func (s *Server) SendMatchWinner(op netmsg.Op, code uint16, arg uint8, frame uint32) int32 {
 	packet := teamWinnerPacket5099B0(op, code, arg, frame)
-	return int32(s.NetSendPacketXxx1(255, packet[:], nil, 1))
+	return int32(s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, packet[:], nil, 1))
 }
 
 func (s *Server) teamHighScoreSendFlagBall5099B0(team *Team) int32 {

@@ -49,5 +49,5 @@ func (s *Server) QuestKeyReport4D9DF0(recipient int32, unit *Object, kind int, p
 	code := uint16(unit.NetCode)
 	packet := [5]byte{0xf0, byte(22 + kind), presence}
 	binary.LittleEndian.PutUint16(packet[3:], code)
-	return int32(s.NetSendPacketXxx0(int(recipient), packet[:], nil, 1))
+	return int32(s.QueueUnsequencedImportantPacket_4E5420(int(recipient), packet[:], nil, 1))
 }

@@ -172,8 +172,9 @@ type Server struct {
 
 	updateFunc2 func() bool
 
-	CurrentMapXxx    func() string
-	NetSendPacketXxx func(recipient int, buf []byte, relatedObject *Object, removeIfDisconnected, sequenceEnabled int) int // Nox_xxx_netSendPacket_4E5030
+	CurrentMapXxx func() string
+	// NetSendPacketXxx installs the legacy queue implementation for GAME.EXE 004E5030.
+	NetSendPacketXxx func(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected, sequenceMode int) int
 	ClientConn       func() *netstr.Client
 	ObjectByNetCode  func(code int) *Object
 	NetXferLocal     func(data netxfer.Data)

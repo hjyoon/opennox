@@ -115,7 +115,7 @@ func reportItemHealthNative4E1650(s *server.Server, owner, item *server.Object, 
 		return
 	}
 	packet := server.BuildShopItemHealthPacket4D87A0(item)
-	s.NetSendPacketXxx1(player.Index(), packet[:], nil, 0)
+	s.QueueSequencedImportantPacket_4E5390(player.Index(), packet[:], nil, 0)
 }
 func itemHealthReportDecision4E1650(item *server.Object, before, after uint16) (int, bool) {
 	if noxflags.HasGame(noxflags.GameModeCoop) {

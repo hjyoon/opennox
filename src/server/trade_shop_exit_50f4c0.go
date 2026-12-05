@@ -35,7 +35,7 @@ func (s *Server) NotifyShopExit50F4C0(session *TradeSession, unfreeze func(*Obje
 	}
 	index := update.Player.Index()
 	packet := [...]byte{byte(netmsg.MSG_TRADE), 0x02}
-	s.NetSendPacketXxx1(index, packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(index, packet[:], nil, 1)
 	return index, true
 }
 

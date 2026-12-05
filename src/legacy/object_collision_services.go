@@ -244,7 +244,7 @@ func flagPickupFlagBallWinner4D8C40(s *server.Server, team *server.Team) {
 	binary.LittleEndian.PutUint16(packet[1:], uint16(uint8(team.ID())))
 	packet[3] = 0
 	binary.LittleEndian.PutUint32(packet[4:], s.Frame())
-	s.NetSendPacketXxx1(255, packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
 func flagPickupFlagWinner4D8C80(s *server.Server, team *server.Team, kind uint32) {
@@ -257,7 +257,7 @@ func flagPickupFlagWinner4D8C80(s *server.Server, team *server.Team, kind uint32
 	binary.LittleEndian.PutUint16(packet[1:], teamID)
 	packet[3] = byte(kind)
 	binary.LittleEndian.PutUint32(packet[4:], s.Frame())
-	s.NetSendPacketXxx1(255, packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
 func flagPickupBallRuntime4EA800(srv Server) server.FlagPickupBallRuntime4EA800 {

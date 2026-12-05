@@ -43,7 +43,7 @@ func game4VoteSend(recipient int32, packet []byte) int32 {
 	if game4VotePacketObserver != nil {
 		return game4VotePacketObserver(recipient, packet)
 	}
-	result := sendImportantPacketNative(recipient, unsafe.Pointer(unsafe.SliceData(packet)), int32(len(packet)), nil, 1, 1)
+	result := enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(unsafe.SliceData(packet)), int32(len(packet)), nil, 1, server.ImportantPacketSequenced)
 	runtime.KeepAlive(packet)
 	return result
 }

@@ -101,7 +101,7 @@ func beastGuideAwardReportNative4D8000(
 		packet[2] |= 0x80
 	}
 	player := update.Player
-	return int32(s.NetSendPacketXxx1(int(player.PlayerInd), packet[:], nil, 1))
+	return int32(s.QueueSequencedImportantPacket_4E5390(int(player.PlayerInd), packet[:], nil, 1))
 }
 
 func beastGuideAwardServerDeps4FAE80(

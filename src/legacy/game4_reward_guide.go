@@ -25,7 +25,9 @@ type game4RewardRuntime struct {
 
 var game4RewardServices = func() game4RewardRuntime {
 	return game4RewardRuntime{
-		send:     func(ind int, p []byte) int { return GetServer().S().NetSendPacketXxx0(ind, p, nil, 1) },
+		send: func(ind int, p []byte) int {
+			return GetServer().S().QueueUnsequencedImportantPacket_4E5420(ind, p, nil, 1)
+		},
 		name:     func(o *server.Object) string { return C.GoString(C.nox_xxx_getUnitName_4E39D0(asObjectC(o))) },
 		guide:    playerGuideByName41B420,
 		bonus:    func() float64 { return float64(nox_xxx_gamedataGetFloat_419D40(internCStr("FieldGuideDamageBonus"))) },

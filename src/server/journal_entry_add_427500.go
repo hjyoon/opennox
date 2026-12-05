@@ -51,7 +51,7 @@ func (s *Server) JournalEntryAdd427500(unit *Object, message string, entryType u
 		packet[1] = 1    // add
 		copy(packet[2:66], entry.MessageKeyBuf[:])
 		binary.LittleEndian.PutUint16(packet[66:68], entry.EntryType)
-		s.NetSendPacketXxx0(int(player.PlayerInd), packet[:], nil, 1)
+		s.QueueUnsequencedImportantPacket_4E5420(int(player.PlayerInd), packet[:], nil, 1)
 	}
 	return entry
 }

@@ -73,7 +73,7 @@ type teamClearResult419570 struct {
 
 func teamClearPackets419570(t *testing.T, s *Server) []teamClearPacket419570 {
 	t.Helper()
-	legacy.Nox_xxx_netImportant_4E5770(0, 1)
+	legacy.FlushImportantPackets_4E5770(0, 1)
 	wire := s.NetList.CopyPacketsA(ntype.PlayerInd(0), netlist.Kind1)
 	if len(wire) == 0 {
 		return nil

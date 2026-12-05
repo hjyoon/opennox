@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"image"
 	"io"
-	"math"
 	"net/netip"
 
 	"github.com/opennox/libs/noxnet"
@@ -173,28 +172,64 @@ func (s *Server) Nox_server_netMaybeSendInitialPackets_4DEB30() {
 	}
 }
 
-func (s *Server) NetSendPacketXxx0(recipient int, buf []byte, relatedObject *Object, removeIfDisconnected int) int { // nox_xxx_netSendPacket0_4E5420
-	return s.NetSendPacketXxx(recipient, buf, relatedObject, removeIfDisconnected, 0)
+const (
+	ImportantPacketUnsequenced = 0 // GAME.EXE 004E542C passes zero to 004E5030.
+	ImportantPacketSequenced   = 1 // GAME.EXE 004E539C requests per-recipient sequence numbers.
+
+	ImportantBroadcastRecipient = 0xFF // GAME.EXE 004E5035 tests the broadcast sentinel.
+	ImportantExcludeRecipient   = 0x80 // GAME.EXE 004E503D tests the broadcast exclusion bit.
+	ImportantExcludedIndexMask  = 0x7F // GAME.EXE 004E5214 removes the exclusion bit.
+)
+
+// QueueImportantPacket_4E5030 dispatches to the installed important packet queue.
+func (s *Server) QueueImportantPacket_4E5030(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected, sequenceMode int) int {
+	return s.NetSendPacketXxx(recipient, packet, relatedObject, removeIfDisconnected, sequenceMode)
 }
 
-func (s *Server) NetSendPacketXxx1(recipient int, buf []byte, relatedObject *Object, removeIfDisconnected int) int { // nox_xxx_netSendPacket1_4E5390
-	return s.NetSendPacketXxx(recipient, buf, relatedObject, removeIfDisconnected, 1)
+// QueueUnsequencedImportantPacket_4E5420 queues the original raw important payload.
+func (s *Server) QueueUnsequencedImportantPacket_4E5420(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected int) int {
+	return s.QueueImportantPacket_4E5030(recipient, packet, relatedObject, removeIfDisconnected, ImportantPacketUnsequenced)
 }
 
-func (s *Server) NetSendMsgXxx0(recipient int, msg netmsg.Message, relatedObject *Object, removeIfDisconnected int) int { // nox_xxx_netSendPacket0_4E5420
-	buf, err := netmsg.Append(nil, msg)
+// QueueSequencedImportantPacket_4E5390 assigns the original per-recipient sequences.
+func (s *Server) QueueSequencedImportantPacket_4E5390(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected int) int {
+	return s.QueueImportantPacket_4E5030(recipient, packet, relatedObject, removeIfDisconnected, ImportantPacketSequenced)
+}
+
+func (s *Server) QueueUnsequencedImportantMessage(recipient int, message netmsg.Message, relatedObject *Object, removeIfDisconnected int) int {
+	packet, err := netmsg.Append(nil, message)
 	if err != nil {
 		panic(err)
 	}
-	return s.NetSendPacketXxx0(recipient, buf, relatedObject, removeIfDisconnected)
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, packet, relatedObject, removeIfDisconnected)
 }
 
-func (s *Server) NetSendMsgXxx1(recipient int, msg netmsg.Message, relatedObject *Object, removeIfDisconnected int) int { // nox_xxx_netSendPacket1_4E5390
-	buf, err := netmsg.Append(nil, msg)
+func (s *Server) QueueSequencedImportantMessage(recipient int, message netmsg.Message, relatedObject *Object, removeIfDisconnected int) int {
+	packet, err := netmsg.Append(nil, message)
 	if err != nil {
 		panic(err)
 	}
-	return s.NetSendPacketXxx1(recipient, buf, relatedObject, removeIfDisconnected)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, packet, relatedObject, removeIfDisconnected)
+}
+
+// Deprecated: Use QueueUnsequencedImportantPacket_4E5420.
+func (s *Server) NetSendPacketXxx0(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected int) int {
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, packet, relatedObject, removeIfDisconnected)
+}
+
+// Deprecated: Use QueueSequencedImportantPacket_4E5390.
+func (s *Server) NetSendPacketXxx1(recipient int, packet []byte, relatedObject *Object, removeIfDisconnected int) int {
+	return s.QueueSequencedImportantPacket_4E5390(recipient, packet, relatedObject, removeIfDisconnected)
+}
+
+// Deprecated: Use QueueUnsequencedImportantMessage.
+func (s *Server) NetSendMsgXxx0(recipient int, message netmsg.Message, relatedObject *Object, removeIfDisconnected int) int {
+	return s.QueueUnsequencedImportantMessage(recipient, message, relatedObject, removeIfDisconnected)
+}
+
+// Deprecated: Use QueueSequencedImportantMessage.
+func (s *Server) NetSendMsgXxx1(recipient int, message netmsg.Message, relatedObject *Object, removeIfDisconnected int) int {
+	return s.QueueSequencedImportantMessage(recipient, message, relatedObject, removeIfDisconnected)
 }
 
 func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *Player, u *Object) (int, bool, error) {
@@ -370,7 +405,7 @@ func (s *Server) NetRayStop(typ byte, val byte, u1, u2 *Object) {
 	buf[2] = val
 	binary.LittleEndian.PutUint16(buf[3:], uint16(s.GetUnitNetCode(u1)))
 	binary.LittleEndian.PutUint16(buf[5:], uint16(s.GetUnitNetCode(u2)))
-	s.NetSendPacketXxx1(math.MaxUint8, buf[:7], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:7], nil, 1)
 }
 
 func (s *Server) NetTeamRemove(tm *Team) {
@@ -378,7 +413,7 @@ func (s *Server) NetTeamRemove(tm *Team) {
 	buf[0] = byte(netmsg.MSG_TEAM_MSG)
 	buf[1] = 0x6
 	binary.LittleEndian.PutUint32(buf[2:], uint32(tm.ID()))
-	s.NetSendPacketXxx1(0x9F, buf[:6], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantExcludeRecipient|HostPlayerIndex, buf[:6], nil, 1)
 }
 
 func (s *Server) NetTeamChangeLessons(tm *Team, val int) {
@@ -387,14 +422,14 @@ func (s *Server) NetTeamChangeLessons(tm *Team, val int) {
 	buf[1] = 0x8
 	binary.LittleEndian.PutUint32(buf[2:], uint32(tm.ID()))
 	binary.LittleEndian.PutUint32(buf[6:], uint32(val))
-	s.NetSendPacketXxx1(159, buf[:10], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantExcludeRecipient|HostPlayerIndex, buf[:10], nil, 1)
 }
 
 func (s *Server) SendTeamPacket(op byte) int {
 	var buf [2]byte
 	buf[0] = byte(netmsg.MSG_TEAM_MSG)
 	buf[1] = op
-	return s.NetSendPacketXxx1(0x9F, buf[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(ImportantExcludeRecipient|HostPlayerIndex, buf[:], nil, 1)
 }
 
 func (s *Server) NetMusic(music int, volume int) {
@@ -402,25 +437,25 @@ func (s *Server) NetMusic(music int, volume int) {
 	buf[0] = byte(netmsg.MSG_MUSIC_EVENT)
 	buf[1] = byte(music)
 	buf[2] = byte(volume)
-	s.NetSendPacketXxx1(255, buf[:3], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
 }
 
 func (s *Server) NetMusicPushEvent() {
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_MUSIC_PUSH_EVENT)
-	s.NetSendPacketXxx1(255, buf[:3], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
 }
 
 func (s *Server) NetMusicPopEvent() {
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_MUSIC_POP_EVENT)
-	s.NetSendPacketXxx1(255, buf[:3], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
 }
 
 func (s *Server) NetMusicEvent() {
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_MUSIC_EVENT)
-	s.NetSendPacketXxx1(255, buf[:3], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
 }
 
 // NetHarpoonAttach sends the rope event at GAME.EXE 004D9840.
@@ -432,7 +467,7 @@ func (s *Server) NetHarpoonAttach(owner, bolt *Object) {
 		buf[2] = 0
 		binary.LittleEndian.PutUint16(buf[3:], uint16(s.GetUnitNetCode(owner)))
 		binary.LittleEndian.PutUint16(buf[5:], uint16(s.GetUnitNetCode(bolt)))
-		s.NetSendPacketXxx1(255, buf[:7], nil, 1)
+		s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:7], nil, 1)
 	}
 }
 
@@ -445,7 +480,7 @@ func (s *Server) NetHarpoonBreak(owner, bolt *Object) {
 		buf[2] = 0
 		binary.LittleEndian.PutUint16(buf[3:], uint16(s.GetUnitNetCode(owner)))
 		binary.LittleEndian.PutUint16(buf[5:], uint16(s.GetUnitNetCode(bolt)))
-		s.NetSendPacketXxx1(255, buf[:7], nil, 1)
+		s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:7], nil, 1)
 	}
 }
 
@@ -457,7 +492,7 @@ func (s *Server) ReportLostCreature_4D9200(recipient int, creature *Object) int 
 	var buf [3]byte
 	buf[0] = byte(netmsg.MSG_REPORT_LOSE_CREATURE)
 	binary.LittleEndian.PutUint16(buf[1:], code)
-	return s.NetSendPacketXxx1(recipient, buf[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, buf[:], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netMsgFadeBegin_4D9800(out, menu bool) int {
@@ -468,7 +503,7 @@ func (s *Server) Nox_xxx_netMsgFadeBegin_4D9800(out, menu bool) int {
 	if menu {
 		m.Menu = 1
 	}
-	return s.NetSendMsgXxx1(255, &m, nil, 1)
+	return s.QueueSequencedImportantMessage(ImportantBroadcastRecipient, &m, nil, 1)
 }
 
 func (s *Server) ReportSpellFlash_4D9630(recipient int, spellID spell.ID, flashCount byte) bool {
@@ -476,7 +511,7 @@ func (s *Server) ReportSpellFlash_4D9630(recipient int, spellID spell.ID, flashC
 	buf[0] = byte(netmsg.MSG_REPORT_SPELL_STAT)
 	binary.LittleEndian.PutUint32(buf[1:], uint32(spellID))
 	buf[5] = flashCount
-	return s.NetSendPacketXxx0(recipient, buf[:], nil, 1) != 0
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, buf[:], nil, 1) != 0
 }
 
 func (s *Server) ReportPlayerScore_4D8EF0(unit *Object) {
@@ -486,7 +521,7 @@ func (s *Server) ReportPlayerScore_4D8EF0(unit *Object) {
 	binary.LittleEndian.PutUint16(packet[1:], uint16(unit.NetCode))
 	binary.LittleEndian.PutUint32(packet[3:], uint32(player.Lessons))
 	binary.LittleEndian.PutUint32(packet[7:], uint32(player.DeathCount))
-	s.NetSendPacketXxx1(255, packet[:11], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, packet[:11], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netScriptMessageKill_4D9760(u *Object) {
@@ -496,7 +531,7 @@ func (s *Server) Nox_xxx_netScriptMessageKill_4D9760(u *Object) {
 	pl := u.ControllingPlayer()
 	var buf [1]byte
 	buf[0] = byte(netmsg.MSG_MESSAGES_KILL)
-	s.NetSendPacketXxx0(pl.Index(), buf[:1], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(pl.Index(), buf[:1], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netKillChat_528D00(who *Object) {
@@ -531,13 +566,13 @@ func (s *Server) SendQuestSaveTransferStatus_4DCF80(playerIndex ntype.PlayerInd,
 	buf[0] = byte(netmsg.MSG_GAUNTLET)
 	buf[1] = 28
 	buf[2] = status
-	s.NetSendPacketXxx1(int(playerIndex), buf[:3], nil, 0)
+	s.QueueSequencedImportantPacket_4E5390(int(playerIndex), buf[:3], nil, 0)
 }
 
 func (s *Server) NetSendServerQuit() {
 	var buf [1]byte
 	buf[0] = byte(netmsg.MSG_SERVER_QUIT)
-	s.NetSendPacketXxx0(159, buf[:1], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(ImportantExcludeRecipient|HostPlayerIndex, buf[:1], nil, 1)
 }
 
 func (s *Server) SendGameBallStatus_4D95F0(recipient int32, state uint8, carrierNetCode uint16) int32 {
@@ -545,7 +580,7 @@ func (s *Server) SendGameBallStatus_4D95F0(recipient int32, state uint8, carrier
 	buf[0] = byte(netmsg.MSG_REPORT_BALL_STATUS)
 	buf[1] = state
 	binary.LittleEndian.PutUint16(buf[2:], carrierNetCode)
-	return int32(s.NetSendPacketXxx1(int(recipient), buf[:4], nil, 1))
+	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), buf[:4], nil, 1))
 }
 
 func (s *Server) SendTeamFlagStatus_4D95A0(
@@ -559,28 +594,28 @@ func (s *Server) SendTeamFlagStatus_4D95A0(
 	buf[2] = teamID
 	buf[3] = flagIndex
 	binary.LittleEndian.PutUint16(buf[4:], carrierNetCode)
-	return int32(s.NetSendPacketXxx1(int(recipient), buf[:6], nil, 1))
+	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), buf[:6], nil, 1))
 }
 
 func (s *Server) Nox_xxx_netObjectOutOfSight_528A60(ind int, obj *Object) int {
 	buf := visibilityPacket528A60(netmsg.MSG_OBJECT_OUT_OF_SIGHT, uint16(s.GetUnitNetCode(obj)))
-	return s.NetSendPacketXxx0(ind, buf[:], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(ind, buf[:], nil, 1)
 }
 
 func (s *Server) Nox_xxx_netObjectInShadows_528A90(ind int, obj *Object) int {
 	buf := visibilityPacket528A60(netmsg.MSG_OBJECT_IN_SHADOWS, uint16(s.GetUnitNetCode(obj)))
-	return s.NetSendPacketXxx0(ind, buf[:], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(ind, buf[:], nil, 1)
 }
 
 func (s *Server) SendDestroyedWall_4DF0A0(wall *Wall, recipient int) {
 	m := &noxnet.MsgWallDestroy{ID: wall.ReplicationID}
 	if recipient != 32 {
-		s.NetSendMsgXxx0(recipient, m, nil, 1)
+		s.QueueUnsequencedImportantMessage(recipient, m, nil, 1)
 		return
 	}
 	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
 		pl := it.UpdateDataPlayer().Player
-		s.NetSendMsgXxx0(pl.Index(), m, nil, 1)
+		s.QueueUnsequencedImportantMessage(pl.Index(), m, nil, 1)
 	}
 }
 
@@ -589,7 +624,7 @@ func (s *Server) SendVoteActive_507190(recipient int, active byte) int {
 	buf[0] = byte(netmsg.MSG_VOTE)
 	buf[1] = 6
 	buf[2] = active
-	return s.NetSendPacketXxx1(recipient, buf[:3], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, buf[:3], nil, 1)
 }
 
 func (s *Server) SendQuestDoorUnlock_4D6A20(recipient int, door *Object) int {
@@ -597,7 +632,7 @@ func (s *Server) SendQuestDoorUnlock_4D6A20(recipient int, door *Object) int {
 	buf[0] = byte(netmsg.MSG_GAUNTLET)
 	buf[1] = 15
 	binary.LittleEndian.PutUint16(buf[2:], uint16(door.Extent))
-	return s.NetSendPacketXxx0(recipient, buf[:4], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, buf[:4], nil, 1)
 }
 
 func (s *Server) SendQuestSilverKeySharing_4D7280(recipient int, enabled bool) int {
@@ -607,7 +642,7 @@ func (s *Server) SendQuestSilverKeySharing_4D7280(recipient int, enabled bool) i
 	if enabled {
 		buf[2] = 1
 	}
-	return s.NetSendPacketXxx1(recipient, buf[:3], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, buf[:3], nil, 1)
 }
 
 func (s *Server) QueuePointFXForVisiblePlayers_523030(effectPosition types.Pointf, packet []byte) {
@@ -822,7 +857,7 @@ func classStatsToNet(stats ClassStats) noxnet.MsgStatMult {
 
 func (s *Server) NetWriteClassStats(pind ntype.PlayerInd, stats ClassStats) int {
 	msg := classStatsToNet(stats)
-	return s.NetSendMsgXxx0(int(pind), &msg, nil, 1)
+	return s.QueueUnsequencedImportantMessage(int(pind), &msg, nil, 1)
 }
 func (s *Server) NetStatsMultiplier(u *Object) int {
 	if u == nil {
@@ -839,7 +874,7 @@ func (s *Server) Nox_xxx_netCreatureCmd_4D7EE0(player ntype.PlayerInd, orderType
 	var buf [2]byte
 	buf[0] = byte(netmsg.MSG_REPORT_CREATURE_CMD)
 	buf[1] = orderType
-	return s.NetSendPacketXxx1(int(player), buf[:2], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(player), buf[:2], nil, 1)
 }
 func (s *Server) Nox_xxx_orderUnitLocal_500C70(owner ntype.PlayerInd, orderType uint32) int {
 	return localUnitOrder500C70(owner, orderType, localUnitOrderHooks500C70[*Player]{
@@ -863,14 +898,14 @@ func playerCampingMarkerPacket(unit *Object, marker byte) [7]byte {
 func (s *Server) ShowCampingMarker_4D7B60(unit *Object) {
 	packet := playerCampingMarkerPacket(unit, 1)
 	for it := s.Players.FirstUnit(); it != nil; it = s.questNextPlayerUnit4DA7F0(it) {
-		s.NetSendPacketXxx0(it.UpdateDataPlayer().Player.Index(), packet[:], nil, 1)
+		s.QueueUnsequencedImportantPacket_4E5420(it.UpdateDataPlayer().Player.Index(), packet[:], nil, 1)
 	}
 }
 
 func (s *Server) HideCampingMarker_4D7BE0(unit *Object) {
 	packet := playerCampingMarkerPacket(unit, 2)
 	for it := s.Players.FirstUnit(); it != nil; it = s.questNextPlayerUnit4DA7F0(it) {
-		s.NetSendPacketXxx0(it.UpdateDataPlayer().Player.Index(), packet[:], nil, 1)
+		s.QueueUnsequencedImportantPacket_4E5420(it.UpdateDataPlayer().Player.Index(), packet[:], nil, 1)
 	}
 }
 
@@ -879,7 +914,7 @@ func (s *Server) SendIncomingCampingMarkers4DE270(player *Player) int {
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 		if unit.NetCode != player.NetCodeVal && unit.UpdateDataPlayer().IsCamping != 0 {
 			packet := playerCampingMarkerPacket(unit, 1)
-			result = s.NetSendPacketXxx0(player.Index(), packet[:], nil, 1)
+			result = s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:], nil, 1)
 		}
 	}
 	return result
@@ -913,7 +948,7 @@ func (s *Server) ReportObjectPoison_4D7F40(recipient, poisonedObject *Object, po
 	buf[0] = byte(netmsg.MSG_REPORT_OBJECT_POISON)
 	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(poisonedObject)))
 	buf[3] = uint8(poisonState)
-	return s.NetSendPacketXxx0(int(update.Player.PlayerInd), buf[:4], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(int(update.Player.PlayerInd), buf[:4], nil, 1)
 }
 func (s *Server) NetReportExperience(u *Object) { // sub_4D81A0
 	if !u.Class().Has(object.ClassPlayer) {
@@ -923,19 +958,19 @@ func (s *Server) NetReportExperience(u *Object) { // sub_4D81A0
 	var buf [5]byte
 	buf[0] = byte(netmsg.MSG_REPORT_EXPERIENCE)
 	binary.LittleEndian.PutUint32(buf[1:], uint32(x87TruncSignedQwordLow566DCC(float64(u.Experience))))
-	s.NetSendPacketXxx0(int(ud.Player.PlayerInd), buf[:5], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(int(ud.Player.PlayerInd), buf[:5], nil, 1)
 }
 func (s *Server) NetReportAnimFrame_4D81F0(recipient int, obj *Object) int {
 	var buf [7]byte
 	buf[0] = byte(netmsg.MSG_REPORT_ANIMATION_FRAME)
 	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(obj)))
 	binary.LittleEndian.PutUint32(buf[3:], obj.SyncAnimFrame)
-	return s.NetSendPacketXxx0(recipient, buf[:7], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, buf[:7], nil, 1)
 }
 func (s *Server) NetReportXStatus_4D8230(recipient int, obj *Object) int {
 	var packet [7]byte
 	packet[0] = byte(netmsg.MSG_REPORT_X_STATUS)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
 	binary.LittleEndian.PutUint32(packet[3:], obj.XStatusFlags)
-	return s.NetSendPacketXxx0(recipient, packet[:7], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, packet[:7], nil, 1)
 }

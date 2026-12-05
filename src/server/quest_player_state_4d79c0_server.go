@@ -85,5 +85,5 @@ func (s *Server) QuestNotifyPlayer4D9D20(recipient int, unit *Object) int {
 	packet[0] = 0xf0
 	packet[1] = 0x01
 	binary.LittleEndian.PutUint16(packet[2:], uint16(unit.NetCode))
-	return s.NetSendPacketXxx1(recipient, packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, packet[:], nil, 1)
 }

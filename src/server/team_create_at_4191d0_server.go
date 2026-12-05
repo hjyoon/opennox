@@ -71,7 +71,7 @@ func (s *Server) TeamCreateAtImpl4191D0(
 			return player.PlayerInd
 		},
 		resetPlayer: func(playerIndex uint8) {
-			s.NetSendPacketXxx1(int(playerIndex), []byte{54}, nil, 1)
+			s.QueueSequencedImportantPacket_4E5390(int(playerIndex), []byte{54}, nil, 1)
 		},
 		rebuildMasks: func(playerIndex uint8) {
 			_ = s.RebuildObjectPlayerMasks4E8110(int32(playerIndex))

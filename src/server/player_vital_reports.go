@@ -13,7 +13,7 @@ import (
 func (s *Server) NetSendPlayerHealth4D86E0(recipient int, health uint16) {
 	packet := [3]byte{byte(netmsg.MSG_REPORT_PLAYER_HEALTH)}
 	binary.LittleEndian.PutUint16(packet[1:], health)
-	s.NetSendPacketXxx1(recipient, packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(recipient, packet[:], nil, 1)
 }
 
 func (s *Server) NetSendTeamHealth4D8670(recipient int, unit *Object) int {
@@ -24,7 +24,7 @@ func (s *Server) NetSendTeamHealth4D8670(recipient int, unit *Object) int {
 	packet := [5]byte{0xc4, 12}
 	binary.LittleEndian.PutUint16(packet[2:], uint16(s.GetUnitNetCode(unit)))
 	packet[4] = byte(100 * uint32(health.Cur) / uint32(health.Max))
-	return s.NetSendPacketXxx1(recipient, packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, packet[:], nil, 1)
 }
 
 // ReportPlayerHealthToTeam4D86E0 uses the player slot before sending health.

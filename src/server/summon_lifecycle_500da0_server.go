@@ -151,7 +151,7 @@ func (s *Server) sendSummonStartEffect500DA0(
 	duration uint16,
 ) {
 	packet := SummonStartEffectPacket(effectID, position, direction, typeID, duration)
-	_ = s.NetSendPacketXxx0(255, packet[:], nil, 1)
+	_ = s.QueueUnsequencedImportantPacket_4E5420(ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
 func SummonCancelEffectPacket(effectID uint16) [3]byte {
@@ -163,7 +163,7 @@ func SummonCancelEffectPacket(effectID uint16) [3]byte {
 
 func (s *Server) sendSummonCancelEffect5011C0(effectID uint16) {
 	packet := SummonCancelEffectPacket(effectID)
-	_ = s.NetSendPacketXxx0(255, packet[:], nil, 1)
+	_ = s.QueueUnsequencedImportantPacket_4E5420(ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
 func recordAddressDword500DA0(record *DurSpell) uint32 {

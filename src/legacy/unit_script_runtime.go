@@ -101,7 +101,7 @@ func unitUnfreezeRuntime4E7A60(obj *server.Object, force uint32) byte {
 
 func netReportPlayerStatusNative4D8270(obj *server.Object) int {
 	return netReportPlayerStatusNativeWithSend4D8270(obj, func(playerInd byte, packet []byte) int {
-		return GetServer().S().NetSendPacketXxx0(int(playerInd), packet, nil, 1)
+		return GetServer().S().QueueUnsequencedImportantPacket_4E5420(int(playerInd), packet, nil, 1)
 	})
 }
 

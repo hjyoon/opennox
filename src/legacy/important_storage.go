@@ -10,40 +10,45 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const importantLegacyPointerWords = 3 * (unsafe.Sizeof(uintptr(0))/4 - 1)
+const (
+	importantPacketPayloadLimit_4E505E = 150
+	importantLegacyPointerWords        = 3 * (unsafe.Sizeof(uintptr(0))/4 - 1)
+	importantPacketPoolOffset_7528D8   = 0x7528D8 - 0x5D4594 // GAME.EXE 004E50F5 stores the class.
+)
 
+// GAME.EXE 004E50CB allocates a 0x1A0-byte PE32 record.
 type importantPacket struct {
-	created_frame          uint32
-	last_send_frame        [32]uint32
-	retry_delay            [32]uint8
-	send_count             uint8
-	reserved_165           [3]byte
-	acknowledged_mask      uint32
-	sent_mask              uint32
-	recipient_mask         uint32
-	remove_if_disconnected uint32
-	sequence_enabled       uint8
-	reserved_185           byte
-	sequence               [32]uint16
-	recipient              int8
-	payload                [150]byte
-	payload_size           uint8
-	reserved_402           [2]byte
-	legacy                 [importantLegacyPointerWords]uint32
-	related_object         *server.Object
-	next, prev             *importantPacket
+	createdFrame         uint32     // PE32 +0x000, saved at 004E51AE.
+	lastSendFrame        [32]uint32 // PE32 +0x004, updated at 004E5A03.
+	retryDelay           [32]uint8  // PE32 +0x084, set at 004E59F7.
+	resendCount          uint8      // PE32 +0x0A4, cleared at 004E5184.
+	paddingA5            [3]byte
+	acknowledgedMask     uint32 // PE32 +0x0A8, tested at 004E5812.
+	sentMask             uint32 // PE32 +0x0AC, updated at 004E59D3.
+	recipientMask        uint32 // PE32 +0x0B0, snapshot of connected recipients at 004E5190.
+	removeIfDisconnected uint32 // PE32 +0x0B4, stored at 004E516C.
+	sequenceMode         uint8  // PE32 +0x0B8, tested at 004E5939.
+	paddingB9            byte
+	sequence             [32]uint16                               // PE32 +0x0BA, assigned at 004E51EA.
+	recipient            int8                                     // PE32 +0x0FA, stored at 004E5166.
+	payload              [importantPacketPayloadLimit_4E505E]byte // PE32 +0x0FB, destination at 004E513A.
+	payloadSize          uint8                                    // PE32 +0x191, written at 004E5152.
+	padding192           [2]byte
+	pe32PointerSlots     [importantLegacyPointerWords]uint32 // PE32 pointer positions in the widened record.
+	relatedObject        *server.Object                      // PE32 +0x194, set at 004E515C.
+	next, prev           *importantPacket                    // PE32 +0x198 and +0x19C, linked at 004E5260.
 }
 
 // The C-facing test helpers exercise the same records through the typed ABI.
 type importantPacketC = importantPacket
 
 type importantRateEntry struct {
-	resends_per_update uint8
-	resend_interval    uint8
-	update_rate        uint8
-	reserved_3         byte
-	threshold          uint32
-	lower_threshold    uint32
+	resendsPerUpdate uint8 // PE32 +0x00, the retry limit used by 004E5770.
+	resendInterval   uint8 // PE32 +0x01, read at 004E59E5.
+	updateRate       uint8 // PE32 +0x02, refreshed by 004E5670.
+	padding03        byte
+	threshold        uint32 // PE32 +0x04, calculated by 004E4E50.
+	lowerThreshold   uint32 // PE32 +0x08, calculated by 004E4E50.
 }
 
 type importantRateControls [32]importantRateEntry
@@ -72,13 +77,13 @@ var (
 		return noxflags.HasEngine(noxflags.EngineReplayRead)
 	}
 	importantRateAdjustHook = func(ind uint8) {
-		adjustImportantRate(ind)
+		adjustImportantResendRate_4E5670(ind)
 	}
 	GetServerUpdateBytesWritten_4DFB20 func() int
 	importantNetSendHook               = func(playerIndex uint8, messageKind int, data []byte) bool {
 		ind := ntype.PlayerInd(playerIndex)
 		kind := netlist.Kind(messageKind)
-		if playerIndex == 31 {
+		if playerIndex == server.HostPlayerIndex {
 			return GetServer().S().NetList.AddToMsgListCli(ind, kind, data)
 		}
 		return GetServer().S().NetList.ClientSend0(ind, kind, data, GetServerUpdateBytesWritten_4DFB20())
@@ -89,7 +94,7 @@ func importantAllocClassC() unsafe.Pointer { return importantQueue.pool }
 
 func setImportantAllocClassC(p unsafe.Pointer) {
 	importantQueue.pool = p
-	writeImportantABISlot(memmap.PtrUint32(0x5D4594, 1565508), p)
+	writeImportantABISlot(memmap.PtrUint32(0x5D4594, importantPacketPoolOffset_7528D8), p)
 }
 
 func writeImportantABISlot(slot *uint32, pointer unsafe.Pointer) {
@@ -110,24 +115,24 @@ func setImportantLast(packet *importantPacket) {
 	writeImportantABISlot(&legacyAddressableWords.importantQueueTailSlot_7528E0, unsafe.Pointer(packet))
 }
 
-func clearImportantLegacySlot(packet *importantPacket, index int) {
-	if len(packet.legacy) != 0 {
-		packet.legacy[index] = 0
+func clearImportantPE32PointerSlot(packet *importantPacket, index int) {
+	if len(packet.pe32PointerSlots) != 0 {
+		packet.pe32PointerSlots[index] = 0
 	}
 }
 
 func setImportantRelatedObject(packet *importantPacket, object *server.Object) {
-	clearImportantLegacySlot(packet, 0)
-	packet.related_object = object
+	clearImportantPE32PointerSlot(packet, 0)
+	packet.relatedObject = object
 }
 
 func setImportantNext(packet, next *importantPacket) {
-	clearImportantLegacySlot(packet, 1)
+	clearImportantPE32PointerSlot(packet, 1)
 	packet.next = next
 }
 
 func setImportantPrev(packet, prev *importantPacket) {
-	clearImportantLegacySlot(packet, 2)
+	clearImportantPE32PointerSlot(packet, 2)
 	packet.prev = prev
 }
 

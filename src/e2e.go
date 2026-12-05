@@ -3013,14 +3013,14 @@ func (sc *e2eScenario) ArmPlayerHUDBars(name string) {
 		binary.LittleEndian.PutUint16(healthPacket[1:], wireCode)
 		binary.LittleEndian.PutUint16(healthPacket[3:], e2e.hudHealthCurrent)
 		binary.LittleEndian.PutUint16(healthPacket[5:], e2e.hudHealthMaximum)
-		noxServer.NetSendPacketXxx1(update.Player.Index(), healthPacket[:], nil, 1)
+		noxServer.QueueSequencedImportantPacket_4E5390(update.Player.Index(), healthPacket[:], nil, 1)
 
 		var manaPacket [7]byte
 		manaPacket[0] = byte(netmsg.MSG_REPORT_TOTAL_MANA)
 		binary.LittleEndian.PutUint16(manaPacket[1:], wireCode)
 		binary.LittleEndian.PutUint16(manaPacket[3:], e2e.hudManaCurrent)
 		binary.LittleEndian.PutUint16(manaPacket[5:], e2e.hudManaMaximum)
-		noxServer.NetSendPacketXxx1(update.Player.Index(), manaPacket[:], nil, 1)
+		noxServer.QueueSequencedImportantPacket_4E5390(update.Player.Index(), manaPacket[:], nil, 1)
 		e2eLog.Printf("PLAYER HUD ARMED: player=%p netcode=%d health=%d/%d mana=%d/%d frame=%d",
 			player, wireCode, e2e.hudHealthCurrent, e2e.hudHealthMaximum,
 			e2e.hudManaCurrent, e2e.hudManaMaximum, e2e.hudFrameBefore)
@@ -8532,7 +8532,7 @@ func (sc *e2eScenario) DamageInventoryItem(typeID string, health int, name strin
 		legacy.Nox_xxx_unitSetHP_4E4560(item, uint16(health))
 		packet := server.BuildShopItemHealthPacket4D87A0(item)
 		player := noxServer.Players.HostUnit().UpdateDataPlayer().Player
-		noxServer.NetSendPacketXxx1(player.Index(), packet[:], nil, 0)
+		noxServer.QueueSequencedImportantPacket_4E5390(player.Index(), packet[:], nil, 0)
 		e2eLog.Printf("INVENTORY DAMAGE FIXTURE: item=%s netcode=%d before=%d after=%d max=%d worth=%d", typeID, item.NetCode, before, item.HealthData.Cur, item.HealthData.Max, item.Worth)
 	})
 }
@@ -8581,7 +8581,7 @@ func (sc *e2eScenario) SetPlayerGold(gold int, name string) {
 		player.GoldVal = uint32(gold)
 		legacy.Nox_xxx_protectGoldDelta_56F920(player.ProtPlayerGold, int32(player.GoldVal-before))
 		packet := server.BuildShopGoldReportPacket4D8870(player.GoldVal)
-		noxServer.NetSendPacketXxx0(player.Index(), packet[:], nil, 1)
+		noxServer.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:], nil, 1)
 		e2eLog.Printf("PLAYER GOLD FIXTURE: before=%d after=%d", before, player.GoldVal)
 	})
 }

@@ -300,7 +300,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 			var packet [3]byte
 			packet[0] = byte(netmsg.MSG_PLAYER_DIED)
 			binary.LittleEndian.PutUint16(packet[1:], uint16(obj.NetCode))
-			s.NetSendPacketXxx1(255, packet[:], nil, 0)
+			s.QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 0)
 		},
 		ProtectMana: func(token uint32, delta int16) {
 			AdjustProtectedMana_56F9E0(int(token), delta)
@@ -315,7 +315,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 		CancelTrade:     Nox_xxx_shopCancelSession_510DC0,
 		Quest: &server.PlayerDieQuestRuntime54D2B0{
 			SendStats: func(index uint8, packet [14]byte) {
-				s.NetSendPacketXxx0(int(index), packet[:], nil, 1)
+				s.QueueUnsequencedImportantPacket_4E5420(int(index), packet[:], nil, 1)
 			},
 			RecordDeath: server.QuestRecordDeath4D6130,
 			ResetPlayer: ResetQuestPlayerStats_4D6000,

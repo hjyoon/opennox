@@ -1076,7 +1076,7 @@ func (s *Server) quoteShopSell5109C0(
 
 func (s *Server) SendShopSellQuoteNative5109C0(player *Player, item *Object, cost uint32) int {
 	packet := BuildShopSellQuotePacket5109C0(item, cost)
-	return s.NetSendPacketXxx0(player.Index(), packet[:], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:], nil, 1)
 }
 
 // SellShopItemNative510BE0 restores the C9/18 single-item completion path.
@@ -1252,7 +1252,7 @@ func (s *Server) quoteShopRepair5108D0(
 
 func (s *Server) SendShopRepairQuoteNative5108D0(player *Player, item *Object, cost uint32) int {
 	packet := BuildShopRepairQuotePacket5108D0(item, cost)
-	return s.NetSendPacketXxx0(player.Index(), packet[:], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:], nil, 1)
 }
 
 // RepairShopItemNative510AE0 restores the C9/1A single-item completion path
@@ -1448,7 +1448,7 @@ func BuildShopItemPacket50F2B0(item *Object, cost uint32) [ShopItemPacketSize50F
 func (s *Server) SendShopItemNative50F2B0(recipient *Object, node *TradeItem) int {
 	packet := BuildShopItemPacket50F2B0(node.Item, node.Cost)
 	update := (*PlayerUpdateData)(recipient.UpdateData)
-	return s.NetSendPacketXxx1(int(update.Player.PlayerInd), packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(update.Player.PlayerInd), packet[:], nil, 1)
 }
 
 // SendShopItemsNative50F280 sends the linked stock in order. The original
@@ -1562,7 +1562,7 @@ func (s *Server) SendShopStartNative50F0F0(session *TradeSession) int {
 	data := merchant.InitDataShopkeeper()
 	packet := BuildShopStartPacket50F0F0(merchant.TypeInd, s.ShopObjectName4E39F0(merchant), data.ShopText[:])
 	update := (*PlayerUpdateData)(recipient.UpdateData)
-	return s.NetSendPacketXxx1(int(update.Player.PlayerInd), packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(update.Player.PlayerInd), packet[:], nil, 1)
 }
 
 // BuildShopStartPacket50F0F0 constructs the original 86-byte C9/0D packet:

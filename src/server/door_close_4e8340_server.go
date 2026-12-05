@@ -61,7 +61,7 @@ func (s *Server) DoorExtentPacket4D6A20(recipient int32, obj *Object) int32 {
 			if relatedObject != 0 {
 				panic("004D6A20 related object must be nil")
 			}
-			return int32(s.NetSendPacketXxx0(int(recipient), packet[:], nil, int(removeIfDisconnected)))
+			return int32(s.QueueUnsequencedImportantPacket_4E5420(int(recipient), packet[:], nil, int(removeIfDisconnected)))
 		},
 	})
 }

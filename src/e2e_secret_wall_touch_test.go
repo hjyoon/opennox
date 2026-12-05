@@ -292,7 +292,7 @@ func TestE2ESecretWallTouchDoesNotSupplyWallOrCollisionResults(t *testing.T) {
 	forbiddenCalls := map[string]bool{
 		"AttachSecret": true, "SetData": true, "Enable": true, "Toggle": true, "open": true, "close": true,
 		"sub_548100": true, "sub_54FFC0": true, "DetachInventoryItem_4ED0C0": true, "EventPos": true, "EventObj": true,
-		"NetSendPacketXxx0": true, "NetSendPacketXxx": true, "handleWallStatePacketNative48EA70": true,
+		"NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "NetSendPacketXxx": true, "handleWallStatePacketNative48EA70": true,
 		"Uint8Ptr": true, "Uint32Ptr": true, "PtrOff": true, "PtrT": true, "NewObjectByTypeID": true,
 	}
 	var inspectWrite func(ast.Expr)

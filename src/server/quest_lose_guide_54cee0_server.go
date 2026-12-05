@@ -29,7 +29,7 @@ func (s *Server) QuestLoseGuide54CEE0(unit *Object) {
 			return int32(s.Rand.Logic.IntClamp(int(minimum), int(maximum)))
 		},
 		sendPacket: func(recipient uint8, packet [4]byte) int32 {
-			return int32(s.NetSendPacketXxx0(int(recipient), packet[:], nil, 1))
+			return int32(s.QueueUnsequencedImportantPacket_4E5420(int(recipient), packet[:], nil, 1))
 		},
 	})
 }

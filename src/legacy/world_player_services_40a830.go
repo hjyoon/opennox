@@ -33,11 +33,11 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 	TimerStart:  func() { resetMatchTimerFromModeLimitNative_40A250() },
 	TimerSet:    setMatchTimerStateNative_40A1F0,
 	Send: func(recipient int32, packet []byte) int32 {
-		return int32(GetServer().S().NetSendPacketXxx1(int(recipient), packet, nil, 0))
+		return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet, nil, 0))
 	},
 	Lesson: func(unit *server.Object) {
 		packet := playerLessonPacket4D8EF0(unit)
-		GetServer().S().NetSendPacketXxx1(255, packet[:], nil, 1)
+		GetServer().S().QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 1)
 	},
 	Minimap: func(mark bool, index byte, object *server.Object, flags uint32) {
 		players := &GetServer().S().Players

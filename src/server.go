@@ -69,7 +69,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	}
 	s.Server.ExtServer = unsafe.Pointer(s)
 	s.Server.CurrentMapXxx = s.nox_server_currentMapGetFilename_409B30
-	s.NetSendPacketXxx = legacy.Nox_xxx_netSendPacket_4E5030
+	s.NetSendPacketXxx = legacy.QueueImportantPacket_4E5030
 	s.NetStr.OnDiscover = nox_xxx_servNetInitialPackets_552A80_discover
 	s.NetStr.OnExtPacket = handleGameExPacket_10002680
 	s.NetStr.GetMaxPlayers = func() int {
@@ -498,7 +498,7 @@ func (s *Server) updateRemotePlayers() error {
 			s.queuePlayerWorldUpdates_518EE0(pl.PlayerUnit)
 		}
 		if pl.PlayerUnit == s.Players.HostUnit() {
-			legacy.Nox_xxx_netImportant_4E5770(byte(pl.Index()), 1)
+			legacy.FlushImportantPackets_4E5770(byte(pl.Index()), int(netlist.Kind1))
 		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
 			s.NetStr.ByPlayer(pl).FlushAndPoll()
 		}
@@ -640,7 +640,7 @@ func (s *Server) replicateSecretWallState_519660(secretWall *server.SecretWall, 
 	if previouslyOpen != open {
 		wall := s.Walls.GetWallAtGrid(image.Pt(int(secretWall.X), int(secretWall.Y)))
 		if !broadcastSecretWallOpenState_519660(s.Players.List(), wall, open, func(recipient int, packet []byte) {
-			s.NetSendPacketXxx0(recipient, packet, nil, 1)
+			s.QueueUnsequencedImportantPacket_4E5420(recipient, packet, nil, 1)
 		}) {
 			return
 		}

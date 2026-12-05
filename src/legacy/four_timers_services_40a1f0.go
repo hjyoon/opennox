@@ -12,5 +12,5 @@ func timerStatusPacket4D8F50(status int32) [13]byte {
 
 func timerNativeNotify40A1F0(recipient, active int32) int32 {
 	packet := timerStatusPacket4D8F50(active)
-	return int32(GetServer().S().NetSendPacketXxx1(int(recipient), packet[:], nil, 1))
+	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }

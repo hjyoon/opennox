@@ -51,7 +51,7 @@ func questExitCountdownNative4E8E60(deps questExitCountdownNativeDeps4E8E60) int
 
 func (s *Server) questExitSendGauntlet4E8E60(recipient int32) int32 {
 	packet := [2]byte{0xf0, 0x14}
-	return int32(s.NetSendPacketXxx0(int(recipient), packet[:], nil, 1))
+	return int32(s.QueueUnsequencedImportantPacket_4E5420(int(recipient), packet[:], nil, 1))
 }
 
 // QuestExitCountdown4E8E60 binds the restored countdown contract to native

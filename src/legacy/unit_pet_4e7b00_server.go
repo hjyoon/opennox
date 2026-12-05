@@ -84,7 +84,7 @@ func netMonitorCreatureNative4D9250(s *server.Server, playerInd byte, obj *serve
 
 func netUnmonitorCreatureNative4D92A0(s *server.Server, playerInd byte, obj *server.Object) int {
 	packet := creatureUnmonitorPacket(obj)
-	return s.NetSendPacketXxx1(int(playerInd), packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(playerInd), packet[:], nil, 1)
 }
 
 func netReportTotalHealthNative4D85C0(s *server.Server, playerInd byte, obj *server.Object) int {

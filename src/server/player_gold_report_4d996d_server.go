@@ -23,7 +23,7 @@ func goldReportNative4D8870(
 }
 
 func (s *Server) sendGoldReport4D8870(recipient int32, packet [ShopGoldReportPacketSize4D8870]byte, related *Object, remove int32) int32 {
-	return int32(s.NetSendPacketXxx0(int(recipient), packet[:], related, int(remove)))
+	return int32(s.QueueUnsequencedImportantPacket_4E5420(int(recipient), packet[:], related, int(remove)))
 }
 
 func (s *Server) NetReportGold4D8870(recipient int32, unit *Object) (int32, bool) {

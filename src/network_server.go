@@ -175,7 +175,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 						legacy.PlayerMeetsItemStrength_4F3180,
 						func(index byte) {
 							response := [4]byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 0, 0, 1}
-							s.NetSendPacketXxx1(int(index), response[:], nil, 0)
+							s.QueueSequencedImportantPacket_4E5390(int(index), response[:], nil, 0)
 						},
 					)
 				},
@@ -271,7 +271,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 				s.Printf(console.ColorRed, str, pl.Name())
 			}
 		}
-		s.NetSendPacketXxx0(pl.Index(), buf[:2], nil, 1)
+		s.QueueUnsequencedImportantPacket_4E5420(pl.Index(), buf[:2], nil, 1)
 		return 1 + 20, true
 	case netmsg.MSG_SERVER_CMD:
 		if len(data) < 7 {
@@ -519,7 +519,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 					legacy.Nox_xxx_unitUnFreeze_4E7A60(player, int(force))
 				},
 				Send: func(recipient byte, packet [2]byte) {
-					s.NetSendPacketXxx0(int(recipient), packet[:], nil, 1)
+					s.QueueUnsequencedImportantPacket_4E5420(int(recipient), packet[:], nil, 1)
 				},
 				CallEnd: func(index int32, caller, trigger *server.Object) {
 					if err := s.noxScript.CallByIndex(int(index), caller, trigger); err != nil {
@@ -552,7 +552,7 @@ func (s *Server) reportShopGold(recipient *server.Player, owner *server.Object) 
 		return
 	}
 	packet := server.BuildShopGoldReportPacket4D8870(current.GoldVal)
-	s.NetSendPacketXxx0(recipient.Index(), packet[:], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(recipient.Index(), packet[:], nil, 1)
 }
 
 func (s *Server) shopBuyRuntime5100C0() server.ShopBuyRuntime5100C0 {
@@ -609,12 +609,12 @@ func (s *Server) shopBuyRuntimeWithSound5100C0(play func(sound.ID, *server.Objec
 		ProtectGold: legacy.Nox_xxx_protectGoldDelta_56F920,
 		SendItemRemoved: func(player *server.Player, item *server.Object) {
 			packet := server.BuildShopItemRemovePacket50E820(item)
-			s.NetSendPacketXxx1(player.Index(), packet[:], nil, 1)
+			s.QueueSequencedImportantPacket_4E5390(player.Index(), packet[:], nil, 1)
 		},
 		ReportGold: s.reportShopGold,
 		ReportMissingGold: func(player *server.Player, amount uint16) int {
 			packet := server.BuildShopMissingGoldPacket5104F0(amount)
-			return s.NetSendPacketXxx0(player.Index(), packet[:], nil, 1)
+			return s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:], nil, 1)
 		},
 		ReportMaxSameItem: func(player *server.Object) bool {
 			message := s.Strings().GetString("pickup.c:MaxSameItem")
@@ -696,7 +696,7 @@ func (s *Server) shopRepairRuntimeWithSound5108D0(play func(sound.ID, *server.Ob
 		SendQuote:         s.Server.SendShopRepairQuoteNative5108D0,
 		ReportHealth: func(player *server.Player, item *server.Object) {
 			packet := server.BuildShopItemHealthPacket4D87A0(item)
-			s.NetSendPacketXxx1(player.Index(), packet[:], nil, 0)
+			s.QueueSequencedImportantPacket_4E5390(player.Index(), packet[:], nil, 0)
 		},
 		ReportCharges: func(player *server.Player, item *server.Object, charge, maximum uint8) {
 			legacy.Nox_xxx_netReportCharges_4D82B0(player.PlayerInd, item, charge, maximum)
@@ -759,12 +759,12 @@ func (s *Server) tradeP2PRuntime50F3A0() server.TradeP2PRuntime50F3A0 {
 	return server.TradeP2PRuntime50F3A0{
 		Send: func(player *server.Player, packet []byte) {
 			if player != nil {
-				s.NetSendPacketXxx1(player.Index(), packet, nil, 1)
+				s.QueueSequencedImportantPacket_4E5390(player.Index(), packet, nil, 1)
 			}
 		},
 		SendClose: func(player *server.Player, packet []byte) {
 			if player != nil {
-				s.NetSendPacketXxx0(player.Index(), packet, nil, 1)
+				s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet, nil, 1)
 			}
 		},
 		PutInventory: func(player, item *server.Object) {

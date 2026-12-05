@@ -71,7 +71,7 @@ func playerSubStaminaNative4F7D30(
 func (s *Server) NetReportStamina4D8800(recipient int32, unit *Object) (int32, bool) {
 	return playerSubStaminaReportNative4D8800(recipient, unit, playerSubStaminaReportNativeDeps4D8800{
 		sendReliable: func(recipient int32, packet [2]byte, related *Object, remove int32) int32 {
-			return int32(s.NetSendPacketXxx1(int(recipient), packet[:], related, int(remove)))
+			return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], related, int(remove)))
 		},
 	})
 }

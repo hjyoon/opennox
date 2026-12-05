@@ -112,7 +112,7 @@ func spellGrantRewardNotifyNative4FAD50(
 	spellID int32,
 ) {
 	RewardNotifyNative4FAD50(recipient, source, kind, byte(spellID), func(recipient int, packet []byte) int {
-		return s.NetSendPacketXxx0(recipient, packet, nil, 1)
+		return s.QueueUnsequencedImportantPacket_4E5420(recipient, packet, nil, 1)
 	})
 }
 
@@ -157,7 +157,7 @@ func spellGrantReportNative4D7F90(
 		packet[3] |= 0x80
 	}
 	player = update.Player
-	s.NetSendPacketXxx1(int(player.PlayerInd), packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(int(player.PlayerInd), packet[:], nil, 1)
 }
 
 func spellGrantServerDeps4FB550(

@@ -44,8 +44,8 @@ func sendGameSettings() int32 {
 		binary.LittleEndian.PutUint32(details[45:49], uint32(matchTimerRemainingMillisNative_40A230()))
 	}
 	const clients = int32(0x80 | server.HostPlayerIndex)
-	sendImportantPacketNative(clients, unsafe.Pointer(&game[0]), int32(len(game)), nil, 0, 1)
-	return sendImportantPacketNative(clients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, 1)
+	enqueueImportantPacket_4E5030(clients, unsafe.Pointer(&game[0]), int32(len(game)), nil, 0, server.ImportantPacketSequenced)
+	return enqueueImportantPacket_4E5030(clients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, server.ImportantPacketSequenced)
 }
 
 func Nox_xxx_servResetPlayers_4D23C0() {

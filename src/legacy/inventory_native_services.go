@@ -51,7 +51,7 @@ func inventoryPutImpl4F3070(owner, item *server.Object, reportPickup bool) {
 	s.InventoryPutImpl4F3070(owner, item, int32(bool2int(reportPickup)), server.InventoryPutRuntime4F3070{
 		ReportPickup: func(index uint8, item *server.Object) {
 			send := func(recipient int, packet []byte) int {
-				return s.NetSendPacketXxx1(recipient, packet, nil, 0)
+				return s.QueueSequencedImportantPacket_4E5390(recipient, packet, nil, 0)
 			}
 			send(int(index), inventoryPickupPacket4D8A60(item))
 			reportItemHealth4D87A0(int(index), item, send)

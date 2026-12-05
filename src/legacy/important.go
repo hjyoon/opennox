@@ -36,7 +36,7 @@ func setImportantNativeListC(first, last unsafe.Pointer) {
 }
 
 func importantPacketRelatedObjectC(packet unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Pointer((*importantPacketC)(packet).related_object)
+	return unsafe.Pointer((*importantPacketC)(packet).relatedObject)
 }
 
 func setImportantPacketRelatedObjectC(packet, object unsafe.Pointer) {

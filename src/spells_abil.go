@@ -151,7 +151,7 @@ func (a *serverAbilities) reportActiveState_4D8150(unit *server.Object, ability 
 		packet[1] = byte(ability)
 		packet[2] = byte(bool2int(active))
 		player := unit.ControllingPlayer()
-		a.s.NetSendPacketXxx0(player.Index(), packet[:3], nil, 1)
+		a.s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:3], nil, 1)
 	}
 }
 
@@ -162,7 +162,7 @@ func (a *serverAbilities) reportCooldownState_4D8100(unit *server.Object, abilit
 		packet[1] = byte(ability)
 		packet[2] = ready
 		player := unit.ControllingPlayer()
-		a.s.NetSendPacketXxx0(player.Index(), packet[:3], nil, 1)
+		a.s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:3], nil, 1)
 	}
 }
 
@@ -172,7 +172,7 @@ func (a *serverAbilities) reportAbilityReset_4D80C0(unit *server.Object, ability
 		var packet [2]byte
 		packet[0] = byte(netmsg.MSG_RESET_ABILITIES)
 		packet[1] = byte(ability)
-		a.s.NetSendPacketXxx0(player.Index(), packet[:2], nil, 1)
+		a.s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:2], nil, 1)
 	}
 }
 

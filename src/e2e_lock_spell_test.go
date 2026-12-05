@@ -102,7 +102,7 @@ func TestE2ELockFixtureDoesNotSupplyResults(t *testing.T) {
 		if call, ok := n.(*ast.CallExpr); ok {
 			if method, ok := call.Fun.(*ast.SelectorExpr); ok {
 				switch method.Sel.Name {
-				case "CastLock52CE90", "CastLock_52CE90", "EventObj", "NetSendPacketXxx0", "SetOwner", "SetFrame", "ResetRandom", "Srand":
+				case "CastLock52CE90", "CastLock_52CE90", "EventObj", "NetSendPacketXxx0", "QueueUnsequencedImportantPacket_4E5420", "QueueImportantPacket_4E5030", "SetOwner", "SetFrame", "ResetRandom", "Srand":
 					t.Errorf("fixture bypasses normal live game API or supplies an outcome: %s", method.Sel.Name)
 				}
 			}

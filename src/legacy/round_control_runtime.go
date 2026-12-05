@@ -81,7 +81,7 @@ func sendServerGUISettings_4DD9B0(code byte, settings unsafe.Pointer, player int
 	var packet [2 + serverGUISettingsWireSize]byte
 	packet[0], packet[1] = byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS), code
 	copy(packet[2:], unsafe.Slice((*byte)(settings), serverGUISettingsWireSize))
-	return sendImportantPacketNative(player, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+	return enqueueImportantPacket_4E5030(player, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketSequenced)
 }
 
 func SendServerGUISettings_4DD9B0(code int, settings *server.Settings2, player int) {

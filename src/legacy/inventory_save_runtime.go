@@ -75,18 +75,18 @@ func clearInventoryAlternateCell() {
 func sendSavedSecondaryWeapon(recipient int32, item *server.Object, status byte) int32 {
 	code := uint16(GetServer().S().GetUnitNetCode(item))
 	packet := [4]byte{0xe0, byte(code), byte(code >> 8), status}
-	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketSequenced)
 }
 
 func sendSavedQuiver(recipient int32, item *server.Object) int32 {
 	code := uint16(GetServer().S().GetUnitNetCode(item))
 	packet := [3]byte{0xe1, byte(code), byte(code >> 8)}
-	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketSequenced)
 }
 
 func sendInventoryLoaded(recipient int32) int32 {
 	packet := [1]byte{113}
-	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 1)
+	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketSequenced)
 }
 
 func playerInventoryNotifyLoaded41AC30(ind byte) {

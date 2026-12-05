@@ -15,7 +15,7 @@ const (
 )
 
 var sendChapterEndPacket4D9560 = func(recipient int32, packet [3]byte) int32 {
-	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 0)
+	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, server.ImportantPacketUnsequenced)
 }
 
 func sendChapterEnd(recipient int32, stage byte, endState int32) int32 {

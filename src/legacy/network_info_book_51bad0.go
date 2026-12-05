@@ -23,7 +23,7 @@ func networkInfoBookCall51BAD0(
 				_ = code & 0x8000
 			},
 			Send: func(recipient uint8, response [server.NetworkInfoBookPacketSize51BAD0]byte) {
-				srv.NetSendPacketXxx0(int(recipient), response[:], nil, 1)
+				srv.QueueUnsequencedImportantPacket_4E5420(int(recipient), response[:], nil, 1)
 			},
 		},
 	)

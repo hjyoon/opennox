@@ -519,7 +519,7 @@ func sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, timerState int) {
 	binary.LittleEndian.PutUint32(buf[1:], uint32(timerState))
 	binary.LittleEndian.PutUint32(buf[5:], uint32(legacy.MatchTimerRemainingMillis_40A230()))
 	binary.LittleEndian.PutUint32(buf[9:], s.Frame())
-	s.NetSendPacketXxx1(int(recipient), buf[:13], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(int(recipient), buf[:13], nil, 1)
 }
 
 func (s *Server) netSendAudioEvent(u *server.Object, ev *server.AudioEvent, perc int32) bool {

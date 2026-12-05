@@ -42,7 +42,7 @@ func disconnectPlayer4DE7C0(index int32) {
 
 	packet := [3]byte{byte(netmsg.MSG_PLAYER_QUIT)}
 	binary.LittleEndian.PutUint16(packet[1:], uint16(world.GetUnitNetCode(player.PlayerUnit)))
-	sendImportantPacketNative(index|0x80, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, 0)
+	enqueueImportantPacket_4E5030(index|server.ImportantExcludeRecipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketUnsequenced)
 	outer.DelayedDelete(player.PlayerUnit)
 	player.PlayerUnit = nil
 	clearDisconnectedPeerState4DE7C0(world, int(index))

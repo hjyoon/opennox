@@ -20,5 +20,5 @@ func (s *Server) PlayerItemEnchantmentReport4D99A7(unit *Object, update *PlayerU
 
 func (s *Server) NetReportItemEnchantment4D8840(recipient int, unit *Object) int {
 	packet := [2]byte{91, byte(unit.EquipmentEnchantFlags)}
-	return s.NetSendPacketXxx0(recipient, packet[:], nil, 1)
+	return s.QueueUnsequencedImportantPacket_4E5420(recipient, packet[:], nil, 1)
 }

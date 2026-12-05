@@ -24,7 +24,7 @@ type OutboundObjectChatRuntime struct {
 func (s *Server) OutboundObjectChatRuntime() OutboundObjectChatRuntime {
 	return OutboundObjectChatRuntime{
 		UnitCode:  func(unit *Object) uint32 { return uint32(s.GetUnitNetCode(unit)) },
-		Send:      s.NetSendPacketXxx0,
+		Send:      s.QueueUnsequencedImportantPacket_4E5420,
 		FirstUnit: s.Players.FirstUnit,
 		NextUnit:  s.questNextPlayerUnit4DA7F0,
 		Queue: func(index uint8, kind netlist.Kind, packet []byte) int32 {

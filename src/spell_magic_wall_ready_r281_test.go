@@ -10,7 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// These are actual spellWall/NetSendPacketXxx0 calls with a synthetic external
+// These are actual spellWall/QueueUnsequencedImportantPacket_4E5420 calls with a synthetic external
 // sender. They do not run a socket, C important-packet service, map, or client.
 type magicWallPacketR281 struct {
 	recipient int

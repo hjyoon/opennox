@@ -188,7 +188,7 @@ func TestE2EToxicCloudObserverDoesNotSupplyResults(t *testing.T) {
 	calls := map[string]bool{"CastToxicCloud52DB60": true, "CastToxicCloud_52DB60": true,
 		"MonsterActionCast5413B0": true, "ToxicCloudUpdate53D850": true, "CallDamage": true,
 		"DefaultDamageWorld4E0B30": true, "Poison": true, "PoisonActivate": true, "Raise": true,
-		"DrawImageAt": true, "NetSendPacketXxx": true, "NetSendPacketXxx0": true,
+		"DrawImageAt": true, "NetSendPacketXxx": true, "NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true,
 		"SetHealth": true, "SetMaxHealth": true, "SetPos": true, "DelayedDelete": true}
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)

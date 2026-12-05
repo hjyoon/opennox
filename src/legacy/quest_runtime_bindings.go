@@ -97,7 +97,7 @@ func sendQuestStagePacket(recipient int32, kind byte, ready bool) int32 {
 	binary.LittleEndian.PutUint16(packet[2:4], uint16(Nox_game_getQuestStage_4E3CC0()))
 	writeQuestStageName(packet[5:37], questStageFirstNameOffset)
 	writeQuestStageName(packet[37:69], questStageSecondNameOffset)
-	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
+	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, server.ImportantPacketSequenced)
 }
 
 func SetQuestGeneratorGroup_51A920(group int) {
@@ -138,7 +138,7 @@ func Nox_game_sendQuestStage_4D6960(recipient ntype.PlayerInd) {
 
 func sendQuestStartNotice(recipient int32) int32 {
 	packet := [2]byte{byte(netmsg.MSG_GAUNTLET), 0}
-	return sendImportantPacketNative(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, 1)
+	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 1, server.ImportantPacketSequenced)
 }
 
 func SendQuestStartNotice_4D9CF0(recipient int) {

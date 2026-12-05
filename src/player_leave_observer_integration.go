@@ -48,5 +48,5 @@ func (s *Server) netReportEnchant_4D8F90(ind ntype.PlayerInd, unit *server.Objec
 	buf[0] = byte(netmsg.MSG_REPORT_ENCHANTMENT)
 	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(unit)))
 	binary.LittleEndian.PutUint32(buf[3:], unit.Buffs)
-	s.NetSendPacketXxx1(int(ind), buf[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(int(ind), buf[:], nil, 1)
 }

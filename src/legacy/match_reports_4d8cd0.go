@@ -15,7 +15,7 @@ import (
 func nox_xxx_scavengerHuntReport_4D8CD0(raw *nox_object_t) C.intptr_t {
 	owner, result := server.ScavengerHuntReportResult4D8CD0(asObjectS(raw),
 		func(recipient int, packet []byte, related *server.Object, remove int) int {
-			return GetServer().S().NetSendPacketXxx0(recipient, packet, related, remove)
+			return GetServer().S().QueueUnsequencedImportantPacket_4E5420(recipient, packet, related, remove)
 		})
 	if owner != nil {
 		return C.intptr_t(uintptr(unsafe.Pointer(owner)))

@@ -124,7 +124,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 		t.Fatal("expected one quest notification")
 	}
 	packet := (*importantPacketC)(first)
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payload_size))
+	payload := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payloadSize))
 	if len(payload) != 2 || payload[0] != 240 || payload[1] != 20 || packet.recipient != index {
 		t.Fatalf("quest notification = % x, recipient %d", payload, packet.recipient)
 	}

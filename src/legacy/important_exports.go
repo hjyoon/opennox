@@ -9,6 +9,7 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func sendImportantPacketBytes(recipient C.int, packet []byte, removeIfDisconnected, sequenced bool) C.int {
@@ -22,7 +23,7 @@ func nox_xxx_netSendPacket1_4E5390(
 	recipient C.int, payload C.nox_important_payload_t, size C.int,
 	related *C.nox_object_t, removeIfDisconnected C.int,
 ) C.int {
-	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, 1)
+	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, server.ImportantPacketSequenced)
 }
 
 //export nox_xxx_netClientSend2_4E53C0
@@ -34,7 +35,7 @@ func nox_xxx_netClientSend2_4E53C0(
 		nox_netlist_addToMsgListCli_40EBC0(int32(recipient), 0, (*C.uchar)(unsafe.Pointer(payload)), int32(size))
 		return 1
 	}
-	if recipient == 0xff || recipient&0x80 != 0 {
+	if recipient == server.ImportantBroadcastRecipient || recipient&server.ImportantExcludeRecipient != 0 {
 		return 0
 	}
 	return nox_xxx_netSendPacket0_4E5420(recipient, payload, size, related, removeIfDisconnected)
@@ -45,7 +46,7 @@ func nox_xxx_netSendPacket0_4E5420(
 	recipient C.int, payload C.nox_important_payload_t, size C.int,
 	related *C.nox_object_t, removeIfDisconnected C.int,
 ) C.int {
-	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, 0)
+	return nox_xxx_netSendPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, server.ImportantPacketUnsequenced)
 }
 
 var (
@@ -57,15 +58,15 @@ var (
 
 //export nox_xxx_netSendPacket_4E5030
 func nox_xxx_netSendPacket_4E5030(recipient C.int, payload C.nox_important_payload_t, size C.int,
-	related *C.nox_object_t, remove C.int, sequence C.char,
+	related *C.nox_object_t, removeIfDisconnected C.int, sequenceMode C.char,
 ) C.int {
-	return C.int(sendImportantPacketNative(int32(recipient), unsafe.Pointer(payload), int32(size),
-		asObjectS(related), int32(remove), uint8(sequence)))
+	return C.int(enqueueImportantPacket_4E5030(int32(recipient), unsafe.Pointer(payload), int32(size),
+		asObjectS(related), int32(removeIfDisconnected), uint8(sequenceMode)))
 }
 
 //export sub_4E5450
 func sub_4E5450(recipient C.int, payload C.nox_important_payload_t, size C.int, related *C.nox_object_t, remove C.int) C.int {
-	return C.int(replaceImportantPacket(int32(recipient), unsafe.Pointer(payload), int32(size), asObjectS(related), int32(remove)))
+	return C.int(replaceQueuedImportantPacket_4E5450(int32(recipient), unsafe.Pointer(payload), int32(size), asObjectS(related), int32(remove)))
 }
 
 //export sub_4E54D0
@@ -122,11 +123,13 @@ func sub_4E4FC0(packet *C.nox_important_packet_t) {
 
 //export nox_xxx_netImportant_4E5770
 func nox_xxx_netImportant_4E5770(index C.uint8_t, kind C.int) {
-	sendQueuedImportant(uint8(index), int32(kind))
+	flushImportantPackets_4E5770(uint8(index), int32(kind))
 }
 
 //export nox_xxx_importantCheckRate_4E52B0
-func nox_xxx_importantCheckRate_4E52B0() C.int { return C.int(checkImportantRate()) }
+func nox_xxx_importantCheckRate_4E52B0() C.int {
+	return C.int(recoverImportantPacketQueueSpace_4E52B0())
+}
 
 //export nox_xxx_playerKickDueToRate_4E5360
 func nox_xxx_playerKickDueToRate_4E5360(index C.int) C.int {
@@ -135,5 +138,5 @@ func nox_xxx_playerKickDueToRate_4E5360(index C.int) C.int {
 
 //export nox_xxx_importantCheckRate2_4E5670
 func nox_xxx_importantCheckRate2_4E5670(index C.uint8_t) C.uint32_t {
-	return C.uint32_t(adjustImportantRate(uint8(index)))
+	return C.uint32_t(adjustImportantResendRate_4E5670(uint8(index)))
 }

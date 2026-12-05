@@ -113,7 +113,7 @@ func spellTagServerHooks530160(s *Server) spellTagHooks530160[*DurSpell, *Object
 		unitCode:   func(obj *Object) uint16 { return uint16(s.GetUnitNetCode(obj)) },
 		objectType: func(obj *Object) uint16 { return obj.TypeInd },
 		send: func(index int32, packet [7]byte) {
-			s.NetSendPacketXxx0(int(index), packet[:], nil, 1)
+			s.QueueUnsequencedImportantPacket_4E5420(int(index), packet[:], nil, 1)
 		},
 	}
 }

@@ -12,7 +12,7 @@ func unitMoveOnlinePlayer4E7010(s *server.Server, ud *server.PlayerUpdateData) {
 		playerIndex:             func(pl *server.Player) uint8 { return pl.PlayerInd },
 		markObjectsForResync:    func(ind uint8) { s.MarkObjectsForPlayerResync_4DE4D0(int(ind)) },
 		sendPacket: func(ind uint8, buf [5]byte) {
-			s.NetSendPacketXxx1(int(ind), buf[:], nil, 0)
+			s.QueueSequencedImportantPacket_4E5390(int(ind), buf[:], nil, 0)
 		},
 	})
 }

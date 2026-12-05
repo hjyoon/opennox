@@ -62,7 +62,7 @@ func (s *Server) netReportXStatusNative4D8230(ind ntype.PlayerInd, obj *server.O
 	packet[0] = byte(netmsg.MSG_REPORT_X_STATUS)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
 	binary.LittleEndian.PutUint32(packet[3:], obj.XStatusFlags)
-	s.NetSendPacketXxx0(int(ind), packet[:], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(int(ind), packet[:], nil, 1)
 }
 
 func (s *Server) netReportObjectHiddenNative4D8FD0(ind ntype.PlayerInd, obj *server.Object) {
@@ -76,7 +76,7 @@ func (s *Server) netReportObjectHiddenNative4D8FD0(ind ntype.PlayerInd, obj *ser
 	var packet [3]byte
 	packet[0] = byte(op)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
-	s.NetSendPacketXxx0(int(ind), packet[:], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(int(ind), packet[:], nil, 1)
 }
 
 func (s *Server) netReportUnitHeightNative4D9020(ind ntype.PlayerInd, obj *server.Object) {
@@ -170,7 +170,7 @@ func (s *Server) netSendReportNPCNative4D93A0(ind ntype.PlayerInd, obj *server.O
 	for i, col := range obj.UpdateDataMonster().Color {
 		copy(packet[3+3*i:], []byte{col.R, col.G, col.B})
 	}
-	s.NetSendPacketXxx1(int(ind), packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(int(ind), packet[:], nil, 1)
 
 	// The NPC report resets the client-side NPC record. GAME.EXE immediately
 	// follows it with one equipment packet for every equipped inventory item;
@@ -188,7 +188,7 @@ func (s *Server) netSendReportNPCNative4D93A0(ind ntype.PlayerInd, obj *server.O
 		}
 		equipPacket, n, ok := netEquipPacketNative4D82F0(item, hooks)
 		if ok {
-			s.NetSendPacketXxx1(int(ind), equipPacket[:n], nil, 0)
+			s.QueueSequencedImportantPacket_4E5390(int(ind), equipPacket[:n], nil, 0)
 		}
 	}
 }
@@ -242,7 +242,7 @@ func unitHealthSampleNative4D8760(obj *server.Object, player int) *uint16 {
 func (s *Server) reportUnitHealthDeltaNative4D8760(player int, obj *server.Object) {
 	packet, ok := healthDeltaPacketNative4D8760(s.Frame(), obj, unitHealthSampleNative4D8760(obj, player))
 	if ok {
-		s.NetSendPacketXxx0(player, packet[:], nil, 1)
+		s.QueueUnsequencedImportantPacket_4E5420(player, packet[:], nil, 1)
 	}
 }
 
@@ -348,7 +348,7 @@ func (s *Server) netFriendAddRemoveNative4D97A0(ind ntype.PlayerInd, obj *server
 		packet[0] = byte(netmsg.MSG_OBJECT_FRIEND_ADD)
 	}
 	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
-	s.NetSendPacketXxx1(int(ind), packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(int(ind), packet[:], nil, 1)
 }
 
 type netSpriteUpdateState518AE0 struct {
@@ -464,7 +464,7 @@ func (s *Server) netSpriteUpdateNative518AE0(ind ntype.PlayerInd, obj *server.Ob
 			return unit.ElevatorLinkFor(data)
 		},
 		Important: func(player int32, packet [4]byte, _ int32, reliable int32) int32 {
-			return int32(s.NetSendPacketXxx1(int(player), packet[:], nil, int(reliable)))
+			return int32(s.QueueSequencedImportantPacket_4E5390(int(player), packet[:], nil, int(reliable)))
 		},
 		Queue: func(player, kind int32, packet [4]byte) int32 {
 			if s.NetList.AddToMsgListCli(ntype.PlayerInd(player), netlist.Kind(kind), packet[:]) {

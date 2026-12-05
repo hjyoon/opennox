@@ -16,7 +16,7 @@ func (s *Server) PlayerArmorReport4D992A(playerUpdate *PlayerUpdateData) {
 		return
 	}
 	packet := BuildArmorValueReport4D8A30(absorptionBits)
-	s.NetSendPacketXxx0(int(playerUpdate.Player.PlayerInd), packet[:], nil, 1)
+	s.QueueUnsequencedImportantPacket_4E5420(int(playerUpdate.Player.PlayerInd), packet[:], nil, 1)
 	playerUpdate.ReportedArmorAbsorptionBits = playerUpdate.ArmorAbsorptionBits
 }
 

@@ -356,7 +356,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	}
 	var newPlayerPacket [132]byte
 	nox_xxx_netNewPlayerMakePacket_4DDA90(newPlayerPacket[:], pl)
-	s.NetSendPacketXxx(int(playerIndex)|0x80, newPlayerPacket[:129], nil, 0, 0)
+	s.QueueUnsequencedImportantPacket_4E5420(int(playerIndex)|server.ImportantExcludeRecipient, newPlayerPacket[:129], nil, 0)
 	pl.JoinPhase = server.PlayerJoinPending
 	if false && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.TrackStatsPlayer_425F10(pl)
@@ -405,7 +405,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 		legacy.Nox_game_sendQuestStage_4D6960(playerIndex)
 		return int(punit.NetCode)
 	}
-	s.NetSendMsgXxx0(int(playerIndex), &noxnet.MsgFadeBegin{Out: 1, Menu: 1}, nil, 0)
+	s.QueueUnsequencedImportantMessage(int(playerIndex), &noxnet.MsgFadeBegin{Out: 1, Menu: 1}, nil, 0)
 	return int(punit.NetCode)
 }
 
@@ -508,7 +508,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason in
 		if pl.PlayerUnit != nil {
 			binary.LittleEndian.PutUint16(buf[1:], uint16(pl.PlayerUnit.NetCode))
 		}
-		s.NetSendPacketXxx0(int(pli)|0x80, buf[:3], nil, 0)
+		s.QueueUnsequencedImportantPacket_4E5420(int(pli)|server.ImportantExcludeRecipient, buf[:3], nil, 0)
 	}
 	if int32(disconnectReason) == 4 {
 		var buf [1]byte

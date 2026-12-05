@@ -51,7 +51,7 @@ func complexObjectTakeImportantPacketC518960() (int32, []byte) {
 		return 0, nil
 	}
 	player := int32(packet.recipient)
-	data := C.GoBytes(unsafe.Pointer(&packet.payload[0]), C.int(packet.payload_size))
+	data := C.GoBytes(unsafe.Pointer(&packet.payload[0]), C.int(packet.payloadSize))
 	C.sub_4E4FC0((*C.nox_important_packet_t)(unsafe.Pointer(packet)))
 	return player, data
 }

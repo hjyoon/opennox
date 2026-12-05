@@ -91,7 +91,7 @@ func (s *Server) JournalEntryRemove427630(unit *Object, message string) bool {
 		packet[0] = 0xd5 // MSG_JOURNAL
 		packet[1] = 2    // remove
 		copy(packet[2:66], entryBuf[:])
-		s.NetSendPacketXxx0(int(player.PlayerInd), packet[:], nil, 1)
+		s.QueueUnsequencedImportantPacket_4E5420(int(player.PlayerInd), packet[:], nil, 1)
 	}
 	return true
 }
@@ -136,7 +136,7 @@ func (s *Server) JournalEntryUpdate427720(unit *Object, message string, entryTyp
 		packet[1] = 3    // update
 		copy(packet[2:66], entry.MessageKeyBuf[:])
 		binary.LittleEndian.PutUint16(packet[66:68], entry.EntryType)
-		s.NetSendPacketXxx0(int(player.PlayerInd), packet[:], nil, 1)
+		s.QueueUnsequencedImportantPacket_4E5420(int(player.PlayerInd), packet[:], nil, 1)
 	}
 	return entry
 }

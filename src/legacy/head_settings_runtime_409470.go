@@ -36,7 +36,7 @@ func headSettingsNotify409470(v int32) int32 {
 		return o.Notify(v)
 	}
 	packet := [2]byte{0xec, byte(serverUpdateRate_40A6C0())}
-	return int32(GetServer().S().NetSendPacketXxx1(int(v), packet[:], nil, 1))
+	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(int(v), packet[:], nil, 1))
 }
 func headSettingsCompare409470(a, b unsafe.Pointer) int32 {
 	return compareLegacyStringBytes(a, b, -1)

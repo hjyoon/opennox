@@ -77,7 +77,7 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 		binary.LittleEndian.PutUint16(packet[6:8], uint16(code))
 		binary.LittleEndian.PutUint16(packet[8:10], unit.TypeInd)
 		updateTeamRoster(code, team.ID())
-		world.NetSendPacketXxx1(159, packet[:], nil, 1)
+		world.QueueSequencedImportantPacket_4E5390(server.ImportantExcludeRecipient|server.HostPlayerIndex, packet[:], nil, 1)
 	}
 }
 

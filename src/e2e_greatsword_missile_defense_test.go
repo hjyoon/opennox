@@ -117,7 +117,7 @@ func TestE2EGreatSwordMissileDoesNotSupplyResults(t *testing.T) {
 	calls := map[string]bool{"CallDamage": true, "DrawImageAt": true, "PlayerDamageNative4E17B0": true,
 		"SparkExplosionCollide4E9AC0": true, "ApplyEnchant": true, "BuffOff": true, "SetOwner": true,
 		"ObjSetOwner": true, "SpellProjectileReflect4E0A70": true, "PlayerSetState": true,
-		"NetSendPacketXxx": true, "NetSendPacketXxx0": true, "DelayedDelete": true, "SetHealth": true, "SetMaxHealth": true}
+		"NetSendPacketXxx": true, "NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "DelayedDelete": true, "SetHealth": true, "SetMaxHealth": true}
 	ast.Inspect(file, func(n ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.AssignStmt:

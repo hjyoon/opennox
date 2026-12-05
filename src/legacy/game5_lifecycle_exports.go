@@ -135,7 +135,7 @@ func nox_xxx_netNotifyPlayerDied_54DF00(raw *nox_object_t) {
 	var packet [3]byte
 	packet[0] = byte(netmsg.MSG_PLAYER_DIED)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(asObjectS(raw).NetCode))
-	GetServer().S().NetSendPacketXxx1(255, packet[:], nil, 0)
+	GetServer().S().QueueSequencedImportantPacket_4E5390(server.ImportantBroadcastRecipient, packet[:], nil, 0)
 }
 
 //export nox_xxx_createSpark_54FD80

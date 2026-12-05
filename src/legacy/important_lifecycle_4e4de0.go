@@ -3,16 +3,17 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func importantRateTable_752758() *importantRateControls {
-	return memmap.PtrT[importantRateControls](0x5D4594, 1565124)
+	return memmap.PtrT[importantRateControls](0x5D4594, 0x752758-0x5D4594)
 }
 
 func importantSendCounters_7528E8() *importantCounters {
-	return memmap.PtrT[importantCounters](0x5D4594, 1565524)
+	return memmap.PtrT[importantCounters](0x5D4594, 0x7528E8-0x5D4594)
 }
 
 func resetImportantPacketQueue_4E4DE0() int32 {
@@ -35,15 +36,15 @@ func updateImportantRateControl_4E4E50(index int32) int32 {
 	}
 
 	rate := &importantRateTable_752758()[index]
-	interval := uint32(rate.resend_interval)
+	interval := uint32(rate.resendInterval)
 	if interval > 2 {
 		frames := gameFPS() / divisor
-		rate.lower_threshold = uint32(frames * (interval - 1) * uint32(rate.resends_per_update))
+		rate.lowerThreshold = uint32(frames * (interval - 1) * uint32(rate.resendsPerUpdate))
 	} else {
-		rate.lower_threshold = 0
+		rate.lowerThreshold = 0
 	}
 	frames := gameFPS() / divisor
-	rate.threshold = uint32(frames * interval * uint32(rate.resends_per_update))
+	rate.threshold = uint32(frames * interval * uint32(rate.resendsPerUpdate))
 	return int32(rate.threshold)
 }
 
@@ -73,17 +74,17 @@ func resetImportantPlayerCounter_4E4F30(index int32) int32 {
 
 func resetImportantPlayerRate_4E4F40(index int32) int32 {
 	rate := &importantRateTable_752758()[index]
-	rate.resend_interval = 2
-	rate.resends_per_update = 1
-	rate.update_rate = uint8(serverUpdateRate_40A6C0())
+	rate.resendInterval = 2
+	rate.resendsPerUpdate = 1
+	rate.updateRate = uint8(serverUpdateRate_40A6C0())
 	return updateImportantRateControl_4E4E50(index)
 }
 
 func purgeImportantObjectPackets_4E4F80() int32 {
 	for packet := importantQueue.first; packet != nil; {
-		kind := packet.payload[0]
+		opcode := netmsg.Op(packet.payload[0])
 		next := packet.next
-		if kind >= 0x31 && kind <= 0x33 {
+		if opcode >= netmsg.MSG_DESTROY_OBJECT && opcode <= netmsg.MSG_OBJECT_IN_SHADOWS {
 			removeImportantPacket(packet)
 		}
 		packet = next

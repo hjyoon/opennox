@@ -116,7 +116,7 @@ func (s *Server) SendQuestStats4D6770(recipient ntype.PlayerInd, questCounter ui
 			binary.LittleEndian.PutUint16(packet[4:6], uint16(recipientPlayer.questScoreStage))
 		}
 	}
-	return s.NetSendPacketXxx1(int(recipient), packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1)
 }
 
 func (p *Player) StoreQuestStageSecrets() {

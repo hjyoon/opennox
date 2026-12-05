@@ -24,7 +24,7 @@ type TradeP2PStartResult50EF10 uint8
 func (s *Server) SendTradeStartNative50F1A0(recipient *Object, session *TradeSession) int {
 	packet := s.tradeStartPacket50F1A0(recipient, session)
 	update := (*PlayerUpdateData)(recipient.UpdateData)
-	return s.NetSendPacketXxx1(int(update.Player.PlayerInd), packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(update.Player.PlayerInd), packet[:], nil, 1)
 }
 
 func (s *Server) tradeStartPacket50F1A0(recipient *Object, session *TradeSession) [TradeP2PStartPacketSize50F1A0]byte {

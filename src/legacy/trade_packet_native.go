@@ -16,7 +16,7 @@ func tradePacketSendNative(recipient *server.Object, packet []byte) int32 {
 	if send := tradePacketSendForTest; send != nil {
 		return int32(send(index, packet, nil, 1))
 	}
-	return int32(GetServer().S().NetSendPacketXxx1(index, packet, nil, 1))
+	return int32(GetServer().S().QueueSequencedImportantPacket_4E5390(index, packet, nil, 1))
 }
 
 func tradePacketStatus50F720(recipient *server.Object, session *server.TradeSession) int32 {

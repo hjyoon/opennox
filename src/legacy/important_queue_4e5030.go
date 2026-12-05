@@ -9,18 +9,18 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func sendImportantPacketNative(
+func enqueueImportantPacket_4E5030(
 	recipient int32, payload unsafe.Pointer, size int32,
-	related *server.Object, removeIfDisconnected int32, sequenceEnabled uint8,
+	relatedObject *server.Object, removeIfDisconnected int32, sequenceMode uint8,
 ) int32 {
-	excludesPlayer := recipient != 0xff && recipient&0x80 != 0
+	excludesPlayer := recipient != server.ImportantBroadcastRecipient && recipient&server.ImportantExcludeRecipient != 0
 	if excludesPlayer && importantRecipientMaskC()&^(1<<(uint32(recipient)&31)) == 0 {
 		return 1
 	}
 	if size < 0 || size > int32(len(importantPacket{}.payload)) || (size != 0 && payload == nil) {
 		return 0
 	}
-	if sequenceEnabled != 0 && recipient != 0xff && !excludesPlayer &&
+	if sequenceMode != server.ImportantPacketUnsequenced && recipient != server.ImportantBroadcastRecipient && !excludesPlayer &&
 		(recipient < 0 || int(recipient) >= len(importantPacket{}.sequence)) {
 		return 0
 	}
@@ -43,7 +43,7 @@ func sendImportantPacketNative(
 	}
 	packet := pool.NewObject()
 	if packet == nil {
-		if checkImportantRate() != 1 {
+		if recoverImportantPacketQueueSpace_4E52B0() != 1 {
 			return 0
 		}
 		pool = alloc.AsClassT[importantPacket](importantAllocClassC())
@@ -55,28 +55,28 @@ func sendImportantPacketNative(
 
 	destination := packet.payload[:size]
 	copy(destination, unsafe.Slice((*byte)(payload), int(size)))
-	packet.payload_size = uint8(size)
-	setImportantRelatedObject(packet, related)
+	packet.payloadSize = uint8(size)
+	setImportantRelatedObject(packet, relatedObject)
 	packet.recipient = int8(recipient)
-	packet.remove_if_disconnected = uint32(removeIfDisconnected)
-	packet.sequence_enabled = uint8(sequenceEnabled)
-	packet.sent_mask = 0
-	packet.acknowledged_mask = 0
-	packet.send_count = 0
-	packet.recipient_mask = uint32(importantRecipientMaskC())
-	clear(packet.last_send_frame[:])
-	packet.created_frame = uint32(gameFrame())
+	packet.removeIfDisconnected = uint32(removeIfDisconnected)
+	packet.sequenceMode = sequenceMode
+	packet.sentMask = 0
+	packet.acknowledgedMask = 0
+	packet.resendCount = 0
+	packet.recipientMask = uint32(importantRecipientMaskC())
+	clear(packet.lastSendFrame[:])
+	packet.createdFrame = uint32(gameFrame())
 	clear(packet.sequence[:])
 
-	if packet.sequence_enabled != 0 {
+	if packet.sequenceMode != server.ImportantPacketUnsequenced {
 		counters := importantSendCounters_7528E8()
-		if recipient != 0xff && !excludesPlayer {
+		if recipient != server.ImportantBroadcastRecipient && !excludesPlayer {
 			packet.sequence[recipient] = counters[recipient]
 			counters[recipient]++
 		} else {
-			mask := packet.recipient_mask
-			if excludesPlayer && recipient&0x7f < int32(len(packet.sequence)) {
-				mask &^= 1 << (recipient & 0x7f)
+			mask := packet.recipientMask
+			if excludesPlayer && recipient&server.ImportantExcludedIndexMask < int32(len(packet.sequence)) {
+				mask &^= 1 << (recipient & server.ImportantExcludedIndexMask)
 			}
 			for index := range packet.sequence {
 				if mask&(1<<index) != 0 {
@@ -99,7 +99,7 @@ func sendImportantPacketNative(
 	return 1
 }
 
-func checkImportantRate() int32 {
+func recoverImportantPacketQueueSpace_4E52B0() int32 {
 	var oldest *importantPacket
 	oldestFrame := uint32(999999999)
 	var playerCounts [len(importantPacket{}.sequence)]uint16
@@ -112,8 +112,8 @@ func checkImportantRate() int32 {
 				kickIndex, mostPackets = int(index), playerCounts[index]
 			}
 		}
-		if packet.created_frame < oldestFrame {
-			oldest, oldestFrame = packet, packet.created_frame
+		if packet.createdFrame < oldestFrame {
+			oldest, oldestFrame = packet, packet.createdFrame
 		}
 	}
 	if kickIndex != -1 {
@@ -129,7 +129,7 @@ func checkImportantRate() int32 {
 	return 1
 }
 
-func replaceImportantPacket(
+func replaceQueuedImportantPacket_4E5450(
 	recipient int32, payload unsafe.Pointer, size int32,
 	related *server.Object, removeIfDisconnected int32,
 ) int32 {
@@ -140,7 +140,7 @@ func replaceImportantPacket(
 	for packet := importantQueue.first; packet != nil; {
 		next := packet.next
 		if kind == packet.payload[0] {
-			if recipient == 0xff || recipient&0x80 != 0 {
+			if recipient == server.ImportantBroadcastRecipient || recipient&server.ImportantExcludeRecipient != 0 {
 				removeImportantPacket(packet)
 			} else {
 				mask := uint32(1) << (uint32(recipient) & 31)
@@ -149,10 +149,10 @@ func replaceImportantPacket(
 		}
 		packet = next
 	}
-	return sendImportantPacketNative(recipient, payload, size, related, removeIfDisconnected, 0)
+	return enqueueImportantPacket_4E5030(recipient, payload, size, related, removeIfDisconnected, server.ImportantPacketUnsequenced)
 }
 
-func adjustImportantRate(playerIndex uint8) uint32 {
+func adjustImportantResendRate_4E5670(playerIndex uint8) uint32 {
 	rates := importantRateTable_752758()
 	if int(playerIndex) >= len(rates) {
 		return 0
@@ -161,49 +161,59 @@ func adjustImportantRate(playerIndex uint8) uint32 {
 	var pending int32
 	importantPlayerByIndHook(ntype.PlayerInd(playerIndex))
 	for packet := importantQueue.last; packet != nil; packet = packet.prev {
-		if packet.acknowledged_mask&clientMask != 0 {
+		if packet.acknowledgedMask&clientMask != 0 {
 			continue
 		}
 		recipient := uint8(packet.recipient)
-		if recipient == 0xff || (recipient&0x80 == 0 && recipient == uint8(playerIndex)) ||
-			(recipient&0x80 != 0 && recipient&0x7f != uint8(playerIndex)) {
+		if recipient == server.ImportantBroadcastRecipient || (recipient&server.ImportantExcludeRecipient == 0 && recipient == uint8(playerIndex)) ||
+			(recipient&server.ImportantExcludeRecipient != 0 && recipient&server.ImportantExcludedIndexMask != uint8(playerIndex)) {
 			pending++
 		}
 	}
 
 	rate := &rates[playerIndex]
-	if importantRateGetHook() != uint32(rate.update_rate) {
-		rate.update_rate = uint8(importantRateGetHook())
+	if importantRateGetHook() != uint32(rate.updateRate) {
+		rate.updateRate = uint8(importantRateGetHook())
 	}
 	if pending > int32(rate.threshold) {
-		rate.resend_interval++
-		if rate.resend_interval > 5 {
-			if rate.resends_per_update == 2 {
+		rate.resendInterval++
+		if rate.resendInterval > 5 {
+			if rate.resendsPerUpdate == 2 {
 				kickPlayerDueToRate(int32(playerIndex))
 			}
-			rate.resend_interval = 5
-			rate.resends_per_update = 2
+			rate.resendInterval = 5
+			rate.resendsPerUpdate = 2
 		}
-		rate.update_rate = uint8(importantRateGetHook())
-	} else if lower := int32(rate.lower_threshold); lower > 0 && pending < lower {
-		if rate.resends_per_update == 2 {
-			rate.resends_per_update = 1
+		rate.updateRate = uint8(importantRateGetHook())
+	} else if lower := int32(rate.lowerThreshold); lower > 0 && pending < lower {
+		if rate.resendsPerUpdate == 2 {
+			rate.resendsPerUpdate = 1
 		} else {
-			rate.resend_interval--
-			if rate.resend_interval < 2 {
-				rate.resend_interval = 2
+			rate.resendInterval--
+			if rate.resendInterval < 2 {
+				rate.resendInterval = 2
 			}
 		}
 	}
 	return uint32(updateImportantRateControl_4E4E50(int32(playerIndex)))
 }
 
-func Nox_xxx_netSendPacket_4E5030(recipient int, packet []byte, related *server.Object, remove, sequence int) int {
-	return int(sendImportantPacketNative(
-		int32(recipient), unsafe.Pointer(unsafe.SliceData(packet)), int32(len(packet)), related, int32(remove), uint8(sequence),
+func QueueImportantPacket_4E5030(recipient int, packet []byte, relatedObject *server.Object, removeIfDisconnected, sequenceMode int) int {
+	return int(enqueueImportantPacket_4E5030(
+		int32(recipient), unsafe.Pointer(unsafe.SliceData(packet)), int32(len(packet)), relatedObject, int32(removeIfDisconnected), uint8(sequenceMode),
 	))
 }
 
-func Nox_xxx_netImportant_4E5770(index byte, messageKind int) {
-	sendQueuedImportant(index, int32(messageKind))
+// Deprecated: Use QueueImportantPacket_4E5030.
+func Nox_xxx_netSendPacket_4E5030(recipient int, packet []byte, relatedObject *server.Object, removeIfDisconnected, sequenceMode int) int {
+	return QueueImportantPacket_4E5030(recipient, packet, relatedObject, removeIfDisconnected, sequenceMode)
+}
+
+func FlushImportantPackets_4E5770(playerIndex byte, messageKind int) {
+	flushImportantPackets_4E5770(playerIndex, int32(messageKind))
+}
+
+// Deprecated: Use FlushImportantPackets_4E5770.
+func Nox_xxx_netImportant_4E5770(playerIndex byte, messageKind int) {
+	FlushImportantPackets_4E5770(playerIndex, messageKind)
 }

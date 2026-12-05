@@ -23,5 +23,5 @@ func (s *Server) SendTeamBaseModifierReport4D92D0(recipient int, obj *Object, at
 			}
 		}
 	}
-	return int32(s.NetSendPacketXxx0(recipient, packet[:], nil, 1))
+	return int32(s.QueueUnsequencedImportantPacket_4E5420(recipient, packet[:], nil, 1))
 }

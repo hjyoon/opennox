@@ -112,7 +112,7 @@ func (s *Server) onPacketInventoryNative51BAD0(
 			NetDebug:    networkPacketNetDebug51BAD0,
 			TestHighBit: networkPacketTestHighBit51BAD0,
 			Send: func(recipient uint8, response [server.NetworkInfoBookPacketSize51BAD0]byte) {
-				s.NetSendPacketXxx0(int(recipient), response[:], nil, 1)
+				s.QueueUnsequencedImportantPacket_4E5420(int(recipient), response[:], nil, 1)
 			},
 		}))
 	case netmsg.MSG_INVENTORY_FAIL:

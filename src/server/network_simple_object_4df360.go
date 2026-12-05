@@ -13,5 +13,5 @@ func (s *Server) NetSendSimpleObject4DF360(recipient int32, obj *Object, floatTo
 	binary.LittleEndian.PutUint16(packet[5:7], uint16(floatToInt(x)))
 	y := obj.PosVec.Y
 	binary.LittleEndian.PutUint16(packet[7:9], uint16(floatToInt(y)))
-	return int32(s.NetSendPacketXxx1(int(recipient), packet[:], nil, 1))
+	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }

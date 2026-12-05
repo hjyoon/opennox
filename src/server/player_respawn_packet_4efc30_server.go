@@ -36,7 +36,7 @@ func (s *Server) NetSendPlayerRespawn4EFC30(unit *Object, keepItems uint8) int32
 		loadFrame:       s.Frame,
 		loadWeaponFlags: s.RespawnWeaponFlags4EF580,
 		sendSequence: func(recipient int32, packet []byte, related *Object, remove int32) int32 {
-			return int32(s.NetSendPacketXxx1(int(recipient), packet, related, int(remove)))
+			return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), packet, related, int(remove)))
 		},
 	})
 }

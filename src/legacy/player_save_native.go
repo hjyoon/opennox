@@ -1082,7 +1082,7 @@ func playerFieldbookReadRuntime41B420(cf *cryptfile.CryptFile, unit *server.Obje
 				relatedGuides:   playerGuideRelationsNative4FAE80,
 				reportAward: func(unit *server.Object, player *server.Player, guide int) {
 					packet := [3]byte{byte(netmsg.MSG_REPORT_GUIDE_AWARD), byte(guide), 0}
-					srv.NetSendPacketXxx1(int(player.PlayerInd), packet[:], nil, 1)
+					srv.QueueSequencedImportantPacket_4E5390(int(player.PlayerInd), packet[:], nil, 1)
 				},
 			})
 		},

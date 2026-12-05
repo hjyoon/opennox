@@ -99,7 +99,7 @@ func (s *Server) playerStatsReportNative4D8990(playerInd byte, unit *server.Obje
 	if !ok {
 		return 0
 	}
-	return s.Server.NetSendPacketXxx0(int(playerInd), packet[:], nil, 1)
+	return s.Server.QueueUnsequencedImportantPacket_4E5420(int(playerInd), packet[:], nil, 1)
 }
 
 type playerStatsReportHooks4D9900 struct {

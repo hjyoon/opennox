@@ -119,7 +119,7 @@ func TestE2EMagicMissileUnitDamageDoesNotSupplyResults(t *testing.T) {
 		"Damage": true, "Collide": true, "Power": true, "UpdateData": true}
 	calls := map[string]bool{"CallDamage": true, "DrawImageAt": true, "BoomCollide4E9770": true,
 		"PlayerDamageNative4E17B0": true, "DefaultDamageWorld4E0B30": true, "ApplyEnchant": true,
-		"NetSendPacketXxx": true, "NetSendPacketXxx0": true, "BuffOff": true, "DelayedDelete": true,
+		"NetSendPacketXxx": true, "NetSendPacketXxx0": true, "QueueUnsequencedImportantPacket_4E5420": true, "QueueImportantPacket_4E5030": true, "BuffOff": true, "DelayedDelete": true,
 		"SetHealth": true, "SetMaxHealth": true}
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)

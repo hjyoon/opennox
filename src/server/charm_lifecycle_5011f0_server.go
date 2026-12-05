@@ -55,7 +55,7 @@ func (s *Server) charmReportTotalHealth5013E0(playerInd byte, obj *Object) int {
 	if !ok {
 		return 0
 	}
-	return s.NetSendPacketXxx1(int(playerInd), packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(playerInd), packet[:], nil, 1)
 }
 
 func (s *Server) charmReportAcquire5013E0(
@@ -67,7 +67,7 @@ func (s *Server) charmReportAcquire5013E0(
 	if gameFlag(charmAcquireTypeFlag5013E0) {
 		packet[4] |= 0x80
 	}
-	s.NetSendPacketXxx1(int(playerInd), packet[:], nil, 1)
+	s.QueueSequencedImportantPacket_4E5390(int(playerInd), packet[:], nil, 1)
 	return s.charmReportTotalHealth5013E0(playerInd, obj)
 }
 
@@ -84,7 +84,7 @@ func (s *Server) charmSendSimpleObject5013E0(
 	binary.LittleEndian.PutUint16(packet[5:7], uint16(floatToInt(x)))
 	y := obj.PosVec.Y
 	binary.LittleEndian.PutUint16(packet[7:9], uint16(floatToInt(y)))
-	return s.NetSendPacketXxx1(int(playerInd), packet[:], nil, 1)
+	return s.QueueSequencedImportantPacket_4E5390(int(playerInd), packet[:], nil, 1)
 }
 
 // CharmStart5011F0 binds GAME.EXE 005011F0 to native-width server state.

@@ -84,9 +84,9 @@ func TestGUISettingsPacketNativeCEntry4DD9B0(t *testing.T) {
 		t.Fatalf("expected one important packet, got %p and %p", first, last)
 	}
 	packet := (*importantPacketC)(first)
-	payload := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payload_size))
-	if !bytes.Equal(payload, want) || packet.recipient != 6 || packet.sequence_enabled != 1 ||
-		packet.remove_if_disconnected != 0 || uint32(packet.created_frame) != 87 ||
+	payload := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payloadSize))
+	if !bytes.Equal(payload, want) || packet.recipient != 6 || packet.sequenceMode != 1 ||
+		packet.removeIfDisconnected != 0 || uint32(packet.createdFrame) != 87 ||
 		uint16(packet.sequence[6]) != 0x1234 || seq[6] != 0x1235 {
 		t.Fatalf("packet metadata or payload differed: % x", payload)
 	}
@@ -188,10 +188,10 @@ func TestJoinRosterNativeCEntry4DE300(t *testing.T) {
 				if packet == nil {
 					t.Fatalf("missing queued packet %d", i)
 				}
-				payload := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payload_size))
+				payload := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payloadSize))
 				if len(payload) != exp.size || netmsg.Op(payload[0]) != exp.op ||
 					binary.LittleEndian.Uint16(payload[1:3]) != exp.code || packet.recipient != 4 ||
-					packet.sequence_enabled != 1 || uint16(packet.sequence[4]) != uint16(0x4321+i) {
+					packet.sequenceMode != 1 || uint16(packet.sequence[4]) != uint16(0x4321+i) {
 					t.Fatalf("queued packet %d = % x, expected %v", i, payload, exp)
 				}
 				packet = packet.next
@@ -218,9 +218,9 @@ func TestGauntletNoticeNativeCEntry4D9E70(t *testing.T) {
 		t.Fatalf("expected one notice, got %p and %p", first, last)
 	}
 	packet := (*importantPacketC)(first)
-	data := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payload_size))
+	data := unsafe.Slice((*byte)(unsafe.Pointer(&packet.payload[0])), int(packet.payloadSize))
 	if !bytes.Equal(data, []byte{240, 20}) || packet.recipient != 17 ||
-		packet.sequence_enabled != 0 || packet.remove_if_disconnected != 1 {
+		packet.sequenceMode != 0 || packet.removeIfDisconnected != 1 {
 		t.Fatalf("Gauntlet notice differs: % x", data)
 	}
 }

@@ -44,12 +44,12 @@ func sub_495150(netCode C.int, currentHP C.short) C.int {
 }
 
 //export sub_495180
-func sub_495180(netCode C.int, currentHP, maxHP *C.uint16_t, poisonFlag *C.uint8_t) C.int {
+func sub_495180(netCode C.int, currentHP, maximumHP *C.uint16_t, poisonMarker *C.uint8_t) C.int {
 	record := lookupAllyHealth_495020(uint32(netCode))
 	if record == nil {
 		return 0
 	}
-	*currentHP, *maxHP, *poisonFlag = C.uint16_t(record.currentHP), C.uint16_t(record.maxHP), C.uint8_t(record.poisonFlag)
+	*currentHP, *maximumHP, *poisonMarker = C.uint16_t(record.currentHP), C.uint16_t(record.maximumHP), C.uint8_t(record.poisonMarker)
 	return 1
 }
 

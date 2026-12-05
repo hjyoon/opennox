@@ -17,6 +17,9 @@ import (
 )
 
 const (
+	monsterHealthBarWidth_4BC133     = 2
+	monsterHealthBarMinHeight_4BC0D6 = 30
+
 	monsterTurnDelayDivisor_4BC1E3  = 4
 	ghostDrawRangeSquared_4BC2CA    = 200 * 200
 	monsterIdleLookFrameMask_4BC496 = 3
@@ -207,36 +210,35 @@ func (c *Client) advanceMonsterIdleLook_4BC490(drawable *client.Drawable) {
 	}
 }
 
-func (c *Client) DrawMonsterHP(vp *noxrender.Viewport, dr *client.Drawable) {
-	if legacy.IsAllyHealthTracked_4951F0(int(dr.NetCode32)) {
-		currentHP, maxHP, poisoned, _ := legacy.ReadAllyHealth_495180(int(dr.NetCode32))
-		c.drawMonsterHealthBar_4BC080(vp, dr, currentHP, maxHP, poisoned)
+// DrawMonsterHP checks the drawable's full code from +0x80, as at GAME.EXE
+// 004BC30C for monsters and 004B93ED for NPCs.
+func (c *Client) DrawMonsterHP(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	if legacy.IsAllyHealthTracked_4951F0(int(drawable.NetCode32)) {
+		currentHP, maximumHP, poisoned, _ := legacy.ReadAllyHealth_495180(int(drawable.NetCode32))
+		c.drawMonsterHealthBar_4BC080(viewport, drawable, currentHP, maximumHP, poisoned)
 	}
 }
 
-func (c *Client) drawMonsterHealthBar_4BC080(vp *noxrender.Viewport, dr *client.Drawable, currentHP int, maxHP int, poisoned bool) {
-	if dr == nil {
+// drawMonsterHealthBar_4BC080 draws the health bar in GAME.EXE at PE32 file
+// offset 0x0BC080. Drawable +0x30 stores the horizontal radius, +0x60 and
+// +0x64 store the vertical bounds, and +0x68 stores the elevation.
+func (c *Client) drawMonsterHealthBar_4BC080(viewport *noxrender.Viewport, drawable *client.Drawable, currentHP, maximumHP int, poisoned bool) {
+	if drawable == nil {
 		return
 	}
-	pos := dr.PosVec
-	pos = pos.Add(image.Point{X: int(2 * dr.Shape.Circle.R), Y: -int(dr.Elevation)})
-	pos = vp.ToScreenPos(pos)
-
-	zExtent := int(dr.ZSizeMax - dr.ZSizeMin)
-	if zExtent < 30 {
-		zExtent = 30
-	}
-	barHeight := zExtent
-	zBoundsSum := int(dr.ZSizeMin + dr.ZSizeMax)
-	pos.Y -= zBoundsSum/2 + barHeight/2
-	if int32(maxHP) == 0 {
+	anchor := viewport.ToScreenPos(drawable.PosVec.Add(image.Pt(int(2*drawable.Shape.Circle.R), -int(drawable.Elevation))))
+	barHeight := max(monsterHealthBarMinHeight_4BC0D6, int(drawable.ZSizeMax-drawable.ZSizeMin))
+	verticalBoundsSum := int(drawable.ZSizeMin + drawable.ZSizeMax)
+	barTop := anchor.Y - verticalBoundsSum/2 - barHeight/2
+	if int32(maximumHP) == 0 {
 		return
 	}
 
-	c.r.DrawRectFilledOpaque(pos.X, pos.Y, 2, barHeight, nox_color_black_2650656)
-	barColor := nox_color_red
+	c.r.DrawRectFilledOpaque(anchor.X, barTop, monsterHealthBarWidth_4BC133, barHeight, nox_color_black_2650656)
+	fillColor := nox_color_red
 	if poisoned {
-		barColor = nox_color_green
+		fillColor = nox_color_green
 	}
-	c.r.DrawRectFilledOpaque(pos.X, pos.Y+barHeight-barHeight*currentHP/maxHP, 2, barHeight*currentHP/maxHP, barColor)
+	fillHeight := barHeight * currentHP / maximumHP
+	c.r.DrawRectFilledOpaque(anchor.X, barTop+barHeight-fillHeight, monsterHealthBarWidth_4BC133, fillHeight, fillColor)
 }

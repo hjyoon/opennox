@@ -256,22 +256,26 @@ func drawSummonCell(record *summonRecord, windowX, windowY int32) {
 		renderer.DrawPointRad(image.Pt(int(cx), int(cy)), 9, renderer.Data().Color2())
 		renderer.DrawCircle(int(cx), int(cy), 9, noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
 	}
-	health := lookupAllyHealth_495020(record.net_code)
-	if health == nil {
+	allyHealth := lookupAllyHealth_495020(record.net_code)
+	if allyHealth == nil {
 		return
 	}
-	var fill int32
-	if health.maxHP != 0 {
-		fill = height * int32(health.currentHP) / int32(health.maxHP)
+	var fillHeight int32
+	if allyHealth.maximumHP != 0 {
+		fillHeight = height * int32(allyHealth.currentHP) / int32(allyHealth.maximumHP)
 	}
-	emptyColor, fillColor := clientRenderColors.violet, memmap.Uint32(0x85B3FC, 940)
-	if health.poisonFlag != 0 {
-		emptyColor, fillColor = memmap.Uint32(0x85B3FC, 984), uint32(worldWordStorage.clientHighlightColor_853BAC)
+	const healthBarWidth = 2 // GAME.EXE 004C228F draws along the right edge of the cell.
+	barBackgroundColor := clientRenderColors.violet
+	barFillColor := memmap.Uint32(0x85B3FC, 0x85B7A8-0x85B3FC)
+	if allyHealth.poisonMarker != 0 {
+		barBackgroundColor = memmap.Uint32(0x85B3FC, 0x85B7D4-0x85B3FC)
+		barFillColor = uint32(worldWordStorage.clientHighlightColor_853BAC)
 	}
-	setMeterColor(emptyColor)
-	drawMeterRect(int32(x+width-2), int32(y), 2, int32(height))
-	setMeterColor(fillColor)
-	drawMeterRect(int32(x+width-2), int32(y+height-fill), 2, int32(fill))
+	barLeft := x + width - healthBarWidth
+	setMeterColor(barBackgroundColor)
+	drawMeterRect(barLeft, y, healthBarWidth, height)
+	setMeterColor(barFillColor)
+	drawMeterRect(barLeft, y+height-fillHeight, healthBarWidth, fillHeight)
 }
 
 func summonRecordUnder(x, y, windowX, windowY int32) *summonRecord {

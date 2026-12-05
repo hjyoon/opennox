@@ -8,6 +8,11 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+const (
+	inventoryReportObjectCodeMask_578B30 = 0x7fff
+	allyHealthReportByteScale_490211     = 2
+)
+
 func clientInventoryReportSize(op netmsg.Op) int {
 	switch op {
 	case netmsg.MSG_REPORT_STAMINA:
@@ -48,7 +53,7 @@ func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
 }
 
 func clientInventoryReportBook(rawCode uint16, entryID byte) {
-	code := uint32(rawCode & 0x7fff)
+	code := uint32(rawCode & inventoryReportObjectCodeMask_578B30)
 	drawable := findShopDrawable(code)
 	if drawable == nil {
 		drawable = findClientInventoryDrawable(code)
@@ -76,11 +81,11 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 		addHealthChange(uint32(code), int16(delta))
 		return size
 	case netmsg.MSG_REPORT_SECONDARY_WEAPON:
-		code := binary.LittleEndian.Uint16(data[1:3]) & 0x7fff
+		code := binary.LittleEndian.Uint16(data[1:3]) & inventoryReportObjectCodeMask_578B30
 		reportInventoryAlternate(uint32(code), data[3])
 		return size
 	case netmsg.MSG_REPORT_LAST_QUIVER:
-		code := binary.LittleEndian.Uint16(data[1:3]) & 0x7fff
+		code := binary.LittleEndian.Uint16(data[1:3]) & inventoryReportObjectCodeMask_578B30
 		setLastQuiverCode_467740(int32(code))
 		return size
 	case netmsg.MSG_INFO_BOOK_DATA:
@@ -97,12 +102,14 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	}
 
 	rawCode := binary.LittleEndian.Uint16(data[1:3])
-	code := uint32(rawCode & 0x7fff)
+	code := uint32(rawCode & inventoryReportObjectCodeMask_578B30)
 	word := func(offset int) uint16 { return binary.LittleEndian.Uint16(data[offset : offset+2]) }
 	switch op {
 	case netmsg.MSG_REPORT_HEALTH:
+		// GAME.EXE 004901F1 looks up the unmasked code. 00490211 expands the HP byte.
 		if IsAllyHealthTracked_4951F0(int(rawCode)) {
-			setAllyCurrentHP_495150(uint32(rawCode), 2*uint16(data[3]))
+			reportedHP := uint16(data[3]) * allyHealthReportByteScale_490211
+			setAllyCurrentHP_495150(uint32(rawCode), reportedHP)
 		}
 	case netmsg.MSG_REPORT_PLAYER_HEALTH:
 		guiBarStateNative(2, int32(int16(rawCode)), 0)
@@ -127,11 +134,15 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_CHARGES:
 		setInventoryItemCharges_467930(code, int32(data[3]), int32(data[4]))
 	case netmsg.MSG_REPORT_OBJECT_POISON:
+		// GAME.EXE 00490C15 clears the static bit before updating the ally and NPC.
+		poisonMarker := data[3]
 		if IsAllyHealthTracked_4951F0(int(code)) {
-			setAllyPoisonFlag_4950F0(code, data[3])
+			setAllyPoisonFlag_4950F0(code, poisonMarker)
 		}
-		GetServer().S().NPCs.SetPoisonFlag_49A3B0(int(code), int(data[3]))
+		GetServer().S().NPCs.SetPoisonFlag_49A3B0(int(code), int(poisonMarker))
 	case netmsg.MSG_REPORT_TOTAL_HEALTH:
+		// GAME.EXE 00490140 compares the masked code to the local player.
+		// The ally lookup at 00490168 uses the original packet word.
 		if int(code) == ClientPlayerNetCode() {
 			guiBarStateNative(1, int32(word(3)), int32(word(5)))
 		} else if IsAllyHealthTracked_4951F0(int(rawCode)) {

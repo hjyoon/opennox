@@ -697,10 +697,10 @@ type Drawable struct {
 	PreviousPositionX            uint32            // PE32 +0x020. Old world X saved by 0049AAA2.
 	PreviousPositionY            uint32            // PE32 +0x024. Old world Y saved by 0049AAA6.
 	PreviousPositionFrame        uint32            // PE32 +0x028. Old position update frame saved by 0049AAE3.
-	Shape                        server.Shape      // PE32 +0x02C. Projected hit shape kind read at 00477185.
-	ZSizeMin                     float32           // PE32 +0x060. Lower height bound used at 00477162.
-	ZSizeMax                     float32           // PE32 +0x064. Upper height bound used at 00477147.
-	Elevation                    uint16            // PE32 +0x068. Signed height written by elevation reports at 004916BE and 00491712.
+	Shape                        server.Shape      // PE32 +0x02C. Cursor shape at 00477185 and selection ring at 0047747D.
+	ZSizeMin                     float32           // PE32 +0x060. Lower height bound used at 00477162 and 004BC0BA.
+	ZSizeMax                     float32           // PE32 +0x064. Upper height bound used at 00477147 and 004BC0B7.
+	Elevation                    uint16            // PE32 +0x068. Signed elevation bits from 004916BE and 00491712, read at 004BC0B3.
 	SpriteZOffset                uint16            // PE32 +0x06A. Signed draw offset copied from the thing at 0044D114 and applied at 004C4855.
 	TypeIDVal                    uint32            // PE32 +0x06C. Thing type index used by the glyph access check at 0057B42D.
 	ObjClass                     object.Class      // PE32 +0x070. Class mask passed to the pickup check at 0057B4AA.

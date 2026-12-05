@@ -299,7 +299,7 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	c.queueWorldWalls_475810(viewport, firstTileColumn, firstTileRow)
 	c.nox_client_drawBackWalls(viewport)
 	c.drawOverlaySprites_475FE0(viewport)
-	c.drawSelection(viewport)
+	c.drawSelection_4773C0(viewport)
 	c.drawDepthSortedWorld_475810(viewport)
 	renderer.partfx.Draw()
 	legacy.DrawSentryRays_4C5060(viewport)

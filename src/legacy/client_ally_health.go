@@ -7,54 +7,67 @@ import (
 )
 
 const (
-	allyHealthTableOffset_6F98A8 = 1200916 // GAME.EXE 00495027 starts the lookup here.
-	clientAllyHealthCount        = 32      // Sixteen-byte rows up to 006F9AA8.
+	allyHealthTableOffset_6F98A8  = 0x6F98A8 - 0x5D4594 // GAME.EXE 00495027 starts the lookup here.
+	allyHealthRecordStride_495037 = 0x10
+	clientAllyHealthCount         = (0x6F9AA8 - 0x6F98A8) / allyHealthRecordStride_495037
+	allyHealthSlotFree            = 0 // GAME.EXE 00494FFA finds a vacant row.
+	allyHealthSlotRegistered      = 1 // GAME.EXE 0049506A recognizes an existing registration.
 )
 
-type clientAllyHealth struct {
-	netCode    uint32 // PE32 +0x00. Matched as a full DWORD by 00495033.
-	poisonFlag byte   // PE32 +0x04. Written by MSG_REPORT_OBJECT_POISON at 00490C3E.
-	_          byte   // PE32 +0x05.
-	currentHP  uint16 // PE32 +0x06.
-	maxHP      uint16 // PE32 +0x08.
-	_          uint16 // PE32 +0x0A.
-	inUse      uint32 // PE32 +0x0C. Registration writes 1 and removal clears it.
+type clientAllyHealthRecord struct {
+	netCode           uint32 // PE32 +0x00. Matched as a full DWORD by 00495033.
+	poisonMarker      byte   // PE32 +0x04. Updated by 00495105 and read by 004951AB.
+	_                 byte   // PE32 +0x05.
+	currentHP         uint16 // PE32 +0x06. Updated by 00495166 and read by 00495195.
+	maximumHP         uint16 // PE32 +0x08. Updated by 0049513F and read by 004951A0.
+	_                 uint16 // PE32 +0x0A.
+	registrationState uint32 // PE32 +0x0C. Lookup accepts any nonzero value at 0049502F.
 }
 
-var _ = [1]struct{}{}[unsafe.Sizeof(clientAllyHealth{})-16]
+var (
+	_ = [1]struct{}{}[unsafe.Sizeof(clientAllyHealthRecord{})-allyHealthRecordStride_495037]
+	_ = [1]struct{}{}[unsafe.Offsetof(clientAllyHealthRecord{}.poisonMarker)-0x04]
+	_ = [1]struct{}{}[unsafe.Offsetof(clientAllyHealthRecord{}.currentHP)-0x06]
+	_ = [1]struct{}{}[unsafe.Offsetof(clientAllyHealthRecord{}.maximumHP)-0x08]
+	_ = [1]struct{}{}[unsafe.Offsetof(clientAllyHealthRecord{}.registrationState)-0x0C]
+)
 
-func clientAllyHealthRecords() *[clientAllyHealthCount]clientAllyHealth {
-	return (*[clientAllyHealthCount]clientAllyHealth)(memmap.PtrOff(0x5D4594, allyHealthTableOffset_6F98A8))
+func clientAllyHealthRecords() *[clientAllyHealthCount]clientAllyHealthRecord {
+	return (*[clientAllyHealthCount]clientAllyHealthRecord)(memmap.PtrOff(0x5D4594, allyHealthTableOffset_6F98A8))
 }
 
-func lookupAllyHealth_495020(netCode uint32) *clientAllyHealth {
-	tab := clientAllyHealthRecords()
-	for i := range tab {
-		if entry := &tab[i]; entry.inUse != 0 && entry.netCode == netCode {
-			return entry
+// lookupAllyHealth_495020 follows the first occupied match in GAME.EXE
+// at PE32 file offset 0x095020.
+func lookupAllyHealth_495020(netCode uint32) *clientAllyHealthRecord {
+	records := clientAllyHealthRecords()
+	for slotIndex := range records {
+		if record := &records[slotIndex]; record.registrationState != allyHealthSlotFree && record.netCode == netCode {
+			return record
 		}
 	}
 	return nil
 }
 
-func findFreeAllyHealthSlot_494FF0() *clientAllyHealth {
-	tab := clientAllyHealthRecords()
-	for i := range tab {
-		if entry := &tab[i]; entry.inUse == 0 {
-			return entry
+// findFreeAllyHealthSlot_494FF0 follows the original forward scan from
+// GAME.EXE PE32 file offset 0x094FF0.
+func findFreeAllyHealthSlot_494FF0() *clientAllyHealthRecord {
+	records := clientAllyHealthRecords()
+	for slotIndex := range records {
+		if record := &records[slotIndex]; record.registrationState == allyHealthSlotFree {
+			return record
 		}
 	}
 	return nil
 }
 
 func resetAllyHealthTable_4951C0() unsafe.Pointer {
-	tab := clientAllyHealthRecords()
-	for i := range tab {
-		record := &tab[i]
-		record.netCode, record.poisonFlag, record.currentHP, record.maxHP, record.inUse = 0, 0, 0, 0, 0
+	records := clientAllyHealthRecords()
+	for slotIndex := range records {
+		record := &records[slotIndex]
+		record.netCode, record.poisonMarker, record.currentHP, record.maximumHP, record.registrationState = 0, 0, 0, 0, allyHealthSlotFree
 	}
 	// GAME.EXE 004951E1 returns the final current-HP cursor at 006F9AAE.
-	return memmap.PtrOff(0x5D4594, allyHealthTableOffset_6F98A8+unsafe.Sizeof(*tab)+unsafe.Offsetof(tab[0].currentHP))
+	return memmap.PtrOff(0x5D4594, allyHealthTableOffset_6F98A8+unsafe.Sizeof(*records)+unsafe.Offsetof(records[0].currentHP))
 }
 
 // ResetAllyHealthTracking_4951C0 clears the monitored ally health table.
@@ -90,9 +103,11 @@ func LoadClientSparkTypes_494F00() int {
 	return bool2int(violet != 0)
 }
 
-func registerAllyHealth_495060(netCode uint32, currentHP, maxHP uint16) int32 {
+// registerAllyHealth_495060 reuses registrations marked 1 as in GAME.EXE at
+// PE32 file offset 0x095060. Any nonzero state occupies a slot.
+func registerAllyHealth_495060(netCode uint32, currentHP, maximumHP uint16) int32 {
 	for _, record := range clientAllyHealthRecords() {
-		if record.inUse == 1 && record.netCode == netCode {
+		if record.registrationState == allyHealthSlotRegistered && record.netCode == netCode {
 			return 1
 		}
 	}
@@ -100,8 +115,8 @@ func registerAllyHealth_495060(netCode uint32, currentHP, maxHP uint16) int32 {
 	if record == nil {
 		return 0
 	}
-	record.netCode, record.poisonFlag, record.inUse = netCode, 0, 1
-	record.currentHP, record.maxHP = currentHP, maxHP
+	record.netCode, record.poisonMarker, record.registrationState = netCode, 0, allyHealthSlotRegistered
+	record.currentHP, record.maximumHP = currentHP, maximumHP
 	return 1
 }
 
@@ -110,25 +125,25 @@ func unregisterAllyHealth_4950C0(netCode uint32) int32 {
 	if record == nil {
 		return 0
 	}
-	record.inUse = 0
+	record.registrationState = allyHealthSlotFree
 	return 1
 }
 
-func setAllyPoisonFlag_4950F0(netCode uint32, poisonFlag byte) int32 {
+func setAllyPoisonFlag_4950F0(netCode uint32, poisonMarker byte) int32 {
 	record := lookupAllyHealth_495020(netCode)
 	if record == nil {
 		return 0
 	}
-	record.poisonFlag = poisonFlag
+	record.poisonMarker = poisonMarker
 	return 1
 }
 
-func setAllyHealth_495120(netCode uint32, currentHP, maxHP uint16) int32 {
+func setAllyHealth_495120(netCode uint32, currentHP, maximumHP uint16) int32 {
 	record := lookupAllyHealth_495020(netCode)
 	if record == nil {
 		return 0
 	}
-	record.currentHP, record.maxHP = currentHP, maxHP
+	record.currentHP, record.maximumHP = currentHP, maximumHP
 	return 1
 }
 
@@ -141,18 +156,18 @@ func setAllyCurrentHP_495150(netCode uint32, currentHP uint16) int32 {
 	return 1
 }
 
-func RegisterAllyHealth_495060(netCode, currentHP, maxHP int) int {
-	return int(registerAllyHealth_495060(uint32(netCode), uint16(currentHP), uint16(maxHP)))
+func RegisterAllyHealth_495060(netCode, currentHP, maximumHP int) int {
+	return int(registerAllyHealth_495060(uint32(netCode), uint16(currentHP), uint16(maximumHP)))
 }
 
 func UnregisterAllyHealth_4950C0(netCode int) int {
 	return int(unregisterAllyHealth_4950C0(uint32(netCode)))
 }
 
-func ReadAllyHealth_495180(netCode int) (currentHP, maxHP int, poisoned, tracked bool) {
+func ReadAllyHealth_495180(netCode int) (currentHP, maximumHP int, poisoned, tracked bool) {
 	record := lookupAllyHealth_495020(uint32(netCode))
 	if record == nil {
 		return 0, 0, false, false
 	}
-	return int(record.currentHP), int(record.maxHP), record.poisonFlag != 0, true
+	return int(record.currentHP), int(record.maximumHP), record.poisonMarker != 0, true
 }

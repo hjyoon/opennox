@@ -18,6 +18,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	playerPoisonStatusBit_4B893F      = 1 << 10
+	otherPlayerHealthBarHeight_4B8EF3 = 48
+	otherPlayerHealthBarWidth_4B8F26  = 2
+	otherPlayerHealthBarOutlineMargin = 1
+	teamHealthPercentScale            = 100
+)
+
 func init() {
 	client.RegisterDraw("PlayerDraw", legacy.Get_nox_thing_player_draw(), 6, parsePlayerDraw)
 }
@@ -199,7 +207,7 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 	} {
 		colors[i] = noxcolor.RGBA5551(v)
 	}
-	c.EnchantColorize(dr, pl.StatusFlags&0x400 != 0, colors[:])
+	c.EnchantColorize(dr, pl.StatusFlags&playerPoisonStatusBit_4B893F != 0, colors[:])
 	for i, cl := range colors {
 		c.r.Data().SetMaterial(i+1, cl)
 	}
@@ -221,7 +229,8 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return 1
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		c.drawOtherPlayerHP(vp, dr, int(pl.TeamHealthReportWord&0xff), (pl.StatusFlags>>10)&1 != 0)
+		healthPercent := int(uint8(pl.TeamHealthReportWord)) // GAME.EXE 004B8937 reads the low byte at Player +0x8EA.
+		c.drawOtherPlayerHealthBar_4B8EB0(vp, dr, healthPercent, pl.StatusFlags&playerPoisonStatusBit_4B893F != 0)
 	}
 	return 1
 }
@@ -473,28 +482,30 @@ func (c *Client) DrawWeapon(vp *noxrender.Viewport, dr *client.Drawable, equip u
 func (c *Client) applyWeaponMaterials_4B8E10(equipment *[server.PlayerWeaponCnt]server.EquipmentData, appearanceBit uint32) {
 	legacy.SetWeaponMaterials_4B8E10(c.Server, c.r.Data(), equipment, appearanceBit)
 }
-func (c *Client) drawOtherPlayerHP(vp *noxrender.Viewport, dr *client.Drawable, perc int, alt bool) {
-	if dr == nil {
+
+// drawOtherPlayerHealthBar_4B8EB0 follows GAME.EXE at PE32 file offset
+// 0x0B8EB0. The Quest overlay scales the reported health percentage into
+// the bar and draws the poison-dependent outline after the fill.
+func (c *Client) drawOtherPlayerHealthBar_4B8EB0(viewport *noxrender.Viewport, drawable *client.Drawable, healthPercent int, poisoned bool) {
+	if drawable == nil {
 		return
 	}
-	const (
-		height = 48
-		border = 2
-	)
-	pos := vp.ToScreenPos(dr.PosVec)
-	pos = pos.Add(image.Point{
-		X: int(2 * dr.Shape.Circle.R),
-		Y: -int(dr.Elevation) - height,
+	barTopLeft := viewport.ToScreenPos(drawable.PosVec).Add(image.Point{
+		X: int(2 * drawable.Shape.Circle.R),
+		Y: -int(drawable.Elevation) - otherPlayerHealthBarHeight_4B8EF3,
 	})
-	c.r.DrawRectFilledOpaque(pos.X, pos.Y, border, height, nox_color_black_2650656)
-	cl := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, 940))
-	if alt {
-		cl = nox_color_green
+	const barHeight, barWidth = otherPlayerHealthBarHeight_4B8EF3, otherPlayerHealthBarWidth_4B8F26
+	c.r.DrawRectFilledOpaque(barTopLeft.X, barTopLeft.Y, barWidth, barHeight, nox_color_black_2650656)
+	fillColor := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, defaultRedColorOffset_85B7A8))
+	if poisoned {
+		fillColor = nox_color_green
 	}
-	c.r.DrawRectFilledOpaque(pos.X, pos.Y-perc*height/100+height, border, perc*height/100, cl)
-	cl = nox_color_violet_2598268
-	if alt {
-		cl = noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, 984))
+	fillHeight := healthPercent * barHeight / teamHealthPercentScale
+	c.r.DrawRectFilledOpaque(barTopLeft.X, barTopLeft.Y+barHeight-fillHeight, barWidth, fillHeight, fillColor)
+	outlineColor := nox_color_violet_2598268
+	if poisoned {
+		outlineColor = noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, defaultDarkGreenColorOffset_85B7D4))
 	}
-	c.r.DrawBorder(pos.X-1, pos.Y-1, border+border, height+border, cl)
+	const margin = otherPlayerHealthBarOutlineMargin
+	c.r.DrawBorder(barTopLeft.X-margin, barTopLeft.Y-margin, barWidth+2*margin, barHeight+2*margin, outlineColor)
 }

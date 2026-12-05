@@ -766,7 +766,7 @@ var noxMemmap = []struct {
 	{0x5D4594, 1096512, 4, "nox_client_wallsYyy_list_1096512"},        // 0x6E00D4
 	{0x5D4594, 1096516, 4, "nox_client_wallsYyy_cnt_1096516"},         // 0x6E00D8
 	{0x5D4594, 1096636, 4, "dword_5d4594_1096636"},                    // 0x6E0150
-	{0x5D4594, 1096640, 4, "dword_5d4594_1096640"},                    // 0x6E0154
+	{0x5D4594, 1096640, 4, "highlightedDrawable_6E0154"},                    // 0x6E0154
 	{0x5D4594, 1096644, 4, "nox_client_spriteUnderCursorXxx_1096644"}, // 0x6E0158
 	{0x5D4594, 1097188, 4, "nox_client_itemDragnDrop_1097188"},        // 0x6E0378
 	{0x5D4594, 1097192, 4, "nox_client_spellDragnDrop_1097192"},       // 0x6E037C
@@ -850,7 +850,7 @@ var noxMemmap = []struct {
 	{0x5D4594, 1203836, 4, "dword_5d4594_1203836"},                 // 0x6FA410
 	{0x5D4594, 1203840, 4, "dword_5d4594_1203840"},                 // 0x6FA414
 	{0x5D4594, 1203860, 4, "nox_alloc_friendList_1203860"},         // 0x6FA428
-	{0x5D4594, 1203864, 4, "dword_5d4594_1203864"},                 // 0x6FA42C
+	{0x5D4594, 1203864, 4, "clientFriendHead_6FA42C"},                 // 0x6FA42C
 	{0x5D4594, 1217448, 4, "dword_5d4594_1217448"},                 // 0x6FD93C
 	{0x5D4594, 1217452, 4, "dword_5d4594_1217452"},                 // 0x6FD940
 	{0x5D4594, 1217456, 4, "dword_5d4594_1217456"},                 // 0x6FD944

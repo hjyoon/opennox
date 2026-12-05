@@ -5,29 +5,69 @@ import (
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/object"
+
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const summonSourceFile = `C:\NoxPost\src\Client\Gui\guisumn.c`
 
-var summonEscortLit noxrender.ImageHandle
-var summonCommands = [...]uintptr{0, 1, 3, 4, 5}
+const (
+	summonCommandTextOffset_5B4018      = 0x5B4018 - 0x587000 // GAME.EXE 004C2571 scans the ccs: keys.
+	summonCurrentCommandOffset_5B4080   = 0x5B4080 - 0x587000 // GAME.EXE 004C1CA4 stores the current command.
+	summonTextOutlineOffset_5B40C8      = 0x5B40C8 - 0x587000 // GAME.EXE 004C2A1D starts iterating the four offsets.
+	summonLastHoverCommandOffset_5B40E8 = 0x5B40E8 - 0x587000 // GAME.EXE 004C28E1 records the hovered command.
+	summonCageBottomImageOffset_716DB8  = 0x716DB8 - 0x5D4594
+	summonCageHiddenYOffset_716DBC      = 0x716DBC - 0x5D4594
+	summonCageShownYOffset_716DC0       = 0x716DC0 - 0x5D4594
+	summonHuntLitImageOffset_716DC4     = 0x716DC4 - 0x5D4594
+	summonHuntImageOffset_716DC8        = 0x716DC8 - 0x5D4594
+	summonGuardLitImageOffset_716DCC    = 0x716DCC - 0x5D4594
+	summonGuardImageOffset_716DD0       = 0x716DD0 - 0x5D4594
+	summonEscortLitImageOffset_716DD4   = 0x716DD4 - 0x5D4594
+	summonEscortImageOffset_716DD8      = 0x716DD8 - 0x5D4594
+	summonGridHoverMarkerOffset_716E90  = 0x716E90 - 0x5D4594 // GAME.EXE 004C231F checks whether hover cleanup is pending.
+	summonMutedColorOffset_85B7B8       = 0x85B7B8 - 0x85B3FC
+	summonCageCanvasRightInset          = 95
+	summonCageHiddenY                   = -145
+	summonCageSlideStep                 = 20
+	summonOrderButtonOffsetX            = 27
+	summonOrderButtonOffsetY            = 12
+	summonGridCellPixels                = 38
+	summonGridCellInset                 = 2
+)
+
+const (
+	summonCageRootCallbacks = iota
+	summonGridCallbacks
+	summonCageFrameCallbacks
+	summonOrderButtonCallbacks
+	summonPopupFrameCallbacks
+	summonPopupRowCallbacks
+	summonCallbackGroupCount
+)
+
+var summonEscortLitImage_716DD4 noxrender.ImageHandle
+var summonCommandsByRow = [...]uintptr{summonBanishCommand, summonObserveCommand, summonGuardCommand, summonEscortCommand, summonHuntCommand}
 
 type summonWindowCallbacks struct {
 	event, draw, tooltip unsafe.Pointer
 }
 
-var summonWindowProcedures [6]summonWindowCallbacks
+var summonWindowABIHandlers [summonCallbackGroupCount]summonWindowCallbacks
 
 func summonText(key string) *uint16 {
 	return loadLocalizedString(key, summonSourceFile)
 }
 func summonCommandText(command uintptr) *uint16 {
-	key := (*byte)(*memmap.PtrPtr(0x587000, 184344+4*command))
+	key := (*byte)(*memmap.PtrPtr(0x587000, summonCommandTextOffset_5B4018+4*command))
 	return summonText(alloc.GoString(key))
 }
 func summonImage(offset uintptr) noxrender.ImageHandle {
@@ -57,8 +97,8 @@ func summonCageImage(thingID int32) *noxrender.Image {
 func newSummonWindow(parent *gui.Window, flags gui.StatusFlags, x, y, w, h int32) *gui.Window {
 	return GetClient().Cli().GUI.NewWindowRaw(parent, flags, int(x), int(y), int(w), int(h), nil)
 }
-func setSummonCallbacks(win *gui.Window, index int, event gui.WindowFunc, draw gui.WindowDrawFunc, tooltip gui.WindowTooltipFunc) {
-	abi := summonWindowProcedures[index]
+func setSummonCallbacks(win *gui.Window, callbackGroup int, event gui.WindowFunc, draw gui.WindowDrawFunc, tooltip gui.WindowTooltipFunc) {
+	abi := summonWindowABIHandlers[callbackGroup]
 	if abi.event != nil || abi.draw != nil || abi.tooltip != nil {
 		win.SetInputProcC(abi.event)
 		win.SetDrawC(abi.draw)
@@ -71,14 +111,14 @@ func setSummonCallbacks(win *gui.Window, index int, event gui.WindowFunc, draw g
 func drawBlankSummonWindow(*gui.Window, *gui.WindowData) int { return 1 }
 func summonButtonEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	packed, _ := ev.EventArgsC()
-	return gui.RawEventResp(handleSummonButton(ev.EventCode(), packed))
+	return gui.RawEventResp(handleSummonOrderButton_4C24B0(ev.EventCode(), packed))
 }
 func summonCommandEvent(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	return gui.RawEventResp(handleSummonCommand(win, ev.EventCode()))
+	return gui.RawEventResp(handleSummonCommand_4C2A60(win, ev.EventCode()))
 }
 func summonGridEvent(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	packed, _ := ev.EventArgsC()
-	return gui.RawEventResp(handleSummonGrid(win, ev.EventCode(), packed))
+	return gui.RawEventResp(handleSummonGrid_4C2B10(win, ev.EventCode(), packed))
 }
 func summonFontHeight() int32 {
 	r := GetClient().R2()
@@ -100,9 +140,9 @@ func summonPointerPosition(packed uintptr) image.Point {
 	return image.Pt(int(uint16(packed)), int(uint16(packed>>16)))
 }
 func summonTooltipText(win *gui.Window, pos image.Point) *uint16 {
-	wx, wy := summonWindowPosition(win)
-	if record := summonRecordUnder(int32(pos.X), int32(pos.Y), wx, wy); record != nil {
-		if thing := GetClient().Cli().Things.TypeByInd(int(int32(record.thing_id))); thing != nil {
+	gridLeft, gridTop := summonWindowPosition(win)
+	if record := summonRecordUnder(int32(pos.X), int32(pos.Y), gridLeft, gridTop); record != nil {
+		if thing := GetClient().Cli().Things.TypeByInd(int(int32(record.creatureTypeIndex))); thing != nil {
 			return thing.PrettyName
 		}
 	}
@@ -113,12 +153,12 @@ func summonGridTooltip(win *gui.Window, _ *gui.WindowData, packed uintptr) {
 }
 func summonButtonTooltip(_ *gui.Window, _ *gui.WindowData, _ uintptr) {
 	var key string
-	switch memmap.Uint32(0x587000, 184448) {
-	case 3:
+	switch memmap.Uint32(0x587000, summonCurrentCommandOffset_5B4080) {
+	case summonGuardCommand:
 		key = "ccs:GUARD"
-	case 4:
+	case summonEscortCommand:
 		key = "ccs:ESCORT"
-	case 5:
+	case summonHuntCommand:
 		key = "ccs:HUNT"
 	default:
 		return
@@ -126,59 +166,68 @@ func summonButtonTooltip(_ *gui.Window, _ *gui.WindowData, _ uintptr) {
 	SetCursorTooltip_4776B0(alloc.GoString16(summonText(key)))
 }
 
-func setSummonCommand(command int32) int32 {
-	*memmap.PtrUint32(0x587000, 184448) = uint32(command)
+func setSummonCommand_4C1CA0(command int32) int32 {
+	*memmap.PtrUint32(0x587000, summonCurrentCommandOffset_5B4080) = uint32(command)
 	switch command {
-	case 3:
-		return setSummonButtonImages(summonImage(1321020), summonImage(1321016))
-	case 4:
-		return setSummonButtonImages(summonImage(1321028), summonEscortLit)
-	case 5:
-		return setSummonButtonImages(summonImage(1321012), summonImage(1321008))
+	case summonGuardCommand:
+		return setSummonButtonImages(summonImage(summonGuardImageOffset_716DD0), summonImage(summonGuardLitImageOffset_716DCC))
+	case summonEscortCommand:
+		return setSummonButtonImages(summonImage(summonEscortImageOffset_716DD8), summonEscortLitImage_716DD4)
+	case summonHuntCommand:
+		return setSummonButtonImages(summonImage(summonHuntImageOffset_716DC8), summonImage(summonHuntLitImageOffset_716DC4))
 	default:
-		return command - 5
+		return command - summonHuntCommand
 	}
 }
 
+// Nox_xxx_guiSummonCreatureLoad_4C1D80 follows the cage setup at GAME.EXE
+// PE32 file offset 0x0C1D80. Window and image slots use their PE32 addresses.
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
-	x, y := clientDisplayStorageNative.width-95, int32(-145)
-	*memmap.PtrInt32(0x5D4594, 1321004) = 0
-	*memmap.PtrInt32(0x5D4594, 1321000) = int32(y)
-	summonCageX, summonCageY = int32(x), int32(y)
-	root := newSummonWindow(nil, 8, x, y, 87, 115)
+	cageLeft, cageTop := clientDisplayStorageNative.width-summonCageCanvasRightInset, int32(summonCageHiddenY)
+	*memmap.PtrInt32(0x5D4594, summonCageShownYOffset_716DC0) = 0
+	*memmap.PtrInt32(0x5D4594, summonCageHiddenYOffset_716DBC) = cageTop
+	summonCageX_716DB0, summonCageY_716DB4 = cageLeft, cageTop
+	root := newSummonWindow(nil, gui.StatusEnabled, cageLeft, cageTop, 87, 115)
 	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasStart)
-	root.OnCanvasResize(func(_, size image.Point) { summonCageX = int32(size.X - 95) })
+	root.OnCanvasResize(func(_, size image.Point) { summonCageX_716DB0 = int32(size.X - summonCageCanvasRightInset) })
 	summonWindowOwner.root = root
 	root.AddCleanup(func() {
 		if summonWindowOwner.root == root {
 			summonWindowOwner.root, summonWindowOwner.grid = nil, nil
 		}
 	})
-	setSummonCallbacks(root, 0, nil, drawBlankSummonWindow, nil)
-	grid := newSummonWindow(root, 136, 5, 38, 76, 76)
+	setSummonCallbacks(root, summonCageRootCallbacks, nil, drawBlankSummonWindow, nil)
+	const gridPixels = summonGridSide * summonGridCellPixels
+	grid := newSummonWindow(root, gui.StatusEnabled|gui.StatusImage, 5, 38, gridPixels, gridPixels)
 	summonWindowOwner.grid = grid
-	setSummonCallbacks(grid, 1, summonGridEvent, drawSummonBox, summonGridTooltip)
+	setSummonCallbacks(grid, summonGridCallbacks, summonGridEvent, drawSummonCage_4C1FE0, summonGridTooltip)
 	grid.DrawData().SetTooltip(GetClient().Cli().Strings(), alloc.GoString16(summonText("ToolTipSummon")))
-	*memmap.PtrPtr(0x5D4594, 1320996) = unsafe.Pointer(Nox_xxx_gLoadImg("CreatureCageBottom").C())
-	top := newSummonWindow(grid, 160, 0, 0, 1, 1)
+	*memmap.PtrPtr(0x5D4594, summonCageBottomImageOffset_716DB8) = unsafe.Pointer(Nox_xxx_gLoadImg("CreatureCageBottom").C())
+	top := newSummonWindow(grid, gui.StatusAbove|gui.StatusImage, 0, 0, 1, 1)
 	top.DrawData().SetBackgroundImage(Nox_xxx_gLoadImg("CreatureCageTop"))
 	top.DrawData().SetImagePoint(image.Pt(-5, -38))
-	cage := newSummonWindow(root, 8, 19, 0, 48, 39)
-	setSummonCallbacks(cage, 2, func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) }, drawBlankSummonWindow, nil)
-	names := [...]string{
-		"CreatureCageHuntButtonLit", "CreatureCageHuntButton",
-		"CreatureCageGuardButtonLit", "CreatureCageGuardButton",
-		"CreatureCageEscortButtonLit", "CreatureCageEscortButton",
+	cage := newSummonWindow(root, gui.StatusEnabled, 19, 0, 48, 39)
+	setSummonCallbacks(cage, summonCageFrameCallbacks, func(*gui.Window, gui.WindowEvent) gui.WindowEventResp { return gui.RawEventResp(1) }, drawBlankSummonWindow, nil)
+	images := [...]struct {
+		name string
+		slot uintptr
+	}{
+		{"CreatureCageHuntButtonLit", summonHuntLitImageOffset_716DC4},
+		{"CreatureCageHuntButton", summonHuntImageOffset_716DC8},
+		{"CreatureCageGuardButtonLit", summonGuardLitImageOffset_716DCC},
+		{"CreatureCageGuardButton", summonGuardImageOffset_716DD0},
+		{"CreatureCageEscortButtonLit", summonEscortLitImageOffset_716DD4},
+		{"CreatureCageEscortButton", summonEscortImageOffset_716DD8},
 	}
-	for i, name := range names {
-		img := Nox_xxx_gLoadImg(name).C()
-		if i == 4 {
-			summonEscortLit = noxrender.ImageHandle(img)
+	for _, imageSlot := range images {
+		handle := Nox_xxx_gLoadImg(imageSlot.name).C()
+		if imageSlot.slot == summonEscortLitImageOffset_716DD4 {
+			summonEscortLitImage_716DD4 = noxrender.ImageHandle(handle)
 		} else {
-			*memmap.PtrPtr(0x5D4594, 1321008+4*uintptr(i)) = unsafe.Pointer(img)
+			*memmap.PtrPtr(0x5D4594, imageSlot.slot) = unsafe.Pointer(handle)
 		}
 	}
-	button := newSummonWindow(nil, 168, x+27, y+12, 34, 34)
+	button := newSummonWindow(nil, gui.StatusEnabled|gui.StatusAbove|gui.StatusImage, cageLeft+summonOrderButtonOffsetX, cageTop+summonOrderButtonOffsetY, 34, 34)
 	button.AnchorToCanvas(gui.CanvasEnd, gui.CanvasStart)
 	summonWindowOwner.button = button
 	button.AddCleanup(func() {
@@ -187,82 +236,85 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 		}
 	})
 	button.DrawData().SetGroup(button.DrawData().Group() | 0x100)
-	setSummonCallbacks(button, 3, summonButtonEvent, nil, summonButtonTooltip)
-	setSummonButtonImages(summonImage(1321028), summonEscortLit)
-	button.DrawData().SetImagePoint(image.Pt(-27, -12))
-	*memmap.PtrUint8(0x5D4594, 1321200) = 0
+	setSummonCallbacks(button, summonOrderButtonCallbacks, summonButtonEvent, nil, summonButtonTooltip)
+	setSummonButtonImages(summonImage(summonEscortImageOffset_716DD8), summonEscortLitImage_716DD4)
+	button.DrawData().SetImagePoint(image.Pt(-summonOrderButtonOffsetX, -summonOrderButtonOffsetY))
+	*memmap.PtrUint8(0x5D4594, summonCagePhaseOffset_716E84) = summonCageHidden
 	root.Hide()
 	button.Hide()
 	for i := 0; i < summonRecordCount; i++ {
-		summonRecordAt(i).active = 0
+		summonRecordAt(i).activeMarker = 0
 	}
-	clearSummonGrid()
-	summonWindowOwner.popup, summonSelected, summonCount = nil, nil, 0
+	clearSummonGrid_4C2BF0()
+	summonWindowOwner.popup, selectedSummon_716E88, activeSummonCount_716E80 = nil, nil, 0
 	return 1
 }
 
-func stepSummonCage(state byte, y, shown, hidden int32) (byte, int32) {
-	// The original animation compares signed screen coordinates.
-	switch state {
-	case 1:
-		y += 20
-		if y >= shown {
-			return 2, shown
+func stepSummonCageSlide_4C1FE0(phase byte, cageTop, shownTop, hiddenTop int32) (byte, int32) {
+	// GAME.EXE 004C2017 and 004C205B compare signed screen coordinates.
+	switch phase {
+	case summonCageOpening:
+		cageTop += summonCageSlideStep
+		if cageTop >= shownTop {
+			return summonCageShown, shownTop
 		}
-	case 3:
-		y -= 20
-		if y <= hidden {
-			return 0, hidden
+	case summonCageClosing:
+		cageTop -= summonCageSlideStep
+		if cageTop <= hiddenTop {
+			return summonCageHidden, hiddenTop
 		}
 	}
-	return state, y
+	return phase, cageTop
 }
 
-func updateSummonCage() (x, y int32) {
+func updateSummonCage() (cageLeft, cageTop int32) {
 	root, button := summonWindowOwner.root, summonWindowOwner.button
-	state := memmap.PtrUint8(0x5D4594, 1321200)
-	prev := *state
-	next, y := stepSummonCage(prev, summonCageY, memmap.Int32(0x5D4594, 1321004), memmap.Int32(0x5D4594, 1321000))
-	summonCageY = y
-	*state = next
-	if prev == 3 && next == 0 {
+	phase := memmap.PtrUint8(0x5D4594, summonCagePhaseOffset_716E84)
+	previousPhase := *phase
+	shownTop := memmap.Int32(0x5D4594, summonCageShownYOffset_716DC0)
+	hiddenTop := memmap.Int32(0x5D4594, summonCageHiddenYOffset_716DBC)
+	nextPhase, cageTop := stepSummonCageSlide_4C1FE0(previousPhase, summonCageY_716DB4, shownTop, hiddenTop)
+	summonCageY_716DB4 = cageTop
+	*phase = nextPhase
+	if previousPhase == summonCageClosing && nextPhase == summonCageHidden {
 		root.Hide()
 		button.Hide()
 	}
-	x = summonCageX
-	root.SetPos(image.Pt(int(x), int(y)))
-	button.SetPos(image.Pt(int(x+27), int(y+12)))
-	return x, y
+	cageLeft = summonCageX_716DB0
+	root.SetPos(image.Pt(int(cageLeft), int(cageTop)))
+	button.SetPos(image.Pt(int(cageLeft+summonOrderButtonOffsetX), int(cageTop+summonOrderButtonOffsetY)))
+	return cageLeft, cageTop
 }
 
-func drawSummonCell(record *summonRecord, windowX, windowY int32) {
-	if record.size != 1 && record.size != 2 && record.size != 4 {
+func drawSummonCell(record *summonRecord, gridLeft, gridTop int32) {
+	if record.footprint != summonFootprintSmall && record.footprint != summonFootprintMedium && record.footprint != summonFootprintLarge {
 		return
 	}
-	w, h := summonGridSpan(int32(record.size))
-	x := windowX + 38*record.grid_x + 2
-	y := windowY + 38*record.grid_y + 2
-	width, height := 38*w-4, 38*h-4
-	if record.highlight != 0 {
+	columns, rows := summonGridSpan(int32(record.footprint))
+	cellLeft := gridLeft + summonGridCellPixels*record.gridColumn + summonGridCellInset
+	cellTop := gridTop + summonGridCellPixels*record.gridRow + summonGridCellInset
+	cellWidth := summonGridCellPixels*columns - 2*summonGridCellInset
+	cellHeight := summonGridCellPixels*rows - 2*summonGridCellInset
+	if record.pendingCellHighlight != 0 {
 		setMeterColor(clientRenderColors.yellow)
-		record.highlight = 0
-		drawMeterRect(int32(x), int32(y), int32(width), int32(height))
-	} else if img := summonCageImage(int32(record.thing_id)); img != nil {
-		GetClient().R2().DrawImageAt(img, image.Pt(int(x), int(y)))
+		record.pendingCellHighlight = 0
+		drawMeterRect(cellLeft, cellTop, cellWidth, cellHeight)
+	} else if img := summonCageImage(int32(record.creatureTypeIndex)); img != nil {
+		GetClient().R2().DrawImageAt(img, image.Pt(int(cellLeft), int(cellTop)))
 	} else {
-		cx, cy := int32(x+width/2), int32(y+height/2)
-		setMeterColor(memmap.Uint32(0x85B3FC, 956))
+		centerX, centerY := cellLeft+cellWidth/2, cellTop+cellHeight/2
+		setMeterColor(memmap.Uint32(0x85B3FC, summonMutedColorOffset_85B7B8))
 		renderer := GetClient().R2()
-		renderer.DrawPointRad(image.Pt(int(cx), int(cy)), 9, renderer.Data().Color2())
-		renderer.DrawCircle(int(cx), int(cy), 9, noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
+		renderer.DrawPointRad(image.Pt(int(centerX), int(centerY)), 9, renderer.Data().Color2())
+		renderer.DrawCircle(int(centerX), int(centerY), 9, noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
 	}
-	allyHealth := lookupAllyHealth_495020(record.net_code)
+	allyHealth := lookupAllyHealth_495020(record.netCode)
 	if allyHealth == nil {
 		return
 	}
 	var fillHeight int32
 	if allyHealth.maximumHP != 0 {
-		fillHeight = height * int32(allyHealth.currentHP) / int32(allyHealth.maximumHP)
+		fillHeight = cellHeight * int32(allyHealth.currentHP) / int32(allyHealth.maximumHP)
 	}
 	const healthBarWidth = 2 // GAME.EXE 004C228F draws along the right edge of the cell.
 	barBackgroundColor := clientRenderColors.violet
@@ -271,173 +323,180 @@ func drawSummonCell(record *summonRecord, windowX, windowY int32) {
 		barBackgroundColor = memmap.Uint32(0x85B3FC, 0x85B7D4-0x85B3FC)
 		barFillColor = uint32(worldWordStorage.clientHighlightColor_853BAC)
 	}
-	barLeft := x + width - healthBarWidth
+	barLeft := cellLeft + cellWidth - healthBarWidth
 	setMeterColor(barBackgroundColor)
-	drawMeterRect(barLeft, y, healthBarWidth, height)
+	drawMeterRect(barLeft, cellTop, healthBarWidth, cellHeight)
 	setMeterColor(barFillColor)
-	drawMeterRect(barLeft, y+height-fillHeight, healthBarWidth, fillHeight)
+	drawMeterRect(barLeft, cellTop+cellHeight-fillHeight, healthBarWidth, fillHeight)
 }
 
-func summonRecordUnder(x, y, windowX, windowY int32) *summonRecord {
-	cell := summonGridCell(int32((x-windowX)/38), int32((y-windowY)/38))
+func summonRecordUnder(pointerX, pointerY, gridLeft, gridTop int32) *summonRecord {
+	cell := summonGridCell((pointerX-gridLeft)/summonGridCellPixels, (pointerY-gridTop)/summonGridCellPixels)
 	if cell == nil {
 		return nil
 	}
 	return *cell
 }
 
-func drawSummonBox(win *gui.Window, _ *gui.WindowData) int {
+func drawSummonCage_4C1FE0(win *gui.Window, _ *gui.WindowData) int {
 	mouse := GetClient().GetMousePos()
-	x, y := updateSummonCage()
-	wx, wy := summonWindowPosition(win)
+	cageLeft, cageTop := updateSummonCage()
+	gridLeft, gridTop := summonWindowPosition(win)
 	summonFontHeight()
-	if img := GetClient().R2().GetBag().AsImage(summonImage(1320996)); img != nil {
-		GetClient().R2().DrawImageAt(img, image.Pt(int(x), int(y)))
+	if img := GetClient().R2().GetBag().AsImage(summonImage(summonCageBottomImageOffset_716DB8)); img != nil {
+		GetClient().R2().DrawImageAt(img, image.Pt(int(cageLeft), int(cageTop)))
 	}
-	for i := 0; i < summonRecordCount; i++ {
-		if record := summonRecordAt(i); record.active != 0 {
-			drawSummonCell(record, wx, wy)
+	for recordIndex := 0; recordIndex < summonRecordCount; recordIndex++ {
+		if record := summonRecordAt(recordIndex); record.activeMarker != 0 {
+			drawSummonCell(record, gridLeft, gridTop)
 		}
 	}
-	hoverFlag := memmap.PtrUint32(0x5D4594, 1321212)
+	gridHoverMarker := memmap.PtrUint32(0x5D4594, summonGridHoverMarkerOffset_716E90)
 	overButton := summonWindowContains(summonWindowOwner.button, mouse)
-	if summonWindowContains(win, mouse) || overButton || *hoverFlag == 1 {
-		hovered := summonRecordUnder(int32(mouse.X), int32(mouse.Y), wx, wy)
-		*hoverFlag = 0
-		for record := firstSummon(); record != nil; record = nextSummon(record) {
-			if sprite := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(record.net_code))); sprite != nil {
-				if record == hovered || overButton {
-					sprite.ObjFlags |= 0x40000000
-					*hoverFlag = 1
+	if summonWindowContains(win, mouse) || overButton || *gridHoverMarker == 1 {
+		hoveredRecord := summonRecordUnder(int32(mouse.X), int32(mouse.Y), gridLeft, gridTop)
+		*gridHoverMarker = 0
+		for record := firstActiveSummon_4C2D60(); record != nil; record = nextActiveSummon_4C2D90(record) {
+			if drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(record.netCode))); drawable != nil {
+				if record == hoveredRecord || overButton {
+					drawable.ObjFlags |= object.FlagSelected
+					*gridHoverMarker = 1
 				} else {
-					sprite.ObjFlags &^= 0x40000000
+					drawable.ObjFlags &^= object.FlagSelected
 				}
 			}
 		}
 	}
 	if popup := summonWindowOwner.popup; popup != nil && !summonWindowContains(popup, mouse) {
-		hideSummonPopup()
+		hideSummonPopup_4C2470()
 	}
 	return 1
 }
 
-func handleSummonButton(event int, packed uintptr) int {
+func handleSummonOrderButton_4C24B0(event int, packedPointerPosition uintptr) int {
 	switch event {
-	case 5, 6:
+	case int(input.NOX_MOUSE_LEFT_DOWN), int(input.NOX_MOUSE_LEFT_DRAG_END):
 		return 1
-	case 7:
-		summonSelected = nil
-		p := summonPointerPosition(packed)
-		createSummonList(p)
-		summonWindowOwner.button.DrawData().StateFlags |= 2
+	case int(input.NOX_MOUSE_LEFT_UP):
+		selectedSummon_716E88 = nil
+		openSummonCommandPopup_4C2560(summonPointerPosition(packedPointerPosition))
+		summonWindowOwner.button.DrawData().StateFlags |= summonOrderButtonHighlightBit
 		return 1
-	case 17:
-		summonWindowOwner.button.DrawData().StateFlags |= 2
-	case 18:
-		summonWindowOwner.button.DrawData().StateFlags &^= 2
+	case gui.EventMouseEnter:
+		summonWindowOwner.button.DrawData().StateFlags |= summonOrderButtonHighlightBit
+	case gui.EventMouseLeave:
+		summonWindowOwner.button.DrawData().StateFlags &^= summonOrderButtonHighlightBit
 	}
 	return 0
 }
 
-func createSummonList(pos image.Point) {
-	legacyWords.nox_xxx_screenWidth_587000_184452 = 0
-	for _, command := range summonCommands {
+// summonCommandPopupOrigin_4C25EA centers the menu at the pointer. GAME.EXE
+// 004C264A uses the canvas width in the lower-edge clamp.
+func summonCommandPopupOrigin_4C25EA(pointerPosition image.Point, popupWidth, popupHeight, canvasWidth, canvasHeight int32) (left, top int32) {
+	left = int32(pointerPosition.X) - popupWidth/2
+	top = int32(pointerPosition.Y) - popupHeight/2
+	if left < 0 {
+		left = 0
+	} else if left+popupWidth >= canvasWidth {
+		left = canvasWidth - popupWidth - 1
+	}
+	if top < 0 {
+		top = 0
+	} else if top+popupHeight >= canvasHeight {
+		top = canvasWidth - popupHeight - 1
+	}
+	return left, top
+}
+
+func openSummonCommandPopup_4C2560(pointerPosition image.Point) {
+	legacyWords.summonCommandPopupWidth_5B4084 = 0
+	for _, command := range summonCommandsByRow {
 		text := summonCommandText(command)
-		width := clientRankTextWidth(text, int(clientDisplayStorageNative.width))
-		if w := legacyUint32(width); w > legacyWords.nox_xxx_screenWidth_587000_184452 {
-			legacyWords.nox_xxx_screenWidth_587000_184452 = w
+		labelWidth := legacyUint32(clientRankTextWidth(text, int(clientDisplayStorageNative.width)))
+		if labelWidth > legacyWords.summonCommandPopupWidth_5B4084 {
+			legacyWords.summonCommandPopupWidth_5B4084 = labelWidth
 		}
 	}
-	legacyWords.nox_xxx_screenWidth_587000_184452 += 8
-	row := summonFontHeight() + 2
-	width, height := int32(legacyWords.nox_xxx_screenWidth_587000_184452), 5*row+12
-	x := int32(pos.X) - width/2
-	y := int32(pos.Y) - height/2
-	if x < 0 {
-		x = 0
-	} else if x+width >= clientDisplayStorageNative.width {
-		x = clientDisplayStorageNative.width - width - 1
-	}
-	if y < 0 {
-		y = 0
-	} else if y+height >= clientDisplayStorageNative.height {
-		y = clientDisplayStorageNative.width - height - 1
-	}
-	popup := newSummonWindow(nil, 40, x, y, width, height)
+	legacyWords.summonCommandPopupWidth_5B4084 += 8
+	rowHeight := summonFontHeight() + 2
+	popupWidth := int32(legacyWords.summonCommandPopupWidth_5B4084)
+	popupHeight := int32(len(summonCommandsByRow))*rowHeight + 12
+	popupLeft, popupTop := summonCommandPopupOrigin_4C25EA(pointerPosition, popupWidth, popupHeight, clientDisplayStorageNative.width, clientDisplayStorageNative.height)
+	popup := newSummonWindow(nil, gui.StatusEnabled|gui.StatusAbove, popupLeft, popupTop, popupWidth, popupHeight)
 	summonWindowOwner.popup = popup
 	popup.AddCleanup(func() {
 		if summonWindowOwner.popup == popup {
 			summonWindowOwner.popup = nil
-			summonSelected = nil
+			selectedSummon_716E88 = nil
 		}
 	})
-	setSummonCallbacks(popup, 4, nil, func(win *gui.Window, _ *gui.WindowData) int { return DrawSummonCommandPopup_4C26F0(win) }, nil)
+	setSummonCallbacks(popup, summonPopupFrameCallbacks, nil, func(win *gui.Window, _ *gui.WindowData) int { return DrawSummonCommandPopup_4C26F0(win) }, nil)
 	popup.ShowModal()
-	for i, command := range summonCommands {
-		button := newSummonWindow(popup, 8, 0, int32(i)*(row+2), width, row+1)
-		setSummonCallbacks(button, 5, summonCommandEvent, drawSummonCommand, nil)
+	for rowIndex, command := range summonCommandsByRow {
+		button := newSummonWindow(popup, gui.StatusEnabled, 0, int32(rowIndex)*(rowHeight+2), popupWidth, rowHeight+1)
+		setSummonCallbacks(button, summonPopupRowCallbacks, summonCommandEvent, drawSummonCommand_4C27F0, nil)
 		*(*uintptr)(unsafe.Pointer(&button.WidgetData)) = command
 	}
-	Nox_xxx_clientPlaySoundSpecial_452D80(791, 100)
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundInventoryPickup, summonUISoundVolume)
 }
 
-func drawSummonOutlinedText(x, y int32, color, shadow uint32, text *uint16) int32 {
-	setBriefingTextColor(shadow)
-	for i := uintptr(0); i < 4; i++ {
-		dx := memmap.Int32(0x587000, 184520+8*i)
-		dy := memmap.Int32(0x587000, 184524+8*i)
-		drawBriefingText(nil, text, int32(x)+dx, int32(y)+dy)
+func drawSummonOutlinedText_4C2A00(textLeft, textTop int32, foregroundColor, shadowColor uint32, text *uint16) int32 {
+	setBriefingTextColor(shadowColor)
+	shadowOffsets := memmap.PtrT[[4]ntype.Point32](0x587000, summonTextOutlineOffset_5B40C8)
+	for _, offset := range shadowOffsets {
+		drawBriefingText(nil, text, textLeft+offset.X, textTop+offset.Y)
 	}
-	setBriefingTextColor(color)
-	return drawBriefingText(nil, text, int32(x), int32(y))
+	setBriefingTextColor(foregroundColor)
+	return drawBriefingText(nil, text, textLeft, textTop)
 }
 
-func drawSummonCommand(win *gui.Window, _ *gui.WindowData) int {
+func drawSummonCommand_4C27F0(win *gui.Window, _ *gui.WindowData) int {
 	command := uintptr(win.WidgetData)
 	summonCarnivorousPlant()
-	selected := summonSelected
-	if selected == nil && command == 1 {
+	selectedRecord := selectedSummon_716E88
+	if selectedRecord == nil && command == summonObserveCommand {
 		return 1
 	}
 
 	text := summonCommandText(command)
-	x, y := summonWindowPosition(win)
+	rowLeft, rowTop := summonWindowPosition(win)
 	textWidth := clientRankTextWidth(text, 0)
 	mouse := GetClient().GetMousePos()
 	summonFontHeight()
-	x += (int32(legacyWords.nox_xxx_screenWidth_587000_184452)-textWidth)/2 + 1
-	y += 3
-	shadow := clientRenderColors.black
+	textLeft := rowLeft + (int32(legacyWords.summonCommandPopupWidth_5B4084)-textWidth)/2 + 1
+	textTop := rowTop + 3
+	shadowColor := clientRenderColors.black
 	if summonWindowContains(win, mouse) {
-		drawSummonOutlinedText(x, y, clientRenderColors.yellow, shadow, text)
-		last := memmap.PtrUint32(0x587000, 184552)
-		if command != uintptr(*last) {
-			*last = uint32(command)
-			Nox_xxx_clientPlaySoundSpecial_452D80(920, 100)
+		drawSummonOutlinedText_4C2A00(textLeft, textTop, clientRenderColors.yellow, shadowColor, text)
+		lastHoverCommand := memmap.PtrUint32(0x587000, summonLastHoverCommandOffset_5B40E8)
+		if command != uintptr(*lastHoverCommand) {
+			*lastHoverCommand = uint32(command)
+			Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundShellSelect, summonUISoundVolume)
 		}
 		return 1
 	}
-	color := memmap.Uint32(0x85B3FC, 956)
-	if selected != nil {
-		if summonMayMove(selected) || (command != 4 && command != 5) {
-			color = clientRenderColors.white
+	labelColor := memmap.Uint32(0x85B3FC, summonMutedColorOffset_85B7B8)
+	moveOrder := command == summonEscortCommand || command == summonHuntCommand
+	if selectedRecord != nil {
+		if summonCanTakeMoveOrder_4C2DD0(selectedRecord) || !moveOrder {
+			labelColor = clientRenderColors.white
 		}
-	} else if (command != 4 && command != 5) || summonHasMobile() != 0 {
-		color = clientRenderColors.blue
+	} else if !moveOrder || hasMobileSummon_4C2E00() != 0 {
+		labelColor = clientRenderColors.blue
 	}
-	drawSummonOutlinedText(x, y, color, shadow, text)
+	drawSummonOutlinedText_4C2A00(textLeft, textTop, labelColor, shadowColor, text)
 	return 1
 }
 
-func handleSummonCommand(win *gui.Window, event int) int {
+func handleSummonCommand_4C2A60(win *gui.Window, event int) int {
 	switch event {
-	case 5, 6:
+	case int(input.NOX_MOUSE_LEFT_DOWN), int(input.NOX_MOUSE_LEFT_DRAG_END):
 		return 1
-	case 7:
+	case int(input.NOX_MOUSE_LEFT_UP):
 		command := int32(uintptr(win.WidgetData))
-		selected := summonSelected
-		if command != 2 && (selected != nil || command != 1) {
-			orderSummon(selected, int32(command))
+		selectedRecord := selectedSummon_716E88
+		if command != summonIdleCommand && (selectedRecord != nil || command != summonObserveCommand) {
+			sendSummonOrder_4C2A84(selectedRecord, command)
 		}
 		return 1
 	default:
@@ -445,17 +504,17 @@ func handleSummonCommand(win *gui.Window, event int) int {
 	}
 }
 
-func handleSummonGrid(win *gui.Window, event int, packed uintptr) int {
+func handleSummonGrid_4C2B10(win *gui.Window, event int, packedPointerPosition uintptr) int {
 	switch event {
-	case 5, 6:
+	case int(input.NOX_MOUSE_LEFT_DOWN), int(input.NOX_MOUSE_LEFT_DRAG_END):
 		return 1
-	case 7:
-		pos := summonPointerPosition(packed)
-		wx, wy := summonWindowPosition(win)
-		record := summonRecordUnder(int32(pos.X), int32(pos.Y), wx, wy)
-		summonSelected = record
+	case int(input.NOX_MOUSE_LEFT_UP):
+		pointerPosition := summonPointerPosition(packedPointerPosition)
+		gridLeft, gridTop := summonWindowPosition(win)
+		record := summonRecordUnder(int32(pointerPosition.X), int32(pointerPosition.Y), gridLeft, gridTop)
+		selectedSummon_716E88 = record
 		if record != nil {
-			createSummonList(pos)
+			openSummonCommandPopup_4C2560(pointerPosition)
 		}
 		return 1
 	default:

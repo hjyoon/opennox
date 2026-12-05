@@ -64,7 +64,7 @@ var legacyWords = struct {
 	lightningMidpointJitter_715C10            legacyUint32
 	lightningCoreHaloColor_715C18             legacyUint32
 	lightningSubdivisionDepth_715C20          legacyUint32
-	summonGridPlantType_716E8C                legacyUint32 // GAME.EXE 004C2809 caches the CarnivorousPlant type for the placement grid.
+	summonImmobilePlantType_716E8C            legacyUint32 // GAME.EXE 004C2809 caches the CarnivorousPlant type for command availability.
 	drawGhostType_716FC4                      legacyUint32 // GAME.EXE 004C4797 caches the Ghost drawable type.
 	mapTransitionPending_74E680               legacyUint32
 	questRegionCount_750434                   legacyUint32 // GAME.EXE 004D72DE stores the loaded map's Quest region count.
@@ -138,7 +138,7 @@ var legacyWords = struct {
 	lightningMaxSubdivisions_5B2828     legacyUint32
 	nox_xxx_normalWndBits_587000_172880 legacyUint32
 	nextMapPolygonVertexIndex_595BC4    legacyUint32 // GAME.EXE 00420D34 advances the vertex allocation limit.
-	nox_xxx_screenWidth_587000_184452   legacyUint32
+	summonCommandPopupWidth_5B4084      legacyUint32 // GAME.EXE 004C25D7 stores the padded width of the longest command label.
 	doubleOneBits_583978                legacyUint64
 	doubleHalfBits_583998               legacyUint64
 	fixedPointScaleBits_5839A0          legacyUint64
@@ -157,7 +157,7 @@ var legacyWords = struct {
 	lightningMaxSubdivisions_5B2828:     0x8,
 	nox_xxx_normalWndBits_587000_172880: 0x8,
 	nextMapPolygonVertexIndex_595BC4:    0x1,
-	nox_xxx_screenWidth_587000_184452:   0x32,
+	summonCommandPopupWidth_5B4084:      0x32,
 	doubleOneBits_583978:                0x3ff0000000000000,
 	doubleHalfBits_583998:               0x3fe0000000000000,
 	fixedPointScaleBits_5839A0:          0x40f0000000000000,

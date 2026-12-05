@@ -5,7 +5,7 @@ import "testing"
 func TestSummonCage4C1FE0KeepsSignedAnimationCoordinates(t *testing.T) {
 	check := func(state byte, y int32, wantState byte, wantY int32) {
 		t.Helper()
-		gotState, gotY := stepSummonCage(state, y, 0, -145)
+		gotState, gotY := stepSummonCageSlide_4C1FE0(state, y, 0, -145)
 		if gotState != wantState || gotY != wantY {
 			t.Fatalf("step from (%d, %d) = (%d, %d), want (%d, %d)", state, y, gotState, gotY, wantState, wantY)
 		}

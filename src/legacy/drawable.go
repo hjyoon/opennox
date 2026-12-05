@@ -32,13 +32,13 @@ func nox_xxx_sprite_49AA00_drawable(d *nox_drawable) {
 }
 
 //export nox_xxx_forEachSprite_49AB00
-func nox_xxx_forEachSprite_49AB00(a1 *C.int4, cfnc unsafe.Pointer, data unsafe.Pointer) {
-	if cfnc == nil {
+func nox_xxx_forEachSprite_49AB00(worldBounds *C.int4, visitor unsafe.Pointer, visitorContext unsafe.Pointer) {
+	if visitor == nil {
 		return
 	}
-	rect := image.Rect(int(a1.field_0), int(a1.field_4), int(a1.field_8), int(a1.field_C))
+	rect := image.Rect(int(worldBounds.field_0), int(worldBounds.field_4), int(worldBounds.field_8), int(worldBounds.field_C))
 	GetClient().Cli().Objs.ForEachDrawableInRect_49AB00(rect, func(dr *client.Drawable) {
-		callDrawableVisitor(cfnc, (*nox_drawable)(dr.C()), data)
+		callDrawableVisitor(visitor, (*nox_drawable)(dr.C()), visitorContext)
 	})
 }
 
@@ -74,24 +74,23 @@ func nox_xxx_netSpriteByCodeDynamic_45A6F0(id_cgo int32) *nox_drawable {
 }
 
 //export nox_xxx_cliRemoveHealthbar_459E30
-func nox_xxx_cliRemoveHealthbar_459E30(dr *nox_drawable, v uint8) {
-	GetClient().Cli().Objs.RemoveMinimapReasons_459E30(asDrawable(dr), v)
+func nox_xxx_cliRemoveHealthbar_459E30(dr *nox_drawable, reasonMask uint8) {
+	GetClient().Cli().Objs.RemoveMinimapReasons_459E30(asDrawable(dr), reasonMask)
 }
 
 //export sub_45A670
-func sub_45A670(a1 uint32) {
-	GetClient().DeleteStaleDrawables_45A670(a1)
+func sub_45A670(cutoffFrame uint32) {
+	GetClient().DeleteStaleDrawables_45A670(cutoffFrame)
 }
 
 //export nox_xxx_spriteTransparentDecay_49B950
-func nox_xxx_spriteTransparentDecay_49B950(dr *nox_drawable, a2_cgo int32) {
-	a2 := int(a2_cgo)
-	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(asDrawable(dr), a2)
+func nox_xxx_spriteTransparentDecay_49B950(dr *nox_drawable, lifetimeFrames int32) {
+	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(asDrawable(dr), int(lifetimeFrames))
 }
 
 //export sub_459DD0
-func sub_459DD0(dr *nox_drawable, a2 uint8) {
-	GetClient().Cli().Objs.AddMinimapReasons_459DD0(asDrawable(dr), a2)
+func sub_459DD0(dr *nox_drawable, reasonMask uint8) {
+	GetClient().Cli().Objs.AddMinimapReasons_459DD0(asDrawable(dr), reasonMask)
 }
 
 //export nox_xxx_spriteToList_49BC80_drawable
@@ -151,32 +150,28 @@ func nox_xxx_client_4984B0_drawable(dr *nox_drawable) int32 {
 }
 
 //export sub_4992B0
-func sub_4992B0(a_cgo, b_cgo int32) int32 {
-	a := int(a_cgo)
-	b := int(b_cgo)
-	return int32(GetClient().Cli().Sight.SightContainsPoint_4992B0(a, b))
+func sub_4992B0(pointX, pointY int32) int32 {
+	return int32(GetClient().Cli().Sight.SightContainsPoint_4992B0(int(pointX), int(pointY)))
 }
 
 //export sub_498C20
-func sub_498C20(a, b *C.nox_point, a3 int32) int32 {
-	p1, p2 := (*ntype.Point32)(unsafe.Pointer(a)), (*ntype.Point32)(unsafe.Pointer(b))
+func sub_498C20(start, end *C.nox_point, enabled int32) int32 {
 	var startPoint, endPoint *image.Point
-	if p1 != nil {
-		v := p1.Point()
-		startPoint = &v
+	if start != nil {
+		point := (*ntype.Point32)(unsafe.Pointer(start)).Point()
+		startPoint = &point
 	}
-	if p2 != nil {
-		v := p2.Point()
-		endPoint = &v
+	if end != nil {
+		point := (*ntype.Point32)(unsafe.Pointer(end)).Point()
+		endPoint = &point
 	}
-	return GetClient().Cli().Sight.FindSightCrossings_498C20(startPoint, endPoint, a3)
+	return GetClient().Cli().Sight.FindSightCrossings_498C20(startPoint, endPoint, enabled)
 }
 
 //export sub_499290
-func sub_499290(a1_cgo int32) C.nox_point {
-	crossingIndex := int(a1_cgo)
-	p := GetClient().Cli().Sight.SightCrossingAt_499290(crossingIndex)
-	return C.nox_point{x: C.int(p.X), y: C.int(p.Y)}
+func sub_499290(crossingIndex int32) C.nox_point {
+	point := GetClient().Cli().Sight.SightCrossingAt_499290(int(crossingIndex))
+	return C.nox_point{x: C.int(point.X), y: C.int(point.Y)}
 }
 
 //export nox_xxx_updateSpritePosition_49AA90

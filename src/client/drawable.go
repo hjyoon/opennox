@@ -488,30 +488,32 @@ func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(dr *Drawable) {
 	ext.SpatialCellHeadSlot = &c.Index2D[xi][yi]
 }
 
-func (c *clientDrawables) ForEachDrawableInRect_49AB00(rect image.Rectangle, fnc func(dr *Drawable)) {
-	if fnc == nil {
+// ForEachDrawableInRect_49AB00 visits the spatial cells covered by worldBounds.
+// GAME.EXE 0049AB13 reads the four PE32 bounds and includes the end cells.
+func (c *clientDrawables) ForEachDrawableInRect_49AB00(worldBounds image.Rectangle, visit func(dr *Drawable)) {
+	if visit == nil {
 		return
 	}
-	xs := rect.Min.X / DrawableSpatialCellSize
-	if xs < 0 {
-		xs = 0
+	minColumn := worldBounds.Min.X / DrawableSpatialCellSize
+	if minColumn < 0 {
+		minColumn = 0
 	}
-	ys := rect.Min.Y / DrawableSpatialCellSize
-	if ys < 0 {
-		ys = 0
+	minRow := worldBounds.Min.Y / DrawableSpatialCellSize
+	if minRow < 0 {
+		minRow = 0
 	}
-	xe := rect.Max.X / DrawableSpatialCellSize
-	if xe >= c.Index2DSize {
-		xe = c.Index2DSize - 1
+	maxColumn := worldBounds.Max.X / DrawableSpatialCellSize
+	if maxColumn >= c.Index2DSize {
+		maxColumn = c.Index2DSize - 1
 	}
-	ye := rect.Max.Y / DrawableSpatialCellSize
-	if ye >= c.Index2DSize {
-		ye = c.Index2DSize - 1
+	maxRow := worldBounds.Max.Y / DrawableSpatialCellSize
+	if maxRow >= c.Index2DSize {
+		maxRow = c.Index2DSize - 1
 	}
-	for y := ys; y <= ye; y++ {
-		for x := xs; x <= xe; x++ {
-			for cur := c.Index2D[x][y]; cur != nil; cur = cur.NextSpatialDrawable() {
-				fnc(cur)
+	for row := minRow; row <= maxRow; row++ {
+		for column := minColumn; column <= maxColumn; column++ {
+			for dr := c.Index2D[column][row]; dr != nil; dr = dr.NextSpatialDrawable() {
+				visit(dr)
 			}
 		}
 	}

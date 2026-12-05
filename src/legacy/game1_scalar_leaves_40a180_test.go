@@ -369,7 +369,7 @@ func game1LeafCallGo40A180(entry, argument uint32) uint32 {
 	case 0x40a220:
 		return uint32(matchTimerStateNative_40A220())
 	case 0x40a3c0:
-		return sub40A3C0Native(argument)
+		return setDefaultServerPort_40A3C0(argument)
 	case 0x40a6a0:
 		return uint32(setLatencyCompensationReportPendingNative_40A6A0(int32(argument)))
 	case 0x40a6b0:

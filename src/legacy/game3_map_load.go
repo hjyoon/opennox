@@ -62,7 +62,7 @@ func game3MapClass(id uint16, kind int) bool {
 }
 
 func game3AttachWall(d *client.Drawable, x, y int32) {
-	sub410390Native(d.C(), x, y)
+	attachDrawableToWall_410390(d.C(), x, y)
 }
 
 func Nox_client_mapSpecialRWObjectData_4AC610() int32 {

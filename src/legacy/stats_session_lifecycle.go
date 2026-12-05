@@ -28,7 +28,7 @@ func BeginGameStats_426060() {
 		header := questStatsHeader()
 		binary.NativeEndian.PutUint16(header, uint16(CountRoundParticipants_40A770()))
 		binary.NativeEndian.PutUint32(header[4:], binary.NativeEndian.Uint32(settings[40:]))
-		binary.NativeEndian.PutUint32(header[8:], memmap.Uint32(0x587000, 60072))
+		binary.NativeEndian.PutUint32(header[8:], wolProductSKU_4200E0())
 		header[16] = byte(bool2int(game[53]&0xc0 != 0))
 		binary.NativeEndian.PutUint32(header[12:], 5)
 		statsCopyStringField(header[280:296], game[9:24])
@@ -64,7 +64,7 @@ func fillSessionStatsHeader_426150() {
 	*memmap.PtrUint16(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsPlayerCountFieldOffset) = uint16(settings[103])
 	*memmap.PtrUint32(0x5D4594, 599484) = uint32(settings[104])
 	*memmap.PtrUint32(0x5D4594, 599488) = binary.LittleEndian.Uint32(settings[40:])
-	*memmap.PtrUint32(0x5D4594, 599492) = memmap.Uint32(0x587000, 60072)
+	*memmap.PtrUint32(0x5D4594, 599492) = wolProductSKU_4200E0()
 	*memmap.PtrUint8(0x5D4594, 599502) = byte(bool2int(data[53]&0xc0 != 0))
 	mode := binary.LittleEndian.Uint16(data[52:])
 	for report, flag := range [...]uint16{0x100, 0x20, 0x40, 0x10, 0x400} {

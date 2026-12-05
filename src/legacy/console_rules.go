@@ -157,7 +157,7 @@ func setGameModeScoreLimit_409FB0(mode int16, limit uint16) {
 
 func ConsoleReenter(_, _ int, _ func(int) *uint16) bool {
 	if !noxflags.HasGame(noxflags.GameOnline) {
-		sub40AA60Native(1)
+		setMatchReentryAllowed_40AA60(1)
 	}
 	return true
 }

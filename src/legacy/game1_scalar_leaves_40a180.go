@@ -8,6 +8,7 @@ import (
 )
 
 const (
+	defaultServerPortOffset_58822C                = 4652 // GAME.EXE 0040A439 reads the fallback port.
 	latencyCompensationReportPendingOffset_5D5398 = 3588 // GAME.EXE 0x40A6A4 stores the pending report word.
 )
 
@@ -20,9 +21,9 @@ func matchTimerStateNative_40A220() int32 {
 	return int32(*(*uint32)(memmap.PtrOff(0x587000, MatchTimerStateOffset_588234)))
 }
 
-func sub40A3C0Native(value uint32) uint32 {
+func setDefaultServerPort_40A3C0(value uint32) uint32 {
 	if value > 0x800 && value < 0x8000 {
-		*(*uint32)(memmap.PtrOff(0x587000, 4652)) = value
+		*(*uint32)(memmap.PtrOff(0x587000, defaultServerPortOffset_58822C)) = value
 	}
 	return value
 }

@@ -20,7 +20,7 @@ import (
 func waExtraCall410390(t *testing.T, backend string, drawable unsafe.Pointer, x, y int32) unsafe.Pointer {
 	t.Helper()
 	if backend == "Go" {
-		return sub410390Native(drawable, x, y)
+		return attachDrawableToWall_410390(drawable, x, y)
 	}
 	if backend == "C" {
 		return wallAttachFixtureCall410390(drawable, x, y)

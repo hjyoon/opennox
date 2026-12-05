@@ -136,7 +136,7 @@ func game1SettingsCallGo40AA00(entry, argument uint32) uint32 {
 	case 0x40aa40:
 		return uint32(suddenDeathPlayerThresholdNative_40AA40())
 	case 0x40aa60:
-		return uint32(sub40AA60Native(int32(argument)))
+		return uint32(setMatchReentryAllowed_40AA60(int32(argument)))
 	case 0x40e090:
 		enableWOLServiceCalls_40E090()
 		return 0 // transport placeholder only
@@ -320,7 +320,7 @@ func TestGame1SettingsScalarLiveAliases40AA00(t *testing.T) {
 	for _, backend := range []string{"Go", "C"} {
 		const v = uint32(0x8badf00d)
 		if backend == "Go" {
-			if uint32(sub40AA60Native(int32(-1951535091))) != v {
+			if uint32(setMatchReentryAllowed_40AA60(int32(-1951535091))) != v {
 				t.Fatal("raw Go setter return")
 			}
 		} else if cfixture.Game1SettingsCallC40AA00(0x40aa60, v) != v {

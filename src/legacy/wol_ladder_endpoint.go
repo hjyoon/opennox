@@ -50,7 +50,19 @@ func wolLadderEndpoint(address *byte, port *uint16) int32 {
 	return 0
 }
 
+// GAME.EXE 004200AE stores the DWORD registry value named SKU here.
+const wolProductSKUOffset_595AA8 = 60072
+
+func wolProductSKU_4200E0() uint32 {
+	return memmap.Uint32(0x587000, wolProductSKUOffset_595AA8)
+}
+
+// GAME.EXE uses the signed upper bits when constructing the Lob_<id>_ prefix.
+func wolLobbyProductID_420100() int32 {
+	return int32(wolProductSKU_4200E0()) >> 8
+}
+
 func abortWOLLadder() {
-	memmap.Uint32(0x587000, 60072)
+	wolProductSKU_4200E0()
 	abortLegacyProcess()
 }

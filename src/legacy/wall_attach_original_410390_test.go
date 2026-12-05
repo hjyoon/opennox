@@ -466,7 +466,7 @@ func TestWallAttachNativeWorker410390(t *testing.T) {
 	pop := pushWallAttachNativeObserver410390(observer)
 	defer pop()
 	backend := uint64(1)
-	entry := reflect.ValueOf(sub410390Native).Pointer()
+	entry := reflect.ValueOf(attachDrawableToWall_410390).Pointer()
 	if input.Backend == "C" {
 		backend = 2
 		entry = reflect.ValueOf(wallAttachFixtureCall410390).Pointer()
@@ -485,7 +485,7 @@ func TestWallAttachNativeWorker410390(t *testing.T) {
 	if input.Backend == "C" {
 		result = wallAttachFixtureCall410390(drawable, int32(in.Args[1]), int32(in.Args[2]))
 	} else {
-		result = sub410390Native(drawable, int32(in.Args[1]), int32(in.Args[2]))
+		result = attachDrawableToWall_410390(drawable, int32(in.Args[1]), int32(in.Args[2]))
 	}
 	must(trace.Sync())
 	must(rskWriteJSON4E23C0(filepath.Join(dir, "actual-return.json"), state(uint64(uintptr(result)))))

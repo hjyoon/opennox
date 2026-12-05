@@ -24,7 +24,7 @@ func TestPlayerProtectionRecordOwnership56F280(t *testing.T) {
 	playerProtectionState.key, playerProtectionState.checksum = 0xff000005, 0
 	*count = 0
 	t.Cleanup(func() {
-		clearPlayerProtectionRecords()
+		ClearPlayerProtectionRecords_56F3B0()
 		GetServer, playerProtectionState = oldServer, oldState
 		*count = oldCount
 	})
@@ -58,7 +58,7 @@ func TestPlayerProtectionRecordOwnership56F280(t *testing.T) {
 	if *count != 1 || playerProtectionState.head != playerProtectionState.tail || playerProtectionState.head.next != nil {
 		t.Fatal("removal left stale links")
 	}
-	clearPlayerProtectionRecords()
+	ClearPlayerProtectionRecords_56F3B0()
 	if *count != 0 || playerProtectionState.head != nil || playerProtectionState.tail != nil ||
 		playerProtectionState.checksum != 0 || playerProtectionState.key != 0 || alloc.TryFreePtr(foreign) {
 		t.Fatal("clear did not release the foreign owner and reset the list")

@@ -75,7 +75,7 @@ func settingEligibilityNativeObserverCurrent40AA70() *settingEligibilityNativeOb
 
 // This always identifies the production owner, even inside a diagnostic scope.
 func settingEligibilityNativeCell40AA70() unsafe.Pointer {
-	return memmap.PtrOff(0x5D4594, 3508)
+	return memmap.PtrOff(0x5D4594, matchReentryAllowedOffset_5D5348)
 }
 
 func settingEligibilityNativeAddress40AA70(base unsafe.Pointer, offset uintptr) unsafe.Pointer {

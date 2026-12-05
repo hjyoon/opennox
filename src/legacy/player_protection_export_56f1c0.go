@@ -38,7 +38,7 @@ func sub_56F2F0(words *C.uint32_t) C.int {
 
 //export sub_56F3B0
 func sub_56F3B0() *C.uint32_t {
-	clearPlayerProtectionRecords()
+	ClearPlayerProtectionRecords_56F3B0()
 	return nil
 }
 

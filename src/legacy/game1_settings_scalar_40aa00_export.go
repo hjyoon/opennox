@@ -20,7 +20,7 @@ func sub_40AA30(value C.int) C.int {
 func sub_40AA40() C.int { return C.int(suddenDeathPlayerThresholdNative_40AA40()) }
 
 //export sub_40AA60
-func sub_40AA60(value C.int) C.int { return C.int(sub40AA60Native(int32(value))) }
+func sub_40AA60(value C.int) C.int { return C.int(setMatchReentryAllowed_40AA60(int32(value))) }
 
 //export sub_40E090
 func sub_40E090() { enableWOLServiceCalls_40E090() }

@@ -8,8 +8,6 @@ import "C"
 
 import (
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 //export sub_41FA40
@@ -29,10 +27,10 @@ func sub_41FBE0(first, second **C.global_record_const_char_t) C.int {
 
 //export sub_4200E0
 func sub_4200E0() C.int {
-	return C.int(int32(memmap.Uint32(0x587000, 60072)))
+	return C.int(int32(wolProductSKU_4200E0()))
 }
 
 //export sub_420100
 func sub_420100() C.int {
-	return C.int(int32(memmap.Uint32(0x587000, 60072)) >> 8)
+	return C.int(wolLobbyProductID_420100())
 }

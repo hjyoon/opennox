@@ -17,7 +17,7 @@ func sub_40A220() C.int {
 
 //export sub_40A3C0
 func sub_40A3C0(value C.uint) C.uint {
-	return C.uint(sub40A3C0Native(uint32(value)))
+	return C.uint(setDefaultServerPort_40A3C0(uint32(value)))
 }
 
 //export sub_40A6A0

@@ -37,8 +37,11 @@ func suddenDeathPlayerThresholdNative_40AA40() int32 {
 	return int32(*memmap.PtrUint32(0x5D4594, suddenDeathPlayerThresholdOffset_5D5328))
 }
 
-func sub40AA60Native(value int32) int32 {
-	*memmap.PtrUint32(0x5D4594, 3508) = uint32(value)
+// GAME.EXE 0040AAB3 checks this word for players with status bit 0x100.
+const matchReentryAllowedOffset_5D5348 = 3508
+
+func setMatchReentryAllowed_40AA60(value int32) int32 {
+	*memmap.PtrUint32(0x5D4594, matchReentryAllowedOffset_5D5348) = uint32(value)
 	return value
 }
 

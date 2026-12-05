@@ -13,7 +13,3 @@ func Nox_xxx_protectionCreateStructForFloat_56F480(token int, value float32) int
 func Nox_xxx_protectData_56F5C0() {
 	remaskPlayerProtectionRecords()
 }
-
-func Sub_56F3B0() {
-	clearPlayerProtectionRecords()
-}

@@ -67,7 +67,7 @@ func pushWallAttachNativeObserver410390(observer *wallAttachNativeObserver410390
 	}
 }
 
-// Draw X, Draw Y, wall flags, wall client data, and wall tile low BYTE.
+// The original reads drawable position and wall flags, then stores a drawable pointer and audio zone.
 func wallAttachNativeOffsets410390() [5]uintptr {
 	var drawable client.Drawable
 	var wall server.Wall
@@ -187,40 +187,40 @@ func wallAttachNativeService410390(site uint32, args ...wallAttachNativeArg41039
 	return wallAttachNativeServiceDefault410390(site, args)
 }
 
-func sub410390Native(drawable unsafe.Pointer, x, y int32) unsafe.Pointer {
+func attachDrawableToWall_410390(drawable unsafe.Pointer, wallX, wallY int32) unsafe.Pointer {
 	var wall, polygon unsafe.Pointer
-	var local [2]int32
+	var worldPosition [2]int32
 	defer func() {
 		runtime.KeepAlive(drawable)
 		runtime.KeepAlive(wall)
 		runtime.KeepAlive(polygon)
-		runtime.KeepAlive(&local)
+		runtime.KeepAlive(&worldPosition)
 	}()
 	word := func(value int32) wallAttachNativeArg410390 { return wallAttachNativeArg410390{Word: uint32(value)} }
-	wall = wallAttachNativeService410390(0x4103a0, word(x), word(y)).Pointer
+	wall = wallAttachNativeService410390(0x4103a0, word(wallX), word(wallY)).Pointer
 	if wall == nil {
-		wall = wallAttachNativeService410390(0x4103b0, word(x), word(y)).Pointer
+		wall = wallAttachNativeService410390(0x4103b0, word(wallX), word(wallY)).Pointer
 	}
 	if wall == nil {
 		return nil
 	}
 	offsets := wallAttachNativeOffsets410390()
-	localPointer := unsafe.Pointer(&local[0])
-	px := wallAttachNativeReadInt410390(0x4103c4, 0, drawable, offsets[0])
-	py := wallAttachNativeReadInt410390(0x4103c7, 1, drawable, offsets[1])
-	wallAttachNativeWriteScalar410390(0x4103ca, 2, localPointer, 0, 4, uint32(int32(px)))
+	positionPointer := unsafe.Pointer(&worldPosition[0])
+	worldX := wallAttachNativeReadInt410390(0x4103c4, 0, drawable, offsets[0])
+	worldY := wallAttachNativeReadInt410390(0x4103c7, 1, drawable, offsets[1])
+	wallAttachNativeWriteScalar410390(0x4103ca, 2, positionPointer, 0, 4, uint32(int32(worldX)))
 	flags := wallAttachNativeReadByte410390(0x4103ce, 3, wall, offsets[2])
 	wallAttachNativeWritePointer410390(0x4103d1, 4, wall, offsets[3], drawable)
-	wallAttachNativeWriteScalar410390(0x4103dc, 5, localPointer, 4, 4, uint32(int32(py)))
+	wallAttachNativeWriteScalar410390(0x4103dc, 5, positionPointer, 4, 4, uint32(int32(worldY)))
 	wallAttachNativeWriteScalar410390(0x4103e0, 3, wall, offsets[2], 1, uint32(flags|0x10))
-	point := wallAttachNativeArg410390{Pointer: localPointer, IsPointer: true}
+	point := wallAttachNativeArg410390{Pointer: positionPointer, IsPointer: true}
 	polygon = wallAttachNativeService410390(0x4103e3, point, word(0)).Pointer
 	if polygon == nil {
 		polygon = wallAttachNativeService410390(0x4103fa, point, wallAttachNativeArg410390{Word: 0x41200000}, word(0)).Pointer
 	}
 	if polygon != nil {
-		tile := wallAttachNativeReadByte410390(0x410406, 6, polygon, 130)
-		wallAttachNativeWriteScalar410390(0x41040d, 7, wall, offsets[4], 1, uint32(tile))
+		audioZone := wallAttachNativeReadByte410390(0x410406, 6, polygon, 130)
+		wallAttachNativeWriteScalar410390(0x41040d, 7, wall, offsets[4], 1, uint32(audioZone))
 	} else {
 		wallAttachNativeWriteScalar410390(0x410416, 7, wall, offsets[4], 1, 1)
 	}

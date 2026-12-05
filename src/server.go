@@ -808,7 +808,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
 		s.Nox_server_netCloseHandler_4DEC60()
 	}
-	legacy.Sub_56F3B0()
+	legacy.ClearPlayerProtectionRecords_56F3B0()
 	s.NetList.ResetAll()
 	_ = ifs.Remove(datapath.Save("_temp_.dat"))
 }

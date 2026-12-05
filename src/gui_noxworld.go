@@ -1511,8 +1511,6 @@ func sendToServer(addr netip.AddrPort, data []byte) (int, error) {
 	return lobbyBroadcast.WriteTo(data, net.UDPAddrFromAddrPort(addr))
 }
 
-func sub_420100() int { return int(memmap.Uint32(0x587000, 60072) >> 8) }
-
 func setLobbyJoinError_43AFA0(err noxnet.ConnectError) {
 	gameLog.Printf("connect error: %d (%s)", err, err.Name())
 	legacy.SetLobbyJoinError_69B36C(int(err))

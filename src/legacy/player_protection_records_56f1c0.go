@@ -10,19 +10,24 @@ import (
 
 // The two encoded words precede the native-width links at the C boundary.
 type playerProtectionRecord struct {
-	token uint32
-	value uint32
-	next  *playerProtectionRecord
-	prev  *playerProtectionRecord
+	token uint32                  // PE32 +0x00. Encoded record identifier.
+	value uint32                  // PE32 +0x04. Encoded protected value.
+	next  *playerProtectionRecord // PE32 +0x08. Traversed by 0056F3BD.
+	prev  *playerProtectionRecord // PE32 +0x0C. Read during unlink at 0056F521.
 }
 
 var playerProtectionState struct {
-	head, tail               *playerProtectionRecord
-	checksum, key, nextToken uint32 // GAME.EXE 0x83AAFC, 0x83AB10 and 0x83AB18.
+	head      *playerProtectionRecord // PE32 0083AB0C.
+	tail      *playerProtectionRecord // PE32 0083AB14.
+	checksum  uint32                  // PE32 0083AAFC.
+	key       uint32                  // PE32 0083AB10.
+	nextToken uint32                  // PE32 0083AB18.
 }
 
+const playerProtectionCountOffset_5D2FA4 = 311204
+
 func playerProtectionCount() *uint16 {
-	return memmap.PtrUint16(0x587000, 311204)
+	return memmap.PtrUint16(0x587000, playerProtectionCountOffset_5D2FA4)
 }
 
 func initPlayerProtection() int32 {
@@ -94,7 +99,7 @@ func insertPlayerProtectionRecord(node *playerProtectionRecord) int32 {
 	return 1
 }
 
-func clearPlayerProtectionRecords() {
+func ClearPlayerProtectionRecords_56F3B0() {
 	for node := playerProtectionState.head; node != nil; {
 		next := node.next
 		alloc.Free(node)

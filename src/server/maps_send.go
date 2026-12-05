@@ -10,9 +10,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/opennox/libs/binenc"
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/ifs"
+	netmapsend "github.com/opennox/libs/noxnet/mapsend"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/platform"
 
@@ -21,203 +23,219 @@ import (
 )
 
 const (
-	mapSendPacketSize = 512
-	mapSendMaxQueue   = 2
+	mapSendBlockBytes_519858  = 512 // GAME.EXE initializes the record's block size.
+	mapSendQueuedLimit_519861 = 2   // GAME.EXE 005199C5 reads the queue threshold.
 )
 
 type serverMapSend struct {
-	s           *Server
-	players     [common.MaxPlayers - 1]playerMapSend
-	mapName     string
-	mapPath     string
-	currentData []byte // immutable, retained by active transfers
-	activeCnt   int
+	server                    *Server
+	playerTransfers_81B260    [common.MaxPlayers - 1]playerMapSend // GAME.EXE 00519874 starts the PE32 records at 0x81B260.
+	currentMapFilename_81B210 string                               // GAME.EXE 0051A070 copies the map name used by 00519A69.
+	sourceMapPath             string
+	compressedMap_81B834      []byte // GAME.EXE 00519B0F reads shared data. Active Go transfers retain this snapshot.
+	activeTransfers_81B83C    int    // GAME.EXE 0051A130 reads the active transfer count.
 
-	OnEndReceive func(pli ntype.PlayerInd)
+	OnEndReceive func(playerIndex ntype.PlayerInd)
 }
 
-func (s *serverMapSend) init(srv *Server) {
-	s.s = srv
+func (s *serverMapSend) init(server *Server) {
+	s.server = server
 }
 
+// GAME.EXE 00519830 initializes a 0x30-byte PE32 record per remote player.
 type playerMapSend struct {
-	PlayerInd ntype.PlayerInd
-	Active    bool
-	MapName   string
-	Data      []byte
-	Sequence  uint32
-	SentSize  int
-	Start     time.Duration
+	playerIndex   ntype.PlayerInd // PE32 +0x00, initialized at 00519841.
+	active        bool            // PE32 +0x02, set at 00519D9F.
+	mapFilename   string          // Go retains the offered filename with the compressed snapshot.
+	compressedMap []byte          // PE32 +0x08 is the private buffer. Shared transfers use 0081B834.
+	nextBlock     uint32          // PE32 +0x10, initialized to 1 at 00519851.
+	queuedBytes   int             // PE32 +0x18, advanced at 00519B52.
+	startedAt     time.Duration   // PE32 +0x28, recorded at 00519DC0.
 }
 
+// Active reports the number of live map transfers. GAME.EXE PE32 file offset 0x11A130.
 func (s *serverMapSend) Active() int {
-	return s.activeCnt
+	return s.activeTransfers_81B83C
 }
 
-func (p *playerMapSend) Clear(pli ntype.PlayerInd) {
-	if p == nil {
+// clearPlayerMapSend_519830 resets the transfer record to its first block.
+// GAME.EXE PE32 file offset 0x119830.
+func (transfer *playerMapSend) clearPlayerMapSend_519830(playerIndex ntype.PlayerInd) {
+	if transfer == nil {
 		return
 	}
-	*p = playerMapSend{
-		PlayerInd: pli,
-		Sequence:  1,
+	*transfer = playerMapSend{
+		playerIndex: playerIndex,
+		nextBlock:   1,
 	}
 }
 
-func (s *serverMapSend) CountQueued(pli ntype.PlayerInd) int {
-	nind := s.players[pli].PlayerInd
-	if nind == 0 || pli >= 32 {
+// CountQueued counts reliable map offers and blocks on the player's stream.
+// GAME.EXE PE32 file offset 0x119930. The host stream occupies index zero,
+// so GAME.EXE 005199B7 supplies the remote stream index as the player slot plus one.
+func (s *serverMapSend) CountQueued(playerIndex ntype.PlayerInd) int {
+	if playerIndex < 0 || int(playerIndex) >= len(s.playerTransfers_81B260) {
 		return 0
 	}
-	return s.s.NetStr.ConnByPlayerInd(nind).ReliableInQueue(netmsg.MSG_MAP_SEND_START, netmsg.MSG_MAP_SEND_PACKET)
+	peer := s.server.NetStr.ConnByPlayerInd(playerIndex)
+	if peer == nil {
+		return 0
+	}
+	return peer.ReliableInQueue(netmsg.MSG_MAP_SEND_START, netmsg.MSG_MAP_SEND_PACKET)
 }
 
+// Reset initializes the remote transfer table. GAME.EXE PE32 file offset 0x119870.
 func (s *serverMapSend) Reset() {
-	s.mapName = ""
-	s.mapPath = ""
-	s.currentData = nil
-	s.activeCnt = 0
-	for i := range s.players {
-		s.players[i].Clear(ntype.PlayerInd(i))
+	s.currentMapFilename_81B210 = ""
+	s.sourceMapPath = ""
+	s.compressedMap_81B834 = nil
+	s.activeTransfers_81B83C = 0
+	for slot := range s.playerTransfers_81B260 {
+		s.playerTransfers_81B260[slot].clearPlayerMapSend_519830(ntype.PlayerInd(slot))
 	}
 }
 
 // ClearMapTransferCache_51A100 aborts active sends, then clears the cached map.
-// GAME.EXE 0051A100 reads the active count at 0081B83C and releases the
+// GAME.EXE PE32 file offset 0x11A100 reads the active count at 0081B83C and releases the
 // compressed map buffer at 0081B834 before clearing its size at 0081B838.
 func (s *serverMapSend) ClearMapTransferCache_51A100() {
-	if s.activeCnt != 0 {
+	if s.activeTransfers_81B83C != 0 {
 		s.AbortAll(0)
 	}
-	s.currentData = nil
+	s.compressedMap_81B834 = nil
 }
 
-func (s *serverMapSend) abort(p *playerMapSend, errCode byte) {
-	if p == nil {
+// sendMapTransferAbort_519C80 sends MSG_MAP_SEND_ABORT with its reason code.
+// GAME.EXE PE32 file offset 0x119C80.
+func (s *serverMapSend) sendMapTransferAbort_519C80(transfer *playerMapSend, reason byte) {
+	if transfer == nil {
 		return
 	}
-	var buf [2]byte
-	buf[0] = byte(netmsg.MSG_MAP_SEND_ABORT)
-	buf[1] = byte(errCode)
-	s.s.NetStr.ConnByPlayerInd(p.PlayerInd).SendReliable(buf[:2])
-	if s.activeCnt != 0 {
-		s.activeCnt--
+	s.server.NetStr.ConnByPlayerInd(transfer.playerIndex).SendReliableMsg(&netmapsend.MsgMapSendAbort{Code: reason})
+	if transfer.active && s.activeTransfers_81B83C != 0 {
+		s.activeTransfers_81B83C--
 	}
-	format := s.s.Strings().GetStringInFile("downloadaborted", "mapsend.c")
-	s.s.Print(console.ColorRed, fmt.Sprintf(format, int(p.PlayerInd), errCode))
+	format := s.server.Strings().GetStringInFile("downloadaborted", "mapsend.c")
+	s.server.Print(console.ColorRed, fmt.Sprintf(format, int(transfer.playerIndex), reason))
 }
 
-func (s *serverMapSend) SendMore(p *playerMapSend) {
-	if p == nil {
+// SendMore queues the optional offer and one block. GAME.EXE PE32 file offset 0x1199F0.
+func (s *serverMapSend) SendMore(transfer *playerMapSend) {
+	if transfer == nil {
 		return
 	}
-	if p.SentSize == 0 {
-		if pl := s.s.Players.ByInd(p.PlayerInd); pl != nil {
-			format := s.s.Strings().GetStringInFile("Downloadingmap", "mapsend.c")
+	peer := s.server.NetStr.ConnByPlayerInd(transfer.playerIndex)
+	if peer == nil {
+		s.Cancel(transfer.playerIndex)
+		return
+	}
+	if transfer.queuedBytes == 0 {
+		if player := s.server.Players.ByInd(transfer.playerIndex); player != nil {
+			format := s.server.Strings().GetStringInFile("Downloadingmap", "mapsend.c")
 			format = strings.ReplaceAll(format, "%S", "%s")
-			s.s.Print(console.ColorRed, fmt.Sprintf(format, p.MapName, pl.Name()))
+			s.server.Print(console.ColorRed, fmt.Sprintf(format, transfer.mapFilename, player.Name()))
 		}
-		var buf [88]byte
-		buf[0] = byte(netmsg.MSG_MAP_SEND_START)
-		binary.LittleEndian.PutUint32(buf[4:], uint32(len(p.Data)))
-		copy(buf[8:], p.MapName)
-		s.s.NetStr.ConnByPlayerInd(p.PlayerInd).SendReliable(buf[:88])
+		peer.SendReliableMsg(&netmapsend.MsgMapSendStart{
+			MapSize: uint32(len(transfer.compressedMap)),
+			MapName: binenc.String{Value: transfer.mapFilename},
+		})
 	}
-	psz := mapSendPacketSize
-	packet := make([]byte, 6+psz)
-	if dsz := len(p.Data) - p.SentSize; psz >= dsz {
-		psz = dsz
-	}
-	packet[0] = byte(netmsg.MSG_MAP_SEND_PACKET)
-	binary.LittleEndian.PutUint16(packet[2:], uint16(p.Sequence))
-	binary.LittleEndian.PutUint16(packet[4:], uint16(psz))
-	copy(packet[6:], p.Data[p.SentSize:p.SentSize+psz])
-	s.s.NetStr.ConnByPlayerInd(p.PlayerInd).SendReliable(packet[:6+psz])
-	p.Sequence++
-	p.SentSize += psz
-	if p.SentSize < len(p.Data) {
-		p.Active = true
+	start := transfer.queuedBytes
+	end := min(start+mapSendBlockBytes_519858, len(transfer.compressedMap))
+	peer.SendReliableMsg(&netmapsend.MsgMapSendPacket{
+		Block: uint16(transfer.nextBlock),
+		Data:  transfer.compressedMap[start:end],
+	})
+	transfer.nextBlock++
+	transfer.queuedBytes = end
+	if transfer.queuedBytes < len(transfer.compressedMap) {
+		transfer.active = true
 		return
 	}
-	var speed int
-	sec := (platform.Ticks() - p.Start).Seconds()
-	if sec != 0 {
-		speed = int(float64(len(p.Data)) / sec)
-	} else {
-		speed = len(p.Data)
+	// GAME.EXE 00519B83 converts milliseconds to whole seconds before the byte division.
+	elapsedSeconds := int((platform.Ticks() - transfer.startedAt) / time.Second)
+	bytesPerSecond := len(transfer.compressedMap)
+	if elapsedSeconds > 0 {
+		bytesPerSecond /= elapsedSeconds
 	}
-	if pl := s.s.Players.ByInd(p.PlayerInd); pl != nil {
-		format := s.s.Strings().GetStringInFile("downloaddone", "mapsend.c")
-		s.s.Print(console.ColorRed, fmt.Sprintf(format, p.SentSize, p.Sequence-1, speed, int(sec), pl.Name()))
+	if player := s.server.Players.ByInd(transfer.playerIndex); player != nil {
+		format := s.server.Strings().GetStringInFile("downloaddone", "mapsend.c")
+		s.server.Print(console.ColorRed, fmt.Sprintf(format, transfer.queuedBytes, transfer.nextBlock-1, bytesPerSecond, elapsedSeconds, player.Name()))
 	}
-	if s.activeCnt != 0 {
-		s.activeCnt--
+	if s.activeTransfers_81B83C != 0 {
+		s.activeTransfers_81B83C--
 	}
-	format := s.s.Strings().GetStringInFile("InProgress", "mapsend.c")
-	s.s.Print(console.ColorRed, fmt.Sprintf(format, s.activeCnt))
-	p.Clear(p.PlayerInd)
+	format := s.server.Strings().GetStringInFile("InProgress", "mapsend.c")
+	s.server.Print(console.ColorRed, fmt.Sprintf(format, s.activeTransfers_81B83C))
+	transfer.clearPlayerMapSend_519830(transfer.playerIndex)
 }
 
-func (s *serverMapSend) AbortAll(errCode byte) {
-	for i := range s.players {
-		it := &s.players[i]
-		if !it.Active {
+// AbortAll terminates every active transfer. GAME.EXE PE32 file offset 0x1198B0.
+func (s *serverMapSend) AbortAll(reason byte) {
+	for slot := range s.playerTransfers_81B260 {
+		transfer := &s.playerTransfers_81B260[slot]
+		if !transfer.active {
 			continue
 		}
-		it.Active = false
-		s.abort(it, errCode)
-		it.Clear(ntype.PlayerInd(i))
+		s.sendMapTransferAbort_519C80(transfer, reason)
+		transfer.clearPlayerMapSend_519830(ntype.PlayerInd(slot))
 	}
 }
 
-func (s *serverMapSend) EndReceive(pli ntype.PlayerInd) {
+// EndReceive marks object synchronization after the client's map receipt.
+// GAME.EXE PE32 file offset 0x119E80.
+func (s *serverMapSend) EndReceive(playerIndex ntype.PlayerInd) {
 	if s.OnEndReceive != nil {
-		s.OnEndReceive(s.players[pli].PlayerInd)
+		s.OnEndReceive(s.playerTransfers_81B260[playerIndex].playerIndex)
 	}
 }
 
-func (s *serverMapSend) StartSendShared(pli ntype.PlayerInd) {
-	p := &s.players[pli]
-	if p.Active {
-		str := s.s.Strings().GetStringInFile("Sending", "mapsend.c")
-		s.s.Print(console.ColorRed, str)
+// StartSendShared schedules the current map for a remote player.
+// GAME.EXE PE32 file offset 0x119D20.
+func (s *serverMapSend) StartSendShared(playerIndex ntype.PlayerInd) {
+	transfer := &s.playerTransfers_81B260[playerIndex]
+	if transfer.active {
+		message := s.server.Strings().GetStringInFile("Sending", "mapsend.c")
+		s.server.Print(console.ColorRed, message)
 		return
 	}
-	s.activeCnt++
-	if s.currentData == nil {
+	transfer.playerIndex = playerIndex
+	if s.compressedMap_81B834 == nil {
 		if err := s.ReadMapFile(); err != nil {
-			s.abort(p, 1)
+			s.sendMapTransferAbort_519C80(transfer, 1)
 			return
 		}
 	}
-	p.Active = true
-	p.MapName = s.mapName
-	p.Data = s.currentData
-	p.Sequence = 1
-	p.SentSize = 0
-	p.Start = platform.Ticks()
+	s.activeTransfers_81B83C++
+	transfer.active = true
+	transfer.mapFilename = s.currentMapFilename_81B210
+	transfer.compressedMap = s.compressedMap_81B834
+	transfer.nextBlock = 1
+	transfer.queuedBytes = 0
+	transfer.startedAt = platform.Ticks()
 }
 
-func (s *serverMapSend) SetMapFile(path string) {
-	s.mapPath = path
-	s.currentData = nil
+func (s *serverMapSend) SetMapFile(mapPath string) {
+	s.sourceMapPath = mapPath
+	s.compressedMap_81B834 = nil
 }
 
+// ReadMapFile prepares the shared map payload. GAME.EXE PE32 file offset 0x119EB0.
 func (s *serverMapSend) ReadMapFile() error {
-	s.mapName = s.s.CurrentMapFilename_409B30()
-	s.currentData = nil
-	if s.mapName == "" || s.mapPath == "" {
-		str := s.s.Strings().GetStringInFile("CompressFail", "mapsend.c")
-		s.s.Print(console.ColorRed, str)
+	s.currentMapFilename_81B210 = s.server.CurrentMapFilename_409B30()
+	s.compressedMap_81B834 = nil
+	if s.currentMapFilename_81B210 == "" || s.sourceMapPath == "" {
+		message := s.server.Strings().GetStringInFile("CompressFail", "mapsend.c")
+		s.server.Print(console.ColorRed, message)
 		return errors.New("compress fail: no loaded map")
 	}
-	data, err := mapSendData(s.mapPath)
+	archive, err := mapSendData(s.sourceMapPath)
 	if err != nil {
-		str := s.s.Strings().GetStringInFile("CompressFail", "mapsend.c")
-		s.s.Print(console.ColorRed, str)
+		message := s.server.Strings().GetStringInFile("CompressFail", "mapsend.c")
+		s.server.Print(console.ColorRed, message)
 		return fmt.Errorf("compress fail: %w", err)
 	}
-	s.currentData = data
+	s.compressedMap_81B834 = archive
 	return nil
 }
 
@@ -237,29 +255,32 @@ func mapSendData(mapPath string) ([]byte, error) {
 	return cnxz.Encode(mapData)
 }
 
+// Update advances each active transfer once its reliable queue can accept a block.
+// GAME.EXE PE32 file offset 0x119990.
 func (s *serverMapSend) Update() {
-	if s.activeCnt == 0 {
+	if s.activeTransfers_81B83C == 0 {
 		return
 	}
-	for i := range s.players {
-		it := &s.players[i]
-		if !it.Active {
+	for slot := range s.playerTransfers_81B260 {
+		transfer := &s.playerTransfers_81B260[slot]
+		if !transfer.active {
 			continue
 		}
-		if s.CountQueued(ntype.PlayerInd(i)) <= mapSendMaxQueue {
-			s.SendMore(it)
+		if s.CountQueued(ntype.PlayerInd(slot)) <= mapSendQueuedLimit_519861 {
+			s.SendMore(transfer)
 		}
 	}
 }
 
-func (s *serverMapSend) Cancel(pli ntype.PlayerInd) {
-	p := &s.players[pli]
-	if p.Active && s.activeCnt != 0 {
-		s.activeCnt--
+// Cancel drops the player's transfer. GAME.EXE PE32 file offset 0x119DE0.
+func (s *serverMapSend) Cancel(playerIndex ntype.PlayerInd) {
+	transfer := &s.playerTransfers_81B260[playerIndex]
+	if transfer.active && s.activeTransfers_81B83C != 0 {
+		s.activeTransfers_81B83C--
 	}
-	p.Clear(pli)
-	if pl := s.s.Players.ByInd(pli); pl != nil {
-		format := s.s.Strings().GetStringInFile("downloadcancelled", "mapsend.c")
-		s.s.Print(console.ColorRed, fmt.Sprintf(format, pl.Name()))
+	transfer.clearPlayerMapSend_519830(playerIndex)
+	if player := s.server.Players.ByInd(playerIndex); player != nil {
+		format := s.server.Strings().GetStringInFile("downloadcancelled", "mapsend.c")
+		s.server.Print(console.ColorRed, fmt.Sprintf(format, player.Name()))
 	}
 }

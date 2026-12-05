@@ -40,32 +40,36 @@ func (c *Client) Nox_xxx_netSendClientReady_43C9F0() int {
 	return 1
 }
 
+// Nox_xxx_netKeepAliveSocket_43CA20 sends the native map wait keep-alive.
+// GAME.EXE PE32 file offset 0x3CA20.
 func (c *Client) Nox_xxx_netKeepAliveSocket_43CA20() int {
-	var data [1]byte
-	data[0] = byte(netmsg.MSG_KEEP_ALIVE)
-	c.Conn.SendUnreliable(data[:], true)
+	packet := [...]byte{byte(netmsg.MSG_KEEP_ALIVE)}
+	c.Conn.SendUnreliable(packet[:], true)
 	return 1
 }
 
+// Nox_xxx_netRequestMap_43CA50 requests the current map over reliable UDP.
+// GAME.EXE PE32 file offset 0x3CA50.
 func (c *Client) Nox_xxx_netRequestMap_43CA50() int {
-	var data [1]byte
-	data[0] = byte(netmsg.MSG_REQUEST_MAP)
-	c.Conn.SendReliable(data[:])
+	request := [...]byte{byte(netmsg.MSG_REQUEST_MAP)}
+	c.Conn.SendReliable(request[:])
 	return 1
 }
 
+// Nox_xxx_netMapReceived_43CA80 acknowledges the completed archive.
+// GAME.EXE PE32 file offset 0x3CA80.
 func (c *Client) Nox_xxx_netMapReceived_43CA80() int {
-	var data [1]byte
-	data[0] = byte(netmsg.MSG_RECEIVED_MAP)
-	c.Conn.SendReliable(data[:])
+	confirmation := [...]byte{byte(netmsg.MSG_RECEIVED_MAP)}
+	c.Conn.SendReliable(confirmation[:])
 	return 1
 }
 
+// Nox_xxx_cliSendCancelMap_43CAB0 waits for the cancellation acknowledgment.
+// GAME.EXE PE32 file offset 0x3CAB0.
 func (c *Client) Nox_xxx_cliSendCancelMap_43CAB0() int {
-	var data [1]byte
-	data[0] = byte(netmsg.MSG_CANCEL_MAP)
-	seq, _ := c.Conn.SendReliable(data[:])
-	if c.Conn.WaitServerResponse(seq, 20, netstr.RecvNoHooks|netstr.RecvJustOne) != 0 {
+	cancellation := [...]byte{byte(netmsg.MSG_CANCEL_MAP)}
+	sequence, _ := c.Conn.SendReliable(cancellation[:])
+	if c.Conn.WaitServerResponse(sequence, 20, netstr.RecvNoHooks|netstr.RecvJustOne) != 0 {
 		return 0
 	}
 	c.Server.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)

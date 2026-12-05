@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -57,10 +58,10 @@ func mapDownloadClientR298(t *testing.T, total uint) (*Client, string, *int) {
 	}
 	t.Cleanup(download.Reset)
 	c := &Client{Client: &client.Client{}}
-	c.mapsend.ndl = download
-	c.mapsend.inProgress = true
+	c.mapsend.udpReceiver = download
+	c.mapsend.downloadInProgress_5B1510 = true
 	acks := new(int)
-	c.mapsend.iface.sendReceivedMap = func() int { *acks++; return 1 }
+	c.mapsend.callbacks.sendReceivedMap = func() int { *acks++; return 1 }
 	return c, path, acks
 }
 
@@ -84,7 +85,7 @@ func TestMapSendPacketBoundaryR298(t *testing.T) {
 			binary.LittleEndian.PutUint16(packet[4:6], tc.declared)
 			before := append([]byte(nil), backing...)
 			c := &Client{Client: &client.Client{}}
-			c.mapsend.inProgress, c.mapsend.downloadOK = true, true
+			c.mapsend.downloadInProgress_5B1510, c.mapsend.canLoadDownloadedMap_5B1514 = true, true
 			state := c.mapsend
 			if got := callMapPacketR298(t, c, packet); got != -1 {
 				t.Fatalf("truncated packet consumed %d bytes, want -1", got)
@@ -145,10 +146,10 @@ func TestMapSendPacketValidPayloadsR298(t *testing.T) {
 				t.Fatalf("actual download bytes/input changed: got=%d want=%d err=%v", len(got), size, err)
 			}
 			if size == 0 {
-				if *acks != 0 || !c.mapsend.inProgress || c.mapsend.downloadOK {
+				if *acks != 0 || !c.mapsend.downloadInProgress_5B1510 || c.mapsend.canLoadDownloadedMap_5B1514 {
 					t.Fatal("zero payload changed transfer state")
 				}
-			} else if *acks != 1 || c.mapsend.inProgress || !c.mapsend.downloadOK {
+			} else if *acks != 1 || c.mapsend.downloadInProgress_5B1510 || !c.mapsend.canLoadDownloadedMap_5B1514 {
 				t.Fatal("complete map did not reach exactly one existing received-map callback")
 			}
 		})
@@ -165,12 +166,29 @@ func TestMapSendPacketReorderedTransferR298(t *testing.T) {
 		if got := callMapPacketR298(t, c, packet); got != 9 {
 			t.Fatalf("block=%d consumed=%d", part.block, got)
 		}
-		if part.block == 2 && (*acks != 0 || !c.mapsend.inProgress) {
+		if part.block == 2 && (*acks != 0 || !c.mapsend.downloadInProgress_5B1510) {
 			t.Fatal("out-of-order block finished early")
 		}
 	}
 	got, err := os.ReadFile(path)
-	if err != nil || string(got) != "abcdef" || *acks != 1 || c.mapsend.inProgress || !c.mapsend.downloadOK {
+	if err != nil || string(got) != "abcdef" || *acks != 1 || c.mapsend.downloadInProgress_5B1510 || !c.mapsend.canLoadDownloadedMap_5B1514 {
 		t.Fatalf("reordered transfer got=%q acks=%d err=%v", got, *acks, err)
+	}
+}
+
+func TestMapSendPacketAfterCompletion4929F6(t *testing.T) {
+	c, path, acknowledgments := mapDownloadClientR298(t, 3)
+	if got := callMapPacketR298(t, c, mapPacketR298(t, 1, []byte("map"), nil)); got != 9 || *acknowledgments != 1 {
+		t.Fatalf("completed transfer consumed %d bytes with %d acknowledgments", got, *acknowledgments)
+	}
+	if got := callMapPacketR298(t, c, mapPacketR298(t, 1, []byte("late"), nil)); got != 10 {
+		t.Fatalf("late block consumed %d bytes, want 10", got)
+	}
+	if progress := c.mapsend.udpReceiver.Progress(); !math.IsNaN(progress) {
+		t.Fatalf("late block changed the closed receiver's byte counters, progress=%v", progress)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || string(data) != "map" || *acknowledgments != 1 || c.mapsend.Downloading() {
+		t.Fatalf("late block changed transfer state: file=%q acks=%d err=%v", data, *acknowledgments, err)
 	}
 }

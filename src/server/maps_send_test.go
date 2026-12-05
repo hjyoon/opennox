@@ -59,16 +59,16 @@ func TestMapSendDataMatchesLoadedMap(t *testing.T) {
 }
 
 func TestMapSendKeepsActiveTransferWhenMapChanges(t *testing.T) {
-	s := &serverMapSend{mapName: "previous.map", currentData: []byte("previous map data")}
+	s := &serverMapSend{currentMapFilename_81B210: "previous.map", compressedMap_81B834: []byte("previous map data")}
 	s.StartSendShared(0)
 	s.SetMapFile("current.map")
-	s.mapName, s.currentData = "current.map", []byte("current map data")
+	s.currentMapFilename_81B210, s.compressedMap_81B834 = "current.map", []byte("current map data")
 	s.StartSendShared(1)
-	first, second := s.players[0], s.players[1]
-	if !first.Active || first.MapName != "previous.map" || string(first.Data) != "previous map data" {
+	first, second := s.playerTransfers_81B260[0], s.playerTransfers_81B260[1]
+	if !first.active || first.mapFilename != "previous.map" || string(first.compressedMap) != "previous map data" {
 		t.Fatalf("active transfer changed: %+v", first)
 	}
-	if !second.Active || second.MapName != "current.map" || string(second.Data) != "current map data" {
+	if !second.active || second.mapFilename != "current.map" || string(second.compressedMap) != "current map data" {
 		t.Fatalf("new transfer has wrong map: %+v", second)
 	}
 }

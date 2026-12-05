@@ -35,9 +35,9 @@ func (c *Client) clientDraw() bool { return true }
 
 func (c *Client) drawAndPresent() {}
 
-func (c *Client) startMapDownload() {}
+func (c *Client) beginClientMapDownload_4AB5E0() {}
 
-func (c *Client) mapDownloadLoop(first bool) (bool, error) {
+func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	return true, nil
 }
 

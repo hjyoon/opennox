@@ -293,6 +293,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		legacy.Nox_net_importantACK_4E55A0(pl.PlayerIndex(), id)
 		return 5, true
 	case netmsg.MSG_REQUEST_MAP:
+		// GAME.EXE 0051C545, PE32 file offset 0x11C545.
 		s.PlayerGoObserver(pl, true, true)
 		if u != nil {
 			legacy.Nox_xxx_netChangeTeamMb_419570(u.TeamPtr(), uint32(pl.NetCode()))

@@ -419,7 +419,7 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	c.srv.mainloopInit()
 
 	// XXX
-	c.mapsend.setDownloading(false)
+	c.mapsend.setDownloadInProgress_4AB560(false)
 
 mainloop:
 	for mainloopContinue && !mainloopStopError {
@@ -440,7 +440,7 @@ mainloop:
 			c.joinedDrawStarted = 0
 			c.joinedDrawDeadline = time.Time{}
 			c.joinedPresentation = joinedPresentationPacing{}
-			if done, err := noxClient.mapDownloadLoop(false); !done {
+			if done, err := noxClient.pollMapDownload_4AB609(false); !done {
 				continue mainloop
 			} else if err != nil {
 				log.Println(err)
@@ -1150,9 +1150,12 @@ func (s *Server) setCurrentMapFilename_409D70(filename string) {
 	legacy.SetCurrentMapFilename_409D70(filename)
 }
 
-func (c *Client) finishMapDownload() int {
+// finishClientMapDownload_4AB6C5 exits the transfer dialog and loads the
+// downloaded map. GAME.EXE 004AB6C5 (PE32 file offset 0xAB6C5) closes the
+// dialog and 0043E011 runs the transfer before loading the map.
+func (c *Client) finishClientMapDownload_4AB6C5() int {
 	c.mapsend.closeMapDownloadDialog_4CC930()
-	if c.mapsend.downloadOK {
+	if c.mapsend.canLoadDownloadedMap_5B1514 {
 		if mode := c.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
 			mode.X = noxDefaultWidth
 			mode.Y = noxDefaultHeight
@@ -1160,7 +1163,7 @@ func (c *Client) finishMapDownload() int {
 		}
 	}
 
-	if !c.mapsend.downloadOK {
+	if !c.mapsend.canLoadDownloadedMap_5B1514 {
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		return 0
 	}
@@ -1176,7 +1179,7 @@ func (c *Client) finishMapDownload() int {
 	var err error
 	if fname == "" {
 		err = errors.New("empty remote map name")
-	} else if c.mapsend.native {
+	} else if c.mapsend.useUDPTransfer {
 		err = restoreMapFromNXZ(path, crc)
 	} else {
 		err = checkMapFileCRC(path, crc)
@@ -1339,7 +1342,7 @@ func changeClientMap_43DEB0() error {
 		}
 	}
 	if noxflags.HasGame(noxflags.GameMapDownloadPending) {
-		c.startMapDownload()
+		c.beginClientMapDownload_4AB5E0()
 		return ErrMapDownload
 	}
 	if noxflags.HasGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending) {

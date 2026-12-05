@@ -298,9 +298,11 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 		s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, buf[:5])
 		return 5, true, nil
 	case netmsg.MSG_CANCEL_MAP:
+		// GAME.EXE 0051C586, PE32 file offset 0x11C586.
 		s.MapSend.Cancel(pl.PlayerIndex())
 		return 1, true, nil
 	case netmsg.MSG_RECEIVED_MAP:
+		// GAME.EXE 0051C59D, PE32 file offset 0x11C59D.
 		pl.JoinPhase = PlayerJoinReady
 		s.MapSend.EndReceive(pl.PlayerIndex())
 		return 1, true, nil

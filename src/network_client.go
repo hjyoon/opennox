@@ -11,7 +11,6 @@ import (
 
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/noxnet"
-	netmapsend "github.com/opennox/libs/noxnet/mapsend"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/strman"
 
@@ -267,27 +266,11 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		}
 		return packetSize
 	case netmsg.MSG_MAP_SEND_START:
-		if len(data) < 88 {
-			return -1
-		}
-		sz := binary.LittleEndian.Uint32(data[4:])
-		name := alloc.GoStringS(data[8:88])
-		c.mapsend.onMapDownloadStart(name, uint(sz))
-		return 88
+		return c.mapsend.receiveMapDownloadOffer_4929C4(data)
 	case netmsg.MSG_MAP_SEND_PACKET:
-		var p netmapsend.MsgMapSendPacket
-		n, err := p.Decode(data[1:])
-		if err != nil {
-			return -1
-		}
-		c.mapsend.onMapDownloadPart(uint(p.Block), p.Data)
-		return 1 + n
+		return c.mapsend.receiveMapDownloadBlock_4929F6(data)
 	case netmsg.MSG_MAP_SEND_ABORT:
-		if len(data) < 2 {
-			return -1
-		}
-		c.mapsend.onMapDownloadAbort()
-		return 2
+		return c.mapsend.receiveMapDownloadAbort_492A1D(data)
 	case netmsg.MSG_FADE_BEGIN:
 		var p noxnet.MsgFadeBegin
 		n, err := p.Decode(data[1:])

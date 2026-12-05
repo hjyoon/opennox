@@ -42,29 +42,38 @@ func (c *Client) drawAndPresent() {
 	}
 }
 
-func (c *Client) startMapDownload() {
+// beginClientMapDownload_4AB5E0 opens the progress dialog and starts the
+// transfer loop. GAME.EXE PE32 file offset 0xAB5E0.
+func (c *Client) beginClientMapDownload_4AB5E0() {
 	c.clearClientMapState_467DF0(true)
 	c.ShowMapDownloadDialog_4CC770()
-	c.mapsend.setDownloading(true)
-	c.mapsend.setDownloadOK(true)
-	if _, err := c.mapDownloadLoop(true); err != nil {
+	c.mapsend.setDownloadInProgress_4AB560(true)
+	c.mapsend.setCanLoadDownloadedMap_4AB570(true)
+	if _, err := c.pollMapDownload_4AB609(true); err != nil {
 		c.mapsend.log.Error("download failed", "err", err)
 	}
 }
 
-func (c *Client) mapDownloadLoop(first bool) (bool, error) {
+const (
+	mapDownloadFrameRate_4AB609        = 30
+	mapDownloadKeepAliveDivisor_4AB67D = 30
+)
+
+// pollMapDownload_4AB609 processes a map download iteration.
+// GAME.EXE PE32 file offset 0xAB609.
+func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	if !c.mapsend.Downloading() {
-		if c.finishMapDownload() == 0 {
+		if c.finishClientMapDownload_4AB6C5() == 0 {
 			return true, errors.New("map download failed")
 		}
 		return true, nil
 	}
 
-	c.srv.SetRateLimit(30)
+	c.srv.SetRateLimit(mapDownloadFrameRate_4AB609)
 	c.processInput()
 	processClientNetworkFrame_43CCA0()
 
-	if first {
+	if firstFrame {
 		ctx, cancel := context.WithCancel(context.Background())
 
 		hport := server.InferHTTPPort(legacy.SelectedLobbyPort_43B320())
@@ -78,13 +87,13 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 				c.mapsend.log.Warn("cannot check map API", "err", err)
 			}
 			cancel()
-			c.mapsend.native = true
+			c.mapsend.useUDPTransfer = true
 		} else {
 			c.mapsend.log.Info("map API supported")
 			errc := make(chan error, 1)
-			c.mapsend.cancel = cancel
-			c.mapsend.done = errc
-			c.mapsend.native = false
+			c.mapsend.cancelHTTP = cancel
+			c.mapsend.httpResult = errc
+			c.mapsend.useUDPTransfer = false
 
 			name := strings.TrimSuffix(remoteMapFilename(clientGetServerMap()), maps.Ext)
 			c.mapsend.log.Info("download start", "proto", "http", "name", name)
@@ -103,24 +112,25 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 		}
 	}
 
-	if c.mapsend.native {
-		if first {
+	if c.mapsend.useUDPTransfer {
+		if firstFrame {
 			c.Nox_xxx_netRequestMap_43CA50()
 		}
-		if c.srv.Frame()%30 != 0 { // TODO: shouldn't it be == 0?
+		// GAME.EXE 004AB686 skips the keep-alive when the remainder is zero.
+		if c.srv.Frame()%mapDownloadKeepAliveDivisor_4AB67D != 0 {
 			c.Nox_xxx_netKeepAliveSocket_43CA20()
 		}
 	} else {
 		select {
-		case err := <-c.mapsend.done:
-			c.mapsend.setDownloading(false)
+		case err := <-c.mapsend.httpResult:
+			c.mapsend.setDownloadInProgress_4AB560(false)
 			if err != nil {
-				c.mapsend.setDownloadOK(false)
+				c.mapsend.setCanLoadDownloadedMap_4AB570(false)
 				return true, err
 			}
-			c.mapsend.setDownloadOK(true)
-			c.mapsend.setProgress(100)
-			if c.finishMapDownload() == 0 {
+			c.mapsend.setCanLoadDownloadedMap_4AB570(true)
+			c.mapsend.showMapDownloadProgress_4CC900(100)
+			if c.finishClientMapDownload_4AB6C5() == 0 {
 				return true, errors.New("map download failed")
 			}
 			return true, nil
@@ -128,7 +138,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 		}
 	}
 	if !c.mapsend.Downloading() {
-		if c.finishMapDownload() == 0 {
+		if c.finishClientMapDownload_4AB6C5() == 0 {
 			return true, errors.New("map download failed")
 		}
 		return true, nil
@@ -139,7 +149,7 @@ func (c *Client) mapDownloadLoop(first bool) (bool, error) {
 	c.copyPixBuffer()
 
 	if !c.mapsend.Downloading() {
-		if c.finishMapDownload() == 0 {
+		if c.finishClientMapDownload_4AB6C5() == 0 {
 			return true, errors.New("map download failed")
 		}
 		return true, nil

@@ -42,16 +42,12 @@ const (
 	GameModeQuest       = GameFlag(0x1000)     // 4096
 	GameOnline          = GameFlag(0x2000)     // 8192
 	GameNotQuest        = GameFlag(0x10000)    // 65536
-	GameFlag18          = GameFlag(0x20000)    // 131072
 	GamePause           = GameFlag(0x40000)    // 262144
-	GameFlag20          = GameFlag(0x80000)    // 524288
 	GameFlag22          = GameFlag(0x200000)   // 2097152, TODO: editor? map preview?
 	GameFlag23          = GameFlag(0x400000)   // 4194304
 	GameFlag25          = GameFlag(0x1000000)  // 16777216
 	GameFlag26          = GameFlag(0x2000000)  // 33554432
 	GameSuddenDeath     = GameFlag(0x4000000)  // 67108864
-	GameFlag28          = GameFlag(0x8000000)  // 134217728
-	GameFlag29          = GameFlag(0x10000000) // 268435456
 	GameFlag30          = GameFlag(0x20000000) // 536870912
 	GameFlag31          = GameFlag(0x40000000) // 1073741824
 	GameFlag32          = GameFlag(0x80000000) // 2147483648
@@ -64,15 +60,27 @@ const (
 )
 
 const (
-	GameIndividualLadder   = GameFlag(0x4000)   // GAME.EXE 00458010 selects the Individual ladder label.
-	GameClanLadder         = GameFlag(0x8000)   // GAME.EXE 00458069 selects the Clan ladder label.
-	GameMapDownloadPending = GameFlag(0x100000) // GAME.EXE 0043E0CA sets it when opening map download.
-	GameMapChangePending   = GameFlag(0x800000) // GAME.EXE 00491A63 sets it on receipt of MSG_USE_MAP.
+	GameIndividualLadder   = GameFlag(0x4000)     // GAME.EXE 00458010 selects the Individual ladder label.
+	GameClanLadder         = GameFlag(0x8000)     // GAME.EXE 00458069 selects the Clan ladder label.
+	GameInitialMapLoaded   = GameFlag(0x20000)    // GAME.EXE 004D1847 sets this after the first map loads and 004D2432 clears it.
+	GameMapCleanup         = GameFlag(0x80000)    // GAME.EXE 004D12F9 sets this for map cleanup and 004D1595 clears it.
+	GameMapIOInProgress    = GameFlag(0x8000000)  // GAME.EXE 004D2906 and 004DB79D set this during map and saved-game I/O.
+	GameSessionLoopActive  = GameFlag(0x10000000) // GAME.EXE 00401964 sets this before the game loop and 00401973 clears it.
+	GameMapDownloadPending = GameFlag(0x100000)   // GAME.EXE 0043E0CA sets it when opening map download.
+	GameMapChangePending   = GameFlag(0x800000)   // GAME.EXE 00491A63 sets it on receipt of MSG_USE_MAP.
 )
 
 const (
 	// Deprecated: Use GameRoundEnded.
 	GameFlag4 = GameRoundEnded
+	// Deprecated: Use GameInitialMapLoaded.
+	GameFlag18 = GameInitialMapLoaded
+	// Deprecated: Use GameMapCleanup.
+	GameFlag20 = GameMapCleanup
+	// Deprecated: Use GameMapIOInProgress.
+	GameFlag28 = GameMapIOInProgress
+	// Deprecated: Use GameSessionLoopActive.
+	GameFlag29 = GameSessionLoopActive
 	// Deprecated: Use GameIndividualLadder.
 	GameFlag15 = GameIndividualLadder
 	// Deprecated: Use GameClanLadder.
@@ -215,11 +223,11 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GameFlag16"
 	case GameNotQuest:
 		return pkg + ".GameNotQuest"
-	case GameFlag18:
+	case GameInitialMapLoaded:
 		return pkg + ".GameFlag18"
 	case GamePause:
 		return pkg + ".GamePause"
-	case GameFlag20:
+	case GameMapCleanup:
 		return pkg + ".GameFlag20"
 	case GameMapDownloadPending:
 		return pkg + ".GameFlag21"
@@ -235,9 +243,9 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GameFlag26"
 	case GameSuddenDeath:
 		return pkg + ".GameSuddenDeath"
-	case GameFlag28:
+	case GameMapIOInProgress:
 		return pkg + ".GameFlag28"
-	case GameFlag29:
+	case GameSessionLoopActive:
 		return pkg + ".GameFlag29"
 	case GameFlag30:
 		return pkg + ".GameFlag30"
@@ -288,11 +296,11 @@ func (f GameFlag) String() string {
 		return "Flag16"
 	case GameNotQuest:
 		return "NotQuest"
-	case GameFlag18:
+	case GameInitialMapLoaded:
 		return "Flag18"
 	case GamePause:
 		return "Pause"
-	case GameFlag20:
+	case GameMapCleanup:
 		return "Flag20"
 	case GameMapDownloadPending:
 		return "Flag21"
@@ -308,9 +316,9 @@ func (f GameFlag) String() string {
 		return "Flag26"
 	case GameSuddenDeath:
 		return "SuddenDeath"
-	case GameFlag28:
+	case GameMapIOInProgress:
 		return "Flag28"
-	case GameFlag29:
+	case GameSessionLoopActive:
 		return "Flag29"
 	case GameFlag30:
 		return "Flag30"

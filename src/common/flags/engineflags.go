@@ -30,7 +30,6 @@ const (
 	EngineGodMode          = EngineFlag(1 << 5)
 	EngineFlag7            = EngineFlag(1 << 6)
 	EngineFlag8            = EngineFlag(1 << 7)
-	EngineFlag9            = EngineFlag(1 << 8)
 	EngineWindowed         = EngineFlag(1 << 9)
 	EngineSoftShadowEdge   = EngineFlag(1 << 10)
 	EngineNoSoftLights     = EngineFlag(1 << 11)
@@ -97,6 +96,14 @@ func ParseEngineFlag(s string) (EngineFlag, error) {
 	return EngineFlag(v), nil
 }
 
+const (
+	// GAME.EXE 0043626F enables the InProgress overlay and 00436273 clears it.
+	EngineProgressOverlay = EngineFlag(1 << 8)
+
+	// Deprecated: Use EngineProgressOverlay.
+	EngineFlag9 = EngineProgressOverlay
+)
+
 type EngineFlag uint
 
 func (f *EngineFlag) UnmarshalJSON(p []byte) error {
@@ -143,7 +150,7 @@ func (f EngineFlag) GoString() string {
 		return pkg + ".EngineFlag7"
 	case EngineFlag8:
 		return pkg + ".EngineFlag8"
-	case EngineFlag9:
+	case EngineProgressOverlay:
 		return pkg + ".EngineFlag9"
 	case EngineWindowed:
 		return pkg + ".EngineWindowed"
@@ -216,7 +223,7 @@ func (f EngineFlag) String() string {
 		return "Flag7"
 	case EngineFlag8:
 		return "Flag8"
-	case EngineFlag9:
+	case EngineProgressOverlay:
 		return "Flag9"
 	case EngineWindowed:
 		return "Windowed"

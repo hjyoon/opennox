@@ -52,15 +52,15 @@ func SyncClientHUDVisibility_437100() {
 
 func Nox_xxx_clientDrawAll_436100_draw_A() {
 	if clientOverlayInProgress() {
-		noxflags.SetEngine(noxflags.EngineFlag9)
+		noxflags.SetEngine(noxflags.EngineProgressOverlay)
 	} else {
-		noxflags.UnsetEngine(noxflags.EngineFlag9)
+		noxflags.UnsetEngine(noxflags.EngineProgressOverlay)
 	}
 	handle := memmap.PtrPtr(0x5D4594, 814540)
 	if *handle == nil {
 		*handle = unsafe.Pointer(Nox_xxx_gLoadImg("MenuSystemBG").C())
 	}
-	if !noxflags.HasEngine(noxflags.EngineFlag9) {
+	if !noxflags.HasEngine(noxflags.EngineProgressOverlay) {
 		return
 	}
 	render := GetClient().R2()

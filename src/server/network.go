@@ -451,7 +451,7 @@ func (s *Server) NetHarpoonBreak(owner, bolt *Object) {
 
 func (s *Server) ReportLostCreature_4D9200(recipient int, creature *Object) int {
 	code := uint16(creature.NetCode)
-	if noxflags.HasGame(noxflags.GameFlag28) {
+	if noxflags.HasGame(noxflags.GameMapIOInProgress) {
 		code |= 0x8000
 	}
 	var buf [3]byte

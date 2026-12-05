@@ -58,7 +58,7 @@ func setOptionsBackEnabled_4A1BE0(enabled int) int {
 }
 
 func changeWOLState_41E300(state int) int {
-	if state == 11 && noxflags.HasGame(noxflags.GameFlag29) {
+	if state == 11 && noxflags.HasGame(noxflags.GameSessionLoopActive) {
 		if legacy.WOLReconnectLoginInProgress_655514() != 0 {
 			legacy.ScheduleWOLReconnectRetry_41E470()
 		} else {

@@ -133,7 +133,7 @@ func (s *Server) ObjectDeleteLast(obj *server.Object) {
 	}
 	obj.ObjFlags &^= object.FlagActive
 	s.nox_xxx_playerLeaveObsByObserved_4E60A0(obj)
-	if !noxflags.HasGame(noxflags.GameFlag20) {
+	if !noxflags.HasGame(noxflags.GameMapCleanup) {
 		legacy.Nox_xxx_netReportDestroyObject_5289D0(obj)
 	}
 	legacy.RemoveUnitCollision_511810(obj)

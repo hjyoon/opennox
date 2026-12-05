@@ -135,7 +135,7 @@ func (s *serverAudio) PerListenerLimit(id sound.ID) int {
 }
 
 func (s *serverAudio) enqueueObjectAudio_501960(id sound.ID, obj *Object, kind int, code uint32, native bool) uintptr {
-	if noxflags.HasGame(noxflags.GameFlag20) {
+	if noxflags.HasGame(noxflags.GameMapCleanup) {
 		return 1
 	}
 	if id == 0 || obj == nil {
@@ -179,7 +179,7 @@ func (s *serverAudio) notifyObjectSound(id sound.ID, obj *Object, kind int) {
 }
 
 func (s *serverAudio) enqueuePositionAudio_501A30(id sound.ID, pos types.Pointf, kind int, code uint32) {
-	if noxflags.HasGame(noxflags.GameFlag20) {
+	if noxflags.HasGame(noxflags.GameMapCleanup) {
 		return
 	}
 	if id == 0 || s.SampleReferenceCount_501940(id) <= 0 {
@@ -229,7 +229,7 @@ func (s *serverAudio) EventPos(id sound.ID, pos types.Pointf, kind int, code uin
 		})
 		return
 	}
-	if noxflags.HasGame(noxflags.GameFlag20) {
+	if noxflags.HasGame(noxflags.GameMapCleanup) {
 		return
 	}
 	if id == 0 || s.SampleReferenceCount_501940(id) <= 0 {

@@ -57,11 +57,11 @@ var (
 
 func clientLoadCoopGame(name string) bool {
 	legacy.SetCoopLoadPending_4DCC70(1)
-	noxflags.SetGame(noxflags.GameFlag28)
+	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	res := loadCoopGame(name)
 	serviceDigitalAudio_43F1A0()
-	noxflags.UnsetGame(noxflags.GameFlag28)
+	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 	*memmap.PtrUint32(0x5D4594, legacy.LastCoopLoadFrameOffset_751F50) = noxServer.Frame()
 	return res
 }

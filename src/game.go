@@ -762,7 +762,7 @@ func (s *Server) InitialMapLoad() error {
 	}
 	s.SetUpdateFunc(s.tickServer_4D2580)
 	s.NetList.ResetAllInd(netlist.Kind1)
-	noxflags.SetGame(noxflags.GameFlag18)
+	noxflags.SetGame(noxflags.GameInitialMapLoaded)
 	legacy.Nox_xxx_netGameSettings_4DEF00()
 	legacy.Nox_server_gameUnsetMapLoad_40A690()
 	return nil
@@ -930,9 +930,9 @@ func (s *Server) runCoopSaveOnTick_4D2580() {
 	dead := unit.Flags().Has(object.FlagDead)
 	if !dead {
 		s.scriptOnEvent(script.EventMapShutdown)
-		noxflags.SetGame(noxflags.GameFlag28)
+		noxflags.SetGame(noxflags.GameMapIOInProgress)
 		saved = saveCoopGame(coopSaveSlotName_750B20)
-		noxflags.UnsetGame(noxflags.GameFlag28)
+		noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 		if !saved && noxflags.HasGame(noxflags.GameClient) {
 			errorTitle := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "C:\\NoxPost\\src\\Server\\System\\server.c")
 			NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
@@ -973,11 +973,11 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	if noxflags.HasGame(noxflags.GameModeQuest) && false && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.FinishGameStats_4264D0()
 	}
-	noxflags.SetGame(noxflags.GameFlag28)
+	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	err := s.loadNextServerMap_4D1860()
 	serviceDigitalAudio_43F1A0()
-	noxflags.UnsetGame(noxflags.GameFlag28)
+	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 	mapName := s.getServerMap()
 	if err != nil {
 		gameLog.Println(err)
@@ -1295,12 +1295,12 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	if !restoreSoloMap_4DB240() {
 		s.SetMapInitState4FC570(1)
 	}
-	noxflags.SetGame(noxflags.GameFlag28)
+	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
 	restoringSoloMap := restoreSoloMap_4DB240()
 	legacy.RestoreSavedMapObjects_4DBA30(restoringSoloMap)
 	serviceDigitalAudio_43F1A0()
-	noxflags.UnsetGame(noxflags.GameFlag28)
+	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 	s.SetMapEntryState4FC580(1)
 	if s.mapSwitchWPName != "" {
 		if wp := s.WPs.ByID(s.mapSwitchWPName); wp != nil {

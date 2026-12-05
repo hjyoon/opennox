@@ -211,7 +211,7 @@ func (p *joinedPresentationPacing) recordPreparation(now time.Time) {
 }
 
 func localHostInGame() bool {
-	const playing = noxflags.GameHost | noxflags.GameClient | noxflags.GameFlag29
+	const playing = noxflags.GameHost | noxflags.GameClient | noxflags.GameSessionLoopActive
 	return noxflags.GetGame().HasAll(playing) && !noxflags.HasEngine(noxflags.EngineNoRendering)
 }
 
@@ -226,7 +226,7 @@ func (c *Client) usesLocalHostPacing() bool {
 }
 
 func joinedClientPacingActive() bool {
-	const playing = noxflags.GameClient | noxflags.GameFlag29
+	const playing = noxflags.GameClient | noxflags.GameSessionLoopActive
 	return noxflags.GetGame()&(playing|noxflags.GameHost) == playing &&
 		!noxflags.HasEngine(noxflags.EngineNoRendering) && nox_client_isConnected()
 }
@@ -634,7 +634,7 @@ func mainloopReset() error {
 	if debugMainloop {
 		log.Println("mainloopReset")
 	}
-	noxflags.UnsetGame(noxflags.GameFlag29)
+	noxflags.UnsetGame(noxflags.GameSessionLoopActive)
 	noxflags.UnsetGame(noxflags.GameModeMask | noxflags.GameIndividualLadder | noxflags.GameClanLadder)
 	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
 	serviceAudioDuringBlockingWork_43F140(300)
@@ -982,7 +982,7 @@ func CONNECT_RESULT_OK() error {
 		legacy.PrepareWOLServerPosting_43AA70()
 	}
 	serviceDigitalAudio_43F1A0()
-	noxflags.SetGame(noxflags.GameFlag29)
+	noxflags.SetGame(noxflags.GameSessionLoopActive)
 	return nil
 }
 
@@ -1133,7 +1133,7 @@ func (s *Server) nox_xxx_mapLoad_40A380() {
 	name := memmap.String(0x5D4594, 3608)
 	s.nox_xxx_gameSetMapPath_409D70(name)
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameClient)
-	noxflags.UnsetGame(noxflags.GameFlag3 | noxflags.GameRoundEnded | noxflags.GameModeMask | noxflags.GameFlag18) // TODO
+	noxflags.UnsetGame(noxflags.GameFlag3 | noxflags.GameRoundEnded | noxflags.GameModeMask | noxflags.GameInitialMapLoaded) // TODO
 	legacy.Nox_server_gameSettingsUpdated_40A670()
 }
 

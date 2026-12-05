@@ -69,7 +69,7 @@ func clientGameSettingsPacket(data []byte) {
 		for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
 			s.ClientPlayerRespawn417680(player, 255)
 		}
-		if !noxflags.HasGame(noxflags.GameFlag18) && GameGetPlayState() == 3 {
+		if !noxflags.HasGame(noxflags.GameInitialMapLoaded) && GameGetPlayState() == 3 {
 			Nox_game_exit_xxx2()
 		}
 	}

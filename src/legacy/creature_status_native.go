@@ -17,7 +17,7 @@ func reportCreatureTotalHealth(recipient int, unit *server.Object, send func(int
 
 func reportCreatureStatus(op netmsg.Op, recipient int, unit *server.Object, send func(int, []byte) int) int {
 	packet := server.ObjectTypePacket(op, unit)
-	if op == netmsg.MSG_REPORT_ACQUIRE_CREATURE && noxflags.HasGame(noxflags.GameFlag28) {
+	if op == netmsg.MSG_REPORT_ACQUIRE_CREATURE && noxflags.HasGame(noxflags.GameMapIOInProgress) {
 		packet[4] |= 0x80
 	}
 	send(recipient, packet[:])

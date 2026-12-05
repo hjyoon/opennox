@@ -210,7 +210,7 @@ func detectBestVideoSettings() {
 		})
 	}
 	nox_video_setCutSize(cut)
-	if noxflags.HasGame(noxflags.GameFlag29) {
+	if noxflags.HasGame(noxflags.GameSessionLoopActive) {
 		noxClient.nox_draw_setCutSize(cut, 0)
 	}
 	legacyProfiled = 1

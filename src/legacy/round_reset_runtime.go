@@ -25,7 +25,7 @@ func resetRoundPlayers() int32 {
 		player.Lessons = 0
 	}
 	world.MapSend.ClearMapTransferCache_51A100()
-	noxflags.UnsetGame(noxflags.GameFlag18)
+	noxflags.UnsetGame(noxflags.GameInitialMapLoaded)
 	sendGameSettings()
 	headSettingsDirty409470(0)
 	return 1

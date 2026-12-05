@@ -529,11 +529,11 @@ func (sc *e2eScenario) AssertNativeExitCoopSave(name string) {
 		previousExit := coopSaveExit_751F60
 		coopSaveExit_751F60 = unsafe.Pointer(exit)
 		defer func() { coopSaveExit_751F60 = previousExit }()
-		wasSaveFlag := noxflags.HasGame(noxflags.GameFlag28)
-		noxflags.SetGame(noxflags.GameFlag28)
+		mapIOWasInProgress := noxflags.HasGame(noxflags.GameMapIOInProgress)
+		noxflags.SetGame(noxflags.GameMapIOInProgress)
 		defer func() {
-			if !wasSaveFlag {
-				noxflags.UnsetGame(noxflags.GameFlag28)
+			if !mapIOWasInProgress {
+				noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 			}
 		}()
 		if !saveCoopGame(common.SaveTmp) {

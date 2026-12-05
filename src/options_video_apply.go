@@ -27,7 +27,7 @@ func applyOptionsVideoMode() {
 
 func (c *Client) canApplyGameVideoMode() bool {
 	return c != nil && c.Client != nil && c.Win != nil && c.Inp != nil && gameGetPlayState() == 3 &&
-		noxflags.GetGame().HasAll(noxflags.GameClient|noxflags.GameFlag29) &&
+		noxflags.GetGame().HasAll(noxflags.GameClient|noxflags.GameSessionLoopActive) &&
 		!noxflags.HasEngine(noxflags.EngineNoRendering) && !c.mapsend.Downloading()
 }
 

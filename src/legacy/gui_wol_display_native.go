@@ -34,7 +34,7 @@ func sub_438330() C.int {
 	anim := asGUIAnim(legacyPointers.wolWindowAnimation)
 	callback := anim.AfterSlideOutCallback
 	anim.Free()
-	if !noxflags.HasGame(noxflags.GameFlag29) {
+	if !noxflags.HasGame(noxflags.GameSessionLoopActive) {
 		nox_client_guiXxx_43A9D0()
 	}
 	if callback != nil {

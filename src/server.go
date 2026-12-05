@@ -1123,8 +1123,8 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 }
 
 func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
-	noxflags.SetGame(noxflags.GameFlag20)
-	defer noxflags.UnsetGame(noxflags.GameFlag20)
+	noxflags.SetGame(noxflags.GameMapCleanup)
+	defer noxflags.UnsetGame(noxflags.GameMapCleanup)
 
 	// Teams can persist across maps, but their spawn flags belong to the old map.
 	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {

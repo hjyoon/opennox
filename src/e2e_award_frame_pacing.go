@@ -43,7 +43,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 		return noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil && legacy.LocalClientPlayer_853BB0() != nil && nox_client_isConnected()
 	}, func() {
 		unit = noxServer.Players.HostUnit()
-		if !noxflags.HasGame(noxflags.GameHost) || !noxflags.HasGame(noxflags.GameClient) || !noxflags.HasGame(noxflags.GameFlag29) || !noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGame(noxflags.GamePause) || noxflags.HasEngine(noxflags.EngineNoRendering) {
+		if !noxflags.HasGame(noxflags.GameHost) || !noxflags.HasGame(noxflags.GameClient) || !noxflags.HasGame(noxflags.GameSessionLoopActive) || !noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGame(noxflags.GamePause) || noxflags.HasEngine(noxflags.EngineNoRendering) {
 			e2eError(fmt.Errorf("award pacing requires the real rendered Solo synchronization path"))
 			return
 		}

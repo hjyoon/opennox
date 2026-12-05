@@ -58,7 +58,7 @@ func (s *Server) GameBallReset417F50(old *server.Object) int {
 	s.CreateObjectAt(ball, nil, types.Pointf{})
 	srv.ObjClearOwner(ball)
 	srv.GameBallCarrierState4EB9B0(ball, nil)
-	legacy.UpdateGameBallStatus_4E8290(0, 0)
+	legacy.UpdateGameBallStatus_4E8290(server.GameBallAtHome, 0)
 	legacy.Nox_xxx_unitMove_4E7010(ball, marker.PosVec)
 	ball.VelVec = types.Pointf{}
 	ball.ForceVec.X = 0

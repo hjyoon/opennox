@@ -1,11 +1,13 @@
 package legacy
 
 import (
+	"image"
+	"math"
+
 	noxcolor "github.com/opennox/libs/color"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"image"
-	"math"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func clientRankDrawHighlight() {
@@ -90,33 +92,35 @@ func clientRankSetModeClosed() {
 	CycleRankView_4703F0()
 }
 
-func clientRankSetFlagCarrier(action, team byte, code int16) byte {
-	if team != 1 && team != 2 {
-		return team
+// GAME.EXE 004705F0 (PE32 file offset 0x705F0) tracks the red and blue flag carriers.
+func updateRankFlagCarrier_4705F0(flagState, flagMaterialIndex byte, carrierNetCode int16) byte {
+	if flagMaterialIndex != byte(server.TeamRed) && flagMaterialIndex != byte(server.TeamBlue) {
+		return flagMaterialIndex
 	}
-	carrier := memmap.PtrUint16(0x5D4594, rankFlagCarriersOffset_6DE7E4+2*uintptr(team-1))
-	switch action {
-	case 0, 2:
+	carrier := memmap.PtrUint16(0x5D4594, rankFlagCarriersOffset_6DE7E4+2*uintptr(flagMaterialIndex-byte(server.TeamRed)))
+	switch flagState {
+	case server.TeamFlagAtHome, server.TeamFlagDropped:
 		*carrier = 0
-	case 1:
-		*carrier = uint16(code)
-		if team == 1 {
-			return byte(code)
+	case server.TeamFlagCarried:
+		*carrier = uint16(carrierNetCode)
+		if flagMaterialIndex == byte(server.TeamRed) {
+			return byte(carrierNetCode)
 		}
 	}
-	return action
+	return flagState
 }
 
-func clientRankSetBallCarrier(action byte, code int16) byte {
+// GAME.EXE 00470650 (PE32 file offset 0x70650) tracks the FlagBall carrier.
+func updateRankBallCarrier_470650(ballState byte, carrierNetCode int16) byte {
 	carrier := memmap.PtrUint16(0x5D4594, rankBallCarrierOffset_6DE7E8)
-	switch action {
-	case 0, 1:
+	switch ballState {
+	case server.GameBallAtHome, server.GameBallAway:
 		*carrier = 0
-	case 2, 4:
-		*carrier = uint16(code)
-		return byte(code)
+	case server.GameBallCarriedByRed, server.GameBallCarriedByBlue:
+		*carrier = uint16(carrierNetCode)
+		return byte(carrierNetCode)
 	}
-	return action
+	return ballState
 }
 
 const (

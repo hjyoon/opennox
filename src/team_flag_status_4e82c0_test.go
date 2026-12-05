@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestTeamFlagStatus4E82C0StoresInOrderThenBroadcasts(t *testing.T) {
@@ -15,18 +17,18 @@ func TestTeamFlagStatus4E82C0StoresInOrderThenBroadcasts(t *testing.T) {
 		storeTeamID: func(value uint8) {
 			events = append(events, fmt.Sprintf("team:%02x", value))
 		},
-		storeFlagIndex: func(value uint8) {
+		storeFlagMaterialIndex: func(value uint8) {
 			events = append(events, fmt.Sprintf("flag:%02x", value))
 		},
-		storeStatus: func(value uint8) {
+		storeFlagState: func(value uint8) {
 			events = append(events, fmt.Sprintf("status:%02x", value))
 		},
 		storeCarrierNetCode: func(value uint16) {
 			events = append(events, fmt.Sprintf("code:%04x", value))
 		},
-		send: func(recipient int32, teamID, status, flagIndex uint8, carrierNetCode uint16) int32 {
+		send: func(recipient int32, teamID, status, flagMaterialIndex uint8, carrierNetCode uint16) int32 {
 			events = append(events, fmt.Sprintf("send:%d:%02x:%02x:%02x:%04x",
-				recipient, teamID, status, flagIndex, carrierNetCode))
+				recipient, teamID, status, flagMaterialIndex, carrierNetCode))
 			return wantResult
 		},
 	})
@@ -42,27 +44,27 @@ func TestTeamFlagStatus4E82C0StoresInOrderThenBroadcasts(t *testing.T) {
 }
 
 func TestTeamFlagStatus4E82C0PreservesRecordGapAndFullWidths(t *testing.T) {
-	record := teamFlagStatusRecord4E82C0{
-		TeamID:         1,
-		FlagIndex:      2,
-		Status:         3,
-		Reserved:       0x7b,
-		CarrierNetCode: 4,
+	record := server.TeamFlagStatusRecord{
+		TeamID:            1,
+		FlagMaterialIndex: 2,
+		State:             3,
+		Reserved:          0x7b,
+		CarrierNetCode:    4,
 	}
 	got := teamFlagStatusNative4E82C0(&record, math.MaxUint8, math.MaxUint8, math.MaxUint8, math.MaxUint16,
-		func(recipient int32, teamID, status, flagIndex uint8, carrierNetCode uint16) int32 {
+		func(recipient int32, teamID, status, flagMaterialIndex uint8, carrierNetCode uint16) int32 {
 			if recipient != 255 || teamID != math.MaxUint8 || status != math.MaxUint8 ||
-				flagIndex != math.MaxUint8 || carrierNetCode != math.MaxUint16 {
+				flagMaterialIndex != math.MaxUint8 || carrierNetCode != math.MaxUint16 {
 				t.Fatalf("send = (%d, %#x, %#x, %#x, %#x), want all full-width values",
-					recipient, teamID, status, flagIndex, carrierNetCode)
+					recipient, teamID, status, flagMaterialIndex, carrierNetCode)
 			}
 			return -1
 		})
 	if got != -1 {
 		t.Fatalf("result = %d, want -1", got)
 	}
-	if record.TeamID != math.MaxUint8 || record.FlagIndex != math.MaxUint8 ||
-		record.Status != math.MaxUint8 || record.CarrierNetCode != math.MaxUint16 {
+	if record.TeamID != math.MaxUint8 || record.FlagMaterialIndex != math.MaxUint8 ||
+		record.State != math.MaxUint8 || record.CarrierNetCode != math.MaxUint16 {
 		t.Fatalf("record = %#v, want full-width values", record)
 	}
 	if record.Reserved != 0x7b {
@@ -93,21 +95,21 @@ func TestTeamFlagStatus4E82C0UsesLowByteIndexStride(t *testing.T) {
 }
 
 func TestTeamFlagStatus4E82C0ZeroStillBroadcasts(t *testing.T) {
-	record := teamFlagStatusRecord4E82C0{Reserved: 0xa5}
+	record := server.TeamFlagStatusRecord{Reserved: 0xa5}
 	called := false
 	got := teamFlagStatusNative4E82C0(&record, 0, 0, 0, 0,
-		func(recipient int32, teamID, status, flagIndex uint8, carrierNetCode uint16) int32 {
+		func(recipient int32, teamID, status, flagMaterialIndex uint8, carrierNetCode uint16) int32 {
 			called = true
-			if recipient != 255 || teamID != 0 || status != 0 || flagIndex != 0 || carrierNetCode != 0 {
+			if recipient != 255 || teamID != 0 || status != 0 || flagMaterialIndex != 0 || carrierNetCode != 0 {
 				t.Fatalf("zero send = (%d, %d, %d, %d, %d)",
-					recipient, teamID, status, flagIndex, carrierNetCode)
+					recipient, teamID, status, flagMaterialIndex, carrierNetCode)
 			}
 			return math.MaxInt32
 		})
 	if got != math.MaxInt32 || !called {
 		t.Fatalf("result/called = %d/%v, want %d/true", got, called, int32(math.MaxInt32))
 	}
-	if record != (teamFlagStatusRecord4E82C0{Reserved: 0xa5}) {
+	if record != (server.TeamFlagStatusRecord{Reserved: 0xa5}) {
 		t.Fatalf("record = %#v, want zero fields and preserved reserved byte", record)
 	}
 }
@@ -153,10 +155,10 @@ func TestTeamFlagStatus4E82C0StoreFaultsShortCircuit(t *testing.T) {
 				}
 			}()
 			teamFlagStatus4E82C0(1, 2, 3, 4, teamFlagStatusHooks4E82C0{
-				storeTeamID:         func(uint8) { store(0) },
-				storeFlagIndex:      func(uint8) { store(1) },
-				storeStatus:         func(uint8) { store(2) },
-				storeCarrierNetCode: func(uint16) { store(3) },
+				storeTeamID:            func(uint8) { store(0) },
+				storeFlagMaterialIndex: func(uint8) { store(1) },
+				storeFlagState:         func(uint8) { store(2) },
+				storeCarrierNetCode:    func(uint16) { store(3) },
 				send: func(int32, uint8, uint8, uint8, uint16) int32 {
 					t.Fatal("send after store fault")
 					return 0

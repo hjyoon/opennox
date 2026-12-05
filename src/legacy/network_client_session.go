@@ -21,11 +21,11 @@ func clientSessionPacketSize(op netmsg.Op) int {
 	case netmsg.MSG_OBJECT_FRIEND_ADD, netmsg.MSG_OBJECT_FRIEND_REMOVE:
 		return 3
 	case netmsg.MSG_REPORT_BALL_STATUS:
-		return 4
+		return server.GameBallStatusPacketSize
 	case netmsg.MSG_FX_WHITE_FLASH, netmsg.MSG_FORGET_DRAWABLES:
 		return 5
 	case netmsg.MSG_REPORT_FLAG_STATUS:
-		return 6
+		return server.TeamFlagStatusPacketSize
 	case netmsg.MSG_PLAYER_RESPAWN:
 		return 9
 	default:
@@ -59,6 +59,23 @@ func clientSysopResultPacket(success bool) {
 	GetConsole().Print(console.ColorRed, alloc.GoString16S(text[:]))
 }
 
+// GAME.EXE 0049359D (PE32 file offset 0x9359D) updates the CTF HUD and the flag carrier markers.
+func receiveTeamFlagStatus_49359D(packet []byte) {
+	flagState := packet[server.TeamFlagStatusPacketStateOffset]
+	setCTFHUDStatus_455D80(packet[server.TeamFlagStatusPacketTeamIDOffset], flagState)
+	flagMaterialIndex := packet[server.TeamFlagStatusPacketMaterialIndexOffset]
+	carrierNetCode := int16(binary.LittleEndian.Uint16(packet[server.TeamFlagStatusPacketCarrierOffset:]))
+	updateRankFlagCarrier_4705F0(flagState, flagMaterialIndex, carrierNetCode)
+}
+
+// GAME.EXE 004935D4 (PE32 file offset 0x935D4) updates the FlagBall HUD and the ball carrier marker.
+func receiveGameBallStatus_4935D4(packet []byte) {
+	ballState := packet[server.GameBallStatusPacketStateOffset]
+	setFlagBallHUDStatus_456140(ballState)
+	carrierNetCode := int16(binary.LittleEndian.Uint16(packet[server.GameBallStatusPacketCarrierOffset:]))
+	updateRankBallCarrier_470650(ballState, carrierNetCode)
+}
+
 func clientSessionPacket(op netmsg.Op, data []byte) int {
 	size := clientSessionPacketSize(op)
 	if size == 0 {
@@ -90,11 +107,9 @@ func clientSessionPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_SYSOP_RESULT:
 		clientSysopResultPacket(data[1] == 1)
 	case netmsg.MSG_REPORT_FLAG_STATUS:
-		setCTFHUDStatus455D80(data[2], data[1])
-		clientRankSetFlagCarrier(data[1], data[3], int16(binary.LittleEndian.Uint16(data[4:6])))
+		receiveTeamFlagStatus_49359D(data)
 	case netmsg.MSG_REPORT_BALL_STATUS:
-		setFlagBallHUDStatus456140(data[1])
-		clientRankSetBallCarrier(data[1], int16(binary.LittleEndian.Uint16(data[2:4])))
+		receiveGameBallStatus_4935D4(data)
 	case netmsg.MSG_PLAYER_RESPAWN:
 		code := binary.LittleEndian.Uint16(data[1:3])
 		if noxflags.HasGame(noxflags.GameOnline) && int(code) == ClientPlayerNetCode() {

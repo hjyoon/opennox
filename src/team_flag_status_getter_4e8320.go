@@ -1,17 +1,19 @@
 package opennox
 
-import "unsafe"
+import (
+	"unsafe"
 
-// teamFlagStatusGetter4E8320 preserves GAME.EXE 004E8320. The original masks
-// the full stack argument to its low byte, computes base + 6*index, and returns
-// that address without reading the selected record.
+	"github.com/opennox/opennox/v1/server"
+)
+
+// GAME.EXE 004E8320 (PE32 file offset 0xE8320) selects a six-byte record by the low byte of the team ID.
 func teamFlagStatusGetter4E8320(
-	base *teamFlagStatusRecord4E82C0,
+	base *server.TeamFlagStatusRecord,
 	teamID uint32,
-) *teamFlagStatusRecord4E82C0 {
-	index := uint8(teamID)
-	return (*teamFlagStatusRecord4E82C0)(unsafe.Add(
+) *server.TeamFlagStatusRecord {
+	teamIndex := uint8(teamID)
+	return (*server.TeamFlagStatusRecord)(unsafe.Add(
 		unsafe.Pointer(base),
-		uintptr(index)*teamFlagStatusRecordSize4E82C0,
+		uintptr(teamIndex)*server.TeamFlagStatusRecordSizePE32,
 	))
 }

@@ -1,9 +1,13 @@
 package opennox
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 func TestTeamFlagStatusGetter4E8320UsesLowByteAndExactStride(t *testing.T) {
-	var records [256]teamFlagStatusRecord4E82C0
+	var records [256]server.TeamFlagStatusRecord
 	tests := []struct {
 		teamID uint32
 		index  uint8
@@ -25,13 +29,13 @@ func TestTeamFlagStatusGetter4E8320UsesLowByteAndExactStride(t *testing.T) {
 }
 
 func TestTeamFlagStatusGetter4E8320DoesNotMutateSelectedRecord(t *testing.T) {
-	var records [256]teamFlagStatusRecord4E82C0
-	records[0xfe] = teamFlagStatusRecord4E82C0{
-		TeamID:         0xfe,
-		FlagIndex:      0xa7,
-		Status:         0x81,
-		Reserved:       0x7b,
-		CarrierNetCode: 0xbcde,
+	var records [256]server.TeamFlagStatusRecord
+	records[0xfe] = server.TeamFlagStatusRecord{
+		TeamID:            0xfe,
+		FlagMaterialIndex: 0xa7,
+		State:             0x81,
+		Reserved:          0x7b,
+		CarrierNetCode:    0xbcde,
 	}
 	want := records[0xfe]
 	got := teamFlagStatusGetter4E8320(&records[0], 0x123456fe)
@@ -44,20 +48,20 @@ func TestTeamFlagStatusGetter4E8320DoesNotMutateSelectedRecord(t *testing.T) {
 }
 
 func TestTeamFlagStatusGetter4E8320AliasesLiveRecord(t *testing.T) {
-	var records [256]teamFlagStatusRecord4E82C0
+	var records [256]server.TeamFlagStatusRecord
 	records[17].Reserved = 0xa5
 	got := teamFlagStatusGetter4E8320(&records[0], 17)
 	records[17].TeamID = 17
-	records[17].FlagIndex = 3
-	records[17].Status = 2
+	records[17].FlagMaterialIndex = 3
+	records[17].State = 2
 	records[17].CarrierNetCode = 0xabcd
-	if got.TeamID != 17 || got.FlagIndex != 3 || got.Status != 2 ||
+	if got.TeamID != 17 || got.FlagMaterialIndex != 3 || got.State != 2 ||
 		got.Reserved != 0xa5 || got.CarrierNetCode != 0xabcd {
 		t.Fatalf("returned record = %#v, want live source values", *got)
 	}
-	got.Status = 0x42
-	if records[17].Status != 0x42 {
-		t.Fatalf("source status = %#x, want returned-pointer write 0x42", records[17].Status)
+	got.State = 0x42
+	if records[17].State != 0x42 {
+		t.Fatalf("source status = %#x, want returned-pointer write 0x42", records[17].State)
 	}
 }
 

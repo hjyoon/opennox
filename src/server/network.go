@@ -599,26 +599,18 @@ func (s *Server) NetSendServerQuit() {
 	s.QueueUnsequencedImportantPacket_4E5420(ImportantExcludeRecipient|HostPlayerIndex, buf[:1], nil, 1)
 }
 
-func (s *Server) SendGameBallStatus_4D95F0(recipient int32, state uint8, carrierNetCode uint16) int32 {
-	var buf [4]byte
-	buf[0] = byte(netmsg.MSG_REPORT_BALL_STATUS)
-	buf[1] = state
-	binary.LittleEndian.PutUint16(buf[2:], carrierNetCode)
-	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), buf[:4], nil, 1))
+func (s *Server) SendGameBallStatus_4D95F0(recipient int32, ballState uint8, carrierNetCode uint16) int32 {
+	packet := EncodeGameBallStatusPacket_4D95F0(ballState, carrierNetCode)
+	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }
 
 func (s *Server) SendTeamFlagStatus_4D95A0(
 	recipient int32,
-	teamID, status, flagIndex uint8,
+	teamID, flagState, flagMaterialIndex uint8,
 	carrierNetCode uint16,
 ) int32 {
-	var buf [6]byte
-	buf[0] = byte(netmsg.MSG_REPORT_FLAG_STATUS)
-	buf[1] = status
-	buf[2] = teamID
-	buf[3] = flagIndex
-	binary.LittleEndian.PutUint16(buf[4:], carrierNetCode)
-	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), buf[:6], nil, 1))
+	packet := EncodeTeamFlagStatusPacket_4D95A0(teamID, flagState, flagMaterialIndex, carrierNetCode)
+	return int32(s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1))
 }
 
 func (s *Server) Nox_xxx_netObjectOutOfSight_528A60(ind int, obj *Object) int {

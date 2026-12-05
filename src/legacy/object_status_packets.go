@@ -12,13 +12,13 @@ import (
 )
 
 //export nox_xxx_netSendFlagStatus_4D95A0
-func nox_xxx_netSendFlagStatus_4D95A0(recipient C.int, id, state, flagIndex C.char, carrier C.short) C.int {
-	return C.int(sendTeamFlagStatus(int32(recipient), byte(id), byte(state), byte(flagIndex), uint16(carrier)))
+func nox_xxx_netSendFlagStatus_4D95A0(recipient C.int, teamID, flagState, flagMaterialIndex C.char, carrierNetCode C.short) C.int {
+	return C.int(sendTeamFlagStatus_4D95A0(int32(recipient), byte(teamID), byte(flagState), byte(flagMaterialIndex), uint16(carrierNetCode)))
 }
 
 //export nox_xxx_netSendBallStatus_4D95F0
-func nox_xxx_netSendBallStatus_4D95F0(recipient C.int, state C.char, code C.short) C.int {
-	return C.int(sendGameBallStatus(int32(recipient), byte(state), uint16(code)))
+func nox_xxx_netSendBallStatus_4D95F0(recipient C.int, ballState C.char, carrierNetCode C.short) C.int {
+	return C.int(sendGameBallStatus_4D95F0(int32(recipient), byte(ballState), uint16(carrierNetCode)))
 }
 
 //export nox_xxx_netReportSpellStat_4D9630

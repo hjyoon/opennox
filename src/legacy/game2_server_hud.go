@@ -75,11 +75,11 @@ func sub_455C30() C.int {
 }
 
 //export sub_455D80
-func sub_455D80(index C.uchar, status C.char) {
-	setCTFHUDStatus455D80(byte(index), byte(status))
+func sub_455D80(teamID C.uchar, flagState C.char) {
+	setCTFHUDStatus_455D80(byte(teamID), byte(flagState))
 }
 
 //export sub_456140
-func sub_456140(status C.uchar) {
-	setFlagBallHUDStatus456140(byte(status))
+func sub_456140(ballState C.uchar) {
+	setFlagBallHUDStatus_456140(byte(ballState))
 }

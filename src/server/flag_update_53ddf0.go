@@ -34,7 +34,7 @@ func (s *Server) FlagUpdate53DDF0(flag *Object, runtime FlagUpdateRuntime53DDF0)
 		return 0
 	}
 
-	flagIndex := TeamMaterialObjectIndex4ECBD0(flag)
+	flagMaterialIndex := TeamMaterialObjectIndex4ECBD0(flag)
 	teamID := uint8(flag.TeamVal.ID)
 	result := int32(flagUpdateReturnSeconds53DDF0 * s.TickRate())
 	if s.Frame()-update.State <= flagUpdateResetSeconds53DDF0*s.TickRate() {
@@ -46,13 +46,13 @@ func (s *Server) FlagUpdate53DDF0(flag *Object, runtime FlagUpdateRuntime53DDF0)
 	}
 	update.State = 0
 	if runtime.FlagStatus != nil {
-		runtime.FlagStatus(teamID, 0, uint8(flagIndex), 0)
+		runtime.FlagStatus(teamID, TeamFlagAtHome, uint8(flagMaterialIndex), 0)
 	}
 	if runtime.Move != nil {
 		runtime.Move(flag, update.Home)
 	}
 	if runtime.InformHome != nil {
-		result = runtime.InformHome(flagIndex)
+		result = runtime.InformHome(flagMaterialIndex)
 	}
 	return result
 }

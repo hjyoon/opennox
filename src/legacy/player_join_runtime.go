@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"encoding/binary"
 	"math"
 	"unsafe"
 
@@ -69,7 +68,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 		world.NeedPlayerStatus4174F0(player, 256)
 	}
 	GetServer().S().RebuildPlayerFriendListState_4E8110(index)
-	sendIncomingObjectiveStatus4DDF60(world, index)
+	sendJoiningPlayerObjectiveStatus_4DE15F(world, index)
 	sendAllStatusNative4175C0(player)
 	if ServerSettingFlagEnabled_409F40(ServerRuleCamperAlarm) != 0 {
 		world.SendIncomingCampingMarkers4DE270(player)
@@ -96,16 +95,15 @@ func initializeIncomingPlayer4DDF60(player *server.Player, position types.Pointf
 	}
 }
 
-func sendIncomingObjectiveStatus4DDF60(world *server.Server, index int32) {
+// GAME.EXE 004DE15F (PE32 file offset 0xDE15F) sends the current objectives to the joining player.
+func sendJoiningPlayerObjectiveStatus_4DE15F(world *server.Server, recipient int32) {
 	if noxflags.HasGame(noxflags.GameModeFlagBall) {
-		status := (*[4]byte)(GameBallStatusPointer_4E8310())
-		code, state := binary.NativeEndian.Uint16(status[2:]), status[0]
-		sendGameBallStatus(index, state, code)
+		ball := (*server.GameBallStatusRecord)(GameBallStatusPointer_4E8310())
+		sendGameBallStatus_4D95F0(recipient, ball.State, ball.CarrierNetCode)
 	} else if noxflags.HasGame(noxflags.GameModeCTF) {
 		for team := world.Teams.First(); team != nil; team = world.Teams.Next(team) {
-			status := (*[6]byte)(TeamFlagStatusPointer_4E8320(uint8(team.ID())))
-			code, flagIndex, state, id := binary.NativeEndian.Uint16(status[4:]), status[1], status[2], status[0]
-			sendTeamFlagStatus(index, id, state, flagIndex, code)
+			flag := (*server.TeamFlagStatusRecord)(TeamFlagStatusPointer_4E8320(uint8(team.ID())))
+			sendTeamFlagStatus_4D95A0(recipient, flag.TeamID, flag.State, flag.FlagMaterialIndex, flag.CarrierNetCode)
 		}
 	}
 }
@@ -203,16 +201,14 @@ func sendJoiningPlayerTeamRoster_4DF2E0(recipient int32) {
 		}
 	}
 }
-func sendTeamFlagStatus(recipient int32, id, state, flagIndex byte, carrier uint16) int32 {
-	packet := [6]byte{0xd8, state, id, flagIndex}
-	binary.LittleEndian.PutUint16(packet[4:], carrier)
-	return int32(Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:], nil, 1, 1))
+func sendTeamFlagStatus_4D95A0(recipient int32, teamID, flagState, flagMaterialIndex uint8, carrierNetCode uint16) int32 {
+	packet := server.EncodeTeamFlagStatusPacket_4D95A0(teamID, flagState, flagMaterialIndex, carrierNetCode)
+	return int32(QueueImportantPacket_4E5030(int(recipient), packet[:], nil, 1, server.ImportantPacketSequenced))
 }
 
-func sendGameBallStatus(recipient int32, state byte, code uint16) int32 {
-	packet := [4]byte{0xd9, state}
-	binary.LittleEndian.PutUint16(packet[2:], code)
-	return int32(Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:], nil, 1, 1))
+func sendGameBallStatus_4D95F0(recipient int32, ballState uint8, carrierNetCode uint16) int32 {
+	packet := server.EncodeGameBallStatusPacket_4D95F0(ballState, carrierNetCode)
+	return int32(QueueImportantPacket_4E5030(int(recipient), packet[:], nil, 1, server.ImportantPacketSequenced))
 }
 
 // GAME.EXE 00419A70 uses FISTP with round-to-nearest-even. A C integer cast

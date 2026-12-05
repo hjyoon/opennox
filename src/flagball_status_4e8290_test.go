@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestGameBallStatus4E8290StoresInOrderThenBroadcasts(t *testing.T) {
@@ -40,7 +42,7 @@ func TestGameBallStatus4E8290StoresInOrderThenBroadcasts(t *testing.T) {
 }
 
 func TestGameBallStatus4E8290PreservesRecordGapAndFullWidths(t *testing.T) {
-	record := gameBallStatusRecord4E8290{
+	record := server.GameBallStatusRecord{
 		State:          0x12,
 		Reserved:       0x7b,
 		CarrierNetCode: 0x3456,
@@ -71,7 +73,7 @@ func TestGameBallStatus4E8290PreservesRecordGapAndFullWidths(t *testing.T) {
 }
 
 func TestGameBallStatus4E8290ZeroStillBroadcasts(t *testing.T) {
-	record := gameBallStatusRecord4E8290{
+	record := server.GameBallStatusRecord{
 		State:          7,
 		Reserved:       0xa5,
 		CarrierNetCode: 9,

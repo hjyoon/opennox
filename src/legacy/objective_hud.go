@@ -9,12 +9,13 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
 	ctfHUDActiveOffset_6D39FC             = 1045608 // GAME.EXE 0x455AE5 sets the Capture the Flag HUD active.
 	ctfTrackedFlagCountOffset_6D3A10      = 1045628 // GAME.EXE 0x455B02 stores the number of flag indicators.
-	ctfFlagStatusIndexBaseOffset_6D39FF   = 1045611 // GAME.EXE 0x455D8F writes the status using the one-based flag index.
+	ctfFlagStateByTeamIDBaseOffset_6D39FF = 1045611 // GAME.EXE 0x455D8F writes the state using the team ID.
 	ctfFlagStatus1Through4Offset_6D3A00   = 1045612 // GAME.EXE 0x455AC8 clears the first four indicator statuses.
 	ctfFlagStatus5Through8Offset_6D3A04   = 1045616 // GAME.EXE 0x455ACE clears the next four indicator statuses.
 	ctfFlagStatus9Through12Offset_6D3A08  = 1045620 // GAME.EXE 0x455ADA clears four indicator statuses.
@@ -170,7 +171,7 @@ func startFlagBallHUD455F60() int32 {
 	legacyWords.flagBallHUDActive_6D3A1C = 1
 	w.Off = image.Pt(width-w.SizeVal.X/3-91, height-120)
 	w.EndPos = w.SizeVal.Add(w.Off)
-	*memmap.PtrUint8(0x5D4594, flagBallHUDStatusOffset_6D3A20) = 0
+	*memmap.PtrUint8(0x5D4594, flagBallHUDStatusOffset_6D3A20) = server.GameBallAtHome
 	return int32(w.ShowModal())
 }
 
@@ -196,9 +197,9 @@ func drawCTFHUD455CD0(w *gui.Window, d *gui.WindowData) int {
 	index := uint8(int32(w.ID()) - 8811)
 	handle := d.BgImageHnd
 	switch memmap.Uint8(0x5D4594, ctfFlagStatus1Through4Offset_6D3A00+uintptr(index)) {
-	case 1:
+	case server.TeamFlagCarried:
 		handle = d.EnImageHnd
-	case 2:
+	case server.TeamFlagDropped:
 		handle = d.DisImageHnd
 	}
 	drawObjectiveHUDImage(handle, int32(pos.X), int32(pos.Y))
@@ -286,25 +287,26 @@ func LoadCTFHUD_455C30() int { return bool2int(loadCTFHUD455C30()) }
 
 func LoadFlagBallHUD_456070() int { return bool2int(loadFlagBallHUD456070()) }
 
-func setCTFHUDStatus455D80(index, status byte) {
-	if index > 16 {
+// GAME.EXE 00455D80 (PE32 file offset 0x55D80) sets the flag indicator for a team.
+func setCTFHUDStatus_455D80(teamID, flagState byte) {
+	if teamID > 16 {
 		return
 	}
-	*memmap.PtrUint8(0x5D4594, ctfFlagStatusIndexBaseOffset_6D39FF+uintptr(index)) = status
-	child := legacyWindowChildByID(serverWindows.ctfHUD, int32(index)+8810)
+	*memmap.PtrUint8(0x5D4594, ctfFlagStateByTeamIDBaseOffset_6D39FF+uintptr(teamID)) = flagState
+	child := legacyWindowChildByID(serverWindows.ctfHUD, int32(teamID)+8810)
 	if child == nil {
 		return
 	}
 	var key string
-	switch status {
-	case 0:
+	switch flagState {
+	case server.TeamFlagAtHome:
 		key = "FlagHomeTT"
-	case 1:
+	case server.TeamFlagCarried:
 		key = "TheirFlagCarriedTT"
 		if child.Flags.Has(gui.StatusAbove) {
 			key = "YourFlagCarriedTT"
 		}
-	case 2:
+	case server.TeamFlagDropped:
 		key = "FlagAwayTT"
 	default:
 		return
@@ -312,21 +314,22 @@ func setCTFHUDStatus455D80(index, status byte) {
 	setObjectiveHUDTooltip(child, key, clientCTFSource)
 }
 
-func setFlagBallHUDStatus456140(status byte) {
-	*memmap.PtrUint8(0x5D4594, flagBallHUDStatusOffset_6D3A20) = status
+// GAME.EXE 00456140 (PE32 file offset 0x56140) updates the ball indicator.
+func setFlagBallHUDStatus_456140(ballState byte) {
+	*memmap.PtrUint8(0x5D4594, flagBallHUDStatusOffset_6D3A20) = ballState
 	root := serverWindows.flagballHUD
 	if root == nil {
 		return
 	}
 	var imageName, tooltip string
-	switch status {
-	case 0:
+	switch ballState {
+	case server.GameBallAtHome:
 		imageName, tooltip = "BallAtHome", "BallHomeTT"
-	case 1:
+	case server.GameBallAway:
 		imageName, tooltip = "BallAway", "BallAwayTT"
-	case 2:
+	case server.GameBallCarriedByRed:
 		imageName, tooltip = "BallRed", "BallRedTT"
-	case 4:
+	case server.GameBallCarriedByBlue:
 		imageName, tooltip = "BallBlue", "BallBlueTT"
 	default:
 		return

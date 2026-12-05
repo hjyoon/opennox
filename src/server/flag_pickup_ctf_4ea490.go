@@ -146,7 +146,7 @@ func flagPickupCTFSameTeam4EA490[O, U, T, P comparable](
 		hooks.raise(item, 0)
 		hooks.markMinimap(item, flagPickupCTFMinimapFlag4EA490)
 		hooks.storeFlagState(itemUpdate, 0)
-		hooks.flagStatus(itemTeamID, 0, uint8(itemIndex), 0)
+		hooks.flagStatus(itemTeamID, TeamFlagAtHome, uint8(itemIndex), 0)
 		netCode := hooks.loadNetCode(target)
 		hooks.informFlag(flagPickupCTFScoreMessage4EA490, netCode, itemIndex)
 
@@ -175,7 +175,7 @@ func flagPickupCTFReturnHome4EA490[O, U, T, P comparable](
 	hooks.informReturn(netCode)
 	hooks.storeFlagState(sourceUpdate, 0)
 	targetTeamID := hooks.loadTeamID(target)
-	hooks.flagStatus(targetTeamID, 0, uint8(sourceIndex), 0)
+	hooks.flagStatus(targetTeamID, TeamFlagAtHome, uint8(sourceIndex), 0)
 }
 
 func flagPickupCTFEnemyTeam4EA490[O, U, T, P comparable](
@@ -214,6 +214,6 @@ func flagPickupCTFEnemyTeam4EA490[O, U, T, P comparable](
 	hooks.unmarkMinimap(source, flagPickupCTFMinimapFlag4EA490)
 	hooks.storeFlagState(sourceUpdate, 0)
 	carrierNetCode := uint16(hooks.loadNetCode(target))
-	hooks.flagStatus(sourceTeamID, 1, uint8(sourceIndex), carrierNetCode)
+	hooks.flagStatus(sourceTeamID, TeamFlagCarried, uint8(sourceIndex), carrierNetCode)
 	hooks.purgeBuffs(target)
 }

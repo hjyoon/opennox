@@ -134,7 +134,7 @@ func defaultDrop4ED290[O, P, U comparable](hooks defaultDropHooks4ED290[O, P, U]
 		hooks.markMinimapForAll(item, 1)
 		frame := hooks.loadFrame()
 		hooks.storeUpdateFrame(update, frame)
-		hooks.setTeamFlagStatus(teamID, 2, uint8(material), 0)
+		hooks.setTeamFlagStatus(teamID, TeamFlagDropped, uint8(material), 0)
 	}
 
 	if hooks.loadGlyphCache() == 0 {

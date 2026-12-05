@@ -1,9 +1,13 @@
 package opennox
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 func TestGameBallStatusGetter4E8310ReturnsExactPointerWithoutMutation(t *testing.T) {
-	record := gameBallStatusRecord4E8290{
+	record := server.GameBallStatusRecord{
 		State:          0x81,
 		Reserved:       0x7b,
 		CarrierNetCode: 0xbcde,
@@ -25,7 +29,7 @@ func TestGameBallStatusGetter4E8310ReturnsNilWithoutFault(t *testing.T) {
 }
 
 func TestGameBallStatusGetter4E8310AliasesLiveRecord(t *testing.T) {
-	record := gameBallStatusRecord4E8290{Reserved: 0xa5}
+	record := server.GameBallStatusRecord{Reserved: 0xa5}
 	got := gameBallStatusGetter4E8310(&record)
 	record.State = 0xfe
 	record.CarrierNetCode = 0xabcd

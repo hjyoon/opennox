@@ -49,13 +49,13 @@ func sub_4705B0() {
 }
 
 //export sub_4705F0
-func sub_4705F0(action, team C.char, code C.short) C.char {
-	return C.char(clientRankSetFlagCarrier(byte(action), byte(team), int16(code)))
+func sub_4705F0(flagState, flagMaterialIndex C.char, carrierNetCode C.short) C.char {
+	return C.char(updateRankFlagCarrier_4705F0(byte(flagState), byte(flagMaterialIndex), int16(carrierNetCode)))
 }
 
 //export sub_470650
-func sub_470650(action C.char, code C.short) C.char {
-	return C.char(clientRankSetBallCarrier(byte(action), int16(code)))
+func sub_470650(ballState C.char, carrierNetCode C.short) C.char {
+	return C.char(updateRankBallCarrier_470650(byte(ballState), int16(carrierNetCode)))
 }
 
 //export sub_470680

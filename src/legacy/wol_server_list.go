@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 // The packed payload ends at byte 169. The native row slot starts on
@@ -55,6 +56,9 @@ func clearWOLServers(destroy bool) {
 }
 
 func assignWOLSortKey(record *Nox_gui_server_ent_t, mode uint32) {
+	// GAME.EXE 004A0236 and 004A0243 (file offsets 0xA0236 and 0xA0243).
+	const accessSortMask = server.ServerClosed | server.ServerPrivate
+
 	switch mode {
 	case 2:
 		record.SortKey = int32(record.CurrentPlayerCount)
@@ -65,9 +69,9 @@ func assignWOLSortKey(record *Nox_gui_server_ent_t, mode uint32) {
 	case 7:
 		record.SortKey = 1000 - record.PingMilliseconds
 	case 8:
-		record.SortKey = int32(record.AccessFlags & 0x30)
+		record.SortKey = int32(server.ServerFlags(record.AccessFlags) & accessSortMask)
 	case 9:
-		record.SortKey = 48 - int32(record.AccessFlags&0x30)
+		record.SortKey = int32(accessSortMask) - int32(server.ServerFlags(record.AccessFlags)&accessSortMask)
 	}
 }
 

@@ -109,16 +109,25 @@ type Settings struct {
 	AudioThreshold           [4]byte      // PE32 +0x4A. GAME.EXE 0043B695 reads it for audio.
 	JoinPassword             [9]uint16    // PE32 +0x4E. Zero-terminated UTF-16 password read at 0055354E.
 	ReservedBrowserPing      uint32       // PE32 +0x60. Browser ping slot cleared by 00416519.
-	AccessFlags              ServerFlags  // PE32 offset 100. Access and class restrictions checked at 0055379E.
+	AccessFlags              ServerFlags  // PE32 +0x64. GAME.EXE 00454F6B and 0045504E toggle closed and private access.
 	ExperienceLimits         byte         // PE32 +0x65. GAME.EXE 00454CB7 writes the low minimum nibble, and 00454D3E writes the high maximum nibble.
 	DisplayModeAndFlags      ServerFlags2 // PE32 +0x66. Display mode in bits 0–6 and resolution limit in bit 7.
 	CurrentPlayerCount       byte         // PE32 +0x67. WOL advertisement writes it at 0043AB67.
 	MaxPlayerCount           byte         // PE32 +0x68. WOL advertisement writes it at 0043AB5F.
-	RestrictedPingMin        [2]byte      // PE32 offset 105. Little-endian discovery value.
-	RestrictedPingMax        [2]byte      // PE32 offset 107. Little-endian discovery value.
+	RestrictedPingMin        [2]byte      // PE32 +0x69. Little-endian minimum written by 004553A4.
+	RestrictedPingMax        [2]byte      // PE32 +0x6B. Little-endian maximum written by 004553B2.
 	ListenPort               [2]byte      // PE32 +0x6D. Little-endian port written at 0043ABAF.
 	mapRules                 [57]byte     // PE32 +0x6F. Start of the map rules copied at 0043AACA.
 }
+
+var (
+	_ = [1]struct{}{}[0x4e-unsafe.Offsetof(Settings{}.JoinPassword)]
+	_ = [1]struct{}{}[0x64-unsafe.Offsetof(Settings{}.AccessFlags)]
+	_ = [1]struct{}{}[0x66-unsafe.Offsetof(Settings{}.DisplayModeAndFlags)]
+	_ = [1]struct{}{}[0x68-unsafe.Offsetof(Settings{}.MaxPlayerCount)]
+	_ = [1]struct{}{}[0x69-unsafe.Offsetof(Settings{}.RestrictedPingMin)]
+	_ = [1]struct{}{}[0x6b-unsafe.Offsetof(Settings{}.RestrictedPingMax)]
+)
 
 func (d *Settings) Settings2() *Settings2 {
 	return (*Settings2)(unsafe.Pointer(&d.mapRules))

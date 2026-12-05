@@ -93,10 +93,10 @@ func pressServerAccessControl(id uint) {
 	s := serverAccessWindows
 	switch id {
 	case 10102:
-		controls := (*byte)(serverAccessFlagsAddress_416630())
-		*controls ^= 0x10
+		settings := (*server.Settings)(serverSettingsAddress_416640())
+		settings.AccessFlags ^= server.ServerClosed
 		ban := serverOptionChild(s.root, 10206)
-		if *controls&0x10 != 0 {
+		if settings.AccessFlags.Has(server.ServerClosed) {
 			ban.SetEnabled(true)
 		} else {
 			ban.SetEnabled(false)
@@ -105,9 +105,9 @@ func pressServerAccessControl(id uint) {
 			showServerAccessList(s, false, false)
 		}
 	case 10103:
-		controls := (*byte)(serverAccessFlagsAddress_416630())
+		settings := (*server.Settings)(serverSettingsAddress_416640())
 		s.passwordEntry_6D39C8.SetEnabled(s.privateCheckbox_6D39A8.DrawData().StateFlags&4 == 0)
-		*controls ^= 0x20
+		settings.AccessFlags ^= server.ServerPrivate
 	case 10112:
 		text := unsafe.Pointer(accessInputText(s.accessNameEntry_6D39B8))
 		if s.bannedUsers_6D39AC == nil || s.bannedUsers_6D39AC.GetFlags().IsHidden() {
@@ -145,19 +145,19 @@ func pressServerAccessControl(id uint) {
 			*value = byte(uint32(*value&^mask) | uint32(readServerOptionDecimal(text)))
 		}
 	case 10129, 10131:
-		check, edit, offset := s.minPingCheckbox_6D39D4, s.minPingEntry_6D39E4, uintptr(5)
+		settings := (*server.Settings)(serverSettingsAddress_416640())
+		check, edit, limit := s.minPingCheckbox_6D39D4, s.minPingEntry_6D39E4, &settings.RestrictedPingMin
 		if id == 10131 {
-			check, edit, offset = s.maxPingCheckbox_6D39D8, s.maxPingEntry_6D39E8, 7
+			check, edit, limit = s.maxPingCheckbox_6D39D8, s.maxPingEntry_6D39E8, &settings.RestrictedPingMax
 		}
-		value := unsafe.Slice((*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), offset)), 2)
 		if check.DrawData().StateFlags&4 != 0 {
 			edit.SetEnabled(false)
-			binary.LittleEndian.PutUint16(value, 0xffff)
+			binary.LittleEndian.PutUint16(limit[:], noServerAccessPingLimit)
 			return
 		}
 		edit.SetEnabled(true)
 		if text := accessInputText(edit); text != nil && *text != 0 {
-			binary.LittleEndian.PutUint16(value, uint16(readServerOptionDecimal(text)))
+			binary.LittleEndian.PutUint16(limit[:], uint16(readServerOptionDecimal(text)))
 		}
 	case 10191, 10192:
 		disconnectServerAccessSelection(s.connectedUsers_6D39B4, id == 10192)

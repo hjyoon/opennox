@@ -249,9 +249,9 @@ func noxWorldSetSelectedServer(srv discover.Server) error {
 	}
 	switch srv.Access {
 	case lobby.AccessClosed:
-		rec.AccessFlags = 0x10
+		rec.AccessFlags = byte(server.ServerClosed)
 	case lobby.AccessPassword:
-		rec.AccessFlags = 0x20
+		rec.AccessFlags = byte(server.ServerPrivate)
 	}
 	rec.CurrentPlayerCount = noxWorldClampByte(srv.Players.Cur)
 	rec.MaxPlayerCount = noxWorldClampByte(srv.Players.Max)

@@ -322,7 +322,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 			return &noxnet.MsgJoinFailed{}
 		}
 	}
-	if settings.AccessFlags&0x10 != 0 {
+	if settings.AccessFlags.Has(server.ServerClosed) {
 		var found bool
 		for it := firstAllowedUser_4168E0(); it != nil; it = nextAllowedUser_4168F0(it) {
 			if strings.EqualFold(legacy.Nox_server_accessAllowedName_4168E0(it), request.PlayerName) {

@@ -26,33 +26,33 @@ func monsterAnimationIndex533790(update *MonsterUpdateData, mimic, plant, zombie
 	}))
 }
 
-func monsterUpdateNonNPCAnim50A850(update *MonsterUpdateData, animInd int) {
-	if update.AnimationFinished != 0 || update.AnimationTable == nil || animInd < 0 || animInd >= len(update.AnimationTable) {
+func monsterUpdateNonNPCAnim50A850(update *MonsterUpdateData, animationIndex int) {
+	if update.AnimationFinished != 0 || update.AnimationTable == nil || animationIndex < 0 || animationIndex >= len(update.AnimationTable) {
 		return
 	}
-	monsterUpdateAnim50A850(update, &update.AnimationTable[animInd])
+	monsterUpdateAnim50A850(update, &update.AnimationTable[animationIndex])
 }
 
-func monsterUpdateAnim50A850(update *MonsterUpdateData, anim *MonsterAnim) {
-	update.AnimationFrameCount = anim.frames
-	if anim.frames == 0 {
+func monsterUpdateAnim50A850(update *MonsterUpdateData, animation *MonsterAnim) {
+	update.AnimationFrameCount = animation.frameCount
+	if animation.frameCount == 0 {
 		update.AnimationFinished = 1
 		return
 	}
 	update.AnimationFrameTicks++
-	if int(update.AnimationFrameTicks) < int(anim.frameDelay)+1 {
+	if int(update.AnimationFrameTicks) < int(animation.frameDelay)+1 {
 		return
 	}
 	update.AnimationFrameTicks = 0
 	update.AnimationFrame++
-	if update.AnimationFrame < anim.frames {
+	if update.AnimationFrame < animation.frameCount {
 		return
 	}
-	if anim.loop != 0 {
+	if animation.loopFlag != 0 {
 		update.AnimationFrame = 0
 		return
 	}
-	update.AnimationFrame = anim.frames - 1
+	update.AnimationFrame = animation.frameCount - 1
 	update.AnimationFinished = 1
 }
 

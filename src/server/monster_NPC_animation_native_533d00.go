@@ -12,7 +12,7 @@ func MonsterNPCAnimationNative533D00(unit *Object, runtime MonsterNPCAnimationNa
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	if uint32(unit.ObjSubClass)&0x10 != 0 {
 		item := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), int(update.AIStackIndex)*int(unsafe.Sizeof(update.AIStack[0]))))
-		var frames, duration int32
+		var frameCount, frameDelay int32
 		switch item.Action {
 		case 16, 17:
 			var index int32
@@ -21,24 +21,24 @@ func MonsterNPCAnimationNative533D00(unit *Object, runtime MonsterNPCAnimationNa
 			} else {
 				index = int32(uint8(update.UnarmedAttackAnimationWord))
 			}
-			frames, duration = runtime.Frames(index)
+			frameCount, frameDelay = runtime.Frames(index)
 		case 18, 19, 20:
-			frames, duration = runtime.Frames(21)
+			frameCount, frameDelay = runtime.Frames(21)
 		case 30:
-			frames, duration = runtime.Frames(1)
+			frameCount, frameDelay = runtime.Frames(1)
 		case 31:
-			frames, duration = runtime.Frames(2)
+			frameCount, frameDelay = runtime.Frames(2)
 		case 21:
-			frames, duration = runtime.Frames(40)
+			frameCount, frameDelay = runtime.Frames(40)
 		case 23:
 			index := int32(47)
 			if update.WeaponEquipFlags&0x7ff8000 != 0 {
 				index = 30
 			}
-			frames, duration = runtime.Frames(index)
+			frameCount, frameDelay = runtime.Frames(index)
 		}
 		result := runtime.Scratch()
-		*result = MonsterAnim{frames: byte(frames), frameDelay: byte(duration)}
+		*result = MonsterAnim{frameCount: byte(frameCount), frameDelay: byte(frameDelay)}
 		return result
 	}
 	if update.AnimationTable == nil {

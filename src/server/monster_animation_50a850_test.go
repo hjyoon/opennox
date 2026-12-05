@@ -52,7 +52,7 @@ func TestMonsterAnimationIndex533790(t *testing.T) {
 
 func TestMonsterUpdateNonNPCAnim50A850(t *testing.T) {
 	animations := new([16]MonsterAnim)
-	animations[8] = MonsterAnim{frames: 2, frameDelay: 1}
+	animations[8] = MonsterAnim{frameCount: 2, frameDelay: 1}
 	update := &MonsterUpdateData{AnimationTable: animations}
 
 	monsterUpdateNonNPCAnim50A850(update, 8)
@@ -69,7 +69,7 @@ func TestMonsterUpdateNonNPCAnim50A850(t *testing.T) {
 
 func TestMonsterUpdateNonNPCAnim50A850Loops(t *testing.T) {
 	animations := new([16]MonsterAnim)
-	animations[8] = MonsterAnim{frames: 1, loop: 1}
+	animations[8] = MonsterAnim{frameCount: 1, loopFlag: 1}
 	update := &MonsterUpdateData{AnimationTable: animations}
 	monsterUpdateNonNPCAnim50A850(update, 8)
 	if update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 {

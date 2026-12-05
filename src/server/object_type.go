@@ -1221,39 +1221,51 @@ func (t *ObjectType) parseXfer(d *things.ProcFunc) error {
 	return nil
 }
 
+// MonsterAnim is a 16-byte server animation record allocated by GAME.EXE 00535CD0.
 type MonsterAnim struct {
-	sound      uint32  // 0, 0
-	data4      [4]byte // 1, 4
-	field8     byte    // 2, 8
-	frames     byte    // 2, 9
-	frameDelay byte    // PE32 +0x0A. 0050A8BE reads the extra ticks per frame.
-	field11    byte    // 2, 11
-	loop       uint32  // 3, 12
+	soundID             uint32  // PE32 +0x00. 00535DC2 stores the resolved sound ID.
+	auxiliaryText       [4]byte // PE32 +0x04. 00535DEB copies the second string in the animation entry.
+	auxiliaryTextLength byte    // PE32 +0x08. 00535DF4 stores its byte count.
+	frameCount          byte    // PE32 +0x09. 00535E01 stores the count per direction.
+	frameDelay          byte    // PE32 +0x0A. 0050A8BE reads the extra ticks per frame.
+	loopFlagPadding     byte    // PE32 +0x0B. Aligns the loop flag at +0x0C.
+	loopFlag            uint32  // PE32 +0x0C. 00535E68 sets this for Loop and LoopAndFade.
 }
+
+var (
+	_ = [1]struct{}{}[16-unsafe.Sizeof(MonsterAnim{})]
+	_ = [1]struct{}{}[0x00-unsafe.Offsetof(MonsterAnim{}.soundID)]
+	_ = [1]struct{}{}[0x04-unsafe.Offsetof(MonsterAnim{}.auxiliaryText)]
+	_ = [1]struct{}{}[0x08-unsafe.Offsetof(MonsterAnim{}.auxiliaryTextLength)]
+	_ = [1]struct{}{}[0x09-unsafe.Offsetof(MonsterAnim{}.frameCount)]
+	_ = [1]struct{}{}[0x0A-unsafe.Offsetof(MonsterAnim{}.frameDelay)]
+	_ = [1]struct{}{}[0x0B-unsafe.Offsetof(MonsterAnim{}.loopFlagPadding)]
+	_ = [1]struct{}{}[0x0C-unsafe.Offsetof(MonsterAnim{}.loopFlag)]
+)
 
 func (t *ObjectType) parseDraw(d things.Draw) error {
 	switch d := d.(type) {
 	case things.MonsterDraw:
-		ud := t.UpdateDataMonster()
-		if ud == nil {
+		update := t.UpdateDataMonster()
+		if update == nil {
 			return errors.New("no monster update data")
 		}
-		anims, _ := serverNativeMake(t.s != nil && t.s.highAddresses, []MonsterAnim{}, 16)
-		ud.AnimationTable = (*[16]MonsterAnim)(anims)
-		for _, st := range d.Anims {
-			if int(st.Type) >= len(anims) {
+		animationTable, _ := serverNativeMake(t.s != nil && t.s.highAddresses, []MonsterAnim{}, 16)
+		update.AnimationTable = (*[16]MonsterAnim)(animationTable)
+		for _, animation := range d.Anims {
+			if int(animation.Type) >= len(animationTable) {
 				return errors.New("unexpected animation index")
 			}
-			ani := MonsterAnim{
-				sound:      uint32(sound.ByName(st.Sound)),
-				frames:     st.FramesPerDir,
-				frameDelay: st.Field10,
+			record := MonsterAnim{
+				soundID:    uint32(sound.ByName(animation.Sound)),
+				frameCount: animation.FramesPerDir,
+				frameDelay: animation.Field10,
 			}
-			switch st.Kind {
+			switch animation.Kind {
 			case things.AnimationLoop, things.AnimationLoopAndFade:
-				ani.loop = 1
+				record.loopFlag = 1
 			}
-			anims[st.Type] = ani
+			animationTable[animation.Type] = record
 		}
 	case things.PlayerDraw:
 		for name, st := range d.Anims {

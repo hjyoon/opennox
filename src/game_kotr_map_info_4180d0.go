@@ -12,7 +12,7 @@ func (s *Server) MapInfoSetKotr4180D0() int {
 	srv := s.S()
 	ok := srv.MapInfoSetKotr4180D0(
 		uint16(srv.Types.IndByID("Crown")),
-		noxflags.HasGamePlay(noxflags.GameplayFlag4),
+		noxflags.HasGamePlay(noxflags.GameplayUseTeams),
 		server.KOTRMapSetupRuntime4180D0{
 			DelayedDelete: s.DelayedDelete,
 			RespawnRemove: legacy.Nox_xxx_respawnRemove_4EC6A0,

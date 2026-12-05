@@ -292,7 +292,7 @@ func (s *Server) CreateObjectAt(objectRef server.Obj, owner server.Obj, pos type
 	s.Objs.Pending = obj
 	obj.ObjFlags |= object.FlagPending
 	if obj.TeamVal.ID != 0 && (!obj.Class().Has(object.ClassFlag) || memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) >= 0) {
-		if noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+		if noxflags.HasGame(noxflags.GameModeCoop) || noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 			legacy.Nox_xxx_createAtImpl_4191D0(obj.TeamVal.ID, obj.TeamPtr(), 0, int(obj.NetCode), 0)
 		}
 	}

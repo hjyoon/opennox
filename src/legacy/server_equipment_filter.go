@@ -76,7 +76,7 @@ func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
 	ownedServerWindowText(list, 16409, root.ChildByID(1514).C(), 0)
 	*memmap.PtrUint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)) = rows
 	refreshServerObjectFilter453750()
-	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
+	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		enableServerOptionRange(root, 1515, 1533, false)
 	}
 	return serverWindows.objectFilter

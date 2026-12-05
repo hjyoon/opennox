@@ -23,7 +23,7 @@ func (s *Server) MapInfoSetFlags417EC0() bool {
 		return false
 	}
 
-	if !noxflags.HasGame(noxflags.GameFlag16) {
+	if !noxflags.HasGame(noxflags.GameClanLadder) {
 		legacy.TeamAutoAssign4181F0(false)
 	}
 	return true

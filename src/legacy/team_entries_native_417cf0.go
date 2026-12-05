@@ -80,7 +80,7 @@ func enableTeamAutoAssign_418390() int32 {
 	if rt.ActiveTeamCount() == 0 {
 		return 0
 	}
-	rt.SetGameplayFlags(uint32(noxflags.GameplayFlag2))
+	rt.SetGameplayFlags(uint32(noxflags.GameplayAutoAssignTeams))
 	rt.AutoAssignPlayers(0)
 	return 1
 }

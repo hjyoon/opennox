@@ -69,7 +69,7 @@ func showEscapeMultiplayer(menu *gui.Window) {
 	if vote := menu.ChildByID(9009); vote != nil {
 		vote.Show()
 		setEscapeMenuText(vote, "Vote")
-		vote.SetEnabled(!noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && uint8(GetServer().S().Teams.Count()) != 0)
+		vote.SetEnabled(!noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) && uint8(GetServer().S().Teams.Count()) != 0)
 		p := vote.Offs()
 		menu.ChildByID(9004).SetPos(image.Pt(int(int32(p.X)), int(int32(p.Y)+45)))
 	}

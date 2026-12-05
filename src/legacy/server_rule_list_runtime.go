@@ -144,7 +144,7 @@ func drawServerRuleList(win *gui.Window, draw *gui.WindowData) int {
 	}
 	selected := int32(ownedServerWindowEvent(s.list, 16404, 0, 0)) >= 0
 	setRuleListEnabled(s.replace, selected)
-	setRuleListEnabled(s.load, selected && !noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16))
+	setRuleListEnabled(s.load, selected && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder))
 	setRuleListEnabled(s.remove, selected)
 	text := accessInputText(s.name)
 	if focus := GetClient().Cli().GUI.Focused(); focus != nil && focus.ID() == 10171 {

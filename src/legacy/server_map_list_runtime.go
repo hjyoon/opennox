@@ -92,7 +92,7 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	}
 	if unlocked && noxflags.HasGame(noxflags.GameHost) &&
 		(mode&(noxflags.GameModeCTF|noxflags.GameModeElimination) != 0 ||
-			!noxflags.HasGame(serverOptionsIndividualLadder|serverOptionsClanLadder)) {
+			!noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder)) {
 		serverOptionChildren.lessonLimit.SetEnabled(true)
 		serverOptionChildren.timeLimit.SetEnabled(true)
 	}
@@ -100,7 +100,7 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	copyLegacyWide(serverOptionChildren.lessonLimit.DrawData().TextUTF16(), title)
 	updateServerSettingsLabels(alloc.InternCString(settings.MapName()))
 	setServerOptionName(&settings.MapAndServerName[server.SettingsMapNameSize])
-	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(serverOptionsIndividualLadder|serverOptionsClanLadder) {
+	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		serverOptionChildren.mapPanel.SetEnabled(settings.NewGame == 0)
 		serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(settings.NewGame == 0)
 	}

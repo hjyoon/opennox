@@ -344,7 +344,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 			if legacy.CheckMatchEntryEligibility_40AA70(pl) == 0 {
 				s.PlayerGoObserver(pl, false, true)
 			}
-		} else if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+		} else if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 			legacy.AssignPlayerTeam_4DF3C0(pl)
 		}
 	} else if !noxflags.HasGame(noxflags.GameModeCoop) {
@@ -386,7 +386,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 			legacy.SendServerGUISettings_4DD9B0(1, settingsSnapshot, pl.Index())
 		}
 	}
-	if noxflags.HasGame(noxflags.GameFlag15 | noxflags.GameFlag16) {
+	if noxflags.HasGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
 		if (pl.StatusFlags & 1) == 0 {
 			legacy.RememberQuestPlayerIdentity_509C30(pl)
 		}

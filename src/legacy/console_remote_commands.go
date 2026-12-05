@@ -24,7 +24,7 @@ func handleClientConsole(pl *server.Player, action byte, text *uint16) int32 {
 	if pl == nil || pl.PlayerUnit == nil {
 		return 0
 	}
-	if action != 0 && action != 4 && action != 5 && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
+	if action != 0 && action != 4 && action != 5 && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		return 1
 	}
 	switch action {

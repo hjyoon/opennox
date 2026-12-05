@@ -966,8 +966,8 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	legacy.DropCarriedFlags_4EDD70()
 	s.clearPlayerMapReadyStatus_417160()
 	legacy.ResetRosterTeamJoinRequests_4573B0()
-	if noxflags.HasGamePlay(noxflags.GameplayFlag2) && !noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) &&
-		noxflags.HasGamePlay(noxflags.GameplayFlag4) && !noxflags.HasGame(noxflags.GameModeChat) {
+	if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) &&
+		noxflags.HasGamePlay(noxflags.GameplayUseTeams) && !noxflags.HasGame(noxflags.GameModeChat) {
 		legacy.TeamAutoAssign4181F0(true)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && false && !noxflags.HasGame(noxflags.GameModeChat) {
@@ -993,10 +993,10 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 	if false {
 		legacy.PublishUpdatedWOLRules_416690()
 		if noxflags.HasGame(noxflags.GameModeChat) {
-			if noxflags.HasGame(noxflags.GameFlag16) {
+			if noxflags.HasGame(noxflags.GameClanLadder) {
 				s.TeamsRemoveActive(true)
 			}
-			noxflags.UnsetGame(noxflags.GameFlag15 | noxflags.GameFlag16)
+			noxflags.UnsetGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder)
 		} else {
 			legacy.BeginGameStats_426060()
 			legacy.ReportWOLLadderResults_41D6C0()
@@ -1199,7 +1199,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		s.PlayerRespawnStateReset4EF660(playerUnit)
 		spawn := s.nox_xxx_mapFindPlayerStart_4F7AB0(playerUnit)
 		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
-			!noxflags.HasGamePlay(noxflags.GameplayFlag2) && !noxflags.HasGame(noxflags.GameFlag16) {
+			!noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
 			if team := playerUnit.Team(); team != nil && team.ChatSpawnFlag != nil {
 				s.RandomReachablePointAroundInto4ED970(50, &team.ChatSpawnFlag.PosVec, &spawn)
 			}
@@ -1258,7 +1258,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		return errors.New("invalid ball starting position(s)")
 	}
 
-	if noxflags.HasGamePlay(noxflags.GameplayFlag4) || noxflags.HasGame(noxflags.GameFlag16) {
+	if noxflags.HasGamePlay(noxflags.GameplayUseTeams) || noxflags.HasGame(noxflags.GameClanLadder) {
 		s.Teams.ResetScores()
 	}
 	s.Map.Debug.Each([]string{"spring", "SentryGlobe"}, func(key, val string) {
@@ -1346,7 +1346,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	for _, obj := range s.Objs.AllMissiles() {
 		obj.ObjFlags &= 0x7FFFFFFF
 	}
-	if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+	if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 		legacy.AssignUnheldTeamCrowns_4D2160()
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {

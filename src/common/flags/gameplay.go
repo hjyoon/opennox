@@ -5,9 +5,18 @@ var (
 )
 
 const (
-	GameplayFlag1 = GameplayFlag(0x1)
-	GameplayFlag2 = GameplayFlag(0x2)
-	GameplayFlag4 = GameplayFlag(0x4)
+	GameplayTeamDamage      = GameplayFlag(0x1) // Team Damage checkbox toggled at GAME.EXE 00458D3F.
+	GameplayAutoAssignTeams = GameplayFlag(0x2) // Auto-Assign enabled at GAME.EXE 0041839E.
+	GameplayUseTeams        = GameplayFlag(0x4) // Use Teams enabled at 004185B3 and cleared at 00419033.
+)
+
+const (
+	// Deprecated: Use GameplayTeamDamage.
+	GameplayFlag1 = GameplayTeamDamage
+	// Deprecated: Use GameplayAutoAssignTeams.
+	GameplayFlag2 = GameplayAutoAssignTeams
+	// Deprecated: Use GameplayUseTeams.
+	GameplayFlag4 = GameplayUseTeams
 )
 
 type GameplayFlag uint

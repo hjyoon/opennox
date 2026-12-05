@@ -25,7 +25,7 @@ const (
 // host; the caller must not fall back to the ABI32 body after that point.
 type DefaultDamageWorldRuntime4E0B30 struct {
 	Frame               func() uint32
-	GameplayFlag1       func() bool
+	GameplayFlag1       func() bool // Reads the original Team Damage setting.
 	QuestMode           func() bool
 	IsZombie            func(*Object) bool
 	IsEnemy             func(*Object, *Object) bool
@@ -368,8 +368,8 @@ func DefaultDamageWorld4E0B30(
 		return defaultDamageUnsupported4E0B30(runtime, "non-monster unit target", target, source, weapon, damage, typ)
 	}
 
-	gameplay := runtime.GameplayFlag1 != nil && runtime.GameplayFlag1()
-	if !gameplay && source != nil {
+	teamDamage := runtime.GameplayFlag1 != nil && runtime.GameplayFlag1()
+	if !teamDamage && source != nil {
 		owner := source.FindOwnerChainPlayer()
 		if owner != nil && owner.Class().HasAny(object.MaskUnits) {
 			enemy := runtime.IsEnemy != nil && runtime.IsEnemy(target, owner)

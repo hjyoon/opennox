@@ -1,6 +1,7 @@
 package server
 
 import (
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"math"
 
 	"github.com/opennox/libs/object"
@@ -85,7 +86,7 @@ func PlayerHandleKotrDeath54DC40(victim, killer *Object, rt PlayerHandleKotrDeat
 				first := killerUpdate.Player
 				rt.ObserverUpdate(first, second)
 			}
-			if !rt.GameplayFlag(4) && rt.IsCrown(victim) {
+			if !rt.GameplayFlag(uint32(noxflags.GameplayUseTeams)) && rt.IsCrown(victim) {
 				rt.DropCrowns(victim, killer)
 			}
 		}

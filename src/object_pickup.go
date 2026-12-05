@@ -147,7 +147,7 @@ func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 		return
 	}
 
-	if !noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+	if !noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 		if legacy.CountRoundParticipants_40A770() >= legacy.SuddenDeathPlayerThreshold_40AA40() {
 			return
 		}

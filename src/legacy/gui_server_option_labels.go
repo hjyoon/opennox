@@ -9,11 +9,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const (
-	serverOptionsIndividualLadder = noxflags.GameFlag(0x4000)
-	serverOptionsClanLadder       = noxflags.GameFlag(0x8000)
-)
-
 var serverLadderLabelFormat = alloc.InternCString16("%s %s")
 
 func serverOptionsTextBuffer(offset uintptr) *uint16 {
@@ -42,11 +37,11 @@ func putServerOptionsLabel(id uint, text *uint16) int32 {
 func updateServerLadderLabel() int32 {
 	text := serverOptionsTextBuffer(1045700)
 	switch {
-	case noxflags.HasGame(serverOptionsIndividualLadder):
+	case noxflags.HasGame(noxflags.GameIndividualLadder):
 		kind := loadLocalizedString("Servopts.wnd:Individual", serverOptionsStringsFile)
 		ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
 		formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
-	case noxflags.HasGame(serverOptionsClanLadder):
+	case noxflags.HasGame(noxflags.GameClanLadder):
 		kind := loadLocalizedString("Servopts.wnd:Clan", serverOptionsStringsFile)
 		ladder := loadLocalizedString("Servopts.wnd:Ladder", serverOptionsStringsFile)
 		formatServerOptionLabel(text, serverLadderLabelFormat, formatValue{text: unsafe.Pointer(ladder)}, formatValue{text: unsafe.Pointer(kind)})
@@ -83,7 +78,7 @@ func updateServerTeamCountLabel_459CD0() int32 {
 		return 0
 	}
 	var count uint8
-	if PrivateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(serverOptionsClanLadder) {
+	if PrivateChatTeamsEnabled_40A740() != 0 || noxflags.HasGame(noxflags.GameClanLadder) {
 		count = uint8(RegisteredTeamCount_417DE0())
 	} else {
 		count = uint8(GetServer().S().Teams.Count())

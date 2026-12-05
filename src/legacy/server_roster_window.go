@@ -91,7 +91,7 @@ func updateServerRosterButtons(teams *gui.Window) {
 	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	selected := int32(ownedServerWindowEvent(teams, 16404, 0, 0))
 	remove, rename := serverWindows.removeTeam, serverWindows.renameTeam
-	if selected < 0 || noxflags.HasGame(serverOptionsClanLadder) || settings == nil || int16(settings.GameFlags) < 0 {
+	if selected < 0 || noxflags.HasGame(noxflags.GameClanLadder) || settings == nil || int16(settings.GameFlags) < 0 {
 		remove.SetEnabled(false)
 		rename.SetEnabled(false)
 	} else {

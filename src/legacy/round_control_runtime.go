@@ -93,7 +93,7 @@ func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {
 }
 
 func Nox_xxx_countObserverPlayers_425BF0() int {
-	if !noxflags.HasGame(noxflags.GameFlag16) {
+	if !noxflags.HasGame(noxflags.GameClanLadder) {
 		return 0
 	}
 	players := &GetServer().S().Players

@@ -17,7 +17,7 @@ type preAttackEffectsRuntime538290 struct {
 // buff gates, then invokes only the two enchantment slots' pre-hit callbacks.
 func (s *Server) PlayerPreAttackEffects538290(target, owner, item *Object, context unsafe.Pointer) int32 {
 	return playerPreAttackEffects538290(target, owner, item, context, preAttackEffectsRuntime538290{
-		gameplay: func() bool { return noxflags.HasGamePlay(noxflags.GameplayFlag1) },
+		gameplay: func() bool { return noxflags.HasGamePlay(noxflags.GameplayTeamDamage) },
 		enemy:    s.IsEnemyTo,
 		buff:     func(unit *Object, buff int32) int32 { return unit.UnitBuffTest4FF350(buff) },
 		invoke:   CallModifierAttackEffect,

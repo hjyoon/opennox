@@ -249,7 +249,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 					if legacy.EliminationGraceElapsed_40AA00() == 0 {
 						break
 					}
-					if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+					if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 						if s.Teams.Count() >= legacy.SuddenDeathPlayerThreshold_40AA40() {
 							break
 						}
@@ -278,7 +278,7 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		legacy.Nox_xxx_netReportAllLatency_4D3050()
 		*memmap.PtrUint64(0x5D4594, 1548692) = ticks
 	}
-	if noxflags.HasGame(noxflags.GameModeChat) && legacy.PrivateChatTeamsEnabled_40A740() == 0 && s.Teams.Count() != 0 && !noxflags.HasGamePlay(noxflags.GameplayFlag2) {
+	if noxflags.HasGame(noxflags.GameModeChat) && legacy.PrivateChatTeamsEnabled_40A740() == 0 && s.Teams.Count() != 0 && !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 		legacy.AssignPlayersToNearestChatTeam_4183C0()
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
@@ -1082,7 +1082,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 		noxflags.SetGame(noxflags.GameModeChat)
 		if s.Teams.Count() != 0 {
 			legacy.Nox_xxx_teamAssignFlags_418640()
-			if !noxflags.HasGamePlay(noxflags.GameplayFlag2) && !noxflags.HasGame(noxflags.GameFlag16) {
+			if !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
 				legacy.Nox_xxx_toggleAllTeamFlags_418690(1)
 			}
 		}

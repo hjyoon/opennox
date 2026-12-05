@@ -317,9 +317,9 @@ func noxWorldServerInfoLines(row noxWorldServerRow, online bool, localize func(s
 	}
 	field("Map", mapName)
 	lines = append(lines, gap)
-	if flags&(noxflags.GameFlag15|noxflags.GameFlag16) != 0 {
+	if flags&(noxflags.GameIndividualLadder|noxflags.GameClanLadder) != 0 {
 		kind := "Clan"
-		if flags.Has(noxflags.GameFlag15) {
+		if flags.Has(noxflags.GameIndividualLadder) {
 			kind = "Individual"
 		}
 		lines = append(lines, noxWorldInfoLine{localize(kind), 6}, noxWorldInfoLine{localize("Ladder"), 6})

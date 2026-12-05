@@ -90,7 +90,7 @@ func defaultDamageCallNative4E0B30(target, source, weapon *server.Object, damage
 func defaultDamageWorldRuntime4E0B30(s *server.Server) server.DefaultDamageWorldRuntime4E0B30 {
 	return server.DefaultDamageWorldRuntime4E0B30{
 		Frame:         s.Frame,
-		GameplayFlag1: func() bool { return noxflags.HasGamePlay(noxflags.GameplayFlag1) },
+		GameplayFlag1: func() bool { return noxflags.HasGamePlay(noxflags.GameplayTeamDamage) },
 		QuestMode:     func() bool { return noxflags.HasGame(noxflags.GameModeQuest) },
 		IsZombie:      s.IsZombie,
 		IsEnemy:       s.IsEnemyTo,
@@ -216,7 +216,7 @@ func playerDamageRuntime4E17B0(s *server.Server) server.PlayerDamageRuntime4E17B
 		Melee:            playerDamageMeleeRuntime4E17B0(s),
 		Frame:            s.Frame,
 		CoopMode:         func() bool { return noxflags.HasGame(noxflags.GameModeCoop) },
-		GameplayFlag1:    func() bool { return noxflags.HasGamePlay(noxflags.GameplayFlag1) },
+		GameplayFlag1:    func() bool { return noxflags.HasGamePlay(noxflags.GameplayTeamDamage) },
 		QuestMode:        func() bool { return noxflags.HasGame(noxflags.GameModeQuest) },
 		QuestDamageScale: func() float32 { return float32(questParameterFloat(questDamageScale)) },
 		GodMode:          func() bool { return noxflags.HasEngine(noxflags.EngineGodMode) },

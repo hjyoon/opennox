@@ -281,7 +281,7 @@ func canCollide54E730(first, second *server.Object) bool {
 
 func canCollideExcludedTeam54E6F0(first, second *server.Object) bool {
 	return canCollide54E730(second, first) &&
-		(!server.UnitsHaveSameTeam4EC520(first, second) || noxflags.HasGamePlay(1))
+		(!server.UnitsHaveSameTeam4EC520(first, second) || noxflags.HasGamePlay(noxflags.GameplayTeamDamage))
 }
 
 func forgetMonsterTarget(monster, target *server.Object) bool {

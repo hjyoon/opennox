@@ -29,7 +29,7 @@ type PlayerDamageRuntime4E17B0 struct {
 	Melee                   PlayerDamageMeleeRuntime4E17B0
 	Frame                   func() uint32
 	CoopMode                func() bool
-	GameplayFlag1           func() bool
+	GameplayFlag1           func() bool // Reads the original Team Damage setting.
 	QuestMode               func() bool
 	QuestDamageScale        func() float32
 	GodMode                 func() bool

@@ -246,7 +246,7 @@ func submitArenaKickVote5068E0(voteType int32, voterUnit *server.Object, targetN
 		return 0
 	}
 	target := targetPlayer.PlayerUnit
-	teamMode := noxflags.HasGamePlay(noxflags.GameplayFlag4)
+	teamMode := noxflags.HasGamePlay(noxflags.GameplayUseTeams)
 	if teamMode && !game4VoteTeam(voterUnit).SameAs(game4VoteTeam(target)) {
 		return 0
 	}

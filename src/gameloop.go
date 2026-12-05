@@ -635,7 +635,7 @@ func mainloopReset() error {
 		log.Println("mainloopReset")
 	}
 	noxflags.UnsetGame(noxflags.GameFlag29)
-	noxflags.UnsetGame(noxflags.GameModeMask | noxflags.GameFlag15 | noxflags.GameFlag16)
+	noxflags.UnsetGame(noxflags.GameModeMask | noxflags.GameIndividualLadder | noxflags.GameClanLadder)
 	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
 	serviceAudioDuringBlockingWork_43F140(300)
 	legacy.QueueMusicStop_43D990()

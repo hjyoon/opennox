@@ -57,11 +57,11 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 	unit := world.ObjectFromNetCode4ECCB0(code)
 	player := lookupPlayerByNetCode417040(code)
 	if player != nil {
-		if noxflags.HasGame(noxflags.GameFlag16) {
+		if noxflags.HasGame(noxflags.GameClanLadder) {
 			updateStatsPlayerByte(player, 1, 600152)
 		}
 		if unit != nil && unit.Class().Has(object.ClassPlayer) {
-			if flags == 1 && !noxflags.HasGamePlay(noxflags.GameplayFlag2) && noxflags.HasGame(noxflags.GameModeChat) {
+			if flags == 1 && !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && noxflags.HasGame(noxflags.GameModeChat) {
 				if flag := team.ChatSpawnFlag; flag != nil {
 					var position types.Pointf
 					world.RandomReachablePointAroundInto4ED970(50, &flag.PosVec, &position)

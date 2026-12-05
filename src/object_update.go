@@ -820,7 +820,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 				continue
 			}
 		}
-		if legacy.InternetGameFlag_85B7B0() != 0 && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) && legacy.AllowsQuestPlayerIdentity_509CF0(observer.WOLLoginName(), observer.PlayerClass(), observer.PrivateTeamID) == 0 {
+		if legacy.InternetGameFlag_85B7B0() != 0 && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) && legacy.AllowsQuestPlayerIdentity_509CF0(observer.WOLLoginName(), observer.PlayerClass(), observer.PrivateTeamID) == 0 {
 			s.NetInformTextMsg(observer.PlayerIndex(), 17, 0)
 			control.Active = false
 			continue
@@ -858,7 +858,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 		} else if playerObserverMustLeaveForGameState_4E62F0(
 			observer,
 			func() bool { return legacy.PrivateChatTeamsEnabled_40A740() != 0 },
-			func() bool { return noxflags.HasGame(noxflags.GameFlag16) },
+			func() bool { return noxflags.HasGame(noxflags.GameClanLadder) },
 			func() bool { return legacy.HasMatchOpponents_40A8A0() != 0 },
 			func(observer *server.Player) bool { return legacy.CheckMatchEntryEligibility_40AA70(observer) != 0 },
 		) {

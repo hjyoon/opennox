@@ -41,8 +41,6 @@ const (
 	GameModeCoop        = GameFlag(0x800)      // 2048
 	GameModeQuest       = GameFlag(0x1000)     // 4096
 	GameOnline          = GameFlag(0x2000)     // 8192
-	GameFlag15          = GameFlag(0x4000)     // 16384
-	GameFlag16          = GameFlag(0x8000)     // 32768
 	GameNotQuest        = GameFlag(0x10000)    // 65536
 	GameFlag18          = GameFlag(0x20000)    // 131072
 	GamePause           = GameFlag(0x40000)    // 262144
@@ -66,6 +64,8 @@ const (
 )
 
 const (
+	GameIndividualLadder   = GameFlag(0x4000)   // GAME.EXE 00458010 selects the Individual ladder label.
+	GameClanLadder         = GameFlag(0x8000)   // GAME.EXE 00458069 selects the Clan ladder label.
 	GameMapDownloadPending = GameFlag(0x100000) // GAME.EXE 0043E0CA sets it when opening map download.
 	GameMapChangePending   = GameFlag(0x800000) // GAME.EXE 00491A63 sets it on receipt of MSG_USE_MAP.
 )
@@ -73,6 +73,10 @@ const (
 const (
 	// Deprecated: Use GameRoundEnded.
 	GameFlag4 = GameRoundEnded
+	// Deprecated: Use GameIndividualLadder.
+	GameFlag15 = GameIndividualLadder
+	// Deprecated: Use GameClanLadder.
+	GameFlag16 = GameClanLadder
 	// Deprecated: Use GameMapDownloadPending.
 	GameFlag21 = GameMapDownloadPending
 	// Deprecated: Use GameMapChangePending.
@@ -205,9 +209,9 @@ func (f GameFlag) GoString() string {
 		return pkg + ".GameModeQuest"
 	case GameOnline:
 		return pkg + ".GameOnline"
-	case GameFlag15:
+	case GameIndividualLadder:
 		return pkg + ".GameFlag15"
-	case GameFlag16:
+	case GameClanLadder:
 		return pkg + ".GameFlag16"
 	case GameNotQuest:
 		return pkg + ".GameNotQuest"
@@ -278,9 +282,9 @@ func (f GameFlag) String() string {
 		return "Quest"
 	case GameOnline:
 		return "Online"
-	case GameFlag15:
+	case GameIndividualLadder:
 		return "Flag15"
-	case GameFlag16:
+	case GameClanLadder:
 		return "Flag16"
 	case GameNotQuest:
 		return "NotQuest"

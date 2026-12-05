@@ -20,7 +20,7 @@ var worldPlayerDefaults40A830 = worldPlayerRuntime40A830{
 	TeamNext:          func(p *server.Team) *server.Team { return GetServer().S().Teams.Next(p) },
 	TeamContains:      func(p *server.ObjectTeam, id server.TeamID) bool { return GetServer().S().Teams.ContainsObject(p, id) },
 	EngineNoRendering: func() bool { return noxflags.HasEngine(noxflags.EngineNoRendering) },
-	GameplayTeams:     func() bool { return noxflags.HasGamePlay(noxflags.GameplayFlag(4)) },
+	GameplayTeams:     func() bool { return noxflags.HasGamePlay(noxflags.GameplayUseTeams) },
 	GameFlag: func(mask uint32) uint32 {
 		if noxflags.HasGame(noxflags.GameFlag(mask)) {
 			return 1

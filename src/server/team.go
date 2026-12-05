@@ -495,9 +495,9 @@ func (s *serverTeams) ResetScores() {
 
 func (s *Server) TeamsReset() {
 	s.Teams.Reset()
-	noxflags.SetGamePlay(noxflags.GameplayFlag2)
-	noxflags.UnsetGamePlay(noxflags.GameplayFlag1)
-	noxflags.UnsetGamePlay(noxflags.GameplayFlag4)
+	noxflags.SetGamePlay(noxflags.GameplayAutoAssignTeams)
+	noxflags.UnsetGamePlay(noxflags.GameplayTeamDamage)
+	noxflags.UnsetGamePlay(noxflags.GameplayUseTeams)
 }
 
 func (s *Server) TeamChangeLessons(tm *Team, val int) { // nox_xxx_netChangeTeamID_419090

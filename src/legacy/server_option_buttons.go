@@ -41,7 +41,7 @@ func pressServerOptionButton(button *gui.Window) {
 		fillServerOptionModeList()
 	case 10122:
 		enable := button.DrawData().StateFlags&4 != 0
-		if !noxflags.HasGame(serverOptionsIndividualLadder | serverOptionsClanLadder) {
+		if !noxflags.HasGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
 			serverOptionChildren.mapPanel.SetEnabled(enable)
 			serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(enable)
 		}
@@ -71,13 +71,13 @@ func pressServerOptionButton(button *gui.Window) {
 		selectServerOptionTab_4593B0(0)
 	case 10330:
 		panel := serverOptionChildren.teamSettingsPanel_6D3D80
-		if noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+		if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 			Nox_xxx_toggleAllTeamFlags_418690(0)
 			GetServer().TeamsRemoveActive(true)
 			enableServerOptionRange(panel, 10331, 10333, false)
 		} else {
 			Nox_xxx_wndGuiTeamCreate_4185B0()
-			if noxflags.HasGamePlay(noxflags.GameplayFlag2) {
+			if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 				TeamAutoAssign4181F0(false)
 			} else {
 				Nox_xxx_toggleAllTeamFlags_418690(1)
@@ -85,8 +85,8 @@ func pressServerOptionButton(button *gui.Window) {
 			enableServerOptionRange(panel, 10331, 10333, true)
 		}
 	case 10331:
-		if noxflags.HasGamePlay(noxflags.GameplayFlag2) {
-			noxflags.UnsetGamePlay(noxflags.GameplayFlag2)
+		if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
+			noxflags.UnsetGamePlay(noxflags.GameplayAutoAssignTeams)
 			Nox_xxx_toggleAllTeamFlags_418690(1)
 		} else {
 			Nox_xxx_toggleAllTeamFlags_418690(0)
@@ -95,10 +95,10 @@ func pressServerOptionButton(button *gui.Window) {
 	case 10332:
 		TeamAutoAssign4181F0(true)
 	case 10333:
-		if noxflags.HasGamePlay(noxflags.GameplayFlag1) {
-			noxflags.UnsetGamePlay(noxflags.GameplayFlag1)
+		if noxflags.HasGamePlay(noxflags.GameplayTeamDamage) {
+			noxflags.UnsetGamePlay(noxflags.GameplayTeamDamage)
 		} else {
-			noxflags.SetGamePlay(noxflags.GameplayFlag1)
+			noxflags.SetGamePlay(noxflags.GameplayTeamDamage)
 		}
 	}
 }

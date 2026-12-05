@@ -36,7 +36,7 @@ func assignTeamFlags(world *server.Server, rename bool) {
 
 func Nox_xxx_wndGuiTeamCreate_4185B0() {
 	world := GetServer().S()
-	noxflags.SetGamePlay(noxflags.GameplayFlag4)
+	noxflags.SetGamePlay(noxflags.GameplayUseTeams)
 	world.Teams.Create(0)
 	world.Teams.Create(0)
 	assignTeamFlags(world, true)
@@ -86,7 +86,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 	unit := player.PlayerUnit
 	world := GetServer().S()
 	settings := serverSettingsAddress_416640()
-	if privateChatTeamsEnabled_40A740() == 0 && !noxflags.HasGame(noxflags.GameFlag16) {
+	if privateChatTeamsEnabled_40A740() == 0 && !noxflags.HasGame(noxflags.GameClanLadder) {
 		if world.Teams.Count() != 0 {
 			if team := teamWithFewestPlayers4189D0(); team != nil && !unit.TeamVal.Has() {
 				Nox_xxx_createAtImpl_4191D0(team.ID(), &unit.TeamVal, 1, int(unit.NetCode), 1)
@@ -103,7 +103,7 @@ func AssignPlayerTeam_4DF3C0(player *server.Player) {
 		maximum := *(*byte)(unsafe.Add(settings, 52))
 		objective := noxflags.GameModeCTF | noxflags.GameModeFlagBall
 		if noxflags.HasGame(objective) ||
-			noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+			noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 			maximum = min(maximum, 2)
 		}
 		if registeredTeamCount_417DE0() >= maximum ||

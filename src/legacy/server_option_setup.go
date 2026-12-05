@@ -53,13 +53,13 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 			data.GameFlags = mode | (data.GameFlags & 0xe80f)
 			if privateChatTeamsEnabled_40A740() != 0 {
 				pane.SetEnabled(false)
-			} else if noxflags.HasGamePlay(4) {
+			} else if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 				serverOptionChild(pane, 10330).DrawData().StateFlags |= 4
 			} else {
 				enableServerOptionRange(pane, 10331, 10333, false)
 			}
 		} else {
-			if noxflags.HasGamePlay(4) {
+			if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 				enableServerOptionRange(pane, 10330, 10331, false)
 			} else {
 				enableServerOptionRange(pane, 10330, 10333, false)
@@ -81,10 +81,10 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		updateServerOptionMapList(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		applyServerOptionLimits(data)
 	}
-	if noxflags.HasGamePlay(2) {
+	if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 		serverOptionChild(pane, 10331).DrawData().StateFlags |= 4
 	}
-	if noxflags.HasGamePlay(1) {
+	if noxflags.HasGamePlay(noxflags.GameplayTeamDamage) {
 		serverOptionChild(pane, 10333).DrawData().StateFlags |= 4
 	}
 	title := serverOptionModeTitle(noxflags.GameFlag(data.GameFlags))

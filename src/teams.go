@@ -31,7 +31,7 @@ func (s *Server) createCoopTeam() {
 		text := s.Strings().GetStringInFile("COOP", "C:\\NoxPost\\src\\common\\System\\team.c")
 		t.SetNameAndMode_418800(text, 0)
 	}
-	noxflags.UnsetGamePlay(noxflags.GameplayFlag1)
+	noxflags.UnsetGamePlay(noxflags.GameplayTeamDamage)
 }
 
 func (s *Server) TeamRemove(t *server.Team, netUpd bool) {
@@ -59,7 +59,7 @@ func (s *Server) TeamRemove(t *server.Team, netUpd bool) {
 }
 
 func (s *Server) TeamsRemoveActive(notifyReset bool) int {
-	noxflags.UnsetGamePlay(noxflags.GameplayFlag4)
+	noxflags.UnsetGamePlay(noxflags.GameplayUseTeams)
 	for i := 1; i < len(s.Teams.Arr); i++ {
 		t := &s.Teams.Arr[i]
 		if t.Active() {

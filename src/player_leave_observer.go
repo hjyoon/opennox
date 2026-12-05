@@ -43,13 +43,13 @@ func playerLeaveObserver_4E6AA0(pl *server.Player, h playerLeaveObserverHooks_4E
 	unit.ObjFlags = flags &^ object.FlagNoCollide
 	h.markUpdate(pl.PlayerUnit)
 
-	if h.gameFlag(noxflags.GameModeKOTR) && h.gameplayFlag(noxflags.GameplayFlag4) {
+	if h.gameFlag(noxflags.GameModeKOTR) && h.gameplayFlag(noxflags.GameplayUseTeams) {
 		flag := h.teamFlag(pl.PlayerUnit)
 		if flag != nil && flag.InvHolder == nil {
 			h.pickupTeamFlag(pl.PlayerUnit, flag)
 		}
 	}
-	if h.gameFlag(noxflags.GameFlag15|noxflags.GameFlag16) && h.questListed(pl) == 0 {
+	if h.gameFlag(noxflags.GameIndividualLadder|noxflags.GameClanLadder) && h.questListed(pl) == 0 {
 		h.rememberQuest(pl)
 	}
 	if h.gameFlag(noxflags.GameModeQuest) {

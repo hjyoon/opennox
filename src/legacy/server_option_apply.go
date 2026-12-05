@@ -41,7 +41,7 @@ func finishServerOptionApply_459150() int8 {
 			team.SetDefaultIndex(which)
 			sendTeamDescriptor_4184D0(team)
 		}
-		noxflags.SetGamePlay(noxflags.GameplayFlag4)
+		noxflags.SetGamePlay(noxflags.GameplayUseTeams)
 	}
 	result := int8(draft.NewGame)
 	current := draft.MapName()
@@ -61,7 +61,7 @@ func finishServerOptionApply_459150() int8 {
 		GetServer().SetGameModeTimeLimit_40A040(int(int16(mode)), int(settings.TimeLimitMinutes))
 	}
 	if noxflags.HasGame(noxflags.GameModeChat) {
-		const optionFlags = noxflags.GameFlag15 | noxflags.GameFlag16
+		const optionFlags = noxflags.GameIndividualLadder | noxflags.GameClanLadder
 		noxflags.UnsetGame(optionFlags)
 		noxflags.SetGame(noxflags.GameFlag(mode) & optionFlags)
 	}
@@ -105,7 +105,7 @@ func applyServerOptionsFromWindow() {
 				return
 			}
 			tooManyTeams = count > 2
-		} else if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+		} else if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 			tooManyTeams = count > 2
 		}
 		if tooManyTeams {

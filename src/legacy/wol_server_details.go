@@ -134,9 +134,9 @@ func populateWOLServerDetails(record *Nox_gui_server_ent_t) {
 	wolInfoAppend(wolDetailsString("Map"), 14)
 	wolInfoAppend(wolCopyBytesToWide(buffer[:], record.MapName()), -1)
 	wolInfoSeparator(89636)
-	if flags := record.Flags(); flags&(noxflags.GameFlag15|noxflags.GameFlag16) != 0 {
+	if flags := record.Flags(); flags&(noxflags.GameIndividualLadder|noxflags.GameClanLadder) != 0 {
 		id := "Clan"
-		if flags.Has(noxflags.GameFlag15) {
+		if flags.Has(noxflags.GameIndividualLadder) {
 			id = "Individual"
 		}
 		wolInfoAppend(wolDetailsString(id), 6)

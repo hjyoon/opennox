@@ -60,7 +60,7 @@ func nox_xxx_unused_418840() C.int {
 			EnterObserverMode_4E6860(player, 0, 0)
 		}
 	}
-	noxflags.SetGamePlay(noxflags.GameplayFlag4)
+	noxflags.SetGamePlay(noxflags.GameplayUseTeams)
 	// GAME.EXE leaves the argument of 417D50 in EAX at return.
-	return C.int(noxflags.GameplayFlag4)
+	return C.int(noxflags.GameplayUseTeams)
 }

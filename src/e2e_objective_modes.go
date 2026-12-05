@@ -44,7 +44,7 @@ func (sc *e2eScenario) CreateObjectiveTeams(name string) {
 func (sc *e2eScenario) ResetObjectiveTeams(name string) {
 	sc.add(0, name, func() {
 		noxServer.TeamsRemoveActive(true)
-		if noxServer.Teams.Count() != 0 || noxflags.HasGamePlay(noxflags.GameplayFlag4) {
+		if noxServer.Teams.Count() != 0 || noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
 			e2eError(fmt.Errorf("objective teams were not removed"))
 			return
 		}
@@ -55,8 +55,8 @@ func (sc *e2eScenario) ResetObjectiveTeams(name string) {
 
 func (sc *e2eScenario) AssertManualChatSpawn(name string) {
 	sc.add(0, name, func() {
-		if !noxflags.HasGame(noxflags.GameModeChat) || !noxflags.HasGamePlay(noxflags.GameplayFlag4) ||
-			noxflags.HasGamePlay(noxflags.GameplayFlag2) {
+		if !noxflags.HasGame(noxflags.GameModeChat) || !noxflags.HasGamePlay(noxflags.GameplayUseTeams) ||
+			noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 			e2eError(fmt.Errorf("map must be in Chat mode with manual teams"))
 			return
 		}

@@ -79,7 +79,7 @@ func startShutdown_446190() {
 		serverQuitPendingAcks_69DF2C = 0
 		quitStartFrame_69DF3C = noxServer.Frame()
 		if noxflags.HasGame(noxflags.GameHost) {
-			if false && noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
+			if false && noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 				setLegacyInputSlotFrame_416150(15, 0)
 			}
 			legacy.ClearQuestPlayerIdentities_509CB0()

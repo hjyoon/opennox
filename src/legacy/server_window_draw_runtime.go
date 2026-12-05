@@ -49,7 +49,7 @@ func drawServerRoster_456640(win *gui.Window, draw *gui.WindowData) int {
 		return 0
 	}
 	drawServerTabBackground(win, draw, true)
-	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameFlag16) && privateChatTeamsEnabled_40A740() == 0 {
+	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameClanLadder) && privateChatTeamsEnabled_40A740() == 0 {
 		teams, assign := root.ChildByID(10502), root.ChildByID(10503)
 		if teams == nil || assign == nil {
 			return 1

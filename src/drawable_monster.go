@@ -103,7 +103,7 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 	c.DrawObjectName(vp, dr, tm, "")
 	c.DrawEnchantsTop(vp, dr)
 	c.DrawMonsterHP(vp, dr)
-	if !noxflags.HasGamePlay(noxflags.GameplayFlag4) && (c.ClientPlayerUnit() == nil || !c.ClientPlayerUnit().TeamPtr().Has()) {
+	if !noxflags.HasGamePlay(noxflags.GameplayUseTeams) && (c.ClientPlayerUnit() == nil || !c.ClientPlayerUnit().TeamPtr().Has()) {
 		c.r.Data().SetAlphaEnabled(false)
 		return res
 	}

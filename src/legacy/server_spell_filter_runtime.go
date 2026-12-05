@@ -62,7 +62,7 @@ func openServerSpellFilter(parent *gui.Window) *gui.Window {
 	ownedServerWindowText(classes, 16409, down.C(), 0)
 	gameSettingsSpellMask454040(memmap.PtrUint32(0x5D4594, serverSpellFilterMaskOffset_6D3984))
 	refreshServerSpellFilter454120()
-	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameFlag15|noxflags.GameFlag16) {
+	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		enableServerOptionRange(root, 1115, 1133, false)
 	}
 	return serverWindows.spellFilter

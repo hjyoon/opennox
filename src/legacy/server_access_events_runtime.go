@@ -76,16 +76,16 @@ func hideServerOptionRange(root *gui.Window, first, last uint, hidden bool) {
 	}
 }
 
-func showServerAccessList(s *serverAccessWindowState, allowed bool, setActive bool) {
+func showServerAccessList(s *serverAccessWindowState, allowed bool) {
 	s.allowedUsers_6D39B0.SetHidden(!allowed)
 	hideServerOptionRange(s.root, 10188, 10190, !allowed)
 	s.bannedUsers_6D39AC.SetHidden(allowed)
 	hideServerOptionRange(s.root, 10185, 10187, allowed)
-	if setActive {
-		s.selectedAccessList_6D39F0 = s.bannedUsers_6D39AC
-		if allowed {
-			s.selectedAccessList_6D39F0 = s.allowedUsers_6D39B0
-		}
+	setOptionRadio(serverOptionChild(s.root, 10206), allowed)
+	setOptionRadio(serverOptionChild(s.root, 10207), !allowed)
+	s.selectedAccessList_6D39F0 = s.bannedUsers_6D39AC
+	if allowed {
+		s.selectedAccessList_6D39F0 = s.allowedUsers_6D39B0
 	}
 }
 
@@ -95,36 +95,43 @@ func pressServerAccessControl(id uint) {
 	case 10102:
 		settings := (*server.Settings)(serverSettingsAddress_416640())
 		settings.AccessFlags ^= server.ServerClosed
-		ban := serverOptionChild(s.root, 10206)
-		if settings.AccessFlags.Has(server.ServerClosed) {
-			ban.SetEnabled(true)
-		} else {
-			ban.SetEnabled(false)
-			setOptionRadio(ban, false)
-			setOptionRadio(serverOptionChild(s.root, 10207), true)
-			showServerAccessList(s, false, false)
+		closed := settings.AccessFlags.Has(server.ServerClosed)
+		serverOptionChild(s.root, 10206).SetEnabled(closed)
+		if !closed {
+			showServerAccessList(s, false)
 		}
 	case 10103:
 		settings := (*server.Settings)(serverSettingsAddress_416640())
 		s.passwordEntry_6D39C8.SetEnabled(s.privateCheckbox_6D39A8.DrawData().StateFlags&4 == 0)
 		settings.AccessFlags ^= server.ServerPrivate
 	case 10112:
-		text := unsafe.Pointer(accessInputText(s.accessNameEntry_6D39B8))
-		if s.bannedUsers_6D39AC == nil || s.bannedUsers_6D39AC.GetFlags().IsHidden() {
-			addAllowedUser_4168A0(text)
-		} else {
-			addServerBan_416770(0, text, nil)
+		name := accessInputText(s.accessNameEntry_6D39B8)
+		list := s.selectedAccessList_6D39F0
+		if name == nil || *name == 0 || list == nil {
+			return
+		}
+		switch list {
+		case s.allowedUsers_6D39B0:
+			addAllowedUser_4168A0(unsafe.Pointer(name))
+		case s.bannedUsers_6D39AC:
+			addServerBan_416770(0, unsafe.Pointer(name), nil)
 		}
 		ownedServerWindowText(s.accessNameEntry_6D39B8, gui.EventEntrySetText, memmap.PtrOff(0x5D4594, 1045600), 0)
 	case 10113:
-		if s.closedCheckbox_6D39A4.DrawData().StateFlags&4 != 0 {
-			selected := int32(ownedServerWindowEvent(s.allowedUsers_6D39B0, 16404, 0, 0))
-			ownedServerWindowEvent(s.allowedUsers_6D39B0, 16398, uintptr(selected), 0)
-			removeAllowedUserAt_416860(selected)
-		} else {
-			selected := int32(ownedServerWindowEvent(s.bannedUsers_6D39AC, 16404, 0, 0))
-			ownedServerWindowEvent(s.bannedUsers_6D39AC, 16398, uintptr(selected), 0)
-			removeBannedUserAt_416820(selected)
+		list := s.selectedAccessList_6D39F0
+		if list == nil {
+			return
+		}
+		selectedRow := int32(ownedServerWindowEvent(list, 16404, 0, 0))
+		if selectedRow < 0 {
+			return
+		}
+		ownedServerWindowEvent(list, 16398, uintptr(selectedRow), 0)
+		switch list {
+		case s.allowedUsers_6D39B0:
+			removeAllowedUserAt_416860(selectedRow)
+		case s.bannedUsers_6D39AC:
+			removeBannedUserAt_416820(selectedRow)
 		}
 	case 10124:
 		settings := (*server.Settings)(serverSettingsAddress_416640())
@@ -162,7 +169,7 @@ func pressServerAccessControl(id uint) {
 	case 10191, 10192:
 		disconnectServerAccessSelection(s.connectedUsers_6D39B4, id == 10192)
 	case 10206, 10207:
-		showServerAccessList(s, id == 10206, true)
+		showServerAccessList(s, id == 10206)
 	}
 }
 

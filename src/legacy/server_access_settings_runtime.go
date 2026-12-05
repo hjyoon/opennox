@@ -60,25 +60,18 @@ func initializeServerAccessSettings() {
 		s.privateCheckbox_6D39A8.DrawData().StateFlags |= 4
 	}
 	ownedServerWindowText(s.passwordEntry_6D39C8, gui.EventEntrySetText, unsafe.Pointer(&settings.JoinPassword[0]), 0)
+	closed := settings.AccessFlags.Has(server.ServerClosed)
 	if SoloQuestSelectionWord_4D6F30() != 0 {
 		s.closedCheckbox_6D39A4.SetEnabled(false)
 	} else {
 		s.closedCheckbox_6D39A4.SetEnabled(true)
-		if settings.AccessFlags.Has(server.ServerClosed) {
-			s.closedCheckbox_6D39A4.DrawData().StateFlags = 4
-		} else {
-			serverOptionChild(s.root, 10206).SetEnabled(false)
-		}
+		setOptionRadio(s.closedCheckbox_6D39A4, closed)
 	}
-	serverOptionChild(s.root, 10207).DrawData().StateFlags |= 4
-	s.selectedAccessList_6D39F0 = s.bannedUsers_6D39AC
+	serverOptionChild(s.root, 10206).SetEnabled(closed)
+	showServerAccessList(s, closed)
 	for _, label := range serverAccessClassLabels {
 		text := loadLocalizedString(label, serverAccessStrings)
 		ownedServerWindowText(s.restrictedClasses_6D39C4, 16397, unsafe.Pointer(text), ^uintptr(0))
-	}
-	if settings.AccessFlags.Has(server.ServerClosed) {
-		s.allowedUsers_6D39B0.SetHidden(false)
-		s.bannedUsers_6D39AC.SetHidden(true)
 	}
 	if accessFlags := settings.AccessFlags; accessFlags != 0 {
 		if data := (*gui.ScrollListBoxData)(s.restrictedClasses_6D39C4.WidgetData); data != nil && data.SelectedIndices != nil {

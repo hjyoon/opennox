@@ -323,27 +323,27 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 		}
 	}
 	if settings.AccessFlags.Has(server.ServerClosed) {
-		var found bool
-		for it := firstAllowedUser_4168E0(); it != nil; it = nextAllowedUser_4168F0(it) {
-			if strings.EqualFold(legacy.Nox_server_accessAllowedName_4168E0(it), request.PlayerName) {
-				found = true
+		allowed := false
+		for entry := firstAllowedUser_4168E0(); entry != nil; entry = nextAllowedUser_4168F0(entry) {
+			if strings.EqualFold(legacy.Nox_server_accessAllowedName_4168E0(entry), request.PlayerName) {
+				allowed = true
 				break
 			}
 		}
-		if !found {
+		if !allowed {
 			return &noxnet.MsgServerError{Err: noxnet.ErrClosed}
 		}
 	} else {
-		for it := firstBannedUser_416900(); it != nil; it = nextBannedUser_416910(it) {
-			serial := legacy.Nox_server_accessBannedSerial_416900(it)
-			if serial == "0" {
-				if strings.EqualFold(legacy.Nox_server_accessBannedName_416900(it), request.PlayerName) {
+		for entry := firstBannedUser_416900(); entry != nil; entry = nextBannedUser_416910(entry) {
+			bannedSerial := legacy.Nox_server_accessBannedSerial_416900(entry)
+			// GAME.EXE 004167BD stores an empty serial for a name-only ban.
+			// The legacy file represents the same rule as "0".
+			if bannedSerial == "" || bannedSerial == "0" {
+				if strings.EqualFold(legacy.Nox_server_accessBannedName_416900(entry), request.PlayerName) {
 					return &noxnet.MsgServerError{Err: noxnet.ErrBanned}
 				}
-			} else {
-				if strings.EqualFold(serial, request.Serial) {
-					return &noxnet.MsgServerError{Err: noxnet.ErrBanned}
-				}
+			} else if strings.EqualFold(bannedSerial, request.Serial) {
+				return &noxnet.MsgServerError{Err: noxnet.ErrBanned}
 			}
 		}
 	}

@@ -22,6 +22,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -29,7 +30,7 @@ import (
 )
 
 func nox_xxx_netOnPacketRecvCli_48EA70(ind ntype.PlayerInd, buf *byte, sz int) int {
-	return noxClient.nox_xxx_netOnPacketRecvCli48EA70(ind, unsafe.Slice(buf, sz))
+	return noxClient.receiveClientDatagram_48EA70(ind, unsafe.Slice(buf, sz))
 }
 
 func handleClientStreamPacket_43C860(_ netlib.StreamID, data []byte) int {
@@ -40,7 +41,7 @@ func handleClientStreamPacket_43C860(_ netlib.StreamID, data []byte) int {
 	} else if op == netmsg.MSG_PING {
 		noxPerfmon.ping = time.Duration(binary.LittleEndian.Uint32(data[1:])) * time.Millisecond
 	} else if op >= netmsg.MSG_TIMESTAMP {
-		noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, data)
+		noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, data)
 		if nox_client_isConnected() {
 			legacy.DispatchClientSequencePackets_48D660()
 		}
@@ -55,9 +56,6 @@ func handleClientStreamPacket_43C860(_ netlib.StreamID, data []byte) int {
 	}
 	return 1
 }
-
-// GAME.EXE 004942B0 (PE32 file offset 0x942B0) counts rejected timestamps.
-const rejectedServerTimestampCountOffset_85B474 = 0x85B474 - 0x85B3FC
 
 // receiveLocalPlayerJoinIdentity_48F664 handles MSG_JOIN_DATA at PE32 file offset 0x8F664.
 func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
@@ -80,7 +78,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 		legacy.ClearObjectAliasTable_57B920(memmap.PtrOff(0x5D4594, clientObjectAliasTableOffset_6F8D58))
 	}
 	legacy.SetMapChangeFrame_6F9838(0)
-	noxPerfmon.latePackets = 0
+	noxPerfmon.serverFrameGapCount_853BA8 = 0
 	*memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474) = 0
 	noxPerfmon.ping = 0
 	legacy.SetClientNameChangeNoticePending_6F9854(0)
@@ -130,11 +128,11 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	return server.NewPlayerPacketSize
 }
 
-func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op netmsg.Op, data []byte, localFrame *uint32, localFrame16 *uint16) int {
+func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, data []byte, timestamps *clientDatagramTimestamps48EA70) int {
 	if len(data) == 0 {
 		return 0
 	}
-	if n, ok, err := c.Client.OnClientPacketOpSub(ind, op, data, localFrame, localFrame16, client.CurPlayerInfo{
+	if n, ok, err := c.Client.OnClientPacketOpSub(ind, op, data, &timestamps.reconstructedFrame, &timestamps.lastShortFrame, client.CurPlayerInfo{
 		Connected: nox_client_isConnected(),
 		Class:     clientPlayerInfo().PlayerClass(),
 	}); err != nil {
@@ -162,74 +160,13 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 			return n
 		}
 	case netmsg.MSG_FULL_TIMESTAMP:
-		var p noxnet.MsgFullTimestamp
-		n, err := p.Decode(data[1:])
-		if err != nil {
-			return -1
-		}
-		frame := uint32(p.T)
-		*localFrame = frame
-		c.tsFullPRev = frame
-		c.tsUpperPrev = (frame & 0xffff) >> 14
-		c.srv.SetFrame(frame)
-		if p := getCurPlayer(); p != nil {
-			legacy.Nox_xxx_playerUnsetStatus_417530(p, server.PlayerStatusFullTimestampPending)
-		}
-		legacy.RecordServerTimestampInterval_43C650()
-		return 1 + n
+		return c.receiveFullServerTimestamp_48EADF(data, timestamps)
 	case netmsg.MSG_SIMULATED_TIMESTAMP:
-		frame := uint32(*localFrame16)
-		if frame < (c.tsFullPRev + receivedServerUpdateInterval_43C790()) {
-			c.srv.SetFrame(frame)
-		}
-		return 5
+		return c.receiveSimulatedServerTimestamp_48EBE4(data, timestamps)
 	case netmsg.MSG_TIMESTAMP:
-		var p noxnet.MsgTimestamp
-		n, err := p.Decode(data[1:])
-		if err != nil {
-			return -1
-		}
-		fr16 := p.T
-		*localFrame16 = fr16
-		if p := getCurPlayer(); p != nil && p.StatusFlags&server.PlayerStatusFullTimestampPending != 0 {
-			return 1 + n
-		}
-		acceptTimestamp := true
-		prevFrame := c.srv.Frame()
-		fullFrame := uint32(fr16) + (c.srv.Frame() & 0xFFFF0000)
-		if upper := uint32(fr16) >> 14; upper != c.tsUpperPrev {
-			if upper == ((uint32(c.tsUpperPrev&0xff) + 1) & 3) {
-				c.tsUpperPrev = upper
-				if upper == 0 {
-					fullFrame += 0x10000
-				}
-			} else {
-				acceptTimestamp = false
-			}
-		}
-		if fullFrame < c.srv.Frame() {
-			acceptTimestamp = false
-		}
-		if !noxflags.HasGame(noxflags.GameHost) && acceptTimestamp {
-			c.srv.SetFrame(fullFrame)
-			c.tsFullPRev = fullFrame
-		}
-		*localFrame = fullFrame
-		if !noxflags.HasGame(noxflags.GameHost) && !acceptTimestamp {
-			noxPerfmon.latePackets--
-			*memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474)++
-		} else {
-			if c.srv.Frame() > prevFrame+1 {
-				noxPerfmon.latePackets += int(c.srv.Frame() - prevFrame)
-			}
-			legacy.RecordServerTimestampInterval_43C650()
-		}
-		return 1 + n
+		return c.receiveShortServerTimestamp_48EB1E(data, timestamps)
 	case netmsg.MSG_RATE_CHANGE:
-		if nox_client_isConnected() {
-			setReceivedServerUpdateInterval_43C7A0(uint32(data[1]))
-		}
-		return 1 + 1
+		return receiveServerUpdateInterval_49045A(data)
 	case netmsg.MSG_SERVER_QUIT:
 		var buf [1]byte
 		buf[0] = byte(netmsg.MSG_SERVER_QUIT_ACK)
@@ -335,25 +272,26 @@ func (c *Client) nox_xxx_netOnPacketRecvCli48EA70_switch(ind ntype.PlayerInd, op
 		}
 		return 14
 	case netmsg.MSG_IMPORTANT:
-		n := 1
-		if noxflags.HasGame(noxflags.GameHost) {
-			n = 5
+		// GAME.EXE 0048FA25, PE32 file offset 0x8FA25.
+		packetSize := 1
+		localHost := noxflags.HasGame(noxflags.GameHost)
+		if localHost {
+			packetSize = 5
 		}
-		if len(data) < n {
+		if len(data) < packetSize {
 			return -1
 		}
 		if nox_client_isConnected() {
-			var buf [5]byte
-			buf[0] = byte(netmsg.MSG_IMPORTANT_ACK)
-			if noxflags.HasGame(noxflags.GameHost) {
-				v := binary.LittleEndian.Uint32(data[1:])
-				binary.LittleEndian.PutUint32(buf[1:], v)
-			} else {
-				binary.LittleEndian.PutUint32(buf[1:], *localFrame)
+			frameToAcknowledge := timestamps.reconstructedFrame
+			if localHost {
+				frameToAcknowledge = binary.LittleEndian.Uint32(data[1:])
 			}
-			c.srv.NetList.AddToMsgListCli(ind, 0, buf[:5])
+			var acknowledgment [5]byte
+			acknowledgment[0] = byte(netmsg.MSG_IMPORTANT_ACK)
+			binary.LittleEndian.PutUint32(acknowledgment[1:], frameToAcknowledge)
+			c.srv.NetList.AddToMsgListCli(ind, netlist.Kind0, acknowledgment[:])
 		}
-		return n
+		return packetSize
 	case netmsg.MSG_MAP_SEND_START:
 		if len(data) < 88 {
 			return -1
@@ -489,46 +427,43 @@ func (c *Client) HandleMessage(ind ntype.PlayerInd, msg netmsg.Message) int {
 	if err != nil {
 		panic(err)
 	}
-	return c.nox_xxx_netOnPacketRecvCli48EA70(ind, buf)
+	return c.receiveClientDatagram_48EA70(ind, buf)
 }
 
-func (c *Client) nox_xxx_netOnPacketRecvCli48EA70(ind ntype.PlayerInd, data []byte) int {
-	orig := data
-	var iters [][]byte
+// receiveClientDatagram_48EA70 dispatches the messages in one server datagram.
+// GAME.EXE PE32 file offset 0x8EA70.
+func (c *Client) receiveClientDatagram_48EA70(playerIndex ntype.PlayerInd, data []byte) int {
+	datagram := data
+	var decodedPackets [][]byte
 	c.guiFPS.noteReceivedPacket_470A80()
-	var (
-		localFrame   uint32
-		localFrame16 uint16
-	)
+	var timestamps clientDatagramTimestamps48EA70
 	for len(data) > 0 {
 		op := netmsg.Op(data[0])
-		n := c.nox_xxx_netOnPacketRecvCli48EA70_switch(ind, op, data, &localFrame, &localFrame16)
-		if n == 0 {
-			break // stop earlier
-		} else if n < 0 {
-			return 0 // error
+		consumed := c.decodeClientPacket_48EA70(playerIndex, op, data, &timestamps)
+		if consumed == 0 {
+			return 1 // GAME.EXE 004942B5 finishes this datagram successfully.
 		}
-		if n == 0 { // safeguard
-			n = 1
+		if consumed < 0 {
+			return 0 // GAME.EXE 004942C5 reports a failed decode.
 		}
-		if n > len(data) {
+		if consumed > len(data) {
 			var buf bytes.Buffer
-			fmt.Fprintf(&buf, "overflow when handling net packet: [%d:%d]\n", n, len(data))
-			fmt.Fprintf(&buf, "PACKET: (%d bytes)\n", len(orig))
-			buf.WriteString(hex.EncodeToString(orig))
+			fmt.Fprintf(&buf, "overflow when handling net packet: [%d:%d]\n", consumed, len(data))
+			fmt.Fprintf(&buf, "PACKET: (%d bytes)\n", len(datagram))
+			buf.WriteString(hex.EncodeToString(datagram))
 			buf.WriteString("\n")
 			buf.WriteString("SPLIT:\n")
-			for _, b := range iters {
-				buf.WriteString(hex.EncodeToString(b))
+			for _, packet := range decodedPackets {
+				buf.WriteString(hex.EncodeToString(packet))
 				buf.WriteString("\n")
 			}
 			buf.WriteString(hex.EncodeToString(data))
 			buf.WriteString("\n")
 			panic(errors.New(buf.String()))
 		}
-		iters = append(iters, data[:n])
-		noxOnCliPacketDebug(op, data[:n])
-		data = data[n:]
+		decodedPackets = append(decodedPackets, data[:consumed])
+		noxOnCliPacketDebug(op, data[:consumed])
+		data = data[consumed:]
 	}
 	return 1
 }

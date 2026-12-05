@@ -102,8 +102,7 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 	}
 	*memmap.PtrUint32(0x5D4594, 815764) = 1
 	c := &Client{Client: &client.Client{}}
-	var frame uint32
-	var frame16 uint16
+	var timestamps clientDatagramTimestamps48EA70
 	for _, op := range []netmsg.Op{netmsg.MSG_AUDIO_EVENT, netmsg.MSG_AUDIO_PLAYER_EVENT} {
 		*fx = timer.TimerGroup{}
 		fx.Timers[0].SetRaw(VolumeMax)
@@ -113,7 +112,7 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 		binary.LittleEndian.PutUint16(packet[2:], uint16(sound.SoundRunOnStone)|uint16(50)<<10)
 		before := driver.PlaybackStats().SampleBuffersQueued
 		processed := driver.PlaybackStats().SampleBuffersProcessed
-		if got := c.nox_xxx_netOnPacketRecvCli48EA70_switch(0, op, packet, &frame, &frame16); got != 4 {
+		if got := c.decodeClientPacket_48EA70(0, op, packet, &timestamps); got != 4 {
 			t.Fatalf("%s: consumed %d bytes, want 4", op, got)
 		}
 		wantEvent := uint32(16300)
@@ -158,8 +157,8 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	configSetVolume(0, VolumeFX)
 	// Begin the matrix with a free voice after the higher-priority A7 check.
 	voice.Init()
-	var frame uint32 = 0x12345678
-	var frame16 uint16 = 0x9876
+	timestamps := clientDatagramTimestamps48EA70{0x12345678, 0x9876, true}
+	previousTimestamps := timestamps
 	count := 0
 	for _, op := range []netmsg.Op{netmsg.MSG_AUDIO_EVENT, netmsg.MSG_AUDIO_PLAYER_EVENT} {
 		for _, flags := range []uint32{8, 9} {
@@ -176,7 +175,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				voice.SetUserData(nil)
 				packet := []byte{byte(op), byte(pan), 0, 0, 0xa5, 0x5a}
 				binary.LittleEndian.PutUint16(packet[2:4], uint16(sound.SoundRunOnStone)|uint16(requested/2)<<10)
-				if got := c.nox_xxx_netOnPacketRecvCli48EA70_switch(0, op, packet, &frame, &frame16); got != 4 {
+				if got := c.decodeClientPacket_48EA70(0, op, packet, &timestamps); got != 4 {
 					t.Fatalf("%s pan=%d: consumed %d bytes, want 4", op, pan, got)
 				}
 				clampedVolume := requested
@@ -204,7 +203,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				if got, ok := voice.UserData().(uint32); !ok || got != event || voice.BufferReady() != 1 || voice.Status() != 4 {
 					t.Fatalf("%s flags=%d pan=%d: wrong event metadata or no submitted buffer: saved=%v want=%d stats=%+v", op, flags, pan, voice.UserData(), event, driver.PlaybackStats())
 				}
-				if frame != 0x12345678 || frame16 != 0x9876 || configGetVolume(VolumeFX) != 0 {
+				if timestamps != previousTimestamps || configGetVolume(VolumeFX) != 0 {
 					t.Fatal("audio packet changed timestamps or startup FX configuration")
 				}
 				if err := openal.Err(); err != nil {
@@ -247,7 +246,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 			voice.SetPan(17)
 			voice.SetUserData("sentinel")
 			before := driver.PlaybackStats().SampleBuffersQueued
-			if got := c.nox_xxx_netOnPacketRecvCli48EA70_switch(0, op, packet, &frame, &frame16); got != 4 {
+			if got := c.decodeClientPacket_48EA70(0, op, packet, &timestamps); got != 4 {
 				t.Fatalf("%s %s: consumed=%d, want 4", op, mode, got)
 			}
 			x, _, _ := source.Get3f(openal.AlPosition)
@@ -262,7 +261,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 			if size == 0 {
 				want = 0 // Public packet switch's existing empty-input contract.
 			}
-			if got := c.nox_xxx_netOnPacketRecvCli48EA70_switch(0, op, make([]byte, size), &frame, &frame16); got != want {
+			if got := c.decodeClientPacket_48EA70(0, op, make([]byte, size), &timestamps); got != want {
 				t.Fatalf("%s short size=%d: consumed=%d, want %d", op, size, got, want)
 			}
 		}

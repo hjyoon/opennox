@@ -423,8 +423,8 @@ func requestClientTimestampResync_43CF70() {
 	if !clientTimestampResyncPending_69B7F0 {
 		legacy.ShowDisconnectDialog_4AB4D0(1)
 		clientTimestampResyncPending_69B7F0 = true
-		if pl := getCurPlayer(); pl != nil {
-			legacy.SetPlayerStatus_4174F0(pl, 64)
+		if localPlayer := getCurPlayer(); localPlayer != nil {
+			legacy.SetPlayerStatus_4174F0(localPlayer, server.PlayerStatusFullTimestampPending) // GAME.EXE 0043CFAA.
 			var buf [1]byte
 			buf[0] = byte(netmsg.MSG_NEED_TIMESTAMP)
 			nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, buf[:1], nil, 1)

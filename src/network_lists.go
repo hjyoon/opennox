@@ -36,8 +36,8 @@ func (c *Client) nox_netlist_receiveCli_494E90() int {
 	const ind = server.HostPlayerIndex
 	// GAME.EXE decodes both queues even when empty. A successful empty
 	// update lets the host keep drawing during the round-end pause.
-	c.nox_xxx_netOnPacketRecvCli48EA70(ind, c.srv.NetList.CopyPacketsB(ind))
-	res := c.nox_xxx_netOnPacketRecvCli48EA70(ind, c.srv.NetList.CopyPacketsA(ind, netlist.Kind1))
+	c.receiveClientDatagram_48EA70(ind, c.srv.NetList.CopyPacketsB(ind))
+	res := c.receiveClientDatagram_48EA70(ind, c.srv.NetList.CopyPacketsA(ind, netlist.Kind1))
 	if res != 0 {
 		legacy.DispatchClientSequencePackets_48D660()
 	}

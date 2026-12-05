@@ -268,7 +268,7 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 		}
 		s.SetFrame(100)
 		logic, other := s.Rand.Logic.Index(), s.Rand.Other.Index()
-		if got := c.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, payload); got != row.Returned {
+		if got := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, payload); got != row.Returned {
 			t.Fatalf("actual whole packet result=%d original=%d", got, row.Returned)
 		}
 		if dr.XStatusFlags != row.Flags || *dr.GeneratorTransitionFramesWord() != row.Timer || uint32(dr.ObjClass) != row.Class || uint32(dr.ObjFlags) != row.ObjFlags {

@@ -100,8 +100,9 @@ type Client struct {
 	fxTurnUndeadType              int
 	fxDurationRays                [96]clientDurationRay48EA70
 	summonEffectType_6D3DE0       int
-	tsFullPRev                    uint32
-	tsUpperPrev                   uint32
+
+	lastAppliedServerTimestamp_6F9834 uint32 // GAME.EXE 0048EAE7 and 0048EB9E save the applied frame.
+	serverTimestampQuarter_6F983C     uint32 // GAME.EXE 0048EAF8 and 0048EB6E save the upper two bits of the short timestamp.
 }
 
 func (c *Client) Cli() *client.Client {

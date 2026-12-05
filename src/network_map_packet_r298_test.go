@@ -25,9 +25,10 @@ func callMapPacketR298(t *testing.T, c *Client, packet []byte) (n int) {
 			t.Fatalf("map packet len=%d cap=%d panicked: %v", len(packet), cap(packet), p)
 		}
 	}()
-	frame, frame16 := uint32(0xaabbccdd), uint16(0xeeff)
-	n = c.nox_xxx_netOnPacketRecvCli48EA70_switch(0, netmsg.MSG_MAP_SEND_PACKET, packet, &frame, &frame16)
-	if frame != 0xaabbccdd || frame16 != 0xeeff {
+	timestamps := clientDatagramTimestamps48EA70{0xaabbccdd, 0xeeff, true}
+	previousTimestamps := timestamps
+	n = c.decodeClientPacket_48EA70(0, netmsg.MSG_MAP_SEND_PACKET, packet, &timestamps)
+	if timestamps != previousTimestamps {
 		t.Fatal("map packet changed frame state")
 	}
 	return n

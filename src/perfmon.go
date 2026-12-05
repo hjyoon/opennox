@@ -32,7 +32,8 @@ type Perfmon struct {
 	transfer      [common.MaxPlayers]uint32
 	transferTick  [common.MaxPlayers]time.Duration
 	packetSizeCli int
-	latePackets   int
+
+	serverFrameGapCount_853BA8 int // GAME.EXE 0048EBD4 adds the frame gap and 004942AA counts a rejection.
 
 	logger      *log.Logger
 	loggerHdr   bool

@@ -256,7 +256,7 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 		}
 		s.SetFrame(p.Start)
 		logic, other := s.Rand.Logic.Index(), s.Rand.Other.Index()
-		if got := c.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, payload); got != row.Returned {
+		if got := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, payload); got != row.Returned {
 			t.Fatalf("actual whole packet result=%d original=%d", got, row.Returned)
 		}
 		deleted := len(row.Actions) != 0 && !p.Static

@@ -264,7 +264,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 		s.Rand.Logic.Reset(93)
 		s.Rand.Other.Reset(17)
 		beforePacket := bytes.Clone(packet)
-		if got := c.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, packet); got != 1 {
+		if got := c.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet); got != 1 {
 			t.Fatalf("real summon packet result=%d", got)
 		}
 		parent := cl.Objs.DrawableHead_6D3DC0

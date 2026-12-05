@@ -5869,7 +5869,7 @@ func (sc *e2eScenario) SmokeBlast(name string) {
 		packet[0] = byte(netmsg.MSG_FX_SMOKE_BLAST)
 		binary.LittleEndian.PutUint16(packet[1:3], uint16(int16(e2e.smokeBlastPos.X)))
 		binary.LittleEndian.PutUint16(packet[3:5], uint16(int16(e2e.smokeBlastPos.Y)))
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
 			e2eError(fmt.Errorf("smoke-blast production packet loop returned %d, want 1", got))
 			return
 		}
@@ -5906,7 +5906,7 @@ func (sc *e2eScenario) DamagePoof(name string) {
 		packet[0] = byte(netmsg.MSG_FX_DAMAGE_POOF)
 		binary.LittleEndian.PutUint16(packet[1:3], uint16(int16(packetPos.X)))
 		binary.LittleEndian.PutUint16(packet[3:5], uint16(int16(packetPos.Y)))
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
 			e2eError(fmt.Errorf("damage-poof production packet loop returned %d, want 1", got))
 			return
 		}
@@ -5963,7 +5963,7 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 		packet[0] = byte(netmsg.MSG_FX_MANA_BOMB_CANCEL)
 		binary.LittleEndian.PutUint16(packet[1:3], uint16(int16(packetPos.X)))
 		binary.LittleEndian.PutUint16(packet[3:5], uint16(int16(packetPos.Y)))
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
 			e2eError(fmt.Errorf("mana-bomb-cancel production packet loop returned %d, want 1", got))
 			return
 		}
@@ -6035,7 +6035,7 @@ func (sc *e2eScenario) TurnUndeadFX(name string) {
 		packet[0] = byte(netmsg.MSG_FX_TURN_UNDEAD)
 		binary.LittleEndian.PutUint16(packet[1:3], uint16(int16(packetPos.X)))
 		binary.LittleEndian.PutUint16(packet[3:5], uint16(int16(packetPos.Y)))
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
 			e2eError(fmt.Errorf("turn-undead production packet loop returned %d, want 1", got))
 			return
 		}
@@ -6120,7 +6120,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 		binary.LittleEndian.PutUint16(sentryPacket[3:5], uint16(from.Y))
 		binary.LittleEndian.PutUint16(sentryPacket[5:7], uint16(to.X))
 		binary.LittleEndian.PutUint16(sentryPacket[7:9], uint16(to.Y))
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, sentryPacket[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, sentryPacket[:]); got != 1 {
 			e2eError(fmt.Errorf("sentry-ray production packet loop returned %d, want 1", got))
 			return
 		}
@@ -6135,7 +6135,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 		ricochetPacket[0] = byte(netmsg.MSG_FX_RICOCHET)
 		binary.LittleEndian.PutUint16(ricochetPacket[1:3], uint16(int16(from.X)))
 		binary.LittleEndian.PutUint16(ricochetPacket[3:5], uint16(int16(from.Y)))
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, ricochetPacket[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, ricochetPacket[:]); got != 1 {
 			e2eError(fmt.Errorf("ricochet production packet loop returned %d, want 1", got))
 			return
 		}
@@ -6148,7 +6148,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 		binary.LittleEndian.PutUint16(greenPacket[5:7], uint16(to.X))
 		binary.LittleEndian.PutUint16(greenPacket[7:9], uint16(to.Y))
 		binary.LittleEndian.PutUint16(greenPacket[9:11], greenDuration)
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, greenPacket[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, greenPacket[:]); got != 1 {
 			e2eError(fmt.Errorf("green-bolt production packet loop returned %d, want 1", got))
 			return
 		}
@@ -6253,7 +6253,7 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 		deltaPacket[3] = 42
 		deltaPacket[4] = 0xf9 // -7
 		deltaPacket[5] = 9
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, deltaPacket[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, deltaPacket[:]); got != 1 {
 			player.Union = originalUnion
 			e2eError(fmt.Errorf("Delta-Z production packet loop returned %d, want 1", got))
 			return
@@ -6297,7 +6297,7 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 			binary.LittleEndian.PutUint16(packet[1:3], uint16(origin.X))
 			binary.LittleEndian.PutUint16(packet[3:5], uint16(origin.Y))
 			packet[5] = variant
-			if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
+			if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, packet[:]); got != 1 {
 				e2eError(fmt.Errorf("Arrow Trap variant %d production packet loop returned %d, want 1", variant, got))
 				return
 			}
@@ -6310,7 +6310,7 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 		binary.LittleEndian.PutUint16(vampirismPacket[5:7], uint16(target.X))
 		binary.LittleEndian.PutUint16(vampirismPacket[7:9], uint16(target.Y))
 		binary.LittleEndian.PutUint16(vampirismPacket[9:11], 4)
-		if got := noxClient.nox_xxx_netOnPacketRecvCli48EA70(server.HostPlayerIndex, vampirismPacket[:]); got != 1 {
+		if got := noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, vampirismPacket[:]); got != 1 {
 			e2eError(fmt.Errorf("Vampirism production packet loop returned %d, want 1", got))
 			return
 		}

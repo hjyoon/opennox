@@ -30,10 +30,8 @@ func spellDurationFindActiveTargetServerDeps4FF2D0(
 	sp *SpellsDuration,
 ) spellDurationFindActiveTargetNativeDeps4FF2D0 {
 	return spellDurationFindActiveTargetNativeDeps4FF2D0{
-		loadFirst: sp.SpellDurationFirst4FE930,
-		loadFlagsLow: func(record *DurSpell) byte {
-			return byte(record.StateFlags)
-		},
+		loadFirst:    sp.SpellDurationFirst4FE930,
+		loadFlagsLow: (*DurSpell).stateFlagsLowByte,
 		loadSpell: func(record *DurSpell) int32 {
 			return int32(record.Spell)
 		},

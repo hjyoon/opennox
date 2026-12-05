@@ -40,7 +40,7 @@ func (s *Server) SpellCancellationTraversal4FCEB0(mode int32) int32 {
 		mode,
 		spellCancellationTraversalNativeDeps4FCEB0{
 			firstSpell: func() *server.DurSpell {
-				return durations.List
+				return durations.ListHead_753954
 			},
 			cancelSpell: durations.CancelSpell,
 		},

@@ -47,7 +47,7 @@ func (sp *SpellsDuration) spellCreateDurations4FE850(highAddresses bool) int32 {
 			return alloc.ClassT[DurSpell]{Class: alloc.NewClass(name, recordSize, capacity)}
 		},
 		storeAllocator: func(value alloc.ClassT[DurSpell]) {
-			sp.alloc = value
+			sp.recordPool_753950 = value
 		},
 	})
 }

@@ -259,8 +259,8 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 		return 1
 	}
 	var wallSpell *server.DurSpell
-	for it := sp.s.Spells.Dur.List; it != nil; it = it.Next {
-		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster == caster && it.StateFlags&0x1 == 0 {
+	for it := sp.s.Spells.Dur.ListHead_753954; it != nil; it = it.Next {
+		if spell.ID(it.Spell) == spell.SPELL_WALL && it.Caster == caster && it.StateFlags&server.DurationSpellPendingRemoval == 0 {
 			wallSpell = it
 			break
 		}

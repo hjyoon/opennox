@@ -63,12 +63,10 @@ func spellDurationProcessServerDeps4FEEF0(
 	runtime SpellDurationProcessRuntime4FEEF0,
 ) spellDurationProcessNativeDeps4FEEF0 {
 	return spellDurationProcessNativeDeps4FEEF0{
-		loadFirst: sp.SpellDurationFirst4FE930,
-		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.StateFlags)
-		},
-		loadNext: SpellDurationNextNative4FE940,
-		destroy:  runtime.Destroy,
+		loadFirst:        sp.SpellDurationFirst4FE930,
+		loadFlagsLowByte: (*DurSpell).stateFlagsLowByte,
+		loadNext:         SpellDurationNextNative4FE940,
+		destroy:          runtime.Destroy,
 		loadCaster: func(record *DurSpell) *Object {
 			return record.Caster
 		},

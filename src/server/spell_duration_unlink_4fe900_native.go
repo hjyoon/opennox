@@ -38,7 +38,7 @@ func (sp *SpellsDuration) SpellDurationUnlink4FE900(record *DurSpell) {
 			value.Next = next
 		},
 		storeHead: func(value *DurSpell) {
-			sp.List = value
+			sp.ListHead_753954 = value
 		},
 		storePrev: func(value, prev *DurSpell) {
 			value.Prev = prev

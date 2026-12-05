@@ -52,8 +52,8 @@ func TestItemCancelDurSpells4FEB60NativeObjectLayout(t *testing.T) {
 func TestItemCancelDurSpellsNative4FEB60PreservesPointersAndReloadsSubclass(t *testing.T) {
 	owner := new(Object)
 	item := &Object{
-		ObjClass:    object.Class(itemCancelDurSpellsClass4FEB60),
-		ObjSubClass: object.SubClass(itemCancelDurSpellsSpell43Bit4FEB60),
+		ObjClass:    object.Class(itemCancelWandClass4FEB60),
+		ObjSubClass: object.SubClass(itemCancelLightningStaff4FEB60),
 	}
 	requireItemCancelDurSpellsNativePointers4FEB60(t, unsafe.Pointer(owner), unsafe.Pointer(item))
 
@@ -63,8 +63,8 @@ func TestItemCancelDurSpellsNative4FEB60PreservesPointersAndReloadsSubclass(t *t
 		cancel: func(spellID int32, gotOwner *Object) {
 			spells = append(spells, spellID)
 			owners = append(owners, gotOwner)
-			if spellID == itemCancelDurSpellsSpell43ID4FEB60 {
-				item.ObjSubClass |= object.SubClass(itemCancelDurSpellsSpell59Bit4FEB60)
+			if spellID == itemCancelChainLightning4FEB60 {
+				item.ObjSubClass |= object.SubClass(itemCancelOblivionOrbStaff4FEB60)
 			}
 		},
 	})
@@ -82,14 +82,14 @@ func TestItemCancelDurSpellsNative4FEB60PreservesPointersAndReloadsSubclass(t *t
 func TestItemCancelDurSpells4FEB60ServerBinding(t *testing.T) {
 	owner := new(Object)
 	item := &Object{
-		ObjClass: object.Class(itemCancelDurSpellsClass4FEB60),
-		ObjSubClass: object.SubClass(itemCancelDurSpellsSpell43Bit4FEB60 |
-			itemCancelDurSpellsSpell59Bit4FEB60),
+		ObjClass: object.Class(itemCancelWandClass4FEB60),
+		ObjSubClass: object.SubClass(itemCancelLightningStaff4FEB60 |
+			itemCancelOblivionOrbStaff4FEB60),
 	}
-	record43 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), Caster: owner, StateFlags: 0x12345620}
-	record59 := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell59ID4FEB60), Caster: owner, StateFlags: 0x89abcdee}
+	record43 := &DurSpell{Spell: uint32(itemCancelChainLightning4FEB60), Caster: owner, StateFlags: 0x12345620}
+	record59 := &DurSpell{Spell: uint32(itemCancelPlasma4FEB60), Caster: owner, StateFlags: 0x89abcdee}
 	record43.Next = record59
-	durations := SpellsDuration{List: record43}
+	durations := SpellsDuration{ListHead_753954: record43}
 	requireItemCancelDurSpellsNativePointers4FEB60(t,
 		unsafe.Pointer(owner), unsafe.Pointer(item), unsafe.Pointer(record43), unsafe.Pointer(record59),
 	)
@@ -105,11 +105,11 @@ func TestItemCancelDurSpells4FEB60ServerBinding(t *testing.T) {
 
 func TestItemCancelDurSpells4FEB60ServerBindingForwardsNilOwner(t *testing.T) {
 	item := &Object{
-		ObjClass:    object.Class(itemCancelDurSpellsClass4FEB60),
-		ObjSubClass: object.SubClass(itemCancelDurSpellsSpell43Bit4FEB60),
+		ObjClass:    object.Class(itemCancelWandClass4FEB60),
+		ObjSubClass: object.SubClass(itemCancelLightningStaff4FEB60),
 	}
-	record := &DurSpell{Spell: uint32(itemCancelDurSpellsSpell43ID4FEB60), StateFlags: 0x76543210}
-	durations := SpellsDuration{List: record}
+	record := &DurSpell{Spell: uint32(itemCancelChainLightning4FEB60), StateFlags: 0x76543210}
+	durations := SpellsDuration{ListHead_753954: record}
 
 	durations.ItemCancelDurSpells4FEB60(nil, item)
 

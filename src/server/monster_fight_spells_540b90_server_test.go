@@ -27,7 +27,7 @@ func TestMonsterFightSpellHooks540B90BindNativeServerState(t *testing.T) {
 	other := new(Object)
 	second := &DurSpell{Spell: uint32(spell.SPELL_SUMMON_BAT), Caster: other}
 	first := &DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: caster, Next: second}
-	s.Spells.Dur.List = first
+	s.Spells.Dur.ListHead_753954 = first
 	limitCalls := 0
 	hooks := s.monsterFightSpellHooks540B90(func(got *Object, size int) bool {
 		if got != caster || size != 17 {

@@ -50,15 +50,15 @@ func TestSpellDurationFirstExport4FE930UsesLiveNativeHead(t *testing.T) {
 		}
 	}
 
-	srv.Spells.Dur.List = first
+	srv.Spells.Dur.ListHead_753954 = first
 	if got := spellDurationFirstExportCall4FE930(); got != unsafe.Pointer(first) {
 		t.Fatalf("first CGo result = %p, want %p", got, first)
 	}
-	srv.Spells.Dur.List = second
+	srv.Spells.Dur.ListHead_753954 = second
 	if got := spellDurationFirstExportCall4FE930(); got != unsafe.Pointer(second) {
 		t.Fatalf("second CGo result = %p, want live replacement %p", got, second)
 	}
-	srv.Spells.Dur.List = nil
+	srv.Spells.Dur.ListHead_753954 = nil
 	if got := spellDurationFirstExportCall4FE930(); got != nil {
 		t.Fatalf("nil-list CGo result = %p, want nil", got)
 	}

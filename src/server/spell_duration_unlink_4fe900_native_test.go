@@ -85,12 +85,12 @@ func TestSpellDurationUnlink4FE900NativeListState(t *testing.T) {
 		next := new(DurSpell)
 		record.Next = next
 		next.Prev = record
-		spells.List = record
+		spells.ListHead_753954 = record
 
 		spells.SpellDurationUnlink4FE900(record)
 
-		if spells.List != next || next.Prev != nil {
-			t.Fatalf("head/next.Prev = %p/%p, want %p/nil", spells.List, next.Prev, next)
+		if spells.ListHead_753954 != next || next.Prev != nil {
+			t.Fatalf("head/next.Prev = %p/%p, want %p/nil", spells.ListHead_753954, next.Prev, next)
 		}
 		if record.Prev != nil || record.Next != next {
 			t.Fatalf("detached record links = %p/%p, want nil/%p unchanged", record.Prev, record.Next, next)
@@ -106,12 +106,12 @@ func TestSpellDurationUnlink4FE900NativeListState(t *testing.T) {
 		record.Prev = prev
 		record.Next = next
 		next.Prev = record
-		spells.List = prev
+		spells.ListHead_753954 = prev
 
 		spells.SpellDurationUnlink4FE900(record)
 
-		if spells.List != prev || prev.Next != next || next.Prev != prev {
-			t.Fatalf("links = head %p prev.Next %p next.Prev %p, want %p/%p/%p", spells.List, prev.Next, next.Prev, prev, next, prev)
+		if spells.ListHead_753954 != prev || prev.Next != next || next.Prev != prev {
+			t.Fatalf("links = head %p prev.Next %p next.Prev %p, want %p/%p/%p", spells.ListHead_753954, prev.Next, next.Prev, prev, next, prev)
 		}
 		if record.Prev != prev || record.Next != next {
 			t.Fatalf("detached record links = %p/%p, want %p/%p unchanged", record.Prev, record.Next, prev, next)
@@ -121,10 +121,10 @@ func TestSpellDurationUnlink4FE900NativeListState(t *testing.T) {
 	t.Run("singleton", func(t *testing.T) {
 		var spells SpellsDuration
 		record := new(DurSpell)
-		spells.List = record
+		spells.ListHead_753954 = record
 		spells.SpellDurationUnlink4FE900(record)
-		if spells.List != nil {
-			t.Fatalf("head = %p, want nil", spells.List)
+		if spells.ListHead_753954 != nil {
+			t.Fatalf("head = %p, want nil", spells.ListHead_753954)
 		}
 	})
 }

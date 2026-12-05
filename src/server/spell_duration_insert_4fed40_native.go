@@ -25,7 +25,7 @@ func spellDurationInsertNative4FED40(
 func spellDurationInsertServerDeps4FED40(sp *SpellsDuration) spellDurationInsertNativeDeps4FED40 {
 	return spellDurationInsertNativeDeps4FED40{
 		loadHead: func() *DurSpell {
-			return sp.List
+			return sp.ListHead_753954
 		},
 		storePrev: func(record, prev *DurSpell) {
 			record.Prev = prev
@@ -34,7 +34,7 @@ func spellDurationInsertServerDeps4FED40(sp *SpellsDuration) spellDurationInsert
 			record.Next = next
 		},
 		storeHead: func(record *DurSpell) {
-			sp.List = record
+			sp.ListHead_753954 = record
 		},
 	}
 }

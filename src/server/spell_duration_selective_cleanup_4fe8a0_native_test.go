@@ -120,8 +120,8 @@ func TestSpellResetDurations4FE8A0NativeSelectiveState(t *testing.T) {
 
 	spells.SpellResetDurations4FE8A0(1)
 
-	if spells.List != keep || keep.Prev != nil || keep.Next != nil {
-		t.Fatalf("kept list = head %p prev %p next %p, want %p/nil/nil", spells.List, keep.Prev, keep.Next, keep)
+	if spells.ListHead_753954 != keep || keep.Prev != nil || keep.Next != nil {
+		t.Fatalf("kept list = head %p prev %p next %p, want %p/nil/nil", spells.ListHead_753954, keep.Prev, keep.Next, keep)
 	}
 }
 
@@ -135,13 +135,13 @@ func TestSpellResetDurations4FE8A0NativeZeroModeKeepsAllocatorAndID(t *testing.T
 	if record == nil {
 		t.Fatal("native duration allocation returned nil")
 	}
-	spells.List = record
-	class := spells.alloc.Class
+	spells.ListHead_753954 = record
+	class := spells.recordPool_753950.Class
 
 	spells.SpellResetDurations4FE8A0(0)
 
-	if spells.List != nil || spells.alloc.Class != class || spells.lastID != 1 {
-		t.Fatalf("list/allocator/lastID = %p/%p/%d, want nil/%p/1", spells.List, spells.alloc.Class, spells.lastID, class)
+	if spells.ListHead_753954 != nil || spells.recordPool_753950.Class != class || spells.lastIssuedID_753958 != 1 {
+		t.Fatalf("list/allocator/lastID = %p/%p/%d, want nil/%p/1", spells.ListHead_753954, spells.recordPool_753950.Class, spells.lastIssuedID_753958, class)
 	}
 	next := spells.NewRaw()
 	if next == nil || next.ID != 2 {
@@ -155,9 +155,9 @@ func TestSpellResetDurations4FE8A0NativeZeroModeKeepsAllocatorAndID(t *testing.T
 }
 
 func TestSpellResetDurations4FE8A0NativeNilAllocator(t *testing.T) {
-	spells := SpellsDuration{List: &DurSpell{ID: 0x1234}, lastID: 0xabcd}
+	spells := SpellsDuration{ListHead_753954: &DurSpell{ID: 0x1234}, lastIssuedID_753958: 0xabcd}
 	spells.SpellResetDurations4FE8A0(0)
-	if spells.List != nil || spells.alloc.Class != nil || spells.lastID != 0xabcd {
-		t.Fatalf("list/allocator/lastID = %p/%p/%#x, want nil/nil/%#x", spells.List, spells.alloc.Class, spells.lastID, uint16(0xabcd))
+	if spells.ListHead_753954 != nil || spells.recordPool_753950.Class != nil || spells.lastIssuedID_753958 != 0xabcd {
+		t.Fatalf("list/allocator/lastID = %p/%p/%#x, want nil/nil/%#x", spells.ListHead_753954, spells.recordPool_753950.Class, spells.lastIssuedID_753958, uint16(0xabcd))
 	}
 }

@@ -131,7 +131,7 @@ func (f *e2eAIBlinkFixture) observeSound(id sound.ID, _ int, owner *server.Objec
 		return
 	}
 	f.soundCount++
-	for record := noxServer.Spells.Dur.List; record != nil; record = record.Next {
+	for record := noxServer.Spells.Dur.ListHead_753954; record != nil; record = record.Next {
 		if !e2eAIBlinkDuration(record, owner, noxServer.Frame()) {
 			continue
 		}
@@ -202,7 +202,7 @@ func (f *e2eAIBlinkFixture) observe() bool {
 	if !f.castSeen || !f.durationSeen || !f.wakeSeen || !f.teleported || f.soundCount < 2 || f.wakeSoundCount < 2 {
 		return false
 	}
-	for record := noxServer.Spells.Dur.List; record != nil; record = record.Next {
+	for record := noxServer.Spells.Dur.ListHead_753954; record != nil; record = record.Next {
 		if record.Spell == uint32(spell.SPELL_BLINK) && record.Caster == f.combat.enemy {
 			return false
 		}

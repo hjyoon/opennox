@@ -65,7 +65,7 @@ func TestPlayerCancelSpellsExport4FEAE0PreservesNativePointers(t *testing.T) {
 	recordB.Next = recordC
 	recordC.Caster = caster
 	recordC.StateFlags = 0xfedcba40
-	srv.Spells.Dur.List = recordA
+	srv.Spells.Dur.ListHead_753954 = recordA
 	requirePlayerCancelSpellsLegacyPointers4FEAE0(t,
 		unsafe.Pointer(caster), unsafe.Pointer(other),
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(recordC),
@@ -88,7 +88,7 @@ func TestPlayerCancelSpellsExport4FEAE0MatchesNilCaster(t *testing.T) {
 	record, freeRecord := alloc.NewHigh(server.DurSpell{})
 	t.Cleanup(freeRecord)
 	record.StateFlags = 0x87654320
-	srv.Spells.Dur.List = record
+	srv.Spells.Dur.ListHead_753954 = record
 	requirePlayerCancelSpellsLegacyPointers4FEAE0(t, unsafe.Pointer(record))
 
 	if got := playerCancelSpellsExportCall4FEAE0(nil); got != 0 || record.StateFlags != 0x87654321 {

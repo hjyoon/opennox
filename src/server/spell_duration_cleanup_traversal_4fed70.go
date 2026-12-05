@@ -28,7 +28,7 @@ func SpellDurationCleanupTraversal4FED70[Record comparable](
 	for {
 		flags := h.LoadFlagsLowByte(record)
 		next := h.LoadNext(record)
-		if flags&1 != 0 {
+		if flags&DurationSpellPendingRemoval != 0 {
 			h.Destroy(record)
 		}
 		record = next

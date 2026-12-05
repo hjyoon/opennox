@@ -71,7 +71,7 @@ func TestSpellDurationFindActiveTarget4FF2D0NativeBindsLiveListAndFields(t *test
 	recordC.StateFlags, recordC.Spell, recordC.Target, recordC.Next = 0xfedcba00, 0x80000000, target, recordD
 	recordD.StateFlags, recordD.Spell, recordD.Target = 0x76543200, 0x80000000, other
 	durations := new(SpellsDuration)
-	durations.List = recordA
+	durations.ListHead_753954 = recordA
 
 	got := durations.SpellDurationFindActiveTarget4FF2D0(math.MinInt32, target)
 	if got != recordC {
@@ -83,7 +83,7 @@ func TestSpellDurationFindActiveTarget4FF2D0NativeBindsLiveListAndFields(t *test
 		t.Fatalf("result after live target replacement = %p, want nil", got)
 	}
 
-	durations.List = recordD
+	durations.ListHead_753954 = recordD
 	recordD.Target = target
 	if got := durations.SpellDurationFindActiveTarget4FF2D0(math.MinInt32, target); got != recordD {
 		t.Fatalf("result after live head replacement = %p, want %p", got, recordD)

@@ -89,10 +89,10 @@ func TestMonsterSpellQueriesOriginalNativeC540CE0(t *testing.T) {
 					records[j] = game4ConsumerValue(t, values[j])
 					next = records[j]
 				}
-				durations.List = next
-				defer func() { durations.List = nil }()
+				durations.ListHead_753954 = next
+				defer func() { durations.ListHead_753954 = nil }()
 				result = monsterSpellOwnerFixture540D40(unit)
-				if durations.List != next {
+				if durations.ListHead_753954 != next {
 					t.Fatal("duration query changed the head")
 				}
 				for j, record := range records {

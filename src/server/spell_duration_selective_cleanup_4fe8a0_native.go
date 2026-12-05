@@ -42,16 +42,16 @@ func spellDurationSelectiveCleanupNative4FE8A0(
 func (sp *SpellsDuration) SpellResetDurations4FE8A0(mode int32) {
 	spellDurationSelectiveCleanupNative4FE8A0(mode, spellDurationSelectiveCleanupNativeDeps4FE8A0{
 		loadAllocator: func() alloc.ClassT[DurSpell] {
-			return sp.alloc
+			return sp.recordPool_753950
 		},
 		freeAllObjects: func(value alloc.ClassT[DurSpell]) {
 			value.FreeAllObjects()
 		},
 		clearList: func() {
-			sp.List = nil
+			sp.ListHead_753954 = nil
 		},
 		loadList: func() *DurSpell {
-			return sp.List
+			return sp.ListHead_753954
 		},
 		loadTarget: func(record *DurSpell) *Object {
 			return record.Target

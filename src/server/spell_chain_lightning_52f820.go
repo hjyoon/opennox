@@ -59,7 +59,7 @@ func SpellChainLightningCreate52F820(record *DurSpell, rt SpellChainLightningRun
 			if wand := update.EquippedWeapon; wand != nil && uint32(wand.ObjSubClass)&0x40000 != 0 {
 				if data := wand.UseData.AsWand(); data != nil && data.Flags&4 != 0 {
 					rt.StoreWeapon(record, wand)
-					record.StateFlags |= 2
+					record.StateFlags |= DurationSpellCastFromWand
 				}
 			}
 		}

@@ -65,7 +65,7 @@ func SpellDurationCancel4FE9D0[Record, Object comparable, Update, Player any](
 		}
 	}
 
-	flags := h.LoadFlagsLowByte(record) | 1
+	flags := h.LoadFlagsLowByte(record) | DurationSpellPendingRemoval
 	h.StoreFlagsLowByte(record, flags)
 	return flags
 }

@@ -81,12 +81,12 @@ func TestSpellDurationNewNative4FE950PreservesOrderPointersAndWrap(t *testing.T)
 }
 
 func TestSpellDurationNewNative4FE950AllocationFailurePreservesID(t *testing.T) {
-	spells := SpellsDuration{lastID: 0xabcd}
+	spells := SpellsDuration{lastIssuedID_753958: 0xabcd}
 	if got := spells.SpellDurationNew4FE950(); got != nil {
 		t.Fatalf("result = %p, want nil without an allocator", got)
 	}
-	if spells.lastID != 0xabcd {
-		t.Fatalf("last ID = %#x, want preserved 0xabcd", spells.lastID)
+	if spells.lastIssuedID_753958 != 0xabcd {
+		t.Fatalf("last ID = %#x, want preserved 0xabcd", spells.lastIssuedID_753958)
 	}
 }
 
@@ -111,9 +111,9 @@ func TestSpellDurationNewNative4FE950ReusesZeroedNativeRecord(t *testing.T) {
 	record.Caster = caster
 	record.EffectData1 = ^uintptr(0)
 	record.Next = staleNext
-	spells.alloc.FreeObjectFirst(record)
+	spells.recordPool_753950.FreeObjectFirst(record)
 
-	spells.lastID = 0xffff
+	spells.lastIssuedID_753958 = 0xffff
 	reused := spells.NewRaw()
 	if reused != record {
 		t.Fatalf("reused record = %p, want same first-freed record %p", reused, record)
@@ -129,7 +129,7 @@ func TestSpellDurationNewNative4FE950ReusesZeroedNativeRecord(t *testing.T) {
 	if next == nil {
 		t.Fatal("next allocation returned nil")
 	}
-	if next.ID != 1 || spells.lastID != 1 {
-		t.Fatalf("next record/last ID = (%p/%#x, %#x), want non-nil/1 and 1", next, next.ID, spells.lastID)
+	if next.ID != 1 || spells.lastIssuedID_753958 != 1 {
+		t.Fatalf("next record/last ID = (%p/%#x, %#x), want non-nil/1 and 1", next, next.ID, spells.lastIssuedID_753958)
 	}
 }

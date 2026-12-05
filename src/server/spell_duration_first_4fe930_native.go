@@ -18,7 +18,7 @@ func spellDurationFirstNative4FE930(deps spellDurationFirstNativeDeps4FE930) *Du
 func (sp *SpellsDuration) SpellDurationFirst4FE930() *DurSpell {
 	return spellDurationFirstNative4FE930(spellDurationFirstNativeDeps4FE930{
 		loadHead: func() *DurSpell {
-			return sp.List
+			return sp.ListHead_753954
 		},
 	})
 }

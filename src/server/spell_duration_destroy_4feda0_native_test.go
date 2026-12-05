@@ -287,8 +287,8 @@ func TestSpellDurationDestroy4FEDA0ServerBinding(t *testing.T) {
 	if destroyCalls != 1 || stateCalls != 1 {
 		t.Fatalf("destroy/state calls = %d/%d, want 1/1", destroyCalls, stateCalls)
 	}
-	if srv.Spells.Dur.List != nil {
-		t.Fatalf("duration list head = %p, want nil", srv.Spells.Dur.List)
+	if srv.Spells.Dur.ListHead_753954 != nil {
+		t.Fatalf("duration list head = %p, want nil", srv.Spells.Dur.ListHead_753954)
 	}
 	if len(srv.Audio.delayedObj) != 1 {
 		t.Fatalf("queued audio events = %d, want 1", len(srv.Audio.delayedObj))

@@ -51,7 +51,7 @@ func e2eObserveMonsterQuickbarSwapTarget(frame, castFrame uint32, playerID int32
 		return
 	}
 	world := noxServer.S()
-	actual, found := e2eReadMonsterQuickbarSwapTarget(frame, castFrame, unit, world.Spells.Dur.List, world)
+	actual, found := e2eReadMonsterQuickbarSwapTarget(frame, castFrame, unit, world.Spells.Dur.ListHead_753954, world)
 	if !found {
 		return
 	}

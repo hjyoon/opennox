@@ -28,7 +28,7 @@ type SpellSwapRuntime530CA0 struct {
 // untargetable-monster gates and the Coop-only TeleportDelay.
 func SpellSwapCreate530CA0(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
 	caster, target := record.Caster, record.Target
-	if caster == nil || byte(record.StateFlags)&0x20 != 0 || target == nil ||
+	if caster == nil || record.stateFlagsLowByte()&durationSpellAbortUpdate != 0 || target == nil ||
 		target.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) || caster == target ||
 		target.ObjClass.Has(object.ClassMonster) && uint32(target.ObjSubClass)&0x4000 != 0 {
 		return 1

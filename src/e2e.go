@@ -3309,7 +3309,7 @@ func (sc *e2eScenario) ArmOvalShield(name string) {
 			e2eError(fmt.Errorf("OVAL SHIELD duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_OVAL_SHIELD) ||
 			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellOvalShieldCreatePointer_531490() || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
@@ -3337,7 +3337,7 @@ func (sc *e2eScenario) AssertOvalShieldUpdate(name string) {
 	}, func() {
 		record, player := e2e.ovalShieldRecord, e2e.ovalShieldPlayer
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -3349,7 +3349,7 @@ func (sc *e2eScenario) AssertOvalShieldUpdate(name string) {
 			return
 		}
 		if record.Target != player || record.Update != legacy.SpellOvalShieldUpdatePointer_5314F0() ||
-			math.Float32bits(record.CastOrigin.X) != 0x3fdccccc || record.StateFlags&1 != 0 ||
+			math.Float32bits(record.CastOrigin.X) != 0x3fdccccc || record.StateFlags&server.DurationSpellPendingRemoval != 0 ||
 			!player.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
 			e2eError(fmt.Errorf("OVAL SHIELD update state: found=%t record=%p target=%p flags=%#x pos-bits=%#x buff=%t",
 				found, record, record.Target, record.StateFlags, math.Float32bits(record.CastOrigin.X),
@@ -3380,7 +3380,7 @@ func (sc *e2eScenario) AssertShieldDamage(name string) {
 			return
 		}
 		var record *server.DurSpell
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur.Spell == uint32(spell.SPELL_SHIELD) && cur.Target == player {
 				record = cur
 				break
@@ -3438,7 +3438,7 @@ func (sc *e2eScenario) ArmChannelLife(name string) {
 			e2eError(fmt.Errorf("CHANNEL LIFE duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_CHANNEL_LIFE) ||
 			record.Caster != player || record.Target != player ||
 			record.GlyphCastMode != 0 || record.Update != legacy.SpellChannelLifeUpdatePointer_52F460() {
@@ -3462,7 +3462,7 @@ func (sc *e2eScenario) AssertChannelLifeUpdate(name string) {
 	}, func() {
 		record, player := e2e.channelLifeRecord, e2e.channelLifePlayer
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -3498,7 +3498,7 @@ func (sc *e2eScenario) ArmFirewalk(name string) {
 			e2eError(fmt.Errorf("FIREWALK duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_FIREWALK) ||
 			record.Target != player || record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
 			record.StartFrame != record.InitializationMarker {
@@ -3520,7 +3520,7 @@ func (sc *e2eScenario) AssertFirewalkUpdate(name string) {
 	}, func() {
 		record, player := e2e.firewalkRecord, e2e.firewalkPlayer
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -3563,7 +3563,7 @@ func (sc *e2eScenario) ArmGreaterHeal(name string) {
 			e2eError(fmt.Errorf("GREATER HEAL duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_GREATER_HEAL) ||
 			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellGreaterHealCreatePointer_52F220() || record.Update != legacy.SpellGreaterHealUpdatePointer_52F2E0() {
@@ -3588,7 +3588,7 @@ func (sc *e2eScenario) AssertGreaterHealUpdate(name string) {
 	}, func() {
 		record, player := e2e.greaterHealRecord, e2e.greaterHealPlayer
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -3624,7 +3624,7 @@ func (sc *e2eScenario) ArmForceOfNature(name string) {
 			e2eError(fmt.Errorf("FORCE OF NATURE duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		charge := noxServer.spells.duration.forceOfNatureCharges[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_FORCE_OF_NATURE) ||
 			record.Caster != player || charge == nil || record.Update != legacy.SpellForceOfNatureUpdatePointer_52EFD0() {
@@ -3648,7 +3648,7 @@ func (sc *e2eScenario) AssertForceOfNatureChargeRemoved(name string) {
 	}, func() {
 		record := e2e.forceOfNatureRecord
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -3684,7 +3684,7 @@ func (sc *e2eScenario) AssertForceOfNatureCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.forceOfNatureRecord != nil && noxServer.Frame() >= e2e.forceOfNatureFrame+14
 	}, func() {
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == e2e.forceOfNatureRecord {
 				e2eError(fmt.Errorf("FORCE OF NATURE duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -3788,7 +3788,7 @@ func (sc *e2eScenario) ArmManaBomb(name string) {
 			e2eError(fmt.Errorf("MANA BOMB duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		charge := noxServer.spells.duration.manaBombCharges[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_MANA_BOMB) ||
 			record.Caster != player || charge == nil || record.Update != legacy.SpellManaBombUpdatePointer_5310C0() {
@@ -3813,7 +3813,7 @@ func (sc *e2eScenario) AssertManaBombUpdateAndCancel(name string) {
 	}, func() {
 		record, player := e2e.manaBombRecord, e2e.manaBombPlayer
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -3839,7 +3839,7 @@ func (sc *e2eScenario) AssertManaBombCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.manaBombRecord != nil && noxServer.Frame()-e2e.manaBombFrame >= 2
 	}, func() {
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == e2e.manaBombRecord {
 				e2eError(fmt.Errorf("MANA BOMB duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -3876,7 +3876,7 @@ func (sc *e2eScenario) ArmChainLightning(name string) {
 			e2eError(fmt.Errorf("CHAIN LIGHTNING duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_CHAIN_LIGHTNING) ||
 			record.Caster != player || record.Update != legacy.SpellChainLightningUpdatePointer_52F8A0() {
 			e2eError(fmt.Errorf("CHAIN LIGHTNING creation state: record=%p caster=%p target=%p", record, player, target))
@@ -3897,7 +3897,7 @@ func (sc *e2eScenario) AssertChainLightningUpdateAndCancel(name string) {
 	}, func() {
 		record := e2e.chainLightningRecord
 		found, rayFound := false, false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -3930,7 +3930,7 @@ func (sc *e2eScenario) AssertChainLightningCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.chainLightningRecord != nil && noxServer.Frame()-e2e.chainLightningFrame >= 2
 	}, func() {
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == e2e.chainLightningRecord {
 				e2eError(fmt.Errorf("CHAIN LIGHTNING duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -3981,7 +3981,7 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 			e2eError(fmt.Errorf("ENERGY BOLT duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_LIGHTNING) ||
 			record.Update != legacy.SpellLightningUpdatePointer_52E850() || record.Caster != player {
 			e2eError(fmt.Errorf("ENERGY BOLT creation state: record=%p player=%p", record, player))
@@ -4083,7 +4083,7 @@ func (sc *e2eScenario) AssertEnergyBoltUpdateAndCancel(name string) {
 	}, func() {
 		record, target := e2e.energyBoltRecord, e2e.monster
 		linked := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				linked = true
 				break
@@ -4113,7 +4113,7 @@ func (sc *e2eScenario) AssertEnergyBoltCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.energyBoltRecord != nil && noxServer.Frame()-e2e.energyBoltFrame >= 2
 	}, func() {
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == e2e.energyBoltRecord {
 				e2eError(fmt.Errorf("ENERGY BOLT duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4144,7 +4144,7 @@ func (sc *e2eScenario) ArmDrainMana(name string) {
 			e2eError(fmt.Errorf("DRAIN MANA duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_DRAIN_MANA) ||
 			record.Update != legacy.SpellDrainManaUpdatePointer_52E210() || record.Caster != player {
 			e2eError(fmt.Errorf("DRAIN MANA creation state: record=%p player=%p", record, player))
@@ -4164,7 +4164,7 @@ func (sc *e2eScenario) AssertDrainManaUpdateAndCancel(name string) {
 	}, func() {
 		record, target := e2e.drainManaRecord, e2e.monster
 		linked := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				linked = true
 				break
@@ -4189,7 +4189,7 @@ func (sc *e2eScenario) AssertDrainManaCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.drainManaRecord != nil && noxServer.Frame()-e2e.drainManaFrame >= 2
 	}, func() {
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == e2e.drainManaRecord {
 				e2eError(fmt.Errorf("DRAIN MANA duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4295,7 +4295,7 @@ func (sc *e2eScenario) ArmTurnUndead(name string) {
 			e2eError(fmt.Errorf("TURN UNDEAD duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil {
 			e2eError(fmt.Errorf("TURN UNDEAD duration not linked for player %p", player))
 			return
@@ -4336,7 +4336,7 @@ func (sc *e2eScenario) ArmBlink(name string) {
 			e2eError(fmt.Errorf("BLINK duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_BLINK) ||
 			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellBlinkCreatePointer_530310() ||
@@ -4360,7 +4360,7 @@ func (sc *e2eScenario) AssertBlinkCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.blinkRecord != nil && noxServer.Frame() >= e2e.blinkFrame+3
 	}, func() {
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == e2e.blinkRecord {
 				e2eError(fmt.Errorf("BLINK duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4407,7 +4407,7 @@ func (sc *e2eScenario) ArmSwap(name string) {
 			e2eError(fmt.Errorf("SWAP duration creation failed for caster %p and target %p", caster, target))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_SWAP) ||
 			record.Caster != caster || record.Target != target ||
 			record.Create != legacy.SpellSwapCreatePointer_530CA0() || record.Update != legacy.SpellSwapUpdatePointer_530D30() {
@@ -4434,7 +4434,7 @@ func (sc *e2eScenario) AssertSwapCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.swapRecord != nil && noxServer.Frame() >= e2e.swapFrame+3
 	}, func() {
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == e2e.swapRecord {
 				e2eError(fmt.Errorf("SWAP duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4475,7 +4475,7 @@ func (sc *e2eScenario) ArmTeleportToTarget(name string) {
 			e2eError(fmt.Errorf("TELEPORT TO TARGET duration creation failed: player=%p origin=%v destination=%v", player, origin, destination))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_TO_TARGET) ||
 			record.Caster != player || record.Target != player || record.AimPos != destination ||
 			record.Create != legacy.SpellTeleportToTargetCreatePointer_530A30() ||
@@ -4498,7 +4498,7 @@ func (sc *e2eScenario) AssertTeleportToTargetCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.teleportTargetRecord != nil && noxServer.Frame() >= e2e.teleportTargetFrame+3
 	}, func() {
-		for record := noxServer.Spells.Dur.List; record != nil; record = record.Next {
+		for record := noxServer.Spells.Dur.ListHead_753954; record != nil; record = record.Next {
 			if record == e2e.teleportTargetRecord {
 				e2eError(fmt.Errorf("TELEPORT TO TARGET duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4553,7 +4553,7 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 			e2eError(fmt.Errorf("TELEPORT POP duration creation failed: player=%p marker=%p", player, marker))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_POP) ||
 			record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellTeleportPopCreatePointer_530820() || record.Update != legacy.SpellTeleportPopUpdatePointer_530880() {
@@ -4574,7 +4574,7 @@ func (sc *e2eScenario) AssertTeleportPopCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.teleportPopRecord != nil && noxServer.Frame() >= e2e.teleportPopFrame+3
 	}, func() {
-		for record := noxServer.Spells.Dur.List; record != nil; record = record.Next {
+		for record := noxServer.Spells.Dur.ListHead_753954; record != nil; record = record.Next {
 			if record == e2e.teleportPopRecord {
 				e2eError(fmt.Errorf("TELEPORT POP duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4636,7 +4636,7 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 			e2eError(fmt.Errorf("TELEPORT TO MARK duration creation failed: player=%p marker=%p", player, marker))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		if record == nil || record.Spell != uint32(spell.SPELL_TELEPORT_TO_MARK_2) ||
 			record.Source != player || record.Caster != player || record.Target != player ||
 			record.Create != legacy.SpellTeleportToMarkCreatePointer_5305D0() || record.Update != legacy.SpellTeleportToMarkUpdatePointer_530650() {
@@ -4657,7 +4657,7 @@ func (sc *e2eScenario) AssertTeleportToMarkCompleted(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
 		return e2e.teleportMarkRecord != nil && noxServer.Frame() >= e2e.teleportMarkFrame+3
 	}, func() {
-		for record := noxServer.Spells.Dur.List; record != nil; record = record.Next {
+		for record := noxServer.Spells.Dur.ListHead_753954; record != nil; record = record.Next {
 			if record == e2e.teleportMarkRecord {
 				e2eError(fmt.Errorf("TELEPORT TO MARK duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4703,7 +4703,7 @@ func (sc *e2eScenario) AssertTurnUndeadActiveAndCancel(name string) {
 	}, func() {
 		record := e2e.turnUndeadRecord
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -4733,7 +4733,7 @@ func (sc *e2eScenario) AssertTurnUndeadCompleted(name string) {
 		return e2e.turnUndeadRecord != nil && noxServer.Frame() >= e2e.turnUndeadFrame+6
 	}, func() {
 		record := e2e.turnUndeadRecord
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				e2eError(fmt.Errorf("TURN UNDEAD duration still linked at frame %d", noxServer.Frame()))
 				return
@@ -4769,7 +4769,7 @@ func (sc *e2eScenario) ArmMoonglow(name string) {
 			e2eError(fmt.Errorf("MOONGLOW duration creation failed for player %p", player))
 			return
 		}
-		record := noxServer.Spells.Dur.List
+		record := noxServer.Spells.Dur.ListHead_753954
 		visual := noxServer.spells.duration.moonglowVisuals[record]
 		if record == nil || record.Spell != uint32(spell.SPELL_MOONGLOW) ||
 			record.Target != player || record.Create != legacy.SpellMoonglowCreatePointer_531A00() ||
@@ -4795,7 +4795,7 @@ func (sc *e2eScenario) AssertMoonglowAndCancel(name string) {
 	}, func() {
 		record, player := e2e.moonglowRecord, e2e.moonglowPlayer
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break
@@ -4820,7 +4820,7 @@ func (sc *e2eScenario) AssertMoonglowDestroyed(name string) {
 	}, func() {
 		record := e2e.moonglowRecord
 		found := false
-		for cur := noxServer.Spells.Dur.List; cur != nil; cur = cur.Next {
+		for cur := noxServer.Spells.Dur.ListHead_753954; cur != nil; cur = cur.Next {
 			if cur == record {
 				found = true
 				break

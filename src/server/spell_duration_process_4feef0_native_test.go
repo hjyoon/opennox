@@ -201,7 +201,7 @@ func TestSpellDurationProcess4FEEF0ServerBinding(t *testing.T) {
 	recordA.Next = recordB
 	recordB.Next = recordC
 	recordC.Next = recordD
-	durations := SpellsDuration{s: srv, List: recordA}
+	durations := SpellsDuration{s: srv, ListHead_753954: recordA}
 	requireSpellDurationProcessNativePointers4FEEF0(t,
 		unsafe.Pointer(srv), unsafe.Pointer(deadCaster), unsafe.Pointer(destroyed12),
 		unsafe.Pointer(liveCaster), unsafe.Pointer(destroyed24), unsafe.Pointer(recordA),
@@ -231,8 +231,8 @@ func TestSpellDurationProcess4FEEF0ServerBinding(t *testing.T) {
 	if recordD.StateFlags != 0xfedcba80 {
 		t.Fatalf("future record D flags = %#x, want unchanged", recordD.StateFlags)
 	}
-	if durations.List != recordB || recordB.Next != recordC || recordC.Next != recordD {
-		t.Fatalf("surviving list = %p -> %p -> %p, want B -> C -> D", durations.List, recordB.Next, recordC.Next)
+	if durations.ListHead_753954 != recordB || recordB.Next != recordC || recordC.Next != recordD {
+		t.Fatalf("surviving list = %p -> %p -> %p, want B -> C -> D", durations.ListHead_753954, recordB.Next, recordC.Next)
 	}
 	runtime.KeepAlive(srv)
 	runtime.KeepAlive(deadCaster)

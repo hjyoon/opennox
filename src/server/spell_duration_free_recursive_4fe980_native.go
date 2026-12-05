@@ -44,7 +44,7 @@ func (sp *SpellsDuration) SpellDurationFreeRecursive4FE980(record *DurSpell) {
 			return value.Next
 		},
 		loadAllocator: func() alloc.ClassT[DurSpell] {
-			return sp.alloc
+			return sp.recordPool_753950
 		},
 		freeObjectFirst: func(allocator alloc.ClassT[DurSpell], value *DurSpell) {
 			allocator.FreeObjectFirst(value)

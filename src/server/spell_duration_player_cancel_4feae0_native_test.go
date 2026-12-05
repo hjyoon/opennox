@@ -116,7 +116,7 @@ func TestPlayerCancelSpells4FEAE0ServerBinding(t *testing.T) {
 	recordC := &DurSpell{Caster: caster, StateFlags: 0xfedcba40}
 	recordA.Next = recordB
 	recordB.Next = recordC
-	durations := SpellsDuration{List: recordA}
+	durations := SpellsDuration{ListHead_753954: recordA}
 	requirePlayerCancelNativePointers4FEAE0(t,
 		unsafe.Pointer(caster), unsafe.Pointer(other),
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(recordC),
@@ -134,7 +134,7 @@ func TestPlayerCancelSpells4FEAE0ServerBinding(t *testing.T) {
 
 func TestPlayerCancelSpells4FEAE0ServerBindingMatchesNilCaster(t *testing.T) {
 	record := &DurSpell{StateFlags: 0x87654320}
-	durations := SpellsDuration{List: record}
+	durations := SpellsDuration{ListHead_753954: record}
 
 	got := durations.PlayerCancelSpells4FEAE0(nil)
 

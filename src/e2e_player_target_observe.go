@@ -149,7 +149,7 @@ func (sc *e2eScenario) ObservePlayerTarget(name string) {
 			e2eError(fmt.Errorf("player-target observation requires a current server and client"))
 			return
 		}
-		out, err := e2eReadPlayerTarget(noxServer.Frame(), noxServer.Players.HostUnit(), noxServer.S().Spells.Dur.List, noxServer.S())
+		out, err := e2eReadPlayerTarget(noxServer.Frame(), noxServer.Players.HostUnit(), noxServer.S().Spells.Dur.ListHead_753954, noxServer.S())
 		if err != nil {
 			e2eError(err)
 			return

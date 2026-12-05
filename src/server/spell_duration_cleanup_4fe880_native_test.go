@@ -43,32 +43,32 @@ func TestSpellFreeDurations4FE880NativeStateEffects(t *testing.T) {
 	if record == nil {
 		t.Fatal("native allocation returned nil")
 	}
-	spells.List = record
-	class := spells.alloc.Class
+	spells.ListHead_753954 = record
+	class := spells.recordPool_753950.Class
 
 	spells.SpellFreeDurations4FE880()
 
-	if spells.alloc.Class != class {
-		t.Fatalf("allocator handle = %p, want preserved stale handle %p", spells.alloc.Class, class)
+	if spells.recordPool_753950.Class != class {
+		t.Fatalf("allocator handle = %p, want preserved stale handle %p", spells.recordPool_753950.Class, class)
 	}
-	if spells.List != nil {
-		t.Fatalf("duration list = %p, want nil", spells.List)
+	if spells.ListHead_753954 != nil {
+		t.Fatalf("duration list = %p, want nil", spells.ListHead_753954)
 	}
-	if spells.lastID != 1 {
-		t.Fatalf("last duration ID = %d, want preserved 1", spells.lastID)
+	if spells.lastIssuedID_753958 != 1 {
+		t.Fatalf("last duration ID = %d, want preserved 1", spells.lastIssuedID_753958)
 	}
 }
 
 func TestSpellFreeDurations4FE880NativeNilAllocator(t *testing.T) {
 	spells := SpellsDuration{
-		List:   &DurSpell{ID: 0x1234},
-		lastID: 0xabcd,
+		ListHead_753954:     &DurSpell{ID: 0x1234},
+		lastIssuedID_753958: 0xabcd,
 	}
 	spells.SpellFreeDurations4FE880()
-	if spells.alloc.Class != nil || spells.List != nil || spells.lastID != 0xabcd {
+	if spells.recordPool_753950.Class != nil || spells.ListHead_753954 != nil || spells.lastIssuedID_753958 != 0xabcd {
 		t.Fatalf(
 			"allocator/list/lastID = (%p, %p, %#x), want (nil, nil, %#x)",
-			spells.alloc.Class, spells.List, spells.lastID, uint16(0xabcd),
+			spells.recordPool_753950.Class, spells.ListHead_753954, spells.lastIssuedID_753958, uint16(0xabcd),
 		)
 	}
 }

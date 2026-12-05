@@ -32,12 +32,12 @@ func TestSpellDurationCleanupExport4FE880UsesLiveNativeServer(t *testing.T) {
 	if record == nil {
 		t.Fatal("native allocation returned nil")
 	}
-	srv.Spells.Dur.List = record
+	srv.Spells.Dur.ListHead_753954 = record
 
 	spellDurationCleanupExportCall4FE880()
 
-	if srv.Spells.Dur.List != nil {
-		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.List)
+	if srv.Spells.Dur.ListHead_753954 != nil {
+		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.ListHead_753954)
 	}
 }
 
@@ -50,11 +50,11 @@ func TestSpellDurationCleanupExport4FE880AcceptsNilAllocator(t *testing.T) {
 	t.Cleanup(func() {
 		GetServer = oldGetServer
 	})
-	srv.Spells.Dur.List = &server.DurSpell{ID: 0x1234}
+	srv.Spells.Dur.ListHead_753954 = &server.DurSpell{ID: 0x1234}
 
 	spellDurationCleanupExportCall4FE880()
 
-	if srv.Spells.Dur.List != nil {
-		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.List)
+	if srv.Spells.Dur.ListHead_753954 != nil {
+		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.ListHead_753954)
 	}
 }

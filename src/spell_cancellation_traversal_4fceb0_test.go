@@ -244,7 +244,7 @@ func TestSpellCancellationTraversal4FCEB0ProductionBinding(t *testing.T) {
 	second := &server.DurSpell{}
 	first.Next = second
 	base := new(server.Server)
-	base.Spells.Dur.List = first
+	base.Spells.Dur.ListHead_753954 = first
 	s := &Server{Server: base}
 
 	if got := s.SpellCancellationTraversal4FCEB0(2); got != 0 {

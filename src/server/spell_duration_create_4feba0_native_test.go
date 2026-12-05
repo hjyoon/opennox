@@ -286,7 +286,7 @@ func TestSpellDurationCreate4FEBA0ServerBinding(t *testing.T) {
 	srv.SetFrame(1234)
 	stale, freeStale := alloc.NewHigh(DurSpell{})
 	stale.StateFlags = 0x12345601
-	srv.Spells.Dur.List = stale
+	srv.Spells.Dur.ListHead_753954 = stale
 
 	second, freeSecond := alloc.NewHigh(Object{})
 	third, freeThird := alloc.NewHigh(Object{})
@@ -363,7 +363,7 @@ func TestSpellDurationCreate4FEBA0ServerBinding(t *testing.T) {
 	if got != 1 || destroyed != 1 {
 		t.Fatalf("result/destroyed = %d/%d, want 1/1", got, destroyed)
 	}
-	record := srv.Spells.Dur.List
+	record := srv.Spells.Dur.ListHead_753954
 	if record == nil || createRecord != record {
 		t.Fatalf("list/create record = %p/%p, want same non-nil record", record, createRecord)
 	}
@@ -432,10 +432,10 @@ func TestSpellDurationCreate4FEBA0ServerBindingAllowsNilCasterGlyph(t *testing.T
 			},
 		},
 	)
-	if got != 1 || srv.Spells.Dur.List == nil {
-		t.Fatalf("result/list = %d/%p, want 1/non-nil", got, srv.Spells.Dur.List)
+	if got != 1 || srv.Spells.Dur.ListHead_753954 == nil {
+		t.Fatalf("result/list = %d/%p, want 1/non-nil", got, srv.Spells.Dur.ListHead_753954)
 	}
-	if record := srv.Spells.Dur.List; record.Caster != nil || record.GlyphAnchor != fourth || record.CastOrigin != fourth.PosVec {
+	if record := srv.Spells.Dur.ListHead_753954; record.Caster != nil || record.GlyphAnchor != fourth || record.CastOrigin != fourth.PosVec {
 		t.Fatalf("nil-caster Glyph record = caster %p, anchor %p, pos %#v", record.Caster, record.GlyphAnchor, record.CastOrigin)
 	}
 	if audioCalls != 1 || audioObject != nil {

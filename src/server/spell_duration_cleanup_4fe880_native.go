@@ -22,13 +22,13 @@ func spellDurationCleanupNative4FE880(deps spellDurationCleanupNativeDeps4FE880)
 func (sp *SpellsDuration) SpellFreeDurations4FE880() {
 	spellDurationCleanupNative4FE880(spellDurationCleanupNativeDeps4FE880{
 		loadAllocator: func() alloc.ClassT[DurSpell] {
-			return sp.alloc
+			return sp.recordPool_753950
 		},
 		freeAllocator: func(value alloc.ClassT[DurSpell]) {
 			value.Free()
 		},
 		clearList: func() {
-			sp.List = nil
+			sp.ListHead_753954 = nil
 		},
 	})
 }

@@ -42,7 +42,7 @@ func TestSpellDurationCancelSelected4FEE90NativeLayouts(t *testing.T) {
 		caster:  unsafe.Offsetof(DurSpell{}.Caster),
 		next:    unsafe.Offsetof(DurSpell{}.Next),
 		spSize:  unsafe.Sizeof(SpellsDuration{}),
-		list:    unsafe.Offsetof(SpellsDuration{}.List),
+		list:    unsafe.Offsetof(SpellsDuration{}.ListHead_753954),
 	}
 	if got != want {
 		t.Fatalf("native layout on %s/%s = %+v, want %+v", runtime.GOOS, runtime.GOARCH, got, want)
@@ -127,7 +127,7 @@ func TestSpellDurationCancelSelected4FEE90ServerBinding(t *testing.T) {
 	recordA.Next = recordB
 	recordB.Next = recordC
 	recordC.Next = recordD
-	durations := SpellsDuration{List: recordA}
+	durations := SpellsDuration{ListHead_753954: recordA}
 	requireSpellDurationCancelSelectedNativePointers4FEE90(t,
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(recordC), unsafe.Pointer(recordD),
 		unsafe.Pointer(caster), unsafe.Pointer(other),
@@ -158,7 +158,7 @@ func TestSpellDurationCancelSelected4FEE90ServerNilCasterIdentity(t *testing.T) 
 	recordA := &DurSpell{Spell: 35, StateFlags: 0xabcdef40}
 	recordB := &DurSpell{Spell: 43, StateFlags: 0x12345680}
 	recordA.Next = recordB
-	durations := SpellsDuration{List: recordA}
+	durations := SpellsDuration{ListHead_753954: recordA}
 	durations.SpellDurationCancelSelected4FEE90(nil)
 	if recordA.StateFlags != 0xabcdef41 || recordB.StateFlags != 0x12345681 {
 		t.Fatalf("nil-caster flags = %#x/%#x, want 0xabcdef41/0x12345681", recordA.StateFlags, recordB.StateFlags)

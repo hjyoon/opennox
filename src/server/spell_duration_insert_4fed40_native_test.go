@@ -106,13 +106,13 @@ func TestSpellDurationInsert4FED40NativeListState(t *testing.T) {
 		previous := new(DurSpell)
 		record.Prev = previous
 		record.Next = previous
-		spells.List = head
+		spells.ListHead_753954 = head
 
 		spells.SpellDurationInsert4FED40(record)
 
-		if spells.List != record || record.Prev != nil || record.Next != head || head.Prev != record {
+		if spells.ListHead_753954 != record || record.Prev != nil || record.Next != head || head.Prev != record {
 			t.Fatalf("links = head %p record.Prev %p record.Next %p old.Prev %p, want %p/nil/%p/%p",
-				spells.List, record.Prev, record.Next, head.Prev, record, head, record)
+				spells.ListHead_753954, record.Prev, record.Next, head.Prev, record, head, record)
 		}
 	})
 
@@ -120,9 +120,9 @@ func TestSpellDurationInsert4FED40NativeListState(t *testing.T) {
 		var spells SpellsDuration
 		record := &DurSpell{Prev: new(DurSpell), Next: new(DurSpell)}
 		spells.SpellDurationInsert4FED40(record)
-		if spells.List != record || record.Prev != nil || record.Next != nil {
+		if spells.ListHead_753954 != record || record.Prev != nil || record.Next != nil {
 			t.Fatalf("links = head %p Prev %p Next %p, want %p/nil/nil",
-				spells.List, record.Prev, record.Next, record)
+				spells.ListHead_753954, record.Prev, record.Next, record)
 		}
 	})
 }
@@ -130,7 +130,7 @@ func TestSpellDurationInsert4FED40NativeListState(t *testing.T) {
 func TestSpellDurationInsert4FED40NativeDoesNotGuardNilRecord(t *testing.T) {
 	var spells SpellsDuration
 	head := &DurSpell{Prev: new(DurSpell)}
-	spells.List = head
+	spells.ListHead_753954 = head
 
 	var recovered any
 	func() {
@@ -143,8 +143,8 @@ func TestSpellDurationInsert4FED40NativeDoesNotGuardNilRecord(t *testing.T) {
 	if head.Prev != nil {
 		t.Fatalf("old head Prev = %p, want nil record stored before fault", head.Prev)
 	}
-	if spells.List != head {
-		t.Fatalf("head = %p, want original %p after fault", spells.List, head)
+	if spells.ListHead_753954 != head {
+		t.Fatalf("head = %p, want original %p after fault", spells.ListHead_753954, head)
 	}
 }
 

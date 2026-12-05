@@ -37,9 +37,9 @@ func newItemCancelDurSpellsWorld4FEB60() *itemCancelDurSpellsWorld4FEB60 {
 		owner: itemCancelDurSpellsOwner4FEB60,
 		items: map[uint64]*itemCancelDurSpellsItemState4FEB60{
 			itemCancelDurSpellsItem4FEB60: {
-				class: itemCancelDurSpellsClass4FEB60,
-				subclass: itemCancelDurSpellsSpell43Bit4FEB60 |
-					itemCancelDurSpellsSpell59Bit4FEB60,
+				class: itemCancelWandClass4FEB60,
+				subclass: itemCancelLightningStaff4FEB60 |
+					itemCancelOblivionOrbStaff4FEB60,
 			},
 		},
 		after: make(map[string]func()),
@@ -90,9 +90,9 @@ func (w *itemCancelDurSpellsWorld4FEB60) hooks() ItemCancelDurSpellsHooks4FEB60[
 
 func TestItemCancelDurSpells4FEB60LiveSubclassReloadAndCachedOwner(t *testing.T) {
 	w := newItemCancelDurSpellsWorld4FEB60()
-	w.items[w.item].subclass = itemCancelDurSpellsSpell43Bit4FEB60
+	w.items[w.item].subclass = itemCancelLightningStaff4FEB60
 	w.after["cancel:43:200000456"] = func() {
-		w.items[w.item].subclass |= itemCancelDurSpellsSpell59Bit4FEB60
+		w.items[w.item].subclass |= itemCancelOblivionOrbStaff4FEB60
 		w.owner = itemCancelDurSpellsSameLowOwner4FEB60
 	}
 
@@ -125,7 +125,7 @@ func TestItemCancelDurSpells4FEB60LiveSubclassReloadAndCachedOwner(t *testing.T)
 func TestItemCancelDurSpells4FEB60FirstCallbackCanSuppressSecond(t *testing.T) {
 	w := newItemCancelDurSpellsWorld4FEB60()
 	w.after["cancel:43:200000456"] = func() {
-		w.items[w.item].subclass &^= itemCancelDurSpellsSpell59Bit4FEB60
+		w.items[w.item].subclass &^= itemCancelOblivionOrbStaff4FEB60
 	}
 
 	ItemCancelDurSpells4FEB60(w.hooks())
@@ -149,26 +149,26 @@ func TestItemCancelDurSpells4FEB60ClassAndSubclassGates(t *testing.T) {
 	}{
 		{
 			name:       "wrong-class",
-			class:      ^itemCancelDurSpellsClass4FEB60,
-			subclass:   itemCancelDurSpellsSpell43Bit4FEB60 | itemCancelDurSpellsSpell59Bit4FEB60,
+			class:      ^itemCancelWandClass4FEB60,
+			subclass:   itemCancelLightningStaff4FEB60 | itemCancelOblivionOrbStaff4FEB60,
 			wantEvents: []string{"item:100000123", "class:100000123:ffffefff"},
 		},
 		{
 			name:       "no-spell-bits",
-			class:      itemCancelDurSpellsClass4FEB60,
+			class:      itemCancelWandClass4FEB60,
 			wantEvents: []string{"item:100000123", "class:100000123:1000", "subclass:100000123:0", "owner:200000456", "subclass:100000123:0"},
 		},
 		{
 			name:       "spell-43-only",
-			class:      itemCancelDurSpellsClass4FEB60,
-			subclass:   itemCancelDurSpellsSpell43Bit4FEB60,
+			class:      itemCancelWandClass4FEB60,
+			subclass:   itemCancelLightningStaff4FEB60,
 			wantEvents: []string{"item:100000123", "class:100000123:1000", "subclass:100000123:40000", "owner:200000456", "cancel:43:200000456", "subclass:100000123:40000"},
 			wantSpells: []int32{43},
 		},
 		{
 			name:       "spell-59-only",
-			class:      itemCancelDurSpellsClass4FEB60,
-			subclass:   itemCancelDurSpellsSpell59Bit4FEB60,
+			class:      itemCancelWandClass4FEB60,
+			subclass:   itemCancelOblivionOrbStaff4FEB60,
 			wantEvents: []string{"item:100000123", "class:100000123:1000", "subclass:100000123:4000000", "owner:200000456", "subclass:100000123:4000000", "cancel:59:200000456"},
 			wantSpells: []int32{59},
 		},
@@ -198,7 +198,7 @@ func TestItemCancelDurSpells4FEB60ClassAndSubclassGates(t *testing.T) {
 func TestItemCancelDurSpells4FEB60NilOwnerIsForwarded(t *testing.T) {
 	w := newItemCancelDurSpellsWorld4FEB60()
 	w.owner = 0
-	w.items[w.item].subclass = itemCancelDurSpellsSpell43Bit4FEB60
+	w.items[w.item].subclass = itemCancelLightningStaff4FEB60
 
 	ItemCancelDurSpells4FEB60(w.hooks())
 

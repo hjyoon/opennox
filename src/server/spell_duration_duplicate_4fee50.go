@@ -39,7 +39,7 @@ func spellDurationDuplicate4FEE50[Record, Object comparable](
 		if h.loadGlyphCastMode(record) == 0 {
 			if h.loadSpell(record) == requestedSpell {
 				if h.loadCaster(record) == caster {
-					if h.loadFlagsLowByte(record)&1 == 0 {
+					if h.loadFlagsLowByte(record)&DurationSpellPendingRemoval == 0 {
 						return 1
 					}
 				}

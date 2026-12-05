@@ -30,9 +30,9 @@ func TestSpellDurationAllocatorNative4FE850LayoutResultAndStateEffects(t *testin
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			spells := SpellsDuration{
-				alloc:  alloc.ClassT[DurSpell]{Class: oldClass},
-				List:   list,
-				lastID: 0xabcd,
+				recordPool_753950:   alloc.ClassT[DurSpell]{Class: oldClass},
+				ListHead_753954:     list,
+				lastIssuedID_753958: 0xabcd,
 			}
 			got := spellDurationAllocatorNative4FE850(spellDurationAllocatorNativeDeps4FE850{
 				newClass: func(name string, recordSize uintptr, capacity int) alloc.ClassT[DurSpell] {
@@ -45,20 +45,20 @@ func TestSpellDurationAllocatorNative4FE850LayoutResultAndStateEffects(t *testin
 					return alloc.ClassT[DurSpell]{Class: tc.allocator}
 				},
 				storeAllocator: func(value alloc.ClassT[DurSpell]) {
-					spells.alloc = value
+					spells.recordPool_753950 = value
 				},
 			})
 
 			if got != tc.want {
 				t.Fatalf("result = %d, want %d", got, tc.want)
 			}
-			if spells.alloc.Class != tc.allocator {
-				t.Fatalf("stored allocator = %p, want %p", spells.alloc.Class, tc.allocator)
+			if spells.recordPool_753950.Class != tc.allocator {
+				t.Fatalf("stored allocator = %p, want %p", spells.recordPool_753950.Class, tc.allocator)
 			}
-			if spells.List != list || spells.lastID != 0xabcd {
+			if spells.ListHead_753954 != list || spells.lastIssuedID_753958 != 0xabcd {
 				t.Fatalf(
 					"list/lastID = %p/%#x, want preserved %p/%#x",
-					spells.List, spells.lastID, list, uint16(0xabcd),
+					spells.ListHead_753954, spells.lastIssuedID_753958, list, uint16(0xabcd),
 				)
 			}
 		})

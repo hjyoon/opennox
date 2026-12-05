@@ -43,13 +43,14 @@ func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *ser
 		dispelMissile_52BC90(missile)
 		return true
 	})
-	for active := s.Spells.Dur.List; active != nil; active = active.Next {
-		activeSpell := spell.ID(active.Spell)
-		if s.Spells.HasFlags(activeSpell, things.SpellCanCounter) && (active.StateFlags&0x2 == 0 || activeSpell == spell.SPELL_CHAIN_LIGHTNING) {
-			dx := float64(active.CastOrigin.X - castingObject.PosVec.X)
-			dy := float64(active.CastOrigin.Y - castingObject.PosVec.Y)
+	for record := s.Spells.Dur.ListHead_753954; record != nil; record = record.Next {
+		durationSpell := spell.ID(record.Spell)
+		if s.Spells.HasFlags(durationSpell, things.SpellCanCounter) &&
+			(record.StateFlags&server.DurationSpellCastFromWand == 0 || durationSpell == spell.SPELL_CHAIN_LIGHTNING) {
+			dx := float64(record.CastOrigin.X - castingObject.PosVec.X)
+			dy := float64(record.CastOrigin.Y - castingObject.PosVec.Y)
 			if dy*dy+dx*dx <= radius*radius {
-				s.Spells.Dur.CancelSpell(active)
+				s.Spells.Dur.CancelSpell(record)
 			}
 		}
 	}

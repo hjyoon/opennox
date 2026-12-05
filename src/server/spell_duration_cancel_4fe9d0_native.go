@@ -79,12 +79,8 @@ func spellDurationCancelServerDeps4FE9D0(sp *SpellsDuration) spellDurationCancel
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next
 		},
-		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.StateFlags)
-		},
-		storeFlagsLowByte: func(record *DurSpell, flags byte) {
-			record.StateFlags = record.StateFlags&^0xff | uint32(flags)
-		},
+		loadFlagsLowByte:  (*DurSpell).stateFlagsLowByte,
+		storeFlagsLowByte: (*DurSpell).setStateFlagsLowByte,
 	}
 }
 

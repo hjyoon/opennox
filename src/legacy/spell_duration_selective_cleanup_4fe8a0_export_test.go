@@ -42,12 +42,12 @@ func TestSpellDurationSelectiveCleanupExport4FE8A0ZeroModeUsesLiveNativeServer(t
 	if record == nil {
 		t.Fatal("native duration allocation returned nil")
 	}
-	srv.Spells.Dur.List = record
+	srv.Spells.Dur.ListHead_753954 = record
 
 	spellDurationSelectiveCleanupExportCall4FE8A0(0)
 
-	if srv.Spells.Dur.List != nil {
-		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.List)
+	if srv.Spells.Dur.ListHead_753954 != nil {
+		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.ListHead_753954)
 	}
 	next := srv.Spells.Dur.NewRaw()
 	if next == nil || next.ID != 2 {
@@ -85,16 +85,16 @@ func TestSpellDurationSelectiveCleanupExport4FE8A0NonzeroModePreservesNativePoin
 
 	spellDurationSelectiveCleanupExportCall4FE8A0(math.MinInt32)
 
-	if srv.Spells.Dur.List != keep || keep.Prev != nil || keep.Next != nil {
-		t.Fatalf("kept list = head %p prev %p next %p, want %p/nil/nil", srv.Spells.Dur.List, keep.Prev, keep.Next, keep)
+	if srv.Spells.Dur.ListHead_753954 != keep || keep.Prev != nil || keep.Next != nil {
+		t.Fatalf("kept list = head %p prev %p next %p, want %p/nil/nil", srv.Spells.Dur.ListHead_753954, keep.Prev, keep.Next, keep)
 	}
 }
 
 func TestSpellDurationSelectiveCleanupExport4FE8A0AcceptsNilAllocator(t *testing.T) {
 	srv := useSpellDurationSelectiveCleanupLegacyServer4FE8A0(t)
-	srv.Spells.Dur.List = &server.DurSpell{ID: 0x1234}
+	srv.Spells.Dur.ListHead_753954 = &server.DurSpell{ID: 0x1234}
 	spellDurationSelectiveCleanupExportCall4FE8A0(0)
-	if srv.Spells.Dur.List != nil {
-		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.List)
+	if srv.Spells.Dur.ListHead_753954 != nil {
+		t.Fatalf("duration list = %p, want nil", srv.Spells.Dur.ListHead_753954)
 	}
 }

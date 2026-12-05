@@ -26,11 +26,9 @@ func spellDurationCleanupTraversalServerDeps4FED70(
 ) spellDurationCleanupTraversalNativeDeps4FED70 {
 	return spellDurationCleanupTraversalNativeDeps4FED70{
 		loadFirst: func() *DurSpell {
-			return sp.List
+			return sp.ListHead_753954
 		},
-		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.StateFlags)
-		},
+		loadFlagsLowByte: (*DurSpell).stateFlagsLowByte,
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next
 		},

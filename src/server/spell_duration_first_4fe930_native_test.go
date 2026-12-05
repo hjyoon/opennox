@@ -49,15 +49,15 @@ func TestSpellDurationFirst4FE930NativeListState(t *testing.T) {
 	first := new(DurSpell)
 	second := new(DurSpell)
 
-	spells.List = first
+	spells.ListHead_753954 = first
 	if got := spells.SpellDurationFirst4FE930(); got != first {
 		t.Fatalf("first result = %p, want %p", got, first)
 	}
-	spells.List = second
+	spells.ListHead_753954 = second
 	if got := spells.SpellDurationFirst4FE930(); got != second {
 		t.Fatalf("second result = %p, want live replacement %p", got, second)
 	}
-	spells.List = nil
+	spells.ListHead_753954 = nil
 	if got := spells.SpellDurationFirst4FE930(); got != nil {
 		t.Fatalf("nil-list result = %p, want nil", got)
 	}

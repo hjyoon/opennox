@@ -62,9 +62,9 @@ func spellDurationProcessLive4FEEF0[Record, Object, Update comparable](
 		return
 	}
 
-	update := h.LoadUpdate(record)
+	updateCallback := h.LoadUpdate(record)
 	var nilUpdate Update
-	if update != nilUpdate && h.CallUpdate(update, record) != 0 {
+	if updateCallback != nilUpdate && h.CallUpdate(updateCallback, record) != 0 {
 		h.Cancel(record)
 	}
 }
@@ -89,14 +89,14 @@ func SpellDurationProcess4FEEF0[Record, Object, Update comparable](
 	}
 
 	for {
-		flags := h.LoadFlagsLowByte(record)
-		next := h.LoadNext(record)
-		if flags&1 != 0 {
+		stateFlags := h.LoadFlagsLowByte(record)
+		nextRecord := h.LoadNext(record)
+		if stateFlags&DurationSpellPendingRemoval != 0 {
 			h.Destroy(record)
 		} else {
 			spellDurationProcessLive4FEEF0(record, h)
 		}
-		record = next
+		record = nextRecord
 		if record == nilRecord {
 			return
 		}

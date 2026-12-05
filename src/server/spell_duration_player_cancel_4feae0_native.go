@@ -27,7 +27,7 @@ func playerCancelSpellsNative4FEAE0(
 func (sp *SpellsDuration) PlayerCancelSpells4FEAE0(caster *Object) int32 {
 	return playerCancelSpellsNative4FEAE0(caster, playerCancelSpellsNativeDeps4FEAE0{
 		loadFirst: func() *DurSpell {
-			return sp.List
+			return sp.ListHead_753954
 		},
 		loadCaster: func(record *DurSpell) *Object {
 			return record.Caster

@@ -36,7 +36,7 @@ func SpellForceOfNatureCreate52EF30(record *DurSpell, runtime SpellForceOfNature
 		source = record.Caster
 		if wand := forceOfNatureEquippedWand52EF30(source); wand != nil &&
 			uint32(wand.ObjSubClass)&0x200000 != 0 && wand.UseData.Ptr != nil && wand.UseData.AsWand().Flags&4 != 0 {
-			record.StateFlags |= 2
+			record.StateFlags |= DurationSpellCastFromWand
 		}
 	}
 	record.EffectData0 = int32(uint32(record.EffectData0)&0xffff0000 | uint32(source.Direction1))

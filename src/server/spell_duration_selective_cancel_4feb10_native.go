@@ -32,7 +32,7 @@ func spellCancelDurSpellNative4FEB10(
 func (sp *SpellsDuration) SpellCancelDurSpell4FEB10(requestedSpell int32, caster *Object) int32 {
 	return spellCancelDurSpellNative4FEB10(requestedSpell, caster, spellCancelDurSpellNativeDeps4FEB10{
 		loadFirst: func() *DurSpell {
-			return sp.List
+			return sp.ListHead_753954
 		},
 		loadSpell: func(record *DurSpell) int32 {
 			return int32(record.Spell)

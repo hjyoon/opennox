@@ -29,16 +29,16 @@ func spellDurationNewNative4FE950(deps spellDurationNewNativeDeps4FE950) *DurSpe
 func (sp *SpellsDuration) SpellDurationNew4FE950() *DurSpell {
 	return spellDurationNewNative4FE950(spellDurationNewNativeDeps4FE950{
 		loadAllocator: func() alloc.ClassT[DurSpell] {
-			return sp.alloc
+			return sp.recordPool_753950
 		},
 		newObject: func(allocator alloc.ClassT[DurSpell]) *DurSpell {
 			return allocator.NewObject()
 		},
 		loadLastID: func() uint16 {
-			return sp.lastID
+			return sp.lastIssuedID_753958
 		},
 		storeLastID: func(id uint16) {
-			sp.lastID = id
+			sp.lastIssuedID_753958 = id
 		},
 		storeRecordID: func(record *DurSpell, id uint16) {
 			record.ID = id

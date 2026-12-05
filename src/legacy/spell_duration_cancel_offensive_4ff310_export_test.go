@@ -59,7 +59,7 @@ func TestSpellDurationCancelOffensiveExport4FF310PreservesNativePointer(t *testi
 	record.Caster = caster
 	record.Spell = 31
 	record.StateFlags = 0xa1b2c300
-	srv.Spells.Dur.List = record
+	srv.Spells.Dur.ListHead_753954 = record
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{

@@ -28,19 +28,19 @@ func TestSpellsDurationFreeClearsListAfterAllocator(t *testing.T) {
 	if record == nil {
 		t.Fatal("NewRaw returned nil")
 	}
-	spells.List = record
-	allocator := spells.alloc.Class
-	lastID := spells.lastID
+	spells.ListHead_753954 = record
+	allocator := spells.recordPool_753950.Class
+	lastID := spells.lastIssuedID_753958
 
 	spells.Free()
 
-	if spells.List != nil {
-		t.Fatalf("list = %p, want nil", spells.List)
+	if spells.ListHead_753954 != nil {
+		t.Fatalf("list = %p, want nil", spells.ListHead_753954)
 	}
-	if spells.alloc.Class != allocator {
-		t.Fatalf("allocator global changed from %p to %p", allocator, spells.alloc.Class)
+	if spells.recordPool_753950.Class != allocator {
+		t.Fatalf("allocator global changed from %p to %p", allocator, spells.recordPool_753950.Class)
 	}
-	if spells.lastID != lastID {
-		t.Fatalf("last ID = %d, want preserved %d", spells.lastID, lastID)
+	if spells.lastIssuedID_753958 != lastID {
+		t.Fatalf("last ID = %d, want preserved %d", spells.lastIssuedID_753958, lastID)
 	}
 }

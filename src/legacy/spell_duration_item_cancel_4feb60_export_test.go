@@ -65,7 +65,7 @@ func TestItemCancelDurSpellsExport4FEB60PreservesNativePointers(t *testing.T) {
 	record59.Spell = 59
 	record59.Caster = owner
 	record59.StateFlags = 0x89abcdee
-	srv.Spells.Dur.List = record43
+	srv.Spells.Dur.ListHead_753954 = record43
 	requireItemCancelDurSpellsLegacyPointers4FEB60(t,
 		unsafe.Pointer(owner), unsafe.Pointer(item), unsafe.Pointer(record43), unsafe.Pointer(record59),
 	)
@@ -91,7 +91,7 @@ func TestItemCancelDurSpellsExport4FEB60ClassGateAndNilOwner(t *testing.T) {
 	item.ObjSubClass = object.SubClass(0x40000)
 	record.Spell = 43
 	record.StateFlags = 0x76543210
-	srv.Spells.Dur.List = record
+	srv.Spells.Dur.ListHead_753954 = record
 	requireItemCancelDurSpellsLegacyPointers4FEB60(t, unsafe.Pointer(item), unsafe.Pointer(record))
 
 	itemCancelDurSpellsExportCall4FEB60(nil, item)

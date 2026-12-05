@@ -25,7 +25,7 @@ func UndeadKillerUpdateRaw53E190(obj *Object, h UndeadKillerUpdateRawRuntime53E1
 
 func undeadKillerUpdate53E190(obj *Object, data *UndeadKillerCollideData, h UndeadKillerUpdateRawRuntime53E190) {
 	record := data.Spell
-	if record != nil && uint8(record.StateFlags)&1 != 0 {
+	if record != nil && record.stateFlagsLowByte()&DurationSpellPendingRemoval != 0 {
 		h.DelayedDelete(obj)
 		return
 	}

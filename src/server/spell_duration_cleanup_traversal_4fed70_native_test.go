@@ -43,7 +43,7 @@ func TestSpellDurationCleanupTraversal4FED70NativeListAndSavedSuccessor(t *testi
 	recordC.Prev = recordB
 	requireNativeSpellDurationCleanupPointers4FED70(t, recordA, recordB, recordC)
 
-	spells := SpellsDuration{List: recordA}
+	spells := SpellsDuration{ListHead_753954: recordA}
 	var destroyed []*DurSpell
 	spells.SpellDurationCleanupTraversal4FED70(func(record *DurSpell) {
 		destroyed = append(destroyed, record)
@@ -55,9 +55,9 @@ func TestSpellDurationCleanupTraversal4FED70NativeListAndSavedSuccessor(t *testi
 	if !reflect.DeepEqual(destroyed, []*DurSpell{recordA, recordC}) {
 		t.Fatalf("destroyed = %p, want [%p %p]", destroyed, recordA, recordC)
 	}
-	if spells.List != recordB || recordB.Prev != nil || recordB.Next != nil {
+	if spells.ListHead_753954 != recordB || recordB.Prev != nil || recordB.Next != nil {
 		t.Fatalf("surviving list = head %p Prev %p Next %p, want %p/nil/nil",
-			spells.List, recordB.Prev, recordB.Next, recordB)
+			spells.ListHead_753954, recordB.Prev, recordB.Next, recordB)
 	}
 	if recordA.StateFlags != 0x12345601 || recordB.StateFlags != 0x89abcdee || recordC.StateFlags != 0xfedcba81 {
 		t.Fatalf("flags changed = %#x/%#x/%#x", recordA.StateFlags, recordB.StateFlags, recordC.StateFlags)

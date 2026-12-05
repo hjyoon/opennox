@@ -52,7 +52,7 @@ func TestServerExplicitHighOwnerIsolation(t *testing.T) {
 	}
 	requireExplicitHighServerPointer(t, b.C())
 	a.Spell, b.Spell = 19, 37
-	high.Spells.Dur.alloc.FreeObjectFirst(b)
+	high.Spells.Dur.recordPool_753950.FreeObjectFirst(b)
 	reused := high.Spells.Dur.NewRaw()
 	if reused != b || reused.Spell != 0 || a.Spell != 19 {
 		t.Fatal("high duration reuse failed to clear storage or affected another owner")

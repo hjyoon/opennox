@@ -97,14 +97,14 @@ func TestSpellDurationFreeRecursiveNative4FE980PreservesPointersAndOrder(t *test
 }
 
 func TestSpellDurationFreeRecursive4FE980NativeAllocatorReuse(t *testing.T) {
-	spells := SpellsDuration{alloc: alloc.NewClassTHigh("DurationFree4FE980", DurSpell{}, 5)}
-	t.Cleanup(spells.alloc.Free)
+	spells := SpellsDuration{recordPool_753950: alloc.NewClassTHigh("DurationFree4FE980", DurSpell{}, 5)}
+	t.Cleanup(spells.recordPool_753950.Free)
 
-	root := spells.alloc.NewObject()
-	sub108A := spells.alloc.NewObject()
-	sub108B := spells.alloc.NewObject()
-	grandchild := spells.alloc.NewObject()
-	sub104 := spells.alloc.NewObject()
+	root := spells.recordPool_753950.NewObject()
+	sub108A := spells.recordPool_753950.NewObject()
+	sub108B := spells.recordPool_753950.NewObject()
+	grandchild := spells.recordPool_753950.NewObject()
+	sub104 := spells.recordPool_753950.NewObject()
 	for name, record := range map[string]*DurSpell{
 		"root":       root,
 		"Sub108 A":   sub108A,
@@ -123,7 +123,7 @@ func TestSpellDurationFreeRecursive4FE980NativeAllocatorReuse(t *testing.T) {
 
 	wantReuse := []*DurSpell{root, sub104, sub108B, sub108A, grandchild}
 	for i, want := range wantReuse {
-		got := spells.alloc.NewObject()
+		got := spells.recordPool_753950.NewObject()
 		if got != want {
 			t.Fatalf("reuse %d = %p, want depth-first FreeObjectFirst order %p", i, got, want)
 		}

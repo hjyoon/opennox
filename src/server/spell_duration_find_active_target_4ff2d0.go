@@ -35,7 +35,7 @@ func SpellDurationFindActiveTarget4FF2D0[Record, Object comparable](
 
 	var nilObject Object
 	for {
-		if h.LoadFlagsLow(record)&1 == 0 && h.LoadSpell(record) == requestedSpell {
+		if h.LoadFlagsLow(record)&DurationSpellPendingRemoval == 0 && h.LoadSpell(record) == requestedSpell {
 			recordTarget := h.LoadTarget(record)
 			if recordTarget != nilObject && recordTarget == target {
 				return record

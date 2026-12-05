@@ -33,7 +33,7 @@ func spellDurationDuplicateNative4FEE50(
 func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDuplicateNativeDeps4FEE50 {
 	return spellDurationDuplicateNativeDeps4FEE50{
 		loadHead: func() *DurSpell {
-			return sp.List
+			return sp.ListHead_753954
 		},
 		loadGlyphCastMode: func(record *DurSpell) uint32 {
 			return record.GlyphCastMode
@@ -44,9 +44,7 @@ func spellDurationDuplicateServerDeps4FEE50(sp *SpellsDuration) spellDurationDup
 		loadCaster: func(record *DurSpell) *Object {
 			return record.Caster
 		},
-		loadFlagsLowByte: func(record *DurSpell) byte {
-			return byte(record.StateFlags)
-		},
+		loadFlagsLowByte: (*DurSpell).stateFlagsLowByte,
 		loadNext: func(record *DurSpell) *DurSpell {
 			return record.Next
 		},

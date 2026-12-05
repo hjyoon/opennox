@@ -48,7 +48,7 @@ func TestSpellDurationFindActiveTargetExport4FF2D0PreservesNativePointers(t *tes
 	recordB.StateFlags = 0xabcdef00
 	recordB.Spell = 0x80000000
 	recordB.Target = target
-	srv.Spells.Dur.List = recordA
+	srv.Spells.Dur.ListHead_753954 = recordA
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{
@@ -77,7 +77,7 @@ func TestSpellDurationFindActiveTargetExport4FF2D0PreservesNativePointers(t *tes
 		t.Fatalf("CGo result after active-head replacement = %p, want %p", got, recordA)
 	}
 
-	srv.Spells.Dur.List = nil
+	srv.Spells.Dur.ListHead_753954 = nil
 	if got := spellDurationFindActiveTargetExportCall4FF2D0(math.MinInt32, target); got != nil {
 		t.Fatalf("empty-list CGo result = %p, want nil", got)
 	}

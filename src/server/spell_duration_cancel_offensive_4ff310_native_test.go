@@ -151,7 +151,7 @@ func TestSpellDurationCancelOffensive4FF310ServerBinding(t *testing.T) {
 	recordB.Caster, recordB.Spell, recordB.StateFlags, recordB.Next = caster, 32, 0x22222200, recordC
 	recordC.Caster, recordC.Spell, recordC.StateFlags, recordC.Next = caster, 31, 0xa1b2c300, recordD
 	recordD.Caster, recordD.Spell, recordD.StateFlags = caster, unsignedHighSpell, 0x44444400
-	srv.Spells.Dur.List = recordA
+	srv.Spells.Dur.ListHead_753954 = recordA
 
 	srv.Spells.Dur.SpellDurationCancelOffensive4FF310(caster)
 	if recordA.StateFlags != 0x11111100 || recordB.StateFlags != 0x22222200 || recordD.StateFlags != 0x44444400 {
@@ -163,7 +163,7 @@ func TestSpellDurationCancelOffensive4FF310ServerBinding(t *testing.T) {
 
 	recordNil.Spell = 31
 	recordNil.StateFlags = 0x55667700
-	srv.Spells.Dur.List = recordNil
+	srv.Spells.Dur.ListHead_753954 = recordNil
 	srv.Spells.Dur.SpellDurationCancelOffensive4FF310(nil)
 	if recordNil.StateFlags != 0x55667701 {
 		t.Fatalf("nil-caster flags = %#x, want low cancellation bit 0x55667701", recordNil.StateFlags)

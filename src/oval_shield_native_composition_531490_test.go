@@ -179,8 +179,8 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		offensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &source.Object, StateFlags: 0xaabbcc00, Next: &defensive.Record}
 		defensive.Record = server.DurSpell{Spell: uint32(spell.SPELL_OVAL_SHIELD), Caster: &source.Object, StateFlags: 0x11223300, Next: &otherSpell.Record}
 		otherSpell.Record = server.DurSpell{Spell: uint32(spell.SPELL_FIREBALL), Caster: &other.Object, StateFlags: 0x44556600}
-		s.Spells.Dur.List = &offensive.Record
-		t.Cleanup(func() { s.Spells.Dur.List = nil }) // C-owned fixture nodes outlive list cleanup.
+		s.Spells.Dur.ListHead_753954 = &offensive.Record
+		t.Cleanup(func() { s.Spells.Dur.ListHead_753954 = nil }) // C-owned fixture nodes outlive list cleanup.
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, p := range []unsafe.Pointer{f.Record.C(), source.Object.CObj(), other.Object.CObj(), unsafe.Pointer(&update.Data), unsafe.Pointer(&info.Player), offensive.Record.C(), defensive.Record.C(), otherSpell.Record.C()} {
@@ -230,7 +230,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		expectedRecord.Record.ExpirationFrame = wantExpiry
 	}
 	if mode == "player-refresh-cancel" {
-		if offensive.Record.StateFlags != 0xaabbcc01 || source.Object.HasEnchant(server.ENCHANT_INVISIBLE) || source.Object.BuffsDur[server.ENCHANT_INVISIBLE] != 0 || source.Object.BuffsPower[server.ENCHANT_INVISIBLE] != 0 || s.Spells.Dur.List != &offensive.Record {
+		if offensive.Record.StateFlags != 0xaabbcc01 || source.Object.HasEnchant(server.ENCHANT_INVISIBLE) || source.Object.BuffsDur[server.ENCHANT_INVISIBLE] != 0 || source.Object.BuffsPower[server.ENCHANT_INVISIBLE] != 0 || s.Spells.Dur.ListHead_753954 != &offensive.Record {
 			t.Fatal("production offensive cancellation and Invisibility removal")
 		}
 		if len(reports) != 1 {

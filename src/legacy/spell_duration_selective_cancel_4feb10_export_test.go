@@ -68,7 +68,7 @@ func TestSpellCancelDurSpellExport4FEB10PreservesNativePointersAndSummonRange(t 
 	recordC.Spell = 114
 	recordC.Caster = caster
 	recordC.StateFlags = 0xfedcba40
-	srv.Spells.Dur.List = recordA
+	srv.Spells.Dur.ListHead_753954 = recordA
 	requireSpellCancelDurSpellLegacyPointers4FEB10(t,
 		unsafe.Pointer(caster), unsafe.Pointer(other),
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(recordC),
@@ -96,7 +96,7 @@ func TestSpellCancelDurSpellExport4FEB10PreservesSignedDword(t *testing.T) {
 	record.Spell = uint32(0x80000000)
 	record.Caster = caster
 	record.StateFlags = 0x76543210
-	srv.Spells.Dur.List = record
+	srv.Spells.Dur.ListHead_753954 = record
 	requireSpellCancelDurSpellLegacyPointers4FEB10(t, unsafe.Pointer(caster), unsafe.Pointer(record))
 
 	spellCancelDurSpellExportCall4FEB10(math.MinInt32, caster)
@@ -114,14 +114,14 @@ func TestSpellCancelDurSpellExport4FEB10MatchesNilCasterAndEmpty(t *testing.T) {
 	t.Cleanup(freeRecord)
 	record.Spell = 67
 	record.StateFlags = 0x87654320
-	srv.Spells.Dur.List = record
+	srv.Spells.Dur.ListHead_753954 = record
 	requireSpellCancelDurSpellLegacyPointers4FEB10(t, unsafe.Pointer(record))
 
 	spellCancelDurSpellExportCall4FEB10(67, nil)
 	if record.StateFlags != 0x87654321 {
 		t.Fatalf("flags = %#x, want 0x87654321", record.StateFlags)
 	}
-	srv.Spells.Dur.List = nil
+	srv.Spells.Dur.ListHead_753954 = nil
 	spellCancelDurSpellExportCall4FEB10(math.MaxInt32, nil)
 	runtime.KeepAlive(record)
 }

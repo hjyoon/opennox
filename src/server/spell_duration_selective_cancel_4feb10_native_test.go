@@ -49,8 +49,8 @@ func TestSpellCancelDurSpell4FEB10NativeLayouts(t *testing.T) {
 		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster), unsafe.Sizeof(uintptr(0))},
 		{"Next width", unsafe.Sizeof(DurSpell{}.Next), unsafe.Sizeof(uintptr(0))},
 		{"SpellsDuration size", unsafe.Sizeof(SpellsDuration{}), wantSpellsDurationSize},
-		{"SpellsDuration.List", unsafe.Offsetof(SpellsDuration{}.List), wantList},
-		{"SpellsDuration.lastID", unsafe.Offsetof(SpellsDuration{}.lastID), wantLastID},
+		{"SpellsDuration.List", unsafe.Offsetof(SpellsDuration{}.ListHead_753954), wantList},
+		{"SpellsDuration.lastID", unsafe.Offsetof(SpellsDuration{}.lastIssuedID_753958), wantLastID},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -139,7 +139,7 @@ func TestSpellCancelDurSpell4FEB10ServerBinding(t *testing.T) {
 	recordC := &DurSpell{Spell: 114, Caster: caster, StateFlags: 0xfedcba40}
 	recordA.Next = recordB
 	recordB.Next = recordC
-	durations := SpellsDuration{List: recordA}
+	durations := SpellsDuration{ListHead_753954: recordA}
 	requireSpellCancelDurSpellNativePointers4FEB10(t,
 		unsafe.Pointer(caster), unsafe.Pointer(other),
 		unsafe.Pointer(recordA), unsafe.Pointer(recordB), unsafe.Pointer(recordC),
@@ -158,7 +158,7 @@ func TestSpellCancelDurSpell4FEB10ServerBinding(t *testing.T) {
 func TestSpellCancelDurSpell4FEB10ServerBindingSignedDword(t *testing.T) {
 	caster := new(Object)
 	record := &DurSpell{Spell: uint32(0x80000000), Caster: caster, StateFlags: 0x76543210}
-	durations := SpellsDuration{List: record}
+	durations := SpellsDuration{ListHead_753954: record}
 
 	if got := durations.SpellCancelDurSpell4FEB10(math.MinInt32, caster); got != 0 || record.StateFlags != 0x76543211 {
 		t.Fatalf("result/flags = %d/%#x, want 0/0x76543211", got, record.StateFlags)
@@ -169,7 +169,7 @@ func TestSpellCancelDurSpell4FEB10ServerBindingSignedDword(t *testing.T) {
 func TestSpellCancelDurSpell4FEB10CancelForBinding(t *testing.T) {
 	caster := new(Object)
 	record := &DurSpell{Spell: 67, Caster: caster, StateFlags: 0xabcdef20}
-	durations := SpellsDuration{List: record}
+	durations := SpellsDuration{ListHead_753954: record}
 
 	durations.CancelFor(spell.ID(67), caster)
 
@@ -181,7 +181,7 @@ func TestSpellCancelDurSpell4FEB10CancelForBinding(t *testing.T) {
 
 func TestSpellCancelDurSpell4FEB10ServerBindingMatchesNilCasterAndEmpty(t *testing.T) {
 	record := &DurSpell{Spell: 67, StateFlags: 0x87654320}
-	durations := SpellsDuration{List: record}
+	durations := SpellsDuration{ListHead_753954: record}
 
 	if got := durations.SpellCancelDurSpell4FEB10(67, nil); got != 0 || record.StateFlags != 0x87654321 {
 		t.Fatalf("result/flags = %d/%#x, want 0/0x87654321", got, record.StateFlags)

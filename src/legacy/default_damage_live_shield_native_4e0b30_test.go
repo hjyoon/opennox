@@ -49,9 +49,9 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 777, object.ClassWand, 0, 0
 			weapon.InitData = unsafe.Pointer(initData)
 			*duration = server.DurSpell{Spell: uint32(spell.SPELL_SHIELD), Target: target, Level: 1, EffectData0: 42}
-			oldHead := srv.Spells.Dur.List
-			srv.Spells.Dur.List = duration
-			t.Cleanup(func() { srv.Spells.Dur.List = oldHead }) // Before record free/Server.Close.
+			oldHead := srv.Spells.Dur.ListHead_753954
+			srv.Spells.Dur.ListHead_753954 = duration
+			t.Cleanup(func() { srv.Spells.Dur.ListHead_753954 = oldHead }) // Before record free/Server.Close.
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(weapon), unsafe.Pointer(update), unsafe.Pointer(playerUpdate), unsafe.Pointer(player), unsafe.Pointer(health), unsafe.Pointer(initData), unsafe.Pointer(duration)} {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
 					t.Fatalf("native pointer=%p, want >4 GiB", ptr)

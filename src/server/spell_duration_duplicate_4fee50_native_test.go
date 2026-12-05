@@ -48,7 +48,7 @@ func TestSpellDurationDuplicate4FEE50NativeLayouts(t *testing.T) {
 		flags88: unsafe.Offsetof(DurSpell{}.StateFlags),
 		next:    unsafe.Offsetof(DurSpell{}.Next),
 		spSize:  unsafe.Sizeof(SpellsDuration{}),
-		list:    unsafe.Offsetof(SpellsDuration{}.List),
+		list:    unsafe.Offsetof(SpellsDuration{}.ListHead_753954),
 	}
 	if got != want {
 		t.Fatalf("native layout on %s/%s = %+v, want %+v", runtime.GOOS, runtime.GOARCH, got, want)
@@ -139,7 +139,7 @@ func TestSpellDurationDuplicate4FEE50ServerAndCompatibilityBindings(t *testing.T
 	recordC := &DurSpell{Spell: 59, Caster: caster, StateFlags: 0xffffff80}
 	recordA.Next = recordB
 	recordB.Next = recordC
-	durations := SpellsDuration{List: recordA}
+	durations := SpellsDuration{ListHead_753954: recordA}
 	requireSpellDurationDuplicateNativePointers4FEE50(t,
 		unsafe.Pointer(caster), unsafe.Pointer(other), unsafe.Pointer(recordA),
 		unsafe.Pointer(recordB), unsafe.Pointer(recordC),
@@ -168,7 +168,7 @@ func TestSpellDurationDuplicate4FEE50ServerAndCompatibilityBindings(t *testing.T
 
 func TestSpellDurationDuplicate4FEE50ServerNilCasterDisabledAndEmpty(t *testing.T) {
 	record := &DurSpell{Spell: 43, StateFlags: 0xfffffffe}
-	durations := SpellsDuration{List: record}
+	durations := SpellsDuration{ListHead_753954: record}
 	if got := durations.SpellDurationDuplicate4FEE50(43, nil); got != 1 {
 		t.Fatalf("nil-caster result = %d, want canonical one", got)
 	}

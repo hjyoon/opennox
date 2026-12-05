@@ -166,9 +166,7 @@ func spellDurationCreateNative4FEBA0(
 		StoreInitializationMarker: func(record *DurSpell, value uint32) {
 			record.InitializationMarker = value
 		},
-		StoreFlagsLowByte: func(record *DurSpell, value byte) {
-			record.StateFlags = record.StateFlags&^0xff | uint32(value)
-		},
+		StoreFlagsLowByte: (*DurSpell).setStateFlagsLowByte,
 		StoreExpirationFrame: func(record *DurSpell, value uint32) {
 			record.ExpirationFrame = value
 		},

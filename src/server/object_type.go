@@ -423,8 +423,7 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		typ.Shape.Kind = ShapeKindCenter
 	case things.Circle:
 		typ.Shape.Kind = ShapeKindCircle
-		typ.Shape.Circle.Radius = extent.R
-		typ.Shape.Circle.RadiusSquared = extent.R * extent.R
+		typ.Shape.SetCircleRadius(extent.R)
 	case things.Box:
 		typ.Shape.Kind = ShapeKindBox
 		typ.Shape.Box.Width = extent.W
@@ -735,6 +734,14 @@ type Shape struct {
 		RadiusSquared float32 `json:"R2"` // PE32 Shape+0x08. GAME.EXE file offset 0x10B6A2 compares squared distances.
 	}
 	Box ShapeBox // PE32 +0x0C.
+}
+
+// SetCircleRadius stores the radius and the x87 square used by the native
+// EXTENT parser and drawable link at PE32 file offsets 0x023B5F and 0x04D1BB.
+func (shape *Shape) SetCircleRadius(radius float32) {
+	shape.Circle.Radius = radius
+	radiusWide := float64(radius)
+	shape.Circle.RadiusSquared = shapeBoxSpill428270(radiusWide * radiusWide)
 }
 
 // ShapeBox stores dimensions and four center-relative corner offsets.

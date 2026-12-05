@@ -1075,9 +1075,7 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 
 	// GAME.EXE PE32 file offsets 0x04D1AC–0x04D1BB copy the kind and radius, then store its square.
 	s.Shape.Kind = server.ShapeKind(typ.ShapeKind)
-	radius := typ.ShapeRadius
-	s.Shape.Circle.Radius = radius
-	s.Shape.Circle.RadiusSquared = radius * radius
+	s.Shape.SetCircleRadius(typ.ShapeRadius)
 	s.Shape.Box.Width = typ.ShapeBoxWidth
 	s.Shape.Box.Height = typ.ShapeBoxHeight
 	if s.Shape.Kind == server.ShapeKindBox {

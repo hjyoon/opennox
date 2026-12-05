@@ -12,6 +12,19 @@ type mapTraceObstaclesHooks50B580 struct {
 	lineTrace   func(types.Rectf, types.Rectf) bool
 }
 
+// circleBlocksRay_50B68B follows the shared x87 circle test at PE32 file
+// offsets 0x10B68B and 0x13732B. C0 or C3 marks an intersection, including
+// points on the boundary and unordered comparisons.
+func circleBlocksRay_50B68B(projected, center types.Pointf, radiusSquared float32) bool {
+	deltaX := experienceAdd53TowardZero(float64(projected.X), -float64(center.X))
+	deltaY := experienceAdd53TowardZero(float64(projected.Y), -float64(center.Y))
+	distanceSquared := experienceAdd53TowardZero(
+		experienceMul53TowardZero(deltaY, deltaY),
+		experienceMul53TowardZero(deltaX, deltaX),
+	)
+	return !(distanceSquared > float64(radiusSquared))
+}
+
 // mapTraceObstacles_50B580 follows GAME.EXE at PE32 file offsets 0x10B580
 // and 0x10B600. The rectangle iterator keeps visiting objects after its
 // callback clears the global result. Later callbacks leave the result alone.
@@ -44,14 +57,7 @@ func mapTraceObstacles_50B580(source *Object, rayStart, rayEnd types.Pointf, hoo
 			if !ok {
 				return
 			}
-			// GAME.EXE subtracts the binary32 coordinates and performs both
-			// products and the sum in the x87 register stack. Binary64 exactly
-			// represents those operations for binary32 inputs and avoids the
-			// premature binary32 rounding of the previous implementation.
-			deltaX := float64(nearestRayPoint.X) - float64(candidateCenter.X)
-			deltaY := float64(nearestRayPoint.Y) - float64(candidateCenter.Y)
-			distanceSquared := deltaY*deltaY + deltaX*deltaX
-			if distanceSquared <= float64(shape.Circle.RadiusSquared) {
+			if circleBlocksRay_50B68B(nearestRayPoint, candidateCenter, shape.Circle.RadiusSquared) {
 				pathClear = false
 			}
 		case ShapeKindBox:

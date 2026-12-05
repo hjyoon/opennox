@@ -62,3 +62,32 @@ func TestObjectUpdateCollider4E7290NativeNilFaults(t *testing.T) {
 	var obj *Object
 	obj.UpdateColliderAtCurrentPosition_4E7290()
 }
+
+func TestObjectUpdateCollider4E7290NaNOperandOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		position uint32
+		radius   uint32
+		minimum  uint32
+		maximum  uint32
+	}{
+		{"positive radius NaN", 0x41480000, 0x7fc00011, 0x7fc00011, 0x7fc00011},
+		{"negative radius NaN", 0x41480000, 0xffc00011, 0xffc00011, 0xffc00011},
+		{"signaling operands", 0x7f800001, 0xff800ca5, 0x7fc00001, 0xffc00ca5},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			position := math.Float32frombits(tc.position)
+			obj := Object{WorldPosition: types.Ptf(position, position)}
+			obj.Shape.Kind = ShapeKindCircle
+			obj.Shape.Circle.Radius = math.Float32frombits(tc.radius)
+			obj.UpdateColliderAtCurrentPosition_4E7290()
+			got := [4]uint32{
+				math.Float32bits(obj.CollisionBoundsMin.X), math.Float32bits(obj.CollisionBoundsMin.Y),
+				math.Float32bits(obj.CollisionBoundsMax.X), math.Float32bits(obj.CollisionBoundsMax.Y),
+			}
+			if want := [4]uint32{tc.minimum, tc.minimum, tc.maximum, tc.maximum}; got != want {
+				t.Fatalf("bounds = %08x, want %08x", got, want)
+			}
+		})
+	}
+}

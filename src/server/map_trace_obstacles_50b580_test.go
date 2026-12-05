@@ -1,6 +1,7 @@
 package server
 
 import (
+	"math"
 	"reflect"
 	"testing"
 
@@ -101,6 +102,15 @@ func TestMapTraceObstacles50B580KeepsIteratorRunningAfterHit(t *testing.T) {
 	})
 	if clear || visited != 2 || projections != 1 {
 		t.Fatalf("clear = %t, visited = %d, projections = %d; want false, 2, 1", clear, visited, projections)
+	}
+}
+
+func TestMapTraceObstacles50B580UnorderedCircleBlocksRay(t *testing.T) {
+	candidate := circleObstacle50B580(object.ClassImmobile, 0)
+	candidate.Shape.Circle.RadiusSquared = math.Float32frombits(0x7fc00001)
+	clear, _, _ := traceOneObstacle50B580(t, new(Object), candidate, false)
+	if clear {
+		t.Fatal("unordered circle comparison must block the ray")
 	}
 }
 

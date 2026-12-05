@@ -539,13 +539,11 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 		}
 		switch candidate.Shape.Kind {
 		case ShapeKindCircle:
-			if nearestPoint, ok := PointOnTheLine(start, end, candidate.Pos()); ok {
-				offset := nearestPoint.Sub(candidate.Pos())
-				dx, dy := float64(offset.X), float64(offset.Y)
-				if dy*dy+dx*dx <= float64(candidate.Shape.Circle.RadiusSquared) {
-					clear = false
-					return false
-				}
+			center := candidate.Pos()
+			if nearestPoint, ok := PointOnTheLine(start, end, center); ok &&
+				circleBlocksRay_50B68B(nearestPoint, center, candidate.Shape.Circle.RadiusSquared) {
+				clear = false
+				return false
 			}
 		case ShapeKindBox:
 			p := candidate.Pos()

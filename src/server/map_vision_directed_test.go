@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"math"
 	"testing"
 	"unsafe"
 
@@ -28,7 +29,7 @@ func directedVisionUnit(pos types.Pointf) *Object {
 func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 	for _, descending := range []bool{false, true} {
 		for _, reverse := range []bool{false, true} {
-			for _, kind := range []string{"box-on-ray", "box-off-ray", "box-not-shadow", "circle-on-ray", "circle-off-ray", "door-on-ray", "door-off-ray", "door-open-subclass", "unsupported-shape"} {
+			for _, kind := range []string{"box-on-ray", "box-off-ray", "box-not-shadow", "circle-on-ray", "circle-off-ray", "circle-unordered-radius", "door-on-ray", "door-off-ray", "door-open-subclass", "unsupported-shape"} {
 				t.Run(fmt.Sprintf("descending-%t/reverse-%t/%s", descending, reverse, kind), func(t *testing.T) {
 					s := newDirectedVisionMap(t)
 					from, to := types.Ptf(300, 300), types.Ptf(428, 396)
@@ -48,12 +49,15 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 						it.WorldPosition.Y = 696 - point.Y
 					case "box-not-shadow":
 						it.ObjFlags &^= object.FlagShadow
-					case "circle-on-ray", "circle-off-ray":
+					case "circle-on-ray", "circle-off-ray", "circle-unordered-radius":
 						it.Shape.Kind = ShapeKindCircle
 						it.Shape.Circle.Radius, it.Shape.Circle.RadiusSquared = 8, 64
 						want = kind == "circle-off-ray"
 						if want {
 							it.WorldPosition.Y = 696 - point.Y
+						}
+						if kind == "circle-unordered-radius" {
+							it.Shape.Circle.RadiusSquared = math.Float32frombits(0x7fc00001)
 						}
 					case "door-on-ray", "door-off-ray", "door-open-subclass":
 						it.ObjClass = object.ClassDoor

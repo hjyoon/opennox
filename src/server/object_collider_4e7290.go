@@ -31,15 +31,16 @@ type colliderAtNextPosition interface {
 }
 
 func colliderAddBits4E7290(leftBits, rightBits uint32) uint32 {
-	// Preserve startup 53-bit directed arithmetic and the binary32 store.
-	return math.Float32bits(shapeBoxSpill428270(experienceAdd53TowardZero(
-		float64(math.Float32frombits(leftBits)), float64(math.Float32frombits(rightBits)),
+	// FLD quiets a signaling NaN on load. FADD reads the other word from memory.
+	return math.Float32bits(shapeBoxSpill428270(objectForceAdd53_52DF80(
+		float64(math.Float32frombits(leftBits)), objectForceMemory32_52DF80(math.Float32frombits(rightBits)),
 	)))
 }
 
 func colliderSubBits4E7290(positionBits, radiusBits uint32) uint32 {
-	return math.Float32bits(shapeBoxSpill428270(experienceAdd53TowardZero(
-		float64(math.Float32frombits(positionBits)), -float64(math.Float32frombits(radiusBits)),
+	// FLD loads the position before FSUB reads the radius from memory.
+	return math.Float32bits(shapeBoxSpill428270(objectForceSub53_52DF80(
+		float64(math.Float32frombits(positionBits)), objectForceMemory32_52DF80(math.Float32frombits(radiusBits)),
 	)))
 }
 

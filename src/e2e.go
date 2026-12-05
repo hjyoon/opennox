@@ -2167,7 +2167,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		originalVel = player.VelVec
 		originalForce = player.ForceVec
 		originalPos24 = player.ExternalAccel
-		originalZ = player.ZVal
+		originalZ = player.Elevation
 		originalField27 = player.VerticalSpeed
 		originalSupport = player.ObjFlags & supportFlags
 
@@ -2181,7 +2181,7 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		legacy.QueueObjectCollision_537610(player)
 		e2eLog.Printf("ELEVATOR RIDE ARMED: frame=%d player=%p elevator=%p shaft=%p state=%d height=%d flags=%#x pos=%v z=%g",
 			noxServer.Frame(), player, elevator, shaft, elevator.UpdateDataElevator().MovementState,
-			elevator.UpdateDataElevator().PlatformHeight, uint32(elevator.ObjFlags), player.PosVec, player.ZVal)
+			elevator.UpdateDataElevator().PlatformHeight, uint32(elevator.ObjFlags), player.PosVec, player.Elevation)
 	})
 
 	sc.addWhen(0, name+" contact", 1200, func() bool {
@@ -2190,11 +2190,11 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		}
 		height := float32(int32(elevator.UpdateDataElevator().PlatformHeight))
 		return player.PosVec == elevator.PosVec && player.ObjFlags.Has(object.FlagOnObject) &&
-			!player.ObjFlags.Has(object.FlagInHole) && math.Abs(float64(player.ZVal-(height+4))) < 0.01
+			!player.ObjFlags.Has(object.FlagInHole) && math.Abs(float64(player.Elevation-(height+4))) < 0.01
 	}, func() {
 		e2eLog.Printf("ELEVATOR PLAYER BOARDED: frame=%d state=%d height=%d pos=%v z=%g flags=%#x",
 			noxServer.Frame(), elevator.UpdateDataElevator().MovementState, elevator.UpdateDataElevator().PlatformHeight,
-			player.PosVec, player.ZVal, uint32(player.ObjFlags))
+			player.PosVec, player.Elevation, uint32(player.ObjFlags))
 	})
 
 	// War01a's story scripts control this elevator. Let any pending callback
@@ -2215,10 +2215,10 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		return data.MovementState == 2 && data.PlatformHeight == 64 && player.PosVec == shaft.PosVec &&
 			!elevator.ObjFlags.HasAny(object.FlagShort|object.FlagNoCollide) &&
 			player.ObjFlags.Has(object.FlagOnObject) && !player.ObjFlags.Has(object.FlagInHole) &&
-			math.Abs(float64(player.ZVal-4)) < 0.01
+			math.Abs(float64(player.Elevation-4)) < 0.01
 	}, func() {
 		e2eLog.Printf("ELEVATOR PLAYER AT UPPER STOP: frame=%d pos=%v z=%g player_flags=%#x elevator_flags=%#x",
-			noxServer.Frame(), player.PosVec, player.ZVal, uint32(player.ObjFlags), uint32(elevator.ObjFlags))
+			noxServer.Frame(), player.PosVec, player.Elevation, uint32(player.ObjFlags), uint32(elevator.ObjFlags))
 	})
 
 	// The story callback switches the platform off at the upper stop. A second
@@ -2238,10 +2238,10 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		return data.MovementState == 0 && data.PlatformHeight == 0 && player.PosVec == elevator.PosVec &&
 			elevator.ObjFlags.Has(object.FlagShort) && !elevator.ObjFlags.Has(object.FlagNoCollide) &&
 			player.ObjFlags.Has(object.FlagOnObject) && !player.ObjFlags.Has(object.FlagInHole) &&
-			math.Abs(float64(player.ZVal-4)) < 0.01
+			math.Abs(float64(player.Elevation-4)) < 0.01
 	}, func() {
 		e2eLog.Printf("ELEVATOR PLAYER ROUND TRIP: frame=%d pos=%v z=%g flags=%#x",
-			noxServer.Frame(), player.PosVec, player.ZVal, uint32(player.ObjFlags))
+			noxServer.Frame(), player.PosVec, player.Elevation, uint32(player.ObjFlags))
 
 		asObjectS(player).SetPos(originalPos)
 		player.NewPos = originalNewPos
@@ -5786,16 +5786,16 @@ func e2eAssertSmokeBlastDrawables() error {
 			return fmt.Errorf("smoke-blast drawable is inactive: %p flags=%#x", dr, uint32(dr.Flags()))
 		}
 	}
-	if dr := smokes[0]; dr.PosVec != e2e.smokeBlastPos || dr.ZVal != 20 {
-		return fmt.Errorf("Smoke drawable = pos:%v Z:%d, want pos:%v Z:20", dr.PosVec, dr.ZVal, e2e.smokeBlastPos)
+	if dr := smokes[0]; dr.PosVec != e2e.smokeBlastPos || dr.Elevation != 20 {
+		return fmt.Errorf("Smoke drawable = pos:%v Z:%d, want pos:%v Z:20", dr.PosVec, dr.Elevation, e2e.smokeBlastPos)
 	}
 	for _, dr := range puffs {
 		delta := dr.PosVec.Sub(e2e.smokeBlastPos)
-		if delta.X < -15 || delta.X > 15 || delta.Y < -15 || delta.Y > 15 || dr.ZVal < 5 || dr.ZVal > 25 {
-			return fmt.Errorf("Puff drawable = pos:%v delta:%v Z:%d, want offsets -15..15 and Z 5..25", dr.PosVec, delta, dr.ZVal)
+		if delta.X < -15 || delta.X > 15 || delta.Y < -15 || delta.Y > 15 || dr.Elevation < 5 || dr.Elevation > 25 {
+			return fmt.Errorf("Puff drawable = pos:%v delta:%v Z:%d, want offsets -15..15 and Z 5..25", dr.PosVec, delta, dr.Elevation)
 		}
 	}
-	e2eLog.Printf("SMOKE BLAST DECODED: Smoke=%p Puff=%d pos=%v Z=%d pointers=native", smokes[0], len(puffs), e2e.smokeBlastPos, smokes[0].ZVal)
+	e2eLog.Printf("SMOKE BLAST DECODED: Smoke=%p Puff=%d pos=%v Z=%d pointers=native", smokes[0], len(puffs), e2e.smokeBlastPos, smokes[0].Elevation)
 	return nil
 }
 
@@ -5953,9 +5953,9 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 				return
 			}
 			duration := effect.ExpireFrame - effect.StartFrame
-			if duration < 30 || duration > 40 || dr.AngleOrIdleState != 0 || dr.ZVal != 0 || dr.VelZ < 4 || dr.VelZ > 10 {
+			if duration < 30 || duration > 40 || dr.AngleOrIdleState != 0 || dr.Elevation != 0 || dr.VerticalSpeed < 4 || dr.VerticalSpeed > 10 {
 				e2eError(fmt.Errorf("mana-bomb-cancel spark %d effect = duration:%d angle:%d Z:%d VelZ:%d", i,
-					duration, dr.AngleOrIdleState, dr.ZVal, dr.VelZ))
+					duration, dr.AngleOrIdleState, dr.Elevation, dr.VerticalSpeed))
 				return
 			}
 		}
@@ -6139,9 +6139,9 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 			return
 		}
 		for i, dr := range blue {
-			if !dr.Flags().Has(object.FlagActive) || dr.PosVec != from || dr.ZVal != 20 {
+			if !dr.Flags().Has(object.FlagActive) || dr.PosVec != from || dr.Elevation != 20 {
 				e2eError(fmt.Errorf("ricochet BlueSpark %d = pos:%v Z:%d flags:%#x, want pos:%v Z:20 active",
-					i, dr.PosVec, dr.ZVal, uint32(dr.Flags()), from))
+					i, dr.PosVec, dr.Elevation, uint32(dr.Flags()), from))
 				return
 			}
 		}

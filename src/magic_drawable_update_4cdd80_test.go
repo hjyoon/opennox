@@ -14,8 +14,8 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 		PosVec:            image.Pt(140, 240),
 		PreviousPositionX: 100,
 		PreviousPositionY: 200,
-		ZVal:              5,
-		ZVal2:             6,
+		Elevation:         5,
+		SpriteZOffset:     6,
 	}
 	magicEffect := magic.UnionTrail()
 	magicEffect.AnchorX = 110
@@ -123,7 +123,7 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 			spark.LightColor.R != 128 || spark.LightColor.G != 128 || spark.LightColor.B != 255 ||
 			effect.PositionXFixed12 != uint32(140)<<12 || effect.PositionYFixed12 != uint32(240)<<12 ||
 			effect.Speed != 0 || effect.StartFrame != 700 || effect.ExpireFrame != 700+lifetime ||
-			spark.AngleOrIdleState != 0 || spark.ZVal != 5 || spark.ZVal2 != 6 || spark.VelZ != 0 {
+			spark.AngleOrIdleState != 0 || spark.Elevation != 5 || spark.SpriteZOffset != 6 || spark.VerticalSpeed != 0 {
 			t.Fatalf("spark %d not initialized: %+v, %+v", index, spark, effect)
 		}
 	}

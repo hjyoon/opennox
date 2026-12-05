@@ -44,7 +44,7 @@ func TestHandlePointSparkFXNative48EA70(t *testing.T) {
 					if typ != 77 || at != pos {
 						t.Fatalf("spawn = %d/%v", typ, at)
 					}
-					return &client.Drawable{PosVec: at, ZVal: 99, VelZ: 99}
+					return &client.Drawable{PosVec: at, Elevation: 99, VerticalSpeed: 99}
 				},
 				activate: func(dr *client.Drawable) { drawables = append(drawables, dr) },
 			})
@@ -58,7 +58,7 @@ func TestHandlePointSparkFXNative48EA70(t *testing.T) {
 				effect := dr.UnionSpark()
 				if effect.PositionXFixed12 != uint32(pos.X)<<12 || effect.PositionYFixed12 != uint32(pos.Y)<<12 ||
 					effect.Speed != 1 || effect.StartFrame != 100 || effect.ExpireFrame != 100+uint32(tc.minLife) ||
-					dr.AngleOrIdleState != 0 || dr.ZVal != 0 || dr.VelZ != 2 {
+					dr.AngleOrIdleState != 0 || dr.Elevation != 0 || dr.VerticalSpeed != 2 {
 					t.Fatalf("spark = %+v, effect = %+v", dr, effect)
 				}
 			}

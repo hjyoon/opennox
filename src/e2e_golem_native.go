@@ -112,7 +112,7 @@ func init() {
 						mass = map[string]float32{"BigRock": 1, "MediumRock": 3, "SmallRock": 5}[name]
 						rocks = append(rocks, o)
 					}
-					if name != want || mass == 0 || o.BounceScaleBits != math.Float32bits(mass) || o.VerticalSpeed < -2 || o.VerticalSpeed > 0 || o.ZVal < 10 || o.ZVal > 70 {
+					if name != want || mass == 0 || o.BounceScaleBits != math.Float32bits(mass) || o.VerticalSpeed < -2 || o.VerticalSpeed > 0 || o.Elevation < 10 || o.Elevation > 70 {
 						e2eError(fmt.Errorf("actual Golem native table/motion/mass %s", name))
 						return true
 					}

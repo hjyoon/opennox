@@ -174,7 +174,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	b.TypeInd = i.Type
 	b.ObjClass = object.Class(i.Class)
 	b.ObjFlags = object.Flags(i.Flags)
-	b.ZVal = math.Float32frombits(i.Z)
+	b.Elevation = math.Float32frombits(i.Z)
 	b.VerticalSpeed = math.Float32frombits(i.Vertical)
 	a.Shape.Kind = ShapeKindBox
 	a.Shape.Box.W, a.Shape.Box.H = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
@@ -239,7 +239,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		return ""
 	}
 	state := func(p *Object) elevatorStateOriginal {
-		return elevatorStateOriginal{rigidBitsOriginal(p.NewPos), math.Float32bits(p.ZVal), math.Float32bits(p.VerticalSpeed), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.PendingSyncMask, rigidBitsOriginal(p.ReferencePos), p.WarpDestXBits, p.WarpDestYBits, p.RecipientSyncFlags, updateLabel(p.UpdateData)}
+		return elevatorStateOriginal{rigidBitsOriginal(p.NewPos), math.Float32bits(p.Elevation), math.Float32bits(p.VerticalSpeed), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.PendingSyncMask, rigidBitsOriginal(p.ReferencePos), p.WarpDestXBits, p.WarpDestYBits, p.RecipientSyncFlags, updateLabel(p.UpdateData)}
 	}
 	rawObj := func(p *Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	wantObj := func(p *Object, w elevatorStateOriginal) []byte {
@@ -250,7 +250,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		}
 		write(unsafe.Pointer(&p.NewPos.X), w.New[0])
 		write(unsafe.Pointer(&p.NewPos.Y), w.New[1])
-		write(unsafe.Pointer(&p.ZVal), w.Z)
+		write(unsafe.Pointer(&p.Elevation), w.Z)
 		write(unsafe.Pointer(&p.VerticalSpeed), w.Vertical)
 		write(unsafe.Pointer(&p.ObjFlags), w.Flags)
 		write(unsafe.Pointer(&p.ObjClass), w.Class)

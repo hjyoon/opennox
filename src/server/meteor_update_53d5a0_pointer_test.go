@@ -49,7 +49,7 @@ func TestMeteorRawPointerContracts53D5A0(t *testing.T) {
 			for n, v := range input.Objects {
 				o := objs[n]
 				o.PosVec = types.Ptf(math.Float32frombits(v[3]), math.Float32frombits(v[4]))
-				o.ZVal = math.Float32frombits(v[5])
+				o.Elevation = math.Float32frombits(v[5])
 				o.LifetimeStartFrame = v[7]
 				o.StateFrame = v[8]
 				if k := input.Updates[n]; k >= 0 {

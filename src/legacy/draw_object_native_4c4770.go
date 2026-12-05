@@ -178,14 +178,14 @@ func drawSpriteWithWorldLight_4C4770(vp *noxrender.Viewport, drawable *client.Dr
 	pos := drawable.Pos()
 	worldOffsetX := int32(pos.X) - int32(vp.World.Min.X)
 	screenX := worldOffsetX + int32(vp.Screen.Min.X) - int32(byte(drawable.ImageAnchorAndBoundsFlag))
-	screenY := int32(vp.Screen.Min.Y) + int32(pos.Y) - int32(int16(drawable.ZVal)) -
-		int32(byte(drawable.ImageAnchorAndBoundsFlag>>8)) - int32(int16(drawable.ZVal2)) - int32(vp.World.Min.Y)
+	screenY := int32(vp.Screen.Min.Y) + int32(pos.Y) - int32(int16(drawable.Elevation)) -
+		int32(byte(drawable.ImageAnchorAndBoundsFlag>>8)) - int32(int16(drawable.SpriteZOffset)) - int32(vp.World.Min.Y)
 	if !doorSpriteVisibleInSight_4C488E(vp, drawable, worldOffsetX) {
 		return
 	}
 
 	light := spriteWorldLight_4C49F0(drawable)
-	elevation := int32(int16(drawable.ZVal))
+	elevation := int32(int16(drawable.Elevation))
 	address := uintptr(unsafe.Pointer(drawable))
 	reuseBottomCrop := elevation < 0 && spriteDrawHistory.elevation_716FBC < 0 && spriteDrawHistory.address_716FC0 == address
 	spriteDrawHistory.address_716FC0, spriteDrawHistory.elevation_716FBC = address, elevation

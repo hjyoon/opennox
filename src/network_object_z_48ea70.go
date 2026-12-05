@@ -6,50 +6,52 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-type objectZState48EA70 struct {
-	Code      uint16
-	Magnitude byte
+const drawableElevationReportSize = 4
+
+type drawableElevationReport_48EA70 struct {
+	NetCode   uint16 // Packet +0x01. The high bit identifies a static drawable.
+	Magnitude byte   // Packet +0x03. The opcode supplies the sign.
 }
 
-type objectZHooks48EA70 struct {
+type drawableElevationHooks_48EA70 struct {
 	connected func() bool
 	byNetCode func(uint16) *client.Drawable
 }
 
-func decodeObjectZState48EA70(data []byte) (objectZState48EA70, bool) {
-	if len(data) < 4 {
-		return objectZState48EA70{}, false
+func decodeDrawableElevationReport_48EA70(data []byte) (drawableElevationReport_48EA70, bool) {
+	if len(data) < drawableElevationReportSize {
+		return drawableElevationReport_48EA70{}, false
 	}
-	return objectZState48EA70{
-		Code:      binary.LittleEndian.Uint16(data[1:3]),
+	return drawableElevationReport_48EA70{
+		NetCode:   binary.LittleEndian.Uint16(data[1:3]),
 		Magnitude: data[3],
 	}, true
 }
 
-func handleObjectZNative48EA70(data []byte, negative bool, hooks objectZHooks48EA70) int {
-	state, ok := decodeObjectZState48EA70(data)
+// GAME.EXE dispatches the two signs at 00491678 and 004916CA, at PE32 file
+// offsets 0x091678 and 0x0916CA. Both write a WORD at Drawable+0x68.
+func applyDrawableElevationReport_491678(data []byte, negative bool, hooks drawableElevationHooks_48EA70) int {
+	report, ok := decodeDrawableElevationReport_48EA70(data)
 	if !ok {
 		return -1
 	}
 	if !hooks.connected() {
-		return 4
+		return drawableElevationReportSize
 	}
-	dr := hooks.byNetCode(state.Code)
-	if dr == nil {
-		return 4
+	drawable := hooks.byNetCode(report.NetCode)
+	if drawable == nil {
+		return drawableElevationReportSize
 	}
-	z := int32(state.Magnitude)
+	elevation := int32(report.Magnitude)
 	if negative {
-		z = -z
+		elevation = -elevation
 	}
-	// GAME.EXE stores the low 16 bits at Drawable+104. Preserve that
-	// representation for negative heights without involving pointer width.
-	dr.ZVal = uint16(z)
-	return 4
+	drawable.Elevation = uint16(elevation)
+	return drawableElevationReportSize
 }
 
-func (c *Client) handleObjectZPacketNative48EA70(data []byte, negative bool) int {
-	return handleObjectZNative48EA70(data, negative, objectZHooks48EA70{
+func (c *Client) handleDrawableElevationPacket_48EA70(data []byte, negative bool) int {
+	return applyDrawableElevationReport_491678(data, negative, drawableElevationHooks_48EA70{
 		connected: nox_client_isConnected,
 		byNetCode: c.Objs.ByNetCode,
 	})

@@ -42,7 +42,7 @@ func spawnCharmRayOrb4CD150(vp *noxrender.Viewport, dr *client.Drawable, typ int
 	}
 	x := spawnAt.X + hooks.random(-20, 20)
 	y := spawnAt.Y + hooks.random(-20, 20)
-	z := int(int16(dr.ZVal))
+	z := int(int16(dr.Elevation))
 	screenX := x + vp.Screen.Min.X - vp.World.Min.X
 	screenY := y + vp.Screen.Min.Y - vp.World.Min.Y - z
 	if screenX < 0 {

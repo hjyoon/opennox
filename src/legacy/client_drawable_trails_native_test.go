@@ -46,7 +46,7 @@ func TestDrawableLineTrailPreservesAlphaStepsAndCoordinates(t *testing.T) {
 	GetClient = func() Client { return &lineTrailTestClient{render: render} }
 	defer func() { GetClient = oldClient }()
 
-	dr := &client.Drawable{PosVec: image.Pt(140, 160), ZVal: 3, ZVal2: 65534}
+	dr := &client.Drawable{PosVec: image.Pt(140, 160), Elevation: 3, SpriteZOffset: 65534}
 	fx := &client.DrawableFX{
 		TrailPointCount: 5,
 		TrailPoints:     [6][2]int32{{135, 158}, {132, 150}, {128, 145}, {122, 141}, {120, 139}, {115, 132}},

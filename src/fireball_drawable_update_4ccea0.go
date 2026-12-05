@@ -47,9 +47,9 @@ func updateFireballDrawable4CCE70(ball *client.Drawable, power int, hooks fireba
 		effect.Speed = uint32(power * hooks.random(100, 300))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(30, 45))
 		effect.StartFrame = hooks.frame()
-		spark.ZVal = 28
-		spark.ZVal2 = 0
-		spark.VelZ = int8(hooks.random(-2, 4))
+		spark.Elevation = 28
+		spark.SpriteZOffset = 0
+		spark.VerticalSpeed = int8(hooks.random(-2, 4))
 		hooks.activate(spark)
 	}
 	return 1

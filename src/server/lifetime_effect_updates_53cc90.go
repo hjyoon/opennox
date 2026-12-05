@@ -78,7 +78,7 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 	case LifetimeEffectTelekinesis53D330:
 		lifetimeTelekinesis53D330(source, h, false)
 	case LifetimeEffectFist53D400:
-		if (source.ZVal <= 0 || math.IsNaN(float64(source.ZVal))) && int32(source.ObjFlags) >= 0 {
+		if (source.Elevation <= 0 || math.IsNaN(float64(source.Elevation))) && int32(source.ObjFlags) >= 0 {
 			h.Audio(sound.ID(48), source)
 			h.Scorch(&source.PosVec, 2)
 			x := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.R), objectForceMemory32_52DF80(source.PosVec.X))
@@ -93,7 +93,7 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 			h.PointFX(138, &point)
 			h.Earthquake(&source.PosVec, 30)
 		}
-		if source.ZVal >= 200 && int32(source.ObjFlags) < 0 {
+		if source.Elevation >= 200 && int32(source.ObjFlags) < 0 {
 			h.DelayedDelete(source)
 		}
 		if h.Frame()-source.LifetimeStartFrame > 3*h.FPS() {

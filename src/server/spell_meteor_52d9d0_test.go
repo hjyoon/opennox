@@ -41,7 +41,7 @@ func meteorCastTestDeps52D9D0(t *testing.T, meteor *Object, cache *uint32) meteo
 		newObject:   func(uint32) *Object { return meteor },
 		balance:     func(string, int32) float64 { return 2.5 },
 		createAt:    func(*Object, *Object, types.Pointf) {},
-		raise:       func(got *Object, height float32) { got.ZVal = height },
+		raise:       func(got *Object, height float32) { got.Elevation = height },
 		speed:       func(string) float64 { return 0 },
 		castSound:   func(int32) sound.ID { return 123 },
 		audio:       func(sound.ID, types.Pointf, int, uint32) {},
@@ -113,12 +113,12 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 		if got != meteor || height != 255 || meteor.XStatusFlags != 0x80000021 || meteor.VerticalSpeed != 99 {
 			t.Fatalf("raise=%p/%g flags=%#x velocity=%g", got, height, meteor.XStatusFlags, meteor.VerticalSpeed)
 		}
-		meteor.ZVal = height
+		meteor.Elevation = height
 	}
 	h.speed = func(key string) float64 {
 		events = append(events, "speed")
-		if key != "MeteorSpeed" || meteor.ZVal != 255 {
-			t.Fatalf("speed=%q height=%g", key, meteor.ZVal)
+		if key != "MeteorSpeed" || meteor.Elevation != 255 {
+			t.Fatalf("speed=%q height=%g", key, meteor.Elevation)
 		}
 		meteor.ObjFlags = 0x40000001
 		arg.Pos = types.Ptf(110, 120)
@@ -196,7 +196,7 @@ func TestMeteorCastLevelsCacheAndAllocationFailure52D9D0(t *testing.T) {
 				if got != 1 || created != wantCalls || audio != wantCalls || *arg != before || cache != 76543 {
 					t.Fatalf("result/create/audio/arg/cache=%d/%d/%d/%+v/%d", got, created, audio, *arg, cache)
 				}
-				if allocated && (data.Damage != 3 || meteor.ZVal != 255 || meteor.VerticalSpeed != -4.5 ||
+				if allocated && (data.Damage != 3 || meteor.Elevation != 255 || meteor.VerticalSpeed != -4.5 ||
 					meteor.XStatusFlags != 0xa0 || meteor.ObjFlags != 0x100 || meteor.BounceScaleBits != 17) {
 					t.Fatalf("unexpected meteor state=%+v damage=%d", meteor, data.Damage)
 				}
@@ -388,7 +388,7 @@ func TestMeteorCastNativeLayout52D9D0(t *testing.T) {
 		want = []uintptr{8, 24, 60, 108, 112, 560, 568, 872, 336, 2068, 8, 16}
 	}
 	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.XStatusFlags), unsafe.Offsetof(Object{}.PosVec),
-		unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.OwnedNext),
+		unsafe.Offsetof(Object{}.Elevation), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.OwnedNext),
 		unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData), unsafe.Offsetof(PlayerUpdateData{}.Player),
 		unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}
 	if !reflect.DeepEqual(got, want) || unsafe.Sizeof(MeteorUpdateData{}) != 4 || unsafe.Offsetof(MeteorUpdateData{}.Damage) != 0 {

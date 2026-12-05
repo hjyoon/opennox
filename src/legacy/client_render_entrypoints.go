@@ -32,7 +32,7 @@ func drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) int16 {
 	frame := (animationTick % period) >> 1
 	if frame < count {
 		screen := vp.ToScreenPos(dr.Pos())
-		pos := image.Pt(int(int32(screen.X)-64), int(int32(screen.Y)-int32(dr.ZVal2)-int32(dr.Z())-64))
+		pos := image.Pt(int(int32(screen.X)-64), int(int32(screen.Y)-int32(dr.SpriteZOffset)-int32(dr.Z())-64))
 		render := GetClient().R2()
 		render.DrawImageAt(render.GetBag().AsImage(anim.Images()[frame]), pos)
 	}

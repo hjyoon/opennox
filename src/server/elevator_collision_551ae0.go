@@ -30,9 +30,9 @@ func elevatorCollision551AE0(elevator, candidate *Object, candidateMoves bool, h
 		}
 	}
 	height := float64(int32(update.PlatformHeight))
-	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(candidate.ZVal), height))
+	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(candidate.Elevation), height))
 	if math.Abs(float64(difference)) > 10 {
-		if height > float64(candidate.ZVal) {
+		if height > float64(candidate.Elevation) {
 			switch candidate.Shape.Kind {
 			case ShapeKindCircle:
 				hooks.circleBox(candidate, elevator, false)

@@ -26,7 +26,7 @@ var (
 	_ = [1]struct{}{}[80-unsafe.Offsetof(Object{}.VelVec)]
 	_ = [1]struct{}{}[88-unsafe.Offsetof(Object{}.ForceVec)]
 	_ = [1]struct{}{}[96-unsafe.Offsetof(Object{}.ExternalAccel)]
-	_ = [1]struct{}{}[104-unsafe.Offsetof(Object{}.ZVal)]
+	_ = [1]struct{}{}[104-unsafe.Offsetof(Object{}.Elevation)]
 	_ = [1]struct{}{}[108-unsafe.Offsetof(Object{}.VerticalSpeed)]
 	_ = [1]struct{}{}[120-unsafe.Offsetof(Object{}.Mass)]
 	_ = [1]struct{}{}[124-unsafe.Offsetof(Object{}.Direction1)]

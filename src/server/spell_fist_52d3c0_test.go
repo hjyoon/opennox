@@ -111,12 +111,12 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 			if got != fist || z != 255 || fist.XStatusFlags != 0x80000021 || fist.VerticalSpeed != 99 {
 				t.Fatalf("raise = %p/%g fields=%#x/%g", got, z, fist.XStatusFlags, fist.VerticalSpeed)
 			}
-			fist.ZVal = z
+			fist.Elevation = z
 		},
 		speed: func(key string) float64 {
 			events = append(events, "speed")
-			if key != "FistSpeed" || fist.ZVal != 255 {
-				t.Fatalf("speed = %s z=%g", key, fist.ZVal)
+			if key != "FistSpeed" || fist.Elevation != 255 {
+				t.Fatalf("speed = %s z=%g", key, fist.Elevation)
 			}
 			fist.ObjFlags = 0x40000001
 			return 0.123456789
@@ -178,16 +178,16 @@ func TestFistCastLevelsCacheAndAllocationFailure52D3C0(t *testing.T) {
 							t.Fatal("wrong creation")
 						}
 					},
-					raise:     func(got *Object, z float32) { got.ZVal = z },
+					raise:     func(got *Object, z float32) { got.Elevation = z },
 					speed:     func(string) float64 { return 4.5 },
 					castAudio: func(int32, *Object) { audio = true },
 				})
 				if got != 1 || created != allocated || audio != allocated {
 					t.Fatalf("result/create/audio=%d/%t/%t", got, created, audio)
 				}
-				if allocated && (data.Damage != int32(math.RoundToEven(float64(level)*10.5)) || fist.ZVal != 255 ||
+				if allocated && (data.Damage != int32(math.RoundToEven(float64(level)*10.5)) || fist.Elevation != 255 ||
 					fist.VerticalSpeed != -4.5 || fist.BounceScaleBits != 0x41100000 || fist.XStatusFlags != 0xa0 || fist.ObjFlags != 0x800020) {
-					t.Fatalf("damage/height/velocity/fields=%d/%g/%g/%#x/%#x/%#x", data.Damage, fist.ZVal, fist.VerticalSpeed, fist.BounceScaleBits, fist.XStatusFlags, fist.ObjFlags)
+					t.Fatalf("damage/height/velocity/fields=%d/%g/%g/%#x/%#x/%#x", data.Damage, fist.Elevation, fist.VerticalSpeed, fist.BounceScaleBits, fist.XStatusFlags, fist.ObjFlags)
 				}
 			})
 		}
@@ -330,7 +330,7 @@ func TestFistCastNativeLayout52D3C0(t *testing.T) {
 		want = []uintptr{8, 20, 24, 60, 108, 112, 120, 560, 568, 872, 336, 2068, 8, 16}
 	}
 	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.ObjFlags), unsafe.Offsetof(Object{}.XStatusFlags),
-		unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.ZVal), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.BounceScaleBits),
+		unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.Elevation), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.BounceScaleBits),
 		unsafe.Offsetof(Object{}.OwnedNext), unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData),
 		unsafe.Offsetof(PlayerUpdateData{}.Player), unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}
 	if !reflect.DeepEqual(got, want) || unsafe.Sizeof(FistUpdateData{}.Damage) != 4 {

@@ -82,7 +82,7 @@ func elevatorPassengerUp53B750(candidate, elevator *Object, hooks elevatorUpdate
 	if shaft == nil {
 		return
 	}
-	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(candidate.ZVal), float64(int32(data.PlatformHeight))))
+	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(candidate.Elevation), float64(int32(data.PlatformHeight))))
 	if math.Abs(float64(difference)) >= 10 {
 		return
 	}
@@ -180,7 +180,7 @@ func elevatorPassengerDown53B410(candidate, shaft *Object, hooks elevatorUpdateH
 	data := shaft.UpdateData
 	elevator := hooks.link(shaft, data)
 	update := elevator.UpdateDataElevator()
-	level := objectForceSub53_52DF80(objectForceAdd53_52DF80(float64(candidate.ZVal), 64), float64(int32(update.PlatformHeight)))
+	level := objectForceSub53_52DF80(objectForceAdd53_52DF80(float64(candidate.Elevation), 64), float64(int32(update.PlatformHeight)))
 	difference := experienceSpill32TowardZero(level)
 	if math.Abs(float64(difference)) >= 10 {
 		return

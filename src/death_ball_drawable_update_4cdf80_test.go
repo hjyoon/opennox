@@ -119,7 +119,7 @@ func TestUpdateDeathBallSparks4CDF80HighAddress(t *testing.T) {
 				effect.PositionYFixed12 != uint32(source.PosVec.Y)<<12 ||
 				effect.Speed != 1500 || effect.StartFrame != wantFrame+1 ||
 				effect.ExpireFrame != wantFrame+25 || spark.AngleOrIdleState != 41 ||
-				spark.ZVal != 22 || spark.VelZ != 3 {
+				spark.Elevation != 22 || spark.VerticalSpeed != 3 {
 				t.Fatalf("spark %d is not initialized: %+v, %+v", activated, spark, effect)
 			}
 		},

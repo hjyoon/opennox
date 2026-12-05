@@ -88,9 +88,9 @@ func handleSparkExplosionFXNative48EA70(data []byte, hooks sparkExplosionFXHooks
 		effect.Speed = uint32(hooks.random(1, speed))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(minLife, 96))
 		effect.StartFrame = hooks.frame()
-		dr.ZVal = uint16(hooks.random(5, 15))
-		dr.ZVal2 = 0
-		dr.VelZ = int8(hooks.random(0, 8))
+		dr.Elevation = uint16(hooks.random(5, 15))
+		dr.SpriteZOffset = 0
+		dr.VerticalSpeed = int8(hooks.random(0, 8))
 		hooks.activate(dr)
 	}
 

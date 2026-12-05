@@ -83,9 +83,9 @@ func spawnBlueRain4B7810(source *client.Drawable, vp *noxrender.Viewport, disabl
 		effect.Speed = 0
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(90, 120))
 		effect.StartFrame = hooks.frame()
-		spark.ZVal2 = 0
-		spark.VelZ = -5
-		spark.ZVal = uint16(pos.Y - vp.World.Min.Y)
+		spark.SpriteZOffset = 0
+		spark.VerticalSpeed = -5
+		spark.Elevation = uint16(pos.Y - vp.World.Min.Y)
 		hooks.activate(spark)
 	}
 	return 1
@@ -101,9 +101,9 @@ func spawnFallingRainOrbs4B7740(source *client.Drawable, vp *noxrender.Viewport,
 		if orb == nil {
 			continue
 		}
-		orb.ZVal = z
-		orb.ZVal2 = 0
-		orb.VelZ = velocity
+		orb.Elevation = z
+		orb.SpriteZOffset = 0
+		orb.VerticalSpeed = velocity
 		effect := orb.UnionRainOrb()
 		effect.LastHeightAndRadius = effect.LastHeightAndRadius&0xff000000 | uint32(z) | uint32(byte(hooks.random(3, 10)))<<16
 		effect.OriginX = uint32(source.PosVec.X)
@@ -115,11 +115,11 @@ func spawnFallingRainOrbs4B7740(source *client.Drawable, vp *noxrender.Viewport,
 
 func advanceRainOrbFall4B7310(dr *client.Drawable) (z int16, radius byte, lineDelta int) {
 	effect := dr.UnionRainOrb()
-	z = int16(dr.ZVal)
+	z = int16(dr.Elevation)
 	radius = byte(effect.LastHeightAndRadius >> 16)
 	lineDelta = int(z - int16(uint16(effect.LastHeightAndRadius)))
-	effect.LastHeightAndRadius = effect.LastHeightAndRadius&0xffff0000 | uint32(dr.ZVal)
-	dr.ZVal = uint16(z + int16(dr.VelZ))
+	effect.LastHeightAndRadius = effect.LastHeightAndRadius&0xffff0000 | uint32(dr.Elevation)
+	dr.Elevation = uint16(z + int16(dr.VerticalSpeed))
 	return z, radius, lineDelta
 }
 
@@ -191,7 +191,7 @@ func (c *Client) rainOrbMoveHooks4B7310() rainOrbMoveHooks4B7310 {
 
 func (c *Client) drawRainOrb4B7310(dr *client.Drawable, vp *noxrender.Viewport) int {
 	whiteRainOrbType := c.Things.IndByID("RainOrbWhite")
-	if int16(dr.ZVal) <= 0 {
+	if int16(dr.Elevation) <= 0 {
 		return finishRainOrb4B7310(dr, whiteRainOrbType, c.rainOrbMoveHooks4B7310())
 	}
 	z, radius, lineDelta := advanceRainOrbFall4B7310(dr)

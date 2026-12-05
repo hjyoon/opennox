@@ -88,8 +88,8 @@ func handleSentryRayFXNative48EA70(data []byte, hooks sentryRayFXHooks48EA70) in
 	effect.Speed = uint32(hooks.random(1, 1500))
 	effect.ExpireFrame = hooks.frame() + uint32(hooks.random(5, 20))
 	effect.StartFrame = hooks.frame()
-	dr.ZVal = 22
-	dr.VelZ = int8(hooks.random(-4, 4))
+	dr.Elevation = 22
+	dr.VerticalSpeed = int8(hooks.random(-4, 4))
 	hooks.activate(dr)
 	return 9
 }
@@ -134,8 +134,8 @@ func handleRicochetFXNative48EA70(data []byte, hooks ricochetFXHooks48EA70) int 
 		effect.Speed = uint32(hooks.random(1333, 4000))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(5, 20))
 		effect.StartFrame = hooks.frame()
-		dr.ZVal = 20
-		dr.VelZ = int8(hooks.random(-5, 5))
+		dr.Elevation = 20
+		dr.VerticalSpeed = int8(hooks.random(-5, 5))
 		hooks.activate(dr)
 	}
 	return 5

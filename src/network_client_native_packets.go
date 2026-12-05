@@ -65,9 +65,9 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 		netmsg.MSG_PENTAGRAM_ACTIVATE:
 		return c.handleFixedObjectStatePacketNative48EA70(op, data), true
 	case netmsg.MSG_REPORT_Z_PLUS:
-		return c.handleObjectZPacketNative48EA70(data, false), true
+		return c.handleDrawableElevationPacket_48EA70(data, false), true
 	case netmsg.MSG_REPORT_Z_MINUS:
-		return c.handleObjectZPacketNative48EA70(data, true), true
+		return c.handleDrawableElevationPacket_48EA70(data, true), true
 	case netmsg.MSG_CLIENT_PREDICT_LINEAR:
 		return c.handleClientPredictLinearPacketNative48EA70(data), true
 	case netmsg.MSG_FX_PLASMA,

@@ -63,7 +63,7 @@ func Nox_xxx_drawShield_499810(view *noxrender.Viewport, d *client.Drawable) {
 	if shield != nil {
 		offsets := memmap.PtrT[[9][2]int32](0x587000, reflectiveShieldPositionOffsets_5AE7F0)
 		at := offsets[direction]
-		shield.SetPos(d.Pos().Add(image.Pt(int(at[0]), int(d.ZVal)+int(at[1]))))
+		shield.SetPos(d.Pos().Add(image.Pt(int(at[0]), int(d.Elevation)+int(at[1]))))
 		shield.CallDraw(view)
 	}
 }

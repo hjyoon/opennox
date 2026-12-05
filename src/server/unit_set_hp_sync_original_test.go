@@ -112,7 +112,7 @@ func TestUnitSyncSetterFrozenOriginal4E4560(t *testing.T) {
 			*target = Object{
 				TypeInd: uint16(typ.Ind()), ObjClass: object.Class(in.Class), ObjSubClass: object.SubClass(in.Subclass),
 				ObjFlags: object.Flags(in.Flags), UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: selfInfo}),
-				InvHolder: holders[in.Holder], ZVal: math.Float32frombits(in.Z), SyncAnimFrame: in.Frame, KnownPlayerMask: in.Field37,
+				InvHolder: holders[in.Holder], Elevation: math.Float32frombits(in.Z), SyncAnimFrame: in.Frame, KnownPlayerMask: in.Field37,
 				PendingSyncMask: 0x77667766, RecipientSyncFlags: stock.Initial, serverHandle: s.handle,
 			}
 			if in.HasHealth {
@@ -182,11 +182,11 @@ func TestUnitSyncSetterFrozenOriginal4E4560(t *testing.T) {
 				t.Fatalf("unexpected original entry %q", in.Entry)
 			}
 			words := [2]uint32{uint32(health.Baseline)<<16 | uint32(health.Cur), uint32(newHealth.Baseline)<<16 | uint32(newHealth.Cur)}
-			if uint32(target.ObjFlags) != want.Flags || math.Float32bits(target.ZVal) != want.Z ||
+			if uint32(target.ObjFlags) != want.Flags || math.Float32bits(target.Elevation) != want.Z ||
 				target.SyncAnimFrame != want.Frame || target.PendingSyncMask != want.SyncPending ||
 				target.RecipientSyncFlags != want.Masks || words != want.Health {
 				t.Fatalf("original state differs: flags=%08x z=%08x frame=%08x sync=%08x health=%08x masks=%08x",
-					target.ObjFlags, math.Float32bits(target.ZVal), target.SyncAnimFrame, target.PendingSyncMask, words, target.RecipientSyncFlags)
+					target.ObjFlags, math.Float32bits(target.Elevation), target.SyncAnimFrame, target.PendingSyncMask, words, target.RecipientSyncFlags)
 			}
 			if target.InvHolder != holders[want.CurrentHolder] || target.HealthData != healthRecords[want.CurrentHealth] ||
 				uint32(target.ObjClass) != want.CurrentClass || target.KnownPlayerMask != in.Field37 || health.Max != 1000 || newHealth.Max != 2000 {

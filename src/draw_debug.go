@@ -112,7 +112,7 @@ func debugDrawShape(r *NoxRender, dr *client.Drawable, p image.Point, cl color.C
 	switch sh.Kind {
 	case server.ShapeKindCircle:
 		rad := int(sh.Circle.R)
-		z := int16(dr.ZVal)
+		z := int16(dr.Elevation)
 		y1 := p.Y - int(dr.ZSizeMin-float32(z))
 		y2 := p.Y - int(dr.ZSizeMax-float32(z))
 		if y1 > 0 {
@@ -133,7 +133,7 @@ func debugDrawShape(r *NoxRender, dr *client.Drawable, p image.Point, cl color.C
 		)
 	case server.ShapeKindBox:
 		box := &sh.Box
-		z := int16(dr.ZVal)
+		z := int16(dr.Elevation)
 		p1 := image.Point{
 			X: p.X,
 			Y: p.Y - int(dr.ZSizeMin-float32(z)),

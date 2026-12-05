@@ -62,9 +62,9 @@ func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4
 			sparkEffect.Speed = 0
 			sparkEffect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 20))
 			sparkEffect.StartFrame = hooks.frame()
-			spark.ZVal = magic.ZVal
-			spark.ZVal2 = magic.ZVal2
-			spark.VelZ = 0
+			spark.Elevation = magic.Elevation
+			spark.SpriteZOffset = magic.SpriteZOffset
+			spark.VerticalSpeed = 0
 			hooks.activate(spark)
 		}
 		offset = offset.Add(delta)

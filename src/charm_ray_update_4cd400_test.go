@@ -13,7 +13,7 @@ import (
 func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
 	from := &client.Drawable{PosVec: image.Pt(1000, 2000)}
 	to := &client.Drawable{PosVec: image.Pt(1100, 2100)}
-	ray := &client.Drawable{ZVal: 10}
+	ray := &client.Drawable{Elevation: 10}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(ray)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", ray)
 	}
@@ -77,7 +77,7 @@ func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
 }
 
 func TestCharmRayUpdateFixedCoordinatesAndClipping4CD400(t *testing.T) {
-	ray := &client.Drawable{ZVal: 10}
+	ray := &client.Drawable{Elevation: 10}
 	payload := unsafe.Slice((*byte)(unsafe.Pointer(&ray.Union)), 13)
 	binary.LittleEndian.PutUint16(payload[5:], 300)
 	binary.LittleEndian.PutUint16(payload[7:], 400)

@@ -17,8 +17,8 @@ func TestElevatorBoardingObservationCopiesLiveValuesWithoutMutation(t *testing.T
 	player := &server.Object{
 		ObjClass: object.ClassPlayer, ObjFlags: object.FlagActive | object.FlagOnObject,
 		ScriptIDVal: 1000000001, PosVec: types.Ptf(99, 199), NewPos: types.Ptf(100, 200),
-		ForceVec: types.Ptf(-3, 4),
-		ZVal:     4, VerticalSpeed: -0.5, HealthData: &health, UpdateData: unsafe.Pointer(&playerData),
+		ForceVec:  types.Ptf(-3, 4),
+		Elevation: 4, VerticalSpeed: -0.5, HealthData: &health, UpdateData: unsafe.Pointer(&playerData),
 	}
 	player.Shape.Kind, player.Shape.Circle.R = server.ShapeKindCircle, 10
 	data := server.ElevatorUpdateData{ShaftExtent: 201, MovementState: 3, PlatformHeight: 20}
@@ -45,7 +45,7 @@ func TestElevatorBoardingObservationCopiesLiveValuesWithoutMutation(t *testing.T
 		got.PlayerHealth != 17 || got.PlayerMaximumHealth != 20 || got.LinkPresent || got.Player.Force != types.Ptf(-3, 4) {
 		t.Fatalf("missing original boarding-height observations: %+v", got)
 	}
-	data.PlatformHeight, player.ZVal, health.Cur = 42, 40, 3
+	data.PlatformHeight, player.Elevation, health.Cur = 42, 40, 3
 	player.PosVec.X, elevator.Shape.Box.W = 600, 64
 	if got.Height != 20 || got.Player.Z != 4 || got.PlayerHealth != 17 || got.Player.Pos.X != 99 || got.Elevator.Shape.Box.W != 32 {
 		t.Fatal("later world updates must not change an earlier observation")

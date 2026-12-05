@@ -151,7 +151,7 @@ func drawLineTrail_495D00(dr *client.Drawable, fx *client.DrawableFX, vp *noxren
 	}
 	velocity := memmap.PtrT[[2]float32](0x587000, uintptr(194136+64*dr.AnimationFrame))
 	dx := int32(vp.Screen.Min.X-vp.World.Min.X) + server.X87TruncateSignedDWORD419A70(-12*velocity[0])
-	dy := int32(vp.Screen.Min.Y-vp.World.Min.Y) - int32(int16(dr.ZVal)) - int32(int16(dr.ZVal2)) - 10 +
+	dy := int32(vp.Screen.Min.Y-vp.World.Min.Y) - int32(int16(dr.Elevation)) - int32(int16(dr.SpriteZOffset)) - 10 +
 		server.X87TruncateSignedDWORD419A70(-12*velocity[1])
 	previous := image.Pt(int(int32(dr.PosVec.X)+dx), int(int32(dr.PosVec.Y)+dy))
 	r := GetClient().R2()

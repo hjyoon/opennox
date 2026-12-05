@@ -287,7 +287,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 			t.Fatal("actual native drawable/viewport must be above 4 GiB")
 		}
-		dr.ZVal, dr.ZVal2 = 8, 3
+		dr.Elevation, dr.SpriteZOffset = 8, 3
 		previous := pos.Sub(image.Pt(15, 8))
 		switch style {
 		case "short":
@@ -305,9 +305,9 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		case "negative-prev":
 			previous = image.Pt(-5, -10)
 		case "negative-z":
-			dr.ZVal, dr.ZVal2 = 0xfffe, 0xfffd
+			dr.Elevation, dr.SpriteZOffset = 0xfffe, 0xfffd
 		case "clip-corner":
-			dr.ZVal, dr.ZVal2 = 0, 0
+			dr.Elevation, dr.SpriteZOffset = 0, 0
 		}
 		dr.EffectReferenceX, dr.EffectReferenceY = uint32(int32(previous.X)), uint32(int32(previous.Y))
 		dr.AnimationFrame = 1

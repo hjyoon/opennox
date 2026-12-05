@@ -29,7 +29,7 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 		VelVec:             types.Pointf{X: float32FromBits4E7700(0x81828384), Y: float32FromBits4E7700(0x91929394)},
 		ForceVec:           types.Pointf{X: float32FromBits4E7700(0xa1a2a3a4), Y: float32FromBits4E7700(0xb1b2b3b4)},
 		ExternalAccel:      types.Pointf{X: float32FromBits4E7700(0xc1c2c3c4), Y: float32FromBits4E7700(0xd1d2d3d4)},
-		ZVal:               float32FromBits4E7700(0xe1e2e3e4),
+		Elevation:          float32FromBits4E7700(0xe1e2e3e4),
 		VerticalSpeed:      float32FromBits4E7700(0x7f812345),
 		Mass:               float32FromBits4E7700(0xff800000),
 		Direction1:         server.Dir16(0x8000),

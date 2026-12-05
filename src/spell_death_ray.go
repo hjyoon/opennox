@@ -74,8 +74,8 @@ func (c *Client) clientFXDeathRay(p1, p2 image.Point) {
 		spark.Speed = uint32(speed)
 		spark.StartFrame = c.srv.Frame()
 		spark.ExpireFrame = c.srv.Frame() + uint32(lifetime)
-		dr.ZVal = uint16(height)
-		dr.VelZ = int8(verticalVelocity)
+		dr.Elevation = uint16(height)
+		dr.VerticalSpeed = int8(verticalVelocity)
 		c.Objs.LinkEvictableDrawable_45A110(dr)
 	}
 }

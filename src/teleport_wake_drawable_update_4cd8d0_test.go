@@ -10,7 +10,7 @@ import (
 
 func TestUpdateTeleportWakeDrawable4CD8D0(t *testing.T) {
 	wake := &client.Drawable{PosVec: image.Pt(100, 200)}
-	spark := &client.Drawable{PosVec: image.Pt(95, 195), ZVal: 20, VelZ: 9}
+	spark := &client.Drawable{PosVec: image.Pt(95, 195), Elevation: 20, VerticalSpeed: 9}
 	var bounds [][2]int
 	activated := false
 	got := updateTeleportWakeDrawable4CD8D0(wake, teleportWakeDrawableHooks4CD8D0{
@@ -37,7 +37,7 @@ func TestUpdateTeleportWakeDrawable4CD8D0(t *testing.T) {
 	effect := spark.UnionSpark()
 	if effect.PositionXFixed12 != uint32(spark.PosVec.X)<<12 || effect.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 ||
 		effect.Speed != 1 || effect.StartFrame != 100 || effect.ExpireFrame != 110 ||
-		spark.AngleOrIdleState != 0 || spark.ZVal != 0 || spark.VelZ != 3 {
+		spark.AngleOrIdleState != 0 || spark.Elevation != 0 || spark.VerticalSpeed != 3 {
 		t.Fatalf("spark = %+v, effect = %+v", spark, effect)
 	}
 }

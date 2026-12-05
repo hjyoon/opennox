@@ -173,7 +173,7 @@ func TestHandleSparkExplosionFXNative48EA70HighAddress(t *testing.T) {
 		effect := dr.UnionSpark()
 		if effect.PositionXFixed12 != uint32(pos.X)<<12 || effect.PositionYFixed12 != uint32(pos.Y)<<12 ||
 			effect.Speed != 1 || effect.StartFrame != 100 || effect.ExpireFrame != 105 ||
-			dr.AngleOrIdleState != 0 || dr.ZVal != 5 || dr.ZVal2 != 0 || dr.VelZ != 0 {
+			dr.AngleOrIdleState != 0 || dr.Elevation != 5 || dr.SpriteZOffset != 0 || dr.VerticalSpeed != 0 {
 			t.Fatalf("spark %d = %+v, effect = %+v", i, dr, effect)
 		}
 	}

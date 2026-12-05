@@ -92,7 +92,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			for index, p := range fields {
 				*p = math.Float32frombits(i.Corners[index])
 			}
-			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), ZVal: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, BounceScaleBits: 0x87654321}
+			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), Elevation: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, BounceScaleBits: 0x87654321}
 			b.Shape.Kind = server.ShapeKindCircle
 			b.Shape.Circle.R = 5
 			for index := range b.RecipientSyncFlags {
@@ -102,7 +102,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			beforeU := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(u)), int(unsafe.Sizeof(*u))))
 			wantB := bytes.Clone(rigidNativeObjectBytes(b))
 			write := func(off uintptr, value uint32) { binary.LittleEndian.PutUint32(wantB[off:], value) }
-			write(unsafe.Offsetof(b.ZVal), row.Candidate.Z)
+			write(unsafe.Offsetof(b.Elevation), row.Candidate.Z)
 			write(unsafe.Offsetof(b.VerticalSpeed), row.Candidate.Vertical)
 			write(unsafe.Offsetof(b.ObjFlags), row.Candidate.Flags)
 			write(unsafe.Offsetof(b.PendingSyncMask), row.Candidate.SyncMask)
@@ -121,7 +121,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			beforeSlots := bytes.Clone(slots)
 			elevatorCollisionCABI551AE0(a, b, i.Move)
 			if !bytes.Equal(rigidNativeObjectBytes(a), beforeA) || !bytes.Equal(rigidNativeObjectBytes(b), wantB) || !bytes.Equal(unsafe.Slice((*byte)(unsafe.Pointer(u)), int(unsafe.Sizeof(*u))), beforeU) || !bytes.Equal(slots, beforeSlots) {
-				t.Fatalf("native C entry/real raise differs: height=%08x original=%08x flags=%08x original=%08x", math.Float32bits(b.ZVal), row.Candidate.Z, uint32(b.ObjFlags), row.Candidate.Flags)
+				t.Fatalf("native C entry/real raise differs: height=%08x original=%08x flags=%08x original=%08x", math.Float32bits(b.Elevation), row.Candidate.Z, uint32(b.ObjFlags), row.Candidate.Flags)
 			}
 		})
 	}

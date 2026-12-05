@@ -93,7 +93,7 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 				dr.ObjFlags, dr.DrawFuncPtr = 0x1000000, legacy.Get_nox_thing_vortex_draw()
 				inp := row.Input
-				dr.PosVec, dr.ZVal = image.Pt(inp.X, inp.Y), uint16(inp.Z)
+				dr.PosVec, dr.Elevation = image.Pt(inp.X, inp.Y), uint16(inp.Z)
 				effect := dr.UnionVortex()
 				effect.GlowColor, effect.PointColor = inp.Glow, inp.Center
 				effect.CenterX, effect.CenterY = uint32(inp.X), uint32(inp.Y)
@@ -145,7 +145,7 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				}
 				if cl.Objs.Count == 1 {
 					wantDR := slices.Clone(beforeDR)
-					binary.LittleEndian.PutUint16(wantDR[unsafe.Offsetof(dr.ZVal):], row.FinalZ)
+					binary.LittleEndian.PutUint16(wantDR[unsafe.Offsetof(dr.Elevation):], row.FinalZ)
 					unionOffset := unsafe.Offsetof(dr.Union) + unsafe.Offsetof(client.DrawableUnionVortex{}.OrbitParameters)
 					binary.LittleEndian.PutUint32(wantDR[unionOffset:], row.FinalMotion)
 					if !bytes.Equal(registeredEffectBytes4B7540(dr), wantDR) {

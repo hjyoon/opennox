@@ -66,8 +66,8 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 		lifetime := hooks.random(10, 30)
 		effect.ExpireFrame = hooks.frame() + uint32(lifetime)
 		effect.StartFrame = hooks.frame()
-		spark.ZVal = 0
-		spark.VelZ = int8(hooks.random(2, 8))
+		spark.Elevation = 0
+		spark.VerticalSpeed = int8(hooks.random(2, 8))
 		hooks.activate(spark)
 	}
 

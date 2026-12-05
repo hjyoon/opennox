@@ -212,7 +212,7 @@ type ObjectType struct {
 	LightFlags            uint8           // PE32 +0x0F. LIGHTCOLOR sets lightColorSourceExplicit at 0044B2B7.
 	LightDirectionMode    uint32          // PE32 +0x10. Copied to drawable +0x0A8 by 0044D176.
 	ShapeKind             uint16          // 5, 0x14, 20
-	Z                     uint16          // 5, 0x16, 22
+	SpriteZOffset         uint16          // PE32 +0x16. The thing's Z attribute, read at 0044D110 when creating a drawable.
 	LightDir              uint16          // PE32 +0x18. LIGHTDIRECTION parser 0044B2D0.
 	LightPenumbra         uint16          // PE32 +0x1A. LIGHTPENUMBRA parser 0044B330.
 	TypeIndex             int32           // PE32 +0x1C. 0044C9E3 assigns the index into the type table referenced by 0069F224.
@@ -324,11 +324,11 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 		return nil
 	},
 	"Z": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		v, err := strconv.ParseInt(firstWord(str), 10, 32)
+		offset, err := strconv.ParseInt(firstWord(str), 10, 32)
 		if err != nil {
 			return err
 		}
-		typ.Z = uint16(v)
+		typ.SpriteZOffset = uint16(offset)
 		return nil
 	},
 	"ZSIZE": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {

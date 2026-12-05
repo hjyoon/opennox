@@ -37,7 +37,7 @@ func TestBubbleVortexDrawKindFor4B7540(t *testing.T) {
 }
 
 func TestBubbleDrawNativeState4B7540HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(150, 260), ZVal: 12, Deadline: 100}
+	dr := &client.Drawable{PosVec: image.Pt(150, 260), Elevation: 12, Deadline: 100}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -64,7 +64,7 @@ func TestBubbleDrawNativeState4B7540HighAddress(t *testing.T) {
 
 func TestAdvanceBubbleDraw4B7540StateMachine(t *testing.T) {
 	t.Run("grow and reverse", func(t *testing.T) {
-		dr := &client.Drawable{ZVal: 10}
+		dr := &client.Drawable{Elevation: 10}
 		effect := dr.UnionBubble()
 		effect.RadiusAnimation = 4 | 1<<8 | 1<<16 | 7<<24
 		if advanceBubbleDraw4B7540(dr, 4) {
@@ -75,7 +75,7 @@ func TestAdvanceBubbleDraw4B7540StateMachine(t *testing.T) {
 		}
 	})
 	t.Run("shrink and reverse", func(t *testing.T) {
-		dr := &client.Drawable{ZVal: 10}
+		dr := &client.Drawable{Elevation: 10}
 		effect := dr.UnionBubble()
 		effect.RadiusAnimation = 1 | 2<<8 | 1<<16 | 6<<24
 		if advanceBubbleDraw4B7540(dr, 4) {
@@ -86,32 +86,32 @@ func TestAdvanceBubbleDraw4B7540StateMachine(t *testing.T) {
 		}
 	})
 	t.Run("decay removal", func(t *testing.T) {
-		dr := &client.Drawable{ZVal: 10}
+		dr := &client.Drawable{Elevation: 10}
 		dr.UnionBubble().RadiusAnimation = 1 | 3<<8 | 1<<16 | 4<<24
 		if !advanceBubbleDraw4B7540(dr, 4) {
 			t.Fatal("zero-radius decaying bubble survived")
 		}
 	})
 	t.Run("vertical oscillation and signed altitude", func(t *testing.T) {
-		dr := &client.Drawable{ZVal: 1}
+		dr := &client.Drawable{Elevation: 1}
 		effect := dr.UnionBubble()
 		effect.HeightOscillation = 3 | 1<<8 | uint32(byte(0xff))<<16
 		if advanceBubbleDraw4B7540(dr, 1) {
 			t.Fatal("zero-altitude bubble was removed")
 		}
-		if dr.ZVal != 0 || packedEffectByte4B7540(effect.HeightOscillation, 8) != 3 ||
+		if dr.Elevation != 0 || packedEffectByte4B7540(effect.HeightOscillation, 8) != 3 ||
 			packedEffectByte4B7540(effect.HeightOscillation, 16) != 1 {
-			t.Fatalf("vertical state = z %d packed %#x", dr.ZVal, effect.HeightOscillation)
+			t.Fatalf("vertical state = z %d packed %#x", dr.Elevation, effect.HeightOscillation)
 		}
 		effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 16, 0xff)
-		if !advanceBubbleDraw4B7540(dr, 1) || int16(dr.ZVal) != -1 {
-			t.Fatalf("negative altitude = %d", int16(dr.ZVal))
+		if !advanceBubbleDraw4B7540(dr, 1) || int16(dr.Elevation) != -1 {
+			t.Fatalf("negative altitude = %d", int16(dr.Elevation))
 		}
 	})
 }
 
 func TestVortexDrawStateFor4B9F50HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(100, 200), ZVal: 8}
+	dr := &client.Drawable{PosVec: image.Pt(100, 200), Elevation: 8}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -136,13 +136,13 @@ func TestVortexDrawStateFor4B9F50HighAddress(t *testing.T) {
 		t.Fatalf("vortex state = %+v, want point %v tail %v", state, wantPoint, wantTail)
 	}
 	applyVortexDrawState4B9F50(dr, state)
-	if dr.ZVal != 9 || effect.OrbitParameters != 2|2<<8|49<<16|1<<24 {
-		t.Fatalf("applied vortex = z %d motion %#x", dr.ZVal, effect.OrbitParameters)
+	if dr.Elevation != 9 || effect.OrbitParameters != 2|2<<8|49<<16|1<<24 {
+		t.Fatalf("applied vortex = z %d motion %#x", dr.Elevation, effect.OrbitParameters)
 	}
 }
 
 func TestVortexDrawStateFor4B9F50BoundsAndExpiry(t *testing.T) {
-	dr := &client.Drawable{ZVal: 399}
+	dr := &client.Drawable{Elevation: 399}
 	effect := dr.UnionVortex()
 	effect.CenterX = 100
 	effect.CenterY = 100
@@ -156,13 +156,13 @@ func TestVortexDrawStateFor4B9F50BoundsAndExpiry(t *testing.T) {
 		t.Fatalf("expiry state = %+v", state)
 	}
 	applyVortexDrawState4B9F50(dr, state)
-	if effect.OrbitParameters != 254|uint32(byte(0xfe))<<8|50<<16|1<<24 || dr.ZVal != 400 {
-		t.Fatalf("expired apply = motion %#x z %d", effect.OrbitParameters, dr.ZVal)
+	if effect.OrbitParameters != 254|uint32(byte(0xfe))<<8|50<<16|1<<24 || dr.Elevation != 400 {
+		t.Fatalf("expired apply = motion %#x z %d", effect.OrbitParameters, dr.Elevation)
 	}
 
 	vp.Screen = image.Rect(150, 0, 300, 300)
 	vp.World = image.Rect(0, 0, 150, 300)
-	dr.ZVal = 0
+	dr.Elevation = 0
 	state = vortexDrawStateFor4B9F50(dr, vp)
 	if state.inside {
 		t.Fatalf("boundary point unexpectedly inside: %+v", state)

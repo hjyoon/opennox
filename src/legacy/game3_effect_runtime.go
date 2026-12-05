@@ -53,21 +53,21 @@ var game3EffectsFactory = game3EffectsRuntime
 
 // game3Bounce keeps the signed BYTE velocity and signed WORD altitude domain.
 func game3Bounce(d *client.Drawable, frame func() uint32) int16 {
-	v := d.VelZ
-	d.ZVal += uint16(int16(v))
-	z := int16(d.ZVal)
+	v := d.VerticalSpeed
+	d.Elevation += uint16(int16(v))
+	z := int16(d.Elevation)
 	result := z
 	if z >= 0 {
 		if frame()&1 != 0 {
-			d.VelZ = v - 1
+			d.VerticalSpeed = v - 1
 		}
 	} else {
-		d.ZVal = uint16(-z)
+		d.Elevation = uint16(-z)
 		result = int16(26209 * int32(v))
-		d.VelZ = int8(-9 * int32(v) / 10)
-		if d.VelZ < 2 {
-			d.ZVal = 0
-			d.VelZ = 0
+		d.VerticalSpeed = int8(-9 * int32(v) / 10)
+		if d.VerticalSpeed < 2 {
+			d.Elevation = 0
+			d.VerticalSpeed = 0
 		}
 	}
 	return result
@@ -85,7 +85,7 @@ func game3SparkDraw(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint
 		return 0
 	}
 	pos := vp.ToScreenPos(d.PosVec)
-	pos.Y -= int(int16(d.ZVal2)) + int(int16(d.ZVal))
+	pos.Y -= int(int16(d.SpriteZOffset)) + int(int16(d.Elevation))
 	if pos.X-10 >= vp.Screen.Min.X && pos.Y-10 >= vp.Screen.Min.Y && pos.X+10 < vp.Screen.Max.X && pos.Y+10 < vp.Screen.Max.Y {
 		r := 4 * remain / duration
 		h.render.DrawGlow_4B6720(pos, noxcolor.RGBA5551(dim), int(2*r+1), int(int8(5*remain/duration)))
@@ -209,8 +209,8 @@ func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
 		speed := uint32(drawFXRandom(1, int32(maxSpeed), 230))
 		end := frame + uint32(drawFXRandom(int32(minLifetime), 64, 233))
 		setSparkMotion_499610(d, speed, frame, end, angle)
-		d.ZVal = 0
-		d.VelZ = int8(drawFXRandom(2, 10, 239))
+		d.Elevation = 0
+		d.VerticalSpeed = int8(drawFXRandom(2, 10, 239))
 		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 	}
 	return count
@@ -232,8 +232,8 @@ func spawnEnergyBoltSparks_499710(x, y int32, z int16, typeID int32) int32 {
 			continue
 		}
 		setElectricSparkTrajectory(d, x, y, 268)
-		d.ZVal = uint16(int32(z) + drawFXRandom(0, 20, 279))
-		d.VelZ = int8(drawFXRandom(0, 4, 280))
+		d.Elevation = uint16(int32(z) + drawFXRandom(0, 20, 279))
+		d.VerticalSpeed = int8(drawFXRandom(0, 4, 280))
 		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 	}
 	return 0
@@ -254,8 +254,8 @@ func spawnLightningSparks_4999D0(typeID int32, from, to *rayPoint) int32 {
 		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
 		if d != nil {
 			setElectricSparkTrajectory(d, x, y, 458)
-			d.ZVal = uint16(drawFXRandom(15, 30, 471))
-			d.VelZ = int8(drawFXRandom(-4, 4, 472))
+			d.Elevation = uint16(drawFXRandom(15, 30, 471))
+			d.VerticalSpeed = int8(drawFXRandom(-4, 4, 472))
 			GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 		}
 		step = drawFXRandom(8, 100, 439)

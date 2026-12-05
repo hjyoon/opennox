@@ -107,15 +107,15 @@ func TestGame3BounceLazyFrameReadAfterZ(t *testing.T) {
 	}{{1, -3, 0, 2}, {-1, 3, 1, 2}, {0, 0, 1, 0}} {
 		t.Run(fmt.Sprintf("z%d-v%d", tc.z, tc.velocity), func(t *testing.T) {
 			d := game3TestDrawable(t)
-			d.ZVal = uint16(tc.z)
-			d.VelZ = tc.velocity
+			d.Elevation = uint16(tc.z)
+			d.VerticalSpeed = tc.velocity
 			reads := 0
 			h := game3EffectServices{frame: func() uint32 {
 				reads++
-				if int16(d.ZVal) != tc.nextZ {
-					t.Errorf("frame read before Z store: got%d want%d", int16(d.ZVal), tc.nextZ)
+				if int16(d.Elevation) != tc.nextZ {
+					t.Errorf("frame read before Z store: got%d want%d", int16(d.Elevation), tc.nextZ)
 				}
-				d.VelZ = 99
+				d.VerticalSpeed = 99
 				return 1
 			}}
 			game3EffectsFactory = func() game3EffectServices { return h }
@@ -123,7 +123,7 @@ func TestGame3BounceLazyFrameReadAfterZ(t *testing.T) {
 			if reads != tc.reads {
 				t.Fatalf("frame reads%d want%d", reads, tc.reads)
 			}
-			if tc.reads != 0 && d.VelZ != tc.velocity-1 {
+			if tc.reads != 0 && d.VerticalSpeed != tc.velocity-1 {
 				t.Fatal("velocity must be cached before frame getter")
 			}
 		})

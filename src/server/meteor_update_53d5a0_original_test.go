@@ -124,7 +124,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 				o.ObjFlags = object.Flags(v[1])
 				o.XStatusFlags = v[2]
 				o.PosVec = types.Ptf(math.Float32frombits(v[3]), math.Float32frombits(v[4]))
-				o.ZVal = math.Float32frombits(v[5])
+				o.Elevation = math.Float32frombits(v[5])
 				o.VerticalSpeed = math.Float32frombits(v[6])
 				o.LifetimeStartFrame = v[7]
 				o.StateFrame = v[8]
@@ -136,7 +136,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 			snapshot := func() meteorOriginalState53D5A0 {
 				out := meteorOriginalState53D5A0{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ZVal), math.Float32bits(o.VerticalSpeed), o.LifetimeStartFrame, o.StateFrame}
+					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.Elevation), math.Float32bits(o.VerticalSpeed), o.LifetimeStartFrame, o.StateFrame}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = dataID(o.UpdateData)
 				}
@@ -264,7 +264,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 					}
 					event("raise", 1, int64(math.Float32bits(z)))
 					mutate("raise", nil, nil)
-					o.ZVal = z
+					o.Elevation = z
 				},
 			}
 			meteor := MeteorRawRuntime53D6E0{

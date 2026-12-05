@@ -43,7 +43,7 @@ func spawnBubbleParticle(typeID, x, y int32, z int16, radius, interval, mode, fa
 	if d == nil {
 		return
 	}
-	d.ZVal = uint16(z)
+	d.Elevation = uint16(z)
 	light := d.LightColor
 	base := noxcolor.RGB5551Color(byte(light.R), byte(light.G), byte(light.B))
 	center := bubbleParticleTypes[2].center

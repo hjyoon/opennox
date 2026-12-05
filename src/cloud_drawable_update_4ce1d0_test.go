@@ -22,7 +22,7 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) {
 				t.Skipf("allocator returned a low address: %p", source)
 			}
-			particle := &client.Drawable{ZVal: 99}
+			particle := &client.Drawable{Elevation: 99}
 			particle.UnionCloudParticle().RiseStepWord = 0xaabbccdd
 			var riseMarker byte
 			riseUpdate := unsafe.Pointer(&riseMarker)
@@ -90,8 +90,8 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 				},
 				activate: func(got *client.Drawable) {
 					calls = append(calls, "activate")
-					if got != particle || got.ZVal != 0 {
-						t.Fatalf("activated particle = %p, z = %d", got, got.ZVal)
+					if got != particle || got.Elevation != 0 {
+						t.Fatalf("activated particle = %p, z = %d", got, got.Elevation)
 					}
 				},
 				riseUpdate: riseUpdate,
@@ -117,8 +117,8 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 			if got := updateCloudDrawable4CE1D0(source, tc.radius, hooks); got != 1 {
 				t.Fatalf("update = %d, want 1", got)
 			}
-			if particle.ZVal != 0 || particle.UnionCloudParticle().RiseStepWord != 0xaabbcc03 || particle.SecondaryClientUpdateFuncPtr != riseUpdate {
-				t.Fatalf("particle state = z %d, union %#x, update %p", particle.ZVal, particle.UnionCloudParticle().RiseStepWord, particle.SecondaryClientUpdateFuncPtr)
+			if particle.Elevation != 0 || particle.UnionCloudParticle().RiseStepWord != 0xaabbcc03 || particle.SecondaryClientUpdateFuncPtr != riseUpdate {
+				t.Fatalf("particle state = z %d, union %#x, update %p", particle.Elevation, particle.UnionCloudParticle().RiseStepWord, particle.SecondaryClientUpdateFuncPtr)
 			}
 			if randomCall != 5 {
 				t.Fatalf("random calls = %d, want 5", randomCall)
@@ -154,7 +154,7 @@ func TestUpdateCloudDrawable4CE1D0EvenFrame(t *testing.T) {
 }
 
 func TestUpdateCloudParticleRise4CE340HighAddress(t *testing.T) {
-	particle := &client.Drawable{ZVal: 65534}
+	particle := &client.Drawable{Elevation: 65534}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(particle)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", particle)
 	}
@@ -162,7 +162,7 @@ func TestUpdateCloudParticleRise4CE340HighAddress(t *testing.T) {
 	if got := updateCloudParticleRise4CE340(particle); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
-	if particle.ZVal != 1 {
-		t.Fatalf("z = %d, want wrapped value 1", particle.ZVal)
+	if particle.Elevation != 1 {
+		t.Fatalf("z = %d, want wrapped value 1", particle.Elevation)
 	}
 }

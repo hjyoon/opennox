@@ -38,7 +38,7 @@ func updateVortexSourceDrawable4CC950(source *client.Drawable, hooks vortexSourc
 	effect.CenterX = uint32(source.PosVec.X)
 	effect.CenterY = uint32(source.PosVec.Y)
 	effect.OrbitParameters = uint32(angle) | uint32(spin)<<8 | 50<<16 | 1<<24
-	source.ZVal = 0
+	source.Elevation = 0
 	hooks.activate(orb)
 	hooks.sightDestroy(orb)
 	return 1

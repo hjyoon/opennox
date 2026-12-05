@@ -71,7 +71,7 @@ func drawHealthChanges(view *noxrender.Viewport, drawable *client.Drawable) {
 			releaseHealthChange(change)
 		} else if change.drawableID == drawable.NetCode32 {
 			point := view.ToScreenPos(drawable.Pos())
-			point.Y -= int(2*age) + int(int16(drawable.ZVal)) + int(int32(drawable.ZSizeMax))
+			point.Y -= int(2*age) + int(int16(drawable.Elevation)) + int(int32(drawable.ZSizeMax))
 			point = image.Pt(int(int32(point.X)), int(int32(point.Y)))
 			value := int(change.delta)
 			color := damageColor

@@ -13,8 +13,8 @@ func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 		PosVec:            image.Pt(120, 220),
 		PreviousPositionX: 100,
 		PreviousPositionY: 200,
-		ZVal:              11,
-		ZVal2:             12,
+		Elevation:         11,
+		SpriteZOffset:     12,
 	}
 	spawnedDrawables := make([]client.Drawable, 5)
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
@@ -72,7 +72,7 @@ func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 				effect.PositionXFixed12 != uint32(spark.PosVec.X)<<12 ||
 				effect.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 ||
 				effect.Speed != 0 || effect.StartFrame != 500 || effect.ExpireFrame != 507 ||
-				spark.AngleOrIdleState != 0 || spark.ZVal != 11 || spark.ZVal2 != 12 || spark.VelZ != 0 {
+				spark.AngleOrIdleState != 0 || spark.Elevation != 11 || spark.SpriteZOffset != 12 || spark.VerticalSpeed != 0 {
 				t.Fatalf("spark %d not initialized: %+v, %+v", activated, spark, effect)
 			}
 		},

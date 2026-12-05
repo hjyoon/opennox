@@ -26,7 +26,7 @@ func TestFistCollide4EADF0NativeLayouts(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.ZVal", unsafe.Offsetof(Object{}.ZVal), wantZ},
+		{"Object.Elevation", unsafe.Offsetof(Object{}.Elevation), wantZ},
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"FistUpdateData size", unsafe.Sizeof(FistUpdateData{}), 4},
@@ -95,7 +95,7 @@ func TestFistCollideNative4EADF0OrderAndLiveDamageCallback(t *testing.T) {
 }
 
 func TestFistCollideNative4EADF0NilTargetDoesNotDereferenceNilUpdate(t *testing.T) {
-	source := &Object{ZVal: math.Float32frombits(0x7fc12345)}
+	source := &Object{Elevation: math.Float32frombits(0x7fc12345)}
 	fistCollideNative4EADF0(source, nil, nil, fistCollideNativeDeps4EADF0{
 		findParentPlayer: func(*Object) *Object {
 			t.Fatal("parent lookup for nil target")
@@ -109,7 +109,7 @@ func TestFistCollideNative4EADF0NilTargetDoesNotDereferenceNilUpdate(t *testing.
 }
 
 func TestFistCollideNative4EADF0PositiveHeightSkipsNilUpdate(t *testing.T) {
-	fistCollideNative4EADF0(&Object{ZVal: 1}, &Object{}, nil, fistCollideNativeDeps4EADF0{
+	fistCollideNative4EADF0(&Object{Elevation: 1}, &Object{}, nil, fistCollideNativeDeps4EADF0{
 		findParentPlayer: func(*Object) *Object {
 			t.Fatal("parent lookup above ground")
 			return nil

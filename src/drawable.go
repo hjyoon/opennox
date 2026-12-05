@@ -81,8 +81,8 @@ func (c *Client) NewDrawableForThing_45A240(typeID int) *client.Drawable {
 	} else if draw == legacy.Get_nox_thing_red_spark_draw() || draw == legacy.Get_nox_thing_blue_spark_draw() ||
 		draw == legacy.Get_nox_thing_yellow_spark_draw() || draw == legacy.Get_nox_thing_green_spark_draw() ||
 		draw == legacy.Get_nox_thing_cyan_spark_draw() {
-		dr.ZVal = 35
-		dr.VelZ = 2
+		dr.Elevation = 35
+		dr.VerticalSpeed = 2
 	} else {
 		dr.SetAnimationFrame_45AB80(0)
 	}

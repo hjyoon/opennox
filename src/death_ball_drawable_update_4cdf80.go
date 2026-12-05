@@ -99,8 +99,8 @@ func updateDeathBallSparks4CDF80(dr *client.Drawable, count int, hooks deathBall
 		effect.Speed = uint32(hooks.random(1000, 3000))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 40))
 		effect.StartFrame = hooks.frame()
-		spark.ZVal = 22
-		spark.VelZ = int8(hooks.random(0, 4))
+		spark.Elevation = 22
+		spark.VerticalSpeed = int8(hooks.random(0, 4))
 		hooks.activate(spark)
 	}
 	return 1

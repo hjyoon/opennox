@@ -167,8 +167,8 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 			}
 			dr := drawables[i]
 			dr.PosVec = pos
-			dr.ZVal = 35
-			dr.VelZ = 2
+			dr.Elevation = 35
+			dr.VerticalSpeed = 2
 			dr.AngleOrIdleState = 0xff
 			return dr
 		},
@@ -188,8 +188,8 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 				t.Fatalf("spark %d timing = (%d, %d, %d), want (0, %d, %d)", i,
 					effect.Speed, effect.StartFrame, effect.ExpireFrame, wantStart, wantExpire)
 			}
-			if dr.AngleOrIdleState != 0 || dr.ZVal != 0 || dr.VelZ != 7 {
-				t.Fatalf("spark %d state = angle:%d Z:%d VelZ:%d, want 0/0/7", i, dr.AngleOrIdleState, dr.ZVal, dr.VelZ)
+			if dr.AngleOrIdleState != 0 || dr.Elevation != 0 || dr.VerticalSpeed != 7 {
+				t.Fatalf("spark %d state = angle:%d Z:%d VelZ:%d, want 0/0/7", i, dr.AngleOrIdleState, dr.Elevation, dr.VerticalSpeed)
 			}
 			activated++
 		},

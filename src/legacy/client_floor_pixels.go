@@ -257,7 +257,7 @@ func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
 	read := binary.LittleEndian.Uint32
 	width, height := int32(read(pixels)), int32(read(pixels[4:]))
 	x := int32(read(pixels[8:])) + int32(dr.PosVec.X) - int32(byte(dr.ImageAnchorAndBoundsFlag))
-	y := int32(read(pixels[12:])) + int32(dr.PosVec.Y) - int32(dr.ZVal2) - int32(dr.ZVal) - int32(byte(dr.ImageAnchorAndBoundsFlag>>8))
+	y := int32(read(pixels[12:])) + int32(dr.PosVec.Y) - int32(dr.SpriteZOffset) - int32(dr.Elevation) - int32(byte(dr.ImageAnchorAndBoundsFlag>>8))
 	originX, originY := int32(legacyWords.floorBufferWorldX_973CB8), int32(legacyWords.floorBufferWorldY_973CBC)
 	if x < originX || x+width >= originX+int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4) ||
 		y < originY || y+height >= originY+int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC) {

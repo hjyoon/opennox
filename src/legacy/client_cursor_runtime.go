@@ -94,7 +94,7 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 		return
 	}
 
-	candidateDepth := server.X87TruncateSignedDWORD419A70(float32(int16(candidate.ZVal)) + float32(candidate.PosVec.Y) + candidate.ZSizeMin)
+	candidateDepth := server.X87TruncateSignedDWORD419A70(float32(int16(candidate.Elevation)) + float32(candidate.PosVec.Y) + candidate.ZSizeMin)
 	if highlightDepth := memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148); candidateDepth > int32(*highlightDepth) {
 		*highlightDepth = uint32(candidateDepth)
 		SetCursorHighlight_6E0154(candidate)
@@ -118,7 +118,7 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 // GAME.EXE 00477140 (PE32 file offset 0x77140) begins the projected shape test in the hover callback.
 func cursorHitsDrawableProjection_477140(drawable *client.Drawable, cursorWorld image.Point) bool {
 	toInt := server.X87TruncateSignedDWORD419A70
-	height := float32(int16(drawable.ZVal))
+	height := float32(int16(drawable.Elevation))
 	centerX, groundY := int32(drawable.PosVec.X), float32(drawable.PosVec.Y)
 	cursorX, cursorY := int32(cursorWorld.X), int32(cursorWorld.Y)
 	topY := toInt(groundY - drawable.ZSizeMax - height)

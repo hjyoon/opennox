@@ -170,8 +170,8 @@ func TestHandleSmokeBlastNative48EA70HighAddress(t *testing.T) {
 		if i != 0 {
 			wantZ = uint16(randomValues[(i-1)*3+2])
 		}
-		if dr.ZVal != wantZ {
-			t.Fatalf("drawable %d Z = %d, want %d", i, dr.ZVal, wantZ)
+		if dr.Elevation != wantZ {
+			t.Fatalf("drawable %d Z = %d, want %d", i, dr.Elevation, wantZ)
 		}
 	}
 	if !reflect.DeepEqual(data, before) {
@@ -217,8 +217,8 @@ func TestHandleSmokeBlastNative48EA70NilPuffsSkipZRandom(t *testing.T) {
 		},
 		activate: func(dr *client.Drawable) {
 			activateCalls++
-			if dr != smoke || dr.ZVal != 20 {
-				t.Fatalf("activated drawable = %p with Z %d, want smoke %p with Z 20", dr, dr.ZVal, smoke)
+			if dr != smoke || dr.Elevation != 20 {
+				t.Fatalf("activated drawable = %p with Z %d, want smoke %p with Z 20", dr, dr.Elevation, smoke)
 			}
 		},
 	}

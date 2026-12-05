@@ -24,8 +24,8 @@ func updateMeteorDrawable4CCD00(dr *client.Drawable, frame func() uint32) int {
 	}
 	effect.HeightBits = math.Float32bits(height)
 	effect.VerticalSpeedBits = math.Float32bits(velocity)
-	dr.ZVal = uint16(int64(height))
-	dr.VelZ = int8(int64(velocity))
+	dr.Elevation = uint16(int64(height))
+	dr.VerticalSpeed = int8(int64(velocity))
 	effect.LastUpdateFrame = frame()
 	return 1
 }
@@ -58,8 +58,8 @@ func updateFistDrawable4CCDB0(dr *client.Drawable, frame func() uint32) int {
 	}
 	effect.HeightBits = math.Float32bits(height)
 	effect.VerticalSpeedBits = math.Float32bits(velocity)
-	dr.ZVal = uint16(int64(height))
-	dr.VelZ = int8(int64(velocity))
+	dr.Elevation = uint16(int64(height))
+	dr.VerticalSpeed = int8(int64(velocity))
 	effect.LastUpdateFrame = frame()
 	return 1
 }

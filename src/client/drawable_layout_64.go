@@ -5,6 +5,10 @@ package client
 import "unsafe"
 
 var (
+	_ = [1]struct{}{}[116-unsafe.Offsetof(Drawable{}.Elevation)]
+	_ = [1]struct{}{}[118-unsafe.Offsetof(Drawable{}.SpriteZOffset)]
+	_ = [1]struct{}{}[324-unsafe.Offsetof(Drawable{}.VerticalSpeed)]
+
 	_ = [1]struct{}{}[40-unsafe.Sizeof(DrawableUnion{})]
 	_ = [1]struct{}{}[8-unsafe.Alignof(DrawableUnion{})]
 	_ = [unsafe.Sizeof(DrawableUnion{}) - unsafe.Sizeof(DrawableUnionMonster{})]byte{}

@@ -199,7 +199,7 @@ func testRegisteredWaypointChild4B9790(t *testing.T, name string) {
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 			t.Fatal("actual C-owned drawable/viewport must be above 4 GiB")
 		}
-		dr.ZVal, dr.VelZ = 17, -3
+		dr.Elevation, dr.VerticalSpeed = 17, -3
 		dr.UnionEffect().WordAt1B0, dr.UnionEffect().WordAt1B4 = 0x12345678, 0x90abcdef
 		c.Objs.ScheduleDrawableExpiry_49B950(dr, 30)
 		beforeDR := registeredEffectBytes4B7540(dr)

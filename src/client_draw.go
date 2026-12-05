@@ -472,7 +472,7 @@ func drawableSortKey4761B0(dr, player *client.Drawable) int32 {
 
 func drawableSortKey476160(dr, player *client.Drawable) int32 {
 	if byte(dr.ObjClass)&0x80 == 0 {
-		return int32(dr.PosVec.Y) + int32(int16(dr.ZVal))
+		return int32(dr.PosVec.Y) + int32(int16(dr.Elevation))
 	}
 	return drawableSortKey4761B0(dr, player)
 }

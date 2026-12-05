@@ -117,7 +117,7 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 	sparkEffect := spark.UnionSpark()
 	if sparkEffect.PositionXFixed12 != uint32(107)<<12 || sparkEffect.PositionYFixed12 != uint32(220)<<12 ||
 		sparkEffect.Speed != 0 || sparkEffect.StartFrame != 500 || sparkEffect.ExpireFrame != 506 ||
-		spark.AngleOrIdleState != 77 || spark.ZVal != 20 || spark.VelZ != 4 {
+		spark.AngleOrIdleState != 77 || spark.Elevation != 20 || spark.VerticalSpeed != 4 {
 		t.Fatalf("spark not initialized: %+v, %+v", spark, sparkEffect)
 	}
 	tailEffect := spawnedDrawables[2].UnionTrail()

@@ -48,7 +48,7 @@ func UpdateObjectFall51B870(obj *Object, rt ObjectFallRuntime51B870) {
 	div := pointOnLineDivChop53_57C8A0
 	spill := pointOnLineSpill57C8A0
 
-	flags, z := obj.ObjFlags, obj.ZVal
+	flags, z := obj.ObjFlags, obj.Elevation
 	if flags.Has(object.FlagInHole) {
 		rt.Raise(obj, spill(add(float64(z), float64(obj.VerticalSpeed))))
 		vel := spill(add(float64(obj.VerticalSpeed), -1))
@@ -66,7 +66,7 @@ func UpdateObjectFall51B870(obj *Object, rt ObjectFallRuntime51B870) {
 			obj.ForceVec.Y = spill(div(mul(storedY, -3), storedDist))
 		}
 		// Tests of x87 C0 alone include unordered values.
-		if !(obj.ZVal >= -50) {
+		if !(obj.Elevation >= -50) {
 			rt.Raise(obj, 90)
 			obj.ObjFlags &^= object.FlagInHole
 			rt.Move(obj, types.Ptf(math.Float32frombits(obj.WarpDestXBits), math.Float32frombits(obj.WarpDestYBits)))
@@ -81,7 +81,7 @@ func UpdateObjectFall51B870(obj *Object, rt ObjectFallRuntime51B870) {
 	}
 	if flags.Has(object.FlagBouncy) {
 		rt.Raise(obj, spill(add(float64(z), float64(vz))))
-		if obj.ZVal >= 0 {
+		if obj.Elevation >= 0 {
 			obj.VerticalSpeed = spill(add(float64(obj.VerticalSpeed), -.5))
 			return
 		}
@@ -104,7 +104,7 @@ func UpdateObjectFall51B870(obj *Object, rt ObjectFallRuntime51B870) {
 		rt.Raise(obj, spill(add(float64(z), float64(vz))))
 		obj.VerticalSpeed = spill(add(float64(obj.VerticalSpeed), -1))
 	}
-	if obj.ZVal > 0 {
+	if obj.Elevation > 0 {
 		return
 	}
 	vz = obj.VerticalSpeed

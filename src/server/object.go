@@ -681,7 +681,7 @@ type Object struct {
 	VelVec          types.Pointf // 20, 80
 	ForceVec        types.Pointf // 22, 88
 	ExternalAccel   types.Pointf // PE32 offset 96. Force divided by mass accumulates here at 00548600.
-	ZVal            float32      // 26, 104
+	Elevation       float32      // PE32 +0x68. Binary32 height written by the raise operation at 004E4710.
 	VerticalSpeed   float32      // PE32 offset 108. Added to height at 0051B977.
 	LinearDrag      float32      // PE32 offset 112. Horizontal drag used at 005119F8 and 0051B827.
 	BounceScaleBits uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
@@ -975,7 +975,7 @@ func (obj *Object) Pos() types.Pointf {
 }
 
 func (obj *Object) Z() float32 {
-	return obj.ZVal
+	return obj.Elevation
 }
 
 func (obj *Object) Vel() types.Pointf {
@@ -1873,7 +1873,7 @@ func (obj *Object) HasSyncData(fieldMask uint32) bool { // nox_xxx_objectHasSync
 	case 0x40:
 		// GAME.EXE tests only x87 C3 after comparing with zero, so both
 		// equal and unordered (NaN) values return false.
-		return obj.ZVal < 0.0 || obj.ZVal > 0.0
+		return obj.Elevation < 0.0 || obj.Elevation > 0.0
 	case 0x80:
 		return obj.Buffs != 0
 	case 0x200:
@@ -1922,14 +1922,14 @@ func (obj *Object) SetOnOff(enabled bool) { // nox_xxx_unitSetOnOff_4E4670
 	}
 }
 
-func (obj *Object) Raise(z float32) { // nox_xxx_unitRaise_4E46F0
+func (obj *Object) Raise(elevation float32) { // nox_xxx_unitRaise_4E46F0
 	// The original x87 FCOMP path tests C3 only. Both equal and unordered
 	// (NaN) comparisons leave the object untouched.
-	if !(obj.ZVal < z || obj.ZVal > z) {
+	if !(obj.Elevation < elevation || obj.Elevation > elevation) {
 		return
 	}
 	obj.NeedSync()
-	obj.ZVal = z
+	obj.Elevation = elevation
 	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
 		for i := range obj.RecipientSyncFlags {
 			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x400000
@@ -2188,7 +2188,7 @@ func (obj *Object) dump() *debugObject {
 		Dir1:         obj.Dir1(),
 		Dir2:         obj.Dir2(),
 		Pos:          obj.Pos(),
-		Z:            obj.ZVal,
+		Z:            obj.Elevation,
 		Vel:          obj.Vel(),
 		Force:        obj.Force(),
 		Mass:         obj.Mass,

@@ -108,7 +108,7 @@ func TestSpawnBlueRain4B7810HighAddress(t *testing.T) {
 		want := checks[i]
 		if effect.PositionXFixed12 != uint32(want.pos.X)<<12 || effect.PositionYFixed12 != uint32(want.pos.Y)<<12 ||
 			effect.Speed != 0 || effect.StartFrame != want.start || effect.ExpireFrame != want.expires ||
-			spark.AngleOrIdleState != 0 || spark.ZVal != want.z || spark.ZVal2 != 0 || spark.VelZ != -5 {
+			spark.AngleOrIdleState != 0 || spark.Elevation != want.z || spark.SpriteZOffset != 0 || spark.VerticalSpeed != -5 {
 			t.Fatalf("spark %d not initialized: drawable=%+v effect=%+v", i, spark, effect)
 		}
 	}
@@ -163,7 +163,7 @@ func TestSpawnFallingRainOrbs4B7740HighAddress(t *testing.T) {
 	wantField110 := []uint32{0xab03019a, 0xcd0a0181}
 	for i, orb := range orbs {
 		effect := orb.UnionRainOrb()
-		if orb.ZVal != wantZ[i] || orb.ZVal2 != 0 || orb.VelZ != wantVelocity[i] ||
+		if orb.Elevation != wantZ[i] || orb.SpriteZOffset != 0 || orb.VerticalSpeed != wantVelocity[i] ||
 			effect.OriginX != 500 || effect.OriginY != 600 || effect.LastHeightAndRadius != wantField110[i] {
 			t.Fatalf("orb %d not initialized: drawable=%+v effect=%+v", i, orb, effect)
 		}
@@ -174,12 +174,12 @@ func TestSpawnFallingRainOrbs4B7740HighAddress(t *testing.T) {
 }
 
 func TestAdvanceRainOrbFall4B7310HighAddress(t *testing.T) {
-	dr := &client.Drawable{ZVal: 20, VelZ: -5}
+	dr := &client.Drawable{Elevation: 20, VerticalSpeed: -5}
 	requireNativeDrawableAddress4B7310(t, dr)
 	dr.UnionRainOrb().LastHeightAndRadius = 0xab07000c
 	z, radius, delta := advanceRainOrbFall4B7310(dr)
-	if z != 20 || radius != 7 || delta != 8 || dr.ZVal != 15 || dr.UnionRainOrb().LastHeightAndRadius != 0xab070014 {
-		t.Fatalf("fall = z:%d radius:%d delta:%d next:%d packed:%#x", z, radius, delta, dr.ZVal, dr.UnionRainOrb().LastHeightAndRadius)
+	if z != 20 || radius != 7 || delta != 8 || dr.Elevation != 15 || dr.UnionRainOrb().LastHeightAndRadius != 0xab070014 {
+		t.Fatalf("fall = z:%d radius:%d delta:%d next:%d packed:%#x", z, radius, delta, dr.Elevation, dr.UnionRainOrb().LastHeightAndRadius)
 	}
 }
 

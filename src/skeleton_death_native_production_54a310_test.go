@@ -135,13 +135,13 @@ func TestSkeletonDeathActualCProduction54A310(t *testing.T) {
 		switch obj.ObjectTypeC().ID() {
 		case "Skull":
 			skulls++
-			if obj.ZVal != 40 {
+			if obj.Elevation != 40 {
 				t.Fatal("skull raise")
 			}
 		case "ArmBone", "LegBone":
 			bones++
 			boneNames = append(boneNames, obj.ObjectTypeC().ID())
-			if obj.ZVal < 10 || obj.ZVal > 35 {
+			if obj.Elevation < 10 || obj.Elevation > 35 {
 				t.Fatal("bone raise")
 			}
 		default:

@@ -77,8 +77,8 @@ func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA
 		lifetime := hooks.random(30, 40)
 		effect.ExpireFrame = hooks.frame() + uint32(lifetime)
 		effect.StartFrame = hooks.frame()
-		dr.ZVal = 0
-		dr.VelZ = int8(hooks.random(4, 10))
+		dr.Elevation = 0
+		dr.VerticalSpeed = int8(hooks.random(4, 10))
 		hooks.activate(dr)
 	}
 	return 5

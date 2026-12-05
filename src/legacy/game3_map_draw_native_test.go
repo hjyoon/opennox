@@ -294,10 +294,10 @@ func TestGame3BounceCABIOriginalSignedWidths(t *testing.T) {
 	for _, z := range []int16{-32768, -1, 0, 1, 32767} {
 		for _, v := range []int8{-128, -3, -1, 0, 1, 4, 127} {
 			for _, frame := range []uint32{0, 1} {
-				actual.ZVal = uint16(z)
-				ref.ZVal = uint16(z)
-				actual.VelZ = v
-				ref.VelZ = v
+				actual.Elevation = uint16(z)
+				ref.Elevation = uint16(z)
+				actual.VerticalSpeed = v
+				ref.VerticalSpeed = v
 				game3EffectsFactory = func() game3EffectServices { return game3EffectServices{frame: func() uint32 { return frame }} }
 				want := cfixture.Game3ReferenceBounce(ref, frame)
 				got := cfixture.Game3PublicBounce(actual)

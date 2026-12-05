@@ -94,7 +94,7 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 			if got != meteor || height != 255 || got.XStatusFlags&meteorFallingXStatus53D5A0 == 0 {
 				t.Fatalf("raise = %p/%v xstatus %#x", got, height, got.XStatusFlags)
 			}
-			got.ZVal = height
+			got.Elevation = height
 		},
 		delayedDelete: func(*Object) { t.Fatal("active meteor shower was deleted") },
 	})
@@ -103,9 +103,9 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 		t.Fatalf("events = %s, want %s", got, want)
 	}
 	if meteorData.Damage != sourceData.Damage || meteor.XStatusFlags&meteorFallingXStatus53D5A0 == 0 ||
-		meteor.ZVal != 255 || meteor.VerticalSpeed != -8 || source.StateFrame != 26 || randomCalls != 2 {
+		meteor.Elevation != 255 || meteor.VerticalSpeed != -8 || source.StateFrame != 26 || randomCalls != 2 {
 		t.Fatalf("meteor state = damage %d xstatus %#x z %v velocity %v next %d random calls %d",
-			meteorData.Damage, meteor.XStatusFlags, meteor.ZVal, meteor.VerticalSpeed, source.StateFrame, randomCalls)
+			meteorData.Damage, meteor.XStatusFlags, meteor.Elevation, meteor.VerticalSpeed, source.StateFrame, randomCalls)
 	}
 }
 
@@ -167,7 +167,7 @@ func TestMeteorUpdateNative53D6E0Impact(t *testing.T) {
 	player := &Object{ObjClass: object.ClassPlayer}
 	source := &Object{
 		PosVec:     types.Ptf(100, 200),
-		ZVal:       0,
+		Elevation:  0,
 		ObjOwner:   player,
 		UpdateData: unsafe.Pointer(update),
 	}
@@ -258,7 +258,7 @@ func TestMeteorUpdateNative53D6E0AirborneAndNaNDoNothing(t *testing.T) {
 			// Retain the historical test identity and input. Complete original
 			// execution proves C0|C3 accepts NaN, then the nil damage record
 			// faults only after audio/scorch/quake/allocation/parent services.
-			source := &Object{ZVal: height}
+			source := &Object{Elevation: height}
 			var events []string
 			var recovered any
 			func() {
@@ -310,7 +310,7 @@ func TestMeteorUpdateNative53D6E0AirborneAndNaNDoNothing(t *testing.T) {
 			}
 			continue
 		}
-		meteorUpdateNative53D6E0(&Object{ZVal: height}, runtime)
+		meteorUpdateNative53D6E0(&Object{Elevation: height}, runtime)
 	}
 }
 

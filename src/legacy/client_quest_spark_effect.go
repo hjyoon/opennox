@@ -16,9 +16,9 @@ func spawnQuestBurstSparks(pos image.Point, typeID int32, intensity byte) {
 		speed := uint32(drawFXRandom(1, maxSpeed, 825))
 		end := frame + uint32(drawFXRandom(minLifetime, 96, 828))
 		setSparkMotion_499610(d, speed, frame, end, angle)
-		d.ZVal = uint16(drawFXRandom(5, 15, 834))
-		d.ZVal2 = 0
-		d.VelZ = int8(drawFXRandom(0, 8, 836))
+		d.Elevation = uint16(drawFXRandom(5, 15, 834))
+		d.SpriteZOffset = 0
+		d.VerticalSpeed = int8(drawFXRandom(0, 8, 836))
 		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
 	}
 }

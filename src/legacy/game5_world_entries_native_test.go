@@ -131,7 +131,7 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	cfixture.Game5CursorScanC(source, &types.Pointf{X: 100, Y: 80}) // Source is excluded before vision lookup.
 	obj := game5HighObject(t, 2)
 	obj.PosVec = types.Ptf(100, 100)
-	obj.ZVal = 20
+	obj.Elevation = 20
 	obj.Shape.Kind = 2
 	obj.Shape.Circle.R = 10
 	for _, tc := range []struct {

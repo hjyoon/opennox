@@ -132,10 +132,10 @@ func TestMonsterDeadRandomFloat549D80ActualRuntimeBinding(t *testing.T) {
 				height := monsterDeadFloatReference549D80(10, 70, table.Int(0, 0x7fff))
 				velocity := monsterDeadFloatReference549D80(-2, 0, table.Int(0, 0x7fff))
 				seconds := table.Int(10, 20)
-				if math.Float32bits(part.object.ZVal) != math.Float32bits(height) ||
+				if math.Float32bits(part.object.Elevation) != math.Float32bits(height) ||
 					math.Float32bits(part.object.VerticalSpeed) != math.Float32bits(velocity) {
 					t.Errorf("part %d actual production height/velocity=%08x/%08x want original FSTPS=%08x/%08x", i,
-						math.Float32bits(part.object.ZVal), math.Float32bits(part.object.VerticalSpeed), math.Float32bits(height), math.Float32bits(velocity))
+						math.Float32bits(part.object.Elevation), math.Float32bits(part.object.VerticalSpeed), math.Float32bits(height), math.Float32bits(velocity))
 				}
 				if part.object.StateFrame != 1400+30*uint32(seconds) || part.object.BounceScaleBits != math.Float32bits(2) ||
 					!part.object.Flags().Has(object.FlagBouncy|object.Flags(0x00400000)) {

@@ -362,11 +362,9 @@ type netSpriteUpdateHooks518AE0 struct {
 	elevatorLink func(*server.Object) *server.Object
 }
 
-// netSpriteUpdateStateNative518AE0 restores the fixed-object state selection
-// from GAME.EXE 00518AE0. In particular, elevator height is not Object.ZVal:
-// the client frame comes from the low byte of ElevatorUpdateData.Field_4, and
-// an elevator shaft mirrors its linked elevator through the native-width
-// sidecar rather than the obsolete PE32 pointer slot.
+// netSpriteUpdateStateNative518AE0 implements the fixed-object reports from
+// GAME.EXE 00518AE0. Elevator animation uses the low byte of PlatformHeight.
+// A shaft reads that height from its linked elevator.
 func netSpriteUpdateStateNative518AE0(obj *server.Object, hooks netSpriteUpdateHooks518AE0) (netSpriteUpdateState518AE0, bool) {
 	if obj == nil {
 		return netSpriteUpdateState518AE0{}, false

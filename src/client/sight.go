@@ -703,19 +703,19 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 		radius := int(dr.Shape.Circle.R)
 		if hasImageBounds {
 			boundsMin.X = pos.X - (imageWidth >> 1) - viewportOrigin.X
-			boundsMin.Y = pos.Y + radius + int(dr.ZVal) - imageHeight - viewportOrigin.Y - int(dr.ZSizeMin)
+			boundsMin.Y = pos.Y + radius + int(dr.Elevation) - imageHeight - viewportOrigin.Y - int(dr.ZSizeMin)
 			boundsMax.X = boundsMin.X + imageWidth
 			boundsMax.Y = boundsMin.Y + imageHeight
 		} else {
 			boundsMin.X = pos.X - radius - viewportOrigin.X
 			boundsMin.Y = pos.Y - radius - viewportOrigin.Y - int(dr.ZSizeMax)
 			boundsMax.X = pos.X + radius - boundsOrigin.X
-			boundsMax.Y = pos.Y + radius + int(dr.ZVal) - boundsOrigin.Y - int(dr.ZSizeMin)
+			boundsMax.Y = pos.Y + radius + int(dr.Elevation) - boundsOrigin.Y - int(dr.ZSizeMin)
 		}
 	} else {
 		if hasImageBounds {
 			boundsMin.X = pos.X - (imageWidth >> 1) - viewportOrigin.X
-			boundsMax.Y = int(dr.Shape.Box.RightTop2) + pos.Y + int(dr.ZVal) - viewportOrigin.Y
+			boundsMax.Y = int(dr.Shape.Box.RightTop2) + pos.Y + int(dr.Elevation) - viewportOrigin.Y
 			boundsMin.Y = boundsMax.Y - imageHeight
 			boundsMax.X = boundsMin.X + imageWidth
 		} else {
@@ -723,7 +723,7 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 			boxBaseY := pos.Y - viewportOrigin.Y - int(dr.ZSizeMax)
 			boundsMin.Y = int(dr.Shape.Box.LeftBottom) + boxBaseY
 			boundsMax.X = screenX + int(dr.Shape.Box.RightTop)
-			boundsMax.Y = int(dr.Shape.Box.RightTop2) + pos.Y + int(dr.ZVal) - boundsOrigin.Y
+			boundsMax.Y = int(dr.Shape.Box.RightTop2) + pos.Y + int(dr.Elevation) - boundsOrigin.Y
 		}
 	}
 	edgesOutsideView := 0

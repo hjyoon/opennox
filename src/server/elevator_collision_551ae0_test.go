@@ -20,7 +20,7 @@ func TestElevatorCollision551AE0PlacesPlayerOnPlatform(t *testing.T) {
 		ObjClass:      object.ClassPlayer,
 		ObjFlags:      object.FlagInHole,
 		NewPos:        types.Ptf(100, 100),
-		ZVal:          24,
+		Elevation:     24,
 		VerticalSpeed: 9,
 	}
 	player.Shape.Kind = ShapeKindCircle
@@ -36,8 +36,8 @@ func TestElevatorCollision551AE0PlacesPlayerOnPlatform(t *testing.T) {
 	if !player.ObjFlags.Has(object.FlagOnObject) || player.ObjFlags.Has(object.FlagInHole) {
 		t.Fatalf("player support flags = %#x, want ON_OBJECT without IN_HOLE", player.ObjFlags)
 	}
-	if player.ZVal != 28 || player.VerticalSpeed != 0 {
-		t.Fatalf("player height/vertical velocity = %g/%g, want 28/0", player.ZVal, player.VerticalSpeed)
+	if player.Elevation != 28 || player.VerticalSpeed != 0 {
+		t.Fatalf("player height/vertical velocity = %g/%g, want 28/0", player.Elevation, player.VerticalSpeed)
 	}
 	if player.PendingSyncMask != math.MaxUint32 {
 		t.Fatalf("player sync mask = %#x, want MaxUint32", player.PendingSyncMask)
@@ -54,9 +54,9 @@ func TestElevatorCarryUp53B750MovesPlayerToShaft(t *testing.T) {
 	shaft := &Object{PosVec: types.Ptf(120, 130)}
 	shaft.Shape = mapPointInBoxTestShape57B850(40, 40)
 	player := &Object{
-		ObjClass: object.ClassPlayer,
-		PosVec:   elevator.PosVec,
-		ZVal:     40,
+		ObjClass:  object.ClassPlayer,
+		PosVec:    elevator.PosVec,
+		Elevation: 40,
 	}
 	player.Shape.Kind = ShapeKindCircle
 	player.Shape.Circle.R = 5
@@ -79,7 +79,7 @@ func TestElevatorCarryUp53B750MovesPlayerToShaft(t *testing.T) {
 		raise:      func(unit *Object, z float32) { unit.Raise(z) },
 	})
 
-	if player.PosVec != shaft.PosVec || player.ZVal != -24 {
-		t.Fatalf("carried player position/height = %v/%g, want %v/-24", player.PosVec, player.ZVal, shaft.PosVec)
+	if player.PosVec != shaft.PosVec || player.Elevation != -24 {
+		t.Fatalf("carried player position/height = %v/%g, want %v/-24", player.PosVec, player.Elevation, shaft.PosVec)
 	}
 }

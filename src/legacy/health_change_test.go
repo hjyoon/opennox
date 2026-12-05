@@ -177,7 +177,7 @@ func TestHealthChangeRendersFromNativeGoDrawable(t *testing.T) {
 	}
 	dr := &client.Drawable{
 		PosVec:    image.Pt(50, 80),
-		ZVal:      3,
+		Elevation: 3,
 		ZSizeMax:  4.75,
 		NetCode32: uint32(drawableID),
 	}

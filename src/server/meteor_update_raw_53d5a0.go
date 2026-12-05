@@ -77,7 +77,7 @@ func MeteorShowerUpdateRaw53D5A0(source *Object, h MeteorShowerRawRuntime53D5A0)
 // MeteorUpdateRaw53D6E0 keeps the original unordered impact comparison,
 // cached damage-record pointer and live reads between world effects.
 func MeteorUpdateRaw53D6E0(source *Object, h MeteorRawRuntime53D6E0) {
-	if !(source.ZVal <= 0 || math.IsNaN(float64(source.ZVal))) {
+	if !(source.Elevation <= 0 || math.IsNaN(float64(source.Elevation))) {
 		return
 	}
 	data := source.UpdateDataMeteor()

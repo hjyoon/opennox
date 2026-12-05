@@ -29,8 +29,8 @@ func updateTeleportWakeDrawable4CD8D0(wake *client.Drawable, hooks teleportWakeD
 	effect.Speed = uint32(hooks.random(1, 100))
 	effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 32))
 	effect.StartFrame = hooks.frame()
-	spark.ZVal = 0
-	spark.VelZ = int8(hooks.random(3, 8))
+	spark.Elevation = 0
+	spark.VerticalSpeed = int8(hooks.random(3, 8))
 	hooks.activate(spark)
 	return 1
 }

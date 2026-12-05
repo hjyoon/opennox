@@ -273,19 +273,19 @@ func TestPixieDrawState4B6E80HighAddress(t *testing.T) {
 		PosVec:            image.Pt(130, 250),
 		PreviousPositionX: 90,
 		PreviousPositionY: 245,
-		ZVal:              10,
-		ZVal2:             5,
+		Elevation:         10,
+		SpriteZOffset:     5,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
 	advancePixieZ4B6E80(dr, 49)
-	if dr.ZVal != 9 {
-		t.Fatalf("descending Z = %d, want 9", dr.ZVal)
+	if dr.Elevation != 9 {
+		t.Fatalf("descending Z = %d, want 9", dr.Elevation)
 	}
 	advancePixieZ4B6E80(dr, 50)
-	if dr.ZVal != 10 {
-		t.Fatalf("ascending Z = %d, want 10", dr.ZVal)
+	if dr.Elevation != 10 {
+		t.Fatalf("ascending Z = %d, want 10", dr.Elevation)
 	}
 	vp := &noxrender.Viewport{
 		Screen: image.Rect(10, 20, 650, 500),
@@ -295,20 +295,20 @@ func TestPixieDrawState4B6E80HighAddress(t *testing.T) {
 	if point != image.Pt(40, 55) || tail != image.Pt(20, 55) {
 		t.Fatalf("pixie points = %v -> %v, want (40,55) -> (20,55)", point, tail)
 	}
-	dr.ZVal = 0
+	dr.Elevation = 0
 	advancePixieZ4B6E80(dr, 0)
-	if dr.ZVal != 0 {
-		t.Fatalf("minimum Z changed to %d", dr.ZVal)
+	if dr.Elevation != 0 {
+		t.Fatalf("minimum Z changed to %d", dr.Elevation)
 	}
-	dr.ZVal = 35
+	dr.Elevation = 35
 	advancePixieZ4B6E80(dr, 100)
-	if dr.ZVal != 35 {
-		t.Fatalf("maximum Z changed to %d", dr.ZVal)
+	if dr.Elevation != 35 {
+		t.Fatalf("maximum Z changed to %d", dr.Elevation)
 	}
 }
 
 func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(321, 654), VelZ: 5}
+	source := &client.Drawable{PosVec: image.Pt(321, 654), VerticalSpeed: 5}
 	spark := &client.Drawable{}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) ||
@@ -373,12 +373,12 @@ func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
 		effect.PositionXFixed12 != uint32(source.PosVec.X)<<12 ||
 		effect.PositionYFixed12 != uint32(source.PosVec.Y)<<12 || effect.Speed != 1200 ||
 		effect.StartFrame != 701 || effect.ExpireFrame != 730 || spark.AngleOrIdleState != 41 ||
-		spark.ZVal != 12 || spark.ZVal2 != 0 || spark.VelZ != 7 {
+		spark.Elevation != 12 || spark.SpriteZOffset != 0 || spark.VerticalSpeed != 7 {
 		t.Fatalf("replacement not initialized: spawned=%d activated=%d deleted=%d frames=%d spark=%+v effect=%+v",
 			spawned, activated, deleted, frames, spark, effect)
 	}
 
-	source.VelZ = 4
+	source.VerticalSpeed = 4
 	if got := finishBlueRainSparkDraw4B7060(source, 1, hooks); got != 1 {
 		t.Fatalf("slow spark result = %d, want 1", got)
 	}
@@ -423,7 +423,7 @@ func TestMovingGlowOrbStep4B6B80HighAddress(t *testing.T) {
 }
 
 func TestAdvanceDeathBallSpark4B6970HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(100, 200), ZVal: 22, VelZ: 3}
+	dr := &client.Drawable{PosVec: image.Pt(100, 200), Elevation: 22, VerticalSpeed: 3}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -436,12 +436,12 @@ func TestAdvanceDeathBallSpark4B6970HighAddress(t *testing.T) {
 	pos, remaining, duration := advanceDeathBallSpark4B6970(dr, 100)
 	if pos != image.Pt(105, 200) || remaining != 24 || duration != 25 ||
 		effect.PositionXFixed12 != (100<<12)+1500*16 || effect.PositionYFixed12 != 200<<12 ||
-		dr.ZVal != 25 || dr.VelZ != 3 {
+		dr.Elevation != 25 || dr.VerticalSpeed != 3 {
 		t.Fatalf("spark after first frame: pos=%v remaining=%d duration=%d fields=%+v z=%d vz=%d",
-			pos, remaining, duration, effect, dr.ZVal, dr.VelZ)
+			pos, remaining, duration, effect, dr.Elevation, dr.VerticalSpeed)
 	}
 	_, remaining, _ = advanceDeathBallSpark4B6970(dr, 101)
-	if remaining != 24 || dr.ZVal != 28 || dr.VelZ != 2 {
-		t.Fatalf("spark after odd frame: remaining=%d z=%d vz=%d", remaining, dr.ZVal, dr.VelZ)
+	if remaining != 24 || dr.Elevation != 28 || dr.VerticalSpeed != 2 {
+		t.Fatalf("spark after odd frame: remaining=%d z=%d vz=%d", remaining, dr.Elevation, dr.VerticalSpeed)
 	}
 }

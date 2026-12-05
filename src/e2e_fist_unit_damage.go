@@ -142,7 +142,7 @@ func (f *e2eFistUnitFixture) castUnitSpell() {
 	data := (*server.FistUpdateData)(f.fist.UpdateData)
 	if !e2eFistInWorld(f.fist, f.wire, f.scriptID) || f.fist.ObjectTypeC().ID() != f.typeID ||
 		f.fist.Class() != object.ClassSimple || f.fist.ObjOwner != f.unit || f.fist.PosVec != f.prop.PosVec ||
-		data == nil || data.Damage != f.damage || f.fist.ZVal != 255 ||
+		data == nil || data.Damage != f.damage || f.fist.Elevation != 255 ||
 		f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) || f.fist.BounceScaleBits != 0x41100000 {
 		e2eError(fmt.Errorf("Fist unit cast native type/ownership/damage/physics mismatch"))
 		return
@@ -236,10 +236,10 @@ func (sc *e2eScenario) CheckFistUnitDamage(level int, direction, name string) {
 	sc.add(0, name+" regular script cast", f.castUnitSpell)
 	sc.addWhen(1, name+" falling drawable", 120, func() bool {
 		f.observeUnitHit()
-		return e2eFistInWorld(f.fist, f.wire, f.scriptID) && f.fist.ZVal > 0 && f.fist.ZVal < 255 &&
+		return e2eFistInWorld(f.fist, f.wire, f.scriptID) && f.fist.Elevation > 0 && f.fist.Elevation < 255 &&
 			noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.fist))) != nil
 	}, func() {
-		e2eLog.Printf("FIST UNIT FALL: direction=%s level=%d Z=%g drawable=live elapsed=%d", f.direction, f.level, f.fist.ZVal, noxServer.Frame()-f.frame)
+		e2eLog.Printf("FIST UNIT FALL: direction=%s level=%d Z=%g drawable=live elapsed=%d", f.direction, f.level, f.fist.Elevation, noxServer.Frame()-f.frame)
 	})
 	sc.addWhen(1, name+" natural unit collision and client damage", 180, f.observeUnitHit, func() {})
 	sc.addWhen(1, name+" natural deletion", 300, func() bool {

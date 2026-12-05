@@ -67,8 +67,8 @@ func TestUndeadKillerLifetime4B7A80(t *testing.T) {
 func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 	source := &client.Drawable{
 		PosVec:              image.Pt(0x10002, 0x1fffc),
-		ZVal:                uint16(int16(7)),
-		ZVal2:               uint16(int16(5)),
+		Elevation:           uint16(int16(7)),
+		SpriteZOffset:       uint16(int16(5)),
 		AnimationStartFrame: math.MaxUint32 - 5,
 		EffectReferenceX:    0x10002 + 96,
 		EffectReferenceY:    0x1fffc + 128,

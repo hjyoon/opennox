@@ -171,21 +171,21 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(source.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 			t.Fatal("actual native records must be above 4 GiB")
 		}
-		source.ZVal, source.ZVal2, source.VelZ, source.AngleOrIdleState = 20, 3, 5, 0
+		source.Elevation, source.SpriteZOffset, source.VerticalSpeed, source.AngleOrIdleState = 20, 3, 5, 0
 		effect := source.UnionSpark()
 		effect.PositionXFixed12, effect.PositionYFixed12, effect.Speed = uint32(pos.X)<<12, uint32(pos.Y)<<12, 256
 		effect.StartFrame, effect.ExpireFrame = frame-10, frame+20
 		switch name {
 		case "slow":
-			source.VelZ = 4
+			source.VerticalSpeed = 4
 		case "odd-convert", "frame-wrap":
-			source.VelZ = 6
+			source.VerticalSpeed = 6
 		case "negative-velocity":
-			source.VelZ = -1
+			source.VerticalSpeed = -1
 		case "bounce-convert":
-			source.ZVal, source.VelZ = 1, -8
+			source.Elevation, source.VerticalSpeed = 1, -8
 		case "bounce-rest":
-			source.ZVal, source.VelZ = 0, -1
+			source.Elevation, source.VerticalSpeed = 0, -1
 		case "last-positive":
 			effect.StartFrame, effect.ExpireFrame = frame-19, frame+1
 		case "expired":
@@ -217,7 +217,7 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 				t.Fatal("replacement type/callback/activation/native movement differs")
 			}
 			data := spark.UnionSpark()
-			if data.PositionXFixed12 != uint32(spark.PosVec.X)<<12 || data.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 || data.StartFrame != frame || int32(data.ExpireFrame-frame) < 10 || int32(data.ExpireFrame-frame) > 96 || data.Speed < 1 || data.Speed > 1611 || spark.ZVal < 5 || spark.ZVal > 15 || spark.ZVal2 != 0 || spark.VelZ < 0 || spark.VelZ > 8 {
+			if data.PositionXFixed12 != uint32(spark.PosVec.X)<<12 || data.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 || data.StartFrame != frame || int32(data.ExpireFrame-frame) < 10 || int32(data.ExpireFrame-frame) > 96 || data.Speed < 1 || data.Speed > 1611 || spark.Elevation < 5 || spark.Elevation > 15 || spark.SpriteZOffset != 0 || spark.VerticalSpeed < 0 || spark.VerticalSpeed > 8 {
 				t.Fatal("real replacement native union/altitude initialization differs")
 			}
 		} else if wantCount != 0 && (cl.Objs.DrawableHead_6D3DC0 != source || source.PosVec != pos.Add(image.Pt(1, 0)) || cl.Objs.EvictableTail_6D3DCC != nil) {

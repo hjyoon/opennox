@@ -9,7 +9,7 @@ import (
 )
 
 func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(100, 200), ZVal: 17}
+	source := &client.Drawable{PosVec: image.Pt(100, 200), Elevation: 17}
 	orb := &client.Drawable{}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) ||
@@ -66,8 +66,8 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 	if got := updateVortexSourceDrawable4CC950(source, hooks); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
-	if randomIndex != len(randomValues) || !activated || !sightDestroyed || source.ZVal != 0 {
-		t.Fatalf("random=%d activated=%t sight=%t z=%d", randomIndex, activated, sightDestroyed, source.ZVal)
+	if randomIndex != len(randomValues) || !activated || !sightDestroyed || source.Elevation != 0 {
+		t.Fatalf("random=%d activated=%t sight=%t z=%d", randomIndex, activated, sightDestroyed, source.Elevation)
 	}
 	effect := orb.UnionVortex()
 	wantMotion := uint32(64) | uint32(0xfd)<<8 | 50<<16 | 1<<24
@@ -78,7 +78,7 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 }
 
 func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(-10, -20), ZVal: 9}
+	source := &client.Drawable{PosVec: image.Pt(-10, -20), Elevation: 9}
 	orb := &client.Drawable{}
 	values := []int{255, 2, 50}
 	index := 0
@@ -93,13 +93,13 @@ func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
 		activate:     func(*client.Drawable) {},
 		sightDestroy: func(*client.Drawable) {},
 	})
-	if got != 1 || source.ZVal != 0 || byte(orb.UnionVortex().OrbitParameters>>8) != 2 {
-		t.Fatalf("got=%d z=%d motion=%#x", got, source.ZVal, orb.UnionVortex().OrbitParameters)
+	if got != 1 || source.Elevation != 0 || byte(orb.UnionVortex().OrbitParameters>>8) != 2 {
+		t.Fatalf("got=%d z=%d motion=%#x", got, source.Elevation, orb.UnionVortex().OrbitParameters)
 	}
 }
 
 func TestUpdateVortexSourceDrawable4CC950SpawnFailure(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(10, 20), ZVal: 7}
+	source := &client.Drawable{PosVec: image.Pt(10, 20), Elevation: 7}
 	randomCalls, activated, sightDestroyed := 0, false, false
 	got := updateVortexSourceDrawable4CC950(source, vortexSourceDrawableHooks4CC950{
 		typeID: func(string) int { return 1 },
@@ -111,7 +111,7 @@ func TestUpdateVortexSourceDrawable4CC950SpawnFailure(t *testing.T) {
 		activate:     func(*client.Drawable) { activated = true },
 		sightDestroy: func(*client.Drawable) { sightDestroyed = true },
 	})
-	if got != 1 || randomCalls != 1 || source.ZVal != 7 || activated || sightDestroyed {
-		t.Fatalf("got=%d random=%d z=%d activated=%t sight=%t", got, randomCalls, source.ZVal, activated, sightDestroyed)
+	if got != 1 || randomCalls != 1 || source.Elevation != 7 || activated || sightDestroyed {
+		t.Fatalf("got=%d random=%d z=%d activated=%t sight=%t", got, randomCalls, source.Elevation, activated, sightDestroyed)
 	}
 }

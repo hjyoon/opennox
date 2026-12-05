@@ -48,7 +48,7 @@ func e2eReadElevatorActor(obj *server.Object) e2eElevatorActorObservation {
 	return e2eElevatorActorObservation{
 		Extent: obj.Extent, ScriptID: obj.ScriptIDVal, Class: obj.Class(), Flags: obj.Flags(),
 		Pos: obj.PosVec, NewPos: obj.NewPos, Velocity: obj.VelVec, Force: obj.ForceVec,
-		Z: obj.ZVal, ZVelocity: obj.VerticalSpeed, Shape: obj.Shape,
+		Z: obj.Elevation, ZVelocity: obj.VerticalSpeed, Shape: obj.Shape,
 	}
 }
 
@@ -65,7 +65,7 @@ func e2eReadElevatorBoarding(frame uint32, player, elevator *server.Object) (e2e
 		State: data.MovementState, Height: data.PlatformHeight, ShaftExtent: data.ShaftExtent,
 		PlayerInBox:       server.MapPointInBox57B850(&elevator.PosVec, &elevator.Shape, &player.PosVec),
 		PlayerNewPosInBox: server.MapPointInBox57B850(&elevator.NewPos, &elevator.Shape, &player.NewPos),
-		HeightDifference:  math.Abs(float64(player.ZVal) - float64(int32(data.PlatformHeight))),
+		HeightDifference:  math.Abs(float64(player.Elevation) - float64(int32(data.PlatformHeight))),
 	}
 	if player.HealthData != nil {
 		out.PlayerHealth, out.PlayerMaximumHealth = player.HealthData.Cur, player.HealthData.Max

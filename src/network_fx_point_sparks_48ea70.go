@@ -74,8 +74,8 @@ func spawnPointSparkFXNative48EA70(spec pointSparkFXSpec48EA70, pos image.Point,
 		effect.Speed = uint32(hooks.random(1, spec.speed))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(spec.minLife, 64))
 		effect.StartFrame = hooks.frame()
-		dr.ZVal = 0
-		dr.VelZ = int8(hooks.random(2, 10))
+		dr.Elevation = 0
+		dr.VerticalSpeed = int8(hooks.random(2, 10))
 		hooks.activate(dr)
 	}
 }

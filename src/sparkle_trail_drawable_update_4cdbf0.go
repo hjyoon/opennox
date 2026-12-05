@@ -40,9 +40,9 @@ func updateSparkleTrailDrawable4CDBF0(trail *client.Drawable, hooks sparkleTrail
 			effect.Speed = 0
 			effect.ExpireFrame = hooks.frame() + uint32(hooks.random(2, 10))
 			effect.StartFrame = hooks.frame()
-			spark.ZVal = trail.ZVal
-			spark.ZVal2 = trail.ZVal2
-			spark.VelZ = 0
+			spark.Elevation = trail.Elevation
+			spark.SpriteZOffset = trail.SpriteZOffset
+			spark.VerticalSpeed = 0
 			hooks.activate(spark)
 		}
 		offset = offset.Add(delta)

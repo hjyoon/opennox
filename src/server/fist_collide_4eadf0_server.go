@@ -29,7 +29,7 @@ func fistCollideNative4EADF0(
 		collision,
 		fistCollideHooks4EADF0[*Object, *FistUpdateData, unsafe.Pointer]{
 			loadZ: func(obj *Object) float32 {
-				return obj.ZVal
+				return obj.Elevation
 			},
 			loadUpdateData: func(obj *Object) *FistUpdateData {
 				return (*FistUpdateData)(obj.UpdateData)

@@ -127,10 +127,10 @@ func (f *e2eFistFixture) prepare() {
 	data := (*server.FistUpdateData)(f.fist.UpdateData)
 	if !e2eFistInWorld(f.fist, f.wire, f.scriptID) || f.fist.ObjectTypeC().ID() != f.typeID ||
 		f.fist.ObjOwner != f.unit || f.fist.PosVec != f.prop.PosVec || data == nil || data.Damage != f.damage ||
-		f.fist.ZVal != 255 || f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) ||
+		f.fist.Elevation != 255 || f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) ||
 		f.fist.BounceScaleBits != 0x41100000 || f.fist.XStatusFlags&0x20 == 0 || uint32(f.fist.ObjFlags)&0x800000 == 0 {
 		e2eError(fmt.Errorf("Fist level %d native creation mismatch: type=%s owner=%p pos=%v damage=%v Z=%g velocity=%g flags=%#x field5=%#x field29=%#x",
-			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.PosVec, data, f.fist.ZVal, f.fist.VerticalSpeed, f.fist.ObjFlags, f.fist.XStatusFlags, f.fist.BounceScaleBits))
+			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.PosVec, data, f.fist.Elevation, f.fist.VerticalSpeed, f.fist.ObjFlags, f.fist.XStatusFlags, f.fist.BounceScaleBits))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -190,10 +190,10 @@ func (sc *e2eScenario) CheckFistSpell(level int, name string) {
 	}, f.prepare)
 	sc.addWhen(1, name+" falling drawable", 120, func() bool {
 		f.observeHit()
-		return e2eFistInWorld(f.fist, f.wire, f.scriptID) && f.fist.ZVal > 0 && f.fist.ZVal < 255 &&
+		return e2eFistInWorld(f.fist, f.wire, f.scriptID) && f.fist.Elevation > 0 && f.fist.Elevation < 255 &&
 			noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.fist))) != nil
 	}, func() {
-		e2eLog.Printf("FIST FALL: level=%d Z=%g velocity=%g drawable=live elapsed=%d", f.level, f.fist.ZVal, f.fist.VerticalSpeed, noxServer.Frame()-f.frame)
+		e2eLog.Printf("FIST FALL: level=%d Z=%g velocity=%g drawable=live elapsed=%d", f.level, f.fist.Elevation, f.fist.VerticalSpeed, noxServer.Frame()-f.frame)
 	})
 	sc.Screen(fmt.Sprintf("Fist level %d falling", level))
 	sc.addWhen(1, name+" natural collision", 180, f.observeHit, func() {})

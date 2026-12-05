@@ -60,7 +60,7 @@ func drawFlagThing(viewport *noxrender.Viewport, drawable *client.Drawable) int3
 	drawAnimatedWeaponThing(viewport, drawable)
 	if noxflags.HasGame(noxflags.GameModeChat) && drawable.ObjFlags&0x1000000 != 0 {
 		x := int32(viewport.Screen.Min.X) + int32(drawable.PosVec.X) - int32(viewport.World.Min.X)
-		y := int32(viewport.Screen.Min.Y) + int32(drawable.PosVec.Y) - int32(int16(drawable.ZVal)) -
+		y := int32(viewport.Screen.Min.Y) + int32(drawable.PosVec.Y) - int32(int16(drawable.Elevation)) -
 			server.X87TruncateSignedDWORD419A70(drawable.ZSizeMax) - int32(viewport.World.Min.Y)
 		if team := teamByFlagColor(flagDrawableColor(drawable)); team != nil {
 			render := GetClient().R2()

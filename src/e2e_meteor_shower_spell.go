@@ -117,9 +117,9 @@ func (f *e2eMeteorShowerFixture) observeCreation() {
 	f.wire, f.scriptID, f.birth = f.shower.NetCode, f.shower.ScriptIDVal, f.shower.LifetimeStartFrame
 	data := f.shower.UpdateDataMeteor()
 	if data == nil || data.Damage != f.units.damage || f.shower.ObjOwner != f.units.caster ||
-		f.shower.ZVal != 0 || f.shower.VerticalSpeed != 0 || f.shower.XStatusFlags&0x20 != 0 {
+		f.shower.Elevation != 0 || f.shower.VerticalSpeed != 0 || f.shower.XStatusFlags&0x20 != 0 {
 		e2eError(fmt.Errorf("MeteorShower source mismatch: owner=%p/%p damage=%v Z=%g speed=%g field5=%#x",
-			f.shower.ObjOwner, f.units.caster, data, f.shower.ZVal, f.shower.VerticalSpeed, f.shower.XStatusFlags))
+			f.shower.ObjOwner, f.units.caster, data, f.shower.Elevation, f.shower.VerticalSpeed, f.shower.XStatusFlags))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(f.shower)) <= math.MaxUint32 || uintptr(f.shower.UpdateData) <= math.MaxUint32) {
@@ -146,9 +146,9 @@ func (f *e2eMeteorShowerFixture) recordProjectiles() {
 			continue
 		}
 		data := obj.UpdateDataMeteor()
-		if data == nil || data.Damage != f.units.damage || !(obj.ZVal > 0 && obj.ZVal <= 255) ||
+		if data == nil || data.Damage != f.units.damage || !(obj.Elevation > 0 && obj.Elevation <= 255) ||
 			obj.VerticalSpeed != -8 || obj.XStatusFlags&0x20 == 0 {
-			e2eError(fmt.Errorf("MeteorShower falling child mismatch: data=%v Z=%g speed=%g field5=%#x", data, obj.ZVal, obj.VerticalSpeed, obj.XStatusFlags))
+			e2eError(fmt.Errorf("MeteorShower falling child mismatch: data=%v Z=%g speed=%g field5=%#x", data, obj.Elevation, obj.VerticalSpeed, obj.XStatusFlags))
 			return
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 || uintptr(obj.UpdateData) <= math.MaxUint32) {
@@ -157,7 +157,7 @@ func (f *e2eMeteorShowerFixture) recordProjectiles() {
 		}
 		f.projectiles = append(f.projectiles, &e2eMeteorShowerProjectile{object: obj, wire: obj.NetCode, scriptID: obj.ScriptIDVal})
 		e2eLog.Printf("METEOR SHOWER CHILD: mode=%s index=%d meteor=%p update=%p source=%p Z=%g speed=%g frame=%d",
-			f.units.mode, len(f.projectiles), obj, obj.UpdateData, f.shower, obj.ZVal, obj.VerticalSpeed, noxServer.Frame())
+			f.units.mode, len(f.projectiles), obj, obj.UpdateData, f.shower, obj.Elevation, obj.VerticalSpeed, noxServer.Frame())
 	}
 }
 
@@ -192,7 +192,7 @@ func (f *e2eMeteorShowerFixture) observeSound(id sound.ID, kind int, owner *serv
 		if owner != p.object || !e2eFistInWorld(p.object, p.wire, p.scriptID) {
 			continue
 		}
-		if p.impact || kind != 0 || p.object.ZVal > 0 || !e2eObjectInWorld(f.units.target) {
+		if p.impact || kind != 0 || p.object.Elevation > 0 || !e2eObjectInWorld(f.units.target) {
 			e2eError(fmt.Errorf("MeteorShower child impact repeated or preceded natural landing"))
 			return
 		}
@@ -282,7 +282,7 @@ func (f *e2eMeteorShowerFixture) observeTick() {
 
 func (f *e2eMeteorShowerFixture) fallingVisible() bool {
 	for _, p := range f.projectiles {
-		if e2eFistInWorld(p.object, p.wire, p.scriptID) && p.object.ZVal > 100 && p.object.ZVal < 230 &&
+		if e2eFistInWorld(p.object, p.wire, p.scriptID) && p.object.Elevation > 100 && p.object.Elevation < 230 &&
 			noxClient.Objs.ByNetCode(uint16(p.wire)) != nil {
 			return true
 		}

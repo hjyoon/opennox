@@ -129,7 +129,7 @@ func TestHandleSentryRayFXNative48EA70HighAddress(t *testing.T) {
 	effect := dr.UnionSpark()
 	if effect.PositionXFixed12 != uint32(128)<<12 || effect.PositionYFixed12 != uint32(237)<<12 ||
 		effect.Speed != 1 || effect.StartFrame != 100 || effect.ExpireFrame != 105 ||
-		dr.AngleOrIdleState != 0 || dr.ZVal != 22 || dr.VelZ != -4 {
+		dr.AngleOrIdleState != 0 || dr.Elevation != 22 || dr.VerticalSpeed != -4 {
 		t.Fatalf("drawable = %+v, effect = %+v", dr, effect)
 	}
 	if !reflect.DeepEqual(data, before) {
@@ -229,7 +229,7 @@ func TestHandleRicochetFXNative48EA70HighAddress(t *testing.T) {
 		effect := dr.UnionSpark()
 		if effect.PositionXFixed12 != uint32(pos.X)<<12 || effect.PositionYFixed12 != uint32(pos.Y)<<12 ||
 			effect.Speed != 1333 || effect.StartFrame != 200 || effect.ExpireFrame != 205 ||
-			dr.AngleOrIdleState != 0 || dr.ZVal != 20 || dr.VelZ != -5 {
+			dr.AngleOrIdleState != 0 || dr.Elevation != 20 || dr.VerticalSpeed != -5 {
 			t.Fatalf("drawable %d = %+v, effect = %+v", i, dr, effect)
 		}
 	}

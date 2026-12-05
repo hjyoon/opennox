@@ -149,7 +149,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 				o.ObjFlags = object.Flags(v[1])
 				o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
 				o.PrevPos = types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5]))
-				o.ZVal = math.Float32frombits(v[6])
+				o.Elevation = math.Float32frombits(v[6])
 				o.LifetimeStartFrame = v[7]
 				o.StateFrame = v[8]
 				o.ReferencePos = types.Ptf(math.Float32frombits(v[9]), math.Float32frombits(v[10]))
@@ -177,7 +177,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 			snapshot := func() lifetimeOriginalState53CC90 {
 				out := lifetimeOriginalState53CC90{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.ZVal), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.R)}
+					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.Elevation), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.R)}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = updID(o.UpdateData)
 				}
@@ -224,7 +224,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 				case "radius":
 					objs[0].Shape.Circle.R = 53.7
 				case "height":
-					objs[0].ZVal = 201
+					objs[0].Elevation = 201
 				case "unmark":
 					objs[0].ObjFlags = 0
 				case "deadline":
@@ -334,7 +334,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 			}
 			for n, o := range objs {
 				want := append([]byte(nil), beforeObjects[n]...)
-				fields := []unsafe.Pointer{unsafe.Pointer(&o.ObjClass), unsafe.Pointer(&o.ObjFlags), unsafe.Pointer(&o.PosVec.X), unsafe.Pointer(&o.PosVec.Y), unsafe.Pointer(&o.PrevPos.X), unsafe.Pointer(&o.PrevPos.Y), unsafe.Pointer(&o.ZVal), unsafe.Pointer(&o.LifetimeStartFrame), unsafe.Pointer(&o.StateFrame), unsafe.Pointer(&o.ReferencePos.X), unsafe.Pointer(&o.ReferencePos.Y), unsafe.Pointer(&o.Shape.Circle.R)}
+				fields := []unsafe.Pointer{unsafe.Pointer(&o.ObjClass), unsafe.Pointer(&o.ObjFlags), unsafe.Pointer(&o.PosVec.X), unsafe.Pointer(&o.PosVec.Y), unsafe.Pointer(&o.PrevPos.X), unsafe.Pointer(&o.PrevPos.Y), unsafe.Pointer(&o.Elevation), unsafe.Pointer(&o.LifetimeStartFrame), unsafe.Pointer(&o.StateFrame), unsafe.Pointer(&o.ReferencePos.X), unsafe.Pointer(&o.ReferencePos.Y), unsafe.Pointer(&o.Shape.Circle.R)}
 				for k, p := range fields {
 					offset := int(uintptr(p) - uintptr(unsafe.Pointer(o)))
 					binary.LittleEndian.PutUint32(want[32+offset:], row.Output.Objects[n][k])

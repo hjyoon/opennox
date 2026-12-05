@@ -128,7 +128,7 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 		if drawDot {
 			cl := c.Server.Teams.GetTeamColor(ptm)
 			pos := dr.PosVec
-			pos = pos.Add(image.Point{Y: -(int(dr.ZVal) + int(dr.ZSizeMax)*2)})
+			pos = pos.Add(image.Point{Y: -(int(dr.Elevation) + int(dr.ZSizeMax)*2)})
 			pos = vp.ToScreenPos(pos)
 			c.r.DrawPointRad(pos, 3, cl)
 		}
@@ -198,7 +198,7 @@ func (c *Client) drawMonsterHealthBar_4BC080(vp *noxrender.Viewport, dr *client.
 		return
 	}
 	pos := dr.PosVec
-	pos = pos.Add(image.Point{X: int(2 * dr.Shape.Circle.R), Y: -int(dr.ZVal)})
+	pos = pos.Add(image.Point{X: int(2 * dr.Shape.Circle.R), Y: -int(dr.Elevation)})
 	pos = vp.ToScreenPos(pos)
 
 	zExtent := int(dr.ZSizeMax - dr.ZSizeMin)

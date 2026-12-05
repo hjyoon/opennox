@@ -90,7 +90,7 @@ func nox_xxx_drawEnergyBolt_499710(x, y C.int, z C.short, typeID C.int) C.int {
 }
 
 func setFallingRainOrbPayload_499950(dr *client.Drawable, origin *C.int2, z uint16, velocity int8, glowRadius byte) {
-	dr.ZVal, dr.ZVal2, dr.VelZ = z, 0, velocity
+	dr.Elevation, dr.SpriteZOffset, dr.VerticalSpeed = z, 0, velocity
 	payload := drawableEffectBytes(dr)
 	binary.LittleEndian.PutUint32(payload[:4], uint32(origin.field_0))
 	binary.LittleEndian.PutUint32(payload[4:8], uint32(origin.field_4))

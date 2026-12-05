@@ -197,7 +197,7 @@ func (sc *e2eScenario) CheckMeteorPlayerDamage(level int, mode, name string) {
 	sc.add(0, name+" cast", f.beginCast)
 	sc.addWhen(1, name+" falling drawable", 180, func() bool {
 		c := &f.cast
-		return c.meteor != nil && e2eFistInWorld(c.meteor, c.wire, c.scriptID) && c.meteor.ZVal > 100 && c.meteor.ZVal < 230 &&
+		return c.meteor != nil && e2eFistInWorld(c.meteor, c.wire, c.scriptID) && c.meteor.Elevation > 100 && c.meteor.Elevation < 230 &&
 			noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(c.meteor))) != nil
 	}, func() {})
 	sc.CaptureMagicFrame(name + " actual falling frame")

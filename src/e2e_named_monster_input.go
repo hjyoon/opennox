@@ -68,8 +68,8 @@ func e2eReadMonsterInputTarget(npc *server.Object, offset image.Point, followGro
 	vp := noxClient.Viewport()
 	height := 0
 	if followGround {
-		// Cursor bounds use signed ZVal; ZVal2 only offsets drawing.
-		height = int(int16(dr.ZVal))
+		// Cursor bounds use signed elevation. Sprite drawing also applies the type's Z offset.
+		height = int(int16(dr.Elevation))
 	}
 	point, movePoint := e2eMonsterMousePoints(vp.ToScreenPos(noxClient.ClientPlayerUnit().Pos()), vp.ToScreenPos(dr.Pos()), offset, height, followGround)
 	if !point.In(vp.Screen) || !movePoint.In(vp.Screen) {

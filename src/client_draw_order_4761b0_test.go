@@ -89,7 +89,7 @@ func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 		t.Fatal("special key 14 should sort before ordinary key 15")
 	}
 
-	signedZ := &client.Drawable{PosVec: image.Pt(0, 20), ZVal: 0xffff}
+	signedZ := &client.Drawable{PosVec: image.Pt(0, 20), Elevation: 0xffff}
 	if got := drawableSortKey476160(signedZ, player); got != 19 {
 		t.Fatalf("signed Z sort key = %d, want 19", got)
 	}

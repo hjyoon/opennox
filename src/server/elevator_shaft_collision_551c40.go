@@ -46,7 +46,7 @@ func elevatorShaftCollision551C40(shaft, candidate *Object, hooks elevatorShaftC
 		return
 	}
 	height := experienceSpill32TowardZero(float64(int32(elevator.UpdateDataElevator().PlatformHeight - 64)))
-	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(candidate.ZVal), objectForceMemory32_52DF80(height)))
+	difference := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(candidate.Elevation), objectForceMemory32_52DF80(height)))
 	if math.Abs(float64(difference)) > 10 {
 		if height <= -10 {
 			candidate.ObjFlags |= object.FlagInHole

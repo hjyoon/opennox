@@ -52,7 +52,7 @@ func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
 		if obj.ForceVec.X <= -dpos || obj.ForceVec.X >= dpos || obj.ForceVec.Y <= -dpos || obj.ForceVec.Y >= dpos ||
 			obj.VelVec.X <= -dpos || obj.VelVec.X >= dpos || obj.VelVec.Y <= -dpos || obj.VelVec.Y >= dpos ||
 			dxr <= -dpos || dxr >= dpos || dyr <= -dpos || dyr >= dpos ||
-			obj.ZVal <= -dpos || obj.ZVal >= dpos || obj.VerticalSpeed <= -dpos || obj.VerticalSpeed >= dpos {
+			obj.Elevation <= -dpos || obj.Elevation >= dpos || obj.VerticalSpeed <= -dpos || obj.VerticalSpeed >= dpos {
 			legacy.QueueObjectCollision_537610(obj.SObj())
 			obj.ObjFlags &^= object.FlagStill
 		} else {

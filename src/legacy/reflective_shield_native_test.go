@@ -13,7 +13,7 @@ func TestReflectiveShieldPreservesSignedDirectionalOffsets(t *testing.T) {
 	loadOriginalRenderTable(t, 161776, 9*8)
 	shield, free := alloc.New(client.Drawable{})
 	defer free()
-	owner := &client.Drawable{PosVec: image.Pt(300, 400), ZVal: 7}
+	owner := &client.Drawable{PosVec: image.Pt(300, 400), Elevation: 7}
 	view := &noxrender.Viewport{}
 	// Signed coordinate pairs at GAME.EXE 005AE7F0.
 	offsets := [...]image.Point{
@@ -31,7 +31,7 @@ func TestReflectiveShieldPreservesSignedDirectionalOffsets(t *testing.T) {
 		owner.AnimationDirection = byte(direction)
 		Nox_xxx_drawShield_499810(view, owner)
 		*slot = saved
-		want := owner.Pos().Add(offset).Add(image.Pt(0, int(owner.ZVal)))
+		want := owner.Pos().Add(offset).Add(image.Pt(0, int(owner.Elevation)))
 		if got := shield.Pos(); got != want {
 			t.Errorf("direction %d draws shield at %v, want %v", direction, got, want)
 		}

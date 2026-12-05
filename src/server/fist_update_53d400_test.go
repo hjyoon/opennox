@@ -17,7 +17,7 @@ func TestFistUpdate53D400ImpactEffectsWithNativePointer(t *testing.T) {
 	source := &Object{
 		ObjFlags:           object.FlagEnabled,
 		PosVec:             types.Ptf(10, 20),
-		ZVal:               0,
+		Elevation:          0,
 		LifetimeStartFrame: 100,
 	}
 	source.Shape.Circle.R = 5
@@ -65,7 +65,7 @@ func TestFistUpdate53D400MarkedFistDoesNotImpactTwice(t *testing.T) {
 	source := &Object{
 		ObjFlags:           object.FlagMarked,
 		PosVec:             types.Ptf(10, 20),
-		ZVal:               0,
+		Elevation:          0,
 		LifetimeStartFrame: 100,
 	}
 	runtime := FistUpdateRuntime53D400{
@@ -84,7 +84,7 @@ func TestFistUpdate53D400HeightAndLifetimeDeletion(t *testing.T) {
 	s.SetTickRate(30)
 	source := &Object{
 		ObjFlags:           object.FlagMarked,
-		ZVal:               fistDeleteHeight53D400,
+		Elevation:          fistDeleteHeight53D400,
 		LifetimeStartFrame: 100,
 	}
 	deleted := 0
@@ -117,7 +117,7 @@ func TestFistUpdate53D400HeightAndLifetimeDeletion(t *testing.T) {
 		t.Fatalf("deletes after height and lifetime checks = %d, want 3", deleted)
 	}
 
-	source.ZVal = 1
+	source.Elevation = 1
 	source.LifetimeStartFrame = math.MaxUint32 - 10
 	s.SetFrame(80)
 	s.FistUpdate53D400(source, runtime)

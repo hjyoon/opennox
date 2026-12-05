@@ -724,7 +724,7 @@ func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *cli
 	}
 	if dr.HasEnchant(server.ENCHANT_CONFUSED) || dr.HasEnchant(server.ENCHANT_HELD) || dr.HasEnchant(server.ENCHANT_ANTI_MAGIC) || dr.HasEnchant(server.ENCHANT_CHARMING) {
 		pos := vp.ToScreenPos(dr.Pos())
-		statusYOffset := 5 - int(int16(dr.ZVal2)) - dr.Z() - int(dr.GetZSizeMax())
+		statusYOffset := 5 - int(int16(dr.SpriteZOffset)) - dr.Z() - int(dr.GetZSizeMax())
 		pos.Y += statusYOffset
 		if dr.ObjClass&0x4 != 0 && dr.AnimationState == 6 {
 			directionOffset := 8 * uintptr(dr.AnimationDirection)

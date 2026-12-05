@@ -44,8 +44,8 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissi
 				effect.Speed = 0
 				effect.ExpireFrame = hooks.frame() + uint32(hooks.random(3, 10))
 				effect.StartFrame = hooks.frame()
-				spark.ZVal = 20
-				spark.VelZ = int8(hooks.random(0, 6))
+				spark.Elevation = 20
+				spark.VerticalSpeed = int8(hooks.random(0, 6))
 				hooks.activate(spark)
 			}
 			i++

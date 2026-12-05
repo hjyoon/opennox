@@ -68,7 +68,7 @@ func drawUndeadKiller4B7A80(source *client.Drawable, vp *noxrender.Viewport, whi
 		spawnUndeadKillerOrb4B7A80(source, whiteOrbType, hooks)
 	}
 
-	point := vp.ToScreenPos(source.PosVec).Add(image.Pt(0, -int(int16(source.ZVal2))-int(int16(source.ZVal))))
+	point := vp.ToScreenPos(source.PosVec).Add(image.Pt(0, -int(int16(source.SpriteZOffset))-int(int16(source.Elevation))))
 	radius := 8 - int(undeadKillerDistance4B7A80(source.PosVec, source.EffectReferenceX, source.EffectReferenceY))/40
 	if radius < 0 {
 		radius = 1

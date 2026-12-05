@@ -24,7 +24,7 @@ func TestLifetimeEffectCNativePointers53CC90(t *testing.T) {
 		ownerFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 		source := (*server.Object)(unsafe.Pointer(&frame[32]))
 		owner := (*server.Object)(unsafe.Pointer(&ownerFrame[32]))
-		*source = server.Object{ZVal: 1}
+		*source = server.Object{Elevation: 1}
 		*owner = server.Object{ObjFlags: 0x20}
 		if n == 3 {
 			source.ObjOwner = owner

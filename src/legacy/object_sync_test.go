@@ -564,7 +564,7 @@ func TestObjectRaiseCMatchesGo(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			got := &server.Object{
 				ObjClass:        object.ClassPlayer,
-				ZVal:            tc.from,
+				Elevation:       tc.from,
 				KnownPlayerMask: 0x13579BDF,
 				PendingSyncMask: 0x2468ACE0,
 			}
@@ -575,8 +575,8 @@ func TestObjectRaiseCMatchesGo(t *testing.T) {
 			want.Raise(tc.to)
 
 			objectRaiseC(got, tc.to)
-			if math.Float32bits(got.ZVal) != math.Float32bits(want.ZVal) {
-				t.Errorf("ZVal: C = %#08x, Go = %#08x", math.Float32bits(got.ZVal), math.Float32bits(want.ZVal))
+			if math.Float32bits(got.Elevation) != math.Float32bits(want.Elevation) {
+				t.Errorf("elevation: C = %#08x, Go = %#08x", math.Float32bits(got.Elevation), math.Float32bits(want.Elevation))
 			}
 			if got.PendingSyncMask != want.PendingSyncMask {
 				t.Errorf("Field38: C = %#08x, Go = %#08x", got.PendingSyncMask, want.PendingSyncMask)

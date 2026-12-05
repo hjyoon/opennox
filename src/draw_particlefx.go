@@ -600,7 +600,7 @@ func (fx *packetParticleFx) setSourceImagePosition_4AF890() {
 	dr := fx.dr
 	fx.pos = dr.Pos().Sub(image.Pt(
 		int(dr.ImageAnchorAndBoundsFlag),
-		int(dr.ImageBoundsSize)+int(dr.ZVal2)+int(dr.ZVal),
+		int(dr.ImageBoundsSize)+int(dr.SpriteZOffset)+int(dr.Elevation),
 	))
 }
 

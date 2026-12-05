@@ -311,7 +311,7 @@ func (f *e2eShockFixture) particles() (alive, pixels int, newest uint32) {
 		if effect.StartFrame > newest {
 			newest = effect.StartFrame
 		}
-		point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-int(int16(dr.ZVal))))
+		point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
 		if e2eShockWhitePixel(pix, point, vp.Screen) {
 			pixels++
 		}

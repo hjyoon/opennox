@@ -677,8 +677,8 @@ type Drawable struct {
 	Shape                        server.Shape      // PE32 +0x02C. Projected hit shape kind read at 00477185.
 	ZSizeMin                     float32           // PE32 +0x060. Lower height bound used at 00477162.
 	ZSizeMax                     float32           // PE32 +0x064. Upper height bound used at 00477147.
-	ZVal                         uint16            // PE32 +0x068. Elevation, read as a signed WORD at 00477143.
-	ZVal2                        uint16            // PE32 +0x06A.
+	Elevation                    uint16            // PE32 +0x068. Signed height written by elevation reports at 004916BE and 00491712.
+	SpriteZOffset                uint16            // PE32 +0x06A. Signed draw offset copied from the thing at 0044D114 and applied at 004C4855.
 	TypeIDVal                    uint32            // PE32 +0x06C. Thing type index used by the glyph access check at 0057B42D.
 	ObjClass                     object.Class      // PE32 +0x070. Class mask passed to the pickup check at 0057B4AA.
 	ObjSubClass                  object.SubClass   // PE32 +0x074. Subclass mask passed at 0057B4A7.
@@ -711,7 +711,7 @@ type Drawable struct {
 	LastNetworkUpdateFrame       uint32         // PE32 offset 0x120.
 	ItemDurability               uint16         // PE32 +0x124. Updated by 004675E0.
 	ItemMaxDurability            uint16         // PE32 +0x126. Updated by 004675E0.
-	VelZ                         int8           // 74, 296
+	VerticalSpeed                int8           // PE32 +0x128. Signed vertical velocity stored by the ballistic update at 004CCD90.
 	AnimationDirection           byte           // PE32 +0x129. Direction used by animation vectors.
 	Weight                       byte           // 74, 298
 	AngleOrIdleState             byte           // PE32 +0x12B. Door and particle angle or monster idle state.
@@ -982,8 +982,9 @@ func (s *Drawable) HasTeam() bool {
 	return s.TeamVal.Has()
 }
 
+// Z returns the packed elevation word as an unsigned value in an int.
 func (s *Drawable) Z() int {
-	return int(s.ZVal)
+	return int(s.Elevation)
 }
 
 func (s *Drawable) SetActive() { // Nox_xxx_spriteSetActiveMB_45A990_drawable
@@ -1022,11 +1023,13 @@ func (s *Drawable) SetAnimationFrame_45AB80(frame int) {
 	}
 }
 
+// LinkType initializes a drawable from its thing definition. GAME.EXE starts
+// the initializer at 0044D0C0, PE32 file offset 0x04D0C0.
 func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	*s = Drawable{clientHandle: s.clientHandle}
 	s.TypeIDVal = uint32(typeID)
 	s.ImageAnchorAndBoundsFlag = uint32(typ.HalfWidth) | uint32(typ.HalfHeight)<<8
-	s.ZVal2 = typ.Z // TODO: shouldn't it put this in dr.z?
+	s.SpriteZOffset = typ.SpriteZOffset
 	s.ObjClass = typ.ObjClass
 	s.ObjSubClass = typ.ObjSubClass
 	s.ObjFlags = typ.ObjFlags

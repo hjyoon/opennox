@@ -40,9 +40,9 @@ func TestMagicDrawableDrawKindFor4B98A0(t *testing.T) {
 
 func TestMagicDrawNativeGeometry4B98A0HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec: image.Pt(150, 260),
-		ZVal:   12,
-		ZVal2:  4,
+		PosVec:        image.Pt(150, 260),
+		Elevation:     12,
+		SpriteZOffset: 4,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
@@ -58,10 +58,10 @@ func TestMagicDrawNativeGeometry4B98A0HighAddress(t *testing.T) {
 
 func TestMagicTailDrawStateFor4B5E10HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:   image.Pt(150, 260),
-		ZVal:     12,
-		ZVal2:    4,
-		Deadline: 130,
+		PosVec:        image.Pt(150, 260),
+		Elevation:     12,
+		SpriteZOffset: 4,
+		Deadline:      130,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)

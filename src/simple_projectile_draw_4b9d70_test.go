@@ -41,7 +41,7 @@ func TestSimpleProjectileDrawGeometryHighAddress(t *testing.T) {
 		PosVec:            image.Pt(150, 260),
 		PreviousPositionX: uint32(120),
 		PreviousPositionY: uint32(240),
-		ZVal:              12,
+		Elevation:         12,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)

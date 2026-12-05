@@ -4,7 +4,7 @@ import "github.com/opennox/libs/types"
 
 // PlayerCursorHeight54AFB0 is the elevation sum compared at GAME.EXE 0054B299.
 func PlayerCursorHeight54AFB0(candidate *Object) float64 {
-	return objectForceAdd53_52DF80(float64(candidate.ZVal), objectForceMemory32_52DF80(candidate.PosVec.Y))
+	return objectForceAdd53_52DF80(float64(candidate.Elevation), objectForceMemory32_52DF80(candidate.PosVec.Y))
 }
 
 // PlayerCursorGeometry54AFB0 tests the projected shape used by the server's
@@ -12,7 +12,7 @@ func PlayerCursorHeight54AFB0(candidate *Object) float64 {
 func PlayerCursorGeometry54AFB0(candidate *Object, cursorWorld *types.Pointf, truncateRadiusSquared func(float32) int32) bool {
 	add, sub, mul := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
-	projectedY := spill(sub(float64(candidate.PosVec.Y), memory(candidate.ZVal)))
+	projectedY := spill(sub(float64(candidate.PosVec.Y), memory(candidate.Elevation)))
 	switch candidate.Shape.Kind {
 	case ShapeKindCircle:
 		radius := candidate.Shape.Circle.R

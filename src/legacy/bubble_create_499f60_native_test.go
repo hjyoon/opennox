@@ -77,7 +77,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			t.Logf("actual C drawable=%p next sprite=%p", dr, sentinel)
 			dr.PosVec = image.Pt(-321, 654)
 			dr.ObjClass = object.ClassMonster
-			dr.ZVal, dr.ZVal2 = 17, 0xCAFE
+			dr.Elevation, dr.SpriteZOffset = 17, 0xCAFE
 			dr.LightColor = noxrender.RGB{R: 0x1AB, G: -2, B: 0x345}
 			dr.NextDrawable, dr.NextUpdatingDrawable = sentinel, sentinel
 			dr.UnionEffect().WordAt1BC = 0xA5000000
@@ -98,8 +98,8 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			if c.calls != 1 || c.typ != tc.typ || c.pos != dr.PosVec {
 				t.Fatalf("allocation calls=%d type=%d position=%v", c.calls, c.typ, c.pos)
 			}
-			if dr.ZVal != uint16(0xFF85) || dr.ZVal2 != 0xCAFE || dr.ObjClass != object.ClassMonster {
-				t.Fatalf("native height/adjacent fields = %#x/%#x/%#x", dr.ZVal, dr.ZVal2, dr.ObjClass)
+			if dr.Elevation != uint16(0xFF85) || dr.SpriteZOffset != 0xCAFE || dr.ObjClass != object.ClassMonster {
+				t.Fatalf("native height/adjacent fields = %#x/%#x/%#x", dr.Elevation, dr.SpriteZOffset, dr.ObjClass)
 			}
 			if dr.LightColor != (noxrender.RGB{R: 0x1AB, G: -2, B: 0x345}) {
 				t.Fatalf("native light color changed: %+v", dr.LightColor)

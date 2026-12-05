@@ -18,25 +18,25 @@ func ObjectHeightPacketNative4D9020(unit *Object, unitCode func(*Object) uint32)
 	if byte(unit.XStatusFlags)&0x20 != 0 {
 		packet[0] = 159
 		binary.LittleEndian.PutUint16(packet[1:3], uint16(unit.NetCode))
-		packet[3] = byte(x87TruncSignedQwordLow566DCC(float64(unit.ZVal)))
+		packet[3] = byte(x87TruncSignedQwordLow566DCC(float64(unit.Elevation)))
 		packet[4] = byte(x87TruncSignedQwordLow566DCC(float64(unit.VerticalSpeed)))
 		packet[5] = byte(x87TruncSignedQwordLow566DCC(float64(math.Float32frombits(unit.BounceScaleBits))))
 		return packet, 6
 	}
 	// FCMP sets C0 for negative and unordered input. Cache that choice before
-	// the code child, then reload Z after the child exactly as the root does.
-	negative := !(unit.ZVal >= 0)
+	// the code lookup, then reload the elevation after the lookup.
+	negative := !(unit.Elevation >= 0)
 	packet[0] = 94
 	if negative {
 		packet[0] = 95
 	}
 	code := unitCode(unit)
 	binary.LittleEndian.PutUint16(packet[1:3], uint16(code))
-	z := float64(unit.ZVal)
+	elevation := float64(unit.Elevation)
 	if negative {
-		z = -z
+		elevation = -elevation
 	}
-	packet[3] = byte(x87TruncSignedQwordLow566DCC(z))
+	packet[3] = byte(x87TruncSignedQwordLow566DCC(elevation))
 	return packet, 4
 }
 

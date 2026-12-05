@@ -116,7 +116,7 @@ func monsterDeadDebrisTestRuntime549D80(
 			}
 			obj.PosVec = position
 		},
-		Raise: func(obj *Object, height float32) { obj.ZVal = height },
+		Raise: func(obj *Object, height float32) { obj.Elevation = height },
 		ApplyForce: func(obj *Object, origin types.Pointf, force float64) {
 			if origin != unit.PosVec {
 				t.Fatalf("force origin = %v, want %v", origin, unit.PosVec)
@@ -158,7 +158,7 @@ func TestMonsterDeadCallbackMechGolem549E90Debris(t *testing.T) {
 		t.Fatalf("sound/FX = %d/%d", gotSound, gotFX)
 	}
 	for i, obj := range objects {
-		if obj.PosVec != (types.Ptf(80, 30)) || obj.ZVal != 10 || obj.VerticalSpeed != -2 ||
+		if obj.PosVec != (types.Ptf(80, 30)) || obj.Elevation != 10 || obj.VerticalSpeed != -2 ||
 			obj.BounceScaleBits != math.Float32bits(2) || !obj.ObjFlags.Has(object.FlagBouncy) || obj.LifetimeStartFrame != 300 {
 			t.Fatalf("part %d = %#v", i, obj)
 		}
@@ -228,11 +228,11 @@ func TestMonsterDeadCallbackSkeleton54A310DebrisAndDrops(t *testing.T) {
 	if len(drops) != 0 || index != 0 {
 		t.Fatalf("drops/index = %v/%d", drops, index)
 	}
-	if objects[0].ZVal != 40 || objects[0].LifetimeStartFrame != 60 || objects[0].BounceScaleBits != math.Float32bits(4) {
+	if objects[0].Elevation != 40 || objects[0].LifetimeStartFrame != 60 || objects[0].BounceScaleBits != math.Float32bits(4) {
 		t.Fatalf("skull = %#v", objects[0])
 	}
 	for i, obj := range objects[1:] {
-		if obj.ZVal != 10 || obj.VerticalSpeed != -2 || obj.BounceScaleBits != math.Float32bits(4) ||
+		if obj.Elevation != 10 || obj.VerticalSpeed != -2 || obj.BounceScaleBits != math.Float32bits(4) ||
 			obj.Mass != 5 || obj.LifetimeStartFrame != 60 || !obj.ObjFlags.Has(object.FlagBouncy) {
 			t.Fatalf("bone %d = %#v", i, obj)
 		}

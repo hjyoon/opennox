@@ -289,7 +289,7 @@ func (c *Client) drawSparkle4B6770(dr *client.Drawable, vp *noxrender.Viewport, 
 		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
-	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-int(int16(dr.ZVal))))
+	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
 	if point.X-10 >= vp.Screen.Min.X && point.Y-10 >= vp.Screen.Min.Y &&
 		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
 		radius := int(int64(remaining) * int64(c.srv.Rand.Other.Int(0, 4)) / int64(duration))
@@ -303,7 +303,7 @@ func (c *Client) drawSparkle4B6770(dr *client.Drawable, vp *noxrender.Viewport, 
 }
 
 func advancePixieZ4B6E80(dr *client.Drawable, roll int) {
-	z := int16(dr.ZVal)
+	z := int16(dr.Elevation)
 	if roll < 50 {
 		if z > 0 {
 			z--
@@ -311,12 +311,12 @@ func advancePixieZ4B6E80(dr *client.Drawable, roll int) {
 	} else if z < 35 {
 		z++
 	}
-	dr.ZVal = uint16(z)
+	dr.Elevation = uint16(z)
 }
 
 func pixieDrawPoints4B6E80(dr *client.Drawable, vp *noxrender.Viewport) (point, tail image.Point) {
-	z := int(int16(dr.ZVal))
-	point = vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-z))
+	z := int(int16(dr.Elevation))
+	point = vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-z))
 	previous := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 	tail = vp.ToScreenPos(previous).Add(image.Pt(0, -z))
 	dx, dy := point.X-tail.X, point.Y-tail.Y
@@ -352,7 +352,7 @@ type blueRainSparkDrawHooks4B7060 struct {
 }
 
 func finishBlueRainSparkDraw4B7060(source *client.Drawable, result int, hooks blueRainSparkDrawHooks4B7060) int {
-	if result != 1 || byte(source.VelZ) < 5 {
+	if result != 1 || byte(source.VerticalSpeed) < 5 {
 		return result
 	}
 	typ := hooks.typeID("WhiteSpark")
@@ -365,9 +365,9 @@ func finishBlueRainSparkDraw4B7060(source *client.Drawable, result int, hooks bl
 		effect.Speed = uint32(hooks.random(1, 1611))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 96))
 		effect.StartFrame = hooks.frame()
-		spark.ZVal = uint16(hooks.random(5, 15))
-		spark.ZVal2 = 0
-		spark.VelZ = int8(hooks.random(0, 8))
+		spark.Elevation = uint16(hooks.random(5, 15))
+		spark.SpriteZOffset = 0
+		spark.VerticalSpeed = int8(hooks.random(0, 8))
 		hooks.activate(spark)
 	}
 	hooks.delete(source)
@@ -530,19 +530,19 @@ func advanceDeathBallSpark4B6970(dr *client.Drawable, frame uint32) (image.Point
 	effect.PositionXFixed12 += uint32(speed * int32(direction.X))
 	effect.PositionYFixed12 += uint32(speed * int32(direction.Y))
 	pos := image.Pt(int(int32(effect.PositionXFixed12)>>12), int(int32(effect.PositionYFixed12)>>12))
-	velocity := dr.VelZ
-	z := int16(dr.ZVal) + int16(velocity)
+	velocity := dr.VerticalSpeed
+	z := int16(dr.Elevation) + int16(velocity)
 	if z >= 0 {
-		dr.ZVal = uint16(z)
+		dr.Elevation = uint16(z)
 		if frame&1 != 0 {
-			dr.VelZ = velocity - 1
+			dr.VerticalSpeed = velocity - 1
 		}
 	} else {
-		dr.ZVal = uint16(-z)
-		dr.VelZ = int8(-9 * int(velocity) / 10)
-		if dr.VelZ < 2 {
-			dr.ZVal = 0
-			dr.VelZ = 0
+		dr.Elevation = uint16(-z)
+		dr.VerticalSpeed = int8(-9 * int(velocity) / 10)
+		if dr.VerticalSpeed < 2 {
+			dr.Elevation = 0
+			dr.VerticalSpeed = 0
 		}
 	}
 	duration := int32(effect.ExpireFrame - effect.StartFrame)
@@ -565,7 +565,7 @@ func (c *Client) drawSpark4B6970(dr *client.Drawable, vp *noxrender.Viewport, br
 		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
-	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal2))-int(int16(dr.ZVal))))
+	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
 	if point.X-10 >= vp.Screen.Min.X && point.Y-10 >= vp.Screen.Min.Y &&
 		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
 		rad := int(4 * remaining / duration)

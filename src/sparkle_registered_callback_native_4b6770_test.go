@@ -185,7 +185,7 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 			t.Fatal("actual native records must be above 4 GiB")
 		}
-		dr.ZVal, dr.ZVal2 = 8, 3
+		dr.Elevation, dr.SpriteZOffset = 8, 3
 		effect := dr.UnionSpark()
 		effect.PositionXFixed12, effect.PositionYFixed12, effect.Speed = 0xaabbccdd, 0xabcddcba, 0x01020304
 		effect.StartFrame, effect.ExpireFrame = frame-10, frame+10
@@ -201,7 +201,7 @@ func testRegisteredSparkleChild4B6770(t *testing.T, name string) {
 		case "negative-life":
 			effect.StartFrame, effect.ExpireFrame = frame+20, frame+5
 		case "negative-z":
-			dr.ZVal, dr.ZVal2 = 0xfffe, 0xfffd
+			dr.Elevation, dr.SpriteZOffset = 0xfffe, 0xfffd
 		}
 		beforeDR := registeredEffectBytes4B7540(dr)
 		var result int

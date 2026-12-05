@@ -14,7 +14,7 @@ func TestUpdateFireballDrawable4CCE70NativeWidth(t *testing.T) {
 		PreviousPositionX: 100,
 		PreviousPositionY: 200,
 	}
-	spark := &client.Drawable{ZVal2: 99}
+	spark := &client.Drawable{SpriteZOffset: 99}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(ball)) <= uintptr(^uint32(0)) ||
 			uintptr(unsafe.Pointer(spark)) <= uintptr(^uint32(0))) {
@@ -97,7 +97,7 @@ func TestUpdateFireballDrawable4CCE70NativeWidth(t *testing.T) {
 	effect := spark.UnionSpark()
 	if effect.PositionXFixed12 != uint32(102)<<12 || effect.PositionYFixed12 != uint32(201)<<12 ||
 		effect.Speed != 450 || effect.StartFrame != 1001 || effect.ExpireFrame != 1035 ||
-		spark.AngleOrIdleState != 4 || spark.ZVal != 28 || spark.ZVal2 != 0 || spark.VelZ != -2 {
+		spark.AngleOrIdleState != 4 || spark.Elevation != 28 || spark.SpriteZOffset != 0 || spark.VerticalSpeed != -2 {
 		t.Fatalf("spark not initialized: %+v, %+v", spark, effect)
 	}
 }

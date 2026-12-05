@@ -276,7 +276,7 @@ func testRegisteredTriggerChild4BB9D0(t *testing.T, name string) {
 			t.Fatal("actual native drawable/viewport must be above 4 GiB")
 		}
 		applyTriggerOriginalRow4BB9D0(dr, row)
-		dr.ZVal, dr.VelZ = 17, -3
+		dr.Elevation, dr.VerticalSpeed = 17, -3
 		c.Objs.ScheduleDrawableExpiry_49B950(dr, 30)
 		beforeDR, beforeGraph := registeredEffectBytes4B7540(dr), registeredRainGraph4B7310(t, c)
 		assertInputs := func(route string) {

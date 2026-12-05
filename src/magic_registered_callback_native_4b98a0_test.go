@@ -130,7 +130,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 		dr.ObjFlags = 0x1000000
 		dr.PosVec = image.Pt(164, 280)
-		dr.ZVal, dr.ZVal2 = 8, 3
+		dr.Elevation, dr.SpriteZOffset = 8, 3
 		dr.Deadline = frame + 30
 		dr.LightFlags, dr.LightColor = 0x80, noxrender.RGB{R: 11, G: 22, B: 33}
 		dr.LightIntensity, dr.LightRadius, dr.LightIntensityFixed16 = 7, 123, 456
@@ -150,7 +150,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 			dr.PosVec.X = 110
 			dr.Deadline = frame + 1
 		case "negative-z":
-			dr.ZVal, dr.ZVal2 = 0xfffe, 0xfffd
+			dr.Elevation, dr.SpriteZOffset = 0xfffe, 0xfffd
 			dr.Deadline = frame + 200
 		case "outside":
 			dr.PosVec.X = 400

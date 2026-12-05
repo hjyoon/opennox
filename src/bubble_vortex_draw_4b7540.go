@@ -74,7 +74,7 @@ type bubbleDrawVisual4B7540 struct {
 func bubbleDrawVisualFor4B7540(dr *client.Drawable, vp *noxrender.Viewport) bubbleDrawVisual4B7540 {
 	effect := dr.UnionBubble()
 	return bubbleDrawVisual4B7540{
-		point:       vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.ZVal)))),
+		point:       vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.Elevation)))),
 		baseRadius:  packedEffectByte4B7540(effect.RadiusAnimation, 0),
 		glowColor:   effect.GlowColor,
 		centerColor: effect.CenterColor,
@@ -106,7 +106,7 @@ func advanceBubbleDraw4B7540(dr *client.Drawable, frame uint32) (remove bool) {
 	effect := dr.UnionBubble()
 	if byte(frame)&3 != 0 {
 		step := int8(packedEffectByte4B7540(effect.HeightOscillation, 16))
-		dr.ZVal = uint16(int32(int16(dr.ZVal)) + int32(step))
+		dr.Elevation = uint16(int32(int16(dr.Elevation)) + int32(step))
 	}
 
 	timer := packedEffectByte4B7540(effect.RadiusAnimation, 16)
@@ -152,7 +152,7 @@ func advanceBubbleDraw4B7540(dr *client.Drawable, frame uint32) (remove bool) {
 			effect.HeightOscillation = setPackedEffectByte4B7540(effect.HeightOscillation, 8, reset)
 		}
 	}
-	return int16(dr.ZVal) < 0
+	return int16(dr.Elevation) < 0
 }
 
 // drawBubble4B7540 uses the packed PE32 color and animation words through the
@@ -211,13 +211,13 @@ func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vorte
 
 	direction := sincosTable16[angle]
 	pointWorld := center.Add(image.Pt(radius*direction.X/16, radius*direction.Y/16))
-	point := vp.ToScreenPos(pointWorld).Add(image.Pt(0, -int(int16(dr.ZVal))))
+	point := vp.ToScreenPos(pointWorld).Add(image.Pt(0, -int(int16(dr.Elevation))))
 	state := vortexDrawState4B9F50{
 		point:       point,
 		inside:      point.X > vp.Screen.Min.X && point.X < vp.Screen.Max.X && point.Y > vp.Screen.Min.Y && point.Y < vp.Screen.Max.Y,
 		nextAngle:   angle + byte(spin),
 		nextRadius:  byte(radius),
-		nextZ:       dr.ZVal + uint16(rise),
+		nextZ:       dr.Elevation + uint16(rise),
 		pointColor:  effect.GlowColor,
 		glowSize:    3,
 		pointRadius: 3,
@@ -234,7 +234,7 @@ func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vorte
 	tailAngle := byte(int(angle) - 2*int(spin))
 	tailDirection := sincosTable16[tailAngle]
 	tailWorld := center.Add(image.Pt(radius*tailDirection.X/16, radius*tailDirection.Y/16))
-	state.tail = vp.ToScreenPos(tailWorld).Add(image.Pt(0, -int(int16(dr.ZVal))))
+	state.tail = vp.ToScreenPos(tailWorld).Add(image.Pt(0, -int(int16(dr.Elevation))))
 	state.tailColor = effect.GlowColor
 	if tailWorld.Y < center.Y {
 		state.tailColor = vortexGray4B9F50
@@ -254,7 +254,7 @@ func applyVortexDrawState4B9F50(dr *client.Drawable, state vortexDrawState4B9F50
 	if state.alive {
 		effect.OrbitParameters = setPackedEffectByte4B7540(effect.OrbitParameters, 16, state.nextRadius)
 	}
-	dr.ZVal = state.nextZ
+	dr.Elevation = state.nextZ
 }
 
 // VortexDraw previously indexed the Drawable through a truncated int. Keep
@@ -271,7 +271,7 @@ func (c *Client) drawVortex4B9F50(dr *client.Drawable, vp *noxrender.Viewport) i
 	// gray selected separately when each point is behind the orbit center.
 	effect := dr.UnionVortex()
 	center := image.Pt(int(int32(effect.CenterX)), int(int32(effect.CenterY)))
-	centerY := vp.ToScreenPos(center).Y - int(int16(dr.ZVal))
+	centerY := vp.ToScreenPos(center).Y - int(int16(dr.Elevation))
 	pointColor := noxcolor.RGBA5551(effect.PointColor)
 	tailColor := pointColor
 	if state.point.Y < centerY {

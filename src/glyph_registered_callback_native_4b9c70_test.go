@@ -201,7 +201,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		local.Buffs |= 1 << server.ENCHANT_INFRAVISION
 	}
 	if style == "negative-z" {
-		dr.ZVal, dr.ZVal2 = uint16(0xfffd), 2
+		dr.Elevation, dr.SpriteZOffset = uint16(0xfffd), 2
 	}
 	if style == "clip" {
 		dr.PosVec, local.PosVec = image.Pt(99, 201), image.Pt(99, 201)
@@ -235,7 +235,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	t.Cleanup(freePrimer)
 	*primer = *dr
 	primer.PosVec = image.Pt(400, 280)
-	primer.ZVal, primer.ZVal2 = 0, 0
+	primer.Elevation, primer.SpriteZOffset = 0, 0
 	primer.DrawData = typ.DrawData
 	sc := headless.New(pix.Size())
 	t.Cleanup(func() { _ = sc.Close() })

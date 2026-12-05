@@ -15,15 +15,15 @@ import (
 )
 
 type manaBombOriginalState499520 struct {
-	Pos      [2]int    `json:"pos"`
-	Effect   [5]uint32 `json:"effect"`
-	Z        int16     `json:"z"`
-	VelZ     int8      `json:"vel_z"`
-	Aux      byte      `json:"aux"`
-	Field127 uint32    `json:"field127"`
-	Update   uint32    `json:"update"`
-	Field8   uint32    `json:"field8"`
-	Field9   uint32    `json:"field9"`
+	Pos           [2]int    `json:"pos"`
+	Effect        [5]uint32 `json:"effect"`
+	Z             int16     `json:"z"`
+	VerticalSpeed int8      `json:"vel_z"`
+	Aux           byte      `json:"aux"`
+	Field127      uint32    `json:"field127"`
+	Update        uint32    `json:"update"`
+	Field8        uint32    `json:"field8"`
+	Field9        uint32    `json:"field9"`
 }
 type manaBombOriginalSpawn499520 struct {
 	Type    int    `json:"type"`
@@ -109,7 +109,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 			pattern := uint32(in.Fill) * 0x01010101
 			marker := new(byte)
 			makeDr := func() *client.Drawable {
-				d := &client.Drawable{ZVal: uint16(pattern), VelZ: int8(in.Fill), AngleOrIdleState: in.Fill, EffectDirectionWord: pattern, PreviousPositionX: pattern, PreviousPositionY: pattern, AnimationStartFrame: in.Frame}
+				d := &client.Drawable{Elevation: uint16(pattern), VerticalSpeed: int8(in.Fill), AngleOrIdleState: in.Fill, EffectDirectionWord: pattern, PreviousPositionX: pattern, PreviousPositionY: pattern, AnimationStartFrame: in.Frame}
 				e := d.UnionEffect()
 				e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0 = pattern, pattern, pattern, pattern, pattern
 				if in.Fill != 0 {
@@ -132,7 +132,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 					t.Fatal("unexpected update pointer")
 				}
 				e := d.UnionEffect()
-				return manaBombOriginalState499520{Pos: [2]int{d.PosVec.X, d.PosVec.Y}, Effect: [5]uint32{e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0}, Z: int16(d.ZVal), VelZ: d.VelZ, Aux: d.AngleOrIdleState, Field127: d.EffectDirectionWord, Update: update, Field8: d.PreviousPositionX, Field9: d.PreviousPositionY}
+				return manaBombOriginalState499520{Pos: [2]int{d.PosVec.X, d.PosVec.Y}, Effect: [5]uint32{e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0}, Z: int16(d.Elevation), VerticalSpeed: d.VerticalSpeed, Aux: d.AngleOrIdleState, Field127: d.EffectDirectionWord, Update: update, Field8: d.PreviousPositionX, Field9: d.PreviousPositionY}
 			}
 			source := makeDr()
 			source.PosVec = image.Pt(100, 200)

@@ -222,18 +222,18 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 		}
 		spawner := kind == "blue" || kind == "level" || kind == "oblivion"
 		if !spawner {
-			source.ZVal, source.VelZ = 20, -8
+			source.Elevation, source.VerticalSpeed = 20, -8
 			source.UnionRainOrb().OriginX, source.UnionRainOrb().OriginY = 150, 260
 			source.UnionRainOrb().LastHeightAndRadius = 30 | 6<<16
 			switch style {
 			case "impact":
-				source.ZVal = 0
+				source.Elevation = 0
 			case "negative":
-				source.ZVal = 0xfffe
+				source.Elevation = 0xfffe
 			case "outside":
 				source.PosVec.X = 400
 			case "tiny":
-				source.ZVal = 1
+				source.Elevation = 1
 			}
 		}
 		var result int

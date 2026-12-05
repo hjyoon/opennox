@@ -50,14 +50,14 @@ func handleSmokeBlastNative48EA70(data []byte, hooks smokeBlastHooks48EA70) int 
 
 	smokeType, puffType := hooks.types()
 	if dr := hooks.spawn(smokeType, state.Pos); dr != nil {
-		dr.ZVal = 20
+		dr.Elevation = 20
 		hooks.activate(dr)
 	}
 	for i := 0; i < 6; i++ {
 		y := state.Pos.Y + hooks.random(-15, 15)
 		x := state.Pos.X + hooks.random(-15, 15)
 		if dr := hooks.spawn(puffType, image.Pt(x, y)); dr != nil {
-			dr.ZVal = uint16(hooks.random(5, 25))
+			dr.Elevation = uint16(hooks.random(5, 25))
 			hooks.activate(dr)
 		}
 	}

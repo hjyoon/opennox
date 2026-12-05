@@ -195,7 +195,7 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 			t.Fatal("actual native records must be above 4 GiB")
 		}
-		dr.ZVal, dr.ZVal2 = uint16(z), uint16(z2)
+		dr.Elevation, dr.SpriteZOffset = uint16(z), uint16(z2)
 		previous := pos.Sub(image.Pt(12, 8))
 		switch style {
 		case "long-tail":
@@ -221,11 +221,11 @@ func testRegisteredPixieChild4B6E80(t *testing.T, name string) {
 		} else {
 			result = c.callDrawableDraw4B6B80(dr, vp)
 		}
-		if result != 1 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr || s.Rand.Other.Index() != seed+1 || dr.ZVal != uint16(wantZ) {
-			t.Fatalf("real altitude/return/lifetime/RNG differs: Z=%d result=%d count=%d Other=%d want=%d/1/1/%d", int16(dr.ZVal), result, cl.Objs.Count, s.Rand.Other.Index(), wantZ, seed+1)
+		if result != 1 || cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr || s.Rand.Other.Index() != seed+1 || dr.Elevation != uint16(wantZ) {
+			t.Fatalf("real altitude/return/lifetime/RNG differs: Z=%d result=%d count=%d Other=%d want=%d/1/1/%d", int16(dr.Elevation), result, cl.Objs.Count, s.Rand.Other.Index(), wantZ, seed+1)
 		}
 		afterDR := registeredEffectBytes4B7540(dr)
-		zOffset, zSize := int(unsafe.Offsetof(dr.ZVal)), int(unsafe.Sizeof(dr.ZVal))
+		zOffset, zSize := int(unsafe.Offsetof(dr.Elevation)), int(unsafe.Sizeof(dr.Elevation))
 		for i, v := range beforeDR {
 			if (i < zOffset || i >= zOffset+zSize) && afterDR[i] != v {
 				t.Fatalf("pixie draw mutated unrelated native drawable byte %d", i)

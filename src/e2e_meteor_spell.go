@@ -178,10 +178,10 @@ func (f *e2eMeteorFixture) observeCreation() {
 	f.meteor = owned[0]
 	f.wire, f.scriptID, f.aim = f.meteor.NetCode, f.meteor.ScriptIDVal, f.meteor.PosVec
 	data := f.meteor.UpdateDataMeteor()
-	if data == nil || data.Damage != f.damage || f.meteor.ObjOwner != f.caster || f.meteor.ZVal != 255 ||
+	if data == nil || data.Damage != f.damage || f.meteor.ObjOwner != f.caster || f.meteor.Elevation != 255 ||
 		f.meteor.VerticalSpeed != float32(-noxServer.Balance.Float("MeteorSpeed")) || f.meteor.XStatusFlags&0x20 == 0 {
 		e2eError(fmt.Errorf("Meteor creation mismatch: owner=%p/%p data=%v Z=%g speed=%g field5=%#x",
-			f.meteor.ObjOwner, f.caster, data, f.meteor.ZVal, f.meteor.VerticalSpeed, f.meteor.XStatusFlags))
+			f.meteor.ObjOwner, f.caster, data, f.meteor.Elevation, f.meteor.VerticalSpeed, f.meteor.XStatusFlags))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(f.meteor)) <= math.MaxUint32 || uintptr(f.meteor.UpdateData) <= math.MaxUint32) {
@@ -219,7 +219,7 @@ func (f *e2eMeteorFixture) observeSound(id sound.ID, kind int, owner *server.Obj
 	}
 	if id == sound.SoundMeteorHit && owner == f.meteor {
 		f.impactAudio++
-		if f.impactAudio != 1 || kind != 0 || !e2eFistInWorld(f.meteor, f.wire, f.scriptID) || f.meteor.ZVal > 0 {
+		if f.impactAudio != 1 || kind != 0 || !e2eFistInWorld(f.meteor, f.wire, f.scriptID) || f.meteor.Elevation > 0 {
 			e2eError(fmt.Errorf("Meteor impact sound preceded natural landing or repeated"))
 			return
 		}
@@ -300,10 +300,10 @@ func (sc *e2eScenario) CheckMeteorSpell(level int, mode, name string) {
 	sc.Wait(12, name+" publish units")
 	sc.add(0, name+" cast", f.beginCast)
 	sc.addWhen(1, name+" falling drawable", 180, func() bool {
-		return f.meteor != nil && e2eFistInWorld(f.meteor, f.wire, f.scriptID) && f.meteor.ZVal > 100 && f.meteor.ZVal < 230 &&
+		return f.meteor != nil && e2eFistInWorld(f.meteor, f.wire, f.scriptID) && f.meteor.Elevation > 100 && f.meteor.Elevation < 230 &&
 			noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.meteor))) != nil
 	}, func() {
-		e2eLog.Printf("METEOR FALL: mode=%s Z=%g velocity=%g drawable=live", mode, f.meteor.ZVal, f.meteor.VerticalSpeed)
+		e2eLog.Printf("METEOR FALL: mode=%s Z=%g velocity=%g drawable=live", mode, f.meteor.Elevation, f.meteor.VerticalSpeed)
 	})
 	sc.CaptureMagicFrame(name + " actual falling frame")
 	sc.addWhen(1, name+" natural impact and client replay", 300, f.complete, func() {})

@@ -133,7 +133,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					p.Shape.Circle.R = math.Float32frombits(i.Radius)
 					p.ObjClass = object.Class(i.Class)
 					p.ObjFlags = 0x100040
-					p.ZVal = math.Float32frombits(i.Z)
+					p.Elevation = math.Float32frombits(i.Z)
 					p.VerticalSpeed = 3.5
 				}
 			}
@@ -177,7 +177,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					srv.Objs.FreeObject(p)
 				}
 			})
-			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.ZVal), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.StateFrame), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
+			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.Elevation), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.StateFrame), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
 			for k := 0; k < 32; k++ {
 				offsets = append(offsets, unsafe.Offsetof(owner.RecipientSyncFlags)+uintptr(4*k))
 			}

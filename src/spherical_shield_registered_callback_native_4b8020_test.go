@@ -320,7 +320,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 				c.SetDrawablePosition_49AA90(target, 218, 220)
 			}
 			if style == "negative-z" {
-				shield.ZVal, shield.ZVal2 = 0xfffe, 0xfffd
+				shield.Elevation, shield.SpriteZOffset = 0xfffe, 0xfffd
 			}
 			if style == "animation-end" {
 				shield.AnimationStartFrame = frame - 10

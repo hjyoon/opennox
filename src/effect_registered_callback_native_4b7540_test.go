@@ -114,7 +114,7 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 		cl.Objs.DrawableHead_6D3DC0 = dr
 		dr.ObjFlags = 0x1000000
 		dr.PosVec = image.Pt(164, 264)
-		dr.ZVal = 8
+		dr.Elevation = 8
 		effect := dr.UnionEffect()
 		effect.WordAt1B0, effect.WordAt1B4 = 0x03e0, 0x001f
 		if strings.HasPrefix(name, "bubble-") {
@@ -131,7 +131,7 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 			case "bubble-remove-after-draw":
 				effect.WordAt1B8 = 1 | 3<<8 | 1<<16 | 4<<24
 			case "bubble-negative-altitude":
-				dr.ZVal = 1
+				dr.Elevation = 1
 			}
 		} else {
 			dr.DrawFuncPtr = legacy.Get_nox_thing_vortex_draw()
@@ -143,7 +143,7 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 			case "vortex-wrap":
 				effect.WordAt1C0 = 1 | uint32(byte(0xfe))<<8 | 10<<16 | 1<<24
 			case "vortex-expiry":
-				dr.ZVal = 399
+				dr.Elevation = 399
 				// Keep the lifted point inside the actual viewport.
 				effect.WordAt1BC = 664
 			case "vortex-outside":

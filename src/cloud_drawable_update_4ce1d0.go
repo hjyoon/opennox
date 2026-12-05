@@ -61,7 +61,7 @@ func spawnCloudParticles4CE200(source *client.Drawable, count, radius int, hooks
 		if particle == nil {
 			continue
 		}
-		particle.ZVal = 0
+		particle.Elevation = 0
 		hooks.activate(particle)
 		effect := particle.UnionCloudParticle()
 		effect.RiseStepWord = effect.RiseStepWord&^0xff | uint32(byte(hooks.random(1, 3)))
@@ -75,6 +75,6 @@ func spawnCloudParticles4CE200(source *client.Drawable, count, radius int, hooks
 // updateCloudParticleRise4CE340 replaces the secondary PE32 callback stored
 // in Field_115 by sub_4CE200. Its speed is the low byte of the effect union.
 func updateCloudParticleRise4CE340(particle *client.Drawable) int {
-	particle.ZVal += uint16(byte(particle.UnionCloudParticle().RiseStepWord))
+	particle.Elevation += uint16(byte(particle.UnionCloudParticle().RiseStepWord))
 	return 1
 }

@@ -80,7 +80,7 @@ type spiderSpitDrawState4B9D70 struct {
 }
 
 func spiderSpitDrawStateFor4B9D70(dr *client.Drawable, vp *noxrender.Viewport) spiderSpitDrawState4B9D70 {
-	z := -int(int16(dr.ZVal))
+	z := -int(int16(dr.Elevation))
 	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, z))
 	tailWorld := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 	tail := vp.ToScreenPos(tailWorld).Add(image.Pt(0, z))

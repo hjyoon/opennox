@@ -108,7 +108,7 @@ func drawHarpoonRopeThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 		source.x = x + int32(from.PosVec.X) + memmap.Int32(0x587000, 175864+offset)
 		source.y = y + int32(from.PosVec.Y) + memmap.Int32(0x587000, 175868+offset)
 		target.x = x + int32(to.PosVec.X)
-		target.y = y + int32(to.PosVec.Y) - int32(int16(to.ZVal2)) - int32(int16(to.ZVal)) - 8
+		target.y = y + int32(to.PosVec.Y) - int32(int16(to.SpriteZOffset)) - int32(int16(to.Elevation)) - 8
 	}
 	*memmap.PtrUint32(0x5D4594, 1312492) = game3EffectColor(144, 104, 64)
 	*memmap.PtrUint32(0x5D4594, 1312496) = game3EffectColor(24, 16, 0)

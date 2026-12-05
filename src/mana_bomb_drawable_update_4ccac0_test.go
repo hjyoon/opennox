@@ -58,7 +58,7 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 				if dr.PosVec != image.Pt(124, 200) || effect.PositionXFixed12 != 124<<12 ||
 					effect.PositionYFixed12 != 200<<12 || effect.Speed != 0 ||
 					effect.StartFrame != frame || effect.ExpireFrame != frame+20 ||
-					dr.VelZ != 4 || dr.ZVal != 0 {
+					dr.VerticalSpeed != 4 || dr.Elevation != 0 {
 					t.Fatalf("spark %d not initialized: %+v, %+v", sparks, dr, effect)
 				}
 			case 2:

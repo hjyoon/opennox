@@ -171,9 +171,9 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	oldConnected := *connected
 	*connected = 1
 	t.Cleanup(func() { *connected = oldConnected })
-	fade := legacy.Get_nox_client_fadeObjects_80836()
-	legacy.Set_nox_client_fadeObjects_80836(0)
-	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(fade) })
+	fade := legacy.FadeObjects_59ABC4()
+	legacy.SetFadeObjects_59ABC4(0)
+	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
 	typ := registeredGlyphType4B9C70(t, c)
 	anim := (*summonAnimateDrawData4B7D00)(typ.DrawData)
 	vp := cl.Viewport()

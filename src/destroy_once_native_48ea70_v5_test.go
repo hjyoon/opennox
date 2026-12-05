@@ -197,9 +197,9 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 	connected := memmap.PtrUint32(0x5D4594, 815764)
 	oldConnected := *connected
 	t.Cleanup(func() { *connected = oldConnected })
-	fade := legacy.Get_nox_client_fadeObjects_80836()
-	legacy.Set_nox_client_fadeObjects_80836(0)
-	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(fade) })
+	fade := legacy.FadeObjects_59ABC4()
+	legacy.SetFadeObjects_59ABC4(0)
+	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
 	vp := cl.Viewport()
 	vp.Screen, vp.World, vp.Size = pix.Rect, pix.Rect, pix.Size()
 	sc := headless.New(pix.Size())
@@ -268,12 +268,12 @@ func TestDestroyOnceNative48EA70HeadlessV5(t *testing.T) {
 			if cl.Objs.Count != 1 || cl.Objs.DrawableHead_6D3DC0 != dr {
 				t.Fatalf("original packet lifetime mismatch: count=%d list=%p; freed records are not read", cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0)
 			}
-			if uint32(dr.ObjFlags) != row.Flags || [3]uint32{dr.FadingOut, dr.WasVisible, dr.HiddenByServer} != row.Counters {
-				t.Fatalf("original packet lifetime/flags/counters mismatch: count=%d list=%p flags=%x want=%x counters=%v want=%v", cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0, uint32(dr.ObjFlags), row.Flags, [3]uint32{dr.FadingOut, dr.WasVisible, dr.HiddenByServer}, row.Counters)
+			if uint32(dr.ObjFlags) != row.Flags || [3]uint32{dr.FadingFromSight, dr.PreviouslyVisible, dr.HiddenByServer} != row.Counters {
+				t.Fatalf("original packet lifetime/flags/counters mismatch: count=%d list=%p flags=%x want=%x counters=%v want=%v", cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0, uint32(dr.ObjFlags), row.Flags, [3]uint32{dr.FadingFromSight, dr.PreviouslyVisible, dr.HiddenByServer}, row.Counters)
 			}
 			after := registeredEffectBytes4B7540(dr)
 			for i := range beforeDR {
-				flag, counter := int(unsafe.Offsetof(dr.ObjFlags)), int(unsafe.Offsetof(dr.FadingOut))
+				flag, counter := int(unsafe.Offsetof(dr.ObjFlags)), int(unsafe.Offsetof(dr.FadingFromSight))
 				if (i >= flag && i < flag+4) || (i >= counter && i < counter+12) {
 					continue
 				}

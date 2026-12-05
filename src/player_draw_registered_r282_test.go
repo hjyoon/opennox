@@ -223,9 +223,9 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	previousConnected := *connected
 	*connected = 0
 	t.Cleanup(func() { *connected = previousConnected })
-	previousFade := legacy.Get_nox_client_fadeObjects_80836()
-	legacy.Set_nox_client_fadeObjects_80836(0)
-	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(previousFade) })
+	previousFade := legacy.FadeObjects_59ABC4()
+	legacy.SetFadeObjects_59ABC4(0)
+	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(previousFade) })
 	previousWindowClip := legacy.HorizontalSpriteClipPending_973F30()
 	legacy.SetHorizontalSpriteClipPending_973F30(0)
 	t.Cleanup(func() { legacy.SetHorizontalSpriteClipPending_973F30(previousWindowClip) })

@@ -23,8 +23,8 @@ func SetFloorTexturesRequired_6F7A58(v int) {
 	legacyWords.floorTexturesRequired_6F7A58 = legacyUint32(v)
 }
 
-func Get_nox_client_fadeObjects_80836_ptr() *uint32 {
-	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.nox_client_fadeObjects_80836))
+func FadeObjectsPtr_59ABC4() *uint32 {
+	return (*uint32)(unsafe.Pointer(&legacyAddressableWords.fadeObjects_59ABC4))
 }
 
 func Get_nox_client_translucentFrontWalls_805844_ptr() *uint32 {
@@ -95,8 +95,8 @@ func Get_nox_client_highResFloors_154952() int {
 	return int(legacyAddressableWords.nox_client_highResFloors_154952)
 }
 
-func Get_nox_client_fadeObjects_80836() int {
-	return int(legacyAddressableWords.nox_client_fadeObjects_80836)
+func FadeObjects_59ABC4() int {
+	return int(legacyAddressableWords.fadeObjects_59ABC4)
 }
 
 func Get_nox_client_renderBubbles_80844() int {
@@ -353,8 +353,8 @@ func Set_nox_client_highResFloors_154952(v int) {
 	legacyAddressableWords.nox_client_highResFloors_154952 = uint32(v)
 }
 
-func Set_nox_client_fadeObjects_80836(v int) {
-	legacyAddressableWords.nox_client_fadeObjects_80836 = uint32(v)
+func SetFadeObjects_59ABC4(v int) {
+	legacyAddressableWords.fadeObjects_59ABC4 = uint32(v)
 }
 
 func Set_nox_client_renderBubbles_80844(v int) {

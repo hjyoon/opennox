@@ -146,7 +146,7 @@ func applyBestVideoSettings_4445C0() {
 		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = false
-		legacy.Set_nox_client_fadeObjects_80836(0)
+		legacy.SetFadeObjects_59ABC4(0)
 		noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(0)
 	} else if processorPresetMHz == 200 {
@@ -159,7 +159,7 @@ func applyBestVideoSettings_4445C0() {
 		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = false
-		legacy.Set_nox_client_fadeObjects_80836(0)
+		legacy.SetFadeObjects_59ABC4(0)
 		noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(0)
 	} else if processorPresetMHz == 266 {
@@ -172,7 +172,7 @@ func applyBestVideoSettings_4445C0() {
 		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = true
-		legacy.Set_nox_client_fadeObjects_80836(1)
+		legacy.SetFadeObjects_59ABC4(1)
 		noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(1)
 	} else if processorPresetMHz == 300 {
@@ -185,7 +185,7 @@ func applyBestVideoSettings_4445C0() {
 		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = true
-		legacy.Set_nox_client_fadeObjects_80836(1)
+		legacy.SetFadeObjects_59ABC4(1)
 		noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(1)
 	} else if processorPresetMHz == 450 {
@@ -198,7 +198,7 @@ func applyBestVideoSettings_4445C0() {
 		texturedFloors_5ACD4C = true
 		guiCon.translucent = true
 		noxClient.r.Part.RenderGlow = true
-		legacy.Set_nox_client_fadeObjects_80836(1)
+		legacy.SetFadeObjects_59ABC4(1)
 		noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(1)
 	}

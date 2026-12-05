@@ -12,7 +12,7 @@ import (
 
 func TestDecodeObjectOutOfSightState48EA70PacketWidth(t *testing.T) {
 	state, ok := decodeObjectOutOfSightState48EA70([]byte{0x32, 0x34, 0x92, 0xaa, 0xbb, 0xcc})
-	if !ok || state.Code != 0x9234 {
+	if !ok || state.WireCode != 0x9234 {
 		t.Fatalf("decoded state = %+v, ok=%t", state, ok)
 	}
 	if _, ok := decodeObjectOutOfSightState48EA70([]byte{0x32, 0x34}); ok {
@@ -117,12 +117,12 @@ func TestHandleObjectInShadowsNative48EA70Fade(t *testing.T) {
 	dr := &client.Drawable{NetCode32: 0x1234, ObjClass: object.ClassMonster}
 	var calls []string
 	hooks := objectInShadowsHooks48EA70{
-		connected:     func() bool { calls = append(calls, "connected"); return true },
-		firstDrawable: func() *client.Drawable { calls = append(calls, "first"); return dr },
-		localDrawable: func() *client.Drawable { calls = append(calls, "local"); return nil },
-		fadeObjects:   func() bool { calls = append(calls, "fade-enabled"); return true },
-		tickRate:      func() uint32 { calls = append(calls, "tick-rate"); return 30 },
-		transparentFade: func(got *client.Drawable, ticks int) {
+		connected:        func() bool { calls = append(calls, "connected"); return true },
+		firstDrawable:    func() *client.Drawable { calls = append(calls, "first"); return dr },
+		localDrawable:    func() *client.Drawable { calls = append(calls, "local"); return nil },
+		sightFadeEnabled: func() bool { calls = append(calls, "fade-enabled"); return true },
+		tickRate:         func() uint32 { calls = append(calls, "tick-rate"); return 30 },
+		scheduleExpiry: func(got *client.Drawable, ticks int) {
 			calls = append(calls, "transparent-fade")
 			if got != dr || ticks != 30 {
 				t.Fatalf("transparent fade = (%p, %d), want (%p, 30)", got, ticks, dr)
@@ -134,8 +134,8 @@ func TestHandleObjectInShadowsNative48EA70Fade(t *testing.T) {
 	if got := handleObjectInShadowsNative48EA70([]byte{0x33, 0x34, 0x12}, hooks); got != 3 {
 		t.Fatalf("consumed bytes = %d, want 3", got)
 	}
-	if dr.FadingOut != 1 || dr.WasVisible != 1 || dr.HiddenByServer != 1 {
-		t.Fatalf("visibility counters = (%d, %d, %d), want all one", dr.FadingOut, dr.WasVisible, dr.HiddenByServer)
+	if dr.FadingFromSight != 1 || dr.PreviouslyVisible != 1 || dr.HiddenByServer != 1 {
+		t.Fatalf("visibility counters = (%d, %d, %d), want all one", dr.FadingFromSight, dr.PreviouslyVisible, dr.HiddenByServer)
 	}
 	if want := []string{"connected", "first", "fade-enabled", "local", "tick-rate", "transparent-fade"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("callback order = %v, want %v", calls, want)
@@ -148,10 +148,10 @@ func TestHandleObjectInShadowsNative48EA70ImmediateRemoval(t *testing.T) {
 	dynamic.NextDrawable = static
 	var calls []string
 	hooks := objectInShadowsHooks48EA70{
-		connected:     func() bool { return true },
-		firstDrawable: func() *client.Drawable { return dynamic },
-		localDrawable: func() *client.Drawable { return nil },
-		fadeObjects:   func() bool { return false },
+		connected:        func() bool { return true },
+		firstDrawable:    func() *client.Drawable { return dynamic },
+		localDrawable:    func() *client.Drawable { return nil },
+		sightFadeEnabled: func() bool { return false },
 		deactivate: func(got *client.Drawable) {
 			calls = append(calls, "deactivate")
 			if got != static {
@@ -192,13 +192,13 @@ func TestHandleObjectInShadowsNative48EA70Guards(t *testing.T) {
 	}
 	removed := false
 	hooks := objectInShadowsHooks48EA70{
-		connected:       func() bool { return true },
-		firstDrawable:   func() *client.Drawable { return dr },
-		localDrawable:   func() *client.Drawable { return nil },
-		fadeObjects:     func() bool { return false },
-		deactivate:      func(*client.Drawable) { removed = true },
-		deleteDrawable:  func(*client.Drawable) { removed = true },
-		animateDrawFunc: animate,
+		connected:        func() bool { return true },
+		firstDrawable:    func() *client.Drawable { return dr },
+		localDrawable:    func() *client.Drawable { return nil },
+		sightFadeEnabled: func() bool { return false },
+		deactivate:       func(*client.Drawable) { removed = true },
+		deleteDrawable:   func(*client.Drawable) { removed = true },
+		animateDrawFunc:  animate,
 	}
 	if got := handleObjectInShadowsNative48EA70([]byte{0x33, 7, 0}, hooks); got != 3 {
 		t.Fatalf("one-shot consumed bytes = %d, want 3", got)

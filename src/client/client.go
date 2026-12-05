@@ -97,10 +97,10 @@ type Client struct {
 
 	Conn *netstr.Client
 
-	DrawableQueue     []*Drawable
-	PreWallDrawables  []*Drawable
-	PreFloorDrawables []*Drawable
-	OverlayDrawables  []*Drawable
+	DrawableQueue     []*Drawable // GAME.EXE world queue pointer 006E00A4 and count 006E00A8.
+	PreWallDrawables  []*Drawable // GAME.EXE pointer 006E00AC and count 006E00B0.
+	PreFloorDrawables []*Drawable // GAME.EXE pointer 006E00B4 and count 006E00B8.
+	OverlayDrawables  []*Drawable // GAME.EXE pointer 006E00BC and count 006E00C0.
 
 	BackWalls        []*server.Wall
 	FrontWalls       []*server.Wall

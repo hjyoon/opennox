@@ -104,7 +104,7 @@ func TestUpdateFireballDrawable4CCE70NativeWidth(t *testing.T) {
 
 func TestUpdateFireballDrawable4CCE70Guards(t *testing.T) {
 	t.Run("field 120 short circuits pause", func(t *testing.T) {
-		ball := &client.Drawable{FadingOut: 1}
+		ball := &client.Drawable{FadingFromSight: 1}
 		pauseCalls := 0
 		got := updateFireballDrawable4CCE70(ball, 5, fireballDrawableHooks4CCEA0{
 			paused: func() bool {

@@ -67,9 +67,9 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 	previousConnected := *connected
 	*connected = 0
 	t.Cleanup(func() { *connected = previousConnected })
-	previousFade := legacy.Get_nox_client_fadeObjects_80836()
-	legacy.Set_nox_client_fadeObjects_80836(0)
-	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(previousFade) })
+	previousFade := legacy.FadeObjects_59ABC4()
+	legacy.SetFadeObjects_59ABC4(0)
+	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(previousFade) })
 	vp := cl.Viewport()
 	vp.Screen, vp.World, vp.Size = pix.Rect, pix.Rect, pix.Size()
 	sc := headless.New(pix.Size())

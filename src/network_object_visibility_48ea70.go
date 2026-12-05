@@ -4,12 +4,15 @@ import (
 	"encoding/binary"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/things"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
 type objectOutOfSightState48EA70 struct {
-	Code uint16
+	WireCode uint16 // The high bit selects static drawables.
 }
 
 type objectOutOfSightHooks48EA70 struct {
@@ -23,54 +26,51 @@ type objectOutOfSightHooks48EA70 struct {
 }
 
 type objectInShadowsHooks48EA70 struct {
-	connected       func() bool
-	firstDrawable   func() *client.Drawable
-	localDrawable   func() *client.Drawable
-	fadeObjects     func() bool
-	tickRate        func() uint32
-	transparentFade func(*client.Drawable, int)
-	deactivate      func(*client.Drawable)
-	deleteDrawable  func(*client.Drawable)
-	animateDrawFunc unsafe.Pointer
-	animationKind   func(unsafe.Pointer) uint32
+	connected        func() bool
+	firstDrawable    func() *client.Drawable
+	localDrawable    func() *client.Drawable
+	sightFadeEnabled func() bool
+	tickRate         func() uint32
+	scheduleExpiry   func(*client.Drawable, int)
+	deactivate       func(*client.Drawable)
+	deleteDrawable   func(*client.Drawable)
+	animateDrawFunc  unsafe.Pointer
+	animationKind    func(unsafe.Pointer) uint32
 }
 
 func decodeObjectOutOfSightState48EA70(data []byte) (objectOutOfSightState48EA70, bool) {
 	if len(data) < 3 {
 		return objectOutOfSightState48EA70{}, false
 	}
-	return objectOutOfSightState48EA70{Code: binary.LittleEndian.Uint16(data[1:3])}, true
+	return objectOutOfSightState48EA70{WireCode: binary.LittleEndian.Uint16(data[1:3])}, true
 }
 
-// findObjectOutOfSightDrawable48EA70 mirrors the two GAME.EXE net-code lists:
-// bit 15 selects the 0x20400000-class list, while the remaining bits are the ID.
-func findObjectOutOfSightDrawable48EA70(first *client.Drawable, code uint16) *client.Drawable {
-	wantStatic := nox_xxx_netTestHighBit_578B70(code)
-	wantID := uint32(nox_xxx_netClearHighBit_578B30(code))
-	for dr := first; dr != nil; dr = dr.NextDrawable {
-		isStatic := dr.Class()&0x20400000 != 0
-		if isStatic == wantStatic && dr.NetCode32 == wantID {
-			return dr
+// findObjectOutOfSightDrawable48EA70 follows the static and dynamic lookups
+// called by GAME.EXE at 0048F86D and 0048F874. The wire code carries both the
+// namespace bit and the drawable ID.
+func findObjectOutOfSightDrawable48EA70(first *client.Drawable, wireCode uint16) *client.Drawable {
+	wantStatic := nox_xxx_netTestHighBit_578B70(wireCode)
+	wantID := uint32(nox_xxx_netClearHighBit_578B30(wireCode))
+	for drawable := first; drawable != nil; drawable = drawable.NextDrawable {
+		isStatic := drawable.Class().HasAny(object.ClassClientPersist | object.ClassImmobile)
+		if isStatic == wantStatic && drawable.NetCode32 == wantID {
+			return drawable
 		}
 	}
 	return nil
 }
 
-func isOneShotObjectOutOfSightDrawable48EA70(dr *client.Drawable, animateDraw unsafe.Pointer) bool {
-	if dr == nil {
+// hasSelfRemovingAnimation48EA70 recognizes the ONE_SHOT_REMOVE protection
+// tested by GAME.EXE at 0048F8DD. The native packet adapter supplies the
+// compiler-aligned reader, and the PE32 fixtures use the original +0x0C kind.
+func hasSelfRemovingAnimation48EA70(drawable *client.Drawable, animateDraw unsafe.Pointer, readKind func(unsafe.Pointer) uint32) bool {
+	if drawable == nil || drawable.DrawFuncPtr != animateDraw || drawable.DrawData == nil {
 		return false
 	}
-	return dr.DrawFuncPtr == animateDraw && dr.DrawData != nil && *(*uint32)(unsafe.Add(dr.DrawData, 12)) == 1
-}
-
-// A nil reader preserves the PE32 service contract used by the original
-// branch fixtures. Native packet adapters always provide the compiler-aligned
-// parser layout; they must not interpret the high dword of images as kind.
-func isOneShotObjectOutOfSightWithReader48EA70(dr *client.Drawable, animateDraw unsafe.Pointer, readKind func(unsafe.Pointer) uint32) bool {
 	if readKind == nil {
-		return isOneShotObjectOutOfSightDrawable48EA70(dr, animateDraw)
+		return *(*uint32)(unsafe.Add(drawable.DrawData, 0x0C)) == uint32(things.AnimationOneShotRemove)
 	}
-	return dr != nil && dr.DrawFuncPtr == animateDraw && dr.DrawData != nil && readKind(dr.DrawData) == 1
+	return readKind(drawable.DrawData) == uint32(things.AnimationOneShotRemove)
 }
 
 func handleObjectOutOfSightNative48EA70(data []byte, hooks objectOutOfSightHooks48EA70) int {
@@ -81,14 +81,14 @@ func handleObjectOutOfSightNative48EA70(data []byte, hooks objectOutOfSightHooks
 	if !hooks.connected() {
 		return 3
 	}
-	dr := findObjectOutOfSightDrawable48EA70(hooks.firstDrawable(), state.Code)
-	if dr == nil || isOneShotObjectOutOfSightWithReader48EA70(dr, hooks.animateDrawFunc, hooks.animationKind) {
+	dr := findObjectOutOfSightDrawable48EA70(hooks.firstDrawable(), state.WireCode)
+	if dr == nil || hasSelfRemovingAnimation48EA70(dr, hooks.animateDrawFunc, hooks.animationKind) {
 		return 3
 	}
 	if dr == hooks.localDrawable() {
 		return 3
 	}
-	if nox_xxx_netTestHighBit_578B70(state.Code) {
+	if nox_xxx_netTestHighBit_578B70(state.WireCode) {
 		hooks.deactivate(dr)
 	} else {
 		hooks.deleteDrawable(dr)
@@ -104,28 +104,27 @@ func handleObjectInShadowsNative48EA70(data []byte, hooks objectInShadowsHooks48
 	if !hooks.connected() {
 		return 3
 	}
-	dr := findObjectOutOfSightDrawable48EA70(hooks.firstDrawable(), state.Code)
+	dr := findObjectOutOfSightDrawable48EA70(hooks.firstDrawable(), state.WireCode)
 	if dr == nil {
 		return 3
 	}
 
-	// GAME.EXE writes all three visibility counters before selecting the fade
-	// or immediate-removal path. These are native fields 120..122, not byte
-	// offsets 480..488 in a widened Drawable.
-	dr.WasVisible = 1
-	dr.FadingOut = 1
+	// GAME.EXE 0048F88B through 0048F897 marks the drawable out of sight before
+	// selecting either timed expiry at 0048F8BA or immediate removal.
+	dr.PreviouslyVisible = 1
+	dr.FadingFromSight = 1
 	dr.HiddenByServer = 1
 
-	if hooks.fadeObjects() {
+	if hooks.sightFadeEnabled() {
 		if dr != hooks.localDrawable() {
-			hooks.transparentFade(dr, int(hooks.tickRate()))
+			hooks.scheduleExpiry(dr, int(hooks.tickRate()))
 		}
 		return 3
 	}
-	if isOneShotObjectOutOfSightWithReader48EA70(dr, hooks.animateDrawFunc, hooks.animationKind) || dr == hooks.localDrawable() {
+	if hasSelfRemovingAnimation48EA70(dr, hooks.animateDrawFunc, hooks.animationKind) || dr == hooks.localDrawable() {
 		return 3
 	}
-	if nox_xxx_netTestHighBit_578B70(state.Code) {
+	if nox_xxx_netTestHighBit_578B70(state.WireCode) {
 		hooks.deactivate(dr)
 	} else {
 		hooks.deleteDrawable(dr)
@@ -147,15 +146,15 @@ func (c *Client) handleObjectOutOfSightPacketNative48EA70(data []byte) int {
 
 func (c *Client) handleObjectInShadowsPacketNative48EA70(data []byte) int {
 	return handleObjectInShadowsNative48EA70(data, objectInShadowsHooks48EA70{
-		connected:       nox_client_isConnected,
-		firstDrawable:   c.Objs.FirstDrawable_45A060,
-		localDrawable:   c.ClientPlayerUnit,
-		fadeObjects:     func() bool { return legacy.Get_nox_client_fadeObjects_80836() != 0 },
-		tickRate:        c.Server.TickRate,
-		transparentFade: c.Objs.ScheduleDrawableExpiry_49B950,
-		deactivate:      c.DeactivateDrawable_45A9A0,
-		deleteDrawable:  c.DeleteDrawable_45A4E0,
-		animateDrawFunc: legacy.Get_nox_thing_animate_draw(),
-		animationKind:   animateDrawKindNative48EA70,
+		connected:        nox_client_isConnected,
+		firstDrawable:    c.Objs.FirstDrawable_45A060,
+		localDrawable:    c.ClientPlayerUnit,
+		sightFadeEnabled: func() bool { return legacy.FadeObjects_59ABC4() != 0 },
+		tickRate:         c.Server.TickRate,
+		scheduleExpiry:   c.Objs.ScheduleDrawableExpiry_49B950,
+		deactivate:       c.DeactivateDrawable_45A9A0,
+		deleteDrawable:   c.DeleteDrawable_45A4E0,
+		animateDrawFunc:  legacy.Get_nox_thing_animate_draw(),
+		animationKind:    animateDrawKindNative48EA70,
 	})
 }

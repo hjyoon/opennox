@@ -81,7 +81,7 @@ func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
-		dr.WasVisible = 1
+		dr.PreviouslyVisible = 1
 		legacy.StampDrawableIntoFloor_476AE0(vp, dr)
 		if dr.XStatus()&0x40 != 0 {
 			legacy.DrawShinySpot_4C4F40(vp, dr)
@@ -91,8 +91,8 @@ func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.SightEdgeVisible = 0
-		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+		dr.OnVisibleSightBoundary = 0
+		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 	}
@@ -412,7 +412,7 @@ func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
-		dr.WasVisible = 1
+		dr.PreviouslyVisible = 1
 		c.callDrawableDraw4B6B80(dr, vp)
 		if dr.XStatus()&0x40 != 0 {
 			legacy.DrawShinySpot_4C4F40(vp, dr)
@@ -422,8 +422,8 @@ func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.SightEdgeVisible = 0
-		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+		dr.OnVisibleSightBoundary = 0
+		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 	}
@@ -435,13 +435,13 @@ func (c *Client) drawOverlaySprites_475FE0(vp *noxrender.Viewport) {
 		if !c.DrawableInSight_4984B0(dr) {
 			continue
 		}
-		dr.WasVisible = 1
+		dr.PreviouslyVisible = 1
 		c.callDrawableDraw4B6B80(dr, vp)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.SightEdgeVisible = 0
-		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+		dr.OnVisibleSightBoundary = 0
+		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 	}
@@ -524,6 +524,10 @@ func (c *Client) sortWorldDrawQueues() {
 }
 
 func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
+	const (
+		staleCreatureFrames     = 5    // GAME.EXE 00475D21 limits how long to draw remote units without a position update.
+		drawableStatusShinySpot = 0x40 // GAME.EXE 00475D89 enables the shiny spot pass.
+	)
 	c.sortWorldDrawQueues()
 	objects := c.DrawableQueue
 	walls := c.DepthSortedWalls
@@ -570,10 +574,10 @@ LOOP:
 			}
 		}
 		class := dr.Class()
-		if !((class&6 == 0) || c.srv.Frame()-dr.LastNetworkUpdateFrame <= 5) {
-			if class&2 != 0 {
+		if class.HasAny(object.MaskUnits) && c.srv.Frame()-dr.LastNetworkUpdateFrame > staleCreatureFrames {
+			if class.Has(object.ClassMonster) {
 				animation := dr.AnimationState
-				if !(animation == 9 || animation == 10) {
+				if animation != uint32(things.MonsterAnimDie) && animation != uint32(things.MonsterAnimDead) {
 					continue
 				}
 			} else if c.ClientPlayerUnit() != dr {
@@ -587,13 +591,13 @@ LOOP:
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
 			nox_thing_debug_draw(vp, dr)
 		}
-		dr.SightEdgeVisible = 0
-		if dr.XStatus()&0x40 != 0 {
+		dr.OnVisibleSightBoundary = 0
+		if dr.XStatus()&drawableStatusShinySpot != 0 {
 			legacy.DrawShinySpot_4C4F40(vp, dr)
 		}
 		c.drawCreatureFrontEffects_474E60(vp, dr)
 		legacy.DrawDrawableTrails_495BB0(dr, vp)
-		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
+		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 		if legacy.DrawableImmobileMinimapMarker_459DB0(dr) != 0 {
@@ -620,39 +624,44 @@ func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {
 	c.Objs.ForEachDrawableInRect_49AB00(rect, c.queueWorldDrawable_475560)
 }
 
-func (c *Client) queueWorldDrawable_475560(dr *client.Drawable) {
-	if spriteBackWallQueueNative4756E0(dr) {
-		c.PreFloorDrawables = append(c.PreFloorDrawables, dr)
+// queueWorldDrawable_475560 routes a drawable through the original layer
+// predicates and sight fade. GAME.EXE starts at PE32 file offset 0x075560.
+func (c *Client) queueWorldDrawable_475560(drawable *client.Drawable) {
+	if spriteBackWallQueueNative4756E0(drawable) {
+		c.PreFloorDrawables = append(c.PreFloorDrawables, drawable)
 		return
 	}
-	if spriteFrontQueueNative475740(dr) {
-		c.PreWallDrawables = append(c.PreWallDrawables, dr)
+	if spriteFrontQueueNative475740(drawable) {
+		c.PreWallDrawables = append(c.PreWallDrawables, drawable)
 		return
 	}
-	if spriteOverlayQueueNative4757A0(dr) {
-		c.OverlayDrawables = append(c.OverlayDrawables, dr)
+	if spriteOverlayQueueNative4757A0(drawable) {
+		c.OverlayDrawables = append(c.OverlayDrawables, drawable)
 		return
 	}
-	if spriteWorldQueueNative4757D0(dr) {
-		if legacy.Get_nox_client_fadeObjects_80836() != 0 || dr == c.ClientPlayerUnit() || c.DrawableInSight_4984B0(dr) {
-			if dr.HiddenByServer == 0 {
-				if c.DrawableInSight_4984B0(dr) {
-					dr.WasVisible = 1
-					dr.FadingOut = 0
-				} else {
-					if dr.WasVisible == 0 || (dr.ObjClass&0x6 != 0) {
-						return
-					}
-					dr.FadingOut = 1
-				}
+	if !spriteWorldQueueNative4757D0(drawable) {
+		return
+	}
+	if legacy.FadeObjects_59ABC4() == 0 && drawable != c.ClientPlayerUnit() && !c.DrawableInSight_4984B0(drawable) {
+		return
+	}
+	if drawable.HiddenByServer == 0 {
+		if c.DrawableInSight_4984B0(drawable) {
+			drawable.PreviouslyVisible = 1
+			drawable.FadingFromSight = 0
+		} else {
+			if drawable.PreviouslyVisible == 0 || drawable.Class().HasAny(object.MaskUnits) {
+				return
 			}
-			if (dr.FadingOut != 0 || dr.HiddenByServer != 0) && (c.srv.Frame()-dr.LastVisibleDrawFrame) > c.srv.TickRate() {
-				dr.FadingOut = 0
-			} else {
-				c.DrawableQueue = append(c.DrawableQueue, dr)
-			}
+			drawable.FadingFromSight = 1
 		}
 	}
+	if (drawable.FadingFromSight != 0 || drawable.HiddenByServer != 0) &&
+		c.srv.Frame()-drawable.LastVisibleDrawFrame > c.srv.TickRate() {
+		drawable.FadingFromSight = 0
+		return
+	}
+	c.DrawableQueue = append(c.DrawableQueue, drawable)
 }
 
 func spriteBackWallQueueNative4756E0(dr *client.Drawable) bool {
@@ -667,8 +676,8 @@ func spriteFrontQueueNative475740(dr *client.Drawable) bool {
 	if dr == nil || dr.DrawFuncPtr == nil {
 		return false
 	}
-	flags := uint32(dr.ObjFlags)
-	if flags&0x1000 != 0 || flags&1 == 0 {
+	flags := dr.Flags()
+	if flags.Has(object.FlagEditVisible) || !flags.Has(object.FlagBelow) {
 		return false
 	}
 	staticDraw := dr.DrawFuncPtr == legacy.Get_nox_thing_static_draw() || dr.DrawFuncPtr == legacy.Get_nox_thing_static_random_draw()

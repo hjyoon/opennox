@@ -210,20 +210,26 @@ func TestDrawableNativeLayout(t *testing.T) {
 		t.Errorf("Drawable.ExpiryFrame = %#x, want PE32 offset 0x164", unsafe.Offsetof(dr.ExpiryFrame))
 	}
 	wantAmbientNext, wantAmbientSound, wantAmbientSerial := uintptr(0x1A8), uintptr(0x1EC), uintptr(0x1F4)
+	wantSightBoundary, wantSightFade := uintptr(0x084), uintptr(0x1E0)
 	if pointerSize == 8 {
 		wantAmbientNext, wantAmbientSound, wantAmbientSerial = 544, 656, 672
+		wantSightBoundary, wantSightFade = 144, 644
 	}
-	ambientFields := []struct {
+	fixedOffsets := []struct {
 		name      string
 		off, want uintptr
 	}{
+		{"OnVisibleSightBoundary", unsafe.Offsetof(dr.OnVisibleSightBoundary), wantSightBoundary},
+		{"FadingFromSight", unsafe.Offsetof(dr.FadingFromSight), wantSightFade},
+		{"PreviouslyVisible", unsafe.Offsetof(dr.PreviouslyVisible), wantSightFade + 4},
+		{"HiddenByServer", unsafe.Offsetof(dr.HiddenByServer), wantSightFade + 8},
 		{"NextAmbientLoopDrawable", unsafe.Offsetof(dr.NextAmbientLoopDrawable), wantAmbientNext},
 		{"PreviousAmbientLoopDrawable", unsafe.Offsetof(dr.PreviousAmbientLoopDrawable), wantAmbientNext + pointerSize},
 		{"AmbientLoopSoundID", unsafe.Offsetof(dr.AmbientLoopSoundID), wantAmbientSound},
 		{"LegacyAmbientEventSerial", unsafe.Offsetof(dr.LegacyAmbientEventSerial), wantAmbientSerial},
 		{"LegacyAmbientEventDefinition", unsafe.Offsetof(dr.LegacyAmbientEventDefinition), wantAmbientSerial + 4},
 	}
-	for _, field := range ambientFields {
+	for _, field := range fixedOffsets {
 		if field.off != field.want {
 			t.Errorf("Drawable.%s offset = %#x, want %#x", field.name, field.off, field.want)
 		}

@@ -1,39 +1,48 @@
 package client
 
-func DrawableBackWallQueue(dr *Drawable, staticDraw bool) bool {
-	if dr == nil || dr.DrawFuncPtr == nil {
-		return false
-	}
-	flags := uint32(dr.ObjFlags)
-	class := uint32(dr.ObjClass)
-	return flags&0x1000 == 0 && flags&1 != 0 && staticDraw && class&0x80800000 == 0 && (flags&0x48 != 0 || class&0x400000 != 0) && flags&0x800 == 0
+import "github.com/opennox/libs/object"
+
+// staticDrawableBehindWalls follows the shared class and flag tests at GAME.EXE
+// 00475711 and 00475776.
+func staticDrawableBehindWalls(drawable *Drawable, staticDraw bool) bool {
+	flags, class := drawable.Flags(), drawable.Class()
+	return staticDraw &&
+		!class.HasAny(object.ClassVisibleEnable|object.ClassPickup) &&
+		!flags.Has(object.FlagOwnerVisible) &&
+		(flags.HasAny(object.FlagAllowOverlap|object.FlagNoCollide) || class.Has(object.ClassImmobile))
 }
 
-func DrawableFrontQueue(dr *Drawable, staticDraw bool) bool {
-	if dr == nil || dr.DrawFuncPtr == nil {
+func DrawableBackWallQueue(drawable *Drawable, staticDraw bool) bool {
+	if drawable == nil || drawable.DrawFuncPtr == nil {
 		return false
 	}
-	flags := uint32(dr.ObjFlags)
-	if flags&0x1000 != 0 || flags&1 == 0 {
-		return false
-	}
-	class := uint32(dr.ObjClass)
-	return !(staticDraw && class&0x80800000 == 0 && flags&0x800 == 0 && (flags&0x48 != 0 || class&0x400000 != 0))
+	flags := drawable.Flags()
+	return !flags.Has(object.FlagEditVisible) && flags.Has(object.FlagBelow) &&
+		staticDrawableBehindWalls(drawable, staticDraw)
 }
 
-func DrawableOverlayQueue(dr *Drawable) bool {
-	if dr == nil || dr.DrawFuncPtr == nil {
+func DrawableFrontQueue(drawable *Drawable, staticDraw bool) bool {
+	if drawable == nil || drawable.DrawFuncPtr == nil {
 		return false
 	}
-	flags := uint32(dr.ObjFlags)
-	return flags&0x1000 == 0 && flags&0x4000 != 0 && flags&0x40 != 0
+	flags := drawable.Flags()
+	return !flags.Has(object.FlagEditVisible) && flags.Has(object.FlagBelow) &&
+		!staticDrawableBehindWalls(drawable, staticDraw)
 }
 
-func DrawableWorldQueue(dr *Drawable) bool {
-	if dr == nil || dr.DrawFuncPtr == nil {
+func DrawableOverlayQueue(drawable *Drawable) bool {
+	if drawable == nil || drawable.DrawFuncPtr == nil {
 		return false
 	}
-	flags := uint32(dr.ObjFlags)
-	class := uint32(dr.ObjClass)
-	return flags&1 == 0 && (class&0x2000 == 0 || flags&0x1000000 != 0) && flags&0x1000 == 0
+	flags := drawable.Flags()
+	return !flags.Has(object.FlagEditVisible) && flags.Has(object.FlagAirborne) && flags.Has(object.FlagNoCollide)
+}
+
+func DrawableWorldQueue(drawable *Drawable) bool {
+	if drawable == nil || drawable.DrawFuncPtr == nil {
+		return false
+	}
+	flags := drawable.Flags()
+	return !flags.HasAny(object.FlagBelow|object.FlagEditVisible) &&
+		(!drawable.Class().Has(object.ClassFire) || flags.Has(object.FlagEnabled))
 }

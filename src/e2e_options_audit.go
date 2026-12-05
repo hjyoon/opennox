@@ -184,7 +184,7 @@ func optionsAuditVideoValue(id uint) bool {
 	case 2015:
 		return noxClient.r.Part.RenderGlow
 	case 2016:
-		return legacy.Get_nox_client_fadeObjects_80836() != 0
+		return legacy.FadeObjects_59ABC4() != 0
 	case 2017:
 		return showTooltips_59ABC8
 	case 2020:

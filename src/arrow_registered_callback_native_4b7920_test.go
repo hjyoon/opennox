@@ -210,9 +210,9 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 	oldConnected := *connected
 	*connected = 0
 	t.Cleanup(func() { *connected = oldConnected })
-	fade := legacy.Get_nox_client_fadeObjects_80836()
-	legacy.Set_nox_client_fadeObjects_80836(0)
-	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(fade) })
+	fade := legacy.FadeObjects_59ABC4()
+	legacy.SetFadeObjects_59ABC4(0)
+	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
 	for n, base := range []uintptr{1313012, 1313268} {
 		table := unsafe.Slice(memmap.PtrUint32(0x5D4594, base), 64)
 		before := slices.Clone(table)

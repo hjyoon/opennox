@@ -44,7 +44,7 @@ func (c *guiAdvOptions) Init(cli *Client) {
 		{ID: 2012, Flag: noxflags.EngineSoftShadowEdge, TextID: "AdVidOpt.wnd:GouradShading"},
 		{ID: 2014, Bool: &guiCon.translucent, TextID: "AdVidOpt.wnd:TranslucentConsole"},
 		{ID: 2015, Bool: &c.cli.r.Part.RenderGlow, TextID: "AdVidOpt.wnd:RenderGlow"},
-		{ID: 2016, CFlag: legacy.Get_nox_client_fadeObjects_80836_ptr(), TextID: "AdVidOpt.wnd:FadeObjects"},
+		{ID: 2016, CFlag: legacy.FadeObjectsPtr_59ABC4(), TextID: "AdVidOpt.wnd:FadeObjects"},
 		{ID: 2017, Bool: &showTooltips_59ABC8, TextID: "AdVidOpt.wnd:ShowTooltips"},
 		{ID: 2020, Bool: &drawFrontWalls_59ABAC, TextID: "AdVidOpt.wnd:DrawFrontWalls"},
 		{ID: 2021, CFlag: legacy.Get_nox_client_translucentFrontWalls_805844_ptr(), TextID: "AdVidOpt.wnd:TranslucentFrontWalls"},

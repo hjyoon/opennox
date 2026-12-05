@@ -192,9 +192,9 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 	oldConnected := *connected
 	*connected = 1
 	t.Cleanup(func() { *connected = oldConnected })
-	fade := legacy.Get_nox_client_fadeObjects_80836()
-	legacy.Set_nox_client_fadeObjects_80836(0)
-	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(fade) })
+	fade := legacy.FadeObjects_59ABC4()
+	legacy.SetFadeObjects_59ABC4(0)
+	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
 	parentType := registeredSummonType4B7D00(t, c, "SummonEffect", "SummonEffectDraw")
 	childType := registeredSummonType4B7D00(t, c, "SummonChild", "StaticDraw")
 	registeredSummonType4B7D00(t, c, "BlueSpark", "BlueSparkDraw")

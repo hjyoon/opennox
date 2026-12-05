@@ -27,17 +27,17 @@ const (
 const DoorDirectionVectorsOffset_5B6E58 = 0x5B6E58 - 0x587000 // PE32 file offset 0x1B6E58.
 
 const (
-	nox_drawable_list_1_cap = 8192
-	nox_drawable_lists_cap  = 512
+	worldDrawableQueueInitialCapacity = 8192 // GAME.EXE 004756B4 bounds the world queue.
+	layerDrawableQueueInitialCapacity = 512  // GAME.EXE 00475577, 004755AA, and 004755DD bound the other queues.
 
 	noxDrawableWallsCap = 256
 )
 
 func (c *Client) InitDrawableLists() {
-	c.DrawableQueue = make([]*Drawable, 0, nox_drawable_list_1_cap)
-	c.PreWallDrawables = make([]*Drawable, 0, nox_drawable_lists_cap)
-	c.PreFloorDrawables = make([]*Drawable, 0, nox_drawable_lists_cap)
-	c.OverlayDrawables = make([]*Drawable, 0, nox_drawable_lists_cap)
+	c.DrawableQueue = make([]*Drawable, 0, worldDrawableQueueInitialCapacity)
+	c.PreWallDrawables = make([]*Drawable, 0, layerDrawableQueueInitialCapacity)
+	c.PreFloorDrawables = make([]*Drawable, 0, layerDrawableQueueInitialCapacity)
+	c.OverlayDrawables = make([]*Drawable, 0, layerDrawableQueueInitialCapacity)
 
 	c.BackWalls = make([]*server.Wall, 0, noxDrawableWallsCap)
 	c.FrontWalls = make([]*server.Wall, 0, noxDrawableWallsCap)
@@ -707,7 +707,7 @@ type Drawable struct {
 	ObjFlags                     object.Flags      // PE32 +0x078. Hover checks the dead flag at 00477086.
 	Buffs                        uint32            // PE32 +0x07C. Drawable enchantment bitset.
 	NetCode32                    uint32            // PE32 +0x080. Player network code used for the observer check at 004770F7.
-	SightEdgeVisible             uint32            // PE32 offset 0x084.
+	OnVisibleSightBoundary       uint32            // PE32 +0x084. Cleared by 0049727B, set for visible spans by 00496943 and read by 0049853A.
 	LightFlags                   uint32            // PE32 +0x088. RGB color source copied from type +0x0F by 0044D171.
 	LightIntensity               float32           // PE32 +0x08C. Binary32 intensity stored by 00484D70.
 	LightRadius                  uint32            // PE32 +0x90. Signed world-pixel radius written by 00484CE0.
@@ -778,9 +778,9 @@ type Drawable struct {
 	PredictionVelocityXBits      uint32         // PE32 +0x1D4. Float32 bits stored by 0048F18E and read by 004CA540.
 	PredictionVelocityYBits      uint32         // PE32 +0x1D8. Float32 bits stored by 0048F1A6 and read by 004CA540.
 	PredictionDampingBits        uint32         // PE32 +0x1DC. Float32 bits stored by 0048F1C0 and read by 004CA540.
-	FadingOut                    uint32         // PE32 offset 0x1E0.
-	WasVisible                   uint32         // PE32 offset 0x1E4.
-	HiddenByServer               uint32         // PE32 offset 0x1E8.
+	FadingFromSight              uint32         // PE32 +0x1E0. 0047566E starts fading, 004C4AD8 selects fade alpha, and 004756A3 clears it on expiry.
+	PreviouslyVisible            uint32         // PE32 +0x1E4. Set when in sight at 00475648 and checked before fading at 0047565E.
+	HiddenByServer               uint32         // PE32 +0x1E8. Set by MSG_IN_SHADOWS at 0048F897, cleared on refresh at 0048EA5F.
 	AmbientLoopSoundID           uint32         // PE32 +0x1EC. Copied from the thing by 0044D165 and read by 0045A9BC.
 	ParticleEffectHandle         unsafe.Pointer // PE32 +0x1F0 holds the Go particle backlink. GAME.EXE used +0x1F0 for the ambient event pointer and +0x1B0 for the particle backlink.
 	LegacyAmbientEventSerial     uint32         // PE32 +0x1F4. GAME.EXE 00452EA4 copies the ambient event serial.

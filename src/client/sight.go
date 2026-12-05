@@ -125,12 +125,12 @@ func (c *Client) drawSoftSightEdge_498B50(edgeColor color.Color, edgeStart, edge
 
 func (c *Client) collectDrawableOccluders_497260(vp *noxrender.Viewport) {
 	for dr := c.Objs.FirstSightOccluder_45A030(); dr != nil; dr = dr.NextSightOccluder {
-		dr.SightEdgeVisible = 0
+		dr.OnVisibleSightBoundary = 0
 		if dr.HasEnchant(server.ENCHANT_INVISIBLE) {
 			continue
 		}
 		pos := types.Point2f(dr.Pos())
-		if int8(byte(dr.Class())) >= 0 {
+		if !dr.Class().Has(object.ClassDoor) {
 			switch dr.Shape.Kind {
 			case server.ShapeKindCircle:
 				if (pos.X-dr.Shape.Circle.R) < float32(vp.World.Min.X+vp.Size.X) && (pos.X+dr.Shape.Circle.R) > float32(vp.World.Min.X) {
@@ -546,8 +546,7 @@ func (c *clientSight) emitSightPolygon_496150(vp *noxrender.Viewport, walls Wall
 				wl.SightSegments |= ss.WallSegmentMask
 			case sightKindDrDoor, sightKindDrCircle,
 				sightKindDrBox1, sightKindDrBox2, sightKindDrBox3, sightKindDrBox4, sightKindDrBox5, sightKindDrBox6:
-				dr := ss.Drawable
-				dr.SightEdgeVisible = 1
+				ss.Drawable.OnVisibleSightBoundary = 1
 			}
 			screenStart := vp.ToScreenPos(startPoint.Point())
 			screenEnd := vp.ToScreenPos(endPoint.Point())
@@ -665,11 +664,11 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 		return false
 	}
 	var pos image.Point
-	if int8(byte(dr.Class())) >= 0 {
+	if !dr.Class().Has(object.ClassDoor) {
 		pos = dr.PosVec
 	} else {
 		if (dr.SubClass() & 4) == 0 {
-			return dr.SightEdgeVisible != 0
+			return dr.OnVisibleSightBoundary != 0
 		}
 		ind := int32(dr.AngleOrIdleState)
 		pos = dr.PosVec.Add(image.Point{
@@ -678,7 +677,7 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 		})
 	}
 	if dr.Flags().Has(object.FlagShadow) {
-		return dr.SightEdgeVisible != 0
+		return dr.OnVisibleSightBoundary != 0
 	}
 	viewportOrigin := vp.World.Min.Sub(vp.Screen.Min)
 	boundsOrigin := viewportOrigin

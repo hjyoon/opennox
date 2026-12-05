@@ -251,7 +251,7 @@ func parseLegacyConfigSettings_431890(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacy.Set_nox_client_fadeObjects_80836(bool2int(v != 0))
+			legacy.SetFadeObjects_59ABC4(bool2int(v != 0))
 		case "TrackData":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -728,7 +728,7 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("TranslucentConsole", strconv.Itoa(bool2int(guiCon.translucent)))
 	sect.Set("RenderGlow", strconv.Itoa(bool2int(noxClient.r.Part.RenderGlow)))
 	sect.Set("RenderGUI", strconv.Itoa(bool2int(renderGUIEnabled_59ABBC)))
-	sect.Set("FadeObjects", strconv.Itoa(int(legacy.Get_nox_client_fadeObjects_80836())))
+	sect.Set("FadeObjects", strconv.Itoa(int(legacy.FadeObjects_59ABC4())))
 	sect.Set("RenderBubbles", strconv.Itoa(int(legacy.Get_nox_client_renderBubbles_80844())))
 	sect.Set("TrackData", strconv.Itoa(int(getCampaignProgressFlags_578DF0())))
 	sect.Set("SysopPassword", legacy.SysopPassword_40A630())

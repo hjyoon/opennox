@@ -46,7 +46,7 @@ type legacyAddressableWordState struct {
 	briefingScrollYBits_69F4C0              uint32 // GAME.EXE 0044E700 stores the current briefing text Y as float bits.
 	questWinStatLabelWidth_69F970           uint32 // GAME.EXE 0045093C caps the score label width at 85 pixels.
 	questStageEndSoundPending_69F974        uint32 // GAME.EXE 00450A05 requests the sound played at 0044E823.
-	nox_client_fadeObjects_80836            uint32
+	fadeObjects_59ABC4                      uint32 // PE32 file offset 0x19ABC4. GAME.EXE 0047560F reads FadeObjects.
 	nox_client_highResFloors_154952         uint32
 	nox_client_highResFrontWalls_80820      uint32
 	nox_client_translucentFrontWalls_805844 uint32
@@ -62,7 +62,7 @@ var legacyAddressableWords = func() *legacyAddressableWordState {
 		questWinContinueVisible_5A504C:     0x1,
 		collisionPushScaleBits_5CE688:      0x42200000,
 		collisionSpringBits_5CE68C:         0x42c80000,
-		nox_client_fadeObjects_80836:       1,
+		fadeObjects_59ABC4:                 1,
 		nox_client_highResFloors_154952:    1,
 		nox_client_highResFrontWalls_80820: 0x1,
 		nox_wol_servers_sorting_166704:     0x6,

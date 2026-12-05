@@ -213,9 +213,9 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 	connected := memmap.PtrUint32(0x5D4594, 815764)
 	oldConnected := *connected
 	t.Cleanup(func() { *connected = oldConnected })
-	fade := legacy.Get_nox_client_fadeObjects_80836()
-	legacy.Set_nox_client_fadeObjects_80836(0)
-	t.Cleanup(func() { legacy.Set_nox_client_fadeObjects_80836(fade) })
+	fade := legacy.FadeObjects_59ABC4()
+	legacy.SetFadeObjects_59ABC4(0)
+	t.Cleanup(func() { legacy.SetFadeObjects_59ABC4(fade) })
 	registeredShieldTypes4B8020(t, c, style == "animation-end")
 	beforeTypes, beforeData, beforeImages := make(map[*client.ObjectType][]byte), make(map[*client.ObjectType][]byte), make(map[*client.ObjectType][]noxrender.ImageHandle)
 	c.Things.Each(func(typ *client.ObjectType) {

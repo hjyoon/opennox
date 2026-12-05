@@ -23,7 +23,7 @@ type fireballDrawableHooks4CCEA0 struct {
 // legacy helper indexed the native-width drawable as uint32_t[], so PosVec and
 // every field after the first widened pointer were read from the wrong bytes.
 func updateFireballDrawable4CCE70(ball *client.Drawable, power int, hooks fireballDrawableHooks4CCEA0) int {
-	if ball.FadingOut != 0 || hooks.paused() {
+	if ball.FadingFromSight != 0 || hooks.paused() {
 		return 1
 	}
 	sparkType := hooks.typeID("Spark")

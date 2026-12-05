@@ -90,8 +90,8 @@ func (c *Client) NewDrawableForThing_45A240(typeID int) *client.Drawable {
 	dr.AnimationStartFrame = c.srv.Frame()
 	dr.LastVisibleDrawFrame = c.srv.Frame()
 	c.Objs.Count++
-	dr.FadingOut = 0
-	dr.WasVisible = 0
+	dr.FadingFromSight = 0
+	dr.PreviouslyVisible = 0
 	return dr
 }
 
@@ -137,8 +137,8 @@ func (c *Client) LoadAndLinkDrawable_45A360(typeID int, pos image.Point) *client
 	}
 	dr.ObjFlags |= object.FlagEnabled
 	dr.SetActive()
-	dr.FadingOut = 0
-	dr.WasVisible = 0
+	dr.FadingFromSight = 0
+	dr.PreviouslyVisible = 0
 	maybeAttachSpriteTrail_45A480(dr)
 	return dr
 }
@@ -148,12 +148,8 @@ func (c *Client) DestroyDrawable(code uint16) {
 	if dr == nil {
 		return
 	}
-	if dr.DrawFuncPtr == legacy.Get_nox_thing_animate_draw() {
-		if dd := dr.DrawData; dd != nil {
-			if animateDrawKindNative48EA70(dd) == 1 {
-				return
-			}
-		}
+	if hasSelfRemovingAnimation48EA70(dr, legacy.Get_nox_thing_animate_draw(), animateDrawKindNative48EA70) {
+		return
 	}
 	if !nox_xxx_netTestHighBit_578B70(code) {
 		c.DeleteDrawable_45A4E0(dr)

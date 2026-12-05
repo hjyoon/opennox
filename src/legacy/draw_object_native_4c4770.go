@@ -85,18 +85,19 @@ func drawObjectSetTint(color int32) {
 
 func applySpriteFade_4C4770(vp *noxrender.Viewport, drawable *client.Drawable) {
 	ghost := drawable.ThingTypeIndex() == uint32(legacyWords.drawGhostType_716FC4)
-	if drawable.FadingOut != 0 {
-		alpha := 1 - float64(gameFrame()-drawable.LastVisibleDrawFrame)/float64(int32(gameFPS()))
-		if alpha < 0 {
-			alpha = 0.001
+	if drawable.FadingFromSight != 0 {
+		// GAME.EXE 004C4AD8 selects this path, using the time since the last visible draw.
+		remainingFade := 1 - float64(gameFrame()-drawable.LastVisibleDrawFrame)/float64(int32(gameFPS()))
+		if remainingFade < 0 {
+			remainingFade = 0.001
 		}
-		fade := byte(alpha * 255)
+		alpha := byte(remainingFade * 255)
 		if ghost {
-			fade = min(fade, ghostVisibility4C4EC0(vp, drawable))
+			alpha = min(alpha, ghostVisibility4C4EC0(vp, drawable))
 		} else if drawable.Flags().Has(object.FlagTranslucent) {
-			fade >>= 1
+			alpha >>= 1
 		}
-		drawObjectSetAlpha(fade)
+		drawObjectSetAlpha(alpha)
 	} else if ghost {
 		drawObjectSetAlpha(ghostVisibility4C4EC0(vp, drawable))
 	} else if drawable.Flags().Has(object.FlagTranslucent) {

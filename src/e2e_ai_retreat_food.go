@@ -178,7 +178,7 @@ func (f *e2eAIRetreatFoodFixture) tick() {
 		}
 		// GAME.EXE 00544500 keeps MOVE_TO above PICKUP while its tracked
 		// field still identifies live food, even after movement arrives.
-		if delta := f.unit.PosVec.Sub(f.foodPos); delta.Len() < 8 && byte(update.DetailedPathStatus) == 0 {
+		if delta := f.unit.PosVec.Sub(f.foodPos); delta.Len() < 8 && update.DetailedPathResult() == server.DetailedPathComplete {
 			if f.arrivalFrame == 0 {
 				f.arrivalFrame, f.arrivalHP = frame, f.unit.HealthData.Cur
 			}

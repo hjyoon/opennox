@@ -43,7 +43,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	} else {
 		bestDistanceSquared = 999999
 	}
-	s.AI.Paths.PathStatus = 0
+	s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathComplete
 	s.AI.Paths.VisitGeneration_81AE84++
 	s.AI.Paths.MaybeIndexObjects()
 	startCell := s.aiPathGridCell50BA00(origin)
@@ -57,8 +57,8 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	targetX := targetCell.X
 	targetY := targetCell.Y
 	if !s.AI.Paths.Valid() {
-		s.AI.Paths.ResetPoints()
-		s.AI.Paths.PathStatus = 2
+		s.AI.Paths.ResetWorkingPath()
+		s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathFallback
 		return
 	}
 	s.AI.Paths.ResetVisitNodes()
@@ -94,7 +94,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 					bestDistanceSquared = distanceSquared
 				}
 				if startCellBlocked == 0 && !startCellRejected && currentX == targetX && currentY == targetY {
-					s.AI.Paths.PathStatus = 0
+					s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathComplete
 					s.AI.Paths.ReconstructPath_50C320(creature, currentNode, targetPosition)
 					return
 				}
@@ -230,7 +230,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 					if noxflags.HasEngine(noxflags.EngineShowAI) {
 						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), movingObject, movingObject.NetCode)
 					}
-					s.AI.Paths.PathStatus = 1
+					s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathRetry
 					s.AI.Paths.ReconstructPath_50C320(movingObject, bestNode, nil)
 					return
 				}
@@ -247,7 +247,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 					if noxflags.HasEngine(noxflags.EngineShowAI) {
 						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), creature, creature.NetCode)
 					}
-					s.AI.Paths.PathStatus = 1
+					s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathRetry
 					s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 					return
 				}
@@ -315,7 +315,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 			if noxflags.HasEngine(noxflags.EngineShowAI) {
 				ai.Log.Printf("%d: %s(#%d), buildPath: Reached search depth limit\n", s.Frame(), creature, creature.NetCode)
 			}
-			s.AI.Paths.PathStatus = 2
+			s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathFallback
 			s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 			return
 		}
@@ -324,7 +324,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
 		ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search space\n", s.Frame(), creature, creature.NetCode)
 	}
-	s.AI.Paths.PathStatus = 2
+	s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathFallback
 	s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 }
 
@@ -578,26 +578,28 @@ func aiPathTileProbe50C830(x, y int32, tileAt func(types.Pointf) int) int32 {
 func (s *Server) buildPathToPoint_50B9A0(path []types.Pointf, creature *server.Object, destination *types.Pointf) int {
 	creature.UpdateDataMonster().PathTraversalCount = 0
 	s.searchCreaturePath_50BA00(false, creature, &creature.PosVec, destination, nil, 0)
-	return s.AI.Paths.MaybeAppendWorkPath(path)
+	return s.AI.Paths.CopyDetailedSearchPath(path)
 }
 
 func (s *Server) BuildRetreatPath_50CA00(path []types.Pointf, creature *server.Object, avoidPoint *types.Pointf) int {
 	creature.UpdateDataMonster().PathTraversalCount = 0
 	s.searchCreaturePath_50BA00(true, creature, &creature.PosVec, avoidPoint, s.AI.Paths.HasNoEnemiesAround, 6)
-	return s.AI.Paths.MaybeAppendWorkPath(path)
+	return s.AI.Paths.CopyDetailedSearchPath(path)
 }
 
+// SetDetailedCreaturePath_50D220 resets the cursor and defers another build
+// until ten frames have elapsed since the last detailed search.
 func (s *Server) SetDetailedCreaturePath_50D220(creature *server.Object, destination *types.Pointf) {
-	ud := creature.UpdateDataMonster()
-	ud.DetailedPathIndex = 0
-	if (s.Frame() - ud.DetailedPathFrame) >= 10 {
-		ud.DetailedPathTarget = *destination
-		ud.DetailedPathCount = uint32(s.buildPathToPoint_50B9A0(ud.Path[:], creature, destination))
-		*(*uint8)(unsafe.Add(unsafe.Pointer(ud), 284)) = uint8(int8(s.AI.Paths.PathFindStatus()))
-		ud.DetailedPathFrame = s.Frame()
+	update := creature.UpdateDataMonster()
+	update.DetailedPathIndex = 0
+	if s.Frame()-update.DetailedPathFrame >= 10 {
+		update.DetailedPathTarget = *destination
+		update.DetailedPathCount = uint32(s.buildPathToPoint_50B9A0(update.DetailedPathPoints[:], creature, destination))
+		update.SetDetailedPathResult(uint8(s.AI.Paths.ReadDetailedSearchResult_50CAF0()))
+		update.DetailedPathFrame = s.Frame()
 	} else {
-		ud.DetailedPathCount = 0
-		*(*uint8)(unsafe.Add(unsafe.Pointer(ud), 284)) = 1
+		update.DetailedPathCount = 0
+		update.SetDetailedPathResult(server.DetailedPathRetry)
 	}
 }
 

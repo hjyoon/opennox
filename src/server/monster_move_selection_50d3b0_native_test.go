@@ -112,7 +112,7 @@ func TestMonsterMoveSelection50D3B0NativeOriginalBranches(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			unit.PosVec = tc.pos
 			update.DetailedPathCount, update.DetailedPathIndex = uint32(len(tc.path)), uint32(tc.start)
-			copy(update.Path[:], tc.path)
+			copy(update.DetailedPathPoints[:], tc.path)
 			clear := make([]bool, len(tc.path))
 			for i := range clear {
 				clear[i] = tc.blocked&(1<<i) == 0
@@ -120,7 +120,7 @@ func TestMonsterMoveSelection50D3B0NativeOriginalBranches(t *testing.T) {
 			selected, complete := monsterMoveSelectionReference50D3B0(tc.pos, tc.path, tc.start, clear)
 			beforeUnit, beforeUpdate := *unit, *update
 			calls := 0
-			got := monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+			got := followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				i := tc.start + calls
 				calls++
 				if from != tc.pos || to != tc.path[i] || flags != 132 || memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 {
@@ -171,10 +171,10 @@ func TestMonsterMoveSelection50D3B0NativeTraceReloads(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			update.DetailedPathCount = tc.count
-			copy(update.Path[:], tc.points[:])
+			copy(update.DetailedPathPoints[:], tc.points[:])
 			beforeUnit, beforeUpdate := *unit, *update
 			calls := 0
-			got := monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+			got := followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				if calls >= tc.wantCalls {
 					t.Fatal("trace did not reload live path count")
 				}
@@ -212,22 +212,22 @@ func TestMonsterMoveSelection50D3B0NativeCachedOriginAndUpdate(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			replacement, freeReplacement := alloc.NewHigh(MonsterUpdateData{})
 			t.Cleanup(freeReplacement)
-			*replacement = MonsterUpdateData{DetailedPathCount: 1, DetailedPathIndex: 7, DetailedPathFrame: 999, Path: [32]types.Pointf{{X: -1000, Y: 999}}}
+			*replacement = MonsterUpdateData{DetailedPathCount: 1, DetailedPathIndex: 7, DetailedPathFrame: 999, DetailedPathPoints: [32]types.Pointf{{X: -1000, Y: 999}}}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(replacement)) <= math.MaxUint32 {
 				t.Fatal("replacement update below 4 GiB")
 			}
 			update.DetailedPathCount = 2
-			update.Path[0], update.Path[1] = types.Ptf(100, 0), types.Ptf(120, 0)
+			update.DetailedPathPoints[0], update.DetailedPathPoints[1] = types.Ptf(100, 0), types.Ptf(120, 0)
 			beforeUnit, beforeUpdate, beforeReplacement := *unit, *update, *replacement
 			calls := 0
-			if monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+			if followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				if from != (types.Pointf{}) || to != types.Ptf(100+float32(20*calls), 0) || flags != 132 {
 					t.Fatal("trace did not preserve entry origin or point snapshot")
 				}
 				calls++
 				if calls == 1 {
 					unit.PosVec = types.Ptf(90, 0)
-					update.Path[0] = types.Ptf(200, 0)
+					update.DetailedPathPoints[0] = types.Ptf(200, 0)
 					if replaceUpdate {
 						unit.UpdateData = unsafe.Pointer(replacement)
 					}
@@ -245,7 +245,7 @@ func TestMonsterMoveSelection50D3B0NativeCachedOriginAndUpdate(t *testing.T) {
 			if replaceUpdate {
 				beforeUnit.UpdateData = unsafe.Pointer(replacement)
 			}
-			beforeUpdate.Path[0] = types.Ptf(200, 0)
+			beforeUpdate.DetailedPathPoints[0] = types.Ptf(200, 0)
 			if calls != 2 || update.DetailedPathIndex != 0 || memmap.Uint32(0x5D4594, 2386204) != 0 ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) ||
@@ -261,10 +261,10 @@ func TestMonsterMoveSelection50D3B0NativeUnorderedCompletion(t *testing.T) {
 		t.Run(fmt.Sprintf("word-%08x", word), func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			update.DetailedPathCount, update.DetailedPathIndex = 2, 1
-			update.Path[1] = types.Ptf(math.Float32frombits(word), 20)
+			update.DetailedPathPoints[1] = types.Ptf(math.Float32frombits(word), 20)
 			beforeUnit, beforeUpdate := *unit, *update
 			calls := 0
-			if !monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+			if !followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				calls++
 				return from == (types.Pointf{}) && math.Float32bits(to.X) == word && to.Y == 20 && flags == 132
 			}) {
@@ -301,10 +301,10 @@ func TestMonsterMoveSelection50D3B0NativeEntryGuards(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
 			update.DetailedPathCount, update.DetailedPathIndex = tc.count, tc.start
-			update.Path[31] = types.Ptf(20, 0)
+			update.DetailedPathPoints[31] = types.Ptf(20, 0)
 			beforeUnit, beforeUpdate := *unit, *update
 			calls := 0
-			if monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+			if followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				calls++
 				if calls > tc.wantCalls || from != (types.Pointf{}) || to != types.Ptf(20, 0) || flags != 132 {
 					t.Fatal("invalid path index or signed count reached ray trace")
@@ -352,26 +352,26 @@ func TestMonsterMoveSelection50D3B0NativeIndependentFiniteMatrix(t *testing.T) {
 				*update = MonsterUpdateData{DetailedPathCount: uint32(count), DetailedPathIndex: uint32(sample % count), DetailedPathFrame: 333, DetailedPathStatus: 444, StatusFlags: object.MonStatusFrustrated}
 				clear := make([]bool, count)
 				for i := 0; i < count; i++ {
-					update.Path[i] = types.Pointf{X: next(), Y: next()}
+					update.DetailedPathPoints[i] = types.Pointf{X: next(), Y: next()}
 					clear[i] = word&7 != 0
 					if domain == "eight-boundary" {
 						unit.PosVec = types.Pointf{}
-						update.Path[i] = types.Pointf{X: math.Float32frombits(0x33c00000 + word%11), Y: math.Float32frombits(0x41000000 + word%3 - 1)}
+						update.DetailedPathPoints[i] = types.Pointf{X: math.Float32frombits(0x33c00000 + word%11), Y: math.Float32frombits(0x41000000 + word%3 - 1)}
 					}
 					if domain == "best-distance-spill" {
 						unit.PosVec = types.Pointf{}
-						update.Path[i] = types.Pointf{X: 10, Y: math.Float32frombits(0x3a800000 + word%0x900000)}
+						update.DetailedPathPoints[i] = types.Pointf{X: 10, Y: math.Float32frombits(0x3a800000 + word%0x900000)}
 					}
 				}
 				start := int(update.DetailedPathIndex)
-				selected, complete := monsterMoveSelectionReference50D3B0(unit.PosVec, update.Path[:count], start, clear)
+				selected, complete := monsterMoveSelectionReference50D3B0(unit.PosVec, update.DetailedPathPoints[:count], start, clear)
 				beforeUnit, beforeUpdate := *unit, *update
 				*memmap.PtrUint32(0x5D4594, 2386204) = 0xfedcba98
 				calls := 0
-				got := monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+				got := followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 					i := start + calls
 					calls++
-					if i >= count || from != unit.PosVec || to != update.Path[i] || flags != 132 || memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 {
+					if i >= count || from != unit.PosVec || to != update.DetailedPathPoints[i] || flags != 132 || memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 {
 						t.Fatal("finite matrix trace arguments or debug prefix changed")
 					}
 					return clear[i]

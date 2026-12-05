@@ -65,8 +65,8 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 					}
 					update.DetailedPathStatus = 0x12340000 | outcome.status
 					update.Waypoints[0], update.Waypoints[1] = first, second
-					update.Path[1] = types.Ptf(math.Float32frombits(0xdeadbeef), math.Float32frombits(0xbaadf00d))
-					update.Path[2] = types.Ptf(123, -456)
+					update.DetailedPathPoints[1] = types.Ptf(math.Float32frombits(0xdeadbeef), math.Float32frombits(0xbaadf00d))
+					update.DetailedPathPoints[2] = types.Ptf(123, -456)
 					update.AIStack[7].Args = [4]uintptr{0x11223344, 0x55667788, 0x99aabbcc, 0xddeeff00}
 					beforeUnit := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 					beforeFirst := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(first), unsafe.Sizeof(*first))
@@ -86,12 +86,12 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 						}
 						wantUpdate.DetailedPathCount = 1
 						if outcome.status == 0 {
-							wantUpdate.Path[1] = wantPoint.PosVec
+							wantUpdate.DetailedPathPoints[1] = wantPoint.PosVec
 						}
 						wantComplete = outcome.move && outcome.status == 2
 					}
 					var calls []string
-					complete := monsterAdvanceWaypointPath50D2E0(unit, monsterMovePathHooks50D5A0{
+					complete := advanceMonsterWaypointRoute_50D2E0(unit, monsterMovementHooks50D5A0{
 						setDetailedPath: func(got *Object, pos *types.Pointf) {
 							calls = append(calls, "detail")
 							if got != unit || pos != &wantPoint.PosVec || update.WaypointIndex != wantUpdate.WaypointIndex {
@@ -99,7 +99,7 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 							}
 							update.DetailedPathCount = 1
 						},
-						actuallyMove: func(got *Object) bool {
+						followDetailedPath: func(got *Object) bool {
 							calls = append(calls, "move")
 							if got != unit {
 								t.Fatal("movement lost full unit pointer")

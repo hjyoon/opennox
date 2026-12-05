@@ -83,16 +83,16 @@ func TestAIPathExplicitHighStorageIsolation(t *testing.T) {
 		t.Fatal("path owners did not allocate distinct visit nodes")
 	}
 	requireExplicitHighServerPointer(t, unsafe.Pointer(b))
-	requireExplicitHighServerPointer(t, unsafe.Pointer(unsafe.SliceData(high.points)))
+	requireExplicitHighServerPointer(t, unsafe.Pointer(unsafe.SliceData(high.workingPathPoints_81AE94)))
 	a.CellX, b.CellX = 11, 23
 	high.allocVisit.FreeObjectFirst(b)
 	reused := high.NewVisitNode()
 	if reused != b || reused.CellX != 0 || a.CellX != 11 {
 		t.Fatal("path record reuse failed or modified another owner")
 	}
-	high.points[1023].X, ordinary.points[1023].X = 31, 47
+	high.workingPathPoints_81AE94[1023].X, ordinary.workingPathPoints_81AE94[1023].X = 31, 47
 	high.Free()
-	if high.Valid() || high.points != nil || !ordinary.Valid() || ordinary.points[1023].X != 47 {
+	if high.Valid() || high.workingPathPoints_81AE94 != nil || !ordinary.Valid() || ordinary.workingPathPoints_81AE94[1023].X != 47 {
 		t.Fatal("path storage release crossed owner boundaries")
 	}
 }

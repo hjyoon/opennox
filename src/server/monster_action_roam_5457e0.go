@@ -12,18 +12,18 @@ import (
 )
 
 type monsterActionRoamHooks5457E0 struct {
-	frame            func() uint32
-	tickRate         func() uint32
-	random           func(int, int) int
-	noticeThreat     func() int
-	interestingSound func() int
-	nearestWaypoint  func(types.Pointf, byte) *Waypoint
-	fallbackWaypoint func(*Object, *types.Pointf) *Waypoint
-	setDetailedPath  func(*Object, *types.Pointf)
-	actuallyMove     func(*Object) bool
-	moveAudio        func(*Object)
-	push             func(ai.ActionType, ...any) *AIStackItem
-	pop              func() int
+	frame              func() uint32
+	tickRate           func() uint32
+	random             func(int, int) int
+	noticeThreat       func() int
+	interestingSound   func() int
+	nearestWaypoint    func(types.Pointf, byte) *Waypoint
+	fallbackWaypoint   func(*Object, *types.Pointf) *Waypoint
+	setDetailedPath    func(*Object, *types.Pointf)
+	followDetailedPath func(*Object) bool
+	moveAudio          func(*Object)
+	push               func(ai.ActionType, ...any) *AIStackItem
+	pop                func() int
 }
 
 func monsterWaypointValid547EE0(waypoint *Waypoint, mask byte) bool {
@@ -148,7 +148,7 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 	if update.DetailedPathCount == 0 {
 		hooks.setDetailedPath(unit, &waypoint.PosVec)
 	}
-	if byte(update.DetailedPathStatus) == 2 {
+	if update.DetailedPathResult() == DetailedPathFallback {
 		previous := monsterRoamPreviousWaypoint545B60(update, mask)
 		if previous == nil {
 			hooks.pop()
@@ -158,38 +158,39 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 			return
 		}
 	}
-	if hooks.actuallyMove(unit) {
+	if hooks.followDetailedPath(unit) {
 		update.DetailedPathCount = 0
 	}
 	hooks.moveAudio(unit)
 }
 
-func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, types.Pointf, MapTraceFlags) bool) bool {
+// followMonsterDetailedPath_50D3B0 chooses a visible path point, faces its
+// segment, and applies movement force. It returns true on reaching the last point.
+func followMonsterDetailedPath_50D3B0(unit *Object, trace func(types.Pointf, types.Pointf, MapTraceFlags) bool) bool {
 	update := unit.UpdateDataMonster()
 	if update.DetailedPathCount == 0 {
 		return false
 	}
 	// 0050D3CC caches the trace origin, but 0050D42A reads the live unit
 	// position after each callback. Retain the entry update-data pointer too.
-	origin := unit.PosVec
+	traceOrigin := unit.PosVec
 	pathCount := int(int32(update.DetailedPathCount))
-	if pathCount > len(update.Path) {
-		pathCount = len(update.Path)
+	if pathCount > len(update.DetailedPathPoints) {
+		pathCount = len(update.DetailedPathPoints)
 	}
-	start := int(int32(update.DetailedPathIndex))
-	if start >= pathCount || start < 0 {
+	firstPointIndex := int(int32(update.DetailedPathIndex))
+	if firstPointIndex >= pathCount || firstPointIndex < 0 {
 		update.DetailedPathCount = 0
 		return false
 	}
 
-	selected := -1
-	closePoint := -1
-	bestDistance := float32(10000000.0)
-	// The original signed loop reloads Field2 after every ray trace, including
-	// rejected rays. Preserve the native array bound for malformed counts.
-	for i := start; i < len(update.Path) && i < int(int32(update.DetailedPathCount)); i++ {
-		point := update.Path[i]
-		if !trace(origin, point, MapTraceIgnoreWindows|MapTraceIgnoreTouchActivatedSecrets) {
+	selectedPointIndex := -1
+	lastNearbyPointIndex := -1
+	bestDistanceSquared := float32(10000000.0)
+	// 0050D48E reloads the signed point count after every ray trace.
+	for pointIndex := firstPointIndex; pointIndex < len(update.DetailedPathPoints) && pointIndex < int(int32(update.DetailedPathCount)); pointIndex++ {
+		point := update.DetailedPathPoints[pointIndex]
+		if !trace(traceOrigin, point, MapTraceIgnoreWindows|MapTraceIgnoreTouchActivatedSecrets) {
 			continue
 		}
 		// 0050D42A..0050D480 retains precision-53 / ToZero differences,
@@ -198,35 +199,35 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 		dy := monsterMoveToRunAddChop53_544434(float64(point.Y), -float64(unit.PosVec.Y))
 		ySquare := monsterMoveToRunSquareChop53_544434(dy)
 		xSquare := monsterMoveToRunSquareChop53_544434(dx)
-		distance := monsterMoveToRunAddChop53_544434(ySquare, xSquare)
-		if distance > 64.0 {
-			if selected < 0 || float64(bestDistance) > distance {
-				bestDistance = float32(monsterMoveToRunSpill544440(distance))
-				selected = i
+		distanceSquared := monsterMoveToRunAddChop53_544434(ySquare, xSquare)
+		if distanceSquared > 64.0 {
+			if selectedPointIndex < 0 || float64(bestDistanceSquared) > distanceSquared {
+				bestDistanceSquared = float32(monsterMoveToRunSpill544440(distanceSquared))
+				selectedPointIndex = pointIndex
 			}
 			continue
 		}
-		if i == int(int32(update.DetailedPathCount))-1 {
+		if pointIndex == int(int32(update.DetailedPathCount))-1 {
 			update.DetailedPathCount = 0
 			return true
 		}
-		closePoint = i
+		lastNearbyPointIndex = pointIndex
 	}
-	if selected < 0 {
-		if closePoint < 0 {
+	if selectedPointIndex < 0 {
+		if lastNearbyPointIndex < 0 {
 			update.DetailedPathCount = 0
 			return false
 		}
-		selected = closePoint
+		selectedPointIndex = lastNearbyPointIndex
 	}
 
 	// 0050D4DA publishes the scalar debug cursor before the cached path cursor.
-	*memmap.PtrUint32(0x5D4594, 2386204) = uint32(selected)
-	update.DetailedPathIndex = uint32(selected)
+	*memmap.PtrUint32(0x5D4594, selectedDetailedPathPointOffset_81AEB0) = uint32(selectedPointIndex)
+	update.DetailedPathIndex = uint32(selectedPointIndex)
 	// 0050D4EF spills X, but 0050D4FA retains Y after also spilling it.
 	// The length uses retained-Y * spilled-Y, not two spilled squares.
-	dx := monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(float64(update.Path[selected].X), -float64(unit.PosVec.X)))
-	dyRetained := monsterMoveToRunAddChop53_544434(float64(update.Path[selected].Y), -float64(unit.PosVec.Y))
+	dx := monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(float64(update.DetailedPathPoints[selectedPointIndex].X), -float64(unit.PosVec.X)))
+	dyRetained := monsterMoveToRunAddChop53_544434(float64(update.DetailedPathPoints[selectedPointIndex].Y), -float64(unit.PosVec.Y))
 	dy := monsterMoveToRunSpill544440(dyRetained)
 	ySquare := monsterMoveForceMulChop53_50D4FE(dyRetained, dy)
 	xSquare := monsterMoveToRunSquareChop53_544434(dx)
@@ -234,9 +235,9 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 	root := monsterMoveForceSqrtChop53_50D50C(square)
 	distance := monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(root, monsterMoveDistanceBias50D3B0))
 	// Slot zero deliberately uses slot one even for a one-point path.
-	from, to := update.Path[0], update.Path[1]
-	if selected > 0 {
-		from, to = update.Path[selected-1], update.Path[selected]
+	from, to := update.DetailedPathPoints[0], update.DetailedPathPoints[1]
+	if selectedPointIndex > 0 {
+		from, to = update.DetailedPathPoints[selectedPointIndex-1], update.DetailedPathPoints[selectedPointIndex]
 	}
 	segment := types.Ptf(
 		float32(monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(float64(to.X), -float64(from.X)))),
@@ -249,11 +250,11 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 	angle = monsterMoveToRunAddChop53_544434(angle, float64(math.Float32frombits(boomDirectionTauBits509ED0)))
 	angle = monsterMoveForceMulChop53_50D4FE(angle, float64(math.Float32frombits(boomDirectionScaleBits509ED0)))
 	angle = monsterMoveToRunAddChop53_544434(angle, float64(math.Float32frombits(boomDirectionHalfBits509ED0)))
-	value := monsterMoveToRunSpill544440(angle)
+	directionInput := monsterMoveToRunSpill544440(angle)
 	direction := Dir16(0)
-	if value >= -2147483648.0 && value < 2147483648.0 {
+	if directionInput >= -2147483648.0 && directionInput < 2147483648.0 {
 		// The original modulo-256 suffix also maps integer-indefinite to 0.
-		direction = Dir16(uint8(int32(value)))
+		direction = Dir16(uint8(int32(directionInput)))
 	}
 	unit.Direction1 = direction
 	unit.Direction2 = direction
@@ -280,8 +281,8 @@ func (s *Server) MonsterActionRoam5457E0(unit *Object, interestingSound func(*Ob
 		},
 		fallbackWaypoint: fallbackWaypoint,
 		setDetailedPath:  setDetailedPath,
-		actuallyMove: func(unit *Object) bool {
-			return monsterCreatureActuallyMove50D3B0(unit, s.MapTraceRay)
+		followDetailedPath: func(unit *Object) bool {
+			return followMonsterDetailedPath_50D3B0(unit, s.MapTraceRay)
 		},
 		moveAudio: s.monsterMoveAudio534030,
 		push:      unit.MonsterPushAction,

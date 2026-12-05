@@ -117,17 +117,17 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 			update.DetailedPathCount, update.DetailedPathIndex = 7, tc.start
 			update.StatusFlags, update.MonsterDef = 0x10000, def
 			for i, bits := range pathBits {
-				update.Path[i] = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
+				update.DetailedPathPoints[i] = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
 			}
 			beforeUnit, beforeUpdate, beforeDef := *unit, *update, *def
 			beforeUnit.Direction1, beforeUnit.Direction2 = tc.wantDirection, tc.wantDirection
 			beforeUnit.ForceVec = types.Ptf(math.Float32frombits(tc.wantForce[0]), math.Float32frombits(tc.wantForce[1]))
 			beforeUpdate.DetailedPathIndex = tc.wantCursor
 			calls := 0
-			complete := monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+			complete := followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				i := int(tc.start) + calls
 				calls++
-				if i >= len(pathBits) || from != unit.PosVec || to != update.Path[i] || flags != 132 ||
+				if i >= len(pathBits) || from != unit.PosVec || to != update.DetailedPathPoints[i] || flags != 132 ||
 					memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 {
 					t.Fatal("captured ray arguments, order, or debug-store prefix changed")
 				}

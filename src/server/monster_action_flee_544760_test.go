@@ -72,9 +72,9 @@ func TestMonsterActionFlee544760GeneratesAndMoves(t *testing.T) {
 			path[0], path[1] = unit.PosVec, types.Ptf(120, 220)
 			return 2
 		},
-		actuallyMove: func(*Object) bool { moves++; return false },
-		moveAudio:    func(*Object) { audio++ },
-		pop:          func() int { return 0 },
+		followDetailedPath: func(*Object) bool { moves++; return false },
+		moveAudio:          func(*Object) { audio++ },
+		pop:                func() int { return 0 },
 	})
 	if generatedTarget != (types.Ptf(300, 400)) || update.DetailedPathCount != 2 || update.DetailedPathIndex != 0 || update.DetailedPathFrame != 100 || moves != 1 || audio != 1 {
 		t.Fatalf("flee state = target %v fields %d/%d/%d calls %d/%d", generatedTarget, update.DetailedPathCount, update.DetailedPathIndex, update.DetailedPathFrame, moves, audio)
@@ -90,11 +90,11 @@ func TestMonsterActionFlee544760EnemyRefreshesTarget(t *testing.T) {
 	update.DetailedPathCount = 3
 	update.DetailedPathFrame = 80
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{
-		frame:        func() uint32 { return 100 },
-		tickRate:     func() uint32 { return 30 },
-		actuallyMove: func(*Object) bool { return false },
-		moveAudio:    func(*Object) {},
-		pop:          func() int { return 0 },
+		frame:              func() uint32 { return 100 },
+		tickRate:           func() uint32 { return 30 },
+		followDetailedPath: func(*Object) bool { return false },
+		moveAudio:          func(*Object) {},
+		pop:                func() int { return 0 },
 	})
 	if update.AIStackHead().ArgPos(0) != enemy.PosVec || update.DetailedPathCount != 0 {
 		t.Fatalf("enemy target/path = %v/%d", update.AIStackHead().ArgPos(0), update.DetailedPathCount)

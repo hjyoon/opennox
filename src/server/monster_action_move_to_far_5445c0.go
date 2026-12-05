@@ -13,7 +13,7 @@ import (
 func monsterActionFarMoveTo5445C0(unit *Object, hooks monsterActionMoveToHooks5443F0, noticeThreat func() int) bool {
 	if unit == nil || unit.UpdateData == nil || !unit.Class().Has(object.ClassMonster) ||
 		noticeThreat == nil || hooks.frame == nil || hooks.tickRate == nil ||
-		hooks.random == nil || hooks.setMovePath == nil || hooks.push == nil || hooks.pop == nil {
+		hooks.random == nil || hooks.moveTowardTarget == nil || hooks.push == nil || hooks.pop == nil {
 		return false
 	}
 	update := unit.UpdateDataMonster()

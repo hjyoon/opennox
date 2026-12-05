@@ -37,9 +37,9 @@ func moveToHooks5443F0(t *testing.T, events *[]ai.ActionType) monsterActionMoveT
 		random: func(minimum, maximum int) int {
 			return (minimum + maximum) / 2
 		},
-		setMovePath: func(*Object, types.Pointf) bool { return false },
-		pathReset:   func() bool { return false },
-		moveAudio:   func(*Object) {},
+		moveTowardTarget:             func(*Object, types.Pointf) bool { return false },
+		consumeWaypointSearchFailure: func() bool { return false },
+		moveAudio:                    func(*Object) {},
 		push: func(action ai.ActionType, args ...any) *AIStackItem {
 			*events = append(*events, action)
 			item := &AIStackItem{Action: uint32(action)}
@@ -67,7 +67,7 @@ func TestMonsterActionMoveTo5443F0ArrivalFacesAndPops(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
-	hooks.setMovePath = func(got *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(got *Object, target types.Pointf) bool {
 		if got != unit || target != (types.Ptf(300, 400)) {
 			t.Fatalf("move target = %p/%v", got, target)
 		}
@@ -86,7 +86,7 @@ func TestMonsterActionMoveTo5443F0FailureStack(t *testing.T) {
 	var events []ai.ActionType
 	var pushed []*AIStackItem
 	hooks := moveToHooks5443F0(t, &events)
-	hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
+	hooks.moveTowardTarget = func(*Object, types.Pointf) bool { return true }
 	hooks.push = func(action ai.ActionType, args ...any) *AIStackItem {
 		events = append(events, action)
 		item := &AIStackItem{Action: uint32(action)}
@@ -112,9 +112,9 @@ func TestMonsterActionMoveTo5443F0DefersWaypointStatusReadUntilPathStatusClears(
 	update.DetailedPathStatus = 2
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
-	hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
+	hooks.moveTowardTarget = func(*Object, types.Pointf) bool { return true }
 	statusReads := 0
-	hooks.pathReset = func() bool {
+	hooks.consumeWaypointSearchFailure = func() bool {
 		statusReads++
 		return true
 	}
@@ -139,12 +139,12 @@ func TestMonsterActionMoveTo5443F0DefersWaypointStatusReadUntilPathStatusClears(
 func TestMonsterActionMoveTo5443F0ServerWaypointStatusIsReadAndCleared(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
 	s := new(Server)
-	s.waypointPathStatus547F70 = monsterWaypointPathNotFound547F70
+	s.waypointSearchResult_834618 = monsterWaypointPathNotFound547F70
 	hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
-	if !hooks.pathReset() {
+	if !hooks.consumeWaypointSearchFailure() {
 		t.Fatal("pending waypoint failure was not reported")
 	}
-	if hooks.pathReset() || s.waypointPathStatus547F70 != monsterWaypointPathOK547F70 {
+	if hooks.consumeWaypointSearchFailure() || s.waypointSearchResult_834618 != monsterWaypointPathOK547F70 {
 		t.Fatal("waypoint status was not cleared after the first read")
 	}
 }
@@ -175,7 +175,7 @@ func TestMonsterActionMoveToHome544950UsesSharedUpdateBody(t *testing.T) {
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
 	pathCalls, audioCalls := 0, 0
-	hooks.setMovePath = func(got *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(got *Object, target types.Pointf) bool {
 		pathCalls++
 		if got != unit || target != (types.Ptf(300, 400)) {
 			t.Fatalf("move target = %p/%v, want %p/%v", got, target, unit, types.Ptf(300, 400))
@@ -246,7 +246,7 @@ func TestMonsterActionMoveToHome544950PreservesNativeObjectPointer(t *testing.T)
 
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
-	hooks.setMovePath = func(got *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(got *Object, target types.Pointf) bool {
 		if uintptr(unsafe.Pointer(got)) != want {
 			t.Fatalf("path unit = %#x, want %#x", uintptr(unsafe.Pointer(got)), want)
 		}

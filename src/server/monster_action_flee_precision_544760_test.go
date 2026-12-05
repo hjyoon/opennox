@@ -13,8 +13,8 @@ func TestMonsterActionFlee544760RejectsNaNSpeed(t *testing.T) {
 	pops, moves := 0, 0
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{
 		frame: func() uint32 { return 1 }, tickRate: func() uint32 { return 30 },
-		pop:          func() int { pops++; return 0 },
-		actuallyMove: func(*Object) bool { moves++; return false },
+		pop:                func() int { pops++; return 0 },
+		followDetailedPath: func(*Object) bool { moves++; return false },
 	})
 	if pops != 1 || moves != 0 {
 		t.Fatalf("NaN speed pop/move = %d/%d, want 1/0", pops, moves)

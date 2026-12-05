@@ -137,14 +137,14 @@ func TestMonsterActionFlee544760SpellStillMovesCachedAction(t *testing.T) {
 			unit.UpdateData = unsafe.Pointer(replacement)
 		},
 		generatePath: func(path []types.Pointf, got *Object, target *types.Pointf) int {
-			if &path[0] != &update.Path[0] || got != unit || *target != update.CurrentEnemy.PosVec {
+			if &path[0] != &update.DetailedPathPoints[0] || got != unit || *target != update.CurrentEnemy.PosVec {
 				t.Fatal("path not cached after spell")
 			}
 			calls = append(calls, "path")
 			return 2
 		},
-		actuallyMove: func(*Object) bool { calls = append(calls, "move"); return true },
-		moveAudio:    func(*Object) { calls = append(calls, "audio") },
+		followDetailedPath: func(*Object) bool { calls = append(calls, "move"); return true },
+		moveAudio:          func(*Object) { calls = append(calls, "audio") },
 	})
 	unit.UpdateData = unsafe.Pointer(update)
 	if !reflect.DeepEqual(calls, []string{"spell", "path", "move", "audio"}) || update.DetailedPathCount != 0 || update.DetailedPathFrame != 100 || update.AIStackHead().ArgU32(2) != 123 || replacement.DetailedPathFrame != 0 {

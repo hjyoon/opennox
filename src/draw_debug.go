@@ -189,17 +189,12 @@ func drawDebugBox(r *NoxRender, b *server.ShapeBox, p image.Point, cl color.Colo
 	r.DrawLine(p4, p2, cl)
 }
 
-func selectedAIPathPoint_50D210() int {
-	const selectedAIPathPointOffset_81AEB0 = 2386204 // GAME.EXE 00476282 uses the index to mark the selected point.
-	return int(memmap.Int32(0x5D4594, selectedAIPathPointOffset_81AEB0))
-}
-
 func drawDebugAI_476270(vp *noxrender.Viewport) {
 	c := noxClient
 	r := c.r
 
-	if arr := c.srv.AI.Paths.Points(); len(arr) >= 2 {
-		selectedPoint := selectedAIPathPoint_50D210()
+	if arr := c.srv.AI.Paths.WorkingPathPoints_50CB10(); len(arr) >= 2 {
+		selectedPoint := server.SelectedDetailedPathPoint_50D210()
 		var lp image.Point
 		for i := 0; i < len(arr)-1; i++ {
 			var cl color.Color

@@ -5,7 +5,17 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/common/memmap"
 )
+
+const selectedDetailedPathPointOffset_81AEB0 = 0x81AEB0 - 0x5D4594
+
+// SelectedDetailedPathPoint_50D210 returns the point marked by the AI debug
+// overlay at 00476282.
+func SelectedDetailedPathPoint_50D210() int {
+	return int(memmap.Int32(0x5D4594, selectedDetailedPathPointOffset_81AEB0))
+}
 
 type monsterWaypointPathStatus547F70 uint8
 
@@ -16,7 +26,7 @@ const (
 	monsterMoveDistanceBias50D3B0 = 0.009999999776482582
 )
 
-// monsterBuildWaypointPath547F70 is the native-width counterpart of
+// buildWaypointRoute_547F70 is the native-width counterpart of
 // GAME.EXE 00547F70. The parents map replaces the original visit generation
 // and the PE32 parent link. The frontier slices replace the PE32 next link.
 // The three corresponding fields in Waypoint preserve the original layout.
@@ -26,7 +36,7 @@ const (
 // seventeenth pointer before noticing that its nominal 16-entry output is
 // full. This implementation intentionally preserves the returned prefix and
 // status, but never writes beyond out.
-func monsterBuildWaypointPath547F70(start, end *Waypoint, out []*Waypoint, mask byte) (int, monsterWaypointPathStatus547F70) {
+func buildWaypointRoute_547F70(start, end *Waypoint, out []*Waypoint, mask byte) (int, monsterWaypointPathStatus547F70) {
 	if !monsterWaypointValid547EE0(start, mask) || !monsterWaypointValid547EE0(end, mask) {
 		return 0, monsterWaypointPathNotFound547F70
 	}
@@ -73,10 +83,10 @@ func monsterBuildWaypointPath547F70(start, end *Waypoint, out []*Waypoint, mask 
 	return 0, monsterWaypointPathNotFound547F70
 }
 
-// monsterBuildMoveWaypointPath50D2A0 preserves the target snapshot and
+// buildMonsterWaypointRoute_50D2A0 preserves the target snapshot and
 // waypoint cursor written by GAME.EXE 0050D2A0. findWaypoint corresponds to
 // 0050CB20 and is invoked source-first, target-second just like 00547F20.
-func monsterBuildMoveWaypointPath50D2A0(unit *Object, target types.Pointf, findWaypoint func(*Object, *types.Pointf) *Waypoint) (int, monsterWaypointPathStatus547F70, bool) {
+func buildMonsterWaypointRoute_50D2A0(unit *Object, target types.Pointf, findWaypoint func(*Object, *types.Pointf) *Waypoint) (int, monsterWaypointPathStatus547F70, bool) {
 	if unit == nil || unit.UpdateData == nil {
 		return 0, monsterWaypointPathOK547F70, false
 	}
@@ -85,33 +95,32 @@ func monsterBuildMoveWaypointPath50D2A0(unit *Object, target types.Pointf, findW
 	update.WaypointTargetYBits = math.Float32bits(target.Y)
 	count := 0
 	status := monsterWaypointPathOK547F70
-	statusSet := false
+	searchedWaypointGraph := false
 	if findWaypoint != nil {
 		start := findWaypoint(unit, &unit.PosVec)
 		end := findWaypoint(unit, &target)
 		if start != nil && end != nil && start != end {
-			count, status = monsterBuildWaypointPath547F70(start, end, update.Waypoints[:], 0x80)
-			statusSet = true
+			count, status = buildWaypointRoute_547F70(start, end, update.Waypoints[:], 0x80)
+			searchedWaypointGraph = true
 		}
 	}
 	update.WaypointCount = uint32(count)
 	update.WaypointIndex = 0
-	return count, status, statusSet
+	return count, status, searchedWaypointGraph
 }
 
-type monsterMovePathHooks50D5A0 struct {
-	frame           func() uint32
-	trace           func(types.Pointf, types.Pointf, MapTraceFlags) bool
-	findWaypoint    func(*Object, *types.Pointf) *Waypoint
-	setPathStatus   func(monsterWaypointPathStatus547F70)
-	setDetailedPath func(*Object, *types.Pointf)
-	actuallyMove    func(*Object) bool
+type monsterMovementHooks50D5A0 struct {
+	frame                      func() uint32
+	trace                      func(types.Pointf, types.Pointf, MapTraceFlags) bool
+	findWaypoint               func(*Object, *types.Pointf) *Waypoint
+	recordWaypointSearchResult func(monsterWaypointPathStatus547F70)
+	setDetailedPath            func(*Object, *types.Pointf)
+	followDetailedPath         func(*Object) bool
 }
 
-// monsterAdvanceWaypointPath50D2E0 advances the coarse waypoint route and
-// feeds its current node into the existing detailed pathfinder. Invalid
-// native state is cleared rather than indexing a damaged PE32 count/pointer.
-func monsterAdvanceWaypointPath50D2E0(unit *Object, hooks monsterMovePathHooks50D5A0) bool {
+// advanceMonsterWaypointRoute_50D2E0 advances the waypoint route and hands
+// the current node to the detailed pathfinder.
+func advanceMonsterWaypointRoute_50D2E0(unit *Object, hooks monsterMovementHooks50D5A0) bool {
 	if unit == nil || unit.UpdateData == nil {
 		return false
 	}
@@ -153,21 +162,21 @@ func monsterAdvanceWaypointPath50D2E0(unit *Object, hooks monsterMovePathHooks50
 		if hooks.setDetailedPath != nil {
 			hooks.setDetailedPath(unit, &waypoint.PosVec)
 		}
-		if byte(update.DetailedPathStatus) == 0 {
-			pathIndex := int(update.DetailedPathCount)
-			if pathIndex >= 0 && pathIndex < len(update.Path) {
-				update.Path[pathIndex] = waypoint.PosVec
+		if update.DetailedPathResult() == DetailedPathComplete {
+			// OpenNox writes the exact waypoint into the spare slot.
+			// GAME.EXE 0050D37E and 0050D385 write to the last occupied slot.
+			sparePointIndex := int(update.DetailedPathCount)
+			if sparePointIndex >= 0 && sparePointIndex < len(update.DetailedPathPoints) {
+				update.DetailedPathPoints[sparePointIndex] = waypoint.PosVec
 			}
 		}
 	}
-	return hooks.actuallyMove != nil && hooks.actuallyMove(unit) && byte(update.DetailedPathStatus) == 2
+	return hooks.followDetailedPath != nil && hooks.followDetailedPath(unit) && update.DetailedPathResult() == DetailedPathFallback
 }
 
-// monsterCreatureSetMovePath50D5A0 restores GAME.EXE 0050D5A0, including
-// its blocked-ray waypoint route. The previous adapter skipped 0050D2A0 and
-// 0050D2E0 entirely, causing monsters to give up or repeatedly rebuild a
-// detailed path when a direct line to the action target was obstructed.
-func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks monsterMovePathHooks50D5A0) bool {
+// moveMonsterTowardTarget_50D5A0 follows a detailed path and looks up an
+// intermediate waypoint route when the direct ray is blocked.
+func moveMonsterTowardTarget_50D5A0(unit *Object, target types.Pointf, hooks monsterMovementHooks50D5A0) bool {
 	if unit == nil || unit.UpdateData == nil || hooks.frame == nil || hooks.trace == nil {
 		return false
 	}
@@ -193,10 +202,10 @@ func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks m
 	if unit.ObjFlags.Has(object.FlagAirborne) {
 		traceFlags = MapTraceIgnoreWindows
 	}
-	direct := hooks.trace(unit.PosVec, target, traceFlags)
+	directPathClear := hooks.trace(unit.PosVec, target, traceFlags)
 	pathCount := update.DetailedPathCount
 	frame := hooks.frame()
-	if !direct {
+	if !directPathClear {
 		if pathCount == 0 {
 			lastWaypointTarget := types.Pointf{
 				X: math.Float32frombits(update.WaypointTargetXBits),
@@ -209,13 +218,13 @@ func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks m
 			waypointSquare := monsterMoveToRunAddChop53_544434(waypointYSquare, waypointXSquare)
 			if update.WaypointCount == 0 || frame-update.DetailedPathFrame > 10 &&
 				waypointSquare > 10000.0 {
-				_, status, statusSet := monsterBuildMoveWaypointPath50D2A0(unit, target, hooks.findWaypoint)
-				if statusSet && hooks.setPathStatus != nil {
-					hooks.setPathStatus(status)
+				_, result, searchedWaypointGraph := buildMonsterWaypointRoute_50D2A0(unit, target, hooks.findWaypoint)
+				if searchedWaypointGraph && hooks.recordWaypointSearchResult != nil {
+					hooks.recordWaypointSearchResult(result)
 				}
 			}
 			if update.WaypointCount != 0 {
-				if monsterAdvanceWaypointPath50D2E0(unit, hooks) {
+				if advanceMonsterWaypointRoute_50D2E0(unit, hooks) {
 					update.DetailedPathCount = 0
 					update.WaypointCount = 0
 					return true
@@ -241,14 +250,14 @@ func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks m
 	}
 
 	if update.WaypointCount != 0 {
-		if monsterAdvanceWaypointPath50D2E0(unit, hooks) {
+		if advanceMonsterWaypointRoute_50D2E0(unit, hooks) {
 			update.DetailedPathCount = 0
 			update.WaypointCount = 0
 			return true
 		}
 		return false
 	}
-	if update.DetailedPathCount != 0 && hooks.actuallyMove != nil && hooks.actuallyMove(unit) {
+	if update.DetailedPathCount != 0 && hooks.followDetailedPath != nil && hooks.followDetailedPath(unit) {
 		update.DetailedPathCount = 0
 		return true
 	}

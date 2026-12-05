@@ -71,12 +71,12 @@ type serverAIPaths struct {
 	VisitGeneration_81AE84    uint32
 	obstacleGeneration_81AE88 uint32
 
-	allocVisit alloc.ClassT[AIVisitNode]
-	points     []types.Pointf
-	pointsCnt  int
-	PathStatus int
-	lastFrame  uint32 // GAME.EXE 0081AE90.
-	calculated bool   // GAME.EXE 0081AE8C.
+	allocVisit                  alloc.ClassT[AIVisitNode]
+	workingPathPoints_81AE94    []types.Pointf // GAME.EXE 0050CB10 returns the working point buffer.
+	workingPointCount_81AE98    int            // GAME.EXE 0050CB00 returns the number of working points.
+	DetailedSearchResult_75AE74 int            // GAME.EXE 0050CAF0 returns the last detailed search result.
+	lastFrame                   uint32         // GAME.EXE 0081AE90.
+	calculated                  bool           // GAME.EXE 0081AE8C.
 }
 
 func (s *serverAIPaths) Valid() bool {
@@ -97,8 +97,8 @@ func (s *serverAIPaths) ResetIndex() {
 	s.mapIndex = [aiMapIndexSize][aiMapIndexSize]AIMapIndexNode{}
 }
 
-func (s *serverAIPaths) PathFindStatus() int {
-	return s.PathStatus
+func (s *serverAIPaths) ReadDetailedSearchResult_50CAF0() int {
+	return s.DetailedSearchResult_75AE74
 }
 
 func (s *serverAIPaths) MapIndex(x, y int) *AIMapIndexNode {
@@ -130,58 +130,60 @@ func (s *serverAIPaths) CellHasStaticObstacle_50B950(obj *Object, x, y int) bool
 	return p.Flags&AIIndexOccupied != 0
 }
 
-func (s *serverAIPaths) ResetPoints() {
-	s.pointsCnt = 0
+func (s *serverAIPaths) ResetWorkingPath() {
+	s.workingPointCount_81AE98 = 0
 }
 
 func (s *serverAIPaths) appendPoint(p types.Pointf) bool {
-	if s.pointsCnt >= len(s.points) {
+	if s.workingPointCount_81AE98 >= len(s.workingPathPoints_81AE94) {
 		return false
 	}
-	s.points[s.pointsCnt] = p
-	s.pointsCnt++
+	s.workingPathPoints_81AE94[s.workingPointCount_81AE98] = p
+	s.workingPointCount_81AE98++
 	return true
 }
 
 func (s *serverAIPaths) swapPoints() {
-	for i := 0; i < s.pointsCnt/2; i++ {
-		p1 := &s.points[i]
-		p2 := &s.points[s.pointsCnt-i-1]
+	for i := 0; i < s.workingPointCount_81AE98/2; i++ {
+		p1 := &s.workingPathPoints_81AE94[i]
+		p2 := &s.workingPathPoints_81AE94[s.workingPointCount_81AE98-i-1]
 		*p1, *p2 = *p2, *p1
 	}
 }
 
-func (s *serverAIPaths) Points() []types.Pointf {
-	return s.points[:s.pointsCnt]
+func (s *serverAIPaths) WorkingPathPoints_50CB10() []types.Pointf {
+	return s.workingPathPoints_81AE94[:s.workingPointCount_81AE98]
 }
 
-func (s *serverAIPaths) MaybeAppendWorkPath(path []types.Pointf) int {
-	if s.pointsCnt > len(path) && s.PathStatus == 0 {
-		s.PathStatus = 1
+// CopyDetailedSearchPath applies the capacity check at 0050B9D3 and 0050CA36
+// before copying the result into the caller's path buffer.
+func (s *serverAIPaths) CopyDetailedSearchPath(destination []types.Pointf) int {
+	if s.workingPointCount_81AE98 > len(destination) && s.DetailedSearchResult_75AE74 == DetailedPathComplete {
+		s.DetailedSearchResult_75AE74 = DetailedPathRetry
 	}
-	return s.appendWorkPath(path, 0)
+	return s.copyDetailedSearchPath_50C990(destination, 0)
 }
 
-func (s *serverAIPaths) appendWorkPath(path []types.Pointf, startIndex int) int {
+func (s *serverAIPaths) copyDetailedSearchPath_50C990(destination []types.Pointf, startIndex int) int {
 	sourceIndex := 0
-	if s.pointsCnt <= 0 {
+	if s.workingPointCount_81AE98 <= 0 {
 		return startIndex
 	}
 	writeIndex := startIndex
-	remaining := path[startIndex:]
+	remaining := destination[startIndex:]
 	for {
-		if writeIndex == len(path)-1 {
+		if writeIndex == len(destination)-1 {
 			if noxflags.HasEngine(noxflags.EngineShowAI) {
 				ai.Log.Printf("appendWorkPath: Path truncated.\n")
 			}
 			return writeIndex
 		}
 		writeIndex++
-		point := s.points[sourceIndex]
+		point := s.workingPathPoints_81AE94[sourceIndex]
 		sourceIndex++
 		remaining[0] = point
 		remaining = remaining[1:]
-		if sourceIndex >= s.pointsCnt {
+		if sourceIndex >= s.workingPointCount_81AE98 {
 			return writeIndex
 		}
 	}
@@ -206,7 +208,7 @@ func (s *serverAIPaths) init(srv *Server, highAddresses bool) {
 	} else {
 		s.allocVisit = alloc.NewClassT("VisitNodes", AIVisitNode{}, 1024)
 	}
-	s.points, _ = serverNativeMake(highAddresses, []types.Pointf{}, 1024)
+	s.workingPathPoints_81AE94, _ = serverNativeMake(highAddresses, []types.Pointf{}, 1024)
 	s.lastFrame = 0
 }
 func (s *serverAIPaths) ClearPathCalculated_50B500() {
@@ -221,10 +223,10 @@ func (s *serverAIPaths) ResetPathCalculation_50B510() {
 // handle after releasing it: ClassT.Free has a value receiver and therefore
 // cannot clear this owner field by itself.
 func (s *serverAIPaths) Free() {
-	if s.points != nil {
-		alloc.FreeSlice(s.points)
+	if s.workingPathPoints_81AE94 != nil {
+		alloc.FreeSlice(s.workingPathPoints_81AE94)
 	}
-	s.points = nil
+	s.workingPathPoints_81AE94 = nil
 	s.allocVisit.Free()
 	s.allocVisit = alloc.ClassT[AIVisitNode]{}
 }
@@ -398,7 +400,7 @@ func (s *serverAIPaths) traversalObjectAtNode_50AEA0(node *AIVisitNode, outPos *
 
 func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, start *types.Pointf) {
 	ud := obj.UpdateDataMonster()
-	s.ResetPoints()
+	s.ResetWorkingPath()
 	if node == nil {
 		return
 	}
@@ -480,11 +482,11 @@ func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, s
 					X: float32(float64(it.CellX)*23.0 + 11.5),
 					Y: float32(float64(it.CellY)*23.0 + 23.0 - float64(aiPathReconstructionInset50C320)),
 				})
-			} else if s.pointsCnt < len(s.points) {
+			} else if s.workingPointCount_81AE98 < len(s.workingPathPoints_81AE94) {
 				// GAME.EXE increments the point index even when a special link
 				// resolves to the same grid cell. Preserve the existing slot so
 				// the final count and reversal match that degenerate path.
-				s.pointsCnt++
+				s.workingPointCount_81AE98++
 			}
 		} else {
 			if dy < 0 {

@@ -182,13 +182,13 @@ func sub_50B510() {
 
 //export sub_50CB00
 func sub_50CB00() int32 {
-	points := GetServer().S().AI.Paths.Points()
+	points := GetServer().S().AI.Paths.WorkingPathPoints_50CB10()
 	return int32(len(points))
 }
 
 //export sub_50CB10
 func sub_50CB10() unsafe.Pointer {
-	points := GetServer().S().AI.Paths.Points()
+	points := GetServer().S().AI.Paths.WorkingPathPoints_50CB10()
 	if len(points) == 0 {
 		return nil
 	}

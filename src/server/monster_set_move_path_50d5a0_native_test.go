@@ -59,11 +59,11 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 		} else {
 			// The unchanged 0050D2E0 appends its detailed-path target when
 			// the low status byte is zero, even if its hook leaves count zero.
-			wantUpdate.Path[0] = waypoint.PosVec
+			wantUpdate.DetailedPathPoints[0] = waypoint.PosVec
 		}
 	}
 	traces, finds, detailed, moves, statusCalls := 0, 0, 0, 0, 0
-	complete := monsterCreatureSetMovePath50D5A0(unit, target, monsterMovePathHooks50D5A0{
+	complete := moveMonsterTowardTarget_50D5A0(unit, target, monsterMovementHooks50D5A0{
 		frame: func() uint32 { return frame },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			traces++
@@ -83,7 +83,7 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 			}
 			return nil
 		},
-		setPathStatus: func(monsterWaypointPathStatus547F70) { statusCalls++ },
+		recordWaypointSearchResult: func(monsterWaypointPathStatus547F70) { statusCalls++ },
 		setDetailedPath: func(got *Object, pos *types.Pointf) {
 			detailed++
 			want := target
@@ -97,7 +97,7 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 				t.Fatalf("detailed target: unit=%p pos=%v want=%v", got, *pos, want)
 			}
 		},
-		actuallyMove: func(got *Object) bool {
+		followDetailedPath: func(got *Object) bool {
 			moves++
 			if got != unit {
 				t.Fatal("movement unit replaced")
@@ -190,7 +190,7 @@ func TestMonsterSetMovePath50D5A0NativeArrivalArithmetic(t *testing.T) {
 			beforeUpdate := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))
 			traces, moves := 0, 0
 			want := monsterSetMovePathRefArrival50D5A0(tc.target, tc.pos)
-			got := monsterCreatureSetMovePath50D5A0(unit, tc.target, monsterMovePathHooks50D5A0{
+			got := moveMonsterTowardTarget_50D5A0(unit, tc.target, monsterMovementHooks50D5A0{
 				frame: func() uint32 { return update.DetailedPathFrame },
 				trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
 					traces++
@@ -199,8 +199,8 @@ func TestMonsterSetMovePath50D5A0NativeArrivalArithmetic(t *testing.T) {
 					}
 					return true
 				},
-				setDetailedPath: func(*Object, *types.Pointf) { t.Fatal("fresh existing path rebuilt") },
-				actuallyMove:    func(*Object) bool { moves++; return false },
+				setDetailedPath:    func(*Object, *types.Pointf) { t.Fatal("fresh existing path rebuilt") },
+				followDetailedPath: func(*Object) bool { moves++; return false },
 			})
 			wantCalls := 1
 			if want {
@@ -222,7 +222,7 @@ func TestMonsterSetMovePath50D5A0NativeUnorderedArrival(t *testing.T) {
 			unit.PosVec = types.Ptf(math.Float32frombits(bits), 0)
 			beforeUnit := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 			beforeUpdate := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))
-			if !monsterCreatureSetMovePath50D5A0(unit, types.Ptf(100, 0), monsterMovePathHooks50D5A0{
+			if !moveMonsterTowardTarget_50D5A0(unit, types.Ptf(100, 0), monsterMovementHooks50D5A0{
 				frame: func() uint32 { t.Fatal("unordered arrival called frame"); return 0 },
 				trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool {
 					t.Fatal("unordered arrival called trace")

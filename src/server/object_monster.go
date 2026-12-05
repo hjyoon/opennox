@@ -121,22 +121,29 @@ type Color3 struct {
 
 var _ = [1]struct{}{}[3-unsafe.Sizeof(Color3{})]
 
+// Search results stored in the low byte of MonsterUpdateData.DetailedPathStatus.
+const (
+	DetailedPathComplete = iota // The search reached the requested cell.
+	DetailedPathRetry           // The build was deferred, exhausted storage, or truncated its output.
+	DetailedPathFallback        // The search stopped short of the requested cell.
+)
+
 type MonsterUpdateData struct {
 	CurrentPolygonID      uint32           // PE32 +0x000. Map polygon selected by 00421FF0, with 0xDEADFACE before the first lookup.
 	DamageCarryBits       uint32           // PE32 +0x004. Binary32 fractional damage carried across hits at 004E2126 and 004E216D.
-	DetailedPathCount     uint32           // PE32 offset 0x08.
-	Path                  [32]types.Pointf // 3, 12
-	DetailedPathIndex     uint32           // PE32 offset 0x10C.
-	DetailedPathTarget    types.Pointf     // PE32 offset 0x110.
-	DetailedPathFrame     uint32           // PE32 offset 0x118.
-	DetailedPathStatus    uint32           // PE32 offset 0x11C. The low byte holds the path result.
+	DetailedPathCount     uint32           // PE32 +0x008. 0050D279 stores the point count. 0050D4BE clears it on arrival.
+	DetailedPathPoints    [32]types.Pointf // PE32 +0x00C. 0050D267 passes this buffer to the detailed path search.
+	DetailedPathIndex     uint32           // PE32 +0x10C. 0050D234 resets the cursor. 0050D4E0 stores the chosen point.
+	DetailedPathTarget    types.Pointf     // PE32 +0x110. The destination copied by 0050D25E and 0050D26A.
+	DetailedPathFrame     uint32           // PE32 +0x118. The build frame stored at 0050D28D.
+	DetailedPathStatus    uint32           // PE32 +0x11C. Only the low byte is written at 0050D24A and 0050D281.
 	ReservedActionWord120 uint32           // PE32 +0x120. Cleared at 0054C6F9 and transferred in action save v4 at 0052A1CD.
 	ReservedActionWord124 uint32           // PE32 +0x124. Cleared at 0054C6FF and transferred in action save v4 at 0052A1DB.
-	WaypointCount         uint32           // PE32 offset 0x128.
-	Waypoints             [16]*Waypoint    // 75, 300; PE32 pointers expand to native width
-	WaypointIndex         uint32           // PE32 offset 0x16C.
-	WaypointTargetXBits   uint32           // PE32 offset 0x170.
-	WaypointTargetYBits   uint32           // PE32 offset 0x174.
+	WaypointCount         uint32           // PE32 +0x128. 0050D2CA stores the number of nodes in the waypoint route.
+	Waypoints             [16]*Waypoint    // PE32 +0x12C. Route nodes at 00547F20 and roaming history at 00545B00.
+	WaypointIndex         uint32           // PE32 +0x16C. Route cursor at 0050D355 and roaming history cursor at 00545B00.
+	WaypointTargetXBits   uint32           // PE32 +0x170. 0050D2B3 saves the waypoint route target X as binary32.
+	WaypointTargetYBits   uint32           // PE32 +0x174. 0050D2BC saves the waypoint route target Y as binary32.
 	HomeDirection         uint32           // PE32 +0x178. The saved facing direction used by 00512A00.
 	HomePosition          types.Pointf     // PE32 +0x17C. The saved destination used by 00512A00.
 	HeardSoundID          uint32           // PE32 +0x184. 0050D127 records the selected sound. 00546BEB clears it after ALIVE fails.
@@ -417,6 +424,15 @@ type MonsterUpdateData struct {
 	LastHitKind                   uint32            // PE32 +0x88C. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0050A53D.
 	SpawnGenerator                *Object           // PE32 +0x890. Owning MonsterGenerator, recorded at 0050E08D.
 	SpawnRegistryLink             *MonsterSpawnLink // PE32 +0x894. Active spawn list entry, recorded at 0050E087.
+}
+
+func (update *MonsterUpdateData) DetailedPathResult() uint8 {
+	return uint8(update.DetailedPathStatus)
+}
+
+// SetDetailedPathResult writes the PE32 status byte at +0x11C.
+func (update *MonsterUpdateData) SetDetailedPathResult(result uint8) {
+	update.DetailedPathStatus = update.DetailedPathStatus&^0xff | uint32(result)
 }
 
 func (ud *MonsterUpdateData) GetAIStack() []AIStackItem {

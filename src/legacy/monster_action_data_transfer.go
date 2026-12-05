@@ -51,7 +51,7 @@ func monsterRWActionPath529CE0(cf *cryptfile.CryptFile, path []types.Pointf) err
 		_, err := cf.Write(nil)
 		return err
 	}
-	var buf [8 * len(server.MonsterUpdateData{}.Path)]byte
+	var buf [8 * len(server.MonsterUpdateData{}.DetailedPathPoints)]byte
 	data := buf[:8*len(path)]
 	if !cf.ReadOnly() {
 		for i, point := range path {
@@ -108,10 +108,10 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if ud.DetailedPathCount, err = monsterRWU32(cf, ud.DetailedPathCount); err != nil {
 		return fmt.Errorf("path count: %w", err)
 	}
-	if ud.DetailedPathCount > uint32(len(ud.Path)) {
-		return fmt.Errorf("path count %d exceeds %d", ud.DetailedPathCount, len(ud.Path))
+	if ud.DetailedPathCount > uint32(len(ud.DetailedPathPoints)) {
+		return fmt.Errorf("path count %d exceeds %d", ud.DetailedPathCount, len(ud.DetailedPathPoints))
 	}
-	if err := monsterRWActionPath529CE0(cf, ud.Path[:ud.DetailedPathCount]); err != nil {
+	if err := monsterRWActionPath529CE0(cf, ud.DetailedPathPoints[:ud.DetailedPathCount]); err != nil {
 		return fmt.Errorf("path: %w", err)
 	}
 	if ud.DetailedPathIndex, err = monsterRWU32(cf, ud.DetailedPathIndex); err != nil {
@@ -123,11 +123,11 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if ud.DetailedPathFrame, err = monsterRWU32(cf, ud.DetailedPathFrame); err != nil {
 		return fmt.Errorf("field70: %w", err)
 	}
-	pathStatus, err := monsterRWU8(cf, byte(ud.DetailedPathStatus))
+	detailedPathResult, err := monsterRWU8(cf, ud.DetailedPathResult())
 	if err != nil {
 		return fmt.Errorf("field71: %w", err)
 	}
-	ud.DetailedPathStatus = ud.DetailedPathStatus&0xffffff00 | uint32(pathStatus)
+	ud.SetDetailedPathResult(detailedPathResult)
 	if cf.ReadOnly() {
 		ud.DetailedPathFrame = monsterShiftFrame528DB0(ud.DetailedPathFrame, delta)
 	}

@@ -288,7 +288,7 @@ func (m clientMinimapView) drawWalls() {
 }
 
 func (m clientMinimapView) drawAI() {
-	points := GetServer().S().AI.Paths.Points()
+	points := GetServer().S().AI.Paths.WorkingPathPoints_50CB10()
 	if len(points) >= 2 {
 		setMinimapColor(int32(worldWordStorage.clientHighlightColor_853BAC))
 		for i := 1; i < len(points); i++ {

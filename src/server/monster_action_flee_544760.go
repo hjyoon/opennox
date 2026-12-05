@@ -40,13 +40,13 @@ func (s *Server) MonsterActionRunEnd534780(unit *Object) uint32 {
 }
 
 type monsterActionFleeHooks544760 struct {
-	frame        func() uint32
-	tickRate     func() uint32
-	generatePath func([]types.Pointf, *Object, *types.Pointf) int
-	actuallyMove func(*Object) bool
-	moveAudio    func(*Object)
-	pop          func() int
-	trySpell     func(*Object, *MonsterUpdateData)
+	frame              func() uint32
+	tickRate           func() uint32
+	generatePath       func([]types.Pointf, *Object, *types.Pointf) int
+	followDetailedPath func(*Object) bool
+	moveAudio          func(*Object)
+	pop                func() int
+	trySpell           func(*Object, *MonsterUpdateData)
 }
 
 // monsterActionFlee544760 preserves GAME.EXE 00544760, including movement
@@ -85,7 +85,7 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 	move := update.DetailedPathCount != 0 || frame-update.DetailedPathFrame <= 10
 	if !move && hooks.generatePath != nil {
 		target := head.ArgPos(0)
-		count := hooks.generatePath(update.Path[:], unit, &target)
+		count := hooks.generatePath(update.DetailedPathPoints[:], unit, &target)
 		head.SetArgs(target)
 		update.DetailedPathCount = uint32(count)
 		update.DetailedPathFrame = hooks.frame()
@@ -96,7 +96,7 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 		}
 	}
 	if move {
-		if hooks.actuallyMove != nil && hooks.actuallyMove(unit) {
+		if hooks.followDetailedPath != nil && hooks.followDetailedPath(unit) {
 			update.DetailedPathCount = 0
 		}
 		if hooks.moveAudio != nil {
@@ -109,12 +109,12 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 // pathfinder and native movement implementation.
 func (s *Server) MonsterActionFlee544760(unit *Object, generatePath func([]types.Pointf, *Object, *types.Pointf) int) {
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{
-		frame:        s.Frame,
-		tickRate:     s.TickRate,
-		generatePath: generatePath,
-		actuallyMove: func(unit *Object) bool { return monsterCreatureActuallyMove50D3B0(unit, s.MapTraceRay) },
-		moveAudio:    s.monsterMoveAudio534030,
-		pop:          unit.MonsterPopAction,
-		trySpell:     s.monsterFleeTrySpell544760,
+		frame:              s.Frame,
+		tickRate:           s.TickRate,
+		generatePath:       generatePath,
+		followDetailedPath: func(unit *Object) bool { return followMonsterDetailedPath_50D3B0(unit, s.MapTraceRay) },
+		moveAudio:          s.monsterMoveAudio534030,
+		pop:                unit.MonsterPopAction,
+		trySpell:           s.monsterFleeTrySpell544760,
 	})
 }

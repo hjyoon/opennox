@@ -35,7 +35,7 @@ func TestMonsterActionFarMoveTo5445C0LowAggression(t *testing.T) {
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
 	pathCalls, audioCalls := 0, 0
-	hooks.setMovePath = func(got *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(got *Object, target types.Pointf) bool {
 		pathCalls++
 		if got != unit || target != types.Ptf(300, 400) {
 			t.Fatalf("move = %p/%v, want %p/(300,400)", got, target, unit)
@@ -60,7 +60,7 @@ func TestMonsterActionFarMoveTo5445C0ThreatShortCircuits(t *testing.T) {
 		unit.UpdateDataMonster().Aggression = aggression
 		var events []ai.ActionType
 		hooks := moveToHooks5443F0(t, &events)
-		hooks.setMovePath = func(*Object, types.Pointf) bool {
+		hooks.moveTowardTarget = func(*Object, types.Pointf) bool {
 			t.Fatal("movement ran after threat notice handled action")
 			return false
 		}
@@ -81,7 +81,7 @@ func TestMonsterActionFarMoveTo5445C0NoticeCanChangeStackHead(t *testing.T) {
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
 	pathCalls := 0
-	hooks.setMovePath = func(_ *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(_ *Object, target types.Pointf) bool {
 		pathCalls++
 		if update.AIStackHead().Type() != ai.ACTION_ROAM || target != types.Ptf(20, 30) {
 			t.Fatalf("movement used stale head: %v, target %v", update.AIStackHead().Type(), target)
@@ -118,7 +118,7 @@ func TestMonsterActionFarMoveTo5445C0FightsCurrentEnemyThenMoves(t *testing.T) {
 		return item
 	}
 	pathCalls := 0
-	hooks.setMovePath = func(got *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(got *Object, target types.Pointf) bool {
 		pathCalls++
 		if got != unit || target != enemy.PosVec || update.AIStackHead().Type() != ai.ACTION_FIGHT {
 			t.Fatalf("movement after FIGHT = %p/%v, head %v", got, target, update.AIStackHead().Type())
@@ -146,7 +146,7 @@ func TestMonsterActionFarMoveTo5445C0EnemyPushFailureMovesFar(t *testing.T) {
 		return nil
 	}
 	pathCalls := 0
-	hooks.setMovePath = func(_ *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(_ *Object, target types.Pointf) bool {
 		pathCalls++
 		if target != types.Ptf(300, 400) {
 			t.Fatalf("target after failed FIGHT push = %v", target)
@@ -179,7 +179,7 @@ func TestMonsterActionFarMoveTo5445C0EnemyClearedDuringPush(t *testing.T) {
 		return 0
 	}
 	pathCalls := 0
-	hooks.setMovePath = func(_ *Object, target types.Pointf) bool {
+	hooks.moveTowardTarget = func(_ *Object, target types.Pointf) bool {
 		pathCalls++
 		if target != types.Ptf(300, 400) || update.AIStackHead().Type() != ai.ACTION_FAR_MOVE_TO {
 			t.Fatalf("movement after enemy disappeared = head %v target %v", update.AIStackHead().Type(), target)

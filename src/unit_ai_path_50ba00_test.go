@@ -33,6 +33,49 @@ func TestAIPathGridCell50BA00UsesBinary32X87Conversion(t *testing.T) {
 	}
 }
 
+func TestSetDetailedCreaturePath50D220RefreshAndStatusByte(t *testing.T) {
+	s := &Server{Server: new(server.Server)}
+	if s.Walls.Init() == 0 {
+		t.Fatal("cannot initialize the wall grid")
+	}
+	t.Cleanup(s.Walls.Free)
+	s.AI.Paths.Init(s.Server)
+	t.Cleanup(s.AI.Paths.Free)
+	oldTarget := types.Ptf(138, 161)
+	destination := types.Ptf(200, 202)
+	update := &server.MonsterUpdateData{
+		DetailedPathCount:  1,
+		DetailedPathIndex:  1,
+		DetailedPathTarget: oldTarget,
+		DetailedPathFrame:  92,
+		DetailedPathStatus: 0x8b7c6d02,
+		PathTraversalCount: 3,
+	}
+	update.DetailedPathPoints[0] = oldTarget
+	creature := &server.Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(199, 201), UpdateData: unsafe.Pointer(update)}
+
+	s.SetFrame(101)
+	s.SetDetailedCreaturePath_50D220(creature, &destination)
+	if update.DetailedPathIndex != 0 || update.DetailedPathCount != 0 || update.DetailedPathStatus != 0x8b7c6d01 {
+		t.Fatalf("deferred path cursor, count and status = %d, %d, %#x", update.DetailedPathIndex, update.DetailedPathCount, update.DetailedPathStatus)
+	}
+	if update.DetailedPathFrame != 92 || update.DetailedPathTarget != oldTarget ||
+		update.DetailedPathPoints[0] != oldTarget || update.PathTraversalCount != 3 {
+		t.Fatal("the deferred path changed the previous target, frame, points, or traversal")
+	}
+
+	s.SetFrame(102)
+	s.SetDetailedCreaturePath_50D220(creature, &destination)
+	if update.DetailedPathFrame != 102 || update.DetailedPathTarget != destination ||
+		update.DetailedPathCount != 1 || update.DetailedPathPoints[0] != destination || update.PathTraversalCount != 0 {
+		t.Fatalf("refreshed path frame, target, count, point and traversal = %d, %v, %d, %v, %d",
+			update.DetailedPathFrame, update.DetailedPathTarget, update.DetailedPathCount, update.DetailedPathPoints[0], update.PathTraversalCount)
+	}
+	if update.DetailedPathStatus != 0x8b7c6d00 || update.DetailedPathResult() != server.DetailedPathComplete {
+		t.Fatalf("successful search wrote status word %#x", update.DetailedPathStatus)
+	}
+}
+
 func TestAIPathDoorDirectionMask50BA00UsesNativeObjectFlags(t *testing.T) {
 	obj := &server.Object{ObjSubClass: math.MaxUint32, ObjFlags: 0}
 	if got := aiPathDoorDirectionMask50BA00(obj); got != 0xD8 {

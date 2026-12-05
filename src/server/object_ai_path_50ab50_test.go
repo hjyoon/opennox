@@ -107,10 +107,10 @@ func TestAIPathStorageLifecycle50AB90And50ABF0(t *testing.T) {
 	if paths.s != srv {
 		t.Fatalf("server = %p, want %p", paths.s, srv)
 	}
-	if got := len(paths.points); got != 1024 {
+	if got := len(paths.workingPathPoints_81AE94); got != 1024 {
 		t.Fatalf("point count = %d, want 1024", got)
 	}
-	if got := cap(paths.points); got != 1024 {
+	if got := cap(paths.workingPathPoints_81AE94); got != 1024 {
 		t.Fatalf("point capacity = %d, want 1024", got)
 	}
 	if paths.lastFrame != 0 {
@@ -127,15 +127,15 @@ func TestAIPathStorageLifecycle50AB90And50ABF0(t *testing.T) {
 	if first.Parent != second || second.Next != first {
 		t.Fatalf("native visit links did not round trip: %p/%p", first.Parent, second.Next)
 	}
-	paths.points[1023] = types.Pointf{X: 12.5, Y: -7.25}
-	if got := paths.points[1023]; got != (types.Pointf{X: 12.5, Y: -7.25}) {
+	paths.workingPathPoints_81AE94[1023] = types.Pointf{X: 12.5, Y: -7.25}
+	if got := paths.workingPathPoints_81AE94[1023]; got != (types.Pointf{X: 12.5, Y: -7.25}) {
 		t.Fatalf("last point = %+v", got)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		if got := uintptr(unsafe.Pointer(first)); got <= math.MaxUint32 {
 			t.Fatalf("visit-node address = %#x, want a native pointer above 4 GiB", got)
 		}
-		if got := uintptr(unsafe.Pointer(unsafe.SliceData(paths.points))); got <= math.MaxUint32 {
+		if got := uintptr(unsafe.Pointer(unsafe.SliceData(paths.workingPathPoints_81AE94))); got <= math.MaxUint32 {
 			t.Fatalf("point-buffer address = %#x, want a native pointer above 4 GiB", got)
 		}
 	}
@@ -147,7 +147,7 @@ func TestAIPathStorageLifecycle50AB90And50ABF0(t *testing.T) {
 	if paths.allocVisit.Class != nil {
 		t.Fatalf("allocator handle after cleanup = %p, want nil", paths.allocVisit.Class)
 	}
-	if paths.points != nil {
-		t.Fatalf("point buffer after cleanup = %p, want nil", unsafe.SliceData(paths.points))
+	if paths.workingPathPoints_81AE94 != nil {
+		t.Fatalf("point buffer after cleanup = %p, want nil", unsafe.SliceData(paths.workingPathPoints_81AE94))
 	}
 }

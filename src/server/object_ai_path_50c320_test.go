@@ -16,12 +16,12 @@ func TestAIPathReconstruction50C320UsesExecutableInset(t *testing.T) {
 
 	update := new(MonsterUpdateData)
 	obj := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
-	paths := &serverAIPaths{points: make([]types.Pointf, 4)}
+	paths := &serverAIPaths{workingPathPoints_81AE94: make([]types.Pointf, 4)}
 	end := &AIVisitNode{CellX: 10, CellY: 10}
 	end.Parent = &AIVisitNode{CellX: 9, CellY: 11}
 
 	paths.ReconstructPath_50C320(obj, end, nil)
-	if got := paths.Points(); len(got) != 2 {
+	if got := paths.WorkingPathPoints_50CB10(); len(got) != 2 {
 		t.Fatalf("reconstructed point count = %d, want 2", len(got))
 	} else {
 		wantBits := [][2]uint32{
@@ -41,12 +41,12 @@ func TestAIPathReconstruction50C320ConsumesDuplicateCellSlot(t *testing.T) {
 	update := new(MonsterUpdateData)
 	obj := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
 	stale := types.Pointf{X: 123, Y: -456}
-	paths := &serverAIPaths{points: []types.Pointf{{}, stale, {}, {}}}
+	paths := &serverAIPaths{workingPathPoints_81AE94: []types.Pointf{{}, stale, {}, {}}}
 	end := &AIVisitNode{CellX: 10, CellY: 10}
 	end.Parent = &AIVisitNode{CellX: 10, CellY: 10}
 
 	paths.ReconstructPath_50C320(obj, end, nil)
-	got := paths.Points()
+	got := paths.WorkingPathPoints_50CB10()
 	if len(got) != 2 {
 		t.Fatalf("duplicate-cell point count = %d, want 2", len(got))
 	}

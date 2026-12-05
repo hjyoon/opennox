@@ -29,7 +29,7 @@ func TestMonsterBuildWaypointPath547F70PreservesFrontierOrder(t *testing.T) {
 	connectMoveWaypoints50D2A0(right, end)
 
 	var out [16]*Waypoint
-	count, status := monsterBuildWaypointPath547F70(start, end, out[:], 0x80)
+	count, status := buildWaypointRoute_547F70(start, end, out[:], 0x80)
 	if status != monsterWaypointPathOK547F70 || count != 3 {
 		t.Fatalf("path result = %d/%d, want 3/success", count, status)
 	}
@@ -59,7 +59,7 @@ func TestMonsterBuildWaypointPath547F70CapsOriginalOverflow(t *testing.T) {
 		out   [16]*Waypoint
 		guard *Waypoint
 	}{guard: guard}
-	count, status := monsterBuildWaypointPath547F70(&waypoints[0], &waypoints[nodes-1], bounded.out[:], 0x80)
+	count, status := buildWaypointRoute_547F70(&waypoints[0], &waypoints[nodes-1], bounded.out[:], 0x80)
 	if count != len(bounded.out) || status != monsterWaypointPathTooLong547F70 {
 		t.Fatalf("long path result = %d/%d, want %d/too-long", count, status, len(bounded.out))
 	}
@@ -77,12 +77,12 @@ func TestMonsterBuildWaypointPath547F70RejectsInvalidAndDisconnected(t *testing.
 	start := moveWaypoint50D2A0(types.Pointf{})
 	end := moveWaypoint50D2A0(types.Ptf(10, 0))
 	var out [16]*Waypoint
-	if count, status := monsterBuildWaypointPath547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
+	if count, status := buildWaypointRoute_547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
 		t.Fatalf("disconnected path = %d/%d", count, status)
 	}
 	end.LinkFlags = 0x40
 	connectMoveWaypoints50D2A0(start, end)
-	if count, status := monsterBuildWaypointPath547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
+	if count, status := buildWaypointRoute_547F70(start, end, out[:], 0x80); count != 0 || status != monsterWaypointPathNotFound547F70 {
 		t.Fatalf("masked path = %d/%d", count, status)
 	}
 }
@@ -110,7 +110,7 @@ func TestMonsterBuildMoveWaypointPath50D2A0StoresRawTargetAndPointers(t *testing
 		}
 		return end
 	}
-	count, status, statusSet := monsterBuildMoveWaypointPath50D2A0(unit, target, find)
+	count, status, statusSet := buildMonsterWaypointRoute_50D2A0(unit, target, find)
 	if count != 2 || status != monsterWaypointPathOK547F70 || !statusSet {
 		t.Fatalf("waypoint result = %d/%d/%t, want 2/success/set", count, status, statusSet)
 	}
@@ -127,7 +127,7 @@ func TestMonsterBuildMoveWaypointPath50D2A0StoresRawTargetAndPointers(t *testing
 
 func TestMonsterBuildMoveWaypointPath50D2A0PreservesStatusWithoutSearch(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	count, status, statusSet := monsterBuildMoveWaypointPath50D2A0(unit, types.Ptf(100, 200), func(*Object, *types.Pointf) *Waypoint {
+	count, status, statusSet := buildMonsterWaypointRoute_50D2A0(unit, types.Ptf(100, 200), func(*Object, *types.Pointf) *Waypoint {
 		return nil
 	})
 	if count != 0 || status != monsterWaypointPathOK547F70 || statusSet {
@@ -145,7 +145,7 @@ func TestMonsterAdvanceWaypointPath50D2E0(t *testing.T) {
 	update.WaypointCount = 2
 	update.DetailedPathCount = 0
 	setCalls, moveCalls := 0, 0
-	hooks := monsterMovePathHooks50D5A0{
+	hooks := monsterMovementHooks50D5A0{
 		setDetailedPath: func(got *Object, pos *types.Pointf) {
 			setCalls++
 			if got != unit || pos != &second.PosVec {
@@ -154,21 +154,21 @@ func TestMonsterAdvanceWaypointPath50D2E0(t *testing.T) {
 			update.DetailedPathCount = 1
 			update.DetailedPathStatus = 0
 		},
-		actuallyMove: func(got *Object) bool {
+		followDetailedPath: func(got *Object) bool {
 			moveCalls++
 			return false
 		},
 	}
-	if monsterAdvanceWaypointPath50D2E0(unit, hooks) {
+	if advanceMonsterWaypointRoute_50D2E0(unit, hooks) {
 		t.Fatal("unfinished route reported completion")
 	}
-	if update.WaypointIndex != 1 || setCalls != 1 || moveCalls != 1 || update.Path[1] != second.PosVec {
-		t.Fatalf("advance state = index:%d set:%d move:%d append:%v", update.WaypointIndex, setCalls, moveCalls, update.Path[1])
+	if update.WaypointIndex != 1 || setCalls != 1 || moveCalls != 1 || update.DetailedPathPoints[1] != second.PosVec {
+		t.Fatalf("advance state = index:%d set:%d move:%d append:%v", update.WaypointIndex, setCalls, moveCalls, update.DetailedPathPoints[1])
 	}
 
 	unit.PosVec = second.PosVec
 	update.DetailedPathCount = 0
-	if !monsterAdvanceWaypointPath50D2E0(unit, hooks) {
+	if !advanceMonsterWaypointRoute_50D2E0(unit, hooks) {
 		t.Fatal("last waypoint did not complete route")
 	}
 	if update.WaypointCount != 0 || setCalls != 1 || moveCalls != 1 {
@@ -180,7 +180,7 @@ func TestMonsterAdvanceWaypointPath50D2E0RejectsDamagedNativeState(t *testing.T)
 	unit := moveToMonsterTestObject5443F0(t)
 	update := unit.UpdateDataMonster()
 	update.WaypointCount = uint32(len(update.Waypoints) + 1)
-	if monsterAdvanceWaypointPath50D2E0(unit, monsterMovePathHooks50D5A0{}) {
+	if advanceMonsterWaypointRoute_50D2E0(unit, monsterMovementHooks50D5A0{}) {
 		t.Fatal("damaged route reported completion")
 	}
 	if update.WaypointCount != 0 {
@@ -198,7 +198,7 @@ func TestMonsterAdvanceWaypointPath50D2E0PreservesUnorderedBranch(t *testing.T) 
 	update.WaypointCount = 2
 
 	var detailedTarget *types.Pointf
-	monsterAdvanceWaypointPath50D2E0(unit, monsterMovePathHooks50D5A0{
+	advanceMonsterWaypointRoute_50D2E0(unit, monsterMovementHooks50D5A0{
 		setDetailedPath: func(_ *Object, target *types.Pointf) {
 			detailedTarget = target
 		},
@@ -218,7 +218,7 @@ func TestMonsterCreatureSetMovePath50D5A0UsesBlockedWaypointRoute(t *testing.T) 
 	connectMoveWaypoints50D2A0(start, end)
 	target := end.PosVec
 	findCalls, detailedCalls, moveCalls := 0, 0, 0
-	hooks := monsterMovePathHooks50D5A0{
+	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 100 },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			if from != unit.PosVec || to != target || flags != 4 {
@@ -243,12 +243,12 @@ func TestMonsterCreatureSetMovePath50D5A0UsesBlockedWaypointRoute(t *testing.T) 
 			}
 			update.DetailedPathCount = 1
 		},
-		actuallyMove: func(*Object) bool {
+		followDetailedPath: func(*Object) bool {
 			moveCalls++
 			return false
 		},
 	}
-	if monsterCreatureSetMovePath50D5A0(unit, target, hooks) {
+	if moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("new blocked route reported completion")
 	}
 	if findCalls != 2 || detailedCalls != 1 || moveCalls != 1 || update.WaypointCount != 2 || update.WaypointIndex != 1 {
@@ -257,7 +257,7 @@ func TestMonsterCreatureSetMovePath50D5A0UsesBlockedWaypointRoute(t *testing.T) 
 
 	unit.PosVec = end.PosVec
 	update.DetailedPathCount = 0
-	if !monsterCreatureSetMovePath50D5A0(unit, target, hooks) {
+	if !moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("target arrival did not complete")
 	}
 	if update.WaypointCount != 2 {
@@ -273,7 +273,7 @@ func TestMonsterCreatureSetMovePath50D5A0WaypointFailureFallsBack(t *testing.T) 
 	target := types.Ptf(200, 0)
 	update := unit.UpdateDataMonster()
 	detailedCalls := 0
-	hooks := monsterMovePathHooks50D5A0{
+	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 50 },
 		trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool { return false },
 		findWaypoint: func(*Object, *types.Pointf) *Waypoint {
@@ -286,9 +286,9 @@ func TestMonsterCreatureSetMovePath50D5A0WaypointFailureFallsBack(t *testing.T) 
 			}
 			update.DetailedPathCount = 1
 		},
-		actuallyMove: func(*Object) bool { return false },
+		followDetailedPath: func(*Object) bool { return false },
 	}
-	if monsterCreatureSetMovePath50D5A0(unit, target, hooks) {
+	if moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("fallback path reported completion")
 	}
 	if detailedCalls != 1 || update.WaypointCount != 0 || update.WaypointTargetXBits != math.Float32bits(target.X) || update.WaypointTargetYBits != math.Float32bits(target.Y) {
@@ -305,7 +305,7 @@ func TestMonsterCreatureSetMovePath50D5A0ReportsWaypointFailure(t *testing.T) {
 	findCalls := 0
 	statusCalls := 0
 	status := monsterWaypointPathOK547F70
-	hooks := monsterMovePathHooks50D5A0{
+	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 50 },
 		trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool { return false },
 		findWaypoint: func(*Object, *types.Pointf) *Waypoint {
@@ -315,13 +315,13 @@ func TestMonsterCreatureSetMovePath50D5A0ReportsWaypointFailure(t *testing.T) {
 			}
 			return end
 		},
-		setPathStatus: func(got monsterWaypointPathStatus547F70) {
+		recordWaypointSearchResult: func(got monsterWaypointPathStatus547F70) {
 			statusCalls++
 			status = got
 		},
 		setDetailedPath: func(*Object, *types.Pointf) {},
 	}
-	if monsterCreatureSetMovePath50D5A0(unit, target, hooks) {
+	if moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("disconnected waypoint route reported completion")
 	}
 	if findCalls != 2 || statusCalls != 1 || status != monsterWaypointPathNotFound547F70 {
@@ -334,14 +334,14 @@ func TestMonsterCreatureSetMovePath50D5A0UsesOriginalDistanceBias(t *testing.T) 
 	unit.PosVec = types.Ptf(0, 0)
 	target := types.Ptf(7.995, 0)
 	detailedCalls := 0
-	hooks := monsterMovePathHooks50D5A0{
+	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 1 },
 		trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool { return true },
 		setDetailedPath: func(*Object, *types.Pointf) {
 			detailedCalls++
 		},
 	}
-	if monsterCreatureSetMovePath50D5A0(unit, target, hooks) {
+	if moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("7.995-unit target incorrectly passed the biased eight-unit arrival boundary")
 	}
 	if detailedCalls != 1 {
@@ -353,14 +353,14 @@ func TestMonsterCreatureSetMovePath50D5A0PreservesUnorderedArrival(t *testing.T)
 	unit := moveToMonsterTestObject5443F0(t)
 	unit.PosVec = types.Ptf(float32(math.NaN()), 0)
 	traceCalls := 0
-	hooks := monsterMovePathHooks50D5A0{
+	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 1 },
 		trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool {
 			traceCalls++
 			return true
 		},
 	}
-	if !monsterCreatureSetMovePath50D5A0(unit, types.Ptf(100, 0), hooks) {
+	if !moveMonsterTowardTarget_50D5A0(unit, types.Ptf(100, 0), hooks) {
 		t.Fatal("unordered x87 distance did not follow the original arrival branch")
 	}
 	if traceCalls != 0 {
@@ -377,7 +377,7 @@ func TestMonsterCreatureSetMovePath50D5A0DirectRefreshAndCompletion(t *testing.T
 	update.DetailedPathTarget = types.Ptf(0, 0)
 	update.DetailedPathFrame = math.MaxUint32 - 5
 	detailedCalls, moveCalls := 0, 0
-	hooks := monsterMovePathHooks50D5A0{
+	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 6 },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			if from != unit.PosVec || to != target || flags != 0 {
@@ -389,12 +389,12 @@ func TestMonsterCreatureSetMovePath50D5A0DirectRefreshAndCompletion(t *testing.T
 			detailedCalls++
 			update.DetailedPathCount = 1
 		},
-		actuallyMove: func(got *Object) bool {
+		followDetailedPath: func(got *Object) bool {
 			moveCalls++
 			return got == unit
 		},
 	}
-	if !monsterCreatureSetMovePath50D5A0(unit, target, hooks) {
+	if !moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("completed detailed path was not reported")
 	}
 	if detailedCalls != 1 || moveCalls != 1 || update.DetailedPathCount != 0 {
@@ -409,12 +409,12 @@ func TestMonsterCreatureActuallyMove50D3B0RunningVelocity(t *testing.T) {
 	update := unit.UpdateDataMonster()
 	update.DetailedPathCount = 2
 	update.DetailedPathIndex = 0
-	update.Path[0] = types.Ptf(0, 0)
-	update.Path[1] = types.Ptf(30, 40)
+	update.DetailedPathPoints[0] = types.Ptf(0, 0)
+	update.DetailedPathPoints[1] = types.Ptf(30, 40)
 	update.StatusFlags = 0x4000
 	update.MonsterDef = &MonsterDef{RunSpeedMultiplier: 1.5}
 	traceCalls := 0
-	if monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
+	if followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 		traceCalls++
 		if from != unit.PosVec || flags != 132 {
 			t.Fatalf("trace = %v -> %v flags %d", from, to, flags)

@@ -8,14 +8,14 @@ import (
 )
 
 type monsterActionMoveToHooks5443F0 struct {
-	frame       func() uint32
-	tickRate    func() uint32
-	random      func(int, int) int
-	setMovePath func(*Object, types.Pointf) bool
-	pathReset   func() bool
-	moveAudio   func(*Object)
-	push        func(ai.ActionType, ...any) *AIStackItem
-	pop         func() int
+	frame                        func() uint32
+	tickRate                     func() uint32
+	random                       func(int, int) int
+	moveTowardTarget             func(*Object, types.Pointf) bool
+	consumeWaypointSearchFailure func() bool
+	moveAudio                    func(*Object)
+	push                         func(ai.ActionType, ...any) *AIStackItem
+	pop                          func() int
 }
 
 func monsterActionPrevious5443F0(update *MonsterUpdateData) ai.ActionType {
@@ -25,7 +25,7 @@ func monsterActionPrevious5443F0(update *MonsterUpdateData) ai.ActionType {
 func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hooks monsterActionMoveToHooks5443F0) bool {
 	if unit == nil || unit.UpdateData == nil || !unit.Class().Has(object.ClassMonster) ||
 		hooks.frame == nil || hooks.tickRate == nil || hooks.random == nil ||
-		hooks.setMovePath == nil || hooks.push == nil || hooks.pop == nil {
+		hooks.moveTowardTarget == nil || hooks.push == nil || hooks.pop == nil {
 		return false
 	}
 	update := unit.UpdateDataMonster()
@@ -50,18 +50,18 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 			}
 		}
 	}
-	if hooks.setMovePath(unit, target) {
-		status := byte(update.DetailedPathStatus)
+	if hooks.moveTowardTarget(unit, target) {
+		result := update.DetailedPathResult()
 		frame := hooks.frame()
-		retry := status == 2 || status == 1 && frame-update.PathRetryFrame < 5*hooks.tickRate()
-		if status == 1 {
+		retry := result == DetailedPathFallback || result == DetailedPathRetry && frame-update.PathRetryFrame < 5*hooks.tickRate()
+		if result == DetailedPathRetry {
 			update.PathRetryFrame = frame
 		}
-		pathReset := false
-		if status == 0 && hooks.pathReset != nil {
-			pathReset = hooks.pathReset()
+		waypointSearchFailed := false
+		if result == DetailedPathComplete && hooks.consumeWaypointSearchFailure != nil {
+			waypointSearchFailed = hooks.consumeWaypointSearchFailure()
 		}
-		if status == 0 && !pathReset && head.ArgObj(2) == nil {
+		if result == DetailedPathComplete && !waypointSearchFailed && head.ArgObj(2) == nil {
 			unit.Direction2 = DirFromVec(head.ArgPos(0).Sub(unit.PosVec))
 			hooks.pop()
 		}
@@ -74,7 +74,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 			hooks.push(ai.ACTION_RANDOM_WALK)
 			update.StatusFlags |= object.MonStatusFrustrated
 		}
-		if byte(update.DetailedPathStatus) != 0 {
+		if update.DetailedPathResult() != DetailedPathComplete {
 			if waited := hooks.push(ai.ACTION_WAIT); waited != nil {
 				fps := hooks.tickRate()
 				delay := hooks.random(int(fps>>1), int(int32(fps)))
@@ -106,24 +106,24 @@ func (s *Server) monsterActionMoveToHooks5443F0(unit *Object, findWaypoint func(
 		frame:    s.Frame,
 		tickRate: s.TickRate,
 		random:   s.Rand.Logic.IntClamp,
-		setMovePath: func(unit *Object, target types.Pointf) bool {
-			return monsterCreatureSetMovePath50D5A0(unit, target, monsterMovePathHooks50D5A0{
+		moveTowardTarget: func(unit *Object, target types.Pointf) bool {
+			return moveMonsterTowardTarget_50D5A0(unit, target, monsterMovementHooks50D5A0{
 				frame:        s.Frame,
 				trace:        s.MapTraceRay,
 				findWaypoint: findWaypoint,
-				setPathStatus: func(status monsterWaypointPathStatus547F70) {
-					s.waypointPathStatus547F70 = status
+				recordWaypointSearchResult: func(status monsterWaypointPathStatus547F70) {
+					s.waypointSearchResult_834618 = status
 				},
 				setDetailedPath: setDetailedPath,
-				actuallyMove: func(unit *Object) bool {
-					return monsterCreatureActuallyMove50D3B0(unit, s.MapTraceRay)
+				followDetailedPath: func(unit *Object) bool {
+					return followMonsterDetailedPath_50D3B0(unit, s.MapTraceRay)
 				},
 			})
 		},
-		pathReset: func() bool {
-			status := s.waypointPathStatus547F70
-			s.waypointPathStatus547F70 = monsterWaypointPathOK547F70
-			return status != monsterWaypointPathOK547F70
+		consumeWaypointSearchFailure: func() bool {
+			result := s.waypointSearchResult_834618
+			s.waypointSearchResult_834618 = monsterWaypointPathOK547F70
+			return result != monsterWaypointPathOK547F70
 		},
 		moveAudio: s.monsterMoveAudio534030,
 		push:      unit.MonsterPushAction,

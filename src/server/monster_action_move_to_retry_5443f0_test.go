@@ -69,7 +69,7 @@ func TestMonsterActionMoveTo5443F0NativeOrderedSpeed(t *testing.T) {
 				beforeUpdate := *update
 				var events []string
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
-				hooks.setMovePath = func(*Object, types.Pointf) bool { events = append(events, "path"); return false }
+				hooks.moveTowardTarget = func(*Object, types.Pointf) bool { events = append(events, "path"); return false }
 				hooks.moveAudio = func(*Object) { events = append(events, "audio") }
 				hooks.pop = func() int { events = append(events, "pop"); return 0 }
 				if !monsterActionMoveToForAction5443F0(unit, action, hooks) {
@@ -114,7 +114,7 @@ func TestMonsterActionMoveTo5443F0NativeStackCapacityRNG(t *testing.T) {
 					deadlineWait = s.Frame() + uint32(wantRNG.IntClamp(15, 30))
 				}
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
-				hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
+				hooks.moveTowardTarget = func(*Object, types.Pointf) bool { return true }
 				audio := 0
 				hooks.moveAudio = func(got *Object) {
 					audio++
@@ -167,7 +167,7 @@ func TestMonsterActionMoveTo5443F0NativeDeadlineCallbackOrder(t *testing.T) {
 				var events []string
 				randomCalls := 0
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
-				hooks.setMovePath = func(*Object, types.Pointf) bool { events = append(events, "path"); return true }
+				hooks.moveTowardTarget = func(*Object, types.Pointf) bool { events = append(events, "path"); return true }
 				hooks.frame = func() uint32 { events = append(events, "frame"); return s.Frame() }
 				hooks.tickRate = func() uint32 { events = append(events, "fps"); return s.TickRate() }
 				hooks.random = func(minimum, maximum int) int {
@@ -224,7 +224,7 @@ func TestMonsterActionMoveTo5443F0NativeStatusOneEntryFrame(t *testing.T) {
 				update.DetailedPathStatus, update.PathRetryFrame = 0x123401, s.Frame()-elapsed
 				var pushed []ai.ActionType
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
-				hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
+				hooks.moveTowardTarget = func(*Object, types.Pointf) bool { return true }
 				frames := 0
 				hooks.frame = func() uint32 { frames++; return uint32(1000 + 7*(frames-1)) }
 				hooks.push = func(kind ai.ActionType, args ...any) *AIStackItem {
@@ -280,8 +280,8 @@ func TestMonsterActionMoveTo5443F0NativeLiveTailStatus(t *testing.T) {
 					}
 				}
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
-				hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
-				hooks.pathReset = func() bool { mutate(); return true }
+				hooks.moveTowardTarget = func(*Object, types.Pointf) bool { return true }
+				hooks.consumeWaypointSearchFailure = func() bool { mutate(); return true }
 				hooks.push = func(kind ai.ActionType, args ...any) *AIStackItem {
 					pushed = append(pushed, kind)
 					if kind == ai.ACTION_RANDOM_WALK {
@@ -320,8 +320,8 @@ func TestMonsterActionMoveTo5443F0NativeArrivalLiveCoordinates(t *testing.T) {
 					head.Args[2] = uintptr(unsafe.Pointer(unit))
 				}
 				hooks := s.monsterActionMoveToHooks5443F0(unit, nil, nil)
-				hooks.setMovePath = func(*Object, types.Pointf) bool { return true }
-				hooks.pathReset = func() bool {
+				hooks.moveTowardTarget = func(*Object, types.Pointf) bool { return true }
+				hooks.consumeWaypointSearchFailure = func() bool {
 					head.SetArgs(types.Ptf(100, 100))
 					return false
 				}

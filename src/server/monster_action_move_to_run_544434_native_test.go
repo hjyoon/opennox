@@ -114,7 +114,7 @@ func TestMonsterActionMoveToRun544434NativeOriginalBands(t *testing.T) {
 						hooks := monsterActionMoveToHooks5443F0{
 							frame: func() uint32 { return 100 }, tickRate: func() uint32 { return 30 },
 							random: func(int, int) int { t.Fatal("run-band decision called random"); return 0 },
-							setMovePath: func(got *Object, pos types.Pointf) bool {
+							moveTowardTarget: func(got *Object, pos types.Pointf) bool {
 								pathCalls++
 								if got != unit || math.Float32bits(pos.X) != tc.x || math.Float32bits(pos.Y) != tc.y {
 									t.Fatal("path callback lost native unit or raw target")

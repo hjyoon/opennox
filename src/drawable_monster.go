@@ -16,176 +16,193 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	monsterTurnDelayDivisor_4BC1E3  = 4
+	ghostDrawRangeSquared_4BC2CA    = 200 * 200
+	monsterIdleLookFrameMask_4BC496 = 3
+
+	monsterIdleLookFirstFrame  = 0
+	monsterIdleLookMiddleFrame = 2
+	monsterIdleLookLastFrame   = 4
+
+	monsterIdleLookTowardMiddle = 0 // Drawable +0x12B, written by 004BC53E and 004BC5B5.
+	monsterIdleLookTowardFirst  = 1 // Set by 004BC56C at the middle frame.
+	monsterIdleLookTowardLast   = 2 // Set by 004BC587 at the middle frame.
+
+	monsterIdleLookRollMax_4BC523     = 100
+	monsterIdleReturnCutoff_4BC52F    = 15
+	monsterIdleLookFirstCutoff_4BC561 = 5
+	monsterIdleLookLastCutoff_4BC57C  = 10
+)
+
 func init() {
-	client.RegisterDraw("MonsterDraw", legacy.Get_nox_thing_monster_draw(), 7, parseMonsterDraw)
+	client.RegisterDraw("MonsterDraw", legacy.Get_nox_thing_monster_draw(), 7, parseMonsterDraw_44BB80)
 }
 
-func parseMonsterDraw(obj *client.ObjectType, f *binfile.MemFile, _ string, _ []byte) error {
-	high := obj.UsesHighNativeMemory()
-	dd, _ := newDrawParserRecord(high, client.MonsterDrawData{})
-	dd.Size = uint32(unsafe.Sizeof(client.MonsterDrawData{}))
+// parseMonsterDraw_44BB80 reads the indexed animation vectors in MonsterDraw.
+// GAME.EXE at PE32 file offset 0x04BB80 allocates 0x304 bytes and stores the
+// draw callback and record at object type offsets +0x58 and +0x5C.
+func parseMonsterDraw_44BB80(objectType *client.ObjectType, file *binfile.MemFile, _ string, _ []byte) error {
+	high := objectType.UsesHighNativeMemory()
+	drawData, _ := newDrawParserRecord(high, client.MonsterDrawData{})
+	drawData.Size = uint32(unsafe.Sizeof(client.MonsterDrawData{}))
 	for {
-		tok := f.ReadU32()
-		if tok == 0x454E4420 { // "END "
+		if sectionTag := file.ReadU32(); sectionTag == client.AnimationSectionEndTag {
 			break
 		}
-		ind := f.ReadU8()
-		if int(ind) >= len(dd.Anim) {
-			return fmt.Errorf("invalid animation index: %d", int(ind))
+		animationIndex := file.ReadU8()
+		if int(animationIndex) >= len(drawData.Anim) {
+			return fmt.Errorf("invalid animation index: %d", int(animationIndex))
 		}
-		f.SkipString8()
-		f.SkipString8()
-		ani := &dd.Anim[ind]
-		if err := readAnimationVectorHeader_44B8B0(ani, f); err != nil {
+		file.SkipString8()
+		file.SkipString8()
+		animation := &drawData.Anim[animationIndex]
+		if err := readAnimationVectorHeader_44B8B0(animation, file); err != nil {
 			return err
 		}
-		if err := loadAnimationVectorFrames_44BC50(ani, f, high); err != nil {
+		if err := loadAnimationVectorFrames_44BC50(animation, file, high); err != nil {
 			return err
 		}
 	}
-	obj.DrawFunc = legacy.Get_nox_thing_monster_draw()
-	obj.DrawData = unsafe.Pointer(dd)
+	objectType.DrawFunc = legacy.Get_nox_thing_monster_draw()
+	objectType.DrawData = unsafe.Pointer(drawData)
 	return nil
 }
 
-func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
-	dd := (*client.MonsterDrawData)(dr.DrawData)
-	if !noxflags.HasGame(noxflags.GameMapEditor) {
-		d := dr.UnionMonster()
-		if dr.AnimationDirection != d.AcceptedDirection {
-			animationIndex := dr.AnimationState
-			if animationIndex != uint32(things.MonsterAnimMelee) &&
-				animationIndex != uint32(things.MonsterAnimRanged) &&
-				animationIndex != uint32(things.MonsterAnimDefend) {
-				if (c.Server.Frame() - d.LastDirectionChangeFrame) >= c.Server.TickRate()/4 {
-					d.LastDirectionChangeFrame = c.Server.Frame()
-					d.AcceptedDirection = dr.AnimationDirection
-				} else {
-					dr.AnimationDirection = d.AcceptedDirection
-				}
-			}
-		}
+// applyMonsterFacingDelay_4BC1A9 follows the facing check in GAME.EXE
+// 004BC180 at PE32 file offset 0x0BC180. The render-facing index reuses the
+// last accepted facing until enough ticks have passed to turn.
+func (c *Client) applyMonsterFacingDelay_4BC1A9(drawable *client.Drawable) {
+	if noxflags.HasGame(noxflags.GameMapEditor) {
+		return
 	}
-	ani := &dd.Anim[dr.AnimationState]
-	if ani.FrameCount == 0 {
-		// no animation :(
+	facing := drawable.UnionMonster()
+	if drawable.AnimationDirection == facing.AcceptedDirection {
+		return
+	}
+	switch drawable.AnimationState {
+	case uint32(things.MonsterAnimMelee), uint32(things.MonsterAnimRanged), uint32(things.MonsterAnimDefend):
+		return
+	}
+	elapsedFrames := c.Server.Frame() - facing.LastDirectionChangeFrame
+	turnDelayFrames := c.Server.TickRate() / monsterTurnDelayDivisor_4BC1E3
+	if elapsedFrames < turnDelayFrames {
+		drawable.AnimationDirection = facing.AcceptedDirection
+		return
+	}
+	facing.LastDirectionChangeFrame = c.Server.Frame()
+	facing.AcceptedDirection = drawable.AnimationDirection
+}
+
+// DrawMonster is the Go implementation of GAME.EXE 004BC180.
+func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Drawable) int {
+	drawData := (*client.MonsterDrawData)(drawable.DrawData)
+	c.applyMonsterFacingDelay_4BC1A9(drawable)
+	animation := &drawData.Anim[drawable.AnimationState]
+	if animation.FrameCount == 0 {
 		return 1
 	}
-	res := 1
-	if int(dr.TypeIDVal) == c.Things.IndByID("Ghost") {
-		// Ghosts are only visible up close or with infravision
-		var dp image.Point
+	drawResult := 1
+	if int(drawable.TypeIDVal) == c.Things.IndByID("Ghost") {
+		var offsetFromViewer image.Point
 		if !noxflags.HasGame(noxflags.GameMapEditor) {
-			dp = dr.PosVec.Sub(c.ClientPlayerUnit().PosVec)
+			offsetFromViewer = drawable.PosVec.Sub(c.ClientPlayerUnit().PosVec)
 		}
 		if c.ClientPlayerUnit() != nil && c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) {
 			c.r.Data().SetColorization_434600(1)
 			c.r.SetColorMultAndIntensity(nox_color_green)
 			c.r.Data().SetAlphaEnabled(true)
 			c.r.Data().SetAlpha(255)
-			c.drawMonsterUpdate(dr)
-			res = c.drawAnimVector(vp, dr, ani)
+			c.advanceMonsterIdleLook_4BC490(drawable)
+			drawResult = c.drawAnimationVector_4BC6B0(viewport, drawable, animation)
 			c.r.Data().SetColorization_434600(0)
-		} else if dp.X*dp.X+dp.Y*dp.Y < 40000 {
+		} else if offsetFromViewer.X*offsetFromViewer.X+offsetFromViewer.Y*offsetFromViewer.Y < ghostDrawRangeSquared_4BC2CA {
 			c.r.Data().SetAlphaEnabled(true)
 			c.r.Data().SetAlpha(0)
-			c.drawMonsterUpdate(dr)
-			res = c.drawAnimVector(vp, dr, ani)
+			c.advanceMonsterIdleLook_4BC490(drawable)
+			drawResult = c.drawAnimationVector_4BC6B0(viewport, drawable, animation)
 			c.r.Data().SetColorization_434600(0)
-		} else {
-			// do not draw the ghost at all
 		}
 	} else {
-		c.drawMonsterUpdate(dr)
-		res = c.drawAnimVector(vp, dr, ani)
+		c.advanceMonsterIdleLook_4BC490(drawable)
+		drawResult = c.drawAnimationVector_4BC6B0(viewport, drawable, animation)
 		c.r.Data().SetColorization_434600(0)
 	}
-	var tm *server.Team
-	if t := nox_xxx_objGetTeamByNetCode_418C80(int(dr.NetCode32)); t != nil {
-		tm = c.Server.Teams.ByID(t.ID)
+	var monsterTeam *server.Team
+	if teamLink := nox_xxx_objGetTeamByNetCode_418C80(int(drawable.NetCode32)); teamLink != nil {
+		monsterTeam = c.Server.Teams.ByID(teamLink.ID)
 	}
-	c.DrawObjectName(vp, dr, tm, "")
-	c.DrawEnchantsTop(vp, dr)
-	c.DrawMonsterHP(vp, dr)
+	c.DrawObjectName(viewport, drawable, monsterTeam, "")
+	c.DrawEnchantsTop(viewport, drawable)
+	c.DrawMonsterHP(viewport, drawable)
 	if !noxflags.HasGamePlay(noxflags.GameplayUseTeams) && (c.ClientPlayerUnit() == nil || !c.ClientPlayerUnit().TeamPtr().Has()) {
 		c.r.Data().SetAlphaEnabled(false)
-		return res
+		return drawResult
 	}
-	var plt *server.ObjectTeam
+	var viewerTeamLink *server.ObjectTeam
 	if !noxflags.HasGame(noxflags.GameHost) {
-		plt = c.ClientPlayerUnit().TeamPtr()
-	} else if pl := c.Server.Players.ByInd(server.HostPlayerIndex); pl != nil && pl.PlayerUnit != nil {
-		plt = pl.PlayerUnit.TeamPtr()
+		viewerTeamLink = c.ClientPlayerUnit().TeamPtr()
+	} else if hostPlayer := c.Server.Players.ByInd(server.HostPlayerIndex); hostPlayer != nil && hostPlayer.PlayerUnit != nil {
+		viewerTeamLink = hostPlayer.PlayerUnit.TeamPtr()
 	}
-	// If monster belongs to the same team as the player - show the colored dot.
-	if plt != nil {
-		drawDot := false
-		ptm := c.Server.Teams.ByID(plt.ID)
-		if ptm != nil && legacy.ClientFriendListed_495A80(dr.NetCode32) != 0 {
-			drawDot = true
+	if viewerTeamLink != nil {
+		viewerTeam := c.Server.Teams.ByID(viewerTeamLink.ID)
+		drawAllyMarker := viewerTeam != nil && legacy.ClientFriendListed_495A80(drawable.NetCode32) != 0
+		if drawAllyMarker && noxflags.HasGame(noxflags.GameModeQuest) && drawable.Class().Has(object.ClassMonster) &&
+			drawable.SubClass().AsMonster().Has(object.MonsterShopkeeper) {
+			drawAllyMarker = false
 		}
-		// Looks like shopkeepers are in the player's team in Quest, so they are excluded here explicitly.
-		// Otherwise, they will also show a dot on top.
-		if drawDot && noxflags.HasGame(noxflags.GameModeQuest) && dr.Class().Has(object.ClassMonster) && dr.SubClass().AsMonster().Has(object.MonsterShopkeeper) {
-			drawDot = false
-		}
-		if drawDot {
-			cl := c.Server.Teams.GetTeamColor(ptm)
-			pos := dr.PosVec
-			pos = pos.Add(image.Point{Y: -(int(dr.Elevation) + int(dr.ZSizeMax)*2)})
-			pos = vp.ToScreenPos(pos)
-			c.r.DrawPointRad(pos, 3, cl)
+		if drawAllyMarker {
+			markerColor := c.Server.Teams.GetTeamColor(viewerTeam)
+			markerWorldPos := drawable.PosVec.Add(image.Point{Y: -(int(drawable.Elevation) + int(drawable.ZSizeMax)*2)})
+			c.r.DrawPointRad(viewport.ToScreenPos(markerWorldPos), 3, markerColor)
 		}
 	}
 	c.r.Data().SetAlphaEnabled(false)
-	return res
+	return drawResult
 }
 
-func (c *Client) drawMonsterUpdate(dr *client.Drawable) {
-	if !dr.SubClass().AsMonster().Has(object.MonsterLookAround) {
+// advanceMonsterIdleLook_4BC490 follows GAME.EXE at PE32 file offset 0x0BC490.
+// The current index lives at Drawable +0x134 and the target at +0x12B.
+func (c *Client) advanceMonsterIdleLook_4BC490(drawable *client.Drawable) {
+	if !drawable.SubClass().AsMonster().Has(object.MonsterLookAround) ||
+		drawable.AnimationState != uint32(things.MonsterAnimIdle) || c.Server.Frame()&monsterIdleLookFrameMask_4BC496 != 0 {
 		return
 	}
-	if dr.AnimationState != 8 { // IDLE
-		return
-	}
-	if c.Server.Frame()&3 != 0 {
-		return
-	}
-	switch dr.AnimationFrame {
-	case 0:
-		if v := c.Server.Rand.Other.Int(0, 100); v < 15 {
-			dr.AngleOrIdleState = 0
-			dr.AnimationFrame++
+	switch drawable.AnimationFrame {
+	case monsterIdleLookFirstFrame:
+		if roll := c.Server.Rand.Other.Int(0, monsterIdleLookRollMax_4BC523); roll < monsterIdleReturnCutoff_4BC52F {
+			drawable.AngleOrIdleState = monsterIdleLookTowardMiddle
+			drawable.AnimationFrame++
 		}
-	case 2:
-		if v := c.Server.Rand.Other.Int(0, 100); v < 5 {
-			dr.AngleOrIdleState = 1
-			dr.AnimationFrame--
-		} else if v < 10 {
-			dr.AngleOrIdleState = 2
-			dr.AnimationFrame++
+	case monsterIdleLookMiddleFrame:
+		if roll := c.Server.Rand.Other.Int(0, monsterIdleLookRollMax_4BC523); roll < monsterIdleLookFirstCutoff_4BC561 {
+			drawable.AngleOrIdleState = monsterIdleLookTowardFirst
+			drawable.AnimationFrame--
+		} else if roll < monsterIdleLookLastCutoff_4BC57C {
+			drawable.AngleOrIdleState = monsterIdleLookTowardLast
+			drawable.AnimationFrame++
 		}
-	case 4:
-		if v := c.Server.Rand.Other.Int(0, 100); v < 15 {
-			dr.AngleOrIdleState = 0
-			dr.AnimationFrame--
+	case monsterIdleLookLastFrame:
+		if roll := c.Server.Rand.Other.Int(0, monsterIdleLookRollMax_4BC523); roll < monsterIdleReturnCutoff_4BC52F {
+			drawable.AngleOrIdleState = monsterIdleLookTowardMiddle
+			drawable.AnimationFrame--
 		}
 	default:
-		switch dr.AngleOrIdleState {
-		case 0:
-			if dr.AnimationFrame < 2 {
-				dr.AnimationFrame++
+		switch drawable.AngleOrIdleState {
+		case monsterIdleLookTowardMiddle:
+			if drawable.AnimationFrame < monsterIdleLookMiddleFrame {
+				drawable.AnimationFrame++
 			} else {
-				dr.AnimationFrame--
+				drawable.AnimationFrame--
 			}
-		case 1:
-			dr.AnimationFrame--
-			return
-		case 2:
-			dr.AnimationFrame++
+		case monsterIdleLookTowardFirst:
+			drawable.AnimationFrame--
+		case monsterIdleLookTowardLast:
+			drawable.AnimationFrame++
 		default:
-			dr.AnimationFrame = 2
-			dr.AngleOrIdleState = 0
+			drawable.AnimationFrame = monsterIdleLookMiddleFrame
+			drawable.AngleOrIdleState = monsterIdleLookTowardMiddle
 		}
 	}
 }

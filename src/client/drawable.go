@@ -552,10 +552,10 @@ type DrawableUnion struct {
 // DrawableUnionMonster holds the turn-delay state used by GAME.EXE 004BC180.
 // The remaining bytes retain the shape of the shared payload.
 type DrawableUnionMonster struct {
-	AcceptedDirection        uint8  // PE32 drawable +0x1B0. Updated by 004BC1FE after the turn delay.
+	AcceptedDirection        uint8  // PE32 drawable +0x1B0. Last accepted facing index. 004BC1EA restores it, 004BC1FE records a turn.
 	DirectionPaddingByte     uint8  // PE32 drawable +0x1B1.
 	DirectionPaddingWord     uint16 // PE32 drawable +0x1B2.
-	LastDirectionChangeFrame uint32 // PE32 drawable +0x1B4. Updated by 004BC1F2.
+	LastDirectionChangeFrame uint32 // PE32 drawable +0x1B4. Game frame from 004BC1F2, subtracted at 004BC1DB.
 	SharedPayloadWordAt1B8   uint32 // PE32 drawable +0x1B8.
 	SharedPayloadWordAt1BC   uint32 // PE32 drawable +0x1BC.
 	SharedPayloadHalfAt1C0   int16  // PE32 drawable +0x1C0.
@@ -727,7 +727,7 @@ type Drawable struct {
 	ColorLightRotation           uint32         // PE32 +0x10C. Start angle and signed speed used by 004CE960.
 	ColorLightRotationEnd        uint32         // PE32 +0x110. The low WORD is the bounded rotation end angle.
 	AnimationState               uint32         // PE32 +0x114. Animation table index stored by GAME.EXE 0048EF48 and 00494E3E.
-	XStatusFlags                 uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
+	XStatusFlags                 uint32         // PE32 +0x118. Received from opcode 0x65 at 0048FDFC. 004BBF20 reads animation state bits.
 	MinimapMarkerReasons         uint8          // PE32 +0x11C. GAME.EXE 00459DE3 combines reasons, 00459E4B clears selected bits.
 	MinimapPaddingByte           uint8          // PE32 +0x11D.
 	MinimapPaddingWord           uint16         // PE32 +0x11E.
@@ -737,12 +737,12 @@ type Drawable struct {
 	VerticalSpeed                int8           // PE32 +0x128. Signed vertical velocity stored by the ballistic update at 004CCD90.
 	AnimationDirection           byte           // PE32 +0x129. Facing index in the nine-slot vector, stored by 0048EF19 and 0048EF23.
 	Weight                       byte           // 74, 298
-	AngleOrIdleState             byte           // PE32 +0x12B. Door and particle angle or monster idle state.
+	AngleOrIdleState             byte           // PE32 +0x12B. Door or particle angle. 004BC4D7 reads the monster's idle look target.
 	DrawFuncPtr                  unsafe.Pointer // 75, 300, (*DrawFuncPtr)(uint32_t*, nox_drawable*) same as CObjectType->draw_func
-	DrawData                     unsafe.Pointer // 76, 304
+	DrawData                     unsafe.Pointer // PE32 +0x130. Registered draw record read at 004BC197 and 004BC704.
 	AnimationFrame               uint32         // PE32 +0x134. Frame index written by GAME.EXE 0045ABAC.
 	PreviousAnimationFrame       uint32         // PE32 +0x138. Previous index saved by 0045ABA6.
-	AnimationStartFrame          uint32         // PE32 +0x13C. Game frame of a state change at 00494BD2 and 00494E44.
+	AnimationStartFrame          uint32         // PE32 +0x13C. State clock started by 00494BD2, 00494E44, or 004BBF2B.
 	LastActivationFrame          uint32         // PE32 +0x140. Set by 0045A3DE, refreshed by 0048E970, and checked at 0045A6C6.
 	EffectReferenceX             uint32         // PE32 +0x144. Prediction origin (004CA540), arrow trail origin (004B7920/004B79D0), or UndeadKiller target (004B7A80).
 	EffectReferenceY             uint32         // PE32 +0x148. Y coordinate of the effect reference point.
@@ -771,7 +771,7 @@ type Drawable struct {
 	PreviousPlayerDrawable       *Drawable      // PE32 +0x1A4. Read when unlinking at 00459F1A.
 	NextAmbientLoopDrawable      *Drawable      // PE32 +0x1A8. GAME.EXE 00459F4A links the source, 0045A0A8 reads the next one.
 	PreviousAmbientLoopDrawable  *Drawable      // PE32 +0x1AC. GAME.EXE 00459F7E reads the previous source when unlinking.
-	Union                        DrawableUnion  // 108, 432
+	Union                        DrawableUnion  // PE32 +0x1B0. Callback-specific drawable payload.
 	InventoryCopyTail            uint32         // PE32 +0x1C4. Sixth word of the item payload copied by GAME.EXE 00464A84 and 00465B20.
 	EffectListHead               *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
 	SecondaryClientUpdateFuncPtr unsafe.Pointer // PE32 +0x1CC. Called by 0049BDB8 when the primary callback is absent or returns nonzero.

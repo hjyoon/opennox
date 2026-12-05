@@ -9,19 +9,17 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// ParseAnimStateDrawData ports nox_things_animate_state_draw_parse and its
-// single-sequence frame loader. The binary input remains the original PE32
-// format, while dd uses the target architecture's native pointer width.
-func ParseAnimStateDrawData(dd *AnimationStateDrawData, f *binfile.MemFile, imageRef func(id int, typ byte, name string) noxrender.ImageHandle) error {
-	return ParseAnimStateDrawDataWithAllocator(dd, f, imageRef, func(count int) ([]noxrender.ImageHandle, func()) {
+// ParseAnimStateDrawData reads GAME.EXE's animation state format from 0044BD90.
+func ParseAnimStateDrawData(drawData *AnimationStateDrawData, file *binfile.MemFile, imageRef func(id int, typ byte, name string) noxrender.ImageHandle) error {
+	return ParseAnimStateDrawDataWithAllocator(drawData, file, imageRef, func(count int) ([]noxrender.ImageHandle, func()) {
 		return alloc.Make([]noxrender.ImageHandle{}, count)
 	})
 }
 
 // ParseAnimStateDrawDataHigh uses the same binary parser and failure cleanup
 // while requesting high foreign frame arrays for an explicit native owner.
-func ParseAnimStateDrawDataHigh(dd *AnimationStateDrawData, f *binfile.MemFile, imageRef func(id int, typ byte, name string) noxrender.ImageHandle) error {
-	return ParseAnimStateDrawDataWithAllocator(dd, f, imageRef, func(count int) ([]noxrender.ImageHandle, func()) {
+func ParseAnimStateDrawDataHigh(drawData *AnimationStateDrawData, file *binfile.MemFile, imageRef func(id int, typ byte, name string) noxrender.ImageHandle) error {
+	return ParseAnimStateDrawDataWithAllocator(drawData, file, imageRef, func(count int) ([]noxrender.ImageHandle, func()) {
 		return alloc.MakeHigh([]noxrender.ImageHandle{}, count)
 	})
 }
@@ -29,86 +27,78 @@ func ParseAnimStateDrawDataHigh(dd *AnimationStateDrawData, f *binfile.MemFile, 
 // ParseAnimStateDrawDataWithAllocator lets the C ABI supply its current
 // allocation policy while using the same layout, parser and cleanup.
 func ParseAnimStateDrawDataWithAllocator(
-	dd *AnimationStateDrawData, f *binfile.MemFile,
-	imageRef func(id int, typ byte, name string) noxrender.ImageHandle,
-	allocate func(count int) ([]noxrender.ImageHandle, func()),
+	drawData *AnimationStateDrawData, file *binfile.MemFile,
+	imageRef func(imageID int, imageType byte, imageName string) noxrender.ImageHandle,
+	allocateFrames func(count int) ([]noxrender.ImageHandle, func()),
 ) (err error) {
-	dd.Size = uint32(unsafe.Sizeof(*dd))
-	var frameAllocs [3]func()
+	drawData.Size = uint32(unsafe.Sizeof(*drawData))
+	var freeStateFrames [3]func()
 	defer func() {
 		if err != nil {
-			for i, free := range frameAllocs {
+			for stateIndex, free := range freeStateFrames {
 				if free != nil {
 					free()
-					dd.Anim[i].Frames[0] = nil
+					drawData.Anim[stateIndex].Frames[0] = nil
 				}
 			}
 		}
 	}()
 
 	for {
-		cmd := f.ReadU32()
-		if cmd == 0x454E4420 { // "END "
+		if sectionTag := file.ReadU32(); sectionTag == AnimationSectionEndTag {
 			return nil
 		}
-		params := f.ReadU32()
-		if params&0xE == 0 {
-			return fmt.Errorf("invalid animate-state parameters: %#x", params)
+		stateBits := file.ReadU32()
+		if stateBits&(AnimationStatePrimaryBit|AnimationStateSecondaryBit|AnimationStateTertiaryBit) == 0 {
+			return fmt.Errorf("invalid animate-state parameters: %#x", stateBits)
 		}
 
 		// These are legacy selector strings (normally "NULL" and empty).
-		f.SkipString8()
-		f.SkipString8()
+		file.SkipString8()
+		file.SkipString8()
 
-		ind := 0
-		if params&2 == 0 {
-			if params&4 != 0 {
-				ind = 1
-			} else {
-				ind = 2
-			}
-		}
-		ani := &dd.Anim[ind]
-		ani.FrameCount = uint16(f.ReadU8())
-		ani.FrameDelay = uint16(f.ReadU8())
-		kind, readErr := f.ReadString8()
+		stateIndex := AnimationStateVectorIndex_44BE05(stateBits)
+		vector := &drawData.Anim[stateIndex]
+		vector.FrameCount = uint16(file.ReadU8())
+		vector.FrameDelay = uint16(file.ReadU8())
+		kindName, readErr := file.ReadString8()
 		if readErr != nil {
 			return readErr
 		}
-		ani.Kind = ParseAnimKind(kind)
+		vector.Kind = ParseAnimKind(kindName)
 
-		if free := frameAllocs[ind]; free != nil {
+		if free := freeStateFrames[stateIndex]; free != nil {
 			free()
-			frameAllocs[ind] = nil
-			ani.Frames[0] = nil
+			freeStateFrames[stateIndex] = nil
+			vector.Frames[0] = nil
 		}
-		cnt := int(ani.FrameCount)
-		if cnt == 0 {
+		frameCount := int(vector.FrameCount)
+		if frameCount == 0 {
 			continue
 		}
 		if imageRef == nil {
 			return fmt.Errorf("animate-state image resolver is nil")
 		}
-		frames, free := allocate(cnt)
-		frameAllocs[ind] = free
-		if len(frames) != cnt {
-			return fmt.Errorf("cannot allocate %d animate-state frames", cnt)
+		frames, free := allocateFrames(frameCount)
+		freeStateFrames[stateIndex] = free
+		if len(frames) != frameCount {
+			return fmt.Errorf("cannot allocate %d animate-state frames", frameCount)
 		}
-		ani.Frames[0] = &frames[0]
-		for i := range frames {
-			id := f.ReadI32()
+		vector.Frames[0] = &frames[0]
+		for frameIndex := range frames {
+			imageID := file.ReadI32()
 			var (
-				typ  byte
-				name string
+				imageType byte
+				imageName string
 			)
-			if id == -1 {
-				typ = f.ReadU8()
-				name, readErr = f.ReadString8()
+			if imageID == -1 {
+				imageType = file.ReadU8()
+				imageName, readErr = file.ReadString8()
 				if readErr != nil {
 					return readErr
 				}
 			}
-			frames[i] = imageRef(int(id), typ, name)
+			frames[frameIndex] = imageRef(int(imageID), imageType, imageName)
 		}
 	}
 }

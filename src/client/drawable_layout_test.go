@@ -85,10 +85,13 @@ func TestDrawableColorLightDataNativeLayout(t *testing.T) {
 func TestDrawableAnimationNativeLayout(t *testing.T) {
 	pointerSize := unsafe.Sizeof(uintptr(0))
 	var drawable Drawable
+	var monsterFacing DrawableUnionMonster
 	var nativeFieldShift, nativeFrameShift uintptr
+	unionOffset := uintptr(0x1B0)
 	if pointerSize == 8 {
 		nativeFieldShift = 28
 		nativeFrameShift = 36
+		unionOffset = 0x230
 	}
 	fields := []struct {
 		name string
@@ -96,11 +99,16 @@ func TestDrawableAnimationNativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"AnimationState", unsafe.Offsetof(drawable.AnimationState), 0x114 + nativeFieldShift},
+		{"XStatusFlags", unsafe.Offsetof(drawable.XStatusFlags), 0x118 + nativeFieldShift},
 		{"LastNetworkUpdateFrame", unsafe.Offsetof(drawable.LastNetworkUpdateFrame), 0x120 + nativeFieldShift},
 		{"AnimationDirection", unsafe.Offsetof(drawable.AnimationDirection), 0x129 + nativeFieldShift},
+		{"AngleOrIdleState", unsafe.Offsetof(drawable.AngleOrIdleState), 0x12B + nativeFieldShift},
+		{"DrawData", unsafe.Offsetof(drawable.DrawData), 0x134 + nativeFrameShift - pointerSize},
 		{"AnimationFrame", unsafe.Offsetof(drawable.AnimationFrame), 0x134 + nativeFrameShift},
 		{"PreviousAnimationFrame", unsafe.Offsetof(drawable.PreviousAnimationFrame), 0x138 + nativeFrameShift},
 		{"AnimationStartFrame", unsafe.Offsetof(drawable.AnimationStartFrame), 0x13C + nativeFrameShift},
+		{"UnionMonster().AcceptedDirection", unsafe.Offsetof(drawable.Union) + unsafe.Offsetof(monsterFacing.AcceptedDirection), unionOffset},
+		{"UnionMonster().LastDirectionChangeFrame", unsafe.Offsetof(drawable.Union) + unsafe.Offsetof(monsterFacing.LastDirectionChangeFrame), unionOffset + 4},
 	}
 	for _, field := range fields {
 		if field.got != field.want {
@@ -141,6 +149,26 @@ func TestDrawableAnimationNativeLayout(t *testing.T) {
 	}
 
 	var state AnimationStateDrawData
+	var monster MonsterDrawData
+	var vector AnimationVector
+	vectorFields := []struct {
+		name string
+		got  uintptr
+		want uintptr
+	}{
+		{"AnimationVector.Frames", unsafe.Offsetof(vector.Frames), pointerSize},
+		{"AnimationVector.FrameCount", unsafe.Offsetof(vector.FrameCount), 10 * pointerSize},
+		{"AnimationVector.FrameDelay", unsafe.Offsetof(vector.FrameDelay), 10*pointerSize + 2},
+		{"AnimationVector.Kind", unsafe.Offsetof(vector.Kind), 10*pointerSize + 4},
+		{"AnimationStateDrawData.Anim", unsafe.Offsetof(state.Anim), pointerSize},
+		{"MonsterDrawData.Anim", unsafe.Offsetof(monster.Anim), pointerSize},
+	}
+	for _, field := range vectorFields {
+		if field.got != field.want {
+			t.Errorf("%s offset = %#x, want %#x", field.name, field.got, field.want)
+		}
+	}
+
 	stride := uintptr(unsafe.Pointer(&state.Anim[1])) - uintptr(unsafe.Pointer(&state.Anim[0]))
 	if stride != unsafe.Sizeof(AnimationVector{}) {
 		t.Fatalf("animation state stride = %d, want native vector size %d", stride, unsafe.Sizeof(AnimationVector{}))

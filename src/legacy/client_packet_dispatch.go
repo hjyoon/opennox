@@ -16,7 +16,7 @@ func Nox_xxx_netOnPacketRecvCli_48EA70_switch(playerIndex ntype.PlayerInd, op ne
 	if size, handled := clientControlPacket(playerIndex, op, data); handled {
 		return size
 	}
-	if size, handled := clientSettingsPacket(op, data); handled {
+	if size, handled := dispatchClientSettingsPacket(op, data); handled {
 		return size
 	}
 	switch op {

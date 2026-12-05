@@ -75,17 +75,15 @@ func ResetPlayerScores_416E50(reportScores int) {
 	resetPlayerScoresNative416E50(int32(reportScores))
 }
 
-const serverGUISettingsWireSize = 58 // GAME.EXE 004DD9CF and 004DD9E1 copy 14 DWORDs and one word.
-
-func sendServerGUISettings_4DD9B0(code byte, settings unsafe.Pointer, player int32) int32 {
-	var packet [2 + serverGUISettingsWireSize]byte
-	packet[0], packet[1] = byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS), code
-	copy(packet[2:], unsafe.Slice((*byte)(settings), serverGUISettingsWireSize))
-	return enqueueImportantPacket_4E5030(player, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketSequenced)
+func sendServerGUISettings_4DD9B0(recordIndex byte, settings unsafe.Pointer, recipient int32) int32 {
+	packet := [server.ServerGUISettingsPacketSize]byte{byte(netmsg.MSG_UPDATE_GUI_GAME_SETTINGS)}
+	packet[server.ServerGUISettingsIndexOffset] = recordIndex
+	copy(packet[server.ServerGUISettingsRecordOffset:], unsafe.Slice((*byte)(settings), server.SettingsRecordSizePE32))
+	return enqueueImportantPacket_4E5030(recipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketSequenced)
 }
 
-func SendServerGUISettings_4DD9B0(code int, settings *server.Settings2, player int) {
-	sendServerGUISettings_4DD9B0(byte(code), unsafe.Pointer(settings), int32(player))
+func SendServerGUISettings_4DD9B0(recordIndex int, settings *server.Settings2, recipient int) {
+	sendServerGUISettings_4DD9B0(byte(recordIndex), unsafe.Pointer(settings), int32(recipient))
 }
 
 func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {

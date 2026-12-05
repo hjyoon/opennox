@@ -10,7 +10,7 @@ func matchScoreLimit(host bool) int32 {
 		flags := int16(noxflags.GetGame())
 		return int32(uint16(gameModeScoreLimit_40A020(flags)))
 	}
-	settings := (*server.Settings2)(cliGamedataNative416590(0))
+	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
 	return int32(settings.ScoreLimit)
 }
 

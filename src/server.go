@@ -1000,7 +1000,7 @@ func mapMetadataGameFlags_4CFFA0(metadata unsafe.Pointer) noxflags.GameFlag {
 }
 
 func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
-	settings := getCurrentSettings2()
+	settings := activeGameSettingsRecord_4165B0()
 	if noxflags.HasGame(noxflags.GameModeElimination) && (memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 || (settings.GameFlags&0x400 == 0)) {
 		legacy.SetServerNoRespawnRule_40A5E0(0)
 	}

@@ -568,17 +568,16 @@ func (s *Server) FreeMapStaging_503F40() {
 }
 
 func nox_xxx_mapSetDataDefault_416500() {
-	// TODO: cannot replace because of struct size mismatch
-	//*getSettings2ByInd(0) = server.Settings2{}
-	//*getSettings2ByInd(1) = server.Settings2{}
-	*(*[58]byte)(unsafe.Pointer(getSettings2ByInd(0))) = [58]byte{}
-	*(*[58]byte)(unsafe.Pointer(getSettings2ByInd(1))) = [58]byte{}
+	// Clear the packed records at 0062F048 using their PE32 stride.
+	var emptySettings [server.SettingsRecordSizePE32]byte
+	*(*[server.SettingsRecordSizePE32]byte)(unsafe.Pointer(gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex))) = emptySettings
+	*(*[server.SettingsRecordSizePE32]byte)(unsafe.Pointer(gameSettingsRecord_416590(server.GameSettingsOptionsRecordIndex))) = emptySettings
 
 	sinfo := getServerSettings()
 	*sinfo = server.Settings{}
 
 	*memmap.PtrUint8(0x5D4594, 371684) = 0
-	setCurrentSettings2Ind(0)
+	setActiveGameSettingsIndex_62F17C(server.GameSettingsLiveRecordIndex)
 
 	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMin)) = math.MaxUint16
 	*(*uint16)(unsafe.Pointer(&sinfo.RestrictedPingMax)) = math.MaxUint16

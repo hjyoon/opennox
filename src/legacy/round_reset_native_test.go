@@ -28,7 +28,7 @@ func TestRoundResetGameSettingsPacketsExcludeHost(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 	})
-	settings := (*server.Settings2)(cliGamedataNative416590(0))
+	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
 	oldSettings := *settings
 	name := memmap.Slice(0x5d4594, 1324)[:16]
 	oldName := bytes.Clone(name)

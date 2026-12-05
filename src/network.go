@@ -266,7 +266,7 @@ func noxnetJoinCheck(request *noxnet.MsgServerTryJoin, atCapacity bool, add func
 	s := noxServer
 	canReplaceObserver := false
 	settings := getServerSettings()
-	getSettings2ByInd(0)
+	gameSettingsRecord_416590(0)
 
 	// TODO: This code is disabled because it causes issues with players reconnecting to the server.
 	//       For some reason the player record gets stuck in the server's player list, so this check fails.
@@ -432,8 +432,9 @@ func requestClientTimestampResync_43CF70() {
 	}
 }
 
-func (s *Server) sendSettings(u *server.Object) {
-	pl := u.ControllingPlayer()
+// GAME.EXE 004DDB40 (PE32 file offset 0xDDB40) sends a joining player's initial state.
+func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
+	player := joiningUnit.ControllingPlayer()
 	{
 		buf, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 			T: noxnet.Timestamp(s.Frame()),
@@ -441,37 +442,37 @@ func (s *Server) sendSettings(u *server.Object) {
 		if err != nil {
 			panic(err)
 		}
-		s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, buf)
+		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, buf)
 	}
 	{
 		buf, err := netmsg.Append(nil, &noxnet.MsgJoinData{
-			NetCode: noxnet.NetCode(s.GetUnitNetCode(u)),
-			Unk2:    uint32(pl.PrivateTeamID),
+			NetCode: noxnet.NetCode(s.GetUnitNetCode(joiningUnit)),
+			Unk2:    uint32(player.PrivateTeamID),
 		})
 		if err != nil {
 			panic(err)
 		}
-		s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, buf)
+		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, buf)
 		legacy.RefreshGameSettings_4161E0()
 	}
 
-	settings := getSettings2ByInd(0)
+	settings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
 	timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(settings.GameFlags))
 	packet := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
 		legacy.ServerRuleFlags_409E60(), byte(s.getServerMaxPlayers()),
 		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)), byte(timeLimit))
-	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, packet[:])
+	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet[:])
 
 	details := server.GameSettingsDetailsPacket(s.getServerName(), settings)
 	if legacy.MatchTimerState_40A220() != 0 && (s.MatchCountdownActive_5D539C() || timeLimit != 0) {
-		binary.LittleEndian.PutUint32(details[45:49], legacy.MatchTimerRemainingMillis_40A230())
+		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], legacy.MatchTimerRemainingMillis_40A230())
 	}
-	s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, details[:])
+	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, details[:])
 	{
 		var buf [129]byte
-		nox_xxx_netNewPlayerMakePacket_4DDA90(buf[:], pl)
-		s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, buf[:129])
-		s.Nox_xxx_netSendBySock_4DDDC0(pl.PlayerIndex())
+		nox_xxx_netNewPlayerMakePacket_4DDA90(buf[:], player)
+		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, buf[:129])
+		s.Nox_xxx_netSendBySock_4DDDC0(player.PlayerIndex())
 	}
 	{
 		buf, err := netmsg.Append(nil, &noxnet.MsgUseMap{
@@ -482,8 +483,8 @@ func (s *Server) sendSettings(u *server.Object) {
 		if err != nil {
 			panic(err)
 		}
-		s.NetStr.ByPlayer(pl).SendReliable(buf)
-		legacy.ReportJoinInventoryAppearances_4DDE10(pl.Index(), pl)
+		s.NetStr.ByPlayer(player).SendReliable(buf)
+		legacy.ReportJoinInventoryAppearances_4DDE10(player.Index(), player)
 	}
 }
 

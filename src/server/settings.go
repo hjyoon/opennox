@@ -10,7 +10,24 @@ type Settings3 struct {
 	Words [5]uint32 // PE32 offset 0. Five DWORDs in the spell allowance mask.
 }
 
-const SettingsMapNameSize = 9
+const (
+	SettingsMapNameSize    = 9
+	SettingsServerNameSize = 15
+
+	SettingsSpellMaskOffset  = 0x18
+	SettingsWeaponMaskOffset = 0x2C
+	SettingsArmorMaskOffset  = 0x30
+	SettingsModeFlagsOffset  = 0x34
+	SettingsScoreLimitOffset = 0x36
+	SettingsTimeLimitOffset  = 0x38
+	SettingsNewGameOffset    = 0x39
+	// GAME.EXE 00416590 (PE32 file offset 0x16590) uses a 58-byte record stride.
+	SettingsRecordSizePE32 = 0x3A
+
+	// GAME.EXE 0048F5CD (PE32 file offset 0x8F5CD) copies the options record to the live record.
+	GameSettingsLiveRecordIndex    = 0
+	GameSettingsOptionsRecordIndex = 1
+)
 
 // Settings2 retains the map rule record used by GAME.EXE 0057AAA0 and 00554040.
 type Settings2 struct {
@@ -18,11 +35,22 @@ type Settings2 struct {
 	AllowedSpellMask  Settings3 // PE32 +0x18. 0057A21D locates the five spell-allowance words.
 	AllowedWeaponMask [4]byte   // PE32 +0x2C. 0057A220 locates the weapon allowance bits.
 	AllowedArmorMask  uint32    // PE32 +0x30. 0057A242 initializes the armor allowance bits.
-	GameFlags         uint16    // PE32 offset 52.
-	ScoreLimit        uint16    // PE32 offset 54.
-	TimeLimitMinutes  uint8     // PE32 offset 56.
-	NewGame           uint8     // PE32 offset 57. New Game selection in server options.
+	GameFlags         uint16    // PE32 +0x34. GAME.EXE 0048F36C records the game mode flags.
+	ScoreLimit        uint16    // PE32 +0x36. GAME.EXE 0048F357 records the score limit.
+	TimeLimitMinutes  uint8     // PE32 +0x38. GAME.EXE 0048F35E records the time limit.
+	NewGame           uint8     // PE32 +0x39. New Game selection in server options.
 }
+
+var (
+	_ = [1]struct{}{}[SettingsSpellMaskOffset-unsafe.Offsetof(Settings2{}.AllowedSpellMask)]
+	_ = [1]struct{}{}[SettingsWeaponMaskOffset-unsafe.Offsetof(Settings2{}.AllowedWeaponMask)]
+	_ = [1]struct{}{}[SettingsArmorMaskOffset-unsafe.Offsetof(Settings2{}.AllowedArmorMask)]
+	_ = [1]struct{}{}[SettingsModeFlagsOffset-unsafe.Offsetof(Settings2{}.GameFlags)]
+	_ = [1]struct{}{}[SettingsScoreLimitOffset-unsafe.Offsetof(Settings2{}.ScoreLimit)]
+	_ = [1]struct{}{}[SettingsTimeLimitOffset-unsafe.Offsetof(Settings2{}.TimeLimitMinutes)]
+	_ = [1]struct{}{}[SettingsNewGameOffset-unsafe.Offsetof(Settings2{}.NewGame)]
+	_ = [1]struct{}{}[SettingsRecordSizePE32-unsafe.Offsetof(Settings2{}.NewGame)-unsafe.Sizeof(Settings2{}.NewGame)]
+)
 
 func (s *Settings2) MapName() string {
 	return alloc.GoStringS(s.MapAndServerName[:SettingsMapNameSize])

@@ -17,7 +17,7 @@ func clientScorePlayer(data []byte) *server.Player {
 }
 
 func clientScoreLesson(data []byte) {
-	settings := (*server.Settings2)(cliGamedataNative416590(0))
+	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
 	if !Nox_client_isConnected() {
 		return
 	}

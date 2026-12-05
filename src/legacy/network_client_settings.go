@@ -14,43 +14,44 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	clientPreviousGameSettingsOffset_6F97D8 = 1200708 // GAME.EXE 0x48F528 copies the settings record to the comparison snapshot.
-)
-
-const clientSettingsRecordSize = 58
+// GAME.EXE 0048F528 (PE32 file offset 0x8F528) copies the record to this snapshot.
+const clientPreviousGameSettingsOffset_6F97D8 = 0x6F97D8 - 0x5D4594
 const clientDecodeStringsFile = `C:\NoxPost\src\Client\Network\cdecode.c`
 
-func clientSettingsRecord(index byte) []byte {
-	return unsafe.Slice((*byte)(cliGamedataNative416590(int32(index))), clientSettingsRecordSize)
+func clientSettingsRecordBytes(index byte) []byte {
+	return unsafe.Slice((*byte)(gameSettingsRecordPointer_416590(int32(index))), server.SettingsRecordSizePE32)
 }
 
-func clientGameSettingsPacket(data []byte) {
+// receiveGameSettings_48F297 handles MSG_GAME_SETTINGS at PE32 file offset 0x8F297.
+func receiveGameSettings_48F297(data []byte) {
 	legacyWords.clientGameSettingsChanged_6F9814 = 0
-	frame := binary.LittleEndian.Uint32(data[1:5])
-	if uint32(lastGameSettingsFrame_40A350()) >= frame {
+	serverFrame := binary.LittleEndian.Uint32(data[server.GameSettingsFrameOffset:])
+	if uint32(lastGameSettingsFrame_40A350()) >= serverFrame {
 		return
 	}
-	setLastGameSettingsFrame_40A340(int32(frame))
+	setLastGameSettingsFrame_40A340(int32(serverFrame))
 	hadCTF := noxflags.HasGame(noxflags.GameModeCTF)
 	hadQuest := noxflags.HasGame(noxflags.GameModeQuest)
 	if noxflags.HasGame(noxflags.GameHost) {
 		return
 	}
-	noxflags.UnsetGame(noxflags.GameFlag(524272))
-	noxflags.SetGame(noxflags.GameFlag(binary.LittleEndian.Uint32(data[9:13])))
-	replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[13:17])))
-	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[5:9]))
-	setServerPlayerLimit_409F80(int32(data[17]))
+	noxflags.UnsetGame(noxflags.GameServerSettings)
+	noxflags.SetGame(noxflags.GameFlag(binary.LittleEndian.Uint32(data[server.GameSettingsGameFlagsOffset:])))
+	replaceServerRuleFlags_409E40(int32(binary.LittleEndian.Uint32(data[server.GameSettingsRuleFlagsOffset:])))
+	Nox_client_setVersion_409AE0(binary.LittleEndian.Uint32(data[server.GameSettingsProtocolVersionOffset:]))
+	setServerPlayerLimit_409F80(int32(data[server.GameSettingsPlayerLimitOffset]))
 
-	settings := clientSettingsRecord(0)
-	if int(int8(settings[56])) != int(data[19]) || binary.LittleEndian.Uint16(settings[54:56]) != uint16(data[18]) {
+	settings := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
+	scoreLimit := uint16(data[server.GameSettingsScoreLimitOffset])
+	timeLimit := data[server.GameSettingsTimeLimitOffset]
+	if int(int8(settings[server.SettingsTimeLimitOffset])) != int(timeLimit) || binary.LittleEndian.Uint16(settings[server.SettingsScoreLimitOffset:]) != scoreLimit {
 		legacyWords.clientGameSettingsChanged_6F9814 = 1
 	}
-	binary.LittleEndian.PutUint16(settings[54:56], uint16(data[18]))
-	settings[56] = data[19]
-	if int8(data[9]) >= 0 {
-		copy(settings[52:54], data[9:11])
+	binary.LittleEndian.PutUint16(settings[server.SettingsScoreLimitOffset:], scoreLimit)
+	settings[server.SettingsTimeLimitOffset] = timeLimit
+	if data[server.GameSettingsGameFlagsOffset]&byte(noxflags.GameModeChat) == 0 {
+		modeFlags := binary.LittleEndian.Uint16(data[server.GameSettingsGameFlagsOffset:])
+		binary.LittleEndian.PutUint16(settings[server.SettingsModeFlagsOffset:], modeFlags)
 		alloc.StrCopy(settings[:server.SettingsMapNameSize], CurrentMapName_409B40())
 	}
 	if !noxflags.HasGame(noxflags.GameModeCTF) {
@@ -75,51 +76,57 @@ func clientGameSettingsPacket(data []byte) {
 	}
 }
 
-func clientGameSettings2Packet(data []byte) {
+// receiveGameSettingsDetails_48F468 handles MSG_GAME_SETTINGS_2 at PE32 file offset 0x8F468.
+func receiveGameSettingsDetails_48F468(data []byte) {
 	if noxflags.HasGame(noxflags.GameHost) {
 		return
 	}
-	settings := clientSettingsRecord(0)
-	name := data[1:16]
-	if end := bytes.IndexByte(name, 0); end >= 0 {
-		name = name[:end]
+	settings := clientSettingsRecordBytes(server.GameSettingsLiveRecordIndex)
+	wireName := data[server.GameSettingsDetailsNameOffset : server.GameSettingsDetailsNameOffset+server.SettingsServerNameSize]
+	if end := bytes.IndexByte(wireName, 0); end >= 0 {
+		wireName = wireName[:end]
 	}
-	serverName := settings[server.SettingsMapNameSize:24]
+	serverName := settings[server.SettingsMapNameSize:server.SettingsSpellMaskOffset]
 	clear(serverName)
-	copy(serverName, name)
+	copy(serverName, wireName)
 
-	snapshot := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, clientPreviousGameSettingsOffset_6F97D8)), clientSettingsRecordSize)
-	if !bytes.Equal(snapshot[24:52], data[17:45]) {
+	previousSettings := memmap.Slice(0x5D4594, clientPreviousGameSettingsOffset_6F97D8)[:server.SettingsRecordSizePE32]
+	wireMasks := data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsRemainingMillisOffset]
+	if !bytes.Equal(previousSettings[server.SettingsSpellMaskOffset:server.SettingsModeFlagsOffset], wireMasks) {
 		legacyWords.clientGameSettingsChanged_6F9814 = 1
 	}
-	copy(settings[24:44], data[17:37])
-	applyServerSpellMask(unsafe.Pointer(&settings[24]))
-	copy(settings[44:52], data[37:45])
-	if limit := binary.LittleEndian.Uint32(data[45:49]); limit != 0 {
+	copy(settings[server.SettingsSpellMaskOffset:server.SettingsWeaponMaskOffset],
+		data[server.GameSettingsDetailsSpellMaskOffset:server.GameSettingsDetailsWeaponMaskOffset])
+	applyServerSpellMask(unsafe.Pointer(&settings[server.SettingsSpellMaskOffset]))
+	copy(settings[server.SettingsWeaponMaskOffset:server.SettingsModeFlagsOffset],
+		data[server.GameSettingsDetailsWeaponMaskOffset:server.GameSettingsDetailsRemainingMillisOffset])
+	if remainingMillis := binary.LittleEndian.Uint32(data[server.GameSettingsDetailsRemainingMillisOffset:]); remainingMillis != 0 {
 		setMatchTimerStateNative_40A1F0(1)
-		setMatchTimerRemainingMillisNative_40A310(int32(limit))
+		setMatchTimerRemainingMillisNative_40A310(int32(remainingMillis))
 	} else {
 		setMatchTimerStateNative_40A1F0(0)
 	}
-	copy(snapshot, settings)
+	copy(previousSettings, settings)
 	if Nox_client_isConnected() && legacyWords.clientGameSettingsChanged_6F9814 != 0 {
 		printCenteredText445490(loadLocalizedString("OptionsChanged", clientDecodeStringsFile))
 		Nox_xxx_clientPlaySoundSpecial_452D80(310, 100)
 	}
 }
 
-func clientGUISettingsPacket(data []byte) {
-	index := data[1]
-	settings := clientSettingsRecord(index)
-	oldFlags := settings[52]
-	copy(settings, data[2:60])
-	if (oldFlags^data[54])&(1<<5) != 0 {
+// receiveServerGUISettings_48F576 handles the GUI record at PE32 file offset 0x8F576.
+func receiveServerGUISettings_48F576(data []byte) {
+	recordIndex := data[server.ServerGUISettingsIndexOffset]
+	settings := clientSettingsRecordBytes(recordIndex)
+	previousModeFlags := settings[server.SettingsModeFlagsOffset]
+	wireSettings := data[server.ServerGUISettingsRecordOffset:server.ServerGUISettingsPacketSize]
+	copy(settings, wireSettings)
+	if (previousModeFlags^wireSettings[server.SettingsModeFlagsOffset])&byte(noxflags.GameModeCTF) != 0 {
 		refreshClientOptionRoster()
 	}
 	if clientGameSettingsAcquired_4169C0() == 0 {
 		if ServerOptionsOpen_459DA0() == 0 {
-			if index == 1 {
-				copyGameSettingsRecord_4165F0(1, 0)
+			if recordIndex == server.GameSettingsOptionsRecordIndex {
+				copyGameSettingsRecord_4165F0(server.GameSettingsOptionsRecordIndex, server.GameSettingsLiveRecordIndex)
 			}
 			if noxflags.HasGame(noxflags.GameModeChat) {
 				if legacyWords.clientNameChangeNoticePending_6F9854 != 0 {
@@ -139,22 +146,23 @@ func clientGUISettingsPacket(data []byte) {
 	refreshServerOptionsFromLive_459C30()
 }
 
-func clientSettingsPacket(op netmsg.Op, data []byte) (int, bool) {
+// dispatchClientSettingsPacket handles the settings cases of GAME.EXE 0048EA70.
+func dispatchClientSettingsPacket(op netmsg.Op, data []byte) (int, bool) {
 	switch op {
 	case netmsg.MSG_GAME_SETTINGS:
-		if len(data) >= 20 {
-			clientGameSettingsPacket(data)
-			return 20, true
+		if len(data) >= server.GameSettingsPacketSize {
+			receiveGameSettings_48F297(data)
+			return server.GameSettingsPacketSize, true
 		}
 	case netmsg.MSG_GAME_SETTINGS_2:
-		if len(data) >= 49 {
-			clientGameSettings2Packet(data)
-			return 49, true
+		if len(data) >= server.GameSettingsDetailsPacketSize {
+			receiveGameSettingsDetails_48F468(data)
+			return server.GameSettingsDetailsPacketSize, true
 		}
 	case netmsg.MSG_UPDATE_GUI_GAME_SETTINGS:
-		if len(data) >= 60 {
-			clientGUISettingsPacket(data)
-			return 60, true
+		if len(data) >= server.ServerGUISettingsPacketSize {
+			receiveServerGUISettings_48F576(data)
+			return server.ServerGUISettingsPacketSize, true
 		}
 	default:
 		return 0, false

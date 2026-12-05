@@ -39,4 +39,4 @@ func sub_4D1610() { ResetScavengerTreasureGoal_4D1610() }
 func nox_xxx_servResetPlayers_4D23C0() C.int { return C.int(resetRoundPlayers()) }
 
 //export nox_xxx_netGameSettings_4DEF00
-func nox_xxx_netGameSettings_4DEF00() C.int { return C.int(sendGameSettings()) }
+func nox_xxx_netGameSettings_4DEF00() C.int { return C.int(broadcastGameSettings_4DEF00()) }

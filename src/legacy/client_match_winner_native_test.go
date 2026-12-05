@@ -39,7 +39,7 @@ func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 			const limit = 12
 			noxflags.ResetGame()
 			noxflags.SetGame(tc.flags)
-			settings := (*server.Settings2)(cliGamedataNative416590(0))
+			settings := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
 			modeIndex := uintptr(gameModeRuleIndex_409A70(int16(tc.flags)))
 			hostLimit := memmap.PtrUint16(0x5D4594, 3488+2*modeIndex)
 			oldHost, oldClient := *hostLimit, settings.ScoreLimit

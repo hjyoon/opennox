@@ -17,15 +17,15 @@ func TestDedicatedHostSettingsPackedNativeCopyAndSelection(t *testing.T) {
 	consoleCommandTestFlags(t)
 	const size = 3 * 58
 	raw := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 371380)), size)
-	before, oldIndex := bytes.Clone(raw), getCurrentSettings2Ind()
-	t.Cleanup(func() { copy(raw, before); setCurrentSettings2Ind(oldIndex) })
+	before, oldIndex := bytes.Clone(raw), activeGameSettingsIndex_416580()
+	t.Cleanup(func() { copy(raw, before); setActiveGameSettingsIndex_62F17C(oldIndex) })
 	for _, initial := range []int{0, 1, 2, -1} {
 		for _, pattern := range []byte{0, 0x5a, 0xff} {
 			for _, mode := range []noxflags.GameFlag{noxflags.GameModeChat, noxflags.GameModeCTF, noxflags.GameModeKOTR, noxflags.GameModeQuest} {
 				for i := range raw {
 					raw[i] = pattern ^ byte(i*13)
 				}
-				setCurrentSettings2Ind(initial)
+				setActiveGameSettingsIndex_62F17C(initial)
 				noxflags.ResetGame()
 				noxflags.SetGame(noxflags.GameHost | noxflags.GameOnline | mode)
 				noxflags.SetEngine(noxflags.EngineNoRendering)
@@ -34,7 +34,7 @@ func TestDedicatedHostSettingsPackedNativeCopyAndSelection(t *testing.T) {
 				calls := 0
 				initDedicatedHostSettings(func() {
 					calls++
-					if getCurrentSettings2Ind() != 0 || getCurrentSettings2() != getSettings2ByInd(0) {
+					if activeGameSettingsIndex_416580() != 0 || activeGameSettingsRecord_4165B0() != gameSettingsRecord_416590(0) {
 						t.Fatal("refresh did not see active slot0")
 					}
 					// The declared refresh service writes all58 bytes, including the
@@ -44,7 +44,7 @@ func TestDedicatedHostSettingsPackedNativeCopyAndSelection(t *testing.T) {
 					}
 					binary.LittleEndian.PutUint16(raw[52:], uint16(mode))
 				})
-				if calls != 1 || getCurrentSettings2Ind() != 1 || getCurrentSettings2() != getSettings2ByInd(1) {
+				if calls != 1 || activeGameSettingsIndex_416580() != 1 || activeGameSettingsRecord_4165B0() != gameSettingsRecord_416590(1) {
 					t.Fatal("dedicated settings not refreshed/copied/selected once")
 				}
 				if !bytes.Equal(raw[:58], raw[58:116]) || !bytes.Equal(raw[116:], guard) {
@@ -61,24 +61,24 @@ func TestDedicatedHostSettingsPackedNativeCopyAndSelection(t *testing.T) {
 
 func TestDedicatedHostSettingsRefreshFaultKeepsOriginalOrdering(t *testing.T) {
 	raw := unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 371380)), 116)
-	before, oldIndex := bytes.Clone(raw), getCurrentSettings2Ind()
-	t.Cleanup(func() { copy(raw, before); setCurrentSettings2Ind(oldIndex) })
+	before, oldIndex := bytes.Clone(raw), activeGameSettingsIndex_416580()
+	t.Cleanup(func() { copy(raw, before); setActiveGameSettingsIndex_62F17C(oldIndex) })
 	for i := range raw {
 		raw[i] = byte(i ^ 0x5a)
 	}
 	destination := bytes.Clone(raw[58:])
-	setCurrentSettings2Ind(1)
+	setActiveGameSettingsIndex_62F17C(1)
 	var caught any
 	func() {
 		defer func() { caught = recover() }()
 		initDedicatedHostSettings(func() {
-			if getCurrentSettings2Ind() != 0 {
+			if activeGameSettingsIndex_416580() != 0 {
 				t.Fatal("refresh was called before selecting slot0")
 			}
 			panic("controlled refresh fault")
 		})
 	}()
-	if caught != "controlled refresh fault" || getCurrentSettings2Ind() != 0 || !bytes.Equal(raw[58:], destination) {
+	if caught != "controlled refresh fault" || activeGameSettingsIndex_416580() != 0 || !bytes.Equal(raw[58:], destination) {
 		t.Fatal("failed refresh still copied or selected slot1")
 	}
 }

@@ -26,8 +26,8 @@ const (
 	publishedServerPlayerLimitOffset_62F138   = 371620 // GAME.EXE 0x41624C stores the advertised player limit.
 )
 
-const GameSettingsRecordTableOffset_62F048 = uintptr(371380)
-const GameSettingsRecordSizePE32 = uintptr(58)
+const GameSettingsRecordTableOffset_62F048 = uintptr(0x62F048 - 0x5D4594)
+const GameSettingsRecordSizePE32 = uintptr(server.SettingsRecordSizePE32)
 
 // GAME.EXE 00416262 (PE32 file offset 0x16262) masks bit 4 for the publication change check.
 const publishedResolutionCompareMask_416262 = 0xEF
@@ -48,7 +48,7 @@ const (
 	gameSettingsMapName4161E0
 )
 
-// Region addresses the actual byte at offset371380; Dirty addresses the real
+// Region addresses the settings table at 0062F048. Dirty addresses the real
 // C owner by default. Overrides contain real allocated native storage.
 type gameSettingsNativeObserver4161E0 struct {
 	Region, Dirty unsafe.Pointer
@@ -256,19 +256,20 @@ func activeGameSettingsIndex_416580() int32 {
 // Unsigned index math wraps in uint32. Signed overflow has no C-defined
 // equivalence claim; deterministic int32 offsets never narrow native pointers.
 func activeGameSettingsRecord_4165B0() unsafe.Pointer {
-	return gameSettingsAddress4161E0(uintptr(uint32(371380) + 58*gameSettingsDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C)))
+	index := gameSettingsDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C)
+	return gameSettingsAddress4161E0(uintptr(uint32(GameSettingsRecordTableOffset_62F048) + server.SettingsRecordSizePE32*index))
 }
-func gameSettingsSignedRecord4161E0(index int32) unsafe.Pointer {
-	off := int32(uint32(371380) + 58*uint32(index))
+func indexedGameSettingsRecord_416590(index int32) unsafe.Pointer {
+	off := int32(uint32(GameSettingsRecordTableOffset_62F048) + server.SettingsRecordSizePE32*uint32(index))
 	return gameSettingsAddress4161E0(uintptr(int64(off)))
 }
 func selectGameSettingsRecord_4165D0(index int32) unsafe.Pointer {
 	gameSettingsPutDWORD4161E0(ActiveGameSettingsIndexOffset_62F17C, uint32(index))
-	return gameSettingsSignedRecord4161E0(index)
+	return indexedGameSettingsRecord_416590(index)
 }
-func copyGameSettingsRecord_4165F0(from, to int32) int32 {
-	gameSettingsCopy4161E0(gameSettingsSignedRecord4161E0(to), gameSettingsSignedRecord4161E0(from), 58)
-	return to
+func copyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int32) int32 {
+	gameSettingsCopy4161E0(indexedGameSettingsRecord_416590(destinationIndex), indexedGameSettingsRecord_416590(sourceIndex), server.SettingsRecordSizePE32)
+	return destinationIndex
 }
 func serverAccessFlagsAddress_416630() unsafe.Pointer {
 	return gameSettingsAddress4161E0(publishedServerAccessFlagsOffset_62F134)

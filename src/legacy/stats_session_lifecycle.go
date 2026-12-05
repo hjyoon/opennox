@@ -24,7 +24,7 @@ func BeginGameStats_426060() {
 	setStatsDestination_4282D0(alloc.InternCString(srv.GetOwnIP()), port)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		settings := (*[44]byte)(serverSettingsAddress_416640())
-		game := (*[54]byte)(cliGamedataNative416590(0))
+		game := (*[54]byte)(gameSettingsRecordPointer_416590(0))
 		header := questStatsHeader()
 		binary.NativeEndian.PutUint16(header, uint16(CountRoundParticipants_40A770()))
 		binary.NativeEndian.PutUint32(header[4:], binary.NativeEndian.Uint32(settings[40:]))
@@ -60,7 +60,7 @@ func fillSessionStatsHeader_426150() {
 		return
 	}
 	settings := (*[109]byte)(serverSettingsAddress_416640())
-	data := (*[124]byte)(cliGamedataNative416590(0))
+	data := (*[124]byte)(gameSettingsRecordPointer_416590(0))
 	*memmap.PtrUint16(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsPlayerCountFieldOffset) = uint16(settings[103])
 	*memmap.PtrUint32(0x5D4594, 599484) = uint32(settings[104])
 	*memmap.PtrUint32(0x5D4594, 599488) = binary.LittleEndian.Uint32(settings[40:])

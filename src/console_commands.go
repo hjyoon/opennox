@@ -157,7 +157,7 @@ func consoleSetSpell(_ context.Context, c *console.Console, args []string) bool 
 	var message strman.ID
 	switch strings.ToLower(args[1]) {
 	case "on":
-		if id == 132 && (noxflags.HasGame(noxflags.GameModeFlagBall) || getCurrentSettings2().GameFlags&0x40 != 0) {
+		if id == 132 && (noxflags.HasGame(noxflags.GameModeFlagBall) || activeGameSettingsRecord_4165B0().GameFlags&0x40 != 0) {
 			return true
 		}
 		enabled, message = true, "spellenabled"
@@ -182,7 +182,7 @@ func consoleSetMode(_ context.Context, _ *console.Console, args []string) bool {
 	// these values outside the PE32 blob prevents pointers overwriting flags.
 	for name, flags := range map[string]uint16{"Arena": 0x100, "Elimination": 0x400, "CTF": 0x20, "KOTR": 0x10, "Flagball": 0x40, "Chat": 0x4000, "Coop": 0x8000} {
 		if strings.EqualFold(args[0], name) {
-			settings := getSettings2ByInd(1)
+			settings := gameSettingsRecord_416590(1)
 			settings.GameFlags = settings.GameFlags&0xE80F | flags
 			break
 		}

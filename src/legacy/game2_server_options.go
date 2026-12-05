@@ -13,8 +13,9 @@ import (
 
 func serverOptionsNameInputC() *nox_window { return (*nox_window)(serverOptionsNameEntry_6D3D84.C()) }
 
-func g2ServerAt(p *C.char, off uintptr) unsafe.Pointer { return unsafe.Add(unsafe.Pointer(p), off) }
-func g2ServerMode(p *C.char) uint16                    { return *(*uint16)(g2ServerAt(p, 52)) }
+func g2ServerMode(p *C.char) uint16 {
+	return *(*uint16)(unsafe.Add(unsafe.Pointer(p), server.SettingsModeFlagsOffset))
+}
 
 //export sub_457460
 func sub_457460(p *C.nox_cgo_const_char) C.int {

@@ -90,7 +90,7 @@ func init() {
 				str = c.Strings().GetStringInFile("Type", "parsecmd.c")
 				c.Printf(console.ColorRed, "%s %s", str, modeName)
 
-				p := getCurrentSettings2()
+				p := activeGameSettingsRecord_4165B0()
 				ind := p.GameFlags
 				timeLimit := legacy.GameModeTimeLimit_40A180(noxflags.GameFlag(ind))
 				lessons := legacy.GameModeScoreLimit_40A020(ind)
@@ -853,7 +853,7 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 	if noxflags.HasGame(noxflags.GameModeCoopTeam) {
 		return
 	}
-	liveSettings := getSettings2ByInd(0)
+	liveSettings := gameSettingsRecord_416590(0)
 	if liveSettings.NewGame != 0 {
 		requestedMapPath := legacy.PendingMapStem_409B80() + ".map"
 		s.setCurrentMapFilename_409D70(requestedMapPath)
@@ -875,26 +875,26 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 
 var _ = [1]struct{}{}[20-unsafe.Sizeof(server.Settings3{})]
 
-var _ = [1]struct{}{}[60-unsafe.Sizeof(server.Settings2{})] // FIXME: must be 58
+// The Go struct ends in two padding bytes. The records in memory use the PE32 stride.
+var _ = [1]struct{}{}[60-unsafe.Sizeof(server.Settings2{})]
 
 var _ = [1]struct{}{}[168-unsafe.Sizeof(server.Settings{})]
 
-func getCurrentSettings2Ind() int { // sub_416580
+func activeGameSettingsIndex_416580() int {
 	return int(memmap.Int32(0x5D4594, legacy.ActiveGameSettingsIndexOffset_62F17C))
 }
-func setCurrentSettings2Ind(ind int) {
-	*memmap.PtrInt32(0x5D4594, legacy.ActiveGameSettingsIndexOffset_62F17C) = int32(ind)
+func setActiveGameSettingsIndex_62F17C(index int) {
+	*memmap.PtrInt32(0x5D4594, legacy.ActiveGameSettingsIndexOffset_62F17C) = int32(index)
 }
-func getSettings2ByInd(ind int) *server.Settings2 { // nox_xxx_cliGamedataGet_416590
-	return memmap.PtrT[server.Settings2](0x5D4594, legacy.GameSettingsRecordTableOffset_62F048+uintptr(ind)*legacy.GameSettingsRecordSizePE32)
+func gameSettingsRecord_416590(index int) *server.Settings2 {
+	return memmap.PtrT[server.Settings2](0x5D4594, legacy.GameSettingsRecordTableOffset_62F048+uintptr(index)*legacy.GameSettingsRecordSizePE32)
 }
-func getCurrentSettings2() *server.Settings2 { // sub_4165B0
-	ind := getCurrentSettings2Ind()
-	return getSettings2ByInd(ind)
+func activeGameSettingsRecord_4165B0() *server.Settings2 {
+	return gameSettingsRecord_416590(activeGameSettingsIndex_416580())
 }
 func selectGameSettingsRecord_4165D0(index int) *server.Settings2 {
-	setCurrentSettings2Ind(index)
-	return getSettings2ByInd(index)
+	setActiveGameSettingsIndex_62F17C(index)
+	return gameSettingsRecord_416590(index)
 }
 
 func setUseSoloSaveMap_4DB230(enabled int) {
@@ -1150,7 +1150,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		savedMapPath := getSoloSaveMapPath_4DB260()
 		mapLoadErr = s.loadMapFile_4CF5F0(savedMapPath, false)
 	} else {
-		selectedSettings := getCurrentSettings2()
+		selectedSettings := activeGameSettingsRecord_4165B0()
 		if noxflags.HasGame(noxflags.GameOnline) {
 			if selectedSettings.NewGame == 0 {
 				rulesSnapshot, freeRulesSnapshot := alloc.New(server.Settings2{})
@@ -1178,7 +1178,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			legacy.ResetMatchTimerFromModeLimit_40A250()
 			modeFlags := noxflags.GetGame()
 			rulesList := legacy.ServerOptionsRuleNotes_459870()
-			liveSettings := getSettings2ByInd(0)
+			liveSettings := gameSettingsRecord_416590(0)
 			legacy.LoadMapRuleDefaults_57A1E0(liveSettings, "user.rul", rulesList, legacy.MapRulesFromMap|legacy.MapRulesFromUser, modeFlags)
 			ensureDefaultScoreLimit_4D2230()
 		}

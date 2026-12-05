@@ -186,7 +186,7 @@ func (sc *e2eScenario) SetObjectiveGameMode(mode, name string) {
 			e2eError(err)
 			return
 		}
-		settings := getCurrentSettings2()
+		settings := activeGameSettingsRecord_4165B0()
 		settings.GameFlags = (settings.GameFlags &^ uint16(noxflags.GameModeMask)) | uint16(flag)
 		e2eLog.Printf("OBJECTIVE MODE PREFERENCE: mode=%s flags=%#x", flag, settings.GameFlags)
 	})

@@ -57,7 +57,7 @@ func clientRankGameLimit() int32 {
 	if noxflags.HasGame(noxflags.GameHost) {
 		return int32(uint16(gameModeScoreLimit_40A020(int16(noxflags.GetGame()))))
 	}
-	return int32((*server.Settings2)(cliGamedataNative416590(0)).ScoreLimit)
+	return int32((*server.Settings2)(gameSettingsRecordPointer_416590(0)).ScoreLimit)
 }
 
 func clientRankFillDisplay(mode int, limit int32) {

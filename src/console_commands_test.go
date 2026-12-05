@@ -97,7 +97,7 @@ func TestConsoleRestoredLeavesKeepPermissions(t *testing.T) {
 func TestConsoleDedicatedModeRuntimeGate(t *testing.T) {
 	consoleCommandTestFlags(t)
 	c, _ := consoleCommandTestConsole(t)
-	settings := getSettings2ByInd(1)
+	settings := gameSettingsRecord_416590(1)
 	old := settings.GameFlags
 	t.Cleanup(func() { settings.GameFlags = old })
 	settings.GameFlags = 0x1234
@@ -168,7 +168,7 @@ func TestConsoleSetMonstersAndOriginalModeFlags(t *testing.T) {
 	if consoleSetMonsters(context.Background(), c, []string{"respawn"}) || consoleSetMonsters(context.Background(), c, []string{"invalid"}) {
 		t.Fatal("invalid monsters arguments accepted")
 	}
-	settings := getSettings2ByInd(1)
+	settings := gameSettingsRecord_416590(1)
 	oldMode := settings.GameFlags
 	t.Cleanup(func() { settings.GameFlags = oldMode })
 	for name, mode := range map[string]uint16{"Arena": 0x100, "Elimination": 0x400, "CTF": 0x20, "KOTR": 0x10, "Flagball": 0x40, "Chat": 0x4000, "Coop": 0x8000} {

@@ -24,7 +24,7 @@ func prepareWOLServerPosting_43AA70() *byte {
 	SetLobbyHostSelectionActive_69B55C(0)
 	clientUIWords.wolServerRecordReady_69B560 = 1
 
-	current := cliGamedataNative416590(0)
+	current := gameSettingsRecordPointer_416590(0)
 	recordAddress := serverSettingsAddress_416640()
 	record := unsafe.Slice((*byte)(recordAddress), wolServerRecordBytes)
 	settings := (*server.Settings)(recordAddress)
@@ -61,7 +61,7 @@ func prepareWOLServerPosting_43AA70() *byte {
 	binary.LittleEndian.PutUint16(settings.ListenPort[:], uint16(GetServer().ServerPort()))
 	ClientSetServerHost("localhost")
 
-	result := (*byte)(cliGamedataNative416590(1))
+	result := (*byte)(gameSettingsRecordPointer_416590(1))
 	flags := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(result), 52)), 2)
 	binary.LittleEndian.PutUint16(flags, binary.LittleEndian.Uint16(flags)&0xe90f|0x0100)
 	return result

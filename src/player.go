@@ -350,7 +350,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	} else if !noxflags.HasGame(noxflags.GameModeCoop) {
 		s.PlayerGoObserver(pl, true, true)
 	}
-	s.sendSettings(punit)
+	s.sendJoiningPlayerState_4DDB40(punit)
 	if pl.Index() == server.HostPlayerIndex {
 		s.Players.SetHost(pl, punit)
 	}
@@ -377,7 +377,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	pl.ResetPolygonTracking_422140()
 	if playerIndex != server.HostPlayerIndex {
 		if useStoredJoinSettings_459D70() {
-			storedSettings := getSettings2ByInd(1)
+			storedSettings := gameSettingsRecord_416590(1)
 			legacy.SendServerGUISettings_4DD9B0(1, storedSettings, pl.Index())
 		} else {
 			settingsSnapshot, freeSettingsSnapshot := alloc.New(server.Settings2{})

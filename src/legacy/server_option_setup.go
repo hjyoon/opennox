@@ -46,7 +46,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 	if noxflags.HasGame(noxflags.GameHost) {
 		pane.SetEnabled(true)
 		if noxflags.HasGame(noxflags.GameModeChat) {
-			source := (*server.Settings2)(cliGamedataNative416590(1))
+			source := (*server.Settings2)(gameSettingsRecordPointer_416590(1))
 			mode := source.GameFlags & 0x17f0
 			updateServerOptionMapList(int32(mode), alloc.InternCString(source.MapName()), true)
 			data = (*server.Settings2)(activeGameSettingsRecord_4165B0())

@@ -59,22 +59,24 @@ func readServerGUISettings_459AA0(output unsafe.Pointer) int32 {
 	defer free()
 	name := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionsNameEntry_6D3D84, gui.EventEntryGetData, 0, 0)))
 	copyLegacyCString(narrow, name)
-	nameBytes := unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsMapNameSize)), 15)
+	nameBytes := unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsMapNameSize)), server.SettingsServerNameSize)
 	count := copy(nameBytes, narrow[:alloc.StrLenS(narrow)])
 	clear(nameBytes[count:])
-	*(*uint16)(unsafe.Add(output, 52)) = readServerOptionMode()
-	copy(unsafe.Slice((*byte)(unsafe.Add(output, 24)), 20), memmap.PtrT[[20]byte](0x5D4594, serverSpellFilterMaskOffset_6D3984)[:])
-	*(*uint32)(unsafe.Add(output, 44)) = memmap.Uint32(0x5D4594, serverWeaponFilterMaskOffset_6D3960)
-	*(*uint32)(unsafe.Add(output, 48)) = memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
+	*(*uint16)(unsafe.Add(output, server.SettingsModeFlagsOffset)) = readServerOptionMode()
+	const spellMaskSize = server.SettingsWeaponMaskOffset - server.SettingsSpellMaskOffset
+	copy(unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsSpellMaskOffset)), spellMaskSize),
+		memmap.PtrT[[spellMaskSize]byte](0x5D4594, serverSpellFilterMaskOffset_6D3984)[:])
+	*(*uint32)(unsafe.Add(output, server.SettingsWeaponMaskOffset)) = memmap.Uint32(0x5D4594, serverWeaponFilterMaskOffset_6D3960)
+	*(*uint32)(unsafe.Add(output, server.SettingsArmorMaskOffset)) = memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
 	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.lessonLimit, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
-		*(*uint16)(unsafe.Add(output, 54)) = uint16(readServerOptionDecimal(text))
+		*(*uint16)(unsafe.Add(output, server.SettingsScoreLimitOffset)) = uint16(readServerOptionDecimal(text))
 	}
 	text = (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.timeLimit, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
-		*(*byte)(unsafe.Add(output, 56)) = byte(readServerOptionDecimal(text))
+		*(*byte)(unsafe.Add(output, server.SettingsTimeLimitOffset)) = byte(readServerOptionDecimal(text))
 	}
-	*(*byte)(unsafe.Add(output, 57)) = byte(serverOptionChild(serverWindows.options, 10122).DrawData().StateFlags>>2) & 1
+	*(*byte)(unsafe.Add(output, server.SettingsNewGameOffset)) = byte(serverOptionChild(serverWindows.options, 10122).DrawData().StateFlags>>2) & 1
 	list := serverOptionChildren.mapList
 	result := int32(serverOptionEvent(list, 16404, 0, 0))
 	if result < 0 {
@@ -96,25 +98,26 @@ func readServerGUISettings_459AA0(output unsafe.Pointer) int32 {
 func PublishChangedServerGUISettings_4DF020() { publishChangedServerGUISettings_4DF020() }
 
 func publishChangedServerGUISettings_4DF020() int32 {
-	// Empty GUI fields preserve the values in the live settings.
-	settings := *(*server.Settings2)(cliGamedataNative416590(1))
+	// Empty GUI fields preserve the values saved in the options record.
+	settings := *(*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsOptionsRecordIndex))
 	status := readServerGUISettings_459AA0(unsafe.Pointer(&settings))
 	return publishServerGUISettingsDelta_4DF020(&settings, status)
 }
 
 func publishServerGUISettingsDelta_4DF020(settings *server.Settings2, status int32) int32 {
-	const lastPublishedServerGUISettingsOffset_751FE2 = 1563214 // Compared at 004DF042.
-	wire := unsafe.Slice((*byte)(unsafe.Pointer(settings)), serverGUISettingsWireSize)
-	last := memmap.Slice(0x5D4594, lastPublishedServerGUISettingsOffset_751FE2)[:serverGUISettingsWireSize]
-	if bytes.Equal(wire, last) {
+	// GAME.EXE 004DF042 (PE32 file offset 0xDF042) compares the last published record.
+	const lastPublishedServerGUISettingsOffset_751FE2 = 0x751FE2 - 0x5D4594
+	serializedSettings := unsafe.Slice((*byte)(unsafe.Pointer(settings)), server.SettingsRecordSizePE32)
+	lastPublishedSettings := memmap.Slice(0x5D4594, lastPublishedServerGUISettingsOffset_751FE2)[:server.SettingsRecordSizePE32]
+	if bytes.Equal(serializedSettings, lastPublishedSettings) {
 		return status
 	}
 	world := GetServer().S()
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
 		if player.Index() != server.HostPlayerIndex {
-			SendServerGUISettings_4DD9B0(1, settings, player.Index())
+			SendServerGUISettings_4DD9B0(server.GameSettingsOptionsRecordIndex, settings, player.Index())
 		}
 	}
-	copy(last, wire)
+	copy(lastPublishedSettings, serializedSettings)
 	return 0
 }

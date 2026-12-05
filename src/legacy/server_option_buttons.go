@@ -62,7 +62,7 @@ func pressServerOptionButton(button *gui.Window) {
 	case 10149:
 		closeServerOptionsWindow_4597E0(false)
 	case 10152:
-		openAdvancedServerOptions((*server.Settings2)(cliGamedataNative416590(1)))
+		openAdvancedServerOptions((*server.Settings2)(gameSettingsRecordPointer_416590(1)))
 	case 10159, 10160:
 		switchServerOptionPanel(button, id == 10159)
 	case 10161, 10162:
@@ -104,7 +104,7 @@ func pressServerOptionButton(button *gui.Window) {
 }
 
 func refreshServerOptionsFromLive_459C30() int32 {
-	settings := (*server.Settings2)(cliGamedataNative416590(1))
+	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(1))
 	applyServerFilterSettings(settings)
 	if serverWindows.options == nil {
 		return 0

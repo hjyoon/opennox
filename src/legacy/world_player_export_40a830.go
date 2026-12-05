@@ -82,7 +82,7 @@ func nox_xxx_itemApplyDefendEffect_415C00(item *C.nox_object_t) C.double {
 
 //export nox_xxx_cliGamedataGet_416590
 func nox_xxx_cliGamedataGet_416590(index C.int) *C.char {
-	return (*C.char)(cliGamedataNative416590(int32(index)))
+	return (*C.char)(gameSettingsRecordPointer_416590(int32(index)))
 }
 
 //export nox_xxx_cliSetSettingsAcquired_4169D0

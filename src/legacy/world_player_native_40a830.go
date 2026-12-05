@@ -164,10 +164,11 @@ func itemDefendNative415C00(item *server.Object) float64 {
 	runtime.KeepAlive(effect)
 	return float64(value)
 }
-func cliGamedataNative416590(index int32) unsafe.Pointer {
-	// Match the existing signed record accessor. Overflow beyond C's defined
-	// signed-index domain is an explicit int32-wrap extension, not old-C credit.
-	off := int32(uint32(371380) + 58*uint32(index))
+
+// GAME.EXE 00416590 (PE32 file offset 0x16590) indexes the records at 0062F048.
+func gameSettingsRecordPointer_416590(index int32) unsafe.Pointer {
+	// Preserve the 32-bit offset arithmetic before computing a native pointer.
+	off := int32(uint32(GameSettingsRecordTableOffset_62F048) + server.SettingsRecordSizePE32*uint32(index))
 	return memmap.PtrOff(0x5D4594, uintptr(int64(off)))
 }
 func settingsAcquiredNative4169D0(value int32) int32 {

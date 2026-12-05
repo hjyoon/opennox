@@ -26,25 +26,27 @@ func resetRoundPlayers() int32 {
 	}
 	world.MapSend.ClearMapTransferCache_51A100()
 	noxflags.UnsetGame(noxflags.GameInitialMapLoaded)
-	sendGameSettings()
+	broadcastGameSettings_4DEF00()
 	setServerSettingsDirty_5D5360(0)
 	return 1
 }
-func sendGameSettings() int32 {
-	settings := (*server.Settings2)(cliGamedataNative416590(0))
-	frame := gameFrameHook()
-	flags := uint32(noxflags.GetGame())
-	subflags := uint32(serverRuleFlags_409E60())
-	limit := byte(serverPlayerLimit_409FA0())
-	game := server.GameSettingsPacket(frame, legacyProtocolVersion, flags, subflags, limit,
+
+// broadcastGameSettings_4DEF00 sends the two game settings packets at PE32 file offset 0xDEF00.
+func broadcastGameSettings_4DEF00() int32 {
+	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	serverFrame := gameFrameHook()
+	gameFlags := uint32(noxflags.GetGame())
+	ruleFlags := uint32(serverRuleFlags_409E60())
+	playerLimit := byte(serverPlayerLimit_409FA0())
+	primary := server.GameSettingsPacket(serverFrame, legacyProtocolVersion, gameFlags, ruleFlags, playerLimit,
 		byte(gameModeScoreLimit_40A020(int16(settings.GameFlags))), gameModeTimeLimit_40A180(int16(settings.GameFlags)))
-	name := alloc.GoStringS(memmap.Slice(0x5D4594, serverNameOffset_5D4AC0)[:serverNameBufferBytes_40A487])
-	details := server.GameSettingsDetailsPacket(name, settings)
+	serverName := alloc.GoStringS(memmap.Slice(0x5D4594, serverNameOffset_5D4AC0)[:serverNameBufferBytes_40A487])
+	details := server.GameSettingsDetailsPacket(serverName, settings)
 	if matchTimerStateNative_40A220() != 0 && (GetServer().MatchCountdownActive_5D539C() || gameModeTimeLimit_40A180(int16(settings.GameFlags)) != 0) {
-		binary.LittleEndian.PutUint32(details[45:49], uint32(matchTimerRemainingMillisNative_40A230()))
+		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(matchTimerRemainingMillisNative_40A230()))
 	}
 	const clients = int32(0x80 | server.HostPlayerIndex)
-	enqueueImportantPacket_4E5030(clients, unsafe.Pointer(&game[0]), int32(len(game)), nil, 0, server.ImportantPacketSequenced)
+	enqueueImportantPacket_4E5030(clients, unsafe.Pointer(&primary[0]), int32(len(primary)), nil, 0, server.ImportantPacketSequenced)
 	return enqueueImportantPacket_4E5030(clients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, server.ImportantPacketSequenced)
 }
 
@@ -53,7 +55,7 @@ func Nox_xxx_servResetPlayers_4D23C0() {
 }
 
 func Nox_xxx_netGameSettings_4DEF00() {
-	sendGameSettings()
+	broadcastGameSettings_4DEF00()
 }
 
 func PendingMapStem_409B80() string {

@@ -137,7 +137,7 @@ func worldPlayerFixturePointer40A830(backend string, entry int, p, q unsafe.Poin
 	case 4:
 		return unsafe.Pointer(modifierNextNative4133C0((*server.ModifierEff)(p)))
 	case 5:
-		return cliGamedataNative416590(a)
+		return gameSettingsRecordPointer_416590(a)
 	case 6:
 		return resetPlayerScoresNative416E50(a)
 	case 7:

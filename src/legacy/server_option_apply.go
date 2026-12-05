@@ -75,11 +75,11 @@ func finishServerOptionApply_459150() int8 {
 	} else {
 		GetServer().S().Spells.EnableAll()
 		GetServer().S().EnableAllEquipmentTypes_4537F0()
-		current := (*server.Settings2)(cliGamedataNative416590(1))
+		current := (*server.Settings2)(gameSettingsRecordPointer_416590(1))
 		saveMapRuleFile_57AAA0("user.rul", current, serverOptionsRuleNotes_6D3B58)
 		applySelectedMapRules_57A950(alloc.GoString((*byte)(currentMapFilenamePtr_409B30())))
 		mode := uint16(noxflags.GetGame())
-		loadMapRuleDefaults_57A1E0((*server.Settings2)(cliGamedataNative416590(0)), alloc.InternCString("user.rul"),
+		loadMapRuleDefaults_57A1E0((*server.Settings2)(gameSettingsRecordPointer_416590(0)), alloc.InternCString("user.rul"),
 			serverOptionsRuleNotes_6D3B58, MapRulesFromMap|MapRulesFromUser, mode)
 	}
 	closeServerOptionsWindow_4597E0(false)
@@ -87,7 +87,7 @@ func finishServerOptionApply_459150() int8 {
 }
 
 func applyServerOptionsFromWindow() {
-	record := cliGamedataNative416590(1)
+	record := gameSettingsRecordPointer_416590(1)
 	readServerGUISettings_459AA0(record)
 	copyGameSettingsRecord_4165F0(1, 0)
 	count := int(uint8(GetServer().S().Teams.Count()))
